@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.AS91K45.Defs
 public import CFSG.Certificates.Kernel.HJ12KTSound
 public import CFSG.Quasithin.H13.AS91Sec4FourInputs
 public import CFSG.GF2Type.Smith1979.GammaU.PairBridge
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.Kernel.HJ12KT
+import CFSG.Shared.Certificates.Kernel.HJ12KSound
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -13,35 +17,7 @@ open CFSG.KC.Mat12P CFSG.KC.Mat8P CFSG.Quasithin.H13.MatNCert Certificates.Kerne
 open CFSG.GF2Type.Smith1979.GammaU CFSG.GF2Type.Smith1979.GammaU.StepA
 open CFSG.GF2Type.Smith1979.GammaU.Enum CFSG.Quasithin.H13.AS91
 
-theorem appN_A (X n : ℕ) : appN (unpackA X) n = mvNR (unpackQ X) n := by
-  rw [← native_appN]
-  exact appN_unpackA X n
-
-theorem appN_fA (X : ℕ) : appN (unpackA X) = mvNR (unpackQ X) := funext (appN_A X)
-
-theorem mulR_A (X Y : ℕ) : mulR (unpackA X) (unpackA Y) = unpackA (mulQ X Y) := by
-  rw [← native_mulR]
-  exact mulR_unpackA X Y
-
-theorem idR_A : idR = unpackA oneQ := by
-  rw [← native_idR]
-  exact idR_eq
-
-theorem enumGrp_A (gs : List ℕ) :
-    enumGrp (gs.map unpackA) = (enumQ gs).map unpackA ∧ ∀ q ∈ enumQ gs, q < 2 ^ 144 := by
-  rw [← native_enumGrp]
-  exact enumGrp_eq gs
-
-theorem closedCheck_A (gs X : List ℕ) (hX : ∀ q ∈ X, q < 2 ^ 144) :
-    closedCheck (gs.map unpackA) (X.map unpackA) = closedQ gs X := by
-  rw [← native_closedCheck]
-  exact closedCheck_eq gs X hX
-
-theorem gensOKb_of (gs : List ℕ) (h : gensOKQ gs = true) : Two.gensOKb (gs.map unpackA) = true := by
-  have := gensOKN_of gs h
-  rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.HJ12.gensOKN, native_okRows, native_invR,
-    native_mulR, native_idR] at this
-  exact this
+theorem appN_fA (X : ℕ) : appN (unpackA X) = mvNR (unpackQ X) := funext (AS91K468.appNS X)
 
 theorem nGensI_eq : Two.nGensI = nGensQ.map unpackA := by decide
 
@@ -56,8 +32,6 @@ theorem p2Rows_eq : Two.p2Rows = p2Q.map unpackA := by decide
 theorem omegaRows_eq : CFSG.GF2Type.Smith1979.IdxFour.omegaRows = unpackA omegaQ := by decide
 
 theorem w1List_eq : Two.w1List = w1L := rfl
-
-theorem maskOf_eq (L : List ℕ) : Two.maskOf L = maskOf 0 L := rfl
 
 theorem pQ_lt : ∀ g ∈ pQ, g < 2 ^ 144 := by decide
 
@@ -75,7 +49,7 @@ theorem wordRows_A (gs : List ℕ) : ∀ w : List ℕ, (∀ i ∈ w, i < gs.leng
     CFSG.GF2Type.Smith1979.IdxFour.wordRows (gs.map unpackA) w = unpackA (wordP gs w)
   | [], _ => by
     rw [CFSG.GF2Type.Smith1979.IdxFour.wordRows, wordP, List.map_nil, List.map_nil, List.foldr_nil,
-      List.foldr_nil, idR_A]
+      List.foldr_nil, AS91K468.idRS]
   | i :: w, h => by
     have hi : i < gs.length := h i List.mem_cons_self
     have ih := wordRows_A gs w fun j hj => h j (List.mem_cons_of_mem i hj)
@@ -85,7 +59,7 @@ theorem wordRows_A (gs : List ℕ) : ∀ w : List ℕ, (∀ i ∈ w, i < gs.leng
     have hg : (gs.map unpackA)[i]! = unpackA (gs.getD i oneQ) := by
       rw [getElem!_pos (gs.map unpackA) i (by rw [List.length_map]; exact hi), List.getElem_map,
         List.getD_eq_getElem _ _ hi]
-    rw [hg, mulR_A]
+    rw [hg, AS91K468.mulRS]
 
 theorem stab1Gens_eq (h : stab1OK = true) : Two.stab1Gens () = stab1Q.map unpackA := by
   rw [stab1OK, beq_iff_eq] at h
@@ -211,7 +185,8 @@ theorem closW_eq (fs : List (ℕ → ℕ)) (fs' : List (List ℕ → List ℕ))
     have e2 : roundW fs' fr t = (fr.flatMap fun s => fs'.map fun f => f s).foldl stepW ([], t) :=
       rfl
     obtain ⟨r1, r2, r3⟩ := foldl_stepW _ himg [] h t (by simp) hr
-    rw [bfsClosure, closW, e1, e2, r1, List.isEmpty_map]
+    rw [bfsClosure, closW]
+    simp only [e1, e2, r1, List.isEmpty_map]
     split_ifs
     · exact ⟨by rw [List.map_append], hfv⟩
     · rw [← List.map_append]
@@ -240,12 +215,12 @@ theorem w1Orbit_eq : Two.w1Orbit () = orbW.map (maskOf 0) ∧ ∀ s ∈ orbW, PC
     rw [Std.HashSet.contains_insert, memP_insP, Std.HashSet.contains_empty, memP_empty]
   have := closW_eq (Two.nGensI.map Two.imgMask) imgFs hfs hP 100 [w1L] [] _ _
     (fun s hs => by rw [List.mem_singleton.1 hs]; exact w1L_lt) (by simp) hseen
-  rw [Two.w1Orbit, Two.w1Mask, maskOf_eq, w1List_eq]
+  rw [Two.w1Orbit, Two.w1Mask, AS91K468.maskOfT, w1List_eq]
   exact this
 
 theorem contains_A (gs : List ℕ) {y : ℕ} (hy : y < 2 ^ 144) :
     (enumGrp (gs.map unpackA)).contains (unpackA y) = (enumQ gs).contains y := by
-  rw [(enumGrp_A gs).1, contains_map (enumGrp_A gs).2 hy]
+  rw [(AS91S42.enumGrp_uA gs).1, contains_map (AS91S42.enumGrp_uA gs).2 hy]
 
 theorem setContains_A (gs : List ℕ) {y : ℕ} (hy : y < 2 ^ 144) :
     (Std.HashSet.ofList (enumGrp (gs.map unpackA))).contains (unpackA y) =
@@ -263,16 +238,16 @@ theorem grpAt_sound (gs : List ℕ) (n : ℕ) (h : grpAt gs (enumQ gs) n = true)
     Two.gensOKb (gs.map unpackA) = true ∧ (enumGrp (gs.map unpackA)).contains idR = true ∧
       closedCheck (gs.map unpackA) (enumGrp (gs.map unpackA)) = true ∧
       ((enumGrp (gs.map unpackA)).dedup.length == n) = true := by
-  obtain ⟨hE, hEv⟩ := enumGrp_A gs
+  obtain ⟨hE, hEv⟩ := AS91S42.enumGrp_uA gs
   rw [grpAt] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  refine ⟨gensOKb_of gs h1, ?_, ?_, ?_⟩
-  · rw [idR_A, contains_A gs oneQ_lt]
+  refine ⟨AS91K468.gensS gs h1, ?_, ?_, ?_⟩
+  · rw [AS91K468.idRS, contains_A gs oneQ_lt]
     exact h2
   · rw [hE, closedCheck_A gs _ hEv]
     exact h3
-  · rw [hE, dedup_length hEv h4, nat_beq]
+  · rw [hE, dedup_length hEv h4, CFSG.KC.NatBuckets.beqN]
     exact h5
 
 theorem testBit_nine : ∀ n : ℕ, Nat.testBit 9 n = (n == 0 || n == 3)
@@ -289,7 +264,7 @@ theorem fixAll_testBit (gs : List ℕ) {n : ℕ} (hn : n < 4096) :
     (fixAll gs).testBit n = (gs.map unpackA).all fun g => appN g n == n := by
   rw [fixAll, foldl_and_testBit, fullM_testBit hn, Bool.true_and, List.all_map]
   refine congrArg gs.all (funext fun g => ?_)
-  rw [Function.comp_apply, fixMask_testBit g hn, appN_A, nat_beq]
+  rw [Function.comp_apply, fixMask_testBit g hn, AS91K468.appNS, CFSG.KC.NatBuckets.beqN]
 
 theorem fix_sound (gs : List ℕ) (h : Nat.beq (fixAll gs) 9 = true) :
     (List.range 4096).all (fun n => ((gs.map unpackA).all fun g => appN g n == n) ==
@@ -309,7 +284,7 @@ theorem z_sound (gs : List ℕ)
 theorem img_sound (W : List ℕ) (hW : ∀ c ∈ W, c < 4096) (g : ℕ) :
     (Two.imgMask (unpackA g) (Two.maskOf W) == Two.maskOf W) =
       Nat.beq (maskOf 0 (W.map (mvNR (unpackQ g)))) (maskOf 0 W) := by
-  rw [maskOf_eq, imgMask_maskOf _ W hW, appN_fA, nat_beq]
+  rw [AS91K468.maskOfT, imgMask_maskOf _ W hW, appN_fA, CFSG.KC.NatBuckets.beqN]
 
 theorem orb_sound (O : List (List ℕ)) (hO : Two.w1Orbit () = O.map (maskOf 0))
     (hP : ∀ s ∈ O, PC s) (h : orbAtM O (O.map (maskOf 0)) = true) : Two.orbitOK45 () = true := by
@@ -318,7 +293,7 @@ theorem orb_sound (O : List (List ℕ)) (hO : Two.w1Orbit () = O.map (maskOf 0))
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   rw [Two.orbitOK45, hO]
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨⟨by rw [nat_beq]; exact h1, (nodupP_iff _).1 h2⟩, ?_⟩
+  refine ⟨⟨by rw [CFSG.KC.NatBuckets.beqN]; exact h1, (nodupP_iff _).1 h2⟩, ?_⟩
   rw [List.all_eq_true]
   intro m hm
   obtain ⟨cs, hcs, rfl⟩ := List.mem_map.1 hm
@@ -387,7 +362,7 @@ theorem grp44_gen (gs ps S : List ℕ) (hgs : ∀ g ∈ gs, g < 2 ^ 144) (hps : 
       (ps.map unpackA).all (fun p => Xs.contains p) &&
       P.all (fun x => P.all fun y => mulR x y == mulR y x) && P.all (fun x => mulR x x == idR)) =
       true := by
-  obtain ⟨hP, hPv⟩ := enumGrp_A ps
+  obtain ⟨hP, hPv⟩ := AS91S42.enumGrp_uA ps
   rw [grp44At] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨hX, hPg⟩, h192⟩, hmv⟩, hmem⟩, hcomm⟩, hinv⟩ := h
@@ -399,19 +374,19 @@ theorem grp44_gen (gs ps S : List ℕ) (hgs : ∀ g ∈ gs, g < 2 ^ 144) (hps : 
   · rw [List.all_eq_true] at hs h192 ⊢
     intro g hg
     obtain ⟨g', hg', rfl⟩ := List.mem_map.1 hg
-    rw [Bool.and_eq_true, appN_A, nat_beq]
+    rw [Bool.and_eq_true, AS91K468.appNS, CFSG.KC.NatBuckets.beqN]
     exact ⟨hs _ hg, h192 g' hg'⟩
-  · rw [idR_A, List.getD_map, appN_A, bne, nat_beq]
+  · rw [AS91K468.idRS, List.getD_map, AS91K468.appNS, bne, CFSG.KC.NatBuckets.beqN]
     exact hmv
   · rw [memAll] at hmem
     rw [all_map_congr fun p hp => setContains_A gs (hps p hp)]
     exact hmem
   · rw [hP, all_map_congr fun x hx => ?_]
     · exact hcomm
-    · rw [all_map_congr fun y hy => by rw [mulR_A, mulR_A, beq_unpackA (mulQ_lt _ _) (mulQ_lt _ _),
-        nat_beq]]
-  · rw [hP, all_map_congr fun x _ => by rw [mulR_A, idR_A, beq_unpackA (mulQ_lt _ _) oneQ_lt,
-      nat_beq]]
+    · rw [all_map_congr fun y hy => by rw [AS91K468.mulRS, AS91K468.mulRS, beq_unpackA (mulQ_lt _ _) (mulQ_lt _ _),
+        CFSG.KC.NatBuckets.beqN]]
+  · rw [hP, all_map_congr fun x _ => by rw [AS91K468.mulRS, AS91K468.idRS, beq_unpackA (mulQ_lt _ _) oneQ_lt,
+      CFSG.KC.NatBuckets.beqN]]
     exact hinv
 
 theorem all_codesOf (cs : List ℕ) (hcs : PC cs) (p : ℕ → Bool) :
@@ -428,7 +403,7 @@ theorem maps_sound (cs : List ℕ) (hcs : PC cs) (x : ℕ) :
       mapsQ (unpackQ x) (maskOf 0 cs) cs := by
   rw [Two.mapsInto, all_codesOf cs hcs, mapsQ]
   refine congrArg cs.all (funext fun c => ?_)
-  rw [appN_A, bitQ_eq]
+  rw [AS91K468.appNS, bitQ_eq]
 
 theorem w5_gen (O : List (List ℕ)) (hO : Two.w1Orbit () = O.map (maskOf 0))
     (hPO : ∀ s ∈ O, PC s) (gs ps : List ℕ) (_hgs : ∀ g ∈ gs, g < 2 ^ 144)
@@ -445,7 +420,7 @@ theorem w5_gen (O : List (List ℕ)) (hO : Two.w1Orbit () = O.map (maskOf 0))
     rw [Two.w5, hO, List.filter_map]
     congr 1
     refine List.filter_congr fun cs _ => ?_
-    rw [Function.comp_apply, inW5, bitQ_eq, bitQ_eq, bitQ_eq]
+    simp only [Function.comp_apply, inW5, bitQ_eq]
   have hPF : ∀ s ∈ O.filter inW5, PC s := fun s hs => hPO s (List.mem_filter.1 hs).1
   have hall : ∀ y : ℕ, ((Two.w5 ()).map fun m => (m, Two.codesOf m)).all
       (fun mc => Two.mapsInto (unpackA y) mc.1 mc.2) =
@@ -468,22 +443,22 @@ theorem w5_gen (O : List (List ℕ)) (hO : Two.w1Orbit () = O.map (maskOf 0))
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   simp only [Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [hW5, List.length_map, nat_beq]
+  · rw [hW5, List.length_map, CFSG.KC.NatBuckets.beqN]
     rw [List.length_map] at h1
     exact h1
   · rw [all_map_congr fun p _ => hall p]
     exact h2
-  · rw [(enumGrp_A gs).1, all_map_congr fun x hx => by
-      rw [hall x, setContains_A ps ((enumGrp_A gs).2 x hx)]]
+  · rw [(AS91S42.enumGrp_uA gs).1, all_map_congr fun x hx => by
+      rw [hall x, setContains_A ps ((AS91S42.enumGrp_uA gs).2 x hx)]]
     exact h3
 
 theorem perp_gen (ps : List ℕ) (h : ((enumQ ps).all fun x =>
       !([4, 24].all fun c => Nat.beq (mvNR (unpackQ x) c) c) || Nat.beq x oneQ) = true) :
     (enumGrp (ps.map unpackA)).all (fun x => !(Two.perpWit.all fun c => appN x c == c) || x == idR) =
       true := by
-  obtain ⟨hE, hEv⟩ := enumGrp_A ps
+  obtain ⟨hE, hEv⟩ := AS91S42.enumGrp_uA ps
   rw [hE, all_map_congr fun x hx => by
-    rw [idR_A, beq_unpackA (hEv x hx) oneQ_lt, appN_fA, nat_beq]]
+    rw [AS91K468.idRS, beq_unpackA (hEv x hx) oneQ_lt, appN_fA, CFSG.KC.NatBuckets.beqN]]
   exact h
 
 theorem ok44_of (hs1 : stab1OK = true) (hst : ok44Stab = true) (hg : ok44Grp = true)

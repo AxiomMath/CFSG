@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODUnitaryBasis
 import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 

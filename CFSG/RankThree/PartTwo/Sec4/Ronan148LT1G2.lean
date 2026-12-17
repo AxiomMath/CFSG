@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddL28Abstract
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT1
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.LieType.Chevalley.OddF4G2AutomorphismNormalForm
 
 public section
 
@@ -33,7 +36,7 @@ theorem eq_bot_of_le_quasisimple {Y N C : Subgroup G} (hYN : Y ≤ N) (hNC : N �
       ext x
       simp [Subgroup.mem_subgroupOf]
     rwa [heq] at h
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hN hsN with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hN hsN with h | h
   · exfalso
     apply h3
     have hNY : N ≤ Y := by
@@ -49,7 +52,7 @@ theorem eq_bot_of_le_quasisimple {Y N C : Subgroup G} (hYN : Y ≤ N) (hNC : N �
       apply Subtype.ext
       have := congrArg Subtype.val ((Subgroup.mem_center_iff.1 hb) ⟨a, hYN a.2⟩)
       exact this
-    have hYY := commutator_self_eq_of_isPerfect hp
+    have hYY := Sec6.commutator_self_eq_of_isPerfect hp
     have hbot : ⁅Y, Y⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro x hx
@@ -61,7 +64,7 @@ theorem eq_bot_of_le_quasisimple {Y N C : Subgroup G} (hYN : Y ≤ N) (hNC : N �
 omit [Finite G] in
 theorem le_of_commutators_mem {Y N C : Subgroup G} (hYC : Y ≤ C) (hp : Group.IsPerfect ↥Y)
     (hcomm : ∀ x ∈ C, ∀ y ∈ C, x * y * x⁻¹ * y⁻¹ ∈ N) : Y ≤ N := by
-  rw [← commutator_self_eq_of_isPerfect hp, Subgroup.commutator_le]
+  rw [← Sec6.commutator_self_eq_of_isPerfect hp, Subgroup.commutator_le]
   intro x hx y hy
   exact hcomm x (hYC hx) y (hYC hy)
 
@@ -88,28 +91,6 @@ theorem eq_bot_of_le_sl2 {G : Type} [Group G] {F : Type} [Field F]
   have h1 : (⟨y, hYM hy⟩ : ↥M) = 1 := hfinj (by rw [hmem, map_one])
   exact (Subgroup.mem_bot).2 (congrArg Subtype.val h1)
 
-theorem isSimpleGroup_adjointGroup_of_perfect
-    (τ : Tag) (k : Type) [Field k] [Finite k]
-    (hperf : Group.IsPerfect (adjointGroup τ k)) : IsSimpleGroup (adjointGroup τ k) := by
-  have hnc := (opposite_simple_root_noncommutativity τ k).2.2.1
-  have : Nontrivial (adjointGroup τ k) := by
-    obtain ⟨a, b, hab⟩ := hnc
-    exact ⟨⟨a * b, b * a, hab⟩⟩
-  have hZ : Subgroup.center (adjointGroup τ k) = ⊥ := center_adjointGroup_eq_bot
-  refine IsSimpleGroup.mk fun M hM => ?_
-  by_cases hbot : M = ⊥
-  · exact Or.inl hbot
-  · right
-    have hnot : ¬ M ≤ Subgroup.center (adjointGroup τ k) := by
-      rw [hZ]
-      exact fun h => hbot (le_bot_iff.1 h)
-    have hsolv := (noncentral_normal_solvable_quotient τ k M hnot).2.1
-    by_contra htop
-    have : Nontrivial (adjointGroup τ k ⧸ M) := by
-      rw [← not_subsingleton_iff_nontrivial, QuotientGroup.subsingleton_iff]
-      exact htop
-    exact Group.IsPerfect.not_isSolvable _ hsolv
-
 theorem noSz_centralizer_of_conj {S : Type} [Group S] [Finite S] (g z : S)
     (h : ∀ Y : Subgroup S, Y ≤ Subgroup.centralizer ({g * z * g⁻¹} : Set S) →
       (Y.subgroupOf (Subgroup.centralizer ({g * z * g⁻¹} : Set S))).IsSubnormal →
@@ -120,7 +101,7 @@ theorem noSz_centralizer_of_conj {S : Type} [Group S] [Finite S] (g z : S)
   set φ : S ≃* S := MulAut.conj g with hφ
   set C := Subgroup.centralizer ({z} : Set S) with hCdef
   have hCφ : C.map (φ : S →* S) = Subgroup.centralizer ({g * z * g⁻¹} : Set S) := by
-    rw [hCdef, Ronan148S.map_centralizer_singleton_equiv φ z]
+    rw [hCdef, t1428_map_centralizer φ z]
     rfl
   have hYφ : Y.map (φ : S →* S) ≤ Subgroup.centralizer ({g * z * g⁻¹} : Set S) := by
     rw [← hCφ]
@@ -190,7 +171,7 @@ theorem eq_bot_of_le_g2Two {G : Type} [Group G] [Finite G] {k : Type} [Field k] 
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
     have hS : IsSimpleGroup (adjointGroup .G2 k) :=
-      isSimpleGroup_adjointGroup_of_perfect .G2 k
+      isSimpleGroup_adjointGroup_of_isPerfect .G2 k
         (CFSG.LieType.Steinberg.Adjoint.isPerfect_g2_of_three_le_card k hk3)
     have hCs : IsSimpleGroup C := eC.isSimpleGroup
     by_contra hne
@@ -317,7 +298,7 @@ theorem isSolvable_outer_g2Two {F : Type} [Field F] [Finite F] {n : ℕ} (hF : N
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective Θ hsurj)
   have : IsCyclic (F ≃+* F) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    fieldAut_isCyclic F
   exact Group.isSolvable_of_comm fun a b => φ.injective (by
     rw [map_mul, map_mul]
     exact (IsCyclic.commGroup (α := F ≃+* F)).mul_comm _ _)

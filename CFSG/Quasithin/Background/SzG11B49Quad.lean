@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SzG11B49Shape
 public import CFSG.Quasithin.Background.SzG11B49Tl
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,14 +51,14 @@ theorem exists_isTv_of_act [Finite V] {e : GLV V} (he : e ∈ H) {a : V} (haU : 
   have hx₀' : B x₀ a = 1 := by rw [hy.symm]; exact hx₀
   have hact : ∀ u ∈ U, ∃ c : ZMod 2, e u = u + c • a := fun u hu => by
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (hcen u hu)
-    rw [two_sub] at hc
+    rw [e_sub] at hc
     refine ⟨c, ?_⟩
     calc e u = e u + u + u := by rw [add_assoc, two_add_self, add_zero]
       _ = c • a + u := by rw [← hc]
       _ = u + c • a := add_comm _ _
   have hea : e a = a := by
     obtain ⟨c, hc⟩ := hact a haU
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [hc, zero_smul, add_zero]
     · exfalso
       rw [one_smul, two_add_self] at hc
@@ -99,7 +100,7 @@ theorem quadAt_of_E [Finite V] (E : Subgroup (GLV V)) (hEH : E ≤ H) (hE : Nat.
   obtain ⟨v₂, hv₂⟩ := hy.exists_isTv_of_act (hEH he₂) haU ha0 (hcen e₂ he₂)
   have hq12 : ∀ x, e₁ (e₂ x + x) = e₂ x + x := fun x => by
     have := hquad e₁ he₁ e₂ he₂ x
-    rwa [two_sub] at this
+    rwa [e_sub] at this
   have n1 : ∃ u ∈ U, B v₁ u ≠ 0 := by
     by_contra hcon
     push Not at hcon
@@ -147,9 +148,9 @@ theorem quadAt_of_E [Finite V] (E : Subgroup (GLV V)) (hEH : E ≤ H) (hE : Nat.
     have hmem : k⁻¹ u ∈ U := hy.inv_apply_mem hk hu
     have h1 : (γ ⟨k⁻¹ u, hmem⟩ : V) = u := by
       rw [← hk' ⟨k⁻¹ u, hmem⟩]
-      exact apply_inv_apply k u
+      exact CGT.Foote82.BAS.glv_apply_inv_apply k u
     have h2 := LinearMap.congr_fun hγ ⟨k⁻¹ u, hmem⟩
-    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe, h1] at h2
+    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap, h1] at h2
     exact h2.symm
   have ht1 : B49Tv B H U (k * e₁ * k⁻¹) v z := by
     have := hy.tv_conj hv₁ hk
@@ -162,15 +163,15 @@ theorem quadAt_of_E [Finite V] (E : Subgroup (GLV V)) (hEH : E ≤ H) (hE : Nat.
   have htt : t = k * e₁ * k⁻¹ := hy.tv_eq ht ht1 fun u hu => rfl
   have htt' : t' = k * e₂ * k⁻¹ := hy.tv_eq ht' ht2 fun u hu => rfl
   subst htt htt'
-  have hx : x = k (k⁻¹ x) := (apply_inv_apply k x).symm
+  have hx : x = k (k⁻¹ x) := (CGT.Foote82.BAS.glv_apply_inv_apply k x).symm
   generalize k⁻¹ x = y at hx
   subst hx
   have e : (k * e₂ * k⁻¹) (k y) + k y = k (e₂ y + y) := by
     change k (e₂ (k⁻¹ (k y))) + k y = _
-    rw [inv_apply_apply, map_add]
+    rw [CGT.Foote82.BAS.glv_inv_apply_apply, map_add]
   rw [e]
   change k (e₁ (k⁻¹ (k (e₂ y + y)))) = k (e₂ y + y)
-  rw [inv_apply_apply, hq12]
+  rw [CGT.Foote82.BAS.glv_inv_apply_apply, hq12]
 
 end B49Hyp
 

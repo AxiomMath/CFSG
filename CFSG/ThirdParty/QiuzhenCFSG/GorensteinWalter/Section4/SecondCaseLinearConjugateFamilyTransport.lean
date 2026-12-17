@@ -22,34 +22,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private lemma conj_conj_cf
-    {G : Type u} [Group G] {H : Subgroup G} (a b : G) :
-    conjugateSubgroup (conjugateSubgroup H a) b =
-      conjugateSubgroup H (b * a) := by
-  change (H.map (MulAut.conj a).toMonoidHom).map
-      (MulAut.conj b).toMonoidHom =
-    H.map (MulAut.conj (b * a)).toMonoidHom
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-private lemma conj_sup_cf
-    {G : Type u} [Group G] (H K : Subgroup G) (g : G) :
-    conjugateSubgroup (H ⊔ K) g =
-      conjugateSubgroup H g ⊔ conjugateSubgroup K g := by
-  change (H ⊔ K).map (MulAut.conj g).toMonoidHom =
-    H.map (MulAut.conj g).toMonoidHom ⊔
-      K.map (MulAut.conj g).toMonoidHom
-  exact Subgroup.map_sup H K (MulAut.conj g).toMonoidHom
-
-private lemma conj_one_cf
-    {G : Type u} [Group G] {H : Subgroup G} :
-    conjugateSubgroup H (1 : G) = H := by
-  change H.map (MulAut.conj (1 : G)).toMonoidHom = H
-  rw [show (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G by
-    ext x; simp, Subgroup.map_id]
-
 private def subgroup_conj_equiv
     {G : Type u} [Group G] (g : G) : Subgroup G ≃ Subgroup G :=
   { toFun := fun H => conjugateSubgroup H g

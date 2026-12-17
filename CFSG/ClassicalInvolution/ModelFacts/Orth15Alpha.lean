@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3L52Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,28 +56,6 @@ theorem le_center_of_odd_normal {H : Type*} [Group H] [Finite H]
 
 variable {G : Type*} [Group G]
 
-theorem commutator_self_of_perfect {H : Subgroup G} (h : commutator H = ⊤) : ⁅H, H⁆ = H := by
-  have h1 : (⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ : Subgroup H).map H.subtype =
-      ⁅(⊤ : Subgroup H).map H.subtype, (⊤ : Subgroup H).map H.subtype⁆ :=
-    Subgroup.map_commutator _ _ _
-  have h2 : (⊤ : Subgroup H).map H.subtype = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [h2] at h1
-  rw [← h1, ← commutator_def, h, h2]
-
-theorem comm_of_commutator_eq_bot {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ B) : a * b = b * a := by
-  have := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot] at this
-  exact commutatorElement_eq_one_iff_mul_comm.mp this
-
-theorem commutator_eq_bot_of_comm {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ⁅A, B⁆ = ⊥ := by
-  rw [eq_bot_iff, Subgroup.commutator_le]
-  intro a ha b hb
-  rw [Subgroup.mem_bot]
-  exact commutatorElement_eq_one_iff_mul_comm.mpr (h a ha b hb)
-
 theorem commutator_eq_bot_of_layers [Finite G] (P O : Subgroup G) (𝓗 : Set (Subgroup G))
     (hH : ∀ H ∈ 𝓗, H ≤ P ∧ CFSG.Open.IsQuasisimple ↥H ∧ ∀ p ∈ P, ∀ h ∈ H, p * h * p⁻¹ ∈ H)
     (hP : P ≤ ⨆ H ∈ 𝓗, H) (hPO : ∀ p ∈ P, ∀ o ∈ O, p * o * p⁻¹ ∈ O)
@@ -120,7 +102,7 @@ theorem commutator_eq_bot_of_layers [Finite G] (P O : Subgroup G) (𝓗 : Set (S
       rw [Subgroup.commutator_comm H M]
       exact h1
     have h3 : ⁅⁅H, H⁆, M⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h2 h1
-    rw [commutator_self_of_perfect hHq.1, Subgroup.commutator_comm] at h3
+    rw [commutator_self_eq_of_commutator_eq_top hHq.1, Subgroup.commutator_comm] at h3
     exact h3
   have hMP : ⁅M, P⁆ = ⊥ := by
     refine commutator_eq_bot_of_comm fun m hm p hp => ?_
@@ -130,14 +112,14 @@ theorem commutator_eq_bot_of_layers [Finite G] (P O : Subgroup G) (𝓗 : Set (S
       intro y hy
       rw [Set.mem_singleton_iff] at hy
       subst hy
-      exact comm_of_commutator_eq_bot (hMH H hH') hm hh
+      exact commute_of_commutator_eq_bot (hMH H hH') hm hh
     have := hle (hP hp)
     rw [Subgroup.mem_centralizer_iff] at this
     exact this m rfl
   have hperf : P ≤ ⁅P, P⁆ := by
     refine hP.trans (iSup₂_le fun H hH' => ?_)
     obtain ⟨hHP, hHq, -⟩ := hH H hH'
-    rw [← commutator_self_of_perfect hHq.1]
+    rw [← commutator_self_eq_of_commutator_eq_top hHq.1]
     exact Subgroup.commutator_mono hHP hHP
   have hOPM : ⁅O, P⁆ ≤ M := by
     rw [Subgroup.commutator_le]
@@ -166,22 +148,6 @@ end Quasisimple
 section Alpha
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_mul_self_of_odd {A : Subgroup G} (hA : Odd (Nat.card A)) {x : G} (hx : x ∈ A)
-    (h : x * x = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h])
-  have h2 : orderOf x ∣ Nat.card A := Subgroup.orderOf_dvd_natCard A hx
-  have h3 : orderOf x ∣ Nat.gcd 2 (Nat.card A) := Nat.dvd_gcd h1 h2
-  have h4 : Nat.gcd 2 (Nat.card A) = 1 := Nat.coprime_two_left.mpr hA
-  rw [h4] at h3
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
-omit [Finite G] in
-theorem involutionOddCore_le_centralizer' (a : G) :
-    involutionOddCore a ≤ Subgroup.centralizer ({a} : Set G) := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
 
 omit [Finite G] in
 theorem conj_mem_involutionOddCore (a : G) {x n : G} (hx : x ∈ Subgroup.centralizer ({a} : Set G))
@@ -249,7 +215,7 @@ theorem alphaOf_eq_bot_of_layers (L : Subgroup G) [L.Normal]
       exact L.mul_mem (Subgroup.Normal.conj_mem b hbL g) (L.inv_mem hbL)
     have hcM : ⁅g, b⁆ ∈ involutionOddCore a ⊓ L := ⟨hcN, hcL⟩
     have hcb : ⁅g, b⁆ * b = b * ⁅g, b⁆ :=
-      comm_of_commutator_eq_bot (hB a ha ha1 _ hMle hMnorm hModd) hcM hb
+      commute_of_commutator_eq_bot (hB a ha ha1 _ hMle hMnorm hModd) hcM hb
     have e1 : ⁅g, b⁆ * b = g * b * g⁻¹ := by
       simp only [commutatorElement_def]; group
     have e2 : (g * b * g⁻¹) * (g * b * g⁻¹) = 1 := by
@@ -301,7 +267,7 @@ theorem alphaOf_eq_bot_of_layers (L : Subgroup G) [L.Normal]
         Subgroup.commutator_commutator_eq_bot_of_rotate h2 h1
       have h4 : ⁅P, involutionOddCore a⁆ = ⊥ :=
         eq_bot_iff.mpr ((Subgroup.commutator_mono hPperf le_rfl).trans h3.le)
-      exact (comm_of_commutator_eq_bot h4 hp hxa).symm
+      exact (commute_of_commutator_eq_bot h4 hp hxa).symm
     have hle : (⨆ P ∈ Fam, P) ≤ Subgroup.centralizer ({x} : Set G) := by
       refine iSup₂_le fun P hP p hp => ?_
       rw [Subgroup.mem_centralizer_iff]

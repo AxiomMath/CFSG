@@ -36,24 +36,24 @@ theorem map_autOn_le_autSub (hV : V ≤ VM) (hXV : X ≤ Subgroup.normalizer (V 
     (autOn X V).map (congrHom (Subgroup.subgroupOfEquivOfLe hV).symm) ≤
       autSub (autOn X VM) (V.subgroupOf VM) := by
   rintro _ ⟨φ, hφ, rfl⟩
-  obtain ⟨g, hgX, rfl⟩ := Setup.mem_autOn_iff.mp hφ
+  obtain ⟨g, hgX, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
   have hgVM : (g : G) ∈ Subgroup.normalizer (VM : Set G) := hXVM hgX
   set ψ := conjAct VM ⟨(g : G), hgVM⟩ with hψ
   have hψs : ψ ∈ stabSub (V.subgroupOf VM) := by
     intro u
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, hψ, InternalSec.coe_conjAct_apply]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, hψ, Ch4.G2Ru.conjAct_apply_coe]
     exact (Subgroup.mem_normalizer_iff.mp (hXV hgX) u).symm
-  refine mem_autSub.mpr ⟨⟨ψ, hψs⟩, Setup.mem_autOn_iff.mpr ⟨⟨g, hgVM⟩, hgX, rfl⟩, ?_⟩
+  refine mem_autSub.mpr ⟨⟨ψ, hψs⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨g, hgVM⟩, hgX, rfl⟩, ?_⟩
   ext u
   rw [resHom_apply, congrHom_apply]
   show ((ψ (u : ↥VM)) : G) = ((conjAct V g ((Subgroup.subgroupOfEquivOfLe hV) u) : ↥V) : G)
-  rw [hψ, InternalSec.coe_conjAct_apply, InternalSec.coe_conjAct_apply]
+  rw [hψ, Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe]
   rfl
 
 theorem qhatOf_autSub_autOn_le [Finite G] (hV : V ≤ VM) (hXV : X ≤ Subgroup.normalizer (V : Set G))
     (hXVM : X ≤ Subgroup.normalizer (VM : Set G)) :
     qhatOf (autSub (autOn X VM) (V.subgroupOf VM)) ≤ qhatOf (autOn X V) :=
-  (kq_le_kq_of_le216 (map_autOn_le_autSub hV hXV hXVM) 3).trans
+  (kq_le_of_leE (map_autOn_le_autSub hV hXV hXVM) 3).trans
     (kq_map_congr_le (Subgroup.subgroupOfEquivOfLe hV).symm (autOn X V) 3)
 
 end Restrict

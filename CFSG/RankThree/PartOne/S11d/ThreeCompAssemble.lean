@@ -14,24 +14,6 @@ open CFSG.Assembly.LowTwoRank (StatedLieTag)
 open CFSG.Blueprint (LieModel)
 open CFSG.RankThree.PartOne.Sec66T CFSG.RankThree.PartOne.FieldFix CFSG.RankThree.PartOne.TCX
 
-theorem mem_normalizer_of_conj_mem {X : Type*} [Group X] [Finite X] (S : Subgroup X) {x : X}
-    (h : ∀ s ∈ S, x * s * x⁻¹ ∈ S) : x ∈ Subgroup.normalizer (S : Set X) := by
-  let f : ↥S → ↥S := fun s => ⟨x * (s : X) * x⁻¹, h s s.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    apply Subtype.ext
-    have h : x * (a : X) * x⁻¹ = x * (b : X) * x⁻¹ := congrArg Subtype.val hab
-    simpa using h
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨s, hs⟩ := hsurj ⟨x * y * x⁻¹, hy⟩
-  have hs' : x * (s : X) * x⁻¹ = x * y * x⁻¹ := congrArg Subtype.val hs
-  have : (s : X) = y := by simpa using hs'
-  rw [← this]
-  exact s.2
-
 variable {G : Type} [Group G] [Finite G]
 
 omit [Group G] [Finite G] in

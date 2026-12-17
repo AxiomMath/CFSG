@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -62,28 +67,6 @@ section Aut
 
 variable {Q : Type*} [Group Q]
 
-theorem aut_mul_conj_mul_inv (σ : MulAut Q) (g : Q) :
-    σ * MulAut.conj g * σ⁻¹ = MulAut.conj (σ g) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  intro g h hgh
-  have : h⁻¹ * g ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := congrArg (fun φ : MulAut Q => φ z) hgh
-    simp only [MulAut.conj_apply] at h1
-    have h2 : g * z = h * z * h⁻¹ * g := by
-      calc g * z = (g * z * g⁻¹) * g := by group
-        _ = (h * z * h⁻¹) * g := by rw [h1]
-    calc z * (h⁻¹ * g) = h⁻¹ * (h * z * h⁻¹ * g) := by group
-      _ = h⁻¹ * (g * z) := by rw [h2]
-      _ = h⁻¹ * g * z := by group
-  rw [hZ, Subgroup.mem_bot] at this
-  exact (inv_mul_eq_one.mp this).symm
-
 theorem mem_sup_zpowers_iff (Y : Subgroup G) (σ : G) (hσ : σ * σ = 1)
     (hn : ∀ y ∈ Y, σ * y * σ⁻¹ ∈ Y) (x : G) :
     x ∈ Y ⊔ Subgroup.zpowers σ ↔ x ∈ Y ∨ ∃ y ∈ Y, x = y * σ := by
@@ -132,17 +115,11 @@ theorem exists_orderOf_eq_two_pow_of_sq_mem {Y : Subgroup G} (hY : IsPGroup 2 Y)
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   exact ⟨j, hj⟩
 
-theorem exists_orderOf_eq_two_pow_of_mem {Y : Subgroup G} (hY : IsPGroup 2 Y) {x : G}
-    (h : x ∈ Y) : ∃ j : ℕ, orderOf x = 2 ^ j := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hY ⟨x, h⟩
-  rw [Subgroup.orderOf_mk] at hk
-  exact ⟨k, hk⟩
-
 theorem sigma_normalizes {σ : MulAut Q} {X : Subgroup Q} (hX : X.map σ.toMonoidHom = X) :
     ∀ y ∈ X.map (MulAut.conj : Q →* MulAut Q),
       σ * y * σ⁻¹ ∈ X.map (MulAut.conj : Q →* MulAut Q) := by
   rintro _ ⟨g, hg, rfl⟩
-  refine ⟨σ g, ?_, (aut_mul_conj_mul_inv σ g).symm⟩
+  refine ⟨σ g, ?_, (Fischer.mul_conj_mul_inv σ g).symm⟩
   rw [← hX]
   exact ⟨g, hg, rfl⟩
 
@@ -168,7 +145,7 @@ theorem card_mulAut_eq {σ : MulAut Q} (hZ : Subgroup.center Q = ⊥)
   have h1 := index_inn_eq_two hσin hAut hσ
   have h2 := Subgroup.card_mul_index (MulAut.conj : Q →* MulAut Q).range
   rw [h1, Nat.card_congr
-    (MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)).toEquiv.symm] at h2
+    (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).toEquiv.symm] at h2
   omega
 
 end Aut
@@ -183,7 +160,7 @@ theorem two_gen_transport {D P P' D₁' D₂' : Subgroup G} (hP' : IsSylowTwoOf 
     ∃ D₁ D₂ : Subgroup G, P ≤ D₁ ∧ P ≤ D₂ ∧ D₁ < D ∧ D₂ < D ∧ D₁ ⊔ D₂ = D := by
   obtain ⟨h, hhD, hPe⟩ := IsSylowTwoOf.exists_conj hP' hP
   have hinj : Function.Injective (MulAut.conj h).toMonoidHom := (MulAut.conj h).injective
-  have hDe : D.map (MulAut.conj h).toMonoidHom = D := map_conj_eq_self_of_mem hhD
+  have hDe : D.map (MulAut.conj h).toMonoidHom = D := map_conj_self_of_mem hhD
   refine ⟨D₁'.map (MulAut.conj h).toMonoidHom, D₂'.map (MulAut.conj h).toMonoidHom,
     ?_, ?_, ?_, ?_, ?_⟩
   · rw [hPe]; exact Subgroup.map_mono h1
@@ -201,7 +178,7 @@ variable {Q : Type} [Group Q] [Finite Q]
 theorem isSylowTwoOf_map_conj_inn (hZ : Subgroup.center Q = ⊥) {P₀ : Subgroup Q}
     (hP₀ : IsSylowTwoOf P₀ ⊤) :
     IsSylowTwoOf (P₀.map (MulAut.conj : Q →* MulAut Q)) (MulAut.conj : Q →* MulAut Q).range := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨-, hP2, hcard⟩ := isSylowTwoOf_iff.mp hP₀
   rw [isSylowTwoOf_iff]
   refine ⟨Subgroup.map_le_range _ _, hP2.map _, ?_⟩
@@ -217,7 +194,7 @@ theorem isSylowTwoOf_sup_zpowers (hZ : Subgroup.center Q = ⊥) {P₀ : Subgroup
       ∃ i ∈ (MulAut.conj : Q →* MulAut Q).range, α = i * σ) :
     IsSylowTwoOf (P₀.map (MulAut.conj : Q →* MulAut Q) ⊔ Subgroup.zpowers σ) ⊤ := by
   set c : Q →* MulAut Q := MulAut.conj with hc
-  have hinj : Function.Injective c := conj_injective_of_center_eq_bot hZ
+  have hinj : Function.Injective c := conj_injective_of_center_bot hZ
   obtain ⟨-, hP2, hcard⟩ := isSylowTwoOf_iff.mp hP₀
   have hn := sigma_normalizes hσP
   set Y := P₀.map c with hY
@@ -234,7 +211,7 @@ theorem isSylowTwoOf_sup_zpowers (hZ : Subgroup.center Q = ⊥) {P₀ : Subgroup
     rintro ⟨x, hx⟩
     rw [Subgroup.orderOf_mk]
     rcases (hmem x).mp hx with hxY | ⟨y, hy, rfl⟩
-    · exact exists_orderOf_eq_two_pow_of_mem hY2 hxY
+    · exact orderOf_two_pow_of_mem hY2 hxY
     · have hsq : (y * σ) ^ 2 = y * (σ * y * σ⁻¹) := by
         rw [pow_two, hσinv]
         simp only [mul_assoc]
@@ -262,7 +239,7 @@ theorem isSylowTwoOf_sup_zpowers (hZ : Subgroup.center Q = ⊥) {P₀ : Subgroup
   rw [twoPart, Subgroup.card_top, h4, Nat.factorization_mul (by norm_num) Nat.card_pos.ne']
   have hf : (Nat.factorization 2) 2 = 1 := Nat.Prime.factorization_self Nat.prime_two
   rw [twoPart, Subgroup.card_top] at hcard
-  simp only [Finsupp.add_apply, hf]
+  simp only [add_apply, hf]
   rw [← h1, h3, hcard]
   ring
 
@@ -278,7 +255,7 @@ theorem exists_two_gen_overgroups_of_aut (hZ : Subgroup.center Q = ⊥)
     {P : Subgroup (MulAut Q)} (hP : IsSylowTwoOf P D) :
     ∃ D₁ D₂ : Subgroup (MulAut Q), P ≤ D₁ ∧ P ≤ D₂ ∧ D₁ < D ∧ D₂ < D ∧ D₁ ⊔ D₂ = D := by
   set c : Q →* MulAut Q := MulAut.conj with hc
-  have hinj : Function.Injective c := conj_injective_of_center_eq_bot hZ
+  have hinj : Function.Injective c := conj_injective_of_center_bot hZ
   have hrange : (⊤ : Subgroup Q).map c = c.range := (MonoidHom.range_eq_map c).symm
   by_cases hσD : σ ∈ D
   · have hDtop : D = ⊤ := eq_top_iff.mpr fun α _ => by

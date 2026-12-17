@@ -26,7 +26,7 @@ theorem bMat_sub_one_mul_sub_one_of_card_le_one {n : ℕ} {τ : Type*} [Fintype 
   simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, map_sub,
     bModelEquivOfCardLeOne_bRep, LinearEquiv.apply_symm_apply, LinearMap.zero_apply,
     map_zero] at hv
-  rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_zero, LinearMap.zero_apply]
   simp only [← Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.mulVec_sub]
   exact hv
 

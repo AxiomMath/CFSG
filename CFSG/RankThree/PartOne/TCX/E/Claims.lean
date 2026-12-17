@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.TCX.E.Engine
 public import CFSG.RankThree.PartOne.KLCE.TypeSU
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.RankThree.PartOne.KLCE.TypeSL
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -194,11 +195,6 @@ theorem permMatrix_injective_n :
   refine Equiv.ext fun x => ?_
   have := congrArg (fun e : Fin n ≃. Fin n => e x) h1
   simpa [Equiv.toPEquiv_apply] using this
-
-theorem swap_ne_one_n {a b : Fin n} (hab : a ≠ b) : Equiv.swap a b ≠ 1 := fun h => by
-  have := congrArg (fun f : Equiv.Perm (Fin n) => f a) h
-  simp only [Equiv.swap_apply_left, Equiv.Perm.coe_one, id_eq] at this
-  exact hab this.symm
 
 theorem swap_swap_noncomm {a b c : Fin n} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
     Equiv.swap a b * Equiv.swap b c ≠ Equiv.swap b c * Equiv.swap a b := fun h => by

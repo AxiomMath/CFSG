@@ -6,6 +6,9 @@ public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.RankThree.GF2n.Smith81.OrthE2Natural
 public import CFSG.GroupTheory.WeirSylow.UniqueE27Orthogonal
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusTop2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,26 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
-
-private theorem s16h_three_dvd_card_alternatingGroup {n : ℕ} (hn : 3 ≤ n) :
-    3 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  have : NeZero n := ⟨by omega⟩
-  let a : Fin n := ⟨0, by omega⟩
-  let b : Fin n := ⟨1, by omega⟩
-  let c : Fin n := ⟨2, by omega⟩
-  have hab : a ≠ b := by simp [a, b, Fin.ext_iff]
-  have hac : a ≠ c := by simp [a, c, Fin.ext_iff]
-  have hbc : b ≠ c := by simp [b, c, Fin.ext_iff]
-  let σ : Equiv.Perm (Fin n) := Equiv.swap a b * Equiv.swap a c
-  have hthree : Equiv.Perm.IsThreeCycle σ :=
-    Equiv.Perm.isThreeCycle_swap_mul_swap_same hab hac hbc
-  have hmem : σ ∈ alternatingGroup (Fin n) := hthree.mem_alternatingGroup
-  have hord : orderOf (⟨σ, hmem⟩ : alternatingGroup (Fin n)) = 3 := by
-    rw [Subgroup.orderOf_mk]
-    exact hthree.orderOf
-  have hdvd : orderOf (⟨σ, hmem⟩ : alternatingGroup (Fin n)) ∣
-      Nat.card (alternatingGroup (Fin n)) := orderOf_dvd_natCard _
-  rwa [hord] at hdvd
 
 theorem s16h_three_dvd_of_isSLn {X : Type} [Group X] {n a : ℕ} (hX : CFSG.Open.IsQuasisimple X)
     (h : IsSLn X n a) : 3 ∣ Nat.card X := by
@@ -315,7 +298,7 @@ private lemma s16h_card_proj_omega_quadPlus {K : Type} [Field K] [Finite K] [Cha
 private lemma s16h_three_dvd_proj_omegaPlus_ge_three {K : Type} [Field K] [Finite K] [CharP K 2]
     {a k : ℕ} (hK : Nat.card K = 2 ^ a) (hk : 3 ≤ k) :
     3 ∣ Nat.card (StatedProj (StatedOmega (StatedQuadPlus k K))) := by
-  have hZ := CFSG.RankThree.GF2n.Smith81.card_statedOmega_plus_eq (K := K) hk
+  have hZ := RankThree.GF2n.Stroth80.endgJ_card_plus (K := K) hk
   have h3N : 3 ∣ Nat.card (StatedOmega (StatedQuadPlus k K)) := by
     apply Int.natCast_dvd_natCast.mp
     rw [hZ]
@@ -339,7 +322,7 @@ theorem s16h_three_dvd_of_isOmegaPlus {X : Type} [Group X] {n a : ℕ}
   obtain ⟨-, K, hKf, hKfin, hKcard, ⟨e⟩⟩ := h
   let := hKf
   let := hKfin
-  have hnc := s16h_not_isMulCommutative_of_isQuasisimple hX
+  have hnc := GLTheoremA.S265F3.not_comm_of_quasisimple hX
   by_cases hk1 : n / 2 ≤ 1
   · exfalso
     have hΩ : IsMulCommutative ↥(StatedOmega (StatedQuadPlus (n / 2) K)) := by
@@ -364,7 +347,7 @@ theorem s16h_three_dvd_of_isOmegaPlus {X : Type} [Group X] {n a : ℕ}
         have h1 := Finite.one_lt_card (α := K)
         omega
       · exact h0
-    have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+    have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
     by_cases hk3 : 3 ≤ n / 2
     · have hproj := s16h_three_dvd_proj_omegaPlus_ge_three (K := K) (a := a) (k := n / 2)
         hKcard hk3
@@ -392,7 +375,7 @@ private lemma s16h_three_dvd_proj_omegaMinus_ge_two {K : Type} [Field K] [Finite
     {a k : ℕ} (hK : Nat.card K = 2 ^ a) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (hk : 2 ≤ k) :
     3 ∣ Nat.card (StatedProj (StatedOmega (StatedQuadMinus k K b c))) := by
-  have hZ := CFSG.RankThree.GF2n.Smith81.card_statedOmega_minus_eq_of_two_le (K := K) hk hirr
+  have hZ := RankThree.GF2n.Stroth80.endgK_card (K := K) hk hirr
   have h3N : 3 ∣ Nat.card (StatedOmega (StatedQuadMinus k K b c)) := by
     apply Int.natCast_dvd_natCast.mp
     rw [hZ]
@@ -416,14 +399,14 @@ theorem s16h_three_dvd_of_isOmegaMinus {X : Type} [Group X] {n a : ℕ}
   obtain ⟨-, K, hKf, hKfin, b, c, hKcard, hirr, ⟨e⟩⟩ := h
   let := hKf
   let := hKfin
-  have hnc := s16h_not_isMulCommutative_of_isQuasisimple hX
+  have hnc := GLTheoremA.S265F3.not_comm_of_quasisimple hX
   have ha1 : 1 ≤ a := by
     rcases Nat.eq_zero_or_pos a with h0 | h0
     · rw [h0, pow_zero] at hKcard
       have h1 := Finite.one_lt_card (α := K)
       omega
     · exact h0
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   by_cases hk2 : 2 ≤ n / 2
   · have hproj := s16h_three_dvd_proj_omegaMinus_ge_two (K := K) (a := a) (k := n / 2)
       hKcard hirr hk2
@@ -498,7 +481,7 @@ theorem s16h_three_dvd_of_isSUn {X : Type} [Group X] {n a : ℕ} (hX : CFSG.Open
     have hgq : g ∣ q + 1 := by rw [hg]; exact Nat.gcd_dvd_right n (q + 1)
     have hgF2 : g ∣ F 2 := by
       rw [hF2]
-      exact dvd_trans hgq (s16h_add_one_dvd_sq_sub_one hq1)
+      exact dvd_trans hgq (succ_dvd_sq_sub_one hq1)
     have hgN : g ∣ q ^ (n * (n - 1) / 2) * ∏ i ∈ Finset.Icc 2 n, F i :=
       dvd_mul_of_dvd_right (dvd_trans hgF2 (Finset.dvd_prod_of_mem F hmem2)) _
     have hg0 : 0 < g := by rw [hg]; exact Nat.gcd_pos_of_pos_right n (by omega)
@@ -584,6 +567,6 @@ theorem s16h_three_dvd_of_isAlt {X : Type} [Group X] {n : ℕ} (hX : CFSG.Open.I
     have : Subsingleton X := ⟨fun x y => e.injective (Subsingleton.elim (e x) (e y))⟩
     exact (not_subsingleton_iff_nontrivial.mpr hnt) inferInstance
   rw [Nat.card_congr e.toEquiv]
-  exact s16h_three_dvd_card_alternatingGroup hn3
+  exact three_dvd_card_alternatingGroup hn3
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

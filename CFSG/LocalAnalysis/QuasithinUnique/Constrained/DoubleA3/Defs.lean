@@ -65,3 +65,19 @@ structure A3A3K {G : Type} [Group G] [Finite G] (T M H S L : Subgroup G) (s x z�
   K_iso : Nonempty (↥K ≃* alternatingGroup (Fin 6)) ∨ Nonempty (↥K ≃* PSL(2, ZMod 7))
 
 end CFSG.QuasithinUnique.DoubleA3
+
+end
+
+namespace CFSG.QuasithinUnique.A5
+open CFSG.QuasithinUnique.DoubleA3
+open scoped MatrixGroups
+variable {G : Type*} [Group G] {K : Subgroup G}
+
+public theorem inducesPerm_of_mem (e : ↥K ≃* alternatingGroup (Fin 6)) (k₀ : K) :
+    InducesPerm e (k₀ : G) ((e k₀ : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) := by
+  intro k k' hk
+  have : k' = k₀⁻¹ * k * k₀ := Subtype.ext (by simpa using hk)
+  rw [this]
+  simp [map_mul, map_inv]
+
+end CFSG.QuasithinUnique.A5

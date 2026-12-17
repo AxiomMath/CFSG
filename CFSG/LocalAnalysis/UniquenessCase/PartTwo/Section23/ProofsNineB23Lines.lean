@@ -39,7 +39,7 @@ theorem isSimpleGroup_of_isL2 {S : Type} [Group S] {m : ℕ} (h : IsL2 S m) : Is
 theorem center_eq_bot_of_b23Shape {S : Type} [Group S] [Finite S] (h : B23Shape S)
     (hq : CFSG.Open.IsQuasisimple S) : Subgroup.center S = ⊥ := by
   have : IsSimpleGroup S := isSimpleGroup_of_b23Shape h
-  exact uc22p21k_center_eq_bot hq
+  exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
 
 namespace Ctx23L
 
@@ -50,7 +50,7 @@ private theorem Kstar_eq_stabilizer_Ztil (c : Ctx23L D Ch) (hV : IsElemAbelian 2
     Kstar c hV = Hinf (MulAction.stabilizer ↥(c.H hV)
       (((c.Ztil hV : Subgroup (c.W hV)) : Set (c.W hV)))) := by
   let K₀ : Subgroup G := Hinf (D.M ⊓ c.L)
-  have hKleL : K₀ ≤ c.L := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right
+  have hKleL : K₀ ≤ c.L := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right
   have hmap : (⊤ : Subgroup ↥K₀).map (Subgroup.inclusion hKleL) = K₀.subgroupOf c.L := by
     ext x
     constructor
@@ -102,7 +102,7 @@ theorem Hinf_inf_L_eq_bot_of_Kstar_eq_bot (c : Ctx23L D Ch) (hV : IsElemAbelian 
     (hK : KOrdNatural) {n : ℕ} (hnat : IsNaturalClassicalModule (c.H hV) n)
     (hbot : Kstar c hV = ⊥) : Hinf (D.M ⊓ c.L) = ⊥ := by
   let K₀ : Subgroup G := Hinf (D.M ⊓ c.L)
-  have hKleL : K₀ ≤ c.L := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right
+  have hKleL : K₀ ≤ c.L := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right
   have hmem : ∀ k : ↥K₀, c.phiL hV ⟨(k : G), hKleL k.2⟩ = 1 := by
     intro k
     have hk : ((c.phiL hV).comp (Subgroup.inclusion hKleL)) k ∈ Kstar c hV := by
@@ -176,7 +176,7 @@ private theorem RKbar_projection_eq_bot (c : Ctx23L D Ch) (hV : IsElemAbelian 2 
     Group.isSolvable_of_surjective (MonoidHom.subgroupMap_surjective ρY (RKbar c hV))
   have : Group.IsPerfect ↥(Kbar c) := Subgroup.isPerfect_iff.mpr hYp
   have : Group.IsPerfect ↥Y := Group.IsPerfect.range ρ
-  have hYpperf : ⁅Y, Y⁆ = Y := commutator_eq_self_of_isPerfect_subgroup
+  have hYpperf : ⁅Y, Y⁆ = Y := Subgroup.commutator_eq_self
   have hRbot : R = ⊥ := hS.2.2 C hshape Y hYpperf R hRnorm hRsolv
   intro r hr
   rw [MonoidHom.mem_ker]
@@ -231,7 +231,7 @@ private theorem Kbar_eq_bot_of_large_lines (c : Ctx23L D Ch) (hV : IsElemAbelian
 theorem Hinf_inf_L_eq_bot_of_Kbar_eq_bot (c : Ctx23L D Ch)
     (hbot : Kbar c = ⊥) : Hinf (D.M ⊓ c.L) = ⊥ := by
   let K₀ : Subgroup G := Hinf (D.M ⊓ c.L)
-  have hKleM : K₀ ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKleM : K₀ ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hker : K₀.subgroupOf D.M ≤ CFSG.pCore 2 ↥D.M := by
     intro x hx
     have hxbar : (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M)) x ∈ Kbar c := by
@@ -307,7 +307,7 @@ theorem exists_sylow_component_le_normalizer_Kbar (c : Ctx23L D Ch)
     (D.sylowG.isPGroup.comap_subtype (K := D.M)).map (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M))
   have hidx : ¬ 2 ∣ (barImage D.M D.T).index := by
     have hTidx : ¬ 2 ∣ D.T.index := by
-      obtain ⟨S, hS⟩ := uc22p2214_bor_sylow D.sylowG
+      obtain ⟨S, hS⟩ := Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe D.sylowG
       rw [← hS]
       exact S.not_dvd_index
     have h1 : ¬ 2 ∣ (D.T.subgroupOf D.M).index := by

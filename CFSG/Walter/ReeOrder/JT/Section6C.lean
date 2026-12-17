@@ -83,7 +83,7 @@ theorem C_le_centralizer {u : G} (hu : u = h.t ∨ u = b.τ ∨ u = h.t * b.τ) 
 theorem mem_normalizer_inf {K : Subgroup G} {u v : G}
     (huK : u ∈ Subgroup.normalizer (K : Set G)) (huv : u * v = v * u) :
     u ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({v} : Set G) : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun y hy => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp huK y).mp hy.1
   · rw [Subgroup.mem_centralizer_singleton_iff]
     have hyv := Subgroup.mem_centralizer_singleton_iff.mp hy.2
@@ -154,7 +154,7 @@ theorem exists_sylow_normal
     rw [hPdef, Subgroup.card_map_of_injective Y.subtype_injective, P₀.card_eq_multiplicity,
       hYcard, Nat.factorization_mul (pow_ne_zero _ (by
         rw [JTHyp.q_eq]; exact pow_ne_zero _ (Fact.out : h.p.Prime).ne_zero)) hc0.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+      add_apply, Nat.factorization_eq_zero_of_not_dvd
         ((Nat.Prime.coprime_iff_not_dvd Fact.out).mp hcp.symm), add_zero, JTHyp.q_eq, ← pow_mul,
       Nat.Prime.factorization_pow Fact.out, Finsupp.single_eq_same, pow_mul]
   have hPodd : Odd (Nat.card P) := Odd.of_dvd_nat hYodd (Subgroup.card_dvd_of_le hPY)
@@ -183,7 +183,7 @@ theorem exists_sylow_normal
         have h1 : orderOf y = 1 := Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left n hcp.symm)
           (orderOf_dvd_of_pow_eq_one hyn) hyo
         exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp h1)
-      · exact mem_normalizer_of_conj_mem fun y hy => by
+      · exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => by
           rw [Subgroup.mem_bot] at hy ⊢
           rw [hy, mul_one, mul_inv_cancel]
     · have he1' : e = 1 := by omega
@@ -278,7 +278,7 @@ theorem exists_sylow_normal
     have hconjN : ∀ {u : G}, x * u = u * x → u ∈ Subgroup.normalizer (P : Set G) →
         u ∈ Subgroup.normalizer (P' : Set G) := by
       intro u hxu huP
-      refine mem_normalizer_of_conj_mem fun z hz => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
       obtain ⟨y, hy, rfl⟩ := hz
       refine ⟨u * y * u⁻¹, (Subgroup.mem_normalizer_iff.mp huP y).mp hy, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -309,7 +309,7 @@ theorem exists_sylow_normal
     have hinfN : ∀ {u : G}, u ∈ Subgroup.normalizer (P : Set G) →
         u ∈ Subgroup.normalizer (P' : Set G) →
         u ∈ Subgroup.normalizer ((P ⊓ P' : Subgroup G) : Set G) := fun h1 h2 =>
-      mem_normalizer_of_conj_mem fun y hy =>
+      CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy =>
         ⟨(Subgroup.mem_normalizer_iff.mp h1 y).mp hy.1,
           (Subgroup.mem_normalizer_iff.mp h2 y).mp hy.2⟩
     have hI := hBWP (P ⊓ P') (hPp.to_le inf_le_left) (inf_le_left.trans hPY) (hinfN htP htP')
@@ -323,7 +323,7 @@ theorem exists_sylow_normal
     have hPP' : P ⊓ P' = P := Subgroup.eq_of_le_of_card_ge inf_le_left hge
     have hPP'' : P = P' := Subgroup.eq_of_le_of_card_ge (hPP' ▸ inf_le_right)
       (by rw [hP'def, Subgroup.card_map_of_injective (MulAut.conj x).injective])
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     rw [hPP'']
     exact ⟨y, hy, rfl⟩
   have hdisj : Disjoint b.C P := Subgroup.disjoint_of_coprime_natCard (by

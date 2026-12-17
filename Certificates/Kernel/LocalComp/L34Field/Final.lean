@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.LocalComp.L34Field.Chk
 public import Certificates.Kernel.LocalComp.L34Para.Final
 public import CFSG.Certificates.Kernel.L34FieldSound
+import CFSG.Shared.Certificates.Kernel.L34W.Tab42Sound
 
 public section
 
@@ -14,8 +15,6 @@ open CertificateChecks.KernelLC.L34X CertificateChecks.KernelLC.L34Cert
 open CertificateChecks.KernelLC.L34Para CFSG.PSL3Four.Native
 open CFSG.ComponentClassification.GrSLit.L34Facts
 
-theorem gensG : GensG L34R.G := fun _ hj => ⟨g_eq hj, cnG hj⟩
-
 theorem hY : ∀ k < 105, wordTab (wReps.getD k []) = unpack 42 6 (L34PR.Y k) ∧ Cn (L34PR.Y k) := by
   intro k hk
   have hkl : k < wReps.length := hk
@@ -25,7 +24,7 @@ theorem hY : ∀ k < 105, wordTab (wReps.getD k []) = unpack 42 6 (L34PR.Y k) �
 theorem hYI : ∀ k < 105, invTab 42 (unpack 42 6 (L34PR.Y k)) = unpack 42 6 (L34PR.YI k) ∧
     Cn (L34PR.YI k) := by
   intro k hk
-  obtain ⟨c, e⟩ := andB_iff.1 (allN' kYI k hk)
+  obtain ⟨c, e⟩ := CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KS.allN_spec kYI k hk)
   exact ⟨invTab_eq_of_pcomp (canonY hk) c (Nat.eq_of_beq_eq_true e), c⟩
 
 theorem syl2Wit_true : syl2WitOK = true :=

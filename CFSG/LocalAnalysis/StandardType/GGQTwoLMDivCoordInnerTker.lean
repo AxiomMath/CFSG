@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivCoordInnerLift
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 import CFSG.LocalAnalysis.StandardType.GGQTwoLMFrameCBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,38 +15,6 @@ open CFSG.StandardType CFSG.Blueprint CFSG.Open CFSG.StandardType.UCoord
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private lemma qTwoLMDivCoordInner_tker_two_group_eq_one {L : Type} [Group L] {H : Subgroup L}
-    (hH : IsPGroup 2 H) {z : L} (hz : z ∈ H) (hz3 : z ^ 3 = 1) : z = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hH.exists_orderOf_eq_pow ⟨z, hz⟩
-  have hkz : orderOf z = 2 ^ k := by rwa [Subgroup.orderOf_mk] at hk
-  have hdvd : 2 ^ k ∣ 3 := by
-    rw [← hkz]
-    exact orderOf_dvd_iff_pow_eq_one.mpr hz3
-  have hk0 : 2 ^ k = 1 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp hdvd with h | h
-    · exact h
-    · exfalso
-      rcases Nat.eq_zero_or_pos k with hk0 | hkpos
-      · rw [hk0, pow_zero] at h
-        norm_num at h
-      · have h2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (Nat.pos_iff_ne_zero.mp hkpos)
-        rw [h] at h2
-        norm_num at h2
-  have h1 : orderOf z = 1 := by rw [hkz, hk0]
-  exact orderOf_eq_one_iff.mp h1
-
-private lemma qTwoLMDivCoordInner_tker_commutator_hom {H : Type} [Group H]
-    (x : H) (hcen : ∀ y : H, ⁅x, y⁆ ∈ Subgroup.center H) :
-    ∃ φ : H →* Subgroup.center H, ∀ y : H, (φ y : H) = ⁅x, y⁆ := by
-  refine ⟨MonoidHom.mk' (fun y => ⟨⁅x, y⁆, hcen y⟩) (fun y z => Subtype.ext ?_), fun y => rfl⟩
-  show ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆
-  have hc : y * ⁅x, z⁆ * y⁻¹ = ⁅x, z⁆ := by
-    rw [Subgroup.mem_center_iff.1 (hcen z) y, mul_inv_cancel_right]
-  calc ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅x, y⁆ * ⁅x, z⁆ := by rw [hc]
 
 theorem qTwoLMDivCoordInner_tker {B Bs L : Subgroup G} {x : G} (hG : GGThmIHyp 3 B x L)
     (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {m : ℕ} (hm : 6 ≤ m) (h3 : 3 ∣ m) {F0 : Type}
@@ -87,7 +56,7 @@ theorem qTwoLMDivCoordInner_tker {B Bs L : Subgroup G} {x : G} (hG : GGThmIHyp 3
         hkerpi.2 h3ndvd (δ f) (qTwoLMDivCoordInner_scalar_central hc0)
       have hc : c (τ f) = 1 := by
         rw [hτ.comm f, MonoidHom.mem_ker.mp hker]
-      exact qTwoLMDivCoordInner_tker_two_group_eq_one hU.c_two (MonoidHom.mem_ker.mpr hc)
+      exact eq_one_of_pow_three hU.c_two (MonoidHom.mem_ker.mpr hc)
         (hτ.cube f)
   · intro l
     set v1 : ↥(sumZero m 3) := qTwoOneVec m h3
@@ -109,7 +78,7 @@ theorem qTwoLMDivCoordInner_tker {B Bs L : Subgroup G} {x : G} (hG : GGThmIHyp 3
       apply hU.c_ker
       rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_center_iff.mp hc_center (c l')).symm
-    obtain ⟨φ, hφ⟩ := qTwoLMDivCoordInner_tker_commutator_hom (τ v1) hmem_comm
+    obtain ⟨φ, hφ⟩ := qTwoLMDivCoordInner_lift_commutator_hom (τ v1) hmem_comm
     have htriv : φ l = 1 := by
       have hle : commutator ↥L ≤ φ.ker := by
         rw [commutator_def, Subgroup.commutator_le]

@@ -28,6 +28,8 @@ import CFSG.RankThree.PartTwo.Sec21.Item233
 import CFSG.RankThree.PartTwo.Sec21.Item233OneProof
 import CFSG.RankThree.PartTwo.Sec21.Item233OneProofHull
 import CFSG.RankThree.PartTwo.Sec21.Item233OneProofStatements
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -154,7 +156,7 @@ theorem kList46_thetaQuot {Γ : Type} [Group Γ] [Finite Γ] {L : Subgroup Γ}
   obtain ⟨e⟩ := nonempty_thetaQuot_equiv_of_ker_le f hfs hker
   set J₀ : Subgroup Γ := P.map L.subtype with hJ₀
   have eP : ↥P ≃* ↥J₀ := P.equivMapOfInjective L.subtype L.subtype_injective
-  have hJ₀p : Group.IsPerfect J₀ := isPerfect_of_mulEquiv eP hPp
+  have hJ₀p : Group.IsPerfect J₀ := isPerfect_of_equiv eP hPp
   have eθ : ↥J₀ ⧸ aschbacherSolvableCore 3 ↥J₀ ≃* ↥J ⧸ aschbacherSolvableCore 3 ↥J :=
     (thetaQuotEquiv eP).symm.trans e
   have hJ₀q : IsQuasisimple (↥J₀ ⧸ aschbacherSolvableCore 3 ↥J₀) :=
@@ -265,7 +267,7 @@ theorem isList46_of_perfect_le_centralizer (h46 : Sec4.Item4_6) (hG : TheoremFou
   have hHC : H ≤ C := sup_le hJb (Subgroup.zpowers_le.mpr hbC)
   have hH4 : SectionFourHyp ↥H := hG.sectionFourHyp (fun h => by
     have : (⊤ : Subgroup G) ≤ C := h ▸ hHC
-    exact Sec6.centralizer_ne_top_of_ne_one hG hb1 (top_le_iff.mp this))
+    exact Sec17.Proof1711.centralizer_ne_top hG hb1 (top_le_iff.mp this))
   set b' : H := ⟨b, Subgroup.mem_sup_right (Subgroup.mem_zpowers b)⟩ with hb'
   have hb'Z : b' ∈ Subgroup.center H := by
     rw [Subgroup.mem_center_iff]
@@ -339,7 +341,7 @@ theorem exists_of_kfMaxK (h46 : Sec4.Item4_6) (hKF : KF148PointSigONMaxK) {A L :
   have hWXR : W ≤ X ⊔ R := inf_le_right
   have hWC : W ≤ Y ⊓ C := inf_le_left
   have hXRn : C ≤ Subgroup.normalizer ((X ⊔ R : Subgroup G) : Set G) := fun g hg =>
-    le_normalizer_sup (A := C) hCXn hCR hg
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := C) hCXn hCR hg
   have hAW : A ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.inf_normalizer_le_normalizer_inf ⟨hY.2 ha, Subgroup.le_normalizer (hAb ha)⟩,

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Model
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -10,89 +12,6 @@ open CFSG.Open CFSG.Quasithin
 open scoped MatrixGroups Matrix
 
 namespace OmegaModel
-
-private theorem exists_vecMulVec_of_det_eq_zero {K : Type} [Field K]
-    {Z : Matrix (Fin 2) (Fin 2) K} (hZ : Z ≠ 0) (hd : Z.det = 0) :
-    ∃ u v : Fin 2 → K, u ≠ 0 ∧ v ≠ 0 ∧ Z = Matrix.vecMulVec u v := by
-  rw [Matrix.det_fin_two] at hd
-  by_cases h00 : Z 0 0 = 0
-  · by_cases h01 : Z 0 1 = 0
-    · have h1 : Z 1 0 ≠ 0 ∨ Z 1 1 ≠ 0 := by
-        by_contra hcon
-        push Not at hcon
-        apply hZ
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp [h00, h01, hcon.1, hcon.2]
-      refine ⟨![0, 1], ![Z 1 0, Z 1 1], ?_, ?_, ?_⟩
-      · intro h
-        have := congrFun h 1
-        simp at this
-      · intro h
-        have h10 := congrFun h 0
-        have h11 := congrFun h 1
-        simp at h10 h11
-        rcases h1 with h | h
-        · exact h h10
-        · exact h h11
-      · ext i j
-        fin_cases i <;> fin_cases j <;> simp [Matrix.vecMulVec_apply, h00, h01]
-    · have h10 : Z 1 0 = 0 := by
-        rw [h00, zero_mul, zero_sub, neg_eq_zero] at hd
-        exact (mul_eq_zero.mp hd).resolve_left h01
-      refine ⟨![1, Z 1 1 / Z 0 1], ![0, Z 0 1], ?_, ?_, ?_⟩
-      · intro h
-        have := congrFun h 0
-        simp at this
-      · intro h
-        have := congrFun h 1
-        simp at this
-        exact h01 this
-      · ext i j
-        fin_cases i <;> fin_cases j <;> simp [Matrix.vecMulVec_apply, h00, h10]
-        field_simp
-  · refine ⟨![1, Z 1 0 / Z 0 0], ![Z 0 0, Z 0 1], ?_, ?_, ?_⟩
-    · intro h
-      have := congrFun h 0
-      simp at this
-    · intro h
-      have := congrFun h 0
-      simp at this
-      exact h00 this
-    · ext i j
-      fin_cases i <;> fin_cases j <;> simp [Matrix.vecMulVec_apply]
-      · field_simp
-      · field_simp
-        linear_combination hd
-
-private theorem exists_sl2_mulVec_single_zero {K : Type} [Field K]
-    {v : Fin 2 → K} (hv : v ≠ 0) :
-    ∃ A : SL(2, K), (A : Matrix (Fin 2) (Fin 2) K) *ᵥ Pi.single 0 (1 : K) = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := by
-      intro h1
-      exact hv (by ext i; fin_cases i <;> simp [h0, h1])
-    refine ⟨⟨!![v 0, -(v 1)⁻¹; v 1, 0], by simp [Matrix.det_fin_two, h1]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], by simp [Matrix.det_fin_two, h0]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-private theorem diag2_pow_seven {K : Type} [Field K] {s : K} (hs : s ≠ 0) (hs7 : s ^ 7 = 1) :
-    (Matrix.SpecialLinearGroup.diag2 s hs) ^ 7 = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.SpecialLinearGroup.diag2_coe, Matrix.diagonal_pow]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Pi.pow_apply, hs7, inv_pow]
-
-private theorem diag2_ne_one {K : Type} [Field K] {s : K} (hs : s ≠ 0) (hs1 : s ≠ 1) :
-    Matrix.SpecialLinearGroup.diag2 s hs ≠ 1 := by
-  intro h
-  have h00 := congrArg (fun x : SL(2, K) => (x : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  have hs_eq : s = 1 := by
-    simpa [Matrix.SpecialLinearGroup.diag2_coe'] using h00
-  exact hs1 hs_eq
 
 theorem exists_sl2_pair_fix {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     {X : Matrix (Fin 2) (Fin 2) K} (hX : X ≠ 0) :
@@ -121,9 +40,9 @@ theorem exists_sl2_pair_fix {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8
   have hd7 : d ^ 7 = 1 := diag2_pow_seven hs0 hs7
   have hd_ne : d ≠ 1 := diag2_ne_one hs0 hs1
   by_cases hdet : X.det = 0
-  · obtain ⟨u, v, hu, hv, hXuv⟩ := exists_vecMulVec_of_det_eq_zero hX hdet
-    obtain ⟨g, hg⟩ := exists_sl2_mulVec_single_zero hu
-    obtain ⟨h, hh⟩ := exists_sl2_mulVec_single_zero hv
+  · obtain ⟨u, v, hu, hv, hXuv⟩ := ClassicalInvolution.RouteD.Exotic.exists_vecMulVec_of_det_eq_zero hX hdet
+    obtain ⟨g, hg⟩ := exists_SL_mulVec_single_eq hu
+    obtain ⟨h, hh⟩ := exists_SL_mulVec_single_eq hv
     let d' : SL(2, K) := Matrix.SpecialLinearGroup.diag2 s⁻¹ (inv_ne_zero hs0)
     have hd'7 : d' ^ 7 = 1 := diag2_pow_seven (inv_ne_zero hs0) hsi7
     let b : SL(2, K) := g * d * g⁻¹

@@ -191,15 +191,6 @@ theorem normalizer_comap (hΥΛ : Υ ≤ Λ) (hperf : ⁅Υ, Υ⁆ = Υ) :
     exact mem_normalizer_map _ (QuotientGroup.mk'_surjective _) hg
 
 omit [Λ.Normal] in
-theorem isQuasisimple_iff_open (Q : Type) [Group Q] :
-    CFSG.IsQuasisimple Q ↔ CFSG.Open.IsQuasisimple Q := by
-  constructor
-  · rintro ⟨hperf, hsimple, -⟩
-    exact ⟨hperf.commutator_eq_top, hsimple⟩
-  · intro h
-    exact ⟨⟨h.1⟩, h.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q h⟩
-
-omit [Λ.Normal] in
 theorem inf_zc_eq_bot (hΥΛ : Υ ≤ Λ) (hc : Subgroup.center Υ = ⊥) : Υ ⊓ zc Λ = ⊥ := by
   rw [eq_bot_iff]
   rintro x ⟨hxΥ, hxz⟩

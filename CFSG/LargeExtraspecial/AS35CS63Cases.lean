@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.AS35CHyp
 public import CFSG.LargeExtraspecial.AS35CS63Bar
 public import CFSG.LargeExtraspecial.AS35CS63Star
 public import CFSG.Timmesfeld.RootSubgroupBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,15 +18,6 @@ open Subgroup CFSG.Timmesfeld
 namespace S63
 
 variable {X : Type} [Group X]
-
-theorem eq_one_of_mul_self_of_odd [Finite X] {K : Subgroup X} (hodd : Odd (Nat.card K)) {g : X}
-    (hg : g ∈ K) (hgg : g * g = 1) : g = 1 := by
-  have h1 : orderOf g ∣ Nat.card K := by
-    simpa using orderOf_dvd_natCard (⟨g, hg⟩ : K)
-  have h2 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hgg)
-  have hcop : Nat.Coprime (Nat.card K) 2 := Nat.coprime_two_right.mpr hodd
-  have h3 : orderOf g ∣ 1 := hcop ▸ Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
 
 theorem false_of_oddCore [Finite X] {ζ : X} (hζ2 : ζ * ζ = 1) {τ : X}
     (hτ : τ ∈ CorB.conjCent ζ) (hne : τ ≠ ζ) {K : Subgroup X}
@@ -75,7 +67,7 @@ theorem false_of_oddCore [Finite X] {ζ : X} (hζ2 : ζ * ζ = 1) {τ : X}
   have hζ1 : ζ ≠ 1 := fun h => hne (by rw [← hk, h]; group)
   rcases hle hτU with h | h
   · exact hζ1 (by
-      have := eq_one_of_mul_self_of_odd hodd h hττ
+      have := eq_one_of_sq_eq_one_of_mem_odd hodd h hττ
       rw [← hk] at this
       calc ζ = k⁻¹ * (k * ζ * k⁻¹) * k := by group
         _ = 1 := by rw [this]; group)
@@ -85,7 +77,7 @@ theorem false_of_oddCore [Finite X] {ζ : X} (hζ2 : ζ * ζ = 1) {τ : X}
         _ = τ * (τ * ζ) * ζ := by rw [← hτ.1]
         _ = (τ * τ) * (ζ * ζ) := by group
         _ = 1 := by rw [hττ, hζ2, one_mul]
-    have h2 := eq_one_of_mul_self_of_odd hodd h h1
+    have h2 := eq_one_of_sq_eq_one_of_mem_odd hodd h h1
     calc τ = τ * ζ * ζ⁻¹ := by group
       _ = ζ := by rw [h2, one_mul, hζi]
 

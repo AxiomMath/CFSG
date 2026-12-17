@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeDModel
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutPlus
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -94,7 +95,7 @@ theorem node_facts (hp2 : p ≠ 2) (hm3 : 3 ≤ 4) {X : Type} [Group X]
     (∃ g ∈ conjSub κ (rankOne (plusDatum 4 F hm3).rootGroup (⟨0, by omega⟩ : Fin 4)),
       τ (ψ g) ≠ ψ g) := by
   classical
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   obtain ⟨hZ, -⟩ := plus_center_facts (F := F) hp2 hm3
   have hker2 := plus_hker2 (F := F) 4
   set F₀ := plusFrame 4 F hm3 with hF₀
@@ -223,7 +224,7 @@ theorem exists_node_system (hp2 : p ≠ 2) (hm3 : 3 ≤ 4) {X : Type} [Group X]
     exact (commutes_rankOne_plusDatum hm3 (cartanD_of_not_edgeD hab hn1 hn2).1).conjSub κ
   · intro a b hab
     obtain ⟨W, hW⟩ := standardPair_plusDatum_edge (F := F) hm3 hab
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW κ⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW κ⟩
 
 end Nodes
 

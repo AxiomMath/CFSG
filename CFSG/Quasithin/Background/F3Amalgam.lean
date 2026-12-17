@@ -161,3 +161,43 @@ end Completion
 end RankTwoAmalgam
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.F431.U42.F48
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+universe u
+variable {α : RankTwoAmalgam.{u}}
+
+public theorem hat_connected : α.graphHat.Connected := CosetGeom.connected rfl
+
+end CFSG.Quasithin.H13.F431.U42.F48
+
+namespace CFSG.Quasithin.H13.F431.U42.F48
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+universe u
+variable {α : RankTwoAmalgam.{u}} {Y : Type} [Group Y] (c : α.Completion Y) (hc : c.IsFaithful)
+
+public theorem Θ_vtype (v : α.Γhat) : CosetGeom.vtype (c.Θ hc v) = CosetGeom.vtype v := by
+  cases v <;> rfl
+
+end CFSG.Quasithin.H13.F431.U42.F48
+
+namespace CFSG.Quasithin.H13.F431.U42.F48
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+universe u
+variable {α : RankTwoAmalgam.{u}} {Y : Type} [Group Y] (c : α.Completion Y) (hc : c.IsFaithful)
+
+public theorem dist_Θ_le (u v : α.Γhat) : c.graph.dist (c.Θ hc u) (c.Θ hc v) ≤ α.graphHat.dist u v := by
+  obtain ⟨w, hw⟩ := hat_connected.exists_walk_length_eq_dist u v
+  let φ : α.graphHat →g c.graph := ⟨c.Θ hc, fun {a b} h => (c.graphCovering hc).adj a b h⟩
+  have := SimpleGraph.dist_le (w.map φ)
+  rw [SimpleGraph.Walk.length_map, hw] at this
+  exact this
+
+end CFSG.Quasithin.H13.F431.U42.F48

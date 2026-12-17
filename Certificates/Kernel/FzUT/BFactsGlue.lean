@@ -2,18 +2,13 @@ module
 
 public import Certificates.Kernel.FzUT.BModEq
 public import Certificates.Kernel.FzUT.BFacts
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
 namespace CFSG.KC.FzBMod
 
 open Certificates.FzBU CFSG.OddStandard.SmallF3.FritzII
-
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = (if c then t else e) := by
-  cases c <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) : Bool.rec (motive := fun _ => Nat) e t c = (if c then t else e) := by
-  cases c <;> rfl
 
 theorem letN_eq (y : Nat) (k : Nat → Bool) : letN y k = k y := by
   cases y <;> rfl
@@ -23,7 +18,7 @@ theorem allL_iff (L : List Nat) (f : Nat → Bool) : allL L f = true ↔ ∀ x �
   | nil => exact ⟨fun _ x hx => absurd hx (List.not_mem_nil), fun _ => rfl⟩
   | cons a L ih =>
     change Bool.rec (motive := fun _ => Bool) false (allL L f) (f a) = true ↔ _
-    rw [bIf_eq]
+    rw [KS.Raw.Orb.bIf_eq]
     cases h : f a <;> simp [h, ih]
 
 theorem anyL_iff (L : List Nat) (f : Nat → Bool) : anyL L f = true ↔ ∃ x ∈ L, f x = true := by
@@ -31,7 +26,7 @@ theorem anyL_iff (L : List Nat) (f : Nat → Bool) : anyL L f = true ↔ ∃ x �
   | nil => exact ⟨fun h => absurd h (by simp [anyL]), fun ⟨x, hx, _⟩ => absurd hx (List.not_mem_nil)⟩
   | cons a L ih =>
     change Bool.rec (motive := fun _ => Bool) (anyL L f) true (f a) = true ↔ _
-    rw [bIf_eq]
+    rw [KS.Raw.Orb.bIf_eq]
     cases h : f a <;> simp [h, ih]
 
 theorem memL_iff (v : Nat) (L : List Nat) : memL v L = true ↔ v ∈ L := by
@@ -76,7 +71,7 @@ theorem mulN_div (c : Bool) (x y : Nat) : mulN c x y / 64 = amulL (x / 64) (y / 
 theorem fzbW0_iff (x : Nat) : fzbW0 x ↔ ∃ i < 8, w0E i = x := by
   have hE : ∀ i, w0E i = if i < 4 then i else i + 124 := fun i => by
     unfold w0E
-    rw [nIf_eq]
+    rw [SlpM.chk_nIf]
     simp only [Nat.blt_eq, Nat.add_eq]
   unfold fzbW0
   constructor
@@ -91,7 +86,7 @@ theorem fzbW0_iff (x : Nat) : fzbW0 x ↔ ∃ i < 8, w0E i = x := by
 
 theorem w0N_iff (x : Nat) : w0N x = true ↔ fzbW0 x := by
   unfold w0N fzbW0
-  rw [bIf_eq, bIf_eq]
+  rw [KS.Raw.Orb.bIf_eq, KS.Raw.Orb.bIf_eq]
   by_cases h1 : x < 4
   · rw [ite_eq_left (by simp [Nat.blt_eq, h1])]
     exact ⟨fun _ => Or.inl h1, fun _ => rfl⟩
@@ -161,13 +156,13 @@ theorem fzbFactsGen_mk (c : Bool) : FzbFactsGen c := by
     rw [E hx hy, mulN_div]
     have h := (allN_iff 16 _).mp ((allN_iff 16 _).mp ch441796_mmul (x / 64) (by omega)) (y / 64)
       (by omega)
-    simp only [bIf_eq, Nat.beq_eq, hxM, hyM, ite_true] at h
+    simp only [KS.Raw.Orb.bIf_eq, Nat.beq_eq, hxM, hyM, ite_true] at h
     exact h
   · intro m hm hmM
     unfold fzbIsM at hmM
     rw [E hm hm]
     have h := (allN_iff 16 _).mp ch441796_msq (m / 64) (by omega)
-    simp only [bIf_eq, Nat.beq_eq, hmM, ite_true] at h
+    simp only [KS.Raw.Orb.bIf_eq, Nat.beq_eq, hmM, ite_true] at h
     obtain ⟨u, hu, hsplit⟩ := mulN_split c m m
     rw [hsplit, h]
     omega
@@ -192,7 +187,7 @@ theorem fzbFactsGen_mk (c : Bool) : FzbFactsGen c := by
     have h0 : v2BG c (v2G c) = true := ch441796_v2 c
     unfold v2BG at h0
     have h := (allN_iff 1024 _).mp h0 v hv
-    simp only [bIf_eq, Nat.beq_eq, hvM, hvv, ite_false, ite_true] at h
+    simp only [KS.Raw.Orb.bIf_eq, Nat.beq_eq, hvM, hvv, ite_false, ite_true] at h
     obtain ⟨g, -, hg⟩ := (anyL_iff _ _).mp h
     simp only [Nat.blt_eq, letN_eq] at hg
     split_ifs at hg with hg1 hg2
@@ -214,7 +209,7 @@ theorem h1_witness {L : List Nat} (hL : e32B L = true) (hnd : L.Nodup) (hlen : L
       mulN true x y ∈ L := by
     intro x hx
     have h := hA x hx
-    simp only [bIf_eq, Nat.blt_eq, Nat.beq_eq] at h
+    simp only [KS.Raw.Orb.bIf_eq, Nat.blt_eq, Nat.beq_eq] at h
     split_ifs at h with h1 h2
     · refine ⟨h1, h2, fun y hy => ?_⟩
       have h' := (allL_iff _ _).mp h y hy
@@ -242,7 +237,7 @@ theorem fzbH1_of : FzbH1 := by
   have h0 : h1BL e32L1 e32L2 = true := ch441796_h1
   unfold h1BL at h0
   have h := (allN_iff 64 _).mp h0 n h64
-  simp only [bIf_eq, Nat.blt_eq, Nat.beq_eq, hnn, ite_true] at h
+  simp only [KS.Raw.Orb.bIf_eq, Nat.blt_eq, Nat.beq_eq, hnn, ite_true] at h
   rw [ite_eq_right (by omega)] at h
   by_cases h1 : memL n e32L1 = true
   · exact h1_witness ch441796_e32_1 (by decide) rfl (by decide) ((memL_iff _ _).mp h1)
@@ -258,7 +253,7 @@ theorem fzbV1_of : FzbV1 := by
   have h0 := ch441796_v1
   unfold v1B at h0
   have h := (allN_iff 1024 _).mp h0 m hm
-  simp only [bIf_eq, Nat.beq_eq, hmM, ite_true, letN_eq, hmm, Nat.blt_eq] at h
+  simp only [KS.Raw.Orb.bIf_eq, Nat.beq_eq, hmM, ite_true, letN_eq, hmm, Nat.blt_eq] at h
   exact h
 
 end CFSG.KC.FzBMod

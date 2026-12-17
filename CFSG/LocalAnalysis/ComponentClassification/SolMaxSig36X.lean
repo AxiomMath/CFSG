@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36W
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTheta
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_coreQuot_of_sup' [Finite X] {M L : Subgroup X} (hLM : L ≤ M)
       have h2 : (L ⊔ (pPrimeCore 2 ↥M).map M.subtype).subgroupOf M = ⊤ := by
         rw [hsup]
         exact subgroupOf_self M
-      rwa [subgroupOf_sup hLM (map_subtype_le _), subgroupOf_map_subtype_self] at h2
+      rwa [subgroupOf_sup hLM (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h2
     rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, range_subtype]
     have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (pPrimeCore 2 ↥M))) h1
     rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, sup_bot_eq,
@@ -61,7 +62,7 @@ theorem normalizer_le_of_le_Q (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerL
     (hsup : J ⊔ FooteLit.oddCoreIn M = M)
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ)
-    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     {Q : Subgroup X}
     (hQH : Q ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
@@ -113,7 +114,7 @@ theorem normalizer_le_of_le_Q (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerL
     · intro w hwF hw1
       refine inf_le_right.trans ?_
       have hwJ : w ∈ J := hFJ hwF
-      have hw4 : (ρ ⟨w, le_normalizer (hJM hwJ)⟩).support.card = 4 := by
+      have hw4 : (ρ ⟨w, le_normalizer (hJM hwJ)⟩).supportFinset.card = 4 := by
         have h1 := card_support_rho_eq_of_sup (by omega) e hJM hsup hρ hwJ
         rw [card_support_coreImage_of_four e hwJ (hFsq w hwF) hw1 hDF
           (fun ω hω => hFsJ ⟨w, hwJ⟩ hwF ω hω)] at h1

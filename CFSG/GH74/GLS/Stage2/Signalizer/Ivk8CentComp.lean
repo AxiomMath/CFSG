@@ -11,18 +11,6 @@ open Subgroup CFSG CFSG.ABGLocalTools
 
 namespace CentComp
 
-theorem not_le_centralizer_self {A : Type*} [Group A] {J : Subgroup A} (hq : IsQuasisimple ↥J) :
-    ¬ J ≤ centralizer (J : Set A) := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  apply Subtype.ext
-  exact Subgroup.mem_centralizer_iff.mp (h b'.2) a' a'.2
-
 end CentComp
 
 theorem AFrame.cent_comp_cases {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb J : Subgroup A}
@@ -58,13 +46,13 @@ theorem AFrame.cent_comp_cases {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb J
       have h1 : K.map C.subtype ≤ C := Subgroup.map_subtype_le K
       rw [hKJ] at h1
       exact h1
-    exact CentComp.not_le_centralizer_self hJ.1 hJC
+    exact LU.Local.not_le_centralizer_self_of_native hJ.1 hJC
   have hchar : IsCharacteristicP 2 ↥C :=
     isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot ↥C 2 hcoreC hlayerC
   have hQn : ((pCore 2 ↥C).map C.subtype).Normal := inferInstance
   have hQ2 : IsPGroup 2 ↥((pCore 2 ↥C).map C.subtype) := pCore_isPGroup.map C.subtype
   have hQSb : (pCore 2 ↥C).map C.subtype ≤ Sb := by
-    obtain ⟨Qs, hQs⟩ := CompNC.exists_sylow_of_isSylowOf_top hfr.sylow
+    obtain ⟨Qs, hQs⟩ := RankThree.PartTwo.Sec9.exists_sylow_coe_eq hfr.sylow
     rw [← hQs]
     exact IsPGroup.le_sylow_of_normal hQ2 Qs
   have hQC : (pCore 2 ↥C).map C.subtype ≤ C := Subgroup.map_subtype_le _

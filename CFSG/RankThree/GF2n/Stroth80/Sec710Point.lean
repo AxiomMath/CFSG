@@ -45,7 +45,7 @@ theorem exists_point_le_of_singular (h34 : Stroth34Statement) (hRoot : Stroth310
   obtain ⟨r, hrA⟩ := MonoidHom.mem_range.mp (hφ ▸ hAX)
   obtain ⟨k, hkg, hku⟩ := hu
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  refine ⟨r, r.2, sup_le (fun b' hb' => ?_) (hc.Z_le_conjSubgroup sec39_Z_le_Vt hg)⟩
+  refine ⟨r, r.2, sup_le (fun b' hb' => ?_) (hc.Z_le_conjSubgroup aux_Z_le_Vt hg)⟩
   rw [mem_conjSubgroup] at hb'
   have hbB : (r : G)⁻¹ * b' * r ∈ B := hb'
   have hbV : (r : G)⁻¹ * b' * r ∈ Vt M (LB M Q B) B Z t := hBV hbB
@@ -72,6 +72,6 @@ theorem exists_point_le_of_singular (h34 : Stroth34Statement) (hRoot : Stroth310
   have e : b' = (b' * w⁻¹) * w := by group
   rw [e]
   exact (conjSubgroup g (Vt M (LB M Q B) B Z t)).mul_mem
-    (hc.Z_le_conjSubgroup sec39_Z_le_Vt hg h3') hwg
+    (hc.Z_le_conjSubgroup aux_Z_le_Vt hg h3') hwg
 
 end CFSG.RankThree.GF2n.Stroth80

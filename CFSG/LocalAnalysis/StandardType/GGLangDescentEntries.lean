@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Tactic.CancelDenoms.Core
 
 public section
 
@@ -14,7 +15,6 @@ public section
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Timmesfeld.LangTorus
 open CFSG.LocalAnalysis.GLTheoremA.T158 (exists_baseChangeGL_eq_of_entries)
-open CFSG.StandardType.TwE6FieldCore (ringHom_pow_apply_eq_pow)
 
 attribute [local instance] ZMod.algebra algebraicClosure.isAlgClosure IsAlgClosure.isAlgClosed
 
@@ -103,7 +103,7 @@ theorem LangSetup.model_g0_mem_range_algebraicClosure
   have hFc : Units.map (entrywiseHom Fr) (S.D.n * P) = S.D.n * P := by
     rw [map_mul, hFP, hw, CFSG.RankThree.PartOne.KE.frobenius_canonicalRep Fr w]
   have hF_eq : Units.map (entrywiseHom Fr) = (baseChangeGL Fr : ModGL τ L →* ModGL τ L) :=
-    MonoidHom.ext (fun (g : ModGL τ L) => units_map_entrywiseHom_eq_baseChangeGL (τ := τ) Fr g)
+    MonoidHom.ext (fun (g : ModGL τ L) => Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL (τ := τ) Fr g)
   have hentry_of_ab : ∀ {z a b : ModGL τ L}, Units.map (entrywiseHom Fr) a = a →
       Units.map (entrywiseHom Fr) b = b → Units.map (entrywiseHom Fr) z = a * z * b →
       a ^ d = 1 → b ^ d = 1 →
@@ -116,7 +116,7 @@ theorem LangSetup.model_g0_mem_range_algebraicClosure
     have hcoe := congrArg (fun g : ModGL τ L =>
       (g : Module.End L (RootModule τ L)) (Finsupp.single y 1) x) hFix
     rw [baseChangeGL_apply_single, Finsupp.mapRange_apply,
-      ringHom_pow_apply_eq_pow hFr d] at hcoe
+      pow_apply_eq_pow hFr d] at hcoe
     exact halg (Nat.one_lt_pow hdne hq1) hcoe
   have hFy : ∀ y ∈ S.D.model, Units.map (entrywiseHom Fr) y = (S.D.n * P)⁻¹ * y * (S.D.n * P) := by
     intro y hy

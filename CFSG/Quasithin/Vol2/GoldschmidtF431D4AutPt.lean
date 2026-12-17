@@ -2,29 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocLie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Faith
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.Quasithin.D4Hex
 
 open CFSG.LargeExtraspecial.S63 CFSG.Quasithin
-
-theorem card_centralizer_aut_eq {G : Type*} [Group G] (α : MulAut G) (x : G) :
-    Nat.card (Subgroup.centralizer ({α x} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun g => ⟨α.symm g.1, ?_⟩
-      invFun := fun g => ⟨α g.1, ?_⟩
-      left_inv := fun g => Subtype.ext (by simp)
-      right_inv := fun g => Subtype.ext (by simp) }
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply α.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact h
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact h.map α
 
 section Pt
 
@@ -39,7 +23,7 @@ theorem exists_aut_d4z (α : MulAut D) : ∃ c : D, α d4z = c * d4z * c⁻¹ :=
     have : Finite D := finite_D
     have hcard : Nat.card (Subgroup.centralizer ({d4z} : Set D)) =
         Nat.card (Subgroup.centralizer ({d4t} : Set D)) := by
-      rw [← card_centralizer_aut_eq α d4z, hc, card_centralizer_conj']
+      rw [← card_centralizer_mulAut α d4z, hc, card_centralizer_conj24650]
     have h1 : Nat.card d4U ≤ Nat.card (Subgroup.centralizer ({d4z} : Set D)) :=
       Subgroup.card_le_of_le d4U_le_centralizer_z
     rw [card_d4U', hcard, centralizer_d4t_eq, card_d4Ct] at h1

@@ -152,7 +152,7 @@ theorem card_le_thirty_two
     have he : orbit Q y = orbit Q x := orbit_eq_iff.mpr hmem
     rw [he,hx] at hy
     omega
-  have hmin : ∀ k : j.range, k ≠ 1 → 27 ≤ k.val.support.card := by
+  have hmin : ∀ k : j.range, k ≠ 1 → 27 ≤ k.val.supportFinset.card := by
     rintro ⟨k,⟨q,rfl⟩⟩ hk
     have hq : q.val ≠ 1 := by
       intro he
@@ -185,8 +185,8 @@ theorem card_le_thirty_two
     have hlocal : Nat.card (Function.fixedPoints (j q)) ≤ 5 := by omega
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,
       (j q).sum_cycleType,← Nat.card_eq_fintype_card] at hlocal
-    change Nat.card (orbit Q y) - (j q).support.card ≤ 5 at hlocal
-    change 27 ≤ (j q).support.card
+    change Nat.card (orbit Q y) - (j q).supportFinset.card ≤ 5 at hlocal
+    change 27 ≤ (j q).supportFinset.card
     omega
   have hb := ThirtyTwoTwoGroupBound.card_le_thirty_two hy R hR htrans ⟨a,haN⟩
     (Subtype.ext ha5) haFixed j.range (by rintro _ ⟨q,rfl⟩; exact ⟨q.val,rfl⟩) hmin

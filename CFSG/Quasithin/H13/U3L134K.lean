@@ -7,6 +7,16 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneFlag
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -21,22 +31,9 @@ variable {Q : Type} [Group Q]
 
 abbrev innAut (Q : Type) [Group Q] : Subgroup (MulAut Q) := (MulAut.conj : Q →* MulAut Q).range
 
-theorem ker_conj_eq_center : (MulAut.conj : Q →* MulAut Q).ker = center Q := by
-  ext g
-  rw [MonoidHom.mem_ker, mem_center_iff]
-  constructor
-  · intro h x
-    have := congrArg (fun φ : MulAut Q => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [this]
-      _ = g * x := by group
-  · intro h
-    ext x
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h x, mul_inv_cancel_right]
-
 noncomputable def innAutEquiv (Q : Type) [Group Q] : ↥(innAut Q) ≃* Q ⧸ center Q :=
   (QuotientGroup.quotientKerEquivRange (MulAut.conj : Q →* MulAut Q)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq ker_conj_eq_center)
+    (QuotientGroup.quotientMulEquivOfEq conj_ker)
 
 instance innAut_normal : (innAut Q).Normal := by
   constructor
@@ -47,30 +44,15 @@ instance innAut_normal : (innAut Q).Normal := by
   rw [map_mul, map_mul, map_inv]
   simp
 
-theorem center_eq_bot_of_simple [IsSimpleGroup Q] (hna : ∃ a b : Q, a * b ≠ b * a) :
-    center Q = ⊥ := by
-  rcases (inferInstance : (center Q).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    exact hab (mem_center_iff.1 (h ▸ mem_top b) a)
-
-theorem nonabelian_of_simple [IsSimpleGroup Q] (hp : ¬ (Nat.card Q).Prime) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup Q := { (inferInstance : Group Q) with mul_comm := h }
-  exact hp IsSimpleGroup.prime_card
-
 theorem simple_of_mulEquiv {S : Type} [Group S] [IsSimpleGroup S] (e : Q ≃* S)
     (hp : ¬ (Nat.card S).Prime) : IsSimpleGroup Q ∧ ∃ a b : Q, a * b ≠ b * a := by
   have hsQ : IsSimpleGroup Q := (MulEquiv.isSimpleGroup_congr e).2 inferInstance
-  refine ⟨hsQ, nonabelian_of_simple ?_⟩
+  refine ⟨hsQ, exists_noncomm_of_simple_not_prime ?_⟩
   rwa [Nat.card_congr e.toEquiv]
 
 noncomputable def quotCenterEquivOfSimple [IsSimpleGroup Q] (hna : ∃ a b : Q, a * b ≠ b * a) :
     Q ⧸ center Q ≃* Q :=
-  (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hna)).trans
+  (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_nonabelian hna)).trans
     QuotientGroup.quotientBot
 
 theorem autQuotient_center_injective (hperf : Group.IsPerfect Q) :
@@ -148,24 +130,20 @@ theorem card_mulAut_SL32_le :
     · exact ⟨(A, true), hA.symm⟩
   have hGL : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
     rw [← Nat.card_congr (CFSG.QuasithinUnique.Setup.Family.slEquivGL 3).toEquiv,
-      HSType.card_SL_three_two]
+      E9P2.FinL3.card_sl3]
   calc Nat.card (MulAut (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)))
       ≤ Nat.card (GL (Fin 3) (ZMod 2) × Bool) := Nat.card_le_card_of_surjective F hF
     _ = 336 := by rw [Nat.card_prod, hGL, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool]
-
-theorem card_alt5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem index_innAut_eq_two_pow
     (hQ : QT13Five Q) : ∃ k : ℕ, (innAut Q).index = 2 ^ k := by
   rcases hQ with ⟨⟨e⟩⟩ | hlin | ⟨⟨e⟩⟩ | ⟨hperf, hZ, ⟨e⟩⟩ | hU3
   ·
     have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [card_alt5]; norm_num)
+    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [card_alternatingGroup_fin_five]; norm_num)
     have hc : Nat.card (Q ⧸ center Q) = 60 := by
       rw [Nat.card_congr (quotCenterEquivOfSimple hna).toEquiv, Nat.card_congr e.toEquiv,
-        card_alt5]
+        card_alternatingGroup_fin_five]
     have ha : Nat.card (MulAut Q) = 120 := by
       rw [Nat.card_congr (MulAut.congr e).toEquiv, ← Nat.card_eq_of_bijective _
         (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 le_rfl
@@ -173,22 +151,22 @@ theorem index_innAut_eq_two_pow
       rfl
     exact index_innAut_of_le_two (by rw [ha, hc])
   ·
-    obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlin
-    have := HSType.isSimpleGroup_SL_three_two
-    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [HSType.card_SL_three_two]; norm_num)
+    obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlin
+    have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
+    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [E9P2.FinL3.card_sl3]; norm_num)
     have hc : Nat.card (Q ⧸ center Q) = 168 := by
       rw [Nat.card_congr (quotCenterEquivOfSimple hna).toEquiv, Nat.card_congr e.toEquiv,
-        HSType.card_SL_three_two]
+        E9P2.FinL3.card_sl3]
     have ha : Nat.card (MulAut Q) ≤ 336 := by
       rw [Nat.card_congr (MulAut.congr e).toEquiv]
       exact card_mulAut_SL32_le
     exact index_innAut_of_le_two (by rw [hc]; omega)
   ·
     have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [card_alt6]; norm_num)
+    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
     have hc : Nat.card (Q ⧸ center Q) = 360 := by
       rw [Nat.card_congr (quotCenterEquivOfSimple hna).toEquiv, Nat.card_congr e.toEquiv]
-      exact card_alt6
+      exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     have ha : Nat.card (MulAut Q) = 1440 := by
       rw [Nat.card_congr (MulAut.congr e).toEquiv]
       exact CFSG.QuasithinUnique.Setup.X3Aut.card_mulAut_alt6
@@ -198,7 +176,7 @@ theorem index_innAut_eq_two_pow
   ·
     have hc : Nat.card (Q ⧸ center Q) = 360 := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_alt6
+      exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     have ha : Nat.card (MulAut (Q ⧸ center Q)) = 1440 := by
       rw [Nat.card_congr (MulAut.congr e).toEquiv]
       exact CFSG.QuasithinUnique.Setup.X3Aut.card_mulAut_alt6
@@ -233,14 +211,14 @@ theorem sylOvergroupProp_quotCenter
   have hQQ := sylOvergroupProp_of_qt13Five hQ
   rcases hQ with ⟨⟨e⟩⟩ | hlin | ⟨⟨e⟩⟩ | ⟨-, -, ⟨e⟩⟩ | hU3
   · have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [card_alt5]; norm_num)
+    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [card_alternatingGroup_fin_five]; norm_num)
     exact SylOvergroupProp.of_mulEquiv (quotCenterEquivOfSimple hna) hQQ
-  · obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlin
-    have := HSType.isSimpleGroup_SL_three_two
-    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [HSType.card_SL_three_two]; norm_num)
+  · obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlin
+    have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
+    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [E9P2.FinL3.card_sl3]; norm_num)
     exact SylOvergroupProp.of_mulEquiv (quotCenterEquivOfSimple hna) hQQ
   · have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [card_alt6]; norm_num)
+    obtain ⟨hsQ, hna⟩ := simple_of_mulEquiv e (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
     exact SylOvergroupProp.of_mulEquiv (quotCenterEquivOfSimple hna) hQQ
   · exact SylOvergroupProp.of_mulEquiv e sylOvergroupProp_alt6
   · obtain ⟨e1⟩ := CFSG.Timmesfeld.nonempty_mulEquiv_PSU3_of_lieModel hU3

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslMain
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -138,7 +139,7 @@ theorem s1431_false_of_lift_blocks (π : Xs →* T) (hπ : Function.Surjective �
   have hπa1 : π a ≠ 1 := by rw [hax]; exact hx1
   set X := Subgroup.centralizer ({π a} : Set T) with hX
   have hψX : fixSub ψ = X := by
-    rw [← hx, ← hax, fixSub_conj_eq_centralizer]
+    rw [← hx, ← hax, d4_fixSub_conj_eq_centralizer]
   have hJ : GLAPComponent 3 X J := hψX ▸ c.comp
   have hbX : y ∈ X := by
     rw [hX, Subgroup.mem_centralizer_singleton_iff, hax]
@@ -161,7 +162,7 @@ theorem s1431_false_of_lift_blocks (π : Xs →* T) (hπ : Function.Surjective �
     refine CFSG.LocalCores.isQuasisimple_map (hNq i) π fun hle => ?_
     have hle' : N i ≤ Subgroup.centralizer (N i : Set Xs) := fun g hg =>
       (Subgroup.mem_centralizer_iff).2 fun h hh => (Subgroup.mem_center_iff.mp (hker (hle hg)) h)
-    exact not_le_centralizer_of_isQuasisimple (isQuasisimple_open (hNq i)) hle'
+    exact EvenSmallLie.UnitarySix.YamadaEnd.not_le_centralizer_self_of_quasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (hNq i)) hle'
   have hk' : ∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥X k, (g : T) ∈ ⨆ i, N' i := by
     obtain ⟨k, hk⟩ := hk
     have hmemX : ∀ g : ↥C, π (g : Xs) ∈ X := by

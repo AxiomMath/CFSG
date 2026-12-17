@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.SimpleLayerFrontierBrauer
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -15,17 +16,13 @@ theorem scalar_mem_center (c : Fˣ) :
   rw [GeneralLinearGroup.center_eq_range_scalar]
   exact ⟨c, rfl⟩
 
-theorem scalar_mul_comm (c : Fˣ) (A : GL (Fin 2) F) :
-    GeneralLinearGroup.scalar (Fin 2) c * A = A * GeneralLinearGroup.scalar (Fin 2) c :=
-  (Subgroup.mem_center_iff.mp (scalar_mem_center c) A).symm
-
 @[expose] noncomputable def scaledJ (b μ : Fˣ) : GL (Fin 2) F :=
   GeneralLinearGroup.scalar (Fin 2) μ * nonsquareMatrix F b
 
 theorem scaledJ_sq (b μ : Fˣ) :
     scaledJ b μ ^ 2 = GeneralLinearGroup.scalar (Fin 2) (μ ^ 2 * -b) := by
   rw [scaledJ, pow_two, mul_assoc, ← mul_assoc (nonsquareMatrix F b),
-    ← scalar_mul_comm μ (nonsquareMatrix F b), mul_assoc, ← pow_two, nonsquareMatrix_square,
+    ← ClassicalInvolution.Q3.TA3.Q5GL2.scalar_mul_comm μ (nonsquareMatrix F b), mul_assoc, ← pow_two, nonsquareMatrix_square,
     ← mul_assoc, ← map_mul, ← map_mul, pow_two]
 
 theorem scaledJ_pow_two_mul (b μ : Fˣ) (k : ℕ) :
@@ -44,7 +41,7 @@ theorem conj_scaledJ (b μ : Fˣ) (X : SpecialLinearGroup (Fin 2) F) :
   set J := nonsquareMatrix F b
   set c := GeneralLinearGroup.scalar (Fin 2) μ
   set Y := SpecialLinearGroup.toGL X
-  have hc : ∀ A : GL (Fin 2) F, c * A = A * c := scalar_mul_comm μ
+  have hc : ∀ A : GL (Fin 2) F, c * A = A * c := ClassicalInvolution.Q3.TA3.Q5GL2.scalar_mul_comm μ
   calc J * Y * J⁻¹ = J * Y * J⁻¹ * (c * c⁻¹) := by rw [mul_inv_cancel, mul_one]
     _ = J * Y * (c * J⁻¹) * c⁻¹ := by rw [hc J⁻¹]; group
     _ = c * (J * Y) * (c * c⁻¹) * (J⁻¹ * c⁻¹) := by rw [hc (J * Y)]; group
@@ -244,7 +241,7 @@ theorem exists_GL_quotient_equiv_prod_of_decomposition {W : Type} [Group W] (O :
   map_mul' x y := by
     simp only [Prod.fst_mul, Prod.snd_mul, Subgroup.coe_mul, map_mul]
     rw [mul_assoc, mul_assoc, ← mul_assoc (centralEmbedding b μ m hm heven hμ x.2),
-      ← scalar_mul_comm (y.1 : Fˣ) (centralEmbedding b μ m hm heven hμ x.2)]
+      ← ClassicalInvolution.Q3.TA3.Q5GL2.scalar_mul_comm (y.1 : Fˣ) (centralEmbedding b μ m hm heven hμ x.2)]
     group
 
 theorem det_centralEmbedding_pow (b μ : Fˣ) (n : ℕ) (hn : 2 ≤ n)
@@ -334,7 +331,7 @@ theorem exists_mu (n k : ℕ) (hn : 2 ≤ n) (hk : Odd k) (hcard : Nat.card Fˣ 
     have := Nat.one_le_two_pow (n := n)
     omega
   have hneg : γ ^ (h * k) = -1 := by
-    rcases CFSG.Semidihedral.SimpleLayerFrontier.eq_one_or_neg_one_of_sq (γ ^ (h * k)) (by
+    rcases sq_eq_one_dichotomy (γ ^ (h * k)) (by
         rw [← pow_mul, show h * k * 2 = 2 ^ n * k by rw [hh]; ring, ← hord,
           pow_orderOf_eq_one]) with h1 | h1
     · exfalso

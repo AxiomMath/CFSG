@@ -5,6 +5,7 @@ import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoFixedEnd
 import CFSG.RankThree.GroupTheory.SteinbergBYAschCoreConjugacy
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ private theorem map_conj_CQL (m : G) (hm : m ∈ c.S.M) :
       Subgroup.centralizer (c.L : Set G) := by
     have hmap : c.L.map (MulAut.conj m).toMonoidHom = c.L :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (c.le_normalizer_L hm)
-    rw [CFSG.RankThree.GroupTheory.SteinbergBY.map_centralizer_mulEquiv, hmap]
+    rw [map_centralizer_tri, hmap]
   rw [t.CQL_def, Subgroup.map_inf_eq _ _ _ (MulAut.conj m).injective, hN, hL]
 
 private theorem M_le_normalizer_CQL : c.S.M ≤ Subgroup.normalizer (t.CQL : Set G) := by
@@ -105,7 +106,7 @@ theorem isTI_CQL {p : ℕ} (hN : t.PairNormalizerLe p) :
       Subgroup.map_mono t.A01_le_L hy'
     have hxLg : (x : G) ∈ Subgroup.centralizer
         ((c.L.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-      rw [← CFSG.RankThree.GroupTheory.SteinbergBY.map_centralizer_mulEquiv]
+      rw [← map_centralizer_tri]
       exact Subgroup.map_mono inf_le_right hxCQLg
     have hconj : y * (x : G) * y⁻¹ = (x : G) := by
       rw [Subgroup.mem_centralizer_iff.mp hxLg y hyL, mul_assoc, mul_inv_cancel, mul_one]

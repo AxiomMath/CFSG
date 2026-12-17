@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.AppendixH.H15.Vocab
 public import CFSG.Quasithin.AppendixH.Common.OctadHeptad
 public import CFSG.Quasithin.AppendixH.Common.OctadTwoCore
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -16,13 +18,6 @@ variable {d : ℕ} {a b : Fin 24} {O : Finset (Fin 24)} {Tr S : Finset (Finset (
   {B : Finset (Fin 24)} {T₀ Γ : Subgroup S24} {V : Type} [CommGroup V] {ρ : ↥Γ →* MulAut V}
   {β : ↥(⊤ : Subgroup V) →* ↥(mathModel false d a b Γ).sec ⧸
     (mathModel false d a b Γ).ker.subgroupOf (mathModel false d a b Γ).sec}
-
-private theorem factorization_pow_mul {p a m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
-    (p ^ a * m).factorization p = a := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero a hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, hp.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd hm, smul_eq_mul, mul_one, add_zero]
 
 theorem mctx_cases (hM : MCtx false d a b O Tr S B T₀ Γ ρ β) :
     (d = 24 ∧ Γ = M24g) ∨ (d = 23 ∧ Γ = M23g a) ∨ (d = 22 ∧ M22g a b ≤ Γ ∧ Γ ≤ M2ab a b) := by

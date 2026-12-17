@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.FLc3Tr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -165,7 +166,7 @@ theorem offender_restrict [Finite V] (ι : W →* V) (hι : Function.Injective �
       simp [mem_fixV]
     rwa [hfixbot, Subgroup.card_bot, Subgroup.card_top, one_mul] at h
   have hweak : Nat.card W ≤ Nat.card B₀ * Nat.card (fixV B₀) := by
-    have h1 := card_mul_card_le_inf ι.range (fixV A)
+    have h1 := card_mul_le_card_mul_inf ι.range (fixV A)
     have hpos : 0 < Nat.card (fixV A) := Nat.card_pos
     rw [hcardB₀, hfix]
     rw [hwcard]

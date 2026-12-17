@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.CTP.BlkGroup
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
 public import CFSG.LieType.Steinberg.CentralExt.PerfectLift
 public import CFSG.ClassicalInvolution.WeakCT.Torus
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -85,16 +87,6 @@ theorem weyl2_torus (s : Kˣ) :
   rw [h]
   group
 
-theorem exists_noncomm_sl2 : ∃ a b : SL(2, K), a * b ≠ b * a := by
-  refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩,
-    ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩, ?_⟩
-  intro h
-  have h' := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K)) h
-  have h0 := congrFun (congrFun h' 0) 0
-  change (!![1, 1; 0, 1] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) K) 0 0 =
-    (!![1, 0; 1, 1] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) K) 0 0 at h0
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h0
-
 end Sl2
 
 theorem card_sl2_eq {K K' : Type} [Field K] [Field K'] [Finite K] [Finite K']
@@ -106,15 +98,6 @@ theorem card_sl2_eq {K K' : Type} [Field K] [Field K'] [Finite K] [Finite K']
     Matrix.SpecialLinearGroup.map e.symm.toRingHom, fun A => ?_, fun A => ?_⟩
   · ext i j; simp
   · ext i j; simp
-
-theorem isPerfect_sl2 {K : Type} [Field K] [Finite K] (hK : 4 ≤ Nat.card K) :
-    Group.IsPerfect SL(2, K) := by
-  have : Fintype K := Fintype.ofFinite K
-  refine CFSG.LinearGroups.special_linear_dimension_two_perfect ?_
-  rw [Nat.card_eq_fintype_card] at hK
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by simpa using hK)
-  exact ⟨s, hs⟩
 
 
 section Node
@@ -243,7 +226,7 @@ theorem node_lemma (hq : 4 ≤ Nat.card F) {K₀ : Type} [Field K₀] [Finite K�
       hMpm with h | h
     · exact h
     · exfalso
-      obtain ⟨a, b, hab⟩ := exists_noncomm_sl2 K₀
+      obtain ⟨a, b, hab⟩ := sl2_noncomm K₀
       apply hab
       apply hφ
       rw [map_mul, map_mul]

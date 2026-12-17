@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecGEven
+import CFSG.Shared.Quasithin.Background.E3Defs
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecG
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin.CosetGeom
 
 variable {G : Type} [Group G]
-
-theorem mQuot_conjSub (x : G) (A B : Subgroup G) :
-    E3.mQuot (conjSub x A) (conjSub x B) = E3.mQuot A B := by
-  rw [conjSub_eq_conjSubgroup, conjSub_eq_conjSubgroup, E3.mQuot_conjSubgroup]
-
-theorem mQuot_inf_left (A Y : Subgroup G) : E3.mQuot A (A ⊓ Y) = E3.mQuot A Y := by
-  unfold E3.mQuot
-  rw [Subgroup.inf_relIndex_left]
 
 variable [Finite G]
 
@@ -40,7 +33,7 @@ theorem mQuot_le_one_of_conjSub {V₁ H₁ : Subgroup G}
     rw [conjSub_le_iff, inv_inv]
     exact hAR
   have h1 := hsix _ hA' (F7.isElemAbelian_conjSub hA)
-  have h2 := mQuot_conjSub x (conjSub x⁻¹ A) (conjSub x⁻¹ A ⊓ pCoreOf 2 H₁)
+  have h2 := H13.mQuot_conjSub_ch62 x (conjSub x⁻¹ A) (conjSub x⁻¹ A ⊓ pCoreOf 2 H₁)
   rw [conjSub_inf, conjSub_inv_conjSub] at h2
   rw [h2]
   exact h1
@@ -70,13 +63,13 @@ theorem le_centralizer_D (hCor : R1CorankFact) (h1102 : Stmt11_0_2) (h1110 : Stm
   have hV₃V := SecA.IsVi.le_fsuV hV₃
   have hVel := SecA.isElemAbelian_fsuV h
   have hUel := isElemAbelian_U_of_le h1157 h hV₁ hHN
-  have hU2 := F7.isPGroup_of_isElemAbelian hUel
+  have hU2 := G92.isPGroup_two_of_elem hUel
   have hUHU : UH ≤ U := conjClosure_mono hV₃V le_rfl
   have hVU : V ≤ U := le_conjClosure _ _
   have hV₃U : V₃ ≤ U := hV₃V.trans hVU
   have hQR := pCoreOf_le_ROf_of_le h hinH.1
   have hQx : ∀ x ∈ H₁, conjSub x Q = Q := fun x hx =>
-    F7.conjSub_eq_of_mem_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hx)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hx)
   have hcomm : ⁅UH, Q⁆ ≤ V₁ := (h1155 G T L I n V₁ V₃ H₁ h hV₁ hV₃ hinH hHM hHN).2.1
   have hgQ : ⁅conjSub g Q, conjSub g UH⁆ ≤ conjSub g V₁ := by
     rw [conjSub_commutator, Subgroup.commutator_comm]
@@ -84,7 +77,7 @@ theorem le_centralizer_D (hCor : R1CorankFact) (h1102 : Stmt11_0_2) (h1110 : Stm
   obtain ⟨k, hk, hk'⟩ := hUg
   have hidx₂ : E3.mQuot (conjSub g UH) D ≤ 1 := by
     have h1 := mQuot_le_one_of_conjSub hsix
-      (F7.isElemAbelian_conjSub (F7.isElemAbelian_mono hUel hUHU))
+      (F7.isElemAbelian_conjSub (RankThree.PartTwo.Sec5.isElemAbelian_of_le hUel hUHU))
       ((conjSub_mono g hUHU).trans hk')
     rwa [hQx k hk] at h1
   obtain ⟨k₁, hk₁, hUk₁⟩ := hU
@@ -102,9 +95,9 @@ theorem le_centralizer_D (hCor : R1CorankFact) (h1102 : Stmt11_0_2) (h1110 : Stm
   have hB₃X : B₃ ≤ X₀ :=
     le_inf (le_inf (inf_le_left.trans hV₃U) inf_le_right) (inf_le_left.trans (le_conjClosure _ _))
   have hB₃idx : E3.mQuot V₃ B₃ ≤ 1 := by
-    rw [mQuot_inf_left]
+    rw [LocalAnalysis.WeakClosure81.mQuot_inf_left]
     calc E3.mQuot V₃ (conjSub g Q) ≤ E3.mQuot U (conjSub g Q) := mQuot_le_of_le hV₃U hU2
-      _ = E3.mQuot U (U ⊓ conjSub g Q) := (mQuot_inf_left U _).symm
+      _ = E3.mQuot U (U ⊓ conjSub g Q) := (LocalAnalysis.WeakClosure81.mQuot_inf_left U _).symm
       _ ≤ 1 := hidx₁
   have hVD : ⁅V, D⁆ ≤ V₁ := hCor G T L I n V₁ V₃ hset hkind hV₁ hV₃ D B₃
     (inf_le_right.trans hQR) inf_le_left hB₃idx (hDX₀.trans (Subgroup.centralizer_le hB₃X))
@@ -124,9 +117,9 @@ theorem le_centralizer_D (hCor : R1CorankFact) (h1102 : Stmt11_0_2) (h1110 : Stm
     · have h1 := (h1122 G T L I n n V₁ V₂ h hV₁ hV₂ (Or.inr ⟨hG2, rfl⟩)).2.2.2.1 hVel
       omega
   have hBidx : E3.mQuot V B < E3.sParam hVel := by
-    rw [mQuot_inf_left]
+    rw [LocalAnalysis.WeakClosure81.mQuot_inf_left]
     have h1 : E3.mQuot V (conjSub g Q) ≤ E3.mQuot U (conjSub g Q) := mQuot_le_of_le hVU hU2
-    rw [← mQuot_inf_left U] at h1
+    rw [← LocalAnalysis.WeakClosure81.mQuot_inf_left U] at h1
     omega
   have hD2 : IsPGroup 2 D := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H₁).to_le inf_le_right
   have he36 := (E3.e3_6 hVel (A := V) (B := B) (E := D) inf_le_left le_rfl hBidx hD2).2

@@ -18,20 +18,6 @@ namespace CFSG.StandardType.SCFourCover
 
 open CFSG CFSG.Assembly CFSG.Blueprint
 
-private theorem eq_D4_of_dict {lab : LargeEvenLabel} {n : ℕ} (ht : markTag lab = .POmegaPlus)
-    (hr : markRank lab = 4) (hf : markDeg lab = n) : lab = ⟨.D, 4, n⟩ := by
-  obtain ⟨t, r, m⟩ := lab
-  cases t <;> dsimp only [markTag, markRank, markDeg] at ht hr hf
-  case D =>
-    by_cases h3 : r = 3
-    · rw [ite_eq_left h3] at ht
-      exact absurd ht (by decide)
-    · rw [ite_eq_right h3] at hr
-      subst hr hf
-      rfl
-  all_goals (try split_ifs at ht)
-  all_goals exact absurd ht (by decide)
-
 private theorem eq_triD4_of_dict {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) {n : ℕ}
     (ht : markTag lab = .trialityD4) (hf : markDeg lab = n) : lab = ⟨.triD4, 0, n⟩ := by
   obtain ⟨t, r, m⟩ := lab
@@ -40,21 +26,6 @@ private theorem eq_triD4_of_dict {lab : LargeEvenLabel} (hlab : LargeEvenInLambd
     have hr : r = 0 := hlab.2
     subst hr hf
     rfl
-  all_goals (try split_ifs at ht)
-  all_goals exact absurd ht (by decide)
-
-private theorem eq_twA_of_dict {lab : LargeEvenLabel} {r f : ℕ} (ht : markTag lab = .PSU)
-    (hc : markChar lab = 2) (hr : markRank lab = r + 1) (hf : markDeg lab = f) (h4 : r ≠ 3) :
-    lab = ⟨.twA, r, f⟩ := by
-  obtain ⟨t, l, m⟩ := lab
-  cases t <;> dsimp only [markTag, markRank, markChar, markDeg] at ht hc hr hf
-  case twA =>
-    obtain rfl := Nat.add_right_cancel hr
-    subst hf
-    rfl
-  case twD =>
-    split_ifs at ht hr; exact absurd (by omega) h4
-  case G2der => exact absurd hc (by decide)
   all_goals (try split_ifs at ht)
   all_goals exact absurd ht (by decide)
 

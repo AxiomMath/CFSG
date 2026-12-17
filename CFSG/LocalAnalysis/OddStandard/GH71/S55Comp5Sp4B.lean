@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Typ
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM17
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -19,7 +24,7 @@ theorem card_scalars_subgroupOf_le {ι : Type} [Fintype ι] [DecidableEq ι] [No
     (H : Subgroup (GL ι K)) : Nat.card ((StatedScalars ι K).subgroupOf H) ≤ Nat.card K - 1 := by
   rw [← card_map_of_injective H.subtype_injective, subgroupOf_map_subtype]
   refine (card_le_of_le inf_le_left).trans (le_of_eq ?_)
-  rw [StatedScalars, ← Nat.card_congr (MonoidHom.ofInjective scalar_injective).toEquiv,
+  rw [StatedScalars, ← Nat.card_congr (MonoidHom.ofInjective RankThree.PartTwo.Sec4.HeringOF.scalar_gl_injective).toEquiv,
     Nat.card_units]
 
 end C5
@@ -43,7 +48,7 @@ theorem exists_psl2_block {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤
   set φ := CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.proj 2 K with hφdef
   have hφ : φ.ker = CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.spScalars 2 K :=
     CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.ker_proj
-  have h3 := three_le_pow (f := f) hr hr2 hf
+  have h3 := three_le_prime_pow (f := f) hr hr2 hf
   have hE : Nat.card (QuadraticAlgebra K μ 0) = r ^ (2 * f) := by
     rw [card_quadAlg, hK, ← pow_add, two_mul]
   have hE' : Nat.card (QuadraticAlgebra K μ 0) = (r ^ f) ^ 2 := by
@@ -76,7 +81,7 @@ theorem exists_psl2_block {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤
   obtain ⟨hQ, hC⟩ := typ_simple hn hc
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hr.odd_of_ne_two hr2).pow
   have hcard := card_range_phiSL μ hodd φ hφ
-  rw [natCard_sl2, hE'] at hcard
+  rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hE'] at hcard
   set q := r ^ f with hq
   have hY := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((StatedScalars (Fin 2 ⊕ Fin 2) K).subgroupOf (StatedSp 2 K))

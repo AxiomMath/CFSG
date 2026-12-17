@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S45IV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,28 +13,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Fintype F]
-
-theorem conjCl_map_conj_of_mem {Γ : Type*} [Group Γ] {H K : Subgroup Γ} {g : Γ} (hg : g ∈ H) :
-    conjCl H (K.map (MulAut.conj g).toMonoidHom) = conjCl H K := by
-  apply le_antisymm
-  · refine iSup₂_le fun t ht => ?_
-    rw [Subgroup.map_map]
-    have e : (MulAut.conj t).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-        (MulAut.conj (t * g)).toMonoidHom := by
-      ext x; simp [MulAut.conj_apply, mul_assoc]
-    rw [e]
-    exact le_iSup₂_of_le (f := fun s (_ : s ∈ H) => K.map (MulAut.conj s).toMonoidHom) (t * g)
-      (mul_mem ht hg) le_rfl
-  · refine iSup₂_le fun t ht => ?_
-    have e : K.map (MulAut.conj t).toMonoidHom =
-        (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj (t * g⁻¹)).toMonoidHom := by
-      rw [Subgroup.map_map]
-      congr 1
-      ext x; simp [MulAut.conj_apply, mul_assoc]
-    rw [e]
-    exact le_iSup₂_of_le (f := fun s (_ : s ∈ H) =>
-      (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj s).toMonoidHom) (t * g⁻¹)
-      (mul_mem ht (inv_mem hg)) le_rfl
 
 theorem whv_smul {M T L : Subgroup G} (h : PUHyp M T L) {δ : Vtx (puAmalgam h.le)}
     (μ : Vtx (puAmalgam h.le)) {g : (puAmalgam h.le).Universal}
@@ -68,7 +47,7 @@ theorem critR_le_usup_of_le_normalizer {δ δ' ρ : Vtx (puAmalgam c.hyp.le)}
     obtain ⟨a, ha, rfl⟩ := mem_natImage.mp hg
     obtain ⟨b, hb, rfl⟩ := mem_natImage.mp hg'
     have hcomm := hZab.1
-    rw [isMulCommutative_subgroup_iff] at hcomm
+    rw [wsup_isMulCommutative_iff] at hcomm
     have : a * b = b * a := Subtype.ext (by
       simp only [Subgroup.coe_mul]; exact hcomm _ ha _ hb)
     rw [← map_mul, ← map_mul, this]
@@ -104,8 +83,8 @@ theorem critR_le_usup_geo {δ δ' : Vtx (puAmalgam c.hyp.le)}
     rw [Subgroup.map_commutator]
     refine Subgroup.commutator_mono ?_ ?_
     · rw [zv_of_isMVtx _ hc.1]
-      exact (map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ δ hss)).le
-    · exact (map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hs)).le
+      exact (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ δ hss)).le
+    · exact (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hs)).le
   intro w
   constructor
   · intro hw

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientIrreducible
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientShape
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientExtraspecial
 public import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -226,7 +227,7 @@ theorem minimalTwoActionSmallFaithfulQuotient_of (h32 : ExtraspecialThirtyTwoFiv
         exact h
       exact Subgroup.map_injective R.subtype_injective this
     have hAY : A ≤ Subgroup.normalizer (Y : Set G) := by
-      refine le_normalizer_of_conj_mem fun a ha g hg => ?_
+      refine le_normalizer_of_forall_conj fun a ha g hg => ?_
       obtain ⟨u, hu, rfl⟩ := hg
       exact ⟨(⟨a, ha⟩ : ↥A) • u, hUinv ⟨a, ha⟩ u hu, rfl⟩
     have hcommY : ⁅Y, A⁆ = Y := by

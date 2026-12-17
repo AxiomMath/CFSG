@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6KillCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -73,26 +75,6 @@ theorem twKillQ_mem_of_commute {g h : G} (hg : g ∈ V) (hh : h ∈ V)
     twKillQ_mul (mul_mem hg hh) (inv_mem hg), twKillQ_mul hg hh, twKillQ_inv hg, twKillQ_inv hh, hc.eq]
   group
 
-theorem twKill_conj_mul {a x y : G} (haa : a * a = 1) : a * (x * y) * a = (a * x * a) * (a * y * a) := by
-  calc a * (x * y) * a = a * x * (a * a) * y * a := by rw [haa]; group
-    _ = (a * x * a) * (a * y * a) := by group
-
-theorem twKill_comm4 {a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃ : G}
-    (h01 : Commute b₀ a₁) (h02 : Commute b₀ a₂) (h03 : Commute b₀ a₃)
-    (h12 : Commute b₁ a₂) (h13 : Commute b₁ a₃) (h23 : Commute b₂ a₃) :
-    a₀ * b₀ * (a₁ * b₁) * (a₂ * b₂) * (a₃ * b₃) = a₀ * a₁ * a₂ * a₃ * (b₀ * b₁ * b₂ * b₃) := by
-  have e1 : b₀ * (a₁ * a₂ * a₃) = a₁ * a₂ * a₃ * b₀ := ((h01.mul_right h02).mul_right h03).eq
-  have e2 : b₁ * (a₂ * a₃) = a₂ * a₃ * b₁ := (h12.mul_right h13).eq
-  have e3 : b₂ * a₃ = a₃ * b₂ := h23.eq
-  calc a₀ * b₀ * (a₁ * b₁) * (a₂ * b₂) * (a₃ * b₃)
-      = a₀ * b₀ * (a₁ * (b₁ * (a₂ * (b₂ * a₃) * b₃))) := by group
-    _ = a₀ * b₀ * (a₁ * (b₁ * (a₂ * (a₃ * b₂) * b₃))) := by rw [e3]
-    _ = a₀ * b₀ * (a₁ * ((b₁ * (a₂ * a₃)) * b₂ * b₃)) := by group
-    _ = a₀ * b₀ * (a₁ * ((a₂ * a₃ * b₁) * b₂ * b₃)) := by rw [e2]
-    _ = a₀ * (b₀ * (a₁ * a₂ * a₃)) * (b₁ * b₂ * b₃) := by group
-    _ = a₀ * (a₁ * a₂ * a₃ * b₀) * (b₁ * b₂ * b₃) := by rw [e1]
-    _ = _ := by group
-
 end ModN
 
 section LayerAlgebra
@@ -109,7 +91,7 @@ theorem twKillP_mul (hadd : ∀ k a b, X k a * X k b = X k (a + b))
       twKillP X (a₀ + b₀) (a₁ + b₁) (a₂ + b₂) (a₃ + b₃) := by
   unfold twKillP
   rw [← hadd 0, ← hadd 1, ← hadd 2, ← hadd 3,
-    twKill_comm4 (hc _ _ _ _) (hc _ _ _ _) (hc _ _ _ _) (hc _ _ _ _) (hc _ _ _ _) (hc _ _ _ _)]
+    mul_rearrange_four (hc _ _ _ _) (hc _ _ _ _) (hc _ _ _ _) (hc _ _ _ _) (hc _ _ _ _) (hc _ _ _ _)]
 
 theorem twKillP_zero (hadd : ∀ k a b, X k a * X k b = X k (a + b)) (k : Fin 4) : X k 0 = 1 := by
   have h := hadd k 0 0
@@ -238,13 +220,13 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h ⊢
       rcases h with h | h | h | h
       · left
-        rw [← permLattice_twistedE6_perm_perm β, h, hρδ]
+        rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β, h, hρδ]
       · right; right; left
-        rw [← permLattice_twistedE6_perm_perm β, h, hρβ₁]
+        rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β, h, hρβ₁]
       · right; left
-        rw [← permLattice_twistedE6_perm_perm β, h, hρβ₂]
+        rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β, h, hρβ₂]
       · right; right; right
-        rw [← permLattice_twistedE6_perm_perm β, h, hρθ])⟩
+        rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β, h, hρθ])⟩
   have hhigh : ∀ x ∈ R, twKillDeg i δ < twKillDeg i x → x ∈ Rs := by
     intro x hx hlt
     refine ⟨hx, fun h => ?_⟩
@@ -265,7 +247,7 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
     fun v hv m hm => classKill_conj_mem hRsJ hRs.ideal hv hm
   have hNV : rootSpan TwistTag.E6.tag K Rs ≤
       rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J) :=
-    classKill_rootSpan_mono hRsJ
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset hRsJ
   have hdegpos : ∀ γ ∈ parabolicPosRoots TwistTag.E6.tag J \ {α, α'}, 1 ≤ twKillDeg i γ := by
     intro γ hγ
     obtain ⟨hγJ, hγne⟩ := hγ
@@ -314,7 +296,7 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
     fin_cases k
     exacts [rfl, hdβ₁, hdβ₂, hdθ]
   have hLV : ∀ k a, pinnedX TwistTag.E6.tag K (L k) a ∈ V := fun k a =>
-    classKill_pinnedX_mem (hRJ (hLR k)) a
+    LieType.Chevalley.pinnedX_mem_rootSpan (hRJ (hLR k)) a
   set X : Fin 4 → K → V ⧸ N.subgroupOf V := fun k a => twKillQ V N (pinnedX TwistTag.E6.tag K (L k) a)
     with hX
   have hadd : ∀ k a b, X k a * X k b = X k (a + b) := fun k a b => by
@@ -323,10 +305,10 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
   have hcX : ∀ k l a b, Commute (X k a) (X l b) := fun k l a b =>
     twKillQ_commute (hLV k a) (hLV l b)
       (twKill_commutator_mem hRJ hnorm (hRJ (hLR l)) (hβm _ (hLR l) (hLd l))
-        (classKill_pinnedX_mem (hLR k) a) b)
-  have hzV : z ∈ V := classKill_rootSpan_mono (fun x hx => (twKillPerp_subset hx).1) hz
+        (LieType.Chevalley.pinnedX_mem_rootSpan (hLR k) a) b)
+  have hzV : z ∈ V := HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset (fun x hx => (twKillPerp_subset hx).1) hz
   have hzU : z ∈ rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J \ {α, α'}) :=
-    classKill_rootSpan_mono twKillPerp_subset hz
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset twKillPerp_subset hz
   have hzX : ∀ k a, Commute (twKillQ V N z) (X k a) := fun k a =>
     twKillQ_commute hzV (hLV k a)
       (twKill_commutator_mem Set.sdiff_subset hnorm (hRJ (hLR k)) (hβT _ (hLR k) (hLd k)) hzU a)
@@ -335,8 +317,8 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
   have hA : twKillA σ i c = A₁ * A₂ := by
     simp only [twKillA, hne, ↓reduceIte]
     rfl
-  have hA₁V : A₁ ∈ V := classKill_pinnedX_mem hαJ c
-  have hA₂V : A₂ ∈ V := classKill_pinnedX_mem hα'J c'
+  have hA₁V : A₁ ∈ V := LieType.Chevalley.pinnedX_mem_rootSpan hαJ c
+  have hA₂V : A₂ ∈ V := LieType.Chevalley.pinnedX_mem_rootSpan hα'J c'
   have hA₁₁ : A₁ * A₁ = 1 := classKill_pinnedX_mul_self _ _
   have hA₂₂ : A₂ * A₂ = 1 := classKill_pinnedX_mul_self _ _
   have hA₁₂ : A₁ * A₂ = A₂ * A₁ := (twKill_commute_pair hne c c').eq
@@ -388,10 +370,10 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
         · exact le_rfl
     omega
   have cm₁θ : ∀ e : K, Commute A₁ (pinnedX TwistTag.E6.tag K (δ + α + α') e) := fun e =>
-    commute_pinnedX_of_not_isRoot_add_E6 (isRoot_single _ i) hθr hαθ (twKill_ne_neg hαp hθp)
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (isRoot_single _ i) hθr hαθ (twKill_ne_neg hαp hθp)
       (by rw [add_comm]; exact hn3) c e
   have cm₂θ : ∀ e : K, Commute A₂ (pinnedX TwistTag.E6.tag K (δ + α + α') e) := fun e =>
-    commute_pinnedX_of_not_isRoot_add_E6 (isRoot_single _ _) hθr hα'θ (twKill_ne_neg hα'p hθp)
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (isRoot_single _ _) hθr hα'θ (twKill_ne_neg hα'p hθp)
       (by rw [add_comm]; exact hn4) c' e
   have hconjQ : ∀ {a x y : ModGL TwistTag.E6.tag K}, a ∈ V → x ∈ V → y ∈ V →
       y⁻¹ * (a * x * a) ∈ N → twKillQ V N a * twKillQ V N x * twKillQ V N a = twKillQ V N y := by
@@ -441,12 +423,12 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
       _ = a₁ * (a₂ * x * a₂) * a₁ := by group
   have hA0 : ∀ g, twKillQ V N (twKillA σ i c) * X 0 g * twKillQ V N (twKillA σ i c) =
       twKillP X g (c * g) (c' * g) (c * c' * g) := fun g => by
-    rw [hAconj, q₂δ, twKill_conj_mul qa11, q₁β₂, q₁δ, hX0, hX1, hX2, hX3, twKillP_mul hadd hcX,
+    rw [hAconj, q₂δ, conj_mul_of_sq qa11, q₁β₂, q₁δ, hX0, hX1, hX2, hX3, twKillP_mul hadd hcX,
       twKillP_mul hadd hcX, twKillP_mul hadd hcX]
     congr 1 <;> ring
   have hA1 : ∀ g, twKillQ V N (twKillA σ i c) * X 1 g * twKillQ V N (twKillA σ i c) =
       twKillP X 0 g 0 (c' * g) := fun g => by
-    rw [hAconj, q₂β₁, twKill_conj_mul qa11, q₁θ, q₁β₁, hX1, hX3, twKillP_mul hadd hcX]
+    rw [hAconj, q₂β₁, conj_mul_of_sq qa11, q₁θ, q₁β₁, hX1, hX3, twKillP_mul hadd hcX]
     congr 1 <;> ring
   have hA2 : ∀ g, twKillQ V N (twKillA σ i c) * X 2 g * twKillQ V N (twKillA σ i c) =
       twKillP X 0 0 g (c * g) := fun g => by
@@ -523,8 +505,8 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
   have hn_eq : n = Y * n' := by rw [hn'def]; group
   have hYV : Y ∈ V := hm4 _ _ _ _
   have hYR : Y ∈ rootSpan TwistTag.E6.tag K R :=
-    mul_mem (mul_mem (mul_mem (classKill_pinnedX_mem hδR _) (classKill_pinnedX_mem hβ₁R _))
-      (classKill_pinnedX_mem hβ₂R _)) (classKill_pinnedX_mem hθR _)
+    mul_mem (mul_mem (mul_mem (LieType.Chevalley.pinnedX_mem_rootSpan hδR _) (LieType.Chevalley.pinnedX_mem_rootSpan hβ₁R _))
+      (LieType.Chevalley.pinnedX_mem_rootSpan hβ₂R _)) (LieType.Chevalley.pinnedX_mem_rootSpan hθR _)
   have hQY : twKillQ V N Y = twKillP X (d 0) (d 1) (d 2) (d 3) := hQ4 _ _ _ _
   have hcoc' : twKillA σ i c * (z * (Y * n')) * twKillA σ i c = (z * (Y * n'))⁻¹ := by
     rw [← hn_eq]
@@ -544,12 +526,12 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
     have e : z * z = (z * z * (Y⁻¹ * (twKillA σ i c * Y * twKillA σ i c))) *
         (Y⁻¹ * (twKillA σ i c * Y * twKillA σ i c))⁻¹ := by group
     rw [e]
-    exact mul_mem (classKill_rootSpan_mono Set.sdiff_subset hcz) (inv_mem hW)
+    exact mul_mem (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset Set.sdiff_subset hcz) (inv_mem hW)
   have hzzN : z * z ∈ N := by
     have h := classKill_rootSpan_inf_le_inter (S := twKillPerp J i) (T := R)
       (fun β hβ => (twKillPerp_subset hβ).1.2) twKillPerp_closed hRpos hRclosed
       (mul_mem hz hz) hzzR
-    refine classKill_rootSpan_mono ?_ h
+    refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_ h
     rintro x ⟨hxP, hxR⟩
     refine ⟨hxR, fun h => ?_⟩
     have hx1 := not_isRoot_add_sub_of_classKillPair hi (twKill_hstr J i) hxP.1.1 hxP.1.2
@@ -596,7 +578,7 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
     rw [hX0, hX1, hX2, hX3, twKillP_mul hadd hcX, twKillP_mul hadd hcX, twKillP_mul hadd hcX]
     congr 1 <;> ring
   have hFn' : twistHom TwistTag.E6 K σ n' ∈ N :=
-    twKill_F_mem_rootSpan σ (fun β hβ => (hRspos β hβ).1) hRsρ hd
+    twistHom_mem_rootSpan_of_perm σ (fun β hβ => (hRspos β hβ).1) hRsρ hd
   have hYF : Y⁻¹ * twistHom TwistTag.E6 K σ Y ∈ N := by
     have h1 : twistHom TwistTag.E6 K σ Y * twistHom TwistTag.E6 K σ n' = Y * n' := by
       rw [← map_mul, ← hn_eq, hFn]
@@ -696,8 +678,8 @@ theorem twKill_square_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x
     rw [hn'']
     simp only [map_mul, map_inv, hFz, hFn, hFp, hFA]
   have hpU : p ∈ rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J \ {α, α'}) :=
-    mul_mem (mul_mem (classKill_pinnedX_mem hδΨ _) (classKill_pinnedX_mem hβ₁Ψ _))
-      (classKill_pinnedX_mem hβ₂Ψ _)
+    mul_mem (mul_mem (LieType.Chevalley.pinnedX_mem_rootSpan hδΨ _) (LieType.Chevalley.pinnedX_mem_rootSpan hβ₁Ψ _))
+      (LieType.Chevalley.pinnedX_mem_rootSpan hβ₂Ψ _)
   have hfin : R.Finite := (finite_setOf_isRoot _).subset fun β hβ => (hRpos β hβ).1
   refine ⟨Rs, hRs, hRsρ, Set.ncard_lt_ncard (LE.le.ssubset_of_mem_notMem Set.sdiff_subset hδR
     (fun h => h.2 (Or.inl rfl))) hfin, p, hpU, hFp, z, hz, hFz, n'', hres, hFn'', ?_⟩

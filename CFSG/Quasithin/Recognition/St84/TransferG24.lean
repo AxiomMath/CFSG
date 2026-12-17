@@ -43,7 +43,6 @@ public import CFSG.Quasithin.Recognition.St84.AppTreeSAP1
 public import CFSG.Quasithin.Recognition.St84.PushUp
 public import CFSG.Quasithin.Recognition.St84.RelCentMap
 public import CFSG.Quasithin.Vol2.Ch11SecAViN13
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I

@@ -20,6 +20,8 @@ public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KC.UnitaryEndpointStatements
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -31,13 +33,6 @@ open Matrix CFSG.Open CFSG.LocalAnalysis.ComponentInitial
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 variable {ℓ f n p : ℕ} {K : Type} [Field K]
-
-theorem dvd_pow_div_add_one {q₀ : ℕ} (hp : p.Prime) (hpq : p ∣ q₀ ^ p + 1) : p ∣ q₀ + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : ((q₀ ^ p + 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 hpq
-  push_cast at h1
-  rw [ZMod.pow_card] at h1
-  exact (ZMod.natCast_eq_zero_iff _ _).1 (by push_cast; exact h1)
 
 theorem dvd_card_range_of_dvd_q (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2 : p ≠ 2)
     {σ : K ≃+* K} (hσ : orderOf σ = p) (hn : 3 ≤ n) (hpq : p ∣ ℓ ^ f + 1) :
@@ -51,7 +46,7 @@ theorem dvd_card_range_of_dvd_q (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (h
   have hqp : ℓ ^ f = (ℓ ^ (f / p)) ^ p := by
     rw [← pow_mul, Nat.div_mul_cancel hpf]
   rw [hqp] at hpq
-  have hdvd := dvd_card_primeFormP_one h₀ hp hn (dvd_pow_div_add_one hp hpq)
+  have hdvd := dvd_card_primeFormP_one h₀ hp hn (dvd_succ_of_dvd_pow_succ hp hpq)
   have e := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
   rw [← e]
   exact hdvd
@@ -78,7 +73,7 @@ theorem exists_fieldCore_unitary_outer (h : UnitaryFieldData ℓ f K) (hn : 3 �
   have hσp : (π x) ^ p = 1 := by rw [← map_pow, hxp, map_one]
   have hσord : orderOf (π x) = p := orderOf_eq_prime hσp hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn hne hp hp2
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne hp hp2
       x hxord (π x) rfl hσord
   set u := primeFormConjHom h (idGram K n) M with hu
   set σ := π x with hσ
@@ -115,7 +110,7 @@ theorem exists_fieldCore_unitary_outer (h : UnitaryFieldData ℓ f K) (hn : 3 �
       prime_subfield_fixed_group_package h hp hp2 hσord n hn hne hZ
     have hDpow : ∀ x : D, x ^ p = 1 := fun x => Subtype.ext (hD.2 x x.2)
     have : IsCyclic (K ≃+* K) :=
-      CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+      fieldAut_isCyclic K
     set π' : D →* (K ≃+* K) := π.comp D.subtype with hπ'
     have hπne : π' ≠ 1 := by
       intro h1

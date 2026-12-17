@@ -28,9 +28,9 @@ theorem row_hR : IsExtraSpec2 (locQ.subgroupOf co2P) ∧
     (Subgroup.subgroupOfEquivOfLe locQ_le_C).trans
       (Subgroup.subgroupOfEquivOfLe (locQ_le_C.trans locC_le_P)).symm
   obtain ⟨h2, hc, hf, hz⟩ :=
-    CFSG.Monster.Existence.IsExtraspecialPGroup.of_mulEquiv e qc_extraspecial
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e qc_extraspecial
   refine ⟨⟨h2, hc.trans hf.symm, hf, hz⟩, ?_⟩
-  rw [← Nat.card_congr e.toEquiv, card_qc]
+  rw [← Nat.card_congr e.toEquiv, CFSG.Sporadic.Co2Schreier.card_locQ_subgroupOf]
   rfl
 
 theorem row_hB : IsElemAbelian Row.co2.prime (B1.subgroupOf co2P) ∧
@@ -111,7 +111,7 @@ private theorem glaPComponent_XB (hXB : co2XB ∈ co2P) :
     rw [Subgroup.mem_subgroupOf]
     simpa using h
   have hLq : CFSG.Open.IsQuasisimple ↥(Lsub.subgroupOf co2P) :=
-    CFSG.HardMathSupport.Dickson.I271.isQuasisimple_of_simple_nonab hnab
+    LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
   have hcentP : IsPGroup 3 ↥(Subgroup.centralizer ({(⟨co2XB, hXB⟩ : ↥co2P)} : Set ↥co2P) ⊓
       Subgroup.centralizer ((Lsub.subgroupOf co2P : Subgroup ↥co2P) : Set ↥co2P)) := by
     intro c
@@ -135,7 +135,7 @@ private theorem glaPLayer_map_of_unique {Q Q' : Type} [Group Q] [Group Q'] [Fini
     [Finite Q'] {p : ℕ} (hp : p.Prime) (φ : Q ≃* Q') {X L : Subgroup Q}
     (hL : GLAPComponent p X L) (hu : ∀ J, GLAPComponent p X J → J = L) :
     GLAPLayer p (X.map φ.toMonoidHom) = L.map φ.toMonoidHom := by
-  refine glaPLayer_eq_of_unique_glaPComponent (glaPComponent_map_equiv hp φ hL) fun J hJ => ?_
+  refine HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq (glaPComponent_map_equiv hp φ hL) fun J hJ => ?_
   have hX : (X.map φ.toMonoidHom).map φ.symm.toMonoidHom = X :=
     (Subgroup.map_symm_eq_iff_map_eq X (e := φ)).2 rfl
   have h1 := glaPComponent_map_equiv hp φ.symm hJ
@@ -168,7 +168,7 @@ theorem row_I (x : ↥co2P) (hx : (x : Equiv.Perm (Fin 2300)) = dP) :
   obtain ⟨hcomp, huniq⟩ := glaPComponent_XB hXB
   have h := glaPLayer_map_of_unique Nat.prime_three (MulAut.conj (⟨hP, hP_mem⟩ : ↥co2P)) hcomp
     huniq
-  rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton, hφx, map_conj_Lsub] at h
+  rw [lmap_centralizer, hφx, map_conj_Lsub] at h
   exact h
 
 private def pp2 : TauCeti.PrimePower := ⟨2, 1, Nat.prime_two, Nat.one_pos⟩

@@ -20,6 +20,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.S4.Assembly
 public import CFSG.LocalAnalysis.GLTheoremA.S4.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -334,7 +335,7 @@ private theorem le_graphFixedParabolicLevi_of_perfect
   have hcommle : ⁅graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom J ⊔ twistedE6DiagGL F σ,
       graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom J ⊔ twistedE6DiagGL F σ⁆ ≤
       graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom J :=
-    CFSG.RankThree.PartOne.K159H.commutator_sup_le hTDN hTDcomm
+    commutator_sup_le_of_comm hTDN hTDcomm
   calc Kb = ⁅Kb, Kb⁆ := hperf.symm
     _ ≤ ⁅graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom J ⊔ twistedE6DiagGL F σ,
           graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom J ⊔ twistedE6DiagGL F σ⁆ :=

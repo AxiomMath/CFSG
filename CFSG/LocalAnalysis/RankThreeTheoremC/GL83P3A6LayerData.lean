@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6LayerFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,20 +26,6 @@ theorem inf_eq_bot_of_le_centralizer (hfree : SolvableRadical.Free X) {L A : Sub
   rw [hZ, mem_bot] at hc
   exact mem_bot.mpr (congrArg Subtype.val hc)
 
-theorem le_centralizer_of_ne {L L' : Subgroup X} (hL : IsComponentOf L ⊤)
-    (hL' : IsComponentOf L' ⊤) (hne : L ≠ L') : L ≤ centralizer (L' : Set X) :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.mp (LocalComponents.commute_of_ne L L' hL hL' hne)
-
-omit [Finite X] in
-theorem isComponent_map_conj {L : Subgroup X} (hL : IsComponentOf L ⊤) (g : X) :
-    IsComponentOf (L.map (MulAut.conj g).toMonoidHom) ⊤ :=
-  (LocalComponents.equiv_iff (MulAut.conj g) L).mpr hL
-
-omit [Finite X] in
-theorem mem_normalizer_iff_map_conj {L : Subgroup X} {g : X} :
-    g ∈ normalizer (L : Set X) ↔ L.map (MulAut.conj g).toMonoidHom = L :=
-  CommutingComponentFamily.normalizer_iff_conjugate_eq L g
-
 omit [Finite X] in
 theorem component_not_comm {L : Subgroup X} (hL : IsComponentOf L ⊤) : ¬ IsMulCommutative ↥L := by
   intro hc
@@ -51,22 +38,6 @@ theorem component_not_comm {L : Subgroup X} (hL : IsComponentOf L ⊤) : ¬ IsMu
   have hb : b ∈ (⊥ : Subgroup ↥L) := hperf ▸ mem_top b
   rw [mem_bot] at ha hb
   exact hab (ha.trans hb.symm)
-
-theorem not_isPSolvable_of_simple {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
-    (hnc : ¬ IsMulCommutative S) (h3 : 3 ∣ Nat.card S) : ¬ CFSG.HallHigman.IsPSolvable 3 S := by
-  intro hsolv
-  have := hS
-  have hsimple : IsSimpleGroup (↥(⊤ : Subgroup S) ⧸ (⊥ : Subgroup ↥(⊤ : Subgroup S))) :=
-    MulEquiv.isSimpleGroup ((QuotientGroup.quotientBot).trans Subgroup.topEquiv)
-  have hidx : (⊥ : Subgroup ↥(⊤ : Subgroup S)).index = Nat.card S := by
-    rw [Subgroup.index_bot, Nat.card_congr Subgroup.topEquiv.toEquiv]
-  rcases hsolv ⊤ (Subgroup.Normal.isSubnormal inferInstance) ⊥ hsimple with h | h
-  · rw [hidx] at h
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have : IsCyclic S := isCyclic_of_prime_card (p := 3) h
-    exact hnc ⟨⟨fun a b => mul_comm a b⟩⟩
-  · rw [hidx] at h
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp h h3
 
 end Components
 
@@ -111,7 +82,7 @@ theorem t_cube_mem : t * t * t ∈ Qf x e₂ e₃ := by
 
 theorem Q_ne_bot : Qf x e₂ e₃ ≠ ⊥ := by
   intro h
-  have := (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.x_mem (x := x) (e₂ := e₂) (e₃ := e₃))
+  have := (Tri.x_mem (x := x) (e₂ := e₂) (e₃ := e₃))
   rw [h, mem_bot] at this
   exact hd.frame.x_ne this
 
@@ -233,7 +204,7 @@ theorem exists_component_three : ∃ L : Subgroup X, IsComponentOf L ⊤ ∧ 3 �
   have hcomm : Pairwise fun i j : ι => ∀ a b : X, a ∈ H i → b ∈ H j → Commute a b := by
     intro i j hij a b ha hb
     have hne : i.1 ≠ j.1 := fun h => hij (Subtype.ext h)
-    exact ((mem_centralizer_iff.mp (le_centralizer_of_ne i.2 j.2 hne ha)) b hb).symm
+    exact ((mem_centralizer_iff.mp (GL83P3L28Cl.CompSetting.comp_le_centralizer i.2 j.2 hne ha)) b hb).symm
   have hrange := Subgroup.noncommPiCoprod_range (hcomm := hcomm)
   have hE : (⨆ i : ι, H i) = Layer.subgroup X := by
     rw [Layer.subgroup.eq_sSup, sSup_eq_iSup']

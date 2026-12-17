@@ -2,6 +2,11 @@ module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -221,14 +226,6 @@ theorem exists_conj_eltM {k : NativeSporadic.M12} {n : ℕ}
   obtain ⟨x, hx, hxe⟩ := exists_eltM (hg k (Subgroup.mem_zpowers k))
   exact ⟨g, x, hx, hxe.symm⟩
 
-theorem orderOf_eq_two_of_mul_self {G : Type*} [Group G] {x : G} (h2 : x * x = 1) (h1 : x ≠ 1) :
-    orderOf x = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact h2) h1
-
-theorem orderOf_conj_inv {G : Type*} [Group G] (g k : G) : orderOf (g⁻¹ * k * g) = orderOf k := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj g⁻¹) k
-  rwa [MulAut.conj_apply, inv_inv] at h
-
 @[expose] def conjData : List (ℕ × List ℕ × Bool) :=
   [(1, [], false), (2, [2,0,2,0,2,0,2,0,2,0,1,0,1,0], false), (3, [0,1,0,1,0,2,0,2,0], true),
    (10, [0,1,0,2,0,2,0,2,0,2,0], false), (12, [0,2,0,2,0,1,0,1,0,2], true),
@@ -291,7 +288,7 @@ theorem inv_conj (q : NativeSporadic.M12) (h2 : q * q = 1)
     (h1 : q ≠ 1) : (∃ g : NativeSporadic.M12, g * eltM 22 * g⁻¹ = q) ∨
       ∃ g : NativeSporadic.M12, g * eltM 1 * g⁻¹ = q := by
   obtain ⟨g, x, hx, hgx⟩ := exists_conj_eltM (n := 1)
-    (by rw [pow_one]; exact orderOf_eq_two_of_mul_self h2 h1)
+    (by rw [pow_one]; exact orderOf_eq_two' h2 h1)
   have hq : q = g * eltM x * g⁻¹ := by rw [← hgx]; group
   have hx2 : eltM x * eltM x = 1 := by
     rw [← hgx]
@@ -323,13 +320,6 @@ theorem conj_of_fp_eq {u v : NativeSporadic.M12}
     exact absurd h (by norm_num)
   · exact ⟨k * g⁻¹, by group⟩
 
-theorem mul_self_ne_one_of_orderOf_four {G : Type*} [Group G] {k : G} (hk : orderOf k = 4) :
-    k * k ≠ 1 := by
-  intro h
-  have := orderOf_dvd_of_pow_eq_one (show k ^ 2 = 1 by rw [sq]; exact h)
-  rw [hk] at this
-  norm_num at this
-
 theorem mul_self_mul_self_of_orderOf_four {G : Type*} [Group G] {k : G} (hk : orderOf k = 4) :
     k * k * (k * k) = 1 := by
   have h : k ^ 4 = 1 := hk ▸ pow_orderOf_eq_one k
@@ -350,7 +340,7 @@ theorem code_sq_of_orderOf_four {x : ℕ} (hx : x < 64) (hk : orderOf (eltM x) =
   have hc := isCode_eltM hx
   refine ⟨?_, ?_⟩
   · rw [beq_eq_false_iff_ne]
-    exact code_ne_of_ne_one (isCode_mul hc hc) (mul_self_ne_one_of_orderOf_four hk)
+    exact code_ne_of_ne_one (isCode_mul hc hc) (sq_ne_one_of_orderOf_four hk)
   · rw [bne_eq_false_iff_eq]
     exact comp_eq_idC_of (isCode_mul hc hc) (isCode_mul hc hc)
       (mul_self_mul_self_of_orderOf_four hk)
@@ -418,7 +408,7 @@ theorem exists_sq_iff {u : NativeSporadic.M12} (hu2 : u * u = 1)
 theorem conj_sq_of_fp {k u : NativeSporadic.M12}
     (hk : orderOf k = 4) (hu2 : u * u = 1) (hu1 : u ≠ 1) (h4 : fp u = 4) :
     ∃ x : NativeSporadic.M12, x * (k * k) * x⁻¹ = u :=
-  conj_of_fp_eq (mul_self_mul_self_of_orderOf_four hk) (mul_self_ne_one_of_orderOf_four hk) hu2
+  conj_of_fp_eq (mul_self_mul_self_of_orderOf_four hk) (sq_ne_one_of_orderOf_four hk) hu2
     hu1 (by rw [fp_sq k hk, h4])
 
 @[expose] def isB (c : List ℕ) : Bool := c != idC && comp c c == idC && codeFix c == 4
@@ -436,11 +426,6 @@ theorem isB_eq_true {x : ℕ} (hx : x < 64) (h2 : eltM x * eltM x = 1) (h1 : elt
   unfold isB
   rw [Bool.and_eq_true, Bool.and_eq_true, bne_iff_ne, beq_iff_eq, beq_iff_eq]
   exact ⟨⟨code_ne_of_ne_one hc h1, comp_eq_idC_of hc hc h2⟩, by rw [← fp_of_code hc, h4]⟩
-
-theorem conj_mul_self {G : Type*} [Group G] (g w : G) (hw : w * w = 1) :
-    g⁻¹ * w * g * (g⁻¹ * w * g) = 1 := by
-  calc g⁻¹ * w * g * (g⁻¹ * w * g) = g⁻¹ * (w * w) * g := by group
-    _ = 1 := by rw [hw]; group
 
 theorem conj_ne_one {G : Type*} [Group G] (g w : G) (hw : w ≠ 1) : g⁻¹ * w * g ≠ 1 :=
   fun h => hw (by
@@ -499,13 +484,13 @@ theorem rep1_class :
     (conjClosure 12 (pairTables m12gA m12gB) (pairTables m12gA⁻¹ m12gB⁻¹) (toTable m12Rep1)
       1000).1.size ≤ (conjClass NativeSporadic.M12 m12Rep1).ncard := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, -⟩ := m12_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   rw [m12InvReps_eq] at hok
   have hA : m12gA ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
   have hB : m12gB ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
   obtain ⟨h1, h2, -⟩ := m12_rep_data1
   obtain ⟨h1', h2', -⟩ := m12_rep_data2
-  have h := exists_conj_of_repsOK hn m12Certificate m12Certificate_check
+  have h := exists_conj_of_repsOK hn m12Certificate CertificateChecks.KernelSpor.M12Count.check
     (pairTables_spec hn hA hB) 1 (fun h hh => by rw [inv_one, one_mul, mul_one]; exact hh)
     (by norm_num) [m12Rep1, m12Rep2] (fun r hr => by
       rw [inv_one, one_mul]
@@ -520,29 +505,13 @@ open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Certificates in
 theorem card_centralizerIn_rep1 :
     Nat.card (centralizerIn NativeSporadic.M12 m12Rep1) = 192 := by
   obtain ⟨-, -, hK, hKc, -⟩ := m12_rep_data1
-  obtain ⟨-, hsz, -⟩ := m12_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   rw [m12InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [m12Certificate_originalSubgroup] at hK
   rw [centralizerIn_eq_of_le _ _ hK rep1_class (by rw [hsz.1, hKc, card_M12]), hKc]
 
 theorem fixPts_rep1 : fixPts CFSG.Sporadic.Schreier.m12Rep1 = 4 := by decide +kernel
-
-theorem card_centralizer_conj {G : Type*} [Group G] (g u : G) :
-    Nat.card (Subgroup.centralizer ({g * u * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({u} : Set G)) := by
-  refine (Nat.card_congr ((MulAut.conj g).toEquiv.subtypeEquiv fun x => ?_)).symm
-  simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv,
-    MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * x * g⁻¹ * (g * u * g⁻¹) = g * (x * u) * g⁻¹ := by group
-      _ = g * (u * x) * g⁻¹ := by rw [h]
-      _ = g * u * g⁻¹ * (g * x * g⁻¹) := by group
-  · intro h
-    calc x * u = g⁻¹ * (g * x * g⁻¹ * (g * u * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * u * g⁻¹ * (g * x * g⁻¹)) * g := by rw [h]
-      _ = u * x := by group
 
 open CFSG.Sporadic.Schreier in
 theorem card_centralizer_z0 :
@@ -560,7 +529,7 @@ theorem card_centralizer_z0 :
     exact absurd hro (by norm_num)
   obtain ⟨g, hg⟩ := conj_of_fp_eq hr2 hr1 eltM_22_sq eltM_22_ne_one
     (by rw [fp_eltM_22]; exact fixPts_rep1)
-  rw [← hg, card_centralizer_conj, ← card_centralizerIn_rep1,
+  rw [← hg, CFSG.natCard_centralizer_conj, ← card_centralizerIn_rep1,
     ← map_centralizer_subtype NativeSporadic.M12 r,
     Subgroup.card_map_of_injective NativeSporadic.M12.subtype_injective]
 
@@ -699,9 +668,9 @@ theorem card_pairs :
     Nat.card {p : NativeSporadic.M12 × NativeSporadic.M12 // orderOf p.1 = 2 ∧
       orderOf p.2 = 3 ∧ WordsRel m12AutWords p.1 p.2} = 190080 := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
-  obtain ⟨hok, -, -⟩ := m12_oddcore_cover
-  obtain ⟨-, -, -, htot⟩ := m12_oddcore_aut
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
+  obtain ⟨-, -, -, htot⟩ := CertificateChecks.KernelSporSch.M12OC.aut
   rw [m12InvReps_eq] at hok htot
   obtain ⟨hr1, hro1, -, -, -⟩ := m12_rep_data1
   obtain ⟨hr2, hro2, -, -, -⟩ := m12_rep_data2
@@ -851,7 +820,7 @@ theorem mem_pairs_conj (g : NativeSporadic.M12) {x y : NativeSporadic.M12}
 theorem eq_one_of_comm_ab
     {c : NativeSporadic.M12} (ha : c * m12a = m12a * c) (hb : c * m12b = m12b * c) : c = 1 := by
   have htop : Subgroup.closure ({m12a, m12b} : Set NativeSporadic.M12) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top m12_eq _ _
+    closure_pair_top m12_eq _ _
   have hle : Subgroup.closure ({m12a, m12b} : Set NativeSporadic.M12) ≤
       Subgroup.centralizer {c} := by
     rw [Subgroup.closure_le]
@@ -953,7 +922,7 @@ theorem exists_conj_bp
     apply hσ
     refine ⟨g, MulEquiv.ext fun x => ?_⟩
     have htop : Subgroup.closure ({m12a, m12b} : Set NativeSporadic.M12) = ⊤ :=
-      CFSG.Sporadic.Mathieu.closure_pair_eq_top m12_eq _ _
+      closure_pair_top m12_eq _ _
     have heq : Set.EqOn ((MulAut.conj g).toMonoidHom : NativeSporadic.M12 → NativeSporadic.M12)
         σ.toMonoidHom {m12a, m12b} := by
       intro z hz
@@ -1257,15 +1226,15 @@ theorem m12_sq_mul_sq_conj
   set z := k * k with hzdef
   set z' := k' * k' with hz'def
   have hz2 : z * z = 1 := mul_self_mul_self_of_orderOf_four hk
-  have hz1 : z ≠ 1 := mul_self_ne_one_of_orderOf_four hk
+  have hz1 : z ≠ 1 := sq_ne_one_of_orderOf_four hk
   have hz'2 : z' * z' = 1 := mul_self_mul_self_of_orderOf_four hk'
-  have hz'1 : z' ≠ 1 := mul_self_ne_one_of_orderOf_four hk'
+  have hz'1 : z' ≠ 1 := sq_ne_one_of_orderOf_four hk'
   have hz4 : fp z = 4 := fp_sq k hk
   have hz'4 : fp z' = 4 := fp_sq k' hk'
   have hpz : IsPGroup 2 (Subgroup.zpowers z) := IsPGroup.of_card (n := 1)
-    (by rw [Nat.card_zpowers, orderOf_eq_two_of_mul_self hz2 hz1, pow_one])
+    (by rw [Nat.card_zpowers, orderOf_eq_two' hz2 hz1, pow_one])
   have hpz' : IsPGroup 2 (Subgroup.zpowers z') := IsPGroup.of_card (n := 1)
-    (by rw [Nat.card_zpowers, orderOf_eq_two_of_mul_self hz'2 hz'1, pow_one])
+    (by rw [Nat.card_zpowers, orderOf_eq_two' hz'2 hz'1, pow_one])
   have hmem : z ∈ Subgroup.centralizer (Subgroup.zpowers z' : Set NativeSporadic.M12) := by
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
@@ -1276,9 +1245,9 @@ theorem m12_sq_mul_sq_conj
   obtain ⟨g, hg⟩ := exists_conj_mem_S_of_isPGroup hH
   obtain ⟨x, hx, hxz⟩ := exists_eltM (hg z (Subgroup.mem_sup_left (Subgroup.mem_zpowers z)))
   obtain ⟨y, hy, hyz⟩ := exists_eltM (hg z' (Subgroup.mem_sup_right (Subgroup.mem_zpowers z')))
-  have hBx : isB (code x) = true := isB_eq_true hx (by rw [hxz]; exact conj_mul_self g z hz2)
+  have hBx : isB (code x) = true := isB_eq_true hx (by rw [hxz]; exact ComponentClassification.GMS78.conj_mul_self_eq_one g z hz2)
     (by rw [hxz]; exact conj_ne_one g z hz1) (by rw [hxz, fp_conj_inv, hz4])
-  have hBy : isB (code y) = true := isB_eq_true hy (by rw [hyz]; exact conj_mul_self g z' hz'2)
+  have hBy : isB (code y) = true := isB_eq_true hy (by rw [hyz]; exact ComponentClassification.GMS78.conj_mul_self_eq_one g z' hz'2)
     (by rw [hyz]; exact conj_ne_one g z' hz'1) (by rw [hyz, fp_conj_inv, hz'4])
   have hxy : (code x == code y) = false := by
     rw [beq_eq_false_iff_ne]
@@ -1382,9 +1351,9 @@ theorem m12_card_centralizer_sq
     (k : NativeSporadic.M12) (hk : orderOf k = 4) :
     Nat.card (Subgroup.centralizer ({k * k} : Set NativeSporadic.M12)) = 192 := by
   obtain ⟨g, hg⟩ := conj_of_fp_eq eltM_22_sq eltM_22_ne_one
-    (mul_self_mul_self_of_orderOf_four hk) (mul_self_ne_one_of_orderOf_four hk)
+    (mul_self_mul_self_of_orderOf_four hk) (sq_ne_one_of_orderOf_four hk)
     (by rw [fp_eltM_22, fp_sq k hk])
-  rw [← hg, card_centralizer_conj, card_centralizer_z0]
+  rw [← hg, CFSG.natCard_centralizer_conj, card_centralizer_z0]
 
 open M12Model CFSG.ComponentClassification.M12Cover.SylowTable in
 theorem m12_not_commute_four_three
@@ -1392,7 +1361,7 @@ theorem m12_not_commute_four_three
     (hd : orderOf d = 3) : k * d ≠ d * k := by
   intro hkd
   obtain ⟨g, hg⟩ := conj_of_fp_eq (mul_self_mul_self_of_orderOf_four hk)
-    (mul_self_ne_one_of_orderOf_four hk) eltM_22_sq eltM_22_ne_one
+    (sq_ne_one_of_orderOf_four hk) eltM_22_sq eltM_22_ne_one
     (by rw [fp_eltM_22, fp_sq k hk])
   set k₁ := g * k * g⁻¹ with hk₁
   set d₁ := g * d * g⁻¹ with hd₁

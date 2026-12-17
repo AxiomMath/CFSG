@@ -94,7 +94,7 @@ theorem zpowers_y_comm (hs : Swap X x y) : ∀ k ∈ Subgroup.zpowers y, k * x =
   exact Commute.zpow_left (show Commute y x from hs.comm) n
 
 theorem twinProd_zpowers_le_Cz (hs : Swap X x y) : twinProd (Subgroup.zpowers y) X ≤ Cz x :=
-  twinProd_le_centralizer' hs.member (zpowers_y_comm hs)
+  Q3T6B.twinProd_le_centralizer hs.member (zpowers_y_comm hs)
 
 theorem deltaStar_le_Cz (hs : Swap X x y) : deltaStar X y ≤ Cz x :=
   (oddClosure_le _).trans (inf_le_left.trans (twinProd_zpowers_le_Cz hs))

@@ -7,6 +7,7 @@ public import CFSG.Adapters.TauCetiExceptional.EvenAll
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67ExcPar
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2Aut
 public import CFSG.LieType.Chevalley.G2FieldFourCoverRoots
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -16,17 +17,6 @@ open CFSG.Open CFSG.LieType.Chevalley CFSG.LieType.BorelTits CFSG.Blueprint
   CFSG.Blueprint.Chevalley CFSG.GH74.GLS.Stage2.OddAut CFSG.GH74.GLS.Stage2.Bender.Thm1
   CFSG.HardMathSupport.Solomon.LocalBalance CFSG.LieType.Ree CFSG.LocalAnalysis.ComponentInitial
   CFSG.LieType.AlgebraicGroups
-
-theorem gLAPPrimeCoreOf_map_mulEquiv_F4G2 {M M' : Type} [Group M] [Group M'] (p : ℕ) (φ : M ≃* M')
-    (B : Subgroup M) :
-    GLAPPrimeCoreOf p (B.map φ.toMonoidHom) = (GLAPPrimeCoreOf p B).map φ.toMonoidHom := by
-  let e : ↥B ≃* ↥(B.map φ.toMonoidHom) :=
-    Subgroup.equivMapOfInjective B φ.toMonoidHom φ.injective
-  have h := CFSG.HardMathSupport.Timmesfeld.Balance.gLAPPrimeCoreOf_eq_map_of_mulEquiv p
-    (φ.toMonoidHom.comp B.subtype) e (fun x => rfl)
-  rw [h]
-  unfold GLAPPrimeCoreOf
-  rw [Subgroup.map_map]
 
 theorem gLAPPrimeCoreOf_inf_centralizer_of_congr_F4G2 {S Y : Type} [Group S] [Group Y] (p : ℕ)
     (e : S ≃* Y) (H : Subgroup (MulAut S)) (x : MulAut S)
@@ -53,7 +43,7 @@ theorem gLAPPrimeCoreOf_inf_centralizer_of_congr_F4G2 {S Y : Type} [Group S] [Gr
       refine ⟨⟨y', hy', rfl⟩, ?_⟩
       have := congrArg φ hc
       simpa using this
-  rw [hmap, gLAPPrimeCoreOf_map_mulEquiv_F4G2] at h
+  rw [hmap, gLAPPrimeCoreOf_map_mulEquiv_E] at h
   exact (Subgroup.map_eq_bot_iff_of_injective _ φ.injective).1 h
 
 theorem innerCoreFree_transport_F4G2 {S Y : Type} [Group S] [Group Y] (e : S ≃* Y) {p : ℕ}
@@ -152,7 +142,7 @@ theorem g2_card_radicalIn (K : Type) [Field K] [Finite K] (p : ℕ) [Fact p.Prim
     Nat.card (parabolicRadicalIn Tag.G2 K J) =
       Nat.card K ^ (parabolicRadicalRoots Tag.G2 J).ncard := by
   obtain ⟨h, -, -⟩ := (parabolic_root_radical_Levi_factors Tag.G2 K J).2.2.2.2.2.2.2.2.2.2.2.2 p
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (parabolicRadical_le_adjointGroup J)).toEquiv).trans h
+  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' J)).toEquiv).trans h
 
 theorem exists_involution_of_sq_conj {Y : Type} [Group Y] {A : Subgroup (MulAut Y)}
     {Q : Subgroup Y} {p : ℕ} [Fact p.Prime] (hQ : IsPGroup p Q) (hp : Odd p) (α : MulAut Y)
@@ -198,7 +188,7 @@ theorem g2_three_even_mem (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)
       exactNormalAut ReeTag.G2.tag K 1 (fr ^ j) 0 := by
     rw [finiteExceptionalAut_pow_two_mul,
       exactNormalAut_one_eq_finiteFrobeniusAut_pow ReeTag.G2
-        (σ := fr ^ j) (ringAut_pow_apply_of_frobenius hfr j)]
+        (σ := fr ^ j) (pow_apply_eq_pow_of_frobenius hfr j)]
   refine mem_diagonalFieldActors_of_entrywise ReeTag.G2.tag K _ g (fr ^ j) fun x => ?_
   have hx : ((MulAut.conj g * ReeTag.G2.finiteExceptionalAut K ^ (2 * j)) x :
       ModGL ReeTag.G2.tag K) = (g : ModGL ReeTag.G2.tag K) *
@@ -395,7 +385,7 @@ theorem pCharData_adjoint_top_of_outer (τ : Tag) (K : Type) [Field K] [Finite K
     have key' := Subgroup.mem_subgroupOf.1 key
     refine Subgroup.mem_subgroupOf.2 (mem_parabolicRadicalIn.2 ?_)
     simpa using key'
-  have hQC : parabolicRadical τ K J ≤ adjointGroup τ K := parabolicRadical_le_adjointGroup J
+  have hQC : parabolicRadical τ K J ≤ adjointGroup τ K := Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' J
   have hQp : IsPGroup p (parabolicRadicalIn τ K J) := by
     obtain ⟨-, hQp, -⟩ := hLevi.2.2.2.2.2.2.2.2.2.2.2.2 p
     exact hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQC).symm

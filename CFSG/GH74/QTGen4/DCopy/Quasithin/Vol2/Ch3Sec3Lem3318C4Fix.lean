@@ -9,6 +9,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Case4FixX
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323C23
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323C4Fix
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 namespace CFSG.Quasithin.H13.L3318
@@ -47,7 +51,7 @@ theorem not_case4Corr_F4
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := hD.le_normalizer_Y {3}
   have hT2 : IsPGroup 2 T := h.toSetup331.isSylowTwoOf.2.1
   have hTidx : ¬ 2 ∣ T.index := h.sylow.2
-  have hsylT : IsSylowTwoOf T (Y ⊔ T) := isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right
+  have hsylT : IsSylowTwoOf T (Y ⊔ T) := isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right
   have hYL : Y ≤ L := liftCore_le α _
   obtain ⟨-, hML⟩ := h14 G T M L D h
   obtain ⟨-, -, hYQ, hTQ⟩ := C23.qData hTY
@@ -58,7 +62,7 @@ theorem not_case4Corr_F4
   have hZC : Z ≤ Subgroup.centralizer (T : Set G) :=
     (B2F.omegaOneCenter_le_inf_centralizer T).trans inf_le_right
   have hTZ : T ≤ Subgroup.centralizer (Z : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hZ₀L : Z ⊓ Subgroup.centralizer (Y : Set G) ≤ Subgroup.centralizer (L : Set G) := by
     rw [Subgroup.le_centralizer_iff]
     refine le_sup_left.trans (hD.sup_eq.le.trans (sup_le (sup_le ?_ ?_) ?_))
@@ -86,12 +90,12 @@ theorem not_case4Corr_F4
     refine h.toSetup331.normalizer_le h38 h39 (Subgroup.zpowers_ne_bot.mpr hc1) ?_ ?_
     · refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, orderOf_eq_prime hc2 hc1, pow_one]
-    · refine sup_le (fun l hl => C45.mem_normalizer_zpowers ?_)
-        (fun t ht => C45.mem_normalizer_zpowers ?_)
+    · refine sup_le (fun l hl => CGT.Hall82.Setting.normalizer_zpowers_of_commute ?_)
+        (fun t ht => CGT.Hall82.Setting.normalizer_zpowers_of_commute ?_)
       · exact Subgroup.mem_centralizer_iff.mp hcL l hl
       · exact Subgroup.mem_centralizer_iff.mp (hZC hcZ) t ht
   have hCZM : Subgroup.centralizer (Z : Set G) ≤ M := fun x hx =>
-    hNc (C45.mem_normalizer_zpowers (Subgroup.mem_centralizer_iff.mp hx c hcZ).symm)
+    hNc (CGT.Hall82.Setting.normalizer_zpowers_of_commute (Subgroup.mem_centralizer_iff.mp hx c hcZ).symm)
   set U := ⁅centerOf Q, Y⁆ with hUdef
   obtain ⟨⟨nF, F, _, _, α', hFc, hα', -, -, -, hU, -⟩, -⟩ := h4
   have hF := Mod3323.card_eq_two hFc (C45.card_sl_eq hα₂ hα')
@@ -103,7 +107,7 @@ theorem not_case4Corr_F4
         ((α' a : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec (Multiplicative.toAdd (β u) i) :=
     fun a u v huv i => by simpa [moduleAct] using hβe a u v huv i
   have hTU : T ≤ Subgroup.normalizer (U : Set G) := fun t ht =>
-    SBd5.mem_normalizer_commutator_of (C23.mem_normalizer_centerOf (hTQ ht)) (hTY ht)
+    mem_normalizer_commutator_of_mem (C23.mem_normalizer_centerOf (hTQ ht)) (hTY ht)
   have hU8 : Nat.card ↥U = 8 := by
     rw [Nat.card_congr (Equiv.ofBijective β ⟨hβi, hβs⟩), Nat.card_congr Multiplicative.toAdd,
       Nat.card_fun, Nat.card_fun, Nat.card_eq_fintype_card (α := F), hF]
@@ -140,7 +144,7 @@ theorem not_case4Corr_F4
     rw [hb, Subgroup.card_bot] at hU8
     omega
   obtain ⟨⟨z₁, hz₁U, hz₁C⟩, hz₁1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (CFSG.Quasithin.C134Case4Fix.inf_centralizer_ne_bot hT2 hUT hTU hU1)
+    (inf_centralizer_ne_bot_of_le hT2 hUT hTU hU1)
   have hz₁1' : z₁ ≠ 1 := fun e => hz₁1 (Subtype.ext e)
   set α₃ := Ctx3324.alpha3 hF α' with hα₃
   have hα₃s : Function.Surjective α₃ := Ctx3324.alpha3_surjective hF hα'.1
@@ -172,7 +176,7 @@ theorem not_case4Corr_F4
   have hz₁Z : z₁ ∈ Z := by
     have hz₁2 : z₁ ^ 2 = 1 := by
       have := eq_of_toAdd_beta βW (u := ⟨z₁, hz₁U⟩ * ⟨z₁, hz₁U⟩) (u' := 1)
-        (by rw [toAdd_beta_mul, toAdd_beta_one, vec_add_self])
+        (by rw [toAdd_beta_mul, toAdd_beta_one, Vol2.Ch10.SecC.vec_add_self'])
       rw [pow_two]
       exact congrArg Subtype.val this
     exact Subgroup.subset_closure ⟨⟨hUT hz₁U, hz₁C⟩, hz₁2⟩
@@ -269,7 +273,7 @@ theorem not_case4Corr_F4
     · push Not at hMS3
       obtain ⟨C, hCR, hC1, hchar, hYTC⟩ := hMS3
       intro hDR
-      have hDC := hDR.trans (Hyp331.normalizer_le_normalizer_of_characteristic hCR hchar)
+      have hDC := hDR.trans (normalizer_le_normalizer_of_characteristic hCR hchar)
       apply hD.false_of_pCoreOf_ne_bot_F4 h15
       have hC2 : IsPGroup 2 ↥C :=
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le hCR
@@ -300,7 +304,7 @@ theorem not_case4Corr_F4
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by decide)
   have hYdZ : Yd ≤ Subgroup.centralizer (Z : Set G) := conjClosure_le fun d hd x hx => by
     have hdZ : d ∈ Subgroup.normalizer (Z : Set G) :=
-      Hyp331.normalizer_le_normalizer_of_characteristic hZT
+      normalizer_le_normalizer_of_characteristic hZT
         (CFSG.QuasithinUnique.L246C127.characteristic_omegaOneCenter T) (h.DN hd)
     rw [Subgroup.mem_centralizer_iff]
     intro z hz

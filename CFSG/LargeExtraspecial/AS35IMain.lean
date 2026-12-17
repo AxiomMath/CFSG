@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.LargeExtraspecial.AS35DFourEight
 public import CFSG.LargeExtraspecial.AS35IExtra
 public import CFSG.LargeExtraspecial.AS35IS3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -225,7 +226,7 @@ theorem isAFiveAt_of_two_lt
     have hdf := hpow _ hWf
     have hXcard : Nat.card (Gbar N z) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Walter.psl2_even_card (by omega)
+      exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)
     by_cases hf3 : f = 3
     · subst hf3
       have := CFSG.CGT.Timmesfeld75.lemma27_psl2_eight e.toMonoidHom e.surjective ρ hρ hd

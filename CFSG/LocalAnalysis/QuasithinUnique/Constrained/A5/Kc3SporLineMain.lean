@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3SporLineGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Two
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Loc2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinTools
 
 public section
 

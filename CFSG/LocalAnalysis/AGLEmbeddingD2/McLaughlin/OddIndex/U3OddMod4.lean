@@ -26,26 +26,6 @@ theorem pow_eq_self_of_orderOf_three {ω : Fˣ} (hω : orderOf ω = 3) {q : ℕ}
   have h3 : ω ^ 3 = 1 := hω ▸ pow_orderOf_eq_one ω
   conv_lhs => rw [← Nat.div_add_mod q 3, hq, pow_add, pow_mul, h3, one_pow, one_mul, pow_one]
 
-theorem mem_normalizer_zpowers_of_commute {G : Type*} [Group G] {a x : G} (h : Commute x a) :
-    x ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ y ∈ Subgroup.zpowers a, x * y * x⁻¹ = y := by
-    intro y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [(Commute.zpow_right h n).eq, mul_inv_cancel_right]
-  have key' : ∀ y ∈ Subgroup.zpowers a, x⁻¹ * y * x = y := by
-    intro y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [mul_assoc, ← (Commute.zpow_right h n).eq, inv_mul_cancel_left]
-  intro y
-  constructor
-  · intro hy
-    rw [key y hy]; exact hy
-  · intro hy
-    have := key' _ hy
-    rw [show x⁻¹ * (x * y * x⁻¹) * x = y by group] at this
-    exact this.symm ▸ hy
-
 theorem mem_normalizer_zpowers_of_inv {G : Type*} [Group G] {a s : G} (hs : s * s = 1)
     (hsa : s * a * s⁻¹ = a⁻¹) :
     s ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
@@ -91,7 +71,7 @@ theorem u3OddCore_of_mod4 (hF : Nat.card F = (p ^ f) ^ 2) (hq3 : (p ^ f) % 3 = 1
   set a := tSU hF ω with ha
   have hTN : (tSU hF).range ≤ W := by
     rintro _ ⟨μ, rfl⟩
-    refine hNW (mem_normalizer_zpowers_of_commute ?_)
+    refine hNW (BenderSuzuki.PFchapter1section1.proposition_6_b_mem_normalizer_zpowers_of_commute ?_)
     show tSU hF μ * tSU hF ω = tSU hF ω * tSU hF μ
     rw [← map_mul, ← map_mul, mul_comm]
   have hsN : (sSU : SU (unitaryInvolution F p f) 3) ∈ W := by

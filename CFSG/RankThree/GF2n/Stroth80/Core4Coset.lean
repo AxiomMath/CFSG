@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Core4Meet
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec93Rt
 public import CFSG.RankThree.GF2n.Stroth80.Core4StepB
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec97F4A
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -51,12 +53,12 @@ theorem relIndex_kappa_ge (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ}
     have hxM : x ∈ M := hLM hx.1.1
     have hxN : conjSubgroup x (conjSubgroup h L) = conjSubgroup h L := by
       rw [← hLF]
-      exact conjSubgroup_eq_self_iff.mpr hx.2
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hx.2
     have hn : conjSubgroup (h⁻¹ * x * h) L = L := by
-      rw [conjSubgroup_mul, conjSubgroup_mul, hxN, conjSubgroup_inv_conj_self]
+      rw [conjSubgroup_mul, conjSubgroup_mul, hxN, Tim78.EndHelp.conj_inv_conj]
     have hnM : h⁻¹ * x * h ∈ M := M.mul_mem (M.mul_mem (M.inv_mem hh) hxM) hh
     have hEn := conj_E_eq_of_normalizes_LB h2 hnM hn
-    refine conjSubgroup_eq_self_iff.mp ?_
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
     calc conjSubgroup x (conjSubgroup h E)
         = conjSubgroup (x * h) E := (conjSubgroup_mul _ _ _).symm
       _ = conjSubgroup (h * (h⁻¹ * x * h)) E := by rw [show h * (h⁻¹ * x * h) = x * h by group]
@@ -156,7 +158,7 @@ theorem exists_a2_in_kappa (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
     intro H hH
     have := Subgroup.relIndex_mul_card (H := Q) (K := H)
     rwa [inf_of_le_left hH] at this
-  have hmulcard := card_sup_mul_card_inf_of_le_normalizer (L := κ) (E := Z0) hZ0N
+  have hmulcard := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := κ) (B := Z0) hZ0N
   rw [hκZ] at hmulcard
   have hsupQ : Q ≤ κ ⊔ Z0 := hQκ.trans le_sup_left
   have hc1 := hQcard (κ ⊔ Z0) hsupQ
@@ -256,7 +258,7 @@ theorem core4_of_coset (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hsE : s ∈ LB M Q B ⊓ X := ⟨(hcen.1 hsZ0).1,
     (sec97Head_of h34 h311a G M Q Z B hc n t hs X Y hsplit).1 (hcen.1 hsZ0).2⟩
   have hss : Sec9Hyp hc n s := HS9.sec9Hyp_of_card_le h34 hc hs hsplit h1 hsE hsQ (by rw [hR])
-  have hV := HS9.Vt_eq_of_centre_mem h34 hc hs hcen hsZ0 hsQ hss
+  have hV := HS9.Vt_eq_of_mem_centre h34 hc hs hcen hsZ0 hsQ hss
   obtain ⟨X₁, hsplit₁, hse, hEX⟩ :=
     HS9.exists_frame_of_conjMod h34 hS4 hc hs hsplit h4 h1 hg hsM hR hV heE heQ hq
   have h4₁ := hS4 G M Q Z B hc n e hse X₁ Y hsplit₁

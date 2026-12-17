@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.RankThree.OddKernel
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem inf_eq_bot_of_odd [Finite G] {A N : Subgroup G} (hA : IsPGroup 2 A)
-    (hN : Odd (Nat.card N)) :
-    A ⊓ N = ⊥ := by
-  refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
-  obtain ⟨k, hk⟩ := hA.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hN)
 
 theorem injective_restrict_of_odd [Finite G] {H : Type*} [Group H] (π : G →* H)
     (hker : Odd (Nat.card π.ker)) {A : Subgroup G} (hA : IsPGroup 2 A) :

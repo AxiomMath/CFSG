@@ -4,8 +4,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealBBase
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealNF
-public import Certificates.Certificate22220
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsRealBase
+import Certificates.Kernel.L34W.RealBGlue
 
 public section
 
@@ -16,7 +16,7 @@ open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34 CFSG.CosetTable
 open CFSG.ComponentClassification.GrSLit.L34Facts CFSG.ComponentClassification.GrSLit
 
 theorem realBParts : RealBParts := by
-  have h := Certificates.certificate22220
+  have h := CertificateChecks.KernelL34W.realBOK_true
   simp only [realBOK, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 

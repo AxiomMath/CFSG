@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5Assembly
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5Class
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineL2Remainder
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverOdd
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -80,8 +81,8 @@ theorem false_of_injective_cover_of_not_nine [Finite K] [Finite G] (hKd : Unitar
     set S : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers c with hS
     have hx3 : x ^ 3 = 1 := hB.2 x hxB
     have hSab : CFSG.Open.IsElemAbelian 3 S :=
-      CFSG.StandardType.TableB.isElemAbelian_sup (isElemAbelian_zpowers hx3)
-        (isElemAbelian_zpowers hc3) (fun a ha b hb => by
+      HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3)
+        (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hc3) (fun a ha b hb => by
           obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
           obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
           exact ((hxc.zpow_left i).zpow_right j).eq)
@@ -194,7 +195,7 @@ theorem redMkB_injective (hBN : Bs ≤ Subgroup.normalizer (L : Set G))
   intro b hb
   have h1 : (b : G) ∈ twoCenter L := (redMk_eq_one_iff L (Subgroup.inclusion hBN b)).mp hb
   have h3 : (b : G) ^ 3 = 1 := hBs.2 b b.2
-  exact Subtype.ext (eq_one_of_cube (isPGroup_twoCenter L) h1 h3)
+  exact Subtype.ext (eq_one_of_pow_three (isPGroup_twoCenter L) h1 h3)
 
 omit [Finite G] in
 theorem isElemAbelian_redB (hBN : Bs ≤ Subgroup.normalizer (L : Set G))
@@ -232,11 +233,11 @@ theorem redSC (hBN : Bs ≤ Subgroup.normalizer (L : Set G)) (hBs : CFSG.Open.Is
     exact ((show Commute a gbar from Subgroup.mem_centralizer_iff.mp hgbarc a ha).zpow_right k).eq
   set Ybar : Subgroup (RedGrp L) := Bbar ⊔ Subgroup.zpowers gbar with hYbar
   have hYbarab : CFSG.Open.IsElemAbelian 3 Ybar :=
-    CFSG.StandardType.TableB.isElemAbelian_sup hBbarab (isElemAbelian_zpowers hgbar3) hcomm
-  have hYbarp : IsPGroup 3 Ybar := isPGroup_three_of_isElemAbelian hYbarab
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hBbarab (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hgbar3) hcomm
+  have hYbarp : IsPGroup 3 Ybar := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hYbarab
   have hYbarr : Ybar ≤ (redMk L).range := fun y _ => QuotientGroup.mk'_surjective _ y
   have hBH : IsPGroup 3 (Subgroup.inclusion hBN).range :=
-    (isPGroup_three_of_isElemAbelian hBs).of_surjective (Subgroup.inclusion hBN).rangeRestrict
+    (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hBs).of_surjective (Subgroup.inclusion hBN).rangeRestrict
       (Subgroup.inclusion hBN).rangeRestrict_surjective
   obtain ⟨S, hBS, hSp, hSmap, hSinj⟩ := exists_sylow_lift (redMk L) (isPGroup_ker_redMk L) hYbarp
     hYbarr (B := (Subgroup.inclusion hBN).range) hBH (by
@@ -279,7 +280,7 @@ theorem noTransvection_red (hBN : Bs ≤ Subgroup.normalizer (L : Set G))
   let Z : Subgroup ↥N := (twoCenter L).subgroupOf N
   have : Z.Normal := twoCenter_normal (L := L)
   have hBsp : IsPGroup 3 B' :=
-    (CFSG.StandardType.isPGroup_of_isElemAbelian hBs).comap_subtype
+    (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs).comap_subtype
   have hodd : ¬ 3 ∣ Nat.card Z := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hZ2 : IsPGroup 2 Z := (isPGroup_twoCenter L).comap_subtype
@@ -469,7 +470,7 @@ theorem stepOne_two
   have hs₀1 : φ s₀ ≠ 1 := by
     rw [hs₀]
     intro h
-    exact hz1 (eq_one_of_cube (isPGroup_twoCenter L) ((redMkL_eq_one_iff L ⟨z, hzL⟩).mp h) hz3)
+    exact hz1 (eq_one_of_pow_three (isPGroup_twoCenter L) ((redMkL_eq_one_iff L ⟨z, hzL⟩).mp h) hz3)
   have hinj : Function.Injective φ := injective_of_scalar_ne_one hKd hpq φ hker hs₀p hs₀1
   have hBbar : CFSG.Open.IsElemAbelian 3 (redMkB hBN).range := isElemAbelian_redB hBN hBs
   have hBcard : Nat.card (redMkB hBN).range = 3 ^ 4 := by rw [card_redB hBN hBs, hcard]
@@ -477,7 +478,7 @@ theorem stepOne_two
   have hcyc := redCyc θ hL (config_cyclic_sylow hcfg) hφ2
   have hxB : redMk L nx ∈ (redMkB hBN).range := ⟨⟨x, hxBs⟩, rfl⟩
   have hx1 : redMk L nx ≠ 1 := fun h =>
-    hS.2.2.1 (eq_one_of_cube (isPGroup_twoCenter L) ((redMk_eq_one_iff L nx).mp h) hx3)
+    hS.2.2.1 (eq_one_of_pow_three (isPGroup_twoCenter L) ((redMk_eq_one_iff L nx).mp h) hx3)
   have hxCφ : ∀ s, redMk L nx * φ s = φ s * redMk L nx := by
     intro s
     obtain ⟨l, hl⟩ := hφ1 s

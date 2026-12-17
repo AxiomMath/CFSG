@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT1Gen
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -93,7 +94,7 @@ theorem d4Two_noSz {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (σF : 
   by_cases hin : IsInnerAut α
   ·
     obtain ⟨z, rfl⟩ := hin
-    have hZ := center_trivial_of_isSimpleGroup hsimp hnc
+    have hZ := centerless_of_simple hsimp hnc
     have hz1 : z ≠ 1 := by
       rintro rfl
       exact hα1 (map_one _)
@@ -165,7 +166,7 @@ theorem d4Two_noSz {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (σF : 
           exact ⟨((autFixConjEquiv β _).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
         · rw [hβ]
           exact ⟨(((autFixConjEquiv β _).trans
-            (MulEquiv.subgroupCongr (autFix_inv _))).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
+            (MulEquiv.subgroupCongr (Sec8.Item8ModelProof.autFix_inv _))).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
       obtain ⟨eα⟩ := hfixG
       exact eq_bot_of_le_g2Two (card_fixSubfield_of_cube hf1 hF hσF) hf1 eα hYC hsub hp h3
     ·

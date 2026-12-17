@@ -18,12 +18,6 @@ section Normalizer
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_barM {M X : Subgroup G} {g : G} (hgM : g ∈ M)
-    (hgX : g ∈ Subgroup.normalizer (X : Set G)) :
-    QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨g, hgM⟩ ∈ Subgroup.normalizer (barM M X : Set _) :=
-  Subgroup.le_normalizer_map _
-    (Subgroup.mem_map_of_mem _ (Subgroup.le_normalizer_comap M.subtype hgX))
-
 theorem eq_bot_or_eq_barM_of_mem_normalizer {M X : Subgroup G} (hXM : X ≤ M) {g : G}
     (hgM : g ∈ M) (hgX : g ∈ Subgroup.normalizer (X : Set G))
     (hirr : ∀ Y : Subgroup G, Y ≤ X → g ∈ Subgroup.normalizer (Y : Set G) → Y = ⊥ ∨ Y = X)
@@ -73,13 +67,6 @@ theorem isElemAbelian_of_mulEquiv_galoisField {p n : ℕ} [Fact p.Prime] {X : Su
       rw [toAdd_pow, toAdd_one, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
     have : (⟨x, hx⟩ : X) ^ p = 1 := by rw [← ha, ← map_pow, hap, map_one]
     simpa using congrArg Subtype.val this
-
-omit [Finite G] in
-theorem isElemAbelian_barM_of_isElemAbelian {M X : Subgroup G} {p : ℕ} (hX : IsElemAbelian p X) :
-    IsElemAbelian p (barM M X) := by
-  have : IsMulCommutative X := hX.1
-  refine CFSG.SectionRank.isElemAbelian_map ⟨inferInstance, fun x hx => Subtype.ext ?_⟩ _
-  simpa using hX.2 x (Subgroup.mem_subgroupOf.mp hx)
 
 theorem D1L2Data.isElemAbelian_barM {p n : ℕ} [Fact p.Prime] {P : Sylow p G}
     {M H R X : Subgroup G} (h : D1L2Data p n P M H R X) : IsElemAbelian p (barM M X) := by
@@ -189,7 +176,7 @@ theorem stmtFiveOddCore_of (h84 : Asc81bEightFour) (hD2 : D1NoXBlock) : StmtFive
   have hrank : r ≤ Open.pRank s Sg := by
     refine stmtOddCoreRank hs hs2 hp (by omega) hr Sg (barM M X) (mk ⟨t, htM⟩)
       CFSG.pCore_isPGroup (le_top.trans hSgN) h.isElemAbelian_barM ?_
-      (hSgN (Subgroup.mem_top _)) (mem_normalizer_barM htM htX) (fun k hk Y₀ hY₀ hkY₀ => ?_)
+      (hSgN (Subgroup.mem_top _)) (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX) (fun k hk Y₀ hY₀ hkY₀ => ?_)
       hnot
     · rw [h.card_barM]
       exact Nat.pow_le_pow_right hp.pos (by omega)

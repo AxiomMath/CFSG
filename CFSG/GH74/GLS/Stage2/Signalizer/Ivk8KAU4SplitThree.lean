@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAUDef
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAUGen
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OddBlock
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -238,16 +239,6 @@ section Idem
 
 variable {R : Type*} [Ring R] {P M : R}
 
-theorem kaU4S3_idem_pq (hPP : P * P = P) : P * (1 - P) = 0 := by
-  rw [mul_sub, mul_one, hPP, sub_self]
-
-theorem kaU4S3_idem_qp (hPP : P * P = P) : (1 - P) * P = 0 := by
-  rw [sub_mul, one_mul, hPP, sub_self]
-
-theorem kaU4S3_idem_qq (hPP : P * P = P) : (1 - P) * (1 - P) = 1 - P := by
-  calc (1 - P) * (1 - P) = 1 - P - P + P * P := by noncomm_ring
-    _ = 1 - P := by rw [hPP]; abel
-
 theorem kaU4S3_idem_qm (hPM : P * M = M * P) : (1 - P) * M = M * (1 - P) := by
   rw [sub_mul, mul_sub, one_mul, mul_one, hPM]
 
@@ -264,7 +255,7 @@ theorem kaU4S3_idem_pow (hPP : P * P = P) (hPM : P * M = M * P) (j : ℕ) :
           rw [kaU4S3_idem_qm hPM, kaU4S3_idem_qp hPP, hPM, hPP]; simp only [mul_assoc]
       _ = M ^ (j + 1) * (1 - P) + P := by
           rw [kaU4S3_idem_pq hPP, mul_zero, mul_zero, add_zero, add_zero, pow_succ, mul_assoc,
-            mul_assoc, kaU4S3_idem_qq hPP]
+            mul_assoc, one_sub_idempotent hPP]
           simp only [mul_assoc]
 
 theorem kaU4S3_idem_prod (hPP : P * P = P) (hPM : P * M = M * P) :
@@ -273,7 +264,7 @@ theorem kaU4S3_idem_prod (hPP : P * P = P) (hPM : P * M = M * P) :
       = M * ((1 - P) * M) * P + M * ((1 - P) * (1 - P)) + P * M * P + P * (1 - P) := by
         noncomm_ring
     _ = M * (M * (1 - P)) * P + M * (1 - P) + M * (P * P) + 0 := by
-        rw [kaU4S3_idem_qm hPM, kaU4S3_idem_qq hPP, hPM, kaU4S3_idem_pq hPP]; simp only [mul_assoc]
+        rw [kaU4S3_idem_qm hPM, one_sub_idempotent hPP, hPM, kaU4S3_idem_pq hPP]; simp only [mul_assoc]
     _ = M * (M * ((1 - P) * P)) + M * (1 - P) + M * (P * P) + 0 := by simp only [mul_assoc]
     _ = M := by
         rw [kaU4S3_idem_qp hPP, hPP, mul_zero, mul_zero, zero_add, add_zero]
@@ -293,7 +284,7 @@ theorem kaU4S3_idem_unitary {N : R} (hPP : P * P = P) (hPM : P * M = M * P) (hNM
     _ = (1 - P) * (1 - P) + (N * (1 - P)) * P + (M * P) * (1 - P) + P := by
         rw [hNM, mul_one, kaU4S3_idem_qm hPN, hPM, hPP]
     _ = (1 - P) + N * ((1 - P) * P) + M * (P * (1 - P)) + P := by
-        rw [kaU4S3_idem_qq hPP]; simp only [mul_assoc]
+        rw [one_sub_idempotent hPP]; simp only [mul_assoc]
     _ = 1 := by
         rw [kaU4S3_idem_qp hPP, kaU4S3_idem_pq hPP, mul_zero, mul_zero, add_zero, add_zero,
           sub_add_cancel]
@@ -304,22 +295,12 @@ section USplit
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
-theorem kaU4S3_compInd_mul_self (I : Finset (Fin n)) :
-    compInd K I * compInd K I = compInd K I := by
-  rw [compInd, diagonal_mul_diagonal]
-  congr 1
-  funext i
-  by_cases hi : i ∈ I <;> simp [hi]
-
 theorem kaU4S3_compInd_map (φ : K →+* K) (I : Finset (Fin n)) :
     (compInd K I).map φ = compInd K I := by
   rw [compInd, diagonal_map (map_zero φ)]
   congr 1
   funext i
   by_cases hi : i ∈ I <;> simp [hi]
-
-theorem kaU4S3_compInd_transpose (I : Finset (Fin n)) : (compInd K I)ᵀ = compInd K I := by
-  rw [compInd, diagonal_transpose]
 
 include h in
 theorem kaU4S3_block_part (h3 : p ^ f = 3) {m : ℕ} (hm : Odd m) {g : StatedSU n (p ^ f) K}
@@ -382,22 +363,12 @@ section UFour
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
 include h in
-theorem kaU4S3_two_ne_zero (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have := h.charP
-  intro e
-  have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-  rw [CharP.cast_eq_zero_iff K p] at e'
-  have := Nat.le_of_dvd (by norm_num) e'
-  have := h.prime.two_le
-  exact hp2 (by omega)
-
-include h in
 theorem kaU4S3_odd_decomp (hp2 : p ≠ 2) (h3 : p ^ f = 3) (J : Finset (Fin 4))
     {c : StatedProj (StatedSU 4 (p ^ f) K)}
     (hc : uConjAut h (by norm_num) (uSign h J) c = c) (ho : Odd (orderOf c)) :
     ∃ x ∈ uBlock p f K J, ∃ x' ∈ uBlock p f K Jᶜ,
       c = projH (StatedSU 4 (p ^ f) K) x * projH (StatedSU 4 (p ^ f) K) x' := by
-  have h2 := kaU4S3_two_ne_zero h hp2
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨g, rfl⟩ := projH_surjective c
   obtain ⟨k, hk4, hkm⟩ := kaU4S3_exists_pow ho
   set m := orderOf (projH (StatedSU 4 (p ^ f) K) g)
@@ -468,7 +439,7 @@ theorem kaU4S3_outTriv (h3 : p ^ f = 3) (q : ℕ) (hq : q.Prime) (hq2 : q ≠ 2)
   rw [eq_bot_iff]
   intro e he
   rw [Subgroup.mem_bot]
-  have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hq hq2 hP he
+  have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hq hq2 hP he
   have hn : 3 ≤ 4 := by norm_num
   have hq' : ¬(4 = 3 ∧ p ^ f = 2) := fun hh => absurd hh.1 (by norm_num)
   obtain ⟨A, φ, rfl⟩ := exists_uConjAut_mul_uFieldAut h hn hq' e
@@ -488,7 +459,7 @@ theorem kaU4SplitThree_thm : KAU4SplitThree := by
   intro p f K _ _ h hp2 h3 J hJ
   have : Fact p.Prime := ⟨h.prime⟩
   have hn1 : 1 ≤ 4 := by norm_num
-  have h2 := kaU4S3_two_ne_zero h hp2
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨F, _, _, hF, ⟨e₂⟩⟩ := kaU4S3_exists_su2_equiv h
   have hF3 : Nat.card F = 3 := hF.trans h3
   have hJc : (Jᶜ).card = 2 := by rw [Finset.card_compl, Fintype.card_fin, hJ]

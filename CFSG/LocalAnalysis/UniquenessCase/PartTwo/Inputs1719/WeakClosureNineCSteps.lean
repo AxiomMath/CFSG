@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCSeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -29,7 +32,7 @@ theorem conj_mul_le_T {g t : G} (hg : conjSubgroup V g ≤ T) (ht : t ∈ T) :
 
 omit [Finite X] [Finite G] in
 theorem isElemAbelian_bar (g : G) : IsElemAbelian 2 (barSub ψ (conjSubgroup V g)) :=
-  ((isElemAbelian_conjSubgroup' c.elem g).subgroupOf N).map ψ
+  ((Quasithin.conjSubgroup_isElemAbelian c.elem g).subgroupOf N).map ψ
 
 theorem le_pCoreOf_of_kgroup {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G}
     (hAT : conjSubgroup V g ≤ T) {Kb Yb : Subgroup X} {p : ℕ}
@@ -75,20 +78,13 @@ include cb
 
 omit c cb in
 omit [Finite G] [Finite X] in
-theorem le_normalizer_bot {Y : Type*} [Group Y] (H : Subgroup Y) :
-    H ≤ normalizer ((⊥ : Subgroup Y) : Set Y) := by
-  rw [(Subgroup.normalizer_eq_top_iff).mpr (inferInstance : (⊥ : Subgroup Y).Normal)]
-  exact le_top
-
-omit c cb in
-omit [Finite G] [Finite X] in
 theorem barSub_bot' {Y : Type} [Group Y] {M : Subgroup Y} {Z : Type} [Group Z] (f : ↥M →* Z) :
     barSub f (⊥ : Subgroup Y) = ⊥ := by
   rw [barSub, Subgroup.bot_subgroupOf, Subgroup.map_bot]
 
 omit [Finite G] [Finite X] [Finite B] c cb in
 theorem bar_le_tcN1 {A : Subgroup X} (hAT : A ≤ barSub ψ T) (hAL : A ≤ normalizer (Lb : Set X)) :
-    A ≤ tcN1 Lb (barSub ψ T) := fun _ ha => mem_sup_right ⟨hAT ha, hAL ha⟩
+    A ≤ tcN1 Lb (barSub ψ T) := fun _ ha => Subgroup.mem_sup_right ⟨hAT ha, hAL ha⟩
 
 theorem le_normalizer_of_le_Q (hO : OrbitStmt) {U : Subgroup G} {u : G} (w : Witness V T U u)
     (hUQ : U ≤ pCoreOf 2 N) {g : G} (hAT : conjSubgroup V g ≤ T) :
@@ -100,7 +96,7 @@ theorem le_normalizer_of_le_Q (hO : OrbitStmt) {U : Subgroup G} {u : G} (w : Wit
   obtain ⟨H, Xh, p, hmov⟩ := cb.facts.mov (barSub π (Ab ⊓ normalizer (Lb : Set X)))
     (barSub_mono (inf_le_left.trans hAbT)) ((hAbel.mono inf_le_left).subgroupOf _ |>.map π)
   obtain ⟨Kb, Yb, hirr, hAK, hAO, -, h3⟩ := hO X Lb (barSub ψ T) B π Es cb Ab hAbT hAbel hmove
-    H Xh p hmov ⊥ bot_le (le_normalizer_bot _) (by rw [barSub_bot']; exact bot_le) (by
+    H Xh p hmov ⊥ bot_le (le_normalizer_bot_subgroup _) (by rw [barSub_bot']; exact bot_le) (by
       rw [barSub_bot']
       intro f hf x _
       rw [mem_bot.mp hf]

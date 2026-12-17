@@ -108,3 +108,15 @@ structure DLinData (p : ℕ) [Fact p.Prime] (n : ℕ) (V : Type) [AddCommGroup V
       ggAutomizer J Bs ≤ ggAutomizer L Bs ⊓ ggAutomizer K Bs
 
 end CFSG.StandardType.HdRo7D
+
+end
+
+namespace CFSG.StandardType.HdRo7D
+
+public lemma hdRo7DIrrAux_dsp_apply_zero {p : ℕ} {W : Type} [AddCommGroup W]
+    [Module (ZMod p) W] {m : ℕ} {b : Module.Basis (Fin (m + 1)) (ZMod p) W}
+    {a : W ≃ₗ[ZMod p] W} (ha : DSP p b a) : a (b 0) = b 0 := by
+  obtain ⟨σ, c, hσ0, hc0, -, -, happly⟩ := ha
+  rw [happly 0, hσ0, hc0, one_smul]
+
+end CFSG.StandardType.HdRo7D

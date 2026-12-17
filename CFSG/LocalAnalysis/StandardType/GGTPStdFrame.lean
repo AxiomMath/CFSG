@@ -33,7 +33,7 @@ theorem ggTPStdFrame {G : Type} [Group G] [Finite G] (hRig : GGLabelRigidInput)
     rw [hKgen]
     exact Subgroup.subset_closure (Or.inl ⟨⟨l, hl⟩, rfl⟩)
   have hρy : ∀ l : Λ, l ≠ b → ρ l ⟨y, hyBs⟩ = ⟨y, hyBs⟩ := fun l hl =>
-    ggAutomizer_fix_of_centralizes hyBs hKy (ρ l) (hρK l hl)
+    ggResII_automizer_fix hyBs hKy (ρ l) (hρK l hl)
   have hiso' : norm6 (hpart (ι (Additive.ofMul ⟨y, hyBs⟩))) ≠ 0 := by
     rw [hpart_eq_coordF_gamma hxBs hyBs hLx hBsL hBsN Φ hι5 hιL hιΦ]
     exact ggE6Dep_nonIso_of_prop hcfg hnbr hBsN hyBs hNIP ψ hTB hcard hwith

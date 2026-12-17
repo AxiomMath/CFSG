@@ -22,7 +22,7 @@ theorem isQuasisimple_bar2_hinf_slQZero [NeZero k] [Finite K] [CharP K 2] (hk : 
       K hK d hd
   have hq : CFSG.Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin d) K) :=
     CFSG.AGLEmbedding.LeviBlock.isQuasisimple_SL_of_four_le (K := K) hK hd
-  exact CFSG.AGLEmbedding.LeviBlock.isQuasisimple_of_mulEquiv
+  exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
     (e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL d K).symm).symm hq
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE

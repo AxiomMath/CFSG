@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L182Fit
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L182Lay
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L182Perf
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L182Stmt
+import CFSG.Shared.GH74.GLS.Bg.Statements
 
 public section
 
@@ -30,7 +31,7 @@ theorem L182.one_le_pRank_of_involution {Q : Type} [Group Q] [Finite Q] {a : Q}
         apply Subtype.ext
         show (x : Q) ^ 2 = 1
         rw [← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha2, one_zpow] }
-  exact RankThree.Coprime.le_pRank_of_isElementaryAbelian one_lt_two hel (k := 1)
+  exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card one_lt_two hel (k := 1)
     (by rw [Nat.card_zpowers, hord]; norm_num)
 
 theorem lemma18_2_of (h171 : Prop17_1) (h176 : Lemma17_6) (hO2 : O2RankOne)
@@ -62,7 +63,7 @@ theorem lemma18_2_of (h171 : Prop17_1) (h176 : Lemma17_6) (hO2 : O2RankOne)
       (fun x hx => by
         have h1 : w * x * w⁻¹ * x⁻¹ = w * (x * w⁻¹ * x⁻¹) := by group
         rw [h1]
-        exact (Fm M).mul_mem hwF (Fm_conj_mem M (hXM hx) ((Fm M).inv_mem hwF))) x hx
+        exact (Fm M).mul_mem hwF (Final.Thm6.L20.Fm_conj_mem M (hXM hx) ((Fm M).inv_mem hwF))) x hx
     exact (mul_inv_eq_iff_eq_mul.1 key).symm
   have hconjW : ∀ w ∈ pPrimeCoreOf 2 (Vof M E), ∀ x ∈ X, x * w * x⁻¹ = w :=
     fun w hw x hx => mul_inv_eq_iff_eq_mul.2 (hcommW w hw x hx)
@@ -78,24 +79,24 @@ theorem lemma18_2_of (h171 : Prop17_1) (h176 : Lemma17_6) (hO2 : O2RankOne)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOp2 : ∀ x ∈ X, ∀ y ∈ Op 2 M, x * y * x⁻¹ = y :=
     centralizes_of_pRank_one (isPGroup_Op 2 M) hrank hXperf
-      (fun x hx q hq => Op_conj_mem 2 M (hXM hx) hq)
+      (fun x hx q hq => Final.Thm4.Op_normalized 2 M (hXM hx) hq)
   have hOpQ : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ p → ∀ x ∈ X, ∀ y ∈ Op q M, x * y * x⁻¹ = y := by
     intro q hq hq2 hqp x hx y hy
     have : Fact q.Prime := ⟨hq⟩
     have hT : Op q M ≤ pPrimeCoreOf 2 (Vof M E) := by
-      refine le_pPrimeCoreOf_of_odd ?_ ?_ (odd_card_of_isPGroup hq2 (isPGroup_Op q M))
+      refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' ?_ ?_ (odd_card_of_isPGroup hq2 (isPGroup_Op q M))
       · refine le_inf (Op_le_Fm q M) ?_
         intro y hy e he
         exact (op_commute_of_ne hq hp hqp M hy (hctx.E_le he)).symm
       · intro v hv n hn
-        exact Op_conj_mem q M (hFM (hVF hv)) hn
+        exact Final.Thm4.Op_normalized q M (hFM (hVF hv)) hn
     exact hconjW y (hT hy) x hx
   have hOpP : ∀ x ∈ X, ∀ y ∈ Op p M, x * y * x⁻¹ = y := by
     have hTle : Op p M ⊓ centralizer (E : Set G) ≤ pPrimeCoreOf 2 (Vof M E) := by
-      refine le_pPrimeCoreOf_of_odd ?_ ?_ ?_
+      refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' ?_ ?_ ?_
       · exact le_inf (inf_le_left.trans (Op_le_Fm p M)) inf_le_right
       · intro v hv n hn
-        refine Subgroup.mem_inf.2 ⟨Op_conj_mem p M (hFM (hVF hv)) hn.1, ?_⟩
+        refine Subgroup.mem_inf.2 ⟨Final.Thm4.Op_normalized p M (hFM (hVF hv)) hn.1, ?_⟩
         rw [Subgroup.mem_centralizer_iff]
         intro e he
         have hve : v * e * v⁻¹ = e := mul_inv_eq_iff_eq_mul.2
@@ -110,7 +111,7 @@ theorem lemma18_2_of (h171 : Prop17_1) (h176 : Lemma17_6) (hO2 : O2RankOne)
         exact odd_card_of_isPGroup hp2 ((isPGroup_Op p M).of_injective (Subgroup.inclusion hle)
           (Subgroup.inclusion_injective hle))
     refine centralizes_of_trivial_on_centralizer (E := E) (isPGroup_Op p M) hXperf
-      (fun x hx y hy => Op_conj_mem p M (hXM hx) hy) hctx.E_le
+      (fun x hx y hy => Final.Thm4.Op_normalized p M (hXM hx) hy) hctx.E_le
       (fun a ha b hb => congrArg Subtype.val
         (hctx.E_elem.is_comm.comm (⟨a, ha⟩ : ↥E) ⟨b, hb⟩)) ?_
     intro y hyP hyc x hx
@@ -157,7 +158,7 @@ theorem lemma18_2_of (h171 : Prop17_1) (h176 : Lemma17_6) (hO2 : O2RankOne)
       (fun h => hne (congrArg Subtype.val h))
     omega
   have hzX : z ∈ X := huz ▸ u.2
-  refine ⟨le_antisymm ((pRank_le_of_le hXEm).trans hrE.le) ?_, hzX⟩
+  refine ⟨le_antisymm ((C3.Layer1.Back.pRank_mono' hXEm).trans hrE.le) ?_, hzX⟩
   exact L182.one_le_pRank_of_involution (Q := ↥X) (a := ⟨z, hzX⟩) (Subtype.ext hz2)
     (fun h => hz1 (congrArg Subtype.val h))
 

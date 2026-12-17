@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 public import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 public import CFSG.RankThree.PartTwo.Sec13.Item131bProofDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -72,7 +73,7 @@ theorem exists_even_theta {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L) :
 theorem normalizer_le_aschCore_self {F : Subgroup G} (hF : CFSG.Assembly.IsElemAbelian 3 F)
     (hF27 : Nat.card F = 27) : Subgroup.normalizer (F : Set G) ≤ aschCore 2 3 F := by
   have h3 : 3 ≤ CFSG.Assembly.pRank 3 F :=
-    Source.le_assembly_pRank Nat.prime_three le_rfl hF (by rw [hF27]; norm_num)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three le_rfl hF (by rw [hF27]; norm_num)
   refine le_sSup ⟨F, le_rfl, by omega, ?_, rfl⟩
   have hFC : F ⊓ Subgroup.centralizer (F : Set G) = F := by
     refine inf_of_le_left fun a ha => ?_
@@ -210,13 +211,13 @@ theorem exists_two_subgroup_of_A6
   have hq : IsQuasisimple (Sec12.lBar c L₀) :=
     LocalCores.isQuasisimple_of_mulEquiv η (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL₀)
   have htc : Sec4.IsTripleCover (Sec12.lBar c L₀) (alternatingGroup (Fin 6)) :=
-    isTripleCover_of_mulEquiv η hL₀6
+    KFacts.KS14.isTripleCover_congr η hL₀6
   obtain ⟨κ, hκ, hκ3⟩ := exists_conj_of_pow_three hq htc hσ3
   have hconj : ∀ y : Sec12.lBar c L₀,
       x₀ * (y : HBar c) * x₀⁻¹ = (κ : HBar c) * y * (κ : HBar c)⁻¹ := by
     intro y
     have h := congrArg (fun f : MulAut (Sec12.lBar c L₀) => ((f y : Sec12.lBar c L₀) : HBar c)) hκ
-    simp only [hσ, Sec4.normalizerMonoidHom_apply_coe, MulAut.conj_apply,
+    simp only [hσ, CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.conj_apply,
       Subgroup.coe_mul, Subgroup.coe_inv] at h
     exact h
   obtain ⟨R, hR1, hR2, hκR⟩ :=

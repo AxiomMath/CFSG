@@ -43,11 +43,7 @@ public import CFSG.RankThree.PartOne.N143.SecRankHard
 public import CFSG.RankThree.PartOne.N143.SectionCenter
 public import CFSG.RankThree.PartOne.N143.SectionReduce
 public import CFSG.RankThree.PartTwo.Census.Spin.Main
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.Co1SplitLocalSubgroup
 public import Certificates.Certificate8153
@@ -56,6 +52,10 @@ public import Certificates.Certificate8157
 public import Certificates.Certificate8171
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -219,7 +219,7 @@ theorem item4_1ThreeCover_of_mcLON
       · rcases (show r = 2 ∨ 5 ≤ r by omega) with h2r | h5
         · exact hP PartOne.N143.oddCentralCoverRank3For_lieThree ⟨h2r, h2⟩
         · exact hP hHigh ⟨h5, h1, h2⟩
-      · obtain ⟨hp3, hf1⟩ := Census.eq_three_of_card_eq_three hq3
+      · obtain ⟨hp3, hf1⟩ := primePower_eq_three hq3
         have hc : ValidLieTypeIndex.characteristic ⟨.twistedA 3 q, hv⟩ = 3 :=
           (LieTypeIndex.characteristic_twistedA 3 q).trans hp3
         have he1 : ValidLieTypeIndex.fieldExponent ⟨.twistedA 3 q, hv⟩ = 1 :=
@@ -242,7 +242,7 @@ theorem item4_1ThreeCover_of_mcLON
         (by rw [QuotientGroup.ker_mk']) (by rw [QuotientGroup.ker_mk']; exact hZ3)
         (by rw [QuotientGroup.ker_mk']; exact h3) ⟨CFSGIndex.lie ⟨.B r q, hv⟩, htc', ⟨e⟩⟩
     | G2 q =>
-      obtain ⟨hp3, hf1⟩ := Census.eq_three_of_card_eq_three hd
+      obtain ⟨hp3, hf1⟩ := primePower_eq_three hd
       have hK : Nat.card (ZMod 3) = q.card := by
         rw [Nat.card_zmod, PrimePower.card_def, hp3, hf1, pow_one]
       obtain ⟨b⟩ := CFSG.TauCetiBridge.untwistedBridge_G2 q hv (by rw [hp3]; decide) (ZMod 3) hK

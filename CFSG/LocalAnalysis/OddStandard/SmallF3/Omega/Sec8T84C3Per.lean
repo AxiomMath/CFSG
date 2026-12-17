@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -9,21 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 namespace C10
 
 open Subgroup
-
-private theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem alt6_not_comm : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  let : CommGroup (alternatingGroup (Fin 6)) :=
-    { (inferInstance : Group (alternatingGroup (Fin 6))) with mul_comm := hcon }
-  have hp := IsSimpleGroup.prime_card (α := alternatingGroup (Fin 6))
-  rw [card_alt6] at hp
-  have h2 := hp.eq_one_or_self_of_dvd 2 ⟨180, rfl⟩
-  omega
 
 theorem ker_dichotomy {K L : Type} [Group K] [Group L] (φ : K →* alternatingGroup (Fin 6))
     (hφ : Function.Surjective φ) (ρ : K →* L) :
@@ -59,7 +46,7 @@ theorem exists_eq_of_card_lt {K L : Type} [Group K] [Finite K] [Group L] [Finite
     have hφcard := Subgroup.card_ker_mul_card_of_surjective (f := φ) hφ
     have hρcard := Subgroup.card_ker_mul_card_range (f := ρ)
     have hL' : Nat.card L < Nat.card (alternatingGroup (Fin 6)) := by
-      rw [card_alt6]; exact hL
+      rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; exact hL
     have hlt : Nat.card φ.ker * Nat.card L <
         Nat.card φ.ker * Nat.card (alternatingGroup (Fin 6)) :=
       Nat.mul_lt_mul_of_pos_left hL' Nat.card_pos
@@ -95,7 +82,7 @@ theorem exists_eq_of_comm {K L : Type} [Group K] [Group L]
       have h2 : (φ x * φ y) * (φ y * φ x)⁻¹ = 1 := by
         rw [← hxy1]; group
       exact mul_inv_eq_one.mp h2
-    obtain ⟨a, b, hab⟩ := alt6_not_comm
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     exact hab (hcomm a b)
 
 theorem card_eq_of_quotEquivTo {Γ : Type} [Group Γ] [Finite Γ] {M N : Subgroup Γ}
@@ -105,7 +92,7 @@ theorem card_eq_of_quotEquivTo {Γ : Type} [Group Γ] [Finite Γ] {M N : Subgrou
   have hcard := Subgroup.card_ker_mul_card_of_surjective (f := φ) hφ
   have hker : Nat.card φ.ker = Nat.card N := by
     rw [hk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv]
-  rw [card_alt6, hker] at hcard
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hker] at hcard
   rw [mul_comm] at hcard
   exact hcard.symm
 

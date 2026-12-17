@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.G64RankOne
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -40,35 +43,6 @@ theorem wedgeForm_comm (x : E →ₗ[ZMod 2] E) (α β : Dual (ZMod 2) E) (a b :
     fin_cases i <;> rfl
   rw [this, wedgeForm_ιMulti]
 
-theorem notMem_span_pair {a b x : E} (h0 : x ≠ 0) (ha : x ≠ a) (hb : x ≠ b) (hab : x ≠ a + b) :
-    x ∉ span (ZMod 2) {a, b} := by
-  intro hx
-  obtain ⟨s, t, hst⟩ := mem_span_pair.1 hx
-  rcases zmod_two_eq_zero_or_one s with rfl | rfl <;>
-    rcases zmod_two_eq_zero_or_one t with rfl | rfl
-  · exact h0 (by rw [← hst]; simp)
-  · exact hb (by rw [← hst]; simp)
-  · exact ha (by rw [← hst]; simp)
-  · exact hab (by rw [← hst]; simp)
-
-theorem exists_form_pair {a b x : E} (hx : x ∉ span (ZMod 2) {a, b}) :
-    ∃ α : Dual (ZMod 2) E, α x = 1 ∧ α a = 0 ∧ α b = 0 := by
-  obtain ⟨α, hα, hαx⟩ := exists_dual_eq_one_of_notMem hx
-  exact ⟨α, hαx, hα a (subset_span (by simp)), hα b (subset_span (by simp))⟩
-
-theorem exists_form_single {a x : E} (hx : x ∉ span (ZMod 2) {a}) :
-    ∃ α : Dual (ZMod 2) E, α x = 1 ∧ α a = 0 := by
-  obtain ⟨α, hα, hαx⟩ := exists_dual_eq_one_of_notMem hx
-  exact ⟨α, hαx, hα a (subset_span (by simp))⟩
-
-theorem notMem_span_singleton {a x : E} (h0 : x ≠ 0) (ha : x ≠ a) : x ∉ span (ZMod 2) {a} := by
-  rw [← SetLike.mem_coe, ← Set.singleton_subset_iff, ← span_le]
-  intro h
-  have hx : x ∈ span (ZMod 2) {a} := h (subset_span rfl)
-  rcases (mem_span_singleton_iff_two).1 hx with h1 | h1
-  · exact h0 h1
-  · exact ha h1
-
 theorem exists_two_comm_extSq [FiniteDimensional (ZMod 2) E] (hd : 4 ≤ finrank (ZMod 2) E)
     (x : E ≃ₗ[ZMod 2] E) (hx2 : x * x = 1) (hx1 : x ≠ 1) :
     ∃ m₁ m₂ : ⋀[ZMod 2]^2 E,
@@ -88,7 +62,7 @@ theorem exists_two_comm_extSq [FiniteDimensional (ZMod 2) E] (hd : 4 ≤ finrank
   have hy0 : y ≠ 0 := fun h => hv (sub_eq_zero.1 h)
   have hxv : x v = v + y := by rw [hy]; abel
   have hxy : x y = y := by
-    rw [hy, map_sub, hxx, two_sub, two_sub, add_comm]
+    rw [hy, map_sub, hxx, e_sub, e_sub, add_comm]
   set f : E →ₗ[ZMod 2] E := (x : E →ₗ[ZMod 2] E) - LinearMap.id with hf
   have hmemC : ∀ w, w ∈ LinearMap.ker f ↔ x w = w := fun w => by
     rw [LinearMap.mem_ker, hf]
@@ -97,7 +71,7 @@ theorem exists_two_comm_extSq [FiniteDimensional (ZMod 2) E] (hd : 4 ≤ finrank
     rintro _ ⟨w, rfl⟩
     rw [hmemC]
     show x (x w - w) = x w - w
-    rw [map_sub, hxx, two_sub, two_sub, add_comm]
+    rw [map_sub, hxx, e_sub, e_sub, add_comm]
   have hrk := LinearMap.finrank_range_add_finrank_ker f
   have hmono := Submodule.finrank_mono hfC
   have hC2 : 2 ≤ finrank (ZMod 2) (LinearMap.ker f) := by omega
@@ -113,14 +87,14 @@ theorem exists_two_comm_extSq [FiniteDimensional (ZMod 2) E] (hd : 4 ≤ finrank
         α y * β u - β y * α u := by
     intro α β
     rw [hm₁, wedgeForm_comm]
-    simp only [LinearEquiv.coe_coe, hxv, hxu, map_add]
+    simp only [LinearEquiv.coe_toLinearMap, hxv, hxu, map_add]
     ring
   have hne₁ : exteriorPower.map 2 (x : E →ₗ[ZMod 2] E) m₁ - m₁ ≠ 0 := by
     intro h0
     obtain ⟨α, hα⟩ : ∃ α : Dual (ZMod 2) E, α y = 1 := by
       obtain ⟨α, -, hα⟩ := exists_dual_eq_one_of_notMem (S := ⊥) (w := y) (by simpa using hy0)
       exact ⟨α, hα⟩
-    obtain ⟨β, hβu, hβy⟩ := exists_form_single huy
+    obtain ⟨β, hβu, hβy⟩ := FFC.exists_form_single huy
     have := hc₁ α β
     rw [h0, map_zero, hα, hβu, hβy] at this
     simp at this
@@ -134,7 +108,7 @@ theorem exists_two_comm_extSq [FiniteDimensional (ZMod 2) E] (hd : 4 ≤ finrank
           α y * β u' - β y * α u' := by
       intro α β
       rw [hm₂, wedgeForm_comm]
-      simp only [LinearEquiv.coe_coe, hxv, hxu', map_add]
+      simp only [LinearEquiv.coe_toLinearMap, hxv, hxu', map_add]
       ring
     have hu'0 : u' ≠ 0 := fun h => hu' (h ▸ Submodule.zero_mem _)
     have hu'y : u' ≠ y := fun h => hu' (h ▸ subset_span (by simp))
@@ -146,27 +120,27 @@ theorem exists_two_comm_extSq [FiniteDimensional (ZMod 2) E] (hd : 4 ≤ finrank
       obtain ⟨α, hα⟩ : ∃ α : Dual (ZMod 2) E, α y = 1 := by
         obtain ⟨α, -, hα⟩ := exists_dual_eq_one_of_notMem (S := ⊥) (w := y) (by simpa using hy0)
         exact ⟨α, hα⟩
-      obtain ⟨β, hβu', hβy⟩ := exists_form_single (notMem_span_singleton hu'0 hu'y)
+      obtain ⟨β, hβu', hβy⟩ := FFC.exists_form_single (FFC.notMem_span_singleton hu'0 hu'y)
       have := hc₂ α β
       rw [h0, map_zero, hα, hβu', hβy] at this
       simp at this
     · intro he
       have hy' : y ∉ span (ZMod 2) {u, u'} := by
-        refine notMem_span_pair hy0 (Ne.symm huy') (fun h => hu'y h.symm) ?_
+        refine FFC.notMem_span_pair hy0 (Ne.symm huy') (fun h => hu'y h.symm) ?_
         intro h
         apply hu'
         have : u' = y + u := by rw [h, add_comm u u', add_assoc, two_add_self, add_zero]
         rw [this]
         exact add_mem (subset_span (by simp)) (subset_span (by simp))
       have hu'' : u ∉ span (ZMod 2) {y, u'} := by
-        refine notMem_span_pair hu0 huy' (Ne.symm hu'u) ?_
+        refine FFC.notMem_span_pair hu0 huy' (Ne.symm hu'u) ?_
         intro h
         apply hu'
         have : u' = y + u := by rw [h, ← add_assoc, two_add_self, zero_add]
         rw [this]
         exact add_mem (subset_span (by simp)) (subset_span (by simp))
-      obtain ⟨α, hαy, hαu, hαu'⟩ := exists_form_pair hy'
-      obtain ⟨β, hβu, hβy, hβu'⟩ := exists_form_pair hu''
+      obtain ⟨α, hαy, hαu, hαu'⟩ := FFC.exists_form_pair hy'
+      obtain ⟨β, hβu, hβy, hβu'⟩ := FFC.exists_form_pair hu''
       have h1 := hc₁ α β
       have h2 := hc₂ α β
       rw [he, h2, hαy, hαu, hαu', hβu, hβy, hβu'] at h1
@@ -181,7 +155,7 @@ theorem exists_two_comm_extSq [FiniteDimensional (ZMod 2) E] (hd : 4 ≤ finrank
     obtain ⟨v', hv'⟩ : u ∈ LinearMap.range f := by rw [hrange]; exact huC
     have hxv' : x v' = v' + u := by
       rw [← hv', hf]
-      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
       abel
     have hvC : v ∉ span (ZMod 2) {y, u} := by
       intro h
@@ -189,11 +163,11 @@ theorem exists_two_comm_extSq [FiniteDimensional (ZMod 2) E] (hd : 4 ≤ finrank
         span_le.2 (Set.insert_subset hyC (Set.singleton_subset_iff.2 huC))
       exact hv ((hmemC v).1 (hsp h))
     set m₂ := exteriorPower.ιMulti (ZMod 2) 2 ![v, v'] with hm₂
-    obtain ⟨α, hαv, hαy, hαu⟩ := exists_form_pair hvC
-    obtain ⟨β, hβu, hβy⟩ := exists_form_single huy
+    obtain ⟨α, hαv, hαy, hαu⟩ := FFC.exists_form_pair hvC
+    obtain ⟨β, hβu, hβy⟩ := FFC.exists_form_single huy
     have h2 : wedgeForm α β (exteriorPower.map 2 (x : E →ₗ[ZMod 2] E) m₂ - m₂) = 1 := by
       rw [hm₂, wedgeForm_comm]
-      simp only [LinearEquiv.coe_coe, hxv, hxv', map_add, hαv, hαy, hαu, hβu, hβy]
+      simp only [LinearEquiv.coe_toLinearMap, hxv, hxv', map_add, hαv, hαy, hαu, hβu, hβy]
       ring
     have h1 : wedgeForm α β (exteriorPower.map 2 (x : E →ₗ[ZMod 2] E) m₁ - m₁) = 0 := by
       rw [hc₁, hαy, hαu, hβy]
@@ -219,7 +193,7 @@ theorem eq_one_of_forall_extSq [FiniteDimensional (ZMod 2) E] (hd : 3 ≤ finran
   have hw0 : w ≠ 0 := fun h0 => hw (h0 ▸ Submodule.zero_mem _)
   have hwv : w ≠ v := fun h0 => hw (h0 ▸ subset_span (by simp))
   have hxvs : x v ∉ span (ZMod 2) {v, w} := by
-    refine notMem_span_pair hxv0 hv ?_ ?_
+    refine FFC.notMem_span_pair hxv0 hv ?_ ?_
     · intro h0
       exact hw (h0 ▸ subset_span (by simp))
     · intro h0
@@ -228,11 +202,11 @@ theorem eq_one_of_forall_extSq [FiniteDimensional (ZMod 2) E] (hd : 3 ≤ finran
       rw [this]
       exact add_mem (subset_span (by simp)) (subset_span (by simp))
   have hxws : x w ∉ span (ZMod 2) {x v} := by
-    refine notMem_span_singleton (fun h0 => hw0 (x.injective (by rw [h0, map_zero]))) ?_
+    refine FFC.notMem_span_singleton (fun h0 => hw0 (x.injective (by rw [h0, map_zero]))) ?_
     intro h0
     exact hwv (x.injective h0)
-  obtain ⟨α, hαxv, hαv, hαw⟩ := exists_form_pair hxvs
-  obtain ⟨β, hβxw, hβxv⟩ := exists_form_single hxws
+  obtain ⟨α, hαxv, hαv, hαw⟩ := FFC.exists_form_pair hxvs
+  obtain ⟨β, hβxw, hβxv⟩ := FFC.exists_form_single hxws
   have h1 := congrArg (wedgeForm α β) (h (exteriorPower.ιMulti (ZMod 2) 2 ![v, w]))
   rw [exteriorPower.map_apply_ιMulti] at h1
   have : ((x : E →ₗ[ZMod 2] E) ∘ ![v, w]) = ![x v, x w] := by
@@ -324,7 +298,7 @@ theorem false_of_extSq_transvection (hV2 : ∀ v : V, v ^ 2 = 1) (hd : d = 4 ∨
     (htr : Nat.card (commV (Subgroup.zpowers a)) = 2) : False := by
   obtain ⟨π, hπ⟩ := h
   have hfaith := extSq_faithful (d := d) (by omega)
-  have hinj := RealizesVia.injective_of_faithful' hfaith hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on hfaith hπ
   obtain ⟨γ, hγ⟩ := exists_preimage hπ haL
   have hγ1 : γ ≠ 1 := by
     rintro rfl

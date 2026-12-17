@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma30Five
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraConfining
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -82,16 +89,16 @@ theorem charTwo_sup_of_a4 [Finite G] {Y U B Q W : Subgroup G} (hY : IsA4Block Y 
   have hP₀2 : IsPGroup 2 ↥P₀ := hB2.to_le hP₀B
   have hYU : Y ≤ normalizer (U : Set G) := hY.le_normalizer
   have hYC : Y ≤ normalizer ((B ⊓ centralizer (Y : Set G) : Subgroup G) : Set G) :=
-    C5.le_normalizer_of_commute fun y hy a ha => Subgroup.mem_centralizer_iff.mp ha.2 y hy
+    shift_le_normalizer_of_comm fun y hy a ha => Subgroup.mem_centralizer_iff.mp ha.2 y hy
   have hBU : B ≤ normalizer (U : Set G) := R1.B_le_normU
   have hBC : B ≤ normalizer ((B ⊓ centralizer (Y : Set G) : Subgroup G) : Set G) := fun r hr =>
-    C5.mem_normalizer_inf (Subgroup.le_normalizer hr) (C5.mem_normalizer_centralizer (hBY hr))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hr) (mem_normalizer_centralizer_of_mem (hBY hr))
   have hXN : Y ⊔ B ≤ normalizer (P₀ : Set G) := by
     refine sup_le (fun y hy => ?_) (fun r hr => ?_)
-    · exact C1.mem_normalizer_sup (hYU hy) (hYC hy)
-    · exact C1.mem_normalizer_sup (hBU hr) (hBC hr)
+    · exact mem_normalizer_sup' (hYU hy) (hYC hy)
+    · exact mem_normalizer_sup' (hBU hr) (hBC hr)
   have hP₀X : P₀ ≤ Y ⊔ B := hP₀B.trans le_sup_right
-  have hP₀P : P₀ ≤ pCoreOf 2 (Y ⊔ B) := le_pCoreOf_of_normalizes hP₀X hXN hP₀2
+  have hP₀P : P₀ ≤ pCoreOf 2 (Y ⊔ B) := GroupTheory.le_pCoreOf_of_le_normalizer' hP₀X hXN hP₀2
   have hUne : U ≠ ⊥ := by
     intro h
     have := hY.card_U
@@ -101,7 +108,7 @@ theorem charTwo_sup_of_a4 [Finite G] {Y U B Q W : Subgroup G} (hY : IsA4Block Y 
   unfold CharTwo
   rintro y ⟨hyX, hyC⟩
   have hyU : ∀ u ∈ U, y * u = u * y := fun u hu =>
-    (Subgroup.mem_centralizer_iff.mp hyC u (hP₀P (mem_sup_left hu))).symm
+    (Subgroup.mem_centralizer_iff.mp hyC u (hP₀P (Subgroup.mem_sup_left hu))).symm
   have hy' : y ∈ ((B ⊔ Y : Subgroup G) : Set G) := by rw [sup_comm]; exact hyX
   rw [Subgroup.coe_mul_of_left_le_normalizer_right B Y hBY] at hy'
   obtain ⟨r, hr, l, hl, hrl0⟩ := hy'
@@ -150,7 +157,7 @@ theorem charTwo_sup_of_a4 [Finite G] {Y U B Q W : Subgroup G} (hY : IsA4Block Y 
   have hyP : y ∈ P₀ := by
     have : y = u₀ * (u₀⁻¹ * r) * l := by rw [← hrl]; group
     rw [this]
-    exact mul_mem (mul_mem (mem_sup_left hu₀U) (mem_sup_right hcent)) (mem_sup_left hlU)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hu₀U) (Subgroup.mem_sup_right hcent)) (Subgroup.mem_sup_left hlU)
   exact hP₀P hyP
 
 end A4
@@ -347,11 +354,11 @@ theorem pCoreOf_centralizerElem_ne_bot {z : G} (hz : z ≠ 1) (hz2 : z ^ 2 = 1) 
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, hord]; norm_num
   have hN : centralizerElem z ≤ normalizer ((zpowers z : Subgroup G) : Set G) :=
-    C5.le_normalizer_of_commute fun g hg a ha => by
+    shift_le_normalizer_of_comm fun g hg a ha => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       have hgz : g * z = z * g := Subgroup.mem_centralizer_singleton_iff.mp hg
       exact (Commute.zpow_right (show Commute g z from hgz) k).eq
-  have hle := le_pCoreOf_of_normalizes (zpowers_le.mpr hzmem) hN hP
+  have hle := GroupTheory.le_pCoreOf_of_le_normalizer' (zpowers_le.mpr hzmem) hN hP
   rw [hbot] at hle
   exact hz (Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers z)))
 
@@ -370,9 +377,9 @@ theorem isGamma2_centralizer (hcs : ConstrainedSetting G T M H S L) (hB : Basic3
     rw [hB.idx_T] at this
     omega
   have hcardS : Nat.card S = 2 * Nat.card (baum S) :=
-    GammaExtra.card_eq_two_mul_of_relIndex_eq_two inf_le_left hB.idx_R
+    card_of_relIndex_two inf_le_left hB.idx_R
   have h1 : Nat.card S ≤ Nat.card S₁ := by
-    have := GammaExtra.two_mul_card_le_of_lt hS₁R
+    have := two_mul_card_le_of_lt hS₁R
     omega
   have h2 : Nat.card S₁ ≤ twoPart (centralizerElem z) := card_le_twoPart hS₁z hS₁2
   obtain ⟨-, hext⟩ := hcs.gamma0.isGamma2_of_card_eq_two_mul hcs.setting hcs.sylow_inf hcardT
@@ -397,7 +404,7 @@ theorem A3A3x.sOne_le_T : sOne S x ≤ T :=
 theorem A3A3x.baum_lt_sOne : baum S < sOne S x := by
   refine lt_of_le_of_ne le_sup_left fun h => hA.x_not_mem ?_
   have : x ∈ baum S := by
-    rw [h]; exact mem_sup_right (Subgroup.mem_zpowers x)
+    rw [h]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   exact (inf_le_left : baum S ≤ S) this
 
 theorem A3A3x.baum_le_cent₁ : baum S ≤ centralizerElem z₁ := fun r hr =>
@@ -427,7 +434,7 @@ theorem A3A3x.not_Ls_le : ¬ conjR L s ≤ M := by
   apply hA.cs.not_le
   have h1 : conjSubgroup (conjSubgroup L s) s⁻¹ ≤ conjSubgroup M s⁻¹ :=
     C5.conjSubgroup_mono h s⁻¹
-  have e : conjSubgroup (conjSubgroup L s) s⁻¹ = L := C5.conjSubgroup_conjSubgroup_inv L s
+  have e : conjSubgroup (conjSubgroup L s) s⁻¹ = L := E3.conjSubgroup_conj_inv L s
   have hsM : s ∈ normalizer (M : Set G) :=
     Subgroup.le_normalizer (hA.cs.setting.le (hA.cs.le_T hA.s_mem))
   rw [e, C5.conjSubgroup_eq_self (inv_mem hsM)] at h1

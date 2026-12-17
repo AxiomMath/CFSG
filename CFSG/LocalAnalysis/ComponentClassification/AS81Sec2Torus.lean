@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2F0
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Count
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Line
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -117,13 +120,13 @@ theorem not_commute_of_sec2Z (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQu
     calc t * z * t⁻¹ = t * z * k * k⁻¹ * t⁻¹ := by group
       _ = t * k * z * k⁻¹ * t⁻¹ := by rw [mul_assoc t z k, ← hkz, ← mul_assoc]
       _ = t * k * z * (t * k)⁻¹ := by group
-  have htZ : t ∈ normalizer (sec2Z A E F : Set G) := Sec2.mem_normalizer_of_forall_conj_mem
+  have htZ : t ∈ normalizer (sec2Z A E F : Set G) := mem_normalizer_of_forall_conj_mem
     fun z hz => by rw [hconj z hz]; exact (mem_normalizer_iff.mp hyZ z).mp hz
   obtain ⟨m, hm⟩ := hT.isPGroup ⟨t, htT⟩
   have htm : t ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
   have hZe : IsElemAbelian 2 (sec2Z A E F) := by
     rw [hF.sec2Z_eq]
-    exact AS76b.IsElemAbelian.mono hF.elemE (inf_le_left.trans inf_le_left)
+    exact IsElemAbelian.mono hF.elemE (inf_le_left.trans inf_le_left)
   have hZ1 : sec2Z A E F ≠ ⊥ := fun h => by
     have := hF.card_sec2Z hodd
     rw [h, card_bot] at this
@@ -184,7 +187,7 @@ theorem mem_normalizer_F_of_torus (hF : Frame G A A R g E F) (hL : TypeL34 (rank
     (centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun r hr =>
       (mem_centralizer_iff.mp (hRA hr) _ (A.inv_mem hyA)).symm))
   have hyAR : rightConjugate (A ⊔ R) y⁻¹ = A ⊔ R := (rightConjugate_eq_self_iff _ y⁻¹).mpr
-    (le_normalizer (mem_sup_left (A.inv_mem hyA)))
+    (le_normalizer (Subgroup.mem_sup_left (A.inv_mem hyA)))
   set D := rightConjugate F y⁻¹ with hDdef
   have hD : IsElemAbelian 2 D := AS76b.isElemAbelian_rightConjugate hF.elemF y⁻¹
   have hD64 : Nat.card D = 64 := by rw [rightConjugate_card, hF.cardF]
@@ -221,17 +224,17 @@ theorem mem_normalizer_F_of_torus (hF : Frame G A A R g E F) (hL : TypeL34 (rank
     exact hz1' h2
   have hDT : D ⊓ A ≤ (E ⊔ F) ⊓ A := by
     refine le_of_le_sup_centralizer hTsyl inf_le_right
-      ((isPGroup_two_of_isElemAbelian hD).to_le inf_le_left) fun d hd => ?_
+      ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hD).to_le inf_le_left) fun d hd => ?_
     exact mem_sup_centralizer_of_commute c hNZ hTsyl (hZ ▸ hz) hzK hd.2
       (congrArg Subtype.val (hD.1.is_comm.comm ⟨d, hd.1⟩ ⟨z, hZD hz⟩))
   have hEeq := eq_inf_sup_of_le_sup hRA hF.R_le_E hF.E_le
   have hFeq := eq_inf_sup_of_le_sup hRA hF.R_le_F hF.F_le
   have hne : E ⊓ A ≠ F ⊓ A := fun h => hF.ne (by rw [hEeq, hFeq, h])
   rcases Sec2.eq_or_eq_of_card_sixteen hq hL hodd hTsyl hDT
-    (AS76b.IsElemAbelian.mono hD inf_le_left) hDA16
-    (inf_le_inf_right A le_sup_left) (AS76b.IsElemAbelian.mono hF.elemE inf_le_left)
+    (IsElemAbelian.mono hD inf_le_left) hDA16
+    (inf_le_inf_right A le_sup_left) (IsElemAbelian.mono hF.elemE inf_le_left)
     (card_inf_left hF hodd)
-    (inf_le_inf_right A le_sup_right) (AS76b.IsElemAbelian.mono hF.elemF inf_le_left)
+    (inf_le_inf_right A le_sup_right) (IsElemAbelian.mono hF.elemF inf_le_left)
     (card_inf_left hF.symm hodd) hne with h | h
   · exfalso
     apply hF.ne
@@ -277,7 +280,7 @@ theorem mem_centralizerMod_of_conj_mem
   set L := rightConjugate (E ⊓ F) p⁻¹ with hLdef
   have hmemL : ∀ l, l ∈ L ↔ p⁻¹ * l * p ∈ E ⊓ F := fun l => by
     rw [hLdef, mem_rightConjugate_iff, inv_inv]
-  have hyL : y ∈ normalizer (L : Set G) := Sec2.mem_normalizer_of_forall_conj_mem fun l hl => by
+  have hyL : y ∈ normalizer (L : Set G) := mem_normalizer_of_forall_conj_mem fun l hl => by
     rw [hmemL] at hl ⊢
     have h1 : p⁻¹ * (y * l * y⁻¹) * p = c * (y * (p⁻¹ * l * p) * y⁻¹) * c⁻¹ := by
       rw [hc]
@@ -327,7 +330,7 @@ theorem mem_centralizerMod_of_conj_mem
       exact L.mul_mem hyl (L.inv_mem hl)
     have haZ := mem_sec2Z_of_conj_mul_inv_mem hF hL hodd hyA hyZ hyfix' ha h2
     rw [← hRZ]
-    exact mul_mem (mem_sup_right haZ) (mem_sup_left hr)
+    exact mul_mem (Subgroup.mem_sup_right haZ) (Subgroup.mem_sup_left hr)
   have hLeq : L = E ⊓ F := eq_of_le_of_card_ge hLEF (by rw [hLdef, rightConjugate_card])
   have hpEF : p ∈ normalizer ((E ⊓ F : Subgroup G) : Set G) := by
     have := (rightConjugate_eq_self_iff _ _).mp hLeq
@@ -359,7 +362,7 @@ theorem mem_normalizer_sec2S_of_mem (hF : Frame G A A R g E F) {y : G} (hyA : y 
     exact hyEF
   have hyC := Sec2.mem_normalizer_centralizerMod (Sec2.normalizer_le_normalizer_sec2P E hyE)
     hyRZ hyZ
-  exact ⟨hyZ, hyC, mem_normalizer_sup hyF hyC⟩
+  exact ⟨hyZ, hyC, mem_normalizer_sup_of_mem hyF hyC⟩
 
 theorem mem_normalizer_sec2F0_of_mem
     (h11 : Step11) {d : L34E16Cert}
@@ -385,7 +388,7 @@ theorem mem_normalizer_sec2F0_of_mem
         (rightConjugate_eq_self_iff E y).mpr hyE]
     rw [rightConjugate_mul, h1]
   have h : rightConjugate (sec2F0 A E x) y⁻¹ = sec2F0 A E x := by
-    rw [sec2F0, rightConjugate_sup', hEA, AschbacherTheorem3.rightConjugate_inf, hP, hEx]
+    rw [sec2F0, rightConjugate_sup, hEA, AschbacherTheorem3.rightConjugate_inf, hP, hEx]
     exact sec2F0_eq_sec2F0 h11 hE16 hF hL hodd hx hxS hyx hyxS
   simpa using inv_mem ((rightConjugate_eq_self_iff _ _).mp h)
 

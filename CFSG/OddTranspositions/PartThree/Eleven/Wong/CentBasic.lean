@@ -90,7 +90,7 @@ theorem mem_centralizer_t_iff [Finite G] {g : G} : g ∈ centralizer {D.t} ↔
   constructor
   · rintro ⟨a, ha, k, hk, rfl⟩
     obtain ⟨x, y, rfl⟩ := D.mem_K_iff.mp hk
-    rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_u).mp ha with rfl | rfl
+    rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_u).mp ha with rfl | rfl
     · exact Or.inl ⟨x, y, (one_mul _).symm⟩
     · refine Or.inr ⟨y, x, ?_⟩
       rw [← D.u_conj_prod, D.u_inv, mul_assoc _ D.u D.u, D.u_mul_u, mul_one]

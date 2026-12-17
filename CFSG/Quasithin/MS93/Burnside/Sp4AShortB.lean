@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S512NCoc
 import CFSG.Quasithin.MS93.S33LamW
 public import CFSG.Quasithin.MS93.S4ABasic
 public import CFSG.Quasithin.MS93.S4L5Flat
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -69,7 +70,7 @@ theorem burnsideSp4A_qv_le_normalizer_ycrit (h : PUHyp M T L) :
       Subgroup.normalizer (burnsideSp4A_ycrit h : Set (puAmalgam h.le).Universal) := by
   have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   have hgα : g • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).mp (qv_le_stab _ _ hg)
   have hgβ : g • baseB (puAmalgam h.le) = baseB _ :=
     (mem_stab _).mp (qv_le_stab _ _ (qv_le_qv _ h.hyp20 hα hαβ hg))
@@ -97,9 +98,9 @@ theorem burnsideSp4A_pCoreOf_le_normalizer_pre_ycrit (h : PUHyp M T L) :
   intro q hq
   rw [Subgroup.mem_normalizer_iff]
   intro y
-  have hqM : q ∈ M := pCoreOf_le' M hq
+  have hqM : q ∈ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq
   have hq' : (puAmalgam h.le).ofA ⟨q, hqM⟩ ∈ imM h.le (pCoreOf 2 M) :=
-    (S33.ofA_mem_imM_iff h.le _).2 hq
+    (S512N.ofA_mem_imM_iff h.le _).2 hq
   have hn := Subgroup.mem_normalizer_iff.mp (hQ hq')
   constructor
   · intro hy
@@ -143,7 +144,7 @@ theorem burnsideSp4A_omega_le (hC : burnsideSp4A_LemmaC) (hR : burnsideSp4A_Lemm
     (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L) :
     omegaOneCenterOf T ≤ Uq M T L ⊔ Dq M L := by
   obtain ⟨m, F, _, _, φ, hm, hcard, hφs, hφ⟩ := IsSp4UEven.exists_natural_flat h hU
-  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, S34F.four_pow_eq]
+  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, four_pow]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP F 2 := charP_of_card_eq_prime_pow hcard'
   have hYT : S33.pre h.le (burnsideSp4A_ycrit h) ≤ T :=
@@ -168,10 +169,10 @@ theorem burnsideSp4A_zq_le (hC : burnsideSp4A_LemmaC) (hR : burnsideSp4A_LemmaR)
     (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L) :
     Z0q M T ≤ Uq M T L ⊔ Dq M L := by
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
-  have hDM : Dq M L ≤ M := inf_le_left.trans (pCoreOf_le' M)
+  have hDM : Dq M L ≤ M := inf_le_left.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hN : ((Uq M T L ⊔ Dq M L).subgroupOf M).Normal := by
     rw [Subgroup.subgroupOf_sup hUM hDM]
-    have := S4A.Uq_normal h
+    have := S36.Uq_normal h
     have := S4A.Dq_normal h
     infer_instance
   exact normalClosureIn_le_of (sup_le hUM hDM) hN

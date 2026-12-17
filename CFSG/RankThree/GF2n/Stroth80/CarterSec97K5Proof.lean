@@ -54,7 +54,7 @@ theorem pointT_not_le_Z (h13 : Sec97K13 hc t X Y r nn g)
     rwa [e] at hnorm
   have hcard : Nat.card Z ≤ Nat.card B := by
     obtain ⟨a, ha⟩ := hc.conj
-    rw [ha, card_conjSubgroup]
+    rw [ha, natCard_conjSubgroup]
   exact hBne (Subgroup.eq_of_le_of_card_ge hBZ hcard)
 
 end HS9

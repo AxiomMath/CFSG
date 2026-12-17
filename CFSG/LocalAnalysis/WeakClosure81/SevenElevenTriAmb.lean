@@ -5,6 +5,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.WeakClosure81.SevenCommI
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -15,10 +17,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V H E : Subgroup G}
-
-private theorem triaAmb_card_conj {X : Type} [Group X] (g : X) (A : Subgroup X) :
-    Nat.card (conjSubgroup A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
 
 omit [Finite G] in
 private theorem triaAmb_barSub_pCoreOf_eq_bot {K : Subgroup G} {X : Type} [Group X]
@@ -39,8 +37,8 @@ private theorem card_barSub_of_mem_omegaSet (h : Hyp711 V H E) {X : Type} [Group
   have hbar : barSub (kSub V H E) φ U =
       conjSubgroup (barSub (kSub V H E) φ V) (φ k') := by
     rw [hUeq]
-    exact barSub_conjSubgroup φ V k'
-  rw [hbar, triaAmb_card_conj, hS]
+    exact DichCfg.w16q_barSub_conjSubgroup φ V k'
+  rw [hbar, seven_eleven_bar_card_conj, hS]
 
 omit [Finite G] in
 private theorem triaAmb_bar_eq_zpowers (h : Hyp711 V H E) {X : Type} [Group X]
@@ -52,11 +50,11 @@ private theorem triaAmb_bar_eq_zpowers (h : Hyp711 V H E) {X : Type} [Group X]
       barSub (kSub V H E) φ U = Subgroup.zpowers (φ d) := by
   have hdJ : (d : G) ∉ pCoreOf 2 (kSub V H E) := fun hJ => hd1 (h.pcore_le hJ)
   have hdne : φ d ≠ 1 := fun h1 => hdJ ((hφ.ker_iff d).mp h1)
-  have hUab : IsElemAbelian 2 U := isElemAbelian_of_mem_omegaSet h.elemAbelian hU
+  have hUab : IsElemAbelian 2 U := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU
   have hd2 : (d : ↥(kSub V H E)) ^ 2 = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one]
-    simpa [pow_two] using elemAbelian_mul_self hUab hd
+    simpa [pow_two] using Sporadic.Co2Heavy.mul_self_of_isElemAbelian hUab hd
   have hd2' : (φ d) ^ 2 = 1 := by rw [← map_pow, hd2, map_one]
   have hmem : φ d ∈ barSub (kSub V H E) φ U := mem_barSub.mpr ⟨d, hd, rfl⟩
   have hcard : Nat.card (barSub (kSub V H E) φ U) = 2 :=

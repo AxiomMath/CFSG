@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec20.Item208OneProof
 public import CFSG.RankThree.PartTwo.Sec20.OneStepsProofV
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -60,7 +61,7 @@ theorem not_isC134Case_five_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     obtain ⟨h1, h2, h3⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hTKT
     exact ⟨h1, h2, h3⟩
   have hST : sTwenty M N c T ≤ T :=
-    pCoreOf_le_of_isSylowOf (hT.sylow.of_le (le_inf le_sup_right hTN)
+    CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le (le_inf le_sup_right hTN)
       (inf_le_left.trans (sup_le hKM hT.sylow.le)))
   obtain ⟨hZ, -⟩ := h5 T hsyl hST
   apply hKN
@@ -69,7 +70,7 @@ theorem not_isC134Case_five_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   obtain ⟨hzT, hzc⟩ := mem_and_commute_of_mem_zTwenty hz
   have hz2 : z ^ 2 = 1 := by
     obtain ⟨w, hw, rfl⟩ := hz
-    rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hw
+    rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff] at hw
     have := congrArg Subtype.val hw.2
     simpa using this
   have hzO : z ∈ CFSG.Quasithin.omegaOneCenterOf T :=

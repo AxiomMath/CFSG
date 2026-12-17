@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14117Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,16 +30,6 @@ omit [Finite G] in
 theorem imageOTwoQuot_mono {M X Y : Subgroup G} (h : X ≤ Y) :
     imageOTwoQuot M X ≤ imageOTwoQuot M Y :=
   Subgroup.map_mono (Subgroup.subgroupOf_mono M h)
-
-omit [Finite G] in
-theorem imageOTwoQuot_sup {M X Y : Subgroup G} (hX : X ≤ M) (hY : Y ≤ M) :
-    imageOTwoQuot M (X ⊔ Y) = imageOTwoQuot M X ⊔ imageOTwoQuot M Y := by
-  have h1 : (X ⊔ Y).subgroupOf M = X.subgroupOf M ⊔ Y.subgroupOf M := by
-    apply Subgroup.map_injective M.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le (sup_le hX hY),
-      Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY]
-  unfold imageOTwoQuot
-  rw [h1, Subgroup.map_sup]
 
 omit [Finite G] in
 theorem mk_eq_one_iff_mem_pCoreOf {M : Subgroup G} (x : M) :
@@ -93,7 +84,7 @@ theorem odd_orderOf_of_central_of_normal {Q : Type} [Group Q] [Finite Q] (hQ : C
   have hXn : ∀ g : Q, g ∈ Subgroup.normalizer (X : Set Q) := fun g =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.normalizer_eq_top_iff.mpr hC ▸ Subgroup.mem_top g,
-        normalizer_le_normalizer_centralizer C (Subgroup.normalizer_eq_top_iff.mpr hC ▸ Subgroup.mem_top g)⟩
+        normalizer_le_centralizer_normalizer C (Subgroup.normalizer_eq_top_iff.mpr hC ▸ Subgroup.mem_top g)⟩
   have hKn : (pCoreOf 2 X).Normal := by
     refine Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp fun g _ => ?_)
     exact normalizer_le_normalizer_pCoreOf 2 X (hXn g)
@@ -150,7 +141,7 @@ theorem Hyp14117.commutator_conjClosure_le (h : quasithinQTFE14Cat G T Mc)
           (R.inv_mem hz)
       have h2 : c * z * c⁻¹ * z⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
         have hzN : z ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-          normalizer_le_normalizer_centralizer V (hyp.le_normalizer (hRM hz))
+          normalizer_le_centralizer_normalizer V (hyp.le_normalizer (hRM hz))
         have h3 : z * c⁻¹ * z⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
           (Subgroup.mem_normalizer_iff.mp hzN c⁻¹).mp (Subgroup.inv_mem _ hc.2)
         have e : c * z * c⁻¹ * z⁻¹ = c * (z * c⁻¹ * z⁻¹) := by group

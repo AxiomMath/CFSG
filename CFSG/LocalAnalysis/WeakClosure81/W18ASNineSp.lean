@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNineGap
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNineT
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualHigherSLTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,12 +11,12 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open
 open CFSG.ComponentClassification.CatLeaf (LieOrderFormulasInput lieOrderNumerator lieOrderDivisor)
-open CFSG.SeitzReduction.F4Pilot (charP_two_of_natCard_eq_two_pow one_le_of_natCard_eq_two_pow)
+open CFSG.SeitzReduction.F4Pilot (one_le_of_natCard_eq_two_pow)
 
 theorem noSocle185Factor_sl2 (hO : LieOrderFormulasInput) {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) : NoSocle185Factor (Matrix.SpecialLinearGroup (Fin 2) F) := by
   have hn : 1 ≤ n := one_le_of_natCard_eq_two_pow hF
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have hcard : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) =
       lieOrderNumerator .PSL 2 (2 ^ n) := by
     rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), hF]
@@ -53,7 +54,7 @@ theorem noSocle185Factor_sl2 (hO : LieOrderFormulasInput) {F : Type} [Field F] [
 theorem noSocle185Factor_statedSp (hO : LieOrderFormulasInput) (k : ℕ) {F : Type} [Field F]
     [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) : NoSocle185Factor ↥(StatedSp k F) := by
   have hn : 1 ≤ n := one_le_of_natCard_eq_two_pow hF
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   rcases (by omega : k = 0 ∨ k = 1 ∨ 2 ≤ k) with rfl | rfl | hk
   · refine NoSocle185Factor.of_commute fun a b => ?_
     exact Subtype.ext (Units.ext (Matrix.ext fun i => isEmptyElim i))

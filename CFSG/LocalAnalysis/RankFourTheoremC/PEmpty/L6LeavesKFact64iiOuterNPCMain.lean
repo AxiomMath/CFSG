@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.GroupTheory.FrobeniusNormalComplement
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -57,7 +58,7 @@ theorem kFact64iiOuterNPC_of_outerSylow (h : KFact64iiOuterSylow) : KFact64iiOut
   have hwr' : w' * r' * w'⁻¹ ∈ Q := by
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 hwr
     exact Subgroup.mem_zpowers_iff.2 ⟨i, Subtype.ext (by simpa using hi)⟩
-  have hwr'' : w'⁻¹ * r' * w' ∈ Q := inv_mul_mul_mem_zpowers hwr'
+  have hwr'' : w'⁻¹ * r' * w' ∈ Q := conj_inv_mem_zpowers hwr'
   have hw'N : w' ∈ Subgroup.normalizer (Q : Set C) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x

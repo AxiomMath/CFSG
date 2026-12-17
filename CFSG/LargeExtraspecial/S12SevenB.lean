@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -18,13 +19,6 @@ theorem s12_apply_mem_commSpace_self (x : V ≃ₗ[ZMod 2] V) {v : V} (hv : v �
     x v ∈ commSpace x := by
   obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
   exact mem_commSpace.mpr ⟨x w, by rw [map_sub]⟩
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem s12_mem_fixSpace_pow {y : V ≃ₗ[ZMod 2] V} {v : V} (hv : y v = v) (a : ℕ) :
-    (y ^ a) v = v := by
-  induction a with
-  | zero => rfl
-  | succ a ih => rw [pow_succ, mul_apply_eq_comp, hv, ih]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem s12_fixSpace_mul_eq_bot {i j : V ≃ₗ[ZMod 2] V} (hi3 : i ^ 3 = 1) (hj3 : j ^ 3 = 1)
@@ -89,7 +83,7 @@ theorem s12_fixSpace_le_commSpace {x y : V ≃ₗ[ZMod 2] V} (hxy : x * y = y * 
   have hinv : ∀ v ∈ fixSpace x, ((y : V →ₗ[ZMod 2] V) - 1) v ∈ fixSpace x := by
     intro v hv
     rw [mem_fixSpace] at hv ⊢
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub]
     rw [hv, ← mul_apply_eq_comp, hxy, mul_apply_eq_comp, hv]
   set ψ := ((y : V →ₗ[ZMod 2] V) - 1).restrict hinv
   have hψinj : Function.Injective ψ := by
@@ -98,7 +92,7 @@ theorem s12_fixSpace_le_commSpace {x y : V ≃ₗ[ZMod 2] V} (hxy : x * y = y * 
     rw [LinearMap.mem_ker] at hv
     have h1 : y v = v := by
       have := congrArg Subtype.val hv
-      simp only [ψ, LinearMap.coe_restrict_apply, LinearMap.sub_apply, LinearEquiv.coe_coe,
+      simp only [ψ, LinearMap.coe_restrict_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
         one_apply_eq_self, ZeroMemClass.coe_zero] at this
       exact sub_eq_zero.mp this
     have h2 : (v : V) ∈ fixSpace x ⊓ fixSpace y := ⟨v.2, mem_fixSpace.mpr h1⟩

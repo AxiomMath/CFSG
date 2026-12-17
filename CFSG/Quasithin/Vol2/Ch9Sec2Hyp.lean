@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HOm4Norm
 public import CFSG.Quasithin.Vol2.Ch6OrthHyper
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -48,12 +49,6 @@ theorem toAdd_rho (γ : SpecialLinearGroup (Fin 2) K × SpecialLinearGroup (Fin 
     (X : Om4.VM K) : Multiplicative.toAdd (Om4.rho γ X) =
       (γ.1 : Matrix (Fin 2) (Fin 2) K) * Multiplicative.toAdd X *
         (γ.2 : Matrix (Fin 2) (Fin 2) K)ᵀ := rfl
-
-theorem mul_mul_transpose_apply (A M B : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
-    (A * M * Bᵀ) i j = A i 0 * (M 0 0 * B j 0 + M 0 1 * B j 1) +
-      A i 1 * (M 1 0 * B j 0 + M 1 1 * B j 1) := by
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]
-  ring
 
 theorem det_rho (γ : SpecialLinearGroup (Fin 2) K × SpecialLinearGroup (Fin 2) K)
     (X : Matrix (Fin 2) (Fin 2) K) :

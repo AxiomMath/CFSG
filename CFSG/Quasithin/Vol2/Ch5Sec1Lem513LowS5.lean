@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem513LowNat
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem513LowD5
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -230,7 +232,7 @@ theorem exists_complement_of_alternatingNatural_five (hV : ∀ v : V, v ^ 2 = 1)
 theorem card_sec_of_symmetricNatural_five {X : Subgroup (MulAut V)} {U Z : Subgroup V}
     (h : SymmetricNatural X U Z 5) : Nat.card U = 16 * Nat.card Z := by
   obtain ⟨π, -, hZU, -, -, -, -, -, β, hβs, hβk, -⟩ := h
-  have h1 := card_eq_card_range_mul_card_ker β
+  have h1 := card_le_card_mul_of_hom β
   rw [MonoidHom.range_eq_top.mpr hβs, Subgroup.card_top] at h1
   have hk : β.ker = Z.subgroupOf U := by
     ext u
@@ -241,7 +243,7 @@ theorem card_sec_of_symmetricNatural_five {X : Subgroup (MulAut V)} {U Z : Subgr
     show Nat.card (↥(FFModel.altDn 5).sec ⧸
       (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec) = 16
     rw [Nat.card_congr d5Rep]
-    exact Explicit.card_coreMod (n := 5) (by norm_num)
+    exact CGT.PushingUpLit.CGT6.nrec_card_coreMod (k := 5) (by norm_num)
   rw [hk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZU).toEquiv, h16] at h1
   exact h1
 
@@ -339,7 +341,7 @@ theorem s5_sum_of_s5_s5 (hV : ∀ v : V, v ^ 2 = 1) {X K A : Subgroup (MulAut V)
   obtain ⟨πQ, hπQ⟩ : ∃ πQ : Perm (Fin 5) →* ↥X, (FFModel.symDn 5).RealizesVia X ⊤ I πQ := hQ
   have hIinv : ∀ x : ↥X, ∀ u ∈ I, (x : MulAut V) u ∈ I := hπI.2.2.2.1
   have hπIinj : Function.Injective πI :=
-    G64.RealizesVia.injective_of_faithful' (G64.symDn_faithful le_rfl) hπI
+    FFModel.RealizesVia.injective_of_faithful_on (G64.symDn_faithful le_rfl) hπI
   have hIc : Nat.card I = 16 := by
     have := card_sec_of_symmetricNatural_five ⟨πI, hπI⟩
     rwa [Subgroup.card_bot, mul_one] at this
@@ -519,7 +521,7 @@ theorem s5_sum_of_s5_s5 (hV : ∀ v : V, v ^ 2 = 1) {X K A : Subgroup (MulAut V)
         _ = 2 := by simp
     have hCA : Nat.card (fixV A) ≤ 2 * Nat.card ↥(I ⊓ fixV A) := by
       calc Nat.card (fixV A) = Nat.card χ.range * Nat.card χ.ker :=
-            card_eq_card_range_mul_card_ker χ
+            card_le_card_mul_of_hom χ
         _ ≤ 2 * Nat.card ↥(I ⊓ fixV A) :=
             Nat.mul_le_mul ((Subgroup.card_le_of_le hχδ).trans hδ) hχker
     have hAc : Nat.card A = 2 ^ rk A := card_eq_two_pow_of_isPGroup hA2.isPGroup

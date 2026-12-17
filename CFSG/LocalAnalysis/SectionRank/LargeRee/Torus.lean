@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SectionRank.LargeRee.Weyl
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.Chevalley.RelativeWeylTwist
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LieType.Chevalley.TwistUnipotent
 
 public section
 
@@ -83,7 +85,7 @@ theorem conj_xElement_of_mem_H
     have := congrArg (fun α : Root τ => α.1 i) h
     simp [simpleRoot] at this
   have hk₁ := congrArg (fun x : RootModule τ K => x (Sum.inl i)) key
-  simp only [e₁, e₂, hVec_eq_single, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
+  simp only [e₁, e₂, hVec_eq_single, add_apply, smul_apply, smul_eq_mul,
     Finsupp.single_apply, reduceCtorEq, ite_false, ite_true, mul_zero, mul_one, zero_add,
     add_zero] at hk₁
   have hc'eq : c' = simpleChar h i * c := by
@@ -123,7 +125,7 @@ theorem conj_yElement_of_mem_H
   rw [yOp_rootVec_single', h₁, map_smul, yOp_rootVec_single', map_add, map_add,
     map_smul, map_smul, apply_hVec_of_mem_H hh i, h₁, h₂] at key
   have hk₁ := congrArg (fun x : RootModule τ K => x (Sum.inl i)) key
-  simp only [e₁, e₂, hVec_eq_single, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
+  simp only [e₁, e₂, hVec_eq_single, add_apply, smul_apply, smul_eq_mul,
     Finsupp.single_apply, reduceCtorEq, ite_false, ite_true, mul_zero, mul_one, zero_add,
     add_zero] at hk₁
   have hc'eq : c' = (simpleChar h i)⁻¹ * c := by
@@ -132,17 +134,11 @@ theorem conj_yElement_of_mem_H
   rw [hc', hc'eq]
   rfl
 
-omit [Finite K] in
-theorem xElement_injective
-    (i : Fin τ.rank) : Function.Injective (xElement (τ := τ) (K := K) i) :=
-  fun c d h => eltElement_injective (simpleRoot τ i) (by rwa [eltElement_simpleRoot,
-    eltElement_simpleRoot])
-
 theorem simpleChar_eq_of_conj
     {h : adjointGroup τ K} (hh : h ∈ (nativeData τ K).H)
     {i : Fin τ.rank} {μ : K} (hμ : h * xElement i 1 * h⁻¹ = xElement i μ) : simpleChar h i = μ := by
   rw [conj_xElement_of_mem_H hh, mul_one] at hμ
-  exact xElement_injective i hμ
+  exact LieType.Chevalley.xElement_injective i hμ
 
 theorem simpleChar_mul
     {h h' : adjointGroup τ K} (hh : h ∈ (nativeData τ K).H)
@@ -332,11 +328,6 @@ theorem reeTorus_one
 
 variable {a}
 
-omit [Finite K] [CharP K ReeTag.F4.prime] in
-theorem units_pow_card_sub_one (u : Kˣ) : u ^ (Nat.card K - 1) = 1 := by
-  rw [← Nat.card_units]
-  exact pow_card_eq_one'
-
 omit [CharP K ReeTag.F4.prime] in
 theorem units_zpow_one_add_mul (u : Kˣ) (m : ℤ) :
     u ^ (1 + m * ((Nat.card K : ℤ) - 1)) = u := by
@@ -516,7 +507,7 @@ theorem blockElt_inv_smul
     (i : Fin ReeTag.F4.tag.rank) (v : Fin ReeTag.F4.tag.rank → ℤ) :
     (ReeTag.F4.blockElt i)⁻¹ • v = (ReeTag.F4.reeOrbitWord i).foldr (reflect ReeTag.F4.tag) v := by
   rw [inv_eq_of_mul_eq_one_right (ReeTag.F4.blockElt_mul_self i), ReeTag.blockElt,
-    CFSG.LieType.Chevalley.wordProd_smul]
+    HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem reeExp_eq (j : Fin ReeTag.F4.tag.rank) (v : Fin ReeTag.F4.tag.rank → ℤ) {c₀ c₁ : ℤ}
     (h₀ : ReeTag.F4.cartanPair j v = c₀) (h₁ : ReeTag.F4.cartanPair (ReeTag.F4.perm j) v = c₁) :

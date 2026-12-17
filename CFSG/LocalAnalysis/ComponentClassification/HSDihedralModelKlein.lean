@@ -14,11 +14,6 @@ open CFSG GorensteinWalter Subgroup CFSG.ComponentClassification.AutL2Facts
 
 variable {F : Type} [Field F] [Finite F]
 
-omit [Finite F] in
-theorem eq_inl_of_right {x : PGammaL2 F} (hx : x.right = 1) :
-    x = SemidirectProduct.inl x.left :=
-  SemidirectProduct.ext rfl (by rw [hx]; rfl)
-
 theorem klein_centralizer
     (hodd : IsOddPrimePower (Nat.card F)) {E : Subgroup (PGammaL2 F)}
     (hE1 : ∀ e ∈ E, e.right = 1) (hE4 : Nat.card E = 4) (hEsq : ∀ e ∈ E, e ^ 2 = 1)

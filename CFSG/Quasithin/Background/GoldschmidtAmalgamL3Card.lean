@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,16 +15,6 @@ namespace F6
 namespace GoldAmL3
 
 variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-omit [Finite D] in
-theorem mem_normalizer_zpowers_of_mul_comm {y w : D} (hc : y * w = w * y) :
-    y ∈ Subgroup.normalizer (Subgroup.zpowers w : Set D) :=
-  Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of_mul_comm hc)
-
-omit [Finite D] in
-theorem card_zpowers_le_two {w : D} (hw : w ^ 2 = 1) : Nat.card (Subgroup.zpowers w) ≤ 2 := by
-  rw [Nat.card_zpowers]
-  exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hw)
 
 namespace GoldHyp3
 
@@ -97,12 +88,12 @@ theorem card_conjClosure_le : Nat.card (conjClosure V B) ≤ 16 := by
   have hw₁2 : w₁ ^ 2 = 1 := h.abelian.2 w₁ hw₁
   have hw₂2 : w₂ ^ 2 = 1 := h.abelian.2 w₂ hw₂
   have hV₁ : V ≤ Subgroup.normalizer (Subgroup.zpowers w₁ : Set D) := fun v hv =>
-    mem_normalizer_zpowers_of_mul_comm (isElemAbelian_comm h.abelian (le_conjClosure V B hv) hw₁)
+    normalizer_zpowers_of_commute (StandardType.a8nr_comm_of_mem h.abelian (le_conjClosure V B hv) hw₁)
   have hV₂ : V ⊔ Subgroup.zpowers w₁ ≤ Subgroup.normalizer (Subgroup.zpowers w₂ : Set D) := by
-    refine sup_le (fun v hv => mem_normalizer_zpowers_of_mul_comm
-      (isElemAbelian_comm h.abelian (le_conjClosure V B hv) hw₂)) ?_
+    refine sup_le (fun v hv => normalizer_zpowers_of_commute
+      (StandardType.a8nr_comm_of_mem h.abelian (le_conjClosure V B hv) hw₂)) ?_
     refine Subgroup.zpowers_le.mpr ?_
-    exact mem_normalizer_zpowers_of_mul_comm (isElemAbelian_comm h.abelian hw₁ hw₂)
+    exact normalizer_zpowers_of_commute (StandardType.a8nr_comm_of_mem h.abelian hw₁ hw₂)
   have c1 := GoldAmN.card_sup_le_of_le_normalizer V (Subgroup.zpowers w₁) hV₁
   have c2 := GoldAmN.card_sup_le_of_le_normalizer (V ⊔ Subgroup.zpowers w₁)
     (Subgroup.zpowers w₂) hV₂
@@ -112,8 +103,8 @@ theorem card_conjClosure_le : Nat.card (conjClosure V B) ≤ 16 := by
       ≤ Nat.card ↥(V ⊔ Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂) := c3
     _ ≤ Nat.card ↥(V ⊔ Subgroup.zpowers w₁) * Nat.card (Subgroup.zpowers w₂) := c2
     _ ≤ (4 * 2) * 2 :=
-      Nat.mul_le_mul (c1.trans (Nat.mul_le_mul_left 4 (card_zpowers_le_two hw₁2)))
-        (card_zpowers_le_two hw₂2)
+      Nat.mul_le_mul (c1.trans (Nat.mul_le_mul_left 4 (F112Crit.card_zpowers_le_two_of_sq hw₁2)))
+        (F112Crit.card_zpowers_le_two_of_sq hw₂2)
 
 theorem exists_not_mem_normalizer : ∃ b ∈ B, b ∉ Subgroup.normalizer (V : Set D) := by
   by_contra hcon
@@ -126,8 +117,8 @@ theorem not_conjClosure_le : ¬ conjClosure V B ≤ V := by
   obtain ⟨b, hb, hbN⟩ := h.exists_not_mem_normalizer
   intro hle
   have h1 : conjSub b V ≤ V := (HypF91.conjSub_le_conjClosure hb).trans hle
-  have h2 : conjSub b V = V := Subgroup.eq_of_le_of_card_ge h1 (by rw [card_conjSub])
-  exact hbN (mem_normalizer_of_conjSub_eq h2)
+  have h2 : conjSub b V = V := Subgroup.eq_of_le_of_card_ge h1 (by rw [Loc442Q.card_conjSub_eq])
+  exact hbN (SBc13.mem_normalizer_of_conjSub_eq_self h2)
 
 theorem eight_le_card_conjClosure : 8 ≤ Nat.card (conjClosure V B) := by
   have hgt : 4 < Nat.card (conjClosure V B) := by

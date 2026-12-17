@@ -84,3 +84,14 @@ theorem ords : ordB bs wA 2 = true ∧ ordB bs wB 3 = true ∧ ordB bs (patW wA 
 end CertificateChecks.KernelSporSch.PJ2
 
 end
+
+namespace CertificateChecks.KernelSporSch.PJ2C260410G
+open CFSG.KS
+open CFSG.KS.SporSch
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.PairJ2
+set_option maxRecDepth 400000
+
+public theorem ltbs : ltL 315 bs = true := by quickRfl
+
+end CertificateChecks.KernelSporSch.PJ2C260410G

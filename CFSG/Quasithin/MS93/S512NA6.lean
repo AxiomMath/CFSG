@@ -13,19 +13,6 @@ open scoped Matrix
 
 variable {S : Type} [CommGroup S]
 
-theorem mem_fixSp_zpowers {F : Type} [Field F] {g : MSP.Sp4 F} {v : MSP.V4 F} :
-    v ∈ MSP.fixSp (Subgroup.zpowers g) ↔ MSP.mat g *ᵥ v = v := by
-  refine ⟨fun h => (MSP.mem_fixSp.1 h) g (Subgroup.mem_zpowers g), fun h => ?_⟩
-  have hle : Subgroup.zpowers g ≤ MSP.fixer (F ∙ v) := by
-    rw [Subgroup.zpowers_le, MSP.mem_fixer]
-    intro w hw
-    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hw
-    rw [Matrix.mulVec_smul, h]
-  exact (MSP.le_fixer_iff.1 hle) (Submodule.mem_span_singleton_self v)
-
-theorem mem_fixV_zpowers' {x : MulAut S} {s : S} : s ∈ fixV (Subgroup.zpowers x) ↔ x s = s :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem card_fixV_zpowers_eq {F : Type} [Field F] (θ : S ≃* Multiplicative (MSP.V4 F))
     {x : MulAut S} {g : MSP.Sp4 F}
     (hθ : ∀ s : S, Multiplicative.toAdd (θ (x s)) = MSP.mat g *ᵥ Multiplicative.toAdd (θ s)) :
@@ -33,7 +20,7 @@ theorem card_fixV_zpowers_eq {F : Type} [Field F] (θ : S ≃* Multiplicative (M
   have hiff : ∀ s : S, s ∈ fixV (Subgroup.zpowers x) ↔
       Multiplicative.toAdd (θ s) ∈ MSP.fixSp (Subgroup.zpowers g) := by
     intro s
-    rw [mem_fixV_zpowers', mem_fixSp_zpowers, ← hθ]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, Q2G.mem_fixSp_zpowers, ← hθ]
     constructor
     · intro h
       rw [h]

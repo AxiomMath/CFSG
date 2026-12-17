@@ -54,10 +54,6 @@ theorem coordAt_hVec (γ : Fin d4.rank → ℤ) (i : Fin d4.rank) :
 
 theorem len_d4 : (Tag.rootCertificate d4).roots.length = 24 := by decide +kernel
 
-theorem isRoot_d4 {k : ℕ} (hk : k < 24) :
-    IsRoot d4 (d4Root k) :=
-  isRoot_d4Root (by rw [len_d4]; exact hk)
-
 theorem exists_pos_of_isRoot {γ : Fin d4.rank → ℤ}
     (hγ : IsRoot d4 γ) : ∃ p < 24, d4Root p = γ := by
   obtain ⟨p, hp, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check d4) hγ

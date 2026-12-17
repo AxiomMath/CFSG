@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3319A
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3319C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 namespace CFSG.Quasithin.H13.L3319
@@ -95,10 +97,10 @@ theorem false_of_sumNatDual_F4
   have hTH : T ≤ Subgroup.normalizer (H : Set G) := by
     intro t ht
     have hTTL : t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTL ht)
-    exact ChiefCount.mem_normalizer_inf (hTL ht)
-      (normalizer_le_normalizer_centralizer _ (ChiefCount.mem_normalizer_inf (hTV ht)
-        (normalizer_le_normalizer_centralizer _ hTTL)))
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hTL ht)
+    exact mem_normalizer_inf_of_mem (hTL ht)
+      (normalizer_le_centralizer_normalizer _ (mem_normalizer_inf_of_mem (hTV ht)
+        (normalizer_le_centralizer_normalizer _ hTTL)))
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) :=
     hTH.trans (normalizer_le_normalizer_perfectCore H)
   have hZZ₀ : quasithinOmegaOneCenter T ≤ Z₀ := by
@@ -144,8 +146,8 @@ theorem false_of_sumNatDual_F4
       exact autOn_le_autOn V le_sup_left
     · exact hRT₀.trans ((autOn_le_autOn V inf_le_left).trans (autOn_le_autOn V le_sup_right))
   have hCN : C ≤ Subgroup.normalizer ((K ⊓ autOn L V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    fun c hc => ChiefCount.mem_normalizer_inf
-      (autOn_le_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T)) (hCYT hc))
+    fun c hc => mem_normalizer_inf_of_mem
+      (autOn_le_normalizer_82 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T)) (hCYT hc))
       (Subgroup.le_normalizer (hCL hc))
   exact (le_inf hBK hBL).trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (hQT₀.trans hT₀C) hCN (hK2.to_le inf_le_left))

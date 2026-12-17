@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma41Outer
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma41
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,15 +16,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_three_and_eq_two_of_pow_eq_nine {p f : ℕ} (hp : p.Prime) (h : p ^ f = 9) :
-    p = 3 ∧ f = 2 := by
-  have h3 : 3 ∣ p ^ f := by rw [h]; norm_num
-  have hp3 : p = 3 := ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)).symm
-  refine ⟨hp3, ?_⟩
-  rw [hp3, show (9 : ℕ) = 3 ^ 2 by norm_num] at h
-  exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h
 
 theorem foote_lemma_4_1 (hLB : FooteLBalanceInput) (hOut : FooteL2OutAbelian)
     (hAb : FooteL2AbelianCore) (h9 : FooteL2NineOddInner) (hRk : FooteL2RankThree)
@@ -60,36 +55,36 @@ theorem foote_lemma_4_1 (hLB : FooteLBalanceInput) (hOut : FooteL2OutAbelian)
   have hwC : w ∈ centralizer ({v} : Set G) :=
     mem_centralizer_singleton_iff.mpr (hcommV w hw v hv)
   set Y := oddCoreOfCentralizer a ⊓ centralizer ({v} : Set G) with hY
-  have hwY : w ∈ normalizer (Y : Set G) := mem_normalizer_inf'
-    (mem_normalizer_oddCoreOfCentralizer (haV hw)) (mem_normalizer_centralizer_singleton
+  have hwY : w ∈ normalizer (Y : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
+    (mem_normalizer_oddCoreOfCentralizer (haV hw)) (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer
       (hcommV w hw v hv))
-  have hXY : ⁅Y, zpowers w⁆ ≤ Y := commutator_le_self_of_le_normalizer (zpowers_le.mpr hwY)
+  have hXY : ⁅Y, zpowers w⁆ ≤ Y := comm_le_of_le_normalizer (zpowers_le.mpr hwY)
   by_cases hYK : ⁅Y, Y⁆ ≤ coreActionKernel J
   · exact (commutator_mono hXY hXY).trans hYK
   obtain ⟨p, f, hp, hp2, hf, hL⟩ := hT32 hord hav ⟨hvord, hJv, hJ⟩ hYK
   have hJq : IsQuasisimple (J ⧸ pPrimeCore 2 J) := isQuasisimple_quotient_of_isPComponent hJv hJ
   have hYN : Y ≤ normalizer (J : Set G) :=
     oddCoreOfCentralizer_inf_le_normalizer hLB hord hav hJv hJ
-  have haN : a ∈ normalizer (J : Set G) := mem_normalizer_of_conjugate_eq hJa
+  have haN : a ∈ normalizer (J : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hJa
   have hYa : Y ≤ centralizer ({a} : Set G) :=
     inf_le_left.trans (oddCoreOfCentralizer_le_centralizer a)
   have hYodd : Odd (Nat.card Y) :=
     Odd.of_dvd_nat (odd_card_oddCoreOfCentralizer a) (card_dvd_of_le inf_le_left)
   have hCY : ∀ k ∈ J, k * a = a * k → k ∈ normalizer (Y : Set G) := fun k hk hka =>
-    mem_normalizer_inf' (mem_normalizer_oddCoreOfCentralizer
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCoreOfCentralizer
       (mem_centralizer_singleton_iff.mpr hka)) (le_normalizer (hJv hk))
   have hS : ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧
       Blueprint.LieModel (J ⧸ pPrimeCore 2 J) .PSL 2 p f := ⟨p, f, hp, hp2, hf, hL⟩
   by_cases hp9 : p ^ f = 9
   · exfalso
-    obtain ⟨rfl, rfl⟩ := eq_three_and_eq_two_of_pow_eq_nine hp hp9
+    obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_nine hp hp9
     exact hYK (commutator_le_coreActionKernel_of_oddOuterInner hAb hJq hS (h9 _ hL) hYN haN ha2
       haJ hYa hYodd hCY)
   by_cases hwN : w ∈ normalizer (J : Set G)
   · exact commutator_le_coreActionKernel_of_inner hOut hAb hJq hS hYN hwN haN ha2 haJ hYa hYodd
       hCY hwY
   exfalso
-  have hwJ : conjugate J w ≠ J := fun h => hwN (mem_normalizer_of_conjugate_eq h)
+  have hwJ : conjugate J w ≠ J := fun h => hwN (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h)
   have hEv : E ≤ centralizer ({v} : Set G) := fun e he =>
     mem_centralizer_singleton_iff.mpr (hEV e he v hv).symm
   exact false_of_conjugate_ne hLB hRk hEc hexp h8 ha hvord hEv hwC (hsqV w hw) hJv hJ hJq

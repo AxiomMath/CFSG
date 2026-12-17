@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.Existence.ELevelBasic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -64,11 +65,6 @@ theorem cent2ToCbar_eq_one_iff (y : ↥(cent2 tGriess xGriess)) :
     rw [← h]
     exact orderOf_tStar
 
-theorem tGriess_ne_one' : tGriess ≠ 1 := fun h => by
-  have h2 := orderOf_tGriess
-  rw [h, orderOf_one] at h2
-  exact absurd h2 (by norm_num)
-
 theorem xGriess_comm_tGriess : xGriess * tGriess = tGriess * xGriess :=
   ((Subgroup.mem_centralizer_iff.1 xGriess_mem_centralizer_FE) tGriess
     (mem_FE.2 (Or.inr (Or.inl rfl)))).symm
@@ -92,15 +88,6 @@ theorem mem_center_of_cent2 {z : MGriess} (hz : z = tGriess ∨ z = xGriess)
   rcases hz with rfl | rfl
   · exact Subgroup.mem_centralizer_singleton_iff.1 g.2.1
   · exact Subgroup.mem_centralizer_singleton_iff.1 g.2.2
-
-theorem factorization_two_pow_mul_odd {k m : ℕ} (hm : Odd m) :
-    (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact absurd hm (by decide)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm.not_two_dvd_nat, add_zero]
 
 theorem le_sylow_of_le_center {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
     {Z : Subgroup H} (hZ : Z ≤ Subgroup.center H) (hp : IsPGroup p Z) (P : Sylow p H) :
@@ -162,7 +149,7 @@ theorem center_sylow_cent2_tGriess_xGriess
         exact Or.inr rfl
       refine ⟨⟨_, htmem⟩, ?_, ?_⟩
       · intro h
-        apply tGriess_ne_one'
+        apply tGriess_ne_one
         exact congrArg (fun w : φ.ker => (((w : ↥(T.subgroupOf H)) : ↥H) : MGriess)) h
       · intro w hw
         have hw1 : cent2ToCbar ((w : ↥(T.subgroupOf H)) : ↥H) = 1 := w.2

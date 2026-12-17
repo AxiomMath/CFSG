@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,7 +16,7 @@ theorem mem_conjOrbit {L F K : Subgroup G} :
     K ∈ conjOrbit L F ↔ ∃ f ∈ F, K = L.map (MulAut.conj f).toMonoidHom := Iff.rfl
 
 theorem self_mem_conjOrbit (L F : Subgroup G) : L ∈ conjOrbit L F :=
-  ⟨1, one_mem F, (Near.Thm210.map_conj_one L).symm⟩
+  ⟨1, one_mem F, (map_conj_one' L).symm⟩
 
 theorem conjOrbit_eq_of_mem {L F K : Subgroup G} (hK : K ∈ conjOrbit L F) :
     conjOrbit K F = conjOrbit L F := by
@@ -23,10 +24,10 @@ theorem conjOrbit_eq_of_mem {L F K : Subgroup G} (hK : K ∈ conjOrbit L F) :
   ext K'
   constructor
   · rintro ⟨g, hg, rfl⟩
-    exact ⟨g * f, mul_mem hg hf, by rw [Near.Thm210.map_conj_map_conj]⟩
+    exact ⟨g * f, mul_mem hg hf, by rw [Subgroup.map_conj_map_conj]⟩
   · rintro ⟨g, hg, rfl⟩
     refine ⟨g * f⁻¹, mul_mem hg (inv_mem hf), ?_⟩
-    rw [Near.Thm210.map_conj_map_conj, mul_assoc, inv_mul_cancel, mul_one]
+    rw [Subgroup.map_conj_map_conj, mul_assoc, inv_mul_cancel, mul_one]
 
 theorem conjOrbit_eq_or_disjoint (L L' F : Subgroup G) :
     conjOrbit L F = conjOrbit L' F ∨ Disjoint (conjOrbit L F) (conjOrbit L' F) := by

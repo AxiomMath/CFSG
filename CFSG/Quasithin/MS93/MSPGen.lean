@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.MSPRad
 public import CFSG.Quasithin.Background.JonesParshallSp4
 public import CFSG.Quasithin.Background.JonesParshallBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -259,7 +260,7 @@ theorem iSup_map_conj_eq_of {ι : Type*} {p : Submodule F (V4 F)} {h : Sp4 F}
       ⨆ i, (X₂ F).map (MulAut.conj (g i)).toMonoidHom := by
   congr 1
   funext i
-  rw [hph, map_conj_map_conj, inv_mul_cancel_right]
+  rw [hph, szz_map_conj_mul, inv_mul_cancel_right]
 
 theorem exists_four_conj_xPoint [Finite F] (hq : 2 < Nat.card F) {p : Submodule F (V4 F)}
     (hp : IsPoint p) :

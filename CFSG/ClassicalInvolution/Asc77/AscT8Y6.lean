@@ -32,10 +32,10 @@ theorem oddCoreOf_layerJoin_le_of_zt (hs : Std8 p f Ω K J S R T W z t) {K' : Su
       (normalizer_le_sigmaNorm hΩ.conjInvariant hK)
   have hgv : Subgroup.centralizer ({t} : Set G) ≤ sigmaNorm Ω K :=
     (centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hs.hJ.1 (hnt _ hs.hJ.1) hs.ht).trans
-      (normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK (mem_dComp_of_mem_omegaNbr hs.hJ))
+      (normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK (T7A.mem_dComp_of_mem_omegaNbr hs.hJ))
   have hguv : Subgroup.centralizer ({z * t} : Set G) ≤ sigmaNorm Ω K :=
     (centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hK'.1 (hnt _ hK'.1) hz').trans
-      (normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK (mem_dComp_of_mem_omegaNbr hK'))
+      (normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK (T7A.mem_dComp_of_mem_omegaNbr hK'))
   refine oddCoreOf_layerJoin_le_of_good_pair hΩ hs.hz.sq hs.ht.sq huv hs.hz.ne_one hs.ht.ne_one
     hne ?_ ?_ hgu hgv hguv
   · rw [mem_cenZ_iff]

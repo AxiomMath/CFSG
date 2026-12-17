@@ -98,7 +98,7 @@ private theorem pair_count
       rw [pow_two] at h
       rw [h]
       exact one_mem _
-  obtain ⟨t, htX, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨t, htX, htQ⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have ht2 : t * t = 1 := by
     have h := (caseA_isElemAbelian_X hfr hδ).2 t htX
     rwa [pow_two] at h
@@ -200,7 +200,7 @@ theorem caseA_not_X_end_le_Qy_one
     rwa [show b - 1 + 1 = b by omega] at h
   have : Finite ↥(caseAX (x b)) := finite_X hfr (x b)
   have : Finite ↥(caseAZ (x 1)) := finite_Z (x 1)
-  obtain ⟨u, huZ, huQ⟩ := IsConcreteLE.not_le_iff_exists.mp hx.not_le
+  obtain ⟨u, huZ, huQ⟩ := not_le_iff_exists_mem_notMem.mp hx.not_le
   have huX : u ∈ caseAX (x 1) := Z_le_X_of_mem_nbrs
     (CosetGeom.mem_nbrs_symm (path_adj x (i := 0) (by omega))) huZ
   have hu2 : u * u = 1 := by

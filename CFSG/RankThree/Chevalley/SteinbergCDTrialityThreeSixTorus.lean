@@ -176,7 +176,7 @@ theorem threeSixFrob_rootDiagUnit_eq_iff (F : L →+* L) {q : ℕ} (hF : ∀ c, 
       rw [hv, hpsi, hpow, h]
     funext i
     have := hall (Pi.single i 1)
-    rwa [rootChar_single, rootChar_single] at this
+    rwa [PartOne.KE.CTTorus.rootChar_single, PartOne.KE.CTTorus.rootChar_single] at this
 
 end Monomial
 

@@ -93,7 +93,7 @@ theorem eq_of_le_of_cqOrd_eq {L L' : Subgroup H} (hle : L ≤ L') (hLq : CFSG.Is
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hL'q hAn with htop | hcent
   · exact le_antisymm hle (Subgroup.subgroupOf_eq_top.1 htop)
   · exfalso
-    refine not_forall_commute_of_isQuasisimple hLq fun a ha b hb => ?_
+    refine GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hLq fun a ha b hb => ?_
     have h1 : (⟨a, hle ha⟩ : ↥L') ∈ L.subgroupOf L' := ha
     have := Subgroup.mem_center_iff.1 (hcent h1) ⟨b, hle hb⟩
     exact congrArg Subtype.val this.symm

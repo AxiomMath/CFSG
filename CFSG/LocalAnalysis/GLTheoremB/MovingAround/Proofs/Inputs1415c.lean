@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs1415b
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeAFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -32,7 +33,7 @@ set_option linter.unusedSectionVars false
 
 theorem openAt_of_rest (h : OpenAtRest) : Inputs1415b.OpenAt :=
   ⟨CFSG.HardMathSupport.Dickson.I271.TabCo1.co1ThreeAShape_holds
-      CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+      CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
     h.co1_3, h.co1_5, h.hn_3, h.b_3, h.b_5, h.m_3, h.m_5, h.m_7, h.m_11⟩
 
 end Holds

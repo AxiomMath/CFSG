@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -142,18 +144,6 @@ theorem eq_of_mk_eq_block (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq
     (fun x y => (commute_of_mem_statedScalars (hw x) (g y)).symm)
     (fun x y => (commute_of_mem_statedScalars (hw x) ((g y)⁻¹ * Φ (g y))).symm) B
 
-theorem trace_conj_gl (A M : GL (Fin 3) K) :
-    ((A * M * A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
-      (M : Matrix (Fin 3) (Fin 3) K).trace := by
-  rw [Units.val_mul, Units.val_mul, Matrix.trace_mul_cycle, ← Units.val_mul, inv_mul_cancel,
-    Units.val_one, Matrix.one_mul]
-
-theorem trace_frobGL (σ : K ≃+* K) (M : GL (Fin 3) K) :
-    ((frobGL σ M : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
-      σ (M : Matrix (Fin 3) (Fin 3) K).trace := by
-  rw [coe_frobGL, Matrix.trace_fin_three, Matrix.trace_fin_three]
-  simp [Matrix.map_apply, map_add]
-
 theorem trace_blockConj (hK : PiField π p f K) {h₀ : GL (Fin 3) K}
     (hh₀ : h₀ ∈ glPi π 3 (p ^ f) K) (B : slPi π 2 (p ^ f) K) :
     (((blockConj hK hh₀ B : slPi π 3 (p ^ f) K) : GL (Fin 3) K) :
@@ -171,7 +161,7 @@ theorem eq_one_of_trace (hK : PiField true p f K) {h₀ : GL (Fin 3) K}
   intro x
   have h1 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K).trace)
     (h ⟨tTwo x, tTwo_mem_slPi_true x⟩)
-  simp only [trace_conj_gl, trace_frobGL, trace_blockConj] at h1
+  simp only [trace_conj_gl, KFacts.trace_frobGL, trace_blockConj] at h1
   rw [coe_tTwo, Matrix.trace_fin_two_of] at h1
   simpa using h1
 
@@ -284,7 +274,7 @@ theorem mul_self_eq_one_of_trace (hK : PiField false p f K) (hq : ModThree false
     rw [← Units.val_pow_eq_pow_val, ← hμ', pow_orderOf_eq_one, Units.val_one]
   have h1 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K).trace)
     (h ⟨diagTwo μ, diagTwo_mem_slPi hK (fun _ => hμq)⟩)
-  simp only [trace_conj_gl, trace_frobGL, trace_blockConj] at h1
+  simp only [trace_conj_gl, KFacts.trace_frobGL, trace_blockConj] at h1
   rw [coe_diagTwo, Matrix.trace_diagonal, Fin.sum_univ_two] at h1
   simp only [Fin.isValue, cons_val_zero, cons_val_one, cons_val_fin_one, map_add, map_one,
     add_right_inj] at h1
@@ -344,7 +334,7 @@ theorem exists_inner_of_sq (hK : PiField π p f K)
     rfl
   refine ⟨A₂ ^ ((3 ^ k + 1) / 2), pow_mem (mul_mem hA (frobGL_mem_glPi hK σ hA)) _,
     fun m => ?_⟩
-  have h1 := mulAut_pow_coe hβ2 ((3 ^ k + 1) / 2) m
+  have h1 := conjAct_pow hβ2 ((3 ^ k + 1) / 2) m
   rw [mul_self_pow_eq hβ] at h1
   rw [h1, map_pow]
 

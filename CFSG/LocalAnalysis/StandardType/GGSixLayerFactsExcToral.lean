@@ -12,6 +12,8 @@ public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,11 +48,6 @@ theorem neg_mem_famKernel {F : Set (Fin τ.rank → Kˣ)} {α : Fin τ.rank → 
   rw [add_neg_cancel, rootChar_zero, hα.2 a ha, one_mul] at h
   exact h.symm
 
-theorem commute_of_mem_torusGroup
-    {x y : ModGL τ K} (hx : x ∈ torusGroup τ K) (hy : y ∈ torusGroup τ K) : x * y = y * x := by
-  obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  exact rootDiagUnit_mul_comm_of_mem_torusGroup l hy
-
 theorem commutator_torus_sup_rootSpan_le
     {S : Set (Fin τ.rank → ℤ)} (hS : ∀ α ∈ S, IsRoot τ α) :
     ⁅torusGroup τ K ⊔ rootSpan τ K S, torusGroup τ K ⊔ rootSpan τ K S⁆ ≤ rootSpan τ K S := by
@@ -68,7 +65,7 @@ theorem commutator_torus_sup_rootSpan_le
   obtain ⟨a, ha, t, ht, rfl⟩ := hdec x hx
   obtain ⟨b, hb, t', ht', rfl⟩ := hdec y hy
   have htt : t' * t⁻¹ = t⁻¹ * t' := by
-    have h := commute_of_mem_torusGroup ht' (inv_mem ht)
+    have h := RankThree.Chevalley.commute_of_mem_torusGroup ht' (inv_mem ht)
     exact h
   have e : a * t * (b * t') * (a * t)⁻¹ * (b * t')⁻¹ =
       a * (t * b * t⁻¹) * (t' * a⁻¹ * t'⁻¹) * b⁻¹ := by
@@ -78,15 +75,6 @@ theorem commutator_torus_sup_rootSpan_le
   rw [commutatorElement_def, e]
   exact mul_mem (mul_mem (mul_mem ha (hconj t ht b hb)) (hconj t' ht' _ (inv_mem ha)))
     (inv_mem hb)
-
-theorem odd_card_units [Finite K] [CharP K 2] : Odd (Nat.card Kˣ) := by
-  refine LayerFacts.odd_card_of_forall_sq_eq_one fun x hx => ?_
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hx' : ((x : K)) ^ 2 = 1 := by
-    have := congrArg (fun u : Kˣ => (u : K)) hx
-    simpa using this
-  have h : ((x : K) - 1) ^ 2 = 0 := by linear_combination hx' + (1 - (x : K)) * h2
-  exact Units.ext (by simpa [sub_eq_zero] using h)
 
 section Family
 
@@ -140,7 +128,7 @@ theorem centralizer_map_subtype_eq (F : Set (Fin τ.rank → Kˣ))
     exact Subgroup.mul_mem_sup ht hq
   · intro x hx
     have hxL : x ∈ adjointGroup τ K :=
-      (sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+      (sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (rootSpan_le_adjointGroup K _)) hx
     refine ⟨⟨x, hxL⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
@@ -178,7 +166,7 @@ theorem exists_subCoreFamily_centralizer_toral [Finite K] [CharP K 2]
   have h := (isSubCoreFamily_torus_sup_rootSpan F ht).comap (adjointGroup τ K).subtype
     (adjointGroup τ K).subtype_injective (by
       rw [Subgroup.range_subtype]
-      exact sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+      exact sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (rootSpan_le_adjointGroup K _))
   rw [← centralizer_map_subtype_eq F hstab A hA hF,
     Subgroup.comap_map_eq_self_of_injective (adjointGroup τ K).subtype_injective] at h

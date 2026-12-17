@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6MainC
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6KFacts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -16,7 +19,7 @@ theorem inf_centralizer_le_standardComponentOddCore {K : Subgroup G} (hKo : Odd 
     (K ⊓ centralizer (K : Set G)).subgroupOf (centralizer (K : Set G)) ≤
       standardComponentOddCore (centralizer (K : Set G)) := by
   set G₁ := centralizer (K : Set G)
-  refine le_standardComponentOddCore' ⟨fun n hn g => ?_⟩ ?_
+  refine RankTwoSporadic.le_standardComponentOddCore ⟨fun n hn g => ?_⟩ ?_
   · have hn' : ((n : G₁) : G) ∈ K ⊓ G₁ := mem_subgroupOf.mp hn
     have hng : ((n : G₁) : G) * g = g * n := (mem_centralizer_iff.mp g.2) n (mem_inf.mp hn').1
     have he : ((g * n * g⁻¹ : G₁) : G) = n := by
@@ -58,7 +61,7 @@ theorem gms61QuasisimpleC : GMS61QuasisimpleC := by
       intro y
       obtain ⟨w, rfl⟩ := eX'.surjective y
       rw [← map_mul, ← map_mul, (mem_center_iff.mp hz) w]
-    rw [u3_center_SL2_eq_bot, mem_bot] at h1
+    rw [center_sl_eq_bot, mem_bot] at h1
     rw [mem_bot]
     exact eX'.injective (h1.trans (map_one eX').symm)
   have heven : Even (Nat.card (rankTwoQuot X₀')) := by

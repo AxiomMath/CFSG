@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.OddSolvableUnitary.HomologySaturation
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.UnitaryPairIndexHomologyForm
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineBasic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -12,20 +13,6 @@ open Matrix Module Subgroup CFSG.LocalAnalysis.ComponentInitial CFSG.SectionRank
   CFSG.OddSolvableUnitary CFSG.BenderSuzuki.MatrixGroups CFSG.ShultStronglyClosedTI
 
 variable {f : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData 2 f K)
-
-theorem exists_add_bar_eq_one : ∃ μ : K, μ + hK.bar μ = 1 := by
-  have : CharP K 2 := hK.charP
-  obtain ⟨c, hc⟩ := hK.exists_bar_ne
-  have hd0 : c + hK.bar c ≠ 0 := by
-    intro h
-    apply hc
-    calc hK.bar c = (c + hK.bar c) + c := by
-          rw [add_comm c, add_assoc, CharTwo.add_self_eq_zero, add_zero]
-      _ = c := by rw [h, zero_add]
-  have hdbar : hK.bar (c + hK.bar c) = c + hK.bar c := by
-    rw [map_add, hK.bar_bar, add_comm]
-  refine ⟨c * (c + hK.bar c)⁻¹, ?_⟩
-  rw [map_mul, map_inv₀, hdbar, ← add_mul, mul_inv_cancel₀ hd0]
 
 @[expose] def hyperbolicVec (μ : K) : Fin 3 → Fin 3 → K :=
   ![![1, 0, μ], ![1, 0, hK.bar μ], ![0, 1, 0]]
@@ -74,7 +61,7 @@ theorem homologySubgroup_eq_map_torusHom {J : HermitianForm 3 K}
       LinearMap.GeneralLinearGroup K (Fin 3 → K)) : (Fin 3 → K) →ₗ[K] Fin 3 → K) (e i) =
         ((![a, a, b] i : Kˣ) : K) • e i := by
     intro a b i
-    rw [toLin_apply', he]
+    rw [toLin_val_apply, he]
     exact diag3_mulVec_hyperbolicVec hK a b μ i
   have hsq : ∀ c : Kˣ, c⁻¹ ^ 2 = (c * c)⁻¹ := fun c => by rw [sq, mul_inv]
   ext g
@@ -109,7 +96,7 @@ theorem specialSubgroupEquiv_eq_smul_one {J : HermitianForm 3 K}
     ((specialSubgroupEquiv hK hJbar g : LinearMap.GeneralLinearGroup K (Fin 3 → K)) :
       (Fin 3 → K) →ₗ[K] Fin 3 → K) = c • 1 := by
   refine LinearMap.ext fun x => ?_
-  rw [coe_specialSubgroupEquiv, toLin_apply', hg, LinearMap.smul_apply, one_apply_eq_self]
+  rw [coe_specialSubgroupEquiv, toLin_val_apply, hg, LinearMap.smul_apply, one_apply_eq_self]
   ext i
   simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
 

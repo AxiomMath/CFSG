@@ -182,7 +182,7 @@ theorem c3_fix_block (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng 
       fun x hx => hνP hx)).trans hRS4
   have hle : fixW D.mod S5Syl ≤ fixW D.mod (((stab δ ⊓ stab ν).subgroupOf (stab δ)).map D.θ) := by
     rw [D.shape2.fix_S4]
-    exact fixW_antitone D.mod hνS4
+    exact F53Push.fixW_anti D.mod hνS4
   obtain ⟨g, hgδ, hgν⟩ := stab_transitive_on_nbrs hμ hν
   have hAνeq := C3b.stab_inf_eq_conjSub hgδ hgν
   set gg : ↥(stab δ) := ⟨(g : G), hgδ⟩ with hgg

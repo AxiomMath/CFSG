@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -31,7 +33,7 @@ theorem cell87_of_factsS {F : (Y : Type) → [Group Y] → Prop}
   have hzb2 := hd.z2
   set zb : Sec H₀ H₁ := zSec z H₀ hz H₁ with hzb
   set K : Subgroup (Sec H₀ H₁) := layer (Sec H₀ H₁) with hK
-  have hKn : K.Normal := layer_normal
+  have hKn : K.Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have hq : IsQuasisimple ↥K := hd.quasi
   have hZ2 : IsPGroup 2 ↥(center ↥K) := by rw [hd.Zcore]; exact CFSG.pCore_isPGroup
   have hZ : center ↥K = ⊥ := hF.mult ↥K hq hZ2 hFK
@@ -101,7 +103,7 @@ theorem cell87_of_factsS {F : (Y : Type) → [Group Y] → Prop}
     exact hodd W hWle hWn (odd_card_of_isPGroup_odd_prime hsig.A.odd hWp)
   ·
     have := hTs
-    have hperf : Group.IsPerfect ↥T := isPerfect_of_simple_nonab hTn
+    have hperf : Group.IsPerfect ↥T := isPerfect_of_simple hTn
     have hTfix : ∀ s ∈ T, α s = s := fun s hs => hTle hs
     have hCS := centSection_of_fixed_perfect (zb := zb) (π := MonoidHom.id ↥K) Function.surjective_id
       (by rw [MonoidHom.ker_id]; exact bot_le) (α := α) (fun x => rfl) T hTfix (T := ↥T) (MonoidHom.id ↥T)

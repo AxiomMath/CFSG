@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIU3OddTools
 import CFSG.Open.StatedCenterThree
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryThreeSylow
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -11,11 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec18
 open Matrix CFSG.LieType.Steinberg CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K] {p f : ℕ}
-
-theorem entry_of_mul_diagonal_u3odd189 {Y : Matrix (Fin 3) (Fin 3) K} {d d' : Fin 3 → K}
-    (h : Y * diagonal d = diagonal d' * Y) (a b : Fin 3) : Y a b * d b = d' a * Y a b := by
-  have := congrFun (congrFun h a) b
-  rwa [mul_diagonal, diagonal_mul] at this
 
 theorem entry_of_mul_diagonal_swap_u3odd189 {Y : Matrix (Fin 3) (Fin 3) K} {d d' : Fin 3 → K}
     (h : Y * diagonal d = diagonal d' * !![0, 1, 0; 1, 0, 0; 0, 0, -1] * Y) :
@@ -99,7 +97,7 @@ theorem eq_one_of_mem_normalizer_wr_u3odd189 (hK : UnitaryFieldData p f K) (hp2 
       apply hl2
       calc (l : K) ^ 2 = (l : K) * (l : K)⁻¹ := by rw [sq, ← h]
         _ = 1 := mul_inv_cancel₀ hl0
-    exact injective_vec_three_u3odd189 hl1 hlinvl (Ne.symm hlinv1)
+    exact vec3_injective hl1 hlinvl (Ne.symm hlinv1)
   obtain ⟨z, hzdef⟩ : ∃ z, z = u ^ m * v ^ m := ⟨_, rfl⟩
   have hzW : z ∈ W := by
     rw [hzdef]
@@ -160,7 +158,7 @@ theorem eq_one_of_mem_normalizer_wr_u3odd189 (hK : UnitaryFieldData p f K) (hp2 
       have := congrArg (fun g : SUgram hK.bar (1 : Matrix (Fin 3) (Fin 3) K) =>
         ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) (ht_comm τ hτW)
       simpa only [mat_mul, hS, ← hTdef] using this
-    have hTd := CFSG.Open.StatedCenterThree.eq_diagonal_of_commute hdu_inj hTU
+    have hTd := eq_diagonal_of_mul_diagonal_eq hdu_inj hTU
     have hoff : ∀ a b : Fin 3, a ≠ b → T a b = 0 := fun a b hab => by
       rw [hTd, diagonal_apply_ne _ hab]
     have hT01' := hoff 0 1 (by decide)
@@ -220,7 +218,7 @@ theorem eq_one_of_mem_normalizer_wr_u3odd189 (hK : UnitaryFieldData p f K) (hp2 
     simpa only [mat_mul, hZ, ← hYdef] using this
   have hzero : ∀ a b : Fin 3, ![(-1 : K), -1, 1] a ≠ ![(-1 : K), -1, 1] b → Y a b = 0 := by
     intro a b hab
-    have := entry_of_mul_diagonal_u3odd189 hYZ a b
+    have := l3bf_diag_entry hYZ a b
     have h0 : Y a b * (![(-1 : K), -1, 1] b - ![(-1 : K), -1, 1] a) = 0 := by
       rw [mul_sub, this]
       ring
@@ -258,10 +256,10 @@ theorem eq_one_of_mem_normalizer_wr_u3odd189 (hK : UnitaryFieldData p f K) (hp2 
     interval_cases e
     ·
       rw [pow_zero, Subgroup.coe_one, Units.val_one, Matrix.mul_one] at hyu
-      have e00 := entry_of_mul_diagonal_u3odd189 hyu 0 0
-      have e01 := entry_of_mul_diagonal_u3odd189 hyu 0 1
-      have e10 := entry_of_mul_diagonal_u3odd189 hyu 1 0
-      have e11 := entry_of_mul_diagonal_u3odd189 hyu 1 1
+      have e00 := l3bf_diag_entry hyu 0 0
+      have e01 := l3bf_diag_entry hyu 0 1
+      have e10 := l3bf_diag_entry hyu 1 0
+      have e11 := l3bf_diag_entry hyu 1 1
       simp only [hdu, Matrix.cons_val_zero, Matrix.cons_val_one, mul_one] at e00 e01 e10 e11
       have hl1' : (l : K) - 1 ≠ 0 := sub_ne_zero.2 hl1
       have h0 : Y 0 0 * Y 0 1 = 0 := by

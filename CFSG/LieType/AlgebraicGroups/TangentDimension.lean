@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.AlgebraicGroups.SmoothTangentOpen
 public import Mathlib.FieldTheory.TranscendentalSeparable
 public import Mathlib.RingTheory.TensorProduct.IsBaseChangeFree
+import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
 
 public noncomputable section
 

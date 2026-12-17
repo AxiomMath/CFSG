@@ -15,15 +15,6 @@ private theorem sl23_invol_eq_of_ne_one (x y : SL23) (hx : x * x = 1) (hy : y * 
     (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y :=
   (by decide : ∀ x y : SL23, x * x = 1 → y * y = 1 → x ≠ 1 → y ≠ 1 → x = y) x y hx hy hx1 hy1
 
-private theorem sl23_exists_conj_not_comm (x : SL23) (hx : x ^ 4 = 1) (hx2 : x * x ≠ 1) :
-    ∃ g : SL23, (g * x * g⁻¹) * x ≠ x * (g * x * g⁻¹) :=
-  (by decide : ∀ x : SL23, x ^ 4 = 1 → x * x ≠ 1 →
-    ∃ g : SL23, (g * x * g⁻¹) * x ≠ x * (g * x * g⁻¹)) x hx hx2
-
-private theorem twoCoreIn_le' (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
 theorem sec10KS_Qi_center [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCentZ5) {t : G}
     {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G} (hpsp : IsPSp43 L)
     (hctx : Sec10Ctx G t L S z K1 K2) :
@@ -95,16 +86,16 @@ theorem sec10KS_Q_center [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCe
   have hsup := sec10KS_twoCore_sup hP5 hC5 hpsp hctx
   have hcomm : ∀ a ∈ twoCoreIn K1, ∀ b ∈ twoCoreIn K2, a * b = b * a := by
     intro a ha b hb
-    exact sec10Z_comm hP5 hpsp hctx a (twoCoreIn_le' K1 ha) b (twoCoreIn_le' K2 hb)
+    exact sec10Z_comm hP5 hpsp hctx a (twoCoreIn_le K1 ha) b (twoCoreIn_le K2 hb)
   have hc' : c ∈ twoCoreIn K1 ⊔ twoCoreIn K2 := by rwa [← hsup]
-  obtain ⟨a1, ha1, a2, ha2, hc_eq⟩ := exists_mul_of_mem_sup_of_commute hcomm hc'
+  obtain ⟨a1, ha1, a2, ha2, hc_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hc'
   have hq1 : a1 ∈ zpowers z := by
     refine sec10KS_Qi_center hP5 hC5 hpsp hctx a1 ha1 ?_
     intro b hb
     have hbQ : b ∈ secQ K1 K2 := by rw [hsup]; exact Subgroup.mem_sup_left hb
     have hcb : c * b = b * c := hcentralc b hbQ
     have hba2 : b * a2 = a2 * b :=
-      sec10Z_comm hP5 hpsp hctx b (twoCoreIn_le' K1 hb) a2 (twoCoreIn_le' K2 ha2)
+      sec10Z_comm hP5 hpsp hctx b (twoCoreIn_le K1 hb) a2 (twoCoreIn_le K2 ha2)
     have key : a1 * b * a2 = b * a1 * a2 := by
       calc a1 * b * a2 = a1 * (b * a2) := by group
         _ = a1 * (a2 * b) := by rw [hba2]
@@ -120,7 +111,7 @@ theorem sec10KS_Q_center [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCe
     have hbQ : b ∈ secQ K1 K2 := by rw [hsup]; exact Subgroup.mem_sup_right hb
     have hcb : c * b = b * c := hcentralc b hbQ
     have hba1 : b * a1 = a1 * b :=
-      (sec10Z_comm hP5 hpsp hctx a1 (twoCoreIn_le' K1 ha1) b (twoCoreIn_le' K2 hb)).symm
+      (sec10Z_comm hP5 hpsp hctx a1 (twoCoreIn_le K1 ha1) b (twoCoreIn_le K2 hb)).symm
     have key : a1 * (a2 * b) = a1 * (b * a2) := by
       calc a1 * (a2 * b) = (a1 * a2) * b := by group
         _ = c * b := by rw [← hc_eq]

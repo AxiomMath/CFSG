@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.HeisAux.Field
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Wrapper
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,10 +53,10 @@ theorem heisP {K : Type} [Field K] [Finite K] (hK : Nat.card K = 64)
         _ = (H⁻¹ * g' * H) * (H⁻¹ * g * H) := h1
         _ = H⁻¹ * (g' * g) * H := by group
     exact mul_left_cancel (mul_right_cancel h2)
-  have hel' : IsElemAbelian 3 A' := isElemAbelian_map _ hAel
+  have hel' : IsElemAbelian 3 A' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hAel
   have hcard' : Nat.card A' = 27 := by
     rw [hA', Subgroup.card_map_of_injective (MulAut.conj τ).injective, hA27]
-  have := charP_two_of_card hK
+  have := charP_two_of_card_sixtyfour hK
   exact GenP_of_conj τ A (heis_gen_of_field hK hc3 hel' hcard' hf' hL')
 
 end Heis
@@ -65,7 +66,7 @@ theorem l364Rank3Heis_holds : L364Rank3Heis := by
   set Φ : MulAut Y →* MulAut (projectiveSL 3 K) :=
     (MulAut.congr ε).toMonoidHom.comp (centerDescend Y) with hΦ
   have hinjΦ : Function.Injective Φ := phi_injective hY ε
-  have hAel' : IsElemAbelian 3 (A.map Φ) := isElemAbelian_map Φ hA
+  have hAel' : IsElemAbelian 3 (A.map Φ) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map Φ hA
   have hcard' : Nat.card (A.map Φ) = 27 := by
     rw [Subgroup.card_map_of_injective hinjΦ, h27]
   have hb : ∃ b ∈ A.map Φ, b ∉ linearAutGroup 3 K := by
@@ -78,7 +79,7 @@ theorem l364Rank3Heis_holds : L364Rank3Heis := by
     rw [Subgroup.map_map]
     exact hGen
   have hcen : IsPGroup 3 (Subgroup.center Y) :=
-    CFSG.LocalAnalysis.GLTheoremB.isPGroup_center Nat.prime_three hcore
+    Lemma55Ns.t4_isPGroup_center Nat.prime_three hcore
   have hinj : Function.Injective (centerDescend Y) := by
     intro a b hab
     apply hinjΦ

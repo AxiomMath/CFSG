@@ -7,6 +7,10 @@ public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Construct
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Lower
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.AltUpper
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -41,18 +45,11 @@ theorem localTwoBalanceAltLow_of_three_five (h3 : LocalTwoBalanceAltThree)
   · exact h3 G hG X hX B hBX hB hrank h2 L hL n hn
   · exact h5 G hG X hX B hBX hB hrank h2 L hL n hn
 
-theorem i1910_two_mul_add_one_le_pow {p : ℕ} (hp : 3 ≤ p) (a : ℕ) : 2 * a + 1 ≤ p ^ a := by
-  induction a with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    nlinarith
-
 theorem i1910_arith_contra_five {p n β q a : ℕ} (hp : p = 5) (h1 : p ^ 2 ≤ n)
     (h2 : p ^ 2 * β ≤ 2 * n + p ^ 2) (hq : q = (n - 4) / p) (h4 : q * p ^ a ≤ a + β) :
     False := by
   subst hp
-  have hpa := i1910_two_mul_add_one_le_pow (by norm_num : 3 ≤ 5) a
+  have hpa := two_mul_add_one_le_pow (by norm_num : 3 ≤ 5) a
   have hq1 : 5 * q ≤ n - 4 := by rw [hq]; exact Nat.mul_div_le _ _
   have hq2 : n - 4 < 5 * (q + 1) := by
     rw [hq]
@@ -64,33 +61,14 @@ theorem i1910_arith_contra_five {p n β q a : ℕ} (hp : p = 5) (h1 : p ^ 2 ≤ 
   have h6 : q * (2 * a + 1) ≤ q * 5 ^ a := Nat.mul_le_mul_left q hpa
   nlinarith
 
-theorem i1910_conj_injective_alternatingGroup_six :
-    Function.Injective
-      (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have := congrArg (fun e : MulAut (alternatingGroup (Fin 6)) => e h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc h * g = g * h * g⁻¹ * g := by rw [this]
-      _ = g * h := by group
-  rw [alternatingGroup.center_eq_bot (by simp)] at hc
-  exact hc
-
-theorem i1910_card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem i1910_dvd_card_mulAut_alternatingGroup_six :
     360 ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := by
   obtain ⟨hfin, -⟩ := finite_and_card_mulAut_alternatingGroup_six_le
   have h := Subgroup.card_subgroup_dvd_card
     (MonoidHom.range (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))))
   rwa [← Nat.card_congr
-      (MonoidHom.ofInjective i1910_conj_injective_alternatingGroup_six).toEquiv,
-    i1910_card_alternatingGroup_six] at h
+      (MonoidHom.ofInjective ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective).toEquiv,
+    ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
 
 theorem i1910_no_elemAbelian_square_alt_six_five {p : ℕ} (hp : p.Prime) (hp5 : p = 5)
     (D : Subgroup (MulAut (alternatingGroup (Fin 6)))) :

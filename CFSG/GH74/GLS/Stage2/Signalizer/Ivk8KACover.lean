@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAGen2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,48 +52,6 @@ theorem ka_cover_mem_normalizer (π : S →* P) (hker : ∀ z ∈ π.ker, ∀ g 
     have := ka_conj_mem_kaFix θ hθg' hc' hh
     simpa [mul_assoc] using this
 
-theorem ka_map_mem_normalizer (π : S →* P) {H : Subgroup S} {g : S}
-    (hg : g ∈ normalizer (H : Set S)) : π g ∈ normalizer ((H.map π : Subgroup P) : Set P) := by
-  have hg1 := Subgroup.mem_normalizer_iff.mp hg
-  have hg2 := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg)
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨g * h * g⁻¹, (hg1 h).mp hh, by rw [map_mul, map_mul, map_inv]⟩
-  · rintro ⟨h', hh', hy⟩
-    refine ⟨g⁻¹ * h' * g, ?_, ?_⟩
-    · have := (hg2 h').mp hh'
-      simpa using this
-    · rw [map_mul, map_mul, map_inv, hy]
-      group
-
-theorem ka_normalizer_commutator {H : Subgroup S} {g : S} (hg : g ∈ normalizer (H : Set S)) :
-    g ∈ normalizer ((⁅H, H⁆ : Subgroup S) : Set S) := by
-  have hone : ∀ {g : S}, g ∈ normalizer (H : Set S) →
-      ∀ k ∈ (⁅H, H⁆ : Subgroup S), g * k * g⁻¹ ∈ (⁅H, H⁆ : Subgroup S) := by
-    intro g hg
-    have hg1 := Subgroup.mem_normalizer_iff.mp hg
-    have hle : (⁅H, H⁆ : Subgroup S) ≤ (⁅H, H⁆ : Subgroup S).comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      show (MulAut.conj g).toMonoidHom ⁅a, b⁆ ∈ (⁅H, H⁆ : Subgroup S)
-      have h1 : (MulAut.conj g).toMonoidHom ⁅a, b⁆ =
-          ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-        simp [MulAut.conj_apply, commutatorElement_def]
-        group
-      rw [h1]
-      exact Subgroup.commutator_mem_commutator ((hg1 a).mp ha) ((hg1 b).mp hb)
-    intro k hk
-    exact hle hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · exact hone hg k
-  · intro hk
-    have := hone (Subgroup.inv_mem _ hg) _ hk
-    simpa [mul_assoc] using this
-
 theorem ka_cover_normalizer_of (π : S →* P) (hπ : Function.Surjective π)
     (hker : ∀ z ∈ π.ker, ∀ g : S, g * z = z * g) (θ : S →* S) {α : MulAut P}
     (hθα : ∀ g, α (π g) = π (θ g)) {L : Subgroup S}
@@ -106,10 +66,6 @@ theorem ka_cover_map_le (π : S →* P) (θ : S →* S) {α : MulAut P}
     L.map π ≤ fixSub α := by
   rintro _ ⟨l, hl, rfl⟩
   rw [mem_fixSub, hθα, mem_kaFix.mp (hLθ hl)]
-
-theorem ka_cover_map_perfect (π : S →* P) {L : Subgroup S} (hL : ⁅L, L⁆ = L) :
-    ⁅L.map π, L.map π⁆ = L.map π := by
-  rw [← Subgroup.map_commutator, hL]
 
 theorem ka_cover_central (π : S →* P) [Finite P] {L : Subgroup S} (hLq : CFSG.IsQuasisimple ↥L) :
     ∀ p : ℕ, p.Prime → p ≠ 2 → ∀ M : Subgroup P, M ≤ L.map π → IsPGroup p ↥M →
@@ -128,7 +84,7 @@ theorem ka_all_of_cover [Finite P] (hinj : Function.Injective (MulAut.conj : P �
     (hLθ : L ≤ kaFix θ) (hLperf : ⁅L, L⁆ = L)
     (hLn : ∀ g ∈ normalizer (kaFix θ : Set S), g ∈ normalizer (L : Set S))
     (hLq : CFSG.IsQuasisimple ↥L) (hrig : KARigidComm α (L.map π)) : KAAll α :=
-  ka_all_of_normal_comm hinj (L.map π) (ka_cover_map_le π θ hθα hLθ) (ka_cover_map_perfect π hLperf)
+  ka_all_of_normal_comm hinj (L.map π) (ka_cover_map_le π θ hθα hLθ) (ka_orth_perfect_map π hLperf)
     (ka_cover_normalizer_of π hπ hker θ hθα hLn) (ka_cover_central π hLq) hrig
 
 end Cover

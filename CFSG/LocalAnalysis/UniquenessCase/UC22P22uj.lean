@@ -41,7 +41,7 @@ theorem uc22p22u_exists_lift {M : Subgroup G} {r : ℕ} (hr : r.Prime) (hr2 : r 
   set Y : Subgroup G := barPreimage M D with hY
   set P : Subgroup G := (S : Subgroup ↥Y).map Y.subtype with hPdef
   have hPsyl : CFSG.ABGLocalTools.IsSylowOf r P Y := ⟨S, rfl⟩
-  have hYM : Y ≤ M := uc22p21c_barPreimage_le M D
+  have hYM : Y ≤ M := PartTwo.s13_barPreimage_le M D
   refine ⟨P, hPsyl, ?_, ?_⟩
   ·
     apply le_antisymm
@@ -67,7 +67,7 @@ theorem uc22p22u_exists_lift {M : Subgroup G} {r : ℕ} (hr : r.Prime) (hr2 : r 
       exact uc22p21c_mem_barImage.2 ⟨Subgroup.inclusion hYM s, ⟨s, hs, rfl⟩, congrArg Subtype.val hsq⟩
   ·
     exact disjoint_iff.1 (IsPGroup.disjoint_of_ne r 2 hr2 P (pCoreOf 2 M) hPsyl.isPGroup
-      (uc22p21c_isPGroup_pCoreOf M))
+      (Quasithin.H13.I1277.pcore_isPGroup M))
 
 omit [Finite G] in
 theorem uc22p22u_lift_props {M P : Subgroup G} {D : Subgroup (Bar2 M)} {r : ℕ} (hbar : barImage M P = D)
@@ -124,12 +124,12 @@ theorem uc22p22u_pRank_le_normalizer_sylow {p r : ℕ} (hp : p.Prime) (hr : r.Pr
     (hpY : ¬ p ∣ Nat.card ↥Y) : CFSG.Open.pRank p M ≤ CFSG.Open.pRank p (M ⊓ normalizer (P : Set G)) := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact r.Prime := ⟨hr⟩
-  have hFr := uc22p22t_frattini_sup hYM hYn hP
+  have hFr := RankThreeUC.AGL81C.frattini_le_sup_normalizer hYM hYn hP
   set N : Subgroup G := M ⊓ normalizer (P : Set G) with hN
   have hNM : N ≤ M := inf_le_left
   have hMeq : Y ⊔ N = M := le_antisymm (sup_le hYM hNM) hFr
   obtain ⟨T, hT⟩ := CFSG.ABGLocalTools.exists_isSylowOf p N
-  have hprod := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' (hNM.trans hYn)
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (hNM.trans hYn)
   rw [sup_comm, hMeq] at hprod
   have hY0 : (Nat.card ↥Y).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hpY
   have hI0 : (Nat.card ↥(N ⊓ Y)).factorization p = 0 := by
@@ -138,7 +138,7 @@ theorem uc22p22u_pRank_le_normalizer_sylow {p r : ℕ} (hp : p.Prime) (hr : r.Pr
   have hfac := congrArg (fun n => n.factorization p) hprod
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
     Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hfac
-  simp only [Finsupp.add_apply, hY0, hI0, add_zero] at hfac
+  simp only [add_apply, hY0, hI0, add_zero] at hfac
   have hTM : CFSG.ABGLocalTools.IsSylowOf p T M := by
     refine CFSG.ABGLocalTools.isSylowOf_of_card (hT.le.trans hNM) ?_
     rw [hT.card_eq, hfac]

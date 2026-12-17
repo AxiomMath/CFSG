@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Poi
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64VectorStabilizer
 import CFSG.GroupTheory.PCore.Transport
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public noncomputable section
 
@@ -20,19 +22,10 @@ section PCore
 
 variable {X : Type*} [Group X]
 
-theorem pCoreOf_le (p : ℕ) (Y : Subgroup X) : CFSG.Assembly.pCoreOf p Y ≤ Y :=
-  CFSG.openPCoreOf_le p Y
-
 theorem isPGroup_pCoreOf (p : ℕ) [Fact p.Prime] (Y : Subgroup X) :
     IsPGroup p (CFSG.Assembly.pCoreOf p Y) := by
   rw [CFSG.Assembly.pCoreOf]
   exact CFSG.pCore_isPGroup.map _
-
-theorem conj_mem_pCoreOf (p : ℕ) {Y : Subgroup X} {y x : X} (hy : y ∈ Y)
-    (hx : x ∈ CFSG.Assembly.pCoreOf p Y) : y * x * y⁻¹ ∈ CFSG.Assembly.pCoreOf p Y := by
-  rw [CFSG.Assembly.pCoreOf] at hx ⊢
-  obtain ⟨x', hx', rfl⟩ := hx
-  exact ⟨⟨y, hy⟩ * x' * ⟨y, hy⟩⁻¹, CFSG.pCore_normal.conj_mem _ hx' _, rfl⟩
 
 theorem le_pCoreOf (p : ℕ) {Y K : Subgroup X} (hKY : K ≤ Y)
     (hn : ∀ y ∈ Y, ∀ k ∈ K, y * k * y⁻¹ ∈ K) (hp : IsPGroup p K) :
@@ -326,7 +319,7 @@ theorem exists_mem_inf_conj_eq [Finite G] {D₁ D₂ : Subgroup G} {ν₁ : G �
       group
     rw [h]
     exact mul_mem (hBD₁ hb') hd
-  · exact mul_mem (inv_mem (hRD₂ (mem_sup_left hℓA))) hu
+  · exact mul_mem (inv_mem (hRD₂ (Subgroup.mem_sup_left hℓA))) hu
   · have hℓz : ptLevi he hb φ s * z = z * ptLevi he hb φ s := ptLevi_mul_z he hb φ hzC s
     calc ((ptLevi he hb φ s)⁻¹ * u)⁻¹ * z * ((ptLevi he hb φ s)⁻¹ * u) =
         u⁻¹ * (ptLevi he hb φ s * z * (ptLevi he hb φ s)⁻¹) * u := by group
@@ -366,7 +359,7 @@ include he hnd hzC in
 theorem radSub_le_normalizer_ptSub :
     radSub φ z e ≤ normalizer ((ptSub φ z hb e : Subgroup G) : Set G) := by
   obtain ⟨-, -, -, -, hAN, -⟩ := ptA_facts he hb hnd φ
-  refine sup_le (fun a ha => ?_) (fun _ ht => le_normalizer (mem_sup_right ht))
+  refine sup_le (fun a ha => ?_) (fun _ ht => le_normalizer (Subgroup.mem_sup_right ht))
   obtain ⟨haL, haP⟩ := mem_pullSub.1 ha
   have haV : a ∈ pullSub φ (vecStabilizer b (e (Sum.inl 0))) := mem_pullSub.2 ⟨haL, by
     rw [mem_vecStabilizer]
@@ -433,7 +426,7 @@ theorem mem_normalizer_ptSub_iff_sigma (n : 𝒩₂₀) :
     rw [hsup]
     exact (mem_inf.1 n.2).2
   obtain ⟨l, hl, t, ht, hlt⟩ := (mem_sup_of_le_centralizer (zpowers_le_centralizer hzC)).1 hnH
-  have htR : t ∈ radSub φ z e := mem_sup_right ht
+  have htR : t ∈ radSub φ z e := Subgroup.mem_sup_right ht
   have htN : t ∈ 𝒩₂₀ := mem_inf.2 ⟨le_normalizer htR,
     radSub_le_centralizer φ hsup htR⟩
   have hlN : l ∈ 𝒩₂₀ := by
@@ -442,7 +435,7 @@ theorem mem_normalizer_ptSub_iff_sigma (n : 𝒩₂₀) :
   have hσn : σ n = σ ⟨l, hlN⟩ := by
     have h1 : n = ⟨l, hlN⟩ * ⟨t, htN⟩ := Subtype.ext hlt.symm
     rw [h1, map_mul, sigma_eq_one_of_mem φ σ hσker ⟨t, htN⟩ htR, mul_one]
-  have htB : t ∈ ptSub φ z hb e := mem_sup_right ht
+  have htB : t ∈ ptSub φ z hb e := Subgroup.mem_sup_right ht
   have hN1 : (n : G) ∈ normalizer ((ptSub φ z hb e : Subgroup G) : Set G) ↔
       l ∈ normalizer ((ptSub φ z hb e : Subgroup G) : Set G) := by
     rw [← hlt]
@@ -499,8 +492,8 @@ theorem sigma_mem_lagrangianT0 (n : 𝒩₂₀) (hn : (n : G) ∈ ptSub φ z hb 
       pullSub φ (pointRadical b hb (e (Sum.inl 0)) (e (Sum.inr 0))) ⊔ radSub φ z e := by
     rw [ptSub, sup_assoc, sup_eq_right.2 (le_sup_right : zpowers z ≤ radSub φ z e)]
   have hAN : pullSub φ (pointRadical b hb (e (Sum.inl 0)) (e (Sum.inr 0))) ≤ 𝒩₂₀ :=
-    fun a ha => mem_inf.2 ⟨ptSub_le_normalizer_radSub he hb φ hzC hz (mem_sup_left ha),
-      ptSub_le_centralizer he hb hnd φ hsup (mem_sup_left ha)⟩
+    fun a ha => mem_inf.2 ⟨ptSub_le_normalizer_radSub he hb φ hzC hz (Subgroup.mem_sup_left ha),
+      ptSub_le_centralizer he hb hnd φ hsup (Subgroup.mem_sup_left ha)⟩
   have hRN : radSub φ z e ≤ 𝒩₂₀ :=
     fun r hr => mem_inf.2 ⟨le_normalizer hr, radSub_le_centralizer φ hsup hr⟩
   have hle : (ptSub φ z hb e ⊔ radSub φ z e).subgroupOf 𝒩₂₀ ≤ lagrangianT0.comap σ := by
@@ -664,7 +657,7 @@ theorem degree64_intersections [Finite G] {D₁ D₂ : Subgroup G} {ν₁ : G �
   have hYc : Nat.card (𝒩₁ ⊓ 𝒩₂ : Subgroup G) = 24576 := by
     rw [card_eq_card_conjClass_mul _ z, hYconj, card_smul_set, SetLike.coe_sort_coe, hJ,
       card_normalizer_inf_centralizer he hb hnd φ hzC hsup hinf hz σ hσcol hσker hσsurj]
-  have hPY := pCoreOf_le 2 (𝒩₁ ⊓ 𝒩₂)
+  have hPY := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (𝒩₁ ⊓ 𝒩₂)
   have hKP : D₁ ⊓ D₂ ≤ CFSG.Assembly.pCoreOf 2 (𝒩₁ ⊓ 𝒩₂) := by
     refine le_pCoreOf 2 hKY (fun y hy k hk => mem_inf.2 ⟨hD₁n y (mem_inf.1 hy).1 k (mem_inf.1 hk).1,
       hD₂n y (mem_inf.1 hy).2 k (mem_inf.1 hk).2⟩) (IsPGroup.of_card (n := 7) ?_)
@@ -686,7 +679,7 @@ theorem degree64_intersections [Finite G] {D₁ D₂ : Subgroup G} {ν₁ : G �
   have hPH : CFSG.Assembly.pCoreOf 2 (𝒩₁ ⊓ 𝒩₂) ⊓ centralizer ({z} : Set G) =
       ptSub φ z hb e ⊔ radSub φ z e := by
     refine le_antisymm (le_ptSub_sup_radSub_of_normal he hb hnd φ hzC hsup hinf hz σ hσcol hσker
-      hσsurj (inf_le_inf_right _ hPY) (fun y hy p hp => mem_inf.2 ⟨conj_mem_pCoreOf 2
+      hσsurj (inf_le_inf_right _ hPY) (fun y hy p hp => mem_inf.2 ⟨LinearAlgebra.RootGroupSL.pCoreOf_conj_mem 2
         (mem_inf.1 hy).1 (mem_inf.1 hp).1, mul_mem (mul_mem (mem_inf.1 hy).2 (mem_inf.1 hp).2)
           (inv_mem (mem_inf.1 hy).2)⟩) ((isPGroup_pCoreOf 2 _).to_le inf_le_left))
       (le_inf hXP hXH)

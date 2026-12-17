@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148WL3CentConfig
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,16 +10,13 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148W
 open CFSG CFSG.RankThree.PartTwo.Sec4 Matrix CFSG.Assembly.LowTwoRank
 open CFSG.Assembly.RankThreeEven (projImage)
 
-theorem finite_mulAut (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun β : MulAut G => (β : G → G)) fun _ _ h => MulEquiv.ext (congrFun h)
-
 @[expose] def mapsToSub {G : Type*} [Group G] [Finite G] (W : Subgroup G) :
     Subgroup (MulAut G) where
   carrier := {β | ∀ w ∈ W, β w ∈ W}
   mul_mem' {a b} ha hb w hw := ha _ (hb w hw)
   one_mem' w hw := hw
   inv_mem' {a} ha := by
-    have := finite_mulAut G
+    have := finite_mulAut_of_finite G
     have hpow : ∀ n : ℕ, ∀ w ∈ W, (a ^ n) w ∈ W := by
       intro n
       induction n with
@@ -51,7 +49,7 @@ theorem CentConfig.mem_sup (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (h
     (hγR : γ ∈ Subgroup.closure (Set.range α)) (hγo : ∀ u, γ ≠ MulAut.conj u) (x : ι) :
     α x ∈ Subgroup.zpowers (MulAut.conj e₀) ⊔ Subgroup.zpowers γ := by
   have := finite_projImage hK
-  have := finite_mulAut (projImage (slPi π 3 (p ^ f) K))
+  have := finite_mulAut_of_finite (projImage (slPi π 3 (p ^ f) K))
   set R := Subgroup.closure (Set.range α) with hR
   set H := Subgroup.zpowers (MulAut.conj e₀) ⊔ Subgroup.zpowers γ with hH
   have hconjR : MulAut.conj e₀ ∈ R := by

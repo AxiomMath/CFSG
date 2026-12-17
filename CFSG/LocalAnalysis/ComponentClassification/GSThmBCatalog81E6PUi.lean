@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PUt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagUe
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagUc
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PLc
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -50,7 +52,7 @@ theorem not_dvd_SU3 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
   have h3 : q ^ 3 + 1 ≠ 0 := by positivity
   have hq0 : q ^ 3 ≠ 0 := pow_ne_zero 3 (by omega)
   have hvq : multiplicity 2 q = 0 := by
-    simpa only [Nat.padicValNat_def] using v2_odd hq
+    simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd hq
   have hv1 : multiplicity 2 (q ^ 3) = 0 := by
     rw [Nat.multiplicity_pow (p := 2), hvq, mul_zero]
   have hv3 : multiplicity 2 (q ^ 3 + 1) = multiplicity 2 (q + 1) := by
@@ -66,7 +68,7 @@ theorem not_dvd_SU3 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
   rw [hv] at hle
   have hsplit : multiplicity 2 (q ^ 2 - 1) =
       multiplicity 2 (q - 1) + multiplicity 2 (q + 1) := by
-    simpa only [Nat.padicValNat_def] using v2_sq_sub_one_split hq3
+    simpa only [Nat.padicValNat_def] using v2_sq_sub hq3
   have h1 : 1 ≤ multiplicity 2 (q - 1) := by
     obtain ⟨k, rfl⟩ := hq
     exact one_le_multiplicity_of_dvd (by omega) ⟨k, by omega⟩
@@ -84,7 +86,7 @@ theorem not_dvd_SL2_sq {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     omega
   have hq0 : q ^ 2 ≠ 0 := pow_ne_zero 2 (by omega)
   have hvq : multiplicity 2 q = 0 := by
-    simpa only [Nat.padicValNat_def] using v2_odd hq
+    simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd hq
   have hv2 : multiplicity 2 (q ^ 2) = 0 := by
     rw [Nat.multiplicity_pow (p := 2), hvq, mul_zero]
   have hv4 : multiplicity 2 (q ^ 4 - 1) = multiplicity 2 (q ^ 2 - 1) + 1 := by

@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscData
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinFrameTgtLift
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinFrameVertex
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPfCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -108,30 +111,21 @@ structure StarFrame (Ω : Set (Subgroup Y)) (t : Y) (K K' K₃ K₄ : Subgroup Y
   t1 : a₁ * a₂ * a₃ * a₄ ≠ 1
   tt : a₁ * a₂ * a₃ * a₄ ≠ t
 
-theorem no_common_order4 {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) {K K' : Subgroup Y}
-    (hK : K ∈ Ω) (hK' : K' ∈ Ω) (hne : K' ≠ K) {x : Y} (o : orderOf x = 4) (hx : x ∈ K)
-    (hx' : x ∈ K') : False := by
-  have h2 : IsPGroup 2 (Subgroup.zpowers x) :=
-    IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, o]; norm_num)
-  have h4 : 4 ≤ Nat.card (Subgroup.zpowers x) := by rw [Nat.card_zpowers, o]
-  exact hne (Sec6Gen.eq_of_le_of_le hΩ hK hK' h2 h4 (Subgroup.zpowers_le.mpr hx)
-    (Subgroup.zpowers_le.mpr hx')).symm
-
 namespace StarFrame
 
 variable {Ω : Set (Subgroup Y)} {t : Y} {K K' K₃ K₄ : Subgroup Y} {a₁ a₂ a₃ a₄ : Y}
 
 theorem sq₁ (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : a₁ * a₁ = t :=
-  T7A.sq_eq_of_orderOf_four F.hzK F.h₁ F.o₁
+  Uniform.U4.mul_self_eq_of_orderOf_four F.hzK F.h₁ F.o₁
 
 theorem sq₂ (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : a₂ * a₂ = t :=
-  T7A.sq_eq_of_orderOf_four F.hzK' F.h₂ F.o₂
+  Uniform.U4.mul_self_eq_of_orderOf_four F.hzK' F.h₂ F.o₂
 
 theorem sq₃ (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : a₃ * a₃ = t :=
-  T7A.sq_eq_of_orderOf_four F.hzK₃ F.h₃ F.o₃
+  Uniform.U4.mul_self_eq_of_orderOf_four F.hzK₃ F.h₃ F.o₃
 
 theorem sq₄ (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : a₄ * a₄ = t :=
-  T7A.sq_eq_of_orderOf_four F.hzK₄ F.h₄ F.o₄
+  Uniform.U4.mul_self_eq_of_orderOf_four F.hzK₄ F.h₄ F.o₄
 
 theorem tc₁ (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : t * a₁ = a₁ * t :=
   F.hzK.commute_of_mem F.h₁
@@ -161,26 +155,26 @@ theorem q_sq (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : (a₃ * a
 
 theorem p_ne_one (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : a₁ * a₂ ≠ 1 := by
   intro he
-  refine no_common_order4 F.hyp F.hK F.hK' F.n12 F.o₂ ?_ F.h₂
+  refine A7T22.Hyp22Core.not_mem_of_orderOf_four F.hyp F.hK F.hK' F.n12 F.o₂ ?_ F.h₂
   rw [show a₂ = a₁⁻¹ from eq_inv_of_mul_eq_one_right he]
   exact K.inv_mem F.h₁
 
 theorem p_ne_t (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : a₁ * a₂ ≠ t := by
   intro he
-  refine no_common_order4 F.hyp F.hK F.hK' F.n12 F.o₂ ?_ F.h₂
+  refine A7T22.Hyp22Core.not_mem_of_orderOf_four F.hyp F.hK F.hK' F.n12 F.o₂ ?_ F.h₂
   have : a₂ = a₁⁻¹ * t := by rw [← he]; group
   rw [this]
   exact K.mul_mem (K.inv_mem F.h₁) F.hzK.mem
 
 theorem q_ne_one (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : a₃ * a₄ ≠ 1 := by
   intro he
-  refine no_common_order4 F.hyp F.hK₃ F.hK₄ F.n34 F.o₄ ?_ F.h₄
+  refine A7T22.Hyp22Core.not_mem_of_orderOf_four F.hyp F.hK₃ F.hK₄ F.n34 F.o₄ ?_ F.h₄
   rw [show a₄ = a₃⁻¹ from eq_inv_of_mul_eq_one_right he]
   exact K₃.inv_mem F.h₃
 
 theorem q_ne_t (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) : a₃ * a₄ ≠ t := by
   intro he
-  refine no_common_order4 F.hyp F.hK₃ F.hK₄ F.n34 F.o₄ ?_ F.h₄
+  refine A7T22.Hyp22Core.not_mem_of_orderOf_four F.hyp F.hK₃ F.hK₄ F.n34 F.o₄ ?_ F.h₄
   have : a₄ = a₃⁻¹ * t := by rw [← he]; group
   rw [this]
   exact K₃.mul_mem (K₃.inv_mem F.h₃) F.hzK₃.mem
@@ -224,10 +218,10 @@ theorem sq_gen (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) :
 
 theorem isElemAbelian (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) :
     IsElemAbelian 2 (Subgroup.closure ({a₁ * a₂, t, a₃ * a₄} : Set Y)) := by
-  have hcomm := T7A.commutes_closure F.comm_gen
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm F.comm_gen
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact T7A.sq_closure F.sq_gen F.comm_gen x hx
+  exact sq_closure F.sq_gen F.comm_gen x hx
 
 theorem natCard (F : StarFrame Ω t K K' K₃ K₄ a₁ a₂ a₃ a₄) :
     Nat.card ↥(Subgroup.closure ({a₁ * a₂, t, a₃ * a₄} : Set Y)) = 8 := by

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.ImpExtF4Mat
 import CFSG.LocalAnalysis.StandardType.ZS.ExcMatricesRefl
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -13,14 +14,6 @@ public section
 namespace CFSG.StandardType.ZS.FFourCoord
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-private theorem toMatrix_mul3 (f : Module.Basis (Fin 4) (ZMod p) U)
-    (x y z : U ≃ₗ[ZMod p] U) :
-    LinearMap.toMatrix f f ((x * y * z : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) =
-      LinearMap.toMatrix f f (x : U →ₗ[ZMod p] U) *
-        LinearMap.toMatrix f f (y : U →ₗ[ZMod p] U) *
-        LinearMap.toMatrix f f (z : U →ₗ[ZMod p] U) := by
-  rw [toMatrix_coe_mul, toMatrix_coe_mul]
 
 private def WeylRefl (f : Module.Basis (Fin 4) (ZMod p) U) (v w : Fin 4 → ZMod p) : Prop :=
   ∃ g ∈ basisClosure f weylF4Mats,
@@ -46,7 +39,7 @@ private theorem weylRefl_conj {f : Module.Basis (Fin 4) (ZMod p) U}
   have hXRX : X * R * X ∈ basisClosure f weylF4Mats :=
     (basisClosure f weylF4Mats).mul_mem hXR hXW
   refine ⟨X * R * X, hXRX, ?_⟩
-  rw [toMatrix_mul3, hXM, hRM, one_sub_vecMulVec_conj hwv, hu, hu']
+  rw [toMatrix_mul_three, hXM, hRM, one_sub_vecMulVec_conj hwv, hu, hu']
 
 private theorem weylRefl_neg {f : Module.Basis (Fin 4) (ZMod p) U}
     {v w : Fin 4 → ZMod p} (h : WeylRefl f v w) : WeylRefl f (-v) (-w) := by
@@ -102,7 +95,7 @@ private theorem weylRefl_aba (f : Module.Basis (Fin 4) (ZMod p) U) :
   refine ⟨A * B * A, ?_, ?_⟩
   · exact (basisClosure f weylF4Mats).mul_mem
       ((basisClosure f weylF4Mats).mul_mem hA hB) hA
-  · rw [toMatrix_mul3, hAM, hBM, aba_mat_eq]
+  · rw [toMatrix_mul_three, hAM, hBM, aba_mat_eq]
     have h1 : (![1, 1, 0, 0] : Fin 4 → ZMod p) =
         Pi.single 0 1 + Pi.single 1 1 := by
       funext j; fin_cases j <;> simp
@@ -116,7 +109,7 @@ private theorem weylRefl_e23 (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U
   refine ⟨D * ABA * D, ?_, ?_⟩
   · exact (basisClosure f weylF4Mats).mul_mem
       ((basisClosure f weylF4Mats).mul_mem hD hABA) hD
-  · rw [toMatrix_mul3, hDM, hABAM]
+  · rw [toMatrix_mul_three, hDM, hABAM]
     ext a b
     fin_cases a <;> fin_cases b <;>
       simp [Matrix.vecMulVec_apply, Matrix.mul_apply, Fin.sum_univ_four,

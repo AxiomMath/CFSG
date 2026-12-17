@@ -2,38 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvAltInvol
 public import CFSG.Quasithin.Background.F7TwoInvAutWrap
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.Quasithin.F7Two
 
 variable {G : Type*} [Group G]
-
-theorem conjSub_le_of_mem {K X : Subgroup G} {n : G} (hn : n ∈ K) (hX : X ≤ K) :
-    X.map (MulAut.conj n).toMonoidHom ≤ K := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact K.mul_mem (K.mul_mem hn (hX hx)) (K.inv_mem hn)
-
-theorem conjSub_mul (a b : G) (H : Subgroup G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨b * y * b⁻¹, ⟨y, hy, rfl⟩, by group⟩
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    exact ⟨y, hy, by group⟩
-
-theorem conjSub_inv_of_eq {H H' : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H') : H'.map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [← h, Subgroup.map_map]
-  have e : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id G :=
-    MonoidHom.ext fun x => by
-      simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-        MonoidHom.id_apply]
-      group
-  rw [e, Subgroup.map_id]
 
 theorem conj_mem_invXi_of_le {Γ R : Subgroup G} (hRΓ : R ≤ Γ) {g u x : G} (hg : g ∈ Γ)
     (hx : x ∈ invXi R u) : g * x * g⁻¹ ∈ invXi Γ (g * u * g⁻¹) := by
@@ -73,7 +48,7 @@ theorem le_closure_invXi_of_forall_invAutGen {R : Subgroup G}
       simp only [MulAut.conj_apply, MulAut.one_apply] at h2
       calc g * ⟨u, hu⟩ = ⟨u, hu⟩ * g * ⟨u, hu⟩⁻¹ * ⟨u, hu⟩ := by rw [h2]
         _ = ⟨u, hu⟩ * g := by group
-    rw [center_eq_bot_of_isSimpleGroup hs hnab, Subgroup.mem_bot] at hz
+    rw [sd_center_eq_bot_of_simple hs hnab, Subgroup.mem_bot] at hz
     exact hu1 (congrArg Subtype.val hz)
 
 theorem nonempty_invXi_of_le_closure {Γ R : Subgroup G} {u : G}

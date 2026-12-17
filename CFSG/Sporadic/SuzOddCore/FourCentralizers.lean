@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.InvCentralizers
+import Certificates.Kernel.Sporadic.OddCore.Suz2302
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem CTUC_Suz_four_exact_involution_centralizers :
     Nat.card (invE 3) = 1209600 ∧
     (∀ i < 4, invE i ≤ invD i ∧ ((invE i).subgroupOf (invD i)).Normal ∧
       ((invE i).subgroupOf (invD i)).index = 2) := by
-  obtain ⟨-, h0, h1, h2, h3, -⟩ := invT_check
+  obtain ⟨-, h0, h1, h2, h3, -⟩ := CertificateChecks.KernelSpor.OddCore.facts2302
   refine ⟨fun i hi => orderOf_suzInv hi, suzInv_fixed (i := 0) (by norm_num),
     suzInv_fixed (i := 1) (by norm_num), suzInv_fixed (i := 2) (by norm_num),
     suzInv_fixed (i := 3) (by norm_num), (suzInv_mem_iff_inM (by norm_num)).2 h0,
@@ -45,3 +46,15 @@ theorem CTUC_Suz_four_exact_involution_centralizers :
     exact Bool.false_ne_true h
 
 end CFSG.Sporadic.SuzOddCore
+
+end
+
+namespace CertificateChecks.KernelSuzNine
+open CFSG.Sporadic.SuzOddCore
+open scoped Pointwise
+set_option maxRecDepth 400000
+
+public theorem z_mem_suzM : suzInv 1 ∈ suzM :=
+  (suzInv_mem_iff_inM (by norm_num)).2 KernelSpor.OddCore.facts2302.2.2.1
+
+end CertificateChecks.KernelSuzNine

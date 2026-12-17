@@ -2,27 +2,17 @@ module
 
 public import CFSG.Monster.B.GSide.HSylowBetaCertData
 public import CFSG.Monster.B.CTIB.SylowCenter
-public import Certificates.Certificate3011
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3121
 public import Certificates.Certificate3137
@@ -82,7 +72,7 @@ theorem hc5_commutator_mem
     {n : Sbp} (hn : n ∈ Qs) (hne : n * e2158 = e2158 * n) :
     ∃ z ∈ hc5Orbit, (rs 6)⁻¹ * n⁻¹ * rs 6 * n = qS z := by
   obtain ⟨m, hm, rfl⟩ := exists_qS hn
-  have h := hc5_brute
+  have h := CertificateChecks.KernelBM.CTIB.HC5.hc5_brute
   rw [Nat.all_eq_finRange_all, List.all_eq_true] at h
   have hm' : (!hc5Comm m || hc5Orbit.contains (hc5Z m)) = true := h ⟨m, hm⟩ (List.mem_finRange _)
   rw [(hc5Comm_iff m).1 hne, Bool.not_true, Bool.false_or, List.contains_iff_mem] at hm'
@@ -91,7 +81,7 @@ theorem hc5_commutator_mem
 theorem hc5_exists_commutator
     {z : ℕ} (hz : z ∈ hc5Orbit) :
     ∃ n ∈ Qs, n * e2158 = e2158 * n ∧ (rs 6)⁻¹ * n⁻¹ * rs 6 * n = qS z := by
-  obtain ⟨hl, hl', hall⟩ := hc5_wit
+  obtain ⟨hl, hl', hall⟩ := CertificateChecks.KernelBM.CTIB.HC5.hc5_wit
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hz
   rw [List.all_eq_true] at hall
   have h := hall i (List.mem_range.2 (hl' ▸ hi))
@@ -151,6 +141,6 @@ theorem ncard_hc5_set :
   rw [h1, (hinj.mono Set.sdiff_subset).ncard_image, Set.ncard_sdiff_singleton_of_mem
     (show (0 : ℕ) ∈ {z | z ∈ hc5Orbit} from zero_mem_hc5Orbit),
     show {z | z ∈ hc5Orbit} = (hc5Orbit.toFinset : Set ℕ) by ext; simp,
-    Set.ncard_coe_finset, List.toFinset_card_of_nodup hc5_nodup, hc5_wit.2.1]
+    Set.ncard_coe_finset, List.toFinset_card_of_nodup CertificateChecks.KernelBM.CTIB.HC5.hc5_nodup, CertificateChecks.KernelBM.CTIB.HC5.hc5_wit.2.1]
 
 end CFSG.Monster.B.GSide

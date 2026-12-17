@@ -18,6 +18,11 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ9G10
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G11
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H9
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -41,7 +46,7 @@ theorem oddCore_eq_bot_of_alt5 {R : Type} [Group R] [Finite R]
       ((CFSG.oddCore R).map (QuotientGroup.mk' (CFSG.pCore 2 R))) with h | h
   · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
     have hp : IsPGroup 2 ↥(CFSG.oddCore R) := CFSG.pCore_isPGroup.to_le h
-    have ho := CFSG.ABGLocalTools.odd_card_oddCore (H := R)
+    have ho := GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := R)
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
     rw [hk] at ho
     have hk0 : k = 0 := by
@@ -103,7 +108,7 @@ theorem false_of_quasisimple_nq {B L : Subgroup Y} (hBL : B < L) (hLq : CFSG.IsQ
   have hw2 : (⟨z, hzL⟩ : ↥L) * ⟨z, hzL⟩ = 1 := Subtype.ext hz2
   have hwO : (⟨z, hzL⟩ : ↥L) ∉ CFSG.oddCore ↥L := fun h =>
     hz1 (congrArg Subtype.val
-      (eq_one_of_mul_self_of_odd CFSG.ABGLocalTools.odd_card_oddCore h hw2))
+      (eq_one_of_mul_self_of_odd GH74.GLS.SP.Local.zstar_odd_card_oddCore h hw2))
   have hOZ : CFSG.oddCore ↥L ≤ Subgroup.center ↥L := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hLq (CFSG.oddCore_normal (G := ↥L)) with
       h | h
@@ -113,7 +118,7 @@ theorem false_of_quasisimple_nq {B L : Subgroup Y} (hBL : B < L) (hLq : CFSG.IsQ
       exact Subgroup.mem_top _
     · exact h
   have hZO : Subgroup.center ↥L ≤ CFSG.oddCore ↥L :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal inferInstance hZ
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance hZ
   rcases hcase with ⟨-, hLBO⟩ | ⟨-, p, hp, -, hp8, ⟨eL⟩⟩
   ·
     have hcen : ∀ c ∈ oddCoreSub L, ∀ x ∈ L, c * x = x * c := by
@@ -186,13 +191,13 @@ theorem le_normalizer_of_case34
   have hw1 : w ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
   have hwF : w ∉ CFSG.fittingSubgroup ↥L := by
     rw [hFO]
-    exact fun h => hw1 (eq_one_of_mul_self_of_odd CFSG.ABGLocalTools.odd_card_oddCore h hw2)
+    exact fun h => hw1 (eq_one_of_mul_self_of_odd GH74.GLS.SP.Local.zstar_odd_card_oddCore h hw2)
   set FA := (CFSG.fittingSubgroup ↥L).map L.subtype with hFA
   have hFAo : Odd (Nat.card FA) := by
     rw [hFA, Subgroup.card_map_of_injective L.subtype_injective, hFO]
-    exact CFSG.ABGLocalTools.odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hNF : Subgroup.normalizer (L : Set Y) ≤ Subgroup.normalizer (FA : Set Y) :=
-    SteinbergBS.normalizer_le_normalizer_map_characteristic L _
+    normalizer_le_normalizer_map_characteristic L _
   have hDF : D ≤ Subgroup.normalizer (FA : Set Y) := hDN.trans hNF
   have hTF : T ≤ Subgroup.normalizer (FA : Set Y) := hTN.trans hNF
   have hBF : B ≤ Subgroup.normalizer (FA : Set Y) :=
@@ -261,7 +266,7 @@ theorem le_normalizer_of_case34
       have hNo : Odd (Nat.card ((FA ⊓ B).subgroupOf B)) := by
         rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv]
         exact hFAo.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-      have hle := CFSG.ABGLocalTools.le_oddCore_of_normal hN hNo
+      have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hN hNo
       rw [hOB] at hle
       have hxm : (⟨(x : Y), hxB⟩ : ↥B) ∈ (FA ⊓ B).subgroupOf B :=
         Subgroup.mem_subgroupOf.mpr ⟨⟨x, hxF, rfl⟩, hxB⟩
@@ -310,7 +315,7 @@ theorem le_normalizer_of_case34
     ·
       have hFo : Odd (Nat.card (CFSG.fittingSubgroup ↥L)) := by
         rw [hFO]
-        exact CFSG.ABGLocalTools.odd_card_oddCore
+        exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
       have hbij := centralizer_bijective_of_case_three h3 hFo hw2 hwF
       have hcent : Subgroup.centralizer ({w} : Set ↥L) =
           (Subgroup.centralizer ({z} : Set Y)).subgroupOf L := by
@@ -343,7 +348,7 @@ theorem le_normalizer_of_case34
             (Nat.card_congr ep.toEquiv))
       rw [SL2MinimalFaithful.card_specialLinearGroup_fin_two,
         SL2MinimalFaithful.card_specialLinearGroup_fin_two, Nat.card_zmod, Nat.card_zmod] at hc
-      have h5 := Vol2.Ch11.SecA.eq_of_mul_sq_sub_one (by norm_num) hp.one_lt.le hc
+      have h5 := eq_of_mul_sq_sub_one_eq (by norm_num) hp.one_lt.le hc
       subst h5
       norm_num at hp5
 
@@ -362,7 +367,7 @@ theorem le_normalizer_of_nq
   have hBL' : B ≤ L := hBL.le
   have hBp : ⁅B, B⁆ = B := perfect_of_mem_cComp hB
   have hsylB : IsSylowTwoOf (T ⊓ B) B :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hB)
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hB)
       (A4.isSylowTwoOf_mono hT le_sup_right le_top)
   have hR5 : IsSL2 5 (↥B ⧸ CFSG.oddCore ↥B) := by rcases hcase with h | h <;> exact h.1
   have hOB := oddCore_eq_bot_of_alt5 hA5 hR5

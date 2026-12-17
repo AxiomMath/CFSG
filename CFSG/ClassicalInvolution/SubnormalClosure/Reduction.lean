@@ -5,6 +5,7 @@ public import CFSG.Blueprint.Catalog
 import CFSG.ClassicalInvolution.OrderForm
 import CFSG.GroupTheory.NonabelianSimpleOrderSixty
 import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -37,7 +38,7 @@ theorem classicalInvolutionWitness_of_mulEquiv {A B : Type*} [Group A] [Group B]
       Subgroup.center (JB ⧸ classicalInvolutionOddCore JB) := Subgroup.map_center_eq q
   rcases h with ⟨p, n, hp, hp2, hn, ⟨φ⟩⟩ | ⟨hqs, hcard, ⟨ψ⟩⟩
   · exact Or.inl ⟨p, n, hp, hp2, hn, ⟨q.symm.trans φ⟩⟩
-  · refine Or.inr ⟨CFSG.ComponentClassification.Components.quasisimple_of_equiv q.symm hqs, ?_,
+  · refine Or.inr ⟨Open.IsQuasisimple.of_mulEquiv q.symm hqs, ?_,
       ⟨(QuotientGroup.congr _ _ q hZ).symm.trans ψ⟩⟩
     rw [← hcard, ← hZ]
     exact Subgroup.card_map_of_injective q.injective
@@ -66,7 +67,7 @@ theorem le_subnormalClosure_of_isComponentOf [Finite G] {F K : Subgroup G}
 
 theorem eq_of_isQuasisimple_of_le {F H : Subgroup G} [F.Normal] (hFH : F ≤ H)
     (hH : CFSG.Open.IsQuasisimple H) (hFnonab : ∃ a b : F, a * b ≠ b * a) : H = F := by
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hH
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hH
     (F.subgroupOf H) with hcen | htop
   · obtain ⟨a, b, hab⟩ := hFnonab
     refine (hab ?_).elim
@@ -84,10 +85,6 @@ theorem subgroupOf_centralizer_inf {H : Subgroup G} {z : G} (hz : z ∈ H) :
   exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
 
 end Closure
-
-theorem card_specialLinearGroup_zmod_three : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Matrix.card_SL_field (𝔽 := ZMod 3) 2, ZMod.card, Fin.prod_univ_two]
-  norm_num
 
 theorem oddLieType_or_isSporadic_of_aschbacherCIT (hCIT : AschbacherCIT) {G : Type} [Group G]
     [Finite G] (F : Subgroup G) [F.Normal] [IsSimpleGroup F]
@@ -113,10 +110,10 @@ theorem oddLieType_or_isSporadic_of_aschbacherCIT (hCIT : AschbacherCIT) {G : Ty
     CFSG.ComponentClassification.OddCore.subnormal_corefree hO H hHsub
   have hJ' : IsSubnormal (J.subgroupOf H) (Subgroup.centralizer ({(⟨z, hzH⟩ : H)} : Set H)) := by
     have h1 : IsSubnormal J (Subgroup.centralizer ({z} : Set G) ⊓ H) := by
-      have := isSubnormal_inf hJ H
+      have := IsSubnormal.inf hJ H
       rwa [inf_eq_left.mpr hJH] at this
     rw [← subgroupOf_centralizer_inf hzH]
-    exact isSubnormal_subgroupOf h1 H
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h1 H
   have hw' : classicalInvolutionWitness (J.subgroupOf H) :=
     classicalInvolutionWitness_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJH).symm hw
   rcases hCIT H hOH ⟨z, hzH⟩ (by rwa [Subgroup.orderOf_mk]) (J.subgroupOf H)
@@ -127,7 +124,7 @@ theorem oddLieType_or_isSporadic_of_aschbacherCIT (hCIT : AschbacherCIT) {G : Ty
     exact hlie.imp (oddLieType_congr e).mp id
   · obtain ⟨e⟩ := hSL
     have hdvd : Nat.card F ∣ 24 := by
-      rw [← card_specialLinearGroup_zmod_three, ← Nat.card_congr e.toEquiv]
+      rw [← sl23_card, ← Nat.card_congr e.toEquiv]
       exact Subgroup.card_dvd_of_le hFH
     have h60 := CFSG.GroupTheory.nonabelian_simple_order_at_least_sixty ‹IsSimpleGroup F›
       hFnonab

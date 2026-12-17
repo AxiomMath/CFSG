@@ -114,11 +114,6 @@ section Transfer
 
 variable {T J : Type*} [Group T] [Group J]
 
-theorem orderOf_conj_inv {G : Type*} [Group G] (g w : G) : orderOf (g⁻¹ * w * g) = orderOf w := by
-  have h1 : g⁻¹ * w * g = (MulAut.conj g⁻¹ : MulAut G) w := by
-    rw [MulAut.conj_apply, inv_inv]
-  rw [h1, MulEquiv.orderOf_eq]
-
 theorem hpt_of_equiv (e : T ≃* J)
     (h : ∀ w : J, orderOf w = 5 → ∀ f : J → J, (∀ x y, f (x * y) = f x * f y) →
       (∀ x, f (f x) = x) → (∀ g ∈ centralizer ({w} : Set J), f g = g) →

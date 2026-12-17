@@ -4,6 +4,7 @@ public import CFSG.Monster.VisCert.FrameRows
 public import CFSG.Monster.VisCert.FrameWords
 public import CFSG.Certificates.Kernel.AxisPlane.Orbit
 import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -62,22 +63,6 @@ theorem actWord_xor (gs : Array (Array ℕ)) :
     simp only [actWord]
     rw [actRows_xor_vec, actWord_xor gs w]
 
-theorem mod_two_pow_succ_eq_xor (x n : ℕ) :
-    x % 2 ^ (n + 1) = x % 2 ^ n ^^^ (if x.testBit n then 2 ^ n else 0) := by
-  refine Nat.eq_of_testBit_eq fun j => ?_
-  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow]
-  by_cases hj : j = n
-  · subst hj
-    cases hb : x.testBit j <;> simp
-  · have hlt : decide (j < n + 1) = decide (j < n) := by
-      simp only [decide_eq_decide]
-      omega
-    have h2 : (if x.testBit n then 2 ^ n else 0).testBit j = false := by
-      split_ifs
-      · exact Nat.testBit_two_pow_of_ne (Ne.symm hj)
-      · exact Nat.zero_testBit j
-    rw [h2, Bool.xor_false, hlt]
-
 theorem xor_ext24 {F G : ℕ → ℕ} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b)
     (hG : ∀ a b, G (a ^^^ b) = G a ^^^ G b) (hp : ∀ i < 24, F (2 ^ i) = G (2 ^ i)) {x : ℕ}
     (hx : x < 2 ^ 24) : F x = G x := by
@@ -90,7 +75,7 @@ theorem xor_ext24 {F G : ℕ → ℕ} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b)
     | zero => intro _; rw [pow_zero, Nat.mod_one, z F hF, z G hG]
     | succ n ih =>
       intro hn
-      rw [mod_two_pow_succ_eq_xor, hF, hG, ih (by omega)]
+      rw [mod_two_pow_succ_xor, hF, hG, ih (by omega)]
       congr 1
       split_ifs
       · exact hp n (by omega)

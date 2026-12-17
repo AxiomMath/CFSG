@@ -11,6 +11,7 @@ public import CFSG.LargeExtraspecial.S63CD4Model
 import CFSG.Certificates.Kernel.Common.ForallTree
 public import CFSG.Quasithin.Recognition.CertPermAction
 public import CFSG.Quasithin.Recognition.CertTrialityCheckInputs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem gens_rep {k : ℕ} (hk : k < 8) : RepE d4E (unpackR 24 (ID.G k)) (d4GenG
 theorem gens_inv {k : ℕ} (hk : k < 8) : d4GenG k * d4GenG k = 1 := by
   have h := MatL.allN_iff.1 ID.invG k hk
   have e : CFSG.KC.F2W.mulW 24 (ID.G k) (ID.G k) % 2 ^ 576 = idP := by
-    rw [← idM_eq, ← shiftLeft_576]
+    rw [← idM_eq, ← CFSG.lkg_sh]
     exact Nat.eq_of_beq_eq_true h
   have h2 := repE_mul (gens_rep hk) (gens_rep hk)
   rw [mulR_unpackR, unpackR_mod, e, ← oneR_eq] at h2
@@ -61,7 +62,7 @@ theorem word_eq {w : List ℕ} (hw : ∀ k ∈ w, k < 8) :
 theorem roots :
     ID.ZP 0 = wordK ID.G idM wordZ % 2 ^ 576 ∧ ID.TP 0 = wordK ID.G idM wordT % 2 ^ 576 := by
   have h := ID.roots
-  rw [MatL.bAnd_eq, Bool.and_eq_true, shiftLeft_576] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, CFSG.lkg_sh] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem z_rep : RepE d4E (unpackR 24 (ID.ZP 0)) d4z := by

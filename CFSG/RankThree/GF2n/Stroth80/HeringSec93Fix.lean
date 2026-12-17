@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91CentreM
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Head
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -39,11 +41,6 @@ theorem card_LomGL_plus_two91
   rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), h1, hLom,
     card_rootGroup hQ hu hu0, hfin]
 
-theorem card_eq_two_pow91 : ∃ e : ℕ, Nat.card K = 2 ^ e := by
-  let := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card]; exact hn⟩
-
 theorem exists_singular_fixed91 (h4 : 4 ≤ Nat.card K)
     (E : ElemMatrixIso (quadPlus 2 K) (StatedOmega (StatedQuadPlus 2 K)))
     {u : Fin 2 ⊕ Fin 2 → K} (hu : quadPlus 2 K u = 0) (hu0 : u ≠ 0)
@@ -62,7 +59,7 @@ theorem exists_singular_fixed91 (h4 : 4 ≤ Nat.card K)
   have hcardS₁ : Nat.card S₁ = Nat.card K ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS₁X).toEquiv]
     exact card_LomGL_plus_two91 E hu hu0
-  obtain ⟨e, he⟩ := card_eq_two_pow91 (K := K)
+  obtain ⟨e, he⟩ := orthMinus_card_eq_two_pow (F := K)
   have he1 : 1 ≤ e := by
     by_contra h
     have : e = 0 := by omega

@@ -88,13 +88,13 @@ theorem exists_isSylowOf_centralizer_sigma1_mul_sigma2_inv (hJ : IsExtraspecial2
     intro h
     have hk : t₀ ∈ φ.ker := by rw [hker, Subgroup.mem_subgroupOf]; exact h
     rw [MonoidHom.mem_ker, ht₀] at hk
-    exact t_ne_one (congrArg Subtype.val hk)
+    exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hk)
   have hτP : (t₀ : G) ∉ P := fun h => hτJ (mem_CJ.mp h).2
   have hτ2 : (t₀ : G) * t₀ ∈ P := by
     have hk : t₀ * t₀ ∈ φ.ker := by
       rw [MonoidHom.mem_ker, map_mul, ht₀]
       apply Subtype.ext
-      simp [t_sq]
+      simp [CertificateChecks.Parrott946.Alg.t_sq]
     rw [hker, Subgroup.mem_subgroupOf] at hk
     refine mem_CJ.mpr ⟨?_, hk⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -121,7 +121,7 @@ theorem exists_isSylowOf_centralizer_sigma1_mul_sigma2_inv (hJ : IsExtraspecial2
     refine CFSG.ABGLocalTools.isSylowOf_of_card (le_inf hT₂H hT₂C) ?_
     rw [h64, hcardHs]
     have hf : (2 ^ 6 * 27 : ℕ).factorization 2 = 6 := by
-      rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [hf]
@@ -162,17 +162,6 @@ theorem exists_isSylowOf_centralizer_sigma1_mul_sigma2_inv (hJ : IsExtraspecial2
   have hSyl : IsSylowOf 2 T₂ (Subgroup.centralizer ({(s : G)} : Set G)) :=
     CFSG.ABGLocalTools.isSylowOf_of_normalizer_inf_le hSylH hN
   exact ⟨T₂, hSyl, hT₂H, h64, ⟨E, hEP.trans le_sup_left, hE, hE8⟩, h16⟩
-
-private theorem exists_conj_le_of_isSylowOf {T K X : Subgroup G} (hT : IsSylowOf 2 T K)
-    (hXK : X ≤ K) (hX : IsPGroup 2 X) : ∃ k ∈ K, ∀ x ∈ X, k⁻¹ * x * k ∈ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (hX.comap_subtype (K := K)).exists_le_sylow
-  have hS : IsSylowOf 2 ((Q : Subgroup K).map K.subtype) K := ⟨Q, rfl⟩
-  have hXS : X ≤ (Q : Subgroup K).map K.subtype := by
-    rw [← Subgroup.map_subgroupOf_eq_of_le hXK]
-    exact Subgroup.map_mono hQ
-  obtain ⟨k, hkK, hk⟩ := hT.exists_mem_conj hS
-  exact ⟨k, hkK, fun x hx => (hk x).mp (hXS hx)⟩
 
 theorem lemma21_not_conj (hJ : IsExtraspecial2 (J z))
     (hcard : Nat.card (J z) = 2 ^ 9) (hcomm : ⁅J z, J z⁆ = Subgroup.zpowers z)
@@ -238,7 +227,7 @@ theorem lemma21_not_conj (hJ : IsExtraspecial2 (J z))
       refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, show g⁻¹ * z * g = MulAut.conj g⁻¹ z by simp,
         MulEquiv.orderOf_eq, hz2, pow_one]
-    obtain ⟨k, hkC, hk⟩ := exists_conj_le_of_isSylowOf hSyl (Subgroup.zpowers_le_of_mem hx₀C) hX2
+    obtain ⟨k, hkC, hk⟩ := GH74.GLS.C3.Layer1.U1a.exists_mem_conj_le hSyl (Subgroup.zpowers_le_of_mem hx₀C) hX2
     set x := k⁻¹ * (g⁻¹ * z * g) * k with hx
     have hxT : x ∈ T₂ := hk _ (Subgroup.mem_zpowers _)
     have hx2 : orderOf x = 2 := by

@@ -102,7 +102,7 @@ theorem not_largeEvenSmall_J (hcfg : GGConfig p B Bs x L D J) (hB : B = Bs)
   obtain ⟨K, hK, hKuniq, hKT, h7K⟩ := hsparse_clause t ht_ne1 hsparse_t
   let K_R : Subgroup R := K.map e.symm.toMonoidHom
   have hK_R : CFSG.Assembly.IsComponentOf K_R (Subgroup.centralizer ({γ z₁} : Set R)) := by
-    have h := isComponentOf_map_mulEquiv e.symm (isComponentOf_iff_open.mp hK)
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e.symm (isComponentOf_iff_open.mp hK)
     rw [CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv e.symm ({e (γ z₁)} : Set H)] at h
     simp only [Set.image_singleton, MulEquiv.symm_apply_apply, MulEquiv.coe_toMonoidHom] at h
     exact isComponentOf_iff_open.mpr h
@@ -111,7 +111,7 @@ theorem not_largeEvenSmall_J (hcfg : GGConfig p B Bs x L D J) (hB : B = Bs)
     intro K'_R hK'_R
     have hK' : CFSG.Assembly.IsComponentOf (K'_R.map e.toMonoidHom)
         (Subgroup.centralizer ({(t : H)} : Set H)) := by
-      have h := isComponentOf_map_mulEquiv e (isComponentOf_iff_open.mp hK'_R)
+      have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e (isComponentOf_iff_open.mp hK'_R)
       rw [CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv e ({γ z₁} : Set R)] at h
       exact isComponentOf_iff_open.mpr (by simpa [t] using h)
     have h_eq : K'_R.map e.toMonoidHom = K := hKuniq _ hK'

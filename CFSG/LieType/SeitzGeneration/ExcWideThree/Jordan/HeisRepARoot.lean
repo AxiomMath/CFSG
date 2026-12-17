@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -169,7 +170,7 @@ theorem conj_mem_rootSpan_of_actsAs {h : ModGL Tag.E6 L}
   · intro β hβ c
     obtain ⟨-, ε, -, hε⟩ := H β (hS β hβ)
     rw [hε c]
-    exact rootSubgroup_le_rootSpan (hφ β hβ) (mem_rootSubgroup.2 ⟨_, rfl⟩)
+    exact HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (hφ β hβ) (mem_rootSubgroup.2 ⟨_, rfl⟩)
   · intro x y hx hy
     have e : h * (x * y) * h⁻¹ = (h * x * h⁻¹) * (h * y * h⁻¹) := by group
     rw [e]
@@ -191,7 +192,7 @@ theorem conj_map_rootSpan_of_actsAs {h : ModGL Tag.E6 L}
     obtain ⟨-, ε, hε, hc⟩ := H β' (hS β' hβ'S)
     rintro x hx
     obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hx
-    refine ⟨pinnedX Tag.E6 L β' (ε⁻¹ * c), rootSubgroup_le_rootSpan hβ'S
+    refine ⟨pinnedX Tag.E6 L β' (ε⁻¹ * c), HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hβ'S
       (mem_rootSubgroup.2 ⟨_, rfl⟩), ?_⟩
     change h * pinnedX Tag.E6 L β' (ε⁻¹ * c) * h⁻¹ = _
     rw [hc, ← mul_assoc, mul_inv_cancel₀ hε, one_mul]
@@ -208,33 +209,12 @@ theorem mem_normalizer_familyGroup_of_actsAs {h : ModGL Tag.E6 L}
     simp [familyKernel, rootCharKernel]
   have hmap : (familyGroup (K := L) (fun _ : Unit => a)).map (MulAut.conj h).toMonoidHom =
       familyGroup (fun _ : Unit => a) := by
-    rw [familyGroup, Subgroup.map_sup, map_conj_eq_of_mem_normalizer hT, hker]
+    rw [familyGroup, Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hT, hker]
     rw [conj_map_rootSpan_of_actsAs (S := rootCharKernel a) H (fun β hβ => hβ.1) himg]
   rw [Subgroup.mem_normalizer_iff_conj_image_eq]
   have h' := congrArg SetLike.coe hmap
   rw [Subgroup.coe_map] at h'
   exact h'
-
-theorem mem_normalizer_of_commute {G : Type*} [Group G] (H : Subgroup G) {x : G}
-    (hx : ∀ s ∈ H, Commute x s) : x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have e : x * g * x⁻¹ = g := by rw [(hx g hg).eq]; group
-    rw [e]
-    exact hg
-  · intro hg
-    have e : x⁻¹ * (x * g * x⁻¹) * x = x * g * x⁻¹ := by
-      have := (hx _ hg).eq
-      calc x⁻¹ * (x * g * x⁻¹) * x = x⁻¹ * ((x * g * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * g * x⁻¹)) := by rw [this]
-        _ = x * g * x⁻¹ := by group
-    have e' : g = x * g * x⁻¹ := by
-      calc g = x⁻¹ * (x * g * x⁻¹) * x := by group
-        _ = x * g * x⁻¹ := e
-    rw [e']
-    exact hg
 
 theorem familyGroup_le_normalizer_rootSpan {C : Fin 3 → Set (Fin Tag.E6.rank → ℤ)}
     {a : Fin Tag.E6.rank → Lˣ} (hCroot : ∀ j, ∀ β ∈ C j, IsRoot Tag.E6 β)
@@ -248,12 +228,12 @@ theorem familyGroup_le_normalizer_rootSpan {C : Fin 3 → Set (Fin Tag.E6.rank �
   obtain ⟨i, hi⟩ := (hSig β).1 ⟨hβ.1, hβ.2 ()⟩
   by_cases hij : i = j
   · subst hij
-    exact (rootSubgroup_le_rootSpan hi).trans Subgroup.le_normalizer
+    exact (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hi).trans Subgroup.le_normalizer
   · intro x hx
     obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hx
-    refine mem_normalizer_of_commute _ fun s hs => ?_
+    refine EvenSporadicStandard.HSStd.Zassenhaus.mem_normalizer_of_forall_commute _ fun s hs => ?_
     exact commute_rootSpan_of_orth (hCroot i) (hCroot j) (hCorth i j hij) _
-      (rootSubgroup_le_rootSpan hi (mem_rootSubgroup.2 ⟨c, rfl⟩)) s hs
+      (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hi (mem_rootSubgroup.2 ⟨c, rfl⟩)) s hs
 
 theorem iform_self_E6 : ∀ β ∈ rootFinset Tag.E6, iform β β = 2 := by decide +kernel
 
@@ -345,8 +325,6 @@ set_option maxHeartbeats 4000000 in
 
 theorem e6AllPairs : ∀ p ∈ e6RG, ∀ q ∈ e6RG, e6OkL p.1 q.1 q.2 = true := by decide +kernel
 
-theorem e6_len : Tag.E6.rootCertificate.roots.length = 72 := by decide +kernel
-
 theorem e6RG_len : e6RG.length = 72 := by decide +kernel
 
 theorem e6_root_eq : ∀ k < 72, ∀ m : Fin Tag.E6.rank,
@@ -368,7 +346,7 @@ theorem iform_eq_lin_E6 (x y : Fin Tag.E6.rank → ℤ) :
 theorem root_pair_cases_E6 : ∀ β ∈ rootFinset Tag.E6, ∀ γ ∈ rootFinset Tag.E6,
     iform γ β = 0 ∨ γ = β ∨ γ = -β ∨ iform γ β = 1 ∨ iform γ β = -1 := by
   intro β hβ γ hγ
-  simp only [rootFinset, List.mem_toFinset, List.mem_map, List.mem_range, e6_len] at hβ hγ
+  simp only [rootFinset, List.mem_toFinset, List.mem_map, List.mem_range, StandardType.ggTBJTwE6RootsAux_e6_rootCertificate_length] at hβ hγ
   obtain ⟨i, hi, rfl⟩ := hβ
   obtain ⟨j, hj, rfl⟩ := hγ
   have hi' : i < e6RG.length := by rw [e6RG_len]; exact hi
@@ -395,23 +373,9 @@ theorem root_pair_cases_E6 : ∀ β ∈ rootFinset Tag.E6, ∀ γ ∈ rootFinset
   · exact Or.inr (Or.inl (funext h))
   · exact Or.inr (Or.inr (Or.inl (funext fun m => by rw [h m, Pi.neg_apply])))
 
-theorem iform_neg_right_E6 (x y : Fin Tag.E6.rank → ℤ) : iform x (-y) = -iform x y := by
-  have := iform_smul_right (τ := Tag.E6) (-1) x y
-  simpa using this
-
-theorem rootReflection_smul_E6' {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β)
-    (x : Fin Tag.E6.rank → ℤ) : rootReflection β • x = x - iform β x • β := by
-  rw [rootReflection_smul hβ]
-  have h2 : iform β β = 2 := iform_self_E6 β (mem_rootFinset.2 hβ)
-  simp [corootPair, h2]
-
 theorem rootChar_add' (a : Fin Tag.E6.rank → Lˣ) (v w : Fin Tag.E6.rank → ℤ) :
     rootChar a (v + w) = rootChar a v * rootChar a w := by
   simp only [rootChar, Pi.add_apply, zpow_add, Finset.prod_mul_distrib]
-
-theorem rootChar_neg'' (a : Fin Tag.E6.rank → Lˣ) (v : Fin Tag.E6.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib]
 
 theorem exists_reflection_word_of_iform_ne_zero {a : Fin Tag.E6.rank → Lˣ}
     {β γ : Fin Tag.E6.rank → ℤ} (hβ : β ∈ rootCharKernel a) (hγ : γ ∈ rootCharKernel a)
@@ -429,26 +393,26 @@ theorem exists_reflection_word_of_iform_ne_zero {a : Fin Tag.E6.rank → Lˣ}
   · exact absurd h hne
   · exact ⟨1, one_mem _, by rw [h, one_smul]⟩
   · refine ⟨rootReflection β, hrefl hβ, ?_⟩
-    rw [rootReflection_smul_E6' hβr, h, iform_neg_right_E6 β β, hβ2]
+    rw [LocalAnalysis.GLTheoremA.K155X.l154td4_rootReflection_smul hβr, h, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6 β β, hβ2]
     ext i
     simp
     ring
   ·
     have hα : IsRoot Tag.E6 (γ - β) := by
       have := IsRoot.smul hγr (rootReflection β)
-      rwa [rootReflection_smul_E6' hβr, iform_comm, h, one_smul] at this
+      rwa [LocalAnalysis.GLTheoremA.K155X.l154td4_rootReflection_smul hβr, iform_comm, h, one_smul] at this
     have hαk : γ - β ∈ rootCharKernel a := by
       refine ⟨hα, ?_⟩
-      rw [sub_eq_add_neg, rootChar_add', rootChar_neg'', hβ.2, hγ.2]
+      rw [sub_eq_add_neg, rootChar_add', HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, hβ.2, hγ.2]
       simp
     refine ⟨rootReflection (γ - β), hrefl hαk, ?_⟩
-    rw [rootReflection_smul_E6' hα, iform_sub_left, iform_comm β γ, h, hγ2]
+    rw [LocalAnalysis.GLTheoremA.K155X.l154td4_rootReflection_smul hα, iform_sub_left, iform_comm β γ, h, hγ2]
     ext i
     simp
   ·
     have hα : IsRoot Tag.E6 (γ + β) := by
       have := IsRoot.smul hγr (rootReflection β)
-      rwa [rootReflection_smul_E6' hβr, iform_comm, h, sub_eq_add_neg, neg_smul, neg_neg,
+      rwa [LocalAnalysis.GLTheoremA.K155X.l154td4_rootReflection_smul hβr, iform_comm, h, sub_eq_add_neg, neg_smul, neg_neg,
         one_smul] at this
     have hαk : γ + β ∈ rootCharKernel a := by
       refine ⟨hα, ?_⟩
@@ -456,11 +420,11 @@ theorem exists_reflection_word_of_iform_ne_zero {a : Fin Tag.E6.rank → Lˣ}
       simp
     refine ⟨rootReflection β * rootReflection (γ + β), (Subgroup.mul_mem _ (hrefl hβ) (hrefl hαk)),
       ?_⟩
-    rw [mul_smul, rootReflection_smul_E6' hα, iform_add_left, iform_comm β γ, h, hγ2]
+    rw [mul_smul, LocalAnalysis.GLTheoremA.K155X.l154td4_rootReflection_smul hα, iform_add_left, iform_comm β γ, h, hγ2]
     have e : γ - (2 + -1) • (γ + β) = -β := by
       ext i
       simp
-    rw [e, rootReflection_smul_E6' hβr, iform_neg_right_E6 β β, hβ2]
+    rw [e, LocalAnalysis.GLTheoremA.K155X.l154td4_rootReflection_smul hβr, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6 β β, hβ2]
     ext i
     simp
     ring

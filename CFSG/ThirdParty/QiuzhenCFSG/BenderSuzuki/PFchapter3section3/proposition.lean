@@ -137,7 +137,7 @@ private theorem q0_card_eq_center_card
     (hSQ : S = Q) (hS : IsSuzukiTwoGroup S) :
     Nat.card Q0 = Nat.card (Subgroup.center S) := by
   classical
-  have hinvolutions := (higmanTheorem_involutions_center hS).1
+  have hinvolutions := (External.Higman.theorem1_involutions_center hS).1
   let toCenter : Q0 → Subgroup.center S := fun x =>
     ⟨⟨x, by rw [hSQ]; exact hQ0leQ x.property⟩, by
       rcases (hQ0def (x : G)).mp x.property with hxOne | hxInv
@@ -189,7 +189,7 @@ private theorem q0_mem_iff_center
       x = 1 ∨ (x ∈ H ∧ IsInvolution x))
     (hSQ : S = Q) (hS : IsSuzukiTwoGroup S) (x : S) :
     (x : G) ∈ Q0 ↔ x ∈ Subgroup.center S := by
-  have hinvolutions := (higmanTheorem_involutions_center hS).1
+  have hinvolutions := (External.Higman.theorem1_involutions_center hS).1
   constructor
   · intro hxQ0
     rcases (hQ0def (x : G)).mp hxQ0 with hxOne | hxInv
@@ -1832,93 +1832,7 @@ private theorem align_odd_actions_from_matching_boundary
     iota pi hiota hpi hexact hcentral rhoT rhoM hAodd
     hdelta_pi hdelta_iota hkernel_conj
 
-private theorem typeB_natCard_eq_cube
-    {G : Type*} [Group G] [Finite G]
-    (H Q Q0 S : Subgroup G)
-    (hB : IsSuzukiTwoTypeB S) (hSleQ : S ≤ Q) (hQleH : Q ≤ H)
-    (hQ0leQ : Q0 ≤ Q)
-    (hQ0def : ∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ IsInvolution x))
-    (hSQ : S = Q) :
-    Nat.card Q = Nat.card Q0 ^ 3 := by
-  classical
-  rcases hB with ⟨r, hr, theta, epsilon, tripleLift, cocycle, hepsilon,
-    hperiod, hnonzero, haddLeft, haddRight, hdiag, hmem, hone,
-    hsurj, hinj, hmul⟩
-  let R := BinaryGaloisField r
-  let liftS : R × R × R → S := fun p =>
-    ⟨tripleLift p.1 p.2.1 p.2.2, hmem p.1 p.2.1 p.2.2⟩
-  have hliftS_bijective : Function.Bijective liftS := by
-    constructor
-    · intro p q hpq
-      have hval := congrArg (fun z : S => (z : G)) hpq
-      have hcoords := hinj p.1 p.2.1 p.2.2 q.1 q.2.1 q.2.2 hval
-      exact Prod.ext hcoords.1 (Prod.ext hcoords.2.1 hcoords.2.2)
-    · intro x
-      obtain ⟨c, a, b, hx⟩ := hsurj (x : G) x.property
-      exact ⟨(c, a, b), Subtype.ext hx.symm⟩
-  let eS : R × R × R ≃ S := Equiv.ofBijective liftS hliftS_bijective
-  have hcardS : Nat.card S = Nat.card R ^ 3 := by
-    calc
-      Nat.card S = Nat.card (R × R × R) := (Nat.card_congr eS).symm
-      _ = Nat.card R ^ 3 := by
-        rw [Nat.card_prod, Nat.card_prod]
-        ring
-  have hcocycle_zero : cocycle 0 0 0 0 = 0 := by
-    simpa using hdiag 0 0
-  have hcentral_mem_Q0 : ∀ c : R, tripleLift c 0 0 ∈ Q0 := by
-    intro c
-    have hsq : tripleLift c 0 0 ^ 2 = 1 := by
-      rw [pow_two, hmul, hcocycle_zero]
-      simp only [CharTwo.add_self_eq_zero]
-      exact hone
-    by_cases hone' : tripleLift c 0 0 = 1
-    · exact hone' ▸ Q0.one_mem
-    · exact (hQ0def _).2 (Or.inr
-        ⟨hQleH (hSleQ (hmem c 0 0)), hone', hsq⟩)
-  let liftQ0 : R → Q0 := fun c => ⟨tripleLift c 0 0, hcentral_mem_Q0 c⟩
-  have hliftQ0_bijective : Function.Bijective liftQ0 := by
-    constructor
-    · intro c d hcd
-      have hval := congrArg (fun z : Q0 => (z : G)) hcd
-      exact (hinj c 0 0 d 0 0 hval).1
-    · intro q
-      have hqS : (q : G) ∈ S := by
-        rw [hSQ]
-        exact hQ0leQ q.property
-      obtain ⟨c, a, b, hq⟩ := hsurj (q : G) hqS
-      have hab : a = 0 ∧ b = 0 := by
-        rcases (hQ0def (q : G)).1 q.property with hq_one | ⟨_hqH, hqI⟩
-        · exact (hinj c a b 0 0 0 (by rw [← hq, hq_one, hone])).2
-        · have hsquare :
-              tripleLift c a b * tripleLift c a b = tripleLift 0 0 0 := by
-            rw [← pow_two, ← hq, hqI.sq_eq_one, hone]
-          have hcoords := hinj _ _ _ 0 0 0 (by
-            rw [← hmul]
-            simpa only [CharTwo.add_self_eq_zero, zero_add] using hsquare)
-          have hquad :
-              a * theta a + epsilon * a * theta b + b * theta b = 0 := by
-            rw [← hdiag]
-            simpa only [CharTwo.add_self_eq_zero, zero_add] using hcoords.1
-          by_cases ha : a = 0
-          · subst a
-            simp only [map_zero, zero_mul, mul_zero, add_zero, zero_add] at hquad
-            rcases mul_eq_zero.mp hquad with hb | hb
-            · exact ⟨rfl, hb⟩
-            · exact ⟨rfl, theta.injective (by simpa using hb)⟩
-          · by_cases hb : b = 0
-            · subst b
-              simp only [map_zero, mul_zero, add_zero] at hquad
-              rcases mul_eq_zero.mp hquad with ha' | ha'
-              · exact ⟨ha', rfl⟩
-              · exact ⟨theta.injective (by simpa using ha'), rfl⟩
-            · exact False.elim (hnonzero a b ha hb hquad)
-      refine ⟨c, Subtype.ext ?_⟩
-      simpa [liftQ0, hab.1, hab.2] using hq.symm
-  let eQ0 : R ≃ Q0 := Equiv.ofBijective liftQ0 hliftQ0_bijective
-  have hcardQ0 : Nat.card Q0 = Nat.card R := (Nat.card_congr eQ0).symm
-  rw [← hSQ, hcardS, hcardQ0]
-
-private theorem typeB_square_mem_Q0
+public theorem typeB_square_mem_Q0
     {G : Type*} [Group G] (H Q Q0 S : Subgroup G)
     (hB : IsSuzukiTwoTypeB S) (hSleQ : S ≤ Q) (hQleH : Q ≤ H)
     (hQ0def : ∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ IsInvolution x)) :
@@ -2247,7 +2161,7 @@ public theorem proposition_of_KW_fixed_point_free
       ⟨sS, sK, hsInvS, hsKInv, hsKne⟩,
       ⟨K, inferInstance, inferInstance, hKcyclic, hKfaithful, hKregular⟩⟩
   have hHigmanCoordinates :=
-    higmanTheorem_isomorphic_summands_scalar_coordinates
+    External.Higman.theorem1_isomorphic_summands_scalar_coordinates
       hS_suzuki hKcyclic hKfaithful hKregular hIso
   obtain ⟨nH, hnH, thetaH, eK, eQ, eZ, hperiodH,
       hKquotient, hKcenter⟩ := hHigmanCoordinates
@@ -2838,9 +2752,9 @@ public theorem proposition_of_KW_fixed_point_free
       rw [hm, pow_mul, pow_card_eq_one', one_pow]
     exact congrArg (fun u : W1 => ((u : Eactˣ) : Eact)) hpow
   have hcenterExp : ∀ z : Subgroup.center S, z ^ 2 = 1 :=
-    (higmanTheorem_involutions_center hS_suzuki).2
+    (External.Higman.theorem1_involutions_center hS_suzuki).2
   have hquotientData :=
-    higmanTheorem_center_quotient_orders_and_exponent hS_suzuki
+    External.Higman.theorem1_center_quotient_orders_and_exponent hS_suzuki
   let : IsMulCommutative (S ⧸ Subgroup.center S) := hquotientData.1
   obtain ⟨qCenter, hqCenterOne, hqCenterSquare, hqCenterPolarLeft,
       _hqCenterPolarRight⟩ :=
@@ -3067,7 +2981,7 @@ public theorem proposition_of_KW_fixed_point_free
         exact Subgroup.one_mem _
       · have hs0Inv : IsInvolution s0 := ⟨hs0One, hs0sq⟩
         have hs0Mem : s0 ∈ involutions S := hs0Inv
-        rw [(higmanTheorem_involutions_center hS_suzuki).1] at hs0Mem
+        rw [(External.Higman.theorem1_involutions_center hS_suzuki).1] at hs0Mem
         exact hs0Mem.1
     have hpiOne : piActual s0 = 1 := by
       change fieldToQuot.symm
@@ -3141,7 +3055,7 @@ public theorem proposition_of_KW_fixed_point_free
       ext x
       exact congrArg Subtype.val (congrFun h x))
   let asZModAlg (tau : Eact ≃+* Eact) : Eact ≃ₐ[ZMod 2] Eact :=
-    AlgEquiv.ofRingEquiv (f := tau) (by
+    AlgEquiv.ofCommutes (e := tau) (by
       intro z
       exact DFunLike.congr_fun
         (RingHom.ext_zmod
@@ -3415,7 +3329,7 @@ public theorem proposition_of_KW_fixed_point_free
     apply Subtype.ext
     simpa only [ZModModule.neg_eq_self] using hneg
   let thetaAlg : F ≃ₐ[ZMod 2] F :=
-    AlgEquiv.ofRingEquiv (f := theta) (by
+    AlgEquiv.ofCommutes (e := theta) (by
       intro z
       exact DFunLike.congr_fun
         (RingHom.ext_zmod
@@ -3767,7 +3681,7 @@ public theorem proposition_of_KW_fixed_point_free
   have hAut_fixF (tau : Eact ≃+* Eact)
       (htau : restrictAut tau = 1) : tau = 1 ∨ tau = bar := by
     let tauF : Eact ≃ₐ[F] Eact :=
-      AlgEquiv.ofRingEquiv (f := tau) (by
+      AlgEquiv.ofCommutes (e := tau) (by
         intro a
         change tau (a : Eact) = (a : Eact)
         rw [hrestrictAut_apply, htau]

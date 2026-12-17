@@ -4,16 +4,13 @@ public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.Logic.Equiv.Fin.Rotate
 public import CFSG.Permutation.FinPackDec
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Quasithin
 
 namespace F6
-
-theorem alternating_six_pow_six : ∀ σ : Equiv.Perm (Fin 6), Equiv.Perm.sign σ = 1 →
-    σ ^ 6 = 1 → σ ^ 2 = 1 ∨ σ ^ 3 = 1 := by
-  decide +kernel
 
 open CFSG.Permutation.FinPack in
 theorem perm_six_pow_twelve : ∀ σ : Equiv.Perm (Fin 6), σ ^ 12 = 1 → σ ^ 4 = 1 ∨ σ ^ 6 = 1 := by
@@ -30,14 +27,6 @@ theorem perm_six_pow_twelve : ∀ σ : Equiv.Perm (Fin 6), σ ^ 12 = 1 → σ ^ 
   simpa [h12] using h
 
 theorem eq_twelve_of_dvd {k : ℕ} (h : k ∣ 12) (h4 : ¬ k ∣ 4) (h6 : ¬ k ∣ 6) : k = 12 := by
-  have hk : k ≤ 12 := Nat.le_of_dvd (by norm_num) h
-  interval_cases k <;> omega
-
-theorem dvd_six_of_dvd_twelve {k : ℕ} (h : k ∣ 12) (h4 : ¬ 4 ∣ k) : k ∣ 6 := by
-  have hk : k ≤ 12 := Nat.le_of_dvd (by norm_num) h
-  interval_cases k <;> omega
-
-theorem dvd_four_of_dvd_twelve {k : ℕ} (h : k ∣ 12) (h3 : ¬ 3 ∣ k) : k ∣ 4 := by
   have hk : k ≤ 12 := Nat.le_of_dvd (by norm_num) h
   interval_cases k <;> omega
 

@@ -11,7 +11,6 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ThreeKill
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ThAutModel
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSlpInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1SlimEquiv
-public import Certificates.Certificate17303
 public import CFSG.CharacterTheory.CyclicBlocks.Family
 public import CFSG.CharacterTheory.PSL2Table.BlocksProduct
 public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentralizers
@@ -75,15 +74,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -103,7 +99,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -139,18 +134,18 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
+import Certificates.Kernel.ThCent.R7Glue
+public import Certificates.Certificate7014
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -196,7 +191,7 @@ theorem th7_rank :
     (∃ c ∈ Subgroup.centralizer ({z7} : Set J), orderOf c = 4) ∧
     (∀ u ∈ Subgroup.centralizer ({z7} : Set J), u * y7 = y7 * u → u ^ 7 = 1) := by
   obtain ⟨hcomp, -⟩ := thSeven_complete
-  obtain ⟨⟨i, hi, hord⟩, hall⟩ := Certificates.certificate17303
+  obtain ⟨⟨i, hi, hord⟩, hall⟩ := CertificateChecks.KernelThList.th_rank7
   refine ⟨⟨_, thSeven_mem i hi, hord⟩, fun u hu huy => ?_⟩
   obtain ⟨j, hj, rfl⟩ := hcomp u hu
   exact hall j hj huy
@@ -221,7 +216,7 @@ theorem th7_conj (s : ↥J) (hs : orderOf s = 7) : ∃ c : ↥J, c * s * c⁻¹ 
     exact hcomm
   · rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   · obtain ⟨m, hm⟩ := thSeven_conj hi hj hij
@@ -240,7 +235,7 @@ theorem th7_card_Q :
     exact hcomm
   · rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -249,7 +244,7 @@ theorem th7_card_Q_eq : Nat.card (Subgroup.closure ({x7, y7} : Set ↥J)) = 49 :
   have hf : (Nat.card (⊤ : Subgroup ↥J)).factorization 7 = 2 := by
     rw [Subgroup.card_top, CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [hf] at this

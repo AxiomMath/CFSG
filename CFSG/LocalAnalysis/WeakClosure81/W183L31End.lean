@@ -61,7 +61,7 @@ theorem w183l31_conjV₀_le_P {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : Hyp
   have hleP : conjSubgroup V₀ g ≤ FourteenTwo.PSub M V₀ V := fun x hx =>
     ⟨hleCT hx, hleM hx, hleCent hx⟩
   have hCn : M ≤ Subgroup.normalizer (Subgroup.centralizer (V₀ : Set G) : Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_centralizer h.le_normalizer₀
+    B6.le_normalizer_centralizer h.le_normalizer₀
   have hMn : M ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (V₀ : Set G) : Subgroup G) : Set G) :=
     (le_inf Subgroup.le_normalizer hCn).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -137,7 +137,7 @@ theorem w183l31_not_centralizes {D : Data G} {V₀ V : Subgroup G}
     have hV₁ne : V₁ ≠ ⊥ := by
       rw [hV₁def]
       intro hh
-      exact hV₀ (conjSubgroup_eq_bot_iff.mp hh)
+      exact hV₀ (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp hh)
     obtain ⟨w, hw1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hV₁ne
     have hwV₁ : (w : G) ∈ V₁ := w.2
     have hwne : (w : G) ≠ 1 := fun hh => hw1 (Subtype.ext hh)
@@ -263,7 +263,7 @@ theorem w183l31_exists_conj {D : Data G} {V₀ V : Subgroup G} (hW : WeakClosure
   have hPV : ∀ p ∈ FourteenTwo.PSub D.M V₀ V, ∀ v ∈ V, p * v * p⁻¹ * v⁻¹ ∈ V₀ := by
     intro p hp v hv
     have hpCT : p ∈ F11.CTilde D.M V₀ V := (Subgroup.mem_inf.1 hp).1
-    exact (FourteenTwo.mem_cTilde_iff_comm.1 hpCT).2.2 v hv
+    exact (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hpCT).2.2 v hv
   have hPV₀ : ∀ p ∈ FourteenTwo.PSub D.M V₀ V, ∀ w ∈ V₀, p * w = w * p := by
     intro p hp w hw
     have hpC : p ∈ Subgroup.centralizer (V₀ : Set G) :=
@@ -292,7 +292,7 @@ theorem w183l31_false_of_normalizes {D : Data G} {V₀ V : Subgroup G}
     · have hbP : b ∈ FourteenTwo.PSub D.M V₀ V := (Subgroup.mem_inf.1 (hBle hb)).2
       have hdV : d ∈ V := (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hd).1).1
       have h1 : b * d * b⁻¹ * d⁻¹ ∈ V₀ :=
-        (FourteenTwo.mem_cTilde_iff_comm.1 (Subgroup.mem_inf.1 hbP).1).2.2 d hdV
+        (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (Subgroup.mem_inf.1 hbP).1).2.2 d hdV
       rw [commutatorElement_def]
       rw [show d * b * d⁻¹ * b⁻¹ = (b * d * b⁻¹ * d⁻¹)⁻¹ by group]
       exact V₀.inv_mem h1

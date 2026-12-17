@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33J
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -20,7 +21,7 @@ structure Sol33 (X : Type) [Group X] [Finite X] [IsSimpleGroup X] (t : X) (J : S
   le : E ≤ J
   klein : Nonempty (E ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2))
   card : D.card = 4
-  supp : ∀ (x : X) (hx : x ∈ J), x ∈ E → (coreImage θ hx).support ⊆ D
+  supp : ∀ (x : X) (hx : x ∈ J), x ∈ E → (coreImage θ hx).supportFinset ⊆ D
   hy : orderOf y = 2
   hyE : y ∈ centralizer (E : Set X)
   hyK : y ∈ UnbalancedLayer.coreActionKernel J
@@ -29,15 +30,15 @@ structure Sol33 (X : Type) [Group X] [Finite X] [IsSimpleGroup X] (t : X) (J : S
 
 theorem four_le_card_support_of_mem_alternatingGroup {m : ℕ} {σ : Perm (Fin m)}
     (hσA : σ ∈ alternatingGroup (Fin m)) (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1) :
-    4 ≤ σ.support.card := by
+    4 ≤ σ.supportFinset.card := by
   classical
-  have h2 : 2 ∣ σ.support.card := Perm.two_dvd_card_support (by rw [sq]; exact hσ2)
-  have h0 : σ.support.card ≠ 0 := by
+  have h2 : 2 ∣ σ.supportFinset.card := Perm.two_dvd_card_supportFinset (by rw [sq]; exact hσ2)
+  have h0 : σ.supportFinset.card ≠ 0 := by
     intro h
-    exact hσ1 (Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp h))
-  have h2' : σ.support.card ≠ 2 := by
+    exact hσ1 (Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h))
+  have h2' : σ.supportFinset.card ≠ 2 := by
     intro h
-    have hsw := Perm.card_support_eq_two.mp h
+    have hsw := Perm.card_supportFinset_eq_two.mp h
     have hs := hsw.sign_eq
     rw [Perm.mem_alternatingGroup] at hσA
     rw [hσA] at hs
@@ -96,7 +97,7 @@ theorem mem_cases {b : X} (hb : b ∈ E ⊔ zpowers y) : ∃ e ∈ E, b = e ∨ 
   obtain ⟨e, he, u, hu, hbe⟩ := hb'
   have hbe' : e * u = b := hbe
   refine ⟨e, he, ?_⟩
-  rcases eq_one_or_eq_of_mem_zpowers S.y_mul_self hu with h | h
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self S.y_mul_self hu with h | h
   · left
     rw [← hbe', h, mul_one]
   · right
@@ -130,7 +131,7 @@ theorem t_comm {b : X} (hb : b ∈ E ⊔ zpowers y) : t * b = b * t := by
 theorem t_mul_self : t * t = 1 := by rw [← sq, ← S.pair.1.1, pow_orderOf_eq_one]
 
 theorem support_eq {e : X} (he : e ∈ E) (he1 : e ≠ 1) :
-    (coreImage θ (S.le he)).support = D := by
+    (coreImage θ (S.le he)).supportFinset = D := by
   classical
   have hsub := S.supp e (S.le he) he
   refine Finset.eq_of_subset_of_card_le hsub ?_

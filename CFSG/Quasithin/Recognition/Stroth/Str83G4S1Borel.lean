@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.Quasithin.Recognition.Stroth.Str86ChiefModBot
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzFixedLemma11
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -168,16 +169,6 @@ private theorem s1b_fix_iff {F : Type} [Field F] {A : Subgroup SL(2, F)} {x : SL
           rw [mul_smul, mul_smul]
       _ = x • (x⁻¹ • w) := by rw [hu]
       _ = w := smul_inv_smul _ _
-
-private theorem s1b_eq_one_of_mul_self {M : Type} [Group M] {g : M} (hg : g * g = 1)
-    (hodd : Odd (orderOf g)) : g = 1 := by
-  have h2 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hg)
-  have h1 : orderOf g = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-    · exact h
-    · rw [h] at hodd
-      exact absurd hodd (by decide)
-  exact orderOf_eq_one_iff.mp h1
 
 omit [Finite G] in
 private theorem s1b_eq_one_of_mem_pCoreOf {H : Subgroup G} {b : G} (hb : b ∈ pCoreOf 2 H)
@@ -435,7 +426,7 @@ theorem l2_chiefStep_eq_one_of_conj_equivariant {H Y S : Subgroup G} {n : ℕ}
         simp [bH]
       rwa [h2] at h
     exact Odd.of_dvd_nat hodd hdvd
-  have hg1 : g = 1 := s1b_eq_one_of_mul_self hgg hoddg
+  have hg1 : g = 1 := eq_one_of_mul_self_of_odd_orderOf hgg hoddg
   exact s1b_eq_one_of_mem_pCoreOf ((hpc bH).mpr ((hψker bH).mp hg1)) hodd
 
 end CFSG.Quasithin.Stroth

@@ -165,7 +165,7 @@ private theorem exists_notMem_span_singleton {u : V} (hu : u ≠ 0)
     have h2 : Module.finrank K (K ∙ u) = Module.finrank K (⊤ : Submodule K V) := by rw [h]
     rw [h1, finrank_top] at h2
     omega
-  obtain ⟨w, -, hw⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, -, hw⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨w, fun c hc => hw ?_⟩
   exact Submodule.mem_span_singleton.mpr ⟨c, hc⟩
 

@@ -30,10 +30,6 @@ theorem ya7_isSylowTwoOf_map {G : Type} [Group G] {H T : Subgroup G} {D : Type} 
     intro hdvd
     exact hT.2.2 (hdvd.trans (Subgroup.index_map_dvd _ α.rangeRestrict_surjective))
 
-theorem ya7_permWeight_one (v : ↥(evenWeight 7)) :
-    permWeight 7 (1 : Equiv.Perm (Fin 7)) v = v :=
-  (ya7_permWeight_eq_iff 1 v).mpr (by simp)
-
 theorem ya7_sup_eq {G : Type} [Group G] {L M Mz : Subgroup G} (α : ↥L →* alternatingGroup (Fin 7))
     (hsurj : Function.Surjective α) (v : ↥(evenWeight 7)) (hv : HasWeightTwo (v : Fin 7 → ZMod 2))
     (hMz : ∀ x : ↥L, (x : G) ∈ Mz ↔ permWeight 7 (α x : Equiv.Perm (Fin 7)) v = v)
@@ -65,7 +61,7 @@ theorem ya7_sup_eq {G : Type} [Group G] {L M Mz : Subgroup G} (α : ↥L →* al
     rw [map_mul, map_inv, hz, mul_inv_cancel]
   have hMzmem : ((⟨y, hy⟩ * z⁻¹ : ↥L) : G) ∈ Mz := by
     rw [hMz, hker]
-    exact ya7_permWeight_one v
+    exact a7_permWeight_one v
   have hKmem : ((⟨y, hy⟩ * z⁻¹ : ↥L) : G) ∈ K := hKz ⟨hMzmem, (⟨y, hy⟩ * z⁻¹ : ↥L).2⟩
   have hz' : (z : G) ∈ K := Subgroup.mem_subgroupOf.mp hzK
   have := K.mul_mem hKmem hz'

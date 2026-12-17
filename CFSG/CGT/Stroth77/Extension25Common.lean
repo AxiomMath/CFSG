@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Extension24Square
 public import CFSG.CGT.Stroth77.Extension23
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

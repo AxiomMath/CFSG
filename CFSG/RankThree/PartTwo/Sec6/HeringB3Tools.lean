@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusLinear
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -147,13 +148,6 @@ theorem conj_mul_conj_inv_apply {M : Type*} [Group M] (k : M) (Φ : MulAut M) (x
     (MulAut.conj k * Φ * (MulAut.conj k)⁻¹) x = k * Φ (k⁻¹ * x * k) * k⁻¹ := by
   simp [MulAut.mul_apply, MulAut.conj_apply]
 
-theorem ringChar_eq_of_card_pow {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
-    (hF : Nat.card F = p ^ f) : ringChar F = p := by
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact p.Prime := ⟨hp⟩
-  have : CharP F p := charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hF])
-  exact ringChar.eq F p
-
 theorem le_of_isPerfect_of_commutators {C N Y : Subgroup Q} (hYC : Y ≤ C)
     (hYp : Group.IsPerfect Y) (hcomm : ∀ x ∈ C, ∀ y ∈ C, x * y * x⁻¹ * y⁻¹ ∈ N) : Y ≤ N := by
   have h1 : ⁅Y, Y⁆ = Y := Subgroup.commutator_eq_self
@@ -171,21 +165,10 @@ theorem isSubnormal_subgroupOf_of_le {C N Y : Subgroup Q} (hNC : N ≤ C)
   ext ⟨n, hn⟩
   simp [Subgroup.mem_subgroupOf]
 
-theorem isSubnormal_eq_top_or_le_center {N : Type*} [Group N] (hN : CFSG.IsQuasisimple N)
-    {H : Subgroup N} (h : H.IsSubnormal) : H = ⊤ ∨ H ≤ Subgroup.center N := by
-  induction h with
-  | top => exact Or.inl rfl
-  | step H K hHK hK hHn ih =>
-    rcases ih with rfl | hKc
-    · have hn : H.Normal :=
-        ⟨fun n hn g => (Subgroup.normal_subgroupOf_iff hHK).mp hHn n g hn (Subgroup.mem_top g)⟩
-      exact CFSG.LocalCores.quasisimple_normal_subgroups hN hn
-    · exact Or.inr (hHK.trans hKc)
-
 theorem eq_or_commute_of_isSubnormal {N : Subgroup Q} (hNq : CFSG.IsQuasisimple N)
     {Y : Subgroup Q} (hYN : Y ≤ N) (hsn : (Y.subgroupOf N).IsSubnormal) :
     Y = N ∨ ∀ y ∈ Y, ∀ n ∈ N, y * n = n * y := by
-  rcases isSubnormal_eq_top_or_le_center hNq hsn with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hNq hsn with h | h
   · left
     exact le_antisymm hYN (Subgroup.subgroupOf_eq_top.mp h)
   · right
@@ -202,11 +185,6 @@ theorem three_dvd_card_of_exists {M : Type*} [Group M] {Y : Subgroup M}
   have h1 : (⟨x, hxY⟩ : Y) ≠ 1 := fun h => hx1 (congrArg Subtype.val h)
   exact (orderOf_eq_prime h3 h1) ▸ orderOf_dvd_natCard (⟨x, hxY⟩ : Y)
 
-theorem eq_one_of_pow_three_eq_one_of_not_three_dvd {M : Type*} [Group M] {Y : Subgroup M}
-    (hY3 : ¬ 3 ∣ Nat.card Y) {y : M} (hy : y ∈ Y) (hy3 : y ^ 3 = 1) : y = 1 := by
-  by_contra hne
-  exact hY3 (three_dvd_card_of_exists ⟨y, hy, hne, hy3⟩)
-
 theorem perfSubnormalBot_of_commutators_le_quasisimple {C N : Subgroup Q} (hNC : N ≤ C)
     (hcomm : ∀ x ∈ C, ∀ y ∈ C, x * y * x⁻¹ * y⁻¹ ∈ N) (hNq : CFSG.IsQuasisimple N)
     (hx : ∃ x ∈ N, x ≠ 1 ∧ x ^ 3 = 1) : PerfSubnormalBot C := by
@@ -215,7 +193,7 @@ theorem perfSubnormalBot_of_commutators_le_quasisimple {C N : Subgroup Q} (hNC :
   have hsnN := isSubnormal_subgroupOf_of_le hNC hsn
   rcases eq_or_commute_of_isSubnormal hNq hYN hsnN with rfl | hcen
   · exact absurd (three_dvd_card_of_exists hx) hY3
-  · exact eq_bot_of_isPerfect_of_isSolvable hYp
+  · exact Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hYp
       (Group.isSolvable_of_comm fun a b => Subtype.ext (hcen a a.2 b (hYN b.2)))
 
 theorem perfSubnormalBot_of_commutators_le_glTwo {C S : Subgroup Q}
@@ -252,7 +230,7 @@ theorem perfSubnormalBot_of_isSolvable {C : Subgroup Q} (hC : Group.IsSolvable C
   intro Y hYC _ hYp _
   have hYs : Group.IsSolvable Y := Group.isSolvable_of_isSolvable_injective
     (f := Subgroup.inclusion hYC) (Subgroup.inclusion_injective hYC)
-  exact eq_bot_of_isPerfect_of_isSolvable hYp hYs
+  exact Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hYp hYs
 
 @[expose] def PerfSubnormalBotGrp (D : Type*) [Group D] : Prop :=
   ∀ Y : Subgroup D, Y.IsSubnormal → Group.IsPerfect Y → ¬ 3 ∣ Nat.card Y → Y = ⊥
@@ -300,20 +278,14 @@ theorem perfSubnormalBot_of_commutators_le_grp {C N : Subgroup Q} (hNC : N ≤ C
   rw [Subgroup.subgroupOf_eq_bot, disjoint_iff, inf_eq_left.mpr hYN] at h0
   exact h0
 
-theorem eq_bot_of_isPerfect_of_isSolvable' {M : Type*} [Group M] {Y : Subgroup M}
-    (hYp : Group.IsPerfect Y) (hYs : Group.IsSolvable Y) : Y = ⊥ := by
-  by_contra hY
-  have : Nontrivial Y := (Subgroup.nontrivial_iff_ne_bot Y).mpr hY
-  exact Group.IsPerfect.not_isSolvable Y hYs
-
 theorem perfSubnormalBotGrp_of_isQuasisimple {D : Type*} [Group D] (hD : CFSG.IsQuasisimple D)
     (hx : ∃ x : D, x ≠ 1 ∧ x ^ 3 = 1) : PerfSubnormalBotGrp D := by
   intro Y hsn hYp hY3
-  rcases isSubnormal_eq_top_or_le_center hD hsn with h0 | h0
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hD hsn with h0 | h0
   · obtain ⟨x, hx1, hx3⟩ := hx
     have hxY : x ∈ Y := by rw [h0]; exact Subgroup.mem_top x
     exact absurd (three_dvd_card_of_exists (Y := Y) ⟨x, hxY, hx1, hx3⟩) hY3
-  · exact eq_bot_of_isPerfect_of_isSolvable' hYp
+  · exact GroupTheory.eq_bot_of_isPerfect_of_isSolvable hYp
       (Group.isSolvable_of_comm fun a b => Subtype.ext (by
         exact (Subgroup.mem_center_iff.mp (h0 a.2) b).symm))
 
@@ -349,25 +321,5 @@ theorem map_conj_fixed_eq {M : Type*} [Group M] {Φ β : MulAut M} (k : M)
     rw [hC, hβ, conj_mul_conj_inv_apply]
     have : k⁻¹ * (k * y * k⁻¹) * k = y := by group
     rw [this, hy]
-
-theorem two_pow_mod_three_of_even {f : ℕ} (h : Even f) : 2 ^ f % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := h
-  rw [← two_mul, pow_mul]
-  simp [Nat.pow_mod]
-
-theorem two_pow_mod_three_of_odd {f : ℕ} (h : Odd f) : 2 ^ f % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := h
-  rw [pow_succ, pow_mul]
-  simp [Nat.mul_mod, Nat.pow_mod]
-
-theorem not_three_dvd_two_pow (f : ℕ) : ¬ 3 ∣ 2 ^ f := fun h => by
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
-
-theorem three_dvd_sq_sub_one {n : ℕ} (hn : ¬ 3 ∣ n) : 3 ∣ n ^ 2 - 1 := by
-  have h1 : n ^ 2 % 3 = 1 := by
-    have : n % 3 = 1 ∨ n % 3 = 2 := by omega
-    rcases this with h | h <;> simp [Nat.pow_mod, h]
-  omega
 
 end CFSG.RankThree.PartTwo.Sec6.BThreeCensus

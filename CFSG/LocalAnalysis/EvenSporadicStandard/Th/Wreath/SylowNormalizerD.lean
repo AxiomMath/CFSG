@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.EndgameHyp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.ExtremalNotInM0
 public import CFSG.GroupTheory.SteinbergCBFTFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -20,7 +22,7 @@ theorem ThCyc.exists_THyp (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     hQ.le_centralizer.trans (Subgroup.centralizer_le_normalizer (D : Set G))
   have hSN : S ≤ normalizer (D : Set G) := H.S_le_normalizer_D W W2 hD
   have htN : t ∈ normalizer (D : Set G) :=
-    le_normalizer_of_conj_mem hD.norm (H.t_mem_normalizer W W2 hD)
+    le_normalizer_of_conj hD.norm (H.t_mem_normalizer W W2 hD)
   have hSN' : S ≤ L ⊓ normalizer (A : Set G) := by
     have h : S ≤ L ⊓ normalizer (D : Set G) := le_inf W.S_le hSN
     rwa [H.inf_normalizer_D_eq W W2 hD] at h
@@ -100,7 +102,7 @@ theorem ThCyc.exists_mem_normalizer_not_mem (H : ThCyc G L R t) (W : ThLocalIn L
   · have hlt : T < (P : Subgroup G) := lt_of_le_of_ne hTP hTPeq
     have hlt' : T < (P : Subgroup G) ⊓ normalizer (T : Set G) :=
       CFSG.GroupTheory.FT63ChII.lt_inf_normalizer_of_lt (q := 2) P.isPGroup hlt
-    obtain ⟨g, hg, hgT⟩ := _root_.IsConcreteLE.exists_of_lt hlt'
+    obtain ⟨g, hg, hgT⟩ := _root_.exists_mem_notMem_of_lt hlt'
     have hgP : g ∈ (P : Subgroup G) := hg.1
     have hgN : g ∈ normalizer (T : Set G) := hg.2
     have hgD : g ∈ normalizer (D : Set G) := hsub hgN
@@ -111,6 +113,6 @@ theorem ThCyc.exists_mem_normalizer_not_mem (H : ThCyc G L R t) (W : ThLocalIn L
     have hYN : T ⊔ zpowers g ≤ normalizer (D : Set G) :=
       sup_le hT.le_normalizer (Subgroup.zpowers_le.2 hgD)
     have hle := hT.maximal (T ⊔ zpowers g) hYN hYp le_sup_left
-    exact hgT (hle (mem_sup_right (mem_zpowers g)))
+    exact hgT (hle (Subgroup.mem_sup_right (mem_zpowers g)))
 
 end CFSG.EvenSporadicStandard.ThStd

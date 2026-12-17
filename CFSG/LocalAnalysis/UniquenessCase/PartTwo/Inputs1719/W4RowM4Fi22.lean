@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowHeisOut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowCenter
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCover
+import CFSG.Mathlib.Algebra.Ring.Parity
+import Certificates.Kernel.W4RowFi22W.Glue
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,12 +18,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Monster.B.Fischer CFSG.Sporadic.FischerOddCore
   CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
 
-private theorem m4_orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : (2 : ZMod 3) ^ 2 = 1 := by decide
-  have h1 : (2 : ZMod 3) ≠ 1 := by decide
-  exact orderOf_eq_prime h2 h1
-
 theorem fi22_involution_inverts_heis
     {r : Equiv.Perm (Fin 3510)} (hr : r ∈ fi22R) (hr2 : r * r = 1) (hr1 : r ≠ 1) :
     ∃ (x y : Fin 3 → Equiv.Perm (Fin 3510)) (z : Equiv.Perm (Fin 3510)),
@@ -29,7 +26,7 @@ theorem fi22_involution_inverts_heis
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ho : orderOf r = 2 := orderOf_eq_prime (by rwa [pow_two]) hr1
   obtain ⟨k, hk, s, hs, hsr⟩ := fi22R_involution_conj hr ho
-  obtain ⟨x, y, z, hxP, hyP, hzP, hcfg, hy3, hinv⟩ := fi22_ext_heisCfg hk
+  obtain ⟨x, y, z, hxP, hyP, hzP, hcfg, hy3, hinv⟩ := CertificateChecks.KernelW4F22.w4f22_heisCfg hk
   have hsP : ∀ {g : Equiv.Perm (Fin 3510)}, g ∈ fi22P → s⁻¹ * g * s ∈ fi22P := by
     intro g hg
     have hsN : s⁻¹ ∈ Subgroup.normalizer (fi22P : Set (Equiv.Perm (Fin 3510))) :=
@@ -91,7 +88,7 @@ theorem w4Fi22RowM4CentreOne_holds :
   have h2S : 2 ∣ Nat.card ↥fi22P := by rw [card_fi22P]; norm_num
   have hZ3 : ¬ 3 ∣ Nat.card (Subgroup.center ↥L) := by rw [hZ]; norm_num
   have hρ : 2 * 4 < (3 - 1) * 3 ^ 2 * orderOf (2 : ZMod 3) + 2 := by
-    rw [m4_orderOf_two_zmod_three]
+    rw [orderOf_two_zmod_three]
     norm_num
   let e : (↥L ⧸ Subgroup.center ↥L) ≃* ↥fi22P := e0.trans fi22PermEquiv
   have hgen : ∀ t : ↥fi22P, t * t = 1 → t ≠ 1 →
@@ -138,7 +135,7 @@ theorem w4Thm11_1RowM4_Fi22_of_centre_three
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) := odd_card_center_of_o2Trivial hO2
   have hdvd : Nat.card (Subgroup.center ↥L) ∣ 6 :=
     CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.fi22_center_dvd ↥L hq ⟨e0⟩
-  rcases CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.eq_one_or_three_of_odd_dvd_six
+  rcases eq_one_or_three_of_odd_dvd_six
     hodd hdvd with h1 | h3'
   · exact w4Fi22RowM4CentreOne_holds W hW Y L hLY hLn hF hq hO2 h1 ⟨e0⟩
   · exact h3 W hW Y L hLY hLn hF hq hO2 h3' ⟨e0⟩

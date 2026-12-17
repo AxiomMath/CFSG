@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Lem14_6.Sec18ModU4OuterClsAct
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -18,12 +20,6 @@ open scoped commutatorElement Pointwise Matrix
 section General
 
 variable {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [CharP F 2]
-
-omit [DecidableEq ι] [CharP F 2] in
-private lemma vecMulVec_mulVec_wedge (v w x : ι → F) :
-    (Matrix.vecMulVec v w) *ᵥ x = (w ⬝ᵥ x) • v := by
-  rw [← Matrix.vecMul_transpose, Matrix.transpose_vecMulVec, Matrix.vecMul_vecMulVec,
-    dotProduct_comm]
 
 omit [DecidableEq ι] [CharP F 2] in
 private lemma wedgeM_mulVec (v w x : ι → F) :
@@ -152,16 +148,6 @@ theorem mem_span_of_wedge_eq {a b c e : ι → F}
   exact ⟨b ⬝ᵥ φ, a ⬝ᵥ φ, by simpa using key.symm⟩
 
 omit [Fintype ι] [DecidableEq ι] in
-private lemma vector_add_self (v : ι → F) : v + v = 0 := by
-  ext i
-  exact CharTwo.add_self_eq_zero (v i)
-
-omit [Fintype ι] [DecidableEq ι] in
-private lemma matrix_add_self_wedge (A : Matrix ι ι F) : A + A = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero (A i j)
-
-omit [Fintype ι] [DecidableEq ι] in
 private lemma matrix_eq_of_add_eq_zero_wedge {A B : Matrix ι ι F} (h : A + B = 0) : A = B := by
   rw [← matrix_add_self_wedge B] at h
   exact add_right_cancel h
@@ -234,7 +220,7 @@ theorem mem_span_of_wedge_mulVec_eq {M : Matrix ι ι F} (hM : M * M = 1) {x w :
         exact hkey
       have hwz : w + z ∈ Submodule.span F {y} := mem_span_of_wedgeM_eq_zero hy0 hyw
       have hw_eq : w = (w + z) + z := by
-        rw [add_assoc, vector_add_self, add_zero]
+        rw [add_assoc, pd_add_self, add_zero]
       have hwz_mem : w + z ∈ Submodule.span F {x, y} := by
         refine Submodule.span_mono ?_ hwz
         intro t ht
@@ -263,7 +249,7 @@ theorem mem_span_of_wedge_mulVec_eq {M : Matrix ι ι F} (hM : M * M = 1) {x w :
         rw [wedgeM_comm (w + z) y]
         exact heq
       have hw_eq : w = (w + z) + z := by
-        rw [add_assoc, vector_add_self, add_zero]
+        rw [add_assoc, pd_add_self, add_zero]
       have hw_mem : w ∈ Submodule.span F {x, z} := by
         rw [hw_eq]
         exact Submodule.add_mem _ hwz_mem (Submodule.subset_span (by simp))
@@ -285,16 +271,6 @@ end General
 section Polar
 
 variable {F : Type} [Field F] [CharP F 2]
-
-omit [CharP F 2] in
-private lemma adjPolar_smul_right (b : F) (s : F) (v w : Om6Idx → F) :
-    adjPolar b v (s • w) = s * adjPolar b v w := by
-  unfold adjPolar
-  simp only [Pi.smul_apply, smul_eq_mul]
-  conv_rhs => rw [mul_add, Finset.mul_sum]
-  congr 1
-  · exact Finset.sum_congr rfl fun i _ => by ring
-  · ring
 
 private lemma adjPolar_self (b : F) (v : Om6Idx → F) : adjPolar b v v = 0 := by
   simp [adjPolar, CharTwo.add_self_eq_zero]
@@ -350,7 +326,7 @@ private lemma adjWedge_smul_self (b : F) (v : Om6Idx → F) (s : F) :
   · have hz : ((Multiplicative.toAdd (adjWedge b v (s • v)) : ↥(adjOmega6 F b)) :
         Matrix Om6Idx Om6Idx F) = 0 := by
       rw [toAdd_adjWedge hb]
-      rw [wedgeM_smul_right, wedgeM_self, smul_zero, adjPolar_smul_right, adjPolar_self,
+      rw [wedgeM_smul_right, wedgeM_self, smul_zero, adjPolar_second_smul, adjPolar_self,
         mul_zero, zero_smul, sub_zero]
     have hz' : Multiplicative.toAdd (adjWedge b v (s • v)) = 0 := by
       apply Subtype.ext

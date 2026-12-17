@@ -2,6 +2,10 @@ module
 
 public import CFSG.Open.ClassicalInvolutionTheoremMilestoneDefs
 public import CFSG.ClassicalInvolution.Generic.SL2Anticommute
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,18 +14,8 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 open scoped MatrixGroups
 open CFSG.Open CFSG.ClassicalInvolution.Generic
 
-theorem sl23_involution : ∀ g : SL(2, ZMod 3), g * g = 1 → g = 1 ∨ g = -1 := by decide
-
-theorem sl23_pow_eight : ∀ g : SL(2, ZMod 3), g ^ 8 = 1 → g ^ 4 = 1 := by decide
-
 theorem sl23_escape : ∀ x : SL(2, ZMod 3), x ^ 4 ≠ 1 → ∃ k : SL(2, ZMod 3), k ^ 4 = 1 ∧
     k * (x * k⁻¹ * x⁻¹) ≠ 1 ∧ k * (x * k⁻¹ * x⁻¹) ≠ -1 := by decide
-
-theorem sl23_card_fourth :
-    (Finset.univ.filter (fun g : SL(2, ZMod 3) => g ^ 4 = 1)).card = 8 := by decide
-
-theorem sl23_card : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Nat.card_eq_fintype_card]; decide
 
 theorem sl23_mem_of_pow_four {P : Subgroup SL(2, ZMod 3)} (hP : Nat.card P = 8) {g : SL(2, ZMod 3)}
     (hg : g ^ 4 = 1) : g ∈ P := by
@@ -34,10 +28,10 @@ theorem sl23_mem_of_pow_four {P : Subgroup SL(2, ZMod 3)} (hP : Nat.card P = 8) 
       rw [hP] at this
       simpa using this
     simp only [Finset.coe_filter, Finset.mem_univ, true_and]
-    exact sl23_pow_eight p h8
+    exact Q3T6.exponent_aux p h8
   have hcard : ((Finset.univ.filter (fun g : SL(2, ZMod 3) => g ^ 4 = 1) : Finset SL(2, ZMod 3)) :
       Set SL(2, ZMod 3)).ncard ≤ (P : Set SL(2, ZMod 3)).ncard := by
-    rw [Set.ncard_coe_finset, sl23_card_fourth, ← Nat.card_coe_set_eq]
+    rw [Set.ncard_coe_finset, Q3T6.q8_card_aux, ← Nat.card_coe_set_eq]
     exact hP.ge
   have heq := Set.eq_of_subset_of_ncard_le hsub hcard (Finset.finite_toSet _)
   have hmem : g ∈ ((Finset.univ.filter (fun g : SL(2, ZMod 3) => g ^ 4 = 1) : Finset SL(2, ZMod 3)) :
@@ -52,7 +46,7 @@ theorem sl23_escape_group {H : Type*} [Group H] (φ : H ≃* SL(2, ZMod 3)) {P :
     ∃ k ∈ P, k * (x * k⁻¹ * x⁻¹) ≠ 1 ∧ k * (x * k⁻¹ * x⁻¹) ≠ z := by
   have hφz : φ z = -1 := by
     have hinv : φ z * φ z = 1 := by rw [← map_mul, hzz, map_one]
-    refine (sl23_involution (φ z) hinv).resolve_left ?_
+    refine (eq_of_mul_self (φ z) hinv).resolve_left ?_
     intro h
     apply hz1
     apply φ.injective
@@ -80,15 +74,6 @@ theorem sl23_escape_group {H : Type*} [Group H] (φ : H ≃* SL(2, ZMod 3)) {P :
   · intro h
     apply hk2
     rw [← key, h, hφz]
-
-theorem mem_zpowers_of_sq_eq_one {H : Type*} [Group H] {z h : H} (hz : z * z = 1)
-    (hh : h ∈ Subgroup.zpowers z) : h = 1 ∨ h = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  have hsplit : z ^ n = z ^ (n % 2) * (z ^ (2 : ℤ)) ^ (n / 2) := by
-    rw [show z ^ n = z ^ (n % 2 + 2 * (n / 2)) from by congr 1; omega, zpow_add, zpow_mul]
-  rw [hsplit, hz2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h0 <;> rw [h0] <;> simp
 
 theorem conj_mem_of_subgroupOf_normal {G : Type*} [Group G] {L K : Subgroup G} (hKL : K ≤ L)
     (hK : (K.subgroupOf L).Normal) {a : G} (ha : a ∈ L) {k : G} (hk : k ∈ K) :
@@ -153,7 +138,7 @@ theorem exact_hfin {G : Type*} [Group G] {L K : Subgroup G} {z : G}
     sl23_escape_group ψ hP hz1' hzz' hx
   refine ⟨(k' : G), Subgroup.mem_subgroupOf.mp hk', ?_⟩
   intro hmem
-  rcases mem_zpowers_of_sq_eq_one hzz hmem with h | h
+  rcases mem_zpowers_involution hzz hmem with h | h
   · apply hne1
     apply Subtype.ext
     simpa using h

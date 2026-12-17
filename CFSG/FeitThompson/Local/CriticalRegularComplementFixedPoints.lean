@@ -7,6 +7,10 @@ import CFSG.FeitThompson.Local.MaximalIntersectionSylowNormalizerControl
 import CFSG.FeitThompson.OddOrder.CoprimeNilpotentSubgroupsCommute
 import CFSG.FeitThompson.Local.FixedPointsNormalizedProductFixedFree
 import CFSG.FeitThompson.Local.PrimeCentralizerComplementNoncentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -82,22 +86,13 @@ theorem mem_centralizer_of_forall_commutatorElement_mem [Finite J] {T Z : Subgro
   calc y * n = (n * y * n⁻¹ * y⁻¹) * (y * n) := by rw [h4]; group
     _ = n * y := by group
 
-theorem exists_mul_of_mem_sup_of_le_normalizer {A B : Subgroup J}
-    (hBA : B ≤ normalizer (A : Set J)) {x : J} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hcoe : (↑(A ⊔ B) : Set J) = (A : Set J) * (B : Set J) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left A B hBA
-  have hx' : x ∈ (A : Set J) * (B : Set J) := hcoe ▸ (by exact_mod_cast hx)
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem sup_inf_sup_le_of_disjoint (hRQP : R ⊓ (Q ⊔ P) = ⊥) (hQP : Q ⊓ P = ⊥)
     {U N : Subgroup J} (hUN : U ≤ N) (hNR : N ≤ R) (hQN : Q ≤ normalizer (N : Set J))
     (hPU : P ≤ normalizer (U : Set J)) : (N ⊔ Q) ⊓ (U ⊔ P) ≤ U := by
   intro x hx
   obtain ⟨hxNQ, hxUP⟩ := hx
-  obtain ⟨n, hn, y, hy, hxn⟩ := exists_mul_of_mem_sup_of_le_normalizer hQN hxNQ
-  obtain ⟨u, hu, s, hs, hxu⟩ := exists_mul_of_mem_sup_of_le_normalizer hPU hxUP
+  obtain ⟨n, hn, y, hy, hxn⟩ := exists_mul_of_sup hQN hxNQ
+  obtain ⟨u, hu, s, hs, hxu⟩ := exists_mul_of_sup hPU hxUP
   have hkey : u⁻¹ * n = s * y⁻¹ := by
     have hnu : n * y = u * s := by rw [← hxn, ← hxu]
     calc u⁻¹ * n = u⁻¹ * (n * y) * y⁻¹ := by group
@@ -266,33 +261,9 @@ section SubgroupOf
 
 variable {W A B : Subgroup J} {s : ℕ}
 
-theorem centralizer_subgroupOf_of_le (hAW : A ≤ W) :
-    centralizer ((A.subgroupOf W : Subgroup ↥W) : Set ↥W)
-      = (centralizer (A : Set J)).subgroupOf W := by
-  ext x
-  simp only [mem_centralizer_iff, mem_subgroupOf, SetLike.mem_coe]
-  exact ⟨fun h a ha => congrArg Subtype.val (h ⟨a, hAW ha⟩ (by simpa [mem_subgroupOf] using ha)),
-    fun h b hb => Subtype.ext (h (b : J) (by simpa [mem_subgroupOf] using hb))⟩
-
-theorem inf_subgroupOf_eq_subgroupOf_inf :
-    A.subgroupOf W ⊓ B.subgroupOf W = (A ⊓ B).subgroupOf W :=
-  (Subgroup.comap_inf _ _ _).symm
-
-theorem le_normalizer_subgroupOf (h : A ≤ normalizer (B : Set J)) :
-    A.subgroupOf W ≤ normalizer ((B.subgroupOf W : Subgroup ↥W) : Set ↥W) := fun a ha => by
-  rw [mem_normalizer_iff]
-  intro y
-  simp only [mem_subgroupOf]
-  simpa using mem_normalizer_iff.1 (h (by simpa [mem_subgroupOf] using ha)) (y : J)
-
 theorem isPGroup_subgroupOf (hAW : A ≤ W) (h : IsPGroup s ↥A) : IsPGroup s ↥(A.subgroupOf W) :=
   h.of_surjective (subgroupOfEquivOfLe hAW).symm.toMonoidHom
     (subgroupOfEquivOfLe hAW).symm.surjective
-
-theorem le_of_subgroupOf_le_subgroupOf_of_le (hAW : A ≤ W) (h : A.subgroupOf W ≤ B.subgroupOf W) :
-    A ≤ B := fun a ha => by
-  simpa [mem_subgroupOf] using h (show (⟨a, hAW ha⟩ : ↥W) ∈ A.subgroupOf W by
-    simpa [mem_subgroupOf] using ha)
 
 end SubgroupOf
 
@@ -414,9 +385,9 @@ theorem commutatorElement_mem_of_inf_centralizer_sup_eq [Finite J] [Group.IsSolv
     subgroupOf_sup hNW hQW
   have hCP' : ((N ⊔ Q : Subgroup J).subgroupOf W) ⊓
       centralizer ((P.subgroupOf W : Subgroup ↥W) : Set ↥W) = U.subgroupOf W := by
-    rw [centralizer_subgroupOf_of_le hPW, inf_subgroupOf_eq_subgroupOf_inf, hCP]
+    rw [subgroupOf_centralizer_eq hPW, inf_subgroupOf_eq_subgroupOf_inf, hCP]
   have hcop : (Nat.card ↥(U.subgroupOf W)).Coprime p := by
-    rw [natCard_subgroupOf_of_le' hUW, hUcard]
+    rw [natCard_subgroupOf hUW, hUcard]
     exact (Nat.coprime_primes hr hp).2 (Ne.symm hpr)
   have hP' : IsPGroup p ↥(P.subgroupOf W) := isPGroup_subgroupOf hPW hP
   have hUM' : U.subgroupOf W ≤ (N ⊔ Q : Subgroup J).subgroupOf W :=
@@ -426,7 +397,7 @@ theorem commutatorElement_mem_of_inf_centralizer_sup_eq [Finite J] [Group.IsSolv
   have hPU' : P.subgroupOf W ⊓ U.subgroupOf W = ⊥ := by
     rw [inf_subgroupOf_eq_subgroupOf_inf, inf_comm, hUPdisj, bot_subgroupOf]
   have hScard : Nat.card ↥((P.subgroupOf W).map (mk' (U.subgroupOf W))) = p := by
-    rw [natCard_map_mk'_eq hPU', natCard_subgroupOf_of_le' hPW, hPcard]
+    rw [natCard_map_mk'_eq hPU', natCard_subgroupOf hPW, hPcard]
   have hdisj : ((N ⊔ Q : Subgroup J).subgroupOf W).map (mk' (U.subgroupOf W)) ⊓
       (P.subgroupOf W).map (mk' (U.subgroupOf W)) = ⊥ := by
     refine inf_map_mk'_eq_bot ?_
@@ -439,7 +410,7 @@ theorem commutatorElement_mem_of_inf_centralizer_sup_eq [Finite J] [Group.IsSolv
   have hnorm : (P.subgroupOf W).map (mk' (U.subgroupOf W)) ≤
       normalizer ((((N ⊔ Q : Subgroup J).subgroupOf W).map (mk' (U.subgroupOf W)) :
         Subgroup (↥W ⧸ U.subgroupOf W)) : Set (↥W ⧸ U.subgroupOf W)) :=
-    (Subgroup.map_mono (le_normalizer_subgroupOf hPNQ)).trans (le_normalizer_map _)
+    (Subgroup.map_mono (normalizer_subgroupOf_of_le hPNQ)).trans (le_normalizer_map _)
   have hnil : Group.IsNilpotent ↥(((N ⊔ Q : Subgroup J).subgroupOf W).map
       (mk' (U.subgroupOf W))) :=
     isNilpotent_map_of_inf_centralizer_map_eq_bot hp hScard hdisj hnorm hbot

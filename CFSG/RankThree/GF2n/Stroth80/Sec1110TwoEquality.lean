@@ -36,7 +36,7 @@ theorem card_bar_LB_mul_card_inf_QB (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z
     Nat.card (bar M Q (LB M Q B)) * Nat.card ↥(Q ⊓ QB B) = Nat.card Z ^ (2 * n) := by
   have h1 := hc.card_LB_mul hw
   have h2 : Nat.card (bar M Q (LB M Q B)) * Nat.card Q = Nat.card (LB M Q B) :=
-    bar_card_mul_card_of_le (M := M) (S := LB M Q B) le_sup_left hc.LB_le_M
+    Tim37.card_bar_mul_card_of_le (M := M) (S := LB M Q B) le_sup_left hc.LB_le_M
   have key : Nat.card (bar M Q (LB M Q B)) * Nat.card ↥(Q ⊓ QB B) * Nat.card Q =
       Nat.card Z ^ (2 * n) * Nat.card Q := by
     calc Nat.card (bar M Q (LB M Q B)) * Nat.card ↥(Q ⊓ QB B) * Nat.card Q

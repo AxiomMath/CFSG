@@ -4,6 +4,9 @@ public import CFSG.GH74.Uniqueness.SU.SU2Step3b
 public import CFSG.GH74.Uniqueness.SU.SU2Restrict
 public import CFSG.GH74.Uniqueness.SU.SU2Sylow
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 

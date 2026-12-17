@@ -63,11 +63,6 @@ theorem spinOdd_conclusionB (n : ℕ) (K : Type) [Field K] [Finite K] (h2 : (2 :
     (hn : 3 ≤ n) : ConclusionB (Spin.oddDatum n K) K (SpinOdd.x n K) :=
   SpinOdd.conclusionB h2 hn
 
-theorem spinMinus_conclusionA (n : ℕ) {K : Type} [Field K] [Finite K] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hn : 4 ≤ n) :
-    ConclusionA.{0, w} (Spin.Twisted.minusDatum n hirr) :=
-  Spin.Twisted.minusDatum_conclusionA n hirr hn
-
 theorem e6_conclusionA (k : Type) [Field k] : ConclusionA.{0, w} (e6Datum k) :=
   conclusionA_of (e6Datum_isCTGroupDatum k) (e6Datum_steinbergExtras k)
 

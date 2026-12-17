@@ -82,16 +82,9 @@ private theorem map_conj_eq_self_of_commute (hP : ∀ a ∈ P, rho * a = a * rho
   · intro a ha
     exact Subgroup.mem_map.mpr ⟨a, ha, conj_rho_eq_self_of_mem hP ha⟩
 
-private theorem commutator_mul_left_of_commute {a b c : G} (hab : Commute a b)
-    (hac : Commute a c) : ⁅a * b, c⁆ = ⁅b, c⁆ := by
-  have h1 : ⁅a, c⁆ = 1 := hac.commutator_eq
-  rw [commutatorElement_mul_left_eq_conj_mul, h1, mul_one]
-  rw [conjugate_commutatorElement, hab.eq, hac.eq]
-  group
-
 private theorem commutator_mul_left_of_commute_eq {a b c : G} (hab : Commute a b)
     (hac : Commute a c) : ⁅a * b, c⁆ = b * (c * b⁻¹ * c⁻¹) := by
-  rw [commutator_mul_left_of_commute hab hac, commutatorElement_def]
+  rw [HardMathSupport.Solomon.Coordinator.LieSemisimple.commutator_mul_left_of_commute hab hac, commutatorElement_def]
   group
 
 theorem rho_mem_normalizer_sup_baseGrp [Finite G] (h1 : rho * x₁ * rho⁻¹ = x₁⁻¹ * x₂)

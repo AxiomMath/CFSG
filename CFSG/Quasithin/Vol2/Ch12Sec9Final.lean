@@ -23,13 +23,13 @@ theorem mem_normalizer_conjugate_iff {W : Subgroup G} {l x : G} :
   constructor
   · intro h y
     have h1 := h (l⁻¹ * y * l)
-    rw [SteinbergBS.mem_conjugate_iff, SteinbergBS.mem_conjugate_iff,
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
       show l * (l⁻¹ * y * l) * l⁻¹ = y by group,
       show l * (x * (l⁻¹ * y * l) * x⁻¹) * l⁻¹ = l * x * l⁻¹ * y * (l * x * l⁻¹)⁻¹ by group]
       at h1
     exact h1
   · intro h y
-    rw [SteinbergBS.mem_conjugate_iff, SteinbergBS.mem_conjugate_iff, h (l * y * l⁻¹),
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h (l * y * l⁻¹),
       show l * x * l⁻¹ * (l * y * l⁻¹) * (l * x * l⁻¹)⁻¹ = l * (x * y * x⁻¹) * l⁻¹ by group]
 
 theorem commute_of_mem_omegaOneCenterOf {Γ : Type*} [Group Γ] {Y : Subgroup Γ} {x y : Γ}
@@ -86,7 +86,7 @@ theorem config_of_cx1291 (h1222 : Stmt12_2_2) (h1283 : Lemma12_8_3) (h1293 : Lem
   have hVu : V ≤ u128 V V₁ := le_conjClosure V _
   have hUu : (⨆ h ∈ H, CFSG.conjugate V₂ h) ≤ u128 V V₁ := by
     refine iSup₂_le fun h hh x hx => ?_
-    have h1 := SteinbergBS.mem_conjugate_iff.1 hx
+    have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
     have h2 := mem_conjClosure (Z := V) (H := normalizer (V₁ : Set G)) (inv_mem (hHN hh))
       (hV₂.1 h1)
     rwa [inv_inv, show h⁻¹ * (h * x * h⁻¹) * h = x by group] at h2
@@ -140,7 +140,7 @@ theorem config_of_cx1291 (h1222 : Stmt12_2_2) (h1283 : Lemma12_8_3) (h1293 : Lem
         have hh' : l * h * l⁻¹ ∈ normalizer (V₁ : Set G) := by
           rw [← hlZ] at hh
           exact mem_normalizer_conjugate_iff.1 hh
-        have hy' := SteinbergBS.mem_conjugate_iff.1 hy
+        have hy' := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
         have hv : l * (h * y * h⁻¹) * l⁻¹ ∈ V := (mem_normalizer_iff.1 hlV _).1 hy'
         have h1 := mem_conjClosure (Z := V) (H := normalizer (V₁ : Set G)) (inv_mem hh') hv
         rwa [show (l * h * l⁻¹)⁻¹ * (l * (h * y * h⁻¹) * l⁻¹) * (l * h * l⁻¹)⁻¹⁻¹ =
@@ -230,7 +230,7 @@ theorem config_of_cx1291 (h1222 : Stmt12_2_2) (h1283 : Lemma12_8_3) (h1293 : Lem
     have hG22 := hASH.G22_one.2
     have hUcc : (⨆ h ∈ H, CFSG.conjugate V₂ h) ≤ conjClosure V₂ H := by
       refine iSup₂_le fun h hh x hx => ?_
-      have h1 := SteinbergBS.mem_conjugate_iff.1 hx
+      have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
       have h2 := mem_conjClosure (Z := V₂) (H := H) (inv_mem hh) h1
       rwa [inv_inv, show h⁻¹ * (h * x * h⁻¹) * h = x by group] at h2
     have hccH : conjClosure V₂ H ≤ H := conjClosure_le fun h hh v hv =>
@@ -255,13 +255,13 @@ theorem config_of_cx1291 (h1222 : Stmt12_2_2) (h1283 : Lemma12_8_3) (h1293 : Lem
   ·
     refine lt_of_le_of_ne ?_ fun heq => hHM ?_
     · have := le_iSup₂ (f := fun h (_ : h ∈ H) => CFSG.conjugate V₂ h) 1 H.one_mem
-      rwa [SteinbergBS.conjugate_one] at this
+      rwa [ComponentClassification.LiteratureLocal.conjugate_one'] at this
     · intro h hh
       have h1 : CFSG.conjugate V₂ h ≤ V₂ :=
         (le_iSup₂ (f := fun h (_ : h ∈ H) => CFSG.conjugate V₂ h) h hh).trans heq.symm.le
       have h2 : CFSG.conjugate V₂ h = V₂ := Subgroup.eq_of_le_of_card_ge h1 (by
-        rw [LinearS3.card_conjugate])
-      have h3 := SteinbergBS.mem_normalizer_of_conjugate_eq h2
+        rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc])
+      have h3 := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h2
       exact (h1297 G (S : Subgroup G) L V n hcx 2 V₂ (by omega) (by omega) hV₂ h3).1
 
 theorem false_of_cx1291 (h1222 : Stmt12_2_2) (h1283 : Lemma12_8_3) (h1293 : Lemma12_9_3One)

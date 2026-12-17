@@ -6,8 +6,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitRankOneBranch
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitOddCoreReduction
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitOuterReduction
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSkeleton
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -86,7 +84,6 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3085
 public import Certificates.Certificate3120
-public import Certificates.Certificate3170
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -107,12 +104,9 @@ public import Certificates.Certificate9310
 public import Certificates.Certificate9314
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Cover
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J3CheckInputs
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Ly
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.Generic.Shapes
 public import CFSG.GH74.Statements
@@ -123,7 +117,6 @@ public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFacts
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
@@ -139,22 +132,24 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemai
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
-public import CFSG.Permutation.AlternatingAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.W2Lemma26A
-public import Certificates.Certificate3085Base
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Ly.FaithSpec
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

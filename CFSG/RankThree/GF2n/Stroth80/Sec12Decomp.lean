@@ -12,11 +12,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 variable {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
 
-omit [Finite G] [Finite K] in
-theorem modelB_nondegenerate (M₀ : Tim79.QuadModel Q Z K γ) : M₀.B.Nondegenerate :=
-  ⟨fun x hx => M₀.nondeg x hx, fun y hy => M₀.nondeg y fun f => by
-    rw [Tim79.QuadModel.B_comm, hy f, neg_zero]⟩
-
 @[expose] def Ctx.Wn (hc : Ctx M Q Z B) (h : GlobalModelData M Q Z γ M₀) :
     Submodule K M₀.E where
   carrier := (M₀.img (Lgen M B) : Set M₀.E)
@@ -120,7 +115,7 @@ omit [Finite K] in
 theorem Ctx.b_mem_Wn (hc : Ctx M Q Z B) (h : GlobalModelData M Q Z γ M₀) {b : M₀.E}
     (hB : ∀ v : M₀.E, v ∈ M₀.img B ↔ ∃ s : K, v = s • b) : b ∈ hc.Wn h := by
   have hb : b ∈ M₀.img B := (hB b).mpr ⟨1, (one_smul K b).symm⟩
-  exact M₀.img_mono (le_Lgen_self M B) hb
+  exact M₀.img_mono (Smith81.le_Lgen_aux M B) hb
 
 theorem Ctx.finrank_Wp_eq_two (hc : Ctx M Q Z B) (h : GlobalModelData M Q Z γ M₀)
     (hng : ¬ GenByB M Q B) (hS : Nat.card hc.Spure = Nat.card Q * Nat.card Z ^ 2) :

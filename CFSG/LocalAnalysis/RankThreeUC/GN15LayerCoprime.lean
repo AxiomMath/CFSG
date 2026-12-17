@@ -136,7 +136,7 @@ theorem exists_odd_pCoreOf_ne_bot {G : Type} [Group G] [Finite G] {Y : Subgroup 
     refine CFSG.LocalCores.layer_eq_bot_of_forall fun K hK => ?_
     have hK' : CFSG.IsComponent (K.map Y.subtype) :=
       ⟨CFSG.IsQuasisimple.of_mulEquiv (Subgroup.equivMapOfInjective K Y.subtype
-        Y.subtype_injective).symm hK.1, CFSG.GroupTheory.isSubnormal_map_subtype hK.2 hsub⟩
+        Y.subtype_injective).symm hK.1, Subgroup.IsSubnormal.trans' hK.2 hsub⟩
     have hKl := CFSG.LocalCores.component_le_layer hK'
     obtain ⟨a, b, hab⟩ := hK.1.2.2
     obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a

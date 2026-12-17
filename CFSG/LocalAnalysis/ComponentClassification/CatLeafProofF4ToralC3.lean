@@ -119,7 +119,7 @@ theorem f4_toral_C3_component
   have hQmap : (rankOneHiF4 K).map (adjointGroup .F4 K).subtype = Q := by
     rw [rankOneHiF4, Subgroup.map_sup]
     simp only
-    rw [map_subtype_rootGroup _ isRoot_hiF4, map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
+    rw [StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiF4, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
   have hcomm' : Commutes (⨆ k, rankOne (f4Datum K).rootGroup (c3Node k)) (rankOneHiF4 K) :=
     commutes_iSup_left.2 fun k => (commutes_rankOneHiF4 (c3Node_val_ne_zero k)).symm
   have hcomm : Commutes H Q := by
@@ -150,7 +150,7 @@ theorem f4_toral_C3_component
   have hMS := le_of_isComponent_of_solvable_quotient hsolv hM
   rcases eq_or_eq_of_isComponent_le_sup hD hq₁ hq₂ hn₁ hn₂ hM hMS with h | h
   · let e : M ≃* H := (MulEquiv.subgroupCongr h).trans (Subgroup.subgroupOfEquivOfLe hHX)
-    exact ⟨.PSp, 3, f, hadm, lieModel_of_mulEquiv
+    exact ⟨.PSp, 3, f, hadm, Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH⟩
   · let e : M ≃* SL2 K :=
       ((MulEquiv.subgroupCongr h).trans (Subgroup.subgroupOfEquivOfLe hQX)).trans eQ.symm

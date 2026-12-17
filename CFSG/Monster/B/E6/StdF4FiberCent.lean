@@ -106,7 +106,7 @@ theorem nativeRep_mem_centralizer_fibT
     unfold wsmul at h
     rw [nativeCoxeterSystem_simple, coe_nativeSimple_eq_nativeRefl] at h
     exact h
-  have h := canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K (nativeRefl i)
+  have h := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K (nativeRefl i)
     (isRoot_fibYE d) (1 : K)
   rw [hfix] at h
   rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_inv_eq_iff_eq_mul, coe_fibT]
@@ -219,17 +219,13 @@ theorem fibV_le_stdGroup
     (d : Fin 5) : fibV d ≤ stdGroup :=
   (fibV_le_stdRadical d).trans ((stdRadical_le_stdBorel firstJ).trans stdBorel_le_stdGroup)
 
-theorem stdRadical_le_stdGroup' :
-    stdRadical firstJ ≤ stdGroup :=
-  (stdRadical_le_stdBorel firstJ).trans stdBorel_le_stdGroup
-
 theorem fibLevi_le_stdGroup
     (d : Fin 5) : fibLevi d ≤ stdGroup :=
   (leviParabolic_le_nativeParabolic firstJ _).trans (nativeParabolic_le_stdGroup _)
 
 theorem card_radStar :
     Nat.card radStar = 2 ^ 21 := by
-  rw [radStar, card_map_inl, card_subgroupOf_stdGroup stdRadical_le_stdGroup',
+  rw [radStar, card_map_inl, card_subgroupOf_stdGroup FieldInvF4.stdRadical_firstJ_le_stdGroup,
     card_stdRadical_firstJ]
 
 theorem card_fibVStar

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C126A5Lift5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 set_option linter.unusedSectionVars false
 
@@ -12,71 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.B6 Equiv
   CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_not_comm_alt_five : ∃ a b : ↥(alternatingGroup (Fin 5)), a * b ≠ b * a := by
-  let a : alternatingGroup (Fin 5) :=
-    ⟨swap 0 1 * swap 0 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  let b : alternatingGroup (Fin 5) :=
-    ⟨swap 0 1 * swap 0 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  refine ⟨a, b, fun hab => ?_⟩
-  have : (swap 0 1 * swap 0 2 : Perm (Fin 5)) * (swap 0 1 * swap 0 3) =
-      (swap 0 1 * swap 0 3) * (swap 0 1 * swap 0 2) := congrArg Subtype.val hab
-  revert this
-  decide
-
-theorem center_alt_five : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ := by
-  have hsimp : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 5)))
-    with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := exists_not_comm_alt_five
-    exact hab ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a)) b |>.symm)
-
-theorem center_eq_bot_of_alt_five {Γ : Type*} [Group Γ] (e : Γ ≃* ↥(alternatingGroup (Fin 5))) :
-    Subgroup.center Γ = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : e x ∈ Subgroup.center ↥(alternatingGroup (Fin 5)) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx z]
-  rw [center_alt_five, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact e.injective (h1.trans (map_one e).symm)
-
-theorem isQuasisimple_of_alt_five {Γ : Type*} [Group Γ] (e : Γ ≃* ↥(alternatingGroup (Fin 5))) :
-    CFSG.IsQuasisimple Γ := by
-  have hsimp : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  have : IsSimpleGroup Γ := e.isSimpleGroup
-  have hcenter : Subgroup.center Γ = ⊥ := center_eq_bot_of_alt_five e
-  let coord : (Γ ⧸ Subgroup.center Γ) ≃* Γ :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  refine ⟨⟨?_⟩, coord.isSimpleGroup, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Γ) with h | h
-    · exfalso
-      have h1 : Subgroup.center Γ = ⊤ := (commutator_eq_bot_iff_center_eq_top Γ).1 h
-      rw [hcenter] at h1
-      have : Nontrivial Γ := e.toEquiv.nontrivial
-      exact bot_ne_top h1
-    · exact h
-  · obtain ⟨a, b, hab⟩ := exists_not_comm_alt_five
-    refine ⟨coord.symm (e.symm a), coord.symm (e.symm b), fun h => hab ?_⟩
-    have := congrArg (fun z => e (coord z)) h
-    simpa using this
-
-omit [Finite G] in
-theorem coe_mem_pCoreOf_iff' (H : Subgroup G) (x : ↥H) :
-    (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [← this]
-  · intro hx
-    exact ⟨x, hx, rfl⟩
 
 namespace Lift
 
@@ -171,7 +107,7 @@ theorem alpha_ker_C :
 theorem alpha_ker (hRad : twoResidual H ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 H) :
     hx.alpha.ker = CFSG.pCore 2 ↥(Khat s d x) := by
   ext k
-  rw [← coe_mem_pCoreOf_iff', hx.pCoreOf_Khat, hx.alpha_ker_C, Subgroup.mem_subgroupOf]
+  rw [← H13.U3.GC137.mem_pCoreOf_iff_gc, hx.pCoreOf_Khat, hx.alpha_ker_C, Subgroup.mem_subgroupOf]
   constructor
   · intro hc
     exact ⟨k.2, hx.Khat_inf_C hRad ⟨k.2, hc⟩⟩

@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.InndiagInner
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 
 public section
 
@@ -162,7 +161,7 @@ private theorem card_le_unitary_recipe {d n : ℕ} {K : Type} [Field K] [Finite 
         Set.range (MulAut.conj : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)) →*
           MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))))))
     (habel : IsElemAbelian p E) : Nat.card E ≤ p ^ (d - 1) := by
-  have h : UnitaryFieldData 2 n K := unitaryFieldData_of_card hn hK
+  have h : UnitaryFieldData 2 n K := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
   have hd1 : 1 ≤ d := by omega
   have hcl : Subgroup.closure
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))
@@ -209,7 +208,7 @@ theorem rk2_inndiag_card_le_linear {lab : GLALabel} (hlab : GLAInLambda2 lab) (h
   intro _ E hE habel
   let : Field K := hfield
   let : Finite K := hfinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hpK : p ∣ Nat.card Kˣ := by
     rw [Nat.card_units, hK]
     exact hpq
@@ -354,7 +353,7 @@ theorem rk2_pSubgroup_le_inn_unitary {lab : GLALabel} (hlab : GLAInLambda2 lab)
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
     omega
-  have h : UnitaryFieldData 2 n K := unitaryFieldData_of_card hn hK
+  have h : UnitaryFieldData 2 n K := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
   have hd1 : 1 ≤ l + 1 := by omega
   have hcl : Subgroup.closure
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin (l + 1)) K (2 ^ n)))

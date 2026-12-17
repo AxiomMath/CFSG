@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcE6W
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcCentTwAbstract
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityToralRankOne
 public import CFSG.Timmesfeld.Orders.ExceptionalTwistedTorus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -99,7 +100,7 @@ theorem prod_fold {G : Type*} [CommGroup G] (a : Fin 4) (t : Fin 4 → G) :
   have h1 : ∀ i ∈ Finset.univ.filter (fun i : Fin 6 => oi i = b),
       t (oi i) ^ (Tag.E6.cartan i (repE a)) = t b ^ (Tag.E6.cartan i (repE a)) := fun i hi => by
     rw [(Finset.mem_filter.1 hi).2]
-  rw [Finset.prod_congr rfl h1, prod_zpow_sum_aux]
+  rw [Finset.prod_congr rfl h1, prod_zpow_eq_zpow_finsetSum]
   congr 1
   simp only [cartanE6_apply]
   exact sum_fiber_eq a b
@@ -128,13 +129,10 @@ theorem exists_wordW (τ : Tag) (w : WeylGroup τ) : ∃ _l : List (Fin τ.rank)
 @[expose] noncomputable def latMat (τ : Tag) (w : WeylGroup τ) : Matrix (Fin τ.rank) (Fin τ.rank) ℤ :=
   Matrix.of fun i j => (w • (Pi.single j 1 : Fin τ.rank → ℤ)) i
 
-theorem smul_eq_mulVec' (τ : Tag) (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (wordW τ l) • v = ((l.map (Smat τ)).prod).mulVec v := wordSmul τ l v
-
 theorem latMat_wordW (τ : Tag) (l : List (Fin τ.rank)) :
     latMat τ (wordW τ l) = (l.map (Smat τ)).prod := by
   ext i j
-  simp only [latMat, Matrix.of_apply, smul_eq_mulVec', Matrix.mulVec, dotProduct, Pi.single_apply,
+  simp only [latMat, Matrix.of_apply, wordW_smul, Matrix.mulVec, dotProduct, Pi.single_apply,
     mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 omit [Finite K] in
@@ -196,7 +194,7 @@ theorem prod_zpow_fiber {G : Type*} [CommGroup G] (c : Fin 4 → G) (e : Fin 6 �
   refine Finset.prod_congr rfl fun b _ => ?_
   have h1 : ∀ j ∈ Finset.univ.filter (fun j : Fin 6 => oi j = b),
       c (oi j) ^ e j = c b ^ e j := fun j hj => by rw [(Finset.mem_filter.1 hj).2]
-  rw [Finset.prod_congr rfl h1, prod_zpow_sum_aux]
+  rw [Finset.prod_congr rfl h1, prod_zpow_eq_zpow_finsetSum]
 
 omit [Finite K] in
 theorem mact_unfold {q : ℕ} (M : Matrix (Fin 6) (Fin 6) ℤ) (Mb : Matrix (Fin 4) (Fin 4) ℤ)
@@ -227,11 +225,11 @@ theorem fold_cond (g : ↥(N1 K σ)) (l : List (Fin Tag.E6.rank)) (lb : List (Fi
   rw [hcoe, hlb'] at h
   have e1 : (wordW TwistTag.E6.tag l) • TwistTag.E6.foldMap (Pi.single b 1) =
       (SM6 l).mulVec (TwistTag.E6.foldMap (Pi.single b 1)) :=
-    smul_eq_mulVec' TwistTag.E6.tag l _
+    wordW_smul TwistTag.E6.tag l _
   have e2 : TwistTag.E6.foldMap ((wordW TwistTag.E6.foldedTag lb) •
       (Pi.single b 1 : Fin TwistTag.E6.foldedTag.rank → ℤ)) =
       TwistTag.E6.foldMap ((SM lb).mulVec (Pi.single b 1)) :=
-    congrArg _ (smul_eq_mulVec' TwistTag.E6.foldedTag lb _)
+    congrArg _ (wordW_smul TwistTag.E6.foldedTag lb _)
   rw [e1, e2] at h
   have h2 := congrFun h k
   have hfm1 : ∀ x : Fin 6, TwistTag.E6.foldMap (Pi.single b 1) x =

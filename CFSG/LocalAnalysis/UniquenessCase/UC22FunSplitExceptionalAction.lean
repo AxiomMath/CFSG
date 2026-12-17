@@ -12,6 +12,7 @@ public import CFSG.LargeExtraspecial.Types
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public noncomputable section
 
@@ -447,7 +448,7 @@ theorem e7BinaryAdj_frame {F : Type} [Field F] (k : Fin 7) :
   change e7Binary F (.ofAdd (e7Label k)) = rootSL2 .E7 F (frameE7Root k) (-1)
   rw [e7Binary_frame, rootTorusSL2]
   congr 1
-  exact (CFSG.LieType.HighestRoot.neg_one_eq_HSL_neg_one).symm
+  exact (ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL).symm
 
 theorem e8BinaryAdj_frame {F : Type} [Field F] (k : Fin 8) :
     e8BinaryAdj F (.ofAdd (1, e8Label k)) = rho F frameE8 k (-1) := by
@@ -455,7 +456,7 @@ theorem e8BinaryAdj_frame {F : Type} [Field F] (k : Fin 8) :
   change e8Binary F (.ofAdd (1, e8Label k)) = rootSL2 .E8 F (frameE8Root k) (-1)
   rw [e8Binary_frame, rootTorusSL2]
   congr 1
-  exact (CFSG.LieType.HighestRoot.neg_one_eq_HSL_neg_one).symm
+  exact (ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL).symm
 
 theorem rho_range_eq_rootPair {τ : Tag} {F : Type} [Field F] {d : ℕ}
     (A : OrthFrame τ d) (i : Fin (d + 1)) :
@@ -473,7 +474,7 @@ theorem map_conj_nrep_rootPair {τ : Tag} {F : Type} [Field F]
     ((rootRankOneGroup τ F β).subgroupOf (adjointGroup τ F)).map
         (MulAut.conj (nrep τ F w)).toMonoidHom =
       (rootRankOneGroup τ F (w • β)).subgroupOf (adjointGroup τ F) := by
-  rw [map_conj_subgroupOf (exceptional_Lang_root_rank_one_data τ F β).2.2.2.2.2.1]
+  rw [Timmesfeld.Bridge.map_conj_subgroupOf_eq (exceptional_Lang_root_rank_one_data τ F β).2.2.2.2.2.1]
   congr 1
   rw [(exceptional_Lang_root_rank_one_torus_transport τ F hβ).1,
     (exceptional_Lang_root_rank_one_torus_transport τ F (IsRoot.smul hβ w)).1,
@@ -482,11 +483,6 @@ theorem map_conj_nrep_rootPair {τ : Tag} {F : Type} [Field F]
   change (rootSubgroup τ F β).map (MulAut.conj (canonicalRep (coxeterSystem τ) F w)).toMonoidHom ⊔
       (rootSubgroup τ F (-β)).map (MulAut.conj (canonicalRep (coxeterSystem τ) F w)).toMonoidHom = _
   rw [htr w β hβ, htr w (-β) (IsRoot.neg hβ), smul_neg]
-
-theorem rootPair_neg {τ : Tag} {F : Type} [Field F] {β : Fin τ.rank → ℤ}
-    (hβ : IsRoot τ β) : rootRankOneGroup τ F (-β) = rootRankOneGroup τ F β := by
-  rw [(exceptional_Lang_root_rank_one_torus_transport τ F (IsRoot.neg hβ)).1,
-    (exceptional_Lang_root_rank_one_torus_transport τ F hβ).1, neg_neg, sup_comm]
 
 theorem e7Action_conj_rho {F : Type} [Field F] (k : Fin 3) (i : Fin 7) :
     conjSub (nrep .E7 F (e7ActionWeyl k)) (rho F frameE7 i).range =
@@ -497,7 +493,7 @@ theorem e7Action_conj_rho {F : Type} [Field F] (k : Fin 3) (i : Fin 7) :
   rw [map_conj_nrep_rootPair (F := F) (e7ActionWeyl k) (mem_rootFinset.mp (frameE7Root_mem i))]
   rcases e7ActionWeyl_frame k i with h | h
   · rw [h]; rfl
-  · rw [h, rootPair_neg (mem_rootFinset.mp (frameE7Root_mem _))]; rfl
+  · rw [h, RankThree.PartOne.KE.rootRankOneGroup_neg (mem_rootFinset.mp (frameE7Root_mem _))]; rfl
 
 theorem e8Action_conj_rho {F : Type} [Field F] (k : Fin 4) (i : Fin 8) :
     conjSub (nrep .E8 F (e8ActionWeyl k)) (rho F frameE8 i).range =
@@ -508,7 +504,7 @@ theorem e8Action_conj_rho {F : Type} [Field F] (k : Fin 4) (i : Fin 8) :
   rw [map_conj_nrep_rootPair (F := F) (e8ActionWeyl k) (mem_rootFinset.mp (frameE8Root_mem i))]
   rcases e8ActionWeyl_frame k i with h | h
   · rw [h]; rfl
-  · rw [h, rootPair_neg (mem_rootFinset.mp (frameE8Root_mem _))]; rfl
+  · rw [h, RankThree.PartOne.KE.rootRankOneGroup_neg (mem_rootFinset.mp (frameE8Root_mem _))]; rfl
 
 section AbstractAction
 
@@ -1105,7 +1101,7 @@ theorem exists_full_adjoint_frame_funSet_e7
   rw [hmap, rho_range_eq_rootPair]
   congr 1
   ext r
-  rw [mem_stdRankOne_e7_iff' (mem_rootFinset.mp (frameE7Root_mem i))]
+  rw [ClassicalInvolution.ModelFacts.E7Model.mem_stdRankOne_adj_iff (mem_rootFinset.mp (frameE7Root_mem i))]
   change (∃ A : SL2 F, (r : ModGL .E7 F) = rootSL2 .E7 F (frameE7Root i) A) ↔
     (r : ModGL .E7 F) ∈ rootRankOneGroup .E7 F (frameE7Root i)
   exact exists_congr fun A => eq_comm
@@ -1225,7 +1221,7 @@ theorem funSet_action_twoKernel_quotient_of_four_lt_exceptional
       (∃ (N : Subgroup ρ.range) (_ : N.Normal),
         IsPGroup 2 N ∧ IsSimpleGroup (ρ.range ⧸ N) ∧ Nat.card (ρ.range ⧸ N) = 168) := by
   let : Fact p.Prime := ⟨hp⟩
-  let : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  let : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   rcases ht with rfl | rfl
   · have hn : n = 0 := hadm.2.2
     subst n

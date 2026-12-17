@@ -6,6 +6,8 @@ public import Certificates.Data.CFSGNative.SectionRank.F3
 import CFSG.Certificates.Kernel.LocalCompSqReplaySnd
 import all CFSG.Certificates.Kernel.LocalQT.Steps
 import all Certificates.Data.Kernel.LocalComp.CubParts
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,22 +20,9 @@ open CFSG.KC.LocalComp.Ops3Snd
 private theorem ksCP_powIs_spec {P : Nat → Nat} {N a t e : Nat} (h : powIs P N a t e = true) :
     t < N ∧ e < expoFail ∧ expoK P a 64 t = e := by
   unfold powIs at h
-  obtain ⟨ht, h⟩ := SecS.andT h
-  obtain ⟨he, hk⟩ := SecS.andT h
+  obtain ⟨ht, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨he, hk⟩ := KS.Mat3.andB_true3 h
   exact ⟨Nat.blt_eq.mp ht, Nat.blt_eq.mp he, Nat.eq_of_beq_eq_true hk⟩
-
-private theorem ksCP_stepIs_spec {P : Nat → Nat} {N t a b : Nat}
-    (h : stepIs P N t a b = true) :
-    3 ≤ t ∧ t < N ∧ P t = a + 1048576 * b := by
-  unfold stepIs at h
-  obtain ⟨h1, h⟩ := SecS.andT h
-  obtain ⟨h2, h3⟩ := SecS.andT h
-  refine ⟨Nat.ble_eq.mp h1, Nat.blt_eq.mp h2, ?_⟩
-  have := Nat.eq_of_beq_eq_true h3
-  rw [this]
-  change a + (b <<< 20) = a + 1048576 * b
-  rw [Nat.shiftLeft_eq]
-  omega
 
 private theorem ksCP_stepIs_val {c : Lay} {V P : Nat → Nat} {N : Nat} (hN : N ≤ 1048576)
     (hs : StepsTo (stepOK c V P) N) {t a b : Nat} (h : stepIs P N t a b = true) (ha : a < N) :
@@ -197,9 +186,9 @@ private theorem ksCP_vtabK_spec {c : Lay} {b : Nat} {X : Nat → Nat} {m : Nat}
     simp only [SecS.strictB_eq]
     exact h
   simp only [SecS.strictB_eq] at hbody
-  obtain ⟨hh', hbody⟩ := SecS.andT hbody
-  obtain ⟨hq, hbody⟩ := SecS.andT hbody
-  obtain ⟨hnb, hU⟩ := SecS.andT hbody
+  obtain ⟨hh', hbody⟩ := KS.Mat3.andB_true3 hbody
+  obtain ⟨hq, hbody⟩ := KS.Mat3.andB_true3 hbody
+  obtain ⟨hnb, hU⟩ := KS.Mat3.andB_true3 hbody
   exact ⟨HI (lo + j + 1), rfl, Nat.blt_eq.mp hh', Nat.ble_eq.mp hq,
     Nat.blt_eq.mp hnb, Nat.eq_of_beq_eq_true hU⟩
 
@@ -247,11 +236,6 @@ private theorem ksCP_U_digApp {c : Lay} {b : Nat} (hb : 0 < b) {X : Nat → Nat}
       rw [hstep, ih (n - b ^ h) (by omega) (by omega)]
       exact (ksCP_digApp_step hb hh hq hnb).symm
 
-private theorem ksCP_ne_of_notB {a b : Nat} (h : notB (Nat.beq a b) = true) : a ≠ b := by
-  intro hab
-  subst hab
-  simp [CFSG.KC.Ord.notB, Nat.beq_refl] at h
-
 private theorem ksCP_cub_pows {c : Lay} {V P : Nat → Nat} {N : Nat} {D : CubData}
     {O I : Nat → Nat} {X Y H : Array FV} (hV : Vals c V P N)
     (hX : LRel c X (V (O 0))) (hY : LRel c Y (V (O 1))) (hH : LRel c H (V (O 2)))
@@ -261,19 +245,19 @@ private theorem ksCP_cub_pows {c : Lay} {V P : Nat → Nat} {N : Nat} {D : CubDa
       (ops3 c.d).eq ((ops3 c.d).pow X D.r) (ops3 c.d).one = true ∧
       (ops3 c.d).eq ((ops3 c.d).pow Y D.r) (ops3 c.d).one = true ∧
       (ops3 c.d).eq ((ops3 c.d).pow H D.oh) (ops3 c.d).one = true := by
-  obtain ⟨hNle, hq⟩ := SecS.andT hq
-  obtain ⟨hix, hq⟩ := SecS.andT hq
-  obtain ⟨hiy, hq⟩ := SecS.andT hq
-  obtain ⟨hih, hq⟩ := SecS.andT hq
-  obtain ⟨hr0, hq⟩ := SecS.andT hq
-  obtain ⟨hoh0, hq⟩ := SecS.andT hq
-  obtain ⟨ht, hq⟩ := SecS.andT hq
-  obtain ⟨hpowX, hq⟩ := SecS.andT hq
-  obtain ⟨hVX, hq⟩ := SecS.andT hq
-  obtain ⟨hpowY, hq⟩ := SecS.andT hq
-  obtain ⟨hVY, hq⟩ := SecS.andT hq
-  obtain ⟨hpowH, hq⟩ := SecS.andT hq
-  obtain ⟨hVH, -⟩ := SecS.andT hq
+  obtain ⟨hNle, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hix, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hiy, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hih, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hr0, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hoh0, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨ht, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hpowX, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hVX, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hpowY, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hVY, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hpowH, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hVH, -⟩ := KS.Mat3.andB_true3 hq
   refine ⟨Nat.ble_eq.mp hNle, Nat.blt_eq.mp hix, Nat.blt_eq.mp hiy, Nat.blt_eq.mp hih,
     Nat.blt_eq.mp hr0, Nat.blt_eq.mp hoh0, Nat.blt_eq.mp ht, ?_, ?_, ?_⟩
   · exact eq_of_rel (ksCP_powIs_lrel hV hX hpowX) (rel_one hV.hc hV.hp) hVX
@@ -286,23 +270,23 @@ private theorem ksCP_cub_Z {c : Lay} {V P : Nat → Nat} {N : Nat} {D : CubData}
     (hq : cubPartsOK c V P N (O 0) (O 1) (O 2) I D.r D.oh D.a D.b D.c D.d D.k D.l D.μ D.t
       = true) :
     LRel c ((ops3 c.d).commM D.r X Y) (V (I 7)) := by
-  obtain ⟨hix, hq⟩ := SecS.andT (SecS.andT hq).2
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨hI3, hq⟩ := SecS.andT hq
-  obtain ⟨hI4, hq⟩ := SecS.andT hq
-  obtain ⟨hI5, hq⟩ := SecS.andT hq
-  obtain ⟨hI6, hq⟩ := SecS.andT hq
-  obtain ⟨hI7, -⟩ := SecS.andT hq
+  obtain ⟨hix, hq⟩ := KS.Mat3.andB_true3 (KS.Mat3.andB_true3 hq).2
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI3, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI4, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI5, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI6, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI7, -⟩ := KS.Mat3.andB_true3 hq
   have h3 := ksCP_stepIs_lrel hV hX hY hI3 (Nat.blt_eq.mp hix)
   have h4 := ksCP_powIs_lrel hV hX hI4
   have h5 := ksCP_powIs_lrel hV hY hI5
@@ -319,30 +303,30 @@ private theorem ksCP_cub_zfacts {c : Lay} {V P : Nat → Nat} {N : Nat} {D : Cub
     (ops3 c.d).vne ((ops3 c.d).vmul ((ops3 c.d).unit D.t) Z) ((ops3 c.d).unit D.t) = true ∧
       (ops3 c.d).eq ((ops3 c.d).mul Z X) ((ops3 c.d).mul X Z) = true ∧
       (ops3 c.d).eq ((ops3 c.d).mul Z Y) ((ops3 c.d).mul Y Z) = true := by
-  obtain ⟨hix, hq⟩ := SecS.andT (SecS.andT hq).2
-  obtain ⟨hiy, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨ht, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨hI3, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨hI6, hq⟩ := SecS.andT hq
-  obtain ⟨hI7, hq⟩ := SecS.andT hq
-  obtain ⟨hZt, hq⟩ := SecS.andT hq
-  obtain ⟨hI8, hq⟩ := SecS.andT hq
-  obtain ⟨hI9, hq⟩ := SecS.andT hq
-  obtain ⟨hbeqX, hq⟩ := SecS.andT hq
-  obtain ⟨hI10, hq⟩ := SecS.andT hq
-  obtain ⟨hI11, hq⟩ := SecS.andT hq
-  obtain ⟨hbeqY, -⟩ := SecS.andT hq
+  obtain ⟨hix, hq⟩ := KS.Mat3.andB_true3 (KS.Mat3.andB_true3 hq).2
+  obtain ⟨hiy, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨ht, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI3, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI6, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI7, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hZt, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI8, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI9, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hbeqX, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI10, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI11, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hbeqY, -⟩ := KS.Mat3.andB_true3 hq
   have hI7N := (ksCP_stepIs_spec hI7).2.1
   have hI6N := (ksCP_stepIs_spec hI6).2.1
   have h8 := ksCP_stepIs_lrel hV hZ hX hI8 hI7N
@@ -350,7 +334,7 @@ private theorem ksCP_cub_zfacts {c : Lay} {V P : Nat → Nat} {N : Nat} {D : Cub
   have h10 := ksCP_stepIs_lrel hV hZ hY hI10 hI7N
   have h11 := ksCP_stepIs_lrel hV hY hZ hI11 (Nat.blt_eq.mp hiy)
   have hu := vrel_unit hc hp (Nat.blt_eq.mp ht)
-  refine ⟨vne_of_vrel hc hp (vrel_vmul hc hp hu hZ) hu (ksCP_ne_of_notB hZt),
+  refine ⟨vne_of_vrel hc hp (vrel_vmul hc hp hu hZ) hu (KS.HNLocal.ksZC_ne hZt),
     eq_of_rel h8 h9 hbeqX, eq_of_rel h10 h11 hbeqY⟩
 
 private noncomputable def ksCP_cub_tailZ (V P : Nat → Nat) (N : Nat)
@@ -388,57 +372,57 @@ private theorem ksCP_cub_toX {c : Lay} {V P : Nat → Nat} {N : Nat} {D : CubDat
     {O I : Nat → Nat}
     (hq : cubPartsOK c V P N (O 0) (O 1) (O 2) I D.r D.oh D.a D.b D.c D.d D.k D.l D.μ D.t
       = true) : ksCP_cub_tailX V P N D O I = true := by
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
   exact hq
 
 private theorem ksCP_cub_toY {V P : Nat → Nat} {N : Nat} {D : CubData}
     {O I : Nat → Nat} (hq : ksCP_cub_tailX V P N D O I = true) :
     ksCP_cub_tailY V P N D O I = true := by
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
   exact hq
 
 private theorem ksCP_cub_toZ {V P : Nat → Nat} {N : Nat} {D : CubData}
     {O I : Nat → Nat} (hq : ksCP_cub_tailY V P N D O I = true) :
     ksCP_cub_tailZ V P N D O I = true := by
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
   exact hq
 
 private theorem ksCP_cub_conjX {c : Lay} {V P : Nat → Nat} {N : Nat} {D : CubData}
@@ -449,14 +433,14 @@ private theorem ksCP_cub_conjX {c : Lay} {V P : Nat → Nat} {N : Nat} {D : CubD
     (ops3 c.d).conjOK H X
       ((ops3 c.d).mul ((ops3 c.d).mul ((ops3 c.d).pow X D.a) ((ops3 c.d).pow Y D.b))
         ((ops3 c.d).pow Z D.k)) = true := by
-  obtain ⟨hI12, hq⟩ := SecS.andT hq
-  obtain ⟨hI13, hq⟩ := SecS.andT hq
-  obtain ⟨hI14, hq⟩ := SecS.andT hq
-  obtain ⟨hI15, hq⟩ := SecS.andT hq
-  obtain ⟨hI16, hq⟩ := SecS.andT hq
-  obtain ⟨hI17, hq⟩ := SecS.andT hq
-  obtain ⟨hI18, hq⟩ := SecS.andT hq
-  obtain ⟨hbeq, -⟩ := SecS.andT hq
+  obtain ⟨hI12, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI13, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI14, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI15, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI16, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI17, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI18, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hbeq, -⟩ := KS.Mat3.andB_true3 hq
   have h13 := ksCP_powIs_lrel hV hX hI13
   have h14 := ksCP_powIs_lrel hV hY hI14
   have h15 := ksCP_powIs_lrel hV hZ hI15
@@ -479,14 +463,14 @@ private theorem ksCP_cub_conjY {c : Lay} {V P : Nat → Nat} {N : Nat} {D : CubD
     (ops3 c.d).conjOK H Y
       ((ops3 c.d).mul ((ops3 c.d).mul ((ops3 c.d).pow X D.c) ((ops3 c.d).pow Y D.d))
         ((ops3 c.d).pow Z D.l)) = true := by
-  obtain ⟨hI19, hq⟩ := SecS.andT hq
-  obtain ⟨hI20, hq⟩ := SecS.andT hq
-  obtain ⟨hI21, hq⟩ := SecS.andT hq
-  obtain ⟨hI22, hq⟩ := SecS.andT hq
-  obtain ⟨hI23, hq⟩ := SecS.andT hq
-  obtain ⟨hI24, hq⟩ := SecS.andT hq
-  obtain ⟨hI25, hq⟩ := SecS.andT hq
-  obtain ⟨hbeq, -⟩ := SecS.andT hq
+  obtain ⟨hI19, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI20, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI21, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI22, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI23, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI24, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI25, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hbeq, -⟩ := KS.Mat3.andB_true3 hq
   have h20 := ksCP_powIs_lrel hV hX hI20
   have h21 := ksCP_powIs_lrel hV hY hI21
   have h22 := ksCP_powIs_lrel hV hZ hI22
@@ -506,9 +490,9 @@ private theorem ksCP_cub_conjZ {c : Lay} {V P : Nat → Nat} {N : Nat} {D : CubD
     (hV : Vals c V P N) (hH : LRel c H (V (O 2))) (hZ : LRel c Z (V (I 7)))
     (hq : ksCP_cub_tailZ V P N D O I = true) (hih : O 2 < N) :
     (ops3 c.d).conjOK H Z ((ops3 c.d).pow Z D.μ) = true := by
-  obtain ⟨hI26, hq⟩ := SecS.andT hq
-  obtain ⟨hI27, hq⟩ := SecS.andT hq
-  obtain ⟨hI28, hq⟩ := SecS.andT hq
+  obtain ⟨hI26, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI27, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI28, hq⟩ := KS.Mat3.andB_true3 hq
   have hbeq := hq
   have h27 := ksCP_powIs_lrel hV hZ hI27
   have h26 := ksCP_stepIs_lrel hV hH hZ hI26 hih
@@ -535,7 +519,7 @@ private theorem ksCP_cub_normal {c : Lay} {V : Nat → Nat} {D : CubData}
     (hNS : Nat.sub (Nat.pow D.r 3) 1 ≤ Nat.mul NS CH)
     (hsort : sortRun (Nat.pow D.r 3) U σ 0 0 = true) :
     (ops3 c.d).normalFormOK D.r [X, Y, Z] D.t = true := by
-  obtain ⟨ht0, hU0eq⟩ := SecS.andT h0
+  obtain ⟨ht0, hU0eq⟩ := KS.Mat3.andB_true3 h0
   have ht : D.t < c.d := Nat.blt_eq.mp ht0
   have hU0 : U 0 = c.unit D.t := Nat.eq_of_beq_eq_true hU0eq
   have hU := ksCP_U_digApp hr0 hv hNS hU0
@@ -552,19 +536,6 @@ private theorem ksCP_cub_normal {c : Lay} {V : Nat → Nat} {D : CubData}
       exact heq
     have hij := SecS.sortRun_inj hsort hi' hj' hUij
     omega
-
-private theorem ksCP_not_beq_of_ne {a b : Nat} (h : a ≠ b) : (!Nat.beq a b) = true := by
-  cases hb : Nat.beq a b with
-  | false => rfl
-  | true => exact absurd (Nat.eq_of_beq_eq_true hb) h
-
-private theorem ksCP_map_range_get {α β : Type} (l : List α) (f : α → β) (d : α) :
-    l.map f = (List.range l.length).map (fun i => f (l.getD i d)) := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    rw [List.getElem_map, List.getElem_map, List.getElem_range]
-    rw [List.getD_eq_getElem _ _ (by simpa using h1)]
 
 private theorem ksCP_commsModK_of {c : Lay} {T : Nat} {xs : List Nat}
     (h : ∀ i j, i < xs.length → i < j → j < xs.length →
@@ -590,20 +561,16 @@ private theorem ksCP_commsModK_of {c : Lay} {T : Nat} {xs : List Nat}
       have hh := h (i + 1) (j + 1) (by simpa using hi) (by omega) (by simpa using hjl)
       simpa [List.getD_eq_getElem, hi, hjl] using hh
 
-private theorem ksCP_orB_eq {a b : Bool} :
-    CFSG.KC.Ord.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [CFSG.KC.Ord.orB]
-
 private theorem ksCP_sec_hTT {c : Lay} {V P : Nat → Nat} {N : Nat} {O J : Nat → Nat}
     {r : Nat} (hV : Vals c V P N) (hq : secPartsOK c V P N O r J = true) :
     Nat.beq (c.mul (V (O r)) (V (O r))) c.ONE = true := by
   unfold secPartsOK at hq
   simp only [SecS.strictB_eq] at hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨hiT, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨hJ0, hq⟩ := SecS.andT hq
-  obtain ⟨hV0, -⟩ := SecS.andT hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hiT, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hJ0, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hV0, -⟩ := KS.Mat3.andB_true3 hq
   have e := ksCP_stepIs_val hV.hN hV.step hJ0 (Nat.blt_eq.mp hiT)
   rw [← e]
   exact hV0
@@ -615,27 +582,27 @@ private theorem ksCP_sec_hall {c : Lay} {V P : Nat → Nat} {N : Nat} {O J : Nat
         (Nat.beq (c.mul X X) c.ONE || Nat.beq (c.mul X X) (V (O r)))) = true := by
   unfold secPartsOK at hq
   simp only [SecS.strictB_eq] at hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨hiT, hq⟩ := SecS.andT hq
-  obtain ⟨hallO, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨hall, -⟩ := SecS.andT hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hiT, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hallO, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hall, -⟩ := KS.Mat3.andB_true3 hq
   rw [List.all_map, List.all_eq_true]
   intro i hi
   simp only [Function.comp_apply]
   have hi' : i < r := List.mem_range.1 hi
-  obtain ⟨h1, h⟩ := SecS.andT (SecS.allLt_spec hall i hi')
-  obtain ⟨h2, h⟩ := SecS.andT h
-  obtain ⟨hbeq, h⟩ := SecS.andT h
-  obtain ⟨h3, hor⟩ := SecS.andT h
+  obtain ⟨h1, h⟩ := KS.Mat3.andB_true3 (SecS.allLt_spec hall i hi')
+  obtain ⟨h2, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hbeq, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h3, hor⟩ := KS.Mat3.andB_true3 h
   have hOi : O i < N := Nat.blt_eq.mp (SecS.allLt_spec hallO i hi')
   have hiTN : O r < N := Nat.blt_eq.mp hiT
   have e1 := ksCP_stepIs_val hV.hN hV.step h1 hOi
   have e2 := ksCP_stepIs_val hV.hN hV.step h2 hiTN
   have e3 := ksCP_stepIs_val hV.hN hV.step h3 hOi
   have hbeq' := Nat.eq_of_beq_eq_true hbeq
-  have hor' := (ksCP_orB_eq).1 hor
+  have hor' := (KS.SlpPc.slw_or).1 hor
   rw [Bool.and_eq_true, Bool.or_eq_true]
   refine ⟨?_, ?_⟩
   · rw [← e1, ← e2, hbeq']
@@ -653,12 +620,12 @@ private theorem ksCP_sec_hcomm {c : Lay} {V P : Nat → Nat} {N : Nat} {O J : Na
     commsModK c (V (O r)) ((List.range r).map fun i => V (O i)) = true := by
   unfold secPartsOK at hq
   simp only [SecS.strictB_eq] at hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨hiT, hq⟩ := SecS.andT hq
-  obtain ⟨hallO, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hiT, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hallO, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
   apply ksCP_commsModK_of
   intro i j hi hij hj
   have hi' : i < r := by simpa using hi
@@ -666,9 +633,9 @@ private theorem ksCP_sec_hcomm {c : Lay} {V P : Nat → Nat} {N : Nat} {O J : Na
   have hbody := SecS.allLt_spec (SecS.allLt_spec hq i hi') j hj'
   rw [Nat.blt_eq.mpr hij] at hbody
   simp only at hbody
-  obtain ⟨h1, hbody⟩ := SecS.andT hbody
-  obtain ⟨h2, hbody⟩ := SecS.andT hbody
-  obtain ⟨h3, hor⟩ := SecS.andT hbody
+  obtain ⟨h1, hbody⟩ := KS.Mat3.andB_true3 hbody
+  obtain ⟨h2, hbody⟩ := KS.Mat3.andB_true3 hbody
+  obtain ⟨h3, hor⟩ := KS.Mat3.andB_true3 hbody
   have hOi : O i < N := Nat.blt_eq.mp (SecS.allLt_spec hallO i hi')
   have hOj : O j < N := Nat.blt_eq.mp (SecS.allLt_spec hallO j hj')
   have hiTN : O r < N := Nat.blt_eq.mp hiT
@@ -681,7 +648,7 @@ private theorem ksCP_sec_hcomm {c : Lay} {V P : Nat → Nat} {N : Nat} {O J : Na
   have hxj : ((List.range r).map fun i => V (O i)).getD j 0 = V (O j) := by
     rw [List.getD_eq_getElem _ _ (by simpa using hj')]
     simp
-  have hor' := (ksCP_orB_eq).1 hor
+  have hor' := (KS.SlpPc.slw_or).1 hor
   rw [hxi, hxj, Bool.or_eq_true]
   rcases hor' with hor' | hor'
   · left
@@ -704,7 +671,7 @@ private theorem ksCP_sec_hker {c : Lay} {V : Nat → Nat} {O : Nat → Nat}
         (c.vec (c.unit t) (V (O r)))) = true := by
   unfold kmodK at hk
   simp only [SecS.strictB_eq] at hk
-  have hU0 : U 0 = c.unit t := Nat.eq_of_beq_eq_true (SecS.andT h0).2
+  have hU0 : U 0 = c.unit t := Nat.eq_of_beq_eq_true (KS.Mat3.andB_true3 h0).2
   have hU := ksCP_U_digApp (c := c) (b := 2) (X := fun i => V (O i)) (m := r)
     (U := U) (HI := HI) (NS := NS) (CH := CH) (v := c.unit t) (by norm_num) hv hNS hU0
   rw [List.all_eq_true]
@@ -714,7 +681,7 @@ private theorem ksCP_sec_hker {c : Lay} {V : Nat → Nat} {O : Nat → Nat}
   have hkn' : (andB (notB (Nat.beq (U (n + 1)) (c.unit t)))
       (notB (Nat.beq (U (n + 1)) (c.vec (c.unit t) (V (O r)))))) = true := by
     simpa using hkn
-  obtain ⟨h1, h2⟩ := SecS.andT hkn'
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 hkn'
   have hUn : U (n + 1) = appBaseK c 2 ((List.range r).map fun i => V (O i))
       (n + 1) (c.unit t) := by
     rw [hU (n + 1) (by omega), ksCP_digApp_eq_appBaseK]
@@ -722,13 +689,13 @@ private theorem ksCP_sec_hker {c : Lay} {V : Nat → Nat} {O : Nat → Nat}
   have hne1 : appBaseK c 2 ((List.range r).map fun i => V (O i))
       (n + 1) (c.unit t) ≠ c.unit t := by
     rw [← hUn]
-    exact ksCP_ne_of_notB h1
+    exact KS.HNLocal.ksZC_ne h1
   have hne2 : appBaseK c 2 ((List.range r).map fun i => V (O i))
       (n + 1) (c.unit t) ≠ c.vec (c.unit t) (V (O r)) := by
     rw [← hUn]
-    exact ksCP_ne_of_notB h2
+    exact KS.HNLocal.ksZC_ne h2
   rw [Bool.and_eq_true]
-  exact ⟨ksCP_not_beq_of_ne hne1, ksCP_not_beq_of_ne hne2⟩
+  exact ⟨notBeq_of_ne hne1, notBeq_of_ne hne2⟩
 
 private theorem ksCP_kerModOK_of {c : Lay} (hc : c.ok = true) (hp : c.p = 3)
     {T : Array FV} {tT tt : Nat} {Xs : List (Array FV)} {xs : List Nat} {tests : List Nat}
@@ -800,7 +767,7 @@ private theorem ksCP_sec_ok {c : Lay} (hc : c.ok = true) (hp : c.p = 3)
     (ops3 c.d).secOK T Xs tests = true := by
   have hallOK : Xs.all (fun X => (ops3 c.d).eq ((ops3 c.d).mul X T) ((ops3 c.d).mul T X) &&
       (ops3 c.d).inN T ((ops3 c.d).mul X X)) = true := by
-    refine Snd.all_of_forall₂ (R := LRel c)
+    refine all_of_forall₂ (R := LRel c)
       (P := fun X => (ops3 c.d).eq ((ops3 c.d).mul X T) ((ops3 c.d).mul T X) &&
         (ops3 c.d).inN T ((ops3 c.d).mul X X))
       (p := fun x => Nat.beq (c.mul x tT) (c.mul tT x) &&
@@ -938,7 +905,7 @@ theorem secCheck_of_parts {c : Lay} {d : Nat} (hc : c.ok = true) (hp : c.p = 3) 
   obtain ⟨⟨⟨⟨⟨⟨hN, h2⟩, hprog⟩, houts⟩, -⟩, -⟩, hTests⟩ := hr
   have hN' : N ≤ 1048576 := of_decide_eq_true hN
   have hV : Vals c V P N := vals_of hc hp hN' hA hB h1 hs
-  have ht : t < c.d := Nat.blt_eq.mp (SecS.andT h0).1
+  have ht : t < c.d := Nat.blt_eq.mp (KS.Mat3.andB_true3 h0).1
   have htest : t ∈ D.tests := by
     have hn0 : 0 < 3 ^ (D.outs ++ [D.tReg]).length - 1 := by simp [hlen]
     have h := List.all_eq_true.1 hTests 0 (List.mem_range.2 hn0)

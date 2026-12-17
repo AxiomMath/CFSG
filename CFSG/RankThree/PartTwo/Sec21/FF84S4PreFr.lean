@@ -19,7 +19,7 @@ theorem frattini_G {H M P : Subgroup G} (hMH : M ≤ H) (hMn : ∀ h ∈ H, ∀ 
     rintro _ ⟨y, hy, rfl⟩
     simpa [MulAut.conj_apply] using hMn x hx y (hP.1 hy)
   have hP'p : IsPGroup 3 P' := hP.2.1.map _
-  obtain ⟨k, hkM, hk⟩ := FF79.L14.exists_conj_le_sylowOf hP hP'M hP'p
+  obtain ⟨k, hkM, hk⟩ := FF79.exists_conj_le_sylowOf hP hP'M hP'p
   have hle : P.map (MulAut.conj (k * x)).toMonoidHom ≤ P := by
     rintro _ ⟨y, hy, rfl⟩
     have := hk (x * y * x⁻¹) ⟨y, hy, by simp [MulAut.conj_apply]⟩

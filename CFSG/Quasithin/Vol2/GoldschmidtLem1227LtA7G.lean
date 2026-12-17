@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtA7
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtBasic
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtFinish
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -55,7 +59,7 @@ theorem exists_phi_T7
       imgS T Y φ = T7 := by
   have hsimple : IsSimpleGroup ↥A7s := alternatingGroup.isSimpleGroup (by simp)
   have hX : ∃ a b : ↥A7s, a * b ≠ b * a :=
-    nonabelian_of_card_not_prime (by rw [card_A7s]; norm_num)
+    exists_noncomm_of_simple_not_prime (by rw [card_A7s]; norm_num)
   have hS : IsSylowTwoOf (imgS T Y (phiOf Y ν)) ⊤ := isSylow_imgS h _ (phi_surj hν)
   obtain ⟨ρ, hρ⟩ := exists_mulEquiv_map_eq_of_sylow (MulEquiv.refl ↥A7s) hS isSylowTwoOf_T7
   have hν' : Function.Surjective (ρ.toMonoidHom.comp ν) := ρ.surjective.comp hν
@@ -132,7 +136,7 @@ theorem a7_l3
     (hS : imgS T Y φ = T7) {i : ℕ} (hi : i = 8 ∨ i = 9)
     (hBi : (imgK K Y φ).map A7s.subtype = Z i)
     (e : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ≃* ↥(Z i)) : False := by
-  have hsl : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := slThree_isSimple
+  have hsl : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   set ψ := psi h φ with hψ
   set B := imgK K Y φ with hB
   have hrange : ψ.range = B := (imgK_eq_range h φ).symm
@@ -154,7 +158,7 @@ theorem a7_l3
     show eB (ψ.codRestrict B hmem k) = y
     rw [this, MulEquiv.apply_symm_apply]
   refine false_of_card_168 hKH hHK hmin hker hq h.hTK hlist slThree_nonabelian
-    card_sl_three_zmod_two ψ₃ hψ₃ ?_
+    E9P2.FinL3.card_sl3 ψ₃ hψ₃ ?_
   intro t
   obtain ⟨σ, hσα, hσD, hσB⟩ := exists_sigma h φ hφs hk hS t
   have hσZ : σ ∈ Z i := sigma_mem_Z hi hBi hσD hσB
@@ -309,7 +313,7 @@ theorem fam_a7
         alternatingGroup (Fin 7)) := by
   have hsimple : IsSimpleGroup ↥A7s := alternatingGroup.isSimpleGroup (by simp)
   have hX : ∃ a b : ↥A7s, a * b ≠ b * a :=
-    nonabelian_of_card_not_prime (by rw [card_A7s]; norm_num)
+    exists_noncomm_of_simple_not_prime (by rw [card_A7s]; norm_num)
   obtain ⟨-, eQ, -⟩ := SteinbergBM.five_quasisimple_centerless_image h.hYq hX ν hν
   refine ⟨?_, ⟨eQ⟩⟩
   obtain ⟨φ, hφs, hk, hS⟩ := exists_phi_T7 h ν hν

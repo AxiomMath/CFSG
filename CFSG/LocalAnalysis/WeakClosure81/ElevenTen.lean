@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenNine
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenSeven
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -25,7 +29,7 @@ private theorem eleven_ten_inf_centralizer {M V Q U L : Subgroup G} {n : ℕ}
     V ⊓ Subgroup.centralizer (L : Set G) = U := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C : Subgroup G := V ⊓ Subgroup.centralizer (L : Set G) with hCdef
-  have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hset.isElemAbelian
+  have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hset.isElemAbelian
   have hUleC : U ≤ C := by
     refine le_inf hU.1.1 ?_
     intro u hu
@@ -59,14 +63,14 @@ private theorem eleven_ten_rMV_eq
     (h78 : IsLTwoBlockType L n) (hD : IsHallTwoPrimeOf D (L ⊓ M)) :
     rMV M V = (n : ℕ∞) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hset.isElemAbelian
+  have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hset.isElemAbelian
   have hCV : V ⊓ Subgroup.centralizer (D : Set G) = U :=
     (eleven_nine_inf_centralizer_hall hset hU.1 hL hLM h78 hD).trans
       (eleven_ten_inf_centralizer hset hU hL hLM h78)
   have hDV : D ≤ Subgroup.normalizer (V : Set G) :=
     hD.1.trans (inf_le_right.trans hset.normal)
   have hVab : ∀ x y : ↥V, x * y = y * x := fun x y =>
-    Subtype.ext (B2F.isElemAbelian_comm hset.isElemAbelian x.2 y.2)
+    Subtype.ext (RankThreeTheoremC.parity_comm hset.isElemAbelian x.2 y.2)
   have hcop : Nat.Coprime (Nat.card D) (Nat.card V) := by
     obtain ⟨k, hk⟩ := hVpg.exists_card_eq
     rw [hk]
@@ -89,8 +93,8 @@ private theorem eleven_ten_rMV_eq
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact B2F.isElemAbelian_comm hset.isElemAbelian (Subgroup.mem_inf.mp hy).1 hx
-  have hcard := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq
+    exact RankThreeTheoremC.parity_comm hset.isElemAbelian (Subgroup.mem_inf.mp hy).1 hx
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := V ⊓ Subgroup.centralizer (D : Set G)) (B := ⁅V, D⁆) hB
   rw [hsup, hdisj.eq_bot, Subgroup.card_bot, mul_one] at hcard
   rw [hCV, eleven_nine_card_commutator_hall hset hU.1 hL hLM h78 hD] at hcard
@@ -120,7 +124,7 @@ private theorem eleven_ten_hall_structure
     eleven_nine_commutator_hall_inf_centralizer hset hU.1 hL hLM h78 hX
   have hXV : X ≤ Subgroup.normalizer (V : Set G) := hX.1.trans (inf_le_right.trans hset.normal)
   have hXnorm : X ≤ Subgroup.normalizer ((⁅V, X⁆ : Subgroup G) : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hXV
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hXV
   have hY : ∀ a ∈ X, ∀ y ∈ ⁅V, X⁆, a⁻¹ * y * a ∈ ⁅V, X⁆ := fun a ha y hy =>
     (by simpa using (Subgroup.mem_normalizer_iff.mp (hXnorm (X.inv_mem ha)) y).mp hy)
   have hfree : ∀ a ∈ X, a ≠ 1 → ∀ y ∈ ⁅V, X⁆, a⁻¹ * y * a = y → y = 1 := by
@@ -155,18 +159,6 @@ private theorem eleven_ten_hall_structure
     by_contra hb1
     exact hz.2 (hfree b hb hb1 z hz.1 hbz)
 
-omit [Finite G] in
-private theorem eleven_ten_map_normalizer_eq {G' : Type*} [Group G'] {f : G →* G'}
-    (hf : Function.Surjective f) {H : Subgroup G} (hker : f.ker ≤ H) :
-    (Subgroup.normalizer (H : Set G)).map f =
-      Subgroup.normalizer ((H.map f : Subgroup G') : Set G') := by
-  have hcomap : (Subgroup.normalizer ((H.map f : Subgroup G') : Set G')).comap f =
-      Subgroup.normalizer (H : Set G) := by
-    rw [Subgroup.comap_normalizer_eq_of_surjective _ hf, Subgroup.comap_map_eq_self hker]
-  have hmap := congrArg (Subgroup.map f) hcomap
-  rw [Subgroup.map_comap_eq_self_of_surjective hf] at hmap
-  exact hmap.symm
-
 private theorem eleven_ten_relIndex
     {M V Q U L : Subgroup G} {n : ℕ}
     (hset : Setting11 M V Q)
@@ -186,7 +178,7 @@ private theorem eleven_ten_relIndex
     have hpc : CFSG.pCore 2 ↥L ≤ (T : Subgroup ↥L) :=
       IsPGroup.le_sylow_of_normal pCore_isPGroup T
     have ho2le : oTwoIn L ≤ L ⊓ Q := by
-      calc oTwoIn L = (CFSG.pCore 2 ↥L).map L.subtype := oTwoIn_eq_map L
+      calc oTwoIn L = (CFSG.pCore 2 ↥L).map L.subtype := ThreeFromEight.oTwoIn_eq_map L
         _ ≤ (T : Subgroup ↥L).map L.subtype := Subgroup.map_mono hpc
         _ = L ⊓ Q := by rw [hT, Subgroup.map_subgroupOf_eq_of_le hS.1]
     exact ho2le.trans (le_inf inf_le_left (inf_le_right.trans (hset.sylowQ.1.trans inf_le_left)))
@@ -243,7 +235,7 @@ private theorem eleven_ten_unique
   obtain ⟨n', h78'⟩ := h78 L' hL' hL'M
   have hchar : IsCharacteristicP 2 ↥(Subgroup.centralizer (U : Set G)) :=
     eleven_e hset.charTwo hU.1.2.1
-      ((B2F.isPGroup_of_isElemAbelian hset.isElemAbelian).to_le hU.1.1)
+      ((G92.isPGroup_two_of_elem hset.isElemAbelian).to_le hU.1.1)
   have hcomm : ⁅L, L'⁆ = ⊥ :=
     distinct_blocks_commute_of_isBlockOfInX hchar hL hL' (Ne.symm hne)
   have hCL : L ≤ Subgroup.centralizer (L' : Set G) :=

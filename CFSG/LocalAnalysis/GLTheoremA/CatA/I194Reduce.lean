@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Reduction
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I194Orbit
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,25 +18,6 @@ section Transport
 
 variable {M M' : Type} [Group M] [Group M']
 
-theorem centralizer_map_mulEquiv (φ : M ≃* M') (D : Subgroup M) :
-    (Subgroup.centralizer (D : Set M)).map φ.toMonoidHom =
-      Subgroup.centralizer ((D.map φ.toMonoidHom : Subgroup M') : Set M') := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    intro z hz
-    obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.1 hz
-    have h1 := Subgroup.mem_centralizer_iff.1 hx d hd
-    show φ d * φ x = φ x * φ d
-    rw [← map_mul, ← map_mul, h1]
-  · intro h
-    refine ⟨φ.symm y, ?_, by simp⟩
-    intro d hd
-    apply φ.injective
-    have h1 := Subgroup.mem_centralizer_iff.1 h (φ d) (Subgroup.mem_map.2 ⟨d, hd, rfl⟩)
-    rw [map_mul, map_mul]
-    simpa using h1
-
 theorem isCoreFree_map_congr {K K' : Type} [Group K] [Group K'] (p : ℕ) (θ : K ≃* K')
     {A : Subgroup (MulAut K)} (h : IsCoreFreeLocalType p A) :
     IsCoreFreeLocalType p (A.map (MulAut.congr θ).toMonoidHom) := by
@@ -40,12 +25,12 @@ theorem isCoreFree_map_congr {K K' : Type} [Group K] [Group K'] (p : ℕ) (θ : 
   set φ := MulAut.congr θ with hφ
   have hD : D'.map φ.symm.toMonoidHom ≤ A := by
     have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hD'
-    rwa [map_map_symm_mulEquiv] at this
+    rwa [map_symm_map_mulEquiv] at this
   have hH : innerAut K ≤ H'.map φ.symm.toMonoidHom := by
     rintro _ ⟨k, rfl⟩
     rw [Subgroup.mem_map_equiv]
     have h1 := hH' ⟨θ k, rfl⟩
-    have e : φ (MulAut.conj k) = MulAut.conj (θ k) := congr_conj_apply θ k
+    have e : φ (MulAut.conj k) = MulAut.conj (θ k) := congr_conj_eq θ k
     show φ (MulAut.conj k) ∈ H'
     rw [e]
     exact h1
@@ -58,8 +43,8 @@ theorem isCoreFree_map_congr {K K' : Type} [Group K] [Group K'] (p : ℕ) (θ : 
       (H'.map φ.symm.toMonoidHom ⊓
         Subgroup.centralizer ((D'.map φ.symm.toMonoidHom : Subgroup (MulAut K)) : Set (MulAut K))).map
         φ.toMonoidHom := by
-    rw [Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, centralizer_map_mulEquiv,
-      map_symm_map_mulEquiv, map_symm_map_mulEquiv]
+    rw [Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, map_centralizer_subgroup,
+      map_symm_map', map_symm_map']
   rw [e, gLAPPrimeCoreOf_map_mulEquiv, key, Subgroup.map_bot]
 
 theorem isCoreFree_mono {K : Type} [Group K] (p : ℕ) {A A' : Subgroup (MulAut K)} (hA : A' ≤ A)
@@ -80,7 +65,7 @@ theorem isSubnormal_barX_top {X J : Subgroup G} (hsn : IsSubnormal J X) :
 
 theorem glaPPrimeCore_barX_eq_bot (hp : p.Prime) {X J : Subgroup G} (hsn : IsSubnormal J X) :
     GLAPPrimeCore p ↥(barX p X J) = ⊥ :=
-  glaPPrimeCore_eq_bot_of_subnormal hp (glaPPrimeCore_quotient_eq_bot hp)
+  MovingAround.Prop126b.primeCore_sub_eq_bot hp (glaPPrimeCore_quotient_eq_bot hp)
     (isSubnormal_barX_top hsn)
 
 noncomputable def barOfIso (hp : p.Prime) {X J : Subgroup G} (hJX : J ≤ X)
@@ -96,10 +81,6 @@ theorem barOfIso_mk (hp : p.Prime) {X J : Subgroup G} (hJX : J ≤ X) (hsn : IsS
   rw [MulEquiv.trans_apply, barIso_mk]
   rw [MulEquiv.symm_apply_eq]
   rfl
-
-theorem congr_apply_apply {K K' : Type} [Group K] [Group K'] (θ : K ≃* K') (f : MulAut K)
-    (z : K) : MulAut.congr θ f (θ z) = θ (f z) := by
-  simp [MulAut.congr_apply]
 
 theorem autBar_barX_le (hp : p.Prime) {X B J : Subgroup G} (hJX : J ≤ X)
     (hsn : IsSubnormal J X) (hJ : GLAPComponent p X J) :
@@ -121,7 +102,7 @@ theorem autBar_barX_le (hp : p.Prime) {X B J : Subgroup G} (hJX : J ≤ X)
   obtain ⟨w, rfl⟩ := (barOfIso hp hJX hsn).surjective z
   induction w using QuotientGroup.induction_on with
   | _ y =>
-    rw [MulEquiv.coe_toMonoidHom, congr_apply_apply, barAut_mk, barOfIso_mk, barOfIso_mk,
+    rw [MulEquiv.coe_toMonoidHom, congr_apply_mk, barAut_mk, barOfIso_mk, barOfIso_mk,
       barAut_mk]
     congr 1
     apply Subtype.ext

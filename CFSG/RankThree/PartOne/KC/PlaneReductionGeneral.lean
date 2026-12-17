@@ -101,7 +101,7 @@ theorem faithful_plane_data {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
     with hπ
   set B := π.range with hB
   set Ebar : Subgroup B := (E.subgroupOf J).map π.rangeRestrict with hEbar_def
-  set tbar : B := π.rangeRestrict ⟨t, mem_sup_right ht⟩ with htbar_def
+  set tbar : B := π.rangeRestrict ⟨t, Subgroup.mem_sup_right ht⟩ with htbar_def
   set W := ⁅S, E⁆ ⊔ thetaT p E with hW
   have hEJ : E ≤ J := le_sup_right
   have hplaneEq : Ebar.map B.subtype = actualPlane L E := by
@@ -120,7 +120,7 @@ theorem faithful_plane_data {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
     rw [Subgroup.card_map_of_injective B.subtype_injective]; exact hEbarcard
   have htA' : (tbar : MulAut (L ⧸ center L)) ∈ Ebar.map B.subtype := by
     refine Subgroup.mem_map.mpr ⟨tbar, ?_, rfl⟩
-    exact Subgroup.mem_map.mpr ⟨⟨t, mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
+    exact Subgroup.mem_map.mpr ⟨⟨t, Subgroup.mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
   have ht'1 : (tbar : MulAut (L ⧸ center L)) ≠ 1 := fun h => htbar (Subtype.ext h)
   have hle := map_subtype_planeProduct_le hp B Ebar tbar
   have hJN' : W ≤ normalizer (L : Set G) := hWJ.trans hJN

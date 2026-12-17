@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixA
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixB
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL2Balance
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalanceHe
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -42,7 +44,7 @@ theorem locallyTwoBalancedAt_of_inputs_of_footeUnbalanced (hTB : ThompsonBurgoyn
       (heldFixedInput_of_inner HeldFix.isL34Type_of_isPComponent_centralizer_heA0
           HeldFix.not_isPComponent_centralizer_heT1P) l34FixedInput a7FixedInput
       l2FixedInput hnonab hK hz hU hT
-    have hs := FooteLit.isSimpleGroup_of_lieModel_psl_two hL
+    have hs := Blueprint.LieModel.isSimpleGroup_psl_two hL
     have hcard := GSThmB.card_of_lieModel_psl_two hp2 hL
     have hq : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
     rcases hR with hHe' | h34' | h7' | h5' | h7''
@@ -50,15 +52,15 @@ theorem locallyTwoBalancedAt_of_inputs_of_footeUnbalanced (hTB : ThompsonBurgoyn
       obtain ⟨eH⟩ := hHe'
       have hc : Nat.card (J ⧸ Open.fusionZStar J) = 4030387200 := by
         rw [Nat.card_congr eH.toEquiv, Sporadic.He.card_He]
-      have hZ := fusionZStar_eq_pPrimeCore_of_simple hs (fusionZStar_ne_top_of_card (by omega))
+      have hZ := fusionZStar_eq_pPrimeCore_of_simple hs (GSThmB.CorC.fusionZStar_ne_top (by omega))
       rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv, hcard] at hc
       exact ordA_one_ne_held_of_odd hq hc
     · exact (false_of_psl34_of_psl_two h34' hp2 hL).elim
     · exfalso
       obtain ⟨e7⟩ := h7'
       have hc : Nat.card (J ⧸ Open.fusionZStar J) = 2520 := by
-        rw [Nat.card_congr e7.toEquiv, GSThmB.card_alternatingGroup_seven]
-      have hZ := fusionZStar_eq_pPrimeCore_of_simple hs (fusionZStar_ne_top_of_card (by omega))
+        rw [Nat.card_congr e7.toEquiv, card_alt7]
+      have hZ := fusionZStar_eq_pPrimeCore_of_simple hs (GSThmB.CorC.fusionZStar_ne_top (by omega))
       rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv, hcard] at hc
       exact GSThmB.ordA_one_ne_2520 _ hc
     · exact commutator_wGroup_le_of_l2 hJa hJ (Or.inl h5') hE hE4

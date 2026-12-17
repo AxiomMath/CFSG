@@ -11,38 +11,6 @@ section Product
 
 variable {G : Type*} [Group G]
 
-theorem card_mul_card_le [Finite G] {A B L : Subgroup G} (hA : A ≤ L) (hB : B ≤ L) :
-    Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊓ B) * Nat.card L := by
-  have h1 := Subgroup.relIndex_inf_le (H := A) (K := B) (L := L)
-  have eA : A.relIndex L * Nat.card A = Nat.card L := by
-    have := Subgroup.relIndex_mul_card A L
-    rwa [inf_eq_left.mpr hA] at this
-  have eB : B.relIndex L * Nat.card B = Nat.card L := by
-    have := Subgroup.relIndex_mul_card B L
-    rwa [inf_eq_left.mpr hB] at this
-  have eAB : (A ⊓ B).relIndex L * Nat.card ↥(A ⊓ B) = Nat.card L := by
-    have := Subgroup.relIndex_mul_card (A ⊓ B) L
-    rwa [inf_eq_left.mpr (inf_le_left.trans hA)] at this
-  have hL : 0 < Nat.card L := Nat.card_pos
-  have h2 : Nat.card L * (Nat.card A * Nat.card B) ≤
-      Nat.card L * (Nat.card ↥(A ⊓ B) * Nat.card L) :=
-    calc Nat.card L * (Nat.card A * Nat.card B)
-        = ((A ⊓ B).relIndex L * Nat.card ↥(A ⊓ B)) * (Nat.card A * Nat.card B) := by rw [eAB]
-      _ ≤ ((A.relIndex L * B.relIndex L) * Nat.card ↥(A ⊓ B)) * (Nat.card A * Nat.card B) := by
-          gcongr
-      _ = (A.relIndex L * Nat.card A) * (B.relIndex L * Nat.card B) * Nat.card ↥(A ⊓ B) := by
-          ring
-      _ = Nat.card L * (Nat.card ↥(A ⊓ B) * Nat.card L) := by rw [eA, eB]; ring
-  exact Nat.le_of_mul_le_mul_left h2 hL
-
-theorem odd_card_of_forall_orderOf_ne_two [Finite G] (M : Subgroup G)
-    (h : ∀ t ∈ M, orderOf t ≠ 2) : Odd (Nat.card M) := by
-  by_contra hev
-  have h2 : 2 ∣ Nat.card M := (Nat.not_odd_iff_even.mp hev).two_dvd
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  exact h x.1 x.2 (by rw [Subgroup.orderOf_coe]; exact hx)
-
 theorem le_two_pow_mul_of_dvd {d m n k : ℕ} (hm : 0 < m) (hd : d ∣ 2 ^ n * m)
     (hk : ¬ 2 ^ (k + 1) ∣ d) : d ≤ 2 ^ k * m := by
   obtain ⟨d₁, d₂, h1, h2, rfl⟩ := Nat.dvd_mul.mp hd

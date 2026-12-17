@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaXTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -23,15 +26,15 @@ theorem pomegaOdd_two_pow_six (hO : LieOrderFormulasInput) {S : Type} [Group S] 
     {σ : MulAut S} (hσ : orderOf σ = 2) {D : Subgroup ↥(fixedSubgroup σ)} (hD : A6Hyp σ D) :
     2 ^ 6 ∣ Nat.card (fixedSubgroup σ) := by
   have hC : StatedClassicalModel S .POmegaOdd 3 3 1 :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   have hK3 : Nat.card K = 3 := by simpa using hK
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaOdd (Or.inl rfl)
-    (EvenOrthSelector.statedModel_of_lieModel (by decide) hm) K hK e
+    (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm) K hK e
   obtain ⟨-, hQ, -⟩ := coordinate_model_witness_odd
-    (EvenOrthSelector.statedModel_of_lieModel (by decide) hm) K hK e
+    (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm) K hK e
   let e' := coordinateOddWitnessEquiv K e
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_card_three hK3)
+  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3)
   have hord := hO S .POmegaOdd 3 3 1 hadm hm
   have hmul : Nat.card S * 2 = lieOrderNumerator .POmegaOdd 3 3 := by
     simpa [lieOrderDivisor] using hord.2.1
@@ -52,17 +55,17 @@ theorem pomegaMinus_two_pow_six (hO : LieOrderFormulasInput) {S : Type} [Group S
     {σ : MulAut S} (hσ : orderOf σ = 2) {D : Subgroup ↥(fixedSubgroup σ)} (hD : A6Hyp σ D) :
     2 ^ 6 ∣ Nat.card (fixedSubgroup σ) := by
   have hC : StatedClassicalModel S .POmegaMinus 4 3 1 :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hC
   have hK3 : Nat.card K = 3 := by simpa using hK
   have hn : 1 ≤ 4 := by norm_num
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaMinus
-    (Or.inr (Or.inr rfl)) (EvenOrthSelector.statedModel_of_lieModel (by decide) hm) hn K hK b c
+    (Or.inr (Or.inr rfl)) (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm) hn K hK b c
     hirr e
   obtain ⟨-, hQ, -⟩ := coordinate_model_witness_minus
-    (EvenOrthSelector.statedModel_of_lieModel (by decide) hm) K hK b c hirr e
+    (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm) K hK b c hirr e
   let e' := coordinateMinusWitnessEquiv K hn b c e
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_card_three hK3)
+  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3)
   have hord := hO S .POmegaMinus 4 3 1 hadm hm
   have hmul : Nat.card S * 2 = lieOrderNumerator .POmegaMinus 4 3 := by
     simpa [lieOrderDivisor] using hord.2.1

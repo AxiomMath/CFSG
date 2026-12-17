@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenResults2
 public import CFSG.GroupTheory.SubgroupCardMul
 public import CFSG.Quasithin.SteinbergBQUniqueLocalWitnessCentralizers
 public import CFSG.Quasithin.Background.BlueprintB2Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -83,11 +88,6 @@ private theorem s16c167_twenty_eq_left_of_mul_eq_mul {I J : Subgroup G} (hinf : 
     _ = x' := by rw [h1, mul_one]
 
 omit [Finite G] in
-private theorem s16c167_twenty_comm {A : Subgroup G} (hA : IsElemAbelian 2 A) {x y : G}
-    (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x :=
-  congrArg Subtype.val (hA.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-omit [Finite G] in
 private theorem s16c167_twenty_conj_mul_inv {x y a : G} (h : x * a = a * x) :
     x * (a * y * a⁻¹) * x⁻¹ = a * (x * y * x⁻¹) * a⁻¹ := by
   have hx : a⁻¹ * x⁻¹ = x⁻¹ * a⁻¹ := by
@@ -134,61 +134,6 @@ private theorem s16c167_twenty_centralizer_components {C I J : Subgroup G}
       _ = wJ * d := by rw [(key d hd).2]
 
 omit [Finite G] in
-private theorem s16c167_twenty_mem_sup_of_commute {I J : Subgroup G}
-    (hcomm : ∀ i ∈ I, ∀ j ∈ J, i * j = j * i) {x : G} (hx : x ∈ I ⊔ J) :
-    ∃ i ∈ I, ∃ j ∈ J, i * j = x := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ i ∈ I, ∃ j ∈ J, i * j = x}
-      one_mem' := ⟨1, I.one_mem, 1, J.one_mem, by simp⟩
-      mul_mem' := by
-        rintro x y ⟨i₁, hi₁, j₁, hj₁, rfl⟩ ⟨i₂, hi₂, j₂, hj₂, rfl⟩
-        refine ⟨i₁ * i₂, I.mul_mem hi₁ hi₂, j₁ * j₂, J.mul_mem hj₁ hj₂, ?_⟩
-        calc (i₁ * i₂) * (j₁ * j₂) = i₁ * (i₂ * j₁) * j₂ := by group
-          _ = i₁ * (j₁ * i₂) * j₂ := by rw [hcomm i₂ hi₂ j₁ hj₁]
-          _ = (i₁ * j₁) * (i₂ * j₂) := by group
-      inv_mem' := by
-        rintro x ⟨i, hi, j, hj, rfl⟩
-        refine ⟨i⁻¹, I.inv_mem hi, j⁻¹, J.inv_mem hj, ?_⟩
-        calc i⁻¹ * j⁻¹ = j⁻¹ * i⁻¹ := by rw [hcomm i⁻¹ (I.inv_mem hi) j⁻¹ (J.inv_mem hj)]
-          _ = (i * j)⁻¹ := by group }
-  have hle : I ⊔ J ≤ T :=
-    sup_le (fun i hi => ⟨i, hi, 1, J.one_mem, by simp⟩)
-      (fun j hj => ⟨1, I.one_mem, j, hj, by simp⟩)
-  simpa [T] using hle hx
-
-omit [Finite G] in
-private theorem s16c167_twenty_card_sup_eq_mul {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) (hinf : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card ↥H * Nat.card ↥K := by
-  rw [← Nat.card_prod]
-  refine (Nat.card_congr (Equiv.ofBijective
-    (fun p : ↥H × ↥K =>
-      (⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(H ⊔ K)))
-    ⟨?_, ?_⟩)).symm
-  · rintro ⟨h₁, k₁⟩ ⟨h₂, k₂⟩ heq
-    have hv : (h₁ : G) * k₁ = (h₂ : G) * k₂ := congrArg Subtype.val heq
-    have key : (h₂ : G)⁻¹ * h₁ = (k₂ : G) * (k₁ : G)⁻¹ := by
-      calc (h₂ : G)⁻¹ * h₁
-          = (h₂ : G)⁻¹ * ((h₁ : G) * k₁) * (k₁ : G)⁻¹ := by group
-        _ = (h₂ : G)⁻¹ * ((h₂ : G) * k₂) * (k₁ : G)⁻¹ := by rw [hv]
-        _ = (k₂ : G) * (k₁ : G)⁻¹ := by group
-    have hmem : (h₂ : G)⁻¹ * h₁ ∈ H ⊓ K :=
-      ⟨H.mul_mem (H.inv_mem h₂.2) h₁.2, key.symm ▸ K.mul_mem k₂.2 (K.inv_mem k₁.2)⟩
-    rw [hinf] at hmem
-    have h1eq : (h₂ : G)⁻¹ * h₁ = 1 := Subgroup.mem_bot.1 hmem
-    have hHval : (h₁ : G) = (h₂ : G) := by
-      calc (h₁ : G) = (h₂ : G) * ((h₂ : G)⁻¹ * (h₁ : G)) := by group
-        _ = (h₂ : G) := by rw [h1eq, mul_one]
-    have hKval : (k₁ : G) = (k₂ : G) := by
-      have h' := hv
-      rw [hHval] at h'
-      exact mul_left_cancel h'
-    exact Prod.ext (Subtype.ext hHval) (Subtype.ext hKval)
-  · intro x
-    obtain ⟨h, hh, k, hk, hk_eq⟩ := s16c167_twenty_mem_sup_of_commute hcomm x.2
-    exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hk_eq⟩
-
-omit [Finite G] in
 private theorem s16c167_twenty_relIndex_eq_two {A V I₀ I₁ B₀ : Subgroup G} {a : G}
     (hS : Swap20 A V I₀ I₁ a)
     (hB₀ : ∀ x : G, x ∈ B₀ ↔ x ∈ A ∧ conjSubgroup I₀ x = I₀) :
@@ -224,8 +169,8 @@ theorem s16c167_twenty_hyper {A V I₀ I₁ : Subgroup G} {a : G} (hS : Swap20 A
   · intro hbad
     obtain ⟨z, hzI₀, hz1, hzcent⟩ :=
       CFSG.Quasithin.SteinbergBQ.exists_central_ne_one_of_le_normalizer
-        (B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono inf_le_left hAel))
-        (B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hS.le₀ hVel)) hS.ne_bot inf_le_right
+        (G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono inf_le_left hAel))
+        (G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hS.le₀ hVel)) hS.ne_bot inf_le_right
     have hzQ : z ∈ V ⊓ Subgroup.centralizer
         ((A ⊓ Subgroup.normalizer (I₀ : Set G) : Subgroup G) : Set G) :=
       ⟨hS.le₀ hzI₀, Subgroup.mem_centralizer_iff.2 hzcent⟩
@@ -255,10 +200,10 @@ theorem s16c167_twenty_chain {A V I₀ I₁ B₀ U : Subgroup G} {a : G} (hS : S
   classical
   have hBA : B₀ ≤ A := fun x hx => ((hB₀ x).1 hx).1
   have hB₀I₀ : ∀ x ∈ B₀, conjSubgroup I₀ x = I₀ := fun x hx => ((hB₀ x).1 hx).2
-  have hBp : IsPGroup 2 B₀ := B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hBA hAel)
+  have hBp : IsPGroup 2 B₀ := G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hBA hAel)
   have hB₀norm : B₀ ≤ Subgroup.normalizer (I₀ : Set G) := fun x hx =>
     conjSubgroup_eq_iff_mem_normalizer.1 (hB₀I₀ x hx)
-  have hIp : IsPGroup 2 I₀ := B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hS.le₀ hVel)
+  have hIp : IsPGroup 2 I₀ := G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hS.le₀ hVel)
   obtain ⟨z, hzI₀, hz1, hzcent⟩ :=
     CFSG.Quasithin.SteinbergBQ.exists_central_ne_one_of_le_normalizer hBp hIp hS.ne_bot hB₀norm
   have hzQ : z ∈ I₀ ⊓ Subgroup.centralizer (B₀ : Set G) :=
@@ -271,7 +216,7 @@ theorem s16c167_twenty_chain {A V I₀ I₁ B₀ U : Subgroup G} {a : G} (hS : S
         (I₀ ⊓ Subgroup.centralizer (B₀ : Set G))).2 hQne
     omega
   · have hUV : U ≤ V := by rw [hU]; exact inf_le_left
-    have hUp : IsPGroup 2 U := B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hUV hVel)
+    have hUp : IsPGroup 2 U := G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hUV hVel)
     have hQU : I₀ ⊓ Subgroup.centralizer (B₀ : Set G) ≤ U := by
       rw [hU]
       exact inf_le_inf hS.le₀ le_rfl
@@ -328,7 +273,7 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
     exact s16c167_twenty_ne hS ((hB₀I₀ a h).symm.trans hS.swap)
   have haC : a ∉ C := fun h => haB (hCB h)
   have hD'A : C ⊔ Subgroup.zpowers a ≤ A := sup_le hCA (Subgroup.zpowers_le.2 haA)
-  have hBp : IsPGroup 2 B₀ := B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hBA hAel)
+  have hBp : IsPGroup 2 B₀ := G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hBA hAel)
   have hrelBC : C.relIndex B₀ = 2 := by
     have h := E3.relIndex_eq_two_pow (V := B₀) hBp C
     rw [hC1] at h
@@ -353,7 +298,7 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
     · exact absurd h1 hne
     · exact h2
   have hcommCa : ∀ c ∈ C, ∀ z ∈ Subgroup.zpowers a, c * z = z * c :=
-    fun c hc z hz => s16c167_twenty_comm hAel (hCA hc) (Subgroup.zpowers_le.2 haA hz)
+    fun c hc z hz => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hAel (hCA hc) (Subgroup.zpowers_le.2 haA hz)
   have hCinf : C ⊓ Subgroup.zpowers a = ⊥ := by
     have hdvd : Nat.card ↥(C ⊓ Subgroup.zpowers a) ∣ 2 := by
       have h := Subgroup.card_dvd_of_le (H := C ⊓ Subgroup.zpowers a)
@@ -371,7 +316,7 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
         exact Subgroup.mem_zpowers a
       exact haC ha_mem.1
   have hcardD : Nat.card ↥(C ⊔ Subgroup.zpowers a) = 2 * Nat.card ↥C := by
-    rw [s16c167_twenty_card_sup_eq_mul hcommCa hCinf, Nat.card_zpowers, horder]
+    rw [card_sup_eq_mul hcommCa hCinf, Nat.card_zpowers, horder]
     ring
   have hcardA2 : Nat.card ↥A = 2 * Nat.card ↥(C ⊔ Subgroup.zpowers a) := by
     rw [hcardA, hcardB, hcardD]
@@ -385,8 +330,8 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
   obtain ⟨w, hwT, hwU⟩ := hw_exists
   have hwV : w ∈ I₀ ⊔ I₁ := by rw [hS.sup]; exact hwT.1
   obtain ⟨w₀, hw₀I₀, w₁, hw₁I₁, hw_eq⟩ :=
-    s16c167_twenty_mem_sup_of_commute
-      (fun i hi j hj => s16c167_twenty_comm hVel (hS.le₀ hi) (hS.le₁ hj)) hwV
+    exists_mul_of_mem_sup'
+      (fun i hi j hj => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVel (hS.le₀ hi) (hS.le₁ hj)) hwV
   have hCI₀ : ∀ d ∈ C, conjSubgroup I₀ d = I₀ := fun d hd => hB₀I₀ d (hCB hd)
   have hCI₁ : ∀ d ∈ C, conjSubgroup I₁ d = I₁ := fun d hd => hB₀I₁ d (hCB hd)
   have hwcent := s16c167_twenty_centralizer_components hCI₀ hCI₁ hwT.2 hw₀I₀ hw₁I₁ hw_eq hS.inf
@@ -414,7 +359,7 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
       · rw [Subgroup.mem_centralizer_iff]
         intro d hd
         have hdA : d ∈ A := hCA hd
-        have hda : d * a = a * d := s16c167_twenty_comm hAel hdA haA
+        have hda : d * a = a * d := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hAel hdA haA
         have hdw₁ : d * w₁ * d⁻¹ = w₁ := by
           have h' := Subgroup.mem_centralizer_iff.1 hw₁cent d hd
           calc d * w₁ * d⁻¹ = w₁ * d * d⁻¹ := by rw [h']
@@ -430,7 +375,7 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
         rw [Subgroup.mem_centralizer_iff] at huB ⊢
         intro b hb
         have hbA : b ∈ A := hBA hb
-        have hba : b * a = a * b := s16c167_twenty_comm hAel hbA haA
+        have hba : b * a = a * b := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hAel hbA haA
         have hconj : b * (a * w₁ * a⁻¹) * b⁻¹ = a * (b * w₁ * b⁻¹) * a⁻¹ :=
           s16c167_twenty_conj_mul_inv hba
         have hbw : b * (a * w₁ * a⁻¹) * b⁻¹ = a * w₁ * a⁻¹ := by
@@ -457,7 +402,7 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
     have hdA : d ∈ A := hCA hd
-    have hda : d * a = a * d := s16c167_twenty_comm hAel hdA haA
+    have hda : d * a = a * d := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hAel hdA haA
     have hdu : d * u * d⁻¹ = u := by
       have h' := Subgroup.mem_centralizer_iff.1 huCent d hd
       calc d * u * d⁻¹ = u * d * d⁻¹ := by rw [h']
@@ -483,7 +428,7 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
           = (a * u * a⁻¹) * (a * (a * u * a⁻¹) * a⁻¹) := by group
         _ = (a * u * a⁻¹) * u := by rw [hauFix]
         _ = u * (a * u * a⁻¹) :=
-              s16c167_twenty_comm hVel (hS.le₁ hauI₁) (hS.le₀ huI₀)
+              ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVel (hS.le₁ hauI₁) (hS.le₀ huI₀)
     calc a * e = a * e * a⁻¹ * a := by group
       _ = e * a := by rw [hconj]
   have heCentZ : e ∈ Subgroup.centralizer (Subgroup.zpowers a : Set G) := by
@@ -495,7 +440,7 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
       Subgroup.centralizer ((C ⊔ Subgroup.zpowers a : Subgroup G) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
-    obtain ⟨c, hcC, z, hz, hcz⟩ := s16c167_twenty_mem_sup_of_commute hcommCa hd
+    obtain ⟨c, hcC, z, hz, hcz⟩ := exists_mul_of_mem_sup' hcommCa hd
     rw [← hcz]
     have hce : c * e = e * c := Subgroup.mem_centralizer_iff.1 heCentC c hcC
     have hze : z * e = e * z := Subgroup.mem_centralizer_iff.1 heCentZ z hz

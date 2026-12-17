@@ -67,7 +67,7 @@ theorem exists_inner_l5_sub {Q : Type} [Group Q] [Finite Q] {K P B : Subgroup Q}
   have hBK : B ≤ K := hB ▸ (perfectCore_le P).trans hPK
   refine exists_inner_of_sub hBK hgK ?_
   have hBc : B.subgroupOf K = perfectCore (P.subgroupOf K) := by
-    rw [perfectCore_subgroupOf hPK, hB]
+    rw [C124.perfectCore_subgroupOf' hPK, hB]
   have h4' : IsPSL 4 2 1 (ModO2 (perfectCore (P.subgroupOf K))) := by
     rw [← hBc]
     exact IsPSL.of_mulEquiv (modO2SubgroupOfEquiv hBK).symm h4

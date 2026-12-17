@@ -7,6 +7,7 @@ public import CFSG.Walter.J1.Local
 public import CFSG.Walter.J1Props.Hyp
 public import CFSG.Walter.Models
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -65,18 +66,6 @@ theorem IsJ1Sylow.map {E : Subgroup Y} (hE : IsJ1Sylow E) (e : Y ≃* W) :
 end Transport
 
 section Sylow
-
-theorem exists_le_map_conj_of_sylow {W : Type*} [Group W] [Finite W] (S : Sylow 2 W)
-    {P : Subgroup W} (hP : IsPGroup 2 P) :
-    ∃ g : W, P ≤ (S : Subgroup W).map (MulAut.conj g).toMonoidHom := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq W S Q
-  refine ⟨g, fun x hx => ?_⟩
-  have hxQ : x ∈ ((g • S : Sylow 2 W) : Subgroup W) := by rw [hg]; exact hQ hx
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at hxQ
-  obtain ⟨s, hs, rfl⟩ := hxQ
-  exact ⟨s, hs, rfl⟩
 
 theorem isJ1Sylow_of_jankoHyp {W : Type} [Group W] [Finite W] (h : CFSG.Walter.J1.JankoHyp W)
     (S : Sylow 2 W) : IsJ1Sylow (S : Subgroup W) where
@@ -191,15 +180,10 @@ theorem center_eq_bot_of_isSporadic_J1 {Y : Type} [Group Y]
     rw [hcard] at hp
     norm_num at hp
 
-theorem isSporadic_quotient_of_center_eq_bot {Y : Type} [Group Y] (h : center Y = ⊥)
-    {s : TauCeti.SporadicName} (hs : IsSporadic Y s) : IsSporadic (Y ⧸ center Y) s := by
-  obtain ⟨e⟩ := hs
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).trans e⟩
-
 theorem forall_mulAut_inner_of_isSporadic_J1
     {Y : Type} [Group Y] (hY : IsSporadic Y .J1) :
     ∀ α : MulAut (Y ⧸ center Y), ∃ q, α = MulAut.conj q := by
-  obtain ⟨φ⟩ := isSporadic_quotient_of_center_eq_bot (center_eq_bot_of_isSporadic_J1 hY) hY
+  obtain ⟨φ⟩ := Co2Std.isSporadic_quotient_of_center_eq_bot (center_eq_bot_of_isSporadic_J1 hY) hY
   let ψ : (Y ⧸ center Y) ≃* NativeSporadic.J1 := φ
   intro α
   obtain ⟨g, hg⟩ := (CFSG.Sporadic.Schreier.at_j1_schreier).2.1 (ψ.symm.trans (α.trans ψ))
@@ -212,7 +196,7 @@ theorem forall_mulAut_inner_of_isSporadic_J1
 theorem hypothesisOne_quotient_of_isSporadic_J1 {Y : Type}
     [Group Y] (hY : IsSporadic Y .J1) (hI : HypothesisOne NativeSporadic.J1) :
     HypothesisOne (Y ⧸ center Y) := by
-  obtain ⟨φ⟩ := isSporadic_quotient_of_center_eq_bot (center_eq_bot_of_isSporadic_J1 hY) hY
+  obtain ⟨φ⟩ := Co2Std.isSporadic_quotient_of_center_eq_bot (center_eq_bot_of_isSporadic_J1 hY) hY
   exact CFSG.EvenSmallLie.hypothesisOne_of_mulEquiv φ.symm hI
 
 theorem Setting.exists_of_stdHyp

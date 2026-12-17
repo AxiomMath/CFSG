@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT2Klein
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT2Sec
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -45,7 +46,7 @@ theorem no_transvection_Zv {x : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hx : vtype x = f
   obtain ⟨g, hg, hPle⟩ := isSylowTwoOf_exists_conj_le hT0 hPH hPgrp
   have hT : IsSylowTwoOf (conjSub g T0) (stab x) := by
     have h := isSylowTwoOf_conj hT0 g
-    rwa [conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hg)] at h
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hg)] at h
   have haT : a ∈ conjSub g T0 := hPle (Subgroup.mem_zpowers a)
   have haC : a ∈ Subgroup.centralizer (Zv x : Set G) := centralizes_Zv_of_zcentral hZ hT haT
   have haQ' : a ∈ conjSub g T0 ⊓ Subgroup.centralizer (Zv x : Set G) :=
@@ -64,7 +65,7 @@ theorem false_of_Vn_le_Zv {w x : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hw : vtype w = 
     have h2 : Zv p = conjSub (g : G) (Zv x) := by
       calc Zv p = Zv (g • x) := by rw [hgx]
         _ = conjSub (g : G) (Zv x) := Zv_smul _ _
-    exact Subgroup.eq_of_le_of_card_ge h1 (by rw [h2]; exact (card_conjSub (g : G) (Zv x)).ge)
+    exact Subgroup.eq_of_le_of_card_ge h1 (by rw [h2]; exact (Loc442Q.card_conjSub_eq (g : G) (Zv x)).ge)
   have hnp : stab w ≤ Subgroup.normalizer (Zv x : Set G) := by
     intro k hk
     obtain ⟨hG0, hfix⟩ := mem_stab.mp hk
@@ -73,7 +74,7 @@ theorem false_of_Vn_le_Zv {w x : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hw : vtype w = 
       rwa [hfix] at this
     have e := Zv_smul (⟨k, hG0⟩ : ↥(P1 L1 L2 S ⊔ P2 L1 L2 S)) x
     rw [hall _ hku] at e
-    exact mem_normalizer_of_conjSub_eq e.symm
+    exact mem_normalizer_of_conjSub_eq152 e.symm
   have hwx : w ∈ nbrs x := hxw'.symm
   have hU : Zv x ≤ stab w ⊓ stab x :=
     le_inf ((Zv_le_Qv_of_mem_nbrs F hwx).trans (pCoreOf_le 2 _))
@@ -162,9 +163,6 @@ theorem comm_mem_Qv {w γ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hw : vtype w = true)
 end Local
 
 
-theorem relIndex_ne_zero_G (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  unfold Subgroup.relIndex; exact Subgroup.index_ne_zero_of_finite
-
 theorem NT_of_relIndex (F : Frame L1 L2 S D X) {w γ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hw : vtype w = true)
     (hγ : γ ∈ nbrs w) (hγf : vtype γ = false) (hZFγ : ZFaithful γ) (C' Pg : Subgroup G)
     (hC'rel : (Zv γ ⊓ C').relIndex (Zv γ) ≤ 2)
@@ -200,7 +198,7 @@ theorem NT_of_relIndex (F : Frame L1 L2 S D X) {w γ : Geo (P1 L1 L2 S) (P2 L1 L
       rw [Set.mem_singleton_iff] at hy
       rw [hy]
       exact hPcent _ (Subgroup.pow_mem _ hsP j) c (Subgroup.mem_inf.mp hc).2
-    have hle := (Subgroup.relIndex_le_of_le_left hsub (relIndex_ne_zero_G _ _)).trans hC'rel
+    have hle := (Subgroup.relIndex_le_of_le_left hsub (Stroth.s1_relIndex_ne_zero _ _)).trans hC'rel
     exact no_transvection_Zv F hγf hZFγ (hQγle hsj) hjQ (by rw [pow_two]; exact hj2) hk'1 hle
   have hT : ∀ p ∈ Pg, ∀ t ∈ Qv w ⊓ Qv γ, p * t * p⁻¹ ∈ Qv w ⊓ Qv γ := by
     intro p hp t ht
@@ -221,7 +219,7 @@ theorem NT_of_relIndex (F : Frame L1 L2 S D X) {w γ : Geo (P1 L1 L2 S) (P2 L1 L
   have hQx' : Qv x' = conjSub p (Qv γ) := by
     rw [← hpx, Qv_smul]
   have hQw : Qv w = conjSub p (Qv w) :=
-    (conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 (stab w) (hPle hpP))).symm
+    (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 (stab w) (hPle hpP))).symm
   ext t
   rw [Subgroup.mem_inf, Subgroup.mem_inf, hQx']
   have hpinv : p⁻¹ ∈ stab w := hPle (Pg.inv_mem hpP)
@@ -259,8 +257,8 @@ theorem core_geo {w γ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hw : vtype w = true)
   have hA := Amal.of_frame F
   have hMab := hA.isElemAbelian_Vn hb3 w
   let cg : CommGroup ↥(Vn w) := { (inferInstance : Group ↥(Vn w)) with
-    mul_comm := fun u v => Subtype.ext (isElemAbelian_comm hMab u.2 v.2) }
-  have hΓ : stab w ≤ Subgroup.normalizer (Vn w : Set G) := Amal.stab_le_normalizer_Vn' w
+    mul_comm := fun u v => Subtype.ext (StandardType.a8nr_comm_of_mem hMab u.2 v.2) }
+  have hΓ : stab w ≤ Subgroup.normalizer (Vn w : Set G) := F53.stab_le_normalizer_Vn w
   obtain ⟨φ, hφs, hφk⟩ := exists_phi_stab F hw
   let ρ : ↥(stab w) →* MulAut ↥(Vn w) := (Vn w).normalizerMonoidHom.comp (Subgroup.inclusion hΓ)
   have hρ : ∀ (g : ↥(stab w)) (a : ↥(Vn w)), (((ρ g a : ↥(Vn w))) : G) = (g : G) * a * (g : G)⁻¹ :=
@@ -523,10 +521,10 @@ theorem double_comm_one {μ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} {v a b : G} (hv : v
   have hA := Amal.of_frame F
   have hMab := hA.isElemAbelian_Vn hb3 μ
   have h1 : v * a * v⁻¹ ∈ Vn μ :=
-    (Subgroup.mem_normalizer_iff.mp (Amal.stab_le_normalizer_Vn' μ hv) a).mp ha
+    (Subgroup.mem_normalizer_iff.mp (F53.stab_le_normalizer_Vn μ hv) a).mp ha
   have h2 : ⁅v, a⁆ ∈ Vn μ := by
     rw [commutatorElement_def]; exact (Vn μ).mul_mem h1 ((Vn μ).inv_mem ha)
-  exact commutatorElement_eq_one_iff_commute.mpr (isElemAbelian_comm hMab h2 hb)
+  exact commutatorElement_eq_one_iff_commute.mpr (StandardType.a8nr_comm_of_mem hMab h2 hb)
 
 include hZ
 
@@ -564,7 +562,7 @@ theorem t2_config_false
     False := by
   have hA := Amal.of_frame F
   have hMab := hA.isElemAbelian_Vn hb3 w
-  obtain ⟨z, hzZ, hzQ⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨z, hzZ, hzQ⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hZα : Zv α ≤ Vn β := hA.Zv_le_Vn hαβ
   have hz2 : z * z = 1 := by rw [← pow_two]; exact (hA.isElemAbelian_Zv α).2 z hzZ
   have hzγ : z ∈ Qv γ := hN (hZα hzZ)
@@ -575,7 +573,7 @@ theorem t2_config_false
   have hF2 : (Qv β ⊓ Vn w).relIndex (Vn w) ≤ 2 :=
     relIndex_le_two_of (klein_F F hb3 hZ hβ hv2β hγw hN hM)
   have hA2 : IsElemAbelian 2 (Vn w ⊓ Qv β) :=
-    ⟨⟨⟨fun a b => Subtype.ext (isElemAbelian_comm hMab a.2.1 b.2.1)⟩⟩, fun a ha => hMab.2 a ha.1⟩
+    ⟨⟨⟨fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hMab a.2.1 b.2.1)⟩⟩, fun a ha => hMab.2 a ha.1⟩
   have hX : ((Vn w ⊓ Qv β) ⊓ Qv α).relIndex (Vn w ⊓ Qv β) ≤ 2 :=
     relIndex_inf_Qv_le_two F hα (inf_le_right.trans hβs) hA2
   have hbound : (Vn w ⊓ Subgroup.centralizer ({z} : Set G)).relIndex (Vn w) ≤ 4 := by
@@ -585,7 +583,7 @@ theorem t2_config_false
       intro h hh
       rw [Set.mem_singleton_iff] at hh
       rw [hh]; exact hQcent y (Subgroup.mem_inf.mp hy).2
-    have h1 := Subgroup.relIndex_le_of_le_left (L := Vn w) hsub (relIndex_ne_zero_G _ _)
+    have h1 := Subgroup.relIndex_le_of_le_left (L := Vn w) hsub (Stroth.s1_relIndex_ne_zero _ _)
     have h2 := Subgroup.relIndex_mul_relIndex ((Vn w ⊓ Qv β) ⊓ Qv α) (Vn w ⊓ Qv β) (Vn w)
       inf_le_left inf_le_left
     have h3 : (Vn w ⊓ Qv β).relIndex (Vn w) ≤ 2 := by
@@ -625,7 +623,7 @@ theorem t2_config_false
       rw [hh]
       exact (hK c (Subgroup.mem_inf.mpr ⟨hZα (Subgroup.mem_inf.mp hc).2, (Subgroup.mem_inf.mp hc).1⟩)
         w' (Subgroup.mem_inf.mp hw').1).symm
-    have hidx2 := (Subgroup.relIndex_le_of_le_left (L := Zv α) hsub (relIndex_ne_zero_G _ _)).trans hE
+    have hidx2 := (Subgroup.relIndex_le_of_le_left (L := Zv α) hsub (Stroth.s1_relIndex_ne_zero _ _)).trans hE
     exact no_transvection_Zv F hα (hZFD α hα) hw's hn (by rw [hw'2]; exact (Qv α).one_mem)
       (k := 1) (by rw [pow_one, pow_two]; simpa [sq] using hw'2) hidx2
   have hsub2 : Vn w ⊓ Qv β ≤ Vn w ⊓ Subgroup.centralizer ({z} : Set G) := by
@@ -634,7 +632,7 @@ theorem t2_config_false
     intro h hh
     rw [Set.mem_singleton_iff] at hh
     rw [hh]; exact hQcent y (hM2 y hy)
-  have h5 := Subgroup.relIndex_le_of_le_left (L := Vn w) hsub2 (relIndex_ne_zero_G _ _)
+  have h5 := Subgroup.relIndex_le_of_le_left (L := Vn w) hsub2 (Stroth.s1_relIndex_ne_zero _ _)
   have h3 : (Vn w ⊓ Qv β).relIndex (Vn w) ≤ 2 := by
     rw [inf_comm]; exact hF2
   omega

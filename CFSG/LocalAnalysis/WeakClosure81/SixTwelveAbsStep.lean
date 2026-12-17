@@ -23,7 +23,7 @@ omit [Finite X] in
 theorem conjSubgroup_le_E_of_fix (h : Abs612 T T₁ Z E) {s : X} (hs : s ∈ T₁) (hs1 : s ≠ 1)
     {x : X} (hx : conjSubgroup s (conjSubgroup x T) = conjSubgroup x T) :
     conjSubgroup x T ≤ E := by
-  exact h.le_E s hs hs1 x (CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.1 hx)
+  exact h.le_E s hs hs1 x (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.1 hx)
 
 omit [Finite X] in
 theorem commute_of_fix (h : Abs612 T T₁ Z E) {s : X} (hs : s ∈ T₁) (hs1 : s ≠ 1) {x : X}
@@ -33,7 +33,7 @@ theorem commute_of_fix (h : Abs612 T T₁ Z E) {s : X} (hs : s ∈ T₁) (hs1 : 
   have haE : a ∈ E := conjSubgroup_le_E_of_fix h hs hs1 hx ha
   have hmemZ : ⁅s, a⁆ ∈ Z := h.comm_E s hsE a haE
   have hsN : s ∈ Subgroup.normalizer (conjSubgroup x T : Set X) :=
-    CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.1 hx
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.1 hx
   have hmem : s * a * s⁻¹ ∈ conjSubgroup x T := (Subgroup.mem_normalizer_iff.1 hsN a).1 ha
   have hmemT : ⁅s, a⁆ ∈ conjSubgroup x T := by
     rw [commutatorElement_def]
@@ -66,7 +66,7 @@ theorem exists_inner_sub (h : Abs612 T T₁ Z E) {s : X} (hs : s ∈ T₁) (hs1 
     rw [hmap, ← CFSG.RankThree.GF2n.conjSubgroup_mul, hss,
       CFSG.CGT.Timmesfeld75.conjSubgroup_one, sup_comm]
   have hsY : s ∈ Subgroup.normalizer ((T ⊔ conjSubgroup s T : Subgroup X) : Set X) :=
-    CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.1 hconjY
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.1 hconjY
   let σ : MulAut ↥(T ⊔ conjSubgroup s T) :=
     b612_conjRestrict (T ⊔ conjSubgroup s T) hsY
   have hσ2 : ∀ k, σ (σ k) = k := by

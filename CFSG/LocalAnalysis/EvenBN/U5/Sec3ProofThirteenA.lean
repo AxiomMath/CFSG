@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBFactors
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -17,33 +22,6 @@ open scoped MatrixGroups
 section S313aGeneric
 
 open scoped Matrix
-
-theorem s313a_sq_eq_one_of_fixed {k : Type*} [Field k] (h2 : (2 : k) = 0)
-    (M : SL(2, k)) {v : Fin 2 → k} (hv : v ≠ 0)
-    (hM : (M : Matrix (Fin 2) (Fin 2) k) *ᵥ v = v) :
-    M * M = 1 := by
-  have hdet : (M : Matrix (Fin 2) (Fin 2) k).det = 1 := M.2
-  have hker : ((M : Matrix (Fin 2) (Fin 2) k) - 1) *ᵥ v = 0 := by
-    rw [Matrix.sub_mulVec, hM, Matrix.one_mulVec, sub_self]
-  have hd0 : ((M : Matrix (Fin 2) (Fin 2) k) - 1).det = 0 :=
-    Matrix.exists_mulVec_eq_zero_iff.1 ⟨v, hv, hker⟩
-  rw [Matrix.det_fin_two] at hd0 hdet
-  simp only [Matrix.sub_apply, Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq,
-    Fin.zero_eq_one_iff, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one, not_false_eq_true, sub_zero] at hd0
-  set a := (M : Matrix (Fin 2) (Fin 2) k) 0 0 with ha
-  set b := (M : Matrix (Fin 2) (Fin 2) k) 0 1 with hb
-  set c := (M : Matrix (Fin 2) (Fin 2) k) 1 0 with hc
-  set d := (M : Matrix (Fin 2) (Fin 2) k) 1 1 with hd
-  have had : a + d = 0 := by linear_combination (hdet - hd0) + h2
-  have hda : d = a := by linear_combination had - a * h2
-  apply Subtype.ext
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination hdet - a * hda + (b * c) * h2
-  · linear_combination b * had
-  · linear_combination c * had
-  · linear_combination hdet + d * hda + (b * c) * h2
 
 theorem s313a_eq_one_of_odd_fixed {G : Type*} [Group G] {k : Type*} [Field k] (h2 : (2 : k) = 0)
     {Y : Subgroup G} (φ : Y ≃* SL(2, k)) {θ : (Fin 2 → k) → G}
@@ -62,7 +40,7 @@ theorem s313a_eq_one_of_odd_fixed {G : Type*} [Group G] {k : Type*} [Field k] (h
     simp only at h1
     rw [hfix] at h1
     have h3 := hθ.injective h1
-    have h4 := s313a_sq_eq_one_of_fixed h2 (φ ⟨y, hy⟩) hv h3
+    have h4 := mul_self_eq_one_of_fix_ch6 h2 (φ ⟨y, hy⟩) hv h3
     rw [← map_mul] at h4
     have h5 : (⟨y, hy⟩ : Y) * ⟨y, hy⟩ = 1 := φ.injective (by rw [h4, map_one])
     have h6 : y * y = 1 := congrArg Subtype.val h5
@@ -211,7 +189,7 @@ theorem s313a_exists_J {G : Type*} [Group G] [Finite G] {k : Type*} [Field k] [F
     {Q₀ : Subgroup G} (hQ₀ : IsSylowOf 2 Q₀ Y) :
     ∃ J : Subgroup G, J ≤ Y ∧ J ≤ normalizer (Q₀ : Set G) ∧ Nat.card J = Nat.card k - 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨y, hyY, hy⟩ := Prelim.exists_conj_of_isSylowOf
+  obtain ⟨y, hyY, hy⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj
     (Prelim.isSylowOf_ofSL_upperUnipotent hkm hm φ) hQ₀
   refine ⟨(Prelim.ofSL φ (Common.torusSL k)).map (MulAut.conj y).toMonoidHom, ?_, ?_, ?_⟩
   · rintro _ ⟨z, hz, rfl⟩
@@ -226,7 +204,7 @@ theorem s313a_exists_J {G : Type*} [Group G] [Finite G] {k : Type*} [Field k] [F
     refine ⟨z * q' * z⁻¹, (mem_normalizer_iff.1 hzN q').1 hq', ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
-  · rw [Prelim.card_map_conj, Prelim.card_ofSL, Common.card_torusSL]
+  · rw [card_map_conj, Prelim.card_ofSL, Common.card_torusSL]
 
 theorem s313a_mem_normalizer_Z₂ {G : Type*} [Group G] [Finite G] {S : Subgroup G} {g : G}
     (hg : g ∈ normalizer (S : Set G)) :
@@ -291,7 +269,7 @@ theorem s313a_D_le_S : d.D ≤ S := (s313a_S_eq k12 hS hP).symm ▸ le_sup_right
 
 theorem s313a_t_mem_normalizer_S : d.t ∈ normalizer (S : Set G) := by
   rw [s313a_S_eq k12 hS hP]
-  exact Common.mem_normalizer_sup (hp.hyp.t_mem_normalizer_E_caseB hp.gms)
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hp.hyp.t_mem_normalizer_E_caseB hp.gms)
     hp.hyp.t_mem_normalizer_D
 
 omit [Finite G] hp in
@@ -337,8 +315,8 @@ omit [Fintype k] hS hP in
 theorem s313a_L₁_le_normalizer_D_sup_X :
     d.L₁ ≤ normalizer ((d.D ⊔ Common.prodFactorOne ψ : Subgroup G) : Set G) := by
   rw [s313a_L₁_eq k12]
-  refine sup_le (fun x hx => le_normalizer (mem_sup_left hx)) fun m hm => ?_
-  exact Common.mem_normalizer_sup (hp.hyp.L₁_le_normalizer_D
+  refine sup_le (fun x hx => le_normalizer (Subgroup.mem_sup_left hx)) fun m hm => ?_
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hp.hyp.L₁_le_normalizer_D
     (s313a_M₁_le_L₁ k12 hm)) (Common.le_normalizer_prodFactorOne ψ hm)
 
 omit [Fintype k] hS hP in
@@ -353,7 +331,7 @@ theorem s313a_Uc_eq :
     le_antisymm (sup_le le_sup_left (s313a_Kc_le_D_sup_X hp k12 ψ))
       (sup_le_sup_left (s313a_X_le_Kc k12 ψ) _)
   rw [Uc, e, inf_comm]
-  exact sup_inf_eq_of_le (s313a_D_le_S k12 hS hP) (s313a_X_le_normalizer_D hp k12 ψ)
+  exact ABGTheoremB.sup_inf_eq_of_le_normalizer (s313a_D_le_S k12 hS hP) (s313a_X_le_normalizer_D hp k12 ψ)
 
 omit [Finite G] hp in
 theorem s313a_commutatorElement_mem_F {a b : G} (ha : a ∈ d.D) (hb : b ∈ d.D) :
@@ -385,10 +363,10 @@ theorem s313a_centerIn_Uc (hk : Fintype.card k = (2 ^ f) ^ 2) :
   apply le_antisymm
   · rintro z ⟨hzU, hzc⟩
     obtain ⟨e, he, x, hx, rfl⟩ :=
-      exists_mul_of_mem_sup_of_le_normalizer
+      ABGTheoremB.exists_mul_of_mem_sup
         (inf_le_left.trans (s313a_X_le_normalizer_D hp k12 ψ)) hzU
     have hcD : ∀ a ∈ d.D, a * (e * x) = (e * x) * a := fun a ha =>
-      mem_centralizer_iff.1 hzc a (mem_sup_left ha)
+      mem_centralizer_iff.1 hzc a (Subgroup.mem_sup_left ha)
     have hx1 : x = 1 := by
       refine s313a_eq_one_of_mem_X k12 ψ hk (Subgroup.mem_inf.1 hx).1 fun a ha => ?_
       have e1 : x * a * x⁻¹ = e⁻¹ * a * e := by
@@ -402,11 +380,11 @@ theorem s313a_centerIn_Uc (hk : Fintype.card k = (2 ^ f) ^ 2) :
     subst hx1
     simp only [mul_one] at hcD hzc ⊢
     refine Subgroup.mem_inf.2 ⟨?_, mem_centralizer_iff.2 fun y hy =>
-      mem_centralizer_iff.1 hzc y (mem_sup_right hy)⟩
+      mem_centralizer_iff.1 hzc y (Subgroup.mem_sup_right hy)⟩
     rw [← s313a_centerIn_D k12 hS hP]
     exact ⟨he, mem_centralizer_iff.2 fun a ha => by simpa using hcD a ha⟩
   · rintro z ⟨hzF, hzc⟩
-    refine ⟨mem_sup_left (s313a_F_le_D k12 hS hP hzF), mem_centralizer_iff.2 fun y hy => ?_⟩
+    refine ⟨Subgroup.mem_sup_left (s313a_F_le_D k12 hS hP hzF), mem_centralizer_iff.2 fun y hy => ?_⟩
     have hle : d.D ⊔ (Common.prodFactorOne ψ ⊓ S) ≤ centralizer ({z} : Set G) := sup_le
       (fun a ha => mem_centralizer_singleton_iff.2
         (mem_centralizer_iff.1 (s313a_D_le_centralizer_F k12 hS hP ha) z hzF).symm)
@@ -436,7 +414,7 @@ theorem s313a_isSimpleGroup_X (hk : Fintype.card k = (2 ^ f) ^ 2) :
 omit [Finite G] hp k12 hS hP [Fintype k] in
 theorem s313a_exists_mul_ne_X :
     ∃ x y : Common.prodFactorOne ψ, x * y ≠ y * x := by
-  obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := k)
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
   exact ⟨(Common.prodFactorOneEquiv ψ).symm x, (Common.prodFactorOneEquiv ψ).symm y,
     fun e => hxy (by simpa using congrArg (Common.prodFactorOneEquiv ψ) e)⟩
 
@@ -466,7 +444,7 @@ theorem s313a_map_conj_t_X (hk : Fintype.card k = (2 ^ f) ^ 2) :
   have hXs := s313a_isSimpleGroup_X hp ψ hk
   have hZs : IsSimpleGroup Z :=
     (Subgroup.equivMapOfInjective X (MulAut.conj d.t).toMonoidHom (MulAut.conj d.t).injective).symm.isSimpleGroup
-  have hcardZ : Nat.card Z = Nat.card X := Prelim.card_map_conj X d.t
+  have hcardZ : Nat.card Z = Nat.card X := card_map_conj X d.t
   have hcardXY : Nat.card X = Nat.card Y := by
     rw [Nat.card_congr (Common.prodFactorOneEquiv ψ).toEquiv,
       Nat.card_congr (Common.prodFactorTwoEquiv ψ).toEquiv]
@@ -482,7 +460,7 @@ theorem s313a_map_conj_t_X (hk : Fintype.card k = (2 ^ f) ^ 2) :
           _ ≤ d.F ⊔ (d.Kc X).map (MulAut.conj d.t).toMonoidHom := le_sup_right
       exact h2 ▸ le_inf hXK hXKt
     obtain ⟨x, y, hxy⟩ := s313a_exists_mul_ne_X ψ
-    exact hxy (Subtype.ext (Prelim.mul_comm_of_mem (hd.isElementaryAbelian_F hp.gms)
+    exact hxy (Subtype.ext (Sporadic.LySchreier.ea_comm (hd.isElementaryAbelian_F hp.gms)
       (hXF x.2) (hXF y.2)))
   have hnorm : (X.subgroupOf Z).Normal := by
     refine ⟨fun n hn g => ?_⟩
@@ -561,7 +539,7 @@ theorem s313a_map_conj_t_X_inf_S (hk : Fintype.card k = (2 ^ f) ^ 2) :
       Common.prodFactorTwo ψ ⊓ S := by
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj d.t).injective,
     s313a_map_conj_t_X hp k12 ψ hk,
-    map_conj_eq_of_mem_normalizer (s313a_t_mem_normalizer_S hp k12 hS hP)]
+    map_conj_eq_of_mem_normalizer' (s313a_t_mem_normalizer_S hp k12 hS hP)]
 
 theorem s313a_card_F_Y_eq (hk : Fintype.card k = (2 ^ f) ^ 2) :
     Nat.card (d.F ⊓ centralizer ((Common.prodFactorTwo ψ ⊓ S : Subgroup G) : Set G) :
@@ -569,7 +547,7 @@ theorem s313a_card_F_Y_eq (hk : Fintype.card k = (2 ^ f) ^ 2) :
     Nat.card (d.F ⊓ centralizer ((Common.prodFactorOne ψ ⊓ S : Subgroup G) : Set G) :
       Subgroup G) := by
   rw [← s313a_map_conj_t_X_inf_S hp k12 hS hP ψ hk,
-    Prelim.inf_centralizer_map_conj hp.hyp.t_mem_normalizer_F, Prelim.card_map_conj]
+    Prelim.inf_centralizer_map_conj hp.hyp.t_mem_normalizer_F, card_map_conj]
 
 theorem s313a_M₁_le_normalizer_F : d.M₁ ≤ normalizer (d.F : Set G) :=
   (s313a_M₁_le_L₁ k12).trans (s313a_L₁_le_normalizer_F hp k12 hS hP)
@@ -583,7 +561,7 @@ theorem s313a_F_inf_centralizer_X_inf_centralizer_Y :
   refine Subgroup.mem_inf.2 ⟨hzF, ?_⟩
   have hz : z ∈ centralizer ((Common.prodFactorOne ψ ⊔ Common.prodFactorTwo ψ : Subgroup G) :
       Set G) := by
-    rw [Prelim.centralizer_sup_eq]
+    rw [centralizer_sup_eq_inf]
     exact Subgroup.mem_inf.2 ⟨hzX, hzY⟩
   rw [Common.prodFactorOne_sup_prodFactorTwo] at hz
   exact centralizer_le (SetLike.coe_subset_coe.2 d.N₁_le_M₁) hz
@@ -643,7 +621,7 @@ theorem s313a_free (hk : Fintype.card k = (2 ^ f) ^ 2)
   set U' := d.F ⊓ centralizer (P' : Set G) with hU'
   have h2 := s313a_two_eq_zero hp hk
   have hFcomm : ∀ {v w : G}, v ∈ d.F → w ∈ d.F → v * w = w * v := fun {v w} hv hw =>
-    Prelim.mul_comm_of_mem (hp.hyp.isElementaryAbelian_F hp.gms) hv hw
+    Sporadic.LySchreier.ea_comm (hp.hyp.isElementaryAbelian_F hp.gms) hv hw
   have hUc : ∀ x ∈ U, ∀ y ∈ U', x * y = y * x := fun x hx y hy => hFcomm hx.1 hy.1
   have hcsup : c ∈ ((U ⊔ U' : Subgroup G) : Set G) := by rw [hsup]; exact hc
   rw [(CFSG.GroupTheory.card_sup_mul_card_inf_of_commute U U' hUc).2] at hcsup
@@ -749,7 +727,7 @@ theorem s313a_J (hk : Fintype.card k = (2 ^ f) ^ 2) :
       Subgroup.centralizer_le_normalizer _
         (centralizer_le (SetLike.coe_subset_coe.2 inf_le_left)
           (Common.prodFactorTwo_le_centralizer ψ hjY))
-    have := Common.mem_normalizer_sup hD (Common.mem_normalizer_sup hP₀ hjQ)
+    have := BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes hD (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes hP₀ hjQ)
     rw [← s313a_S_inf_M₁_eq k12 hS hP ψ, ← s313a_S_eq_D_sup k12 hS hP] at this
     exact this
   · rw [hJc, hkm]
@@ -776,7 +754,7 @@ theorem sec313Trans_of_hyp (hp : d.CaseHyp) (k : d.Know12) : d.Sec313Trans := by
   refine ⟨J, hJodd, le_inf (le_inf hJS hJF) hJW, ?_⟩
   have hWF : d.W ≤ d.F := s313a_W_le_F k hS hP
   have hFcomm : ∀ a ∈ d.F, ∀ b ∈ d.F, a * b = b * a := fun a ha b hb =>
-    Prelim.mul_comm_of_mem (hd.isElementaryAbelian_F hp.gms) ha hb
+    Sporadic.LySchreier.ea_comm (hd.isElementaryAbelian_F hp.gms) ha hb
   have hFcard : Nat.card d.F = 2 ^ (f * 8) := by
     rw [hd.card_F hp.gms, ← pow_mul]
   have hfree : ∀ j ∈ J, j ≠ 1 → ∀ x ∈ d.F, x⁻¹ * (j * x * j⁻¹) ∈ d.W → x ∈ d.W := by

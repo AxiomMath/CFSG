@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4Refl
 public import CFSG.GH74.Generic.BProg.B2.PuL4Inner
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -63,7 +64,7 @@ theorem false_of_gen4_puL4W (hOut : OutGraphL4W) {N : Type} [Group N] [Finite N]
       have := pow_orderOf_eq_one t
       rwa [hs.inv] at this
     obtain ⟨p, f, hp, hp2, hf, h3, ⟨h8, hL⟩ | ⟨h8, hU⟩⟩ := hW
-    · obtain ⟨F, _, _, hF, ⟨e⟩⟩ := T4.T4OutCore.linear_model hL
+    · obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
       have hF8 : Nat.card F % 8 = 5 := by rw [hF]; exact h8
       by_cases hdiag : ∃ A : GL (Fin 4) F,
           MulAut.congr e (MulAut.conjNormal t : MulAut ↥H) = LinearFlag.conjAut 4 F A

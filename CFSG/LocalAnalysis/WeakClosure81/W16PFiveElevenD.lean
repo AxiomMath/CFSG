@@ -146,7 +146,7 @@ theorem IsPairAt.kerMOf_le_of_commutator_le (hMult : SchurMultiplierInput)
         (QuotientGroup.quotientMulEquivOfEq (subgroupOf_kerMOf M X))
     rcases hcase with hP | hS
     · exact Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hP)
-    · exact Or.inr (CFSG.SectionRank.suzukiModel_of_mulEquiv e hS)
+    · exact Or.inr (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e hS)
   have hKq_bot : Kq = ⊥ :=
     twelveSix hMult (K := Kq) (A := Aq) hKcen hKodd hA2q hAKq htype' hgenAq
   rw [hKq] at hKq_bot

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K1320X.U4Emb
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,9 +37,9 @@ theorem statedModel_psu_four_of_layer (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 �
     {ι : ↥(SU (unitaryInvolution K 2 f) 4) →* Y} (hι : Function.Injective ι) (hD : D = ι.range)
     (e : X ⧸ Subgroup.center X ≃* ↥D ⧸ Subgroup.center ↥D) :
     StatedClassicalModel (X ⧸ Subgroup.center X) .PSU 4 2 f := by
-  obtain ⟨e₃⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hD)
-  obtain ⟨e₄⟩ := exists_centerQuotient_mulEquiv (MonoidHom.ofInjective hι).symm
-  exact Equivariance.statedClassicalModel_of_mulEquiv (e.trans (e₃.trans e₄)).symm
+  obtain ⟨e₃⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hD)
+  obtain ⟨e₄⟩ := nonempty_center_quot_mulEquiv (MonoidHom.ofInjective hι).symm
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (e.trans (e₃.trans e₄)).symm
     (statedModel_SU_four hK hf)
 
 theorem su4_block_facts (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) {P : Type} [Group P] [Finite P]
@@ -56,7 +57,7 @@ theorem su4_block_facts (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) {P : Type
     not_le_center_of_isQuasisimple' hBqs (fun x hx => hq.central (hle hx))
   have hQqs : IsQuasisimple ↥(B.map q) := LocalCores.isQuasisimple_map hBqs q hBnot
   refine ⟨hQqs.1, hQqs, ?_⟩
-  obtain ⟨e₁⟩ := centerQuotientEquiv_of_surjective hBqs.1 (q.subgroupMap B)
+  obtain ⟨e₁⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hBqs.1 (q.subgroupMap B)
     (q.subgroupMap_surjective B) (ker_subgroupMap_le_center hq B)
   exact statedModel_psu_four_of_layer hK hf (su4Emb_injective (unitaryInvolution K 2 f))
     (hB.symm ▸ rfl) e₁.symm

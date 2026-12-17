@@ -49,7 +49,7 @@ theorem rank3II_15_22_of {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G
   have ha1 : a ≠ 1 := fun h1 => hac (h1 ▸ one_mem _)
   have hDY : D ∈ scriptY A := by
     refine ⟨fun htop => ?_, le_normalizer_delta _⟩
-    apply centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian ha1
+    apply AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian ha1
     exact eq_top_iff.mpr (htop ▸ delta_le _)
   have hDO : CFSG.Open.pCoreOf 2 D ≠ ⊥ := fun h0 => hne (by rw [h0, inf_bot_eq])
   have hPwQ : P.map (MulAut.conj w).toMonoidHom ∈ scriptQ A (lB A) :=

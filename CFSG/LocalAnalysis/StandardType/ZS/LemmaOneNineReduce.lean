@@ -129,7 +129,7 @@ private theorem mc_basic (htv : QTwoLin.TransvectionFree H) (hτ : 4 ≤ orderOf
   have hYmem : y ∈ Y := by
     rw [hY]
     exact ⟨hy₁, hy₂⟩
-  have hlink := linked_of_not_commute htv hα hβ h₁ h₂ hτ2 hcomm
+  have hlink := zs19c_linked_of_not_commute htv hα hβ h₁ h₂ hτ2 hcomm
   have hWY : IsCompl W Y := by
     rw [hW, hY]
     exact isCompl_span_ker_inf_ker h₁ h₂ hlink.2.2.2

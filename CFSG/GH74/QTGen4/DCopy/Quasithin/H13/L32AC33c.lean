@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.F918P1
 public import CFSG.Quasithin.H13.A5S136sz0
 public import CFSG.Quasithin.H13.L32A706b
 public import CFSG.Quasithin.H13.L32AC47a
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -52,9 +53,9 @@ theorem false_of_l1_comm_F4 (h7 : Lemma14_7_7_F4) (h1332 : Stmt13_3_2_F4)
   have hKsz : IsSz e ↥(modO2Image (X ⊔ (l1 T L V ⊔ T)) K) :=
     isSz_congr ((cStarEquiv K).trans φ) hSz
   have hsub : (modO2Image (X ⊔ (l1 T L V ⊔ T)) K).IsSubnormal :=
-    A3.subnormal_top_iff.mp (modO2Image_mem_cComp hK).2.2.1
+    IsSubnormal.top_iff.mp (modO2Image_mem_cComp hK).2.2.1
   have hcop : Nat.Coprime 3 (Nat.card ↥(modO2Image (X ⊔ (l1 T L V ⊔ T)) K)) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (H13.A5.ConfSz.three_not_dvd_card hKsz)
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (A6.SzCase.not_three_dvd_of_isSz hKsz)
   have hbot := F6.eq_bot_of_isSubnormal_of_coprime 3 hP hsub hcop
   have hnt := (H13.A5.ConfSz.isSimpleGroup hKsz).toNontrivial
   exact (Subgroup.nontrivial_iff_ne_bot _).mp hnt hbot

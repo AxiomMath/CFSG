@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerElt
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInner
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplectic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -105,8 +107,8 @@ theorem largeEvenSpForm_pairPerm (σ : Equiv.Perm (Fin m)) (x y : Fin m ⊕ Fin 
 
 theorem permutationGL_conj_diagGL {ι : Type*} [Fintype ι] [DecidableEq ι] (π : Equiv.Perm ι)
     (d : ι → Kˣ) :
-    TauCeti.permutationGL (k := K) π * TauCeti.diagGL d * (TauCeti.permutationGL (k := K) π)⁻¹ =
-      TauCeti.diagGL (d ∘ ⇑π⁻¹) := by
+    TauCeti.permutationGL (k := K) π * Matrix.GeneralLinearGroup.diagonal d * (TauCeti.permutationGL (k := K) π)⁻¹ =
+      Matrix.GeneralLinearGroup.diagonal (d ∘ ⇑π⁻¹) := by
   rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix (TauCeti.permutationGL (k := K) π) π⁻¹
     (TauCeti.permutationGL_coe _), mul_inv_cancel_right]
 
@@ -178,7 +180,7 @@ theorem ggTorusIrredElt_sp [Finite K] [CharP K 2] (hp : p.Prime) (hp2 : p ≠ 2)
   have hcard₁ : Nat.card E₁ = Nat.card E := (Nat.card_congr
     (E.equivMapOfInjective _ (LargeEvenSpGroup K m).subtype_injective).toEquiv).symm
   obtain ⟨P, hP, hconj⟩ := exists_conj_eq_range_spTorusGL (hpF := ⟨hp⟩) hp2
-    (natCast_ne_zero_of_charTwo hp hp2) hζo hζ (Subgroup.map_subtype_le _) hE₁e (hcard₁ ▸ hr)
+    (natCast_ne_zero_of_odd hp hp2) hζo hζ (Subgroup.map_subtype_le _) hE₁e (hcard₁ ▸ hr)
   set Pg : LargeEvenSpGroup K m := ⟨P, hP⟩ with hPg
   have hcoe : ∀ x : LargeEvenSpGroup K m,
       ((Pg⁻¹ * x * Pg : LargeEvenSpGroup K m) : GL (Fin m ⊕ Fin m) K) = P⁻¹ * x * P :=

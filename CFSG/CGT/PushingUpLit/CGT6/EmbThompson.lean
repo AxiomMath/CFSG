@@ -96,7 +96,7 @@ theorem commV_le_fixV_of_commute_three (hV : ∀ v : V, v ^ 2 = 1) {Y Q : Subgro
     (h3 : Nat.card ↥Y = 3) (h4 : Nat.card ↥(commV Y) = 4) (hQ2 : IsPGroup 2 ↥Q)
     (hQY : ∀ q ∈ Q, ∀ y ∈ Y, q * y = y * q) : commV Y ≤ fixV Q := by
   have hodd : Odd (Nat.card ↥Y) := by rw [h3]; decide
-  have hbot : commV Y ⊓ fixV Y = ⊥ := commV_inf_fixV_eq_bot_of_odd hV Y hodd
+  have hbot : commV Y ⊓ fixV Y = ⊥ := Diag.Bound.commV_inf_fixV_eq_bot_of_odd hV Y hodd
   have habs : ∀ A : Subgroup V, (∀ x ∈ Y, ∀ a ∈ A, x a ∈ A) → A ≤ commV Y →
       A = ⊥ ∨ A = commV Y := by
     intro A hA hAU

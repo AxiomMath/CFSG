@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -229,8 +230,6 @@ variable (f : V →* Multiplicative (ZMod 2))
       rw [MonoidHom.mem_ker]
       change f (secComm x y) = 1
       rw [secComm_of_mem_right x y (Subgroup.mem_subgroupOf.mp hy), map_one]
-
-theorem zmod2_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
 
 @[expose] noncomputable def formRow (x : D) : secW D V →ₗ[ZMod 2] ZMod 2 :=
   { toFun := MonoidHom.toAdditiveLeft (formRowQ f x)

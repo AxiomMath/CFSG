@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211LieProofS9
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -69,11 +70,6 @@ theorem apply_eq_of_mul_pow_apply_eq {α : Type*} {T : Subgroup (Perm α)}
   have h3 : a x = x := (b ^ i).injective h2
   calc u x = u' (u'⁻¹ (u x)) := by rw [← Perm.mul_apply u', mul_inv_cancel, Perm.one_apply]
     _ = u' x := by rw [← Perm.mul_apply u'⁻¹, ← ha, h3]
-
-theorem nodup_five {G : Type*} {a b c d e : G} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hae : a ≠ e) (hbc : b ≠ c) (hbd : b ≠ d) (hbe : b ≠ e) (hcd : c ≠ d) (hce : c ≠ e)
-    (hde : d ≠ e) : [a, b, c, d, e].Nodup := by
-  simp [List.nodup_cons, hab, hac, had, hae, hbc, hbd, hbe, hcd, hce, hde]
 
 theorem five_le_card_of_nodup {G : Type*} [Group G] [Finite G] (T : Subgroup G)
     {a b c d e : G} (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T) (hd : d ∈ T) (he : e ∈ T)

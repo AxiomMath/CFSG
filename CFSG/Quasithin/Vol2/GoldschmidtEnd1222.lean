@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtEnd1222Alt
 public import CFSG.Quasithin.Vol2.GoldschmidtEnd1222G2
 public import CFSG.Quasithin.Vol2.GoldschmidtEnd1222Wedge
 public import CFSG.Quasithin.Background.InternalSecAutOn
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -20,33 +22,7 @@ section Setting
 
 variable {G : Type} [Group G] {L V : Subgroup G} [IsMulCommutative ↥V]
 
-omit [IsMulCommutative ↥V] in
-theorem irr_of_irreducibleUnder (hLV : L ≤ Subgroup.normalizer (V : Set G))
-    (h : IsIrreducibleUnder L V) :
-    ∀ J : Subgroup ↥V, (∀ g ∈ autOn L V, ∀ w ∈ J, (g : MulAut ↥V) w ∈ J) → J = ⊥ ∨ J = ⊤ := by
-  intro J hJ
-  rcases h.2 (J.map V.subtype) (Subgroup.map_subtype_le J)
-    (le_normalizer_map_of_invariant hLV hJ) with h1 | h1
-  · left
-    rw [eq_bot_iff]
-    intro w hw
-    have hw' : (w : G) ∈ J.map V.subtype := ⟨w, hw, rfl⟩
-    rw [h1, Subgroup.mem_bot] at hw'
-    exact Subgroup.mem_bot.2 (Subtype.ext hw')
-  · right
-    rw [eq_top_iff]
-    intro w _
-    have hw' : (w : G) ∈ J.map V.subtype := by rw [h1]; exact w.2
-    obtain ⟨w', hw', hww'⟩ := hw'
-    rw [← Subtype.ext hww']
-    exact hw'
-
 end Setting
-
-theorem card_sl_three_two :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [← VolI.card_GL_zmod_two_eq 3, Matrix.card_GL_field, ZMod.card, Fin.prod_univ_three]
-  norm_num [Fin.val_zero, Fin.val_one, Fin.val_two]
 
 end End1222
 
@@ -74,9 +50,9 @@ theorem end1222Fact_holds :
     exact Subgroup.one_mem _
   · let Γ : Subgroup (MulAut ↥V) := autOn L V
     have hcommΓ : ∀ g ∈ Γ, c * g = g * c := hcomm
-    have hcomm' : commV Γ = ⊤ := commV_autOn_eq_top hLV hc
+    have hcomm' : commV Γ = ⊤ := Vol2.Ch11.SecB.BK4.commV_autOn_top hLV hc
     have hZ : fixV (autOn L V) = (Subgroup.centralizer (L : Set G)).subgroupOf V :=
-      fixV_autOn_eq hLV
+      Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV
     have hirrW : ∀ J : Subgroup ↥V, fixV Γ ≤ J → (∀ g ∈ Γ, ∀ w ∈ J, g w ∈ J) →
         J = fixV Γ ∨ J = ⊤ := by
       rw [hZ]
@@ -95,7 +71,7 @@ theorem end1222Fact_holds :
         isSimpleGroup_sl_zmodTwo le_rfl
       obtain ⟨e'⟩ := nonempty_autOn_mulEquiv_of_simple hLV hO2 hne e
       have hΓcard : Nat.card Γ = 168 := by
-        rw [Nat.card_congr e'.toEquiv, card_sl_three_two]
+        rw [Nat.card_congr e'.toEquiv, E9P2.FinL3.card_sl3]
       exact finish (exists_move_of_card_sixteen (by rw [hcard]; norm_num)
         (by rw [hΓcard]; norm_num) (by rw [hΓcard]; norm_num) hcommΓ)
     ·

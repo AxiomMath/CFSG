@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofG2
 public import CFSG.RankThree.PartTwo.Sec8.HeringD4KF84
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ variable {M N : Type*} [Group M] [Group N]
 theorem residual_centralizer_map (e : M ≃* N) (g : M) :
     (inSubgroup perfectResidual (Subgroup.centralizer ({g} : Set M))).map e.toMonoidHom =
       inSubgroup perfectResidual (Subgroup.centralizer ({e g} : Set N)) := by
-  rw [KFacts.map_inSubgroup_perfectResidual, map_centralizer_singleton]
+  rw [KFacts.map_inSubgroup_perfectResidual, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
 
 theorem LC2At.of_mulEquiv (e : M ≃* N) {g : M} (h : LC2At (e g)) : LC2At g := by
   intro hne p hp q hq
@@ -126,7 +127,7 @@ section Models
 
 theorem innerFacts_g2 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 3) :
     InnerFacts (adjointGroup Tag.G2 K) := by
-  have hK2 : ringChar K = 2 := Item8KFacts3.ringChar_eq_two_of_card hK
+  have hK2 : ringChar K = 2 := exc_ringChar_two hK
   have hK3 : ringChar K ≠ 3 := by rw [hK2]; decide
   have hK4 : 4 ≤ Nat.card K := by rw [hK]; norm_num
   have h3 : 3 ∣ Nat.card K + 1 := by rw [hK]; norm_num

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.F429.bC4
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -11,28 +14,6 @@ open CFSG.Open CFSG.ASVolI.ChF CFSG.Quasithin CFSG.Quasithin.H13.Sec53F.BA
 section Algebra
 
 variable {Y : Type} [Group Y]
-
-theorem burnsideF429b_conj_mul_conj (g g' : Y) (σ σ' : MulAut Y) :
-    MulAut.conj g * σ * (MulAut.conj g' * σ') = MulAut.conj (g * σ g') * (σ * σ') := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, mul_inv_rev, mul_assoc]
-
-theorem burnsideF429b_conj_mul_inv (g : Y) (σ : MulAut Y) :
-    (MulAut.conj g * σ)⁻¹ = MulAut.conj (σ⁻¹ g⁻¹) * σ⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one]
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, mul_assoc]
-
-theorem burnsideF429b_conj_mul_pow {H : Subgroup Y} {F : Subgroup (MulAut Y)}
-    (hFH : ∀ σ ∈ F, ∀ h ∈ H, σ h ∈ H) {h : Y} (hh : h ∈ H) {σ : MulAut Y} (hσ : σ ∈ F) :
-    ∀ n : ℕ, ∃ N ∈ H, (MulAut.conj h * σ) ^ n = MulAut.conj N * σ ^ n := by
-  intro n
-  induction n with
-  | zero => exact ⟨1, H.one_mem, by rw [pow_zero, pow_zero, map_one, one_mul]⟩
-  | succ n ih =>
-    obtain ⟨N, hN, e⟩ := ih
-    refine ⟨N * (σ ^ n) h, H.mul_mem hN (hFH _ (F.pow_mem hσ n) h hh), ?_⟩
-    rw [pow_succ, e, burnsideF429b_conj_mul_conj, ← pow_succ]
 
 theorem burnsideF429b_F_conj_eq_one {U H : Subgroup Y} {F : Subgroup (MulAut Y)}
     (D : BorelAutData U H F) {σ : MulAut Y} (hσ : σ ∈ F) {b : Y}
@@ -74,9 +55,9 @@ theorem burnsideF429b_c2ab_of_borelAutData {E : Type} [Group E] [Finite E]
   set S := pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) with hSdef
   set φ : C →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF429_inf_eq_map Ψ hB
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF4m_inf_eq_map Ψ hB
   have hS : S = U.map φ := by
-    rw [hSdef, hGB, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ hφ, hU]
+    rw [hSdef, hGB, burnsideB46_pCoreOf_map _ hφ, hU]
   have hmemS : ∀ y : C, y ∈ U ↔ φ y ∈ S := fun y => by
     rw [hS]
     exact (Subgroup.mem_map_iff_mem hφ).symm
@@ -153,7 +134,7 @@ theorem burnsideF429b_c2ab_of_borelAutData {E : Type} [Group E] [Finite E]
     have e1 : act t₁ = (MulAut.conj u)⁻¹ * (MulAut.conj (u * h) * σ₀) := by
       rw [ht₁def, map_mul act, map_inv act, hact_phi, e₀]
     rw [e1, ← mul_assoc, ← map_inv MulAut.conj u, ← map_mul MulAut.conj, inv_mul_cancel_left]
-  have hNpow := burnsideF429b_conj_mul_pow D.F_H hh hσ₀F
+  have hNpow := burnsideF429a_conj_mul_pow D.F_H hh hσ₀F
   have hnpos : 0 < orderOf σ₀ := orderOf_pos σ₀
   have ht₁n : t₁ ^ orderOf σ₀ = 1 := by
     obtain ⟨Nn, hNn, eNn⟩ := hNpow (orderOf σ₀)
@@ -224,7 +205,7 @@ theorem burnsideF429b_c2ab_G2 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
   have := hyp.normal
   obtain ⟨K, fK, finK, cK, hcard, Ψ, -, hB⟩ := burnsideF429b_G2_chartB hyp.toHypF_4_4g
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have : IsCyclic (CFSG.Quasithin.H13.Sec53F.G2.fieldAut K).range :=
     isCyclic_of_surjective _ (CFSG.Quasithin.H13.Sec53F.G2.fieldAut K).rangeRestrict_surjective
   exact burnsideF429b_c2ab_of_borelAutData hyp.centralizer_trivial Ψ
@@ -247,12 +228,12 @@ theorem burnsideF429b_c2ab_D4tw {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
   obtain ⟨K, fK, finK, cK, σ, hσ3, hf1, hK, hσq, Ψ, h1, h2⟩ :=
     burnsideF429b_D4_chart hyp.toHypF_4_4g
   have : IsCyclic (RingAut K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have : IsCyclic (fieldActorHom (t := TwistTag.D4) σ).range :=
     isCyclic_of_surjective _ (fieldActorHom (t := TwistTag.D4) σ).rangeRestrict_surjective
   exact burnsideF429b_c2ab_of_borelAutData hyp.centralizer_trivial Ψ
     (CFSG.Quasithin.H13.Sec53F.TriD4.borelAutData_d4 σ hf1 hK hσq)
-    (burnsideF429b_inf_subgroupOf Ψ h1 h2) (burnsideF429b_D4_pCore_B σ hf1 hK hσq) hT
+    (burnsideF429b_inf_subgroupOf Ψ h1 h2) (burnsideF4gD4Inv_pCore_B σ hf1 hK hσq) hT
 
 end D4
 

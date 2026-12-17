@@ -48,7 +48,7 @@ theorem model3_unitary_generation (hm : 2 ≤ m) (hF' : UnitaryFieldData 2 m F')
     by_cases hML : M = L
     · rw [hML]
       exact hTL.trans le_sup_left
-    · obtain ⟨v, hv, hvM⟩ := model3_unitary_transitive hF' R hL hfix hL' hM hτ hML
+    · obtain ⟨v, hv, hvM⟩ := model3U4_cover hF' R hL hfix hL' hM hτ hML
       subst hvM
       rw [← (UnitaryHigher.unitary_point_conjugation hF' v hL').2.1]
       have hvS : v ∈ (R : Subgroup ↥(unitarySU 2 m F' 3)) ⊔

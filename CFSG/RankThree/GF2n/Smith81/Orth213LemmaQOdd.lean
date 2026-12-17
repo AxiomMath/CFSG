@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -13,18 +14,6 @@ theorem two_eq_zero_alg (K : Type*) {A : Type*} [Field K] [CharP K 2] [Ring A] [
     (2 : A) = 0 := by
   have : (2 : A) = algebraMap K A 2 := (map_ofNat (algebraMap K A) 2).symm
   rw [this, CharTwo.two_eq_zero, map_zero]
-
-theorem add_self_eq_zero_alg (K : Type*) {A : Type*} [Field K] [CharP K 2] [Ring A] [Algebra K A]
-    (a : A) : a + a = 0 := by
-  rw [← two_mul, two_eq_zero_alg K, zero_mul]
-
-theorem add_self_eq_zero_mod (K : Type*) [Field K] [CharP K 2] {V : Type*} [AddCommGroup V]
-    [Module K V] (v : V) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
-
-theorem neg_eq_self_mod (K : Type*) [Field K] [CharP K 2] {V : Type*} [AddCommGroup V]
-    [Module K V] (v : V) : -v = v :=
-  neg_eq_of_add_eq_zero_right (add_self_eq_zero_mod K v)
 
 theorem exists_odd_pow_eq_one_of_aeval {K A : Type*} [Field K] [CharP K 2] [Ring A] [Algebra K A]
     (S : A) (p : K[X]) (hp : Squarefree p) (hS : aeval S p = 0) {N : ℕ} (hN : 0 < N)

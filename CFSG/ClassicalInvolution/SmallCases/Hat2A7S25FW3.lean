@@ -14,6 +14,7 @@ public import CFSG.ClassicalInvolution.Q3.ClassicalFundamental
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 

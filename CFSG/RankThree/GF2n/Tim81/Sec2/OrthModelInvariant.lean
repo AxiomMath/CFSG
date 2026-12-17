@@ -521,7 +521,7 @@ private theorem m3c_transported_lt
     {U : Submodule (ZMod 2) W} (hlt : fixedSub ρ A < U) :
     fixedSub (hermRep l hF) upperSylow <
       (U.map (β.toAddMonoidHom.toZModLinearMap 2)).map (hermRep l hF x⁻¹) := by
-  obtain ⟨hleA, u, huU, huC⟩ := IsConcreteLE.lt_iff_le_and_exists.1 hlt
+  obtain ⟨hleA, u, huU, huC⟩ := lt_iff_le_and_exists_mem_notMem.1 hlt
   have hle : fixedSub (hermRep l hF) upperSylow ≤
       (U.map (β.toAddMonoidHom.toZModLinearMap 2)).map (hermRep l hF x⁻¹) := by
     intro w hw
@@ -548,7 +548,7 @@ private theorem m3c_transported_lt
         one_apply_eq_self] at h4
       exact h4
     exact huC ((fixedSub_fieldAut_mem (hF := hF) (j := j) hβ A u).mpr h3)
-  exact IsConcreteLE.lt_iff_le_and_exists.2
+  exact lt_iff_le_and_exists_mem_notMem.2
     ⟨hle, hermRep l hF x⁻¹ (β u),
       Submodule.mem_map_of_mem (Submodule.mem_map_of_mem huU), hnot⟩
 

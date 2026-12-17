@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.Fin76bAut.Pi
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13EDef
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13HAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -204,7 +207,7 @@ theorem top_of_gen {S k f : ℕ} (hS : ∀ j < k, eG S j < 32) (hgen : eGenK ET 
       change Good (strictN (eGenReach ET S k f) (fun X => eGenStep ET S k X))
       rw [strictN_eq]
       exact hstep _ ih
-  have hfull : eGenReach ET S k f = 2 ^ 32 - 1 := beq_t.1 hgen
+  have hfull : eGenReach ET S k f = 2 ^ 32 - 1 := beq_eq_true.1 hgen
   refine eq_top_iff.2 fun x _ => ?_
   obtain ⟨a, ha, rfl⟩ := R.surj x
   refine (hreach f a ?_).2
@@ -215,7 +218,7 @@ theorem fix_of_eFixK {ρ : MulAut H} {p : ℕ} (hρ : Acts R ρ p) (h : eFixK ET
     Nat.card {e : H // ρ e = e} = 4 ∧ ∀ e : H, ρ e = e → e * e = 1 := by
   classical
   unfold eFixK at h
-  rw [bAnd_eq, Bool.and_eq_true, beq_t, allN_iff] at h
+  rw [bAnd_eq, Bool.and_eq_true, beq_eq_true, allN_iff] at h
   obtain ⟨hcnt, hsq⟩ := h
   have hfix : ∀ k < 32, ρ (elt k) = elt k ↔ eG p k = k := fun k hk => by
     rw [hρ.elt_eq hk]
@@ -229,10 +232,10 @@ theorem fix_of_eFixK {ρ : MulAut H} {p : ℕ} (hρ : Acts R ρ p) (h : eFixK ET
         obtain ⟨k, hk, rfl⟩ := R.surj e
         refine ⟨k, ?_, rfl⟩
         rw [Finset.coe_filter]
-        exact ⟨Finset.mem_range.2 hk, beq_t.2 ((hfix k hk).1 he)⟩
+        exact ⟨Finset.mem_range.2 hk, beq_eq_true.2 ((hfix k hk).1 he)⟩
       · rintro ⟨k, hk, rfl⟩
         rw [Finset.coe_filter] at hk
-        exact (hfix k (Finset.mem_range.1 hk.1)).2 (beq_t.1 hk.2)
+        exact (hfix k (Finset.mem_range.1 hk.1)).2 (beq_eq_true.1 hk.2)
     have e1 : Nat.card {e : H // ρ e = e} = Set.ncard {e : H | ρ e = e} := Nat.card_coe_set_eq (s := {e : H | ρ e = e})
     have h4 := eCnt_eq_card 32 (fun x => Nat.beq (eG p x) x)
     rw [hcnt] at h4
@@ -242,8 +245,8 @@ theorem fix_of_eFixK {ρ : MulAut H} {p : ℕ} (hρ : Acts R ρ p) (h : eFixK ET
       Set.ncard_coe_finset, ← h4]
   · obtain ⟨k, hk, rfl⟩ := R.surj e
     have h1 := hsq k hk
-    rw [bIf_eq, ite_eq_left (beq_t.2 ((hfix k hk).1 he))] at h1
-    rw [← R.mul _ _ hk hk, hM k hk k hk, beq_t.1 h1, R.one]
+    rw [bIf_eq, ite_eq_left (beq_eq_true.2 ((hfix k hk).1 he))] at h1
+    rw [← R.mul _ _ hk hk, hM k hk k hk, beq_eq_true.1 h1, R.one]
 
 theorem coc_of_eCocK {ρ : MulAut H} {p : ℕ} (hρ : Acts R ρ p) (h : eCocK ET p = true) :
     ∀ e : H, e * ρ e = 1 → ∃ c : H, e * ρ c = c := by
@@ -254,10 +257,10 @@ theorem coc_of_eCocK {ρ : MulAut H} {p : ℕ} (hρ : Acts R ρ p) (h : eCocK ET
   have h0 : eMul ET k (eG p k) = 0 := by
     apply R.inj _ _ (tmul_lt R hM hk hpk) R.pos
     rw [← hM k hk _ hpk, R.mul _ _ hk hpk, ← hρ.elt_eq hk, he, R.one]
-  rw [bIf_eq, ite_eq_left (beq_t.2 h0), eAnyN_iff] at h1
+  rw [bIf_eq, ite_eq_left (beq_eq_true.2 h0), eAnyN_iff] at h1
   obtain ⟨c, hc, hcc⟩ := h1
   refine ⟨elt c, ?_⟩
-  rw [hρ.elt_eq hc, ← R.mul _ _ hk (hρ.lt hc), hM k hk _ (hρ.lt hc), beq_t.1 hcc]
+  rw [hρ.elt_eq hc, ← R.mul _ _ hk (hρ.lt hc), hM k hk _ (hρ.lt hc), beq_eq_true.1 hcc]
 
 end Lab
 
@@ -428,7 +431,7 @@ theorem klein_of_check {α β : MulAut H} {A B : ℕ} (hA : Acts R α A) (hB : A
     obtain ⟨n, hn, v, hv, rfl⟩ := Set.mem_mul.1 hψ'
     obtain ⟨u, hu, rfl⟩ := (inn_iff R hM pd (tup_ctr htup) hinn _).1 hn
     have hb : ∃ b < 4, kX α β b = v := by
-      rcases E613.closure_pair_subset hα.1 hβ.1 hc hv with rfl | rfl | rfl | rfl
+      rcases closure_pair_subset hα.1 hβ.1 hc hv with rfl | rfl | rfl | rfl
       exacts [⟨0, by norm_num, rfl⟩, ⟨1, by norm_num, rfl⟩, ⟨2, by norm_num, rfl⟩,
         ⟨3, by norm_num, rfl⟩]
     obtain ⟨b, hb4, rfl⟩ := hb
@@ -463,7 +466,7 @@ theorem klein_of_check {α β : MulAut H} {A B : ℕ} (hA : Acts R α A) (hB : A
     have hV : kX α β (s % 4) * (kX α β (s' % 4))⁻¹ ∈ Subgroup.closure ({α, β} : Set (MulAut H)) :=
       mul_mem (kX_mem α β _) (inv_mem (kX_mem α β _))
     have h1 : kX α β (s % 4) * (kX α β (s' % 4))⁻¹ = 1 := by
-      rcases E613.closure_pair_subset hα.1 hβ.1 hc hV with h | h | h | h
+      rcases closure_pair_subset hα.1 hβ.1 hc hV with h | h | h | h
       · exact h
       · rw [h] at hI
         exact absurd hI hα.2.2
@@ -495,8 +498,8 @@ theorem klein_of_check {α β : MulAut H} {A B : ℕ} (hA : Acts R α A) (hB : A
     have h1 := allN_iff.1 hfix k hk
     rw [hA.elt_eq hk] at he
     have hk' : eG A k = k := R.inj _ _ (hA.lt hk) hk he
-    rw [bIf_eq, ite_eq_left (beq_t.2 hk')] at h1
-    rw [hB.elt_eq hk, beq_t.1 h1]
+    rw [bIf_eq, ite_eq_left (beq_eq_true.2 hk')] at h1
+    rw [hB.elt_eq hk, beq_eq_true.1 h1]
   · obtain ⟨e, he, hg⟩ := eAnyN_iff.1 hge
     have hAe := hA.lt he
     have hBe := hB.lt he
@@ -527,7 +530,7 @@ theorem klein_of_check {α β : MulAut H} {A B : ℕ} (hA : Acts R α A) (hB : A
       rw [allN_iff]
       intro j hj
       rw [strictB_eq]
-      apply beq_t.2
+      apply beq_eq_true.2
       rw [← hσact s hs _ (hS j hj), ← hσact s hs _ (sg_lt R _ _), ← sg_mul, hψ2, sg_one R (hS j hj)]
     have h16 := allN_iff.1 hcnt s hs
     rw [bIf_eq, ite_eq_left hsq, Nat.ble_eq, eCnt_eq_card] at h16
@@ -557,7 +560,7 @@ theorem klein_of_check {α β : MulAut H} {A B : ℕ} (hA : Acts R α A) (hB : A
     rw [sg_mul R (σ s) (σ s'), sg_mul R (σ s') (σ s), hσact s' hs'64 _ (hS j hj),
       hσact s hs _ (hS j hj),
       hσact s hs _ (hσlt _ hs'64 _ (hS j hj)), hσact s' hs'64 _ (hσlt _ hs _ (hS j hj))]
-    exact beq_t.1 h1
+    exact beq_eq_true.1 h1
 
 theorem klein_of_checks (hkl : e613KlK ET GN kg f PR T nr REP nv IV INN = true)
     {φ₁ φ₂ : MulAut H} (h₁ : IsB π φ₁) (h₂ : IsB π φ₂) (hc : φ₁ * φ₂ = φ₂ * φ₁) (hne : φ₁ ≠ φ₂)
@@ -605,7 +608,7 @@ theorem klein_of_checks (hkl : e613KlK ET GN kg f PR T nr REP nv IV INN = true)
     rw [bAnd_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, bIf_eq,
       bIf_eq]
     refine ⟨hBB, ?_, (hA.comm_iff hM htup hB).1 hcomm, ?_⟩
-    · rw [ite_eq_right fun e => hne' (hA.ext hB fun a _ => by rw [beq_t.1 e])]
+    · rw [ite_eq_right fun e => hne' (hA.ext hB fun a _ => by rw [beq_eq_true.1 e])]
     · rw [ite_eq_right fun e => hnn' ((pi_ker R hM (tup_ctr htup) hpr pd hπ hker hinn _).1
         ((pi_eq_one_iff R hM hpr hπ (hA.mul hB)).2 e))]
   have hk := allN_iff.1 hkl (ICL q) hl

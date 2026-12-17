@@ -49,17 +49,6 @@ theorem statedSU_three_kernel (z : StatedSU 3 (2 ^ n) F)
   rfl
 
 omit [Finite F] in
-theorem statedSU_scalars_le_center {m q : ℕ} :
-    (StatedScalars (Fin m) F).subgroupOf (StatedSU m q F) ≤ Subgroup.center (StatedSU m q F) := by
-  intro z hz
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hzc : (z : GL (Fin m) F) ∈ Subgroup.center (GL (Fin m) F) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact hz
-  exact Subtype.ext (Subgroup.mem_center_iff.mp hzc g)
-
-omit [Finite F] in
 theorem statedSU_three_scalars_odd (z : StatedSU 3 (2 ^ n) F)
     (hz : z ∈ (StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 (2 ^ n) F)) :
     Odd (orderOf z) := by

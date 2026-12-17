@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveL2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,7 +44,7 @@ theorem le_normalizer_of_psl2_prime_two
   have hmax : ∀ X : Subgroup (PSL2 K), IsPGroup 2 X → pImg L e (T ⊓ L) ≤ X →
       X = pImg L e (T ⊓ L) := fun X hX hle =>
     le_antisymm ((A4.isSylowTwoOf_iff_maximal.mp hsyl).2.2 X le_top hX hle) hle
-  have hperm := inner_perm L e hTN hDN hDT hT.2.1 hinn' (conj_injective_of_center hcen) hmax
+  have hperm := inner_perm L e hTN hDN hDT hT.2.1 hinn' (conj_inj_of_center_bot hcen) hmax
   obtain ⟨u, hu, hPu, -⟩ := psl2_card_four_mul hp hK h8
   have hP4 := card_le_four_of_isPGroup hu hPu
   set fB : ↥B →* ↥(pImg L e B) :=
@@ -110,7 +113,7 @@ theorem le_normalizer_of_psl2_prime_two
       omega
     · exact h
   have hbD' : toP L e ⟨b, hBL hbB⟩ ∈ Subgroup.normalizer (iPart L e D : Set (PSL2 K)) :=
-    mem_normalizer_of_commute fun x hx => toP_commute_iPart e hcen (hBL hbB) hbD hx
+    mem_normalizer_of_commute_all fun x hx => toP_commute_iPart e hcen (hBL hbB) hbD hx
   have hbT' : toP L e ⟨b, hBL hbB⟩ ∈
       Subgroup.normalizer (pImg L e (T ⊓ L) : Set (PSL2 K)) := by
     rw [hTLB]

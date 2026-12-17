@@ -2,7 +2,7 @@ module
 
 public import Certificates.Kernel.OmegaEight.Bridge3009
 public import Certificates.Kernel.OmegaEight.Curtis398102K
-public import Certificates.Certificate3119
+public import Certificates.Data.CFSGNative.J1.Certificate
 
 public section
 
@@ -68,9 +68,5 @@ end CertificateChecks.KernelO8
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6 in
-theorem certificate398102 : curtisPermCheck = true :=
-  KernelO8.curtisPerm_k
 
 end Certificates

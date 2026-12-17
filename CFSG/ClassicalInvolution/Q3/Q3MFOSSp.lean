@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3MFOSSpB
 public import CFSG.ClassicalInvolution.Q3.Q3PPFundAbs
 public import CFSG.ClassicalInvolution.Q3.Q3NMInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,14 +18,6 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Generic CFSG.ClassicalInv
 section Group
 
 variable {X : Type} [Group X]
-
-theorem mem_center_of_conj_eq_one {z : X} (h : MulAut.conj z = 1) : z ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := congrArg (fun φ : MulAut X => φ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  rw [mul_inv_eq_iff_eq_mul] at this
-  exact this.symm
 
 end Group
 
@@ -54,8 +47,8 @@ theorem oddCoreIn_fixed_eq_bot_psp_std
         Subgroup.center (StatedSp 2 (GaloisField 3 1))) * QuotientGroup.mk s) = 1 := by
       rw [map_mul, ← hs]
       exact hρ2
-    have hc := mem_center_of_conj_eq_one h1
-    rw [center_quotient_center_eq_bot_of_isQuasisimple hKq] at hc
+    have hc := ii4_mem_center_of_conj_eq_one h1
+    rw [LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hKq] at hc
     exact Subgroup.mem_bot.mp hc
   by_cases hx1 : (QuotientGroup.mk s : StatedSp 2 (GaloisField 3 1) ⧸
       Subgroup.center (StatedSp 2 (GaloisField 3 1))) = 1
@@ -68,7 +61,7 @@ theorem oddCoreIn_fixed_eq_bot_psp_std
   · have hx2 : orderOf (QuotientGroup.mk s : StatedSp 2 (GaloisField 3 1) ⧸
         Subgroup.center (StatedSp 2 (GaloisField 3 1))) = 2 :=
       orderOf_eq_prime (by rw [pow_two]; exact hxx) hx1
-    rw [hs, fixedSubgroup_conj_eq]
+    rw [hs, Q3NM.fixedSubgroup_conj]
     let ψ : StatedSp 2 (GaloisField 3 1) →* (StatedSp 2 (GaloisField 3 1) ⧸
         Subgroup.center (StatedSp 2 (GaloisField 3 1))) := QuotientGroup.mk' _
     have hψs : Function.Surjective ψ := QuotientGroup.mk'_surjective _

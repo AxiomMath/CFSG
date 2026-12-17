@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec11.Statements
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec13.Naturality
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
 
 public section
 
@@ -172,13 +173,13 @@ theorem rank3II_13_1a_of
       rwa [hLL] at this
     · rcases hcase with h | h | h
       · exact Or.inr (Or.inl (by
-          have := isTripleCover_of_mulEquiv eL h
+          have := KFacts.KS14.isTripleCover_congr eL h
           rwa [hLL] at this))
       · exact Or.inr (Or.inr (by
-          have := isTripleCover_of_mulEquiv eL h
+          have := KFacts.KS14.isTripleCover_congr eL h
           rwa [hLL] at this))
       · exact Or.inl (by
-          have := isSLThreePi_of_mulEquiv eL h
+          have := Sec19.SimsC198.iso_isSLThreePi eL h
           rwa [hLL] at this)
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       (isSLThreePiTwo_of_mulEquiv eI hSL2)))))))

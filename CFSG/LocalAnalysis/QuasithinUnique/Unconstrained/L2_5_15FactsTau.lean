@@ -38,7 +38,7 @@ theorem rr_tauFun (x : S3) : rr (tauFun x) = rcof (rr x) := rr_ofR9 _ _
 
 theorem tauFun_mul (x y : S3) : tauFun (x * y) = tauFun x * tauFun y := by
   apply rr_inj
-  rw [rr_tauFun, rr_mul, rr_mul, rr_tauFun, rr_tauFun, rcof_rmul]
+  rw [rr_tauFun, KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, rr_tauFun, rr_tauFun, rcof_rmul]
 
 theorem tauFun_tauFun (x : S3) : tauFun (tauFun x) = x := by
   apply rr_inj
@@ -96,7 +96,7 @@ theorem mem_invR {x : S3} (h1 : x ≠ 1) (h2 : x * x = 1) : rr x ∈ invR := by
   rw [List.mem_filter]
   refine ⟨rr_mem x, ?_⟩
   have a : rr x ≠ rone := fun h => h1 ((rr_eq_one_iff x).2 h)
-  have b : rmul (rr x) (rr x) = rone := by rw [← rr_mul, h2, rr_one]
+  have b : rmul (rr x) (rr x) = rone := by rw [← KC.LQT.R.rr_mul, h2, KC.LQT.R.rr_one]
   simp [a, b]
 
 theorem tau_not_inner (g : S3) : MulAut.conj g ≠ tauAut := by
@@ -107,29 +107,29 @@ theorem tau_not_inner (g : S3) : MulAut.conj g ≠ tauAut := by
     rw [mul_inv_eq_iff_eq_mul] at h1
     exact h1
   have h3 : rmul (rr g) (rr x1S) = rmul (rcof (rr x1S)) (rr g) := by
-    rw [← rr_mul, ← rr_tauFun, ← rr_mul, h2]
+    rw [← KC.LQT.R.rr_mul, ← rr_tauFun, ← KC.LQT.R.rr_mul, h2]
   exact raw_notinner (rr g) (rr_mem g) h3
 
 theorem R1S {g : S3} (hg : g * tauAut g = 1) : ∃ h : S3, g * tauAut h = h := by
   have h1 : rmul (rr g) (rcof (rr g)) = rone := by
-    rw [← rr_tauFun, ← rr_mul]
+    rw [← rr_tauFun, ← KC.LQT.R.rr_mul]
     exact (rr_eq_one_iff _).1 hg
   obtain ⟨h', hh', hgh⟩ := raw_R1 (rr g) (rr_mem g) h1
   have hrr : rr (ofR9 h' (det_of_mem_rawList hh')) = h' := rr_ofR9 _ _
   refine ⟨ofR9 h' (det_of_mem_rawList hh'), rr_inj ?_⟩
   show rr (g * tauFun (ofR9 h' (det_of_mem_rawList hh'))) = rr (ofR9 h' (det_of_mem_rawList hh'))
-  rw [rr_mul, rr_tauFun, hrr]
+  rw [KC.LQT.R.rr_mul, rr_tauFun, hrr]
   exact hgh
 
 theorem R2S {g : S3} (hg : ∀ t ∈ TlS, g * tauAut t = t * g) : g * tauAut g = u0S := by
   apply rr_inj
   show rr (g * tauFun g) = rr u0S
-  rw [rr_mul, rr_tauFun]
+  rw [KC.LQT.R.rr_mul, rr_tauFun]
   apply raw_R2 (rr g) (rr_mem g)
   intro t ht
   obtain ⟨s, hs, rfl⟩ := List.mem_map.1 ht
   have h2 := congrArg rr (hg s hs)
-  rw [rr_mul, rr_mul, show rr (tauAut s) = rcof (rr s) from rr_tauFun s] at h2
+  rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, show rr (tauAut s) = rcof (rr s) from rr_tauFun s] at h2
   exact h2
 
 theorem noE8S {a b c : S3} (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) (hc1 : c ≠ 1) (hca : c ≠ a)
@@ -137,13 +137,13 @@ theorem noE8S {a b c : S3} (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) (hc1 
     (hab' : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) : False := by
   refine raw_noE8 (rr a) (mem_invR ha1 haa) (rr b) (mem_invR hb1 hbb) (rr c) (mem_invR hc1 hcc)
     ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · rw [← rr_mul, ← rr_mul, hab']
-  · rw [← rr_mul, ← rr_mul, hac]
-  · rw [← rr_mul, ← rr_mul, hbc]
+  · rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, hab']
+  · rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, hac]
+  · rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, hbc]
   · exact fun h => hab ((rr_eq_iff a b).2 h)
   · exact fun h => hca ((rr_eq_iff c a).2 h)
   · exact fun h => hcb ((rr_eq_iff c b).2 h)
-  · exact fun h => hcab ((rr_eq_iff c (a * b)).2 (by rw [rr_mul]; exact h))
+  · exact fun h => hcab ((rr_eq_iff c (a * b)).2 (by rw [KC.LQT.R.rr_mul]; exact h))
 
 theorem tau_u0S : tauAut u0S = u0S :=
   rr_inj (by
@@ -161,26 +161,26 @@ theorem kleinS {a b : S3} (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) (haa :
     (hbb : b * b = 1) (hcomm : a * b = b * a) :
     ∃ g : S3, g * u0S * g⁻¹ = a ∧ g * d2S * g⁻¹ = b := by
   obtain ⟨g', hg', h1, h2⟩ := raw_klein (rr a) (mem_invR ha1 haa) (rr b) (mem_invR hb1 hbb)
-    (fun h => hab ((rr_eq_iff a b).2 h)) (by rw [← rr_mul, ← rr_mul, hcomm])
+    (fun h => hab ((rr_eq_iff a b).2 h)) (by rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, hcomm])
   refine ⟨ofR9 g' (det_of_mem_rawList hg'), ?_, ?_⟩
   · rw [mul_inv_eq_iff_eq_mul]
     apply rr_inj
-    rw [rr_mul, rr_mul, rr_ofR9]
+    rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, rr_ofR9]
     exact h1
   · rw [mul_inv_eq_iff_eq_mul]
     apply rr_inj
-    rw [rr_mul, rr_mul, rr_ofR9]
+    rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, rr_ofR9]
     exact h2
 
 theorem centS {x : S3} (h1 : x * u0S = u0S * x) (h2 : x * d2S = d2S * x) :
     x = 1 ∨ x = u0S ∨ x = d2S ∨ x = u0S * d2S := by
-  have := raw_cent (rr x) (rr_mem x) (by rw [← rr_mul, ← rr_mul, h1])
-    (by rw [← rr_mul, ← rr_mul, h2])
+  have := raw_cent (rr x) (rr_mem x) (by rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, h1])
+    (by rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, h2])
   rcases this with h | h | h | h
   · exact Or.inl ((rr_eq_one_iff x).2 h)
   · exact Or.inr (Or.inl ((rr_eq_iff x u0S).2 h))
   · exact Or.inr (Or.inr (Or.inl ((rr_eq_iff x d2S).2 h)))
-  · exact Or.inr (Or.inr (Or.inr ((rr_eq_iff x (u0S * d2S)).2 (by rw [rr_mul]; exact h))))
+  · exact Or.inr (Or.inr (Or.inr ((rr_eq_iff x (u0S * d2S)).2 (by rw [KC.LQT.R.rr_mul]; exact h))))
 
 theorem conj_injective_S3 : Function.Injective (MulAut.conj : S3 →* MulAut S3) := by
   intro g h hgh

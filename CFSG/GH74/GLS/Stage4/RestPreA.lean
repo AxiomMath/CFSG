@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.RestPre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -97,13 +99,6 @@ theorem eq_bot_of_fixedPointFree_pair {R : Subgroup G} [Finite ↥R] {e f : G} (
     _ = (e * r * e⁻¹)⁻¹ := by rw [hf' r hr]; group
     _ = r := by rw [he' r hr, inv_inv]
 
-theorem le_normalizer_of_comm {A B : Subgroup G} (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    A ≤ normalizer (B : Set G) := fun x hx => by
-  rw [mem_normalizer_iff]
-  intro y
-  exact inv_iff_of_inv (H := A) (V := B)
-    (fun s hs t ht => by rw [h s hs t ht, mul_inv_cancel_right]; exact ht) hx y
-
 @[expose] def HInvar (H A : Subgroup G) : Prop := ∀ h ∈ H, ∀ x ∈ A, h * x * h⁻¹ ∈ A
 
 theorem HInvar.conjBy_eq {H A : Subgroup G} (hA : HInvar H A) {h : G} (hh : h ∈ H) :
@@ -132,8 +127,8 @@ theorem HInvar.conjBy_mul_of_mem {H A : Subgroup G} (hA : HInvar H A) {g h : G}
 theorem HInvar.sup {H A B : Subgroup G} (hA : HInvar H A) (hB : HInvar H B) : HInvar H (A ⊔ B) := by
   intro h hh x hx
   have hle : A ⊔ B ≤ conjBy h (A ⊔ B) :=
-    sup_le (fun y hy => mem_conjBy_iff.2 (mem_sup_left (hA h hh y hy)))
-      (fun y hy => mem_conjBy_iff.2 (mem_sup_right (hB h hh y hy)))
+    sup_le (fun y hy => mem_conjBy_iff.2 (Subgroup.mem_sup_left (hA h hh y hy)))
+      (fun y hy => mem_conjBy_iff.2 (Subgroup.mem_sup_right (hB h hh y hy)))
   exact mem_conjBy_iff.1 (hle hx)
 
 theorem HInvar.inf {H A B : Subgroup G} (hA : HInvar H A) (hB : HInvar H B) : HInvar H (A ⊓ B) :=
@@ -155,9 +150,6 @@ theorem conjBy_eq_of_swap {H A B : Subgroup G} {w : G} (hww : w * w ∈ H) (hB :
 theorem conjBy_inf (g : G) (A B : Subgroup G) : conjBy g (A ⊓ B) = conjBy g A ⊓ conjBy g B :=
   Subgroup.map_inf A B (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
 
-theorem conjBy_sup (g : G) (A B : Subgroup G) : conjBy g (A ⊔ B) = conjBy g A ⊔ conjBy g B :=
-  Subgroup.map_sup A B (MulAut.conj g⁻¹).toMonoidHom
-
 theorem conjBy_bot (g : G) : conjBy g (⊥ : Subgroup G) = ⊥ :=
   Subgroup.map_bot (MulAut.conj g⁻¹).toMonoidHom
 
@@ -174,18 +166,6 @@ theorem fixed_le {P S : Subgroup G} {w v : G} (hwv : w * v = v * w)
   rw [← hS]
   exact ⟨mem_centralizer_singleton_iff.2 hcomm, hwP⟩
 
-theorem A_le_K₁ (hb : Ch6Basics D) (b : Bool) : D.A b ≤ D.K₁ := by
-  rw [hb.K₁_eq]
-  cases b
-  · exact le_sup_left
-  · exact le_sup_right
-
-theorem B_le_K₂ (hb : Ch6Basics D) (c : Bool) : D.B c ≤ D.K₂ := by
-  rw [hb.K₂_eq]
-  cases c
-  · exact le_sup_left
-  · exact le_sup_right
-
 theorem hinvar_A (hb : Ch6Basics D) (b : Bool) : HInvar D.H (D.A b) := by
   cases b
   · exact hb.H_norm_X₁
@@ -195,11 +175,6 @@ theorem hinvar_B (hb : Ch6Basics D) (c : Bool) : HInvar D.H (D.B c) := by
   cases c
   · exact hb.H_norm_X₂
   · exact hb.H_norm_X₂'
-
-theorem A_exp (hb : Ch6Basics D) (b : Bool) : ∀ x ∈ D.A b, x ^ D.p = 1 := by
-  cases b
-  · exact hb.X₁_exp
-  · exact hb.X₁'_exp
 
 theorem A_inf (hb : Ch6Basics D) (b : Bool) : D.A b ⊓ D.A (!b) = ⊥ := by
   cases b
@@ -236,10 +211,10 @@ theorem conjBy_w₂_B (hb : Ch6Basics D) (c : Bool) : conjBy D.w₂ (D.B c) = D.
   · exact conjBy_eq_of_swap (DodecA.w₂_sq_mem hb) hb.H_norm_X₂ hb.w₂_swap' hb.w₂_swap
 
 theorem conjBy_w₁_B (hb : Ch6Basics D) (c : Bool) : conjBy D.w₁ (D.B c) = D.B c :=
-  DodecA.conjBy_eq_self_of_comm fun x hx => hb.K_comm _ hb.w₁_mem x (B_le_K₂ hb c hx)
+  DodecA.conjBy_eq_self_of_comm fun x hx => hb.K_comm _ hb.w₁_mem x (Ch6Basics.B_le hb c hx)
 
 theorem conjBy_w₂_A (hb : Ch6Basics D) (b : Bool) : conjBy D.w₂ (D.A b) = D.A b :=
-  DodecA.conjBy_eq_self_of_comm fun x hx => (hb.K_comm x (A_le_K₁ hb b hx) _ hb.w₂_mem).symm
+  DodecA.conjBy_eq_self_of_comm fun x hx => (hb.K_comm x (Ch6Basics.A_le hb b hx) _ hb.w₂_mem).symm
 
 theorem conjBy_w₀_A (hb : Ch6Basics D) (b : Bool) :
     conjBy (D.w₁ * D.w₂) (D.A b) = D.A (!b) := by
@@ -251,7 +226,7 @@ theorem conjBy_w₀_B (hb : Ch6Basics D) (c : Bool) :
 
 theorem conjBy_w₀_pair (hb : Ch6Basics D) (b c : Bool) :
     conjBy (D.w₁ * D.w₂) (D.A b ⊔ D.B c) = D.A (!b) ⊔ D.B (!c) := by
-  rw [conjBy_sup, conjBy_w₀_A hb, conjBy_w₀_B hb]
+  rw [conjBy_sup', conjBy_w₀_A hb, conjBy_w₀_B hb]
 
 theorem w₀_a (hb : Ch6Basics D) :
     ∃ k ∈ D.H, D.w₁ * D.w₂ * D.a * (D.w₁ * D.w₂)⁻¹ = D.a * k := by
@@ -306,8 +281,8 @@ theorem Ch6Pre.pair_inf (h : Ch6Pre D) (b c : Bool) :
       ∃ s ∈ D.A b, ∃ t ∈ D.B c, s * t = y := by
     intro b c y hy
     have hle : D.A b ≤ normalizer (D.B c : Set G) :=
-      PreA.le_normalizer_of_comm fun x hx y hy =>
-        hb.K_comm x (PreA.A_le_K₁ hb b hx) y (PreA.B_le_K₂ hb c hy)
+      q_normalizes_of_comm fun x hx y hy =>
+        hb.K_comm x (Ch6Basics.A_le hb b hx) y (Ch6Basics.B_le hb c hy)
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle] at hy
     exact Set.mem_mul.1 hy
   rw [eq_bot_iff]
@@ -315,10 +290,10 @@ theorem Ch6Pre.pair_inf (h : Ch6Pre D) (b c : Bool) :
   rw [mem_bot]
   obtain ⟨s₁, hs₁, t₁, ht₁, e₁⟩ := hmem b c x hx1
   obtain ⟨s₂, hs₂, t₂, ht₂, e₂⟩ := hmem (!b) (!c) x hx2
-  have hs₁K : s₁ ∈ D.K₁ := PreA.A_le_K₁ hb b hs₁
-  have hs₂K : s₂ ∈ D.K₁ := PreA.A_le_K₁ hb (!b) hs₂
-  have ht₁K : t₁ ∈ D.K₂ := PreA.B_le_K₂ hb c ht₁
-  have ht₂K : t₂ ∈ D.K₂ := PreA.B_le_K₂ hb (!c) ht₂
+  have hs₁K : s₁ ∈ D.K₁ := Ch6Basics.A_le hb b hs₁
+  have hs₂K : s₂ ∈ D.K₁ := Ch6Basics.A_le hb (!b) hs₂
+  have ht₁K : t₁ ∈ D.K₂ := Ch6Basics.B_le hb c ht₁
+  have ht₂K : t₂ ∈ D.K₂ := Ch6Basics.B_le hb (!c) ht₂
   have hy : s₂⁻¹ * s₁ = t₂ * t₁⁻¹ := by
     calc s₂⁻¹ * s₁ = s₂⁻¹ * (s₁ * t₁) * t₁⁻¹ := by group
       _ = s₂⁻¹ * (s₂ * t₂) * t₁⁻¹ := by rw [e₁, ← e₂]
@@ -355,8 +330,8 @@ theorem Ch6Pre.pair_inf (h : Ch6Pre D) (b c : Bool) :
     have hy1 : s₂⁻¹ * s₁ = D.z := by rw [← hk, h1]
     have hs : s₁ = s₂ * D.z := inv_mul_eq_iff_eq_mul.1 hy1
     have hcomm : Commute s₂ D.z := hb.K_comm s₂ hs₂K D.z hb.z_mem_K₂
-    have hp1 : s₁ ^ D.p = 1 := PreA.A_exp hb b s₁ hs₁
-    have hp2 : s₂ ^ D.p = 1 := PreA.A_exp hb (!b) s₂ hs₂
+    have hp1 : s₁ ^ D.p = 1 := Ch6Basics.A_exp hb b s₁ hs₁
+    have hp2 : s₂ ^ D.p = 1 := Ch6Basics.A_exp hb (!b) s₂ hs₂
     have hsz : s₁ ^ D.p = D.z := by
       rw [hs, hcomm.mul_pow, hp2, one_mul, PreA.z_pow_p hb]
     rw [hp1] at hsz

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem16
 public import CFSG.Quasithin.Vol2.Ch12Sec4Mod
 public import CFSG.Quasithin.H13.L32NoIrrFourProof
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -217,7 +219,7 @@ open Lem16L32
 theorem orbitL32Four_of (hsyl : L32FourSylowFix) : OrbitL32Four := by
   intro V _ _ hV2 hV H hHe hcomm hirr _
   obtain ⟨e⟩ := hHe
-  have hH168 : Nat.card H = 168 := (Nat.card_congr e.toEquiv).trans card_sl_three_zmod_two
+  have hH168 : Nat.card H = 168 := (Nat.card_congr e.toEquiv).trans E9P2.FinL3.card_sl3
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
     CFSG.Quasithin.Vol2.Ch11.SecA.isSimpleGroup_SL_zmod_two (by norm_num)
   have hs : IsSimpleGroup ↥H := e.isSimpleGroup

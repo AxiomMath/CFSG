@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Core
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,30 +10,6 @@ namespace CFSG.OddStandard.HigherRank.G2Three
 
 open Subgroup CFSG.Open
 open scoped commutatorElement
-
-private theorem eq_of_orderOf_eq_two_of_isCyclic' {Z : Type*} [Group Z] [Finite Z] [IsCyclic Z]
-    {a b : Z} (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  classical
-  have := Fintype.ofFinite Z
-  by_contra hab
-  have h := IsCyclic.card_pow_eq_one_le (α := Z) (n := 2) (by norm_num)
-  have hsub : ({1, a, b} : Finset Z) ⊆ Finset.univ.filter (fun x : Z => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with rfl | rfl | rfl
-    · simp
-    · rw [← ha]; exact pow_orderOf_eq_one x
-    · rw [← hb]; exact pow_orderOf_eq_one x
-  have ha1 : a ≠ 1 := by intro h; rw [h, orderOf_one] at ha; norm_num at ha
-  have hb1 : b ≠ 1 := by intro h; rw [h, orderOf_one] at hb; norm_num at hb
-  have hcard : ({1, a, b} : Finset Z).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hab
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm ha1, Ne.symm hb1⟩
-  have := Finset.card_le_card hsub
-  omega
 
 theorem central_sq_of_twoCore {G : Type} [Group G] [Finite G] {z : G} {K : Subgroup G}
     (hq : CFSG.IsQuasisimple ↥K) (hz : orderOf z = 2) (hzK : z ∈ K)
@@ -87,7 +64,7 @@ theorem central_sq_of_twoCore {G : Type} [Group G] [Finite G] {z : G} {K : Subgr
   have hz_order : orderOf (⟨z, hz_pcoreOf⟩ : ↥(CFSG.Open.pCoreOf 2 K)) = 2 := by
     rw [Subgroup.orderOf_mk, hz]
   have hsq_eq : (⟨u, hu⟩ : ↥(CFSG.Open.pCoreOf 2 K)) ^ 2 = ⟨z, hz_pcoreOf⟩ :=
-    eq_of_orderOf_eq_two_of_isCyclic' hsq_order hz_order
+    eq_of_orderOf_two_of_isCyclic hsq_order hz_order
   simpa using congrArg Subtype.val hsq_eq
 
 theorem mem_zpowers_of_central_two {G : Type} [Group G] [Finite G] {K : Subgroup G}

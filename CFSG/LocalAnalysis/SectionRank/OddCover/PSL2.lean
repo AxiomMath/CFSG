@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.CoverTools
 public import CFSG.LocalAnalysis.SectionRank.AlternatingCover
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CoprimeSylowCyclic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -84,13 +90,6 @@ open scoped commutatorElement IsMulCommutative
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem one_le_of_card_eq_pow {p f : ℕ} (hK : Nat.card K = p ^ f) : 1 ≤ f := by
-  rcases Nat.eq_zero_or_pos f with rfl | hf
-  · have := Finite.one_lt_card (α := K)
-    rw [hK, pow_zero] at this
-    exact absurd this (lt_irrefl 1)
-  · exact hf
-
 theorem psl_two_cofactor {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     2 * (((p ^ f) ^ 2 - 1) / 2) = (p ^ f) ^ 2 - 1 ∧ ¬ p ∣ ((p ^ f) ^ 2 - 1) / 2 := by
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
@@ -122,7 +121,7 @@ theorem factorization_card_psl_two {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨-, hndvd⟩ := psl_two_cofactor hp hp2 hf
   have hm0 : ((p ^ f) ^ 2 - 1) / 2 ≠ 0 := fun h => hndvd (h ▸ dvd_zero p)
   rw [card_psl_two hp hp2 hK, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0,
-    Finsupp.add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hndvd, add_zero]
 
 omit [Finite K] in
@@ -141,12 +140,6 @@ theorem coe_pslUSylow {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hK : Nat.card 
   rfl
 
 omit [Finite K] in
-theorem multiplicative_pow_char_eq_one {p : ℕ} [CharP K p] (t : Multiplicative K) :
-    t ^ p = 1 := by
-  change Multiplicative.ofAdd (p • t.toAdd) = Multiplicative.ofAdd 0
-  rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
-
-omit [Finite K] in
 theorem isElemAbelian_range_pslU {p : ℕ} [CharP K p] :
     IsElemAbelian p (pslU (K := K)).range := by
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
@@ -156,7 +149,7 @@ theorem isElemAbelian_range_pslU {p : ℕ} [CharP K p] :
     change (a : ProjectiveSpecialLinearGroup (Fin 2) K) * b = b * a
     rw [← hs, ← ht, ← map_mul, ← map_mul, mul_comm]
   · obtain ⟨t, rfl⟩ := hy
-    rw [← map_pow, multiplicative_pow_char_eq_one, map_one]
+    rw [← map_pow, multiplicative_pow_char, map_one]
 
 theorem psl_two_sylow_isCyclic {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
     {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) (hrp : r ≠ p)
@@ -207,15 +200,6 @@ theorem sylow_two_eq_bot_of_odd {G : Type*} [Group G] [Finite G] (hodd : Odd (Na
     pow_zero] at h
   exact Subgroup.card_eq_one.1 h
 
-theorem eq_three_of_pow_eq_nine {p f : ℕ} (hp : p.Prime) (h9 : p ^ f = 9) : p = 3 ∧ f = 2 := by
-  have hf : f ≠ 0 := by rintro rfl; simp at h9
-  have hp3 : p = 3 := by
-    have : p ∣ 3 ^ 2 := by rw [show (3 : ℕ) ^ 2 = 9 by norm_num, ← h9]; exact dvd_pow_self p hf
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow this)
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3)
-    (h9.trans (by norm_num : (9 : ℕ) = 3 ^ 2))⟩
-
 variable [Group.IsPerfect E]
 
 theorem psl_two_sylow_kernel_eq_bot {p f : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
@@ -252,14 +236,14 @@ theorem psl_two_sylow_kernel_eq_bot {p f : ℕ} [hp : Fact p.Prime] (hp2 : p ≠
     apply hbext
     rw [toMul_add, Subgroup.coe_mul, hb, hb, hb]
     obtain ⟨c, hc, hc'⟩ := hxadd s s'
-    rw [hc', commutatorElement_mul_central_left hc,
+    rw [hc', commutatorElement_mul_center_left hc,
       commutatorElement_mul_left_of_mem_center (hcen _ (hcomm s' t))]
   have hadd₂ : ∀ s t t', b s (t + t') = b s t + b s t' := by
     intro s t t'
     apply hbext
     rw [toMul_add, Subgroup.coe_mul, hb, hb, hb]
     obtain ⟨c, hc, hc'⟩ := hxadd t t'
-    rw [hc', commutatorElement_mul_central_right hc,
+    rw [hc', commutator_mul_central_right hc,
       commutatorElement_mul_right_of_mem_center (hcen _ (hcomm s t'))]
   have halt : ∀ t, b t t = 0 := by
     intro t
@@ -279,8 +263,8 @@ theorem psl_two_sylow_kernel_eq_bot {p f : ℕ} [hp : Fact p.Prime] (hp2 : p ≠
     obtain ⟨d, hd, hdt⟩ := hconj t
     have hs' : x (a ^ 2 * s) = g * x s * g⁻¹ * c⁻¹ := by rw [hcs]; group
     have ht' : x (a ^ 2 * t) = g * x t * g⁻¹ * d⁻¹ := by rw [hdt]; group
-    rw [hs', ht', commutatorElement_mul_central_left (Subgroup.inv_mem _ hc),
-      commutatorElement_mul_central_right (Subgroup.inv_mem _ hd)]
+    rw [hs', ht', commutatorElement_mul_center_left (Subgroup.inv_mem _ hc),
+      commutator_mul_central_right (Subgroup.inv_mem _ hd)]
     have hz := hcen _ (hcomm s t)
     calc ⁅g * x s * g⁻¹, g * x t * g⁻¹⁆ = g * ⁅x s, x t⁆ * g⁻¹ := by
           simp only [commutatorElement_def]; group
@@ -316,7 +300,7 @@ theorem psl_two_sylow_kernel_nine {p f : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2
     IsCyclic (Cp : Subgroup π.ker) ∧ Nat.card (Cp : Subgroup π.ker) ≤ p := by
   have := Fintype.ofFinite K
   have hchar : CharP K p := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-  obtain ⟨-, hf2⟩ := eq_three_of_pow_eq_nine hp.out h9
+  obtain ⟨-, hf2⟩ := eq_of_pow_eq_nine hp.out h9
   refine CFSG.ShultStronglyClosedTI.central_cover_elementary_rank_two_sylow_kernel_bound π hπ hC
     Cp (pslUSylow hp2 hK) ?_ ?_
   · rw [coe_pslUSylow]
@@ -343,7 +327,7 @@ theorem psl_two_perfect_odd_cover_kernel {p f : ℕ} [hp : Fact p.Prime] (hp2 : 
     · subst hrp
       exact psl_two_sylow_kernel_eq_bot hp2 hK h9 π hπ hC Cr
     · exact hoff r hr hrp Cr
-  · obtain ⟨hp3, -⟩ := eq_three_of_pow_eq_nine hp.out h9
+  · obtain ⟨hp3, -⟩ := eq_of_pow_eq_nine hp.out h9
     have hpg : IsPGroup p π.ker := isPGroup_of_forall_sylow_eq_bot π.ker fun r hr hrp _ Cr =>
       hoff r hr hrp Cr
     obtain ⟨Cp⟩ := (inferInstance : Nonempty (Sylow p π.ker))
@@ -404,16 +388,11 @@ theorem stD_def (a : Kˣ) : stD a = (QuotientGroup.mk (specialLinearGroupEquivSt
   rfl
 
 omit [Finite K] in
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {x : GL (Fin n) K} (hx : x ∈ StatedSL n K) :
-    (x : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hx
-
-omit [Finite K] in
 theorem mem_statedScalars_sl_two_iff (x : StatedSL 2 K) :
     x ∈ (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) ↔
       ((x : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = 1 ∨
         ((x : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = -1 := by
-  have hdet := det_eq_one_of_mem_statedSL x.2
+  have hdet := Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 x.2
   rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range]
   constructor
   · rintro ⟨c, hc⟩
@@ -505,12 +484,6 @@ theorem pRank_le_of_sylow_card_le {G : Type*} [Group G] [Finite G] {p k : ℕ} [
     _ = Nat.card (P : Subgroup G) := by rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
     _ ≤ p ^ k := h
 
-theorem ker_comp_mk'_center {L S : Type*} [Group L] [Group S] (θ : L ⧸ Subgroup.center L ≃* S) :
-    (θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))).ker = Subgroup.center L := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    map_eq_one_iff _ θ.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
 theorem isStronglyQuasithin_quotient_of_center_eq_bot {L : Type} [Group L] [Finite L]
     (hSQT : IsStronglyQuasithin L) (hbot : Subgroup.center L = ⊥) :
     IsStronglyQuasithin (L ⧸ Subgroup.center L) :=
@@ -531,7 +504,7 @@ theorem odd_linear_two_odd_cover_catalog_step {L : Type} [Group L] [Finite L] {p
   have hker : π.ker = Subgroup.center L := ker_comp_mk'_center θ
   obtain ⟨h1, h9⟩ := odd_psl_two_perfect_odd_cover_kernel hp2 hK π hπ hker.le (hker ▸ hodd)
   by_cases hq : p ^ f = 9
-  · obtain ⟨hp3, hf2⟩ := eq_three_of_pow_eq_nine hp hq
+  · obtain ⟨hp3, hf2⟩ := eq_of_pow_eq_nine hp hq
     obtain ⟨-, hcard⟩ := h9 hq
     rw [hker] at hcard
     have hZ : Nat.card (Subgroup.center L) = 1 ∨ Nat.card (Subgroup.center L) = 3 := by

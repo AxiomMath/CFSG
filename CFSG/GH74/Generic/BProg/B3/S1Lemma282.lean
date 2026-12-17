@@ -44,7 +44,7 @@ theorem s1_lemma282 (hc : Ctx21 G x K A a D J)
     rw [this]
     exact Subgroup.mul_mem _ h2 (Subgroup.inv_mem _ haS)
   have hJ₂Y : J₂ ≤ centralizer ({a} : Set G) := hJ₂K.1.trans inf_le_right
-  have hJ₂self : pLayerOf 2 J₂ = J₂ := Lemma212S45.pLayerOf_self hJ₂K
+  have hJ₂self : pLayerOf 2 J₂ = J₂ := C3.Layer1.PumpH1.pLayerOf_self hJ₂K
   have hJ₂L' : J₂ ≤ pLayerOf 2 (K ⊓ centralizer ({a} : Set G)) := le_sSup hJ₂K
   have hJ₂L : J₂ ≤ pLayerOf 2 (centralizer ({a} : Set G)) := hJ₂L'.trans hbal
   have hJle : J ≤ pumpUp 2 J₂ a := by

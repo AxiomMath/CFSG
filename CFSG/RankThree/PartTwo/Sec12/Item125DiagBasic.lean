@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.RankThree.CentralCover.FourGroupWitness
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -37,17 +38,6 @@ theorem thetaBarAct_mul {L : Subgroup G} {l z : G} (hl : l ∈ L)
       ⟨l, Subgroup.le_normalizer hl⟩ * ⟨z, hzN⟩ := rfl
   rw [h1, map_mul, thetaBarAct_of_mem hl, (mem_thetaQuotCentralizer_iff_thetaBarAct hzN).mp hz,
     mul_one]
-
-theorem mul_inv_mem_center_of_commute {X : Type*} [Group X] {σ : MulAut X} {b : X}
-    (h : σ * MulAut.conj b = MulAut.conj b * σ) : σ b * b⁻¹ ∈ Subgroup.center X := by
-  have h1 : MulAut.conj (σ b) = MulAut.conj b := by
-    ext y
-    have h2 := congrArg (fun τ : MulAut X => τ (σ⁻¹ y)) h
-    simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.apply_inv_self, map_mul,
-      map_inv] at h2
-    rw [MulAut.conj_apply, MulAut.conj_apply, h2]
-  refine mem_center_of_conj_eq_one ?_
-  rw [map_mul, map_inv, h1, mul_inv_cancel]
 
 @[expose] noncomputable def fixer (L : Subgroup G) (xb : L ⧸ aschbacherSolvableCore 3 L) :
     Subgroup G where
@@ -110,18 +100,8 @@ theorem mk_commutator_eq {L : Subgroup G} (y : L) {e : G}
   rw [thetaBarAct_mk, ← map_inv, ← map_mul]
   congr 1
   apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+  rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   group
-
-theorem card_le_of_isSylowOf {X : Type*} [Group X] [Finite X] {p : ℕ} [hp : Fact p.Prime]
-    {S K Y : Subgroup X} (hS : IsSylowOf p S K) (hYK : Y ≤ K) (hY : IsPGroup p Y) :
-    Nat.card Y ≤ Nat.card S := by
-  rw [hS.card_eq]
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hY
-  rw [hk]
-  refine Nat.pow_le_pow_right hp.out.pos ?_
-  have hdvd : p ^ k ∣ Nat.card K := hk ▸ Subgroup.card_dvd_of_le hYK
-  exact (hp.out.pow_dvd_iff_le_factorization Nat.card_pos.ne').mp hdvd
 
 omit [Finite G] in
 theorem pow_three_eq_one_of_mem_transvectionGroup {A : Subgroup G} {c : A} (hc3 : c ^ 3 = 1)
@@ -188,7 +168,7 @@ theorem mem_zpowers_of_thetaBarAct (hD : DiagHyp c L E) {e : G} (he : e ∈ E)
 
 theorem eq_one_of_mem_theta (hD : DiagHyp c L E) {x : G} (hxE : x ∈ E)
     (hx : x ∈ inSubgroup (aschbacherSolvableCore 3) L) : x = 1 := by
-  have h := inf_inSubgroup_theta_eq_bot hD.isPGroup (L := L)
+  have h := Sec6.Res611E81.inf_theta_eq_bot hD.isPGroup (L := L)
   have hx' : x ∈ E ⊓ inSubgroup (aschbacherSolvableCore 3) L := ⟨hxE, hx⟩
   rw [h] at hx'
   exact Subgroup.mem_bot.mp hx'
@@ -276,14 +256,14 @@ theorem exists_lift_normalizer (hD : DiagHyp c L E) (x : L)
       conj_mem_inSubgroup_theta (hD.le_normalizer he) hn
   have hdisj : T ⊓ E = ⊥ := by
     rw [inf_comm]
-    exact inf_inSubgroup_theta_eq_bot hD.isPGroup
+    exact Sec6.Res611E81.inf_theta_eq_bot hD.isPGroup
   have hT3 : ¬ 3 ∣ Nat.card T := by
     rw [hT, show Nat.card (inSubgroup (aschbacherSolvableCore 3) L) =
       Nat.card (aschbacherSolvableCore 3 L) from
         Subgroup.card_map_of_injective L.subtype_injective]
     exact three_not_dvd_card_aschbacherSolvableCore
   have hfac : (Nat.card (T ⊔ E : Subgroup G)).factorization 3 = 3 := by
-    rw [CentralCover.card_sup_eq_mul_of_le_normalizer hET hdisj, hD.isE27.2,
+    rw [inv_card_sup hET hdisj, hD.isE27.2,
       show Nat.card T * 27 = 3 * (9 * Nat.card T) by ring]
     exact KFacts.factorization_three_mul_nine_mul hT3
   have hSylE : IsSylowOf 3 E (T ⊔ E) :=
@@ -304,7 +284,7 @@ theorem exists_lift_normalizer (hD : DiagHyp c L E) (x : L)
         thetaBarAct_mk _ _
       have h4 : (⟨_, hw⟩ : L) = x * (L.normalizerMonoidHom ⟨e, heN⟩ x)⁻¹ := by
         apply Subtype.ext
-        rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+        rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
         group
       rw [h4, map_mul, map_inv, ← h3]
       have h5 : QuotientGroup.mk' (aschbacherSolvableCore 3 L) x *
@@ -455,7 +435,7 @@ theorem commutator_ne_one (hD : DiagHyp c L E) (hFE : partTwoF G = partTwoE G)
     apply h₁
     apply hD.mem_zpowers_of_thetaBarAct he₁
     rw [hx₁]
-    exact conj_eq_one_of_mem_center hxZ
+    exact LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hxZ
   have hw₁cen : (w₁ : G) ∈ Subgroup.centralizer (E : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
@@ -645,11 +625,11 @@ theorem nine_le_card_autIn (hD : DiagHyp c L E) (hFE : partTwoF G = partTwoE G)
       E.normalizerMonoidHom ⟨(y : G), hyN⟩ ∈ transvectionGroup E c' := by
     intro y hyN
     refine ⟨Subtype.ext ?_, fun a => ?_⟩
-    · rw [Sec4.normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hyc : (y : G) * c = c * y :=
         (Subgroup.mem_centralizer_singleton_iff.mp (hD.le_centralizer y.2))
       rw [hyc, mul_inv_cancel_right]
-    · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe,
+    · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom,
         Subgroup.coe_inv]
       exact hD.commutator_mem_zpowers y.2 hyN a.2
   have hval : ∀ (y : L) (hyN : (y : G) ∈ W) {e : G} (he : e ∈ E),
@@ -659,10 +639,10 @@ theorem nine_le_card_autIn (hD : DiagHyp c L E) (hFE : partTwoF G = partTwoE G)
     constructor
     · intro h
       have h' := congrArg Subtype.val h
-      rwa [Sec4.normalizerMonoidHom_apply_coe] at h'
+      rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h'
     · intro h
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact h
   have h11 : τ₁ ⟨e₁, he₁⟩ = ⟨e₁, he₁⟩ :=
     (hval y₁ hy₁N he₁).mpr ((hD.conj_eq_self_iff y₁ hy₁N he₁ hl₁).mpr (by rw [hy₁]))
@@ -723,7 +703,7 @@ theorem nine_le_card_autIn (hD : DiagHyp c L E) (hFE : partTwoF G = partTwoE G)
   have e2 : Sec4.autIn (W ⊓ H) E = ((W ⊓ H).subgroupOf W).map E.normalizerMonoidHom := by
     rw [Sec4.autIn, inf_eq_left.mpr (inf_le_left : W ⊓ H ≤ W)]
   rw [← e1, ← e2] at hS
-  exact h9Y.trans (card_le_of_isSylowOf hS hYK hY3)
+  exact h9Y.trans (LocalAnalysis.EvenBN.TwoF4.card_le_of_isSylowOf hS hYK hY3)
 
 end DiagHyp
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6PerpOrth
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG.ClassicalInvolution.RouteD.Gaps (fundSet)
 open scoped commutatorElement
 
 local notation "OFrame" => CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
-
-theorem pow_sub_one_ne_zero {q k : ℕ} (hq : 2 ≤ q) (hk : k ≠ 0) : q ^ k - 1 ≠ 0 := by
-  have : 1 < q ^ k := Nat.one_lt_pow hk (by omega)
-  omega
 
 theorem eq_zero_of_two_mul_add_eq {X O : ℕ} (h : 2 * X + O = 1 * O) : X = 0 := by omega
 
@@ -53,8 +51,8 @@ theorem layerOne_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     rw [card_frame_odd (GaloisField p f) h2 j, hcard] at h0
     have h5 : 2 ≤ p ^ f := by omega
     have hpos : 0 < p ^ f := by omega
-    exact Nat.mul_ne_zero (Nat.mul_ne_zero (pow_sub_one_ne_zero h5 (by omega)) (pow_pos hpos _).ne')
-      (Nat.mul_ne_zero (pow_sub_one_ne_zero h5 (by omega)) (pow_pos hpos _).ne') h0
+    exact Nat.mul_ne_zero (Nat.mul_ne_zero (pow_sub_one_ne_zero' h5 (by omega)) (pow_pos hpos _).ne')
+      (Nat.mul_ne_zero (pow_sub_one_ne_zero' h5 (by omega)) (pow_pos hpos _).ne') h0
 
 theorem layerOne_plus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     (hadm : StatedLieAdmissible .POmegaPlus n p f)
@@ -88,9 +86,9 @@ theorem layerOne_plus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     rw [card_frame_plus (GaloisField p f) j, hcard] at h0
     have h5 : 2 ≤ p ^ f := by omega
     have hpos : 0 < p ^ f := by omega
-    exact Nat.mul_ne_zero (Nat.mul_ne_zero (Nat.mul_ne_zero (pow_sub_one_ne_zero h5 (by omega))
+    exact Nat.mul_ne_zero (Nat.mul_ne_zero (Nat.mul_ne_zero (pow_sub_one_ne_zero' h5 (by omega))
       (Nat.succ_ne_zero _)) (pow_pos hpos _).ne')
-      (Nat.mul_ne_zero (Nat.mul_ne_zero (pow_sub_one_ne_zero h5 (by omega)) (Nat.succ_ne_zero _))
+      (Nat.mul_ne_zero (Nat.mul_ne_zero (pow_sub_one_ne_zero' h5 (by omega)) (Nat.succ_ne_zero _))
         (pow_pos hpos _).ne') h0
   exact key _ (ModelFacts.modelUniv_POmegaPlus hn3) R₀ hR₀ hperf hN
 
@@ -126,8 +124,8 @@ theorem layerOne_minus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     have h5 : 2 ≤ p ^ f := by omega
     have hpos : 0 < p ^ f := by omega
     exact Nat.mul_ne_zero (Nat.mul_ne_zero (Nat.mul_ne_zero (Nat.succ_ne_zero _)
-      (pow_sub_one_ne_zero h5 (by omega))) (pow_pos hpos _).ne')
-      (Nat.mul_ne_zero (Nat.mul_ne_zero (Nat.succ_ne_zero _) (pow_sub_one_ne_zero h5 (by omega)))
+      (pow_sub_one_ne_zero' h5 (by omega))) (pow_pos hpos _).ne')
+      (Nat.mul_ne_zero (Nat.mul_ne_zero (Nat.succ_ne_zero _) (pow_sub_one_ne_zero' h5 (by omega)))
         (pow_pos hpos _).ne') h0
 
 end Models

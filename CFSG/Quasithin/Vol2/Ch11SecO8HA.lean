@@ -14,44 +14,25 @@ namespace O8H
 
 variable {G : Type} [Group G]
 
-theorem conjugate_conjugate (I : Subgroup G) (a b : G) :
-    CFSG.conjugate (CFSG.conjugate I a) b = CFSG.conjugate I (a * b) := by
-  ext g
-  simp only [CFSG.conjugate, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨h, hh, rfl⟩, rfl⟩
-    exact ⟨h, hh, by group⟩
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨_, ⟨h, hh, rfl⟩, by group⟩
-
-theorem conjugate_one (I : Subgroup G) : CFSG.conjugate I 1 = I := by
-  ext g
-  simp [CFSG.conjugate]
-
-theorem conjugate_eq_self_iff (I : Subgroup G) (g : G) :
-    CFSG.conjugate I g = I ↔ g ∈ Subgroup.normalizer (I : Set G) := by
-  rw [← inv_mem_iff (x := g), Subgroup.mem_normalizer_iff_map_conj_eq]
-  rfl
-
 theorem mem_normalizer_of_card_two [Finite G] {H I : Subgroup G}
     (h2 : Nat.card {L' : Subgroup G // ∃ h ∈ H, L' = CFSG.conjugate I h} = 2) {x : G}
     (hxH : x ∈ H) (hx : Odd (orderOf x)) : x ∈ Subgroup.normalizer (I : Set G) := by
   by_contra hxN
   have hfin : Finite {L' : Subgroup G // ∃ h ∈ H, L' = CFSG.conjugate I h} :=
     Nat.finite_of_card_ne_zero (by rw [h2]; norm_num)
-  have h01 : CFSG.conjugate I x ≠ I := fun h => hxN ((conjugate_eq_self_iff I x).mp h)
+  have h01 : CFSG.conjugate I x ≠ I := fun h => hxN ((ASVolI.burnsideI8h_conjugate_eq_iff I x).mp h)
   have hx2 : CFSG.conjugate I (x * x) = I := by
     by_contra h02
     have h12 : CFSG.conjugate I (x * x) ≠ CFSG.conjugate I x := by
       intro h
-      rw [← conjugate_conjugate] at h
+      rw [← GF2Type.CenterFour.cj_conj_conj] at h
       apply h01
       have h' := congrArg (fun J => CFSG.conjugate J x⁻¹) h
-      simp only [conjugate_conjugate, mul_inv_cancel_right, mul_inv_cancel] at h'
-      rw [conjugate_one] at h'
+      simp only [GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel_right, mul_inv_cancel] at h'
+      rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h'
       exact h'
     let f : Fin 3 → {L' : Subgroup G // ∃ h ∈ H, L' = CFSG.conjugate I h} :=
-      ![⟨I, 1, H.one_mem, (conjugate_one I).symm⟩, ⟨_, x, hxH, rfl⟩,
+      ![⟨I, 1, H.one_mem, (OddStandard.SmallF3.Omega.sec5b517_conjugate_one I).symm⟩, ⟨_, x, hxH, rfl⟩,
         ⟨_, x * x, H.mul_mem hxH hxH, rfl⟩]
     have hf : Function.Injective f := by
       intro i j hij
@@ -68,12 +49,7 @@ theorem mem_normalizer_of_card_two [Finite G] {H I : Subgroup G}
     rw [← sq, ← pow_mul, show 2 * (k + 1) = orderOf x + 1 by omega, pow_succ,
       pow_orderOf_eq_one, one_mul]
   rw [hx']
-  exact Subgroup.pow_mem _ ((conjugate_eq_self_iff I _).mp hx2) _
-
-theorem isSubnormal_sup {Y X : Subgroup G} (hXY : X ≤ Subgroup.normalizer (Y : Set G)) :
-    IsSubnormal Y (Y ⊔ X) :=
-  IsSubnormal.step le_sup_left ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-    (sup_le Subgroup.le_normalizer hXY)) (IsSubnormal.refl _)
+  exact Subgroup.pow_mem _ ((ASVolI.burnsideI8h_conjugate_eq_iff I _).mp hx2) _
 
 variable [Finite G]
 
@@ -82,7 +58,7 @@ theorem le_normalizer_of_mem_cComp (h121 : Id2519.Prop121Three) (hs : IsSimpleGr
     (hXY : X ≤ Subgroup.normalizer (Y : Set G)) (hX : Odd (Nat.card X))
     (hY : pCoreOf 2 Y ≠ ⊥) (hJ : J ∈ cComp Y) : X ≤ Subgroup.normalizer (J : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsub := isSubnormal_sup hXY
+  have hsub := Ch10.HeL.isSubnormal_sup hXY
   have hJH : J ∈ cComp (Y ⊔ X) := cComp_mem_of_subnormal hsub hJ
   have hH : pCoreOf 2 (Y ⊔ X) ≠ ⊥ := fun h =>
     hY (le_bot_iff.mp ((A4.pCoreOf_le_of_subnormal 2 hsub).trans h.le))

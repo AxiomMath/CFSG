@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3AM289Nbr
 public import CFSG.ClassicalInvolution.Q3.Q3AMLYEdge
 public import CFSG.ClassicalInvolution.Q3.Q3T8B14F
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22RowsFin
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,10 +40,6 @@ theorem exists_sylow_centralizing (hΩ : HypOmegaMod Ω) {L K : Subgroup G} {s :
   · calc r * s = (r * s * r⁻¹) * r := by group
       _ = s * r := by rw [h3]
 
-theorem closure_eq_of_mem' {A B : Set G} (h₁ : ∀ a ∈ A, a ∈ Subgroup.closure B)
-    (h₂ : ∀ b ∈ B, b ∈ Subgroup.closure A) : Subgroup.closure A = Subgroup.closure B :=
-  le_antisymm ((Subgroup.closure_le _).mpr h₁) ((Subgroup.closure_le _).mpr h₂)
-
 end Plain
 
 end S3A
@@ -63,7 +60,7 @@ theorem s3VertexA_proved : Q3AM.S3VertexALeaf := by
   have hs2 := hs.sq
   have hzt : z * t = t * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hstd.hz hstd.hJ hstd.ht
   have hB : CFSG.Open.IsElemAbelian 2 (Subgroup.closure ({z, t, s} : Set G)) :=
-    T8T.isElemAbelian_closure_three hz2 ht2 hs2 hzt hs.comm_z hs.comm_t
+    ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs2 hzt hs.comm_z hs.comm_t
   have hts : t ≠ s := fun e => hs.indep (e ▸ Subgroup.subset_closure (by simp))
   have hzcl : z ∈ Subgroup.closure ({z, t, s} : Set G) := Subgroup.subset_closure (by simp)
   have htcl : t ∈ Subgroup.closure ({z, t, s} : Set G) := Subgroup.subset_closure (by simp)
@@ -85,7 +82,7 @@ theorem s3VertexA_proved : Q3AM.S3VertexALeaf := by
       rwa [← mul_assoc, hz2, one_mul] at this
     have hBgen : Subgroup.closure ({z, t, s} : Set G) =
         Subgroup.closure ({z, s, z * t} : Set G) :=
-      S3A.closure_eq_of_mem' (fun a ha => by
+      closure_eq_of_mem' (fun a ha => by
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
         rcases ha with h | h | h <;> rw [h]
         exacts [hz₁, ht₁, hs₁]) (fun a ha => by
@@ -96,7 +93,7 @@ theorem s3VertexA_proved : Q3AM.S3VertexALeaf := by
       hs.comm_t (Ne.symm hts) hR₀ hR₀c hLK.1 hLs hLstar hLnbr hB hBgen
   ·
     obtain ⟨S₁, R₁, T₁, W₁, hst₁⟩ :=
-      exists_std8_of_omegaNbr hstd.stand hstd.noTwins hstd.hz hLK hLs
+      c27_setupB hstd.stand hstd.noTwins hstd.hz hLK hLs
     have hnoL : Q3AM.NoTriangleAtEdge Ω K L := Q3AM.noTriangleAtEdge_nbr hbad hset.noTri hLK
     obtain ⟨R₀, hR₀, hR₀c⟩ := S3A.exists_sylow_centralizing hΩ hstd.ht (hsymm hK hJΩ hstd.hJ)
     have hJL : J ∈ omegaStarNbr Ω L := Q3T6.Mu.omegaStarNbr_symm hΩ hJΩ hLK.1 hLstar
@@ -110,7 +107,7 @@ theorem s3VertexA_proved : Q3AM.S3VertexALeaf := by
       rwa [← mul_assoc, hz2, one_mul] at this
     have hBgen : Subgroup.closure ({z, t, s} : Set G) =
         Subgroup.closure ({z, t, z * s} : Set G) :=
-      S3A.closure_eq_of_mem' (fun a ha => by
+      closure_eq_of_mem' (fun a ha => by
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
         rcases ha with h | h | h <;> rw [h]
         exacts [hz₂, ht₂, hs₂]) (fun a ha => by
@@ -121,7 +118,7 @@ theorem s3VertexA_proved : Q3AM.S3VertexALeaf := by
       hts hR₀ hR₀c hJΩ hstd.ht hJL hJnbr hB hBgen
   ·
     obtain ⟨S₂, R₂, T₂, W₂, hst₂⟩ :=
-      exists_std8_of_omegaNbr hstd.stand hstd.noTwins hstd.hz hJ₂ hu₂
+      c27_setupB hstd.stand hstd.noTwins hstd.hz hJ₂ hu₂
     have hno₂ : Q3AM.NoTriangleAtEdge Ω K J₂ := Q3AM.noTriangleAtEdge_nbr hbad hset.noTri hJ₂
     obtain ⟨L', hL'K, hL's, hL'star⟩ := s3_mem_omegaStarNbr_nbr2 hbad hs hJ₂ hu₂
     obtain ⟨R₀, hR₀, hR₀c⟩ := S3A.exists_sylow_centralizing hΩ hL's (hsymm hK hL'K.1 hL'K)
@@ -149,7 +146,7 @@ theorem s3VertexA_proved : Q3AM.S3VertexALeaf := by
       rwa [← e] at h
     have hBgen : Subgroup.closure ({z, t, s} : Set G) =
         Subgroup.closure ({z, s, z * (t * s)} : Set G) :=
-      S3A.closure_eq_of_mem' (fun a ha => by
+      closure_eq_of_mem' (fun a ha => by
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
         rcases ha with h | h | h <;> rw [h]
         exacts [hz₃, ht₃, hs₃]) (fun a ha => by

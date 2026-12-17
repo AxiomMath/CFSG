@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTools
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTypes
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,7 +49,7 @@ theorem nontrivial_quot_pCore_two {K : Type} [Group K] [Finite K] (hK : IsQuasis
   | H a =>
     induction b using QuotientGroup.induction_on with
     | H b =>
-      have ha : a ∈ Subgroup.center K := pCore_two_le_center hK
+      have ha : a ∈ Subgroup.center K := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hK
         ((QuotientGroup.eq_one_iff a).mp (Subsingleton.elim _ _))
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, ← Subgroup.mem_center_iff.mp ha b]
 
@@ -81,7 +85,7 @@ theorem inf_center_eq_bot
   have hZK' : Subgroup.center (K' ⧸ CFSG.pCore 2 K') = ⊥ := center_eq_bot_of_isType429 hK'type
   refine inf_eq_bot_of_center_eq_bot (Γ := L)
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hK'q)
-    (center_eq_bot_of_mulEquiv (quotPCoreTwoCongr e) hZK') le_rfl hZ
+    (GorensteinWalter.center_eq_bot_of_mulEquiv (quotPCoreTwoCongr e) hZK') le_rfl hZ
 
 @[expose] noncomputable def equivBar {L K' : Subgroup G} (hK'L : K' ≤ L)
     (h : K'.subgroupOf L ⊓ Subgroup.center L = ⊥) :
@@ -179,7 +183,7 @@ theorem isSubnormal_bar {L K' : Subgroup G} {c : G} (hc : c ∈ Subgroup.normali
       _ = (((d : L) : G) * ((w : L) : G)⁻¹ * c) * ((x : L) : G) * ((d : L) : G)⁻¹ := by group
       _ = (c * ((d : L) : G)) * ((x : L) : G) * ((d : L) : G)⁻¹ := by rw [hcd]
       _ = c * (((d : L) : G) * ((x : L) : G) * ((d : L) : G)⁻¹) := by group
-  have h₃ := isSubnormal_subgroupOf_trans hK₁C₁ hC₁D h₁ h₂
+  have h₃ := fj_isSubnormal_subgroupOf_trans hK₁C₁ hC₁D h₁ h₂
   set ψ : D →* autFix σ := ((QuotientGroup.mk' (Subgroup.center L)).comp D.subtype).codRestrict
     (autFix σ) (fun d => d.2) with hψ
   have hψs : Function.Surjective ψ := by

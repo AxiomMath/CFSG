@@ -18,7 +18,7 @@ abbrev R16 : SL(3, F4) →* Matrix (Fin 16) (Fin 16) (ZMod 2) := autMat.comp (sl
 theorem fix16 {w : Wn 16} (hw : ∀ p ∈ upperUni F4, slRep rho16GL p w = w) :
     w = toW 16 0 ∨ w = toW 16 4 ∨ w = toW 16 8 ∨ w = toW 16 12 := by
   apply fixV_P16
-  apply mem_fixV_closure
+  apply CGT.PushingUpLit.BHS.ModId.mem_fixV_closure_of_forall
   rintro _ (rfl | rfl | rfl | rfl) <;> exact hw _ (uSL_mem_upperUni _ _ _)
 
 theorem orbit_eq16 (w : Wn 16) :

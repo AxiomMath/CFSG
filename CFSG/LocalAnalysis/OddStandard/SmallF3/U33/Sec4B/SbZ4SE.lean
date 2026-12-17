@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SE0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AY11E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -65,7 +68,7 @@ theorem Y_eq_sup {V' : Subgroup G} (hle : V' ≤ ctxYq t tau x₁ x₂ rho) (hca
   have hle' : fourGrp x₁ x₂ ⊔ V' ≤ ctxYq t tau x₁ x₂ rho := sup_le hp.V_le_Y hle
   refine (Subgroup.eq_of_le_of_card_ge hle' ?_).symm
   rw [hp.card_Y]
-  have hc := S4A.m11_card_mul_le_sup hinf
+  have hc := sa_card_mul_le_sup hinf
   rw [hp.card_V, hcard] at hc
   norm_num at hc
   omega
@@ -88,7 +91,7 @@ theorem Q_eq_sup {V' : Subgroup G} (hle : V' ≤ ctxYq t tau x₁ x₂ rho) (hca
     sup_le hp.base_le_Q (hle.trans CFSG.OddStandard.SmallF3.HarrisU33.Z4Pre.Y_le_Q)
   refine (Subgroup.eq_of_le_of_card_ge hle' ?_).symm
   rw [hp.card_Q]
-  have hc := S4A.m11_card_mul_le_sup hBinf
+  have hc := sa_card_mul_le_sup hBinf
   rw [hp.card_B, hcard] at hc
   norm_num at hc ⊢
   omega
@@ -116,7 +119,7 @@ theorem exists_comm_eq_V' {V' : Subgroup G} (hle : V' ≤ ctxYq t tau x₁ x₂ 
   obtain ⟨a, haY, ha⟩ := hp.exists_comm_eq u hu
   have haY' : a ∈ fourGrp x₁ x₂ ⊔ V' := by rw [← hY]; exact haY
   obtain ⟨v, hvV, v', hv'V, hav⟩ :=
-    mem_sup_of_normalizes (A := fourGrp x₁ x₂) (C := V') (fun c hc a ha => by
+    mem_sup_of_normalizes (N := fourGrp x₁ x₂) (A := V') (fun c hc a ha => by
       have hcomm : c * a = a * c := hp.Y_comm _ (hle hc) _ (hp.V_le_Y ha)
       have heq : c * a * c⁻¹ = a := by rw [hcomm]; group
       rw [heq]; exact ha) haY'
@@ -132,7 +135,7 @@ theorem exists_VBase :
   obtain ⟨V', hle, hcard, hinf, hρ, hσ⟩ := hp.exists_complement
   have hY : ctxYq t tau x₁ x₂ rho = fourGrp x₁ x₂ ⊔ V' := hp.Y_eq_sup hle hcard hinf
   obtain ⟨hBinf, hQ⟩ := hp.Q_eq_sup hle hcard hinf
-  obtain ⟨v₁, hv₁V, hv₁c⟩ := hp.exists_comm_eq_V' hle hY (x₁ ^ 2) CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V
+  obtain ⟨v₁, hv₁V, hv₁c⟩ := hp.exists_comm_eq_V' hle hY (x₁ ^ 2) FritzII.x1sq_mem
   obtain ⟨v₂, hv₂V, hv₂c⟩ := hp.exists_comm_eq_V' hle hY (x₂ ^ 2) hp.w_mem_V
   have hv₁sq : v₁ * v₁ = 1 := by simpa [pow_two] using hp.Y_sq (hle hv₁V)
   have hv₂sq : v₂ * v₂ = 1 := by simpa [pow_two] using hp.Y_sq (hle hv₂V)
@@ -147,7 +150,7 @@ theorem exists_VBase :
       Subtype.ext (hp.Y_comm _ (hle a.2) _ (hle b.2))), ?_⟩
     intro x hx
     exact hp.Y_sq (hle hx)
-  · exact S4A.mem_normalizer_of_conj_mem hρ
+  · exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem hρ
   · intro h1
     have h : z4Comm t v₁ = 1 := by rw [h1]; unfold z4Comm; group
     rw [hv₁c] at h
@@ -170,7 +173,7 @@ theorem exists_VBase :
       have hcomm : z4Comm t v ∈ fourGrp x₁ x₂ :=
         hp.comm_mem CFSG.OddStandard.SmallF3.HarrisU33.Z4Pre.t_mem_X (hp.Y_le_O hvY)
       rw [hp.mem_V_iff] at hcomm
-      rw [S4B.mem_closure_pair_of_invol hv₁sq hv₂sq hv₁v₂comm]
+      rw [mem_closure_pair_of_invol hv₁sq hv₂sq hv₁v₂comm]
       rcases hcomm with h | h | h | h
       · exact Or.inl (hp.comm_inj_V' hle hinf hv (one_mem V')
           (by rw [h]; unfold z4Comm; group))
@@ -184,7 +187,7 @@ theorem exists_VBase :
       rcases hx with rfl | rfl
       · exact hv₁V
       · exact hv₂V
-  · have hy : x₁ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := hp.V_le_Y CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V
+  · have hy : x₁ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := hp.V_le_Y FritzII.x1sq_mem
     have hc : v₁ * x₁ ^ 2 = x₁ ^ 2 * v₁ := hp.Y_comm _ (hle hv₁V) _ hy
     have h1 : t * v₁ * t⁻¹ = x₁ ^ 2 * v₁ := by
       have h := hv₁c

@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.OddStandard.Harada75
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixInner
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveKBasic
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Quasithin.Background.F7
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -69,7 +75,7 @@ theorem card_eq_and_center_eq_bot_of_lieModel {D : Type} [Group D] [Finite D]
     (hDm : LieModel (D ⧸ center D) .PSL 3 2 1) (hD : Nat.card D ≤ 168) :
     Nat.card D = 168 ∧ center D = ⊥ := by
   have h1 : Nat.card (D ⧸ center D) = 168 :=
-    SeitzReduction.LinearPilot.card_of_lieModel_PSL_three_two hDm
+    LieModel.card_psl_three_two hDm
   have h2 : Nat.card D = Nat.card (D ⧸ center D) * Nat.card (center D) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
   rw [h1] at h2
@@ -118,9 +124,9 @@ theorem elemAbelian_eight_of_commute {X : Type*} [Group X] {a b c : X} (haa : a 
         rw [← mul_inv_rev, hx.2, inv_one] }
   have hEF : E ≤ F := by
     refine sup_le (sup_le ?_ ?_) ?_ <;> rw [zpowers_le]
-    · exact ⟨mem_sup_left (mem_sup_left (mem_zpowers a)), haa⟩
-    · exact ⟨mem_sup_left (mem_sup_right (mem_zpowers b)), hbb⟩
-    · exact ⟨mem_sup_right (mem_zpowers c), hcc⟩
+    · exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers a)), haa⟩
+    · exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers b)), hbb⟩
+    · exact ⟨Subgroup.mem_sup_right (mem_zpowers c), hcc⟩
   have hEel : IsElemAbelian 2 E := by
     refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
     · exact (mem_centralizer_iff.1 (hEcent y.2) x x.2)
@@ -141,11 +147,11 @@ theorem elemAbelian_eight_of_commute {X : Type*} [Group X] {a b c : X} (haa : a 
       exact ((Commute.zpow_left (hab : Commute a b) m)).eq
     · rw [Subgroup.disjoint_def]
       intro x hxa hxb
-      rcases SeitzReduction.LinearPilot.eq_one_or_eq_of_mem_zpowers_of_mul_self hbb hxb with
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hbb hxb with
         h3 | h3
       · exact h3
       · subst h3
-        rcases SeitzReduction.LinearPilot.eq_one_or_eq_of_mem_zpowers_of_mul_self haa hxa with
+        rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases haa hxa with
           h4 | h4
         · exact absurd h4 hb1
         · exact absurd h4 hba
@@ -153,10 +159,10 @@ theorem elemAbelian_eight_of_commute {X : Type*} [Group X] {a b c : X} (haa : a 
   rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ ?_ ?_, hVc,
     hord c hcc hc1]
   · exact hnorm _ _ ((zpowers_le).2 (mem_centralizer_iff.2 fun x hx =>
-      (mem_centralizer_iff.1 (hEcent (mem_sup_right (mem_zpowers c))) x (mem_sup_left hx))))
+      (mem_centralizer_iff.1 (hEcent (Subgroup.mem_sup_right (mem_zpowers c))) x (Subgroup.mem_sup_left hx))))
   · rw [Subgroup.disjoint_def]
     intro x hxV hxt
-    rcases SeitzReduction.LinearPilot.eq_one_or_eq_of_mem_zpowers_of_mul_self hcc hxt with
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hcc hxt with
       h3 | h3
     · exact h3
     · subst h3
@@ -337,7 +343,7 @@ theorem center_leviJ₀_bar_eq_bot_and_lieModel (h : Setup G L f t) (d : Trialit
     (SeitzReduction.ne_bot_of_isQuasisimple hcomp.2.2)
   subst hf
   obtain ⟨-, hZ⟩ := card_eq_and_center_eq_bot_of_lieModel hbm (card_leviJ₀_bar_le d rfl)
-  exact ⟨hZ, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨hZ, LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hbm⟩
 
 theorem exists_selfCentralizing_E8 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
@@ -350,7 +356,7 @@ theorem exists_selfCentralizing_E8 (h : Setup G L f t) (d : TrialityD4Data L (2 
   obtain ⟨hcomp, -, -⟩ := h.yamada_5_4_hr7 d
   obtain ⟨hZ, hKm⟩ := h.center_leviJ₀_bar_eq_bot_and_lieModel d hf
   have hO1 := h.mem_or_mul_mem_leviJ₀_bar d hf
-  obtain ⟨e⟩ := SeitzReduction.LinearPilot.nonempty_equiv_GL32_of_lieModel hKm
+  obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hKm
   set Hb := centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) ⧸
     CFSG.oddCore (centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G)) with hHb
   set Kb := ((d.leviJ₀.map L.subtype).subgroupOf
@@ -415,23 +421,23 @@ theorem exists_selfCentralizing_E8 (h : Setup G L f t) (d : TrialityD4Data L (2 
     rcases gl32_eq_of_commute hga hgb with h3 | h3 | h3 | h3 <;> rw [hy', h3]
     · rw [map_one, Subgroup.coe_one]
       exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
     · rw [map_mul, Subgroup.coe_mul]
-      exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
   have hat : a * tb = tb * a := hKt a haK
   have hbt : b * tb = tb * b := hKt b hbK
   obtain ⟨hEel, hEcent, hEcard⟩ := elemAbelian_eight_of_commute haa hbb htt ha1 hb1 hba hab hat
     hbt fun h3 => htK (hVK h3)
-  refine ⟨E, isElementaryAbelian_of_isElemAbelian' hEel, hEcard, le_antisymm ?_ hEcent⟩
+  refine ⟨E, LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hEel, hEcard, le_antisymm ?_ hEcent⟩
   intro x hx
   have hxa : x * a = a * x := (mem_centralizer_iff.1 hx a
-    (mem_sup_left (mem_sup_left (mem_zpowers a)))).symm
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers a)))).symm
   have hxb : x * b = b * x := (mem_centralizer_iff.1 hx b
-    (mem_sup_left (mem_sup_right (mem_zpowers b)))).symm
-  have hxt : x * tb = tb * x := (mem_centralizer_iff.1 hx tb (mem_sup_right (mem_zpowers tb))).symm
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers b)))).symm
+  have hxt : x * tb = tb * x := (mem_centralizer_iff.1 hx tb (Subgroup.mem_sup_right (mem_zpowers tb))).symm
   rcases hO1 x hxt with hxK | hxK
-  · exact mem_sup_left (hKV x hxK hxa hxb)
+  · exact Subgroup.mem_sup_left (hKV x hxK hxa hxb)
   · have hza : x * tb * a = a * (x * tb) := by
       rw [mul_assoc, ← hat, ← mul_assoc, hxa, mul_assoc]
     have hzb : x * tb * b = b * (x * tb) := by
@@ -439,7 +445,7 @@ theorem exists_selfCentralizing_E8 (h : Setup G L f t) (d : TrialityD4Data L (2 
     have hzV := hKV _ hxK hza hzb
     have hx' : x = x * tb * tb := by rw [mul_assoc, htt, mul_one]
     rw [hx']
-    exact mul_mem (mem_sup_left hzV) (mem_sup_right (mem_zpowers tb))
+    exact mul_mem (Subgroup.mem_sup_left hzV) (Subgroup.mem_sup_right (mem_zpowers tb))
 
 end Setup
 

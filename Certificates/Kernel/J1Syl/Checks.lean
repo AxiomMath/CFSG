@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.J1Syl.Defs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -23,14 +24,12 @@ theorem fNe_ok : fNe = true := by quickRfl
 
 theorem movesAll_eq (g gi : Nat → Nat) : movesAll g gi = movesL g gi TWL.tail := rfl
 
-theorem bAnd_eq' (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
 theorem movesL_append (g gi : Nat → Nat) :
     ∀ l1 l2, movesL g gi (l1 ++ l2) = (movesL g gi l1 && movesL g gi l2)
   | [], _ => rfl
   | w :: l1, l2 => by
     show bAnd(_, movesL g gi (l1 ++ l2)) = (bAnd(_, movesL g gi l1) && movesL g gi l2)
-    rw [movesL_append g gi l1 l2, bAnd_eq', bAnd_eq', Bool.and_assoc]
+    rw [movesL_append g gi l1 l2, CFSG.KS.Raw.Orb.bAnd_eq, CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_assoc]
 
 theorem movesL_split (g gi : Nat → Nat) (l : List (List Int)) (b : Nat) :
     movesL g gi l = (movesL g gi (l.take b) && movesL g gi (l.drop b)) := by

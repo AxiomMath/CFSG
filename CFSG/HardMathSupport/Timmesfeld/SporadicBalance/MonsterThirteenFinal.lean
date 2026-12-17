@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteenB
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterTwoBGmat
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BMPairs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteenA
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.KDenseP.M13
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -25,29 +28,29 @@ theorem factorization_Gmat_thirteen : (Nat.card Gmat).factorization 13 = 3 := by
   have h : monsterOrder = 13 ^ 3 * 367782168773105542051187940355808264454144000000000 := by
     norm_num [monsterOrder]
   rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, h,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_twoB_thirteen : twoBCentralizerOrder.factorization 13 = 1 := by
   have h : twoBCentralizerOrder = 13 * 10731679932795102167040000 := by
     norm_num [twoBCentralizerOrder]
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_twoA_thirteen : (2 * monsterBabyOrder).factorization 13 = 1 := by
   have h : 2 * monsterBabyOrder = 13 * 639197150957911721719627776000000 := by
     norm_num [monsterBabyOrder]
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_centralizer_involution_thirteen (u : Gmat) (hu : orderOf u = 2) :
     (Nat.card (Subgroup.centralizer ({u} : Set Gmat))).factorization 13 ≤ 1 := by
   rcases CFSG.Monster.Existence.Census.generated_group_two_involution_classes u hu with h | h
   · obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [card_centralizer_conj_eq, twoB_xGmat₁₃.2.2.2.2.1, factorization_twoB_thirteen]
+    rw [natCard_centralizer_conj, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.twoB_xGmat.2.2.2.2.1, factorization_twoB_thirteen]
   · obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [card_centralizer_conj_eq, MonsterFiveGmat.natCard_centralizer_tGmat,
+    rw [natCard_centralizer_conj, MonsterFiveGmat.natCard_centralizer_tGmat,
       factorization_twoA_thirteen]
 
 theorem odd_card_core_thirteen (s : Gmat) (hs : orderOf s = 13) :
@@ -69,11 +72,11 @@ theorem census_thirteen (s : Gmat) (hs : orderOf s = 13) :
   obtain ⟨hg13, hd13, hc13, hcg, hcd, hdg, hc1, -⟩ := d13_gw_facts
   refine census_generic factorization_Gmat_thirteen hg13 hd13 hc13 hc1 hcg hcd hdg ?_ hs
   intro e he
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hlines⟩ := thirteen_a_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hlines⟩ := Certificates.certificate16959
   refine ⟨gw (lineConjW e), ?_⟩
   have h := hlines e he
   have hrep : gw (lineRepW e) = gw genD13W0 ^ e.a * gw genD13W2 ^ e.b := by
-    rw [lineRepW, gw_append, gw_powL13, gw_powL13]
+    rw [lineRepW, gw_append, AGLEmbedding.Norton.MON11_13.gw_powL, AGLEmbedding.Norton.MON11_13.gw_powL]
   have htgt : gw (lineTargetW e) = if e.toC then gw genD13W1 else gw thirteenX := by
     unfold lineTargetW
     split_ifs <;> rfl

@@ -4,6 +4,15 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexF4RestTorus
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexF4RestLevi
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexF4ChiefModule
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -86,7 +95,7 @@ theorem torusElementStd_F4_explicit
   have hpq' : p ∣ Nat.card K - 1 := by rw [hK]; exact hpq
   have hp3 : p ≠ 3 := by
     rintro rfl
-    exact not_three_dvd m hpq
+    exact not_three_dvd_two_pow_odd_sub_one m hpq
   have hp5 : 5 ≤ p := by
     by_contra h
     push Not at h
@@ -144,8 +153,8 @@ theorem torusElementStd_F4_explicit
       _ = g * 1 * g⁻¹ := by rw [h]
       _ = 1 := by group
   · have h := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff hinj).2 hcomp
-    rwa [map_conj_centralizer_singleton, inv_inv] at h
-  · rw [hBV, ← map_conj_centralizer, ← Subgroup.map_inf_eq _ _ _ hinj,
+    rwa [map_conj_cen, inv_inv] at h
+  · rw [hBV, ← map_conj_centralizer_sub, ← Subgroup.map_inf_eq _ _ _ hinj,
       Subgroup.card_map_of_injective hinj]
     exact hcount
 
@@ -193,7 +202,7 @@ theorem ggF4_b2Elt_conj_of_std
     ψ (h₀ * g), ⟨h₀ * g, rfl⟩, ?_⟩
   · intro h1
     exact hb1 (hψ (by rw [h1, map_one]))
-  · rw [← ggF4_map_centralizer_singleton hψ]
+  · rw [← LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective hψ]
     exact (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff hψ).2 hL₁
   · rw [ggF4_inf_centralizer_map hψ hBsG L₁, Subgroup.card_map_of_injective hψ]
     exact hL₁c
@@ -274,7 +283,7 @@ theorem ggSixStepThreeCFourInput_of_reeB2Module
   have hpq : p ∣ 2 ^ f - 1 := by
     by_contra hnot
     have hBR : B ≤ Subgroup.normalizer ((U ⊓ G₀ : Subgroup G) : Set G) := fun b hb =>
-      ggF4_normalizer_inf_le U G₀ ⟨hBU hb, Subgroup.le_normalizer (hBG₀ hb)⟩
+      normalizer_inf_le_normalizer_inf U G₀ ⟨hBU hb, Subgroup.le_normalizer (hBG₀ hb)⟩
     exact ggF4_false_of_pow_le hpp (by norm_num) hcardB
       (hL G n f ψ G₀ hcfg p hpp hp2 hnot (U ⊓ G₀) inf_le_right hUG (hU2.to_le inf_le_left) B
         hBG₀ hBR hBel)
@@ -311,7 +320,7 @@ theorem ggSixStepThreeCFourInput_of_reeB2Module
     rw [← hY, hgb]
     exact ⟨_, F4Rest.b2TorusElt_mem_reeFixed hK w, rfl⟩
   have heodd : Odd (orderOf (g * b * g⁻¹)) := by
-    rw [ggSix_orderOf_conj, ggF4_orderOf_eq_of_elemAbelian hpp hBs.2.1 hbBs hb1]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ggF4_orderOf_eq_of_elemAbelian hpp hBs.2.1 hbBs hb1]
     exact hpp.odd_of_ne_two hp2
   set H := Subgroup.normalizer (Subgroup.zpowers s : Set G) with hH
   have hfix : ∀ x ∈ CFSG.Assembly.pCoreOf 2 H, x * (g * b * g⁻¹) = g * b * g⁻¹ * x →
@@ -326,12 +335,12 @@ theorem ggSixStepThreeCFourInput_of_reeB2Module
       rw [hgb]
       exact F4Chief.ggF4_section_fixed_of_reeB2Module hM hK hY hpp hw N V hNV hVN hYN hYV hsq
         hirr)
-    (CFSG.Assembly.pCoreOf 2 H) (ggSix_pCoreOf_isPGroup 2 H)
-    (hYH.trans (ggSix_le_normalizer_pCoreOf 2 H)) hfix
+    (CFSG.Assembly.pCoreOf 2 H) (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
+    (hYH.trans (RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H)) hfix
   have heP : g * b * g⁻¹ ∈ CFSG.Assembly.pCoreOf 2 H :=
     hchar H (ggSix_isTwoLocal_normalizer_zpowers hs2)
       ⟨hYH heY, Subgroup.mem_centralizer_iff.mpr hcent⟩
-  have he1 := ggSix_eq_one_of_mem_of_odd (ggSix_pCoreOf_isPGroup 2 H) heP heodd
+  have he1 := eq_one_of_odd_of_mem (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H) heP heodd
   apply hb1
   calc b = g⁻¹ * (g * b * g⁻¹) * g := by group
     _ = 1 := by rw [he1]; group

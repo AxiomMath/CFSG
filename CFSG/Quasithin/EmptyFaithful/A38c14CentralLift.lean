@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c14Foc
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListHat
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -36,7 +38,7 @@ theorem map_ne_top_of_central (π : X →* Y) (hker : π.ker ≤ Subgroup.center
     calc (⊤ : Subgroup X) = (B.map π).comap π := by rw [htop, Subgroup.comap_top]
       _ = B ⊔ π.ker := Subgroup.comap_map_eq π B
       _ ≤ B ⊔ Subgroup.center X := sup_le_sup_left hker B
-  exact eq_top_of_sup_center_eq_top' hX hsup
+  exact eq_top_of_sup_center hX hsup
 
 theorem commutator_eq_top_of_lFamily [Finite X] {T B : Subgroup X} (hB : B ∈ lFamily T) :
     commutator ↥B = ⊤ :=
@@ -193,15 +195,6 @@ theorem ker_le_of_card_nine [Finite X] [Finite Y] (π : X →* Y) (hker : π.ker
 end Cover
 
 section Hat
-
-theorem center_eq_bot_of_nonabelian {S : Type} [Group S] [IsSimpleGroup S]
-    (hS : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hS
-    have ha : a ∈ Subgroup.center S := by rw [h]; trivial
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem isHat_of_central_cover {B S : Type} [Group B] [Group S] [IsSimpleGroup S]
     (hS : ∃ a b : S, a * b ≠ b * a) (hB : commutator B = ⊤) (f : B →* S)

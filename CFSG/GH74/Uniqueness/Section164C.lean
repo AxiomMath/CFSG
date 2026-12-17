@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section164B
 public import CFSG.GH74.Uniqueness.Section164Q
 public import CFSG.GH74.Uniqueness.Section128Index
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -20,32 +22,10 @@ theorem u_not_mem_B0 (c : Conf16 Z M) {n i e : ℕ} (hB : BenderSub Z M c.B0 n i
   have hcen : (⟨c.u, hu⟩ : ↥c.B0) ∈ center ↥c.B0 := by
     rw [mem_center_iff]
     intro g
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp (B0_le_B c g.2))
+    exact Subtype.ext (mem_centralizer_singleton_iff.mp (Cor166.B0_le_B c g.2))
   have hdvd := orderOf_dvd_natCard (⟨⟨c.u, hu⟩, hcen⟩ : center ↥c.B0)
   rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, c.hu2] at hdvd
   exact (Nat.not_even_iff_odd.mpr (odd_card_center_B0 c hB)) (even_iff_two_dvd.mpr hdvd)
-
-omit [Finite X] in
-theorem mem_normalizer_zHull_of_mem_normalizer (hZ : IsInvariantInvolutionSet Z) {H : Subgroup X}
-    {g : X} (hg : g ∈ normalizer (H : Set X)) : g ∈ normalizer (zHull Z H : Set X) := by
-  have key : ∀ k : X, k ∈ normalizer (H : Set X) → ∀ x ∈ zHull Z H, k * x * k⁻¹ ∈ zHull Z H := by
-    intro k hk x hx
-    have hle : zHull Z H ≤ (zHull Z H).comap (MulAut.conj k).toMonoidHom := by
-      refine (closure_le _).mpr ?_
-      rintro y ⟨hyZ, hyH⟩
-      rw [SetLike.mem_coe, mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      refine subset_closure ⟨?_, (mem_normalizer_iff.mp hk y).mp hyH⟩
-      have := hZ.2 y hyZ k⁻¹
-      rwa [inv_inv] at this
-    have := hle hx
-    rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key g hg x
-  · intro hx
-    have := key g⁻¹ (inv_mem hg) _ hx
-    simpa [mul_assoc] using this
 
 omit [Finite X] in
 theorem mem_normalizer_sup_zpowers {Q : Subgroup X} {u g : X} (hgQ : g ∈ normalizer (Q : Set X))
@@ -56,7 +36,7 @@ theorem mem_normalizer_sup_zpowers {Q : Subgroup X} {u g : X} (hgQ : g ∈ norma
     intro k hk hku
     refine sup_le (fun x hx => ?_) (zpowers_le.mpr ?_)
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_left ((mem_normalizer_iff.mp hk x).mp hx)
+      exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hk x).mp hx)
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact hku
   rw [mem_normalizer_iff]
@@ -93,7 +73,7 @@ theorem exists_burnside (h163 : Lemma163Stmt Z M) (c : Conf16 Z M)
   have hT1uz : c.T1 ≤ centralizer ({c.u * c.z} : Set X) := by
     intro y hy
     rw [mem_centralizer_singleton_iff]
-    have h1 : y * c.u = c.u * y := mem_centralizer_singleton_iff.mp (T1_le_B c hy)
+    have h1 : y * c.u = c.u * y := mem_centralizer_singleton_iff.mp (Cor166.T1_le_B c hy)
     have h2 : y * c.z = c.z * y := c.hz_T1.2 y hy
     calc y * (c.u * c.z) = (y * c.u) * c.z := by group
       _ = c.u * (y * c.z) := by rw [h1]; group
@@ -105,11 +85,11 @@ theorem exists_burnside (h163 : Lemma163Stmt Z M) (c : Conf16 Z M)
   set T' := conjugate c.T1 g₀⁻¹ with hT'
   have hmemT' : ∀ x, x ∈ T' ↔ g₀⁻¹ * x * g₀ ∈ c.T1 := by
     intro x
-    rw [hT', mem_conjugate_iff, inv_inv]
+    rw [hT', Bender.mem_conjugate_iff_mul_inv, inv_inv]
   have hT'uz : T' ≤ centralizer ({c.u * c.z} : Set X) := by
     intro x hx
     rw [hmemT'] at hx
-    have h1 := mem_centralizer_singleton_iff.mp (T1_le_B c hx)
+    have h1 := mem_centralizer_singleton_iff.mp (Cor166.T1_le_B c hx)
     rw [mem_centralizer_singleton_iff, ← hg₀]
     calc x * (g₀ * c.u * g₀⁻¹) = g₀ * ((g₀⁻¹ * x * g₀) * c.u) * g₀⁻¹ := by group
       _ = g₀ * (c.u * (g₀⁻¹ * x * g₀)) * g₀⁻¹ := by rw [h1]
@@ -133,10 +113,6 @@ theorem exists_burnside (h163 : Lemma163Stmt Z M) (c : Conf16 Z M)
       _ = k * (c.u * c.z) * k⁻¹ := by rw [hg₀]
       _ = c.u * c.z := by rw [hkc]; group
 
-theorem Q_le_B0 (c : Conf16 Z M) : c.Q ≤ c.B0 :=
-  calc c.Q ≤ c.P := (closure_le _).mpr fun _ hx => hx.1
-    _ ≤ c.B0 := c.hP.le.trans inf_le_left
-
 theorem Q_le_M (c : Conf16 Z M) : c.Q ≤ M :=
   calc c.Q ≤ c.P := (closure_le _).mpr fun _ hx => hx.1
     _ ≤ M := c.hP.le.trans inf_le_right
@@ -151,13 +127,13 @@ theorem mem_sup_cases (c : Conf16 Z M) {y : X} (hy : y ∈ c.Q ⊔ zpowers c.u) 
     refine zpowers_le.mpr (centralizer_le_normalizer _ ?_)
     rw [mem_centralizer_iff]
     intro h hh
-    exact (mem_centralizer_singleton_iff.mp (B0_le_B c (Q_le_B0 c hh)))
+    exact (mem_centralizer_singleton_iff.mp (Cor166.B0_le_B c (Q_le_B0 c hh)))
   have hset := Subgroup.coe_mul_of_right_le_normalizer_left c.Q (zpowers c.u) hle
   have hy' : y ∈ ((c.Q ⊔ zpowers c.u : Subgroup X) : Set X) := hy
   rw [hset] at hy'
   obtain ⟨x, hx, w, hw, hxw⟩ := Set.mem_mul.mp hy'
   refine ⟨x, hx, ?_⟩
-  rcases Bender.eq_one_or_eq_of_mem_zpowers c.u_mul_self hw with h | h
+  rcases mem_zpowers_involution c.u_mul_self hw with h | h
   · left
     rw [← hxw, h, mul_one]
   · right
@@ -168,7 +144,7 @@ theorem mem_Q_of_mem_Z (c : Conf16 Z M) {n i e : ℕ} (hB : BenderSub Z M c.B0 n
   obtain ⟨x, hx, rfl | rfl⟩ := mem_sup_cases c hy
   · exact hx
   · exfalso
-    have hxu : x * c.u = c.u * x := mem_centralizer_singleton_iff.mp (B0_le_B c (Q_le_B0 c hx))
+    have hxu : x * c.u = c.u * x := mem_centralizer_singleton_iff.mp (Cor166.B0_le_B c (Q_le_B0 c hx))
     have hyB : x * c.u ∈ c.B := by
       rw [mem_centralizer_singleton_iff]
       calc x * c.u * c.u = c.u * x * c.u := by rw [hxu]
@@ -192,7 +168,7 @@ theorem normalizer_Qu_le
       simp only [mul_one, mul_inv_cancel]
       exact one_mem _
     · have hxZ := (hQZ x hx hx1).1
-      have h1 : g * x * g⁻¹ ∈ c.Q ⊔ zpowers c.u := (mem_normalizer_iff.mp hg x).mp (mem_sup_left hx)
+      have h1 : g * x * g⁻¹ ∈ c.Q ⊔ zpowers c.u := (mem_normalizer_iff.mp hg x).mp (Subgroup.mem_sup_left hx)
       have h2 : g * x * g⁻¹ ∈ Z := by
         have := S.invariant.2 x hxZ g⁻¹
         rwa [inv_inv] at this
@@ -238,11 +214,11 @@ theorem mem_normalizer_Qu_of_normalizer_T1
     g ∈ normalizer ((c.Q ⊔ zpowers c.u : Subgroup X) : Set X) := by
   have hgQ : g ∈ normalizer (c.Q : Set X) := by
     rw [Q_eq_zHull_T1 S h162 c hB]
-    exact mem_normalizer_zHull_of_mem_normalizer S.invariant hg
+    exact A6.mem_normalizer_zHull S.invariant hg
   have hzQ := z_mem_Q S h162 c hB
   refine mem_normalizer_sup_zpowers hgQ ?_ ?_
   · rw [hgu]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hzQ)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hzQ)
   · have hzQ' : g⁻¹ * c.z * g ∈ c.Q := by
       have := (mem_normalizer_iff.mp (inv_mem hgQ) c.z).mp hzQ
       simpa using this
@@ -252,19 +228,19 @@ theorem mem_normalizer_Qu_of_normalizer_T1
         _ = (g⁻¹ * (c.u * c.z) * g) * (g⁻¹ * c.z * g)⁻¹ := by group
         _ = c.u * (g⁻¹ * c.z * g)⁻¹ := by rw [← h1]
     rw [e]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (inv_mem hzQ'))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (inv_mem hzQ'))
 
 theorem mem_normalizer_Qu_of_commute {c : Conf16 Z M} {g : X} (hgQ : g ∈ normalizer (c.Q : Set X))
     (hgu : g * c.u = c.u * g) : g ∈ normalizer ((c.Q ⊔ zpowers c.u : Subgroup X) : Set X) := by
   refine mem_normalizer_sup_zpowers hgQ ?_ ?_
   · rw [hgu, mul_inv_cancel_right]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   · have : g⁻¹ * c.u * g = c.u := by
       calc g⁻¹ * c.u * g = g⁻¹ * (c.u * g) := by group
         _ = g⁻¹ * (g * c.u) := by rw [hgu]
         _ = c.u := by group
     rw [this]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem orbit_u_eq
     (S : ZDSetup X Z M) (h162 : Lemma162Stmt Z M) (h163 : Lemma163Stmt Z M)
@@ -277,7 +253,7 @@ theorem orbit_u_eq
   constructor
   · rintro ⟨g, hg, rfl⟩
     have hmem : g * c.u * g⁻¹ ∈ c.Q ⊔ zpowers c.u :=
-      (mem_normalizer_iff.mp hg c.u).mp (mem_sup_right (mem_zpowers _))
+      (mem_normalizer_iff.mp hg c.u).mp (Subgroup.mem_sup_right (mem_zpowers _))
     obtain ⟨x, hx, h | h⟩ := mem_sup_cases c hmem
     · exfalso
       apply huQ
@@ -301,7 +277,7 @@ theorem orbit_u_eq
       have hdN := mem_normalizer_Qu_of_commute hdQ hdu
       refine ⟨d⁻¹ * g, mul_mem (inv_mem hdN) hgN, ?_⟩
       have hxu : x * c.u = c.u * x :=
-        mem_centralizer_singleton_iff.mp (B0_le_B c (Q_le_B0 c hx))
+        mem_centralizer_singleton_iff.mp (Cor166.B0_le_B c (Q_le_B0 c hx))
       have hdu' : d⁻¹ * c.u = c.u * d⁻¹ := by
         calc d⁻¹ * c.u = d⁻¹ * (c.u * d) * d⁻¹ := by group
           _ = d⁻¹ * (d * c.u) * d⁻¹ := by rw [hdu]
@@ -320,13 +296,13 @@ theorem dvd_card_normalizer_Qu
     2 ^ n * Nat.card c.T1 ∣ Nat.card (normalizer ((c.Q ⊔ zpowers c.u : Subgroup X) : Set X)) := by
   set N := normalizer ((c.Q ⊔ zpowers c.u : Subgroup X) : Set X) with hN
   have hQN : c.Q ⊔ zpowers c.u ≤ N := le_normalizer
-  have huN : c.u ∈ N := hQN (mem_sup_right (mem_zpowers _))
+  have huN : c.u ∈ N := hQN (Subgroup.mem_sup_right (mem_zpowers _))
   have hcl := card_conjClass_mul_card_centralizer (⟨c.u, huN⟩ : ↥N)
   have hclass : Nat.card {y : ↥N // IsConj y ⟨c.u, huN⟩} = Nat.card ↥c.Q := by
     refine Nat.card_congr
       { toFun := fun y => ⟨(y : X) * c.u, ?_⟩
-        invFun := fun x => ⟨⟨(x : X) * c.u, hQN (mul_mem (mem_sup_left x.2)
-          (mem_sup_right (mem_zpowers _)))⟩, ?_⟩
+        invFun := fun x => ⟨⟨(x : X) * c.u, hQN (mul_mem (Subgroup.mem_sup_left x.2)
+          (Subgroup.mem_sup_right (mem_zpowers _)))⟩, ?_⟩
         left_inv := fun y => by
           apply Subtype.ext
           apply Subtype.ext
@@ -353,26 +329,13 @@ theorem dvd_card_normalizer_Qu
     have hyQ : y ∈ normalizer (c.Q : Set X) := by
       rw [Q_eq_zHull_T1 S h162 c hB]
       exact le_normalizer_zHull S.invariant _ hy
-    exact mem_normalizer_Qu_of_commute hyQ (mem_centralizer_singleton_iff.mp (T1_le_B c hy))
+    exact mem_normalizer_Qu_of_commute hyQ (mem_centralizer_singleton_iff.mp (Cor166.T1_le_B c hy))
   have hle : c.T1.subgroupOf N ≤ centralizer ({⟨c.u, huN⟩} : Set ↥N) := by
     intro y hy
     rw [mem_centralizer_singleton_iff]
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp (T1_le_B c (mem_subgroupOf.mp hy)))
+    exact Subtype.ext (mem_centralizer_singleton_iff.mp (Cor166.T1_le_B c (mem_subgroupOf.mp hy)))
   have h1 := card_dvd_of_le hle
   rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT1N).toEquiv] at h1
-
-theorem not_mem_Z_of_mem_D (S : ZDSetup X Z M) {t : X} (htM : t ∉ M) {y : X}
-    (hy : y ∈ M ⊓ conjugate M t) : y ∉ Z := by
-  intro hyZ
-  have h1 : t * y * t⁻¹ ∈ M := mem_conjugate_iff.mp (mem_inf.mp hy).2
-  have h2 : t * y * t⁻¹ ∈ Z := by
-    have := S.invariant.2 y hyZ t⁻¹
-    rwa [inv_inv] at this
-  apply htM
-  refine S.prodDisc.mem_of_conj_mem h2 h1 (g := t) ?_
-  have e : t⁻¹ * (t * y * t⁻¹) * t = y := by group
-  rw [e]
-  exact (mem_inf.mp hy).1
 
 theorem card_P_mul_le_T1 (S : ZDSetup X Z M) (c : Conf16 Z M) {n i e : ℕ}
     (hB : BenderSub Z M c.B0 n i e) {S' : Subgroup X} (hS'D : S' ≤ c.D) (hS'2 : IsPGroup 2 S')
@@ -400,11 +363,11 @@ theorem card_P_mul_le_T1 (S : ZDSetup X Z M) (c : Conf16 Z M) {n i e : ℕ}
     have hyo : orderOf (y : X) = 2 := by rw [Subgroup.orderOf_coe]; exact hy
     obtain ⟨hyP, hyS⟩ := mem_inf.mp y.2
     have hyZ : (y : X) ∈ Z := hB.invol _ (mem_inf.mp (c.hP.le hyP)).1 hyo
-    have hgy : g * (y : X) * g⁻¹ ∈ S' := mem_conjugate_iff.mp hyS
+    have hgy : g * (y : X) * g⁻¹ ∈ S' := Bender.mem_conjugate_iff_mul_inv.mp hyS
     have hgyZ : g * (y : X) * g⁻¹ ∈ Z := by
       have := S.invariant.2 _ hyZ g⁻¹
       rwa [inv_inv] at this
-    exact not_mem_Z_of_mem_D S c.htM (hS'D hgy) hgyZ
+    exact ZDSetup.sec126_not_mem_of_mem_dGrp S c.htM (hS'D hgy) hgyZ
   let f : ↥c.P × ↥(conjugate S' g) → ↥c.T1 := fun p =>
     ⟨(p.1 : X) * p.2, mul_mem (c.hPT1 p.1.2) (hgle p.2.2)⟩
   have hf : Function.Injective f := by

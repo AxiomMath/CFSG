@@ -70,7 +70,7 @@ theorem exists_ne_one_inf_linearAutGroup {F : Type} [Field F] [Finite F] (_h3 : 
     have key : ∀ σ : F ≃+* F, ∀ x ∈ linearAutGroup 3 F,
         fieldAut 3 F σ * x * (fieldAut 3 F σ)⁻¹ ∈ linearAutGroup 3 F := by
       intro σ x hx
-      rw [Sec4.linearAutGroup_three_eq_range] at hx ⊢
+      rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at hx ⊢
       obtain ⟨A, rfl⟩ := hx
       refine ⟨Matrix.GeneralLinearGroup.map (σ : F →+* F) A, ?_⟩
       rw [fieldAut_mul_conjAut, mul_inv_cancel_right]
@@ -92,7 +92,7 @@ theorem exists_ne_one_inf_linearAutGroup {F : Type} [Field F] [Finite F] (_h3 : 
         KFacts.linear_order_three_field_descent (by norm_num) b (hE.2 b hb) hbN
       refine ⟨conjAut 3 F H * conjAut 3 F (Matrix.GeneralLinearGroup.map (σ : F →+* F) H⁻¹),
         ?_, fieldAut 3 F σ, ⟨σ, rfl⟩, ?_⟩
-      · rw [Sec4.linearAutGroup_three_eq_range]
+      · rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range]
         exact ⟨_, map_mul _ _ _⟩
       · rw [hH, ← map_inv, mul_assoc, fieldAut_mul_conjAut, ← mul_assoc]
   have h1 := Sec4.card_le_three_mul_card_inf hE hcyc hCN hBNC

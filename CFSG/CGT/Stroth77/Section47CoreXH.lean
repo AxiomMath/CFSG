@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Section47CoreX
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,8 +13,6 @@ namespace Stroth47Core
 
 variable {G : Type*} [Group G] {D : Subgroup G} {m : ℕ}
   (dD : StrothWeakTypeData D (.t200 m)) {f : G} {p : ℕ}
-
-theorem pow_four_eq (y : G) : y ^ 4 = y * y * (y * y) := by rw [← sq, ← sq, ← pow_mul]
 
 theorem t200x_pow_eq (hm : 2 ≤ m) (hp : p % 2 = 1)
     (hrel : Rel34x dD f (2 ^ m) (2 ^ (m - 1)) p) :

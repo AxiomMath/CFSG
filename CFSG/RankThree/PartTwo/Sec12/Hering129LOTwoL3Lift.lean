@@ -3,44 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129LOTwoL3Defs
 public import Mathlib.GroupTheory.Sylow
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec12.Hering129L.OTwoL3
 
 open Subgroup
-
-theorem lift_exists_zpow_mul {G : Type*} [Group G] {a b x : G} (hab : a * b = b * a)
-    (hx : x ∈ zpowers a ⊔ zpowers b) : ∃ i j : ℤ, x = a ^ i * b ^ j := by
-  have hc : ∀ i j : ℤ, b ^ j * a ^ i = a ^ i * b ^ j := fun i j =>
-    (Commute.zpow_zpow hab i j).eq.symm
-  let P : Subgroup G :=
-    { carrier := {g | ∃ i j : ℤ, g = a ^ i * b ^ j}
-      mul_mem' := by
-        rintro _ _ ⟨i, j, rfl⟩ ⟨k, l, rfl⟩
-        refine ⟨i + k, j + l, ?_⟩
-        rw [zpow_add, zpow_add]
-        calc a ^ i * b ^ j * (a ^ k * b ^ l) = a ^ i * (b ^ j * a ^ k) * b ^ l := by group
-          _ = a ^ i * (a ^ k * b ^ j) * b ^ l := by rw [hc]
-          _ = a ^ i * a ^ k * (b ^ j * b ^ l) := by group
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨i, j, rfl⟩
-        refine ⟨-i, -j, ?_⟩
-        rw [mul_inv_rev, ← zpow_neg, ← zpow_neg, hc] }
-  have hle : zpowers a ⊔ zpowers b ≤ P := sup_le
-    (zpowers_le.mpr ⟨1, 0, by simp⟩) (zpowers_le.mpr ⟨0, 1, by simp⟩)
-  exact hle hx
-
-theorem lift_isPGroup_three {G : Type*} [Group G] {x₁ x₂ : G} (h1 : x₁ ^ 3 = 1) (h2 : x₂ ^ 3 = 1)
-    (hc : x₁ * x₂ = x₂ * x₁) : IsPGroup 3 (zpowers x₁ ⊔ zpowers x₂ : Subgroup G) := by
-  intro x
-  obtain ⟨i, j, hx⟩ := lift_exists_zpow_mul hc x.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, hx, (Commute.zpow_zpow hc i j).mul_pow,
-    ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm i, mul_comm j, zpow_mul,
-    zpow_mul, zpow_natCast, zpow_natCast, h1, h2, one_zpow, one_zpow, one_mul]
-  rfl
 
 theorem lift_exists_pGroup_map_eq {Y L : Type*} [Group Y] [Finite Y] [Group L] (φ : Y →* L)
     (hφ : Function.Surjective φ) {E : Subgroup L} (hE : IsPGroup 3 E) :
@@ -138,8 +107,8 @@ theorem exists_lift_e9Q8 {Y L : Type} [Group Y] [Finite Y] [Group L] (φ : Y →
   set E : Subgroup L := zpowers x₁ ⊔ zpowers x₂ with hEdef
   have hE3 : IsPGroup 3 E := lift_isPGroup_three hx₁ hx₂ hx12
   obtain ⟨B, hB3, hBE⟩ := lift_exists_pGroup_map_eq φ hφ hE3
-  have hx₁E : x₁ ∈ E := mem_sup_left (mem_zpowers x₁)
-  have hx₂E : x₂ ∈ E := mem_sup_right (mem_zpowers x₂)
+  have hx₁E : x₁ ∈ E := Subgroup.mem_sup_left (mem_zpowers x₁)
+  have hx₂E : x₂ ∈ E := Subgroup.mem_sup_right (mem_zpowers x₂)
   have hFin : Finite (E : Set L) := by
     rw [← hBE]
     exact Set.Finite.image _ (Set.toFinite _) |>.to_subtype
@@ -154,8 +123,8 @@ theorem exists_lift_e9Q8 {Y L : Type} [Group Y] [Finite Y] [Group L] (φ : Y →
     refine lift_exists_mem_normalizer φ hφ h3 hB3 ?_
     rw [hBE]
     exact Subgroup.mem_normalizer_fintype fun x hx => lift_conj_mem hx12 hn1 hn2 hx
-  have hE1 : x₁ ∈ E := mem_sup_left (mem_zpowers x₁)
-  have hE2 : x₂ ∈ E := mem_sup_right (mem_zpowers x₂)
+  have hE1 : x₁ ∈ E := Subgroup.mem_sup_left (mem_zpowers x₁)
+  have hE2 : x₂ ∈ E := Subgroup.mem_sup_right (mem_zpowers x₂)
   obtain ⟨h₁, hh₁N, hh₁⟩ := hnorm n₁ (by rw [r11]; exact inv_mem hE2) (by rw [r12]; exact hE1)
   obtain ⟨h₂, hh₂N, hh₂⟩ := hnorm n₂ (by rw [r21]; exact mul_mem (inv_mem hE1) (inv_mem hE2))
     (by rw [r22]; exact mul_mem (inv_mem hE1) hE2)

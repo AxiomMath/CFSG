@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieHP
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieInvLine
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieTransfer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,7 +38,7 @@ theorem noSwap_of_psu_five {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
   set Lb := barM M L with hLb
   set P := barM M (Subgroup.normalizer (S : Set G) ⊓ L) with hP
   have hPL : P ≤ Lb := barM_mono inf_le_right
-  have hE3 : IsPGroup 3 E := isPGroup_of_isElemAbelian hEel
+  have hE3 : IsPGroup 3 E := Open.IsElemAbelian.isPGroup hEel
   set ρ := QuotientGroup.mk' (Subgroup.center ↥Lb) with hρ
   have hρs : Function.Surjective ρ := QuotientGroup.mk'_surjective _
   have hEL : E ≤ Lb := hEP.trans hPL
@@ -52,7 +54,7 @@ theorem noSwap_of_psu_five {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
     have h2 : orderOf x ∣ Nat.card (Subgroup.center ↥Lb) := Subgroup.orderOf_dvd_natCard _ hxc
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left k hZ3) h3 h2)
   have hcardE : Nat.card (E'.map ρ) = 9 := by
-    rw [card_map_eq_of_inj_on ρ hinj, hE', ← hE9]
+    rw [card_map_of_ker ρ hinj, hE', ← hE9]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv
   have hEJ : E'.map ρ ≤ P'.map ρ :=
     Subgroup.map_mono fun x hx => Subgroup.mem_subgroupOf.mpr (hEP (Subgroup.mem_subgroupOf.mp hx))
@@ -61,7 +63,7 @@ theorem noSwap_of_psu_five {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
     have hT' : IsSylowTwoOf ((pCoreOf 2 P).subgroupOf Lb) ⊤ := by
       have := L246C127.isSylowTwoOf_top_map_subgroupOf (MulEquiv.refl ↥Lb) hsyl
       simpa using this
-    obtain ⟨S2, hS2⟩ := exists_sylow_of_isSylowTwoOf_top hT'
+    obtain ⟨S2, hS2⟩ := Quasithin.wj_sylow_of_top hT'
     have hPN : P' ≤ Subgroup.normalizer ((S2 : Subgroup ↥Lb) : Set ↥Lb) := by
       intro x hx
       rw [hS2, Subgroup.mem_normalizer_iff]
@@ -186,7 +188,7 @@ theorem noSwap_of_psu_five {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
       omega
   ·
     obtain ⟨T0, hT0, hNJ, hJne, hJperf⟩ := exists_overgroup_quotient_map _ _ hpar hsyl hsolv
-    obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowTwoOf_top hT0
+    obtain ⟨T', hT'⟩ := Quasithin.wj_sylow_of_top hT0
     rw [← hT'] at hNJ hJne
     obtain ⟨-, F, hFf, hFfin, hcard, ⟨e⟩⟩ := id hc
     have := Fintype.ofFinite F
@@ -195,7 +197,7 @@ theorem noSwap_of_psu_five {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
     have h3 := three_le_pRank_su_five hcard e T' _ hNJ hJne hJperf
     rw [pRank_image_eq Lb P hPL hZ3] at h3
     obtain ⟨E27, hE27P, hE27, hE27c⟩ := exists_elemAbelian_of_le_pRank (p := 3) h3 (by norm_num)
-    have := h9 E27 hE27P (isPGroup_of_isElemAbelian hE27)
+    have := h9 E27 hE27P (Open.IsElemAbelian.isPGroup hE27)
     omega
 
 end CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData

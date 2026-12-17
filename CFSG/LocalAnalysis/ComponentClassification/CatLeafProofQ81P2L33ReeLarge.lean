@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33ReeTools
 public import CFSG.LieType.Ree.LargeReeInvolutionIntermediateOddCore
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,7 +22,7 @@ theorem largeRee_not_isPGroup
     large_Ree_all_intermediate_involution_centralizers_odd_core_free m hm K hK
   obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp (hinn ⊤ le_top α (mem_top α) hα).1
   have hx : orderOf x = 2 := by
-    rw [← orderOf_injective _ (ReeTag.conj_injective_of_center_eq_bot
+    rw [← orderOf_injective _ (conj_injective_of_center_bot
       (ReeTag.large_Ree_fixed_group_center_trivial m K hK)) x]
     exact hα
   have hx2 : (x : ModGL ReeTag.F4.tag K) ^ 2 = 1 := by
@@ -63,7 +65,7 @@ theorem largeRee_not_isPGroup
       rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num : 1 ≤ 2), hK]
       exact Dvd.dvd.mul_right (dvd_pow hq (by norm_num)) _
     exact not_isPGroup_centralizer x' hle eSL
-      (commutator_eq_top_of_simple (CFSG.LieType.Ree.LargeReeInvolution.isSimpleGroup_SL2 hm hK)
+      (ssexc_commutator_eq_top_of_simple (CFSG.LieType.Ree.LargeReeInvolution.isSimpleGroup_SL2 hm hK)
         (exists_SL2_mul_ne_mul (K := K))) heven hP'
 
 theorem largeRee_not_isPGroup_of_model

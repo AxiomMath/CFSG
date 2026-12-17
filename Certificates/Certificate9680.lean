@@ -1,9 +1,9 @@
 module
 
 public import CFSG.Sporadic.Schreier.RuCheckCentersInputs
-public meta import CFSG.Sporadic.Schreier.RuCheckSylow
 import Certificates.Kernel.SporSch.Ru.C9680
 import Certificates.Kernel.SporSch.Ru.C2248P
+import CFSG.Init.Prelude
 
 public section
 
@@ -22,7 +22,7 @@ theorem certificate9680 : all2 1920 ruJLevels (fun g => !(allLt 6 fun j => ruCom
     (fun a ha => ZJ.all a (lt_of_lt_of_eq ha (Nat.eq_of_beq_eq_true cJ0)))
   have hA : (allLt 6 fun j => ruComm1920 (unpack 1920 11 G) (ruJF j)) =
       allN 6 (fun j => cm G (RuT1920.L (Nat.add 24 j))) :=
-    allLt_eq_allN fun j hj => by
+    CertificateChecks.KernelU6.Sec3.allLt_congrN fun j hj => by
       rw [jf_eq (by omega)]
       exact comm_eq hG (cLj (by omega))
   unfold zjpK at h
@@ -31,7 +31,7 @@ theorem certificate9680 : all2 1920 ruJLevels (fun g => !(allLt 6 fun j => ruCom
   · rfl
   · rw [hc] at h
     have h' : bIf(Nat.beq G (pidn 1920 11), true, Nat.beq G (RF 0)) = true := h
-    rw [not_true_or, RuP.idA_eq, eqA1920 hG RuP.cId]
+    rw [CFSG.not_true_or, RuP.idA_eq, eqA1920 hG RuP.cId]
     cases e : Nat.beq G (pidn 1920 11)
     · rw [e] at h'
       have h'' : Nat.beq G (RF 0) = true := h'

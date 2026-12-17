@@ -6,6 +6,9 @@ public import CFSG.Quasithin.MS93.ASC134
 public import CFSG.Quasithin.EmptyFaithful.SBd3L3
 public import CFSG.Quasithin.EmptyFaithful.SBd5Label
 public import CFSG.Quasithin.EmptyFaithful.SBd6Close
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +31,7 @@ theorem fixed_mem_Vc {V Vc Vn YL : Subgroup G} (hsup : Vc ⊔ Vn = V)
     (hLnt : ⁅V, YL⁆ ≠ ⊥) {c : G} (hc : c ∈ V) (hfix : ∀ y ∈ YL, y * c * y⁻¹ = c) : c ∈ Vc := by
   have hVc : Vc ≤ V := hsup ▸ le_sup_left
   have hVn : Vn ≤ V := hsup ▸ le_sup_right
-  obtain ⟨a, ha, b, hb, rfl⟩ := SBd2.exists_mul_of_mem_sup'
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup'
     (fun a ha b hb => hVab a (hVc ha) b (hVn hb)) (hsup ▸ hc)
   have hbL : ∀ y ∈ YL, y * b * y⁻¹ = b := by
     intro y hy
@@ -147,7 +150,7 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
       have := (Subgroup.mem_normalizer_iff.mp (hTS (inv_mem ht'T)) s).mp hs
       simpa using this
     rw [← hc1]
-    exact SBd4.mem_normalizer_conjSub (hSV₁ h1)
+    exact S153F.mem_normalizer_conjSub_of_conj (hSV₁ h1)
   have hSYL : Sgp153 T V₁ ≤ Subgroup.normalizer (YL153 Yp L : Set G) := by
     rcases hlab with ⟨h1, -⟩ | ⟨h1, -⟩
     · rw [h1]; exact szN3_S_le_normalizer_oTwoUpper hyp inf_le_left hSV₁
@@ -195,11 +198,11 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
   have hQR : Q ≤ R := hQO.trans hO
   have hQS : Q ≤ Sgp153 T V₁ := hQR.trans hRS
   have hRQ : R ≤ Subgroup.normalizer (Q : Set G) := fun r hr =>
-    SBd5.mem_normalizer_commutator_of (hNO r (hRN hr) (Subgroup.le_normalizer hr)) (hRN hr)
+    mem_normalizer_commutator_of_mem (hNO r (hRN hr) (Subgroup.le_normalizer hr)) (hRN hr)
   have hSQ : Sgp153 T V₁ ≤ Subgroup.normalizer (Q : Set G) := fun s hs =>
-    SBd5.mem_normalizer_commutator_of (hNO s (hSL hs) (hTR (hSTle hs))) (hSL hs)
+    mem_normalizer_commutator_of_mem (hNO s (hSL hs) (hTR (hSTle hs))) (hSL hs)
   have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := fun l hl =>
-    SBd5.mem_normalizer_commutator_of (hOL hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator_of_mem (hOL hl) (Subgroup.le_normalizer hl)
   have hWc : W ≤ centerOf O := WL_le_centerOf hh c.ctx c.facts hLI hO
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := fun l hl =>
     le_normalizer_conjClosure (VZ T M) L hl
@@ -243,7 +246,7 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
       y ∈ Subgroup.normalizer (Q : Set G) ∧ (∀ x ∈ L, x * y * x⁻¹ * y⁻¹ ∈ pCoreOf 2 L) := by
     intro y hy
     obtain ⟨hyYp, hyL, -, hyc⟩ := hy
-    exact ⟨hyL, SBd5.mem_normalizer_commutator_of (hNO y hyL (hYpR hyYp)) hyL, hyc⟩
+    exact ⟨hyL, mem_normalizer_commutator_of_mem (hNO y hyL (hYpR hyYp)) hyL, hyc⟩
   have hbotN : ∀ g : G, g ∈ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
     intro g
     rw [Subgroup.mem_normalizer_iff]
@@ -413,7 +416,7 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
           obtain ⟨hyL, hyQ, hyc⟩ := hyfacts y hyX
           have hyZ : y ∈ Subgroup.normalizer ((centerOf Q : Subgroup G) : Set G) :=
             Subgroup.inf_normalizer_le_normalizer_inf
-              ⟨hyQ, S153F.mem_normalizer_centralizer_of_mem_normalizer hyQ⟩
+              ⟨hyQ, mem_normalizer_centralizer_of_mem_normalizer hyQ⟩
           rcases SBd5.kc_of_module (A := centerOf Q) (Or.inl rfl) hFc hα hq hZ1 hyZ hyL hyc hyodd
             le_rfl with h | h
           · refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
@@ -426,7 +429,7 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
           _ = z := by group
       have hYLL : YL153 Yp L ≤ L := fun y hy => (hYLle hy).2
       have hYLQ : YL153 Yp L ≤ Subgroup.normalizer (Q : Set G) := fun y hy =>
-        SBd5.mem_normalizer_commutator_of
+        mem_normalizer_commutator_of_mem
           (hNO y (Subgroup.le_normalizer (hYLle hy).2) (hYpR (hYLle hy).1))
           (Subgroup.le_normalizer (hYLle hy).2)
       have hQYLN : Q ≤ Subgroup.normalizer (YL153 Yp L : Set G) := fun q hq' => hSYL (hQS hq')
@@ -452,7 +455,7 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
         have h2 : 2 ^ n = 2 ^ 1 := by rw [← hFc, hF]; norm_num
         exact Nat.pow_right_injective (le_refl 2) h2
       subst hn1
-      obtain ⟨hC4', hCsq'⟩ := isE2_card_sq hE2
+      obtain ⟨hC4', hCsq'⟩ := H13.C45.isE2_card_sq hE2
       have hC4 : Nat.card ↥(Q ⊓ Subgroup.centralizer (L : Set G)) = 4 := by
         rw [hC4']
         norm_num
@@ -465,7 +468,7 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
       have hSC : Sgp153 T V₁ ≤
           Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
         fun s hs => Subgroup.inf_normalizer_le_normalizer_inf ⟨hSQ hs,
-          S153F.mem_normalizer_centralizer_of_mem_normalizer (hSL hs)⟩
+          mem_normalizer_centralizer_of_mem_normalizer (hSL hs)⟩
       obtain ⟨c₀, hc₀C, hc₀1, hc₀sq, hc₀S⟩ :=
         SzC4.exists_fixed_involution hS2 (inf_le_left.trans hQS) hSC hC1 hCsq
       have hc₀V : c₀ ∈ VZ T M :=
@@ -507,7 +510,7 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
           rintro y ⟨hyX, -⟩
           obtain ⟨hyL, hyQ, -⟩ := hyfacts y hyX
           exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hyQ,
-            S153F.mem_normalizer_centralizer_of_mem_normalizer hyL⟩
+            mem_normalizer_centralizer_of_mem_normalizer hyL⟩
         intro y hy x hx
         exact (Subgroup.mem_normalizer_iff.mp (hle hy) x).mp hx
       have hVcC : Vc ≤ Q ⊓ Subgroup.centralizer (L : Set G) :=
@@ -525,7 +528,7 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
       rw [hQeq] at hC2 hZ
       have hCcomm : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a :=
         SBd6.case5_comm hα hZ hC2 inf_le_right hUQ hUc
-          (fun l hl => SBd5.mem_normalizer_commutator_of (hLW hl) (Subgroup.le_normalizer hl))
+          (fun l hl => mem_normalizer_commutator_of_mem (hLW hl) (Subgroup.le_normalizer hl))
           (SBd5.commutator_commutator_eq_self hperf hLW hWcomm)
           (by
             intro h0
@@ -537,18 +540,18 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
       · obtain ⟨hyL, hyQ, hyc⟩ := hyfacts y hy
         have hyC : y ∈ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
           Subgroup.inf_normalizer_le_normalizer_inf
-            ⟨hyQ, S153F.mem_normalizer_centralizer_of_mem_normalizer hyL⟩
+            ⟨hyQ, mem_normalizer_centralizer_of_mem_normalizer hyL⟩
         exact SBd5.kc_of_module5 hα hC2 hZ hyQ hyC hyL hyc hodd le_rfl
           (fun a ha q hq' => hCcomm a ha q hq')
       · exact Subgroup.inf_normalizer_le_normalizer_inf
-          ⟨hgQ, S153F.mem_normalizer_centralizer_of_mem_normalizer hgL⟩
+          ⟨hgQ, mem_normalizer_centralizer_of_mem_normalizer hgL⟩
     | n + 6, hi => exact hi.elim
   have hcomm2 : ⁅B6.conjSub t' Q, L⁆ ≤ pCoreOf 2 L := by
     refine Subgroup.commutator_le.mpr fun q' hq' l hl => ?_
     exact hQ'comm q' hq' l hl
   have hcomm3 : ⁅⁅B6.conjSub t' Q, L⁆, L⁆ ≤ Q := by
     refine (Subgroup.commutator_mono hcomm2 le_rfl).trans ?_
-    exact Subgroup.commutator_mono (pCoreOf_le_pCoreOf_sup hRN) le_rfl
+    exact Subgroup.commutator_mono (H13.U3.pCoreOf_le_pCoreOf_sup_of_le hRN) le_rfl
   have hQ'N : B6.conjSub t' Q ≤ Subgroup.normalizer (Q : Set G) := fun q' hq' =>
     hRQ (hQ'R q' hq')
   exact SBd6.commutator_le_of_double_le hperf hQ'N hLQ hcomm3

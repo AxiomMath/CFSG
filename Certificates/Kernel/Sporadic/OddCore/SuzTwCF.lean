@@ -2,7 +2,6 @@ module
 
 public import Certificates.Kernel.Sporadic.OddCore.SuzTwC
 public import Certificates.Kernel.Sporadic.OddCore.Suz2302
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Misc.HexFlatSound
@@ -48,8 +47,6 @@ theorem gInv : allN 8 (fun i => invEqK 1782 11 (mask 11) (1782 * 11) (SuzTwG i) 
     true := by
   quickRfl
 
-theorem canP : canonK 1782 11 (mask 11) (1782 * 11) (pidn 1782 11) = true := by quickRfl
-
 theorem mem : bAnd(OddCore.msift (SuzTwG 0), bAnd(OddCore.msift (SuzTwG 1),
     bAnd(OddCore.msift (SuzTwG 3), bAnd(OddCore.msift (SuzTwG 4), OddCore.msift (SuzTwG 5))))) =
     true := by
@@ -60,11 +57,6 @@ theorem kC : relsOKK SuzTwG SuzTwGI relsC = true := by quickRfl
 theorem kN : relsOKK SuzTwG SuzTwGI relsN = true := by quickRfl
 
 theorem kT : relsOKK gT gTI (relsT ++ [relX]) = true := by quickRfl
-
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 @[expose] def P (a : Array Nat) (A : Nat) : Prop :=
   a = unpack 1782 11 A ∧ canonK 1782 11 (mask 11) (1782 * 11) A = true
@@ -177,10 +169,10 @@ theorem gensTI_P : ∀ i < 7, P (invCand 1782 twGensT[i]!) (gTI i) := by
     exact (p_inv (i := 7) (by norm_num) pTT.1).1
   · have e : gT i = SuzTwG i := by
       unfold gT
-      rw [beq_false h5]
+      rw [CFSG.KC.SlpM.chk_beq_false h5]
     have e' : gTI i = SuzTwGI i := by
       unfold gTI
-      rw [beq_false h5]
+      rw [CFSG.KC.SlpM.chk_beq_false h5]
     have hg := gensT_P i hi
     rw [e] at hg
     rw [e']

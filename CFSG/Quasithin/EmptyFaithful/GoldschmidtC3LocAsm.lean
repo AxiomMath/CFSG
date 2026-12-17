@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC3LocGen
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC3LocBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,33 +24,6 @@ namespace GoldC3
       CharTwo P ∧ ¬ C126Third (P ⊔ S) S ∧ oPrimeResidualOf 3 P ⊔ (S ⊓ L) = P
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_subgroupOf_iff {L B : Subgroup G} (hBL : B ≤ L) (y : ↥L) :
-    y ∈ Subgroup.normalizer ((B.subgroupOf L : Subgroup ↥L) : Set ↥L) ↔
-      (y : G) ∈ Subgroup.normalizer (B : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      exact (h ⟨g, hBL hg⟩).1 hg
-    · intro hg
-      have hgL : g ∈ L := by
-        have := L.mul_mem (L.mul_mem (L.inv_mem y.2) (hBL hg)) y.2
-        simpa [mul_assoc] using this
-      exact (h ⟨g, hgL⟩).2 hg
-  · intro h x
-    exact h (x : G)
-
-theorem mem_centerOf_subgroupOf_iff {L B : Subgroup G} (hBL : B ≤ L) (z : ↥L) :
-    z ∈ centerOf (B.subgroupOf L) ↔ (z : G) ∈ centerOf B := by
-  constructor
-  · rintro ⟨hz, hc⟩
-    refine ⟨hz, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.1 hc ⟨h, hBL hh⟩ hh)
-  · rintro ⟨hz, hc⟩
-    refine ⟨hz, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hc (h : G) hh)
 
 variable [Finite G]
 
@@ -82,7 +57,7 @@ theorem threeCLocConcl_of_hasC3Data {L S : Subgroup G} {X : Type} [Group X] (e :
     exact Subgroup.map_mono hF.le
   have hcardP : Nat.card P = 3 * Nat.card B := by
     rw [hP, Subgroup.card_map_of_injective L.subtype_injective, hF.card, hcardB]
-  have hSB := le_normalizer_inf hSN
+  have hSB := le_normalizer_inf_left hSN
   have hSP : S ≤ Subgroup.normalizer (P : Set G) := by
     intro s hs
     let ψ : MulAut ↥L := L.normalizerMonoidHom ⟨s, hSN hs⟩
@@ -111,34 +86,34 @@ theorem threeCLocConcl_of_hasC3Data {L S : Subgroup G} {X : Type} [Group X] (e :
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, (mem_normalizer_subgroupOf_iff hBL y).1 hy⟩
+      exact ⟨y.2, (kg7One_mem_normalizer_iff hBL y).1 hy⟩
     · intro hx
-      exact ⟨⟨x, hx.1⟩, (mem_normalizer_subgroupOf_iff hBL _).2 hx.2, rfl⟩
+      exact ⟨⟨x, hx.1⟩, (kg7One_mem_normalizer_iff hBL _).2 hx.2, rfl⟩
   have hbf : BlockFree P := hF.blockFree.map L.subtype L.subtype_injective
   refine ⟨?_, ?_, P, sMin_of_card_three hPL hBP hcardP hSP, ?_, ?_, ?_, hbf.charTwo,
     not_c126Third_of_not_hasChi0Block hS2 hSP hbf.not_hasChi0Block,
     oPrime_sup_eq (hS2.to_le inf_le_left) hBP hcardP⟩
   · rcases hF.norm with hN | ⟨hout, hZ⟩
     · intro x hx
-      have h1 := hN ((mem_normalizer_subgroupOf_iff hBL ⟨x, hx.1⟩).2 hx.2)
+      have h1 := hN ((kg7One_mem_normalizer_iff hBL ⟨x, hx.1⟩).2 hx.2)
       exact Subgroup.le_normalizer (show (x : G) ∈ S from h1.1)
     · exact normalizer_le_of_odd_out hS2 hSN hSyl hout hZ
   · intro x hx
-    have hxc := hF.cent ((mem_normalizer_subgroupOf_iff hBL ⟨x, hx.1⟩).2 hx.2)
+    have hxc := hF.cent ((kg7One_mem_normalizer_iff hBL ⟨x, hx.1⟩).2 hx.2)
     refine Subgroup.mem_centralizer_iff.2 fun z hz => ?_
-    have hzγ := (mem_centerOf_subgroupOf_iff hBL ⟨z, hBL hz.1⟩).2 hz
+    have hzγ := (S151S9U.mem_centerOf_subgroupOf hBL ⟨z, hBL hz.1⟩).2 hz
     exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.1 hxc _ hzγ)
   · intro h
     apply hF.not_centralizes
     intro q hq
     refine Subgroup.mem_centralizer_iff.2 fun z hz => ?_
-    have hzG := (mem_centerOf_subgroupOf_iff hBL z).1 hz
+    have hzG := (S151S9U.mem_centerOf_subgroupOf hBL z).1 hz
     have hqP : (q : G) ∈ P := ⟨q, hq, rfl⟩
     exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (h hqP).2 (z : G) hzG)
   · intro h
     apply hF.not_normal
     intro q hq
-    exact (mem_normalizer_subgroupOf_iff hBL q).2 (h ⟨q, hq, rfl⟩)
+    exact (kg7One_mem_normalizer_iff hBL q).2 (h ⟨q, hq, rfl⟩)
   · have h1 := B6.isMaxSubgroupIn_map_subtype hF.maximal
     rwa [Subgroup.map_sup, hnorm] at h1
 

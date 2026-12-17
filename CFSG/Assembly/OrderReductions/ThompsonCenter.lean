@@ -83,24 +83,6 @@ theorem thompson_map_eq {source target : Type*} [Group source] [Group target]
 instance thompson_characteristic (group : Type*) [Group group] : (thompson group).Characteristic :=
   CFSG.maxCardThompson_characteristic
 
-theorem center_map_eq {source target : Type*} [Group source] [Group target]
-    (equivalence : source ≃* target) :
-    (Subgroup.center source).map equivalence.toMonoidHom = Subgroup.center target := by
-  apply le_antisymm
-  · rintro element ⟨original, original_center, image_eq⟩
-    rw [← image_eq]
-    apply Subgroup.mem_center_iff.mpr
-    intro other
-    change other * equivalence original = equivalence original * other
-    have commutes := congrArg equivalence (Subgroup.mem_center_iff.mp original_center (equivalence.symm other))
-    simpa only [map_mul, equivalence.apply_symm_apply] using commutes
-  · intro element element_center
-    apply Subgroup.mem_map.mpr
-    refine ⟨equivalence.symm element, Subgroup.mem_center_iff.mpr ?_, equivalence.apply_symm_apply element⟩
-    intro other
-    apply equivalence.injective
-    simpa only [map_mul, equivalence.apply_symm_apply] using Subgroup.mem_center_iff.mp element_center (equivalence other)
-
 theorem thompsonCenter_map_eq {source target : Type*} [Group source] [Group target]
     (equivalence : source ≃* target) :
     (thompsonCenter source).map equivalence.toMonoidHom = thompsonCenter target :=
@@ -167,7 +149,7 @@ theorem thompsonCenter_mem_iff {group : Type*} [Group group] [Finite group] (ele
 
 theorem thompsonCenter_eq_intersection {group : Type*} [Group group] [Finite group] :
     thompsonCenter group = sInf {subgroup : Subgroup group | MaximumOrderAbelian group subgroup} := by
-  rw [thompsonCenter_eq_canonical, CFSG.orderZJ_eq_sInf, ← CFSG.setOf_isMaxCardAbelian_eq]
+  rw [thompsonCenter_eq_canonical, RankThree.PGroups.zj_center_intersection, ← CFSG.setOf_isMaxCardAbelian_eq]
 
 theorem thompsonCenter_le_overgroup_of_contains_maximum {group : Type*} [Group group] [Finite group]
     (overgroup maximum : Subgroup group) (contains : maximum ≤ overgroup)

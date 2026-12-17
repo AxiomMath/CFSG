@@ -146,7 +146,7 @@ theorem relWeight_iform_check : ∀ (b : Fin Tag.F4.rank) (l : Fin TwistTag.E6.t
 
 theorem iform_relWeight (b : Fin Tag.F4.rank) (v : Fin TwistTag.E6.tag.rank → ℤ) :
     iform (relWeight b) v = e6ToF4 v b := by
-  rw [F4Pilot.iform_eq_sum_mul_iform_single, e6ToF4_apply_eq_sum]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right, e6ToF4_apply_eq_sum]
   simp only [relWeight_iform_check, mul_ite, mul_one, mul_zero]
   rw [← Finset.sum_filter]
   refine Finset.sum_congr ?_ fun _ _ => rfl
@@ -281,11 +281,6 @@ theorem eq_mulSingle_three_of_mem_leviTupleSet {A : Subgroup Kˣ} {B : Fin Tag.F
     (hB : B ∈ F4Pilot.leviTupleSet A {0, 1, 2}) : B = Pi.mulSingle 3 (B 3) :=
   eq_mulSingle_of_forall_ne fun j hj => hB.1 j (by revert j; decide)
 
-theorem mulSingle_mem_leviTupleSet {A : Subgroup Kˣ} {I : Finset (Fin Tag.F4.rank)}
-    {b : Fin Tag.F4.rank} (hb : b ∉ I) {u : Kˣ} (hu : u ∈ A) :
-    Pi.mulSingle b u ∈ F4Pilot.leviTupleSet A I :=
-  F4Pilot.mulSingle_mem_leviTupleSet hb hu
-
 theorem relTorus_X_eq_thetaTorus {k : Type} [Field k] (ι : k →+* K) :
     relTorus K ι {1, 2, 3} = E6GraphLevi.thetaTorus ι := by
   ext g
@@ -298,7 +293,7 @@ theorem relTorus_X_eq_thetaTorus {k : Type} [Field k] (ι : k →+* K) :
     rfl
   · rintro ⟨c, rfl⟩
     refine ⟨Pi.mulSingle 0 (Units.map ι.toMonoidHom c),
-      mulSingle_mem_leviTupleSet (by decide) ⟨c, rfl⟩, ?_⟩
+      F4Pilot.mulSingle_mem_leviTupleSet (by decide) ⟨c, rfl⟩, ?_⟩
     rw [relTuple_mulSingle_zero]
     rfl
 
@@ -314,7 +309,7 @@ theorem relTorus_Y_eq_shortRootTorus {k : Type} [Field k] (ι : k →+* K) :
     rfl
   · rintro ⟨c, rfl⟩
     refine ⟨Pi.mulSingle 3 (Units.map ι.toMonoidHom c),
-      mulSingle_mem_leviTupleSet (by decide) ⟨c, rfl⟩, ?_⟩
+      F4Pilot.mulSingle_mem_leviTupleSet (by decide) ⟨c, rfl⟩, ?_⟩
     rw [relTuple_mulSingle_three]
     rfl
 
@@ -465,7 +460,7 @@ theorem map_conj_relWordXPrime_neighbourTorus_X (A : Subgroup Kˣ) :
     exact mem_xPrimeTorus.2 ⟨B 0, hB.2 0, rfl⟩
   · intro hg
     obtain ⟨c, hc, rfl⟩ := mem_xPrimeTorus.1 hg
-    exact ⟨_, rootDiagUnit_relTuple_mem_relLeviTorus (mulSingle_mem_leviTupleSet (by decide) hc),
+    exact ⟨_, rootDiagUnit_relTuple_mem_relLeviTorus (F4Pilot.mulSingle_mem_leviTupleSet (by decide) hc),
       relWordXPrime_conj_rootDiagUnit c⟩
 
 end XPrime

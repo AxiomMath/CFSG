@@ -11,7 +11,7 @@ open Matrix CFSG.RankThree.Classical CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis
   CFSG.RankThree.PartOne.KCSpComm CFSG.ComponentClassification.PresentationLocal
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (subfieldSpHom)
-open CFSG.Monster.Existence.Compat (statedScalars_eq_bot statedProjEquivOfBot)
+open CFSG.Monster.Existence.Compat (statedProjEquivOfBot)
 open scoped IsMulCommutative commutatorElement
 
 namespace CFSG.SignalizerFunctorTheorem.NonLocal
@@ -171,7 +171,7 @@ private theorem exists_order_three_pair_alt :
 private theorem spScalars_eq_bot {k : Type} [Field k] (hk : Nat.card k = 2) :
     spScalars 2 k = ⊥ := by
   have : Finite k := Nat.finite_of_card_ne_zero (by omega)
-  rw [spScalars, statedScalars_eq_bot hk, Subgroup.bot_subgroupOf]
+  rw [spScalars, LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hk, Subgroup.bot_subgroupOf]
 
 theorem proj_subfieldSpHom_injective {K : Type} [Field K] (k : Subfield K)
     (hk : Nat.card k = 2) : Function.Injective ((proj 2 K).comp (subfieldSpHom 2 k)) := by
@@ -182,7 +182,7 @@ theorem proj_subfieldSpHom_injective {K : Type} [Field K] (k : Subfield K)
 
 @[expose] noncomputable def spTwoTwoEquiv {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
     StatedSp 2 k ≃* sympFour :=
-  (statedProjEquivOfBot (StatedSp 2 k) (statedScalars_eq_bot hk)).symm.trans
+  (statedProjEquivOfBot (StatedSp 2 k) (LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hk)).symm.trans
     (statedProjEquivSympFour hk)
 
 theorem map_commutator_spTwoTwoEquiv {k : Type} [Field k] [Finite k]
@@ -217,13 +217,6 @@ theorem isSimpleGroup_range_commutator_sp_two_two {K : Type} [Field K] [Finite K
       ((subfieldSpHom 2 k).comp (commutator (StatedSp 2 k)).subtype)).range :=
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   (rangeCommutatorEquiv k hk).isSimpleGroup
-
-private theorem charP_two_of_card_two {k : Type} [Field k] (hk : Nat.card k = 2) : CharP k 2 := by
-  have : Finite k := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype k := Fintype.ofFinite k
-  have hk' : Fintype.card k = 2 := by rw [← Nat.card_eq_fintype_card]; exact hk
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime hk'
 
 theorem spEnd_mem_span_pair {r : ℕ} {K : Type} [Field K] (k : Subfield K) (x : StatedSp r K)
     (hx : ∀ n ∈ commutator (StatedSp r k), x * subfieldSpHom r k n = subfieldSpHom r k n * x)
@@ -290,7 +283,7 @@ theorem eq_one_of_commute_commutator_sp_two_two {K : Type} [Field K]
     (k : Subfield K) (hk : Nat.card k = 2) (x : StatedSp 2 K)
     (hx : ∀ n ∈ commutator (StatedSp 2 k), x * subfieldSpHom 2 k n = subfieldSpHom 2 k n * x) :
     proj 2 K x = 1 := by
-  have := charP_two_of_card_two hk
+  have := charP_two_of_card_two' hk
   let ι : ZMod 2 →+* k := ZMod.castHom (dvd_refl 2) k
   let κ : ZMod 2 →+* K := k.subtype.comp ι
   have hpair : ∀ w₁ w₂ : Fin 2 ⊕ Fin 2 → ZMod 2, spForm 2 (ZMod 2) w₁ w₂ = 1 →
@@ -327,7 +320,7 @@ theorem centralizer_commutator_sp_two_two {K : Type} [Field K] [Finite K]
       x * proj 2 K (subfieldSpHom 2 k n) = proj 2 K (subfieldSpHom 2 k n) * x) : x = 1 := by
   classical
   have hcharK : CharP K 2 :=
-    (RingHom.charP_iff k.subtype k.subtype.injective 2).mp (charP_two_of_card_two hk)
+    (RingHom.charP_iff k.subtype k.subtype.injective 2).mp (charP_two_of_card_two' hk)
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨n, -, hn⟩ := FiniteField.card K 2
   have hdvd : 2 ∣ Nat.card K := by
@@ -392,3 +385,33 @@ theorem sp_two_two_closing {K : Type} [Field K] [Finite K] (k : Subfield K)
     exact hfaith n n.2 h
 
 end CFSG.SignalizerFunctorTheorem.NonLocal
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K1419
+open CFSG.Open
+
+public theorem sbc_card_quot_center_a6 {R F : Type} [Group R] [Field F] [Finite F]
+    (hK2 : Nat.card F = 2) (e : ↥(commutator ↥(StatedSp 2 F)) ≃* R) :
+    Nat.card (R ⧸ Subgroup.center R) = 360 := by
+  let eR : R ≃* alternatingGroup (Fin 6) :=
+    e.symm.trans (CFSG.SignalizerFunctorTheorem.NonLocal.commutatorSpTwoEquiv hK2)
+  have hZ : Subgroup.center R = ⊥ := by
+    rw [eq_bot_iff]
+    intro z hz
+    have hz' : eR z ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
+      rw [Subgroup.mem_center_iff] at hz ⊢
+      intro a
+      obtain ⟨y, rfl⟩ := eR.surjective a
+      rw [← map_mul, ← map_mul, hz]
+    rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at hz'
+    rw [Subgroup.mem_bot]
+    exact eR.injective (by simpa using hz')
+  calc Nat.card (R ⧸ Subgroup.center R) = Nat.card (R ⧸ (⊥ : Subgroup R)) := by rw [hZ]
+    _ = Nat.card R := Nat.card_congr (QuotientGroup.quotientBot (G := R)).toEquiv
+    _ = Nat.card (alternatingGroup (Fin 6)) := Nat.card_congr eR.toEquiv
+    _ = 360 := by
+      rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
+      norm_num
+
+end CFSG.LocalAnalysis.GLTheoremA.K1419

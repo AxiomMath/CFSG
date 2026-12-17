@@ -34,17 +34,14 @@ theorem noOrder_mul_of_card_centralizer_lt {G : Type*} [Group G] [Finite G] {p m
 
 section Th
 
-theorem x31_facts : ∃ x : J, orderOf x = 31 ∧ Nat.card (Subgroup.centralizer ({x} : Set J)) ≤ 31 :=
-  Certificates.certificate17400
-
 theorem noOrder93_J : NoOrder 93 ↥CFSG.Sporadic.Th.J := by
-  obtain ⟨x, ho, hle⟩ := x31_facts
+  obtain ⟨x, ho, hle⟩ := Certificates.certificate17400
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   have : Fact (Nat.Prime 31) := ⟨by norm_num⟩
   have hfac : (Nat.card J).factorization 31 = 1 := by
     rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 31 ^ 1 * 2927288512512000 by norm_num,
-      CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair.factorization_pow_mul
+      factorization_pow_mul'
         (by norm_num) 1 _ (by norm_num)]
   exact noOrder_mul_of_card_centralizer_lt (m := 3) ho hfac (by norm_num) (by omega)
 

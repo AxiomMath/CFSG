@@ -7,6 +7,11 @@ import CFSG.Certificates.Kernel.LocalQTBaseWProved
 import CFSG.Certificates.Kernel.LocalQTLatKSound
 import all CFSG.Certificates.Kernel.LocalQTBaseProved
 import all CFSG.Certificates.Kernel.LocalQTFusionEnum
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 namespace CFSG.KC.LQT.FU
 
@@ -117,7 +122,7 @@ theorem wordAB_rep (hn : n ≤ 32) {a b : Nat} {ta tb : Array Nat} (ha : NodeRep
     · subst hx
       rw [ite_eq_left rfl]
       exact nodeRep_mul hn ha (wordAB_rep hn ha hb w)
-    · have hb0 : Nat.beq x 0 = false := Bool.eq_false_iff.2 fun e => hx (P.beq_iff.1 e)
+    · have hb0 : Nat.beq x 0 = false := Bool.eq_false_iff.2 fun e => hx (beq_eq_true.1 e)
       rw [ite_eq_right hx, hb0]
       exact nodeRep_mul hn hb (wordAB_rep hn ha hb w)
 
@@ -129,7 +134,7 @@ theorem gwsK_spec {L cs : List Nat} :
     cases gws with
     | nil =>
       change CFSG.KC.Ord.andB (Nat.beq (P.one n) g) (gwsK n L cs Gc []) = true at h
-      rw [P.andB_iff, P.beq_iff] at h
+      rw [P.andB_iff, beq_eq_true] at h
       cases j with
       | zero => exact h.1
       | succ j =>
@@ -137,7 +142,7 @@ theorem gwsK_spec {L cs : List Nat} :
         simpa using this
     | cons w gws =>
       change CFSG.KC.Ord.andB (Nat.beq (prodIdx n L cs w) g) (gwsK n L cs Gc gws) = true at h
-      rw [P.andB_iff, P.beq_iff] at h
+      rw [P.andB_iff, beq_eq_true] at h
       cases j with
       | zero => exact h.1
       | succ j =>
@@ -177,7 +182,7 @@ theorem evalIdx_spec (hn : n ≤ 32) {N g gi : Nat} {par cl : Array Nat} {Gc L c
 theorem conj_rep {zc gc gic : Nat} {zt gt git : Array Nat} (hz : NodeRep n zc zt)
     (hg' : NodeRep n gc gt) (hgi : NodeRep n gic git) {p : Nat} (hp : p < n) :
     conjImg zt gt git p = P.img (P.mul n gic (P.mul n zc gc)) p := by
-  rw [conjImg, img_mul hp, img_mul hp, hg'.2.2 p hp, hz.2.2 _ (nodeRep_lt hg' p hp),
+  rw [conjImg, Syl.Pf24.img_mulS hp, Syl.Pf24.img_mulS hp, hg'.2.2 p hp, hz.2.2 _ (nodeRep_lt hg' p hp),
     hgi.2.2 _ (nodeRep_lt hz _ (nodeRep_lt hg' p hp))]
 
 end CFSG.KC.LQT.FU
@@ -188,7 +193,7 @@ namespace CFSG.KC.LQT.BC
 
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2 CFSG.KC.LQT.BC.Pf
 open CFSG.KC.LQT.FU
-open CFSG.KC.LQT.BW.Pf (andB_eq allA_eq allBs_cons allBs_nil lenA_eq getK_eq getD_mem)
+open CFSG.KC.LQT.BW.Pf (allA_eq allBs_cons allBs_nil lenA_eq getK_eq)
 
 theorem fusion_sound {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : List (Nat × Nat))
     (qp : List (Nat × Nat)) (L : List Nat) (zi : Nat) (wits : List (List Nat × List Nat × Nat))
@@ -204,26 +209,26 @@ theorem fusion_sound {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : List (
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.2
       zi wits gws = true := by
   have h32 : n ≤ 32 := by omega
-  rw [fusionK, andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true,
+  rw [fusionK, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at h
   obtain ⟨hta, htb, hso, hR⟩ := h
   obtain ⟨hlen, hrep⟩ := slpK_rep h32 hta htb hso
   have hra := nodeRep_codeL h32 hta
   have hrb := nodeRep_codeL h32 htb
   generalize slpTabsA ta.toArray tb.toArray prog = T at hlen hrep ⊢
-  rw [P.letB_eq, P.letB_eq] at hR
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at hR
   generalize slpK n (codeL ta) (codeL tb) prog = R at hlen hrep hR
   rw [fusionR, P.andB_iff] at hR
   obtain ⟨hqp, hQ⟩ := hR
-  rw [fusionQ, P.andB_iff, P.andB_iff, P.andB_iff, P.letB_eq] at hQ
-  simp only [LK.recMap] at hQ
+  rw [fusionQ, P.andB_iff, P.andB_iff, P.andB_iff, Misc.E6Std.letB_eq'] at hQ
+  simp only [listRec_map] at hQ
   obtain ⟨hfu, hord, hzlt, hrest⟩ := hQ
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hrest
   obtain ⟨hz1, hz2, hz3, hz4, hz5, hz6⟩ := hrest
   rw [allA_eq, List.all_eq_true] at hqp
   have hq1 : ∀ p ∈ qp, p.1 < T.size := fun p hp => by
     have := hqp p hp
-    rwa [P.blt_iff, hlen] at this
+    rwa [blt_eq_true, hlen] at this
   generalize hzdef : S.getK L zi = z at hz1 hz2 hz3 hz4 hz5
   have hzL : L.getD zi 0 = z := by rw [← getK_eq]; exact hzdef
   let Gp : List (Nat × Array Nat) := qp.map fun p => (nodeK R p.1, T[p.1]!)
@@ -278,10 +283,10 @@ theorem fusion_sound {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : List (
         P.mul n ((qp.map fun p => nodeK R p.1).getD j 0) (L.getD 0 0) := h2
     rw [h2', hzero, mul_one' h32 (hgc j hj)]
   have hzN : zi < L.length := by
-    have := P.blt_iff.1 hzlt
+    have := blt_eq_true.1 hzlt
     rwa [lenA_eq] at this
   have hGcmem : ∀ j < qp.length, (qp.map fun p => nodeK R p.1).getD j 0 ∈
-      qp.map fun p => nodeK R p.1 := fun j hj => getD_mem (by simpa using hj)
+      qp.map fun p => nodeK R p.1 := fun j hj => q125m_mem_getD (by simpa using hj)
   have hG2 : ∀ s ∈ qp.map fun p => T[p.1]!, ∀ q < n, img s q < n := by
     rw [← hGp2]
     exact hG
@@ -289,7 +294,7 @@ theorem fusion_sound {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : List (
   have hwlt : ∀ wit ∈ wits, wit.2.2 < L.length := by
     intro wit hwit
     have h5 := hz5 wit hwit
-    rw [witK, P.letB_eq, P.letB_eq, P.andB_iff, P.andB_iff, P.blt_iff] at h5
+    rw [witK, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', P.andB_iff, P.andB_iff, blt_eq_true] at h5
     have := h5.1
     rwa [lenA_eq] at this
   simp only [FusionCert.fusionCheck, List.length_map, hsz, Bool.and_eq_true, decide_eq_true_eq,
@@ -298,19 +303,19 @@ theorem fusion_sound {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : List (
   refine ⟨⟨⟨⟨⟨⟨hzN, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rintro rfl
     have hz : z = P.one n := by rw [← hzL, hzero]
-    rw [P.notB_iff, P.beq_iff] at hz1
+    rw [P.notB_iff, beq_eq_true] at hz1
     exact hz1 hz
   · obtain ⟨h1, h2⟩ := hmul zi zi hzN hzN
     apply hinj _ h1 0 hcay.pos
     rw [h2, hzL, hzero]
-    exact P.beq_iff.1 hz2
+    exact beq_eq_true.1 hz2
   · intro j hj
     obtain ⟨hc1, hc2⟩ := hcl0 j hj
     obtain ⟨h1, h2⟩ := hmul cl[j]! zi hc1 hzN
     obtain ⟨h3, h4⟩ := hmul zi cl[j]! hzN hc1
     apply hinj _ h1 _ h3
     rw [h2, h4, hc2, hzL]
-    exact P.beq_iff.1 ((P.allL_iff _ _).1 hz3 _ (hGcmem j hj))
+    exact beq_eq_true.1 ((P.allL_iff _ _).1 hz3 _ (hGcmem j hj))
   · intro i hi
     by_cases hall : ((List.range qp.length).all fun j =>
         RankCert.mulIdx qp.length qp.length par cl L.length cl[j]! i ==
@@ -330,9 +335,9 @@ theorem fusion_sound {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : List (
         obtain ⟨h1, h2⟩ := hmul cl[j]! i hc1 hi
         obtain ⟨h3, h4⟩ := hmul i cl[j]! hi hc1
         rw [← hc2, ← h2, ← h4, this]
-      have h4 := (P.allL_iff _ _).1 hz4 (L.getD i 0) (getD_mem hi)
-      have h5 := P.impB_iff.1 h4 ((P.allL_iff _ _).2 fun y hy => P.beq_iff.2 (hcomm y hy))
-      rw [P.orB_iff, P.beq_iff, P.beq_iff] at h5
+      have h4 := (P.allL_iff _ _).1 hz4 (L.getD i 0) (q125m_mem_getD hi)
+      have h5 := P.impB_iff.1 h4 ((P.allL_iff _ _).2 fun y hy => beq_eq_true.2 (hcomm y hy))
+      rw [P.orB_iff, beq_eq_true, beq_eq_true] at h5
       rcases h5 with h5 | h5
       · exact Or.inl (Or.inr (hinj i hi 0 hcay.pos (by rw [hzero]; exact h5)))
       · exact Or.inr (hinj i hi zi hzN (by rw [hzL]; exact h5))
@@ -340,7 +345,7 @@ theorem fusion_sound {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : List (
   · intro wit hwit
     have hc' := hwlt wit hwit
     have hwk := hz5 wit hwit
-    rw [witK, P.letB_eq, P.letB_eq, P.andB_iff, P.andB_iff, P.blt_iff, P.beq_iff, P.beq_iff]
+    rw [witK, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', P.andB_iff, P.andB_iff, blt_eq_true, beq_eq_true, beq_eq_true]
       at hwk
     obtain ⟨-, hinv, hconj⟩ := hwk
     have hzt : NodeRep n z

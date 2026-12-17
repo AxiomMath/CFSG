@@ -5,6 +5,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Zero
 import CFSG.Quasithin.Background.B6Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -111,7 +112,7 @@ theorem k105In_top_of_thompson {T : Subgroup X} (hT : IsSylowTwoOf T ⊤) {z : X
   let T' : Sylow 2 ↥R := hS'2.toSylow hS'idx
   have hchar : CFSG.IsCharacteristicP 2 ↥R :=
     CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot ↥R 2 hcore
-      CFSG.HardMathSupport.Solomon.Coordinator.I28_8.layer_eq_bot_of_solvable'
+      WholeGroup.layer_eq_bot_of_isSolvable
   have hF := (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥R 2).1 hchar
   obtain ⟨-, -, -, -, -, -, hNC, -⟩ :=
     CFSG.Quasithin.H13.NQTerm.solvable_characteristic_two_three_free_thompson_factorization

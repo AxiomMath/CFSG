@@ -19,7 +19,7 @@ theorem solvable_normal_eq_bot_imageClass (hC : HypothesisC D) :
     ∀ N : Subgroup (↥(Halpha D hC.alpha) ⧸ CFSG.solvableRadical ↥(Halpha D hC.alpha)),
       N.Normal → Group.IsSolvable N → N = ⊥ := fun _ hN hs =>
   le_bot_iff.mp ((solvableRadical_quotient_H hC) ▸
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical hN hs)
+    Timmesfeld.Bridge.le_solvableRadical' hN hs)
 
 theorem threeTransp_imageClass_of_connected
     (hC : HypothesisC D)

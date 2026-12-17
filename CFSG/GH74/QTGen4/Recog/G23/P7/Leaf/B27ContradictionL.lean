@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionD
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,7 +23,7 @@ theorem B_eq_sup [Finite G] (B W₁ : Subgroup G) (hB : Nat.card ↥B = 9) (hW :
   have hzc : Nat.card ↥(Subgroup.zpowers σ) = 3 := by
     rw [Nat.card_zpowers, hord]
   have hnorm : Subgroup.zpowers σ ≤ Subgroup.normalizer (W₁ : Set G) := by
-    refine Subgroup.zpowers_le.mpr (mem_normalizer_of_conj_le (fun w hw => ?_))
+    refine Subgroup.zpowers_le.mpr (od_mem_normalizer_of_conj_subset (fun w hw => ?_))
     have h : σ * w * σ⁻¹ = w := by
       rw [hcomm σ hσB w (hWB hw), mul_inv_cancel_right]
     rw [h]
@@ -39,7 +41,7 @@ theorem B_eq_sup [Finite G] (B W₁ : Subgroup G) (hB : Nat.card ↥B = 9) (hW :
         rw [heq]
         exact Subgroup.mem_zpowers σ
       exact hσW hmem.2
-  have hprod := card_sup_mul_card_inf (Subgroup.zpowers σ) W₁ hnorm
+  have hprod := card_sup_mul_card_inf_of_normalizing (Subgroup.zpowers σ) W₁ hnorm
   rw [hinf, Subgroup.card_bot, hzc, hW] at hprod
   have hle : Subgroup.zpowers σ ⊔ W₁ ≤ B := sup_le (Subgroup.zpowers_le.mpr hσB) hWB
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hB]; omega)
@@ -84,7 +86,7 @@ theorem closing_contradiction [Finite G] {H H₁ H₂ Pb : Subgroup G} {e : Fin 
   have hKC : Subgroup.zpowers σ ⊔ Q ≤ Subgroup.centralizer (B : Set G) :=
     sup_le hσC (fun x hx => hQC x hx)
   have hnormQ : Subgroup.zpowers σ ≤ Subgroup.normalizer (Q : Set G) := by
-    refine Subgroup.zpowers_le.mpr (mem_normalizer_of_conj_le (fun x hx => ?_))
+    refine Subgroup.zpowers_le.mpr (od_mem_normalizer_of_conj_subset (fun x hx => ?_))
     have h : σ * x * σ⁻¹ = x := by
       rw [(hQ x hx).2, mul_inv_cancel_right]
     rw [h]
@@ -104,7 +106,7 @@ theorem closing_contradiction [Finite G] {H H₁ H₂ Pb : Subgroup G} {e : Fin 
         rw [heq]
         exact Subgroup.mem_zpowers σ
       exact hσMf (hQ σ hmem.2).1
-  have hprodK := card_sup_mul_card_inf (Subgroup.zpowers σ) Q hnormQ
+  have hprodK := card_sup_mul_card_inf_of_normalizing (Subgroup.zpowers σ) Q hnormQ
   rw [hinf, Subgroup.card_bot, hzc] at hprodK
   have hK : ∀ y ∈ Subgroup.zpowers σ ⊔ Q, ∀ b ∈ B, y * b = b * y := by
     intro y hy b hb

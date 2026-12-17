@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRBridge
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,54 +56,6 @@ theorem relIndex_barM_eq {M A B : Subgroup G} (hAB : A ≤ B) (hBM : B ≤ M)
   rw [Subgroup.relIndex_map_map, sup_eq_left.mpr hker, sup_eq_left.mpr hker',
     Subgroup.relIndex_subgroupOf hBM]
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normal' {G : Type*} [Group G] (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer' {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal' (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
-theorem relIndex_sup_eq {J T : Subgroup G} (hN : T ≤ Subgroup.normalizer (J : Set G)) :
-    T.relIndex (J ⊔ T) = (J ⊓ T).relIndex J := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer' hN
-  have h2 := Subgroup.relIndex_mul_card (H := T) (K := J ⊔ T)
-  have h3 := Subgroup.relIndex_mul_card (H := J ⊓ T) (K := J)
-  rw [inf_eq_left.mpr (le_sup_right : T ≤ J ⊔ T)] at h2
-  rw [inf_eq_left.mpr (inf_le_left : J ⊓ T ≤ J)] at h3
-  have hpos1 : 0 < Nat.card T := Nat.card_pos
-  have hpos2 : 0 < Nat.card ↥(J ⊓ T) := Nat.card_pos
-  have : T.relIndex (J ⊔ T) * (Nat.card T * Nat.card ↥(J ⊓ T)) =
-      (J ⊓ T).relIndex J * (Nat.card T * Nat.card ↥(J ⊓ T)) := by
-    calc T.relIndex (J ⊔ T) * (Nat.card T * Nat.card ↥(J ⊓ T))
-        = (T.relIndex (J ⊔ T) * Nat.card T) * Nat.card ↥(J ⊓ T) := by ring
-      _ = Nat.card ↥(J ⊔ T) * Nat.card ↥(J ⊓ T) := by rw [h2]
-      _ = Nat.card ↥J * Nat.card ↥T := h1
-      _ = ((J ⊓ T).relIndex J * Nat.card ↥(J ⊓ T)) * Nat.card ↥T := by rw [h3]
-      _ = (J ⊓ T).relIndex J * (Nat.card T * Nat.card ↥(J ⊓ T)) := by ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hpos1 hpos2) this
-
 theorem isSylowTwoOf_trX {M S L₁ L₂ T : Subgroup G} (h₁ : IsWeakSBlock M S L₁)
     (h₂ : IsWeakSBlock M S L₂) (hne : barM M L₁ ≠ barM M L₂) (hT2 : IsPGroup 2 T)
     (hN : ∀ t ∈ T, ∀ j ∈ trJ M L₁ L₂, t * j * t⁻¹ ∈ trJ M L₁ L₂)
@@ -144,28 +97,12 @@ theorem isSylowTwoOf_trX {M S L₁ L₂ T : Subgroup G} (h₁ : IsWeakSBlock M S
   have h4 : (trJ M L₁ L₂ ⊓ T).relIndex (trJ M L₁ L₂) ∣ U₀.relIndex (trJ M L₁ L₂) :=
     Subgroup.relIndex_dvd_of_le_left _ (le_inf hU₀J hU₀T)
   show ¬ 2 ∣ T.relIndex (trX M L₁ L₂ T)
-  rw [trX, relIndex_sup_eq hle]
+  rw [trX, burnsideF429_relIndex_sup hle]
   intro hd
   have h5 := hd.trans (h4.trans (h1 ▸ h2))
   rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h5 with h | h
   · exact hP₁.2.2 h
   · exact hP₂.2.2 h
-
-omit [Finite G] in
-theorem isSylowTwoOf_map_hom' {K : Type*} [Group K] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* K) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
 
 theorem isSylowTwoOf_barM_inf_of_sylow_le {M H L T : Subgroup G}
     (hw : IsWeakSBlock M (pCoreOf 2 H) L) (hT : IsSylowTwoOf T (H ⊓ M))
@@ -178,9 +115,9 @@ theorem isSylowTwoOf_barM_inf_of_sylow_le {M H L T : Subgroup G}
   have hKM : K ≤ M := inf_le_right
   have hDM : D ≤ M := inf_le_right.trans hKM
   have hsub : (D.subgroupOf K).IsSubnormal := by
-    have := isSubnormal_inf' hw.subnormal K
+    have := ComponentClassification.GSThmB.Eight2.Three.open_inf hw.subnormal K
     rw [inf_eq_right.mpr hKM] at this
-    exact isSubnormal_subgroupOf' this
+    exact ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf this
   have hSyl := CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal hT
     (inf_le_right : D ≤ K) hsub
   have hTD : T ⊓ D = T ⊓ L := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G93ApplyRestrict
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -36,7 +38,7 @@ theorem id_add_eq_sub {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (f : M �
     LinearMap.id + f = f - LinearMap.id := by
   ext x
   simp only [LinearMap.add_apply, LinearMap.id_apply, LinearMap.sub_apply]
-  rw [add_comm, sub_eq_add_neg, CFSG.ComponentClassification.OutcomeLocal.zmod2_neg]
+  rw [add_comm, sub_eq_add_neg, neg_eq_self']
 
 theorem coe_symm_generalLinearEquiv (g : ↥J ≃ₗ[ZMod 2] ↥J) (x : ↥J) :
     ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) ↥J).symm g :
@@ -82,7 +84,7 @@ theorem restrictG_gen (hJ : IsIrr K J)
           rintro _ ⟨x, rfl⟩
           simp only [LinearMap.add_apply, LinearMap.id_apply, Units.val_one, one_apply_eq_self,
             Submodule.mem_bot]
-          exact CFSG.ComponentClassification.OutcomeLocal.zmod2_add_self x
+          exact f2_add_self x
         rw [h0] at hcs
         rw [← hcs, finrank_bot] at hfr
         omega

@@ -386,17 +386,17 @@ section Cert
 
 
 theorem octCheck_true : Native.octCheck () = true := by
-  have h : Native.listChecks () = true := Certificates.certificate89011
+  have h : Native.listChecks () = true := CertificateChecks.Batch89011.check_holds
   simp only [Native.listChecks, Bool.and_eq_true] at h
   exact h.1.1
 
 theorem trioCheck_true : Native.trioCheck () = true := by
-  have h : Native.listChecks () = true := Certificates.certificate89011
+  have h : Native.listChecks () = true := CertificateChecks.Batch89011.check_holds
   simp only [Native.listChecks, Bool.and_eq_true] at h
   exact h.1.2
 
 theorem sextCheck_true : Native.sextCheck () = true := by
-  have h : Native.listChecks () = true := Certificates.certificate89011
+  have h : Native.listChecks () = true := CertificateChecks.Batch89011.check_holds
   simp only [Native.listChecks, Bool.and_eq_true] at h
   exact h.2
 

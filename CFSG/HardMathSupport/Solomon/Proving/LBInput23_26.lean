@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28b
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55
 public import CFSG.Quasithin.H13.A5W1620Tc
 public import CFSG.HardMathSupport.Solomon.Proving.SU3CentreScalars
+import CFSG.Shared.LieType.Universal.Unitary.Model
 
 public section
 
@@ -18,7 +19,7 @@ def slQuotEquivProj (K : Type) [Field K] :
 
 def suQuotEquivProj {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) :
     (↥(StatedSU 3 q K) ⧸ Subgroup.center ↥(StatedSU 3 q K)) ≃* StatedProj (StatedSU 3 q K) :=
-  QuotientGroup.quotientMulEquivOfEq (center_statedSU_three_eq_scalars hK)
+  QuotientGroup.quotientMulEquivOfEq (ASVolI.burnsideTA12_center_statedSU_eq hK)
 
 theorem isLThreeEpsOrON_of_localBalance {X : Type*} [Group X]
     (h : LocalBalance.IsLThreeEpsOrON X) :

@@ -36,7 +36,7 @@ theorem conjClosure_le_sup_of_img_eq (c : Cfg1620 M V₀ V U S R H g B)
   have hCHnormH : H ≤ Subgroup.normalizer (CH : Set G) := by
     intro x hx
     rw [hCH]
-    exact mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer hx)
+    exact mem_N_CLE (Subgroup.le_normalizer hx)
       (le_normalizer_conjClosure (U ⊔ V₀) H hx)
   have hLN : L ≤ Subgroup.normalizer (CH : Set G) := hLH.trans hCHnormH
   intro k hk

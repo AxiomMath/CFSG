@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.A6S13816a
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -31,7 +32,7 @@ theorem oTwoRes_solvRad_cases (h139 : Stmt13_3_9) (h1334 : Stmt13_3_4) (h13 : Le
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_solvRad H)
   have hRM : R ≤ M := by
     have hsol : Group.IsSolvable ↥(R ⊔ (S.L1 ⊔ T)) :=
-      C126.isSolvable_sup_of_le_normalizer' (hLT.trans hHR) (solvRad_isSolvable H)
+      RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer (hLT.trans hHR) (solvRad_isSolvable H)
         (S.isSolvable_L1T h1334 hS)
     have hle : R ⊔ (S.L1 ⊔ T) ≤ S.G1 := sup_le ((solvRad_le H).trans hH.2.1) (hLT.trans hH.2.1)
     exact le_sup_left.trans (h13 G T L V S hS _ le_sup_right hle hsol)

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma315
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,11 +58,11 @@ theorem exists_normalizer_conj_of_weaklyClosed {S Z : Subgroup G} (hS : IsSylowO
       _ = h⁻¹ * (z * (h * x * h⁻¹)) * h := by rw [h1]
       _ = y * x := by rw [hydef]; group
   have hZh2 : IsPGroup 2 (rightConjugate Z h) := hZ2.map _
-  obtain ⟨Q, hQ, hZQ⟩ := exists_isSylowOf_le hZC hZ2
-  obtain ⟨Q', hQ', hZQ'⟩ := exists_isSylowOf_le hZhC hZh2
+  obtain ⟨Q, hQ, hZQ⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hZC hZ2
+  obtain ⟨Q', hQ', hZQ'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hZhC hZh2
   obtain ⟨c, hc, hQc⟩ := exists_conj_of_isSylowOf hQ hQ'
   have hQ2 : IsPGroup 2 Q := IsPGroup.of_card (isSylowOf_iff_card.mp hQ).2
-  obtain ⟨S', hS'', hQS'⟩ := exists_isSylowOf_le (le_top : Q ≤ ⊤) hQ2
+  obtain ⟨S', hS'', hQS'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (le_top : Q ≤ ⊤) hQ2
   obtain ⟨d, -, hS'd⟩ := exists_conj_of_isSylowOf hS hS''
   have hcy : c * y * c⁻¹ = y := by
     have h1 := mem_centralizer_iff.mp hc y (Set.mem_singleton y)
@@ -93,28 +99,6 @@ theorem exists_normalizer_conj_of_weaklyClosed {S Z : Subgroup G} (hS : IsSylowO
   refine ⟨h * c⁻¹, hn, ?_⟩
   calc (h * c⁻¹)⁻¹ * z * (h * c⁻¹) = c * y * c⁻¹ := by rw [hydef]; group
     _ = y := hcy
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {H L : Subgroup G} (hHL : ∀ h ∈ H, ∀ l ∈ L, h * l = l * h) {x : G}
-    (hx : x ∈ H ⊔ L) : ∃ h ∈ H, ∃ l ∈ L, x = h * l := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ l ∈ L, x = h * l}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, l₁, hl₁, rfl⟩ ⟨h₂, hh₂, l₂, hl₂, rfl⟩
-        refine ⟨h₁ * h₂, mul_mem hh₁ hh₂, l₁ * l₂, mul_mem hl₁ hl₂, ?_⟩
-        calc h₁ * l₁ * (h₂ * l₂) = h₁ * (l₁ * h₂) * l₂ := by group
-          _ = h₁ * (h₂ * l₁) * l₂ := by rw [hHL h₂ hh₂ l₁ hl₁]
-          _ = h₁ * h₂ * (l₁ * l₂) := by group
-      inv_mem' := by
-        rintro _ ⟨h, hh, l, hl, rfl⟩
-        refine ⟨h⁻¹, inv_mem hh, l⁻¹, inv_mem hl, ?_⟩
-        rw [mul_inv_rev]
-        have e := hHL h⁻¹ (inv_mem hh) l⁻¹ (inv_mem hl)
-        exact e.symm }
-  have hle : H ⊔ L ≤ P := sup_le (fun h hh => ⟨h, hh, 1, one_mem _, by simp⟩)
-    (fun l hl => ⟨1, one_mem _, l, hl, by simp⟩)
-  exact hle hx
 
 namespace MinCounter
 
@@ -155,7 +139,7 @@ theorem inf_le_oddCoreIn (hM : MinCounter Ω) (hI : Sec3Inputs) {X : Subgroup G}
     have htXO : (t : G) ∈ X ⊔ oddCoreIn A := by
       have e : (t : G) = (a : G) * ((a : G)⁻¹ * t) := by group
       rw [e]
-      exact mul_mem (mem_sup_left (mem_inf.mp (mem_subgroupOf.mp haXA)).1) (mem_sup_right hO)
+      exact mul_mem (Subgroup.mem_sup_left (mem_inf.mp (mem_subgroupOf.mp haXA)).1) (Subgroup.mem_sup_right hO)
     obtain ⟨k, hk⟩ := hTY2 ⟨t, mem_subgroupOf.mp htT⟩
     have hk' : (t : G) ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
     have htX : (t : G) ∈ X :=
@@ -196,7 +180,7 @@ theorem inf_le_oddCoreIn (hM : MinCounter Ω) (hI : Sec3Inputs) {X : Subgroup G}
           (even_iff_two_dvd.mp he)).ne'
       · exact Nat.odd_iff.mp ho)
   have hNbot : N ≤ CFSG.oddCore (BarGroup A) := le_sSup ⟨hNn, hNodd⟩
-  rw [oddCore_quotient_oddCore, le_bot_iff, hNdef, bar, Subgroup.map_eq_bot_iff, ker_barMk] at hNbot
+  rw [ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot, le_bot_iff, hNdef, bar, Subgroup.map_eq_bot_iff, ker_barMk] at hNbot
   intro x hx
   exact ⟨⟨x, (mem_inf.mp hx).2⟩, hNbot (mem_subgroupOf.mpr hx), rfl⟩
 
@@ -267,8 +251,8 @@ theorem normalClosure_eq_top (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI
     rw [← hΩ.perfect K hc.mem]
     refine (closure_le _).mpr fun x hx => ?_
     obtain ⟨hxK, i, hxi⟩ := hx
-    obtain ⟨S', hS', hxS'⟩ := exists_isSylowOf_le ((zpowers_le).mpr hxK)
-      (isPGroup_zpowers_of_two_element hxi)
+    obtain ⟨S', hS', hxS'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge ((zpowers_le).mpr hxK)
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxi)
     obtain ⟨k, -, hk⟩ := exists_conj_of_isSylowOf hc.sylowR hS'
     have hx' : x ∈ rightConjugate R k := hk ▸ hxS' (mem_zpowers x)
     rw [mem_rightConjugate_iff] at hx'
@@ -289,7 +273,7 @@ theorem exists_omega1_conj (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI :
   have hΩK := hM.lemma312 hI.h22 hI.hB hc.mem
   have hJ : J ∈ Set.range (rightConjugate K) := hΩK ▸ hc.J_mem
   obtain ⟨g, hg⟩ := hJ
-  have hRg : IsSylowOf 2 (rightConjugate R g) J := hg ▸ isSylowOf_rightConjugate hc.sylowR g
+  have hRg : IsSylowOf 2 (rightConjugate R g) J := hg ▸ RankTwoSporadic.J2End.isSylowOf_conj hc.sylowR g
   obtain ⟨j, -, hj⟩ := exists_conj_of_isSylowOf hRg hc.sylowT
   refine ⟨g * j, ?_⟩
   rw [rightConjugate_omega1, ← rightConjugate_mul, ← hj]
@@ -301,7 +285,7 @@ theorem omega1_conj_le (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : Sec
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hΩ := hM.setting
   have hUh : rightConjugate (omega1 U) h ≤ S := (map_mono hUZ).trans hZh
-  obtain ⟨E, hEU, hE, hE4⟩ := exists_fourGroup_le (hΩ.rank M hM' U hU).1
+  obtain ⟨E, hEU, hE, hE4⟩ := AS76b.exists_elemAbelian_four (hΩ.rank M hM' U hU).1
   have hEo : E ≤ omega1 U := fun e he => mem_omega1_of_sq (hEU he) (hE.2 e he)
   have hEh : rightConjugate E h ≤ S ⊓ rightConjugate M h :=
     le_inf ((map_mono hEo).trans hUh) (map_mono (hEU.trans hU.le))
@@ -336,7 +320,7 @@ theorem pure_of_conj (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : Sec3I
       have h1 : (⟨a, ha⟩ : ↥(omega1 R ⊔ omega1 T)) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ :=
         hZab.1.is_comm.comm _ _
       simpa using congrArg Subtype.val h1
-  have hxZ : x ∈ omega1 R ⊔ omega1 T := hx.elim (fun h => mem_sup_left h) (fun h => mem_sup_right h)
+  have hxZ : x ∈ omega1 R ⊔ omega1 T := hx.elim (fun h => Subgroup.mem_sup_left h) (fun h => Subgroup.mem_sup_right h)
   obtain ⟨n, hn, hnx⟩ := exists_normalizer_conj_of_weaklyClosed hc.sylowS hc.Z_le hZcomm
     (fun g hg => hc.weaklyClosed hM hI hg) hxZ hxh
   have hZn : rightConjugate (omega1 R ⊔ omega1 T) n ≤ S := by
@@ -366,7 +350,7 @@ theorem eq_one_of_central (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : 
     rw [hRT, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
     exact h
   have hZ2 := (hc.isElemAbelian_Z hM hI).2
-  obtain ⟨r, hr, t, ht, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨r, hr, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun a ha b hb => hRTc a ((omega1_le R) ha) b ((omega1_le T) hb)) hx
   have hrR := omega1_le R hr
   have htT := omega1_le T ht
@@ -404,7 +388,7 @@ theorem eq_one_of_central (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : 
         (barMk A a * barMk A t' * (barMk A a)⁻¹) * barMk A a := by group
       _ = barMk A t' * barMk A a := by rw [← hu1]
   have ht1 := hM.eq_one_of_mem_bar_center hI hc.mem hc.adjKJ hc.sylowT (barMk_mem_bar htT) htc
-  have ht2 : t' ^ (2 ^ 1) = 1 := Subtype.ext (by simpa [t'] using hZ2 t (mem_sup_right ht))
+  have ht2 : t' ^ (2 ^ 1) = 1 := Subtype.ext (by simpa [t'] using hZ2 t (Subgroup.mem_sup_right ht))
   have ht'1 := eq_one_of_two_element_of_ker (barMk A) (odd_card_ker_barMk A) ht2 ht1
   have htone : t = 1 := by simpa [t'] using congrArg Subtype.val ht'1
   rw [htone, mul_one] at hcen ⊢
@@ -417,7 +401,7 @@ theorem eq_one_of_central (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : 
   have hodd := (hΩ.twoPart K hc.mem J hc.J_mem (Ne.symm hc.adjKJ.2.1)).2
   have hrKJ : r ∈ K ⊓ J := mem_inf.mpr ⟨hrK, hrJ⟩
   have h1 : orderOf (⟨r, hrKJ⟩ : ↥(K ⊓ J)) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hZ2 r (mem_sup_left hr)))
+    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hZ2 r (Subgroup.mem_sup_left hr)))
   have h2 : orderOf (⟨r, hrKJ⟩ : ↥(K ⊓ J)) ∣ Nat.card ↥(K ⊓ J) := orderOf_dvd_natCard _
   have h3 : orderOf (⟨r, hrKJ⟩ : ↥(K ⊓ J)) = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h

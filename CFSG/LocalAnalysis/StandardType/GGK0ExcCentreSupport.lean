@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGK0ExcCentreOrbitCount
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -22,10 +23,6 @@ private lemma lk0xpa4p_pow_length (a : List ℕ) (k : ℕ) :
   | zero => simp [lk0xpa4p_pow, k0pId]
   | succ k ih => rw [lk0xpa4p_pow_succ, k0pMul, List.length_map, ih]
 
-private lemma lk0xpa4p_getD_range {n i : ℕ} (hi : i < n) : (List.range n).getD i 0 = i := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_range hi]
-  rfl
-
 private lemma lk0xpa4p_getD_map (a b : List ℕ) {i : ℕ} (hi : i < b.length) :
     (b.map (fun j => a.getD j 0)).getD i 0 = a.getD (b.getD i 0) 0 := by
   induction b generalizing i with
@@ -36,11 +33,6 @@ private lemma lk0xpa4p_getD_map (a b : List ℕ) {i : ℕ} (hi : i < b.length) :
       | succ i =>
           rw [List.map_cons, List.getD_cons_succ, List.getD_cons_succ]
           exact ih (by simpa using hi)
-
-private lemma lk0xpa4p_getD_mem {l : List ℕ} {i : ℕ} (hi : i < l.length) :
-    l.getD i 0 ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
-  exact List.getElem_mem ..
 
 private lemma lk0xpa4p_getD_set_self {l : List ℕ} {i v : ℕ} (h : i < l.length) :
     (l.set i v).getD i 0 = v := by
@@ -145,14 +137,6 @@ private lemma lk0xpa4p_k0RepsAux_mem {stab : List (List ℕ)} {base : List ℕ} 
             · rcases List.mem_append.mp hacc with hacc | hrho
               · exact Or.inr hacc
               · exact Or.inl ⟨a, List.mem_cons_self, by simpa using hrho⟩
-
-private lemma lk0xpa4p_k0Reps_mem {stab : List (List ℕ)} {base r : List ℕ}
-    (h : r ∈ k0Reps stab base) : ∃ a ∈ stab, r = k0pMul a base := by
-  have h' := lk0xpa4p_k0RepsAux_mem (stab := stab) (base := base) (fuel := stab.length + 1)
-    (as := stab) (seenF := []) (acc := []) (by simpa [k0Reps] using h)
-  rcases h' with ⟨a, ha, hr⟩ | hempty
-  · exact ⟨a, ha, hr⟩
-  · simp at hempty
 
 private abbrev lk0xpa4p_IsPermList (a : List ℕ) (n : ℕ) : Prop :=
   a.length = n ∧ a.Nodup ∧ a.all (fun x => decide (x < n)) = true
@@ -261,7 +245,7 @@ private lemma lk0xpa4p_pow_apply {n : ℕ} (rho : List ℕ) (σ : Equiv.Perm (Fi
   | zero =>
       intro i
       rw [pow_zero, Equiv.Perm.one_apply, lk0xpa4p_pow, hlen, k0pId]
-      exact (lk0xpa4p_getD_range i.isLt).symm
+      exact (getD_range i.isLt).symm
   | succ k ih =>
       intro i
       have h1 : (σ ^ (k + 1)) i = σ ((σ ^ k) i) := by rw [pow_succ']; rfl
@@ -276,12 +260,8 @@ private lemma lk0xpa4p_pow_eq_one {n : ℕ} (rho : List ℕ) (σ : Equiv.Perm (F
   rw [Equiv.Perm.one_apply]
   have h : ((σ ^ k) i).val = i.val := by
     rw [lk0xpa4p_pow_apply rho σ hrho hlen k i, hpow, k0pId]
-    exact lk0xpa4p_getD_range i.isLt
+    exact getD_range i.isLt
   exact h
-
-private lemma lk0xpa4p_marks_pos (T : GGKacType) :
-    ∀ i : Fin (k0DiagOf T).marks.length, 0 < (k0DiagOf T).marks.getD i.val 0 := by
-  rcases T <;> decide
 
 private lemma lk0xpa4p_numOrbitsOn_le_card {n : ℕ} (σ : Equiv.Perm (Fin n))
     (S : Finset (Fin n)) : numOrbitsOn σ S ≤ S.card := by
@@ -338,7 +318,7 @@ theorem PA4'_orbit_coefficient
   rw [← hbase_eq] at hbase_act
   have ha0ω' : a0 ∈ (k0DiagOf ρ.row.T).omega := ha0ω
   obtain ⟨a, ha_mem, hrho_eq⟩ :=
-    lk0xpa4p_k0Reps_mem (stab := ((k0DiagOf ρ.row.T).omega).filter
+    GGK0MarkedKacIface1587.k0Reps_mem (stab := ((k0DiagOf ρ.row.T).omega).filter
       (fun w => decide (k0pAct w ρ.row.s = ρ.row.s))) (base := ρ.row.base) ρ.row.rho_mem
   have haω : a ∈ (k0DiagOf ρ.row.T).omega := (List.mem_filter.mp ha_mem).1
   have ha_act : k0pAct a ρ.row.s = ρ.row.s :=
@@ -399,9 +379,9 @@ theorem PA4'_orbit_coefficient
     refine ⟨i, hiS, ?_⟩
     have hsum : (∑ j : Fin (k0DiagOf ρ.row.T).marks.length,
         (k0DiagOf ρ.row.T).marks.getD j.val 0 * ρ.row.s.getD j.val 0) = p :=
-      ggKacShVecs_sum _ _ _ ρ.row.s_mem
+      k0patVecs_sum _ _ _ ρ.row.s_mem
     have hmarks : ∀ j : Fin (k0DiagOf ρ.row.T).marks.length,
-        0 < (k0DiagOf ρ.row.T).marks.getD j.val 0 := lk0xpa4p_marks_pos ρ.row.T
+        0 < (k0DiagOf ρ.row.T).marks.getD j.val 0 := GGK0LQ.lk0xlqroots_marks_pos ρ.row.T
     have hsv : 1 ≤ ρ.row.s.getD i.val 0 := by
       have hi := (Finset.mem_filter.mp hiS).2
       omega

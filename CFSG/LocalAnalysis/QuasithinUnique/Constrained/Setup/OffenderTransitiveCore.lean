@@ -86,7 +86,7 @@ theorem phi_conj_block (E : ι ≃ κ ⊕ κ) (π : Equiv.Perm ι) (g : ι → (
     ((phiEquiv E).toLinearMap ∘ₗ (opT π g).toLinearMap ∘ₗ (phiEquiv E).symm.toLinearMap)
     (TensorProduct.congr (opT ν₁ (fun l => g (E.symm (Sum.inl l))))
       (opT ν₂ (fun l => g (E.symm (Sum.inr l))))).toLinearMap (fun mp mq => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [phi_conj_tprod, TensorProduct.congr_tmul, opT_tprod, opT_tprod]
       simp [h1, h2])
   exact LinearMap.congr_fun key z
@@ -104,7 +104,7 @@ theorem phi_conj_swap (E : ι ≃ κ ⊕ κ) (π : Equiv.Perm ι) (g : ι → (U
     ((TensorProduct.congr (PiTensorProduct.congr (fun l => g (E.symm (Sum.inl l))))
       (PiTensorProduct.congr (fun l => g (E.symm (Sum.inr l))))).toLinearMap ∘ₗ
       (TensorProduct.comm F (⨂[F] _ : κ, U) (⨂[F] _ : κ, U)).toLinearMap) (fun mp mq => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [phi_conj_tprod, TensorProduct.comm_tmul, TensorProduct.congr_tmul,
         PiTensorProduct.congr_tprod, PiTensorProduct.congr_tprod]
       simp [h1, h2])
@@ -232,7 +232,7 @@ theorem transitive_two_factor_core [Finite F] [CharP F 2] [Module.Finite F P]
     intro z
     refine LinearMap.congr_fun (f := (cj a₀).toLinearMap)
       (g := (TensorProduct.comm F P P).toLinearMap) (TensorProduct.ext' fun p q => ?_) z
-    simp only [LinearEquiv.coe_coe, hcj_a₀, TensorProduct.comm_tmul]
+    simp only [LinearEquiv.coe_toLinearMap, hcj_a₀, TensorProduct.comm_tmul]
     rw [show α (β p) = p from LinearEquiv.congr_fun hw1 p]
   have hcj_b : ∀ b ∈ A₁, ∃ x y : P ≃ₗ[F] P, ∀ p q, cj b (p ⊗ₜ[F] q) = x p ⊗ₜ[F] y q := by
     intro b hb

@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item134Residual
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec19.Step1917EqProofJArith
 import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -151,8 +155,8 @@ theorem kf2123TypeTwoSL {G : Type} [Group G] [Finite G] (L : Subgroup G) (n : �
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eĪ.symm hSLq
   have hĪθ : aschbacherSolvableCore 3 (Sec8.imageModTheta L I) = ⊥ :=
     Sec13.aschbacherSolvableCore_eq_bot_of_isQuasisimple hĪq
-      (by rw [center_eq_bot_of_mulEquiv' eĪ hSLZ]; exact IsPGroup.of_bot)
-  have hIL : I ≤ L := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+      (by rw [GorensteinWalter.center_eq_bot_of_mulEquiv eĪ hSLZ]; exact IsPGroup.of_bot)
+  have hIL : I ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   let ρ : I →* Sec8.imageModTheta L I :=
     ((QuotientGroup.mk' (aschbacherSolvableCore 3 L)).comp (Subgroup.inclusion hIL)).codRestrict
       _ (fun i => ⟨Subgroup.inclusion hIL i, Subgroup.mem_subgroupOf.mpr i.2, rfl⟩)
@@ -161,8 +165,8 @@ theorem kf2123TypeTwoSL {G : Type} [Group G] [Finite G] (L : Subgroup G) (n : �
     refine ⟨⟨l, Subgroup.mem_subgroupOf.mp hl⟩, ?_⟩
     apply Subtype.ext
     rfl
-  obtain ⟨hθs, hθ3⟩ := Sec6.theta_solvable_and_not_dvd L
-  obtain ⟨hks, hk3⟩ := Sec13.ker_facts_of_injective ρ I.subtype I.subtype_injective
+  obtain ⟨hθs, hθ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L
+  obtain ⟨hks, hk3⟩ := ker_facts_of_injective ρ I.subtype I.subtype_injective
     (inSubgroup (aschbacherSolvableCore 3) L) (fun i hi => by
       have h1 : QuotientGroup.mk' (aschbacherSolvableCore 3 L) (Subgroup.inclusion hIL i) = 1 :=
         congrArg Subtype.val hi
@@ -197,7 +201,7 @@ theorem kf2123TypeTwoSL {G : Type} [Group G] [Finite G] (L : Subgroup G) (n : �
     have hNdet : GeneralLinearGroup.det N = 1 :=
       Units.ext ((Sec4.mem_slPi_true _).mp hN.1)
     have hsc : ∀ (X : GL (Fin 3) K) (v : Kˣ), X * GeneralLinearGroup.scalar (Fin 3) v =
-        GeneralLinearGroup.scalar (Fin 3) v * X := fun X v => (SL3Lines.scalar_mul_comm v X).symm
+        GeneralLinearGroup.scalar (Fin 3) v * X := fun X v => (km4_scalar_comm v X).symm
     have hν3 : ν ^ 3 = 1 := by
       have h1 := congrArg GeneralLinearGroup.det hν
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hNdet, GeneralLinearGroup.det_scalar,
@@ -250,7 +254,7 @@ theorem kf2123TypeTwoSL {G : Type} [Group G] [Finite G] (L : Subgroup G) (n : �
     obtain ⟨l, hl, hlD⟩ := hD'Ī
     have hlI : (l : G) ∈ I := Subgroup.mem_subgroupOf.mp hl
     set C := L ⊓ Subgroup.centralizer ({x} : Set G) with hC
-    have hIC : I ≤ C := Sec6.inSubgroup_perfectResidual_le _
+    have hIC : I ≤ C := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
     have hIsub : I.subgroupOf C = perfectResidual C := by
       rw [hI, inSubgroup, Subgroup.subgroupOf,
         Subgroup.comap_map_eq_self_of_injective C.subtype_injective]

@@ -39,7 +39,7 @@ private theorem d_5n : dN2 = true := by decide +kernel
 
 private theorem d_5 : dN = true := dN_of d_5n
 
-private theorem check_0 : KSU38R.u38RCheck () = true := by
+public theorem check_0 : KSU38R.u38RCheck () = true := by
   simp only [u38RCheck, expCheck_eq, exp_0, noV4Check_eq, nov4_1, rep_2, e0_3, reg_4, dCheck_eq, d_5,
     Bool.and_self]
 
@@ -48,7 +48,5 @@ end CertificateChecks.Batch36922
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate36922 : KSU38R.u38RCheck () = true := CertificateChecks.Batch36922.check_0
 
 end Certificates

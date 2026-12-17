@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5JP
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -49,7 +50,7 @@ theorem s16h_sl28_seven_z_inCalV
       (wSub ⊥ V h.hyp151.isElemAbelian L ⊓ Subgroup.centralizer (L : Set G)) := by
   have hV := h.hyp151.isElemAbelian
   have h125 := h.hyp151.hyp125
-  have hZpre := s16h_wSub_inf_centralizer_eq_preTil D h
+  have hZpre := s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h
   have hZeq := s16h_sl28_v1Sub_eq_z D h hs2 hxM hxn hZ0
   refine ⟨?_, ?_, ?_, ?_⟩
   ·
@@ -62,12 +63,12 @@ theorem s16h_sl28_seven_z_inCalV
     exact h1
   ·
     rw [hZeq.symm]
-    exact (s15_Infra_v1Sub_le h125 hV).trans h125.pairFacts.le_M
+    exact (s15_LP_v1Sub_le h125 hV).trans h125.pairFacts.le_M
   ·
     rw [hZeq.symm]
-    exact s15_Infra_le_normalizer_v1Sub h125 hV
+    exact s15_LP_le_normalizer_v1Sub h125 hV
   ·
     rw [hZeq.symm]
-    exact hV.mono (s15_Infra_v1Sub_le h125 hV)
+    exact hV.mono (s15_LP_v1Sub_le h125 hV)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

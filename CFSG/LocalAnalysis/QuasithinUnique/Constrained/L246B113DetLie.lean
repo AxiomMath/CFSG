@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec3.OrderThreeFixedPointFreeModule
 public import CFSG.Milestones.CT_catalog_nonabelian_type_partition
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113Native
 public import CFSG.Quasithin.Background.B1More13Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem isLieAltType_of_alt {L : Type} [Group L] [Finite L] (hq : CFSG.IsQuasisi
   let π : L →* alternatingGroup (Fin n) :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
   have hπ : Function.Surjective π := CFSG.QuasithinUnique.Ch1.surjective_comp_mk'_center e
-  have hker : π.ker = Subgroup.center L := CFSG.QuasithinUnique.Ch1.ker_comp_mk'_center_eq e
+  have hker : π.ker = Subgroup.center L := ker_comp_mk'_center e
   have hcov := CFSG.SectionRank.alternating_small_odd_cover_bound h5 h8 π hπ hker.le
     (by rw [hker]; exact hodd)
   rw [hker] at hcov

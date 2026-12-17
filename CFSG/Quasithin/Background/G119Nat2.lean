@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G119Basic
 public import CFSG.Quasithin.Background.G11BridgeRestrict
 public import CFSG.Quasithin.Background.G119Group2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -52,26 +54,6 @@ theorem g119_restrictEquiv_one (h : conjSub (1 : GLV V) I = I) :
   ext i
   rfl
 
-theorem g119_restrictEquiv_inv {a : GLV V} (ha : conjSub a I = I) (ha' : conjSub a⁻¹ I = I) :
-    restrictEquiv a⁻¹ I ha' = (restrictEquiv a I ha)⁻¹ := by
-  symm
-  apply inv_eq_of_mul_eq_one_right
-  rw [← g119_restrictEquiv_mul (by rw [mul_inv_cancel, conjSub_one]) ha ha',
-    ← g119_restrictEquiv_one (by rw [conjSub_one])]
-  congr 1
-  exact mul_inv_cancel a
-
-theorem g119_mem_normalizer_of_involution {G : Type*} [Group G] {S : Subgroup G} {g : G}
-    (hg : g * g = 1) (h : ∀ s ∈ S, g * s * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  have hgi : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro s
-  refine ⟨fun hs => h s hs, fun hs => ?_⟩
-  have := h _ hs
-  have e : g * (g * s * g⁻¹) * g⁻¹ = s := by
-    rw [hgi, ← mul_assoc, ← mul_assoc, hg, one_mul, mul_assoc, hg, mul_one]
-  rwa [e] at this
-
 end General
 
 @[expose] def G119NatSymAction {M : Type} [AddCommGroup M] [Module (ZMod 2) M]
@@ -108,7 +90,7 @@ theorem restrictRange_X_normalizes {x : GLV V} (hx : x ∈ X)
       (Subgroup.mem_sup_left hh))
   have e : restrictEquiv x I (c.conjSub_I hx) * restrictEquiv h I (c.irrPlus.1.conjSub_eq hh) *
       (restrictEquiv x I (c.conjSub_I hx))⁻¹ = restrictEquiv (x * h * x⁻¹) I h1 := by
-    rw [← g119_restrictEquiv_inv (c.conjSub_I hx) (c.conjSub_I hxi),
+    rw [← restrictEquiv_inv (c.conjSub_I hx) (c.conjSub_I hxi),
       ← g119_restrictEquiv_mul h2 (c.conjSub_I hx) (c.irrPlus.1.conjSub_eq hh),
       ← g119_restrictEquiv_mul h1 h2 (c.conjSub_I hxi)]
   show restrictEquiv x I (c.conjSub_I hx) * restrictEquiv h I (c.irrPlus.1.conjSub_eq hh) *
@@ -136,7 +118,7 @@ theorem restrictEquiv_comm {x y : GLV V} (hx : x ∈ X) (hy : y ∈ X) :
 theorem restrictEquiv_mem_normalizer_H {x : GLV V} (hx : x ∈ X) :
     restrictEquiv x I (c.conjSub_I hx) ∈
       Subgroup.normalizer (restrictRange (normalClosure Γ L) I c.irrPlus.1 : Set (GLV ↥I)) :=
-  g119_mem_normalizer_of_involution (c.restrictEquiv_sq hx) fun _ hs =>
+  mem_normalizer_of_involution (c.restrictEquiv_sq hx) fun _ hs =>
     c.restrictRange_X_normalizes hx hs
 
 theorem restrictRange_le_normalizer_H :
@@ -152,7 +134,7 @@ theorem restrictEquiv_mem_normalizer_M {x₀ x : GLV V} (hx₀ : x₀ ∈ X) (hx
       Subgroup.normalizer ((restrictRange (normalClosure Γ L) I c.irrPlus.1 ⊔
         Subgroup.zpowers (restrictEquiv x₀ I (c.conjSub_I hx₀)) : Subgroup (GLV ↥I)) :
           Set (GLV ↥I)) := by
-  refine g119_mem_normalizer_of_involution (c.restrictEquiv_sq hx) fun s hs => ?_
+  refine mem_normalizer_of_involution (c.restrictEquiv_sq hx) fun s hs => ?_
   have hmap : (restrictRange (normalClosure Γ L) I c.irrPlus.1 ⊔
       Subgroup.zpowers (restrictEquiv x₀ I (c.conjSub_I hx₀))).map
         (MulAut.conj (restrictEquiv x I (c.conjSub_I hx))).toMonoidHom ≤

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.SimsF5Defs2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutIface
+import CFSG.Mathlib.Data.Matrix.Mul
+import Certificates.Kernel.Sporadic.PSp45.Facts
+import CFSG.Shared.Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -101,22 +104,9 @@ theorem mk_conj_tau {a : Equiv.Perm (Fin 45)} (ha : mkQ a) (j : Fin 45) :
   rw [ha]
   simp
 
-theorem mk_tauPerm_inj : Function.Injective tauPerm := by
-  intro i j h
-  apply mk_tau_inj
-  intro k
-  have h1 : (tauFun i k).val = (tauFun j k).val :=
-    congrArg (fun p : Equiv.Perm (Fin 45) => (p k).val) h
-  rw [mk_tab, mk_tab] at h1
-  exact h1
-
-theorem mk_vec_eta (v : Fin 4 → F4) : v = ![v 0, v 1, v 2, v 3] := by
-  ext i
-  fin_cases i <;> rfl
-
 theorem mk_exists_smul {v : Fin 4 → F4} (hv : v ≠ 0) (hiso : hU v v = 0) :
     ∃ t : F4, t ≠ 0 ∧ v = t • uPt (uIdx v) := by
-  have e := mk_vec_eta v
+  have e := Classification.Beta.vec4_eq v
   have hv' : ![v 0, v 1, v 2, v 3] ≠ 0 := by rwa [← e]
   have hiso' : hU ![v 0, v 1, v 2, v 3] ![v 0, v 1, v 2, v 3] = 0 := by rwa [← e]
   obtain ⟨t, ht⟩ := exists_eq_smul_uPt _ _ _ _ hv' hiso'
@@ -124,8 +114,6 @@ theorem mk_exists_smul {v : Fin 4 → F4} (hv : v ≠ 0) (hiso : hU v v = 0) :
   refine ⟨t, ?_, ht⟩
   rintro rfl
   exact hv (by rw [ht, zero_smul])
-
-theorem mk_cube : ∀ t : F4, t ≠ 0 → t * t * t = 1 := by decide +kernel
 
 theorem mk_tU_smul (a b : Fin 4 → F4) {t : F4} (ht : t ≠ 0) : tU (t • a) b = tU a b := by
   have h3 := mk_cube t ht
@@ -169,9 +157,6 @@ theorem mk_hU_mulVec {A : Matrix (Fin 4) (Fin 4) F4}
   rw [mk_hU_eq_dot, mk_hU_eq_dot, mk_sq_mulVec, Matrix.dotProduct_mulVec,
     ← Matrix.vecMul_transpose, Matrix.vecMul_vecMul, hA, Matrix.vecMul_one]
 
-theorem mk_uIdx_uPt (j : Fin 45) : uIdx (uPt j) = j := by
-  simpa using uIdx_smul_uPt j 1 one_ne_zero
-
 theorem mkAct_spec {A : GL (Fin 4) F4} (hA : A ∈ StatedSU 4 2 F4) (j : Fin 45) :
     ∃ t : F4, t ≠ 0 ∧
       (A : Matrix (Fin 4) (Fin 4) F4) *ᵥ uPt j =
@@ -206,7 +191,7 @@ theorem mkAct_mul {A B : GL (Fin 4) F4} (hA : A ∈ StatedSU 4 2 F4) (hB : B ∈
 theorem mkAct_one (j : Fin 45) :
     mkAct ((1 : GL (Fin 4) F4) : Matrix (Fin 4) (Fin 4) F4) j = j := by
   simp only [mkAct, Units.val_one, Matrix.one_mulVec]
-  exact mk_uIdx_uPt j
+  exact Classification.Beta.uIdx_uPt j
 
 @[expose] def mkActHom : ↥(StatedSU 4 2 F4) →* Equiv.Perm (Fin 45) where
   toFun A :=
@@ -247,16 +232,6 @@ theorem mk_scalars_le_ker :
 
 @[expose] def mkActProj : StatedProj (StatedSU 4 2 F4) →* Equiv.Perm (Fin 45) :=
   QuotientGroup.lift _ mkActHom mk_scalars_le_ker
-
-theorem mk_card_P :
-    Nat.card QP45.originalSubgroup = 25920 := by
-  rw [← CFSG.Certificates.RawSchreierDatum.orderCertificate_eq_card _ QP45_ok]
-  exact QP45_valid.2
-
-theorem mk_card_A :
-    Nat.card QA45.originalSubgroup = 51840 := by
-  rw [← CFSG.Certificates.RawSchreierDatum.orderCertificate_eq_card _ QA45_ok]
-  exact QA45_valid.2
 
 section Transport
 
@@ -390,7 +365,7 @@ theorem mk_range_eq {G : Type} [Group G] [Finite G]
   have hcard2 : Nat.card ρ.range ≤ 25920 := by
     rw [← hcard]
     exact Nat.card_le_card_of_surjective _ hsurj
-  have hP : Nat.card QP45.originalSubgroup = 25920 := mk_card_P
+  have hP : Nat.card QP45.originalSubgroup = 25920 := OddStandard.SmallF3.Omega.card_QP45
   have heq : QP45.originalSubgroup = ρ.range :=
     Subgroup.eq_of_le_of_card_ge hle (by rw [hP]; exact hcard2)
   refine ⟨heq.symm, ?_⟩
@@ -415,10 +390,6 @@ theorem mk_aut_real :
   refine ⟨(MulAut.congr e'.symm).trans Φ, fun α z => ?_⟩
   have h := spec (MulAut.congr e'.symm α) (e'.symm z)
   simpa [MulAut.congr_apply] using h
-
-theorem mk_P_le_A : QP45.originalSubgroup ≤ QA45.originalSubgroup := by
-  rw [QP45_closure, QA45_closure]
-  exact Subgroup.closure_mono (by intro g hg; rcases hg with rfl | rfl <;> simp)
 
 theorem mk_exists_theta {E : Type} [Group E] [Finite E]
     {Gp : Subgroup E} [Gp.Normal] (hcent : Subgroup.centralizer (Gp : Set E) = ⊥)
@@ -468,7 +439,7 @@ theorem mk_exists_theta {E : Type} [Group E] [Finite E]
     rw [hGp] at h1
     omega
   have hbij : Function.Bijective Θ₀ :=
-    hinj.bijective_of_nat_card_le (by rw [mk_card_A]; exact hE)
+    hinj.bijective_of_nat_card_le (by rw [RankThree.GF2n.Parrott.card_QA45]; exact hE)
   have hconj : ∀ (σ : ↥QA45.originalSubgroup) (z : ↥QP45.originalSubgroup),
       ((Ψ.symm σ z : ↥QP45.originalSubgroup) : Equiv.Perm (Fin 45)) =
         (σ : Equiv.Perm (Fin 45)) * (z : Equiv.Perm (Fin 45)) * (σ : Equiv.Perm (Fin 45))⁻¹ := by
@@ -480,7 +451,7 @@ theorem mk_exists_theta {E : Type} [Group E] [Finite E]
       ((ψ g : ↥QP45.originalSubgroup) : Equiv.Perm (Fin 45)) := by
     intro g₀
     have hψA : ((ψ g₀ : ↥QP45.originalSubgroup) : Equiv.Perm (Fin 45)) ∈
-        QA45.originalSubgroup := mk_P_le_A (ψ g₀).2
+        QA45.originalSubgroup := CertificateChecks.KernelSpor.PSp45.c6129P_le_A (ψ g₀).2
     set σ : ↥QA45.originalSubgroup := ⟨_, hψA⟩ with hσ
     have hΘσ : Θ₀ (g₀ : E) = σ := by
       apply Ψ.symm.injective
@@ -529,7 +500,7 @@ theorem mk_mem_line : ∀ m : Fin 27, ∀ j : Fin 45, j.val ∈ lnTab.getD m [] 
 theorem mk_hU_tau {a b : Fin 45} (h : hU (uPt a) (uPt b) = 0) : mkTp a b = b := by
   have h1 : tauFun a b = b := by
     unfold tauFun tU
-    rw [h, zero_smul, add_zero, mk_uIdx_uPt]
+    rw [h, zero_smul, add_zero, Classification.Beta.uIdx_uPt]
   have h2 := mk_tab a b
   rw [h1] at h2
   exact h2.symm
@@ -538,17 +509,13 @@ theorem mk_coll_line : ∀ a b : Fin 45, a ≠ b → mkTp a b = b →
     ∃ m : Fin 27, a.val ∈ lnTab.getD m [] ∧ b.val ∈ lnTab.getD m [] := by
   decide +kernel
 
-theorem mk_add_sq : ∀ a b : F4, (a + b) ^ 2 = a ^ 2 + b ^ 2 := by decide +kernel
-
-theorem mk_pow4 : ∀ t : F4, t ^ 4 = t := by decide +kernel
-
 theorem mk_hU_swap (x y : Fin 4 → F4) : hU y x = (hU x y) ^ 2 := by
   simp only [hU]
-  rw [mk_add_sq, mk_add_sq, mk_add_sq]
-  have f0 := mk_pow4 (x 0)
-  have f1 := mk_pow4 (x 1)
-  have f2 := mk_pow4 (x 2)
-  have f3 := mk_pow4 (x 3)
+  rw [Monster.B.Classical.ThreePlane.sq_add_F4, Monster.B.Classical.ThreePlane.sq_add_F4, Monster.B.Classical.ThreePlane.sq_add_F4]
+  have f0 := LocalAnalysis.GLTheoremA.KU6Cent.F4_pow_four (x 0)
+  have f1 := LocalAnalysis.GLTheoremA.KU6Cent.F4_pow_four (x 1)
+  have f2 := LocalAnalysis.GLTheoremA.KU6Cent.F4_pow_four (x 2)
+  have f3 := LocalAnalysis.GLTheoremA.KU6Cent.F4_pow_four (x 3)
   linear_combination (-(y 0) ^ 2) * f0 + (-(y 1) ^ 2) * f1 + (-(y 2) ^ 2) * f2 +
     (-(y 3) ^ 2) * f3
 
@@ -573,7 +540,7 @@ theorem mk_comb_ne {a b : Fin 45} (hab : a ≠ b) (e : F4) : uPt a + e • uPt b
     exact (uPt_spec a).1 h1
   apply hab
   have h2 := uIdx_smul_uPt b e he
-  rw [← h1, mk_uIdx_uPt] at h2
+  rw [← h1, Classification.Beta.uIdx_uPt] at h2
   exact h2
 
 theorem mk_comb_iso {a b : Fin 45} (hab : a ≠ b) (hort : hU (uPt a) (uPt b) = 0) (e : F4) :
@@ -610,7 +577,7 @@ theorem mk_line_set {a b : Fin 45} (hab : a ≠ b) (hort : hU (uPt a) (uPt b) = 
         exact (uPt_spec k).1 h
       have h1 : k = a := by
         have h2 := uIdx_smul_uPt a c hc
-        rw [← h, mk_uIdx_uPt] at h2
+        rw [← h, Classification.Beta.uIdx_uPt] at h2
         exact h2
       rwa [h1]
     by_cases hc : c = 0
@@ -618,7 +585,7 @@ theorem mk_line_set {a b : Fin 45} (hab : a ≠ b) (hort : hU (uPt a) (uPt b) = 
       simp only [zero_smul, zero_add] at h
       have h1 : k = b := by
         have h2 := uIdx_smul_uPt b d hd
-        rw [← h, mk_uIdx_uPt] at h2
+        rw [← h, Classification.Beta.uIdx_uPt] at h2
         exact h2
       rwa [h1]
     · have h1 : uPt k = c • (uPt a + (d / c) • uPt b) := by
@@ -948,8 +915,6 @@ theorem mk_flag_chk : ∀ m : Fin 27, ∀ r : Fin 5,
       DW.getD (flagDat.getD (5 * m.val + r.val) (0, [])).1 [])) L0) (lnTab.getD m []) = true := by
   decide +kernel
 
-theorem mk_L0_lt : ∀ p ∈ L0, p < 45 := by decide +kernel
-
 open CFSG.Quasithin.H13.F431.U42 (wordP repL_wordP image_lineSet lineSet_eq_of_sameSet wordP_mem
   Xs_eq lineSet L0S)
 
@@ -967,7 +932,7 @@ theorem mk_flag_move (m : Fin 27) (r : Fin 5) :
       DW.getD (flagDat.getD (5 * m.val + r.val) (0, [])).1 [])).2 0
     rw [← h3]
     exact h1
-  · rw [L0S, image_lineSet (repL_wordP _) mk_L0_lt, lineSet_eq_of_sameSet h2]
+  · rw [L0S, image_lineSet (repL_wordP _) CFSG.Quasithin.H13.F431.U42.L0_lt, lineSet_eq_of_sameSet h2]
 
 section Cocycle
 
@@ -986,10 +951,6 @@ theorem mk_u_J_u (hK2 : (2 : K) = 0) (u : Fin 4 → K) : u ⬝ᵥ (mkJ K *ᵥ u)
   simp only [mkJ, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Matrix.of_apply]
   simp
   linear_combination (u 0 * u 2 + u 1 * u 3) * hK2
-
-theorem mk_dot_mulVec (M : Matrix (Fin 4) (Fin 4) K) (a b : Fin 4 → K) :
-    (M *ᵥ a) ⬝ᵥ b = a ⬝ᵥ (Mᵀ *ᵥ b) := by
-  rw [dotProduct_comm, Matrix.dotProduct_mulVec, dotProduct_comm, Matrix.mulVec_transpose]
 
 theorem mkTrvMat_map {σ : K →+* K} (hσσ : ∀ x, σ (σ x) = x) (p : Fin 4 → K) :
     (mkTrvMat σ p).map σ = 1 + Matrix.vecMulVec (σ ∘ p) p := by
@@ -1252,7 +1213,7 @@ theorem mk_S_point (φ : K ≃+* F4) {point : Submodule K (Fin 4 → K)} {j₀ :
       simp only [zero_smul] at hc
       exact (uPt_spec k).1 hc
     have h1 := uIdx_smul_uPt j₀ c hc0
-    rw [← hc, mk_uIdx_uPt] at h1
+    rw [← hc, Classification.Beta.uIdx_uPt] at h1
     exact h1
   · rintro rfl
     exact ⟨1, by simp⟩
@@ -1404,7 +1365,7 @@ theorem exists_markIso {E : Type} [Group E]
       have hΘg : ((Θ (g b : E) : CFSG.Quasithin.H13.F431.U42Aut.Ah) : Equiv.Perm (Fin 45)) =
           tauPerm (δ⁻¹ l₀) := by
         rw [hΘagree, hψ, hg1 b hb']
-        exact mk_conj_tau (mkQ_of_mem (mk_P_le_A hδinvP)) l₀
+        exact mk_conj_tau (mkQ_of_mem (CertificateChecks.KernelSpor.PSp45.c6129P_le_A hδinvP)) l₀
       have hcomm : ((Θ fb : CFSG.Quasithin.H13.F431.U42Aut.Ah) : Equiv.Perm (Fin 45)) *
           ((Θ (g b : E) : CFSG.Quasithin.H13.F431.U42Aut.Ah) : Equiv.Perm (Fin 45)) *
             ((Θ fb : CFSG.Quasithin.H13.F431.U42Aut.Ah) : Equiv.Perm (Fin 45))⁻¹ =
@@ -1413,7 +1374,7 @@ theorem exists_markIso {E : Type} [Group E]
           ((Θ z : CFSG.Quasithin.H13.F431.U42Aut.Ah) : Equiv.Perm (Fin 45))) (hg2 b hb')
         simpa [map_mul, map_inv] using h
       rw [hΘg, mk_conj_tau (mkQ_of_mem (Θ fb).2) (δ⁻¹ l₀)] at hcomm
-      exact mk_tauPerm_inj hcomm
+      exact LocalAnalysis.RankThreeTheoremC.A6.PSp43.tauPerm_injective hcomm
     have hinj : Set.InjOn (fun b : Fin 4 → Bool => (δ⁻¹ : Equiv.Perm (Fin 45)) (uIdx (fun i =>
           φ (((C : Matrix (Fin 4) (Fin 4) K) *ᵥ mkBitVec K b) i))))
         ↑(Finset.univ.filter (fun b : Fin 4 → Bool => b ≠ fun _ => false)) := by

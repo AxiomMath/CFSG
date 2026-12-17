@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
 public import Mathlib.RingTheory.LittleWedderburn
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -111,12 +112,12 @@ variable {ρ} [Finite W]
   toFun g := Matrix.toLin' ((matRep b g).map ι)
   map_one' := by simp; rfl
   map_mul' g h := by
-    rw [map_mul, Matrix.map_mul, Matrix.toLin'_mul]; rfl
+    rw [map_mul, Matrix.map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl
 
 theorem matRepE_apply {m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ) W) {E : Type*} [Field E]
     (ι : EndRing ρ →+* E) (g : G) (x : Fin m → E) :
     matRepE b ι g x = ((matRep b g).map ι).mulVec x := by
-  simp [matRepE, Matrix.toLin'_apply]
+  simp [matRepE, Matrix.toLin'_apply']
 
 
 omit [Fact ρ.IsIrreducible] [Finite W] in

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.TitsCoverForms
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.M22CoverWalk
 public import CFSG.Sporadic.Schreier.PairHSOrder
 public import CFSG.Sporadic.Schreier.TitsBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,7 +52,7 @@ theorem rep_wordArrP
       intro acc g hg
       have h := ih (compA 3850 acc (genArr l)) (g * gen l)
         (rep_compA hg (rep_genArr l))
-      simpa [mul_assoc] using h
+      simpa -implicitDefEqProofs [mul_assoc] using h
   simpa using key w (idA 3850) 1 rep_idA
 
 theorem wordP_mem (w : List ℕ) :
@@ -67,7 +68,7 @@ theorem wordP_mem (w : List ℕ) :
 theorem cElt_eq : cElt = (hsGen 0 * hsGen 1 * hsGen 1) ^ 5 := by
   have h0 : gen 0 = hsGen 0 := by simp [gen, lc]
   have h1 : gen 1 = hsGen 1 := by simp [gen, lc]
-  simp [cElt, wordP, cWord, h0, h1, pow_succ, mul_assoc]
+  simp -implicitDefEqProofs [cElt, wordP, cWord, h0, h1, pow_succ, mul_assoc]
 
 structure Rec where
   gw : List ℕ
@@ -144,11 +145,6 @@ end CovData
 @[expose] def CovData.elaTab (d : CovData) : Array (Array ℕ) :=
   Array.ofFn (n := d.nV) fun v => elaOf d.xa (d.words[v]!)
 
-theorem fo_val (i : Fin 3) : fo (i : ℕ) = i := by
-  ext
-  simp only [fo]
-  exact Nat.mod_eq_of_lt i.2
-
 theorem rep_elaOf {xa : Fin 3 → Array ℕ} {x : Fin 3 → Equiv.Perm (Fin 3850)}
     (hx : ∀ i, Co2.Rep 3850 (xa i) (x i)) (w : List ℕ) :
     Co2.Rep 3850 (elaOf xa w) ((w.map fun l => x (fo l)).prod) := by
@@ -210,7 +206,7 @@ theorem goodCheck_sound
     have := hmain' v hv i
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     have htg : d.tgtA[3 * v + (i : ℕ)]! < d.nV := this.1.1.1
-    have e := eq_of_eqA (hrep htg) (rep_compA (hrep hv) (by rw [fo_val]; exact hx i)) this.1.2
+    have e := eq_of_eqA (hrep htg) (rep_compA (hrep hv) (by rw [M22Cover.fo_val]; exact hx i)) this.1.2
     exact e
   · intro v hv i
     have := hmain' v hv i
@@ -380,7 +376,7 @@ theorem phi_sq_sig {T : CayTab} {x : Fin 3 → G} (xt : Fin 3 → E) (hT : T.Goo
     (hxt : ∀ i, X.φ (xt i) = x i) {v : ℕ} (hv : v < T.nV)
     (hend : T.walkEnd v (posW (T.word v)) = 0) : X.φ (sig T xt v * sig T xt v) = 1 := by
   rw [sq_sig X xt hT hxt hv hend]
-  rcases zmod_two_cases (((sqEdgesOf T v).map (cE T xt)).sum) with h | h <;> rw [h]
+  rcases zmod2_cases (((sqEdgesOf T v).map (cE T xt)).sum) with h | h <;> rw [h]
   · rw [X.toZ_zero, map_one]
   · rw [X.toZ_one]
     exact X.φ_ζ

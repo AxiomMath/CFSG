@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoAux
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
@@ -71,7 +72,7 @@ theorem GGSecFiveE6QTwoCfg.not_weylAt_E7
   have hMax : GGMaximalJoin p B Bs x L D J 𝒦 := hcfg.2.2.2
   have hcardJoin : Nat.card ↥(ggAutomizerJoin L Bs 𝒦) = 51840 := by
     rw [← Nat.card_congr e.toEquiv]
-    rw [hMeq, card_coxeterGroup_reindex, card_coxeterE6_group]
+    rw [hMeq, card_coxeterGroup_reindex, OrthF3.ct_od2_card_coxeterE6]
   obtain ⟨y, K, hnbr, hW⟩ := hE7
   have hNbrSet : GGNbrSet p B x D J {K} := ggNbrSet_singleton hnbr
   have hWeylRG : GGWeylReflectionGroup p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) :=
@@ -82,7 +83,7 @@ theorem GGSecFiveE6QTwoCfg.not_weylAt_E7
   rw [ggAutomizerJoin_singleton, hcardJoin] at hle
   obtain ⟨f, -⟩ := hW
   have hcardA : Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs) = 2903040 :=
-    (Nat.card_congr f.toEquiv).symm.trans card_coxeterE7_group
+    (Nat.card_congr f.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE7
   rw [hcardA] at hle
   omega
 
@@ -95,18 +96,18 @@ theorem GGSecFiveE6QTwoCfg.not_weylAt_E8
   have hMax : GGMaximalJoin p B Bs x L D J 𝒦 := hcfg.2.2.2
   have hcardJoin : Nat.card ↥(ggAutomizerJoin L Bs 𝒦) = 51840 := by
     rw [← Nat.card_congr e.toEquiv]
-    rw [hMeq, card_coxeterGroup_reindex, card_coxeterE6_group]
+    rw [hMeq, card_coxeterGroup_reindex, OrthF3.ct_od2_card_coxeterE6]
   obtain ⟨y, K, hnbr, hW⟩ := hE8
   have hNbrSet : GGNbrSet p B x D J {K} := ggNbrSet_singleton hnbr
   have hWeylRG : GGWeylReflectionGroup p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) :=
-    GGWeylOfType.weylReflectionGroup ggIsWeylMatrix_E8 hW
+    GGWeylOfType.weylReflectionGroup ggQ2xE8_isWeyl hW
   have hWeylRG' : GGWeylReflectionGroup p (ggAutomizerJoin L Bs {K}) := by
     rwa [ggAutomizerJoin_singleton]
   have hle := hMax.2.2 {K} hNbrSet hWeylRG'
   rw [ggAutomizerJoin_singleton, hcardJoin] at hle
   obtain ⟨f, -⟩ := hW
   have hcardA : Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs) = 696729600 :=
-    (Nat.card_congr f.toEquiv).symm.trans card_coxeterE8_group
+    (Nat.card_congr f.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE8
   rw [hcardA] at hle
   omega
 

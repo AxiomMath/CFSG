@@ -9,6 +9,8 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront07
 
 public section
 
@@ -38,7 +40,7 @@ theorem s16c6_isL2_param_unique {X : Type} [Group X] {a b : ℕ}
     exact Nat.Even.sub_odd (Nat.one_le_pow _ _ (Nat.two_pow_pos b)) he odd_one
   have heq : 2 ^ a * ((2 ^ a) ^ 2 - 1) = 2 ^ b * ((2 ^ b) ^ 2 - 1) := by
     rw [← hcard_a, hcard_b]
-  exact CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd_a hodd_b heq
+  exact eq_of_pow_mul_odd hodd_a hodd_b heq
 
 theorem s16c6_bar2_map_equiv {U V : Type} [Group U] [Group V] (X : Subgroup U) (e : U ≃* V) :
     Nonempty (Bar2 X ≃* Bar2 (X.map e.toMonoidHom)) := by
@@ -71,12 +73,5 @@ theorem s16c6_map_equiv_eq_top_iff {U V : Type} [Group U] [Group V] (e : U ≃* 
     exact h2
   · intro h
     rw [h, Subgroup.map_top_of_surjective _ e.surjective]
-
-theorem s16c6_map_equiv_le_iff {U V : Type} [Group U] [Group V] (e : U ≃* V)
-    {A B : Subgroup U} : A.map e.toMonoidHom ≤ B.map e.toMonoidHom ↔ A ≤ B := by
-  constructor
-  · intro h
-    exact (Subgroup.map_le_map_iff_of_injective e.injective).mp h
-  · exact Subgroup.map_mono
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

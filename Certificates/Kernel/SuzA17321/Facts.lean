@@ -60,7 +60,7 @@ theorem commX_of {P : Nat} (hp : permB 1782 11 P = true)
     commA 1782 (unpack 1782 11 P) (unpack 1782 11 XP) = true := by
   unfold commA
   rw [comp_unpack' hw hp pX, comp_unpack' hw pX hp,
-    eqA_unpack' hw (permB_pcomp hw hp pX) (permB_pcomp hw pX hp)]
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp pX) (CFSG.KC.Wit3.permB_mul hw pX hp)]
   exact h
 
 theorem c_size : ((aStrong ()).size == 11) = true := by
@@ -69,7 +69,7 @@ theorem c_size : ((aStrong ()).size == 11) = true := by
 
 theorem c_x : eqA 1782 (aStrong ())[2]! (xAArr (levels ())) = true := by
   rw [hS 2 (by norm_num), Nat.eq_of_beq_eq_true xS, hX]
-  exact eqA_self _
+  exact SuzRKF.eqA_self _
 
 theorem c_prod : ((rawOrbitSizes 1782 (aStrong ()) aBase).prod == 9797760) = true := by
   rw [orbits]
@@ -112,7 +112,7 @@ theorem c_rels (a b : Array Nat) (ha : a = unpack 1782 11 (AB 0))
     interval_cases k
     · exact pp_of_permB hw pA
     · exact pp_of_permB hw pB
-  have hxx := permB_pcomp hw pX pX
+  have hxx := CFSG.KC.Wit3.permB_mul hw pX pX
   rw [List.all_eq_true]
   intro wd hwd
   obtain ⟨h1, h2⟩ := evalWA_unpack hw hg hp wd
@@ -141,9 +141,9 @@ theorem c_sv : siftA 1782 (rawLevels 1782 (aStrong ()) aBase) aBase 0
 
 theorem c_uv : eqA 1782 (commutatorA 1782 (rebuild (levels ()) vTuple)
     (rebuild (levels ()) uTuple)) (xAArr (levels ())) = true := by
-  have hc := permB_pcomp hw (permB_pcomp hw pV pU)
-    (permB_pcomp hw (permB_pinvS hw pV) (permB_pinvS hw pU))
-  rw [hU, hV, hX, commutator_unpack hw pV pU, eqA_unpack hw hc pX]
+  have hc := CFSG.KC.Wit3.permB_mul hw (CFSG.KC.Wit3.permB_mul hw pV pU)
+    (CFSG.KC.Wit3.permB_mul hw (CFSG.KC.Wit3.permB_inv hw pV) (CFSG.KC.Wit3.permB_inv hw pU))
+  rw [hU, hV, hX, commutator_unpack hw pV pU, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hc pX]
   exact commUV
 
 theorem c_vt : validA 1782 (rebuild (levels ()) tTuple) = true := by
@@ -156,19 +156,16 @@ theorem c_pt : inP (levels ()) (rebuild (levels ()) tTuple) = true := by
 
 theorem c_t : eqA 1782 (conjA 1782 (rebuild (levels ()) tTuple) (xAArr (levels ())))
       (compA 1782 (xAArr (levels ())) (xAArr (levels ()))) = true := by
-  have hc := permB_pcomp hw pT (permB_pcomp hw pX (permB_pinvS hw pT))
-  rw [hT, hX, conj_unpack hw pT pX, comp_unpack hw pX pX,
-    eqA_unpack hw hc (permB_pcomp hw pX pX)]
+  have hc := CFSG.KC.Wit3.permB_mul hw pT (CFSG.KC.Wit3.permB_mul hw pX (CFSG.KC.Wit3.permB_inv hw pT))
+  rw [hT, hX, CFSG.KC.Misc.ArrEnum.conj_unpack' hw pT pX, comp_unpack hw pX pX,
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hc (CFSG.KC.Wit3.permB_mul hw pX pX)]
   exact conjT
-
-theorem unpack_get' {P q : Nat} (hq : q < 1782) : (unpack 1782 11 P)[q]! = pg 11 (mask 11) P q := by
-  rw [unpack, getElem!_pos _ q (by simpa using hq), Array.getElem_ofFn]
 
 theorem c_base : allLt 5 (fun i => (xAArr (levels ()))[aBase[i]!]! == aBase[i]!) = true := by
   rw [hX, allLt_iff]
   intro i hi
   have e : aBase[i]! = i := by interval_cases i <;> rfl
-  rw [e, unpack_get' (by omega)]
+  rw [e, S2307.upk_get (by omega)]
   exact Orb.allN_iff.1 fixB i hi
 
 theorem fixEq (i : Nat) (hi : i < 6) :

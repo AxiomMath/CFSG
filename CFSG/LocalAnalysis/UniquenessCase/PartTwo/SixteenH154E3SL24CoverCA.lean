@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Cfg
 public import CFSG.Quasithin.Background.HStandard
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 

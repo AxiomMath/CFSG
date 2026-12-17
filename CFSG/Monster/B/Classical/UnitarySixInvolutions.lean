@@ -20,22 +20,20 @@ namespace CFSG.Monster.B.Classical.UnitarySix
 
 open CFSG.Fischer CFSG.LinearGroups CFSG.LieType.Universal.Unitary Matrix
 
-theorem neg_eq_self' (a : F4) : -a = a := rfl
-
 theorem matrix_neg_eq (M : Matrix (Fin 6) (Fin 6) F4) : -M = M := by
   ext i j
-  exact neg_eq_self' _
+  exact Quasithin.H13.L1442.f4_neg_eq_self _
 
 theorem matrix_add_self (M : Matrix (Fin 6) (Fin 6) F4) : M + M = 0 := by
   ext i j
-  exact add_self_eq_zero' _
+  exact EvenSmallLie.UnitarySix.YamadaN2.add_self_F4 _
 
 theorem matrix_sub_eq_add (M M' : Matrix (Fin 6) (Fin 6) F4) : M - M' = M + M' := by
   rw [sub_eq_add_neg, matrix_neg_eq]
 
 theorem vec_add_self (v : V) : v + v = 0 := by
   funext i
-  exact add_self_eq_zero' _
+  exact EvenSmallLie.UnitarySix.YamadaN2.add_self_F4 _
 
 theorem scalarHom_injective : Function.Injective scalarHom := by
   intro a b hab
@@ -43,10 +41,6 @@ theorem scalarHom_injective : Function.Injective scalarHom := by
     ((g : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) 0 0) hab
   simp only [coe_scalarHom, Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h
   exact Units.ext h
-
-theorem units_pow_three (a : F4ˣ) : a ^ 3 = 1 := by
-  have h : ∀ c : F4, c ≠ 0 → c ^ 3 = 1 := by decide
-  exact Units.ext (by rw [Units.val_pow_eq_pow_val, h _ a.ne_zero, Units.val_one])
 
 theorem units_eq_one_of_sq {a : F4ˣ} (h : a ^ 2 = 1) : a = 1 := by
   have h' : ∀ c : F4, c ≠ 0 → c ^ 2 = 1 → c = 1 := by decide
@@ -67,7 +61,7 @@ theorem exists_unique_involution_lift (x : ProjSU) (hx : x ^ 2 = 1) (_hx1 : x �
     fun z hz h => scalars_commute hz h
   have hbc : Commute (scalarHom b) g := hcomm _ hbmem g
   have hA2 : (scalarHom b * g) ^ 2 = 1 := by
-    rw [hbc.mul_pow, ← hb, ← map_pow, ← map_mul, ← pow_succ, units_pow_three, map_one]
+    rw [hbc.mul_pow, ← hb, ← map_pow, ← map_mul, ← pow_succ, LocalAnalysis.GLTheoremA.KU6Cent.units_cube, map_one]
   refine ⟨scalarHom b * g, ⟨?_, hA2⟩, ?_⟩
   · rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).mpr hbmem, one_mul]
   · rintro B ⟨hB, hB2⟩
@@ -120,7 +114,7 @@ theorem isSelfAdj_of_involution {A : Matrix (Fin 6) (Fin 6) F4} (hA : A * A = 1)
   rw [add_mulVec, add_mulVec, one_mulVec, one_mulVec, herm_add_left, herm_add_right, h1]
 
 theorem eq_zero_of_rank_eq_zero {N : Matrix (Fin 6) (Fin 6) F4} (h : N.rank = 0) : N = 0 := by
-  rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+  rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
   refine Matrix.ext_of_mulVec_single fun j => ?_
   have := LinearMap.congr_fun h (Pi.single j 1)
   rw [Matrix.mulVecLin_apply, LinearMap.zero_apply] at this
@@ -237,7 +231,7 @@ theorem peel {N : Matrix (Fin 6) (Fin 6) F4} (hsa : IsSelfAdj N) (hN : N * N = 0
   have hsup : LinearMap.range N.mulVecLin ≤ LinearMap.range M.mulVecLin ⊔ (F4 ∙ v) := by
     rintro _ ⟨x, rfl⟩
     have : N *ᵥ x = M *ᵥ x + herm x v • v := by
-      rw [hMx, add_assoc, ← add_smul, add_self_eq_zero', zero_smul, add_zero]
+      rw [hMx, add_assoc, ← add_smul, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, zero_smul, add_zero]
     rw [Matrix.mulVecLin_apply, this]
     exact Submodule.add_mem_sup ⟨x, rfl⟩
       (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v))
@@ -245,7 +239,7 @@ theorem peel {N : Matrix (Fin 6) (Fin 6) F4} (hsa : IsSelfAdj N) (hN : N * N = 0
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
   rw [finrank_span_singleton hv0] at hle
   refine ⟨v, hv0, hvv, ⟨y, rfl⟩, hMsa, hMM, ?_, hMv, hrange⟩
-  rw [← hM, Matrix.rank, Matrix.rank]
+  rw [← hM, ← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin]
   omega
 
 theorem exists_decomposition : ∀ (k : ℕ) (N : Matrix (Fin 6) (Fin 6) F4), IsSelfAdj N →
@@ -283,7 +277,7 @@ theorem linearIndependent_of_decomposition {k : ℕ} {N : Matrix (Fin 6) (Fin 6)
   rw [linearIndependent_iff_card_eq_finrank_span, Fintype.card_fin]
   refine le_antisymm ?_ ((finrank_range_le_card (R := F4) v).trans_eq (Fintype.card_fin k))
   refine hk.symm.le.trans ?_
-  rw [Matrix.rank]
+  rw [← Matrix.finrank_range_mulVecLin]
   refine Submodule.finrank_mono ?_
   rintro _ ⟨x, rfl⟩
   rw [Matrix.mulVecLin_apply, hN, Matrix.sum_mulVec]
@@ -296,7 +290,7 @@ theorem isIsometry_one_add {N : Matrix (Fin 6) (Fin 6) F4} (hsa : IsSelfAdj N)
   intro x y
   rw [add_mulVec, add_mulVec, one_mulVec, one_mulVec, herm_add_left, herm_add_right,
     herm_add_right, hsa x y, hsa x (N *ᵥ y), mulVec_mulVec, hN, zero_mulVec, herm_zero_right,
-    add_zero, add_assoc, add_self_eq_zero', add_zero]
+    add_zero, add_assoc, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, add_zero]
 
 theorem det_eq_one_of_mul_self {A : Matrix (Fin 6) (Fin 6) F4} (hA : A * A = 1) : A.det = 1 := by
   have h := congrArg Matrix.det hA

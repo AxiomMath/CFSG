@@ -12,13 +12,6 @@ section Map
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem isElemAbelian_map {p : ℕ} (f : A →* B) {E : Subgroup A} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  obtain ⟨hc, hp⟩ := hE
-  refine ⟨inferInstance, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  rw [← map_pow, hp x hx, map_one]
-
 end Map
 
 section PRank
@@ -55,7 +48,7 @@ theorem pRank_eq {p : ℕ} (hp : 1 < p) {H : Subgroup G} {k : ℕ} (E : Subgroup
 theorem pRank_le_of_equiv {B : Type*} [Group B] [Finite B] {p : ℕ} (hp : 1 < p) (e : G ≃* B) :
     pRank p (⊤ : Subgroup G) ≤ pRank p (⊤ : Subgroup B) := by
   refine pRank_le _ fun E _ hE k hk => ?_
-  exact le_pRank hp (E.map e.toMonoidHom) le_top (isElemAbelian_map e.toMonoidHom hE)
+  exact le_pRank hp (E.map e.toMonoidHom) le_top (StandardType.ExcFrames.isElemAbelian_map_frame e.toMonoidHom hE)
     (by rw [Subgroup.card_map_of_injective e.injective, hk])
 
 theorem pRank_congr {B : Type*} [Group B] [Finite B] {p : ℕ} (hp : 1 < p) (e : G ≃* B) :

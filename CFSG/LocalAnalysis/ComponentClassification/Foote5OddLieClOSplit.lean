@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOFix
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +51,7 @@ theorem ClO.split_core [Finite K] (hK : ringChar K ≠ 2) {w : Fin d → K} (hw 
     rw [hHeq]; exact oBlock_le hw I
   set D := g.val.left with hD
   set τ := g.val.right with hτ
-  have hodd := ClSp.odd_orderOf_of_mem hRodd hy
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hτm : τ ^ orderOf (oκ _ g) = 1 := hker.right_pow_eq_one (pow_orderOf_eq_one _)
   have hfix : ∀ X : matrixDerived (oQ (diagGL hw)), (X : GL (Fin d) K) ∈ oBlock K hw I →
       (D : Matrix (Fin d) (Fin d) K) * ((X : GL (Fin d) K) : Matrix (Fin d) (Fin d) K).map τ *

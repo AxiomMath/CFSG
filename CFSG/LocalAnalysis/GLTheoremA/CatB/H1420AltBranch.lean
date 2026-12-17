@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1412Levels
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
 import CFSG.LocalAnalysis.GLTheoremA.CatC.ChevQ
 import CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,7 +27,7 @@ private theorem card_pSimple_alt (hAD : KDAltDown) {p : ℕ} (hp : p.Prime) (hp2
   obtain ⟨m, hm, -, ⟨eA⟩⟩ := hAD n p hn hp hp2 _ hα hα1 _ hI
   have hm5 : 5 ≤ m := le_trans (le_max_left 5 p) hm
   exact ⟨m, by rw [Nat.card_congr eP.toEquiv, Nat.card_congr eA.toEquiv,
-    CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt m (by omega)]⟩
+    Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)]⟩
 
 private theorem factorial_half_ne_fi24 (m : ℕ) : m.factorial / 2 ≠ sporOrd .Fi24Prime := by
   intro h

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.J3SylFourP
 public import Certificates.Kernel.Sporadic.OddCore.J3HypSylF
 public import Certificates.Kernel.Sporadic.OddCore.SylFourRows
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -26,7 +27,7 @@ theorem cgP_get {j : Nat} (hj : j < 5) : cgP0[j]! = j3CentTbl (j + 10) := by
 
 theorem cgP_tabs : TabsOK 6156 13 5 cgP cgP0 := by
   refine ⟨rfl, fun j hj => ⟨?_, (canonK_of_invEqK J3HypSyl.base.1 (cgP_perm hj)).1⟩⟩
-  rw [cgP_get hj, tbl_unpack (by omega)]
+  rw [cgP_get hj, Batch12625.tbl_eq (by omega)]
   rfl
 
 theorem p0_row {i : Nat} (hi : i < 128) : p0Row i = true := by

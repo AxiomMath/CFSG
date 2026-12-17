@@ -109,7 +109,7 @@ theorem classes7 (h13314 : Stmt13_3_14)
   have hwz := hwt (γ ^ 2) (by rw [map_pow, hγs, one_pow])
   rw [← hmz] at hwz
   refine ⟨hwm, hwt γ hγs, hwz, fun h => ?_, hmz⟩
-  rw [← h, G6.permMod_mul_self] at hwz
+  rw [← h, CGT.PushingUpLit.CGT6.fx_mul_self] at hwz
   exact absurd hwz (by decide)
 
 end Ctx76

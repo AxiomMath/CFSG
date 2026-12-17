@@ -152,7 +152,7 @@ theorem exists_leaf_subgroup3 {m : ℕ} (hm : 4 ≤ m)
         i.val j.val i.isLt j.isLt (fun h => hij (Fin.ext h)) s t) r' → r * r' = r' * r) := by
   have cq := centralQuot3_minus (show StatedLieAdmissible .POmegaMinus m 3 1 from
     ⟨Nat.prime_three, le_rfl, hm⟩)
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨F_N, hv₀, hα, hperp, hcomm, hfin, hncomm, hne⟩ :=
     TwinSmall.exists_leaf_frame (minusCoeffs_irr 3 1) hodd hij s t
   have h2 : (2 : GaloisField 3 1) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
@@ -191,9 +191,9 @@ theorem exists_leaf_subgroup3 {m : ℕ} (hm : 4 ≤ m)
     simp only [Frame.incl_apply, polar_add_right, polar_smul_right]
     simp [HypFrame.toFrame, h1, h2']
   · intro hc
-    have := (cq.commutes_iff hR).mpr (commutes_symm hc)
+    have := (cq.commutes_iff hR).mpr (Commutes.symm hc)
     rw [hRmap, hDmap] at this
-    exact hncomm (commutes_symm this)
+    exact hncomm (Commutes.symm this)
   · intro h
     have := congrArg (Subgroup.map (spinAction (quadMinus m (GaloisField 3 1) (minusCoeffs 3 1).1
       (minusCoeffs 3 1).2))) h

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.HSU3Unitary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -14,14 +17,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank Matrix
 open scoped Matrix
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
-
-omit [Field K] [Finite K] [CharP K 2] in
-theorem card_eq_two_pow (hK : Nat.card K = (2 ^ n) ^ 2) : Nat.card K = 2 ^ (2 * n) := by
-  rw [hK, ← pow_mul, mul_comm]
-
-theorem two_le_two_pow (hn : 1 ≤ n) : 2 ≤ 2 ^ n := by
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
 
 theorem hasScalarCommutant' (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
     HasScalarCommutant (StatedSU 3 (2 ^ n) K) :=
@@ -70,7 +65,7 @@ theorem orderOf_tSwap : orderOf (tSwap (K := K) n) = 2 := by
 
 theorem rkIdx_fixV_tSwap (hK : Nat.card K = (2 ^ n) ^ 2) :
     rkIdx (fixV (Subgroup.zpowers (tSwap (K := K) n))) = 2 * n := by
-  have hK' := card_eq_two_pow hK
+  have hK' := card_eq_two_pow_of_card hK
   have hcard : Nat.card ↥(fixV (Subgroup.zpowers (tSwap (K := K) n))) = 2 ^ (4 * n) := by
     rw [card_fixV_zpowers]
     have : Nat.card {v : Fin 3 → K // toAddMap (tSwap (K := K) n) v = v} = Nat.card (K × K) := by
@@ -104,7 +99,7 @@ variable {X : Subgroup (MulAut (StdMod (Fin 3) K))}
 theorem le_rkIdx_fixV_of_involution (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     (hXN : X ≤ natNorm (StatedSU 3 (2 ^ n) K)) {t : MulAut (StdMod (Fin 3) K)} (htX : t ∈ X)
     (ht : orderOf t = 2) : 2 * n ≤ rkIdx (fixV (Subgroup.zpowers t)) := by
-  have hK' := card_eq_two_pow hK
+  have hK' := card_eq_two_pow_of_card hK
   have hΓ := hasScalarCommutant' hn hK
   have hsl := isSemilinear_fieldAut hΓ ⟨t, hXN htX⟩
   have ht1 : t ≠ 1 := by
@@ -124,7 +119,7 @@ theorem rkIdx_fixV_of_semilinear_involution (hn : 1 ≤ n) (hK : Nat.card K = (2
     {t : MulAut (StdMod (Fin 3) K)} {σ : K ≃+* K} (hsl : IsSemilinear t σ)
     (hσ : σ ≠ RingEquiv.refl K) (ht2 : t ^ 2 = 1) :
     rkIdx (fixV (Subgroup.zpowers t)) = 3 * n := by
-  obtain ⟨-, h⟩ := rkIdx_fixV_of_semilinear_two (by omega) (card_eq_two_pow hK) hsl hσ ht2
+  obtain ⟨-, h⟩ := rkIdx_fixV_of_semilinear_two (by omega) (card_eq_two_pow_of_card hK) hsl hσ ht2
   simp only [Fintype.card_fin] at h
   omega
 
@@ -192,9 +187,9 @@ theorem pRank_le (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     CFSG.Open.pRank 2 X ≤ n + 1 := by
   have : Finite (MulAut (StdMod (Fin 3) K)) := MulEquiv.finite_left
   have hΓ := hasScalarCommutant' hn hK
-  have h1 := pRank_two_le_linSub hΓ (by omega : 1 ≤ 2 * n) (card_eq_two_pow hK) hXN
+  have h1 := pRank_two_le_linSub hΓ (by omega : 1 ≤ 2 * n) (card_eq_two_pow_of_card hK) hXN
   suffices h : CFSG.Open.pRank 2 (X ⊓ linSub) ≤ n by omega
-  obtain ⟨E, hEX, hE, hEc⟩ := exists_isElemAbelian_card_pRank (X ⊓ linSub)
+  obtain ⟨E, hEX, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness (X ⊓ linSub)
   have h2 : Nat.card ↥(E ⊓ linSub) = Nat.card E := by
     rw [inf_eq_left.mpr (hEX.trans inf_le_right)]
   have h3 := card_inf_linSub_le hn hK ((hEX.trans inf_le_left).trans hXN)
@@ -208,15 +203,15 @@ theorem aSet_succ_eq_empty (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   intro hA
   have : Finite (MulAut (StdMod (Fin 3) K)) := MulEquiv.finite_left
   obtain ⟨hAX, -, hAel, hAc⟩ := id hA
-  have hK' := card_eq_two_pow hK
+  have hK' := card_eq_two_pow_of_card hK
   have hΓ := hasScalarCommutant' (by omega) hK
   have hAN := hAX.trans hXN
   have hrk1 : n + 1 ≤ rk ↥A := by
     have := E3.le_mQuot_bot_of_mem_aSet hA
-    rwa [mQuot_bot_eq_rk] at this
+    rwa [E3.mQuot_bot_eq_rk] at this
   have hrk2 : rk ↥A ≤ n + 1 := (rk_le_pRank hAX hAel).trans (pRank_le (by omega) hK hXN)
   have hcardA : Nat.card A = 2 ^ rk ↥A :=
-    card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hAel)
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hAel)
   obtain ⟨a, haA, ha⟩ : ∃ a ∈ A, a ∉ linSub := by
     by_contra h
     push Not at h
@@ -239,7 +234,7 @@ theorem aSet_succ_eq_empty (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hfix : fixV (Subgroup.zpowers a) = fixV A := by
     refine hAc _ hBA ?_
     have h1 := E3.mQuot_add (bot_le : (⊥ : Subgroup (MulAut (StdMod (Fin 3) K))) ≤ _) hBA
-    rw [mQuot_bot_eq_rk, mQuot_bot_eq_rk] at h1
+    rw [E3.mQuot_bot_eq_rk, E3.mQuot_bot_eq_rk] at h1
     have h2 : rk ↥(Subgroup.zpowers a) = 1 := by
       unfold rk
       rw [Nat.card_zpowers, hoa, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
@@ -266,7 +261,7 @@ theorem aSet_succ_eq_empty (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   refine eq_one_of_linear_of_fix_basis hcA.2 b fun i => ?_
   have hbi : Multiplicative.ofAdd (b i) ∈ fixV A := by
     rw [← hfix]
-    exact mem_fixV_zpowers_iff.mpr (congrArg Multiplicative.ofAdd (hb i))
+    exact mem_fixV_zpowers_iff_apply.mpr (congrArg Multiplicative.ofAdd (hb i))
   exact congrArg Multiplicative.toAdd (hbi c hcA.1)
 
 theorem aParam_le (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -280,7 +275,7 @@ theorem aParam_le (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
       by_contra hk
       push Not at hk
       exact aSet_succ_eq_empty hn hK hXN A (E3.aSet_anti hk X hA)
-    · rw [Set.not_nonempty_iff_eq_empty.mp hne, csSup_empty]
+    · rw [Set.not_nonempty_iff_eq_empty.mp hne, sSup_empty]
       exact Nat.zero_le n
   · exact Nat.zero_le n
 
@@ -293,7 +288,7 @@ theorem not_isFOneModule (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hAN := hAX.trans hXN
   have hrk2 : rk ↥A ≤ n + 1 := (rk_le_pRank hAX hAel).trans (pRank_le (by omega) hK hXN)
   have hcardA : Nat.card A = 2 ^ rk ↥A :=
-    card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hAel)
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hAel)
   have hmono : ∀ a ∈ A, rkIdx (fixV (Subgroup.zpowers a)) ≤ rkIdx (fixV A) := fun a ha =>
     rkIdx_anti (fun v hv y hy => hv y ((Subgroup.zpowers_le).mpr ha hy))
   by_cases hlin : A ≤ linSub
@@ -337,7 +332,7 @@ theorem H2_SU3 {V : Type*} [CommGroup V] [Finite V] {L M : Subgroup (MulAut V)} 
       ¬ IsFOneModule M ∧ alphaH M = 1 := by
   obtain ⟨K, _, _, hK, hreal⟩ := hL
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
-    Nat.prime_two (by omega : 1 ≤ 2 * n) (SU3.card_eq_two_pow hK)
+    Nat.prime_two (by omega : 1 ≤ 2 * n) (card_eq_two_pow_of_card hK)
   obtain ⟨e, h1, h2⟩ := exists_transport_natural hreal hLM hMN
   have : Finite (StdMod (Fin 3) K) := Finite.of_equiv V e.toEquiv
   refine ⟨?_, ?_, ?_, ?_, ?_⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.WeakCT.Blocks
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -153,10 +154,6 @@ theorem D12_conj_mem_B23 {c m : SL(3, K)} (hc : c ∈ D12 K) (hm : m ∈ B23 K) 
   obtain ⟨A, rfl⟩ := hm
   exact ⟨conjDiag v A, eq_mul_inv_iff_mul_eq.mpr (blockSL_zero_torus_mul_blockSL_one v A).symm⟩
 
-theorem eq_zero_of_eq_mul_self_of_ne_one {a u : K} (hu : u ≠ 1) (h : a = u * a) : a = 0 := by
-  by_contra ha
-  exact hu (mul_right_cancel₀ ha (by rw [one_mul]; exact h.symm))
-
 theorem mem_diagTorus2_of_commute_one {s : Kˣ} (hs : s ≠ 1) {A : SL(2, K)}
     (h : blockSL K 3 2 1 (by omega) A * blockSL K 3 2 0 (by omega) (torusHom K s) =
       blockSL K 3 2 0 (by omega) (torusHom K s) * blockSL K 3 2 1 (by omega) A) :
@@ -189,3 +186,17 @@ theorem mem_diagTorus2_of_commute_zero {s : Kˣ} (hs : s ≠ 1) {A : SL(2, K)}
 end Torus3
 
 end CFSG.ClassicalInvolution.WeakCT
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.Gaps
+open scoped MatrixGroups Matrix
+open CFSG.ClassicalInvolution.WeakCT
+variable {F : Type} [Field F]
+
+public theorem torusHom_neg_one : torusHom F (-1 : Fˣ) = -1 := by
+  refine Subtype.ext ?_
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [coe_torusHom]
+
+end CFSG.ClassicalInvolution.RouteD.Gaps

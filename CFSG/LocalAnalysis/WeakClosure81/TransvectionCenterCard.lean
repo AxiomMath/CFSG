@@ -15,11 +15,11 @@ noncomputable def transvectionCenterSL (a f : Fin m → F) (hf : f ⬝ᵥ a = 0)
     ↥(StatedSL m F) :=
   ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero (1 + vecMulVec a f)
       (by
-        rw [CFSG.CGT.Timmesfeld75.det_one_add_vecMulVec_of_dot hf]
+        rw [det_transv hf]
         exact one_ne_zero),
     mem_statedSL_of_det (by
       rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
-        CFSG.CGT.Timmesfeld75.det_one_add_vecMulVec_of_dot hf])⟩
+        det_transv hf])⟩
 
 @[simp] theorem transvectionCenterSL_coe (a f : Fin m → F) (hf : f ⬝ᵥ a = 0) :
     (((transvectionCenterSL a f hf : ↥(StatedSL m F)) : GL (Fin m) F) :

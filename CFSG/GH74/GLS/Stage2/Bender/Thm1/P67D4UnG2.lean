@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4A2Centralizer
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4UnRoot
+import CFSG.Mathlib.Algebra.Module.LinearMap.Prod
 
 public noncomputable section
 
@@ -22,15 +23,12 @@ theorem unG2_vec_apply (i : Fin d4.rank) :
     a2tcVec (K := K) 1 1 (-1) 1 i = if i = nd 2 then -1 else 1 := by
   fin_cases i <;> rfl
 
-theorem unG2_neg_one_fix (σ : K ≃+* K) : Units.map σ.toRingHom.toMonoidHom (-1 : Kˣ) = -1 :=
-  Units.ext (by simp)
-
 theorem unG2_vec_fix (σ : K ≃+* K) (i : Fin d4.rank) :
     Units.map σ.toRingHom.toMonoidHom (a2tcVec (K := K) 1 1 (-1) 1 i) =
       a2tcVec (K := K) 1 1 (-1) 1 i := by
   rw [unG2_vec_apply]
   split_ifs
-  · exact unG2_neg_one_fix σ
+  · exact units_map_neg_one σ
   · exact map_one _
 
 theorem unG2_vec_rho (i : Fin d4.rank) :
@@ -48,7 +46,7 @@ theorem unG2_vec_inv_map (ε : K ≃+* K) (i : Fin d4.rank) :
       a2tcVec (K := K) 1 1 (-1) 1 i := by
   rw [unG2_vec_apply]
   split_ifs
-  · rw [unG2_neg_one_fix ε]
+  · rw [units_map_neg_one ε]
     simp
   · simp
 
@@ -121,7 +119,7 @@ theorem A2Core.un_chat (h : A2Core σ d q) (ε : K ≃+* K) (hεσ : ∀ c, σ (
       a2Phi h (unTau σ ε) t = t ∧ t * t = 1 ∧
       ∀ y ∈ hexGroup (twistedX σ.toRingHom) (-3), t * y * t⁻¹ = y⁻¹ := by
   have _ := hεσ
-  obtain ⟨g, hg, hgc⟩ := a2_torus_mem h (a := 1) (b := -1) (map_one _) (unG2_neg_one_fix σ)
+  obtain ⟨g, hg, hgc⟩ := a2_torus_mem h (a := 1) (b := -1) (map_one _) (units_map_neg_one σ)
   have hgΓ : g ∈ twistedGroup σ.toRingHom :=
     (iSup_le fun i => hHatE_le_twistedGroup h.cube_apply i) hg
   have hgc' : (g : ModGL TwistTag.D4.tag K) =

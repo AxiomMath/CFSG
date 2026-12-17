@@ -88,10 +88,6 @@ theorem upU_wedge_cert : ∀ c₀ c₁ c₂ c₃ c₄ c₅ c₆ c₇ c₈ c₉ :
         (fun r => (wedgeMat (upMat c₀ c₁ c₂ c₃ c₄ c₅ c₆ c₇ c₈ c₉) - 1) r k) := by
   decide +kernel
 
-theorem wedgeRep_apply' (g : G5) (w : Fin 10 → ZMod 2) :
-    wedgeRep g w = wedgeMat (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) *ᵥ w :=
-  muW_apply (ZMod 2) g w
-
 theorem card_fix_wedgeRep_le {g : G5} (hg1 : g ≠ 1) (hg2 : g * g = 1) :
     Nat.card {w : Fin 10 → ZMod 2 // wedgeRep g w = w} ≤ 2 ^ 7 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -142,11 +138,11 @@ theorem card_fix_wedgeRep_le {g : G5} (hg1 : g ≠ 1) (hg2 : g * g = 1) :
   have e : {w : Fin 10 → ZMod 2 // wedgeRep g w = w} ≃
       {w : Fin 10 → ZMod 2 // wedgeMat (u : Matrix (Fin 5) (Fin 5) (ZMod 2)) *ᵥ w = w} :=
     { toFun := fun w => ⟨wedgeRep h w.1, by
-        rw [← wedgeRep_apply', hudef, map_mul, map_mul, mul_apply_eq_comp,
+        rw [← CFSG.Quasithin.JonesParshall.Curtis.wedgeRep_apply', hudef, map_mul, map_mul, mul_apply_eq_comp,
           mul_apply_eq_comp, ← mul_apply_eq_comp (wedgeRep h⁻¹), ← map_mul, inv_mul_cancel,
           map_one, one_apply_eq_self, w.2]⟩
       invFun := fun w => ⟨wedgeRep h⁻¹ w.1, by
-        have h2 : wedgeRep u w.1 = w.1 := by rw [wedgeRep_apply']; exact w.2
+        have h2 : wedgeRep u w.1 = w.1 := by rw [CFSG.Quasithin.JonesParshall.Curtis.wedgeRep_apply']; exact w.2
         rw [hconj, h2]⟩
       left_inv := fun w => Subtype.ext (by
         show wedgeRep h⁻¹ (wedgeRep h w.1) = w.1
@@ -175,10 +171,10 @@ theorem card_fixV_le_of_sl5
   have hle := card_fix_wedgeRep_le hg1 hg2
   have e' : ↥(fixV (Subgroup.zpowers x)) ≃ {w : Fin 10 → ZMod 2 // wedgeRep g w = w} :=
     { toFun := fun v => ⟨e v.1, by
-        have h1 : x v.1 = v.1 := mem_fixV_zpowers.1 v.2
+        have h1 : x v.1 = v.1 := mem_fixV_zpowers_iff_apply.1 v.2
         have h3 := he ⟨x, hx⟩ v.1
         exact h3.symm.trans (congrArg e h1)⟩
-      invFun := fun w => ⟨e.symm w.1, mem_fixV_zpowers.2 (by
+      invFun := fun w => ⟨e.symm w.1, mem_fixV_zpowers_iff_apply.2 (by
         apply e.injective
         have h3 := he ⟨x, hx⟩ (e.symm w.1)
         rw [Equiv.apply_symm_apply] at h3

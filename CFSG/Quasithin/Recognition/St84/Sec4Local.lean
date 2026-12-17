@@ -8,6 +8,7 @@ public import CFSG.GH74.QTGen4.DSGen4.Defs
 import CFSG.Quasithin.Recognition.St84.Gen.Sec6TorusCent
 public import CFSG.GH74.QTGen4.DSGen4.Statements
 public import CFSG.Quasithin.Background.G2
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -54,7 +55,7 @@ variable {r : ℕ}
 theorem Z_eq_vertZ (i : ℤ) : X.Z i = vertZ (X.vert i) := rfl
 
 theorem Q_le_L (i : ℤ) : X.Q i ≤ X.L i :=
-  le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi i)) (X.Q_le_Gi i)
+  le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) (X.Q_le_Gi i)
 
 theorem isSylowTwoOf_edgeSylow_Gi (i : ℤ) : IsSylowTwoOf (X.edgeSylow i) (X.Gi i) :=
   isSylowTwoOf_of_edgeStab X.hyp (X.adj i) (X.isSylowTwoOf_edgeSylow i)
@@ -83,7 +84,7 @@ theorem pCoreOf_arcStab_le_Q_of_lt_of_lt {a c j : ℤ} (haj : a < j) (hjc : j < 
     hP.trans (X.arcStab_le_Gi_of_between hac le_rfl)
   have hPGi : pCoreOf 2 (X.arcStab a c) ≤ X.Gi j :=
     hP.trans (X.arcStab_le_Gi_of_between haj.le hjc.le)
-  refine le_pCoreOf_of_isPGroup_fixes_two X.hyp (pCoreOf_isPGroup' (X.arcStab a c)) hPGi
+  refine le_pCoreOf_of_isPGroup_fixes_two X.hyp (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.arcStab a c)) hPGi
     (X.toTrack.adj_pred j) (X.adj j) (X.toTrack.ne_pred_succ j) ?_ ?_
   · intro y hy
     exact MulAction.mem_stabilizer_iff.mp
@@ -264,7 +265,7 @@ theorem centerOf_L_le_Z (hc : CharTwoStab (V := V) (G := G)) (i : ℤ) :
     (hc (X.vert i)) ⟨hzGi, (Subgroup.centralizer_le hQL) hzC⟩
   have : Finite ↥(X.Gi i) := X.hyp.finite_stab (X.vert i)
   obtain ⟨P, hP, -⟩ := exists_isSylowTwoOf_ge_of_finite
-    (J := X.Gi i) (pCoreOf_isPGroup' (X.Gi i)) (X.Q_le_Gi i)
+    (J := X.Gi i) (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) (X.Q_le_Gi i)
   have hPL : P ≤ X.L i := le_oTwoPrime_of_isPGroup hP.2.1 hP.1
   have hterm : z ∈ centerOf P ⊓ X.Q i :=
     Subgroup.mem_inf.mpr
@@ -307,7 +308,7 @@ theorem mem_centerOf_L_of_commutator_mem {i : ℤ} (hL : X.L i = ⁅X.L i, X.L i
     (hvL : ∀ l ∈ X.L i, ⁅v, l⁆ ∈ centerOf (X.L i)) : v ∈ centerOf (X.L i) := by
   have hvQ : v ∈ X.Q i := (Subgroup.mem_inf.mp hv).1
   have hvL0 : v ∈ X.L i :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi i)) (X.Q_le_Gi i) hvQ
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) (X.Q_le_Gi i) hvQ
   let φ : ↥(X.L i) →* ↥(centerOf (X.L i)) :=
     { toFun := fun a => ⟨⁅v, (a : G)⁆, hvL a a.2⟩
       map_one' := by
@@ -400,7 +401,7 @@ theorem centerOf_L_le_Q_adj (hc : CharTwoStab (V := V) (G := G)) (i : ℤ) :
       have h := (Subgroup.mem_inf.mp ((X.Q_le_Gi_adj (i + 1)) hzQ)).1
       simpa using h
     have hQi : X.Q i ≤ X.L (i + 1) :=
-      le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi i))
+      le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i))
         (fun x hx => by
           have h := (Subgroup.mem_inf.mp ((X.Q_le_Gi_adj i) hx)).2
           simpa using h)
@@ -413,7 +414,7 @@ theorem centerOf_L_le_Q_adj (hc : CharTwoStab (V := V) (G := G)) (i : ℤ) :
       have h := (Subgroup.mem_inf.mp ((X.Q_le_Gi_adj i) hzQ)).2
       simpa using h
     have hQi : X.Q (i + 1) ≤ X.L i :=
-      le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi (i + 1)))
+      le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (i + 1)))
         (fun x hx => by
           have h := (Subgroup.mem_inf.mp ((X.Q_le_Gi_adj (i + 1)) hx)).1
           simpa using h)
@@ -703,7 +704,7 @@ private theorem exists_mul_mem_normalizer_of_conj_le {F N U : Subgroup G} [Finit
       (hUF.trans hFnormN) (disjoint_iff.mpr hdisj)
   have hcardNK : Nat.card ↥(N ⊔ conjSub l U) = Nat.card F := by
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer N (conjSub l U)
-      (hlF.trans hFnormN) (disjoint_iff.mpr hdisjK), card_conjSub, ← hcardF]
+      (hlF.trans hFnormN) (disjoint_iff.mpr hdisjK), Loc442Q.card_conjSub_eq, ← hcardF]
   have hNKle : N ⊔ conjSub l U ≤ F := sup_le hNF hlF
   have hNK : N ⊔ conjSub l U = F :=
     Subgroup.eq_of_le_of_card_ge hNKle (le_of_eq hcardNK.symm)
@@ -778,7 +779,7 @@ private theorem exists_eq_mul_of_mem_L (i : ℤ) {U : Subgroup G} (hU : U ≤ X.
     rw [inf_of_le_left le_sup_right, hcardF] at h
     exact Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := ↥(X.Q i))) h
   have hSylowF : IsSylowTwoOf (X.Q i) (U ⊔ X.Q i) := by
-    refine F7.isSylowTwoOf_of_relIndex le_sup_right (pCoreOf_isPGroup' (X.Gi i)) ?_
+    refine F7.isSylowTwoOf_of_relIndex le_sup_right (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) ?_
     rw [hrelF]
     exact fun h2 => hUodd.not_two_dvd_nat h2
   intro l hl

@@ -115,7 +115,7 @@ theorem two_quotient_img_zero (hB : ListBNonabelian) (c : MinCex183 D V₀ V H i
     exact hN.conj_mem (π j) (Subgroup.mem_comap.mp hj) (π ⟨h, hh⟩)
   have hN'K : ¬ N' ≤ kerMV V H := by
     intro hle
-    obtain ⟨r, hrN, hrK⟩ := IsConcreteLE.not_le_iff_exists.mp hNK
+    obtain ⟨r, hrN, hrK⟩ := not_le_iff_exists_mem_notMem.mp hNK
     obtain ⟨j, -, hj⟩ := M.mem_img.1 r.2
     have hjr : π j = r := Subtype.ext ((hπval j).trans hj)
     have hjN' : (j : G) ∈ N' := by

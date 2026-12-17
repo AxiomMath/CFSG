@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitHullTransport
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsStepFour
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitComponents
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitPropC
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UGSChainOrbitTools
 
 public noncomputable section
 

@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage4.T2SL2A
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -38,30 +39,11 @@ theorem t2Bo_sl2D_conj_entries (t : Fˣ) (x : SL2 F) :
         (x : Matrix (Fin 2) (Fin 2) F) 0 0 ∧
       ((sl2D t * x * (sl2D t)⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 1 =
         (t : F) ^ 2 * (x : Matrix (Fin 2) (Fin 2) F) 0 1 := by
-  rw [t2A_sl2D_inv]
+  rw [SP.Local.sl2D_inv']
   refine ⟨?_, ?_⟩ <;>
     simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two] <;> simp
   · field_simp
   · ring
-
-theorem t2Bo_exists_sq_ne_one [Finite F] (h5 : 5 ≤ Nat.card F) : ∃ a : Fˣ, (a : F) ^ 2 ≠ 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : 5 ≤ Fintype.card F := by rwa [← Nat.card_eq_fintype_card]
-  have hlt : ({0, 1, -1} : Finset F).card < (Finset.univ : Finset F).card := by
-    calc ({0, 1, -1} : Finset F).card ≤ 3 := Finset.card_le_three
-      _ < Fintype.card F := by omega
-      _ = (Finset.univ : Finset F).card := Finset.card_univ.symm
-  obtain ⟨a, -, ha⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha
-  obtain ⟨ha0, ha1, ha2⟩ := ha
-  refine ⟨Units.mk0 a ha0, fun h => ?_⟩
-  have h' : (a - 1) * (a + 1) = 0 := by
-    simp only [Units.val_mk0] at h
-    linear_combination h
-  rcases mul_eq_zero.1 h' with h'' | h''
-  · exact ha1 (sub_eq_zero.1 h'')
-  · exact ha2 (eq_neg_of_add_eq_zero_left h'')
 
 end Aux
 

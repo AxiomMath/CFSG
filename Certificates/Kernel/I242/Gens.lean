@@ -13,6 +13,9 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2MinusData
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Offend
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2PlusData
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParLin
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.F1OuterT
+import CFSG.Shared.RankThree.Native.Fi22FiveArrays
 
 public section
 
@@ -31,7 +34,7 @@ theorem fiveArr_eq {k : Nat} (hk : k < 8) : fi22FiveArr k = unpack 3510 12 (H.F 
   exact h
 
 theorem aArr_eq : fi22FiveAArr = unpack 3510 12 AK :=
-  CertificateChecks.KernelSpor.Fi22F1O.arr3510_eq (by norm_num)
+  KernelSpor.Fi22C3151.arr_eq (by norm_num)
 
 theorem idA_eq : idA 3510 = unpack 3510 12 pid := (idK_sound kId).symm
 
@@ -96,15 +99,6 @@ theorem q2_cn : cn (H.F 1) = true :=
 
 theorem a_cn : cn AK = true :=
   ((bAnd_iff (cn (CertificateChecks.KernelSpor.Fi22OutT.L 1)) (cn (H.F 1))).1 kQA).1
-
-theorem dgen0 (i : Nat) : (fi22FiveDGenArrs i)[0]! =
-    commutatorA 3510 (fi22FiveCGenArrs i)[1]! (fi22FiveCGenArrs i)[2]! := rfl
-
-theorem lit2_get1 (a b : Array Nat) : (#[a, b] : Array (Array Nat))[1]! = b := rfl
-
-theorem dgen1 (i : Nat) : (fi22FiveDGenArrs i)[1]! = (fi22FiveCGenArrs i)[2]! := by
-  unfold fi22FiveDGenArrs
-  exact lit2_get1 _ _
 
 theorem cA_eq {i : Nat} (hi : i < 6) :
     (fi22FiveCGenArrs i)[1]! = unpack 3510 12 (aK H.F AK i) := by

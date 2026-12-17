@@ -7,6 +7,14 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.A6S1372L19b
 public import CFSG.Quasithin.H13.A6S1372L74e
 public import CFSG.Quasithin.H13.U3L14Blk
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -19,20 +27,6 @@ open scoped Pointwise IsMulCommutative
 namespace A6L74
 
 variable {G : Type} [Group G]
-
-theorem exists_two_pow_mem_of_mem_sup {A Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    (hQA : Q ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ Q) :
-    ∃ a : ℕ, x ^ 2 ^ a ∈ A := by
-  rw [sup_comm] at hx
-  obtain ⟨q, hq, n, hn, rfl⟩ := (A6L19.mem_sup_iff hQA).1 hx
-  have hn' : q * n * q⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hQA hq) n).mp hn
-  obtain ⟨a, ha⟩ := hQ ⟨q, hq⟩
-  have hqa : q ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨n', hn'', he⟩ := U3.pow_mem_mul_of_normalizes' hn' (hQA hq) (2 ^ a)
-  refine ⟨a, ?_⟩
-  have e : q * n = q * n * q⁻¹ * q := by group
-  rw [e, he, hqa, mul_one]
-  exact hn''
 
 theorem mem_pCoreOf_of_two_pow {K : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hexp : ∀ k ∈ K, k ^ p ∈ pCoreOf 2 K) {k : G} (hk : k ∈ K) {a : ℕ}
@@ -57,7 +51,7 @@ theorem isSylowTwoOf_sup {K R : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p �
   refine ⟨le_sup_right, hR, fun P hPX hP hRP y hy => ?_⟩
   have hyX := hPX hy
   rw [sup_comm] at hyX
-  obtain ⟨r, hr, k, hk, rfl⟩ := (A6L19.mem_sup_iff hRK).1 hyX
+  obtain ⟨r, hr, k, hk, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hRK).1 hyX
   have hkP : k ∈ P := by
     have e : k = r⁻¹ * (r * k) := by group
     rw [e]
@@ -74,7 +68,7 @@ theorem inf_centralizer_le_pCoreOf {K R V : Subgroup G} (hR : IsPGroup 2 R)
     (K ⊔ R) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (K ⊔ R) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun x hx => mem_normalizer_inf_of
-    (Subgroup.le_normalizer hx) (InternalSec.le_normalizer_centralizer hXV hx)) ?_
+    (Subgroup.le_normalizer hx) (CFSG.le_normalizer_centralizer_of_le hXV hx)) ?_
   rintro ⟨c, hcX, hcV⟩
   obtain ⟨a, ha⟩ := exists_two_pow_mem_of_mem_sup hR hRK hcX
   have h1 : c ^ 2 ^ a ∈ pCoreOf 2 K := hCK ⟨ha, (Subgroup.centralizer _).pow_mem hcV _⟩
@@ -96,7 +90,7 @@ theorem isSolvable_sup {K R : Subgroup G}
         induction y using QuotientGroup.induction_on with
         | H b =>
           have h1 : a * b * a⁻¹ * b⁻¹ ∈ CFSG.pCore 2 ↥K :=
-            (mem_pCoreOf_iff (a * b * a⁻¹ * b⁻¹)).1 (hcomm a a.2 b b.2)
+            (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (a * b * a⁻¹ * b⁻¹)).1 (hcomm a a.2 b b.2)
           rw [← QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥K)] at h1
           simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h1
           rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
@@ -133,7 +127,7 @@ theorem isTwoReducedIn_twoReducedProduct (X : Subgroup G) :
   have e : (twoReducedProduct X).subgroupOf X = primeReducedAggregate X 2 := by
     have h := primeReducedAggregate_map_subtype_eq_twoReducedJoin X
     rw [show twoReducedProduct X = twoReducedJoin X from rfl, ← h]
-    exact BlueprintB2.subgroupOf_map_subtype_self _
+    exact map_subtype_subgroupOf_eq _
   rw [e]
   exact isPrimeReduced_primeReducedAggregate 2
 
@@ -144,7 +138,7 @@ theorem mem_normalizer_twoReducedProduct {X : Subgroup G} {g : G}
   have hmap := Subgroup.characteristic_iff_map_eq.mp hP (X.normalizerMonoidHom ⟨g, hg⟩)
   have e : twoReducedProduct X = (primeReducedAggregate ↥X 2).map X.subtype :=
     (primeReducedAggregate_map_subtype_eq_twoReducedJoin X).symm
-  refine A6L19.mem_normalizer_of_conj fun v hv => ?_
+  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
   rw [e] at hv ⊢
   obtain ⟨w, hw, rfl⟩ := hv
   refine ⟨X.normalizerMonoidHom ⟨g, hg⟩ w, ?_, ?_⟩
@@ -173,13 +167,13 @@ theorem normalizer_baum_R1_le_M
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨C₀, hCB, hC1, hchar, hLT⟩ := hC
   have hC2 : IsPGroup 2 C₀ := (pCoreOf_isPGroup 2 _).to_le (hCB.trans inf_le_left)
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨C₀, hC1, hC2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (C₀ : Set G)))
   have hM := S.uniqueM.2 M' ⟨hM', hLT.trans hM'le⟩
   intro g hgB
   have hgC : g ∈ Subgroup.normalizer (C₀ : Set G) := by
     have := hchar
-    have h1 := normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C₀.subgroupOf (baum (pCoreOf 2 (S.L1 ⊔ T)))) hgB
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hCB] at h1
   rw [← hM]

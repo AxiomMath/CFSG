@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartOne.KF.R12Lin
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSU34Aux5
 public import CFSG.Fischer.Classification.PartII.Herm.Classify
 public import CFSG.ClassicalInvolution.Phan.Frames.Action
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -64,23 +67,6 @@ private theorem toL_inj {n : ℕ} {g h : Su K 2 1 n} (H : toL g = toL h) : g = h
 theorem smul_smul_vector {n : ℕ} (g : Su K 2 1 n) (a : K) (v : Fin n → K) :
     g • (a • v) = a • (g • v) := by
   rw [smul_def, smul_def, Matrix.mulVec_smul]
-
-omit [Finite K] in
-private theorem three_ne_zero : (3 : K) ≠ 0 := by
-  intro h
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h3 : (3 : K) = 1 := by
-    rw [show (3 : K) = 2 + 1 by norm_num, h2, zero_add]
-  rw [h3] at h
-  exact one_ne_zero h
-
-omit [CharP K 2] in
-private theorem units_pow_three (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  have hcard : Nat.card Kˣ = 3 := by
-    rw [CFSG.ClassicalGroups.Unitary.card_units_of_card (p := 2) (f := 1)
-      (by rw [hK]; norm_num)]
-    norm_num
-  rw [← hcard, pow_card_eq_one']
 
 theorem fixSU_smul_single {a : K} (ha : a ≠ 0) (v : Fin 4 → K) :
     fixSU {a • v} = fixSU {v} := by
@@ -277,7 +263,7 @@ private theorem finrank_eigenspaces_eq_four {ω : K}
       Module.finrank K (Module.End.eigenspace (toL t) (ω ^ 2)) = 4 := by
   have ht' : toL t ^ 3 = 1 := by rw [← toL_pow, ht, toL_one]
   have h := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1310u.finrank_eq_add_add
-    three_ne_zero hω1 hω3 ht' (U := ⊤) (fun _ _ => Submodule.mem_top)
+    three_ne_zero_char_two hω1 hω3 ht' (U := ⊤) (fun _ _ => Submodule.mem_top)
   rw [top_inf_eq, top_inf_eq, top_inf_eq, finrank_top,
     Module.finrank_fintype_fun_eq_card] at h
   simpa only [Fintype.card_fin] using h.symm
@@ -706,7 +692,7 @@ private theorem herm_self_ne_zero_of_perp_eigenspaces {ω : K} (hω1 : ω ≠ 1)
   have hzlin3 : toL zS ^ 3 = 1 := by rw [← toL_pow, hz3, toL_one]
   obtain ⟨y0, y1, y2, hy0, hy1, hy2, ht0, ht1, ht2, hsum⟩ :=
     CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1310u.exists_eigen_decomp
-      three_ne_zero hω1 hω3 hzlin3 (U := ⊤) (fun _ _ => Submodule.mem_top)
+      three_ne_zero_char_two hω1 hω3 hzlin3 (U := ⊤) (fun _ _ => Submodule.mem_top)
       (u := y) (Submodule.mem_top)
   have h1 : herm (unitaryInvolution K 2 1) v₀ y1 = 0 :=
     hperp ω hω1 y1 (Module.End.mem_eigenspace_iff.mpr ht1)
@@ -762,7 +748,7 @@ private theorem le_fixSU_of_commute_of_eigenspace (hK : Nat.card K = 4)
       apply Units.ext
       exact hmul g h)
   have hχe : χ.comp e.toMonoidHom = 1 :=
-    eq_one_of_hom_Su_three hK (χ.comp e.toMonoidHom) (units_pow_three hK)
+    eq_one_of_hom_Su_three hK (χ.comp e.toMonoidHom) (StandardType.USixTwo.cube_unit_eq_one hK)
   have hchi : ∀ g : J, χ g = 1 := by
     intro g
     obtain ⟨h, rfl⟩ := e.surjective g
@@ -1034,44 +1020,6 @@ private theorem s0Elt_conj_t0Elt {ω : K} (hω : unitaryInvolution K 2 1 ω * ω
         pow_succ, omega_pow_three hω, one_mul]
     rw [hL, hR]
 
-private theorem conj_eq_self_or_inv_of_mem_zpowers {G : Type*} [Group G] {t y : G}
-    (ht3 : t ^ 3 = 1) (ht1 : t ≠ 1) (hy : y * t * y⁻¹ ∈ Subgroup.zpowers t) :
-    y * t * y⁻¹ = t ∨ y * t * y⁻¹ = t⁻¹ := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hk' : y * t * y⁻¹ = t ^ k := hk.symm
-  have hk1 : t ^ k ≠ 1 := by
-    intro h
-    have h1 : y * t * y⁻¹ = 1 := by rw [hk', h]
-    have h2 : t = 1 := by
-      have := congrArg (fun z => y⁻¹ * z * y) h1
-      simpa [mul_assoc] using this
-    exact ht1 h2
-  have hred : t ^ k = t ^ (k % 3) := zpow_eq_zpow_emod' k ht3
-  have hmod0 : k % 3 ≠ 0 := by
-    intro h0
-    apply hk1
-    rw [hred, h0]
-    norm_num
-  set r : ℤ := k % 3 with hr
-  have hr0 : r ≠ 0 := by simpa [hr] using hmod0
-  have hrge : 0 ≤ r := by
-    rw [hr]
-    exact Int.emod_nonneg k (by norm_num)
-  have hrlt : r < 3 := by
-    rw [hr]
-    exact Int.emod_lt_of_pos k (by norm_num)
-  interval_cases r
-  · exact absurd rfl hr0
-  · left
-    rw [hk', hred]
-    simp
-  · right
-    have h2 : t ^ 2 = t⁻¹ := by
-      have h : t * t ^ 2 = 1 := by rw [← pow_succ', ht3]
-      exact (inv_eq_of_mul_eq_one_right h).symm
-    rw [hk', hred]
-    simpa [← hr] using h2
-
 private theorem eigenspace_one_map_of_conj {t y : Su K 2 1 4}
     (h : y * t * y⁻¹ = t ∨ y * t * y⁻¹ = t⁻¹) :
     ∀ w ∈ Module.End.eigenspace (toL t) 1, toL y w ∈ Module.End.eigenspace (toL t) 1 := by
@@ -1302,7 +1250,7 @@ private theorem herm_self_ne_zero_of_eigenspace {ω : K} (hω1 : ω ≠ 1) (hω3
   have htlin3 : toL tS ^ 3 = 1 := by rw [← toL_pow, ht3, toL_one]
   obtain ⟨y0, y1, y2, hy0, hy1, hy2, ht0, ht1, ht2, hsum⟩ :=
     CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1310u.exists_eigen_decomp
-      three_ne_zero hω1 hω3 htlin3 (U := ⊤) (fun _ _ => Submodule.mem_top)
+      three_ne_zero_char_two hω1 hω3 htlin3 (U := ⊤) (fun _ _ => Submodule.mem_top)
       (u := y) (Submodule.mem_top)
   have h1 : herm (unitaryInvolution K 2 1) x₀ y1 = 0 := by
     have hmem : y1 ∈ Module.End.eigenspace (toL tS) ω :=
@@ -1410,7 +1358,7 @@ private theorem le_fixSU_pair_of_eigenspace_inf_ker (hK : Nat.card K = 4)
       apply Units.ext
       exact hmul g h)
   have hχe : χ.comp e.toMonoidHom = 1 :=
-    eq_one_of_hom_Su_two hK (χ.comp e.toMonoidHom) (units_pow_three hK)
+    eq_one_of_hom_Su_two hK (χ.comp e.toMonoidHom) (StandardType.USixTwo.cube_unit_eq_one hK)
   have hchi : ∀ g : X, χ g = 1 := by
     intro g
     obtain ⟨h, rfl⟩ := e.surjective g
@@ -1809,7 +1757,7 @@ private theorem le_fixSU_std_of_commute (hK : Nat.card K = 4)
       apply Units.ext
       exact hmul x y)
   have hχe : χ.comp e.toMonoidHom = 1 :=
-    eq_one_of_hom_Su_two hK (χ.comp e.toMonoidHom) (units_pow_three hK)
+    eq_one_of_hom_Su_two hK (χ.comp e.toMonoidHom) (StandardType.USixTwo.cube_unit_eq_one hK)
   have hχ : ∀ x : X, χ x = 1 := by
     intro x
     obtain ⟨y, rfl⟩ := e.surjective x

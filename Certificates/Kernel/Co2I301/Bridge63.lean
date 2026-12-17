@@ -9,7 +9,7 @@ namespace CertificateChecks.KernelCo2I301
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Co2M CFSG.KS.MatRep CFSG.Sporadic.Co2I301
   CFSG.Sporadic.Co2Schreier CFSG.Sporadic.Co2Cert CFSG.Monster.B.Co2
-open CertificateChecks.KernelSporSch.Co2M (PV V_get V_size basis_eq sixIdx_lt sixImage_rep)
+open CertificateChecks.KernelSporSch.Co2M (PV V_get basis_eq sixIdx_lt sixImage_rep)
 
 @[expose] noncomputable def idxK (k : ℕ) : ℕ := [516, 1588, 1809, 1630, 312, 1801].getD k 0
 
@@ -74,8 +74,6 @@ theorem sixImage_eq {t : Array ℕ} {A A' : ℕ} (ht : Rep 22 co2PackedVecs t A 
   rw [sixImage_rep ht, V_get (sixIdx_lt k), V_get (by rw [anchor_eq]; norm_num), sixIdx_eq,
     anchor_eq, ← vmK_eq, ← vmK_eq]
   rfl
-
-theorem sixCols_size (t : Array ℕ) : (sixCols t).size = 6 := by simp [sixCols]
 
 theorem sixCols_get {t : Array ℕ} {A A' : ℕ} (ht : Rep 22 co2PackedVecs t A A') {k : ℕ}
     (hk : k < 6) : (sixCols t)[k]! = coordK (imgK A k) := by

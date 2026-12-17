@@ -3,9 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.QCentCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.TPair
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Geom.S1
-public import Certificates.Certificate450290
 import all CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.PlaneAction
 import all CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Geom.Facts
+import Certificates.Kernel.RouteP.QCent.Glue
 
 public section
 
@@ -69,13 +69,10 @@ theorem QCentParts.of_qcentCheck {tau t13 : Table} {G0 : CFSG.Perm.Native.Tree} 
       G0.pts.size 0
     omega
   · intro k hk hm ht
-    have h := allIn_zero_iff.1 h6 k hk
+    have h := CFSG.KS.TW.allIn_iff.1 h6 k hk
     simp only [hm, ht, Bool.and_self, beq_self_eq_true, Bool.not_true, Bool.false_or,
       Bool.or_eq_true, beq_iff_eq] at h
     exact h
-
-theorem qcentOK_eq_true : qcentOK () = true :=
-  Certificates.certificate450290
 
 abbrev qcentTree : CFSG.Perm.Native.Tree :=
   CFSG.Perm.Native.treeBFS degree qcentRoot (qcentGens objTabs) (Array.range planeGenCount)
@@ -83,7 +80,7 @@ abbrev qcentTree : CFSG.Perm.Native.Tree :=
 theorem qcentParts :
     QCentParts objTabs[tauReg]! objTabs[epsReg qcentEps]! gTrees[1]! (qcentGens objTabs)
       qcentTree := by
-  have h := qcentOK_eq_true
+  have h := CertificateChecks.KernelRouteP.qcentOK_true
   unfold qcentOK qcentOKAt at h
   unfold gTrees
   exact QCentParts.of_qcentCheck h
@@ -138,7 +135,7 @@ theorem qcentTreeFacts :
   have e : (qcentGens objTabs)[l]! =
       planeGenTabAt objTabs (planeDWords ()) (planeUWord ()) (planeVWord ()) l := by
     unfold qcentGens
-    exact getElem!_map_range _ hl'
+    exact ComponentClassification.RankTwoSporadic.RootCensus.getElem!_map_range _ hl'
   rw [e]
   exact rep_planeGen l
 

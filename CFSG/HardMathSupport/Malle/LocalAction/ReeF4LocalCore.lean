@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.SmithB45TorF4W
 public import CFSG.HardMathSupport.Malle.LocalAction.CenterFromAbelianSylow
 import CFSG.RankThree.PartOne.K128.ReeShape
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,36 +27,7 @@ lemma isElemAbelian_iff {p : ℕ} {G : Type*} [Group G] (E : Subgroup G) :
   · rintro ⟨hc, h⟩
     exact ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, h⟩
 
-lemma isElemAbelian_map' {p : ℕ} {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    {E : Subgroup G} (h : IsElemAbelian p E) : IsElemAbelian p (E.map f) :=
-  CFSG.Open.IsElemAbelian.map h _
-
 variable {Y : Type} [Group Y]
-
-lemma centralizer_map_conj (g : Y) (H : Subgroup Y) :
-    Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup Y) : Set Y) =
-      (Subgroup.centralizer (H : Set Y)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_map, SetLike.mem_coe]
-  constructor
-  · intro hx
-    refine ⟨g⁻¹ * x * g, fun h hh => ?_, by simp [MulAut.conj_apply]; group⟩
-    have := hx (g * h * g⁻¹) ⟨h, hh, by simp [MulAut.conj_apply]⟩
-    calc h * (g⁻¹ * x * g) = g⁻¹ * (g * h * g⁻¹ * x) * g := by group
-      _ = g⁻¹ * (x * (g * h * g⁻¹)) * g := by rw [this]
-      _ = g⁻¹ * x * g * h := by group
-  · rintro ⟨x', hx', rfl⟩ _ ⟨h, hh, rfl⟩
-    have := hx' h hh
-    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply]
-    calc g * h * g⁻¹ * (g * x' * g⁻¹) = g * (h * x') * g⁻¹ := by group
-      _ = g * (x' * h) * g⁻¹ := by rw [this]
-      _ = g * x' * g⁻¹ * (g * h * g⁻¹) := by group
-
-lemma centerOf_map_conj (g : Y) (H : Subgroup Y) :
-    centerOf (H.map (MulAut.conj g).toMonoidHom) =
-      (centerOf H).map (MulAut.conj g).toMonoidHom := by
-  unfold centerOf
-  rw [centralizer_map_conj, Subgroup.map_inf _ _ _ (MulAut.conj g).injective]
 
 end Generic
 
@@ -385,11 +357,11 @@ theorem reeF4_core_Y (hshape : CFSG.RankThree.PartOne.K1214.SylowShape 5 2 2 K)
   have hT : (T : Subgroup Y) = (S₀ : Subgroup Y).map (MulAut.conj g).toMonoidHom := by
     rw [← hg]; exact coe_smul_sylow_eq_map S₀ g
   rw [hT, centerOf_map_conj, hcen]
-  refine ⟨?_, isElemAbelian_map' _ hE₀, ?_, ?_, ?_⟩
+  refine ⟨?_, StandardType.ggIE_isElemAbelian_map _ hE₀, ?_, ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem x (hE₀K hx) g
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hc]
-  · rw [centralizer_map_conj, hcent]
+  · rw [s39a1_conj_r_centralizer_map, hcent]
   · exact ⟨_, _, _, _, isGL23Data_map (MulAut.conj g).toMonoidHom hGL⟩
 
 
@@ -407,7 +379,7 @@ lemma transport_centralizer_sylow {K' Γ : Type*} [Group K'] [Group Γ] [Finite 
   let P' : Sylow 5 Γ := P.mapSurjective (f := e.toMonoidHom) e.surjective
   have hP' : (P' : Subgroup Γ) = (P : Subgroup K').map e.toMonoidHom := rfl
   have h := hM2 P' (E.map e.toMonoidHom) (hP' ▸ Subgroup.map_mono hEP)
-    (isElemAbelian_map' _ hE) (by rw [Subgroup.card_map_of_injective e.injective, hc])
+    (StandardType.ggIE_isElemAbelian_map _ hE) (by rw [Subgroup.card_map_of_injective e.injective, hc])
   ext x
   have hx : x ∈ Subgroup.centralizer (E : Set K') ↔
       e x ∈ Subgroup.centralizer ((E.map e.toMonoidHom : Subgroup Γ) : Set Γ) := by

@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import Certificates.Kernel.LocalComp.Child3Lemmas
 public import CFSG.Certificates.Kernel.J2CoverSound
 public import Certificates.Data.Kernel.Spor.BaseMask
+import CFSG.Shared.Certificates.Kernel.Spor.MulHSound
 
 public section
 
@@ -39,11 +40,6 @@ theorem commA_of {X Y : Nat} (hX : CnN 315 9 X) (hY : CnN 315 9 Y) :
   unfold commA
   rw [compA_unpackN hX hY, compA_unpackN hY hX, eqA_unpackN (canon_pcN hX hY) (canon_pcN hY hX)]
   rfl
-
-theorem arrTable_unpack (X : Nat) : arrTable 315 (unpack 315 9 X) = tabT (unpack 315 9 X) := by
-  apply Array.ext (by simp [CFSG.ComponentClassification.J2Cover.arrTable, tabT, unpack])
-  intro i h1 h2
-  simp [CFSG.ComponentClassification.J2Cover.arrTable, tabT, unpack]
 
 theorem binds : (∀ i < 3, kf2Arrs[i]! = unpack 315 9 (KF i)) ∧
     (∀ i < 3, invReps[i]! = unpack 315 9 (RP i)) ∧
@@ -112,7 +108,7 @@ theorem mem_p3 {g : Array Nat} (hg : g ∈ p3List) : ∃ j < 4, g = p3List[j]! :
 
 theorem p3_tabs : TabsOK 315 9 4 P3.GI p3Tbls.toArray := by
   refine ⟨rfl, fun j hj => ⟨?_, (p3_elt j hj).2.2.1⟩⟩
-  rw [← arrTable_unpack, ← binds.2.2 j hj]
+  rw [← KernelSeitz77.J2U0K.arrTable_unpack, ← binds.2.2 j hj]
   interval_cases j <;> rfl
 
 theorem p3_enum : CFSG.Sporadic.SmallOddCore.enumOK 315 100 27 p3Tbls = true := by

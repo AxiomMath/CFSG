@@ -268,7 +268,7 @@ theorem exists_rationalComponent_of_full_marking {G : Type} [Group G] [Finite G]
       Subgroup.map_comap_eq_self hI]
   have hconj : Function.Injective
       (MulAut.conj : adjointGroup τ K →* MulAut (adjointGroup τ K)) :=
-    mulAut_conj_injective (center_adjointGroup_eq_bot (τ := τ) (K := K))
+    conj_injective_of_center_bot (center_adjointGroup_eq_bot (τ := τ) (K := K))
   have hcard2 : Nat.card (ggAutomizer
       (Kq.map (MulAut.conj : adjointGroup τ K →* MulAut (adjointGroup τ K)))
       (ggBeta L θ hN).range) = Nat.card (ggAutomizer Kq B) := by
@@ -338,7 +338,7 @@ theorem four_dvd_image_of_F4 {G : Type} [Group G] [Finite G]
       simp [GGQ2LieRank, htag, Tag.rank] at hτrank
   subst τ
   have : CharP (AlgebraicClosure K) 2 :=
-    LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by simpa using hq)
+    LangRat.orbitTwo_charP_two S (f := 1) (by simpa using hq)
   rw [hcard]
   exact four_dvd_aut_of_quasisimple_F4 S hq hAlg hρ hT ha3 h1 i hQ
 

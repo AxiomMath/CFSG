@@ -155,7 +155,7 @@ theorem discTqU_of_conn (h : DiscSecConnU n) : DiscTqU n := by
   obtain ⟨g, -, hJ₀nbr, hJ₀⟩ := exists_sylCent_u hΩ hf
   have hJ₀d : conjSub g J ∈ dstarComp Ω K :=
     Relation.ReflTransGen.single ⟨hJ₀.1, Or.inl
-      (omegaNbr_subset_omegaStarNbr_gen hΩ K (hJ₀nbr.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
+      (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ K (hJ₀nbr.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
   exact mem_dstarComp_of_secPath hΩ.conjInvariant hf.mem hH
     (h Y R S t₀ K K' z u J t W s hα hY _ hJ₀ M hM) hJ₀d
 

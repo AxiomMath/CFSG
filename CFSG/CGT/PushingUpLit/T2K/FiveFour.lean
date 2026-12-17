@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.T2K.FiveTwo
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.CGT.PushingUpLit.T2K.FourSevenA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,7 +46,7 @@ theorem frattini_ambient {H Y P : Subgroup G} (hYH : Y ≤ H)
     · rintro _ ⟨p, hp, rfl⟩
       have := (Subgroup.mem_normalizer_iff.1 hxY p).1 (hP.le hp)
       simpa [MulAut.conj_apply] using this
-    · rw [card_map_conj, hP.card_eq]
+    · rw [card_map_mulAutConj, hP.card_eq]
   obtain ⟨k, hk, hconj⟩ := hP.exists_mem_conj hP'
   refine ⟨k, hk, k⁻¹ * x, ⟨?_, ?_⟩, by group⟩
   · exact H.mul_mem (H.inv_mem (hYH hk)) hx
@@ -52,7 +54,7 @@ theorem frattini_ambient {H Y P : Subgroup G} (hYH : Y ≤ H)
     rw [Subgroup.mem_normalizer_iff]
     intro p
     have e1 : x * p * x⁻¹ ∈ P.map (MulAut.conj x).toMonoidHom ↔ p ∈ P := by
-      rw [mem_map_conj_iff]
+      rw [mem_conj_map_iff]
       simp [mul_assoc]
     have e2 := hconj (x * p * x⁻¹)
     have e3 : k⁻¹ * (x * p * x⁻¹) * k = (k⁻¹ * x) * p * (k⁻¹ * x)⁻¹ := by group
@@ -65,8 +67,8 @@ theorem thompsonJ_le_of_isSylowOf {H T : Subgroup G} (hT : CFSG.ABGLocalTools.Is
   refine ⟨hA.1.trans hT.le, hA.2.1, fun B hBH hBe => ?_⟩
   have hBp : IsPGroup 2 B := fun g => ⟨1, Subtype.ext (by simpa using hBe.2 g g.2)⟩
   obtain ⟨k, -, hkB⟩ := exists_conj_le_of_isPGroup hT hBp hBH
-  have := hA.2.2 _ hkB (isElemAbelian_map_conj hBe k)
-  rwa [card_map_conj] at this
+  have := hA.2.2 _ hkB (ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hBe k)
+  rwa [card_map_mulAutConj] at this
 
 theorem thompsonJ_eq_of_le {T X : Subgroup G} (hXT : X ≤ T) (hJX : thompsonJ T ≤ X) :
     thompsonJ X = thompsonJ T := by
@@ -109,8 +111,8 @@ theorem le_normalizer_normalClosureIn {H Z : Subgroup G} :
       simp [MulAut.conj_apply, mul_assoc]
     rw [e]
     exact le_iSup₂_of_le (h₀ * h) (H.mul_mem hh₀ hh) le_rfl
-  exact mem_normalizer_of_map_conj_eq
-    (Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_conj]))
+  exact mem_normalizer_of_map_conj_eq_self
+    (Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_mulAutConj]))
 
 end Closure
 
@@ -215,7 +217,7 @@ theorem sit54 (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple)
     intro t ht
     have h1 : t ∈ Subgroup.normalizer (HOf N R : Set G) := Subgroup.le_normalizer (hTH ht)
     have h2 : t ∈ Subgroup.normalizer (Subgroup.centralizer (WOf N R T : Set G) : Set G) :=
-      mem_normalizer_centralizer (le_normalizer_normalClosureIn (hTH ht))
+      LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (le_normalizer_normalClosureIn (hTH ht))
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
   refine ⟨hN, hTN, hNM, hRp, hRT, hTR, hRH, fun R' hR'p hR'N hlt hT' => hRmax R' hR'p hR'N hlt hT',
     hCle, ?_, ?_⟩

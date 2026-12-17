@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.E27.ReeEightCover
 public import CFSG.RankThree.PartTwo.Sec4.E27.ReeEightGen
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public noncomputable section
 

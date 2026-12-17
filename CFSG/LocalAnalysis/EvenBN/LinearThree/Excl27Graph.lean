@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.SteinbergCDEvenLinearThreeSemilinearFixed
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTPGraphFieldCore
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBModuleAbstract
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -180,7 +184,7 @@ theorem exists_eq_conj_dualAut {f : ℕ} (hf : 3 ≤ f) (hK : Nat.card K = 2 ^ f
     have hcore := CFSG.Quasithin.le_perfectCore_of_perfect hle hL'p
     have hdvd := (Subgroup.card_dvd_of_le hcore).trans
       (CFSG.SeitzReduction.LinearPilot.card_perfectCore_graphField_dvd hud le_rfl σ hσbar)
-    rw [CFSG.RankThree.PartTwo.KFacts.card_unitarySU_three hud, Nat.card_congr e₁.toEquiv,
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hud, Nat.card_congr e₁.toEquiv,
       CaseBModule.card_sl2 hK, show f = 2 * e' by omega] at hdvd
     exact not_dvd_card_su_three (by omega) hdvd
 
@@ -221,7 +225,7 @@ theorem eq_one_of_commute_conj_dualAut {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K
     rintro _ ⟨p, hp, rfl⟩
     have hcen : MulAut.conj p ∈ centralizer {dualAut 3 K} := by
       rw [mem_centralizer_singleton_iff]
-      have h1 := CFSG.SeitzReduction.LinearPilot.mulAut_mul_conj_mul_inv_eq_conj (dualAut 3 K) p
+      have h1 := Fischer.mul_conj_mul_inv (dualAut 3 K) p
       rw [hδL p hp] at h1
       calc MulAut.conj p * dualAut 3 K = (dualAut 3 K * MulAut.conj p * (dualAut 3 K)⁻¹) *
           dualAut 3 K := by rw [h1]
@@ -256,12 +260,12 @@ theorem eq_one_of_commute_conj_dualAut {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K
     refine Subgroup.mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr hx'δ, ?_⟩
     rw [← hM'eq, mem_centralizer_iff]
     rintro _ ⟨p, hp, rfl⟩
-    have h1 := CFSG.SeitzReduction.LinearPilot.mulAut_mul_conj_mul_inv_eq_conj x' p
+    have h1 := Fischer.mul_conj_mul_inv x' p
     rw [hx'L p hp] at h1
     calc MulAut.conj p * x' = x' * MulAut.conj p * x'⁻¹ * x' := by rw [h1]
       _ = x' * MulAut.conj p := by group
   rw [hC] at hx'C
-  rcases CFSG.ComponentClassification.RankTwoHypIIY.eq_one_or_eq_of_mem_zpowers hβ2 hx'C with
+  rcases mem_zpowers_of_sq hβ2 hx'C with
     h | h
   ·
     have : x = γ * x' * γ⁻¹ := by rw [hx']; group

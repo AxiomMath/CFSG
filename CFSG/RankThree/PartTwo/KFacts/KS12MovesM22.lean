@@ -19,7 +19,7 @@ theorem exists_normalizer_moves_of_isTripleCover_M22 {X : Type} [Group X] [Finit
   have hp : commutator X = ⊤ := by
     have h := hq.1
     rwa [Group.isPerfect_def] at h
-  have hcard := card_of_isTripleCover hX
+  have hcard := Sec15.card_of_isTripleCover hX
   rw [CFSG.Sporadic.Mathieu.card_M22] at hcard
   refine exists_normalizer_moves_of_factorization hp hX.1 ?_ T hT9
   rw [hcard, show (443520 : ℕ) = 9 * 49280 by norm_num]

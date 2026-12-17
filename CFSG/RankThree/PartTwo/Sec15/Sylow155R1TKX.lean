@@ -23,7 +23,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem mem_scriptY4_of_le_delta (h135 : Item135) {A : Subgroup G} {c : G} {L : Subgroup G}
     (hR : Sec15R G A c L) (hLΔ : L ≤ delta A (lB A) L) : L ∈ scriptY4 A (lB A) := by
   have hD := hR.toSec13Data
-  have hLtop : L ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one hR.toTheoremFourHyp
+  have hLtop : L ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top hR.toTheoremFourHyp
     hD.ne_one (top_le_iff.mp (htop ▸ hD.le_centralizer))
   exact ⟨⟨hLtop, hD.le_normalizer⟩, Sec16.eq_oPrimeResidualOf_of_sec15R hR,
     le_antisymm hLΔ (delta_le L), h135 G A c L hD hR.hypS_or_hypT⟩

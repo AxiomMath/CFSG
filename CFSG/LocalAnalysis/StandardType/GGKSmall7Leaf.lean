@@ -24,11 +24,11 @@ theorem ggResTwoNodeLE3K7_weyl
     GGWeylReflectionGroup p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) := by
   obtain ⟨labJ, labX, hJΛ, hXΛ, hJl, hXl, hrowSmall, htagD⟩ := hrowK
   have hrow2 : ggRowTwoNode p labJ labX := hrowSmall.1
-  obtain ⟨hrank, hp3, hXtag⟩ := ggQ2s08_ce6_rowD4 hrow2 htagD
+  obtain ⟨hrank, hp3, hXtag⟩ := l05nRL_row_D4 hrow2 htagD
   subst hp3
   have hx : x ∈ Bs := hH.1.tableB_facts.2.2.1
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hH.1.tableB_facts.2.2.2.1
-  have hx1 : x ≠ 1 := ggTK_x_ne_one hH
+  have hx1 : x ≠ 1 := l6aF_x_ne_one hH
   obtain ⟨-, -, -, hXK, hJ192, hKd⟩ := hLoc G B Bs x L D J y K hH K y
     (Or.inr ⟨rfl, rfl⟩) labJ labX hJΛ hXΛ hJl hXl hrow2 hXtag
   have hLd := ggResTwoNodeSideDatum_of_LE3_seven hx hLx hx1 h7 hJ192 hL3

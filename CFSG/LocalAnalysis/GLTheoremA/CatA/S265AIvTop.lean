@@ -66,12 +66,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -100,22 +97,13 @@ section Helpers
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-omit [Finite Ω] in
-private theorem three_dvd_card {K : Subgroup Ω} (hK : catalogIs (PSimple 3 K) S9.isSp6two) :
-    3 ∣ Nat.card ↥K := by
-  obtain ⟨e⟩ := CatB.bridge_sp6two hK
-  have h3 : 3 ∣ Nat.card (PSimple 3 K) := by
-    rw [(Nat.card_congr e.toEquiv).trans CatB.U4Sp8.card_sp_three]
-    norm_num
-  exact h3.trans ((Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _))
-
 private theorem center_pQuot_eq_bot_of_oddSchur {X J : Subgroup Ω} (hJ : GLAPComponent 3 X J)
     (hS : OddSchurTrivial (PSimple 3 J)) : Subgroup.center (PQuot 3 J) = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hq := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ
   have hodd : Odd (Nat.card ↥(QuotientGroup.mk' (Subgroup.center (PQuot 3 J))).ker) := by
     rw [QuotientGroup.ker_mk']
-    obtain ⟨k, hk⟩ := (I2611.isPGroup_center_pQuot' Nat.prime_three J).exists_card_eq
+    obtain ⟨k, hk⟩ := (l227_isPGroup_center_pQuot Nat.prime_three J).exists_card_eq
     rw [hk]
     exact Odd.pow (by decide)
   have hinj := hS (PQuot 3 J) ⟨hq.1⟩ (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
@@ -134,12 +122,6 @@ private theorem center_eq_bot_and_equiv {S : Subgroup Ω} (hcore : GLAPPrimeCore
 
 end Helpers
 
-private theorem eq_conj_of_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) {α : MulAut G}
-    {g : H} (h : MulAut.congr e α = MulAut.conj g) : α = MulAut.conj (e.symm g) := by
-  refine (MulAut.congr e).injective (h.trans ?_)
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem ivCoreAt_sp8 : IvCoreAt S8.L84.isSp82 := by
   intro G _ _ hG Bb hB _ d hd hd1 K hK hK6 _ hC W hW hBW
   exact sp8_core hG hd (hB.2 d hd) hd1 (card_centralizer_ge_of_sp6two hK.1 hK6) hC hW hBW
@@ -155,7 +137,7 @@ theorem caseIv_false_of_parts (hLie : IvLieRow) (hSp8 : IvCoreAt S8.L84.isSp82)
     (hK6 : catalogIs (PSimple 3 K) S9.isSp6two) (hr : Nat.card B = 9 * Nat.card D)
     (hU : (⁅T, B⁆ : Subgroup Ω) ≠ ⊥) : False := by
   obtain ⟨e6⟩ := CatB.bridge_sp6two hK6
-  have hZK := center_pQuot_eq_bot_of_oddSchur (h.nlAct (three_dvd_card hK6)).comp
+  have hZK := center_pQuot_eq_bot_of_oddSchur (h.nlAct (three_dvd_card_of_sp6 hK6)).comp
     ((oddSchurTrivial_statedSp 3 (ZMod 2)).of_mulEquiv e6.symm)
   rcases hLie h.cfg hK6 hr with hS8 | hF
   · obtain ⟨e8⟩ := CatB.KFacts.bridge_sp8two hS8

@@ -29,7 +29,7 @@ theorem memS_imgW_iff {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {w : List
 theorem roundW_cons (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (w : List Int) (ws : List (List Int))
     (s : Nat) : roundW NW KA KB (w :: ws) s = Nat.lor (roundW NW KA KB ws s) (imgW NW KA KB w s) := by
   change strictN (roundW NW KA KB ws s) (fun t => Nat.lor t (imgW NW KA KB w s)) = _
-  exact strictN_eq' _ _
+  exact Ord.strictN_eqO _ _
 
 theorem memS_roundW (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (s N : Nat) :
     ∀ ws : List (List Int), memS (roundW NW KA KB ws s) N = true →
@@ -45,7 +45,7 @@ theorem memS_roundW (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (s N : Nat)
 
 theorem closeW_succ (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (ws : List (List Int)) (n s : Nat) :
     closeW NW KA KB ws (n + 1) s = closeW NW KA KB ws n (roundW NW KA KB ws s) :=
-  strictN_eq' _ _
+  Ord.strictN_eqO _ _
 
 theorem closeW_min {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {ws : List (List Int)}
     (hg : ∀ w ∈ ws, ∀ z ∈ w, LOK NW KA KB z) (P : Nat → Prop)

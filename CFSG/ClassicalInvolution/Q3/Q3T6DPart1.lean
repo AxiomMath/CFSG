@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3CLKey
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenL62
 public import CFSG.ClassicalInvolution.AschTight.Sec71Cases
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenE612
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -91,7 +93,7 @@ theorem exists_dDataGen (hΩ : HypOmegaGen Ω)
   have hWK := Q3CL.Sec7.le_normalizer_of_mem_DSet hΩ habel h611 hW hR hK hRK
   have hW2 := Sec7.isPGroup_of_mem_WSet hW
   obtain ⟨η, hη, hWη⟩ := id hW
-  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (Sec7.isPGroup_of_mem_RSet hR.1) hW2
+  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (AschTight.isPGroup_of_mem_rSet hR.1) hW2
     hR.2).exists_le_sylow
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hR.1
   have hKS₁ : 2 < Nat.card ↥(K ⊓ (S₁ : Subgroup G)) := by
@@ -104,7 +106,7 @@ theorem exists_dDataGen (hΩ : HypOmegaGen Ω)
   have hKWU := Sec7.mem_USet_of_mem_etaG hη hKWη
   have hKW2 : IsPGroup 2 ↥(K ⊓ W) := hW2.to_le inf_le_right
   have hRN : R ≤ Subgroup.normalizer ((K ⊓ W : Subgroup G) : Set G) := fun x hx =>
-    Sec7.mem_normalizer_inf (Subgroup.le_normalizer (hRK hx)) (hR.2 hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hRK hx)) (hR.2 hx)
   have hKWR : K ⊓ W ≤ R := by
     have := hRsyl.2.2 (R ⊔ (K ⊓ W)) (sup_le hRK inf_le_left)
       (IsPGroup.to_sup_of_normal_right' hRsyl.2.1 hKW2 hRN) le_sup_left
@@ -249,7 +251,7 @@ theorem case_two_of_evenGen (hΩ : HypOmegaGen Ω) (hcl : ClassicalClause Ω)
     have h1 : a * b * a⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (hRJ ha) b).mp (hd'.le hb)
     exact J.mul_mem h1 (J.inv_mem (hd'.le hb))
   exact memOCWOfOddGen hΩ hcl hd hK' (comm_mem_normalizer hd hd' ha hb)
-    (odd_orderOf_of_mem (odd_natCard_inf hd hd' hzj) ⟨hK', hJ'⟩)
+    (odd_orderOf_of_odd_card (odd_natCard_inf hd hd' hzj) ⟨hK', hJ'⟩)
 
 end Part1
 

@@ -45,7 +45,7 @@ theorem sixTest_of
   have h32 : (2 : Nat) ^ 5 = 32 := by norm_num
   obtain ⟨c, hcH, hc⟩ := wordNK_prep (by norm_num) prepOne prepGen prepGenInv genMem _ h1
   rw [Nat.eq_of_beq_eq_true h2] at hc
-  have hci := prep_inv_of_permOK h3 hc
+  have hci := Suz27216.suzPrep_inv h3 hc
   obtain ⟨x, hx⟩ := exists_lanes_inv h6
   have hlW : (cands5.getD (sixW t) []).length = 5 := by
     rw [← lenT_eq]
@@ -103,7 +103,7 @@ theorem sixTest_of
     simp only [Bool.and_eq_true] at hgj
     obtain ⟨hpj, hsig⟩ := hgj
     have hxj := hgen j hj
-    have hxji := prep_inv_of_permOK hpj hxj
+    have hxji := Suz27216.suzPrep_inv hpj hxj
     have hY := prep_pcomp (by norm_num) hc (prep_pcomp (by norm_num) hxj hci)
     have hYI := prep_pcomp (by norm_num) hc (prep_pcomp (by norm_num) hxji hci)
     have hG := Orb.allN_iff.1 hsig r hr
@@ -137,7 +137,7 @@ theorem sixTest_of
     rw [h32]
     exact Nat.blt_eq.mp h10
   have hzx : mprod x (E.zM.getD t 0) 5 = c * (sp6InvReps.getD 0 1 * c⁻¹) := by
-    refine SporSch.MOC.prep_unique (hspW _ hzm) ?_
+    refine Suz27216.suzPrep_eq (hspW _ hzm) ?_
     rw [Nat.eq_of_beq_eq_true h11]
     exact prep_pcomp (by norm_num) hc (prep_pcomp (by norm_num) hr1 hci)
   have hfix : ∀ s < 2 ^ 5, fixK 36 6 (laneK (36 * 6) (E.sW.getD t 0) s) = 16 →

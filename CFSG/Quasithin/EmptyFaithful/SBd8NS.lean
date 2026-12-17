@@ -14,27 +14,6 @@ section NS
 
 variable {Γ : Type} [Group Γ]
 
-theorem normalizer_le_normalizer_oPrimeResidualOf' (p : ℕ) (X : Subgroup Γ) :
-    Subgroup.normalizer (X : Set Γ) ≤ Subgroup.normalizer (oPrimeResidualOf p X : Set Γ) := by
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set Γ), ∀ y ∈ oPrimeResidualOf p X,
-      g * y * g⁻¹ ∈ oPrimeResidualOf p X := by
-    intro g hg y hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨hxX, k, hk⟩ := hx
-      refine Subgroup.subset_closure ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hxX, k, ?_⟩
-      rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-      exact hk
-    | one => simp
-    | mul x y _ _ ihx ihy => simpa [mul_assoc] using (oPrimeResidualOf p X).mul_mem ihx ihy
-    | inv x _ ihx => simpa [mul_assoc] using (oPrimeResidualOf p X).inv_mem ihx
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hg x hx, fun hx => ?_⟩
-  have := key g⁻¹ ((Subgroup.normalizer (X : Set Γ)).inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem normal_solvable_eq_bot_of_simple {Λ : Type} [Group Λ] (hs : IsSimpleGroup Λ)
     (hns : ¬ Group.IsSolvable Λ) :
     ∀ M : Subgroup Λ, M.Normal → Group.IsSolvable ↥M → M = ⊥ := by
@@ -59,7 +38,7 @@ theorem false_of_surjective_of_solvable_oPrime {K N : Subgroup Γ} (hNK : N ≤ 
   obtain ⟨n₀, hn₀⟩ := hπ x₀
   set Y := oPrimeResidualOf 3 K with hYdef
   have hKN : K ≤ Subgroup.normalizer (Y : Set Γ) :=
-    (Subgroup.le_normalizer).trans (normalizer_le_normalizer_oPrimeResidualOf' 3 K)
+    (Subgroup.le_normalizer).trans (normalizer_le_normalizer_oPrimeResidualOf1516 3 K)
   set W : Subgroup ↥N := Y.subgroupOf N with hW
   have hWn : W.Normal := by
     refine ⟨fun w hw n => ?_⟩

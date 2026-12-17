@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S7Alt4
 public import CFSG.LargeExtraspecial.S11Seven
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -32,21 +35,6 @@ theorem frattini_map_le_of_sq {X : Type*} [Group X] [Finite X] {P K : Subgroup X
   rintro _ ⟨y, hy, rfl⟩
   exact h hy
 
-theorem center_specialLinearGroup_fin_three :
-    center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h1 : r = 1 := by
-    rcases CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_zero_or_eq_one r with rfl | rfl
-    · exact absurd hr (by decide)
-    · rfl
-  rw [mem_bot]
-  ext i j
-  rw [← hrA, h1]
-  simp
-
 section Basis
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (b : Module.Basis (Fin 3) (ZMod 2) V)
@@ -69,7 +57,7 @@ theorem toPSL3_surjective : Function.Surjective (toPSL3 b) :=
 theorem toPSL3_injective : Function.Injective (toPSL3 b) := by
   have h1 : Function.Injective
       (QuotientGroup.mk' (center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)))) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', center_specialLinearGroup_fin_three]
+    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', LocalAnalysis.ComponentInitial.center_SL_three_zmod_two_eq_bot]
   exact h1.comp (MulEquiv.injective _)
 
 end Basis
@@ -86,7 +74,7 @@ theorem pCore_le_ker_of_simple (H : Hyp4 S g) {t : S.O} (hs : IsSimpleGroup (Rmo
     (hnab : S5.NonabelianSylowTwo (RmodN S g t)) :
     CFSG.Open.pCore 2 ((Rbar S g t).subgroupOf S.Mbar) ≤ (S7.resRM S g H.conj_mem t).ker := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have hrange := S7.range_resRM H.conj_mem t
   have hperf := S7.commutator_eq_top_RmodN hs hnab
   have hP'R : (CFSG.Open.pCore 2 ((Rbar S g t).subgroupOf S.Mbar)).map
@@ -105,7 +93,7 @@ theorem pCore_le_ker_of_simple (H : Hyp4 S g) {t : S.O} (hs : IsSimpleGroup (Rmo
     obtain ⟨x, hx⟩ := hy
     refine ⟨x * p * x⁻¹, (CFSG.LieType.BorelTits.pCore_normal 2).conj_mem p hp x, ?_⟩
     simp only [map_mul, map_inv, hx, hpz, Subgroup.coe_mul, Subgroup.coe_inv]
-  have hbot := S7.eq_bot_of_normal_of_isPGroup hperf hP'n
+  have hbot := eq_bot_of_normal_of_isPGroup hperf hP'n
     (hP'p.of_equiv (subgroupOfEquivOfLe hP'R).symm)
   rw [subgroupOf_eq_bot] at hbot
   have hP'bot : (CFSG.Open.pCore 2 ((Rbar S g t).subgroupOf S.Mbar)).map

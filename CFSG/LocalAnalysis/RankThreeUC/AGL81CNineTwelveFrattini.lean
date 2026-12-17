@@ -39,33 +39,8 @@ private theorem exists_pPart_mul {p : ℕ} (hp : p.Prime) (c : G) :
         pow_orderOf_eq_one, _root_.one_zpow]
     exact Nat.Coprime.of_dvd_right h1 hpm'
 
-private theorem relPPrimeCore_eq_map_self {p : ℕ} (_hp : p.Prime) (C : Subgroup G) :
-    CFSG.Open.relPPrimeCore p C =
-      (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p).map C.subtype := by
-  have : Fact p.Prime := ⟨_hp⟩
-  apply le_antisymm
-  · refine sSup_le fun N hN => ?_
-    obtain ⟨hNC, hNn, hNc⟩ := hN
-    have h1 : N.subgroupOf C ≤
-        CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p := by
-      refine le_sSup ⟨hNn, ?_⟩
-      rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv]
-      exact hNc
-    calc N = (N.subgroupOf C).map C.subtype := (Subgroup.map_subgroupOf_eq_of_le hNC).symm
-      _ ≤ _ := Subgroup.map_mono h1
-  · refine le_sSup ⟨?_, ?_, ?_⟩
-    · rintro _ ⟨y, -, rfl⟩
-      exact y.2
-    · show (Subgroup.comap C.subtype
-        ((CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p).map
-          C.subtype)).Normal
-      rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
-      infer_instance
-    · rw [Subgroup.card_map_of_injective C.subtype_injective]
-      exact CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore_coprime p
-
 omit [Finite G] in
-private theorem relPPrimeCore_le_self (p : ℕ) (C : Subgroup G) :
+public theorem relPPrimeCore_le_self (p : ℕ) (C : Subgroup G) :
     CFSG.Open.relPPrimeCore p C ≤ C :=
   sSup_le fun _ hN => hN.1
 
@@ -74,7 +49,7 @@ private theorem coprime_card_relPPrimeCore_self {p : ℕ} (hp : p.Prime) (C : Su
   rw [relPPrimeCore_eq_map_self hp C, Subgroup.card_map_of_injective C.subtype_injective]
   exact CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore_coprime p
 
-private theorem relPPrimeCore_normal_self {p : ℕ} (hp : p.Prime) (C : Subgroup G) :
+public theorem relPPrimeCore_normal_self {p : ℕ} (hp : p.Prime) (C : Subgroup G) :
     ((CFSG.Open.relPPrimeCore p C).subgroupOf C).Normal := by
   rw [relPPrimeCore_eq_map_self hp C]
   show (Subgroup.comap C.subtype
@@ -83,52 +58,6 @@ private theorem relPPrimeCore_normal_self {p : ℕ} (hp : p.Prime) (C : Subgroup
   rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
   infer_instance
 
-omit [Finite G] in
-private theorem subgroupOf_inf_normal {H K N : Subgroup G} (hKH : K ≤ H)
-    (hK : (K.subgroupOf H).Normal) (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) :
-    ((K ⊓ N).subgroupOf H).Normal := by
-  have hHK : H ≤ Subgroup.normalizer (K : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mp hK
-  have hHN : H ≤ Subgroup.normalizer (N : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mp hN
-  exact Subgroup.normal_subgroupOf_of_le_normalizer
-    ((le_inf hHK hHN).trans Subgroup.inf_normalizer_le_normalizer_inf)
-
-omit [Finite G] in
-private theorem mem_map_conj_iff' {A : Subgroup G} {g z : G} :
-    z ∈ A.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * z * g ∈ A := by
-  constructor
-  · rintro ⟨a, ha, haz⟩
-    rw [← haz]
-    change g⁻¹ * MulAut.conj g a * g ∈ A
-    have hga : g⁻¹ * MulAut.conj g a * g = a := by
-      rw [MulAut.conj_apply]
-      group
-    rwa [hga]
-  · intro hz
-    refine ⟨g⁻¹ * z * g, hz, ?_⟩
-    change MulAut.conj g (g⁻¹ * z * g) = z
-    rw [MulAut.conj_apply]
-    group
-
-omit [Finite G] in
-private theorem mem_sup_of_le_normalizer {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hAn : (A.subgroupOf (A ⊔ B)).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (sup_le A.le_normalizer h)
-  have htop : (A.subgroupOf (A ⊔ B)) ⊔ (B.subgroupOf (A ⊔ B)) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup (le_sup_left : A ≤ A ⊔ B) (le_sup_right : B ≤ A ⊔ B),
-      Subgroup.subgroupOf_self]
-  have := hAn
-  have hz : (⟨x, hx⟩ : ↥(A ⊔ B)) ∈
-      (A.subgroupOf (A ⊔ B)) ⊔ (B.subgroupOf (A ⊔ B)) := by
-    rw [htop]
-    exact Subgroup.mem_top _
-  obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup_of_normal_left.mp hz
-  refine ⟨(a : G), Subgroup.mem_subgroupOf.mp ha, (b : G), Subgroup.mem_subgroupOf.mp hb, ?_⟩
-  simpa using congrArg Subtype.val hab
-
 private theorem exists_mul_mem_normalizer_of_mem {q : ℕ} [Fact q.Prime] {H K N R : Subgroup G}
     (hKH : K ≤ H) (hK : (K.subgroupOf H).Normal) (hNH : N ≤ H)
     (hN : (N.subgroupOf H).Normal) (hR : CFSG.ABGLocalTools.IsSylowOf q R N)
@@ -136,7 +65,7 @@ private theorem exists_mul_mem_normalizer_of_mem {q : ℕ} [Fact q.Prime] {H K N
     ∃ y ∈ K ⊓ Subgroup.normalizer (R : Set G), ∃ k ∈ K ⊓ N, y * k = x := by
   classical
   have hK₀H : K ⊓ N ≤ H := inf_le_left.trans hKH
-  have hK₀norm : ((K ⊓ N).subgroupOf H).Normal := subgroupOf_inf_normal hKH hK hNH hN
+  have hK₀norm : ((K ⊓ N).subgroupOf H).Normal := UniquenessCase.PartTwo.LeviFamily.IsLeviFamily.badSet_M_normal hKH hK hNH hN
   have hHnormK₀ : H ≤ Subgroup.normalizer ((K ⊓ N : Subgroup G) : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hK₀H).mp hK₀norm
   have hRK₀ : R ≤ Subgroup.normalizer ((K ⊓ N : Subgroup G) : Set G) :=
@@ -169,16 +98,16 @@ private theorem exists_mul_mem_normalizer_of_mem {q : ℕ} [Fact q.Prime] {H K N
       rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
       exact hRsylowB.card_eq)
   obtain ⟨k, hkB, hconj⟩ := hRsylowB.exists_mem_conj hxR_sylowB
-  obtain ⟨k', hk'K₀, r', hr'R, hk'⟩ := mem_sup_of_le_normalizer hRK₀ hkB
+  obtain ⟨k', hk'K₀, r', hr'R, hk'⟩ := sixK_mem_sup_factor hRK₀ hkB
   have hconj_k : Subgroup.map (MulAut.conj x).toMonoidHom R =
       Subgroup.map (MulAut.conj k).toMonoidHom R := by
     ext z
-    exact (hconj z).trans (mem_map_conj_iff' (A := R) (g := k)).symm
+    exact (hconj z).trans (Quasithin.Stroth.Rq.mem_map_conj_iff (H := R) (g := k)).symm
   have hconj_k' : Subgroup.map (MulAut.conj x).toMonoidHom R =
       Subgroup.map (MulAut.conj k').toMonoidHom R := by
     rw [hconj_k, ← hk']
     ext z
-    rw [mem_map_conj_iff', mem_map_conj_iff']
+    rw [Quasithin.Stroth.Rq.mem_map_conj_iff, Quasithin.Stroth.Rq.mem_map_conj_iff]
     have hr'mem : r'⁻¹ ∈ Subgroup.normalizer (R : Set G) :=
       (Subgroup.normalizer (R : Set G)).inv_mem (R.le_normalizer hr'R)
     constructor
@@ -194,7 +123,7 @@ private theorem exists_mul_mem_normalizer_of_mem {q : ℕ} [Fact q.Prime] {H K N
     have h : z ∈ Subgroup.map (MulAut.conj x).toMonoidHom R ↔
         z ∈ Subgroup.map (MulAut.conj k').toMonoidHom R :=
       (SetLike.ext_iff.mp hconj_k') z
-    rwa [mem_map_conj_iff', mem_map_conj_iff'] at h
+    rwa [Quasithin.Stroth.Rq.mem_map_conj_iff, Quasithin.Stroth.Rq.mem_map_conj_iff] at h
   have hy' : k'⁻¹ * x ∈ Subgroup.normalizer (R : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro u
@@ -232,7 +161,7 @@ theorem le_closure_pElem_sup_inf {p q : ℕ} [Fact q.Prime] (hp : p.Prime)
   have hbK : b ∈ K := (Subgroup.zpowers_le.mpr hy.1) hb_zpow
   have hbN : b ∈ N := by
     have hK₀H : K ⊓ N ≤ H := inf_le_left.trans hKH
-    have hK₀norm : ((K ⊓ N).subgroupOf H).Normal := subgroupOf_inf_normal hKH hK hNH hN
+    have hK₀norm : ((K ⊓ N).subgroupOf H).Normal := UniquenessCase.PartTwo.LeviFamily.IsLeviFamily.badSet_M_normal hKH hK hNH hN
     have hHnormK₀ : H ≤ Subgroup.normalizer ((K ⊓ N : Subgroup G) : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hK₀H).mp hK₀norm
     have hKnormK₀ : K ≤ Subgroup.normalizer ((K ⊓ N : Subgroup G) : Set G) :=

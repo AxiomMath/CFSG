@@ -161,7 +161,7 @@ theorem psuBlock_key (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulas
       ↥(specialBlock (idForm h n) (t6psuh_toLinSU h n a) (i.1 : K[X])) :=
     (Subgroup.equivMapOfInjective (psuBlock h n a i) (t6psuh_toLinSU h n)
       t6psuh_toLinSU_injective).trans (MulEquiv.subgroupCongr (t6psuh_map_psuBlock hℓ3 a ha3 i))
-  have hm2 := t6psuh_rank_two hO H (t6psuh_hq h) i.1 i.2 hq (p6_isTypeL2_of_equiv e hT)
+  have hm2 := t6psuh_rank_two hO H (UnitaryHigher.two_le_q h) i.1 i.2 hq (p6_isTypeL2_of_equiv e hT)
   have hy := t6psuh_toLinSU_mem_unitaryCentralizer a hb
   have hy3 : (t6psuh_toLinSU h n b) ^ 3 = 1 := by rw [← map_pow, hb3, map_one]
   obtain ⟨s', hs', hsm'⟩ := t6psuh_key_block H i.1 hm2 hy hy3

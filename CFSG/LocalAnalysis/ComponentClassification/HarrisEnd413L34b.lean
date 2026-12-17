@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEnd413L34a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndOddLayer
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndTools
+import CFSG.FeitThompson.Local.FixedLineCharacteristicChainPrimeFactors
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -21,27 +24,6 @@ theorem HarrisEnd.card_le_twoPart_of_dvd {P : Type*} [Group P] [Finite P] (hP : 
   rw [ha] at hdvd ⊢
   exact Nat.pow_le_pow_right (by norm_num)
     ((Nat.prime_two.pow_dvd_iff_le_factorization hn).mp hdvd)
-
-theorem HarrisEnd.closure_sr_eq_top (n : ℕ) [NeZero n] :
-    closure {DihedralGroup.sr (0 : ZMod n), DihedralGroup.sr 1} = ⊤ := by
-  rw [eq_top_iff]
-  have h1 : DihedralGroup.r (1 : ZMod n) ∈
-      closure {DihedralGroup.sr (0 : ZMod n), DihedralGroup.sr 1} := by
-    have : DihedralGroup.sr (0 : ZMod n) * DihedralGroup.sr 1 = DihedralGroup.r 1 := by
-      rw [DihedralGroup.sr_mul_sr, sub_zero]
-    rw [← this]
-    exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
-  have hr : ∀ k : ZMod n, DihedralGroup.r k ∈
-      closure {DihedralGroup.sr (0 : ZMod n), DihedralGroup.sr 1} := by
-    intro k
-    rw [← ZMod.natCast_zmod_val k, ← DihedralGroup.r_one_pow]
-    exact pow_mem h1 _
-  rintro (k | k) -
-  · exact hr k
-  · have : DihedralGroup.sr (0 : ZMod n) * DihedralGroup.r k = DihedralGroup.sr k := by
-      rw [DihedralGroup.sr_mul_r, zero_add]
-    rw [← this]
-    exact mul_mem (subset_closure (by simp)) (hr k)
 
 omit [Finite X] in
 theorem HarrisEnd.conjOn_of_mem {G : Type} [Group G] {N : Subgroup G} [N.Normal] {g : G}
@@ -68,7 +50,7 @@ theorem l34_exists_x (hs : Setting46e t L p f S w z V i j)
   have hDH : S ⊓ L ≤ H := inf_le_left.trans hs.sylow.le
   have hK3 : (Nat.card K).factorization 2 = 3 := by
     have hD := hs.lemma45.isSylowOf_Dstar.card_eq
-    have hidx := relIndex_mul_card (inf_le_left : S ⊓ L ⊓ K ≤ S ⊓ L)
+    have hidx := FeitThompson.relIndex_mul_natCard (inf_le_left : S ⊓ L ⊓ K ≤ S ⊓ L)
     rw [hs.lemma45.relIndex_Dstar, Nat.card_congr e.toEquiv, DihedralGroup.nat_card, hD] at hidx
     have h2 : 2 ^ (Nat.card K).factorization 2 = 2 ^ 3 :=
       Nat.eq_of_mul_eq_mul_left (by norm_num) hidx
@@ -102,7 +84,7 @@ theorem l34_exists_x (hs : Setting46e t L p f S w z V i j)
       rintro _ ⟨d, rfl⟩
       have hd : d ∈ ((closure {DihedralGroup.sr (0 : ZMod (2 ^ 3)), DihedralGroup.sr 1}).map
           e.symm.toMonoidHom) := by
-        rw [HarrisEnd.closure_sr_eq_top]
+        rw [closure_sr_eq_top]
         exact ⟨e d, mem_top _, by simp⟩
       rw [MonoidHom.map_closure] at hd
       have hcl : closure ((e.symm.toMonoidHom) '' {DihedralGroup.sr (0 : ZMod (2 ^ 3)),
@@ -162,7 +144,7 @@ theorem rho_eq_one_of_mem_oddCore_M (hs : Setting46e t L p f S w z V i j) {o : X
   rw [hs.lemma45.oddCore_M] at h1
   have h2 : o ∈ centralizer ({t} : Set X) ⊓ coreActionKernel L := by
     rw [hs.standing.dihedral.kernel_eq]
-    exact mem_sup_left h1.2
+    exact Subgroup.mem_sup_left h1.2
   exact (hs.standing.mem_ker_rho ⟨o, hoH⟩).mpr h2.2
 
 theorem l34_x_outer (hs : Setting46e t L p f S w z V i j)
@@ -401,7 +383,7 @@ theorem l34_quaternion (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centra
       intro h
       have hmem : β ∈ zpowers t ⊔ (S ⊓ L) := by
         rw [h]
-        exact mul_mem (mem_sup_right hxD) (mem_sup_left (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_right hxD) (Subgroup.mem_sup_left (mem_zpowers t))
       exact hs.beta.not_mem hmem
     have h44 := hs.lemma44_conj hFC hKC hI hKF c hβC hβ2 hs.beta.ne_one hβne
     rw [hc, hp7, hf1] at h44

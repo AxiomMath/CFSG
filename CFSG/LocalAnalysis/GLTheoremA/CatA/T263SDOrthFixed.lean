@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256q
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDOrthSplit
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

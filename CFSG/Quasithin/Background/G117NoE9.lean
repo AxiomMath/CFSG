@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.A1cA131
 public import CFSG.Quasithin.Background.G11BridgeSQTK
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,28 +13,6 @@ namespace CFSG.Quasithin
 namespace G11
 
 namespace G117
-
-theorem eq_one_or_eq_of_mem_zpowers {Q : Type*} [Group Q] {t : Q} (ht2 : t * t = 1) {z : Q}
-    (hz : z ∈ Subgroup.zpowers t) : z = 1 ∨ z = t := by
-  have ht1 : t⁻¹ = t := by
-    rw [inv_eq_iff_mul_eq_one]
-    exact ht2
-  rw [Subgroup.zpowers_eq_closure] at hz
-  induction hz using Subgroup.closure_induction with
-  | mem x hx =>
-    right
-    exact hx
-  | one => left; rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · left; simp
-    · right; simp
-    · right; simp
-    · left; exact ht2
-  | inv x _ hx =>
-    rcases hx with rfl | rfl
-    · left; simp
-    · right; exact ht1
 
 section Config
 
@@ -201,7 +181,7 @@ theorem centralizer_e27_le (hgen : Subgroup.closure ((E : Set Q) ∪ {t, c}) = �
     rw [e27_sup_zpowers hgen]
     exact Subgroup.mem_top x
   obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hxQ
-  rcases eq_one_or_eq_of_mem_zpowers ht2 hz with rfl | rfl
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hz with rfl | rfl
   · rw [mul_one]
     exact hy
   · exfalso
@@ -253,7 +233,7 @@ theorem no_E9_S3_core {Q : Type*} [Group Q] [Finite Q] (hq : IsQuotientOfSQTKTau
     rw [pow_one]
     apply Subtype.ext
     show (g : Q) ^ 2 = 1
-    rcases eq_one_or_eq_of_mem_zpowers ht2 g.2 with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 g.2 with h | h
     · rw [h]
       simp
     · rw [h, pow_two]
@@ -263,7 +243,7 @@ theorem no_E9_S3_core {Q : Type*} [Group Q] [Finite Q] (hq : IsQuotientOfSQTKTau
     intro e he
     refine Subgroup.mem_inf.2 ⟨hNpc (mem_e27_of_mem_E he), Subgroup.mem_centralizer_iff.2 ?_⟩
     intro z hz
-    rcases eq_one_or_eq_of_mem_zpowers ht2 hz with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hz with rfl | rfl
     · simp
     · exact (hEt e he).symm
   apply hEnc

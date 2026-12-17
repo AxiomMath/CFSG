@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8U3
 public import CFSG.ClassicalInvolution.Asc77.AscT8T12
 public import CFSG.ClassicalInvolution.Asc77.AscT8YB3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_triFrame (hs : Std8 p f Ω K J S R T W z t) (F : FrameData Ω W K
   refine ⟨R₃, hF, ?_⟩
   intro hmem
   have hcomm : z * t = t * z := T8.mul_comm_of_mem_omegaNbr hp hΩ hs.hz hs.hJ hs.ht
-  rcases Thompson.eq_of_mem_closure_pair hs.hz.sq hs.ht.sq hcomm hmem with h | h | h | h
+  rcases fzfus_mem_four hs.hz.sq hs.ht.sq hcomm hmem with h | h | h | h
   · exact (F.hz 2).ne_one h
   · exact F.hinj 2 0 (by decide) (h.trans F.hz0.symm)
   · exact F.hinj 2 1 (by decide) (h.trans F.hz1.symm)
@@ -147,7 +148,7 @@ theorem centralizer_le_normalizer_alpha_of_nbr [IsSimpleGroup G]
   have hz''1 : F.zz 2 ≠ 1 := hF.ne_one 2
   have hzs : z ≠ s := hF.x_ne hnt (i := 0) (j := 1) (by decide)
   have hB : IsElemAbelian 2 (Subgroup.closure ({z, s, F.zz 2} : Set G)) :=
-    T8T.isElemAbelian_closure_three hz2 hs2 hz''2 hc01 hc02 hc12
+    ConnectedA2.isElemAbelian_closure_triple hz2 hs2 hz''2 hc01 hc02 hc12
   have hB8 : Nat.card ↥(Subgroup.closure ({z, s, F.zz 2} : Set G)) = 8 :=
     T8T.natCard_closure_three hz2 hs2 hz''2 hc01 hc02 hc12 hz1 hs1 hzs hz''1 (by simpa using hind)
   have hDB : Subgroup.closure ({s, z} : Set G) ≤ Subgroup.closure ({z, s, F.zz 2} : Set G) := by

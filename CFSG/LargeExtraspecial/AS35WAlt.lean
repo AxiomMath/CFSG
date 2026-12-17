@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35WBasic
 public import CFSG.GH74.GLS.C3.Layer3.AltInvolutions
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,20 +30,13 @@ theorem alt_inv_cases (h8 : 8 ≤ n) (h11 : n ≤ 11) (w : alternatingGroup (Fin
     refine isConj_alt_of_perm _ _ ?_ _ (sign_swap01 h8) (swap01_comm_yPerm h8)
     exact isConj_iff_cycleType_eq.2 (by rw [h]; exact yPerm_cycleType h8)
 
-theorem card_centralizer_of_isConj {G : Type} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({b} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  have := centralizer_map (MulAut.conj c) a
-  simp only [MulAut.conj_apply] at this
-  rw [this, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
 theorem false_of_isConj_altX (h8 : 8 ≤ n) (h11 : n ≤ 11) {z : alternatingGroup (Fin n)}
     (hz : W2Data (alternatingGroup (Fin n)) z) (hc : IsConj (altX h8) z) : False := by
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
   have hA : Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
   have h2 := card_centralizer_altX h8
-  rw [card_centralizer_of_isConj hc] at h2
+  rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj hc] at h2
   have key : ∀ k, 2 ^ k ∣ n.factorial / 2 → 2 ^ k ∣ 4 * (n - 4).factorial := by
     intro k hk
     have := hz.pow_dvd (k := k) (hA ▸ hk)

@@ -22,7 +22,7 @@ private theorem nonidentity_sylowSeven_support_card_eq_fourteen
     (hnotAlt : ¬alternatingGroup X ≤ P)
     (S : Sylow 7 P) (hScard : Nat.card S = 7)
     (u : S) (hu : u ≠ 1) :
-    (((u : S) : P) : Equiv.Perm X).support.card = 14 := by
+    (((u : S) : P) : Equiv.Perm X).supportFinset.card = 14 := by
   classical
   let : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   let g : Equiv.Perm X := ((u : S) : P)
@@ -41,10 +41,10 @@ private theorem nonidentity_sylowSeven_support_card_eq_fourteen
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 20 := by
+  have hsupportLe : g.supportFinset.card ≤ 20 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 20 := hcard
   have hmTwo : m + 1 = 2 := by
     have hmLe : m + 1 ≤ 2 := by
@@ -54,7 +54,7 @@ private theorem nonidentity_sylowSeven_support_card_eq_fourteen
     · have hgcycle : g.IsCycle := by
         rw [← Equiv.Perm.card_cycleType_eq_one, hm, hmOne]
         simp
-      have hgsupport : g.support.card = 7 := by
+      have hgsupport : g.supportFinset.card = 7 := by
         omega
       exact (hnotAlt
         (Degree20Seven.alternatingGroup_le_of_sevenCycle
@@ -72,7 +72,7 @@ private theorem card_fixedBy_five_of_mem_double_seven_conjugacy_orbit
     (hcard : Fintype.card X = 20)
     (u : P)
     (husupport :
-      (u : Equiv.Perm X).support.card = 14)
+      (u : Equiv.Perm X).supportFinset.card = 14)
     (a : MulAction.orbit (ConjAct P) u) :
     Fintype.card
       (MulAction.fixedBy (Fin 5 ↪ X) (a.1 : P)) = 720 := by
@@ -88,14 +88,14 @@ private theorem card_fixedBy_five_of_mem_double_seven_conjugacy_orbit
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = 14 := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = 14 := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = 14 := husupport
   have hfixedX :
       Fintype.card
@@ -138,7 +138,7 @@ theorem seven_not_dvd_card_of_not_alternating
     norm_num at huorder
   let uP : P := u
   have husupport :
-      (uP : Equiv.Perm X).support.card = 14 :=
+      (uP : Equiv.Perm X).supportFinset.card = 14 :=
     nonidentity_sylowSeven_support_card_eq_fourteen
       X P hcard h5 hnotAlt S hScard u hu
   have hcentralizer :

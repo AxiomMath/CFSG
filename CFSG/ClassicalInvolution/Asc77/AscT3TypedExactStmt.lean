@@ -28,3 +28,25 @@ variable (p f : ℕ) [Fact p.Prime]
   Thm3CommBelowExact p f n ∧ Thm3LieBelowExact p f n
 
 end CFSG.ClassicalInvolution.Asc77.T3Typed
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.Thompson
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
+
+public theorem mem_dComp_conjSub (hΩ : ConjInvariant Ω) {K J : Subgroup G} (h : J ∈ dComp Ω K) (g : G) :
+    conjSub g J ∈ dComp Ω (conjSub g K) := by
+  have h' : Relation.ReflTransGen (fun M N : Subgroup G => N ∈ Ω ∧ Disconnected.dAdj Ω M N) K J :=
+    h
+  clear h
+  show Relation.ReflTransGen (fun M N : Subgroup G => N ∈ Ω ∧ Disconnected.dAdj Ω M N) _ _
+  induction h' with
+  | refl => exact Relation.ReflTransGen.refl
+  | @tail b c _ hbc ih =>
+    refine Relation.ReflTransGen.tail ih ⟨hΩ g c hbc.1, ?_⟩
+    rcases hbc.2 with h | h
+    · exact Or.inl (omegaNbr_conj hΩ h g)
+    · exact Or.inr (omegaNbr_conj hΩ h g)
+
+end CFSG.ClassicalInvolution.Asc77.Thompson

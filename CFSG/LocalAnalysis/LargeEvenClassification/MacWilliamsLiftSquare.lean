@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.BinaryCoordinateRoots
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -152,7 +153,7 @@ omit [Finite Ambient] in
 theorem conjugation_involution_lift_square_mem (lift : Ambient)
     (hinvolution : MulAut.conjNormal (H := Normal) lift ^ 2 = 1) : lift ^ 2 ∈ Normal := by
   have hkernel : (MulAut.conjNormal (H := Normal)).ker = Normal :=
-    (conjNormal_ker_eq_centralizer Normal).trans hselfCentralizing
+    (ker_conjNormal Normal).trans hselfCentralizing
   apply hkernel.le
   change MulAut.conjNormal (H := Normal) (lift ^ 2) = 1
   rw [map_pow, hinvolution]

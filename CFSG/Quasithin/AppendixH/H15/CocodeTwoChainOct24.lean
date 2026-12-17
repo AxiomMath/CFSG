@@ -70,7 +70,7 @@ theorem chain_octad24 {Γ : Subgroup S24} (hΓ : Γ ≤ AutPerm) {V : Type}
     rfl
   obtain ⟨g, l, hind, hl4, hoff, hch⟩ := chain_shape24 e hAR hA2 hA1 hF
   have hcardA : Nat.card ↥A = 16 := by
-    rw [card_of_chainSub hch (chainAut24_injective e g) hind, hl4]
+    rw [chain_card hch (chainAut24_injective e g) hind, hl4]
     norm_num
   let O' : Finset (Fin 24) := ((g⁻¹ : ↥AutPerm) : S24) • offSet24
   have hO' : IsOctad O' := isOctad_smul (g⁻¹ : ↥AutPerm).2 isOctad_offSet24

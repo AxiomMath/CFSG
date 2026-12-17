@@ -122,7 +122,7 @@ theorem D1OneSmallData.exists_perfect_section (hd : D1OneSmallData p P M H R Rba
   have hXB : barM M X ≤ (barM M (H ⊓ M)) := barM_mono hXHM
   set A : Subgroup (barM M (H ⊓ M)) := (barM M X).subgroupOf (barM M (H ⊓ M)) with hA
   have hXp : IsPGroup p X := hd.cfg.ext.isPGroup.to_le (d1LiftX_le p H R K)
-  have hAp : IsPGroup p A := ((isPGroup_barM hXp).comap_subtype)
+  have hAp : IsPGroup p A := ((HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hXp).comap_subtype)
   have hN : ¬ p ∣ Nat.card θ.ker := (Nat.Prime.coprime_iff_not_dvd hp).mp hθk
   obtain ⟨D', hD'p, hD'A, hcov, hpel⟩ := exists_perfect_centralizer_cover θ.ker hN A hAp
   have hθA : A.map θ ≤ K := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SevenSwapMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

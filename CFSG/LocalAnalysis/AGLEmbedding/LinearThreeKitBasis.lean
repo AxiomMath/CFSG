@@ -65,18 +65,6 @@ theorem coe_pow_eq_one {n p : ℕ} {u : SpecialLinearGroup (Fin n) K} (hu : u ^ 
     (u : Matrix (Fin n) (Fin n) K) ^ p = 1 := by
   rw [← SpecialLinearGroup.coe_pow, hu, SpecialLinearGroup.coe_one]
 
-theorem mulVec_inv_mulVec {n : ℕ} (g : SpecialLinearGroup (Fin n) K) (v : Fin n → K) :
-    (g : Matrix (Fin n) (Fin n) K) *ᵥ
-      (((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← SpecialLinearGroup.coe_mul, mul_inv_cancel,
-    SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
-theorem inv_mulVec_mulVec {n : ℕ} (g : SpecialLinearGroup (Fin n) K) (v : Fin n → K) :
-    ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
-      ((g : Matrix (Fin n) (Fin n) K) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
 theorem mulVec_fixed_of_commute {n : ℕ} {U G : Matrix (Fin n) (Fin n) K} (h : U * G = G * U)
     {v : Fin n → K} (hv : U *ᵥ v = v) : U *ᵥ (G *ᵥ v) = G *ᵥ v := by
   rw [Matrix.mulVec_mulVec, h, ← Matrix.mulVec_mulVec, hv]
@@ -92,11 +80,6 @@ theorem mem_centralizer_of_coe_mul_comm {n : ℕ} {u g : SpecialLinearGroup (Fin
   rw [Subgroup.mem_centralizer_iff]
   rintro _ rfl
   exact Subtype.ext h
-
-theorem forall_fin_three {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) : ∀ j, P j := by
-  intro j
-  fin_cases j
-  exacts [h0, h1, h2]
 
 theorem mul_transpose_of_iff {n : ℕ} {b : Fin n → Fin n → K} {A M : Matrix (Fin n) (Fin n) K} :
     A * (Matrix.of b)ᵀ = (Matrix.of b)ᵀ * M ↔ ∀ j, A *ᵥ b j = ∑ i, M i j • b i := by
@@ -173,13 +156,6 @@ theorem linearIndependent_pair_of_notMem {V : Type*} [AddCommGroup V] [Module K 
   subst ht
   rw [zero_smul, add_zero] at hst
   exact ⟨(smul_eq_zero.mp hst).resolve_right ha0, rfl⟩
-
-theorem linearIndependent_tail_pair {V : Type*} [AddCommGroup V] [Module K V] {a b c : V}
-    (h : LinearIndependent K ![a, b, c]) : LinearIndependent K ![b, c] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have := Fintype.linearIndependent_iff.mp h ![0, s, t] (by simp [Fin.sum_univ_three, hst])
-  exact ⟨this 1, this 2⟩
 
 theorem mulVec_mulVec_comm {n : ℕ} {U G : Matrix (Fin n) (Fin n) K} (h : U * G = G * U)
     (v : Fin n → K) : G *ᵥ (U *ᵥ v) = U *ᵥ (G *ᵥ v) := by

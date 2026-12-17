@@ -32,13 +32,13 @@ theorem centLam_of_points (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ}
       d ∈ Vt M (LB M Q B) B Z t := by
   classical
   have h35 := stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ := hc.Vt_le_Q t
   have hZQB : Z ≤ QB B := hc.Z_le_QB.1
   have hZW0 : Z ≤ Vt M (LB M Q B) B Z t ⊓ QB B := le_inf hZV hZQB
   have hW0le : Vt M (LB M Q B) B Z t ⊓ QB B ≤ Q ⊓ QB B := inf_le_inf_right _ hVQ
   have hW0el : IsElemAbelian 2 (Vt M (LB M Q B) B Z t ⊓ QB B) :=
-    isElemAbelian_two_of_le hW0le hc.inf_QB_elemAbelian
+    LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hW0le hc.inf_QB_elemAbelian
   obtain ⟨A, hAW, -, hAZ, hAsup⟩ := CFSG.SignalizerFunctorTheorem.exists_complement_containing
     Nat.prime_two hW0el hZW0 (bot_le : (⊥ : Subgroup G) ≤ _) (inf_bot_eq Z)
   have hd3 : 3 ≤ Fintype.card ι := by
@@ -241,11 +241,11 @@ theorem card_inter_le_of_mem_V (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n :
   have hAV : A ≤ V := inf_le_left
   have hDV : D ≤ V := inf_le_left
   have hVconj : conjSubgroup r V = V :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr)
   have hDconj : D = conjSubgroup r A := by
     rw [hDdef, hAdef, hCdef, QB_conj, conjSubgroup_inf, hVconj]
   have hDcard : Nat.card ↥D = Nat.card Z ^ (2 * m) := by
-    rw [hDconj, card_conjSubgroup, hVQB]
+    rw [hDconj, natCard_conjSubgroup, hVQB]
   have hAcard : Nat.card ↥A = Nat.card Z ^ (2 * m) := hVQB
   have hDrelV : D.relIndex V = Nat.card Z := by
     have h1 := Subgroup.relIndex_mul_card (H := D) (K := V)
@@ -267,7 +267,7 @@ theorem card_inter_le_of_mem_V (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n :
     exact hmem
   have hBcard : Nat.card ↥B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have : IsMulCommutative ↥A :=
     ⟨⟨fun x y => Subtype.ext (hVcomm x.1 (hAV x.2) y.1 (hAV y.2))⟩⟩
   let f : ↥B → ↥A ⧸ (D.subgroupOf A) := fun b =>

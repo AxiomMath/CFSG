@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item22Statements
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDiag
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofCases
 import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -33,9 +34,9 @@ theorem slConjugation_scalar (c : Kˣ) :
 
 theorem eq_scalar_mul_diagUnits {g : GL (Fin 3) K} (hg : (g : Matrix (Fin 3) (Fin 3) K).IsDiag) :
     ∃ c s t : Kˣ, g = GeneralLinearGroup.scalar (Fin 3) c * diagUnits 1 s t := by
-  have h0 := CFSG.RankThree.PartTwo.Sec4.Res417Frame.apply_self_ne_zero_of_isDiag hg 0
-  have h1 := CFSG.RankThree.PartTwo.Sec4.Res417Frame.apply_self_ne_zero_of_isDiag hg 1
-  have h2 := CFSG.RankThree.PartTwo.Sec4.Res417Frame.apply_self_ne_zero_of_isDiag hg 2
+  have h0 := apply_self_ne_zero_of_isDiag hg 0
+  have h1 := apply_self_ne_zero_of_isDiag hg 1
+  have h2 := apply_self_ne_zero_of_isDiag hg 2
   refine ⟨Units.mk0 _ h0, Units.mk0 _ (div_ne_zero h1 h0), Units.mk0 _ (div_ne_zero h2 h0), ?_⟩
   apply Units.ext
   rw [Units.val_mul, GeneralLinearGroup.coe_scalar, coe_diagUnits, scalar_apply,

@@ -117,15 +117,15 @@ theorem le_of_isPGroup_three_of_isL2_normal {L X P : Subgroup G} (hL2 : IsL2 (Ba
     exact h.symm
   have h504fac : (504 : ℕ).factorization 3 = 2 := by
     rw [show (504 : ℕ) = 2 ^ 3 * (3 ^ 2 * 7) by norm_num,
-      Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 3 ∣ 2 ^ 3),
-      Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.factorization_pow_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 3 ∣ 7)]
     norm_num
   have hfac : (Nat.card L).factorization 3 = 2 := by
     rw [hcardL, hcard504, Nat.factorization_mul (Nat.card_pos.ne') (by norm_num),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnotdvd, h504fac]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hnotdvd, h504fac]
   have hQLsyl : CFSG.ABGLocalTools.IsSylowOf 3 (Q ⊓ L) L := hQ.inf_of_le_normalizer hLX hXL
   have hQLcard : Nat.card ↥(Q ⊓ L) = 9 := by
     rw [hQLsyl.card_eq, hfac]

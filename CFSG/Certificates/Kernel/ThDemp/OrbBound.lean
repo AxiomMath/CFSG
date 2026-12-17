@@ -38,9 +38,9 @@ structure NormFacts (D : DempData) (O : OrbData) : Prop where
 theorem normChk_facts (h : normChk D O = true) : NormFacts D O := by
   unfold normChk at h
   simp only [strictB_eq] at h
-  obtain ⟨h1, h⟩ := Unfold.andB_split h
-  obtain ⟨h2, h⟩ := Unfold.andB_split h
-  obtain ⟨-, h3⟩ := Unfold.andB_split h
+  obtain ⟨h1, h⟩ := Spec.andB_split h
+  obtain ⟨h2, h⟩ := Spec.andB_split h
+  obtain ⟨-, h3⟩ := Spec.andB_split h
   refine ⟨Nat.eq_of_beq_eq_true h1, fun e => ?_, fun e => ?_⟩
   · have := Unfold.notB_true h2
     rw [e, Nat.beq_refl] at this
@@ -53,7 +53,7 @@ theorem smul_eq_of_combChk (hF : DempFacts D) {H : Subgroup J} (x : H) {P X G : 
     (hx : 𝕄 (x : J) = pkMat X) (hP : LIL (rowsOf (2 ^ 248 - 1) P))
     (hc : combChk D.rm (mulB (cR 5) D.rm P X) P G = true) : x • sp P = sp P := by
   rw [Cent.Ctx.hrm hF, cR_eq] at hc
-  have hl := lil_mulB (P := P) (N := X) (M' := 𝕄 (x : J)⁻¹) (by rw [← hx]; exact mat_mul_inv _) hP
+  have hl := lil_mulB (P := P) (N := X) (M' := 𝕄 (x : J)⁻¹) (by rw [← hx]; exact CFSG.KC.Th.Spec.FwdRel.mat_mul_inv _) hP
   have e := sp_eq_of_combChk hc hl hP
   rw [sp_mulB, ← hx] at e
   change ((x : J) : GL (Fin 248) (ZMod 2)) • sp P = sp P
@@ -101,7 +101,7 @@ theorem exists_conjSet (C : Ctx D O J) (hF : DempFacts D) (h1 : Elt1Facts D O) (
     simp only [FwdRel.mat_mul] at hm
     have hQ := Qm_semiconj q hm
     have htn : 𝕄 (t : J) = (𝕄 (y : J)) ^ n := by
-      rw [← hnt, Subgroup.coe_pow, mat_pow]
+      rw [← hnt, Subgroup.coe_pow, FwdRel.mat_pow]
     rw [← htn]
     intro w hw
     have hwc := Cent.Ctx.mem_U_mul C (Ctx.mapM_U0 C hF h1) c.2 hw
@@ -110,7 +110,7 @@ theorem exists_conjSet (C : Ctx D O J) (hF : DempFacts D) (h1 : Elt1Facts D O) (
         Matrix.vecMul (Matrix.vecMul (Matrix.vecMul w (𝕄 (c : J))) (Qm q (𝕄 (x : J))))
           (𝕄 (c : J)⁻¹) := by
       rw [Matrix.vecMul_vecMul, Matrix.vecMul_vecMul, ← Matrix.mul_assoc, hQ, Matrix.mul_assoc,
-        mat_mul_inv, Matrix.mul_one]
+        CFSG.KC.Th.Spec.FwdRel.mat_mul_inv, Matrix.mul_one]
     rw [e2, e1, Matrix.zero_vecMul]
 
 namespace Ctx
@@ -186,7 +186,7 @@ theorem card_centralizer_bounds [Finite J] (hcard : Nat.card J ≤ 9074594388787
   obtain ⟨Mn, hMn⟩ : ∃ Mn, Mn = D.mul (chainEl D O.dm) (wordM D (lgetL O.words 7)) := ⟨_, rfl⟩
   obtain ⟨m, hm⟩ : ∃ m : J, 𝕄 m = pkMat Mn := by
     refine ⟨Elt.Ctx.elt C O.dm * g7, ?_⟩
-    rw [mat_mul', Elt.Ctx.mat_elt C hF cdm, hg7, hMn, DempData.mul, pkMat_mulB hk, wordM,
+    rw [CFSG.KC.Th.Spec.FwdRel.mat_mul, Elt.Ctx.mat_elt C hF cdm, hg7, hMn, DempData.mul, pkMat_mulB hk, wordM,
       Unfold.pkMat_wordM hF, pkMat_one hk, Matrix.one_mul]
   have nf := normChk_facts hc.norm
   have ncomm := nf.comm
@@ -203,13 +203,13 @@ theorem card_centralizer_bounds [Finite J] (hcard : Nat.card J ≤ 9074594388787
   have hmx : m * (x31 : J) = (x31 : J) ^ 5 * m := by
     apply FwdRel.mat_injective
     change 𝕄 (m * (x31 : J)) = 𝕄 ((x31 : J) ^ 5 * m)
-    rw [FwdRel.mat_mul, FwdRel.mat_mul, mat_pow, ← hX]
+    rw [FwdRel.mat_mul, FwdRel.mat_mul, FwdRel.mat_pow, ← hX]
     exact hmX
   have hxm : (x31 : J) * m⁻¹ = m⁻¹ * (x31 : J) ^ 5 := by
     rw [eq_inv_mul_iff_mul_eq, ← mul_assoc, hmx, mul_inv_cancel_right]
   have hfixU : ∀ k : ℕ, ((x31 : J) ^ k) • sp (U0 D) = sp (U0 D) := fun k =>
     mem_stabilizer_iff.mp (hle (Subgroup.pow_mem _ x31.2 k))
-  have hMinv : pkMat Mn * 𝕄 m⁻¹ = 1 := by rw [← hm]; exact mat_mul_inv m
+  have hMinv : pkMat Mn * 𝕄 m⁻¹ = 1 := by rw [← hm]; exact CFSG.KC.Th.Spec.FwdRel.mat_mul_inv m
   set Q1 := mulB (rep 1 256 5) (2 ^ 248 - 1) (U0 D) Mn
   set Q2 := mulB (rep 1 256 5) (2 ^ 248 - 1) Q1 Mn
   have l1 : LIL (rowsOf (2 ^ 248 - 1) Q1) := lil_mulB hMinv hU

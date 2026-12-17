@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted.Lem13a52
 public import CFSG.GH74.GLS.IVK.Lifted.Lem31c
 public import CFSG.GH74.GLS.IVK.Lifted.GroupAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,13 +33,13 @@ theorem mem_sup_of_cSec_comp (hM : M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K�
     have hzO : z ∈ pPrimeCoreOf 2 K := (hatMk_eq_one_iff K ⟨z, hzK⟩).1 h
     have h1 := Subgroup.orderOf_dvd_natCard (pPrimeCoreOf 2 K) hzO
     rw [hz2] at h1
-    exact (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd K)) (even_iff_two_dvd.2 h1)
+    exact (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O K)) (even_iff_two_dvd.2 h1)
   obtain ⟨c, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.center (Hat K))).1 hOK.sl2.2
   have hzc' : (⟨hatMk K ⟨z, hzK⟩, hzcen⟩ : Subgroup.center (Hat K)) = c :=
     huniq _ (fun h => hz1 (congrArg Subtype.val h))
   by_cases hx1 : hatMk K ⟨x, hx⟩ = 1
   · have hxO : x ∈ pPrimeCoreOf 2 K := (hatMk_eq_one_iff K ⟨x, hx⟩).1 hx1
-    exact mem_sup_left (pPrimeCoreOf_le_Oz hpc hxO)
+    exact Subgroup.mem_sup_left (pPrimeCoreOf_le_Oz hpc hxO)
   · have hxc' : (⟨hatMk K ⟨x, hx⟩, hxcen⟩ : Subgroup.center (Hat K)) = c :=
       huniq _ (fun h => hx1 (congrArg Subtype.val h))
     have hxz : hatMk K ⟨x, hx⟩ = hatMk K ⟨z, hzK⟩ :=
@@ -50,7 +51,7 @@ theorem mem_sup_of_cSec_comp (hM : M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K�
       rw [this, map_mul, map_inv, hxz, mul_inv_cancel]
     have hx' : x = (x * z⁻¹) * z := by group
     rw [hx']
-    exact mul_mem (mem_sup_left (pPrimeCoreOf_le_Oz hpc hxzO)) (mem_sup_right (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_left (pPrimeCoreOf_le_Oz hpc hxzO)) (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem not_both_central (hM : M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K₁ K₂)
     (hpc₁ : IsPCompIn 2 (Cz z) K₁) (hpc₂ : IsPCompIn 2 (Cz z) K₂) (hOK₁ : HatOK (Hat K₁))
@@ -60,7 +61,7 @@ theorem not_both_central (hM : M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K₁ K�
   have h2 := mem_sup_of_cSec_comp hM (Or.inr rfl) hpc₂ hOK₂ hy hyc
   have hu : x * y ∈ Oz z ⊔ zpowers z := (Oz z ⊔ zpowers z).mul_mem h1 h2
   have hzO : ∀ n ∈ Oz z, z * n = n * z := fun n hn =>
-    (Subgroup.mem_centralizer_singleton_iff.1 (TwoThin.pPrimeCoreOf_le (Cz z) hn)).symm
+    (Subgroup.mem_centralizer_singleton_iff.1 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) hn)).symm
   rcases eq_one_or_eq_of_mem_sup_zpowers hM.z_sq card_Oz_odd hzO hu hu2 with h | h
   · exact hu1 h
   · exact huz h
@@ -77,12 +78,12 @@ theorem orderOf_hat_four (hM : M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K₁ K�
     sup_le Subgroup.le_normalizer (fun a ha => (hcs₁ ha).1)
   have hN₂ : K₁ ⊔ K₂ ≤ normalizer (K₂ : Set G) :=
     sup_le (fun a ha => (hcs₂ ha).1) Subgroup.le_normalizer
-  have hxy : x * y ∈ K₁ ⊔ K₂ := mul_mem (mem_sup_left hx) (mem_sup_right hy)
+  have hxy : x * y ∈ K₁ ⊔ K₂ := mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
   have hΦ₁ : MulAut.conj (hatMk K₁ ⟨x, hx⟩ * hatMk K₁ ⟨x, hx⟩) = 1 := by
     have h1 := phi_mul_self K₁ (hN₁ hxy) hu2
     have e1 : phi K₁ (x * y) (hN₁ hxy) = MulAut.conj (hatMk K₁ ⟨x, hx⟩) := by
-      have := phi_mul K₁ (le_normalizer hx) (hN₁ (mem_sup_right hy))
-      rw [phi_of_mem K₁ hx, (phi_eq_one_iff K₁ (hN₁ (mem_sup_right hy))).2 (hcs₁ hy), mul_one]
+      have := phi_mul K₁ (le_normalizer hx) (hN₁ (Subgroup.mem_sup_right hy))
+      rw [phi_of_mem K₁ hx, (phi_eq_one_iff K₁ (hN₁ (Subgroup.mem_sup_right hy))).2 (hcs₁ hy), mul_one]
         at this
       exact this
     rw [e1] at h1
@@ -91,15 +92,15 @@ theorem orderOf_hat_four (hM : M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K₁ K�
   have hΦ₂ : MulAut.conj (hatMk K₂ ⟨y, hy⟩ * hatMk K₂ ⟨y, hy⟩) = 1 := by
     have h1 := phi_mul_self K₂ (hN₂ hxy) hu2
     have e1 : phi K₂ (x * y) (hN₂ hxy) = MulAut.conj (hatMk K₂ ⟨y, hy⟩) := by
-      have := phi_mul K₂ (hN₂ (mem_sup_left hx)) (le_normalizer hy)
-      rw [phi_of_mem K₂ hy, (phi_eq_one_iff K₂ (hN₂ (mem_sup_left hx))).2 (hcs₂ hx), one_mul]
+      have := phi_mul K₂ (hN₂ (Subgroup.mem_sup_left hx)) (le_normalizer hy)
+      rw [phi_of_mem K₂ hy, (phi_eq_one_iff K₂ (hN₂ (Subgroup.mem_sup_left hx))).2 (hcs₂ hx), one_mul]
         at this
       exact this
     rw [e1] at h1
     rw [map_mul]
     exact h1
-  have hx4 := sq_eq_one_of_card_center hOK₁.sl2.2 _ (mem_center_of_conj_eq_one hΦ₁)
-  have hy4 := sq_eq_one_of_card_center hOK₂.sl2.2 _ (mem_center_of_conj_eq_one hΦ₂)
+  have hx4 := sq_eq_one_of_card_center hOK₁.sl2.2 _ (ii4_mem_center_of_conj_eq_one hΦ₁)
+  have hy4 := sq_eq_one_of_card_center hOK₂.sl2.2 _ (ii4_mem_center_of_conj_eq_one hΦ₂)
   have hxne : ¬ hatMk K₁ ⟨x, hx⟩ * hatMk K₁ ⟨x, hx⟩ = 1 := by
     intro h
     have hxc : x ∈ cSec K₁ :=
@@ -254,10 +255,10 @@ theorem ivk_3_1a_lifted_of_II4 (h44 : II4_44) (hAut : II4_Aut) (hII : II4_4_4_ce
     rw [this, h]
     group
   obtain ⟨g, hg, hgv⟩ := exists_conj_of_mul_mem_odd (O := pPrimeCoreOf 2 (K₁ ⊔ K₂))
-    (TwoThin.card_pPrimeCoreOf_odd (K₁ ⊔ K₂)) hu₁2 hv2 hu₁1 hv1
+    (Stage2.Signalizer.L52Two.odd_card_O (K₁ ⊔ K₂)) hu₁2 hv2 hu₁1 hv1
     (fun n hn => hM.coreK.normal (x' * y') hv n hn) hkO
   have hgK : g ∈ K₁ ⊔ K₂ :=
-    (sup_le (TwoThin.pPrimeCoreOf_le (K₁ ⊔ K₂)) (zpowers_le.2 hv)) hg
+    (sup_le (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (K₁ ⊔ K₂)) (zpowers_le.2 hv)) hg
   refine ⟨g * k, mul_mem hgK hk, ?_⟩
   calc g * k * (x * y) * (g * k)⁻¹ = g * (k * (x * y) * k⁻¹) * g⁻¹ := by group
     _ = x' * y' := hgv

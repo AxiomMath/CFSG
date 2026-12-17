@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.HS3850.S25950S
 public import Certificates.Kernel.HS3850.Q25551Facts
 public import Certificates.Kernel.HS3850.CoverFacts
+import CFSG.Shared.Certificates.Kernel.LocalQT.SV.C4126TB
+import CFSG.Shared.Certificates.Kernel.Misc.RuInvCov
 
 public section
 
@@ -52,7 +54,7 @@ theorem xTab : s6XTab = unpack 3850 12 sX ∧ Cn sX := by
 
 theorem isW_eq {Y : Nat} (hY : Cn Y) : s6IsW (unpack 3850 12 Y) = isWK Y := by
   unfold s6IsW isWK
-  rw [idTab_idn, wTab.1, w2Tab.1, w3Tab.1, beq_pc' hY cIdn, beq_pc' hY wTab.2,
+  rw [CFSG.KD.LQT.HN.idTab_eq, wTab.1, w2Tab.1, w3Tab.1, beq_pc' hY cIdn, beq_pc' hY wTab.2,
     beq_pc' hY w2Tab.2, beq_pc' hY w3Tab.2]
 
 theorem strong_of {W G0 G1 X : Nat} (hW : Cn W) (h0 : Cn G0) (h1 : Cn G1) (hX : Cn X)
@@ -60,7 +62,7 @@ theorem strong_of {W G0 G1 X : Nat} (hW : Cn W) (h0 : Cn G0) (h1 : Cn G1) (hX : 
     ((!(cmK X G0 && cmK X G1) || isWK X) &&
       (!(cmK (pc W X) G0 && cmK (pc W X) G1) || isWK (pc W X))) = true := by
   unfold sF at h
-  rw [CFSG.KS.PEnum.strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨ha, hb⟩ := (bAnd_iff _ _).1 h
   rw [Bool.and_eq_true]
   exact ⟨half_of _ _ _ _ _ (cmK_of_ptc hX h0) (cmK_of_ptc hX h1) ha,
@@ -72,7 +74,7 @@ theorem ptS_of {i : Nat} (hi : i < 7680) : ptS i = true := by
   have e : Nat.add (Nat.mul (i / 32) 32) (i % 32) = i := by
     change i / 32 * 32 + i % 32 = i
     omega
-  rw [CFSG.KS.PEnum.strictB_app', e] at h
+  rw [KC.C690.gcSB, e] at h
   have hb : Nat.blt i 7680 = true := Nat.blt_eq.mpr hi
   rw [hb] at h
   exact h
@@ -94,7 +96,7 @@ theorem strong_true : s6Strong = true := by
   have hX := canonA hi'
   have hq := ptS_of (cnt_A ▸ hi')
   unfold ptS at hq
-  rw [CFSG.KS.PEnum.strictB_app'] at hq
+  rw [KC.C690.gcSB] at hq
   rw [all_two hgs, all_two hgs, commPt_eq hX ca, commPt_eq hX cb, commPt2_eq hW hX ca,
     commPt2_eq hW hX cb, isW_eq hX, comp_pc' hW hX, isW_eq (cn_pc hW hX)]
   exact strong_of hW ca cb hX hq
@@ -110,14 +112,14 @@ theorem xrel_true : s6XRel = true := by
   obtain ⟨ew, cw⟩ := wTab
   obtain ⟨ew3, cw3⟩ := w3Tab
   unfold s6XRel
-  rw [ex, ew, ew3, comp_pc' cx cx, idTab_idn, beq_pc' (cn_pc cx cx) cIdn, comp_pc' cx cw,
+  rw [ex, ew, ew3, comp_pc' cx cx, CFSG.KD.LQT.HN.idTab_eq, beq_pc' (cn_pc cx cx) cIdn, comp_pc' cx cw,
     comp_pc' cw3 cx, beq_pc' (cn_pc cx cw) (cn_pc cw3 cx), ok25950_parts.2.1,
     ok25950_parts.2.2.1]
   rfl
 
 theorem fixTab_eq (p : Nat) : fixTab 3850 (unpack 3850 12 p) = fx p := by
   unfold fixTab
-  exact countP_nfix 3850 12 p
+  exact CertificateChecks.KernelSporSch.J3KT.countP_fix 3850 12 p
 
 theorem fixTbl_eq {p : Nat} (hp : Cn p) : fixTbl 3850 (tabT (unpack 3850 12 p)) = fx p := by
   rw [← fixTab_eq]
@@ -135,7 +137,7 @@ theorem fix_true : s6Fix = true := by
   obtain ⟨ec, cc⟩ := wordT_ls8 s6CWord (by decide)
   have hs : (unpack 3850 12 (HC.F 12)).size = 3850 := by simp [unpack]
   unfold s6Fix s6FixOK s6FixCoverOK
-  rw [cperm (k := 12) (by norm_num), e12, hs, e5, ex, comp_pc' cx c5, ew, comp_pc' cx cw,
+  rw [CertificateChecks.KernelSporSch.HS72.permOK_T (k := 12) (by norm_num), e12, hs, e5, ex, comp_pc' cx c5, ew, comp_pc' cx cw,
     fixTab_eq, fixTab_eq, fixTab_eq, fixTab_eq, fixTab_eq, x_tab, fixTbl_eq a_parts.1, ec,
     fixTbl_eq cc]
   rw [Nat.eq_of_beq_eq_true f1, Nat.eq_of_beq_eq_true f2, Nat.eq_of_beq_eq_true f3,

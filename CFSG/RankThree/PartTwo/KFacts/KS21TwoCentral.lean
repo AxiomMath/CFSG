@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,27 +17,13 @@ open CFSG.Open
     ∃ H : Subgroup X, H ≤ Subgroup.centralizer ({z} : Set X) ∧ IsSimpleGroup H ∧
       3 ∣ Nat.card H ∧ Nat.card H ≠ 3
 
-theorem map_centralizer_singleton {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y) (z : X) :
-    (Subgroup.centralizer ({z} : Set X)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ z} : Set Y) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg φ h
-    simpa [Commute, SemiconjBy] using this
-  · intro h
-    apply φ.injective
-    simpa [Commute, SemiconjBy] using h
-
 theorem IsGoodInvolution.map {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y] (φ : X ≃* Y)
     {z : X} (h : IsGoodInvolution z) : IsGoodInvolution (φ z) := by
   obtain ⟨h2, hr, H, hHC, hHs, h3, h3'⟩ := h
   refine ⟨by rw [MulEquiv.orderOf_eq]; exact h2, ?_, H.map φ.toMonoidHom, ?_, ?_, ?_, ?_⟩
-  · rw [← map_centralizer_singleton]
+  · rw [← lmap_centralizer]
     exact hr.trans (CFSG.SectionRank.pRank_le_map (by norm_num) _ φ.injective _)
-  · rw [← map_centralizer_singleton]
+  · rw [← lmap_centralizer]
     exact Subgroup.map_mono hHC
   · exact MulEquiv.isSimpleGroup (H.equivMapOfInjective _ φ.injective).symm
   · rwa [Subgroup.card_map_of_injective φ.injective]

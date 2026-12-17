@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F918Z4dAux
 public import CFSG.Quasithin.Background.F918Z6Def
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -23,7 +25,7 @@ theorem eq_one_of_commutes {V : Type} [CommGroup V] [Finite V] {D X G T' : Subgr
   rcases hZ.irr _ hCinv with h | h
   · ext v
     have hw : a v * v⁻¹ ∈ fixV (Subgroup.zpowers a) := by
-      rw [mem_fixV_zpowers_iff, map_mul, map_inv]
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, map_mul, map_inv]
       have h1 : a (a v) = v := by simpa using congrArg (fun f : MulAut V => f v) ha2
       rw [h1]
       have hx2 : (a v * v⁻¹) * (a v * v⁻¹) = 1 := by
@@ -37,7 +39,7 @@ theorem eq_one_of_commutes {V : Type} [CommGroup V] [Finite V] {D X G T' : Subgr
     simpa using hw
   · ext v
     have : v ∈ fixV (Subgroup.zpowers a) := by rw [h]; trivial
-    simpa [mem_fixV_zpowers_iff] using this
+    simpa [Vol2.Ch10.SecB.KL7.mem_fixV_zp] using this
 
 theorem not_trivial_on_fixV_of_swap {V : Type} [CommGroup V] [Finite V]
     {D X G T' : Subgroup (MulAut V)} {t : MulAut V} (hZ : Z37 D X G T' t) (ht2 : t * t = 1)
@@ -118,7 +120,7 @@ theorem rkIdx_fixV_succ_le_of_swap {V : Type} [CommGroup V] [Finite V]
     exact (h1.mul_right h2).mul_right h1.inv_right
   obtain ⟨v, hv, hav⟩ := not_trivial_on_fixV_of_swap hZ ht2 ha2 hat haD' hne
   have hle : fixV A ≤ fixV (Subgroup.zpowers t) := fun w hw =>
-    mem_fixV_zpowers_iff.2 (hw t htA)
+    Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 (hw t htA)
   have hlt : fixV A ≠ fixV (Subgroup.zpowers t) := fun h => by
     have hv' : v ∈ fixV A := by rw [h]; exact hv
     exact hav (hv' a haA)
@@ -163,8 +165,8 @@ theorem rk_eq_rk_normalizer_add_one {V : Type} [CommGroup V] [Finite V]
         · exact absurd ((hmemN c).2 h) hcN
         · exact h
       have h2 : X.map (MulAut.conj c).toMonoidHom = D := by
-        rw [← h1, ← map_conj_mul, hc2, map_conj_one]
-      rw [hmemN, map_conj_mul, ← hZ.swapDX, h2]
+        rw [← h1, ← SmithD37.map_conj_mul, hc2, s16h_sl24_map_conj_one]
+      rw [hmemN, SmithD37.map_conj_mul, ← hZ.swapDX, h2]
   have hidx : N.relIndex A = 2 := by
     show (N.subgroupOf A).index = 2
     rw [Subgroup.index_eq_two_iff]

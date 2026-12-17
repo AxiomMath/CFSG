@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.J4Core
 public import CFSG.Quasithin.H13.J4Image
+public import Certificates.Certificate7014
 
 public noncomputable section
 
@@ -16,7 +16,7 @@ theorem ker_rho_eq_and_card_range
     norm_num
   have hW : Nat.card rho.ker * Nat.card rho.range = 21799895040 := by
     rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange rho).toEquiv, mul_comm,
-      ← Subgroup.card_eq_card_quotient_mul_card_subgroup, card_W]
+      ← Subgroup.card_eq_card_quotient_mul_card_subgroup, Certificates.certificate7014]
   have hk : 8192 ≤ Nat.card rho.ker := hPW ▸ Subgroup.card_le_of_le P_le_ker_rho
   have hr := le_card_range_rho
   have hk' : Nat.card rho.ker = 8192 := by

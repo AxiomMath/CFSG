@@ -18,36 +18,6 @@ section Elementary
 
 variable {G : Type} [Group G]
 
-theorem late_natCard_conjSub (n : G) (A : Subgroup G) :
-    Nat.card ↥(conjSub n A) = Nat.card ↥A :=
-  late_natCard_conjSubE n A
-
-theorem late_conjSub_inf (n : G) (A B : Subgroup G) :
-    conjSub n (A ⊓ B) = conjSub n A ⊓ conjSub n B :=
-  late_conjSub_infE n A B
-
-theorem late_conjSub_sup (n : G) (A B : Subgroup G) :
-    conjSub n (A ⊔ B) = conjSub n A ⊔ conjSub n B :=
-  late_conjSub_supE n A B
-
-theorem late_mem_normalizer_inf {A B : Subgroup G} {n : G}
-    (hA : n ∈ Subgroup.normalizer (A : Set G)) (hB : n ∈ Subgroup.normalizer (B : Set G)) :
-    n ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  exact late_mem_normalizer_infE hA hB
-
-theorem late_mem_normalizer_sup {A B : Subgroup G} {n : G}
-    (hA : n ∈ Subgroup.normalizer (A : Set G)) (hB : n ∈ Subgroup.normalizer (B : Set G)) :
-    n ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  exact late_mem_normalizer_supE hA hB
-
-theorem late_conjSub_eq_of_le {A B : Subgroup G} [Finite G] {n : G} (h : conjSub n A ≤ B)
-    (hc : Nat.card ↥B ≤ Nat.card ↥A) : conjSub n A = B :=
-  late_conjSub_eq_of_leE h hc
-
-theorem late_le_normalizer_of_comm_le {A K : Subgroup G} (h : ⁅A, K⁆ ≤ K) :
-    A ≤ Subgroup.normalizer (K : Set G) := by
-  exact late_le_normalizer_of_comm_leE h
-
 end Elementary
 
 section Std

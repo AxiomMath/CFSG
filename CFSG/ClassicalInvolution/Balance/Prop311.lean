@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.OddCoreSpan
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,30 +46,16 @@ theorem conj_mem_oddCoreCentralizer_of_mem_centralizer {B : Subgroup X} {c : X}
   exact ⟨⟨c, hc⟩ * u' * ⟨c, hc⟩⁻¹,
     (componentClassificationOddCore_normal _).conj_mem u' hu' ⟨c, hc⟩, rfl⟩
 
-theorem conj_mem_centralizer_of_mem_normalizer {B : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (B : Set X)) {c : X}
-    (hc : c ∈ Subgroup.centralizer (B : Set X)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (B : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  have hh1 : g⁻¹ * h * g ∈ B := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) h).mp hh
-    simpa using this
-  have hcomm : (g⁻¹ * h * g) * c = c * (g⁻¹ * h * g) := Subgroup.mem_centralizer_iff.mp hc _ hh1
-  calc h * (g * c * g⁻¹) = g * ((g⁻¹ * h * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * h * g)) * g⁻¹ := by rw [hcomm]
-    _ = (g * c * g⁻¹) * h := by group
-
 theorem conj_mem_oddCoreCentralizer [Finite X] {B : Subgroup X} {g : X}
     (hg : g ∈ Subgroup.normalizer (B : Set X)) {u : X} (hu : u ∈ oddCoreCentralizer B) :
     g * u * g⁻¹ ∈ oddCoreCentralizer B := by
   have key : (oddCoreCentralizer B).map (MulAut.conj g).toMonoidHom ≤ oddCoreCentralizer B := by
     apply le_oddCoreCentralizer
     · rintro _ ⟨v, hv, rfl⟩
-      exact conj_mem_centralizer_of_mem_normalizer hg (oddCoreCentralizer_le_centralizer B hv)
+      exact centralizer_normalized hg (oddCoreCentralizer_le_centralizer B hv)
     · rintro c hc _ ⟨v, hv, rfl⟩
       have hc' : g⁻¹ * c * g ∈ Subgroup.centralizer (B : Set X) := by
-        have := conj_mem_centralizer_of_mem_normalizer (inv_mem hg) hc
+        have := centralizer_normalized (inv_mem hg) hc
         simpa using this
       refine ⟨(g⁻¹ * c * g) * v * (g⁻¹ * c * g)⁻¹,
         conj_mem_oddCoreCentralizer_of_mem_centralizer hc' hv, ?_⟩
@@ -385,28 +372,11 @@ theorem map_oddCoreCentralizer_le [Finite X] {Z : Type*} [Group Z] (φ : X →* 
       rw [Subgroup.map_sup, hNbot, sup_bot_eq]
     _ ≤ _ := hsub
 
-theorem centralizer_zpowers_eq (a : X) :
-    Subgroup.centralizer ((Subgroup.zpowers a : Subgroup X) : Set X) =
-      Subgroup.centralizer ({a} : Set X) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · exact fun h => h a (Subgroup.mem_zpowers a)
-  · intro h g hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    exact ((Commute.zpow_left (show Commute a x from h) k).eq)
-
 theorem involutionOddCore_eq_oddCoreCentralizer (a : X) :
     CFSG.Assembly.Dichotomy.involutionOddCore a = oddCoreCentralizer (Subgroup.zpowers a) := by
   unfold CFSG.Assembly.Dichotomy.involutionOddCore oddCoreCentralizer
-  rw [centralizer_zpowers_eq]
+  rw [centralizer_zpowers_om]
   rfl
-
-theorem conj_mem_involutionOddCore {a c u : X} (hc : c ∈ Subgroup.centralizer ({a} : Set X))
-    (hu : u ∈ CFSG.Assembly.Dichotomy.involutionOddCore a) :
-    c * u * c⁻¹ ∈ CFSG.Assembly.Dichotomy.involutionOddCore a := by
-  rw [involutionOddCore_eq_oddCoreCentralizer] at hu ⊢
-  exact conj_mem_oddCoreCentralizer_of_mem_centralizer (by rwa [centralizer_zpowers_eq]) hu
 
 theorem map_involutionOddCore_le [Finite X] {Z : Type*} [Group Z] (φ : X →* Z)
     (hφ : Function.Surjective φ) {a : X} (ha : IsPGroup 2 (Subgroup.zpowers a)) :
@@ -421,16 +391,6 @@ theorem map_mk_oddCoreCentralizer_le [Finite X] (N : Subgroup X) [N.Normal] {B :
     (oddCoreCentralizer B).map (QuotientGroup.mk' N) ≤
       oddCoreCentralizer (B.map (QuotientGroup.mk' N)) :=
   map_oddCoreCentralizer_le (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) hB
-
-omit [Group X] in
-theorem isPGroup_zpowers_of_mul_self_eq_one {Y : Type*} [Group Y] [Finite Y] {f : Y}
-    (hf2 : f * f = 1) : IsPGroup 2 (Subgroup.zpowers f) := by
-  rw [IsPGroup.iff_card, Nat.card_zpowers]
-  have h2 : orderOf f ∣ 2 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one (by rw [sq, hf2])
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  exact ⟨i, hi⟩
 
 end OddCoreCentralizer
 

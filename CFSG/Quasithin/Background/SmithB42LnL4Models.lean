@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918F1
 public import CFSG.Quasithin.Background.JonesParshallNatural
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Sporadic.Schreier.J4SSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -241,7 +242,7 @@ theorem l4Model_of_fixed [Finite V] {ρ : Representation (ZMod 2) G4 V} (hρ : I
   obtain ⟨y, μ, hty⟩ := exists_isType4 hρ
   obtain ⟨c, hc⟩ := datum4.fixU_eq_smul hρ hty hxU
   have hc1 : c = 1 := by
-    rcases zmod2_eq c with h | h
+    rcases zmod2_cases c with h | h
     · exact absurd (by rw [hc, h, zero_smul]) hx0
     · exact h
   rw [hc1, one_smul] at hc

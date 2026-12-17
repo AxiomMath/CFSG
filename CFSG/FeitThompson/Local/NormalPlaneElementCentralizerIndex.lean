@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.IndexNormal
 import Mathlib.GroupTheory.Nilpotent
 import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -25,14 +26,6 @@ theorem coe_inf_centralizer_self (P : Subgroup G) :
   simp only [Set.mem_ofPred_eq, SetLike.mem_coe, Subgroup.mem_inf, mem_centralizer_iff,
     SetLike.mem_coe]
   exact ⟨fun h => ⟨h.1, fun x hx => (h.2 x hx).symm⟩, fun h => ⟨h.1, fun x hx => (h.2 x hx).symm⟩⟩
-
-theorem inf_centralizer_self_subgroupOf (P : Subgroup G) :
-    (P ⊓ centralizer (P : Set G)).subgroupOf P = Subgroup.center ↥P := by
-  ext x
-  simp only [mem_subgroupOf, Subgroup.mem_inf, SetLike.mem_coe, mem_centralizer_iff,
-    Subgroup.mem_center_iff, Subtype.forall]
-  exact ⟨fun h y hy => Subtype.ext (h.2 y hy),
-    fun h => ⟨x.2, fun y hy => congrArg Subtype.val (h y hy)⟩⟩
 
 theorem natCard_eq_sq_of_mulEquiv (hp : p.Prime)
     (h : Nonempty (↥B ≃* Multiplicative (ZMod p × ZMod p))) : Nat.card B = p ^ 2 := by
@@ -57,7 +50,7 @@ theorem sup_zpowers_eq_of_notMem [Finite G] (hp : p.Prime) (hB : Nat.card B = p 
 
 theorem mem_centralizer_iff_le_centralizer_singleton {x : G} (B : Subgroup G) :
     x ∈ centralizer (B : Set G) ↔ B ≤ centralizer ({x} : Set G) := by
-  simp only [IsConcreteLE.le_iff, mem_centralizer_iff, Set.mem_singleton_iff, SetLike.mem_coe]
+  simp only [IsMemLE.le_iff_mem_imp_mem, mem_centralizer_iff, Set.mem_singleton_iff, SetLike.mem_coe]
   exact ⟨fun h y hy z hz => hz ▸ (h y hy).symm, fun h y hy => (h hy x rfl).symm⟩
 
 theorem inf_centralizer_singleton_eq_inf_centralizer
@@ -81,19 +74,6 @@ theorem inf_centralizer_singleton_eq_inf_centralizer' [Finite G] (hp : p.Prime)
     P ⊓ centralizer ({b} : Set G) = P ⊓ centralizer (B : Set G) :=
   inf_centralizer_singleton_eq_inf_centralizer hZP
     (sup_zpowers_eq_of_notMem hp hB hZB hZ hbB hbZ)
-
-theorem centralizer_subgroupOf (hBP : B ≤ P) :
-    centralizer (↑(B.subgroupOf P) : Set ↥P) = (P ⊓ centralizer (B : Set G)).subgroupOf P := by
-  ext x
-  simp only [mem_centralizer_iff, SetLike.mem_coe, mem_subgroupOf, Subgroup.mem_inf,
-    Subtype.forall]
-  exact ⟨fun h => ⟨x.2, fun y hy => congrArg Subtype.val (h y (hBP hy) hy)⟩,
-    fun h y _ hy' => Subtype.ext (h.2 y hy')⟩
-
-theorem normal_subgroupOf_inf_centralizer (hBP : B ≤ P) (hBn : (B.subgroupOf P).Normal) :
-    ((P ⊓ centralizer (B : Set G)).subgroupOf P).Normal := by
-  rw [← centralizer_subgroupOf hBP]
-  exact Subgroup.normal_centralizer
 
 theorem normal_subgroupOf_inf_centralizer_singleton [Finite G] (hp : p.Prime)
     (hB : Nat.card B = p ^ 2) (hBP : B ≤ P) (hBn : (B.subgroupOf P).Normal) (hZB : Z ≤ B)

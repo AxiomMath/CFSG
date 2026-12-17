@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Cnt
 public import CFSG.Milestones.ASVolI.C135.Coords
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,8 +13,8 @@ open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.ASVolI.ChC
 open CFSG.Quasithin.H13.Ch4.C135 (QC cnj coe_cnj slNat slNat_surjective dualHom dualHom_dualHom
-  coe_dualHom moduleAct_true_eq le_normalizer_centerOf le_normalizer_bot semi_eq_one lin_dual
-  lin_of_dual tri_offender fixAll)
+  coe_dualHom moduleAct_true_eq le_normalizer_centerOf semi_eq_one lin_dual lin_of_dual tri_offender
+  fixAll)
 open scoped Matrix commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
@@ -43,7 +44,7 @@ theorem burnsideC135_commute_iff_coords
     (fun a ha => hQN (burnsideC135_Wc_le 1 ha))] at hk
   obtain ⟨w₁, hw₁, w₂, hw₂, hkw⟩ := hk
   have hcr := burnsideC135_commute_iff hD hcomm ⟨w, hw⟩ hwU ⟨w₂, hw₂⟩
-  have hww₁ : w * w₁ = w₁ * w := burnsideC135_comm_of_sq hsq₁ hw hw₁
+  have hww₁ : w * w₁ = w₁ * w := four_comm hsq₁ hw hw₁
   have hβk : Multiplicative.toAdd (β k) 1 =
       Multiplicative.toAdd (β ⟨w₂, burnsideC135_Wc_le 0 hw₂⟩) 1 := by
     have e : k = ⟨w₁, burnsideC135_Wc_le 1 hw₁⟩ * ⟨w₂, burnsideC135_Wc_le 0 hw₂⟩ :=
@@ -190,7 +191,7 @@ theorem burnsideC135_card_abelian_le
           (fun a ha => hQN (burnsideC135_Wc_le 1 ha))] at hx
         obtain ⟨w₁, hw₁, w₂, hw₂, hxw⟩ := hx
         have hcr := burnsideC135_commute_iff hD' hcomm ⟨k₂, hk₂W⟩ hk₂U ⟨w₁, hw₁⟩
-        have hk₂w₂ : k₂ * w₂ = w₂ * k₂ := burnsideC135_comm_of_sq hsq₂ hk₂W hw₂
+        have hk₂w₂ : k₂ * w₂ = w₂ * k₂ := four_comm hsq₂ hk₂W hw₂
         have hc : k₂ * w₁ = w₁ * k₂ := by
           have h5 := hKUab _ hk₂K _ x.2
           rw [← hxw] at h5

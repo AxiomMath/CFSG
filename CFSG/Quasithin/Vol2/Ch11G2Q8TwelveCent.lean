@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch11G2Q8TwelveDefs
 public import CFSG.Quasithin.Vol2.Ch11G2Q8OffReal
 public import CFSG.Quasithin.Vol2.Ch11G2Q8OffCore
 public import CFSG.Quasithin.Vol2.Ch11SecA14Delta
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
+import CFSG.Shared.Quasithin.Vol2.Ch11SecAVi
 
 public section
 
@@ -16,38 +20,6 @@ open CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A (pCoreOf_map_of_injective)
 open scoped IsMulCommutative
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem autOn_pCoreOf_le_G2 {G : Type} [Group G] [Finite G] (X V : Subgroup G) :
-    autOn (pCoreOf 2 X) V ≤ pCoreOf 2 (autOn X V) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    (A4.autOn_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 X)) ?_
-    (B6.isPGroup_autOn (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X) V)
-  have key : ∀ b ∈ autOn X V, ∀ c ∈ autOn (pCoreOf 2 X) V,
-      b * c * b⁻¹ ∈ autOn (pCoreOf 2 X) V := by
-    intro b hb c hc
-    obtain ⟨y, hy, hyV, rfl⟩ := SecA.mem_autOn_iff.mp hb
-    obtain ⟨z, hz, hzV, rfl⟩ := SecA.mem_autOn_iff.mp hc
-    rw [SecA.conjV_conj]
-    exact SecA.conjV_mem_autOn ((Subgroup.mem_normalizer_iff.mp
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X hy) z).mp hz) _
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key a ha c
-  · intro hc
-    have h1 := key a⁻¹ ((autOn X V).inv_mem ha) _ hc
-    rwa [show a⁻¹ * (a * c * a⁻¹) * a⁻¹⁻¹ = c by group] at h1
-
-theorem qr_Z1 {z : ↥(cayleyGroup K)} (hz : z ∈ Z1 K) (x : Ix3 → K) : qr z x = 0 := by
-  obtain ⟨v, rfl⟩ := hz
-  conv_lhs => rw [q6_eta x]
-  simp only [qr, g2Act_g2A_uSL, polarQ, q6_apply_inl0, q6_apply_inl1, q6_apply_inl2,
-    q6_apply_inr0, q6_apply_inr1, q6_apply_inr2]
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  linear_combination (x (.inl 0) * x (.inr 0) + x (.inl 1) * x (.inr 1) + x (.inl 2) * x (.inr 2) +
-    v.1 * x (.inl 1) * x (.inr 0) + v.2 * x (.inl 2) * x (.inr 0)) * h2
 
 theorem factG2TwelveCent_holds : FactG2TwelveCent := by
   intro G _ _ L V X T V₁ V₃ n hV hn hLV hVL hnat hkind hCV hLX hXN hTS hTV hTL hCV₁ h13 h3V
@@ -172,12 +144,12 @@ theorem factG2TwelveCent_holds : FactG2TwelveCent := by
         rw [← g2Act_mul_apply, ← map_mul, show φ * φ = 1 from Subtype.ext (hĀ1 φ φ.2),
           map_one, map_one]
         rfl
-      rw [ht, g2Act_smul, ht, smul_smul] at h2
+      rw [ht, JonesParshall.g2Act_smul, ht, smul_smul] at h2
       have h3 : t * t = 1 := by
         have h5 := congrFun (congrArg (g2Act g⁻¹) h2) (.inl 0)
-        rw [g2Act_smul, g2Act_inv_apply] at h5
+        rw [JonesParshall.g2Act_smul, g2Act_inv_apply] at h5
         simpa using h5
-      have ht1 : t = 1 := eq_of_mul_self_eq_charTwo (by rw [h3, one_mul])
+      have ht1 : t = 1 := eq_of_mul_self_eq (by rw [h3, one_mul])
       rw [ht1, one_smul] at ht
       show g2Act (g⁻¹ * Φ φ * g) (eu 0 1) = eu 0 1
       rw [g2Act_mul_apply, g2Act_mul_apply, ht, g2Act_inv_apply]
@@ -186,7 +158,7 @@ theorem factG2TwelveCent_holds : FactG2TwelveCent := by
       exact ⟨_, hS, rfl⟩
     have hmem : (φ : MulAut ↥V) ∈ pCoreOf 2 (autOn (LOf L V₁) V) :=
       F7.pCoreOf_inf_le (A4.autOn_mono le_sup_left)
-        ⟨autOn_pCoreOf_le_G2 _ V (A4.autOn_mono hAR φ.2), hφL1⟩
+        ⟨SecB.autOn_pCoreOf_le _ V (A4.autOn_mono hAR φ.2), hφL1⟩
     rw [hL1, pCoreOf_map_of_injective _ hψ] at hmem
     obtain ⟨γ, hγ, hγeq⟩ := hmem
     rwa [← hψ (hγeq.trans hψφ.symm)]

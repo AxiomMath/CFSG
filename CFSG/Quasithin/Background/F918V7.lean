@@ -12,18 +12,13 @@ section Congr
 
 variable {U U' : Type*} [CommGroup U] [CommGroup U']
 
-theorem isFFStarOffender_map_congr_iff (e : U ≃* U') {G A : Subgroup (MulAut U)} :
-    IsFFStarOffender (G.map (MulAut.congr e).toMonoidHom) (A.map (MulAut.congr e).toMonoidHom) ↔
-      IsFFStarOffender G A :=
-  isFFStarOffender_map_congr_equiv_iff e
-
 theorem ffJ_map_mulAutCongr (e : U ≃* U') (G : Subgroup (MulAut U)) :
     ffJ (G.map (MulAut.congr e).toMonoidHom) = (ffJ G).map (MulAut.congr e).toMonoidHom := by
   have hsurj : Function.Surjective (MulAut.congr e).toMonoidHom := (MulAut.congr e).surjective
   apply le_antisymm
   · refine iSup₂_le fun B hB => ?_
     have hB' : IsFFStarOffender G (B.comap (MulAut.congr e).toMonoidHom) := by
-      refine (isFFStarOffender_map_congr_iff e).mp ?_
+      refine (isFFStarOffender_map_congr_equiv_iff e).mp ?_
       rw [Subgroup.map_comap_eq_self_of_surjective hsurj]
       exact hB
     have h1 : B.comap (MulAut.congr e).toMonoidHom ≤ ffJ G := le_iSup₂_of_le _ hB' le_rfl
@@ -33,24 +28,13 @@ theorem ffJ_map_mulAutCongr (e : U ≃* U') (G : Subgroup (MulAut U)) :
   · rw [Subgroup.map_le_iff_le_comap]
     refine iSup₂_le fun A hA => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    exact le_iSup₂_of_le _ ((isFFStarOffender_map_congr_iff e).mpr hA) le_rfl
+    exact le_iSup₂_of_le _ ((isFFStarOffender_map_congr_equiv_iff e).mpr hA) le_rfl
 
 end Congr
 
 section Conj
 
 variable {X : Type} [CommGroup X]
-
-theorem mem_stabSub_map_conj_iff (t x : MulAut X) (V₁ : Subgroup X) :
-    x ∈ stabSub (V₁.map t.toMonoidHom) ↔ t⁻¹ * x * t ∈ stabSub V₁ := by
-  simp only [mem_stabSub, Subgroup.mem_map_equiv, MulAut.mul_apply]
-  constructor
-  · intro h u
-    have := h (t u)
-    simpa [MulAut.inv_apply] using this
-  · intro h w
-    have := h (t.symm w)
-    simpa [MulAut.inv_apply] using this
 
 theorem autSub_conj_map_eq (t : MulAut X) (H : Subgroup (MulAut X)) (V₁ : Subgroup X) :
     autSub (H.map (MulAut.conj t).toMonoidHom) (V₁.map t.toMonoidHom) =
@@ -63,7 +47,7 @@ theorem autSub_conj_map_eq (t : MulAut X) (H : Subgroup (MulAut X)) (V₁ : Subg
       rw [← hhg]
       simp [MulAut.conj_apply, mul_assoc]
     have hstab : h ∈ stabSub V₁ := by
-      have := (mem_stabSub_map_conj_iff t g V₁).mp g.2
+      have := (LocalAnalysis.UniquenessCase.PartTwo.s16_Mod_stabSub_map t g V₁).mp g.2
       rwa [e1] at this
     refine ⟨resHom V₁ ⟨h, hstab⟩, mem_autSub.mpr ⟨⟨h, hstab⟩, hh, rfl⟩, ?_⟩
     ext w
@@ -76,7 +60,7 @@ theorem autSub_conj_map_eq (t : MulAut X) (H : Subgroup (MulAut X)) (V₁ : Subg
   · rintro ⟨ψ, hψ, rfl⟩
     obtain ⟨g, hgH, rfl⟩ := mem_autSub.mp hψ
     have hgm : t * (g : MulAut X) * t⁻¹ ∈ stabSub (V₁.map t.toMonoidHom) := by
-      rw [mem_stabSub_map_conj_iff]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.s16_Mod_stabSub_map]
       simp [mul_assoc]
     refine ⟨⟨t * g * t⁻¹, hgm⟩, ⟨g, hgH, by simp [MulAut.conj_apply]⟩, ?_⟩
     ext w
@@ -108,7 +92,7 @@ theorem conj_sup_inf_eq {Tb Lb : Subgroup (MulAut X)} {V₁ : Subgroup X} {t : M
       simp [MulAut.conj_apply, mul_assoc]
   have hS : (stabSub V₁).map (MulAut.conj t).toMonoidHom = stabSub (V₁.map t.toMonoidHom) := by
     ext x
-    rw [mem_stabSub_map_conj_iff]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16_Mod_stabSub_map]
     constructor
     · rintro ⟨y, hy, rfl⟩
       simpa [MulAut.conj_apply, mul_assoc] using hy

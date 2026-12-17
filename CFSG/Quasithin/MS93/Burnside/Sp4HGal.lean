@@ -4,6 +4,10 @@ import CFSG.Quasithin.MS93.S33SpCoord
 import CFSG.Quasithin.MS93.S34EAB
 public import CFSG.Quasithin.MS93.S34FFlat
 public import CFSG.Quasithin.MS93.S34FPar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -13,69 +17,21 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Quasithin
 open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus
   StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
 
-theorem burnsideSp4H_ringHom_eq {F : Type} [Field F] [Finite F] [CharP F 2] {σ τ : F →+* F}
-    (hσ : ∀ x, σ (σ x) = x) (hτ : ∀ x, τ (τ x) = x) (hσ1 : ∃ x, σ x ≠ x)
-    (hτ1 : ∃ x, τ x ≠ x) : ∀ x, σ x = τ x := by
-  classical
-  let : Algebra (ZMod 2) F := ZMod.algebra F 2
-  have hcomm : ∀ (ρ : F →+* F) (r : ZMod 2),
-      ρ (algebraMap (ZMod 2) F r) = algebraMap (ZMod 2) F r := fun ρ r =>
-    DFunLike.congr_fun
-      (RingHom.ext_zmod (ρ.comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F)) r
-  let toAlg : (F →+* F) → (F →ₐ[ZMod 2] F) := fun ρ => { ρ with commutes' := hcomm ρ }
-  have hbij : ∀ ρ : F →+* F, Function.Bijective (toAlg ρ) := fun ρ =>
-    Finite.injective_iff_bijective.mp ρ.injective
-  let e : (F →+* F) → (F ≃ₐ[ZMod 2] F) := fun ρ => AlgEquiv.ofBijective (toAlg ρ) (hbij ρ)
-  have he : ∀ ρ x, e ρ x = ρ x := fun _ _ => rfl
-  have hsq : ∀ ρ : F →+* F, (∀ x, ρ (ρ x) = x) → e ρ ^ 2 = 1 := fun ρ hρ => by
-    ext x
-    rw [pow_two, AlgEquiv.mul_apply, he, he, hρ, AlgEquiv.one_apply]
-  have hne : ∀ ρ : F →+* F, (∃ x, ρ x ≠ x) → e ρ ≠ 1 := fun ρ ⟨x, hx⟩ h1 => hx (by
-    have := congrArg (fun φ : F ≃ₐ[ZMod 2] F => φ x) h1
-    simpa [he] using this)
-  have : Finite (F ≃ₐ[ZMod 2] F) :=
-    Finite.of_injective (fun φ : F ≃ₐ[ZMod 2] F => (φ : F → F)) fun a b hab =>
-      AlgEquiv.ext (congrFun hab)
-  have : Fintype (F ≃ₐ[ZMod 2] F) := Fintype.ofFinite _
-  by_contra hστ
-  push Not at hστ
-  obtain ⟨x₀, hx₀⟩ := hστ
-  have hστ' : e σ ≠ e τ := fun h => hx₀ (by
-    have := congrArg (fun φ : F ≃ₐ[ZMod 2] F => φ x₀) h
-    simpa [he] using this)
-  have hcard := IsCyclic.card_pow_eq_one_le (α := F ≃ₐ[ZMod 2] F) (n := 2) (by norm_num)
-  have hsub : ({1, e σ, e τ} : Finset (F ≃ₐ[ZMod 2] F)) ⊆
-      Finset.univ.filter (fun a : F ≃ₐ[ZMod 2] F => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact hsq σ hσ
-    · exact hsq τ hτ
-  have h3 : ({1, e σ, e τ} : Finset (F ≃ₐ[ZMod 2] F)).card = 3 := by
-    have h1σ : (1 : F ≃ₐ[ZMod 2] F) ≠ e σ := (hne σ hσ1).symm
-    have h1τ : (1 : F ≃ₐ[ZMod 2] F) ≠ e τ := (hne τ hτ1).symm
-    rw [Finset.card_insert_of_notMem (by simp [h1σ, h1τ]), Finset.card_pair hστ']
-  have h4 := Finset.card_le_card hsub
-  omega
-
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
 theorem burnsideSp4H_mul_mem_sup (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L) {t t' : G}
     (ht : t ∈ T) (ht' : t' ∈ T) (ht2 : t ^ 2 = 1) (ht'2 : t' ^ 2 = 1)
     (htL : t ∉ L ⊔ pCoreOf 2 M) (ht'L : t' ∉ L ⊔ pCoreOf 2 M) : t * t' ∈ L ⊔ pCoreOf 2 M := by
   obtain ⟨m, F, _, _, a, -, hcard, ha, hLV, -, β, hβ, hβker, hβα⟩ := hU
-  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, S34F.four_pow_eq]
+  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, four_pow]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP F 2 := charP_of_card_eq_prime_pow hcard'
   have hTV : T ≤ Subgroup.normalizer (Uq M T L : Set G) :=
     h.le.trans (le_normalizer_Uq h.le_normalizer)
   have hTZ : T ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    h.le.trans (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
-      (le_normalizer_centralizer h.le_normalizer))
+    h.le.trans (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
+      (le_normalizer_centralizer_of_le_normalizer h.le_normalizer))
   have hsemi : ∀ y ∈ T, ∃ f : MSP.V4 F →+ MSP.V4 F, IsCoordAct β y f ∧
       ∃ σ : F →+* F, ∀ (c : F) (v : MSP.V4 F), f (c • v) = σ c • f v := by
     intro y hy
@@ -112,7 +68,7 @@ theorem burnsideSp4H_mul_mem_sup (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L) 
     exact hyL (hlin y hy f hf fun c v => by rw [hσ, hall])
   obtain ⟨f, hf, σ, hσ⟩ := hsemi t ht
   obtain ⟨f', hf', σ', hσ'⟩ := hsemi t' ht'
-  have hσσ' := burnsideSp4H_ringHom_eq (hinvol t ht ht2 f hf σ hσ)
+  have hσσ' := eq_of_involution (hinvol t ht ht2 f hf σ hσ)
     (hinvol t' ht' ht'2 f' hf' σ' hσ')
     (hnontriv t ht htL f hf σ hσ) (hnontriv t' ht' ht'L f' hf' σ' hσ')
   have hσ'2 := hinvol t' ht' ht'2 f' hf' σ' hσ'

@@ -49,9 +49,6 @@ theorem facts :
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
 
-theorem memAtL_α₀ (b : Bool) :
-    memAtL ({0, 1, 3} : Finset (Fin 7))ᶜ b = memQ (2, 4, 5, 6) b := memAtL_c0 b
-
 theorem flag0 : FlagData ({0, 1, 3} : Finset (Fin 7))ᶜ (W0 ()) (g0 ()) (C8 ()) := by
   obtain ⟨hS, hC, -, -, hW, hrel, hcomm, hK⟩ := facts
   have hCG : CG0 = ((C8 ()).map fun c => c * g0 () * c⁻¹).map enc := by
@@ -62,7 +59,7 @@ theorem flag0 : FlagData ({0, 1, 3} : Finset (Fin 7))ᶜ (W0 ()) (g0 ()) (C8 ())
   · intro s hs
     have := hW s hs
     rw [twinQ, List.mem_append] at this
-    rw [memAtL_α₀, memAtL_α₀]
+    rw [KC.E64AutK.memAtL_c0, KC.E64AutK.memAtL_c0]
     exact this
   · intro r hr
     have := hrel r hr
@@ -198,7 +195,7 @@ theorem autQ0 : AutQ (2, 4, 5, 6) := by
     obtain ⟨a, ha, hax⟩ := (TL4.Mdl117.mem_memBar_iff _ hα b _).1 hx
     refine hθ x ⟨a, ?_, hax⟩
     rw [twinQ, List.mem_append]
-    rw [memAtL_α₀] at ha
+    rw [KC.E64AutK.memAtL_c0] at ha
     cases b
     · exact Or.inr ha
     · exact Or.inl ha

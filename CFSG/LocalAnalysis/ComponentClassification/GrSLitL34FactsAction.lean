@@ -93,3 +93,18 @@ theorem exists_realization {E : Type*} [Group E]
   simp
 
 end CFSG.ComponentClassification.GrSLit.L34Facts
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.L34Facts
+open CFSG
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem betaHat_congr (J : Subgroup G) {x y : G} (hx : x ∈ normalizer (J : Set G))
+    (hy : y ∈ normalizer (J : Set G)) (h : x = y) (e : Jhat J) :
+    betaHat J hx e = betaHat J hy e := by
+  subst h
+  rfl
+
+end CFSG.ComponentClassification.GrSLit.L34Facts

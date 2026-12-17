@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311g2
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddGType
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape.Plane9
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Simplicity.Exceptional
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,7 +42,7 @@ theorem g2_closure_rElements_eq_top_inputs2311t {K : Type} [Field K] [Finite K]
     rw [Nat.card_eq_fintype_card, hKn, h3]
     exact dvd_pow_self 3 (PNat.ne_zero n)
   have : IsSimpleGroup ↥(adjointGroup .G2 K) :=
-    isSimpleGroup_adjointGroup_of_isQuasisimple
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K (by omega))
   set S := {k : ↥(adjointGroup .G2 K) | ∃ x ∈ E₀, x ≠ 1 ∧ Commute k x ∧
     ∃ n : ℕ, k ^ (ringChar K ^ n) = 1} with hS
@@ -251,7 +256,7 @@ theorem gsub_le_uniPlaneClosure_of_central_tau_inputs2311t {ℓ f : ℕ} (hℓ :
   obtain ⟨-, hdec, ⟨Θ, hΘ, -, -, -⟩, hcyc, hcard3, -, hZ, -⟩ :=
     odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf X hX σ hσ
   have : Finite (X ≃+* X) := Nat.finite_of_card_ne_zero (by rw [hcard3]; omega)
-  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := nf1_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := conj_injective_of_center_bot hZ
   have hτ3 : tauAut σ ^ 3 = 1 := triOdd_tauAut_pow_three σ hσ3
   obtain ⟨nf, hnf, huniq⟩ : ∃ nf : MulAut (C0 σ) → C0 σ × (X ≃+* X),
       (∀ α, α = MulAut.conj (nf α).1 * fieldActor (t := TwistTag.D4) σ (nf α).2) ∧
@@ -280,7 +285,7 @@ theorem gsub_le_uniPlaneClosure_of_central_tau_inputs2311t {ℓ f : ℕ} (hℓ :
       rw [fieldActor_mul]; rfl
     have e2 : tauAut σ * (MulAut.conj (nf α).1 * fieldActor (t := TwistTag.D4) σ (σ ^ k)) =
         MulAut.conj (tauAut σ (nf α).1) * fieldActor (t := TwistTag.D4) σ (σ * σ ^ k) := by
-      have hc := aut_conj_conj (tauAut σ) (nf α).1
+      have hc := Fischer.mul_conj_mul_inv (tauAut σ) (nf α).1
       calc tauAut σ * (MulAut.conj (nf α).1 * fieldActor (t := TwistTag.D4) σ (σ ^ k))
           = (tauAut σ * MulAut.conj (nf α).1 * (tauAut σ)⁻¹) *
               (tauAut σ * fieldActor (t := TwistTag.D4) σ (σ ^ k)) := by group
@@ -351,7 +356,7 @@ theorem central_tau_of_central_gline_inputs2311t (σ : X ≃+* X) (E : Subgroup 
         _ = φ * (γ * α) * φ⁻¹ := by rw [hcomm α hα]
         _ = (φ * γ * φ⁻¹) * (φ * α * φ⁻¹) := by group
     show (MulAut.congr φ) α * tauAut σ = tauAut σ * (MulAut.congr φ) α
-    rw [congr_apply_eq]
+    rw [mulAut_congr_eq]
     rcases hφ with h | h
     · rw [h] at h1
       exact h1
@@ -364,7 +369,7 @@ theorem central_tau_of_central_gline_inputs2311t (σ : X ≃+* X) (E : Subgroup 
       Subgroup.mem_map_iff_mem (MulAut.congr φ).injective
     rw [← hiff]
     show (MulAut.congr φ) γ ∈ _
-    rw [congr_apply_eq]
+    rw [mulAut_congr_eq]
     rcases hφ with h | h
     · rw [h]
       exact hτ
@@ -539,13 +544,13 @@ theorem uniPlaneClosure_eq_top_of_central_tau_inputs2311t {ℓ f : ℕ} (hℓ : 
   have hτ3 : tauAut σ ^ 3 = 1 := triOdd_tauAut_pow_three σ hσ3
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
     odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf X hX σ hσ
-  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := nf1_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := conj_injective_of_center_bot hZ
   obtain ⟨x, hx3, hx1, _g, _e, -, -, -, hEeq⟩ :=
     triOdd_plane_shape σ hℓ hℓ2 hf hX hσ E hE hcard hout
   have hcx : MulAut.conj x ∈ E := by rw [hEeq]; exact Subgroup.subset_closure (by simp)
   have hτx : tauAut σ x = x := by
     have h1 := hcomm _ hcx
-    have h2 := aut_conj_conj (tauAut σ) x
+    have h2 := Fischer.mul_conj_mul_inv (tauAut σ) x
     apply hinj
     rw [← h2, ← h1, mul_inv_cancel_right]
   obtain ⟨y, hyG, hy⟩ :=
@@ -566,7 +571,7 @@ theorem uniPlaneClosure_eq_top_of_central_tau_inputs2311t {ℓ f : ℕ} (hℓ : 
   have hcx' : MulAut.conj x' ∈ E' := by
     refine ⟨MulAut.conj x, hcx, ?_⟩
     show (MulAut.congr ψ) (MulAut.conj x) = MulAut.conj x'
-    rw [congr_apply_eq, aut_conj_conj, hψ, MulAut.conj_apply]
+    rw [mulAut_congr_eq, Fischer.mul_conj_mul_inv, hψ, MulAut.conj_apply]
   have hx'3 : x' ^ 3 = 1 := by rw [hx', conj_pow, hx3]; group
   have hx'1 : x' ≠ 1 := by
     intro h
@@ -601,7 +606,7 @@ theorem uniPlaneClosure_eq_top_of_central_tau_inputs2311t {ℓ f : ℕ} (hℓ : 
     rintro s ⟨e₁, he₁, he₁1, hs, n, hn⟩
     have hcx'3 : MulAut.conj x' ^ 3 = 1 := by rw [← map_pow, hx'3, map_one]
     have hτc : tauAut σ * MulAut.conj x' = MulAut.conj x' * tauAut σ := by
-      have h2 := aut_conj_conj (tauAut σ) x'
+      have h2 := Fischer.mul_conj_mul_inv (tauAut σ) x'
       rw [hτx'] at h2
       exact mul_inv_eq_iff_eq_mul.1 h2
     have hτc' : Commute (tauAut σ) (MulAut.conj x') := hτc

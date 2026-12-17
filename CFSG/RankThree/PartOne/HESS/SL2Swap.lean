@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.N143.JSL2
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -9,14 +11,6 @@ namespace CFSG.RankThree.PartOne.HESS
 
 open Polynomial
 open CFSG.RankThree.PartOne.N143
-
-theorem odd_of_two_pow_mod_three {f : ℕ} (h : 2 ^ f % 3 = 2) : Odd f := by
-  rcases Nat.even_or_odd f with ⟨m, rfl⟩ | ho
-  · exfalso
-    have h4 : 2 ^ (m + m) = 4 ^ m := by rw [← two_mul, pow_mul]; norm_num
-    rw [h4, Nat.pow_mod] at h
-    norm_num at h
-  · exact ho
 
 theorem no_neg_pow_two_cube {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hdvd : p ∣ 2 ^ f - 1)
     (hodd : 2 ^ f % 3 = 2) {n k : ℕ} (hn : n ^ 3 % p = 1) (hk : (n + 2 ^ k) % p = 0) : False := by

@@ -12,8 +12,6 @@ open CFSG.Quasithin.H.Mathieu CFSG.QuasithinUnique.Setup.X1
 
 variable {n : Nat}
 
-theorem val_inj {x y : Msk n} (h : x.val = y.val) : x = y := Msk.ext' h
-
 theorem map_subprods (l : List (Msk n)) : (subprods l).map Msk.val = subX (l.map Msk.val) := by
   induction l with
   | nil => rfl
@@ -30,13 +28,13 @@ theorem idxOf_map_val (R : List (Msk n)) (x : Msk n) :
     by_cases h : a = x
     · subst h
       simp
-    · have h' : a.val ≠ x.val := fun e => h (val_inj e)
+    · have h' : a.val ≠ x.val := fun e => h (Msk.ext' e)
       simp [h, h', ih]
 
 theorem mem_subprods_val {l : List (Msk n)} {x : Msk n} :
     x ∈ subprods l ↔ x.val ∈ subX (l.map Msk.val) := by
   rw [← map_subprods, List.mem_map]
-  exact ⟨fun h => ⟨x, h, rfl⟩, fun ⟨y, hy, e⟩ => val_inj e ▸ hy⟩
+  exact ⟨fun h => ⟨x, h, rfl⟩, fun ⟨y, hy, e⟩ => Msk.ext' e ▸ hy⟩
 
 theorem map_greedyExt (R l : List (Msk n)) :
     (greedyExt R l).map Msk.val = gExtX (R.map Msk.val) (l.map Msk.val) := by
@@ -60,7 +58,7 @@ theorem map_greedyExt (R l : List (Msk n)) :
     simp only [Function.comp_apply]
     have h1 : decide (s = 1) = (s.val == 0) := by
       rw [Bool.eq_iff_iff, decide_eq_true_iff, beq_iff_eq]
-      exact ⟨fun h => h ▸ rfl, fun h => val_inj h⟩
+      exact ⟨fun h => h ▸ rfl, fun h => Msk.ext' h⟩
     rw [h1, pos, pos, ← idxOf_map_val R x, ← idxOf_map_val R (x * s)]
     rfl
 

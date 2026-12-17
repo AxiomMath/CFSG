@@ -108,7 +108,7 @@ theorem pCore_eq_barM_of_sup_eq {X : Subgroup G} (hXM : X ≤ M)
       Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)]
   rw [← h1, ← h]
   unfold barM at hQ ⊢
-  rw [Subgroup.subgroupOf_sup hXM (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 M),
+  rw [Subgroup.subgroupOf_sup hXM (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M),
     Subgroup.map_sup, hQ, sup_bot_eq]
 
 theorem pairData_pCorePreimage_facts (hFi : KFactSPLNotFi22) (hUP : KFactUPrimeSmall)

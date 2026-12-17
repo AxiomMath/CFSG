@@ -8,6 +8,7 @@ public import CFSG.Sporadic.Bridge.BBound
 public import CFSG.Monster.GMS.BabyTwoAAutBridge
 public import CFSG.Monster.B.TwoA.Amalgam.DerivedCoverMain
 public import CFSG.Monster.Existence.MilestoneInputs
+import CFSG.Shared.Certificates.Kernel.B433Alt.Bound
 
 public section
 

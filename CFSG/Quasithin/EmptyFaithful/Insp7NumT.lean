@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Insp7Final3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_3
 
 public section
 
@@ -40,7 +42,7 @@ theorem card_centralizer_dvd {L Gc : Type} [Group L] [Finite L] [Group Gc] [Fini
     rw [h1]
     exact h2.trans (h3 ▸ h4.trans (h5 ▸ dvd_rfl))
   have hinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, qtwoDB40_ker_conj, hZ]
   let e1 : L ≃* (MulAut.conj : L →* MulAut L).range := MonoidHom.ofInjective hinj
   let ρB : B →* (MulAut.conj : L →* MulAut L).range :=
     (ρ.comp B.subtype).codRestrict _ (fun b => b.2.1)
@@ -67,22 +69,6 @@ theorem card_centralizer_dvd {L Gc : Type} [Group L] [Finite L] [Group Gc] [Fini
   rw [hCB]
   exact Nat.mul_dvd_mul hBdvd hrel
 
-theorem card_outer_le {L : Type} [Group L] [Finite L] (hZ : Subgroup.center L = ⊥) {k : ℕ}
-    (h : Nat.card (MulAut L) ≤ k * Nat.card L) : Nat.card (Outer L) ≤ k := by
-  have h1 := Subgroup.card_mul_index (Inn L)
-  have h2 : Nat.card (Inn L) = Nat.card L := by
-    unfold CFSG.ComponentClassification.OuterAutomorphisms.inner
-    rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange (MulAut.conj : L →* MulAut L)).toEquiv |>.symm,
-      ker_conj_eq_center, hZ]
-    exact Nat.card_congr (QuotientGroup.quotientBot (G := L)).toEquiv
-  have h3 : (Inn L).index = Nat.card (Outer L) := rfl
-  rw [h2, h3] at h1
-  have h4 : Nat.card L * Nat.card (Outer L) ≤ Nat.card L * k :=
-    calc Nat.card L * Nat.card (Outer L) = Nat.card (MulAut L) := h1
-      _ ≤ k * Nat.card L := h
-      _ = Nat.card L * k := mul_comm _ _
-  exact Nat.le_of_mul_le_mul_left h4 Nat.card_pos
-
 theorem numFactAt_of_centralizer {F : ∀ (L : Type) [Group L], Prop} {k : ℕ} (S : Finset ℕ)
     (hS : ∀ c ∈ S, ∀ o ∈ Finset.Icc 1 k, ¬ 9 ∣ c * o)
     (hF : ∀ (L : Type) [Group L] [Finite L], CFSG.IsQuasisimple L → F L →
@@ -94,7 +80,7 @@ theorem numFactAt_of_centralizer {F : ∀ (L : Type) [Group L], Prop} {k : ℕ} 
   obtain ⟨hZ, hA, hcz⟩ := hF L hq hFL
   have hz1 : z ≠ 1 := fun h => hzc (h ▸ Subgroup.one_mem _)
   have hdvd := card_centralizer_dvd hZ ρ hρ hinn z ž hž
-  have hout := card_outer_le hZ hA
+  have hout := S143.InspW2.card_outer_le_of_card_aut hZ hA
   have h9 : 9 ∣ Nat.card (Subgroup.centralizer ({ž} : Set Gc)) := ⟨Nat.card Ŝ, hC9⟩
   exact hS _ (hcz z hz2 hz1) (Nat.card (Outer L)) (Finset.mem_Icc.mpr ⟨Nat.card_pos, hout⟩)
     (h9.trans hdvd)
@@ -116,7 +102,7 @@ theorem numFactAt_of_model {X : Type} [Group X] [Finite X] (hZ : Subgroup.center
     have hord : orderOf (e z) = 2 := orderOf_eq_prime (by rwa [sq]) hz1'
     have hcard : Nat.card (Subgroup.centralizer ({z} : Set L)) =
         Nat.card (Subgroup.centralizer ({e z} : Set X)) := by
-      rw [← map_centralizer_singleton_mulEquiv e z]
+      rw [← map_centralizer_singleton_eq e z]
       exact Nat.card_congr (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).toEquiv
     rw [hcard]
     exact hc (e z) hord

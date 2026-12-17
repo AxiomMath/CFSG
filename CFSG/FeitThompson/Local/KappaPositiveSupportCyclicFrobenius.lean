@@ -156,7 +156,7 @@ theorem FTS_kappa_positive_support_forces_cyclic_frobenius
   obtain ⟨hnil, -, -, -⟩ := h₅ G hamb r N K U _ Nstar R M hpartner
   have hτM : tauTwoPrimes M = ∅ := by
     by_contra hne
-    obtain ⟨-, -, hτN, -⟩ := h₇ G hG8 N K U _ Nstar R M r hsetup (Set.nonempty_iff_ne_empty.2 hne)
+    obtain ⟨-, -, hτN, -⟩ := h₇ G hG8 N K U _ Nstar R M r hsetup (Set.ne_empty_iff_nonempty.1 hne)
     rw [hτN] at hrmem
     exact absurd hrmem.1 (Set.notMem_empty r)
   obtain ⟨hcore, ⟨E₀, hE₀M, hE₀bot, hsd₀, hfpf₀⟩, hfpf⟩ :=

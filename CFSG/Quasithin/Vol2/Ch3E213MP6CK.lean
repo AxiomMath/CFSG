@@ -61,7 +61,7 @@ theorem exists_sp4Member_of_transv
     rintro rfl
     apply hx1
     apply Subtype.ext
-    exact CFSG.QuasithinUnique.Setup.X7b.uElt_zero_eq_one
+    exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
   obtain ⟨-, -, h, j, -, -, -, -, hsw⟩ := D.swap
   have h1 : (MulAut.conj h * minorAut k ^ j) (uElt 0 0 t 0) ∈
       coordIn D.θ V ⊓ rootShort k := by
@@ -73,7 +73,7 @@ theorem exists_sp4Member_of_transv
     have h2 : (MulAut.conj h * minorAut k ^ j) (uElt 0 0 t 0) =
         (MulAut.conj h * minorAut k ^ j) 1 := by
       rw [hb, map_one]
-      exact CFSG.QuasithinUnique.Setup.X7b.uElt_zero_eq_one
+      exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
     exact ht (uElt_long_eq_one ((MulAut.conj h * minorAut k ^ j).injective h2))
   have hsb : uElt 0 b 0 0 ∈ coordIn D.θ V := hb ▸ h1.1
   have hsp : SpansCenter (coordIn D.θ V) := by

@@ -37,7 +37,7 @@ theorem exists_fun_of_mem_Vsub (R : RGD2 6 H r₁ r₂ U root) {i j : ℤ} (hi :
   have h : z ∈ chainProd root (intList i j) := by
     have : z ∈ ((Vsub root i j : Subgroup G) : Set G) := hz
     rwa [Vsub_carrier R hi hj] at this
-  exact exists_fun_of_mem_chainProd root _ (nodup_intList _ _) _ h
+  exact exists_fun_of_mem_chainProd root _ (BNPair.intList_nodup _ _) _ h
 
 theorem prod_mem_Vsub (R : RGD2 6 H r₁ r₂ U root) {i j : ℤ} (hi : 1 ≤ i) (hj : j ≤ 6) {f : ℤ → G}
     (hf : ∀ k ∈ intList i j, f k ∈ root k) : ((intList i j).map f).prod ∈ Vsub root i j := by

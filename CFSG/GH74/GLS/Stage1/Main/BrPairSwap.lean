@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx65
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,24 +18,6 @@ section SwapAbstract
 
 variable {Γ : Type*} [Group Γ]
 
-theorem isComponent_map_subtype_of_normal {W : Subgroup Γ} (hW : W.Normal) {H : Subgroup ↥W}
-    (hH : IsComponent H) : IsComponent (H.map W.subtype) := by
-  refine ⟨?_, ?_⟩
-  · exact (isQuasisimple_congr (H.equivMapOfInjective W.subtype W.subtype_injective)).1 hH.1
-  · have hle : H.map W.subtype ≤ W := Subgroup.map_subtype_le H
-    refine Subgroup.IsSubnormal.trans hle ?_ hW.isSubnormal
-    have : (H.map W.subtype).subgroupOf W = H :=
-      Subgroup.comap_map_eq_self_of_injective W.subtype_injective H
-    rw [this]
-    exact hH.2
-
-theorem map_conj_equiv {Y : Type*} [Group Y] (Ψ : Γ ≃* Y) (H : Subgroup Γ) (g : Γ) :
-    (H.map (MulAut.conj g).toMonoidHom).map Ψ.toMonoidHom =
-      (H.map Ψ.toMonoidHom).map (MulAut.conj (Ψ g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem swap_of_comps {W : Subgroup Γ}
     (hWc : ∀ H : Subgroup ↥W, IsComponent H → IsComponent (H.map W.subtype)) {A₁ A₂ : Subgroup Γ}
     (hcomps : {K : Subgroup Γ | IsComponent K} = {A₁, A₂})
@@ -46,8 +29,8 @@ theorem swap_of_comps {W : Subgroup Γ}
   set w : ↥W := Ψ.symm u with hw
   set F₁ : Subgroup Γ := (E₁.map Ψ.symm.toMonoidHom).map W.subtype with hF₁
   set F₂ : Subgroup Γ := (E₂.map Ψ.symm.toMonoidHom).map W.subtype with hF₂
-  have hc₁ : IsComponent F₁ := hWc _ (isComponent_map_of_isComponent Ψ.symm hE₁)
-  have hc₂ : IsComponent F₂ := hWc _ (isComponent_map_of_isComponent Ψ.symm hE₂)
+  have hc₁ : IsComponent F₁ := hWc _ (LocalCores.isComponent_map_mulEquiv Ψ.symm hE₁)
+  have hc₂ : IsComponent F₂ := hWc _ (LocalCores.isComponent_map_mulEquiv Ψ.symm hE₂)
   have hF₁m : F₁ ∈ ({A₁, A₂} : Set (Subgroup Γ)) := by rw [← hcomps]; exact hc₁
   have hF₂m : F₂ ∈ ({A₁, A₂} : Set (Subgroup Γ)) := by rw [← hcomps]; exact hc₂
   have hFne : F₁ ≠ F₂ := by
@@ -60,7 +43,7 @@ theorem swap_of_comps {W : Subgroup Γ}
       ((H.map (MulAut.conj u).toMonoidHom).map Ψ.symm.toMonoidHom).map W.subtype =
         ((H.map Ψ.symm.toMonoidHom).map W.subtype).map (MulAut.conj (w : Γ)).toMonoidHom := by
     intro H
-    rw [map_conj_equiv Ψ.symm H u, Subgroup.map_map, Subgroup.map_map, Subgroup.map_map]
+    rw [map_conj_map_mulEquiv Ψ.symm H u, Subgroup.map_map, Subgroup.map_map, Subgroup.map_map]
     ext x
     simp [MulAut.conj_apply, hw]
   have hF₁₂ : F₁.map (MulAut.conj (w : Γ)).toMonoidHom = F₂ := by
@@ -77,15 +60,6 @@ theorem swap_of_comps {W : Subgroup Γ}
 end SwapAbstract
 
 section SwapCompat
-
-theorem map_conj_inv_eq_of_map_conj {Γ : Type*} [Group Γ] {A B : Subgroup Γ} {g : Γ}
-    (h : A.map (MulAut.conj g).toMonoidHom = B) : B.map (MulAut.conj g⁻¹).toMonoidHom = A := by
-  rw [← h, Subgroup.map_map]
-  have : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id Γ := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.id_apply]
-    group
-  rw [this, Subgroup.map_id]
 
 variable {G : Type} [Group G]
 
@@ -123,8 +97,8 @@ theorem exists_swap_of_compat {z : G} {S K₁ K₂ : Subgroup G}
   obtain ⟨h₁, h₂⟩ := swap_of_comps hWn hcomps Ψ hE₁ hE₂ hne u hu₁ hu₂
   rw [hΨ] at h₁ h₂
   refine ⟨(s : G), hsS, hXC s.2, ?_, ?_⟩
-  · exact map_conj_inv_eq_of_map_conj h₂
-  · exact map_conj_inv_eq_of_map_conj h₁
+  · exact map_conj_inv_eq h₂
+  · exact map_conj_inv_eq h₁
 
 end SwapCompat
 

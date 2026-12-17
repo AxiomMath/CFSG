@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8LeviEnnModel
 public import CFSG.LocalAnalysis.StandardType.GGTBTorE8Split
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,7 +43,7 @@ private theorem exists_conj_torusPow_range
     MonoidHom.ext fun _ => rfl
   rw [hcomp, hhom, ← Subgroup.map_map, hA, Subgroup.map_map, ← hg, Subgroup.map_map]
   exact congrArg (fun h => E.map h)
-    (MonoidHom.ext fun x => congr_conj (MulAut.conj g) x)
+    (MonoidHom.ext fun x => congr_conj' (MulAut.conj g) x)
 
 private theorem largeEvenLabelAll_torusLift_e8Split
     {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpn : p ∣ 2 ^ n - 1) :
@@ -202,13 +203,13 @@ theorem e8Split_frame
   have hC : Tag.E8.cartan = (CartanMatrix.E 8) := cartanE_eq 8
   have hM : CFSG.LieType.RootSystem.coxeterMatrix
       (CFSG.LieType.Chevalley.isFiniteType_cartan .E8) = CoxeterMatrix.E₈ :=
-    FrameRoute.coxeterE8_eq.symm
+    pnx_hmat_E8.symm
   have hBC : CFSG.RankThree.PartOne.KE.cartanInvE8 * Tag.E8.cartan = 1 :=
     CFSG.RankThree.PartOne.KE.cartanInvE8_mul
   have hCB : Tag.E8.cartan * CFSG.RankThree.PartOne.KE.cartanInvE8 = 1 :=
     (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl (Fin Tag.E8.rank))).mp hBC
   have hCsymm : (Tag.E8.cartan).IsSymm := hC.symm ▸ CartanMatrix.E_isSymm 8
-  obtain ⟨l⟩ := E8SplitTorus.exists_rootValue_equiv (K := K)
+  obtain ⟨l⟩ := exists_unitValue_equiv (K := K)
   let φ := E8SplitTorus.coordHom (K := K)
   let E := TableBExc.torusPow .E8 K p
   have hnformula : ∀ k (a : Fin Tag.E8.rank → Kˣ),

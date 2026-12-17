@@ -132,7 +132,7 @@ private theorem levi218_G2_model {n : ℕ} (hn : 3 ≤ n) (hK : Nat.card K = 2 ^
       (by rw [← Nat.card_eq_fintype_card]; exact hK)
       (MonoidHom.ofInjective g2Levi_injective).symm
   · rw [← Nat.card_congr (MonoidHom.ofInjective (g2Levi_injective (K := K))).toEquiv,
-      CFSG.GH74.Generic.BProg.B3.S1IdentSl2.card_sl2, hK]
+      card_specialLinearGroup_two, hK]
     refine dvd_mul_of_dvd_right (hpq.trans ⟨2 ^ n - 1, ?_⟩) _
     have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
     zify [h1, Nat.one_le_pow 2 (2 ^ n) (by omega)]

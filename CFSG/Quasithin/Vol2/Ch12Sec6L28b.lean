@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L28a
 public import CFSG.Quasithin.Vol2.Ch12Sec6Final
 public import CFSG.Quasithin.Vol2.Ch12Sec6L24b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -194,9 +195,6 @@ theorem psiP_frame (π : Perm (Fin 8)) (a : ↥A) :
   simp only [MulEquiv.trans_apply, dActEquiv, MulEquiv.coe_mk, Equiv.coe_fn_mk]
   rw [h, dAct_mul, dAct_mul, dAct_inv_dAct]
 
-theorem finite_mulAut [Finite W] : Finite (MulAut W) :=
-  Finite.of_injective (fun a : MulAut W => (a : W → W)) fun _ _ h => MulEquiv.ext (congrFun h)
-
 section Core
 
 variable {B : Subgroup (MulAut W)}
@@ -235,7 +233,7 @@ theorem isPGroup_of_elemAbelian2 [Finite W] (hab : IsElemAbelian2 B) : IsPGroup 
 
 theorem mQuot_lt_of_relIndex_le [Finite W] (hab : IsElemAbelian2 B) {B' : Subgroup (MulAut W)}
     {k : ℕ} (h : B'.relIndex B ≤ 2 ^ (k - 1)) (hk : 0 < k) : E3.mQuot B B' < k := by
-  have : Finite (MulAut W) := finite_mulAut
+  have : Finite (MulAut W) := finite_mulAut_z
   have h2 := E3.relIndex_eq_two_pow (isPGroup_of_elemAbelian2 hab) B'
   rw [h2] at h
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h
@@ -291,7 +289,7 @@ theorem core_two [Finite W] (hBA : B ≤ A) (hne : B ≠ ⊥)
   refine ⟨by rw [← card_img e hA hBA]; exact h8, pre e hA D, pre_le e hA hDB, ?_, ?_⟩
   · rw [← relIndex_img e hA hBA (pre_le e hA hDB), img_pre e hA hDB]
     exact hD8
-  · have : Finite (MulAut W) := finite_mulAut
+  · have : Finite (MulAut W) := finite_mulAut_z
     have : Finite (Subgroup (MulAut W)) :=
       Finite.of_injective (fun H : Subgroup (MulAut W) => (H : Set (MulAut W)))
         SetLike.coe_injective
@@ -353,7 +351,7 @@ theorem mvbar_act (F : Frame126 T L V) (hH : Hyp126 G T L V)
     ∀ a ∈ hH.hyp.MVbar, ∃ σ : Perm (Fin 8), ∀ w,
       betaEquiv F hZ (a w) = dAct σ (betaEquiv F hZ w) := by
   intro a ha
-  obtain ⟨x, hx, hxM, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨x, hx, hxM, rfl⟩ := FLc.mem_autOn_iff.mp ha
   obtain ⟨σ, hσ⟩ := S126N.exists_actsAs F hH hxM.1 hx
   exact ⟨σ, fun w => hσ w _ rfl⟩
 

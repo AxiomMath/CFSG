@@ -46,7 +46,7 @@ theorem ggSpNbr_J_facts (hlift : GGSpLiftInput) (hMp : GGInnerDiagMpInput)
   let ψ : StatedSp m (GaloisField 2 f) →* G := φ.comp (spLeviBlock m (GaloisField 2 f))
   have hψinj : Function.Injective ψ := hφinj.comp spLeviBlock_injective
   have hψrange : ψ.range = J := hφlevi
-  refine ⟨hcfg.x_facts.1, hxp, ggNbr_x_not_mem_centralizer hK', hJK, hJx, hsub, ?_, ?_⟩
+  refine ⟨hcfg.x_facts.1, hxp, not_mem_centralizer_of_nbr hK', hJK, hJx, hsub, ?_, ?_⟩
   · have hcent := center_range_statedSp_eq_bot ψ hψinj
     rwa [hψrange] at hcent
   · exact ⟨ψ, hψinj, hψrange⟩

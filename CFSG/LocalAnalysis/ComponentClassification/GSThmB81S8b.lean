@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S8
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Frontier
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -44,7 +47,7 @@ theorem not_A8 (I : In81) (h8 : GS81Step8Input) {v : H} (hst : d.Stage7 v) :
       d.sigma_mul_self
   have htnot : t ∉ zpowers (h.a * d.sigma) := by
     intro htz
-    rcases eq_one_or_of_mem_zpowers_of_mul_self haσ2 htz with h1 | h1
+    rcases mem_zpowers_involution haσ2 htz with h1 | h1
     · exact ht1 h1
     · apply d.sigma_not_mem_P I.cf1 I.cf2 F
       have := mul_mem (inv_mem h.toHyp52.a_mem_P) (h1 ▸ htP)
@@ -60,7 +63,7 @@ theorem not_A8 (I : In81) (h8 : GS81Step8Input) {v : H} (hst : d.Stage7 v) :
     apply hst.not_b_bz (c * c'⁻¹ * k⁻¹)
     rw [show (c * c'⁻¹ * k⁻¹)⁻¹ * d.b * (c * c'⁻¹ * k⁻¹) =
         k * (c' * (c⁻¹ * d.b * c) * c'⁻¹) * k⁻¹ by group, hc, ← hc',
-      Eight.mul_conj_inv_cancel c' d.sigma, d.k_sigma hk hkz]
+      mul_conj_inv_cancel c' d.sigma, d.k_sigma hk hkz]
 
 end Data
 

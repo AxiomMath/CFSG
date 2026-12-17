@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Row
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,7 +53,7 @@ private theorem phiC_piL (p : ℕ) (L : Subgroup G) (γ : ↥(Subgroup.normalize
 
 private theorem mem_core_of_piL_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G}
     {w : ↥L} {k : ℕ} (hk : w ^ 2 ^ k = 1) (hφ : piL p L w = 1) : w ∈ GLAPPrimeCore p ↥L := by
-  have hZp : IsPGroup p (Subgroup.center (PQuot p L)) := I2611.isPGroup_center_pQuot' hp L
+  have hZp : IsPGroup p (Subgroup.center (PQuot p L)) := l227_isPGroup_center_pQuot hp L
   have hcop2 : Nat.Coprime (2 : ℕ) p := (Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2)
   have hcZ : (QuotientGroup.mk w : PQuot p L) ∈ Subgroup.center (PQuot p L) :=
     (QuotientGroup.eq_one_iff _).1 hφ
@@ -65,21 +66,6 @@ private theorem mem_core_of_piL_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
       (Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hk') (Nat.Coprime.pow k j hcop2))
       (orderOf_dvd_of_pow_eq_one hj')
   exact (QuotientGroup.eq_one_iff _).1 (orderOf_eq_one_iff.1 h3)
-
-private theorem conj_injective_of_center {S : Type} [Group S] (hcen : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro a b hab
-  have hc : a⁻¹ * b ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut S => φ g) hab
-    simp only [MulAut.conj_apply] at h
-    calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h]
-      _ = a⁻¹ * b * g := by group
-  rw [hcen, Subgroup.mem_bot] at hc
-  calc a = a * (a⁻¹ * b) := by rw [hc, mul_one]
-    _ = b := by group
 
 theorem exists_twist_pSimple (hOut : SporadicOuterLeTwo) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {X B L : Subgroup G} {x : G} (hB : IsElemAbelian p B) (hxB : x ∈ B) (hx1 : x ≠ 1)
@@ -94,9 +80,9 @@ theorem exists_twist_pSimple (hOut : SporadicOuterLeTwo) {p : ℕ} (hp : p.Prime
   have : Fact p.Prime := ⟨hp⟩
   have hq : CFSG.Open.IsQuasisimple (PQuot p L) := isQuasisimple_pQuot_of_glaPComponent hp hL
   have : IsSimpleGroup (PSimple p L) := hq.2
-  have hcen : Subgroup.center (PSimple p L) = ⊥ := center_eq_bot_of_isSimpleGroup
+  have hcen : Subgroup.center (PSimple p L) = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
     (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq)
-  have hinj := conj_injective_of_center hcen
+  have hinj := conj_inj_of_center_bot hcen
   set f : ↥B →* MulAut (PSimple p L) := (L62.phiC p L).comp (Subgroup.inclusion hBN) with hf
   have hfB : ∀ b : ↥B, ∃ s : PSimple p L, f b = MulAut.conj s := fun b =>
     exists_phiC_eq_conj hOut hp hp2 hL hsp _ (Subtype.ext (by simp [hB.2 b.1 b.2]))
@@ -129,7 +115,7 @@ theorem exists_twist_pSimple (hOut : SporadicOuterLeTwo) {p : ℕ} (hp : p.Prime
     intro a ha c hc
     obtain ⟨b, hb⟩ := hmemE a ha
     obtain ⟨d, hd⟩ := hmemE c hc
-    have hbd : b * d = d * b := Subtype.ext (isElemAbelian_commute hB b.2 d.2)
+    have hbd : b * d = d * b := Subtype.ext (RankThreeUC.S15.tiPair_comm hB b.2 d.2)
     apply hinj
     rw [map_mul, map_mul, ← hb, ← hd, ← map_mul, ← map_mul, hbd]
   have hEab : IsElemAbelian p E := by

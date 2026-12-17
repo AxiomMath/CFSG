@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328
 public import CFSG.Quasithin.Vol2.Ch3Sec3A6Act
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -145,12 +146,12 @@ theorem closure_ab : Subgroup.closure ({aL, bL} : Set Γ) = ⊤ := by
   rw [eq_top_iff, ← alternatingGroup.closure_isThreeCycles_eq_top, Subgroup.closure_le]
   intro g hg
   have hg3 : (g : Equiv.Perm (Fin 6)).IsThreeCycle := hg
-  obtain ⟨x, hx⟩ : (g : Equiv.Perm (Fin 6)).support.Nonempty := by
-    rw [← Finset.card_pos, hg3.card_support]
+  obtain ⟨x, hx⟩ : (g : Equiv.Perm (Fin 6)).supportFinset.Nonempty := by
+    rw [← Finset.card_pos, hg3.card_supportFinset]
     norm_num
-  have hxg := hg3.eq_swap_mul_swap_iff_mem_support.mpr hx
+  have hxg := hg3.eq_swap_mul_swap_iff_mem_supportFinset.mpr hx
   set p : Equiv.Perm (Fin 6) := (g : Equiv.Perm (Fin 6)) with hp
-  have h1 : p x ≠ x := Equiv.Perm.mem_support.mp hx
+  have h1 : p x ≠ x := Equiv.Perm.mem_supportFinset_iff.mp hx
   have h2 : p (p x) ≠ p x := fun h => h1 (p.injective h)
   have h3 : p (p x) ≠ x := by
     intro h
@@ -323,10 +324,6 @@ theorem constWeight_le_ker :
 theorem eps_mk (x : ↥(evenWeight 6)) :
     eps (QuotientAddGroup.mk x) = crd (x : Fin 6 → ZMod 2) := rfl
 
-theorem sum_eq_zero_of_mem (x : ↥(evenWeight 6)) : ∑ i, (x : Fin 6 → ZMod 2) i = 0 := by
-  have := x.2
-  simpa [evenWeight] using this
-
 theorem sec_mem (v : Vec4) : sec v ∈ evenWeight 6 := by
   simp only [evenWeight, AddMonoidHom.mem_ker, AddMonoidHom.mk'_apply]
   exact sum_sec v
@@ -403,35 +400,6 @@ namespace A6Block
 
 variable {G : Type} [Group G]
 
-theorem relIndex_le_two_of {H Q : Subgroup G}
-    (h : ∀ x ∈ Q, ∀ y ∈ Q, x ∉ H → y ∉ H → x⁻¹ * y ∈ H) : H.relIndex Q ≤ 2 := by
-  rw [Subgroup.relIndex, Subgroup.index]
-  let f : ↥Q ⧸ H.subgroupOf Q → Prop :=
-    Quotient.lift (s := QuotientGroup.leftRel (H.subgroupOf Q)) (fun q : ↥Q => (q : G) ∈ H) (by
-      intro a b hab
-      have hab' : (a : G)⁻¹ * b ∈ H := by
-        have := QuotientGroup.leftRel_apply.mp hab
-        rwa [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] at this
-      apply propext
-      constructor
-      · intro ha
-        have := H.mul_mem ha hab'
-        rwa [mul_inv_cancel_left] at this
-      · intro hb
-        have := H.mul_mem hb (H.inv_mem hab')
-        rwa [mul_inv_rev, inv_inv, mul_inv_cancel_left] at this)
-  have hf : Function.Injective f := by
-    intro x y hxy
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-    have hab : (a : G) ∈ H ↔ (b : G) ∈ H := Iff.of_eq hxy
-    rw [QuotientGroup.eq, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-    by_cases ha : (a : G) ∈ H
-    · exact H.mul_mem (H.inv_mem ha) (hab.mp ha)
-    · exact h a a.2 b b.2 ha fun hb => ha (hab.mpr hb)
-  calc Nat.card (↥Q ⧸ H.subgroupOf Q) ≤ Nat.card Prop := Nat.card_le_card_of_injective f hf
-    _ = 2 := by rw [Nat.card_eq_fintype_card, Fintype.card_prop]
-
 theorem card_blockU_of_blockZ_eq_bot {L : Subgroup G} (hA : IsAltBlockType L 6)
     (hZ : blockZ L = ⊥) : Nat.card ↥(blockU L) = 16 := by
   obtain ⟨-, α, -, -, β, hβs, hβk, -⟩ := hA
@@ -447,7 +415,7 @@ theorem relIndex_le_two {L Q : Subgroup G} (hA : IsAltBlockType L 6)
     (hOQ : pCoreOf 2 L ≤ Q) :
     (blockU L ⊔ Q ⊓ Subgroup.centralizer (L : Set G)).relIndex Q ≤ 2 := by
   obtain ⟨hL, α, hαs, hαk, β, hβs, hβk, hβe⟩ := hA
-  have hUQ : blockU L ≤ Q := (C1.blockU_le_blockQ hL).trans hOQ
+  have hUQ : blockU L ≤ Q := (Ch4.G2Ru.blockU_le_blockQ hL).trans hOQ
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) := fun x hx =>
     C1.mem_normalizer_blockU (Subgroup.le_normalizer hx)
   have hQUn : Q ≤ Subgroup.normalizer (blockU L : Set G) := fun x hx =>
@@ -591,3 +559,19 @@ theorem relIndex_le_two {L Q : Subgroup G} (hA : IsAltBlockType L 6)
 end A6Block
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.CGT.Foote82.BASMaxAlt
+open CFSG.QuasithinUnique
+open Equiv
+open Equiv.Perm
+open scoped Pointwise
+
+open CFSG.Quasithin.H13 in
+public theorem _root_.CFSG.Quasithin.H13.A6Coc.heartAct_mul_aux (σ τ : Perm (Fin 6)) (y : CFSG.Quasithin.AltHeart 6) :
+    heartAct 6 (σ * τ) y = heartAct 6 σ (heartAct 6 τ y) := by
+  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
+  rfl
+
+end CFSG.CGT.Foote82.BASMaxAlt

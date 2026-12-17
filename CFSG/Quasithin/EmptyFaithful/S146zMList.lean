@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zMComp
 public import CFSG.Quasithin.EmptyFaithful.S146zMListCl
 public import CFSG.Quasithin.EmptyFaithful.S146zMListSp
 public import CFSG.Quasithin.EmptyFaithful.S146zMListEx
+import CFSG.Shared.Sporadic.J4
 
 public section
 
@@ -32,6 +33,6 @@ theorem sqtkList3Dvd_proved :
   · exact absurd (three_dvd_card_tits_model hT) h3
   · exact absurd (three_dvd_card_psl_model hm) h3
   · rw [Nat.card_congr e.toEquiv] at h3
-    exact absurd (three_dvd_card_sporadic hs) h3
+    exact absurd (H13.three_dvd_card_carrier hs) h3
 
 end CFSG.Quasithin

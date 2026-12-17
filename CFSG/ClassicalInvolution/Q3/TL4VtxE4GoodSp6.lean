@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Good
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Sp6B
 public import Certificates.Certificate55109
+import Certificates.Kernel.LocalComp.Sp6J.Facts
 
 public section
 
@@ -26,7 +27,7 @@ theorem ngWit_mem {y : Equiv.Perm (Fin 36)} (hy : y ∈ ngWit ()) :
 
 theorem validT : ValidSchreier sp6CentQ2 :=
   (cover_of_centCheck (by rw [sp6CentQ2, certificate_originalSubgroup])
-    exists_word_of_mem_map sp6_cent_check₂).1
+    exists_word_of_mem_map CertificateChecks.KernelLC.Sp6J.cent2).1
 
 
 theorem cent_eq : centralizerIn co3X36 sp6Rep2 = sp6CentQ2.originalSubgroup := by

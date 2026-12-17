@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -51,42 +52,11 @@ theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {x : G} (hx : x ∈ norma
     H.map (MulAut.conj x).toMonoidHom = H :=
   mem_normalizer_iff_map_conj_eq.mp hx
 
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {x : G}
-    (h : H.map (MulAut.conj x).toMonoidHom = H) : x ∈ normalizer (H : Set G) :=
-  mem_normalizer_iff_map_conj_eq.mpr h
-
-theorem mem_normalizer_commutator {H K : Subgroup G} {x : G} (hH : x ∈ normalizer (H : Set G))
-    (hK : x ∈ normalizer (K : Set G)) : x ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hH, map_conj_eq_of_mem_normalizer hK]
-
-theorem mem_normalizer_sup {H K : Subgroup G} {x : G} (hH : x ∈ normalizer (H : Set G))
-    (hK : x ∈ normalizer (K : Set G)) : x ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hH, map_conj_eq_of_mem_normalizer hK]
-
-theorem mem_normalizer_inf {H K : Subgroup G} {x : G} (hH : x ∈ normalizer (H : Set G))
-    (hK : x ∈ normalizer (K : Set G)) : x ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj x).injective, map_conj_eq_of_mem_normalizer hH,
-    map_conj_eq_of_mem_normalizer hK]
-
 abbrev cen (b : G) : Subgroup G := centralizer ({b} : Set G)
 
 section Elementary
 
 variable {B A : Subgroup G}
-
-theorem comm_of_sq_eq_one (hB2 : ∀ b ∈ B, b ^ 2 = 1) {x y : G} (hx : x ∈ B) (hy : y ∈ B) :
-    x * y = y * x := by
-  have hx2 : x * x = 1 := by simpa [sq] using hB2 x hx
-  have hy2 : y * y = 1 := by simpa [sq] using hB2 y hy
-  have hxy2 : x * y * (x * y) = 1 := by simpa [sq] using hB2 _ (B.mul_mem hx hy)
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-  have h : x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy2).symm
-  rw [mul_inv_rev, hxi, hyi] at h
-  exact h
 
 theorem mem_cen_of_mem (hB2 : ∀ b ∈ B, b ^ 2 = 1) {b x : G} (hb : b ∈ B) (hx : x ∈ B) :
     x ∈ cen b := by
@@ -94,11 +64,7 @@ theorem mem_cen_of_mem (hB2 : ∀ b ∈ B, b ^ 2 = 1) {b x : G} (hb : b ∈ B) (
   intro h hh
   rw [Set.mem_singleton_iff] at hh
   subst hh
-  exact comm_of_sq_eq_one hB2 hb hx
-
-theorem isPGroup_two_of_sq (hB2 : ∀ b ∈ B, b ^ 2 = 1) : IsPGroup 2 B := by
-  intro x
-  exact ⟨1, Subtype.ext (by simpa using hB2 x x.2)⟩
+  exact ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hB2 hb hx
 
 theorem centralizer_le_cen {b : G} (hb : b ∈ A) : centralizer (A : Set G) ≤ cen b := by
   intro c hc
@@ -118,11 +84,129 @@ theorem cen_inf_oddCore_le {a : G} (ha : a ∈ A) :
     centralizer (A : Set G) ⊓ oddCoreOf (cen a) ≤ oddCoreOf (centralizer (A : Set G)) := by
   apply le_oddCoreOf_of_normalized inf_le_left
   · intro c hc
-    apply mem_normalizer_inf
+    apply LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
     · exact Subgroup.le_normalizer hc
     · exact le_normalizer_oddCoreOf (cen a) (centralizer_le_cen ha hc)
   · exact (odd_card_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
 
 end Finite
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem sca_comm {a b : X} (h : a ∈ cen b) : a * b = b * a :=
+  Subgroup.mem_centralizer_singleton_iff.1 h
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem bc_mem_pPrimeCore_iff {F : Subgroup X} (y : ↥F) :
+    y ∈ pPrimeCore 2 ↥F ↔ (y : X) ∈ oddCoreOf F :=
+  ⟨fun h => ⟨y, h, rfl⟩, fun ⟨z, hz, hzy⟩ => by rwa [← Subtype.ext hzy]⟩
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+
+public theorem ec_mk_eq_one_iff {X : Type} [Group X] {C : Subgroup X} (x : ↥C) :
+    QuotientGroup.mk' (pPrimeCore 2 ↥C) x = 1 ↔ (x : X) ∈ oddCoreOf C := by
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+  constructor
+  · intro h
+    exact ⟨x, h, rfl⟩
+  · rintro ⟨x', hx', hxx'⟩
+    rw [show x = x' from (Subtype.ext hxx').symm]
+    exact hx'
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem sca_inf_oddCoreOf_le {L A : Subgroup X} (hLA : L ≤ A) :
+    L ⊓ oddCoreOf A ≤ oddCoreOf L :=
+  le_oddCoreOf_of_normalized inf_le_left
+    (fun _c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hc) (le_normalizer_oddCoreOf A (hLA hc)))
+    ((odd_card_oddCoreOf A).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right))
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem l66_pPrimeCore_eq_bot {L : Subgroup X} (hL : oddCoreOf L = ⊥) :
+    pPrimeCore 2 ↥L = ⊥ :=
+  (Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective).1 hL
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem cn_inf_le_oddCoreOf {L N : Subgroup X} (hLN : L ≤ normalizer (N : Set X))
+    (hN : Odd (Nat.card N)) : L ⊓ N ≤ oddCoreOf L :=
+  le_oddCoreOf_of_normalized inf_le_left
+    (fun _g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg) (hLN hg))
+    (hN.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right))
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem bc_mem_cen_symm {a b : X} (h : a ∈ cen b) : b ∈ cen a :=
+  Subgroup.mem_centralizer_singleton_iff.2 (sca_comm h).symm
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem l66_eq_one_of_central {L : Subgroup X} (hZ : center (↥L ⧸ pPrimeCore 2 ↥L) = ⊥)
+    (hO : oddCoreOf L = ⊥) {z : X} (hzL : z ∈ L) (hz : ∀ l ∈ L, l * z = z * l) : z = 1 := by
+  let π : ↥L →* ↥L ⧸ pPrimeCore 2 ↥L := QuotientGroup.mk' _
+  have hc : π ⟨z, hzL⟩ ∈ center (↥L ⧸ pPrimeCore 2 ↥L) := by
+    rw [Subgroup.mem_center_iff]
+    intro q
+    obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥L) q
+    rw [← map_mul, ← map_mul]
+    congr 1
+    exact Subtype.ext (hz l l.2)
+  rw [hZ, Subgroup.mem_bot] at hc
+  have h1 : (⟨z, hzL⟩ : ↥L) ∈ π.ker := hc
+  rw [QuotientGroup.ker_mk', l66_pPrimeCore_eq_bot hO, Subgroup.mem_bot] at h1
+  exact congrArg Subtype.val h1
 
 end CFSG.OddStandard.Solomon75

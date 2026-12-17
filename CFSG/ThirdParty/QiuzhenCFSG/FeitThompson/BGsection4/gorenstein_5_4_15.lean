@@ -6,6 +6,9 @@ import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Utils
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GeneratorRank
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.proposition_4_6
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 namespace CFSG
 end CFSG
@@ -51,19 +54,6 @@ private theorem CFSG.exists_max_generatorRank_normal_abelian_subgroup_local
   intro B hBnorm hBcomm
   exact hAmax.le ⟨hBnorm, hBcomm⟩
 
-public theorem CFSG.generatorRank_le_card {G : Type*} [Group G] [Finite G] :
-    generatorRank G ≤ Nat.card G := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let e : Fin (Nat.card G) ≃ G :=
-    (finCongr (Nat.card_eq_fintype_card (α := G))).trans (Fintype.equivFin G).symm
-  unfold generatorRank
-  refine Nat.sInf_le ?_
-  refine ⟨fun i => e i, ?_⟩
-  apply (Subgroup.eq_top_iff' (H := Subgroup.closure (Set.range fun i : Fin (Nat.card G) => e i))).2
-  intro x
-  exact Subgroup.subset_closure ⟨e.symm x, by simp [e]⟩
-
 private theorem CFSG.groupRank_le_generatorRank_finite {G : Type*} [Group G] [Finite G] :
     Group.rank G ≤ generatorRank G := by
   classical
@@ -108,7 +98,7 @@ private theorem CFSG.not_isCyclic_of_two_lt_generatorRank {G : Type*} [Group G]
   have hle' : generatorRank G ≤ 2 := le_trans hle (by decide)
   exact (not_lt_of_ge hle') hrank
 
-private theorem CFSG.generatorRank_le_of_surjective {G H : Type*} [Group G] [Finite G] [Group H]
+public theorem CFSG.generatorRank_le_of_surjective {G H : Type*} [Group G] [Finite G] [Group H]
     (f : G →* H) (hf : Function.Surjective f) :
     generatorRank H ≤ generatorRank G := by
   classical
@@ -279,7 +269,7 @@ public theorem CFSG.groupRank_le_of_subgroup {R : Type*} [Group R] [Finite R] (S
     rw [groupRank, hSet]
     simp
 
-private theorem CFSG.primeRank_le_of_equiv {R S : Type*} [Group R] [Finite R] [Group S] [Finite S]
+public theorem CFSG.primeRank_le_of_equiv {R S : Type*} [Group R] [Finite R] [Group S] [Finite S]
     (q : ℕ) (e : R ≃* S) :
     primeRank q S ≤ primeRank q R := by
   let T : Set ℕ :=
@@ -345,7 +335,7 @@ public theorem CFSG.groupRank_le_of_equiv {R S : Type*} [Group R] [Finite R] [Gr
     rw [groupRank, hSet]
     simp
 
-private theorem CFSG.generatorRank_le_primeRank_of_isPGroup
+public theorem CFSG.generatorRank_le_primeRank_of_isPGroup
     {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
     (hRp : IsPGroup p R) (hRcomm : IsMulCommutative R) :
     generatorRank R ≤ primeRank p R := by
@@ -367,7 +357,7 @@ private theorem CFSG.generatorRank_le_primeRank_of_isPGroup
   simpa [primeRank, T] using (le_csSup hTbdd hmem)
 
 
-private theorem CFSG.groupRank_le_primeRank_of_isPGroup
+public theorem CFSG.groupRank_le_primeRank_of_isPGroup
     {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
     (hRp : IsPGroup p R) :
     groupRank R ≤ primeRank p R := by
@@ -966,215 +956,6 @@ private theorem CFSG.prime_lt_of_dvd_odd_prime_sq_sub_one
       omega
 
 
-set_option maxHeartbeats 800000 in
-private theorem CFSG.elementaryAbelian_card_ge_pow_generatorRank_local
-    {p : ℕ} [Fact p.Prime]
-    (G : Type*) [Group G] [Finite G] [IsElementaryAbelian p G] :
-    p ^ generatorRank G ≤ Nat.card G := by
-  have hcard : Nat.card G = p ^ Module.finrank (ZMod p) (Additive G) := by
-    calc
-      Nat.card G = Nat.card (Additive G) := Nat.card_congr Additive.ofMul
-      _ = p ^ Module.finrank (ZMod p) (Additive G) :=
-        by simpa only [Nat.card_zmod] using
-          (Module.natCard_eq_pow_finrank (K := ZMod p) (V := Additive G))
-  have hgr_le_finrank : generatorRank G ≤ Module.finrank (ZMod p) (Additive G) :=
-    generatorRank_le_finrank_of_elementaryAbelian (p := p) G
-  rw [hcard]
-  exact Nat.pow_le_pow_right (Nat.Prime.pos (Fact.out : Nat.Prime p)) hgr_le_finrank
-
-
-private theorem CFSG.omega₁_isElementaryAbelian_of_commutative_local
-    {p : ℕ} [Fact p.Prime]
-    (G : Type*) [Group G] [IsMulCommutative G] :
-    IsElementaryAbelian p (omega₁ (G := G) (p := p)) := by
-  refine
-    { toIsMulCommutative := by infer_instance
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  exact
-    Subgroup.closure_induction (k := {y : G | y ^ (p ^ 1) = 1})
-      (p := fun z _hz => z ^ p = 1) (x := x) (by
-        intro y hy
-        simpa [pow_one] using hy) (by simp) (by
-        intro y z _ _ hy hz
-        calc
-          (y * z) ^ p = y ^ p * z ^ p := by
-            simpa using mul_pow y z p
-          _ = 1 := by simp [hy, hz]) (by
-        intro y _ hy
-        simp [hy]) x.property
-
-private theorem CFSG.omega₁_card_eq_card_quotient_frattini_of_commutative_local
-    {p : ℕ} [Fact p.Prime]
-    (G : Type*) [Group G] [Finite G] [IsMulCommutative G] [Fact (IsPGroup p G)] :
-    Nat.card (omega₁ (G := G) (p := p)) = Nat.card (G ⧸ frattini G) := by
-  classical
-  let : CommGroup G := IsMulCommutative.instCommGroup
-  let φ : G →* G := powMonoidHom p
-  have hφker : φ.ker = omega₁ (G := G) (p := p) := by
-    ext x
-    constructor
-    · intro hx
-      change x ∈ Subgroup.closure {y : G | y ^ (p ^ 1) = 1}
-      refine Subgroup.subset_closure ?_
-      simpa [φ, pow_one] using hx
-    · intro hx
-      refine
-        Subgroup.closure_induction (k := {y : G | y ^ (p ^ 1) = 1})
-          (p := fun z _hz => z ∈ φ.ker) (x := x) (by
-            intro y hy
-            simpa [φ, pow_one] using hy) (by simp [φ]) (by
-            intro y z _ _ hy hz
-            have hy' : y ^ p = 1 := by simpa [φ] using hy
-            have hz' : z ^ p = 1 := by simpa [φ] using hz
-            simp [φ, mul_pow, hy', hz']) (by
-            intro y _ hy
-            exact φ.ker.inv_mem hy) hx
-  have hφrange : φ.range = frattini G := by
-    have hcomm_top :
-        (⊤ : Subgroup G) ≤ Subgroup.centralizer (((⊤ : Subgroup G) : Set G)) := by
-      intro x _hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _hy
-      exact mul_comm y x
-    have hcomm_bot : _root_.commutator G = ⊥ := by
-      have htop_comm_bot : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊥ :=
-        (Subgroup.commutator_eq_bot_iff_le_centralizer).2 hcomm_top
-      simpa [_root_.commutator_def] using htop_comm_bot
-    have hderived_bot : derivedSubgroup G = ⊥ := by
-      change _root_.commutator G = ⊥
-      exact hcomm_bot
-    have hrange :
-        Set.range (fun x : G => x ^ p) = ((φ.range : Subgroup G) : Set G) := by
-      ext y
-      constructor
-      · rintro ⟨x, rfl⟩
-        exact ⟨x, by simp [φ]⟩
-      · rintro ⟨x, hx⟩
-        exact ⟨x, by simpa [φ] using hx⟩
-    have hfrattini : frattini G = φ.range := by
-      calc
-        frattini G =
-            Subgroup.closure ((derivedSubgroup G : Set G) ∪ Set.range (fun x : G => x ^ p)) := by
-              simpa using (lemma_1_7_d (R := G) (p := p))
-        _ = Subgroup.closure (Set.range (fun x : G => x ^ p)) := by
-              rw [hderived_bot]
-              simp
-        _ = Subgroup.closure ((φ.range : Subgroup G) : Set G) := by rw [hrange]
-        _ = φ.range := by simpa using (Subgroup.closure_eq (K := φ.range))
-    exact hfrattini.symm
-  have hcard_range :
-      Nat.card (G ⧸ φ.ker) = Nat.card φ.range := by
-    exact Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv
-  have hmul_ker :
-      Nat.card G = Nat.card (frattini G) * Nat.card (omega₁ (G := G) (p := p)) := by
-    calc
-      Nat.card G = Nat.card (G ⧸ φ.ker) * Nat.card φ.ker :=
-        Subgroup.card_eq_card_quotient_mul_card_subgroup (s := φ.ker)
-      _ = Nat.card φ.range * Nat.card φ.ker := by rw [hcard_range]
-      _ = Nat.card (frattini G) * Nat.card (omega₁ (G := G) (p := p)) := by
-        rw [hφrange, hφker]
-  have hmul_frattini :
-      Nat.card G = Nat.card (frattini G) * Nat.card (G ⧸ frattini G) := by
-    calc
-      Nat.card G = Nat.card (G ⧸ frattini G) * Nat.card (frattini G) :=
-        Subgroup.card_eq_card_quotient_mul_card_subgroup (s := frattini G)
-      _ = Nat.card (frattini G) * Nat.card (G ⧸ frattini G) := by
-        rw [Nat.mul_comm]
-  have hΦpos : 0 < Nat.card (frattini G) := by
-    exact Nat.card_pos (α := frattini G)
-  have hmul_eq :
-      Nat.card (frattini G) * Nat.card (omega₁ (G := G) (p := p)) =
-        Nat.card (frattini G) * Nat.card (G ⧸ frattini G) := by
-    exact hmul_ker.symm.trans hmul_frattini
-  exact Nat.eq_of_mul_eq_mul_left hΦpos hmul_eq
-
-private theorem CFSG.elementaryAbelian_finrank_le_generatorRank_local
-    {p : ℕ} [Fact p.Prime]
-    (G : Type*) [Group G] [Finite G] [IsElementaryAbelian p G] :
-    Module.finrank (ZMod p) (Additive G) ≤ generatorRank G := by
-  classical
-  let n := generatorRank G
-  have hnonempty :
-      {n : ℕ | ∃ s : Fin n → G, Subgroup.closure (Set.range s) = ⊤}.Nonempty := by
-    refine ⟨Nat.card G, ?_⟩
-    let : Fintype G := Fintype.ofFinite G
-    let e : Fin (Nat.card G) ≃ G :=
-      (finCongr (Nat.card_eq_fintype_card (α := G))).trans (Fintype.equivFin G).symm
-    refine ⟨fun i => e i, ?_⟩
-    apply (Subgroup.eq_top_iff'
-      (H := Subgroup.closure (Set.range fun i : Fin (Nat.card G) => e i))).2
-    intro x
-    exact Subgroup.subset_closure ⟨e.symm x, by simp [e]⟩
-  have hn_mem :
-      n ∈ {n : ℕ | ∃ s : Fin n → G, Subgroup.closure (Set.range s) = ⊤} := by
-    simpa [n, generatorRank] using (Nat.sInf_mem hnonempty)
-  rcases hn_mem with ⟨t, ht_top⟩
-  let sAdd : Fin n → Additive G := fun i => Additive.ofMul (t i)
-  have hadd_top : AddSubgroup.closure (Set.range sAdd) = ⊤ := by
-    have hpre : Additive.ofMul ⁻¹' Set.range sAdd = Set.range t := by
-      ext g
-      constructor
-      · rintro ⟨i, hi⟩
-        exact ⟨i, Additive.ofMul.injective hi⟩
-      · rintro ⟨i, rfl⟩
-        exact ⟨i, rfl⟩
-    have htoSub_top :
-        (AddSubgroup.closure (Set.range sAdd)).toSubgroup' = (⊤ : Subgroup G) := by
-      calc
-        (AddSubgroup.closure (Set.range sAdd)).toSubgroup' =
-            Subgroup.closure (Additive.ofMul ⁻¹' Set.range sAdd) := by
-              simpa using AddSubgroup.toSubgroup'_closure (Set.range sAdd)
-        _ = Subgroup.closure (Set.range t) := by rw [hpre]
-        _ = ⊤ := ht_top
-    apply eq_top_iff.2
-    intro a _ha
-    have hmul : Additive.toMul a ∈ (AddSubgroup.closure (Set.range sAdd)).toSubgroup' := by
-      simp [htoSub_top]
-    simpa using hmul
-  have hint_span_top :
-      Submodule.span ℤ (Set.range sAdd) = (⊤ : Submodule ℤ (Additive G)) := by
-    rw [← Submodule.toAddSubgroup_eq_top]
-    simpa [Submodule.span_int_eq_addSubgroupClosure] using hadd_top
-  have hsurj : Function.Surjective (algebraMap ℤ (ZMod p)) := by
-    simpa using (ZMod.intCast_surjective (n := p))
-  have hrestrict_top :
-      (Submodule.span (ZMod p) (Set.range sAdd)).restrictScalars ℤ =
-        (⊤ : Submodule ℤ (Additive G)) := by
-    calc
-      (Submodule.span (ZMod p) (Set.range sAdd)).restrictScalars ℤ =
-          Submodule.span ℤ (Set.range sAdd) := by
-            simpa using
-              (Submodule.restrictScalars_span (R := ℤ) (A := ZMod p) hsurj
-                (Set.range sAdd))
-      _ = ⊤ := hint_span_top
-  have hspan_top :
-      Submodule.span (ZMod p) (Set.range sAdd) = (⊤ : Submodule (ZMod p) (Additive G)) := by
-    exact (Submodule.restrictScalars_eq_top_iff ℤ (ZMod p) (Additive G)).1 hrestrict_top
-  simpa [n] using
-    (finrank_le_of_span_eq_top (R := ZMod p) (M := Additive G) (v := sAdd) hspan_top)
-
-private theorem CFSG.elementaryAbelian_card_eq_pow_generatorRank_local
-    {p : ℕ} [Fact p.Prime]
-    (G : Type*) [Group G] [Finite G] [IsElementaryAbelian p G] :
-    Nat.card G = p ^ generatorRank G := by
-  have hcard : Nat.card G = p ^ Module.finrank (ZMod p) (Additive G) := by
-    calc
-      Nat.card G = Nat.card (Additive G) := Nat.card_congr Additive.ofMul
-      _ = p ^ Module.finrank (ZMod p) (Additive G) :=
-        by simpa only [Nat.card_zmod] using
-          (Module.natCard_eq_pow_finrank (K := ZMod p) (V := Additive G))
-  have hfin_le_gen :
-      Module.finrank (ZMod p) (Additive G) ≤ generatorRank G :=
-    elementaryAbelian_finrank_le_generatorRank_local (p := p) G
-  have hgen_le_fin :
-      generatorRank G ≤ Module.finrank (ZMod p) (Additive G) :=
-    generatorRank_le_finrank_of_elementaryAbelian (p := p) G
-  have hfin_eq : Module.finrank (ZMod p) (Additive G) = generatorRank G :=
-    le_antisymm hfin_le_gen hgen_le_fin
-  simpa [hfin_eq] using hcard
 
 public theorem CFSG.omega₁_card_eq_pow_generatorRank_of_commutative_pgroup
     {p : ℕ} [Fact p.Prime]
@@ -1188,7 +969,7 @@ public theorem CFSG.omega₁_card_eq_pow_generatorRank_of_commutative_pgroup
     isElementaryAbelian_quotient_frattini (R := G) (p := p)
   let : IsElementaryAbelian p Q := hQelem
   have hQcard : Nat.card Q = p ^ generatorRank Q :=
-    elementaryAbelian_card_eq_pow_generatorRank_local (p := p) Q
+    CFSG.elementaryAbelian_card_eq_pow_generatorRank (p := p) Q
   have hQ_le_G : generatorRank Q ≤ generatorRank G :=
     generatorRank_le_of_surjective
       (G := G) (H := Q) (QuotientGroup.mk' (frattini G))
@@ -1292,65 +1073,6 @@ public theorem CFSG.isElementaryAbelian_zpowers_of_pow_eq_one_local
     exact (orderOf_dvd_of_mem_zpowers y.2).trans (orderOf_dvd_of_pow_eq_one hxpow)
   simpa using (orderOf_dvd_iff_pow_eq_one.mp hy_dvd)
 
-public theorem CFSG.isElementaryAbelian_sup_of_le_centralizer_local
-    {p : ℕ} [Fact p.Prime]
-    {G : Type*} [Group G]
-    {E C : Subgroup G}
-    [IsElementaryAbelian p E] [IsElementaryAbelian p C]
-    (hCE : C ≤ Subgroup.centralizer (E : Set G)) :
-    IsElementaryAbelian p ↥(E ⊔ C) := by
-  classical
-  let s : Set G := (E : Set G) ∪ (C : Set G)
-  have hcomm_s : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x := by
-    intro x hx y hy
-    rcases hx with hxE | hxC
-    · rcases hy with hyE | hyC
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := E)).comm ⟨x, hxE⟩ ⟨y, hyE⟩)
-      · exact (Subgroup.mem_centralizer_iff.mp (hCE hyC)) x hxE
-    · rcases hy with hyE | hyC
-      · exact ((Subgroup.mem_centralizer_iff.mp (hCE hxC)) y hyE).symm
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := C)).comm ⟨x, hxC⟩ ⟨y, hyC⟩)
-  have hsup : E ⊔ C = Subgroup.closure s := by
-    simpa [s] using (Subgroup.sup_eq_closure E C)
-  refine
-    { toIsMulCommutative := by
-        rw [hsup]
-        exact Subgroup.isMulCommutative_closure (fun x hx y hy _ => hcomm_s x hx y hy)
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  have hxcl : (x : G) ∈ Subgroup.closure s := by
-    simpa [hsup] using x.property
-  exact
-    Subgroup.closure_induction (k := s)
-      (p := fun z hz => z ^ p = 1) (x := (x : G)) (by
-        intro y hy
-        rcases hy with hyE | hyC
-        · have hypow : (⟨y, hyE⟩ : E) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p E) ⟨y, hyE⟩
-          simpa using congrArg Subtype.val hypow
-        · have hypow : (⟨y, hyC⟩ : C) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p C) ⟨y, hyC⟩
-          simpa using congrArg Subtype.val hypow) (by simp) (by
-        intro y z hy hz hypow hzpow
-        have hyz_comm : Commute y z := by
-          let : IsMulCommutative (Subgroup.closure s) :=
-            Subgroup.isMulCommutative_closure (fun x hx y hy _ => hcomm_s x hx y hy)
-          let : CommGroup (Subgroup.closure s) := IsMulCommutative.instCommGroup
-          show y * z = z * y
-          simpa using congrArg Subtype.val
-            (mul_comm (⟨y, hy⟩ : Subgroup.closure s) (⟨z, hz⟩ : Subgroup.closure s))
-        calc
-          (y * z) ^ p = y ^ p * z ^ p := by simpa using hyz_comm.mul_pow p
-          _ = 1 := by simp [hypow, hzpow]) (by
-        intro y hy hypow
-        simpa [inv_pow] using congrArg Inv.inv hypow) hxcl
-
 private theorem CFSG.isElementaryAbelian_map_of_injective_local
     {p : ℕ} [Fact p.Prime]
     {G H : Type*} [Group G] [Group H] {K : Subgroup G}
@@ -1449,7 +1171,7 @@ private theorem CFSG.exists_elementaryAbelian_subgroup_order_p_cubed_of_two_lt_g
   let : IsMulCommutative A := hAcomm
   let ΩA : Subgroup A := omega₁ (G := A) (p := p)
   have hΩAelem : IsElementaryAbelian p ΩA :=
-    omega₁_isElementaryAbelian_of_commutative_local (p := p) A
+    IsElementaryAbelian.omega₁_of_isMulCommutative (p := p) A
   let : IsElementaryAbelian p ΩA := hΩAelem
   have hΩAcard_eq :
       Nat.card ΩA = Nat.card (A ⧸ frattini A) :=
@@ -1699,31 +1421,6 @@ private theorem CFSG.mulAut_commute_of_trivial_on_subgroup_and_quotient
     _ = (ψ * φ) g := by rw [← hφg]; rfl
 
 
-private theorem CFSG.conjNormal_ker_eq_centralizer_local
-    {R : Type*} [Group R] {A : Subgroup R} [A.Normal] :
-    (MulAut.conjNormal (H := A)).ker = Subgroup.centralizer (A : Set R) := by
-  let φ : R →* MulAut A := MulAut.conjNormal (H := A)
-  ext x
-  rw [Subgroup.mem_centralizer_iff, MonoidHom.mem_ker]
-  constructor
-  · intro hx a ha
-    have hx_apply : φ x ⟨a, ha⟩ = ⟨a, ha⟩ := by
-      change (MulAut.conjNormal (H := A) x) ⟨a, ha⟩ = ⟨a, ha⟩
-      rw [hx]
-      rfl
-    have hconj : x * a * x⁻¹ = a := by
-      simpa [φ, MulAut.conjNormal_apply, MulAut.conj_apply] using congrArg Subtype.val hx_apply
-    have := congrArg (fun t : R => t * x) hconj
-    simpa [mul_assoc] using this.symm
-  · intro hx
-    ext a
-    have hcomm : (a : R) * x = x * a := hx a a.2
-    have hconj : x * (a : R) * x⁻¹ = a := by
-      calc
-        x * (a : R) * x⁻¹ = ((a : R) * x) * x⁻¹ := by rw [hcomm]
-        _ = a := by simp [mul_assoc]
-    simpa [φ, MulAut.conjNormal_apply, MulAut.conj_apply] using hconj
-
 private theorem CFSG.commutator_mem_centralizer_of_conjNormal_commute
     {R : Type*} [Group R] {A : Subgroup R} [A.Normal] {x y : R}
     (hxy :
@@ -1738,7 +1435,7 @@ private theorem CFSG.commutator_mem_centralizer_of_conjNormal_commute
       _ = 1 := commutatorElement_eq_one_iff_commute.mpr hcomm
   have hker : ⁅x, y⁆ ∈ φ.ker := by
     simpa [φ] using hmap
-  simpa [φ, conjNormal_ker_eq_centralizer_local (A := A)] using hker
+  simpa [φ, BenderSuzuki.External.conjNormal_ker_eq_centralizer (H := A)] using hker
 
 private theorem CFSG.commutator_mem_centralizer_of_stabilizes_omega_series
     {R : Type*} [Group R] {A Ω : Subgroup R} [A.Normal]
@@ -1856,7 +1553,7 @@ private theorem CFSG.closure_pair_conj_lt_top_of_not_isCyclic_pgroup
           Subgroup.comap q (Subgroup.zpowers (q y)) := hcomap.symm
       _ = ⊤ := by simp [hq_y_top]
   have hy_top : Subgroup.zpowers y = ⊤ :=
-    lemma_1_7_a (R := G) (p := p) (H := Subgroup.zpowers y)
+    CFSG.frattini_nongenerating_of_isPGroup (R := G) (p := p) (H := Subgroup.zpowers y)
       (by simpa [Φ] using hy_sup_frattini)
   exact (isCyclic_iff_exists_zpowers_eq_top (α := G)).2 ⟨y, hy_top⟩
 
@@ -2036,14 +1733,6 @@ private theorem CFSG.pth_mul_eq_one_of_commutator_centralizes_pair
   have hpowT : (xT * yT) ^ p = 1 :=
     pth_mul_eq_one_of_class2 (G := T) (p := p) hpodd xT yT hcommT_center hxT hyT
   simpa [xT, yT] using congrArg Subtype.val hpowT
-
-private theorem CFSG.omega₁_map_subtype_normal_of_normal
-    {R : Type*} [Group R] {p : ℕ} {A : Subgroup R} [A.Normal] :
-    ((omega₁ (G := A) (p := p)).map A.subtype).Normal := by
-  let Ωsub : Subgroup A := omega₁ (G := A) (p := p)
-  have : Ωsub.Characteristic := by
-    simpa [Ωsub] using (omega₁_characteristic (G := A) (p := p))
-  simpa [Ωsub] using (inferInstance : (Ωsub.map A.subtype).Normal)
 
 private theorem CFSG.closure_omega_adjoin_eq_sup_zpowers
     {R : Type*} [Group R] {p : ℕ} {A : Subgroup R} {x : R} :
@@ -2338,7 +2027,7 @@ private theorem CFSG.closure_omega_adjoin_pow_eq_one
     let Ωsub : Subgroup A := omega₁ (G := A) (p := p)
     have hΩsub_elem : IsElementaryAbelian p Ωsub := by
       let : IsMulCommutative A := hAcomm
-      simpa [Ωsub] using omega₁_isElementaryAbelian_of_commutative_local (p := p) A
+      simpa [Ωsub] using IsElementaryAbelian.omega₁_of_isMulCommutative (p := p) A
     let : IsElementaryAbelian p Ωsub := hΩsub_elem
     simpa [ΩA, Ωsub] using
       isElementaryAbelian_map_of_injective_local
@@ -2381,7 +2070,7 @@ private theorem CFSG.closure_omega_adjoin_inf_A_le_omega
   have hΩ_le_A : ΩA ≤ A := by
     simpa [ΩA] using Subgroup.map_subtype_le (omega₁ (G := A) (p := p))
   have : ΩA.Normal := by
-    simpa [ΩA] using omega₁_map_subtype_normal_of_normal (A := A) (p := p)
+    simpa [ΩA] using CFSG.omega₁_map_subtype_normal_of_normal (A := A) (p := p)
   have hB₁_eq : B₁ = ΩA ⊔ Subgroup.zpowers x := by
     simpa [ΩA, B₁] using
       closure_omega_adjoin_eq_sup_zpowers (R := R) (p := p) (A := A) (x := x)
@@ -2522,7 +2211,7 @@ private theorem CFSG.closure_omega_adjoin_order_p_normalized_by_closure_adjoin
   let H : Subgroup R := Subgroup.closure ((A : Set R) ∪ {x})
   change H ≤ Subgroup.normalizer (B₁ : Set R)
   have hΩ_norm : ΩA.Normal := by
-    simpa [ΩA] using omega₁_map_subtype_normal_of_normal (A := A) (p := p)
+    simpa [ΩA] using CFSG.omega₁_map_subtype_normal_of_normal (A := A) (p := p)
   have hΩ_le_B₁ : ΩA ≤ B₁ := by
     intro y hy
     exact Subgroup.subset_closure (Or.inl hy)
@@ -3052,7 +2741,7 @@ private theorem CFSG.gorenstein_5_4_14_centralizer_control_for_maximal_normal_ab
       exact Monoid.exponent_dvd_iff_forall_pow_eq_one.2 hBpow
     let : IsElementaryAbelian p B := hBelem
     have hBcard_pow : Nat.card B = p ^ generatorRank B :=
-      elementaryAbelian_card_eq_pow_generatorRank_local (p := p) B
+      CFSG.elementaryAbelian_card_eq_pow_generatorRank (p := p) B
     have hBgen_eq : generatorRank B = generatorRank A + 1 := by
       have hpow_eq : p ^ generatorRank B = p ^ (generatorRank A + 1) := by
         calc
@@ -3115,7 +2804,7 @@ private theorem CFSG.gorenstein_5_4_15_preceding_lemma_package
     simpa [ΩA, Ωsub] using (inferInstance : (Ωsub.map A.subtype).Normal)
   have hΩsub_elem : IsElementaryAbelian p Ωsub := by
     let : IsMulCommutative A := hAcomm
-    simpa [Ωsub] using omega₁_isElementaryAbelian_of_commutative_local (p := p) A
+    simpa [Ωsub] using IsElementaryAbelian.omega₁_of_isMulCommutative (p := p) A
   let : IsElementaryAbelian p Ωsub := hΩsub_elem
   have hΩelem : IsElementaryAbelian p ΩA := by
     simpa [ΩA, Ωsub] using
@@ -3488,3 +3177,116 @@ public theorem CFSG.gorenstein_theorem_5_4_15_prime_dvd_aut
 
 
 end Main
+
+namespace CFSG.BenderSuzuki.External
+
+public theorem hkt_generatorRank_eq_of_mulEquiv
+    {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
+    (e : G ≃* H) :
+    generatorRank G = generatorRank H := by
+  exact le_antisymm
+    (generatorRank_le_of_surjective (G := H) (H := G) e.symm.toMonoidHom e.symm.surjective)
+    (generatorRank_le_of_surjective (G := G) (H := H) e.toMonoidHom e.surjective)
+
+end CFSG.BenderSuzuki.External
+
+namespace CFSG.BenderSuzuki.External
+universe u v
+
+/-- A finite Frobenius complement contains at most one involution.  Both
+involutions would act as inversion on the kernel, and the conjugation action
+of the complement on the nontrivial kernel is faithful. -/
+public theorem xi1115_frobenius_complement_involutions_eq
+    {H : Type*} [Group H] [Finite H]
+    (F D : Subgroup H)
+    (hFrob : IsFrobeniusGroupWithKernelComplement F D)
+    (t u : D) (htorder : orderOf t = 2) (huorder : orderOf u = 2) :
+    t = u := by
+  let : F.Normal := hFrob.normal
+  have hconjInv : ∀ r : D, orderOf r = 2 → ∀ x : F,
+      (r : H) * (x : H) * (r : H)⁻¹ = (x⁻¹ : F) := by
+    intro r hrorder x
+    have hrne : r ≠ 1 := by
+      intro hr
+      subst r
+      simp at hrorder
+    have hrsqD : r ^ 2 = 1 := by
+      rw [← hrorder]
+      exact pow_orderOf_eq_one r
+    have hrsqH : (r : H) ^ 2 = 1 := by
+      simpa using congrArg Subtype.val hrsqD
+    let phi : MulAut F := MulAut.conjNormal (H := F) (r : H)
+    have hphi_sq : phi ^ 2 = 1 := by
+      change (MulAut.conjNormal (H := F) (r : H)) ^ 2 = 1
+      rw [← map_pow, hrsqH, map_one]
+    have hphi_involutive : Function.Involutive phi := by
+      intro y
+      have hy := congrArg (fun psi : MulAut F => psi y) hphi_sq
+      simpa [pow_two] using hy
+    have hphi_fixedPointFree : MonoidHom.FixedPointFree phi := by
+      intro y hy
+      have hyconj :
+          (r : H) * (y : H) * (r : H)⁻¹ = (y : H) := by
+        simpa [phi] using congrArg Subtype.val hy
+      have hycomm : (r : H) * (y : H) = (y : H) * (r : H) := by
+        have := congrArg (fun z : H => z * (r : H)) hyconj
+        simpa [mul_assoc] using this
+      have hycent : (y : H) ∈ elementCentralizerIn F (r : H) :=
+        ⟨y.property, Subgroup.mem_centralizer_singleton_iff.mpr hycomm.symm⟩
+      have hcent : elementCentralizerIn F (r : H) = ⊥ :=
+        (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
+          hFrob.normal hFrob.isComplement').mp hFrob r hrne
+      have hybot : (y : H) ∈ (⊥ : Subgroup H) := by
+        simpa [hcent] using hycent
+      exact Subtype.ext (by simpa using hybot)
+    have hinv := hphi_fixedPointFree.coe_eq_inv_of_involutive hphi_involutive
+    simpa [phi] using congrArg Subtype.val (congrFun hinv x)
+  have htInv := hconjInv t htorder
+  have huInv := hconjInv u huorder
+  let v : D := t⁻¹ * u
+  by_contra htu
+  have hvne : v ≠ 1 := by
+    intro hv
+    apply htu
+    have := congrArg (fun z : D => t * z) hv
+    simpa [v, mul_assoc] using this.symm
+  obtain ⟨x, hx⟩ :=
+    Subgroup.ne_bot_iff_exists_ne_one.mp hFrob.kernel_ne_bot
+  have hvcomm : (v : H) * (x : H) = (x : H) * (v : H) := by
+    have ht := htInv x
+    have hu := huInv x
+    have ht' : (t : H) * (x : H) * (t : H)⁻¹ = (x : H)⁻¹ := by
+      simpa using ht
+    have hu' : (u : H) * (x : H) * (u : H)⁻¹ = (x : H)⁻¹ := by
+      simpa using hu
+    have huMove : (u : H) * (x : H) = (x : H)⁻¹ * (u : H) := by
+      calc
+        (u : H) * (x : H) =
+            ((u : H) * (x : H) * (u : H)⁻¹) * (u : H) := by group
+        _ = (x : H)⁻¹ * (u : H) := by rw [hu']
+    have htMove : (t : H)⁻¹ * (x : H)⁻¹ =
+        (x : H) * (t : H)⁻¹ := by
+      calc
+        (t : H)⁻¹ * (x : H)⁻¹ =
+            (t : H)⁻¹ * ((t : H) * (x : H) * (t : H)⁻¹) := by rw [ht']
+        _ = (x : H) * (t : H)⁻¹ := by group
+    change ((t : H)⁻¹ * (u : H)) * (x : H) =
+      (x : H) * ((t : H)⁻¹ * (u : H))
+    calc
+      ((t : H)⁻¹ * (u : H)) * (x : H) =
+          (t : H)⁻¹ * ((x : H)⁻¹ * (u : H)) := by
+            rw [mul_assoc, huMove]
+      _ = (x : H) * ((t : H)⁻¹ * (u : H)) := by
+            rw [← mul_assoc, htMove, mul_assoc]
+  have hxcent : (x : H) ∈ elementCentralizerIn F (v : H) :=
+    ⟨x.property, Subgroup.mem_centralizer_singleton_iff.mpr hvcomm.symm⟩
+  have hcent : elementCentralizerIn F (v : H) = ⊥ :=
+    (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
+      hFrob.normal hFrob.isComplement').mp hFrob v hvne
+  have hxbot : (x : H) ∈ (⊥ : Subgroup H) := by
+    simpa [hcent] using hxcent
+  apply hx
+  apply Subtype.ext
+  simpa using hxbot
+
+end CFSG.BenderSuzuki.External

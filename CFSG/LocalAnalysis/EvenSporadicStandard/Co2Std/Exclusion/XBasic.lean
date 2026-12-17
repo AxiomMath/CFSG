@@ -14,7 +14,7 @@ open scoped IsMulCommutative Pointwise commutatorElement
 variable {V : Type*} [Group V] {X : Type*} [Group X] {ρ : X →* MulAut V} {Q : Subgroup X}
   {V₁ V₂ : Subgroup V} {z : X} {Q₁ : Subgroup (MulAut ↥V₁)} {t₁ : ↥V₁}
 
-private lemma XHyp.apply_z_apply_z (h : XHyp ρ Q V₁ V₂ z Q₁ t₁) (v : V) :
+public lemma XHyp.apply_z_apply_z (h : XHyp ρ Q V₁ V₂ z Q₁ t₁) (v : V) :
     ρ z (ρ z v) = v := by
   have hzz : ρ z * ρ z = 1 := by rw [← map_mul, h.mul_self, map_one]
   rw [← MulAut.mul_apply (M := V) (ρ z) (ρ z) v, hzz, MulAut.one_apply]

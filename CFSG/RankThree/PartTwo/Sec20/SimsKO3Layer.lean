@@ -39,7 +39,7 @@ theorem kO3CentLayer_small
     (KCore.KProperNonab.kGroupNonab CFSG.Assembly.inCatalog_isoInvariant hKP O hO).kGroupAllSimple
       CFSG.Assembly.inCatalog_isoInvariant CFSG.Assembly.inCatalog_containsAbelianSimple
   have hKX : CFSG.IsKGroup (↥O ⧸ CFSG.pCore 2 O) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hOK (CFSG.pCore 2 O)
+    IsKGroup.quotient hOK (CFSG.pCore 2 O)
   have h3X : ¬ 3 ∣ Nat.card (↥O ⧸ CFSG.pCore 2 O) := fun hd =>
     absurd (Nat.eq_one_of_dvd_coprimes h3 (dvd_refl (3 : ℕ))
       (hd.trans (Subgroup.card_quotient_dvd_card (CFSG.pCore 2 O)))) (by norm_num)

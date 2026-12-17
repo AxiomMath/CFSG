@@ -10,16 +10,6 @@ namespace CFSG.QuasithinUnique.Setup.X1
 open CFSG.Quasithin CFSG.QuasithinUnique.Setup.Family
 open scoped Pointwise
 
-theorem ne_bot_of_isQuasisimple {G : Type*} [Group G] {L : Subgroup G}
-    (hq : CFSG.IsQuasisimple ↥L) : L ≠ ⊥ := by
-  intro h
-  have hsub : Subsingleton ↥L := ⟨fun x y => Subtype.ext
-    ((Subgroup.mem_bot.1 (h ▸ x.2)).trans (Subgroup.mem_bot.1 (h ▸ y.2)).symm)⟩
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (congrArg QuotientGroup.mk (Subsingleton.elim _ _))
-
 section Irr
 
 variable {W : Type} [CommGroup W]
@@ -42,14 +32,14 @@ theorem eq_one_of_commutes_of_sq_eq_one (hW : ∀ w : W, w * w = 1) {L : Subgrou
     c = 1 := by
   have hinv : ∀ g ∈ L, ∀ u ∈ fixV (Subgroup.zpowers c), g u ∈ fixV (Subgroup.zpowers c) := by
     intro g hg u hu
-    rw [mem_fixV_zpowers] at hu ⊢
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hu ⊢
     have := congrArg (fun z : MulAut W => z u) (hc g hg)
     simp only [MulAut.mul_apply] at this
     rw [← this, hu]
   rcases hirr.2 _ hinv with h | h
   · ext w
     have hmem : c w * w⁻¹ ∈ fixV (Subgroup.zpowers c) := by
-      rw [mem_fixV_zpowers, map_mul, map_inv]
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, map_mul, map_inv]
       have h1 : c (c w) = w := by
         have := congrArg (fun z : MulAut W => z w) hc2
         simpa only [MulAut.mul_apply, MulAut.one_apply] using this
@@ -61,7 +51,7 @@ theorem eq_one_of_commutes_of_sq_eq_one (hW : ∀ w : W, w * w = 1) {L : Subgrou
     exact mul_inv_eq_one.1 hmem
   · ext w
     have : w ∈ fixV (Subgroup.zpowers c) := by rw [h]; trivial
-    exact mem_fixV_zpowers.1 this
+    exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 this
 
 theorem odd_orderOf_of_commutes [Finite W] (hW : ∀ w : W, w * w = 1) {L : Subgroup (MulAut W)}
     (hirr : IsIrrOn L) {c : MulAut W} (hc : ∀ l ∈ L, l * c = c * l) : Odd (orderOf c) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5SU2
 public import CFSG.GroupTheory.WeirSylow.UnitaryBridge
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Gen
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

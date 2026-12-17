@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGSignedCoordFix
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
 import CFSG.Permutation.Embedding
 import Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.LocalAnalysis.StandardType.GGTBRowSignedFrameAux
 
 public section
 

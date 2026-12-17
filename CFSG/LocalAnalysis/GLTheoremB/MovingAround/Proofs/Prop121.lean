@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec12b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec12a2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1112b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -69,63 +72,6 @@ namespace Prop121
 
 variable {G : Type} [Group G]
 
-theorem normalizer_inf_mem {H1 H2 : Subgroup G} {g : G}
-    (h1 : g ∈ Subgroup.normalizer (H1 : Set G)) (h2 : g ∈ Subgroup.normalizer (H2 : Set G)) :
-    g ∈ Subgroup.normalizer ((H1 ⊓ H2 : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at *
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, h1 x, h2 x]
-
-theorem map_conj_eq_of_normalizes {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have := (Subgroup.mem_normalizer_iff.1 hg y).1 hy
-    simpa [MulAut.conj_apply] using this
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    exact (Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * x * g)).2 (by
-      simpa [mul_assoc] using hx)
-
-theorem normalizer_sup_mem {H1 H2 : Subgroup G} {g : G}
-    (h1 : g ∈ Subgroup.normalizer (H1 : Set G)) (h2 : g ∈ Subgroup.normalizer (H2 : Set G)) :
-    g ∈ Subgroup.normalizer ((H1 ⊔ H2 : Subgroup G) : Set G) := by
-  have hmap : (H1 ⊔ H2).map (MulAut.conj g).toMonoidHom = H1 ⊔ H2 := by
-    rw [Subgroup.map_sup, map_conj_eq_of_normalizes h1, map_conj_eq_of_normalizes h2]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h2' : ∀ z, (MulAut.conj g).symm z ∈ H1 ⊔ H2 ↔ z ∈ H1 ⊔ H2 := by
-    intro z
-    rw [← Subgroup.mem_map_equiv, hmap]
-  have h3 := h2' (g * x * g⁻¹)
-  have e : (MulAut.conj g).symm (g * x * g⁻¹) = x := by
-    rw [MulEquiv.symm_apply_eq, MulAut.conj_apply]
-  rw [e] at h3
-  exact h3
-
-theorem mem_sup_decomp {P J : Subgroup G} (hPJ : P ≤ Subgroup.normalizer (J : Set G)) {y : G}
-    (hy : y ∈ P ⊔ J) : ∃ p ∈ P, ∃ j ∈ J, y = p * j := by
-  let S : Subgroup G :=
-    { carrier := {y | ∃ p ∈ P, ∃ j ∈ J, y = p * j}
-      mul_mem' := by
-        rintro _ _ ⟨p1, hp1, j1, hj1, rfl⟩ ⟨p2, hp2, j2, hj2, rfl⟩
-        have hc : p2⁻¹ * j1 * p2⁻¹⁻¹ ∈ J :=
-          (Subgroup.mem_normalizer_iff.1 (hPJ (P.inv_mem hp2)) j1).1 hj1
-        refine ⟨p1 * p2, P.mul_mem hp1 hp2, p2⁻¹ * j1 * p2⁻¹⁻¹ * j2, J.mul_mem hc hj2, ?_⟩
-        group
-      one_mem' := ⟨1, P.one_mem, 1, J.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨p, hp, j, hj, rfl⟩
-        refine ⟨p⁻¹, P.inv_mem hp, p * j⁻¹ * p⁻¹, ?_, by group⟩
-        exact (Subgroup.mem_normalizer_iff.1 (hPJ hp) j⁻¹).1 (J.inv_mem hj) }
-  have hle : P ⊔ J ≤ S :=
-    sup_le (fun p hp => ⟨p, hp, 1, J.one_mem, by simp⟩) (fun j hj => ⟨1, P.one_mem, j, hj, by simp⟩)
-  obtain ⟨p, hp, j, hj, he⟩ := hle hy
-  exact ⟨p, hp, j, hj, he⟩
-
 end Prop121
 
 open Prop121
@@ -145,7 +91,7 @@ theorem prop121_of_cex_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Stat
   have hmaxM : IsMaxTwoLocalSubgroup M := h.pre.1
   have haA : a ∈ A := h.ha.1
   have ha1 : a ≠ 1 := h.ha.2
-  have hKC : K ≤ Cg a := Sec12b.comp_le hK
+  have hKC : K ≤ Cg a := Lemma124.comp_le_aux hK
   have hcomm : ∀ k ∈ K, a * k = k * a := by
     intro k hk
     have hk' := hKC hk
@@ -201,7 +147,7 @@ theorem prop121_of_cex_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Stat
   have hYN : Y ≤ Subgroup.normalizer (Js : Set G) := sup_le hPN Subgroup.le_normalizer
   have hcard' : Nat.card ↥(A ⊓ J) = 9 := hcard
   have hBJ : A ⊓ J ≤ Js := inf_le_right.trans hJJs
-  have hBel : IsElemAbelian 3 (A ⊓ J) := Sec12b.isElemAbelian_mono inf_le_left hAel
+  have hBel : IsElemAbelian 3 (A ⊓ J) := l119_isElemAbelian_of_le inf_le_left hAel
   have hBAM : A ⊓ J ≤ M := inf_le_left.trans hAM
   have hP2 : IsPGroup 2 ↥(pCoreOf 2 M) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
   have hBP : A ⊓ J ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
@@ -211,15 +157,15 @@ theorem prop121_of_cex_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Stat
     intro T' hT'Y hT'2 hBT' hPT'
     have hS2 : IsPGroup 2 ↥(T' ⊓ Js) := hT'2.to_le inf_le_left
     have hBS : A ⊓ J ≤ Subgroup.normalizer ((T' ⊓ Js : Subgroup G) : Set G) := fun b hb =>
-      normalizer_inf_mem (hBT' hb) (Subgroup.le_normalizer (hBJ hb))
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBT' hb) (Subgroup.le_normalizer (hBJ hb))
     have hSP : T' ⊓ Js ≤ pCoreOf 2 M := by
       have h1 := hI20 G Js (A ⊓ J) (T' ⊓ Js) hJsL3 hBJ hBel hcard' inf_le_right hS2 hBS
       have hsub : IsSubnormal (pCoreOf 2 Js) (J ⊔ W) :=
-        (Sec12a2.isSubnormal_of_normal (CFSG.LieType.BorelTits.pCoreOf_le 2 Js)
+        (GLTheoremA.S11.y10xB_isSubnormal_of_normal_in (CFSG.LieType.BorelTits.pCoreOf_le 2 Js)
           ((Subgroup.normal_subgroupOf_iff_le_normalizer
               (CFSG.LieType.BorelTits.pCoreOf_le 2 Js)).2
             (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Js))).trans hJsSub
-      exact h1.trans ((Sec12a2.le_pCoreOf_of_isSubnormal hsub
+      exact h1.trans ((AGLEmbedding.SubnormalCommute.le_pCoreOf_of_isSubnormal hsub
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Js)).trans hO2X)
     apply le_antisymm
     · intro t ht
@@ -238,7 +184,7 @@ theorem prop121_of_cex_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Stat
       IsPGroup.to_sup_of_normal_left' hR2 hP2 (hPY.trans hYNR)
     have hsupY : pCoreOf 2 Y ⊔ pCoreOf 2 M ≤ Y := sup_le hRY hPY
     have hBsup : A ⊓ J ≤ Subgroup.normalizer ((pCoreOf 2 Y ⊔ pCoreOf 2 M : Subgroup G) : Set G) :=
-      fun b hb => normalizer_sup_mem (hYNR (hJY (hBJ hb))) (hBP hb)
+      fun b hb => mem_normalizer_sup_of_mem (hYNR (hJY (hBJ hb))) (hBP hb)
     have heq := hmaxP (pCoreOf 2 Y ⊔ pCoreOf 2 M) hsupY hsup2 hBsup le_sup_right
     calc pCoreOf 2 Y ≤ pCoreOf 2 Y ⊔ pCoreOf 2 M := le_sup_left
       _ = pCoreOf 2 M := heq

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79aCitedInvol
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -168,5 +169,85 @@ theorem centralizer_J_eq_centerIn (h : Tim79a.ParrottHyp z) :
     exact ⟨h4 hx, hx.2⟩
   · intro x hx
     exact ⟨J_le_H hx.1, hx.2⟩
+
+end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open Subgroup
+variable {K : Type} [Group K] [Finite K] {w : K}
+
+omit [Finite K] in
+public theorem H_commute_w {y : K} (hy : y ∈ H w) : y * w = w * y :=
+  Subgroup.mem_centralizer_singleton_iff.mp hy
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.GF2n.Parrott.card_center_subgroupOf_J (h : Tim79a.ParrottHyp z) : Nat.card (Subgroup.center (J z)) = 4 := by
+  rw [← card_centerIn_J h, centerIn_eq_map_center,
+    Subgroup.card_map_of_injective (J z).subtype_injective]
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem conj_eq_of_mem_zpowers_z {x y : G} (hx : x ∈ H z) (hy : y ∈ Subgroup.zpowers z) :
+    x * y * x⁻¹ = y := by
+  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
+  have hc : Commute x z := Subgroup.mem_centralizer_singleton_iff.mp hx
+  rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem hJ_conj_aux
+    (hJ : ∀ j : G, j ∈ J z → orderOf j = 2 → j ≠ z → ∀ g : G, g * z * g⁻¹ ≠ j) :
+    ∀ j ∈ J z, orderOf j = 2 → j ∉ Subgroup.zpowers z → ¬ IsConj z j := by
+  intro j hjJ hj2 hjz hconj
+  obtain ⟨g, hg⟩ := isConj_iff.mp hconj
+  refine hJ j hjJ hj2 (fun hzj => hjz ?_) g hg
+  rw [hzj]
+  exact Subgroup.mem_zpowers z
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem conj_z_eq_of_mem_H {y : G} (hy : y ∈ H z) : y * z * y⁻¹ = z := by
+  rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff] at hy
+  rw [hy, mul_inv_cancel_right]
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem mul_comm_of_mem_centerIn_J (h : Tim79a.ParrottHyp z) {z₁ : G}
+    (hz₁ : z₁ ∈ centerIn (J z)) : z * z₁ = z₁ * z :=
+  (Subgroup.mem_centralizer_iff.mp (z_centralizes_H h) z₁ (J_le_H hz₁.1)).symm
 
 end CFSG.RankThree.GF2n.Parrott

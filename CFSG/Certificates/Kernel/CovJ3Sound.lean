@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.CovJ3
 public import CFSG.Certificates.Kernel.OpsLayGKFSound
 import CFSG.Certificates.Kernel.OpsKSound
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem xT_eq {V : Type} (O : Ops Nat V) (A B : Nat) (ws : List (List ℤ)) (i :
 theorem conjT_eq {V : Type} (O : Ops Nat V) (A B : Nat) (ws : List (List ℤ)) (tests : List ℕ) :
     conjT O A B ws tests = conjCheckAux O A B ws tests := by
   unfold conjT bodyT
-  simp only [forceB_eq, wordT_eq, xT_eq]
+  simp only [J3Rec.forceB_eq, wordT_eq, xT_eq]
   rfl
 
 section Sim
@@ -57,8 +58,8 @@ theorem conjCheckAux_of_sim (hA : S.R A a) (hB : S.R B b) {ws : List (List ℤ)}
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h ⊢
   obtain ⟨⟨⟨⟨⟨⟨hAA, hBB⟩, hlen⟩, hk⟩, hsq⟩, hc⟩, hker⟩ := h
   refine ⟨⟨⟨⟨⟨⟨S.eq (S.mul hA hA) S.one hAA, S.eq (S.mul hB (S.mul hB hB)) S.one hBB⟩, hlen⟩,
-    ?_⟩, all_of_forall₂ (p := fun X => O₀.eq (O₀.mul X X) O₀.one)
-      (q := fun x => O.eq (O.mul x x) O.one) (fun _ _ hX hx => S.eq (S.mul hX hX) S.one hx) hxs
+    ?_⟩, all_of_forall₂ (P := fun X => O₀.eq (O₀.mul X X) O₀.one)
+      (p := fun x => O.eq (O.mul x x) O.one) (fun _ _ hX hx => S.eq (S.mul hX hX) S.one hx) hxs
       hsq⟩, S.commsOK hxs hc⟩, CFSG.KC.OpsLayGKF.kerModOK_of S S.one hxs hT hker⟩
   refine List.all_eq_true.2 fun k hkm => ?_
   have hk' := List.all_eq_true.1 hk k hkm

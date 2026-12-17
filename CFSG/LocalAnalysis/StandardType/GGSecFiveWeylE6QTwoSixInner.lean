@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixFrame
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixInnerAux
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixInnerAux2
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixInnerAux3
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -42,7 +43,7 @@ private theorem inf_inf_zpowers_eq_bot_of_card_six
   have hy2 : y ^ 2 ^ k = 1 := by
     have h' := congrArg (fun z : Subgroup.center L => ((z : L) : G)) hk
     simpa using h'
-  exact e6QTwoEqOneOfPowThreeOfPowTwo hy3G hy2
+  exact pow_three_pow_two_eq_one_cv hy3G hy2
 
 omit [Finite G] in
 private theorem frameTorusHom_fixes_quotient_of_card_six
@@ -100,7 +101,7 @@ private theorem frameTorusHom_fixes_quotient_of_card_six
           (l₀ * ((e6QTwoBstarConjAction hNL b)⁻¹ l₀)⁻¹) ∈
           (Subgroup.center L).map ((e6QTwoBstarConjAction hNL b) : L →* L) :=
         Subgroup.mem_map_of_mem ((e6QTwoBstarConjAction hNL b) : L →* L) hmem
-      rwa [e6QTwoCenterMapMulAut] at hmap
+      rwa [map_center_eq_self] at hmap
     rwa [map_mul, map_inv, MulAut.apply_inv_self] at h'
   have hmk : QuotientGroup.mk' (Subgroup.center L)
       (e6QTwoBstarConjAction hNL b l₀) = QuotientGroup.mk' (Subgroup.center L) l₀ :=
@@ -220,7 +221,7 @@ private theorem three_pow_four_le_card_inf_of_card_six
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨Q, hQ, hlift⟩ :=
     exists_frameTorus_lift_of_card_six hK θ hperf hZ2 hBs hcard hx hBL hstar hNL hI
-  have hkerπ : (piOf (K := K) θ).ker = Subgroup.center L := piOf_ker_aux θ
+  have hkerπ : (piOf (K := K) θ).ker = Subgroup.center L := piOf_ker θ
   have hinf : ((Bs ⊓ L).subgroupOf L) ⊓ (piOf (K := K) θ).ker = ⊥ := by
     rw [hkerπ, Subgroup.eq_bot_iff_forall]
     intro y hy
@@ -231,7 +232,7 @@ private theorem three_pow_four_le_card_inf_of_card_six
     have hy2 : y ^ 2 ^ k = 1 := by
       have h' := congrArg (fun z : Subgroup.center L => (z : L)) hk
       simpa using h'
-    exact e6QTwoEqOneOfPowThreeOfPowTwo hy3 hy2
+    exact pow_three_pow_two_eq_one_cv hy3 hy2
   have hcard_sub : Nat.card ↥((Bs ⊓ L).subgroupOf L) = Nat.card ↥(Bs ⊓ L) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : Bs ⊓ L ≤ L)).toEquiv
   have hcardmap : Nat.card ↥(((Bs ⊓ L).subgroupOf L).map (piOf (K := K) θ)) =
@@ -301,7 +302,7 @@ private theorem card_inf_le_three_pow_four_of_card_six
     exact Prod.ext (Subtype.ext haeq) (Subtype.ext hyeq)
   have hupper : Nat.card ↥(Bs ⊓ L) ≤ 3 ^ 4 := by
     have hle := Nat.card_le_card_of_injective f hf_inj
-    have hsup := card_inf_sup_centralizer_of_card_six hK θ hperf hBs hcard hx hBL hNL hI
+    have hsup := e6QTwoSixCardInfSupCentralizer hK θ hperf hBs hcard hx hBL hNL hI
     rw [Nat.card_prod, Nat.card_zpowers, orderOf_eq_prime hx3 hx1, hsup] at hle
     norm_num at hle ⊢
     omega
@@ -335,7 +336,7 @@ private theorem card_map_inf_eq_three_pow_four_of_card_six
     (hZ2 : IsPGroup 2 (Subgroup.center L)) (hBs : IsElemAbelian 3 Bs)
     (hEq : Nat.card ↥(Bs ⊓ L) = 3 ^ 4) :
     Nat.card ↥(((Bs ⊓ L).subgroupOf L).map (piOf (K := K) θ)) = 3 ^ 4 := by
-  have hkerπ : (piOf (K := K) θ).ker = Subgroup.center L := piOf_ker_aux θ
+  have hkerπ : (piOf (K := K) θ).ker = Subgroup.center L := piOf_ker θ
   have hinf : ((Bs ⊓ L).subgroupOf L) ⊓ (piOf (K := K) θ).ker = ⊥ := by
     rw [hkerπ, Subgroup.eq_bot_iff_forall]
     intro y hy
@@ -346,7 +347,7 @@ private theorem card_map_inf_eq_three_pow_four_of_card_six
     have hy2 : y ^ 2 ^ k = 1 := by
       have h' := congrArg (fun z : Subgroup.center L => (z : L)) hk
       simpa using h'
-    exact e6QTwoEqOneOfPowThreeOfPowTwo hy3 hy2
+    exact pow_three_pow_two_eq_one_cv hy3 hy2
   have hcard_sub : Nat.card ↥((Bs ⊓ L).subgroupOf L) = Nat.card ↥(Bs ⊓ L) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : Bs ⊓ L ≤ L)).toEquiv
   have hcardmap : Nat.card ↥(((Bs ⊓ L).subgroupOf L).map (piOf (K := K) θ)) =

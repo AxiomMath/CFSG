@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreTwoBBig
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -55,7 +56,7 @@ theorem TwoB_t_mem_Y (hD1 : ∀ u ∈ Δ.D, φ.x⁻¹ * u * φ.x ∈ Δ.D → u 
         y ≠ Δ.t * Δ.dz := by
       by_contra hno
       push Not at hno
-      have := card_le_of_forall_mem_finset (Y ⊓ centralizer ({Δ.t} : Set X))
+      have := card_le_of_forall_mem (Y ⊓ centralizer ({Δ.t} : Set X))
         {1, Δ.t * Δ.dz} fun y hy => by
           simp only [Finset.mem_insert, Finset.mem_singleton]
           by_cases h1 : y = 1

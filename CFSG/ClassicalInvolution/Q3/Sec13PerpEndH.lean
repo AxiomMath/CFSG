@@ -5,6 +5,9 @@ import CFSG.ClassicalInvolution.Q3.Sec13StarAE5
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5Cent6
 public import CFSG.ClassicalInvolution.Q3.Sec13PerpEndModel
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -45,10 +48,6 @@ private theorem endH_exists_not_mem {m : ℕ} (hm : 5 ≤ m) (ι : Fin 4 ↪ Fin
   have := Fintype.card_le_of_surjective (⇑ι) hs
   simp only [Fintype.card_fin] at this
   omega
-
-private theorem endH_zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem endH_eq_one_of_comm {m : ℕ} (h5 : 5 ≤ m) (h7 : m ≤ 7) {x : AEQ m}
     (hx : ∀ a ∈ (aeSub m).map (mkQ m), x * a = a * x) : x = 1 := by
@@ -135,7 +134,7 @@ theorem endH_eq_one_of_comm {m : ℕ} (h5 : 5 ≤ m) (h7 : m ≤ 7) {x : AEQ m}
       rw [h2]
       exact hlo _ 0
   have hone : w₁ = 1 ∨ w₁ = allOnes m := by
-    rcases endH_zmod2_cases (w₁.vec (endH_lo m hm4 0)) with ha | ha
+    rcases zmod2_cases (w₁.vec (endH_lo m hm4 0)) with ha | ha
     · left
       exact Wr.ext (funext fun p => by rw [hall p, ha]; rfl) hperm
     · right
@@ -145,19 +144,6 @@ theorem endH_eq_one_of_comm {m : ℕ} (h5 : 5 ≤ m) (h7 : m ≤ 7) {x : AEQ m}
   · rw [h, map_one]
   · rw [h]
     exact (QuotientGroup.eq_one_iff (allOnes m)).mpr (mem_piSub.mpr (Or.inr rfl))
-
-private theorem endH_comm_comm {H : Type*} [Group H] {a b : H} (h : a * b = b * a) :
-    a * b * a⁻¹ * b⁻¹ = 1 := by
-  rw [show a * b * a⁻¹ * b⁻¹ = a * b * (b * a)⁻¹ by group, h, mul_inv_cancel]
-
-private theorem endH_mul_self_of_permBar {m : ℕ} {y : AEQ m} (h : TL4.permBar m y = 1) :
-    y * y = 1 := by
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (piSub m) y
-  rw [TL4.permBar_mkQ] at h
-  have ha : a = Wr.ofVec a.vec := Wr.ext rfl h
-  rw [← map_mul, ha, TL4.ofVec_mul_ofVec]
-  have h2 : a.vec + a.vec = 0 := funext fun i => Wr.zmod_two_add_self _
-  rw [h2, show Wr.ofVec (0 : Fin m → ZMod 2) = 1 from rfl, map_one]
 
 private theorem endH_five_perms : ∃ c₁ c₂ : Equiv.Perm (Fin 5),
     AE.Wr.wsum (AE.Wr.ofPerm c₁) = 0 ∧ Equiv.Perm.sign c₁ = 1 ∧
@@ -347,7 +333,7 @@ theorem commute_h (c : CaseBU Ω K P₁ P₂ g u h e T)
         simp only [hVdef, map_mul, map_inv]
       rw [e]
       simp only [map_mul, map_inv]
-      exact endH_comm_comm hcomm
+      exact comm_rel hcomm
     have hsq : J.φ (Yh V) * J.φ (Yh V) = 1 := endH_mul_self_of_permBar hperm
     have hWW : Yh V * Yh V ∈ Subgroup.center ↥(pSpan P) :=
       J.ker_le (by rw [MonoidHom.mem_ker, map_mul]; exact hsq)

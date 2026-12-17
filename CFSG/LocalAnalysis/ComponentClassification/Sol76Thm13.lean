@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Thm13Aux
-public import CFSG.Open.AschbacherComponentTypeTheorem5
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Props
+public import CFSG.Milestones.CL_LIT_Aschbacher_component_type_theorem_5
 
 public section
 
@@ -48,13 +48,13 @@ theorem false_of_isSolomonChoice
     fun i => ((K i).subgroupOf D).map (QuotientGroup.mk' _) with hAbar
   have hpre : ∀ i, aschbacherThm5Preimage D (Abar i) = K i ⊔ oddCoreIn D := fun i =>
     aschbacherThm5Preimage_map_subgroupOf (hKD i)
-  have hcore : aschbacherThm5Core D = oddCoreIn D := aschbacherThm5Core_eq_oddCoreIn D
+  have hcore : aschbacherThm5Core D = oddCoreIn D := FooteLit.aschbacherThm5Core_eq D
   have hq : ∀ i, CFSG.IsQuasisimple ↥(Abar i) := fun i =>
-    isQuasisimple_image (hKtwo i) _ (aschbacherThm5OddCore_eq_pPrimeCore' _)
+    isQuasisimple_image (hKtwo i) _ (GH74.GLS.PU3.Thm5.oddCore_eq _)
   have hcomm : ∀ i j, i ≠ j → ∀ x ∈ Abar i, ∀ y ∈ Abar j, x * y = y * x := by
     rintro i j hij _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq, aschbacherThm5OddCore_eq_pPrimeCore']
+      QuotientGroup.eq, GH74.GLS.PU3.Thm5.oddCore_eq]
     have hmem : ((a * b)⁻¹ * (b * a) : D) ∈ ((oddCoreIn D).subgroupOf D) := by
       rw [mem_subgroupOf]
       have h3 : (((a * b)⁻¹ * (b * a) : D) : G) = ⁅(b : G)⁻¹, (a : G)⁻¹⁆ := by
@@ -111,7 +111,7 @@ theorem false_of_isSolomonChoice
     have htgH := hcov j _ htg htj
     rw [hcore, hpre] at hti htj
     exact h1 (K i) (hKmem i) (K j) (hKmem j) t g htH htgH ht htZ
-      (fun a ha => hti a (mem_sup_left ha)) (fun a ha => htj a (mem_sup_left ha))
+      (fun a ha => hti a (Subgroup.mem_sup_left ha)) (fun a ha => htj a (Subgroup.mem_sup_left ha))
   have hii : ∀ (i : Fin r) (g : G) (X : Subgroup G),
       X ≤ (normalizer (D : Set G)).map (MulAut.conj g⁻¹).toMonoidHom →
       (∀ a ∈ aschbacherThm5Preimage D (Abar i), ∃ x ∈ X, ∃ o ∈ aschbacherThm5Core D,
@@ -119,8 +119,8 @@ theorem false_of_isSolomonChoice
       g ∈ normalizer (D : Set G) := by
     intro i g X hX hXa
     rw [hcore, hpre] at hXa
-    exact h2 (K i) (hKmem i) g X hX (fun a ha => hXa a (mem_sup_left ha))
-  rcases Thm.aschbacher_component_type_theorem_five G D r (by omega) Abar hdistinct hsemisimple
+    exact h2 (K i) (hKmem i) g X hX (fun a ha => hXa a (Subgroup.mem_sup_left ha))
+  rcases Milestones.cl_lit_aschbacher_component_type_theorem_5 G D r (by omega) Abar hdistinct hsemisimple
     hcomm hgen hperm hi hii hHtop with h | ⟨-, hrank⟩
   · omega
   · have h3 := (hrank ⟨0, by omega⟩ ⟨1, by omega⟩ (by simp)).2.1

@@ -21,6 +21,28 @@ import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Baumann
 import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss18A5
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.McLaughlinShape
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockAlt
+import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockFrame
+import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockHom
+import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockLift
+import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockPure
+import CFSG.LocalAnalysis.GLTheoremB.I2810.AltCentre
+import CFSG.LocalAnalysis.GLTheoremB.I2810.AltDegree
+import CFSG.LocalAnalysis.GLTheoremB.I2810.CoreAlt
+import CFSG.LocalAnalysis.GLTheoremB.I2810.CoreAltSix
+import CFSG.LocalAnalysis.GLTheoremB.I2810.CoreAltSwap
+import CFSG.LocalAnalysis.GLTheoremB.I2810.CoreClifford
+import CFSG.LocalAnalysis.GLTheoremB.I2810.CoreOrth
+import CFSG.LocalAnalysis.GLTheoremB.I2810.InducedAux
+import CFSG.LocalAnalysis.GLTheoremB.I2810.OmegaCard
+import CFSG.LocalAnalysis.GLTheoremB.I2810.Step0Basic
+import CFSG.LocalAnalysis.GLTheoremB.I2810.Step0Cent
+import CFSG.LocalAnalysis.GLTheoremB.I2810.Step0Concl
+import CFSG.LocalAnalysis.GLTheoremB.I2810.Step0Offender
+import CFSG.LocalAnalysis.GLTheoremB.I2810.Step0Quasi
+import CFSG.LocalAnalysis.GLTheoremB.I2810.StronglyRealAut
+import CFSG.LocalAnalysis.GLTheoremB.I2810.StronglyRealFour
+import CFSG.LocalAnalysis.GLTheoremB.I2810.StronglyRealInd
 
 public section
 
@@ -35,19 +57,19 @@ variable {X : Type} [Group X] [Finite X] {W K S : Subgroup X} [W.Normal]
 
 theorem step0 (h : Setup28 W K S) (hd : ¬ Concl28d K S) :
     Red28 W K S ∧ ∃ A, Off28 W K S A := by
-  have hq := s0_quasi h
-  have hnt : ¬ K ≤ Subgroup.centralizer (vOf W K S : Set X) := fun hK => hd (s0_concl28d_of_cent h hK)
-  obtain ⟨hve, hvl, hvn⟩ := s0_v_props h
+  have hq := s0_quasi_aux h
+  have hnt : ¬ K ≤ Subgroup.centralizer (vOf W K S : Set X) := fun hK => hd (s0_concl28d_aux h hK)
+  obtain ⟨hve, hvl, hvn⟩ := s0_v_props_aux h
   have hw1le : W ≤ kerAct W K S := fun w hw =>
     ⟨h.hWS hw, fun k _ => by
       have h1 : ⁅w, k⁆ = w * (k * w⁻¹ * k⁻¹) := by simp only [commutatorElement_def]; group
       rw [h1]
       exact W.mul_mem hw (Subgroup.Normal.conj_mem _ (W.inv_mem hw) k)⟩
   have hw1S : kerAct W K S ≤ S := fun s hs => hs.1
-  refine ⟨⟨hq, s0_o2K h, hw1le, hw1S, s0_w1_nrm h, ?_, s0_k_w1 h, hve, hvl, hvn, hnt,
-    s0_cent_comm h hq hnt⟩, ?_⟩
+  refine ⟨⟨hq, s0_o2K_aux h, hw1le, hw1S, s0_w1_nrm_aux h, ?_, s0_k_w1_aux h, hve, hvl, hvn, hnt,
+    s0_cent_comm_aux h hq hnt⟩, ?_⟩
   · exact fun c hc => hw1le (h.hC (Subgroup.centralizer_le (fun w hw => hw1le hw) hc))
-  · obtain ⟨A, hAm, hAn⟩ := s0_exists_offender h hd
+  · obtain ⟨A, hAm, hAn⟩ := s0_exists_offender_aux h hd
     exact ⟨A, hAm, hAn, s0_off h hq hnt hAm⟩
 
 end Step0
@@ -60,7 +82,7 @@ theorem card_two_or_four (h : Setup28 W K S) {A : Subgroup X} (hA : Off28 W K S 
     Nat.card ↥(indAut W K A) = 2 ∨ Nat.card ↥(indAut W K A) = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hAS : A ≤ S := hA.isMax.1
-  have hc := c_card_indAut h hAS
+  have hc := InducedAux.card_indAut h hAS
   have hpg : IsPGroup 2 ↥A := hA.isMax.2.1.isPGroup
   obtain ⟨m, hm⟩ := hpg.index ((kerAct W K S).subgroupOf A)
   have hne : Nat.card ↥(indAut W K A) ≠ 1 := by
@@ -103,8 +125,8 @@ theorem case_four (h : Setup28 W K S) (hR : Red28 W K S) {A : Subgroup X} (hA : 
   have hc : Nat.card ↥(indAut W K A) = 2 := by
     rcases card_two_or_four h hA (by omega) with h | h <;> omega
   obtain ⟨a, haA, hna, ha2, htr⟩ := transv_of_card_two h hR hA hc
-  exact inverts_five_contra h hR (hA.isMax.1 haA) ha2 htr
-    (hyp4_inverts_five h h4 (hA.isMax.1 haA) hna)
+  exact SRAut.inverts_five_contra_aux h hR (hA.isMax.1 haA) ha2 htr
+    (SRFour.hyp4_inverts_five_aux h h4 (hA.isMax.1 haA) hna)
 
 end CaseFour
 
@@ -117,9 +139,9 @@ theorem inverts_big_contra (h : Setup28 W K S)
     (hinv : Inverts W K a (fun m => 5 < m)) : False := by
   have haS : a ∈ S := hA.isMax.1 haA
   have ha2 : a ^ 2 = 1 := hA.isMax.2.1.2 a haA
-  obtain ⟨y, hyodd, ⟨m, -, hm5, hmy⟩, hyinv⟩ := inverts_to_aut h hR haS ha2 hinv
+  obtain ⟨y, hyodd, ⟨m, -, hm5, hmy⟩, hyinv⟩ := SRAut.inverts_to_aut_aux h hR haS ha2 hinv
   have hτ := vAct_sq hR (Subgroup.mem_sup_right haS) ha2
-  have hidx := offender_fix_index h hR hA hc haA
+  have hidx := SRAut.offender_fix_index_aux h hR hA hc haA
   have hfin : Finite (MulAut ↥(vOf W K S)) :=
     Finite.of_injective (fun f : MulAut ↥(vOf W K S) => (f : ↥(vOf W K S) → ↥(vOf W K S)))
       DFunLike.coe_injective
@@ -135,7 +157,7 @@ theorem hyp1_card_two (hOut : Chev2OutTwoRank)
     c_le_four_one hOut h h1 (indAut_mono hA.isMax.1) (c_indAut_elemAbelian h hA.isMax.1 hA.isMax.2.1)
   rcases card_two_or_four h hA hle with h2 | h4
   · exact h2
-  · obtain ⟨a, haA, -, hinv⟩ := hyp1_inverts_big hInv h h1 hA h4
+  · obtain ⟨a, haA, -, hinv⟩ := SRInd.hyp1_inverts_big_aux hInv h h1 hA h4
     exact (inverts_big_contra h hR hA h4 haA hinv).elim
 
 end CaseOneRank
@@ -149,8 +171,8 @@ theorem a7_structure
     (hc : ∀ a b : V, a * b = b * a) (h2 : ∀ v : V, v * v = 1)
     {π7 : ↥Kh →* ↥(alternatingGroup (Fin 7))} {Vv7 V₇ : Subgroup ↥(alternatingGroup (Fin 7))}
     (d : ASData Kh Eh 7 π7 Vv7 V₇) (hidx : (fixV' Kh).index ≤ 16) : A7Struct Kh := by
-  obtain ⟨hZ, hi⟩ := a7_center_index hc h2 d hidx
-  obtain ⟨h16, hirr⟩ := a7_comm_irred hc h2 d hZ hi
+  obtain ⟨hZ, hi⟩ := LayerM.a7_center_index_aux hc h2 d hidx
+  obtain ⟨h16, hirr⟩ := LayerM.a7_comm_irred_aux hc h2 d hZ hi
   exact ⟨hZ, h16, hirr⟩
 
 theorem as_four
@@ -158,14 +180,14 @@ theorem as_four
     (d : ASData Kh Eh n π Vv V₄) (hE : Nat.card ↥Eh = 4) (h5 : n ≠ 5) (h6 : n ≠ 6) (h8 : n ≠ 8) :
     n = 7 ∧ A7Struct Kh := by
   obtain ⟨hV₄, hVv⟩ := d.root
-  have hcard := card_Vv_eq d
+  have hcard := LayerM.card_Vv_eq_aux d
   have hVv4 : Nat.card ↥Vv = 4 := hcard.trans hE
   have hn := d.hn
   by_cases h7 : n = 7
   · subst h7
-    obtain ⟨s, xs, hs, -, hgen⟩ := perm_gen_seven hV₄ hVv (Or.inr hVv4)
-    obtain ⟨J, hJi, hJK, hJ⟩ := lift_core d xs
-    have hKJ : Kh ≤ J := kh_le_J d hgen hJK hJ
+    obtain ⟨s, xs, hs, -, hgen⟩ := CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.LayerM.perm_gen_seven_aux hV₄ hVv (Or.inr hVv4)
+    obtain ⟨J, hJi, hJK, hJ⟩ := LayerM.lift_core_aux d xs
+    have hKJ : Kh ≤ J := LayerM.kh_le_J_aux d hgen hJK hJ
     have hidx : (fixV' Kh).index ≤ 16 := by
       have h1 : (fixV' Kh).index ∣ (fixV' J).index :=
         Subgroup.index_dvd_of_le (fixV'_le_of_le hKJ)
@@ -178,24 +200,24 @@ theorem as_four
   · exfalso
     have h9 : 9 ≤ n := by omega
     obtain ⟨s, xs, hs, F, hFG, hF⟩ := perm_gen_nine h9 hV₄ hVv (Or.inr hVv4)
-    obtain ⟨J, hJi, hJK, hJ⟩ := lift_core d xs
-    obtain ⟨Y, hYJ, π, hπ, hker⟩ := cover_A9 d hFG hF hJK hJ
+    obtain ⟨J, hJi, hJK, hJ⟩ := LayerM.lift_core_aux d xs
+    obtain ⟨Y, hYJ, π, hπ, hker⟩ := LayerM.cover_A9_aux d hFG hF hJK hJ
     rw [hE] at hJi
     rw [hVv4] at hs
-    exact a9_exclusion hc h2 (hJi.trans hs) hYJ π hπ hker
+    exact LayerM.a9_exclusion_aux hc h2 (hJi.trans hs) hYJ π hπ hker
 
 theorem as_two (hc : ∀ a b : V, a * b = b * a) (h2 : ∀ v : V, v * v = 1)
     (d : ASData Kh Eh n π Vv V₄) (hE : Nat.card ↥Eh = 2) (h5 : n ≠ 5) (h6 : n ≠ 6) (h8 : n ≠ 8) :
     False := by
   obtain ⟨hV₄, hVv⟩ := d.root
-  have hcard := card_Vv_eq d
+  have hcard := LayerM.card_Vv_eq_aux d
   have hVv2 : Nat.card ↥Vv = 2 := hcard.trans hE
   have hn := d.hn
   by_cases h7 : n = 7
   · subst h7
-    obtain ⟨s, xs, -, hs8, hgen⟩ := perm_gen_seven hV₄ hVv (Or.inl hVv2)
-    obtain ⟨J, hJi, hJK, hJ⟩ := lift_core d xs
-    have hKJ : Kh ≤ J := kh_le_J d hgen hJK hJ
+    obtain ⟨s, xs, -, hs8, hgen⟩ := CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.LayerM.perm_gen_seven_aux hV₄ hVv (Or.inl hVv2)
+    obtain ⟨J, hJi, hJK, hJ⟩ := LayerM.lift_core_aux d xs
+    have hKJ : Kh ≤ J := LayerM.kh_le_J_aux d hgen hJK hJ
     have hidx : (fixV' Kh).index ≤ 8 := by
       have h1 : (fixV' Kh).index ∣ (fixV' J).index :=
         Subgroup.index_dvd_of_le (fixV'_le_of_le hKJ)
@@ -205,14 +227,14 @@ theorem as_two (hc : ∀ a b : V, a * b = b * a) (h2 : ∀ v : V, v * v = 1)
       rw [hE] at hJi
       rw [hVv2] at hs8'
       exact h2'.trans (hJi.trans hs8')
-    exact a7_small_false hc h2 d hidx
+    exact LayerM.a7_small_false_aux hc h2 d hidx
   · have h9 : 9 ≤ n := by omega
     obtain ⟨s, xs, hs, F, hFG, hF⟩ := perm_gen_nine h9 hV₄ hVv (Or.inl hVv2)
-    obtain ⟨J, hJi, hJK, hJ⟩ := lift_core d xs
-    obtain ⟨Y, hYJ, π, hπ, hker⟩ := cover_A9 d hFG hF hJK hJ
+    obtain ⟨J, hJi, hJK, hJ⟩ := LayerM.lift_core_aux d xs
+    obtain ⟨Y, hYJ, π, hπ, hker⟩ := LayerM.cover_A9_aux d hFG hF hJK hJ
     rw [hE] at hJi
     rw [hVv2] at hs
-    exact a9_exclusion hc h2 (hJi.trans hs) hYJ π hπ hker
+    exact LayerM.a9_exclusion_aux hc h2 (hJi.trans hs) hYJ π hπ hker
 
 end LayerM
 
@@ -271,15 +293,15 @@ variable {e : (↥(bar W K) ⧸ Subgroup.center ↥(bar W K)) ≃* ↥(alternati
 theorem a5_I_o2_quot (h : Setup28 W K S) (hR : Red28 W K S) (d : A5Data W K S e V₄ B Ik) :
     pCoreOf 2 (Ik ⊔ S) = kerAct W K S ∧
       Nonempty (↥(Ik ⊔ S) ⧸ CFSG.pCore 2 ↥(Ik ⊔ S) ≃* ↥(alternatingGroup (Fin 5))) := by
-  obtain ⟨φ, hφ, hker⟩ := a5_I_hom h hR d
-  exact oTwo_of_hom (le_sup_of_le_right hR.w1_S) (h.hS.to_le hR.w1_S) φ hφ hker
+  obtain ⟨φ, hφ, hker⟩ := A5Hom.a5_I_hom_aux h hR d
+  exact A5Pure.oTwo_of_hom_aux (le_sup_of_le_right hR.w1_S) (h.hS.to_le hR.w1_S) φ hφ hker
 
 theorem a5_frame_of_data (h : Setup28 W K S) (hR : Red28 W K S) (d : A5Data W K S e V₄ B Ik) :
     A5Frame W K S (Ik ⊔ S) := by
   have hq := a5_I_o2_quot h hR d
-  have hdz := a5_I_dec_zker h hR d
+  have hdz := A5Hom.a5_I_dec_zker_aux h hR d
   exact ⟨le_sup_of_le_right hR.w1_S, sup_le (d.Ik_le.trans le_sup_left) le_sup_right, le_sup_right,
-    a5_I_sylow h hR d, hq.2, hq.1, hdz.1, hdz.2, a5_I_gen h hR d⟩
+    A5Hom.a5_I_sylow_aux h hR d, hq.2, hq.1, hdz.1, hdz.2, A5Hom.a5_I_gen_aux h hR d⟩
 
 end A5Leaves
 
@@ -289,8 +311,8 @@ theorem a5_frame (h : Setup28 W K S) (hR : Red28 W K S)
     (hS4 : Nat.card ↥(bar W S ⊓ bar W K) = 4) (hind : Nat.card ↥(indAut W K S) = 4) :
     ∃ I, A5Frame W K S I := by
   obtain ⟨V₄, hV₄, hsv⟩ := a5_S_dec h hR hroot hS4 hind
-  obtain ⟨B, hVB, hBq, hBgen⟩ := a7_gen_A5 hV₄
-  obtain ⟨Ik, hle, hinto, honto, hker⟩ := a5_lift h e hBq
+  obtain ⟨B, hVB, hBq, hBgen⟩ := A5Alt.a7_gen_A5_aux hV₄
+  obtain ⟨Ik, hle, hinto, honto, hker⟩ := A5Lift.a5_lift_aux h e hBq
   have d : A5Data W K S e V₄ B Ik :=
     ⟨hV₄, hsv, a5_NK h hR hsv, hVB, hBq, hBgen, hle, hinto, honto, hker⟩
   exact ⟨Ik ⊔ S, a5_frame_of_data h hR d⟩
@@ -346,8 +368,8 @@ theorem a5_apply (h : Setup28 W K S) (hR : Red28 W K S) (hd : ¬ Concl28d K S) {
     ∃ p ∈ K, p ∉ zPre W K ∧ ∀ w ∈ kerAct W K S, ⁅p, w⁆ ∈ vOf W K S := by
   have hPH := a5_pushHyp hR hI
   have hnat := CFSG.Quasithin.F53Push.hss18A5_holds X I S (vOf W K S) hPH hI.quot (a5_J_not_le hA hI)
-  have hB := CFSG.Quasithin.F53Push.baumann_c_a5 hPH hI.quot hnat (a5_nochar h hR hd hI)
-  obtain ⟨p, hpK, hpz, hpI⟩ := a5_pick h hR hI
+  have hB := CFSG.Quasithin.F53Push.baumann_c_a5 hPH hI.quot hnat (A5Fr.a5_nochar_aux h hR hd hI)
+  obtain ⟨p, hpK, hpz, hpI⟩ := A5Fr.a5_pick_aux h hR hI
   refine ⟨p, hpK, hpz, fun w hw => ?_⟩
   have hw' : w ∈ pCoreOf 2 I := hI.o2 ▸ hw
   have h1 := hB (Subgroup.commutator_mem_commutator hw' hpI)
@@ -371,10 +393,10 @@ theorem case_three
   · obtain ⟨hn7, hstruct⟩ := as_four hVc hV2 d (hcardE.trans h4) hne5 hne6 hne8
     subst hn7
     have hge : 4 ≤ Nat.card ↥(indAut W K S) := h4 ▸ hAS
-    have hroot := rootFour_of_card h hact hge
+    have hroot := Hyp3Aux.rootFour_of_card_aux h hact hge
     have hind : Nat.card ↥(indAut W K S) = 4 := le_antisymm (c_le_four_three h h3) hge
     refine ⟨e, hroot, fun hS4 => ?_⟩
-    have hA7 := glue_a7 h hR hstruct
+    have hA7 := Hyp3Aux.a7x_of_struct h hR hstruct
     obtain ⟨I, hI⟩ := a5_frame h hR hroot hS4 hind
     obtain ⟨p, hpK, hpz, hpE⟩ := a5_apply h hR hd hA hI
     have hE := normal_closure_K h hR hpK hpz hpE
@@ -410,11 +432,11 @@ theorem omega_of_orth {a : X} {U₁ U₂ : Subgroup X} {P : Type} [AddCommGroup 
   have hnt' : ⁅orthGL Q, orthGL Q⁆ ≠ ⊥ := hL ▸ hnt
   have hperf' : ⁅⁅orthGL Q, orthGL Q⁆, ⁅orthGL Q, orthGL Q⁆⁆ = ⁅orthGL Q, orthGL Q⁆ := by
     rw [← hL]; exact hperf
-  obtain ⟨n, hn, hplus | hminus⟩ := orth_coords Q hQ hperf' hnt'
+  obtain ⟨n, hn, hplus | hminus⟩ := CoreAux.orth_coords_of_perfect Q hQ hperf' hnt'
   · obtain ⟨φc, hφc⟩ := hplus
-    exact ⟨n, hn, Or.inl (omega_model_of_coords _ hd htriv htr φc hφc hH hL)⟩
+    exact ⟨n, hn, Or.inl (CoreAux.omega_model_of_coords_proof _ hd htriv htr φc hφc hH hL)⟩
   · obtain ⟨φc, hφc⟩ := hminus
-    exact ⟨n, hn, Or.inr (omega_model_of_coords _ hd htriv htr φc hφc hH hL)⟩
+    exact ⟨n, hn, Or.inr (CoreAux.omega_model_of_coords_proof _ hd htriv htr φc hφc hH hL)⟩
 
 theorem isAlt_transv_swap {P : Type} [AddCommGroup P] [Module (ZMod 2) P] [Finite P]
     {L : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) P)} {m : ℕ} (hm : 5 ≤ m)
@@ -422,8 +444,8 @@ theorem isAlt_transv_swap {P : Type} [AddCommGroup P] [Module (ZMod 2) P] [Finit
     (hτn : τ ∈ Subgroup.normalizer (L : Set (LinearMap.GeneralLinearGroup (ZMod 2) P))) :
     AltSwapConcl L m τ := by
   by_cases h6 : m = 6
-  · subst h6; exact isAlt_transv_swap_six hA hτ hτn
-  · exact isAlt_transv_swap_ne6 hm h6 hA hτ hτn
+  · subst h6; exact CoreAux.isAlt_transv_swap_six_proof hA hτ hτn
+  · exact CoreAux.isAlt_transv_swap_ne6_proof hm h6 hA hτ hτn
 
 omit [Finite X] [W.Normal] in
 theorem alt_of_sym {a : X} {U₁ U₂ : Subgroup X} {P : Type} [AddCommGroup P] [Module (ZMod 2) P]
@@ -439,9 +461,9 @@ theorem alt_of_sym {a : X} {U₁ U₂ : Subgroup X} {P : Type} [AddCommGroup P] 
     (hperf : ⁅(K.subgroupOf (Mof K a)).map ρ, (K.subgroupOf (Mof K a)).map ρ⁆ =
       (K.subgroupOf (Mof K a)).map ρ)
     (hnt : (K.subgroupOf (Mof K a)).map ρ ≠ ⊥) : AltModel W K a U₁ U₂ := by
-  obtain ⟨m, hm, hA⟩ := sym_isAlt hsym hL hperf hnt
+  obtain ⟨m, hm, hA⟩ := CoreAux.sym_isAlt_of_perfect hsym hL hperf hnt
   obtain ⟨σ, φa, θ, hσ, hφ, hσθ⟩ := isAlt_transv_swap hm hA htr htn
-  exact altModel_of_isAlt hd htriv hm σ φa θ hσ hφ hσθ
+  exact CoreAux.altModel_of_isAlt_proof hd htriv hm σ φa θ hσ hφ hσθ
 
 theorem core (h : Setup28 W K S) (hR : Red28 W K S) {a : X} (haS : a ∈ S)
     (hna : a ∉ kerAct W K S) (ha2 : a ^ 2 = 1) (htr : TransvOn (vOf W K S) a)
@@ -452,7 +474,7 @@ theorem core (h : Setup28 W K S) (hR : Red28 W K S) {a : X} (haS : a ∈ S)
   have hKa : ∀ x ∈ K, a * x * a⁻¹ ∈ K := fun x hx =>
     ((Subgroup.mem_normalizer_iff.1 (h.hN haS) x).1 hx)
   have hts : TransSection K (vOf W K S) U₁ U₂ a :=
-    ⟨kirred_of_irredM hKa hR.v_elem htsM, htsM.asec⟩
+    ⟨CoreAux.kirred_of_irredM_proof hKa hR.v_elem htsM, htsM.asec⟩
   have hel : IsElemAbelian 2 U₁ := hR.v_elem.mono htsM.le.2
   obtain ⟨P, _, _, _, ρ, φ, hd⟩ := secRep_exists K a ha2 hKa U₁ U₂ hel htsM.le.1 htsM.inv₁
     htsM.inv₂ htsM.asec.inv₁ htsM.asec.inv₂
@@ -498,7 +520,7 @@ theorem case_one
   obtain ⟨U₁, U₂, hts, hmod⟩ := core h hR haS hna ha2 htr (c1_outer h h1 haS hna)
   rcases hmod with hm | hAlt
   · obtain ⟨n, hn2, hΩ⟩ := omega_n_two h hR h1 hm
-    have hS2 := c1_cardS_of_one_le hL1 h hR h1 hA hc2 (by omega) hΩ
+    have hS2 := OmegaCard.c1_cardS_aux hL1 h hR h1 hA hc2 (by omega) hΩ
     have hZ := OmegaCentre.centre_trivial_of_cover OmegaCentre.omegaNoOddCover_holds h hR hn2 hΩ
     have hE := heart h hR hd haS hna (S_cases h haS hna hS2)
       (centMax_of_omega_of_centre h hR hts hZ haS hna hS2 hn2 hΩ)
@@ -514,11 +536,11 @@ theorem omega_alt_degree (h : Setup28 W K S) (hR : Red28 W K S) {a : X} {U₁ U�
     (n = 1 ∧ OmegaMinus W K a U₁ U₂ 1) ∨ (n = 2 ∧ OmegaPlus W K a U₁ U₂ 2) := by
   rcases hΩ with hp | hm
   · obtain ⟨n₀, hn₀, ⟨e⟩⟩ := omega_alt_iso _ h hR hts hAlt hp
-    have h2 := alt_omega_plus_degree hn₀ hn e
+    have h2 := AltDegree.plus_degree hn₀ hn e
     subst h2
     exact Or.inr ⟨rfl, hp⟩
   · obtain ⟨n₀, hn₀, ⟨e⟩⟩ := omega_alt_iso _ h hR hts hAlt hm
-    have h1 := alt_omega_minus_degree hn₀ hn e
+    have h1 := AltDegree.minus_degree hn₀ hn e
     subst h1
     exact Or.inl ⟨rfl, hm⟩
 
@@ -534,7 +556,7 @@ theorem omega_to_alt (h : Setup28 W K S) (hR : Red28 W K S) {a : X} {U₁ U₂ :
 theorem case_two (h : Setup28 W K S) (hR : Red28 W K S)
     (hd : ¬ Concl28d K S) {A : Subgroup X} (hA : Off28 W K S A) (h2 : Hyp28Two W K S) :
     Concl28b W K S := by
-  have hZ := hyp28Two_center h h2
+  have hZ := AltCentre.center_bot_of_hyp28Two h h2
   have hS2 : Nat.card ↥(indAut W K S) = 2 := by
     obtain ⟨-, -, -, -, n, e, hact⟩ := h2
     exact hact.1

@@ -3,7 +3,6 @@ module
 public import CFSG.Quasithin.Background.CommVBasics
 public import CFSG.CGT.PushingUpLit.BHS.ThreeConj
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteenAlt
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -19,6 +18,8 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.D2Conj
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.EmptyFaithful.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,29 +35,6 @@ local macro "comm_group" : tactic =>
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem mem_map_conjHom_iff {H : Subgroup G} {a x : G} :
-    x ∈ H.map (MulAut.conj a).toMonoidHom ↔ a⁻¹ * x * a ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem map_conjHom_eq_iff_mem_normalizer {H : Subgroup G} {a : G} :
-    H.map (MulAut.conj a).toMonoidHom = H ↔ a ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MulEquiv.toMonoidHom_eq_coe]
-
-theorem inv_mul_mem_normalizer_of_map_conjHom_eq {H : Subgroup G} {a b : G}
-    (h : H.map (MulAut.conj a).toMonoidHom = H.map (MulAut.conj b).toMonoidHom) :
-    a⁻¹ * b ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 : a⁻¹ * (b * x * b⁻¹) * a ∈ H ↔ x ∈ H := by
-    rw [← mem_map_conjHom_iff, h, mem_map_conjHom_iff]
-    simp [mul_assoc]
-  rw [show a⁻¹ * b * x * (a⁻¹ * b)⁻¹ = a⁻¹ * (b * x * b⁻¹) * a by group]
-  exact h1.symm
-
-theorem card_map_conjHom (H : Subgroup G) (a : G) :
-    Nat.card (H.map (MulAut.conj a).toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj a).injective
 
 theorem map_conjHom_le {H N : Subgroup G} {a : G} (ha : ∀ n ∈ N, a * n * a⁻¹ ∈ N) (hH : H ≤ N) :
     H.map (MulAut.conj a).toMonoidHom ≤ N := by
@@ -75,11 +53,6 @@ theorem mem_fixV_map_conj {E : Subgroup (MulAut V)} {a : MulAut V} {v : V} (hv :
     have h1 : a⁻¹ (a v) = v := by simp
     rwa [ha] at h1
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply, ha', hv e he, ha]
-
-theorem map_mem_fixV_of_mem_normalizer {E : Subgroup (MulAut V)} {x : MulAut V}
-    (hx : x ∈ Subgroup.normalizer (E : Set (MulAut V))) {v : V} (hv : v ∈ fixV E) :
-    x v ∈ fixV E :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hx hv
 
 theorem odd_card_of_isPGroup_three {N P : Subgroup (MulAut V)} (hN : IsPGroup 3 N) (hP : P ≤ N)
     [Finite P] : Odd (Nat.card P) := by
@@ -109,7 +82,7 @@ theorem mem_normalizer_of_forall_commV (hV : ∀ v : V, v ^ 2 = 1) {E N : Subgro
     · intro hv
       exact ⟨v, hv, by simp [hxW v hv]⟩
   have h := (conj_three_commute hV hN hEN (map_conjHom_le hxN hEN) hE
-    ((card_map_conjHom E x).trans hE) hW (hmap ▸ hW) (Ne.symm hne)).1
+    ((card_map_conj E x).trans hE) hW (hmap ▸ hW) (Ne.symm hne)).1
   rw [hmap, inf_idem] at h
   rw [h, Subgroup.card_bot] at hW
   exact absurd hW (by norm_num)
@@ -166,7 +139,7 @@ theorem card_inf_fixV_le_of_proj (hV : ∀ v : V, v ^ 2 = 1) {A E K : Subgroup (
     intro w hw x hx
     have hq : avgMap E w ∈ fixV E := avgMap_mem_fixV E w
     have hxp : x (π w) ∈ commV E := B15P4.map_commV_mem (hKN hx) _ (hπW w)
-    have hxq : x (avgMap E w) ∈ fixV E := map_mem_fixV_of_mem_normalizer (hKN hx) hq
+    have hxq : x (avgMap E w) ∈ fixV E := RonanF918.apply_mem_fixV_of_mem_normalizer (hKN hx) hq
     have hxw : x (π w) * (x (avgMap E w))⁻¹ = π w * (avgMap E w)⁻¹ := by
       have h0 : π w * (avgMap E w)⁻¹ = w := by rw [hπ]; group
       rw [← map_inv, ← map_mul, h0]
@@ -208,7 +181,7 @@ theorem offender_le_normalizer_of_card_three (hV : ∀ v : V, v ^ 2 = 1)
   have hr : ∀ i, r i ∈ A := fun i => (Quotient.out i).2
   let F : ι → Subgroup (MulAut V) := fun i => E.map (MulAut.conj (r i)).toMonoidHom
   have hFN : ∀ i, F i ≤ N := fun i => map_conjHom_le (hAN _ (hr i)) hEN
-  have hFc : ∀ i, Nat.card (F i) = 3 := fun i => (card_map_conjHom E (r i)).trans hE
+  have hFc : ∀ i, Nat.card (F i) = 3 := fun i => (card_map_conj E (r i)).trans hE
   have hFW : ∀ i, Nat.card (commV (F i)) = 4 := fun i => by
     rw [B19.commV_map_conj, Subgroup.card_map_of_injective (r i).injective, hW]
   have hFinj : ∀ i j, F i = F j → i = j := by
@@ -257,14 +230,14 @@ theorem offender_le_normalizer_of_card_three (hV : ∀ v : V, v ^ 2 = 1)
         refine iSup_le fun i => ?_
         rw [B19.commV_map_conj]
         rintro _ ⟨u, hu, rfl⟩
-        rw [mem_fixV_zpowers_iff]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply]
         have hc : x * r i = r i * x := hAe.1 x hxA (r i) (hr i)
         calc x ((r i).toMonoidHom u) = (x * r i) u := rfl
           _ = (r i * x) u := by rw [hc]
           _ = (r i) (x u) := rfl
           _ = (r i).toMonoidHom u := by rw [hxW u hu]; rfl
-      exact mem_fixV_zpowers_iff.1 (hle hw)
-  have hKst : K ≤ stabSub (commV E) := inf_le_left.trans (normalizer_commV_le_stabSub E)
+      exact Quasithin.mem_fixV_zpowers_iff_apply.1 (hle hw)
+  have hKst : K ≤ stabSub (commV E) := inf_le_left.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hK2 : ∀ k ∈ K, k ^ 2 = 1 := fun k hk => hAe.2 k (Subgroup.mem_inf.1 hk).2
   have h3 := relIndex_mul_card_fixV_le_four hV hKst hK2 hW
   have hCKe : cenIn K (commV E) = cenIn A (commV E) := by

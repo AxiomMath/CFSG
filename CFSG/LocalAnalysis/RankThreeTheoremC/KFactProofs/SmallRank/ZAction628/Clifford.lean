@@ -280,7 +280,7 @@ theorem z_centralizes_abelian {p f : ℕ} {S X N : Subgroup K} {z : K} (h : Setu
     intro w hw
     rw [Submodule.mem_bot]
     apply hz w
-    exact hw ⟨⟨z, mem_sup_right (mem_zpowers z)⟩, mem_subgroupOf.mpr (mem_zpowers z)⟩
+    exact hw ⟨⟨z, Subgroup.mem_sup_right (mem_zpowers z)⟩, mem_subgroupOf.mpr (mem_zpowers z)⟩
   rw [hinv, finrank_bot, zero_mul] at hmain
   have hpos : 0 < Module.finrank (ZMod f) W := Module.finrank_pos
   omega

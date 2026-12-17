@@ -2744,73 +2744,6 @@ public theorem huppert_II_8_25_transitive_degree_six_order_sixty
   exact huppert_II_4_7_primitive_degree_six_order_sixty
     hprimitive hΩcard hGcard
 
-/-- The II.8.2(a) consequence used in II.8.26: a Sylow subgroup of a
-subgroup of `PSL(2,p^f)` is elementary abelian. -/
-private theorem h826_sylow_elementary
-    {F : Type u} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
-    (hFcard : Nat.card F = p ^ f) (H : Subgroup (PSL2MatrixGroup F))
-    (P : Sylow p H) :
-    IsElementaryAbelian p P := by
-  classical
-  let : Fintype F := Fintype.ofFinite F
-  let : CharP F p :=
-    charP_of_card_eq_prime_pow (by simpa using hFcard)
-  obtain ⟨Q, hQcomap⟩ := P.exists_comap_subtype_eq
-  have hPmemQ (x : P) :
-      (((x : P) : H) : PSL2MatrixGroup F) ∈ (Q : Subgroup _) := by
-    have hx :
-        (x : H) ∈ (Q : Subgroup (PSL2MatrixGroup F)).comap H.subtype := by
-      rw [hQcomap]
-      exact x.property
-    exact hx
-  have hFieldElementary : IsElementaryAbelian p (Multiplicative F) := by
-    refine
-      { toIsMulCommutative :=
-          { is_comm := ⟨fun x y => mul_comm x y⟩ }
-        exponent_dvd_p := ?_ }
-    rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]
-    intro x
-    change Multiplicative.ofAdd x.toAdd ^ p = 1
-    rw [← ofAdd_nsmul]
-    simp
-  obtain ⟨eQ⟩ := huppert_II_8_2_a_sylow_equiv_additive hFcard Q
-  have hQElementary : IsElementaryAbelian p Q := by
-    refine
-      { toIsMulCommutative :=
-          { is_comm := ⟨fun x y => ?_⟩ }
-        exponent_dvd_p := ?_ }
-    · apply eQ.symm.injective
-      simpa using
-        hFieldElementary.toIsMulCommutative.is_comm.comm
-          (eQ.symm x) (eQ.symm y)
-    · rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]
-      intro x
-      apply eQ.symm.injective
-      have hx : (eQ.symm x) ^ p = 1 :=
-        Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-          hFieldElementary.exponent_dvd_p (eQ.symm x)
-      simpa using hx
-  refine
-    { toIsMulCommutative :=
-        { is_comm := ⟨fun x y => ?_⟩ }
-      exponent_dvd_p := ?_ }
-  · apply Subtype.ext
-    apply Subtype.ext
-    let xQ : Q := ⟨((x : H) : PSL2MatrixGroup F), hPmemQ x⟩
-    let yQ : Q := ⟨((y : H) : PSL2MatrixGroup F), hPmemQ y⟩
-    have hxy := congrArg Subtype.val
-      (hQElementary.toIsMulCommutative.is_comm.comm xQ yQ)
-    simpa [xQ, yQ] using hxy
-  · rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]
-    intro x
-    apply Subtype.ext
-    apply Subtype.ext
-    let xQ : Q := ⟨((x : H) : PSL2MatrixGroup F), hPmemQ x⟩
-    have hxpow : xQ ^ p = 1 :=
-      Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-        hQElementary.exponent_dvd_p xQ
-    simpa [xQ] using congrArg Subtype.val hxpow
-
 private theorem h826_card_actor_dvd_two_mul_card_of_stabilizer_card_le_two
     {A X : Type*} [Group A] [MulAction A X] [Finite A] [Finite X]
     (hstab : ∀ x : X, Nat.card (MulAction.stabilizer A x) ≤ 2) :
@@ -3156,50 +3089,6 @@ private theorem h826_distinct_torus_conjugates_disjoint
       W = (Z k).map (MulAut.conj g).toMonoidHom} =>
         (z.2.1 : Subgroup H)) hab'
   exact hAB hsub
-
-private theorem h826_card_actor_dvd_group_card_sub_one
-    {A E : Type*} [Group A] [Finite A] [Group E] [Finite E]
-    [MulDistribMulAction A E]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ e : E, a • e = e → e = 1) :
-    Nat.card A ∣ Nat.card E - 1 := by
-  classical
-  let X := {e : E // e ≠ 1}
-  let : MulAction A X :=
-    { smul := fun a e => ⟨a • (e : E), by
-        intro h
-        apply e.2
-        have h' := congrArg (fun x : E => a⁻¹ • x) h
-        simpa using h'⟩
-      one_smul := by
-        intro e
-        apply Subtype.ext
-        change (1 : A) • (e : E) = (e : E)
-        exact one_smul A (e : E)
-      mul_smul := by
-        intro a b e
-        apply Subtype.ext
-        change (a * b) • (e : E) = a • (b • (e : E))
-        exact mul_smul a b (e : E) }
-  have hstab : ∀ e : X, MulAction.stabilizer A e = ⊥ := by
-    intro e
-    rw [eq_bot_iff]
-    intro a ha
-    have hae : a • e = e := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha_ne_one
-    have hfix : a • (e : E) = (e : E) := congrArg Subtype.val hae
-    exact e.2 (hfree a ha_ne_one (e : E) hfix)
-  have hcard := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hXcard : Nat.card X = Nat.card E - 1 := by
-    let : Fintype E := Fintype.ofFinite E
-    let : Fintype X := Fintype.ofFinite X
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {e : E // e ≠ 1} = Fintype.card E - 1
-    simp
-  rw [hXcard, Nat.card_prod] at hcard
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A X)), by
-    rw [mul_comm]
-    exact hcard⟩
 
 private theorem h826_card_actor_dvd_two_mul_card
     {A X : Type*} [Group A] [Finite A] [Finite X] [MulAction A X]

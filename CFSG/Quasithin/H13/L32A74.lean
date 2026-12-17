@@ -64,7 +64,7 @@ theorem exists_V2 (h : Hyp147 G T L V) (h13322 : Stmt13_3_2_two) (hMod : StmtL32
 theorem set14 (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) {V₂ : Subgroup G} (hV2 : A6.IsV2 T V V₂) [IsMulCommutative ↥V] :
     L32NSet14.Setting G T L V V₂ := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   obtain ⟨_, hnat⟩ := (hMod G T L V h.hyp h.fsu).2.2.2.2
   exact ⟨h1222, h1332, h1334, h.hyp.h13, (h.hyp1223 h13322).irrPlus,
@@ -156,7 +156,7 @@ theorem lemma14_7_4_four {H : Subgroup G} (S : Setting147 G T L V H)
     (hF : HypF98 T V L (fsuV1 T V) V H) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) (h13314 : A6.Stmt13_3_14) :
     pCoreOf 2 (L ⊔ T) ⊔ pCoreOf 2 H = pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨V₂, hV2⟩ := S.hyp.exists_V2 h13322 hMod h1222

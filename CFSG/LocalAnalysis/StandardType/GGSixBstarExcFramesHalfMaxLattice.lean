@@ -139,30 +139,6 @@ theorem dvd_of_forall_dvd_mul_of_primitive {r : ℕ} {n k : ℤ} {u : Fin r → 
   · rw [hn'', h1, one_mul]; exact Int.gcd_dvd_right n k
   · rw [hn'', h1, neg_one_mul]; exact neg_dvd.mpr (Int.gcd_dvd_right n k)
 
-theorem even_iform_self_local {τ : Tag} (x : Fin τ.rank → ℤ) : Even (iform x x) := by
-  classical
-  have key : ∀ s : Finset (Fin τ.rank),
-      Even (iform (∑ k ∈ s, x k • (Pi.single k 1 : Fin τ.rank → ℤ))
-        (∑ k ∈ s, x k • (Pi.single k 1 : Fin τ.rank → ℤ))) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty =>
-      simp only [Finset.sum_empty]
-      exact ⟨0, by simp [iform]⟩
-    | insert k s hk ih =>
-      rw [Finset.sum_insert hk]
-      set y := ∑ k ∈ s, x k • (Pi.single k 1 : Fin τ.rank → ℤ)
-      rw [iform_add_left, iform_add_right, iform_add_right, iform_smul_left, iform_smul_right,
-        iform_smul_left, iform_smul_right, iform_single_single, iform_comm y]
-      obtain ⟨m, hm⟩ := ih
-      exact ⟨m + x k * iform (Pi.single k 1) y + x k * x k * τ.symmetrizer k k, by
-        rw [hm]; ring⟩
-  have hx : x = ∑ k, x k • (Pi.single k 1 : Fin τ.rank → ℤ) := by
-    funext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  rw [hx]
-  exact key Finset.univ
-
 theorem iform_self_eq_two_of_primitive_dvd_E8 {u : Fin Tag.E8.rank → ℤ} (hu : u ≠ 0)
     (hprim : ∀ d : ℤ, (∀ j, d ∣ u j) → d = 1 ∨ d = -1)
     (hdvd : ∀ x : Fin Tag.E8.rank → ℤ, iform u u ∣ 2 * iform u x) :

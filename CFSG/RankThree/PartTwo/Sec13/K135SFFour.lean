@@ -15,7 +15,7 @@ namespace CFSG.RankThree.PartTwo.Sec13.K135SF
 private lemma sf4_mem_ker_iff {n : ℕ} (g : Matrix (Fin n) (Fin n) (ZMod 3))
     (v : Fin n → ZMod 3) :
     v ∈ LinearMap.ker (Matrix.toLin' (g - 1)) ↔ Matrix.mulVec g v = v := by
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
 
 private lemma sf4_natCard_fix {n : ℕ} (g : Matrix (Fin n) (Fin n) (ZMod 3)) :
     Nat.card {v : Fin n → ZMod 3 // Matrix.mulVec g v = v} =

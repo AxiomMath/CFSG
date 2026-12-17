@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B0b
 public import CFSG.GH74.GLS.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,20 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t u : G}
-
-private lemma y6_t_sq (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : t * t = 1 := by
-  have hpow := pow_orderOf_eq_one t
-  rw [h.t_ord] at hpow
-  simpa [pow_two] using hpow
-
-private lemma y6_t_inv_eq (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : t⁻¹ = t :=
-  inv_eq_of_mul_eq_one_right (y6_t_sq h)
-
-private lemma y6_t_conj_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {v : G} (hv : v ∈ V) :
-    t * v * t⁻¹ = v⁻¹ := by
-  rw [h.hV] at hv
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  rw [← conj_zpow, h.t_inv, inv_zpow]
 
 private lemma y6_t_mul_u (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : t * u = u⁻¹ * t := by
   have h' := congrArg (· * t) h.t_inv
@@ -54,39 +42,6 @@ private lemma y6_u_inv_conj_t (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     _ = u⁻¹ * (u⁻¹ * t) := by rw [y6_t_mul_u h]
     _ = (u⁻¹) ^ 2 * t := by rw [pow_two, mul_assoc]
     _ = z * t := by rw [hu2inv]
-
-private lemma y6_mem_normalizer_of_conj {H : Subgroup G} {x : G}
-    (h1 : ∀ c ∈ H, x * c * x⁻¹ ∈ H) (h2 : ∀ c ∈ H, x⁻¹ * c * x ∈ H) :
-    x ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨h1 c, fun hc => ?_⟩
-  have := h2 (x * c * x⁻¹) hc
-  rwa [show x⁻¹ * (x * c * x⁻¹) * x = c by group] at this
-
-private lemma y6_conj_mem_closure {S : Set G} {K : Subgroup G} {x : G}
-    (hgen : ∀ y ∈ S, x * y * x⁻¹ ∈ K) :
-    ∀ c ∈ Subgroup.closure S, x * c * x⁻¹ ∈ K := by
-  have hle : Subgroup.closure S ≤ K.comap (MulAut.conj x).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    exact Subgroup.mem_comap.mpr (show x * y * x⁻¹ ∈ K from hgen y hy)
-  intro c hc
-  exact Subgroup.mem_comap.mp (hle hc)
-
-private lemma y6_conj_mem_sup_At {x : G}
-    (hA : ∀ a ∈ A, x * a * x⁻¹ ∈ A)
-    (ht : x * t * x⁻¹ ∈ A ⊔ zpowers t) :
-    ∀ c ∈ A ⊔ zpowers t, x * c * x⁻¹ ∈ A ⊔ zpowers t := by
-  have hle : A ⊔ zpowers t ≤ (A ⊔ zpowers t).comap (MulAut.conj x).toMonoidHom := by
-    apply sup_le
-    · intro a ha
-      exact Subgroup.mem_comap.mpr
-        (show x * a * x⁻¹ ∈ A ⊔ zpowers t from Subgroup.mem_sup_left (hA a ha))
-    · rw [Subgroup.zpowers_le]
-      exact Subgroup.mem_comap.mpr (show x * t * x⁻¹ ∈ A ⊔ zpowers t from ht)
-  intro c hc
-  exact Subgroup.mem_comap.mp (hle hc)
 
 private lemma y6_pow_mem_zpowers_of_eq_inv (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {i : ℕ}
     (hi : u ^ i = (u⁻¹) ^ i) : u ^ i ∈ zpowers z := by
@@ -135,7 +90,7 @@ theorem y6_K_le_NC0 (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
   have h1 : ∀ c ∈ C0, x * c * x⁻¹ ∈ C0 := by
     intro c hc
     rw [h.hC0] at hc
-    exact y6_conj_mem_closure hgen c hc
+    exact fzl59c_conj_closure hgen c hc
   have hxinv : x⁻¹ ∈ CFSG.GH74.GLS.centralizerSection (A ⊔ C0) V :=
     (CFSG.GH74.GLS.centralizerSection (A ⊔ C0) V).inv_mem hx
   obtain ⟨-, hxinvV, hxinvk⟩ := hxinv
@@ -155,7 +110,7 @@ theorem y6_K_le_NC0 (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
   have h2 : ∀ c ∈ C0, x⁻¹ * c * x ∈ C0 := by
     intro c hc
     rw [h.hC0] at hc
-    simpa using y6_conj_mem_closure (x := x⁻¹) (fun y hy => by simpa using hgen2 y hy) c hc
+    simpa using fzl59c_conj_closure (x := x⁻¹) (fun y hy => by simpa using hgen2 y hy) c hc
   exact y6_mem_normalizer_of_conj h1 h2
 
 theorem y6_C1_le_NAt (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
@@ -176,7 +131,7 @@ theorem y6_C1_le_NAt (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
               exact Subgroup.mul_mem_sup (y6_z_mem_A h) (Subgroup.mem_zpowers t))
       · intro c hc
         have hmem : ∀ d ∈ A ⊔ zpowers t, (u⁻¹) * d * (u⁻¹)⁻¹ ∈ A ⊔ zpowers t :=
-          y6_conj_mem_sup_At (x := u⁻¹)
+          y6_conj_mem_sup_At (g := u⁻¹)
             (fun a ha => by
               have h'au : a * u = u * a := h.u_cent a ha
               have : u⁻¹ * a * u = a := by
@@ -215,7 +170,7 @@ theorem y6_cent_C1_t (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     · have hui_eq : u ^ i = (u⁻¹) ^ i := by
         have h1 : u ^ i * t = t * u ^ i := by rw [← hi]; exact hc0t.symm
         have h2 : u ^ i = t * u ^ i * t⁻¹ := by rw [← h1]; group
-        rw [h2, y6_t_conj_V h (by rw [h.hV]; exact Subgroup.npow_mem_zpowers u i), inv_pow]
+        rw [h2, y6_conj_t_eq_inv h (by rw [h.hV]; exact Subgroup.npow_mem_zpowers u i), inv_pow]
       have hzA : u ^ i ∈ A :=
         Subgroup.zpowers_le.mpr (y6_z_mem_A h) (y6_pow_mem_zpowers_of_eq_inv h hui_eq)
       rw [hxeq, hi]
@@ -228,7 +183,7 @@ theorem y6_cent_C1_t (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
             _ = t * (u ^ i * t) := h1
             _ = t * u ^ i * t := by group
             _ = t * u ^ i * t⁻¹ := by rw [y6_t_inv_eq h]
-        rw [h2, y6_t_conj_V h (by rw [h.hV]; exact Subgroup.npow_mem_zpowers u i), inv_pow]
+        rw [h2, y6_conj_t_eq_inv h (by rw [h.hV]; exact Subgroup.npow_mem_zpowers u i), inv_pow]
       have hzA : u ^ i ∈ A :=
         Subgroup.zpowers_le.mpr (y6_z_mem_A h) (y6_pow_mem_zpowers_of_eq_inv h hui_eq)
       rw [hxeq, hi]

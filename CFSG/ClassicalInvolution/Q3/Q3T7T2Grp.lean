@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,15 +14,8 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T7T2
 open CFSG.Open CFSG.ClassicalInvolution
 open scoped MatrixGroups
 
-theorem sl2Three_pow_eight : ∀ g : SL(2, ZMod 3), g ^ 8 = 1 → g ^ 4 = 1 := by decide +kernel
-
-theorem sl2Three_sq : ∀ g : SL(2, ZMod 3), g * g = 1 → g = 1 ∨ g = -1 := by decide +kernel
-
 theorem sl2Three_q8 : ∀ g h : SL(2, ZMod 3), g ^ 4 = 1 → g ≠ 1 → g ≠ -1 → h ^ 4 = 1 →
     h = 1 ∨ h = g * g ∨ ∃ x : SL(2, ZMod 3), h = x * g * x⁻¹ := by decide +kernel
-
-theorem sl2Three_gen : ∀ g : SL(2, ZMod 3), ∃ a b c : SL(2, ZMod 3),
-    a ^ 3 = 1 ∧ b ^ 3 = 1 ∧ c ^ 3 = 1 ∧ g = a * b * c := by decide +kernel
 
 section Engel
 
@@ -120,18 +115,6 @@ section Subnormal
 
 variable {G : Type*} [Group G]
 
-theorem pow_mul_mem_of_normal {A M : Subgroup G}
-    (hN : ∀ m ∈ M, ∀ a ∈ A, m * a * m⁻¹ ∈ A) {j x : G} (hj : j ∈ A) (hx : x ∈ M) (n : ℕ) :
-    ∃ j' ∈ A, (j * x) ^ n = j' * x ^ n := by
-  induction n with
-  | zero => exact ⟨1, A.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨j', hj', h⟩ := ih
-    have hxn : x ^ n ∈ M := M.pow_mem hx n
-    refine ⟨j' * (x ^ n * j * (x ^ n)⁻¹), A.mul_mem hj' (hN _ hxn _ hj), ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
 theorem exists_pow_two_mem {J H X : Subgroup G} (hX : IsPGroup 2 X)
     (hHX : ∀ h ∈ H, ∃ j ∈ J, ∃ x ∈ X, h = j * x) {J' : Subgroup G} (hsub : IsSubnormal J' H) :
     J ≤ J' → ∀ h ∈ H, ∃ n : ℕ, h ^ (2 ^ n) ∈ J' := by
@@ -150,17 +133,10 @@ theorem exists_pow_two_mem {J H X : Subgroup G} (hX : IsPGroup 2 X)
     have hk' : x ^ (2 ^ k) = 1 := congrArg Subtype.val hk
     have hN' : ∀ m ∈ M, ∀ a ∈ J'', m * a * m⁻¹ ∈ J'' :=
       fun m hm a ha => (Subgroup.normal_subgroupOf_iff hle).mp hN a m ha hm
-    obtain ⟨j', hj', hjx⟩ := pow_mul_mem_of_normal hN' (hJJ hj) hxM (2 ^ k)
+    obtain ⟨j', hj', hjx⟩ := pow_mul_eq hN' (hJJ hj) hxM (2 ^ k)
     refine ⟨n + k, ?_⟩
     rw [pow_add, pow_mul, hmx, hjx, hk', mul_one]
     exact hj'
-
-theorem mem_of_pow_two_mem {J : Subgroup G} {y : G} (hy : Odd (orderOf y)) {n : ℕ}
-    (h : y ^ (2 ^ n) ∈ J) : y ∈ J := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime
-    (Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hy))
-  rw [← hm]
-  exact J.pow_mem h m
 
 theorem le_normalizer_of_odd_closure {J H : Subgroup G} (hJH : J ≤ H)
     (hgen : Subgroup.closure {x : G | x ∈ J ∧ Odd (orderOf x)} = J)

@@ -5,6 +5,8 @@ public import CFSG.RankThree.OddKernel.FixedPlaneKernel
 public import CFSG.LocalAnalysis.SectionRank.CyclicCenter
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.GroupTheory.PRankCoprimeQuotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -61,13 +63,6 @@ theorem exists_involution_mem_component [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type
   obtain ⟨t, ht, -⟩ := exists_involution_lift (QuotientGroup.mk' (center K))
     (QuotientGroup.mk'_surjective _) hker hs
   exact ⟨t, t.2, by rw [orderOf_coe, ht]⟩
-
-theorem le_centralizer_of_components {Y : Type*} [Group Y] [Finite Y] {K K' : Subgroup Y}
-    (hK : CFSG.IsComponent K) (hK' : CFSG.IsComponent K') (hne : K ≠ K') :
-    K ≤ centralizer (K' : Set Y) := by
-  rcases distinct_components_commute hK hK' with h | h
-  · exact absurd h hne
-  · exact commutator_eq_bot_iff_le_centralizer.1 h
 
 theorem pRank_le_localRank_of_le_centralizer [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type*} [Group Y]
     [Finite Y] (hE : CFSG.layer Y = ⊤) (hPp : IsPGroup p (center Y)) {K' X : Subgroup Y}
@@ -148,7 +143,7 @@ theorem component_pRank_le_two_and_isCyclic_center (hp : p.Prime) (hp3 : 3 < p) 
   have hrank : pRank p K ≤ 2 := by
     rw [pRank_eq_open_pRank_top, ← pRank_eq_pRank_top_subgroup]
     exact (pRank_le_localRank_of_le_centralizer hp2 hE hPp hK'
-      (le_centralizer_of_components hK hK' hne)).trans hloc
+      (GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK hK' hne)).trans hloc
   have : Group.IsPerfect K := hK.1.1
   exact ⟨hrank, isCyclic_of_le_center_of_perfect hp hp3 hrank le_rfl
     (isPGroup_center_component hE hPp hK)⟩
@@ -182,7 +177,7 @@ theorem exists_component_center_ne_bot {Y : Type*} [Group Y] [Finite Y]
 theorem card_le_of_le_cyclic {G : Type*} [Group G] [Finite G] [Fact p.Prime] {B C : Subgroup G}
     (hB : CFSG.Open.IsElemAbelian p B) (hBC : B ≤ C) (hC : IsCyclic C) : Nat.card B ≤ p := by
   have : IsCyclic B := Subgroup.isCyclic_of_le hBC
-  exact CFSG.RankThree.SubgroupLists.card_le_of_pow_eq_one_of_isCyclic fun b =>
+  exact Quasithin.A1c.card_le_of_isCyclic_exponent fun b =>
     Subtype.ext (hB.2 b b.2)
 
 theorem isCyclic_center_of_components (hp : p.Prime) (hp3 : 3 < p) {Y : Type*} [Group Y]
@@ -218,7 +213,7 @@ theorem isCyclic_center_of_components (hp : p.Prime) (hp3 : 3 < p) {Y : Type*} [
     have hcentral : b ∈ center Y := hBZ hbB
     have h3 := succ_le_pRank_of_commute hp hE₀ hE₀card
       (fun e _ => mem_center_iff.1 hcentral e) (hB.2 b hbB) hbE
-      (hE₀K.trans (le_centralizer_of_components hK₀ hK' hne))
+      (hE₀K.trans (GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK₀ hK' hne))
       (center_le_centralizer _ hcentral)
     have h4 := (pRank_le_localRank_of_le_centralizer hp2 hE hPp hK' le_rfl).trans hloc
     omega
@@ -254,7 +249,7 @@ theorem exists_unique_component_dvd (hp : p.Prime) (hp3 : 3 < p) {Y : Type*} [Gr
       (isPGroup_center_component hE hPp hK')).2 (Or.inl hZ'cyc)
   have : Group.IsPerfect K' := hK'.1.1
   obtain ⟨g, hg, hgZ⟩ := (CFSG.SectionRank.perfect_cyclic_center_odd_elements hp2 hpK').1 hZ'rank
-  have hK₀K' := le_centralizer_of_components hK₀ hK' (Ne.symm hne)
+  have hK₀K' := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK₀ hK' (Ne.symm hne)
   have hgE : (g : Y) ∉ E₀ := fun h => hgZ (mem_center_iff.2 fun k => Subtype.ext
     (mem_centralizer_iff.1 (hK₀K' (hE₀K h)) k k.2))
   obtain ⟨K'', -, hK''⟩ := Finset.exists_mem_notMem_of_card_lt_card
@@ -268,8 +263,8 @@ theorem exists_unique_component_dvd (hp : p.Prime) (hp3 : 3 < p) {Y : Type*} [Gr
     rw [← SubgroupClass.coe_pow, ← hg, pow_orderOf_eq_one, OneMemClass.coe_one]
   have h3 := succ_le_pRank_of_commute hp hE₀ hE₀card
     (fun e he => (mem_centralizer_iff.1 (hK₀K' (hE₀K he)) g g.2).symm) hgp hgE
-    (hE₀K.trans (le_centralizer_of_components hK₀ K''.2 (Ne.symm h0)))
-    (le_centralizer_of_components hK' K''.2 (Ne.symm h1) g.2)
+    (hE₀K.trans (GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK₀ K''.2 (Ne.symm h0)))
+    (GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK' K''.2 (Ne.symm h1) g.2)
   have h4 := (pRank_le_localRank_of_le_centralizer hp2 hE hPp K''.2 le_rfl).trans hloc
   omega
 
@@ -304,7 +299,7 @@ theorem component_product_structure (hp : p.Prime) (hp3 : 3 < p) {Y : Type*} [Gr
     · rw [hcen K.1 K.2 hK, Subgroup.map_bot]
       exact bot_le
   have hLc : L ≤ centralizer (K₀ : Set Y) :=
-    iSup_le fun K' => le_centralizer_of_components K'.2.1 hK₀ K'.2.2
+    iSup_le fun K' => GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' K'.2.1 hK₀ K'.2.2
   have hcompn : ∀ K' : {K' : Subgroup Y // CFSG.IsComponent K' ∧ K' ≠ K₀}, K'.1.Normal :=
     fun K' => CFSG.LocalCores.component_normal_of_layer_eq_top hE K'.2.1
   have hLn : L.Normal := Subgroup.iSup_normal _

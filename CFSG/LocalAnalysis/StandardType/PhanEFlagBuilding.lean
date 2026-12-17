@@ -26,16 +26,6 @@ theorem flagδ_symm (E F : FlagK K (m + 1)) : flagδ m F E = (flagδ m E F)⁻¹
   unfold flagδ
   rw [relPos_symm]
 
-private lemma q2cFB_adjSwap_inv (i : Fin m) : (adjSwap i)⁻¹ = adjSwap i := by
-  rw [adjSwap]
-  exact Equiv.swap_inv _ _
-
-private lemma q2cFB_adjSwap_ne_one (i : Fin m) : adjSwap i ≠ 1 := by
-  intro h
-  have h' := congrFun (congrArg DFunLike.coe h) i.castSucc
-  simp only [adjSwap, Equiv.swap_apply_left, Equiv.Perm.coe_one, id_eq] at h'
-  exact absurd (congrArg Fin.val h') (by simp [Fin.val_succ])
-
 private lemma q2cFB_lt_of_invCount_adjSwap_mul {σ : Equiv.Perm (Fin (m + 1))} {i : Fin m}
     (h : invCount (adjSwap i * σ) = invCount σ + 1) :
     σ⁻¹ i.castSucc < σ⁻¹ i.succ := by
@@ -57,9 +47,9 @@ theorem flagδ_eq_simple_iff (E F : FlagK K (m + 1)) (i : Fin m) :
     constructor
     · intro h
       have := congrArg Inv.inv h
-      simpa [q2cFB_adjSwap_inv] using this
+      simpa [q2cFM_adjSwap_inv] using this
     · intro h
-      rw [h, q2cFB_adjSwap_inv]
+      rw [h, q2cFM_adjSwap_inv]
   rw [flagδ, symCox_simple, hswap]
   exact relPos_eq_adjSwap_iff E F i
 
@@ -77,7 +67,7 @@ theorem isWeylDistanceBuilding_flag :
         rw [h]
       · right
         simp only [flagδ]
-        rw [h, mul_inv_rev, q2cFB_adjSwap_inv, symCox_simple]
+        rw [h, mul_inv_rev, q2cFM_adjSwap_inv, symCox_simple]
     · intro hlen
       have hlen' : (symCox m).length ((relPos x y)⁻¹ * adjSwap i) =
           (symCox m).length ((relPos x y)⁻¹) + 1 := by
@@ -87,16 +77,16 @@ theorem isWeylDistanceBuilding_flag :
         exact hlen'
       have hcount : invCount (adjSwap i * relPos x y) = invCount (relPos x y) + 1 := by
         calc invCount (adjSwap i * relPos x y)
-            = invCount (adjSwap i * relPos x y)⁻¹ := (invCount_inv _).symm
+            = invCount (adjSwap i * relPos x y)⁻¹ := (q2cFI_invCount_inv _).symm
           _ = invCount ((relPos x y)⁻¹ * (adjSwap i)⁻¹) := by rw [mul_inv_rev]
-          _ = invCount ((relPos x y)⁻¹ * adjSwap i) := by rw [q2cFB_adjSwap_inv]
+          _ = invCount ((relPos x y)⁻¹ * adjSwap i) := by rw [q2cFM_adjSwap_inv]
           _ = invCount ((relPos x y)⁻¹) + 1 := h1
-          _ = invCount (relPos x y) + 1 := by rw [invCount_inv]
+          _ = invCount (relPos x y) + 1 := by rw [q2cFI_invCount_inv]
       have hlt := q2cFB_lt_of_invCount_adjSwap_mul hcount
       have hpos := hasPos_adj_of_lt (E := x) (F := y) (F' := z) hadj hne
         (hasPos_relPos x y) hlt
       simp only [flagδ]
-      rw [(hasPos_iff.mp hpos), mul_inv_rev, q2cFB_adjSwap_inv, symCox_simple]
+      rw [(hasPos_iff.mp hpos), mul_inv_rev, q2cFM_adjSwap_inv, symCox_simple]
   · intro x y i
     obtain ⟨z, hadj, hpos⟩ := exists_adj_hasPos (E := x) (F := y) i (hasPos_relPos x y)
     refine ⟨z, ?_, ?_⟩
@@ -109,9 +99,9 @@ theorem isWeylDistanceBuilding_flag :
       have hone : adjSwap i = 1 := by
         rw [← one_mul (relPos x y)] at hmul
         exact mul_right_cancel hmul
-      exact q2cFB_adjSwap_ne_one i hone
+      exact q2cFM_adjSwap_ne_one i hone
     · simp only [flagδ]
-      rw [(hasPos_iff.mp hpos), mul_inv_rev, q2cFB_adjSwap_inv, symCox_simple]
+      rw [(hasPos_iff.mp hpos), mul_inv_rev, q2cFM_adjSwap_inv, symCox_simple]
 
 theorem flagSys_adj_iff (i : Fin m) (E F : FlagK K (m + 1)) :
     (flagSys K m).adj i E F ↔ flagδ m E F = 1 ∨ flagδ m E F = (symCox m).simple i := by

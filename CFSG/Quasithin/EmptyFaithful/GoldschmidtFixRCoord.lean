@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFixRGeom
 public import CFSG.Quasithin.EmptyFaithful.SBc16FCoord
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFixRMod2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -257,7 +258,7 @@ theorem eq_one_of_fixes_commV (hW : ∀ w : W, w ^ 2 = 1) (P : Subgroup (MulAut 
   have hu : (∏ κ : ↥P, ((κ : MulAut W) w * w⁻¹)) ∈ commV P :=
     Subgroup.prod_mem _ fun κ _ => Subgroup.subset_closure ⟨κ, κ.2, w, rfl⟩
   have hu' : (∏ κ : ↥P, ((κ : MulAut W) w * w⁻¹)) = normHom P w * w := by
-    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, hP, inv_eq_self_of_sq hW,
+    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, hP, inv_eq_self_of_exp hW,
       normHom_apply]
     have : w ^ 25 = w := by
       have h : w ^ 25 = (w ^ 2) ^ 12 * w := by rw [← pow_mul, ← pow_succ]

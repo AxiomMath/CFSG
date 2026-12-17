@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.AS35QTS.EnumSound
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -10,11 +12,11 @@ open CFSG.KC.F4M3B CFSG.Fischer
 open CFSG.LargeExtraspecial.AS35QTS (Cd V3 M3 mulC e0 I3 powC)
 
 theorem bindP_eq (Y : PL Nat) (k : PL Nat → Bool) : bindP Y k = k Y := by
-  simp only [bindP, frc_eqL]
+  simp only [bindP, F4M3B.frc_eq]
 
 theorem mulK_frc (t : Nat) (X Y : PL Nat) (k : PL Nat → Bool) :
     mulK (natOps t) frc X Y k = k (mulD (natOps t) X Y) :=
-  mulK_eq (natOps t) frc_eqL X Y k
+  mulK_eq (natOps t) F4M3B.frc_eq X Y k
 
 theorem lane_cst {t c : Nat} (ht : t.testBit c = true) (n : Nat) :
     laneOf c (cst t n) = ofCd (decN n) := by
@@ -46,7 +48,7 @@ theorem tb_qpow {t c : Nat} (ht : t.testBit c = true) (X P E : PL Nat) :
     (Nat.land (isI3 (natOps t) X) (bnot (natOps t) (eqP (natOps t) P E))).testBit c =
       (isI3 bOps (laneOf c X) && bnot bOps (eqP bOps (laneOf c P) (laneOf c E))) := by
   simp only [isI3, eqP, eqV, isEq, isOne, isZero, bnot, laneOf, mapP, natOps, bOps, tb_land,
-    tb_xor, ht]
+    testBit_nxor, ht]
 
 theorem bnot_bOps (p : Bool) : bnot bOps p = !p := by cases p <;> rfl
 
@@ -71,7 +73,7 @@ theorem qpowOK_spec {G : List Nat} (hg : gOK G = true) (hG : G.length = 648)
   obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hq
   have hc' := List.mem_range.1 hc
   unfold qpowOK at h
-  rw [frc_eqL, lanesK_eq, bindP_eq] at h
+  rw [F4M3B.frc_eq, lanesK_eq, bindP_eq] at h
   simp only [mulK_frc] at h
   have ht : allT.testBit c = true := allT_testBit hc'
   have hb := congrArg (fun p => Nat.testBit p c) (Nat.eq_of_beq_eq_true h)

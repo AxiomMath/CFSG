@@ -1,16 +1,13 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2SL3O
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Rest.T2
 
 open Equiv CFSG.GH74.GLS.Stage4.Hex
-
-theorem t6_s4_cent : ∀ c σ : Perm (Fin 4), c ^ 3 = 1 → c ≠ 1 → σ * c = c * σ →
-    σ = 1 ∨ σ = c ∨ σ = c ^ 2 := by
-  decide
 
 theorem t6_aut_fix_u3 {F : Type} [Field F] [Finite F] (h3 : Nat.card F = 3) (α : MulAut (SL2 F))
     (hα : ∀ c : F, α (sl2U c) = sl2U c) :
@@ -59,7 +56,7 @@ theorem t6_aut_fix_u3 {F : Type} [Field F] [Finite F] (h3 : Nat.card F = 3) (α 
     exact hcx (hΘ (by rw [h, map_one]))
   have hσ : Θ α * Θ (MulAut.conj (sl2U (1 : F))) = Θ (MulAut.conj (sl2U (1 : F))) * Θ α := by
     rw [← map_mul, ← map_mul, hcomm]
-  rcases t6_s4_cent _ _ hc3 hc1 hσ with h | h | h
+  rcases perm4_commute_cases _ _ hc3 hc1 hσ with h | h | h
   · refine ⟨0, fun g => ?_⟩
     have : α = 1 := hΘ (by rw [h, map_one])
     rw [this]

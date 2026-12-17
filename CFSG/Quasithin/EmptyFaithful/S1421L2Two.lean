@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421Surv
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -11,19 +17,6 @@ namespace CFSG.Quasithin
 open CFSG.Open
 
 namespace S1421L2Two
-
-private theorem isSolvable_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    [Group.IsSolvable Y] : Group.IsSolvable X :=
-  Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-
-private theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm]; simp [Nat.factorial]
-
-private theorem pow_six_eq_one_of_equiv_perm_three {X : Type*} [Group X]
-    (φ : X ≃* Equiv.Perm (Fin 3)) (x : X) : x ^ 6 = 1 := by
-  apply φ.injective
-  rw [map_pow, map_one, ← card_perm_three]
-  exact pow_card_eq_one'
 
 private theorem commutator_mem_of_closure {Γ : Type*} [Group Γ] {S : Set Γ} {N : Subgroup Γ}
     (hN : Subgroup.closure S ≤ Subgroup.normalizer (N : Set Γ))
@@ -56,26 +49,6 @@ private theorem commutator_mem_of_closure {Γ : Type*} [Group Γ] {S : Set Γ} {
     rw [this]
     exact conj y⁻¹ (Subgroup.inv_mem _ hy) _ (N.inv_mem h)
 
-private theorem mem_normalizer_zpowers {Γ : Type*} [Group Γ] {s c : Γ}
-    (h1 : s * c * s⁻¹ ∈ Subgroup.zpowers c) (h2 : s⁻¹ * c * s ∈ Subgroup.zpowers c) :
-    s ∈ Subgroup.normalizer (Subgroup.zpowers c : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h1 k
-  · intro hn
-    have : n = s⁻¹ * (s * n * s⁻¹) * s := by group
-    rw [this]
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hn
-    rw [← hk]
-    have h3 : s⁻¹ * c ^ k * s = (s⁻¹ * c * s) ^ k := by
-      simpa using (conj_zpow (a := s⁻¹) (b := c) (i := k)).symm
-    rw [h3]
-    exact Subgroup.zpow_mem _ h2 k
-
 private theorem isSolvable_closure_of_zpowers {Γ : Type*} [Group Γ] {S : Set Γ} {c : Γ}
     (hc : c ∈ Subgroup.closure S)
     (hnorm : ∀ s ∈ S, s * c * s⁻¹ ∈ Subgroup.zpowers c ∧ s⁻¹ * c * s ∈ Subgroup.zpowers c)
@@ -84,7 +57,7 @@ private theorem isSolvable_closure_of_zpowers {Γ : Type*} [Group Γ] {S : Set �
   have hnormalizer : Subgroup.closure S ≤ Subgroup.normalizer (Subgroup.zpowers c : Set Γ) := by
     rw [Subgroup.closure_le]
     intro s hs
-    exact mem_normalizer_zpowers (hnorm s hs).1 (hnorm s hs).2
+    exact mem_normalizer_zpowers_of_conj614 (hnorm s hs).1 (hnorm s hs).2
   have hNH : Subgroup.zpowers c ≤ Subgroup.closure S := by
     rw [Subgroup.zpowers_le]; exact hc
   have : ((Subgroup.zpowers c).subgroupOf (Subgroup.closure S)).Normal :=
@@ -116,24 +89,9 @@ private theorem card_zpowers_sup_zpowers_le {Γ : Type*} [Group Γ] {a c : Γ}
     _ = orderOf c * orderOf a := by
         rw [← Nat.card_zpowers c, ← Nat.card_zpowers a]; rfl
 
-private theorem center_sl_two_eq_bot {K : Type*} [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have hchar : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h1 : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * hchar
-  have h2 : r = 1 := sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp h1)
-  subst h2
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrz]
-  simp
-
 private noncomputable def pslEquivSl (K : Type*) [Field K] [CharP K 2] :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
-  (QuotientGroup.quotientMulEquivOfEq center_sl_two_eq_bot).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans QuotientGroup.quotientBot
 
 private noncomputable def slNonzeroPerm (F : Type) [Field F] :
     SL(2, F) →* Equiv.Perm {v : Fin 2 → F // v ≠ 0} where
@@ -183,32 +141,6 @@ private theorem slNonzeroPerm_injective (F : Type) [Field F] :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [a00, a10, a01, a11]
 
-private theorem card_galoisField_two_one : Nat.card (GaloisField 2 1) = 2 := by
-  simpa using GaloisField.card 2 1 one_ne_zero
-
-private theorem card_nonzero_vectors :
-    Nat.card {v : Fin 2 → GaloisField 2 1 // v ≠ 0} = 3 := by
-  classical
-  let _ : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hq : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [← Nat.card_eq_fintype_card]; exact card_galoisField_two_one
-  rw [Nat.card_eq_fintype_card]
-  have h1 : Fintype.card {v : Fin 2 → GaloisField 2 1 // v ≠ 0} =
-      Fintype.card (Fin 2 → GaloisField 2 1) -
-        Fintype.card {v : Fin 2 → GaloisField 2 1 // v = 0} :=
-    Fintype.card_subtype_compl (fun v : Fin 2 → GaloisField 2 1 => v = 0)
-  rw [h1, Fintype.card_subtype_eq, Fintype.card_fun, hq, Fintype.card_fin]
-  norm_num
-
-private theorem card_sl_two_galoisField_two_one : Nat.card (SL(2, GaloisField 2 1)) = 6 := by
-  classical
-  let _ : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hq : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [← Nat.card_eq_fintype_card]; exact card_galoisField_two_one
-  rw [Matrix.card_SL_field 2, hq]
-  simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  norm_num
-
 private noncomputable def slTwoEquivPermThree :
     SL(2, GaloisField 2 1) ≃* Equiv.Perm (Fin 3) := by
   classical
@@ -219,7 +151,7 @@ private noncomputable def slTwoEquivPermThree :
     have h1 : Nat.card (Equiv.Perm {v : Fin 2 → GaloisField 2 1 // v ≠ 0}) = 6 := by
       rw [Nat.card_perm, hcardN]; rfl
     exact (Function.Injective.bijective_of_nat_card_le (slNonzeroPerm_injective _)
-      (by rw [h1, card_sl_two_galoisField_two_one])).2
+      (by rw [h1, card_specialLinear_two_galoisField_one])).2
   exact (MulEquiv.ofBijective (slNonzeroPerm (GaloisField 2 1)) hbij).trans
     (Equiv.permCongrHom ((Finite.equivFin _).trans (finCongr hcardN)))
 
@@ -263,7 +195,7 @@ theorem isSolvable_of_isL2Quot_one {X : Type*} [Group X] (h : IsL2Quot 1 X) :
     Group.IsSolvable X := by
   obtain ⟨e⟩ := isL2Quot_one_iff_perm3.mp h
   have : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
-  exact S1421L2Two.isSolvable_of_equiv e
+  exact isSolvable_of_mulEquiv' e
 
 theorem isSolvable_of_equiv_dihedral_five {X : Type*} [Group X] (e : X ≃* DihedralGroup 5) :
     Group.IsSolvable X := by
@@ -271,23 +203,23 @@ theorem isSolvable_of_equiv_dihedral_five {X : Type*} [Group X] (e : X ≃* Dihe
     rw [DihedralGroup.nat_card]
     exact (Nat.squarefree_mul (by norm_num)).mpr
       ⟨Nat.prime_two.squarefree, Nat.prime_five.squarefree⟩)
-  exact S1421L2Two.isSolvable_of_equiv e
+  exact isSolvable_of_mulEquiv' e
 
 theorem isSolvable_of_equiv_perm_four {X : Type*} [Group X] (e : X ≃* Equiv.Perm (Fin 4)) :
     Group.IsSolvable X := by
   have : Group.IsSolvable (Equiv.Perm (Fin 4)) := Equiv.Perm.isSolvable (by simp)
-  exact S1421L2Two.isSolvable_of_equiv e
+  exact isSolvable_of_mulEquiv' e
 
 theorem isSolvable_of_equiv_z2_perm_four {X : Type*} [Group X]
     (e : X ≃* Multiplicative (ZMod 2) × Equiv.Perm (Fin 4)) : Group.IsSolvable X := by
   have : Group.IsSolvable (Equiv.Perm (Fin 4)) := Equiv.Perm.isSolvable (by simp)
-  exact S1421L2Two.isSolvable_of_equiv e
+  exact isSolvable_of_mulEquiv' e
 
 theorem not_equiv_dihedral5_perm3 {X : Type*} [Group X] (e : X ≃* DihedralGroup 5) :
     ¬ Nonempty (X ≃* Equiv.Perm (Fin 3)) := by
   rintro ⟨φ⟩
   have h := Nat.card_congr (e.symm.trans φ).toEquiv
-  rw [DihedralGroup.nat_card, S1421L2Two.card_perm_three] at h
+  rw [DihedralGroup.nat_card, card_perm_three] at h
   omega
 
 theorem not_isSolvable_perm5 {X : Type*} [Group X] (e : X ≃* Equiv.Perm (Fin 5)) :
@@ -513,7 +445,7 @@ private theorem card_closure_unitA_unitW_le [Finite K] (h2 : (1 : K) + 1 = 0) :
     Nat.card ↥(Subgroup.closure ({unitA h2, unitW} : Set (GL (Fin 4) K))) ≤ 20 := by
   have hn : unitA h2 ∈ Subgroup.normalizer
       (Subgroup.zpowers (⁅unitA h2, unitW⁆ : GL (Fin 4) K) : Set (GL (Fin 4) K)) := by
-    refine mem_normalizer_zpowers ?_ ?_
+    refine mem_normalizer_zpowers_of_conj614 ?_ ?_
     · rw [unitA_conj_comm h2]; exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 3
     · rw [unitA_inv_conj_comm h2]; exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 2
   have hle : Subgroup.closure ({unitA h2, unitW} : Set (GL (Fin 4) K)) ≤
@@ -637,7 +569,7 @@ theorem card_sz_zero : Nat.card ↥(CFSG.Open.Sz 0) = 20 :=
 theorem isSolvable_of_equiv_sz_zero {X : Type*} [Group X] (e : X ≃* ↥(CFSG.Open.Sz 0)) :
     Group.IsSolvable X := by
   have := S1421L2Two.isSolvable_sz_zero
-  exact S1421L2Two.isSolvable_of_equiv e
+  exact isSolvable_of_mulEquiv' e
 
 theorem not_equiv_sz_perm3 (a : ℕ) {X : Type*} [Group X] (e : X ≃* ↥(CFSG.Open.Sz a)) :
     ¬ Nonempty (X ≃* Equiv.Perm (Fin 3)) := by
@@ -712,3 +644,24 @@ theorem listedGroupFacts : ListedGroupFacts where
   perm5_not_solvable _ _ := fun ⟨e⟩ => not_isSolvable_perm5 e
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F204
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem card_of_small {L : Subgroup G}
+    (hF : Nonempty (OTwoQuot L ≃* DihedralGroup 5) ∨
+      Nonempty (OTwoQuot L ≃* ↥(CFSG.Open.Sz 0))) :
+    Nat.card (OTwoQuot L) = 10 ∨ Nat.card (OTwoQuot L) = 20 := by
+  rcases hF with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
+  · left
+    rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, DihedralGroup.card]
+  · right
+    rw [Nat.card_congr e.toEquiv]
+    exact CFSG.Quasithin.card_sz_zero
+
+end CFSG.Quasithin.F204

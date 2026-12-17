@@ -12,12 +12,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-omit [Finite G] in
-private theorem nine3_conjSubgroup_iSup {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
 private theorem nine3_commutator_mem_nineI (_hc : Nine3Choice V T A K S X p g x)
     {i w : G} (hi : i ∈ nineI V K) (hw : w ∈ K) : ⁅i, w⁆ ∈ nineI V K := by
   have hwi : w * i * w⁻¹ ∈ nineI V K := by
@@ -119,7 +113,7 @@ theorem nine3_card_nineI (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts 
         exact (CFSG.Open.IsElemAbelian.comm hI.abelian (hcm i) (hcm j)).symm }
   have hf_val : ∀ i : ↥(nineI V K), (f i : G) = ⁅(i : G), u⁆ := fun _ => rfl
   have hUR_le_I : U ⊓ pCoreOf 2 K ≤ nineI V K := by
-    rw [← nine3_comm_of_mem_omegaIn hc hI hU]
+    rw [← nine3_comm_of_mem_omega hc hI hU]
     exact Subgroup.commutator_le.mpr fun i hi w hw =>
       nine3_commutator_mem_nineI hc hi (hU.2 hw)
   have hker : f.ker =
@@ -162,14 +156,14 @@ theorem nine3_card_nineI (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts 
       obtain ⟨xx, rfl⟩ := MonoidHom.mem_range.mp hy
       exact Subgroup.mem_subgroupOf.mpr (by
         have hmem : ⁅(xx : G), u⁆ ∈ U ⊓ pCoreOf 2 K := by
-          rw [← nine3_comm_of_mem_omegaIn hc hI hU]
+          rw [← nine3_comm_of_mem_omega hc hI hU]
           exact Subgroup.commutator_mem_commutator xx.2 huU
         simpa [hf_val] using hmem)
     · intro y hy
       rw [Subgroup.mem_subgroupOf] at hy
-      have hrel : (U ⊓ pCoreOf 2 K).relIndex U = 2 := nine3_relIndex_of_mem_omegaIn hc hU
+      have hrel : (U ⊓ pCoreOf 2 K).relIndex U = 2 := nine3_relIndex_of_mem_omega hc hU
       have hUR_le_M : U ⊓ pCoreOf 2 K ≤ f.range.map (nineI V K).subtype := by
-        rw [← nine3_comm_of_mem_omegaIn hc hI hU]
+        rw [← nine3_comm_of_mem_omega hc hI hU]
         refine Subgroup.commutator_le.mpr ?_
         intro i hi w hw
         by_cases hwL : w ∈ U ⊓ pCoreOf 2 K
@@ -216,7 +210,7 @@ theorem nine3_nineI_eq_J_sup (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFa
   set J : Subgroup G := ⨆ B ∈ nineOmegaIn V K S, B ⊓ pCoreOf 2 K with hJ
   have hbot := (nine3_conj_inf_nineW hc hI).1
   have hxK : x ∈ K := hc.core.hyp.base.toTwoPTwo.sylowP.le hc.x_mem
-  have hAΩ : A ∈ omegaIn V K (nineE V K) := nine3_A_mem_omega hc
+  have hAΩ : A ∈ omegaIn V K (nineE V K) := Nine3Choice.nineThree_A_mem_omegaIn hc
   have hJ_centA : J = nineI V K ⊓ Subgroup.centralizer (A : Set G) :=
     hJ.trans (nine3_centralizer_A_eq_J hc hI).symm
   have hJ_le_I : J ≤ nineI V K := hJ_centA ▸ inf_le_left

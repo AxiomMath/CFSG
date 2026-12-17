@@ -1,6 +1,12 @@
 module
 
 public import CFSG.CGT.M24S.NSSecondBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,30 +42,19 @@ theorem card_span3_le {w : Fin 3 → G} {W : Subgroup G} (hw : ∀ i, w i ∈ W)
     (hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) (h2 : ∀ i, w i * w i = 1) :
     Nat.card (span3 w) ≤ 8 := by
   have hc : ∀ {A B : Subgroup G}, A ≤ W → B ≤ W → B ≤ Subgroup.normalizer (A : Set G) :=
-    fun hA hB => le_normalizer_of_commute fun a ha b hb => hWab a (hA ha) b (hB hb)
+    fun hA hB => LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => hWab a (hA ha) b (hB hb)
   have h01 : Subgroup.zpowers (w 0) ⊔ Subgroup.zpowers (w 1) ≤ W :=
     sup_le (Subgroup.zpowers_le.2 (hw 0)) (Subgroup.zpowers_le.2 (hw 1))
   calc Nat.card (span3 w)
       ≤ Nat.card (Subgroup.zpowers (w 0) ⊔ Subgroup.zpowers (w 1) : Subgroup G) *
           Nat.card (Subgroup.zpowers (w 2)) :=
-        card_sup_le_of_le_normalizer (hc h01 (Subgroup.zpowers_le.2 (hw 2)))
+        RankThree.PartTwo.Sec21.FF81.S57.card_sup_le (hc h01 (Subgroup.zpowers_le.2 (hw 2)))
     _ ≤ (Nat.card (Subgroup.zpowers (w 0)) * Nat.card (Subgroup.zpowers (w 1))) * 2 :=
-        Nat.mul_le_mul (card_sup_le_of_le_normalizer
+        Nat.mul_le_mul (RankThree.PartTwo.Sec21.FF81.S57.card_sup_le
           (hc (Subgroup.zpowers_le.2 (hw 0)) (Subgroup.zpowers_le.2 (hw 1))))
           (card_zpowers_le_two (h2 2))
     _ ≤ (2 * 2) * 2 := Nat.mul_le_mul_right _
         (Nat.mul_le_mul (card_zpowers_le_two (h2 0)) (card_zpowers_le_two (h2 1)))
-
-theorem eq_one_or_eq_of_mem_zpowers {g x : G} (hx : x ^ 2 = 1) (hg : g ∈ Subgroup.zpowers x) :
-    g = 1 ∨ g = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_ofNat]; exact hx
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem sum_single_val : ∀ x : Fin 3 → ZMod 2,
     (x 0).val • (Pi.single 0 1 : Fin 3 → ZMod 2) + (x 1).val • Pi.single 1 1 +
@@ -125,11 +120,11 @@ theorem mem_span3_or_mul_mem (hS : SecondData c W w) {y : G} (hy : y ∈ W) :
   have hyu : y * u⁻¹ ∈ W := W.mul_mem hy (W.inv_mem huW)
   have htop : top (c.mat (y * u⁻¹)) = 0 := by
     rw [top_mul_of_mem_E c (hS.le_E hy) (c.E.inv_mem (hS.le_E huW)),
-      top_inv_of_mem_E c (hS.le_E huW), hut, vec_add_self]
+      top_inv_of_mem_E c (hS.le_E huW), hut, inv_add_self_fin]
   have hz : y * u⁻¹ ∈ Subgroup.zpowers z :=
     hS.inf_T ▸ ⟨hyu, mem_T_of_top_eq_zero c (hS.le_E hyu) htop⟩
   have hzW : z ∈ W := (hS.inf_T ▸ Subgroup.mem_zpowers z : z ∈ W ⊓ T).1
-  rcases eq_one_or_eq_of_mem_zpowers c.z_sq hz with h | h
+  rcases y57_zpow_eq_one_or c.z_sq hz with h | h
   · left
     rwa [mul_inv_eq_one.1 h]
   · right

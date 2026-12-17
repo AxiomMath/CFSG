@@ -11,9 +11,6 @@ namespace CertificateChecks.Tower3049
 
 open CFSG.Monster.B.Max2.Native CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Tower
 
-theorem unpack_get {n w X i : Nat} (hi : i < n) : (unpack n w X)[i]! = pg w (mask w) X i := by
-  rw [unpack, getElem!_pos _ _ (by simpa using hi), Array.getElem_ofFn]
-
 theorem hexTable_get {d n k₀ i : Nat} {s : String} (hi : i < n) :
     (CFSG.Monster.B.Co2.Native.hexTable d n k₀ s)[i]! =
       CFSG.Monster.B.Co2.Native.hexAt s.toUTF8 (d * (k₀ + i)) d := by
@@ -26,7 +23,7 @@ theorem dag_field {j i : Nat} (hj : j < 5282) (hi : i < 2) :
   rw [← Certificates.Tw3049D.eq] at h
   have e := congrArg (fun A : Array Nat => A[i]!) h
   simp only at e
-  rw [hexTable_get hi, unpack_get hi] at e
+  rw [hexTable_get hi, SporSch.unpack_getT hi] at e
   exact e
 
 theorem dag_get : ∀ j < 5282, (towerDag ())[j]! = ((DA j : Int) - 4, DB j) := by
@@ -47,7 +44,7 @@ theorem pt_byte {k i : Nat} (hk : k < 4802) (hi : i < 5) :
   rw [← Certificates.Tw3049P.eq] at h
   have e := congrArg (fun A : Array Nat => A[i]!) h
   simp only at e
-  rw [hexTable_get hi, unpack_get hi, show 2 * (5 * k + i) = 10 * k + 2 * i by omega] at e
+  rw [hexTable_get hi, SporSch.unpack_getT hi, show 2 * (5 * k + i) = 10 * k + 2 * i by omega] at e
   exact e
 
 theorem towerPointsAll_size : (towerPointsAll ()).size = 4802 := by

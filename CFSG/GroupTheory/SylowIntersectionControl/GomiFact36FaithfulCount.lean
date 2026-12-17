@@ -11,6 +11,7 @@ import CFSG.Quasithin.Background.B51SumOffenders
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiFact36Inputs
 public import CFSG.Quasithin.Background.B1Restrict
 import CFSG.Quasithin.Background.SmithB51LnSub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,14 +24,14 @@ variable {W : Type} [CommGroup W]
 private theorem le_stabSub_commSub_fac {V₀ : Subgroup W} {C X : Subgroup (MulAut W)}
     (hXV₀ : X ≤ stabSub V₀) (hXC : ∀ x ∈ X, ∀ c ∈ C, x * c * x⁻¹ ∈ C) :
     X ≤ stabSub (commSub V₀ C) := by
-  refine B1.le_stabSub_of_invariant fun x hx w hw => ?_
+  refine Quasithin.le_stabSub_of_forall fun x hx w hw => ?_
   exact B1.commSub_smul_mem (Y := C) x (hXC x hx)
     (fun m hm => (mem_stabSub.mp (hXV₀ hx) m).2 hm) w hw
 
 private theorem le_stabSub_inf_fixV_fac [Finite W] {V₀ : Subgroup W} {C X : Subgroup (MulAut W)}
     (hXV₀ : X ≤ stabSub V₀) (hXC : ∀ x ∈ X, ∀ c ∈ C, x * c * x⁻¹ ∈ C) :
     X ≤ stabSub (V₀ ⊓ fixV C) := by
-  refine B1.le_stabSub_of_invariant fun x hx w hw => ⟨?_, ?_⟩
+  refine Quasithin.le_stabSub_of_forall fun x hx w hw => ⟨?_, ?_⟩
   · exact (mem_stabSub.mp (hXV₀ hx) w).2 hw.1
   · exact B1Red.fixV_inv_of_normalizes (B := X) (L := C) hXC x hx w hw.2
 
@@ -143,7 +144,7 @@ private theorem card_sec_mul_fixV_le_fac [Finite W] {A : Subgroup (MulAut W)}
 
 private theorem card_mul_card_inf_le_fac [Finite W] {H K C : Subgroup W} (hH : H ≤ C) :
     Nat.card H * Nat.card ↥(K ⊓ C) ≤ Nat.card C * Nat.card ↥(K ⊓ H) := by
-  have h := CFSG.card_mul_card_le_card_inf_mul_card_of_le (H := H) (K := K ⊓ C) (C := C)
+  have h := CFSG.card_mul_card_le_card_inf_mul_card_of_le (A := H) (B := K ⊓ C) (L := C)
     hH inf_le_right
   have hinf : H ⊓ (K ⊓ C) = K ⊓ H := by
     calc H ⊓ (K ⊓ C) = H ⊓ (C ⊓ K) := by rw [inf_comm K C]

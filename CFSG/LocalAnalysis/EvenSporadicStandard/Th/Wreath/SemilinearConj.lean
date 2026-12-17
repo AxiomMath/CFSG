@@ -29,7 +29,7 @@ private theorem mem_normalizer_D_of_mem_S (H : ThCyc G L R t) (W : ThLocalIn L S
 private theorem mem_normalizer_omega1_of_mem_S (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) {s : G} (hs : s ∈ S) :
     s ∈ normalizer (omega1 D hD.comm : Set G) :=
-  normalizer_D_le_normalizer_omega1 hD (mem_normalizer_D_of_mem_S H W W2 hD hs)
+  ThCyc.normalizer_D_le_normalizer_omega1 hD (mem_normalizer_D_of_mem_S H W W2 hD hs)
 
 omit [Finite G] in
 private theorem conj_mul_inv_centralizes_A {c : G → (Fin 4 → ZMod 2)} (hc : IsCoord A c)

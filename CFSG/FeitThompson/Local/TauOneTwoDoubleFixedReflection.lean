@@ -23,6 +23,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -36,10 +38,6 @@ open CFSG.FeitThompson CFSG.FeitThompson Subgroup
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_inf' {K X Y : Subgroup G} (hX : K ≤ normalizer (X : Set G))
-    (hY : K ≤ normalizer (Y : Set G)) : K ≤ normalizer ((X ⊓ Y : Subgroup G) : Set G) :=
-  fun _ hg => Subgroup.inf_normalizer_le_normalizer_inf (Subgroup.mem_inf.2 ⟨hX hg, hY hg⟩)
 
 theorem inf_eq_bot_of_natCard_prime [Finite G] {p : ℕ} {P C : Subgroup G} (hp : p.Prime)
     (hP : Nat.card P = p) (h : ¬ P ≤ C) : P ⊓ C = ⊥ := by
@@ -119,7 +117,7 @@ theorem FNI_tau12_double_fixed_reflection
     refine ⟨hTM, hET, le_sigmaCore_of_isPiSubgroup (h₁ G hG2 T hT).1 hAT
       (isPiSubgroup_of_plane hqprime hqσT hAplane), ?_⟩
     have hCnorm : E ≤ normalizer ((E ⊓ centralizer (A : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_inf' le_normalizer (hAnormE.trans (normalizer_le_normalizer_centralizer A))
+      le_normalizer_inf_of_le le_normalizer (hAnormE.trans (normalizer_le_centralizer_normalizer A))
     have hPnotin : ¬ P ≤ E ⊓ centralizer (A : Set G) := fun hle =>
       hPnc (Subgroup.le_centralizer_iff.1 (hle.trans inf_le_right))
     exact FNI_plane_normalizer_action_prime_transfer h₁ h₂ h₃ h₄ h₅ h₇ G hG q M A E T hOSP hE

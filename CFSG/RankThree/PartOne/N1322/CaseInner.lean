@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.N1322.CaseBasic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.RankThree.PartOne.N1322.CoreDefs
 
 public section
 

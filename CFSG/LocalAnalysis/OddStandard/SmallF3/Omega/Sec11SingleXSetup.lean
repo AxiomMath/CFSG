@@ -31,7 +31,7 @@ theorem s11s_Q_pow {Ki : Subgroup G} (e : Nonempty (↥Ki ≃* SL23)) :
     ∀ g ∈ Ki, g ^ 4 = 1 → g ∈ twoCoreIn Ki := by
   obtain ⟨e⟩ := e
   intro g hg hg4
-  rw [mem_twoCoreIn_iff_pCore hg]
+  rw [mem_twoCoreIn_iff hg]
   have h4 : (e ⟨g, hg⟩) ^ 4 = 1 := by
     rw [← map_pow]
     have h : (⟨g, hg⟩ : ↥Ki) ^ 4 = 1 := Subtype.ext (by simpa using hg4)

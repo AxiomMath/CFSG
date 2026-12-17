@@ -54,7 +54,7 @@ theorem G22_commutator_mem (hg : G22Conclusion V V₁ T H) {x y : G} (hx : x ∈
       tmk V₁ ⟨u, hcc hu⟩ ∈ omegaOneCenterOf (tildeOf V₁ (pCoreOf 2 H)) :=
     fun u hu => (secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu
   have hyQ : tmk V₁ ⟨y, hcc hy⟩ ∈ tildeOf V₁ (pCoreOf 2 H) :=
-    omegaOneCenterOf_le _ (hmemY y hy)
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hmemY y hy)
   have hxy : tmk V₁ ⟨x, hcc hx⟩ * tmk V₁ ⟨y, hcc hy⟩ =
       tmk V₁ ⟨y, hcc hy⟩ * tmk V₁ ⟨x, hcc hx⟩ :=
     (mem_centralizer_of_mem_omegaOneCenterOf (hmemY x hx) hyQ).symm
@@ -64,7 +64,7 @@ theorem G22_sq_mem (hg : G22Conclusion V V₁ T H) {x : G} (hx : x ∈ conjClosu
     x ^ 2 ∈ V₁ := by
   have hU := hg.one.2
   have hcc := hb.conjClosure_le_N hg
-  have h1 := sq_eq_one_of_mem_omegaOneCenterOf ((secImg_le_iff.1 hU) ⟨x, hcc hx⟩ hx)
+  have h1 := A4.sq_eq_one_of_mem_omegaOneCenterOf ((secImg_le_iff.1 hU) ⟨x, hcc hx⟩ hx)
   rw [← map_pow] at h1
   simpa using secMk_eq_one_iff.1 h1
 

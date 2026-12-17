@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T4
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,28 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Adapters.RankTwoModelTransport
 open CFSG.ComponentClassification.PresentationLocal
 open CFSG CFSG.LieType.Chevalley CFSG.LieType.Ree
 open CFSG.LocalAnalysis.GLTheoremA.FR.Res
-
-theorem s265f_perfect_of_simple_sub {S : Type} [Group S] {D : Subgroup S} (hs : IsSimpleGroup ↥D)
-    (hna : ∃ x y : ↥D, x * y ≠ y * x) : ⁅D, D⁆ = D := by
-  obtain ⟨x, y, hxy⟩ := hna
-  have hN : (⁅(⊤ : Subgroup ↥D), ⊤⁆ : Subgroup ↥D) = ⊥ ∨ ⁅(⊤ : Subgroup ↥D), ⊤⁆ = ⊤ :=
-    IsSimpleGroup.eq_bot_or_eq_top_of_normal _
-  rcases hN with h | h
-  · exfalso
-    apply hxy
-    have hc : ∀ a b : ↥D, a * b = b * a := by
-      intro a b
-      have hab : a ∈ (⊤ : Subgroup ↥D) := trivial
-      have hbb : b ∈ (⊤ : Subgroup ↥D) := trivial
-      have hcomm : (⁅(⊤ : Subgroup ↥D), ⊤⁆ : Subgroup ↥D) = ⊥ := h
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hcomm
-      exact (Subgroup.mem_centralizer_iff.1 (hcomm hab) b trivial).symm
-    exact hc x y
-  · have h1 : Subgroup.map D.subtype ⁅(⊤ : Subgroup ↥D), ⊤⁆ = ⁅D, D⁆ := by
-      rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-    have h2 : Subgroup.map D.subtype (⊤ : Subgroup ↥D) = D := by
-      rw [Subgroup.map_top, Subgroup.range_subtype]
-    rw [← h1, h, h2]
 
 private theorem s265f_false_of_solvable {D : Type} [Group D] (hsol : Group.IsSolvable D) (E : Subgroup D)
     (hEs : IsSimpleGroup ↥E) (hEna : ∃ x y : ↥E, x * y ≠ y * x) : False := by
@@ -48,7 +27,7 @@ private theorem s265f_false_of_solvable {D : Type} [Group D] (hsol : Group.IsSol
       exact x.2
     have hx1 : (x : D) = 1 := Subgroup.mem_bot.1 hx
     exact Subtype.ext (by simp [hx1])
-  exact FR.false_of_perfect_solvable (D := ⊤) le_top (s265f_perfect_of_simple_sub hEs hEna) hne
+  exact FR.false_of_perfect_solvable (D := ⊤) le_top (perfect_of_simple_sub hEs hEna) hne
     inferInstance
 
 private theorem s265f_core_card {D : Type} [Group D] (hC : FR.DatumCore D) (E : Subgroup D)
@@ -56,8 +35,8 @@ private theorem s265f_core_card {D : Type} [Group D] (hC : FR.DatumCore D) (E : 
     (hEperf : ∀ T : Subgroup D, ⁅T, T⁆ = T → T ≤ E) :
     Nat.card D = Nat.card E ∨ Nat.card D = 2 * Nat.card E := by
   obtain ⟨E₀, hs₀, hna₀, hperf₀, hidx, -⟩ := hC
-  have h1 : E ≤ E₀ := hperf₀ E (s265f_perfect_of_simple_sub hEs hEna)
-  have h2 : E₀ ≤ E := hEperf E₀ (s265f_perfect_of_simple_sub hs₀ hna₀)
+  have h1 : E ≤ E₀ := hperf₀ E (perfect_of_simple_sub hEs hEna)
+  have h2 : E₀ ≤ E := hEperf E₀ (perfect_of_simple_sub hs₀ hna₀)
   have : E = E₀ := le_antisymm h1 h2
   subst this
   exact hidx

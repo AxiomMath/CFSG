@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec21.Item22Equivariance
 import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -124,7 +127,7 @@ theorem vFacts (h : PairFacts A E U c L) : VFacts A E U c L := by
       rw [hx]
       exact h.E_comm c h.cE b hb.1
   have hBX0 : B ≤ Subgroup.normalizer (X0 : Set G) :=
-    hBC'.trans (CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 C')
+    hBC'.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 C')
   have hX02 : IsPGroup 2 X0 := (CFSG.pCore_isPGroup).map C'.subtype
   have hB3 : IsPGroup 3 B := fun g =>
     ⟨1, Subtype.ext (by simpa using h.Ee.2 _ (Subgroup.mem_inf.mp g.2).1)⟩
@@ -154,8 +157,8 @@ theorem vFacts (h : PairFacts A E U c L) : VFacts A E U c L := by
   have hEVc : ∀ e ∈ E, ∀ v ∈ V, e * v * e⁻¹ ∈ V := by
     intro e he v hv
     have hmap := map_lThreeV (MulAut.conj e) E U c
-    rw [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer he),
-      map_conj_eq_of_mem_normalizer (h.EU he)] at hmap
+    rw [map_conj_eq_self (Subgroup.le_normalizer he),
+      map_conj_eq_self (h.EU he)] at hmap
     have hce : (MulAut.conj e) c = c := by
       rw [MulAut.conj_apply, h.E_comm e he c h.cE, mul_inv_cancel_right]
     rw [hce, ← hV] at hmap
@@ -338,58 +341,26 @@ section Inner
 
 variable {X : Type*} [Group X]
 
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot, ← Subgroup.mem_bot, ← hZ, Subgroup.mem_center_iff]
-  intro y
-  have h1 := congrArg (fun φ : MulAut X => φ y) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * x = x * y * x⁻¹ * x := by rw [h1]
-    _ = x * y := by group
-
-theorem map_comap_conj {D : Subgroup (MulAut X)}
-    (hD : D ≤ (MulAut.conj : X →* MulAut X).range) :
-    (D.comap (MulAut.conj : X →* MulAut X)).map (MulAut.conj : X →* MulAut X) = D :=
-  Subgroup.map_comap_eq_self hD
-
 theorem commutator_le_range_conj {X : Type*} [Group X] (T D : Subgroup (MulAut X))
     (hD : D ≤ (MulAut.conj : X →* MulAut X).range) :
     ⁅T, D⁆ ≤ (MulAut.conj : X →* MulAut X).range := by
   rw [Subgroup.commutator_le]
   intro t _ d hd
   obtain ⟨y, rfl⟩ := hD hd
-  rw [commutatorElement_def, KFacts.mul_mulAutConj_mul_inv]
+  rw [commutatorElement_def, Fischer.mul_conj_mul_inv]
   exact Subgroup.mul_mem _ ⟨_, rfl⟩ (Subgroup.inv_mem _ ⟨y, rfl⟩)
 
 theorem card_comap_conj (hZ : Subgroup.center X = ⊥) {D : Subgroup (MulAut X)}
     (hD : D ≤ (MulAut.conj : X →* MulAut X).range) :
     Nat.card (D.comap (MulAut.conj : X →* MulAut X)) = Nat.card D := by
   conv_rhs => rw [← map_comap_conj hD]
-  rw [Subgroup.card_map_of_injective (conj_injective_of_center_eq_bot hZ)]
-
-theorem isElemAbelian_comap_of_injective {Y : Type*} [Group Y] {p : ℕ} {f : X →* Y}
-    (hf : Function.Injective f) {D : Subgroup Y} (hD : IsElemAbelian p D) :
-    IsElemAbelian p (D.comap f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · have h1 := hD.1.is_comm.comm ⟨f a, a.2⟩ ⟨f b, b.2⟩
-    have h2 := congrArg Subtype.val h1
-    simpa using h2
-  · rw [map_pow, map_one]
-    exact hD.2 _ hx
+  rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ)]
 
 end Inner
 
 section Transport
 
 variable {X M : Type*} [Group X] [Group M] {ψ : X →* M}
-
-theorem card_comap_of_le_range (hψ : Function.Injective ψ) {D : Subgroup M}
-    (hD : D ≤ ψ.range) : Nat.card (D.comap ψ) = Nat.card D := by
-  conv_rhs => rw [← Subgroup.map_comap_eq_self hD]
-  rw [Subgroup.card_map_of_injective hψ]
 
 theorem comap_centralizer_of_le_range (hψ : Function.Injective ψ) {T : Subgroup M}
     (hT : T ≤ ψ.range) :

@@ -39,23 +39,6 @@ theorem conjFam_comp {p : ℕ} {Y M : Subgroup G} {x : G} (hM : GLAPComponent p 
   rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer ((Subgroup.zpowers_le.2 hxY) he))] at h1
 
 omit [Finite G] in
-theorem le_normalizer_closureIn_self (I H : Subgroup G) : H ≤ Subgroup.normalizer (closureIn I H : Set G) := by
-  have hle : ∀ g ∈ H, GLBConj g (closureIn I H) ≤ closureIn I H := by
-    intro g hg
-    refine (Subgroup.map_le_iff_le_comap).2 ?_
-    rw [closureIn_eq_iSup_gLBConj]
-    refine iSup₂_le fun a ha => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    show GLBConj g (GLBConj a I) ≤ _
-    rw [gLBConj_gLBConj]
-    exact le_biSup (fun h => GLBConj h I) (H.mul_mem ha hg)
-  intro g hg
-  rw [mem_normalizer_iff_gLBConj_eq]
-  refine le_antisymm (hle g hg) ?_
-  have h := gLBConj_mono (g := g) (hle g⁻¹ (Subgroup.inv_mem _ hg))
-  rwa [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at h
-
-omit [Finite G] in
 theorem conjFam_inv (M : Subgroup G) {C : Subgroup G} (hC : C ∈ conjFam x M) {e : G}
     (he : e ∈ Subgroup.zpowers x) : GLBConj e C ∈ conjFam x M := by
   obtain ⟨a, ha, rfl⟩ := hC
@@ -115,13 +98,6 @@ theorem isComponentOf_map_of_not_le_ker {X Q : Type*} [Group X] [Group Q] (f : X
     CFSG.Quasithin.A3.isQuasisimple_iff_open.mp (CFSG.LocalCores.isQuasisimple_map
       (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hK.2.2) f hKf)⟩
 
-theorem isComponentOf_top_subgroupOf {Q : Type*} [Group Q] {L R : Subgroup Q} (h : IsComponentOf L R) :
-    IsComponentOf (L.subgroupOf R) ⊤ := by
-  refine ⟨le_top, ?_, CFSG.ComponentClassification.Components.quasisimple_of_equiv
-    (Subgroup.subgroupOfEquivOfLe h.1) h.2.2⟩
-  have h1 := h.2.1.comap R.subtype
-  rwa [show R.comap R.subtype = ⊤ from Subgroup.subgroupOf_self R] at h1
-
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns in
 theorem pcomp_of_barred_component (hp : p.Prime) (hHY : H ≤ Y)
     {Dl : Subgroup (↥Y ⧸ GLAPPrimeCore p ↥Y)} (hDl : IsComponentOf Dl (barX p Y H))
@@ -129,7 +105,7 @@ theorem pcomp_of_barred_component (hp : p.Prime) (hHY : H ≤ Y)
   classical
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨ψ, hψs, hψ⟩ := exists_hom_barX_to_pquot (p := p) hHY
-  have hDl' : IsComponentOf (Dl.subgroupOf (barX p Y H)) ⊤ := isComponentOf_top_subgroupOf hDl
+  have hDl' : IsComponentOf (Dl.subgroupOf (barX p Y H)) ⊤ := LieType.SemisimpleCentralizers.Held.isComponentOf_subgroupOf_top_of hDl
   have hker : ψ.ker ≤ (GLAPPrimeCore p ↥H).map (barXHom p hHY) := by
     intro b hb
     obtain ⟨h, rfl⟩ := barXHom_surjective p hHY b
@@ -162,23 +138,6 @@ omit [Finite G] in
 theorem closureIn_zpowers_le (hM : GLAPComponent p Y M) (hxY : x ∈ Y) : closureIn M (Subgroup.zpowers x) ≤ Y := by
   rw [closureIn_zpowers_eq_iSup]
   exact iSup₂_le fun M' hM' => (conjFam_comp hM hxY M' hM').1
-
-open CFSG.HardMathSupport.Solomon.Coordinator in
-theorem layer_isSubnormal {Q : Type*} [Group Q] (H : Subgroup Q) : IsSubnormal (GLALayer H) H := by
-  have hle : GLALayer H ≤ H := i25_layer_le H
-  have hconj : ∀ g ∈ H, GLBConj g (GLALayer H) ≤ GLALayer H := by
-    intro g hg
-    show (GLALayer H).map (MulAut.conj g⁻¹).toMonoidHom ≤ GLALayer H
-    refine Subgroup.map_le_iff_le_comap.2 (sSup_le fun K hK => ?_)
-    refine Subgroup.map_le_iff_le_comap.1 ?_
-    exact le_sSup (i25_isComponentOf_gLBConj hK (Subgroup.le_normalizer hg))
-  have hN : H ≤ Subgroup.normalizer (GLALayer H : Set Q) := by
-    intro g hg
-    rw [mem_normalizer_iff_gLBConj_eq]
-    refine le_antisymm (hconj g hg) ?_
-    have h1 := CFSG.LocalAnalysis.GLTheoremB.gLBConj_mono g (hconj g⁻¹ (H.inv_mem hg))
-    rwa [gLBConj_gLBConj_inv] at h1
-  exact IsSubnormal.step hle ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).2 hN) (IsSubnormal.refl H)
 
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns in
 omit [Finite G] in
@@ -262,11 +221,11 @@ theorem diag_barred (hp : p.Prime) (hM : GLAPComponent p Y M) (hxY : x ∈ Y) (h
   have hX₁ := idiag_barX_isComponent hcomp hM𝒞
   obtain ⟨Z, hZn, hZc, ⟨φ⟩⟩ := hI25a _ hX₁
   have hDq : CFSG.Open.IsQuasisimple ↥(GLALayer S) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv φ
+    Open.IsQuasisimple.of_mulEquiv φ
       (CFSG.ComponentClassification.Quasisimple.central_quotient hX₁.2.2 Z hZc)
   have hLY : closureIn M (Subgroup.zpowers x) ≤ Y := closureIn_zpowers_le hM hxY
   have hbar : barX p Y (closureIn M (Subgroup.zpowers x) ⊓ Subgroup.centralizer ({x} : Set G)) = S := by
-    rw [barX_inf_centralizer hp hxY hLY (le_normalizer_closureIn_self M _ (Subgroup.mem_zpowers x))
+    rw [barX_inf_centralizer hp hxY hLY (le_normalizer_closureIn_S4S M _ (Subgroup.mem_zpowers x))
       (isPGroup_of_isElemAbelian' hD), barX_closure_eq hM hxY, hS, hE, centralizer_barX_zpowers hxY]
   refine ⟨GLALayer S, ?_, ?_⟩
   · rw [hbar]

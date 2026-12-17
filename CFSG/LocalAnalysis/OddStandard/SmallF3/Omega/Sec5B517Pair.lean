@@ -14,11 +14,6 @@ private lemma sec5b517_pair_compl :
     ∀ a : Fin 4, ∃ b c : Fin 4, b ≠ a ∧ c ≠ a ∧ b ≠ c := by
   decide
 
-private lemma sec5b517_conj_inf (H J : Subgroup G) (g : G) :
-    CFSG.conjugate (H ⊓ J) g = CFSG.conjugate H g ⊓ CFSG.conjugate J g := by
-  unfold CFSG.conjugate
-  exact Subgroup.map_inf H J _ (MulEquiv.injective (MulAut.conj g⁻¹))
-
 private lemma sec5b517_map_injective {f : G →* G} (hf : Function.Injective f)
     {H J : Subgroup G} (h : H.map f = J.map f) : H = J := by
   apply le_antisymm
@@ -42,14 +37,9 @@ private lemma sec5b517_conjugate_injective {g : G} {H J : Subgroup G}
   unfold CFSG.conjugate at h
   exact sec5b517_map_injective (MulEquiv.injective (MulAut.conj g⁻¹)) h
 
-private lemma sec5b517_conj_card (H : Subgroup G) (g : G) :
-    Nat.card (CFSG.conjugate H g) = Nat.card H := by
-  unfold CFSG.conjugate
-  exact Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g⁻¹))
-
 theorem Sec5B517Quad.mem_of_commute_pair (hq : Sec5B517Quad K z) {a b : Fin 4} (hab : a ≠ b)
     {x : G} (hx : x ∈ K a ⊔ K b) (h : ∀ v ∈ K a, x * v = v * x) : x ∈ K b := by
-  obtain ⟨a', ha', b', hb', hx_eq⟩ := sec5b_mem_sup_of_comm (hq.comm a b hab) hx
+  obtain ⟨a', ha', b', hb', hx_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (hq.comm a b hab) hx
   have hcomm : ∀ v ∈ K a, a' * v = v * a' := by
     intro v hv
     have hb'v : b' * v = v * b' := hq.comm b a hab.symm b' hb' v hv
@@ -155,12 +145,12 @@ theorem Sec5B517Quad.conj_family [Finite G] (hq : Sec5B517Quad K z) {g : G}
   obtain ⟨m, hm⟩ := Sec5B517Quad.pair_inf_le hq hkl' hkl'' hne_kl
   have hKa : CFSG.conjugate (K a) g = (K k' ⊔ K l') ⊓ (K k'' ⊔ K l'') := by
     rw [← Sec5B517Quad.sup_inf_eq hq hab hac hbc]
-    rw [sec5b517_conj_inf, hconj_ab, hconj_ac]
+    rw [sec5b517_conjugate_inf, hconj_ab, hconj_ac]
   refine ⟨m, ?_⟩
   have hle : CFSG.conjugate (K a) g ≤ K m := by
     rw [hKa]
     exact hm
   apply Subgroup.eq_of_le_of_card_ge hle
-  rw [sec5b517_conj_card, hq.card_eq a m]
+  rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hq.card_eq a m]
 
 end CFSG.OddStandard.SmallF3.Omega

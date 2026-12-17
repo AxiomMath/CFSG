@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229G898
 import CFSG.LocalAnalysis.UniquenessCase.UCKPRank1
 import CFSG.LocalAnalysis.StronglyEmbedded.PSubgroups
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -50,7 +53,7 @@ theorem uc22s219r_two_le_pRank_centralizer {M L : Subgroup G} (hLM : L ≤ M) {n
     rw [Subgroup.card_map_of_injective B.subtype_injective]
     exact hKc
   obtain ⟨A, hAK, hAel, hAc⟩ := UC6S846.exists_card_p_sq hp (hBel.mono hKB) hKcard
-  have hNO := UC6S846.normalizer_le_normalizer_pCoreOf L
+  have hNO := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hq hq2 hp hp2
     (pCoreOf 2 L) A E (UC6S846.isPGroup_pCoreOf L) ((hAK.trans (hKB.trans hBN)).trans hNO)
     ((hEL.trans Subgroup.le_normalizer).trans hNO) hAel.isPGroup hE (fun e he a ha => by
@@ -67,7 +70,7 @@ theorem uc22s219r_two_le_pRank_centralizer {M L : Subgroup G} (hLM : L ≤ M) {n
     hA'le.trans (sup_le (hAK.trans (hKB.trans hBM)) ((Subgroup.map_subtype_le _).trans hLM))
   have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
-  exact UC6S846.le_pRank' hp (le_inf hA'M hA'C) hA'el hA'c
+  exact GLTheoremA.S11.y10xE_le_pRank hp (le_inf hA'M hA'C) hA'el hA'c
 
 theorem uc22s219r_gamma_three (D : Data G) (hSg : UC6S846.SigmaStd D) (hCen : UCK.U3Center)
     (h76 : F07.R76Sig D) {L : Subgroup G} (hL : L ∈ calC D.M) (hX : IsSU3 (Bar2 L) 3)
@@ -180,7 +183,7 @@ theorem uc22s219r_mem_uniqueSet_three (D : Data G) (hSg : UC6S846.SigmaStd D)
     intro a ha x hx
     obtain ⟨a₀, ha₀, rfl⟩ := ha
     have hy₀ : g⁻¹ * x * g ∈ Y := by
-      refine (UC6S898.mem_map_conj_inv g _).2 ?_
+      refine (mem_conjMap_iff g _).2 ?_
       have : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
       rw [this]
       exact hx
@@ -241,7 +244,7 @@ theorem uc22s219r_mem_uniqueSet_three (D : Data G) (hSg : UC6S846.SigmaStd D)
     hEb₂el.isPGroup (UC6S898.rho_fix_of_generator (hA₂N ha₂) hA₂N ha₂gen hEb₂fix)
   have hEU := key E hEL (hEel hEb₂el) (hEcard.trans hEb₂c)
   have hEMg : E ≤ D.M.map (MulAut.conj g).toMonoidHom := fun e he =>
-    UC6S898.normalizer_map_conj_le g hNA (Subgroup.centralizer_le_normalizer _ (hEcent he))
+    normalizer_map_conj_le g hNA (Subgroup.centralizer_le_normalizer _ (hEcent he))
   exact hC.hMg (hEU.2 g hEMg)
 
 theorem uc22s219r_mem_uniqueSet_of_ne (D : Data G) (hSg : UC6S846.SigmaStd D)
@@ -275,7 +278,7 @@ theorem uc22s219r_mem_uniqueSet_of_ne (D : Data G) (hSg : UC6S846.SigmaStd D)
         rcases (Nat.dvd_prime hr).1 hsn with rfl | rfl
         · have : r ∣ 1 := by simpa using hrs
           exact hr.one_lt.ne' (Nat.dvd_one.1 this)
-        · exact UC6S898.not_dvd_two_pow_sub_one_self hr hrs
+        · exact not_dvd_two_pow_sub_one hr hrs
       have hm3 : m ≠ 3 := fun h => hres (Or.inr (by rw [hnm, h, mul_comm]))
       obtain ⟨q, hq, hq3, hqm⟩ := UC6S898.exists_prime_gt_three_dvd (by omega) hm3
       have hqn : q ∣ 2 ^ n + 1 :=

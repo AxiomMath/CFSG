@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2119EndProofDefs
 public import CFSG.RankThree.PartTwo.Sec21.Item21Late2Proof2120
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -85,7 +87,7 @@ theorem swapZT_conj (a b c : Kˣ) :
 theorem scalar_mem_zPi_true (q : ℕ) (u : Kˣ) :
     GeneralLinearGroup.scalar (Fin 3) u ∈ Sec4.zPi true 3 q K :=
   ⟨⟨GeneralLinearGroup.scalar (Fin 3) u, Sec4.mem_glPi_true _ _⟩,
-    Subgroup.mem_center_iff.mpr fun h => Subtype.ext (SL3Lines.scalar_mul_comm u h).symm, rfl⟩
+    Subgroup.mem_center_iff.mpr fun h => Subtype.ext (km4_scalar_comm u h).symm, rfl⟩
 
 theorem type123_two_of_frame {q : ℕ} {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     {y g : GL (Fin 3) K} {l s t : Kˣ} (hs : (s : K) ^ 3 = 1) (ht : (t : K) ^ 3 = 1)
@@ -93,7 +95,7 @@ theorem type123_two_of_frame {q : ℕ} {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ �
     (hy : g⁻¹ * y * g = GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) :
     Sec4.Type123 true q K y 2 := by
   have hsc : ∀ (X : GL (Fin 3) K) (v : Kˣ), X * GeneralLinearGroup.scalar (Fin 3) v =
-      GeneralLinearGroup.scalar (Fin 3) v * X := fun X v => (SL3Lines.scalar_mul_comm v X).symm
+      GeneralLinearGroup.scalar (Fin 3) v * X := fun X v => (km4_scalar_comm v X).symm
   have hs3 : s ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hs, Units.val_one])
   have ht3 : t ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, ht, Units.val_one])
   by_cases hs1 : s = 1
@@ -236,9 +238,9 @@ theorem inducesTypeOn_two_of_end (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     have hdc' : d ∉ Subgroup.zpowers c := fun h' => hcd
       (Item21Late2Proof.mem_zpowers_of_mem (h3 c hcA) h' hd1 (Subgroup.mem_zpowers c))
     have hB : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) = 9 :=
-      Item21LateProof.card_zpowers_sup_zpowers (hcomm c hcA d hdA) (h3 c hcA) (h3 d hdA) hc1 hdc'
+      HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm c hcA d hdA) (h3 c hcA) (h3 d hdA) hc1 hdc'
     have hB' : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers d : Subgroup G) = 9 :=
-      Item21LateProof.card_zpowers_sup_zpowers (hcomm a haA d hdA) (h3 a haA) (h3 d hdA) ha1 hda
+      HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm a haA d hdA) (h3 a haA) (h3 d hdA) ha1 hda
     have hle : Subgroup.zpowers c ⊔ Subgroup.zpowers d ≤ Subgroup.zpowers a ⊔ Subgroup.zpowers d :=
       sup_le (Subgroup.zpowers_le.mpr h) le_sup_right
     have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hB, hB'])
@@ -256,7 +258,7 @@ theorem inducesTypeOn_two_of_end (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨haA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hXa⟩) ?_
     rw [Nat.card_zpowers, ha3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S X hXs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S X hXs)
       fun y hy => h3 y hy.1
   set T : Subgroup.normalizer (X : Set G) →* MulAut (lBar X) :=
     (Sec4.thetaQuotMulAut X).comp X.normalizerMonoidHom with hT
@@ -292,7 +294,7 @@ theorem inducesTypeOn_two_of_end (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     exact ⟨y, hyD, fun z => hy z⟩
   obtain ⟨g, -, hdiag, -⟩ := Sec4.isTypeC_conj_std hPi hmod hD
   have hsc : ∀ (Y : GL (Fin 3) K) (v : Kˣ), Y * GeneralLinearGroup.scalar (Fin 3) v =
-      GeneralLinearGroup.scalar (Fin 3) v * Y := fun Y v => (SL3Lines.scalar_mul_comm v Y).symm
+      GeneralLinearGroup.scalar (Fin 3) v * Y := fun Y v => (km4_scalar_comm v Y).symm
   have hscal : ∀ (x : G) (hx : x ∈ A) (y : GL (Fin 3) K) (l : Kˣ),
       (∀ z, ψ (T ⟨x, hAL hx⟩ z) = ProjGenLinGroup.mk y * ψ z * (ProjGenLinGroup.mk y)⁻¹) →
       g⁻¹ * y * g = GeneralLinearGroup.scalar (Fin 3) l → x ∈ Subgroup.zpowers a := by
@@ -350,10 +352,10 @@ theorem inducesTypeOn_two_of_end (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     have htd' : td = sd⁻¹ := eq_inv_of_mul_eq_one_right hsdtd
     by_cases hsc1 : sc = 1
     · exact hca (hscal c hcA yc lc hyc (by
-        rw [hgc, htc', hsc1, inv_one, SL3Lines.diagUnits_one_one_one, mul_one]))
+        rw [hgc, htc', hsc1, inv_one, Sec12.KS128Move.diagUnits_one, mul_one]))
     by_cases hsd1 : sd = 1
     · exact hda (hscal d hdA yd ld hyd (by
-        rw [hgd, htd', hsd1, inv_one, SL3Lines.diagUnits_one_one_one, mul_one]))
+        rw [hgd, htd', hsd1, inv_one, Sec12.KS128Move.diagUnits_one, mul_one]))
     have hk : sc * sd = 1 ∨ sc * sd * sd = 1 := by
       have hsc1' : (sc : K) ≠ 1 := fun h => hsc1 (Units.ext h)
       have hsd1' : (sd : K) ≠ 1 := fun h => hsd1 (Units.ext h)
@@ -392,7 +394,7 @@ theorem inducesTypeOn_two_of_end (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
           _ = GeneralLinearGroup.scalar (Fin 3) (lc * ld) * diagUnits 1 (sc * sd) (tc * td) := by
               rw [hgc, hgd, Sec4.scalar_diagUnits_mul]
           _ = GeneralLinearGroup.scalar (Fin 3) (lc * ld) := by
-              rw [htc', htd', ← mul_inv, hk, inv_one, SL3Lines.diagUnits_one_one_one, mul_one]
+              rw [htc', htd', ← mul_inv, hk, inv_one, Sec12.KS128Move.diagUnits_one, mul_one]
       have hcda := hscal _ hxA _ _ hact hgl
       apply hnotin
       have e2 : c = (c * d) * d⁻¹ := by group
@@ -417,7 +419,7 @@ theorem inducesTypeOn_two_of_end (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
                 diagUnits 1 (sc * sd * sd) (tc * td * td) := by
               rw [hgc, hgd, Sec4.scalar_diagUnits_mul, Sec4.scalar_diagUnits_mul]
           _ = GeneralLinearGroup.scalar (Fin 3) (lc * ld * ld) := by
-              rw [htc', htd', ← mul_inv, ← mul_inv, hk, inv_one, SL3Lines.diagUnits_one_one_one,
+              rw [htc', htd', ← mul_inv, ← mul_inv, hk, inv_one, Sec12.KS128Move.diagUnits_one,
                 mul_one]
       have hcda := hscal _ hxA _ _ hact hgl
       apply hnotin

@@ -1,8 +1,8 @@
 module
 
-public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93PG
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeOne
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -24,7 +24,7 @@ theorem q_eq_of_equiv_sl2 (h : Ivk93Cfg x q L₁ L₂) {F : Type} [Field F] [Fin
     rw [← Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F]
   have h3 := h.card₁
   rw [hO, Subgroup.card_bot, mul_one] at h3
-  exact sl2_card_inj h5 h.five (h1.symm.trans h3)
+  exact q_eq_of_card h5 h.five (h1.symm.trans h3)
 
 end Ivk93Cfg
 

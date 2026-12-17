@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSetup
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCenter
 public import CFSG.LocalAnalysis.OddStandard.GlueL34
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -58,7 +60,7 @@ theorem Hyp.isSimpleGroup_quotient (h : Hyp G A) : IsSimpleGroup (↥A ⧸ cente
   h.setting.standard.1.2
 
 theorem Hyp.card_quotient (h : Hyp G A) : Nat.card (↥A ⧸ center ↥A) = 20160 :=
-  GlueL34.card_eq_of_lieModel_psl34 h.model
+  LieModel.card_psl_three_four h.model
 
 theorem Hyp.pPrimeCore_le_center (h : Hyp G A) : CFSG.pPrimeCore 2 ↥A ≤ center ↥A := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -83,7 +85,7 @@ theorem Hyp.fusionZStar_eq_center (h : Hyp G A) : Open.fusionZStar ↥A = center
 
 theorem Hyp.isL34Type (h : Hyp G A) :
     ComponentClassification.GrSLit.IsL34Type (↥A ⧸ Open.fusionZStar ↥A) :=
-  LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     (QuotientGroup.quotientMulEquivOfEq h.fusionZStar_eq_center.symm) h.model
 
 omit [Finite G] in
@@ -173,12 +175,12 @@ theorem conj_mem_S {x s : G} (hx : x ∈ d.X) (hs : s ∈ d.S) : x * s * x⁻¹ 
 
 theorem conj_mem_Q {x c : G} (hx : x ∈ d.X) (hc : c ∈ d.Q) : x * c * x⁻¹ ∈ d.Q :=
   ⟨d.X.mul_mem (d.X.mul_mem hx hc.1) (d.X.inv_mem hx),
-    mul_mul_inv_mem_centralizer (d.X_sylow.le hx) hc.2⟩
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (d.X_sylow.le hx) hc.2⟩
 
 theorem mem_QS_iff {x : G} : x ∈ d.QS ↔ ∃ u ∈ d.Q, ∃ s ∈ d.S, x = u * s := by
   refine ⟨fun hx => exists_mul_of_mem_sup_of_le_centralizer d.Q_le_centralizer_S hx, ?_⟩
   rintro ⟨u, hu, s, hs, rfl⟩
-  exact mul_mem (mem_sup_left hu) (mem_sup_right hs)
+  exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hs)
 
 end Datum
 

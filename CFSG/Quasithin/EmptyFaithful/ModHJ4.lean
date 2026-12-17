@@ -35,9 +35,9 @@ theorem false_of_j4
     have hS2 : IsPGroup 2 ↥(Sgp153 T V₁) := c.facts.sylow.2.1
     set P : Subgroup (MulAut (↥L ⧸ Subgroup.center ↥L)) :=
       ((Sgp153 T V₁).subgroupOf I).map (actQ hN) with hPdef
-    have hP2 : IsPGroup 2 ↥P := (isPGroup_subgroupOf hS2).map (actQ hN)
+    have hP2 : IsPGroup 2 ↥P := (sec31_isPGroup_subgroupOf hS2).map (actQ hN)
     have hPin : P ≤ inner (↥L ⧸ Subgroup.center ↥L) :=
-      A38c8.le_inner_of_isPGroup_two_odd hodd P hP2
+      ProperTwoGeneratedCore.HighRankPair.le_inner_of_isPGroup_two hodd P hP2
     have hmem : actQ hN ⟨s, sgp153_le c hs⟩ ∈ P :=
       ⟨⟨s, sgp153_le c hs⟩, Subgroup.mem_subgroupOf.2 hs, rfl⟩
     obtain ⟨q, hq⟩ := hPin hmem

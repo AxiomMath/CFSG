@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.FiveStdKOrb
 public import CFSG.Certificates.Kernel.FiveStdKTreeSound
 public import CFSG.GH74.GLS.LU.Local.FiveStdBase
 public import CFSG.GroupTheory.CentralizerMapMulEquiv
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,7 +20,7 @@ open CFSG.GH74.GLS.LU.Local.FiveStd CFSG.GH74.GLS.LU.Local.Five.FiveStdBase
     ⟨fB2 p, Nat.mod_lt _ (by decide)⟩, ⟨fB3 p, Nat.mod_lt _ (by decide)⟩, decide (fS p = 1)⟩
 
 theorem codeE_decE {p : Nat} (h : p < 781250) : codeE (decE p) = p := by
-  simp only [codeE, decE, fA0, fA1, fA2, fA3, fB0, fB1, fB2, fB3, fS, nat_div, nat_mod]
+  simp only [codeE, decE, fA0, fA1, fA2, fA3, fB0, fB1, fB2, fB3, fS, CFSG.ndiv_eq, CFSG.nmod_eq]
   by_cases hs : p / 390625 = 1
   · simp only [hs, decide_true, ite_true]
     omega
@@ -29,7 +31,7 @@ theorem decE_codeE (x : E) : decE (codeE x) = x :=
   codeE_injective (codeE_decE (codeE_lt x))
 
 theorem validK_lt {p : Nat} (h : validK p = true) : p < 781250 :=
-  (blt_iff _ _).1 (andB_true h).1
+  (cent_blt _ _).1 (andB_true h).1
 
 theorem valid_decE {p : Nat} (h : validK p = true) : validE (decE p) = true := by
   rw [← validK_codeE, codeE_decE (validK_lt h), h]
@@ -199,12 +201,12 @@ theorem oPt_spec {G GI nG R M root j : Nat} (h : oPt G GI nG R M root j = true) 
   obtain ⟨h1, h2⟩ := andB_true h
   obtain ⟨h3, h4⟩ := andB_true h2
   have h4' := ifB_true h4
-  refine ⟨fun hj => (blt_iff _ _).1 ((ifB_true h1).1 ((blt_iff _ _).2 hj)), fun l hl => ?_,
+  refine ⟨fun hj => (cent_blt _ _).1 ((ifB_true h1).1 ((cent_blt _ _).2 hj)), fun l hl => ?_,
     fun hz => ?_, fun hz => ?_⟩
   · have := (allN_iff _ _).1 h3 l hl
     rw [letB_eq] at this
     obtain ⟨ha, hb⟩ := andB_true this
-    exact ⟨(blt_iff _ _).1 ha, Nat.eq_of_beq_eq_true hb⟩
+    exact ⟨(cent_blt _ _).1 ha, Nat.eq_of_beq_eq_true hb⟩
   · exact Nat.eq_of_beq_eq_true (h4'.1 (by rw [hz]; rfl))
   · have hb : Nat.beq (oDep (f96 R j)) 0 = false := by
       cases hb : Nat.beq (oDep (f96 R j)) 0
@@ -215,7 +217,7 @@ theorem oPt_spec {G GI nG R M root j : Nat} (h : oPt G GI nG R M root j = true) 
     obtain ⟨ha, h6⟩ := andB_true h5
     obtain ⟨hl, h7⟩ := andB_true h6
     obtain ⟨hd, hm⟩ := andB_true h7
-    exact ⟨(blt_iff _ _).1 ha, (blt_iff _ _).1 hl, (blt_iff _ _).1 hd, Nat.eq_of_beq_eq_true hm⟩
+    exact ⟨(cent_blt _ _).1 ha, (cent_blt _ _).1 hl, (cent_blt _ _).1 hd, Nat.eq_of_beq_eq_true hm⟩
 
 theorem cPt_spec {B g M k : Nat} (h : cPt B g M k = true) :
     validK (f20 B k) = true ∧ (k + 1 < M → f20 B k < f20 B (k + 1)) ∧
@@ -224,7 +226,7 @@ theorem cPt_spec {B g M k : Nat} (h : cPt B g M k = true) :
   rw [letB_eq] at h
   obtain ⟨h1, h2⟩ := andB_true h
   obtain ⟨h3, h4⟩ := andB_true h2
-  exact ⟨h1, fun hk => (blt_iff _ _).1 ((ifB_true h3).1 ((blt_iff _ _).2 hk)), Nat.eq_of_beq_eq_true h4⟩
+  exact ⟨h1, fun hk => (cent_blt _ _).1 ((ifB_true h3).1 ((cent_blt _ _).2 hk)), Nat.eq_of_beq_eq_true h4⟩
 
 theorem clsOK_spec {G GI nG g R M B Mc v : Nat} (h : clsOK G GI nG g R M B Mc v = true) :
     (∀ l < nG, validK (f20 G l) = true ∧ mulK (f20 G l) (f20 GI l) = oneK) ∧ validK g = true ∧
@@ -237,7 +239,7 @@ theorem clsOK_spec {G GI nG g R M B Mc v : Nat} (h : clsOK G GI nG g R M B Mc v 
   obtain ⟨h7, h8⟩ := andB_true h6
   obtain ⟨h9, h10⟩ := andB_true h8
   obtain ⟨h11, h12⟩ := andB_true h10
-  refine ⟨fun l hl => ?_, h3, (blt_iff _ _).1 h5, (allN_iff _ _).1 h7, (allN_iff _ _).1 h9, h11,
+  refine ⟨fun l hl => ?_, h3, (cent_blt _ _).1 h5, (allN_iff _ _).1 h7, (allN_iff _ _).1 h9, h11,
     Nat.eq_of_beq_eq_true h12⟩
   obtain ⟨ha, hb⟩ := andB_true ((allN_iff _ _).1 h1 l hl)
   exact ⟨ha, Nat.eq_of_beq_eq_true hb⟩

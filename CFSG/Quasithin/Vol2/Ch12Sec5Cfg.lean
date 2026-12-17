@@ -27,6 +27,10 @@ public import CFSG.RankThree.PartTwo.Sec18.Notation
 public import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -144,7 +148,7 @@ variable {K₁ : Subgroup G}
 theorem P_le_sup (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
     (hPK : oTwoUpper F.P ≤ K₁) : F.P ≤ K₁ ⊔ T := by
   have hS : QuasithinUnique.IsSylowTwoOf T F.P :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow (T_le_P h1222 F hH)
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow (T_le_P h1222 F hH)
   rw [CFSG.Quasithin.eq_oTwoUpper_sup_of_isSylowTwoOf hS]
   exact sup_le_sup_right hPK T
 
@@ -186,18 +190,10 @@ theorem img_mono {A B : Subgroup G} (h : A ≤ B) : img K₁ A ≤ img K₁ B :=
   Subgroup.map_mono fun _ hx => h hx
 
 omit [Finite G] in
-theorem pCore_le_subgroupOf {A : Subgroup G} (hA : pCoreOf 2 K₁ ≤ A) :
-    CFSG.pCore 2 ↥K₁ ≤ A.subgroupOf K₁ := by
-  intro x hx
-  rw [Subgroup.mem_subgroupOf]
-  apply hA
-  exact ⟨x, hx, rfl⟩
-
-omit [Finite G] in
 theorem relIndex_img {A B : Subgroup G} (hA : pCoreOf 2 K₁ ≤ A) (hB : pCoreOf 2 K₁ ≤ B) :
     (img K₁ A).relIndex (img K₁ B) = (A ⊓ K₁).relIndex (B ⊓ K₁) := by
   rw [img, img, Subgroup.relIndex_map_map, QuotientGroup.ker_mk',
-    sup_eq_left.2 (pCore_le_subgroupOf hA), sup_eq_left.2 (pCore_le_subgroupOf hB),
+    sup_eq_left.2 (ASVolI.shultE67_pCore_le hA), sup_eq_left.2 (ASVolI.shultE67_pCore_le hB),
     ← Subgroup.inf_subgroupOf_right A K₁, ← Subgroup.inf_subgroupOf_right B K₁,
     Subgroup.relIndex_subgroupOf inf_le_right]
 
@@ -213,7 +209,7 @@ theorem mem_of_mk_mem {A : Subgroup G} (hA : pCoreOf 2 K₁ ≤ A) (x : ↥K₁)
     (hx : QuotientGroup.mk' (CFSG.pCore 2 ↥K₁) x ∈ img K₁ A) : (x : G) ∈ A := by
   obtain ⟨y, hy, hyx⟩ := hx
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyx
-  have h1 := pCore_le_subgroupOf hA hyx
+  have h1 := ASVolI.shultE67_pCore_le hA hyx
   rw [Subgroup.mem_subgroupOf] at h1
   have hy' : (y : G) ∈ A := hy
   have := A.mul_mem hy' h1
@@ -232,13 +228,13 @@ theorem pCoreOf_le_T (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T 
   have hf := S125Ex.Facts125.of h1222 hH
   have hTG₁ : T ≤ Subgroup.normalizer (F.V1 : Set G) := (S125L2G.T_le_V F hf.T_le).1
   have hS : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (F.V1 : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow hTG₁
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow hTG₁
   have h1 : pCoreOf 2 K₁ ≤ pCoreOf 2 (Subgroup.normalizer (F.V1 : Set G)) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 K₁).trans hKG)
-      (hK₁n.trans (S125Fin.normalizer_le_normalizer_pCoreOf K₁))
+      (hK₁n.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
-  exact h1.trans (pCoreOf_two_le_of_isSylowTwoOf hS)
+  exact h1.trans (F53Push.pCoreOf_le_of_sylow hS)
 
 theorem isSylow_img (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
     (hK₁n : Subgroup.normalizer (F.V1 : Set G) ≤ Subgroup.normalizer (K₁ : Set G))
@@ -247,7 +243,7 @@ theorem isSylow_img (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L
   have hf := S125Ex.Facts125.of h1222 hH
   have hTG₁ : T ≤ Subgroup.normalizer (F.V1 : Set G) := (S125L2G.T_le_V F hf.T_le).1
   have hS : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (F.V1 : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow hTG₁
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow hTG₁
   have hSK := CFSG.Quasithin.A4.isSylowTwoOf_inf_normal hS hKG hK₁n
   have h := isSylowTwoOf_top_map_of_surjective (isSylowTwoOf_top_subgroupOf hSK)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥K₁)) (QuotientGroup.mk'_surjective _)
@@ -288,7 +284,7 @@ theorem config63 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
     have hPKT : F.P ⊓ K₁ ≤ li L F.V1 ⊔ T := fun x hx =>
       mem_of_mk_mem (hO.trans le_sup_right) ⟨x, hx.2⟩ (hD' ⟨⟨x, hx.2⟩, hx.1, rfl⟩)
     have hSP : QuasithinUnique.IsSylowTwoOf T F.P :=
-      isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow hTP
+      isSylowTwoOf_of_isSylowTwo hH.hyp.sylow hTP
     refine S125Pm.P_not_le h1222 F hH ?_
     rw [CFSG.Quasithin.eq_oTwoUpper_sup_of_isSylowTwoOf hSP]
     exact sup_le ((le_inf (oTwoUpper_le _) hPK).trans hPKT) le_sup_right
@@ -313,7 +309,7 @@ theorem oTwoUpper_img (F : Frame125 T L V) (hPK : oTwoUpper F.P ≤ K₁) :
   congr 1
   have h2 := CFSG.Quasithin.R3c5.map_oTwoUpper_subgroupOf (inf_le_right : F.P ⊓ K₁ ≤ K₁)
   rw [Subgroup.inf_subgroupOf_right, oTwoUpper_inf F hPK] at h2
-  rw [← h2, CFSG.Quasithin.map_subtype_subgroupOf']
+  rw [← h2, map_subtype_subgroupOf_eq]
 
 theorem normalizer_l1_of_alpha (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
     (hK₁n : Subgroup.normalizer (F.V1 : Set G) ≤ Subgroup.normalizer (K₁ : Set G))
@@ -326,17 +322,17 @@ theorem normalizer_l1_of_alpha (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : H
     g ∈ Subgroup.normalizer (li L F.V1 : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hf := S125Ex.Facts125.of h1222 hH
-  have mem_normalizer_sup : ∀ {A B : Subgroup G} {x : G}, x ∈ Subgroup.normalizer (A : Set G) →
+  have mem_normalizer_sup_of' : ∀ {A B : Subgroup G} {x : G}, x ∈ Subgroup.normalizer (A : Set G) →
       x ∈ Subgroup.normalizer (B : Set G) →
         x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := fun hA hB =>
-    S125Fin.mem_normalizer_sup
+    mem_normalizer_sup_of'
       (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha))
       (fun b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB b).mp hb))
   set O := pCoreOf 2 K₁ with hOdef
   have hOT := pCoreOf_le_T h1222 F hH hK₁n hKG
   have hOK : O ≤ K₁ := CFSG.LieType.BorelTits.pCoreOf_le 2 K₁
   have hG₁O : Subgroup.normalizer (F.V1 : Set G) ≤ Subgroup.normalizer (O : Set G) :=
-    hK₁n.trans (S125Fin.normalizer_le_normalizer_pCoreOf K₁)
+    hK₁n.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁)
   have hTM : T ≤ mi T L F.V1 := le_inf le_sup_right (S125L2G.T_le_V F hf.T_le).1
   have hMG : mi T L F.V1 ≤ Subgroup.normalizer (F.V1 : Set G) := inf_le_right
   have hPG : oTwoUpper F.P ≤ Subgroup.normalizer (F.V1 : Set G) :=
@@ -349,7 +345,7 @@ theorem normalizer_l1_of_alpha (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : H
     have hxn : QuotientGroup.mk' (CFSG.pCore 2 ↥K₁) x' ∈
         Subgroup.normalizer (oTwoUpper (img K₁ F.P) : Set (↥K₁ ⧸ CFSG.pCore 2 ↥K₁)) := by
       rw [oTwoUpper_img F hPK]
-      apply S125St.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       rintro _ ⟨y, hy, rfl⟩
       have hy' : (y : G) ∈ oTwoUpper F.P := hy
       have h1 : x * y * x⁻¹ ∈ B :=
@@ -377,9 +373,9 @@ theorem normalizer_l1_of_alpha (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : H
     exact mem_of_mk_mem le_sup_right x' (himg hxM)
   have hR2 : (mi T L F.V1 ⊓ K₁) ⊔ O ≤ R := by
     refine sup_le (le_inf inf_le_right fun m hm => ?_) (le_inf hOK fun o ho => ?_)
-    · exact mem_normalizer_sup (S125Pm.mi_le_normalizer h1222 F hH hm.1) (hG₁O (hMG hm.1))
+    · exact mem_normalizer_sup_of' (S125Pm.mi_le_normalizer h1222 F hH hm.1) (hG₁O (hMG hm.1))
     · exact Subgroup.le_normalizer (Subgroup.mem_sup_right ho)
-  have hgB : g ∈ Subgroup.normalizer (B : Set G) := mem_normalizer_sup hgP (hG₁O hg)
+  have hgB : g ∈ Subgroup.normalizer (B : Set G) := mem_normalizer_sup_of' hgP (hG₁O hg)
   have hgR : g ∈ Subgroup.normalizer (R : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hK₁n hg, Subgroup.le_normalizer hgB⟩
   have hReq : R = (mi T L F.V1 ⊓ K₁) ⊔ O := le_antisymm hR1 hR2
@@ -412,7 +408,7 @@ theorem l6_not_le_centralizer (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hy
   have hψ : S125Tr2.psi F t ∈ autOn (li L F.V6) V := by
     rw [S125L4.autOn_l6 h1222 F hH]
     exact ⟨t, htL, rfl⟩
-  obtain ⟨l, hlN, hlL, hl⟩ := mem_autOn_iff_exists.mp hψ
+  obtain ⟨l, hlN, hlL, hl⟩ := FLc.mem_autOn_iff.mp hψ
   set v : ↥V := F.e.symm (Multiplicative.ofAdd (Pi.single (S125Gen.src 1).1 1)) with hv
   have hvV₆ : (v : G) ∈ F.V6 := by
     rw [show F.V6 = F.sub {0, 1, 2, 4, 5, 7} from rfl, S125St.mem_sub_iff, hv,
@@ -422,7 +418,7 @@ theorem l6_not_le_centralizer (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hy
   have hcomm := Subgroup.mem_centralizer_iff.mp (hle hlL) _ hvV₆
   have hfix : conjAct V ⟨l, hlN⟩ v = v := by
     apply Subtype.ext
-    rw [S125ZV.coe_conjAct_apply]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     change l * (v : G) * l⁻¹ = v
     rw [← hcomm, mul_inv_cancel_right]
   rw [hl] at hfix
@@ -455,7 +451,7 @@ theorem inf_centralizer_V6_le (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hy
     rw [hN, Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
     intro l hl
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hl,
-      CFSG.Quasithin.normalizer_le_normalizer_centralizer F.V6 (hL₆V hl)⟩
+      normalizer_le_centralizer_normalizer F.V6 (hL₆V hl)⟩
   have hNb : (N.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L₆))).Normal :=
     hNn.map _ (QuotientGroup.mk'_surjective _)
   rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hs
@@ -490,9 +486,9 @@ theorem centralizer_V6_le_normalizer
   have hTL₆ := S125K6.T_le_normalizer_l6 h1222 F hH
   have hO₆T : O₆ ≤ T := by
     have hS : QuasithinUnique.IsSylowTwoOf T (L₆ ⊔ T) :=
-      isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow le_sup_right
+      isSylowTwoOf_of_isSylowTwo hH.hyp.sylow le_sup_right
     exact (E1.ThinA5.pCoreOf_le_pCoreOf le_sup_left (sup_le Subgroup.le_normalizer hTL₆)).trans
-      (pCoreOf_two_le_of_isSylowTwoOf hS)
+      (F53Push.pCoreOf_le_of_sylow hS)
   have hO₆P : O₆ ≤ F.P := hO₆T.trans (T_le_P h1222 F hH)
   have hPL₆ : oTwoUpper F.P ≤ L₆ := S125Pm.oTwoUpper_P_le h1222 F hH
   have hO₆N : O₆ ≤ Subgroup.normalizer (oTwoUpper F.P : Set G) :=
@@ -500,7 +496,7 @@ theorem centralizer_V6_le_normalizer
   set Y := oTwoUpper F.P ⊔ O₆ with hY
   have hYP : oTwoUpper Y = oTwoUpper F.P := by
     apply le_antisymm
-    · exact L1295.oTwoUpper_le_of_normal_sup le_sup_left
+    · exact oTwoUpper_le_of_normal_sup_ch6 le_sup_left
         ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
           (sup_le Subgroup.le_normalizer hO₆N))
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) le_sup_right le_rfl
@@ -511,9 +507,9 @@ theorem centralizer_V6_le_normalizer
   have hcG₆ : c ∈ Subgroup.normalizer (F.V6 : Set G) := Subgroup.centralizer_le_normalizer _ hc
   have hcL₆ := hG₆N hcG₆
   have hcO₆ : c ∈ Subgroup.normalizer (O₆ : Set G) :=
-    S125Fin.normalizer_le_normalizer_pCoreOf L₆ hcL₆
+    RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L₆ hcL₆
   have hcY : c ∈ Subgroup.normalizer (Y : Set G) := by
-    refine S125Fin.mem_normalizer_sup (fun x hx => ?_) (fun o ho => ?_)
+    refine mem_normalizer_sup_of' (fun x hx => ?_) (fun o ho => ?_)
     · have hxL := hPL₆ hx
       have hcomm : c * x * c⁻¹ * x⁻¹ ∈ O₆ := by
         refine inf_centralizer_V6_le h1222 F hH ⟨?_, ?_⟩
@@ -521,7 +517,7 @@ theorem centralizer_V6_le_normalizer
         · have hxN := S125K6.li_le_normalizer L F.V6 hxL
           have hci : x * c⁻¹ * x⁻¹ ∈ Subgroup.centralizer (F.V6 : Set G) :=
             (Subgroup.mem_normalizer_iff.mp
-              (CFSG.Quasithin.normalizer_le_normalizer_centralizer F.V6 hxN) c⁻¹).mp
+              (normalizer_le_centralizer_normalizer F.V6 hxN) c⁻¹).mp
               (Subgroup.inv_mem _ hc)
           have e : c * x * c⁻¹ * x⁻¹ = c * (x * c⁻¹ * x⁻¹) := by group
           rw [e]

@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6K36AltSix
 import CFSG.HardMathSupport.Solomon.Proving.AutSixBalance
 import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.Action
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem false_of_alt (h : K372Setting X p K E S) {n : ℕ} (hn : 5 ≤ n)
   by_cases hn6 : n = 6
   · subst hn6
     have hdvd := Subgroup.card_subgroup_dvd_card (E.map (UCK.Odd.psi K φ))
-    rw [UCK.Alt36.card_map_of_faithful _ hpsi, h.card,
+    rw [card_map_of_ker _ hpsi, h.card,
       CFSG.HardMathSupport.Solomon.Proving.AutSixBalance.card_mulAut_alt6] at hdvd
     have h1 : p ∣ 2 ^ 5 * 3 ^ 2 * 5 := by
       norm_num
@@ -71,7 +73,7 @@ theorem false_of_alt (h : K372Setting X p K E S) {n : ℕ} (hn : 5 ≤ n)
       ⟨he, Subgroup.mem_centralizer_iff.mpr fun y hy => (hθ1 e h1 y hy).symm⟩
     rw [h.inf_centralizer_eq_bot, Subgroup.mem_bot] at hmem
     exact hmem
-  have hEθ : Nat.card (E.map θ) = p ^ 2 := (UCK.Alt36.card_map_of_faithful θ hfaith).trans h.card
+  have hEθ : Nat.card (E.map θ) = p ^ 2 := (card_map_of_ker θ hfaith).trans h.card
   have hn2p : 2 * p ≤ n := by
     by_contra hlt
     have hdvd := Subgroup.card_subgroup_dvd_card (E.map θ)

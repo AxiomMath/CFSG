@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,50 +13,6 @@ open Subgroup CFSG.RankThree.LocalRank
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_forall_conj_mem {M K : Subgroup G}
-    (h : ∀ k ∈ K, ∀ x ∈ M, k * x * k⁻¹ ∈ M) : K ≤ normalizer (M : Set G) := by
-  intro k hk
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h k hk x, fun hx => ?_⟩
-  have := h k⁻¹ (K.inv_mem hk) _ hx
-  simpa [mul_assoc] using this
-
-theorem exists_mul_mem_normalizer_sylow [Finite G] {p : ℕ} [Fact p.Prime] {R : Subgroup G}
-    (S : Sylow p R) {h : G} (hh : h ∈ normalizer (R : Set G)) :
-    ∃ r ∈ R, r * h ∈ normalizer (((S : Subgroup R).map R.subtype : Subgroup G) : Set G) := by
-  let σ : MulAut R := R.normalizerMonoidHom ⟨h, hh⟩
-  obtain ⟨n, hn⟩ := MulAction.exists_smul_eq R (σ • S) S
-  refine ⟨n, n.2, ?_⟩
-  rw [Sylow.smul_def, ← mul_smul, Sylow.ext_iff, Sylow.pointwise_smul_def] at hn
-  have hτ : ∀ y : R, (((MulAut.conj n * σ) • y : R) : G) = n * h * y * (n * h)⁻¹ := by
-    intro y
-    change (n : G) * (h * y * h⁻¹) * (n : G)⁻¹ = _
-    group
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : (MulAut.conj n * σ) • y ∈ (S : Subgroup R) := by
-      rw [← hn]
-      exact Subgroup.smul_mem_pointwise_smul y _ _ hy
-    exact ⟨_, hy', hτ y⟩
-  · rintro ⟨z, hz, hzx⟩
-    rw [← hn] at hz
-    have hy := (Subgroup.mem_pointwise_smul_iff_inv_smul_mem).mp hz
-    refine ⟨(MulAut.conj n * σ)⁻¹ • z, hy, ?_⟩
-    have h1 := hτ ((MulAut.conj n * σ)⁻¹ • z)
-    rw [smul_inv_smul] at h1
-    change (z : G) = _ at hzx
-    have h2 : n * h * (((MulAut.conj n * σ)⁻¹ • z : R) : G) * (n * h)⁻¹ =
-        n * h * x * (n * h)⁻¹ := h1.symm.trans hzx
-    simpa using h2
-
-theorem le_normalizer_inSubgroup_pCore (p : ℕ) (N : Subgroup G) :
-    N ≤ normalizer ((CFSG.inSubgroup (CFSG.pCore p) N : Subgroup G) : Set G) :=
-  le_normalizer_of_forall_conj_mem fun k hk _ ⟨y, hy, hyx⟩ => hyx ▸
-    ⟨⟨k, hk⟩ * y * ⟨k, hk⟩⁻¹, (CFSG.pCore_normal (p := p) (G := N)).conj_mem y hy _, rfl⟩
 
 theorem isSolvable_and_not_dvd_of_mul_two_group [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {R U M : Subgroup G} (hRM : R ≤ M) (hMR : M ≤ normalizer (R : Set G)) (hU : IsPGroup 2 U)
@@ -104,7 +63,7 @@ theorem frattini_normalizer_two_core_solvable_prime_complement_containment [Fini
   set P := CFSG.inSubgroup (CFSG.pCore 2) N with hPdef
   set U := P ⊓ H with hUdef
   have hHR : H ≤ normalizer (R : Set G) := (normal_subgroupOf_iff_le_normalizer hRH).mp hRn
-  have hNP : N ≤ normalizer (P : Set G) := le_normalizer_inSubgroup_pCore 2 N
+  have hNP : N ≤ normalizer (P : Set G) := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 N
   have hP2 : IsPGroup 2 P := (CFSG.pCore_isPGroup (p := 2) (G := N)).map N.subtype
   have hUR : U ≤ normalizer (R : Set G) := inf_le_right.trans hHR
   set M := R ⊔ U with hMdef
@@ -117,7 +76,7 @@ theorem frattini_normalizer_two_core_solvable_prime_complement_containment [Fini
     exact ⟨r, hr, u, hu, rfl⟩
   have hMH : M ≤ H := sup_le hRH inf_le_right
   have hKM : H ⊓ N ≤ normalizer (M : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun k hk x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun k hk x hx => ?_
     obtain ⟨r, hr, u, hu, rfl⟩ := hMdec x hx
     have hkr : k * r * k⁻¹ ∈ R := (mem_normalizer_iff.mp (hHR hk.1) r).mp hr
     have hku : k * u * k⁻¹ ∈ U :=
@@ -125,13 +84,13 @@ theorem frattini_normalizer_two_core_solvable_prime_complement_containment [Fini
         (H.inv_mem hk.1)⟩
     have he : k * (r * u) * k⁻¹ = (k * r * k⁻¹) * (k * u * k⁻¹) := by group
     rw [he]
-    exact mul_mem (mem_sup_left hkr) (mem_sup_right hku)
+    exact mul_mem (Subgroup.mem_sup_left hkr) (Subgroup.mem_sup_right hku)
   have hHM : H ≤ normalizer (M : Set G) := by
     intro h hh
-    obtain ⟨r, hr, hrh⟩ := exists_mul_mem_normalizer_sylow S (hHR hh)
+    obtain ⟨r, hr, hrh⟩ := exists_mul_mem_normalizer_of_sylow S (hHR hh)
     have hk : r * h ∈ normalizer (M : Set G) :=
       hKM ⟨H.mul_mem (hRH hr) hh, hrh⟩
-    have hr' : r⁻¹ ∈ normalizer (M : Set G) := le_normalizer (M.inv_mem (mem_sup_left hr))
+    have hr' : r⁻¹ ∈ normalizer (M : Set G) := le_normalizer (M.inv_mem (Subgroup.mem_sup_left hr))
     simpa using mul_mem hr' hk
   have hMn : (M.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hMH).mpr hHM
   obtain ⟨hMs, hMp⟩ := isSolvable_and_not_dvd_of_mul_two_group hp hp2 le_sup_left
@@ -142,7 +101,7 @@ theorem frattini_normalizer_two_core_solvable_prime_complement_containment [Fini
     (Group.isSolvable_of_isSolvable_injective (f := hMHe.toMonoidHom) hMHe.injective)
     (by rwa [Nat.card_congr hMHe.toEquiv])
   intro x hx
-  have hxM : x ∈ M := mem_sup_right hx
+  have hxM : x ∈ M := Subgroup.mem_sup_right hx
   exact ⟨⟨x, hMH hxM⟩, hle (show (⟨x, hMH hxM⟩ : H) ∈ M.subgroupOf H from hxM), rfl⟩
 
 end CFSG.RankThree.GroupTheory.SteinbergBM

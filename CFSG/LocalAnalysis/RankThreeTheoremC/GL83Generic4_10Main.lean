@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Core
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -108,7 +109,7 @@ theorem genericRedAt_of_plane {S : ℕ → ∀ (K : Type) [Group K], Prop} (hS :
       (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hg))
   have hN : normalizer ((T : Subgroup ↥J) : Set ↥J) ≤ (M ⊓ J).subgroupOf J := by
     intro g hg
-    have h1 := u3main_mem_normalizer_map hg
+    have h1 := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg
     rw [hTQJ] at h1
     exact mem_subgroupOf.mpr
       ⟨normalizer_le_of_le_of_two_le_pRank hS hU0 hp hM hQJp (hQJP.trans hPM) hrk2 h1, g.2⟩

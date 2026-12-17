@@ -2,6 +2,12 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofU4Model
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofTools
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -58,54 +64,11 @@ theorem mapL_map_conj {Z : Subgroup G} (hZ : Z ≤ Y) (y : Y) :
     change embedOf e (y * w * y⁻¹) = embedOf e y * embedOf e w * (embedOf e y)⁻¹
     rw [map_mul, map_mul, map_inv]
 
-theorem mem_normalizer_of_map_conj_eq {H : Type} [Group H] {Z : Subgroup H} {g : H}
-    (h : Z.map (MulAut.conj g).toMonoidHom = Z) : g ∈ Subgroup.normalizer (Z : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨x', hx', hxx⟩ := hx
-    change g * x' * g⁻¹ = g * x * g⁻¹ at hxx
-    have : x' = x := by simpa using hxx
-    rwa [← this]
-
 end Transport
 
 section Automizer
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {X T : Subgroup G} (hTX : T ≤ X) {y : X}
-    (hy : y ∈ Subgroup.normalizer ((T.subgroupOf X : Subgroup X) : Set X)) :
-    (y : G) ∈ Subgroup.normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  constructor
-  · intro ht
-    have h := (Subgroup.mem_normalizer_iff.mp hy ⟨t, hTX ht⟩).mp
-      (Subgroup.mem_subgroupOf.mpr ht)
-    exact Subgroup.mem_subgroupOf.mp h
-  · intro ht
-    have htX : t ∈ X := by
-      have h1 : (y : G) * t * (y : G)⁻¹ ∈ X := hTX ht
-      have : t = (y : G)⁻¹ * ((y : G) * t * (y : G)⁻¹) * (y : G) := by group
-      rw [this]
-      exact X.mul_mem (X.mul_mem (X.inv_mem y.2) h1) y.2
-    have h := (Subgroup.mem_normalizer_iff.mp hy ⟨t, htX⟩).mpr
-      (Subgroup.mem_subgroupOf.mpr ht)
-    exact Subgroup.mem_subgroupOf.mp h
-
-theorem mem_normalizer_subgroupOf_of_mem {X T : Subgroup G} {x : G} (hxX : x ∈ X)
-    (hx : x ∈ Subgroup.normalizer (T : Set G)) :
-    (⟨x, hxX⟩ : X) ∈ Subgroup.normalizer ((T.subgroupOf X : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.mp hx t
 
 theorem nonempty_starOf_mulEquiv_torusImage {X T : Subgroup G} (hTX : T ≤ X) :
     Nonempty (starOf T X ≃* PartOne.torusImage (T.subgroupOf X) ⊤) := by
@@ -114,7 +77,7 @@ theorem nonempty_starOf_mulEquiv_torusImage {X T : Subgroup G} (hTX : T ≤ X) :
   set f₁ : N' →* MulAut T' := T'.normalizerMonoidHom with hf₁
   set g₀ : N' →* Subgroup.normalizer (T : Set G) :=
     (X.subtype.comp N'.subtype).codRestrict _
-      (fun y => mem_normalizer_of_mem_normalizer_subgroupOf hTX y.2) with hg₀
+      (fun y => OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hTX y.2) with hg₀
   set f₂ : N' →* MulAut T := T.normalizerMonoidHom.comp g₀ with hf₂
   have hr₁ : f₁.range = PartOne.torusImage T' ⊤ := by
     rw [PartOne.torusImage, Subgroup.top_subgroupOf, ← MonoidHom.range_eq_map]
@@ -124,7 +87,7 @@ theorem nonempty_starOf_mulEquiv_torusImage {X T : Subgroup G} (hTX : T ≤ X) :
       exact ⟨g₀ y, Subgroup.mem_subgroupOf.mpr ((y : X).2), rfl⟩
     · rintro _ ⟨x, hx, rfl⟩
       have hxX : (x : G) ∈ X := Subgroup.mem_subgroupOf.mp hx
-      exact ⟨⟨⟨x, hxX⟩, mem_normalizer_subgroupOf_of_mem hxX x.2⟩, rfl⟩
+      exact ⟨⟨⟨x, hxX⟩, mem_normalizer_subgroupOf' hxX x.2⟩, rfl⟩
   have hker : f₁.ker = f₂.ker := by
     ext y
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
@@ -143,19 +106,10 @@ theorem nonempty_starOf_mulEquiv_torusImage {X T : Subgroup G} (hTX : T ≤ X) :
       rw [MulAut.one_apply, hf₁y]
       have := congrArg (fun σ : MulAut T => ((σ ⟨((t : X) : G), t.2⟩ : T) : G)) h
       simpa [hf₂y] using this
-  obtain ⟨e⟩ := Item223PrintProof.nonempty_range_mulEquiv_of_ker_eq f₁ f₂ hker
+  obtain ⟨e⟩ := OddStandard.Seitz77.rangeEquiv_of_ker_eq f₁ f₂ hker
   exact ⟨(MulEquiv.subgroupCongr hr₂).symm.trans (e.symm.trans (MulEquiv.subgroupCongr hr₁))⟩
 
 end Automizer
-
-theorem exists_primitiveRoot_three_of_dvd {K : Type} [Field K] [Finite K]
-    (hdvd : 3 ∣ Nat.card K - 1) : ∃ ζ : Kˣ, IsPrimitiveRoot ζ 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdvd' : 3 ∣ Nat.card Kˣ := by rw [Nat.card_units]; exact hdvd
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 3 hdvd'
-  refine ⟨z, ?_⟩
-  have := IsPrimitiveRoot.orderOf z
-  rwa [hz] at this
 
 theorem u4EvenTorus : U4EvenTorus := by
   intro G _ _ X T k hk0 hke ⟨eX⟩ hTX hTe hT9
@@ -173,14 +127,14 @@ theorem u4EvenTorus : U4EvenTorus := by
       exact hTe.2 _ (Subgroup.mem_subgroupOf.mp ht))
     rw [this, map_one]
   obtain ⟨g, hg⟩ := exists_conj_into_d8Tor_su (n := 4) (Or.inl rfl) d8Comb_four hF
-    Nat.prime_three (by norm_num) (three_dvd_two_pow_sub_one hke) T₁ hT₁3
+    Nat.prime_three (by norm_num) (three_dvd_two_pow_sub_one_of_even hke) T₁ hT₁3
   set e' : X ≃* SU σ 4 := e.trans (MulAut.conj g) with he'def
   have he'apply : ∀ y : X, e' y = g * e y * g⁻¹ := fun y => rfl
   have hdvd : 3 ∣ Nat.card F - 1 := by
     rw [hF]
     have h1 : 2 ^ k - 1 ∣ (2 ^ k) ^ 2 - 1 := by simpa using Nat.sub_dvd_pow_sub_pow (2 ^ k) 1 2
-    exact (three_dvd_two_pow_sub_one hke).trans h1
-  have hζ := exists_primitiveRoot_three_of_dvd hdvd
+    exact (three_dvd_two_pow_sub_one_of_even hke).trans h1
+  have hζ := exists_primitiveRoot_three hdvd
   have hσfix : ∀ u : rootsOfUnity 3 F, σ ((u : Fˣ) : F) = (u : Fˣ) :=
     U4Lines.unitaryInvolution_rootsOfUnity hke
   have hT4 : ∀ v : D8Mod 3 F, (CFSG.RankThree.PartOne.KFU.diagU
@@ -278,9 +232,9 @@ theorem u4EvenTorus : U4EvenTorus := by
         rintro Z hZ _ ⟨z, hz, rfl⟩
         exact X.mul_mem (X.mul_mem y.2 (hZ hz)) (X.inv_mem y.2)
       refine ⟨y, y.2, ?_, ?_, ?_⟩
-      · refine mem_normalizer_of_map_conj_eq (mapL_inj e' (hmapX T hTX) hTX ?_)
+      · refine mem_normalizer_of_map_conj_eq_self (mapL_inj e' (hmapX T hTX) hTX ?_)
         rw [hconj T hTX, hmapT]
-        exact Item228InspProof.map_conj_self hwN
+        exact map_conj_eq_self hwN
       · exact mapL_inj e' (hmapX ℓ₁ h₁X) h₂X (by rw [hconj ℓ₁ h₁X]; exact hw₁)
       · exact mapL_inj e' (hmapX ℓ₂ h₂X) h₁X (by rw [hconj ℓ₂ h₂X]; exact hw₂)
 

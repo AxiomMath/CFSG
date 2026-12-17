@@ -5,18 +5,12 @@ public import Mathlib.GroupTheory.PGroup
 
 import Mathlib.GroupTheory.Nilpotent
 import Mathlib.LinearAlgebra.Center
+import CFSG.Mathlib.LinearAlgebra.Determinant
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC
-
-private theorem gl65_exists_smul_of_finrank_le_one {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] (hV : Module.finrank K V ≤ 1) (f : V →ₗ[K] V) :
-    ∃ r : K, f = r • (1 : V →ₗ[K] V) := by
-  refine LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent (fun v hv => ?_)
-  have h := hv.fintype_card_le_finrank
-  simp only [Fintype.card_fin] at h
-  omega
 
 private theorem gl65_commute_of_finrank_le_one {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] (hV : Module.finrank K V ≤ 1) (a b : V ≃ₗ[K] V) :
@@ -50,18 +44,6 @@ private theorem gl65_commute_of_span {K V : Type*} [Field K] [AddCommGroup V] [M
     · change g₁ (g₂ (c v)) = g₂ (g₁ (c v))
       rw [h₂, h₁, h₁, h₂, hv]
   exact hle (hspan ▸ Submodule.mem_top : x ∈ Submodule.span K {v, c v})
-
-private theorem gl65_sq_eq_one_of_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (hV : Module.finrank K V = 2) (c : V ≃ₗ[K] V) (hdet : LinearEquiv.det c = 1) (r : K)
-    (hr : (c : V →ₗ[K] V) = r • (1 : V →ₗ[K] V)) : c ^ 2 = 1 := by
-  have h1 : r ^ 2 = 1 := by
-    have h := congrArg Units.val hdet
-    rw [LinearEquiv.coe_det, hr, LinearMap.det_smul, hV, map_one, mul_one] at h
-    simpa using h
-  have hc : ∀ x, c x = r • x := fun x => by simpa using LinearMap.congr_fun hr x
-  ext x
-  rw [pow_two, mul_apply_eq_comp, hc, hc, ← mul_smul, ← pow_two, h1, one_smul]
-  rfl
 
 theorem gl65_commute_of_isPGroup_three {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (hV : Module.finrank K V ≤ 2) (S : Subgroup (V ≃ₗ[K] V))

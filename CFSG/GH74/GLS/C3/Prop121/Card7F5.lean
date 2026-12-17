@@ -10,7 +10,7 @@ public meta import Mathlib.Data.List.Dedup
 public import CFSG.GH74.GLS.C3.Prop121.Card7F5Inputs
 public meta import CFSG.GH74.GLS.C3.Prop121.Card7F5Inputs
 public import Certificates.Certificate5039
-public import Certificates.Certificate5079
+import Certificates.Kernel.Census.Small.C5079
 
 public section
 
@@ -52,13 +52,7 @@ theorem exists_sylow_T0 :
   rw [← mem_T0_iff 7 (Or.inr rfl), ← hS0]
   simp [Subgroup.mem_map]
 
-theorem mem_XAll {s : F7} : s ∈ XAll ↔ XF s := by simp [XAll, mem_F7L]
-
 theorem XAll_nodup : XAll.Nodup := F7L_nodup.filter _
-
-theorem chk_syl :
-    XAll.countP (fun s : F7 => decide ((s : Amb 7) ∈ Tl 7)) = 14 :=
-  Certificates.certificate5079
 
 theorem F7_sylow_count :
     ∀ P : Subgroup F7, Nat.card P = 64 → Nat.card {f : P // XF (f : F7)} = 14 := by
@@ -76,8 +70,8 @@ theorem F7_sylow_count :
     rw [h2]
     exact and_comm
   have h := card_subtype_eq_countP XAll XAll_nodup (fun x : F7 => XF x ∧ (x : Amb 7) ∈ Tl 7)
-    (fun s : F7 => decide ((s : Amb 7) ∈ Tl 7)) (fun x => by rw [mem_XAll, decide_eq_true_eq])
+    (fun s : F7 => decide ((s : Amb 7) ∈ Tl 7)) (fun x => by rw [CertificateChecks.KernelCensus.C5079.mem_XAll', decide_eq_true_eq])
   rw [e1, h]
-  exact chk_syl
+  exact CertificateChecks.KernelCensus.check5079
 
 end CFSG.GH74.GLS.C3.Prop121.Card7.FF

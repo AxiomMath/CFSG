@@ -5,9 +5,15 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeL33Tools
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -277,7 +283,7 @@ theorem card_lineU_le {a₀ : F} (ha₀ : a₀ ≠ 0) :
     rintro ⟨g, ⟨a, b, hab, hm⟩, -⟩
     refine ⟨a, b, hab, ?_, ?_, hm⟩
     · rw [ent01, hm, heisenbergMatrix_apply01]
-    · rw [hm, heisenbergMatrix_apply02]
+    · rw [hm, PartOne.StrongP.heisenbergMatrix_entry3]
   have hfix : ∀ g : lineU (unitaryInvolution_involutive hF) a₀,
       ent01 (g : SU (unitaryInvolution F 3 f) 3) / a₀ ∈
         CFSG.LieType.Steinberg.fixedSubfield F 3 f := by
@@ -326,7 +332,7 @@ theorem pow_three_eq_one_of_forall_commute_lineU {a₀ : F} (ha₀ : a₀ ≠ 0)
   set W := ((w : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) with hW
   have hdet : W.det = 1 := det_coe_SU w
   rw [Matrix.det_fin_three, h10, h20, h21, h11, h22] at hdet
-  have h00 : W 0 0 = 1 := eq_one_of_pow_three_eq_one (by linear_combination hdet)
+  have h00 : W 0 0 = 1 := eq_one_of_pow_three_eq_one_of_charP (by linear_combination hdet)
   exact pow_three_eq_one_of_coe_eq_u3Mat
     (eq_u3Mat_of_entries h00 h10 h20 (h11.trans h00) h21 (h22.trans h00))
 
@@ -595,7 +601,7 @@ theorem eq_bot_of_le_normalizer_unitary_three
     have hmemI : MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹ ∈ I := by
       have e : MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹ =
           MulAut.conj r * (y * MulAut.conj r⁻¹ * y⁻¹) := by rw [map_inv]; group
-      rw [e, mulAut_mul_conj_mul_inv]
+      rw [e, Fischer.mul_conj_mul_inv]
       exact I.mul_mem ⟨r, rfl⟩ ⟨y r⁻¹, rfl⟩
     have h1 : MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹ = 1 := by
       have hmem : MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹ ∈ Y ⊓ I := ⟨hmemY, hmemI⟩
@@ -604,7 +610,7 @@ theorem eq_bot_of_le_normalizer_unitary_three
       have e : y * MulAut.conj r * y⁻¹ =
           (MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹)⁻¹ * MulAut.conj r := by group
       rw [e, h1, inv_one, one_mul]
-    rw [mulAut_mul_conj_mul_inv] at h2
+    rw [Fischer.mul_conj_mul_inv] at h2
     exact hinj h2
   have hy3 : Nat.Coprime (orderOf y) 3 := by
     have hd : orderOf y ∣ Nat.card Y := by

@@ -3,18 +3,13 @@ module
 public import Certificates.Data.Kernel.SporCov.BaseReg
 public import CFSG.Certificates.Kernel.SporCov.BaseKit
 public import CFSG.Certificates.Kernel.SporCov.F2Reg
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
 namespace CFSG.KD.SporCov
 
 open CFSG.KC.SporCov CFSG.KC.Loop CFSG.Sporadic.Th
-
-theorem strictN_eqR (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eqR (y : ℕ) (k : ℕ → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
 
 variable {G : Type} [Group G]
 
@@ -78,7 +73,7 @@ theorem imF_eq {F : ℕ → ℕ → ℕ} {h : ℕ → G} (hF : ∀ c x, x < N �
     rw [wE_nil, idx_one]
   | c :: w, x, hx => by
     change strictN (F c x) (imF F w) = _
-    rw [strictN_eqR, hF c x hx, imF_eq hF w (idx_lt _ hx), wE_cons, idx_mul]
+    rw [CFSG.KC.F2W.strictN_eq, hF c x hx, imF_eq hF w (idx_lt _ hx), wE_cons, idx_mul]
 
 section Kit
 
@@ -169,7 +164,7 @@ theorem imBR_spec (hlg : ∀ j < m, lg j < N) {i : ℕ} (hin : i ≤ n)
         (imBR N fA fAi fB fBi lg tb Rg n w)) ∧
       glB N lg (strictN (stB N fA fAi fB fBi lg tb Rg n c s)
         (imBR N fA fAi fB fBi lg tb Rg n w)) = _
-    rw [strictN_eqR]
+    rw [CFSG.KC.F2W.strictN_eq]
     obtain ⟨v1, e1⟩ := stB_spec hA hAi hB hBi hlg hin hR hT ((letRL_iff i c).1 hw.1) hs
     obtain ⟨v2, e2⟩ := imBR_spec hlg hin hR hT w hw.2 v1
     refine ⟨v2, ?_⟩
@@ -196,7 +191,7 @@ theorem tabs_ok (hlg : ∀ j < m, lg j < N)
     unfold regB at h
     rw [Bool.and_eq_true, allLt_iff] at h
     have hj' := h.2 j hj
-    rw [strictB_eqR] at hj'
+    rw [KS.PackFld.strictB_eqP] at hj'
     change Bool.rec (motive := fun _ => Bool) false (Nat.beq (glB N lg (imBR N fA fAi fB fBi lg tb
       Rg n (nthW Rg i') (N + j))) (lg (tb i' j))) (Nat.blt (tb i' j) m) = true at hj'
     cases hb : Nat.blt (tb i' j) m

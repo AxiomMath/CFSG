@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Shapes
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltCent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
+import CFSG.Mathlib.Algebra.Group.Equiv.TypeTags
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.Section
 private lemma elem2_two_sq (e : Elem2 2) : e ^ 2 = 1 := by
   rw [pow_two, ← ofAdd_toAdd e, ← ofAdd_add, ← two_smul (ZMod 2),
     show (2 : ZMod 2) = 0 from rfl, zero_smul, ofAdd_zero]
-
-private lemma prod_fst_pow {M N : Type*} [Monoid M] [Monoid N] (x : M × N) (n : ℕ) :
-    (x ^ n).1 = x.1 ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, pow_succ, Prod.fst_mul, ih]
 
 private lemma prod_snd_pow {M N : Type*} [Monoid M] [Monoid N] (x : M × N) (n : ℕ) :
     (x ^ n).2 = x.2 ^ n := by
@@ -35,7 +30,7 @@ theorem sq_eq_one_of_centralizes_sym7 {H : Type} [Group H] {S : Subgroup H}
   let w₀ : Equiv.Perm (Fin 7) := finRotate 7
   have hw₀ : orderOf w₀ = 7 := by
     change orderOf (finRotate 7) = 7
-    rw [Equiv.Perm.IsCycle.orderOf (isCycle_finRotate (n := 5)), support_finRotate]
+    rw [Equiv.Perm.IsCycle.orderOf (isCycle_finRotate (n := 5)), supportFinset_finRotate]
     simp
   let w : H := ((φ.symm w₀ : ↥S) : H)
   have hw_mem : w ∈ S := (φ.symm w₀).2

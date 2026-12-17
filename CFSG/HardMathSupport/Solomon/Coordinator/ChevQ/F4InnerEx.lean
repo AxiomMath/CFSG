@@ -4,6 +4,11 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4Fixed
 public import CFSG.RankThree.Chevalley.EvenFourCommutingSL2
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.SL2Pair
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Split
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA_3
 
 public section
 
@@ -14,38 +19,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 open scoped MatrixGroups commutatorElement
 
 namespace F4InnerExAux
-
-theorem isElemAbelian_sup_of_comm {Ω : Type*} [Group Ω] {p : ℕ} {P Q : Subgroup Ω}
-    (hP : IsElemAbelian p P) (hQ : IsElemAbelian p Q)
-    (hc : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) : IsElemAbelian p (P ⊔ Q) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx, u, hu, hxu⟩ := i224_mem_sup_of_comm hc a.2
-    obtain ⟨x', hx', u', hu', hxu'⟩ := i224_mem_sup_of_comm hc b.2
-    apply Subtype.ext
-    change (a : Ω) * b = b * a
-    rw [hxu, hxu']
-    have e1 : ∀ s ∈ P, ∀ t ∈ P, s * t = t * s := fun s hs t ht =>
-      congrArg Subtype.val (hP.1.is_comm.comm ⟨s, hs⟩ ⟨t, ht⟩)
-    have e2 : ∀ s ∈ Q, ∀ t ∈ Q, s * t = t * s := fun s hs t ht =>
-      congrArg Subtype.val (hQ.1.is_comm.comm ⟨s, hs⟩ ⟨t, ht⟩)
-    calc x * u * (x' * u') = x * (u * x') * u' := by group
-      _ = x * (x' * u) * u' := by rw [← hc x' hx' u hu]
-      _ = (x * x') * (u * u') := by group
-      _ = (x' * x) * (u' * u) := by rw [e1 x hx x' hx', e2 u hu u' hu']
-      _ = x' * (x * u') * u := by group
-      _ = x' * (u' * x) * u := by rw [hc x hx u' hu']
-      _ = x' * u' * (x * u) := by group
-  · obtain ⟨x, hx, u, hu, rfl⟩ := i224_mem_sup_of_comm hc hy
-    have hxp : x ^ p = 1 := hP.2 x hx
-    have hup : u ^ p = 1 := hQ.2 u hu
-    have e1 : Commute x u := hc x hx u hu
-    rw [e1.mul_pow, hxp, hup, one_mul]
-
-theorem isElemAbelian_zpowers {Ω : Type*} [Group Ω] {x : Ω} (hx : x ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers x) := by
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 theorem le_normalizer_zpowers_of_commute {Ω : Type*} [Group Ω] {S : Subgroup Ω} {u : Ω}
     (h : ∀ t ∈ S, Commute t u) : S ≤ Subgroup.normalizer (Subgroup.zpowers u : Set Ω) := by
@@ -68,11 +41,6 @@ theorem u1_sq (h2 : (2 : F) = 0) : (u1 : SL(2, F)) ^ 2 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [u1, pow_succ, Matrix.mul_apply, Fin.sum_univ_two];
     linear_combination h2
-
-theorem u1_ne_one : (u1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simp [u1] at this
 
 theorem c3_zpow_commute_u1 {n : ℤ} (h : Commute ((c3 : SL(2, F)) ^ n) u1) :
     (c3 : SL(2, F)) ^ n = 1 := by
@@ -102,7 +70,7 @@ theorem three_sl2_data {G : Type*} [Group G] (h2 : (2 : F) = 0) (ψ : Fin 3 → 
   · rw [← map_pow, c3_pow_three, map_one]
   · rw [← map_pow, u1_sq h2, map_one]
   · intro h
-    exact u1_ne_one (hψ 2 (h.trans (map_one (ψ 2)).symm))
+    exact Bal209TwoInAux.u1_ne_one (hψ 2 (h.trans (map_one (ψ 2)).symm))
   · intro h
     exact c3_ne_one (hψ 0 (h.trans (map_one (ψ 0)).symm))
   · intro h
@@ -152,7 +120,7 @@ theorem card_le_three_mul {K B : Subgroup X} (hBel : IsElemAbelian 3 B)
         _ = (k : X)⁻¹ * ((k : X) * x * (k : X)⁻¹) * b := by rw [key]
         _ = x * ((k : X)⁻¹ * b) := by group
     exact e.symm
-  obtain ⟨m, hm⟩ := i271_exists_card_eq Nat.prime_three hBel
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hBel
   have hr6 : Nat.card f.range ∣ 2 * 3 := by
     have h := Subgroup.card_subgroup_dvd_card f.range
     rwa [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod] at h
@@ -193,9 +161,9 @@ theorem rank_lt_twoLocal {K B : Subgroup X} (hBel : IsElemAbelian 3 B)
   have hBle := card_le_three_mul hBel hBN Θ hΘ hno
   set D : Subgroup X := B ⊓ Subgroup.centralizer (K : Set X) with hDdef
   have hDel : IsElemAbelian 3 D := i271_isElemAbelian_of_le hBel inf_le_left
-  obtain ⟨c₀, hc₀⟩ := i271_exists_card_eq Nat.prime_three hDel
-  obtain ⟨m, hm⟩ := i271_exists_card_eq Nat.prime_three hBel
-  have hrk : CFSG.Open.pRank 3 B = m := i271_pRank_eq Nat.prime_three hBel hm
+  obtain ⟨c₀, hc₀⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hDel
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hBel
+  have hrk : CFSG.Open.pRank 3 B = m := LocalBalance.pRank_eq_of_card Nat.prime_three hBel hm
   have hmc : m ≤ c₀ + 1 := by
     have h1 : 3 ^ m ≤ 3 ^ (c₀ + 1) := by
       rw [← hm, pow_succ, mul_comm, ← hc₀]
@@ -215,11 +183,11 @@ theorem rank_lt_twoLocal {K B : Subgroup X} (hBel : IsElemAbelian 3 B)
     rw [hEdef]
     exact sup_le (Subgroup.zpowers_le.2 hx₀K) (Subgroup.zpowers_le.2 hx₁K)
   have hEcard : Nat.card E = 3 ^ 2 := by
-    rw [hEdef, i224_card_sup hcomm01 hind, hz0card, hz1card]
+    rw [hEdef, card_sup_of_comm hcomm01 hind, hz0card, hz1card]
     norm_num
   have hEel : IsElemAbelian 3 E := by
     rw [hEdef]
-    exact isElemAbelian_sup_of_comm (isElemAbelian_zpowers hx₀) (isElemAbelian_zpowers hx₁) hcomm01
+    exact IsElemAbelian.sup_of_commute (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx₀) (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx₁) hcomm01
   have hED : ∀ a ∈ E, ∀ b ∈ D, a * b = b * a := by
     intro a ha b hb
     exact Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hb).2 a (hEK ha)
@@ -228,9 +196,9 @@ theorem rank_lt_twoLocal {K B : Subgroup X} (hBel : IsElemAbelian 3 B)
     intro z hz
     obtain ⟨hzE, hzD⟩ := Subgroup.mem_inf.1 hz
     exact (Subgroup.mem_bot).2 (hZ z (hEK hzE) (Subgroup.mem_inf.1 hzD).2)
-  have hTel : IsElemAbelian 3 (E ⊔ D) := isElemAbelian_sup_of_comm hEel hDel hED
+  have hTel : IsElemAbelian 3 (E ⊔ D) := IsElemAbelian.sup_of_commute hEel hDel hED
   have hTcard : Nat.card ↥(E ⊔ D) = 3 ^ (2 + c₀) := by
-    rw [i224_card_sup hED hEDbot, hEcard, hc₀, pow_add]
+    rw [card_sup_of_comm hED hEDbot, hEcard, hc₀, pow_add]
   have hEle : E ≤ Subgroup.centralizer ({u} : Set X) := by
     rw [hEdef]
     refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
@@ -257,37 +225,6 @@ theorem rank_lt_twoLocal {K B : Subgroup X} (hBel : IsElemAbelian 3 B)
 
 end Counting
 
-theorem congr_eq_conj_imp {K C : Type} [Group K] [Group C] (e : K ≃* C) (α : MulAut K) (g : C)
-    (h : MulAut.congr e α = MulAut.conj g) : α = MulAut.conj (e.symm g) := by
-  refine MulEquiv.ext fun k => ?_
-  apply e.injective
-  have hk := congrArg (fun φ : MulAut C => φ (e k)) h
-  simp only [MulAut.congr_apply, MulAut.conj_apply] at hk
-  rw [MulAut.conj_apply, map_mul, map_mul]
-  simp only [MulEquiv.apply_symm_apply, map_inv]
-  rw [← hk]
-  simp
-
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
-
 end F4InnerExAux
 
 section Final
@@ -303,7 +240,7 @@ theorem center_bot_and_equiv {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQ
     (hLie : IsLieQuot Y IsF4EightIndex) :
     Subgroup.center Y = ⊥ ∧ Nonempty (Y ≃* adjointGroup Tag.F4 (GaloisField 2 3)) := by
   classical
-  have hKq : CFSG.IsQuasisimple Y := isQuasisimple_of_open hY
+  have hKq : CFSG.IsQuasisimple Y := Quasithin.B1Red.isQuasisimple_of_open hY
   obtain ⟨d, hdF, ⟨eL⟩⟩ := hLie
   obtain ⟨d1, hv⟩ := d
   have hq8 : ∃ q : TauCeti.PrimePower, d1 = TauCeti.LieTypeIndex.F4 q ∧ IsTwoPow q 3 := by
@@ -318,7 +255,7 @@ theorem center_bot_and_equiv {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQ
       ⟨MulEquiv.refl _⟩⟩⟩
   have hZK : Subgroup.center Y = ⊥ := by
     have h := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.center_dvd_table
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hKq eL hLM
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hKq eL hLM
     have h1 : (genericOrders .F4 0 2 3).1 * (genericOrders .F4 0 2 3).2 *
         ((exceptionalOrders .F4 0 2 3).1 * (exceptionalOrders .F4 0 2 3).2) = 1 := by
       decide

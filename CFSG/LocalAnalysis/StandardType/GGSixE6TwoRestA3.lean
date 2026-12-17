@@ -20,11 +20,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -51,10 +49,12 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Frame
 public import CFSG.RankThree.PartOne.KF4.KernelTools
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M24
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -64,38 +64,13 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CF
   CFSG.StandardType.GGHalf CFSG.Timmesfeld.LieEmbed CFSG.LieType.Steinberg.Adjoint
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem e6a3_normal_eq_top_or_le_center {Q : Type*} [Group Q]
-    (hQ : CFSG.Assembly.IsQuasisimple Q) {N : Subgroup Q} (hN : N.Normal) :
-    N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
-
 theorem eq_of_isComponentOf_of_le_normalizer {G : Type*} [Group G] {H J K' : Subgroup G}
     (hH : H ≤ Subgroup.normalizer (J : Set G)) (hJ : CFSG.Assembly.IsQuasisimple ↥J)
     (hJK : J ≤ K') (hK : CFSG.Assembly.IsComponentOf K' H) : K' = J := by
   have hKN : K' ≤ Subgroup.normalizer (J : Set G) := hK.1.trans hH
   have hnorm : (J.subgroupOf K').Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hJK).2 hKN
-  rcases e6a3_normal_eq_top_or_le_center hK.2.2 hnorm with h | h
+  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups_assembly hK.2.2 hnorm with h | h
   · exact le_antisymm (fun x hx => by
       have : (⟨x, hx⟩ : K') ∈ J.subgroupOf K' := h ▸ Subgroup.mem_top _
       exact this) hJK
@@ -280,24 +255,6 @@ private theorem e6a3xa_prod_inv_mul {G : Type*} [Group G] (a0 a1 a2 n0 n1 n2 : G
     _ = (a2⁻¹ * n0 * a2) * n1 * n2 := by group
     _ = n0 * n1 * n2 := by rw [e2]
 
-private theorem e6a3xa_iform_self_root
-    {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rw [show Tag.symmetrizer .E6 j j = 1 by simp [Tag.symmetrizer], mul_one] at hj
-  exact hj
-
-private theorem e6a3xa_not_isRoot_add_of_orthogonal
-    {α β : Fin (Tag.rank .E6) → ℤ}
-    (hα : IsRoot .E6 α) (hβ : IsRoot .E6 β) (h0 : iform α β = 0) :
-    ¬ IsRoot .E6 (α + β) := by
-  intro h
-  have h2 := e6a3xa_iform_self_root h
-  have hα2 := e6a3xa_iform_self_root hα
-  have hβ2 := e6a3xa_iform_self_root hβ
-  have h0' : iform β α = 0 := by rw [iform_comm]; exact h0
-  rw [iform_add_left, iform_add_right, iform_add_right, h0, h0', hα2, hβ2] at h2
-  norm_num at h2
-
 private theorem e6a3xa_pinnedX_commute
     {α β : Fin (Tag.rank .E6) → ℤ} (hα : IsRoot .E6 α) (hβ : IsRoot .E6 β)
     (h0 : iform α β = 0) (hp : ¬ IsRoot .E6 (α + β)) (c d : F4) :
@@ -309,33 +266,33 @@ private theorem e6a3xa_commute_pp
     (h0 : iform (Pi.single i 1) (Pi.single j 1) = 0) (c d : F4) :
     Commute (pinnedX .E6 F4 (Pi.single i 1) c) (pinnedX .E6 F4 (Pi.single j 1) d) :=
   e6a3xa_pinnedX_commute (isRoot_single .E6 i) (isRoot_single .E6 j) h0
-    (e6a3xa_not_isRoot_add_of_orthogonal (isRoot_single .E6 i) (isRoot_single .E6 j) h0) c d
+    (LangRat.not_isRoot_add_of_orthogonal_E6 (isRoot_single .E6 i) (isRoot_single .E6 j) h0) c d
 
 private theorem e6a3xa_commute_pn
     {i j : Fin (Tag.rank .E6)} (_hij : i ≠ j)
     (h0 : iform (Pi.single i 1) (Pi.single j 1) = 0) (c d : F4) :
     Commute (pinnedX .E6 F4 (Pi.single i 1) c) (pinnedX .E6 F4 (-Pi.single j 1) d) := by
-  have h0' : iform (Pi.single i 1) (-Pi.single j 1) = 0 := by rw [iform_neg_right, h0, neg_zero]
+  have h0' : iform (Pi.single i 1) (-Pi.single j 1) = 0 := by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero]
   exact e6a3xa_pinnedX_commute (isRoot_single .E6 i) (isRoot_neg_single .E6 j) h0'
-    (e6a3xa_not_isRoot_add_of_orthogonal (isRoot_single .E6 i) (isRoot_neg_single .E6 j) h0') c d
+    (LangRat.not_isRoot_add_of_orthogonal_E6 (isRoot_single .E6 i) (isRoot_neg_single .E6 j) h0') c d
 
 private theorem e6a3xa_commute_np
     {i j : Fin (Tag.rank .E6)} (_hij : i ≠ j)
     (h0 : iform (Pi.single i 1) (Pi.single j 1) = 0) (c d : F4) :
     Commute (pinnedX .E6 F4 (-Pi.single i 1) c) (pinnedX .E6 F4 (Pi.single j 1) d) := by
-  have h0' : iform (-Pi.single i 1) (Pi.single j 1) = 0 := by rw [iform_neg_left, h0, neg_zero]
+  have h0' : iform (-Pi.single i 1) (Pi.single j 1) = 0 := by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h0, neg_zero]
   exact e6a3xa_pinnedX_commute (isRoot_neg_single .E6 i) (isRoot_single .E6 j) h0'
-    (e6a3xa_not_isRoot_add_of_orthogonal (isRoot_neg_single .E6 i) (isRoot_single .E6 j) h0') c d
+    (LangRat.not_isRoot_add_of_orthogonal_E6 (isRoot_neg_single .E6 i) (isRoot_single .E6 j) h0') c d
 
 private theorem e6a3xa_commute_nn
     {i j : Fin (Tag.rank .E6)} (_hij : i ≠ j)
     (h0 : iform (Pi.single i 1) (Pi.single j 1) = 0) (c d : F4) :
     Commute (pinnedX .E6 F4 (-Pi.single i 1) c) (pinnedX .E6 F4 (-Pi.single j 1) d) := by
   have h0' : iform (-Pi.single i 1) (-Pi.single j 1) = 0 := by
-    rw [iform_neg_left, iform_neg_right, h0, neg_zero, neg_zero]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero, neg_zero]
   have hp : ¬ IsRoot .E6 (-Pi.single i 1 + -Pi.single j 1) := by
     rw [← neg_add]
-    exact fun h => e6a3xa_not_isRoot_add_of_orthogonal (isRoot_single .E6 i)
+    exact fun h => LangRat.not_isRoot_add_of_orthogonal_E6 (isRoot_single .E6 i)
       (isRoot_single .E6 j) h0 (by simpa using IsRoot.neg h)
   exact e6a3xa_pinnedX_commute (isRoot_neg_single .E6 i) (isRoot_neg_single .E6 j) h0' hp c d
 
@@ -834,7 +791,7 @@ private abbrev e6a3xc2_root (k : Fin 72) : Fin (Tag.rank .E6) → ℤ :=
 
 private theorem e6a3xc2_image_lt (k : Fin 72)
     (i : Fin (Tag.rank .E6)) : e6Certificate.image k i < 72 := by
-  have h := e6Certificate_check
+  have h := CertificateChecks.Batch113.e6Certificate_check
   simp only [CFSG.Blueprint.Chevalley.RootCertificate.check, Bool.and_eq_true] at h
   obtain ⟨⟨-, -⟩, ht⟩ := h
   simp only [CFSG.Blueprint.Chevalley.RootCertificate.checkTable, List.all_eq_true,
@@ -847,7 +804,7 @@ private theorem e6a3xc2_root_image (k : Fin 72)
     (i : Fin (Tag.rank .E6)) :
     e6a3xc2_root ⟨e6Certificate.image k i, e6a3xc2_image_lt k i⟩ =
       CFSG.Blueprint.Chevalley.reflect .E6 i (e6a3xc2_root k) := by
-  have h := e6Certificate_check
+  have h := CertificateChecks.Batch113.e6Certificate_check
   simp only [CFSG.Blueprint.Chevalley.RootCertificate.check, Bool.and_eq_true] at h
   obtain ⟨⟨-, -⟩, ht⟩ := h
   simp only [CFSG.Blueprint.Chevalley.RootCertificate.checkTable, List.all_eq_true,
@@ -1331,7 +1288,7 @@ private theorem e6a3xc2_noncomm
     {β : Fin (Tag.rank .E6) → ℤ} (hβ : IsRoot .E6 β)
     (_hβT : β ∈ T) (hnegβT : -β ∈ T) (horth : ∀ γ ∈ S, iform β γ = 0) : False := by
   have hUnbS : rootSubgroup .E6 F4 (-β) ≤ rootSpan .E6 F4 S :=
-    h.symm ▸ rootSubgroup_le_rootSpan hnegβT
+    h.symm ▸ HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hnegβT
   have hcross : ∀ x ∈ rootSubgroup .E6 F4 β, ∀ y ∈ rootSubgroup .E6 F4 (-β),
       x * y = y * x := by
     intro x hx y hy
@@ -1680,14 +1637,6 @@ private theorem e6a3xc3_word_conj
   simp only [rootSpan, Subgroup.map_iSup, iSup_image]
   exact iSup_congr fun α => iSup_congr fun hα => hroot α hα
 
-private theorem e6a3xc3_map_conj_one {G : Type*} [Group G] (K : Subgroup G) :
-    K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  have hconj : MulAut.conj (1 : G) = 1 := by
-    ext x
-    simp
-  rw [hconj]
-  exact Subgroup.map_id K
-
 private theorem e6a3xb_nu_conj
 
     (S : Set (Fin (Tag.rank .E6) → ℤ)) (hS : ∀ α ∈ S, IsRoot .E6 α) :
@@ -1726,7 +1675,7 @@ private theorem e6a3xb_nu_inv_conj
   rw [himg] at h
   have h3 := congrArg (fun K : Subgroup (ModGL .E6 F4) =>
     K.map (MulAut.conj e6a3_nu⁻¹).toMonoidHom) h
-  rw [← map_conj_mul e6a3_nu⁻¹ e6a3_nu, inv_mul_cancel, e6a3xc3_map_conj_one] at h3
+  rw [← map_conj_mul e6a3_nu⁻¹ e6a3_nu, inv_mul_cancel, map_conj_one'] at h3
   exact h3.symm
 
 private theorem e6a3xb_F_rootSpan
@@ -1879,33 +1828,6 @@ private theorem e6a3xb_P_mem :
     (mul_mem (pinnedX_mem_adjointGroup _ _) (pinnedX_mem_adjointGroup _ _)))
     (mul_mem (pinnedX_mem_adjointGroup _ _) (pinnedX_mem_adjointGroup _ _))
 
-private theorem e6a3xb_conj_normalizer_map {G : Type*} [Group G] {K : Subgroup G} {P X : G}
-    (h : P⁻¹ * X * P ∈ Subgroup.normalizer (K : Set G)) :
-    X ∈ Subgroup.normalizer ((K.map (MulAut.conj P).toMonoidHom) : Set G) := by
-  have hh := Subgroup.mem_normalizer_iff.1 h
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨k, hk, rfl⟩ := hy
-    refine ⟨(P⁻¹ * X * P) * k * (P⁻¹ * X * P)⁻¹, (hh k).1 hk, ?_⟩
-    show P * ((P⁻¹ * X * P) * k * (P⁻¹ * X * P)⁻¹) * P⁻¹ = X * (P * k * P⁻¹) * X⁻¹
-    group
-  · intro hy
-    obtain ⟨k, hk, hky⟩ := hy
-    have hk' : (P⁻¹ * X * P) * ((P⁻¹ * X * P)⁻¹ * k * (P⁻¹ * X * P)) *
-        (P⁻¹ * X * P)⁻¹ ∈ K := by
-      have h1 : (P⁻¹ * X * P) * ((P⁻¹ * X * P)⁻¹ * k * (P⁻¹ * X * P)) *
-          (P⁻¹ * X * P)⁻¹ = k := by group
-      rwa [h1]
-    refine ⟨(P⁻¹ * X * P)⁻¹ * k * (P⁻¹ * X * P), (hh _).2 hk', ?_⟩
-    change P * ((P⁻¹ * X * P)⁻¹ * k * (P⁻¹ * X * P)) * P⁻¹ = y
-    have hk'' : P * ((P⁻¹ * X * P)⁻¹ * k * (P⁻¹ * X * P)) * P⁻¹ =
-        X⁻¹ * (P * k * P⁻¹) * X := by group
-    rw [hk'']
-    have h1 : P * k * P⁻¹ = X * y * X⁻¹ := hky
-    rw [h1]; group
-
 private theorem e6a3xb_conj_mem_familyCentralizer
     (x : EC)
     (hx : x ∈ Subgroup.centralizer ({wOmegaE} : Set EC)) :
@@ -1932,20 +1854,12 @@ private theorem e6a3xb_conj_mem_familyCentralizer
         e6a3_P⁻¹ * (e6a3_wF * e6a3_baseChange x * e6a3_wF⁻¹) * e6a3_P from by group,
     hconj]
 
-private theorem e6a3xb_f2_cases (a : F2) : a = 0 ∨ a = 1 := by
-  have hcard : Nat.card F2 = 2 := by
-    simpa using GaloisField.card 2 1 (by omega)
-  by_cases hz : a = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq a hz).trans (huniq 1 one_ne_zero).symm)
-
 private theorem e6a3xb_F_baseChange
     (x : EC) :
     e6a3_F (e6a3_baseChange x) = e6a3_baseChange x := by
   have hiota : (frobenius F4 2).comp e6a3_iota = e6a3_iota := by
     ext a
-    rcases e6a3xb_f2_cases a with rfl | rfl <;> simp [frobenius_def]
+    rcases GGHalf.f2_eq_zero_or_one a with rfl | rfl <;> simp [frobenius_def]
   have h := baseChangeGL_baseChangeGL (τ := .E6) (f := e6a3_iota) (f' := frobenius F4 2)
     (g := (adjointGroup .E6 F2).subtype x)
   rw [hiota] at h
@@ -1969,7 +1883,7 @@ private theorem e6a3xb_conj_H
   have hg := e6a3xb_conj_mem_familyCentralizer x hx
   have hF := e6a3xb_F_conj x
   have hgN := e6a3xb_descent_normalizes _ hg hF
-  have hX := e6a3xb_conj_normalizer_map hgN
+  have hX := mem_normalizer_map_conj_of_mem_normalizer hgN
   apply le_antisymm
   · rintro z ⟨y, hy, rfl⟩
     change e6a3_baseChange y ∈ Subgroup.map (MulAut.conj e6a3_P).toMonoidHom e6a3_GS at hy
@@ -2281,15 +2195,6 @@ private theorem e6a3xc_descent
   rw [E6Pilot.mem_a5Levi_iff, ← hxd]
   exact hd₀mem
 
-private theorem e6a3xd2_omega_sq : (f4Omega : F4) ^ 2 = f4Omega + 1 := by
-  have h : f4Omega ^ 2 + (f4Omega + 1) = 0 := by
-    rw [← add_assoc]; exact f4Omega_sq
-  rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h
-  exact h
-
-private theorem e6a3xd2_omega_four : (f4Omega : F4) ^ 4 = f4Omega := by
-  rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, f4Omega_pow_three, one_mul]
-
 private noncomputable def e6a3xd2_B0 : Matrix (Fin 2) (Fin 2) F4 := !![1, 1; f4Omega, f4Omega ^ 2]
 
 private noncomputable def e6a3xd2_B0inv : Matrix (Fin 2) (Fin 2) F4 :=
@@ -2313,10 +2218,10 @@ private theorem e6a3xd2_eps_omega_sq : e6a3xd2_eps (f4Omega ^ 2) = !![1, 1; 1, 0
 private theorem e6a3xd2_B0_mul_B0inv : e6a3xd2_B0 * e6a3xd2_B0inv = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     (first
-      | (simp [e6a3xd2_B0, e6a3xd2_B0inv, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero]
+      | (simp [e6a3xd2_B0, e6a3xd2_B0inv, GGHalf.f4Omega_sq_eq, CharTwo.add_self_eq_zero]
          ring_nf
          simp [CharTwo.two_eq_zero, CharTwo.add_self_eq_zero])
-      | simp [e6a3xd2_B0, e6a3xd2_B0inv, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero])
+      | simp [e6a3xd2_B0, e6a3xd2_B0inv, GGHalf.f4Omega_sq_eq, CharTwo.add_self_eq_zero])
 
 private theorem e6a3xd2_conj_eps (a : F4) :
     e6a3xd2_B0inv * e6a3xd2_eps a * e6a3xd2_B0 =
@@ -2341,9 +2246,9 @@ private theorem e6a3xd2_conj_eps (a : F4) :
              (1 : F4) * CharTwo.add_self_eq_zero f4Omega +
              (1 : F4) * CharTwo.add_self_eq_zero (1 : F4)
          | (first
-            | (ring_nf; simp [e6a3xd2_omega_sq, CharTwo.two_eq_zero];
+            | (ring_nf; simp [GGHalf.f4Omega_sq_eq, CharTwo.two_eq_zero];
                ring_nf; simp [CharTwo.two_eq_zero])
-            | (ring_nf; simp [e6a3xd2_omega_sq, CharTwo.two_eq_zero])))
+            | (ring_nf; simp [GGHalf.f4Omega_sq_eq, CharTwo.two_eq_zero])))
   · rw [e6a3xd2_eps_omega]
     ext i j; fin_cases i <;> fin_cases j <;>
       (simp [e6a3xd2_B0, e6a3xd2_B0inv];
@@ -2359,7 +2264,7 @@ private theorem e6a3xd2_conj_eps (a : F4) :
          | linear_combination (1 : F4) * f4Omega_sq +
              (1 : F4) * CharTwo.add_self_eq_zero f4Omega +
              (1 : F4) * CharTwo.add_self_eq_zero (1 : F4)
-         | (ring_nf; simp [e6a3xd2_omega_sq, f4Omega_pow_three];
+         | (ring_nf; simp [GGHalf.f4Omega_sq_eq, f4Omega_pow_three];
             (ring_nf; simp [CharTwo.two_eq_zero])))
   · rw [e6a3xd2_eps_omega_sq]
     ext i j; fin_cases i <;> fin_cases j <;>
@@ -2376,7 +2281,7 @@ private theorem e6a3xd2_conj_eps (a : F4) :
          | linear_combination (1 : F4) * f4Omega_sq +
              (1 : F4) * CharTwo.add_self_eq_zero f4Omega +
              (1 : F4) * CharTwo.add_self_eq_zero (1 : F4)
-         | (ring_nf; simp [e6a3xd2_omega_sq, f4Omega_pow_three, e6a3xd2_omega_four];
+         | (ring_nf; simp [GGHalf.f4Omega_sq_eq, f4Omega_pow_three, GGHalf.f4Omega_four];
             (ring_nf; simp [CharTwo.two_eq_zero])))
 
 private theorem e6a3xd2_eps_mul_B0 (a : F4) :
@@ -2392,32 +2297,32 @@ private theorem e6a3xd2_P'_row0 (j : Fin 6) :
     (e6a3xc_P' : Matrix (Fin 6) (Fin 6) F4) 0 j = e6a3xd2_P2 0 j := by
   fin_cases j <;> simp [e6a3xc_P', e6a3xd2_P2, e6a3xd2_B0,
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_six,
-    e6a3_omega, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero]
+    e6a3_omega, GGHalf.f4Omega_sq_eq, CharTwo.add_self_eq_zero]
 private theorem e6a3xd2_P'_row1 (j : Fin 6) :
     (e6a3xc_P' : Matrix (Fin 6) (Fin 6) F4) 1 j = e6a3xd2_P2 1 j := by
   fin_cases j <;> simp [e6a3xc_P', e6a3xd2_P2, e6a3xd2_B0,
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_six,
-    e6a3_omega, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero]
+    e6a3_omega, GGHalf.f4Omega_sq_eq, CharTwo.add_self_eq_zero]
 private theorem e6a3xd2_P'_row2 (j : Fin 6) :
     (e6a3xc_P' : Matrix (Fin 6) (Fin 6) F4) 2 j = e6a3xd2_P2 2 j := by
   fin_cases j <;> simp [e6a3xc_P', e6a3xd2_P2, e6a3xd2_B0,
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_six,
-    e6a3_omega, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero]
+    e6a3_omega, GGHalf.f4Omega_sq_eq, CharTwo.add_self_eq_zero]
 private theorem e6a3xd2_P'_row3 (j : Fin 6) :
     (e6a3xc_P' : Matrix (Fin 6) (Fin 6) F4) 3 j = e6a3xd2_P2 3 j := by
   fin_cases j <;> simp [e6a3xc_P', e6a3xd2_P2, e6a3xd2_B0,
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_six,
-    e6a3_omega, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero]
+    e6a3_omega, GGHalf.f4Omega_sq_eq, CharTwo.add_self_eq_zero]
 private theorem e6a3xd2_P'_row4 (j : Fin 6) :
     (e6a3xc_P' : Matrix (Fin 6) (Fin 6) F4) 4 j = e6a3xd2_P2 4 j := by
   fin_cases j <;> simp [e6a3xc_P', e6a3xd2_P2, e6a3xd2_B0,
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_six,
-    e6a3_omega, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero]
+    e6a3_omega, GGHalf.f4Omega_sq_eq, CharTwo.add_self_eq_zero]
 private theorem e6a3xd2_P'_row5 (j : Fin 6) :
     (e6a3xc_P' : Matrix (Fin 6) (Fin 6) F4) 5 j = e6a3xd2_P2 5 j := by
   fin_cases j <;> simp [e6a3xc_P', e6a3xd2_P2, e6a3xd2_B0,
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_six,
-    e6a3_omega, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero]
+    e6a3_omega, GGHalf.f4Omega_sq_eq, CharTwo.add_self_eq_zero]
 
 private theorem e6a3xd2_P'_eq_P2 : (e6a3xc_P' : Matrix (Fin 6) (Fin 6) F4) = e6a3xd2_P2 := by
   ext i j
@@ -2933,15 +2838,6 @@ private theorem e6a3xe3_transvection_sq (i j : Fin 3) (hij : i ≠ j) (c : F4) :
       Matrix.single i j c) = 1 + Matrix.single i j (c ^ 2)
   rw [map_add, map_one, RingHom.mapMatrix_apply, Matrix.map_single, frobenius_def]
 
-private theorem e6a3xe3_re_blk (X Y : Matrix (Fin 3) (Fin 3) F4) :
-    e6a3xd2_re (e6a3xd2_blk X Y) = Matrix.fromBlocks X 0 0 Y := by
-  ext a b
-  rcases a with a | a <;> rcases b with b | b <;>
-    fin_cases a <;> fin_cases b <;>
-      simp [e6a3xd2_re_apply, e6a3xd2_σ_inl, e6a3xd2_σ_inr, e6a3xd2_blk,
-        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
-        Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂]
-
 private theorem e6a3xe3_transvection_mem (i j : Fin 3) (hij : i ≠ j) (c : F4) :
     e6a3xe3_psi (Matrix.SpecialLinearGroup.transvection hij c) ∈ e6a3xc_MP := by
   let X : Matrix (Fin 3) (Fin 3) F4 :=
@@ -2959,7 +2855,7 @@ private theorem e6a3xe3_transvection_mem (i j : Fin 3) (hij : i ≠ j) (c : F4) 
   have hblk : e6a3xd2_blk X (X.map (fun a => a ^ 2)) =
       (E : Matrix (Fin 6) (Fin 6) F4) * (O : Matrix (Fin 6) (Fin 6) F4) := by
     apply e6a3xd2_re.injective
-    rw [e6a3xe3_re_blk, map_mul, hE, hO, Matrix.fromBlocks_multiply]
+    rw [e6a3xe2_re_blk, map_mul, hE, hO, Matrix.fromBlocks_multiply]
     simp [add_zero, zero_add]
   have hE_mem : E ∈ e6a3xc_M := by
     rw [e6a3xc_M]

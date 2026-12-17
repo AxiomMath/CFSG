@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeSemiBotSpan
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1FbSyl
 import CFSG.Quasithin.Vol2.Ch12Sec5FinC
 public import CFSG.LargeExtraspecial.S5Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -53,7 +57,7 @@ theorem s168e3_alt_five_orbit_three_parabolic
   have hFcomp : ∀ i : I, IsComponentOf (F i) A := by
     intro i
     rw [hFOf i]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hcomp (gOf i).2
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hcomp (gOf i).2
   have hne : ∀ i j : I, i ≠ j → F i ≠ F j := by
     intro i j hij h
     exact hij (Subtype.ext h)
@@ -191,7 +195,7 @@ theorem s168e3_alt_five_orbit_three_parabolic
     rw [hcardP, hcardS]
     norm_num
   have hcardJ : Nat.card (T ⊔ P : Subgroup (MulAut W)) = 3 ^ 3 * Nat.card T := by
-    have hprod := s16c7_card_sup_mul_card_inf (X := MulAut W) (A := T) (N := P) hTnormP
+    have hprod := card_sup_mul_card_inf_of_normalizes (X := MulAut W) (H := T) (N := P) hTnormP
     rw [hTinterP] at hprod
     have hSpos : 0 < Nat.card S := Nat.card_pos
     apply Nat.eq_of_mul_eq_mul_right hSpos

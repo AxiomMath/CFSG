@@ -30,10 +30,6 @@ variable (C : ECtx)
 
 theorem card_E : Nat.card C.E = 9797760 := C.hEcard
 
-theorem theta0e_pow_three : theta0e ^ 3 = 1 := Ctx.theta0e_pow_three
-
-theorem orderOf_theta0e : orderOf theta0e = 3 := Ctx.orderOf_theta0e
-
 theorem theta0e_mem_E : theta0e ∈ C.E := by
   have : theta0e ∈ (Subgroup.center C.E).map C.E.subtype := by
     rw [C.hZ]; exact Subgroup.mem_zpowers _
@@ -62,7 +58,7 @@ theorem theta0e_comm (e : C.E) : (e : G12) * theta0e = theta0e * e := by
 theorem card_center : Nat.card (Subgroup.center C.E) = 3 := by
   have h1 : Nat.card ((Subgroup.center C.E).map C.E.subtype) = Nat.card (Subgroup.center C.E) :=
     Subgroup.card_map_of_injective C.E.subtype_injective
-  rw [C.hZ, Nat.card_zpowers, orderOf_theta0e] at h1
+  rw [C.hZ, Nat.card_zpowers, CFSG.GF2Type.Smith1979.IdxFour.Ctx.orderOf_theta0e] at h1
   exact h1.symm
 
 theorem pow_three_of_mem_center {z : C.E} (hz : z ∈ Subgroup.center C.E) : z ^ 3 = 1 := by
@@ -70,7 +66,7 @@ theorem pow_three_of_mem_center {z : C.E} (hz : z ∈ Subgroup.center C.E) : z ^
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hz
   refine Subtype.ext ?_
   show (z : G12) ^ 3 = 1
-  rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, theta0e_pow_three,
+  rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, CFSG.GF2Type.Smith1979.IdxFour.Ctx.theta0e_pow_three,
     one_zpow]
 
 @[expose] noncomputable def AtildeE : Subgroup C.E := thetaBar.range.comap C.π
@@ -94,7 +90,7 @@ theorem AtildeE_pow_three {x : C.E} (hx : x ∈ C.AtildeE) : x ^ 3 = 1 := by
 theorem card_AtildeE : Nat.card C.AtildeE = 243 := by
   have : Finite C.E := Nat.finite_of_card_ne_zero (by rw [C.card_E]; norm_num)
   have : Finite X₀ := Finite.of_surjective C.π C.hπs
-  have h := card_comap_of_surjective C.π C.hπs thetaBar.range
+  have h := EvenSporadicStandard.HNRecog.CSide.dictFix_card_comap_of_surjective C.π C.hπs thetaBar.range
   rw [C.hπk, C.card_center, card_range_thetaBar] at h
   exact h.trans (by norm_num)
 

@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9L34M64
-public import Certificates.Certificate7252
+import Certificates.Kernel.L34N64.Glue
+public import CFSG.Quasithin.Vol2.Ch9L34N64D
 
 public section
 
@@ -38,7 +39,7 @@ theorem actsBy_gen64 :
 
 theorem card_fixV_P64_le : Nat.card (fixV P64) ≤ 2 := by
   obtain ⟨⟨h₁, c₁⟩, ⟨h₂, c₂⟩, ⟨h₃, c₃⟩, ⟨h₄, c₄⟩⟩ := actsBy_gen64
-  obtain ⟨⟨hl, hws, hech⟩, -⟩ := chkN64_spec Certificates.certificate7252
+  obtain ⟨⟨hl, hws, hech⟩, -⟩ := chkN64_spec CertificateChecks.KernelL34N64.chkN64_true
   have h := two_pow_mul_card_le_four (MaskCoords.std 64) h₁ h₂ h₃ h₄ c₁ c₂ c₃ c₄ hws hech
     (F := fixV P64) fun v hv => ⟨hv _ (Subgroup.subset_closure (Or.inl rfl)),
       hv _ (Subgroup.subset_closure (Or.inr (Or.inl rfl))),
@@ -51,9 +52,9 @@ theorem card_fixV_P64_le : Nat.card (fixV P64) ≤ 2 := by
 
 theorem mem_fixV_P64 : toW 64 512 ∈ fixV P64 := by
   obtain ⟨⟨h₁, -⟩, ⟨h₂, -⟩, ⟨h₃, -⟩, ⟨h₄, -⟩⟩ := actsBy_gen64
-  obtain ⟨-, ⟨e₁, e₂, e₃, e₄⟩, -⟩ := chkN64_spec Certificates.certificate7252
+  obtain ⟨-, ⟨e₁, e₂, e₃, e₄⟩, -⟩ := chkN64_spec CertificateChecks.KernelL34N64.chkN64_true
   have hlt : (512 : ℕ) < 2 ^ 64 := by norm_num
-  apply mem_fixV_closure
+  apply CGT.PushingUpLit.BHS.ModId.mem_fixV_closure_of_forall
   rintro _ (rfl | rfl | rfl | rfl)
   · exact (h₁ 512 hlt).trans (congrArg _ e₁)
   · exact (h₂ 512 hlt).trans (congrArg _ e₂)
@@ -84,7 +85,7 @@ theorem fixV_P64 {w : Wn 64} (hw : w ∈ fixV P64) : w = 1 ∨ w = toW 64 512 :=
 
 theorem closure_orbit64 :
     Subgroup.closure {x | ∃ γ ∈ img64, γ (toW 64 512) = x} = ⊤ := by
-  obtain ⟨-, -, hc, hp, -⟩ := chkN64_spec Certificates.certificate7252
+  obtain ⟨-, -, hc, hp, -⟩ := chkN64_spec CertificateChecks.KernelL34N64.chkN64_true
   refine eq_top_of_comb (MaskCoords.std 64) hc hp fun o ho => ?_
   obtain ⟨p, hp64, rfl⟩ := List.mem_map.1 ho
   rw [List.mem_range] at hp64
@@ -101,7 +102,7 @@ theorem nc64 : ∃ a b : SpecialLinearGroup (Fin 3) F4,
     slRep rho64GL a * slRep rho64GL b ≠ slRep rho64GL b * slRep rho64GL a := by
   refine ⟨uSL (f4c 1) 0 0, uSL 0 0 (f4c 1), fun h => ?_⟩
   obtain ⟨⟨h₁, c₁⟩, -, ⟨h₃, c₃⟩, -⟩ := actsBy_gen64
-  obtain ⟨-, -, -, -, hne⟩ := chkN64_spec Certificates.certificate7252
+  obtain ⟨-, -, -, -, hne⟩ := chkN64_spec CertificateChecks.KernelL34N64.chkN64_true
   have e := congrArg (fun F : MulAut (Wn 64) => F ((MaskCoords.std 64).vm 4)) h
   simp only [MulAut.mul_apply] at e
   rw [h₃ 4 (by norm_num), h₁ _ (actM_lt (allLt_spec c₃) 4), h₁ 4 (by norm_num),

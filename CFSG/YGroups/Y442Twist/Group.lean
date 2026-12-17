@@ -61,44 +61,23 @@ theorem rels_y432_y442 : ∀ w ∈ yRels 4 3 2, w.map (shiftAt 7) ∈ yRels 4 4 
 theorem psi442_yGen {c : ℕ} (hc : c < 10) : psi442 (yGen 4 3 2 c) = yGen 4 4 2 (shiftAt 7 c) :=
   yHom_yGen _ _ (by simp only [ngen]; omega)
 
-theorem evalWord_reverse {G : Type*} [Group G] {g : ℕ → G} (hg : ∀ c, g c * g c = 1)
-    (w : List ℕ) : evalWord g w.reverse = (evalWord g w)⁻¹ := by
-  induction w with
-  | nil => simp [evalWord]
-  | cons c w ih =>
-    rw [List.reverse_cons, evalWord, List.map_append, List.prod_append, ← evalWord, ih,
-      evalWord_cons, mul_inv_rev]
-    simp [inv_eq_of_mul_eq_one_right (hg c)]
-
-theorem evalWord_map_hom {G K : Type*} [Group G] [Group K] (f : G →* K) (g : ℕ → G)
-    (w : List ℕ) : f (evalWord g w) = evalWord (fun c => f (g c)) w := by
-  induction w with
-  | nil => simp
-  | cons c w ih => rw [evalWord_cons, map_mul, ih, evalWord_cons]
-
-theorem evalWord_comp {G : Type*} [Group G] (g : ℕ → G) (f : ℕ → ℕ) (w : List ℕ) :
-    evalWord (fun c => g (f c)) w = evalWord g (w.map f) := by
-  induction w with
-  | nil => rfl
-  | cons c w ih => rw [evalWord_cons, List.map_cons, evalWord_cons, ih]
-
 section
 variable (hsw : evalWord (yGen 4 3 2) swSp432 = 1)
 include hsw
 
 theorem swSpider442_eq_one : evalWord (yGen 4 4 2) swSpider442 = 1 := by
-  rw [← swSp432_map, ← evalWord_comp]
+  rw [← swSp432_map, ← KC.B433Alt.evalWord_comp]
   have h := congrArg psi442 hsw
-  rw [map_one, evalWord_map_hom] at h
+  rw [map_one, KC.B433Alt.omS_map_evalWord] at h
   rw [← h]
-  exact evalWord_congr fun c hc => (psi442_yGen (swSp432_lt c hc)).symm
+  exact KC.B433Alt.omS_evalWord_congr fun c hc => (psi442_yGen (swSp432_lt c hc)).symm
 
 theorem swGen_rels : ∀ w ∈ yRels 4 4 2, evalWord (fun c => yGen 4 4 2 (swap442 c)) w = 1 := by
   intro w hw
-  rw [evalWord_comp]
+  rw [KC.B433Alt.evalWord_comp]
   rcases swap442_rels w hw with h | h | h
   · exact evalWord_yGen_of_mem h
-  · rw [← List.reverse_reverse (w.map swap442), evalWord_reverse (yGen_mul_self 4 4 2),
+  · rw [← List.reverse_reverse (w.map swap442), Monster.GMS.R433Cover.evalWord_reverse_inv (yGen_mul_self 4 4 2),
       evalWord_yGen_of_mem h, inv_one]
   · rw [h]
     exact swSpider442_eq_one hsw

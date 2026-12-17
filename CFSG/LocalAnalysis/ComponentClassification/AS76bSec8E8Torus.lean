@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E8Levi
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Defs
 
 public section
 
@@ -17,14 +19,8 @@ theorem iform_highRoot_single_e8 : ∀ j : Fin Tag.E8.rank,
     iform (highRoot .E8) (Pi.single j 1) = if j = e8Top then 1 else 0 := by
   decide +kernel
 
-theorem iform_eq_sum_single {τ : Tag} (x y : Fin τ.rank → ℤ) :
-    iform x y = ∑ j, iform x (Pi.single j 1) * y j := by
-  simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true, Finset.sum_mul]
-  rw [Finset.sum_comm]
-
 theorem iform_highRoot_e8 (γ : Fin Tag.E8.rank → ℤ) : iform (highRoot .E8) γ = γ e8Top := by
-  rw [iform_eq_sum_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.Heis.iform_eq_sum_single]
   simp only [iform_highRoot_single_e8, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
 
@@ -62,12 +58,6 @@ theorem coe_e8Rho_e8HSLHom
     ((e8Rho K (e8HSLHom K t) : adjointGroup .E8 K) : ModGL .E8 K) =
       rootDiagUnit .E8 (Pi.mulSingle e8Top t) :=
   rootTorusSL2_highRoot_e8 t
-
-theorem torusGroup_le_adjointGroup_e8 :
-    torusGroup .E8 K ≤ adjointGroup .E8 K := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact torusElt_mem_adjointGroup i t
 
 variable (K) in
 @[expose] noncomputable def e8T :

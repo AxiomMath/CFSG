@@ -13,13 +13,10 @@ open scoped Pointwise
 
 variable {p f : ℕ} {K : Type} [Field K] {r ε : ℕ} (h : UnitaryFieldData p f K)
 
-theorem posFlag_mono' {i j : ℕ} (hij : i ≤ j) : posFlag r ε K i ≤ posFlag r ε K j :=
-  fun _ hv a ha => hv a (hij.trans ha)
-
 theorem hypFlag_le_compl (hε : ε ≤ 1) {d : ℕ} (hd : d ≤ r) :
     hypFlag h r ε d ≤ hypFlag h r ε (2 * r + ε - d) := by
   rw [hypFlag_eq_posFlag h hε (by omega), hypFlag_eq_posFlag h hε (by omega)]
-  exact posFlag_mono' (by omega)
+  exact UnitaryHigher.posFlag_mono (by omega)
 
 @[expose] noncomputable def unRad (hε : ε ≤ 1) {d : ℕ} (hd : d ≤ r) : Subgroup (hypSU h r ε) :=
   radFl (hypSU h r ε) (hypFlag h r ε d) (hypFlag h r ε (2 * r + ε - d))

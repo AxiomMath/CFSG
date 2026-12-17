@@ -89,8 +89,8 @@ theorem suz_close (hC1 : AsB42Half) (hexp : ∀ y : Y, y ^ 2 = 1) {Λ X A : Subg
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := hnat.exists_equiv
     have hcard : Nat.card (autSec X I J) =
         2 ^ (3 * n) * ((2 ^ (3 * n) - 1) * (2 ^ (2 * n) - 1)) := by
-      rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-        Vol2.Ch10.SecA.card_SL_three_pow hFc]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+        Vol2.Ch11.SecC.B51.card_SL3_eq_pow hFc]
     have e3 : (2 ^ n) ^ 3 = 2 ^ (3 * n) := by rw [← pow_mul, mul_comm]
     have e2 : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
     have h1 : ((2 ^ n) ^ 3 - 1) * ((2 ^ n) ^ 2 - 1) ∣ Nat.card (autSec X I J) := by
@@ -101,16 +101,16 @@ theorem suz_close (hC1 : AsB42Half) (hexp : ∀ y : Y, y ^ 2 = 1) {Λ X A : Subg
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := h4.exists_equiv
     have hF2 : Nat.card F = 2 := by rw [hFc]; norm_num
     have hc : Nat.card (autSec X I J) = 20160 := by
-      rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-        Vol2.Ch10.SecA.card_SL_four_of_two hF2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+        card_sl_four hF2]
     rw [hc] at hdvd
     exact (show 5 ∣ 20160 by norm_num).trans hdvd
   · left
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := h5.exists_equiv
     have hF2 : Nat.card F = 2 := by rw [hFc]; norm_num
     have hc : Nat.card (autSec X I J) = 9999360 := by
-      rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-        Vol2.Ch10.SecA.card_SL_five_of_two hF2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+        card_sl_five hF2]
     rw [hc] at hdvd
     exact (show 5 ∣ 9999360 by norm_num).trans hdvd
 

@@ -13,18 +13,10 @@ namespace CFSG.KS.Fi24Net
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.MonsterConv.Perm CFSG.KC.Benes CFSG.KC.Fi24Net
   CFSG.KS.SC CFSG.KS.TW CFSG.Sporadic.Th.Native CFSG.KC.KDense.SortAux
 
-theorem letB_eq' (v : Nat) (k : Nat → Bool) : letB v k = k v := by
-  cases v <;> rfl
-
 theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
   cases e : Nat.beq a b
   · rfl
   · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem ble_false {a b : Nat} (h : b < a) : Nat.ble a b = false := by
-  cases e : Nat.ble a b
-  · rfl
-  · exact absurd (Nat.le_of_ble_eq_true e) (by omega)
 
 @[expose] def NV (M : Nat → Nat) : Prop := ∀ l < 37, ValidIn 524288 (ldist l) (M l)
 
@@ -141,7 +133,7 @@ theorem lidx_eq (m : Nat) :
   · subst h
     rfl
   · unfold lidx
-    rw [beq_false (by omega : m ≠ 1), beq_false (by omega : m ≠ 3), ble_false (by omega : 2 < m),
+    rw [beq_false (by omega : m ≠ 1), beq_false (by omega : m ≠ 3), J3Tk.nLEf' (by omega : 2 < m),
       beq_false (by omega : m ≠ 4), ite_eq_right (by omega), ite_eq_right (by omega)]
     rfl
 
@@ -258,7 +250,7 @@ theorem testBit_walkW {NW : Nat → Nat → Nat} : ∀ (w : List Int), (∀ z �
     ∀ v q, (walkW NW w v).testBit q = v.testBit (w.foldr (lP NW) q)
   | [], _, _, _ => rfl
   | z :: w, h, v, q => by
-    have e : walkW NW (z :: w) v = walkW NW w (appL NW z v) := strictN_eq _ _
+    have e : walkW NW (z :: w) v = walkW NW w (appL NW z v) := Ord.strictN_eqO _ _
     rw [e, testBit_walkW w (fun z' hz' => h z' (List.mem_cons_of_mem z hz')) (appL NW z v) q,
       testBit_appL z (h z List.mem_cons_self) v]
     rfl
@@ -278,7 +270,7 @@ theorem net_spec {M : Nat → Nat} (h : netOK M = true) :
     rw [Nat.eq_of_beq_eq_true h2]
   have hp := pF_lt hv hq
   rw [testBit_netF hv, nxor, nxor, Nat.testBit_xor, Nat.testBit_xor, testBit_netF hv, ptsM,
-    testBit_ones, testBit_ones] at e
+    KDense.InitAux.testBit_ones', KDense.InitAux.testBit_ones'] at e
   have e' : decide (pF M q < 306936) = decide (q < 306936) := by
     revert e
     cases decide (pF M q < 306936) <;> cases decide (q < 306936) <;>
@@ -298,58 +290,10 @@ theorem word_spec {NW : Nat → Nat → Nat} {w : List Int} {j : Nat} (hj : NV (
   rw [testBit_walkW w hw, testBit_netF hj] at e2
   exact e2.symm
 
-private theorem bIf_true {c t : Bool} (h : bIf(c, t, true) = true) (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-private theorem allBelow_spec {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true) :
-    ∀ i < m, i < 64 * hi → f i = true := by
-  have inner : ∀ (hh : Nat) (n : Nat), Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-      bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) n = true →
-      ∀ l < n, Nat.add (Nat.shiftLeft hh 6) l < m → f (Nat.add (Nat.shiftLeft hh 6) l) = true := by
-    intro hh n
-    induction n with
-    | zero => intro _ l hl; exact absurd hl (Nat.not_lt_zero l)
-    | succ n ih =>
-      intro hn l hl hlm
-      obtain ⟨h1, h2⟩ := andB_true hn
-      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hl) with hl | rfl
-      · exact ih h2 l hl hlm
-      · exact bIf_true h1 (Nat.blt_eq.mpr hlm)
-  have outer : ∀ n, Nat.rec (motive := fun _ => Bool) true (fun hh ih => bAnd(
-      Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-        bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) 64,
-        ih)) n = true → ∀ hh < n, ∀ l < 64, Nat.add (Nat.shiftLeft hh 6) l < m →
-          f (Nat.add (Nat.shiftLeft hh 6) l) = true := by
-    intro n
-    induction n with
-    | zero => intro _ hh hhh; exact absurd hhh (Nat.not_lt_zero hh)
-    | succ n ih =>
-      intro hn hh hhh l hl hlm
-      obtain ⟨h1, h2⟩ := andB_true hn
-      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hhh) with hhh | rfl
-      · exact ih h2 hh hhh l hl hlm
-      · exact inner _ 64 h1 l hl hlm
-  intro i him hih
-  have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
-    change (i / 64) <<< 6 + i % 64 = i
-    rw [Nat.shiftLeft_eq]
-    omega
-  have := outer hi h (i / 64) (by omega) (i % 64) (Nat.mod_lt _ (by decide)) (by rw [e]; exact him)
-  rwa [e] at this
-
-private theorem nIf_true {c : Bool} (t e : Nat) (hc : c = true) : nIf(c, t, e) = t := by
-  subst hc
-  rfl
-
-private theorem nIf_false {c : Bool} (t e : Nat) (hc : c = false) : nIf(c, t, e) = e := by
-  subst hc
-  rfl
-
-private theorem testBit_blk (P c : Nat) {r : Nat} (hr : r < 512) :
+public theorem testBit_blk (P c : Nat) {r : Nat} (hr : r < 512) :
     (CFSG.KC.Fi24Net.blk P c).testBit r = P.testBit (512 * c + r) := by
   unfold CFSG.KC.Fi24Net.blk
-  rw [nland, Nat.testBit_and, nshr, Nat.testBit_shiftRight, nmul, testBit_ones, decide_eq_true hr,
+  rw [nland, Nat.testBit_and, nshr, Nat.testBit_shiftRight, nmul, KDense.InitAux.testBit_ones', decide_eq_true hr,
     Bool.and_true, Nat.mul_comm c 512]
 
 private theorem testBit_eq_of_blk {P G c r : Nat} (hr : r < 512)
@@ -367,14 +311,14 @@ private theorem testBit_genBlk (OT : Nat → Nat) (b k Q c : Nat) {r : Nat} (hr 
   unfold genBlk
   rw [nlor, Nat.testBit_or, testBit_blk Q c hr, nadd]
   by_cases h599 : c < 599
-  · rw [nIf_true _ _ (Nat.blt_eq.mpr (by omega : c < 600)), nIf_true _ _ (Nat.blt_eq.mpr h599),
-      nland, Nat.testBit_and, hraw, testBit_ones, decide_eq_true hr, Bool.and_true,
+  · rw [nIf_tt _ _ (Nat.blt_eq.mpr (by omega : c < 600)), nIf_tt _ _ (Nat.blt_eq.mpr h599),
+      nland, Nat.testBit_and, hraw, KDense.InitAux.testBit_ones', decide_eq_true hr, Bool.and_true,
       decide_eq_true (by omega : 512 * c + r < 306936), Bool.true_and]
   · by_cases h600 : c = 599
     · subst h600
-      rw [nIf_true _ _ (Nat.blt_eq.mpr (by decide : 599 < 600)),
-        nIf_false _ _ (by decide : Nat.blt 599 599 = false), nland, Nat.testBit_and, hraw,
-        testBit_ones]
+      rw [nIf_tt _ _ (Nat.blt_eq.mpr (by decide : 599 < 600)),
+        nIf_ff _ _ (by decide : Nat.blt 599 599 = false), nland, Nat.testBit_and, hraw,
+        KDense.InitAux.testBit_ones']
       by_cases hr2 : r < 248
       · rw [decide_eq_true hr2, decide_eq_true (by omega : 512 * 599 + r < 306936), Bool.and_true,
           Bool.true_and]
@@ -382,7 +326,7 @@ private theorem testBit_genBlk (OT : Nat → Nat) (b k Q c : Nat) {r : Nat} (hr 
           Bool.and_false, Bool.false_and]
     · have hb : Nat.blt c 600 = false :=
         Bool.eq_false_iff.mpr fun h => (by omega : ¬ c < 600) (Nat.blt_eq.mp h)
-      rw [nIf_false _ _ hb, Nat.zero_testBit, decide_eq_false (by omega : ¬ 512 * c + r < 306936),
+      rw [nIf_ff _ _ hb, Nat.zero_testBit, decide_eq_false (by omega : ¬ 512 * c + r < 306936),
         Bool.false_and]
 
 theorem genOK_spec {OT M : Nat → Nat} {b k : Nat} (h : genOK OT M b k = true) {x : Nat}
@@ -394,12 +338,12 @@ theorem genOK_spec {OT M : Nat → Nat} {b k : Nat} (h : genOK OT M b k = true) 
   have hr : x % 512 < 512 := Nat.mod_lt _ (by decide)
   have hx' : 512 * (x / 512) + x % 512 = x := Nat.div_add_mod x 512
   have e := Nat.eq_of_beq_eq_true
-    (allBelow_spec h (x / 512) (by omega : x / 512 < 1024) (by omega : x / 512 < 64 * 16))
+    (RouteP.allBelow_spec' h (x / 512) (by omega : x / 512 < 1024) (by omega : x / 512 < 64 * 16))
   have e2 := testBit_eq_of_blk hr e
   rw [testBit_genBlk _ _ _ _ _ hr, hx'] at e2
   have hpad : padM.testBit x = !decide (x < 306936) := by
     unfold padM
-    rw [nxor, Nat.testBit_xor, testBit_ones, testBit_ones, decide_eq_true hx]
+    rw [nxor, Nat.testBit_xor, KDense.InitAux.testBit_ones', KDense.InitAux.testBit_ones', decide_eq_true hx]
     cases decide (x < 306936) <;> rfl
   rw [e2, nland, Nat.testBit_and, hpad]
   by_cases hp : x < 306936
@@ -537,3 +481,41 @@ theorem letters_spec {NW : Nat → Nat → Nat} {words : Array (List Int)} {gens
 end CFSG.KS.Fi24Net
 
 end
+
+namespace CFSG.KS.RouteP
+open CFSG.KC
+open CFSG.KC.Benes
+open CFSG.KC.Fi24Net
+open CFSG.KS.Fi24Net
+
+public theorem pF_ge {M : Nat → Nat} (h : NV M) {q : Nat} (hq : 524288 ≤ q) : pF M q = q :=
+  compF_fix (τ := fun l => swp (ldist l) (M l)) (c := 37) (fun i hi => Fi24ThreeO.swp_fix_hi (h i hi) hq) 0 37
+    (Nat.le_refl _)
+
+end CFSG.KS.RouteP
+
+namespace CFSG.KS.Fi24ThreeO
+open CFSG.KC
+open CFSG.KC.Benes
+open CFSG.KC.Fi24Net
+open CFSG.KS.Fi24Net
+
+public theorem pR_fix_hi {M : Nat → Nat} (h : NV M) {q : Nat} (hq : 524288 ≤ q) : pR M q = q :=
+  compF_fix (τ := fun l => swp (ldist (36 - l)) (M (36 - l))) (c := 37)
+    (fun i hi => swp_fix_hi (h (36 - i) (by omega)) hq) 0 37 (Nat.le_refl _)
+
+end CFSG.KS.Fi24ThreeO
+
+namespace CFSG.KS.Fi24Kit
+open CFSG.KS.Fi24Net
+
+public theorem LN_lt {NW : Nat → Nat → Nat} {l : Nat} (h : NV (NW (l / 2))) {q : Nat} (hq : q < 524288) :
+    LN NW l q < 524288 := by
+  unfold LN
+  by_cases hl : l % 2 = 0
+  · rw [ite_eq_left hl]
+    exact pF_lt h hq
+  · rw [ite_eq_right hl]
+    exact pR_lt h hq
+
+end CFSG.KS.Fi24Kit

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.TorusLift
 public import CFSG.LieType.Steinberg.Classical.SpinFrame.Basic
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,8 +31,8 @@ theorem commute_commutatorElement_of_central (hcen : π.ker ≤ Subgroup.center 
     calc ⁅c * a * c⁻¹, c * b * c⁻¹⁆ = ⁅a * (a⁻¹ * (c * a * c⁻¹)), b * (b⁻¹ * (c * b * c⁻¹))⁆ := by
           rw [mul_inv_cancel_left, mul_inv_cancel_left]
       _ = ⁅a, b⁆ := by
-          rw [TorusLift.commutatorElement_mul_central_left (hcen hza),
-            TorusLift.commutatorElement_mul_central_right (hcen hzb)]
+          rw [commutatorElement_mul_center_left (hcen hza),
+            commutator_mul_central_right (hcen hzb)]
   calc c * ⁅a, b⁆ = c * ⁅a, b⁆ * c⁻¹ * c := by group
     _ = ⁅a, b⁆ * c := by rw [e]
 
@@ -46,7 +49,7 @@ theorem single_add_single_dotProduct {k l : Fin n} (x y : ℤ) (a : Fin n → �
 theorem dot_self_of_isLong {e : Fin n → ℤ} (he : IsLong e) : e ⬝ᵥ e = 2 := by
   obtain ⟨k, l, hkl, u, v, rfl⟩ := he
   rw [single_add_single_dotProduct, single_add_single_apply_left hkl,
-    single_add_single_apply_right hkl, boolSign_mul_self, boolSign_mul_self]
+    ggDPair_apply_right hkl, boolSign_mul_self, boolSign_mul_self]
   norm_num
 
 theorem abs_dot_le_two {e a : Fin n → ℤ} (he : IsLong e) (ha : IsLong a) : |e ⬝ᵥ a| ≤ 2 := by
@@ -64,8 +67,8 @@ theorem eq_of_isLong_of_apply_ne_zero {e : Fin n → ℤ} (he : IsLong e) {i j :
   rcases eq_or_eq_of_single_add_single_apply_ne_zero hi with rfl | rfl <;>
     rcases eq_or_eq_of_single_add_single_apply_ne_zero hj with rfl | rfl
   · exact absurd rfl hij
-  · rw [single_add_single_apply_left hkl, single_add_single_apply_right hkl]
-  · rw [single_add_single_apply_left hkl, single_add_single_apply_right hkl]
+  · rw [single_add_single_apply_left hkl, ggDPair_apply_right hkl]
+  · rw [single_add_single_apply_left hkl, ggDPair_apply_right hkl]
     exact add_comm _ _
   · exact absurd rfl hij
 
@@ -81,7 +84,7 @@ theorem exists_dot_sep {e e' : Fin n → ℤ} (he : IsLong e) (he' : IsLong e') 
   refine ⟨Pi.single i (boolSign s) + Pi.single j (boolSign (!t)),
     isLong_single_add_single hij _ _, ?_, fun h3 => ?_⟩
   · rw [single_add_single_dotProduct, single_add_single_apply_left hij,
-      single_add_single_apply_right hij, boolSign_not, mul_neg, boolSign_mul_self,
+      ggDPair_apply_right hij, boolSign_not, mul_neg, boolSign_mul_self,
       boolSign_mul_self]
     norm_num
   rw [dotProduct_comm, single_add_single_dotProduct, boolSign_not] at h3

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.CentT
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -70,8 +71,8 @@ theorem RR_le_normalizer : RR S ≤ Subgroup.normalizer (FF S : Set G) := by
 theorem card_centralizer_of_isConj {x y : G} (h : IsConj x y) :
     Nat.card (Subgroup.centralizer ({x} : Set G)) = Nat.card (Subgroup.centralizer ({y} : Set G)) :=
   by
-  have hx := CFSG.SmallDefect.card_conjClass_mul_card_centralizer x
-  have hy := CFSG.SmallDefect.card_conjClass_mul_card_centralizer y
+  have hx := card_conjClass_carrier_mul_card_centralizer x
+  have hy := card_conjClass_carrier_mul_card_centralizer y
   rw [ConjClasses.mk_eq_mk_iff_isConj.mpr h] at hx
   have hpos : 0 < Nat.card (ConjClasses.mk y).carrier := by
     rcases Nat.eq_zero_or_pos (Nat.card (ConjClasses.mk y).carrier) with h0 | h0

@@ -153,7 +153,7 @@ theorem mem_center_of_forall_commute_slLift (hm : 3 ≤ m)
     {g : Matrix.SpecialLinearGroup (Fin m) F} (hg : ∀ h, φ g * φ h = φ h * φ g) :
     g ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin m) F) := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin m) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hm
+    ClassicalModels.specialLinear_isPerfect_of_three_le hm
   have hc : ∀ s, ⁅g, s⁆ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin m) F) := fun s =>
     hker (by rw [MonoidHom.mem_ker, map_commutatorElement,
       commutatorElement_eq_one_iff_mul_comm]; exact hg s)
@@ -180,7 +180,7 @@ theorem exists_mulAut_of_slLift [Finite F] (hm : 3 ≤ m)
     (hψ : ψ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin m) F)) :
     ∃ α : MulAut (Matrix.SpecialLinearGroup (Fin m) F), ψ = φ.comp α.toMonoidHom := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin m) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hm
+    ClassicalModels.specialLinear_isPerfect_of_three_le hm
   set H := φ.range with hH
   let φH : Matrix.SpecialLinearGroup (Fin m) F →* H := φ.rangeRestrict
   let ψH : Matrix.SpecialLinearGroup (Fin m) F →* H :=

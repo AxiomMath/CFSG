@@ -6,6 +6,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorel
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 @[expose] public section
 
@@ -55,9 +56,9 @@ theorem le_normalizer_of_normalOK {ws us : List (List ℕ)} {T : Array Tab}
   rw [SetLike.mem_coe, mem_normalizer_iff]
   intro g
   constructor
-  · exact conj_mem_closure fun s hs => (key s hs).1
+  · exact conj_mem_closure_of fun s hs => (key s hs).1
   · intro hg
-    have := conj_mem_closure (a := (wordPerm ws[j]!)⁻¹)
+    have := conj_mem_closure_of (a := (wordPerm ws[j]!)⁻¹)
       (fun s hs => by rw [inv_inv]; exact (key s hs).2) hg
     rwa [show (wordPerm ws[j]!)⁻¹ * (wordPerm ws[j]! * g * (wordPerm ws[j]!)⁻¹) *
       (wordPerm ws[j]!)⁻¹⁻¹ = g by group] at this

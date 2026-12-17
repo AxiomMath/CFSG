@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.Open Subgroup
 open scoped commutatorElement
-
-theorem uc22pwlie_comm_mul_central {X : Type} [Group X] (a b z w : X) (hz : ∀ g : X, g * z = z * g)
-    (hw : ∀ g : X, g * w = w * g) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have e1 : z * (b * w) * z⁻¹ = b * w := by rw [← hz (b * w)]; group
-  have e2 : w * a⁻¹ * w⁻¹ = a⁻¹ := by rw [← hw a⁻¹]; group
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (w⁻¹ * b⁻¹) := by
-        simp only [commutatorElement_def, mul_inv_rev]; group
-    _ = a * (b * w) * a⁻¹ * (w⁻¹ * b⁻¹) := by rw [e1]
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [e2]
-    _ = ⁅a, b⁆ := by simp [commutatorElement_def]
 
 theorem uc22pwlie_exists_cover_of_closed {S X Q : Type} [Group S] [Group X] [Group Q]
     (hclosed : ∀ (E : Type) [Group E] (π : E →* S), Function.Surjective π → π.ker ≤ center E →

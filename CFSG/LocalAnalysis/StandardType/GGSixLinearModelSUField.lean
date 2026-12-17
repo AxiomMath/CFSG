@@ -154,7 +154,7 @@ theorem exists_semiActs_one_of_mem_normalizer (he : e ≠ 0) {p : ℕ} (hp : p.P
   have hord : orderOf π = p := orderOf_eq_prime hπp hπ1
   have hcyc : π.IsCycle := Equiv.Perm.isCycle_of_prime_order' (by rw [hord]; exact hp)
     (by rw [Fintype.card_fin, hord, hmp]; omega)
-  have hsupp : π.support = Finset.univ := by
+  have hsupp : π.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← hcyc.orderOf, hord, Fintype.card_fin, hmp]
   have hσl : σ (l₀ : GaloisField 2 e) = l₀ := by
@@ -204,7 +204,7 @@ theorem exists_semiActs_one_of_mem_normalizer (he : e ≠ 0) {p : ℕ} (hp : p.P
     (primeFormUnitary h _).mul_mem (scalar_mem_unitary h (by rw [inv_pow, hνN, inv_one])) hA.1
   have hA'det : GeneralLinearGroup.det A' = 1 := by
     have hpm : ∀ u : (GaloisField 2 e)ˣ, u ^ (m + 1) = u ^ p := fun u => by rw [hmp]
-    rw [hA', map_mul, det_scalar, hpm, hdetp, inv_pow, inv_mul_cancel]
+    rw [hA', map_mul, HardMathSupport.Timmesfeld.Tables.T1b.det_scalar_gl, hpm, hdetp, inv_pow, inv_mul_cancel]
   have hA'SU : A' ∈ unitarySU 2 f (GaloisField 2 e) (m + 1) := by
     rw [mem_unitarySU_iff h]
     refine ⟨by rw [← GeneralLinearGroup.val_det_apply, hA'det, Units.val_one], ?_⟩

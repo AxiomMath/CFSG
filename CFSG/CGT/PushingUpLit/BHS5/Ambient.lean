@@ -32,7 +32,7 @@ theorem omegaOneCenterOf_pCoreOf_le : omegaOneCenterOf (pCoreOf 2 G) ≤ pCoreOf
 omit [Finite Γ] in
 theorem isElemAbelian_omegaOneCenterOf_pCoreOf :
     IsElemAbelian 2 (omegaOneCenterOf (pCoreOf 2 G)) := by
-  refine B2F.isElemAbelian_closure ?_ ?_
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
   · rintro a ⟨ha, -⟩ b ⟨hb, -⟩
     exact Subgroup.mem_centralizer_iff.1 hb.2 a ha.1
   · rintro a ⟨-, ha2⟩
@@ -48,7 +48,7 @@ theorem pCoreOf_le_centralizer_omegaOneCenterOf :
     pCoreOf 2 G ≤ Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 G) : Set Γ) := by
   intro x hx
   refine Subgroup.mem_centralizer_iff.2 fun v hv => ?_
-  have hv' : v ∈ centerOf (pCoreOf 2 G) := A4.omegaOneCenterOf_le_centerOf _ hv
+  have hv' : v ∈ centerOf (pCoreOf 2 G) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hv
   exact (Subgroup.mem_centralizer_iff.1 hv'.2 x hx).symm
 
 end General
@@ -82,7 +82,7 @@ theorem AmbHyp.T_le_cStarStar : T ≤ cStarStarIn G T := by
   refine le_sup_of_le_left (le_inf h.minpar.T_le ?_)
   intro x hx
   refine Subgroup.mem_centralizer_iff.2 fun z hz => ?_
-  have hz' : z ∈ centerOf T := A4.omegaOneCenterOf_le_centerOf _ hz
+  have hz' : z ∈ centerOf T := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hz
   exact (Subgroup.mem_centralizer_iff.1 hz'.2 x hx).symm
 
 omit [Finite Γ] in

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153E55C
 public import CFSG.Quasithin.EmptyFaithful.S153E57D
 public import CFSG.Quasithin.EmptyFaithful.S153E56In
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,23 +20,6 @@ open CFSG.Quasithin.S153E
 section General
 
 variable {G : Type} [Group G]
-
-theorem card_conjSubgroup (A : Subgroup G) (g : G) :
-    Nat.card (conjSubgroup A g) = Nat.card A := by
-  unfold conjSubgroup
-  exact Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)
-    (MulAut.conj g⁻¹).injective
-
-theorem conjSubgroup_mono {A B : Subgroup G} (h : A ≤ B) (g : G) :
-    conjSubgroup A g ≤ conjSubgroup B g := by
-  intro x hx
-  rw [mem_conjSubgroup_iff] at hx ⊢
-  exact h hx
-
-theorem conjSubgroup_inf (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊓ B) g = conjSubgroup A g ⊓ conjSubgroup B g := by
-  ext x
-  simp only [mem_conjSubgroup_iff, Subgroup.mem_inf]
 
 theorem conjSubgroup_centralizer (A : Subgroup G) (g : G) :
     conjSubgroup (Subgroup.centralizer (A : Set G)) g =
@@ -65,7 +50,7 @@ theorem mem_conj_zpowers {z x : G} (hzz : z * z = 1) (y : G) :
   constructor
   · intro h
     have e : x = y⁻¹ * (y * x * y⁻¹) * y := by group
-    rcases S152O4.eq_one_or_eq_of_mem_zpowers_two hzz h with h1 | h1
+    rcases mem_zpowers_involution hzz h with h1 | h1
     · left
       rw [e, h1]
       group
@@ -117,7 +102,7 @@ theorem ZGen.mem_Z_iff {z x : G} (hz : ZGen T z) :
     x ∈ quasithinOmegaOneCenter T ↔ x = 1 ∨ x = z := by
   rw [hz.eq]
   constructor
-  · exact S152O4.eq_one_or_eq_of_mem_zpowers_two hz.sq
+  · exact mem_zpowers_involution hz.sq
   · rintro (rfl | rfl)
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _
@@ -228,7 +213,7 @@ theorem ybar_prod (H : Hyps56 cx N₁ N₂ g s y) (w : IntMod (VZ T M) cx.c.hyp.
     rw [map_mul, map_mul, ybar_cube H]
     ac_rfl
   have hmem : (w * ybar H w * ybar H (ybar H w)) ∈ fixV (Subgroup.zpowers (ybar H)) :=
-    mem_fixV_zpowers_iff.2 hu
+    mem_fixV_zpowers_iff_apply.2 hu
   rw [ybar_fixV H, Subgroup.mem_bot] at hmem
   exact hmem
 
@@ -236,7 +221,7 @@ theorem y_fpf (H : Hyps56 cx N₁ N₂ g s y) {v : G} (hv : v ∈ VZ T M) (h : y
     v = 1 := by
   have hV := cx.c.hyp.elemAbelian
   have hw : IntMod.mk hV ⟨v, hv⟩ ∈ fixV (Subgroup.zpowers (ybar H)) := by
-    rw [mem_fixV_zpowers_iff]
+    rw [mem_fixV_zpowers_iff_apply]
     refine IntMod.val_injective ?_
     rw [ybar_apply]
     exact h
@@ -355,7 +340,7 @@ theorem zp_mem_U (H : Hyps56 cx N₁ N₂ g s y) {z : G} (hz : ZGen T z) :
     rcases hz.mem_Z_iff.1 ha with rfl | rfl
     · have h1 : quadPolar (qW cx) (1 : IntMod (VZ T M) cx.c.hyp.elemAbelian)
           (IntMod.mk cx.c.hyp.elemAbelian ⟨y⁻¹ * z * y, zp_memV H hz⟩) = 0 :=
-        quadPolar_one_left (qW_spec cx).1 _
+        S153.polar_one_left (qW_spec cx).1 _
       exact ⟨Subgroup.one_mem _, zp_memV H hz, h1⟩
     · exact orth_z_zp H hz
   rw [← hVU] at hzpP

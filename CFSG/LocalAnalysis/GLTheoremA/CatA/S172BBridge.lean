@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs123
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCFinal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_omegaPlusTwo_model {n : ℕ} (hn : 4 ≤ n) :
       case D r q =>
         obtain ⟨rfl, hq⟩ := hi
         obtain ⟨hp2, hf1⟩ :=
-          CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.primePower_card_two' hq
+          primePower_card_two hq
         have hMod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hp2 e
         obtain ⟨-, K, hKfield, hKfin, hKcard, ⟨φ⟩⟩ := hMod
         have hK2 : Nat.card K = 2 := by

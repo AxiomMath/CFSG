@@ -34,3 +34,19 @@ theorem enumOK_of_enumOKL {n : ℕ} {gs : Array (Array ℕ)} {ps : List ℕ} {c 
   exact ⟨h.1, arrCertOK_of_arrCertOKL h.2⟩
 
 end CFSG.EvenSporadicStandard.HSStd.FiveY
+
+end
+
+namespace CertificateChecks.KernelHSStd.PumpH43
+open CFSG.Monster.B.Fischer
+open CFSG.EvenSporadicStandard.HSStd.FiveY
+set_option maxRecDepth 400000
+
+public theorem arrCertOKL_of {act : ℕ → Array ℕ → Array ℕ} {ngen : ℕ}
+    {valid : Array ℕ → Bool} {key : Array ℕ → ℕ} {root : Array ℕ} {c : ArrCert}
+    (h : arrCertOK act ngen valid key root c = true) :
+    arrCertOKL act ngen valid key root c = true := by
+  simp only [arrCertOK, arrCertOKL, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+  exact ⟨h.1, List.isChain_iff_pairwise.2 h.2⟩
+
+end CertificateChecks.KernelHSStd.PumpH43

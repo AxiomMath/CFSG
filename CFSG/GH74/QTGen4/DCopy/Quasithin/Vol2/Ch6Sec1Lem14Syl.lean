@@ -28,9 +28,9 @@ theorem normalizer_thompsonJ_Q_le_F4 (h432 : Stmt4_3_2_F4) (h : Hyp611Nat G T M 
     hLTQ.trans (GammaExtra.normalizer_le_normalizer_thompsonJ (ch6Q T V))
   have hJ1 : thompsonJ (ch6Q T V) ≠ ⊥ := by
     intro h0
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian (ch6Q T V)
+    obtain ⟨A, hA⟩ := exists_isMaxElemAbelian (ch6Q T V)
     have hVA : Nat.card V ≤ Nat.card A := hA.2.2 V h.le_Q h.toHyp611.isElemAbelian
-    have hA1 : A = ⊥ := eq_bot_iff.mpr (h0 ▸ GammaExtra.le_thompsonJ hA)
+    have hA1 : A = ⊥ := eq_bot_iff.mpr (h0 ▸ B6.le_thompsonJ hA)
     rw [hA1, Subgroup.card_bot] at hVA
     exact h.toHyp611.ne_bot (Subgroup.eq_bot_of_card_le V hVA)
   exact le_of_isUniqueM_of_le_twoLocal hU hLTJ

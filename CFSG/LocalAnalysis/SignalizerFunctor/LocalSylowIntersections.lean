@@ -63,7 +63,7 @@ theorem signalizer_prime_local_sylow
     rank_large values values_coprime target target_compatible.1 target_compatible.2
   let _action := conjugationAction actor target target_compatible.1
   obtain ⟨sylow, fixed⟩ := invariant_sylow_exists prime groupPrime prime_prime groupPrime_prime
-    (elementary_abelian_isPGroup prime actor elementary) target_coprime
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) target_coprime
   let embedded := (sylow : Subgroup target).map target.subtype
   have embedded_le : embedded ≤ target := by
     rintro element ⟨representative, _, rfl⟩

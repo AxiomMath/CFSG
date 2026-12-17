@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4QNsqU
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4QRank3
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4Inner
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Filter.AtTopBot.Field
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -352,13 +355,6 @@ theorem gammaAct_sl4_inner_of_quatU [Finite F] (hF : ringChar F ≠ 2) (hF4 : Na
       exact gammaAct_sl4_ext_odd hF α hA ρ hρ hab a₀ l hlns (by
         rw [Units.val_mul, hl, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal])
 
-theorem ringChar_ne_two' {F : Type} [Field F] [Finite F] (hF4 : Nat.card F % 4 = 3) :
-    ringChar F ≠ 2 := fun h => by
-  have := Fintype.ofFinite F
-  have hr := FiniteField.even_card_of_char_two h
-  rw [← Nat.card_eq_fintype_card] at hr
-  omega
-
 end Inner
 
 end GenLocL4InnerU
@@ -369,7 +365,7 @@ theorem gammaAct_sl4_inner_all [Finite F] (hF4 : Nat.card F % 4 = 3) {A : Type} 
     (α : A →* MulAut (Matrix.SpecialLinearGroup (Fin 4) F)) (hA : IsRank23 A)
     (hinner : ∀ c : A, GenLocL4Q.IsInnerDiag4 (α c)) (hsect : SectionalTwoRankLE ↥(innJoin α) 4) :
     gammaAct α = ⊤ :=
-  GenLocL4InnerU.gammaAct_sl4_inner_of_quatU (GenLocL4InnerU.ringChar_ne_two' hF4) hF4 α hA hinner
+  GenLocL4InnerU.gammaAct_sl4_inner_of_quatU (ringChar_ne_two_of_card_mod hF4) hF4 α hA hinner
     hsect
 
 end CFSG.GH74.Generic.BProg.B2

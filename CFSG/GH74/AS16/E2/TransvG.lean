@@ -53,10 +53,6 @@ theorem false_of_isolated {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
     have ha : a ∈ Subgroup.center G := by rw [h]; trivial
     exact (Subgroup.mem_center_iff.1 ha b).symm
 
-theorem card_conjSubgroup {G : Type*} [Group G] (A : Subgroup G) (g : G) :
-    Nat.card (conjSubgroup A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem false_of_transv_fusion {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) {T : Sylow 2 G} {A : Subgroup G} {z : G}
     (hz : orderOf z = 2) (hAT : A ≤ (T : Subgroup G)) (hzA : z ∈ A)
@@ -113,7 +109,7 @@ theorem false_of_transv_fusion {G : Type} [Group G] [Finite G] (hs : IsSimpleGro
           _ = 1 := h1
       calc x * x = g⁻¹ * (g * (x * x) * g⁻¹) * g := by group
         _ = 1 := by rw [h2]; group
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [S153E.card_conjSubgroup153])
   have hfix : ∀ n ∈ normalizer (A : Set G), n⁻¹ * z * n = z :=
     fixed_of_transv_normalizer hz1 hzA hAcomm hA2 hcard hTN hTA hmove
   have hwc : ∀ g : G, g⁻¹ * z * g ∈ (T : Subgroup G) → g⁻¹ * z * g = z := by

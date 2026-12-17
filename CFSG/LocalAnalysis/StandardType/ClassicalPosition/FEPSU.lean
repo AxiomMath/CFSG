@@ -11,6 +11,12 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256e
 public import CFSG.Holt.Fixed
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 public import CFSG.Quasithin.Background.G1Basic
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -30,41 +36,6 @@ theorem GGSixLSevenFieldExtCaseCl.fieldExtCase {X : Type} [Group X] {J : Subgrou
     GGSixLSevenFieldExtCase J t f :=
   let ⟨t', m, f', _, h1, h2, h3⟩ := h
   ⟨t', m, f', h1, h2, h3⟩
-
-private lemma fePSU_antidiag_map {F : Type} [Field F] (σ : F →+* F) (n : ℕ) :
-    (Unitary.antidiag n : Matrix (Fin n) (Fin n) F).map σ = Unitary.antidiag n := by
-  ext i j
-  simp only [Unitary.antidiag, Matrix.map_apply, Matrix.of_apply]
-  split_ifs with h
-  · exact map_one σ
-  · exact map_zero σ
-
-private lemma fePSU_transpose_antidiag {F : Type} [Field F] (n : ℕ) :
-    Matrix.transpose (Unitary.antidiag n : Matrix (Fin n) (Fin n) F) = Unitary.antidiag n := by
-  ext i j
-  simp only [Matrix.transpose_apply, Unitary.antidiag, Matrix.of_apply]
-  by_cases h : i = Fin.rev j
-  · have h' : j = Fin.rev i := by rw [h, Fin.rev_rev]
-    rw [ite_eq_left h, ite_eq_left h']
-  · have h' : j ≠ Fin.rev i := fun hh => h (by rw [hh, Fin.rev_rev])
-    rw [ite_eq_right h, ite_eq_right h']
-
-private lemma fePSU_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ {a b : Matrix ι ι F}, a ∈ Algebra.adjoin F (Units.val '' S) →
-      b ∈ Algebra.adjoin F (Units.val '' S) → a * b = b * a := by
-  have hcommS : (Units.val '' S : Set (Matrix ι ι F)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    show (s : Matrix ι ι F) * (s' : Matrix ι ι F) =
-      (s' : Matrix ι ι F) * (s : Matrix ι ι F)
-    rw [← Units.val_mul, ← Units.val_mul]
-    exact congrArg Units.val (hS s hs s' hs').eq
-  have : IsMulCommutative (Algebra.adjoin F (Units.val '' S)) :=
-    Algebra.isMulCommutative_adjoin F hcommS
-  intro a b ha hb
-  have h := mul_comm' (⟨a, ha⟩ : Algebra.adjoin F (Units.val '' S))
-    (⟨b, hb⟩ : Algebra.adjoin F (Units.val '' S))
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
 
 private lemma fePSU_dichotomy {F : Type} [Field F] [Finite F] [CharP F 2] {n f : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
@@ -94,13 +65,13 @@ private lemma fePSU_dichotomy {F : Type} [Field F] [Finite F] [CharP F 2] {n f :
     simpa [G] using Unitary.det_antidiag_ne_zero (F := F) n
   have hGh : Matrix.transpose (G.map σ) = G := by
     show Matrix.transpose ((Unitary.antidiag n).map σ) = Unitary.antidiag n
-    rw [fePSU_antidiag_map σ n, fePSU_transpose_antidiag n]
+    rw [bmSDU_anti_map σ n, bmDPU_anti_symm n]
   have hSU' : ∀ s ∈ S, Matrix.transpose
       ((s : Matrix (Fin n) (Fin n) F).map σ) * G * (s : Matrix (Fin n) (Fin n) F) = G := by
     intro s hs
     simpa [Unitary.conjTr, G, σ] using hSU s hs
   have hAcomm : ∀ {a b : Matrix (Fin n) (Fin n) F}, a ∈ A → b ∈ A → a * b = b * a :=
-    fePSU_adjoin_comm hS
+    o5b_adjoin_comm hS
   have hstarA : ∀ {a : Matrix (Fin n) (Fin n) F}, a ∈ A → formAdj σ G a ∈ A :=
     fun ha => Geo.formAdj_mem_adjoin σ hG hSU' ha
   have heA : e ∈ A := he.1
@@ -159,18 +130,6 @@ private lemma fePSU_dichotomy {F : Type} [Field F] [Finite F] [CharP F 2] {n f :
       · exact absurd h hε'ne
       · exact h
     exact Or.inr ⟨hfix, hε'eq.symm⟩
-
-private lemma fePSU_f_pos {F : Type} [Field F] [Finite F] {f : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) : 1 ≤ f := by
-  have : Fintype F := Fintype.ofFinite F
-  have h2 : 1 < Nat.card F := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  rcases Nat.eq_zero_or_pos f with h0 | hpos
-  · subst h0
-    rw [hc] at h2
-    norm_num at h2
-  · exact hpos
 
 private lemma fePSU_blockField_card {F : Type} [Field F] [Finite F] [CharP F 2] {f n : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
@@ -271,7 +230,7 @@ private lemma fePSU_dualPair_Geps_WKLinear {F : Type} [Field F] [Finite F] [Char
   have hMe : Commute ((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) e :=
     fePSU_dualPair_Geps_commuteE S he u hu
   have heb : e * (b : Matrix (Fin n) (Fin n) F) =
-      (b : Matrix (Fin n) (Fin n) F) * e := fePSU_adjoin_comm hS he.1 b.2
+      (b : Matrix (Fin n) (Fin n) F) * e := o5b_adjoin_comm hS he.1 b.2
   have hbe : ((a : Matrix (Fin n) (Fin n) F) * e) *
         ((b : Matrix (Fin n) (Fin n) F) * e) =
       (a : Matrix (Fin n) (Fin n) F) * (b : Matrix (Fin n) (Fin n) F) * e := by
@@ -450,21 +409,6 @@ private lemma fePSU_isSubnormal_subgroupOf {G : Type} [Group G] {K H : Subgroup 
   | step hle hnorm hsub ih =>
       exact fePSU_isSubnormal_subgroupOf_step hle (fePSU_isSubnormal_le hsub) hnorm ih
 
-private lemma fePSU_isSubnormal_subgroupOf_map_normal {G G' : Type} [Group G] [Group G']
-    (f : G →* G') {H M : Subgroup G} (hle : H ≤ M) (hnorm : (H.subgroupOf M).Normal) :
-    ((H.map f).subgroupOf (M.map f)).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨h, hhH, hfh⟩ := Subgroup.mem_map.mp (Subgroup.mem_subgroupOf.mp hn)
-  obtain ⟨k, hkM, hfk⟩ := Subgroup.mem_map.mp (show (g : G') ∈ M.map f from g.2)
-  have hconj : k * h * k⁻¹ ∈ H := by
-    have hhM : h ∈ M := hle hhH
-    exact hnorm.conj_mem (⟨h, hhM⟩ : M) (show (⟨h, hhM⟩ : M) ∈ H.subgroupOf M from hhH)
-      (⟨k, hkM⟩ : M)
-  rw [Subgroup.mem_subgroupOf]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  rw [← hfk, ← hfh]
-  exact Subgroup.mem_map.mpr ⟨k * h * k⁻¹, hconj, by rw [map_mul, map_mul, map_inv]⟩
-
 private lemma fePSU_isSubnormal_map {G G' : Type} [Group G] [Group G'] (f : G →* G')
     {K H : Subgroup G} (h : IsSubnormal K H) :
     IsSubnormal (K.map f) (H.map f) := by
@@ -506,19 +450,6 @@ private lemma fePSU_dualPair_heldSize_eq_unique_mapSubnormal {F : Type} [Field F
         (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε))))
             (QuotientGroup.mk'_surjective _)
     (fePSU_isSubnormal_subgroupOf hsub)
-
-private lemma fePSU_isSubnormal_subgroupOf_isSubnormal {G : Type} [Group G] {K H : Subgroup G}
-    (h : IsSubnormal K H) : Subgroup.IsSubnormal (K.subgroupOf H) := by
-  induction h with
-  | refl H =>
-      rw [Subgroup.subgroupOf_self]
-      exact Subgroup.IsSubnormal.top
-  | @step L M K hle hnorm hsub ih =>
-      have hle' : L.subgroupOf K ≤ M.subgroupOf K := Subgroup.comap_mono hle
-      refine Subgroup.IsSubnormal.step (L.subgroupOf K) (M.subgroupOf K) hle' ih ?_
-      rw [Subgroup.normal_subgroupOf_iff hle']
-      intro x g hx hg
-      exact (Subgroup.normal_subgroupOf_iff hle).1 hnorm x g hx hg
 
 private lemma fePSU_isSubnormal_eq_bot_or_eq_of_isSimpleGroup {G : Type} [Group G]
     {K H : Subgroup G} (h : IsSubnormal K H) (hH : IsSimpleGroup ↥H) : K = ⊥ ∨ K = H := by
@@ -707,13 +638,6 @@ private lemma fePSU_isQuasisimple_not_isMulCommutative {G : Type} [Group G]
     exact QuotientGroup.subsingleton_quotient_top
   exact (not_subsingleton _) hsub
 
-private lemma fePSU_isMulCommutative_of_le_center_map {G : Type} [Group G] {J H : Subgroup G}
-    (hleZ : J ≤ (Subgroup.center ↥H).map H.subtype) : IsMulCommutative ↥J := by
-  refine IsMulCommutative.of_comm fun a b => Subtype.ext ?_
-  have hcomm := mul_comm' (⟨(a : G), hleZ a.2⟩ : ↥((Subgroup.center ↥H).map H.subtype))
-    ⟨(b : G), hleZ b.2⟩
-  simpa using congrArg Subtype.val hcomm
-
 private lemma fePSU_dualPair_heldSize_eq_unique_bot {F : Type} [Field F] [Finite F] [CharP F 2] {f :
     ℕ} (n : ℕ) (S : Set (GL (Fin n) F))
     {J' : Subgroup ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n)}
@@ -732,7 +656,7 @@ private lemma fePSU_dualPair_heldSize_eq_unique_bot {F : Type} [Field F] [Finite
             False := by
   intro hleZ
   exact fePSU_isQuasisimple_not_isMulCommutative hJq
-    (fePSU_isMulCommutative_of_le_center_map hleZ)
+    (isMulCommutative_of_le_map_center hleZ)
 
 private lemma fePSU_eq_of_sup_center_eq_top {A : Type} [Group A] {J K : Subgroup A} (hKq :
     CFSG.Assembly.IsQuasisimple ↥K)
@@ -1149,7 +1073,7 @@ private lemma fePSU_dualPair_GepsGLK_extension_left {F : Type} [Field F] {n : �
   have hNop_dom : Nop.comp (Matrix.toLin' e) = Nop := by
     apply LinearMap.ext
     intro v
-    rw [LinearMap.comp_apply, Matrix.toLin'_apply]
+    rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     have hp : proj (Matrix.mulVec e v) = proj v := by
       apply Subtype.ext
       change Matrix.mulVec e (Matrix.mulVec e v) = Matrix.mulVec e v
@@ -1157,7 +1081,7 @@ private lemma fePSU_dualPair_GepsGLK_extension_left {F : Type} [Field F] {n : �
     simp only [Nop, LinearMap.comp_apply]
     rw [hp]
   refine ⟨N, ?_, ?_⟩
-  · have he' : e = LinearMap.toMatrix' (Matrix.toLin' e) := (LinearMap.toMatrix'_toLin' e).symm
+  · have he' : e = LinearMap.toMatrix' (Matrix.toLin' e) := (Matrix.toMatrix'_mulVecLin e).symm
     rw [he', ← LinearMap.toMatrix'_comp, hNop_dom]
   · intro w
     have h1 : Matrix.mulVec N (w : Fin n → F) = Nop (w : Fin n → F) :=
@@ -1199,7 +1123,7 @@ private lemma fePSU_dualPair_GepsGLK_extension_right {F : Type} [Field F] {n : �
   have hNop'_dom : Nop'.comp (Matrix.toLin' e) = Nop' := by
     apply LinearMap.ext
     intro v
-    rw [LinearMap.comp_apply, Matrix.toLin'_apply]
+    rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     have hp : proj (Matrix.mulVec e v) = proj v := by
       apply Subtype.ext
       change Matrix.mulVec e (Matrix.mulVec e v) = Matrix.mulVec e v
@@ -1210,16 +1134,16 @@ private lemma fePSU_dualPair_GepsGLK_extension_right {F : Type} [Field F] {n : �
     intro v
     have h1 : Matrix.toLin' N v = Matrix.toLin' N (Matrix.toLin' e v) := by
       have h2 : Matrix.toLin' (N * e) v = Matrix.toLin' N (Matrix.toLin' e v) :=
-        Matrix.toLin'_mul_apply N e v
+        (Matrix.mulVec_mulVec v N e).symm
       rwa [hN] at h2
     rw [h1]
     have h4 : Matrix.toLin' e v = (proj v : Fin n → F) := by
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rfl
-    rw [h4, Matrix.toLin'_apply]
+    rw [h4, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hNv (proj v)
   refine ⟨N', ?_, ?_, ?_⟩
-  · have he' : e = LinearMap.toMatrix' (Matrix.toLin' e) := (LinearMap.toMatrix'_toLin' e).symm
+  · have he' : e = LinearMap.toMatrix' (Matrix.toLin' e) := (Matrix.toMatrix'_mulVecLin e).symm
     rw [he', ← LinearMap.toMatrix'_comp, hNop'_dom]
   · intro w
     have h1 : Matrix.mulVec N' (w : Fin n → F) = Nop' (w : Fin n → F) :=
@@ -1229,8 +1153,8 @@ private lemma fePSU_dualPair_GepsGLK_extension_right {F : Type} [Field F] {n : �
     simp only [Nop', LinearMap.comp_apply]
     rw [hproj w]
     rfl
-  · have he' : e = LinearMap.toMatrix' (Matrix.toLin' e) := (LinearMap.toMatrix'_toLin' e).symm
-    have hN' : N = LinearMap.toMatrix' (Matrix.toLin' N) := (LinearMap.toMatrix'_toLin' N).symm
+  · have he' : e = LinearMap.toMatrix' (Matrix.toLin' e) := (Matrix.toMatrix'_mulVecLin e).symm
+    have hN' : N = LinearMap.toMatrix' (Matrix.toLin' N) := (Matrix.toMatrix'_mulVecLin N).symm
     rw [he', hN']
     change LinearMap.toMatrix' Nop' * LinearMap.toMatrix' (Matrix.toLin' N) =
       LinearMap.toMatrix' (Matrix.toLin' e)
@@ -1241,7 +1165,7 @@ private lemma fePSU_dualPair_GepsGLK_extension_right {F : Type} [Field F] {n : �
     rw [LinearMap.comp_apply]
     rw [htoLinN v]
     have h4 : Matrix.toLin' e v = (proj v : Fin n → F) := by
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rfl
     rw [h4]
     simp only [Nop', LinearMap.comp_apply]
@@ -1320,13 +1244,6 @@ private lemma fePSU_dualPair_GepsGLK_extension_graph_product_left_middle {F : Ty
       formAdj σ.toRingHom G e := by
   rw [← mul_assoc, ← Geo.formAdj_mul σ.toRingHom hG N' N, hcomp, hstar]
 
-private lemma fePSU_dualPair_GepsGLK_mulVec_e_fixes {F : Type} [Field F] {n : ℕ}
-    {e : Matrix (Fin n) (Fin n) F} (he : e * e = e) {u : Fin n → F}
-    (hu : u ∈ LinearMap.range (Matrix.mulVecLin e)) :
-    Matrix.mulVec e u = u := by
-  obtain ⟨u', hu'⟩ := hu
-  rw [← hu', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, he]
-
 private lemma fePSU_dualPair_GepsGLK_extension_graph_e_mul_N {F : Type} [Field F] {n : ℕ}
     {K : Type} [Field K] {e : Matrix (Fin n) (Fin n) F}
     [Module K (LinearMap.range (Matrix.mulVecLin e))]
@@ -1337,16 +1254,16 @@ private lemma fePSU_dualPair_GepsGLK_extension_graph_e_mul_N {F : Type} [Field F
       Matrix.mulVec N (w : Fin n → F) = (T w : Fin n → F)) :
     e * N = N := by
   have hfix : ∀ u : Fin n → F, Matrix.mulVec e (Matrix.mulVec e u) = Matrix.mulVec e u :=
-    fun u => fePSU_dualPair_GepsGLK_mulVec_e_fixes he ⟨u, by rw [Matrix.mulVecLin_apply]⟩
-  apply Matrix.toLin'.injective
+    fun u => bmSDU_mulVec_eq_self_of_mem_range he ⟨u, by rw [Matrix.mulVecLin_apply]⟩
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_mul_apply, Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
   have hmem : Matrix.mulVec N v ∈ LinearMap.range (Matrix.mulVecLin e) := by
     rw [← hN, ← Matrix.mulVec_mulVec]
     refine ⟨T ⟨Matrix.mulVec e v, ⟨v, by rw [Matrix.mulVecLin_apply]⟩⟩, ?_⟩
     rw [Matrix.mulVecLin_apply,
-      fePSU_dualPair_GepsGLK_mulVec_e_fixes he
+      bmSDU_mulVec_eq_self_of_mem_range he
         (T ⟨Matrix.mulVec e v, ⟨v, by rw [Matrix.mulVecLin_apply]⟩⟩).2]
     exact (hNv ⟨Matrix.mulVec e v, ⟨v, by rw [Matrix.mulVecLin_apply]⟩⟩).symm
   obtain ⟨u, hu⟩ := hmem
@@ -1563,12 +1480,12 @@ private lemma fePSU_dualPair_GepsGLK_natural_pairing {F : Type} [Field F] [Finit
     simpa [G] using Unitary.det_antidiag_ne_zero (F := F) n
   have hGh : Matrix.transpose (G.map σ) = G := by
     show Matrix.transpose ((Unitary.antidiag n).map σ) = Unitary.antidiag n
-    rw [fePSU_antidiag_map σ n, fePSU_transpose_antidiag n]
+    rw [bmSDU_anti_map σ n, bmDPU_anti_symm n]
   have hSU' : ∀ s ∈ S, Matrix.transpose
       ((s : Matrix (Fin n) (Fin n) F).map σ) * G * (s : Matrix (Fin n) (Fin n) F) = G := by
     intro s hs
     simpa [Unitary.conjTr, G, σ] using hSU s hs
-  exact Geo.mul_formAdj_eq_zero_of_dualPair σ hσ hG hGh hSU' hS he hpair
+  exact Geo.gDP_mul_formAdj_eq_zero σ hσ hG hGh hSU' hS he hpair
 
 private def fePSU_dualPair_unitBlockCentralizer {F : Type} [Field F] [Finite F] [CharP F 2]
     {f n : ℕ} (S : Set (GL (Fin n) F)) (ε : Matrix (Fin n) (Fin n) F) :
@@ -2142,7 +2059,7 @@ private lemma fePSU_dualPair_unitBlockCentralizer_extension_realizes {F : Type} 
   have hG : IsUnit G.det := isUnit_iff_ne_zero.mpr (Unitary.det_antidiag_ne_zero (F := F) n)
   have hGh : Matrix.transpose (G.map σ) = G := by
     show Matrix.transpose ((Unitary.antidiag n).map σ) = Unitary.antidiag n
-    rw [fePSU_antidiag_map σ n, fePSU_transpose_antidiag n]
+    rw [bmSDU_anti_map σ n, bmDPU_anti_symm n]
   obtain ⟨he0, h0e⟩ := fePSU_dualPair_GepsGLK_natural_pairing hc S hS hSU hε he hpair
   let M : Matrix (Fin n) (Fin n) F := fePSU_dualPair_GepsGLK_extensionGraph σ G e N N'
   have huni : Unitary.conjTr σe M * G * M = G :=
@@ -2560,15 +2477,6 @@ private lemma fePSU_dualPair_blockField_card_ge_four {F : Type} [Field F] [Finit
     _ ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) hdeg
     _ ≤ Nat.card F ^ d := Nat.pow_le_pow_left (by omega) d
 
-private lemma fePSU_dualPair_finset_card_four_of_four_le {K : Type} [Finite K]
-    (h : 4 ≤ Nat.card K) : ∃ s : Finset K, s.card = 4 := by
-  let : Fintype K := Fintype.ofFinite K
-  have hle : 4 ≤ (Finset.univ : Finset K).card := by
-    simpa [Nat.card_eq_fintype_card] using h
-  obtain ⟨s, -, hs⟩ :=
-    Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4) hle
-  exact ⟨s, hs⟩
-
 private lemma fePSU_dualPair_unitBlockCentralizer_derived_iso {F : Type} [Field F] [Finite F]
     [CharP F 2] {f : ℕ} {n : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
     (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
@@ -2600,7 +2508,7 @@ private lemma fePSU_dualPair_unitBlockCentralizer_derived_iso {F : Type} [Field 
   have hm : 2 ≤ m := fePSU_dualPair_unitBlockCentralizer_derived_iso_rank S eiso hnt
   have hcard : 4 ≤ Nat.card K := fePSU_dualPair_blockField_card_ge_four hc hKfr hdeg
   have hcond : 3 ≤ m ∨ ∃ s : Finset K, s.card = 4 :=
-    Or.inr (fePSU_dualPair_finset_card_four_of_four_le hcard)
+    Or.inr (exists_finset_four hcard)
   exact fePSU_dualPair_unitBlockCentralizer_derived_iso_of_equiv S eiso hm hcond
 
 private lemma fePSU_dualPair_Geps_derived_eq {F : Type} [Field F] [Finite F] [CharP F 2]
@@ -2673,7 +2581,7 @@ private lemma fePSU_dualPair_Geps_derived_eq {F : Type} [Field F] [Finite F] [Ch
   · calc ⁅U, U⁆ = ⁅⁅U, U⁆, ⁅U, U⁆⁆ := hH_perf.symm
       _ ≤ ⁅G, G⁆ := Subgroup.commutator_mono hUU_le_G hUU_le_G
 
-private lemma fePSU_dualPair_GepsGLK_natural_derived_iso {F : Type} [Field F] [Finite F] [CharP F 2]
+public lemma fePSU_dualPair_GepsGLK_natural_derived_iso {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ}
     {n : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
     (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
@@ -2752,39 +2660,6 @@ private lemma fePSU_dualPair_GepsGLK_natural_derived_iso {F : Type} [Field F] [F
       (MulEquiv.subgroupCongr hmap)
   exact ⟨m, hm, ⟨e1.trans ((MulEquiv.subgroupCongr heq).trans eU)⟩⟩
 
-private lemma fePSU_dualPair_GepsGLK_natural {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
-    {n : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hSU : ∀ s ∈ S, Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 f)
-      (s : Matrix (Fin n) (Fin n) F) * Unitary.antidiag n * (s : Matrix (Fin n) (Fin n) F) =
-      Unitary.antidiag n)
-    {ε e : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) e) (heε : e * ε = e)
-    (hpair : formAdj (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) e ≠ e)
-    (hεeq : ε = e + formAdj (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) e)
-    (d : ℕ) (hdeg : 2 ≤ d)
-    (K : Type) [Field K] [Finite K] [Algebra F K] (hKfr : Module.finrank F K = d)
-    (π : Algebra.adjoin F (Units.val '' S) →ₐ[F] K) (hπsurj : Function.Surjective π)
-    (hπker : ∀ a, π a = 0 ↔ (a : Matrix (Fin n) (Fin n) F) * e = 0)
-    (hnt : Bracket.bracket
-      (glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε)
-      (glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε) ≠ ⊥) :
-    ∃ (m : ℕ), 2 ≤ m ∧
-      Nonempty (↥(Bracket.bracket
-        (glBlockCentralizer
-          (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε)
-        (glBlockCentralizer
-          (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε)) ≃*
-        StatedSL m K) := by
-  exact fePSU_dualPair_GepsGLK_natural_derived_iso hc S hS hSU hε he heε hpair hεeq d hdeg
-    K hKfr π hπsurj hπker hnt
-
 private lemma fePSU_dualPair_heldSize_derived_commutator {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} {n : ℕ} (S : Set (GL (Fin n) F))
     {ε : Matrix (Fin n) (Fin n) F}
@@ -2847,7 +2722,7 @@ private lemma fePSU_dualPair_heldSize_derived {F : Type} [Field F] [Finite F] [C
     exact (Subgroup.nontrivial_iff_ne_bot J').mp
       (CFSG.ComponentClassification.Quasisimple.nontrivial hJε.2.2) hJbot
   obtain ⟨m, hm, hiso⟩ :=
-    fePSU_dualPair_GepsGLK_natural hc S hS hSU hε he heε hpair hεeq d hdeg K hKfr
+    fePSU_dualPair_GepsGLK_natural_derived_iso hc S hS hSU hε he heε hpair hεeq d hdeg K hKfr
       π hπsurj hπker hnt
   exact ⟨m, K, hKf, hKa, hKfin, hm, hKcard,
     fePSU_dualPair_heldSize_derived_commutator S K
@@ -3134,7 +3009,7 @@ private lemma fePSU_selfDual_blockField_adjoint {F : Type} [Field F] [Finite F] 
     CFSG.LieType.BorelTits.unitaryInvolution_involutive hc
   have hGh : Matrix.transpose (G.map σ) = G := by
     show Matrix.transpose ((Unitary.antidiag n).map σ) = Unitary.antidiag n
-    rw [fePSU_antidiag_map σ n, fePSU_transpose_antidiag n]
+    rw [bmSDU_anti_map σ n, bmDPU_anti_symm n]
   have hSU' : ∀ s ∈ S, Matrix.transpose ((s : Matrix (Fin n) (Fin n) F).map σ) * G *
       (s : Matrix (Fin n) (Fin n) F) = G := by
     intro s hs
@@ -3228,14 +3103,6 @@ private lemma fePSU_selfDual_blockField_adjoint {F : Type} [Field F] [Finite F] 
   rw [hτalg a] at h
   exact ha (RingHom.injective (algebraMap F K) h)
 
-private lemma fePSU_subfield_pow_card {K : Type} [Field K] [Finite K] (L : Subfield K)
-    {x : K} (hx : x ∈ L) : x ^ Nat.card L = x := by
-  have : Fintype ↥L := Fintype.ofFinite ↥L
-  rw [Nat.card_eq_fintype_card]
-  have h := FiniteField.pow_card (⟨x, hx⟩ : L)
-  have h' := congrArg (fun y : L => (y : K)) h
-  simpa using h'
-
 private lemma fePSU_pow_two_pow_of_dvd {K : Type} [Field K] {x : K} {a b : ℕ}
     (ha : x ^ 2 ^ a = x) (hab : a ∣ b) : x ^ 2 ^ b = x := by
   obtain ⟨k, rfl⟩ := hab
@@ -3287,12 +3154,12 @@ private lemma fePSU_subfield_le_of_card_pow_dvd {K : Type} [Field K] [Finite K]
   obtain ⟨k, rfl⟩ := hab
   intro x hx
   have hx1 : x ^ 2 ^ a = x := by
-    have h := fePSU_subfield_pow_card L₁ hx
+    have h := Quasithin.SmithD37.pow_card_subfield L₁ hx
     rwa [h₁] at h
   have hxb : x ^ 2 ^ (a * k) = x := fePSU_pow_two_pow_of_dvd hx1 ⟨k, rfl⟩
   have hsub : (L₂ : Set K) ⊆ {y : K | y ^ 2 ^ (a * k) = y} := by
     intro y hy
-    have h := fePSU_subfield_pow_card L₂ hy
+    have h := Quasithin.SmithD37.pow_card_subfield L₂ hy
     rwa [h₂] at h
   have hset : (L₂ : Set K) = {y : K | y ^ 2 ^ (a * k) = y} := by
     refine fePSU_set_eq_of_subset_card_le hsub ?_
@@ -3592,28 +3459,6 @@ private lemma fePSU_selfDual_blockHeldSUid_action {F : Type} [Field F] [Finite F
 
 open scoped commutatorElement
 
-private lemma fePSU_selfDual_blockDim_commute {E W : Type*} [Field E] [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] (hW : Module.finrank E W ≤ 1)
-    (u u' : LinearMap.GeneralLinearGroup E W) : Commute u u' := by
-  rcases Nat.lt_or_ge (Module.finrank E W) 1 with h0 | h1
-  · have : Subsingleton W := (Module.finrank_zero_iff (R := E)).mp (by omega)
-    exact Units.ext (LinearMap.ext fun w => Subsingleton.elim _ _)
-  · have hfr : Module.finrank E W = 1 := by omega
-    obtain ⟨v, hv0, hv⟩ := finrank_eq_one_iff'.mp hfr
-    obtain ⟨a, ha⟩ := hv ((u : Module.End E W) v)
-    obtain ⟨b, hb⟩ := hv ((u' : Module.End E W) v)
-    have hu : ∀ t : E, (u : Module.End E W) (t • v) = (t * a) • v := fun t => by
-      rw [map_smul, ← ha, smul_smul]
-    have hu' : ∀ t : E, (u' : Module.End E W) (t • v) = (t * b) • v := fun t => by
-      rw [map_smul, ← hb, smul_smul]
-    refine Units.ext (LinearMap.ext fun w => ?_)
-    obtain ⟨c, rfl⟩ := hv w
-    change (u : Module.End E W) ((u' : Module.End E W) (c • v)) =
-      (u' : Module.End E W) ((u : Module.End E W) (c • v))
-    rw [hu', hu, hu, hu']
-    congr 1
-    ring
-
 private lemma fePSU_selfDual_blockHeldSUid_dim {F : Type} [Field F] [Finite F] [CharP F 2] {f n : ℕ}
     (S : Set (GL (Fin n) F))
     {ε : Matrix (Fin n) (Fin n) F}
@@ -3635,7 +3480,7 @@ private lemma fePSU_selfDual_blockHeldSUid_dim {F : Type} [Field F] [Finite F] [
   have hle : Module.finrank K (LinearMap.range (Matrix.mulVecLin ε)) ≤ 1 := by omega
   have hcomm : ∀ a b : LinearMap.GeneralLinearGroup K
       (LinearMap.range (Matrix.mulVecLin ε)), Commute a b :=
-    fun a b => fePSU_selfDual_blockDim_commute hle a b
+    fun a b => commute_of_finrank_le_one hle a b
   let G : Subgroup ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n) :=
     glBlockCentralizer
       (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε
@@ -3675,10 +3520,10 @@ private lemma fePSU_selfDual_blockFormF_isSymm {F : Type} [Field F] [Finite F] [
     CFSG.LieType.BorelTits.unitaryInvolution_involutive hc
   have hGσ : ∀ i j, σ (G i j) = G i j := by
     intro i j
-    exact congrFun (congrFun (fePSU_antidiag_map σ n) i) j
+    exact congrFun (congrFun (bmSDU_anti_map σ n) i) j
   have hGt : ∀ i j, G i j = G j i := by
     intro i j
-    exact (congrFun (congrFun (fePSU_transpose_antidiag n) i) j).symm
+    exact (congrFun (congrFun (bmDPU_anti_symm n) i) j).symm
   have hB₀ : (Matrix.toLinearMapₛₗ₂ σ (Pi.basisFun F (Fin n)) (Pi.basisFun F (Fin n)) G).IsSymm :=
       by
     refine ⟨fun x y => ?_⟩
@@ -4148,7 +3993,7 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_det_mat {F : Type} [Field F] {
       LinearMap.det (Matrix.mulVecLin (U : Matrix (Fin n) (Fin n) F)) := by
   rw [← Matrix.toLin'_apply' (U : Matrix (Fin n) (Fin n) F)]
   rw [← LinearMap.det_toMatrix' (Matrix.toLin' (U : Matrix (Fin n) (Fin n) F))]
-  rw [LinearMap.toMatrix'_toLin' (U : Matrix (Fin n) (Fin n) F)]
+  rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin (U : Matrix (Fin n) (Fin n) F)]
 
 private lemma fePSU_selfDual_blockHeldSUid_extend_det_factor {F : Type} [Field F] {n : ℕ}
     (ε : Matrix (Fin n) (Fin n) F) (U : GL (Fin n) F)
@@ -4262,7 +4107,7 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_form_decomp {F : Type} [Field 
   rw [hact ⟨Matrix.mulVec ε x, LinearMap.mem_range.mpr ⟨x, rfl⟩⟩,
     Matrix.mulVec_mulVec, hfix]
 
-private lemma fePSU_selfDual_blockHeldSUid_extend_form_orth_core {F : Type} [Field F] [Finite F]
+public lemma fePSU_selfDual_blockHeldSUid_extend_form_orth_core {F : Type} [Field F] [Finite F]
     [CharP F 2] {f n : ℕ} (S : Set (GL (Fin n) F))
     {ε : Matrix (Fin n) (Fin n) F}
     (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
@@ -4313,17 +4158,6 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_form_orth_core {F : Type} [Fie
       (fun a => σ ((v : Fin n → F) a)) ⬝ᵥ Matrix.mulVec G y := by
     rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, h3]
   rw [h4, sub_self]
-private lemma fePSU_selfDual_blockHeldSUid_extend_form_orth {F : Type} [Field F] [Finite F] [CharP F
-    2] {f n : ℕ} (S : Set (GL (Fin n) F))
-    {ε : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) ε)
-    (hF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f F) :
-    ∀ (v : LinearMap.range (Matrix.mulVecLin ε)) (y : Fin n → F),
-      CFSG.ClassicalGroups.UnitaryFlag.gramForm hF (Unitary.antidiag n) (↑v : Fin n → F)
-          (Matrix.mulVec (1 - ε) y) = 0 := by
-  exact fePSU_selfDual_blockHeldSUid_extend_form_orth_core S hε he hF
 
 private lemma fePSU_selfDual_blockHeldSUid_extend_form_orth' {F : Type} [Field F] [Finite F] [CharP
     F 2] {f n : ℕ} (S : Set (GL (Fin n) F))
@@ -4490,7 +4324,7 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_form_pres_blocks {F : Type} [F
   conv_rhs => rw [← hx, ← hy]
   simp only [map_add, LinearMap.add_apply]
   rw [
-      fePSU_selfDual_blockHeldSUid_extend_form_orth S hε he hF ((g : (LinearMap.range
+      fePSU_selfDual_blockHeldSUid_extend_form_orth_core S hε he hF ((g : (LinearMap.range
           (Matrix.mulVecLin ε))
           →ₗ[K] (LinearMap.range (Matrix.mulVecLin ε))) ⟨Matrix.mulVec ε x, LinearMap.mem_range.mpr
           ⟨x, by rw [Matrix.mulVecLin_apply]⟩⟩) y,
@@ -4502,7 +4336,7 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_form_pres_blocks {F : Type} [F
           LinearMap.mem_range.mpr ⟨x,
           by rw [Matrix.mulVecLin_apply]⟩⟩ ⟨Matrix.mulVec ε y, LinearMap.mem_range.mpr ⟨y, by rw
           [Matrix.mulVecLin_apply]⟩⟩,
-      fePSU_selfDual_blockHeldSUid_extend_form_orth S hε he hF ⟨Matrix.mulVec ε x,
+      fePSU_selfDual_blockHeldSUid_extend_form_orth_core S hε he hF ⟨Matrix.mulVec ε x,
           LinearMap.mem_range.mpr ⟨x,
           by rw [Matrix.mulVecLin_apply]⟩⟩ y,
       fePSU_selfDual_blockHeldSUid_extend_form_orth' S hε he hF x ⟨Matrix.mulVec ε y,
@@ -4539,34 +4373,6 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_isometry_aux_form_core {F : Ty
   rw [fePSU_selfDual_blockHeldSUid_extend_form_decomp K g U hact hfix x,
     fePSU_selfDual_blockHeldSUid_extend_form_decomp K g U hact hfix y]
   exact fePSU_selfDual_blockHeldSUid_extend_form_pres_blocks S hε he d K B hBt g hg hF x y
-private lemma fePSU_selfDual_blockHeldSUid_extend_isometry_aux_form {F : Type} [Field F] [Finite F]
-    [CharP F 2] {f n : ℕ} (S : Set (GL (Fin n) F))
-    {ε : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) ε)
-    (d : ℕ)
-    (K : Type) [Field K] [Finite K] [Algebra F K] [CharP K 2]
-    [Module K (LinearMap.range (Matrix.mulVecLin ε))]
-    (B : (LinearMap.range (Matrix.mulVecLin ε)) →ₛₗ[
-        (CFSG.LieType.BorelTits.unitaryInvolution K 2 (f * d)).toRingHom]
-        (LinearMap.range (Matrix.mulVecLin ε)) →ₗ[K] K)
-    (hBt : ∀ v w, Algebra.trace F K (B v w) = fePSU_selfDual_blockFormF (f := f) ε v w)
-    (g : LinearMap.GeneralLinearGroup K (LinearMap.range (Matrix.mulVecLin ε)))
-    (hg : g ∈ CFSG.LocalAnalysis.ComponentInitial.sesqSpecialUnitaryGroup B)
-    (U : GL (Fin n) F)
-    (hact : ∀ w : (LinearMap.range (Matrix.mulVecLin ε)),
-        Matrix.mulVec (U : Matrix (Fin n) (Fin n) F) (w : Fin n → F) =
-          ((g : (LinearMap.range (Matrix.mulVecLin ε)) →ₗ[K] (LinearMap.range (Matrix.mulVecLin ε)))
-              w : Fin n → F))
-    (hfix : (U : Matrix (Fin n) (Fin n) F) * (1 - ε) = (1 - ε))
-    (hF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f F) :
-    ∀ x y : Fin n → F,
-      CFSG.ClassicalGroups.UnitaryFlag.gramForm hF (Unitary.antidiag n) (Matrix.mulVec (U : Matrix
-          (Fin n) (Fin n) F) x) (Matrix.mulVec (U : Matrix (Fin n) (Fin n) F) y) =
-      CFSG.ClassicalGroups.UnitaryFlag.gramForm hF (Unitary.antidiag n) x y := by
-  exact fePSU_selfDual_blockHeldSUid_extend_isometry_aux_form_core S hε he d
-      K B hBt g hg U hact hfix hF
 
 private lemma fePSU_selfDual_blockHeldSUid_extend_isometry_aux_pres {F : Type} [Field F] [Finite F]
     [CharP F 2] {f n : ℕ}
@@ -4597,59 +4403,7 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_isometry_aux_pres {F : Type} [
     ⟨Nat.prime_two, fePSU_f_pos hc, by rw [hc, ← pow_mul]; congr 1; ring⟩
   exact (CFSG.ClassicalGroups.UnitaryFlag.gramForm_isometry_iff hF (Unitary.antidiag n) (U : Matrix
       (Fin n) (Fin n) F)).mp
-    (fePSU_selfDual_blockHeldSUid_extend_isometry_aux_form S hε he d K B hBt g hg U hact hfix hF)
-private lemma fePSU_selfDual_blockHeldSUid_extend_isometry_aux {F : Type} [Field F] [Finite F]
-    [CharP F 2] {f n : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
-    {ε : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) ε)
-    (d : ℕ)
-    (K : Type) [Field K] [Finite K] [Algebra F K] [CharP K 2]
-    [Module K (LinearMap.range (Matrix.mulVecLin ε))]
-    (B : (LinearMap.range (Matrix.mulVecLin ε)) →ₛₗ[
-        (CFSG.LieType.BorelTits.unitaryInvolution K 2 (f * d)).toRingHom]
-        (LinearMap.range (Matrix.mulVecLin ε)) →ₗ[K] K)
-    (hBt : ∀ v w, Algebra.trace F K (B v w) = fePSU_selfDual_blockFormF (f := f) ε v w)
-    (g : LinearMap.GeneralLinearGroup K (LinearMap.range (Matrix.mulVecLin ε)))
-    (hg : g ∈ CFSG.LocalAnalysis.ComponentInitial.sesqSpecialUnitaryGroup B)
-    (U : GL (Fin n) F)
-    (hact : ∀ w : (LinearMap.range (Matrix.mulVecLin ε)),
-        Matrix.mulVec (U : Matrix (Fin n) (Fin n) F) (w : Fin n → F) =
-          ((g : (LinearMap.range (Matrix.mulVecLin ε)) →ₗ[K] (LinearMap.range (Matrix.mulVecLin ε)))
-              w : Fin n → F))
-    (hfix : (U : Matrix (Fin n) (Fin n) F) * (1 - ε) = (1 - ε)) :
-    CFSG.LieType.Universal.Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (U :
-        Matrix (Fin n) (Fin n) F) * CFSG.LieType.Universal.Unitary.antidiag n * (U : Matrix (Fin n)
-            (Fin n) F) = CFSG.LieType.Universal.Unitary.antidiag n := by
-  exact fePSU_selfDual_blockHeldSUid_extend_isometry_aux_pres hc S hε he d K B hBt g hg U hact hfix
-private lemma fePSU_selfDual_blockHeldSUid_extend_isometry {F : Type} [Field F] [Finite F] [CharP F
-    2] {f n : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
-    {ε : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) ε)
-    (d : ℕ)
-    (K : Type) [Field K] [Finite K] [Algebra F K] [CharP K 2]
-    [Module K (LinearMap.range (Matrix.mulVecLin ε))]
-    (B : (LinearMap.range (Matrix.mulVecLin ε)) →ₛₗ[
-        (CFSG.LieType.BorelTits.unitaryInvolution K 2 (f * d)).toRingHom]
-        (LinearMap.range (Matrix.mulVecLin ε)) →ₗ[K] K)
-    (hBt : ∀ v w, Algebra.trace F K (B v w) = fePSU_selfDual_blockFormF (f := f) ε v w)
-    (g : LinearMap.GeneralLinearGroup K (LinearMap.range (Matrix.mulVecLin ε)))
-    (hg : g ∈ CFSG.LocalAnalysis.ComponentInitial.sesqSpecialUnitaryGroup B)
-    (U : GL (Fin n) F)
-    (hact : ∀ w : (LinearMap.range (Matrix.mulVecLin ε)),
-        Matrix.mulVec (U : Matrix (Fin n) (Fin n) F) (w : Fin n → F) =
-          ((g : (LinearMap.range (Matrix.mulVecLin ε)) →ₗ[K] (LinearMap.range (Matrix.mulVecLin ε)))
-              w : Fin n → F))
-    (hfix : (U : Matrix (Fin n) (Fin n) F) * (1 - ε) = (1 - ε)) :
-    CFSG.LieType.Universal.Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (U :
-        Matrix (Fin n) (Fin n) F) * CFSG.LieType.Universal.Unitary.antidiag n * (U : Matrix (Fin n)
-            (Fin n) F) = CFSG.LieType.Universal.Unitary.antidiag n := by
-  exact fePSU_selfDual_blockHeldSUid_extend_isometry_aux hc S hε he d K B hBt g hg U hact hfix
+    (fePSU_selfDual_blockHeldSUid_extend_isometry_aux_form_core S hε he d K B hBt g hg U hact hfix hF)
 
 private lemma fePSU_selfDual_blockHeldSUid_extend_unitary {F : Type} [Field F] [Finite F] [CharP F
     2] {f n : ℕ}
@@ -4677,7 +4431,7 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_unitary {F : Type} [Field F] [
     U ∈ Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n := by
   rw [CFSG.LieType.Universal.Unitary.mem_SU]
   exact ⟨fePSU_selfDual_blockHeldSUid_extend_det d K B g hg U hact hfix,
-    fePSU_selfDual_blockHeldSUid_extend_isometry hc S hε he d K B hBt g hg U hact hfix⟩
+    fePSU_selfDual_blockHeldSUid_extend_isometry_aux_pres hc S hε he d K B hBt g hg U hact hfix⟩
 
 private lemma fePSU_selfDual_blockHeldSUid_extend_centralizer_eps_commute {F : Type} [Field F]
     [Finite F] [CharP F 2] {f n : ℕ} (S : Set (GL (Fin n) F))
@@ -4827,7 +4581,7 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_centralizer_onE {F : Type} [Fi
     rw [← hsv, Matrix.mulVec_mulVec, hfix]
   rw [hUsv, hUv]
 
-private lemma fePSU_selfDual_blockHeldSUid_extend_centralizer_matrix_core {F : Type} [Field F]
+public lemma fePSU_selfDual_blockHeldSUid_extend_centralizer_matrix_core {F : Type} [Field F]
     [Finite F] [CharP F 2] {f n : ℕ} (S : Set (GL (Fin n) F))
     (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
     {ε : Matrix (Fin n) (Fin n) F}
@@ -4868,32 +4622,6 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_centralizer_matrix_core {F : T
           LinearMap.mem_range.mpr ⟨x, rfl⟩⟩,
       fePSU_selfDual_blockHeldSUid_extend_centralizer_onE S hS hε U hfix s hs (Matrix.mulVec (1 - ε)
           x) hE]
-private lemma fePSU_selfDual_blockHeldSUid_extend_centralizer_matrix {F : Type} [Field F] [Finite F]
-    [CharP F 2] {f n : ℕ} (S : Set (GL (Fin n) F))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    {ε : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) ε)
-    (K : Type) [Field K] [Algebra F K]
-    [Module K (LinearMap.range (Matrix.mulVecLin ε))]
-    (g : LinearMap.GeneralLinearGroup K (LinearMap.range (Matrix.mulVecLin ε)))
-    (U : GL (Fin n) F)
-    (hact : ∀ w : (LinearMap.range (Matrix.mulVecLin ε)),
-        Matrix.mulVec (U : Matrix (Fin n) (Fin n) F) (w : Fin n → F) =
-          ((g : (LinearMap.range (Matrix.mulVecLin ε)) →ₗ[K] (LinearMap.range (Matrix.mulVecLin ε)))
-              w : Fin n → F))
-    (hfix : (U : Matrix (Fin n) (Fin n) F) * (1 - ε) = (1 - ε))
-    (π : (Algebra.adjoin F (Units.val '' S)) →ₐ[F] K)
-    (hactπ : ∀ (a : (Algebra.adjoin F (Units.val '' S))) (w : (LinearMap.range (Matrix.mulVecLin
-        ε))),
-      ((π a • w : (LinearMap.range (Matrix.mulVecLin ε))) : Fin n → F) = Matrix.mulVec (a : Matrix
-          (Fin n) (Fin n) F) (w : Fin n → F)) :
-    ∀ s ∈ S, (U : Matrix (Fin n) (Fin n) F) * (s : Matrix (Fin n) (Fin n) F) = (s : Matrix (Fin n)
-        (Fin n) F) * (U : Matrix (Fin n) (Fin n) F) := by
-  intro s hs
-  exact fePSU_selfDual_blockHeldSUid_extend_centralizer_matrix_core S hS hε he
-      K g U hact hfix π hactπ s hs
 
 
 private lemma fePSU_selfDual_blockHeldSUid_extend_centralizer {F : Type} [Field F] [Finite F] [CharP
@@ -4923,7 +4651,7 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_centralizer {F : Type} [Field 
   show s * U = U * s
   apply Units.ext
   rw [Units.val_mul, Units.val_mul]
-  exact (fePSU_selfDual_blockHeldSUid_extend_centralizer_matrix S hS hε he K g U hact hfix π hactπ s
+  exact (fePSU_selfDual_blockHeldSUid_extend_centralizer_matrix_core S hS hε he K g U hact hfix π hactπ s
       hs).symm
 
 private lemma fePSU_selfDual_blockHeldSUid_extend_fixing {F : Type} [Field F]
@@ -5322,39 +5050,6 @@ private lemma fePSU_selfDual_blockHeldSUid_extend_GL {F : Type} [Field F] [Finit
     fePSU_selfDual_blockHeldSUid_extend_fixing U hfix,
     hact⟩
 
-private lemma fePSU_selfDual_blockHeldSUid_extend_U {F : Type} [Field F] [Finite F] [CharP F 2] {f n
-    : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    {ε : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) ε)
-    (d : ℕ)
-    (K : Type) [Field K] [Finite K] [Algebra F K] [CharP K 2]
-    [Module K (LinearMap.range (Matrix.mulVecLin ε))]
-    [IsScalarTower F K (LinearMap.range (Matrix.mulVecLin ε))]
-    (B : (LinearMap.range (Matrix.mulVecLin ε)) →ₛₗ[
-        (CFSG.LieType.BorelTits.unitaryInvolution K 2 (f * d)).toRingHom]
-        (LinearMap.range (Matrix.mulVecLin ε)) →ₗ[K] K)
-    (hBt : ∀ v w, Algebra.trace F K (B v w) = fePSU_selfDual_blockFormF (f := f) ε v w)
-    (g : LinearMap.GeneralLinearGroup K (LinearMap.range (Matrix.mulVecLin ε)))
-    (hg : g ∈ CFSG.LocalAnalysis.ComponentInitial.sesqSpecialUnitaryGroup B)
-    (π : (Algebra.adjoin F (Units.val '' S)) →ₐ[F] K)
-    (hactπ : ∀ (a : (Algebra.adjoin F (Units.val '' S))) (w : (LinearMap.range (Matrix.mulVecLin
-        ε))),
-      ((π a • w : (LinearMap.range (Matrix.mulVecLin ε))) : Fin n → F) = Matrix.mulVec (a : Matrix
-          (Fin n) (Fin n) F) (w : Fin n → F)) :
-    ∃ U : GL (Fin n) F,
-      (U ∈ Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n) ∧
-      (U ∈ Subgroup.centralizer S) ∧
-      (U ∈ glFixing (1 - ε)) ∧
-      (∀ w : (LinearMap.range (Matrix.mulVecLin ε)),
-        Matrix.mulVec (U : Matrix (Fin n) (Fin n) F) (w : Fin n → F) =
-          ((g : (LinearMap.range (Matrix.mulVecLin ε)) →ₗ[K] (LinearMap.range (Matrix.mulVecLin ε)))
-              w : Fin n → F)) := by
-  exact fePSU_selfDual_blockHeldSUid_extend_GL hc S hS hε he d K B hBt g hg π hactπ
-
 private lemma fePSU_selfDual_blockHeldSUid_extend {F : Type} [Field F] [Finite F] [CharP F 2] {f n :
     ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
@@ -5387,7 +5082,7 @@ private lemma fePSU_selfDual_blockHeldSUid_extend {F : Type} [Field F] [Finite F
               by
   intro g hg
   obtain ⟨U, hSU, hcen, hfix, hactW⟩ :=
-    fePSU_selfDual_blockHeldSUid_extend_U hc S hS hε he d K B hBt g hg π hactπ
+    fePSU_selfDual_blockHeldSUid_extend_GL hc S hS hε he d K B hBt g hg π hactπ
   refine ⟨⟨⟨U, hSU⟩, Subgroup.mem_comap.mpr (Subgroup.mem_inf.mpr ⟨hcen, hfix⟩)⟩, ?_⟩
   apply Units.ext
   apply LinearMap.ext
@@ -5678,7 +5373,7 @@ private lemma fePSU_selfDual_blockHeldSUid_adjoint_descend {F : Type} [Field F] 
     CFSG.LieType.BorelTits.unitaryInvolution_involutive hc
   have hGh : Matrix.transpose (G.map σ) = G := by
     show Matrix.transpose ((Unitary.antidiag n).map σ) = Unitary.antidiag n
-    rw [fePSU_antidiag_map σ n, fePSU_transpose_antidiag n]
+    rw [bmSDU_anti_map σ n, bmDPU_anti_symm n]
   have hAcomm : IsMulCommutative A := by
     refine Algebra.isMulCommutative_adjoin F ?_
     intro x hx y hy _
@@ -5923,7 +5618,7 @@ private lemma fePSU_selfDual_blockHeldSUid_hadj {F : Type} [Field F] [Finite F] 
   have hτπ := fePSU_selfDual_blockHeldSUid_tau_action (S := S) π hactπ hadjmem hpiadj
   exact fePSU_selfDual_blockFormDescent_adjoint S d K π hπsurj hactπ hτπ
 
-private lemma fePSU_selfDual_blockHeldSUid_core {F : Type} [Field F] [Finite F] [CharP F 2] {f n :
+public lemma fePSU_selfDual_blockHeldSUid_core {F : Type} [Field F] [Finite F] [CharP F 2] {f n :
     ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
     (hSU : ∀ s ∈ S, Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 f)
@@ -5996,31 +5691,6 @@ private lemma fePSU_selfDual_blockHeldSUid_core {F : Type} [Field F] [Finite F] 
     fePSU_selfDual_blockHeldSUid_model (K := K) (f := f) (d := d) B hBs hBl hKcard
   exact ⟨Module.finrank K (LinearMap.range (Matrix.mulVecLin ε)), hdim, ⟨eSU.trans emod⟩⟩
 
-private lemma fePSU_selfDual_blockHeldSUid {F : Type} [Field F] [Finite F] [CharP F 2] {f n : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
-    (hSU : ∀ s ∈ S, Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 f)
-      (s : Matrix (Fin n) (Fin n) F) * Unitary.antidiag n * (s : Matrix (Fin n) (Fin n) F) =
-      Unitary.antidiag n)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) ε)
-    (d : ℕ) (hd : d = blockDegree (Algebra.adjoin F (Units.val '' S)) ε) (hdeg : 2 ≤ d)
-    (K : Type) [Field K] [Finite K] [Algebra F K] [CharP K 2]
-    (hKcard : Nat.card K = ((2 ^ f) ^ d) ^ 2)
-    (hnt : ⁅glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε,
-        glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε⁆ ≠ ⊥) :
-    ∃ m : ℕ, 2 ≤ m ∧ Nonempty (↥⁅glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε,
-        glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε⁆ ≃*
-        CFSG.LieType.Universal.Unitary.SUid
-          (CFSG.LieType.BorelTits.unitaryInvolution K 2 (f * d)) m) :=
-  fePSU_selfDual_blockHeldSUid_core hc S hSU hS hodd hε he d hd hdeg K hKcard hnt
-
 private lemma fePSU_selfDual_SUid_eq_statedSU {K : Type} [Field K] [Finite K] [CharP K 2]
     {f d : ℕ} (hKcard : Nat.card K = ((2 ^ f) ^ d) ^ 2) (m : ℕ) :
     CFSG.LieType.Universal.Unitary.SUid
@@ -6031,7 +5701,7 @@ private lemma fePSU_selfDual_SUid_eq_statedSU {K : Type} [Field K] [Finite K] [C
   have h := CFSG.LieType.Universal.Unitary.SUid_eq_statedSU (F := K) (p := 2) (f := f * d) hK m
   rw [h, pow_mul]
 
-private lemma fePSU_selfDual_derived_iso {F : Type} [Field F] [Finite F] [CharP F 2] {f n : ℕ}
+public lemma fePSU_selfDual_derived_iso {F : Type} [Field F] [Finite F] [CharP F 2] {f n : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
     (hSU : ∀ s ∈ S, Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 f)
       (s : Matrix (Fin n) (Fin n) F) * Unitary.antidiag n * (s : Matrix (Fin n) (Fin n) F) =
@@ -6056,7 +5726,7 @@ private lemma fePSU_selfDual_derived_iso {F : Type} [Field F] [Finite F] [CharP 
         StatedSU m ((2 ^ f) ^ d) K) := by
   have : CharP K 2 := charP_of_injective_algebraMap (algebraMap F K).injective 2
   obtain ⟨m, hm, ⟨e⟩⟩ :=
-    fePSU_selfDual_blockHeldSUid hc S hSU hS hodd hε he d hd hdeg K hKcard hnt
+    fePSU_selfDual_blockHeldSUid_core hc S hSU hS hodd hε he d hd hdeg K hKcard hnt
   exact ⟨m, hm, ⟨e.trans (MulEquiv.subgroupCongr
     (fePSU_selfDual_SUid_eq_statedSU (f := f) (d := d) hKcard m))⟩⟩
 
@@ -6097,38 +5767,6 @@ private lemma fePSU_selfDual_GepsSU_model {F : Type} [Field F] [Finite F] [CharP
       ↥(MonoidHom.range ψ) :=
     MulEquiv.ofBijective ψ.rangeRestrict ⟨hψ', MonoidHom.rangeRestrict_surjective ψ⟩
   exact ⟨m', hm', ⟨e₁.symm.trans eiso⟩⟩
-
-private lemma fePSU_selfDual_derived_SU {F : Type} [Field F] [Finite F] [CharP F 2] {f n : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
-    (hSU : ∀ s ∈ S, Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 f)
-      (s : Matrix (Fin n) (Fin n) F) * Unitary.antidiag n * (s : Matrix (Fin n) (Fin n) F) =
-      Unitary.antidiag n)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) ε)
-    (d : ℕ) (hd : d = blockDegree (Algebra.adjoin F (Units.val '' S)) ε) (hdeg : 2 ≤ d)
-    (K : Type) [Field K] [Finite K] [Algebra F K]
-    (hKcard : Nat.card K = ((2 ^ f) ^ d) ^ 2)
-    (hnt : ⁅glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε,
-        glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε⁆ ≠ ⊥) :
-    ∃ m : ℕ, 2 ≤ m ∧
-      Nonempty (↥⁅glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε,
-        glBlockCentralizer
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S ε⁆ ≃*
-        StatedSU m ((2 ^ f) ^ d) K) := by
-  obtain ⟨m, ψ, hm, hψ⟩ :=
-    fePSU_selfDual_GepsSU_embed hc S hS hε he d hd hdeg K hKcard
-  obtain ⟨m', hm', ⟨emod⟩⟩ :=
-    fePSU_selfDual_GepsSU_model hc S hSU hS hodd hε he d hd hdeg K hKcard hnt m ψ hψ
-  have hψ' : Function.Injective ψ.rangeRestrict :=
-    fun _ _ h => hψ (congrArg Subtype.val h)
-  exact ⟨m', hm', ⟨(MulEquiv.ofBijective ψ.rangeRestrict
-    ⟨hψ', MonoidHom.rangeRestrict_surjective ψ⟩).trans emod⟩⟩
 
 private lemma fePSU_selfDual_transport_quasisimple_large {F : Type} [Field F] [Finite F]
     {f : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) {d : ℕ} (hdeg : 2 ≤ d)
@@ -6290,53 +5928,6 @@ private lemma fePSU_selfDual_transport_component_eq {F : Type} [Field F] [Finite
   exact CFSG.HardMathSupport.Solomon.Coordinator.i253_eq_of_isSubnormal hqG hJqO
     ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open J' _).mp hJε.2.1)
 
-private lemma fePSU2_scalars_subgroupOf_statedSL_two_eq_bot {K : Type} [Field K] [CharP K 2] :
-    (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have hzscal : (z : GL (Fin 2) K) ∈ StatedScalars (Fin 2) K := hz
-  rw [CFSG.Open.StatedAPI.statedScalars_eq_center] at hzscal
-  obtain ⟨c, hc⟩ := (Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar).mp hzscal
-  have hdet : ((z : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 :=
-    (CFSG.Open.StatedAPI.mem_statedSL_iff).mp z.2
-  have hc2 : c ^ 2 = 1 := by
-    have h := hdet
-    rw [← hc, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
-      Fintype.card_fin] at h
-    exact h
-  have hc1 : c = 1 := by
-    rcases (sq_eq_one_iff.mp hc2) with h | h
-    · exact h
-    · rw [h]; exact CharTwo.neg_eq 1
-  apply Subtype.ext
-  apply Units.ext
-  simp [← hc, hc1, Matrix.scalar_apply, Matrix.diagonal_one]
-
-private lemma fePSU2_scalars_subgroupOf_statedSU_two_eq_bot {K : Type} [Field K] [CharP K 2]
-    (q : ℕ) :
-    (StatedScalars (Fin 2) K).subgroupOf (StatedSU 2 q K) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have hzscal : (z : GL (Fin 2) K) ∈ StatedScalars (Fin 2) K := hz
-  rw [CFSG.Open.StatedAPI.statedScalars_eq_center] at hzscal
-  obtain ⟨c, hc⟩ := (Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar).mp hzscal
-  have hzSL : (z : GL (Fin 2) K) ∈ StatedSL 2 K :=
-    CFSG.Open.StatedAPI.statedSU_le_statedSL 2 q K z.2
-  have hdet : ((z : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 :=
-    (CFSG.Open.StatedAPI.mem_statedSL_iff).mp hzSL
-  have hc2 : c ^ 2 = 1 := by
-    have h := hdet
-    rw [← hc, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
-      Fintype.card_fin] at h
-    exact h
-  have hc1 : c = 1 := by
-    rcases (sq_eq_one_iff.mp hc2) with h | h
-    · exact h
-    · rw [h]; exact CharTwo.neg_eq 1
-  apply Subtype.ext
-  apply Units.ext
-  simp [← hc, hc1, Matrix.scalar_apply, Matrix.diagonal_one]
-
 private lemma fePSU_selfDual_transport_center {K : Type} [Field K] [Finite K] [CharP K 2]
     {f d m : ℕ} (hKcard : Nat.card K = ((2 ^ f) ^ d) ^ 2) (hm : 2 ≤ m)
     (hbad : (m, (2 ^ f) ^ d) ≠ (3, 2)) :
@@ -6364,7 +5955,7 @@ private lemma fePSU_selfDual_transport_center {K : Type} [Field K] [Finite K] [C
       simp
     have hmap := Subgroup.map_center_eq e
     rw [hbot, Subgroup.map_bot] at hmap
-    rw [hmap.symm, fePSU2_scalars_subgroupOf_statedSU_two_eq_bot]
+    rw [hmap.symm, OddTranspositions.PartFour.statedScalars_subgroupOf_statedSU_two_eq_bot]
   · have hm3 : 3 ≤ m := by omega
     have hK' : Nat.card K = (2 ^ (f * d)) ^ 2 := by rw [hKcard, pow_mul]
     have hq : (2 ^ f) ^ d = 2 ^ (f * d) := (pow_mul 2 f d).symm
@@ -6453,39 +6044,7 @@ private lemma fePSU_selfDual_transport {F : Type} [Field F] [Finite F] [CharP F 
   have hcenter := fePSU_selfDual_transport_center hKcard hm hbad
   exact fePSU_selfDual_transport_quotient ψ hψ S hJε hiso hJ hcenter
 
-private lemma fePSU_selfDual_SU2_to_SL2 {F : Type} [Field F] [CharP F 2] {f : ℕ}
-    (d : ℕ) {K : Type} [Field K] [Finite K] [Algebra F K]
-    (hKcard : Nat.card K = ((2 ^ f) ^ d) ^ 2) :
-    ∃ (K' : Type) (_ : Field K') (_ : Finite K'),
-      Nat.card K' = (2 ^ f) ^ d ∧
-      Nonempty (StatedProj (StatedSU 2 ((2 ^ f) ^ d) K) ≃* StatedProj (StatedSL 2 K')) := by
-  classical
-  have : CharP K 2 := charP_of_injective_algebraMap (algebraMap F K).injective 2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let K' : Type := ↥(CFSG.LieType.Steinberg.fixedSubfield K 2 (f * d))
-  have : CharP K' 2 := Subfield.charP (CFSG.LieType.Steinberg.fixedSubfield K 2 (f * d)) 2
-  have hK' : Nat.card K = (2 ^ (f * d)) ^ 2 := by
-    rw [hKcard, ← pow_mul 2 f d]
-  have hcard : Nat.card K' = 2 ^ (f * d) :=
-    CFSG.LieType.Steinberg.card_fixedSubfield (F := K) (p := 2) (f := f * d) hK'
-  refine ⟨K', inferInstance, inferInstance, ?_, ?_⟩
-  · rw [hcard, pow_mul]
-  · obtain ⟨e⟩ := CFSG.RankThree.SubgroupLists.nonempty_sl2_mulEquiv_statedSU_two
-      (K := K) (r := 2) (f := f * d) hK'
-    rw [pow_mul] at e
-    have eSL : ↥(StatedSL 2 K') ≃* StatedSU 2 ((2 ^ f) ^ d) K :=
-      (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K').symm.trans e
-    have hbotSL : (StatedScalars (Fin 2) K').subgroupOf (StatedSL 2 K') = ⊥ :=
-      fePSU2_scalars_subgroupOf_statedSL_two_eq_bot
-    have hbotSU : (StatedScalars (Fin 2) K).subgroupOf (StatedSU 2 ((2 ^ f) ^ d) K) = ⊥ :=
-      fePSU2_scalars_subgroupOf_statedSU_two_eq_bot ((2 ^ f) ^ d)
-    have projSU : StatedProj (StatedSU 2 ((2 ^ f) ^ d) K) ≃* StatedSU 2 ((2 ^ f) ^ d) K :=
-      (QuotientGroup.quotientMulEquivOfEq hbotSU).trans QuotientGroup.quotientBot
-    have projSL : StatedProj (StatedSL 2 K') ≃* ↥(StatedSL 2 K') :=
-      (QuotientGroup.quotientMulEquivOfEq hbotSL).trans QuotientGroup.quotientBot
-    exact ⟨projSU.trans (eSL.symm.trans projSL.symm)⟩
-
-private lemma fePSU_selfDual_classification {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
+public lemma fePSU_selfDual_classification {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) {X : Type} [Group X]
     (ψ : ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n) →* X)
     (hψ : ψ.ker ≤ Subgroup.center _) (S : Set (GL (Fin n) F))
@@ -6533,7 +6092,7 @@ private lemma fePSU_selfDual_classification {F : Type} [Field F] [Finite F] [Cha
     exact (Subgroup.nontrivial_iff_ne_bot J').mp
       (CFSG.ComponentClassification.Quasisimple.nontrivial hJε.2.2) hJbot
   obtain ⟨m, hm2, hiso⟩ :=
-    fePSU_selfDual_derived_SU hc S hSU hS hodd hε heprim d hdε hdeg K hKcard hnt
+    fePSU_selfDual_derived_iso hc S hSU hS hodd hε heprim d hdε hdeg K hKcard hnt
   have : CharP K 2 := charP_of_injective_algebraMap (algebraMap F K).injective 2
   have htrans := fePSU_selfDual_transport hc n ψ hψ S hJε d hdeg
     K hKcard m hm2 hiso
@@ -6558,35 +6117,6 @@ private lemma fePSU_selfDual_classification {F : Type} [Field F] [Finite F] [Cha
       fePSU_selfDual_SU2_to_SL2 (F := F) (f := f) d hKcard
     obtain ⟨ftrans⟩ := htrans
     exact ⟨K', hK'f, hK'fin, hK'card, ⟨ftrans.trans econv⟩⟩
-
-private lemma fePSU_selfDual_iso {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) {X : Type} [Group X]
-    (ψ : ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n) →* X)
-    (hψ : ψ.ker ≤ Subgroup.center _) (S : Set (GL (Fin n) F))
-    (hSU : ∀ s ∈ S, Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 f)
-      (s : Matrix (Fin n) (Fin n) F) * Unitary.antidiag n * (s : Matrix (Fin n) (Fin n) F) =
-      Unitary.antidiag n)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {J' : Subgroup ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n)}
-    {ε e : Matrix (Fin n) (Fin n) F}
-    (hε : IsPrimAdjIdemIn (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-      (Unitary.antidiag n) (Algebra.adjoin F (Units.val '' S)) ε)
-    (hJε : IsComponentOf J'
-      ⁅glBlockCentralizer (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype S
-      ε, glBlockCentralizer (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype
-      S ε⁆)
-    (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) e)
-    (d : ℕ) (hd : d = blockDegree (Algebra.adjoin F (Units.val '' S)) e) (hdeg : 2 ≤ d)
-    (hfix : e = ε) :
-    (∃ (m : ℕ) (K : Type) (_ : Field K) (_ : Finite K),
-        Nat.card K = ((2 ^ f) ^ d) ^ 2 ∧ 3 ≤ m ∧ (m, (2 ^ f) ^ d) ≠ (3, 2) ∧
-        Nonempty ((J'.map ψ) ⧸ Subgroup.center (J'.map ψ) ≃*
-          StatedProj (StatedSU m ((2 ^ f) ^ d) K))) ∨
-      (∃ (K : Type) (_ : Field K) (_ : Finite K),
-        Nat.card K = (2 ^ f) ^ d ∧
-        Nonempty ((J'.map ψ) ⧸ Subgroup.center (J'.map ψ) ≃*
-          StatedProj (StatedSL 2 K))) := by
-  exact fePSU_selfDual_classification hc n ψ hψ S hSU hS hodd hε hJε he d hd hdeg hfix
 
 private theorem fePSU_selfDual {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) {X : Type} [Group X]
@@ -6627,7 +6157,7 @@ private theorem fePSU_selfDual {F : Type} [Field F] [Finite F] [CharP F 2] {f : 
   have h4fd : 4 ≤ 2 ^ (f * d) := by
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (f * d) := Nat.pow_le_pow_right (by norm_num) h2fd
-  rcases fePSU_selfDual_iso hc n ψ hψ S hSU hS hodd hε hJε he d hd hdeg' hfix with
+  rcases fePSU_selfDual_classification hc n ψ hψ S hSU hS hodd hε hJε he d hd hdeg' hfix with
     ⟨m, K, hKfield, hKfin, hKcard, hm3, _, ⟨eiso⟩⟩ | ⟨K, hKfield, hKfin, hKcard, ⟨eiso⟩⟩
   · let : Field K := hKfield
     let : Finite K := hKfin

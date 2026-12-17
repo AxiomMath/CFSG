@@ -42,7 +42,7 @@ theorem eq_pow_mul_of_actsBy {ζ : L} (hζ : IsPrimitiveRoot ζ 5) {g x : ModGL 
     ∃ m : ℕ, g = griessZ hζ ^ m * x := by
   have ht : g * x⁻¹ ∈ torusGroup Tag.E8 L := mul_mem hg (inv_mem hx)
   obtain ⟨b, hb⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup ht
+    StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup ht
   have hA : ActsBy (rhoSigmaE8A4 L e8VA) (g * x⁻¹) 1 := by
     have := hgA.mul hxA.inv'
     rwa [mul_inv_cancel] at this

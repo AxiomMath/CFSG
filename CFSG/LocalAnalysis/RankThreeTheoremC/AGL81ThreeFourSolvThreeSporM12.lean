@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreE1Mathieu
 import CFSG.LocalAnalysis.AGLEmbeddingD2.DatumSup
 import CFSG.Sporadic.Bridge.M12
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2Mathieu
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_4
 
 public section
 
@@ -30,7 +31,7 @@ theorem threeFourSolvThreeNoneAt_m12 :
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     set S : Sylow 3 ↥NativeSporadic.M12 := T.mapSurjective (f := f.toMonoidHom) f.surjective
       with hSdef
-    have h := CFSG.AGLEmbeddingD2.glbCore_map_le_of_mulEquiv Nat.prime_three 2 f.symm
+    have h := AGLEmbedding.KFactProofs.Fi22Five.glbCore_map_le Nat.prime_three 2 f.symm
       (S : Subgroup ↥NativeSporadic.M12)
     have hS : CFSG.Open.GLBCore 3 2 (S : Subgroup ↥NativeSporadic.M12) = ⊤ :=
       CFSG.AGLEmbedding.glbCore_M12_three S

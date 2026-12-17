@@ -18,7 +18,7 @@ theorem card_quot_pCore_of_core {H : Type*} [Group H] {K I : Subgroup H}
     Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 3 := by
   have h1 : Nat.card ↥(CFSG.pCore 2 ↥K) = 4 := by
     have h0 : Nat.card ↥(blockQ K) = Nat.card ↥(CFSG.pCore 2 ↥K) := by
-      rw [blockQ_eq_map]
+      rw [HardMathSupport.Curtis.Proving.blockQ_eq_map]
       exact Subgroup.card_map_of_injective K.subtype_injective
     rw [← h0, hcore]
     exact hI
@@ -40,7 +40,7 @@ theorem solvableA3Family : Top.SolvableA3Family := by
   have hSP : S ≤ P := h.sylow.1
   have hVP : Top.reducedModule S P ≤ P := hR.reduced.1
   obtain ⟨r, I, W, F, Pm, hw, K, hpow, -, -, hK⟩ :=
-    solvable_reduced_action_produces_A3_family (charTwo_top_of_charTwo h.charTwo) hg.sylow
+    solvable_reduced_action_produces_A3_family (C58.charTwo_top_of_charTwo h.charTwo) hg.sylow
       hg.nonnormal hg.le_M hg.M_lt hg.M_max (noCharNormal_top_of hSP h.noCharNormal) hg.reduced
       hg.not_top_le hg.solvable
   have hf : Function.Injective P.subtype := P.subtype_injective
@@ -92,7 +92,7 @@ theorem solvableA3Family : Top.SolvableA3Family := by
           have h3 : Nat.card (↥((K i).map P.subtype) ⧸
               CFSG.pCore 2 ↥((K i).map P.subtype)) = 3 :=
             (card_quot_pCore_map_injective P.subtype hf (K i)).trans (hK3 i)
-          exact ⟨⟨hshort', BlueprintB2.map_subtype_le_self _, hsub⟩,
+          exact ⟨⟨hshort', Subgroup.map_subtype_le _, hsub⟩,
             Or.inr (Or.inl (short_order_three_is_alternating_four hshort' h3).2.2.2.2)⟩
         commute := fun i j hij => by
           rw [← Subgroup.map_commutator, hK.commute i j hij, Subgroup.map_bot]
@@ -119,7 +119,7 @@ theorem solvableA3Family : Top.SolvableA3Family := by
         u_le := fun i => by
           rw [blockU_map_injective P.subtype hf]
           have h1 : blockU (K i) ≤ (Top.reducedModule S P).subgroupOf P :=
-            (C1.blockU_le_blockQ (hK.chi0 i).1.1).trans
+            (H13.Ch4.G2Ru.blockU_le_blockQ (hK.chi0 i).1.1).trans
               ((hK.core i).le.trans ((hw.I_le i).trans hw.W_le))
           have := Subgroup.map_mono (f := P.subtype) h1
           rwa [Subgroup.map_subgroupOf_eq_of_le hVP] at this }

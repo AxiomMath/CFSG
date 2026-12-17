@@ -261,7 +261,7 @@ theorem w172_comm_of_normalizes (h162 : W3Thm162Gt2 G) (hL : W172Lem26 D V₀ V)
     rw [hNr]
     exact le_inf hNV hNle
   have hcard_le : Nat.card (conjSubgroup (NOf D.M V (x : G)) (r : G)) ≤
-      Nat.card (NOf D.M V (x : G)) := le_of_eq (E3.card_conjSubgroup _ _)
+      Nat.card (NOf D.M V (x : G)) := le_of_eq (S153E.card_conjSubgroup153 _ _)
   have hNeqNr : NOf D.M V (x : G) = conjSubgroup (NOf D.M V (x : G)) (r : G) :=
     Subgroup.eq_of_le_of_card_ge hN_le_Nr hcard_le
   have hrCT : (r : G) ∈ F11.CTilde D.M V₀ V :=

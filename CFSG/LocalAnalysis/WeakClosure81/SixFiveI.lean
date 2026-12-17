@@ -58,7 +58,7 @@ theorem conjSubgroup_U_eq_B_of_swap (h : Hyp65 n M V₀ V g) {l : G}
   have hMl : conjSubgroup (conjSubgroup M g) l = M := by
     rw [hMg, conjSubgroup_normalizer, h2, h.normalizer_eq]
   unfold UOf BOf
-  rw [conjSubgroup_inf, h1, hMl]
+  rw [UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, h1, hMl]
 
 theorem U_centralizesMod_le_N (h : Hyp65 n M V₀ V g) (hgen : GenHyp M V g)
     (hlK : ∃ l ∈ LOf V g, conjSubgroup V g = conjSubgroup V l) {x : G}
@@ -194,7 +194,7 @@ theorem U_centralizesMod_le_N (h : Hyp65 n M V₀ V g) (hgen : GenHyp M V g)
         rw [mem_conjSubgroup_iff]
         rw [show l * (l⁻¹ * s * l) * l⁻¹ = s by group]
         exact hs.1
-      exact hlV' ▸ conjSubgroup_mono (fun u (hu : u ∈ UOf M V g) => hu.1) l hmem
+      exact hlV' ▸ nineThree_conj_mono (fun u (hu : u ∈ UOf M V g) => hu.1) l hmem
     have hK : l⁻¹ * s * l ∈ KOf M V g := by
       have hsK : s ∈ KOf M V g := by rw [hK_eq]; exact Subgroup.mem_sup_left hs.1
       have hmem : l⁻¹ * s * l ∈ conjSubgroup (KOf M V g) l := by
@@ -208,7 +208,7 @@ theorem U_centralizesMod_le_N (h : Hyp65 n M V₀ V g) (hgen : GenHyp M V g)
     have hconjS_le_N : conjSubgroup S l ≤ NOf M V g :=
       le_inf (hconjS_le_S.trans (fun s hs => hs.1)) hconjS_le_B
     have hmono : conjSubgroup (conjSubgroup S l) l⁻¹ ≤ conjSubgroup (NOf M V g) l⁻¹ :=
-      conjSubgroup_mono hconjS_le_N l⁻¹
+      nineThree_conj_mono hconjS_le_N l⁻¹
     rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one,
       conjSubgroup_N_eq hcopy ((LOf V g).inv_mem hlL)] at hmono
     exact hmono
@@ -260,7 +260,7 @@ theorem stepB (h : Hyp65 n M V₀ V g) (hgen : GenHyp M V g)
     conjSubgroup_eq_iff_mem_normalizer.2 (L_le_normalizer_K h ((LOf V g).inv_mem hlL))
   have hBK : BOf M V g = conjSubgroup V g ⊓ KOf M V g := (conjV_inf_K h).symm
   have hBl : conjSubgroup (BOf M V g) l⁻¹ = UOf M V g := by
-    rw [hBK, conjSubgroup_inf, conjSubgroup_conjSubgroup,
+    rw [hBK, UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, conjSubgroup_conjSubgroup,
       conjSubgroup_eq_iff_mem_normalizer.2 hgl, hKl]
     exact V_inf_K h
   have hx_notB : x ∉ BOf M V g := by

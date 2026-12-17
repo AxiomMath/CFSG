@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.S3.PumpStep
 public import CFSG.GH74.Generic.S3.BFreeDiag
 public import CFSG.GH74.GLS.C3.Layer1.St1RigStep
 public import CFSG.GH74.GLS.C3.Layer1.BkB2G4Def
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -22,7 +24,7 @@ theorem bar_isComponent_of_b2 (hB2 : B_B2_g4) {G : Type} [Group G] [Finite G]
     IsComponent ((C3.Layer1.PumpCalc.bar w I).subgroupOf
       (centralizer ({C3.Layer1.PumpCalc.sbar z hzw} : Set (CentralizerBar w)))) := by
   set Y' := centralizer ({w} : Set G) with hY'
-  have hY'ne : Y' ≠ ⊤ := centralizer_involution_ne_top hG.1 hG.2.1 hw
+  have hY'ne : Y' ≠ ⊤ := barC_proper hG.1 hG.2.1 hw
   have hX : IsKGroupNative (barQ ↥Y') :=
     isKGroupNative_of_surjective (X := ↥Y') (isKGroupNative_of_kProper hG.2.2 hY'ne) ⊤
       ((barMk ↥Y').comp (⊤ : Subgroup ↥Y').subtype)
@@ -100,8 +102,8 @@ theorem l3Cover_table
       have hcL : IsL3Cover ↥L K₀ p f := hc.of_mulEquiv Subgroup.topEquiv.symm
       have hLs : IsSimpleGroup ↥L := by
         rcases htL with rfl | rfl
-        · exact isSimpleGroup_of_lieModel_L3' (Or.inl hmodL)
-        · exact isSimpleGroup_of_lieModel_L3' (Or.inr hmodL)
+        · exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (Or.inl hmodL)
+        · exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (Or.inr hmodL)
       obtain ⟨π, hπs, -⟩ := hcL.cover
       have hnt := hcL.nontrivial
       have hker : π.ker = ⊥ := by

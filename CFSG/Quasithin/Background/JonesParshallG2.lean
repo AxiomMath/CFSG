@@ -368,3 +368,39 @@ theorem g2A_mul_g2Y (A : SL3 F) (b : Fin 3 → F) :
 end Relations
 
 end CFSG.Quasithin.JonesParshall
+
+end
+
+namespace CFSG.Quasithin.MS93
+open CFSG.Quasithin
+open CFSG.Open
+open CFSG.Quasithin.JonesParshall
+variable {F : Type} [Field F]
+
+public theorem zmk_R (c : F) : zmk c 0 0 0 0 0 0 c = ((c, 0, 0, c) : quasithinZorn F) :=
+  Prod.ext rfl (Prod.ext (funext fun i => by fin_cases i <;> rfl)
+    (Prod.ext (funext fun i => by fin_cases i <;> rfl) rfl))
+
+end CFSG.Quasithin.MS93
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+open CFSG.Quasithin.JonesParshall
+open Matrix
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem g2A_injective : Function.Injective (g2A : SL3 F →* ↥(cayleyGroup F)) := by
+  intro A B h
+  have hu : ∀ u : Fin 3 → F, (A : Matrix (Fin 3) (Fin 3) F) *ᵥ u =
+      (B : Matrix (Fin 3) (Fin 3) F) *ᵥ u := by
+    intro u
+    have h1 := congrArg (fun g : ↥(cayleyGroup F) =>
+      (g : quasithinZorn F ≃ₗ[F] quasithinZorn F) ((0 : F), u, (0 : Fin 3 → F), (0 : F))) h
+    simp only [g2A_apply, gAFun] at h1
+    exact congrArg (fun x : quasithinZorn F => x.2.1) h1
+  exact Subtype.ext (Matrix.ext_iff_mulVec.mpr hu)
+
+end CFSG.Quasithin.H13

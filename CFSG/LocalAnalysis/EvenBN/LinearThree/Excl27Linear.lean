@@ -202,7 +202,7 @@ theorem false_of_mul_eq_pow_mul {W : Type*} [AddCommGroup W] [Module F W]
   classical
   have hq2 : 2 ∣ Nat.card F := by
     have : Fintype F := Fintype.ofFinite F
-    have h0 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+    have h0 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
     rw [← Nat.card_eq_fintype_card] at h0
     exact (CharP.cast_eq_zero_iff F 2 _).1 h0
   have hr2 : ¬ 2 ∣ r := by

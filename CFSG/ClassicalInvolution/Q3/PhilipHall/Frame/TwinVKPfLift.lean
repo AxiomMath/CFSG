@@ -40,7 +40,7 @@ theorem twinLiftSet_of_longFundSet3 {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen �
     have := conjSub_mono (n := (x : G)) hKX
     rwa [conjSub_eq_self_of_mem x.2] at this
   have htc : tightCore (secImage X K) = secImage X K :=
-    tightCore_eq_self_of_isPGroup ((h2 K hK).comap_subtype.map _)
+    TA3.tightCore_eq_of_pGroup ((h2 K hK).comap_subtype.map _)
   obtain ⟨Λb, hΛb1, hΛb2, -⟩ := h
   rw [htc] at hΛb1 hΛb2
   set f := QuotientGroup.mk' (classicalInvolutionOddCore ↥X) with hf
@@ -74,10 +74,10 @@ theorem twinLiftSet_of_longFundSet3 {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen �
     ⟨hKX hz.mem, ?_⟩⟩, fun J hJ J' hJ' hne => ?_⟩
   · have hLb := (hΛb1 _ (htw J hJ)).2
     have hLxc : IsClassicalMember3 ((Λb (secImage X J)).map φ.toMonoidHom) s := by
-      have := TwinSecXg.isClassicalMember3_map_equiv φ hLb
+      have := IsClassicalMember3.map_mulEquiv φ hLb
       rwa [hts, hφf] at this
     show IsClassicalMember3 (((Λb (secImage X J)).map φ.toMonoidHom).map X.subtype |>.subgroupOf X) s
-    rw [TwinSecXg.subgroupOf_map_subtype_self]
+    rw [CX.subgroupOf_map_subtype_self]
     exact hLxc
   · have hne' : secImage X J ≠ secImage X J' := fun e => hne (secImage_injOn hO (hle J hJ) (hle J' hJ') e)
     rintro _ ⟨x, ⟨a, ha, rfl⟩, rfl⟩ _ ⟨y, ⟨b, hb, rfl⟩, rfl⟩

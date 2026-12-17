@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.Mason73.Model36
 public import CFSG.LocalAnalysis.Mason73.Model42
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 

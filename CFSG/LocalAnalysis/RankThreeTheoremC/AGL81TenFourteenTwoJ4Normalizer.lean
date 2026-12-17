@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Normalizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentTenFourteenNarrow
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4StrongAssembly
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -201,15 +202,6 @@ private theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G
   have hab : b = a := by rwa [mul_left_inj, mul_right_inj] at hba'
   exact hab ▸ hb
 
-private theorem commute_of_mul_commute {G : Type*} [Group G] {b c w : G}
-    (h1 : b * (c * w) = c * w * b) (hcc : b * c = c * b) : b * w = w * b := by
-  have h2 : c * (b * w) = c * (w * b) := by
-    calc c * (b * w) = b * c * w := by rw [hcc, mul_assoc]
-      _ = b * (c * w) := mul_assoc _ _ _
-      _ = c * w * b := h1
-      _ = c * (w * b) := mul_assoc _ _ _
-  exact mul_left_cancel h2
-
 private theorem commute_of_pow_three {G : Type*} [Group G] {b v : G}
     (h : b * v ^ 3 = v ^ 3 * b) (hv : v ^ 11 = 1) : b * v = v * b := by
   have h4 := (show Commute b (v ^ 3) from h).pow_right 4
@@ -232,7 +224,7 @@ private theorem conj_mem_eSub
     calc g * a * g⁻¹ * (g * vElt * g⁻¹) = g * (a * vElt) * g⁻¹ := by group
       _ = g * (vElt * a) * g⁻¹ := by rw [haC]
       _ = g * vElt * g⁻¹ * (g * a * g⁻¹) := by group
-  have h3 := @commute_of_mul_commute J (Subgroup.toGroup J) _ _ _ h1 (hcz _ haQ')
+  have h3 := @commute_of_commute_mul_of_commute J (Subgroup.toGroup J) _ _ _ h1 (hcz _ haQ')
   exact @commute_of_pow_three J (Subgroup.toGroup J) _ _ h3 (pow_eleven_of_mem vElt_mem)
 
 theorem gElt_mem_normalizer :

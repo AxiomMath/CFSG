@@ -41,6 +41,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -117,10 +118,10 @@ theorem emb_diagonal {i j : Fin n} (hij : i ≠ j) (D : Fin 2 → F) :
       Matrix.diagonal (fun k => if k = i then D 0 else if k = j then D 1 else 1) := by
   have hji : j ≠ i := hij.symm
   unfold emb
-  rw [← LinearMap.toMatrix'_toLin' (Matrix.diagonal fun k => if k = i then D 0 else if k = j then D 1 else (1 : F))]
+  rw [← Matrix.toMatrix'_mulVecLin (Matrix.diagonal fun k => if k = i then D 0 else if k = j then D 1 else (1 : F))]
   congr 1
   refine LinearMap.ext fun v => funext fun k => ?_
-  rw [Matrix.toLin'_apply, Matrix.mulVec_diagonal, blockMap_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVec_diagonal, blockMap_apply]
   by_cases hki : k = i
   · subst hki; simp
   · by_cases hkj : k = j
@@ -143,10 +144,10 @@ theorem emb_transvection {i j : Fin n} (hij : i ≠ j) (p q : Fin 2) (hpq : p �
     emb i j (Matrix.transvection p q c) = Matrix.transvection (![i, j] p) (![i, j] q) c := by
   have hji : j ≠ i := hij.symm
   unfold emb
-  rw [← LinearMap.toMatrix'_toLin' (Matrix.transvection (![i, j] p) (![i, j] q) c)]
+  rw [← Matrix.toMatrix'_mulVecLin (Matrix.transvection (![i, j] p) (![i, j] q) c)]
   congr 1
   refine LinearMap.ext fun v => funext fun k => ?_
-  rw [Matrix.toLin'_apply, transvection_mulVec_apply, blockMap_apply]
+  rw [Matrix.mulVecLin_apply, transvection_mulVec_apply, blockMap_apply]
   by_cases hki : k = i
   · have hkj : k ≠ j := fun h => hij (hki.symm.trans h)
     subst hki
@@ -276,7 +277,7 @@ theorem T_mem_Rij {i j : Fin n} (hij : i ≠ j) (b : F) :
     Matrix.SpecialLinearGroup.transvection hij b ∈ rootGroup (Vi F n i) (Vhat F n j) := by
   refine ⟨fun v => ?_, fun v hv => ?_⟩
   · refine mem_Vi.2 fun k hk => ?_
-    simp [T_smul_apply, hk]
+    simp [hk]
   · funext k
     rw [T_smul_apply, mem_Vhat.1 hv]
     simp
@@ -548,28 +549,6 @@ theorem Lij_mulEquiv (hij : i ≠ j) :
       exact ⟨B, rfl⟩
   exact ⟨(MulEquiv.subgroupCongr hrange.symm).trans (MonoidHom.ofInjective (embSL_injective hij)).symm⟩
 
-
-theorem SL_ext_vec {A B : Matrix.SpecialLinearGroup (Fin n) F} (h : ∀ v : Fin n → F, A • v = B • v) : A = B :=
-  SL_ext_basis fun _ => h _
-
-theorem T_comm {i m j : Fin n} (him : i ≠ m) (hmj : m ≠ j) (hij : i ≠ j) (a b : F) :
-    Matrix.SpecialLinearGroup.transvection him a * Matrix.SpecialLinearGroup.transvection hmj b *
-        (Matrix.SpecialLinearGroup.transvection him a)⁻¹ *
-        (Matrix.SpecialLinearGroup.transvection hmj b)⁻¹ =
-      Matrix.SpecialLinearGroup.transvection hij (a * b) := by
-  rw [Matrix.SpecialLinearGroup.transvection_inv him a, Matrix.SpecialLinearGroup.transvection_inv hmj b]
-  refine SL_ext_vec fun v => funext fun k => ?_
-  simp only [mul_smul, T_smul_apply]
-  have hmi : m ≠ i := him.symm
-  have hjm : j ≠ m := hmj.symm
-  have hji : j ≠ i := hij.symm
-  by_cases hki : k = i
-  · subst hki; simp [him, hmi, hji, hjm]; ring
-  · by_cases hkm : k = m
-    · subst hkm; simp [hmi, hji, hjm]
-    · by_cases hkj : k = j
-      · subst hkj; simp [hki, hkm]
-      · simp [hki, hkm]
 
 
 variable (F) in

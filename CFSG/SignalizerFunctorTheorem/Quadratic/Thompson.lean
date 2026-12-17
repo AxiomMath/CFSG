@@ -10,7 +10,21 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -142,7 +156,7 @@ theorem isElemAb_Vq (hq : q.Prime) (hsolv : Group.IsSolvable U)
   refine iSup₂_le fun S hS => ?_
   obtain ⟨P, rfl⟩ := hS
   rintro z ⟨⟨z0, hz0P, rfl⟩, hzc, hzq⟩
-  have hQP : CFSG.pCore q U ≤ (P : Subgroup U) := CFSG.fitting_pCore_le_sylow P
+  have hQP : CFSG.pCore q U ≤ (P : Subgroup U) := BenderSuzuki.External.hkt_pCore_le_sylow P
   have hz0Q : z0 ∈ CFSG.pCore q U := by
     apply hcent
     rw [Subgroup.mem_centralizer_iff]
@@ -175,18 +189,6 @@ private theorem thm_mul_decomp (hq : q.Prime) {J K N P : Subgroup G}
   refine ⟨(p' : G), ⟨p', hp', rfl⟩, (p' : G)⁻¹ * n, h2, ?_⟩
   group
 
-omit [Finite G] in
-private theorem thm_conj_mem_centralizer {V₀ : Subgroup G} {g k : G}
-    (hg : g ∈ Subgroup.normalizer (V₀ : Set G)) (hk : k ∈ Subgroup.centralizer (V₀ : Set G)) :
-    g * k * g⁻¹ ∈ Subgroup.centralizer (V₀ : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hk ⊢
-  intro v hv
-  have hw : g⁻¹ * v * g⁻¹⁻¹ ∈ V₀ := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) v).mp hv
-  have := hk _ hw
-  calc v * (g * k * g⁻¹) = g * ((g⁻¹ * v * g⁻¹⁻¹) * k) * g⁻¹ := by group
-    _ = g * (k * (g⁻¹ * v * g⁻¹⁻¹)) * g⁻¹ := by rw [this]
-    _ = g * k * g⁻¹ * v := by group
-
 theorem noP_thompsonJ (hq : q.Prime) :
     ∀ N : Subgroup G, N ≤ thompsonJ q U → (N.subgroupOf (thompsonJ q U)).Normal →
       (∀ n ∈ N, ∃ k : ℕ, n ^ (q ^ k) ∈ Subgroup.centralizer (Vq q U : Set G)) →
@@ -200,7 +202,7 @@ theorem noP_thompsonJ (hq : q.Prime) :
       (thompsonJ q U)).Normal := by
     refine ⟨fun k hk g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hk ⊢
-    exact ⟨thm_conj_mem_centralizer (normalizes_Vq (Subgroup.le_normalizer (hJU g.2))) hk.1,
+    exact ⟨conj_mem_centralizer_of_mem_normalizer (normalizes_Vq (Subgroup.le_normalizer (hJU g.2))) hk.1,
       (g * k * g⁻¹).2⟩
   have hcomm : ∀ S : Subgroup G, IsSylowOf q S U → ∀ z ∈ omegaCenter q S, z * n = n * z := by
     intro S hS z hz
@@ -246,41 +248,6 @@ private theorem thm_isElemAb_iff {E : Subgroup G} :
                 fun x => Subtype.ext (h.2 x x.2) },
    fun h => ⟨h.toIsMulCommutative, fun x hx => CFSG.elemPow_eq_one_of_isElementaryAbelian x hx⟩⟩
 
-omit [Finite G] in
-private theorem thm_card_sup_mul_card_inf (L R : Subgroup G)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup G) * Nat.card (L ⊓ R : Subgroup G) =
-      Nat.card L * Nat.card R := by
-  let μ : L × R →* G := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : G) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : G), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : G)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]
-  exact this
-
 private theorem thm_qOneAmb_of_max {U V₀ E : Subgroup G} (hV : IsElemAb q V₀) (hVU : V₀ ≤ U)
     (hEU : E ≤ U) (hEa : IsElemAb q E)
     (hmax : ∀ E' : Subgroup G, E' ≤ U → IsElemAb q E' → Nat.card E' ≤ Nat.card E) :
@@ -307,7 +274,7 @@ private theorem thm_qOneAmb_of_max {U V₀ E : Subgroup G} (hV : IsElemAb q V₀
   calc Nat.card B * Nat.card ↥(V₀ ⊓ Subgroup.centralizer (B : Set G))
       = Nat.card (B ⊔ (V₀ ⊓ Subgroup.centralizer (B : Set G)) : Subgroup G) *
         Nat.card (B ⊓ (V₀ ⊓ Subgroup.centralizer (B : Set G)) : Subgroup G) :=
-        (thm_card_sup_mul_card_inf _ _ hcomm).symm
+        (jm_card_sup_mul_card_inf _ _ hcomm).symm
     _ ≤ Nat.card E * Nat.card ↥(V₀ ⊓ Subgroup.centralizer (E : Set G)) := Nat.mul_le_mul h1 h2
 
 theorem gen_thompsonJ (hV : IsElemAb q (Vq q U)) :
@@ -337,16 +304,6 @@ private theorem thm_frattini (hq : q.Prime) {Y R U : Subgroup G} (hYU : Y ≤ U)
     ← MonoidHom.range_eq_map, Subgroup.range_subtype, inf_eq_left.mpr hYU, inf_comm] at h2
   exact h2
 
-omit [Finite G] in
-private theorem thm_mem_normalizer_centralizer {V₀ : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (V₀ : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (V₀ : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => thm_conj_mem_centralizer hg hx, fun hx => ?_⟩
-  have := thm_conj_mem_centralizer (inv_mem hg) hx
-  simpa [mul_assoc] using this
-
 theorem factorizable_of_le (hq : q.Prime) {T : Subgroup G} (hT : IsSylowOf q T U)
     (hJ : thompsonJ q U ≤ Subgroup.centralizer (Vq q U : Set G)) :
     (U ⊓ Subgroup.normalizer (thompsonJ q T : Set G)) ⊔
@@ -360,7 +317,7 @@ theorem factorizable_of_le (hq : q.Prime) {T : Subgroup G} (hT : IsSylowOf q T U
     intro x
     have h1 := Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hg) x
     have h2 := Subgroup.mem_normalizer_iff.mp
-      (thm_mem_normalizer_centralizer (normalizes_Vq (q := q) (Subgroup.le_normalizer hg))) x
+      (mem_normalizer_centralizer_of_mem (normalizes_Vq (q := q) (Subgroup.le_normalizer hg))) x
     rw [Subgroup.mem_inf, Subgroup.mem_inf, h1, h2]
   have hR : IsSylowOf q (T ⊓ Subgroup.centralizer (Vq q U : Set G))
       (U ⊓ Subgroup.centralizer (Vq q U : Set G)) := by

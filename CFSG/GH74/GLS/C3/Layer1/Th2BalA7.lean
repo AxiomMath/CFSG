@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalL2Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,44 +11,6 @@ open Equiv Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.GLS.IVK.Proof
   CFSG.ClassicalInvolution.Balance
 
 section Perm5
-
-theorem eq_bot_of_normal_odd_perm5 (W : Subgroup (Perm (Fin 5))) [W.Normal]
-    (hW : Odd (Nat.card W)) : W = ⊥ := by
-  have hle : W ≤ alternatingGroup (Fin 5) := by
-    intro w hw
-    rw [Equiv.Perm.mem_alternatingGroup]
-    have h1 : orderOf w ∣ Nat.card W := Subgroup.orderOf_dvd_natCard W hw
-    have hodd : Odd (orderOf w) := Odd.of_dvd_nat hW h1
-    have h2 : orderOf (Equiv.Perm.sign w) ∣ orderOf w := orderOf_map_dvd Equiv.Perm.sign w
-    have h3 : orderOf (Equiv.Perm.sign w) ∣ 2 := orderOf_dvd_of_pow_eq_one (Int.units_pow_two _)
-    have h4 : orderOf (Equiv.Perm.sign w) = 1 := by
-      rcases (Nat.dvd_prime Nat.prime_two).1 h3 with h | h
-      · exact h
-      · rw [h] at h2
-        exact absurd (Odd.of_dvd_nat hodd h2) (by decide)
-    exact orderOf_eq_one_iff.1 h4
-  have hn : (W.subgroupOf (alternatingGroup (Fin 5))).Normal := Subgroup.Normal.subgroupOf inferInstance _
-  have hs : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases hs.eq_bot_or_eq_top_of_normal (W.subgroupOf (alternatingGroup (Fin 5))) with h | h
-  · rw [Subgroup.eq_bot_iff_forall]
-    intro w hw
-    have : (⟨w, hle hw⟩ : alternatingGroup (Fin 5)) ∈ W.subgroupOf (alternatingGroup (Fin 5)) := hw
-    rw [h, Subgroup.mem_bot] at this
-    exact congrArg Subtype.val this
-  · exfalso
-    have hA : alternatingGroup (Fin 5) ≤ W := by
-      intro a ha
-      have : (⟨a, ha⟩ : alternatingGroup (Fin 5)) ∈ W.subgroupOf (alternatingGroup (Fin 5)) := by
-        rw [h]
-        exact Subgroup.mem_top _
-      exact this
-    have hdvd : Nat.card (alternatingGroup (Fin 5)) ∣ Nat.card W := Subgroup.card_dvd_of_le hA
-    have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-      rw [nat_card_alternatingGroup, Nat.card_fin]
-      decide
-    rw [h60] at hdvd
-    obtain ⟨k, hk⟩ := hW
-    omega
 
 end Perm5
 
@@ -155,7 +118,7 @@ theorem eq_bot_of_normal_odd_of_equiv_perm5 {C : Type*} [Group C] (ρ : C ≃* P
   have hodd : Odd (Nat.card ↥(W.map ρ.toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective ρ.injective]
     exact hW
-  have := eq_bot_of_normal_odd_perm5 _ hodd
+  have := eq_bot_of_normal_odd_perm_five _ hodd
   exact (Subgroup.map_eq_bot_iff_of_injective _ ρ.injective).1 this
 
 omit [Finite K] in

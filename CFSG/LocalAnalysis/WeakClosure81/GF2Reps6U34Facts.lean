@@ -19,6 +19,8 @@ import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.GH74.GLS.Classes
 import CFSG.GH74.Statements
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryRank
 
 public section
 
@@ -83,7 +85,7 @@ private theorem centralizer_autFixed {Y : Type} [Group Y] {e : ℕ}
     (hout : ¬ ∃ g : Y, ∀ x : Y, β x = g * x * g⁻¹) :
     ∀ b ∈ B, (∀ y ∈ autFixed β, b y = y) → b = 1 ∨ b = β := by
   intro b hb hfix
-  have hcomm : b * β = β * b := CFSG.commute_of_sq_eq_one (by rw [pow_two]; exact hB2 b hb)
+  have hcomm : b * β = β * b := mul_comm_of_sq (by rw [pow_two]; exact hB2 b hb)
     (by rw [pow_two]; exact hβ2) (by rw [pow_two]; exact hB2 (b * β) (B.mul_mem hb hβB))
   exact hBen.centralizer_unitary β hβ2 hout b hcomm hfix
 

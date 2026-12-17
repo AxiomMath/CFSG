@@ -49,7 +49,7 @@ theorem exists_conj_sylow_five
       IsPGroup.toSylow_coe, card_P5_eq_125 hbH hb5]
   have hidx : ((PF.map (M.F1 ⊔ M.F2).subtype).subgroupOf (R : Subgroup G)).index = 5 := by
     have h := Subgroup.card_mul_index ((PF.map (M.F1 ⊔ M.F2).subtype).subgroupOf (R : Subgroup G))
-    rw [card_subgroupOf_of_le hPR, hPcard, hRcard] at h
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hPR, hPcard, hRcard] at h
     omega
   have hN : ((PF.map (M.F1 ⊔ M.F2).subtype).subgroupOf (R : Subgroup G)).Normal :=
     Subgroup.normal_of_index_eq_minFac_card (by rw [hidx, hRcard]; norm_num)
@@ -149,7 +149,7 @@ theorem isRudvalisRank3
     intro hle
     apply hgF
     have hN : g⁻¹ ∈ Subgroup.normalizer ((M.F1 ⊔ M.F2 : Subgroup G) : Set G) :=
-      mem_normalizer_of_conj_mem fun x hx => by
+      A4.mem_normalizer_of_conj_mem fun x hx => by
         have := hle hx
         rw [hγstab, Subgroup.mem_map_equiv, MulAut.conj_symm_apply] at this
         rwa [inv_inv]
@@ -168,7 +168,7 @@ theorem isRudvalisRank3
       rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, card_Fd]
     have heq := eq_Fd_of_le φ hle' hcard
     have hN : g⁻¹ ∈ Subgroup.normalizer (Fd φ : Set G) :=
-      mem_normalizer_of_conj_mem fun x hx => by
+      A4.mem_normalizer_of_conj_mem fun x hx => by
         have : g⁻¹ * x * g⁻¹⁻¹ ∈ (Fd φ).map (MulAut.conj g⁻¹).toMonoidHom :=
           ⟨x, hx, by rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩
         rwa [heq] at this

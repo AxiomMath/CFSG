@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Fi22
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -126,10 +127,10 @@ theorem fi22Cfg_of_component
         _ = g * (h * z) * z⁻¹ * g⁻¹ := by rw [hzc h]
         _ = g * h * g⁻¹ := by group
     have F3 : IsSubnormal (J.subgroupOf K) C₀ :=
-      isSubnormal_comap' K.subtype hJ.2.1
+      IsSubnormal.comap K.subtype hJ.2.1
     have hsn : IsSubnormal (J.subgroupOf K) Ĉ :=
-      isSubnormal_trans' F3 (IsSubnormal.step F1 F2 (IsSubnormal.refl Ĉ))
-    have hsn2 := isSubnormal_map' π hsn
+      LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' F3 (IsSubnormal.step F1 F2 (IsSubnormal.refl Ĉ))
+    have hsn2 := IsSubnormal.map π hsn
     rw [hĈ, Subgroup.map_comap_eq_self_of_surjective hπs] at hsn2
     let ψ' : ↥J →* ↥((J.subgroupOf K).map π) :=
       (π.subgroupMap (J.subgroupOf K)).comp (Subgroup.subgroupOfEquivOfLe hJK).symm.toMonoidHom

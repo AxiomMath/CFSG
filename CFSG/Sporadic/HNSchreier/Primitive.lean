@@ -1,13 +1,15 @@
 module
 
 public import CFSG.Sporadic.HNSchreier.SchreierData
-public import CFSG.Sporadic.HNSchreier.PrimCheck
 public import CFSG.Sporadic.HNSchreier.MergeExists
 public import CFSG.Perm.ChainSpec
 public import CFSG.Sporadic.Th.GroupTheory
 public import CFSG.Sporadic.HN.F5Simple
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Fin.VecNotation
+import Certificates.Kernel.SporSch.HN.ArrStrong
+import Certificates.Kernel.SporSch.HN.Prim2104
 
 public noncomputable section
 
@@ -41,9 +43,6 @@ theorem regsRep_prog : ∀ (prog : List (ℕ × ℕ × ℕ)) (arr : Array (Array
     have ht := hp (a, b, c) (List.mem_cons_self ..)
     exact regsRep_prog rest _ _ (fun t ht' => hp t (List.mem_cons_of_mem _ ht'))
       (regsRep_step h ht.1 ht.2.1 ht.2.2)
-
-theorem prog_bounds : ∀ t ∈ Data.subgroupProgram, t.1 < 11 ∧ t.2.1 < 11 ∧ t.2.2 < 11 := by
-  decide +kernel
 
 theorem initRegs_facts (n : ℕ) (a b : Array ℕ) :
     (initRegs n a b).size = 11 ∧ (initRegs n a b)[0]! = pid n ∧ (initRegs n a b)[1]! = a ∧
@@ -86,7 +85,7 @@ theorem hRegs_eq : hRegs = progRegs hnsData.n (initRegs hnsData.n
 
 theorem regs_rep : RegsRep hRegs permRegs := by
   rw [hRegs_eq]
-  exact regsRep_prog _ _ _ prog_bounds regsRep_init
+  exact regsRep_prog _ _ _ CertificateChecks.KernelSporSch.HNArrS.prog_lt regsRep_init
 
 abbrev hLetters : Array Table := #[toTable hRegs[1]!, toTable hRegs[2]!]
 
@@ -120,7 +119,7 @@ theorem prim_parts :
     (∀ j < 12, ∀ t < hTrees[j]!.pts.size,
       Data.subgroupOrbitReps.toArray[j]! ≤ ap hTrees[j]!.pts t) ∧
     divOK hnsData.n Data.subgroupOrbitSizes = true := by
-  have h := prim_cert
+  have h := CertificateChecks.KernelSporSch.HNPrim2104.primChecks_ok
   unfold primChecks subChecksH at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← hRegs_eq, ← hTrees_eq, ← hLabs_eq] at h
@@ -128,23 +127,23 @@ theorem prim_parts :
     hleast⟩, hdiv⟩⟩ := h
   refine ⟨hsz, fun i hi => ?_, hs1, hs2, h0, h1, hr12, hsizes, fun j hj => ?_, fun p hp => ?_,
     fun j hj k hk hjk => ?_, fun j hj t ht => ?_, hdiv⟩
-  · have := (allIn_eq_true.1 hlt) i (Nat.zero_le _) hi
+  · have := (KS.PK.mth_allIn_iff.1 hlt) i (Nat.zero_le _) hi
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this
-  · have := (allIn_eq_true.1 htrees) j (Nat.zero_le _) hj
+  · have := (KS.PK.mth_allIn_iff.1 htrees) j (Nat.zero_le _) hj
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this
-  · have := (allIn_eq_true.1 hlab) p (Nat.zero_le _) hp
+  · have := (KS.PK.mth_allIn_iff.1 hlab) p (Nat.zero_le _) hp
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 hdisj) j (Nat.zero_le _) hj)) k (Nat.zero_le _) hk
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hdisj) j (Nat.zero_le _) hj)) k (Nat.zero_le _) hk
     simp only [Bool.or_eq_true, beq_iff_eq, hjk, false_or, Bool.not_eq_true',
       Bool.and_eq_false_iff, decide_eq_false_iff_not, beq_eq_false_iff_ne] at this
     intro ⟨ha, hb⟩
     rcases this with h | h
     · exact h ha
     · exact h hb
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 hleast) j (Nat.zero_le _) hj)) t (Nat.zero_le _) ht
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hleast) j (Nat.zero_le _) hj)) t (Nat.zero_le _) ht
     simp only [decide_eq_true_eq] at this
     exact this
 
@@ -162,10 +161,6 @@ theorem rep_toTable {arr : Array ℕ} {g : Equiv.Perm X} (hg : PRep hnsData.n ar
     UInt32.toNat_ofNat', Nat.mod_eq_of_lt (lt_trans (getElem!_pos arr i hs ▸ hlt i hi) hn32),
     ← getElem!_pos arr i hs, hg ⟨i, hi⟩]
   rfl
-
-theorem getElem!_pair_zero {α : Type*} [Inhabited α] (x y : α) : #[x, y][0]! = x := rfl
-
-theorem getElem!_pair_one {α : Type*} [Inhabited α] (x y : α) : #[x, y][1]! = y := rfl
 
 theorem rep_h1 :
     Rep hnsData.n (toTable hRegs[1]!) (permRegs 1) := by
@@ -348,11 +343,7 @@ theorem ph_preprimitive :
     rw [hsum, Fintype.card_fin] at hdvd
     exact CFSG.Sporadic.F5.finset_of_divOK prim_parts.2.2.2.2.2.2.2.2.2.2.2.2 (by decide) S hS hdvd
 
-theorem range_pair {α : Type*} (x y : α) : Set.range ![x, y] = {x, y} := by
-  ext g
-  simp [eq_comm, or_comm]
-
-theorem range_a0_a1 : Set.range ![a0, a1] = {a0, a1} := range_pair a0 a1
+theorem range_a0_a1 : Set.range ![a0, a1] = {a0, a1} := range_two a0 a1
 
 theorem closure_range_a0_a1 : Subgroup.closure (Set.range ![a0, a1]) = PH := by
   rw [range_a0_a1]

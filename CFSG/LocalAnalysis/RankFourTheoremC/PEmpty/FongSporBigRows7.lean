@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigSecSound
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalTransport
-public import Certificates.Certificate40346
 public import CFSG.Sporadic.Bridge.J4Surj
+import Certificates.Kernel.MatCert.Glue
+public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigData6
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Blueprint CFSG.SectionRank
 
 theorem secW_J4_7 : SecW NativeSporadic.J4 7 :=
   SClaim.secW_of_check (spec2 112) NativeSporadic.J4Seed1 NativeSporadic.J4Seed2 j4_7_claims
-    Certificates.certificate40346
+    CertificateChecks.KernelMC.j4Sec
 
 theorem row_J4_7 :
     KFactSporLocalRow .J4 7 := by

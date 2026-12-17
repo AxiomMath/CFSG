@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KEXC.ReeModel
 public import CFSG.RankThree.PartOne.KEXC.Torsion
 public import CFSG.RankThree.PartOne.KEXC.Basic
 public import CFSG.RankThree.PartOne.KEXC.TorusParam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -123,7 +125,7 @@ theorem sector_no_plane (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     · rw [← map_mul, ← sq, hx2, map_one]
   have hEN : Eγ.map ψ ≤ Subgroup.normalizer ((Rγ.map ψ : Subgroup _) : Set _) := by
     rintro _ ⟨x, hx, rfl⟩
-    exact mem_normalizer_map ψ (hRγN hx)
+    exact map_mem_normalizer ψ (hRγN hx)
   have hEtw : Eγ.map ψ ≤ twistedFixed D.F n := by
     rintro _ ⟨x, hx, rfl⟩
     exact hψtw x

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS5Defs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS5DoddW
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -9,35 +11,8 @@ namespace CFSG.StandardType
 
 open Module
 
-private lemma ggQ2sd_D_self {m : ℕ} (i : Fin m) : CartanMatrix.D m i i = 2 := by
-  simp [CartanMatrix.D]
-
-private lemma ggQ2sd_D_offdiag {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
-    CartanMatrix.D m i j = -1 ∨ CartanMatrix.D m i j = 0 := by
-  rw [CartanMatrix.D, Matrix.of_apply]
-  simp only [hij, ite_false]
-  split_ifs <;> omega
-
-private def ggQ2sd_nbr {m : ℕ} (i j : Fin m) : Prop := i ≠ j ∧ CartanMatrix.D m i j ≠ 0
-
-private lemma ggQ2sd_int_eq_of_cast {a b : ℤ} (ha : a = -1 ∨ a = 0) (hb : b = -1 ∨ b = 0)
-    (h : (a : ZMod 3) = (b : ZMod 3)) : a = b := by
-  rcases ha with h1 | h1 <;> rcases hb with h2 | h2 <;>
-    rw [h1, h2] at h ⊢ <;> simp_all
-
-private lemma ggQ2sd_nbr_iff {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
-    CartanMatrix.D m i j ≠ 0 ↔
-      (i.val + 1 = j.val ∧ j.val + 2 < m) ∨
-      (j.val + 1 = i.val ∧ i.val + 2 < m) ∨
-      (i.val + 3 = m ∧ (j.val + 2 = m ∨ j.val + 1 = m)) ∨
-      (j.val + 3 = m ∧ (i.val + 2 = m ∨ i.val + 1 = m)) := by
-  rw [CartanMatrix.D, Matrix.of_apply]
-  simp only [hij, ite_false]
-  constructor
-  · intro h
-    split_ifs at h with h1 h2 h3 h4 <;> omega
-  · intro h
-    rcases h with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ <;> omega
+private def ggQ2sd_nbr {m : ℕ} (i j : Fin m) : Prop := i ≠ j ∧ (CartanMatrix.D m).submatrix Fin.rev
+    Fin.rev i j ≠ 0
 
 private lemma ggQ2sd_nbr_iff' {m : ℕ} {i j : Fin m} :
     ggQ2sd_nbr i j ↔
@@ -48,11 +23,11 @@ private lemma ggQ2sd_nbr_iff' {m : ℕ} {i j : Fin m} :
   unfold ggQ2sd_nbr
   constructor
   · rintro ⟨hij, h⟩
-    exact (ggQ2sd_nbr_iff hij).mp h
+    exact (ggQ2gd_nbr_iff hij).mp h
   · intro h
     have hne : i ≠ j := by
       rcases h with ⟨a, _⟩ | ⟨a, _⟩ | ⟨a, _⟩ | ⟨a, _⟩ <;> rintro rfl <;> omega
-    exact ⟨hne, (ggQ2sd_nbr_iff hne).mpr h⟩
+    exact ⟨hne, (ggQ2gd_nbr_iff hne).mpr h⟩
 
 private lemma ggQ2sd_nbr_symm {m : ℕ} {i j : Fin m} (h : ggQ2sd_nbr i j) :
     ggQ2sd_nbr j i := by
@@ -142,7 +117,8 @@ private lemma ggQ2sd_nbr_leaf1 {m : ℕ} (hm : 5 ≤ m) {j : Fin m}
   · exact Fin.ext (by simp only; omega)
 
 theorem ggQ2s5_of_Dodd (D : GGQ2Lin 3) {m : ℕ} (hm : 5 ≤ m) (hodd : Odd m)
-    (f : Fin m ≃ {k // k ≠ D.a}) (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i j)
+    (f : Fin m ≃ {k // k ≠ D.a})
+        (hf : ∀ i j, D.cartan (f i) (f j) = (CartanMatrix.D m).submatrix Fin.rev Fin.rev i j)
     {π : {k // k ≠ D.a} ≃ {k // k ≠ D.a}} {μ : {k // k ≠ D.a} → ZMod 3}
     (h : D.ScaledAut D.a π μ) : D.ScalarModW D.a π μ := by
   classical
@@ -152,8 +128,8 @@ theorem ggQ2s5_of_Dodd (D : GGQ2Lin 3) {m : ℕ} (hm : 5 ≤ m) (hodd : Odd m)
   have hπ' : ∀ i, f (π' i) = π (f i) := by
     intro i
     simp only [π', Equiv.trans_apply, Equiv.apply_symm_apply]
-  have hrel : ∀ i j, μ' i * (CartanMatrix.D m i j : ZMod 3) =
-      μ' j * (CartanMatrix.D m (π' i) (π' j) : ZMod 3) := by
+  have hrel : ∀ i j, μ' i * ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod 3) =
+      μ' j * ((CartanMatrix.D m).submatrix Fin.rev Fin.rev (π' i) (π' j) : ZMod 3) := by
     intro i j
     have hh := h.2 (f i) (f j)
     rw [hf i j, ← hπ' i, ← hπ' j, hf (π' i) (π' j)] at hh
@@ -161,8 +137,8 @@ theorem ggQ2s5_of_Dodd (D : GGQ2Lin 3) {m : ℕ} (hm : 5 ≤ m) (hodd : Odd m)
   have hneg : (-1 : ZMod 3) ≠ 0 := by decide
   have hedge : ∀ {i j : Fin m}, ggQ2sd_nbr i j → μ' i = μ' j := by
     intro i j hij
-    have hCij : (CartanMatrix.D m i j : ZMod 3) = -1 := by
-      rcases ggQ2sd_D_offdiag hij.1 with h | h
+    have hCij : ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod 3) = -1 := by
+      rcases ggQ2g_D_offdiag hij.1 with h | h
       · rw [h]; decide
       · exact absurd h hij.2
     have hπn : ggQ2sd_nbr (π' i) (π' j) := by
@@ -172,8 +148,8 @@ theorem ggQ2s5_of_Dodd (D : GGQ2Lin 3) {m : ℕ} (hm : 5 ≤ m) (hodd : Odd m)
       rw [hCij, hzero] at hh
       simp only [Int.cast_zero, mul_zero] at hh
       exact (mul_ne_zero (hμ' i) hneg) hh
-    have hCπ : (CartanMatrix.D m (π' i) (π' j) : ZMod 3) = -1 := by
-      rcases ggQ2sd_D_offdiag hπn.1 with h | h
+    have hCπ : ((CartanMatrix.D m).submatrix Fin.rev Fin.rev (π' i) (π' j) : ZMod 3) = -1 := by
+      rcases ggQ2g_D_offdiag hπn.1 with h | h
       · rw [h]; decide
       · exact absurd h hπn.2
     have hh := hrel i j
@@ -208,16 +184,18 @@ theorem ggQ2s5_of_Dodd (D : GGQ2Lin 3) {m : ℕ} (hm : 5 ≤ m) (hodd : Odd m)
       · have hi' : i = ⟨m - 1, by omega⟩ := Fin.ext (by simp only; omega)
         rw [hi']
         exact (hedge (ggQ2sd_nbr_symm (ggQ2sd_nbr_fork1 hm))).trans h0
-  have hCeq : ∀ i j, CartanMatrix.D m (π' i) (π' j) = CartanMatrix.D m i j := by
+  have hCeq : ∀ i j, (CartanMatrix.D m).submatrix Fin.rev Fin.rev (π' i) (π' j) =
+      (CartanMatrix.D m).submatrix Fin.rev Fin.rev i j := by
     intro i j
     by_cases hij : i = j
-    · subst hij; rw [ggQ2sd_D_self, ggQ2sd_D_self]
+    · subst hij; rw [ggQ2gs_D_self, ggQ2gs_D_self]
     · have hπij : π' i ≠ π' j := fun h => hij (π'.injective h)
       have hh := hrel i j
       rw [hconst i, hconst j] at hh
-      have hZ : (CartanMatrix.D m (π' i) (π' j) : ZMod 3) = (CartanMatrix.D m i j : ZMod 3) :=
+      have hZ : ((CartanMatrix.D m).submatrix Fin.rev Fin.rev (π' i) (π' j) : ZMod 3) =
+          ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod 3) :=
         (mul_left_cancel₀ (hμ' ⟨0, by omega⟩) hh).symm
-      exact ggQ2sd_int_eq_of_cast (ggQ2sd_D_offdiag hπij) (ggQ2sd_D_offdiag hij) hZ
+      exact ggQ2gs_int_eq_of_cast (ggQ2g_D_offdiag hπij) (ggQ2g_D_offdiag hij) hZ
   have hπnbr : ∀ i j, ggQ2sd_nbr (π' i) (π' j) ↔ ggQ2sd_nbr i j := by
     intro i j
     constructor

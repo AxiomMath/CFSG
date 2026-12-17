@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res12ProofFrame
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res11ProofBMemY
+import CFSG.CGT.Timmesfeld75.CentralQuotient
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem shift_Y {Y : Subgroup G} (hY : Item812Res4.IsYQuot Y)
   have ht'P : t' ∈ P.subgroupOf Y := mem_subgroupOf.mpr htP
   have hE3 : ∀ x ∈ E, x ^ 3 = 1 := hE.2
   have hEbar : CFSG.Assembly.IsElemAbelian 3 (imageModTheta Y E) :=
-    Item812Res11.isElemAbelian_map' (Item812Res4.isElemAbelian_subgroupOf Y hE) π
+    CGT.Timmesfeld75.isElemAbelian_map_of_hom (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_subgroupOf Y hE) π
   have hE27' : Nat.card (imageModTheta Y E) = 27 := by
     rw [Item812Res11.card_imageModTheta_of_pow hEY hE3, hE27]
   have htE' : π t' ∉ imageModTheta Y E := by
@@ -72,8 +74,8 @@ theorem shift_Y {Y : Subgroup G} (hY : Item812Res4.IsYQuot Y)
 theorem factorization_card_Y {Y : Subgroup G} (hY : Item812Res4.IsYQuot Y) :
     (Nat.card Y).factorization 3 = 4 := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 Y),
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd (Item812Res4.not_dvd_card_core Y), add_zero]
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+    Nat.factorization_eq_zero_of_not_dvd (KFacts.not_three_dvd_card_aschbacherSolvableCore Y), add_zero]
   rcases Item812Res4.card_of_isYGroup hY with h | h <;> rw [h]
   · rw [show (181440 : ℕ) = 3 ^ 4 * 2240 by norm_num,
       Sec4.Item434AltPerm.factorization_three_pow_mul 4 (by norm_num)]

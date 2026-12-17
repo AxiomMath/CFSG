@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourKernelStructure
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -193,12 +195,12 @@ theorem stem_quotient_core {G : Type*} [Group G] {a b c : G}
   have hec' : e * c = c * e := commutatorElement_eq_one_iff_mul_comm.mp hec
   have hde' : d * e = e * d := commutatorElement_eq_one_iff_mul_comm.mp hde
   have hd2 : d * d = 1 := by
-    have h := commutatorElement_mul_left_eq a a b
+    have h := commutatorElement_mul_left_eq_conj_mul a a b
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp ha b).symm, ← hddef,
       ← hda', mul_inv_cancel_right] at h
     exact h.symm
   have he2 : e * e = 1 := by
-    have h := commutatorElement_mul_right_eq b c c
+    have h := commutatorElement_mul_right' b c c
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hc b), ← hedef,
       ← hec', mul_inv_cancel_right] at h
     exact h.symm
@@ -292,8 +294,8 @@ theorem stem_quotient_core {G : Type*} [Group G] {a b c : G}
     have hbc : b * c * b⁻¹ = e * c := by
       rw [hedef, commutatorElement_def]
       group
-    rw [hfdef, LinearFieldFourKernel.conj_commutatorElement, hbd, hbc,
-      commutatorElement_mul_right_eq, commutatorElement_eq_one_iff_mul_comm.mpr hde', one_mul,
+    rw [hfdef, conj_commutatorElement_eq, hbd, hbc,
+      commutatorElement_mul_right', commutatorElement_eq_one_iff_mul_comm.mpr hde', one_mul,
       ← hfdef, hfe, mul_inv_cancel_right]
   set N := Subgroup.closure {d, e, f} with hNdef
   have hdN : d ∈ N := subset_closure (Set.mem_insert _ _)
@@ -483,7 +485,7 @@ theorem stem_kernel_bound {T : Type*} [Group T] [Finite T] (ρ : T →* U4)
             rw [mul_inv_cancel_left, mul_inv_cancel_left]
         _ = ⁅g₀, h₀⁆ := by
             rw [CentralExtensions.commutator_mul_center_left _ _ _ (hCc _ hg),
-              CentralExtensions.commutator_mul_center_right _ _ _ (hCc _ hh)]
+              commutatorElement_mul_of_mem_center _ _ _ (hCc _ hh)]
     rw [e1, commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hg₀ hh₀) (inv_mem hg₀)) (inv_mem hh₀)
   have hgen : T₀ = ⊤ := by
@@ -520,29 +522,29 @@ theorem stem_kernel_bound {T : Type*} [Group T] [Finite T] (ρ : T →* U4)
   have hvc := hCc _ hρv
   have hhc := hCc _ hρh
   have hq2 : ⁅x, z⁆ ^ 2 = 1 := by
-    have h := commutatorElement_mul_left_eq x x z
+    have h := commutatorElement_mul_left_eq_conj_mul x x z
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hxx z).symm,
-      LinearFieldFourKernel.conj_of_mem_center x hqc] at h
+      conj_eq_self_of_mem_center x hqc] at h
     rw [sq]
     exact h.symm
   have hu2 : ⁅D, x⁆ ^ 2 = 1 := by
-    have h := commutatorElement_mul_right_eq D x x
+    have h := commutatorElement_mul_right' D x x
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hxx D),
-      LinearFieldFourKernel.conj_of_mem_center x huc] at h
+      conj_eq_self_of_mem_center x huc] at h
     rw [sq]
     exact h.symm
   have hv2 : ⁅E, y⁆ ^ 2 = 1 := by
-    have h := commutatorElement_mul_right_eq E z z
+    have h := commutatorElement_mul_right' E z z
     have hv'c : ⁅E, z⁆ ∈ center T := hv'v ▸ hvc
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hzz E),
-      LinearFieldFourKernel.conj_of_mem_center z hv'c, hv'v] at h
+      conj_eq_self_of_mem_center z hv'c, hv'v] at h
     rw [sq]
     exact h.symm
   have hh2 : ⁅D, E⁆ ^ 2 = 1 := by
-    have h := commutatorElement_mul_left_eq D D E
+    have h := commutatorElement_mul_left_eq_conj_mul D D E
     have hDD : D * D ∈ center T := by rw [← sq, ← hsqD.1]; exact huc
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hDD E).symm,
-      LinearFieldFourKernel.conj_of_mem_center D hhc] at h
+      conj_eq_self_of_mem_center D hhc] at h
     rw [sq]
     exact h.symm
   set G₀ := Subgroup.closure {⁅x, z⁆, ⁅D, x⁆, ⁅E, y⁆, ⁅D, E⁆} with hG₀def

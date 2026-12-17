@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutGen
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -42,7 +43,7 @@ theorem card_le_27_of_mulAut_unitaryPSU [Finite K] (h3 : (3 : K) ≠ 0) (hq : 2 
     isCyclic_of_surjective (psuField h).rangeRestrict (psuField h).rangeRestrict_surjective
   have hCN : C ≤ Subgroup.normalizer (N : Set (MulAut (unitaryPSU h 3))) := by
     rintro _ ⟨σ, rfl⟩
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨A, rfl⟩ := hx
     exact ⟨_, (psuField_mul_psuConj_mul_inv σ A).symm⟩
   have hBNC : ∀ b ∈ B, ∃ n ∈ N, ∃ c ∈ C, b = n * c := by
@@ -120,7 +121,7 @@ theorem rankAutSU3_holds : ∀ (p f : ℕ) [Fact p.Prime] (K : Type) [Field K] [
   have := card_le_27_of_mulAut_unitaryPSU (h := hU) h3 hq
     ((B.map (centerDescend (unitarySU p f K 3))).map
       (MulAut.congr (suCenterEquiv hU hq)).toMonoidHom)
-    (isElemAbelian_map _ (isElemAbelian_map _ hB))
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hB))
   rwa [Subgroup.card_map_of_injective (MulAut.congr (suCenterEquiv hU hq)).injective,
     Subgroup.card_map_of_injective hinj] at this
 

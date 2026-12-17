@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFin
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,13 +33,8 @@ theorem stabilizer_zero_eq_titsH :
   rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf, ← titsDStab_zero, mem_titsDStab]
   exact ⟨fun h => ⟨g.2, h⟩, fun h => h.2⟩
 
-theorem isCoatom_titsH : IsCoatom (titsH.subgroupOf titsD) := by
-  have : MulAction.IsPreprimitive titsD (Fin 1755) := CERT_Tits_derived_primitive
-  rw [← stabilizer_zero_eq_titsH]
-  exact MulAction.IsPreprimitive.isCoatom_stabilizer_of_isPreprimitive (G := titsD) (0 : Fin 1755)
-
 theorem card_titsH_subgroupOf : Nat.card (titsH.subgroupOf titsD) = 10240 := by
-  rw [card_subgroupOf_eq titsH_le_titsD]
+  rw [natCard_subgroupOf titsH_le_titsD]
   exact titsQH_facts.2.2.2
 
 theorem normalizer_oTwoUpper_titsH :
@@ -52,7 +48,7 @@ theorem normalizer_oTwoUpper_titsH :
   rcases eq_or_lt_of_le hHN with h | h
   · exact h.symm
   · exfalso
-    have hNtop : Subgroup.normalizer (K : Set titsD) = ⊤ := isCoatom_titsH.2 _ h
+    have hNtop : Subgroup.normalizer (K : Set titsD) = ⊤ := CFSG.Sporadic.Schreier.Tits.titsH_isCoatom.2 _ h
     have hKn : K.Normal := Subgroup.normalizer_eq_top_iff.mp hNtop
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K with hb | ht
     ·
@@ -107,14 +103,14 @@ theorem titsParabolicNormalizerFact_holds : TitsParabolicNormalizerFact := by
   have hS₀syl : IsSylowTwoOf S₀ ⊤ := by
     refine ⟨le_top, IsPGroup.of_card (n := 11) hS₀card, ?_⟩
     have h1 := (S₀.subgroupOf ⊤).card_mul_index
-    rw [card_subgroupOf_eq le_top, hS₀card, Subgroup.card_top, hYcard] at h1
+    rw [natCard_subgroupOf le_top, hS₀card, Subgroup.card_top, hYcard] at h1
     intro h2
     obtain ⟨m, hm⟩ := h2
     rw [hm] at h1
     omega
   have hrel : S₀.relIndex P = 5 := by
     have h1 := (S₀.subgroupOf P).card_mul_index
-    rw [card_subgroupOf_eq hS₀P, hS₀card, hP] at h1
+    rw [natCard_subgroupOf hS₀P, hS₀card, hP] at h1
     have h2 : (S₀.subgroupOf P).index = 5 := by
       have hpos : (2 : ℕ) ^ 11 ≠ 0 := by norm_num
       exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hpos) (by rw [h1])

@@ -71,11 +71,6 @@ theorem ggQTwoD_refl_conj {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     rw [hϑu, hconj]
   rw [hv]
 
-private theorem plq_e_dPermW {m : ℕ} (e : (ggCoxeterMatrixD m).Group ≃* dEven m)
-    (π : Equiv.Perm (Fin m)) :
-    ((e (dPermW e π) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) = dPerm m π := by
-  rw [dPermW, MulEquiv.apply_symm_apply]
-
 omit [Finite G] in
 theorem ggQTwoD_perm_conj {Bs : Subgroup G} {𝒦 : Finset (Subgroup G)} {L : Subgroup G} {m : ℕ}
     {ι : Type} (e' : Fin m ≃ ι)
@@ -95,7 +90,7 @@ theorem ggQTwoD_perm_conj {Bs : Subgroup G} {𝒦 : Finset (Subgroup G)} {L : Su
       DVec m ≃ₗ[ZMod 3] DVec m) =
       dPerm m π * dTau m (decide (i.val + 1 = m)) (OrthTorus.simpleLo i) (OrthTorus.simpleHi i) *
         (dPerm m π)⁻¹ := by
-    simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, plq_e_dPermW, hϑ i]
+    simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, plh_e_dPermW, hϑ i]
   rw [hϑw, dPerm_conj_dTau m π (decide (i.val + 1 = m)) (OrthTorus.simpleLo i)
     (OrthTorus.simpleHi i)]
 

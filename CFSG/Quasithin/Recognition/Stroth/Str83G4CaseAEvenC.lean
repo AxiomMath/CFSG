@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseAEvenB
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseAOmegaS
 import CFSG.GroupTheory.DedekindNormalizer
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseAA1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -180,7 +182,7 @@ theorem caseA_even_N0_eq_sup
   have hN0le : caseAEvenN0 b x ≤ caseAEvenXInf b x ⊔ caseAEvenN00 b x l := by
     have h2 : caseAEvenN0 b x ≤
         (caseAEvenXInf b x ⊔ CosetGeom.Qy l) ⊓ caseAEvenN0 b x := le_inf hsup le_rfl
-    rw [inf_comm, CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hXleN0
+    rw [inf_comm, inf_sup_eq_sup_inf_of_le hXleN0
       (evenca_XInf_le_normalizer_Qy hfr hx hbe hb hl)] at h2
     exact h2
   exact le_antisymm hN0le (sup_le hXleN0 inf_le_left)
@@ -505,7 +507,7 @@ theorem caseA_even_Z_le_N
     {x : GPath (f112Amalgam L1 L2 S).graphHat b} (hx : caseACritPath L1 L2 S b x) (hbe : Even b)
     (hb : 5 ≤ b) {l : f112Gamma L1 L2 S} (hl : l ∈ CosetGeom.nbrs (x 0)) (hl1 : l ≠ x 1) :
     caseAZ l ≤ caseAN (x (b - 1)) := by
-  obtain ⟨u, hu, huQ⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨u, hu, huQ⟩ := not_le_iff_exists_mem_notMem.mp
     (caseA_even_not_X_le_Qy_pred hfr hx hbe hb hl hl1)
   have hcomm := caseA_even_commutator_N00_eq hfr hA hx hbe hb hl hl1 hu huQ
   rw [← hcomm]

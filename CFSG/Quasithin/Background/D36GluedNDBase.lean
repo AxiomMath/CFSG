@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D36GluedL27
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +33,7 @@ variable {X A L₀ : Subgroup (MulAut Y)} {U U' : Subgroup Y} (S : NDSetup X A L
 
 include S
 
-theorem perfect : commutator ↥L₀ = ⊤ := commutator_eq_top_of_simple S.simple S.nonab
+theorem perfect : commutator ↥L₀ = ⊤ := GH74.GLS.TwoThin.commutator_eq_top_of_simple S.simple S.nonab
 
 theorem elemAb : IsElemAb2 (A ⊓ stabSub U) := by
   obtain ⟨r, -, -, hAk, -⟩ := QhatStar_spec S.swap.mem

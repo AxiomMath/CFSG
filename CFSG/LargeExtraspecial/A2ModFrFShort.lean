@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.A2ModFrFLevi
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

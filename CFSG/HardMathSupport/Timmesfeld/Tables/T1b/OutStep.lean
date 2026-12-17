@@ -1,33 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
 
 open CFSG.Open CFSG.SectionRank
-
-theorem outStep_isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {E E' : Subgroup G}
-    (hE : IsElemAbelian p E) (h : E' ≤ E) : IsElemAbelian p E' := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hE.2 x (h hx)⟩
-  have := hE.1.is_comm.comm (⟨a, h a.2⟩ : E) ⟨b, h b.2⟩
-  have h' := congrArg Subtype.val this
-  exact Subtype.ext h'
-
-theorem exists_card_pow_of_isElemAbelian {G : Type*} [Group G] [Finite G] {E : Subgroup G}
-    (hE : IsElemAbelian 3 E) : ∃ j : ℕ, Nat.card E = 3 ^ j := by
-  have h3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hPG : IsPGroup 3 E := fun g => ⟨1, by
-    rw [pow_one]; exact Subtype.ext (hE.2 g g.2)⟩
-  exact (IsPGroup.iff_card (G := E)).1 hPG
-
-theorem card_pow_three_eq_one_le {R : Type*} [Group R] [Finite R] [IsCyclic R] :
-    Nat.card {r : R // r ^ 3 = 1} ≤ 3 := by
-  classical
-  have := Fintype.ofFinite R
-  have := IsCyclic.card_pow_eq_one_le (α := R) (n := 3) (by norm_num)
-  simpa [Nat.card_eq_fintype_card, Fintype.card_subtype] using this
 
 theorem card_le_three_of_elemAbelian_cyclic {R : Type*} [Group R] [Finite R] [IsCyclic R]
     (F : Subgroup R) (hF : IsElemAbelian 3 F) : Nat.card F ≤ 3 := by
@@ -51,7 +31,7 @@ theorem pRank_le_of_hom_ker {A C : Type*} [Group A] [Finite A] [Group C] (θ : A
     rw [this]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : E ⊓ θ.ker ≤ E)).toEquiv
   rw [hrange, hker] at hcard
-  have hE1 : IsElemAbelian 3 (E ⊓ θ.ker : Subgroup A) := outStep_isElemAbelian_of_le hE inf_le_left
+  have hE1 : IsElemAbelian 3 (E ⊓ θ.ker : Subgroup A) := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hE inf_le_left
   obtain ⟨j, hj⟩ := exists_card_pow_of_isElemAbelian hE1
   have hjle : j ≤ pRank 3 θ.ker := le_pRank (by norm_num) inf_le_right hE1 hj
   have h3 : Nat.card (E.map θ) ≤ 3 := hC _ (isElemAbelian_map hE θ)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPrimeSylowLift
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -13,22 +15,6 @@ open CFSG.Blueprint
 open CFSG.ShultStronglyClosedTI.ProperPairModel
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem dvd_of_forall_ordProj_dvd {n M : ℕ} (hn : n ≠ 0)
-    (h : ∀ p : ℕ, p.Prime → p ∣ n → p ^ n.factorization p ∣ M) : n ∣ M := by
-  rcases Nat.eq_zero_or_pos M with hM | hM
-  · rw [hM]
-    exact dvd_zero n
-  rw [← Nat.factorization_le_iff_dvd hn hM.ne']
-  intro p
-  by_cases hp : p.Prime ∧ p ∣ n
-  · exact (hp.1.pow_dvd_iff_le_factorization hM.ne').mp (h p hp.1 hp.2)
-  · have : n.factorization p = 0 := by
-      by_cases hpp : p.Prime
-      · exact Nat.factorization_eq_zero_of_not_dvd fun hd => hp ⟨hpp, hd⟩
-      · exact Nat.factorization_eq_zero_of_not_prime n hpp
-    rw [this]
-    exact Nat.zero_le _
 
 theorem minimalLocalFailure_suzuki_prime_sylow_order_congruence_of_conclusions
     {H : Subgroup G} {z : G} (h : MinimalInvolutionPointLocalFailure H z)
@@ -85,12 +71,12 @@ theorem minimalLocalFailure_suzuki_prime_sylow_order_congruence_of_conclusions
   have hRgcard : Nat.card Rg = Nat.card (R : Subgroup H) :=
     Subgroup.card_map_of_injective H.subtype_injective
   have hcardR : Nat.card Rg = r ^ (q ^ 2 - q + 1).factorization r := by
-    rw [hRgcard, R.card_eq_multiplicity, card_eq_relIndex_mul_card hBH, hHB]
+    rw [hRgcard, R.card_eq_multiplicity, asf_card_eq_relIndex_mul hBH, hHB]
     have hq0 : q ^ 3 ≠ 0 := pow_ne_zero 3 (by omega)
     have hN0 : q ^ 2 - q + 1 ≠ 0 := by omega
     have hB0 : Nat.card B ≠ 0 := Nat.card_pos.ne'
     rw [Nat.factorization_mul (mul_ne_zero hq0 hN0) hB0, Nat.factorization_mul hq0 hN0]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have hrq : (q ^ 3).factorization r = 0 := by
       refine Nat.factorization_eq_zero_of_not_dvd fun hd => hr2 ?_
       have h2 : r ∣ 2 := by

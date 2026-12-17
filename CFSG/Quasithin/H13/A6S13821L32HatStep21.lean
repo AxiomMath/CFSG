@@ -14,10 +14,6 @@ namespace L32HatStep
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem oTwoUpper_mono_gen {A B : Subgroup G} (h : A ≤ B) : oTwoUpper A ≤ oTwoUpper B :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
 theorem step21 {S : Setting4 G T L V}
     (h139 : Stmt13_3_9) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h1334 : Stmt13_3_4)
     (hS : S.Hyp138) (hhat : IsHatA6 L) {H K : Subgroup G} (hH : H ∈ S.Hz) (hK : K ∈ cComp H)
@@ -63,7 +59,7 @@ theorem X_le_solvRad {S : Setting4 G T L V}
   have P := S.plusData_X13820
   have hXH : S.X13820 ≤ H := P.le_L1.trans hL1'
   have hstep := step21 h139 h37 h38 h1334 hS hhat hH hK hKn hP
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hP' : IsPSL 3 2 1 (L32A.cStar K) := IsPSL.of_mulEquiv (L32A.C.cStarEquiv K).symm hP
   obtain ⟨π, hπ, hker, -⟩ := exists_pi_sl3 hK hKn hTsylH hP'
   have hHN : H ≤ Subgroup.normalizer ((pCoreOf 2 K : Subgroup G) : Set G) :=
@@ -96,7 +92,7 @@ theorem X_le_solvRad {S : Setting4 G T L V}
       exact h2.symm
     have hkn1 : π kn = 1 := by
       have : π kn ∈ (⊥ : Subgroup SL3.S) := by
-        rw [← L32HatSL3.center_S_eq_bot]
+        rw [← CFSG.Quasithin.H13.L32A.C.sl3_center_eq_bot]
         exact hcen
       exact Subgroup.mem_bot.mp this
     exact (hker kn).mp hkn1

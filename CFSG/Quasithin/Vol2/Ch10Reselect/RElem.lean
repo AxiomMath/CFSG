@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch10Reselect.ThreeSub
 public import CFSG.Quasithin.Vol2.Ch10Reselect.CardGL
 public import CFSG.Quasithin.Vol2.Ch10Reselect.ActML
 public import CFSG.Quasithin.Vol2.Ch10Reselect.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,18 +16,6 @@ open CFSG.Quasithin.Vol2.Ch10 CFSG.Quasithin.Vol2.Ch10.SecA
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {K : Type} [Field K]
-
-omit [Finite G] in
-private lemma conj_inv_mem_centralizer_aux {X : Subgroup G} {t z : G}
-    (ht : t ∈ Subgroup.normalizer (X : Set G)) (hz : z ∈ Subgroup.centralizer (X : Set G)) :
-    t⁻¹ * z * t ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hz ⊢
-  intro h hh
-  have hh' : t * h * t⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp ht h).mp hh
-  have hc := hz _ hh'
-  calc h * (t⁻¹ * z * t) = t⁻¹ * ((t * h * t⁻¹) * z) * t := by group
-    _ = t⁻¹ * (z * (t * h * t⁻¹)) * t := by rw [hc]
-    _ = t⁻¹ * z * t * h := by group
 
 omit [Finite G] in
 theorem commutator_mem_Z_of_rElement [Finite K] (M : RModel T L I K) {r : ℕ} [Fact r.Prime]
@@ -76,13 +65,13 @@ theorem mem_centralizer_of_trivial_on_U
       (Subgroup.mem_inf.mp (hU u hu)).2⟩
   have hU'C : ∀ u' ∈ CFSG.conjugate (fsuUL T L I) t, ⁅k, u'⁆ ∈ fsuCVM T L I := by
     intro u' hu'
-    have hw : t * u' * t⁻¹ ∈ fsuUL T L I := mem_conjugate_iff.mp hu'
+    have hw : t * u' * t⁻¹ ∈ fsuUL T L I := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hu'
     obtain ⟨hzU, hzC⟩ := Subgroup.mem_inf.mp (hUt _ hw)
     have key : ⁅k, u'⁆ = t⁻¹ * ⁅t * k * t⁻¹, t * u' * t⁻¹⁆ * t := by
       rw [commutatorElement_def, commutatorElement_def]
       group
     rw [key]
-    refine Subgroup.mem_inf.mpr ⟨?_, conj_inv_mem_centralizer_aux htM hzC⟩
+    refine Subgroup.mem_inf.mpr ⟨?_, z4o_conj_mem_centralizer htM hzC⟩
     have h1 := (Subgroup.mem_normalizer_iff.mp htA _).mp (fsuUL_le_fsuVM T L I hzU)
     rwa [inv_inv] at h1
   have hall := commutator_mem_of_sup_of_abelian (A := fsuVM T L I) (U := fsuUL T L I)

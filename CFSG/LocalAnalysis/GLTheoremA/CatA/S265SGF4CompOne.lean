@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SGF4A2A2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SGF4Comp
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.F4ThreeLangInner
 import CFSG.HardMathSupport.Dickson.Bal207.CompShape
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -37,13 +39,6 @@ private lemma model_setup_nat {F : Type} [Field F] [Finite F] {f : ℕ}
     norm_num at h2
   · rw [hF]; simpa using Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) hf
 
-private lemma mod_three_eq_one_of_dvd_sub_one {f : ℕ} (h3 : 3 ∣ 2 ^ f - 1) :
-    2 ^ f % 3 = 1 := by
-  obtain ⟨k, hk⟩ := h3
-  have hpos : 0 < 2 ^ f := pow_pos (by norm_num) f
-  have h2 : 2 ^ f = 3 * k + 1 := by omega
-  rw [h2, Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt (by norm_num : 1 < 3)]
-
 end Helpers
 
 
@@ -72,7 +67,7 @@ private lemma inner_quasisimple_of_class (S : LangSetup Tag.F4 L 3)
     rw [hi_orbit, hq, pow_one]
     calc 4 ≤ 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple
+  exact T263.DX.open_of_native
     (rationalComponent_quasisimple_inner_of_four_leT S
       CFSG.HardMathSupport.Timmesfeld.RootAut.rootAutIsWeyl_holds hT i hkind hQ)
 
@@ -148,10 +143,10 @@ private lemma model_of_le_component_F4_of_dvd_sub_one_setup {F : Type} [Field F]
   obtain ⟨S, a, ι, hSq, hT, hap, h1, hinj, hrange, hι, hconj⟩ :=
     Lemma27Ns.I1433.exists_langSetup_of_inner_untw_of_prime_eq (Or.inr (Or.inl rfl))
       Nat.prime_three hpK Nat.prime_three hpK (Or.inr h4) hmon hperf g hx3 hx1
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame S hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S hT hap h1
   have hE : rootDiagUnit Tag.F4 a ∈ S.E := by
     refine S.E_all (rootDiagUnit Tag.F4 a) ⟨hT, ?_⟩
-      (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap)
+      (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap)
     rw [← hι]
     change ι g ∈ S.Γ
     rw [← hrange]

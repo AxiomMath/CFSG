@@ -18,6 +18,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 import CFSG.LocalAnalysis.AGLEmbedding.Extremal
 import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models_2
 
 public section
 
@@ -224,16 +226,6 @@ theorem isLie42SmallTwo_cases {X : Type} [Group X] (h : IsLie42SmallTwo X) :
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inl <| IsSmallTwoCaseIV.u58 h58
   · exact Or.inr <| Or.inr <| Or.inr <| Or.inl <| IsSmallTwoCaseIV.f42 hF42
 
-theorem false_of_isQuasisimple_of_isSolvable_quotient {X : Type} [Group X] (hq : IsQuasisimple X)
-    (hs : Group.IsSolvable (X ⧸ Subgroup.center X)) : False := by
-  have : Group.IsPerfect X := hq.1
-  have : Group.IsPerfect (X ⧸ Subgroup.center X) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center X))
-      (QuotientGroup.mk'_surjective _)
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2.1
-  have : Nontrivial (X ⧸ Subgroup.center X) := IsSimpleGroup.toNontrivial
-  exact Group.IsPerfect.not_isSolvable (X ⧸ Subgroup.center X) hs
-
 theorem false_of_isQuasisimple_of_projSL_two_two {X : Type} [Group X] [Finite X]
     (hq : IsQuasisimple X) (e : X ⧸ Subgroup.center X ≃* projSL 2 (GaloisField 2 1)) : False := by
   have hcard : Nat.card (X ⧸ Subgroup.center X) = 6 := by
@@ -242,16 +234,10 @@ theorem false_of_isQuasisimple_of_projSL_two_two {X : Type} [Group X] [Finite X]
   exact false_of_isQuasisimple_of_isSolvable_quotient hq
     (CFSG.GroupTheory.groups_order_below_sixty_solvable (by rw [hcard]; norm_num))
 
-theorem false_of_isQuasisimple_of_projSU_three_two {X : Type} [Group X] (hq : IsQuasisimple X)
-    (e : X ⧸ Subgroup.center X ≃* projSU 3 2 1) : False := by
-  have := Sec13.isSolvable_projSU_two
-  exact false_of_isQuasisimple_of_isSolvable_quotient hq
-    (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
-
 theorem pRank_three_mulAut_projSL_two_four_le_one :
     CFSG.pRank 3 (MulAut (projSL 2 (GaloisField 2 2))) ≤ 1 := by
   obtain ⟨e⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (Or.inl KFacts.L34.card_galoisField_two_two)
+    (GaloisField 2 2) (Or.inl card_galoisField_two_two)
   let ψ : projSL 2 (GaloisField 2 2) ≃* alternatingGroup (Fin 5) :=
     (KFacts.L34.projSLEquivProjectiveSL 2 _).trans
       ((CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
@@ -320,7 +306,7 @@ theorem item434SmallTwo_of (hII : Item434OmegaMinusEight) (hIII : Item434SmallTw
   · obtain ⟨e⟩ := h
     exact (false_of_isQuasisimple_of_projSL_two_two hc.isQuasisimple e).elim
   · obtain ⟨e⟩ := h
-    exact (false_of_isQuasisimple_of_projSU_three_two hc.isQuasisimple e).elim
+    exact (Census.false_of_isQuasisimple_projSU_three_two hc.isQuasisimple e).elim
   · obtain ⟨e⟩ := h
     exact (hc.false_of_pRank_mulAut_le_one e pRank_three_mulAut_projSL_two_four_le_one).elim
   · obtain ⟨e⟩ := h

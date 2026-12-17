@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.SP.Local.SPLTabL2
 public import CFSG.GH74.GLS.SP.Local.SPLTabA7
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 public import CFSG.GH74.Uniqueness.SU.SU13TA1Invol
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -204,31 +206,6 @@ theorem card_fixedSubgroup_centerQuot_le [Finite K] (σ : MulAut K) :
 
 end CentralQuotient
 
-theorem not_isPerfect_sl2_of_card_three {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    ¬ Group.IsPerfect SL(2, F) := by
-  intro hperf
-  obtain ⟨e⟩ := CFSG.ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three hF
-  have hperf3 : Group.IsPerfect SL(2, ZMod 3) :=
-    Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  have hp : IsPGroup 2 CFSG.ClassicalInvolution.sl2ThreeQ :=
-    IsPGroup.of_card (n := 3) (by rw [CFSG.ClassicalInvolution.natCard_sl2ThreeQ]; norm_num)
-  have : Group.IsNilpotent CFSG.ClassicalInvolution.sl2ThreeQ := hp.isNilpotent
-  have := CFSG.ClassicalInvolution.sl2ThreeQ_normal
-  have hsolvQ : Group.IsSolvable (SL(2, ZMod 3) ⧸ CFSG.ClassicalInvolution.sl2ThreeQ) := by
-    have hc : Nat.card (SL(2, ZMod 3) ⧸ CFSG.ClassicalInvolution.sl2ThreeQ) = 3 := by
-      have := CFSG.ClassicalInvolution.sl2ThreeQ_index
-      rw [Subgroup.index] at this
-      exact this
-    have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-    have : IsCyclic (SL(2, ZMod 3) ⧸ CFSG.ClassicalInvolution.sl2ThreeQ) :=
-      isCyclic_of_prime_card hc
-    infer_instance
-  have hsolv : Group.IsSolvable SL(2, ZMod 3) :=
-    Group.isSolvable_of_subgroup_quotient CFSG.ClassicalInvolution.sl2ThreeQ
-  have : Nontrivial SL(2, ZMod 3) :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [CFSG.ClassicalInvolution.natCard_sl2Three]; norm_num)
-  exact Group.IsPerfect.not_isSolvable SL(2, ZMod 3) hsolv
-
 theorem exists_quotCenter_equiv_L2 {K : Type} [Group K] (hK : IsQuasisimple K)
     (h : HasSL2Model K Odd) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F), IVK.L2Field F ∧
@@ -262,22 +239,6 @@ theorem stableUniqueInvolution : StableUniqueInvolution := by
   exact not_atMostOneInvolution_of_isL2 hq h5 hA
     ((atMostOneInvolution_of_model hmodel).of_le hL.A_le)
 
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {G : Type*} [Group G] {a : G} (ha : a * a = 1)
-    {y : G} (hy : y ∈ zpowers a) : y = 1 ∨ y = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have h2 : a ^ (2 : ℤ) = 1 := by
-    rw [zpow_two]
-    exact ha
-  have hk : a ^ k = a ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h]
-    simp
-  · right
-    rw [hk, h]
-    simp
-
 theorem mem_sup_zpowers_cases {X : Type} [Group X] {z t : X} (hz : z * z = 1) (ht : t * t = 1)
     (hc : ∀ x : X, x * t = t * x) {x : X} (hx : x ∈ zpowers z ⊔ zpowers t) :
     x = 1 ∨ x = z ∨ x = t ∨ x = z * t := by
@@ -287,8 +248,8 @@ theorem mem_sup_zpowers_cases {X : Type} [Group X] {z t : X} (hz : z * z = 1) (h
     rw [hg, mul_inv_cancel_right]
     exact hn⟩
   obtain ⟨y, hy, w, hw, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz hy with rfl | rfl <;>
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht hw with rfl | rfl <;> simp
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz hy with rfl | rfl <;>
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht hw with rfl | rfl <;> simp
 
 theorem otherUniqueInvolution : OtherUniqueInvolution := by
   intro X _ _ z t A T₁ K hX hK htK hKq hmodel

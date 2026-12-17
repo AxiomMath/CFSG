@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.NQBlockControlledThompson
 public import CFSG.Quasithin.SteinbergBMPerfectAbelianCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,7 +17,7 @@ variable {G : Type} [Group G]
 
 theorem normalizer_le_normalizer_omegaOneCenterOf (p : ℕ) (Q : Subgroup G) :
     normalizer (Q : Set G) ≤ normalizer (omegaOneCenterOf p Q : Set G) := fun g hg =>
-  mem_normalizer_of_conj_mem (fun w hw => conj_mem_omegaOneCenterOf hg hw) fun w hw => by
+  mem_normalizer_of_both (fun w hw => conj_mem_omegaOneCenterOf hg hw) fun w hw => by
     have := conj_mem_omegaOneCenterOf (inv_mem hg) hw
     rwa [inv_inv] at this
 
@@ -68,7 +71,7 @@ theorem nested_core_centers {H R Y X : Subgroup G} (hH : QuasithinUnique.CharTwo
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left)
       rw [normal_subgroupOf_iff_le_normalizer inf_le_right]
       intro y hy
-      exact mem_normalizer_inf (hHQ (hYH hy)) (le_normalizer hy)
+      exact mem_normalizer_inf_of_mem (hHQ (hYH hy)) (le_normalizer hy)
     · refine le_inf ?_ (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)
       exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y).trans hYH)
@@ -87,7 +90,7 @@ theorem nested_core_centers {H R Y X : Subgroup G} (hH : QuasithinUnique.CharTwo
     exact hwc q ((hQY ▸ hq : q ∈ Q ⊓ Y) |> mem_inf.mp).1
   have hWH : W ≤ H := hWY.trans hYH
   have hHW : H ≤ normalizer (W : Set G) := fun h hh =>
-    mem_normalizer_commutator (hHUQ hh) (hYn hh)
+    mem_normalizer_commutator_of_mem (hHUQ hh) (hYn hh)
   have hWel : CFSG.IsElementaryAbelian 2 ↥W := isElementaryAbelian_of_le_omegaOneCenterOf
     (hWUQ.trans le_rfl)
   have hWW : ⁅W, Y⁆ = W := CFSG.Quasithin.SteinbergBM.perfect_abelian_action_commutator hYp

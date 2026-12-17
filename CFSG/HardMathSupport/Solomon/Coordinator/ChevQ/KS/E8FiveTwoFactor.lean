@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveTwoAct
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveTwoStmt
+import CFSG.Shared.LieType.Chevalley.GraphFixedF4GroupDescent
 
 public noncomputable section
 

@@ -131,7 +131,7 @@ theorem gap17_15_threeConj_of_orbit (D : Data G) {V₀ V L : Subgroup G} {r q : 
     SeventeenFourteen.b_le_two_of_R17_11 h17_11 hL1
   by_cases hV0 : V₀ = ⊥
   · have hUc : UniqueMax D.M (UC22.conjClosure D.M L) :=
-      uc22p22u_uniqueMax_mono D (TwelveTwentyThree.le_conjClosure D.M L)
+      uc22p22u_uniqueMax_mono D (InS3.Campbell340.le_conjClosure_self D.M L)
         (TwelveTwentyThree.conjClosure_le hC.memL.1.le) h17_7.1
     have h1 := twelve_twentyThree_one D hx h61 h126 h111 hC.hyp125 hV0
       hC.memL.1 hC.memL.2.2 hL1 hUc

@@ -3,10 +3,12 @@ module
 
 public import CFSG.RankThree.Native.Fi22UActionBase
 
-public import CFSG.RankThree.Native.Fi22UCheck
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPairOrbits
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Certificates.Kernel.Fi22U.UnitaryBound
+import Certificates.Kernel.Fi22U.C8126
+public import Certificates.Certificate8126
 
 public noncomputable section
 
@@ -17,66 +19,23 @@ open CFSG.Monster.B.Fischer CFSG.Fischer CFSG.Certificates CFSG.Certificates.Nat
   CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.LowTwoRank CFSG.LinearGroups Matrix
 open scoped Pointwise
 
-theorem fi22U_chainOK :
-    rawChainOK 693 ((fi22OuterStrong693 2).extract 0 fi22OuterUnitaryGenCount)
-      (fi22OuterStrong693 2) #[0, 1, 3, 9, 45]
-      (fi22WordsArr fi22OuterUnitaryGenCount 49 fi22OuterUnitaryDerivations) 4 = true :=
-  fi22U_check.1
-
-theorem fi22U_orbitSizes :
-    rawOrbitSizes 693 (fi22OuterStrong693 2) #[0, 1, 3, 9, 45] = [693, 512, 120, 36, 6] :=
-  fi22U_check.2.1
-
-theorem fi22U_points : ∀ k < 693, fi22UnitaryPoint k ≠ 0 ∧
-    fi22Herm (fi22UnitaryPoint k) (fi22UnitaryPoint k) = 0 ∧
-    fi22Normalize (fi22UnitaryPoint k) = fi22UnitaryPoint k :=
-  fi22U_check.2.2.1
-
-theorem fi22U_lex :
-    ∀ j < 693, ∀ k < 693, j < k → fi22LexLt (fi22UnitaryPoint j) (fi22UnitaryPoint k) :=
-  fi22U_check.2.2.2.1
-
-theorem fi22U_card_normIso : (Finset.univ.filter fun v : Fin 6 → F4 =>
-    v ≠ 0 ∧ fi22Herm v v = 0 ∧ fi22Normalize v = v).card = 693 :=
-  fi22U_check.2.2.2.2.1
-
-theorem fi22U_normalize_normalize (v : Fin 6 → F4) :
-    fi22Normalize (fi22Normalize v) = fi22Normalize v :=
-  fi22U_check.2.2.2.2.2.1 v
-
-theorem fi22U_normalize_smul (c : F4) (v : Fin 6 → F4) (hc : c ≠ 0) :
-    fi22Normalize (c • v) = fi22Normalize v :=
-  fi22U_check.2.2.2.2.2.2.1 c v hc
-
-theorem fi22U_V_iso :
-    ∀ k < 46, fi22Herm (fi22TransvectionVector k) (fi22TransvectionVector k) = 0 :=
-  fi22U_check.2.2.2.2.2.2.2.1
-
-theorem fi22U_seeds : ∀ k < 46, ∀ j < 693, fi22UnitaryPoint ((fi22OuterArr693 (15 + k))[j]!) =
-    fi22Normalize (fi22Tv (fi22TransvectionVector k) (fi22UnitaryPoint j)) :=
-  fi22U_check.2.2.2.2.2.2.2.2.1
-
-theorem fi22U_noncomm : eqA 693 (compA 693 (fi22OuterArr693 15) (fi22OuterArr693 16))
-    (compA 693 (fi22OuterArr693 16) (fi22OuterArr693 15)) = false :=
-  fi22U_check.2.2.2.2.2.2.2.2.2
-
-theorem fi22B_ne_zero (k : Fin 693) : fi22UnitaryPoint k ≠ 0 := (fi22U_points k k.2).1
+theorem fi22B_ne_zero (k : Fin 693) : fi22UnitaryPoint k ≠ 0 := (CertificateChecks.KernelFi22U.C8126.pts k k.2).1
 
 theorem fi22B_iso (k : Fin 693) : fi22Herm (fi22UnitaryPoint k) (fi22UnitaryPoint k) = 0 :=
-  (fi22U_points k k.2).2.1
+  (CertificateChecks.KernelFi22U.C8126.pts k k.2).2.1
 
 theorem fi22B_norm (k : Fin 693) : fi22Normalize (fi22UnitaryPoint k) = fi22UnitaryPoint k :=
-  (fi22U_points k k.2).2.2
+  (CertificateChecks.KernelFi22U.C8126.pts k k.2).2.2
 
 theorem fi22B_injective : Function.Injective fun k : Fin 693 => fi22UnitaryPoint k := by
   intro j k hjk
   simp only at hjk
   by_contra hne
   rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with h | h
-  · have := fi22U_lex j j.2 k k.2 h
+  · have := CertificateChecks.KernelFi22U.C8126.lex j j.2 k k.2 h
     rw [hjk] at this
     exact fi22LexLt_irrefl _ this
-  · have := fi22U_lex k k.2 j j.2 h
+  · have := CertificateChecks.KernelFi22U.C8126.lex k k.2 j j.2 h
     rw [hjk] at this
     exact fi22LexLt_irrefl _ this
 
@@ -87,14 +46,14 @@ theorem image_fi22B : Finset.univ.image (fun k : Fin 693 => fi22UnitaryPoint k) 
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨fi22B_ne_zero k, fi22B_iso k, fi22B_norm k⟩
   · rw [Finset.card_image_of_injective _ fi22B_injective, Finset.card_univ, Fintype.card_fin]
-    exact fi22U_card_normIso.le
+    exact CertificateChecks.KernelFi22U.C8126.card.le
 
 theorem exists_fi22B_eq {v : Fin 6 → F4} (hv : v ≠ 0) (hiso : fi22Herm v v = 0) :
     ∃ k : Fin 693, fi22UnitaryPoint k = fi22Normalize v := by
   obtain ⟨c, hc, he⟩ := fi22Normalize_eq_smul hv
   have hmem : fi22Normalize v ∈ fi22NormIso := by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨?_, ?_, fi22U_normalize_normalize v⟩
+    refine ⟨?_, ?_, Bound.normalize_normalize v⟩
     · rw [he]
       exact smul_ne_zero hc hv
     · rw [he, fi22Herm_smul, hiso, mul_zero]
@@ -121,7 +80,7 @@ theorem fi22LineOf_injective : Function.Injective fi22LineOf := by
     exact fi22B_ne_zero j hc.symm
   apply fi22B_injective
   simp only
-  rw [← fi22B_norm j, ← hc, fi22U_normalize_smul c _ hc0, fi22B_norm k]
+  rw [← fi22B_norm j, ← hc, Bound.normalize_smul c _ hc0, fi22B_norm k]
 
 theorem fi22LineOf_surjective : Function.Surjective fi22LineOf := by
   rintro ⟨L, hL⟩
@@ -185,7 +144,7 @@ theorem fi22Rho_eq_seed {k : ℕ} (hk : k < 46) {g : StatedSU 6 (2 ^ 1) F4}
   have hlt : (fi22OuterArr693 (15 + k))[(j : ℕ)]! < 693 := hj ▸ (fi22OuterPerm693 (15 + k) j).2
   have key : fi22Rho g j = ⟨(fi22OuterArr693 (15 + k))[(j : ℕ)]!, hlt⟩ := by
     rw [fi22Rho_eq_iff, hg]
-    exact fi22U_seeds k hk j j.2
+    exact CertificateChecks.KernelFi22U.C8126.seeds k hk j j.2
   rw [key]
   exact hj
 
@@ -195,7 +154,7 @@ theorem fi22OuterX_le_range : fi22OuterX ≤ fi22Rho.range := by
   rw [Set.mem_ofPred_eq, fi22OuterChainUnitary, RawSchreierDatum.mem_ofArrays_original] at hg
   obtain ⟨i, hi, rfl⟩ := hg
   have hi46 : i < 46 := hi
-  obtain ⟨t, ht⟩ := exists_mem_fi22S_tv (fi22U_V_iso i hi46)
+  obtain ⟨t, ht⟩ := exists_mem_fi22S_tv (CertificateChecks.KernelFi22U.C8126.viso i hi46)
   refine ⟨t, ?_⟩
   rw [fi22Rho_eq_seed hi46 ht, fi22OuterPerm693, fi22OuterStrong693_two_get (by omega)]
 
@@ -206,7 +165,7 @@ theorem fi22OuterChainUnitary_arrays : ChainArrays fi22OuterChainUnitary
     (hk := by rw [fi22OuterStrong693, Array.size_ofFn]; decide)
     (base := fi22FinList 693 (by decide) fi22OuterUnitaryBase) (hb := by decide)
     (W := fi22WordsArr fi22OuterUnitaryGenCount 49 fi22OuterUnitaryDerivations)
-    (chainCheckFacts fi22U_chainOK).strong_inv
+    (chainCheckFacts CertificateChecks.KernelFi22U.C8126.chain).strong_inv
   have hb : ((fi22FinList 693 (by decide) fi22OuterUnitaryBase).map Fin.val).toArray =
       #[0, 1, 3, 9, 45] := rfl
   rw [hb] at h
@@ -214,7 +173,7 @@ theorem fi22OuterChainUnitary_arrays : ChainArrays fi22OuterChainUnitary
 
 theorem card_fi22OuterX : Nat.card fi22OuterX = 9196830720 := by
   rw [fi22OuterX, card_originalSubgroup_of_chainOK fi22OuterChainUnitary_arrays (by norm_num)
-    fi22U_chainOK, fi22U_orbitSizes]
+    CertificateChecks.KernelFi22U.C8126.chain, CertificateChecks.KernelFi22U.C8126.orbits]
   rfl
 
 theorem card_range_fi22Rho : Nat.card fi22Rho.range = 9196830720 := by
@@ -250,7 +209,7 @@ theorem fi22OuterX_not_comm : ∃ a b : fi22OuterX, a * b ≠ b * a := by
     (rep_fi22OuterPerm693 (L := 16) (by norm_num)))
     (rep_compA (rep_fi22OuterPerm693 (L := 16) (by norm_num))
       (rep_fi22OuterPerm693 (L := 15) (by norm_num)))).2 h'
-  rw [fi22U_noncomm] at this
+  rw [CertificateChecks.KernelFi22U.C8126.noncomm] at this
   exact Bool.false_ne_true this
 
 theorem center_fi22OuterX : Subgroup.center fi22OuterX = ⊥ := by

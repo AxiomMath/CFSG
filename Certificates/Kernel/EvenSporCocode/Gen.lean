@@ -2,7 +2,9 @@ module
 
 public meta import CFSG.Certificates.Kernel.Common.Eval
 public meta import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Cocode24Check
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.Rat.Cast.Order
 public meta import Mathlib.GroupTheory.Perm.Basic
 public meta import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas

@@ -64,9 +64,9 @@ theorem step07_holds : Step07 := by
     · intro x hx
       rcases hcases x hx with rfl | rfl | rfl | rfl
       · exact one_mem _
-      · exact mem_sup_left (mem_zpowers _)
-      · exact mem_sup_right (mem_zpowers _)
-      · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+      · exact Subgroup.mem_sup_left (mem_zpowers _)
+      · exact Subgroup.mem_sup_right (mem_zpowers _)
+      · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
   ·
     ext n
     constructor

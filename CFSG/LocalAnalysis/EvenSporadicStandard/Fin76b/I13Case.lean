@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Ker2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Pi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Dich
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,7 +29,7 @@ theorem mem_W_of_comm_z {n : G} (hn : n ∈ c.N1) (hnz : n * z = z * n) :
     rw [zpowers_le]
     exact mem_centralizer_iff.2 fun a ha => c.h.conf.cfg.z_comm_of_mem_A ha.1
   obtain ⟨ℓ, hℓ, w, hw, hnℓ⟩ := exists_mul_of_mem_sup_of_le_centralizer hAB hcz
-  rcases mem_zpowers_sq_eq_one c.h.z_sq hw with hw1 | hw1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases c.h.z_sq hw with hw1 | hw1
   · rw [hw1, mul_one] at hnℓ
     rw [hnℓ]; exact hℓ
   · exfalso

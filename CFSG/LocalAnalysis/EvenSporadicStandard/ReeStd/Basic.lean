@@ -8,10 +8,6 @@ namespace CFSG.EvenSporadicStandard.ReeStd
 
 open Subgroup
 
-theorem isPGroup_zpowers {G : Type*} [Group G] {m : G} {k : ℕ} (h : m ^ 2 ^ k = 1) :
-    IsPGroup 2 (zpowers m) :=
-  IsPGroup.of_card_dvd_pow (n := k) (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one h)
-
 theorem eq_of_odd_mul_eq {a b i d : ℕ} (ha : ∃ s : ℕ, a = 2 ^ s) (hb : ∃ s : ℕ, b = 2 ^ s)
     (hi : Odd i) (hd : Odd d) (h : a * i = b * d) : a = b := by
   obtain ⟨s, rfl⟩ := ha

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsECBridge
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenE6
+import CFSG.Adapters.LieModelSmallOrders
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem noOddPSL2_twistedE6
     {K : Type} [Group K] (hm : Blueprint.LieModel K .twistedE6 0 2 1) : NoOddPSL2 K := by
   intro α hα2 hαo P hP p m hp2 hL
   have htw : TwistedChevalleyModel K .E6 (2 ^ 1) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .E6 Nat.prime_two le_rfl htw
   have : Finite (ModGL TwistTag.E6.tag M) := finite_modGL
@@ -36,7 +37,7 @@ theorem noOddPSL2_twistedE6
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.E6 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨-, hF4⟩ :=
     even_twistedE6_outer_lieModel le_rfl hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP
@@ -46,7 +47,7 @@ theorem noOddPSL2_F4
     {K : Type} [Group K] (hm : Blueprint.LieModel K .F4 0 2 1) : NoOddPSL2 K := by
   intro α hα2 hαo P hP p m hp2 hL
   have hu : UntwistedChevalleyModel K .F4 (2 ^ 1) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .F4 hu
   have : Finite (ModGL .F4 F) := finite_modGL
   have : Finite (ModGL ReeTag.F4.tag F) := finite_modGL
@@ -56,7 +57,7 @@ theorem noOddPSL2_F4
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .F4 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have : CharP F 2 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by omega) hF
@@ -69,7 +70,7 @@ theorem noOddPSL2_F4
     obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple_equiv
       ((fixedSubgroupCongrEquiv e α).trans Φ) hP
     have hF4 := (lieModel_F4_of_mulEquiv he' hk E).2
-    have hc := card_of_lieModel hF4
+    have hc := OddStandard.Seitz77.lie_card_mul hF4
     simp only [lieOrderNumerator, lieOrderDivisor, mul_one] at hc
     rcases Nat.lt_or_ge e' 2 with he1 | he2
     · obtain rfl : e' = 1 := by omega
@@ -95,14 +96,14 @@ theorem noOddPSL2_F4
   · obtain rfl : m' = 0 := by omega
     have hF2 : Nat.card F = 2 := by rw [hF]; rfl
     exact not_psl2_of_card hp2 (fun q => (cube_ne_orders q).2.1)
-      (card_tits (lieModel_tits_of_isPComponent hF2 ((fixedSubgroupCongrEquiv e α).trans Φ) hP).2)
+      (LocalAnalysis.GLTheoremA.I1431C2.card_eq_of_lieModel_tits (lieModel_tits_of_isPComponent hF2 ((fixedSubgroupCongrEquiv e α).trans Φ) hP).2)
       hL
 
 theorem noOddPSL2_G2
     {K : Type} [Group K] (hm : Blueprint.LieModel K .G2 0 2 2) : NoOddPSL2 K := by
   intro α hα2 hαo P hP p m hp2 hL
   have hu : UntwistedChevalleyModel K .G2 (2 ^ 2) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hu
   have : Finite (ModGL .G2 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -110,10 +111,10 @@ theorem noOddPSL2_G2
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .G2 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have hK : Nat.card K = 251596800 := by
-    have hc := card_of_lieModel hm
+    have hc := OddStandard.Seitz77.lie_card_mul hm
     simp only [lieOrderNumerator, lieOrderDivisor, mul_one] at hc
     rw [hc]
     norm_num
@@ -137,11 +138,11 @@ theorem noOddPSL2_G2
       (((P.equivMapOfInjective Ψ.toMonoidHom Ψ.injective).trans
         (MulEquiv.subgroupCongr hPeq)).trans (commutatorSubtypeEquiv (adjointGroup .G2 k)))
     exact not_psl2_of_card hp2 (fun q => (cube_ne_orders q).2.2.1)
-      (card_U33 (LieType.CurtisTits.lieModel_of_mulEquiv E.symm hL')) hL
+      (LieModel.card_psu_three_three (LieModel.of_mulEquiv E.symm hL')) hL
   · have := (ExcSelector.adjointGroup_G2_even he' hk he2).1
     obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple_equiv Ψ hP
     have hG2 := (lieModel_G2_of_mulEquiv he2 hk E).2
-    have hc := card_of_lieModel hG2
+    have hc := OddStandard.Seitz77.lie_card_mul hG2
     simp only [lieOrderNumerator, lieOrderDivisor, mul_one] at hc
     rcases Nat.lt_or_ge e' 3 with he3 | he3
     · obtain rfl : e' = 2 := by omega

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf20OmegaA
 public import CFSG.ClassicalInvolution.Asc77.AscAETSecViol
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_of_mem_omegaAFam {X : Subgroup G} {Q' : Subgroup ↥X} (h : Q' �
 
 theorem member_eq_of_le (hΩ : HypOmegaGen Ω) {P Q : Subgroup G} (hP : P ∈ Ω) (hQ : Q ∈ Ω)
     (hPQ : P ≤ Q) : P = Q := by
-  obtain ⟨R, hR, hRP, -⟩ := exists_mem_RSet_ge hP (isPGroup_two_bot' (G := G)) bot_le
+  obtain ⟨R, hR, hRP, -⟩ := exists_mem_RSet_ge hP (isPGroup_two_bot (G := G)) bot_le
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hR
   exact Sec6Gen.eq_of_le_of_le hΩ hP hQ hRP.2.1 (by omega) hRP.1 (hRP.1.trans hPQ)
 
@@ -50,7 +52,7 @@ theorem tightCore_inf_eq_of_le {X P : Subgroup G} (hcore : tightCore P = P) (hPX
 
 theorem subgroupOf_mem_omegaAFam {X P : Subgroup G} (hP : P ∈ Ω) (hcore : tightCore P = P)
     (hPX : P ≤ X) : P.subgroupOf X ∈ omegaAFam Ω X := by
-  obtain ⟨R, -, hRP, -⟩ := exists_mem_RSet_ge hP (isPGroup_two_bot' (G := G)) bot_le
+  obtain ⟨R, -, hRP, -⟩ := exists_mem_RSet_ge hP (isPGroup_two_bot (G := G)) bot_le
   have h := tightCore_inf_subgroupOf_mem_omegaAFam hP hRP (hRP.1.trans hPX)
   rwa [tightCore_inf_eq_of_le hcore hPX] at h
 
@@ -69,7 +71,7 @@ theorem aViol_omegaAFam_of_le (hΩ : HypOmegaGen Ω) (hcore : ∀ P ∈ Ω, tigh
   have hJΩ : J ∈ Ω := hv.mem
   have hΛ : HypOmegaGen (omegaAFam Ω X) := hypOmegaGen_omegaAFam hΩ X
   have hJmem0 : J ∈ omegaACore Ω X := by
-    obtain ⟨R, -, hRJ, -⟩ := exists_mem_RSet_ge hJΩ (isPGroup_two_bot' (G := G)) bot_le
+    obtain ⟨R, -, hRJ, -⟩ := exists_mem_RSet_ge hJΩ (isPGroup_two_bot (G := G)) bot_le
     exact ⟨J, hJΩ, ⟨R, hRJ, hRJ.1.trans hJX⟩, (tightCore_inf_eq_of_le (hcore J hJΩ) hJX).symm⟩
   have hJmem : J.subgroupOf X ∈ omegaAFam Ω X := subgroupOf_mem_restrictFamily hJmem0 hJX
   have hstar : J.subgroupOf X ∈ omegaStarNbr (omegaAFam Ω X) (L.subgroupOf X) := by
@@ -79,7 +81,7 @@ theorem aViol_omegaAFam_of_le (hΩ : HypOmegaGen Ω) (hcore : ∀ P ∈ Ω, tigh
     rw [hJ₁J] at hRJ₁
     refine ⟨hJmem, subgroupOf_ne_of_ne hLX hJX hne, U.subgroupOf X,
       AscAET.mem_USet_restrict_of_sylow hJmem0 hJX hRJ₁ hUR hcyc
-        (AscAET.relIndex_eq_two_of_card hUR hcard), Subgroup.subgroupOf_mono X hUJ, ?_⟩
+        (relIndex_eq_two_of_card hUR hcard), Subgroup.subgroupOf_mono X hUJ, ?_⟩
     intro u hu
     exact (mem_normalizer_subgroupOf_iff hLX).mp (hUN (Subgroup.mem_subgroupOf.mp hu))
   have hnbr : J.subgroupOf X ∉ omegaNbr (omegaAFam Ω X) (L.subgroupOf X) := by
@@ -90,7 +92,7 @@ theorem aViol_omegaAFam_of_le (hΩ : HypOmegaGen Ω) (hcore : ∀ P ∈ Ω, tigh
       have h1 := isSylow2In_map_subtype_iff.mpr hR'syl
       rwa [Subgroup.map_subgroupOf_eq_of_le hJX] at h1
     have hRN : R'.map X.subtype ≤ Subgroup.normalizer (L : Set G) := by
-      have h1 := Asc77.map_le_normalizer_map hR'N
+      have h1 := normalizer_map_subtype hR'N
       rwa [Subgroup.map_subgroupOf_eq_of_le hLX] at h1
     exact hv.not_nbr ⟨hJΩ, hv.ne, _, mem_RSet_of_isSylow2In hJΩ hmap, hmap.1, hRN⟩
   refine ⟨hstar, hnbr, isUniqueInvolution_subgroupOf hv.hzK hLX,

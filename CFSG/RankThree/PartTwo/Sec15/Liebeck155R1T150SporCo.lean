@@ -1,48 +1,20 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150SporAut
-public import Certificates.Certificate2012
-public import Certificates.Certificate2049
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2054
 public import Certificates.Certificate2055
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
 public import Certificates.Certificate2059
 public import Certificates.Certificate2060
-public import Certificates.Certificate2151
 public import Certificates.Certificate2152
-public import Certificates.Certificate2153
-public import Certificates.Certificate2154
-public import Certificates.Certificate2155
-public import Certificates.Certificate2156
-public import Certificates.Certificate2157
-public import Certificates.Certificate2158
-public import Certificates.Certificate2159
-public import Certificates.Certificate2160
-public import Certificates.Certificate2161
-public import Certificates.Certificate2162
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
-public import Certificates.Certificate2207
-public import Certificates.Certificate3086
-public import Certificates.Certificate3091
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
-public import Certificates.Certificate3138
 public import Certificates.Certificate5118
 public import Certificates.Certificate8122
-public import Certificates.Certificate9101
 public import Certificates.Certificate9102
 public import Certificates.Certificate9103
-public import Certificates.Certificate9104
-public import Certificates.Certificate9105
 public import Certificates.Certificate9203
-public import Certificates.Certificate9204
-public import Certificates.Certificate13635
 public import Certificates.Certificate13636
 public import Certificates.Certificate17350
 public import Certificates.Certificate17351
@@ -90,11 +62,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Bridge.VecSurj
 public import CFSG.Sporadic.Co3
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.Co3
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.Walter.Defs
 public import CFSG.Walter.PSL2Facts.Even
-public import Certificates.Certificate13636Base
 import CFSG.GH74.GLS.Balance.SolvAPIDefs
 import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCo3
 import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporRed
@@ -107,7 +77,6 @@ import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt72
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.CentralizerK
 import CFSG.RankThree.PartTwo.KFacts.K426J3
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -115,8 +84,18 @@ import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-import CFSG.Walter.J1Props
 import Certificates.Certificate8166
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Presentation.Co3Inputs
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3SecondImageCheckInputs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Derivs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Inputs
+public meta import CFSG.Fischer.Classification.PartIII.Beta.Data
+public import CFSG.GH74.KGroups.NativeChecks2
+public meta import CFSG.GH74.KGroups.NativeChecks2
+public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43ModelData
 
 public section
 
@@ -165,7 +144,7 @@ theorem k150s_noCfg_co3 {J : Type} [Group J] (hJ : K150sTgt J) :
       CFSG.RankThree.PartOne.CTUC_Co3_all_automorphisms_inner.{0}.2.2.2.1]
     norm_num
   exact k150s_noCfg_of_subgroupModel (e.trans co3PermEquiv)
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_mulEquiv e hout) (k150s_goodFor_co3 hJ)
 
 
@@ -214,7 +193,7 @@ theorem k150s_noCfg_co2 {J : Type} [Group J] (hJ : K150sTgt J) :
     rw [CFSG.RankThree.PartOne.SPOR.card_outer_Co2]
     norm_num
   exact k150s_noCfg_of_subgroupModel (e.trans co2PermEquiv)
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_mulEquiv e hout) (k150s_goodFor_co2 hJ)
 
 

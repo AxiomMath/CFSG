@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerTags
 public import CFSG.RankThree.PartOne.KC.LinearCommutantBlocks
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -64,24 +66,6 @@ theorem exists_mult_two_of_involution {n : ℕ} {K : Type} [Field K] [Finite K] 
     exact eq_one_of_sq_eq_one_of_lt_two h2b (hno b) (w b) hb
   apply hs1
   rw [← hw, hw1, map_one]
-
-theorem not_le_center_of_isQuasisimple {Γ : Type*} [Group Γ] {Q : Subgroup Γ}
-    (hQ : CFSG.IsQuasisimple ↥Q) : ¬ Q ≤ Subgroup.center Γ := by
-  intro hle
-  have hperf := hQ.1
-  have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have hcomm : commutator ↥Q = ⊥ := by
-    rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _ b _
-    exact Subtype.ext (Subgroup.mem_center_iff.mp (hle a.2) b)
-  have : (⊤ : Subgroup ↥Q) = ⊥ := by
-    rw [← hperf.commutator_eq_top, hcomm]
-  exact (Subgroup.nontrivial_iff_ne_bot (⊤ : Subgroup ↥Q)).mp inferInstance this
-
-theorem mem_normalizer_of_forall_conj {Γ : Type*} [Group Γ] {H : Subgroup Γ} {g : Γ}
-    (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set Γ) :=
-  Subgroup.mem_normalizer_iff.mpr fun x => ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
 
 theorem conj_mem_centralizer_of_commutator_central {Γ : Type*} [Group Γ] {A G H : Γ}
     (hGA : ⁅G, A⁆ ∈ Subgroup.center Γ) (hH : H ∈ Subgroup.centralizer ({A} : Set Γ)) :
@@ -356,7 +340,7 @@ theorem psl_centralizer_component {n : ℕ} {K : Type} [Field K] [Finite K] [Cha
     exact Commute.of_map SpecialLinearGroup.toGL_injective h1
   have hB'nc : ¬ B' ≤ (proj n K).ker := by
     intro hle
-    apply not_le_center_of_isQuasisimple hB'q
+    apply not_le_center_of_isQuasisimple' hB'q
     rw [← scalars_eq_center n K, ← ker_proj]
     exact hle
   set D₀ : Subgroup (projectiveSL n K) := B'.map (proj n K) with hD₀
@@ -386,7 +370,7 @@ theorem psl_centralizer_component {n : ℕ} {K : Type} [Field K] [Finite K] [Cha
     rw [map_mul, map_mul, map_inv]
     exact hBnorm _ (hGLcent H hH) _ hb₀
   have hCxN : Cx ≤ Subgroup.normalizer (C0 : Set (projectiveSL n K)) := fun g hg =>
-    mem_normalizer_of_forall_conj (hconj1 g hg) (fun x hx => by
+    mem_normalizer_of_both (hconj1 g hg) (fun x hx => by
       simpa using hconj1 g⁻¹ (Cx.inv_mem hg) x hx)
   refine ⟨D₀, hD₀q, hD₀C0.trans hC0Cx, ?_⟩
   have hD1C1 : D₀.subgroupOf Cx ≤ C0.subgroupOf Cx := fun g hg => hD₀C0 hg
@@ -406,11 +390,6 @@ theorem psl_centralizer_component {n : ℕ} {K : Type} [Field K] [Finite K] [Cha
       have := hconj0 _ (C0.inv_mem hgC0) _ hh
       exact Subgroup.mem_subgroupOf.mpr (by simpa [mul_assoc] using this)
   exact Subgroup.IsSubnormal.trans hD1C1 hn2.isSubnormal hn1.isSubnormal
-
-theorem charP_two_of_card_eq_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rwa [← Nat.card_eq_fintype_card])
 
 theorem exists_centralizer_component_of_mulEquiv {T P : Type*} [Group T] [Group P] (e : T ≃* P)
     {x : T}
@@ -450,7 +429,7 @@ theorem lieCentralizerComponentT_PSL : LieCentralizerComponentT .PSL := by
   intro T _ _ p n f hp hp5 hf hmodel x y hxp _ hy2 hy1 hxy
   obtain ⟨K, hKf, hKfin, hcard, ⟨e⟩⟩ :=
     LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hmodel
-  have hchar : CharP K 2 := charP_two_of_card_eq_pow hcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hK4 : 4 ≤ Nat.card K := by
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -465,3 +444,16 @@ theorem lieCentralizerComponentT_PSL : LieCentralizerComponentT .PSL := by
   · rw [← map_mul, ← map_mul, hxy]
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.StandardType
+
+public lemma ggK1Db_cast_ne_zero {p nf : ℕ} {K : Type} [Field K] [Finite K]
+    (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = 2 ^ nf) : (p : K) ≠ 0 := by
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  intro hp0
+  have h2dvd : 2 ∣ p := (CharP.cast_eq_zero_iff K 2 p).mp hp0
+  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2dvd).symm
+
+end CFSG.StandardType

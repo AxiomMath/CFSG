@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.Asc81cPfOdd1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -74,7 +76,7 @@ theorem card_dvd_of_free {R : Subgroup (MulAut W)} (S : Finset W)
     (hS : ∀ r ∈ R, ∀ v ∈ S, r v ∈ S) (hfree : ∀ r ∈ R, ∀ v ∈ S, r v = v → r = 1) :
     Nat.card R ∣ S.card := by
   classical
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   have : Fintype (MulAut W) := Fintype.ofFinite _
   let Rf : Finset (MulAut W) := (R : Set (MulAut W)).toFinset
   let o : W → Finset W := fun v => Rf.image fun r => r v
@@ -135,7 +137,7 @@ theorem TransSetting.card_oddU_eq (hT : TransSetting G Ω) (hX₀ : X₀ ∈ Ω)
   refine le_antisymm ?_ ?_
   · refine Nat.card_le_card_of_injective (fun u => (⟨g⁻¹ u.1, ?_⟩ : oddU G X₀)) ?_
     · have h1 := oddU_map_conj (G.inv_mem hg) u.2
-      rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h1
+      rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut] at h1
     · intro a b hab
       exact Subtype.ext (g⁻¹.injective (congrArg Subtype.val hab :))
   · refine Nat.card_le_card_of_injective (fun u => (⟨g u.1, oddU_map_conj hg u.2⟩ :
@@ -178,7 +180,7 @@ theorem TransSetting.card_union_oddU (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSett
     have hS : ∀ Z ∈ hΩfin.toFinset, (S Z).card = Nat.card (oddU G X₀) - 1 := by
       intro Z hZ
       simp only [S]
-      rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one,
+      rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one',
         hT.card_oddU_eq hX₀ (hΩfin.mem_toFinset.1 hZ)]
     rw [Finset.sum_congr rfl hS, Finset.sum_const, smul_eq_mul,
       ← Set.ncard_eq_toFinset_card Ω hΩfin]
@@ -215,7 +217,7 @@ theorem TransSetting.card_oddU_eq_two (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSet
       map_conj_eq_of_commutes fun z hz => mul_comm_of_isCyclic hXh.2.2.1 (X₀.inv_mem hy) hz
     refine no_swap hodd (G.mul_mem (G.inv_mem (hXh.1 hy)) hg) hXY.symm ?_ ?_
     · rw [← map_conj_map_conj, ← hgY, hyX]
-    · rw [← map_conj_map_conj, hyK, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    · rw [← map_conj_map_conj, hyK, map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut]
   have hinj : ∀ K ∈ Ω, K ≠ X₀ → Set.InjOn (fun x => K.map (MulAut.conj x).toMonoidHom)
       (X₀ : Set (MulAut W)) := by
     intro K hK hKX x hx x' hx' h
@@ -223,7 +225,7 @@ theorem TransSetting.card_oddU_eq_two (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSet
       rw [← map_conj_map_conj]
       show (K.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x'⁻¹).toMonoidHom = K
       rw [show K.map (MulAut.conj x).toMonoidHom = K.map (MulAut.conj x').toMonoidHom from h,
-        map_conj_map_conj, inv_mul_cancel, map_conj_one]
+        map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut]
     have h2 := hT.semiregular hW hX₀ hY₀ hnc hodd hX₀ hK hKX (X₀.mul_mem (X₀.inv_mem hx') hx) h1
     rw [inv_mul_eq_one] at h2
     exact h2.symm
@@ -242,7 +244,7 @@ theorem TransSetting.card_oddU_eq_two (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSet
     have hc : x'⁻¹ * x = x * x'⁻¹ := mul_comm_of_isCyclic hXh.2.2.1 (X₀.inv_mem hx') hx
     apply hK₂o (x * x'⁻¹) (X₀.mul_mem hx (X₀.inv_mem hx'))
     calc K₂ = (K₂.map (MulAut.conj x').toMonoidHom).map (MulAut.conj x'⁻¹).toMonoidHom := by
-          rw [map_conj_map_conj, inv_mul_cancel, map_conj_one]
+          rw [map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut]
       _ = (Y₀.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x'⁻¹).toMonoidHom := by rw [h']
       _ = Y₀.map (MulAut.conj (x'⁻¹ * x)).toMonoidHom := map_conj_map_conj _ _ _
       _ = _ := by rw [hc]
@@ -263,7 +265,7 @@ theorem TransSetting.card_oddU_eq_two (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSet
       simp only [Set.mem_toFinset, Set.mem_sdiff, SetLike.mem_coe, Set.mem_singleton_iff]
       exact hT1 v hv
     have h1 := Finset.card_le_card hsub
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one] at h1
+    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one'] at h1
     have h2 : 0 < Nat.card (commSub (⊤ : Subgroup W) G) := Nat.card_pos
     omega
   have hV₀ := card_commSub_G_eq hW hodd hXh.1 hXh.2.2.2.1
@@ -303,7 +305,7 @@ theorem TransSetting.exists_oddU (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting 
     simp only [Set.mem_toFinset, Set.mem_sdiff, SetLike.mem_coe, Set.mem_singleton_iff]
     exact hT1 w hw
   have hcard : ((commSub (⊤ : Subgroup W) G : Set W) \ {1}).toFinset.card ≤ T.card := by
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one, hT3, hD]
+    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one', hT3, hD]
     omega
   have heq := Finset.eq_of_subset_of_card_le hsub hcard
   have hvT : v ∈ T := by

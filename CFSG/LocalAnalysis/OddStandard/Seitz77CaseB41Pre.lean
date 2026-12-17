@@ -109,7 +109,7 @@ theorem preN_sup_of_commute {Y Y' : Subgroup (Hh27 W)} (hc : ∀ a ∈ Y, ∀ b 
     preN W (Y ⊔ Y') = preN W Y ⊔ preN W Y' := by
   refine le_antisymm (fun x hx => ?_) (sup_le (preN_mono le_sup_left) (preN_mono le_sup_right))
   obtain ⟨hn, hq⟩ := mem_preN'.mp hx
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_forall_comm hc hq
+  obtain ⟨a, ha, b, hb, hab⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hc hq
   obtain ⟨y₁, hy₁, hay⟩ := qG_surjective a
   obtain ⟨y₂, hy₂, hby⟩ := qG_surjective b
   have h1 : y₁ ∈ preN W Y := mem_preN.mpr ⟨hy₁, hay ▸ ha⟩

@@ -3,7 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenDefs
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269GDefs
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
-public import Certificates.Certificate55119
+import Certificates.Kernel.LocalComp.M12Cent.CoverFacts
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+public import Certificates.Data.E3S3GenM12
 
 public section
 
@@ -14,16 +16,6 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 open CFSG.ComponentClassification.M12Cover
 
 namespace E3S3M12
-
-theorem gen_checks :
-    chkCover1 () = true ∧ chkGen1 () = true ∧ chkCover2 () = true ∧ chkGen2 () = true :=
-  Certificates.certificate55119
-
-theorem gens_mem_m12 : ∀ g ∈ [m12gA, m12gB], g ∈ NativeSporadic.M12 := by
-  intro g hg
-  rcases List.mem_pair.1 hg with rfl | rfl
-  · exact m12a.2
-  · exact m12b.2
 
 theorem sup_centralizer_eq_top_of_words {r s : ↥NativeSporadic.M12}
     {gs : List (Equiv.Perm (Fin 12))}
@@ -116,10 +108,10 @@ theorem sup_centralizer_eq_top_of_checks {r : Equiv.Perm (Fin 12)}
   obtain ⟨⟨hcomm, hA⟩, hB⟩ := h
   have hgs : ∀ g ∈ gs, g ∈ centralizerIn NativeSporadic.M12 (R : Equiv.Perm (Fin 12)) :=
     fun g hg => by rw [hR, hCr]; exact hgsQ g hg
-  exact sup_centralizer_eq_top_of_words hgs (evalCodes_mem _ gens_mem_m12 d.xw)
+  exact sup_centralizer_eq_top_of_words hgs (evalCodes_mem _ CFSG.ComponentClassification.M12Cover.m12_gens_mem' d.xw)
     (eq_of_commT (rep_toTable hn _) (rep_toTable hn _) hcomm)
-    (rep_unique (rep_toTable hn _) (rep_of_tblEq (rep_toTable hn m12gA) hA))
-    (rep_unique (rep_toTable hn _) (rep_of_tblEq (rep_toTable hn m12gB) hB))
+    (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_toTable hn _) (rep_of_tblEq (rep_toTable hn m12gA) hA))
+    (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_toTable hn _) (rep_of_tblEq (rep_toTable hn m12gB) hB))
 
 theorem sup_centralizer_eq_top_m12
     {t u : ↥NativeSporadic.M12} (ht : orderOf t = 2)
@@ -143,12 +135,12 @@ theorem sup_centralizer_eq_top_m12
     rw [← hRt, ← map_mul, ← map_mul, htu]
   have huo : orderOf (MulAut.conj C⁻¹ u) = 2 := by rw [MulEquiv.orderOf_eq, hu]
   have hne' : MulAut.conj C⁻¹ u ≠ R := fun h => hne ((MulAut.conj C⁻¹).injective (h.trans hRt.symm))
-  obtain ⟨hC1, hG1, hC2, hG2⟩ := gen_checks
+  obtain ⟨hC1, hG1, hC2, hG2⟩ := CertificateChecks.KernelLC.M12Cent.coverFacts
   rcases List.mem_pair.1 hr with rfl | rfl
-  · exact sup_centralizer_eq_top_of_checks m12_oddcore_cent1.1 (fun g hg => by
+  · exact sup_centralizer_eq_top_of_checks CertificateChecks.KernelSporSch.M12OC.cent1.1 (fun g hg => by
       rw [m12CentQ1, certificate_originalSubgroup]
       exact Subgroup.subset_closure hg) centralizerIn_m12Rep1 hrM hro hC1 hG1 rfl hu' huo hne'
-  · exact sup_centralizer_eq_top_of_checks m12_oddcore_cent2.1 (fun g hg => by
+  · exact sup_centralizer_eq_top_of_checks CertificateChecks.KernelSporSch.M12OC.cent2.1 (fun g hg => by
       rw [m12CentQ2, certificate_originalSubgroup]
       exact Subgroup.subset_closure hg) centralizerIn_m12Rep2 hrM hro hC2 hG2 rfl hu' huo hne'
 

@@ -4,6 +4,8 @@ public import Certificates.Kernel.SmithL6K.PinsA
 public import Certificates.Kernel.SmithL6K.PinsW
 public import Certificates.Kernel.SmithL6K.PinsC
 public import CFSG.Certificates.Kernel.SmithL6KSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -20,14 +22,14 @@ theorem tvc_length : tvc.length = 1953 := by
   rw [← tvc_eq, List.length_map, Array.length_toList, tvList_size]
 
 theorem tvPair_code {k : Nat} (hk : k < 1953) : codeOf (tvPair k) = tvc.getD k 0 := by
-  rw [getD_of_lt (by rw [tvc_length]; exact hk)]
+  rw [CFSG.KC.U6Three.getD_lt (by rw [tvc_length]; exact hk)]
   simp only [← tvc_eq, List.getElem_map]
   rw [tvPair_get hk]
 
 theorem fld_tcP {k : Nat} (hk : k < 1953) : fldW 12 tcP k = codeOf (tvPair k) := by
   have e := pinF_get pin_tcP (s := k) (by rw [tvc_length]; exact hk)
   rw [Nat.zero_add] at e
-  rw [e, tvPair_code hk, getD_of_lt (by rw [tvc_length]; exact hk)]
+  rw [e, tvPair_code hk, CFSG.KC.U6Three.getD_lt (by rw [tvc_length]; exact hk)]
 
 theorem fld_idxP {n : Nat} (hn : n < 4096) : fldW 11 idxP n = tvIdxTab[n]! :=
   idx_of_pinIdx (fun _ hk => fld_tcP hk) pin_idx hn
@@ -80,13 +82,8 @@ theorem wtd_length : wtd.length = 1395 := by decide +kernel
 
 theorem rwt_eq {i : Nat} (hi : i < 1395) : rev20 (wtd.getD i 0) = rwt.getD i 0 := by
   have hl : i < wtd.length := by rw [wtd_length]; exact hi
-  rw [getD_of_lt hl]
+  rw [CFSG.KC.U6Three.getD_lt hl]
   exact pinMapR_get pin_rev (by omega) (by omega) hl
-
-theorem tvApply_eq (k x : Nat) : tvApply k x = tvA (tvPair k) x := by
-  unfold tvApply tvA
-  obtain ⟨v, φ⟩ := tvPair k
-  rfl
 
 theorem tvCols_toList (k : Nat) : (tvCols k).toList = colsL (tvPair k) := by
   unfold tvCols colsL
@@ -105,5 +102,38 @@ theorem tvCols_eq {k : Nat} (hk : k < 1953) : (tvCols k).toList = tcl.getD k [] 
   rcases Nat.lt_or_ge k 1467 with h2 | h2
   · exact pinMapR_get pin_cols2 (by omega) (by omega) hl
   · exact pinMapR_get pin_cols3 (by omega) (by omega) hl
+
+end CertificateChecks.KernelSmithL6K
+
+end
+
+namespace CertificateChecks.KernelSmithL6K
+open CFSG.SmithL6
+
+public theorem tcl_arr {k : Nat} (hk : k < 1953) : (tcl.getD k []).toArray = tvCols k := by
+  rw [← tvCols_eq hk, Array.toArray_toList]
+
+end CertificateChecks.KernelSmithL6K
+
+namespace CertificateChecks.KernelSmithL6K
+open CFSG.SmithL6
+open CFSG.SmithL6.K
+
+public theorem tvc_code : ∀ k < 1953, tvc.getD k 0 = codeOf (tvPair k) := fun _ hk =>
+  (tvPair_code hk).symm
+
+end CertificateChecks.KernelSmithL6K
+
+namespace CertificateChecks.KernelSmithL6K
+open CFSG.SmithL6
+
+public theorem wmk_get {i : Nat} (hi : i < 1395) : wmk.getD i 0 = wMask i := (wMask_eq hi).symm
+
+end CertificateChecks.KernelSmithL6K
+
+namespace CertificateChecks.KernelSmithL6K
+open CFSG.SmithL6
+
+public theorem wtd_get {i : Nat} (hi : i < 1395) : wtd.getD i 0 = wt i := (wt_eq hi).symm
 
 end CertificateChecks.KernelSmithL6K

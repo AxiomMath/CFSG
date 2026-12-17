@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecLiftSylowSelf
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.AGL81I811Reduction
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.LThreeTwoPowCore
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.CtxRankBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -108,16 +109,6 @@ theorem eq_bot_of_perfect_central_odd {P : Type} [Group P] [Finite P]
   have h5 : orderOf (z : P) ∣ H.index := orderOf_dvd_of_pow_eq_one h4
   rw [hz'ord] at h5
   exact hidx h5
-
-theorem pCore_two_quotient_eq_bot {G : Type} [Group G] [Finite G] :
-    CFSG.pCore 2 (G ⧸ CFSG.pCore 2 G) = ⊥ := by
-  have key : ∀ (K : Subgroup G) [K.Normal], K = CFSG.primeSetCore {2} G →
-      CFSG.pCore 2 (G ⧸ K) = ⊥ := by
-    intro K _ hK
-    subst hK
-    rw [← CFSG.primeSetCore_singleton_eq_pCore Nat.prime_two]
-    exact CFSG.primeSetCore_quotient_primeSetCore_eq_bot _
-  exact key _ (CFSG.primeSetCore_singleton_eq_pCore Nat.prime_two).symm
 
 theorem quotient_pCore_equiv {D S : Type} [Group D] [Finite D] [Group S] [Finite S]
     (hS : IsSimpleGroup S) (hS168 : Nat.card S = 168)
@@ -289,7 +280,7 @@ theorem exists_component_image_le {P : Type} [Group P] [Finite P] (A : Subgroup 
     rw [← hgker]
     exact hy
   have hnd : ¬ 3 ∣ Nat.card gh.ker := fun hd =>
-    R1511C.not_dvd_card_pPrimeCore ↥A
+    UniquenessCase.PartOne.Section8.covtbar_not_dvd_card ↥A
       (hd.trans ((Subgroup.card_dvd_of_le hghker).trans (Subgroup.card_map_dvd _ _)))
   let Kt : Subgroup (↥A ⧸ CFSG.pCore 2 ↥A) := pElementSubgroup 2 ⊤
   let f : ↥Kt →* P ⧸ CFSG.pPrimeCore 3 P := gh.comp Kt.subtype
@@ -316,7 +307,7 @@ theorem exists_component_image_le {P : Type} [Group P] [Finite P] (A : Subgroup 
       Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)]
   refine ⟨f.range, ⟨?_, ?_⟩, ?_, ⟨e⟩⟩
   · exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).1
-      (R1511C.isQuasisimple_of_simple_noncomm hnc)
+      (EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hnc)
   · have hK1 : (Kt.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥A))).IsSubnormal :=
       Subgroup.Normal.isSubnormal inferInstance
     rw [hrange]
@@ -567,35 +558,6 @@ section GLevel
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {M : Subgroup G} {g : G}
-    (h : M.map (MulAut.conj g).toMonoidHom = M) : g ∈ Subgroup.normalizer (M : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : (MulAut.conj g) x ∈ M.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-    rw [h] at this
-    simpa [MulAut.conj_apply] using this
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨m, hm, hmx⟩ := hx
-    have : m = x := by simpa [MulAut.conj_apply] using hmx
-    rw [← this]
-    exact hm
-
-omit [Finite G] in
-theorem mem_of_map_conj_le {M A : Subgroup G} (hM : rankThreeIsMaxTwoLocal M)
-    (hA : A ∈ uniqueSet M) {h : G} (hAh : A.map (MulAut.conj h).toMonoidHom ≤ M) : h ∈ M := by
-  have h1 : A ≤ M.map (MulAut.conj h⁻¹).toMonoidHom := by
-    intro y hy
-    refine ⟨h * y * h⁻¹, hAh ⟨y, hy, rfl⟩, ?_⟩
-    simp [mul_assoc]
-  have h2 := hA.2 h⁻¹ h1
-  have h3 := mem_normalizer_of_map_conj_eq h2
-  rw [CFSG.RankThreeCoreUniqueness.Helpers.maxTwoLocal_self_normalizing M hM] at h3
-  simpa using M.inv_mem h3
-
-omit [Finite G] in
 private theorem isTwoLocal_normalizer_map_subtype {M T : Subgroup G} {Ti : Subgroup ↥M}
     (hne : Ti ≠ ⊥) (hTiT : Ti.map M.subtype ≤ T) (hT2 : IsPGroup 2 T) :
     IsTwoLocal (Subgroup.normalizer ((Ti.map M.subtype : Subgroup G) : Set G)) := by
@@ -679,7 +641,7 @@ theorem false_of_threeComponent_O89_gen {M T : Subgroup G} (hO89 : O89At G M)
       Subgroup.normalizer (A : Set G) ⊓ (H ⊓ M) → A.map (MulAut.conj h).toMonoidHom = A := by
     intro h hh hAh
     have hAhM : A.map (MulAut.conj h).toMonoidHom ≤ M := fun y hy => ((hAh hy).2).2
-    have hhM : h ∈ M := mem_of_map_conj_le ctx.maxLocal hAU hAhM
+    have hhM : h ∈ M := UniquenessCase.PartOne.Section9.mem_of_map_conj_le_of_mem_uniqueSet ctx.maxLocal hAU hAhM
     set B : Subgroup G := (N ⊓ L).map M.subtype with hB
     have hBrk : CFSG.Open.pRank 3 B ≤ 1 := by
       rw [hB, ← CFSG.RankThreeEvenClassification.Helpers.pRank_eq_of_subgroup_equiv 3

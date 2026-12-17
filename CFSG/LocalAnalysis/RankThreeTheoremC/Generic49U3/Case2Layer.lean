@@ -149,3 +149,36 @@ theorem le_pCore_of_forall_le_centralizer (h : Case2Data p P T D F x)
 end Case2Data
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+variable {Y : Type} [Group Y] [Finite Y]
+
+public theorem szh1b_centralizer_eq_bot (hcore : primeComplementCore (G := Y) 5 = ⊥)
+    (hbot : CFSG.pCore 5 Y = ⊥) {L : Subgroup Y} (hL : IsComponentOf L ⊤)
+    (hall : ∀ L' : Subgroup Y, IsComponentOf L' ⊤ → L' = L) :
+    Subgroup.centralizer (L : Set Y) = ⊥ := by
+  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have hlayer : CFSG.layer Y = L := by
+    rw [CFSG.layer.eq_sSup]
+    apply le_antisymm
+    · apply sSup_le
+      intro K hK
+      exact (hall K ((CFSG.isComponent_iff_open K).mp hK)).le
+    · exact le_sSup ((CFSG.isComponent_iff_open L).mpr hL)
+  have h := CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.centralizer_layer_inf_centralizer_pCore_le
+    (Y := Y) (p := 5) hcore
+  rw [hbot, hlayer] at h
+  rw [eq_bot_iff]
+  intro g hg
+  have h2 : g ∈ Subgroup.centralizer ((⊥ : Subgroup Y) : Set Y) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro x hx
+    have : x = 1 := by simpa using hx
+    rw [this]; simp
+  exact h ⟨hg, h2⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor

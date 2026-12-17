@@ -223,7 +223,7 @@ theorem linearIndependent_adapted {W : Submodule K (Fin 6 → K)}
     have h1 := congrArg (fun x : D => c.repr x j) hD0
     rw [map_sum, map_zero, Fin.sum_univ_three] at h1
     simp only [map_smul, Basis.repr_self, Finsupp.smul_single, smul_eq_mul,
-      Finsupp.coe_add, Pi.add_apply] at h1
+      FunLike.coe_add, Pi.add_apply] at h1
     fin_cases j <;> simpa using h1
   intro i
   fin_cases i

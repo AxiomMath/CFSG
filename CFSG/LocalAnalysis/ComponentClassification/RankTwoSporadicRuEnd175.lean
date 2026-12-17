@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicEndgame
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.RuIso
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -33,7 +34,7 @@ theorem odd_card_center
   have hsimp : IsSimpleGroup (↥A ⧸ center ↥A) :=
     @MulEquiv.isSimpleGroup _ _ _ _ isSimpleGroup_ruP (e.trans ruEquivP)
   have hprime : ¬ (Nat.card (↥A ⧸ center ↥A)).Prime := by
-    rw [Nat.card_congr (e.trans ruEquivP).toEquiv, card_ruP']
+    rw [Nat.card_congr (e.trans ruEquivP).toEquiv, Sporadic.RuSchreier.card_ruP]
     norm_num
   refine Endgame.odd_card_center_of_lift h32 hA le_rfl hψ hsimp hprime ?_
     (Q := fun σ => ∀ p, σ p ≠ p) hW ?_ ht2 htX hfpf

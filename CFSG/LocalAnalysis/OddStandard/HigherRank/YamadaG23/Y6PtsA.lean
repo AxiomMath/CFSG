@@ -17,13 +17,7 @@ variable {G : Type} [Group G] {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t u :
 @[expose] def y6Up (A V : Subgroup G) (t : G) : Set G :=
   {x | ∃ a ∈ A, a ^ 2 = 1 ∧ ∃ v ∈ V, x = a * t * v}
 
-private lemma y6_conj_t_eq_inv (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {v : G} (hv : v ∈ V) :
-    t * v * t⁻¹ = v⁻¹ := by
-  have hvu : v ∈ zpowers u := by simpa [h.hV] using hv
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hvu
-  rw [← hk, ← conj_zpow, h.t_inv, inv_zpow]
-
-private lemma y6_comm_A_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {a v : G} (ha : a ∈ A)
+public lemma y6_comm_A_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {a v : G} (ha : a ∈ A)
     (hv : v ∈ V) : a * v = v * a := by
   have hvu : v ∈ zpowers u := by simpa [h.hV] using hv
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hvu
@@ -52,7 +46,7 @@ private lemma y6_pow_mul_t (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) (i : ℕ
     _ = t * (u ^ i)⁻¹ * (t * t) := by group
     _ = t * (u ^ i)⁻¹ := by rw [ht2, mul_one]
 
-private lemma y6_sq_atv (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {a v : G} (ha : a ∈ A)
+public lemma y6_sq_atv (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {a v : G} (ha : a ∈ A)
     (hv : v ∈ V) : (a * t * v) ^ 2 = a ^ 2 := by
   have hta : t * a = a * t := (h.t_cent a ha).symm
   have hva : v * a = a * v := (y6_comm_A_V h ha hv).symm
@@ -80,24 +74,24 @@ theorem y6_sq_Up (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : ∀ x ∈ y6Up A
 theorem y6_Um_sub (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     ∀ x ∈ y6Um A V z t, x ∈ A ⊔ C0 ∧ x ∉ A ⊔ V := by
   rintro x ⟨a, ha, -, v, hv, rfl⟩
-  refine ⟨mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right (y6_t_mem_C0 h)))
-    (mem_sup_right (y6_V_le_C0 h hv)), ?_⟩
+  refine ⟨mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (y6_t_mem_C0 h)))
+    (Subgroup.mem_sup_right (y6_V_le_C0 h hv)), ?_⟩
   intro hx
   exact y6_t_not_mem_AV h (by
     have ht : t = a⁻¹ * (a * t * v) * v⁻¹ := by group
     rw [ht]
-    exact mul_mem (mul_mem (mem_sup_left (inv_mem ha)) hx) (mem_sup_right (inv_mem hv)))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem ha)) hx) (Subgroup.mem_sup_right (inv_mem hv)))
 
 theorem y6_Up_sub (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     ∀ x ∈ y6Up A V t, x ∈ A ⊔ C0 ∧ x ∉ A ⊔ V := by
   rintro x ⟨a, ha, -, v, hv, rfl⟩
-  refine ⟨mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right (y6_t_mem_C0 h)))
-    (mem_sup_right (y6_V_le_C0 h hv)), ?_⟩
+  refine ⟨mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (y6_t_mem_C0 h)))
+    (Subgroup.mem_sup_right (y6_V_le_C0 h hv)), ?_⟩
   intro hx
   exact y6_t_not_mem_AV h (by
     have ht : t = a⁻¹ * (a * t * v) * v⁻¹ := by group
     rw [ht]
-    exact mul_mem (mul_mem (mem_sup_left (inv_mem ha)) hx) (mem_sup_right (inv_mem hv)))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem ha)) hx) (Subgroup.mem_sup_right (inv_mem hv)))
 
 theorem y6_C1_split (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     ∀ x ∈ A ⊔ C0, x ∈ A ⊔ V ∨ x ∈ y6Um A V z t ∨ x ∈ y6Up A V t := by
@@ -107,7 +101,7 @@ theorem y6_C1_split (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
   obtain ⟨i, hi | hi⟩ := y6_d8_elems h.u_ord h.t_ord h.t_inv c hc'
   · left
     rw [hi]
-    exact mul_mem (mem_sup_left ha) (mem_sup_right (y6_pow_mem_V h i))
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (y6_pow_mem_V h i))
   · rcases y6q8_sq_cases h.rel a (by simpa [h.hA] using ha) with ha1 | haz
     · right; right
       rw [hi]

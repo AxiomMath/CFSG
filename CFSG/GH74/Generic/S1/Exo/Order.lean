@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.Exo.Glue
 public import CFSG.GH74.Generic.S1.Exo.Leaf
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -83,7 +84,7 @@ theorem ExoticFixedGroup.exists_involution_card {Γ : Type} [Group Γ] {β : Mul
   have h2 : 2 ∣ Nat.card ↥Ω := by
     have h4 : 4 ∣ Nat.card ↥Ω * 2 := by
       rw [hc]
-      exact Dvd.dvd.mul_left (Dvd.dvd.trans (by norm_num : 4 ∣ 16) (sixteen_dvd_pow_four_sub_one hq)) _
+      exact Dvd.dvd.mul_left (Dvd.dvd.trans (by norm_num : 4 ∣ 16) (sixteen_dvd_fourth_sub hq)) _
     omega
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥Ω) 2 h2
   refine ⟨(x : Γ), x.2, ?_, ?_⟩
@@ -304,7 +305,7 @@ theorem exotic_dvd (hExact : S1LiftExactProp)
     hrP.trans (Subgroup.card_dvd_of_le hPlayer)
   have hht : h * w * h⁻¹ = t := by rw [hh, ht]
   subst hht
-  have hlay := layer_map_mulEquiv' (barConj w h)
+  have hlay := OddStandard.SmallF3.Omega.ff_layer_map (barConj w h)
   have hcard : Nat.card ↥(layer (CentralizerBar (h * w * h⁻¹))) =
       Nat.card ↥(layer (CentralizerBar w)) := by
     rw [← hlay]

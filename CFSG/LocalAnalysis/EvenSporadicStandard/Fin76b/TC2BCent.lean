@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma65Comm
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -142,7 +143,7 @@ theorem B_centralizes_S_gen (hW : WFacts L t E) (hzL : ∀ a ∈ L, a * z = z * 
       apply Subtype.ext
       simp
     rw [hp]
-    exact mul_mem (inv_mem (mem_sup_left h1)) (mem_sup_right h2)
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left h1)) (Subgroup.mem_sup_right h2)
   let φ₀ : H →* normalizer (S : Set G) :=
     { toFun := fun c => ⟨(c.1 : G), c.2⟩
       map_one' := rfl

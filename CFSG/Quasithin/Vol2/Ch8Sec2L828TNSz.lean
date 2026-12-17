@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1565L6
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -68,7 +69,7 @@ theorem szEnd_card_V (hE3 : E3_828) {X : Type} [Group X] [Finite X] {n : ℕ} (h
   have hn3 : 3 ≤ n := by
     obtain ⟨-, a, ha, -, -, -, hf, -⟩ := hX
     omega
-  have hsimple : IsSimpleGroup X := isSimpleGroup_of_psl2_or_sz (Or.inr hX)
+  have hsimple : IsSimpleGroup X := E2.isSimpleGroup_of_psl_or_sz (Or.inr hX)
   have hT_ne_top : T₀ ≠ ⊤ := by
     intro htop
     have hX2 : IsPGroup 2 X := by

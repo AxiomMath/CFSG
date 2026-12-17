@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsG
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabMod
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -47,7 +48,7 @@ theorem pow_three_mem_pCoreOf_LT (S : Setting V V₁ L T) {x : G} (hx : x ∈ L)
     exact Int.units_pow_two _
   have hxN : (⟨x, hx⟩ : ↥L) ∈ N := by rw [htop]; exact Subgroup.mem_top _
   have h1 : Equiv.Perm.sign (S.phiS3 (ι ⟨x, hx⟩)) = 1 := hxN
-  have h2 : (S.phiS3 (ι ⟨x, hx⟩)) ^ 3 = 1 := perm3_sign_pow _ h1
+  have h2 : (S.phiS3 (ι ⟨x, hx⟩)) ^ 3 = 1 := perm_three_alternating_cube _ h1
   rw [← map_pow, ← map_pow] at h2
   exact (S.phiS3_eq_one_iff _).mp h2
 

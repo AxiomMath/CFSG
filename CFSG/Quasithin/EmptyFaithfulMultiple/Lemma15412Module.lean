@@ -52,40 +52,7 @@ theorem commSub_sup_eq (A B : Subgroup (MulAut W)) :
   le_antisymm (commSub_sup_le A B)
     (sup_le (commSub_mono le_rfl le_sup_left) (commSub_mono le_rfl le_sup_right))
 
-theorem mem_fixV_zpowers {t : MulAut W} {w : W} :
-    w ∈ fixV (Subgroup.zpowers t) ↔ t w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem commSub_stable {X : Subgroup (MulAut W)} {x : MulAut W} (hx : x ∈ X) {u : W}
-    (hu : u ∈ commSub (⊤ : Subgroup W) X) : x u ∈ commSub (⊤ : Subgroup W) X := by
-  have hmap := IsTransvectionBlocks.map_commSub_conjAut X x
-  have hX : B1.conjAut x X = X := by
-    rw [conjAut_eq_map]
-    exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hx)
-  rw [hX] at hmap
-  rw [← hmap]
-  exact ⟨u, hu, rfl⟩
-
 variable [Finite W]
-
-theorem fixV_inf_commSub_eq_bot (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
-    (hY : Odd (Nat.card Y)) : fixV Y ⊓ commSub ⊤ Y = ⊥ := by
-  have h := (B1.coprime_decomp hW hY (M := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)).2
-  rwa [top_inf_eq] at h
-
-theorem fixV_sup_commSub_eq_top (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
-    (hY : Odd (Nat.card Y)) : fixV Y ⊔ commSub ⊤ Y = ⊤ := by
-  have h := (B1.coprime_decomp hW hY (M := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)).1
-  rwa [top_inf_eq] at h
-
-theorem commSub_commSub_eq (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
-    (hY : Odd (Nat.card Y)) : commSub (commSub ⊤ Y) Y = commSub ⊤ Y := by
-  have h := (B1.coprime_decomp hW hY (M := commSub ⊤ Y)
-    (fun y hy m hm => commSub_stable hy hm)).1
-  have hbot : commSub (⊤ : Subgroup W) Y ⊓ fixV Y = ⊥ := by
-    rw [inf_comm]
-    exact fixV_inf_commSub_eq_bot hW hY
-  rwa [hbot, bot_sup_eq] at h
 
 theorem eq_one_of_fix_fixV_commSub (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
     (hY : Odd (Nat.card Y)) {x : MulAut W} (h1 : ∀ w ∈ fixV Y, x w = w)
@@ -174,9 +141,9 @@ theorem card_fixV_zpowers_inf (hW : ∀ w : W, w ^ 2 = 1) (hb : IsTransvectionBl
     intro h4
     have hFeq : F = U := Subgroup.eq_of_le_of_card_ge hFU (by rw [h4, hU4])
     have huF : u ∈ F := hFeq ▸ huU
-    exact hu (mem_fixV_zpowers.mp huF.1)
+    exact hu (mem_fixV_zpowers_iff_apply.mp huF.1)
   obtain ⟨c, hcU, hc1, htc⟩ := exists_fix hW hb hL htL ht2
-  have hcF : c ∈ F := ⟨mem_fixV_zpowers.mpr htc, hcU⟩
+  have hcF : c ∈ F := ⟨mem_fixV_zpowers_iff_apply.mpr htc, hcU⟩
   have hne1 : Nat.card F ≠ 1 := by
     intro h1
     have := (Subgroup.card_eq_one.mp h1)
@@ -199,7 +166,7 @@ theorem fix_of_commute (hW : ∀ w : W, w ^ 2 = 1) (hb : IsTransvectionBlocks J 
     intro u hu
     have hmap := IsTransvectionBlocks.map_commSub_conjAut (Subgroup.zpowers f) d
     have hconj : B1.conjAut d (Subgroup.zpowers f) = Subgroup.zpowers f := by
-      rw [conjAut_eq_map, MonoidHom.map_zpowers]
+      rw [B3.conjAut_eq_map_conj, MonoidHom.map_zpowers]
       congr 1
       show d * f * d⁻¹ = f
       rw [hdf, mul_inv_cancel_right]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenTargets
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,18 +15,6 @@ open scoped commutatorElement Pointwise MatrixGroups
 namespace TwinExact
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem odd_orderOf_of_mem_oddCoreOf {K : Subgroup G} {y : G} (hy : y ∈ oddCoreOf K) :
-    Odd (orderOf y) := by
-  obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
-  have hodd := CFSG.ComponentClassification.OddCore.odd_card ↥K
-  have hdvd : orderOf y' ∣ Nat.card ↥(classicalInvolutionOddCore ↥K) :=
-    Subgroup.orderOf_dvd_natCard _ hy'
-  have hy2 : orderOf (K.subtype y') = orderOf y' := by
-    rw [← Subgroup.orderOf_coe]
-    rfl
-  rw [hy2]
-  exact hodd.of_dvd_nat hdvd
 
 theorem inf_oddCoreOf_eq_bot {K P : Subgroup G} (hP : IsPGroup 2 ↥P) :
     oddCoreOf K ⊓ P = ⊥ := by
@@ -127,16 +116,9 @@ theorem le_oddCoreInv {X : Type} [Group X] {N : Subgroup X} (h1 : N.Normal)
     (h2 : Odd (Nat.card ↥N)) : N ≤ classicalInvolutionOddCore X :=
   le_sSup ⟨h1, h2⟩
 
-omit [Finite G] in
-theorem conj_mem_of_subgroupOf_normal {H M : Subgroup G} (hle : H ≤ M)
-    (hN : (H.subgroupOf M).Normal) {m : G} (hm : m ∈ M) {x : G} (hx : x ∈ H) :
-    m * x * m⁻¹ ∈ H := by
-  have h := hN.conj_mem ⟨x, hle hx⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨m, hm⟩
-  simpa using Subgroup.mem_subgroupOf.mp h
-
 def conjSubHom {H M : Subgroup G} (hle : H ≤ M) (hN : (H.subgroupOf M).Normal) {m : G}
     (hm : m ∈ M) : ↥H →* ↥H where
-  toFun x := ⟨m * x * m⁻¹, conj_mem_of_subgroupOf_normal hle hN hm x.2⟩
+  toFun x := ⟨m * x * m⁻¹, CFSG.conj_mem_of_normal_subgroupOf hle hN hm x.2⟩
   map_one' := Subtype.ext (by simp)
   map_mul' x y := Subtype.ext (by simp [mul_assoc])
 
@@ -144,7 +126,7 @@ omit [Finite G] in
 theorem conjSubHom_surjective {H M : Subgroup G} (hle : H ≤ M) (hN : (H.subgroupOf M).Normal)
     {m : G} (hm : m ∈ M) : Function.Surjective (conjSubHom hle hN hm) := by
   intro y
-  refine ⟨⟨m⁻¹ * y * m⁻¹⁻¹, conj_mem_of_subgroupOf_normal hle hN (M.inv_mem hm) y.2⟩, ?_⟩
+  refine ⟨⟨m⁻¹ * y * m⁻¹⁻¹, CFSG.conj_mem_of_normal_subgroupOf hle hN (M.inv_mem hm) y.2⟩, ?_⟩
   exact Subtype.ext (by simp [conjSubHom, mul_assoc])
 
 omit [Finite G] in

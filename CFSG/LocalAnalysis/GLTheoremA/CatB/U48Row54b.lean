@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U48LayerY
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Transport
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U48Fix
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -273,16 +274,6 @@ theorem normalizer_cx_of_comm {G : Type} [Group G] {g y : G} (hgy : g * y = y * 
     exact Commute.conj_iff g
   exact hconj.symm
 
-theorem exists_noncomm_of_commutator_top {G : Type*} [Group G] [Nontrivial G]
-    (h : commutator G = ⊤) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have h1 : (⊤ : Subgroup G) ≤ Subgroup.centralizer (⊤ : Subgroup G) := fun x _ =>
-    Subgroup.mem_centralizer_iff.2 fun b _ => hc b x
-  have h2 : commutator G = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 h1
-  rw [h] at h2
-  exact top_ne_bot h2
-
 
 theorem statedSU3_diag_mem {ζ : K} (hζ9 : ζ ^ 9 = 1) (hζ0 : ζ ≠ 0) :
     ∃ a : ↥(StatedSU 3 (2 ^ 3) K), ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -411,7 +402,7 @@ noncomputable def cqSU3 :
       StatedProj (StatedSU 3 (2 ^ 3) K) :=
   (QuotientGroup.congr _ _ (MulEquiv.subgroupCongr
       (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU card_K 3))
-    (CFSG.LieType.Universal.Unitary.map_center_mulEquiv _)).trans
+    (ComponentClassification.OuterAutomorphisms.center_map_equiv _)).trans
     (QuotientGroup.quotientMulEquivOfEq
       (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card card_K (le_refl 3)
         (by decide)).2)
@@ -424,7 +415,7 @@ theorem cqSU3_mk (y : CFSG.ClassicalInvolution.Phan.Su K 2 3 3) :
         (by decide)).2)
     (QuotientGroup.congr_mk _ _ (MulEquiv.subgroupCongr
       (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU card_K 3))
-      (CFSG.LieType.Universal.Unitary.map_center_mulEquiv _) y)).trans
+      (ComponentClassification.OuterAutomorphisms.center_map_equiv _) y)).trans
     (QuotientGroup.quotientMulEquivOfEq_mk _ _)
 
 theorem fieldOn_layer_model {G : Type} [Group G] [Finite G] {M : Subgroup G} {g y : G}
@@ -448,7 +439,7 @@ theorem fieldOn_layer_model {G : Type} [Group G] [Finite G] {M : Subgroup G} {g 
     rw [h1, h2]
   have hgJ : g ∈ Subgroup.normalizer (J : Set G) := by
     apply mem_normalizer_iff_gLBConj_eq.2
-    rw [← hJl, ← CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25Ns.glaPLayer_gLBConj,
+    rw [← hJl, ← HardMathSupport.Solomon.LocalBalance.Lemma511Ns.l3_glaPLayer_gLBConj,
       mem_normalizer_iff_gLBConj_eq.1 hgX]
   refine ⟨hgJ, ?_⟩
   have hπker := restrictCent_ker φ hker hyM hφy
@@ -479,7 +470,7 @@ theorem fieldOn_layer_model {G : Type} [Group G] [Finite G] {M : Subgroup G} {g 
       φ ⟨x.1, hJM x.2⟩ :=
     fun x => kerEquiv_spec ht _
   let θ : PQuot 3 J ⧸ Subgroup.center (PQuot 3 J) ≃* StatedProj (StatedSU 3 (2 ^ 3) K) :=
-    (QuotientGroup.congr _ _ ε (CFSG.LieType.Universal.Unitary.map_center_mulEquiv ε)).trans cqSU3
+    (QuotientGroup.congr _ _ ε (ComponentClassification.OuterAutomorphisms.center_map_equiv ε)).trans cqSU3
   have hcore : ∀ a : ↥J, statedProjSUEquiv φ' 3 (2 ^ 3) (θ (QuotientGroup.mk (QuotientGroup.mk a))) =
       θ (QuotientGroup.mk (QuotientGroup.mk (conjL J g hgJ a))) := by
     intro a
@@ -506,7 +497,7 @@ theorem fieldOn_layer_model {G : Type} [Group G] [Finite G] {M : Subgroup G} {g 
         QuotientGroup.mk (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU card_K 3)
           (ε (QuotientGroup.mk x))) := fun x =>
       (congrArg cqSU3 (QuotientGroup.congr_mk _ _ ε
-        (CFSG.LieType.Universal.Unitary.map_center_mulEquiv ε) (QuotientGroup.mk x))).trans
+        (ComponentClassification.OuterAutomorphisms.center_map_equiv ε) (QuotientGroup.mk x))).trans
         (cqSU3_mk _)
     have hfmk : ∀ y : ↥(StatedSU 3 (2 ^ 3) K), statedProjSUEquiv φ' 3 (2 ^ 3) (QuotientGroup.mk y) =
         QuotientGroup.mk (statedSUEquiv φ' 3 (2 ^ 3) y) := fun y => rfl
@@ -532,7 +523,7 @@ theorem fieldOn_layer_model {G : Type} [Group G] [Finite G] {M : Subgroup G} {g 
     exact key.symm
   have hnon : ∃ a b : StatedProj (StatedSU 3 (2 ^ 3) K), a * b ≠ b * a := by
     have := hQ.2
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_commutator_top hcomm
+    obtain ⟨a, b, hab⟩ := exists_mul_ne_of_perfect hcomm
     exact ⟨θ a, θ b, fun h => hab (θ.injective (by rw [map_mul, map_mul]; exact h))⟩
   have hord : orderOf (statedProjSUEquiv φ' 3 (2 ^ 3)) = 3 :=
     orderOf_eq_prime (statedProj_field_pow_three hφ'3) (statedProj_field_ne_one hφ'3 hφ'1)

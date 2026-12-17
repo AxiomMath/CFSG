@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Cent2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -106,26 +107,26 @@ theorem exists_involution_over_z :
       _ = 1 := ht₀2
   · have hu' : (⟨u, huL⟩ : ↥L) ∈ X.C.P.α.ker := by
       rw [X.C.P.hαk]
-      exact (mem_pCore_iff_mem_blockQ _).2 (C1.blockU_le_blockQ hD.hL hu)
+      exact (ModA5.mem_pCore_iff_mem_blockQ' _).2 (H13.Ch4.G2Ru.blockU_le_blockQ hD.hL hu)
     rw [map_mul, MonoidHom.mem_ker.1 hu', mul_one, hℓ₀]
 
 theorem blockQ_eq_blockU : blockQ L = blockU L := by
   have hD := X.C.D
-  refine le_antisymm ?_ (C1.blockU_le_blockQ hD.hL)
+  refine le_antisymm ?_ (H13.Ch4.G2Ru.blockU_le_blockQ hD.hL)
   obtain ⟨ℓ, hℓ, hαℓ⟩ := X.exists_involution_over_z
   have hUL : blockU L ≤ L := hD.blockU_le_L
   have hN : ((blockU L).subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUL).mpr (C1.le_normalizer_blockU L)
   have hmem : ∀ q ∈ X.C.P.α.ker, (q : G) ∈ blockQ L := fun q hq => by
     rw [X.C.P.hαk] at hq
-    exact (mem_pCore_iff_mem_blockQ q).1 hq
+    exact (ModA5.mem_pCore_iff_mem_blockQ' q).1 hq
   have key := central_cover_trivial (Λ := ↥L) hD.hL.1 X.C.P.α X.C.P.hα ((blockU L).subgroupOf L)
     (fun u hu => by
       rw [MonoidHom.mem_ker]
       have hu' : u ∈ X.C.P.α.ker := by
         rw [X.C.P.hαk]
-        exact (mem_pCore_iff_mem_blockQ u).2
-          (C1.blockU_le_blockQ hD.hL (Subgroup.mem_subgroupOf.1 hu))
+        exact (ModA5.mem_pCore_iff_mem_blockQ' u).2
+          (H13.Ch4.G2Ru.blockU_le_blockQ hD.hL (Subgroup.mem_subgroupOf.1 hu))
       exact hu')
     (fun q hq => by
       have hqP : (q : G) ∈ pCoreOf 2 H :=
@@ -136,10 +137,10 @@ theorem blockQ_eq_blockU : blockQ L = blockU L := by
     (fun q hq g => Subgroup.mem_subgroupOf.2 (C1.commutator_mem_blockU (hmem q hq) g.2))
     ℓ hℓ hαℓ
   intro q hq
-  have hqL : q ∈ L := C1.blockQ_le L hq
+  have hqL : q ∈ L := Setup.Campbell.blockQ_le_self L hq
   have hk : (⟨q, hqL⟩ : ↥L) ∈ X.C.P.α.ker := by
     rw [X.C.P.hαk]
-    exact (mem_pCore_iff_mem_blockQ _).2 hq
+    exact (ModA5.mem_pCore_iff_mem_blockQ' _).2 hq
   exact Subgroup.mem_subgroupOf.1 (key hk)
 
 theorem pCoreOf_conjJoin_le_Q :
@@ -154,7 +155,7 @@ theorem pCoreOf_conjJoin_le_Q :
   have hLK : L ≤ conjJoin S L := C56.le_conjJoin L S.one_mem
   have hL₂K : conjR L t ≤ conjJoin S L := hD.L₂_le_K
   have hLn : L ≤ normalizer ((conjR L t : Subgroup G) : Set G) :=
-    C5.le_normalizer_of_commute (fun u hu a ha => hD.comm_elem u hu a ha)
+    shift_le_normalizer_of_comm (fun u hu a ha => hD.comm_elem u hu a ha)
   have hq' : q ∈ ((L ⊔ conjR L t : Subgroup G) : Set G) := by
     rw [← hD.hjoin]; exact hqK
   rw [Subgroup.coe_mul_of_left_le_normalizer_right L (conjR L t) hLn] at hq'
@@ -214,7 +215,7 @@ theorem blockU0_eq_pCoreOf : blockU0 S L = pCoreOf 2 (conjJoin S L) := by
   have hD := X.C.D
   rw [hD.blockU0_eq]
   apply le_antisymm
-  · refine sup_le ((C1.blockU_le_blockQ hD.hL).trans (C56.blockQ_le_pCoreOf_conjJoin hD.hcs)) ?_
+  · refine sup_le ((H13.Ch4.G2Ru.blockU_le_blockQ hD.hL).trans (C56.blockQ_le_pCoreOf_conjJoin hD.hcs)) ?_
     have h1 : blockU2 L t ≤ blockQ (conjR L t) := by
       rw [X.blockQ_conjR_eq]
     have h2 := C56.blockQ_le_pCoreOf_conjJoin hD.swap_cs

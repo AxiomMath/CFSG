@@ -141,18 +141,6 @@ theorem commute_of_actsAs_inner {φ : ↥(unitarySU 2 n K 6) →* G} {b : G} {t 
     _ = (φ s₀)⁻¹ * (φ s₀ * φ s * (φ s₀)⁻¹) * b := by rw [h1]
     _ = φ s * ((φ s₀)⁻¹ * b) := by group
 
-theorem isElemAbelian_zpowers {g : G} (hg : g ^ 3 = 1) :
-    CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers g) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    show (a : G) * b = b * a
-    rw [← hi, ← hj, ← _root_.zpow_add, ← _root_.zpow_add, add_comm]
-  · intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hg,
-      _root_.one_zpow]
-
 theorem false_of_injective_cover [Finite K] [Finite G] (hKd : UnitaryFieldData 2 n K)
     (hpq : 3 ∣ 2 ^ n + 1) (φ : ↥(unitarySU 2 n K 6) →* G) (hφ : Function.Injective φ)
     {B : Subgroup G} (hB : CFSG.Open.IsElemAbelian 3 B) (hrank : LargeEvenTwoLocalRank 3 G ≤ 4)
@@ -217,8 +205,8 @@ theorem false_of_injective_cover [Finite K] [Finite G] (hKd : UnitaryFieldData 2
     set S : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers c with hS
     have hx3 : x ^ 3 = 1 := hB.2 x hxB
     have hSab : CFSG.Open.IsElemAbelian 3 S :=
-      CFSG.StandardType.TableB.isElemAbelian_sup (isElemAbelian_zpowers hx3)
-        (isElemAbelian_zpowers hc3) (fun a ha b hb => by
+      HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3)
+        (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hc3) (fun a ha b hb => by
           obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
           obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
           exact ((hxc.zpow_left i).zpow_right j).eq)

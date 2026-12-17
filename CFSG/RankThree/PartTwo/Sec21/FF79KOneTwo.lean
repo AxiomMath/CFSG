@@ -8,6 +8,11 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Open.StatedZModTwo
 import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
 import CFSG.GroupTheory.GL52.OrderThreeTwo
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.GroupTheory.GL52.OrderThreeFour
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_3
 
 public section
 
@@ -16,22 +21,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG.GroupTheory.GL52
 
 variable {G : Type} [Group G]
-
-private theorem layer_eq_of_normal_quasisimple {Y : Type*} [Group Y] (E : Subgroup Y) [E.Normal]
-    (hE : CFSG.IsQuasisimple ↥E) (hsolv : Group.IsSolvable (Y ⧸ E)) : CFSG.layer Y = E := by
-  refine le_antisymm (sSup_le fun K hK => ?_)
-    (le_sSup ⟨hE, Subgroup.Normal.isSubnormal inferInstance⟩)
-  have : Group.IsPerfect ↥K := hK.1.1
-  let f : ↥K →* Y ⧸ E := (QuotientGroup.mk' E).comp K.subtype
-  have : Group.IsPerfect ↥f.range := Group.IsPerfect.range f
-  have := hsolv
-  intro x hx
-  by_contra hxE
-  have hnt : Nontrivial ↥f.range := by
-    refine ⟨⟨⟨f ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩, 1, fun h => hxE ?_⟩⟩
-    have h1 : f ⟨x, hx⟩ = 1 := congrArg Subtype.val h
-    exact (QuotientGroup.eq_one_iff x).mp h1
-  exact Group.IsPerfect.not_isSolvable ↥f.range inferInstance
 
 private theorem lay_eq_of_sup {A K C : Subgroup G} (hsup : A ⊔ K = C)
     (hcomm : ∀ a ∈ A, ∀ k ∈ K, a * k = k * a) (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
@@ -76,31 +65,10 @@ private theorem lay_eq_of_sup {A K C : Subgroup G} (hsup : A ⊔ K = C)
   have : Group.IsSolvable ↥(A.subgroupOf C) := Group.isSolvable_of_comm fun a b =>
     Subtype.ext (Subtype.ext (hA _ (Subgroup.mem_subgroupOf.mp a.2) _
       (Subgroup.mem_subgroupOf.mp b.2)))
-  have hlay := layer_eq_of_normal_quasisimple (K.subgroupOf C) hE
+  have hlay := OddStandard.SmallF3.Omega.LayerS6.layer_eq_of_normal_quasisimple (K.subgroupOf C) hE
     (Group.isSolvable_of_surjective hψ)
   show (CFSG.layer ↥C).map C.subtype = K
   rw [hlay, Subgroup.subgroupOf_map_subtype, inf_of_le_left hKC]
-
-private theorem exists_mul_ne_of_not_prime {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hQ : ¬ (Nat.card Q).Prime) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  simp only [not_exists, ne_eq, not_not] at h
-  let : CommGroup Q := { (inferInstance : Group Q) with mul_comm := h }
-  exact hQ IsSimpleGroup.prime_card
-
-private theorem isLnq_of_equiv_SL2F4 {K : Subgroup G}
-    (e : K ≃* Matrix.SpecialLinearGroup (Fin 2) F4) : IsLnq 2 2 2 K :=
-  ⟨⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩, F4, inferInstance, inferInstance,
-    card_F4.trans (by norm_num),
-    ⟨e.trans (((QuotientGroup.quotientMulEquivOfEq ord3_center_SL2_F4).trans
-      QuotientGroup.quotientBot).symm.trans
-        (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F4))⟩⟩
-
-private theorem isLnq_of_equiv_GL3 {K : Subgroup G} (e : K ≃* GL (Fin 3) (ZMod 2)) :
-    IsLnq 3 2 1 K :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two le_rfl
-    (e.trans (Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr
-      (CFSG.Open.StatedAPI.statedSL_eq_top_of_card_two (K := ZMod 2) (by simp) 3).symm)))
 
 private theorem cen_symm {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (y : Y) :
     Cen (e.symm y) = (Subgroup.centralizer ({y} : Set Y)).map e.symm.toMonoidHom := by
@@ -166,7 +134,7 @@ private theorem sylow_facts {X Y : Type} [Group X] [Group Y] [Finite X] [Finite 
     (P : Sylow 3 X) :
     IsElemAb 3 2 (P : Subgroup X) ∧ Nat.card (Nor (P : Subgroup X)) = 9 * 8 := by
   classical
-  have hP : Nat.card P = 3 ^ 2 := card_sylow_of_card_eq_pow_mul (p := 3) (k := 2) (m := m)
+  have hP : Nat.card P = 3 ^ 2 := sylow_card_of (p := 3) (n := 2) (m := m)
     (by rw [Nat.card_congr e.toEquiv, hcard]) hm P
   obtain ⟨R, hR⟩ := exists_sylow_eq_of_card_pow (p := 3) (k := 2)
     (H := (P : Subgroup X).map e.toMonoidHom)
@@ -215,13 +183,13 @@ theorem ff79_1_2_five (X : Type) [Group X] [Finite X] (hX : IsLnq 5 2 1 (⊤ : S
   obtain ⟨e4⟩ := ord3_K4_equiv
   obtain ⟨e2⟩ := ord3_K2_equiv_GL
   have := ord3_isSimple_SL2_F4
-  have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : IsSimpleGroup ↥ord3K4 := e4.isSimpleGroup
   have : IsSimpleGroup ↥ord3K2 := e2.isSimpleGroup
-  have hK4 : ∃ a b : ↥ord3K4, a * b ≠ b * a := exists_mul_ne_of_not_prime (by
+  have hK4 : ∃ a b : ↥ord3K4, a * b ≠ b * a := exists_noncomm_of_simple_of_not_prime (by
     rw [Nat.card_congr e4.toEquiv, ord3_card_SL2_F4]
     norm_num)
-  have hK2 : ∃ a b : ↥ord3K2, a * b ≠ b * a := exists_mul_ne_of_not_prime (by
+  have hK2 : ∃ a b : ↥ord3K2, a * b ≠ b * a := exists_noncomm_of_simple_of_not_prime (by
     rw [Nat.card_congr e2.toEquiv, CFSG.ComponentClassification.GHarris.card_GL32_gh]
     norm_num)
   have hord : ∀ x : X, orderOf x = 3 → orderOf (e x) = 3 := fun x hx => by
@@ -238,7 +206,7 @@ theorem ff79_1_2_five (X : Type) [Group X] [Finite X] (hX : IsLnq 5 2 1 (⊤ : S
     exact isLnq_of_equiv_SL2F4 (K := ord3K4.map e.symm.toMonoidHom)
       ((e.symm.subgroupMap ord3K4).symm.trans e4)
   · rw [lay_cen e ord3_centralizer_T2 hK2]
-    exact isLnq_of_equiv_GL3 (K := ord3K2.map e.symm.toMonoidHom)
+    exact FF81.isLnq_of_mulEquiv_gl_three_two (K := ord3K2.map e.symm.toMonoidHom)
       ((e.symm.subgroupMap ord3K2).symm.trans e2)
   ·
     rcases ord3_classify (hord x hx) with ⟨-, hc⟩ | ⟨-, hc⟩
@@ -266,7 +234,7 @@ theorem ff79_1_2_four (X : Type) [Group X] [Finite X] (hX : IsLnq 4 2 1 (⊤ : S
   obtain ⟨e5⟩ := gl4_K5_equiv
   have := ord3_isSimple_SL2_F4
   have : IsSimpleGroup ↥gl4K4 := e4.isSimpleGroup
-  have hK4 : ∃ a b : ↥gl4K4, a * b ≠ b * a := exists_mul_ne_of_not_prime (by
+  have hK4 : ∃ a b : ↥gl4K4, a * b ≠ b * a := exists_noncomm_of_simple_of_not_prime (by
     rw [Nat.card_congr e4.toEquiv, ord3_card_SL2_F4]
     norm_num)
   have hord : ∀ x : X, orderOf x = 3 → orderOf (e x) = 3 := fun x hx => by

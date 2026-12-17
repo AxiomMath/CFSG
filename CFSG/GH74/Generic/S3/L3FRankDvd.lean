@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Generic.S3.L3ClassC2T2
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -8,25 +11,11 @@ namespace CFSG.GH74.Generic.S3.L3Ord
 
 open CFSG.Open (ordA ordTwistedA ordBC ordG2 ordTrialityD4 ordRee)
 
-theorem sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with h | h
-  · subst h; simp
-  · obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-    refine ⟨m + 2, ?_⟩
-    rw [Nat.add_sub_cancel, show (m + 1) ^ 2 = m * (m + 2) + 1 by ring]; simp
-
-theorem add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with h | h
-  · subst h; simp
-  · obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-    refine ⟨m, ?_⟩
-    rw [show (m + 1) ^ 2 = m * (m + 2) + 1 by ring]; simp [mul_comm]
-
 theorem pow_dvd_ordA {m q : ℕ} (hm : 1 ≤ m) (hq : 1 ≤ q) : q ^ (m * (m + 1) / 2) ∣ ordA m q := by
   have hg : Nat.gcd (m + 1) (q - 1) ∣
       q ^ (m * (m + 1) / 2) * ∏ i ∈ Finset.Icc 2 (m + 1), (q ^ i - 1) := by
     refine Dvd.dvd.mul_left ?_ _
-    refine (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans ?_)
+    refine (Nat.gcd_dvd_right _ _).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans ?_)
     exact Finset.dvd_prod_of_mem (fun i => q ^ i - 1) (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩)
   have hmul : ordA m q * Nat.gcd (m + 1) (q - 1) =
       q ^ (m * (m + 1) / 2) * ∏ i ∈ Finset.Icc 2 (m + 1), (q ^ i - 1) := by
@@ -41,22 +30,13 @@ theorem pow_dvd_ordA {m q : ℕ} (hm : 1 ≤ m) (hq : 1 ≤ q) : q ^ (m * (m + 1
     rw [hmul]; exact Dvd.intro _ rfl
   exact hcop.dvd_of_dvd_mul_right this
 
-theorem toNat_sq (q : ℕ) : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat = q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with h | h
-  · subst h; simp
-  · have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ h
-    have : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
-      push_cast [Nat.cast_sub h1]
-      ring
-    rw [this]; exact Int.toNat_natCast _
-
 theorem pow_dvd_ordTwistedA {m q : ℕ} (hm : 1 ≤ m) : q ^ (m * (m + 1) / 2) ∣ ordTwistedA m q := by
   have hg : Nat.gcd (m + 1) (q + 1) ∣
       q ^ (m * (m + 1) / 2) * ∏ i ∈ Finset.Icc 2 (m + 1), (q ^ i - (-1 : ℤ) ^ i).toNat := by
     refine Dvd.dvd.mul_left ?_ _
     refine (Nat.gcd_dvd_right _ _).trans ?_
     have h2 : q + 1 ∣ (q ^ 2 - (-1 : ℤ) ^ 2).toNat := by
-      rw [toNat_sq]; exact add_one_dvd_sq_sub_one q
+      rw [toNat_sq]; exact RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q
     exact h2.trans (Finset.dvd_prod_of_mem (fun i => ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat)
       (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩))
   have hmul : ordTwistedA m q * Nat.gcd (m + 1) (q + 1) =
@@ -74,7 +54,7 @@ theorem pow_dvd_ordTwistedA {m q : ℕ} (hm : 1 ≤ m) : q ^ (m * (m + 1) / 2) �
 theorem pow_dvd_ordBC {m q : ℕ} (hm : 1 ≤ m) (hq : 1 ≤ q) : q ^ (m * m) ∣ ordBC m q := by
   have hg : Nat.gcd 2 (q - 1) ∣ q ^ (m * m) * ∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) := by
     refine Dvd.dvd.mul_left ?_ _
-    refine (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans ?_)
+    refine (Nat.gcd_dvd_right _ _).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans ?_)
     exact Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) (Finset.mem_Icc.2 ⟨le_rfl, hm⟩)
   have hmul : ordBC m q * Nat.gcd 2 (q - 1) =
       q ^ (m * m) * ∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) := by
@@ -88,12 +68,6 @@ theorem pow_dvd_ordBC {m q : ℕ} (hm : 1 ≤ m) (hq : 1 ≤ q) : q ^ (m * m) �
   have : q ^ (m * m) ∣ ordBC m q * Nat.gcd 2 (q - 1) := by
     rw [hmul]; exact Dvd.intro _ rfl
   exact hcop.dvd_of_dvd_mul_right this
-
-theorem pow_dvd_ordG2 (q : ℕ) : q ^ 6 ∣ ordG2 q :=
-  ⟨(q ^ 6 - 1) * (q ^ 2 - 1), by unfold ordG2; ring⟩
-
-theorem pow_dvd_ordTrialityD4 (q : ℕ) : q ^ 12 ∣ ordTrialityD4 q :=
-  ⟨(q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1), by unfold ordTrialityD4; ring⟩
 
 theorem pow_dvd_ordRee (q : ℕ) : q ^ 3 ∣ ordRee q :=
   ⟨(q ^ 3 + 1) * (q - 1), by unfold ordRee; ring⟩

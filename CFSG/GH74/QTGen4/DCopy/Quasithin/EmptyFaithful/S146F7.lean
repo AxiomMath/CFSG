@@ -85,7 +85,7 @@ theorem IsDec12.not_case13Two_F4 (S : Setting146 G T M) (h5 : Stage1461Five) (h1
     apply hD.2
     intro x hx
     exact mem_centralizerMod.mpr ⟨hx, Subgroup.centralizer_le_normalizer _
-      (le_centralizer_quasithinOmegaOneCenter T (S.pCoreOf_le_T hH (hle hx))),
+      (H13.A5.T_le_centralizer_omegaOneCenter T (S.pCoreOf_le_T hH (hle hx))),
       fun u hu => S.comm_mem_Z hH hu (hle hx)⟩
   obtain ⟨z, hz, hz1⟩ := S.exists_ne_one_Z
   have hwA : (g : G) * z * (g : G)⁻¹ ∈ F8.A₁ (quasithinOmegaOneCenter T) (g : G) :=

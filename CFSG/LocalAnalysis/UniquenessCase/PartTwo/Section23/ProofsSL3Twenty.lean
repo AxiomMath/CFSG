@@ -25,12 +25,12 @@ private theorem uc22s23_20_1_mem_normalizer_conj_Z {D : Data G} {Ch : Choice2011
       have hmem : c.N ∈ calMOf (c.L ⊔ D.T) := by rw [c.hN]; simp
       exact hmem.2
     exact (le_sup_left : c.L ≤ c.L ⊔ D.T).trans hNle
-  have hVE : c.V ≤ c.E := uc22p22v_le_conjClosure D.M c.V
+  have hVE : c.V ≤ c.E := InS3.Campbell340.le_conjClosure_self D.M c.V
   have hZgV : ∀ z ∈ D.Z, g * z * g⁻¹ ∈ c.V := by
     intro z hz
     exact (Subgroup.mem_normalizer_iff.mp
       (uc22p22v_le_normalizer_conjClosure c.N D.Z (hLN hgL)) z).mp
-      (uc22p22v_le_conjClosure c.N D.Z hz)
+      (InS3.Campbell340.le_conjClosure_self c.N D.Z hz)
   let Zg : Subgroup G := D.Z.map (MulAut.conj g).toMonoidHom
   change x ∈ Subgroup.normalizer (Zg : Set G)
   have hconj_of_cent {y : G} (hy : y ∈ Subgroup.centralizer (c.E : Set G)) :

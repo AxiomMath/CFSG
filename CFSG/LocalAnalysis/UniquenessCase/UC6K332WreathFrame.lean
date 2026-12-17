@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K332Wreath
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieTwistFrame
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -17,14 +19,6 @@ theorem factorization_factorial_three : (Nat.factorial 3).factorization 3 = 1 :=
   simp [Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd]
 
 variable {S : Type} [Group S]
-
-theorem finRotate_three_mem : finRotate 3 ∈ alternatingGroup (Fin 3) := by
-  rw [Equiv.Perm.mem_alternatingGroup, sign_finRotate]
-  decide
-
-theorem finRotate_three_inv_apply (i : Fin 3) :
-    ((finRotate 3)⁻¹ : Equiv.Perm (Fin 3)) i = i - 1 := by
-  fin_cases i <;> decide
 
 theorem listRow_of_twistFrame [Finite S] {a : ℕ} (ha : 1 ≤ a) {μ : ℤ} (hμ : ¬ (3 : ℤ) ∣ μ - 1)
     (F : TwistFrame (Multiplicative (ZMod (3 ^ a))) 3 S μ)

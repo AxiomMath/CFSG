@@ -6,6 +6,15 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Burnside
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.InvariantQuotientFixedPoints
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.Basic_4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -14,15 +23,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open Subgroup
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem thc_le_pCore {p : ℕ} [Fact p.Prime] {S : Subgroup X} (hS : S.IsSubnormal)
-    (hp : IsPGroup p S) : S ≤ CFSG.pCore p X := by
-  have h := CFSG.LocalCores.prime_set_core_subnormal_intersection {q : Nat.Primes | q.val = p} hS
-  rw [← CFSG.pCore_eq_piCore ↥S p, ← CFSG.pCore_eq_piCore X p] at h
-  have htop : CFSG.pCore p ↥S = ⊤ :=
-    top_unique (le_sSup ⟨inferInstance, hp.of_equiv Subgroup.topEquiv.symm⟩)
-  rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h.le.trans inf_le_right
 
 theorem thc_le_pPrimeCore {p : ℕ} [Fact p.Prime] {S : Subgroup X} (hS : S.IsSubnormal)
     (hcop : p.Coprime (Nat.card S)) : S ≤ CFSG.pPrimeCore p X := by
@@ -79,21 +79,6 @@ theorem thc_dvd_card {p : ℕ} (hp : p.Prime) (h2 : CFSG.pPrimeCore p X = ⊥) {
   have := CFSG.LocalCores.isQuasisimple_nontrivial hL.1
   exact (Subgroup.nontrivial_iff_ne_bot _).mp this rfl
 
-omit [Finite X] in
-theorem thc_eq_one {L : Subgroup X} (hZ : center L = ⊥) {y : X} (hyL : y ∈ L)
-    (hyC : y ∈ centralizer (L : Set X)) : y = 1 := by
-  have hz : (⟨y, hyL⟩ : L) ∈ center L := by
-    rw [mem_center_iff]
-    intro g
-    exact Subtype.ext (mem_centralizer_iff.mp hyC g g.2)
-  rw [hZ, mem_bot] at hz
-  exact congrArg Subtype.val hz
-
-theorem thc_le_centralizer {L₁ L₂ : Subgroup X} (h₁ : CFSG.IsComponent L₁)
-    (h₂ : CFSG.IsComponent L₂) (hne : L₁ ≠ L₂) : L₁ ≤ centralizer (L₂ : Set X) :=
-  commutator_eq_bot_iff_le_centralizer.mp
-    ((CFSG.LocalCores.distinct_components_commute h₁ h₂).resolve_left hne)
-
 theorem thc_closure {p : ℕ} (hp : p.Prime) {E : Subgroup X} (hE : IsElemAbelian p E) {y : X}
     (hy : y ^ p = 1) (hyE : y ∈ centralizer (E : Set X)) (hyn : y ∉ E) :
     IsElemAbelian p (closure ((E : Set X) ∪ {y})) ∧
@@ -147,61 +132,16 @@ theorem thc_card_closure {p : ℕ} (hp : p.Prime) {L E : Subgroup X} (hZ : cente
   rw [h1, orderOf_one] at hy
   exact hp.one_lt.ne hy
 
-omit [Finite X] in
-theorem thc_isElemAbelian_bot (p : ℕ) : IsElemAbelian p (⊥ : Subgroup X) :=
-  ⟨inferInstance, fun x hx => by rw [mem_bot.mp hx, one_pow]⟩
-
 theorem thc_false_of_le {p : ℕ} (hp : p.Prime) {a : ℕ} (h1 : p * p ^ 2 ≤ a) (h2 : a ≤ p ^ 2) :
     False :=
   absurd (Nat.le_of_mul_le_mul_right (by rw [one_mul]; exact h1.trans h2) (pow_pos hp.pos 2))
     (not_le.mpr hp.one_lt)
 
 omit [Finite X] in
-theorem thc_mem_normalizer_inf {H K : Subgroup X} {g : X} (hH : g ∈ normalizer (H : Set X))
-    (hK : g ∈ normalizer (K : Set X)) : g ∈ normalizer ((H ⊓ K : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [map_inf_eq _ _ _ (MulAut.conj g).injective, hH, hK]
-
-omit [Finite X] in
-theorem thc_mem_normalizer_sup {H K : Subgroup X} {g : X} (hH : g ∈ normalizer (H : Set X))
-    (hK : g ∈ normalizer (K : Set X)) : g ∈ normalizer ((H ⊔ K : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-omit [Finite X] in
-theorem thc_card_sup_dvd {U E : Subgroup X} (hE : E ≤ normalizer (U : Set X)) :
-    Nat.card (U ⊔ E : Subgroup X) ∣ Nat.card U * Nat.card E := by
-  have : (U.subgroupOf E).Normal := normal_subgroupOf_of_le_normalizer hE
-  have : (U.subgroupOf (E ⊔ U)).Normal := normal_subgroupOf_sup_of_le_normalizer hE
-  have hq : Nat.card ((E ⊔ U : Subgroup X) ⧸ U.subgroupOf (E ⊔ U)) ∣ Nat.card E := by
-    rw [← Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient E U hE).toEquiv]
-    exact card_quotient_dvd_card _
-  have hU : Nat.card (U.subgroupOf (E ⊔ U)) = Nat.card U :=
-    Nat.card_congr (subgroupOfEquivOfLe (le_sup_right : U ≤ E ⊔ U)).toEquiv
-  rw [sup_comm, card_eq_card_quotient_mul_card_subgroup (U.subgroupOf (E ⊔ U)), hU, mul_comm]
-  exact mul_dvd_mul_left _ hq
-
-omit [Finite X] in
 theorem thc_coprime_card_sup {p : ℕ} {U E : Subgroup X} (hE : E ≤ normalizer (U : Set X))
     (hU : p.Coprime (Nat.card U)) (hE' : p.Coprime (Nat.card E)) :
     p.Coprime (Nat.card (U ⊔ E : Subgroup X)) :=
   Nat.Coprime.coprime_dvd_right (thc_card_sup_dvd hE) (Nat.Coprime.mul_right hU hE')
-
-omit [Finite X] in
-theorem thc_map_conj_mul (L : Subgroup X) (g h : X) :
-    L.map (MulAut.conj (g * h)).toMonoidHom =
-      (L.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem thc_coprime_of_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgroup X}
-    (hA : IsPGroup 2 A) : p.Coprime (Nat.card A) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hA
-  rw [hk]
-  exact Nat.Coprime.pow_right k ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
 
 theorem thc_exists_mul {p : ℕ} (hp : p.Prime) {R K M : Subgroup X} (hR : IsPGroup p R)
     (hMK : M ≤ K) (hMn : (M.subgroupOf K).Normal) (hRK : R ≤ normalizer (K : Set X))
@@ -294,7 +234,7 @@ theorem thc_mem_normalizer_of_pow_eq_one {p : ℕ} {D : Subgroup X} (hF : Thomps
     exact pow_mem hg2 _
   have h12 : L.map (MulAut.conj g).toMonoidHom ≠ L.map (MulAut.conj (g * g)).toMonoidHom := by
     intro h
-    rw [thc_map_conj_mul] at h
+    rw [conj_map_mul] at h
     exact h01 (map_injective (MulAut.conj g).injective h)
   exact thc_not_three hF hL hL1 hL2 h01 h02 h12
 
@@ -329,8 +269,8 @@ theorem thc_normal {p : ℕ} {D : Subgroup X} (hF : ThompsonFrame p D) {L₁ L�
       · exact mem_normalizer_iff_map_conj_eq.mp hn.2
     rw [mem_normalizer_iff_map_conj_eq]
     change L.map (MulAut.conj (g * n * g⁻¹)).toMonoidHom = L
-    rw [thc_map_conj_mul, thc_map_conj_mul, hfix,
-      ← thc_map_conj_mul, mul_inv_cancel]
+    rw [conj_map_mul, conj_map_mul, hfix,
+      ← conj_map_mul, mul_inv_cancel]
     convert map_id L
     ext x
     simp
@@ -409,8 +349,8 @@ theorem thc_le_of_normal {p : ℕ} (hp : p.Prime) {D N₀ A : Subgroup X} (hD : 
   intro a ha
   obtain ⟨c, hc, m, hm, rfl⟩ := thc_exists_mul hp hD (K := A) (M := A ⊓ N₀) inf_le_left
     ((normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun g hg =>
-      thc_mem_normalizer_inf (le_normalizer hg) (hNn g))
-    hDA (fun d hd => thc_mem_normalizer_inf (hDA hd) (hNn d))
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg) (hNn g))
+    hDA (fun d hd => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDA hd) (hNn d))
     (Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) hA)
     (fun k hk r hr => ⟨A.mul_mem (A.inv_mem hk) ((mem_normalizer_iff.mp (hDA hr) k).mp hk), by
       rw [← mul_assoc, ← mul_assoc]
@@ -427,12 +367,12 @@ theorem thc_le_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {D L₁ L₂ O₁ O�
     (hAL₁ : A ≤ normalizer (L₁ : Set X)) (hAL₂ : A ≤ normalizer (L₂ : Set X)) :
     A ≤ ((O₂ ⊓ L₁) ⊔ (O₁ ⊓ L₂)) ⊔ Q := by
   have hL₂₁ : L₂ ≤ centralizer (L₁ : Set X) := le_centralizer_iff.mp hL₁₂
-  have hAcop := thc_coprime_of_two hp hp2 hA
+  have hAcop := coprime_card_of_isPGroup_two hp hp2 hA
   set M : Subgroup X := (A ⊓ L₁) ⊔ (A ⊓ L₂)
   have hMA : M ≤ A := sup_le inf_le_left inf_le_left
   have hNM : ∀ g : X, g ∈ normalizer (A : Set X) → g ∈ normalizer (L₁ : Set X) →
       g ∈ normalizer (L₂ : Set X) → g ∈ normalizer (M : Set X) := fun g hgA hg₁ hg₂ =>
-    thc_mem_normalizer_sup (thc_mem_normalizer_inf hgA hg₁) (thc_mem_normalizer_inf hgA hg₂)
+    mem_normalizer_sup_of_mem (WeakClosure81.seven_twelve_root_mem_normalizer_inf hgA hg₁) (WeakClosure81.seven_twelve_root_mem_normalizer_inf hgA hg₂)
   have hDM : D ≤ normalizer (M : Set X) := fun d hd => hNM d (hDA hd) (hDL₁ hd) (hDL₂ hd)
   have hcomm : ∀ {L : Subgroup X}, A ≤ normalizer (L : Set X) → ∀ a ∈ A, ∀ x ∈ D ⊓ L,
       a⁻¹ * x * a * x⁻¹ ∈ A ⊓ L := by
@@ -454,7 +394,7 @@ theorem thc_le_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {D L₁ L₂ O₁ O�
     fun hO he hLL' hDL => hO.le _
       ((inf_le_right.trans hLL').trans (centralizer_le (Set.singleton_subset_iff.mpr he)))
       (Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) hAcop)
-      (fun d hd => thc_mem_normalizer_inf (hDA hd) (hDL hd))
+      (fun d hd => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDA hd) (hDL hd))
   have hMB : M ≤ (O₂ ⊓ L₁) ⊔ (O₁ ⊓ L₂) :=
     sup_le_sup (le_inf (hW hO₂ he₂ hL₁₂ hDL₁) inf_le_right) (le_inf (hW hO₁ he₁ hL₂₁ hDL₂)
       inf_le_right)
@@ -500,7 +440,7 @@ theorem ThompsonFrame.component_unique {p : ℕ} {X : Type} [Group X] [Finite X]
   have hle : invariantTwoJoinIn D ⊤ ≤ ((O₂ ⊓ L₁) ⊔ (O₁ ⊓ L₂)) ⊔ Q :=
     invariantTwoJoinIn_le_of_forall fun A _ hA hDA => by
       have hAN := thc_le_of_normal hF.prime hDp (thc_normal hF h₁ h₂ hne) (le_inf hDL₁ hDL₂) hCN
-        (thc_coprime_of_two hF.prime hF.odd hA) hDA
+        (coprime_card_of_isPGroup_two hF.prime hF.odd hA) hDA
       exact thc_le_sup hF.prime hF.odd hDp hDL₁ hDL₂ hD₁₂ hL₁₂ he₁.2 he₂.2 hO₁ hO₂ hQmem hA hDA
         (hAN.trans inf_le_left) (hAN.trans inf_le_right)
   have hB : p.Coprime (Nat.card ((O₂ ⊓ L₁) ⊔ (O₁ ⊓ L₂) : Subgroup X)) :=
@@ -511,9 +451,9 @@ theorem ThompsonFrame.component_unique {p : ℕ} {X : Type} [Group X] [Finite X]
       (Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) hO₂.coprime)
       (Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) hO₁.coprime)
   have hQB : Q ≤ normalizer (((O₂ ⊓ L₁) ⊔ (O₁ ⊓ L₂) : Subgroup X) : Set X) := fun g hg =>
-    thc_mem_normalizer_sup
-      (thc_mem_normalizer_inf (hO₂.normal (hC he₂.1 (hQC hg))) (hCN (hQC hg)).1)
-      (thc_mem_normalizer_inf (hO₁.normal (hC he₁.1 (hQC hg))) (hCN (hQC hg)).2)
+    mem_normalizer_sup_of_mem
+      (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hO₂.normal (hC he₂.1 (hQC hg))) (hCN (hQC hg)).1)
+      (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hO₁.normal (hC he₁.1 (hQC hg))) (hCN (hQC hg)).2)
   exact (Nat.Prime.coprime_iff_not_dvd hF.prime).mp (thc_coprime_card_sup hQB hB hQcop)
     (hF.join.trans (card_dvd_of_le hle))
 

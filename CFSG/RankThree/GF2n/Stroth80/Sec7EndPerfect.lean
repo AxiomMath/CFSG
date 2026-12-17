@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7EndInf
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_15Perf
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23GOCBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -296,38 +299,6 @@ theorem endg_perfect_fixes_small_set {Kp : Subgroup X} (hKperf : ⁅Kp, Kp⁆ = 
   simpa [act, perm] using h2
 
 omit [Finite X] in
-theorem endg_mem_sup_of_commute {Y N : Subgroup X} (hc : ∀ y ∈ Y, ∀ n ∈ N, y * n = n * y)
-    {x : X} (hx : x ∈ Y ⊔ N) : ∃ y ∈ Y, ∃ n ∈ N, x = y * n := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, N.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, Y.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, Y.one_mem, 1, N.one_mem, (mul_one 1).symm⟩
-  | mul a b _ _ ha hb =>
-    obtain ⟨y, hy, n, hn, rfl⟩ := ha
-    obtain ⟨y', hy', n', hn', rfl⟩ := hb
-    refine ⟨y * y', Y.mul_mem hy hy', n * n', N.mul_mem hn hn', ?_⟩
-    have := hc y' hy' n hn
-    calc y * n * (y' * n') = y * (n * y') * n' := by group
-      _ = y * (y' * n) * n' := by rw [this]
-      _ = y * y' * (n * n') := by group
-  | inv a _ ha =>
-    obtain ⟨y, hy, n, hn, rfl⟩ := ha
-    refine ⟨y⁻¹, Y.inv_mem hy, n⁻¹, N.inv_mem hn, ?_⟩
-    have := hc y hy n hn
-    calc (y * n)⁻¹ = n⁻¹ * y⁻¹ := by group
-      _ = y⁻¹ * n⁻¹ := by
-        have h2 : y⁻¹ * n = n * y⁻¹ := by
-          calc y⁻¹ * n = y⁻¹ * (n * y) * y⁻¹ := by group
-            _ = y⁻¹ * (y * n) * y⁻¹ := by rw [this]
-            _ = n * y⁻¹ := by group
-        calc n⁻¹ * y⁻¹ = n⁻¹ * (y⁻¹ * n) * n⁻¹ := by group
-          _ = n⁻¹ * (n * y⁻¹) * n⁻¹ := by rw [h2]
-          _ = y⁻¹ * n⁻¹ := by group
-
-omit [Finite X] in
 theorem endg_split_elem {Cj D Kp : Subgroup X} {z : X}
     (hCD : ∀ c ∈ Cj, ∀ d ∈ D, c * d = d * c) (hbot : Cj ⊓ D = ⊥)
     (hZ : ∀ a ∈ Cj, (∀ c ∈ Cj, c * a = a * c) → a = 1) (hz : z ∈ Cj ⊔ D)
@@ -336,7 +307,7 @@ theorem endg_split_elem {Cj D Kp : Subgroup X} {z : X}
     (hKD : ∀ k ∈ Kp, ∀ d ∈ D, k * d * k⁻¹ ∈ D) :
     ∃ a ∈ Cj, a * a = 1 ∧ (∀ k ∈ Kp, k * a = a * k) ∧
       ((∀ c ∈ Cj, c * z = z * c) ↔ a = 1) := by
-  obtain ⟨a, ha, d, hd, rfl⟩ := endg_mem_sup_of_commute hCD hz
+  obtain ⟨a, ha, d, hd, rfl⟩ := exists_mul_of_mem_sup_of_comm hCD hz
   have huniq : ∀ {a' a'' d' d'' : X}, a' ∈ Cj → a'' ∈ Cj → d' ∈ D → d'' ∈ D →
       a' * d' = a'' * d'' → a' = a'' := by
     intro a' a'' d' d'' ha' ha'' hd' hd'' h
@@ -385,32 +356,11 @@ theorem endg_split_elem {Cj D Kp : Subgroup X} {z : X}
         _ = d * c := hCD c hc d hd
         _ = 1 * d * c := by group
 
-omit [Finite X] in
-theorem endg_mem_sup_of_normalizer {N K : Subgroup X}
-    (hK : K ≤ Subgroup.normalizer (N : Set X)) {x : X} (hx : x ∈ N ⊔ K) :
-    ∃ n ∈ N, ∃ k ∈ K, x = n * k := by
-  have hx' : x ∈ ((N ⊔ K : Subgroup X) : Set X) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left N K hK] at hx'
-  obtain ⟨n, hn, k, hk, rfl⟩ := hx'
-  exact ⟨n, hn, k, hk, rfl⟩
-
 end AbelPieces
 
 section CaseEight
 
 variable {X : Type} [Group X] [Finite X] {A R N H : Subgroup X} {t : X}
-
-omit [Finite X] in
-private lemma endgG_conj_mem {Y : Subgroup X} {g : X} (hg : g ∈ Subgroup.normalizer (Y : Set X))
-    {y : X} (hy : y ∈ Y) : g * y * g⁻¹ ∈ Y :=
-  (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-
-omit [Finite X] in
-private lemma endgG_normal_subgroupOf {Y Z : Subgroup X}
-    (hZ : ∀ z ∈ Z, ∀ y ∈ Y, z * y * z⁻¹ ∈ Y) : (Y.subgroupOf Z).Normal :=
-  ⟨fun x hx g => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hZ g g.2 x hx⟩
 
 omit [Finite X] in
 private lemma endgG_sup_split {Y M : Subgroup X}
@@ -453,9 +403,9 @@ theorem endg_case_eight (h : EndgameHyp X A R N H t) {Kp Cj : Subgroup X}
       (h.N_normal.conj_mem ⟨n, h.N_le hn⟩ (Subgroup.mem_subgroupOf.mpr hn) ⟨k, hKR hk⟩)
   obtain ⟨k₀, hk₀, c₀, hc₀, hne₀⟩ := hact
   have hwC : k₀ * c₀ * k₀⁻¹ * c₀⁻¹ ∈ Cj :=
-    Cj.mul_mem (endgG_conj_mem (hKC k₀ hk₀) hc₀) (Cj.inv_mem hc₀)
+    Cj.mul_mem (conj_mem_of_normalizer (hKC k₀ hk₀) hc₀) (Cj.inv_mem hc₀)
   have hwK : k₀ * c₀ * k₀⁻¹ * c₀⁻¹ ∈ Kp := by
-    have := Kp.mul_mem hk₀ (endgG_conj_mem (hCK c₀ hc₀) (Kp.inv_mem hk₀))
+    have := Kp.mul_mem hk₀ (conj_mem_of_normalizer (hCK c₀ hc₀) (Kp.inv_mem hk₀))
     simpa only [mul_assoc] using this
   have hw1 : k₀ * c₀ * k₀⁻¹ * c₀⁻¹ ≠ 1 := by
     intro hw
@@ -465,9 +415,9 @@ theorem endg_case_eight (h : EndgameHyp X A R N H t) {Kp Cj : Subgroup X}
     have hKCj : ∀ z ∈ Cj, ∀ y ∈ Kp ⊓ Cj, z * y * z⁻¹ ∈ Kp ⊓ Cj := by
       intro z hz y hy
       obtain ⟨hyK, hyC⟩ := Subgroup.mem_inf.mp hy
-      exact Subgroup.mem_inf.mpr ⟨endgG_conj_mem (hCK z hz) hyK,
+      exact Subgroup.mem_inf.mpr ⟨conj_mem_of_normalizer (hCK z hz) hyK,
         Cj.mul_mem (Cj.mul_mem hz hyC) (Cj.inv_mem hz)⟩
-    have := endgG_normal_subgroupOf hKCj
+    have := normal_of_conj hKCj
     rcases hCs.eq_bot_or_eq_top_of_normal ((Kp ⊓ Cj).subgroupOf Cj) with hbot | htop
     · exfalso
       have hmem : (⟨_, hwC⟩ : ↥Cj) ∈ (Kp ⊓ Cj).subgroupOf Cj :=
@@ -484,8 +434,8 @@ theorem endg_case_eight (h : EndgameHyp X A R N H t) {Kp Cj : Subgroup X}
       intro z hz y hy
       obtain ⟨hyC, hyN⟩ := Subgroup.mem_inf.mp hy
       exact Subgroup.mem_inf.mpr ⟨Cj.mul_mem (Cj.mul_mem hz hyC) (Cj.inv_mem hz),
-        endgG_conj_mem (hCN z hz) hyN⟩
-    have := endgG_normal_subgroupOf hCNj
+        conj_mem_of_normalizer (hCN z hz) hyN⟩
+    have := normal_of_conj hCNj
     rcases hCs.eq_bot_or_eq_top_of_normal ((Cj ⊓ N).subgroupOf Cj) with hbot | htop
     · rw [eq_bot_iff]
       intro x hx
@@ -527,7 +477,7 @@ theorem endg_case_eight (h : EndgameHyp X A R N H t) {Kp Cj : Subgroup X}
     have hnρ : ρ ⟨n, h.N_le hn⟩ = 1 := (hρk _).mpr hn
     rw [hρK, hr, map_mul, hnρ, mul_one]
   have hCjKN : (Cj.subgroupOf Kp).Normal :=
-    endgG_normal_subgroupOf (fun z hz y hy => endgG_conj_mem (hKC z hz) hy)
+    normal_of_conj (fun z hz y hy => conj_mem_of_normalizer (hKC z hz) hy)
   have hmapN : ((Cj.subgroupOf Kp).map ρK).Normal := Subgroup.Normal.map hCjKN ρK hsurj
   have hKleCj : Kp ≤ Cj := by
     rcases hSs.eq_bot_or_eq_top_of_normal ((Cj.subgroupOf Kp).map ρK) with hmb | hmt
@@ -587,7 +537,7 @@ theorem endg_case_eight (h : EndgameHyp X A R N H t) {Kp Cj : Subgroup X}
     intro k hk n hn
     have hc1 : k * n * k⁻¹ * n⁻¹ ∈ Kp ⊓ N := by
       refine Subgroup.mem_inf.mpr ⟨?_, N.mul_mem (hKN k hk n hn) (N.inv_mem hn)⟩
-      have := Kp.mul_mem hk (endgG_conj_mem (hNK n hn) (Kp.inv_mem hk))
+      have := Kp.mul_mem hk (conj_mem_of_normalizer (hNK n hn) (Kp.inv_mem hk))
       simpa only [mul_assoc] using this
     rw [hKN0, Subgroup.mem_bot] at hc1
     exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp hc1)

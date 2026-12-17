@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuRank3RuIso
 public import CFSG.Quasithin.Recognition.RuRank3RuGraphData
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.SporSch.Ru.Glue7046
 
 public section
 
@@ -40,7 +42,7 @@ theorem genSubgroup_invariant {n k : ℕ} {Gs : ℕ → Equiv.Perm (Fin n)} {T :
   | mul g h _ _ ihg ihh => intro x; rw [Equiv.Perm.mul_apply, ihg, ihh]
   | inv g _ ihg =>
     intro x
-    rw [← ihg (g⁻¹ x), perm_apply_inv]
+    rw [← ihg (g⁻¹ x), perm_apply_inv_self]
 
 theorem exists_bool_of_invariant {n m : ℕ} {gens : Array (Array ℕ)}
     {Gs : ℕ → Equiv.Perm (Fin n)} {lab : Array ℕ} (hlab : lab = (orbLabels n gens).1)
@@ -95,12 +97,12 @@ theorem orbit_ruR0
     (x : Fin 4060) :
     MulAction.orbit ruR0 x = {y : Fin 4060 | ruQLab[(y : ℕ)]! = ruQLab[(x : ℕ)]!} := by
   rw [← genSubgroup_ruR0]
-  exact orbit_eq_orbLab ruR0Arrs_rep ruQ_check.1 x
+  exact orbit_eq_orbLab ruR0Arrs_rep CertificateChecks.KernelSporSch.Glue7046.q_ok.1 x
 
 theorem ruQLab_ruB
     (j : Fin 1755) : ruQLab[((ruB j : Fin 4060) : ℕ)]! = ruQLab[1]! := by
   rw [ruB_val]
-  have := allLt_spec ruQ_check.2.2.1 j.2
+  have := allLt_spec CertificateChecks.KernelSporSch.Glue7046.q_ok.2.2.1 j.2
   rwa [beq_iff_eq] at this
 
 theorem range_ruB_eq
@@ -110,7 +112,7 @@ theorem range_ruB_eq
     exact ruQLab_ruB j
   refine Set.eq_of_subset_of_ncard_le hsub ?_
   rw [Set.ncard_range_of_injective ruB_injective, Nat.card_eq_fintype_card, Fintype.card_fin,
-    ncard_labelClass, ruQ_check.2.2.2.1]
+    ncard_labelClass, CertificateChecks.KernelSporSch.Glue7046.q_ok.2.2.2.1]
 
 theorem mem_range_ruB_iff
     (x : Fin 4060) : x ∈ Set.range ruB ↔ ruQLab[(x : ℕ)]! = ruQLab[1]! := by
@@ -127,7 +129,7 @@ theorem ruQLab_eq_zero_iff
     (x : Fin 4060) : ruQLab[(x : ℕ)]! = ruQLab[0]! ↔ x = 0 := by
   constructor
   · intro h
-    have := allLt_spec ruQ_check.2.1 x.2
+    have := allLt_spec CertificateChecks.KernelSporSch.Glue7046.q_ok.2.1 x.2
     simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at this
     rcases this with h0 | h0
     · exact Fin.ext h0
@@ -137,7 +139,7 @@ theorem ruQLab_eq_zero_iff
 
 theorem mem_ruS_iff
     (x : Fin 4060) : x ∈ ruS ↔ ruQLab[(x : ℕ)]! = ruQLab[ruG0]! := by
-  have htri := allLt_spec ruQ_check.2.2.2.2.2.1 x.2
+  have htri := allLt_spec CertificateChecks.KernelSporSch.Glue7046.q_ok.2.2.2.2.2.1 x.2
   simp only [Bool.or_eq_true, beq_iff_eq] at htri
   constructor
   · rintro ⟨h0, hD⟩
@@ -148,9 +150,9 @@ theorem mem_ruS_iff
   · intro h
     refine ⟨fun h0 => ?_, fun hD => ?_⟩
     · subst h0
-      exact ruQ_check.2.2.2.2.2.2.2.1 h
+      exact CertificateChecks.KernelSporSch.Glue7046.q_ok.2.2.2.2.2.2.2.1 h
     · rw [mem_range_ruB_iff] at hD
-      exact ruQ_check.2.2.2.2.2.2.1 (hD.symm.trans h)
+      exact CertificateChecks.KernelSporSch.Glue7046.q_ok.2.2.2.2.2.2.1 (hD.symm.trans h)
 
 theorem ruG0F_mem_ruS
     : ruG0F ∈ ruS := (mem_ruS_iff ruG0F).2 rfl
@@ -161,7 +163,7 @@ theorem ruS_eq
 
 theorem ncard_ruS :
     ruS.ncard = 2304 := by
-  rw [ruS_eq, ncard_labelClass, ruQ_check.2.2.2.2.1]
+  rw [ruS_eq, ncard_labelClass, CertificateChecks.KernelSporSch.Glue7046.q_ok.2.2.2.2.1]
 
 theorem orbit_ruR0_one
     : MulAction.orbit ruR0 (1 : Fin 4060) = Set.range ruB := by
@@ -216,22 +218,20 @@ theorem ruAdj_apply {g : Equiv.Perm (Fin 4060)} (hg : g ∈ ruP) (x y : Fin 4060
   constructor
   · rintro ⟨h, hh, h0, h1⟩
     refine ⟨g⁻¹ * h, mul_mem (inv_mem hg) hh, ?_, ?_⟩
-    · rw [Equiv.Perm.mul_apply, h0, perm_inv_apply]
-    · rw [Equiv.Perm.mul_apply, h1, perm_inv_apply]
+    · rw [Equiv.Perm.mul_apply, h0, pinv_apply_self]
+    · rw [Equiv.Perm.mul_apply, h1, pinv_apply_self]
   · rintro ⟨h, hh, rfl, rfl⟩
     exact ⟨g * h, mul_mem hg hh, rfl, rfl⟩
 
 theorem ruA0_zero : ruA0 0 = 1 := by
   apply Fin.ext
   rw [← rep_ruA0 0]
-  exact ruA0_check.1
+  exact CertificateChecks.KernelSporSch.Glue7046.a0_ok.1
 
 theorem ruA0_one : ruA0 1 = 0 := by
   apply Fin.ext
   rw [← rep_ruA0 1]
-  exact ruA0_check.2
-
-theorem ruA0_mem : ruA0 ∈ ruP := Subgroup.subset_closure (Set.mem_insert _ _)
+  exact CertificateChecks.KernelSporSch.Glue7046.a0_ok.2
 
 theorem mul_ruA0_zero
     (g : Equiv.Perm (Fin 4060)) : (g * ruA0) 0 = g 1 := by
@@ -244,7 +244,7 @@ theorem mul_ruA0_one
 theorem ruAdj_symm
     {x y : Fin 4060} (h : ruAdj x y) : ruAdj y x := by
   obtain ⟨g, hg, rfl, rfl⟩ := h
-  exact ⟨g * ruA0, mul_mem hg ruA0_mem, mul_ruA0_zero g, mul_ruA0_one g⟩
+  exact ⟨g * ruA0, mul_mem hg EvenSporadicStandard.Induction.TMemRu.tmA0_mem, mul_ruA0_zero g, mul_ruA0_one g⟩
 
 theorem ruAdj_comm
     (x y : Fin 4060) : ruAdj x y ↔ ruAdj y x := ⟨ruAdj_symm, ruAdj_symm⟩
@@ -271,7 +271,7 @@ theorem ruAdj_iff_tree
     (v x : Fin 4060) :
     ruAdj v x ↔ (ruTreeElt v)⁻¹ x ∈ Set.range ruB := by
   rw [← ruAdj_zero_iff]
-  conv_lhs => rw [← ruTreeElt_apply_zero v, ← perm_apply_inv (ruTreeElt v) x]
+  conv_lhs => rw [← ruTreeElt_apply_zero v, ← perm_apply_inv_self (ruTreeElt v) x]
   exact ruAdj_apply (ruTreeElt_mem v) _ _
 
 theorem ruRowA_spec
@@ -282,11 +282,11 @@ theorem ruRowA_spec
 
 theorem ruRowA_one
     (x : Fin 4060) : ruRowA ruTI1 x = true ↔ ruAdj 1 x :=
-  ruRowA_spec (v := 1) ruQ_check.2.2.2.2.2.2.2.2.1 x
+  ruRowA_spec (v := 1) CertificateChecks.KernelSporSch.Glue7046.q_ok.2.2.2.2.2.2.2.2.1 x
 
 theorem ruRowA_g0
     (x : Fin 4060) : ruRowA ruTIG0 x = true ↔ ruAdj ruG0F x :=
-  ruRowA_spec (v := ruG0F) ruQ_check.2.2.2.2.2.2.2.2.2 x
+  ruRowA_spec (v := ruG0F) CertificateChecks.KernelSporSch.Glue7046.q_ok.2.2.2.2.2.2.2.2.2 x
 
 @[expose] noncomputable def ruFGen (i : ℕ) : Equiv.Perm (Fin 4060) := permOfArr 4060 (ruFGArr i)
 
@@ -372,9 +372,9 @@ theorem ru_rf1
       exact g0⟩
     have hm : p * g * p⁻¹ ∈ ruR0 := mul_mem (mul_mem hp hgR) (inv_mem hp)
     have hfix : (p * g * p⁻¹) d = d := by
-      rw [← hp1, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply, g1]
+      rw [← hp1, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, pinv_apply_self, g1]
     have := hT _ hm hfix (p x)
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply] at this
+    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, pinv_apply_self] at this
     exact this
   have hcard₁ : T₁.ncard = 1755 := by
     rw [hT₁, Set.ncard_preimage_of_injective_subset_range p.injective
@@ -391,16 +391,16 @@ theorem ru_rf1
   · left
     intro x
     have e := h (p⁻¹ x)
-    rw [hT₁, Set.mem_preimage, perm_apply_inv] at e
-    rw [e, ← ruAdj_apply (ruR0_le_ruP hp), perm_apply_inv, hp1]
+    rw [hT₁, Set.mem_preimage, perm_apply_inv_self] at e
+    rw [e, ← ruAdj_apply (ruR0_le_ruP hp), perm_apply_inv_self, hp1]
   · right
     intro x hx hS
     have hx₁ : p⁻¹ x ∈ T₁ := by
       show p (p⁻¹ x) ∈ T
-      rw [perm_apply_inv]
+      rw [perm_apply_inv_self]
       exact hx
     apply h _ hx₁
-    rw [← ruR0_mem_ruS_iff hp, perm_apply_inv]
+    rw [← ruR0_mem_ruS_iff hp, perm_apply_inv_self]
     exact hS
 
 @[expose] noncomputable def ruEGen (i : ℕ) : Equiv.Perm (Fin 4060) := permOfArr 4060 (ruEGArr i)
@@ -488,9 +488,9 @@ theorem ru_rf2
       exact g0⟩
     have hm : p * g * p⁻¹ ∈ ruR0 := mul_mem (mul_mem hp hgR) (inv_mem hp)
     have hfix : (p * g * p⁻¹) s = s := by
-      rw [← hpg, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply, gg]
+      rw [← hpg, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, pinv_apply_self, gg]
     have := hT _ hm hfix (p x)
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply] at this
+    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, pinv_apply_self] at this
     exact this
   have hcard₁ : T₁.ncard = 1755 := by
     rw [hT₁, Set.ncard_preimage_of_injective_subset_range p.injective
@@ -507,12 +507,12 @@ theorem ru_rf2
   · left
     intro x
     have e := h (p⁻¹ x)
-    rw [hT₁, Set.mem_preimage, perm_apply_inv] at e
-    rw [e, ← ruAdj_apply (ruR0_le_ruP hp), perm_apply_inv, hpg]
+    rw [hT₁, Set.mem_preimage, perm_apply_inv_self] at e
+    rw [e, ← ruAdj_apply (ruR0_le_ruP hp), perm_apply_inv_self, hpg]
   · right
     intro x
     have e := h (p⁻¹ x)
-    rw [hT₁, Set.mem_preimage, perm_apply_inv] at e
-    rw [e, ← ruR0_mem_range_ruB_iff hp, perm_apply_inv]
+    rw [hT₁, Set.mem_preimage, perm_apply_inv_self] at e
+    rw [e, ← ruR0_mem_range_ruB_iff hp, perm_apply_inv_self]
 
 end CFSG.Quasithin.RuRank3

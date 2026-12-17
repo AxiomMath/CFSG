@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.LowDimSection.Core
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.LowDimSection.Inputs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.AutRankThree.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -35,14 +36,6 @@ private lemma lowDim_core (hout : LowDimOutSolvable) {q : ℕ} [Fact q.Prime] (h
     (Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inl ⟨MulEquiv.refl _⟩)
     (fun T _ _ _ hT hP => hout q hq2 T hT hP) hι hlow X hq
 
-private lemma gl_mul_comm_of_le_one {K : Type} [Field K] {d : ℕ} (hd : d ≤ 1)
-    (a b : GL (Fin d) K) : a * b = b * a := by
-  ext i j
-  have hi : ∀ k : Fin d, k = i := fun k => Fin.ext (by omega)
-  simp only [Units.val_mul, Matrix.mul_apply]
-  rw [Finset.sum_eq_single i (fun k _ hk => absurd (hi k) hk) (by simp),
-    Finset.sum_eq_single i (fun k _ hk => absurd (hi k) hk) (by simp), hi j, mul_comm]
-
 theorem simpleSectionsIn_gl_of (h2 : GLTwoLowDimSections) (h3 : GLThreeQuasisimpleLowDim)
     (hout : LowDimOutSolvable) {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {d : ℕ} (hd : d ≤ 3) :
     SimpleSectionsIn (IsLowDimSimpleSection q) (GL (Fin d) (ZMod q)) := by
@@ -50,7 +43,7 @@ theorem simpleSectionsIn_gl_of (h2 : GLTwoLowDimSections) (h3 : GLThreeQuasisimp
   | _ d ih =>
     rcases (by omega : d ≤ 1 ∨ d = 2 ∨ d = 3) with h1 | rfl | rfl
     · have : IsMulCommutative (GL (Fin d) (ZMod q)) :=
-        ⟨⟨fun a b => gl_mul_comm_of_le_one h1 a b⟩⟩
+        ⟨⟨fun a b => mul_comm_GL_of_le_one h1 a b⟩⟩
       exact SimpleSectionsIn.of_isMulCommutative
     · exact h2 q hq2
     · refine SimpleSectionsIn.of_injective

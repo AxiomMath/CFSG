@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S37Q1N
 public import CFSG.Quasithin.MS93.S37LSym
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -126,7 +128,7 @@ theorem conj_mem_Qt_of_fix (θ : MulAut ↥(T1 M T L))
       group
     rw [e]
     refine (Uq M T L).mul_mem ?_ hu₂
-    have := (Subgroup.mem_normalizer_iff.1 (C.hMU (M.inv_mem (pCoreOf_le' M hq)))
+    have := (Subgroup.mem_normalizer_iff.1 (C.hMU (M.inv_mem (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq)))
       (s⁻¹ * g * s * g⁻¹)).1 hu₁
     simpa using this
   set y := x⁻¹ * (g * x * g⁻¹) with hydef
@@ -150,7 +152,7 @@ theorem conj_mem_Qt_of_fix (θ : MulAut ↥(T1 M T L))
   have hyQt : y ∈ Qt M θ := by
     rw [C.Qt_eq C.pCore_le_T1 T1_le_T]
     exact ⟨C.Uq_le_T1 hy, hyc⟩
-  have hxQt : x ∈ Qt M θ := tImage_mono' θ C.Uq_le_pCore hx
+  have hxQt : x ∈ Qt M θ := S36.tImage_mono θ C.Uq_le_pCore hx
   have e : g * x * g⁻¹ = x * y := by rw [hydef]; group
   rw [e]
   exact (Qt M θ).mul_mem hxQt hyQt
@@ -219,7 +221,7 @@ theorem exists_caseI_of_caseII (hT : C.T0bar = Q₁ F) (θ : MulAut ↥(T1 M T L
     rw [C.le_Qt_iff C.pCore_le_T1 T1_le_T φ] at h
     have h2 : U₂ ≤ Qt M θ := by
       rw [← hθφ]
-      exact tImage_mono' θ h
+      exact S36.tImage_mono θ h
     apply hn
     have h3 : C.rhoIm U₂ ≤ C.rhoIm (Ut M T L θ) := by
       rw [← hN]
@@ -229,7 +231,7 @@ theorem exists_caseI_of_caseII (hT : C.T0bar = Q₁ F) (θ : MulAut ↥(T1 M T L
     exact Subgroup.mem_map_of_mem _ he'E
   have hpU₂ : (pCoreOf 2 M).relIndex U₂ = Nat.card F ^ 2 := by
     have hpc : (pCoreOf 2 M).map (MulAut.conj g).toMonoidHom = pCoreOf 2 M :=
-      Subgroup.mem_normalizer_iff_map_conj_eq.1 (le_normalizer_pCoreOf M (C.h.L_le hgL))
+      Subgroup.mem_normalizer_iff_map_conj_eq.1 (AGLEmbeddingD2.le_normalizer_twoCore M (C.h.L_le hgL))
     rw [hU₂, ← hpc, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
       relIndex_eq_of_line C θ hcrit hII]
   have hle : pCoreOf 2 M ⊓ U₂ ≤ Qt M θ ⊓ U₂ := by
@@ -237,7 +239,7 @@ theorem exists_caseI_of_caseII (hT : C.T0bar = Q₁ F) (θ : MulAut ↥(T1 M T L
     refine ⟨?_, hwU₂⟩
     obtain ⟨z, hz, rfl⟩ := hwU₂
     have hzQ : z ∈ pCoreOf 2 M := by
-      have := (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf M
+      have := (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore M
         (C.h.L_le (L.inv_mem hgL))) _).1 hwQ
       simpa [mul_assoc] using this
     rw [C.Qt_eq C.pCore_le_T1 T1_le_T]
@@ -268,7 +270,7 @@ theorem exists_caseI_of_caseII (hT : C.T0bar = Q₁ F) (θ : MulAut ↥(T1 M T L
     have c1 := Subgroup.relIndex_mul_card (Qt M θ) U₂
     have c2 := Subgroup.relIndex_mul_card (pCoreOf 2 M) U₂
     have c3 := Subgroup.card_lt_of_lt hlt'
-    have hpos : 0 < (Qt M θ).relIndex U₂ := Cfg.relIndex_pos' _ _
+    have hpos : 0 < (Qt M θ).relIndex U₂ := relIndex_pos' _ _
     by_contra hge
     push Not at hge
     have : (pCoreOf 2 M).relIndex U₂ * Nat.card ↥(pCoreOf 2 M ⊓ U₂) <

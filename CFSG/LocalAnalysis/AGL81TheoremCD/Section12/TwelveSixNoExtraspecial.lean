@@ -10,6 +10,8 @@ import CFSG.GroupTheory.ConjTransport
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.L3TwoPowAutThree
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,7 +34,7 @@ private theorem pRank_zpowers_of_orderOf_eq_three {Y : Type} [Group Y] [Finite Y
   refine le_antisymm ?_ ?_
   · exact CFSG.SectionRank.pRank_le_one_of_isCyclic Nat.prime_three (Subgroup.isCyclic_zpowers w)
   · refine CFSG.SectionRank.le_pRank (p := 3) (by norm_num) (le_refl (Subgroup.zpowers w))
-      (CFSG.Open.isElemAbelian_zpowers (p := 3) ?_) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) ?_) ?_
     · rw [← hw]
       exact pow_orderOf_eq_one w
     · rw [Nat.card_zpowers, hw]
@@ -199,16 +201,6 @@ private theorem exists_left_card_le_of_le_sup {Y : Type} [Group Y] [Finite Y]
     _ ≤ Nat.card ↥A' * 3 := Nat.mul_le_mul_left _ hB'card
     _ = 3 * Nat.card ↥A' := Nat.mul_comm _ _
 
-private theorem triple_conj_eq_self {Y : Type} [Group Y] {b : Y} (hb : b ^ 3 = 1) (x : Y) :
-    b * (b * (b * x * b⁻¹) * b⁻¹) * b⁻¹ = x := by
-  have h2 : b⁻¹ ^ 3 = 1 := by rw [inv_pow, hb, inv_one]
-  calc b * (b * (b * x * b⁻¹) * b⁻¹) * b⁻¹
-      = (b * b * b) * x * (b⁻¹ * b⁻¹ * b⁻¹) := by simp only [mul_assoc]
-    _ = b ^ 3 * x * b⁻¹ ^ 3 := by
-        rw [pow_three, pow_three]
-        group
-    _ = x := by rw [hb, h2, one_mul, mul_one]
-
 omit [Finite G] in
 private theorem exists_mulAut_conj_barM {L : Subgroup G} {b : G} (hbM : b ∈ M)
     (hbN : b ∈ Subgroup.normalizer (L : Set G)) (hb3 : b ^ 3 = 1) :
@@ -245,7 +237,7 @@ private theorem exists_mulAut_conj_barM {L : Subgroup G} {b : G} (hbM : b ∈ M)
   show φ (φ (φ x)) = x
   apply Subtype.ext
   rw [hφ, hφ, hφ]
-  exact triple_conj_eq_self hbbar3 _
+  exact StandardType.GGFF.alpha_three hbbar3 _
 
 private theorem exists_orderOf_three_commute {L : Subgroup G} {n : ℕ} {b : G}
     (hbM : b ∈ M)
@@ -284,11 +276,11 @@ private noncomputable def blockAction (D : Subgroup G) (S : Set (Subgroup G))
       left_inv := by
         intro L
         apply Subtype.ext
-        exact CFSG.GroupTheory.map_conj_map_conj_inv (d : G) L.1
+        exact map_conj_inv_map_conj_eq (d : G) L.1
       right_inv := by
         intro L
         apply Subtype.ext
-        simpa using CFSG.GroupTheory.map_conj_map_conj_inv ((d : G)⁻¹) L.1 }
+        simpa using map_conj_inv_map_conj_eq ((d : G)⁻¹) L.1 }
   map_one' := by
     refine Equiv.ext fun L => ?_
     apply Subtype.ext
@@ -301,7 +293,7 @@ private noncomputable def blockAction (D : Subgroup G) (S : Set (Subgroup G))
     intro d e
     refine Equiv.ext fun L => ?_
     apply Subtype.ext
-    exact (CFSG.GroupTheory.map_conj_map_conj (d : G) (e : G) L.1).symm
+    exact (ct2_map_map (d : G) (e : G) L.1).symm
 
 omit [Finite G] in
 private theorem nat_card_set_three_le (A B C : Subgroup G) :
@@ -573,7 +565,7 @@ private theorem false_of_fixed_points (hc : TwelveSixKCtx G M p Q H d L₁ L₂ 
   have h4 := four_le_pRank_of_zpowers hz h1 h2 h3 hz1 hz2 hz3 h12 h13 h23 hW12 hW123 hWZ
   have htop : CFSG.Open.pRank 3 (⊤ : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) =
       CFSG.Open.pRank 3 M := by
-    rw [CFSG.SectionRank.pRank_quotient_two_group (CFSG.pCore 2 ↥M)
+    rw [Quasithin.H13.Ch4.CentK.pRank_quotient_two_top (CFSG.pCore 2 ↥M)
       (CFSG.pCore_isPGroup (p := 2) (G := ↥M)) Nat.prime_three (by norm_num)]
     exact (CFSG.SectionRank.pRank_eq_pRank_top_subgroup M).symm
   rw [htop] at h4

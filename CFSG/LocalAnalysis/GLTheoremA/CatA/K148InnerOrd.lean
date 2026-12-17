@@ -36,25 +36,6 @@ theorem two_pow_three_le_twoPart {f n : ℕ} (hn : n ≠ 0) (h : (2 ^ f) ^ 3 ∣
   rw [← pow_mul]
   exact Nat.pow_le_pow_right (by norm_num) h'
 
-theorem natCard_centralizer_conj {G : Type*} [Group G] (g x : G) :
-    Nat.card (Subgroup.centralizer ({g * x * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj g⁻¹).toEquiv (fun y => ?_))
-  show y ∈ Subgroup.centralizer ({g * x * g⁻¹} : Set G) ↔
-    g⁻¹ * y * g⁻¹⁻¹ ∈ Subgroup.centralizer ({x} : Set G)
-  simp only [Subgroup.mem_centralizer_singleton_iff, inv_inv]
-  constructor
-  · intro h
-    have h' : g⁻¹ * (y * (g * x * g⁻¹)) * g = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [h]
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := h'
-      _ = x * (g⁻¹ * y * g) := by group
-  · intro h
-    have h' : g * (g⁻¹ * y * g * x) * g⁻¹ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-    calc y * (g * x * g⁻¹) = g * (g⁻¹ * y * g * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := h'
-      _ = g * x * g⁻¹ * y := by group
-
 theorem two_pow_mod_three_of_even {f : ℕ} (h : f % 2 = 0) : 2 ^ f % 3 = 1 := by
   obtain ⟨m, rfl⟩ : ∃ m, f = 2 * m := ⟨f / 2, by omega⟩
   rw [pow_mul, Nat.pow_mod]

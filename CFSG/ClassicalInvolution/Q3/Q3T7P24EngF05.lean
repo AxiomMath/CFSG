@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF04
 public import CFSG.ClassicalInvolution.Asc77.AscS24BDec
 import CFSG.ClassicalInvolution.Q3.Q3T7P24EngB
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -125,7 +127,7 @@ theorem le_normalizer_W : (S : Subgroup G) ≤ Subgroup.normalizer (W : Set G) :
     have hηeq : η = η₀ := huniq η hηG fun m hm U hU => hinv m (hMS₀ hm) U hU
     subst hηeq
     intro s hs
-    obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow S₀ S
+    obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S
     have hU_S : ∀ U ∈ η, U ≤ (S : Subgroup G) := fun U hU =>
       (hWη ▸ le_iSup₂ (f := fun V (_ : V ∈ η) => V) U hU : U ≤ W).trans C.hd.hWS
     have hback : ∀ {A : Subgroup G}, A ≤ (S : Subgroup G) →
@@ -139,9 +141,9 @@ theorem le_normalizer_W : (S : Subgroup G) ≤ Subgroup.normalizer (W : Set G) :
       rwa [conjSub_eq_self_of_mem hs] at h
     have h2 : ∀ U ∈ η, conjSub x⁻¹ U ∈ η := hwc x⁻¹ fun U hU => hback (hU_S U hU)
     have e1 : conjSub (x⁻¹ * s) W = W := by
-      rw [hWη]; exact AschTight.Sec7.conjSub_iSup_eq_of_forall_mem h1
+      rw [hWη]; exact AschTight.S1911.conjSub_iSup_eq h1
     have e2 : conjSub x⁻¹ W = W := by
-      rw [hWη]; exact AschTight.Sec7.conjSub_iSup_eq_of_forall_mem h2
+      rw [hWη]; exact AschTight.S1911.conjSub_iSup_eq h2
     have e3 : conjSub x W = W := by
       conv_lhs => rw [← e2]
       exact conjSub_conjSub_inv x W
@@ -373,7 +375,7 @@ theorem exists_swap : ∃ x ∈ (S : Subgroup G) ⊓ MGrp Ω W, conjSub x K = K'
       apply C.D.φ.injective
       rw [map_pow, map_mul, h3, map_one]
     apply h1
-    rw [← map_mul, eq_one_of_pow_three PB.isPGroup hy hy3, map_one]
+    rw [← map_mul, RankThree.S4Free.eq_one_of_pow_three PB.isPGroup hy hy3, map_one]
   obtain ⟨x, hxS, hx⟩ := (hmemPB h).mp hhP
   have hxN : (x : G) ∈ Subgroup.normalizer (W : Set G) := Thompson.MGrp_le_normalizer Ω W x.2
   refine ⟨x, ⟨hxS, x.2⟩, ?_⟩

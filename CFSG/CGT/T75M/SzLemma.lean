@@ -115,7 +115,7 @@ theorem exists_comm_of_normalizes (hS : Sec3 T T₁) {a : ℕ}
   have hK : IsBenderGroup XQ := isBenderGroup_of_mulEquiv_sz ha e
   have hTs : StrongWC TQ := strongWC_map hS
   have hT1 : TQ ≠ ⊥ := hS.map_ne_bot
-  obtain ⟨Q, hTQ⟩ := (isPGroup_two_of_isElemAbelian hTs.1).exists_le_sylow
+  obtain ⟨Q, hTQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hTs.1).exists_le_sylow
   have hTcen := eq_center_of_strongWC hK hTs hT1 Q hTQ
   let σ : MulAut XQ := quotConj huX huM
   have hσ : ∀ x : ↥(T ⊔ T₁), σ (QuotientGroup.mk x) =
@@ -210,7 +210,7 @@ theorem exists_comm_of_normalizes (hS : Sec3 T T₁) {a : ℕ}
       have hT₁s : StrongWC T₁Q := by
         rw [hT₁Q]; exact StrongWC.map_mulEquiv (MulAut.conj k) hTs
       have hT₁1 : T₁Q ≠ ⊥ := by
-        rw [hT₁Q]; exact fun h => hT1 (conjSubgroup_eq_bot_iff.1 h)
+        rw [hT₁Q]; exact fun h => hT1 (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
       let Q₁ : Sylow 2 XQ :=
         Q.mapSurjective (f := (MulAut.conj k).toMonoidHom) (MulAut.conj k).surjective
       have hQ₁ : (Q₁ : Subgroup XQ) = conjSubgroup k (Q : Subgroup XQ) :=

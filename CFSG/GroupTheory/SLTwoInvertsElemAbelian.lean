@@ -10,6 +10,9 @@ public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.Open.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -70,12 +73,6 @@ private lemma sl2inv_conj_sq_eq_self {h₀ : G} {E : Subgroup G}
     _ = x := by rw [hcomm.symm]; group
 
 omit [Finite G] in
-private lemma sl2inv_conj_mem {h₀ : G} {E : Subgroup G}
-    (h₀N : h₀ ∈ Subgroup.normalizer (E : Set G)) {x : G} (hx : x ∈ E) :
-    h₀ * x * h₀⁻¹ ∈ E :=
-  (Subgroup.mem_normalizer_iff.mp h₀N x).mp hx
-
-omit [Finite G] in
 private lemma sl2inv_C_inf_I_eq_bot {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {E : Subgroup G}
     (hE : IsElemAbelian q E) {h₀ : G} :
     sl2inv_C h₀ E ⊓ sl2inv_I hE h₀ = ⊥ := by
@@ -107,7 +104,7 @@ private lemma sl2inv_sup_C_I_eq {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {E : Su
   intro x hx
   have hqodd : Odd q := (Fact.out : q.Prime).odd_of_ne_two hq2
   let y : G := h₀ * x * h₀⁻¹
-  have hyE : y ∈ E := sl2inv_conj_mem h₀N hx
+  have hyE : y ∈ E := linodd_conj_mem h₀N hx
   have hxy : x * y = y * x := hE.comm hx hyE
   have hyfix : h₀ * y * h₀⁻¹ = x := sl2inv_conj_sq_eq_self h₀2 hx
   have hcC : x * y ∈ sl2inv_C h₀ E := by
@@ -153,7 +150,7 @@ private lemma sl2inv_conj_h_conj_h₀ {h₀ h c : G} {E : Subgroup G}
     simp only [a]
     group
   have hzhE : h * (h₀ * c * h₀⁻¹) * h⁻¹ ∈ E :=
-    (Subgroup.mem_normalizer_iff.mp hN (h₀ * c * h₀⁻¹)).mp (sl2inv_conj_mem h₀N hcE)
+    (Subgroup.mem_normalizer_iff.mp hN (h₀ * c * h₀⁻¹)).mp (linodd_conj_mem h₀N hcE)
   have hca : a * (h * (h₀ * c * h₀⁻¹) * h⁻¹) =
       (h * (h₀ * c * h₀⁻¹) * h⁻¹) * a :=
     ((Subgroup.mem_centralizer_iff.mp ha) _ hzhE).symm

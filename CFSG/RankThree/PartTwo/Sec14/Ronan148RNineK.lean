@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofClassical
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoBasic
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTypes
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -217,7 +220,7 @@ theorem exists_fixed_e9_model (hb : KF148PGUFieldCent) (h9 : 2 ^ f % 9 = 8)
   obtain ⟨ω, hω3, hω1, hωn, hωσ⟩ := exists_omega (h := h) h9
   have hωσ' := hωσ σ hσ3
   have hn1 : h.norm (1 : K) = 1 := by simp [UnitaryFieldData.norm]
-  have hinj := Sec4.RonanKChevTwo.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set Au : unitaryIsom3 h := ⟨diagGL ![ω, 1, 1], diagGL_mem_unitaryIsom3 fun i => by
     fin_cases i <;> simp [hωn, hn1]⟩ with hAu
   set Ad : unitaryIsom3 h := ⟨diagGL ![1, ω, 1], diagGL_mem_unitaryIsom3 fun i => by
@@ -296,20 +299,6 @@ end Fixed
 
 section Abstract
 
-theorem isElemAbelian_map_three {X Y : Type*} [Group X] [Group Y] (φ : X →* Y)
-    {E : Subgroup X} (hE : CFSG.Assembly.IsElemAbelian 3 E) :
-    CFSG.Assembly.IsElemAbelian 3 (E.map φ) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨a, ⟨x, hx, rfl⟩⟩ := a
-    obtain ⟨b, ⟨z, hz, rfl⟩⟩ := b
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
-  · obtain ⟨x, hx, rfl⟩ := hy
-    rw [← map_pow, hE.2 x hx, map_one]
-
 open CFSG.Assembly.RankThreeEven (projSU)
 
 theorem exists_fixed_e9 (hb : KF148PGUFieldCent) {X : Type} [Group X] [Finite X] {f : ℕ}
@@ -336,10 +325,10 @@ theorem exists_fixed_e9 (hb : KF148PGUFieldCent) {X : Type} [Group X] [Finite X]
   obtain ⟨eX⟩ := hX
   set φ : X ≃* unitaryPSU h 3 := eX.trans φ₀.symm with hφ
   have hZ : Subgroup.center (unitaryPSU h 3) = ⊥ :=
-    Sec4.RonanK429.center_eq_bot_of_mulEquiv φ₀
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ₀
       (Sec13.isPerfect_center_projSU 2 f hf (by omega) hq2).2
   set E' : Subgroup (MulAut (unitaryPSU h 3)) := E.map (MulAut.congr φ).toMonoidHom with hE'
-  have hE'e : CFSG.Assembly.IsElemAbelian 3 E' := isElemAbelian_map_three _ hE
+  have hE'e : CFSG.Assembly.IsElemAbelian 3 E' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE
   have hE'27 : Nat.card E' = 27 := by
     rw [hE', Subgroup.card_map_of_injective (MulAut.congr φ).injective, hE27]
   have h3K : (3 : K) ≠ 0 := by

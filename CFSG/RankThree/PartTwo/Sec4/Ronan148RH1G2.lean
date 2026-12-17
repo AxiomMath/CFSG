@@ -3,6 +3,15 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzCover
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Sp4
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -78,7 +87,7 @@ theorem row427_of_noCfg_on
     exact (h (L ⧸ Subgroup.center L) ⟨e⟩) _ hσ3 hσ1 _ hle
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv eB hK'q) hsn (isA5Type_quot_congr eB.symm hT)
   ·
-    have hZ : Subgroup.center L = ⊥ := hZS L (sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩
+    have hZ : Subgroup.center L = ⊥ := hZS L (Census.sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩
     have hinf : K'.subgroupOf L ⊓ Subgroup.center L = ⊥ := by rw [hZ, inf_bot_eq]
     have eB := equivBar hK'L hinf
     have hdK' : d ∈ K' := hK' ▸ hdK
@@ -93,7 +102,7 @@ theorem row427_of_noCfg_on
       rw [hy, ← QuotientGroup.mk_pow]
       have : (⟨d, hdL⟩ : L) ^ 3 = 1 := Subtype.ext (by simpa using hd3)
       rw [this, QuotientGroup.mk_one]
-    rw [hσ, autFix_conj] at hle hsn
+    rw [hσ, RonanK429H.autFix_conj] at hle hsn
     refine hc (L ⧸ Subgroup.center L) ⟨e⟩ y hy1 hy3 _ hle
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv eB hK'q) hsn ⟨⟨d, hdL⟩, hdK', rfl⟩ ?_
     exact Ronan148S.isExtOf_congr (quotPCoreTwoCongr (eK.trans eB)) hext
@@ -114,7 +123,7 @@ theorem OnFree.map (e : X ≃* Y) {y : X}
   intro K hKC hKq hKs hyK hext
   have hC : (Subgroup.centralizer ({e y} : Set Y)).map e.symm.toMonoidHom =
       Subgroup.centralizer ({y} : Set X) := by
-    rw [centralizer_map_mulEquiv, MulEquiv.symm_apply_apply]
+    rw [lmap_centralizer, MulEquiv.symm_apply_apply]
   have hK'C : K.map e.symm.toMonoidHom ≤ Subgroup.centralizer ({y} : Set X) :=
     hC ▸ Subgroup.map_mono hKC
   let eK : K ≃* K.map e.symm.toMonoidHom := K.equivMapOfInjective _ e.symm.injective
@@ -191,7 +200,7 @@ theorem onFree_threeB
     exact hcomm x hx y hy
   have hzS := hKS hzK
   have hZ : Subgroup.center (KS11Lie4Proof.g2ShortSL2 F) = ⊥ :=
-    RonanK429.center_eq_bot_of_isSimpleGroup hs hna
+    center_eq_bot_of_simple' hs hna
   have hzc : (⟨z, hzS⟩ : KS11Lie4Proof.g2ShortSL2 F) ∈ Subgroup.center _ := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -313,7 +322,7 @@ theorem onFree_threeA
       CFSG.pCore 2 (Subgroup.centralizer ({z} : Set (adjointGroup .G2 F)))) =
       460815505920 * 3 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, Nat.card_congr eQ.toEquiv,
-      CFSG.Sporadic.ON.card_ON, Nat.card_congr eN.toEquiv, Nat.card_eq_fintype_card,
+      CFSG.Sporadic.ON.card_ON_eq, Nat.card_congr eN.toEquiv, Nat.card_eq_fintype_card,
       Fintype.card_multiplicative, ZMod.card]
   have hcardK : Nat.card (Subgroup.centralizer ({z} : Set (adjointGroup .G2 F))) =
       460815505920 * 3 := by
@@ -342,18 +351,6 @@ section Main
 
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem three_dvd_two_pow_add_one'
-    {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h1 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    ring
-  rw [h2]
-  omega
 
 theorem good427_inner
     {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : 5 ≤ f) (h3 : 3 ∣ Nat.card F + 1)
@@ -437,7 +434,7 @@ theorem good427_field
     rw [hcard]
     calc 3 ≤ 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hsimp := CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 h3k
+  have hsimp := Quasithin.H13.isSimpleGroup_adjointGroup_G2 h3k
   have : IsSimpleGroup E := eE.symm.isSimpleGroup
   have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card (fixSubfield φ) h3k
   refine good427_of_le_simple le_rfl ?_ ?_ fun _ hKC _ => hKC
@@ -466,14 +463,14 @@ theorem good427_field
 theorem noCfgS427_g2
     {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : 5 ≤ f) (hodd : Odd f) :
     NoCfgS427 (adjointGroup .G2 F) := by
-  have h3 : 3 ∣ Nat.card F + 1 := hF ▸ three_dvd_two_pow_add_one' hodd
+  have h3 : 3 ∣ Nat.card F + 1 := hF ▸ three_dvd_two_pow_add_one hodd
   intro α hα3 h1
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hord : orderOf α = 3 := orderOf_eq_prime hα3 h1
   by_cases hin : CFSG.RankThree.PartTwo.KFacts.IsInnerAut α
   · obtain ⟨x, rfl, hx3, hx1⟩ := RonanKChevTwo.exists_conj_of_isInnerAut
-      (RonanKChevTwo.conj_injective_of_center_eq_bot center_adjointGroup_eq_bot) hord hin
-    rw [autFix_conj]
+      (conj_injective_of_center_bot center_adjointGroup_eq_bot) hord hin
+    rw [RonanK429H.autFix_conj]
     exact good427_inner hF hf h3 hx3 hx1
   · exact good427_field hF hf hodd hα3 hin
 
@@ -481,7 +478,7 @@ theorem onFree_of_mulEquiv
     {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : 5 ≤ f) (hodd : Odd f)
     {S' : Type} [Group S'] (e : S' ≃* adjointGroup .G2 F) {y : S'} (hy1 : y ≠ 1)
     (hy3 : y ^ 3 = 1) : OnFree (Subgroup.centralizer ({y} : Set S')) y := by
-  have h3 : 3 ∣ Nat.card F + 1 := hF ▸ three_dvd_two_pow_add_one' hodd
+  have h3 : 3 ∣ Nat.card F + 1 := hF ▸ three_dvd_two_pow_add_one hodd
   have hx3 : e y ^ 3 = 1 := by rw [← map_pow, hy3, map_one]
   have hx1 : e y ≠ 1 := by
     rw [Ne, map_eq_one_iff e e.injective]
@@ -495,7 +492,7 @@ theorem center_eq_bot_g2
     Subgroup.center L = ⊥ := by
   have : Group.IsPerfect L := hL.1
   set ψ : L →* adjointGroup .G2 F := θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
-  have hψker : ψ.ker = Subgroup.center L := Res6Seitz.ker_centralQuotient θ
+  have hψker : ψ.ker = Subgroup.center L := SectionRank.center_eq_ker_of_mulEquiv θ
   have hψs : Function.Surjective ψ := θ.surjective.comp (QuotientGroup.mk'_surjective _)
   obtain ⟨σ, hσ⟩ := CFSG.LieType.Steinberg.CentralExt.AdjointClosed.g2_exists_section_of_central
     (K := F) hF hψs hψker.le

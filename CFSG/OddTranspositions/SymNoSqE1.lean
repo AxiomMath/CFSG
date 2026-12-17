@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79aSec23NoSq
 public import CFSG.Timmesfeld.Transvection.QTwoThin
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 namespace CFSG.OddTranspositions
@@ -122,12 +123,12 @@ theorem range_ofSubtype_eq_fixingSubgroup {m : ℕ} {a b : Fin m} :
     rcases hy with hya | hyb
     · subst y
       by_contra hga
-      exact (h (by simpa [Equiv.Perm.mem_support] using hga)).1 rfl
+      exact (h (by simpa [Equiv.Perm.mem_supportFinset_iff] using hga)).1 rfl
     · subst y
       by_contra hgb
-      exact (h (by simpa [Equiv.Perm.mem_support] using hgb)).2 rfl
+      exact (h (by simpa [Equiv.Perm.mem_supportFinset_iff] using hgb)).2 rfl
   · intro h x hx
-    have hx' : g x ≠ x := by simpa [Equiv.Perm.mem_support] using hx
+    have hx' : g x ≠ x := by simpa [Equiv.Perm.mem_supportFinset_iff] using hx
     constructor
     · intro hxa
       exact hx' (by simpa [hxa] using (h a (by simp)))
@@ -152,17 +153,6 @@ theorem map_cenGen {G H : Type} [Group G] [Group H] (φ : G ≃* H) (D : Set G) 
     have hxC' : φ y * φ d = φ d * φ y := (Subgroup.mem_centralizer_singleton_iff).mp hxC
     exact (Subgroup.mem_centralizer_singleton_iff).mpr (φ.injective (by simpa using hxC'))
 
-theorem map_inSubgroup_pCore_map {G H : Type} [Group G] [Group H] (φ : G ≃* H)
-    (K : Subgroup G) :
-    (CFSG.inSubgroup (CFSG.pCore 2) K).map φ.toMonoidHom =
-      CFSG.inSubgroup (CFSG.pCore 2) (K.map φ.toMonoidHom) := by
-  let K' : Subgroup H := K.map φ.toMonoidHom
-  let e : K ≃* K' := φ.subgroupMap K
-  have hpc : (CFSG.pCore 2 K).map e.toMonoidHom = CFSG.pCore 2 K' :=
-    CFSG.pCore_map_iso 2 e
-  rw [CFSG.inSubgroup, CFSG.inSubgroup, ← hpc, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem noSqE1_of_map_mulEquiv {G H : Type} [Group G] [Group H]
     (φ : G ≃* H) {D : Set G} {D0 : Set H} (hD : D0 = φ '' D)
     (h : CFSG.RankThree.GF2n.Tim79a.NoSqE1 D0) :
@@ -183,7 +173,7 @@ theorem noSqE1_of_map_mulEquiv {G H : Type} [Group G] [Group H]
       Subgroup.zpowers d ⊔ Subgroup.center G := by
     rw [Subgroup.map_sup, MonoidHom.map_zpowers, hcenter]
     simp
-  rw [map_inSubgroup_pCore_map, hcen, hright] at hle'
+  rw [RankThree.PartTwo.Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv, hcen, hright] at hle'
   exact hle'
 
 theorem pCore_cenGen_swap_le {m : ℕ} (hm : m = 5 ∨ 7 ≤ m) {a b : Fin m} (hab : a ≠ b) :
@@ -242,7 +232,7 @@ theorem pCore_cenGen_swap_le {m : ℕ} (hm : m = 5 ∨ 7 ≤ m) {a b : Fin m} (h
         have huv' : (u : Fin m) ≠ (v : Fin m) := fun h => huv (Subtype.ext h)
         refine Subgroup.subset_closure ⟨⟨u, v, huv', rfl⟩, ?_⟩
         exact (Subgroup.mem_centralizer_singleton_iff).mpr
-          (CFSG.Timmesfeld.Transvection.QTwo.swap_commute_of_ne
+          (swap_commute_of_ne
             hab huv' (Ne.symm u.2.1) (Ne.symm v.2.1)
             (Ne.symm u.2.2) (Ne.symm v.2.2)).symm
   rw [hcen]

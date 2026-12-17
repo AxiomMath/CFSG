@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.K518HANodeSU
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,11 +24,11 @@ theorem natCard_range_conj_eq {Λ Λ' : Type} [Group Λ] [Finite Λ] [Group Λ']
     ext x
     constructor
     · rintro ⟨y, ⟨g, rfl⟩, rfl⟩
-      exact ⟨e g, (congr_conj e g).symm⟩
+      exact ⟨e g, (congr_conj_eq e g).symm⟩
     · rintro ⟨g', rfl⟩
       refine ⟨MulAut.conj (e.symm g'), ⟨e.symm g', rfl⟩, ?_⟩
       change MulAut.congr e (MulAut.conj (e.symm g')) = _
-      rw [congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply]
   have hcard := Subgroup.card_map_of_injective (K := (MulAut.conj : Λ →* MulAut Λ).range)
     (f := (MulAut.congr e).toMonoidHom) (MulAut.congr e).injective
   rw [hmap] at hcard
@@ -60,19 +62,6 @@ theorem nodeGood_of_rkKind (h1 : K518RkSL2) (h2 : K518RkSU3) {Λ : Type} [Group 
   · have := Finite.of_equiv Λ e.toEquiv
     refine NodeGood.of_mulEquiv e hp hp2 (nodeGood_su3 h2 hf hF hp hp2 ?_)
     rwa [← Nat.card_congr e.toEquiv]
-
-theorem center_eq_bot_of_sl2_equiv {Λ : Type} [Group Λ] {k : Type} [Field k] [CharP k 2]
-    (e : Λ ≃* Matrix.SpecialLinearGroup (Fin 2) k) : Subgroup.center Λ = ⊥ := by
-  refine eq_bot_iff.2 fun z hz => ?_
-  rw [Subgroup.mem_bot]
-  have hc : e z ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := Subgroup.mem_center_iff.1 hz (e.symm g)
-    apply e.symm.injective
-    simpa using this
-  rw [CFSG.AGLEmbedding.ParabPrime.sl2_center_eq_bot, Subgroup.mem_bot] at hc
-  exact e.injective (by rw [hc, map_one])
 
 end CFSG.LocalAnalysis.RankThreeUC.S15.K518H
 

@@ -18,11 +18,6 @@ section SL2
 
 variable {F : Type} [Field F]
 
-theorem diagGL_one : (diagGL (1 : Fˣ) : GL (Fin 2) F) = 1 := by
-  apply Units.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [diagGL]
-
 theorem sl2_A_mul_WSL (A : SL2 F) (hA : (A : Matrix (Fin 2) (Fin 2) F) = !![1, 1; 1, -1]) :
     A * WSL = (-1 * WSL) * A := by
   refine SL2_ext ?_ ?_ ?_ ?_ <;>

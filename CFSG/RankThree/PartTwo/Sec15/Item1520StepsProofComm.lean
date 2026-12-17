@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item1520StepsProofTools
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec15.Item1520StepsProofDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,20 +16,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 namespace Proof1520
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_three_of_isElemAbelian {A : Subgroup G}
-    (hA : CFSG.Assembly.IsElemAbelian 3 A) : IsPGroup 3 ↥A := CFSG.Open.IsElemAbelian.isPGroup hA
-
-omit [Finite G] in
-theorem eq_one_of_pow_eq_one_of_isPGroup {H : Type*} [Group H] {C : Subgroup H}
-    (hC : IsPGroup 3 ↥C) {x : H} (hx : x ∈ C) {p : ℕ} (hp3 : Nat.Coprime 3 p)
-    (hxp : x ^ p = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hC ⟨x, hx⟩
-  have hk' : x ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime (3 ^ k) p := Nat.Coprime.pow_left k hp3
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hk')
-    (orderOf_dvd_of_pow_eq_one hxp))
 
 theorem inf_centralizer_eq_bot (h1517 : Step1517R) (h138 : Item138N) (hK : KS1520HessCent)
     {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Sec15R G A c L)
@@ -41,7 +29,7 @@ theorem inf_centralizer_eq_bot (h1517 : Step1517R) (h138 : Item138N) (hK : KS152
   have hPL : P ≤ L := hP.2.2.2.2.2.1.1.2
   set E : Subgroup ↥L := A.subgroupOf L with hE
   have hEab : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_subgroupOf L h.toSec13Data.isElemAbelian
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf L h.toSec13Data.isElemAbelian
   have hE9 : Nat.card ↥E = 9 := by
     rw [hE, ← Subgroup.inf_subgroupOf_right, card_subgroupOf_inf, h9AL]
   have hC := hK ↥L m hm1 hisoL h9 E hEab hE9
@@ -74,7 +62,7 @@ theorem step1520Comm_of (h1517 : Step1517R) (h138 : Item138N) (hK : KS1520HessCe
     omega
   have hAP : A ≤ Subgroup.normalizer (P : Set G) := hP.2.2.2.2.2.1.1.1.1.2.2
   have hfac := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization
-    3 Nat.prime_three A P (isPGroup_three_of_isElemAbelian h.toSec13Data.isElemAbelian) h3P hAP
+    3 Nat.prime_three A P (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' h.toSec13Data.isElemAbelian) h3P hAP
   rwa [inf_centralizer_eq_bot h1517 h138 hK h hctx hP, sup_bot_eq] at hfac
 
 end CFSG.RankThree.PartTwo.Sec15

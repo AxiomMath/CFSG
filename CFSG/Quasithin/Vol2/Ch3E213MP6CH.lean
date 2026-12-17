@@ -154,20 +154,6 @@ theorem pCore_eq_bot [Finite k] {F₀ : Subfield k} {c : antiSp k} (hc : IsUpper
   calc x = c * (c⁻¹ * x * c) * c⁻¹ := by group
     _ = 1 := by rw [h1]; group
 
-omit [CharP k 2] in
-theorem le_inSubgroup_pCore {G : Type} [Group G] {P S : Subgroup G} (hSP : S ≤ P)
-    (hN : P ≤ Subgroup.normalizer (S : Set G)) (h2 : IsPGroup 2 S) :
-    S ≤ CFSG.inSubgroup (CFSG.pCore 2) P := by
-  have hnormal : (S.subgroupOf P).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hSP).mpr hN
-  have h2' : IsPGroup 2 (S.subgroupOf P) := h2.of_equiv (Subgroup.subgroupOfEquivOfLe hSP).symm
-  have hle : S.subgroupOf P ≤ CFSG.pCore 2 P := by
-    unfold CFSG.pCore
-    exact le_sSup ⟨hnormal, h2'⟩
-  intro s hs
-  rw [CFSG.inSubgroup, Subgroup.mem_map]
-  exact ⟨⟨s, hSP hs⟩, hle hs, rfl⟩
-
 theorem pCore_inf_normalizer [Finite k] {F₀ : Subfield k} {c : antiSp k} (hc : IsUpper c) :
     CFSG.inSubgroup (CFSG.pCore 2) ((subfieldSp F₀).map (MulAut.conj c).toMonoidHom ⊓
       Subgroup.normalizer (antiUnipotent k : Set (antiSp k))) =
@@ -181,7 +167,7 @@ theorem pCore_inf_normalizer [Finite k] {F₀ : Subfield k} {c : antiSp k} (hc :
       (Y ⊓ Subgroup.normalizer (antiUnipotent k : Set (antiSp k))) := by
     refine ⟨hSP, hS.2.1, fun h => hS.2.2 (dvd_trans h ?_)⟩
     exact Dvd.intro _ (Subgroup.relIndex_mul_relIndex _ _ _ hSP inf_le_left)
-  refine le_antisymm ?_ (le_inSubgroup_pCore hSP ?_ hS.2.1)
+  refine le_antisymm ?_ (RankThree.GF2n.Tim78.le_inSubgroup_pCore hSP ?_ hS.2.1)
   · rw [inSubgroup_pCore_eq_pCoreOf]
     exact hSP'.pCoreOf_le
   · intro p hp

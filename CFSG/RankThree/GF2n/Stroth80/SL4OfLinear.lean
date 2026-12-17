@@ -42,7 +42,7 @@ variable {H : Type*} [Group H]
 
 theorem matOf_mulVec (e : V ≃ₗ[K] (Fin 4 → K)) (ψ : H →* (V ≃ₗ[K] V)) (h : H) (v : V) :
     matOf e ψ h *ᵥ e v = e (ψ h v) := by
-  rw [matOf, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe, conjEquiv_apply,
+  rw [matOf, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap, conjEquiv_apply,
     LinearEquiv.symm_apply_apply]
 
 theorem matOf_mul (e : V ≃ₗ[K] (Fin 4 → K)) (ψ : H →* (V ≃ₗ[K] V)) (h k : H) :

@@ -3,25 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGZSMonShape
 import CFSG.LocalAnalysis.StandardType.GGZSMonCount
 import CFSG.LocalAnalysis.StandardType.GGZSMonFrame
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-private lemma exists_perm_apply_eq_pair {n : ℕ} {i j y w : Fin n}
-    (hij : i ≠ j) (hyw : y ≠ w) :
-    ∃ π : Equiv.Perm (Fin n), π i = y ∧ π j = w := by
-  have hf : Function.Injective (![i, j] : Fin 2 → Fin n) := by
-    intro a b h
-    fin_cases a <;> fin_cases b <;> simp_all
-  have hg : Function.Injective (![y, w] : Fin 2 → Fin n) := by
-    intro a b h
-    fin_cases a <;> fin_cases b <;> simp_all
-  obtain ⟨π, hπ⟩ := Equiv.Perm.exists_extending_pair (![i, j] : Fin 2 → Fin n)
-    (![y, w] : Fin 2 → Fin n) hf hg
-  exact ⟨π, by simpa using hπ 0, by simpa using hπ 1⟩
 
 private lemma not_commute_of_diagonal_product {n : ℕ} {b : Module.Basis (Fin n) (ZMod p) U}
     {r t : U ≃ₗ[ZMod p] U} {x y : Fin n} {ζ : (ZMod p)ˣ} (hζ : ζ ^ 2 ≠ 1)
@@ -64,7 +53,7 @@ private lemma exists_witness_of_adjacent_lines [Fact p.Prime]
   have h2 : 2 < n := Nat.lt_of_succ_le hn
   obtain ⟨w, hwx, hwy⟩ := Fin.exists_ne_and_ne_of_two_lt x y h2
   have hyw : y ≠ w := hwy.symm
-  obtain ⟨π, hπi, hπj⟩ := exists_perm_apply_eq_pair hij hyw
+  obtain ⟨π, hπi, hπj⟩ := exists_perm_pair hij hyw
   let e : Fin n → (ZMod p)ˣ := pairUnit p i j ζ ∘ π.symm
   let g : U ≃ₗ[ZMod p] U := permMap p b π * δ * (permMap p b π)⁻¹
   have hgA : g ∈ A := by

@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.SLBN.Psp4Closure
 public import CFSG.RankThree.PartOne.SLBN.Quintuple
 public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.RankThree.PartOne.SLBN.OddSum
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -46,7 +49,7 @@ theorem psp4Iota_ker (A : SL(2, K) × SL(2, K)) (h : psp4Iota A = 1) : A ^ 2 = 1
     apply sp4Emb_injective (K := K)
     rw [map_mul, map_mul, hmul']
     exact ((show Commute (sp4Emb g) (sp4Emb0 a) from sp4Emb_comm_sp4Emb0 g a).inv_right).eq
-  exact Prod.ext (sq_eq_one_of_mem_center_SL2 ha) (sq_eq_one_of_mem_center_SL2 hb)
+  exact Prod.ext (sq_eq_one_of_mem_center_SL ha) (sq_eq_one_of_mem_center_SL hb)
 
 theorem psp4Iota_comm (h2 : (2 : K) ≠ 0) (g : SL(2, K) × SL(2, K)) :
     psp4Iota g * sp4Invol0 = sp4Invol0 * psp4Iota g := by
@@ -63,19 +66,9 @@ section Finite
 variable [Finite K] (hK : Nat.card K = 9)
 include hK
 
-theorem charP_three_of_card_nine' : CharP K 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 3) (f := 2)
-    (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
-
-theorem two_ne_zero_of_card_nine : (2 : K) ≠ 0 := by
-  have := charP_three_of_card_nine' hK
-  exact Ring.two_ne_zero (by rw [ringChar.eq K 3]; norm_num)
-
 theorem hasPair_psp4_nine : HasPair 3 (StatedProj (StatedSp 2 K)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : CharP K 3 := charP_three_of_card_nine' hK
+  have : CharP K 3 := charP_three_of_card_nine hK
   have h2 := two_ne_zero_of_card_nine hK
   let u : Multiplicative K × Multiplicative K →* StatedProj (StatedSp 2 K) :=
     psp4Iota.comp (unipotentHom.prodMap unipotentHom)
@@ -187,7 +180,7 @@ theorem rankFourCover_psp4_nine : RankFourCover 3 (StatedProj (StatedSp 2 K)) :=
   have hsimple : IsSimpleGroup (StatedProj (StatedSp 2 K)) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp K 2 (by norm_num)
       (Or.inl (Or.inr (by omega)))
-  have : CharP K 3 := charP_three_of_card_nine' hK
+  have : CharP K 3 := charP_three_of_card_nine hK
   have h2 := two_ne_zero_of_card_nine hK
   obtain ⟨P, hP⟩ := exists_subgroup_card_25 hK
   obtain ⟨g₂, g₃, g₄, g₅, hprod⟩ := exists_quintuple_psp4 (K := K)

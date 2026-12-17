@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate55110
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.M12
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
 
 public section
 
@@ -11,18 +12,12 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.Blueprint CFSG.Sporadic.Schrei
 
 namespace MF163
 
-theorem m12_quat_check : m12QuatCheck = true :=
-  Certificates.certificate55110.1
-
-theorem m12_noRoot2_check : m12NoRoot2Check = true :=
-  Certificates.certificate55110.2
-
 theorem mem_enum1
     {g : Equiv.Perm (Fin 12)} (hg : g ∈ NativeSporadic.M12)
     (hc : g * m12Rep1 = m12Rep1 * g) : g ∈ enumerationTab m12CentQ1 := by
   have h : centralizerIn m12Certificate.originalSubgroup m12Rep1 = m12CentQ1.originalSubgroup :=
     m12_cover_and_centralizers.2 (m12Rep1, m12CentQ1.originalSubgroup) (by simp)
-  rw [mem_enumerationTab_iff m12CentQ1 m12_oddcore_cent1.1, ← h, mem_centralizerIn,
+  rw [mem_enumerationTab_iff m12CentQ1 CertificateChecks.KernelSporSch.M12OC.cent1.1, ← h, mem_centralizerIn,
     m12Certificate_originalSubgroup]
   exact ⟨hg, hc⟩
 
@@ -31,7 +26,7 @@ theorem mem_enum2
     (hc : g * m12Rep2 = m12Rep2 * g) : g ∈ enumerationTab m12CentQ2 := by
   have h : centralizerIn m12Certificate.originalSubgroup m12Rep2 = m12CentQ2.originalSubgroup :=
     m12_cover_and_centralizers.2 (m12Rep2, m12CentQ2.originalSubgroup) (by simp)
-  rw [mem_enumerationTab_iff m12CentQ2 m12_oddcore_cent2.1, ← h, mem_centralizerIn,
+  rw [mem_enumerationTab_iff m12CentQ2 CertificateChecks.KernelSporSch.M12OC.cent2.1, ← h, mem_centralizerIn,
     m12Certificate_originalSubgroup]
   exact ⟨hg, hc⟩
 
@@ -40,7 +35,7 @@ theorem mul_self_ne_rep2
     (hx : x ∈ NativeSporadic.M12) : x * x ≠ m12Rep2 := by
   intro h
   have hc : x * m12Rep2 = m12Rep2 * x := by rw [← h, mul_assoc]
-  have h1 := List.all_eq_true.1 m12_noRoot2_check x (mem_enum2 hx hc)
+  have h1 := List.all_eq_true.1 CertificateChecks.Batch55110.m12_noRoot2_check x (mem_enum2 hx hc)
   simp [h] at h1
 
 theorem exists_conj_rep1
@@ -76,7 +71,7 @@ theorem eq_of_comm_roots1
       _ = x * (g * x) := mul_assoc _ _ _
       _ = x * (x * g) := by rw [hgx]
       _ = x * x * g := (mul_assoc _ _ _).symm
-  have h := List.all_eq_true.1 m12_quat_check g (mem_enum1 hg hgc)
+  have h := List.all_eq_true.1 CertificateChecks.Batch55110.m12_quat_check g (mem_enum1 hg hgc)
   simp only [Bool.or_eq_true] at h
   rcases h with ((hA | hC) | hD) | hE
   · simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at hA

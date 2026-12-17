@@ -832,7 +832,7 @@ theorem not_isFFModule_of_sumOfNatVia_su4 {W : Type} [CommGroup W] [Finite W]
     obtain ⟨A', σ, B, -, hA'semi, haσ, hform, -⟩ :=
       exists_of_mem_normalizer_diag (k := 2) hΓ (hYmap (hAmY ha))
     exact ⟨A', σ, B, hA'semi, haσ, hform⟩
-  have hAm2 : IsPGroup 2 ↥Am := E3.isPGroup_of_isElemAbelian2 hAmel
+  have hAm2 : IsPGroup 2 ↥Am := IsElemAbelian2.isPGroup hAmel
   obtain ⟨u, hu, hufix⟩ := @exists_fixed_lineSub (Fin 4) _ K _ _ hchar Am hAm2
     (fun a ha => by
       obtain ⟨A', σ, B, hA', -, hform⟩ := hformA a ha

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.JOneRoute
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.NonSquare
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankBound
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.TheoremC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,8 +79,8 @@ theorem exists_component_not_mem_of_second_central_involution
     fun s hs => hz'.2.2 s hs
   have hwne : escapingMk z ⟨z', hz'M⟩ ≠ escapingBar z := by
     intro h
-    exact hne (escaping_eq_of_mk_eq_bar (mul_self_eq_one_of_orderOf_eq_two hz.2.1)
-      (mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk]; exact hz'.2.1)) h)
+    exact hne (escaping_eq_of_mk_eq_bar (mul_self_of_orderOf_eq_two hz.2.1)
+      (mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk]; exact hz'.2.1)) h)
   have hc : CoreConfig (escapingImage H z) (escapingBar z) (escapingMk z ⟨z', hz'M⟩) := by
     refine coreConfig_escaping hq hTH hcore (hT ▸ hwT) (fun p hp => ?_) hw2 hwne
     have hp' : p ∈ escapingSylowImage S z := hT ▸ hp

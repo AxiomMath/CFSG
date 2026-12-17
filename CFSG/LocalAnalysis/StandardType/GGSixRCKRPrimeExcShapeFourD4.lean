@@ -172,7 +172,7 @@ theorem rckExc_not_shape_D4_of_neg
     rw [hsq γ hγ, hneg γ, hneg (ρ γ), hsq γ hγ, neg_neg]
   rcases rck_comp_dichotomy hform hstab i with hst | hdis
   · have hs : componentOrbitLength ρ (componentRoots (rootCharHom a) i) = 1 :=
-      rck_orbitLength_eq_one hfin hst
+      HardMathSupport.Timmesfeld.LangTorus.componentOrbitLength_eq_one hfin hst
     apply hni
     rw [hs]
     obtain ⟨w, hw, hwγ⟩ := hΨ' ▸ hneg4 v

@@ -1,52 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.InvolutionFixedPoints
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.TwoActionFixedInvolution
-
-theorem involution_card_odd {G : Type*} [Group G] [Finite G]
-    (heven : Even (Nat.card G)) : Odd (Nat.card {member : G // orderOf member = 2}) := by
-  classical
-  let inverse := Function.Involutive.toPerm (fun member : G => member⁻¹) inv_inv
-  have hmod := InvolutionFixedPoints.fixed_card_mod_two inverse inv_inv
-  let decomposition : {member : G // inverse member = member} ≃
-      Unit ⊕ {member : G // orderOf member = 2} :=
-    { toFun := fun member => if hone : member.val = 1 then Sum.inl () else
-        Sum.inr ⟨member.val, orderOf_eq_prime (by
-          have hinverse : member.val⁻¹ = member.val := member.property
-          rw [pow_two]
-          exact (congrArg (fun value : G => value * member.val) hinverse).symm.trans
-            (inv_mul_cancel member.val)) hone⟩
-      invFun := fun member => match member with
-        | Sum.inl _ => ⟨1, inv_one⟩
-        | Sum.inr member => ⟨member.val, inv_eq_self_of_orderOf_eq_two member.property⟩
-      left_inv := by
-        intro member
-        by_cases hone : member.val = 1
-        · simp only [dite_eq_left hone]
-          exact Subtype.ext hone.symm
-        · simp only [dite_eq_right hone]
-      right_inv := by
-        intro member
-        cases member with
-        | inl singleton => cases singleton; simp
-        | inr member =>
-            have hne : member.val ≠ 1 := by
-              intro hone
-              have horder := member.property
-              rw [hone, orderOf_one] at horder
-              omega
-            simp only [dite_eq_right hne] }
-  have hcard : Nat.card {member : G // inverse member = member} =
-      1 + Nat.card {member : G // orderOf member = 2} := by
-    rw [Nat.card_congr decomposition, Nat.card_sum]
-    have hunit : Nat.card Unit = 1 := Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
-    rw [hunit]
-  have hevenMod := Nat.even_iff.mp heven
-  apply Nat.odd_iff.mpr
-  omega
 
 @[expose, instance_reducible] noncomputable def action {A G : Type*} [Group A] [Group G]
     (homomorphism : A →* MulAut G) : MulAction A {member : G // orderOf member = 2} where

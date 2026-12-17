@@ -28,18 +28,6 @@ private theorem s1611e3_commSub_sup_left {V : Type} [CommGroup V] (A B : Subgrou
   exact Subgroup.mem_sup.mpr ⟨x a * a⁻¹, Subgroup.subset_closure ⟨x, hx, a, ha, rfl⟩,
     x b * b⁻¹, Subgroup.subset_closure ⟨x, hx, b, hb, rfl⟩, rfl⟩
 
-private theorem s1611e3_fixV_map (h : SixHyp M L L' κ e) {n : MulAut W} (hn : n ∈ M)
-    {w : W} (hw : w ∈ fixV L) : n w ∈ fixV L := by
-  rw [mem_fixV] at hw ⊢
-  intro ℓ hℓ
-  have hℓmem : n⁻¹ * ℓ * n ∈ L := by
-    have := h.normalizes n⁻¹ (M.inv_mem hn) ℓ hℓ
-    simpa using this
-  have h1 : (n⁻¹ * ℓ * n) w = w := hw _ hℓmem
-  calc ℓ (n w) = n ((n⁻¹ * ℓ * n) w) := by
-        rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.apply_inv_self]
-    _ = n w := by rw [h1]
-
 theorem s1611e3_six_both
     (h : SixHyp M L L' κ e) :
     ∃ (I₁ I₂ : Subgroup W') (W₁ W₂ : Subgroup W)
@@ -106,7 +94,7 @@ theorem s1611e3_six_both
     s1611e3_six_swap h (by rw [inf_comm]; exact hinf) (by rw [sup_comm]; exact hsup)
       hAN₂ hAN₁ hne'
   have hmW : W₁.map m.toMonoidHom ≤ W₂ := by
-    rw [hW₁eq, hW₂eq, ← s15_Core_commSub_map_conj (I₁.comap κ) L m]
+    rw [hW₁eq, hW₂eq, ← s15_Kbar_commSub_map_conj (I₁.comap κ) L m]
     refine commSub_mono ?_ ?_
     · rintro x ⟨w, hw, rfl⟩
       exact hm w hw
@@ -126,7 +114,7 @@ theorem s1611e3_six_both
     rw [← h1]
     exact Subgroup.card_le_of_le hmZ
   have hm'W : W₂.map m'.toMonoidHom ≤ W₁ := by
-    rw [hW₂eq, hW₁eq, ← s15_Core_commSub_map_conj (I₂.comap κ) L m']
+    rw [hW₂eq, hW₁eq, ← s15_Kbar_commSub_map_conj (I₂.comap κ) L m']
     refine commSub_mono ?_ ?_
     · rintro x ⟨w, hw, rfl⟩
       exact hm' w hw

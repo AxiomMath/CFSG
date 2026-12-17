@@ -19,7 +19,7 @@ namespace CertificateChecks.Batch89018
 
 open CFSG.KC.M24G CFSG.KC.ONanSmall CFSG.Quasithin.H13.AS91.M24G
 
-private theorem check_holds : Native.trio12Check () = true := by
+public theorem check_holds : Native.trio12Check () = true := by
   have hOs : Native.genTabs.map Native.img = [imgF OctD.bA, imgF OctD.bB, imgF OctD.bBi] := by
     have h := OctC.tabs_eq
     simp only [List.cons.injEq, and_true] at h
@@ -68,8 +68,5 @@ end CertificateChecks.Batch89018
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate89018 : CFSG.Quasithin.H13.AS91.M24G.Native.trio12Check () = true :=
-  CertificateChecks.Batch89018.check_holds
 
 end Certificates

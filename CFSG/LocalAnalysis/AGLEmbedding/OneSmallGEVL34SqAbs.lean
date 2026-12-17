@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -160,19 +161,6 @@ theorem exists_ne_one_commute [Finite G] {U D : Subgroup G} (hU : IsPGroup 2 U)
   · exact Subtype.ext (Subtype.ext h)
   · have := Subgroup.mem_center_iff.mp hy.2 ⟨u, (le_sup_left : U ≤ P) hu⟩
     exact congrArg Subtype.val this
-
-theorem eq_one_of_pow_odd [Finite G] {A : Subgroup G} (hA : IsPGroup 2 A) {d : G} (hd : d ∈ A)
-    {n : ℕ} (hn : Odd n) (hdn : d ^ n = 1) : d = 1 := by
-  obtain ⟨k, hk⟩ := hA ⟨d, hd⟩
-  have hk' : d ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf d ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf d ∣ n := orderOf_dvd_of_pow_eq_one hdn
-  have hcop : Nat.Coprime (2 ^ k) n := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hn)
-  have h3 : orderOf d ∣ 1 := by
-    rw [← hcop.gcd_eq_one]; exact Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
 
 theorem pow_orderOf_eq_one_of_commute {a t : G} (hc : t * (a * (t * a * t⁻¹)⁻¹) =
     (a * (t * a * t⁻¹)⁻¹) * t) : (a * (t * a * t⁻¹)⁻¹) ^ orderOf t = 1 := by

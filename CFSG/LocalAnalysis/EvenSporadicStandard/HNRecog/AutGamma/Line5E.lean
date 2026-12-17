@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.LineGlue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.TableAt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCard
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

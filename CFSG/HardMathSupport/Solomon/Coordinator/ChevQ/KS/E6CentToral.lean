@@ -23,7 +23,7 @@ variable {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
 
 omit [CharP L 2] in
 theorem Std8.Γ_le_model (D : Std8 L) : D.S.Γ ≤ D.S.D.model :=
-  commutator_le_self_of_subgroup D.S.D.model
+  Subgroup.commutator_le_self D.S.D.model
 
 omit [CharP L 2] in
 theorem Std8.finite_Γ (D : Std8 L) : Finite ↥D.S.Γ := by
@@ -108,7 +108,7 @@ theorem Std8.exists_conj_dV_of_threeCentral (D : Std8 L)
     have hcomm : ∀ x : Fin Tag.E6.rank → ZMod 3,
         Commute (dV ω x) ((n ^ 9 : ↥D.S.Γ) : ModGL Tag.E6 L) := fun x => by
       have h := D.conj_pow_dV hnG 9 x
-      rw [gAct_pow_nine] at h
+      rw [gAct_pow_nine_aux] at h
       exact ((mul_inv_eq_iff_eq_mul.1 h).symm : _)
     have hT := mem_torusGroup_of_commute_dV hω ((D.mem_model_iff.1 hmM).1) hcomm
     have hmT : ((n ^ 9 : ↥D.S.Γ) : ModGL Tag.E6 L) ∈ D.S.D.torus :=
@@ -173,7 +173,7 @@ theorem Std8.exists_conj_dV_of_threeCentral (D : Std8 L)
     apply dV_injective hω
     rw [← hnG y, ← hzy]
     exact hnz
-  obtain ⟨c, hc⟩ := (gAct_eq_self_iff y).1 hfix
+  obtain ⟨c, hc⟩ := (gAct_eq_self_iff_aux y).1 hfix
   refine ⟨g, c, ?_, by rw [← hz', hzy, hc]⟩
   rintro rfl
   have : (z' : ModGL Tag.E6 L) = 1 := by

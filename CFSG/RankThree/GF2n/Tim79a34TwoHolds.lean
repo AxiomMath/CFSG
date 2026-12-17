@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Tim79a34TwoSpace
 public import CFSG.RankThree.GF2n.Tim79a34TwoAct
 public import CFSG.RankThree.GF2n.Tim79a34TwoGame
 public import CFSG.RankThree.GF2n.Tim79a34TwoGameEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -276,7 +277,7 @@ theorem exists_t01 (cfg : GCfg M V Q P H Φ ψ a T) :
   classical
   obtain ⟨haK, haG1⟩ := aG_mem_VW cfg
   have hA2 : Nat.card ↥(V ⊓ wOf V H) = 2 := cfg.hyp.module.trans cfg.hyp.q_two
-  have hWsq : ∀ x ∈ wOf V H, x * x = 1 := fun x hx => elemAbelian_mul_self hc.wOf_isElemAbelian hx
+  have hWsq : ∀ x ∈ wOf V H, x * x = 1 := fun x hx => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.wOf_isElemAbelian hx
   have hWab : ∀ z ∈ wOf V H, ∀ w ∈ wOf V H, z * w = w * z := fun z hz w hw =>
     elemAbelian_mul_comm hc.wOf_isElemAbelian hz hw
   have hF8 := card_F cfg
@@ -290,7 +291,7 @@ theorem exists_t01 (cfg : GCfg M V Q P H Φ ψ a T) :
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ht1S
   refine ⟨t0, t1, ht0F, ht1F, fun z hz => ?_⟩
   have hmemA : ∀ w ∈ wOf V H, w ∈ V → w = 1 ∨ w = ψG a := fun w hw hwV =>
-    l12_two_elt hA2 haK haG1 w (Subgroup.mem_inf.mpr ⟨hwV, hw⟩)
+    OddStandard.Harada75.eq_one_or_eq_of_card_two hA2 haK haG1 w (Subgroup.mem_inf.mpr ⟨hwV, hw⟩)
   have ht0W : t0 ∈ wOf V H := (Subgroup.mem_inf.mp ht0F).2
   have ht1W : t1 ∈ wOf V H := (Subgroup.mem_inf.mp ht1F).2
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
@@ -322,8 +323,8 @@ theorem two_false (cfg : GCfg M V Q P H Φ ψ a T) : False := by
   obtain ⟨t0, t1, ht0F, ht1F, hind⟩ := exists_t01 cfg
   have hWab : ∀ z ∈ wOf V H, ∀ w ∈ wOf V H, z * w = w * z := fun z hz w hw =>
     elemAbelian_mul_comm hc.wOf_isElemAbelian hz hw
-  have hWsq : ∀ x ∈ wOf V H, x * x = 1 := fun x hx => elemAbelian_mul_self hc.wOf_isElemAbelian hx
-  have hVsq : ∀ z ∈ V, z * z = 1 := fun z hz => elemAbelian_mul_self hc.elemAb hz
+  have hWsq : ∀ x ∈ wOf V H, x * x = 1 := fun x hx => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.wOf_isElemAbelian hx
+  have hVsq : ∀ z ∈ V, z * z = 1 := fun z hz => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.elemAb hz
   have h11b := L.h11b G M V Q P H cfg.hyp cfg.centre cfg.iw
   have hP64 : Nat.card ↥P = 64 := by
     have := (L.h11a G M V Q P H cfg.hyp cfg.centre cfg.iw Φ ψ cfg.nat a T cfg.ne cfg.trans
@@ -343,8 +344,8 @@ theorem two_false (cfg : GCfg M V Q P H Φ ψ a T) : False := by
       have : ⁅p, q⁆ ∈ V ⊓ wOf V H := by
         rw [← h11b.1]
         exact Subgroup.commutator_mem_commutator hp hq
-      exact l12_two_elt hA2 haK haG1 _ this)
-    (fun p hp => l12_two_elt hA2 haK haG1 _ (mul_self_mem_VW L.h11b cfg hp))
+      exact OddStandard.Harada75.eq_one_or_eq_of_card_two hA2 haK haG1 _ this)
+    (fun p hp => OddStandard.Harada75.eq_one_or_eq_of_card_two hA2 haK haG1 _ (mul_self_mem_VW L.h11b cfg hp))
     (fun f hf f' hf' => hWab f (Subgroup.mem_inf.mp hf).2 f' (Subgroup.mem_inf.mp hf').2)
     (fun f hf => hWsq f (Subgroup.mem_inf.mp hf).2) ht0F ht1F hind
   obtain ⟨act, hact_isom, hact_spec⟩ := exists_act hθ (P_norm_of_cfg cfg) (V_norm_of_cfg cfg)

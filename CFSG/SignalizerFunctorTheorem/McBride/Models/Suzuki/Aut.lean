@@ -5,6 +5,7 @@ import CFSG.LieType.Suzuki.SuzukiOuterCyclic
 import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.FieldAut
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Transport
 import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,6 +66,6 @@ theorem exists_aut
       Nat.prime_two (by omega) hK
   have hφ : orderOf (Suzuki.szFieldAut n (GaloisField 2 (2 * n + 1)) σ) = 2 * n + 1 := by
     rw [orderOf_injective _ Suzuki.szFieldAut_injective σ, hord]
-  exact ⟨MulAut.congr E.symm (Suzuki.szFieldAut n _ σ), by rw [orderOf_congr, hφ]⟩
+  exact ⟨MulAut.congr E.symm (Suzuki.szFieldAut n _ σ), by rw [gdf_orderOf_congr, hφ]⟩
 
 end CFSG.SignalizerFunctorTheorem.McBride.SzModel

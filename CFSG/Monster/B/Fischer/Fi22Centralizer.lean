@@ -5,6 +5,9 @@ public import CFSG.Monster.B.Fischer.Fi22CentralizerBase1
 
 public import CFSG.Monster.B.Fischer.Fi22Cover
 public import CFSG.Monster.B.Fischer.Fi22CentralizerBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Sporadic.Fi22.C3148
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -45,27 +48,27 @@ theorem fi22OuterZ_mem_M :
   rw [Equiv.Perm.smul_def]
   apply Fin.ext
   rw [← rep_fi22OuterZ 0]
-  exact fi22Centralizer_check.1
+  exact CertificateChecks.KernelSpor.Fi22C3148.facts.1
 
 theorem fi22OuterM_subgroupOf_eq :
     fi22OuterM.subgroupOf fi22P = Subgroup.centralizer {fi22OuterZP} := by
   have hH : fi22OuterM.subgroupOf fi22P ≤ Subgroup.centralizer {fi22OuterZP} := by
     intro g hg
-    rw [fi22OuterZP_eq, centralizer_mk_eq, Subgroup.mem_subgroupOf]
+    rw [fi22OuterZP_eq, StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf, Subgroup.mem_subgroupOf]
     exact fi22OuterM_le_centralizer (Subgroup.mem_subgroupOf.1 hg)
   have horb : (fi22OuterM.subgroupOf fi22P).index ≤
       (Set.range fun g : fi22P => g • {p : Fin 3510 | fi22OuterZP • p = p}).ncard := by
     rw [fi22OuterM_subgroupOf_index, fi22OuterZP_eq]
     have h := le_ncard_orbit_fixedSet rep_fi22OuterZ fi22OuterZ_mem_P
-      fi22Centralizer_check.2.2.2.2.2.2.2.2.1 fi22Centralizer_check.2.2.2.2.2.2.2.2.2.1
-    rw [fi22Centralizer_check.2.2.2.2.2.2.2.2.2.2] at h
+      CertificateChecks.KernelSpor.Fi22C3148.facts.2.2.2.2.2.2.2.2.1 CertificateChecks.KernelSpor.Fi22C3148.facts.2.2.2.2.2.2.2.2.2.1
+    rw [CertificateChecks.KernelSpor.Fi22C3148.facts.2.2.2.2.2.2.2.2.2.2] at h
     exact h
   exact (fixed_point_set_orbit_centralizer_bound fi22OuterZP _ hH horb).1
 
 theorem fi22OuterM_eq_centralizer :
     fi22OuterM = fi22P ⊓ Subgroup.centralizer {fi22OuterZ} := by
   have h := fi22OuterM_subgroupOf_eq
-  rw [fi22OuterZP_eq, centralizer_mk_eq, Subgroup.subgroupOf_inj] at h
+  rw [fi22OuterZP_eq, StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf, Subgroup.subgroupOf_inj] at h
   rw [inf_comm, ← h]
   exact (inf_eq_left.2 fi22OuterM_le_P).symm
 
@@ -74,8 +77,8 @@ theorem card_centralizer_x₁ :
       {(⟨fi22OuterXRep 0, fi22OuterX₁_mem⟩ : fi22P)}) < 18393661440 := by
   apply card_centralizer_lt_of_orbit
   have h := le_ncard_orbit_fixedSet (rep_fi22OuterXRep (i := 0) (by norm_num))
-    fi22OuterX₁_mem fi22Centralizer_check.2.2.1 fi22Centralizer_check.2.2.2.1
-  rw [fi22Centralizer_check.2.2.2.2.1] at h
+    fi22OuterX₁_mem CertificateChecks.KernelSpor.Fi22C3148.facts.2.2.1 CertificateChecks.KernelSpor.Fi22C3148.facts.2.2.2.1
+  rw [CertificateChecks.KernelSpor.Fi22C3148.facts.2.2.2.2.1] at h
   exact h
 
 theorem card_centralizer_x₂ :
@@ -83,21 +86,21 @@ theorem card_centralizer_x₂ :
       {(⟨fi22OuterXRep 1, fi22OuterX₂_mem⟩ : fi22P)}) < 18393661440 := by
   apply card_centralizer_lt_of_orbit
   have h := le_ncard_orbit_fixedSet (rep_fi22OuterXRep (i := 1) (by norm_num))
-    fi22OuterX₂_mem fi22Centralizer_check.2.2.2.2.2.1
-    fi22Centralizer_check.2.2.2.2.2.2.1
-  rw [fi22Centralizer_check.2.2.2.2.2.2.2.1] at h
+    fi22OuterX₂_mem CertificateChecks.KernelSpor.Fi22C3148.facts.2.2.2.2.2.1
+    CertificateChecks.KernelSpor.Fi22C3148.facts.2.2.2.2.2.2.1
+  rw [CertificateChecks.KernelSpor.Fi22C3148.facts.2.2.2.2.2.2.2.1] at h
   exact h
 
 theorem card_inf_centralizer_x₁ :
     Nat.card (fi22P ⊓ Subgroup.centralizer {fi22OuterXRep 0} :
       Subgroup (Equiv.Perm (Fin 3510))) < 18393661440 := by
-  rw [card_inf_eq_card_subgroupOf, ← centralizer_mk_eq fi22OuterX₁_mem]
+  rw [Certificates.card_inf_eq_card_subgroupOf', ← StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf fi22OuterX₁_mem]
   exact card_centralizer_x₁
 
 theorem card_inf_centralizer_x₂ :
     Nat.card (fi22P ⊓ Subgroup.centralizer {fi22OuterXRep 1} :
       Subgroup (Equiv.Perm (Fin 3510))) < 18393661440 := by
-  rw [card_inf_eq_card_subgroupOf, ← centralizer_mk_eq fi22OuterX₂_mem]
+  rw [Certificates.card_inf_eq_card_subgroupOf', ← StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf fi22OuterX₂_mem]
   exact card_centralizer_x₂
 
 @[expose] def fi22OuterXP :

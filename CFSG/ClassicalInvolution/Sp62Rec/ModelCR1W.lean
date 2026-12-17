@@ -2,7 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Sp62Rec.ModelCR1CE
 public import CFSG.ClassicalInvolution.Q3.AE.Models
-public import Certificates.Certificate550851
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import Certificates.Kernel.Misc.YamakiAut.Final
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.ClassicalInvolution.Solomon73.YamakiEnum
 
 public section
 
@@ -43,16 +46,6 @@ theorem W6_eq_ker : W6 = wsumHom.ker := by
   rw [MonoidHom.mem_ker, mem_W6]
   exact ofAdd_eq_one.symm
 
-theorem card_wr_six : Nat.card (Wr 6) = 46080 := by
-  have e : Wr 6 ≃ (Fin 6 → ZMod 2) × Equiv.Perm (Fin 6) :=
-    { toFun := fun a => (a.vec, a.perm)
-      invFun := fun p => ⟨p.1, p.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  rw [Nat.card_congr e, Nat.card_prod, Nat.card_fun, Nat.card_perm, Nat.card_zmod,
-    Nat.card_fin]
-  decide
-
 theorem card_W6 : Nat.card W6 = 23040 := by
   have hsurj : Function.Surjective wsumHom := by
     intro y
@@ -67,7 +60,7 @@ theorem card_W6 : Nat.card W6 = 23040 := by
       Nat.card_eq_fintype_card]
     rfl
   have h := Subgroup.card_mul_index W6
-  rw [hidx, card_wr_six] at h
+  rw [hidx, I1.card_Wr_six] at h
   omega
 
 @[expose] def signW6 : ↥W6 →* ℤˣ := Equiv.Perm.sign.comp ((permHom 6).comp W6.subtype)
@@ -100,7 +93,7 @@ theorem commutator_W6_le : ⁅W6, W6⁆ ≤ aeSub 6 := by
   refine ⟨?_, ?_⟩
   · rw [wsum_mul, wsum_mul, wsum_mul, wsum_inv, wsum_inv,
       show wsum g + wsum h + wsum g + wsum h = (wsum g + wsum g) + (wsum h + wsum h) by ring,
-      zmod_two_add_self, zmod_two_add_self, add_zero]
+      zmod2_add_self, zmod2_add_self, add_zero]
   · rw [mul_perm, mul_perm, mul_perm, inv_perm, inv_perm, Equiv.Perm.sign_mul,
       Equiv.Perm.sign_mul, Equiv.Perm.sign_mul, Equiv.Perm.sign_inv, Equiv.Perm.sign_inv]
     rw [mul_right_comm (Equiv.Perm.sign g.perm), Int.units_mul_self, one_mul,
@@ -323,11 +316,9 @@ theorem closure_w6Img_le : Subgroup.closure (w6Img '' Set.Iio 2) ≤ W6 := by
 section Hom
 
 
-theorem w6IsoCheck_holds : w6IsoCheck () = true := Certificates.certificate550851
-
 theorem exists_hom_Hhat_W6 : ∃ φ : ↥Hhat →* Wr 6, Function.Injective φ ∧ (∀ x, φ x ∈ W6) ∧
     φ ⟨alpha, alpha_mem_Hhat⟩ = allOnes 6 := by
-  have h := w6IsoCheck_holds
+  have h := CFSG.KD.YamakiAut.w6IsoCheck_holds
   simp only [w6IsoCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨haut, hα⟩ := h
   have hgs : ∀ j < (gH ()).size, (gH ())[j]! = code (hfam j) :=
@@ -346,28 +337,14 @@ theorem exists_hom_Hhat_W6 : ∃ φ : ↥Hhat →* Wr 6, Function.Injective φ �
     fun x => hle (hmem ((MulEquiv.subgroupCongr hH) x)), ?_⟩
   apply w6code_injective
   rw [MonoidHom.comp_apply, hcode]
-  exact (congrArg (appF (enumH ()) (buildF (enumH ()) (w6Hs ()))) (code_alpha)).trans hα
+  exact (congrArg (appF (enumH ()) (buildF (enumH ()) (w6Hs ()))) (Yamaki.code_alpha)).trans hα
 
 end Hom
-
-theorem commutator_eq_map {G : Type*} [Group G] (H : Subgroup G) :
-    ⁅H, H⁆ = (commutator ↥H).map H.subtype := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem mem_commutator_self_iff {G : Type*} [Group G] (H : Subgroup G) (x : ↥H) :
-    (x : G) ∈ ⁅H, H⁆ ↔ x ∈ commutator ↥H := by
-  rw [commutator_eq_map H]
-  exact Subgroup.mem_map_iff_mem H.subtype_injective
-
-theorem map_commutator_top_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (commutator A).map e.toMonoidHom = commutator B := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
 
 theorem mem_commutator_iff_of_mulEquiv {G G' : Type*} [Group G] [Group G'] {H : Subgroup G}
     {K : Subgroup G'} (e : ↥H ≃* ↥K) (x : ↥H) :
     (x : G) ∈ ⁅H, H⁆ ↔ ((e x : ↥K) : G') ∈ ⁅K, K⁆ := by
-  rw [mem_commutator_self_iff, mem_commutator_self_iff, ← map_commutator_top_of_mulEquiv e]
+  rw [mem_commutator_self_iff, mem_commutator_self_iff, ← sk_map_commutator e]
   exact (Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective).symm
 
 section Iso
@@ -390,7 +367,7 @@ theorem commutator_W6 : ⁅W6, W6⁆ = aeSub 6 := by
     rw [E0, commutator_eq_map W6, commutator_eq_map Hhat,
       Subgroup.card_map_of_injective W6.subtype_injective,
       Subgroup.card_map_of_injective Hhat.subtype_injective,
-      ← map_commutator_top_of_mulEquiv e, Subgroup.card_map_of_injective e.injective]
+      ← sk_map_commutator e, Subgroup.card_map_of_injective e.injective]
   rw [hcard, card_E0]
 
 theorem exists_W6_mulEquiv_Hhat : ∃ f : ↥W6 ≃* ↥Hhat,

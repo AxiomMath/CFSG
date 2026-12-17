@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Plane
 public import CFSG.LocalAnalysis.ComponentClassification.AS81AffinePlane
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -34,7 +38,7 @@ theorem inf_eq_bot_of_mem_pointsIn_frame (h11 : Step11)
     apply hQR
     have hxK : x ∈ normalizer (centralizer (A : Set G) : Set G) := hNK ▸ hx
     have hRx : IsSylowOf 2 (rightConjugate R x) (centralizer (A : Set G)) := by
-      have := AschbacherTheorem3.isSylowOf_rightConjugate hR x
+      have := RankTwoSporadic.J2End.isSylowOf_conj hR x
       rwa [(rightConjugate_eq_self_iff _ x).mpr hxK] at this
     have hN : rightConjugate R x ≤ normalizer (R : Set G) :=
       hxc.trans (Subgroup.centralizer_le_normalizer _)
@@ -48,7 +52,7 @@ theorem mem_normalizer_of_mem_inf (hF : Frame G A A R g E F) {n : G}
     (hn : n ∈ A ⊓ normalizer ((E ⊓ A : Subgroup G) : Set G)) : n ∈ normalizer (E : Set G) := by
   have hRA : R ≤ centralizer (A : Set G) := hF.sylowR.le
   rw [eq_inf_sup_of_le_sup hRA hF.R_le_E hF.E_le]
-  exact mem_normalizer_sup hn.2 (Subgroup.centralizer_le_normalizer _
+  exact mem_normalizer_sup_of_mem hn.2 (Subgroup.centralizer_le_normalizer _
     (mem_centralizer_iff.mpr fun r hr => (mem_centralizer_iff.mp (hRA hr) n hn.1).symm))
 
 theorem mem_normalizer_of_mem_inf_conj {d : L34E16Cert}
@@ -62,13 +66,13 @@ theorem mem_normalizer_of_mem_inf_conj {d : L34E16Cert}
     hKg ▸ AschbacherTheorem3.rightConjugate_le_rightConjugate hF.sylowR.le g
   have hRgE : rightConjugate R g ≤ E := (hF.inf_eq ▸ le_sup_right).trans inf_le_left
   rw [eq_inf_sup_of_le_sup hRgA hRgE (le_sup_of_frame hE16 hF hL)]
-  exact mem_normalizer_sup hn.2 (Subgroup.centralizer_le_normalizer _
+  exact mem_normalizer_sup_of_mem hn.2 (Subgroup.centralizer_le_normalizer _
     (mem_centralizer_iff.mpr fun r hr => (mem_centralizer_iff.mp (hRgA hr) n hn.1).symm))
 
 theorem rightConjugate_ne_of_frame (hF : Frame G A A R g E F) : rightConjugate R g ≠ R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hRA : R ≤ centralizer (A : Set G) := hF.sylowR.le
   have hR1 : R ≠ ⊥ := AS76b.isSylowOf_ne_bot_of_even hF.sylowR hKte.1
@@ -168,7 +172,7 @@ theorem ncard_pointLine (h11 : Step11) {d : L34E16Cert}
     rw [← himg, Set.ncard_image_of_injective _ (pointsAction R E n).injective]
   rw [h1]
   have hRA1 : R ⊓ A = ⊥ := inf_eq_bot_of_odd_center hF.sylowR.le hF.sylowR.isPGroup hodd
-  refine le_antisymm (ncard_pointLine_le (AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard)
+  refine le_antisymm (ncard_pointLine_le (standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard)
     hF.sylowR hF.elemE hF.R_le_E hF.E_le hRA1
     (inf_eq_bot_of_mem_pointsIn_frame h11 hE16 hF hL hodd) hF.cardE hF.cardR hpRpRg) ?_
   obtain ⟨Q₁, hQ₁, Q₂, hQ₂, hQ₁le, hQ₂le, hQ₁R, hQ₂R, hQ₁Rg, hQ₂Rg, hQ₁₂⟩ :=
@@ -198,7 +202,7 @@ theorem isAffinePlane_points (h11 : Step11) {d : L34E16Cert}
     (hE16 : RankTwoL3Four.HypII.l34CheckWE16 d = true) (hF : Frame G A A R g E F)
     (hL : TypeL34 (rankTwoQuot A)) (hodd : Odd (Nat.card (center ↥A))) :
     IsAffinePlane ↥(pointsIn R E) (linesOf (pointLine R E)) := by
-  have hKte := AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard
   have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hF.elemE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hne : ∀ {a b : ↥(pointsIn R E)}, a ≠ b → (a : Subgroup G) ≠ b := fun h e =>

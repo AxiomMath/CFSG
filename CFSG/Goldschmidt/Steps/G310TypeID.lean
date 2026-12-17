@@ -2,6 +2,9 @@ module
 
 public import CFSG.Goldschmidt.Steps.G310TypeI
 public import CFSG.Goldschmidt.Steps.AxB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,47 +17,6 @@ open CFSG.ComponentClassification.AschbacherToolkit.Bender (sylowCenter mem_sylo
 section Transport
 
 variable {X : Type*} [Group X]
-
-theorem fusionIsSylowIn_subgroupOf {p : ℕ} {T L N : Subgroup X} (h : fusionIsSylowIn p T L)
-    (hLN : L ≤ N) : fusionIsSylowIn p (T.subgroupOf N) (L.subgroupOf N) := by
-  obtain ⟨hTL, hT, hmax⟩ := h
-  refine ⟨fun x hx => hTL hx, hT.comap_subtype, fun Q hQ hQp hTQ => ?_⟩
-  have hQL : Q.map N.subtype ≤ L := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact hQ hq
-  have hTQ' : T ≤ Q.map N.subtype := fun t ht =>
-    ⟨⟨t, hLN (hTL ht)⟩, hTQ (show (⟨t, hLN (hTL ht)⟩ : N) ∈ T.subgroupOf N from ht), rfl⟩
-  have h1 := hmax _ hQL (hQp.map _) hTQ'
-  rw [← h1]
-  exact (Subgroup.comap_map_eq_self_of_injective N.subtype_injective Q).symm
-
-theorem normalClosureIn_subgroupOf {L B N : Subgroup X} (hLN : L ≤ N) :
-    normalClosureIn (L.subgroupOf N) (B.subgroupOf N) = (normalClosureIn L B).subgroupOf N := by
-  set e : L.subgroupOf N ≃* L := Subgroup.subgroupOfEquivOfLe hLN with he
-  have heS : (e : L.subgroupOf N → L) ⁻¹'
-      (((B.subgroupOf L : Subgroup L)) : Set L) =
-      (((B.subgroupOf N).subgroupOf (L.subgroupOf N) : Subgroup (L.subgroupOf N)) : Set _) := by
-    ext y
-    rfl
-  have hcl := Subgroup.comap_normalClosure (((B.subgroupOf L : Subgroup L)) : Set L) e
-  rw [heS] at hcl
-  ext n
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [hcl, SetLike.mem_coe, Subgroup.mem_comap] at hy
-    exact ⟨e y, hy, rfl⟩
-  · rintro ⟨y, hy, hyn⟩
-    have hyn' : (y : X) = (n : X) := hyn
-    have hnL : n ∈ L.subgroupOf N := by
-      show (n : X) ∈ L
-      rw [← hyn']
-      exact y.2
-    refine ⟨⟨n, hnL⟩, ?_, rfl⟩
-    rw [hcl, SetLike.mem_coe, Subgroup.mem_comap]
-    have : e ⟨n, hnL⟩ = y := Subtype.ext hyn'.symm
-    change e ⟨n, hnL⟩ ∈ _
-    rw [this]
-    exact hy
 
 end Transport
 
@@ -88,7 +50,7 @@ theorem eq_of_le_sylow {A L : Subgroup M} (hLq : CFSG.Open.IsQuasisimple L)
       Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at h1
     simpa [MulAut.smul_def, MulAut.conj_apply] using h1
   have hZN : (π g)⁻¹ ∈ Subgroup.normalizer (Z : Set (L ⧸ Subgroup.center L)) := by
-    apply mem_normalizer_of_map_le
+    apply mem_normalizer_of_map_conj_le
     rw [← hmap]
     rintro _ ⟨_, ⟨a, ha, rfl⟩, rfl⟩
     refine ⟨g⁻¹ * a * g, hconj a ha, ?_⟩
@@ -190,7 +152,7 @@ theorem le_centralizer_typeI
       rw [this]
       exact hAP ha
     have hQ := eq_of_le_sylow hL.2.2 hcl h hmap _ hAQ
-    apply mem_normalizer_of_map_le
+    apply mem_normalizer_of_map_conj_le
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     have hx' : φ x ∈ ((φ • P : Sylow 2 L) : Subgroup L) := by
       rw [Sylow.pointwise_smul_def]
@@ -201,7 +163,7 @@ theorem le_centralizer_typeI
     exact hφ x
   have hA2 := isPGroup_two_of_isSStarIn hS
   have hAN : A ≤ Subgroup.normalizer (T : Set M) := by
-    apply le_normalizer_of_conj_mem
+    apply le_normalizer_of_forall_conj
     intro a ha t ht
     obtain ⟨x, hx, hxact⟩ := exists_act_of_mem_A hO hS hL ha
     have haN : a ∈ Subgroup.normalizer (L : Set M) :=
@@ -232,7 +194,7 @@ theorem le_centralizer_typeI
   have hdN : d ∈ N := hRN hd
   have hLn : (L.subgroupOf N).Normal := Subgroup.normal_in_normalizer
   have hq : CFSG.Open.IsQuasisimple (L.subgroupOf N) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hLN) hL.2.2
   have hI' : IsGoldTypeI (L.subgroupOf N) :=
     SStarTransport.isGoldTypeI_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm hI
@@ -280,7 +242,7 @@ theorem le_centralizer_typeI
       ((Subgroup.centralizer (L : Set M) : Subgroup M) : Set M) :=
     (Subgroup.le_centralizer_iff.mpr (Subgroup.centralizer_le hTL)).trans
       (Subgroup.centralizer_le_normalizer _)
-  obtain ⟨t, ht, c, hc, rfl⟩ := exists_mul_of_mem_sup hTCL hmem
+  obtain ⟨t, ht, c, hc, rfl⟩ := gmh_exists_mul_of_mem_sup hTCL hmem
   have htc : t * c = c * t := Subgroup.mem_centralizer_iff.mp hc t (hTL ht)
   set m := orderOf (t * c) with hm
   have hmodd : Odd m := Odd.of_dvd_nat hRodd (Subgroup.orderOf_dvd_natCard R hd)

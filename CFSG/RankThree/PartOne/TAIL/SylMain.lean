@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartOne.TAIL.SylCfg
 public import CFSG.RankThree.PartOne.TAIL.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +30,7 @@ theorem mem_A_of_normalizer_centralizer (cfg : Sec109.Config 7 A c L B n) {K : S
   have hZL : Subgroup.center ↥L = ⊥ := (Sec109.lnTwoOuter ↥L n cfg.model).1
   have hxN : x ∈ Subgroup.normalizer (L : Set G) := mem_normalizer_L_of_normalizer_A cfg hxc hxA
   obtain ⟨k, hk⟩ := hx7
-  obtain ⟨l, hlL, z, hzC, hxlz⟩ := exists_decomp_sup_centralizer (hLd.out_seven x hxN ⟨k, hk⟩)
+  obtain ⟨l, hlL, z, hzC, hxlz⟩ := exists_mul_of_mem_sup_centralizer' (hLd.out_seven x hxN ⟨k, hk⟩)
   have hlz : Commute l z := Subgroup.mem_centralizer_iff.mp hzC l hlL
   have hx1 : x ^ (7 ^ k) = 1 := by rw [← hk]; exact pow_orderOf_eq_one x
   have hlz1 : l ^ (7 ^ k) * z ^ (7 ^ k) = 1 := by
@@ -34,7 +38,7 @@ theorem mem_A_of_normalizer_centralizer (cfg : Sec109.Config 7 A c L B n) {K : S
     exact hx1
   have hl1 : l ^ (7 ^ k) = 1 := by
     have hlz' : l ^ (7 ^ k) = (z ^ (7 ^ k))⁻¹ := eq_inv_of_mul_eq_one_left hlz1
-    refine eq_one_of_mem_inf_centralizer hZL (L.pow_mem hlL _) ?_
+    refine thc_eq_one hZL (L.pow_mem hlL _) ?_
     rw [hlz']
     exact Subgroup.inv_mem _ ((Subgroup.centralizer (L : Set G)).pow_mem hzC _)
   have hz1 : z ^ (7 ^ k) = 1 := by
@@ -54,7 +58,7 @@ theorem mem_A_of_normalizer_centralizer (cfg : Sec109.Config 7 A c L B n) {K : S
     rw [hlcomm b hb] at h2 ⊢
     rw [cfg.B_eq]
     exact ⟨h1, h2⟩
-  have hlN : l ∈ Subgroup.normalizer (B : Set G) := normalizer_of_conj_mem_of_finite hlBcond
+  have hlN : l ∈ Subgroup.normalizer (B : Set G) := mem_normalizer_of_forall_conj_mem hlBcond
   have hS : CFSG.ABGLocalTools.IsSylowOf 7 B L :=
     CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hBL, hBp, hBidx⟩
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hl1)
@@ -79,7 +83,7 @@ theorem mem_A_of_normalizer_centralizer (cfg : Sec109.Config 7 A c L B n) {K : S
   have hcp : IsPGroup 7 ↥(Subgroup.zpowers c) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc7]; norm_num)
   have hcNz : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_of_comm hzc.symm)
+    Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_of_central hzc.symm)
   set R : Subgroup G := Subgroup.zpowers z ⊔ Subgroup.zpowers c with hR
   have hRp : IsPGroup 7 ↥R := hzp.to_sup_of_normal_left' hcp hcNz
   have hRC : R ≤ Subgroup.centralizer (L : Set G) :=
@@ -143,7 +147,7 @@ theorem not_dvd_relIndex_centralizer (cfg : Sec109.Config 7 A c L B n) {K : Subg
     exact (IsElementaryAbelian.isPGroup 7 ↥A).comap_subtype
   obtain ⟨x, hxN, hxP, k, hk⟩ := exists_normalizer_of_not_sylow hP h7
   have hxA : (x : G) ∈ Subgroup.normalizer (A : Set G) := by
-    refine normalizer_of_conj_mem_of_finite fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have h1 : (⟨a, hAC ha⟩ : ↥(Subgroup.centralizer ({c} : Set G))) ∈
         A.subgroupOf (Subgroup.centralizer ({c} : Set G)) := ha
     exact (Subgroup.mem_normalizer_iff.mp hxN _).mp h1
@@ -175,13 +179,13 @@ theorem aSylow_of_config (cfg : Sec109.Config 7 A c L B n) {K : Subgroup G}
   refine ⟨⟨hAC, hApg, h1⟩, ?_, ?_⟩
   · refine le_inf (Subgroup.le_normalizer) ?_
     intro a ha
-    exact mem_normalizer_zpowers_of_comm (cfg.A_comm a ha c cfg.c_mem)
+    exact mem_normalizer_zpowers_of_central (cfg.A_comm a ha c cfg.c_mem)
   · set N : Subgroup G := Subgroup.normalizer (A : Set G) ⊓
       Subgroup.normalizer (Subgroup.zpowers c : Set G) with hN
     have hAN : A ≤ N := by
       refine le_inf (Subgroup.le_normalizer) ?_
       intro a ha
-      exact mem_normalizer_zpowers_of_comm (cfg.A_comm a ha c cfg.c_mem)
+      exact mem_normalizer_zpowers_of_central (cfg.A_comm a ha c cfg.c_mem)
     have hNz : N ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := inf_le_right
     set C : Subgroup G := Subgroup.centralizer ({c} : Set G) with hC
     have hACN : A ≤ C ⊓ N := le_inf hAC hAN

@@ -61,7 +61,7 @@ private theorem s16t3_exists_order_three_stabilizer
       (Fintype.card (MulAction.orbit G w)).factorization 3 +
         (Fintype.card (MulAction.stabilizer G w)).factorization 3 := by
     rw [Nat.factorization_mul (Fintype.card_ne_zero (α := MulAction.orbit G w))
-      (Fintype.card_ne_zero (α := MulAction.stabilizer G w)), Finsupp.add_apply]
+      (Fintype.card_ne_zero (α := MulAction.stabilizer G w)), add_apply]
   have h4 : 4 ≤ (Fintype.card (MulAction.orbit G w) *
         Fintype.card (MulAction.stabilizer G w)).factorization 3 := by
     rw [hOS, hG]

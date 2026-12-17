@@ -30,7 +30,6 @@ public import CFSG.CharacterTheory.Semidihedral.NormalForm
 public import CFSG.Quasithin.Recognition.RuTypeJ47l
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86AsmFinal2
 public import CFSG.Quasithin.Vol2.GoldschmidtF45RuCert
-public import CFSG.Quasithin.Vol2.TwoF4F48Cert
 public import CFSG.Quasithin.Recognition.RuRank3Main
 public import CFSG.Quasithin.Recognition.RuTypeJ11c
 public import CFSG.Quasithin.Recognition.RuTypeJ29f
@@ -46,17 +45,22 @@ public import Certificates.Certificate4160
 public import Certificates.Certificate7340
 public import Certificates.Certificate7341
 public import Certificates.Certificate7342
-public import CFSG.Quasithin.Vol2.GoldschmidtF45RuStab
 public import Certificates.Data.RuF45Geom
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3Gen
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152FinBasic
 public import CFSG.Quasithin.EmptyFaithful.S152N2L14C
 public import CFSG.Quasithin.EmptyFaithful.S152Stmts
+import CFSG.Mathlib.Algebra.Group.Action.Units
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Metric
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Certificates.Kernel.SporSch.Ru.Glue7048
+import CFSG.Shared.Certificates.Kernel.TitsOct.GlueLam
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -215,7 +219,7 @@ private theorem burnsideJ10b_card_quotient_conjugate {G : Type} [Group G] (A : S
 private theorem burnsideJ10b_stabilizer_coset {G : Type} [Group G] (F : Subgroup G) (h : G) :
     MulAction.stabilizer G (h : G ⧸ F) = CFSG.conjugate F h⁻¹ := by
   ext x
-  rw [MulAction.mem_stabilizer_iff, RuChoice.mem_conjugate]
+  rw [MulAction.mem_stabilizer_iff, ChIJK.burnsideI2BN_mem_conjugate]
   rw [MulAction.Quotient.smul_mk, smul_eq_mul, QuotientGroup.eq]
   have e : (x * h)⁻¹ * h = (h⁻¹ * x * h)⁻¹ := by group
   rw [e, inv_mem_iff]
@@ -317,7 +321,7 @@ private theorem burnsideJ10b_J53_abstract {G : Type} [Group G] [Finite G] (F F1 
           have := inv_mem hgh
           simpa using this
         have hfs : h⁻¹ * g ∈ MulAction.stabilizer G (h : G ⧸ F) := by
-          rw [hstab, RuChoice.mem_conjugate]
+          rw [hstab, ChIJK.burnsideI2BN_mem_conjugate]
           have e : h⁻¹ * (h⁻¹ * g) * h⁻¹⁻¹ = (h * h)⁻¹ * (g * h) := by group
           rw [e]
           exact mul_mem (inv_mem hh2F) hgh'
@@ -356,7 +360,7 @@ private theorem burnsideJ10b_J53_abstract {G : Type} [Group G] [Finite G] (F F1 
         ·
           have hs0 := hgF1.2
           rw [hstab] at hs0
-          have hs := (RuChoice.mem_conjugate (A := F) (t := h⁻¹) (x := h⁻¹ * (q * f))).mp hs0
+          have hs := (ChIJK.burnsideI2BN_mem_conjugate (X := F) (g := h⁻¹) (x := h⁻¹ * (q * f))).mp hs0
           have e : q * f * h = (h * h) * (h⁻¹⁻¹ ⁻¹ * (h⁻¹ * (q * f)) * h⁻¹⁻¹) := by group
           rw [e]
           exact mul_mem hh2F (by simpa using hs)
@@ -383,10 +387,10 @@ private theorem burnsideJ10b_J53_of_M {G : Type} [Group G] [Finite G] (M : RuDat
   refine burnsideJ10b_J53_abstract F F1 (ruQ M.T) ?_ ?_ ?_ ?_ ?_
   ·
     rw [hF, hF1]
-    exact RuChoice.fx_conjugate_mono y le_sup_left
+    exact ComponentClassification.LiteratureLocal.conjugate_mono' y le_sup_left
   ·
     intro q hq f hf
-    rw [hF1, RuChoice.mem_conjugate] at hf ⊢
+    rw [hF1, ChIJK.burnsideI2BN_mem_conjugate] at hf ⊢
     have h1 := M.Q_conj_mem_F1 (hQ q hq) hf
     have e : y * (q * f * q⁻¹) * y⁻¹ = (y * q * y⁻¹) * (y * f * y⁻¹) * (y * q * y⁻¹)⁻¹ := by group
     rw [e]
@@ -394,13 +398,13 @@ private theorem burnsideJ10b_J53_of_M {G : Type} [Group G] [Finite G] (M : RuDat
   ·
     have hcard : Nat.card ↥(F1 ⊓ ruQ M.T) = 2 ^ 10 := by
       have : F1 ⊓ ruQ M.T = CFSG.conjugate (M.F1 ⊓ ruQ M.T) y := by
-        rw [hF1, RuChoice.conjugate_inf, hQfix]
-      rw [this, RuChoice.fx_card_conjugate, M.F1_inf_Q, M.card_Y]
+        rw [hF1, OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, hQfix]
+      rw [this, LocalAnalysis.GorensteinLyons.card_conjugate_wc, M.F1_inf_Q, M.card_Y]
     have h := Subgroup.card_mul_index ((F1 ⊓ ruQ M.T).subgroupOf (ruQ M.T))
-    rw [card_subgroupOf_of_le inf_le_right, hcard, M.toRuData.card_Q] at h
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq inf_le_right, hcard, M.toRuData.card_Q] at h
     omega
   ·
-    rw [hF, hF1, RuChoice.fx_card_conjugate, RuChoice.fx_card_conjugate, RuDataM.card_F_of φ,
+    rw [hF, hF1, LocalAnalysis.GorensteinLyons.card_conjugate_wc, LocalAnalysis.GorensteinLyons.card_conjugate_wc, RuDataM.card_F_of φ,
       M.card_F1]
     norm_num
   ·
@@ -409,7 +413,7 @@ private theorem burnsideJ10b_J53_of_M {G : Type} [Group G] [Finite G] (M : RuDat
     have hhF1' : y * h * y⁻¹ ∉ M.F1 := by
       intro hmem
       apply hhF1
-      rw [hF1, RuChoice.mem_conjugate]
+      rw [hF1, ChIJK.burnsideI2BN_mem_conjugate]
       exact hmem
     have hinf := M.inf_conj_eq_F1 φ hC hh' hhF1'
     have hmapeq : (M.F1 ⊔ M.F2).map (MulAut.conj (y * h * y⁻¹)).toMonoidHom =
@@ -418,10 +422,10 @@ private theorem burnsideJ10b_J53_of_M {G : Type} [Group G] [Finite G] (M : RuDat
       rw [inv_inv]
     rw [hmapeq] at hinf
     have h2 := congrArg (fun A : Subgroup G => CFSG.conjugate A y) hinf
-    simp only [RuChoice.conjugate_inf, RuChoice.fx_conjugate_conjugate] at h2
+    simp only [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at h2
     have e : (y * h * y⁻¹)⁻¹ * y = y * h⁻¹ := by group
     rw [e] at h2
-    rw [hF, hF1, RuChoice.fx_conjugate_conjugate]
+    rw [hF, hF1, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact h2
 
 end
@@ -430,25 +434,25 @@ noncomputable def burnsideJ10b_quotEquiv {G : Type} [Group G] (A : Subgroup G) (
     G ⧸ CFSG.conjugate A y ≃ G ⧸ A where
   toFun := Quotient.map' (fun g => g * y⁻¹) (fun a b h => by
     rw [QuotientGroup.leftRel_apply] at h ⊢
-    have := (RuChoice.mem_conjugate (A := A) (t := y) (x := a⁻¹ * b)).mp h
+    have := (ChIJK.burnsideI2BN_mem_conjugate (X := A) (g := y) (x := a⁻¹ * b)).mp h
     convert this using 1
     group)
   invFun := Quotient.map' (fun g => g * y) (fun a b h => by
     rw [QuotientGroup.leftRel_apply] at h ⊢
-    rw [RuChoice.mem_conjugate]
+    rw [ChIJK.burnsideI2BN_mem_conjugate]
     convert h using 1
     group)
   left_inv := fun q => by
-    induction q using Quotient.inductionOn' with
+    induction q using Quotient.inductionOn with
     | h g => simp
   right_inv := fun q => by
-    induction q using Quotient.inductionOn' with
+    induction q using Quotient.inductionOn with
     | h g => simp
 
 private theorem burnsideJ10b_quotEquiv_smul {G : Type} [Group G] (A : Subgroup G) (y : G) (g : G)
     (q : G ⧸ CFSG.conjugate A y) :
     burnsideJ10b_quotEquiv A y (g • q) = g • burnsideJ10b_quotEquiv A y q := by
-  induction q using Quotient.inductionOn' with
+  induction q using Quotient.inductionOn with
   | h x =>
     show ((g * x * y⁻¹ : G) : G ⧸ A) = g • ((x * y⁻¹ : G) : G ⧸ A)
     rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_assoc]
@@ -512,7 +516,7 @@ private theorem burnsideJ10b_rr3_of_equiv {G Ω Ω' : Type} [Group G] [MulAction
     exact hγ.of_mulEquiv
       (Subgroup.equivMapOfInjective _ _ (MulEquiv.subgroupCongr (hst x)).injective)
 
-private theorem burnsideJ10b_subgroupOf_eq {G Ω : Type} [Group G] [MulAction G Ω] (ω δ : Ω) :
+public theorem burnsideJ10b_subgroupOf_eq {G Ω : Type} [Group G] [MulAction G Ω] (ω δ : Ω) :
     (MulAction.stabilizer G ω ⊓ MulAction.stabilizer G δ).subgroupOf (MulAction.stabilizer G ω) =
       MulAction.stabilizer (MulAction.stabilizer G ω) δ := by
   ext f
@@ -525,26 +529,7 @@ noncomputable def burnsideJ10b_stabEquiv {G Ω : Type} [Group G] [MulAction G Ω
   (MulEquiv.subgroupCongr (burnsideJ10b_subgroupOf_eq ω δ)).symm.trans
     (Subgroup.subgroupOfEquivOfLe inf_le_left)
 
-private theorem burnsideJ10b_exists_reeTitsModel :
-    ∃ (Y0 : Type) (_ : Group Y0), CFSG.Blueprint.ReeTitsModel Y0 .Tits 2 1 := by
-  refine ⟨CFSG.Blueprint.DerivedCentralQuotient
-    (CFSG.Blueprint.reeFixedGroup CFSG.Blueprint.Chevalley.Tag.F4 (ZMod 2)
-      CFSG.Blueprint.reeF4Perm
-      fun i => if i ∈ CFSG.Blueprint.reeF4Long then 2 ^ 0 else 2 ^ (0 + 1)),
-    inferInstance, ?_⟩
-  refine ⟨⟨Nat.prime_two, le_refl _, rfl, rfl, rfl⟩, 0, rfl, ?_⟩
-  exact ⟨ZMod 2, inferInstance, inferInstance, by simp, ⟨MulEquiv.refl _⟩⟩
-
 section
-
-private theorem burnsideJ10b_isTwoF4TwoGroup_of_titsA {Y : Type} [Group Y]
-    (e : Nonempty (Y ≃* ↥CFSG.Sporadic.Schreier.Tits.titsA)) :
-    ChIJK.IsTwoF4TwoGroup Y := by
-  obtain ⟨Y0, _, hY0⟩ := burnsideJ10b_exists_reeTitsModel
-  obtain ⟨e1⟩ := e
-  obtain ⟨e2⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv Y0 2 1 hY0
-  exact ⟨Y0, inferInstance, hY0,
-    ⟨e1.trans (CFSG.Sporadic.Schreier.Tits.titsConjEquiv.trans (MulAut.congr e2.symm))⟩⟩
 
 end
 
@@ -565,7 +550,7 @@ private theorem burnsideJ10b_ofRT {G Ω : Type} [Group G] [MulAction G Ω]
     (h : CFSG.Quasithin.RuRank3.IsRudvalisRank3 G Ω) : ChIJK.IsRudvalisRank3 G Ω := by
   refine ⟨h.nonempty, fun g hg => ?_, h.transitive, fun ω => ⟨h.rank_three ω, ?_, ?_, ?_⟩⟩
   · exact h.faithful.eq_of_smul_eq_smul (m₂ := 1) (fun a => by rw [hg a, one_smul])
-  · exact burnsideJ10b_isTwoF4TwoGroup_of_titsA (h.twoF4 ω)
+  · exact burnsideJ9b_isTwoF4TwoGroup_of_titsA (h.twoF4 ω)
   · obtain ⟨δ, hc, hp⟩ := h.parabolic ω
     refine ⟨δ, ?_, ?_⟩
     · rw [burnsideJ10b_subgroupOf_eq]
@@ -594,7 +579,7 @@ private theorem burnsideJ10b_card_mulAut_psl25 :
   norm_num
 
 open scoped MatrixGroups in
-private theorem burnsideJ10b_card_psl25 : Nat.card PSL(2, GaloisField 5 2)
+public theorem burnsideJ10b_card_psl25 : Nat.card PSL(2, GaloisField 5 2)
     = 7800 := by
   have := CFSG.Glauberman.Dickson.MaxUp.card_psl2_galoisField (p := 5) (m := 2) (by norm_num)
     (by norm_num)
@@ -727,7 +712,7 @@ private theorem burnsideJ10b_no_involution_centralizes {G : Type} [Group G] [Fin
       have hN : M.S0 ≤ Subgroup.normalizer ((Ls s : Subgroup G) : Set G) := fun x hx =>
         Subgroup.centralizer_le_normalizer (Ls s : Set G)
           (Subgroup.mem_centralizer_iff.mpr fun y hy => (hcomm x hx y hy).symm)
-      have h := card_sup_mul_inf_of_normalizes hN
+      have h := card_sup_mul_card_inf_of_normalizes hN
       rw [hsup, hinf, Subgroup.card_bot, mul_one, M.card_S0, M.card_Ls hs hs1] at h
       exact h
     rw [hcen] at hdvd
@@ -760,7 +745,7 @@ private theorem burnsideJ10b_exists_pairStab_subgroup {G Ω : Type} [Group G] [M
       exact ⟨inv_smul_eq_iff.mpr h2.symm, inv_smul_eq_iff.mpr h1.symm⟩
 
 open scoped MatrixGroups in
-private theorem burnsideJ10b_card_isL225Plus {Y : Type*} [Group Y]
+public theorem burnsideJ10b_card_isL225Plus {Y : Type*} [Group Y]
     (h : CFSG.Quasithin.RuRank3.IsL225Plus Y) : Nat.card Y = 15600 := by
   obtain ⟨K, -, hidx, ⟨e⟩, -, -⟩ := h
   have hK : Nat.card K = 7800 := by
@@ -768,24 +753,6 @@ private theorem burnsideJ10b_card_isL225Plus {Y : Type*} [Group Y]
     exact burnsideJ10b_card_psl25
   have := Subgroup.card_mul_index K
   rw [hK, hidx] at this
-  omega
-
-private theorem burnsideJ10b_eq_of_card_three {α : Type*} [Finite α] (hc : Nat.card α = 3) {a b
-    c : α}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (x : α) : x = a ∨ x = b ∨ x = c := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hxa, hxb, hxc⟩ := hcon
-  have := Fintype.ofFinite α
-  have h4 : ({a, b, c, x} : Finset α).card = 4 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-      Finset.card_singleton]
-    · simpa using hxc.symm
-    · simp [hbc, hxb.symm]
-    · simp [hab, hac, hxa.symm]
-  have h5 := Finset.card_le_univ ({a, b, c, x} : Finset α)
-  rw [h4, ← Nat.card_eq_fintype_card, hc] at h5
   omega
 
 open scoped MatrixGroups in
@@ -837,7 +804,7 @@ private theorem burnsideJ10b_J54_abstract {G Ω : Type} [Group G] [Finite G]
   have hcover : ∀ x : Ω, x ∈ orbit ↥(stabilizer G ω) ω ∨ x ∈ orbit ↥(stabilizer G ω) δ ∨
       x ∈ orbit ↥(stabilizer G ω) γ := by
     intro x
-    have h := burnsideJ10b_eq_of_card_three hq3
+    have h := forall_of_three hq3
       (hne ω δ (by rw [hcardω, hδ]; norm_num)) (hne ω γ (by rw [hcardω, hγorb]; norm_num))
       (hne δ γ (by rw [hδ, hγorb]; norm_num)) (Quotient.mk (orbitRel ↥(stabilizer G ω) Ω) x)
     rcases h with h | h | h
@@ -910,7 +877,7 @@ private theorem burnsideJ10b_J54_abstract {G Ω : Type} [Group G] [Finite G]
     have hS : 31200 ≤ Nat.card S := by
       have h1 := Subgroup.card_mul_index (Fγ.subgroupOf S)
       have h2 : Nat.card (Fγ.subgroupOf S) = Nat.card Fγ :=
-        CFSG.Quasithin.RuType.card_subgroupOf_of_le hFS
+        GH74.GLS.TwoThin.card_subgroupOf_eq hFS
       have h3 : (Fγ.subgroupOf S).index ≠ 1 := by
         intro h
         rw [Subgroup.index_eq_one] at h
@@ -956,7 +923,7 @@ private theorem burnsideJ10b_J54_of_M {G : Type} [Group G] [Finite G] (M :
     burnsideJ10b_rr3_of_equiv (burnsideJ10b_quotEquiv (M.F1 ⊔ M.F2) y)
       (burnsideJ10b_quotEquiv_smul (M.F1 ⊔ M.F2) y) hrt0
   have hFcard : Nat.card ↥(CFSG.conjugate (M.F1 ⊔ M.F2) y) = 35942400 := by
-    rw [RuChoice.fx_card_conjugate, RuDataM.card_F_of φ]
+    rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, RuDataM.card_F_of φ]
   have hω : MulAction.stabilizer G ((1 : G) : G ⧸ CFSG.conjugate (M.F1 ⊔ M.F2) y) =
       CFSG.conjugate (M.F1 ⊔ M.F2) y := MulAction.stabilizer_quotient _
   exact ⟨burnsideJ10b_J54_abstract hrt _ δ hω hFcard hδ
@@ -974,7 +941,7 @@ theorem as_J_5_2 : J_5_2 := by
   obtain ⟨M, y, -, -, -, -, -, -, -, -, -, -, -, hF⟩ :=
     RuChoice.reduce h hV2 hg hgH hv hvQ hB5 hinv hX ha hA hQ
   obtain ⟨φ⟩ := M.theorem_J47 CFSG.Quasithin.Fan86.hayashiFiveThree_proved'
-    CFSG.Quasithin.H13.F45Ru.f45TwoF4 CFSG.Quasithin.H13.TwoF4F48.f48TwoF4
+    CFSG.Quasithin.H13.F45Ru.f45TwoF4 CFSG.Quasithin.H13.TwoF4F48.f48TwoF4_of_check
   refine ⟨?_, by norm_num⟩
   rw [hF, burnsideJ10b_card_quotient_conjugate, M.card_quotient_F φ]
   norm_num
@@ -1005,7 +972,7 @@ theorem as_J_5_3 : J_5_3 := by
   obtain ⟨M, y, hML, hMT, hy, -, -, -, -, -, -, hF1, -, hF⟩ :=
     RuChoice.reduce h hV2 hg hgH hv hvQ hB5 hinv hX ha hA hQ
   obtain ⟨φ⟩ := M.theorem_J47 CFSG.Quasithin.Fan86.hayashiFiveThree_proved'
-    CFSG.Quasithin.H13.F45Ru.f45TwoF4 CFSG.Quasithin.H13.TwoF4F48.f48TwoF4
+    CFSG.Quasithin.H13.F45Ru.f45TwoF4 CFSG.Quasithin.H13.TwoF4F48.f48TwoF4_of_check
   subst hML
   subst hMT
   have hV : V = ruV M.L := h.V_eq_ruV
@@ -1048,7 +1015,7 @@ theorem as_J_5_4 : J_5_4 := by
   obtain ⟨M, y, -, -, -, -, -, -, -, -, -, -, -, hF⟩ :=
     RuChoice.reduce h hV2 hg hgH hv hvQ hB5 hinv hX ha hA hQ
   obtain ⟨φ⟩ := M.theorem_J47 CFSG.Quasithin.Fan86.hayashiFiveThree_proved'
-    CFSG.Quasithin.H13.F45Ru.f45TwoF4 CFSG.Quasithin.H13.TwoF4F48.f48TwoF4
+    CFSG.Quasithin.H13.F45Ru.f45TwoF4 CFSG.Quasithin.H13.TwoF4F48.f48TwoF4_of_check
   exact burnsideJ10b_J54_of_M M φ hF δ hδc
 
 end
@@ -1112,12 +1079,6 @@ end
               DeltaAt G ω δ γ ∩ SigmaAt G ω γ ω)
 
 section BurnsideJ55
-
-private theorem burnsideJ55_perm_inv_apply {α : Type*} (σ : Equiv.Perm α) (x : α) : σ⁻¹ (σ x) = x :=
-  σ.symm_apply_apply x
-
-private theorem burnsideJ55_perm_apply_inv {α : Type*} (σ : Equiv.Perm α) (x : α) : σ (σ⁻¹ x) = x :=
-  σ.apply_symm_apply x
 
 section ModelE
 
@@ -1206,7 +1167,7 @@ private theorem burnsideJ55_trans_780 {s : Fin 4060} (hs : s ∈ ruS)
     ∃ p ∈ ruR0, p s = s ∧ p y = z := by
   obtain ⟨p₀, hp₀, hp₀g⟩ := exists_ruR0_g0 hs
   have hinv : p₀⁻¹ ∈ ruR0 := inv_mem hp₀
-  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, burnsideJ55_perm_inv_apply]
+  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, pinv_apply_self]
   have key : ∀ w, ruAdj 0 w → ruAdj s w → ruELab[((p₀⁻¹ w : Fin 4060) : ℕ)]! = 2 := by
     intro w hw0 hws
     refine (burnsideJ55_ELab2_iff _).2 ⟨?_, ?_⟩
@@ -1218,14 +1179,14 @@ private theorem burnsideJ55_trans_780 {s : Fin 4060} (hs : s ∈ ruS)
   obtain ⟨heR, heg⟩ := burnsideJ55_mem_E0.1 he
   refine ⟨p₀ * e * p₀⁻¹, mul_mem (mul_mem hp₀ heR) hinv, ?_, ?_⟩
   · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hps, heg, hp₀g]
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hey, burnsideJ55_perm_apply_inv]
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hey, perm_apply_inv_self]
 
 private theorem burnsideJ55_trans_D975 {s : Fin 4060} (hs : s ∈ ruS)
     {y z : Fin 4060} (hy0 : ruAdj 0 y) (hys : ¬ ruAdj s y) (hz0 : ruAdj 0 z) (hzs : ¬ ruAdj s z) :
     ∃ p ∈ ruR0, p s = s ∧ p y = z := by
   obtain ⟨p₀, hp₀, hp₀g⟩ := exists_ruR0_g0 hs
   have hinv : p₀⁻¹ ∈ ruR0 := inv_mem hp₀
-  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, burnsideJ55_perm_inv_apply]
+  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, pinv_apply_self]
   have key : ∀ w, ruAdj 0 w → ¬ ruAdj s w → ruELab[((p₀⁻¹ w : Fin 4060) : ℕ)]! = 1 := by
     intro w hw0 hws
     refine (burnsideJ55_ELab1_iff _).2 ⟨?_, ?_⟩
@@ -1237,14 +1198,14 @@ private theorem burnsideJ55_trans_D975 {s : Fin 4060} (hs : s ∈ ruS)
   obtain ⟨heR, heg⟩ := burnsideJ55_mem_E0.1 he
   refine ⟨p₀ * e * p₀⁻¹, mul_mem (mul_mem hp₀ heR) hinv, ?_, ?_⟩
   · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hps, heg, hp₀g]
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hey, burnsideJ55_perm_apply_inv]
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hey, perm_apply_inv_self]
 
 private theorem burnsideJ55_trans_S975 {s : Fin 4060} (hs : s ∈ ruS)
     {y z : Fin 4060} (hy0 : y ∈ ruS) (hys : ruAdj s y) (hz0 : z ∈ ruS) (hzs : ruAdj s z) :
     ∃ p ∈ ruR0, p s = s ∧ p y = z := by
   obtain ⟨p₀, hp₀, hp₀g⟩ := exists_ruR0_g0 hs
   have hinv : p₀⁻¹ ∈ ruR0 := inv_mem hp₀
-  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, burnsideJ55_perm_inv_apply]
+  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, pinv_apply_self]
   have key : ∀ w, w ∈ ruS → ruAdj s w → ruELab[((p₀⁻¹ w : Fin 4060) : ℕ)]! = 3 := by
     intro w hw0 hws
     refine (burnsideJ55_ELab3_iff _).2 ⟨?_, ?_⟩
@@ -1255,7 +1216,7 @@ private theorem burnsideJ55_trans_S975 {s : Fin 4060} (hs : s ∈ ruS)
   obtain ⟨heR, heg⟩ := burnsideJ55_mem_E0.1 he
   refine ⟨p₀ * e * p₀⁻¹, mul_mem (mul_mem hp₀ heR) hinv, ?_, ?_⟩
   · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hps, heg, hp₀g]
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hey, burnsideJ55_perm_apply_inv]
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hey, perm_apply_inv_self]
 
 end
 
@@ -1319,10 +1280,10 @@ private theorem burnsideJ55_orbSet_invariant {s y : Fin 4060} {q : Equiv.Perm (F
   · rintro ⟨p, hp, hps', hpy⟩
     refine ⟨q⁻¹ * p, mul_mem (inv_mem hq) hp, ?_, ?_⟩
     · have hqi : q⁻¹ s = s := by
-        have := burnsideJ55_perm_inv_apply q s
+        have := pinv_apply_self q s
         rwa [hqs] at this
       rw [Equiv.Perm.mul_apply, hps', hqi]
-    · rw [Equiv.Perm.mul_apply, hpy, burnsideJ55_perm_inv_apply]
+    · rw [Equiv.Perm.mul_apply, hpy, pinv_apply_self]
   · rintro ⟨p, hp, hps', hpy⟩
     exact ⟨q * p, mul_mem hq hp, by rw [Equiv.Perm.mul_apply, hps', hqs],
       by rw [Equiv.Perm.mul_apply, hpy]⟩
@@ -1343,7 +1304,7 @@ private theorem burnsideJ55_unique_975 {s : Fin 4060} (hs : s ∈ ruS)
     burnsideJ55_orbSet s y = {z | z ∈ ruS ∧ ruAdj s z} := by
   obtain ⟨p₀, hp₀, hp₀g⟩ := exists_ruR0_g0 hs
   have hinv : p₀⁻¹ ∈ ruR0 := inv_mem hp₀
-  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, burnsideJ55_perm_inv_apply]
+  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, pinv_apply_self]
   have key := burnsideJ55_E0_invariant_975 (T := p₀ ⁻¹' burnsideJ55_orbSet s y)
     (fun q hq x => by
       obtain ⟨hqR, hqg⟩ := burnsideJ55_mem_E0.1 hq
@@ -1351,7 +1312,7 @@ private theorem burnsideJ55_unique_975 {s : Fin 4060} (hs : s ∈ ruS)
       have hqs : (p₀ * q * p₀⁻¹) s = s := by
         rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hps, hqg, hp₀g]
       have := burnsideJ55_orbSet_invariant (y := y) hq' hqs (p₀ x)
-      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, burnsideJ55_perm_inv_apply] at this
+      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, pinv_apply_self] at this
       exact this)
     (fun x hx => (ruR0_mem_ruS_iff hp₀ x).1 (burnsideJ55_orbSet_subset_S hy hx))
     (by
@@ -1360,7 +1321,7 @@ private theorem burnsideJ55_unique_975 {s : Fin 4060} (hs : s ∈ ruS)
   ext z
   have h1 : z ∈ burnsideJ55_orbSet s y ↔ p₀⁻¹ z ∈ p₀ ⁻¹' burnsideJ55_orbSet s y := by
     show z ∈ burnsideJ55_orbSet s y ↔ p₀ (p₀⁻¹ z) ∈ burnsideJ55_orbSet s y
-    rw [burnsideJ55_perm_apply_inv]
+    rw [perm_apply_inv_self]
   rw [h1, key, ruR0_mem_ruS_iff hinv, ← hps, burnsideJ55_adj_conj hinv]
   rfl
 
@@ -1470,7 +1431,7 @@ private theorem burnsideJ55_frob_elements {s : Fin 4060} (hs : s ∈ ruS)
       a ^ 5 = 1 ∧ a ≠ 1 ∧ b ^ 4 = 1 ∧ b ^ 2 ≠ 1 ∧ b * a * b⁻¹ = a ^ 2 := by
   obtain ⟨p₀, hp₀, hp₀g⟩ := exists_ruR0_g0 hs
   have hinv : p₀⁻¹ ∈ ruR0 := inv_mem hp₀
-  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, burnsideJ55_perm_inv_apply]
+  have hps : p₀⁻¹ s = ruG0F := by rw [← hp₀g, pinv_apply_self]
   have hy2 : ruELab[((p₀⁻¹ y : Fin 4060) : ℕ)]! = 2 := by
     refine (burnsideJ55_ELab2_iff _).2 ⟨?_, ?_⟩
     · rw [ruR0_mem_range_ruB_iff hinv]
@@ -1483,7 +1444,7 @@ private theorem burnsideJ55_frob_elements {s : Fin 4060} (hs : s ∈ ruS)
   obtain ⟨e, he, hey⟩ := burnsideJ55_E0_trans (hy2.trans h2.symm)
   obtain ⟨heR, heg⟩ := burnsideJ55_mem_E0.1 he
   have hegi : e⁻¹ ruG0F = ruG0F := by
-    have := burnsideJ55_perm_inv_apply e ruG0F
+    have := pinv_apply_self e ruG0F
     rwa [heg] at this
   set c : Equiv.Perm (Fin 4060) := p₀ * e⁻¹ with hc
   have hcR : c ∈ ruR0 := mul_mem hp₀ (inv_mem heR)
@@ -1491,8 +1452,8 @@ private theorem burnsideJ55_frob_elements {s : Fin 4060} (hs : s ∈ ruS)
   have hc2 : c 2 = y := by
     rw [hc, Equiv.Perm.mul_apply]
     have : e⁻¹ 2 = p₀⁻¹ y := by
-      rw [← hey, burnsideJ55_perm_inv_apply]
-    rw [this, burnsideJ55_perm_apply_inv]
+      rw [← hey, pinv_apply_self]
+    rw [this, perm_apply_inv_self]
   have hA : burnsideJ55_frobP 0 ∈ ruR0 :=
     burnsideJ55_mem_ruR0.2 ⟨burnsideJ55_frobP_mem (by norm_num), burnsideJ55_frobP_zero (by norm_num)⟩
   have hB : burnsideJ55_frobP 1 ∈ ruR0 :=
@@ -1500,13 +1461,13 @@ private theorem burnsideJ55_frob_elements {s : Fin 4060} (hs : s ∈ ruS)
   refine ⟨c * burnsideJ55_frobP 0 * c⁻¹, c * burnsideJ55_frobP 1 * c⁻¹,
     mul_mem (mul_mem hcR hA) (inv_mem hcR), mul_mem (mul_mem hcR hB) (inv_mem hcR), ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hcg, burnsideJ55_perm_inv_apply,
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hcg, pinv_apply_self,
       burnsideJ55_frobP_g0 (by norm_num : 0 < 2)]
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hc2, burnsideJ55_perm_inv_apply,
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hc2, pinv_apply_self,
       burnsideJ55_frobP_two (by norm_num : 0 < 2)]
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hcg, burnsideJ55_perm_inv_apply,
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hcg, pinv_apply_self,
       burnsideJ55_frobP_g0 (by norm_num : 1 < 2)]
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hc2, burnsideJ55_perm_inv_apply,
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hc2, pinv_apply_self,
       burnsideJ55_frobP_two (by norm_num : 1 < 2)]
   · rw [show c * burnsideJ55_frobP 0 * c⁻¹ = MulAut.conj c (burnsideJ55_frobP 0) from rfl,
       ← map_pow, burnsideJ55_frobA_pow5, map_one]
@@ -1596,7 +1557,7 @@ section
 private theorem burnsideJ55_Fcls_iff (x : Fin 4060) :
     (ruAdj 0 x ∧ ruAdj 1 x) ↔
       (ruFLab[(x : ℕ)]! = 2 ∨ ruFLab[(x : ℕ)]! = 6 ∨ ruFLab[(x : ℕ)]! = 7) := by
-  have h := allLt_spec ruFd_check.1 x.2
+  have h := allLt_spec CertificateChecks.KernelSporSch.Glue7048.c7306.1 x.2
   rw [beq_iff_eq, Bool.eq_iff_iff, Bool.and_eq_true] at h
   simp only [Bool.or_eq_true, beq_iff_eq] at h
   rw [or_assoc] at h
@@ -1613,16 +1574,16 @@ end
 section
 
 private theorem burnsideJ55_inv_r2 : burnsideJ55_inv burnsideJ55_r2 = 281 :=
-  (burnsideJ55_inv_eq_cnt (r := burnsideJ55_r2) ruFd_check.2.2.2.2.2.2.2.2.2.1).trans
-    ruFd_check.2.2.2.2.2.2.2.2.2.2.2.2
+  (burnsideJ55_inv_eq_cnt (r := burnsideJ55_r2) CertificateChecks.KernelSporSch.Glue7048.c7306.2.2.2.2.2.2.2.2.2.1).trans
+    CertificateChecks.KernelSporSch.Glue7048.c7306.2.2.2.2.2.2.2.2.2.2.2.2
 
 private theorem burnsideJ55_inv_r6 : burnsideJ55_inv burnsideJ55_r6 = 345 :=
-  (burnsideJ55_inv_eq_cnt (r := burnsideJ55_r6) ruFd_check.2.2.2.2.2.2.2.2.1).trans
-    ruFd_check.2.2.2.2.2.2.2.2.2.2.2.1
+  (burnsideJ55_inv_eq_cnt (r := burnsideJ55_r6) CertificateChecks.KernelSporSch.Glue7048.c7306.2.2.2.2.2.2.2.2.1).trans
+    CertificateChecks.KernelSporSch.Glue7048.c7306.2.2.2.2.2.2.2.2.2.2.2.1
 
 private theorem burnsideJ55_inv_r7 : burnsideJ55_inv burnsideJ55_r7 = 217 :=
-  (burnsideJ55_inv_eq_cnt (r := burnsideJ55_r7) ruFd_check.2.2.2.2.2.2.2.1).trans
-    ruFd_check.2.2.2.2.2.2.2.2.2.2.1
+  (burnsideJ55_inv_eq_cnt (r := burnsideJ55_r7) CertificateChecks.KernelSporSch.Glue7048.c7306.2.2.2.2.2.2.2.1).trans
+    CertificateChecks.KernelSporSch.Glue7048.c7306.2.2.2.2.2.2.2.2.2.2.1
 
 end
 
@@ -1632,7 +1593,7 @@ section
 
 private theorem burnsideJ55_inv_label {x : Fin 4060}
     (hx : ruAdj 0 x ∧ ruAdj 1 x) : burnsideJ55_inv x = burnsideJ55_val ruFLab[(x : ℕ)]! := by
-  obtain ⟨-, -, -, -, l7, l6, l2, -⟩ := ruFd_check
+  obtain ⟨-, -, -, -, l7, l6, l2, -⟩ := CertificateChecks.KernelSporSch.Glue7048.c7306
   have key : ∀ r : Fin 4060, ruFLab[(r : ℕ)]! = ruFLab[(x : ℕ)]! →
       burnsideJ55_inv x = burnsideJ55_inv r := by
     intro r hr
@@ -1692,7 +1653,7 @@ private theorem burnsideJ55_Fd_orbits :
       Disjoint (burnsideJ55_fdOrb a) (burnsideJ55_fdOrb b) ∧
       Disjoint (burnsideJ55_fdOrb a) (burnsideJ55_fdOrb c) ∧
       Disjoint (burnsideJ55_fdOrb b) (burnsideJ55_fdOrb c) := by
-  obtain ⟨-, h7c, h6c, h2c, l7, l6, l2, -⟩ := ruFd_check
+  obtain ⟨-, h7c, h6c, h2c, l7, l6, l2, -⟩ := CertificateChecks.KernelSporSch.Glue7048.c7306
   have l7' : ruFLab[(burnsideJ55_r7 : ℕ)]! = 7 := l7
   have l6' : ruFLab[(burnsideJ55_r6 : ℕ)]! = 6 := l6
   have l2' : ruFLab[(burnsideJ55_r2 : ℕ)]! = 2 := l2
@@ -1771,7 +1732,7 @@ private theorem burnsideJ55_orbital_S {s : Fin 4060} (hs : s ∈ ruS) (x y : Fin
     have hyS : (ruTreeElt (x : ℕ))⁻¹ y ∈ ruS := by
       refine ⟨fun h => hxy ?_, fun h => hadj ?_⟩
       · have : y = ruTreeElt (x : ℕ) 0 := by
-          rw [← h, burnsideJ55_perm_apply_inv]
+          rw [← h, perm_apply_inv_self]
         rw [this, ht0]
       · have h1 : ruAdj 0 ((ruTreeElt (x : ℕ))⁻¹ y) := (ruAdj_zero_iff _).2 h
         rw [← ruAdj_iff_inv htP, ht0] at h1
@@ -1783,7 +1744,7 @@ private theorem burnsideJ55_orbital_S {s : Fin 4060} (hs : s ∈ ruS) (x y : Fin
       exact ⟨r, hr, hrs⟩
     refine ⟨ruTreeElt (x : ℕ) * r, mul_mem htP (ruR0_le_ruP hrR), ?_, ?_⟩
     · rw [Equiv.Perm.mul_apply, ruR0_apply_zero hrR, ht0]
-    · rw [Equiv.Perm.mul_apply, hrs, burnsideJ55_perm_apply_inv]
+    · rw [Equiv.Perm.mul_apply, hrs, perm_apply_inv_self]
 
 end
 
@@ -1917,16 +1878,6 @@ section Frob20
 
 variable {X : Type} [Group X]
 
-private theorem burnsideJ55_conj_pow_two {a b : X} (hba : b * a * b⁻¹ = a ^ 2) (j : ℕ) :
-    b ^ j * a * (b ^ j)⁻¹ = a ^ (2 ^ j) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have e : b ^ (j + 1) * a * (b ^ (j + 1))⁻¹ = b * (b ^ j * a * (b ^ j)⁻¹) * b⁻¹ := by
-      rw [pow_succ', mul_inv_rev]
-      group
-    rw [e, ih, ← conj_pow, hba, ← pow_mul, pow_succ 2 j, mul_comm]
-
 private theorem burnsideJ55_frob20 [Finite X] (hcard : Nat.card X = 20) {a b : X} (ha5 : a ^ 5 = 1)
     (ha1 : a ≠ 1) (hb4 : b ^ 4 = 1) (hb2 : b ^ 2 ≠ 1) (hba : b * a * b⁻¹ = a ^ 2) :
     Nonempty (X ≃* ↥(CFSG.Open.Sz 0)) := by
@@ -2033,7 +1984,7 @@ private theorem burnsideJ55_frob20 [Finite X] (hcard : Nat.card X = 20) {a b : X
     · rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ (by rw [hordB]; norm_num)),
         zpow_mod_orderOf]
   have hconj : a ^ (2 ^ j) = a := by
-    rw [← burnsideJ55_conj_pow_two hba j, hka]
+    rw [← OddStandard.SmallF3.Omega.conj_pow_two_iterate hba j, hka]
     group
   have hj0 : j = 0 := by
     by_contra hne
@@ -2146,24 +2097,7 @@ private theorem burnsideJ55_inc_dist_lt_eight_iff (u v : Y ⧸ M1) :
     · exact ⟨fun h => absurd h (burnsideJ55_inc_not_adj_inr_inr M1 M2 _ _),
         fun h => absurd h (burnsideJ55_inc_not_adj_inr_inr M1 M2 _ _)⟩
 
-private theorem burnsideJ55_dist_iso {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} (e :
-    G ≃g H)
-    (u v : V) : H.dist (e u) (e v) = G.dist u v := by
-  have key : ∀ {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (u v : V),
-      H.dist (e u) (e v) ≤ G.dist u v := by
-    intro V W G H e u v
-    by_cases hr : G.Reachable u v
-    · obtain ⟨p, hp⟩ := hr.exists_walk_length_eq_dist
-      calc H.dist (e u) (e v) ≤ (p.map e.toHom).length := SimpleGraph.dist_le _
-        _ = G.dist u v := by rw [SimpleGraph.Walk.length_map, hp]
-    · rw [SimpleGraph.dist_eq_zero_of_not_reachable hr]
-      have : ¬ H.Reachable (e u) (e v) := fun h => hr (by simpa using h.map e.symm.toHom)
-      rw [SimpleGraph.dist_eq_zero_of_not_reachable this]
-  refine le_antisymm (key e u v) ?_
-  have := key e.symm (e u) (e v)
-  simp
-
-private theorem burnsideJ55_inc_dist_smul (y : Y) (u v : Y ⧸ M1) :
+public theorem burnsideJ55_inc_dist_smul (y : Y) (u v : Y ⧸ M1) :
     (ChIJK.incGraph M1 M2).dist (Sum.inl (y • u)) (Sum.inl (y • v)) =
       (ChIJK.incGraph M1 M2).dist (Sum.inl u) (Sum.inl v) :=
   burnsideJ55_dist_iso (burnsideJ55_incIso M1 M2 y) (Sum.inl u) (Sum.inl v)
@@ -2177,37 +2111,21 @@ open scoped MatrixGroups
 
 section Copied
 
-private theorem burnsideJ55_faithful {G Ω : Type} [Group G] [MulAction G Ω]
-    (h : ∀ g : G, (∀ ω : Ω, g • ω = ω) → g = 1) : FaithfulSMul G Ω := by
-  refine ⟨fun {m₁ m₂} hm => ?_⟩
-  have h1 : m₁⁻¹ * m₂ = 1 := by
-    apply h
-    intro ω
-    rw [mul_smul, ← hm ω, inv_smul_smul]
-  exact inv_mul_eq_one.mp h1
-
-theorem burnsideJ55_subgroupOf_eq {G Ω : Type} [Group G] [MulAction G Ω] (ω δ : Ω) :
-    (MulAction.stabilizer G ω ⊓ MulAction.stabilizer G δ).subgroupOf (MulAction.stabilizer G ω) =
-      MulAction.stabilizer (MulAction.stabilizer G ω) δ := by
-  ext f
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, MulAction.mem_stabilizer_iff]
-  exact ⟨fun h => h.2, fun h => ⟨f.2, h⟩⟩
-
 @[expose] noncomputable def burnsideJ55_stabEquiv {G Ω : Type} [Group G] [MulAction G Ω] (ω δ : Ω) :
     MulAction.stabilizer (MulAction.stabilizer G ω) δ ≃*
       ↥(MulAction.stabilizer G ω ⊓ MulAction.stabilizer G δ) :=
-  (MulEquiv.subgroupCongr (burnsideJ55_subgroupOf_eq ω δ)).symm.trans
+  (MulEquiv.subgroupCongr (burnsideJ10b_subgroupOf_eq ω δ)).symm.trans
     (Subgroup.subgroupOfEquivOfLe inf_le_left)
 
-private theorem burnsideJ55_parabolic {G Ω : Type} [Group G] [MulAction G Ω] (ω δ : Ω)
+public theorem burnsideJ55_parabolic {G Ω : Type} [Group G] [MulAction G Ω] (ω δ : Ω)
     (h : ChIJK.IsParabolicTwoSub ((MulAction.stabilizer G ω ⊓ MulAction.stabilizer G δ).subgroupOf
       (MulAction.stabilizer G ω))) :
     CFSG.Quasithin.RuRank3.IsSylowTwoParabolic
       (MulAction.stabilizer (MulAction.stabilizer G ω) δ) := by
-  rw [← burnsideJ55_subgroupOf_eq]
+  rw [← burnsideJ10b_subgroupOf_eq]
   exact h
 
-private theorem burnsideJ55_psl_of_stated {N : Type} [Group N]
+public theorem burnsideJ55_psl_of_stated {N : Type} [Group N]
     (h : CFSG.Open.StatedClassicalModel N .PSL 2 5 2) :
     Nonempty (N ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 5 2)) := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -2221,7 +2139,7 @@ private theorem burnsideJ55_psl_of_stated {N : Type} [Group N]
     (CFSG.GorensteinWalter.FieldTransport.projectiveSpecialLinearGroupMulEquiv
       (FiniteField.ringEquivOfCardEq hcard)))⟩
 
-private theorem burnsideJ55_center_trivial {N : Type} [Group N]
+public theorem burnsideJ55_center_trivial {N : Type} [Group N]
     (e : N ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 5 2)) :
     ∀ z : N, (∀ g : N, g * z = z * g) → z = 1 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -2234,7 +2152,7 @@ private theorem burnsideJ55_center_trivial {N : Type} [Group N]
   rw [CFSG.GorensteinWalter.psl2_center_eq_bot, Subgroup.mem_bot] at h1
   exact e.injective (h1.trans (map_one e).symm)
 
-private theorem burnsideJ55_isL225Plus {Y : Type} [Group Y] (h : ChIJK.IsL225Plus Y) :
+public theorem burnsideJ55_isL225Plus {Y : Type} [Group Y] (h : ChIJK.IsL225Plus Y) :
     CFSG.Quasithin.RuRank3.IsL225Plus Y := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨N, hN, hidx, hmodel, P, n, hn4, ⟨eP⟩⟩ := h
@@ -2340,14 +2258,14 @@ private theorem burnsideJ55_isL225Plus {Y : Type} [Group Y] (h : ChIJK.IsL225Plu
 
 section
 
-private theorem burnsideJ55_two_f4 {Y : Type} [Group Y]
+public theorem burnsideJ55_two_f4 {Y : Type} [Group Y]
     (h : ChIJK.IsTwoF4TwoGroup Y) :
     Nonempty (Y ≃* CFSG.Sporadic.Schreier.Tits.titsA) := by
   obtain ⟨Y0, _, hY0, ⟨e⟩⟩ := h
   obtain ⟨e0⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv Y0 2 1 hY0
   exact ⟨e.trans ((MulAut.congr e0).trans CFSG.Sporadic.Schreier.Tits.titsConjEquiv.symm)⟩
 
-private theorem burnsideJ55_toRT {G Ω : Type} [Group G] [MulAction G Ω]
+public theorem burnsideJ55_toRT {G Ω : Type} [Group G] [MulAction G Ω]
     (h : ChIJK.IsRudvalisRank3 G Ω) : CFSG.Quasithin.RuRank3.IsRudvalisRank3 G Ω := by
   obtain ⟨hne, hfaith, htrans, hall⟩ := h
   refine ⟨burnsideJ55_faithful hfaith, hne, htrans, fun ω => (hall ω).1, fun ω => ?_,
@@ -2363,7 +2281,7 @@ private theorem burnsideJ55_toRT {G Ω : Type} [Group G] [MulAction G Ω]
 
 end
 
-private theorem burnsideJ55_mem_deltaAt_iff {G Ω : Type} [Group G] [MulAction G Ω] (ω δ ρ τ : Ω) :
+public theorem burnsideJ55_mem_deltaAt_iff {G Ω : Type} [Group G] [MulAction G Ω] (ω δ ρ τ : Ω) :
     τ ∈ ChIJK.DeltaAt G ω δ ρ ↔ CFSG.Quasithin.RuRank3.orbAdj G ω δ ρ τ := by
   constructor
   · rintro ⟨g, hg1, f, hf⟩
@@ -2390,25 +2308,6 @@ private theorem burnsideJ55_mem_sigmaAt_iff {G Ω : Type} [Group G] [MulAction G
     refine ⟨g, hg1, ?_⟩
     rw [← hg2, inv_smul_smul]
     exact MulAction.mem_orbit_self γ
-
-open scoped MatrixGroups in
-private theorem burnsideJ55_card_psl25 : Nat.card PSL(2, GaloisField 5 2)
-    = 7800 := by
-  have := CFSG.Glauberman.Dickson.MaxUp.card_psl2_galoisField (p := 5) (m := 2) (by norm_num)
-    (by norm_num)
-  rw [this]
-  norm_num
-
-open scoped MatrixGroups in
-private theorem burnsideJ55_card_isL225Plus {Y : Type*} [Group Y]
-    (h : CFSG.Quasithin.RuRank3.IsL225Plus Y) : Nat.card Y = 15600 := by
-  obtain ⟨K, -, hidx, ⟨e⟩, -, -⟩ := h
-  have hK : Nat.card K = 7800 := by
-    rw [Nat.card_congr e.toEquiv]
-    exact burnsideJ55_card_psl25
-  have := Subgroup.card_mul_index K
-  rw [hK, hidx] at this
-  omega
 
 end Copied
 
@@ -2465,8 +2364,8 @@ private theorem burnsideJ55_exists_Tr {G Ω : Type} [Group G] [MulAction G Ω] {
   obtain ⟨hinj, hrange⟩ := hrt.range_conj_eq hadj
   refine ⟨⟨Φ, (Equiv.permCongrHom Φ).toMonoidHom.comp (MulAction.toPermHom G Ω), ?_, ?_, hadj,
     fun g z => ?_, hinj, hrange⟩⟩
-  · rw [hΦ, ← hg₁0, burnsideJ55_perm_inv_apply]
-  · rw [hΦ, ← hg₁1, burnsideJ55_perm_inv_apply]
+  · rw [hΦ, ← hg₁0, pinv_apply_self]
+  · rw [hΦ, ← hg₁1, pinv_apply_self]
   · show Φ (g • z) = Φ (g • Φ.symm (Φ z))
     rw [Equiv.symm_apply_apply]
 
@@ -2586,7 +2485,7 @@ theorem burnsideJ55_Tr.gamma_mem_S {γ : Ω} (hS : ChIJK.RudvalisSetting G Ω ω
   have hFcard : Nat.card (MulAction.stabilizer G ω) = 35942400 := by
     rw [Nat.card_congr ψ.toEquiv, CFSG.Sporadic.Schreier.Tits.card_titsA]
   have hγcard : Nat.card ↥(MulAction.stabilizer G ω ⊓ MulAction.stabilizer G γ) = 15600 :=
-    burnsideJ55_card_isL225Plus (burnsideJ55_isL225Plus hS.ruc)
+    burnsideJ10b_card_isL225Plus (burnsideJ55_isL225Plus hS.ruc)
   have horb : (MulAction.orbit ↥(MulAction.stabilizer G ω) γ).ncard = 2304 := by
     have h1 := Subgroup.card_mul_index (MulAction.stabilizer (MulAction.stabilizer G ω) γ)
     rw [MulAction.index_stabilizer, hFcard,
@@ -2762,7 +2661,7 @@ private theorem burnsideJ55_part4 {G Ω : Type} [Group G] [Finite G] [MulAction 
   have hs := T.gamma_mem_S hS
   have hnadj : ¬ ruAdj 0 (T.Φ γ) := fun h => hs.2 ((ruAdj_zero_iff _).1 h)
   have hHcard : Nat.card ↥(MulAction.stabilizer G ω ⊓ MulAction.stabilizer G γ) = 15600 :=
-    burnsideJ55_card_isL225Plus (burnsideJ55_isL225Plus hS.ruc)
+    burnsideJ10b_card_isL225Plus (burnsideJ55_isL225Plus hS.ruc)
   have hC : ChIJK.DeltaAt G ω δ ω ∩ ChIJK.DeltaAt G ω δ γ =
       T.Φ ⁻¹' {n | ruAdj 0 n ∧ ruAdj (T.Φ γ) n} := by
     ext z
@@ -3787,7 +3686,7 @@ section
 
 private theorem burnsideJ55_ball_adj (j : Fin 1755) :
     (j ≠ 0 ∧ titsBallArr[(j : ℕ)]! = true) ↔ ruAdj 1 (ruB j) := by
-  have h := allLt_spec ruBall_check j.2
+  have h := allLt_spec Certificates.certificate7307 j.2
   have hrow : ruRowA ruTI1 ruDArr[(j : ℕ)]! = true ↔ ruAdj 1 (ruB j) := by
     rw [← ruB_val]
     exact ruRowA_one _
@@ -3833,7 +3732,7 @@ private theorem burnsideJ55_part2 {G Ω : Type} [Group G] [MulAction G Ω] {ω �
   obtain ⟨φ, hbij, heq, hδ, hφ⟩ := burnsideJ55_exists_phi (F := ↥(MulAction.stabilizer G ω))
     (Ω := Ω) δ ((MulAction.stabilizer G ω ⊓ MulAction.stabilizer G δ).subgroupOf
       (MulAction.stabilizer G ω))
-    (fun f => by rw [burnsideJ55_subgroupOf_eq, MulAction.mem_stabilizer_iff])
+    (fun f => by rw [burnsideJ10b_subgroupOf_eq, MulAction.mem_stabilizer_iff])
     (ChIJK.DeltaAt G ω δ ω) T.mem_D_iff
   refine ⟨φ, hbij, heq, hδ, fun z hz => ?_⟩
   obtain ⟨g, rfl⟩ := (T.mem_D_iff z).1 hz
@@ -3865,201 +3764,11 @@ end
 
 section BurnsideJ11b
 
-private theorem burnsideJ11b_faithful {G Ω : Type} [Group G] [MulAction G Ω]
-    (h : ∀ g : G, (∀ ω : Ω, g • ω = ω) → g = 1) : FaithfulSMul G Ω := by
-  refine ⟨fun {m₁ m₂} hm => ?_⟩
-  have h1 : m₁⁻¹ * m₂ = 1 := by
-    apply h
-    intro ω
-    rw [mul_smul, ← hm ω, inv_smul_smul]
-  exact inv_mul_eq_one.mp h1
-
-private theorem burnsideJ11b_subgroupOf_eq {G Ω : Type} [Group G] [MulAction G Ω] (ω δ : Ω) :
-    (MulAction.stabilizer G ω ⊓ MulAction.stabilizer G δ).subgroupOf (MulAction.stabilizer G ω) =
-      MulAction.stabilizer (MulAction.stabilizer G ω) δ := by
-  ext f
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, MulAction.mem_stabilizer_iff]
-  exact ⟨fun h => h.2, fun h => ⟨f.2, h⟩⟩
-
 noncomputable def burnsideJ11b_stabEquiv {G Ω : Type} [Group G] [MulAction G Ω] (ω δ : Ω) :
     MulAction.stabilizer (MulAction.stabilizer G ω) δ ≃*
       ↥(MulAction.stabilizer G ω ⊓ MulAction.stabilizer G δ) :=
-  (MulEquiv.subgroupCongr (burnsideJ11b_subgroupOf_eq ω δ)).symm.trans
+  (MulEquiv.subgroupCongr (burnsideJ10b_subgroupOf_eq ω δ)).symm.trans
     (Subgroup.subgroupOfEquivOfLe inf_le_left)
-
-private theorem burnsideJ11b_parabolic {G Ω : Type} [Group G] [MulAction G Ω] (ω δ : Ω)
-    (h : ChIJK.IsParabolicTwoSub ((MulAction.stabilizer G ω ⊓ MulAction.stabilizer G δ).subgroupOf
-      (MulAction.stabilizer G ω))) :
-    CFSG.Quasithin.RuRank3.IsSylowTwoParabolic
-      (MulAction.stabilizer (MulAction.stabilizer G ω) δ) := by
-  rw [← burnsideJ11b_subgroupOf_eq]
-  exact h
-
-private theorem burnsideJ11b_psl_of_stated {N : Type} [Group N]
-    (h : CFSG.Open.StatedClassicalModel N .PSL 2 5 2) :
-    Nonempty (N ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 5 2)) := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype (GaloisField 5 2) := Fintype.ofFinite _
-  have hcard : Fintype.card K = Fintype.card (GaloisField 5 2) := by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,
-      GaloisField.card 5 2 (by norm_num)]
-  exact ⟨e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans
-    (CFSG.GorensteinWalter.FieldTransport.projectiveSpecialLinearGroupMulEquiv
-      (FiniteField.ringEquivOfCardEq hcard)))⟩
-
-private theorem burnsideJ11b_center_trivial {N : Type} [Group N]
-    (e : N ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 5 2)) :
-    ∀ z : N, (∀ g : N, g * z = z * g) → z = 1 := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  intro z hz
-  have h1 : e z ∈ Subgroup.center (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 5 2)) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg e (hz (e.symm g))
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h
-  rw [CFSG.GorensteinWalter.psl2_center_eq_bot, Subgroup.mem_bot] at h1
-  exact e.injective (h1.trans (map_one e).symm)
-
-private theorem burnsideJ11b_isL225Plus {Y : Type} [Group Y] (h : ChIJK.IsL225Plus Y) :
-    CFSG.Quasithin.RuRank3.IsL225Plus Y := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨N, hN, hidx, hmodel, P, n, hn4, ⟨eP⟩⟩ := h
-  obtain ⟨eN⟩ := burnsideJ11b_psl_of_stated hmodel
-  have hNcard : Nat.card N = 7800 := by
-    rw [Nat.card_congr eN.toEquiv,
-      CFSG.Glauberman.Dickson.MaxUp.card_psl2_galoisField (p := 5) (m := 2) (by norm_num)
-        (by norm_num)]
-    norm_num
-  have hYcard : Nat.card Y = 15600 := by
-    have := Subgroup.card_mul_index N
-    rw [hNcard, hidx] at this
-    omega
-  have : Finite Y := Nat.finite_of_card_ne_zero (by omega)
-  have hPcard : Nat.card (P : Subgroup Y) = 2 ^ n := by
-    rw [Nat.card_congr eP.toEquiv, CFSG.Semidihedral.card n (by omega)]
-  have hn : n = 4 := by
-    have hdvd : Nat.card (P : Subgroup Y) ∣ Nat.card Y := Subgroup.card_subgroup_dvd_card _
-    rw [hPcard, hYcard] at hdvd
-    by_contra hne
-    have h5 : 5 ≤ n := by omega
-    have h32 : 2 ^ 5 ∣ 15600 := (pow_dvd_pow 2 h5).trans hdvd
-    norm_num at h32
-  subst hn
-  have hSyl : ∀ S : Sylow 2 Y, Nonempty (CFSG.Open.SemidihedralGroup 4 ≃* S) := by
-    intro S
-    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y P S
-    exact ⟨eP.symm.trans ((P.equivSMul g).trans (MulEquiv.subgroupCongr (by rw [hg])))⟩
-  refine ⟨N, hN, hidx, ⟨eN⟩, ?_, hSyl⟩
-  rw [eq_bot_iff]
-  intro c hc
-  rw [Subgroup.mem_bot]
-  by_contra hc1
-  have hcN : ∀ m ∈ N, m * c = c * m := Subgroup.mem_centralizer_iff.mp hc
-  have hZ' : ∀ z ∈ N, (∀ m ∈ N, m * z = z * m) → z = 1 := by
-    intro z hz hzc
-    have h1 : (⟨z, hz⟩ : N) = 1 :=
-      burnsideJ11b_center_trivial eN ⟨z, hz⟩ (fun g => Subtype.ext (hzc g g.2))
-    exact congrArg Subtype.val h1
-  have hcnot : c ∉ N := fun hcm => hc1 (hZ' c hcm (fun m hm => hcN m hm))
-  have hc2 : c ^ 2 = 1 := by
-    apply hZ' _ (Subgroup.sq_mem_of_index_two hidx c)
-    intro m hm
-    rw [pow_two, ← mul_assoc, hcN m hm, mul_assoc, hcN m hm, ← mul_assoc]
-  have hcc : c * c = 1 := by rw [← pow_two]; exact hc2
-  have hcz : ∀ y : Y, y * c = c * y := by
-    intro y
-    by_cases hy : y ∈ N
-    · exact hcN y hy
-    · have hyc : y * c ∈ N :=
-        (Subgroup.mul_mem_iff_of_index_two hidx).mpr (iff_of_false hy hcnot)
-      have h1 := hcN (y * c) hyc
-      have h2 : y = c * y * c := by
-        calc y = y * (c * c) := by rw [hcc, mul_one]
-          _ = y * c * c := by rw [mul_assoc]
-          _ = c * (y * c) := h1
-          _ = c * y * c := by rw [mul_assoc]
-      calc y * c = (c * y * c) * c := by rw [← h2]
-        _ = c * y * (c * c) := by rw [mul_assoc (c * y) c c]
-        _ = c * y := by rw [hcc, mul_one]
-  have hord : orderOf c = 2 := orderOf_eq_prime hc2 hc1
-  have hcpg : IsPGroup 2 (Subgroup.zpowers c) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; norm_num)
-  obtain ⟨Q, hQ⟩ := hcpg.exists_le_sylow
-  have hcQ : c ∈ (Q : Subgroup Y) := hQ (Subgroup.mem_zpowers c)
-  obtain ⟨eQ⟩ := hSyl Q
-  have hc'central : eQ.symm ⟨c, hcQ⟩ ∈ Subgroup.center (CFSG.Open.SemidihedralGroup 4) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply eQ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subtype.ext (hcz _)
-  rw [CFSG.Semidihedral.center_eq_zpowers 4 (by norm_num)] at hc'central
-  have hz2 : CFSG.Semidihedral.z 4 ^ 2 = 1 := CFSG.Semidihedral.z_sq 4 (by norm_num)
-  have hc'ne : eQ.symm ⟨c, hcQ⟩ ≠ 1 := by
-    intro h1
-    apply hc1
-    have := congrArg eQ h1
-    rw [MulEquiv.apply_symm_apply, map_one] at this
-    exact congrArg Subtype.val this
-  have hc'z : eQ.symm ⟨c, hcQ⟩ = CFSG.Semidihedral.z 4 := by
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hc'central
-    rw [← hk] at hc'ne ⊢
-    rw [← zpow_mod_orderOf, CFSG.Semidihedral.orderOf_z 4 (by norm_num)] at hc'ne ⊢
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · exfalso
-      apply hc'ne
-      push_cast
-      rw [h0, zpow_zero]
-    · push_cast
-      rw [h1, zpow_one]
-  have hzsq : CFSG.Semidihedral.z 4 =
-      (CFSG.Semidihedral.r 4 ^ 2) ^ 2 := by
-    rw [← pow_mul]
-    rfl
-  have hcsq : c = ((eQ (CFSG.Semidihedral.r 4 ^ 2) : Q) : Y) ^ 2 := by
-    have h1 : (⟨c, hcQ⟩ : Q) = eQ (CFSG.Semidihedral.z 4) := by
-      rw [← hc'z, MulEquiv.apply_symm_apply]
-    have h2 := congrArg Subtype.val h1
-    rw [hzsq, map_pow] at h2
-    exact h2
-  exact hcnot (hcsq ▸ Subgroup.sq_mem_of_index_two hidx _)
-
-private theorem burnsideJ11b_two_f4 {Y : Type} [Group Y]
-    (h : ChIJK.IsTwoF4TwoGroup Y) :
-    Nonempty (Y ≃* CFSG.Sporadic.Schreier.Tits.titsA) := by
-  obtain ⟨Y0, _, hY0, ⟨e⟩⟩ := h
-  obtain ⟨e0⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv Y0 2 1 hY0
-  exact ⟨e.trans ((MulAut.congr e0).trans CFSG.Sporadic.Schreier.Tits.titsConjEquiv.symm)⟩
-
-private theorem burnsideJ11b_toRT {G Ω : Type} [Group G] [MulAction G Ω]
-    (h : ChIJK.IsRudvalisRank3 G Ω) : CFSG.Quasithin.RuRank3.IsRudvalisRank3 G Ω := by
-  obtain ⟨hne, hfaith, htrans, hall⟩ := h
-  refine ⟨burnsideJ11b_faithful hfaith, hne, htrans, fun ω => (hall ω).1, fun ω => ?_,
-    fun ω => ?_, fun ω => ?_⟩
-  · exact burnsideJ11b_two_f4 (hall ω).2.1
-  · obtain ⟨δ, hpar, hcard⟩ := (hall ω).2.2.1
-    refine ⟨δ, ?_, burnsideJ11b_parabolic ω δ hpar⟩
-    rw [Nat.card_congr (burnsideJ11b_stabEquiv ω δ).toEquiv]
-    exact hcard
-  · obtain ⟨γ, hγ⟩ := (hall ω).2.2.2
-    exact ⟨γ, CFSG.Quasithin.RuRank3.IsL225Plus.of_mulEquiv (burnsideJ11b_stabEquiv ω γ).symm
-      (burnsideJ11b_isL225Plus hγ)⟩
-
-private theorem burnsideJ11b_mem_deltaAt_iff {G Ω : Type} [Group G] [MulAction G Ω] (ω δ ρ τ : Ω) :
-    τ ∈ ChIJK.DeltaAt G ω δ ρ ↔ CFSG.Quasithin.RuRank3.orbAdj G ω δ ρ τ := by
-  constructor
-  · rintro ⟨g, hg1, f, hf⟩
-    refine ⟨g * f, ?_, ?_⟩
-    · rw [mul_smul, show (f : G) • ω = ω from f.2, hg1]
-    · rw [mul_smul]
-      have hf' : (f : G) • δ = g⁻¹ • τ := hf
-      rw [hf', smul_inv_smul]
-  · rintro ⟨g, hg1, hg2⟩
-    refine ⟨g, hg1, ?_⟩
-    rw [← hg2, inv_smul_smul]
-    exact MulAction.mem_orbit_self δ
 
 end BurnsideJ11b
 
@@ -4067,12 +3776,12 @@ section
 
 theorem as_J_5_6 : J_5_6 := by
   intro G _ _ Ω _ _ ω δ γ hS σ
-  have hrt := burnsideJ11b_toRT hS.rank3
+  have hrt := burnsideJ55_toRT hS.rank3
   have hδ : Nat.card (MulAction.stabilizer (MulAction.stabilizer G ω) δ) = 2 ^ 12 * 5 := by
     rw [Nat.card_congr (burnsideJ11b_stabEquiv ω δ).toEquiv]
     exact hS.rub.2
   obtain ⟨hinv, hex⟩ := hrt.aut_eq ω δ hδ
-  have hmem := burnsideJ11b_mem_deltaAt_iff (G := G) ω δ
+  have hmem := burnsideJ55_mem_deltaAt_iff (G := G) ω δ
   constructor
   · intro hσ
     obtain ⟨g, hg, -⟩ := hex σ (fun z y => by
@@ -4093,7 +3802,7 @@ section
 
 theorem as_J_5_14 : J_5_14 := by
   intro G _ _ Ω _ _ h
-  exact CFSG.Quasithin.RuRank3.statementJ514 G Ω (burnsideJ11b_toRT h)
+  exact CFSG.Quasithin.RuRank3.statementJ514 G Ω (burnsideJ55_toRT h)
 
 end
 
@@ -4418,8 +4127,8 @@ private theorem burnsideJ57_J510_abs (col : V → Bool) (hc : ∀ x y, Γ.Adj x 
   have hpath : p.IsPath := p.isPath_of_length_eq_dist hp
   have hnb : ∀ i, i + 2 ≤ r → p.getVert (i + 2) ≠ p.getVert i := by
     intro i hi h
-    have := hpath.getVert_injOn (by simp only [Set.mem_ofPred_eq]; omega)
-      (by simp only [Set.mem_ofPred_eq]; omega) h
+    have := hpath.getVert_injOn (Set.mem_Iic.2 (by omega))
+      (Set.mem_Iic.2 (by omega)) h
     omega
   have hcont : ∀ i, i < r → d i < d (i + 1) → ∀ k, i + k ≤ r → d i + k ≤ 8 →
       d (i + k) = d i + k := by
@@ -5010,45 +4719,15 @@ private theorem burnsideJ57_oct_cards :
     {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 4}.ncard = 80 ∧
     {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 6}.ncard = 640 ∧
     {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 8}.ncard = 1024 :=
-  Certificates.certificate7340.2.2
-
-private theorem burnsideJ57_oct_deg :
-    (∀ p : Fin 1755, (octGraph.neighborSet (Sum.inl p)).ncard = 5) ∧
-    ∀ v : Fin 2925, (octGraph.neighborSet (Sum.inr v)).ncard = 3 :=
-  ⟨Certificates.certificate7340.1, Certificates.certificate7340.2.1⟩
+  CertificateChecks.KernelTitsOct.facts7340.2.2
 
 end Oct
 
 section OctLam
 
-private theorem burnsideJ57_oct_q12
-    (j : Fin 1755)
-    (hj : octGraph.dist (Sum.inl 0) (Sum.inl j) = 2 ∨ octGraph.dist (Sum.inl 0) (Sum.inl j) = 4 ∨
-      octGraph.dist (Sum.inl 0) (Sum.inl j) = 6) :
-    {c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
-        0 < octGraph.dist (Sum.inl j) (Sum.inl c) ∧ octGraph.dist (Sum.inl j) (Sum.inl c) < 8}.ncard
-      ≤ 2 ^ 9 ∧
-    ({c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
-        0 < octGraph.dist (Sum.inl j) (Sum.inl c) ∧ octGraph.dist (Sum.inl j) (Sum.inl c) < 8}.ncard
-      = 2 ^ 9 ↔ octGraph.dist (Sum.inl 0) (Sum.inl j) = 2) :=
-  Certificates.certificate7341 j hj
-
 end OctLam
 
 section OctTheta
-
-private theorem burnsideJ57_oct_q7
-    (x y x' : Fin 1755) (l : Fin 2925)
-    (hx : octGraph.dist (Sum.inl 0) (Sum.inl x) = 2)
-    (hy : octGraph.dist (Sum.inl 0) (Sum.inl y) = 2)
-    (h0 : octGraph.Adj (Sum.inl 0) (Sum.inr l)) (hxl : octGraph.Adj (Sum.inl x) (Sum.inr l))
-    (hx'l : octGraph.Adj (Sum.inl x') (Sum.inr l)) (hx'0 : x' ≠ 0) (hx'x : x' ≠ x) :
-    ({c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
-        0 < octGraph.dist (Sum.inl y) (Sum.inl c) ∧ octGraph.dist (Sum.inl y) (Sum.inl c) < 8} =
-      {c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
-        ¬ (0 < octGraph.dist (Sum.inl x) (Sum.inl c) ∧ octGraph.dist (Sum.inl x) (Sum.inl c) < 8)} ↔
-      y = x') :=
-  Certificates.certificate7342 x y x' l hx hy h0 hxl hx'l hx'0 hx'x
 
 end OctTheta
 
@@ -5069,8 +4748,8 @@ section OctData
 
 private theorem burnsideJ57_octDeg_oct
     : burnsideJ57_OctDeg octGraph where
-  deg5 := burnsideJ57_oct_deg.1
-  deg3 := burnsideJ57_oct_deg.2
+  deg5 := CertificateChecks.KernelTitsOct.deg.1
+  deg3 := CertificateChecks.KernelTitsOct.deg.2
 
 private theorem burnsideJ57_octCard_oct
     : burnsideJ57_OctCard octGraph (0 : Fin 1755) where
@@ -5085,7 +4764,7 @@ section OctData12
 
 private theorem burnsideJ57_oct12_oct
     : burnsideJ57_Oct12 octGraph (0 : Fin 1755) where
-  q12 := fun a ha => burnsideJ57_oct_q12 a ha
+  q12 := fun a ha => Certificates.certificate7341 a ha
 
 end OctData12
 
@@ -5094,7 +4773,7 @@ section OctData7
 private theorem burnsideJ57_oct7_oct
     : burnsideJ57_Oct7 octGraph (0 : Fin 1755) where
   q7 := fun x y x' l hx hy h0 hxl hx'l hx'0 hx'x =>
-    burnsideJ57_oct_q7 x y x' l hx hy h0 hxl hx'l hx'0 hx'x
+    Certificates.certificate7342 x y x' l hx hy h0 hxl hx'l hx'0 hx'x
 
 end OctData7
 
@@ -5125,22 +4804,6 @@ variable {A B A' B' : Type} {Γ : SimpleGraph (A ⊕ B)} {Γ' : SimpleGraph (A' 
       exact (hadj a' c).symm
     · simp only [Equiv.sumCongr_apply, Sum.map_inr]
       exact ⟨fun h => ((hbip' _ _ h) rfl).elim, fun h => ((hbip _ _ h) rfl).elim⟩
-
-private theorem burnsideJ57_dist_iso {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
-    (u v : V) : H.dist (e u) (e v) = G.dist u v := by
-  have key : ∀ {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (u v : V),
-      H.dist (e u) (e v) ≤ G.dist u v := by
-    intro V W G H e u v
-    by_cases hr : G.Reachable u v
-    · obtain ⟨p, hp⟩ := hr.exists_walk_length_eq_dist
-      calc H.dist (e u) (e v) ≤ (p.map e.toHom).length := SimpleGraph.dist_le _
-        _ = G.dist u v := by rw [SimpleGraph.Walk.length_map, hp]
-    · rw [SimpleGraph.dist_eq_zero_of_not_reachable hr]
-      have : ¬ H.Reachable (e u) (e v) := fun h => hr (by simpa using h.map e.symm.toHom)
-      rw [SimpleGraph.dist_eq_zero_of_not_reachable this]
-  refine le_antisymm (key e u v) ?_
-  have := key e.symm (e u) (e v)
-  simp
 
 private theorem burnsideJ57_ncard_equiv {α β : Type} (e : α ≃ β) (P : α → Prop) (Q : β → Prop)
     (h : ∀ a, P a ↔ Q (e a)) : {a | P a}.ncard = {b | Q b}.ncard := by
@@ -5197,7 +4860,7 @@ private theorem burnsideJ57_dist_iso_points (eA : A ≃ A') (eB : B ≃ B')
     (hbip' : ∀ x y, Γ'.Adj x y → x.isRight ≠ y.isRight)
     (hadj : ∀ a c, Γ.Adj (Sum.inl a) (Sum.inr c) ↔ Γ'.Adj (Sum.inl (eA a)) (Sum.inr (eB c)))
     (x y : A) : Γ'.dist (Sum.inl (eA x)) (Sum.inl (eA y)) = Γ.dist (Sum.inl x) (Sum.inl y) :=
-  burnsideJ57_dist_iso (burnsideJ57_isoOf eA eB hbip hbip' hadj) (Sum.inl x) (Sum.inl y)
+  burnsideJ55_dist_iso (burnsideJ57_isoOf eA eB hbip hbip' hadj) (Sum.inl x) (Sum.inl y)
 
 private theorem burnsideJ57_OctCard_of_iso (eA : A ≃ A') (eB : B ≃ B')
     (hbip : ∀ x y, Γ.Adj x y → x.isRight ≠ y.isRight)
@@ -5616,11 +5279,6 @@ private theorem burnsideJ57_mem_D (ω δ z : Ω) :
   · rintro ⟨g, hg⟩
     exact ⟨g, MulAction.mem_stabilizer_iff.1 g.2, hg⟩
 
-private theorem burnsideJ57_inc_dist_smul {Y : Type} [Group Y] (M1 M2 : Subgroup Y) (y : Y) (u v : Y ⧸ M1) :
-    (incGraph M1 M2).dist (Sum.inl (y • u)) (Sum.inl (y • v)) =
-      (incGraph M1 M2).dist (Sum.inl u) (Sum.inl v) :=
-  burnsideJ57_dist_iso (burnsideJ55_incIso M1 M2 y) (Sum.inl u) (Sum.inl v)
-
 variable {ω δ γ : Ω} {M2 : Subgroup ↥(MulAction.stabilizer G ω)}
   {φ : Ω → ↥(MulAction.stabilizer G ω) ⧸ FdOf G ω δ}
 
@@ -5650,7 +5308,7 @@ private theorem burnsideJ57_delta_iff (hRB : RuBuilding G Ω ω δ γ M2 φ) {u 
   have hfu : (f : G) • δ = f • δ := rfl
   rw [hfu] at h1
   rw [h1, h3, h2, e1, e2]
-  have := burnsideJ57_inc_dist_smul (FdOf G ω δ) M2 f (φ δ) (f⁻¹ • φ v)
+  have := burnsideJ55_inc_dist_smul (FdOf G ω δ) M2 f (φ δ) (f⁻¹ • φ v)
   rw [smul_inv_smul] at this
   rw [← this]
 
@@ -5919,7 +5577,7 @@ private theorem burnsideJ57_orbit_dist (hRB : RuBuilding G Ω ω δ γ M2 φ) {w
     rw [hfδ] at this
     exact this.symm
   rw [e]
-  have := burnsideJ57_inc_dist_smul (FdOf G ω δ) M2 f (φ δ) (φ w)
+  have := burnsideJ55_inc_dist_smul (FdOf G ω δ) M2 f (φ δ) (φ w)
   rw [hδ] at this
   exact this
 

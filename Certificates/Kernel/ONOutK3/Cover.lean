@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.ONOutK3.Assemble
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.TBfsSound
 
 public section
 
@@ -83,7 +85,7 @@ theorem fIm_size : fIm.size = 60 := by rw [fIm_eq]; simp
 
 theorem fIm_get {j : Nat} (hj : j < 60) : fIm[j]! = TF FL j := by
   rw [fIm_eq]
-  exact ofFn_get3 hj
+  exact CFSG.KS.TBfs.ofFn_get hj
 
 theorem fIm_inj : ∀ a < fIm.size, ∀ b < fIm.size, fIm[a]! = fIm[b]! → a = b := by
   intro a ha b hb e
@@ -124,7 +126,7 @@ theorem memK_spec {L x : Nat} : ∀ {n : Nat}, memK L n x = true → ∃ i < n, 
       (Nat.beq (fld(L, Nat.mul 54 n, M54)) x) = true at h
     by_cases e : fld(L, Nat.mul 54 n, M54) = x
     · exact ⟨n, Nat.lt_succ_self n, e⟩
-    · rw [beqF e] at h
+    · rw [CFSG.nbeqF e] at h
       obtain ⟨i, hi, e'⟩ := memK_spec h
       exact ⟨i, Nat.lt_succ_of_lt hi, e'⟩
 

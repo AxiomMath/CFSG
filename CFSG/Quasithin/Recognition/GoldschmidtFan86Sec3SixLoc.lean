@@ -25,14 +25,6 @@ variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
     have : i = 0 ∨ i = 1 := by omega
     rcases this with rfl | rfl <;> simp [hac, hbd]
 
-theorem relIndex_ne_zero_of_finite {G : Type*} [Group G] (H K : Subgroup G) [Finite K] :
-    H.relIndex K ≠ 0 := by
-  have h := Subgroup.relIndex_mul_card (H := H) (K := K)
-  have : 0 < Nat.card K := Nat.card_pos
-  intro h0
-  rw [h0, zero_mul] at h
-  omega
-
 namespace FanTree
 
 variable (F : FanTree Γ G)
@@ -138,7 +130,7 @@ theorem exists_mem_nbrStab_smul_eq {u v : V} (huv : Γ.Adj u v) (hu : pval Γ u 
       have h2 : e • u = u := MulAction.mem_stabilizer_iff.1 he.1
       exact MulAction.injective e (h1.trans h2.symm)
     have hcard : (MulAction.orbit ↥E w).ncard = pval Γ v - 1 := by
-      rw [← FanTree.relIndex_stabilizer_eq_ncard_orbit E w, ← Subgroup.inf_relIndex_right, hstab]
+      rw [← relIndex_stab_eq_ncard E w, ← Subgroup.inf_relIndex_right, hstab]
       exact hc
     have hfin := (F.ncard_neighborSet_le v).2
     refine Set.eq_of_subset_of_ncard_le hsub ?_ hfin.sdiff

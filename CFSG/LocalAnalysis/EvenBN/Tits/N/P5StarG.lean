@@ -34,7 +34,7 @@ theorem sylT_le_M (hd : d.Hyp) : sylT d ≤ d.M := by
     rw [Model.twoF4S_eq_closure]; exact hρ
   have hN : (d.ρ ⟨g, hgt⟩ : Equiv.Perm (Fin 1755)) ∈
       normalizer (Model.hatE : Set (Equiv.Perm (Fin 1755))) :=
-    Model.twoF4H_le_normalizer_hatE (Model.twoF4S_le_twoF4H hS)
+    Model.twoF4H_le_normalizer_hatE (CFSG.Quasithin.twoF4S_le_twoF4H hS)
   exact (hd.mem_normalizer_tSup_iff (X := Model.hatE) Data.s56_hatE_le_titsD hgt).2 hN
 
 theorem sylT_le_CMt (hd : d.Hyp) : sylT d ≤ CMt d := fun _ hg =>

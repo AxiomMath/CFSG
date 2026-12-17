@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.Seitz.Defs
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -12,11 +15,6 @@ open CFSG.LieType.Seitz
 open scoped commutatorElement
 
 variable {K : Type*} [Group K]
-
-theorem apply_mem_center (f : MulAut K) {z : K} (hz : z ∈ Subgroup.center K) :
-    f z ∈ Subgroup.center K := by
-  rw [← Subgroup.map_center_eq f]
-  exact ⟨z, hz, rfl⟩
 
 noncomputable def quotAut (f : MulAut K) : MulAut (K ⧸ Subgroup.center K) :=
   QuotientGroup.congr (Subgroup.center K) (Subgroup.center K) f (Subgroup.map_center_eq f)
@@ -126,7 +124,7 @@ theorem exists_fixed_mul_center [Finite K] {p : ℕ} [hp : Fact p.Prime]
       rw [map_mul, map_inv]
       group
     rw [h1]
-    exact Z.mul_mem (hx f hf) (apply_mem_center f hy1)
+    exact Z.mul_mem (hx f hf) (mulAut_mem_center f hy1)
   let : MulAction F T :=
     { smul := fun f y => ⟨(f : MulAut K) y, hTF f f.2 y y.2⟩
       one_smul := fun y => Subtype.ext rfl
@@ -158,36 +156,6 @@ theorem exists_fixed_mul_center [Finite K] {p : ℕ} [hp : Fact p.Prime]
   refine ⟨t, ht1, fun f hf => ?_⟩
   exact congrArg Subtype.val ((MulAction.mem_fixedPoints.1 ht) ⟨f, hf⟩)
 
-theorem eq_top_of_sup_center_eq_top (hperf : commutator K = ⊤) {H : Subgroup K}
-    (h : H ⊔ Subgroup.center K = ⊤) : H = ⊤ := by
-  have hdec : ∀ g : K, ∃ a ∈ H, ∃ z ∈ Subgroup.center K, g = a * z := by
-    intro g
-    have hg : g ∈ Subgroup.center K ⊔ H := by
-      rw [sup_comm, h]
-      exact Subgroup.mem_top g
-    obtain ⟨z, hz, a, ha, hza⟩ := Subgroup.mem_sup_of_normal_left.1 hg
-    refine ⟨a, ha, z, hz, ?_⟩
-    rw [← hza]
-    exact (Subgroup.mem_center_iff.1 hz a).symm
-  have hcomm : commutator K ≤ H := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := hdec g₁
-    obtain ⟨a₂, ha₂, z₂, hz₂, rfl⟩ := hdec g₂
-    have c1 := Subgroup.mem_center_iff.mp hz₁
-    have c2 := Subgroup.mem_center_iff.mp hz₂
-    have e : a₁ * z₁ * (a₂ * z₂) * (a₁ * z₁)⁻¹ * (a₂ * z₂)⁻¹ = a₁ * a₂ * a₁⁻¹ * a₂⁻¹ := by
-      calc a₁ * z₁ * (a₂ * z₂) * (a₁ * z₁)⁻¹ * (a₂ * z₂)⁻¹
-          = a₁ * (z₁ * (a₂ * z₂)) * z₁⁻¹ * a₁⁻¹ * z₂⁻¹ * a₂⁻¹ := by group
-        _ = a₁ * (a₂ * z₂ * z₁) * z₁⁻¹ * a₁⁻¹ * z₂⁻¹ * a₂⁻¹ := by rw [← c1 (a₂ * z₂)]
-        _ = a₁ * a₂ * (z₂ * a₁⁻¹) * z₂⁻¹ * a₂⁻¹ := by group
-        _ = a₁ * a₂ * (a₁⁻¹ * z₂) * z₂⁻¹ * a₂⁻¹ := by rw [← c2 a₁⁻¹]
-        _ = a₁ * a₂ * a₁⁻¹ * a₂⁻¹ := by group
-    rw [commutatorElement_def, e]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha₁ ha₂) (H.inv_mem ha₁)) (H.inv_mem ha₂)
-  rw [eq_top_iff, ← hperf]
-  exact hcomm
-
 theorem closure_sup_center_eq_top_of_image {T : Set K}
     (h : (⊤ : Subgroup (K ⧸ Subgroup.center K)) ≤
       Subgroup.closure ((QuotientGroup.mk' (Subgroup.center K)) '' T)) :
@@ -205,7 +173,7 @@ theorem seitzHyperGamma_eq_top_of_lift [Finite K] (hperf : commutator K = ⊤) {
       ∃ m : ℕ, ¬ p ∣ m ∧ x ^ m ∈ Subgroup.center K)
     (hgen : Subgroup.closure T ⊔ Subgroup.center K = ⊤) :
     seitzHyperGamma p E = ⊤ := by
-  apply eq_top_of_sup_center_eq_top hperf
+  apply eq_top_of_sup_center hperf
   rw [eq_top_iff, ← hgen]
   refine sup_le ?_ le_sup_right
   rw [Subgroup.closure_le]
@@ -296,7 +264,7 @@ theorem seitzHyperGamma_eq_top_of_perfect (hperf : commutator K = ⊤) {p : ℕ}
     (hH : ∀ H ∈ 𝓗, ⁅H, H⁆ = H)
     (hfix : ∀ H ∈ 𝓗, ∃ F ≤ E, F.relIndex E = p ∧ ∀ f ∈ F, ∀ s ∈ H, quotAut f s = s)
     (hgen : ⨆ H ∈ 𝓗, H = ⊤) : seitzHyperGamma p E = ⊤ := by
-  apply eq_top_of_sup_center_eq_top hperf
+  apply eq_top_of_sup_center hperf
   have hmap : (seitzHyperGamma p E).map (QuotientGroup.mk' (Subgroup.center K)) = ⊤ := by
     rw [eq_top_iff, ← hgen]
     refine iSup₂_le fun H hH' => ?_
@@ -306,16 +274,6 @@ theorem seitzHyperGamma_eq_top_of_perfect (hperf : commutator K = ⊤) {p : ℕ}
       fixedPoints F) F ⟨hFE, hFrel⟩ le_rfl
   have h2 := congrArg (Subgroup.comap (QuotientGroup.mk' (Subgroup.center K))) hmap
   rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top] at h2
-
-theorem isElementaryAbelian_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) : CFSG.IsElementaryAbelian p E :=
-  { toIsMulCommutative := hE.1
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-      Subtype.ext (by rw [Subgroup.coe_pow, hE.2 x x.2, Subgroup.coe_one]) }
-
-theorem isPGroup_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) : IsPGroup p E :=
-  fun x => ⟨1, Subtype.ext (by rw [pow_one, Subgroup.coe_pow, hE.2 x x.2, Subgroup.coe_one])⟩
 
 theorem le_closure_of_p'Subgroup [Finite K] {p : ℕ} [Fact p.Prime] {E : Subgroup (MulAut K)}
     (hE : CFSG.Open.IsElemAbelian p E) (hE1 : E ≠ ⊥) {H : Subgroup (K ⧸ Subgroup.center K)}
@@ -359,7 +317,7 @@ theorem seitzHyperGamma_eq_top_of_p'Subgroups [Finite K] (hperf : commutator K =
     (𝓗 : Set (Subgroup (K ⧸ Subgroup.center K))) (hp' : ∀ H ∈ 𝓗, ¬ p ∣ Nat.card H)
     (hstab : ∀ H ∈ 𝓗, ∀ f ∈ E, ∀ s ∈ H, quotAut f s ∈ H) (hgen : ⨆ H ∈ 𝓗, H = ⊤) :
     seitzHyperGamma p E = ⊤ := by
-  refine seitzHyperGamma_eq_top_of_quot hperf (isPGroup_of_isElemAbelian hE) ?_
+  refine seitzHyperGamma_eq_top_of_quot hperf (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE) ?_
   rw [← hgen]
   refine iSup₂_le fun H hH => ?_
   refine (le_closure_of_p'Subgroup hE hE1 (hp' H hH) (hstab H hH)).trans

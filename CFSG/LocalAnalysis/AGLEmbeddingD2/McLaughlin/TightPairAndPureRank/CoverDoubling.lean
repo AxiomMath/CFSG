@@ -11,6 +11,8 @@ public import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
 public import CFSG.LieType.SteinbergBROddSylowNormalizers
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -37,7 +39,7 @@ theorem kFactParabolicCoverDoubling_proved : KFactParabolicCoverDoubling := by
     cases d1 with
     | A r q =>
       change q.p = 2 at hd
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hd] at h
       obtain ⟨⟨-, -, hn, -, -⟩, K, _, _, hK, ⟨e'⟩⟩ := h
       have := Fintype.ofFinite K
@@ -124,7 +126,7 @@ theorem kFactParabolicCoverDoubling_proved : KFactParabolicCoverDoubling := by
         have h1 : 2 ^ q.exponent ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
         omega
       exact ctx.false_g2_big (K := GaloisField q.p q.exponent)
-        (by rw [hK, hcard]; exact four_le_two_pow_of_le hm) (e.trans b.symm)
+        (by rw [hK, hcard]; exact four_le_two_pow hm) (e.trans b.symm)
     | _ => exact hd.elim
   · rcases hN with rfl | rfl | rfl
     · exfalso

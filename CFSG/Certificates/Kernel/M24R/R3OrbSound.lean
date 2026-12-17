@@ -58,28 +58,10 @@ theorem prep_gilit (k : Fin 10) : PRep (kEnt GILIT k) (n0Perm k)⁻¹ := by
 theorem prep_ky0 (j : Fin 4) : PRep (kEnt KY0 j) (sgW (dExp (yD j))) :=
   ⟨PP_of_permOK hsz24 (ky0_perm j), ky0_eq j ▸ rep_wTab _⟩
 
-theorem andB_eqO (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eqO (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem allBlk_elim {b : Nat} {f : Nat → Bool} : ∀ {len : Nat},
-    allBlk b f len = true → ∀ l < len, f (Nat.add b l) = true
-  | 0, _, l, hl => absurd hl (Nat.not_lt_zero _)
-  | len + 1, h, l, hl => by
-    change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true at h
-    cases hf : f (Nat.add b len)
-    · rw [hf] at h
-      change false = true at h
-      exact absurd h Bool.false_ne_true
-    · rw [hf] at h
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hl with h1 | rfl
-      · exact allBlk_elim h l h1
-      · exact hf
-
 theorem orbOK_of_blocks {F : Nat → Nat} (h : ∀ k < 40, orbBlk F (504 * k) 504 = true) :
     ∀ n < 20160, orbOK F n = true := by
   intro n hn
-  have e := allBlk_elim (h (n / 504) (by omega)) (n % 504) (Nat.mod_lt _ (by norm_num))
+  have e := CFSG.KS.allBlk_spec (h (n / 504) (by omega)) (n % 504) (Nat.mod_lt _ (by norm_num))
   rwa [show Nat.add (504 * (n / 504)) (n % 504) = n from Nat.div_add_mod n 504] at e
 
 theorem orbOK_spec {F : Nat → Nat} {n : Nat} (h : orbOK F n = true) :
@@ -90,18 +72,18 @@ theorem orbOK_spec {F : Nat → Nat} {n : Nat} (h : orbOK F n = true) :
         ∀ j < 4, kEnt (rKey (F n)) j = pcj 24 5 (kEnt GILIT (rGen (F n))) (kEnt GLIT (rGen (F n)))
           (kEnt (rKey (F (rPar (F n)))) j))) := by
   unfold orbOK at h
-  rw [strictB_eqR3] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   unfold recOK at h
-  simp only [andB_eqO, orB_eqO, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.blt_eq] at h
+  simp only [Fi24G2eS.andB_eqE, Fi24G2eS.orB_eqE, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.blt_eq] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨by simpa [Nat.sub_eq] using h1, h2, ?_⟩
   revert h3
   cases hr : Nat.beq n oRoot
   · intro h3
     dsimp only at h3
-    rw [strictB_eqR3] at h3
+    rw [CFSG.KS.PF.strictB_eqP] at h3
     unfold cjOK entOK at h3
-    simp only [strictB_eqR3, andB_eqO, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at h3
+    simp only [CFSG.KS.PF.strictB_eqP, Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at h3
     obtain ⟨hp, hg, hd, e0, e1, e2, e3⟩ := h3
     refine Or.inr ⟨fun e => by rw [e, Nat.beq_refl] at hr; exact absurd hr (by decide), hp, hg,
       hd, fun j hj => ?_⟩

@@ -94,7 +94,7 @@ theorem exists_pointGroup (hVH : IsElemAbelian 2 (conjClosure V S.G1)) (hVab : I
     simp only [Subgroup.coe_mul, InvMemClass.coe_inv, OneMemClass.coe_one] at hmem
     rw [one_mul, inv_one, mul_one] at hmem
     have hyv : (y : G) * v₀ * (y : G)⁻¹ * v₀ = v₀ * ((y : G) * v₀ * (y : G)⁻¹) :=
-      isElemAbelian_comm hVH (hp y) (le_conjClosure V S.G1 hv₀)
+      StandardType.a8nr_comm_of_mem hVH (hp y) (le_conjClosure V S.G1 hv₀)
     have e : (y : G) * v₀ * (y : G)⁻¹ * v₀⁻¹ = (((y : G) * v₀ * (y : G)⁻¹)⁻¹ * v₀)⁻¹ := by
       calc (y : G) * v₀ * (y : G)⁻¹ * v₀⁻¹ =
           v₀⁻¹ * (v₀ * ((y : G) * v₀ * (y : G)⁻¹)) * v₀⁻¹ := by group

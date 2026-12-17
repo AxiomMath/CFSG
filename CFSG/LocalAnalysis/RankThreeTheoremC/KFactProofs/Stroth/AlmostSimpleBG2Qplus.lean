@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.KF.QuadExt
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -151,20 +153,6 @@ theorem exists_torus_le_centralizer_qplus_large (K : Type) [Field K] [Finite K] 
   exact ⟨T', hT'c, hT'card.trans (natCard_torus_inf_qplus K (KFQ.Qext K) hdeg
     (KFQ.frobQ K).toRingEquiv (fun c => KFQ.frobQ_apply c) hzN hw hΓ)⟩
 
-private theorem cube_root_of_orderOf_eq_three' {L : Type} [Field L] {ζ : Lˣ}
-    (hζ : orderOf ζ = 3) : (ζ : L) ^ 2 + (ζ : L) + 1 = 0 ∧ (ζ : L) ≠ 1 := by
-  have hζ1 : (ζ : L) ≠ 1 := fun h => by
-    have : ζ = 1 := Units.ext h
-    rw [this, orderOf_one] at hζ
-    omega
-  refine ⟨?_, hζ1⟩
-  have h3 : (ζ : L) ^ 3 = 1 := by
-    have := pow_orderOf_eq_one ζ
-    rw [hζ] at this
-    exact congrArg Units.val this |>.trans (by simp)
-  have h0 : ((ζ : L) - 1) * ((ζ : L) ^ 2 + (ζ : L) + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.1 h0).resolve_left (sub_ne_zero.2 hζ1)
-
 theorem exists_torus_le_centralizer_qplus_three (K : Type) [Field K] [Finite K] [CharP K 2]
     (h3 : 3 ∣ Nat.card K + 1) {x : adjointGroup .G2 K} (E : Subgroup (adjointGroup .G2 K))
     (hE : CFSG.Open.IsElemAbelian 3 E) (hEc : Nat.card E = 3 ^ 2) (hxE : x ∈ E) :
@@ -189,8 +177,8 @@ theorem exists_torus_le_centralizer_qplus_three (K : Type) [Field K] [Finite K] 
     zify [hq1, Nat.one_le_pow 2 _ hq1]
     ring
   obtain ⟨ζ, hζ⟩ :=
-    exists_units_orderOf_eq_of_dvd_card_sub_one (k := KFQ.Qext K) Nat.prime_three h3₂
-  obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three' hζ
+    exists_units_orderOf_eq_of_dvd_card_sub_one (K := KFQ.Qext K) Nat.prime_three h3₂
+  obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three hζ
   have hcent : ∀ y ∈ adjointGroup .G2 (KFQ.Qext K),
       (∀ v ∈ torusTorsion (KFQ.Qext K) 3, y * v = v * y) → y ∈ torusGroup .G2 (KFQ.Qext K) :=
     fun y hy hc => centralizer_torusTorsion_three_le (ζ : KFQ.Qext K) hω hω1 y hy hc
@@ -235,7 +223,7 @@ theorem odd_card_of_normal_centralizer_qplus (K : Type) [Field K] [Finite K] [Ch
   refine odd_card_of_normal_of_big_p_part hp hpK (Subgroup.centralizer ({x} : Set _)) ?_ N hcop
   have hH0 : Nat.card (torusGroup .G2 K) ≠ 0 := Nat.card_pos.ne'
   have hq0 : 1 + Nat.card K ≠ 0 := by omega
-  rw [Nat.factorization_mul hH0 hq0, Finsupp.add_apply,
+  rw [Nat.factorization_mul hH0 hq0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hHp, zero_add]
   have hf : 1 ≤ (1 + Nat.card K).factorization p :=
     Nat.Prime.factorization_pos_of_dvd hp hq0 (by rwa [add_comm])
@@ -244,7 +232,7 @@ theorem odd_card_of_normal_centralizer_qplus (K : Type) [Field K] [Finite K] [Ch
   have hC0 : Nat.card (Subgroup.centralizer ({x} : Set (adjointGroup .G2 K))) ≠ 0 :=
     Nat.card_pos.ne'
   have hle := (Nat.factorization_le_iff_dvd (Nat.card_pos (α := T)).ne' hC0).2 hTdvd p
-  rw [hTcard, Nat.factorization_pow, Finsupp.smul_apply, add_comm (Nat.card K) 1] at hle
+  rw [hTcard, Nat.factorization_pow, smul_apply, add_comm (Nat.card K) 1] at hle
   simp only [smul_eq_mul] at hle
   omega
 

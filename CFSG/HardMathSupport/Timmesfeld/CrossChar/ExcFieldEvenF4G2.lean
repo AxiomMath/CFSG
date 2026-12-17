@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.ExcPlaneG2
 public import CFSG.RankThree.Chevalley.SteinbergCFOddInnerFieldLocalCore
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenF4Noninner
 public import CFSG.RankThree.Chevalley.SteinbergBMG2NoninnerLocalCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

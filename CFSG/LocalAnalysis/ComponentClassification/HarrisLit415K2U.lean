@@ -22,7 +22,7 @@ theorem pComponent_eq_of_normal_quasisimple {G : Type*} [Group G] [Finite G] (p 
   have hLsub : (L.subgroupOf N).IsSubnormal := hLN'.choose_spec.2.1
   have := CatalogueBAlternating.pComponent_nontrivial hLN'
   have := CatalogueBAlternating.pComponent_perfect hLN'
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hNq hLsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hNq hLsub with h | h
   · refine le_antisymm hLN fun g hg => ?_
     have hmem : (⟨g, hg⟩ : N) ∈ L.subgroupOf N := by
       rw [h]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusCurtis
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusWeyl
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -17,20 +18,8 @@ private abbrev omPlusMonoCoxeterCs (n : ℕ) :
       (coxeterMatrix (isFiniteType_cartanD n)).Group :=
   (coxeterMatrix (isFiniteType_cartanD n)).toCoxeterSystem
 
-omit [Finite K] in
-private theorem omPlusMonoLongWeylSign_eq_one {n : ℕ} (i m : Fin n) :
-    (longWeylSign i m : K) = 1 := by
-  unfold longWeylSign
-  split_ifs
-  · exact CharTwo.neg_eq 1
-  · rfl
-
 private theorem omPlusMonoLongWeylBool_true_true {n : ℕ} (i j m : Fin n) (r : Bool) :
     longWeylBool i j true true m r = if m = i ∨ m = j then !r else r := by
-  by_cases h : m = i ∨ m = j <;> simp [longWeylBool, h]
-
-private theorem omPlusMonoLongWeylBool_true_false {n : ℕ} (i j m : Fin n) (r : Bool) :
-    longWeylBool i j true false m r = r := by
   by_cases h : m = i ∨ m = j <;> simp [longWeylBool, h]
 
 private theorem omPlusMonoSpIsSign_omLong (n : ℕ) :
@@ -47,7 +36,7 @@ private theorem omPlusMonoSpinAction_weylD_of_lt {n : ℕ} (hn : 3 ≤ n) {k : F
     spinAction (quadPlus n K) (weylD K hn k) (plusVec n K m s) =
       plusVec n K (Equiv.swap k ⟨k.val + 1, hk⟩ m) s := by
   rw [spinAction_weylD, rootIdxD_of_lt n hk, rootIdxD'_of_lt n hk, rootSignD_of_lt n hk]
-  rw [omPlusMonoLongWeylSign_eq_one, omPlusMonoLongWeylBool_true_false, one_smul]
+  rw [omPlusMonoLongWeylSign_eq_one, OddCT.longWeylBool_true_false, one_smul]
 
 omit [Finite K] in
 private theorem omPlusMonoSpinAction_weylD_of_not_lt {n : ℕ} (hn : 3 ≤ n) {k : Fin n}
@@ -204,14 +193,6 @@ private theorem omPlusMonoSpinMatrix_weylD_long {n : ℕ} (hn : 3 ≤ n) {k : Fi
   rw [show M a b = (M.col b) a from rfl, congrFun (hcol b) a]
   simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Pi.single_apply, Equiv.symm_apply_eq]
 
-omit [Finite K] [CharP K 2] in
-private theorem omPlusMonoPermMatrix_symm_mul {ι : Type} [Fintype ι] [DecidableEq ι]
-    (τ₁ τ₂ : Equiv.Perm ι) :
-    Equiv.Perm.permMatrix K τ₁.symm * Equiv.Perm.permMatrix K τ₂.symm =
-      Equiv.Perm.permMatrix K (τ₁ * τ₂).symm := by
-  rw [← Matrix.permMatrix_mul (σ := τ₂.symm) (τ := τ₁.symm)]
-  congr 1
-
 private theorem omPlusMonoSpinMatrix_nW_one {n : ℕ} (hn : 3 ≤ n)
     {π : Equiv.Perm (Fin n)} {s : Fin n → ℤ} (hw : OmRealizes n 1 π s) (hs : SpIsSign s) :
     (spinMatrix (quadPlus n K) ((omPlusCurtisDatum n K hn).nW
@@ -242,7 +223,7 @@ private theorem omPlusMonoSpinMatrix_nW_step_short {n : ℕ} (hn : 3 ≤ n)
       Equiv.Perm.permMatrix K (spMonoPerm π s).symm := by
   rw [(omPlusCurtisDatum n K hn).nW_simple_mul w' k hcond, map_mul, Units.val_mul,
     omPlusCurtisDatum_n hn, omPlusMonoSpinMatrix_weylD_short hn k hlt, ih',
-    omPlusMonoPermMatrix_symm_mul, ← spMonoPerm_mul spIsSign_one hs', ← hπ, ← hs_eq]
+    permMatrix_symm_mul, ← spMonoPerm_mul spIsSign_one hs', ← hπ, ← hs_eq]
 
 private theorem omPlusMonoSpinMatrix_nW_step_long {n : ℕ} (hn : 3 ≤ n)
     {w' : (coxeterMatrix (isFiniteType_cartanD n)).Group}
@@ -263,18 +244,8 @@ private theorem omPlusMonoSpinMatrix_nW_step_long {n : ℕ} (hn : 3 ≤ n)
       Equiv.Perm.permMatrix K (spMonoPerm π s).symm := by
   rw [(omPlusCurtisDatum n K hn).nW_simple_mul w' k hcond, map_mul, Units.val_mul,
     omPlusCurtisDatum_n hn, omPlusMonoSpinMatrix_weylD_long hn hlt, ih',
-    omPlusMonoPermMatrix_symm_mul, ← spMonoPerm_mul (omPlusMonoSpIsSign_omLong n) hs',
+    permMatrix_symm_mul, ← spMonoPerm_mul (omPlusMonoSpIsSign_omLong n) hs',
     ← hπ, ← hs_eq]
-
-omit [Finite K] in
-private theorem omPlusMonoSpinMatrix_injective {n : ℕ} :
-    Function.Injective (spinMatrix (quadPlus n K)) := by
-  intro a b hab
-  have hker : a * b⁻¹ ∈ (spinMatrix (quadPlus n K)).ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hab, mul_inv_cancel]
-  rw [ker_spinMatrix_quadPlus_eq_bot (n := n) (K := K) CharTwo.two_eq_zero] at hker
-  rw [Subgroup.mem_bot] at hker
-  exact mul_inv_eq_one.mp hker
 
 theorem spinMatrix_nW_omPlusCurtisDatum {n : ℕ} (hn : 3 ≤ n)
     {w : (coxeterMatrix (isFiniteType_cartanD n)).Group} {π : Equiv.Perm (Fin n)}

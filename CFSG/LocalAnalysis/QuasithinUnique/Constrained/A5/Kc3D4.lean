@@ -48,7 +48,6 @@ public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3G2Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L2_4_27
@@ -69,7 +68,7 @@ open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristi
 theorem isoInv_d4ev (X Y : Type) [Group X] [Group Y] (e : X ≃* Y) (h : Kc3D4Ev X) :
     Kc3D4Ev Y :=
   let ⟨f, hf, hev, hm⟩ := h
-  ⟨f, hf, hev, chevalleyExceptionalModel_of_mulEquiv e hm⟩
+  ⟨f, hf, hev, SectionRank.QTK.chevalley_mulEquiv e hm⟩
 
 theorem d4_fin_two_cases : ∀ i : Fin TwistTag.D4.foldedTag.rank, i = D4.fa0 ∨ i = D4.fa1 := by
   intro i

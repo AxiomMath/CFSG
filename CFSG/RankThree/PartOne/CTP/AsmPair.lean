@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.AsmComm
 public import CFSG.RankThree.PartOne.CTP.AsmTorus
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -123,7 +124,7 @@ theorem IsMP.ct_pair (A : Asm c F I) {u v u' v' : Fin 5} {M M' : Subgroup G}
     (B ⊓ Subgroup.centralizer ((M ⊔ M' : Subgroup G) : Set G)).relIndex B = 25 := by
   have e : B ⊓ Subgroup.centralizer ((M ⊔ M' : Subgroup G) : Set G) =
       (B ⊓ Subgroup.centralizer (M : Set G)) ⊓ (B ⊓ Subgroup.centralizer (M' : Set G)) := by
-    rw [centralizer_sup, inf_inf_distrib_left]
+    rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, inf_inf_distrib_left]
   rw [e, h.cent_B A, h'.cent_B A]
   exact relIndex_R_inf F h.ne h'.ne (F.hyper_ne u v u' v' h.ne h'.ne hne)
 

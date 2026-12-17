@@ -171,3 +171,33 @@ theorem OddOrderIsometry.isQuasisimple_specialBlock_selfDual (hx : OddOrderIsome
 end SelfDual
 
 end CFSG.RankThree.PartOne.KCOrthogonal
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open scoped commutatorElement Pointwise
+open Polynomial
+open Module
+open CFSG.RankThree.PartOne.KCPrimary
+open CFSG.RankThree.PartOne.KCOrthogonal
+variable {K : Type} [Field K] [Finite K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
+
+public theorem isQuasisimple_specialBlock_of_paired (hx : OddOrderIsometry Q p x) (hp : p.Prime)
+    (hp2 : p ≠ 2) {h : K[X]} [Fact (Irreducible h)] (hh : h ∈ primaryFactors x.toLinearMap)
+    (hne1 : h ≠ X - 1) (hne : h ≠ reciprocalPolynomial h)
+    (hm : 2 ≤ primaryMultiplicity x.toLinearMap h) : CFSG.IsQuasisimple ↥(specialBlock Q x h) := by
+  have h4 : 4 ≤ Nat.card (AdjoinRoot h) := by
+    have := hx.p_lt_card_adjoinRoot hp hh hne1
+    have := hp.two_le
+    omega
+  let b : Module.Basis (Fin (primaryMultiplicity x.toLinearMap h)) (AdjoinRoot h)
+      (primaryComponent x.toLinearMap h) := Module.finBasisOfFinrankEq _ _ rfl
+  let e₁ : ↥(specialBlock Q x h) ≃*
+      SpecialLinearGroup (AdjoinRoot h) (primaryComponent x.toLinearMap h) :=
+    MulEquiv.ofBijective (specialToSL Q x h)
+      ⟨hx.specialToSL_injective hh, hx.specialToSL_surjective_paired hh hne⟩
+  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
+    ((Matrix.SpecialLinearGroup.toLin_equiv b).trans e₁.symm)
+    (CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le hm h4)
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple

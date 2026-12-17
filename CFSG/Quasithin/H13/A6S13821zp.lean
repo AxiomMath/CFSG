@@ -41,7 +41,7 @@ theorem isFFModule_autSec_top {U' : Type} [CommGroup U'] {Y : Subgroup (MulAut U
           (quotHom C g) (e (QuotientGroup.mk u))
         rw [MulEquiv.symm_apply_apply, quotHom_mk, he, he, quotHom_mk]
         rfl
-  have h1 := isFFModule_map_congr' e.symm (isFFModule_mono hle hFF)
+  have h1 := SimsD1.TransMod.isFFModule_map_congr e.symm (isFFModule_mono hle hFF)
   have h2 : ((autSec Y ⊤ C).map (MulAut.congr e).toMonoidHom).map
       (MulAut.congr e.symm).toMonoidHom = autSec Y ⊤ C := by
     rw [Subgroup.map_map]

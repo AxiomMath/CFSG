@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJFrameBs
 import CFSG.LocalAnalysis.StandardType.GGTBJLeviAssemble
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpElt
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestTypeA
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -29,31 +30,6 @@ private noncomputable def e6d_iota (p : ℕ) :
     funext i
     change toAdd ((f + g).toMul i) = toAdd (f.toMul i) + toAdd (g.toMul i)
     rw [toMul_add, Pi.mul_apply, toAdd_mul]
-
-private lemma e6d_liftBs_injective {G : Type} [Group G] {Bs : Subgroup G} {W W₀ : Type}
-    [Group W] [Group W₀] (Θ : (W × W₀) ≃* ↥Bs) : Function.Injective (liftBs Θ) := by
-  intro σ τ h
-  have h' : liftAut W₀ σ = liftAut W₀ τ := (MulAut.congr Θ).injective h
-  exact MulEquiv.ext fun w => congrArg (fun e : MulAut (W × W₀) => (e (w, 1)).1) h'
-
-private lemma e6d_card_fix_lift {W : Type} [Group W] {W₀ : Type} [Group W₀] (σ : MulAut W) :
-    Nat.card {f : W × W₀ // liftAut W₀ σ f = f} = Nat.card {w : W // σ w = w} * Nat.card W₀ := by
-  rw [← Nat.card_prod]
-  refine Nat.card_congr ?_
-  exact
-  { toFun := fun f => (⟨f.1.1, congrArg Prod.fst f.2⟩, f.1.2)
-    invFun := fun x => ⟨(x.1.1, x.2), Prod.ext x.1.2 rfl⟩
-    left_inv := fun f => by ext <;> rfl
-    right_inv := fun x => by ext <;> rfl }
-
-private lemma e6d_isRefl_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L' : Type} [Group L']
-    {A : Subgroup L'} {W W₀ : Type} [Group W] [Group W₀] (Θ : (W × W₀) ≃* ↥A) {σ : MulAut W}
-    (hσ : σ ^ 2 = 1) (hfix : Nat.card {w : W // σ w = w} * p = Nat.card W) :
-    GGIsReflection p (liftBs Θ σ) := by
-  have hσ' : (liftAut W₀ σ) ^ 2 = 1 := by rw [← map_pow, hσ, map_one]
-  exact ⟨by rw [← map_pow, hσ, map_one],
-    (ggIsPseudoReflection_congr Θ (pow_sub_one_eq_one_of_sq hp hp2 hσ')
-      (by rw [e6d_card_fix_lift, Nat.card_prod, mul_right_comm, hfix])).2⟩
 
 private lemma e6d_cartan_diag (i : Fin 6) : Tag.cartan .E6 i i = 2 := by
   change Tag.cartanE 6 i i = 2
@@ -99,7 +75,7 @@ private lemma e6d_card_fix {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     simp only [Pi.mul_apply, Pi.inv_apply, toAdd_mul, toAdd_inv, hs, a₁, toAdd_ofAdd,
       Pi.one_apply, toAdd_one, e6d_cartan_diag, Int.cast_ofNat] at h1
     have h4 : (2 : ZMod p) * 2 = 0 := by linear_combination h1
-    exact mul_ne_zero (coord_two_ne_zero hp hp2) (coord_two_ne_zero hp hp2) h4
+    exact mul_ne_zero (two_ne_zero_zmod hp hp2) (two_ne_zero_zmod hp hp2) h4
 
 theorem exists_E6_datum_of_frameAction {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (hp3 : p ≠ 3) {Bs X : Subgroup G} (hBs : IsElemAbelian p Bs)
@@ -173,7 +149,7 @@ theorem exists_E6_datum_of_frameAction {G : Type} [Group G] {p : ℕ} [Fact p.Pr
     rw [smul_zero, sub_zero]
   have hrefl : ∀ i, GGIsReflection p (φ i) := by
     intro i
-    refine e6d_isRefl_lift hp hp2 Θ ?_ (e6d_card_fix hp2 ρ hρ i)
+    refine TypeDDatum.tbD_isRefl_lift hp hp2 Θ ?_ (e6d_card_fix hp2 ρ hρ i)
     show ρ (simple .E6 i) ^ 2 = 1
     rw [← map_pow, show simple Tag.E6 i ^ 2 = 1 from (coxeterSystem Tag.E6).simple_sq i,
       map_one]
@@ -182,7 +158,7 @@ theorem exists_E6_datum_of_frameAction {G : Type} [Group G] {p : ℕ} [Fact p.Pr
     change c j i = _
     change ((Tag.cartanE 6 j i : ℤ) : ZMod p) = _
     rw [cartanE_eq, (CartanMatrix.E_isSymm 6).apply i j]
-  have hinj : Function.Injective (liftBs Θ) := e6d_liftBs_injective Θ
+  have hinj : Function.Injective (liftBs Θ) := tbB_liftBs_injective Θ
   let f : CoxeterMatrix.E₆.Group ≃* ↥(ggAutomizer X Bs) :=
     (ggE6Row_coxeterGroupEquiv.trans (MonoidHom.ofInjective hρinj)).trans
       ((Subgroup.equivMapOfInjective ρ.range (liftBs Θ) hinj).trans

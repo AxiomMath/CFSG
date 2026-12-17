@@ -8,6 +8,8 @@ public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.Sporadic.Bridge.M12
 public import CFSG.Sporadic.Bridge.M22
+import CFSG.Models.PGL
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -116,7 +118,7 @@ theorem ks18Mult_lie (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliers
   rcases hiso with ⟨-, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
   · have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL 3 p e :=
       ⟨hp.out, he, by norm_num, by simp, by simp⟩
-    have hm := KS21Mult.lieModel_of_mulEquiv φ (KS21Mult.lieModel_projSL hadm)
+    have hm := KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSL hadm)
     obtain ⟨-, ⟨eM⟩⟩ := hGA _ .PSL 3 p e hm
     rw [Nat.card_congr eM.toEquiv] at hdvdM
     exact Subgroup.eq_bot_of_card_eq _
@@ -144,7 +146,7 @@ theorem ks18Mult_lie (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliers
         have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU Nat.prime_two le_rfl hK
           (n := 3) (by norm_num)
         rw [Nat.card_congr ((Census.statedProjEquivProjImage _).trans
-          (MulEquiv.subgroupCongr (Census.projImage_statedSU 3 2 1))).toEquiv] at h
+          (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 3 2 1))).toEquiv] at h
         rw [h, show Finset.Icc 2 3 = ({2, 3} : Finset ℕ) by decide,
           Finset.prod_pair (by norm_num)]
         norm_num
@@ -157,7 +159,7 @@ theorem ks18Mult_lie (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliers
           intro h
           have := (Prod.mk.inj h).2
           omega⟩
-      have hm := KS21Mult.lieModel_of_mulEquiv φ (KS21Mult.lieModel_projSU hadm)
+      have hm := KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSU hadm)
       obtain ⟨-, ⟨eM⟩⟩ := hGA _ .PSU 3 p e hm
       rw [Nat.card_congr eM.toEquiv] at hdvdM
       exact Subgroup.eq_bot_of_card_eq _

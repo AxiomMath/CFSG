@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCatalogueU
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreEven
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreL34
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreRes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem footeCoreResidualLieInput_of_parts
     · exact hHe h
   obtain ⟨hsimple, hna⟩ := zStarQuotient_simple hY
   rcases heven _ hna heven' hL34' with hM | hout
-  · exact (commutator_mono (commutator_self_le _) le_rfl).trans
+  · exact (commutator_mono (sd_commutator_self_le _) le_rfl).trans
       (coreCondition_of_uBalanced_lift catalogAlmostSimpleUnbalancedOutcome_holds hK ha hY hbal hM)
   · exact coreCondition_of_uBalanced_outer catalogAlmostSimpleUnbalancedOutcome_holds hK ha hY
       hbal hout

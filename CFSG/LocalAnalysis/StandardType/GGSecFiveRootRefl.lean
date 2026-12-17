@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinReflPairing
 public import CFSG.LocalAnalysis.StandardType.GGWeylReflection
 public import CFSG.LocalAnalysis.StandardType.GGReflModule
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveJoinPrimed
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -165,7 +167,7 @@ theorem exists_cartan_pairing_of_weylOfType' [Finite G] (hp2 : p ≠ 2)
   obtain ⟨e, h, α, hα, hrefl, h2, h3⟩ :=
     exists_pairing_of_weylOfType (p := p) hp2 hNT hW hind ιV
   let P : ι → ι → ZMod p := fun i j => α i (h j)
-  have htwo : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hP0 : ∀ i j, i ≠ j → C i j = 0 → P i j = 0 := by
     intro i j hij hCij
     rcases hC.entries hij with ⟨hM, -, -⟩ | ⟨-, h1, -⟩ | ⟨-, h1⟩ | ⟨hM, -⟩
@@ -226,15 +228,6 @@ section Pairing
 
 variable {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
 
-theorem ggCoxA_two' (R : Type*) [CommRing R] (t : R) : ggCoxA R ((2 : ℕ) : ℤ) t = 1 := by
-  simp only [ggCoxA]
-  norm_num
-
-theorem ggCoxA_three' (R : Type*) [CommRing R] (t : R) :
-    ggCoxA R ((3 : ℕ) : ℤ) t = t + 1 := by
-  simp only [ggCoxA]
-  norm_num
-
 theorem exists_pairing_of_iso [Finite G] (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs)
     {ι : Type} {M : CoxeterMatrix ι} {A : Subgroup (MulAut ↥Bs)} (e : M.Group ≃* ↥A)
     (he : ∀ i : ι, GGIsReflection p ((e (M.simple i) : ↥A) : MulAut ↥Bs))
@@ -290,7 +283,7 @@ theorem exists_pairing_of_iso [Finite G] (hp2 : p ≠ 2) (hNT : GGNoTransvection
         have hcrit := (ggReflection_mul_pow_eq_one_iff hp2 hNT ιV (hφind i) (hφind j)
           (hφinj.ne hij) (hfx i) (hfx j) (hlin i) (hlin j) hu hv 2).mp hpow2
         have h0 := hcrit.1
-        rw [ggCoxA_two'] at h0
+        rw [SpJoinRefl.pr_ggCoxA_two] at h0
         exact one_ne_zero h0
   · intro i j hij hM3
     have hpow3 : (φ i * φ j) ^ 3 = 1 := by rw [← hM3]; exact hpow i j
@@ -325,7 +318,7 @@ theorem exists_pairing_of_iso [Finite G] (hp2 : p ≠ 2) (hNT : GGNoTransvection
     have hcrit := (ggReflection_mul_pow_eq_one_iff hp2 hNT ιV (hφind i) (hφind j)
       (hφinj.ne hij) (hfx i) (hfx j) (hlin i) (hlin j) hu hv 3).mp hpow3
     have h0 := hcrit.1
-    rw [ggCoxA_three'] at h0
+    rw [SpJoinRefl.pr_ggCoxA_three] at h0
     linear_combination h0
   · intro i j hij hM4
     exact pairing_mul_eq_two_of_four hp2 hNT e hind ιV x f hfx hlin hij hM4
@@ -350,7 +343,7 @@ theorem exists_cartan_pairing_of_iso [Finite G] (hp2 : p ≠ 2)
   obtain ⟨par, root, depth, hpar, hdepth⟩ := hT
   obtain ⟨h, α, hα, hrefl, h2, h3, h4⟩ := exists_pairing_of_iso hp2 hNT e he hind ιV
   let P : ι → ι → ZMod p := fun i j => α i (h j)
-  have htwo : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hno6 : ∀ i j, i ≠ j → M i j ≠ 6 := by
     intro i j hij hM
     rcases hC.entries hij with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨-, h1⟩
@@ -448,7 +441,7 @@ theorem rootRefl_of_cartan [Finite G] (hp2 : p ≠ 2) (hNT : GGNoTransvection p 
   have hle : LinearMap.ker ((ρ t).toLinearMap + 1) ≤ Submodule.span (ZMod p) (Set.range h) := by
     intro v hv
     have hv' : ρ t v = -v := by
-      rw [LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_coe, one_apply_eq_self,
+      rw [LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self,
         add_eq_zero_iff_eq_neg] at hv
       exact hv
     have hmem := ggRefl_sub_mem hFT h α ρ hρ t v
@@ -456,7 +449,7 @@ theorem rootRefl_of_cartan [Finite G] (hp2 : p ≠ 2) (hNT : GGNoTransvection p 
     have h2v : (2 : ZMod p) • v ∈ Submodule.span (ZMod p) (Set.range h) := by
       have := Submodule.neg_mem _ hmem
       rwa [neg_sub, sub_neg_eq_add, ← two_smul (ZMod p)] at this
-    have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
     have := Submodule.smul_mem _ (2 : ZMod p)⁻¹ h2v
     rwa [smul_smul, inv_mul_cancel₀ h2, one_smul] at this
   rw [inf_eq_left.mpr hle, hker] at hminus
@@ -522,15 +515,15 @@ theorem cartanTree_B (n : ℕ) (hn : 1 ≤ n) : CartanTree (CartanMatrix.B n) :=
 theorem cartanTree_F₄ : CartanTree CartanMatrix.F₄ :=
   cartanTree_chain (by norm_num) _ fun i j => by fin_cases i <;> fin_cases j <;> decide
 
-theorem cartanTree_D (n : ℕ) (hn : 4 ≤ n) : CartanTree (CartanMatrix.D n) := by
+theorem cartanTree_D (n : ℕ) (hn : 4 ≤ n) :
+    CartanTree ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) := by
   refine ⟨fun i => if i.val = n - 1 then ⟨n - 3, by omega⟩ else ⟨i.val - 1, by omega⟩,
     ⟨0, by omega⟩, fun i => i.val, ?_, ?_⟩
   · intro i j hij
     have hij' : i.val ≠ j.val := fun h => hij (Fin.ext h)
     have hi := i.isLt
     have hj := j.isLt
-    simp only [CartanMatrix.D, Matrix.of_apply, ite_eq_right (show ¬ n ≤ 2 by omega),
-      ne_eq, Fin.ext_iff]
+    simp only [D_apply', ite_eq_right (show ¬ n ≤ 2 by omega), ne_eq, Fin.ext_iff]
     split_ifs <;> simp_all <;> omega
   · intro i hi
     have : i.val ≠ 0 := fun h => hi (Fin.ext h)
@@ -568,9 +561,11 @@ theorem entries_B (n : ℕ) : ∀ i j : Fin n, i ≠ j →
   split_ifs <;> simp
 
 theorem entries_D (n : ℕ) : ∀ i j : Fin n, i ≠ j →
-    CartanMatrix.D n i j = 0 ∨ CartanMatrix.D n i j = -1 ∨ CartanMatrix.D n i j = -2 := by
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j = 0 ∨
+      (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j = -1 ∨
+      (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j = -2 := by
   intro i j hij
-  simp only [CartanMatrix.D, Matrix.of_apply, ite_eq_right hij]
+  simp only [D_apply', ite_eq_right (fun h => hij (Fin.ext h))]
   split_ifs <;> simp
 
 theorem entries_E (n : ℕ) : ∀ i j : Fin n, i ≠ j →
@@ -609,7 +604,8 @@ theorem ggSecFiveRootReflInput_holds : GGSecFiveRootReflInput := by
       (cartanTree_A n hn)
   · exact key e _ _ hMB (ggIntCartan_B n) (TauCeti.isFiniteType_cartanMatrix_B n) (entries_B n)
       (cartanTree_B n hn)
-  · exact key e _ _ hMD (ggIntCartan_D n) (TauCeti.isFiniteType_cartanMatrix_D n) (entries_D n)
+  · exact key e _ _ hMD (ggIntCartan_D n)
+      ((TauCeti.isFiniteType_cartanMatrix_D n).submatrix Fin.rev_injective) (entries_D n)
       (cartanTree_D n hn4)
   · have h := TauCeti.DynkinType.isFiniteType_cartanMatrix_E6
     rw [TauCeti.DynkinType.cartanMatrix_E6] at h

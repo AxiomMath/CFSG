@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinBLocal
 public import CFSG.ClassicalInvolution.RouteD.TypeF4Nodes
 public import CFSG.ClassicalInvolution.RouteD.TypeF4LiftWeak
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -46,7 +47,7 @@ theorem symplecticBlockPair_map_central (h5 : 5 ≤ Nat.card F) {W U V : Subgrou
   have hcen : ∀ s : StatedSp 2 F, φ (θ s) = 1 → s ∈ Subgroup.center (StatedSp 2 F) := by
     intro s hs
     have hc : θ s ∈ Subgroup.center X := hφ (MonoidHom.mem_ker.mpr hs)
-    refine mem_center_of_comm_mem_center fun t => hker ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun t => hker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def,
       ← Subgroup.mem_center_iff.mp hc (θ t)]
     group
@@ -100,7 +101,7 @@ theorem exists_nodes_odd_full {m : ℕ} (hm : 3 ≤ m) (c : TCtx p f .POmegaOdd 
         SymplecticBlockPair (GaloisField p f) W (j a) (j b)) ∧
       (∀ a : Fin m, locImg Ω z (j a) =
         (rankOne (modelUniv .POmegaOdd m p f Fact.out).D.rootGroup a).map c.d.ψ) := by
-  have h2 : (2 : GaloisField p f) ≠ 0 := two_ne_zero_galoisField c.hp2
+  have h2 : (2 : GaloisField p f) ≠ 0 := Q3.two_ne_zero_of_ne_two c.hp2
   have hF4 : 4 ≤ Nat.card (GaloisField p f) := c.h4
   have h5 : 5 ≤ Nat.card (GaloisField p f) := by rw [c.card_eq]; exact c.hq
   let R : Fin (m - 1) → Subgroup (modelUniv .POmegaOdd m p f Fact.out).K := fun a =>
@@ -185,8 +186,8 @@ theorem exists_nodes_odd_full {m : ℕ} (hm : 3 ≤ m) (c : TCtx p f .POmegaOdd 
     · rw [hjlong a h]; exact hlY _
     · rw [hjshort a (by have := a.isLt; omega)]; exact hjSY
   · by_cases h : a.val + 1 < m
-    · rw [hjlong a h]; exact le_antisymm (commutator_self_le _) (hlperf _)
-    · rw [hjshort a (by have := a.isLt; omega)]; exact le_antisymm (commutator_self_le _) hjSperf
+    · rw [hjlong a h]; exact le_antisymm (Subgroup.commutator_le_self _) (hlperf _)
+    · rw [hjshort a (by have := a.isLt; omega)]; exact le_antisymm (Subgroup.commutator_le_self _) hjSperf
   · by_cases h : a.val + 1 < m
     · rw [hjlong a h]; exact hjlK _
     · rw [hjshort a (by have := a.isLt; omega)]; exact hKS

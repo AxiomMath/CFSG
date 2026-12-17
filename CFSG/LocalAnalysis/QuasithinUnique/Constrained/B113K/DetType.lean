@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KS44Multiplier
 public import CFSG.LocalAnalysis.OddStandard.ONanB2Quot
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFInputs
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -15,18 +17,6 @@ namespace CFSG.Quasithin.B113KDet
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
-
-private theorem dk2_odd_dvd_two {n : ℕ} (hodd : Odd n) (h : n ∣ 2) : n = 1 := by
-  obtain ⟨k, rfl⟩ := hodd
-  have := Nat.le_of_dvd (by norm_num) h
-  omega
-
-private theorem dk2_odd_dvd_six {n : ℕ} (hodd : Odd n) (h : n ∣ 6) : n = 1 ∨ n = 3 := by
-  obtain ⟨k, rfl⟩ := hodd
-  have hk : k ≤ 2 := by
-    have := Nat.le_of_dvd (by norm_num) h
-    omega
-  interval_cases k <;> first | omega
 
 private theorem dk2_nonempty_of_card_center_eq_one {H : Type} [Group H] {m : ℕ}
     (h1 : Nat.card ↥(Subgroup.center H) = 1)
@@ -44,7 +34,7 @@ private theorem dk2_alt_case
     IsLieAltType ↥L := by
   have hLq : CFSG.IsQuasisimple ↥L := CFSG.Quasithin.B1Red.isQuasisimple_of_open hL.2.2
   have hodd : Odd (Nat.card ↥(Subgroup.center ↥L)) :=
-    CFSG.QuasithinUnique.Bridge.odd_card_center_of_isComponentOf hO2 hL
+    B69K.odd_card_center_comp hO2 hL
   have hsch : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier
       (alternatingGroup (Fin m))) = if m = 6 ∨ m = 7 then 6 else 2 :=
     (CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput m hm).2
@@ -54,7 +44,7 @@ private theorem dk2_alt_case
     exact CFSG.RankThree.PartTwo.KFacts.KS44.card_center_dvd_card_hopfMultiplier hLq
   rw [hsch] at hdvd
   split_ifs at hdvd with h67
-  · rcases dk2_odd_dvd_six hodd hdvd with h1 | h3
+  · rcases eq_one_or_three_of_odd_dvd_six hodd hdvd with h1 | h3
     · exact Or.inr (Or.inl ⟨m, dk2_nonempty_of_card_center_eq_one h1 e⟩)
     · rcases h67 with rfl | rfl
       · exact Or.inr (Or.inr (And.intro hLq (And.intro h3 (Nonempty.intro e))))
@@ -65,7 +55,7 @@ private theorem dk2_alt_case
           hLq hLA hodd hlist e
         rw [hbot, Subgroup.card_bot] at h3
         omega
-  · exact Or.inr (Or.inl ⟨m, dk2_nonempty_of_card_center_eq_one (dk2_odd_dvd_two hodd hdvd) e⟩)
+  · exact Or.inr (Or.inl ⟨m, dk2_nonempty_of_card_center_eq_one (odd_dvd_two hodd hdvd) e⟩)
 
 theorem isLieAltType_of_ffConclusion
     (hD : CFSG.QuasithinUnique.Bridge.AsB42DichotomyNat)

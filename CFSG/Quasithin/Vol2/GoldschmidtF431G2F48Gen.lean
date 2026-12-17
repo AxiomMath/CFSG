@@ -17,7 +17,7 @@ variable {X : Type} [Group X] {n : ℕ} (R : RankTwoSystem X n)
   | false => intList 1 ((n : ℤ) - 1)
 
 theorem radList_nodup (n : ℕ) (b : Bool) : (radList n b).Nodup := by
-  cases b <;> exact intList_nodup _ _
+  cases b <;> exact GH74.BNPair.intList_nodup _ _
 
 theorem prod_pad (hn : 3 ≤ n) (b : Bool) (F : ℤ → X)
     (hF : ∀ k ∈ intList 1 n, k ∉ radList n b → F k = 1) :

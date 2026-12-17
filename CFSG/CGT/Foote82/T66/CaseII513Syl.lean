@@ -4,6 +4,10 @@ public import CFSG.CGT.Foote82.T66.CaseII513Odd
 import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Dih0
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicCoverAbstract
 public import CFSG.CGT.Foote82.T66.CaseIISylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,20 +20,6 @@ namespace CaseII
 section General
 
 variable {Γ : Type*} [Group Γ]
-
-theorem eq_one_or_eq_of_mem_zpowers {u y : Γ} (hu : u * u = 1) (hy : y ∈ Subgroup.zpowers u) :
-    y = 1 ∨ y = u := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h2 : u ^ (2 : ℕ) = 1 := by rw [sq, hu]
-  have e : u ^ n = u ^ (n % 2) := by
-    have := zpow_eq_zpow_emod' n h2
-    simpa using this
-  rw [e]
-  rcases Int.emod_two_eq_zero_or_one n with h | h <;> rw [h]
-  · left
-    exact zpow_zero u
-  · right
-    exact zpow_one u
 
 theorem sup_zpowers_le_centralizer {A : Subgroup Γ} {r s : Γ}
     (hr : r ∈ Subgroup.centralizer (A : Set Γ)) (hs : s ∈ Subgroup.centralizer (A : Set Γ)) :
@@ -185,7 +175,7 @@ theorem exists_sd (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) :
   have hu2' : IsPGroup 2 ↥(Subgroup.zpowers u) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, c.orderOf_conj_z g, pow_one])
   have hE2 : IsPGroup 2 ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers u) :=
-    IsPGroup.to_sup_of_normal_left' hz2 hu2' (le_normalizer_of_commute fun a ha b hb => by
+    IsPGroup.to_sup_of_normal_left' hz2 hu2' (le_normalizer_of_elementwise_commute fun a ha b hb => by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow (show Commute z u from d.comm.symm) m n).eq)
@@ -262,11 +252,11 @@ theorem exists_sd (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) :
     rwa [e] at this
   set P₁ := PA S u with hP₁
   have hP₁card : Nat.card ↥P₁ = 2 * Nat.card ↥S := by
-    have h1 := card_sup_mul_card_inf (Subgroup.zpowers_le.2 huNS)
+    have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (Subgroup.zpowers_le.2 huNS)
     have hinf : Subgroup.zpowers u ⊓ S = ⊥ := by
       rw [eq_bot_iff]
       rintro y ⟨hy1, hy2⟩
-      rcases eq_one_or_eq_of_mem_zpowers hu2 hy1 with h | h
+      rcases mem_zpowers_involution hu2 hy1 with h | h
       · exact h
       · exact absurd (h ▸ hy2) huS
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, c.orderOf_conj_z g, sup_comm] at h1
@@ -328,8 +318,8 @@ theorem exists_sd (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) :
         _ = k⁻¹ * (k * (y * ↑l * y⁻¹)) := by rw [mul_assoc, hkL _ hyl]
         _ = y * ↑l * y⁻¹ := by group
   have hPcard : Nat.card ↥(P₁ ⊔ P₂) = 16 * Nat.card ↥S := by
-    have h1 := card_sup_mul_card_inf (A := P₂) (B := P₁)
-      (le_normalizer_of_commute fun a ha b hb => hcomm a ha b hb)
+    have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (A := P₂) (B := P₁)
+      (le_normalizer_of_elementwise_commute fun a ha b hb => hcomm a ha b hb)
     rw [inf_comm, hinf, Subgroup.card_bot, mul_one, sup_comm, hP₂card, hP₁card] at h1
     rw [h1]
     ring
@@ -367,7 +357,7 @@ theorem exists_sd (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) :
     c.rank.le
   have hmem := CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KPCov.mem_zpowers_of_isPGroup_pRank_le_one
     hrank hS2 hSK hzS hk c.orderOf_z hk2
-  rcases eq_one_or_eq_of_mem_zpowers c.z_mul_z hmem with h | h
+  rcases mem_zpowers_involution c.z_mul_z hmem with h | h
   · rw [h, orderOf_one] at hk2
     exact absurd hk2 (by norm_num)
   · exact h

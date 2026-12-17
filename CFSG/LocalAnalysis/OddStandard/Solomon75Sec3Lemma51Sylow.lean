@@ -6,6 +6,10 @@ public import CFSG.GH74.GLS.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinResidual
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Milestones.SG_two_signalizer_completeness
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,14 +21,6 @@ open scoped commutatorElement
 
 section Sylow
 
-theorem eq_one_of_pow_two_pow_of_mem_odd_subgroup {G : Type*} [Group G] {N : Subgroup G}
-    (hN : Odd (Nat.card N)) {y : G} (hy : y ∈ N) {i : ℕ} (hyi : y ^ (2 ^ i) = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 2 ^ i := orderOf_dvd_of_pow_eq_one hyi
-  have h2 : orderOf y ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hy
-  have hcop : Nat.Coprime (2 ^ i) (Nat.card N) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hN)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem orderOf_dvd_of_inv_mul_mem_odd_normal {G : Type*} [Group G] [Finite G]
     {N : Subgroup G} [N.Normal] (hN : Odd (Nat.card N)) {u v : G} (huv : u⁻¹ * v ∈ N) {i : ℕ}
     (hu : u ^ (2 ^ i) = 1) : orderOf u ∣ orderOf v := by
@@ -34,30 +30,13 @@ theorem orderOf_dvd_of_inv_mul_mem_odd_normal {G : Type*} [Group G] [Finite G]
     rw [← QuotientGroup.eq_one_iff]
     change (QuotientGroup.mk' N) (u ^ orderOf v) = 1
     rw [map_pow, h, ← map_pow, pow_orderOf_eq_one, map_one]
-  refine eq_one_of_pow_two_pow_of_mem_odd_subgroup hN h1 (i := i) ?_
+  refine eq_one_of_mem_odd hN h1 (a := i) ?_
   rw [← pow_mul, mul_comm, pow_mul, hu, one_pow]
 
 theorem pow_two_pow_eq_one_of_mem_zpowers_aux {G : Type*} [Group G] {b y : G} {j : ℕ}
     (hb : b ^ (2 ^ j) = 1) (hy : y ∈ Subgroup.zpowers b) : y ^ (2 ^ j) = 1 := by
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb, one_zpow]
-
-theorem isPGroup_two_zpowers_aux {G : Type*} [Group G] {b : G} {j : ℕ}
-    (hb : b ^ (2 ^ j) = 1) : IsPGroup 2 (Subgroup.zpowers b) := fun y =>
-  ⟨j, Subtype.ext (pow_two_pow_eq_one_of_mem_zpowers_aux hb y.2)⟩
-
-theorem mem_smul_sylow_iff_aux {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] (P : Sylow p G)
-    (g x : G) : x ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * x * g ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h1 : g⁻¹ * (MulAut.conj g • a) * g = a := by
-      simp only [MulAut.smul_def, MulAut.conj_apply]
-      group
-    rw [h1]
-    exact ha
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 open scoped Pointwise in
 theorem exists_conj_of_isComplement_aux {G : Type*} [Group G] [Finite G] {N : Subgroup G}
@@ -70,12 +49,12 @@ theorem exists_conj_of_isComplement_aux {G : Type*} [Group G] [Finite G] {N : Su
   have hord : orderOf a = orderOf x :=
     Nat.dvd_antisymm (orderOf_dvd_of_inv_mul_mem_odd_normal hN hax ha)
       (orderOf_dvd_of_inv_mul_mem_odd_normal hN hxa hx)
-  have hPp := isPGroup_two_zpowers_aux ha
-  have hQp := isPGroup_two_zpowers_aux hx
+  have hPp := Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two ha
+  have hQp := Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hx
   have hdisj : Disjoint N (Subgroup.zpowers a) := by
     rw [Subgroup.disjoint_def]
     intro y hyN hyP
-    exact eq_one_of_pow_two_pow_of_mem_odd_subgroup hN hyN
+    exact eq_one_of_mem_odd hN hyN
       (pow_two_pow_eq_one_of_mem_zpowers_aux ha hyP)
   have hmul : (N : Set G) * (Subgroup.zpowers a : Set G) = Set.univ := by
     refine Set.eq_univ_iff_forall.2 fun g => ?_
@@ -93,7 +72,7 @@ theorem exists_conj_of_isComplement_aux {G : Type*} [Group G] [Finite G] {N : Su
   let Qs : Sylow 2 G := hQp.toSylow (by rw [hQidx]; exact hnd)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Ps Qs
   have hxQ : x ∈ (Qs : Subgroup G) := Subgroup.mem_zpowers x
-  rw [← hg, mem_smul_sylow_iff_aux] at hxQ
+  rw [← hg, mem_conj_sylow] at hxQ
   obtain ⟨n, hn, p, hp, hgnp⟩ := hG g
   have h1 : n⁻¹ * x * n ∈ Subgroup.zpowers a := by
     have h2 : g⁻¹ * x * g ∈ Subgroup.zpowers a := hxQ
@@ -174,5 +153,35 @@ theorem exists_conj_twoElt_of_mem_sup_odd {D : Type*} [Group D] [Finite D] {A N 
   exact ⟨(o : D), Subgroup.mem_subgroupOf.1 ho, a, haA, ha2, congrArg Subtype.val hxo⟩
 
 end Sylow
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem exists_conj_twoElt_of_mem_sup_odd_X {A N : Subgroup X}
+    (hAN : A ≤ normalizer (N : Set X)) (hN : Odd (Nat.card N)) {x : X} (hx : x ∈ A ⊔ N) {j : ℕ}
+    (hxj : x ^ (2 ^ j) = 1) : ∃ o ∈ N, ∃ a ∈ A, a ^ (2 ^ j) = 1 ∧ x = o * a * o⁻¹ := by
+  set D : Subgroup X := normalizer (N : Set X) with hD
+  have hND : N ≤ D := Subgroup.le_normalizer
+  have hMn : (N.subgroupOf D).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hND).2 le_rfl
+  have hxD : x ∈ D := (sup_le hAN hND) hx
+  have hxAN : (⟨x, hxD⟩ : D) ∈ A.subgroupOf D ⊔ N.subgroupOf D := by
+    rw [← Subgroup.subgroupOf_sup hAN hND]
+    exact hx
+  have hN' : Odd (Nat.card (N.subgroupOf D)) := by
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hND).toEquiv]
+    exact hN
+  obtain ⟨o, ho, a, ha, hak, hxa⟩ :=
+    exists_conj_twoElt_of_mem_sup_odd (A := A.subgroupOf D) (N := N.subgroupOf D) hN' hxAN
+      (j := j) (Subtype.ext hxj)
+  exact ⟨(o : X), Subgroup.mem_subgroupOf.1 ho, (a : X), Subgroup.mem_subgroupOf.1 ha,
+    congrArg Subtype.val hak, congrArg Subtype.val hxa⟩
 
 end CFSG.OddStandard.Solomon75

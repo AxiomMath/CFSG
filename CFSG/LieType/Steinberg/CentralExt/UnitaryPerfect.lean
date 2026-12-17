@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.Model
 public import CFSG.LieType.Steinberg.CentralExt.SUThree
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,16 +17,6 @@ theorem charP_of_card_eq_sq_pow {K : Type*} [Field K] [Finite K] {p f : ℕ} (hp
   have := Fintype.ofFinite K
   have : Fact p.Prime := ⟨hp⟩
   exact charP_of_card_eq_prime_pow (f := f * 2) (by rw [← Nat.card_eq_fintype_card, hK, pow_mul])
-
-theorem odd_card_of_forall_pow_three_eq_one {G : Type*} [Group G] [Finite G]
-    (h : ∀ x : G, x ^ 3 = 1) : Odd (Nat.card G) := by
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have := orderOf_dvd_of_pow_eq_one (h x)
-  rw [hx] at this
-  omega
 
 theorem card_eq_one_of_isPGroup_two_of_dvd_odd {G : Type*} [Group G] [Finite G]
     (hG : IsPGroup 2 G) {m : ℕ} (hm : Odd m) (hdvd : Nat.card G ∣ m) : Nat.card G = 1 := by
@@ -42,7 +33,7 @@ theorem odd_unitary_three_perfect_central_two_kernel_cyclic {p f : ℕ} (hp2 : p
     (hη : Function.Surjective η) (hP : Group.IsPerfect P) (hC : η.ker ≤ Subgroup.center P)
     (C₂ : Sylow 2 η.ker) : Nat.card C₂ = 1 := by
   have := hP
-  obtain ⟨⟨hp, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by decide) hQ
+  obtain ⟨⟨hp, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hQ
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := charP_of_card_eq_sq_pow hp hK
   set φ := equivStatedSU hK 3
@@ -63,7 +54,7 @@ theorem odd_unitary_three_perfect_central_two_kernel_cyclic {p f : ℕ} (hp2 : p
       rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
     obtain ⟨c, hc⟩ : ((φ x : StatedSU 3 (p ^ f) K) : GL (Fin 3) K) ∈ StatedScalars (Fin 3) K :=
       hx'
-    have hdet := det_eq_one_of_mem_statedSU (φ x).2
+    have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (φ x).2
     rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
       Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
     have hc3 : c ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_one]; exact hdet)
@@ -71,7 +62,7 @@ theorem odd_unitary_three_perfect_central_two_kernel_cyclic {p f : ℕ} (hp2 : p
     rw [Subgroup.coe_pow, map_pow, Subgroup.coe_pow, ← hc, ← map_pow, hc3, map_one,
       Subgroup.coe_one, map_one, Subgroup.coe_one]
   exact card_eq_one_of_isPGroup_two_of_dvd_odd C₂.isPGroup
-    (odd_card_of_forall_pow_three_eq_one hker) hdvd
+    (QuasithinUnique.Setup.Family.odd_card_of_pow_three hker) hdvd
 
 theorem isCyclic_scalars_statedSU {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
     [CharP K p] (hK : Nat.card K = (p ^ f) ^ 2) {n : ℕ} (hn : 1 ≤ n) :
@@ -85,7 +76,7 @@ theorem isCyclic_scalars_statedSU {K : Type} [Field K] [Finite K] {p f : ℕ} [F
     intro z
     obtain ⟨c, hc⟩ : ((z : StatedSU n (p ^ f) K) : GL (Fin n) K) ∈ StatedScalars (Fin n) K :=
       z.2
-    have hdet := det_eq_one_of_mem_statedSU (z : StatedSU n (p ^ f) K).2
+    have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (z : StatedSU n (p ^ f) K).2
     have hmem : ((z : StatedSU n (p ^ f) K) : GL (Fin n) K) ∈
         SUid (unitaryInvolution K p f) n := by
       rw [SUid_eq_statedSU hK n]

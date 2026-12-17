@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.ClassicalInvolution.Q3.Q3ZFraFrame
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 

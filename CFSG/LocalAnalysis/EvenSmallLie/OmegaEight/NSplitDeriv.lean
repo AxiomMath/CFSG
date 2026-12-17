@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
 
 public section
 
@@ -114,14 +116,6 @@ theorem indAct_add (ρ : G₀ →* AddMonoid.End E) (α : G₀ →* Equiv.Perm �
   ext ω
   simp [indAct]
 
-theorem endMul_apply (f g : AddMonoid.End E) (x : E) : (f * g) x = f (g x) := rfl
-
-theorem perm_apply_inv' (f : Equiv.Perm Ω) (x : Ω) : f (f⁻¹ x) = x := by
-  rw [Equiv.Perm.inv_def, Equiv.apply_symm_apply]
-
-theorem perm_inv_apply' (f : Equiv.Perm Ω) (x : Ω) : f⁻¹ (f x) = x := by
-  rw [Equiv.Perm.inv_def, Equiv.symm_apply_apply]
-
 theorem indAct_apply (ρ : G₀ →* AddMonoid.End E) (α : G₀ →* Equiv.Perm Ω) (g : G₀)
     (f : Ω → E) (ω : Ω) : indAct ρ α g f ω = ρ g (f (α g⁻¹ ω)) := rfl
 
@@ -140,9 +134,9 @@ theorem exists_indDeriv (π : N →* G₀) (hπ : Function.Surjective π) (ι : 
   choose r hr using hr
   have hstab : ∀ n ω, α (π ((r ω)⁻¹ * n * r (α (π n)⁻¹ ω))) ω₀ = ω₀ := by
     intro n ω
-    have h1 := perm_inv_apply' (α (π (r ω))) ω₀
+    have h1 := pinv_apply_self (α (π (r ω))) ω₀
     rw [hr ω] at h1
-    simp only [map_mul, map_inv, Equiv.Perm.coe_mul, Function.comp_apply, hr, perm_apply_inv', h1]
+    simp only [map_mul, map_inv, Equiv.Perm.coe_mul, Function.comp_apply, hr, perm_apply_inv_self, h1]
   refine ⟨fun n ω => ρ (π (r ω)) (δ ((r ω)⁻¹ * n * r (α (π n)⁻¹ ω))), ?_, ?_⟩
   · intro n m
     ext ω
@@ -157,7 +151,7 @@ theorem exists_indDeriv (π : N →* G₀) (hπ : Function.Surjective π) (ι : 
     congr 1
     have hmul : π (r ω) * π ((r ω)⁻¹ * n * r ω') = π n * π (r ω') := by
       simp only [map_mul, map_inv]; group
-    rw [← endMul_apply, ← map_mul, hmul, map_mul, endMul_apply]
+    rw [← heis_end_mul_apply, ← map_mul, hmul, map_mul, heis_end_mul_apply]
   · intro x
     ext ω
     have h1 : α (π (ι x))⁻¹ ω = ω := by rw [hιπ, inv_one, map_one, Equiv.Perm.one_apply]
@@ -165,7 +159,7 @@ theorem exists_indDeriv (π : N →* G₀) (hπ : Function.Surjective π) (ι : 
     rw [h1]
     have h2 : (r ω)⁻¹ * ι x * r ω = ι (ρ (π (r ω)⁻¹) x) := by
       rw [← hconj]; group
-    rw [h2, hδι, map_inv, ← endMul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [h2, hδι, map_inv, ← heis_end_mul_apply, ← map_mul, mul_inv_cancel, map_one]
     rfl
 
 theorem exists_retraction (π : N →* G₀) (ι : E → N) (hι : ∀ x y, ι (x + y) = ι x * ι y)
@@ -326,7 +320,7 @@ theorem splitting_conj (π : N →* G₀) (ι : E → N) (hι : ∀ x y, ι (x +
   obtain ⟨x, hx⟩ := hcob (d ∘ s) (fun w hw => by
     rw [← deriv_wordProd (fun g => ρ g) d hder hd1 s _ (fun i => rfl) w, hrel w hw, hd1])
   have hext := deriv_ext ρ d (fun g => ρ g x - x) hder (fun g h => by
-      simp only [map_mul, endMul_apply, map_sub]; abel) hs (by rintro _ ⟨i, rfl⟩; exact hx i)
+      simp only [map_mul, CFSG.heis_end_mul_apply, map_sub]; abel) hs (by rintro _ ⟨i, rfl⟩; exact hx i)
   refine ⟨-x, fun g => ?_⟩
   have h1 : σ' g = ι (d g) * σ g := by rw [hd]; group
   have h2 : σ g * ι x * (σ g)⁻¹ = ι (ρ g x) := by rw [hconj, hσ]

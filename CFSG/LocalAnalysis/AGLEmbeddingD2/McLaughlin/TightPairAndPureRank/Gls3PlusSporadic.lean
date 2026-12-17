@@ -28,6 +28,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2J2
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2Ru
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2CoreJ4
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2CoreHe
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -59,7 +62,7 @@ theorem sporGammaOneAt_of_coreSup {s : TauCeti.SporadicName} [Finite (NativeSpor
   intro K _ _ ⟨e⟩ T
   obtain ⟨f⟩ := hbr
   have hp : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨E, -, hEa, hEc⟩ := exists_elem_of_pRank (G := NativeSporadic.Carrier s) (p := 3)
+  obtain ⟨E, -, hEa, hEc⟩ := SectionRank.exists_pRank (G := NativeSporadic.Carrier s) (p := 3)
     (by norm_num) ⊤
   obtain ⟨A₀, hA₀⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) 3 (n := 2)
     (by rw [hEc]; exact pow_dvd_pow 3 hrk)
@@ -75,7 +78,7 @@ theorem sporGammaOneAt_of_coreSup {s : TauCeti.SporadicName} [Finite (NativeSpor
       exact hEa.2 x x.2
   have hAc : Nat.card A = 3 ^ 2 := by
     rw [hA, Subgroup.card_map_of_injective E.subtype_injective, hA₀]
-  obtain ⟨S, hAS⟩ := (isPGroup_of_isElemAbelian hAa).exists_le_sylow
+  obtain ⟨S, hAS⟩ := (IsElemAbelian.isPGroup hAa).exists_le_sylow
   have hcore : GLBCore 3 1 (S : Subgroup (NativeSporadic.Carrier s)) = ⊤ :=
     eq_top_iff.mpr (by
       rw [← h S A hAS hAa hAc]
@@ -89,9 +92,9 @@ set_option linter.unusedSectionVars false
 
 theorem sporGammaOneAt_three (s : TauCeti.SporadicName) (h11 : s ≠ .M11) (hJ1 : s ≠ .J1) :
     SporGammaOneAt s 3 := by
-  have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   have hfin : ∀ t : TauCeti.SporadicName, t ≠ .M → Finite (NativeSporadic.Carrier t) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M
+    Sporadic.Catalog.finite_carrier_of_ne_M
   cases s
   case M11 => exact absurd rfl h11
   case J1 => exact absurd rfl hJ1

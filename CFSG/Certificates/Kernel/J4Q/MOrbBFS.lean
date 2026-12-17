@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.J4.QT2LocX0Native
 public import CFSG.Certificates.Kernel.J4Q.VOrbBFS
 public import CFSG.Certificates.Kernel.J4Q.BfsOrder
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -260,14 +263,6 @@ theorem hinv_insert {pts : Array (Array V2)} {slots : ByteArray} (H : HInv bits 
     · omega
 
 end Probe
-
-theorem encR_inj {X Y : Array V2} (hX : WfA X) (hY : WfA Y) (h : encR X = encR Y) : X = Y := by
-  refine Array.ext (by rw [hX.1, hY.1]) fun i h1 h2 => ?_
-  have hi : i < 112 := by rw [← hX.1]; exact h1
-  have e := rows_of_encR_eq h hi
-  rw [Array.getElem?_eq_getElem h1, Array.getElem?_eq_getElem h2, Option.getD_some,
-    Option.getD_some] at e
-  exact v2N_inj e
 
 section BFS
 

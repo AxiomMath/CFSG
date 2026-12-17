@@ -27,7 +27,7 @@ theorem le_M1_of_normalizes_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4)
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := h.T_le.trans h.normal
   refine le_of_normalizes_aux h.qtke h.sylow hV₁T (l3facts_one_F4 h527 h531 hyp hty hf).le
     ((l3facts_three_F4 h527 hyp hty hf).2.1 A hZA hAV).le
-    (fun a ha b hb => comm_of_isElemAbelian hab ha hb) hZA.le hAV hA ?_ hTY hYA
+    (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hab ha hb) hZA.le hAV hA ?_ hTY hYA
   refine normalizer_le_of_isUniqueM hU1 (fun h0 => hA (le_bot_iff.mp (h0 ▸ hAV)))
     (pCoreOf_isPGroup 2 L) (sup_le ?_ (hTL.trans (normalizer_le_normalizer_pCoreOf 2 L)))
   exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 L)
@@ -49,7 +49,7 @@ theorem le_M2_of_normalizes_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4)
     hyp.hStar.1.1.trans (le_normalizer_oTwoUpper H)
   refine le_of_normalizes_aux h.qtke h.sylow hV₂T (l3facts_one_F4 h527 h531 hyp hty hf).le
     ((l3facts_three_F4 h527 hyp hty hf).2.2 A hZA hAV).le
-    (fun a ha b hb => comm_of_isElemAbelian hab ha hb) hZA.le hAV hA ?_ hTY hYA
+    (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hab ha hb) hZA.le hAV hA ?_ hTY hYA
   refine normalizer_le_of_isUniqueM hU2 (fun h0 => hA (le_bot_iff.mp (h0 ▸ hAV)))
     (pCoreOf_isPGroup 2 _) (sup_le ?_ (hTK.trans (normalizer_le_normalizer_pCoreOf 2 _)))
   exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 _)

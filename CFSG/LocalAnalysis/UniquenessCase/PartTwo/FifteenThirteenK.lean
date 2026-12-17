@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21p
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,22 +22,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s15_Thirteen_subgroupOf_commutator_self {X : Type*} [Group X] (H : Subgroup X) :
-    (⁅H, H⁆).subgroupOf H = ⁅(⊤ : Subgroup ↥H), ⊤⁆ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, ← Subgroup.map_subtype_commutator H, ← _root_.commutator_def,
-    Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := Subtype.ext hyx
-    rwa [hyx'] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-private lemma s15_Thirteen_card_subgroupOf_of_le {A : Type*} [Group A] {E U : Subgroup A}
-    (hU : U ≤ E) : Nat.card ↥(U.subgroupOf E) = Nat.card U := by
-  rw [← Subgroup.card_subtype E (U.subgroupOf E), Subgroup.map_subgroupOf_eq_of_le hU]
 
 private theorem s15_Thirteen_xbar_abstract {A : Type*} [Group A] [Finite A]
     {Mb E : Subgroup A} {ι : Type*} [Fintype ι] [Nonempty ι] (B : ι → Subgroup A)
@@ -157,8 +143,8 @@ private theorem s15_Thirteen_xbar_abstract {A : Type*} [Group A] [Finite A]
       ((Subgroup.zpowers b).subgroupOf E)
     have hsupE : (⁅E, Mb⁆).subgroupOf E ⊔ (Subgroup.zpowers b).subgroupOf E = ⊤ := by
       rw [← Subgroup.subgroupOf_sup hNleE hzle, hE_eq_sup.symm, Subgroup.subgroupOf_self]
-    rw [hsupE, Subgroup.card_top, s15_Thirteen_card_subgroupOf_of_le hNleE,
-      s15_Thirteen_card_subgroupOf_of_le hzle, Nat.card_zpowers] at hcard_sup
+    rw [hsupE, Subgroup.card_top, card_subgroupOf_of_le hNleE,
+      card_subgroupOf_of_le hzle, Nat.card_zpowers] at hcard_sup
     have hb3 : orderOf b = 3 := by
       have hdvd : orderOf b ∣ 3 := by
         rw [← hcard i₀]
@@ -255,12 +241,6 @@ private theorem s15_Thirteen_isElemAbelian_comap {A B : Type*} [Group A] [Group 
     rw [map_pow, map_one]
     exact hK.2 (f x) hx
 
-private theorem s15_Thirteen_k_eq_one_of_three_mem' (D : Data G) (hSg : UC6S846.SigmaStd D)
-    (h1219 : D.sig = D.sig1) (h3 : 3 ∈ D.sig) : D.k = 1 := by
-  have hsp := hSg.sig1_sp 3 (h1219 ▸ h3)
-  unfold Data.k RankThreeUC.kParam
-  rw [ite_eq_left hsp]
-
 theorem s15_Thirteen_exists_xbar (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) (hL : barSub V₀ V hV L ≠ ⊥)
     (hγ : gamma15 D.M V₀ V hV L = 2) [((F11.CTilde D.M V₀ V).subgroupOf D.M).Normal] :
@@ -318,7 +298,7 @@ theorem s15_Thirteen_exists_xbar (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
         exact hWtil_triv m₀ m (fun h => hVne h.symm)
       have hxcent : x ∈ centSub (Wtil m₀) := hYle hxY
       intro w hw
-      rw [mem_fixV_zpowers]
+      rw [ASVolI.ChH.mem_fixV_zpowers]
       exact (mem_centSub.mp hxcent) w hw
     have hfix : ∀ m : D.M, Wtil m ≤ fixV (Subgroup.zpowers x) := by
       intro m
@@ -327,7 +307,7 @@ theorem s15_Thirteen_exists_xbar (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
       · have hle : B m₀ ≤ centSub (Wtil m) := hWtil_triv m m₀ hm
         have hxcent : x ∈ centSub (Wtil m) := hle hxU
         intro w hw
-        rw [mem_fixV_zpowers]
+        rw [ASVolI.ChH.mem_fixV_zpowers]
         exact (mem_centSub.mp hxcent) w hw
     have htop : (⊤ : Subgroup (Vtil V₀ V hV)) ≤ fixV (Subgroup.zpowers x) := by
       rw [← s15_Two_iSup_commSub_eq_top D h1217 h hL]
@@ -335,7 +315,7 @@ theorem s15_Thirteen_exists_xbar (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
     apply MulEquiv.ext
     intro v
     have hv : v ∈ fixV (Subgroup.zpowers x) := htop (Subgroup.mem_top v)
-    rwa [mem_fixV_zpowers] at hv
+    rwa [ASVolI.ChH.mem_fixV_zpowers] at hv
   let B' : ↥(Set.range B) → Subgroup (MulAut (Vtil V₀ V hV)) := fun i => (i : Subgroup _)
   have hEsSup : (⨆ m : D.M, B m) = sSup (Set.range B) := (sSup_range (f := B)).symm
   have hBle' : ∀ i : ↥(Set.range B), B' i ≤ (⨆ m : D.M, B m) := by
@@ -407,7 +387,7 @@ theorem s15_Thirteen_exists_xbar (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
   have hXnorm : Xbar.Normal := hNsub.map Φ.symm.toMonoidHom Φ.symm.surjective
   have hXcard : Nat.card Xbar = 3 ^ n := by
     rw [show Xbar = _ from rfl, Subgroup.card_map_of_injective Φ.symm.injective,
-      s15_Thirteen_card_subgroupOf_of_le hNle, hNcard]
+      card_subgroupOf_of_le hNle, hNcard]
   have hN_el' : IsElemAbelian 3 (N.subgroupOf (Mbar D.M V₀ V hV)) :=
     s15_Thirteen_isElemAbelian_comap hN_el (Mbar D.M V₀ V hV).subtype
       (Subgroup.subtype_injective _)
@@ -427,7 +407,7 @@ theorem s15_Thirteen_exists_xbar (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
         ⁅(⊤ : Subgroup ↥(Mbar D.M V₀ V hV)), (⊤ : Subgroup ↥(Mbar D.M V₀ V hV))⁆ := by
       rw [show Xbar = _ from rfl, Subgroup.map_map]
       have hcomp : Φ.toMonoidHom.comp Φ.symm.toMonoidHom = MonoidHom.id _ := by ext; simp
-      rw [hcomp, Subgroup.map_id, ← s15_Thirteen_subgroupOf_commutator_self (Mbar D.M V₀ V hV)]
+      rw [hcomp, Subgroup.map_id, ← s16e_core_subgroupOf_commutator_self (Mbar D.M V₀ V hV)]
       exact fun z hz => hNc (Subgroup.mem_subgroupOf.mp hz)
     intro x hx
     have hxmap : Φ x ∈ Xbar.map Φ.toMonoidHom := ⟨x, hx, rfl⟩
@@ -477,7 +457,7 @@ theorem s15_Thirteen_k_of_large_s (D : Data G) (hSg : UC6S846.SigmaStd D)
   have h4 : 4 ≤ CFSG.Open.pRank 3 D.M := by
     have h3 : 3 ≤ n / 2 := (Nat.le_div_iff_mul_le (by norm_num : 0 < 2)).2 (by omega)
     exact le_trans (by omega : 4 ≤ n / 2 + 1) (le_trans hkey hle)
-  exact s15_Thirteen_k_eq_one_of_three_mem' D hSg h1219
+  exact s16c13beta_main_k_eq_one D hSg h1219
     (hSg.four_mem 3 Nat.prime_three (by norm_num) h4)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Milestones.ASVolI.A3OddFacts
 public import CFSG.Milestones.ASVolI.A2OddAut
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -18,7 +22,7 @@ variable {K : Type} [Field K] [Finite K]
 theorem burnsideAut_det_eq_one_of_mul_eq_one (hK : Nat.card K = 2) {m : ℕ}
     {M N : Matrix (Fin m) (Fin m) K} (h : M * N = 1) : M.det = 1 := by
   have h1 : M.det * N.det = 1 := by rw [← Matrix.det_mul, h, Matrix.det_one]
-  exact (eq_zero_or_eq_one_of_card_two hK _).resolve_left (left_ne_zero_of_mul_eq_one h1)
+  exact (eq_zero_or_eq_one_of_natCard_two hK _).resolve_left (left_ne_zero_of_mul_eq_one h1)
 
 @[expose] noncomputable def burnsideAut_blkHom (hK : Nat.card K = 2) {n : ℕ}
     (H : Subgroup (SpecialLinearGroup (Fin n) K)) (a m : ℕ) (h : a + m ≤ n)
@@ -170,9 +174,9 @@ theorem burnsideAut_image_three {n m : ℕ} {H : Subgroup (SpecialLinearGroup (F
       infer_instance
     · right
       exact ⟨r, hr, (hBr.of_equiv eB.symm).map f⟩
-  · have h1 := burnsideA315x_subgroupOf_permute (K := S) hBH hperm
+  · have h1 := subgroupOf_permute (K := S) hBH hperm
     rw [inf_eq_left.2 hSH] at h1
-    exact burnsideA315x_map_permute f h1
+    exact GroupTheory.map_permutes_map f h1
 
 theorem burnsideAut_sl_three (hK : Nat.card K = 2) :
     ∀ (n : ℕ), 1 ≤ n → ∀ S B : Subgroup (SpecialLinearGroup (Fin n) K), IsPGroup 2 ↥S →
@@ -181,7 +185,7 @@ theorem burnsideAut_sl_three (hK : Nat.card K = 2) :
       (B : Set (SpecialLinearGroup (Fin n) K)) * (S : Set (SpecialLinearGroup (Fin n) K)) =
         (S : Set (SpecialLinearGroup (Fin n) K)) * (B : Set (SpecialLinearGroup (Fin n) K)) →
       IsPGroup 3 ↥B := by
-  have : CharP K 2 := burnsideA26_charP_two (n := 1) (by rw [hK]; rfl)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro n
@@ -204,7 +208,7 @@ theorem burnsideAut_sl_three (hK : Nat.card K = 2) :
     have hU : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular n K) ⊤ := by
       obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (n := n) hn
       rw [← hP]
-      exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+      exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
     have hSsyl : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤ := by
       refine ⟨le_top, hS, fun h2 => hU.2.2 ?_⟩
       change 2 ∣ (unitriangular n K).relIndex ⊤
@@ -235,7 +239,7 @@ theorem burnsideAut_sl_three (hK : Nat.card K = 2) :
       (upperTriangular_le_unitriangular hK).trans (hUS.trans le_sup_right)
     obtain ⟨hAI, -⟩ := borel_overgroups (B ⊔ S) hBor
     obtain ⟨d, hdI⟩ : (borelOvergroupCuts (B ⊔ S)).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hemp
       apply hne
       rw [hAI, hemp, flagStabilizer_empty]
@@ -322,7 +326,7 @@ theorem burnsideAut_a315_Ln_two {n : ℕ} (hn : 3 ≤ n) (G : Type) [Group G]
     (hL : CFSG.Quasithin.IsPSL n 2 1 ↥L) : False := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hL
   have hK2 : Nat.card K = 2 := by simpa using hK
-  have : CharP K 2 := burnsideA26_charP_two (n := 1) (by rw [hK2]; rfl)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK2]; rfl)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOut : ∀ α : MulAut ↥L, Odd (orderOf α) → ∃ l : ↥L, α = MulAut.conj l := by
     intro α hα

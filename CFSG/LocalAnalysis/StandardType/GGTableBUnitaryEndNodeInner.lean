@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeElt
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagUnitary
 public import CFSG.LocalAnalysis.StandardType.GGStdSubExistDefs
 import CFSG.RankThree.PartOne.S15K.CentralCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,14 +19,6 @@ open CFSG.Assembly Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Co
   CFSG.SectionRank.OddCover CFSG.RankThree.Classical CFSG.RankThree.Classical2
 
 section General
-
-theorem center_eq_bot_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center Q := by rw [h]; exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
 
 theorem ggEndNode_of_pow_eq_one {p r : ℕ} {R : Type} [Group R] {I I' : Set (MulAut R)}
     (h : GGEndNode p r R I') (hI : ∀ φ ∈ I, φ ^ p = 1 → φ ∈ I') : GGEndNode p r R I := by
@@ -83,7 +79,7 @@ include h in
 theorem mem_scalars_of_commute (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) {N : GL (Fin d) K}
     (hN : ∀ g ∈ unitarySU 2 n K d, N * g = g * N) : N ∈ LargeEvenScalars (Fin d) K := by
   classical
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one h.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one h.one_le hpq
   obtain ⟨ζ, hζo, hζq⟩ := exists_orderOf_eq_norm_one h hp hpq
   have hζ2 : ζ ≠ ζ⁻¹ := by
     intro he
@@ -168,7 +164,7 @@ theorem mem_range_conj_of_pow_eq_one (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤
   have hAμ' : ((A : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (A : Matrix (Fin d) (Fin d) K) =
       μ • 1 := by rw [hbar]; exact hAμ
   have hBu : ((B : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (B : Matrix (Fin d) (Fin d) K) = 1 := by
-    rw [hB, TableB.coe_scalar_mul, TableB.transpose_map_smul, Matrix.smul_mul, Matrix.mul_smul,
+    rw [hB, TableB.coe_scalar_mul, adj_smul, Matrix.smul_mul, Matrix.mul_smul,
       hAμ', smul_smul, smul_smul, UnitaryFieldData.bar_apply, ← hl]
     have hinv : ((l⁻¹ : Kˣ) : K) * (l : K) = 1 := Units.inv_mul l
     have h0 : ((l⁻¹ : Kˣ) : K) ^ 2 ^ n * ((l⁻¹ : Kˣ) : K) * (l : K) ^ (2 ^ n + 1) = 1 := by
@@ -249,7 +245,7 @@ theorem mem_range_conj_of_pow_eq_one (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤
           Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
           Fintype.card_fin, ← Units.val_pow_eq_pow_val, inv_pow]
       rw [h1, hsd, inv_mul_cancel, Units.val_one]
-    · rw [hB', TableB.coe_scalar_mul, TableB.transpose_map_smul, Matrix.smul_mul,
+    · rw [hB', TableB.coe_scalar_mul, adj_smul, Matrix.smul_mul,
         Matrix.mul_smul, hBu, smul_smul, UnitaryFieldData.bar_apply]
       have h2 : ((s⁻¹ : Kˣ) : K) ^ 2 ^ n * ((s⁻¹ : Kˣ) : K) = 1 := by
         rw [← pow_succ, ← Units.val_pow_eq_pow_val, inv_pow, hsq, inv_one, Units.val_one]
@@ -277,7 +273,7 @@ theorem center_proj_eq_bot (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
   have e : ↥(CFSG.Assembly.LowTwoRank.StatedSU d (2 ^ n) K) ⧸
       Subgroup.center ↥(CFSG.Assembly.LowTwoRank.StatedSU d (2 ^ n) K) ≃*
         LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)) := e₀
-  have hbot := center_eq_bot_of_simple hnab
+  have hbot := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   rw [eq_bot_iff]
   intro x hx
   have hx' : e.symm x ∈ Subgroup.center (↥(CFSG.Assembly.LowTwoRank.StatedSU d (2 ^ n) K) ⧸

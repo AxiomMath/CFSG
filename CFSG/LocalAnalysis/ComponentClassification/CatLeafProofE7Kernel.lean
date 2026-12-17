@@ -129,7 +129,7 @@ theorem e7_decomp3 : decompCheck e7Certificate e7Splus3 e7Delta3 e7Decomp3 = tru
 theorem simpleUnion_e7_zero :
     simpleUnion (signMaskChar .E7 0) = Set.range e7SimpleRoot := by
   ext β
-  rw [mem_simpleUnion_iff_of_decompCheck e7Certificate_check e7_splus0 e7_delta0 e7_decomp0]
+  rw [mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.e7Certificate_check e7_splus0 e7_delta0 e7_decomp0]
   have h1 : ∀ d ∈ e7Delta0, ∃ k, e7SimpleRoot k = e7Certificate.root d := by decide +kernel
   have h2 : ∀ k, ∃ d ∈ e7Delta0, e7Certificate.root d = e7SimpleRoot k := by decide +kernel
   constructor
@@ -141,7 +141,7 @@ theorem simpleUnion_e7_zero :
 theorem simpleUnion_e7_one :
     simpleUnion (signMaskChar .E7 1) = Set.range e7D6Root ∪ {e7Theta} := by
   ext β
-  rw [mem_simpleUnion_iff_of_decompCheck e7Certificate_check e7_splus1 e7_delta1 e7_decomp1]
+  rw [mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.e7Certificate_check e7_splus1 e7_delta1 e7_decomp1]
   have h1 : ∀ d ∈ e7Delta1, (∃ k, e7D6Root k = e7Certificate.root d) ∨
       e7Certificate.root d = e7Theta := by decide +kernel
   have h2 : ∀ k, ∃ d ∈ e7Delta1, e7Certificate.root d = e7D6Root k := by decide +kernel
@@ -159,7 +159,7 @@ theorem simpleUnion_e7_one :
 theorem simpleUnion_e7_two :
     simpleUnion (signMaskChar .E7 2) = Set.range e7A7Root := by
   ext β
-  rw [mem_simpleUnion_iff_of_decompCheck e7Certificate_check e7_splus2 e7_delta2 e7_decomp2]
+  rw [mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.e7Certificate_check e7_splus2 e7_delta2 e7_decomp2]
   have h1 : ∀ d ∈ e7Delta2, ∃ k, e7A7Root k = e7Certificate.root d := by decide +kernel
   have h2 : ∀ k, ∃ d ∈ e7Delta2, e7Certificate.root d = e7A7Root k := by decide +kernel
   constructor
@@ -171,7 +171,7 @@ theorem simpleUnion_e7_two :
 theorem simpleUnion_e7_three :
     simpleUnion (signMaskChar .E7 3) = Set.range e7E6Root := by
   ext β
-  rw [mem_simpleUnion_iff_of_decompCheck e7Certificate_check e7_splus3 e7_delta3 e7_decomp3]
+  rw [mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.e7Certificate_check e7_splus3 e7_delta3 e7_decomp3]
   have h1 : ∀ d ∈ e7Delta3, ∃ k, e7E6Root k = e7Certificate.root d := by decide +kernel
   have h2 : ∀ k, ∃ d ∈ e7Delta3, e7Certificate.root d = e7E6Root k := by decide +kernel
   constructor

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InPartI2
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -11,38 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ}
 
-omit [Finite G] in
-theorem isElemAbelian_sup_of_commute {A B : Subgroup G} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian 2 (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hAB
-
-omit [Finite G] in
-theorem commutatorElement_mul_central {p₁ p₂ c₁ c₂ : G} (h1 : c₁ * p₂ = p₂ * c₁)
-    (h2 : c₁ * c₂ = c₂ * c₁) (h3 : c₂ * p₁ = p₁ * c₂) :
-    ⁅p₁ * c₁, p₂ * c₂⁆ = ⁅p₁, p₂⁆ := by
-  have e1' : c₁ * (p₂ * c₂) = (p₂ * c₂) * c₁ := by
-    calc c₁ * (p₂ * c₂) = (c₁ * p₂) * c₂ := by group
-      _ = (p₂ * c₁) * c₂ := by rw [h1]
-      _ = p₂ * (c₁ * c₂) := by group
-      _ = p₂ * (c₂ * c₁) := by rw [h2]
-      _ = (p₂ * c₂) * c₁ := by group
-  have e1 : c₁ * (p₂ * c₂) * c₁⁻¹ = p₂ * c₂ := by
-    calc c₁ * (p₂ * c₂) * c₁⁻¹ = ((p₂ * c₂) * c₁) * c₁⁻¹ := by rw [e1']
-      _ = p₂ * c₂ := by group
-  have e2 : c₂ * p₁⁻¹ = p₁⁻¹ * c₂ := by
-    calc c₂ * p₁⁻¹ = p₁⁻¹ * (p₁ * c₂) * p₁⁻¹ := by group
-      _ = p₁⁻¹ * (c₂ * p₁) * p₁⁻¹ := by rw [h3]
-      _ = p₁⁻¹ * c₂ := by group
-  have e2' : c₂ * p₁⁻¹ * c₂⁻¹ = p₁⁻¹ := by
-    calc c₂ * p₁⁻¹ * c₂⁻¹ = (p₁⁻¹ * c₂) * c₂⁻¹ := by rw [e2]
-      _ = p₁⁻¹ := by group
-  simp only [commutatorElement_def]
-  calc p₁ * c₁ * (p₂ * c₂) * (p₁ * c₁)⁻¹ * (p₂ * c₂)⁻¹
-      = p₁ * (c₁ * (p₂ * c₂) * c₁⁻¹) * p₁⁻¹ * (p₂ * c₂)⁻¹ := by group
-    _ = p₁ * (p₂ * c₂) * p₁⁻¹ * (p₂ * c₂)⁻¹ := by rw [e1]
-    _ = p₁ * p₂ * (c₂ * p₁⁻¹ * c₂⁻¹) * p₂⁻¹ := by group
-    _ = p₁ * p₂ * p₁⁻¹ * p₂⁻¹ := by rw [e2']
-
 theorem Lin2Data.commutator_R_le_P (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) :
     ⁅thompsonJ S, thompsonJ S⁆ ≤ S ⊓ L := by
   rw [Subgroup.commutator_le]
@@ -52,7 +23,7 @@ theorem Lin2Data.commutator_R_le_P (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T
   have h1 : c₁ * p₂ = p₂ * c₁ := dat.D₀_comm hc₁ hp₂.2
   have h2 : c₁ * c₂ = c₂ * c₁ := IsElemAbelian.comm dat.D₀_elem hc₁ hc₂
   have h3 : c₂ * p₁ = p₁ * c₂ := dat.D₀_comm hc₂ hp₁.2
-  rw [commutatorElement_mul_central h1 h2 h3, commutatorElement_def]
+  rw [commutator_mul_commuting h1 h2 h3, commutatorElement_def]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hp₁ hp₂)
     (Subgroup.inv_mem _ hp₁)) (Subgroup.inv_mem _ hp₂)
 
@@ -79,7 +50,7 @@ theorem Lin2Cfg.mem_commutator_of_central (h : Lin2Cfg G T M H S L n D)
       rw [← this]
       exact mul_inv_cancel_right z (q : G)
     have h1 := A.toAdd_beta_conj q hzU
-    have e : (⟨(q : G) * z * (q : G)⁻¹, mem_blockU_conj q.2 hzU⟩ : blockU L) = ⟨z, hzU⟩ :=
+    have e : (⟨(q : G) * z * (q : G)⁻¹, H13.conj_mem_blockU_ch6 q.2 hzU⟩ : blockU L) = ⟨z, hzU⟩ :=
       Subtype.ext hcomm
     rw [e, hq, slUpper_mulVec] at h1
     have h2 := congrFun h1 0
@@ -90,13 +61,13 @@ theorem Lin2Cfg.mem_commutator_of_central (h : Lin2Cfg G T M H S L n D)
   have hu'U : (u' : G) ∈ blockU L := u'.2
   have hu'P : (u' : G) ∈ S ⊓ L := dat.U_le_P h u'.2
   have hwU : (q : G) * u' * (q : G)⁻¹ * (u' : G)⁻¹ ∈ blockU L :=
-    Subgroup.mul_mem _ (mem_blockU_conj q.2 hu'U) (Subgroup.inv_mem _ hu'U)
+    Subgroup.mul_mem _ (H13.conj_mem_blockU_ch6 q.2 hu'U) (Subgroup.inv_mem _ hu'U)
   have hzw : z = (q : G) * u' * (q : G)⁻¹ * (u' : G)⁻¹ := by
-    have hb : Multiplicative.toAdd (A.β ⟨(q : G) * u' * (q : G)⁻¹, mem_blockU_conj q.2 hu'U⟩) =
+    have hb : Multiplicative.toAdd (A.β ⟨(q : G) * u' * (q : G)⁻¹, H13.conj_mem_blockU_ch6 q.2 hu'U⟩) =
         (A.α q : Matrix (Fin 2) (Fin 2) F).mulVec (Multiplicative.toAdd (A.β u')) :=
       A.toAdd_beta_conj q hu'U
     have e : (⟨(q : G) * u' * (q : G)⁻¹ * (u' : G)⁻¹, hwU⟩ : blockU L) =
-        ⟨(q : G) * u' * (q : G)⁻¹, mem_blockU_conj q.2 hu'U⟩ * u'⁻¹ := rfl
+        ⟨(q : G) * u' * (q : G)⁻¹, H13.conj_mem_blockU_ch6 q.2 hu'U⟩ * u'⁻¹ := rfl
     have hcalc : Multiplicative.toAdd
         (A.β ⟨(q : G) * u' * (q : G)⁻¹ * (u' : G)⁻¹, hwU⟩) = v := by
       rw [e, map_mul, map_inv, toAdd_mul, toAdd_inv, hb, hq, hu', toAdd_ofAdd, slUpper_mulVec]
@@ -129,7 +100,7 @@ theorem Lin2Data.D₀_eq_bot_of_Z_bot (dat : Lin2Data T M H S L n) (h : Lin2Cfg 
   have hQe : IsElemAbelian 2 (pCoreOf 2 H) := dat.Q_max.2.1
   have hQX : ∀ a ∈ pCoreOf 2 H, ∀ b ∈ conjR (blockD S L) x, a * b = b * a :=
     fun a ha b hb => (hXcent b hb a (dat.Q_le_R h ha)).symm
-  have hE := isElemAbelian_sup_of_commute hQe hXe hQX
+  have hE := S151S8.isElemAbelian_sup_of_comm hQe hXe hQX
   have hES : pCoreOf 2 H ⊔ conjR (blockD S L) x ≤ S := sup_le h.Q_le_S (hXP.trans inf_le_left)
   have hcardle := dat.Q_max.2.2 _ hES hE
   have hXQ : conjR (blockD S L) x ≤ pCoreOf 2 H := by
@@ -138,12 +109,12 @@ theorem Lin2Data.D₀_eq_bot_of_Z_bot (dat : Lin2Data T M H S L n) (h : Lin2Cfg 
     rw [← hEQ]
     exact le_sup_right
   have hUn : blockU L ≤ Subgroup.normalizer (blockD S L : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => dat.D₀_comm ha (blockU_le L hb)
+    le_normalizer_of_elementwise_commute fun a ha b hb => dat.D₀_comm ha (blockU_le L hb)
   have hXU : conjR (blockD S L) x ≤ blockU L := by
     intro z hz
     have hzQ := hXQ hz
     rw [dat.Q_eq] at hzQ
-    obtain ⟨c, hc, u, hu, rfl⟩ := (mem_sup_iff_of_le_normalizer hUn).1 hzQ
+    obtain ⟨c, hc, u, hu, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hUn).1 hzQ
     have hcP : c ∈ S ⊓ L := by
       have h1 : c * u * u⁻¹ ∈ S ⊓ L :=
         Subgroup.mul_mem _ (hXP hz) (Subgroup.inv_mem _ (dat.U_le_P h hu))
@@ -188,7 +159,7 @@ theorem Lin2Data.D₀_eq_Z (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L
 theorem Lin2Data.R_eq_P (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) :
     thompsonJ S = S ⊓ L := by
   rw [dat.R_eq_sup h, dat.D₀_eq_Z h]
-  exact sup_eq_left.2 ((blockZ_le_blockU L).trans (dat.U_le_P h))
+  exact sup_eq_left.2 ((H13.Ch4.G2Ru.blockZ_le_blockU L).trans (dat.U_le_P h))
 
 theorem Lin2Data.R_le_L (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) :
     thompsonJ S ≤ L := by
@@ -198,6 +169,6 @@ theorem Lin2Data.R_le_L (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n 
 theorem Lin2Data.Q_eq_U (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) :
     pCoreOf 2 H = blockU L := by
   rw [dat.Q_eq, dat.D₀_eq_Z h]
-  exact sup_eq_right.2 (blockZ_le_blockU L)
+  exact sup_eq_right.2 (H13.Ch4.G2Ru.blockZ_le_blockU L)
 
 end CFSG.QuasithinUnique.Lin2

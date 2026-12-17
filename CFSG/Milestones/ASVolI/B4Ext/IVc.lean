@@ -308,7 +308,7 @@ theorem burnsideB49x_five_levi (hK : Nat.card K = 2)
   have hquot : CFSG.ASVolI.ChB.QuotIsoSub G U ∨ CFSG.ASVolI.ChB.QuotIsoDual G U := Or.inr hdual
   have hbij := burnsideB49_iota_bijective hV hK hreal hquot
   set Â := burnsideB49x_hatW hV U G hG A with hÂ
-  obtain ⟨w₀, hw₀C, hw₀Z⟩ := IsConcreteLE.not_le_iff_exists.1 hlt
+  obtain ⟨w₀, hw₀C, hw₀Z⟩ := not_le_iff_exists_mem_notMem.1 hlt
   obtain ⟨f, hf0, hfZ⟩ := Submodule.exists_le_ker_of_notMem hw₀Z
   have hf1 : f w₀ = 1 := by
     have key : ∀ t : ZMod 2, t ≠ 0 → t = 1 := by decide

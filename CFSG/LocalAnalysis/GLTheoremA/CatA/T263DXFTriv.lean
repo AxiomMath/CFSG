@@ -77,7 +77,7 @@ theorem twE6CompTriv_holds :
   have hstab := conj_mem_subgroupStabAut_of_mem_normalizer (hCN J hJfix hwfix)
   have hJcomp : IsComponentOf J (CFSG.LocalAnalysis.GLTheoremA.I142.centFix
       (Subgroup.zpowers (MulAut.conj r))) := by
-    rw [CFSG.LocalAnalysis.GLTheoremA.I142C.centFix_zpowers', hfix]
+    rw [I142.centFix_zpowers, hfix]
     exact hJ
   have hJchev : IsChevSimple 2 (↥J ⧸ Subgroup.center ↥J) :=
     CFSG.LocalAnalysis.GLTheoremA.I142M.Three.chevCompTypes_holds _ hs hnc hchev p hp hp2

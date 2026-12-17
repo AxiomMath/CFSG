@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE7Data
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Stab
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -97,12 +98,12 @@ theorem rootCharStabilizer_pairDiagE7_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
       intro j
       have h1 := (hbasis j).1
       have h2 : iform thetaE7 (w • Pi.single j 1) = iform (w⁻¹ • thetaE7) (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ thetaE7 (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ thetaE7 (w • Pi.single j 1), inv_smul_smul]
       rw [hX, iform_sub_left, ← h2, h1, sub_self]
     have hX0 : X = 0 := by
       by_contra hne
       have hpos := iform_self_pos hne
-      rw [iform_eq_sum_single X X] at hpos
+      rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
       simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
       exact lt_irrefl _ hpos
     have : w⁻¹ • thetaE7 = thetaE7 := sub_eq_zero.1 hX0
@@ -111,7 +112,7 @@ theorem rootCharStabilizer_pairDiagE7_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
   have hρ : w⁻¹ • δ = δ ∨ w⁻¹ • δ = -δ := by
     refine twinFree_E7 (IsRoot.smul hδ w⁻¹) hδ fun j => ?_
     have h2 : iform δ (w • Pi.single j 1) = iform (w⁻¹ • δ) (Pi.single j 1) := by
-      rw [← iform_smul_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
+      rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
     rw [iform_sub_left, ← h2]
     exact (hbasis j).2
   have hwδ : w • δ = δ ∨ w • δ = -δ := by
@@ -125,10 +126,10 @@ theorem rootCharStabilizer_pairDiagE7_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
       exact (neg_eq_iff_eq_neg.1 this.symm).symm ▸ rfl
   have hsδ : rootReflection δ • δ = -δ := rootReflection_smul_self hδ
   have hsθ : rootReflection δ • thetaE7 = thetaE7 :=
-    rootReflection_smul_of_iform_eq_zero hδ (by rw [iform_comm]; exact hδθ)
+    LieType.Chevalley.rootReflection_smul_of_iform_eq_zero hδ (by rw [iform_comm]; exact hδθ)
   have hδker : δ ∈ rootCharKernel (pairDiagE7 δ c) := by
     refine ⟨hδ, ?_⟩
-    rw [rootChar_pairDiagE7, iform_self_isRoot_E7 hδ, hδθ]
+    rw [rootChar_pairDiagE7, HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hδ, hδθ]
     simp
   rcases hwδ with h | h
   · exact mem_kernelReflectionGroup_of_fixes_E7 h hwθ

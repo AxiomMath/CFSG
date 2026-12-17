@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.U4ParRecog
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherMaximalParabolics
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsDSSz
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,13 +19,6 @@ open scoped commutatorElement
 section Glue
 
 variable {G : Type} [Group G]
-
-theorem normal_of_commutator_le {H : Subgroup G} (hH : commutator G ≤ H) : H.Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  have h1 : g * x * g⁻¹ * x⁻¹ ∈ H :=
-    hH (Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top x))
-  have h2 := H.mul_mem h1 hx
-  simpa using h2
 
 theorem commutator_le_subgroupOf {X H : Subgroup G} (hXH : ⁅X, X⁆ ≤ H) :
     commutator ↥X ≤ H.subgroupOf X := by
@@ -137,7 +132,7 @@ theorem isSolvable_parP_one (h : UnitaryFieldData 2 1 K) : Group.IsSolvable ↥(
     Group.isSolvable_of_ker_le_range (rhoF h).ker.subtype (rhoF h)
       (by rw [Subgroup.range_subtype])
   have hle := commutator_le_subgroupOf (commutator_parP_le h)
-  have : ((parH h).subgroupOf (parP h)).Normal := normal_of_commutator_le hle
+  have : ((parH h).subgroupOf (parP h)).Normal := ABGTheoremB.cr23_normal_of_commutator_le hle
   have hHs : Group.IsSolvable ↥((parH h).subgroupOf (parP h)) :=
     Group.isSolvable_of_surjective
       (f := (Subgroup.subgroupOfEquivOfLe (parH_le_parP h)).symm.toMonoidHom)
@@ -174,7 +169,7 @@ theorem not_isSolvable_parP2 : ¬ Group.IsSolvable ↥(parP2 h) := by
   have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) :=
     Group.isSolvable_of_isSolvable_injective hf
   have := isSimpleGroup_sl2_of_charTwo K (four_le_card h)
-  obtain ⟨A, B, hAB⟩ := exists_sl2_ne_comm K
+  obtain ⟨A, B, hAB⟩ := sl2_noncomm K
   exact hAB (IsSimpleGroup.comm_iff_isSolvable.mpr inferInstance A B)
 
 end Model
@@ -322,16 +317,12 @@ theorem nsSecThree_of_isYAmalgamPair [Finite Y]
 
 end Members
 
-theorem isYAmalgamPair_swap {Y : Type} [Group Y] {T M₁ M₂ : Subgroup Y}
-    (h : IsYAmalgamPair T M₁ M₂) : IsYAmalgamPair T M₂ M₁ :=
-  ⟨h.1, h.2.1.symm, fun M => (h.2.2 M).trans or_comm⟩
-
 theorem u4ExtTwoVertexFact_holds : U4ExtTwoVertexFact := by
   intro f α _ hα
   obtain ⟨Y, _, Ŷ, _, ι, hY, hι, hidx, T, M₁, M₂, hpair, ⟨e⟩⟩ := hα
   obtain ⟨hfin, K, _, h, ψ, hψ, hidx'⟩ :=
     U4Par.exists_embedding (Y := Ŷ) (Or.inr ⟨Y, inferInstance, ι, hY, hι, hidx⟩)
-  exact ⟨(nsSecThree_of_isYAmalgamPair h ψ hψ hidx' (isYAmalgamPair_swap hpair)).of_mulEquiv e.φ1,
+  exact ⟨(nsSecThree_of_isYAmalgamPair h ψ hψ hidx' (F431.yamPair_symm hpair)).of_mulEquiv e.φ1,
     (nsSecThree_of_isYAmalgamPair h ψ hψ hidx' hpair).of_mulEquiv e.φ2⟩
 
 theorem exists_isSolvable_of_isYAmalgamPair {Y : Type} [Group Y]
@@ -351,7 +342,7 @@ theorem exists_isSolvable_of_isYAmalgamPair {Y : Type} [Group Y]
     have h1 : Group.IsSolvable ↥(ψ'.range.subgroupOf M) :=
       Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
     have hle := commutator_le_subgroupOf_of_index hidx M
-    have : (ψ'.range.subgroupOf M).Normal := normal_of_commutator_le hle
+    have : (ψ'.range.subgroupOf M).Normal := ABGTheoremB.cr23_normal_of_commutator_le hle
     have h2 : Group.IsSolvable (↥M ⧸ ψ'.range.subgroupOf M) := by
       refine Group.isSolvable_of_comm fun a b => ?_
       induction a using QuotientGroup.induction_on with
@@ -369,7 +360,7 @@ theorem exists_isSolvable_of_isYAmalgamPair {Y : Type} [Group Y]
       (QuotientGroup.mk' (ψ'.range.subgroupOf M))
       (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
   obtain ⟨i₂, hM₂, hM₂Y⟩ := inf_eq_of_adapted h ψ' hψ' hidx hpair hU
-  obtain ⟨i₁, hM₁, hM₁Y⟩ := inf_eq_of_adapted h ψ' hψ' hidx (isYAmalgamPair_swap hpair) hU
+  obtain ⟨i₁, hM₁, hM₁Y⟩ := inf_eq_of_adapted h ψ' hψ' hidx (F431.yamPair_symm hpair) hU
   have hne : i₁ ≠ i₂ := by
     rintro rfl
     exact hpair.2.1 (hM₁.trans hM₂.symm)

@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2TorusInvolutionDe
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerInvolutionFusion
 public import CFSG.Dihedral.GorensteinWalter.PSL2OddCentralizerNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2Subgroups
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -93,7 +94,7 @@ theorem pgl2_inner_involution_data614 (hK : IsOddPrimePower (Nat.card F))
         omega
   obtain ⟨U, s, w, hUc, hsU, hss, hs1, hwU, hww, hwinv, hC, hUJ, hsJ⟩ := hdata
   have hsI : BenderSuzuki.PFAppendixIII.IsInvolution s := ⟨hs1, by rw [pow_two]; exact hss⟩
-  obtain ⟨g, -, hg⟩ := pgl2_inner_involutions_conjugate hK hcard hsJ hsI (hJ ▸ hzJ) hz
+  obtain ⟨g, -, hg⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard hsJ hsI (hJ ▸ hzJ) hz
   set c := (MulAut.conj g).toMonoidHom with hc
   have hrange : (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range.Normal :=
     Subgroup.normal_of_index_eq_two (pgl2_psl2Range_index_eq_two F hK)

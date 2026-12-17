@@ -61,7 +61,7 @@ theorem qrc_unitary_pair
     (hSP ▸ SP.isPGroup) (hSP ▸ SP.not_dvd_index)
   rw [normalizer_root_eq J hn hcard hfixed hJ] at hθN
   have hco : IsCoatom (normalizer ((U₁ : Subgroup K) : Set K)) := by
-    rw [← map_symm_eq_of_map_eq θ hθN]
+    rw [← QuasiDihedralFusion.map_symm_eq_of_map_eq θ hθN]
     exact (OrderIso.isCoatom_iff θ.symm.mapSubgroup _).2 (isCoatom_stabilizer J hn hcard hfixed hJ)
   obtain ⟨hBK, hBN⟩ := borel_eq_of_isCoatom hU₁ U₁.isPGroup U₁.not_dvd_index hco hKS hSB hBtop
     hBmax

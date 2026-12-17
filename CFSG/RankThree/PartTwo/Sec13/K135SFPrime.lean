@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
 import CFSG.RankThree.PartTwo.Sec4.Census.Transfer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,16 +29,6 @@ theorem commutator_le_of_centralizes {M : Type*} [Group M] (N₀ X K R : Subgrou
   rw [← Subgroup.map_commutator, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h2
   exact h2
 
-theorem center_eq_bot_of_simple {S : Type*} [Group S] (hS : IsSimpleGroup S)
-    (hn : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    apply hab
-    have : b ∈ Subgroup.center S := h ▸ Subgroup.mem_top b
-    exact ((Subgroup.mem_center_iff.mp this) a)
-
 theorem sectionFourHyp_of_perfect_cover (hLP : Item4_1LargePrime) (hTC : Item4_1ThreeCover)
     {M : Type} [Group M] [Finite M] (hM : SectionFourHyp M)
     (R N₀ : Subgroup M) [N₀.Normal] (hN₀ : ¬ 3 ∣ Nat.card N₀)
@@ -53,7 +44,7 @@ theorem sectionFourHyp_of_perfect_cover (hLP : Item4_1LargePrime) (hTC : Item4_1
     intro s
     obtain ⟨x, rfl⟩ := hπ s
     exact ⟨(x : X ⧸ N'), rfl⟩
-  have hcenS : Subgroup.center S = ⊥ := center_eq_bot_of_simple hS hSn
+  have hcenS : Subgroup.center S = ⊥ := sd_center_eq_bot_of_simple hS hSn
   have hcen : Subgroup.center (X ⧸ N') = π'.ker := by
     apply le_antisymm
     · intro z hz

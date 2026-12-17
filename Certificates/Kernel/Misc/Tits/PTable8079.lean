@@ -320,7 +320,7 @@ theorem pGenArrs_get {k : ℕ} (hk : k < 4) : Rep 1755 pGenArrs[k]! (genP k) := 
 omit hπ in
 theorem pGenInv_get {k : ℕ} (hk : k < 4) : pGenInvArrs[k]! = invCand 1755 pGenArrs[k]! := by
   have hs' : pGenArrs.size = 4 := by rw [pGenArrs, Array.size_push, gens_size]
-  rw [pGenInvArrs, getElem!_map_of_lt (by rw [hs']; exact hk)]
+  rw [pGenInvArrs, KernelOm2.get_map (by rw [hs']; exact hk)]
 
 theorem hGen_normP {k : ℕ} (hk : k < 3) {x : Equiv.Perm (Fin 1755)} (hx : x ∈ Psub hπ) :
     hGen k * x * (hGen k)⁻¹ ∈ Psub hπ := by
@@ -380,7 +380,7 @@ theorem mulTP {i j : ℕ} (hi : i < 1024) (hj : j < 1024) :
   exact ⟨hk, ek⟩
 
 theorem invTP {i : ℕ} (hi : i < 1024) : pInvT[i]! < 1024 ∧ elP pInvT[i]! = (elP i)⁻¹ := by
-  obtain ⟨k, hk, ek, ik⟩ := pIdx_of hπ (rep_invCandJ (elP_rep hi)) (inv_mem (elP_mem hπ hi))
+  obtain ⟨k, hk, ek, ik⟩ := pIdx_of hπ (CFSG.KS.Raw.rep_invCand (elP_rep hi)) (inv_mem (elP_mem hπ hi))
   have e : pInvT[i]! = k := by
     rw [pInvT, getElem!_ofFn_of_lt _ hi]
     exact ik
@@ -400,7 +400,7 @@ theorem zTP : pZI < 1024 ∧ elP pZI = titsZ := by
   exact ⟨hk, ek⟩
 
 theorem ccTP {i : ℕ} (hi : i < 1024) : pCcT[i]! < 1024 ∧ elP pCcT[i]! = cc * elP i * cc⁻¹ := by
-  have r := rep_compA (rep_compA cFacts.2.2.1 (elP_rep hi)) (rep_invCandJ cFacts.2.2.1)
+  have r := rep_compA (rep_compA cFacts.2.2.1 (elP_rep hi)) (CFSG.KS.Raw.rep_invCand cFacts.2.2.1)
   obtain ⟨k, hk, ek, ik⟩ := pIdx_of hπ r (cc_normP hπ (elP_mem hπ hi))
   have e : pCcT[i]! = k := by
     rw [pCcT, getElem!_ofFn_of_lt _ hi]
@@ -411,7 +411,7 @@ theorem ccTP {i : ℕ} (hi : i < 1024) : pCcT[i]! < 1024 ∧ elP pCcT[i]! = cc *
 theorem cjTP {k i : ℕ} (hk : k < 4) (hi : i < 1024) :
     (pCjT[k]!)[i]! < 1024 ∧ elP (pCjT[k]!)[i]! = genP k * elP i * (genP k)⁻¹ := by
   have ha := pGenArrs_get hk
-  have r := rep_compA (rep_compA ha (elP_rep hi)) (rep_invCandJ ha)
+  have r := rep_compA (rep_compA ha (elP_rep hi)) (CFSG.KS.Raw.rep_invCand ha)
   obtain ⟨m, hm, em, im⟩ := pIdx_of hπ r (genP_norm hπ hk (elP_mem hπ hi))
   have e : (pCjT[k]!)[i]! = m := by
     rw [pCjT, getElem!_ofFn_of_lt _ hk, getElem!_ofFn_of_lt _ hi]
@@ -438,7 +438,7 @@ theorem pinv_ok : (allLt 1024 fun i => decide (pInvT[i]! < 1024) &&
   have ri := elP_rep hi
   obtain ⟨hk, ek⟩ := invTP hπ hi
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨⟨hk, isInvA_invCand ri⟩, (eqA_iff (rep_invCandJ ri) (elP_rep hk)).2 ek.symm⟩
+  exact ⟨⟨hk, KC.Misc.RuInv.P.isInvA_invCand ri⟩, (eqA_iff (CFSG.KS.Raw.rep_invCand ri) (elP_rep hk)).2 ek.symm⟩
 
 theorem pone_ok : pOneI < 1024 ∧ eqA 1755 pPel[pOneI]! (idA 1755) = true :=
   ⟨(oneTP hπ).1, (eqA_iff (elP_rep (oneTP hπ).1) rep_idA).2 (oneTP hπ).2⟩
@@ -462,7 +462,7 @@ omit hπ in
 theorem pgenInv_ok : (allLt 4 fun k => isInvA 1755 pGenArrs[k]! pGenInvArrs[k]!) = true :=
   allLt_iff.2 fun k hk => by
     rw [pGenInv_get hk]
-    exact isInvA_invCand (pGenArrs_get hk)
+    exact KC.Misc.RuInv.P.isInvA_invCand (pGenArrs_get hk)
 
 theorem pcj_ok : (allLt 4 fun k => allLt 1024 fun i => decide ((pCjT[k]!)[i]! < 1024) &&
     eqA 1755 (compA 1755 (compA 1755 pGenArrs[k]! pPel[i]!) pGenInvArrs[k]!)
@@ -472,7 +472,7 @@ theorem pcj_ok : (allLt 4 fun k => allLt 1024 fun i => decide ((pCjT[k]!)[i]! < 
   have ha := pGenArrs_get hk
   rw [pGenInv_get hk]
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨hm, (eqA_iff (rep_compA (rep_compA ha (elP_rep hi)) (rep_invCandJ ha)) (elP_rep hm)).2
+  exact ⟨hm, (eqA_iff (rep_compA (rep_compA ha (elP_rep hi)) (CFSG.KS.Raw.rep_invCand ha)) (elP_rep hm)).2
     em.symm⟩
 
 theorem pcc_ok : (allLt 1024 fun i => decide (pCcT[i]! < 1024) &&
@@ -480,7 +480,7 @@ theorem pcc_ok : (allLt 1024 fun i => decide (pCcT[i]! < 1024) &&
   refine allLt_iff.2 fun i hi => ?_
   obtain ⟨hm, em⟩ := ccTP hπ hi
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨hm, (eqA_iff (rep_compA (rep_compA cFacts.2.2.1 (elP_rep hi)) (rep_invCandJ cFacts.2.2.1))
+  exact ⟨hm, (eqA_iff (rep_compA (rep_compA cFacts.2.2.1 (elP_rep hi)) (CFSG.KS.Raw.rep_invCand cFacts.2.2.1))
     (elP_rep hm)).2 em.symm⟩
 
 theorem ptable_facts :

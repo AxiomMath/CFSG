@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt75.A2Main
 public import CFSG.Goldschmidt75.A2M2
 public import CFSG.Goldschmidt75.A2Quot
 public import CFSG.Goldschmidt75.B1Steps
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -43,7 +44,7 @@ theorem commutator_le_of_pCore_ne_bot
   set M := normalClosure ((S₁ ⊓ S₂ : Subgroup G) : Set G) with hM
   have : M.Normal := normalClosure_normal
   set Z := (CFSG.Open.pCore 2 M).map M.subtype with hZdef
-  have : Z.Normal := normal_pCore_map
+  have : Z.Normal := RankThree.GF2n.Tim79a.map_pCore_two_normal
   have hZA : Z ≤ S₁ ⊓ S₂ := pCore_map_le hcore
   have hZne : Z ≠ ⊥ := fun h => hZ ((map_eq_bot_iff_of_injective _ M.subtype_injective).mp h)
   obtain ⟨hAT, -, -, hS₁C, -⟩ := inf_facts T h₁ hS₁ hS₂ hcomm
@@ -77,7 +78,7 @@ theorem commutator_le_of_pCore_ne_bot
     have := mul_mem (inv_mem (hMC hm)) (hXC hx)
     rwa [inv_mul_cancel_left] at this
   have hyZ := hQ (mem_inf.mpr ⟨hy, hyC⟩)
-  exact mem_sup_left (mul_mem hm (map_subtype_le _ hyZ))
+  exact Subgroup.mem_sup_left (mul_mem hm (map_subtype_le _ hyZ))
 
 theorem commutator_le_of_pCore_eq_bot
     (hIH : ∀ (H : Type) [Group H] [Finite H], Nat.card H < Nat.card G → A2For H)
@@ -121,7 +122,7 @@ theorem commutator_le_of_pCore_eq_bot
     rintro _ ⟨⟨s₁, hs₁, rfl⟩, ⟨s₂, hs₂, hs₂₁⟩⟩
     rw [hq, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hs₂₁
     have hs₁mem : s₁ ∈ (S₁ ⊔ KG) ⊓ (S₂ ⊔ KG) := by
-      refine mem_inf.mpr ⟨mem_sup_left hs₁, ?_⟩
+      refine mem_inf.mpr ⟨Subgroup.mem_sup_left hs₁, ?_⟩
       have := mul_mem_sup hs₂ hs₂₁
       simpa using this
     have h := hc.inf_sup_le hs₁mem
@@ -177,6 +178,6 @@ theorem commutator_le_of_pCore_eq_bot
   have hc1 : c ∈ centralizer (KG : Set G) ⊓ Y := mem_inf.mpr ⟨hc', hcY⟩
   rw [hQ, mem_bot] at hc1
   rw [hc1, mul_one]
-  exact mem_sup_left (mul_mem hm (map_subtype_le K hk))
+  exact Subgroup.mem_sup_left (mul_mem hm (map_subtype_le K hk))
 
 end CFSG.Goldschmidt75

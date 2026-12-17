@@ -3,6 +3,10 @@ module
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Units.Hom
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -66,14 +70,6 @@ private theorem inr_mem_normalizer_map {A : Type} [Group A] {P : Subgroup A} {g 
     inr g ∈ normalizer ((P.map inr : Subgroup (X × A)) : Set (X × A)) :=
   le_normalizer_map (H := P) inr (mem_map_of_mem inr h)
 
-private theorem isElemAbelian_two {G : Type*} [Group G] {E : Subgroup G}
-    (h : ∀ x ∈ E, x ^ 2 = 1) : IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, h⟩
-  have hinv : ∀ y ∈ E, y⁻¹ = y := fun y hy =>
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact h y hy)
-  change (a : G) * b = b * a
-  rw [← hinv _ (mul_mem a.2 b.2), mul_inv_rev, hinv _ a.2, hinv _ b.2]
-
 private def Concl {C : Type} [Group C] (x z : C) (K : Subgroup C) : Prop :=
   ∃ U : Subgroup C, IsElemAbelian 2 U ∧ Nat.card U = 4 ∧
     zpowers x ⊔ zpowers z ≤ normalizer (U : Set C) ∧ ¬ U ≤ K ∧
@@ -93,7 +89,7 @@ private theorem core_one {x z : X × GL32} {K V : Subgroup (X × GL32)}
     (hNV : normalizer (V : Set (X × GL32)) ≤ K) (hK : K ≠ ⊤) : Concl x z K := by
   have hx2 : x.2 = 1 := by
     have := snd_mem_center hx
-    rwa [center_GL32, mem_bot] at this
+    rwa [KFactProofs.Campbell.lie2_center_GL32, mem_bot] at this
   have hX : ∀ c : X, ((c, 1) : X × GL32) ∈ zpowers x := fun c => by
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 (X_mem_zpowers (fun h => hx1 (Prod.ext h hx2)) c)
     exact mem_zpowers_iff.2 ⟨k, Prod.ext (by simpa using hk) (by simp [hx2])⟩
@@ -118,7 +114,7 @@ private theorem core_one {x z : X × GL32} {K V : Subgroup (X × GL32)}
         Prod.ext (by simp only [Prod.fst_mul]; exact (inv_mul_cancel_right _ _).symm)
           (by simp [hk])
       rw [hpk]
-      exact mul_mem (mem_sup_left (hX _)) (mem_sup_right (zpow_mem (mem_zpowers z) k))
+      exact mul_mem (Subgroup.mem_sup_left (hX _)) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers z) k))
   have htl : tL * z.2 * tL⁻¹ = z.2⁻¹ := by
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hzl
     rw [← hk, ← MulAut.conj_apply, map_zpow, MulAut.conj_apply, tL_conj_l₀, inv_zpow]
@@ -152,7 +148,7 @@ private theorem core_one {x z : X × GL32} {K V : Subgroup (X × GL32)}
       l₀ ∈ normalizer ((S.comap inr : Subgroup GL32) : Set GL32) := fun S hSB => by
     have h : inr z.2 ∈ normalizer (S : Set (X × GL32)) := by
       rw [← hzinr]
-      exact hSB (mem_sup_right (mem_zpowers z))
+      exact hSB (Subgroup.mem_sup_right (mem_zpowers z))
     exact zpowers_le.2 (mem_normalizer_comap_inr h) hl₀
   obtain ⟨P, rfl⟩ : ∃ P : Subgroup GL32, V = P.map inr :=
     ⟨V.comap inr, (map_comap_eq_self fun v hv =>
@@ -165,7 +161,7 @@ private theorem core_one {x z : X × GL32} {K V : Subgroup (X × GL32)}
     rwa [comap_map_eq_self_of_injective inr_injective] at h
   obtain ⟨Q, hQ⟩ := exists_pair hPsq hP4 hlP
   have hzQ : z.2 ∈ normalizer (Q : Set GL32) := zpowers_le.2 hQ.l₀_mem hzl
-  refine ⟨Q.map inr, isElemAbelian_two ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨Q.map inr, EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨g, hg, rfl⟩
     rw [← map_pow, hQ.sq g hg, map_one]
   · rw [card_map_of_injective inr_injective, hQ.card]
@@ -176,7 +172,7 @@ private theorem core_one {x z : X × GL32} {K V : Subgroup (X × GL32)}
     have hKP : normalizer (P : Set GL32) ≤ K.comap inr := fun g hg =>
       hNV (inr_mem_normalizer_map hg)
     have hKtop : K.comap inr ≠ ⊤ := fun htop => hK (eq_top_iff.2 fun p _ => by
-      have h1 : ((p.1, 1) : X × GL32) ∈ K := hNV (hVB (mem_sup_left (hX p.1)))
+      have h1 : ((p.1, 1) : X × GL32) ∈ K := hNV (hVB (Subgroup.mem_sup_left (hX p.1)))
       have h2 : inr p.2 ∈ K := (htop ▸ mem_top p.2 : p.2 ∈ K.comap inr)
       have hp : ((p.1, 1) : X × GL32) * inr p.2 = p := Prod.ext (mul_one _) (one_mul _)
       exact hp ▸ mul_mem h1 h2)
@@ -237,7 +233,7 @@ private theorem core_two {x z : X × MulAut GL32} {K V : Subgroup (X × MulAut G
     have heq : zpowers l = zpowers l₀ := eq_of_le_of_card_ge (zpowers_le.2 hl)
       (by rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_l₀, orderOf_eq_prime hl3 hl1])
     exact heq ▸ mem_zpowers l₀
-  have hzV : z ∈ normalizer (V : Set (X × MulAut GL32)) := hVB (mem_sup_right (mem_zpowers z))
+  have hzV : z ∈ normalizer (V : Set (X × MulAut GL32)) := hVB (Subgroup.mem_sup_right (mem_zpowers z))
   have hJ2 : (Inn.comap (MonoidHom.snd X (MulAut GL32))).index = 2 := by
     rw [index_comap_of_surjective _ fun a => ⟨(1, a), rfl⟩]
     exact index_Inn
@@ -324,7 +320,7 @@ private theorem core_two {x z : X × MulAut GL32} {K V : Subgroup (X × MulAut G
       zpowers (((1 : X), τ) * z * ((1 : X), τ)⁻¹) = _
     rw [hnx, hnz]
   have hBK : ∀ c : X, ((c, 1) : X × MulAut GL32) ∈ K := fun c =>
-    hNK (le_normalizer (mem_sup_left (hX c)))
+    hNK (le_normalizer (Subgroup.mem_sup_left (hX c)))
   have hKP : normalizer (P : Set GL32) ≤ K.comap ι := fun g hg =>
     hNV (le_normalizer_map (H := P) ι (mem_map_of_mem ι hg))
   have hKtop : K.comap ι ≠ ⊤ := fun htop => hK (eq_top_iff.2 fun p _ => by
@@ -362,29 +358,11 @@ private theorem map_B (φ : C ≃* D) (x z : C) :
     (zpowers x ⊔ zpowers z).map φ.toMonoidHom = zpowers (φ x) ⊔ zpowers (φ z) := by
   rw [Subgroup.map_sup, map_zpowers_equiv, map_zpowers_equiv]
 
-private theorem map_le_normalizer (φ : C ≃* D) {H V : Subgroup C}
-    (h : H ≤ normalizer (V : Set C)) :
-    H.map φ.toMonoidHom ≤ normalizer ((V.map φ.toMonoidHom : Subgroup D) : Set D) := by
-  rw [← map_equiv_normalizer_eq]
-  exact map_mono h
-
 private theorem map_normalizer_le (φ : C ≃* D) {V K : Subgroup C}
     (h : normalizer (V : Set C) ≤ K) :
     normalizer ((V.map φ.toMonoidHom : Subgroup D) : Set D) ≤ K.map φ.toMonoidHom := by
   rw [← map_equiv_normalizer_eq]
   exact map_mono h
-
-private theorem map_mem_center (φ : C ≃* D) {x : C} (hx : x ∈ center C) : φ x ∈ center D :=
-  mem_center_iff.2 fun g => by
-    obtain ⟨g', rfl⟩ := φ.surjective g
-    rw [← map_mul, ← map_mul, mem_center_iff.1 hx g']
-
-private theorem map_ne_one (φ : C ≃* D) {x : C} (hx : x ≠ 1) : φ x ≠ 1 :=
-  fun h => hx (φ.injective (h.trans (map_one φ).symm))
-
-private theorem map_ne_top (φ : C ≃* D) {K : Subgroup C} (h : K ≠ ⊤) :
-    K.map φ.toMonoidHom ≠ ⊤ :=
-  fun h' => h (map_injective φ.injective (h'.trans (map_top_of_surjective _ φ.surjective).symm))
 
 private theorem map_sq (φ : C ≃* D) {V : Subgroup C} (h : ∀ v ∈ V, v ^ 2 = 1) :
     ∀ v ∈ V.map φ.toMonoidHom, v ^ 2 = 1 := by
@@ -403,10 +381,10 @@ private theorem concl_of_map (φ : C ≃* D) {x z : C} {K : Subgroup C}
       zpowers (φ x) ⊔ zpowers (φ z) ≤ normalizer ((S.map φ.toMonoidHom : Subgroup D) : Set D) :=
     fun S hS => by
       rw [← map_B]
-      exact map_le_normalizer φ hS
+      exact GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinGlue.map_le_normalizer φ hS
   have hUU : (U.comap φ.toMonoidHom).map φ.toMonoidHom = U :=
     map_comap_eq_self_of_surjective φ.surjective U
-  refine ⟨U.comap φ.toMonoidHom, isElemAbelian_two fun u hu => φ.injective ?_, ?_, ?_, ?_, ?_, ?_,
+  refine ⟨U.comap φ.toMonoidHom, EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian fun u hu => φ.injective ?_, ?_, ?_, ?_, ?_, ?_,
     φ.symm t, ?_, ?_⟩
   · rw [map_pow, map_one]
     exact hU2.2 _ hu
@@ -464,15 +442,15 @@ theorem l32_inspection_of_prod {C : Type} [Group C] [Finite C]
   obtain ⟨g, hg⟩ := exists_conj_mem_zpowers h3
   let φ : C ≃* X × GL32 := φ₀.trans (MulAut.conj ((1 : X), g))
   have hφz : (φ z).2 ∈ zpowers l₀ := hg
-  refine concl_of_map φ (core_one (map_mem_center φ hx) (map_ne_one φ hx1)
+  refine concl_of_map φ (core_one (a2l_mem_center_of_equiv φ hx) (mulEquiv_map_ne_one φ hx1)
     (by rw [← map_pow, hz3, map_one]) (map_not_mem_zpowers φ hzx) hφz ?_ (map_sq φ hV.2)
     ((card_map_of_injective (f := φ.toMonoidHom) φ.injective).trans hV4) ?_
-    (map_normalizer_le φ hNV) (map_ne_top φ hK))
+    (map_normalizer_le φ hNV) (map_ne_top_equiv φ hK))
   · rw [← map_B φ x z, ← map_zpowers_equiv φ z, ← map_equiv_normalizer_eq,
       ← map_equiv_normalizer_eq]
     exact map_mono hNz
   · rw [← map_B φ x z]
-    exact map_le_normalizer φ hVB
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinGlue.map_le_normalizer φ hVB
 
 set_option linter.unusedVariables false in
 open L32Insp CFSG.QuasithinUnique.Setup.Family in
@@ -505,12 +483,12 @@ theorem false_of_l32_aut_prod {C : Type} [Group C] [Finite C]
       rw [← hl, ← map_inv, ← map_mul, ← map_mul]
     rw [h]
     exact mem_map_of_mem _ hg
-  refine core_two (map_mem_center φ hx) (map_ne_one φ hx1) (map_not_mem_zpowers φ hzx) hφz ?_
+  refine core_two (a2l_mem_center_of_equiv φ hx) (mulEquiv_map_ne_one φ hx1) (map_not_mem_zpowers φ hzx) hφz ?_
     (map_sq φ hV.2) ((card_map_of_injective (f := φ.toMonoidHom) φ.injective).trans hV4) ?_
-    (map_normalizer_le φ hNV) (map_ne_top φ hK)
+    (map_normalizer_le φ hNV) (map_ne_top_equiv φ hK)
   · rw [← map_B φ x z]
     exact map_normalizer_le φ hNK
   · rw [← map_B φ x z]
-    exact map_le_normalizer φ hVB
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinGlue.map_le_normalizer φ hVB
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

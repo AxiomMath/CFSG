@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Dihedral
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -242,20 +243,6 @@ theorem rk_commSub_isDirectSum {g : MulAut V} {W U₁ U₂ : Subgroup V} (hd : I
       rk (commSub U₁ (Subgroup.zpowers g)) + rk (commSub U₂ (Subgroup.zpowers g)) :=
   rk_eq_add_of_isDirectSum (commSub_isDirectSum hd h₁ h₂)
 
-theorem rk_fixV_pos_of_isPGroup_two (hV : ∀ v : V, v ^ 2 = 1) {E : Subgroup (MulAut V)}
-    (hE : IsPGroup 2 E) (hrk : 0 < rk V) : 0 < rk (fixV E) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := card_modEq_card_fixV hE
-  rw [card_eq_two_pow_rk hV, card_eq_two_pow hV] at hmod
-  by_contra h0
-  have h0' : rk (fixV E) = 0 := by omega
-  rw [h0'] at hmod
-  have h1 : 2 ^ rk V ≡ 1 [MOD 2] := by simpa using hmod
-  have h2 : 2 ∣ 2 ^ rk V := dvd_pow_self 2 (by omega)
-  have h3 : (2 ^ rk V) % 2 = 0 := Nat.mod_eq_zero_of_dvd h2
-  have h4 : (2 ^ rk V) % 2 = 1 % 2 := h1
-  omega
-
 theorem three_group_card_dvd_nine (hV : ∀ v : V, v ^ 2 = 1) (hrk : rk V = 4)
     {P : Subgroup (MulAut V)} (hP : IsPGroup 3 P) : Nat.card P ∣ 9 := by
   have hdvd : Nat.card P ∣ Nat.card (MulAut V) := Subgroup.card_subgroup_dvd_card P
@@ -418,19 +405,6 @@ theorem exists_card_four_of_even {t t' : MulAut V} (ht1 : t ≠ 1) (ht2 : t ^ 2 
       (Subgroup.pow_mem _ (Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
         (Subgroup.subset_closure (by simp))) k)
 
-theorem even_of_three_dvd_two_pow_sub_one {a : ℕ} (h : 3 ∣ 2 ^ a - 1) : Even a := by
-  induction a using Nat.strong_induction_on with
-  | _ a ih =>
-    rcases a with _ | _ | a
-    · exact ⟨0, rfl⟩
-    · norm_num at h
-    · have h2 : 2 ^ (a + 2) = 4 * 2 ^ a := by ring
-      have hpos : 1 ≤ 2 ^ a := Nat.one_le_two_pow
-      rw [h2] at h
-      have h3 : 3 ∣ 2 ^ a - 1 := by omega
-      obtain ⟨m, hm⟩ := ih a (by omega) h3
-      exact ⟨m + 1, by omega⟩
-
 theorem commV_card_three (hV : ∀ v : V, v ^ 2 = 1) {S : Subgroup (MulAut V)} (hS : Nat.card S = 3) :
     commV S ⊔ fixV S = ⊤ ∧ commV S ⊓ fixV S = ⊥ ∧ rk (commV S) + rk (fixV S) = rk V ∧
       Even (rk (commV S)) := by
@@ -444,14 +418,14 @@ theorem commV_card_three (hV : ∀ v : V, v ^ 2 = 1) {S : Subgroup (MulAut V)} (
     omega
   refine ⟨h1, h2, hrk, ?_⟩
   have hinv : ∀ g ∈ S, ∀ f ∈ commV S, g f ∈ commV S := fun g hg f hf =>
-    commV_smul_mem (fun q hq => by
+    commV_apply_mem_of_normalizes (fun q hq => by
       have := S.mul_mem (S.mul_mem hg hq) (S.inv_mem hg)
       exact this) hf
   by_cases hbot : commV S = ⊥
   · rw [hbot, rk_bot]; exact ⟨0, rfl⟩
   · have hdvd := prime_dvd_card_sub_one hS hinv h2
     rw [card_eq_two_pow hV (commV S)] at hdvd
-    exact even_of_three_dvd_two_pow_sub_one hdvd
+    exact even_of_three_dvd hdvd
 
 theorem exists_order_three_fixed (hV : ∀ v : V, v ^ 2 = 1) (hrk : rk V = 4)
     {Q : Subgroup (MulAut V)} (hQ : Nat.card Q = 9) :
@@ -616,3 +590,24 @@ theorem rk_commSub_iSup {ι : Type*} [Fintype ι] (S : ι → Subgroup V) (hS : 
   exact this
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.NoE9Z4GenGrp
+
+public theorem plane_aux {K : Type*} [CommGroup K] [Finite K] (hK : ∀ v : K, v ^ 2 = 1)
+    {P₁ : Subgroup (MulAut K)} {α : MulAut K} (hz : Subgroup.zpowers α = P₁)
+    (ho : orderOf α = 3) (hcard : Nat.card P₁ = 3) :
+    (∀ c : K, α (α (α c)) = c) ∧ (∀ c ∈ commV P₁, α c = c → c = 1) ∧
+      ∀ g ∈ P₁, ∀ c ∈ commV P₁, g c ∈ commV P₁ := by
+  refine ⟨fun c => ?_, fun c hc hαc => ?_, fun g hg c hc => ?_⟩
+  · have h3 : α ^ 3 = 1 := by rw [← ho]; exact pow_orderOf_eq_one α
+    calc α (α (α c)) = (α ^ 3) c := by rw [pow_three]; rfl
+      _ = c := by rw [h3]; rfl
+  · have hfix : c ∈ fixV P₁ := by rw [← hz]; exact mem_fixV_zpowers_iff_apply.mpr hαc
+    have h : c ∈ commV P₁ ⊓ fixV P₁ := ⟨hc, hfix⟩
+    rw [(commV_card_three hK hcard).2.1, Subgroup.mem_bot] at h
+    exact h
+  · exact commV_apply_mem_of_normalizes (fun p hp => P₁.mul_mem (P₁.mul_mem hg hp) (P₁.inv_mem hg)) hc
+
+end CFSG.Quasithin.NoE9Z4GenGrp

@@ -13,16 +13,13 @@ public meta import CFSG.Monster.B.TwoA.Census.NatCert
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408PlanesInputs
 public import Certificates.Certificate3124
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
 public import Certificates.Certificate3175
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate16016
@@ -55,15 +52,11 @@ open CFSG.Fischer CFSG.Monster CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Mons
 @[expose] def natAct :
     UsigIdxAct 891 := ⟨natIdx, natIdx_mul, natIdx_one⟩
 
-theorem singGenArr_eq : ∀ (k : Fin 17) (i : Fin 693),
-    (singGenArr[(k : ℕ)]!)[(i : ℕ)]! = (singGen k i : ℕ) :=
-  Certificates.certificate3124.1
-
 theorem singAct_gen
     (k : ℕ) (hk : k < 17) (x : Fin 693) :
     (singAct.f (genU ⟨k, hk⟩) x : ℕ) = (singGenArr[k]!)[(x : ℕ)]! := by
   change (singIdx (genU ⟨k, hk⟩) x : ℕ) = _
-  rw [singIdx_genU, ← singGenArr_eq ⟨k, hk⟩ x]
+  rw [singIdx_genU, ← CertificateChecks.Batch3124.singGenArr_eq_0 ⟨k, hk⟩ x]
 
 theorem natAct_gen
     (k : ℕ) (hk : k < 17) (x : Fin 891) :
@@ -71,89 +64,29 @@ theorem natAct_gen
   change (natIdx (genU ⟨k, hk⟩) x : ℕ) = _
   rw [natIdx_genU, n6perm_val]
 
-theorem singTree_ok : treeOK singGenArr singT singI 693 = true :=
-  Certificates.certificate3124.2.1
-
-theorem natTree_ok : treeOK n6PermsArr natT natI 891 = true :=
-  Certificates.certificate3124.2.2.1
-
-theorem singSchreier_ok :
-    schreierOK singGenArr singT singI singPart 693 = true :=
-  Certificates.certificate3124.2.2.2.1
-
-theorem natSchreier_ok :
-    schreierOK n6PermsArr natT natI natPart 891 = true :=
-  Certificates.certificate3124.2.2.2.2.1
-
-theorem singSel_ok : ∀ r < o14PtSel.size, o14PtSel[r]!.1 < 1408 ∧ o14PtSel[r]!.2 < 17 := by
-  decide +kernel
-
-theorem natSel_ok : ∀ r < o14PlSel.size, o14PlSel[r]!.1 < 1408 ∧ o14PlSel[r]!.2 < 17 := by
-  decide +kernel
-
-theorem singCert_ok0 :
-    natCertOK (selAct singGenArr singT singI o14PtSel) o14PtSel.size
-    (fun x => decide (x < 693)) (o14PtOrb[0]!)[0]! (singCert 0) = true :=
-  Certificates.certificate3124.2.2.2.2.2.1
-
-theorem singCert_ok1 :
-    natCertOK (selAct singGenArr singT singI o14PtSel) o14PtSel.size
-    (fun x => decide (x < 693)) (o14PtOrb[1]!)[0]! (singCert 1) = true :=
-  Certificates.certificate3124.2.2.2.2.2.2.1
-
-theorem natCert_ok0 :
-    natCertOK (selAct n6PermsArr natT natI o14PlSel) o14PlSel.size
-    (fun x => decide (x < 891)) (natOf (o14PlOrb[0]!)[0]!) (natCert 0) = true :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.1
-
-theorem natCert_ok1 :
-    natCertOK (selAct n6PermsArr natT natI o14PlSel) o14PlSel.size
-    (fun x => decide (x < 891)) (natOf (o14PlOrb[1]!)[0]!) (natCert 1) = true :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.2.1
-
-theorem singCov :
-    ∀ y < 693, (singPart[y]! = 0 ∧ (singCert 0).pts.contains y = true) ∨
-    (singPart[y]! = 1 ∧ (singCert 1).pts.contains y = true) :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.2.2.1
-
-theorem natCov :
-    ∀ y < 891, (natPart[y]! = 0 ∧ (natCert 0).pts.contains y = true) ∨
-    (natPart[y]! = 1 ∧ (natCert 1).pts.contains y = true) :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.2.2.2.1
-
-theorem singPart_spec :
-    ∀ i < 693, (i ∈ o14PtOrb[0]! ↔ singPart[i]! = 0) ∧
-    (i ∈ o14PtOrb[1]! ↔ singPart[i]! = 1) :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem natPart_spec :
-    ∀ j : Fin 891, ((b6Iso j : ℕ) ∈ o14PlOrb[0]! ↔ natPart[(j : ℕ)]! = 0) ∧
-    ((b6Iso j : ℕ) ∈ o14PlOrb[1]! ↔ natPart[(j : ℕ)]! = 1) :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem singIdxOrbit
     (x : Fin 693) :
     {y | ∃ a ∈ Atau, singAct.f a x = y} =
       {y : Fin 693 | singPart[(y : ℕ)]! = singPart[(x : ℕ)]!} :=
-  idxOrbit_eq singAct singAct_gen singTree_ok singSchreier_ok singSel_ok singCert_ok0
-    singCert_ok1 singCov x
+  idxOrbit_eq singAct singAct_gen CertificateChecks.Batch3124.singTree_ok_1 CertificateChecks.Orb14.schS CertificateChecks.Orb14.sel_ok CertificateChecks.Batch3124.singCert_ok0_5
+    CertificateChecks.Batch3124.singCert_ok1_6 CertificateChecks.Batch3124.singCov_9 x
 
 theorem natIdxOrbit
     (x : Fin 891) :
     {y | ∃ a ∈ Atau, natAct.f a x = y} =
       {y : Fin 891 | natPart[(y : ℕ)]! = natPart[(x : ℕ)]!} :=
-  idxOrbit_eq natAct natAct_gen natTree_ok natSchreier_ok natSel_ok natCert_ok0 natCert_ok1
-    natCov x
+  idxOrbit_eq natAct natAct_gen CertificateChecks.Batch3124.natTree_ok_2 CertificateChecks.Orb14.schN CertificateChecks.Orb14.selN_ok CertificateChecks.Batch3124.natCert_ok0_7 CertificateChecks.Batch3124.natCert_ok1_8
+    CertificateChecks.Batch3124.natCov_10 x
 
 theorem singPart_lt (y : Fin 693) : singPart[(y : ℕ)]! = 0 ∨
     singPart[(y : ℕ)]! = 1 := by
-  rcases singCov y y.2 with ⟨h, -⟩ | ⟨h, -⟩
+  rcases CertificateChecks.Batch3124.singCov_9 y y.2 with ⟨h, -⟩ | ⟨h, -⟩
   · exact .inl h
   · exact .inr h
 
 theorem natPart_lt (y : Fin 891) : natPart[(y : ℕ)]! = 0 ∨
     natPart[(y : ℕ)]! = 1 := by
-  rcases natCov y y.2 with ⟨h, -⟩ | ⟨h, -⟩
+  rcases CertificateChecks.Batch3124.natCov_10 y y.2 with ⟨h, -⟩ | ⟨h, -⟩
   · exact .inl h
   · exact .inr h
 
@@ -164,13 +97,13 @@ theorem ptOrbit_eq {c : ℕ} (hc : c < 2) :
   · rintro ⟨i, hi, rfl⟩
     refine ⟨i, ?_, rfl⟩
     interval_cases c
-    · exact ((singPart_spec i i.2).1).1 hi
-    · exact ((singPart_spec i i.2).2).1 hi
+    · exact ((CertificateChecks.Batch3124.singPart_spec_11 i i.2).1).1 hi
+    · exact ((CertificateChecks.Batch3124.singPart_spec_11 i i.2).2).1 hi
   · rintro ⟨i, hi, rfl⟩
     refine ⟨i, ?_, rfl⟩
     interval_cases c
-    · exact ((singPart_spec i i.2).1).2 hi
-    · exact ((singPart_spec i i.2).2).2 hi
+    · exact ((CertificateChecks.Batch3124.singPart_spec_11 i i.2).1).2 hi
+    · exact ((CertificateChecks.Batch3124.singPart_spec_11 i i.2).2).2 hi
 
 theorem orbitA_singPt
     (i : Fin 693) :
@@ -196,16 +129,6 @@ theorem orbitA_of_mem_ptOrbit
 theorem ncard_setOf_fin {n : ℕ} (p : Fin n → Prop) [DecidablePred p] :
     {y | p y}.ncard = (Finset.univ.filter p).card := by
   rw [← Set.ncard_coe_finset, Finset.coe_filter_univ]
-
-theorem card_singPart :
-    (Finset.univ.filter fun y : Fin 693 => singPart[(y : ℕ)]! = 0).card = 126 ∧
-    (Finset.univ.filter fun y : Fin 693 => singPart[(y : ℕ)]! = 1).card = 567 :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem card_natPart :
-    (Finset.univ.filter fun y : Fin 891 => natPart[(y : ℕ)]! = 0).card = 324 ∧
-    (Finset.univ.filter fun y : Fin 891 => natPart[(y : ℕ)]! = 1).card = 567 :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem ncard_ptOrbit {c : ℕ}
     (hc : c < 2) :
@@ -241,13 +164,13 @@ theorem plOrbit_eq {c : ℕ}
     obtain ⟨j, rfl⟩ := b6Iso_bijective.2 p
     refine ⟨j, ?_, rfl⟩
     interval_cases c
-    · exact ((natPart_spec j).1).1 hp
-    · exact ((natPart_spec j).2).1 hp
+    · exact ((CertificateChecks.Batch3124.natPart_spec_12 j).1).1 hp
+    · exact ((CertificateChecks.Batch3124.natPart_spec_12 j).2).1 hp
   · rintro ⟨j, hj, rfl⟩
     refine ⟨b6Iso j, ?_, rfl⟩
     interval_cases c
-    · exact ((natPart_spec j).1).2 hj
-    · exact ((natPart_spec j).2).2 hj
+    · exact ((CertificateChecks.Batch3124.natPart_spec_12 j).1).2 hj
+    · exact ((CertificateChecks.Batch3124.natPart_spec_12 j).2).2 hj
 
 theorem orbitA_plane
     (j : Fin 891) :
@@ -303,18 +226,6 @@ theorem disjoint_plOrbit :
   rw [plane_b6Iso_injective e] at hj
   rw [Set.mem_ofPred_eq] at hi hj
   omega
-
-theorem incid_check : ∀ p : Fin 891,
-    ((Finset.univ.filter fun i : Fin 693 =>
-        singPart[(i : ℕ)]! = 0 ∧ expand p (singVec i) = singVec i).card,
-      (Finset.univ.filter fun i : Fin 693 =>
-        singPart[(i : ℕ)]! = 1 ∧ expand p (singVec i) = singVec i).card) =
-      if (p : ℕ) ∈ o14PlOrb[0]! then (0, 21) else (6, 15) :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem plList_spec :
-    ∀ p < 891, ¬ (p ∈ o14PlOrb[0]! ∧ p ∈ o14PlOrb[1]!) :=
-  Certificates.certificate3124.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 theorem ncard_incid
     {c : ℕ}
@@ -395,10 +306,10 @@ theorem shiftPlane_commonNeighbors :
         rw [← orbitA_of_mem_plOrbit (c := 1) (by norm_num) h]
         exact hinv P hP
       have := Set.ncard_le_ncard hle (Set.toFinite _)
-      rw [hcard, ncard_plOrbit (c := 1) (by norm_num), card_natPart.2] at this
+      rw [hcard, ncard_plOrbit (c := 1) (by norm_num), CertificateChecks.Batch3124.card_natPart_14.2] at this
       omega
   refine Set.eq_of_subset_of_ncard_le h1 ?_ (Set.toFinite _)
-  rw [hcard, ncard_plOrbit (c := 0) (by norm_num), card_natPart.1]
+  rw [hcard, ncard_plOrbit (c := 0) (by norm_num), CertificateChecks.Batch3124.card_natPart_14.1]
 
 theorem native_unitary_1408_stabilizer_point_plane_orbits :
     {P | IsSingPt P} = Set.range singPt ∧ Function.Injective singPt ∧
@@ -417,18 +328,18 @@ theorem native_unitary_1408_stabilizer_point_plane_orbits :
     setOf_isSingPt_eq_union, disjoint_ptOrbit, ?_, ?_,
     fun c hc P hP => orbitA_of_mem_plOrbit hc hP, setOf_isMaxIso_eq_union, disjoint_plOrbit, ?_, ?_,
     ?_, ?_, shiftPlane_commonNeighbors⟩
-  · rw [ncard_ptOrbit (c := 0) (by norm_num), card_singPart.1]
-  · rw [ncard_ptOrbit (c := 1) (by norm_num), card_singPart.2]
-  · rw [ncard_plOrbit (c := 0) (by norm_num), card_natPart.1]
-  · rw [ncard_plOrbit (c := 1) (by norm_num), card_natPart.2]
+  · rw [ncard_ptOrbit (c := 0) (by norm_num), CertificateChecks.Batch3124.card_singPart_13.1]
+  · rw [ncard_ptOrbit (c := 1) (by norm_num), CertificateChecks.Batch3124.card_singPart_13.2]
+  · rw [ncard_plOrbit (c := 0) (by norm_num), CertificateChecks.Batch3124.card_natPart_14.1]
+  · rw [ncard_plOrbit (c := 1) (by norm_num), CertificateChecks.Batch3124.card_natPart_14.2]
   · rintro _ ⟨p, hp, rfl⟩
-    have h := incid_check p
+    have h := CertificateChecks.Batch3124.incid_check_15 p
     rw [ite_eq_left hp, Prod.mk.injEq] at h
     rw [ncard_incid (c := 0) (by norm_num), ncard_incid (c := 1) (by norm_num)]
     exact h
   · rintro _ ⟨p, hp, rfl⟩
-    have h := incid_check p
-    rw [ite_eq_right (fun h0 => plList_spec p p.2 ⟨h0, hp⟩), Prod.mk.injEq] at h
+    have h := CertificateChecks.Batch3124.incid_check_15 p
+    rw [ite_eq_right (fun h0 => CertificateChecks.Batch3124.plList_spec_16 p p.2 ⟨h0, hp⟩), Prod.mk.injEq] at h
     rw [ncard_incid (c := 0) (by norm_num), ncard_incid (c := 1) (by norm_num)]
     exact h
 

@@ -198,16 +198,11 @@ theorem keyAt_eq (K j : ℕ) : keyAt K j = lane64 K j := by
   rw [e,
     Nat.and_two_pow_sub_one_eq_mod]
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem rep_succ' (x s n : ℕ) : rep x s (n + 1) = rep x s n ||| x <<< (s * n) := rfl
-
 theorem testBit_rep {x s : ℕ} (hs : 0 < s) (hx : x < 2 ^ s) :
     ∀ n p, (rep x s n).testBit p = (decide (p / s < n) && x.testBit (p % s))
   | 0, p => by simp [rep]
   | n + 1, p => by
-    rw [rep_succ', Nat.testBit_or, testBit_rep hs hx n p, Nat.testBit_shiftLeft]
+    rw [Spec.rep_succ_eq, Nat.testBit_or, testBit_rep hs hx n p, Nat.testBit_shiftLeft]
     by_cases h1 : p / s < n
     · have : ¬ p ≥ s * n := by
         intro h
@@ -363,7 +358,7 @@ theorem lane_keyB {d m j : ℕ} (hm : m ≤ 2 ^ d) (hj : j < m) (Z : ℕ) :
       rw [Nat.testBit_two_pow_sub_one] at hi
       simpa using hi
   unfold keyB keyL rowsOf
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   refine lane_eq_of_laneEq ?_ ?_
   · unfold fold64
     refine LaneEq.and_mask (w := 63) ?_ hL64 (fun i hi => by rw [m63_testBit] at hi; simpa using hi)

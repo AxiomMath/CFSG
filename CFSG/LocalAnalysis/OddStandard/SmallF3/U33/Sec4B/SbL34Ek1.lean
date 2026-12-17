@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34Eh
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 

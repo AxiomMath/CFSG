@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 public import CFSG.LocalAnalysis.AGLEmbedding.NongenerationTransfer
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64FreePrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_normalizer_conj_mem_zpowers_of_quotient (hp : p.Prime) {X Q₀ : 
     ⟨(Q₀.subgroupOf X).mul_mem ((Q₀.subgroupOf X).inv_mem h1) h2, QuotientGroup.eq.mp h3⟩
   rw [CFSG.AGLEmbedding.inf_eq_bot_of_isPGroup hp hQ' (primeComplementCore_coprime p),
     mem_bot, inv_mul_eq_one] at h4
-  refine ⟨g, ⟨g.2, mem_normalizer_of_mem_normalizer_subgroupOf hQ₀X hg⟩, ?_⟩
+  refine ⟨g, ⟨g.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hQ₀X hg⟩, ?_⟩
   have h5 := congrArg Subtype.val h4
   simp only [coe_mul, coe_inv, coe_zpow] at h5
   rw [h5]

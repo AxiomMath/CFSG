@@ -14,7 +14,7 @@ theorem le_centralizer_of_isSubnormal_of_isQuasisimple {G : Type*} [Group G] [Fi
     (hCU : C ≤ Subgroup.normalizer (U : Set G)) (hU : IsPGroup 2 U)
     (hq : CFSG.Open.IsQuasisimple (K ⧸ classicalInvolutionOddCore K)) :
     K ≤ Subgroup.centralizer (U : Set G) := by
-  have hKC : K ≤ C := isSubnormal_le hK
+  have hKC : K ≤ C := IsSubnormal.le hK
   let A : Subgroup K := (Subgroup.centralizer (U : Set G)).subgroupOf K
   have hAn : A.Normal := by
     refine ⟨fun x hx k => ?_⟩
@@ -56,7 +56,7 @@ theorem false_of_normal_pGroup_centralizer_solvable {F : Type*} [Group F] [Finit
   have hq := isQuasisimple_oddCoreQuotient_of_witness hw hns
   have hle := le_centralizer_of_isSubnormal_of_isQuasisimple hK hUC hUn hU hq
   have hKle : K ≤ Subgroup.centralizer {z} ⊓ Subgroup.centralizer (U : Set F) :=
-    le_inf (isSubnormal_le hK) hle
+    le_inf (IsSubnormal.le hK) hle
   have := hsolv
   exact hns (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKle))
 

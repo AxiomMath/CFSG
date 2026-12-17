@@ -17,7 +17,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -50,7 +49,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront07
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 public import CFSG.Milestones.ASVolI.I2
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -78,6 +76,8 @@ import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
 import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarU3
 import CFSG.RankThree.SubgroupLists.SymplecticTransvections
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -159,7 +159,7 @@ theorem uc22s217u3b8_lift_pow {K : Subgroup G} {r q : ℕ} (hr : r.Prime) (hr2 :
   have hdisj : Disjoint (A.subgroupOf K) π.ker := Subgroup.disjoint_def.2 fun hx hk =>
     eq_one_of_mem_isPGroup_of_mem_isPGroup hq hq2 hAp hker hx hk
   have hcard : Nat.card ((A.subgroupOf K).map π) = Nat.card (zpowers u) := by
-    rw [card_map_of_disjoint_ker π _ hdisj,
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π _ hdisj,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv, hAcard]
   have heq : (A.subgroupOf K).map π = zpowers u := Subgroup.eq_of_le_of_card_ge hAmap hcard.ge
   obtain ⟨a, haA, hau⟩ : u ∈ (A.subgroupOf K).map π := by

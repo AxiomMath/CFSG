@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootP1Coord
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -8,7 +11,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_sup mem_normalizer_inf)
 open scoped commutatorElement
 
 theorem conj_mem_of_odd_orderOf {Γ : Type*} [Group Γ] {X M N : Subgroup Γ} {j : Γ}
@@ -61,8 +63,8 @@ theorem IG_le_normalizer_FG (hS : Setting h L η t Q T) :
   intro x hx
   have hJ : miyamotoPull h L η (miyamotoI1r2 h) ≤ miyamotoIG h L η :=
     miyamotoPull_mono h L η (miyamotoI1r2_le_I h)
-  exact mem_normalizer_sup (hS.IG_le_normalizer_E hx)
-    (mem_normalizer_inf (hS.IG_le_normalizer_F1 hx) (hS.IG_le_normalizer_centralizer hJ hx))
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.IG_le_normalizer_E hx)
+    (mem_normalizer_inf_of_mem (hS.IG_le_normalizer_F1 hx) (hS.IG_le_normalizer_centralizer hJ hx))
 
 theorem odd_orderOf_of_mem_IG (_hS : Setting h L η t Q T) {i : G} (hi : i ∈ miyamotoIG h L η) :
     Odd (orderOf i) := by
@@ -197,9 +199,9 @@ theorem conj_mem_F_of_weightB (hS : Setting h L η t Q T) (p : Kˣ × Kˣ)
         mul_mem ((mem_normalizer_iff.1 (hS.IG_le_normalizer_F1 (inv_mem hiI)) x).1 hx) (inv_mem hx)
       obtain ⟨a, ha, φ, hφ, e⟩ := hS.exists_mul_of_crossed_mem_Z2 hw hc
       rw [e]
-      exact mul_mem (mem_sup_left ha) (mem_sup_right hφ))
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hφ))
     (fun m hm => by
-      obtain ⟨a, ha, φ, hφ, rfl⟩ := exists_mul_of_mem_sup_of_commute hcommAF hm
+      obtain ⟨a, ha, φ, hφ, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommAF hm
       have h1 : i⁻¹ * a * i⁻¹⁻¹ * a⁻¹ ∈ miyamotoFG h L η t Q := by
         rw [inv_inv]
         exact hS.Z2_le_F (hS.torusElt_conj_mul_inv_mem_Z2 p hp hpB ha)
@@ -248,9 +250,9 @@ theorem conj_mem_E_of_weightC (hS : Setting h L η t Q T) (p : Kˣ × Kˣ)
         exact hS.torusElt_conj_mul_inv_mem_ZP p hp hpC hcx
       obtain ⟨z, hz, e, he, hze⟩ := hS.exists_mul_of_crossed_mem_ZP (mul_mem hxi (inv_mem hx)) hc
       rw [hze]
-      exact mul_mem (mem_sup_left hz) (mem_sup_right he))
+      exact mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right he))
     (fun m hm => by
-      obtain ⟨z, hz, e, he, rfl⟩ := exists_mul_of_mem_sup_of_commute hcommZE hm
+      obtain ⟨z, hz, e, he, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommZE hm
       have h1 : i⁻¹ * z * i⁻¹⁻¹ * z⁻¹ ∈ miyamotoEG h L η Q := by
         rw [inv_inv]
         exact hS.ZP_le_E (hS.torusElt_conj_mul_inv_mem_ZP p hp hpC hz)
@@ -284,7 +286,7 @@ theorem commutator_rootElt_mem_A1_sup_F (hS : Setting h L η t Q T) (κ : K) {y 
     exact hS.commutator_PG_mem_Z2 hsP (hS.A1G_le_PG (hS.crossed_mem_A1_of_mem_D1 hyD))
   obtain ⟨a, ha, φ, hφ, e⟩ := hS.exists_mul_of_crossed_mem_Z2 (mul_mem hsy (inv_mem hy)) hc
   rw [e]
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hφ)
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hφ)
 
 theorem commutator_rootElt_mem_F (hS : Setting h L η t Q T) (κ : K) {m : G}
     (hm : m ∈ miyamotoA1G h L η ⊔ miyamotoFG h L η t Q) :
@@ -293,7 +295,7 @@ theorem commutator_rootElt_mem_F (hS : Setting h L η t Q T) (κ : K) {m : G}
   have hsP := hS.rootElt_mem_PG κ
   have hcommAF : ∀ a ∈ miyamotoA1G h L η, ∀ φ ∈ miyamotoFG h L η t Q, a * φ = φ * a :=
     fun a ha φ hφ => hS.F1_comm (hS.A1_le_F1 ha) (hS.F_le_F1 hφ)
-  obtain ⟨a, ha, φ, hφ, rfl⟩ := exists_mul_of_mem_sup_of_commute hcommAF hm
+  obtain ⟨a, ha, φ, hφ, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommAF hm
   have h1 : s * a * s⁻¹ * a⁻¹ ∈ miyamotoFG h L η t Q :=
     hS.Z2_le_F (hS.commutator_PG_mem_Z2 hsP (hS.A1G_le_PG ha))
   have h2 : s * φ * s⁻¹ * φ⁻¹ ∈ miyamotoEG h L η Q := by
@@ -365,7 +367,7 @@ theorem commutator_rootElt_mem_F' (hS : Setting h L η t Q T) (κ : K) {y : G}
   have : CharP K 2 := h.charP
   have := h.finite
   obtain ⟨γ, hγ⟩ : ∃ γ : Kˣ, γ ≠ 1 := by
-    obtain ⟨u, hu⟩ := exists_add_bar_eq_one h
+    obtain ⟨u, hu⟩ := ASVolI.burnsideF429a_U4_exists_trace_one h
     by_cases hu0 : u = 0
     · exfalso
       rw [hu0, map_zero, add_zero] at hu

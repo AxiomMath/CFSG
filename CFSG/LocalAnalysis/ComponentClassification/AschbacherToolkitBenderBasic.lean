@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingConjugacy
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.Open.BenderStronglyEmbeddedMilestoneDefs
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -103,19 +104,12 @@ theorem nestedAt_of_one_sylow [Finite X] (R : Sylow 2 X) (h : NestedAt (R : Subg
   rw [hT]
   exact h.conj g
 
-theorem isStronglyEmbedded_of_fusion [Finite X] {M : Subgroup X}
-    (hM : fusionStronglyEmbedded M) : CFSG.BenderSuzuki.IsStronglyEmbedded M := by
-  apply CFSG.BenderSuzuki.isStronglyEmbedded_of_parity
-  refine ⟨hM.1, hM.2.1, fun g hg => ?_⟩
-  have hg' : g⁻¹ ∉ M := fun h => hg (by simpa using M.inv_mem h)
-  simpa using hM.2.2 g⁻¹ hg'
-
 theorem normalizer_transitive_center [Finite X] {T : Subgroup X}
     (hSE : fusionStronglyEmbedded (Subgroup.normalizer (T : Set X)))
     (hZ : ∀ z ∈ sylowCenter T, z ^ 2 = 1) {z₁ z₂ : X} (hz₁ : z₁ ∈ sylowCenter T)
     (hz₂ : z₂ ∈ sylowCenter T) (h₁ : z₁ ≠ 1) (h₂ : z₂ ≠ 1) :
     ∃ n ∈ Subgroup.normalizer (T : Set X), n⁻¹ * z₁ * n = z₂ := by
-  have hM := isStronglyEmbedded_of_fusion hSE
+  have hM := ShultStronglyClosedTI.native_strong_embedding_of_order_conditions hSE
   have hmem : ∀ z ∈ sylowCenter T, z ∈ Subgroup.normalizer (T : Set X) := fun z hz =>
     Subgroup.le_normalizer (sylowCenter_le T hz)
   obtain ⟨g, hg, hgz⟩ := hM.involutions_conjugate_in (hmem z₁ hz₁) ⟨h₁, hZ z₁ hz₁⟩

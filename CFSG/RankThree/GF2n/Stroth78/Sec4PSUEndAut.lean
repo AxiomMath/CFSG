@@ -45,10 +45,8 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.B1MoreElevenD
 import CFSG.Quasithin.Background.B1MoreElevenF
@@ -57,7 +55,6 @@ import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.BlueprintB2Defs
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -73,10 +70,12 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M12
 import CFSG.Sporadic.Mathieu.M24
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -128,7 +127,7 @@ theorem bijective_conjNormal_comp_subtype {Y : Type*} [Group Y] [Finite Y] {X : 
     rw [injective_iff_map_eq_one]
     intro k hk
     have hk' : (k : Y) ∈ K ⊓ Subgroup.centralizer (X : Set Y) :=
-      ⟨k.2, CFSG.Quasithin.BlueprintB2.mem_centralizer_of_conjNormal_eq_one hk⟩
+      ⟨k.2, mem_centralizer_of_conjNormal_eq_one hk⟩
     rw [hKC, Subgroup.mem_bot] at hk'
     exact Subtype.ext hk'
   refine hinj.bijective_of_nat_card_le ?_

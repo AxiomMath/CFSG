@@ -4,7 +4,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypes
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14SolCard
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_5Linear
 public import CFSG.Quasithin.Recognition.F112Crit.QuasisimpleInvolution
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFacts
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -20,10 +19,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -31,7 +28,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -40,10 +36,15 @@ public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import Certificates.Certificate43
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -74,8 +75,8 @@ theorem isF2Transvection_of_fixes (g : 𝔾) (hg : g ≠ 1) (w : V)
     rw [h0, smul_zero] at hs
     have h2 : (g : V →ₗ[ZMod 2] V) v = -v := eq_neg_of_add_eq_zero_right hs
     calc (g : V →ₗ[ZMod 2] V) v = -v := h2
-      _ = v := zmod2_neg v
-      _ = ((1 : 𝔾) : V →ₗ[ZMod 2] V) v := (i285_one_apply v).symm
+      _ = v := neg_eq_self' v
+      _ = ((1 : 𝔾) : V →ₗ[ZMod 2] V) v := (gl_one_apply v).symm
   have hspan : commutatorSpace g = Submodule.span (ZMod 2) {u} := by
     apply le_antisymm
     · rintro _ ⟨v, rfl⟩
@@ -89,25 +90,7 @@ theorem isF2Transvection_of_fixes (g : 𝔾) (hg : g ≠ 1) (w : V)
 theorem conj_tv_apply (φ : Dual (ZMod 2) V) (a : V) (h : φ a = 0) (g : 𝔾) (v : V) :
     ((g * tv φ a h * g⁻¹ : 𝔾) : V →ₗ[ZMod 2] V) v =
       v + φ (((g⁻¹ : 𝔾) : V →ₗ[ZMod 2] V) v) • (g : V →ₗ[ZMod 2] V) a := by
-  rw [i285_mul_apply, i285_mul_apply, tv_apply, map_add, map_smul, i285_apply_inv_apply]
-
-theorem isF2Transvection_conj {t : 𝔾} (ht : IsF2Transvection t) (g : 𝔾) :
-    IsF2Transvection (g * t * g⁻¹) := by
-  obtain ⟨φ, a, h, hφ, ha, rfl⟩ := (isF2Transvection_iff t).mp ht
-  have h' : (φ ∘ₗ ((g⁻¹ : 𝔾) : V →ₗ[ZMod 2] V)) ((g : V →ₗ[ZMod 2] V) a) = 0 := by
-    rw [LinearMap.comp_apply, i285_inv_apply_apply]
-    exact h
-  rw [conj_tv g φ a h h']
-  refine (isF2Transvection_iff _).2 ⟨_, _, h', ?_, ?_, rfl⟩
-  · intro h0
-    apply hφ
-    refine LinearMap.ext fun v => ?_
-    have := LinearMap.congr_fun h0 ((g : V →ₗ[ZMod 2] V) v)
-    rwa [LinearMap.comp_apply, i285_inv_apply_apply, LinearMap.zero_apply] at this
-  · intro h0
-    apply ha
-    have := congrArg ((g⁻¹ : 𝔾) : V →ₗ[ZMod 2] V) h0
-    rwa [i285_inv_apply_apply, map_zero] at this
+  rw [i285_mul_apply, i285_mul_apply, tv_apply, map_add, map_smul, gl_apply_inv_apply]
 
 end Basics
 
@@ -164,7 +147,7 @@ theorem secP_eq_of_stab {hφa : φ a = 0} (hτX : tv φ a hφa ∈ X) {T : Submo
     have hgv : (g : V →ₗ[ZMod 2] V) v ∈ T := (hT hg v).2 hv
     have hτ : (tv φ a hφa : V →ₗ[ZMod 2] V) ((g : V →ₗ[ZMod 2] V) v) ∈ T :=
       (hT hτX _).2 hgv
-    rcases zmod2_eq_zero_or_one (φ ((g : V →ₗ[ZMod 2] V) v)) with h | h
+    rcases zmod2_cases (φ ((g : V →ₗ[ZMod 2] V) v)) with h | h
     · exact h
     · exfalso
       apply haT
@@ -234,7 +217,7 @@ theorem exists_mcLaughlin_quotient {V : Type} [AddCommGroup V] [Module (ZMod 2) 
     rw [Submodule.Quotient.mk_eq_zero] at h0
     exact haQs h0
   have hστ : σ ⟨tv φ a hφa, hτX⟩ = tv φ' abar hφ'a := by
-    refine tv_ext fun w => ?_
+    refine i285_ext fun w => ?_
     obtain ⟨⟨v, hv⟩, rfl⟩ := Submodule.Quotient.mk_surjective Zq w
     rw [tv_apply, hφ'mk, hσ, secHom_mk, ← Submodule.Quotient.mk_smul,
       ← Submodule.Quotient.mk_add]
@@ -249,7 +232,7 @@ theorem exists_mcLaughlin_quotient {V : Type} [AddCommGroup V] [Module (ZMod 2) 
     obtain ⟨g, hg, hxg⟩ := hD x.1 hx
     have : x = ⟨g, hg⟩ * ⟨tv φ a hφa, hτX⟩ * (⟨g, hg⟩ : ↥X)⁻¹ := Subtype.ext hxg
     rw [this, map_mul, map_mul, map_inv]
-    exact isF2Transvection_conj hτ' _
+    exact CGT.PushingUpLit.CGT6.isF2Transvection_conj hτ' _
   have hirr : ∀ U : Submodule (ZMod 2) (↥P ⧸ Zq),
       (∀ g ∈ σ.range, ∀ w ∈ U,
         (g : (↥P ⧸ Zq) →ₗ[ZMod 2] (↥P ⧸ Zq)) w ∈ U) → U = ⊥ ∨ U = ⊤ := by
@@ -380,7 +363,7 @@ theorem commute_of_normalizing_transvection {V : Type} [AddCommGroup V] [Module 
     (by rintro _ ⟨k, hk, rfl⟩; exact ⟨k, hKX hk, rfl⟩) rfl haQ
   let κX : Q →* ↥X := κ.codRestrict X fun q => hKX ⟨q, rfl⟩
   let Φ : Q →* LinearMap.GeneralLinearGroup (ZMod 2) V' := σ.comp κX
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+  rcases LocalCores.quasisimple_normal_subgroups hq
       (MonoidHom.normal_ker Φ) with htop | hcen
   ·
     have h1 : ∀ q : Q, σ (κX q) = 1 := fun q => by

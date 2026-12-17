@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Recognition.M12AscTrans
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.example_1_3
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Basic
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -36,29 +41,13 @@ open scoped MatrixGroups
 
 theorem card_PGL27 : Nat.card (ProjGenLinGroup (Fin 2) (ZMod 7)) = 336 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  rw [CFSG.BenderSuzuki.External.huppertXI13_card_pgl2, Nat.card_zmod]
+  rw [huppertXI13_card_pgl2, Nat.card_zmod]
   norm_num
-
-theorem card_GL32 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
-theorem factorization_two_pow_mul {k m : ℕ} (hm : Odd m) : (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h))]
-  simp
 
 theorem card_eq_card_ker_mul {H K : Type*} [Group H] [Group K] (φ : H →* K)
     (hφ : Function.Surjective φ) : Nat.card H = Nat.card φ.ker * Nat.card K := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker, mul_comm,
     Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv]
-
-theorem orderOf_inv_mul_mul {G : Type*} [Group G] (a t : G) :
-    orderOf (a⁻¹ * t * a) = orderOf t := by
-  have := orderOf_injective (MulAut.conj a⁻¹).toMonoidHom (MulAut.conj a⁻¹).injective t
-  simpa [MulAut.conj_apply] using this
 
 theorem iX_le {G : Type} [Group G] (z : G) (X : Subgroup G) :
     iX z X ≤ centralizer ({z} : Set G) ⊓ normalizer (X : Set G) := by
@@ -74,7 +63,7 @@ theorem oddCoreIn_le_centralizer_of_isPGroup {Q : Subgroup G} (hQ2 : IsPGroup 2 
   intro o ho
   rw [mem_centralizer_iff]
   intro q hq
-  have hoN : o ∈ normalizer (Q : Set G) := AS76b.oddCoreIn_le _ ho
+  have hoN : o ∈ normalizer (Q : Set G) := Asc76X.oddCoreIn_le _ ho
   have hqO : q ∈ normalizer ((AS76b.oddCoreIn (normalizer (Q : Set G)) : Subgroup G) : Set G) :=
     AS76b.le_normalizer_oddCoreIn _ (le_normalizer hq)
   have hkQ : q * o * q⁻¹ * o⁻¹ ∈ Q := by
@@ -126,7 +115,7 @@ theorem card_eq_of_ker_sup {Q Y K : Subgroup G} (hQ2 : IsPGroup 2 Q) (hQY : Q �
   set M := (Q ⊔ AS76b.oddCoreIn (normalizer (Q : Set G))) ⊓ Y with hM
   have h1 := card_eq_card_ker_mul ψ hψ
   rw [hker, ← inf_subgroupOf_right, Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv,
-    card_GL32] at h1
+    card_GL_three_two] at h1
   have h2 := Subgroup.relIndex_mul_card Q M
   rw [inf_eq_left.mpr (le_inf le_sup_left hQY)] at h2
   have hodd := odd_relIndex_sup_oddCoreIn hQ2 hQY
@@ -177,9 +166,9 @@ theorem step410_of (h47 : Step47) (hEF : Sec4FusionEF) (hY : Sec4FusionY)
   have hSY : IsSylowOf 2 (S₁ ⊓ (iX z E ⊔ iX z F)) (iX z E ⊔ iX z F) :=
     hS₁C'.inf_of_le_normalizer hYC hCN
   have hcS₁ : Nat.card S₁ = 2 ^ 11 := by
-    rw [hS₁C'.card_eq, hcardC, factorization_two_pow_mul (by decide)]
+    rw [hS₁C'.card_eq, hcardC, factorization_two_pow_mul_odd (by decide)]
   have hcSY : Nat.card (S₁ ⊓ (iX z E ⊔ iX z F) : Subgroup G) = 2 ^ 10 := by
-    rw [hSY.card_eq, hcardY, factorization_two_pow_mul (by decide)]
+    rw [hSY.card_eq, hcardY, factorization_two_pow_mul_odd (by decide)]
   have hindex : (S₁ ⊓ (iX z E ⊔ iX z F)).relIndex S₁ = 2 := by
     have h := Subgroup.relIndex_mul_card (S₁ ⊓ (iX z E ⊔ iX z F)) S₁
     rw [inf_eq_left.mpr inf_le_left, hcSY, hcS₁] at h
@@ -205,9 +194,9 @@ theorem step410_of (h47 : Step47) (hEF : Sec4FusionEF) (hY : Sec4FusionY)
   have hQu : ∀ a : G, a⁻¹ * t * a ∉ S₁ ⊓ (iX z E ⊔ iX z F) := by
     intro a ha
     obtain ⟨h, -, hhEF⟩ := hY G A R g E F S₁ Q z hQ _ (mem_inf.mp ha).2
-      (by rw [orderOf_inv_mul_mul]; exact ht2)
+      (by rw [orderOf_conj_inv]; exact ht2)
     have hx2 : orderOf (h⁻¹ * (a⁻¹ * t * a) * h) = 2 := by
-      rw [orderOf_inv_mul_mul, orderOf_inv_mul_mul, ht2]
+      rw [orderOf_conj_inv, orderOf_conj_inv, ht2]
     have hconj : ∀ b : G, b⁻¹ * (h⁻¹ * (a⁻¹ * t * a) * h) * b =
         (a * h * b)⁻¹ * t * (a * h * b) := fun b => by group
     rcases hEF G A R g E F S₁ Q z hQ _ hhEF hx2 with ⟨b, hb⟩ | ⟨b, hb⟩

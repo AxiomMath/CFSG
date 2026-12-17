@@ -9,19 +9,10 @@ namespace CFSG.LargeExtraspecial.SMod20
 
 open CFSG.SmithE CFSG.F4.Native Module
 
-theorem spanWCheck_holds : chkSpanW = true :=
-  Certificates.certificate21261.1
-
-theorem distCheck_holds : chkDist = true :=
-  Certificates.certificate21261.2.1
-
-theorem rankCheck_holds : chkRank = true :=
-  Certificates.certificate21261.2.2
-
 theorem spanW_parts :
     spanIdx.size = 20 ∧ (∀ i ∈ spanIdx, i < 891) ∧ ∀ m < 20,
       applyCols (spanIdx.map fun i => wtArr[i]!) spanCoef[m]! = 2 ^ m := by
-  have h := spanWCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkSpanW_eq
   simp only [chkSpanW, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     Array.all_eq_true', decide_eq_true_eq] at h
   exact ⟨h.1.1.1, h.1.2, h.2⟩
@@ -41,7 +32,7 @@ theorem span_spanIdx :
     intro s
     have hs' : s.val < spanIdx.size := by rw [hs]; exact s.2
     rw [hB, getElem!_pos _ s.val (by rw [Array.size_map]; exact hs'), Array.getElem_map,
-      ← getElem!_pos spanIdx s.val hs', wtArr_get (spanIdx_lt s)]
+      ← getElem!_pos spanIdx s.val hs', CFSG.SmithE.K.wtArr_get (spanIdx_lt s)]
     rfl
   rw [eq_top_iff]
   rintro v -
@@ -74,7 +65,7 @@ theorem size_filter_filter (p q : Nat → Bool) (l : List Nat) :
 theorem meetCard_eq_length {i j : Nat} (hi : i < 891) :
     meetCard i j = ((List.range 693).filter fun a => inPlane i a && inPlane j a).length := by
   unfold meetCard
-  rw [planePtsArr_get hi]
+  rw [CFSG.SmithE.K.planePtsArr_get hi]
   unfold planePts
   exact size_filter_filter _ _ _
 
@@ -97,7 +88,7 @@ theorem meetCard_eq_card {i j : Nat} (hi : i < 891) :
 theorem dist_parts {i j : Nat} (hi : i < 891) (hj : j < 891) :
     (meetCard i j = 0 ∨ meetCard i j = 1 ∨ meetCard i j = 5 ∨ meetCard i j = 21) ∧
       (adjM i j = decide (distB i j ≤ 1)) := by
-  have h := distCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkDist_eq
   simp only [chkDist, List.all_eq_true, List.mem_range, Bool.and_eq_true, Bool.or_eq_true,
     beq_iff_eq] at h
   obtain ⟨h1, h2⟩ := h i hi j hj
@@ -169,7 +160,7 @@ theorem linearIndependent_of_rankOK {R : Nat} {rr cc inv : Array Nat}
 theorem rank_parts :
     rankRels = #[2, 4, 6, 10, 12, 14] ∧
       ∀ r < 6, rankOK rankRels[r]! rankRows[r]! rankCols[r]! rankInv[r]! = true := by
-  have h := rankCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkRank_eq
   simp only [chkRank, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   exact ⟨h.1.1.1.1, h.2⟩
 
@@ -265,7 +256,7 @@ theorem exists_linear_of_gram {K : Type*} [CommRing K] {W W' : Type*} [AddCommGr
     rw [Fintype.linearCombination_apply_single, one_smul]
   have hyi : Φy (Pi.single i 1) = y i := by
     rw [Fintype.linearCombination_apply_single, one_smul]
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ← hxi,
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ← hxi,
     ← LinearMap.quotKerEquivOfSurjective_apply_mk Φx hsurj, LinearEquiv.symm_apply_apply,
     Submodule.liftQ_apply, hyi]
 

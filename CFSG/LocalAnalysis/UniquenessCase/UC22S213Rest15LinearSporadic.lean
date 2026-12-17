@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporGenHeis3J4
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporGenHeis3He
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporGenHeis3Ru
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporGenHeis3Mathieu
+import Certificates.Kernel.LocalQT.SR.McL
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -83,8 +86,8 @@ theorem linear_sporadic_quotient_models
     have : Finite (TauCeti.CFSGIndex.sporadic .McL).Group :=
       Finite.of_equiv (K ⧸ center K) e.toEquiv
     have h4 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.four_le_pRank_of_elem
-      .McL (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .McL)
-      CFSG.SectionRank.McL_elementary_three_rank_four
+      .McL (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .McL)
+      CertificateChecks.KernelLocalQT.mcl_elem
     have h4' : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (K ⧸ center K)) := by
       rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) e]
       exact h4

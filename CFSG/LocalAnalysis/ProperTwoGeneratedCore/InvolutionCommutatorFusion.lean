@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBasicsRooting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,7 +18,7 @@ theorem centralInvolution_conj_mem_eq_of_commutators {z : G}
         Commute i₁ t ∧ Commute i₂ t ∧ (i₁ * i₂) ^ 2 = z)
     (g : G) (hg : g⁻¹ * z * g ∈ (S : Subgroup G)) : g⁻¹ * z * g = z := by
   by_contra hne
-  have ht : orderOf (g⁻¹ * z * g) = 2 := (orderOf_inv_mul_mul_eq z g).trans hz.2.1
+  have ht : orderOf (g⁻¹ * z * g) = 2 := (GF2Type.CenterFour.orderOf_conj_eq' z g).trans hz.2.1
   have htz : IsConj (g⁻¹ * z * g) z := isConj_iff.mpr ⟨g, by group⟩
   obtain ⟨k, -, hkS, -, hs2, hsne⟩ := centralInvolution_transport hz hg htz hne
   obtain ⟨i₁, hi₁S, i₂, hi₂S, hi₁, hi₂, hc₁, hc₂, h12⟩ := hQ _ hg ht hne

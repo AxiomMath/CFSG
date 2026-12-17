@@ -46,41 +46,41 @@ theorem config_eq_s5 (𝒟 : Set Mat4)
     rcases hm i (List.mem_range.mpr hi) (fun j hj => hcp _ hM _ (hcfg j hj)) with h | h
     · exact ⟨i, h, rfl⟩
     · exact (hext i h hM).elim
-  rcases refl_types c hc with htr | hs5a | hs5b | hga | hgb
+  rcases CertificateChecks.Batch12950.refl_types_41 c hc with htr | hs5a | hs5b | hga | hgb
   ·
     obtain ⟨⟨c', i, j⟩, hp, rfl⟩ := List.mem_map.mp htr
-    obtain ⟨hct, hi, hj⟩ := tripleTable_spec _ hp
+    obtain ⟨hct, hi, hj⟩ := CertificateChecks.Batch12950.tripleTable_spec_42 _ hp
     exact (hnt i j c' (ht0 i (List.mem_range.mpr hi)) (ht0 j (List.mem_range.mpr hj)) hcD
       hct).elim
   ·
     left
-    have hcfg := mem_of_cert hcl ht0 hcD (s5a_cert c hs5a)
+    have hcfg := mem_of_cert hcl ht0 hcD (CertificateChecks.Batch12950.s5a_cert_43 c hs5a)
     have hD := hmax hcfg s5a_max fun i hi hiD => by
       obtain ⟨⟨i', j, k⟩, hp, rfl⟩ := List.mem_map.mp hi
-      obtain ⟨hct, hj, hk⟩ := s5aExt_spec _ hp
+      obtain ⟨hct, hj, hk⟩ := CertificateChecks.Batch12950.s5aExt_spec_59 _ hp
       exact hnt j k i' (hcfg j hj) (hcfg k hk) hiD hct
     intro M
     exact ⟨hD M, fun ⟨i, hi, hM⟩ => hM ▸ hcfg i hi⟩
   ·
     right
-    have hcfg := mem_of_cert hcl ht0 hcD (s5b_cert c hs5b)
+    have hcfg := mem_of_cert hcl ht0 hcD (CertificateChecks.Batch12950.s5b_cert_44 c hs5b)
     have hD := hmax hcfg s5b_max fun i hi hiD => by
       obtain ⟨⟨i', j, k⟩, hp, rfl⟩ := List.mem_map.mp hi
-      obtain ⟨hct, hj, hk⟩ := s5bExt_spec _ hp
+      obtain ⟨hct, hj, hk⟩ := CertificateChecks.Batch12950.s5bExt_spec_65 _ hp
       exact hnt j k i' (hcfg j hj) (hcfg k hk) hiD hct
     intro M
     exact ⟨hD M, fun ⟨i, hi, hM⟩ => hM ▸ hcfg i hi⟩
   ·
     exfalso
-    have hcfg := mem_of_cert hcl ht0 hcD (g648a_cert c hga)
+    have hcfg := mem_of_cert hcl ht0 hcD (CertificateChecks.Batch12950.g648a_cert_45 c hga)
     have hD := hmax (ext := []) hcfg (fun i hi h => Or.inl (g648a_max i hi h))
       (fun i hi => absurd hi List.not_mem_nil)
     obtain ⟨M, hM, k, hk⟩ := hcen
     obtain ⟨i, hi, rfl⟩ := hD M hM
-    exact hk (g648a_centers i hi k)
+    exact hk (CertificateChecks.Batch12950.g648a_centers_57 i hi k)
   ·
     exfalso
-    have hcfg := mem_of_cert hcl ht0 hcD (g648b_cert c hgb)
+    have hcfg := mem_of_cert hcl ht0 hcD (CertificateChecks.Batch12950.g648b_cert_46 c hgb)
     have hD := hmax (ext := []) hcfg (fun i hi h => Or.inl (g648b_max i hi h))
       (fun i hi => absurd hi List.not_mem_nil)
     obtain ⟨M, hM, hMfix⟩ := hfix
@@ -88,7 +88,7 @@ theorem config_eq_s5 (𝒟 : Set Mat4)
     apply hMfix
     ext k
     rw [mulVec_single_one]
-    have := g648b_fix i hi k
+    have := CertificateChecks.Batch12950.g648b_fix_58 i hi k
     simp only [Matrix.col_apply]
     rw [this]
     fin_cases k <;> rfl

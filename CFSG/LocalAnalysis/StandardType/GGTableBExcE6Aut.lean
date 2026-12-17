@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergE6
 public import CFSG.LocalAnalysis.StandardType.GGInnLocalDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,12 +16,6 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 namespace TableBExc
 
-theorem eq_one_of_sq_of_pow_odd {M : Type*} [Monoid M] {x : M} {p : ℕ} (hodd : Odd p)
-    (h2 : x ^ 2 = 1) (hp : x ^ p = 1) : x = 1 := by
-  obtain ⟨m, rfl⟩ := hodd
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hp
-  exact hp
-
 section AutC
 
 variable {K : Type} [Field K]
@@ -27,16 +24,16 @@ theorem exactNormalAut_eq_conj_of_mem {b : Fin Tag.E6.rank → Kˣ}
     (hb : rootDiagUnit .E6 b ∈ adjointGroup .E6 K) :
     exactNormalAut .E6 K b 1 0 = MulAut.conj (⟨rootDiagUnit .E6 b, hb⟩ : adjointGroup .E6 K) := by
   refine MulEquiv.ext fun h => Subtype.ext ?_
-  rw [coe_exactNormalAut, exactQ_zero, AutSt.units_map_entrywiseHom_one, MulAut.conj_apply]
+  rw [coe_exactNormalAut, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, MulAut.conj_apply]
   simp only [inv_one, mul_one, Subgroup.coe_mul, Subgroup.coe_inv]
 
 theorem pow_three_mem_inn_of_eq {α : MulAut (adjointGroup .E6 K)} {g : adjointGroup .E6 K}
     {a : Fin Tag.E6.rank → Kˣ} (hα : α = MulAut.conj g * exactNormalAut .E6 K a 1 0) :
     α ^ 3 ∈ (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range := by
-  have := AutSt.normal_range_conj (S := adjointGroup .E6 K)
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.normal_range_conj (K := adjointGroup .E6 K)
   set N := (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range with hN
   have hcube : rootDiagUnit .E6 (a ^ 3) ∈ adjointGroup .E6 K :=
-    CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup (rootDiagUnit_cube_mem_torusGroup_E6 a)
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_cube_mem_torusGroup_E6 a)
   have h3 : exactNormalAut .E6 K a 1 0 ^ 3 = exactNormalAut .E6 K (a ^ 3) 1 0 := by
     change AutSt.e6DiagHom K a ^ 3 = AutSt.e6DiagHom K (a ^ 3)
     rw [map_pow]
@@ -52,7 +49,7 @@ theorem card_le_mul_card_inf_inn_E6 [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Na
     Nat.card E ≤ p * Nat.card (E ⊓ (MulAut.conj : adjointGroup .E6 K →*
       MulAut (adjointGroup .E6 K)).range : Subgroup (MulAut (adjointGroup .E6 K))) := by
   have : Finite (adjointGroup .E6 K) := generated_group_finite .E6 K
-  have := TableBSymp.finite_mulAut (R := adjointGroup .E6 K)
+  have := finite_mulAut_82 (G := adjointGroup .E6 K)
   obtain ⟨Θ, -, -, hker, -, -⟩ := ordinary_E_field_graph_quotient_and_involutions .E6
     (Or.inl rfl) K
   have hcyc := isCyclic_ringAut K hf hK
@@ -75,7 +72,7 @@ theorem card_le_mul_card_inf_inn_E6 [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Na
     have hα : (e : MulAut (adjointGroup .E6 K)) =
         MulAut.conj g * exactNormalAut .E6 K a 1 0 :=
       eq_conj_mul_exactNormalAut_of_apply (σ := 1) (ε := 0) fun h => by
-        rw [hga h, exactQ_zero, AutSt.units_map_entrywiseHom_one, inv_one, mul_one, mul_one]
+        rw [hga h, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, inv_one, mul_one, mul_one]
     obtain ⟨k, -, hk⟩ := Nat.exists_mul_mod_eq_one_of_coprime
       ((Nat.coprime_primes Nat.prime_three hp).2 (Ne.symm hp3)) hp.one_lt
     rw [← pow_mul_eq_self_of_mod hk hep, pow_mul]

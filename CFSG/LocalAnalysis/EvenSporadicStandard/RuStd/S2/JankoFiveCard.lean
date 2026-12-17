@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.JankoCard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.JankoFiveJ1
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.EvenSporadicStandard.RuStd.S2
 open Subgroup CFSG.Walter CFSG.Walter.J1Props
 
 namespace JankoFive
-
-theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Nat.card (centralizer ({a} : Set A)) = Nat.card (centralizer ({e a} : Set B)) :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun x => by
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    show x * a = a * x ↔ e x * e a = e a * e x
-    rw [← map_mul, ← map_mul, e.injective.eq_iff])
 
 end JankoFive
 
@@ -66,7 +60,7 @@ theorem five_dvd_centralizer_three {r' : Γ} (hr' : orderOf r' = 3) :
   have hs : orderOf (e (QuotientGroup.mk r')) = 3 := by
     rw [MulEquiv.orderOf_eq]; exact hπord
   have h5 := walterJ1_three_five _ hs
-  rw [← JankoFive.card_centralizer_mulEquiv e] at h5
+  rw [← card_centralizer_congr e] at h5
   have hpre : ∀ c : Γ, c ∈ centralizer ({r'} : Set Γ) ↔
       (QuotientGroup.mk c : Γ ⧸ zpowers f) ∈
         centralizer ({(QuotientGroup.mk r' : Γ ⧸ zpowers f)} : Set (Γ ⧸ zpowers f)) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SteinbergBQRankOneChainIrreducible
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -42,21 +44,6 @@ theorem closure_conj_le {H : Subgroup (LinearMap.GeneralLinearGroup F V)}
   rintro _ ⟨h, hh, rfl⟩
   exact H.mul_mem (H.mul_mem hh ht) (H.inv_mem hh)
 
-theorem mul_apply' (g h : LinearMap.GeneralLinearGroup F V) (v : V) :
-    ((g * h : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v =
-      (g : V →ₗ[F] V) ((h : V →ₗ[F] V) v) := by
-  rw [Units.val_mul, mul_apply_eq_comp]
-
-theorem injective_apply (g : LinearMap.GeneralLinearGroup F V) :
-    Function.Injective (g : V →ₗ[F] V) := fun x y hxy => by
-  rw [← inv_apply_apply g x, hxy, inv_apply_apply]
-
-theorem eq_span_of_finrank_eq_one [FiniteDimensional F V] {E : Submodule F V}
-    (hE : finrank F E = 1) {e : V} (he : e ∈ E) (he0 : e ≠ 0) : E = F ∙ e := by
-  symm
-  refine Submodule.eq_of_le_of_finrank_eq ((Submodule.span_singleton_le_iff_mem e E).2 he) ?_
-  rw [finrank_span_singleton he0, hE]
-
 theorem finrank_map_of_disjoint {W : Type*} [AddCommGroup W] [Module F W]
     (f : V →ₗ[F] W) (E : Submodule F V) (hE : Disjoint E (LinearMap.ker f)) :
     finrank F (E.map f) = finrank F E := by
@@ -92,9 +79,9 @@ theorem trivialOnBoth_le_pCore {p : ℕ} [CharP F p] (H : Subgroup (LinearMap.Ge
         rintro a b ⟨ha1, ha2⟩ ⟨hb1, hb2⟩
         refine ⟨fun c hc => ?_, fun v => ?_⟩
         · change ((a * b : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) c = c
-          rw [mul_apply', hb1 c hc, ha1 c hc]
+          rw [gl_mul_apply, hb1 c hc, ha1 c hc]
         · change ((a * b : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v - v ∈ C
-          rw [mul_apply']
+          rw [gl_mul_apply]
           have h1 := C.add_mem (ha2 (((b : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v))
             (hb2 v)
           rwa [sub_add_sub_cancel] at h1
@@ -103,22 +90,22 @@ theorem trivialOnBoth_le_pCore {p : ℕ} [CharP F p] (H : Subgroup (LinearMap.Ge
         refine ⟨fun c hc => ?_, fun v => ?_⟩
         · change ((a⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) c = c
           conv_lhs => rw [← ha1 c hc]
-          exact inv_apply_apply _ c
+          exact gl_inv_apply_apply _ c
         · change ((a⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v - v ∈ C
           have h1 := ha2 (((a⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v)
-          rw [apply_inv_apply] at h1
+          rw [gl_apply_inv_apply'] at h1
           have h2 := C.neg_mem h1
           rwa [neg_sub] at h2 }
   have hAn : A.Normal := by
     refine ⟨fun a ha g => ⟨fun c hc => ?_, fun v => ?_⟩⟩
     · change ((g * a * g⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) c = c
-      rw [mul_apply', mul_apply', ha.1 _ (hCH _ (g⁻¹).2 c hc)]
-      exact apply_inv_apply (g : LinearMap.GeneralLinearGroup F V) c
+      rw [gl_mul_apply, gl_mul_apply, ha.1 _ (hCH _ (g⁻¹).2 c hc)]
+      exact gl_apply_inv_apply' (g : LinearMap.GeneralLinearGroup F V) c
     · change ((g * a * g⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v - v ∈ C
-      rw [mul_apply', mul_apply']
+      rw [gl_mul_apply, gl_mul_apply]
       have h1 := hCH _ g.2 _ (ha.2 (((g⁻¹ : LinearMap.GeneralLinearGroup F V) :
         V →ₗ[F] V) v))
-      rwa [map_sub, apply_inv_apply] at h1
+      rwa [map_sub, gl_apply_inv_apply'] at h1
   have hAp : IsPGroup p A := by
     intro a
     refine ⟨1, ?_⟩
@@ -186,9 +173,9 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
     intro n hn
     have h1 := (hC c).1 hc (h⁻¹ * n * h)
       (by simpa using conj_mem_closure_conj (H.inv_mem hh) hn)
-    rw [mul_apply', mul_apply'] at h1
+    rw [gl_mul_apply, gl_mul_apply] at h1
     have h2 := congrArg (h : V →ₗ[F] V) h1
-    rwa [apply_inv_apply] at h2
+    rwa [gl_apply_inv_apply'] at h2
   have hEne : ∃ e ∈ E, e ≠ 0 := by
     by_contra h1
     push Not at h1
@@ -228,7 +215,7 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
     obtain ⟨w, rfl⟩ := hx
     refine Submodule.subset_span ⟨h * t * h⁻¹, Subgroup.subset_closure ⟨h, hh, rfl⟩,
       (h : V →ₗ[F] V) w, ?_⟩
-    rw [hTe, map_sub, mul_apply', mul_apply', inv_apply_apply]
+    rw [hTe, map_sub, gl_mul_apply, gl_mul_apply, gl_inv_apply_apply]
   have hmax : ∀ W : Submodule F V, (∀ h ∈ H, ∀ w ∈ W, (h : V →ₗ[F] V) w ∈ W) → W ≠ ⊤ →
       W ≤ C := by
     intro W hW hWtop
@@ -255,20 +242,20 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
       | mem x hx =>
         intro w hw
         obtain ⟨h, hh, rfl⟩ := hx
-        rw [mul_apply', mul_apply', htW _ (hW _ (H.inv_mem hh) w hw), apply_inv_apply]
+        rw [gl_mul_apply, gl_mul_apply, htW _ (hW _ (H.inv_mem hh) w hw), gl_apply_inv_apply']
       | inv_mem x hx =>
         intro w hw
         obtain ⟨h, hh, rfl⟩ := hx
         have h1 : ((h * t * h⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) w = w := by
-          rw [mul_apply', mul_apply', htW _ (hW _ (H.inv_mem hh) w hw), apply_inv_apply]
+          rw [gl_mul_apply, gl_mul_apply, htW _ (hW _ (H.inv_mem hh) w hw), gl_apply_inv_apply']
         conv_lhs => rw [← h1]
-        exact inv_apply_apply _ w
+        exact gl_inv_apply_apply _ w
       | one =>
         intro w _
         rfl
       | mul x y _ _ hx hy =>
         intro w hw
-        rw [mul_apply', hy w hw, hx w hw]
+        rw [gl_mul_apply, hy w hw, hx w hw]
     intro w hw
     rw [hC]
     intro n hn
@@ -284,7 +271,7 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
       map_mul' := fun g h => by
         refine LinearMap.ext fun x => Submodule.Quotient.induction_on _ x fun v => ?_
         rw [mul_apply_eq_comp, Submodule.mapQ_apply, Submodule.mapQ_apply,
-          Submodule.mapQ_apply, Subgroup.coe_mul, mul_apply'] }
+          Submodule.mapQ_apply, Subgroup.coe_mul, gl_mul_apply] }
   let ρ : H →* LinearMap.GeneralLinearGroup F (V ⧸ C) := ρ₀.toHomUnits
   have hρ : ∀ (h : H) (v : V), ((ρ h : LinearMap.GeneralLinearGroup F (V ⧸ C)) :
       (V ⧸ C) →ₗ[F] (V ⧸ C)) (C.mkQ v) =
@@ -308,10 +295,10 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
           have hninv : ∀ c ∈ C, ((n⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) c = c :=
             fun c hc => by
               conv_lhs => rw [← hn' c hc]
-              exact inv_apply_apply _ c
+              exact gl_inv_apply_apply _ c
           simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-          rw [mul_apply', mul_apply', mul_apply', hninv c hc,
-            hn' _ (hCH _ (H.inv_mem h.2) c hc), apply_inv_apply]
+          rw [gl_mul_apply, gl_mul_apply, gl_mul_apply, hninv c hc,
+            hn' _ (hCH _ (H.inv_mem h.2) c hc), gl_apply_inv_apply']
         · have h2 : ρ (h * ⟨n, hNH hn⟩ * h⁻¹ * (⟨n, hNH hn⟩ : H)⁻¹) = 1 := by
             rw [map_mul, map_mul, map_mul, map_inv, map_inv, hh1, inv_one, one_mul, mul_one,
               mul_inv_cancel]
@@ -328,7 +315,7 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
         obtain ⟨n, hn, v, rfl⟩ := hx
         have h1 := congrArg (fun k : H => ((k : LinearMap.GeneralLinearGroup F V) :
           V →ₗ[F] V) v) (hcomm n hn)
-        simp only [Subgroup.coe_mul, mul_apply'] at h1
+        simp only [Subgroup.coe_mul, gl_mul_apply] at h1
         set c := ((h : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v - v with hc
         have h2 : ((h : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v = v + c := by
           rw [hc]
@@ -378,24 +365,24 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
       ext v
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.sub_apply,
         one_apply_eq_self]
-      rw [hρ, hx, mul_apply', mul_apply', map_sub (h : V →ₗ[F] V), apply_inv_apply, map_sub]
+      rw [hρ, hx, gl_mul_apply, gl_mul_apply, map_sub (h : V →ₗ[F] V), gl_apply_inv_apply', map_sub]
     have h2 : LinearMap.range (((ρ x : LinearMap.GeneralLinearGroup F (V ⧸ C)) :
         (V ⧸ C) →ₗ[F] (V ⧸ C)) - 1) =
         (E.map (h : V →ₗ[F] V)).map C.mkQ := by
       rw [← LinearMap.range_comp_of_range_eq_top _ (Submodule.range_mkQ C), h1,
         LinearMap.range_comp, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top,
         ← hE]
-      exact LinearMap.range_eq_top.2 fun v => ⟨(h : V →ₗ[F] V) v, inv_apply_apply h v⟩
+      exact LinearMap.range_eq_top.2 fun v => ⟨(h : V →ₗ[F] V) v, gl_inv_apply_apply h v⟩
     rw [h2, finrank_map_of_disjoint, finrank_map_of_disjoint, hrankE]
     · rw [Submodule.disjoint_def]
       intro e _ he
-      exact injective_apply h (by rw [LinearMap.mem_ker.1 he, map_zero])
+      exact RankThree.PartTwo.Sec17.Ronan1724BFT.gl_injective h (by rw [LinearMap.mem_ker.1 he, map_zero])
     · rw [Submodule.disjoint_def]
       rintro _ ⟨e, heE, rfl⟩ he
       rw [Submodule.ker_mkQ] at he
       have h3 : e ∈ C := by
         have h4 := hCH _ (H.inv_mem hh) _ he
-        rwa [inv_apply_apply] at h4
+        rwa [gl_inv_apply_apply] at h4
       have h4 : e ∈ E ⊓ C := ⟨heE, h3⟩
       rw [hEC] at h4
       rw [(Submodule.mem_bot F).1 h4, map_zero]

@@ -38,6 +38,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,23 +49,6 @@ namespace CFSG.GH74.KGroups
 
 @[expose] def pow3list {G : Type*} [Group G] (x y : G) : List G :=
   [1, x, x ^ 2, y, x * y, x ^ 2 * y, y ^ 2, x * y ^ 2, x ^ 2 * y ^ 2]
-
-theorem exists_mem_notMem_list {G : Type*} [Group G] (R : Subgroup G) (L : List G)
-    (h : L.length < Nat.card R) : ∃ z ∈ R, z ∉ L := by
-  classical
-  have hfin : Finite R := Nat.finite_of_card_ne_zero (by omega)
-  by_contra hcon
-  push Not at hcon
-  have : Nat.card R ≤ L.length := by
-    have hinj : Function.Injective
-        (fun z : R => (⟨z.1, List.mem_toFinset.2 (hcon z.1 z.2)⟩ : L.toFinset)) := by
-      intro a b hab
-      have h2 : a.1 = b.1 := congrArg (Subtype.val : L.toFinset → G) hab
-      exact Subtype.ext h2
-    have h1 := Nat.card_le_card_of_injective _ hinj
-    rw [Nat.card_eq_fintype_card (α := L.toFinset), Fintype.card_coe] at h1
-    exact h1.trans (List.toFinset_card_le L)
-  omega
 
 theorem elemAb_card_le {G : Type*} [Group G] [Finite G] (p : ℕ) [Fact p.Prime] (R : Subgroup G)
     (hR : ElemAb p R) (k : ℕ) (hk : ¬ p ^ (k + 1) ∣ Nat.card G) : Nat.card R ≤ p ^ k := by
@@ -97,14 +81,14 @@ theorem exists_two_independent {G : Type*} [Group G] (R : Subgroup G)
       rw [Finite.card_le_one_iff_subsingleton]
       exact ⟨fun a b => Subtype.ext ((hcon a a.2).trans (hcon b b.2).symm)⟩
     omega
-  obtain ⟨y, hy, hyn⟩ := exists_mem_notMem_list R [1, x, x ^ 2] (by simp; omega)
+  obtain ⟨y, hy, hyn⟩ := exists_not_mem_of_length_lt R [1, x, x ^ 2] (by simp; omega)
   exact ⟨x, hx, y, hy, hx1, hyn⟩
 
 theorem exists_three_independent {G : Type*} [Group G] (R : Subgroup G)
     (hcard : 9 < Nat.card R) :
     ∃ x ∈ R, ∃ y ∈ R, ∃ z ∈ R, x ≠ 1 ∧ y ∉ ([1, x, x ^ 2] : List G) ∧ z ∉ pow3list x y := by
   obtain ⟨x, hx, y, hy, hx1, hyn⟩ := exists_two_independent R (by omega)
-  obtain ⟨z, hz, hzn⟩ := exists_mem_notMem_list R (pow3list x y) (by simp [pow3list]; omega)
+  obtain ⟨z, hz, hzn⟩ := exists_not_mem_of_length_lt R (pow3list x y) (by simp [pow3list]; omega)
   exact ⟨x, hx, y, hy, z, hz, hx1, hyn, hzn⟩
 
 theorem pow3list_map {G H : Type*} [Group G] [Group H] (f : G →* H) (x y : G) :
@@ -475,3 +459,53 @@ theorem AutModel.fixed_solvable
   exact Group.isSolvable_of_isSolvable_injective hinj
 
 end CFSG.GH74.KGroups
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.HeldFix
+open CFSG.GH74.KGroups
+
+public theorem blockHom_natAdd {n m : ℕ} (σ : Equiv.Perm (Fin n)) (τ : Equiv.Perm (Fin m))
+    (y : Fin m) : blockHom n m (σ, τ) (Fin.natAdd n y) = Fin.natAdd n (τ y) := by
+  simp [blockHom, Equiv.permCongr_apply]
+
+end CFSG.ComponentClassification.GrSLit.HeldFix
+
+namespace CFSG.ComponentClassification.FooteSmall
+open CFSG.GH74.KGroups
+
+public theorem _root_.CFSG.ComponentClassification.CatFactsSmall.conj_mem_P_of_mem_A {K G : Type*} [Group K] [Group G] (M : AutModel K G) {g : G} (hg : g ∈ M.A)
+    {c : G} (hc : c ∈ M.P) : g * c * g⁻¹ ∈ M.P := by
+  have h := M.spec (M.Φ.symm ⟨g, hg⟩) (M.e.symm ⟨c, hc⟩)
+  simp only [MulEquiv.apply_symm_apply] at h
+  rw [← h]
+  exact (M.e _).2
+
+end CFSG.ComponentClassification.FooteSmall
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open CFSG.GH74.KGroups
+
+public theorem autModel_phi_conj {K H : Type} [Group K] [Group H] (M : AutModel K H) (hPA : M.P ≤ M.A)
+    (k : K) : (M.Φ (MulAut.conj k) : H) = (M.e k : H) := by
+  set a : M.A := ⟨(M.e k : H), hPA (M.e k).2⟩ with ha
+  have hΦψ : M.Φ (M.Φ.symm a) = a := M.Φ.apply_symm_apply a
+  have hψ : M.Φ.symm a = MulAut.conj k := by
+    ext x
+    apply M.e.injective
+    apply Subtype.ext
+    rw [M.spec _ x, hΦψ]
+    simp [ha, MulAut.conj_apply]
+  rw [← hψ, hΦψ]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.ComponentClassification.GrSLit.HeldFix
+open CFSG.GH74.KGroups
+
+public theorem blockHom_castAdd {n m : ℕ} (σ : Equiv.Perm (Fin n)) (τ : Equiv.Perm (Fin m))
+    (x : Fin n) : blockHom n m (σ, τ) (Fin.castAdd m x) = Fin.castAdd m (σ x) := by
+  simp [blockHom, Equiv.permCongr_apply]
+
+end CFSG.ComponentClassification.GrSLit.HeldFix

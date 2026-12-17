@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.LU.Local.FiveL66c
 public import CFSG.GH74.GLS.LU.Local.FiveW
 public import CFSG.GH74.GLS.LU.Local.FiveL66b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -63,7 +64,7 @@ theorem ModelPic.five66W (pic : ModelPic z t u K₁ K₂ ht hu z' S' K₁' K₂'
   have hP'le : centralizer ((UU z' u' : Subgroup Gs) : Set Gs) ≤ Cz z' := fun h hh =>
     Subgroup.mem_centralizer_singleton_iff.mpr (mem_PP.mp hh).1
   have hw'C : w' ∈ Cz z' := pic.K₁'_le hw'K
-  obtain ⟨w₁, hw₁C, hψw₁⟩ := exists_psi_eq ψ hw'C
+  obtain ⟨w₁, hw₁C, hψw₁⟩ := exists_elt ψ hw'C
   have ht'z : t' * z' = z' * t' := by
     have h : ((ψ ⟨t, ht⟩ : ↥(Cz z')) : Gs) * ((ψ ⟨z, hzC⟩ : ↥(Cz z')) : Gs) =
         ((ψ ⟨z, hzC⟩ : ↥(Cz z')) : Gs) * ((ψ ⟨t, ht⟩ : ↥(Cz z')) : Gs) :=

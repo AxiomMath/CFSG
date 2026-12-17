@@ -131,17 +131,6 @@ theorem qtwoDB3_exists_Hab (hbase : QTwoUnitBase p B Bs x L ψ ε) (hm : 5 ≤ m
       show qtwoDB3_a2_chart hbase s a * (qtwoDB3_a2_chart hbase s b)⁻¹ = 1
       rw [hcv, mul_inv_cancel]
 
-private theorem qtwoDB3_a2_perm_mulVec (σ : Equiv.Perm (Fin m)) (i : Fin m) :
-    Matrix.mulVec
-      (((ggPermSU (K := F0) (f := 1) (n := m) σ : Su F0 2 1 m) : GL (Fin m) F0) :
-        Matrix (Fin m) (Fin m) F0) (Pi.single i 1) = Pi.single (σ⁻¹ i) 1 := by
-  have hcoe : (((ggPermSU (K := F0) (f := 1) (n := m) σ : Su F0 2 1 m) :
-      GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) = σ.permMatrix F0 := rfl
-  rw [hcoe, Matrix.permMatrix_mulVec]
-  funext j
-  simp only [Function.comp_apply, Pi.single_apply]
-  exact if_congr (Equiv.eq_symm_apply σ).symm rfl rfl
-
 omit [Finite G] in
 private theorem qtwoDB3_a2_conj_induces {b : G} {c : Fin m → F0ˣ}
     (hc : qTwoChartTwoThree_induces ψ b c) (σ : Equiv.Perm (Fin m)) :
@@ -150,7 +139,7 @@ private theorem qtwoDB3_a2_conj_induces {b : G} {c : Fin m → F0ˣ}
         (ψ (ggPermSU (K := F0) (f := 1) (n := m) σ))⁻¹) (fun i => c (σ i)) := by
   have h := qTwoChartTwoThree_induces_conj hc
     (u := ggPermSU (K := F0) (f := 1) (n := m) σ) (σ := σ⁻¹)
-    (qtwoDB3_a2_perm_mulVec σ)
+    (qtwoDB3_a1_perm_mulVec σ)
   have h' : (fun i => c ((σ⁻¹).symm i)) = fun i => c (σ i) := by
     funext i
     rfl

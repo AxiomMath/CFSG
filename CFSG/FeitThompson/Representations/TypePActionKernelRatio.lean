@@ -6,6 +6,11 @@ import CFSG.FeitThompson.Local.PairedFittingSaturationsDisjoint
 import CFSG.FeitThompson.Representations.PairedSupportingKernelCollapse
 import CFSG.FeitThompson.Representations.TypeIIIToVCoherenceFrobeniusPartner
 public import CFSG.FeitThompson.Representations.TwoTISaturationsFourRegionAverage
+import CFSG.FeitThompson.Representations.TypePNoFittingInducedWitness
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements
+import CFSG.Shared.FeitThompson.Statements.SigmaNormalizerTauStatements
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -65,10 +70,6 @@ theorem lt_div_of_div_lt {m : ℚ} {p q u c : ℕ} (hp : 0 < p) (hq : 0 < q) (hc
     field_simp
   rwa [e1, e2] at h2
 
-theorem hallCoreIn_eq (M : Subgroup G) : Prep03.hallCoreIn M = hallCoreOf M := (rfl)
-
-theorem fittingIn_eq [Finite G] (M : Subgroup G) : Prep03.fittingIn M = fittingOf M := (rfl)
-
 theorem cent_eq (U M : Subgroup G) :
     cent U (Prep03.hallCoreIn M : Set G) = centralizerIn U (hallCoreOf M) := (rfl)
 
@@ -101,7 +102,7 @@ theorem natCard_fittingIn_eq
     Nat.card ↥(Prep03.fittingIn M) = p ^ q * c := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hcardH, -, -, -, -, -, -, hdir, -, -, -⟩ :=
     h₂ G (isMinimalSimpleOdd_of_isAmbient hG) M U W₁ W₂ hcfg.isCoatom hcfg.config p q hp hq
-  rw [fittingIn_eq, hdir.card_eq_mul, hcardH, hc, cent_eq]
+  rw [Proofs.NoFittingInducedWitness.fittingIn_eq_fittingOf, hdir.card_eq_mul, hcardH, hc, cent_eq]
 
 theorem exists_partner (h₃ : CFSG.FeitThompson.Statements.FNI_type_p_prime_factors.{u})
     {G : Type u} [Group G] [Fintype G] (hG : IsAmbient G) {M U W₁ W₂ : Subgroup G}
@@ -112,53 +113,12 @@ theorem exists_partner (h₃ : CFSG.FeitThompson.Statements.FNI_type_p_prime_fac
     h₃ G (isMinimalSimpleOdd_of_isAmbient hG) M U W₁ W₂ hcfg.isCoatom hcfg.config _ _ rfl rfl
   exact ⟨N, hN, hNM, V₀, hV₀N, hV₀cfg, hint⟩
 
-theorem sat_eq_conjugatesOfSet (A : Set G) : Prep03.sat A = Group.conjugatesOfSet A := by
-  ext x
-  simp only [Prep03.sat, Set.mem_iUnion, Group.mem_conjugatesOfSet_iff,
-    isConj_iff]
-  constructor
-  · rintro ⟨g, a, ha, rfl⟩
-    exact ⟨a, ha, g⁻¹, by group⟩
-  · rintro ⟨a, ha, c, rfl⟩
-    exact ⟨c⁻¹, a, ha, by group⟩
-
-theorem satSet_eq_conjugatesOfSet (A : Set G) :
-    CFSG.FeitThompson.satSet A = Group.conjugatesOfSet A := by
-  ext x
-  simp only [CFSG.FeitThompson.satSet, CFSG.FeitThompson.conjSet, Set.mem_iUnion, Set.mem_image,
-    Group.mem_conjugatesOfSet_iff, isConj_iff]
-  constructor
-  · rintro ⟨g, a, ha, rfl⟩
-    exact ⟨a, ha, g⁻¹, by group⟩
-  · rintro ⟨a, ha, c, rfl⟩
-    exact ⟨c⁻¹, a, ha, by group⟩
-
 omit [Group G] in
 theorem sum_indicator_one [Fintype G] (s : Set G) :
     ∑ x : G, s.indicator (fun _ => (1 : ℝ)) x = (s.ncard : ℝ) := by
   classical
   rw [Set.ncard_eq_toFinset_card']
   simp [Set.indicator_apply, Finset.sum_boole]
-
-theorem sum_norm_sq_eq_of_cfInner_self_eq_one [Fintype G] {f : G → ℂ}
-    (hf : cfInner f f = 1) : ∑ x : G, ‖f x‖ ^ 2 = (Nat.card G : ℝ) := by
-  rw [cfInner_def] at hf
-  have hG : (Nat.card G : ℂ) ≠ 0 := by exact_mod_cast Nat.card_pos.ne'
-  have h1 : ∑ g : G, f g * (starRingEnd ℂ) (f g) = (Nat.card G : ℂ) := by
-    field_simp at hf; linear_combination hf
-  have h2 : ∀ g : G, f g * (starRingEnd ℂ) (f g) = ((‖f g‖ ^ 2 : ℝ) : ℂ) := fun g => by
-    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  simp only [h2] at h1
-  exact_mod_cast h1
-
-theorem one_le_norm_apply_one_of_mem_signedIrr {f : G → ℂ} (hf : f ∈ signedIrr G) :
-    1 ≤ ‖f 1‖ := by
-  rcases mem_signedIrr.1 hf with h | h
-  · obtain ⟨d, hd, hd1⟩ := NormalInducedFamily.exists_apply_one_eq_of_mem_Irr h
-    rw [hd1, Complex.norm_natCast]; exact_mod_cast hd
-  · obtain ⟨d, hd, hd1⟩ := NormalInducedFamily.exists_apply_one_eq_of_mem_Irr h
-    have : f 1 = -(d : ℂ) := by rw [← hd1]; simp
-    rw [this, norm_neg, Complex.norm_natCast]; exact_mod_cast hd
 
 theorem isClassFun_norm_sq_add {ρ η : G → ℂ} (hρ : ρ ∈ classFun G) (hη : η ∈ classFun G) :
     IsClassFun (fun x => ‖ρ x‖ ^ 2 + ‖η x‖ ^ 2) := by
@@ -364,14 +324,14 @@ theorem exists_side_bounds
     exists_rowData hG.odd_natCard hc hW α β hα hαinj hαsurj hβ hw i0
   set u := (cent U (Prep03.hallCoreIn M : Set G)).relIndex U with hu
   obtain ⟨-, ν, δ, e, hδ, he, hνiso, hTS, hdeg, hνind, -, hrow, -, hSirr, hcolorth, hdist⟩ :=
-    CFSG.FeitThompson.Proofs.FCH_type_p_oriented_core_family h₁ h₂ h₄ h₅ h₆ h₇ G hG M U W₁ W₂ hcfg
+    orientedCoreFamily_aux h₁ h₂ h₄ h₅ h₆ h₇ G hG M U W₁ W₂ hcfg
       u rfl I J inferInstance inferInstance i0 j0' α β hα hβ hαinj hβinj hαsurj hβsurj hα0 hβ0
       bar hbar w hw σ ω hσ hω δj (fun j => δj j • σ (w i0 j)) ell
       (fun i j => ell i * (δj j • σ (w i0 j))) (fun j => ∑ i : I, ell i * (δj j • σ (w i0 j))) η
       hδj (fun _ => rfl) hδjIrr hell (fun _ _ => rfl) (fun _ => rfl) hη _ _ rfl rfl
   refine ⟨ν, hνiso, hTS, ?_, ?_⟩
   · intro i0' hi0' j₀ hj₀
-    exact CFSG.FeitThompson.Proofs.FCH_type_p_three_fitting_norm_bounds h₂ G hG M U W₁ W₂ hcfg u rfl
+    exact CFSG.FeitThompson.threeFittingNormBounds_aux h₂ G hG M U W₁ W₂ hcfg u rfl
       I J inferInstance inferInstance i0 j0' α β hα hβ hαinj hβinj hαsurj hβsurj hα0 hβ0
       bar hbar w hw σ ω hσ hω δj (fun j => δj j • σ (w i0 j)) ell
       (fun i j => ell i * (δj j • σ (w i0 j))) (fun j => ∑ i : I, ell i * (δj j • σ (w i0 j))) η
@@ -500,7 +460,7 @@ private theorem partnerDeficit_lt_aux
       _ rfl hwit'
   have hdisj := CFSG.FeitThompson.Proofs.FCH_paired_fitting_saturations_disjoint _h₂ G hG2 M U W₁ W₂
     hM hcM _ _ _ rfl rfl rfl _ _ _ rfl rfl rfl N V₀ hN hNM hV₀N hcN _ _ _ rfl rfl rfl _ rfl
-  rw [satSet_eq_conjugatesOfSet, satSet_eq_conjugatesOfSet] at hdisj
+  rw [OppositeSupportingKernelNormBound.satSet_eq_conjugatesOfSet, OppositeSupportingKernelNormBound.satSet_eq_conjugatesOfSet] at hdisj
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hcardHN, -, -, -, -, -, -, -, -, -, hTIN⟩ :=
     _h₂ G hG5 N V₀ W₂ W₁ hN hcN _ _ rfl rfl
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hTIM⟩ :=
@@ -588,8 +548,8 @@ private theorem partnerDeficit_lt_aux
   rw [hconst] at hone
   have htot : ∑ x, f x = 2 * (Nat.card G : ℝ) := by
     rw [hfdef]; simp only
-    rw [Finset.sum_add_distrib, sum_norm_sq_eq_of_cfInner_self_eq_one hρ1,
-      sum_norm_sq_eq_of_cfInner_self_eq_one hη'1]; ring
+    rw [Finset.sum_add_distrib, sum_norm_sq_of_cfInner_self_eq_one hρ1,
+      sum_norm_sq_of_cfInner_self_eq_one hη'1]; ring
   rw [htot] at hsum
   have hsplit : ∀ X : Subgroup G, ∑ x, ((X : Set G) \ {1}).indicator f x
       = sumSqOn (Prep03.sharp X) ρ + sumSqOn (Prep03.sharp X) η' := by
@@ -606,13 +566,13 @@ private theorem partnerDeficit_lt_aux
     rw [sat_eq_conjugatesOfSet, sat_eq_conjugatesOfSet, Set.compl_eq_univ_sdiff]
   rw [hGset] at hG0
   have hf1 : 2 ≤ f 1 := by
-    have h1 := one_le_norm_apply_one_of_mem_signedIrr hρs
-    have h2 := one_le_norm_apply_one_of_mem_signedIrr hη's
+    have h1 := MultipleCoverDeficit.one_le_norm_apply_one_of_mem_signedIrr hρs
+    have h2 := MultipleCoverDeficit.one_le_norm_apply_one_of_mem_signedIrr hη's
     rw [hfdef]; simp only; nlinarith
   have hcardM := natCard_M_eq _h₂ _hG _hcfg rfl rfl
   have hcardN := natCard_M_eq _h₂ _hG hcfgN rfl rfl
   have hcommN := natCard_W₁_mul_natCard_commutator hcN
-  have hUc := relIndex_mul_card_of_le (inf_le_left : cent U (Prep03.hallCoreIn M : Set G) ≤ U)
+  have hUc := relIndex_mul_natCard (inf_le_left : cent U (Prep03.hallCoreIn M : Set G) ≤ U)
   have hvv : (cent V₀ (Prep03.hallCoreIn N : Set G)).relIndex V₀ = Nat.card V₀ := hcardV.symm
   have hFN' : Nat.card ↥(Prep03.fittingIn N) = Nat.card W₁ ^ Nat.card W₂ := by
     have hFH : Prep03.fittingIn N = CFSG.FeitThompson.Prep05.hallCoreOf N := by
@@ -697,17 +657,6 @@ namespace CFSG.FeitThompson.Proofs
 open CFSG.FeitThompson
 
 universe u
-
-theorem FCH_type_p_action_kernel_ratio
-    (h₁ : Statements.FNI_p_configuration_kappa_factors.{u})
-    (h₂ : Statements.FNI_type_p_elementary_core_structure.{u})
-    (h₃ : Statements.FNI_type_p_prime_factors.{u})
-    (h₄ : Statements.FPF_non_type_i_sigma_core_identities.{u})
-    (h₅ : Statements.FTS_canonical_signalizer_full_support_coprimality.{u})
-    (h₆ : Statements.FTS_canonical_signalizer_structure.{u})
-    (h₇ : Statements.FTS_type_II_extended_support_ti.{u}) :
-    Statements.FCH_type_p_action_kernel_ratio.{u} :=
-  ActionKernelRatio.actionKernelRatio_aux h₁ h₂ h₃ h₄ h₅ h₆ h₇
 
 end CFSG.FeitThompson.Proofs
 

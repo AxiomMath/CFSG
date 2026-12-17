@@ -217,7 +217,7 @@ theorem D1OneSmallData.exists_scalar_cz (hβ : KFactBeta) (hSch : KFactCatalogSc
   have hUPK : U ≤ (Pbar : Subgroup (C ⧸ Oz)) ⊓ KC := by
     rw [← hT']
     exact Subgroup.map_mono hAT'
-  have hUel : IsElemAbelian 3 U := isElemAbelian_map_of_isElemAbelian KC.subtype hAel
+  have hUel : IsElemAbelian 3 U := RankThree.PartTwo.Sec13.F135Last.r3_isElemAbelian_map KC.subtype hAel
   set ZX : Subgroup G := X ⊓ Subgroup.centralizer (X : Set G) with hZX
   have hZXU : ∀ x (hx : x ∈ ZX), ρ ⟨x, hXC hx.1⟩ ∈ U := by
     intro x hx
@@ -270,7 +270,7 @@ theorem D1OneSmallData.exists_scalar_cz (hβ : KFactBeta) (hSch : KFactCatalogSc
   obtain ⟨hscalG, horbG⟩ := scalar_push C.subtype (A₂ := Ah.map C.subtype) rfl
     (fun a _ h => C.subtype_injective (h.trans (map_one _).symm)) hucN
     (t₂ := ((u * c₀ : C) : G)) (fun k a _ => by simp) hscalC horbC
-  refine ⟨Ah.map C.subtype, ?_, isElemAbelian_map_of_isElemAbelian C.subtype hAhel, ?_,
+  refine ⟨Ah.map C.subtype, ?_, RankThree.PartTwo.Sec13.F135Last.r3_isElemAbelian_map C.subtype hAhel, ?_,
     ((u * c₀ : C) : G), ?_, Subgroup.le_normalizer_map C.subtype ⟨_, hucN, rfl⟩, m, lam, hm,
     hlam, hscalG, horbG⟩
   · rintro _ ⟨a, ha, rfl⟩

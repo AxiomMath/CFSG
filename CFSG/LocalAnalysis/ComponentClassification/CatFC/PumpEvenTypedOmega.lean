@@ -21,9 +21,9 @@ theorem evenOuterTypedConclusion_of_mulEquiv {X Y : Type} [Group X] [Group Y] [F
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv'
     (P.equivMapOfInjective Φ.toMonoidHom Φ.injective)
   rcases h _ hM with ⟨τ', n', f', hadm, hL, himp⟩ | ⟨⟨e⟩⟩ | hL
-  · exact Or.inl ⟨τ', n', f', hadm, LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hL, himp⟩
+  · exact Or.inl ⟨τ', n', f', hadm, Blueprint.LieModel.of_mulEquiv eZ.symm hL, himp⟩
   · exact Or.inr (Or.inl ⟨eZ.trans e⟩)
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hL))
+  · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv eZ.symm hL))
 
 theorem evenOuterTypedConclusion_of_simple {X Y : Type} [Group X] [Finite X] [Group Y]
     [IsSimpleGroup Y] (e : X ≃* Y) {τ : StatedLieTag} {n f : ℕ}
@@ -44,10 +44,10 @@ theorem evenOuterTypedConclusion_of_simple {X Y : Type} [Group X] [Finite X] [Gr
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
     (((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv).trans e)
   rcases hY with ⟨τ', n', f', hadm, hm, hne⟩ | ⟨⟨eA⟩⟩ | hm
-  · exact EvenOuterTypedConclusion.of_ne hadm (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hm)
+  · exact EvenOuterTypedConclusion.of_ne hadm (Blueprint.LieModel.of_mulEquiv eZ.symm hm)
       hne
   · exact Or.inr (Or.inl ⟨eZ.trans eA⟩)
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hm))
+  · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv eZ.symm hm))
 
 end Transport
 
@@ -228,7 +228,7 @@ theorem even_omega_field_evenOuterTypedConclusion (τ : StatedLieTag) (hf : 1 �
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hM'
     ((MulEquiv.subgroupCongr hM'eq).trans ((eNY.trans eJ.symm).trans eY))
   exact EvenOuterTypedConclusion.of_ne hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hlie) (Or.inl hne)
+    (Blueprint.LieModel.of_mulEquiv eZ.symm hlie) (Or.inl hne)
 
 theorem even_omega_outer_fixed_cases_typed (τ : StatedLieTag) (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) (hn : 4 ≤ n) {Q : QuadraticForm K (Fin (2 * n) → K)}
@@ -257,7 +257,7 @@ theorem even_omega_outer_fixed_cases_typed (τ : StatedLieTag) (hf : 1 ≤ f)
     exact (orderOf_injective (MulAut.congr β⁻¹).toMonoidHom (MulAut.congr β⁻¹).injective
       α).trans hα
   have hγo : β⁻¹ * α * β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [← hc, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [← hc, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   let eβ : fixedSubgroup α ≃* fixedSubgroup (β⁻¹ * α * β) :=
     (fixedSubgroupCongrEquiv β⁻¹ α).trans (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc))
@@ -307,7 +307,7 @@ open CFSG.ComponentClassification.CatLeafProof
 theorem evenOuterTypedFamilyInput_of_orthogonal {t : StatedLieTag}
     (ht : t = .POmegaPlus ∨ t = .POmegaMinus) : EvenOuterTypedFamilyInput t := by
   intro J _ n f hadm hm α hα hαo P hP
-  have hC : StatedClassicalModel J t n 2 f := EvenOrthSelector.statedModel_of_lieModel
+  have hC : StatedClassicalModel J t n 2 f := HarrisLit.T1.F3FG.lieModel_classical
     (by rcases ht with rfl | rfl <;> decide) hm
   have hf : 1 ≤ f := hadm.2.1
   have hn : 4 ≤ n := by rcases ht with rfl | rfl <;> exact hadm.2.2
@@ -317,11 +317,11 @@ theorem evenOuterTypedFamilyInput_of_orthogonal {t : StatedLieTag}
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hβo : MulAut.congr e α ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   let eα := fixedSubgroupCongrEquiv e α
   rcases even_omega_outer_fixed_cases_typed t hf hK hn hQ hT hE hconj _ hβ hβo with hch | hall
-  · exact absurd hP (not_isPComponent_of_isCharacteristicP
+  · exact absurd hP (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP
       (LocalAnalysis.ComponentInitial.isCharacteristicP_of_mulEquiv eα.symm hch) P)
   · exact evenOuterTypedConclusion_of_mulEquiv eα hall hP
 

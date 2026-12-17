@@ -34,7 +34,7 @@ theorem exists_toPerm_of_quot {H : Subgroup G} {n : ℕ} (hq : Nonempty (OTwoQuo
   refine ⟨ι.toMonoidHom.comp (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H)),
     ι.surjective.comp (QuotientGroup.mk'_surjective _), fun x => ?_⟩
   have h1 : (x ∈ CFSG.Open.pCore 2 ↥H) ↔ (x : G) ∈ pCoreOf 2 H := by
-    rw [← S152Fin.pCoreOf_subgroupOf H, Subgroup.mem_subgroupOf]
+    rw [← subgroupOf_pCoreOf_eq H, Subgroup.mem_subgroupOf]
   show ι (QuotientGroup.mk x) = 1 ↔ _
   rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, h1]
 
@@ -46,7 +46,7 @@ theorem secModule_isIrred_of_isChiefStep (hstep : IsChiefStep H U L N) :
     (secModule hs θ hθ hk).IsIrred := by
   obtain ⟨hNU, -, hLN, hmin⟩ := hstep
   refine ⟨?_, fun V hV => ?_⟩
-  · obtain ⟨x, hxN, hxL⟩ := IsConcreteLE.exists_of_lt hLN
+  · obtain ⟨x, hxN, hxL⟩ := exists_mem_notMem_of_lt hLN
     exact ⟨hs.proj ⟨x, hxN⟩, fun h1 => hxL ((hs.proj_eq_one_iff _).mp h1)⟩
   · have hLK : L ≤ secPreimage hs V := fun l hl =>
       (mem_secPreimage hs).mpr ⟨⟨l, hs.le hl⟩, by

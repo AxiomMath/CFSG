@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1514StepsTools
 public import CFSG.Timmesfeld.Orders.Bang
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,25 +16,15 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 namespace Proof1514
 
-theorem two_pow_mod_three_of_even {m : ℕ} (hm : Even m) : 2 ^ m % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_odd {m : ℕ} (hm : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 end Proof1514
 
 open Proof1514
 
 theorem sign1519_of_even {m : ℕ} (hm : Even m) (r : ℕ) : sign1519 m r = 1 := by
-  simp [sign1519, two_pow_mod_three_of_even hm]
+  simp [sign1519, two_pow_mod_three_even hm]
 
 theorem sign1519_of_odd {m : ℕ} (hm : Odd m) (r : ℕ) : sign1519 m r = -1 := by
-  simp [sign1519, two_pow_mod_three_of_odd hm]
+  simp [sign1519, two_pow_mod_three_odd hm]
 
 namespace Proof1514
 

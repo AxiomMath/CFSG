@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerRankOneK
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOrbitContainmentTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCSemidihedralKernel
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,9 +19,6 @@ open scoped commutatorElement Pointwise
 namespace RankProjectiveAction
 
 variable {H : Type*} [Group H]
-
-theorem oddCore_eq_pPrimeCore (X : Type*) [Group X] : CFSG.oddCore X = pPrimeCore 2 X :=
-  (CFSG.oddCore_eq_piCore X).trans (CFSG.pPrimeCore_eq_piCore X 2).symm
 
 instance pLayer_two_normal {X : Type*} [Group X] [Finite X] : (pLayer X 2).Normal := by
   have := CatalogueBPrimeJoin.pLayer_characteristic (G := X) (p := 2)
@@ -41,7 +41,7 @@ theorem center_quotient_congr {X : Type*} [Group X] {M M' : Subgroup X} [M.Norma
 theorem center_coreQuotient_eq_zpowers {X : Type*} [Group X] [Finite X]
     (hrank : CFSG.pRank 2 X ≤ 1) (hA : IsQuasisimple (X ⧸ pPrimeCore 2 X)) {a : X}
     (ha : orderOf a = 2) : center (X ⧸ pPrimeCore 2 X) = zpowers (a : X ⧸ pPrimeCore 2 X) := by
-  have hO := oddCore_eq_pPrimeCore X
+  have hO := BMCase.gmat_oddCore_eq_pPrimeCore_two X
   have hA' : IsQuasisimple (X ⧸ CFSG.oddCore X) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hO).symm hA
   obtain ⟨-, z, -, hzu, hzc, hzcard, -⟩ :=
@@ -176,14 +176,14 @@ theorem projective_action_of_sup {a : H} (ha : orderOf a = 2) (haZ : a ∈ cente
   have hOeq : oddCoreIn (J ⊔ L) =
       (pPrimeCore 2 J).map J.subtype ⊔ (pPrimeCore 2 L).map L.subtype := by
     show (CFSG.oddCore ↥(J ⊔ L)).map (J ⊔ L).subtype = _
-    rw [oddCore_eq_pPrimeCore, s1]
+    rw [BMCase.gmat_oddCore_eq_pPrimeCore_two, s1]
   have hOset : ((oddCoreIn (J ⊔ L) : Subgroup H) : Set H) =
       ((pPrimeCore 2 J).map J.subtype : Set H) * ((pPrimeCore 2 L).map L.subtype : Set H) := by
     rw [hOeq]
     exact coe_mul_of_left_le_normalizer_right _ _ ((map_subtype_le _).trans
-      (hJnL.trans (normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 L))))
-  have haE : a ∈ J ⊔ L := mem_sup_left haJ
-  obtain ⟨hZ, hZcard⟩ := center_quotient_congr (oddCore_eq_pPrimeCore ↥(J ⊔ L)) hcenter hcard
+      (hJnL.trans (normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 L))))
+  have haE : a ∈ J ⊔ L := Subgroup.mem_sup_left haJ
+  obtain ⟨hZ, hZcard⟩ := center_quotient_congr (BMCase.gmat_oddCore_eq_pPrimeCore_two ↥(J ⊔ L)) hcenter hcard
   have hperf : Group.IsPerfect ↥(J ⊔ L) := by
     have := CatalogueBHeldSmallCore.pComponent_perfect 2 J hJ
     have := CatalogueBHeldSmallCore.pComponent_perfect 2 L hL
@@ -214,12 +214,12 @@ theorem projective_action_of_sup {a : H} (ha : orderOf a = 2) (haZ : a ∈ cente
       have hl : (l : H) ∈ conjugate J h := by
         rw [hc]
         exact l.2
-      exact UnbalancedLayer.mem_conjugate_iff.mp hl
+      exact SolAltLit.mem_conjugate_iff_conj.mp hl
     have hcm := (hK h).mp hh l (hLE l.2)
     have hker : (⟨(l : H), hLE l.2⟩ : ↥(J ⊔ L)) * (⟨h * l * h⁻¹, hJE hx⟩ : ↥(J ⊔ L))⁻¹ ∈
         ν.ker := by
       rw [hνker, mem_subgroupOf]
-      apply mem_sup_left
+      apply Subgroup.mem_sup_left
       rw [← hOeq]
       have he : (((⟨(l : H), hLE l.2⟩ : ↥(J ⊔ L)) *
           (⟨h * l * h⁻¹, hJE hx⟩ : ↥(J ⊔ L))⁻¹ : ↥(J ⊔ L)) : H) = ⁅(l : H), h⁆ := by
@@ -401,7 +401,7 @@ theorem projective_action_of_sup {a : H} (ha : orderOf a = 2) (haZ : a ∈ cente
       Function.Injective (MulAut.conj : OddQuotT (J ⊔ L) →* MulAut (OddQuotT (J ⊔ L))) := by
     intro x y hxy
     have h1 : MulAut.conj (x * y⁻¹) = 1 := by rw [map_mul, map_inv, hxy, mul_inv_cancel]
-    rw [conj_eq_one_iff_mem_center, c5, mem_bot] at h1
+    rw [HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, c5, mem_bot] at h1
     exact mul_inv_eq_one.mp h1
   have hβin : ∀ X : Subgroup H, X ≤ J ⊔ L →
       (∀ x ∈ X, ∃ t ∈ factorImage (J ⊔ L) X, ∀ y ∈ factorImage (J ⊔ L) X,
@@ -428,12 +428,12 @@ theorem projective_action_of_sup {a : H} (ha : orderOf a = 2) (haZ : a ∈ cente
     · rintro ⟨_, ⟨e, he, rfl⟩, rfl⟩
       refine ⟨MulAut.conjNormal h e, ?_, (betaHom_mk (J ⊔ L) h e).symm⟩
       rw [SetLike.mem_coe, mem_subgroupOf, MulAut.conjNormal_apply,
-        UnbalancedLayer.mem_conjugate_iff, inv_inv,
+        SolAltLit.mem_conjugate_iff_conj, inv_inv,
         show h⁻¹ * (h * (e : H) * h⁻¹) * h = e by group]
       exact he
     · rintro ⟨e, he, rfl⟩
       refine ⟨quotT (J ⊔ L) (MulAut.conjNormal h⁻¹ e), mem_map_of_mem _ ?_, ?_⟩
-      · rw [SetLike.mem_coe, mem_subgroupOf, UnbalancedLayer.mem_conjugate_iff] at he
+      · rw [SetLike.mem_coe, mem_subgroupOf, SolAltLit.mem_conjugate_iff_conj] at he
         rw [mem_subgroupOf, MulAut.conjNormal_apply]
         exact he
       · have h1 : MulAut.conjNormal h (MulAut.conjNormal h⁻¹ e) = e := Subtype.ext (by

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFOTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFBest
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
 public import CFSG.Quasithin.Background.B2FactorizationBaumannAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -54,7 +57,7 @@ theorem L34FF.Core.cover_omegaOneCenterOf (hFF : CitedFFL34BestOffender)
     L34FF.nclIn_le_of_le_normalizer hΩ
       (hXH.trans (L34FF.le_normalizer_omegaOneCenterOf_pCoreOf_two H))
   have hWe : IsElemAbelian 2 W :=
-    L34FF.isElemAbelian_mono_two hWΩ (B2F.isElemAbelian_omegaOneCenterOf _)
+    Fan86.Sigma3.elem_mono hWΩ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _)
   have hWV : W ≤ V :=
     hWΩ.trans ((Setup.omegaOneCenterOf_le _).trans hS)
   have hVZ : V ≤ Subgroup.centralizer (Z : Set G) := by
@@ -64,8 +67,8 @@ theorem L34FF.Core.cover_omegaOneCenterOf (hFF : CitedFFL34BestOffender)
     exact hxC
   have hLLC : L ≤ Subgroup.normalizer
       ((L ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) :=
-    L34FF.le_normalizer_inf_of_normalizes_both (hLH.trans L34FF.le_normalizer_threeComp)
-      (hLX.trans (L34FF.le_normalizer_centralizer_of_normalizes hXW))
+    le_normalizer_inf' (hLH.trans L34FF.le_normalizer_threeComp)
+      (hLX.trans (le_normalizer_centralizer_of_le_normalizer hXW))
   have hcovL : ∀ k ∈ K, ∃ l ∈ L, ∃ hl : l ∈ H, π ⟨l, hl⟩ = k := by
     intro k hk
     have hk' : k ∈ (L.subgroupOf H).map π := by rw [hd.map_threeComp]; exact hk

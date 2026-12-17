@@ -7,20 +7,13 @@ import Mathlib.Tactic.Group
 import Mathlib.GroupTheory.OrderOfElement
 public import CFSG.Certificates.Kernel.Th.Spec.SylowPcGrp
 public import Mathlib.Data.Matrix.Mul
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.ThCensus.Sound
 
 open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.Th.Spec CFSG.KC.ThCensus
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem rec_and {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
 
 theorem elem_core {z a0 a1 a2 c0 c1 c2 rr : Bool}
     (h : bIf(z, true, bAnd(notB (bAnd(a0, bAnd(a1, a2))),
@@ -31,24 +24,13 @@ theorem elem_core {z a0 a1 a2 c0 c1 c2 rr : Bool}
   revert h
   cases a0 <;> cases a1 <;> cases a2 <;> cases c0 <;> cases c1 <;> cases c2 <;> cases rr <;> decide
 
-theorem rec_all (F : ℕ → Bool) : ∀ k, Nat.rec (motive := fun _ => Bool) true
-    (fun l ih => bAnd(F l, ih)) k = true → ∀ l < k, F l = true
-  | 0, _, l, hl => absurd hl (Nat.not_lt_zero _)
-  | k + 1, h, l, hl => by
-    have h' : bAnd(F k, Nat.rec (motive := fun _ => Bool) true (fun l ih => bAnd(F l, ih)) k) =
-        true := h
-    obtain ⟨h1, h2⟩ := rec_and h'
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
-    · exact rec_all F k h2 l hl
-    · exact h1
-
 theorem allBelow_spec {m hi : ℕ} {f : ℕ → Bool} (h : CFSG.KC.Loop.allBelow m hi f = true)
     (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
   intro i him
-  have h1 := rec_all (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+  have h1 := recAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft h 6) l), ih2)) 64) hi h
     (i / 64) (by omega)
-  have h2 := rec_all (fun l => (fun i => bIf(Nat.blt i m, f i, true))
+  have h2 := recAnd (fun l => (fun i => bIf(Nat.blt i m, f i, true))
       (Nat.add (Nat.shiftLeft (i / 64) 6) l)) 64 h1 (i % 64) (Nat.mod_lt _ (by norm_num))
   have h64 : (2 : ℕ) ^ 6 = 64 := by norm_num
   have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
@@ -192,7 +174,7 @@ theorem walkFrom_succ (t s p n : ℕ) :
     permWalkFrom TT (t + 1) s p n = permWalkFrom TT t (s + 1) (permStep TT s (n % 3) p) (n / 3) := by
   change CFSG.KC.Loop.strictN (permStep TT s (Nat.mod n 3) p)
     (fun q => permWalkFrom TT t (Nat.succ s) q (Nat.div n 3)) = _
-  rw [strictN_eq]
+  rw [CFSG.KC.F2W.strictN_eq]
   rfl
 
 theorem step_of_tables (T : ℕ → ℕ → ℕ)
@@ -366,10 +348,10 @@ theorem rec_spec {TT : ℕ} {reps : List (List ℕ)} {nr o0 o1 o2 n rc : ℕ}
       bAnd(permKeyAt TT o0 (rc / 64) n (permNfNum (reps.getD (rc % 64 - 1) [])),
         bAnd(permKeyAt TT o1 (rc / 64) n (permNfNum (reps.getD (rc % 64 - 1) [])),
           permKeyAt TT o2 (rc / 64) n (permNfNum (reps.getD (rc % 64 - 1) [])))))) = true := h
-  obtain ⟨a, h1⟩ := rec_and h'
-  obtain ⟨b, h2⟩ := rec_and h1
-  obtain ⟨k0, h3⟩ := rec_and h2
-  obtain ⟨k1, k2⟩ := rec_and h3
+  obtain ⟨a, h1⟩ := KS.SporSch.Pf.band_t h'
+  obtain ⟨b, h2⟩ := KS.SporSch.Pf.band_t h1
+  obtain ⟨k0, h3⟩ := KS.SporSch.Pf.band_t h2
+  obtain ⟨k1, k2⟩ := KS.SporSch.Pf.band_t h3
   exact ⟨Nat.blt_eq.mp a, Nat.le_of_ble_eq_true b, k0, k1, k2⟩
 
 theorem blocks_spec {TT : ℕ} {R : ℕ → ℕ} {reps : List (List ℕ)} {nr o0 o1 o2 : ℕ}
@@ -410,8 +392,8 @@ theorem ttRow_spec {TT g : ℕ} : ∀ (l : List ℕ) (j : ℕ), permTtRowOK TT g
     have h' : bAnd(Nat.beq (permStep TT g 1 j) t,
         bAnd(Nat.beq (permStep TT g 2 j) (permStep TT g 1 t), permTtRowOK TT g l (Nat.succ j))) =
         true := h
-    obtain ⟨h1, h2⟩ := rec_and h'
-    obtain ⟨h3, h4⟩ := rec_and h2
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
+    obtain ⟨h3, h4⟩ := KS.SporSch.Pf.band_t h2
     rcases i with _ | i
     · exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h3⟩
     · have hr := ttRow_spec l (j + 1) h4 i (by simpa using hi)
@@ -428,9 +410,9 @@ theorem tabRow_spec {PTS : ℕ → ℕ} {rm P off m : ℕ} : ∀ (l : List ℕ) 
     have h' : andB (andB (Nat.blt t m) (andB (inLayout rm (PTS (Nat.add off j)))
         (Nat.beq (vecB rm (PTS (Nat.add off j)) P) (PTS (Nat.add off t)))))
         (tabRowOK PTS rm P off m l (Nat.succ j)) = true := h
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 h'
-    obtain ⟨h3, h4⟩ := Dce.andB_iff.1 h1
-    obtain ⟨h5, h6⟩ := Dce.andB_iff.1 h4
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 h'
+    obtain ⟨h3, h4⟩ := Spec.stAndB.1 h1
+    obtain ⟨h5, h6⟩ := Spec.stAndB.1 h4
     rcases i with _ | i
     · exact ⟨Nat.blt_eq.mp h3, h5, Nat.eq_of_beq_eq_true h6⟩
     · have hr := tabRow_spec l (j + 1) h2 i (by simpa using hi)

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.RankTwoDownLevel
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KDClub.L3Lay
 import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1412
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -38,7 +42,7 @@ theorem rtd_dichot_proj (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 
         β (e.symm (QuotientGroup.mk s)) = e.symm (QuotientGroup.mk t) := by
       intro s t ht
       have h1 := hxs s t ht
-      rw [hε, congr_trans', congr_symm_congr, MulAut.congr_apply] at h1
+      rw [hε, congr_trans_apply, congr_symm_congr, MulAut.congr_apply] at h1
       rw [← h1]
       simp
     let ν : ↥(slPi π 3 (p ^ f) K) →* Y :=
@@ -96,8 +100,8 @@ theorem rtd_dichot_proj (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 
     refine ⟨σ, hσ, (ε.trans κ⁻¹).trans pkg.η.symm, ?_⟩
     have h1 : MulAut.congr ((ε.trans κ⁻¹).trans pkg.η.symm) β =
         MulAut.congr pkg.η.symm (MulAut.congr κ⁻¹ (MulAut.congr ε β)) := by
-      rw [congr_trans', congr_trans']
-    rw [h1, hβ', congr_self, inv_inv]
+      rw [congr_trans_apply, congr_trans_apply]
+    rw [h1, hβ', mulAut_congr_eq, inv_inv]
     have h2 : κ⁻¹ * (κ * MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) * κ⁻¹) * κ =
         MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) := by group
     rw [h2]
@@ -225,12 +229,12 @@ theorem rtd_field_case (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {σ : 
       isQuasisimple_slPi d.hP hne
     have hS₀p : Group.IsPerfect ↥(slPi π 3 (p ^ d.f₀) d.K₀) := (Group.isPerfect_def).2 hS₀q.1
     have hqT := isQuasisimple_quotient_center hS₀q
-    have hqS : CFSG.Open.IsQuasisimple ↥S₀ := isQuasisimple_open_of_mulEquiv e1.symm hqT
+    have hqS : CFSG.Open.IsQuasisimple ↥S₀ := Open.IsQuasisimple.of_mulEquiv e1.symm hqT
     have hcT : Subgroup.center (↥(slPi π 3 (p ^ d.f₀) d.K₀) ⧸
         Subgroup.center ↥(slPi π 3 (p ^ d.f₀) d.K₀)) = ⊥ :=
       Group.IsPerfect.center_quotient_center_eq_bot _
     have hcS : Subgroup.center ↥S₀ = ⊥ :=
-      center_eq_bot_of_mulEquiv_of_center_eq_bot e1.symm hcT
+      GorensteinWalter.center_eq_bot_of_mulEquiv e1.symm hcT
     have hO : GLAPPrimeCore 3 ↥S₀ = ⊥ := by
       refine glaPPrimeCore_eq_bot_of_quasisimple hqS (fun z hz => ?_) ?_
       · rw [hcS, Subgroup.mem_bot] at hz
@@ -271,7 +275,7 @@ theorem rtd_downLe_projModel (hK : PiField π p f K) (hq : ModThree π (p ^ f)) 
         let eJ : ↥(slPi π 2 (p ^ f) K) ≃* I :=
           (MonoidHom.ofInjective hΦ).trans (MulEquiv.subgroupCongr hIΦ.symm)
         have hGq : CFSG.Open.IsQuasisimple ↥(slPi π 2 (p ^ f) K) :=
-          isQuasisimple_open (isQuasisimple_slPi_two hK hq hq2)
+          T263.DX.open_of_native (isQuasisimple_slPi_two hK hq hq2)
         have hZ : Nat.Coprime 3 (Nat.card (Subgroup.center ↥(slPi π 2 (p ^ f) K))) := by
           refine rtd_coprime_three_of_sq fun z hz => ?_
           have hz' : eF z ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
@@ -279,7 +283,7 @@ theorem rtd_downLe_projModel (hK : PiField π p f K) (hq : ModThree π (p ^ f)) 
             exact ⟨z, hz, rfl⟩
           apply eF.injective
           rw [map_pow, map_one]
-          exact sl2_center_sq hz'
+          exact sq_eq_one_of_mem_center hz'
         obtain ⟨g⟩ := rtd_nonempty_pSimple_equiv_quasisimple hI eJ hGq hZ
         let g' : ↥(slPi π 2 (p ^ f) K) ⧸ Subgroup.center ↥(slPi π 2 (p ^ f) K) ≃*
             StatedProj (StatedSL 2 F) :=

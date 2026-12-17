@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.DLLevis
 public import CFSG.ClassicalInvolution.WeakCT.SpPair
 public import CFSG.ClassicalInvolution.WeakCT.TwistedRankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -67,9 +68,9 @@ theorem exists_symplecticBlockStandardPair_rankOne (hF : 4 ≤ Nat.card F) (h2 :
       (longBlock_injective (K := F) (n := 2) 1))
   · exact hφ.comp ((MulAut.conj (1 : StatedSp 2 F)⁻¹).injective.comp
       (shortBlock_injective (K := F) (zero_ne_one : (0 : Fin 2) ≠ 1)))
-  · rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.map_conj_one, hL, MonoidHom.range_comp,
+  · rw [conjg_one, hL, MonoidHom.range_comp,
       spBlock_one_eq_longBlock]
-  · rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.map_conj_one, hS, MonoidHom.range_comp,
+  · rw [conjg_one, hS, MonoidHom.range_comp,
       spBlock_zero_eq_shortBlock]
 
 end Sp

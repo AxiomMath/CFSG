@@ -5,6 +5,7 @@ public import CFSG.Monster.B.CTIB.ComponentsSeventeen
 public import CFSG.RankThree.OddKernel.SporadicKernelRestrictionB
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
 public import CFSG.YGroups.Y443.Tri.Finiteness
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -22,7 +23,7 @@ theorem singleComponentCleanAt_B :
   · obtain ⟨e⟩ := hP
     rw [Nat.card_congr e.toEquiv]
     change ¬ 17 ^ (2 * 1) ∣ Nat.card Blueprint.NativeSporadic.B
-    rw [RankThree.OddKernel.card_B_eq]
+    rw [CatLeaf.card_nativeB']
     norm_num
 
 theorem singleComponentCleanAt_M

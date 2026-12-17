@@ -33,7 +33,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate27014 : Certificates.TitsAschbacherSecFour.tCommCheck = true := by
-  exact CertificateChecks.Batch27014.tits_sec_four_check_0
-
 end Certificates

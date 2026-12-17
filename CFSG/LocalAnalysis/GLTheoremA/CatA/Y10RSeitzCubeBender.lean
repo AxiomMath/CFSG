@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 import CFSG.Goldschmidt.Steps.G3aBorel
 import CFSG.Models.BenderSuzuki
 import CFSG.StronglyEmbedded.MatrixGroups.SzModel
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -18,7 +20,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.Y10F
 
 open CFSG.Open
 open CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega (eq_one_of_mem_of_mem
-  exists_smul_eq mem_smul_iff mem_conj_smul_iff)
+  exists_smul_eq mem_smul_iff)
 
 theorem seitzTwoGen_of_stronglyEmbedded {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
     (hX : ∀ T : Sylow 2 X, fusionStronglyEmbedded (Subgroup.normalizer ((T : Subgroup X) : Set X)) ∧
@@ -39,9 +41,9 @@ theorem seitzTwoGen_of_stronglyEmbedded {X : Type} [Group X] [Finite X] (hs : Is
       rw [mem_smul_iff]
       exact hUT (hUinv α⁻¹ (E.inv_mem hα) u hu)
     have h := congrArg (fun P : Sylow 2 X => (P : Subgroup X)) hαT
-    simpa only [CFSG.LocalAnalysis.ComponentInitial.coe_mulAut_smul_sylow'] using h
+    simpa only [coe_mulAut_smul_sylow] using h
   have hTfix : ∀ α ∈ E, α • T = T := fun α hα => Sylow.ext (by
-    rw [CFSG.LocalAnalysis.ComponentInitial.coe_mulAut_smul_sylow']
+    rw [coe_mulAut_smul_sylow]
     exact hTmap α hα)
   obtain ⟨T', hT'fix, hT'T⟩ : ∃ T' : Sylow 2 X, (∀ α ∈ E, α • T' = T') ∧ T' ≠ T := by
     by_contra hno
@@ -65,7 +67,7 @@ theorem seitzTwoGen_of_stronglyEmbedded {X : Type} [Group X] [Finite X] (hs : Is
   have hT'map : ∀ α ∈ E, (T' : Subgroup X).map α.toMonoidHom = (T' : Subgroup X) := by
     intro α hα
     have h := congrArg (fun P : Sylow 2 X => (P : Subgroup X)) (hT'fix α hα)
-    simpa only [CFSG.LocalAnalysis.ComponentInitial.coe_mulAut_smul_sylow'] using h
+    simpa only [coe_mulAut_smul_sylow] using h
   have hPle : ∀ P : Sylow 2 X, (P : Subgroup X) ≤ (T : Subgroup X) ⊔ (T' : Subgroup X) := by
     intro P
     by_cases hPT : P = T
@@ -73,7 +75,7 @@ theorem seitzTwoGen_of_stronglyEmbedded {X : Type} [Group X] [Finite X] (hs : Is
     obtain ⟨r, hr, hrP⟩ := exists_smul_eq (hX T).1 (hX T).2 hT'T hPT
     rw [← hrP]
     intro x hx
-    rw [mem_conj_smul_iff] at hx
+    rw [CGT.T75B.mem_smul_sylow] at hx
     have hx' : x = r * (r⁻¹ * x * r) * r⁻¹ := by group
     rw [hx']
     exact Subgroup.mul_mem _
@@ -86,9 +88,9 @@ theorem seitzTwoGen_of_stronglyEmbedded {X : Type} [Group X] [Finite X] (hs : Is
       rw [Subgroup.map_sup]
       refine sup_le ?_ ?_
       · have h := hPle (MulAut.conj g • T)
-        rwa [CFSG.LocalAnalysis.ComponentInitial.coe_mulAut_smul_sylow'] at h
+        rwa [coe_mulAut_smul_sylow] at h
       · have h := hPle (MulAut.conj g • T')
-        rwa [CFSG.LocalAnalysis.ComponentInitial.coe_mulAut_smul_sylow'] at h
+        rwa [coe_mulAut_smul_sylow] at h
     have := hmap (Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hn)
     simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
   have htop : (T : Subgroup X) ⊔ (T' : Subgroup X) = ⊤ := by

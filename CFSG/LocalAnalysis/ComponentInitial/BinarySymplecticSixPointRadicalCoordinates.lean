@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixPointRadical
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem t0Mat_zero : t0Mat 0 0 = 1 := by
   decide
 
 theorem t0Mat_mul_self (a a' : ZMod 2) : t0Mat a a' * t0Mat a a' = 1 := by
-  rw [t0Mat_mul, zmod_two_add_self_eq_zero, zmod_two_add_self_eq_zero, t0Mat_zero]
+  rw [t0Mat_mul, two_add_self, two_add_self, t0Mat_zero]
 
 theorem t0Mat_injective : ∀ a a' c c' : ZMod 2, t0Mat a a' = t0Mat c c' → a = c ∧ a' = c' := by
   decide
@@ -139,11 +140,11 @@ theorem form_eq_pairedSympForm (x y : V) :
     Matrix.toBilin'_apply']
 
 theorem bilin_inl (j : Fin 3) (x : V) : b (e (Sum.inl j)) x = e.repr x (Sum.inr j) := by
-  rw [form_eq_pairedSympForm he, e.repr_self, Finsupp.single_eq_pi_single,
+  rw [form_eq_pairedSympForm he, e.repr_self, Finsupp.coe_single,
     pairedSympForm_single_inl]
 
 theorem bilin_inr (j : Fin 3) (x : V) : b (e (Sum.inr j)) x = e.repr x (Sum.inl j) := by
-  rw [form_eq_pairedSympForm he, e.repr_self, Finsupp.single_eq_pi_single, pairedSympForm_three]
+  rw [form_eq_pairedSympForm he, e.repr_self, Finsupp.coe_single, pairedSympForm_three]
   fin_cases j <;> simp
 
 theorem bilin_f_u : b (e (Sum.inr 0)) (e (Sum.inl 0)) = 1 := by
@@ -191,7 +192,7 @@ theorem toMatrix_pointMap_apply (w : V) (c : ZMod 2) (i j : Fin 3 ⊕ Fin 3) :
       Finsupp.single j 1 i + b (e j) w * Finsupp.single (Sum.inl 0) 1 i +
         b (e (Sum.inl 0)) (e j) * (e.repr w i + c * Finsupp.single (Sum.inl 0) 1 i) := by
   rw [LinearMap.toMatrix_apply, pointMap_apply]
-  simp only [map_add, map_smul, Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
+  simp only [map_add, map_smul, Basis.repr_self, add_apply, _root_.smul_apply,
     smul_eq_mul]
 
 theorem toMatrix_pointMap {w : V} (hw : w ∈ pointSpan e) (c : ZMod 2) :
@@ -214,8 +215,8 @@ theorem repr_pointVec (x x' y y' : ZMod 2) (i : Fin 3 ⊕ Fin 3) :
     e.repr (pointVec e x x' y y') i =
       x * Finsupp.single (Sum.inl 1) 1 i + x' * Finsupp.single (Sum.inl 2) 1 i +
         y * Finsupp.single (Sum.inr 1) 1 i + y' * Finsupp.single (Sum.inr 2) 1 i := by
-  simp only [pointVec, map_add, map_smul, Basis.repr_self, Finsupp.add_apply,
-    Finsupp.smul_apply, smul_eq_mul]
+  simp only [pointVec, map_add, map_smul, Basis.repr_self, add_apply,
+    _root_.smul_apply, smul_eq_mul]
 
 omit he in
 theorem pointVec_mem (x x' y y' : ZMod 2) : pointVec e x x' y y' ∈ pointSpan e :=

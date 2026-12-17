@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zKAlg
 public import CFSG.Quasithin.EmptyFaithful.S146F17
 public import CFSG.Quasithin.EmptyFaithful.S146P8
 public import CFSG.Quasithin.EmptyFaithful.S14612DC
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -28,7 +30,7 @@ theorem conjClosure_eq_sup_uK_z (T M H : Subgroup G) :
     exact (VZ T M ⊔ uK T M H).mul_mem ((VZ T M ⊔ uK T M H).inv_mem (Subgroup.mem_sup_right hc))
       (Subgroup.mem_sup_left hx)
   · exact sup_le (le_conjClosure _ _)
-      (S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _))
+      (commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _))
 
 theorem IsDec12.commutator_uK_ne_bot (S : Setting146 G T M) (h5 : Stage1461Five)
     (h16 : Stage14616) (h4 : Stage1463Four) {PQ : Subgroup G} (hred : IsRedCE T M H PQ p)
@@ -58,7 +60,7 @@ theorem IsDec12.commutator_uK_ne_bot (S : Setting146 G T M) (h5 : Stage1461Five)
   have hUZ : ∀ y ∈ conjClosure (VZ T M) H, ∀ z ∈ quasithinOmegaOneCenter T, y * z = z * y :=
     fun y hy z hz => hHC y (hUH hy) z hz
   have hKU : uK T M H ≤ conjClosure (VZ T M) H :=
-    S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _)
+    commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _)
   have hZK : quasithinOmegaOneCenter T ≤ uK T M H := by
     have h1 := (Z_le_commutator_of_isDecP h5 S hred (h.toIsDecP hred)).1
     exact h1.trans (Subgroup.commutator_mono le_rfl
@@ -165,7 +167,7 @@ theorem IsDec12.exists_conj_uK (S : Setting146 G T M) {PQ : Subgroup G}
   have hHU : H ≤ Subgroup.normalizer (conjClosure (VZ T M) H : Set G) :=
     le_normalizer_conjClosure _ _
   have hHK : H ≤ Subgroup.normalizer (uK T M H : Set G) :=
-    S145.le_normalizer_commutator hHU Subgroup.le_normalizer
+    le_normalizer_commutator_of hHU Subgroup.le_normalizer
   obtain ⟨a, ha, b, hb, hab⟩ : ∃ a ∈ uHi T M H H₁, ∃ b ∈ conjSub g⁻¹ (conjClosure (VZ T M) H),
       a * b * a⁻¹ * b⁻¹ ∉ quasithinOmegaOneCenter T := by
     by_contra hall

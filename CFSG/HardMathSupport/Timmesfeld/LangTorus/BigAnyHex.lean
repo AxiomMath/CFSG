@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyPBig
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyPlane
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcRoots
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -21,14 +22,10 @@ section Torus
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem iform_neg_left' (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  have := iform_smul_left (τ := τ) (-1) x y
-  simpa using this
-
 theorem Hchar_neg (x : Fin τ.rank → ℤ) (u : Lˣ) :
     Hchar (τ := τ) (-x) u = Hchar x u⁻¹ := by
   funext l
-  simp only [Hchar, iform_neg_left', zpow_neg, inv_zpow']
+  simp only [Hchar, CrossChar.iform_neg_fst, zpow_neg, inv_zpow']
 
 theorem Hchar_sub (x y : Fin τ.rank → ℤ) (u : Lˣ) :
     Hchar (τ := τ) (x - y) u = Hchar x u * Hchar y u⁻¹ := by
@@ -42,7 +39,7 @@ variable {τ : Tag} {w : WeylGroup τ}
 
 theorem rootReflection_smul_sl (hτ : SimplyLacedTag τ) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (v : Fin τ.rank → ℤ) : rootReflection β • v = v - iform β v • β := by
-  rw [rootReflection_smul hβ, corootPair, iform_self_eq_two hτ hβ]
+  rw [rootReflection_smul hβ, corootPair, outer_iform_self_of_simplyLaced hτ hβ]
   simp
 
 theorem hex_form01 (hτ : SimplyLacedTag τ)
@@ -50,7 +47,7 @@ theorem hex_form01 (hτ : SimplyLacedTag τ)
     (hγ : IsRoot τ γ) : iform γ (w • γ) = 1 := by
   have h1 : iform (w • γ) (w • w • γ) = iform γ (w • γ) := iform_smul w γ (w • γ)
   rw [hw6 γ hγ, iform_sub_right, iform_comm (w • γ) γ,
-    iform_self_eq_two hτ ((isRoot_smul_iff w).2 hγ)] at h1
+    outer_iform_self_of_simplyLaced hτ ((isRoot_smul_iff w).2 hγ)] at h1
   omega
 
 theorem hex_w3 (hw6 : ∀ δ : Fin τ.rank → ℤ, IsRoot τ δ → w • w • δ = w • δ - δ)
@@ -118,7 +115,7 @@ theorem LangSetup.hex_defect {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
   have hH := rootSL2_nSL_inv_mul hτ hr2 (-(a * (s * 1))⁻¹) a1
   have hH1 := rootSL2_nSL_inv_mul (L := L) hτ hr1 1 a0
   have hform : iform (w • γ) (w • w • γ) = 1 := by
-    rw [hr2eq, iform_sub_right, iform_comm (w • γ) γ, h01, iform_self_eq_two hτ hr1]
+    rw [hr2eq, iform_sub_right, iform_comm (w • γ) γ, h01, outer_iform_self_of_simplyLaced hτ hr1]
     norm_num
   have hrefl2 : (rootReflection (w • γ))⁻¹ • (w • w • γ) = -γ := by
     rw [rootReflection_inv hr1, rootReflection_smul_sl hτ hr1, hform, one_smul, hr2eq]
@@ -246,13 +243,6 @@ theorem hexY_pow (q p : ℕ) (γ : Fin τ.rank → ℤ) (ω : Lˣ) (hω : ω ^ p
   rw [mul_pow, mul_pow, Hchar_pow_nat, Hchar_pow_nat, Hchar_pow_nat, hω, h1, h1]
   simp [Hchar_one']
 
-theorem rootChar_mul_tuple (a b : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem rootChar_one' (v : Fin τ.rank → ℤ) : rootChar (1 : Fin τ.rank → Lˣ) v = 1 := by
-  simp [rootChar]
-
 theorem hexY_ne_one (hτ : SimplyLacedTag τ)
     (hw6 : ∀ δ : Fin τ.rank → ℤ, IsRoot τ δ → w • w • δ = w • δ - δ) (q p : ℕ) (hp : p.Prime)
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (ω : Lˣ) (hω : ω ^ p = 1) (hω1 : ω ≠ 1)
@@ -262,16 +252,16 @@ theorem hexY_ne_one (hτ : SimplyLacedTag τ)
     have : rootDiagUnit τ (hexY w q γ ω) = rootDiagUnit τ (1 : Fin τ.rank → Lˣ) := by
       rw [h, rootDiagUnit_one]
     exact CFSG.LieType.Chevalley.rootDiagUnit_injective this
-  have hc : rootChar (hexY w q γ ω) γ = 1 := by rw [hY, rootChar_one']
+  have hc : rootChar (hexY w q γ ω) γ = 1 := by rw [hY, KE.CTTorus.rootChar_one]
   have hr1 : IsRoot τ (w • γ) := (isRoot_smul_iff w).2 hγ
   have h01 := hex_form01 hτ hw6 hγ
   have hf1 : iform (w • γ) γ = 1 := by rw [iform_comm]; exact h01
   have hf2 : iform (w • w • γ) γ = -1 := by
-    rw [hw6 γ hγ, iform_sub_left, hf1, iform_self_eq_two hτ hγ]
+    rw [hw6 γ hγ, iform_sub_left, hf1, outer_iform_self_of_simplyLaced hτ hγ]
     norm_num
   unfold hexY at hc
-  rw [rootChar_mul_tuple, rootChar_mul_tuple, rootChar_Hchar, rootChar_Hchar, rootChar_Hchar,
-    iform_self_eq_two hτ hγ, hf1, hf2] at hc
+  rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_Hchar, rootChar_Hchar, rootChar_Hchar,
+    outer_iform_self_of_simplyLaced hτ hγ, hf1, hf2] at hc
   have hz : ω ^ ((2 : ℤ) + q - (q : ℤ) ^ 2) = 1 := by
     rw [← hc, zpow_sub, zpow_add, zpow_one, zpow_neg_one, ← Nat.cast_pow, zpow_natCast,
       zpow_natCast]
@@ -328,7 +318,7 @@ theorem hexY_conj (hτ : SimplyLacedTag τ)
   have h01 := hex_form01 hτ hw6 hγ
   have hr2eq := hw6 γ hγ
   have hform : iform (w • γ) (w • w • γ) = 1 := by
-    rw [hr2eq, iform_sub_right, iform_comm (w • γ) γ, h01, iform_self_eq_two hτ hr1]
+    rw [hr2eq, iform_sub_right, iform_comm (w • γ) γ, h01, outer_iform_self_of_simplyLaced hτ hr1]
     norm_num
   have hrefl1 : rootReflection (w • γ) • γ = -(w • w • γ) := by
     rw [rootReflection_smul_sl hτ hr1, iform_comm, h01, one_smul, hr2eq]
@@ -342,7 +332,7 @@ theorem hexY_conj (hτ : SimplyLacedTag τ)
     rw [mul_smul, rootReflection_smul_sl hτ hγ, h01, one_smul, ← hr2eq, hrefl2]
   have hc2 : (rootReflection (w • γ) * rootReflection γ) • (w • w • γ) = -(w • γ) := by
     have hf : iform γ (w • w • γ) = -1 := by
-      rw [hr2eq, iform_sub_right, h01, iform_self_eq_two hτ hγ]
+      rw [hr2eq, iform_sub_right, h01, outer_iform_self_of_simplyLaced hτ hγ]
       norm_num
     rw [mul_smul, rootReflection_smul_sl hτ hγ, hf, neg_smul, one_smul, sub_neg_eq_add, hr2eq,
       sub_add_cancel, rootReflection_smul_self hr1]
@@ -423,7 +413,7 @@ theorem bigAnyPBig_of_phi6 (hp7 : 7 ≤ p) (hMΓ : S.D.model ≤ S.Γ) : BigAnyP
   set q := S.D.q with hq
   set ω : Lˣ := rootChar a' γ with hω
   have hωp : ω ^ p = 1 := by
-    rw [hω, ← rootChar_pow, hpow', rootChar_one']
+    rw [hω, ← rootChar_pow, hpow', KE.CTTorus.rootChar_one]
   have hχ : ∀ δ, IsRoot τ δ → rootChar a' (w • δ) = rootChar a' δ ^ q := fun δ hδ => by
     rw [← S.rho_eq_smul_of_frob hFr hΦ hn hδ]
     exact S.frob.rootChar_eq a' htor δ hδ

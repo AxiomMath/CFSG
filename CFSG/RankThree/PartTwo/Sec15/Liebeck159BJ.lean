@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKType
 import CFSG.RankThree.PartTwo.Sec15.Item155w2ProofGrow
 import CFSG.RankThree.PartTwo.Sec20.Item20Res9ProofHalfOdd
 import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,7 +62,7 @@ theorem leaf2_B_le_J {n : ℕ} (hn : 1 ≤ n) (hAJ : A ≤ Subgroup.normalizer (
       _ = 3 ^ 2 := by norm_num
   have hP : IsPGroup 3 (B.subgroupOf M) := IsPGroup.of_card hBcard
   have hle : B.subgroupOf M ≤ D.subgroupOf M :=
-    Sec20.Res9.le_of_isPGroup_of_not_dvd_index hnd hP
+    le_of_isPGroup_of_not_dvd_index' hnd hP
   intro x hx
   have hxM : x ∈ M := hBM hx
   have hmem : (⟨x, hxM⟩ : M) ∈ B.subgroupOf M := Subgroup.mem_subgroupOf.mpr hx

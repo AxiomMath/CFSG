@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSec
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aTwoQuot
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -32,18 +33,6 @@ theorem oddCoreIn_subgroupOf {Y G₀ : Subgroup G} (hY : Y ≤ G₀) :
   rw [inf_of_le_right hY] at h1
   exact h1
 
-omit [Finite G] in
-theorem centralizer_subgroupOf {E G₀ : Subgroup G} (hE : E ≤ G₀) :
-    centralizer ((E.subgroupOf G₀ : Subgroup ↥G₀) : Set ↥G₀) =
-      (centralizer (E : Set G)).subgroupOf G₀ := by
-  ext g
-  rw [mem_subgroupOf, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hg e he
-    exact congrArg Subtype.val (hg ⟨e, hE he⟩ he)
-  · intro hg e he
-    exact Subtype.ext (hg e he)
-
 theorem fixedLayer_subgroupOf {L E G₀ : Subgroup G} (hL : L ≤ G₀) (hE : E ≤ G₀) :
     GSLit.fixedLayer (L.subgroupOf G₀) (E.subgroupOf G₀) =
       (GSLit.fixedLayer L E).subgroupOf G₀ := by
@@ -51,7 +40,7 @@ theorem fixedLayer_subgroupOf {L E G₀ : Subgroup G} (hL : L ≤ G₀) (hE : E 
     (layerIn (L ⊓ centralizer (E : Set G))).subgroupOf G₀
   have h1 : L.subgroupOf G₀ ⊓ (centralizer (E : Set G)).subgroupOf G₀ =
       (L ⊓ centralizer (E : Set G)).subgroupOf G₀ := (comap_inf _ _ _).symm
-  rw [centralizer_subgroupOf hE, h1, layerIn_subgroupOf (inf_le_left.trans hL)]
+  rw [StandardSubgroupAPI.centralizer_subgroupOf hE, h1, layerIn_subgroupOf (inf_le_left.trans hL)]
 
 theorem coreActionKernel_subgroupOf {L G₀ : Subgroup G} (hL : L ≤ G₀) :
     coreActionKernel (L.subgroupOf G₀) = (coreActionKernel L).subgroupOf G₀ := by
@@ -88,7 +77,7 @@ theorem secB0_le_G0 : h.secB0 y ≤ h.secG0 y := le_normalizer
 theorem subgroupOf_le_centralizer_ker {L : Subgroup X}
     (hLc : L ≤ centralizer (h.secB0 y : Set X)) :
     L.subgroupOf (h.secG0 y) ≤ centralizer ((h.secMk y).ker : Set ↥(h.secG0 y)) := by
-  rw [ker_secMk, B5a.centralizer_subgroupOf (h.secB0_le_G0 y)]
+  rw [ker_secMk, StandardSubgroupAPI.centralizer_subgroupOf (h.secB0_le_G0 y)]
   exact fun _ hg => hLc hg
 
 theorem isPGroup_ker_secMk : IsPGroup 2 (h.secMk y).ker := by
@@ -181,7 +170,7 @@ theorem secImage_conjugate (Y : Subgroup X) {g : X} (hg : g ∈ h.secG0 y) :
   show ((conjugate Y g).subgroupOf (h.secG0 y)).map (h.secMk y) =
     conjugate ((Y.subgroupOf (h.secG0 y)).map (h.secMk y)) (h.secMk y ⟨g, hg⟩)
   rw [show (conjugate Y g).subgroupOf (h.secG0 y) = conjugate (Y.subgroupOf (h.secG0 y)) ⟨g, hg⟩
-    from (conjugate_subgroupOf_eq _ _ ⟨g, hg⟩).symm, map_conjugate]
+    from (conjugate_subgroupOf_eq _ _ ⟨g, hg⟩).symm, Quasithin.H13.NQRigid.map_conjugate_hom]
 
 theorem normalizer_secImage {Y : Subgroup X} (hBY : h.secB0 y ≤ Y) (hYG : Y ≤ h.secG0 y) :
     normalizer (h.secImage y Y : Set (h.secBar y)) = h.secImage y (normalizer (Y : Set X)) := by
@@ -241,3 +230,36 @@ theorem card_secImage {Y : Subgroup X} (hBY : h.secB0 y ≤ Y) (hYG : Y ≤ h.se
 end Hyp52
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Hyp52.SubSylAux
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {h : Hyp52 X} {y : X}
+
+public theorem secImage_sup_secB0 {Y : Subgroup X} (hY : Y ≤ h.secG0 y) :
+    h.secImage y (Y ⊔ h.secB0 y) = h.secImage y Y := by
+  show ((Y ⊔ h.secB0 y).subgroupOf (h.secG0 y)).map (h.secMk y) =
+    (Y.subgroupOf (h.secG0 y)).map (h.secMk y)
+  rw [subgroupOf_sup hY (h.secB0_le_G0 y), Subgroup.map_sup]
+  have h1 : ((h.secB0 y).subgroupOf (h.secG0 y)).map (h.secMk y) = ⊥ := by
+    rw [Subgroup.map_eq_bot_iff, Hyp52.ker_secMk]
+  rw [h1, sup_bot_eq]
+
+end CFSG.ComponentClassification.GSThmB.Hyp52.SubSylAux
+
+namespace CFSG.ComponentClassification.GSThmB.Hyp52.SubSylAux
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {h : Hyp52 X} {y : X}
+
+public theorem mem_normalizer_of_secMk {Y : Subgroup X} (hBY : h.secB0 y ≤ Y) (hYG : Y ≤ h.secG0 y)
+    {g : ↥(h.secG0 y)} (hg : h.secMk y g ∈ normalizer (h.secImage y Y : Set (h.secBar y))) :
+    (g : X) ∈ normalizer (Y : Set X) := by
+  rw [normalizer_secImage hBY hYG] at hg
+  exact (secMk_mem_secImage_iff (hBY.trans le_normalizer) g).mp hg
+
+end CFSG.ComponentClassification.GSThmB.Hyp52.SubSylAux

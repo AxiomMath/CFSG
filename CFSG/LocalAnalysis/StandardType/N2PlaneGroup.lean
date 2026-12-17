@@ -26,47 +26,42 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.PrimitiveBase
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.ThSchreier.GlobalIndexBase
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate10090
-public import Certificates.Certificate10090Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate16041
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2309
 public import Certificates.Certificate2311
 public import Certificates.Certificate2313
 public import Certificates.Certificate2314
-public import Certificates.Certificate2315
 public import Certificates.Certificate2317
 public import Certificates.Certificate2323
 public import Certificates.Certificate2324
 public import Certificates.Certificate2325
 public import Certificates.Certificate3085
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Presentation.LyInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 

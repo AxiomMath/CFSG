@@ -4,6 +4,9 @@ public import CFSG.Goldschmidt.Steps.G37CoreX
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SelfCommutatorFixedPointFreeQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.OddQuotientFixedPointFree
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,25 +15,6 @@ namespace CFSG.Goldschmidt.G37
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normal_subgroupOf_of_commutator_le {V D : Subgroup G} (hDV : D ≤ V)
-    (hVD : ⁅V, V⁆ ≤ D) : (D.subgroupOf V).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hDV]
-  intro v hv
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  constructor
-  · intro hd
-    have h1 := hVD (Subgroup.commutator_mem_commutator hv (hDV hd))
-    rw [commutatorElement_def] at h1
-    rw [show v * d * v⁻¹ = v * d * v⁻¹ * d⁻¹ * d by group]
-    exact D.mul_mem h1 hd
-  · intro hd
-    have h1 := hVD (Subgroup.commutator_mem_commutator (V.inv_mem hv) (hDV hd))
-    rw [commutatorElement_def] at h1
-    rw [show d = v⁻¹ * (v * d * v⁻¹) * v⁻¹⁻¹ * (v * d * v⁻¹)⁻¹ * (v * d * v⁻¹) by group]
-    exact D.mul_mem h1 hd
 
 theorem le_centralizer_of_inf_centralizer_le {W : Subgroup G} {t : G} (ht : orderOf t = 2)
     (hWp : Group.IsPerfect W) (hWt : ⁅W, Subgroup.zpowers t⁆ = W) (V : Subgroup G)
@@ -48,7 +32,7 @@ theorem le_centralizer_of_inf_centralizer_le {W : Subgroup G} {t : G} (ht : orde
   | _ n ih =>
   have hVs : Group.IsSolvable V := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hVodd
   set V' := ⁅V, V⁆ with hV'
-  have hV'V : V' ≤ V := commutator_self_le V
+  have hV'V : V' ≤ V := sd_commutator_self_le V
   by_cases hlt : V' < V
   swap
   ·
@@ -63,13 +47,13 @@ theorem le_centralizer_of_inf_centralizer_le {W : Subgroup G} {t : G} (ht : orde
   have hV'C : V' ≤ Subgroup.centralizer (W : Set G) :=
     ih (Nat.card V') (h ▸ Subgroup.card_lt_of_lt hlt) V'
       (hVodd.of_dvd_nat (Subgroup.card_dvd_of_le hV'V))
-      (fun w hw => CFSG.Walter.mem_normalizer_commutator (hWV hw) (hWV hw))
-      (CFSG.Walter.mem_normalizer_commutator htV htV)
+      (fun w hw => mem_normalizer_commutator' (hWV hw) (hWV hw))
+      (mem_normalizer_commutator' htV htV)
       ((inf_le_inf_right _ hV'V).trans hfix) rfl
   set D := V ⊓ Subgroup.centralizer ({t} : Set G) ⊔ V' with hD
   have hDV : D ≤ V := sup_le inf_le_left hV'V
   have hDC : D ≤ Subgroup.centralizer (W : Set G) := sup_le hfix hV'C
-  have hDn : (D.subgroupOf V).Normal := normal_subgroupOf_of_commutator_le hDV le_sup_right
+  have hDn : (D.subgroupOf V).Normal := r90e1_section_normal hDV le_sup_right
   have hWD : W ≤ Subgroup.normalizer (D : Set G) := fun w hw =>
     Subgroup.centralizer_le_normalizer (D : Set G) (Subgroup.le_centralizer_iff.mp hDC hw)
   have htD : t ∈ Subgroup.normalizer (D : Set G) := by
@@ -77,7 +61,7 @@ theorem le_centralizer_of_inf_centralizer_le {W : Subgroup G} {t : G} (ht : orde
         ((V ⊓ Subgroup.centralizer ({t} : Set G) : Subgroup G) : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_inf ⟨htV, Subgroup.le_normalizer
         (Subgroup.mem_centralizer_singleton_iff.mpr rfl)⟩
-    exact CFSG.Walter.mem_normalizer_sup htC (CFSG.Walter.mem_normalizer_commutator htV htV)
+    exact mem_normalizer_sup' htC (mem_normalizer_commutator' htV htV)
   have hfpf := CFSG.GorensteinWalter.fixedPointFree_quotient_of_odd_solvable_and_fixedPoints_le
     V D hDV hDn htV htD htinv hVs hVodd le_sup_left
   have hVW : ⁅V, W⁆ ≤ D :=

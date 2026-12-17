@@ -19,29 +19,26 @@ local notation "𝕎" => Fin 10 → ZMod 2
 theorem wedgeRep_mul (a b : G5) (w : 𝕎) : wedgeRep (a * b) w = wedgeRep a (wedgeRep b w) := by
   rw [map_mul, mul_apply_eq_comp]
 
-theorem wedgeRep_inv_apply (a : G5) (w : 𝕎) : wedgeRep a⁻¹ (wedgeRep a w) = w := by
-  rw [← wedgeRep_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-
 theorem eq_wedgeRep_of_inner
     (M : 𝕎 ≃ₗ[ZMod 2] 𝕎) (m : G5)
     (hM : ∀ x w, M (wedgeRep x w) = wedgeRep (m * x * m⁻¹) (M w)) : ∀ w, M w = wedgeRep m w := by
   let f : Module.End (ZMod 2) 𝕎 := (wedgeRep m⁻¹).comp M.toLinearMap
   have hf : ∀ g w, f (wedgeRep g w) = wedgeRep g (f w) := by
     intro g w
-    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hM, ← wedgeRep_mul, ← wedgeRep_mul, show m⁻¹ * (m * g * m⁻¹) = g * m⁻¹ by group]
   rcases commutes_scalar wedgeRep wedge_simple Ugrp e01 e01_ne e01_mem_fixU
     (fun x hx => wedge_fix hx) f hf with h0 | h1
   · exfalso
     have : M e01 = 0 := by
       have := LinearMap.congr_fun h0 e01
-      simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.zero_apply] at this
-      simpa [wedgeRep_inv_apply] using congrArg (wedgeRep m) this
+      simp only [f, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.zero_apply] at this
+      simpa [CFSG.Quasithin.H13.Lem1227Lt.Ten.wedgeRep_inv_apply] using congrArg (wedgeRep m) this
     exact e01_ne (M.injective (by simpa using this))
   · intro w
     have := LinearMap.congr_fun h1 w
-    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe, one_apply_eq_self] at this
-    simpa [wedgeRep_inv_apply] using congrArg (wedgeRep m) this
+    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self] at this
+    simpa [CFSG.Quasithin.H13.Lem1227Lt.Ten.wedgeRep_inv_apply] using congrArg (wedgeRep m) this
 
 theorem wedgeRep_eT (i j : Fin 5) (h : i ≠ j) (w : 𝕎) :
     wedgeRep (eT i j h) w = wedgeMat (eTM i j) *ᵥ w := by
@@ -76,7 +73,7 @@ theorem not_intertwines_graph (M : 𝕎 ≃ₗ[ZMod 2] 𝕎) (m : G5)
   have hle := Finset.card_le_card_of_injOn (fun w => M.symm (wedgeRep m w)) key
     (fun a _ b _ hab => by
       have := M.symm.injective hab
-      simpa [wedgeRep_inv_apply] using congrArg (wedgeRep m⁻¹) this)
+      simpa [CFSG.Quasithin.H13.Lem1227Lt.Ten.wedgeRep_inv_apply] using congrArg (wedgeRep m⁻¹) this)
   rw [card_fixSet_axis, card_fixSet_center] at hle
   omega
 

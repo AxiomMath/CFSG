@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res4ProofPlusCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +30,7 @@ theorem centralizes_of_sl2_normal {F : Type} [Field F] [Finite F] (hF4 : 4 ≤ N
     exact (Subgroup.mem_normalizer_iff.mp (hQH (hκH a)) _).mp hB⟩
   have hN2 : ∀ B ∈ N, ∃ e : ℕ, B ^ 2 ^ e = 1 := by
     intro B hB
-    obtain ⟨e, he⟩ := exists_pow_two_pow_eq_one hQ2 hB
+    obtain ⟨e, he⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hQ2 hB
     refine ⟨e + 1, ?_⟩
     rcases hκker _ (by rw [map_pow, he]) with h | h
     · rw [pow_succ, pow_mul, h, one_pow]
@@ -45,7 +47,7 @@ theorem centralizes_of_sl2_normal {F : Type} [Field F] [Finite F] (hF4 : 4 ≤ N
     rw [e]
     exact Q.mul_mem hq ((Subgroup.mem_normalizer_iff.mp (hQH (hκH B)) _).mp (Q.inv_mem hq))
   have hS := CFSG.ClassicalInvolution.sl2_isPerfect hF4
-  have key := CFSG.GH74.Generic.S3.eq_of_inv_mul_mem_center hS β.toMonoidHom
+  have key := hom_eq_of_central_diff hS β.toMonoidHom
     (MonoidHom.id SL(2, F)) (fun B => by
       have h1 := hmem B
       change (β B)⁻¹ * B ∈ Subgroup.center SL(2, F)

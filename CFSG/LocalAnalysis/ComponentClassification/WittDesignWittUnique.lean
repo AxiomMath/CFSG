@@ -4,9 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.WittDesignHyperovals
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignPlaneUnique
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignHyperovals
 public import Certificates.Certificate2028
-public import Certificates.Certificate2037
 public import Certificates.Certificate2038
 public import Certificates.Certificate2040
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -28,9 +28,6 @@ theorem card_modelBlocks_le (𝒞 : List (Finset (Fin 21))) (h𝒞 : 𝒞.length
   have h3 := List.toFinset_card_le 𝒞
   rw [Finset.card_univ, Fintype.card_fin] at h1
   omega
-
-theorem delta_cube : ∀ x, deltaPerm (deltaPerm (deltaPerm x)) = x :=
-  Certificates.certificate2040
 
 @[expose] def deltaOpt : Equiv.Perm (Option (Fin 21)) := Equiv.optionCongr deltaPerm
 
@@ -56,7 +53,7 @@ theorem map_deltaOpt_three (C : Finset (Option (Fin 21))) :
   have h : ∀ z : Option (Fin 21), deltaOpt (deltaOpt (deltaOpt z)) = z := by
     rintro (_ | z)
     · rfl
-    · simp [deltaOpt, delta_cube]
+    · simp [deltaOpt, Certificates.certificate2040]
   have h' : deltaOpt.symm (deltaOpt.symm (deltaOpt.symm y)) = y := by
     rw [← h (deltaOpt.symm (deltaOpt.symm (deltaOpt.symm y)))]
     simp
@@ -77,9 +74,9 @@ theorem exists_iso_model_class (i j : Fin 3) : ∃ d : Equiv.Perm (Option (Fin 2
         C.map d'.toEmbedding ∈ modelBlocks (hyperClass j) := by
     intro i d hd
     refine ⟨d * deltaOpt⁻¹, fun C => ?_⟩
-    rw [map_perm_mul', ← hd]
+    rw [map_perm_mul, ← hd]
     have := map_deltaOpt_mem_iff i (C.map deltaOpt⁻¹.toEmbedding)
-    rw [← map_perm_mul', mul_inv_cancel,
+    rw [← map_perm_mul, mul_inv_cancel,
       show (1 : Equiv.Perm (Option (Fin 21))).toEmbedding = Function.Embedding.refl _ from rfl,
       Finset.map_refl] at this
     exact this.symm

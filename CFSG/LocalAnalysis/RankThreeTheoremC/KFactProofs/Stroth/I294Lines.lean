@@ -45,7 +45,7 @@ theorem exists_pElement_of_not_isSylowOf {X : Type*} [Group X] [Finite X] {p : �
     intro h
     rw [subgroupOf_eq_top] at h
     exact hDne (le_antisymm hDP h)
-  obtain ⟨g, hg, hgD⟩ := _root_.IsConcreteLE.exists_of_lt
+  obtain ⟨g, hg, hgD⟩ := _root_.exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (D.subgroupOf P) hlt)
   rw [← subgroupOf_normalizer_eq hDP] at hg
   have hgD' : (g : X) ∉ D := hgD

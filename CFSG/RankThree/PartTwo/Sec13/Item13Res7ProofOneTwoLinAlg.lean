@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofLinAlg
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -206,19 +207,13 @@ omit h [FiniteDimensional K V] in
 theorem P₃_apply (v : V) : P₃ A₁ A₂ v = (4 : K)⁻¹ • (v - A₁ v - A₂ v + A₁ (A₂ v)) := rfl
 
 omit h [FiniteDimensional K V] in
-theorem four_ne_zero' (h2 : (2 : K) ≠ 0) : (4 : K) ≠ 0 := by
-  have : (4 : K) = 2 * 2 := by norm_num
-  rw [this]
-  exact mul_ne_zero h2 h2
-
-omit h [FiniteDimensional K V] in
 theorem sum_P (h2 : (2 : K) ≠ 0) (v : V) :
     P₀ A₁ A₂ v + P₁ A₁ A₂ v + P₂ A₁ A₂ v + P₃ A₁ A₂ v = v := by
   rw [P₀_apply, P₁_apply, P₂_apply, P₃_apply, ← smul_add, ← smul_add, ← smul_add]
   have : v + A₁ v + A₂ v + A₁ (A₂ v) + (v + A₁ v - A₂ v - A₁ (A₂ v)) +
       (v - A₁ v + A₂ v - A₁ (A₂ v)) + (v - A₁ v - A₂ v + A₁ (A₂ v)) = (4 : K) • v := by
     module
-  rw [this, smul_smul, inv_mul_cancel₀ (four_ne_zero' h2), one_smul]
+  rw [this, smul_smul, inv_mul_cancel₀ (four_ne_zero_of_two_ne_zero h2), one_smul]
 
 omit [FiniteDimensional K V] in
 theorem P₀_mem (v : V) : P₀ A₁ A₂ v ∈ Module.End.eigenspace A₁ 1 ⊓ Module.End.eigenspace A₂ 1 := by
@@ -356,7 +351,7 @@ theorem false_of_A4_three (h2 : (2 : K) ≠ 0) (hA₁1 : A₁ ≠ 1)
       Module.finrank K (Module.End.eigenspace Ω 1))
     (hBinv : ∀ μ : K, Module.finrank K (Module.End.eigenspace B μ) =
       Module.finrank K (Module.End.eigenspace (B * B) μ)) : False := by
-  have h4 := four_ne_zero' h2
+  have h4 := four_ne_zero_of_two_ne_zero h2
   have hinv4 : (4 : K)⁻¹ * 4 = 1 := inv_mul_cancel₀ h4
   have h13 : Module.finrank K ↥(Module.End.eigenspace A₁ 1 ⊓ Module.End.eigenspace A₂ (-1)) ≤
       Module.finrank K ↥(Module.End.eigenspace A₁ (-1) ⊓ Module.End.eigenspace A₂ (-1)) :=

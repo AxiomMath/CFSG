@@ -6,6 +6,7 @@ import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 import CFSG.LocalAnalysis.PreuniquenessRankFour.CoprimeAction
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -34,16 +35,6 @@ theorem uc22s21rb_sup_eq_top {R S : Subgroup Q} [R.Normal] (hQR : IsPGroup 2 (Q 
     exact hodd ((dvd_pow_self 2 hne).trans (hj ▸ h2))
   rw [hj0, pow_zero] at hj
   exact Subgroup.index_eq_one.mp hj
-
-omit [Finite Q] in
-theorem uc22s21rb_isPGroup_quotient {R S₀ : Subgroup Q} [R.Normal] (hS₀ : IsPGroup 2 S₀)
-    (hRS : R ⊔ S₀ = ⊤) : IsPGroup 2 (Q ⧸ R) := by
-  refine hS₀.of_surjective ((QuotientGroup.mk' R).comp S₀.subtype) ?_
-  intro x
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective R x
-  obtain ⟨r, hr, s, hs, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp (hRS ▸ Subgroup.mem_top y)
-  refine ⟨⟨s, hs⟩, ?_⟩
-  simp [map_mul, (QuotientGroup.eq_one_iff r).mpr hr]
 
 theorem uc22s21rb_inF_one {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {R Φ : Subgroup Q} [R.Normal]
     (hR : IsPGroup q R) (hQR : IsPGroup 2 (Q ⧸ R))
@@ -84,7 +75,7 @@ theorem uc22s21rb_inF_one {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {R Φ : Subgr
       rw [← h1]
       exact ⟨c, hc, by simp [MulAut.conj_apply]⟩
     have hrN : r ∈ normalizer ((⁅R, CFSG.Quasithin.A1b.conjSub s B⁆ : Subgroup Q) : Set Q) :=
-      CFSG.Quasithin.E1.le_normalizer_commutator_left hr
+      s2a2_le_normalizer_commutator hr
     have h2 : r * (s * c * s⁻¹) * r⁻¹ ∈ ⁅R, CFSG.Quasithin.A1b.conjSub s B⁆ :=
       (Subgroup.mem_normalizer_iff.mp hrN _).mp hsc
     have e : r * s * c * (r * s)⁻¹ = r * (s * c * s⁻¹) * r⁻¹ := by group

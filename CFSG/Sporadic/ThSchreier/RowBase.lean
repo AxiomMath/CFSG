@@ -13,6 +13,7 @@ public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import Certificates.Data.CFSGNative.Th.Certificate
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 @[expose] public section
 
@@ -56,26 +57,6 @@ theorem span_pair_eq {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (u v : M) 
     · exact ⟨1, 0, by simp⟩
     · exact ⟨0, 1, by simp⟩
     · exact ⟨1, 1, by simp⟩
-
-theorem linearIndependent_pair_of_ne {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {u v : M}
-    (hu : u ≠ 0) (hv : v ≠ 0) (huv : u ≠ v) : LinearIndependent (ZMod 2) ![u, v] := by
-  rw [LinearIndependent.pair_iff]
-  have hz : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  intro s t hst
-  rcases hz s with rfl | rfl <;> rcases hz t with rfl | rfl
-  · exact ⟨rfl, rfl⟩
-  · simp at hst; exact absurd hst hv
-  · simp at hst; exact absurd hst hu
-  · simp only [one_smul] at hst
-    exact absurd (eq_neg_of_add_eq_zero_left hst |>.trans (ZModModule.neg_eq_self v)) huv
-
-theorem finrank_span_pair_of_ne {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {u v : M}
-    (hu : u ≠ 0) (hv : v ≠ 0) (huv : u ≠ v) :
-    Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {u, v}) = 2 := by
-  have h := finrank_span_eq_card (linearIndependent_pair_of_ne hu hv huv)
-  rw [Fintype.card_fin] at h
-  rwa [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-    Set.singleton_union] at h
 
 def rowPlane (k : Key) : Set RowV :=
   {0, toRow k.u.toVec, toRow k.v.toVec, toRow k.u.toVec + toRow k.v.toVec}

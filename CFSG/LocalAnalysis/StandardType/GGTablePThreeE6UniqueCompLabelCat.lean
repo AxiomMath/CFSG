@@ -19,7 +19,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExcTw2
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangCore
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiag
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesSetup
@@ -59,6 +58,9 @@ import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartEvenInner
 import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartOne.KEXC.Basic
 import CFSG.RankThree.PartOne.TCX.Ree.Perm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -105,7 +107,7 @@ private theorem uniqueCompLabel_of_langSetup
   obtain ⟨i, hqs, hJR⟩ :=
     components_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap h1 hTame hJ
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a} := by
-    rw [map_fixSubgroup_eq_of_conj ι hinj β (rootDiagUnit Tag.E6 a) hconj, hrange]
+    rw [LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hinj β (rootDiagUnit Tag.E6 a) hconj, hrange]
   have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a}).comap ι =
       fixSubgroup β := by
     rw [← hfix]
@@ -121,7 +123,7 @@ private theorem uniqueCompLabel_of_langSetup
     obtain ⟨hle', hsub'⟩ := langSubnormal_of_mem_torus S hT i'
     have hcompR' : CFSG.Open.IsComponentOf (rationalComponent S.ρ S.Γ (rootCharHom a) i')
         (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a}) :=
-      ⟨hle', (CFSG.Open.IsSubnormal.iff_subgroupOf hle').2 hsub', open_isQuasisimple hqs'⟩
+      ⟨hle', (CFSG.Open.IsSubnormal.iff_subgroupOf hle').2 hsub', LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs'⟩
     have hRrange : rationalComponent S.ρ S.Γ (rootCharHom a) i' ≤ ι.range := hle'.trans hCd
     have hK'i : CFSG.Open.IsComponentOf ((rationalComponent S.ρ S.Γ (rootCharHom a) i').comap ι)
         (fixSubgroup β) := by
@@ -134,7 +136,7 @@ private theorem uniqueCompLabel_of_langSetup
   let eJ : ↥J ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
   refine ⟨lab, hlab, ?_, hPlab⟩
-  exact ggHasLabel_of_mulEquiv
+  exact ggTP_hasLabel_of_mulEquiv
     ((QuotientGroup.congr (Subgroup.center ↥J)
       (Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) eJ
       (Subgroup.map_center_eq eJ)).symm) hHasRi
@@ -190,8 +192,8 @@ private theorem uniqueCompLabelAt_e6_adjointGroup
   have hℓ2 : ringChar (AlgebraicClosure K) = 2 := by rw [hℓL, hK2]
   have : CharP (AlgebraicClosure K) 2 := hℓ2 ▸ ringChar.charP (AlgebraicClosure K)
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three (by rw [hℓL]; exact hpℓ.symm)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hpL
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three (by rw [hℓL]; exact hpℓ.symm)
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL
     (fun hG2 => absurd hG2 (by decide)) hT hap h1
   exact uniqueCompLabel_of_langSetup (L := AlgebraicClosure K) (a := a)
     (G := ↥(adjointGroup .E6 K)) (J := J)
@@ -288,7 +290,7 @@ theorem uniqueCompLabelAt_e6_cat_of_lang
         (twistedE6InndiagConj K σ h) (h : ModGL TwistTag.E6.tag K) h.2
         (twistedE6InndiagConj_apply h)
         (by rw [← Subgroup.coe_pow, hp1]; rfl) (fun h' => hh1 (Subtype.ext h'))
-    have hTame := langSetup_hTame_of_prime S Nat.prime_three
+    have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
       (natCast_ne_zero_algebraicClosure_of_ne q.prime_p Nat.prime_three hK hpq)
       (fun h => absurd h (by decide)) hT hap h1
     have hℓL : ringChar (AlgebraicClosure K) = q.p := by

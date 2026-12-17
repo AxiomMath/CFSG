@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGTwTheta
 public import CFSG.LocalAnalysis.StandardType.GGTwE6CorootCoreOfFuse
 public import CFSG.LocalAnalysis.StandardType.GGTwE6CorootCoreFuse
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotNeighbourStandard
+import CFSG.Shared.Mathlib
 
 public section
 
@@ -75,7 +76,7 @@ private theorem ggTP_core_thetaSL2_pow_psu
   · rw [Nat.card_congr (subgroupOfEquivOfLe hXC).toEquiv, Nat.card_zpowers,
       orderOf_injective ρ hρinj, hA, hk]
     exact Even.add_one ((Nat.even_pow' (by omega)).2 even_two)
-  · exact CFSG.SeitzReduction.TwistedE6Pilot.subgroupOf_le_centralizer_subgroupOf
+  · exact FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf
       (hXJ.trans (le_centralizer_iff.1 (su6Levi_facts hf hk hK hσ').1))
   · exact isQuasisimple_su6Levi_subgroupOf hf hk hK hσ'
   · have := isSimpleGroup_su6Levi hf hk hK hσ'

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4C0
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -33,7 +35,7 @@ theorem e₂_mem_normalizer
     d.e₂ ∈ normalizer ((d.withT d.F : Subgroup G) : Set G) := by
   rw [h.normalizer_withT_F_eq]
   exact h.ι_mem_normalizer fun a ha =>
-    DiagSub_conj_mem_A₂sub (Esub_le_DiagSub (mem_sup_right (mem_zpowers _))) ha
+    DiagSub_conj_mem_A₂sub (Esub_le_DiagSub (Subgroup.mem_sup_right (mem_zpowers _))) ha
 
 theorem e₂_conj_mem_C₀
     (h : d.Hyp) {x : G} (hx : x ∈ d.C₀) :
@@ -110,8 +112,8 @@ theorem U_inf_H
         _ = d.ι α * (c * d.ι e₂SU) * c⁻¹ := by group
         _ = d.ι α * (d.ι e₂SU * c) * c⁻¹ := by rw [hce]
         _ = d.ι α * d.ι e₂SU := by group)
-    exact mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 (mem_Fsub_of_comm_e₂ hα hαe)))
-      (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 (mem_Fsub_of_comm_e₂ hα hαe)))
+      (Subgroup.mem_sup_right hc)
   · have hFP : d.withT d.F ≤ d.withT d.A₂ := sup_le_sup_right d.F_le_A₂ _
     have hC : d.withT d.F ≤ d.C₀ := hFP.trans (h.C₀_eq_X₀ ▸ h.withT_A₂_le_X₀)
     have hH : d.withT d.F ≤ d.H := h.withT_F_le_H
@@ -123,14 +125,14 @@ theorem t_mem_U
     (h : d.Hyp) : d.t ∈ d.U := by
   have : d.t ∈ d.U ⊓ d.H := by
     rw [h.U_inf_H]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   exact (Subgroup.mem_inf.1 this).1
 
 theorem F_le_U
     (h : d.Hyp) : d.F ≤ d.U := fun f hf => by
   have : f ∈ d.U ⊓ d.H := by
     rw [h.U_inf_H]
-    exact mem_sup_left hf
+    exact Subgroup.mem_sup_left hf
   exact (Subgroup.mem_inf.1 this).1
 
 theorem card_U
@@ -171,7 +173,7 @@ theorem C₀_eq_sup
       rw [← mul_assoc, ← hak]
       group
     rw [e]
-    exact mul_mem (mem_sup_left ha) (mem_sup_right (mul_mem hkU hu))
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mul_mem hkU hu))
   · have hP : d.withT d.A₂ ≤ d.C₀ := by
       rw [h.C₀_eq_X₀]
       exact h.withT_A₂_le_X₀
@@ -245,7 +247,7 @@ theorem conj_mul_inv_mem_F_of_C₀
     (h : d.Hyp) {c a : G}
     (hc : c ∈ d.C₀) (ha : a ∈ d.A₂) : c * a * c⁻¹ * a⁻¹ ∈ d.F := by
   have hcX : c ∈ X₀ d := h.C₀_eq_X₀ ▸ hc
-  have h1 := h.conj_mul_inv_mem_of_mem_X₀ hcX (mem_sup_left ha : a ∈ d.withT d.A₂)
+  have h1 := h.conj_mul_inv_mem_of_mem_X₀ hcX (Subgroup.mem_sup_left ha : a ∈ d.withT d.A₂)
   have hcN : c ∈ normalizer (d.A₂ : Set G) :=
     h.normalizer_withT_F_le ((h.normalizer_withT_F_eq).symm ▸ X₀_le hcX)
   have h2 : c * a * c⁻¹ * a⁻¹ ∈ d.A₂ := mul_mem ((mem_normalizer_iff.1 hcN a).1 ha) (inv_mem ha)

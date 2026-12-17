@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -166,17 +168,6 @@ theorem sl_eq_of_entries {F : Type} [Field F] {g h : Matrix.SpecialLinearGroup (
   ext i j
   fin_cases i <;> fin_cases j <;> simp [h00, h01, h10, h11]
 
-theorem sl_eq_one_of_entries {F : Type} [Field F] {g : Matrix.SpecialLinearGroup (Fin 2) F}
-    (h00 : (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 1)
-    (h01 : (g : Matrix (Fin 2) (Fin 2) F) 0 1 = 0)
-    (h10 : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
-    (h11 : (g : Matrix (Fin 2) (Fin 2) F) 1 1 = 1) :
-    g = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [h00, h01, h10, h11]
-
 theorem sq_apply_sl {F : Type} [Field F] (g : Matrix.SpecialLinearGroup (Fin 2) F)
     (i j : Fin 2) :
     ((g ^ 2 : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) i j =
@@ -197,13 +188,13 @@ theorem eq_or_eq_sq_of_mem {F : Type} [Field F] (h3 : (3 : F) ≠ 0)
       (g : Matrix (Fin 2) (Fin 2) F) 0 0 = (g : Matrix (Fin 2) (Fin 2) F) 1 1) := by
     rintro ⟨h01, h10, h00⟩
     obtain ⟨e00, e11⟩ := (trace_of_order_three g.2 hM3).1 ⟨h01, h10, h00⟩
-    exact hg1 (sl_eq_one_of_entries e00 h01 h10 e11)
+    exact hg1 (eq_one_of_entries e00 h01 h10 e11)
   have hNns : ¬ ((h : Matrix (Fin 2) (Fin 2) F) 0 1 = 0 ∧
       (h : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 ∧
       (h : Matrix (Fin 2) (Fin 2) F) 0 0 = (h : Matrix (Fin 2) (Fin 2) F) 1 1) := by
     rintro ⟨h01, h10, h00⟩
     obtain ⟨e00, e11⟩ := (trace_of_order_three h.2 hN3).1 ⟨h01, h10, h00⟩
-    exact hh1 (sl_eq_one_of_entries e00 h01 h10 e11)
+    exact hh1 (eq_one_of_entries e00 h01 h10 e11)
   rcases commuting_pair h3 g.2 h.2 hM3 hN3 hMN hMns hNns with
     ⟨e0, e1, e2, e3⟩ | ⟨e0, e1, e2, e3⟩
   · exact Or.inl (sl_eq_of_entries e0 e1 e2 e3)
@@ -213,24 +204,11 @@ theorem eq_or_eq_sq_of_mem {F : Type} [Field F] (h3 : (3 : F) ≠ 0)
     · exact e2
     · exact e3
 
-theorem three_ne_zero_of_not_dvd {F : Type} [Field F] [Finite F] (h3 : ¬ 3 ∣ Nat.card F) :
-    (3 : F) ≠ 0 := by
-  intro h
-  let : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card F (ringChar F)
-  have hdvd : ringChar F ∣ 3 := by
-    rw [← CharP.cast_eq_zero_iff F (ringChar F) 3]
-    exact_mod_cast h
-  have hp3 : ringChar F = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 hdvd
-  apply h3
-  rw [Nat.card_eq_fintype_card, hcard, hp3]
-  exact dvd_pow_self 3 n.ne_zero
-
 theorem card_le_three_of_isElemAbelian_sl2 {F : Type} [Field F] [Finite F]
     (h3 : ¬ 3 ∣ Nat.card F)
     (E : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F))
     (hE : CFSG.Assembly.IsElemAbelian 3 E) : Nat.card E ≤ 3 := by
-  have h3F : (3 : F) ≠ 0 := three_ne_zero_of_not_dvd h3
+  have h3F : (3 : F) ≠ 0 := three_ne_zero_of_not_dvd_card h3
   by_cases hex : ∃ g ∈ E, g ≠ 1
   · obtain ⟨g, hgE, hg1⟩ := hex
     have hg3 : g ^ 3 = 1 := hE.2 g hgE

@@ -3,20 +3,13 @@ module
 public import CFSG.LieType.Ree.LargeReeFixedGroupSchreier
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLargeReeTits
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.Quasithin.F134
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
-
-theorem card_commutator_congr {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    Nat.card (commutator G) = Nat.card (commutator G') := by
-  have hmap : (commutator G).map e.toMonoidHom = commutator G' := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  rw [← hmap]
-  exact Nat.card_congr ((commutator G).equivMapOfInjective _ e.injective).toEquiv
 
 theorem three_dvd_card_commutator_of_sup {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
     (hA : IsPGroup 2 A) (hB : IsPGroup 2 B) (h3 : 3 ∣ Nat.card (A ⊔ B : Subgroup G)) :

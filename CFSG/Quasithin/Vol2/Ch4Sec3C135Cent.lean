@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Crd
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136One
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -14,28 +17,15 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_centerOf {X : Subgroup G} {g c : G} (hg : g ∈ Subgroup.normalizer (X : Set G))
-    (hc : c ∈ centerOf X) : g * c * g⁻¹ ∈ centerOf X := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hg c).mp hc.1, Subgroup.mem_centralizer_iff.mpr ?_⟩
-  intro y hy
-  have hy' : g⁻¹ * y * g ∈ X := by
-    have h1 := (Subgroup.mem_normalizer_iff.mp
-      ((Subgroup.normalizer (X : Set G)).inv_mem hg) y).mp hy
-    simpa using h1
-  have h2 := Subgroup.mem_centralizer_iff.mp hc.2 _ hy'
-  calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [h2]
-    _ = g * c * g⁻¹ * y := by group
-
 theorem le_normalizer_centerOf {X H : Subgroup G} (h : H ≤ Subgroup.normalizer (X : Set G)) :
     H ≤ Subgroup.normalizer (centerOf X : Set G) := by
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro c
   constructor
-  · exact fun hc => conj_mem_centerOf (h hg) hc
+  · exact fun hc => F112R.St84.u4q_conj_mem_centerOf (h hg) hc
   · intro hc
-    have h1 := conj_mem_centerOf (Subgroup.normalizer (X : Set G) |>.inv_mem (h hg)) hc
+    have h1 := F112R.St84.u4q_conj_mem_centerOf (Subgroup.normalizer (X : Set G) |>.inv_mem (h hg)) hc
     simpa [mul_assoc] using h1
 
 variable {G₀ L : Subgroup G} {F : Type} [Field F] {α : ↥L →* ↥(StatedSL 3 F)}
@@ -178,7 +168,7 @@ theorem centralizer_c134Q_eq_centerOf [Finite G] {c : F} (hc0 : c ≠ 0) (hc1 : 
   have hOLQ : ⁅pCoreOf 2 L, L⁆ ≤ Q := Subgroup.commutator_mono hOO le_rfl
   have hGQ : G₀ ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_c134Q hGL
   have hGV : G₀ ≤ Subgroup.normalizer (V : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem (hGQ hg))
+    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem_normalizer (hGQ hg))
   have hQG : Q ≤ G₀ := (c134Q_le hGL).trans hLG
   have hUQ : U ≤ Q := inf_le_left
   have hVG : V ≤ G₀ := inf_le_left
@@ -188,12 +178,12 @@ theorem centralizer_c134Q_eq_centerOf [Finite G] {c : F} (hc0 : c ≠ 0) (hc1 : 
       Subgroup.centralizer_le (fun y hy => hUQ hy) hxV.2
     have h1 : (⟨x, hxL⟩ : ↥L) ∈ α.ker := map_eq_one_of_mem_centralizer hU one_ne_zero hxU
     rw [hα.2] at h1
-    exact (mem_pCoreOf_iff' ⟨x, hxL⟩).mpr h1
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨x, hxL⟩).mpr h1
   have hVLQ : ⁅V, L⁆ ≤ Q := by
     have h1 : ⁅V, L⁆ ≤ pCoreOf 2 L :=
       (le_inf (commutator_le_left_of_le_normalizer (hLG.trans hGV))
         (commutator_le_right_of_le_normalizer (hVG.trans hGL))).trans hVL
-    rw [commutator_eq_commutator_commutator_of_perfect' hperf (hVG.trans hGL)]
+    rw [CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf (hVG.trans hGL)]
     exact (Subgroup.commutator_mono h1 le_rfl).trans hOLQ
   have hVLU : ⁅V, L⁆ ≤ U := fun x hx =>
     ⟨hVLQ hx, (commutator_le_left_of_le_normalizer (hLG.trans hGV) hx).2⟩
@@ -209,7 +199,7 @@ theorem centralizer_c134Q_eq_centerOf [Finite G] {c : F} (hc0 : c ≠ 0) (hc1 : 
     have haO : (a : G) ∈ pCoreOf 2 L := by
       have h2 : a ∈ α.ker := ha
       rw [hα.2] at h2
-      exact (mem_pCoreOf_iff' a).mpr h2
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mpr h2
     have haU : ∀ q ∈ U, q * (a : G) = a * q := fun q hq => by
       have h := conj_eq_of_isSumOfNaturalModulesVia hU ha hq
       calc q * (a : G) = (a : G) * q * (a : G)⁻¹ * a := by rw [h]

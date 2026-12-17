@@ -22,7 +22,7 @@ theorem exists_sylow_P (M : SDModel ↥L) :
   have hfac : (Nat.card (MulAut ↥L)).factorization 2 = 5 := by
     rw [M.card_aut]
     have h' : (11232 : ℕ) = 2 ^ 5 * 351 := by norm_num
-    rw [h', Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h', Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcard : Nat.card (SDAutP.P M.F) = 2 ^ (Nat.card (MulAut ↥L)).factorization 2 := by
@@ -46,7 +46,7 @@ theorem card_inf_L (hN : centralizer ({t} : Set X) ≤ normalizer (L : Set X))
   have hfac : (Nat.card ↥L).factorization 2 = 4 := by
     rw [M.card_L]
     have h' : (5616 : ℕ) = 2 ^ 4 * 351 := by norm_num
-    rw [h', Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h', Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hup : Nat.card (Config.sylowIn T ⊓ L : Subgroup X) ≤ 16 := by

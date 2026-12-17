@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeProduct
 import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTwE6
 import CFSG.LocalAnalysis.GLTheoremA.S8.Close
 import CFSG.HardMathSupport.Timmesfeld.SporadicRank.UpperBound
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Nongeneration
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -18,28 +20,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.RankThreeCoreUniqueness.Helpers
 section Abstract
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
-
-theorem pRank_le_of_sylow_inf [Fact p.Prime] (R : Sylow p X) {L : Subgroup X}
-    (hL : L.IsSubnormal) {k : ℕ} (hk : CFSG.Open.pRank p ((R : Subgroup X) ⊓ L) ≤ k) :
-    CFSG.Open.pRank p L ≤ k := by
-  have hp : p.Prime := Fact.out
-  obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal R hL
-  have hTop : CFSG.Open.pRank p (⊤ : Subgroup L) ≤ k := by
-    refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_sylow hp (T : Subgroup L)
-      (Sylow.card_eq_multiplicity T) fun E hET hE => ?_
-    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (CFSG.Open.IsElemAbelian.isPGroup hE)
-    have hle : E.map L.subtype ≤ (R : Subgroup X) ⊓ L := hT ▸ Subgroup.map_mono hET
-    have hcard : Nat.card (E.map L.subtype) = p ^ j := by
-      rw [Subgroup.card_map_of_injective L.subtype_injective, hj]
-    have hjk := (CFSG.SectionRank.le_pRank hp.one_lt hle
-      (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE _) hcard).trans hk
-    rw [hj]
-    exact Nat.pow_le_pow_right hp.pos hjk
-  have e : (⊤ : Subgroup L).map L.subtype = L := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← e, CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p hp L.subtype
-    L.subtype_injective]
-  exact hTop
 
 omit [Finite X] in
 theorem center_sup_eq_bot_of_le_centralizer {L₀ L₁ : Subgroup X}
@@ -131,7 +111,7 @@ theorem cores_le_d1X0 {p : ℕ} {P : Sylow p G} {M H₁ R₁ : Subgroup G}
     refine ⟨(E.subgroupOf N).map π, Subgroup.map_mono fun x hx => Subgroup.mem_subgroupOf.mpr
       (hBR (hEB (Subgroup.mem_subgroupOf.mp hx))),
       CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p
-        (isElemAbelian_subgroupOf hE N) π, ?_, ?_⟩
+        (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hE N) π, ?_, ?_⟩
     · rw [card_map_mk_of_isPGroup hp O hO hEp, ← hEc]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEN).toEquiv
     · rw [ite_eq_right h3]
@@ -248,7 +228,7 @@ theorem d1KBar_eq_or_eq_sup_of_escape {p : ℕ} {P : Sylow p G} {M H₁ R₁ : S
   obtain ⟨L₀, hL₀, hL₀X⟩ := exists_component_of_d1KBar_ne_bot hK
   refine ⟨L₀, hL₀, hL₀X, ?_⟩
   have hsub : ∀ L : Subgroup (N ⧸ O), IsComponentOf L ⊤ → L.IsSubnormal := fun L hL =>
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top
   have hS7 : ∀ L : Subgroup (N ⧸ O), IsComponentOf L ⊤ → ¬ L ≤ d1X0 p M N →
       CFSG.Open.pRank p ((Rb : Subgroup (N ⧸ O)) ⊓ Subgroup.centralizer (L : Set (N ⧸ O))) ≤ 1 := by
@@ -296,7 +276,7 @@ theorem d1KBar_eq_or_eq_sup_of_escape {p : ℕ} {P : Sylow p G} {M H₁ R₁ : S
     Subgroup.mem_centralizer_iff.mp (le_centralizer_of_component_ne hL.1 hL₁ h1 hvL) e
       ((Subgroup.zpowers_le.mpr hv₁L) he)
   obtain ⟨hA, hAcard⟩ :=
-    CFSG.StandardType.isElemAbelian_sup_zpowers_of_card hp hE₁ hcard₁ hv' hvv₁ hcomm
+    GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE₁ hcard₁ hv' hvv₁ hcomm
   have hle : Subgroup.zpowers v₁ ⊔ Subgroup.zpowers v ≤
       (Rb : Subgroup (N ⧸ O)) ⊓ Subgroup.centralizer (L₀ : Set (N ⧸ O)) :=
     le_inf (sup_le (Subgroup.zpowers_le.mpr hv₁R) (Subgroup.zpowers_le.mpr hvR))

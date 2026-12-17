@@ -24,7 +24,7 @@ theorem fourGroupGeneration_psl2 {Q : Type} [Group Q] [Finite Q] (hQ : HasDihedr
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hQ' : HasDihedralSylowTwo (⊤ : Subgroup Q) :=
-    hasDihedralSylowTwo_of_mulEquiv Subgroup.topEquiv.symm hQ
+    CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer Subgroup.topEquiv.symm hQ
   have : IsSimpleGroup (⊤ : Subgroup Q) := Subgroup.topEquiv.isSimpleGroup
   have hcen : ∀ x : Q, (∀ y : Q, x * y = y * x) → x = 1 := fun x hx =>
     eq_one_of_mem_center_of_simple_dihedral (L := ⊤) hQ' (x := x) trivial (fun y _ => hx y)
@@ -159,7 +159,7 @@ theorem fourGroupGeneration_psl2 {Q : Type} [Group Q] [Finite Q] (hQ : HasDihedr
 theorem fourGroupGenerationCore : FourGroupGenerationCore := by
   intro Q _ _ _ hQ α β hαβ hα2 hβ2 hα1 hβ1 hne H hinv hP1 hP2
   have hQ' : HasDihedralSylowTwo (⊤ : Subgroup Q) :=
-    hasDihedralSylowTwo_of_mulEquiv Subgroup.topEquiv.symm hQ
+    CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer Subgroup.topEquiv.symm hQ
   have : IsSimpleGroup (⊤ : Subgroup Q) := Subgroup.topEquiv.isSimpleGroup
   have hnonab : ∃ x y : Q, x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := exists_ne_comm_of_simple_dihedral hQ'

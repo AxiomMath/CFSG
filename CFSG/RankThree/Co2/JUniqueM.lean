@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Co2.Syl
 public import CFSG.RankThree.Co2.JFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import Certificates.Kernel.Co2J.Letters
 
 public noncomputable section
 
@@ -16,8 +18,6 @@ open CFSG.Monster CFSG.Monster.B.Co2 CFSG.Monster.B.Short CFSG.Monster.B.TwoA
   CFSG.Monster.B.TwoA.Census CFSG.Monster.B.TwoA.Co2Inv CFSG.RankThree.Co2
 
 local notation "M22" => Matrix (Fin 22) (Fin 22) (ZMod 2)
-
-theorem jWords_size : jWords.size = 10 := rfl
 
 theorem jWords_letters : ∀ k < jWords.size, ∀ l ∈ jWords[k]!, l < 42 := by
   decide +kernel
@@ -59,18 +59,18 @@ theorem card_J : Nat.card (subW jWords) = 1024 := by
   rw [← card_map_subW, ← matGrp_jWords_eq, card_matGrp_J h]
 
 theorem crMat_gensW_J {i : ℕ} (hi : i < 10) : crMat (gensW jWords i) = wordMat jWords[i]! :=
-  crMat_wordCr (jWords_letters i (by rw [jWords_size]; exact hi))
+  crMat_wordCr (jWords_letters i (by rw [CertificateChecks.KernelSpor.Co2J.jWords_size]; exact hi))
 
 include h in
 theorem elemTwo_J : ElemTwo (subW jWords) := by
   apply elemTwo_closure
   · rintro _ ⟨i, hi, rfl⟩ _ ⟨k, hk, rfl⟩
-    rw [Set.mem_ofPred_eq, jWords_size] at hi hk
+    rw [Set.mem_ofPred_eq, CertificateChecks.KernelSpor.Co2J.jWords_size] at hi hk
     apply crMat_injective
     rw [map_mul, map_mul, crMat_gensW_J hi, crMat_gensW_J hk]
     exact h.comm i hi k hk
   · rintro _ ⟨i, hi, rfl⟩
-    rw [Set.mem_ofPred_eq, jWords_size] at hi
+    rw [Set.mem_ofPred_eq, CertificateChecks.KernelSpor.Co2J.jWords_size] at hi
     apply crMat_injective
     rw [map_mul, map_one, crMat_gensW_J hi]
     exact h.sq i hi
@@ -80,7 +80,7 @@ theorem eq_J_of_elemTwo {A : Subgroup Cr}
     (hAT : A ≤ subW sylWords) (hA : ElemTwo A) (hcard : Nat.card A = 1024) :
     A = subW jWords := by
   have hB : crMat '' (A : Set Cr) = matGrp jWords := by
-    refine h.ea tFacts_cert.2.1.le _ ?_ ⟨1, A.one_mem, map_one _⟩ ?_ ?_ ?_ ?_
+    refine h.ea Certificates.certificate8108.2.1.le _ ?_ ⟨1, A.one_mem, map_one _⟩ ?_ ?_ ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩
       exact mem_T_iff.1 (hAT ha)
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -115,7 +115,7 @@ theorem exists_conj_J_of_elemTwo {A : Subgroup Cr}
   have hA' : A' = subW jWords := eq_J_of_elemTwo h hA'T (hA.conj g)
     (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard])
   refine ⟨g⁻¹, ?_⟩
-  rw [← hA', map_conj_mul, inv_mul_cancel]
+  rw [← hA', szz_map_conj_mul, inv_mul_cancel]
   ext x
   simp
 

@@ -17,34 +17,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
 
-private theorem Sσ_eq_sup' (s : Setting3 G L) (g : G) :
-    (frameWith s g).Sσ = s.fr.S ⊔ Subgroup.closure {g} := by
-  have hset : ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀, g} : Set G) =
-      ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀} : Set G) ∪ {g} := by
-    ext x
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]
-    tauto
-  change Subgroup.closure ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀, g} : Set G) =
-    s.fr.S ⊔ Subgroup.closure {g}
-  rw [hset, Subgroup.closure_union]
-  rfl
-
-private theorem card_le_eight_of_pRank {X : Subgroup G} (hX : pRank 2 X = 3) :
-    ∀ E : Subgroup G, E ≤ X → IsElemAbelian 2 E → Nat.card E ≤ 8 := by
-  intro E hEX hE
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hE.isPGroup
-  have hX' : CFSG.Open.pRank 2 X = 3 := by
-    rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup,
-      ← CFSG.SectionRank.pRank_eq_open_pRank_top 2 ↥X]
-    exact hX
-  have hk_le : k ≤ CFSG.Open.pRank 2 X :=
-    CFSG.SectionRank.le_pRank (p := 2) (by norm_num) hEX hE hk
-  rw [hX'] at hk_le
-  calc Nat.card E = 2 ^ k := hk
-    _ ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hk_le
-    _ = 8 := by norm_num
-
 theorem y4_E32_le (c : Ctx4 s e) (hRT : s.R ≠ s.T) {g : G} (hg2 : g ^ 2 = 1) (hgT : g ∈ s.T)
     (_hgR : g ∉ s.R) (hgσ : ActsAs L g s.fr'.σ) {Y : Subgroup G} (hYT : Y ≤ s.T)
     (hY : IsElemAbelian 2 Y) (hcard : 32 ≤ Nat.card ↥Y) :
@@ -60,7 +32,7 @@ theorem y4_E32_le (c : Ctx4 s e) (hRT : s.R ≠ s.T) {g : G} (hg2 : g ^ 2 = 1) (
     exact Subgroup.mem_centralizer_iff.mp (s.sylow_T.1 hx) s.t (by simp)
   have hSσ_eq : Sσ = s.fr.S ⊔ Subgroup.zpowers g := by
     show (frameWith s g).Sσ = s.fr.S ⊔ Subgroup.zpowers g
-    rw [Sσ_eq_sup', ← Subgroup.zpowers_eq_closure]
+    rw [Sσ_eq_sup, ← Subgroup.zpowers_eq_closure]
   have hSσ_le_T : Sσ ≤ s.T := by
     rw [hSσ_eq]
     exact sup_le (s3_S_le_T s) (Subgroup.zpowers_le.mpr hgT)
@@ -68,7 +40,7 @@ theorem y4_E32_le (c : Ctx4 s e) (hRT : s.R ≠ s.T) {g : G} (hg2 : g ^ 2 = 1) (
   have hY_comm_t : ∀ a ∈ Y, a * s.t = s.t * a :=
     fun a ha => (hT_comm_t a (hYT ha)).symm
   have hŶ : IsElemAbelian 2 Ŷ := by
-    refine IsElemAbelian.sup_of_commute hY (isElemAbelian_zpowers ht2) ?_
+    refine IsElemAbelian.sup_of_commute hY (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht2) ?_
     intro a ha b hb
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (show Commute a s.t from hY_comm_t a ha) n).eq

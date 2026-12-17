@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S13K.KF133One
 public import CFSG.RankThree.PartOne.S15K.KtData
 public import CFSG.RankThree.PartOne.S11.Sec11One
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,21 +18,13 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isKt_le_kZero {p : ℕ} {E : Subgroup G} {t : MulAut E} {K : Subgroup G}
-    (h : IsKt p E t K) : K ≤ kZero p E t := by
-  by_cases hex : ∃ f, kExceptional p (kZero p E t) f
-  · obtain ⟨f, hf⟩ := hex
-    exact (h.1 f hf).1
-  · exact (h.2 hex).le
-
-omit [Finite G] in
 theorem autFixedInG_le_centralizer_of_isKt {p : ℕ} {E : Subgroup G} {t : MulAut E}
     {K : Subgroup G} (h : IsKt p E t K) :
     autFixedInG E t ≤ Subgroup.centralizer (K : Set G) := by
   intro y hy
   rw [Subgroup.mem_centralizer_iff]
   intro k hk
-  have hk' := S15K.kZero_le_centralizer p E t (isKt_le_kZero h hk)
+  have hk' := S13K.kZero_le_centralizer_fixed p E t (IsKt.le_kZero h hk)
   exact (Subgroup.mem_centralizer_iff.mp hk' y hy).symm
 
 @[expose] def SplitType (p : ℕ) (K : Subgroup G) : Prop :=
@@ -61,7 +54,7 @@ theorem exists_two_subgroup_of_split {p : ℕ} {A : Subgroup G} {c : G} {L E : S
     Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hSK)
       (autFixedInG_le_centralizer_of_isKt hK hy)
   have haN : a ∈ Subgroup.normalizer (S : Set G) :=
-    S15K.mem_normalizer_map_subtype (a := (⟨a, haK⟩ : ↥K)) hSn
+    Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (x := (⟨a, haK⟩ : ↥K)) hSn
   have hEN : E ≤ Subgroup.normalizer (S : Set G) := by
     rw [hdec]
     refine sup_le (hCS.trans (Subgroup.centralizer_le_normalizer _)) ?_

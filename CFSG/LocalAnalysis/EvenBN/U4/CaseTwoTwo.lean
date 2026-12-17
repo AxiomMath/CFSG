@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwo
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -8,22 +14,8 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups commutatorElement Pointwise
-
-theorem map_conj_map_conj_of_mul_self {G : Type*} [Group G] {t : G} (ht : t * t = 1)
-    (H : Subgroup G) :
-    Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj t))
-      (Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj t)) H) = H := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  ext x
-  rw [mem_map_conj_iff, mem_map_conj_iff, hti]
-  constructor
-  · intro hx
-    rwa [show t * (t * x * t) * t = (t * t) * x * (t * t) by group, ht, one_mul, mul_one] at hx
-  · intro hx
-    rwa [show t * (t * x * t) * t = (t * t) * x * (t * t) by group, ht, one_mul, mul_one]
 
 namespace Setting
 
@@ -56,7 +48,7 @@ theorem commutator_X1 [Fintype k] (hS : Setting h L η t Q T)
     have := hS.four_le
     nlinarith
   have : Group.IsPerfect SL(2, k) :=
-    LinearGroups.special_linear_dimension_two_perfect (Common.exists_finset_card_four h4)
+    LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four_of_le h4)
   have : Group.IsPerfect (prodFactorOne ψ) :=
     Group.IsPerfect.ofSurjective (f := (Common.prodFactorOneEquiv ψ).symm.toMonoidHom)
       (Common.prodFactorOneEquiv ψ).symm.surjective
@@ -67,7 +59,7 @@ theorem X1_le_normalizer_Yt (hS : Setting h L η t Q T)
     (hψt : ∀ (x y : miyamotoM1G h L η t) (y₁ y₂ : SL(2, k)), (y : G) = t⁻¹ * x * t →
       ψ x = (y₁, y₂) → ψ y = (y₂, y₁)) :
     prodFactorOne ψ ≤ normalizer ((𝓨t : Subgroup G) : Set G) := fun _ hx =>
-  mem_normalizer_map_conj (hS.X2_le_normalizer_Y (hS.t_conj_mem_X2 hψt hx))
+  mem_normalizer_map_conj_of_mem_normalizer (hS.X2_le_normalizer_Y (hS.t_conj_mem_X2 hψt hx))
 
 theorem X2_le_centralizer_Yt [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {α : miyamotoN1G h L η ≃* SL(2, k)}
@@ -102,7 +94,7 @@ theorem commutator_Yt_X1 [Fintype k] (hS : Setting h L η t Q T)
   have hKV : miyamotoF1G h L η t ⊔ prodFactorOne ψ ≤
       normalizer ((⁅𝓨t, prodFactorOne ψ⁆ : Subgroup G) : Set G) :=
     sup_le (hS.le_normalizer_of_le_F1 (hVle.trans hS.Yt_le_F1) le_rfl)
-      fun x hx => mem_normalizer_commutator (hX1N hx) (le_normalizer hx)
+      fun x hx => mem_normalizer_commutator' (hX1N hx) (le_normalizer hx)
   rcases (hS.sec5_1_two hk hψA hψt hZ).2 _ hVle hKV with h0 | h1
   · exfalso
     have hC : prodFactorOne ψ ≤ centralizer ((𝓨t : Subgroup G) : Set G) :=
@@ -165,9 +157,9 @@ theorem commutator_K1 [Fintype k] (hS : Setting h L η t Q T)
   refine (commutator_mono hle hle).trans ?_
   rw [commutator_le]
   intro a ha b hb
-  obtain ⟨y₁, hy₁, k₁, hk₁, rfl⟩ := exists_mul_of_mem_sup_of_commute hc ha
-  obtain ⟨y₂, hy₂, k₂, hk₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hb
-  rw [hc y₁ hy₁ k₁ hk₁, hc y₂ hy₂ k₂ hk₂, commutatorElement_mul_mul_eq_of_commute (hc y₁ hy₁ k₂ hk₂)
+  obtain ⟨y₁, hy₁, k₁, hk₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc ha
+  obtain ⟨y₂, hy₂, k₂, hk₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hb
+  rw [hc y₁ hy₁ k₁ hk₁, hc y₂ hy₂ k₂ hk₂, commutatorElement_mul_mul_eq (hc y₁ hy₁ k₂ hk₂)
     (hS.F1_comm (hYF1 hy₁) (hYF1 hy₂)) ((hc y₂ hy₂ k₁ hk₁)), commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hk₁ hk₂) (inv_mem hk₁)) (inv_mem hk₂)
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.QRCBenderAmbient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootSylowUnique
 public import CFSG.Quasithin.Background.B1MoreNineC
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -11,21 +12,6 @@ namespace CFSG.Quasithin.H13.BenL2
 open Subgroup CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField CFSG.GorensteinWalter
   CFSG.Glauberman.Dickson CFSG.Quasithin.H13.QRC
 open scoped MatrixGroups
-
-theorem cube_root {F : Type} [Field F] {ω a : F} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
-    (ha : a ^ 3 = 1) : a = 1 ∨ a = ω ∨ a = ω ^ 2 := by
-  have h3 : 1 + ω + ω ^ 2 = 0 := by
-    have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω3
-    rcases mul_eq_zero.mp h with h | h
-    · exact absurd (sub_eq_zero.mp h) hω1
-    · exact h
-  have h : (a - 1) * (a - ω) * (a - ω ^ 2) = 0 := by
-    linear_combination ha - hω3 + (-a ^ 2 + a * ω) * h3
-  rcases mul_eq_zero.mp h with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
 
 theorem pow_three_mem_of_mul {G : Type*} [Group G] {U : Subgroup G} {u d : G} (hu : u ∈ U)
     (hd : d ∈ normalizer (U : Set G)) (h : (u * d) ^ 3 ∈ U) : d ^ 3 ∈ U := by
@@ -50,14 +36,14 @@ theorem borel_cube {ω : Fˣ} (hω : orderOf ω = 3) {x : SL(2, F)} (hx : x ∈ 
     rw [hU, sl2_normalizer_upperUnipotent, ← sl2_upperUnipotent_sup_torus]
     exact le_sup_right
   rw [← sl2_upperUnipotent_sup_torus] at hx
-  obtain ⟨u, hu, d, ⟨a, rfl⟩, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hDN).mp hx
+  obtain ⟨u, hu, d, ⟨a, rfl⟩, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDN).mp hx
   have hd3 : splitTorusSLHom F a ^ 3 ∈ U := pow_three_mem_of_mul hu (hDN ⟨a, rfl⟩) hx3
   have hd1 : splitTorusSLHom F (a ^ 3) = 1 := by
     have hmem : splitTorusSLHom F (a ^ 3) ∈ U ⊓ (splitTorusSLHom F).range :=
       ⟨by rw [map_pow]; exact hd3, ⟨a ^ 3, rfl⟩⟩
     rw [hU, sl2_upperUnipotent_inf_torus] at hmem
     exact hmem
-  have ha3 : a ^ 3 = 1 := splitTorusSLHom_injective (hd1.trans (map_one _).symm)
+  have ha3 : a ^ 3 = 1 := ShultStronglyClosedTI.OddPrimeInverters.splitTorusSLHom_injective (hd1.trans (map_one _).symm)
   have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
   have hω1 : ω ≠ 1 := by
     intro h
@@ -67,7 +53,7 @@ theorem borel_cube {ω : Fˣ} (hω : orderOf ω = 3) {x : SL(2, F)} (hx : x ∈ 
   have hω1' : (ω : F) ≠ 1 := fun h => hω1 (Units.ext h)
   have ha3' : (a : F) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, ha3, Units.val_one]
   have hk : ∃ k < 3, a = ω ^ k := by
-    rcases cube_root hω3' hω1' ha3' with h | h | h
+    rcases eq_of_cube_eq_one hω3' hω1' ha3' with h | h | h
     · exact ⟨0, by norm_num, Units.ext (by simpa using h)⟩
     · exact ⟨1, by norm_num, Units.ext (by simpa using h)⟩
     · exact ⟨2, by norm_num, Units.ext (by simpa using h)⟩
@@ -177,7 +163,7 @@ theorem l2Facts_psl2 {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : Even n) :
     rw [hN₀, hB]
     refine ⟨splitTorusSLHom F ω, ?_, rfl⟩
     rw [← sl2_upperUnipotent_sup_torus]
-    exact mem_sup_right ⟨ω, rfl⟩
+    exact Subgroup.mem_sup_right ⟨ω, rfl⟩
   refine ⟨fun S S' g hg hg1 hg' => psl2_sylow_eq_of_mem_nontrivial F hF S S' g hg hg1 hg',
     fun S => ?_, fun S => ?_⟩
   · obtain ⟨a, ha⟩ := MulAction.exists_smul_eq (PSL2 F) U₀ S

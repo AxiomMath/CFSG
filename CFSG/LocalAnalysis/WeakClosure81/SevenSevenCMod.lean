@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenSix
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -45,14 +46,14 @@ variable {G : Type} [Group G] [Finite G]
 
 variable {V H E J V₁ V₂ V₃ A : Subgroup G}
 
-private theorem seven_seven_c_mod_iSub_comm (h : Hyp73 V H E J) {a b : G}
+public theorem seven_seven_c_mod_iSub_comm (h : Hyp73 V H E J) {a b : G}
     (ha : a ∈ iSub V H E) (hb : b ∈ iSub V H E) : a * b = b * a :=
   congrArg Subtype.val
     ((seven_two_iSub_isElemAbelian_uncond h.elemAbelian h.ti h.abelian h.omega_le).1.is_comm.comm
       ⟨a, ha⟩ ⟨b, hb⟩)
 
 omit [Finite G] in
-private theorem seven_seven_c_mod_exists_mem_notMem_iSub (h : Hyp73 V H E J) {U : Subgroup G}
+public theorem seven_seven_c_mod_exists_mem_notMem_iSub (h : Hyp73 V H E J) {U : Subgroup G}
     (hU : U ∈ omegaSet V H E) : ∃ v ∈ U, v ∉ iSub V H E := by
   by_contra hcon
   push Not at hcon
@@ -63,7 +64,7 @@ omit [Finite G] in
 private theorem seven_seven_c_mod_comm_of_mem (h : Hyp73 V H E J) {U : Subgroup G}
     (hU : U ∈ omegaSet V H E) {x y : G} (hx : x ∈ U) (hy : y ∈ U) : x * y = y * x :=
   congrArg Subtype.val
-    ((isElemAbelian_of_mem_omegaSet h.elemAbelian hU).1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
+    ((nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU).1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 private theorem seven_seven_c_mod_inf_V₁_V₂_eq_bot (h : Hyp73 V H E J)
     (hc : SevenSevenCfg V H E V₁ V₂ V₃) : V₁ ⊓ V₂ = ⊥ := by
@@ -97,21 +98,6 @@ private theorem seven_seven_c_mod_V₃_le_normalizer (hA : SevenSevenModule V H 
   le_sup_right.trans hA.normalizes
 
 omit [Finite G] in
-private theorem seven_seven_c_mod_commutator_mem_of_mem_normalizer {x a : G}
-    (hx : x ∈ Subgroup.normalizer (A : Set G)) (ha : a ∈ A) : ⁅a, x⁆ ∈ A := by
-  have hmem : x * a⁻¹ * x⁻¹ ∈ A :=
-    (Subgroup.mem_normalizer_iff.mp hx a⁻¹).mp (A.inv_mem ha)
-  rw [commutatorElement_def]
-  rw [show a * x * a⁻¹ * x⁻¹ = a * (x * a⁻¹ * x⁻¹) by group]
-  exact A.mul_mem ha hmem
-
-omit [Finite G] in
-private theorem seven_seven_c_mod_commutator_le_of_le_normalizer {W : Subgroup G}
-    (hW : W ≤ Subgroup.normalizer (A : Set G)) : ⁅A, W⁆ ≤ A :=
-  Subgroup.commutator_le.mpr fun _a ha _x hx =>
-    seven_seven_c_mod_commutator_mem_of_mem_normalizer (hW hx) ha
-
-omit [Finite G] in
 private theorem seven_seven_c_mod_mem_sup_of_commute {B C : Subgroup G}
     (hB : B ≤ A) (hC : C ≤ A) (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     {x : G} (hx : x ∈ B ⊔ C) : ∃ b ∈ B, ∃ c ∈ C, b * c = x := by
@@ -141,7 +127,7 @@ theorem commutator_le_inf_of_mem_omegaSet (h : Hyp73 V H E J) {U : Subgroup G}
   refine Subgroup.commutator_le.mpr fun a ha u hu => ?_
   have hmem : ⁅a, u⁆ ∈ U ⊓ iSub U H E := by
     refine commutator_mem_inf_iSub (V := U) (H := H) (E := E)
-      (isElemAbelian_of_mem_omegaSet h.elemAbelian hU)
+      (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU)
       (isTI_of_mem_omegaSet hU h.ti) h.abelian h.le h.normal ?_ ?_ ?_ hu
     · intro W hW
       rw [omegaSet_eq_of_mem hU] at hW
@@ -150,7 +136,7 @@ theorem commutator_le_inf_of_mem_omegaSet (h : Hyp73 V H E J) {U : Subgroup G}
       exact hU
     · rw [iSub_eq_of_mem hU]
       exact hA ha
-  exact ⟨seven_seven_c_mod_commutator_mem_of_mem_normalizer (hN hu) ha,
+  exact ⟨RankThree.PartTwo.Sec16.Kd166.commutator_mem_of_mem_normalizer' (hN hu) ha,
     (Subgroup.mem_inf.mp hmem).1⟩
 
 private theorem seven_seven_c_mod_commutator_le_inf₁ (h : Hyp73 V H E J)
@@ -176,9 +162,9 @@ theorem le_sup_commutator (_h : Hyp73 V H E J) (_hc : SevenSevenCfg V H E V₁ V
   have hSA : S ≤ A := by
     rw [hS_eq]
     exact sup_le (sup_le
-      (seven_seven_c_mod_commutator_le_of_le_normalizer (seven_seven_c_mod_V₁_le_normalizer hA))
-      (seven_seven_c_mod_commutator_le_of_le_normalizer (seven_seven_c_mod_V₂_le_normalizer hA)))
-      (seven_seven_c_mod_commutator_le_of_le_normalizer (seven_seven_c_mod_V₃_le_normalizer hA))
+      (commutator_le_left_of_le_normalizer (seven_seven_c_mod_V₁_le_normalizer hA))
+      (commutator_le_left_of_le_normalizer (seven_seven_c_mod_V₂_le_normalizer hA)))
+      (commutator_le_left_of_le_normalizer (seven_seven_c_mod_V₃_le_normalizer hA))
   let T : Subgroup G :=
     { carrier := {x | x ∈ Subgroup.normalizer (A : Set G) ∧ ∀ a ∈ A, ⁅a, x⁆ ∈ S}
       one_mem' := ⟨by simp, by intro a ha; simp [commutatorElement_def]⟩

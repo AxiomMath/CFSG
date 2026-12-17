@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.Equivariance
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,104 +15,24 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_conj {K : Subgroup G} {g x : G} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [mul_assoc]⟩
-
-theorem conj_mem_map_conj {K : Subgroup G} {g x : G} (hx : x ∈ K) :
-    g * x * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom :=
-  ⟨x, hx, by simp⟩
-
-theorem map_conj_map_conj (K : Subgroup G) (g h : G) :
-    (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      K.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 @[simp] theorem map_conj_one (K : Subgroup G) : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
   ext x
   simp
 
-theorem map_conj_inv_map_conj (K : Subgroup G) (g : G) :
-    (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = K := by
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one]
-
-theorem map_conj_map_conj_inv (K : Subgroup G) (g : G) :
-    (K.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = K := by
-  rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
-
-theorem map_conj_le_map_conj_iff {H K : Subgroup G} (g : G) :
-    H.map (MulAut.conj g).toMonoidHom ≤ K.map (MulAut.conj g).toMonoidHom ↔ H ≤ K :=
-  Subgroup.map_le_map_iff_of_injective (MulAut.conj g).injective
-
-theorem map_conj_le_iff {H K : Subgroup G} (g : G) :
-    H.map (MulAut.conj g).toMonoidHom ≤ K ↔ H ≤ K.map (MulAut.conj g⁻¹).toMonoidHom := by
-  rw [Subgroup.map_le_iff_le_comap]
-  constructor <;> intro h x hx
-  · have := h hx
-    rw [mem_map_conj, inv_inv]
-    simpa using this
-  · have := h hx
-    rw [mem_map_conj, inv_inv] at this
-    simpa using this
-
-theorem map_conj_eq_of_mem_normalizer {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) : K.map (MulAut.conj g).toMonoidHom = K := by
-  ext x
-  rw [mem_map_conj]
-  have := (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * x * g))
-  rw [this]
-  simp [mul_assoc]
-
-theorem mem_normalizer_of_map_conj_le {K : Subgroup G} {g : G}
-    (h₁ : K.map (MulAut.conj g).toMonoidHom ≤ K) (h₂ : K.map (MulAut.conj g⁻¹).toMonoidHom ≤ K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h₁ (conj_mem_map_conj hx)
-  · intro hx
-    have := h₂ (conj_mem_map_conj (g := g⁻¹) hx)
-    simpa [mul_assoc] using this
-
-theorem le_normalizer_of_map_conj_le {Z K : Subgroup G}
-    (h : ∀ z ∈ Z, K.map (MulAut.conj z).toMonoidHom ≤ K) :
-    Z ≤ Subgroup.normalizer (K : Set G) := fun z hz =>
-  mem_normalizer_of_map_conj_le (h z hz) (h z⁻¹ (Z.inv_mem hz))
-
-theorem normalizer_map_conj (K : Subgroup G) (g : G) :
-    Subgroup.normalizer ((K.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (K : Set G)).map (MulAut.conj g).toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq K (MulAut.conj g)).symm
-
 theorem le_normalizer_map_conj_iff {Z K : Subgroup G} (g : G) :
     Z ≤ Subgroup.normalizer ((K.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ↔
       Z.map (MulAut.conj g⁻¹).toMonoidHom ≤ Subgroup.normalizer (K : Set G) := by
-  rw [normalizer_map_conj, map_conj_le_iff, inv_inv]
-
-theorem le_normalizer_sup {Z A B : Subgroup G} (hA : Z ≤ Subgroup.normalizer (A : Set G))
-    (hB : Z ≤ Subgroup.normalizer (B : Set G)) : Z ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) :
-      Set G) := by
-  refine le_normalizer_of_map_conj_le fun z hz => ?_
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hA hz),
-    map_conj_eq_of_mem_normalizer (hB hz)]
+  rw [burnsideJ4NP_normalizer_map_conj, map_conj_le_iff, inv_inv]
 
 theorem le_normalizer_iSup_conj (F Z : Subgroup G) :
     F ≤ Subgroup.normalizer
       (((⨆ g ∈ F, Z.map (MulAut.conj g).toMonoidHom : Subgroup G)) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun f hf => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun f hf => ?_
   rw [Subgroup.map_iSup]
   refine iSup_le fun g => ?_
   rw [Subgroup.map_iSup]
   refine iSup_le fun hg => ?_
-  rw [map_conj_map_conj]
+  rw [Subgroup.map_conj_map_conj]
   exact le_iSup₂_of_le (f * g) (F.mul_mem hf hg) le_rfl
 
 private theorem le_gen_of_not_le {F K Z : Subgroup G} {g : G} (hg : g ∈ F)
@@ -132,23 +54,23 @@ theorem ms110_rel {F K Z T : Subgroup G} (hKF : K ≤ F)
   have hF₁F₀ : F₁ ≤ F₀ :=
     iSup₂_le fun g hg => iSup_le fun _ => le_iSup₂_of_le g hg le_rfl
   have hKN : K ≤ Subgroup.normalizer (F₁ : Set G) := by
-    refine le_normalizer_of_map_conj_le fun k hk => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => ?_
     rw [hF₁, Subgroup.map_iSup]
     refine iSup_le fun g => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hg => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hgK => ?_
-    rw [map_conj_map_conj]
+    rw [Subgroup.map_conj_map_conj]
     refine le_gen_of_not_le (F.mul_mem (hKF hk) hg) ?_
     intro hkg
     apply hgK
     have e : (Z.map (MulAut.conj (k * g)).toMonoidHom).map (MulAut.conj k⁻¹).toMonoidHom =
         Z.map (MulAut.conj g).toMonoidHom := by
-      rw [map_conj_map_conj, ← mul_assoc, inv_mul_cancel, one_mul]
+      rw [Subgroup.map_conj_map_conj, ← mul_assoc, inv_mul_cancel, one_mul]
     rw [← e]
     calc _ ≤ K.map (MulAut.conj k⁻¹).toMonoidHom := Subgroup.map_mono hkg
-      _ = K := map_conj_eq_of_mem_normalizer (Subgroup.inv_mem _ (Subgroup.le_normalizer hk))
+      _ = K := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.inv_mem _ (Subgroup.le_normalizer hk))
   have hF₀N : F₀ ≤ Subgroup.normalizer (F₁ : Set G) := by
     refine iSup₂_le fun g hg => ?_
     by_cases hgK : Z.map (MulAut.conj g).toMonoidHom ≤ K
@@ -171,12 +93,12 @@ theorem ms110_rel {F K Z T : Subgroup G} (hKF : K ≤ F)
     have hh' : h = t * (f * g₀) := by
       rw [← mul_assoc, htf']
       group
-    rw [hh', ← map_conj_map_conj, ← map_conj_map_conj]
+    rw [hh', ← Subgroup.map_conj_map_conj, ← Subgroup.map_conj_map_conj]
     have h1 : (Z.map (MulAut.conj g₀).toMonoidHom).map (MulAut.conj f).toMonoidHom ≤ F₁ := by
       calc _ ≤ F₁.map (MulAut.conj f).toMonoidHom := Subgroup.map_mono hg₀F₁
-        _ = F₁ := map_conj_eq_of_mem_normalizer (hF₀N hf)
+        _ = F₁ := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hF₀N hf)
     calc _ ≤ (F₁ ⊔ T).map (MulAut.conj t).toMonoidHom := Subgroup.map_mono (h1.trans le_sup_left)
-      _ = F₁ ⊔ T := map_conj_eq_of_mem_normalizer
+      _ = F₁ ⊔ T := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
           (Subgroup.le_normalizer (Subgroup.mem_sup_right ht))
   refine le_antisymm ?_ (sup_le (hF₁F₀.trans hF₀F) hTF)
   calc F = F₀ ⊔ T := hF
@@ -267,13 +189,10 @@ theorem eq_of_le_sup_commutator {P W Y Q : Subgroup G} (hP : Group.IsNilpotent P
   have := step n
   rwa [hn, sup_bot_eq] at this
 
-theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hF : IsElemAbelian p F) (hEF : E ≤ F) :
-    IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hF hEF
-
 theorem isElemAbelian_sup {H K : Subgroup G} (hH : IsElemAbelian 2 H) (hK : IsElemAbelian 2 K)
     (hHK : H ≤ Subgroup.centralizer (K : Set G)) : IsElemAbelian 2 (H ⊔ K) := by
   unfold IsElemAbelian at *
-  rw [isMulCommutative_subgroup_iff] at *
+  rw [wsup_isMulCommutative_iff] at *
   have hHN : H ≤ Subgroup.normalizer (K : Set G) :=
     hHK.trans (Subgroup.centralizer_le_normalizer _)
   have hdec : ∀ x ∈ H ⊔ K, ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
@@ -298,5 +217,27 @@ theorem isElemAbelian_sup {H K : Subgroup G} (hH : IsElemAbelian 2 H) (hK : IsEl
     calc (h * k) ^ 2 = h * (k * h) * k := by rw [sq]; group
       _ = h ^ 2 * k ^ 2 := by rw [← hcomm h hh k hk, sq, sq]; group
       _ = 1 := by rw [hH.2 h hh, hK.2 k hk, one_mul]
+
+end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93
+open CFSG.Quasithin
+open scoped commutatorElement
+
+public theorem le_normalizer_sup_of_commutator_le {G : Type*} [Group G] {Z Y W : Subgroup G}
+    (hW : Z ≤ Subgroup.normalizer (W : Set G)) (hY : ⁅Y, Z⁆ ≤ Y ⊔ W) :
+    Z ≤ Subgroup.normalizer ((Y ⊔ W : Subgroup G) : Set G) := by
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun z hz => ?_
+  rw [Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hW hz)]
+  refine sup_le ?_ le_sup_right
+  rintro _ ⟨y, hy, rfl⟩
+  have e : (MulAut.conj z).toMonoidHom y = ⁅z, y⁆ * y := by
+    simp [commutatorElement_def]
+  rw [e]
+  refine Subgroup.mul_mem _ (hY ?_) (Subgroup.mem_sup_left hy)
+  rw [Subgroup.commutator_comm]
+  exact Subgroup.commutator_mem_commutator hz hy
 
 end CFSG.Quasithin.MS93

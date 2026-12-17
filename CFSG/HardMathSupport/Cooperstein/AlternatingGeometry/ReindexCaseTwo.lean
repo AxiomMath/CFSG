@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ExtractAT
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.SwapGenerated
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.PairPreserving
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

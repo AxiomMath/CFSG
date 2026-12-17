@@ -35,7 +35,7 @@ theorem w16g_three_tetracode_step (h : HAb A X Q t 3)
     hrk6, ?_, ?_⟩
   · rw [F.hQq]
     exact le_sup_left
-  · exact sSupIndep_conjSubs_of_s13Supp h.hW hp3 (by norm_num) h.hXe h.hXA hLX hblocks
+  · exact w16g_sSupIndep_conjSubs_of_s13Supp h.hW hp3 (by norm_num) h.hXe h.hXA hLX hblocks
   · rw [hsupp, hXD]
 
 end CFSG.LocalAnalysis.WeakClosure81

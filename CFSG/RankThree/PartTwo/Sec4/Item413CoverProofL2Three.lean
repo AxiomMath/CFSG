@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413CoverProofL2Tools
 public import CFSG.RankThree.PartTwo.Sec4.Item413CoverProofL2Inner
 public import CFSG.RankThree.PartTwo.Sec4.Item413CoverProofU43McL
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CenterlessCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,14 +37,14 @@ theorem inputs413L2Three_of (h45 : Item4_5) : Inputs413L2Three := by
   have hzC : Subgroup.zpowers c ≤ Subgroup.centralizer (L : Set G) :=
     Subgroup.zpowers_le.mpr hcAC.2
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    h45 G hG A (isPGroup_of_isElemAbelian hA) (Or.inr ⟨hA, n, by omega, hn⟩) L
+    h45 G hG A (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA) (Or.inr ⟨hA, n, by omega, hn⟩) L
       (mem_thetaComponents_of_isComponent3 hL)
   have he0 : e ≠ 0 := by omega
   have hKc : Nat.card (GaloisField 3 e) = 3 ^ e := GaloisField.card 3 e he0
   set K := GaloisField 3 e with hKdef
   set e₂ : L ⧸ aschbacherSolvableCore 3 L ≃* PSL2 K := e₁.trans (projSLEquivPSL K) with he₂
   have hZs : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_equiv e₂ (psl2_center_eq_bot K)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e₂ (psl2_center_eq_bot K)
   have hZ3 := center_pow_three_eq_one hZs
   have hc3' : c ^ 3 = 1 := by rw [← hc3]; exact pow_orderOf_eq_one c
   have hcL := zpowers_inf_eq_bot hZ3 hcAC.2 hc3'
@@ -58,7 +61,7 @@ theorem inputs413L2Three_of (h45 : Item4_5) : Inputs413L2Three := by
     exact Nat.eq_of_mul_eq_mul_right (by norm_num) h1
   set Φ := (MulAut.congr e₂).toMonoidHom with hΦ
   set R' := R.map Φ with hR'
-  have hR'e : CFSG.Assembly.IsElemAbelian 3 R' := isElemAbelian_map _ hRe
+  have hR'e : CFSG.Assembly.IsElemAbelian 3 R' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hRe
   have hR'card : Nat.card R' = 3 ^ (n - 1) := by
     rw [hR', Subgroup.card_map_of_injective (MulAut.congr e₂).injective, hRcard]
   set P := R' ⊓ (pglAction K).range with hP
@@ -133,7 +136,7 @@ theorem inputs413L2Three_of (h45 : Item4_5) : Inputs413L2Three := by
     have hθ : (⟨y, hy⟩ : L) ^ 3 ∈ aschbacherSolvableCore 3 L := by
       rw [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h4
       exact h4
-    have hZ := aschbacherSolvableCore_le_center hL.1 hθ
+    have hZ := Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1 hθ
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
     have := Subgroup.mem_center_iff.mp hZ ⟨u, hu⟩
@@ -194,7 +197,7 @@ theorem inputs413L2Three_of (h45 : Item4_5) : Inputs413L2Three := by
         Subgroup.card_map_of_injective (pglAction_injective K)]
       rw [hPcomap]
     have hP3 : IsPGroup 3 P :=
-      isPGroup_of_isElemAbelian (isElemAbelian_of_le hR'e inf_le_left)
+      LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hR'e inf_le_left)
     have hPh3 : IsPGroup 3 Ph := by
       obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hP3
       exact IsPGroup.of_card (n := a) (by rw [hPhcard, ha])
@@ -254,7 +257,7 @@ theorem inputs413L2Three_of (h45 : Item4_5) : Inputs413L2Three := by
       exact Nat.Coprime.pow_right e
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3Z).symm
   have hθ : aschbacherSolvableCore 3 L = ⊥ :=
-    le_bot_iff.mp ((aschbacherSolvableCore_le_center hL.1).trans hZL.le)
+    le_bot_iff.mp ((Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1).trans hZL.le)
   have eL : L ≃* L ⧸ aschbacherSolvableCore 3 L :=
     ((QuotientGroup.quotientMulEquivOfEq hθ).trans QuotientGroup.quotientBot).symm
   refine ⟨x, hxE, m, hm3, ?_, hkind⟩

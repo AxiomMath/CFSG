@@ -4,6 +4,8 @@ public import CFSG.LinearAlgebra.LinearGroups.LinearTwoOddFourGroups
 public import CFSG.GH74.Generic.S45.LQData
 public import CFSG.GH74.Generic.S45.LSporCommon
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -83,7 +85,7 @@ theorem psl2_linear_false
     have := congrArg Subtype.val (hWsq ⟨w, hw⟩)
     rw [Subgroup.coe_pow, Subgroup.coe_one] at this
     rw [this, map_one]
-  have hVK : IsKleinFour V := isKleinFour_of_card_eq_four hVcard hVsq
+  have hVK : IsKleinFour V := isKleinFour_of_card_four_sq hVcard hVsq
   have hcent := pgl2_kleinFour_centralizer_eq_self F hK V hVK
   have hCV : C ∈ V := by
     rw [← hcent, Subgroup.mem_centralizer_iff]
@@ -96,7 +98,7 @@ theorem psl2_linear_false
     apply hψ
     rw [map_mul, map_mul, hwC]
     exact hcomm z.1 z.2
-  have hZ : Subgroup.center ↥Lb = ⊥ := center_eq_bot_of_simple_nonab hQ.simple hQ.nonab
+  have hZ : Subgroup.center ↥Lb = ⊥ := center_eq_bot_of_simple' hQ.simple hQ.nonab
   rw [hZ, Subgroup.mem_bot] at hwz
   have hC1 : C = 1 := by rw [← hwC, hwz, map_one]
   have hy : yb = 1 := by

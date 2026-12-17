@@ -13,10 +13,6 @@ open Matrix CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ClassicalGroups.U
 
 variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
 
-theorem normalizer_hypProjUnitriangular_five :
-    Subgroup.normalizer (hypProjUnitriangular h 2 1 : Set (hypPSU h 2 1)) = hypProjBorel h 2 1 :=
-  normalizer_hypProjUnitriangular h (by norm_num) (by norm_num)
-
 theorem u5PtP_ne_u5LnP : u5PtP h ≠ u5LnP h := by
   intro heq
   have h1 : rSU h ∈ u5LnStab h := N₁sub_le_u5LnStab rSU_mem_N₁sub
@@ -44,7 +40,7 @@ theorem u5_yamStd : Yam.YamStd (hypPSU h 2 1) (hypProjUnitriangular h 2 1) (u5Pt
       rw [h0] at hRp
       have hp : IsPGroup 2 (hypPSU h 2 1) := hRp.of_equiv Subgroup.topEquiv
       exact ((Subgroup.nontrivial_iff_ne_bot _).mp hp.center_nontrivial) (u5_center_eq_bot h)
-  have hN := normalizer_hypProjUnitriangular_five (h := h)
+  have hN := F431.Un.normalizer_U_eq_borel_Y (h := h)
   have hc1 : IsCoatom (u5PtP h) :=
     isCoatom_projIsoStabilizer_hypFlag h (by norm_num) le_rfl le_rfl (by norm_num)
   have hc2 : IsCoatom (u5LnP h) :=
@@ -65,7 +61,7 @@ theorem u5_yamStd : Yam.YamStd (hypPSU h 2 1) (hypProjUnitriangular h 2 1) (u5Pt
 
 theorem u5_lieFactsOf (hf : 2 ≤ f) :
     Yam.LieFactsOf (hypProjUnitriangular h 2 1) (u5PtP h) (u5LnP h) := by
-  have hN := normalizer_hypProjUnitriangular_five (h := h)
+  have hN := F431.Un.normalizer_U_eq_borel_Y (h := h)
   refine ⟨⟨?_, fun a ha a' ha' h1 h1' => trans_u5PtP hf ha ha' h1 h1', fun a ha _ _ h1 _ => ?_⟩,
     ?_, U_le_perfectCore_u5PtP hf, U_le_perfectCore_u5LnP hf⟩
   · rw [u5PtP_inf_u5LnP, ← hN]

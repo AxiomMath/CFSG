@@ -141,22 +141,20 @@ theorem pD : ∀ i < 60, permB 100 7 (ED.T i) = true := fun i hi =>
   Orb.allN_iff.1 ED.perm i (by rw [Nat.eq_of_beq_eq_true hnums.2.2.2.2.2.2.1]; exact hi)
 
 theorem pCmt : permB 100 7 (cmt 100 7 (F 68) (F 69)) = true :=
-  permB_pcomp hsz (permB_pcomp hsz (pF (by norm_num)) (pF (by norm_num)))
-    (permB_pcomp hsz (permB_pinvS hsz (pF (by norm_num))) (permB_pinvS hsz (pF (by norm_num))))
+  CFSG.KC.Wit3.permB_mul CertificateChecks.KernelHS100.hw (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelHS100.hw (pF (by norm_num)) (pF (by norm_num)))
+    (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelHS100.hw (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelHS100.hw (pF (by norm_num))) (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelHS100.hw (pF (by norm_num))))
 
 theorem dGen0 : hs100FiveDGens[0]! = unpack 100 7 (cmt 100 7 (F 68) (F 69)) := by
   change commutatorA 100 hs100FiveC2Gens[1]! hs100FiveC2Gens[2]! = _
   rw [bindC2.2 1 (by norm_num), bindC2.2 2 (by norm_num),
-    commutator_unpack hsz (pF (by norm_num)) (pF (by norm_num))]
+    commutator_unpack CertificateChecks.KernelHS100.hw (pF (by norm_num)) (pF (by norm_num))]
   rfl
-
-private theorem arr2_get1 {α} [Inhabited α] (a b : α) : #[a, b][1]! = b := rfl
 
 theorem bindD : BindA 100 7 hs100FiveDGens 2 ED.G := by
   refine ⟨rfl, fun j hj => ?_⟩
   interval_cases j
   · rw [dGen0, Nat.eq_of_beq_eq_true hgD0]
-  · rw [Nat.eq_of_beq_eq_true hgD1, hs100FiveDGens, arr2_get1]
+  · rw [Nat.eq_of_beq_eq_true hgD1, hs100FiveDGens, CFSG.getElem!_pair_one]
     exact bindC2.2 2 (by norm_num)
 
 theorem pDG : ∀ l < 2, permB 100 7 (ED.G l) = true := by
@@ -183,7 +181,7 @@ theorem dfacts : hs100FiveDCert.pts.size = 60 ∧
 
 theorem dsimple : conjSimpleOK 100 hs100FiveKeys hs100FiveDCert = true := by
   have hN := Nat.eq_of_beq_eq_true hnums.2.2.2.2.2.2.1
-  refine CFSG.KC.PermWit.conjSimpleOK_of_ctree (WT := WT) hsz (hpk) denum dpts
+  refine CFSG.KC.PermWit.conjSimpleOK_of_ctree (WT := WT) CertificateChecks.KernelHS100.hw (hpk) denum dpts
     (fun i hi => pD i (by rw [← hN]; exact hi)) (Nat.eq_of_beq_eq_true dT0)
     (fun i hi j hj e => ?_) (fun k hk => ?_)
   · have hK : keysSK 100 7 hs100FiveKeys ED.N ED.T ED.SK = true := ED.keys
@@ -232,14 +230,14 @@ theorem caseChain_of {kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {S : Arra
   have hc := rawChainK_sound (chunks := 1) hb hh hl (by norm_num) hs
   rw [hW] at hc
   have hP : ∀ j < kS, permB 100 7 (PS j) = true := fun j hj =>
-    permB_of_pp (pp_of_permOK hsz (Orb.allN_iff.1 hp j hj))
+    permB_of_pp (pp_of_permOK CertificateChecks.KernelHS100.hw (Orb.allN_iff.1 hp j hj))
   simp only [Bool.and_eq_true] at h
   unfold caseChainOK
   rw [hc, hb.2.2.2.2.1 0 (by omega), hb.2.2.2.2.1 1 (by omega), hb.2.2.2.2.1 2 (by omega),
     hs100Arr_eq 0 (by norm_num), hs100Arr_eq 1 (by norm_num), hs100Arr_eq 15 (by norm_num),
-    eqA_unpack' hsz (hP 0 (by omega)) (pHP (by norm_num)),
-    eqA_unpack' hsz (hP 1 (by omega)) (pHP (by norm_num)),
-    eqA_unpack' hsz (hP 2 (by omega)) (pHP (by norm_num)), h.1.1, h.1.2, h.2]
+    eqA_unpack' CertificateChecks.KernelHS100.hw (hP 0 (by omega)) (pHP (by norm_num)),
+    eqA_unpack' CertificateChecks.KernelHS100.hw (hP 1 (by omega)) (pHP (by norm_num)),
+    eqA_unpack' CertificateChecks.KernelHS100.hw (hP 2 (by omega)) (pHP (by norm_num)), h.1.1, h.1.2, h.2]
   rfl
 
 theorem chain0 : caseChainOK 100 hs100Case0Arrs hs100Case0BaseArr hs100Case0Words (hs100Arr 0)
@@ -270,8 +268,8 @@ theorem qfacts : linesOK 100 hs100FiveQGens hs100FiveKeys hs100FiveQCert hs100Fi
     allLt 31 (fun j => hs100FiveRec.getD j 0 == 0 || hs100FiveRec.getD j 0 == 2 ||
       hs100FiveRec.getD j 0 == 23) = true := by
   obtain ⟨h1, h2, h3⟩ := enumQ
-  refine ⟨linesOK_of hsz h1 h2 h3 pQ bindL lines, ?_,
-    transOK_of hsz bindH bindL (permFc (by norm_num)) (fun j hj => by
+  refine ⟨linesOK_of CertificateChecks.KernelHS100.hw h1 h2 h3 pQ bindL lines, ?_,
+    transOK_of CertificateChecks.KernelHS100.hw bindH bindL (permFc (by norm_num)) (fun j hj => by
       rw [bindH.2 j hj]
       exact siftRF (Orb.allN_iff.1 siftH j hj)) trans, by decide, by decide, by decide,
     by rw [allLt_iff]; decide⟩
@@ -299,14 +297,14 @@ theorem case0 : caseChainOK 100 hs100Case0Arrs hs100Case0BaseArr hs100Case0Words
       exact ptailBranchIdxK_le (ES := C0.S) (allN_of_blocks (L := 25) (K := 4)
         (f := ptailBranchIdxK 100 7 H0.LR H0.TR H0.BP (F 2) (pw 100 7 (F 2)) hs100Case0Rels C0.N C0.T
           C0.S 8) tailX_all)
-    exact centOKP_of hsz binds0 hperm0 H0.hl (pF (by norm_num)) rels0 bindC0 comm0
+    exact centOKP_of CertificateChecks.KernelHS100.hw binds0 hperm0 H0.hl (pF (by norm_num)) rels0 bindC0 comm0
       (fun k hk => siftA_of_siftOK binds0 hperm0 H0.hl (Orb.allN_iff.1 siftC0 k hk)) c0_enumOK
       c0f.1 c0f.2 c0p (by norm_num) htail
   · rw [normalOK_eq]
-    exact normalOKP_of hsz a1 a2 a3 pA0 c0f.1 c0f.2 c0p bindC0 (permFc (by norm_num)) bindA0
+    exact normalOKP_of CertificateChecks.KernelHS100.hw a1 a2 a3 pA0 c0f.1 c0f.2 c0p bindC0 (permFc (by norm_num)) bindA0
       (permFc (by norm_num)) (fun l hl => siftPF (Orb.allN_iff.1 siftA0 l hl)) rfl normal0
-  · exact selfCentOK_of hsz a2 a3 pA0 c0f.1 c0f.2 c0p bindA0 (permFc (by norm_num)) self0
-  · rw [bindC0.2 0 (by norm_num), line_eq (by norm_num), eqA_unpack' hsz (pF (by norm_num))
+  · exact selfCentOK_of CertificateChecks.KernelHS100.hw a2 a3 pA0 c0f.1 c0f.2 c0p bindA0 (permFc (by norm_num)) self0
+  · rw [bindC0.2 0 (by norm_num), line_eq (by norm_num), eqA_unpack' CertificateChecks.KernelHS100.hw (pF (by norm_num))
       (pF (by norm_num))]
     exact eq0
 
@@ -325,7 +323,7 @@ theorem case2 : caseChainOK 100 hs100Case2Arrs hs100Case2BaseArr hs100Case2Words
       exact ptailBranchIdxK_le (ES := C2.S) (allN_of_blocks (L := 25) (K := 4)
         (f := ptailBranchIdxK 100 7 H2.LR H2.TR H2.BP (F 4) (pw 100 7 (F 4)) hs100Case2Rels C2.N C2.T
           C2.S 10) tailY_all)
-    exact centOKP_of hsz binds2 hperm2 H2.hl (pF (by norm_num)) rels2 bindC2 comm2
+    exact centOKP_of CertificateChecks.KernelHS100.hw binds2 hperm2 H2.hl (pF (by norm_num)) rels2 bindC2 comm2
       (fun k hk => siftA_of_siftOK binds2 hperm2 H2.hl (Orb.allN_iff.1 siftC2 k hk)) c2_enumOK
       c2f.1 c2f.2 c2p (by norm_num) htail
   · have hc : hs100FiveDWit[0]! = unpack 100 7 (F 80) := by
@@ -335,24 +333,24 @@ theorem case2 : caseChainOK 100 hs100Case2Arrs hs100Case2BaseArr hs100Case2Words
       change hs100FiveArr 81 = _
       exact arrF (by norm_num)
     rw [hc, hd, line_eq (by norm_num)]
-    refine derivedOK_of (derivedLeOK_of hsz denum dfacts.1 dfacts.2 pD bindC2 (permFc (by norm_num))
+    refine derivedOK_of (derivedLeOK_of CertificateChecks.KernelHS100.hw denum dfacts.1 dfacts.2 pD bindC2 (permFc (by norm_num))
       bindD pDG rfl derivedLe) (validA_of (pF (by norm_num))) (validA_of (pF (by norm_num)))
-      (any_of_memIdxK hsz c2f.1 c2f.2 c2p cdMem.1) (any_of_memIdxK hsz c2f.1 c2f.2 c2p cdMem.2)
-      ?_ ?_ dsimple (zPart_of hsz c2f.1 c2f.2 c2p bindD pDG (pF (by norm_num)) zD) ?_
-    · rw [bindC2.2 2 (by norm_num), commutator_unpack hsz (pF (by norm_num)) (pF (by norm_num)),
-        eqA_unpack' hsz (pF (by norm_num)) (permB_pcomp hsz (permB_pcomp hsz (pF (by norm_num))
-          (pF (by norm_num))) (permB_pcomp hsz (permB_pinvS hsz (pF (by norm_num)))
-            (permB_pinvS hsz (pF (by norm_num)))))]
+      (any_of_memIdxK CertificateChecks.KernelHS100.hw c2f.1 c2f.2 c2p cdMem.1) (any_of_memIdxK CertificateChecks.KernelHS100.hw c2f.1 c2f.2 c2p cdMem.2)
+      ?_ ?_ dsimple (zPart_of CertificateChecks.KernelHS100.hw c2f.1 c2f.2 c2p bindD pDG (pF (by norm_num)) zD) ?_
+    · rw [bindC2.2 2 (by norm_num), commutator_unpack CertificateChecks.KernelHS100.hw (pF (by norm_num)) (pF (by norm_num)),
+        eqA_unpack' CertificateChecks.KernelHS100.hw (pF (by norm_num)) (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelHS100.hw (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelHS100.hw (pF (by norm_num))
+          (pF (by norm_num))) (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelHS100.hw (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelHS100.hw (pF (by norm_num)))
+            (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelHS100.hw (pF (by norm_num)))))]
       exact cdComm
     · rw [bindD.2 0 (by norm_num), bindD.2 1 (by norm_num),
-        commA_unpack hsz (pDG 0 (by norm_num)) (pDG 1 (by norm_num))]
+        commA_unpack CertificateChecks.KernelHS100.hw (pDG 0 (by norm_num)) (pDG 1 (by norm_num))]
       simpa using dNC
     · rw [allLt_iff]
       intro l hl
       have hl2 : l < 2 := hl
       rw [bindD.2 l hl2]
       exact siftPF (Orb.allN_iff.1 siftD l hl2)
-  · rw [bindC2.2 0 (by norm_num), line_eq (by norm_num), eqA_unpack' hsz (pF (by norm_num))
+  · rw [bindC2.2 0 (by norm_num), line_eq (by norm_num), eqA_unpack' CertificateChecks.KernelHS100.hw (pF (by norm_num))
       (pF (by norm_num))]
     exact eq2
 
@@ -373,16 +371,16 @@ theorem case23 : caseChainOK 100 hs100Case23Arrs hs100Case23BaseArr hs100Case23W
       exact ptailBranchIdxK_le (ES := C23.S) (allN_of_blocks (L := 25) (K := 4)
         (f := ptailBranchIdxK 100 7 H23.LR H23.TR H23.BP (F 25) (pw 100 7 (F 25)) hs100Case23Rels
           C23.N C23.T C23.S 9) tailZ_all)
-    exact centOKP_of hsz binds23 hperm23 H23.hl (pF (by norm_num)) rels23 bindC23 comm23
+    exact centOKP_of CertificateChecks.KernelHS100.hw binds23 hperm23 H23.hl (pF (by norm_num)) rels23 bindC23 comm23
       (fun k hk => siftA_of_siftOK binds23 hperm23 H23.hl (Orb.allN_iff.1 siftC23 k hk))
       c23_enumOK c23f.1 c23f.2 c23p (by norm_num) htail
   · rw [normalOK_eq]
-    exact normalOKP_of hsz a1 a2 a3 pA23 c23f.1 c23f.2 c23p bindC23 (permFc (by norm_num)) bindA23
+    exact normalOKP_of CertificateChecks.KernelHS100.hw a1 a2 a3 pA23 c23f.1 c23f.2 c23p bindC23 (permFc (by norm_num)) bindA23
       (permFc (by norm_num)) (fun l hl => siftPF (Orb.allN_iff.1 siftA23 l hl)) rfl normal23
   · rw [line_eq (by norm_num)]
-    exact zCentOK_of hsz a2 a3 pA23 c23f.1 c23f.2 c23p bindA23 (permFc (by norm_num))
+    exact zCentOK_of CertificateChecks.KernelHS100.hw a2 a3 pA23 c23f.1 c23f.2 c23p bindA23 (permFc (by norm_num))
       (pF (by norm_num)) z23.1 z23.2
-  · rw [bindC23.2 0 (by norm_num), line_eq (by norm_num), eqA_unpack' hsz (pF (by norm_num))
+  · rw [bindC23.2 0 (by norm_num), line_eq (by norm_num), eqA_unpack' CertificateChecks.KernelHS100.hw (pF (by norm_num))
       (pF (by norm_num))]
     exact eq23
 

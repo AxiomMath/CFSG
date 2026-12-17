@@ -4,20 +4,13 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.Tactic.Abel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private lemma ggQ2s08k12_neg_sub_self {U : Type} [AddCommGroup U] [Module (ZMod 3) U] (x : U) :
-    -x - x = x := by
-  have hneg2 : (-2 : ZMod 3) = 1 := by decide
-  have h1 : -x - x = (-2 : ZMod 3) • x := by
-    rw [sub_eq_add_neg, ← neg_one_smul (ZMod 3) x, ← add_smul]
-    rfl
-  rw [h1, hneg2, one_smul]
 
 theorem ggQ2s08core_absIrred_of_irred {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     (A : Subgroup (U ≃ₗ[ZMod 3] U)) (_hgen : A = Subgroup.closure {r | r ∈ A ∧ GGLinRefl r})
@@ -60,7 +53,7 @@ theorem ggQ2s08core_absIrred_of_irred {U : Type} [AddCommGroup U] [Module (ZMod 
     refine LinearMap.mem_range.mpr ⟨T c, ?_⟩
     change r (T c) - T c = T c
     rw [hrTc]
-    exact ggQ2s08k12_neg_sub_self (T c)
+    exact sec5c3q_neg_sub_self (T c)
   obtain ⟨lam, hlam⟩ :=
     Submodule.mem_span_singleton.mp (show T c ∈ Submodule.span (ZMod 3) {c} by rwa [← hspan])
   let S : Submodule (ZMod 3) U := LinearMap.ker (T - lam • LinearMap.id)

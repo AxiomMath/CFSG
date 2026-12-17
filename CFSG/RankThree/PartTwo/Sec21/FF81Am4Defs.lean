@@ -36,3 +36,19 @@ def KF_Sp6O7 : Prop :=
       ∀ x : ↥Pvec, (x : StatedSp 4 (ZMod 2)) ∈ Svec ↔ (Θ x : X) ∈ L
 
 end CFSG.RankThree.PartTwo.Sec21.FF81
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Am4
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.SeitzReduction.SymplecticPilot
+open CFSG.LieType.Steinberg (sl2Upper sl2Lower)
+open scoped MatrixGroups
+
+public theorem Svec_le_Pvec : Svec ≤ Pvec := by
+  intro x hx
+  have h := complSp_le_centralizer_longRootSp2 (K := ZMod 2) (n := 4) 3 hx
+  have hmem : tvec ∈ longRootSp2 (ZMod 2) 4 3 :=
+    ⟨sl2Upper 1, longBlock_sl2Upper 3 1⟩
+  have := Subgroup.mem_centralizer_iff.mp h tvec hmem
+  exact Subgroup.mem_centralizer_singleton_iff.mpr this.symm
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Am4

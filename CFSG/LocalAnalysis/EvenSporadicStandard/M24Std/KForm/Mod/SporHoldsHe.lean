@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34He
 public import CFSG.Sporadic.HeldB.OuterCentQS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -63,7 +66,7 @@ theorem nonempty_fixedSubgroup_equiv_heOuterC
     Nonempty (↥(fixedSubgroup σ) ≃* ↥heOuterC) := by
   set θ : S ≃* heP := e.trans heEquivP
   obtain ⟨x, hx, hxP, hx2⟩ := exists_heConjR_eq ctbh_full_automorphism_permutation_model.1
-    (MulAut.congr θ σ) (by rw [orderOf_congr, hσ]) (by rwa [congr_mem_range_conj_iff])
+    (MulAut.congr θ σ) (by rw [gdf_orderOf_congr, hσ]) (by rwa [congr_mem_range_conj_iff])
   obtain ⟨g, hg, hxg⟩ := exists_conj_heAutU x.2 hxP hx2
   exact ⟨(((fixedSubgroupCongr θ σ).trans (MulEquiv.subgroupCongr (by rw [hx]))).trans
     (fixedSubgroupEquivOfConj x hg heAutU hxg)).trans (MulEquiv.subgroupCongr heOuterC_eq.symm)⟩
@@ -80,13 +83,13 @@ theorem he_false_of_odd_normal
   · obtain ⟨s, rfl⟩ := hin
     have hs : orderOf s = 2 := by
       rw [← orderOf_injective _
-        (ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna) s]
+        (conj_injective_of_simple hna) s]
       exact hσ
     have h64 : 2 ^ 6 ∣ Nat.card ↥(fixedSubgroup (MulAut.conj s)) := by
       rcases SeitzReduction.SporadicRefine.he_inner_fixedSubgroup_cases e s hs with ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
       · rw [Nat.card_congr φ.toEquiv, Sporadic.SmallOddCore.card_heInnerGrp0]
         norm_num
-      · rw [Nat.card_congr φ.toEquiv, Sporadic.SmallOddCore.card_heInnerGrp1]
+      · rw [Nat.card_congr φ.toEquiv, QuasithinUnique.Id2519.HeInner.card_heInnerGrp1]
         norm_num
     rw [hmul] at h64
     have h6 := (Nat.Coprime.pow_left 6 hcop).dvd_of_dvd_mul_right h64

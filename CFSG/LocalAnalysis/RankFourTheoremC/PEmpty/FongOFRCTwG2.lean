@@ -37,7 +37,7 @@ theorem pRank_le_one_reeGamma_G2 (a : ℕ) (ha : 1 ≤ a) (K : Type) [Field K] [
     CFSG.Open.pRank p (⊤ : Subgroup (ReeTag.G2.reeGamma K a)) ≤ 1 := by
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (ReeTag.G2.reeGamma K a) := Subtype.finite
-  refine CFSG.QuasithinUnique.Id2519.pRank_le_one_of_sylow_cyclic hp fun P => ?_
+  refine pRank_le_one_of_sylow_isCyclic hp fun P => ?_
   have hq1 : 1 ≤ Nat.card K := by rw [hK]; exact Nat.one_le_pow _ _ (by norm_num)
   have hpq : ¬ p ∣ Nat.card K := fun h => by
     have h3 : p ∣ 3 := hp.dvd_of_dvd_pow (hK ▸ h)
@@ -49,7 +49,7 @@ theorem pRank_le_one_reeGamma_G2 (a : ℕ) (ha : 1 ≤ a) (K : Type) [Field K] [
   · exact reeG2_sylow_cyclic_of_dvd_add_one a ha K hK p hp5 h2 P
   by_cases h3 : p ∣ Nat.card K ^ 2 - Nat.card K + 1
   · exact CFSG.Walter.Ree.reeGamma_isCyclic_sylow a ha K hK p h3 P
-  have hcard := CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq (a := a) (K := K) hK
+  have hcard := SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 (a := a) (K := K) hK
   have hndvd : ¬ p ∣ Nat.card (ReeTag.G2.reeGamma K a) := by
     rw [hcard, ← hK]
     intro h

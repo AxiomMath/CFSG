@@ -12,13 +12,6 @@ section Orbit
 
 variable {G α : Type*} [Group G] [MulAction G α]
 
-theorem simple_card_stabilizer_mul_ncard_orbit (a : α) :
-    Nat.card (stabilizer G a) * (orbit G a).ncard = Nat.card G := by
-  rw [← MulAction.index_stabilizer, Subgroup.card_mul_index]
-
-theorem simple_ncard_orbit_dvd_card (a : α) : (orbit G a).ncard ∣ Nat.card G :=
-  Dvd.intro_left _ (simple_card_stabilizer_mul_ncard_orbit a)
-
 theorem simple_ncard_orbit_dvd (N : Subgroup G) [N.Normal] (a : α) :
     (orbit N a).ncard ∣ (orbit G a).ncard := by
   have hB : MulAction.IsBlock G (orbit N (⟨a, mem_orbit_self a⟩ : orbit G a)) :=

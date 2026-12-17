@@ -3,6 +3,7 @@ module
 public import CFSG.Open.GeneralizedFittingSelfCentralizingMilestoneDefs
 public import CFSG.LocalAnalysis.RankThreeUC.Assembly
 public import CFSG.RankThree.PartOne.S12.Hyp
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -197,3 +198,557 @@ open CFSG.Blueprint (LieModel)
 end Shapes
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem s13_odd_three_le_of_isSz {X : Type} [Group X] {f : ℕ} (h : IsSz X f) :
+    Odd f ∧ 3 ≤ f := by
+  have hadm := h.admissible
+  simp only [CFSG.Open.StatedLieAdmissible] at hadm
+  tauto
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped MatrixGroups Pointwise commutatorElement
+
+public theorem one_le_of_isL2 {Q : Type} [Group Q] {r : ℕ} (h : IsL2 Q r) : 1 ≤ r := by
+  have hc : StatedClassicalModel Q .PSL 2 2 r :=
+    CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
+  exact hc.1.2.1
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mBarGT_card_le {M V₀ V : Subgroup G} {n : ℕ} (h : MBarGT M V₀ V n) :
+    2 ^ (n + 1) ≤ Nat.card V := by
+  classical
+  by_cases hex : ∃ m ∈ M, ¬ CentralizesMod V₀ V m ∧ CentralizesMod V₀ V (m * m)
+  · obtain ⟨m, hm, h1, h2⟩ := hex
+    have h3 := h.1 m hm h1 h2
+    have hpos : 0 < Nat.card (centMod V₀ V m) := by
+      have : Nonempty (centMod V₀ V m) := ⟨⟨1, V.one_mem, by simp⟩⟩
+      exact Nat.card_pos
+    calc 2 ^ (n + 1) ≤ 2 ^ (n + 1) * Nat.card (centMod V₀ V m) :=
+          Nat.le_mul_of_pos_right _ hpos
+      _ ≤ Nat.card V := h3
+  · push Not at hex
+    have h3 := h.2 (fun m hm h2 => by_contra fun h1 => hex m hm h1 h2)
+    calc 2 ^ (n + 1) ≤ 2 ^ (n + 1) * Nat.card V₀ := Nat.le_mul_of_pos_right _ Nat.card_pos
+      _ ≤ Nat.card V := h3
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.uc22main1_T_ne_bot (D : Data G) : D.T ≠ ⊥ := by
+  obtain ⟨P, hP1, hP2, hPM⟩ := D.maxLocal.1
+  have hPle : P ≤ D.M := hPM ▸ Subgroup.le_normalizer
+  intro hT
+  exact hP1 (D.sylowM.eq_of_le (hT ▸ bot_le) hPle hP2 |>.trans hT)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.F09.opp_le_self (p : ℕ) (Y : Subgroup G) : Opp p Y ≤ Y := by
+  unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
+  rw [Subgroup.closure_le]
+  exact fun x hx => hx.1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem permutes_subgroupOf {A B N : Subgroup G} (hA : A ≤ N) (hB : B ≤ N)
+    (h : Permutes A B) : Permutes (A.subgroupOf N) (B.subgroupOf N) := by
+  unfold Permutes at h ⊢
+  ext x
+  rw [Set.mem_mul, Set.mem_mul]
+  constructor
+  · rintro ⟨a, ha, b, hb, hab⟩
+    have ha' : (a : G) ∈ A := ha
+    have hb' : (b : G) ∈ B := hb
+    have hx : (x : G) ∈ (B : Set G) * (A : Set G) := by
+      rw [← h]
+      exact ⟨(a : G), ha', (b : G), hb', by simpa using congrArg Subtype.val hab⟩
+    obtain ⟨b', hb', a', ha', hbax⟩ := Set.mem_mul.mp hx
+    exact Set.mem_mul.mpr
+      ⟨⟨b', hB hb'⟩, Subgroup.mem_subgroupOf.mpr hb', ⟨a', hA ha'⟩,
+        Subgroup.mem_subgroupOf.mpr ha', Subtype.ext hbax⟩
+  · rintro ⟨b, hb, a, ha, hba⟩
+    have ha' : (a : G) ∈ A := ha
+    have hb' : (b : G) ∈ B := hb
+    have hx : (x : G) ∈ (A : Set G) * (B : Set G) := by
+      rw [h]
+      exact ⟨(b : G), hb', (a : G), ha', by simpa using congrArg Subtype.val hba⟩
+    obtain ⟨a', ha', b', hb', habx⟩ := Set.mem_mul.mp hx
+    exact Set.mem_mul.mpr
+      ⟨⟨a', hA ha'⟩, Subgroup.mem_subgroupOf.mpr ha', ⟨b', hB hb'⟩,
+        Subgroup.mem_subgroupOf.mpr hb', Subtype.ext habx⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+
+public theorem centerless_range49_center_eq_bot {Γ : Type} [Group Γ] (h : IsAlt Γ 5) :
+    Subgroup.center Γ = ⊥ := by
+  obtain ⟨e⟩ := h
+  have h1 : (Subgroup.center Γ).map e.toMonoidHom =
+      Subgroup.center (alternatingGroup (Fin 5)) := Subgroup.map_center_eq e
+  rw [alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; norm_num)] at h1
+  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem OInf_subgroupOf (L : Subgroup G) : (OInf L).subgroupOf L = CFSG.solvableRadical ↥L :=
+  Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s15_Three_card_alt_five {X : Type} [Group X] (h : UC22.IsAlt X 5) : Nat.card X = 60 := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
+  simp [Nat.factorial]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem s15k_schur_isAlt_of_center_bot {X : Type} [Group X] {n : ℕ} (hc : center X = ⊥)
+    (h : UC22.IsAlt (X ⧸ center X) n) : UC22.IsAlt X n := by
+  obtain ⟨e⟩ := h
+  exact ⟨(QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)).trans
+    e⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem c8k_opp_le (Y : Subgroup G) : Opp 3 Y ≤ Y :=
+  (Subgroup.closure_le Y).mpr fun _ hz => hz.1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem close16_opp_idem (p : ℕ) (X : Subgroup G) : Opp p (Opp p X) = Opp p X := by
+  unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
+  apply le_antisymm
+  · exact (Subgroup.closure_le _).2 fun _ hx => hx.1
+  · refine Subgroup.closure_mono ?_
+    rintro x ⟨hxL, hk⟩
+    exact ⟨Subgroup.subset_closure ⟨hxL, hk⟩, hk⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Data
+open Subgroup
+variable {G : Type} [Group G] [Finite G] (D : Data G)
+
+public theorem Z_le_U : D.Z ≤ D.U := by
+  intro z hz
+  exact Subgroup.mem_iSup_of_mem (1 : D.M) ⟨z, hz, by simp⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.Data
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem uc22main1_T_le_centralizer (D : Data G) : D.T ≤ centralizer (D.Z : Set G) := by
+  intro t ht
+  rw [mem_centralizer_iff]
+  intro z hz
+  exact ((CGT.PushingUp.mem_omegaOneCenterIn_iff.1 hz).2.1 t ht).symm
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.RankThreeUC (uniqueSet mem_uniqueSet_of_le normalizer_le_of_mem_uniqueSet)
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_M_of_forall_conj_mem (D : Data G) {E : Subgroup G} (hEU : E ∈ uniqueSet D.M)
+    {g : G} (hg : ∀ e ∈ E, g⁻¹ * e * g ∈ D.M) : g ∈ D.M := by
+  have hle : E ≤ D.M.map (MulAut.conj g).toMonoidHom := fun e he =>
+    ⟨g⁻¹ * e * g, hg e he, by simp [MulAut.conj_apply, mul_assoc]⟩
+  rw [← CFSG.RankThreeCoreUniqueness.Helpers.maxTwoLocal_self_normalizing D.M D.maxLocal]
+  exact mem_normalizer_iff_map_conj_eq.mpr (hEU.2 g hle)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem Data.k_eq_one_of_isStronglyPEmbedded (D : Data G)
+    (h : CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M) : D.k = 1 := by
+  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
+  rw [ite_eq_left h]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s15_Thirteen_k_cases (D : Data G) : D.k = 1 ∨ D.k = 2 := by
+  unfold Data.k RankThreeUC.kParam
+  split_ifs
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s15_Three_isAlt_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+    {n : ℕ} (h : UC22.IsAlt X n) : UC22.IsAlt Y n :=
+  h.elim fun f => ⟨e.symm.trans f⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.GroupTheory.GomiThm45Counterexample
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsAlt)
+open scoped IsMulCommutative
+
+public theorem center_eq_bot_of_isAlt_g45ja {X : Type} [Group X] {n : ℕ}
+    (h : IsAlt X n) (hn : 4 ≤ n) : Subgroup.center X = ⊥ := by
+  obtain ⟨e⟩ := h
+  have hZ : Subgroup.center (alternatingGroup (Fin n)) = ⊥ := by
+    apply alternatingGroup.center_eq_bot
+    simpa using hn
+  have hmap := Subgroup.map_center_eq e
+  rw [hZ] at hmap
+  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hmap
+
+end CFSG.GroupTheory.GomiThm45Counterexample
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+
+public theorem nineteen_seven_case_one_isSimpleGroup_of_isAlt {X : Type} [Group X]
+    (h : CFSG.LocalAnalysis.UniquenessCase.UC22.IsAlt X 5) : IsSimpleGroup X := by
+  obtain ⟨e⟩ := h
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 5))
+  exact e.isSimpleGroup
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route
+
+public theorem isSimpleGroup_of_isAlt {X : Type} [Group X] {n : ℕ} (hn : 5 ≤ n) (h : UC22.IsAlt X n) :
+    IsSimpleGroup X := by
+  obtain ⟨e⟩ := h
+  have : IsSimpleGroup (alternatingGroup (Fin n)) :=
+    alternatingGroup.isSimpleGroup (by simpa using hn)
+  exact e.isSimpleGroup_congr.mpr inferInstance
+
+end CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.k891a94reduce_opp_idem (A : Subgroup G) : Opp 2 (Opp 2 A) = Opp 2 A := by
+  apply le_antisymm
+  · unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
+    refine (Subgroup.closure_le _).2 ?_
+    rintro x ⟨hx, -⟩
+    exact hx
+  · unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
+    refine (Subgroup.closure_le _).2 ?_
+    rintro x ⟨hxA, hx2⟩
+    exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hxA, hx2⟩, hx2⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+
+public theorem isSL3_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n : ℕ}
+    (h : CFSG.LocalAnalysis.UniquenessCase.UC22.IsSL3 X n) :
+    CFSG.LocalAnalysis.UniquenessCase.UC22.IsSL3 Y n :=
+  ⟨CFSG.Open.IsQuasisimple.of_mulEquiv e.symm h.1,
+    CFSG.Blueprint.LieModel.of_mulEquiv
+      (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) h.2⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSeven
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public theorem k_le_two (D : Data G) : D.k ≤ 2 := by
+  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
+  split_ifs <;> norm_num
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSeven
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem s16h_card_alt_five {X : Type} [Group X] {H : Subgroup X}
+    (h : IsAlt ↥H 5) : Nat.card H = 60 := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
+    Fintype.card_fin]
+  norm_num
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem oddN_normalizer_ne_top_of_isPGroup (D : Data G) {Z : Subgroup G} {r : ℕ}
+    (hr : r.Prime) (hZ : IsPGroup r Z) (hZ1 : Z ≠ ⊥) :
+    Subgroup.normalizer (Z : Set G) ≠ ⊤ := by
+  intro htop
+  have : IsSimpleGroup G := D.standing.simple
+  have : Fact r.Prime := ⟨hr⟩
+  have hnorm : Z.Normal := Subgroup.normalizer_eq_top_iff.1 htop
+  have hZtop : Z = ⊤ := by
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Z with h | h
+    · exact absurd h hZ1
+    · exact h
+  have hP : IsPGroup r G := by
+    have hZ' : IsPGroup r ↥(⊤ : Subgroup G) := hZtop ▸ hZ
+    exact IsPGroup.of_equiv hZ' Subgroup.topEquiv
+  have : Group.IsNilpotent G := hP.isNilpotent
+  have : IsMulCommutative G :=
+    Group.IsNilpotent.nilpotencyClass_le_one_iff.mp
+      (Group.nilpotencyClass_le_one_of_isSimple_of_isNilpotent (G := G))
+  obtain ⟨x, y, hxy⟩ := D.standing.nonab
+  exact hxy (mul_comm x y)
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Open
+open CFSG.LocalAnalysis.RankThreeUC
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem uc22p20i_not_le_M (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M) : ¬ L ≤ D.M :=
+  fun h => hL.2.2.1.2.1 (sup_le h D.sylowM.le)
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {X : Type} [Group X]
+
+public theorem s16t3_card_of_isAlt_six (h : UC22.IsAlt X 6) : Nat.card X = 360 := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv]
+  have : Nontrivial (Fin 6) := Fin.nontrivial_iff_two_le.mpr (by norm_num)
+  rw [nat_card_alternatingGroup, Nat.card_fin]
+  norm_num
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public lemma centralizer_ne_top_of_card_eq_three {D : Data G} {B : Subgroup G}
+    (hB : Nat.card B = 3) : centralizer (B : Set G) ≠ ⊤ := by
+  have : IsSimpleGroup G := D.standing.simple
+  intro hX
+  have hBZ : B ≤ Subgroup.center G := Subgroup.centralizer_eq_top_iff_subset.mp hX
+  have hZ : Subgroup.center G = ⊥ := by
+    apply TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative
+    intro hcomm
+    obtain ⟨a, b, hab⟩ := D.standing.nonab
+    exact hab (hcomm.is_comm.comm a b)
+  rw [hZ, le_bot_iff] at hBZ
+  rw [hBZ, Subgroup.card_bot] at hB
+  omega
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement
+
+public theorem k89ch_twoLocal_ne_top {G : Type} [Group G] [Finite G] (D : Data G)
+    {X : Subgroup G} (hX : IsTwoLocal X) : X ≠ ⊤ := by
+  have hinst_ : IsSimpleGroup G := D.standing.simple
+  exact RankThreeEvenClassification.Helpers.twoLocal_ne_top D.standing.nonab X hX
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.uc22r3e5c_odd_of_isSz {X : Type} [Group X] {a : ℕ} (h : IsSz X a) : Odd a := by
+  obtain ⟨-, -, -, -, hodd, -⟩ := h.admissible
+  exact hodd
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem inCalV_of_hyp123 {M T V₀ V : Subgroup G} (h : Hyp123 M T V₀ V) : InCalV M V := by
+  rcases h with h | h
+  · exact h.1.1.1.1
+  · exact h.1.2.1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open CFSG.Open
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem normalizer_le_of_uniqueMax {M X D : Subgroup G} (huniq : UniqueMax M X)
+    (hD : D ≠ ⊥) (hD2 : IsPGroup 2 D) (hXD : X ≤ Subgroup.normalizer (D : Set G)) :
+    Subgroup.normalizer (D : Set G) ≤ M := by
+  have hloc : IsTwoLocal (Subgroup.normalizer (D : Set G)) := ⟨D, hD, hD2, rfl⟩
+  obtain ⟨M', hM'max, hle⟩ := exists_isMaxTwoLocalSubgroup_le hloc
+  have hmem : M' ∈ calMOf X := ⟨hM'max, hXD.trans hle⟩
+  rw [huniq] at hmem
+  rw [Set.mem_singleton_iff] at hmem
+  rw [← hmem]
+  exact hle
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.uc22main1_Z_ne_bot (D : Data G) : D.Z ≠ ⊥ :=
+  CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot D.sylowM.isPGroup
+    (UC22.uc22main1_T_ne_bot D)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem two_le_of_isL2 {X : Type} [Group X] {k : ℕ} (h : IsL2 X k) : 2 ≤ k := by
+  have h1 : 1 ≤ k := WeakClosure81.one_le_of_isL2 h
+  have hne : k ≠ 1 := by
+    rintro rfl
+    exact h.admissible.2.2.2.1 (by norm_num)
+  omega
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.WeakClosure81.GF2Reps86
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Fstar)
+open CFSG.Open (genFittingFStar)
+variable {G : Type} [Group G]
+
+public theorem fstar_le (Y : Subgroup G) : Fstar Y ≤ Y :=
+  Subgroup.map_subtype_le _
+
+end CFSG.LocalAnalysis.WeakClosure81.GF2Reps86
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem s16h_five_le_of_isAlt {X : Type} [Group X] {n : ℕ}
+    (hq : CFSG.Open.IsQuasisimple X) (h : IsAlt X n) : 5 ≤ n := by
+  by_contra hlt
+  have hn : n ≤ 4 := by omega
+  obtain ⟨e⟩ := h
+  have : Group.IsSolvable (alternatingGroup (Fin n)) :=
+    alternatingGroup.isSolvable (by simpa using hn)
+  have : Group.IsSolvable X :=
+    Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
+  exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem uc22p22na_le_T_of_inCalV (D : Data G) {V : Subgroup G} (hV : InCalV D.M V) : V ≤ D.T :=
+  uc22p22na_le_sylow_of_normal D.sylowM hV.2.1 hV.2.2.1
+    fun g => ⟨1, Subtype.ext (by simpa using hV.2.2.2.2 (g : G) g.2)⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsSpor IsAlt IsSp4 IsG2 IsU5)
+
+public theorem card_of_isAlt {X : Type} [Group X] {n : ℕ} (h : IsAlt X n) :
+    Nat.card X = Nat.card (alternatingGroup (Fin n)) := by
+  obtain ⟨e⟩ := h
+  exact Nat.card_congr e.toEquiv
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.ModuleRestrict
 public import CFSG.HardMathSupport.Cooperstein.Proving.EvenWeightCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -74,9 +76,9 @@ theorem socleLE_of_surjective [Finite G] {L V : Subgroup G} {A : Type} [AddGroup
         exact Subgroup.mem_subgroupOf.mpr (by simpa using this.2))
   have hf : Function.Surjective f := by
     intro q
-    induction q using Quotient.inductionOn' with
+    induction q using Quotient.inductionOn with
     | h x =>
-      obtain ⟨a, ha, b, hb, hx⟩ := (mem_sup_iff_of_commute hcomm).mp x.2
+      obtain ⟨a, ha, b, hb, hx⟩ := (mem_sup_iff_mul_of_commute hcomm).mp x.2
       refine ⟨Quotient.mk'' ⟨a, ha⟩, ?_⟩
       show Quotient.mk'' _ = Quotient.mk'' _
       apply Quotient.sound'

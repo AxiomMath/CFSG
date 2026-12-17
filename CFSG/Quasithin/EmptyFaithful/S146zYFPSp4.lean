@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zYCfg
 public import CFSG.Quasithin.EmptyFaithful.S146zYFPSp4Borel
 public import CFSG.Quasithin.Vol2.F134LieSp4
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -110,7 +111,7 @@ theorem conj_eq_of_conjNormal_eq_conj_five {A : Type*} [Group A] [Finite A] {L U
       rw [← SubgroupClass.coe_pow, hxa, OneMemClass.coe_one]
     obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hxa')
     exact IsPGroup.of_card (n := b) (by rw [Nat.card_zpowers, hb])
-  have hsup := CFSG.Quasithin.P134.le_of_isSylowTwoOf hU le_sup_right
+  have hsup := H13.NQCore.le_of_sylowTwo hU le_sup_right
     (sup_le (Subgroup.zpowers_le.mpr x.2) hU.1)
     (hx2.to_sup_of_normal_right' hU.2.1 (Subgroup.zpowers_le.mpr hxU))
   have hxU' : (x : A) ∈ U := hsup (Subgroup.mem_sup_left (Subgroup.mem_zpowers _))

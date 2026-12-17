@@ -21,7 +21,7 @@ theorem kGenO6p_holds : KGenO6p := by
   obtain ⟨-, K, hF, hFin, hK, hReal⟩ := hΩ.2
   let : Field K := hF
   let : Finite K := hFin
-  have : CharP K 2 := CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hReal' : (CFSG.Quasithin.FFModel.nat
       (StatedOmega (StatedQuadPlus 3 K))).Realizes H ⊤ ⊥ := hReal
   have hline := KGenO6pProof.sylowFixedLine_omegaPlusSix K
@@ -39,7 +39,7 @@ theorem kGenO6p_holds : KGenO6p := by
   have hdvd'' : p ∣ Nat.card ↥(KTabD.lineStab (StatedOmega (StatedQuadPlus 3 K))
       (Pi.single (Sum.inl 0) 1)) := by
     rw [hcard] at hdvd'
-    exact hdvd'.trans (Subgroup.card_dvd_of_le (uc22p21c_Hinf_le _))
+    exact hdvd'.trans (Subgroup.card_dvd_of_le (uc22s209_hinf_le _))
   have hpq : p ∣ Nat.card K ^ 2 - 1 :=
     KGenO6pProof.prime_dvd_sq_sub_one_of_dvd_card_lineStab hK hn hp hp2 hdvd''
   have hgen : KGenProof.GenLine p (StatedOmega (StatedQuadPlus 3 K))

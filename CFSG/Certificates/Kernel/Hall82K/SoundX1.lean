@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Hall82K.SoundAff
+import CFSG.Init.Core
 
 public section
 
@@ -49,7 +50,7 @@ theorem xcode_mul_of (hmul : x1MulK = true) :
   have h1 := allX1_code hrm hinv hmul hx
   have h2 : Nat.beq (xcodeK (compA (codeA x) (codeA y))) (Nat.xor (xcodeK (codeA x))
       (xcodeK (codeA y))) = true := allX1_code hrm hinv h1 hy
-  rw [nbeq_iff, compA_codeA_mul hxa hya, xcodeK_codeA, xcodeK_codeA, xcodeK_codeA] at h2
+  rw [beq_eq_true, compA_codeA_mul hxa hya, xcodeK_codeA, xcodeK_codeA, xcodeK_codeA] at h2
   exact Fin.ext h2
 
 include hrm hinv in
@@ -59,7 +60,7 @@ theorem xcode_eq_zero_of (hz : x1ZeroK = true) :
   have hxa := (x1_code hrm hinv hx).1
   have h : beqB (Nat.beq (xcodeK (codeA x)) 0)
       (bor (Nat.beq (codeA x) idK) (Nat.beq (codeA x) (trK 5))) = true := allX1_code hrm hinv hz hx
-  rw [beqB_eq_true, nbeq_iff, bor_eq_true, nbeq_iff, nbeq_iff, xcodeK_codeA] at h
+  rw [beqB_eq_true, beq_eq_true, bor_eq_true, beq_eq_true, beq_eq_true, xcodeK_codeA] at h
   rw [eq_codeA_iff hxa isAff_one, eq_codeA_iff hxa (isAff_transl 5), codeA_one, codeA_transl5,
     ← h]
   exact Fin.ext_iff
@@ -68,7 +69,7 @@ include hrm hinv in
 theorem xcode_surj_of (hs : x1SurjK = true) : ∀ k, ∃ x ∈ hallX1, xcode x = k := by
   intro k
   have hb := fullK_testBit k.val k.2
-  rw [← nbeq_iff.1 hs, testBit_orL] at hb
+  rw [← beq_eq_true.1 hs, testBit_orL] at hb
   obtain ⟨u, hu, hb⟩ := hb
   rw [testBit_orL] at hb
   obtain ⟨r, hr, hb⟩ := hb
@@ -89,8 +90,8 @@ theorem xcode_sq_of (hq0 : q0BridgeK = true) (hsq : x1SqK = true) :
       (Nat.beq (bitN q0K (xcodeK (codeA x))) 1) = true := allX1_code hrm hinv hsq hx
   have hq : beqB (hallQ0List.getD (xcode x).val false) (Nat.beq (bitN q0K (xcode x).val) 1) =
       true := allN_iff.1 hq0 _ (xcode x).2
-  rw [beqB_eq_true, nbeq_iff, nbeq_iff, compA_codeA_mul hxa hxa, xcodeK_codeA] at h
-  rw [beqB_eq_true, nbeq_iff] at hq
+  rw [beqB_eq_true, beq_eq_true, beq_eq_true, compA_codeA_mul hxa hxa, xcodeK_codeA] at h
+  rw [beqB_eq_true, beq_eq_true] at hq
   rw [eq_codeA_iff (isAff_mul hxa hxa) (isAff_transl 5), codeA_transl5, h, ← hq]
   rfl
 
@@ -102,7 +103,7 @@ theorem xcode_orb_of (horb : x1OrbK = true) :
   have h : bor (Nat.beq (Nat.land 146 (Nat.shiftLeft 1 (xcodeK (codeA x)))) 0)
       (band (Nat.beq (Nat.land (codeA x) m36K) idK) (memL (Nat.shiftRight (codeA x) 36) kK)) =
       true := allX1_code hrm hinv horb hx
-  rw [bor_eq_true, band_eq_true, nbeq_iff, nbeq_iff, memL_iff, xcodeK_codeA, codeA_m36,
+  rw [bor_eq_true, band_eq_true, beq_eq_true, beq_eq_true, memL_iff, xcodeK_codeA, codeA_m36,
     codeA_shr] at h
   rcases h with h | ⟨hl, hk⟩
   · exact absurd ho ((orb_mask_iff _).1 h)
@@ -161,7 +162,7 @@ theorem isAff_hallXi_inv (a : Fin 3 → Fin 64) (i : Fin 3) : IsAff ⇑((hallXi 
 
 theorem oneOr5_of {z : ℕ} (h : z = idK ∨ z = trK 5) : oneOr5 z = true := by
   unfold oneOr5
-  rw [bor_eq_true, nbeq_iff, nbeq_iff]
+  rw [bor_eq_true, beq_eq_true, beq_eq_true]
   exact h
 
 include hrm hinv in
@@ -205,11 +206,11 @@ theorem liftK_spec {r0 r1 r2 : ℕ} (h : liftK r0 r1 r2 = true) {a0 a1 a2 : ℕ}
     (c02 : commOK (xiK r0 a0) (xiK r2 a2) = true) (c12 : commOK (xiK r1 a1) (xiK r2 a2) = true) :
     inU a0 = true ∧ inU a1 = true ∧ inU a2 = true := by
   have k0 := allN_iff.1 h a0 h0
-  rw [bor_eq_true, bnot_eq_true, s0] at k0
+  rw [bor_eq_true, bNot_true, s0] at k0
   have k1 := allN_iff.1 (k0.resolve_left (by simp)) a1 h1
-  rw [bor_eq_true, bnot_eq_true, band_eq_true.2 ⟨s1, c01⟩] at k1
+  rw [bor_eq_true, bNot_true, band_eq_true.2 ⟨s1, c01⟩] at k1
   have k2 := allN_iff.1 (k1.resolve_left (by simp)) a2 h2
-  rw [bor_eq_true, bnot_eq_true, band_eq_true.2 ⟨s2, band_eq_true.2 ⟨c02, c12⟩⟩] at k2
+  rw [bor_eq_true, bNot_true, band_eq_true.2 ⟨s2, band_eq_true.2 ⟨c02, c12⟩⟩] at k2
   have k3 := k2.resolve_left (by simp)
   rw [band_eq_true, band_eq_true] at k3
   exact k3

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Sporadic.Fi22.Pair214032K
 public import Certificates.Kernel.Sporadic.Fi22.Pump36908G
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,8 +19,8 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Three (xRep)
 
 theorem zY' {j : ℕ} (hj : j < 2) : chkY S (Fi22X.inv S) (xT 3) (Z j) = true := by
   have h := zY
-  simp only [Fv8124.strictB_eq] at h
-  exact allN_spec' h hj
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  exact Q3AG.allN_get h hj
 
 theorem pZ {j : ℕ} (hj : j < 2) : PP 3510 12 (Z j) := by
   have h := zY' hj
@@ -44,7 +45,7 @@ theorem z_facts {j : ℕ} (hj : j < 2) :
     exact ne_of pY PP_id h1
   · have hT := rep_xT (k := 3) (by norm_num)
     refine ext_val fun v => ?_
-    rw [app2 (pe (Z j)), app2 _ (pe (Z j)), pe_apply pY, X_apply pS hT, X_apply pS hT,
+    rw [CFSG.burnsideF48t_perm_mul_apply (pe (Z j)), CFSG.burnsideF48t_perm_mul_apply _ (pe (Z j)), pe_apply pY, X_apply pS hT, X_apply pS hT,
       pe_apply pY]
     exact commC_spec hc v.2
 
@@ -56,7 +57,7 @@ theorem orbit_dvd (G : Subgroup (Equiv.Perm (Fin 3510))) (x : Fin 3510) :
 theorem dvd_pair :
     405 ∣ Nat.card (Subgroup.closure ({pe (Z 0), pe (Z 1)} : Set (Equiv.Perm (Fin 3510)))) := by
   have h := zO
-  simp only [Fv8124.strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hc, hpop⟩ := orbC_spec h
   have e := (card_orbit (gens_eq (pe (Z 0)) (pe (Z 1)))
     (gY_eq (fun x => (pe_apply (pZ (j := 0) (by norm_num)) x).symm)

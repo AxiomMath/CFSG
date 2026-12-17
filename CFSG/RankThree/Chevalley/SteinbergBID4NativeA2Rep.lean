@@ -23,8 +23,8 @@ variable {K}
 theorem d4A2Vec_apply (k i : Fin 3) : d4A2Vec K k (d4A2Label i) = if i = k then 1 else 0 := by
   rw [d4A2Vec, Finsupp.single_apply]
   by_cases h : i = k
-  · rw [ite_eq_left (congrArg d4A2Label h).symm, ite_eq_left h]
-  · rw [ite_eq_right fun e => h (d4A2Label_injective e).symm, ite_eq_right h]
+  · rw [ite_eq_left (congrArg d4A2Label h), ite_eq_left h]
+  · rw [ite_eq_right fun e => h (d4A2Label_injective e), ite_eq_right h]
 
 theorem rootVec_apply_d4A2Label (γ : Fin Tag.D4.rank → ℤ) (i : Fin 3) :
     rootVec Tag.D4 K γ (d4A2Label i) = if γ = d4A2Weight i then 1 else 0 := by
@@ -33,8 +33,9 @@ theorem rootVec_apply_d4A2Label (γ : Fin Tag.D4.rank → ℤ) (i : Fin 3) :
     by_cases h : γ = d4A2Weight i
     · subst h
       rw [ite_eq_left rfl, ite_eq_left rfl]
-    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)), ite_eq_right h]
-  · rw [rootVec_eq_zero_of_not_D4 hγ, Finsupp.zero_apply, ite_eq_right]
+    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)).symm,
+        ite_eq_right h]
+  · rw [rootVec_eq_zero_of_not_D4 hγ, zero_apply, ite_eq_right]
     rintro rfl
     exact hγ (isRoot_d4A2Weight i)
 
@@ -57,12 +58,12 @@ theorem eq_sum_of_mem_d4A2Module {m : RootModule Tag.D4 K} (hm : m ∈ d4A2Modul
     conv_lhs => rw [hx, hy]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.add_apply, add_smul]
+    rw [add_apply, add_smul]
   | smul c x _ hx =>
     conv_lhs => rw [hx]
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.smul_apply, smul_eq_mul, mul_smul]
+    rw [smul_apply, smul_eq_mul, mul_smul]
 
 theorem rootVec_mem_d4A2Module {γ : Fin Tag.D4.rank → ℤ}
     (h : (∀ m : Fin 24, d4RootVec m ≠ γ) ∨ ∃ k, d4A2Weight k = γ) :
@@ -95,7 +96,7 @@ theorem yOp_d4A2Vec {i : Fin Tag.D4.rank} (hi : i ∈ d4SuppA2) (c : K) (k : Fin
 theorem mem_d4A2Module_of_mem {g : ModGL Tag.D4 K} (hg : g ∈ subsystemGroup Tag.D4 K d4SuppA2)
     {m : RootModule Tag.D4 K} (hm : m ∈ d4A2Module K) :
     (g : Module.End K (RootModule Tag.D4 K)) m ∈ d4A2Module K := by
-  refine mem_of_mem_subsystemGroup' (fun i hi c v hv => ?_) (fun i hi c v hv => ?_) hg m hm
+  refine SteinbergBN.mem_of_mem_subsystemGroup_of_gen (fun i hi c v hv => ?_) (fun i hi c v hv => ?_) hg m hm
   · induction hv using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨k, rfl⟩ := hx
@@ -132,17 +133,17 @@ theorem d4A2Mat_mul {g h : ModGL Tag.D4 K} (hh : h ∈ subsystemGroup Tag.D4 K d
     d4A2Mat (g * h) = d4A2Mat g * d4A2Mat h := by
   ext i j
   rw [d4A2Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_d4A2Vec hh, map_sum,
-    Finsupp.finsetSum_apply, Matrix.mul_apply]
+    sum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  rw [map_smul, smul_apply, smul_eq_mul, mul_comm]
   rfl
 
 theorem d4A2Mat_xUnit {i : Fin Tag.D4.rank} (hi : i ∈ d4SuppA2) {p q : Fin 3}
     (hpq : ∀ a b : Fin 3, d4A2Weight b + Pi.single i 1 = d4A2Weight a ↔ (a = p ∧ b = q))
     (t : K) : d4A2Mat (xUnit Tag.D4 K i t) = 1 + single p q t := by
   ext a b
-  rw [d4A2Mat, Matrix.of_apply, coe_xUnit, xOp_d4A2Vec hi, Finsupp.add_apply,
-    Finsupp.smul_apply, rootVec_apply_d4A2Label, d4A2Vec_apply, Matrix.add_apply,
+  rw [d4A2Mat, Matrix.of_apply, coe_xUnit, xOp_d4A2Vec hi, add_apply,
+    smul_apply, rootVec_apply_d4A2Label, d4A2Vec_apply, Matrix.add_apply,
     Matrix.one_apply, Matrix.single_apply]
   have key := hpq a b
   by_cases h : d4A2Weight b + Pi.single i 1 = d4A2Weight a
@@ -155,8 +156,8 @@ theorem d4A2Mat_yUnit {i : Fin Tag.D4.rank} (hi : i ∈ d4SuppA2) {p q : Fin 3}
     (hpq : ∀ a b : Fin 3, d4A2Weight b - Pi.single i 1 = d4A2Weight a ↔ (a = p ∧ b = q))
     (t : K) : d4A2Mat (yUnit Tag.D4 K i t) = 1 + single p q t := by
   ext a b
-  rw [d4A2Mat, Matrix.of_apply, coe_yUnit, yOp_d4A2Vec hi, Finsupp.add_apply,
-    Finsupp.smul_apply, rootVec_apply_d4A2Label, d4A2Vec_apply, Matrix.add_apply,
+  rw [d4A2Mat, Matrix.of_apply, coe_yUnit, yOp_d4A2Vec hi, add_apply,
+    smul_apply, rootVec_apply_d4A2Label, d4A2Vec_apply, Matrix.add_apply,
     Matrix.one_apply, Matrix.single_apply]
   have key := hpq a b
   by_cases h : d4A2Weight b - Pi.single i 1 = d4A2Weight a
@@ -182,7 +183,7 @@ theorem d4A2Mat_torusElt (i : Fin Tag.D4.rank) (a : Kˣ) :
       ((a ^ (∑ j, Tag.D4.cartan i j * d4A2Weight k j) : Kˣ) : K) := by
   ext p q
   rw [d4A2Mat, Matrix.of_apply, ← rootVec_d4A2Weight, torusElt_rootVec i a (isRoot_d4A2Weight q),
-    rootVec_d4A2Weight, Finsupp.smul_apply, d4A2Vec_apply, Matrix.diagonal_apply]
+    rootVec_d4A2Weight, smul_apply, d4A2Vec_apply, Matrix.diagonal_apply]
   by_cases h : p = q
   · subst h
     rw [ite_eq_left rfl, ite_eq_left rfl, smul_eq_mul, mul_one]

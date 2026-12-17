@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2ConnRows
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,7 +62,7 @@ theorem bt_3c_eq [Finite G] (h : Th2Std x y K T S)
   have hA : ∀ g ∈ (T ⊓ K) ⊔ (T ⊓ CxK x K), (∀ d ∈ D₀, d * g = g * d) →
       g ∈ D₀ ⊔ (T ⊓ CxK x K) := by
     intro g hg hgc
-    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hPQ.comm hg
+    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hPQ.comm hg
     have hpc : ∀ d ∈ D₀, d * p = p * d := by
       intro d hd
       have h1 := hgc d hd
@@ -96,7 +97,7 @@ theorem bt_3c_eq [Finite G] (h : Th2Std x y K T S)
         intro d hd
         rw [Subgroup.mem_centralizer_iff]
         intro b hb
-        obtain ⟨d', hd', q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute
+        obtain ⟨d', hd', q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm
           (fun k hk l hl => hPQ.comm k (hD₀P hk) l hl) (hBle hb)
         have hc1 : d * d' = d' * d := (C3.Layer1.Back.forall_of_isElementaryAbelian hD₀el).1 d hd d' hd'
         calc d' * q * d = d' * (q * d) := by group

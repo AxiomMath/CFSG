@@ -6,6 +6,9 @@ public import CFSG.GH74.Orders.Sporadic
 public import CFSG.GH74.Filter.Sporadic.All
 public import CFSG.GH74.Filter.Monster.Main
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,16 +17,6 @@ namespace CFSG.GH74.GLS.Th2
 open Subgroup CFSG.GH74 CFSG.GH74.Filter CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem two_mul_card_le_of_lt {A B : Subgroup X} (h : A < B) : 2 * Nat.card A ≤ Nat.card B := by
-  have hd : Nat.card A ∣ Nat.card B := Subgroup.card_dvd_of_le h.le
-  obtain ⟨c, hc⟩ := hd
-  have hlt : Nat.card A < Nat.card B := Subgroup.card_lt_of_lt h
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  rcases c with _ | _ | c
-  · simp at hc; omega
-  · simp at hc; omega
-  · rw [hc]; nlinarith
 
 theorem exists_gen_card_pow_le (P : Subgroup X) :
     ∃ t : Finset X, (t : Set X) ⊆ P ∧ Subgroup.closure (t : Set X) = P ∧ 2 ^ t.card ≤ Nat.card P := by
@@ -40,7 +33,7 @@ theorem exists_gen_card_pow_le (P : Subgroup X) :
       · exact ⟨s, hsP, hP, by simpa [hP] using hs⟩
       · have hle : Subgroup.closure (s : Set X) ≤ P := (Subgroup.closure_le P).2 hsP
         have hlt : Subgroup.closure (s : Set X) < P := lt_of_le_of_ne hle hP
-        obtain ⟨g, hgP, hgs⟩ := IsConcreteLE.exists_of_lt hlt
+        obtain ⟨g, hgP, hgs⟩ := exists_mem_notMem_of_lt hlt
         have hgs' : g ∉ Subgroup.closure (s : Set X) := hgs
         have hgnot : g ∉ s := fun h => hgs' (Subgroup.subset_closure h)
         have hsub : (insert g s : Finset X).card = s.card + 1 := Finset.card_insert_of_notMem hgnot
@@ -52,7 +45,7 @@ theorem exists_gen_card_pow_le (P : Subgroup X) :
             apply hgs'
             rw [heq]
             exact Subgroup.subset_closure (by simp)
-        have h2 := two_mul_card_le_of_lt hlt1
+        have h2 := card_ge_of_lt hlt1
         have hsub' : ((insert g s : Finset X) : Set X) ⊆ P := by
           intro y hy
           rw [Finset.coe_insert] at hy
@@ -85,48 +78,28 @@ theorem gen4_of_factorization_two_le (h : (Nat.card X).factorization 2 ≤ 4) : 
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hcard
   omega
 
-theorem card_A6_eq_360 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem gen4_A7 : Gen4 (alternatingGroup (Fin 7)) := by
   apply gen4_of_factorization_two_le
-  rw [card_A7_eq_2520]
+  rw [card_alt7]
   have hfactor : (2520 : ℕ).factorization 2 = 3 := by
     have hprod : 2520 = 2 ^ 3 * 315 := by decide
-    rw [hprod, Nat.factorization_mul (by decide) (by decide), Finsupp.add_apply,
+    rw [hprod, Nat.factorization_mul (by decide) (by decide), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by decide : ¬2 ∣ 315)]
-  omega
-
-theorem nonab_A7 : ∃ a b : alternatingGroup (Fin 7), a * b ≠ b * a := by
-  by_contra h
-  have h : ∀ a b : alternatingGroup (Fin 7), a * b = b * a := fun a b =>
-    by_contra fun hne => h ⟨a, b, hne⟩
-  have hc : center (alternatingGroup (Fin 7)) = ⊤ := by
-    rw [eq_top_iff']
-    intro a
-    rw [Subgroup.mem_center_iff]
-    intro b
-    exact h b a
-  have hb : center (alternatingGroup (Fin 7)) = ⊥ := alternatingGroup.center_eq_bot (by norm_num)
-  have h1 : Nat.card (alternatingGroup (Fin 7)) = 1 := by
-    rw [← Subgroup.card_top (G := alternatingGroup (Fin 7)), ← hc, hb, Subgroup.card_bot]
-  rw [card_A7_eq_2520] at h1
   omega
 
 theorem not_simpleInC2_A7 :
        ¬ SimpleInC2 ↥(alternatingGroup (Fin 7)) := by
   rintro ⟨-, h⟩
-  have hnonab := nonab_A7
+  have hnonab := alt7_nonab
   have hg := gen4_A7
-  have hc := card_A7_eq_2520
+  have hc := card_alt7
   rcases h with ((hE | he | hU) | hL2 | hL33 | hL43 | hU43 | hG2 | hM11 | hM12 | hM22 | hM23 |
     hM24 | hJ2 | hJ3 | hJ4 | hHS | hSuz | hRu | hCo1 | hCo2 | hFi22 | hFi23 | hFi24 | hTh | hB | hM)
   · exact CFSG.QuasithinUnique.Bridge.Over.not_evenLieType_of_card hc hE
   · obtain ⟨e⟩ := he
     have := Nat.card_congr e.toEquiv
-    rw [hc, card_A6_eq_360] at this
+    rw [hc, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     omega
   · have h1 := card_of_lieModel_PSU (n := 3) (p := 3) (f := 1) (by norm_num) (by norm_num) hU
     rw [hc] at h1
@@ -147,7 +120,7 @@ theorem not_simpleInC2_A7 :
   · have h1 := card_of_lieModel_G2 (n := 0) (p := 3) (f := 1) (by norm_num) hG2
     rw [hc] at h1
     revert h1; decide
-  · have h1 := card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11
+  · have h1 := EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11
     omega
   · have h1 := card_of_isSporadic_M12 hM12
     rw [hc] at h1

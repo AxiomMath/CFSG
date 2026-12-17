@@ -128,7 +128,7 @@ theorem irr_of_two_lines (h310chi : Stroth310ChiStatement) (h52a : Stroth52aStat
       have h3 := congrArg Subtype.val ((LinearEquiv.map_eq_zero_iff eN).mp h1)
       exact h3
     have h4 := (delta_eq_zero_iff hCRW hMp hS hs hZ0 (hNR _ (hAbar a ha))).mp h2
-    exact (mk_mem_bar_iff_sec4 hQZ0 ⟨a, hNM a (hAN ha)⟩).mp h4
+    exact (mk_mem_bar_iff hQZ0 ⟨a, hNM a (hAN ha)⟩).mp h4
   ·
     right
     refine le_antisymm hAN fun x hx => ?_
@@ -153,7 +153,7 @@ theorem irr_of_two_lines (h310chi : Stroth310ChiStatement) (h52a : Stroth52aStat
       have e : (QuotientGroup.mk xm : Mbar M Q) * ab⁻¹ =
           QuotientGroup.mk (xm * (⟨a, hNM a (hAN ha)⟩ : ↥M)⁻¹) := rfl
       rw [e] at hZ
-      exact (mk_mem_bar_iff_sec4 hQZ0 _).mp hZ
+      exact (mk_mem_bar_iff hQZ0 _).mp hZ
     have hx' := A.mul_mem (hZA hZ') ha
     rwa [inv_mul_cancel_right] at hx'
 

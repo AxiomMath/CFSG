@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H248Glue6
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDCentralizerReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,8 +49,8 @@ theorem r890_normalizer_le_of_le_sz {G : Type} [Group G] [Finite G] {D : Data G}
   have hgm : l⁻¹ * g ∈ normalizer (A : Set G) := by
     refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
     show A.map (MulAut.conj (l⁻¹ * g)).toMonoidHom = A
-    rw [← CFSG.RankThreeCoreUniqueness.Helpers.conjugate_map_mul A l⁻¹ g, ← hl,
-      CFSG.RankThreeCoreUniqueness.Helpers.conjugate_map_mul A l⁻¹ l, inv_mul_cancel]
+    rw [← szz_map_conj_mul A l⁻¹ g, ← hl,
+      szz_map_conj_mul A l⁻¹ l, inv_mul_cancel]
     ext y
     simp
   have hM1 : l⁻¹ * g ∈ D.M := hNA hgm

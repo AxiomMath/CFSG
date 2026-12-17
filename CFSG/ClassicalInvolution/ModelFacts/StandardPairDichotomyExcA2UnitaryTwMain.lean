@@ -54,6 +54,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.ModelFacts.ChevAutLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -86,13 +87,8 @@ theorem phiE6_ker_pow_three (x : twistedE6Group p e) (hx : x ∈ (LeviE6.phiE6 p
   have hc := ker_e6IsogenyT_le_center (GaloisField p (2 * e)) hker
   exact Subtype.ext (A2Isogeny.center_pow_three_e6 _ hc)
 
-private theorem finite_twistedE6Group : Finite (twistedE6Group p e) := by
-  have : Finite ↥(e6Data_valid.minGroup (GaloisField p (2 * e))) :=
-    ChevAut.finite_minGroup e6Data_valid (GaloisField p (2 * e))
-  exact Subtype.finite
-
 theorem phiE6_ker_odd : Odd (Nat.card (LeviE6.phiE6 p e).ker) := by
-  have : Finite (twistedE6Group p e) := finite_twistedE6Group
+  have : Finite (twistedE6Group p e) := finite_twistedE6Group_three
   by_contra hodd
   have h2 : 2 ∣ Nat.card (LeviE6.phiE6 p e).ker :=
     even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd)
@@ -186,7 +182,7 @@ theorem a2UnitaryImageTw (hadm : StatedLieAdmissible .twistedE6 0 p e) (hp2 : p 
   have hB23' : (B23 (GaloisField p (2 * e)) p e).map α =
       ((stdRankOne (twistedE6Datum p e) (proj thetaE6)).map (MulAut.conj g).toMonoidHom).map
         (LeviE6.phiE6 p e) := by
-    rw [map_conj_map_of_hom, hg, ← hB12, ← map_conj_swapElt_B12 (GaloisField p (2 * e)) p e,
+    rw [map_map_conj_comm, hg, ← hB12, ← map_conj_swapElt_B12 (GaloisField p (2 * e)) p e,
       Subgroup.map_map, Subgroup.map_map]
     congr 1
     ext x
@@ -225,7 +221,7 @@ theorem a2UnitaryTw : A2UnitaryTw p e := by
   have h2e : NeZero (2 * e) := ⟨by have := NeZero.ne e; omega⟩
   have hcard : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := by
     rw [GaloisField.card p (2 * e) (NeZero.ne _), pow_mul' p 2 e]
-  have : Finite (twistedE6Group p e) := finite_twistedE6Group
+  have : Finite (twistedE6Group p e) := finite_twistedE6Group_three
   have hθl := stdRank_mem_longestFundamental_TwE6 (p := p) (e := e) isRoot_thetaE6 rho_thetaE6'
   exact exists_uni_of_map_odd hp2 hcard hq (LeviE6.phiE6 p e)
     (ker_twistedE6Phi_le_center p e kE6) phiE6_ker_odd

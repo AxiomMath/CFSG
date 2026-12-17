@@ -49,7 +49,7 @@ theorem zcentral_of_sum [Finite G] {L M K P' : Subgroup G} {u z : G} {F : Type} 
       funext i
       funext p
       simp only [toAdd_mul, Pi.add_apply, toAdd_one, Pi.zero_apply]
-      have := vec_add_self (Multiplicative.toAdd (β' ⟨a, ha⟩) i)
+      have := Vol2.Ch10.SecC.vec_add_self' (Multiplicative.toAdd (β' ⟨a, ha⟩) i)
       exact congrFun this p
     exact congrArg Subtype.val (β'.injective h1)
   set e : Fin j → Vec := fun i => Multiplicative.toAdd (β' ⟨u, huM⟩) i with he

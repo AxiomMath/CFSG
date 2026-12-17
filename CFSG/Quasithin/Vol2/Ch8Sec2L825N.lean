@@ -28,7 +28,7 @@ theorem code_values_82 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     hC
   obtain ⟨hAel, hAN⟩ := ch82A_facts_82 hV hA7
   have hAel2 := isElemAbelian2_autI hV hAel hAN
-  have hVp : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥(fsuV T I) := G92.isPGroup_two_of_elem hV
   have hA : ch82A (fsuV T I) h = conjSubgroup (fsuV T I) h⁻¹ ⊓
       Subgroup.normalizer (fsuV T I : Set G) := by rw [hA7, conjSub_eq_conjSubgroup_82]
   have hrkA2 : rk ↥(autI hV (ch82A (fsuV T I) h)) ≤ CFSG.Open.pRank 2 (autI hV ⊤) := by
@@ -63,7 +63,7 @@ theorem code_values_82 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
       exact multiplicity_one_right
     omega
   have hlt := card_lt_of_not_ff_82 hyp hV hNM (autI_mono hV le_top) hA1 hAel2
-  rw [card_eq_two_pow_rk hAel2, card_eq_two_pow_of_isPGroup (isPGroup_intMod_82 hV _),
+  rw [B1.card_elemAbelian hAel2, card_eq_two_pow_of_isPGroup (isPGroup_intMod_82 hV _),
     card_intMod_eq hV, ← pow_add] at hlt
   have hlt' := (Nat.pow_lt_pow_iff_right (by norm_num)).mp hlt
   have hadd := rk_add_rkIdx hV (fixV (autI hV (ch82A (fsuV T I) h)))
@@ -108,7 +108,7 @@ theorem cocode_values_82 (h813 : Stmt8_1_3) (hyp : Hyp7_0_2 G T L I)
   rw [inf_inf_eq_82 (M := fsuM T L) hIC.1] at hcl
   have hP := pair_82 hV h28.le_T h28.normal_T hSyl hMIeq hhI hcl
   have hZU := ch82ZI_le_ch82U_82 hP
-  have hVp : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥(fsuV T I) := G92.isPGroup_two_of_elem hV
   have hUp : IsPGroup 2 ↥(ch82U (fsuV T I) h) := hVp.to_le inf_le_left
   have hZp : IsPGroup 2 ↥(ch82ZI (fsuV T I) h) := hVp.to_le inf_le_left
   have hZ3' : rk ↥(ch82ZI (fsuV T I) h) = 3 := by rw [← hAC]; exact hZ3

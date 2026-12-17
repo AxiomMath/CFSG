@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24Tight
+import Certificates.Kernel.LocalQT.Syl.C4137
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -20,7 +22,7 @@ theorem m24TightNoQuad :
   have e' : CQ L ≃* S24 := e
   have hperf : Group.IsPerfect ↥L := hq.1
   have hAut : ∀ φ : S24 ≃* S24, ∃ s : S24, ∀ x, φ x = s * x * s⁻¹ :=
-    autInner_of_card_le m24_center_eq_bot' m24_mulAut_card
+    autInner_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card
   have hEL : E ≤ L := le_of_autInner hW hperf hirr hE hEel e' hAut
   have hL : L ≠ ⊥ := by
     intro h
@@ -94,11 +96,11 @@ theorem m24TightNoQuad :
       (hflip _ h1) (m24Cj m24E1G2) (m24Cj m24E1G3) (adjCert_of_adjData m24_e1_adj.1)
       (adjCert_of_adjData m24_e1_adj.2) ?_
     exact m24_closure_top_of_slp m24E1B _ _ m24E1Slp m24E1Tg.1 m24E1Tg.2 m24_e1_check.2.2.2.2.2.2
-      m24_e1_gen.1 m24_e1_gen.2
+      KD.LQT.C4137.pS1.1 KD.LQT.C4137.pS1.2
   · refine tight_chain_false hW hperf hirr hL e' m24_gen11 hÊL hÊel hÊidx' hWbig m24E2l
       (hflip _ h2) (m24Cj m24E2G2) (m24Cj m24E2G3) (adjCert_of_adjData m24_e2_adj.1)
       (adjCert_of_adjData m24_e2_adj.2) ?_
     exact m24_closure_top_of_slp m24E2B _ _ m24E2Slp m24E2Tg.1 m24E2Tg.2 m24_e2_check.2.2.2.2.2.2
-      m24_e2_gen.1 m24_e2_gen.2
+      KD.LQT.C4137.pS2.1 KD.LQT.C4137.pS2.2
 
 end CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch

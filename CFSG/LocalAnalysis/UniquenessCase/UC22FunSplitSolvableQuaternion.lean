@@ -26,7 +26,7 @@ theorem isPGroup_two_of_quaternion_of_oddCore_eq_bot_of_threePrime
            _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk,
       hQ2, ⟨eS⟩⟩ h3
   have hOp : CFSG.pPrimeCore 2 G = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hO
   have he := CFSG.BenderSuzuki.External.quotientPPrimeCoreEquivSylowOfHasNormalPComplement hcomp S
   exact S.isPGroup.of_equiv

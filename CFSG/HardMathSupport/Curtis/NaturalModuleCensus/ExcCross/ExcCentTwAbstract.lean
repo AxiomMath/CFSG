@@ -5,6 +5,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.HardMathSupport.Curtis.UnitaryLevi
 section Mact
 
 variable {C : Type} [CommGroup C] {r : ℕ}
-
-theorem prod_zpow_sum_ab {ι : Type*} (s : Finset ι) (a : C) (c : ι → ℤ) :
-    ∏ j ∈ s, a ^ c j = a ^ ∑ j ∈ s, c j := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, zpow_add, ih]
 
 @[expose] def mactC (M : Matrix (Fin r) (Fin r) ℤ) (t : Fin r → C) : Fin r → C :=
   fun k => ∏ j, t j ^ M k j
@@ -281,3 +275,44 @@ end Main
 end CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
 
 end
+
+namespace CFSG.StandardType.ExcE6Split
+open CFSG
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+
+public theorem ggKGSf_mactC_subtype_coe {G : Type} [CommGroup G] {r : ℕ} (H : Subgroup G)
+    (M : Matrix (Fin r) (Fin r) ℤ) (a : Fin r → H) :
+    mactC M (fun i => (a i : G)) = fun i => ((mactC M a i : H) : G) := by
+  funext i
+  simp only [mactC]
+  rw [Subgroup.val_finsetProd]
+  exact Finset.prod_congr rfl fun j _ => by rw [Subgroup.coe_zpow]
+
+end CFSG.StandardType.ExcE6Split
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open scoped Matrix
+
+public theorem ggKGW5_mactC_pow {C : Type} [CommGroup C] {r : ℕ}
+    (M : Matrix (Fin r) (Fin r) ℤ) (k : ℕ) (a : Fin r → C) :
+    mactC (M ^ k) a = (mactC M)^[k] a := by
+  induction k generalizing a with
+  | zero => rw [pow_zero, mactC_one, Function.iterate_zero_apply]
+  | succ k ih => rw [pow_succ, mactC_mul, ih, Function.iterate_succ_apply]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open scoped Matrix
+
+public theorem ggKGW5_fix_pow {C : Type} [CommGroup C] {r : ℕ}
+    (M : Matrix (Fin r) (Fin r) ℤ) (k : ℕ) {a : Fin r → C}
+    (ha : mactC M a = a) : mactC (M ^ k) a = a := by
+  rw [ggKGW5_mactC_pow]
+  exact Function.iterate_fixed ha k
+
+end CFSG.StandardType

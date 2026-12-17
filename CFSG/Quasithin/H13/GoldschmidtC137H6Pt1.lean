@@ -43,10 +43,10 @@ theorem pstar_cases (hPpg : IsPGroup 2 ↥(P ⊓ centralizer (V : Set G)))
   rcases F.autI_P_cases hPmax hPne with hP | hP
   · left
     refine ⟨hP, ?_⟩
-    rw [hP, A38c5.pCoreOf_map_of_injective 2 F.ρ F.inj, pCoreOf_H1]
+    rw [hP, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 F.ρ F.inj, pCoreOf_H1]
   · right
     refine ⟨hP, ?_⟩
-    rw [hP, A38c5.pCoreOf_map_of_injective 2 F.ρ F.inj, pCoreOf_H2]
+    rw [hP, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 F.ρ F.inj, pCoreOf_H2]
 
 theorem point_J_cases (hP : autI h.hVe P = H1.map F.ρ)
     (hR : autI h.hVe (pCoreOf 2 P) = R1.map F.ρ)

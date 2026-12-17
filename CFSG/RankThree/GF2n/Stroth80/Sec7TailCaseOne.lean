@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7TailCaseOneBar
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailCaseOneAbstract
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailElemAbelianSq
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveYBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -137,7 +139,7 @@ theorem sec717CaseOne_of_inputs
     intro g
     by_cases hg : g ∈ Subgroup.normalizer (Vy : Set ↥Hb)
     · right
-      have : conjSubgroup g Vy = Vy := conjSubgroup_eq_self_iff.mpr hg
+      have : conjSubgroup g Vy = Vy := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg
       rw [this, inf_idem]
     · left
       rw [eq_bot_iff]
@@ -166,7 +168,7 @@ theorem sec717CaseOne_of_inputs
   obtain ⟨y, hyR, hyQ, hy3, hyC⟩ := hY G M Q Z B hc n t hs Z0 hZ0
   have hyM : y ∈ M := hc.Rt_le_M t hyR
   have hybR : QuotientGroup.mk' (Q.subgroupOf M) ⟨y, hyM⟩ ∈ bar M Q (Rt M (LB M Q B) t) :=
-    (mk_mem_bar_iff_sec4 hQR ⟨y, hyM⟩).mpr hyR
+    (mk_mem_bar_iff hQR ⟨y, hyM⟩).mpr hyR
   have hybH : QuotientGroup.mk' (Q.subgroupOf M) ⟨y, hyM⟩ ∈ Hb := hRH' hybR
   have hyy : ∃ y' ∈ Ry, orderOf y' = 3 ∧ ∀ x ∈ Ny, y' * x = x * y' → x ∈ Vy := by
     refine ⟨⟨_, hybH⟩, Subgroup.mem_subgroupOf.mpr hybR, ?_, ?_⟩
@@ -184,7 +186,7 @@ theorem sec717CaseOne_of_inputs
     · intro x hx hxc
       obtain ⟨x0, hx0⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
       have hx0N : (x0 : G) ∈ hc.CN t :=
-        (mk_mem_bar_iff_sec4 hQN x0).mp (hx0 ▸ Subgroup.mem_subgroupOf.mp hx)
+        (mk_mem_bar_iff hQN x0).mp (hx0 ▸ Subgroup.mem_subgroupOf.mp hx)
       have hcomm : ⁅y, (x0 : G)⁆ ∈ Q := by
         refine mem_Q_of_mk_mul_comm (a := ⟨y, hyM⟩) (b := x0) ?_
         have h1 := congrArg Subtype.val hxc
@@ -193,7 +195,7 @@ theorem sec717CaseOne_of_inputs
         exact h1
       have hx0Z : (x0 : G) ∈ Z0 := hyC _ hx0N hcomm
       exact Subgroup.mem_subgroupOf.mpr
-        (by rw [← hx0]; exact (mk_mem_bar_iff_sec4 hQZ0 x0).mpr hx0Z)
+        (by rw [← hx0]; exact (mk_mem_bar_iff hQZ0 x0).mpr hx0Z)
   obtain ⟨K₁, hKf1, hKfin1, hK1, ⟨e⟩⟩ := caseOne_abstract hCor2 hOut hOutA hRank hBorel hArtin
     hRad hRad2 (Nat.card Z) hq4 hq2 Vy D Ny Ry Ky hO2y hOy hCy
     (fun g hg => by rw [hKy]; exact hg) (fun k hk => by rw [← hKy]; exact hk) hVD

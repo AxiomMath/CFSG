@@ -18,17 +18,9 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PK CFSG.KC.TabWord CFSG.KC.Misc CFSG.CGT.T75JM
 abbrev LetterRd (L : Int → Nat) : Prop :=
   ∀ z, ∀ x < 22, ap (m22L z) x = fd 5 (L z) x ∧ fd 5 (L z) x < 22
 
-theorem sB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem iteL (f : Int → Nat) (c z : Int) (r : Nat) :
-    (if z = c then f c else r) = if z = c then f z else r := by
-  by_cases h : z = c
-  · rw [ite_eq_left h, ite_eq_left h, h]
-  · rw [ite_eq_right h, ite_eq_right h]
-
 theorem withL_eq (L : Int → Nat) (k : (Int → Nat) → Bool) : withL L k = k L := by
   unfold withL
-  simp only [sB_eq]
+  simp only [CFSG.KS.PK.strictB_eq]
   refine congrArg k (funext fun z => ?_)
   simp only [iteL L, ite_self]
 
@@ -104,17 +96,12 @@ theorem ptW_foldr (L : Int → Nat) : ∀ (u : List Int) (x : Nat),
   | [], _ => rfl
   | z :: u, x => by
     have e : ptW L (z :: u) x = strictN (ptW L u x) fun y => fdN 5 (L z) y := rfl
-    rw [e, strictN_eq', ptW_foldr L u x, List.foldr_cons]
+    rw [e, CFSG.KS.PK.strictN_eq, ptW_foldr L u x, List.foldr_cons]
     rfl
 
 theorem ptW_eq (L : Int → Nat) (u : List Int) {x : Nat} (hx : x < 22) :
     ptW L u x = fd 5 (wordK 22 5 idn L u) x := by
   rw [ptW_foldr, fd_wordK (by norm_num) hid L u hx]
-
-theorem eq_of_nodupN {f : Nat → Nat} {n : Nat} (h : nodupN ((List.range n).map f) = true)
-    {a b : Nat} (ha : a < n) (hb : b < n) (e : f a = f b) : a = b := by
-  rw [O62.nodupN_eq, decide_eq_true_iff] at h
-  exact List.inj_on_of_nodup_map h (List.mem_range.2 ha) (List.mem_range.2 hb) e
 
 theorem a6Words_getD {a : Nat} (ha : a < 360) :
     a6Words.getD a [] = a6Words[a]'(by rw [a6Words_length]; exact ha) := by
@@ -151,7 +138,7 @@ theorem n0kOk_parts {L : Int → Nat} (h : n0kOk L = true) :
   refine ⟨hr, fun k hk p hp => ?_, ha, ht⟩
   unfold fixOk at hf
   have := List.all_eq_true.1 hf k (List.mem_range.2 hk)
-  rw [sB_eq] at this
+  rw [CFSG.KS.PK.strictB_eq] at this
   exact Nat.eq_of_beq_eq_true (List.all_eq_true.1 this p hp)
 
 theorem eq_of_idx {g h : NativeSporadic.M22} (e : ∀ x < 22, idx 22 g x = idx 22 h x) : g = h := by

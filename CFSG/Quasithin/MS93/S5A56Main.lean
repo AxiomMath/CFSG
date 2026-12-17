@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S5A56Hat
 public import CFSG.Quasithin.MS93.S33SpS5
 public import CFSG.Quasithin.MS93.S5A56L
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,9 +20,9 @@ theorem s56_of (h51 : S51) : S56 := by
   have := hd.charP
   have hb0 := h.critDist_pos
   have hTst : imSp a T ≤ MSP.stab l := by
-    have := vIm_le_of_le_vPre' h.le hTl
+    have := S5B.vIm_le_of_le_vPre h.le hTl
     rwa [puAmalgam.qv_baseB, vIm_imM h] at this
-  have hJst := vIm_le_of_le_vPre' h.le hJl
+  have hJst := S5B.vIm_le_of_le_vPre h.le hJl
   rw [jOff_baseA h, vIm_imM h] at hJst
   have hJM : jOffM M T L (2 ^ k) ≤ M := iSup₂_le fun E hE => (offSetM_le _ hE).trans h.le
   have hJq : jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) ≤
@@ -76,7 +77,7 @@ theorem s56_of (h51 : S51) : S56 := by
     exact le_top
   ·
     have hZ2 : IsPGroup 2 (ZM (puAmalgam h.le) α') :=
-      (isPGroup_qv _ h.hyp20 (not_isMVtx_baseB _)).to_le (zm_le_qv_baseB h hc hβ)
+      (isPGroup_qv _ h.hyp20 (PU.not_isMVtx_baseB _)).to_le (zm_le_qv_baseB h hc hβ)
     by_cases hhat : ∃ t₁ t₂ t₃, IsHatTriple _ (baseA (puAmalgam h.le)) α' t₁ t₂ t₃ ∧
         t₃ ∉ Subgroup.closure ({t₁, t₂} : Set (puAmalgam h.le).Universal) ⊔ Qv _ α'
     · obtain ⟨t₁, t₂, t₃, ht, hn⟩ := hhat
@@ -97,7 +98,7 @@ theorem s56_of (h51 : S51) : S56 := by
         intro e
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (e ▸ Submodule.mem_span_singleton_self v₂ :
           v₂ ∈ F ∙ v₁)
-        rcases eq_zero_or_eq_one_of_card_two hq c with rfl | rfl
+        rcases eq_zero_or_eq_one_of_card hq c with rfl | rfl
         · exact h₂ (by rw [← hc, zero_smul])
         · exact h₁₂ (by rw [← hc, one_smul])
       have hperp : (F ∙ v₂) ≤ MSP.perp (F ∙ v₁) :=

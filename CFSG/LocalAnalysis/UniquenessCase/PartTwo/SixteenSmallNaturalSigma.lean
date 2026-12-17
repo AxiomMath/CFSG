@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonBase
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKAbsIrr
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Rank
 import CFSG.RankThree.PartTwo.KFacts.KS166J2A5Alt5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -36,16 +37,16 @@ theorem s168e3_sig_prime_dvd_of_listTwo_of_s15_le_three
   let κ := s15T7Kappa V₀ V₁ V hV (s15_Infra_le_v1Sub D.M V₀ V hV L)
   have hthree : 3 ∣ Nat.card ↥B := by
     rcases hL2 with hL3 | hA5
-    · rw [CFSG.SeitzReduction.LinearPilot.card_of_lieModel_PSL_three_two hL3]
+    · rw [Blueprint.LieModel.card_psl_three_two hL3]
       norm_num
-    · rw [CFSG.RankThree.PartTwo.KFacts.KS166.card_of_alt5 hA5.some]
+    · rw [card_of_alt5 hA5.some]
       norm_num
   have hAut : Nat.card (MulAut ↥B) = 2 * Nat.card ↥B := by
     rcases hL2 with hL3 | hA5
     · rw [CFSG.SeitzReduction.LinearPilot.card_mulAut_of_lieModel_PSL_three_two hL3,
-        CFSG.SeitzReduction.LinearPilot.card_of_lieModel_PSL_three_two hL3]
+        Blueprint.LieModel.card_psl_three_two hL3]
     · rw [CFSG.RankThree.PartTwo.KFacts.KS166.card_mulAut_of_alt5 hA5.some,
-        CFSG.RankThree.PartTwo.KFacts.KS166.card_of_alt5 hA5.some]
+        card_of_alt5 hA5.some]
   intro p hpSig
   by_contra hpB
   obtain ⟨hp, hp2⟩ := D.sig_prime p hpSig
@@ -66,7 +67,7 @@ theorem s168e3_sig_prime_dvd_of_listTwo_of_s15_le_three
     s16e_two_kappa_equiv D c.std.h1217 c.setting.hyp151 hV
   have hm₁ : ∀ (m : G), m ∈ D.M → m ∈ stabTil V₁ V := fun m hm =>
     le_stabTil c.setting.hyp151.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub c.setting.hyp151.hyp125 hV) hm
+      (s15_LP_le_normalizer_v1Sub c.setting.hyp151.hyp125 hV) hm
   let am : (m : G) → m ∈ D.M → ↥A := fun m hm =>
     ⟨actTil V₀ V hV ⟨m, c.m_le_stabTil hm⟩,
       actTil_mem_barSub V₀ V hV hm (c.m_le_stabTil hm)⟩
@@ -182,7 +183,7 @@ theorem s168e3_sig_prime_dvd_of_listTwo_of_s15_le_three
       have hstabU : (ρ (bA g) : MulAut S) ∈ stabSub U := by
         rw [s15_Three_commSub_top_lStar c.setting.hyp151 hV] at hstabComm
         simpa [U] using hstabComm
-      exact rAbsIrr153_holds S (s15_Infra_vtil_sq_eq_one V₁ V hV) ↥B B' U hperf
+      exact rAbsIrr153_holds S (s15_LP_vtil_sq_eq_one V₁ V hV) ↥B B' U hperf
         (ρ (bA g) : MulAut S) hstabU hcommStar u hu
     have hfixMoved : ∀ g : A, ∀ z ∈ U.map (ρ g : MulAut S).toMonoidHom,
         (ρ kA : MulAut S) z = z := by

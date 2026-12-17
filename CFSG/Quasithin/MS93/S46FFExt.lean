@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S46FFSD
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -42,17 +44,6 @@ theorem fix_of_two_step {X : Type*} [Group X] (σ : X →* MulAut V) {L : Subgro
   have h3 : D ⟨l, hl⟩ = 1 := MonoidHom.mem_ker.mp (hker ▸ Subgroup.mem_top _)
   have h4 := congrArg Subtype.val (DFunLike.congr_fun h3 ⟨v, hv⟩)
   exact mul_inv_eq_one.mp h4
-
-theorem exists_lift {X Γ H : Type*} [Group X] [Group Γ] [Group H] (π : X →* Γ)
-    (hπ : Function.Surjective π) (τ : X →* H) (hτ : ∀ x, π x = 1 → τ x = 1) :
-    ∃ ρ : Γ →* H, ∀ x, ρ (π x) = τ x := by
-  refine ⟨(QuotientGroup.lift π.ker τ fun x hx =>
-    MonoidHom.mem_ker.mpr (hτ x (MonoidHom.mem_ker.mp hx))).comp
-    (QuotientGroup.quotientKerEquivOfSurjective π hπ).symm.toMonoidHom, fun x => ?_⟩
-  have : (QuotientGroup.quotientKerEquivOfSurjective π hπ).symm (π x) = (x : X ⧸ π.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, this, QuotientGroup.lift_mk]
 
 end Aux
 
@@ -136,10 +127,10 @@ theorem card_lt_of_nontrivial (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (
     rw [eq_bot_iff]
     rintro b ⟨hb, hbk⟩
     have hc := ker_le_center ρ hnt hbk
-    exact eq_one_of_pow_three (pow_three_eq_one_of_mem_center hc) (e := 1)
+    exact eq_one_of_pow_three_of_pow_two_pow627 (ML3.pow_three_eq_one_of_mem_center hc) (k := 1)
       (by simpa using hB2 b hb)
   have hcardB : Nat.card (B.map ρ) = Nat.card B := by
-    have h := B1More.card_map_mul_card_inf_ker B ρ
+    have h := S143.card_map_mul_card_inf_ker_of_hom B ρ
     rwa [hinjB, Subgroup.card_bot, mul_one] at h
   have hB'K : B.map ρ ≤ ρ.range := Subgroup.map_le_range ρ B
   have hB'e : IsElemAbelian2 (B.map ρ) := by
@@ -180,8 +171,8 @@ theorem card_lt_of_nontrivial (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (
       _ = Nat.card (B.map ρ) * Nat.card (fixV (B.map ρ)) := by rw [hcardB]
   have hffS := sec_ff ρ hXinv hM₀inv hM₀X hB'K hB'1 hB'e hcard hfaith
   obtain ⟨F', iF', fF', hFF', σ, θ, hθ⟩ := exists_natCoord (secRho ρ hXinv hM₀inv) h14 hSQ hsq
-    hF' (sec_sq hW2) hirrS hntS hffS
-  have : CharP F' 2 := FFC.charP_two_of_card_pow (hFF'.trans hF')
+    hF' (Vol2.Ch10.SecB.B48.sq_eq_one hW2) hirrS hntS hffS
+  have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hFF'.trans hF')
   have hBX : B.map ρ ≤ stabSub X := hB'K.trans (range_le_stabSub ρ hXinv)
   have hBM : B.map ρ ≤ stabSub M₀ := hB'K.trans (range_le_stabSub ρ hM₀inv)
   have hcBb : Nat.card (autSec (B.map ρ) X M₀) = Nat.card (B.map ρ) := by
@@ -305,7 +296,7 @@ theorem sd_ext_aux (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
       ∀ l ∈ L, ∀ w ∈ W, σ l w * w⁻¹ ∈ U := by
     intro W U hW hU hUW h1 hrad hlt
     have h2 : ∀ w ∈ W, ∀ u ∈ U, ω w u = 1 := fun w hw u hu => hωskew _ _ (h1 u hu w hw)
-    have key := IH _ hlt (Sec W U) rfl (sec_sq hS2) (secRho σ hW hU) (secForm ω h1 h2)
+    have key := IH _ hlt (Sec W U) rfl (Vol2.Ch10.SecB.B48.sq_eq_one hS2) (secRho σ hW hU) (secForm ω h1 h2)
       (fun s => by
         obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective s
         rw [secForm_mk]
@@ -324,7 +315,7 @@ theorem sd_ext_aux (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     simpa using this
   by_cases hQ : ∀ x, π x = 1 → σ x = 1
   ·
-    obtain ⟨ρ, hρ⟩ := exists_lift π hπ σ hQ
+    obtain ⟨ρ, hρ⟩ := exists_rep_of_ker_le π hπ σ hQ
     have hρinv : ∀ g s t, ω (ρ g s) (ρ g t) = ω s t := by
       intro g s t
       obtain ⟨x, rfl⟩ := hπ g
@@ -335,14 +326,14 @@ theorem sd_ext_aux (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
         rw [eq_bot_iff]
         rintro b ⟨hb, hbk⟩
         have hc := ker_le_center ρ hρt hbk
-        exact eq_one_of_pow_three (pow_three_eq_one_of_mem_center hc) (e := 1)
+        exact eq_one_of_pow_three_of_pow_two_pow627 (ML3.pow_three_eq_one_of_mem_center hc) (k := 1)
           (by simpa using hB2 b hb)
       have hAσ : A.map σ = B.map ρ := by
         rw [hBdef, Subgroup.map_map]
         congr 1
         exact (MonoidHom.ext fun x => hρ x).symm
       have hcard : Nat.card (B.map ρ) = Nat.card B := by
-        have h := B1More.card_map_mul_card_inf_ker B ρ
+        have h := S143.card_map_mul_card_inf_ker_of_hom B ρ
         rwa [hbotB, Subgroup.card_bot, mul_one] at h
       have hffρ : IsFFModule ρ.range := by
         refine ⟨B.map ρ, Subgroup.map_le_range ρ B, ?_, ⟨?_, ?_⟩, ?_⟩
@@ -456,7 +447,7 @@ theorem sd_ext_aux (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
       rw [secRho_mk, MulAut.one_apply]
       congr 1
       exact Subtype.ext (w.2.1 (σ x) ⟨x, hx, rfl⟩)
-    obtain ⟨ρ₁, hρ₁⟩ := exists_lift π hπ _ hQ₁
+    obtain ⟨ρ₁, hρ₁⟩ := exists_rep_of_ker_le π hπ _ hQ₁
     have hρ₁nt : ∃ g s, ρ₁ g s ≠ s := by
       refine ⟨π x₁, QuotientGroup.mk ⟨w₁, hw₁⟩, ?_⟩
       rw [hρ₁, secRho_mk]
@@ -464,7 +455,7 @@ theorem sd_ext_aux (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
       rw [mk_eq_mk_iff, Subgroup.mem_subgroupOf] at h
       apply hne
       simpa [mul_inv_eq_one] using h
-    have hNB := card_lt_of_nontrivial h14 hSQ hsq hF (sec_sq hS2) ρ₁ hρ₁nt hB1 hB2 hBc
+    have hNB := card_lt_of_nontrivial h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hS2) ρ₁ hρ₁nt hB1 hB2 hBc
     have hBρ : B.map ρ₁ = autSec (A.map σ) W₁ ⊥ := by
       rw [hBdef, Subgroup.map_map, ← map_secRho σ hW₁inv hbot]
       congr 1

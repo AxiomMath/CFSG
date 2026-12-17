@@ -85,7 +85,7 @@ theorem le_stabCenter_of_gen (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
       stabCenter _ (baseA (puAmalgam h.le)) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   obtain ⟨hl2, hlc⟩ := isPGroup_qLine hd hl
   obtain ⟨E, hEle, hE2, hEim⟩ := exists_isPGroup_vIm_eq h hd hl2
   have hEst : E ≤ stab _ (baseA (puAmalgam h.le)) := hEle.trans (S5.vPre_le_stab h _)
@@ -120,7 +120,7 @@ theorem vPre_le_normalizer_vPre (hTM : T ≤ M) {Y Y' : Subgroup ↥(StatedSp 2 
     (hY : Y' ≤ Subgroup.normalizer (Y : Set ↥(StatedSp 2 F))) :
     S5.vPre hTM a Y' ≤
       Subgroup.normalizer (S5.vPre hTM a Y : Set (puAmalgam hTM).Universal) := by
-  refine le_normalizer_of_map_conj_le fun y hy => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun y hy => ?_
   obtain ⟨m, hm, rfl⟩ := hy
   rintro _ ⟨_, ⟨n, hn, rfl⟩, rfl⟩
   refine ⟨m * n * m⁻¹, ?_, ?_⟩
@@ -151,7 +151,7 @@ theorem zm_inf_zm_smul_le (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)}
       Subgroup.centralizer (S5.rconj y⁻¹ K : Set (puAmalgam h.le).Universal) := by
   have h1 := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) hZ
   rw [Subgroup.map_inf _ _ _ (MulAut.conj y).injective, ← zm_smul, ← zm_smul, (mem_stab _).1 hy,
-    ← PU.centralizer_map_mulEquiv] at h1
+    ← centralizer_map_mulEquiv_toMonoidHom] at h1
   rw [S5B.rconj_eq_map, inv_inv]
   exact h1
 
@@ -252,7 +252,7 @@ theorem le_stabCenter_of_sup_eq (h : PUHyp M T L) {g : (puAmalgam h.le).Universa
       stabCenter _ (baseA (puAmalgam h.le)) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   rintro z ⟨⟨hzZ, hzC⟩, hzCg⟩
   have hzst : z ∈ stab _ (baseA (puAmalgam h.le)) :=
     (zm_le_qv_self _ hα hb0).trans (qv_le_stab _ _) hzZ

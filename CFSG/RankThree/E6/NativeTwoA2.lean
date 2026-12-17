@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.E6.NativeA3SL4
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public noncomputable section
 
@@ -557,7 +558,7 @@ theorem mem_Q₂_inf_torusGroup {g : ModGL Tag.E6 K} :
 theorem pairing_support13_support56 : ∀ i j : Fin 6, (i = 0 ∨ i = 2) → (j = 4 ∨ j = 5) →
     (Pi.single (e6Index i) 1 : Fin Tag.E6.rank → ℤ) ⬝ᵥ
       (Tag.E6.symmetrizedCartan *ᵥ (Pi.single (e6Index j) 1 : Fin Tag.E6.rank → ℤ)) = 0 := by
-  rw [symmetrizedCartan_E6]
+  rw [ClassicalInvolution.Q3.e6_symmetrizedCartan]
   decide +kernel
 
 theorem commute_pinnedX_E6 {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α)
@@ -640,7 +641,7 @@ theorem e6TorusPair_apply_rootVec_single (i j k : Fin Tag.E6.rank) (a b : Kˣ) :
 
 theorem rootVec_single_ne_zero (k : Fin Tag.E6.rank) :
     rootVec Tag.E6 K (Pi.single k 1 : Fin Tag.E6.rank → ℤ) ≠ 0 := by
-  rw [C2E6Std.rootVec_eq_single (isRoot_single Tag.E6 k)]
+  rw [Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_single Tag.E6 k)]
   exact Finsupp.single_ne_zero.2 one_ne_zero
 
 theorem eq_one_of_mem_torusGroup_of_fix_single {g : ModGL Tag.E6 K}
@@ -879,25 +880,6 @@ theorem exists_center_Q₂ {l : K} (hl : l ^ 3 = 1) :
   change (a2Rep₂ K h : Matrix (Fin 3) (Fin 3) K) * scalar (Fin 3) l =
     scalar (Fin 3) l * (a2Rep₂ K h : Matrix (Fin 3) (Fin 3) K)
   exact (Matrix.scalar_commute l (fun r => Commute.all l r) _).eq.symm
-
-theorem diagonal_conj_one_add_single {d d' : Fin 3 → K} (hd : ∀ k, d k * d' k = 1)
-    (p q : Fin 3) (c : K) :
-    diagonal d * (1 + single p q c) * diagonal d' = 1 + single p q (d p * c * d' q) := by
-  ext a b
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-  simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
-  by_cases hab : a = b
-  · subst hab
-    by_cases h : p = a ∧ q = a
-    · obtain ⟨hp, hq⟩ := h
-      simp only [hp, hq, and_self, ite_true]
-      linear_combination hd a
-    · simp only [ite_true, h, ite_false, add_zero, mul_one]
-      exact hd a
-  · by_cases h : p = a ∧ q = b
-    · obtain ⟨hp, hq⟩ := h
-      simp only [hp, hq, hab, and_self, ite_true, ite_false, zero_add]
-    · simp only [hab, h, ite_false, add_zero, mul_zero, zero_mul]
 
 theorem conj_formula {Q : Subgroup (ModGL Tag.E6 K)} {S : Set (ModGL Tag.E6 K)}
     (hQ : Q = Subgroup.closure S) (M : ModGL Tag.E6 K → Matrix (Fin 3) (Fin 3) K)

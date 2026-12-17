@@ -13,7 +13,7 @@ namespace CFSG.CGT.PushingUpLit.SolKNA
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.ComponentClassification.AschbacherTheorem3 (rightConjugate_le_rightConjugate
   exists_rightConjugate_eq_of_isSylowOf)
-open CFSG.ComponentClassification.AS76b (oUpperTwoPrime oUpperTwoPrime_le mem_oUpperTwoPrime
+open CFSG.ComponentClassification.AS76b (oUpperTwoPrime mem_oUpperTwoPrime
   normalizer_le_normalizer_oUpperTwoPrime)
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.Assembly (pCoreOf)
@@ -23,19 +23,6 @@ open CFSG.ComponentClassification.AschbacherKnownGroup CFSG.Assembly.LowTwoRank
 section Perfect
 
 variable {G : Type} [Group G] {K : Subgroup G}
-
-omit [Group G] in
-theorem le_oUpperTwoPrime_of_isPGroup {G : Type} [Group G] {K P : Subgroup G} (hPK : P ≤ K)
-    (hP : IsPGroup 2 P) : P ≤ oUpperTwoPrime K := fun x hx => by
-  obtain ⟨m, hm⟩ := hP ⟨x, hx⟩
-  exact mem_oUpperTwoPrime (hPK hx) (n := m) (by simpa using congrArg Subtype.val hm)
-
-theorem oUpperTwoPrime_oUpperTwoPrime (K : Subgroup G) :
-    oUpperTwoPrime (oUpperTwoPrime K) = oUpperTwoPrime K := by
-  refine le_antisymm (oUpperTwoPrime_le _) ?_
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro x ⟨hx, k, hk⟩
-  exact mem_oUpperTwoPrime (mem_oUpperTwoPrime hx hk) hk
 
 end Perfect
 
@@ -51,7 +38,7 @@ theorem isSylowOf_oUpperTwoPrime (R : Sylow 2 K) :
     IsSylowOf 2 (sylowImg R) (oUpperTwoPrime K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact CFSG.ABGLocalTools.IsSylowOf.of_le (⟨R, rfl⟩ : IsSylowOf 2 (sylowImg R) K)
-    (sylowImg_le_oUpperTwoPrime R) (oUpperTwoPrime_le K)
+    (sylowImg_le_oUpperTwoPrime R) (ComponentClassification.AS81.oUpper_le' K)
 
 theorem even_card_oUpperTwoPrime (S : STSetting G K) : Even (Nat.card (oUpperTwoPrime K)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -65,7 +52,7 @@ theorem even_card_oUpperTwoPrime (S : STSetting G K) : Even (Nat.card (oUpperTwo
 theorem normalizer_oUpperTwoPrime_eq (S : STSetting G K) :
     Subgroup.normalizer (oUpperTwoPrime K : Set G) = Subgroup.normalizer (K : Set G) :=
   le_antisymm (CFSG.ComponentClassification.Asc76.Sec5.normalizer_le_normalizer_of_tightlyEmbedded
-    S.tight (oUpperTwoPrime_le K) (even_card_oUpperTwoPrime S))
+    S.tight (ComponentClassification.AS81.oUpper_le' K) (even_card_oUpperTwoPrime S))
     (normalizer_le_normalizer_oUpperTwoPrime K)
 
 theorem stSetting_oUpperTwoPrime (S : STSetting G K) : STSetting G (oUpperTwoPrime K) := by
@@ -73,7 +60,7 @@ theorem stSetting_oUpperTwoPrime (S : STSetting G K) : STSetting G (oUpperTwoPri
   refine ⟨S.simple, S.nonab, ⟨even_card_oUpperTwoPrime S, fun g hg => ?_⟩, ?_, ?_⟩
   · rw [hN] at hg
     have hle : oUpperTwoPrime K ⊓ rightConjugate (oUpperTwoPrime K) g ≤ K ⊓ rightConjugate K g :=
-      inf_le_inf (oUpperTwoPrime_le K) (rightConjugate_le_rightConjugate (oUpperTwoPrime_le K) g)
+      inf_le_inf (ComponentClassification.AS81.oUpper_le' K) (rightConjugate_le_rightConjugate (ComponentClassification.AS81.oUpper_le' K) g)
     exact (S.tight.2 g hg).of_dvd_nat (Subgroup.card_dvd_of_le hle)
   · rw [hN]
     exact S.max

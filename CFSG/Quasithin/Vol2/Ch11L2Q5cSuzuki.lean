@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11L2Q5cUnitary
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cF4FF
 public import CFSG.Quasithin.H13.ExcludedOrders
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cSzFF
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -66,7 +68,7 @@ theorem l2Suzuki_of
   have hQ : CFSG.Open.IsQuasisimple (↥Kp ⧸ CFSG.pCore 2 ↥Kp) :=
     ⟨hfsu.quasisimple.1.commutator_eq_top, hfsu.quasisimple.2.1⟩
   have hVN := sup_le_normalizer_fsuV hfsu hTKp
-  rcases overgroup_iso_or_c3_of_not_three hM hk2 hY (not_three_dvd_card_isSz hSz)
+  rcases overgroup_iso_or_c3_of_not_three hM hk2 hY (A6.SzCase.not_three_dvd_of_isSz hSz)
       (lt_card_isSz hSz) hKl hKpl hKKp hS.quasisimple ψ hψs h312 with he | hc3
   ·
     obtain ⟨e⟩ := he

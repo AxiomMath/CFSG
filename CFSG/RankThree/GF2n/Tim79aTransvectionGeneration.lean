@@ -17,7 +17,7 @@ theorem le_of_commuting_conjSub (hΔ : IsRootClass Δ) {A L : Subgroup H}
     (hg : g ∈ L) {C : Subgroup H} (hC : C ∈ Δ) (hc : Commuting (conjSub A g) C) : C ≤ L := by
   have h1 : Commuting A (conjSub C g⁻¹) := by
     have := hc.conjSub g⁻¹
-    rwa [Aux.conjSub_conjSub_inv] at this
+    rwa [PartOne.SEITZ3.conjSub_conjSub_inv'] at this
   have h2 : conjSub C g⁻¹ ≤ L := by
     refine le_trans ?_ hSL
     refine le_iSup₂_of_le (conjSub C g⁻¹) (hΔ.conjSub_mem hC g⁻¹) ?_
@@ -47,7 +47,7 @@ theorem iSup_sup_zpowers_eq_top_of_meetsLines (hΔ : TransvectionHyp H Δ) (hlin
   obtain ⟨Y, hY, hYA, hcAY⟩ : ∃ Y ∈ Δ, Y ≠ A ∧ Commuting A Y := by
     obtain ⟨A₁, hA₁, B₁, hB₁, hne, hc⟩ := hΔ.rank
     obtain ⟨x, rfl⟩ := hR.exists_conjSub_eq hA₁ hA
-    exact ⟨conjSub B₁ x, hR.conjSub_mem hB₁ x, fun h => hne (conjSub_injective x h).symm,
+    exact ⟨conjSub B₁ x, hR.conjSub_mem hB₁ x, fun h => hne (CaseH.conjSub_injective x h).symm,
       hc.conjSub x⟩
   obtain ⟨Z, hZ, hBZ⟩ := hlines A hA Y hY hYA.symm hcAY B hB
   have hBA : ¬ Commuting B A := fun h => hAB.not_commuting (hR.ne_bot A hA) h.symm

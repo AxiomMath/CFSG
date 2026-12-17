@@ -20,27 +20,12 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 attribute [local irreducible] nbr volt nbrC vtab vtabs aPts wPts trips aIdx vIdx cells p1 cellReps
   shift deck
 
-theorem cover_base_check : coverBaseOK = true :=
-  Certificates.certificate15113.1
-
-theorem cover_lift_check : coverLiftOK = true :=
-  Certificates.certificate15113.2.1
-
-theorem cover_deck_check : coverDeckOK = true :=
-  Certificates.certificate15113.2.2.1
-
-theorem cover_elim_check : CoverElim :=
-  Certificates.certificate15113.2.2.2.1
-
-theorem cover_loc_check : coverLocOK = true :=
-  Certificates.certificate15113.2.2.2.2
-
 theorem base_parts {x : ℕ} (hx : x < 2835) :
     (nbr[x]!).size = 36 ∧ ∀ k < 36, (nbr[x]!)[k]! < 2997 ∧ (nbr[x]!)[k]! ≠ x ∧
       (∀ k' < k, (nbr[x]!)[k']! ≠ (nbr[x]!)[k]!) ∧
       ((nbr[x]!)[k]! < 2835 → ∃ k' < 36, (nbr[(nbr[x]!)[k]!]!)[k']! = x ∧
         (volt[36 * x + k]! + volt[36 * (nbr[x]!)[k]! + k']!) % 3 = 0) := by
-  have h : baseOf nbr volt = true := cover_base_check
+  have h : baseOf nbr volt = true := CertificateChecks.KernelSpor.L2CG.base_true
   unfold baseOf at h
   have h1 := allLt_spec h hx
   simp only [Bool.and_eq_true, beq_iff_eq] at h1
@@ -55,9 +40,6 @@ theorem base_parts {x : ℕ} (hx : x < 2835) :
   · rcases hback with hge | ⟨k', hk', e1, e2⟩
     · omega
     · exact ⟨k', hk', e1, e2⟩
-
-theorem nbr_size {x : ℕ} (hx : x < 2835) : (nbr[x]!).size = 36 :=
-  (base_parts hx).1
 
 theorem nbr_lt {x : ℕ} (hx : x < 2835) {k : ℕ} (hk : k < 36) :
     (nbr[x]!)[k]! < 2997 :=
@@ -84,11 +66,11 @@ theorem adj_iff_of_lt {x y : Fin 2997} (hx : x.1 < 2835) :
   constructor
   · rintro ⟨-, h | h⟩
     · obtain ⟨k, hk, e⟩ := occB_iff.1 h
-      rw [nbr_size hx] at hk
+      rw [CertificateChecks.KernelSpor.L2G.nbr_size hx] at hk
       exact ⟨k, hk, e⟩
     · by_cases hy : y.1 < 2835
       · obtain ⟨k, hk, e⟩ := occB_iff.1 h
-        rw [nbr_size hy] at hk
+        rw [CertificateChecks.KernelSpor.L2G.nbr_size hy] at hk
         obtain ⟨k', hk', e', -⟩ := nbr_back hy hk (by rw [e]; exact hx)
         rw [e] at e'
         exact ⟨k', hk', e'⟩
@@ -96,7 +78,7 @@ theorem adj_iff_of_lt {x y : Fin 2997} (hx : x.1 < 2835) :
         exact absurd h (by simp)
   · rintro ⟨k, hk, e⟩
     refine ⟨fun h => nbr_ne hx hk (by rw [e, h]), Or.inl (occB_iff.2 ⟨k, ?_, e⟩)⟩
-    rw [nbr_size hx]
+    rw [CertificateChecks.KernelSpor.L2G.nbr_size hx]
     exact hk
 
 theorem nbrC_lt {u : ℕ} (hu : u < 8991) (hx : u % 2997 < 2835)
@@ -191,7 +173,7 @@ theorem coverDeckOK_parts :
       true ∧
     eqA 8991 (powA 8991 (compA 8991 (liftArr 0) (compA 8991 (liftArr 0) (liftArr 1))) 8)
       deckArr = true := by
-  have h := cover_deck_check
+  have h := CertificateChecks.KernelSpor.L2CG.deck_true
   simp only [coverDeckOK, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -200,13 +182,13 @@ theorem adj_deck {a b : Fin 8991} (h : Γc.Adj a b) :
   presAdj_spec rep_deck coverDeckOK_parts.1 h
 
 theorem preconnected_Γc : Γc.Preconnected := by
-  obtain ⟨_, _, _, _, _, h⟩ := cover_elim_check
+  obtain ⟨_, _, _, _, _, h⟩ := CertificateChecks.KernelSpor.L2CG.elim_true
   exact CFSG.KC.RankElim.preconnected_of_ok h
 
 theorem coverLiftOK_parts {s : ℕ} (hs : s < 2) :
     isInvA 8991 (liftArr s) (invCand 8991 (liftArr s)) = true ∧
       presAdj nbrC (liftArr s) = true := by
-  have h := allLt_spec cover_lift_check hs
+  have h := allLt_spec CertificateChecks.KernelSpor.L2CG.lift_true hs
   simpa only [Bool.and_eq_true] using h
 
 theorem rep_liftP {s : ℕ} (hs : s < 2) :
@@ -340,7 +322,7 @@ theorem coverLocOK_parts :
     adjB nbrC p1c (cellc 0) = true ∧ adjB nbrC p1c (cellc 2) = true ∧
     adjB nbrC p1c (cellc 1) = false ∧ adjB nbrC p1c (cellc 3) = false ∧
     adjB nbrC p1c (cellc' 0) = true ∧ adjB nbrC p1c (cellc' 2) = true := by
-  have h := cover_loc_check
+  have h := CertificateChecks.KernelSpor.L2CG.loc_true
   simp only [coverLocOK, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   refine ⟨h1, h2, fun k hk => ?_, h4, h5, h6, h7, h8, h9⟩
@@ -361,8 +343,6 @@ theorem liftAt0_spec {y : ℕ} (hy : listedAt0 y = true) :
 
 @[expose] def qt : Fin 8991 :=
   ⟨qc, (liftAt0_spec coverLocOK_parts.2.1).1⟩
-
-private theorem pr_val (u : Fin 8991) : (pr u).val = u.val % 2997 := rfl
 
 private theorem pt1_val : pt1.val = liftAt0 p1 := rfl
 

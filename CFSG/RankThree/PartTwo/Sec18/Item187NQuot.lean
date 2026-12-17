@@ -27,13 +27,9 @@ abbrev NSolY (X : Subgroup G) : Type := ↥X ⧸ CFSG.pCore 2 ↥X
 def nsolMk (X : Subgroup G) : ↥X →* NSolY X := QuotientGroup.mk' (CFSG.pCore 2 ↥X)
 
 omit [Finite G] in
-theorem pCoreOf_eq_map_pCore (X : Subgroup G) :
-    CFSG.Open.pCoreOf 2 X = (CFSG.pCore 2 ↥X).map X.subtype := rfl
-
-omit [Finite G] in
 theorem nsolMk_eq_one_iff {X : Subgroup G} (x : ↥X) :
     nsolMk X x = 1 ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 X := by
-  rw [nsolMk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, pCoreOf_eq_map_pCore]
+  rw [nsolMk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Quasithin.C2A3Orbits.pCoreOf_eq_map_pCore]
   constructor
   · intro h
     exact ⟨x, h, rfl⟩
@@ -357,31 +353,6 @@ end Quot
 section Misc
 
 variable {G : Type} [Group G]
-
-theorem centralizer_singleton_le_normalizer_zpowers (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  intro g hg
-  have hgc : Commute g c := (Subgroup.mem_centralizer_iff.mp hg c rfl).symm
-  have e : ∀ k : ℤ, g * c ^ k * g⁻¹ = c ^ k := fun k => by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Commute.zpow_right hgc k).eq
-  have e' : ∀ k : ℤ, g⁻¹ * c ^ k * g = c ^ k := fun k => by
-    rw [(Commute.zpow_right hgc.inv_left k).eq, mul_assoc, inv_mul_cancel, mul_one]
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [e k]
-    exact hh
-  · intro hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have : h = c ^ k := by
-      calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-        _ = g⁻¹ * c ^ k * g := by rw [hk]
-        _ = c ^ k := e' k
-    rw [this]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers c) k
 
 end Misc
 

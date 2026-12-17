@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofDefs
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,11 +53,11 @@ theorem centralizer_le_normalizer_L (h : Sec17Std G A c L Y₀) :
   intro v hv
   have hD := h.toSec13Data
   obtain ⟨htypes, huniq⟩ := h.chosen136.2 c hD.zpowers_mem_omegaA L hD.mem_lA
-  have hLv := Sec6.map_conj_mem_thetaComponentsAt hv hD.mem_thetaComponentsAt
+  have hLv := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hv hD.mem_thetaComponentsAt
   have h3Lv : 3 ∣ Nat.card (L.map (MulAut.conj v).toMonoidHom) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj v).injective]
     exact three_dvd_card_of_types148 htypes
-  exact Proof171Steps.mem_normalizer_of_map_conj_eq'' (huniq _ hLv h3Lv)
+  exact mem_normalizer_of_map_conj_eq' (huniq _ hLv h3Lv)
 
 theorem le_iSup_of_le_sup_pCoreOf (h : Sec17Std G A c L Y₀)
     (hcov : Y₀ ≤ (⨆ (w : G) (_ : w ∈ Subgroup.normalizer (A : Set G)),
@@ -92,7 +94,7 @@ theorem le_iSup_of_le_sup_pCoreOf (h : Sec17Std G A c L Y₀)
     exact (Subgroup.mem_normalizer_iff.mp hw c).mp hD.mem_A
   have hB3 : IsPGroup 3 B := (HeadProof.isE27_of_std h).isPGroup.to_le hBA
   have hBV : B ≤ Subgroup.normalizer (V : Set G) := hBA.trans (hAW.trans hWV)
-  have hV3 : ¬ 3 ∣ Nat.card V := Proof171.not_three_dvd_of_isPGroup_two hV2
+  have hV3 : ¬ 3 ∣ Nat.card V := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hV2
   have hfac :=
     CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization
       3 Nat.prime_three B V hB3 hV3 hBV
@@ -102,7 +104,7 @@ theorem le_iSup_of_le_sup_pCoreOf (h : Sec17Std G A c L Y₀)
     refine hKX w hw (Subgroup.map_mono (le_sup_right : ⁅V, Subgroup.zpowers c⁆ ≤ K) ?_)
     have hmap : ⁅V, Subgroup.zpowers c⁆.map (MulAut.conj w).toMonoidHom =
         ⁅V, Subgroup.zpowers (w * c * w⁻¹)⁆ := by
-      rw [Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer (hWV hw),
+      rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hWV hw),
         MonoidHom.map_zpowers]
       rfl
     rw [hmap]
@@ -128,9 +130,9 @@ theorem le_iSup_of_le_sup_pCoreOf (h : Sec17Std G A c L Y₀)
           _ = w⁻¹ * ((w * c * w⁻¹) * u) * w := by rw [hcomm]
           _ = c * u' := by rw [hu']; group
       have hu'K : u' ∈ Subgroup.normalizer (K : Set G) := by
-        refine Proof171Steps.mem_normalizer_of_map_conj_eq'' ?_
-        rw [hK, Subgroup.map_sup, Late.map_conj_eq_of_mem_normalizer (hCL hu'c),
-          Late.map_conj_eq_of_mem_normalizer
+        refine mem_normalizer_of_map_conj_eq' ?_
+        rw [hK, Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hCL hu'c),
+          LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
             (Subgroup.normalizer_commutator_ge_left V (Subgroup.zpowers c) hu'V)]
       calc (K.map (MulAut.conj w).toMonoidHom).map (MulAut.conj u).toMonoidHom
           = K.map (MulAut.conj (u * w)).toMonoidHom := Late.map_conj_map_conj K u w
@@ -138,7 +140,7 @@ theorem le_iSup_of_le_sup_pCoreOf (h : Sec17Std G A c L Y₀)
         _ = (K.map (MulAut.conj u').toMonoidHom).map (MulAut.conj w).toMonoidHom :=
           (Late.map_conj_map_conj K w u').symm
         _ = K.map (MulAut.conj w).toMonoidHom := by
-          rw [Late.map_conj_eq_of_mem_normalizer hu'K]
+          rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hu'K]
         _ ≤ X := hKX w hw
     exact Subgroup.mem_normalizer_fintype fun n hn => hle ⟨n, hn, rfl⟩
   have hX0 : (⨆ (w : G) (_ : w ∈ W), L.map (MulAut.conj w).toMonoidHom) ≤ X :=

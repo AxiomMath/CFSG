@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item222ProofBarLift
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.Sporadic.J2
 public import CFSG.RankThree.PartTwo.Sec21.Item222ProofKZero
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -104,7 +105,7 @@ theorem item222_of_bar
   ·
     have := isSimpleGroup_projSU (m := 4) (n := n) le_rfl (by omega)
     have : IsSimpleGroup L := eL.isSimpleGroup
-    have hcL := not_mem_of_isSimpleGroup (exists_not_commute_of_isPerfect hLp) hc1 hLC
+    have hcL := not_mem_of_isSimpleGroup (exists_ne_comm_of_isPerfect hLp) hc1 hLC
     obtain ⟨eS⟩ := star_four h211 hpair h81 hn1 eL
     have h27 := card_inf_eq_of_star_four hAe h81 hcA hcL hLc eS
     obtain ⟨hgen, hKL⟩ := hU4o G L A c n hn1 hno ⟨eL⟩ hAe h81 hcA hcL hLC h27

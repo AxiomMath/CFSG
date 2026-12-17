@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
 
 public section
 
@@ -47,41 +50,6 @@ theorem mem_normalizer_zpowers_conj {x m : G} (c : G) :
     rw [mem_zpowers_conj_iff c, h2]
     exact this
 
-theorem exists_mem_normalizer_not_mem [Finite G] {p : ℕ} [Fact p.Prime] {S T : Subgroup G}
-    (hT : IsPGroup p T) (hST : S < T) :
-    ∃ n ∈ T, n ∈ normalizer (S : Set G) ∧ n ∉ S := by
-  classical
-  let S' : Subgroup T := S.subgroupOf T
-  have hS'ne : S' ≠ ⊤ := by
-    intro htop
-    obtain ⟨y, hyT, hyS⟩ := IsConcreteLE.exists_of_lt hST
-    refine hyS ?_
-    have : (⟨y, hyT⟩ : T) ∈ S' := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.mp this
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hlt : S' < normalizer (S' : Set T) :=
-    Group.normalizerCondition_of_isNilpotent S' (lt_of_le_of_ne le_top hS'ne)
-  obtain ⟨n, hnN, hnS⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨n, n.2, ?_, fun h => hnS (Subgroup.mem_subgroupOf.mpr h)⟩
-  have hsub : n ∈ (normalizer (S : Set G)).subgroupOf T := by
-    rw [Subgroup.subgroupOf_normalizer_eq hST.le]
-    exact hnN
-  exact Subgroup.mem_subgroupOf.mp hsub
-
-theorem mem_normalizer_of_map_conj_eq {Z : Subgroup G} {n : G}
-    (h : Z.map (MulAut.conj n).toMonoidHom = Z) : n ∈ normalizer (Z : Set G) := by
-  rw [mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    rw [← h]
-    exact ⟨g, hg, by simp⟩
-  · intro hg
-    rw [← h] at hg
-    obtain ⟨y, hy, hyg⟩ := hg
-    have : y = g := by simpa using hyg
-    rwa [← this]
-
 theorem exists_sylow_le_normalizer [Finite G] {x : G} (hx : orderOf x = 4)
     (hwc : WeaklyClosedInNormalizer (zpowers x)) :
     ∃ S : Subgroup G, CFSG.ABGLocalTools.IsSylowOf 2 S (centralizer ({x ^ 2} : Set G)) ∧
@@ -110,14 +78,14 @@ theorem exists_sylow_le_normalizer [Finite G] {x : G} (hx : orderOf x = 4)
     exact ⟨⟨y, hSC hy⟩, this, rfl⟩
   have hSeq : S = T := by
     by_contra hne
-    obtain ⟨n, hnT, hnS, hnnot⟩ := exists_mem_normalizer_not_mem hTp (lt_of_le_of_ne hST hne)
+    obtain ⟨n, hnT, hnS, hnnot⟩ := AGLEmbeddingD2.Tits.MsideParabolicEscape.exists_mem_normalizer_of_lt hTp (lt_of_le_of_ne hST hne)
     have hnC : n ∈ C := hTsyl.le hnT
     have hle : Z.map (MulAut.conj n).toMonoidHom ≤ normalizer (Z : Set G) := by
       rintro _ ⟨y, hy, rfl⟩
       apply hSN
       have := (mem_normalizer_iff.mp hnS y).mp (hZS hy)
       simpa using this
-    have hnZ : n ∈ normalizer (Z : Set G) := mem_normalizer_of_map_conj_eq (hwc n hle)
+    have hnZ : n ∈ normalizer (Z : Set G) := mem_normalizer_of_map_conj_eq' (hwc n hle)
     have hzp : IsPGroup 2 (zpowers n) := hTp.to_le (zpowers_le.mpr hnT)
     have hS'p : IsPGroup 2 (S ⊔ zpowers n : Subgroup G) :=
       hSp.to_sup_of_normal_left' hzp (zpowers_le.mpr hnS)
@@ -216,35 +184,6 @@ theorem eq_sq_of_mem_zpowers {x u : G} (hx : orderOf x = 4) (hu : u ∈ zpowers 
         _ = x ^ 2 := by rw [hx4, one_mul]
     exact absurd (this ▸ hu2) hx2
 
-theorem eq_or_eq_inv_of_mem_zpowers {y v : G} (hy : orderOf y = 4) (hv : v ∈ zpowers y)
-    (hv2 : v * v ≠ 1) : v = y ∨ v = y⁻¹ := by
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hv
-  have hy4 : y ^ 4 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
-  have hmod : y ^ i = y ^ (i % 4) := by
-    have := zpow_mod_orderOf y i
-    rw [hy] at this
-    simpa using this.symm
-  have hi : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
-  rcases hi with h | h | h | h
-  · exfalso; apply hv2; rw [hmod, h]; simp
-  · left; rw [hmod, h]; simp
-  · exfalso; apply hv2; rw [hmod, h]
-    calc y ^ (2 : ℤ) * y ^ (2 : ℤ) = y ^ 4 := by simp only [zpow_ofNat]; group
-      _ = 1 := hy4
-  · right; rw [hmod, h]
-    have : y ^ (3 : ℤ) * y = 1 := by
-      calc y ^ (3 : ℤ) * y = y ^ 4 := by simp only [zpow_ofNat]; group
-        _ = 1 := hy4
-    exact eq_inv_of_mul_eq_one_left this
-
-
-theorem orderOf_conj_eq (c x : G) : orderOf (c * x * c⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq c (show SemiconjBy c x (c * x * c⁻¹) by
-    simp [SemiconjBy, mul_assoc])).symm
-
-theorem orderOf_eq_of_isConj {x y : G} (h : IsConj x y) : orderOf y = orderOf x := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  exact orderOf_conj_eq c x
 
 theorem conj_eq_or_eq_inv_of_mem_normalizer {y p : G} (hy : orderOf y = 4)
     (hp : p ∈ normalizer ((zpowers y : Subgroup G) : Set G)) :
@@ -259,7 +198,7 @@ theorem conj_eq_or_eq_inv_of_mem_normalizer {y p : G} (hy : orderOf y = 4)
     have := orderOf_dvd_of_pow_eq_one (show y ^ 2 = 1 by rwa [sq])
     rw [hy] at this
     omega
-  exact eq_or_eq_inv_of_mem_zpowers hy hmem hne
+  exact eq_or_eq_inv_of_mem_zpowers_of_sq_ne_one hy hmem hne
 
 section Class
 
@@ -293,7 +232,7 @@ theorem eq_sq_of_commute (hwc : WeaklyClosedInNormalizer (zpowers x)) {u : G}
     rw [zpowers_le, mem_centralizer_singleton_iff]; exact hux.symm
   obtain ⟨y, hxy, hy2, hP⟩ := exists_datum hx hwc hu hZp hPC
   have hx_in : x ∈ zpowers y := mem_zpowers_of_conj hwc hxy (hP (mem_zpowers x))
-  have hyo : orderOf y = 4 := by rw [orderOf_eq_of_isConj hxy, hx]
+  have hyo : orderOf y = 4 := by rw [RankThree.PartTwo.Sec20.orderOf_eq_of_isConj hxy, hx]
   have heq : zpowers x = zpowers y :=
     Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hx_in)
       (by rw [Nat.card_zpowers, Nat.card_zpowers, hx, hyo])
@@ -328,7 +267,7 @@ theorem mul_isConj_of_commute {a b : G} (ha : IsConj (x ^ 2) a) (hb : IsConj (x 
   have hPC : zpowers b ≤ centralizer ({a} : Set G) := by
     rw [zpowers_le, mem_centralizer_singleton_iff]; exact hcomm.symm
   obtain ⟨y, hxy, hy2, hP⟩ := exists_datum hx hwc ha hbp hPC
-  have hyo : orderOf y = 4 := by rw [orderOf_eq_of_isConj hxy, hx]
+  have hyo : orderOf y = 4 := by rw [RankThree.PartTwo.Sec20.orderOf_eq_of_isConj hxy, hx]
   have hbn : b ∈ normalizer ((zpowers y : Subgroup G) : Set G) := hP (mem_zpowers b)
   rcases conj_eq_or_eq_inv_of_mem_normalizer hyo hbn with h | h
   · exfalso

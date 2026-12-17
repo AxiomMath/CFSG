@@ -115,7 +115,7 @@ theorem nonempty_mulEquiv_perm_three_of_card_generalizedFitting
       have hcard : Nat.card F = Nat.card G := by rw [htop, Subgroup.card_top]
       have h36 : (3 : ℕ) = 6 := by rw [← h3, hcard, h6]
       norm_num at h36
-    obtain ⟨x, -, hxF⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hFne)
+    obtain ⟨x, -, hxF⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hFne)
     have hxcent : x ∉ Subgroup.centralizer (F : Set G) := by rwa [hcent]
     have hxnot : ¬ ∀ y ∈ F, y * x = x * y := by
       intro hx

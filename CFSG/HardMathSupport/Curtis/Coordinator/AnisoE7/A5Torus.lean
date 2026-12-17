@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartOne.KA5L.Chain
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -40,7 +41,7 @@ theorem prod_adj_cartan (x : Fin 5 → G) (l : Fin 5) :
   rw [Finset.prod_comm]
   have h2 : ∀ k, ∏ i, x k ^ (adj5 i k * cartan5 i l) = x k ^ (if k = l then (6 : ℤ) else 0) := by
     intro k
-    rw [← zpow_finsetSum, adj5_cartan5]
+    rw [← zpow_finset_sum, adj5_cartan5]
   simp only [h2]
   rw [Finset.prod_eq_single l]
   · simp
@@ -60,7 +61,7 @@ theorem prod_cartan_adj (y : Fin 5 → G) (k : Fin 5) :
   rw [Finset.prod_comm]
   have h2 : ∀ i, ∏ l, y i ^ (cartan5 i l * adj5 k l) = y i ^ (if i = k then (6 : ℤ) else 0) := by
     intro i
-    rw [← zpow_finsetSum, cartan5_adj5]
+    rw [← zpow_finset_sum, cartan5_adj5]
   simp only [h2]
   rw [Finset.prod_eq_single k]
   · simp

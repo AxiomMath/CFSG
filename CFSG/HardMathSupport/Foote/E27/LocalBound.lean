@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -9,32 +10,6 @@ namespace CFSG.HardMathSupport.Foote.E27
 open CFSG.Open
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem card_centralizer_conj (g t : X) :
-    Nat.card (Subgroup.centralizer ({g * t * g⁻¹} : Set X)) =
-      Nat.card (Subgroup.centralizer ({t} : Set X)) := by
-  refine Nat.card_congr ?_
-  exact
-    { toFun := fun c => ⟨g⁻¹ * c * g, by
-        have hc := Subgroup.mem_centralizer_singleton_iff.mp c.2
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        have := congrArg (fun y => g⁻¹ * y * g) hc
-        rw [commute_iff_eq]
-        simpa [mul_assoc] using this⟩
-      invFun := fun d => ⟨g * d * g⁻¹, by
-        have hd := Subgroup.mem_centralizer_singleton_iff.mp d.2
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        have := congrArg (fun y => g * y * g⁻¹) hd
-        rw [commute_iff_eq]
-        simpa [mul_assoc] using this⟩
-      left_inv := fun c => by ext; simp [mul_assoc]
-      right_inv := fun d => by ext; simp [mul_assoc] }
-
-omit [Finite X] in
-private theorem map_card_aux (C : Subgroup X) (S : Subgroup C) :
-    Nat.card (S.map C.subtype) = Nat.card S :=
-  Subgroup.card_map_of_injective C.subtype_injective
 
 private theorem sylow_aux {G : Type} [Group G] [Finite G] (S : Sylow 3 G) :
     ∃ i, ¬ 3 ∣ i ∧ Nat.card G = Nat.card S * i := by
@@ -66,7 +41,7 @@ private theorem not_conj_to_z (R T : Subgroup X) (z : X) (hR27 : Nat.card R = 27
     exact hcop.dvd_of_dvd_mul_right h81
   have h81C : 81 ∣ Nat.card (Subgroup.centralizer ({t} : Set X)) :=
     h81S.trans (Subgroup.card_dvd_of_le hS₁)
-  have hcc := card_centralizer_conj g t
+  have hcc := nat_card_centralizer_conj g t
   rw [hgt] at hcc
   rw [← hcc, hCz] at h81C
   omega

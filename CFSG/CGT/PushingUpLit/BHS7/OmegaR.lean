@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS7.ClaimA
 public import CFSG.CGT.PushingUpLit.BHS7.OmegaCentral
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,7 +41,7 @@ theorem omegaR_le_cStarIn (h : MinCex G T) {E₀ : Subgroup Γ}
   have hTR : T ≤ Subgroup.normalizer (R : Set Γ) := hT.1.trans hRn
   have hblock_le : ∀ (S F : Subgroup Γ), IsBTBlock G S F → F ≤ R ⊔ T → F ≤ R := fun S F hF hFL =>
     le_of_forall_odd_le (opResidual_eq_of_isBTBlock hF) fun x hx hodd =>
-      mem_of_odd_orderOf_sup hT.2.1 hTR (hFL hx) hodd
+      odd_mem_of_sup hT.2.1 hTR (hFL hx) hodd
   have hE₀b : IsBTBlock G T E₀ := omega_isBTBlock h hE₀
   have hlt : R ⊔ T < G := by
     refine lt_of_le_of_ne hLG fun hEq => ?_
@@ -48,7 +49,7 @@ theorem omegaR_le_cStarIn (h : MinCex G T) {E₀ : Subgroup Γ}
   by_contra hRC
   have hLC : ¬ R ⊔ T ≤ cStarIn G T := fun hl => hRC ((le_sup_left : R ≤ R ⊔ T).trans hl)
   have hBL : baum T ≤ R ⊔ T := (inf_le_left : baum T ≤ T).trans hTL
-  have hTL' : IsSylowTwoOf T (R ⊔ T) := isSylowTwoOf_of_le_of_le hT hTL hLG
+  have hTL' : IsSylowTwoOf T (R ⊔ T) := Quasithin.ya7_isSylowTwoOf_restrict hT hTL hLG
   obtain ⟨-, -, hconcl⟩ := seven_three h hT ⟨hlt, hBL, hLC⟩ hTL'
   obtain ⟨𝒢, hbl, hinv, hcomm, hsup, -⟩ := hconcl
   have hex : ∃ F ∈ 𝒢, ¬ F ≤ cStarIn G T := by
@@ -65,7 +66,7 @@ theorem omegaR_le_cStarIn (h : MinCex G T) {E₀ : Subgroup Γ}
   have hsubL : IsSubnormal F (R ⊔ T) := isSubnormal_of_mem_concl hbl hinv hcomm hF
   have hsubR : IsSubnormal F R := A3.subnormal_of_le_of_le hsubL hFR le_sup_left
   have hsubG : IsSubnormal F G :=
-    A3.subnormal_trans hsubR (isSubnormal_of_le_of_le_normalizer hRG hRn)
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsubR (isSubnormal_of_le_of_le_normalizer hRG hRn)
   have hFmax : F ∈ btBlocksMax G T := mem_btBlocksMax_of_subnormal h hFG hsubG
   have hFΩ : F ∈ omegaSet G T :=
     ⟨mem_bStarG_of_mem_bStarT ⟨⟨hFmax, hFG⟩, hFn⟩, hsubG⟩

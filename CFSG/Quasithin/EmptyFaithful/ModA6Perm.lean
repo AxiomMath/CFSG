@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.EmptyFaithful.S1469Inputs
 
 public section
 
@@ -22,21 +25,6 @@ private theorem card_isPSL_three_two_of {X : Type} [Group X] (h : IsPSL 3 2 1 X)
     Nat.card X = 168 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
-private theorem card_alternating_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
-private theorem wOf1469_eq_blockU {K : Subgroup G} (hK : IsShort2 K) : wOf1469 K = blockU K := by
-  have hUQ : blockU K ≤ blockQ K ⊓ Subgroup.centralizer (blockQ K : Set G) := hK.2.2.1.1
-  apply le_antisymm
-  · have hA : omegaOneCenterOf (pCoreOf 2 K) ≤ pCoreOf 2 K :=
-      (Subgroup.closure_le _).mpr (fun _ hx => hx.1.1)
-    exact Subgroup.commutator_mono hA le_rfl
-  · have hUA : blockU K ≤ omegaOneCenterOf (pCoreOf 2 K) := fun x hx =>
-      Subgroup.subset_closure ⟨hUQ hx, hK.2.2.1.2 x hx⟩
-    calc blockU K = ⁅blockU K, K⁆ := (C1.commutator_blockU hK).symm
-      _ ≤ ⁅omegaOneCenterOf (pCoreOf 2 K), K⁆ := Subgroup.commutator_mono hUA le_rfl
-
 private theorem exists_fixed_of_alt6 (K V : Subgroup G) [IsMulCommutative ↥V]
     (hKV : K ≤ Subgroup.normalizer (V : Set G)) (hcomm : ⁅V, K⁆ = V)
     (hsq : ∀ v ∈ V, v ^ 2 = 1) (hcard : Nat.card V = 32)
@@ -52,7 +40,7 @@ private theorem exists_fixed_of_alt6 (K V : Subgroup G) [IsMulCommutative ↥V]
     simp at hcard
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨eA⟩ := H13.nonempty_autOn_mulEquiv_of_simple hKV hO2 hne e
-  have hc' := H13.commV_autOn_eq_top hKV hcomm
+  have hc' := Vol2.Ch11.SecB.BK4.commV_autOn_top hKV hcomm
   have hsq' : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (hsq w w.2)
   obtain ⟨Φ, hΦ⟩ := ModA6.exists_core_equiv hsq' hcard (autOn K V) ⟨eA⟩ hc'
   let c₀ : ↥V := Φ.symm ⟨G6.allOnes 6, allOnes_mem_core⟩
@@ -62,8 +50,8 @@ private theorem exists_fixed_of_alt6 (K V : Subgroup G) [IsMulCommutative ↥V]
     obtain ⟨σ, hσ, hσg⟩ := (hΦ g).mp hg
     apply Φ.injective
     rw [hσg c₀, hΦc]
-    exact Subtype.ext (CFSG.Quasithin.H13.A6.permAct_allOnes σ)
-  rw [H13.fixV_autOn_eq hKV] at hfixc
+    exact Subtype.ext (H13.U3.GC137.permAct_allOnes_eq σ)
+  rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKV] at hfixc
   intro hbot
   have hmem : (c₀ : G) ∈ V ⊓ Subgroup.centralizer (K : Set G) :=
     ⟨c₀.2, Subgroup.mem_subgroupOf.mp hfixc⟩
@@ -82,12 +70,12 @@ theorem input14610PermFixedA6_holds : Input14610PermFixedA6 := by
     · exfalso
       obtain ⟨e⟩ := hA
       have h1 : Nat.card (OTwoQuot K) = 360 := by
-        rw [Nat.card_congr e.toEquiv, card_alternating_six]
+        rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       have h2 : Nat.card (OTwoQuot K) = 168 := card_isPSL_three_two_of hL32
       omega
     · exact hb
   have hshort : IsShort2 K := hblock.1
-  rw [wOf1469_eq_blockU hshort] at hW ⊢
+  rw [Gold14610.wOf1469_eq_blockU hshort] at hW ⊢
   have hUQ : blockU K ≤ blockQ K ⊓ Subgroup.centralizer (blockQ K : Set G) := hshort.2.2.1.1
   have hUQ' : blockU K ≤ blockQ K := hUQ.trans inf_le_left
   have hcomm' : ∀ a ∈ blockU K, ∀ b ∈ blockU K, a * b = b * a := fun a ha b hb =>

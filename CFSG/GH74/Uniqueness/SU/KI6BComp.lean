@@ -11,6 +11,11 @@ public import CFSG.GH74.Uniqueness.SU.KI1r3Simple
 public import CFSG.GH74.Uniqueness.SU.KI6BFacts
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ComponentNumberRestrictionsFull
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.CyclicSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -48,13 +53,13 @@ theorem Cfg.layer_ne_bot (h : Cfg H T H₀) : layer H ≠ ⊥ := by
 theorem two_le_pRank_of_commuting_involutions {A : Subgroup H} {u v : H} (hu : orderOf u = 2)
     (hv : orderOf v = 2) (huv : u ≠ v) (hcomm : u * v = v * u) (huA : u ∈ A) (hvA : v ∈ A) :
     2 ≤ Open.pRank 2 A := by
-  have hu2 : u * u = 1 := mul_self_eq_one_of_orderOf_two hu
-  have hv2 : v * v = 1 := mul_self_eq_one_of_orderOf_two hv
+  have hu2 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hv2 : v * v = 1 := mul_self_eq_one_of_orderOf_eq_two hv
   have hu1 : u ≠ 1 := by
     intro h1; rw [h1, orderOf_one] at hu; omega
   have hnot : v ∉ zpowers u := by
     intro hmem
-    rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hu2 hmem with h1 | h1
+    rcases mem_zpowers_involution hu2 hmem with h1 | h1
     · rw [h1, orderOf_one] at hv; omega
     · exact huv h1.symm
   obtain ⟨hel, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two (a := u) (y := v)

@@ -8,18 +8,16 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import CFSG.Assembly.Subnormal
 public import CFSG.LieType.Steinberg.CentralExt.Families
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.CharP.Invertible
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -41,7 +39,7 @@ theorem even_exists_rankOne_section_SU
     (hodd : Odd (Nat.card π.ker)) (k : Fin (n / 2)) :
     ∃ φ : ↥(CFSG.LieType.CurtisTits.rankOne
       (rootGroup σ₀ (unitaryInvolution_involutive hF) n) k) →* E, ∀ g, π (φ g) = g := by
-  have hC := not_two_dvd_of_odd hodd
+  have hC := Odd.not_two_dvd_nat hodd
   by_cases hk : k.val + 1 < n / 2
   · set e := rankOneShortEquiv (hσ := unitaryInvolution_involutive hF) hk
     obtain ⟨ρ, hρ, -⟩ := sl2_existsUnique_lift hπ hcen hC
@@ -70,7 +68,7 @@ theorem even_su_central_odd_extension_splitting
     ∃ s : SU σ₀ n →* E, (∀ x, π (s x) = x) ∧ (∀ τ : SU σ₀ n →* E, (∀ x, π (τ x) = x) → τ = s) ∧
       ∃ e : π.ker × s.range ≃* E, ∀ a, e a = (a.1 : E) * a.2 := by
   obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero hF
-  have hC := not_two_dvd_of_odd hodd
+  have hC := Odd.not_two_dvd_nat hodd
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   exact exists_section_mulEquiv_of_existsUnique hcen (existsUnique_section_of_rankOne_lift
     (D := rootDatum hF n) (isCTGroupDatum hF n hn ζ hζ) (steinbergExtras hF n hn ζ hζ)
@@ -159,11 +157,6 @@ theorem coe_blockSUid (σ : K ≃+* K) (g : SUid σ a) :
     ((blockSUid (m := m) σ g : SUid σ (a + m)) : GL (Fin (a + m)) K) = blockGL (g : GL _ K) :=
   rfl
 
-theorem eq_one_of_det_scalar_four [CharP K 2] {c : K} (h : c ^ 4 = 1) : c = 1 := by
-  have h2 : (c ^ 2) ^ 2 = 1 ^ 2 := by rw [← pow_mul, one_pow]; exact h
-  have h1 : c ^ 2 = 1 ^ 2 := by rw [CharTwo.sq_inj.1 h2, one_pow]
-  exact CharTwo.sq_inj.1 h1
-
 theorem eq_one_of_blockGL_mem_statedScalars [CharP K 2] {g : GL (Fin 4) K}
     (hdet : (g : Matrix (Fin 4) (Fin 4) K).det = 1)
     (h : blockGL (m := m) g ∈ CFSG.Assembly.LowTwoRank.StatedScalars (Fin (4 + m)) K) :
@@ -178,7 +171,7 @@ theorem eq_one_of_blockGL_mem_statedScalars [CharP K 2] {g : GL (Fin 4) K}
     rw [← this, scalar_apply, diagonal_apply]
   rw [hg, scalar_apply, det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     at hdet
-  have hc1 := eq_one_of_det_scalar_four hdet
+  have hc1 := eq_one_of_pow_four_eq_one hdet
   apply Units.ext
   rw [hg, hc1, Units.val_one, map_one]
 
@@ -191,10 +184,10 @@ theorem statedScalars_subgroupOf_statedSU_four_eq_bot {K : Type} [Field K] [Char
   rw [eq_bot_iff]
   intro g hg
   obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.1 hg
-  have hdet := det_eq_one_of_mem_statedSU g.2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated g.2
   rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
     Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
-  have hc1 := eq_one_of_det_scalar_four hdet
+  have hc1 := eq_one_of_pow_four_eq_one hdet
   rw [Subgroup.mem_bot]
   apply Subtype.ext
   rw [← hc]
@@ -230,7 +223,7 @@ theorem even_unitary_SQT_degree_three_bound
         blockGL ((y : StatedSU 4 (2 ^ f) K) : GL (Fin 4) K) := rfl
     rw [hιx] at hx
     have hy1 : y = 1 := Subtype.ext (eq_one_of_blockGL_mem_statedScalars
-      (det_eq_one_of_mem_statedSU y.2) hx)
+      (GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated y.2) hx)
     rw [Subgroup.mem_bot]
     exact (equivStatedSU hK 4).injective (hy1.trans (map_one _).symm)
   have hker : (QuotientGroup.mk' (Subgroup.center L)).ker = Subgroup.center L :=
@@ -254,3 +247,75 @@ theorem even_unitary_SQT_degree_three_bound
   omega
 
 end CFSG.SectionRank.EvenCover
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K518H
+open CFSG.Open
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+open CFSG.LieType.Universal.Unitary.SUExtras
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ}
+
+include hF in
+public theorem su_center_scalar (hn : 3 ≤ n) (hnq : (n, 2 ^ f) ≠ (3, 2))
+    {z : SU (unitaryInvolution F 2 f) n}
+    (hz : z ∈ Subgroup.center (SU (unitaryInvolution F 2 f) n)) :
+    ∃ u : F, mat (unitaryInvolution F 2 f) n z = Matrix.scalar (Fin n) u := by
+  obtain ⟨P, hP⟩ := exists_wittMatrix hF n
+  set ψ : SU (unitaryInvolution F 2 f) n ≃* StatedSU n (2 ^ f) F :=
+    (conjEquiv P hP).trans (MulEquiv.subgroupCongr (SUid_eq_statedSU hF n)) with hψ
+  have h1 : ψ z ∈ Subgroup.center ↥(StatedSU n (2 ^ f) F) := by
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv ψ]
+    exact ⟨z, hz, rfl⟩
+  rw [(isQuasisimple_statedSU_of_card hF hn hnq).2, Subgroup.mem_subgroupOf] at h1
+  obtain ⟨u, hu⟩ := h1
+  have hcoe : ((ψ z : StatedSU n (2 ^ f) F) : GL (Fin n) F) = P * (z : GL (Fin n) F) * P⁻¹ := rfl
+  have hz' : (z : GL (Fin n) F) = P⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin n) u * P := by
+    rw [hu, hcoe]
+    group
+  refine ⟨(u : F), ?_⟩
+  rw [mat_apply, hz', Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar,
+    ← (Matrix.scalar_commute (u : F) (fun r => mul_comm _ r) _).eq, Matrix.mul_assoc,
+    ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.mul_one]
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K518H
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K518H
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.Steinberg
+open CFSG.LieType.CurtisTits
+open CFSG.LieType.BorelTits
+open CFSG.LieType.Universal.Unitary.SUExtras
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ}
+
+include hF in
+public theorem su_center_inf_rankOne_last (hn5 : 5 ≤ n) (hn : ¬Even n) {k : Fin (n / 2)}
+    (hk : ¬k.val + 1 < n / 2) {z : SU (unitaryInvolution F 2 f) n}
+    (hz : z ∈ Subgroup.center (SU (unitaryInvolution F 2 f) n))
+    (hzL : z ∈ rankOne (rootGroup (unitaryInvolution F 2 f) (unitaryInvolution_involutive hF) n)
+      k) :
+    z = 1 := by
+  obtain ⟨u, hu⟩ := su_center_scalar hF (by omega) (fun h => by
+    have := (Prod.mk.inj h).1
+    omega) hz
+  have hblk := isBlkOn_lastIdxOdd hn hk hzL
+  set s₀ : Fin n := ⟨0, by omega⟩
+  have hk1 : 1 ≤ k.val := by
+    have := k.isLt
+    obtain ⟨r, hr⟩ := Nat.not_even_iff_odd.mp hn
+    omega
+  have hs₀ : s₀ ∉ Set.range (lastIdxOdd k hn) := by
+    rintro ⟨i, hi⟩
+    have := congrArg Fin.val hi
+    fin_cases i <;> simp [lastIdxOdd, s₀, val_lowIdx, midIdx, Fin.val_rev] at this <;> omega
+  have h1 := hblk s₀ s₀ (Or.inl hs₀)
+  rw [hu, Matrix.scalar_apply, Matrix.diagonal_apply_eq, Matrix.one_apply_eq] at h1
+  apply Subtype.ext
+  apply Units.ext
+  change mat (unitaryInvolution F 2 f) n z = mat (unitaryInvolution F 2 f) n 1
+  rw [hu, map_one, h1, map_one]
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K518H

@@ -39,7 +39,7 @@ theorem closure_eq_top_of_card_twelve {D : Type*} [Group D] [Finite D] (hD : Nat
     have hf3 : (Nat.card E).factorization 3 = 1 := by
       rw [h]
       have : (6 : ℕ) = 3 ^ 1 * 2 := by norm_num
-      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_three]
       have h2 : (2 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
       simp [h2]
@@ -192,7 +192,7 @@ theorem card_centralizer_le_nine_of_mem_Cg
       have : g * xb ^ k * g⁻¹ = (g * xb * g⁻¹) ^ k := conj_zpow.symm
       rw [this]; exact Subgroup.zpow_mem _ (hall g) k⟩
     have hodd : Odd (Nat.card (zpowers xb)) := by rw [Nat.card_zpowers, hxb3]; decide
-    have hle := le_oddCore_of_normal_odd _ hnorm hodd
+    have hle := BrauerSuzuki.Helpers.normal_odd_le_oddCore _ hnorm hodd
     rw [hbot] at hle
     have : xb ∈ (⊥ : Subgroup (↥c.Cg ⧸ CFSG.oddCore ↥c.Cg)) := hle (Subgroup.mem_zpowers xb)
     exact hxb1 (Subgroup.mem_bot.mp this)

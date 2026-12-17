@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L119A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11TC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private lemma sec11_conj_inv_apply (y v : G) :
-    (MulAut.conj y⁻¹).toMonoidHom v = y⁻¹ * v * y := by
-  show (MulAut.conj y⁻¹) v = y⁻¹ * v * y
-  rw [MulAut.conj_apply, inv_inv]
 
 theorem sec11_Q_le_KD [Finite G] (hp : Asc82Pre11) (h115c : Asc82Lemma115c) {t : G}
     {L S : Subgroup G} {z : G} {K1 K2 T R : Subgroup G}
@@ -34,7 +30,7 @@ theorem sec11_Q_le_KD [Finite G] (hp : Asc82Pre11) (h115c : Asc82Lemma115c) {t :
   · exact le_trans le_sup_left (le_of_eq hsup.symm)
   · intro k hk n hn
     exact conj_mem_oddCoreIn (Subgroup.le_normalizer hk) hn
-  · exact odd_card_oddCoreIn (secK0 t z)
+  · exact s888GT3_odd_card_oddCoreIn (secK0 t z)
   · exact hctx.sylow.2.1.to_le hQleS
   · intro v hv hv2
     exact sec10T_two_elem_K0 hp.r10.lK0 hp.s3.l36 hp.facts.pockets5 hp.facts.centZ5
@@ -105,14 +101,14 @@ theorem sec11_N_DQ_le_N_Q [Finite G] (hp : Asc82Pre11) (h115c : Asc82Lemma115c)
     have hvpow : v ^ (2 ^ m) = 1 := by simpa using hm
     have hv2 : ∃ n : ℕ, (y⁻¹ * v * y) ^ (2 ^ n) = 1 := by
       refine ⟨m, ?_⟩
-      rw [← sec11_conj_inv_apply y v, ← map_pow, hvpow, map_one]
+      rw [← conj_inv_toMonoidHom_apply y v, ← map_pow, hvpow, map_one]
     exact sec10T_two_elem_K0 hp.r10.lK0 hp.s3.l36 hp.facts.pockets5 hp.facts.centZ5
       hp.basic h10 (hmapK0 v hv) hv2
   have hQmap_le : Q.map (MulAut.conj y⁻¹).toMonoidHom ≤ Q := by
     rintro w hw
     rw [Subgroup.mem_map] at hw
     obtain ⟨v, hv, rfl⟩ := hw
-    rw [sec11_conj_inv_apply y v]
+    rw [conj_inv_toMonoidHom_apply y v]
     exact hmapQ v hv
   have hcard : Nat.card (Q.map (MulAut.conj y⁻¹).toMonoidHom) = Nat.card Q :=
     Subgroup.card_map_of_injective (MulAut.conj y⁻¹).injective
@@ -124,7 +120,7 @@ theorem sec11_N_DQ_le_N_Q [Finite G] (hp : Asc82Pre11) (h115c : Asc82Lemma115c)
     rw [Subgroup.mem_map] at hxmap
     obtain ⟨v, hv, hvx⟩ := hxmap
     have hthis : y * x * y⁻¹ = v := by
-      rw [← hvx, sec11_conj_inv_apply y v]
+      rw [← hvx, conj_inv_toMonoidHom_apply y v]
       group
     rw [hthis]
     exact hv

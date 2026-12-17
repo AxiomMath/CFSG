@@ -30,7 +30,7 @@ theorem exists_shape_minus (hset : StandardSetting G L)
   obtain ⟨hodd, t, htC, ht, htL, hKer, hLt, hHN, -⟩ := l1_minus hset hZ h
   have hK : StepK t L := ⟨ht, htC, htL, hKer, hLt, hHN⟩
   refine ⟨hodd, t, hK, hK.exists_shape_of_dvd_two (involutionLifting_minus h) ?_⟩
-  rw [← card_outer_minus h]
+  rw [← OmegaEightMinus.card_outer_of_lieModel_minus h]
   exact hK.relIndex_dvd_card_outer
 
 end CFSG.EvenSmallLie.OmegaEight.Stage0

@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Smith81.OrthRootBack
 public import CFSG.RankThree.GF2n.Smith81.OrthRootLA
 public import CFSG.RankThree.GF2n.Smith81.Orth52
 public import CFSG.RankThree.GF2n.Smith81.OrthSegre
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_root_of_ctx {M Q Z B : Subgroup G} (hc : Ctx M Q Z B) :
   obtain ⟨g, hg⟩ := hc.conj
   have hBne : B ≠ ⊥ := by
     intro h
-    have h1 := card_conjSubgroup g Z
+    have h1 := Stroth80.natCard_conjSubgroup g Z
     rw [← hg, h, Subgroup.card_bot] at h1
     have := H.q4
     omega
@@ -318,7 +319,7 @@ theorem mem_Lgen_of_act_elementary {M Q Z B : Subgroup G} (hc : SmithOrthCfg M Q
   have hw' : w = (s₂ * s₁) * ((s₂ * s₁)⁻¹ * w) := by group
   rw [hw']
   exact Subgroup.mul_mem _ hs₂₁
-    ((le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M)).trans (le_Lgen_self M (LB M Q B)) hmemQ)
+    ((le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M)).trans (le_Lgen_aux M (LB M Q B)) hmemQ)
 
 end LgenAct
 
@@ -327,13 +328,6 @@ section Normalized
 open CFSG.ClassicalGroups.Orthogonal (elementaryGroup)
 
 variable [Finite G]
-
-private theorem eq_one_of_sq_eq_one' {K : Type} [Field K] [CharP K 2] {a : K} (h : a ^ 2 = 1) :
-    a = 1 := by
-  have h' : a ^ 2 = 1 ^ 2 := by rw [h, one_pow]
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp h' with h1 | h1
-  · exact h1
-  · rwa [CharTwo.neg_eq] at h1
 
 theorem exists_map_ne_zero_of_ctx {M Q Z B : Subgroup G} (hc : Ctx M Q Z B) (C : OrthCtx M Q Z B) :
     ∃ v : C.ι → C.K, C.qU v ≠ 0 := by
@@ -392,7 +386,7 @@ theorem exists_normalized_involution_of_sim {M Q Z B : Subgroup G} (hc : SmithOr
           ring
     have h3 : ((κ * ρ) ^ 2 - 1) * C.qU v₀ = 0 := by linear_combination -h1
     have h4 := (mul_eq_zero.mp h3).resolve_right hv₀
-    exact eq_one_of_sq_eq_one' (sub_eq_zero.mp h4)
+    exact eq_one_of_sq_eq_one (sub_eq_zero.mp h4)
   refine ⟨μ⁻¹ • g, o.trans (LinearEquiv.smulOfNeZero C.K (C.ι → C.K) μ hμ0), ?_, ?_, ?_, ?_⟩
   · intro x hx
     rw [hact x hx]
@@ -452,7 +446,7 @@ theorem orthNormalized_mul {M Q Z B : Subgroup G} (hc : Ctx M Q Z B) (C : OrthCt
         _ = κ ^ 2 * C.qU v₀ := by
           rw [QuadraticMap.map_smul, iso₃, iso₁, iso₂, smul_eq_mul]; ring
     have h3' : (κ ^ 2 - 1) * C.qU v₀ = 0 := by linear_combination -h1'
-    exact eq_one_of_sq_eq_one' (sub_eq_zero.mp ((mul_eq_zero.mp h3').resolve_right hv₀))
+    exact eq_one_of_sq_eq_one (sub_eq_zero.mp ((mul_eq_zero.mp h3').resolve_right hv₀))
   refine LinearEquiv.ext fun v => ?_
   have h4 := hκo (v := v)
   rw [hκ, one_smul] at h4
@@ -476,7 +470,7 @@ theorem mem_Lgen_of_normalized_even {M Q Z B : Subgroup G} (hc : SmithOrthCfg M 
   have hdet : g.det = 1 := by
     have h := congrArg Matrix.det hgg
     rw [Matrix.det_mul, Matrix.det_one] at h
-    exact eq_one_of_sq_eq_one' (by rw [pow_two]; exact h)
+    exact eq_one_of_sq_eq_one (by rw [pow_two]; exact h)
   have ho : o ∈ OrthogonalInvolutions.omegaGroup C.qU
       (polarBilin_nondegenerate_of_hnd C.hF.nondeg) :=
     ⟨TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr hiso, heven⟩
@@ -497,7 +491,7 @@ theorem orthR0_of_sim {M Q Z B X : Subgroup G} {x : G} (hc : SmithOrthCfg M Q Z 
     rw [e, h1]; group
   have hXcard : 4 ≤ Nat.card X := by
     obtain ⟨g, hg⟩ := hs.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, Stroth80.natCard_conjSubgroup]
     exact H.q4
   obtain ⟨y, hyX, hy1, hyx⟩ : ∃ y ∈ X, y ≠ 1 ∧ y ≠ x := by
     by_contra hcon
@@ -594,7 +588,7 @@ theorem lgen_involution_normalized {M Q Z B : Subgroup G} (hc : SmithOrthCfg M Q
     rw [Matrix.det_mul, hg, mul_one, Matrix.det_smul, Matrix.det_one, mul_one,
       Fintype.card_fin] at this
     exact this.symm
-  have hκ : κ = 1 := eq_one_of_sq_eq_one' h1
+  have hκ : κ = 1 := eq_one_of_sq_eq_one h1
   refine ⟨g, o, hact, by rw [hκg, hκ, one_smul], fun v => ?_, hiso, heven⟩
   have := hκo v
   rwa [hκ, one_smul] at this

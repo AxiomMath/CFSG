@@ -9,6 +9,7 @@ public import CFSG.LargeExtraspecial.S8CBFA5G2
 public import CFSG.GH74.Orders.Sporadic
 public import CFSG.LargeExtraspecial.S8CBFOut
 public import CFSG.LargeExtraspecial.S8CorBA5Statement
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 

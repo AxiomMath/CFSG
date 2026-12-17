@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec2Prop329Rows
 public import CFSG.Quasithin.Background.HL3NineNorm
 public import CFSG.Quasithin.H13.NQRigidWMGroups
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Iso
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -77,27 +78,6 @@ theorem exists_model_via {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)}
   · rintro ⟨γ, hγ, rfl⟩
     exact ⟨_, (π ⟨γ, hγ⟩).2, hpair ⟨γ, hγ⟩⟩
 
-omit [Finite K] [CharP K 2] in
-theorem det_eq_one_of_mem {γ : GL (Fin 3) K} (hγ : γ ∈ StatedSL 3 K) :
-    (γ : Matrix (Fin 3) (Fin 3) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hγ
-
-omit [Finite K] [CharP K 2] in
-theorem eq_of_cube_eq_one {c d : K} (hc : c ^ 3 = 1) (hc1 : c ≠ 1) (hd : d ^ 3 = 1) :
-    d = 1 ∨ d = c ∨ d = c ^ 2 := by
-  have hq : c ^ 2 + c + 1 = 0 := by
-    have h1 : (c - 1) * (c ^ 2 + c + 1) = 0 := by linear_combination hc
-    rcases mul_eq_zero.mp h1 with h | h
-    · exact absurd (sub_eq_zero.mp h) hc1
-    · exact h
-  have h2 : (d - 1) * (d - c) * (d - c ^ 2) = 0 := by
-    linear_combination hd - d ^ 2 * hq + d * hq + (d - 1) * hc
-  rcases mul_eq_zero.mp h2 with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
-
 end CFSG.Quasithin.H13.Prop329.Lie
 
 namespace CFSG.Quasithin.H13
@@ -112,7 +92,7 @@ theorem row329Orth_holds : Row329Orth := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hs := NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+  have hs := Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
   have := Prop329.nontrivial_of_b4Hyp hHyp
   obtain ⟨e⟩ := Prop329.nonempty_mulEquiv_of_simple hs inferInstance ⟨π, hπ⟩
   exact lieModel_psl_two_of_mulEquiv hHyp.2.2.1.1 hK e
@@ -144,7 +124,7 @@ theorem row329Nine_holds : Row329Nine := by
       have hdet : ∀ (γ : ↥(StatedSL 3 K)) (d : K),
           ((γ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = d • 1 → d ^ 3 = 1 := by
         intro γ d hd
-        have h1 := Prop329.Lie.det_eq_one_of_mem γ.2
+        have h1 := QuasithinUnique.Lin2.OddRank.det_eq_one_of_mem_sl γ.2
         rw [hd, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at h1
         exact h1
       obtain ⟨⟨γ₀, hγ₀⟩, hne⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hk
@@ -177,7 +157,7 @@ theorem row329Nine_holds : Row329Nine := by
             rw [← hu]
             ext i j
             simp [Matrix.scalar_apply, Matrix.diagonal_apply, Matrix.one_apply]
-          rcases Prop329.Lie.eq_of_cube_eq_one hc3 hc1 (hdet γ u hd) with h1 | h1 | h1
+          rcases eq_of_cube_eq_one hc3 hc1 (hdet γ u hd) with h1 | h1 | h1
           · have : γ = 1 := Subtype.ext (Units.ext (by rw [hd, h1, one_smul]; rfl))
             rw [this]
             exact Subgroup.one_mem _

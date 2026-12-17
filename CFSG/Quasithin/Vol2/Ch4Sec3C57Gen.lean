@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Rank1
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,40 +28,6 @@ structure Setup (H M₀ R K : Subgroup G) : Prop where
   K_eq : K = oTwoUpper H
   thompson : ⁅K, thompsonJ R⁆ = K
   maxN : IsMaxSubgroupIn M₀ (M₀ ⊓ Subgroup.normalizer (K : Set G))
-
-theorem oTwoUpper_sup_eq [Finite G] {T H : Subgroup G} (hT : IsSylowTwoOf T H) :
-    oTwoUpper H ⊔ T = H := by
-  classical
-  have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
-  refine le_antisymm (sup_le hKH hT.1) ?_
-  have h1 : (oTwoUpper H ⊔ T).relIndex H ∣ T.relIndex H :=
-    Subgroup.relIndex_dvd_of_le_left H le_sup_right
-  have h2 : (oTwoUpper H ⊔ T).relIndex H ∣ (oTwoUpper H).relIndex H :=
-    Subgroup.relIndex_dvd_of_le_left H le_sup_left
-  have h3 : ∃ m : ℕ, (oTwoUpper H).relIndex H = 2 ^ m := by
-    have hn : ((oTwoUpper H).subgroupOf H).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr (le_normalizer_oTwoUpper H)
-    have hp : IsPGroup 2 (↥H ⧸ (oTwoUpper H).subgroupOf H) := by
-      intro q
-      obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
-      obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper H h.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-      exact Subgroup.mem_subgroupOf.mpr hk
-    obtain ⟨m, hm⟩ := hp.exists_card_eq
-    exact ⟨m, by rw [Subgroup.relIndex, Subgroup.index_eq_card, hm]⟩
-  obtain ⟨m, hm⟩ := h3
-  rw [hm] at h2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have hj0 : j = 0 := by
-    by_contra hne
-    apply hT.2.2
-    have h2d : 2 ∣ (oTwoUpper H ⊔ T).relIndex H := by
-      rw [hj]
-      exact dvd_pow_self 2 hne
-    exact h2d.trans h1
-  rw [hj0, pow_zero] at hj
-  exact Subgroup.relIndex_eq_one.mp hj
 
 namespace Setup
 
@@ -86,14 +53,14 @@ variable [Finite G]
 
 theorem H_eq : H = K ⊔ R := by
   rw [h.K_eq]
-  exact (oTwoUpper_sup_eq h.sylow).symm
+  exact (C1Pack12.oTwoUpper_sup_eq_of_sylow h.sylow).symm
 
 theorem blockQ_le_pCoreOf : blockQ K ≤ pCoreOf 2 H :=
-  C1.le_pCoreOf_of_normalized ((C1.blockQ_le K).trans h.K_le)
+  C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self K).trans h.K_le)
     (fun _ hg => C1.mem_normalizer_blockQ (h.le_normalizer_K hg)) (C1.blockQ_isPGroup K)
 
 theorem blockU_le_pCoreOf : blockU K ≤ pCoreOf 2 H :=
-  (C1.blockU_le_blockQ h.short).trans h.blockQ_le_pCoreOf
+  (G2Ru.blockU_le_blockQ h.short).trans h.blockQ_le_pCoreOf
 
 theorem blockU_le_R : blockU K ≤ R := h.blockU_le_pCoreOf.trans h.pCoreOf_le_R
 
@@ -127,7 +94,7 @@ theorem R_ne_bot : R ≠ ⊥ := fun hR => h.blockU_ne_bot (le_bot_iff.mp (hR ▸
 theorem mem_normalizer_H {g : G} (hg : g ∈ M₀ ⊓ Subgroup.normalizer (K : Set G)) :
     g ∈ Subgroup.normalizer (H : Set G) := by
   rw [h.H_eq]
-  exact C1.mem_normalizer_sup hg.2 (h.normal_R hg.1)
+  exact mem_normalizer_sup' hg.2 (h.normal_R hg.1)
 
 theorem mem_normalizer_pCoreOf {g : G} (hg : g ∈ M₀ ⊓ Subgroup.normalizer (K : Set G)) :
     g ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=

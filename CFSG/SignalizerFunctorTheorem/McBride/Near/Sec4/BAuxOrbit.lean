@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.BAuxAct
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.KAPIHypB
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -134,7 +135,7 @@ theorem deg_fixer_le [Finite X] [Finite G] (hX : oStar X = ⊤) {O : Set (Subgro
     exact actKer_perfectResidual_le_cen hX hO htr hJ₀ (w : fixer φ O) ⟨w, hw, rfl⟩
   have hdeg : deg (↥(fixer φ O) ⧸ (cen φ O).subgroupOf (fixer φ O)) =
       deg (↥(fixer φ O) ⧸ ρ.ker) := KAPI.deg_eq_of_surjective hπ₂ hsolv
-  have hadd := deg_add hYo ((cen φ O).subgroupOf (fixer φ O))
+  have hadd := Deg.deg_add_of_oStar hYo ((cen φ O).subgroupOf (fixer φ O))
   have hiso : deg ↥((cen φ O).subgroupOf (fixer φ O)) = deg ↥(cen φ O) :=
     KAPI.deg_congr (Subgroup.subgroupOfEquivOfLe (cen_le_fixer O))
   refine ⟨by omega, fun hperf heq => ?_⟩
@@ -145,7 +146,7 @@ theorem deg_fixer_le [Finite X] [Finite G] (hX : oStar X = ⊤) {O : Set (Subgro
 theorem deg_le_fixer_add [Finite X] [Finite G] (hX : oStar X = ⊤) {O : Set (Subgroup G)}
     (hO : IsInv φ O) (hfin : O.Finite) : deg X ≤ deg ↥(fixer φ O) + O.ncard := by
   have : (fixer φ O).Normal := fixer_normal hO
-  have hadd := deg_add hX (fixer φ O)
+  have hadd := Deg.deg_add_of_oStar hX (fixer φ O)
   have hXq : oStar (X ⧸ fixer φ O) = ⊤ :=
     KAPI.oStar_eq_top_of_surjective hX (QuotientGroup.mk'_surjective _)
   have : Finite O := hfin.to_subtype

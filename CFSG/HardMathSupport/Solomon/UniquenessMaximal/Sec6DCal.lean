@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DHeis
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -193,8 +194,8 @@ theorem mem_sup3 {g : Q} (hg : g ∈ R₁ ⊔ R₂ ⊔ R₃) :
   have h12 : R₁ ≤ Subgroup.centralizer (R₂ : Set Q) := fun r hr s hs => (h.c12 r hr s hs).symm
   have h123 : R₁ ⊔ R₂ ≤ Subgroup.centralizer (R₃ : Set Q) := by
     refine sup_le (fun r hr s hs => (h.c13 r hr s hs).symm) (fun r hr s hs => (h.c23 r hr s hs).symm)
-  obtain ⟨u, hu, g₃, hg₃, rfl⟩ := exists_mul_of_mem_sup h123 hg
-  obtain ⟨g₁, hg₁, g₂, hg₂, rfl⟩ := exists_mul_of_mem_sup h12 hu
+  obtain ⟨u, hu, g₃, hg₃, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' h123 hg
+  obtain ⟨g₁, hg₁, g₂, hg₂, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' h12 hu
   exact ⟨g₁, hg₁, g₂, hg₂, g₃, hg₃, rfl⟩
 
 theorem prod_eq_one {t₁ t₂ t₃ : Q} (ht₁ : t₁ ∈ R₁) (ht₂ : t₂ ∈ R₂) (ht₃ : t₃ ∈ R₃)
@@ -262,11 +263,6 @@ theorem commute_cj {σ : Q} {A B : Subgroup Q} (h : ∀ r ∈ A, ∀ s ∈ B, r 
   calc r * s = σ * ((σ⁻¹ * r * σ) * (σ⁻¹ * s * σ)) * σ⁻¹ := by group
     _ = σ * ((σ⁻¹ * s * σ) * (σ⁻¹ * r * σ)) * σ⁻¹ := by rw [this]
     _ = s * r := by group
-
-theorem commute_of_mul_commute {a u r : Q} (hu : Commute u r) (h : Commute (a * u) r) :
-    Commute a r := by
-  have := h.mul_left hu.inv_left
-  simpa using this
 
 structure Triple (σ : Q) (R₁ : Subgroup Q) : Prop where
   heis : IsThreeOnePlusTwo R₁
@@ -365,7 +361,7 @@ theorem Zc_R : Zc (R σ R₁) = W σ R₁ := by
       have h0 : Commute (z₁ * z₂ * z₃) r :=
         hzc r (Subgroup.mem_sup_left (Subgroup.mem_sup_left hr))
       have h1 : Commute (z₁ * (z₂ * z₃)) r := by rwa [← mul_assoc]
-      exact (commute_of_mul_commute hu h1).eq
+      exact (commute_left_of_mul_commute hu h1).eq
     have in2 : z₂ ∈ Zc (cj σ R₁) := by
       refine mem_Zc.2 ⟨hz₂, fun r hr => ?_⟩
       have hu : Commute (z₁ * z₃) r :=
@@ -376,7 +372,7 @@ theorem Zc_R : Zc (R σ R₁) = W σ R₁ := by
         have : z₂ * (z₁ * z₃) = z₁ * z₂ * z₃ := by
           rw [← mul_assoc, ← cz12.eq]
         rw [this]; exact h0
-      exact (commute_of_mul_commute hu h1).eq
+      exact (commute_left_of_mul_commute hu h1).eq
     have in3 : z₃ ∈ Zc (cj σ (cj σ R₁)) := by
       refine mem_Zc.2 ⟨hz₃, fun r hr => ?_⟩
       have hu : Commute (z₁ * z₂) r :=
@@ -386,7 +382,7 @@ theorem Zc_R : Zc (R σ R₁) = W σ R₁ := by
       have h1 : Commute (z₃ * (z₁ * z₂)) r := by
         have : z₃ * (z₁ * z₂) = z₁ * z₂ * z₃ := (cz13.mul_left cz23).eq.symm
         rw [this]; exact h0
-      exact (commute_of_mul_commute hu h1).eq
+      exact (commute_left_of_mul_commute hu h1).eq
     exact (W σ R₁).mul_mem ((W σ R₁).mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left in1))
       (Subgroup.mem_sup_left (Subgroup.mem_sup_right in2))) (Subgroup.mem_sup_right in3)
   · intro z hz

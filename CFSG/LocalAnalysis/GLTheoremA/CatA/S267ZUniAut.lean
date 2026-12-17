@@ -149,7 +149,7 @@ theorem card_le_pow_three_SG (hperf : commutator (SG h) = ⊤) {p : ℕ} (hp : p
     Nat.card E ≤ p ^ 3 := by
   have hinj := quotU_injective hℓ hperf
   have := card_le_pow_three h hℓ hp hp2 hpℓ
-    ((CFSG.LocalAnalysis.GLTheoremA.T123C.isElemAbelian_map_iff hinj p E).2 hE)
+    ((ASVolI.burnsideC56_tr_isElemAbelian hinj p E).2 hE)
   rwa [Subgroup.card_map_of_injective hinj] at this
 
 end Quot

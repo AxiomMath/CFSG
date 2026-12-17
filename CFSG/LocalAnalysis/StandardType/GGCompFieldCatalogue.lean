@@ -82,11 +82,11 @@ theorem ggCompFieldDataQ_of_catalogue
       CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
     have hQS : CFSG.Open.IsQuasisimple S := by
       have h :=
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isQuasisimple_of_isSimpleGroup
+        Quasithin.H13.S126T2.isQuasisimple_of_simple_nc
           (inferInstance : IsSimpleGroup S) hnc
       exact ⟨h.1.commutator_eq_top, h.2.1⟩
     have hCt : C = ⊤ :=
-      CFSG.LocalAnalysis.GLTheoremA.eq_top_of_isComponentOf_of_isQuasisimple hQS hC
+      HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_comp_eq_top hQS hC
     subst hCt
     have hZC : Subgroup.center ↥(⊤ : Subgroup S) = ⊥ := by
       rw [← Subgroup.map_center_eq (Subgroup.topEquiv (G := S)).symm, hZ, Subgroup.map_bot]

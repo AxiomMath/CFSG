@@ -17,7 +17,7 @@ namespace RankCert
 theorem ElemAbelianLt.of_mulEquiv {X Y : Type} [Group X] [Group Y] {c : ℕ} (e : X ≃* Y)
     (h : ElemAbelianLt Y c) : ElemAbelianLt X c := by
   intro E hE
-  have h1 := h (E.map e.toMonoidHom) (isElemAbelian_map' hE _)
+  have h1 := h (E.map e.toMonoidHom) (LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _)
   rwa [card_map_of_inf_ker_eq_bot E _ (fun x _ hx => (e.map_eq_one_iff).mp hx)] at h1
 
 @[expose] def genIdx (g gi : ℕ) (par cl : Array ℕ) (i : ℕ) : ℕ :=
@@ -380,12 +380,12 @@ theorem card_lt_of_baseEnum {B : List ℕ} (hB : ∀ b ∈ B, b < n)
   have hbound := card_lt_of_rankCheck (Q := Q) hcay hιQ hsurj hcheck
   intro E hE
   have hEp : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 (x : Γ) x.2)⟩
-  obtain ⟨S, hS, hES⟩ := EscapingLocal.exists_isSylowTwoOf_ge (le_top : E ≤ ⊤) hEp
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hS hQsyl
+  obtain ⟨S, hS, hES⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge (le_top : E ≤ ⊤) hEp
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hS hQsyl
   have hEQ : E.map (MulAut.conj g).toMonoidHom ≤ Q := by
     rw [← hg]
     exact Subgroup.map_mono hES
-  have h1 := hbound _ hEQ (isElemAbelian_map' hE _)
+  have h1 := hbound _ hEQ (LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _)
   rwa [card_map_of_inf_ker_eq_bot E _ (fun x _ hx => (MulAut.conj g).injective (by
     rw [map_one]; exact hx))] at h1
 

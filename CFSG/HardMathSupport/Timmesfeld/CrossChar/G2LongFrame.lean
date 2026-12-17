@@ -168,14 +168,12 @@ theorem g2PsiCoord_cast (p : ℕ) (x : G2Model ℤ) :
   rcases p with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | p <;>
     simp [g2PsiCoord, g2Cast]
 
-theorem dim_G2 : RootOps.dim Tag.G2 = 14 := by decide
-
 @[expose] def g2FramePhi : RootModule Tag.G2 L →ₗ[L] G2Model L :=
   ∑ p ∈ Finset.range 14, (RootOps.posCoord Tag.G2 L p).smulRight (g2Cast (g2FrameData p))
 
 theorem g2FramePhi_posVec {q : ℕ} (hq : q < 14) :
     g2FramePhi (RootOps.posVec Tag.G2 L q) = g2Cast (g2FrameData q) := by
-  have hq' : q < RootOps.dim Tag.G2 := by rw [dim_G2]; exact hq
+  have hq' : q < RootOps.dim Tag.G2 := by rw [CFSG.LieType.Chevalley.dim_G2]; exact hq
   simp only [g2FramePhi, LinearMap.sum_apply, LinearMap.smulRight_apply]
   rw [Finset.sum_eq_single q (fun p _ hp => by
       rw [RootOps.posCoord_posVec hq', ite_eq_right hp, zero_smul])
@@ -218,14 +216,6 @@ theorem g2FramePsi_cast {q : ℕ} (hq : q < 14) :
     (fun h => absurd (Finset.mem_range.2 hq) h)]
   change g2PsiCoord q (g2Cast (g2FrameData q)) • _ = _
   rw [g2PsiCoord_cast, g2PsiCoord_data q hq q hq, ite_eq_left rfl, Int.cast_one, one_smul]
-
-theorem ext_posVec_G2 {M : Type*} [AddCommGroup M] [Module L M]
-    {f g : RootModule Tag.G2 L →ₗ[L] M}
-    (h : ∀ p, p < 14 → f (RootOps.posVec Tag.G2 L p) = g (RootOps.posVec Tag.G2 L p)) : f = g := by
-  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  obtain ⟨p, hp, rfl⟩ := RootOps.posLabel_surjective b
-  have hp' : p < 14 := by rw [← dim_G2]; exact hp
-  simpa [RootOps.posVec_eq_single hp] using h p hp'
 
 theorem g2FramePsi_phi (x : RootModule Tag.G2 L) : g2FramePsi (g2FramePhi x) = x := by
   have h : g2FramePsi ∘ₗ g2FramePhi = (LinearMap.id : Module.End L (RootModule Tag.G2 L)) :=
@@ -375,7 +365,7 @@ theorem g2FramePhi_elt {i j : Fin 3} (hij : i ≠ j) (t : L) :
   have hpos : RootOps.rootPos (⟨g2Sigma i j, isRoot_g2Sigma hij⟩ : Root Tag.G2) = g2LongPos i j :=
     RootOps.rootPos_eq (g2LongPos_spec i j hij).1 (g2LongPos_spec i j hij).2
   refine ext_posVec_G2 fun p hp => ?_
-  have hp' : p < RootOps.dim Tag.G2 := by rw [dim_G2]; exact hp
+  have hp' : p < RootOps.dim Tag.G2 := by rw [CFSG.LieType.Chevalley.dim_G2]; exact hp
   obtain ⟨c1, c2, c3, hval⟩ := g2Frame_check i j hij p hp
   have hD : ∀ k, 1 ≤ k → k ≤ 3 →
       (rootOperatorFamily Tag.G2).D L ⟨g2Sigma i j, isRoot_g2Sigma hij⟩ k

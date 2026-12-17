@@ -7,6 +7,7 @@ public import CFSG.Mathlib.GroupTheory.CentralProductQuotient
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusSL3Algebraic
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusPSL3Two
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalResL3ThreeFix
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public noncomputable section
 
@@ -32,7 +33,7 @@ theorem eq_zero_of_forall_zpow_eq_one {Ω : Type} [Field Ω] [IsAlgClosed Ω] {k
     (h : ∀ u : Ωˣ, u ^ k = 1) : k = 0 := by
   by_contra hk
   obtain ⟨ζ, hζ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.exists_units_zpow_ne_one (L := Ω) hk
+    exists_units_zpow_ne_one (k := Ω) hk
   exact hζ (h ζ)
 
 theorem exists_weightMatrix_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgClosed Ω]
@@ -58,7 +59,7 @@ theorem exists_weightMatrix_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgCl
     simp only [Units.val_mul, mul_apply_eq_comp] at e
     change R' (rootDiag (d s u) (Finsupp.single b 1)) a =
       rootDiag (d (θ₁ s u) (θ₂ s u)) (R' (Finsupp.single b 1)) a at e
-    rw [rootDiag_single, map_smul, Finsupp.smul_apply, smul_eq_mul,
+    rw [rootDiag_single, map_smul, smul_apply, smul_eq_mul,
       CFSG.SeitzReduction.F4Pilot.rootDiag_apply, hd s u b, hd (θ₁ s u) (θ₂ s u) a] at e
     exact e
   have hrow : ∀ a : Label Tag.E6, ∃ b, R' (Finsupp.single b 1) a ≠ 0 := by
@@ -69,9 +70,9 @@ theorem exists_weightMatrix_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgCl
       intro v
       induction v using Finsupp.induction_linear with
       | zero => simp
-      | add f g hf hg => rw [map_add, Finsupp.add_apply, hf, hg, add_zero]
+      | add f g hf hg => rw [map_add, add_apply, hf, hg, add_zero]
       | single b r =>
-        rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, Finsupp.smul_apply,
+        rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, smul_apply,
           hcon b, smul_zero]
     have h1 := hall ((↑R⁻¹ : Module.End Ω (RootModule Tag.E6 Ω)) (Finsupp.single a 1))
     change ((R * R⁻¹ : ModGL Tag.E6 Ω) : Module.End Ω (RootModule Tag.E6 Ω))
@@ -88,7 +89,7 @@ theorem exists_weightMatrix_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgCl
       (Finsupp.single b 1) = _ at h1
     rw [inv_mul_cancel, Units.val_one, one_apply_eq_self, map_zero] at h1
     have h2 := congrArg (fun v : RootModule Tag.E6 Ω => v b) h1
-    simp only [Finsupp.single_eq_same, Finsupp.coe_zero, Pi.zero_apply] at h2
+    simp only [Finsupp.single_eq_same, FunLike.coe_zero, Pi.zero_apply] at h2
     exact one_ne_zero h2
   obtain ⟨b₁, hb₁⟩ := hrow ℓ₁
   obtain ⟨b₂, hb₂⟩ := hrow ℓ₂
@@ -354,7 +355,7 @@ section Embedding
 
 theorem fixedA2V_smul (u : Fin Tag.E6.rank → ℤ) :
     fixedA2V • u = fixedA2Word.foldr (reflect Tag.E6) u :=
-  CFSG.LieType.Chevalley.wordProd_smul fixedA2Word u
+  HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' fixedA2Word u
 
 set_option maxRecDepth 100000 in
 theorem fixedA2V_smul_chainRoot :
@@ -503,7 +504,7 @@ theorem fixedA2Rho_diagSL3 (L : Type) [Field L] (s u : Lˣ) :
 theorem rootChar_diagTuple {L : Type} [Field L] (s u : Lˣ) (ℓ : Label Tag.E6) :
     rootChar (diagTuple s u) (labelWt Tag.E6 ℓ) = s ^ diagWt 0 ℓ * u ^ diagWt 2 ℓ := by
   rw [diagTuple, rootChar_weylTuple, fixedA2V, ← CoxeterSystem.wordProd_reverse,
-    CFSG.LieType.Chevalley.wordProd_smul]
+    HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   simp only [rootChar, diagWt, mul_zpow, Finset.prod_mul_distrib, ← zpow_mul]
   rw [Finset.prod_zpow_eq_zpow_sum, Finset.prod_zpow_eq_zpow_sum]
   simp only [mul_comm]
@@ -1335,7 +1336,7 @@ theorem isQuasisimple_jgeom_of_centralizes_fixedA2 {Fr : Ω →+* Ω}
     have hl1 : l ^ N = 1 := funext hlN
     have hwN : w ^ N = 1 := by
       have h1 : (y₀ * w * y₀⁻¹) ^ N = 1 := by
-        rw [hl, ← CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_pow', hl1,
+        rw [hl, ← SmallExcC12.rootDiagUnit_pow_eq, hl1,
           CFSG.LieType.Chevalley.rootDiagUnit_one]
       rw [conj_pow, conj_eq_one_iff] at h1
       exact h1

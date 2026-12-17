@@ -64,7 +64,7 @@ theorem thin_of_top_mem_layerFam (hs : Std8 Ω K J S R T W z t)
   calc nbrLayer Ω K z = conjSub y (nbrLayer Ω K z) := hYn.symm
     _ = conjSub y (exactCore3 z N ⊔ oddCoreOf (nbrLayer Ω K z)) := by rw [← hthinN]
     _ = exactCore3 z J ⊔ oddCoreOf (nbrLayer Ω K z) := by
-      rw [Asc77.conjSub_sup, hOn, hcore]
+      rw [AschTight.Sec7.conjSub_sup_eq, hOn, hcore]
 
 end Top
 

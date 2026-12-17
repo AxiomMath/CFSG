@@ -14,20 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore
   CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Main
   CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Std
 
-theorem pRank_eq_of_card' {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {E : Subgroup G} (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    CFSG.Open.pRank p E = k := by
-  unfold CFSG.Open.pRank
-  have hbdd : ∀ j ∈ {k : ℕ | ∃ E' : Subgroup G, E' ≤ E ∧ IsElemAbelian p E' ∧
-      Nat.card E' = p ^ k}, j ≤ k := by
-    rintro j ⟨E', hE'le, -, hcard⟩
-    have hle : Nat.card E' ≤ Nat.card E := Subgroup.card_le_of_le hE'le
-    rw [hcard, hk] at hle
-    exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hle
-  apply le_antisymm
-  · exact csSup_le' (fun j hj => hbdd j hj)
-  · exact le_csSup ⟨k, fun j hj => hbdd j hj⟩ ⟨E, le_rfl, hE, hk⟩
-
 theorem dual_of_struct {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {E : Subgroup (V ≃ₗ[ZMod 2] V)} [Fintype E]
     {k : ℕ} {X : Fin k → Submodule (ZMod 2) V} {ρf : Fin k → (V ≃ₗ[ZMod 2] V)}
@@ -74,9 +60,9 @@ theorem core_V {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensiona
   classical
   obtain ⟨E0, hE0, hE0card⟩ := exists_elemAb_card V N hV
   have hpE0 : CFSG.Open.pRank 3 E0 = N / 2 :=
-    pRank_eq_of_card' Nat.prime_three hE0 hE0card
-  obtain ⟨kE, hkE⟩ := card_eq_pow_three hE
-  have hpE : CFSG.Open.pRank 3 E = kE := pRank_eq_of_card' Nat.prime_three hE hkE
+    HardMathSupport.Solomon.Coordinator.i224_pRank_eq Nat.prime_three hE0 hE0card
+  obtain ⟨kE, hkE⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hE
+  have hpE : CFSG.Open.pRank 3 E = kE := HardMathSupport.Solomon.Coordinator.i224_pRank_eq Nat.prime_three hE hkE
   have hge : 3 ^ (N / 2) ≤ Nat.card E := by
     rw [hkE]
     apply Nat.pow_le_pow_right (by norm_num)

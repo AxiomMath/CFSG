@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native38
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 import CFSG.Quasithin.Background.KnownMultTypes
 import CFSG.Quasithin.Background.BlueprintB2Bridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -74,7 +77,7 @@ theorem stmt5_2_11_four_of_F4
     le_antisymm (ker_conjNormal_le hUM0' hC) (le_ker_conjNormal hUab.1)
   have hcardU' : Nat.card (U.subgroupOf M0) = 2 ^ 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUM0').toEquiv, hU16]; norm_num
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := U.subgroupOf M0)
     (fun a b => by
       have := hUab.1.is_comm.comm ⟨(a : M0), Subgroup.mem_subgroupOf.mp a.2⟩
@@ -98,7 +101,7 @@ theorem stmt5_2_11_four_of_F4
   obtain ⟨-, ⟨α, hαs, hαk⟩, -⟩ := hexc
   have hψk : ψ.ker = α.ker := by
     ext k
-    rw [MonoidHom.mem_ker, hαk, CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore]
+    rw [MonoidHom.mem_ker, hαk, GH74.QTGen4.Recog.G23.open_pCore_eq]
     change Subgroup.inclusion hKM0 k ∈ φ.ker ↔ _
     rw [hker, Subgroup.mem_subgroupOf]
     change ((k : G) ∈ (CFSG.Open.pCore 2 K').map K'.subtype) ↔ _
@@ -112,7 +115,7 @@ theorem stmt5_2_11_four_of_F4
       exact Subgroup.mem_map.mpr ⟨k, h, rfl⟩
   have hcardA : Nat.card ψ.range = 2520 := by
     rw [← Subgroup.index_ker, hψk, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hαs,
-      Subgroup.card_top, card_alternatingGroup_seven]
+      Subgroup.card_top, card_alt7]
   have hAeq : ψ.range = (K'.subgroupOf M0).map φ := by
     ext a
     constructor

@@ -92,7 +92,7 @@ theorem k_BorelTorusAbelian_twistedE6 : K_BorelTorusAbelian_twistedE6 := by
     (D := twistedDatum k θ) (n := nHat θ) (H := hHat k θ)
     (twistedDatum_isCTGroupDatum θ hθ2 (iSup_twistedDatum_rootGroup θ hθ2))
     (twistedDatum_steinbergExtras θ hθ2) (twistedDatum_bruhatExtras θ)
-    (fun γ hγ => CFSG.LieType.HighestRoot.isPGroup_twistedE6_rootGroup θ
+    (fun γ hγ => ClassicalInvolution.ModelFacts.isPGroup_twistedRootGroup_e6 θ
       (isRoot_of_mem_twistedDatum_roots θ hγ))
     (CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.coprime_card_torus θ hθ2 (p := 2))
     α hα hoddα S hS

@@ -5,8 +5,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeTransp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KRankOneBorel.Holds
 public import CFSG.Timmesfeld.Bridge.RootClosureRankOne
 public import CFSG.GroupTheory.PowMemSupOfPGroup
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeAEqVRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -17,12 +19,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_range_eq_of_ker_eq {X Y Z : Type*} [Group X] [Group Y] [Group Z]
-    (f : X →* Y) (g : X →* Z) (h : f.ker = g.ker) :
-    Nat.card f.range = Nat.card g.range := by
-  rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv,
-    ← Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, h]
 
 theorem closure_twoElements_map_eq_top {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
     (hf : Function.Surjective f) {S : Set X} (hS : ∀ x ∈ S, ∃ n : ℕ, x ^ 2 ^ n = 1)
@@ -119,33 +115,7 @@ private theorem Ctx23L.isPGroup_sup_quotient_L0 {D : Data G} {Ch : Choice2011 G}
   CFSG.GroupTheory.isPGroup_quotient_sup_left (p := 2) (T := D.T) (C := c.L0)
     (CFSG.ABGLocalTools.IsSylowOf.isPGroup D.sylowG)
 
-omit [Finite G] in
-private theorem closure_twoElements_subgroup_eq_top {R : Subgroup G}
-    (hgen : ∃ S : Set G, (∀ x ∈ S, ∃ n : ℕ, x ^ (2 ^ n) = 1) ∧ R = Subgroup.closure S) :
-    (⊤ : Subgroup ↥R) ≤ Subgroup.closure {x : ↥R | ∃ n : ℕ, x ^ 2 ^ n = 1} := by
-  obtain ⟨S, hS2, hSR⟩ := hgen
-  have hSsub : ∀ x ∈ S, x ∈ R := fun x hx => by
-    rw [hSR]
-    exact Subgroup.subset_closure hx
-  let S' : Set ↥R := {x | (x : G) ∈ S}
-  have hS'2 : ∀ x ∈ S', ∃ n : ℕ, x ^ 2 ^ n = 1 := by
-    rintro x hx
-    obtain ⟨n, hn⟩ := hS2 (x : G) hx
-    exact ⟨n, Subtype.ext (by simpa using hn)⟩
-  have hS'gen : Subgroup.closure S' = ⊤ := by
-    have himg : R.subtype '' S' = S := by
-      ext x
-      exact ⟨fun h => by obtain ⟨y, hy, rfl⟩ := h; exact hy,
-        fun hx => ⟨⟨x, hSsub x hx⟩, hx, rfl⟩⟩
-    have hmap : (Subgroup.closure S').map R.subtype = R := by
-      rw [MonoidHom.map_closure, himg]
-      exact hSR.symm
-    refine Subgroup.map_injective R.subtype_injective ?_
-    rw [hmap, Subgroup.map_top, Subgroup.range_subtype]
-  rw [← hS'gen]
-  exact Subgroup.closure_mono hS'2
-
-private theorem closure_twoElements_quotient_eq_top {R : Type*} [Group R] {N : Subgroup R}
+public theorem closure_twoElements_quotient_eq_top {R : Type*} [Group R] {N : Subgroup R}
     [N.Normal]
     (hgen : (⊤ : Subgroup R) ≤ Subgroup.closure {x : R | ∃ n : ℕ, x ^ 2 ^ n = 1}) :
     (⊤ : Subgroup (R ⧸ N)) ≤ Subgroup.closure {y : R ⧸ N | ∃ n : ℕ, y ^ 2 ^ n = 1} := by
@@ -186,7 +156,7 @@ private theorem Ctx23L.odd_card_image_inf_M {D : Data G} {Ch : Choice2011 G}
         (Subgroup.inclusion inf_le_right x) = 1 ↔
         (x : G) ∈ CFSG.Open.pCoreOf 2 c.L0 :=
       (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥c.L0)
-        (Subgroup.inclusion inf_le_right x)).trans (CFSG.mem_openPCoreOf_iff _).symm
+        (Subgroup.inclusion inf_le_right x)).trans (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).symm
     rw [hiff]
     exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
   have hcard : Nat.card f₁.range = Nat.card f₂.range :=
@@ -212,7 +182,7 @@ private theorem Ctx23L.odd_card_image_inf_M {D : Data G} {Ch : Choice2011 G}
     Ctx23L.solvable_normal_le_center_bar2 c hNnormal hsolvRange
   have hoddCenter : Odd (Nat.card (Subgroup.center (Bar2 c.L0))) :=
     odd_card_center_bar2 (Bar2 c.L0)
-      (CFSG.Timmesfeld.Bridge.RootClosure.pCore_quotient_pCore_eq_bot (K := ↥c.L0))
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient (Y := ↥c.L0))
   have hoddBar : Odd (Nat.card ↥(barImage c.L0 R₀)) :=
     hoddCenter.of_dvd_nat (Subgroup.card_dvd_of_le hcenter)
   have hoddRange : Odd (Nat.card ↥f₂.range) := by

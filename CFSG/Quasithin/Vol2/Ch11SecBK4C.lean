@@ -118,7 +118,7 @@ theorem le_rkIdx_sl3 [Finite G] [Finite K] (hV : IsElemAbelian 2 V)
     rw [hM, hK, show 3 * n = n + 2 * n by ring, pow_add] at h1
     exact Nat.le_of_mul_le_mul_left h1 (by positivity)
   have h3 := le_rkIdx_add hV hf (C := fixV (Subgroup.zpowers (SecA.conjV V x hxV)))
-    (fun w hw => by rw [← hT, mem_fixV_zpowers.mp hw]) hM h2
+    (fun w hw => by rw [← hT, mem_fixV_zpowers_iff_apply.mp hw]) hM h2
   omega
 
 theorem le_rkIdx_sp4 [Finite G] [Finite K] (hV : IsElemAbelian 2 V)
@@ -144,7 +144,7 @@ theorem le_rkIdx_sp4 [Finite G] [Finite K] (hV : IsElemAbelian 2 V)
     rw [hM, hK, show 4 * n = n + 3 * n by ring, pow_add] at h1
     exact Nat.le_of_mul_le_mul_left h1 (by positivity)
   have h3 := le_rkIdx_add hV hf (C := fixV (Subgroup.zpowers (SecA.conjV V x hxV)))
-    (fun w hw => by rw [← hT, mem_fixV_zpowers.mp hw]) hM h2
+    (fun w hw => by rw [← hT, mem_fixV_zpowers_iff_apply.mp hw]) hM h2
   omega
 
 theorem le_rkIdx_g2 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelian 2 V)
@@ -157,7 +157,7 @@ theorem le_rkIdx_g2 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelian 2 V)
     (hx2 : SecA.conjV V x hxV * SecA.conjV V x hxV = 1) :
     2 * n ≤ rkIdx (fixV (Subgroup.zpowers (SecA.conjV V x hxV))) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨c, γ, σ, hc, hact⟩ := G2Q8.exists_smul_frob_conjV
     (X := Subgroup.normalizer (L : Set G)) hf hc0 hc1 hK hn inf_le_left (e := x) ⟨hxL, hxV⟩
   let T : (Ix3 → K) →+ (Ix3 → K) :=
@@ -175,7 +175,7 @@ theorem le_rkIdx_g2 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelian 2 V)
     intro a y
     show c • g2Act γ (G2Q8.frobQ (σ : K →+* K) (a • y)) =
       (σ : K →+* K) a • (c • g2Act γ (G2Q8.frobQ (σ : K →+* K) y))
-    rw [G2Q8.frobQ_smul, G2Q8.g2Act_smul, smul_comm]
+    rw [G2Q8.frobQ_smul, JonesParshall.g2Act_smul, smul_comm]
   have hM := card_fun_six hK
   have hbound : Nat.card {z : Ix3 → K // T z = z} ≤ 2 ^ (4 * n) := by
     by_cases hσ : ∃ θ, σ θ ≠ θ
@@ -198,7 +198,7 @@ theorem le_rkIdx_g2 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelian 2 V)
       have hγγ : ∀ y, g2Act (γ * γ) y = (c * c)⁻¹ • y := by
         intro y
         have h1 := hsq y
-        rw [G2Q8.g2Act_smul, smul_smul, ← G2Q8.g2Act_mul_apply] at h1
+        rw [JonesParshall.g2Act_smul, smul_smul, ← G2Q8.g2Act_mul_apply] at h1
         calc g2Act (γ * γ) y = (c * c)⁻¹ • ((c * c) • g2Act (γ * γ) y) := by
               rw [smul_smul, inv_mul_cancel₀ (mul_ne_zero hc hc), one_smul]
           _ = (c * c)⁻¹ • y := by rw [h1]
@@ -221,7 +221,7 @@ theorem le_rkIdx_g2 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelian 2 V)
       refine le_trans (le_of_eq (Nat.card_congr (Equiv.subtypeEquivRight fun z => ?_))) h1
       rw [G2Q8.mem_fixQ, hT', hc1', one_smul]
   have h3 := le_rkIdx_add hV hf (C := fixV (Subgroup.zpowers (SecA.conjV V x hxV)))
-    (fun w hw => by rw [← hT, mem_fixV_zpowers.mp hw]) hM hbound
+    (fun w hw => by rw [← hT, mem_fixV_zpowers_iff_apply.mp hw]) hM hbound
   omega
 
 end Conj

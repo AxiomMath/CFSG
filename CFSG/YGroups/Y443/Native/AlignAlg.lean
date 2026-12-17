@@ -3,6 +3,8 @@ module
 public import CFSG.YGroups.Y443.Native.Align
 public import CFSG.YGroups.Y443.Native.Hom
 public import CFSG.YGroups.Y443.CentralProjection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +20,7 @@ open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons eva
   ⟨y443Gen 0 * y443Gen s, by
     rw [y443_mem_derived_iff]
     simp only [y443Gen, map_mul, y443Parity_of]
-    exact Y443.z2_eps_mul_self⟩
+    exact ofAdd_one_mul_self⟩
 
 theorem coe_axL (s : ℕ) : ((axL s : MonsterY443Derived) : MonsterY443) = y443Gen 0 * y443Gen s :=
   rfl
@@ -131,3 +133,26 @@ theorem fM_y443C_eq :
   rw [y443C_eq_evalM, fM_evalM slet slet_le, wcWord, wordLin_wcWordOf slet slet_le]
 
 end CFSG.YGroups.Y443
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabMThreeA
+open CFSG.Monster
+open CFSG.Monster.Griess
+open CFSG.Monster.Generated
+open CFSG.YGroups
+open CFSG.YGroups.Y443
+open CFSG.Open
+
+public theorem fM_C_comm_Tl
+    {i : ℕ} (hi : i < 12) (hi4 : i ≠ 4) :
+    fM y443C * fM (y443Tl i) = fM (y443Tl i) * fM y443C := by
+  have h := y443C_comm_T (s := y443GenOfLetter i) (by
+    intro hs
+    have h4 := y443LetterOfGen_eq_four_iff.2 hs
+    rw [y443LetterOfGen_genOfLetter i hi] at h4
+    exact hi4 h4)
+  rw [← map_mul, ← map_mul]
+  exact congrArg fM h.symm
+
+end CFSG.HardMathSupport.Dickson.I271.TabMThreeA

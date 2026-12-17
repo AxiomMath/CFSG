@@ -31,7 +31,7 @@ theorem tZero_mem_center : tZero hN ∈ center (Ct N hN) :=
   mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_singleton_iff.mp g.2)
 
 theorem mem_zpowers_tZero_iff {x : Ct N hN} : x ∈ zpowers (tZero hN) ↔ x = 1 ∨ x = tZero hN :=
-  Setting.mem_zpowers_iff_of_mul_self (tZero_mul_self hN)
+  SectionRank.mem_zpowers_iff_eq_or_of_sq (tZero_mul_self hN)
 
 theorem qmat_zero_zero_eq (c : ZMod 2) : qmat hN 0 0 c = 1 ∨ qmat hN 0 0 c = tZero hN := by
   rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c with rfl | rfl

@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.LocalAnalysis.EvenBN.Common.FongSeitzFourB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,74 +47,7 @@ theorem inf_centralizer_ne_bot_of_isPGroup [Finite Q] {p : ℕ} [Fact p.Prime] {
   rw [hbot, mem_bot] at hmem
   exact ha (Subtype.ext (Subtype.ext hmem))
 
-theorem map_inf_centralizer (e : MulAut Q) (X H : Subgroup Q) :
-    (X ⊓ centralizer (H : Set Q)).map e.toMonoidHom =
-      X.map e.toMonoidHom ⊓ centralizer ((H.map e.toMonoidHom : Subgroup Q) : Set Q) := by
-  ext y
-  rw [mem_map_equiv, mem_inf, mem_inf, mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro ⟨hX, hC⟩
-    refine ⟨hX, fun h hh => ?_⟩
-    rw [SetLike.mem_coe, mem_map_equiv] at hh
-    have := congrArg e (hC _ hh)
-    simpa using this
-  · rintro ⟨hX, hC⟩
-    refine ⟨hX, fun h hh => ?_⟩
-    have hh' : e h ∈ ((H.map e.toMonoidHom : Subgroup Q) : Set Q) := by
-      rw [SetLike.mem_coe, mem_map_equiv]
-      simpa using hh
-    have := congrArg e.symm (hC _ hh')
-    simpa using this
-
-theorem map_conj_of_normal (H : Subgroup Q) [H.Normal] (g : Q) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext y
-  rw [mem_map_equiv]
-  constructor
-  · intro hy
-    have := ‹H.Normal›.conj_mem _ hy g
-    rwa [show g * (MulAut.conj g).symm y * g⁻¹ = y by simp [MulAut.conj_symm_apply]; group]
-      at this
-  · intro hy
-    have := ‹H.Normal›.conj_mem _ hy g⁻¹
-    simpa [MulAut.conj_symm_apply] using this
-
-theorem mem_normalizer_of_normal (H : Subgroup Q) [H.Normal] (g : Q) :
-    g ∈ normalizer (H : Set Q) := by
-  rw [normalizer_eq_top H]
-  exact mem_top g
-
-theorem centralizer_sup_eq (A B : Subgroup Q) :
-    centralizer ((A ⊔ B : Subgroup Q) : Set Q) =
-      centralizer (A : Set Q) ⊓ centralizer (B : Set Q) := by
-  refine le_antisymm (le_inf (centralizer_le (SetLike.coe_subset_coe.2 le_sup_left))
-    (centralizer_le (SetLike.coe_subset_coe.2 le_sup_right))) fun x hx => ?_
-  have h1 : zpowers x ≤ centralizer (A : Set Q) := (zpowers_le).2 (mem_inf.1 hx).1
-  have h2 : zpowers x ≤ centralizer (B : Set Q) := (zpowers_le).2 (mem_inf.1 hx).2
-  rw [le_centralizer_iff] at h1 h2
-  have h3 : A ⊔ B ≤ centralizer ((zpowers x : Subgroup Q) : Set Q) := sup_le h1 h2
-  rw [le_centralizer_iff] at h3
-  exact h3 (mem_zpowers x)
-
 variable [Finite Q]
-
-theorem card_mul_card_le_card_sup_mul_card_inf (A B : Subgroup Q) :
-    Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) := by
-  have e1 : A.relIndex B * Nat.card ↥(A ⊓ B) = Nat.card B := by
-    rw [Subgroup.relIndex_mul_card]
-  have e2 : A.relIndex (A ⊔ B) * Nat.card A = Nat.card ↥(A ⊔ B) := by
-    have := Subgroup.relIndex_mul_card A (A ⊔ B)
-    rwa [inf_eq_left.mpr le_sup_left] at this
-  have hne0 : A.relIndex (A ⊔ B) ≠ 0 := by
-    intro h
-    rw [h] at e2
-    have : 0 < Nat.card ↥(A ⊔ B) := Nat.card_pos
-    omega
-  have hle : A.relIndex B ≤ A.relIndex (A ⊔ B) :=
-    Subgroup.relIndex_le_of_le_right le_sup_right hne0
-  calc Nat.card A * Nat.card B = Nat.card A * (A.relIndex B * Nat.card ↥(A ⊓ B)) := by rw [e1]
-    _ ≤ Nat.card A * (A.relIndex (A ⊔ B) * Nat.card ↥(A ⊓ B)) := by gcongr
-    _ = Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) := by rw [← e2]; ring
 
 theorem exists_split {σ : MulAut Q} {X Λ V F : Subgroup Q} {r : Q} {q : ℕ} (hq : 2 ≤ q)
     [X.Normal] [Λ.Normal] (hσX : X.map σ.toMonoidHom = X) (hcen : X ⊓ center Q = ⊥)
@@ -135,12 +73,12 @@ theorem exists_split {σ : MulAut Q} {X Λ V F : Subgroup Q} {r : Q} {q : ℕ} (
   set D' : Subgroup Q := X ⊓ centralizer (W' : Set Q) with hD'def
   have hXρ : X.map ρ.toMonoidHom = X := by
     rw [hρ]
-    exact map_conj_of_normal _ r
+    exact QuasiDihedralFusion.map_conj_eq_of_normal _ r
   have hΛρ : Λ.map ρ.toMonoidHom = Λ := by
     rw [hρ]
-    exact map_conj_of_normal _ r
+    exact QuasiDihedralFusion.map_conj_eq_of_normal _ r
   have hD' : D' = (D.map σ.toMonoidHom).map ρ.toMonoidHom := by
-    rw [hDdef, map_inf_centralizer, map_inf_centralizer, hσX, hXρ]
+    rw [hDdef, TrialityD4.ProductCase.ProductN2Aux.map_inf_centralizer_aux, TrialityD4.ProductCase.ProductN2Aux.map_inf_centralizer_aux, hσX, hXρ]
   have hFD : F ≤ D := le_inf hFX hFV
   have hFrD' : F.map ρ.toMonoidHom ≤ D' := by
     rw [hD']
@@ -170,7 +108,7 @@ theorem exists_split {σ : MulAut Q} {X Λ V F : Subgroup Q} {r : Q} {q : ℕ} (
       intro v hv
       rw [mem_normalizer_iff]
       intro x
-      have hvX : v ∈ normalizer (X : Set Q) := mem_normalizer_of_normal X v
+      have hvX : v ∈ normalizer (X : Set Q) := Quasithin.A10.mem_normalizer_of_normal X v
       have hvW : v ∈ normalizer (W' : Set Q) := hVn hv
       rw [mem_inf, mem_inf]
       constructor
@@ -223,7 +161,7 @@ theorem exists_split {σ : MulAut Q} {X Λ V F : Subgroup Q} {r : Q} {q : ℕ} (
       _ = Nat.card D := hidx
   have hDr : D.map ρ.toMonoidHom =
       X ⊓ centralizer ((V.map ρ.toMonoidHom : Subgroup Q) : Set Q) := by
-    rw [hDdef, map_inf_centralizer, hXρ]
+    rw [hDdef, TrialityD4.ProductCase.ProductN2Aux.map_inf_centralizer_aux, hXρ]
   have hBD : B = D ⊓ D.map ρ.toMonoidHom := by
     rw [hDr]
     refine le_antisymm (le_inf (inf_le_inf_left _ (centralizer_le (SetLike.coe_subset_coe.2 hVΛ)))
@@ -234,7 +172,7 @@ theorem exists_split {σ : MulAut Q} {X Λ V F : Subgroup Q} {r : Q} {q : ℕ} (
       obtain ⟨⟨hxX, hxC₁⟩, ⟨-, hxC₂⟩⟩ := hx
       refine mem_inf.2 ⟨hxX, ?_⟩
       have : x ∈ centralizer ((V ⊔ V.map ρ.toMonoidHom : Subgroup Q) : Set Q) := by
-        rw [centralizer_sup_eq]
+        rw [centralizer_sup_eq_inf]
         exact mem_inf.2 ⟨hxC₁, hxC₂⟩
       exact centralizer_le (SetLike.coe_subset_coe.2 hgen) this
   have hcDr : Nat.card (D.map ρ.toMonoidHom) = Nat.card D :=
@@ -243,7 +181,7 @@ theorem exists_split {σ : MulAut Q} {X Λ V F : Subgroup Q} {r : Q} {q : ℕ} (
     have h1 : Nat.card D * Nat.card (D.map ρ.toMonoidHom) ≤
         Nat.card (D ⊔ D.map ρ.toMonoidHom : Subgroup Q) *
           Nat.card (D ⊓ D.map ρ.toMonoidHom : Subgroup Q) :=
-      card_mul_card_le_card_sup_mul_card_inf D (D.map ρ.toMonoidHom)
+      card_mul_card_le_sup D (D.map ρ.toMonoidHom)
     have h2 : Nat.card (D ⊔ D.map ρ.toMonoidHom : Subgroup Q) ≤ Nat.card X :=
       card_le_of_le (sup_le inf_le_left (by rw [hDr]; exact inf_le_left))
     rw [hcDr, ← hBD] at h1
@@ -267,14 +205,14 @@ theorem exists_split {σ : MulAut Q} {X Λ V F : Subgroup Q} {r : Q} {q : ℕ} (
     omega
   have hσB : B.map σ.toMonoidHom =
       X ⊓ centralizer ((Λ.map σ.toMonoidHom : Subgroup Q) : Set Q) := by
-    rw [hBdef, map_inf_centralizer, hσX]
+    rw [hBdef, TrialityD4.ProductCase.ProductN2Aux.map_inf_centralizer_aux, hσX]
   have hBσB : B ⊓ B.map σ.toMonoidHom = ⊥ := by
     rw [hσB, eq_bot_iff, ← hcen]
     intro x hx
     obtain ⟨⟨hxX, hxC₁⟩, ⟨-, hxC₂⟩⟩ := hx
     refine mem_inf.2 ⟨hxX, ?_⟩
     have : x ∈ centralizer ((Λ ⊔ Λ.map σ.toMonoidHom : Subgroup Q) : Set Q) := by
-      rw [centralizer_sup_eq]
+      rw [centralizer_sup_eq_inf]
       exact mem_inf.2 ⟨hxC₁, hxC₂⟩
     rw [hΛσ] at this
     rw [mem_center_iff]
@@ -297,7 +235,7 @@ theorem exists_split {σ : MulAut Q} {X Λ V F : Subgroup Q} {r : Q} {q : ℕ} (
   have hcB := hFS B inf_le_left hBn hnc
   have hcσB : Nat.card (B.map σ.toMonoidHom) = Nat.card B := card_map_of_injective σ.injective
   have hle : B ⊔ B.map σ.toMonoidHom ≤ X := sup_le inf_le_left (by rw [hσB]; exact inf_le_left)
-  have hprod := card_mul_card_le_card_sup_mul_card_inf B (B.map σ.toMonoidHom)
+  have hprod := card_mul_card_le_sup B (B.map σ.toMonoidHom)
   rw [hBσB, card_bot, mul_one, hcσB] at hprod
   have hsupc : Nat.card (B ⊔ B.map σ.toMonoidHom : Subgroup Q) ≤ q ^ 4 := hcX ▸ card_le_of_le hle
   have hB2 : Nat.card B * Nat.card B ≤ q ^ 2 * q ^ 2 := by
@@ -376,9 +314,9 @@ theorem commutator_sup_le_of_le_centralizer {K B : Subgroup Q}
   intro a ha c hc
   obtain ⟨k₁, hk₁, b₁, hb₁, rfl⟩ := hdec a ha
   obtain ⟨k₂, hk₂, b₂, hb₂, rfl⟩ := hdec c hc
-  have h1 : b₁ * k₂ = k₂ * b₁ := (hzB b₁ hb₁ k₂ (mem_sup_left hk₂)).symm
-  have h2 : b₁ * b₂ = b₂ * b₁ := (hzB b₁ hb₁ b₂ (mem_sup_right hb₂)).symm
-  have h3 : b₂ * k₁⁻¹ = k₁⁻¹ * b₂ := (hzB b₂ hb₂ k₁⁻¹ (inv_mem (mem_sup_left hk₁))).symm
+  have h1 : b₁ * k₂ = k₂ * b₁ := (hzB b₁ hb₁ k₂ (Subgroup.mem_sup_left hk₂)).symm
+  have h2 : b₁ * b₂ = b₂ * b₁ := (hzB b₁ hb₁ b₂ (Subgroup.mem_sup_right hb₂)).symm
+  have h3 : b₂ * k₁⁻¹ = k₁⁻¹ * b₂ := (hzB b₂ hb₂ k₁⁻¹ (inv_mem (Subgroup.mem_sup_left hk₁))).symm
   have e : ⁅k₁ * b₁, k₂ * b₂⁆ = ⁅k₁, k₂⁆ := by
     rw [commutatorElement_def, commutatorElement_def]
     calc k₁ * b₁ * (k₂ * b₂) * (k₁ * b₁)⁻¹ * (k₂ * b₂)⁻¹
@@ -416,7 +354,7 @@ theorem commutator_eq_bot_of_split {σ : MulAut Q} {X Λ Y P : Subgroup Q} [X.No
   have hΛσn : (Λ.map σ.toMonoidHom).Normal := Subgroup.Normal.map ‹Λ.Normal› _ σ.surjective
   have hσB : B.map σ.toMonoidHom =
       X ⊓ centralizer ((Λ.map σ.toMonoidHom : Subgroup Q) : Set Q) := by
-    rw [hBdef, map_inf_centralizer, hσX]
+    rw [hBdef, TrialityD4.ProductCase.ProductN2Aux.map_inf_centralizer_aux, hσX]
   set Bσ : Subgroup Q := X ⊓ centralizer ((Λ.map σ.toMonoidHom : Subgroup Q) : Set Q)
     with hBσdef
   have hsplit' : B ⊔ Bσ = X := by rw [← hσB]; exact hsplit
@@ -435,7 +373,7 @@ theorem commutator_eq_bot_of_split {σ : MulAut Q} {X Λ Y P : Subgroup Q} [X.No
   have hΛΛ : ⁅Λ, Λ⁆ ≤ Y ⊔ Bσ := by
     rw [← hΛeq]
     exact (commutator_sup_le_of_le_centralizer hBc).trans (hself _)
-  have hYN : Y ≤ normalizer (Bσ : Set Q) := fun y _ => mem_normalizer_of_normal Bσ y
+  have hYN : Y ≤ normalizer (Bσ : Set Q) := fun y _ => Quasithin.A10.mem_normalizer_of_normal Bσ y
   have hYB := coe_mul_of_left_le_normalizer_right Y Bσ hYN
   have hPX : P ⊓ X ≤ Bσ := by
     intro x hx
@@ -457,7 +395,7 @@ theorem commutator_eq_bot_of_split {σ : MulAut Q} {X Λ Y P : Subgroup Q} [X.No
     rw [← map_commutator, hP]
   have hle := le_centralizer_of_stability (H := P) (A := P ⊓ X) (J := P.map σ.toMonoidHom)
     (fun a ha b hb => hXab a (mem_inf.1 ha).2 b (mem_inf.1 hb).2) hJ
-    (fun j _ => mem_normalizer_of_normal P j)
+    (fun j _ => Quasithin.A10.mem_normalizer_of_normal P j)
     (fun j hj a ha => by
       have haC := (mem_inf.1 (hPX ha)).2
       exact ((mem_centralizer_iff.1 haC) j (hσPΛ hj)))
@@ -668,7 +606,7 @@ theorem exists_perfect_commuting_factor
   have hX2 : IsPGroup 2 X := hV2.to_le hXV
   obtain ⟨C, hCV, hCX, hCsup⟩ := exists_complement_of_elementary hEV hE hEX
   obtain ⟨Y, hYΛ, hYX, hYsup⟩ := exists_complement_of_sylow hXΛ
-    (fun g _ => mem_normalizer_of_normal X g) hXab hX2 ⟨S₀, hS₀⟩ hCV hCX hCsup
+    (fun g _ => Quasithin.A10.mem_normalizer_of_normal X g) hXab hX2 ⟨S₀, hS₀⟩ hCV hCX hCsup
   set f : Y →* Matrix.SpecialLinearGroup (Fin 2) K := θ₁.comp (inclusion hYΛ) with hf
   have hfinj : Function.Injective f := by
     rw [injective_iff_map_eq_one]
@@ -682,7 +620,7 @@ theorem exists_perfect_commuting_factor
     intro g
     obtain ⟨l, rfl⟩ := hθ₁ g
     have hl : (l : Q) ∈ ((Y ⊔ X : Subgroup Q) : Set Q) := by rw [hYsup]; exact l.2
-    rw [coe_mul_of_left_le_normalizer_right Y X (fun g _ => mem_normalizer_of_normal X g)]
+    rw [coe_mul_of_left_le_normalizer_right Y X (fun g _ => Quasithin.A10.mem_normalizer_of_normal X g)]
       at hl
     obtain ⟨y, hy, x, hx, hyx⟩ := Set.mem_mul.1 hl
     refine ⟨⟨y, hy⟩, ?_⟩
@@ -707,7 +645,7 @@ theorem exists_perfect_commuting_factor
       intro b hb
       exact hXab _ (hBX hb) _ hx
     have := Common.sl2_card_sq_le_of_not_le_centralizer eσY hK hm
-      (fun b hb => hXsq b (hBX hb)) (fun g _ => mem_normalizer_of_normal B g) hnc'
+      (fun b hb => hXsq b (hBX hb)) (fun g _ => Quasithin.A10.mem_normalizer_of_normal B g) hnc'
     rwa [hK] at this
   have hsplit := (exists_split (q := 2 ^ m) (Nat.le_self_pow (by omega) 2) hσX hcen hΛσ hV2
     hVΛ hXV hrΛ hgen hVn hFX hFV hσF hFr hFS hcX hcF).1

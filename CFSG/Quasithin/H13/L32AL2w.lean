@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32AL2v
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -36,15 +38,9 @@ theorem ut_inv_entries {A : GL (Fin 2) F} (hA : IsUT A) :
   · have e11 := congrFun (congrFun h1 1) 1
     rwa [Matrix.mul_apply, Fin.sum_univ_two, hA', zero_mul, zero_add, Matrix.one_apply_eq] at e11
 
-theorem sl_ut_det {g : SpecialLinearGroup (Fin 2) F} (hg : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
-    (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-  have := g.2
-  rw [Matrix.det_fin_two, hg, mul_zero, sub_zero] at this
-  exact this
-
 theorem conj_utS {g : SpecialLinearGroup (Fin 2) F} (hg : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
     (x : F) : g * utS x * g⁻¹ = utS ((g : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * x) := by
-  have hd := sl_ut_det hg
+  have hd := upper_det hg
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_inv]
@@ -128,15 +124,6 @@ theorem eq_one_of_actsSmul_mem_range [CharP F 2] {z : MulAut (VM F)} {e : F} (hz
   rw [Matrix.det_transpose, k.2, Matrix.det_smul, (g⁻¹).2, mul_one, Fintype.card_fin] at hdet
   have h3 : (e + 1) * (e + 1) = 0 := by linear_combination -hdet + (e + 1) * h2
   linear_combination mul_self_eq_zero.mp h3 - h2
-
-theorem sq_sq_eq [Finite F] (h4 : Nat.card F = 4) (c : F) : (c ^ 2) ^ 2 = c := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card, h4]
-  have := FiniteField.pow_card c
-  rw [hcard] at this
-  rw [← pow_mul]
-  exact this
 
 theorem smul_mul_smul_mul_transpose (r s u : F) (M N Z : Matrix (Fin 2) (Fin 2) F) :
     (r • M) * (s • N) * (u • Z)ᵀ = (r * s * u) • (M * N * Zᵀ) := by
@@ -268,9 +255,9 @@ theorem diag_eq_of_comm [CharP F 2] {g h : SpecialLinearGroup (Fin 2) F} {A : GL
   have hHU : IsUT H := hh
   obtain ⟨hH10, hH00, hH11⟩ := ut_inv_entries hHU
   have hGH : (G : Matrix (Fin 2) (Fin 2) F) 0 0 * (G : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 :=
-    sl_ut_det hg
+    upper_det hg
   have hHH : (H : Matrix (Fin 2) (Fin 2) F) 0 0 * (H : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 :=
-    sl_ut_det hh
+    upper_det hh
   simp only [Units.val_mul] at h00 h11
   obtain ⟨o1, o2, o3⟩ := ut_mul_entries hGu hAu
   obtain ⟨n1, n2, n3⟩ := ut_mul_entries o1 hH10

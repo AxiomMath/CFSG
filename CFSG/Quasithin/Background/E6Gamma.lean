@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E6Hyp
 public import CFSG.Quasithin.Background.C1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,27 +29,6 @@ end Gamma
 section Lemma65
 
 variable {G : Type} [Group G] [Finite G] {T M V U : Subgroup G}
-
-theorem le_of_isSylowIn_of_le {Q P K : Subgroup G} (hQ : IsSylowIn 2 Q K) (hQP : Q ≤ P)
-    (hPK : P ≤ K) (hP : IsPGroup 2 P) : P ≤ Q := by
-  have h1 : Q.relIndex P ∣ Q.relIndex K :=
-    ⟨P.relIndex K, (Subgroup.relIndex_mul_relIndex Q P K hQP hPK).symm⟩
-  have h2 : Q.relIndex P = 2 ^ E3.mQuot P Q := E3.relIndex_eq_two_pow hP Q
-  by_contra hne
-  have h3 : Q.relIndex P ≠ 1 := fun h => hne (Subgroup.relIndex_eq_one.1 h)
-  have h4 : 2 ∣ Q.relIndex P := by
-    rw [h2]
-    refine dvd_pow_self 2 fun h0 => h3 ?_
-    rw [h2, h0, pow_zero]
-  exact hQ.not_dvd_relIndex (h4.trans h1)
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_of_char {Q C : Subgroup G} (hCQ : C ≤ Q)
-    (hchar : (C.subgroupOf Q).Characteristic) :
-    Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := Q)
-    (C.subgroupOf Q)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCQ] at this
 
 theorem e6_5_sylow_M (h : E6.HypE61 T M V) (hU : U ∈ gammaE64 V M) :
     IsSylowIn 2 (T ⊓ Subgroup.centralizer (V : Set G)) (M ⊓ Subgroup.centralizer (U : Set G)) := by
@@ -86,7 +66,7 @@ theorem e6_5_one (h : E6.HypE61 T M V) (hU : U ∈ gammaE64 V M) :
       have := (Subgroup.subgroupOf_eq_top.1 htop)
       exact this hx
     have hlt2 := hNC _ hlt
-    obtain ⟨x, hxN, hxQ⟩ := IsConcreteLE.exists_of_lt hlt2
+    obtain ⟨x, hxN, hxQ⟩ := exists_mem_notMem_of_lt hlt2
     have hxN' : (x : G) ∈ Subgroup.normalizer (Q : Set G) := by
       rw [Subgroup.mem_normalizer_iff]
       intro g
@@ -121,7 +101,7 @@ theorem e6_5_two (h : E6.HypE61 T M V) (hU : U ∈ gammaE64 V M) :
   refine ⟨?_, lt_of_le_of_ne inf_le_left fun heq => hHM ?_⟩
   · refine iSup_le fun C => iSup_le fun hCQ => iSup_le fun hC1 => iSup_le fun hchar => ?_
     refine inf_le_inf_left _ ?_
-    have hNQC := normalizer_le_normalizer_of_char hCQ hchar
+    have hNQC := normalizer_le_normalizer_of_characteristic hCQ hchar
     have hUM := h.isUniqueM_of_le hC1 (h.isPGroup_Q.to_le hCQ) (inf_le_left.trans hNQC)
     exact hUM.1.2
   · rw [← heq]
@@ -132,7 +112,7 @@ theorem e6_5_three (h : E6.HypE61 T M V) (hU : U ∈ gammaE64 V M) :
       Subgroup.centralizer (U : Set G) ⊓ M ≤ Subgroup.normalizer (V : Set G) := by
   obtain ⟨hUV, hU1, -, -⟩ := hU
   refine ⟨le_inf (fun v hv => Subgroup.mem_centralizer_iff.2 fun u hu =>
-    B2F.isElemAbelian_comm h.isElemAbelian (hUV hu) hv) (h.le.trans h.inM.2), ?_⟩
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian (hUV hu) hv) (h.le.trans h.inM.2), ?_⟩
   intro g hg
   by_contra hgN
   have hTI := h.tiSet.2 g hg.2 hgN

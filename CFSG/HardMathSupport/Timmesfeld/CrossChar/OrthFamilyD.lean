@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthFamily
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
 
 public section
 
@@ -25,7 +26,7 @@ theorem crossCharFamAt_D_orth : CrossCharFamAt .D regimeDOrth := by
   have hr : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D r q, hv⟩ r q (Or.inr (Or.inl rfl))
   have hring : ringChar F = q.p :=
@@ -63,7 +64,7 @@ theorem crossCharFamAt_D_orth : CrossCharFamAt .D regimeDOrth := by
         · exact h
       subst h4
       exact OutStructure.outPChain_POmegaPlus_four_gen hp hp5 hmodelT
-    · exact (CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_POmegaPlus_ge_five_of_ne_two hp hp2
+    · exact (Tables.T1b.outPNice_POmegaPlus_all_ge_five hp hp2
         h5 hmodelT).toChain
   exact IsLocallyBalancedAbs.of_mulEquiv e
     (isLocallyBalancedAbs_projOrth hQ hT hp hp3 hpl hCL hO)
@@ -76,7 +77,7 @@ theorem crossCharFamAt_twistedD_orth : CrossCharFamAt .twistedD regimeTwistedDOr
   have hr : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.twistedD r q, hv⟩ r q (Or.inr (Or.inr rfl))
   have hring : ringChar F = q.p :=
@@ -107,7 +108,7 @@ theorem crossCharFamAt_twistedD_orth : CrossCharFamAt .twistedD regimeTwistedDOr
             rw [Units.val_one, one_mul]
             exact (coordinateMinusIsometry r F hn b c).symm.map_app v)) hCLm
   have hO : OutStructure.OutPChain p (ProjOrthDerived (quadMinus r F b c)) :=
-    (CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_POmegaMinus_of_ne_two hp hp2
+    (Tables.T1b.outPNice_POmegaMinus_all hp hp2
       (statedClassicalModel_typeTwistedD r q hv e.symm)).toChain
   exact IsLocallyBalancedAbs.of_mulEquiv e
     (isLocallyBalancedAbs_projOrth hQ hT hp hp3 hpl hCL hO)

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11.FivePlusAction
 public import CFSG.RankThree.GroupTheory.SteinbergCEThetaQuotientAction
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -102,7 +103,7 @@ theorem exists_two_commutator_in_thetaComponent {p : ℕ} (hp : p.Prime) (hp3 : 
   have hfwd : ∀ a ∈ A, ∀ g ∈ T, a * g * a⁻¹ ∈ T := by
     rintro a ha _ ⟨x, hx, rfl⟩
     exact Subgroup.mem_map.mpr ⟨((⟨a, ha⟩ : A) • x), hT'inv ⟨a, ha⟩ x hx, rfl⟩
-  refine ⟨T, Subgroup.map_subtype_le _, ?_, hT'2.map _, le_normalizer_of_conj_mem_forall hfwd, ?_⟩
+  refine ⟨T, Subgroup.map_subtype_le _, ?_, hT'2.map _, le_normalizer_of_forall_conj hfwd, ?_⟩
   · intro h
     exact hT'1 ((Subgroup.map_eq_bot_iff_of_injective T' L.subtype_injective).mp h)
   · rw [← SteinbergBM.map_actionCommutator_conj hAL T', hT'A]

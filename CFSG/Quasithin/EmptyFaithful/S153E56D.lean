@@ -30,7 +30,7 @@ theorem card_U (cx : Ctx15350 T Mc M V₁ V₂ t) {N₁ N₂ : Subgroup (MulAut 
     · exact hK.1
     · exfalso
       obtain ⟨a, ha, b, hb, hne⟩ := c.h52
-      exact hne (B2F.isElemAbelian_comm hE ha hb)
+      exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm hE ha hb)
   have h5 := card_autI_mul_card_inf hV (U_le_N cx)
   rw [h4, hW] at h5
   rw [← h5]

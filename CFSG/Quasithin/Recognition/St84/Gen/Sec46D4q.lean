@@ -8,6 +8,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalIndecSec
 import CFSG.CGT.Timmesfeld75.NodeAux
 public import CFSG.Quasithin.Recognition.St84.Gen.D4qAmalDefs
 public import CFSG.Quasithin.Recognition.St84.Sec7Setup
+import CFSG.Shared.Quasithin.Recognition.St84.EdgeStabB
 
 public section
 
@@ -23,17 +24,11 @@ namespace Setup
 
 variable {X : Setup Γ G}
 
-private theorem s46d4q_pCoreOf_L (X : Setup Γ G) (i : ℤ) : pCoreOf 2 (X.L i) = X.Q i :=
-  (X.hyp.isLocL2_oTwoPrime (X.vert i)).pCoreOf_eq
-
-private theorem s46d4q_quot (X : Setup Γ G) (i : ℤ) : IsL2Quot (X.n i) (oTwoQuot ↥(X.L i)) :=
-  (X.hyp.isLocL2_oTwoPrime (X.vert i)).quot
-
 private theorem s46d4q_finite (X : Setup Γ G) (i : ℤ) : Finite ↥(X.L i) :=
   finite_of_le_stabilizer X.hyp (H := X.L i) (X.L_le_Gi i)
 
 private theorem s46d4q_Q_le_L (X : Setup Γ G) (i : ℤ) : X.Q i ≤ X.L i := by
-  rw [← s46d4q_pCoreOf_L X i]
+  rw [← pCoreOf_L_eq X i]
   exact CFSG.LieType.BorelTits.pCoreOf_le 2 (X.L i)
 
 private theorem s46d4q_Gi_le_normalizer_Q (X : Setup Γ G) (i : ℤ) :
@@ -73,7 +68,7 @@ theorem CaseAGen.irred_Q0 (A : X.CaseAGen) (hn : X.n 1 < X.n 0) :
   push Not at hne
   obtain ⟨hWZ, hWQ'⟩ := hne
   have := s46d4q_finite X 0
-  have hquot := s46d4q_quot X 0
+  have hquot := isL2Quot_L X 0
   have hm : 1 ≤ X.n 0 := by have := A.two_le_n1; omega
   have hQL := s46d4q_Q_le_L X 0
   have hNQ : X.L 0 ≤ Subgroup.normalizer (X.Q 0 : Set G) :=
@@ -81,7 +76,7 @@ theorem CaseAGen.irred_Q0 (A : X.CaseAGen) (hn : X.n 1 < X.n 0) :
   have hNZ : X.L 0 ≤ Subgroup.normalizer (X.Z 0 : Set G) :=
     (X.L_le_Gi 0).trans (s46d4q_Gi_le_normalizer_Z X 0)
   have hcore : ∀ p ∈ pCoreOf 2 (X.L 0), ∀ v ∈ X.Q 0, ⁅p, v⁆ ∈ X.Z 0 := by
-    rw [s46d4q_pCoreOf_L X 0]
+    rw [pCoreOf_L_eq X 0]
     intro p hp v hv
     exact Subgroup.commutator_le.mp A.sec_Q0.2.1 p hp v hv
   have hsecW : IsElemSec (X.Z 0) W :=
@@ -135,7 +130,7 @@ theorem CaseAGen.n0_eq (A : X.CaseAGen) (hn : X.n 1 ≠ X.n 0) : X.n 0 = 3 * X.n
     have : 1 < 2 ^ (2 * X.n 0 + 2 * X.n 1) := Nat.one_lt_two_pow (by omega)
     omega
   have h1 : 0 < X.n 1 := by have := A.two_le_n1; omega
-  exact eq_three_mul_of_irreducible_of_relIndex_of_le h1 hlt (s46d4q_quot X 0)
+  exact eq_three_mul_of_irreducible_of_relIndex_of_le h1 hlt (isL2Quot_L X 0)
     (s46d4q_Q_le_L X 0) A.sec_Q0.1 A.sec_Q0 (le_inf hNQ hNZ) (A.irred_Q0 hlt)
     (s46d4q_exists_not_mem A A.sec_Q0.1 hZQ) (s46d4q_relIndex_Z0 A)
 
@@ -223,12 +218,6 @@ theorem CaseAGen.center_Q1 (A : X.CaseAGen) : centerOf (X.Q 1) = X.Z 1 := by
     _ = C ⊓ (D ⊔ X.Z 1) := by rw [A.A1_eq]
     _ ≤ X.Z 1 := hCZ
 
-private theorem s46d4q_pCoreOf_subgroupOf (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-  ext x
-  rw [Subgroup.mem_subgroupOf]
-  exact CFSG.mem_openPCoreOf_iff x
-
 theorem CaseAGen.nat_right (A : X.CaseAGen) :
     ∃ (F : Type) (_ : Field F) (_ : Fintype F), Fintype.card F = 2 ^ X.n 1 ∧
       ∃ α : ↥(X.L 1) →* SL(2, F), Function.Surjective α ∧ α.ker = CFSG.pCore 2 ↥(X.L 1) ∧
@@ -255,7 +244,7 @@ theorem CaseAGen.nat_right (A : X.CaseAGen) :
     · rw [A.elem_A1.2 e (hZA he)]
       exact one_mem _
   have hcore : ∀ x ∈ pCoreOf 2 (X.L 1), ∀ e ∈ X.Z 1, ⁅x, e⁆ ∈ (⊥ : Subgroup G) := by
-    rw [s46d4q_pCoreOf_L X 1]
+    rw [pCoreOf_L_eq X 1]
     intro x hx e he
     have hc : x * e = e * x :=
       Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (X.Z_le_center 1 he)).2 x hx
@@ -282,15 +271,15 @@ theorem CaseAGen.nat_right (A : X.CaseAGen) :
     have : X.n 1 = 2 * X.n 1 := Nat.pow_right_injective le_rfl hline.symm
     omega
   obtain ⟨α, hα, hker, hnat⟩ := exists_isNatSecOf_of_two_pow_le (L := X.L 1) (E := X.Z 1)
-    (Z := ⊥) (T := X.S) hn (s46d4q_quot X 1) hsec A.natZ1.normal hcore A.natZ1.index hnt hT
+    (Z := ⊥) (T := X.S) hn (isL2Quot_L X 1) hsec A.natZ1.normal hcore A.natZ1.index hnt hT
     (A.natZ1.line X.S hT).ge
   let : Fintype (GaloisField 2 (X.n 1)) := Fintype.ofFinite _
   refine ⟨GaloisField 2 (X.n 1), inferInstance, inferInstance, ?_, α, hα, ?_, ?_⟩
   · rw [← Nat.card_eq_fintype_card]
     exact GaloisField.card 2 (X.n 1) (by omega)
   · rw [hker]
-    exact s46d4q_pCoreOf_subgroupOf (X.L 1)
-  · rw [s46d4q_pCoreOf_L X 1, A.center_Q1]
+    exact subgroupOf_pCoreOf_eq (X.L 1)
+  · rw [pCoreOf_L_eq X 1, A.center_Q1]
     exact hnat
 
 private theorem s46d4q_card_sup {D Z : Subgroup G} [Finite ↥D] [Finite ↥Z]
@@ -324,7 +313,7 @@ private theorem s46d4q_card_sup {D Z : Subgroup G} [Finite ↥D] [Finite ↥Z]
 private theorem s46d4q_mid_right (A : X.CaseAGen) (h3 : X.n 0 = 3 * X.n 1) :
     ∃ W : Subgroup G, centerOf (pCoreOf 2 (X.L 1)) ≤ W ∧ W ≤ pCoreOf 2 (X.L 1) ∧
       Nat.card W = 2 ^ (5 * X.n 1) ∧ ⁅W, X.L 1⁆ ≤ centerOf (pCoreOf 2 (X.L 1)) := by
-  rw [s46d4q_pCoreOf_L X 1, A.center_Q1]
+  rw [pCoreOf_L_eq X 1, A.center_Q1]
   have hZA : X.Z 1 ≤ X.Q 0 ⊓ X.Q 2 := by
     rw [A.A1_eq]
     exact le_sup_right
@@ -367,7 +356,7 @@ theorem caseA_d4q (X : Setup Γ G) (A : X.CaseAGen) (hn : X.n 1 ≠ X.n 0) :
         mid_right := s46d4q_mid_right A h3 }
     · rw [A.card_S, h3]
       ring_nf
-    · rw [s46d4q_pCoreOf_L X 0]
+    · rw [pCoreOf_L_eq X 0]
       refine ⟨A.special_Q0, ?_, ?_⟩
       · rw [A.card_Q0, h3, ← pow_mul]
         ring_nf
@@ -386,14 +375,14 @@ theorem caseA_d4q (X : Setup Γ G) (A : X.CaseAGen) (hn : X.n 1 ≠ X.n 0) :
             exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC z.1 z.2)
         rw [← Subgroup.card_map_of_injective (X.Q 0).subtype_injective, hmapc, A.center_Q0,
           A.card_Z0]
-    · rw [s46d4q_pCoreOf_L X 0, A.center_Q0, A.Z0_eq]
-    · rw [s46d4q_pCoreOf_L X 0, A.center_Q0]
+    · rw [pCoreOf_L_eq X 0, A.center_Q0, A.Z0_eq]
+    · rw [pCoreOf_L_eq X 0, A.center_Q0]
       exact A.irred_Q0 hlt
-    · rw [s46d4q_pCoreOf_L X 1, A.card_Q1, h3]
+    · rw [pCoreOf_L_eq X 1, A.card_Q1, h3]
       ring_nf
   · intro k hk hodd hk1 x hx
-    rw [s46d4q_pCoreOf_L X 1] at hx
-    rw [s46d4q_pCoreOf_L X 0]
+    rw [pCoreOf_L_eq X 1] at hx
+    rw [pCoreOf_L_eq X 0]
     obtain ⟨hxQ, hxk⟩ := Subgroup.mem_inf.mp hx
     have hc : k * x = x * k :=
       Subgroup.mem_centralizer_iff.mp hxk k (Set.mem_singleton k)

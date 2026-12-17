@@ -4,28 +4,13 @@ public import CFSG.LieType.Chevalley.TwistPerfect
 public import CFSG.LieType.Chevalley.TwistMapFixed
 public import CFSG.LieType.BorelTits.DerivedQuotient
 public import CFSG.LieType.BorelTits.Exceptional
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.LieType.BorelTits
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem exists_units_sq_ne_one {K : Type} [Field K] [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ u : Kˣ, (u : K) ^ 2 ≠ 1 := by
-  classical
-  have := Fintype.ofFinite K
-  obtain ⟨x, -, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({0, 1, -1} : Finset K)) (t := Finset.univ) (by
-      calc ({0, 1, -1} : Finset K).card ≤ 3 := Finset.card_le_three
-        _ < Finset.univ.card := by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; omega)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-  obtain ⟨h0, h1, hm1⟩ := hx
-  refine ⟨Units.mk0 x h0, fun h => ?_⟩
-  rw [Units.val_mk0, sq] at h
-  rcases mul_self_eq_one_iff.1 h with h' | h'
-  · exact h1 h'
-  · exact hm1 h'
 
 theorem exists_sylow_le_commutator_twistFixed (t : TwistTag) (K : Type) [Field K] [Finite K]
     (σ : K →+* K) (p : ℕ) [Fact p.Prime] [CharP K p] (hσ : Function.Surjective σ)
@@ -51,7 +36,7 @@ theorem holds_of_twistedChevalleyModel {G : Type} [Group G] {t : TwistTag} {p f 
   obtain ⟨K, _, _, hK, σ, hσc, ⟨e⟩⟩ := h
   have := Fintype.ofFinite K
   have hcard : Nat.card K = p ^ (f * t.order) := by rw [hK, pow_mul]
-  have : CharP K p := charP_of_natCard_eq hcard
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hcard
   have hσ : Function.Surjective σ := surjective_ringHom_of_finite K σ
   have hfr : ∀ c : K, c ^ Nat.card K = c := fun c => by
     rw [Nat.card_eq_fintype_card]

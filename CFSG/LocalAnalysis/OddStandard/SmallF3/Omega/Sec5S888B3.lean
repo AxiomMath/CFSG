@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888B1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888E4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,32 +12,11 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {H X : Type} [Group H] [Group X] {z : H} {K : Fin 4 → Subgroup H} {α : H →* X}
 
-private lemma b3_mem_conjugate_iff {Y : Type*} [Group Y] {A : Subgroup Y} {g x : Y} :
-    x ∈ CFSG.conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private lemma b3_zpowers_two {t : H} (hzsq : z * z = 1) (ht : t ∈ zpowers z) :
-    t = 1 ∨ t = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two]
-    exact hzsq
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
 private lemma b3_eq_or_eq_mul (hS : PlaneSetup z K α) {u q : H} (h : α u = α q) :
     u = q ∨ u = q * z := by
   have hk : q⁻¹ * u ∈ zpowers z := by
     rw [← hS.ker, MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  rcases b3_zpowers_two hS.quad.z_sq hk with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hS.quad.z_sq hk with h1 | h1
   · left
     exact (inv_mul_eq_one.mp h1).symm
   · right
@@ -57,7 +37,7 @@ private lemma b3_conj_iff (hS : PlaneSetup z K α)
       intro u hu
       obtain ⟨huQ, huK⟩ := Subgroup.mem_inf.mp hu
       have hmemj : s * u * s⁻¹ ∈ K j := by
-        rw [← hj, b3_mem_conjugate_iff]
+        rw [← hj, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         have e : s⁻¹ * (s * u * s⁻¹) * (s⁻¹)⁻¹ = u := by group
         rw [e]
         exact huK
@@ -87,7 +67,7 @@ private lemma b3_conj_iff (hS : PlaneSetup z K α)
   have hK1 : ∀ x, s⁻¹ * x * s ∈ K j ↔ x ∈ K j := by
     intro x
     have h := SetLike.ext_iff.mp hj x
-    rw [b3_mem_conjugate_iff, inv_inv] at h
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at h
     exact h
   refine ⟨hK1, fun x => ?_⟩
   have h := hK1 (s * x * s⁻¹)
@@ -115,7 +95,7 @@ theorem planeParity_of_setup [Finite H] (hS : PlaneSetup z K α)
   have hKfix : ∀ i, CFSG.conjugate (K i) s = K i := by
     intro i
     ext x
-    rw [b3_mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     exact (hK i).2 x
   have hsq : ∀ q ∈ Sec5B517Q8 hS.quad, s * s * q * (s * s)⁻¹ * q⁻¹ ∈ zpowers z := by
     intro q hq

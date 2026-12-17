@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec78HypFrame
 public import CFSG.RankThree.GF2n.Stroth80.Sec78CV
 public import CFSG.RankThree.GF2n.Stroth80.Sec8RtConj
 public import CFSG.RankThree.GF2n.Stroth80.Sec7RootLemma
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -31,7 +32,7 @@ theorem sec7_comm_V_LB (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t
     (T := (T : M₀.E →ₗ[K] M₀.E)) hTπ
   obtain ⟨u, huB, huQ, hu⟩ : b ∈ M₀.img B := (hB b).mpr ⟨1, (one_smul K b).symm⟩
   have huV : u ∈ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht huB
-  have hvW : v ∈ Wt Q (Vt M (LB M Q B) B Z t) := sec7ctr_Vt_le_Wt h34 hc hs5 hv
+  have hvW : v ∈ Wt Q (Vt M (LB M Q B) B Z t) := HS6.Vt_le_Wt h34 hc hs5 hv
   have hcomm : v * u = u * v := (Subgroup.mem_centralizer_iff.mp hvW.2 u huV).symm
   have hy := hflag.2.2 (M₀.π v) (by
     rw [← hu]
@@ -64,7 +65,7 @@ theorem sec7_orbit_frame (h34 : Stroth34Statement) (hA : Sec7AExistsStatement)
   have hcard := stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen
   have hZQB : Z ≤ QB B := hc.Z_le_QB.1
   have hZX : Z ≤ Q ⊓ QB B := le_inf hc.Z_le_Q hZQB
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨W, hW⟩ := hc.exists_submodule_inf_QB hs5.width hcard.2.2.2 h
   set Y₀ : Subgroup G := Vt M (LB M Q B) B Z t ⊓ QB B with hY₀
   have hZY₀ : Z ≤ Y₀ := le_inf hZV hZQB
@@ -194,10 +195,10 @@ theorem step72Orbit_of (h34 : Stroth34Statement) (hA : Sec7AExistsStatement)
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have hRt : Rt M (LB M Q B) (r * t * r⁻¹) = Rt M (LB M Q B) t := by
     rw [← conjSubgroup_Rt_eq hrM t]
-    exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr.mem)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr.mem)
   have hVt : Vt M (LB M Q B) B Z (r * t * r⁻¹) = Vt M (LB M Q B) B Z t := by
     rw [← conjSubgroup_Vt_eq hrM (hc.conj_Z_eq hrM) t]
-    exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr.mem)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr.mem)
   have hsL : r * t * r⁻¹ ∈ LB M Q (conjSubgroup r B) := by
     rw [hc.LB_conj hrM, mem_conjSubgroup, show r⁻¹ * (r * t * r⁻¹) * r = t by group]
     exact ht

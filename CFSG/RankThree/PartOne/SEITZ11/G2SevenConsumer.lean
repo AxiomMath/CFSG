@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SEITZ11.G2SevenGen
 public import CFSG.RankThree.PartOne.SEITZ3.PlaneCount
 public import CFSG.RankThree.PartOne.KE.A1Centralizer
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -12,36 +13,9 @@ open Subgroup CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CFSG.RankThree.Chevalley CFSG.RankThree.PartOne.SEITZ3
 
-theorem exists_quadratic_ext {K : Type} [Field K] [Finite K] :
-    ∃ (K₂ : Type) (_ : Field K₂) (_ : Finite K₂) (_ : Algebra K K₂) (σ : K₂ ≃+* K₂),
-      Module.finrank K K₂ = 2 ∧ ∀ c, σ c = c ^ Nat.card K := by
-  have : CharP K (ringChar K) := ringChar.charP K
-  have : Fact (ringChar K).Prime :=
-    ⟨(CharP.char_is_prime_or_zero K (ringChar K)).resolve_right
-      (CharP.ringChar_ne_zero_of_finite K)⟩
-  exact ⟨FiniteField.Extension K (ringChar K) 2, inferInstance, inferInstance, inferInstance,
-    (FiniteField.Extension.frob K (ringChar K) 2).toRingEquiv,
-    FiniteField.finrank_extension K (ringChar K) 2, fun c => by simp⟩
-
 section Generic
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem cenGen_map (ε : G ≃* G') (E : Subgroup G) :
-    cenGen (E.map ε.toMonoidHom) = ε '' cenGen E := by
-  ext k
-  constructor
-  · rintro ⟨x, ⟨x₀, hx₀, rfl⟩, hx1, hk⟩
-    refine ⟨ε.symm k, ⟨x₀, hx₀, ?_, ?_⟩, by simp⟩
-    · rintro rfl
-      exact hx1 (map_one _)
-    · apply ε.injective
-      simpa using hk
-  · rintro ⟨k₀, ⟨x₀, hx₀, hx1, hk⟩, rfl⟩
-    refine ⟨ε x₀, ⟨x₀, hx₀, rfl⟩, ?_, ?_⟩
-    · intro h
-      exact hx1 (ε.injective (by simpa using h))
-    · rw [← map_mul, ← map_mul, hk]
 
 theorem closure_cenGen_eq_top_of_map (ε : G ≃* G') (E : Subgroup G)
     (h : closure (cenGen (E.map ε.toMonoidHom)) = ⊤) : closure (cenGen E) = ⊤ := by
@@ -131,7 +105,7 @@ theorem closure_cenGen_adjointG2_odd_qplus_eq_top
     Subgroup.closure (cenGen E₁) = ⊤ := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := exists_quadratic_ext (K := X)
+  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := qext_data (K := X)
   obtain ⟨g, z, hg, -, hzdef, ⟨hz, hw⟩, hΓ, -, -, ⟨S₀, hS₀⟩, ⟨E, hEmem, hEle, hEcard, -, -⟩,
       -, -, hcent⟩ :=
     odd_G2_qplus_toral_Sylow_and_fixed_root_centralizers X hX hp (by omega) hpq K₂ hdeg σ hσ
@@ -170,7 +144,7 @@ theorem closure_cenGen_adjointG2_odd_qplus_eq_top
       ha1 (rootDiagUnit_injective (h.trans rootDiagUnit_one.symm))
     have hord : orderOf (rootDiagUnit Tag.G2 a) = p := orderOf_eq_prime hxp hx1
     obtain ⟨-, hne⟩ := hcent a hxTΓ hord
-    have hker : rootCharKernel a ≠ ∅ := Set.nonempty_iff_ne_empty.1 ⟨β, hβ, hachar⟩
+    have hker : rootCharKernel a ≠ ∅ := Set.ne_empty_iff_nonempty.2 ⟨β, hβ, hachar⟩
     obtain ⟨α, hα, hkerα, hcomm, -⟩ := hne hker
     have hβα : β = α ∨ β = -α := by
       have : β ∈ rootCharKernel a := ⟨hβ, hachar⟩
@@ -184,7 +158,7 @@ theorem closure_cenGen_adjointG2_odd_qplus_eq_top
         Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.G2 a}⁆ := by
       rw [hcomm, ← hRβ]
       exact hr
-    obtain ⟨hrΓ, hrc⟩ := commutator_self_le _ hrD
+    obtain ⟨hrΓ, hrc⟩ := Subgroup.commutator_le_self _ hrD
     refine ⟨hrΓ, ⟨_, hxTΓ.2⟩, hxE, ?_, ?_⟩
     · intro h
       exact hx1 (congrArg Subtype.val h)

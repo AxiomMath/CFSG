@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2SL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -29,33 +31,11 @@ theorem two_mem_of_mul {X K : Subgroup Γ} (hKc : K ≤ Subgroup.center Γ)
   rw [hx]
   exact mul_mem hm (hkr ▸ Subgroup.pow_mem _ hkk _)
 
-theorem mem_sup_of_commute {X Y : Subgroup Γ} (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {g : Γ}
-    (hg : g ∈ X ⊔ Y) : ∃ a ∈ X, ∃ b ∈ Y, g = a * b := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, one_mem _, by rw [mul_one]⟩
-    · exact ⟨1, one_mem _, x, hx, by rw [one_mul]⟩
-  | one => exact ⟨1, one_mem _, 1, one_mem _, by rw [mul_one]⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hy
-    refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-    rw [mul_assoc a, ← mul_assoc b, ← hXY a' ha' b hb]
-    group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-    rw [_root_.mul_inv_rev]
-    have := hXY a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)
-    exact this.symm
-
 theorem omegaI_pow_three : omegaI ^ 3 = 1 := Subtype.ext (by
   rw [coe_omegaI_pow, coe_SL3_one]
   ext i j
   by_cases h : i = j
-  · subst h; rw [diagonal_apply_eq, one_apply_eq]; exact f4_ext rfl
+  · subst h; rw [diagonal_apply_eq, one_apply_eq]; exact Quasithin.F112R.St84.Heis.F4.ext_code rfl
   · rw [diagonal_apply_ne _ h, one_apply_ne h])
 
 theorem isTwoElt_map_st3 (φ : SL3 →* Γ) (a b : Fin 3) (c : F4) : IsTwoElt (φ (st3 a b c)) :=
@@ -138,7 +118,7 @@ theorem fixed_mem {γ : Γ} (hγ : γ ∈ ψ.range ⊔ ψ.range.map τ) (hτγ :
   have hXY : ∀ x ∈ ψ.range, ∀ y ∈ ψ.range.map τ, x * y = y * x := by
     rintro _ ⟨a, rfl⟩ _ ⟨_, ⟨b, rfl⟩, rfl⟩
     exact (commute_ψ τ f T ψ hKc hKo hfτ hcomm a b).eq
-  obtain ⟨_, ⟨a, rfl⟩, _, ⟨_, ⟨b, rfl⟩, rfl⟩, rfl⟩ := mem_sup_of_commute hXY hγ
+  obtain ⟨_, ⟨a, rfl⟩, _, ⟨_, ⟨b, rfl⟩, rfl⟩, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hXY hγ
   have hba := (commute_ψ τ f T ψ hKc hKo hfτ hcomm b a).eq
   have hτγ' : τ (ψ a) * ψ b = ψ a * τ (ψ b) := by rw [← hτγ, map_mul, hττ]
   have h1 : ψ (a⁻¹ * b) = τ (ψ (b * a⁻¹)) := by

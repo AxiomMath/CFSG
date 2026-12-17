@@ -41,7 +41,7 @@ theorem exists_mu_of_dihedral (M₀ : QuadModel QF V K γ)
     exact h'.symm
   set E₂ : Submodule K M₀.E := LinearMap.range ((T : M₀.E →ₗ[K] M₀.E) - 1) with hE₂def
   have hE₂ : ∀ v, v ∈ E₂ ↔ ∃ e, T e - e = v := fun v => by
-    simp [hE₂def, LinearMap.mem_range]
+    simp [hE₂def]
   have hE₂T : ∀ v ∈ E₂, T v ∈ E₂ := by
     intro v hv
     obtain ⟨e, rfl⟩ := (hE₂ v).mp hv

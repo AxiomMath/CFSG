@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGLS3
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafLieOrder
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.LocalAnalysis.OddStandard.ChildL34
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -89,7 +90,7 @@ theorem oddLieNoStandardL34_holds :
     Nat.card_congr (QuotientGroup.congr _ _ (subgroupOfEquivOfLe hLF)
       (Subgroup.map_center_eq _)).toEquiv
   rw [hcardL] at hKL
-  rcases GrSLit.gls3OddLieAutComponentsInput_holds G τ n p f hp hp2 hadm hG
+  rcases SeitzReduction.gls3OddLieAutComponentsInput G τ n p f hp hp2 hadm hG
       (MulAut.conj (t : G)) (orderOf_eq_prime hα2 hα1) _ hK with
     ⟨τ', n', f', hadm', hK'⟩ | ⟨-, -, -, hK8⟩
   · exact CatLeaf.lieModel_odd_card_ne_L34 hO hp2 hadm' hK' hKL

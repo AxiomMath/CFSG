@@ -149,9 +149,6 @@ end LiftCert
 
 theorem fi22Lift_covers : liftCovers4 fi22Lift = true := by decide
 
-theorem fi22Lift_check : LiftData.check (ops3 77) fi22Lift = true :=
-  Certificates.certificate431001
-
 end CFSG.RankThree.PartTwo.Sec4.Census
 
 namespace CFSG.LocalAnalysis.GLTheoremA.S8.CoRows
@@ -184,7 +181,7 @@ theorem i1016At89_fi22
   have hφs : Function.Surjective φ := CFSG.GH74.Generic.centralQuotientMap_surjective e
   have hφk : φ.ker = Subgroup.center (PQuot 3 J) := CFSG.GH74.Generic.centralQuotientMap_ker e
   have h5 : 5 ≤ localRank 3 (PQuot 3 J) := by
-    refine LiftCert.five_le_localRank_of_check' (spec3 77) fi22Lift fi22Lift_check fi22Lift_covers
+    refine LiftCert.five_le_localRank_of_check' (spec3 77) fi22Lift Certificates.certificate431001 fi22Lift_covers
       (b.trans (ψ₁.trans ψ₂)) hφs hφk.le ?_
     rw [hφk, hZ3]
   obtain ⟨U, hU2, hU1, E, hEN, hEe, hEc⟩ :=

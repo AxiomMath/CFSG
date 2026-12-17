@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerAbelian
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCentralPoint
 import CFSG.LocalAnalysis.RankThreeTheoremC.LayerNormal
 import CFSG.RankThree.PartOne.KE8F.HyperGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -139,7 +141,7 @@ theorem eq_of_isElemAbelian_of_card_eq {p : ℕ} [Fact p.Prime] {S E₁ E₂ : S
     (h₁ : IsElemAbelian p E₁) (h₂ : IsElemAbelian p E₂) (hc₁ : Nat.card E₁ = p ^ 3)
     (hc₂ : Nat.card E₂ = p ^ 3) : E₁ = E₂ := by
   have hp1 : 1 < p := (Fact.out : p.Prime).one_lt
-  have hsup : IsElemAbelian p (E₁ ⊔ E₂) := isElemAbelian_sup_of_commute h₁ h₂ fun a ha b hb =>
+  have hsup : IsElemAbelian p (E₁ ⊔ E₂) := SmallRankE3.l62_isElemAbelian_sup h₁ h₂ fun a ha b hb =>
     congrArg Subtype.val (hS.is_comm.comm ⟨a, h₁S ha⟩ ⟨b, h₂S hb⟩)
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (elementary_isPGroup p _ hsup)
   have hk3 : k ≤ 3 := (le_pRank_of_elemAbelian_card (sup_le h₁S h₂S) hsup hk).trans hS3
@@ -169,7 +171,7 @@ theorem exists_isFPFPoint_of_isGenericPoint (hS : Setting G) (hD1 : TheoremD1 G)
   have hdisj : Disjoint U (zpowers x) := by
     refine Subgroup.disjoint_def.mpr fun {g} hgU hgX => ?_
     by_contra hg1
-    have hzg : zpowers x = zpowers g := eq_zpowers_of_card_eq_prime hXc hgX hg1
+    have hzg : zpowers x = zpowers g := zpowers_eq_of_mem_ne_one hXc hgX hg1
     have hxg : x ∈ zpowers g := hzg ▸ mem_zpowers x
     exact hxL (zpowers_le.mpr hgU hxg).2
   have hXe : IsElemAbelian p (zpowers x) :=
@@ -178,11 +180,11 @@ theorem exists_isFPFPoint_of_isGenericPoint (hS : Setting G) (hD1 : TheoremD1 G)
   have hcommUX : ∀ u ∈ U, ∀ ξ ∈ zpowers x, u * ξ = ξ * u := fun u hu ξ hξ => by
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hξ
     exact ((Commute.zpow_right (show Commute u x from hUC u hu) n).eq)
-  refine ⟨U ⊔ zpowers x, sup_le (inf_le_left) ?_, isElemAbelian_sup_of_commute hUe hXe hcommUX,
+  refine ⟨U ⊔ zpowers x, sup_le (inf_le_left) ?_, SmallRankE3.l62_isElemAbelian_sup hUe hXe hcommUX,
     ?_, ?_⟩
   · exact zpowers_le.mpr ⟨hxP, mem_centralizer_singleton_iff.mpr rfl⟩
   · rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer U (zpowers x)
-      (le_normalizer_of_commute fun ξ hξ u hu => (hcommUX u hu ξ hξ).symm) hdisj, hUc, hXc]
+      (y10x_le_normalizer_of_comm fun ξ hξ u hu => (hcommUX u hu ξ hξ).symm) hdisj, hUc, hXc]
     ring
   · refine ⟨Subgroup.mem_sup_right (mem_zpowers x), hxo, ?_, U, h, le_sup_left, hdisj, htorus,
       mem_centralizer_singleton_iff.mp (rankThreeLayer_le _ hhL),
@@ -288,8 +290,8 @@ theorem le_centralizer_of_zpowers_eq_of_inf_eq {p : ℕ} [Fact p.Prime] {P : Syl
   set S : Subgroup G := (P : Subgroup G) ⊓ centralizer ({x} : Set G) with hS
   have hlt : S < (P : Subgroup G) :=
     lt_of_le_of_ne inf_le_left fun h => hne (h ▸ inf_le_right)
-  obtain ⟨n, ⟨hnP, hnN⟩, hnS⟩ := IsConcreteLE.exists_of_lt
-    (pGroup_proper_subgroup_lt_internal_normalizer p hprime P S P.isPGroup hlt)
+  obtain ⟨n, ⟨hnP, hnN⟩, hnS⟩ := exists_mem_notMem_of_lt
+    (pgroup_normalizer_strict_growth p hprime P S P.isPGroup hlt)
   have hy := hx.conj_of_mem_normalizer hPM hnP hnN
   have hSmap : S.map (MulAut.conj n).toMonoidHom = S :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hnN

@@ -80,3 +80,117 @@ theorem wordAt_mem {ws : List (List ℕ)} {n : ℕ} (hn : n < ws.length) : wordA
   ws.all fun w => w.all fun c => Nat.blt c L
 
 end CFSG.Certificates.CosetEnumeration
+
+end
+
+namespace CFSG.Certificates.CosetEnumeration
+variable {G : Type*} [Group G]
+
+public theorem evalWord_append (gen : ℕ → G) (u v : List ℕ) :
+    evalWord gen (u ++ v) = evalWord gen u * evalWord gen v := by
+  simp [evalWord, List.map_append, List.prod_append]
+
+end CFSG.Certificates.CosetEnumeration
+
+namespace CFSG.YGroups.Y442Tw
+open CFSG.Certificates.CosetEnumeration
+
+public theorem evalWord_parity (w : List ℕ) :
+    evalWord (fun _ => Multiplicative.ofAdd (1 : ZMod 2)) w =
+      Multiplicative.ofAdd (w.length : ZMod 2) := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    rw [evalWord_cons, ih, List.length_cons, Nat.cast_succ, ← ofAdd_add, add_comm]
+
+end CFSG.YGroups.Y442Tw
+
+namespace CFSG.KC.B433Alt
+open CFSG.Certificates.CosetEnumeration
+
+public theorem evalWord_comp {G : Type*} [Group G] (g : ℕ → G) (f : ℕ → ℕ) (w : List ℕ) :
+    evalWord (fun c => g (f c)) w = evalWord g (w.map f) := by
+  induction w with
+  | nil => rfl
+  | cons c w ih => rw [evalWord_cons, List.map_cons, evalWord_cons, ih]
+
+end CFSG.KC.B433Alt
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+open CFSG.Certificates.CosetEnumeration
+
+public theorem evalWord_const {G : Type*} [Group G] (a : G) (w : List ℕ) :
+    evalWord (fun _ => a) w = a ^ w.length := by
+  induction w with
+  | nil => simp
+  | cons c w ih => rw [evalWord_cons, ih, List.length_cons, pow_succ']
+
+end CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+
+namespace CFSG.LargeExtraspecial.AS35QCo
+variable {A : Type*} {B : Type*} [Group A] [Group B] (f : A →* B)
+
+public theorem map_sq_of {a : A} (h : a * a = 1) : f a * f a = 1 := by
+  rw [← map_mul, h, map_one]
+
+end CFSG.LargeExtraspecial.AS35QCo
+
+namespace CFSG.YGroups.Y443
+open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons evalWord_append)
+
+public theorem evalWord_replicate_flatten {G : Type*} [Group G] (g : ℕ → G) (w : List ℕ) (n : ℕ) :
+    evalWord g (List.replicate n w).flatten = (evalWord g w) ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [List.replicate_succ, List.flatten_cons, evalWord_append, ih, pow_succ']
+
+end CFSG.YGroups.Y443
+
+namespace CFSG.Monster.Existence.B433Cover
+open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
+variable {G : Type*} {H : Type*} [Group G] [Group H]
+
+public theorem _root_.CFSG.KC.B433Alt.omS_map_evalWord (f : G →* H) (gen : ℕ → G) (w : List ℕ) :
+    f (evalWord gen w) = evalWord (fun l => f (gen l)) w := by
+  induction w with
+  | nil => simp
+  | cons a w ih => rw [evalWord_cons, evalWord_cons, map_mul, ih]
+
+end CFSG.Monster.Existence.B433Cover
+
+namespace CFSG.Monster.Existence.B433Cover
+open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.KC.B433Alt.omS_evalWord_congr {gen gen' : ℕ → G} {w : List ℕ} (h : ∀ l ∈ w, gen l = gen' l) :
+    evalWord gen w = evalWord gen' w := by
+  induction w with
+  | nil => rfl
+  | cons a w ih =>
+    rw [evalWord_cons, evalWord_cons, h a List.mem_cons_self,
+      ih fun l hl => h l (List.mem_cons_of_mem _ hl)]
+
+end CFSG.Monster.Existence.B433Cover
+
+namespace CFSG.Certificates.TwDce.Core
+open CFSG.Certificates.CosetEnumeration
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Monster.GMS.R433Cover.evalWord_reverse_inv {x : ℕ → G} (hx : ∀ c, x c * x c = 1) (l : List ℕ) :
+    evalWord x l.reverse = (evalWord x l)⁻¹ := by
+  induction l with
+  | nil => simp
+  | cons c l ih =>
+    rw [List.reverse_cons, CosetEnumeration.evalWord_append, ih, evalWord_cons, evalWord_cons, evalWord_nil, mul_one,
+      mul_inv_rev, inv_eq_of_mul_eq_one_left (hx c)]
+
+end CFSG.Certificates.TwDce.Core
+
+namespace CFSG.YGroups.Y443
+open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons evalWord_append)
+
+public theorem evalWord_pair {G : Type*} [Group G] (g : ℕ → G) (s t m : ℕ) :
+    evalWord g (List.replicate m [s, t]).flatten = (g s * g t) ^ m := by
+  rw [evalWord_replicate_flatten, evalWord_cons, evalWord_cons, evalWord_nil, mul_one]
+
+end CFSG.YGroups.Y443

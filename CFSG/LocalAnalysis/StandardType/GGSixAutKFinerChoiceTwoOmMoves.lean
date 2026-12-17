@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoOmCoord
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -121,7 +123,7 @@ theorem range_swap_sub {i j : Fin s} (hij : i ≠ j) :
   apply le_antisymm
   · rintro _ ⟨d, rfl⟩
     refine ⟨d j - d i, funext fun l => ?_⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, Pi.sub_apply,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, Pi.sub_apply,
       monoC_apply, sgnC_false, twoPlanes_apply, Pi.add_apply]
     by_cases hli : l = i
     · subst hli
@@ -133,7 +135,7 @@ theorem range_swap_sub {i j : Fin s} (hij : i ≠ j) :
           Equiv.swap_apply_of_ne_of_ne hli hlj]
   · rintro _ ⟨c, rfl⟩
     refine ⟨Pi.single i c, funext fun l => ?_⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, Pi.sub_apply,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, Pi.sub_apply,
       monoC_apply, sgnC_false, twoPlanes_apply, Pi.add_apply]
     by_cases hli : l = i
     · subst hli
@@ -168,7 +170,7 @@ theorem range_twist_sub {i j : Fin s} (hij : i ≠ j) :
   apply le_antisymm
   · rintro _ ⟨d, rfl⟩
     refine ⟨((d i).2, (d j).2), funext fun l => ?_⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, Pi.sub_apply,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, Pi.sub_apply,
       monoC_apply, twoLines_apply, Pi.add_apply, Equiv.Perm.coe_one, id]
     by_cases hli : l = i
     · subst hli
@@ -183,7 +185,7 @@ theorem range_twist_sub {i j : Fin s} (hij : i ≠ j) :
       · simp [swapSgn, hli, hlj, sgnC_false]
   · rintro _ ⟨c, rfl⟩
     refine ⟨Pi.single i (0, c.1) + Pi.single j (0, c.2), funext fun l => ?_⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, Pi.sub_apply,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, Pi.sub_apply,
       monoC_apply, twoLines_apply, Pi.add_apply, Equiv.Perm.coe_one, id]
     by_cases hli : l = i
     · subst hli
@@ -245,12 +247,12 @@ theorem finrank_commSpace_lift [FiniteDimensional K V]
     · rintro _ ⟨v, rfl⟩
       obtain ⟨⟨d, x⟩, rfl⟩ := C.Φ.surjective v
       refine ⟨m d - d, ⟨d, rfl⟩, ?_⟩
-      simp only [hι₁, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+      simp only [hι₁, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
         LinearMap.inl_apply, LinearMap.sub_apply]
       rw [lift_apply, one_apply_eq_self, ← map_sub, Prod.mk_sub_mk, sub_self]
     · rintro _ ⟨_, ⟨d, rfl⟩, rfl⟩
       refine ⟨C.Φ (d, 0), ?_⟩
-      simp only [hι₁, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+      simp only [hι₁, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
         LinearMap.inl_apply, LinearMap.sub_apply]
       rw [lift_apply, one_apply_eq_self, ← map_sub, Prod.mk_sub_mk, sub_self]
       rfl

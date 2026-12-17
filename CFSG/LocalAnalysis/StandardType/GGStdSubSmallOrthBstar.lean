@@ -24,7 +24,7 @@ theorem largeEvenLabelAll_bstarEq_twDFour {p : ℕ} (hp : p.Prime) {lab : LargeE
         ∃ r, GGTorusLift p r R ∧ GGINormAbove p r R I := by
   obtain ⟨ht, hl, hn2, hpq⟩ := h
   have hn1 : 1 ≤ lab.n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn1 hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn1 hpq
   by_cases hpn : p ∣ lab.n
   · have hfield : GGIOneMoreFieldLabel p lab :=
       Or.inr (Or.inl ⟨ht, by omega, ⟨2, by omega⟩, hpq, hpn⟩)

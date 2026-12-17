@@ -214,7 +214,7 @@ theorem lt_aI_mul_cI (h14 : MS14AS) (hSQ : SQTKQuot) (hT : S32.TypeFacts)
     rw [map_gRhoM_eq h hS lam hlam1 W N hirr hFX,
       hS.index_fixV_geS lam hlam1 W N hirr, hS.card_commV_geS lam hlam1 W N hirr] at hbound
     obtain ⟨-, -, n₀, K₀, _, _, α, hK₀, hα, hnat⟩ := hX
-    have hcharFq : CharP Fq 2 := FFC.charP_two_of_card_pow hFq
+    have hcharFq : CharP Fq 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFq
     have hq := S38EB.card_field_eq h hρ hK₀ hα hnat eK.symm
     have he : e = Fintype.card K₀ ^ 2 :=
       heF.trans (h.relIndex_of_isXOff_of_doubleNat hK₀ hα hnat hF)
@@ -233,11 +233,11 @@ theorem lt_aI_mul_cI (h14 : MS14AS) (hSQ : SQTKQuot) (hT : S32.TypeFacts)
       _ < Fintype.card K₀ ^ 3 := Nat.pow_lt_pow_right (by omega) (by norm_num)
       _ ≤ _ := hbound
   · exact absurd (hLm.symm.trans (card_lstar_of_ffCaseHatA6 hρ h hhat))
-      (S32.ordA_two_ne_360 hm)
+      (ordA_two_ne_360 hm)
   · rcases hsp4 with ⟨n, hn, hbin⟩ | halt
     · exact absurd ((card_lstar_of_sp4Nat hρ h hn hbin).symm.trans hLm)
         (ordBC_two_ne_ordA_two (by omega) hm)
-    · exact absurd (hLm.symm.trans (card_lstar_of_altNat hρ h halt)) (S32.ordA_two_ne_360 hm)
+    · exact absurd (hLm.symm.trans (card_lstar_of_altNat hρ h halt)) (ordA_two_ne_360 hm)
   · rcases card_lstar_of_ffCaseG2 hρ h hT hg2 with ⟨n, hn, h1⟩ | h1
     · exact absurd (h1.symm.trans hLm) (ordG2_ne_ordA_two (by omega) hm)
     · exact absurd (hLm.symm.trans h1) (S32.ordA_two_ne_6048 hm)

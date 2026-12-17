@@ -5,6 +5,8 @@ public import CFSG.Dihedral.GorensteinWalter
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourCentralizerEqSelf
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -40,36 +42,6 @@ theorem isKleinFour_map {X : Type} [Group X] {T : Subgroup G} (hT : IsElemAbelia
     have h2 : orderOf x = 2 := orderOf_eq_prime (hT.2 x hx) hx1
     show orderOf (e x) = 2
     rw [MulEquiv.orderOf_eq, h2]
-
-theorem exists_eps (q : ℕ) (hq : Odd q) :
-    ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ ((q : ℤ) ≡ ε [ZMOD 4]) := by
-  obtain ⟨m, hm⟩ := hq
-  rcases Nat.even_or_odd m with ⟨r, hr⟩ | ⟨r, hr⟩
-  · exact ⟨1, Or.inl rfl, by unfold Int.ModEq; omega⟩
-  · exact ⟨-1, Or.inr rfl, by unfold Int.ModEq; omega⟩
-
-theorem statedClassicalModel_psl_three_two_of_psl_two_seven {X : Type} [Group X]
-    (hX : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 2 7 1) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 1 :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven hX
-
-theorem card_centralizer_singleton_equiv {X : Type} [Group X] (e : G ≃* X) (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set X)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun z => ⟨e.symm z, ?_⟩
-      invFun := fun w => ⟨e w, ?_⟩
-      left_inv := fun z => ?_
-      right_inv := fun w => ?_ }
-  · have hz : Commute (z : X) (e x) := Subgroup.mem_centralizer_singleton_iff.1 z.2
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    have h := congrArg e.symm hz
-    simpa only [map_mul, MulEquiv.symm_apply_apply] using h
-  · have hw : Commute (w : G) x := Subgroup.mem_centralizer_singleton_iff.1 w.2
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    simpa using congrArg e hw
-  · exact Subtype.ext (by simp)
-  · exact Subtype.ext (by simp)
 
 theorem centralizer_eq_of_psl2 {K : Type} [Field K] [Finite K]
     (hK : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card K))
@@ -186,7 +158,7 @@ theorem listGroup_of_psl2 [Finite G] (hc : Sec6Ctx T T₁ 2 1) {ℓ a b y : G}
     obtain ⟨rfl, rfl⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).1 h7
     have hm7 := CFSG.Assembly.LowTwoRank.statedClassicalModel_psl_two_of_mulEquiv G 7 1 h5 e
     exact Or.inl ⟨3, 1, by norm_num, le_rfl,
-      statedClassicalModel_psl_three_two_of_psl_two_seven hm7⟩
+      StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven hm7⟩
 
 theorem listGroup_of_Cbar_bot [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a)
     (hc : Sec6Ctx T T₁ 2 1) {ℓ a b y : G} (D : D8Data T T₁ ℓ a b y) {S : Sylow 2 G}

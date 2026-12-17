@@ -42,7 +42,7 @@ theorem kgW_sound {n w m idn : ℕ} {Ts : List (List ℕ)} {s : ℕ} {G : List �
     intro q hL hq h
     have hU : U.length ≤ q := List.drop_eq_nil_iff.mp hL.symm
     have h' : Nat.beq q (lenS G) = true := h
-    rw [lenS_eq] at h'
+    rw [OrbRow.cent_lenS] at h'
     have := Nat.eq_of_beq_eq_true h'
     exact ⟨by omega, fun i hi hi' => absurd hi' (by omega)⟩
   | cons u L ih =>
@@ -99,7 +99,7 @@ theorem chainW_sound {n w m idn : ℕ} {G0 B : List ℕ} {R T S Ref Nn : List (L
     intro i G hL hi _ h
     have hT : T.length ≤ i := List.drop_eq_nil_iff.mp hL.symm
     have h' : Nat.beq i (lenS B) = true := h
-    rw [lenS_eq] at h'
+    rw [OrbRow.cent_lenS] at h'
     have := Nat.eq_of_beq_eq_true h'
     exact ⟨by omega, fun j hj hj' => absurd hj' (by omega)⟩
   | cons Ti L ih =>
@@ -124,7 +124,7 @@ theorem chainW_sound {n w m idn : ℕ} {G0 B : List ℕ} {R T S Ref Nn : List (L
     obtain ⟨htr, hrest⟩ := h'
     have hTj : T.getD i [] = Ti := by rw [List.getD_eq_getElem _ _ hiT, hTi]
     rcases Bool.eq_false_or_eq_true (Nat.blt (i + 1) (lenS B)) with hb | hb
-    · have hb' : i + 1 < B.length := by rw [← lenS_eq]; exact Nat.blt_eq.mp hb
+    · have hb' : i + 1 < B.length := by rw [← OrbRow.cent_lenS]; exact Nat.blt_eq.mp hb
       rw [hb, bAnd_iff] at hrest
       obtain ⟨hs, hrest'⟩ := hrest
       have hG' : i + 1 < B.length → getLs S i = chainGens G0 S (i + 1) := fun _ => by
@@ -141,7 +141,7 @@ theorem chainW_sound {n w m idn : ℕ} {G0 B : List ℕ} {R T S Ref Nn : List (L
       rw [← getLs_eq, ← getLs_eq, ← getLs_eq]
       exact hs
     · have hb' : ¬ i + 1 < B.length := by
-        rw [← lenS_eq]
+        rw [← OrbRow.cent_lenS]
         intro hc
         rw [Nat.blt_eq.mpr hc] at hb
         exact absurd hb (by simp)
@@ -176,7 +176,7 @@ theorem invLW_sound {n w m idn : ℕ} {T TI : List ℕ} : ∀ (L : List ℕ) (j 
     intro j hL hj h
     have hT : T.length ≤ j := List.drop_eq_nil_iff.mp hL.symm
     have h' : Nat.beq j (lenS TI) = true := h
-    rw [lenS_eq] at h'
+    rw [OrbRow.cent_lenS] at h'
     have := Nat.eq_of_beq_eq_true h'
     exact ⟨by omega, fun i hi hi' => absurd hi' (by omega)⟩
   | cons t L ih =>

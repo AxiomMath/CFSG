@@ -78,7 +78,7 @@ theorem psl2_even_exists_sylow_fixed_of_pow_mem_inner_eq_one
     psl2ProjectiveLineEquivSylow F hF (psl2ProjectiveInfinity F)
   have hfS : psl2FieldAut F γ.right • Sinf = Sinf := by
     have h1 :=
-      CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_projectiveLine_infinity
+      psl2MulAutProjectiveLine_fieldAut_infinity
         F hF γ.right
     rw [psl2MulAutProjectiveLine_apply] at h1
     have h2 := congrArg (psl2ProjectiveLineEquivSylow F hF) h1

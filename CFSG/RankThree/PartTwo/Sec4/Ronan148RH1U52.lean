@@ -11,7 +11,7 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148R
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.Sec4.RonanK429 CFSG.RankThree.PartTwo.Sec4.RonanK429H
 open CFSG.RankThree.PartTwo.Sec4.Ronan148S
-open CFSG.RankThree.PartTwo.Sec4.RonanK429E.SU5 (U KK eK card_U projEquiv f4c_eq_one_of_pow_five)
+open CFSG.RankThree.PartTwo.Sec4.RonanK429E.SU5 (U KK eK card_U projEquiv)
 open CFSG.Assembly.RankThreeEven (projSU)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.GH74.Uniqueness.SU.SU5 (F4c)
@@ -82,10 +82,10 @@ theorem u5X_ne : u5X ^ 3 ≠ 1 := by decide +kernel
 theorem u5Z_diag : u5Z = u5M * Matrix.diagonal ![w, w2, w2, w2, w2] * u5Mi := by decide +kernel
 
 theorem det_u5Y : u5Y.det = 1 :=
-  f4c_eq_one_of_pow_five _ (by rw [← Matrix.det_pow, u5Y_pow, Matrix.det_one])
+  RonanK429E.U6.f4c_pow_five _ (by rw [← Matrix.det_pow, u5Y_pow, Matrix.det_one])
 
 theorem det_u5F : u5F.det = 1 :=
-  f4c_eq_one_of_pow_five _ (by rw [← Matrix.det_pow, u5F_pow, Matrix.det_one])
+  RonanK429E.U6.f4c_pow_five _ (by rw [← Matrix.det_pow, u5F_pow, Matrix.det_one])
 
 theorem det_u5Z : u5Z.det = 1 := by
   have hMM : u5Mi.det * u5M.det = 1 := by rw [← Matrix.det_mul, u5M_mul', Matrix.det_one]
@@ -211,12 +211,12 @@ theorem eq_of_commute_y (s : U) (hs : s * yU = yU * s) (h3 : s ^ 3 = 1) (h1 : s 
     (by rw [← heq]; exact unitary_Φ s)
   rw [← heq] at hck
   have hdet : (Φ (matU s)).det = 1 := by
-    have hd1 : (matU s).det = 1 := RonanK429E.det_eq_one_of_mem_statedSU s.2
+    have hd1 : (matU s).det = 1 := Open.StatedAPI.det_of_mem_statedSU s.2
     have hd2 := RingHom.map_det (eK.symm : KK →+* F4c) (matU s)
     rw [hd1, map_one] at hd2
     exact hd2.symm
   rw [hck, Matrix.det_smul, Matrix.det_pow, det_u5Z, one_pow, mul_one, Fintype.card_fin] at hdet
-  have hc1 := f4c_eq_one_of_pow_five c hdet
+  have hc1 := RonanK429E.U6.f4c_pow_five c hdet
   rw [hc1, one_smul] at hck
   have hs' : s = zU ^ (k : ℕ) := eq_of_Φ (by rw [hck, map_pow, map_pow, Φz])
   fin_cases k
@@ -285,7 +285,7 @@ theorem rowOf427_su52
     have hout : ¬ 3 ∣ Nat.card (Outer (projSU 5 2 1)) := by
       rw [Item434SmallTwoIV.card_outer_projSU_five_two]
       norm_num
-    refine ⟨noCfgS427_of_model (e.trans projEquiv) (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    refine ⟨noCfgS427_of_model (e.trans projEquiv) (center_eq_bot_of_nonabelian hna)
       (RonanK429H.not_three_dvd_outer_of_mulEquiv e hout) good427_su52, noONS427_of_card ?_⟩
     rw [Nat.card_congr (e.trans projEquiv).toEquiv, card_U]
     norm_num

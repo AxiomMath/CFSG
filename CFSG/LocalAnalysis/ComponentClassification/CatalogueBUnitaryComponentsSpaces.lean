@@ -36,7 +36,7 @@ theorem pComponent_eq_specialIsometry_of_quasisimple
   have htop : J = ⊤ :=
     (Quasisimple.perfect_subnormal_eq_bot_or_eq_top
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi) J
-      (Components.chain_of_mathlib_subnormal hrestricted.choose_spec.2.1)).resolve_left
+      (Open.IsSubnormal.of_mathlib hrestricted.choose_spec.2.1)).resolve_left
         (J.nontrivial_iff_ne_bot.mp inferInstance)
   have heq : L = specialIsometry h := le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
   exact ⟨heq, heq.symm ▸ hquasi⟩
@@ -67,7 +67,7 @@ theorem specialIsometry_quasisimple_of_three_le
     CFSG.IsQuasisimple (specialIsometry h) := by
   obtain ⟨b, hb⟩ := CatalogueBHermitian.exists_orthonormal_basis h hsym hnd hsigma hne
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (specialIsometryMatrixEquiv h b hb)
+    (Open.IsQuasisimple.of_mulEquiv (specialIsometryMatrixEquiv h b hb)
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (SUid_quasisimple_finite sigma hsigma hne (Module.finrank K V) hd hnq)))
 

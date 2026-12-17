@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre43b
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,8 +24,8 @@ theorem S43_odd_of_X_odd (hA : A8Model L)
     intro t ht
     have htX : t ∈ Opp 3 (Cen b) :=
       cenB_le_X_of_normal hA h (N := Opp 3 (Cen (b * b₁)))
-        (fun g hg x hx => FF79.L14.Opp_conj_mem hg hx) hY3 (hTY ht) (hTB ht)
-    exact eq_one_of_two_group_odd hT2 hX ht htX
+        (fun g hg x hx => FF79.m42_Opp_conj_mem hg hx) hY3 (hTY ht) (hTB ht)
+    exact eq_one_of_two_odd hT2 hX ht htX
   by_contra hne
   have h2 : 2 ∣ Nat.card ↥(Opp 3 (Cen (b * b₁))) := by
     rcases Nat.even_or_odd (Nat.card ↥(Opp 3 (Cen (b * b₁)))) with he | ho

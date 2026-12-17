@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoRot
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotF6Conj
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem IsAnisoCoord.exists_mulAut_eq_map_anisoTorusOf (h : IsAnisoCoord Q a a' 
   have hb := h.b_ne_zero
   have hodd : Odd (Nat.card Y) := hcard ▸ h.odd_card_anisoTorusOf
   have hsq : ∀ x : Fin d → K, polar Q x x = 0 := fun x => by
-    rw [polar_self_eq_two_mul, h2, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hab : polar Q (Pi.single a 1) (Pi.single a' 1) = b := by
     rw [h.polar_left, Pi.single_eq_same, mul_one]
   have hba : polar Q (Pi.single a' 1) (Pi.single a 1) = b := by rw [polar_comm, hab]

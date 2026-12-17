@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecO10B
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,28 +57,6 @@ theorem not_two_dvd_index_upperSub [Finite F] {n : ℕ} (hn : 1 ≤ n) (hF : Nat
 
 end Upper
 
-theorem isSylowTwoOf_of_le_of_le {Y : Type*} [Group Y] {P C A : Subgroup Y}
-    (hP : IsSylowTwoOf P A) (hPC : P ≤ C) (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun hdvd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  have h2 : 2 ∣ P.relIndex A := by rw [← h1]; exact Dvd.dvd.mul_right hdvd _
-  exact h2
-
-theorem exists_conj_le_of_two {Y : Type*} [Group Y] [Finite Y] {P S : Subgroup Y}
-    (hP : IsPGroup 2 P) (hidx : ¬ 2 ∣ P.index) (hS : IsPGroup 2 S) :
-    ∃ g : Y, ∀ s ∈ S, g * s * g⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let P' : Sylow 2 Y := hP.toSylow hidx
-  obtain ⟨Q, hQ⟩ := hS.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y Q P'
-  refine ⟨g, fun s hs => ?_⟩
-  have hs' : s ∈ (Q : Subgroup Y) := hQ hs
-  have h1 : g * s * g⁻¹ ∈ ((g • Q : Sylow 2 Y) : Subgroup Y) := by
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-    simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hs'
-  rw [hg] at h1
-  exact h1
-
 theorem false_of_sl2 {Y : Type*} [Group Y] [Finite Y] {F : Type*} [Field F] [Finite F]
     [CharP F 2] {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 ^ n) {H P B Z₀ : Subgroup Y}
     (hP : IsSylowTwoOf P H) (hBH : B ≤ H) (hPB : P ≤ Subgroup.normalizer (B : Set Y))
@@ -86,7 +65,7 @@ theorem false_of_sl2 {Y : Type*} [Group Y] [Finite Y] {F : Type*} [Field F] [Fin
     (hPq : 2 ^ n < Nat.card P) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPB' : IsSylowTwoOf P (B ⊔ P) :=
-    isSylowTwoOf_of_le_of_le hP le_sup_right (sup_le hBH hP.1)
+    SmithC27.isSylowTwoOf_of_le_of_le'' hP le_sup_right (sup_le hBH hP.1)
   have hD : IsSylowTwoOf (P ⊓ B) B :=
     A4.isSylowTwoOf_inf_normal hPB' le_sup_left (sup_le Subgroup.le_normalizer hPB)
   set S : Subgroup ↥B := (P ⊓ B).subgroupOf B with hSdef

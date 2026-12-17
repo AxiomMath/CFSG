@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.SubgroupCardInf
 public import CFSG.RankThree.GF2n.Stroth80.Sec10CQt
 public import CFSG.RankThree.GF2n.Smith81.TiLemmaF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -17,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 theorem card_inf_le_mul_card_inf_inf {L₁ L₂ N : Subgroup G} {c : ℕ}
     (hN : Nat.card N ≤ c * Nat.card ↥(L₂ ⊓ N)) :
     Nat.card ↥(L₁ ⊓ N) ≤ c * Nat.card ↥(L₁ ⊓ L₂ ⊓ N) := by
-  have h := card_mul_card_le_card_inf_mul_card_of_le (H := L₁ ⊓ N) (K := L₂ ⊓ N) (C := N)
+  have h := card_mul_card_le_card_inf_mul_card_of_le (A := L₁ ⊓ N) (B := L₂ ⊓ N) (L := N)
     inf_le_right inf_le_right
   have hinf : (L₁ ⊓ N) ⊓ (L₂ ⊓ N) = L₁ ⊓ L₂ ⊓ N := by
     ext x
@@ -64,7 +66,7 @@ private theorem Ctx.card_pow_le_card_inf_centralizer (hc : Ctx M Q Z B) {A : Sub
   have hXB_le : XB ≤ C := by
     refine le_inf ?_ inf_le_right
     exact inf_le_left.trans inf_le_left
-  have hprod := card_mul_card_le_card_inf_mul_card_of_le (H := XA) (K := XB) (C := C) hXA_le hXB_le
+  have hprod := card_mul_card_le_card_inf_mul_card_of_le (A := XA) (B := XB) (L := C) hXA_le hXB_le
   have hmain : Nat.card Z ^ n * Nat.card Z ^ n ≤
       Nat.card ↥(XA ⊓ XB) * Nat.card Z ^ (n + 1) :=
     calc Nat.card Z ^ n * Nat.card Z ^ n
@@ -184,8 +186,8 @@ private theorem Ctx.card_inf_QB_inf_centralizer_mul_card_le (hc : Ctx M Q Z B)
   have hStroth : Nat.card ↥(Wt (QB B) X) * Nat.card X ≤ Nat.card (QB B) * Nat.card B :=
     StrothHyp.card_Wt_mul_card_le hH hXQB hBX
   have hQBcard : Nat.card (QB B) = Nat.card Q := by
-    rw [(Ctx.QB_eq hc hg).2, card_conjSubgroup]
-  have hBcard : Nat.card B = Nat.card Z := by rw [hg, card_conjSubgroup]
+    rw [(Ctx.QB_eq hc hg).2, natCard_conjSubgroup]
+  have hBcard : Nat.card B = Nat.card Z := by rw [hg, natCard_conjSubgroup]
   have hw' : Nat.card Q = Nat.card Z ^ (2 * n + 1) := hw
   calc Nat.card ↥K₀ * Nat.card X
       ≤ Nat.card ↥(Wt (QB B) X) * Nat.card X := Nat.mul_le_mul_right _ hcardKle
@@ -208,7 +210,7 @@ theorem Ctx.card_LB_inf_LB_le (hc : Ctx M Q Z B) {A : Subgroup G} (hcA : Ctx M Q
     hc.hyp.Q_normal.2 (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hx).1).2
   have hprod : Nat.card ↥(K₀ ⊔ Q) * Nat.card ↥(K₀ ⊓ Q) =
       Nat.card Q * Nat.card ↥K₀ := by
-    have h := card_sup_mul_card_inf_of_normalizer (A := Q) (C := K₀) hKnorm
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Q) (B := K₀) hKnorm
     rwa [sup_comm Q K₀, inf_comm Q K₀] at h
   have hLle : Nat.card ↥(LB M Q A ⊓ LB M Q B) ≤ Nat.card ↥(K₀ ⊔ Q) :=
     Nat.card_le_card_of_injective

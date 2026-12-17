@@ -147,11 +147,6 @@ theorem commutes_of_disjoint_labels (hd : TightDatum R S t) (hc : TightCls Y R S
       exact Subgroup.mem_map_of_mem φ (Subgroup.mem_subgroupOf.mpr hx)
     exact Subgroup.mem_sup_right hm
 
-theorem exists_isUniqueInvolution (hd : TightDatum R S t) {L : Subgroup Y}
-    (hL : L ∈ CoreAssembly.conjClass (tightCore R)) : ∃ u : Y, IsUniqueInvolution L u := by
-  obtain ⟨g, rfl⟩ := hL
-  exact ⟨_, hd.isUniqueInvolution_core.conj g⟩
-
 theorem ne_of_disjoint_labels (hd : TightDatum R S t) (hc : TightCls Y R S t)
     (hO2 : TightInO2 t) {m : ℕ} (hm : 5 ≤ m) (hm8 : m ≠ 8)
     (φ : ↥(pSpan (CoreAssembly.conjClass (tightCore R))) →* AE.AEQ m) {L M : Subgroup Y}
@@ -164,7 +159,7 @@ theorem ne_of_disjoint_labels (hd : TightDatum R S t) (hc : TightCls Y R S t)
     (hdisj : Disjoint α β) : L ≠ M := by
   intro hLM
   rw [← hLM] at hlab'
-  obtain ⟨u, hu⟩ := exists_isUniqueInvolution hd hL
+  obtain ⟨u, hu⟩ := TightDatum.exists_isUniqueInvolution_member hd hL
   have h8 : Nat.card ↥L = 8 := (E2D.card_mem hd hc hO2 L hL).trans (by norm_num)
   have hab : α = β := AE.eq_of_zBar_eq hm8
     ((TC.Thin.phi_map_eq_zBar φ hm hL h8 hlab hu).symm.trans

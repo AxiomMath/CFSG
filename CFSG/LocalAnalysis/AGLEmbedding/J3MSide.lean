@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideBlocks
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,28 +18,6 @@ open scoped commutatorElement
 section J3MSide
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 3 G} {M H R : Subgroup G}
-
-omit [Finite G] in
-private theorem exists_pow_mem_of_mem_sup_of_le_normalizer {p : ℕ} {V C : Subgroup G}
-    (hV : IsPGroup p V) (hVC : V ≤ Subgroup.normalizer (C : Set G)) {u : G} (hu : u ∈ V ⊔ C) :
-    ∃ e : ℕ, u ^ p ^ e ∈ C := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right V C hVC] at hu
-  obtain ⟨v, hv, c, hc, rfl⟩ := hu
-  obtain ⟨e, he⟩ := hV ⟨v, hv⟩
-  have hve : v ^ p ^ e = 1 := by simpa using congrArg Subtype.val he
-  have key : ∀ n : ℕ, ∃ c' ∈ C, (v * c) ^ n = v ^ n * c' := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, C.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨c', hc', hn⟩ := ih
-      refine ⟨v⁻¹ * c' * v * c, C.mul_mem ?_ hc, ?_⟩
-      · have := (Subgroup.mem_normalizer_iff.mp (hVC (V.inv_mem hv)) c').mp hc'
-        simpa using this
-      · rw [pow_succ, hn, pow_succ]
-        group
-  obtain ⟨c', hc', hn⟩ := key (p ^ e)
-  exact ⟨e, by rw [hn, hve, one_mul]; exact hc'⟩
 
 theorem D1J3Data.commutator_mem_blockCentralizer (h : D1J3Data P M H R) (h84 : Asc81bEightFour)
     (h85 : Asc81bEightFive) (h86 : Asc81bEightSix) (hD2 : D1NoXBlock)

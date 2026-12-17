@@ -189,7 +189,7 @@ theorem famCentralizer_twoPower_mem_rootSpan_of_algebraic
   have hyfam : (⟨y, hy⟩ : ↥(adjointGroup τ M)) ∈ famCentralizer (Set.range a') := by
     rintro _ ⟨i, rfl⟩
     apply hMinj
-    simp only [map_mul, map_inv, baseChangeGL_rootDiagUnit, htuple, hye]
+    simp only [map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, htuple, hye]
     rw [← hcomm i]
     simp [mul_assoc]
   have hy2 : ∃ k : ℕ, (⟨y, hy⟩ : ↥(adjointGroup τ M)) ^ (2 ^ k) = 1 := by

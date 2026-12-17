@@ -4,6 +4,7 @@ import CFSG.Quasithin.Background.A312SporAlt5
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22se
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem mem_cComp_of_mem_calC {L X : Subgroup G} (hL : L ∈ calC X) : L ∈ CFS
   obtain ⟨hsub, hperf, hq⟩ := hL
   refine ⟨ne_bot_of_isQuasisimple hq, hperf, hsub, fun K hKL hKne hKperf hKsub => hKne ?_⟩
   have hKL' : CFSG.Open.IsSubnormal K L :=
-    CFSG.Quasithin.A3.subnormal_of_le_of_le hKsub hKL.le (isSubnormal_le hsub)
+    CFSG.Quasithin.A3.subnormal_of_le_of_le hKsub hKL.le (uc22p22a_le_of_isSubnormal hsub)
   obtain ⟨P, hPL, hPn, hKP⟩ := CFSG.Quasithin.A3.subnormal_exists_normal_of_lt hKL' hKL
   have hLP : L ≤ normalizer (P : Set G) := (Subgroup.normal_subgroupOf_iff_le_normalizer hPL.le).1 hPn
   rcases CFSG.LocalCores.quasisimple_normal_subgroups (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hq)
@@ -41,7 +42,7 @@ theorem mem_cComp_of_mem_calC {L X : Subgroup G} (hL : L ∈ calC X) : L ∈ CFS
       (hPn.map _ (QuotientGroup.mk'_surjective _)) with htop | hcen
   ·
     exfalso
-    refine hPL.ne (le_antisymm hPL.le (le_of_commutator_eq_self (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
+    refine hPL.ne (le_antisymm hPL.le (le_of_le_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLP) (fun l hl => ?_) hperf))
     have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨l, hl⟩ ∈
         (P.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) :=

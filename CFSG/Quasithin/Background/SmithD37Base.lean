@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SmithD37Core
 public import CFSG.Quasithin.Background.F918J2
 public import CFSG.Quasithin.Background.F918M5
 public import CFSG.Quasithin.Background.B1MoreTwelve
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,24 +17,13 @@ section Conj
 
 variable {W : Type} [CommGroup W]
 
-private theorem conj_mul_b (a b : MulAut W) (X : Subgroup (MulAut W)) :
-    conjAutSub (a * b) X = conjAutSub a (conjAutSub b X) := by
-  ext x
-  simp only [mem_conjAutSub_iff]
-  have : (a * b)⁻¹ * x * (a * b) = b⁻¹ * (a⁻¹ * x * a) * b := by group
-  rw [this]
-
-private theorem conj_one_b (X : Subgroup (MulAut W)) : conjAutSub 1 X = X := by
-  ext x
-  simp [mem_conjAutSub_iff]
-
 private def pairStab (A B : Subgroup (MulAut W)) : Subgroup (MulAut W) where
   carrier := {g | (conjAutSub g A = A ∧ conjAutSub g B = B) ∨
     (conjAutSub g A = B ∧ conjAutSub g B = A)}
   one_mem' := Or.inl ⟨conj_one_b A, conj_one_b B⟩
   mul_mem' := by
     rintro a b (⟨ha₁, ha₂⟩ | ⟨ha₁, ha₂⟩) (⟨hb₁, hb₂⟩ | ⟨hb₁, hb₂⟩) <;>
-      simp only [Set.mem_ofPred_eq, conj_mul_b, ha₁, ha₂, hb₁, hb₂, and_self, true_or, or_true]
+      simp only [Set.mem_ofPred_eq, conjAutSub_mul_d36, ha₁, ha₂, hb₁, hb₂, and_self, true_or, or_true]
   inv_mem' := by
     rintro a (⟨ha₁, ha₂⟩ | ⟨ha₁, ha₂⟩)
     · have h₁ := conjAutSub_inv_conjAutSub A a
@@ -69,7 +59,7 @@ private theorem le_pairStab {Mp T L : Subgroup (MulAut W)} {t : MulAut W} (htT :
   · exact Or.inl ⟨Subgroup.mem_normalizer_iff_map_conj_eq.mp
       (Subgroup.centralizer_le_normalizer _ (hcL' hy)),
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hy)⟩
-  · have h₂ : conjAutSub s (conjAutSub t L) = conjAutSub (s * t) L := (conj_mul_b s t L).symm
+  · have h₂ : conjAutSub s (conjAutSub t L) = conjAutSub (s * t) L := (conjAutSub_mul_d36 s t L).symm
     have hinj : ∀ X Y : Subgroup (MulAut W), conjAutSub s X = conjAutSub s Y → X = Y :=
       fun X Y h => by rw [← conjAutSub_inv_conjAutSub X s, h, conjAutSub_inv_conjAutSub]
     rcases hT s hs with h₁ | h₁ <;> rcases hT (s * t) (T.mul_mem hs htT) with h₃ | h₃
@@ -83,11 +73,6 @@ end Conj
 section Restrict
 
 variable {W : Type} [CommGroup W]
-
-private theorem autSub_sup_b {A B : Subgroup (MulAut W)} {U : Subgroup W} (hA : A ≤ stabSub U)
-    (hB : B ≤ stabSub U) : autSub (A ⊔ B) U = autSub A U ⊔ autSub B U := by
-  unfold autSub
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
 
 private theorem irr_autSub_b {H : Subgroup (MulAut W)} {V : Subgroup W} (hH : H ≤ stabSub V)
     (hirr : ∀ J : Subgroup W, (∀ x ∈ H, ∀ w ∈ J, x w ∈ J) → V ⊓ fixV H ≤ J → J ≤ V →
@@ -108,19 +93,6 @@ private theorem irr_autSub_b {H : Subgroup (MulAut W)} {V : Subgroup W} (hH : H 
   · right
     apply Subgroup.map_injective V.subtype_injective
     rw [h, ← MonoidHom.range_eq_map, V.range_subtype]
-
-omit [CommGroup W] in
-private theorem center_eq_bot_b {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hq : CFSG.IsQuasisimple Q) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨-, -, a, b, hab⟩ := hq
-    apply hab
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    have ha : a ∈ Subgroup.center Q := by rw [h]; exact Subgroup.mem_top a
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, (Subgroup.mem_center_iff.mp ha b).symm]
 
 omit [CommGroup W] in
 private theorem exists_disp_not_mem_b {U : Type*} [CommGroup U] {K : Subgroup (MulAut U)}
@@ -184,7 +156,7 @@ theorem core_of_d3Std (hL38 : D3L38) (hA21 : AsA21SQTKSection)
   have htV : t ∈ stabSub V := stab_of_orbSup_eq hVT.symm t htT
   have hMpV : Mp ≤ stabSub V := insp5a_sec_Mp_le_stabSub hD
   have hLV : L ≤ stabSub V := insp5a_le_stabSub hD
-  have hLMp : L ≤ Mp := insp5a_sec_L_le_Mp hD
+  have hLMp : L ≤ Mp := n1_L_le_Mp hD
   have hLtMp : conjAutSub t L ≤ Mp := hMp ▸ le_sup_right
   have hLtV : conjAutSub t L ≤ stabSub V := hLtMp.trans hMpV
   have hsup : autSub Mp V = autSub L V ⊔ autSub (conjAutSub t L) V := by
@@ -243,12 +215,12 @@ theorem core_of_d3Std (hL38 : D3L38) (hA21 : AsA21SQTKSection)
     intro x hx
     obtain ⟨g, hg, rfl⟩ := mem_autSub.mp hx
     have hg' : (g : MulAut W) ∈ ((Mp ⊔ T : Subgroup (MulAut W)) : Set (MulAut W)) := hg
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left Mp T (insp5a_sec_T_le_normalizer hD)] at hg'
+    rw [Subgroup.coe_mul_of_right_le_normalizer_left Mp T (n1_T_le_normalizer hD)] at hg'
     obtain ⟨m, hm, s, hs, hms⟩ := hg'
     obtain ⟨k, hk⟩ := (hD.sylow.2.1 : IsPGroup 2 ↥T) ⟨s, hs⟩
     have hk' : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     obtain ⟨m', hm', hpow⟩ :=
-      insp5a_sec_mul_pow_mem hm (insp5a_sec_T_le_normalizer hD hs) (2 ^ k)
+      mul_pow_mem_of_normalizes hm (n1_T_le_normalizer hD hs) (2 ^ k)
     refine ⟨k, ?_⟩
     rw [← hsup, ← map_pow]
     refine mem_autSub.mpr ⟨g ^ 2 ^ k, ?_, rfl⟩

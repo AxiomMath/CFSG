@@ -79,8 +79,6 @@ theorem msig_mul_mx_mul_msig : msig * mx * msig = mxi := by rw [msig_eq, mx_eq, 
 
 theorem msig_mul_my_mul_msig : msig * my * msig = myi := by rw [msig_eq, my_eq, myi_eq]; decide +kernel
 
-theorem gap2_det_pm : ∀ d : ZMod 3, d ≠ 0 → d = 1 ∨ d = -1 := by decide
-
 theorem gap2_det_conj {g g' : M2} (h1 : g * g' = 1) (M : M2) :
     (g * M * g').det = M.det := by
   have hdd : g.det * g'.det = 1 := by rw [← Matrix.det_mul, h1, Matrix.det_one]

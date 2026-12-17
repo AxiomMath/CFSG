@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.LieType.OutStructureAGeneral
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218GAbs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,13 +28,6 @@ section Cartan
 
 variable {K : Type} [Field K]
 
-private theorem dg3_scalar_nine {t : Kˣ × Kˣ} (h : dg3 t ∈ scalars 3 K) :
-    ∃ c : Kˣ, c ^ 3 = 1 ∧ t = (c, c) := by
-  obtain ⟨c, hc, hA⟩ := h
-  refine ⟨c, hc, Prod.ext (Units.ext ?_) (Units.ext ?_)⟩
-  · simpa [coe_dg3, Matrix.scalar_apply] using congrFun (congrFun hA 0) 0
-  · simpa [coe_dg3, Matrix.scalar_apply] using congrFun (congrFun hA 1) 1
-
 private theorem dg3_mem_scalars_nine {c : Kˣ} (hc : c ^ 3 = 1) : dg3 (c, c) ∈ scalars 3 K := by
   refine ⟨c, hc, ?_⟩
   have hinv : ((c * c)⁻¹ : Kˣ) = c := inv_eq_of_mul_eq_one_right (by rw [mul_assoc, ← pow_three, hc])
@@ -41,12 +35,6 @@ private theorem dg3_mem_scalars_nine {c : Kˣ} (hc : c ^ 3 = 1) : dg3 (c, c) ∈
   congr 1
   funext i
   fin_cases i <;> rfl
-
-private theorem dL3_comm_nine {a b : projectiveSL 3 K} (ha : a ∈ dL3 K) (hb : b ∈ dL3 K) :
-    a * b = b * a := by
-  obtain ⟨_, ⟨s, rfl⟩, rfl⟩ := ha
-  obtain ⟨_, ⟨t, rfl⟩, rfl⟩ := hb
-  rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, mul_comm s t]
 
 theorem uc22s218_l3_exists_elemAbelian_nine [Finite K] (h9 : 9 ∣ Nat.card K - 1) :
     ∃ Q : Subgroup (projectiveSL 3 K), Q ≤ dL3 K ∧ IsElemAbelian 3 Q ∧ Nat.card Q = 3 ^ 2 := by
@@ -74,7 +62,7 @@ theorem uc22s218_l3_exists_elemAbelian_nine [Finite K] (h9 : 9 ∣ Nat.card K - 
     exact dg3_mem_scalars_nine hω3
   have hx1 : x ≠ 1 := by
     intro h
-    obtain ⟨c, hc, hcη⟩ := dg3_scalar_nine (proj_eq_one_iff.1 h)
+    obtain ⟨c, hc, hcη⟩ := dg3_scalar (proj_eq_one_iff.1 h)
     have hη3 : η ^ 3 = 1 := by
       rw [show η = c from congrArg Prod.fst hcη]
       exact hc
@@ -87,7 +75,7 @@ theorem uc22s218_l3_exists_elemAbelian_nine [Finite K] (h9 : 9 ∣ Nat.card K - 
     intro h
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h
     rw [hx, hy, ← map_zpow, ← map_zpow, proj_eq_proj_iff, ← map_inv, ← map_mul] at hk
-    obtain ⟨c, -, hc⟩ := dg3_scalar_nine hk
+    obtain ⟨c, -, hc⟩ := dg3_scalar hk
     have h1 := congrArg Prod.fst hc
     have h2 := congrArg Prod.snd hc
     simp only [Prod.fst_mul, Prod.snd_mul, Prod.fst_inv, Prod.snd_inv, Prod.pow_fst,
@@ -97,7 +85,7 @@ theorem uc22s218_l3_exists_elemAbelian_nine [Finite K] (h9 : 9 ∣ Nat.card K - 
   have hyo : orderOf y = 3 := orderOf_eq_prime hy3 fun h => hyx (h ▸ one_mem _)
   obtain ⟨hQe, hQc⟩ := CFSG.GroupTheory.isElemAbelian_sup_zpowers_of_commute (r := 3)
     (X := zpowers x) (by rw [Nat.card_zpowers, hxo]) hyo hyx
-    fun a ha => dL3_comm_nine ((zpowers_le.2 hxD) ha) hyD
+    fun a ha => dL3_comm ((zpowers_le.2 hxD) ha) hyD
   exact ⟨zpowers x ⊔ zpowers y, sup_le (zpowers_le.2 hxD) (zpowers_le.2 hyD), hQe, hQc⟩
 
 end Cartan
@@ -116,7 +104,7 @@ theorem uc22s218_l3_torus_nine {Y : Type} [Group Y] {n : ℕ} (hY : IsL3 Y n) (h
   · rw [Subgroup.card_map_of_injective e.symm.injective, hAc]
   · rw [Subgroup.card_map_of_injective e.symm.injective, hQc]
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨a, ha, rfl⟩
-    rw [← map_mul, ← map_mul, dL3_comm_nine (hQD hx) (hAD ha)]
+    rw [← map_mul, ← map_mul, dL3_comm (hQD hx) (hAD ha)]
 
 theorem uc22s218_l3_pRank_le_one {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hY : IsL3 Y n)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpn : ¬ p ∣ 2 ^ n - 1) :
@@ -161,7 +149,7 @@ theorem uc22s218_card_center_bar2_dvd_three {M L : Subgroup G} (hL : L ∈ calC 
   obtain ⟨F, _, _, _, α, hF, hα, hαc⟩ := uc22pwI3_exists_cover hq hn hX'
   have hZ : center (Bar2 L) = (center (Matrix.SpecialLinearGroup (Fin 3) F)).map α := by
     rw [← CFSG.LocalCores.comap_center_eq_of_perfect
-      (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)) α hα hαc,
+      (ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)) α hα hαc,
       Subgroup.map_comap_eq_self_of_surjective hα]
   have hdvd : Nat.card (center (Bar2 L)) ∣
       Nat.card (center (Matrix.SpecialLinearGroup (Fin 3) F)) := by
@@ -227,14 +215,14 @@ theorem exists_pair_L3_three {L M : Subgroup G} (hL : L ∈ calC M) [(L.subgroup
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hLM : L ≤ M := hL.1.le
   have hr2 : r ≠ 2 := uc22p218c_ne_two_of_dvd hs.pos hrs
-  have hr3 : r ≠ 3 := fun h => uc22s218_l3_not_three_dvd hs (h ▸ hrs)
+  have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hs (h ▸ hrs)
   have hrn : r ∣ 2 ^ n - 1 := hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn)
   have hn0 : 1 ≤ n := (LieModel.admissible hX).2.1
   have hn1 : n ≠ 1 := fun h => hn ⟨0, by simp [h]⟩
   have hn2 : n ≠ 2 := fun h => hn ⟨1, by simp [h]⟩
   have h2n : 2 ∣ n := by
     by_contra h
-    exact uc22s218_l3_not_three_dvd (Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)) h3
+    exact not_three_dvd_two_pow_sub_one (Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)) h3
   obtain ⟨hZ3, -⟩ := uc22s218_card_center_bar2_dvd_three hL hX (by omega)
   have hrZ : ¬ r ∣ Nat.card (center (Bar2 L)) := fun h =>
     hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 (h.trans hZ3))

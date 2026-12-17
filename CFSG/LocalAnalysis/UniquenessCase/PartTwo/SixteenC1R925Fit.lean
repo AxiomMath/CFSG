@@ -1,11 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1R925Defs
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.CatalogQ
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs3
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,7 +43,7 @@ theorem r925_centralizer_fstar_le_fitting {Γ : Type} [Group Γ] [Finite Γ] (J 
       exact Subgroup.mem_map_of_mem J.subtype hy
     exact Subgroup.mem_centralizer_iff.mp hxcent (y : Γ) hyF
   have hstar : (⟨x, hxJ⟩ : ↥J) ∈ genFittingFStar ↥J :=
-    CFSG.Open.Thm.generalized_fitting_self_centralizing ↥J hcent
+    Adapters.generalized_fitting_self_centralizing ↥J hcent
   have hlayer : genFittingLayer ↥J = CFSG.layer ↥J :=
     CFSG.WholeGroup.layerOf_congr (fun K => (CFSG.isComponent_iff_open K).symm)
   have : (genFittingFitting ↥J).Normal := by
@@ -254,8 +257,8 @@ private theorem r925_stage1_normalizes_component {Γ : Type} [Group Γ] [Finite 
     show (MulAut.conj (a * a)) y = y₂
     simp only [MulAut.conj_apply, hy₂, hy₁]
     group
-  have hy₁o : orderOf y₁ = r := by rw [hy₁, CFSG.RankThree.orderOf_conj_eq, hyo]
-  have hy₂o : orderOf y₂ = r := by rw [hy₂, CFSG.RankThree.orderOf_conj_eq, hy₁o]
+  have hy₁o : orderOf y₁ = r := by rw [hy₁, Monster.GMS.orderOf_conj_aux, hyo]
+  have hy₂o : orderOf y₂ = r := by rw [hy₂, Monster.GMS.orderOf_conj_aux, hy₁o]
   have hy₂form : y₂ = (a * a) * y * (a * a)⁻¹ := by rw [hy₂, hy₁]; group
   have hy₁c : y₁ ∉ Subgroup.centralizer (E.map (MulAut.conj a).toMonoidHom : Set Γ) :=
     fun h => hyc (CFSG.RankThree.conj_mem_centralizer_map_conj_iff.mp h)
@@ -264,7 +267,7 @@ private theorem r925_stage1_normalizes_component {Γ : Type} [Group Γ] [Finite 
     exact fun h => hyc (CFSG.RankThree.conj_mem_centralizer_map_conj_iff.mp h)
   have hW₁q : ∀ w ∈ Subgroup.zpowers y, w ^ r = 1 := fun w hw => by
     rw [← hyo]
-    exact CFSG.RankThree.pow_orderOf_eq_one_of_mem_zpowers hw
+    exact pow_orderOf_of_mem hw
   have hW₁K₁ : Subgroup.zpowers y ≤ Subgroup.centralizer
       (E.map (MulAut.conj a).toMonoidHom : Set Γ) := Subgroup.zpowers_le.2 (c01 hyE)
   have hy₁W₁ : y₁ ∈ Subgroup.centralizer (Subgroup.zpowers y : Set Γ) := by
@@ -272,7 +275,7 @@ private theorem r925_stage1_normalizes_component {Γ : Type} [Group Γ] [Finite 
     intro w hw
     exact (Subgroup.mem_centralizer_iff.mp (hW₁K₁ hw) y₁ hy₁K₁).symm
   have hd₂ : Subgroup.zpowers y ⊓ Subgroup.zpowers y₁ = ⊥ := by
-    rw [eq_bot_iff, ← CFSG.RankThree.zpowers_inf_eq_bot_of_not_mem hr_prime hy₁o hy₁c]
+    rw [eq_bot_iff, ← RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot hr_prime hy₁o hy₁c]
     exact fun w hw => ⟨hw.2, hW₁K₁ hw.1⟩
   obtain ⟨hW₂card, hW₂c, hW₂q⟩ :=
     CFSG.RankThree.card_sup_zpowers_of_disjoint hy₁W₁ inferInstance hW₁q hy₁o hd₂
@@ -285,7 +288,7 @@ private theorem r925_stage1_normalizes_component {Γ : Type} [Group Γ] [Finite 
     intro w hw
     exact (Subgroup.mem_centralizer_iff.mp (hW₂K₂ hw) y₂ hy₂K₂).symm
   have hd₃ : (Subgroup.zpowers y ⊔ Subgroup.zpowers y₁) ⊓ Subgroup.zpowers y₂ = ⊥ := by
-    rw [eq_bot_iff, ← CFSG.RankThree.zpowers_inf_eq_bot_of_not_mem hr_prime hy₂o hy₂c]
+    rw [eq_bot_iff, ← RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot hr_prime hy₂o hy₂c]
     exact fun w hw => ⟨hw.2, hW₂K₂ hw.1⟩
   obtain ⟨hW₃card, hW₃c, hW₃q⟩ :=
     CFSG.RankThree.card_sup_zpowers_of_disjoint hy₂W₂ hW₂c hW₂q hy₂o hd₃
@@ -426,7 +429,7 @@ theorem r925_pcore_rep {Γ : Type} [Group Γ] [Finite Γ] (p : ℕ) [Fact p.Prim
   have hmle : m ≤ 2 := by
     rw [hm] at hbound
     exact (Nat.pow_le_pow_iff_right hp1).1 hbound
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hWcomm hWpow hm
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWcomm hWpow hm
   obtain ⟨ι, hι⟩ := CFSG.Quasithin.exists_injective_GL_le_two (R := ZMod p) hmle
   let θ : MulAut (D ⧸ frattini D) →* GL (Fin 2) (ZMod p) :=
     ι.comp (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom

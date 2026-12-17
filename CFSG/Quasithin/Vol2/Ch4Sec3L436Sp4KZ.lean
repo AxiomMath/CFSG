@@ -24,7 +24,7 @@ omit [Finite G] in
 theorem centralizer_normal_normalizer (Z : Subgroup G) :
     ((Subgroup.centralizer (Z : Set G)).subgroupOf (Subgroup.normalizer (Z : Set G))).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).2
-    fun _ hg => A4.mem_normalizer_centralizer hg
+    fun _ hg => RankThree.GF2n.mem_normalizer_centralizer hg
 
 omit [Finite G] in
 theorem cComp_normalizer {Z KZ : Subgroup G} (hKZ : KZ ∈ cComp (Subgroup.centralizer (Z : Set G))) :
@@ -132,7 +132,7 @@ theorem KZ_normal (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h122 : Lemma122A) {KZ :
     rw [hcl] at hy
     have hle : conjClosure KZ (Subgroup.normalizer (Z : Set G)) ≤
         Subgroup.centralizer (Z : Set G) := conjClosure_le fun g hg k hk =>
-      (Subgroup.mem_normalizer_iff.mp (A4.mem_normalizer_centralizer hg) k).mp
+      (Subgroup.mem_normalizer_iff.mp (RankThree.GF2n.mem_normalizer_centralizer hg) k).mp
         (le_of_mem_cComp hKZ hk)
     exact hyC (hle hy)
 
@@ -164,7 +164,7 @@ theorem KZ_quasisimple (h36 : A36ForSQTK) {KZ : Subgroup G}
     have hr2 : r ≠ 2 := by omega
     have hFodd : Odd (Nat.card ↥χ₀.ker) := by
       rw [hχ₀ker, hstrong.2.1.1]
-      exact A312.odd_card_oddCore _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     obtain ⟨ψ, -, hψker⟩ := exists_modO2_surjection hKZ'
     have hVKZ : V ≤ KZ := s.concl.V_le_K₂.trans hK₂
     let f : ↥V →* Matrix.SpecialLinearGroup (Fin 2) (ZMod r) :=

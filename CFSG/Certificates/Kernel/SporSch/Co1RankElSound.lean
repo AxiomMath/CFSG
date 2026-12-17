@@ -6,6 +6,8 @@ public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_8
 
 public section
 
@@ -22,12 +24,6 @@ theorem bitB_eq (v s : ℕ) : bitB v s = v.testBit s := by
   rcases Nat.and_one_is_mod (v >>> s) ▸ Nat.mod_two_eq_zero_or_one (v >>> s) with h | h <;>
     simp [Nat.land_comm, h]
   rfl
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem mask_eq (n : ℕ) : mask n = 2 ^ n - 1 := by
-  simp [mask, Nat.shiftLeft_eq]
 
 theorem land_mask (x n : ℕ) : Nat.land x (mask n) = x % 2 ^ n := by
   rw [mask_eq]
@@ -179,7 +175,7 @@ theorem lo_lt (C : Dat) (x y i j : ℕ) :
 theorem mulC_eq (C : Dat) (x y : ℕ) : mulC C x y = kt C.Kt (x >>> C.d) (y >>> C.d) * 2 ^ C.d +
     Nat.xor (Nat.xor (Nat.land x (mask C.d)) (phi C.d C.PHt (x >>> C.d) (Nat.land y (mask C.d))))
       (nc C.d C.NCt (x >>> C.d) (y >>> C.d)) := by
-  rw [mulC, strictN_eq, strictN_eq]
+  rw [mulC, Ord.strictN_eqO, Ord.strictN_eqO]
   change (_ <<< C.d) ||| _ = _
   rw [← Nat.shiftLeft_add_eq_or_of_lt (lo_lt C x y _ _), Nat.shiftLeft_eq]
   rfl
@@ -250,19 +246,6 @@ theorem el_injective {C : Dat} {b w : ℕ → G} (hM : Model C b w)
     _ = 2 ^ C.d * (y / 2 ^ C.d) + y % 2 ^ C.d := by rw [hij, hm]
     _ = y := Nat.div_add_mod y _
 
-theorem inv_mem_of_mul_closed [Finite G] {X : Set G} (h1 : (1 : G) ∈ X)
-    (hm : ∀ a ∈ X, ∀ c ∈ X, a * c ∈ X) {x : G} (hx : x ∈ X) : x⁻¹ ∈ X := by
-  have hp : ∀ n : ℕ, x ^ n ∈ X := fun n => by
-    induction n with
-    | zero => simpa using h1
-    | succ n ih =>
-      rw [pow_succ]
-      exact hm _ ih _ hx
-  have e : x ^ (orderOf x - 1) = x⁻¹ := by
-    rw [← mul_eq_one_iff_eq_inv, ← pow_succ, Nat.sub_add_cancel (orderOf_pos x),
-      pow_orderOf_eq_one]
-  exact e ▸ hp _
-
 theorem el_zero (d : ℕ) (b w : ℕ → G) (h0 : w 0 = 1) : el d b w 0 = 1 := by
   rw [el, qProd_zero, Nat.zero_shiftRight, h0, one_mul]
 
@@ -275,7 +258,7 @@ theorem el_zero (d : ℕ) (b w : ℕ → G) (h0 : w 0 = 1) : el d b w 0 = 1 := b
     exact ⟨mulC C x y, mulC_lt C x y, el_mulC hM hx hy⟩
   inv_mem' := by
     intro x hx
-    refine inv_mem_of_mul_closed (X := el C.d b w '' {x | x < 2 ^ (C.d + 7)})
+    refine inv_mem_of_mul_closed (S := el C.d b w '' {x | x < 2 ^ (C.d + 7)})
       ⟨0, Nat.two_pow_pos _, el_zero _ _ _ h0⟩ ?_ hx
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     exact ⟨mulC C x y, mulC_lt C x y, el_mulC hM hx hy⟩
@@ -311,3 +294,12 @@ theorem card_elSub [Finite G] {C : Dat} {b w : ℕ → G} (hM : Model C b w) (h0
 end CFSG.KS.SporSch.Co1Rank
 
 end
+
+namespace CFSG.KS.SporSch.Co1Rank
+open CFSG.KC
+open CFSG.KC.Co1RankCoord
+
+public theorem strictB_ck (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KS.SporSch.Co1Rank

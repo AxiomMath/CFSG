@@ -26,7 +26,6 @@ public import CFSG.RankThree.PartOne.KGD.D4Frame
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
 import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KE.E7FiveBlock
 import CFSG.RankThree.PartOne.KE.ThreeA1Group
 
@@ -37,16 +36,6 @@ namespace CFSG.StandardType.SCFourCover
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.ClassicalInvolution.WeakCT CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open scoped MatrixGroups
-
-private theorem diagUnitOne_fix_HSL {Ω : Type} [Field Ω] (s ζ : Ωˣ) :
-    CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne s) (HSL ζ) = HSL ζ := by
-  refine Subtype.ext ?_
-  rw [CFSG.RankThree.Classical.coe_conjSL, CFSG.RankThree.Classical.coe_diagUnitOne,
-    CFSG.RankThree.Classical.coe_diagUnitOne_inv, CFSG.LieType.Chevalley.coe_HSL]
-  have hs : (s : Ω) * (s : Ω)⁻¹ = 1 := mul_inv_cancel₀ s.ne_zero
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  linear_combination (ζ : Ω) * hs
 
 
 private theorem frame_blockSL2_HSL_mem {τ : Tag} {Ω : Type} [Field Ω] {m : ℕ}

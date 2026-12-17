@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S45.LAltPerm
 public import CFSG.GH74.Generic.S45.LAltLift
 public import CFSG.GH74.Generic.S45.LAltCover
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -72,15 +74,6 @@ theorem inj_restrict {A : Type} [Group A] (π : K →* A) (hker : π.ker = Subgr
 
 end Setup
 
-theorem isPerfect_of_simple_nonab {F : Type} [Group F] (hs : IsSimpleGroup F)
-    (hnab : ∃ a b : F, a * b ≠ b * a) : Group.IsPerfect F := by
-  refine ⟨?_⟩
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator F) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (((commutator_eq_bot_iff F).1 h).is_comm.comm a b)
-  · exact h
-
 theorem simple_dichotomy {G : Type*} [Group G] {Lb : Subgroup G} (hs : IsSimpleGroup ↥Lb) :
     ∀ N : Subgroup G, N ≤ Lb → (∀ g ∈ Lb, ∀ h ∈ N, g * h * g⁻¹ ∈ N) → N = ⊥ ∨ N = Lb := by
   intro N hNle hNn
@@ -95,15 +88,6 @@ theorem simple_dichotomy {G : Type*} [Group G] {Lb : Subgroup G} (hs : IsSimpleG
   · right
     rw [Subgroup.subgroupOf_eq_top] at h
     exact le_antisymm hNle h
-
-theorem sq_eq_one_of_card_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 2) (g : G) :
-    g ^ 2 = 1 := by
-  have hcard := pow_card_eq_one' (G := G) (x := g)
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  interval_cases hc : Nat.card G
-  · have : g = 1 := by simpa using hcard
-    rw [this, one_pow]
-  · exact hcard
 
 theorem no_order_four_alt5 (g : Perm (Fin 5)) (hg : g ∈ alternatingGroup (Fin 5)) :
     orderOf g ≠ 4 := by

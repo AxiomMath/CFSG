@@ -18,7 +18,7 @@ instance egaLayer_characteristic (X : Type) [Group X] : (egaLayer X).Characteris
   refine iSup_le fun K => ?_
   rw [Subgroup.map_iSup]
   refine iSup_le fun hK => ?_
-  have h := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv φ hK
+  have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map φ hK
   rw [map_top_of_surjective _ φ.surjective] at h
   exact le_iSup₂_of_le (f := fun K (_ : IsComponentOf K ⊤) => K) (K.map φ.toMonoidHom) h le_rfl
 
@@ -145,7 +145,7 @@ theorem card_inf_centralizer_mk_le_two_or {X : Type*} [Group X] [Finite X] {z : 
         (Nat.card (E ⊓ centralizer ({QuotientGroup.mk' (fusionOddCore X) z} :
             Set (X ⧸ fusionOddCore X)) : Subgroup (X ⧸ fusionOddCore X)) = 2 * Nat.card H →
           QuotientGroup.mk' (fusionOddCore X) z ∈ E)) := by
-  obtain ⟨hHq, hZ⟩ := isQuasisimple_center_eq_bot_of_isSimpleGroup hnab
+  obtain ⟨hHq, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab
   obtain ⟨eH⟩ := nonempty_map_fusionOddCore_mulEquiv (disjoint_fusionOddCore hHq hZ)
   have : IsSimpleGroup (H.map (QuotientGroup.mk' (fusionOddCore X))) := eH.isSimpleGroup
   have hcard : Nat.card (H.map (QuotientGroup.mk' (fusionOddCore X))) = Nat.card H :=

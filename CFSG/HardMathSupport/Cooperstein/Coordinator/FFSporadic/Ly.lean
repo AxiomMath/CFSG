@@ -4,8 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Split
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
 public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
 public import CFSG.Sporadic.Bridge.LySurj
-public import Certificates.Certificate129001
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import Certificates.Kernel.Misc.LyDihFacts
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.LyCheck
 
 public section
 
@@ -22,7 +23,7 @@ open Certificates.certificate3085 (lySeed)
 theorem lyDih_parts :
     (mulM 5 111 (lyDihC ()) (lyDihCi ()) == idM 111) = true ∧
       (powM 5 111 (lyDihP ()) 37 == idM 111) = true ∧ diffMod5 (lyDihP ()) (idM 111) = true := by
-  have h := Certificates.certificate129001
+  have h := CertificateChecks.KernelLyDih.lyDihCheck_true
   unfold lyDihCheck at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
@@ -53,17 +54,6 @@ theorem orderOf_lyDih :
   rw [show toMat 5 111 (lyDihP ()) = mat lySeed _ from repM_lyDihP, h1,
     show toMat 5 111 (idM 111) = mat lySeed 1 from repM_id lySeed]
 
-theorem orderOf_a_eq_two :
-    orderOf (a lySeed) = 2 := by
-  have h2 : (a lySeed) ^ 2 = 1 := by
-    rw [sq]
-    calc a lySeed * a lySeed = a lySeed * (a lySeed)⁻¹ := by rw [a_inv' lySeed]
-      _ = 1 := mul_inv_cancel (a lySeed)
-  refine orderOf_eq_prime h2 fun h1 => ?_
-  have h := orderOf_lyDih
-  rw [h1, one_mul, mul_one, mul_inv_cancel, orderOf_one] at h
-  exact absurd h (by norm_num)
-
 theorem ly_dihedral :
     ∀ t : NativeSporadic.Ly, t * t = 1 → t ≠ 1 →
       ∃ c : NativeSporadic.Ly, orderOf (t * (c * t * c⁻¹)) = 37 := by
@@ -73,7 +63,7 @@ theorem ly_dihedral :
   have h₀ : orderOf (t₀ * (c₀ * t₀ * c₀⁻¹)) = 37 := by
     rw [ht₀, hc₀, ← map_inv, ← map_mul, ← map_mul, ← map_mul, MulEquiv.orderOf_eq,
       orderOf_lyDih]
-  have ht₀2 : orderOf t₀ = 2 := by rw [ht₀, MulEquiv.orderOf_eq, orderOf_a_eq_two]
+  have ht₀2 : orderOf t₀ = 2 := by rw [ht₀, MulEquiv.orderOf_eq, CFSG.Sporadic.Ly.orderOf_a]
   have ht2' : orderOf t = 2 := orderOf_eq_prime (by rw [sq]; exact ht2) ht1
   obtain ⟨h, hh⟩ := isConj_iff.1
     (CFSG.Sporadic.Recognition.LyonsSims.ly_isConj_of_involutions ht₀2 ht2')
@@ -98,9 +88,9 @@ theorem ly_elemAbelian_le :
     ∀ B : Subgroup NativeSporadic.Ly, (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
       (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ 8 := by
   intro B _ hB
-  have : Finite NativeSporadic.Ly := Nat.finite_of_card_ne_zero (by rw [card_Ly]; norm_num)
+  have : Finite NativeSporadic.Ly := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Ly.card_Ly']; norm_num)
   exact QuasithinUnique.Setup.X1.card_le_of_exponent_two (a := 8)
-    (m := 3 ^ 7 * 5 ^ 6 * 7 * 11 * 31 * 37 * 67) (card_Ly.trans (by norm_num)) (by decide) B hB
+    (m := 3 ^ 7 * 5 ^ 6 * 7 * 11 * 31 * 37 * 67) (CFSG.Sporadic.Ly.card_Ly'.trans (by norm_num)) (by decide) B hB
 
 theorem sporadicExclusion_Ly :
     QuasithinUnique.Setup.X1.SporadicExclusion .Ly := by

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Malle.SeitzCube.InnerExFrontier
 public import CFSG.LieType.SeitzGeneration.ConsumerEx
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzCyc.D1
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MonsterTargets
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -22,7 +23,7 @@ theorem gl83NongenerationList_of_d1Inputs
     CFSG.HardMathSupport.Malle.SeitzCube.kFactSeitzRankTwoInnerEx_of_anisoN hAniN
   have hB7 := CFSG.AGLEmbedding.sporGammaOneAt_B_seven
   have hβM := CFSG.AGLEmbedding.Norton.OrdinaryProofs.monsterBetaData_of_thirteen_cubic
-  have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hMcard := CFSG.Milestones.fam_m_finiteness
   have h11 := CFSG.AGLEmbedding.Norton.sporGammaOneAt_M_eleven_holds
   have h13 := CFSG.AGLEmbedding.Norton.sporGammaOneAt_M_thirteen_holds

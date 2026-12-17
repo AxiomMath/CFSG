@@ -13,33 +13,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-omit [Finite G] in
-private lemma mem_normalizer_of_normalIn' {H Y : Subgroup G} {g : G}
-    (hN : NormalIn Y H) (hg : g ∈ H) : g ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hN.2 g hg h hh, fun hh => ?_⟩
-  have hinv : g⁻¹ ∈ H := H.inv_mem hg
-  have hconj := hN.2 g⁻¹ hinv (g * h * g⁻¹) hh
-  have heq : g⁻¹ * (g * h * g⁻¹) * (g⁻¹)⁻¹ = h := by group
-  rwa [heq] at hconj
-
-omit [Finite G] in
-private lemma conj_mem_centralizer' {H Y : Subgroup G} {g k : G}
-    (hN : NormalIn Y H) (hg : g ∈ H) (hk : k ∈ centralizer (Y : Set G)) :
-    g * k * g⁻¹ ∈ centralizer (Y : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hk ⊢
-  intro y hy
-  have hgN := mem_normalizer_of_normalIn' hN hg
-  have hginv : g⁻¹ ∈ Subgroup.normalizer (Y : Set G) :=
-    (Subgroup.normalizer (Y : Set G)).inv_mem hgN
-  have hgy : g⁻¹ * y * g ∈ Y := by
-    have h := (Subgroup.mem_normalizer_iff.mp hginv y).mp hy
-    simpa using h
-  exact (calc (g * k * g⁻¹) * y = g * (k * (g⁻¹ * y * g)) * g⁻¹ := by group
-    _ = g * ((g⁻¹ * y * g) * k) * g⁻¹ := by rw [← hk (g⁻¹ * y * g) hgy]
-    _ = y * (g * k * g⁻¹) := by group).symm
-
 
 namespace ZNW4
 

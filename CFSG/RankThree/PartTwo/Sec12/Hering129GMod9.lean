@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item131bProofK
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.RankThree.PartTwo.Sec12.Item125Basic
 public import CFSG.RankThree.PartTwo.Sec12.Hering129Setup
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -90,7 +91,7 @@ theorem false_of_two_slPi_mod_nine {G : Type} [Group G] [Finite G]
   obtain ⟨δ, σ, u, z, hzc, hz1, hz3, hδ, hσ3, hσc, hσδ, hσδc, hu2, hu1, huδ⟩ :=
     exists_data_slPi hKPi h9'
   have hZL : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 :=
-    card_center_eq_three_of_isSLThreePi ⟨q.card, hq⟩
+    Sec13.card_center_of_isSLThreePi ⟨q.card, hq⟩
   have hZ : Nat.card (Subgroup.center (Sec4.slPi π' 3 (q.p ^ q.exponent) K)) = 3 := by
     rw [← Subgroup.map_center_eq φ, Subgroup.card_map_of_injective φ.injective, hZL]
   obtain ⟨ηL, hηL⟩ := Sec13.exists_lBarEquiv hL
@@ -173,7 +174,7 @@ theorem false_of_two_slPi_mod_nine {G : Type} [Group G] [Finite G]
     rw [← hF27, ← hF'map]
     exact (Sec13.card_map_eq_of_injOn (QuotientGroup.mk' T)
       (hinj.mono (fun x hx => (Subgroup.mem_inf.mp hx).1))).symm
-  have hF'ab : CFSG.Assembly.IsElemAbelian 3 F' := isElemAbelian_of_le_three hSab inf_le_left
+  have hF'ab : CFSG.Assembly.IsElemAbelian 3 F' := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hSab inf_le_left
   have hF'p : IsPGroup 3 F' := fun x => ⟨1, Subtype.ext (by simpa using hF'ab.2 x x.2)⟩
   have hT3 : ¬ 3 ∣ Nat.card T := three_not_dvd_card_aschbacherSolvableCore
   obtain ⟨w, hw1, hw2, hwc⟩ := exists_two_element_centralizing T hT3 hF'p hv2 hv1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.J1Props.Multiplier
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -83,7 +84,7 @@ theorem elems_S₀ {s : walterJ1} (hs : s ∈ S₀) :
       ((GorensteinWalter.kleinFourOfCommutingInvolutions xJ x'J rels_F.1 rels_F.2.1
         rels_F.2.2.2.1 : Subgroup walterJ1) : Set walterJ1) := by
     rw [Subgroup.zpowers_le]
-    refine J1.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     have hc : ∀ z ∈ ({xJ * x'J, xJ, x'J, 1} : Set walterJ1), tJ * z * tJ⁻¹ = z := by
       have c1 := commute_tJ.1
       have c2 := commute_tJ.2.1
@@ -167,7 +168,7 @@ theorem mem_normalizer_S₀ {g : walterJ1} (h1 : g⁻¹ * tJ * g ∈ S₀) (h2 :
     (h3 : g⁻¹ * t3J * g ∈ S₀) : g ∈ Subgroup.normalizer (S₀ : Set walterJ1) := by
   suffices h : g⁻¹ ∈ Subgroup.normalizer (S₀ : Set walterJ1) by
     simpa using Subgroup.inv_mem _ h
-  refine J1.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   rw [inv_inv]
   rw [S₀_eq_closure] at hx
   induction hx using Subgroup.closure_induction with
@@ -274,7 +275,7 @@ theorem mem_K_iff {y : walterJ1} :
 theorem mJ_mem_normalizer_K :
     mJ ∈ Subgroup.normalizer ((S₀ ⊔ Subgroup.zpowers nJ : Subgroup walterJ1) : Set walterJ1) := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hmn', -, -⟩ := rels_aut
-  refine J1.mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall fun y hy => ?_
   obtain ⟨s, hs, k, rfl⟩ := mem_K_iff.mp hy
   refine mem_K_iff.mpr ⟨mJ * s * mJ⁻¹, ?_, 4 * k, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp mJ_mem_normalizer s).mp hs

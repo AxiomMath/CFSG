@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem normalizer_maxTwoLocal {M : Subgroup G} (hM : CFSG.Open.rankThreeIsMaxTw
     Subgroup.normalizer (M : Set G) = M := by
   refine le_antisymm ?_ (Subgroup.le_normalizer (H := M))
   have hchar : (CFSG.pCore 2 M).Characteristic := pCore_characteristic 2
-  have hle := CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+  have hle := normalizer_le_normalizer_characteristic_map
     M (CFSG.pCore 2 M) hchar
   exact hle.trans_eq (CFSG.RankThreeCoreUniqueness.Helpers.maxTwoLocal_eq_normalizer_pCoreOf M hM).symm
 

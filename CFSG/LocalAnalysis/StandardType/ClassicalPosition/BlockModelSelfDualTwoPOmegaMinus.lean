@@ -7,6 +7,9 @@ public import CFSG.RankThree.GF2n.Smith81.Orth28Omega
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -19,13 +22,6 @@ private noncomputable def bmstm_reindexGL {F : Type} [Field F] {N N' : Type} [Fi
     [DecidableEq N]
     [Fintype N'] [DecidableEq N'] (σ : N ≃ N') : GL N F ≃* GL N' F :=
   Units.mapEquiv (Matrix.reindexAlgEquiv F F σ).toMulEquiv
-
-private theorem bmstm_reindex_mul {F : Type} [Field F] {N N' : Type} [Fintype N] [DecidableEq N]
-    [Fintype N'] [DecidableEq N'] (σ : N ≃ N') (A B : Matrix N N F) :
-    Matrix.reindex σ σ (A * B) = Matrix.reindex σ σ A * Matrix.reindex σ σ B := by
-  change (Matrix.reindexAlgEquiv F F σ) (A * B) =
-    (Matrix.reindexAlgEquiv F F σ) A * (Matrix.reindexAlgEquiv F F σ) B
-  rw [map_mul]
 
 private theorem bmstm_reindex_transpose {F : Type} [Field F] {N N' : Type} [Fintype N]
     [DecidableEq N] [Fintype N'] [DecidableEq N'] (σ : N ≃ N') (A : Matrix N N F) :
@@ -130,12 +126,6 @@ private lemma bmstm_blockDegree_map {F : Type} [Field F] {N N' : Type} [Fintype 
     simp [LinearMap.mulRight_apply, map_mul]
   rw [hcomp, LinearEquiv.finrank_map_eq]
 
-private lemma bmstm_isComponentOf_map {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y)
-    {L K : Subgroup X} (h : IsComponentOf L K) :
-    IsComponentOf (L.map φ.toMonoidHom) (K.map φ.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map φ.toMonoidHom,
-    CFSG.Assembly.IsQuasisimple.of_mulEquiv (MulEquiv.subgroupMap φ L).symm h.2.2⟩
-
 private theorem bmstm_reindex_comp_symm {F : Type} [Field F] {N N' : Type} [Fintype N]
     [DecidableEq N] [Fintype N'] [DecidableEq N'] (σ : N ≃ N') (A : Matrix N N F) :
     Matrix.reindex σ.symm σ.symm (Matrix.reindex σ σ A) = A := by
@@ -234,19 +224,6 @@ private lemma bmstm_altSiegelGroup_map {F : Type} [Field F] {N N' : Type} [Finty
       bmstm_reindex_symm_vecMulVec_mulVec σ G a₁ a₂,
       bmstm_reindex_symm_vecMulVec_mulVec σ G a₂ a₁]
 
-private lemma bmstm_mem_center_map {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y) {x : X} :
-    φ x ∈ Subgroup.center Y ↔ x ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    apply φ.injective
-    rw [map_mul, map_mul]
-    exact h (φ y)
-  · intro h y
-    obtain ⟨y', rfl⟩ := φ.surjective y
-    rw [← map_mul, ← map_mul]
-    exact congrArg φ (h y')
-
 private lemma bmstm_dotProduct_reindex {F : Type} [Field F] {N N' : Type} [Fintype N]
     [DecidableEq N] [Fintype N'] [DecidableEq N'] (σ : N ≃ N') (G : Matrix N N F)
     (a b : N → F) :
@@ -298,9 +275,6 @@ private lemma bmstm_diag_mul {F : Type} [Field F] {ι : Type} [Fintype ι] [Deci
 
 private lemma bmstm_e1_inj (n : ℕ) (hn : 1 ≤ n) {a b : Fin (n - 1) ⊕ Fin 1} :
     bmstm_e1 n hn a = bmstm_e1 n hn b ↔ a = b := (bmstm_e1 n hn).injective.eq_iff
-
-private lemma bmstm_fin2_eq (u : Fin 2) : u = 0 ∨ u = 1 := by
-  fin_cases u <;> simp
 
 private lemma bmstm_sigma_inl (n : ℕ) (hn : 1 ≤ n) (i : Fin (n - 1)) :
     bmstm_sigma n hn (Sum.inl i) = Sum.inl (bmstm_e1 n hn (Sum.inl i)) := rfl
@@ -408,7 +382,7 @@ private lemma bmstm_gram_entries_inl (n f : ℕ) (hn : 1 ≤ n) (i : Fin (n - 1)
       rw [ite_eq_right (by simp)]
     rw [hdv, mul_one, bmstm_sigma_inl, bmstm_sigma_inr_inl, bmstm_J_inl_inr]
     rw [Spin.polar_quadMinus]; simp [Pi.single_apply, Sum.inl.injEq, eq_comm]
-  · rcases bmstm_fin2_eq z with rfl | rfl
+  · rcases fin_two_cases z with rfl | rfl
     · have hdv : (if (Sum.inr (Sum.inr (0 : Fin 2)) : Fin (n - 1) ⊕ (Fin (n - 1) ⊕ Fin 2)) =
           Sum.inr (Sum.inr (1 : Fin 2)) then (minusCoeffs 2 f).1 else 1) = 1 := by
         rw [ite_eq_right (by simp)]
@@ -453,7 +427,7 @@ private lemma bmstm_gram_entries_inr_inl (n f : ℕ) (hn : 1 ≤ n) (i : Fin (n 
       rw [ite_eq_right (by simp)]
     rw [hdv, mul_one, bmstm_sigma_inr_inl, bmstm_sigma_inr_inl, bmstm_J_inr_inr]
     rw [Spin.polar_quadMinus]; simp [Pi.single_apply]
-  · rcases bmstm_fin2_eq z with rfl | rfl
+  · rcases fin_two_cases z with rfl | rfl
     · have hdv : (if (Sum.inr (Sum.inr (0 : Fin 2)) : Fin (n - 1) ⊕ (Fin (n - 1) ⊕ Fin 2)) =
           Sum.inr (Sum.inr (1 : Fin 2)) then (minusCoeffs 2 f).1 else 1) = 1 := by
         rw [ite_eq_right (by simp)]
@@ -478,7 +452,7 @@ private lemma bmstm_gram_entries_inr_inr (n f : ℕ) (hn : 1 ≤ n) (z : Fin 2)
       QuadraticMap.polar
         (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1 (minusCoeffs 2 f).2)
         (Pi.single (Sum.inr (Sum.inr z)) 1) (Pi.single v 1) := by
-  rcases bmstm_fin2_eq z with rfl | rfl
+  rcases fin_two_cases z with rfl | rfl
   · have hdz : (if (Sum.inr (Sum.inr (0 : Fin 2)) : Fin (n - 1) ⊕ (Fin (n - 1) ⊕ Fin 2)) = Sum.inr
       (Sum.inr (1 : Fin 2)) then (minusCoeffs 2 f).1 else 1) = 1 := by
       rw [ite_eq_right (by simp)]
@@ -493,7 +467,7 @@ private lemma bmstm_gram_entries_inr_inr (n f : ℕ) (hn : 1 ≤ n) (z : Fin 2)
       rw [hdv, mul_one, bmstm_sigma_inr_inr_zero, bmstm_sigma_inr_inl, bmstm_J_inl_inr]
       rw [Spin.polar_quadMinus]
       simp [Pi.single_apply, CharTwo.two_eq_zero, Sum.inl.injEq, Sum.inr.injEq]
-    · rcases bmstm_fin2_eq w with rfl | rfl
+    · rcases fin_two_cases w with rfl | rfl
       · have hdv : (if (Sum.inr (Sum.inr (0 : Fin 2)) : Fin (n - 1) ⊕ (Fin (n - 1) ⊕ Fin 2)) =
           Sum.inr (Sum.inr (1 : Fin 2)) then (minusCoeffs 2 f).1 else 1) = 1 := by
             rw [ite_eq_right (by simp)]
@@ -518,7 +492,7 @@ private lemma bmstm_gram_entries_inr_inr (n f : ℕ) (hn : 1 ≤ n) (z : Fin 2)
         (1 : Fin 2)) then (minusCoeffs 2 f).1 else 1) = 1 := by rw [ite_eq_right (by simp)]
       rw [hdv, mul_one, bmstm_sigma_inr_inr_one, bmstm_sigma_inr_inl, bmstm_J_inr_inr]
       rw [Spin.polar_quadMinus]; simp [Pi.single_apply, CharTwo.two_eq_zero, CharTwo.two_eq_zero]
-    · rcases bmstm_fin2_eq w with rfl | rfl
+    · rcases fin_two_cases w with rfl | rfl
       · have hdv : (if (Sum.inr (Sum.inr (0 : Fin 2)) : Fin (n - 1) ⊕ (Fin (n - 1) ⊕ Fin 2)) =
           Sum.inr (Sum.inr (1 : Fin 2)) then (minusCoeffs 2 f).1 else 1) = 1 := by
             rw [ite_eq_right (by simp)]
@@ -547,17 +521,6 @@ private lemma bmstm_gram_std (n f : ℕ) (hn : 4 ≤ n) :
   · exact (bmstm_gram_entries_inl n f (by omega) i v).symm
   · exact (bmstm_gram_entries_inr_inl n f (by omega) i v).symm
   · exact (bmstm_gram_entries_inr_inr n f (by omega) z v).symm
-
-private lemma bmstm_gram (n f : ℕ) (hn : 4 ≤ n) :
-    LinearMap.toMatrix₂' (GaloisField 2 f)
-        (QuadraticMap.polarBilin
-          (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1 (minusCoeffs 2 f).2)) =
-      Matrix.transpose (bmstm_D n f) *
-        Matrix.reindex (bmstm_sigma n (by omega)).symm (bmstm_sigma n (by omega)).symm
-          (Matrix.fromBlocks 0 1 (-1) 0 :
-            Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) *
-        bmstm_D n f :=
-  bmstm_gram_std n f hn
 
 private noncomputable def bmstm_isometryGroup {F : Type} [Field F] {ι : Type} [Fintype ι]
     [DecidableEq ι] (G : Matrix ι ι F) : Subgroup (GL ι F) where
@@ -659,11 +622,6 @@ private lemma bmstm_hnd (n f : ℕ) :
         f).2)).Nondegenerate :=
   Spin.nondegenerate_polarBilin_quadMinus_of_finite n (GaloisField 2 f) (minusCoeffs_irr 2 f)
 
-private lemma bmstm_hinj (n f : ℕ) : Function.Injective (Spin.spinMatrix (Spin.quadMinus n
-    (GaloisField 2 f) (minusCoeffs 2 f).1 (minusCoeffs 2 f).2)) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  exact Spin.ker_spinMatrix_quadMinus_eq_bot (minusCoeffs_irr 2 f) CharTwo.two_eq_zero
-
 theorem range_spinAction_quadMinus_eq_omegaGroup (n f : ℕ) (hn : 4 ≤ n) :
     (Spin.spinAction (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1 (minusCoeffs 2
         f).2)).range =
@@ -677,19 +635,10 @@ theorem range_spinAction_quadMinus_eq_omegaGroup (n f : ℕ) (hn : 4 ≤ n) :
   simp [Fintype.card_sum]
   omega
 
-private lemma bmstm_hcent (n f : ℕ) (hn : 4 ≤ n) :
+public lemma bmstm_hcent (n f : ℕ) (hn : 4 ≤ n) :
     Subgroup.center ↥(spinGroup (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1 (minusCoeffs
         2 f).2)) = ⊥ :=
   CFSG.RankThree.PartOne.CTP.center_spinGroup_quadMinus_eq_bot hn (minusCoeffs_irr 2 f)
-
-private lemma bmstm_minusCoeffs_fst_ne_zero (f : ℕ) : (minusCoeffs 2 f).1 ≠ 0 := by
-  intro hβ
-  obtain ⟨s, hs⟩ := isSquare_of_charTwo' (minusCoeffs 2 f).2
-  apply minusCoeffs_irr 2 f s
-  rw [hβ]
-  rw [hs]
-  ring_nf
-  simp [CharTwo.two_eq_zero]
 
 private noncomputable def bmstm_Dunit (n f : ℕ) :
     GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) (GaloisField 2 f) :=
@@ -868,16 +817,6 @@ private lemma bmstm_isometryGroup_scale_iff {F : Type} [Field F] {N : Type} [Fin
       MulAut.conj D A ∈ bmstm_isometryGroup G := by
   exact ⟨bmstm_isometryGroup_scale_forward D G A, bmstm_isometryGroup_scale_backward D G A⟩
 
-private lemma bmstm_conj_inv_conj_apply {G : Type} [Group G] (D A : G) :
-    MulAut.conj D⁻¹ (MulAut.conj D A) = A := by
-  rw [MulAut.conj_apply, MulAut.conj_apply]
-  group
-
-private lemma bmstm_conj_conj_inv_apply {G : Type} [Group G] (D B : G) :
-    MulAut.conj D (MulAut.conj D⁻¹ B) = B := by
-  rw [MulAut.conj_apply, MulAut.conj_apply]
-  group
-
 private lemma bmstm_mem_map_conj_inv {F : Type} [Field F] {N : Type} [Fintype N]
     [DecidableEq N] (D : GL N F) (G : Matrix N N F) (A : GL N F) :
     A ∈ (bmstm_isometryGroup G).map (MulAut.conj D⁻¹).toMonoidHom ↔
@@ -887,7 +826,7 @@ private lemma bmstm_mem_map_conj_inv {F : Type} [Field F] {N : Type} [Fintype N]
   · rintro ⟨B, hB, hBA⟩
     rw [← hBA]
     change MulAut.conj D (MulAut.conj D⁻¹ B) ∈ bmstm_isometryGroup G
-    rw [bmstm_conj_conj_inv_apply D B]
+    rw [EvenSporadicStandard.HNRecog.HaradaModel.conj_conj_apply' D B]
     exact hB
   · intro hA
     exact ⟨MulAut.conj D A, hA, bmstm_conj_inv_conj_apply D A⟩
@@ -910,7 +849,7 @@ private lemma bmstm_H_scale (n f : ℕ) (hn : 4 ≤ n) :
       ((CFSG.Open.StatedSp n (GaloisField 2 f)).map
         (bmstm_reindexGL (bmstm_sigma n (by omega))).symm.toMonoidHom).map
         (MulAut.conj (bmstm_Dunit n f)⁻¹).toMonoidHom := by
-  rw [bmstm_H, bmstm_G, bmstm_gram n f hn, ← bmstm_Dunit_coe n f]
+  rw [bmstm_H, bmstm_G, bmstm_gram_std n f hn, ← bmstm_Dunit_coe n f]
   rw [bmstm_isometryGroup_scale (bmstm_Dunit n f)
     (Matrix.reindex (bmstm_sigma n (by omega)).symm (bmstm_sigma n (by omega)).symm
       (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)))]
@@ -970,14 +909,15 @@ private lemma bmstm_conjAlg_commutes {F : Type} [Field F] {N : Type} [Fintype N]
     Matrix.mul_assoc, bmstm_mul_inv_self D, Matrix.mul_one]
 
 private noncomputable def bmstm_conjAlg {F : Type} [Field F] {N : Type} [Fintype N]
-    [DecidableEq N] (D : GL N F) : Matrix N N F ≃ₐ[F] Matrix N N F where
-  toFun M := (D : Matrix N N F) * M * ((D : Matrix N N F))⁻¹
-  invFun M := ((D : Matrix N N F))⁻¹ * M * (D : Matrix N N F)
-  left_inv M := bmstm_conjAlg_left_inv D M
-  right_inv M := bmstm_conjAlg_right_inv D M
-  map_mul' M P := bmstm_conjAlg_mul D M P
-  map_add' M P := bmstm_conjAlg_add D M P
-  commutes' c := bmstm_conjAlg_commutes D c
+    [DecidableEq N] (D : GL N F) : Matrix N N F ≃ₐ[F] Matrix N N F :=
+  AlgEquiv.ofCommutes
+    { toFun M := (D : Matrix N N F) * M * ((D : Matrix N N F))⁻¹
+      invFun M := ((D : Matrix N N F))⁻¹ * M * (D : Matrix N N F)
+      left_inv M := bmstm_conjAlg_left_inv D M
+      right_inv M := bmstm_conjAlg_right_inv D M
+      map_mul' M P := bmstm_conjAlg_mul D M P
+      map_add' M P := bmstm_conjAlg_add D M P }
+    (fun c => bmstm_conjAlg_commutes D c)
 
 private lemma bmstm_conjAlg_formAdj {F : Type} [Field F] {N : Type} [Fintype N]
     [DecidableEq N] (D : GL N F) (G e : Matrix N N F) :
@@ -1330,13 +1270,14 @@ private lemma bmstmx_rank_reindex {F : Type} [Field F] {N N' : Type} [Fintype N]
     Module.finrank F (LinearMap.range (Matrix.mulVecLin ((Matrix.reindexAlgEquiv F F σ) e))) =
       Module.finrank F (LinearMap.range (Matrix.mulVecLin e)) := by
   rw [Matrix.coe_reindexAlgEquiv]
+  rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]
   exact Matrix.rank_reindex σ σ e
 
 private lemma bmstmx_rank_conjAlg {F : Type} [Field F] {N : Type} [Fintype N] [DecidableEq N]
     (D : GL N F) (e : Matrix N N F) :
     Module.finrank F (LinearMap.range (Matrix.mulVecLin (bmstm_conjAlg D⁻¹ e))) =
       Module.finrank F (LinearMap.range (Matrix.mulVecLin e)) := by
-  change (bmstm_conjAlg D⁻¹ e).rank = e.rank
+  rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]
   rw [show bmstm_conjAlg D⁻¹ e = ((D : Matrix N N F))⁻¹ * e * (D : Matrix N N F) from by
     simp [bmstm_conjAlg]]
   have hD : IsUnit (D : Matrix N N F).det :=
@@ -1432,7 +1373,7 @@ private theorem bmstmx_model_reindex
     apply hcent y
     have hι : φH (ι y) = ι' y := φH.apply_symm_apply (ι' y)
     rw [← hι]
-    exact (bmstm_mem_center_map φH).mpr hy
+    exact (mem_center_mulEquiv φH).mpr hy
   · apply Subgroup.map_injective (f := φH.toMonoidHom) φH.injective
     dsimp only [ι]
     rw [MonoidHom.range_comp φH.symm.toMonoidHom ι', Subgroup.map_map,
@@ -1564,7 +1505,7 @@ private theorem bmstmx_closure_reindex
     apply hcent y
     have hι : φH (ι y) = ι' y := φH.apply_symm_apply (ι' y)
     rw [← hι]
-    exact (bmstm_mem_center_map φH).mpr hy
+    exact (mem_center_mulEquiv φH).mpr hy
   · apply Subgroup.map_injective (f := φH.toMonoidHom) φH.injective
     dsimp only [ι]
     rw [MonoidHom.range_comp φH.symm.toMonoidHom ι', Subgroup.map_map,
@@ -1692,7 +1633,7 @@ private theorem bmstmx_model_scale_back
     apply hcent y
     have hι : φH (ι y) = ι' y := φH.apply_symm_apply (ι' y)
     rw [← hι]
-    exact (bmstm_mem_center_map φH).mpr hy
+    exact (mem_center_mulEquiv φH).mpr hy
   · apply Subgroup.map_injective (f := φH.toMonoidHom) φH.injective
     dsimp only [ι]
     rw [MonoidHom.range_comp φH.symm.toMonoidHom ι', Subgroup.map_map,
@@ -1816,7 +1757,7 @@ private theorem bmstmx_closure_scale_back
     apply hcent y
     have hι : φH (ι y) = ι' y := φH.apply_symm_apply (ι' y)
     rw [← hι]
-    exact (bmstm_mem_center_map φH).mpr hy
+    exact (mem_center_mulEquiv φH).mpr hy
   · apply Subgroup.map_injective (f := φH.toMonoidHom) φH.injective
     dsimp only [ι]
     rw [MonoidHom.range_comp φH.symm.toMonoidHom ι', Subgroup.map_map,
@@ -1909,7 +1850,7 @@ private theorem bmstmx_psp_model_minus
     (n f : ℕ) (hn : 4 ≤ n) : BMSTPSpModelExplicit f (LinearMap.toMatrix₂' (GaloisField 2 f)
         (QuadraticMap.polarBilin (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1
             (minusCoeffs 2 f).2))) (bmstm_H n f hn) := by
-  refine bmstmx_model_scale (bmstm_Dunit n f) _ _ (bmstm_gram n f hn) _ (bmstm_H n f hn)
+  refine bmstmx_model_scale (bmstm_Dunit n f) _ _ (bmstm_gram_std n f hn) _ (bmstm_H n f hn)
     (bmstm_H_scale n f hn) ?_
   refine bmstmx_model_reindex (bmstm_sigma n (by omega)) _ _ ?_ _ _
     (bmstm_H_perm n f hn) (bmstmx_psp_model n f)
@@ -1925,7 +1866,7 @@ private theorem bmstmx_psp_closure_minus
     (n f : ℕ) (hn : 4 ≤ n) : BMSTPSpClosureExplicit f (LinearMap.toMatrix₂' (GaloisField 2 f)
         (QuadraticMap.polarBilin (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1
             (minusCoeffs 2 f).2))) (bmstm_H n f hn) := by
-  refine bmstmx_closure_scale (bmstm_Dunit n f) _ _ (bmstm_gram n f hn) _ (bmstm_H n f hn)
+  refine bmstmx_closure_scale (bmstm_Dunit n f) _ _ (bmstm_gram_std n f hn) _ (bmstm_H n f hn)
     (bmstm_H_scale n f hn) ?_
   refine bmstmx_closure_reindex (bmstm_sigma n (by omega)) _ _ ?_ _ _
     (bmstm_H_perm n f hn) (bmstmx_psp_closure n f)
@@ -2150,7 +2091,7 @@ private theorem bmstm_gram_at_two (n : ℕ) (hn : 4 ≤ n) :
       Matrix.reindex (bmstm_sigma n (by omega)).symm (bmstm_sigma n (by omega)).symm
         (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F₂) := by
   simpa only [bmstm_D_at_two_eq_one, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
-    using bmstm_gram n 1 hn
+    using bmstm_gram_std n 1 hn
 
 private theorem bmstm_H_at_two (n : ℕ) (hn : 4 ≤ n) :
     bmstm_H n 1 hn = (CFSG.Open.StatedSp n F₂).map

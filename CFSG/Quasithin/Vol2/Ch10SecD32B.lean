@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD32A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,7 +39,7 @@ theorem conj_mem_V12 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQ
     (hm : m ∈ fsuM T L) {w : G} (hw : w ∈ fsuUL T L I ∨ w ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆) :
     m⁻¹ * w * m ∈ fsuUL T L I ∨ m⁻¹ * w * m ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
   have key : ∀ X : Subgroup G, w ∈ X → m⁻¹ * w * m ∈ CFSG.conjugate X m := fun X hX => by
-    rw [SecA.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : m * (m⁻¹ * w * m) * m⁻¹ = w := by group
     rw [e]
     exact hX
@@ -59,11 +60,11 @@ theorem eq_one_of_commute_t (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A
   have hmem : w ∈ fsuUL T L I ⊓ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
     rcases hw with hw | hw
     · refine Subgroup.mem_inf.mpr ⟨hw, ?_⟩
-      rw [V2_eq_conjugate ht, SecA.mem_conjugate_iff, hconj]
+      rw [V2_eq_conjugate ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hconj]
       exact hw
     · refine Subgroup.mem_inf.mpr ⟨?_, hw⟩
       have h1 := hw
-      rw [V2_eq_conjugate ht, SecA.mem_conjugate_iff, hconj] at h1
+      rw [V2_eq_conjugate ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hconj] at h1
       exact h1
   rw [V1_inf_V2 h37 h38 h hc ht htn] at hmem
   exact Subgroup.mem_bot.mp hmem
@@ -96,7 +97,7 @@ theorem exists_conj_diag (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38F
   have hl'a : l' * a = a * l' :=
     ((Subgroup.mem_centralizer_iff.mp (conjugate_le_centralizer_V1 h ht htn hl')) a ha).symm
   have hlb' : l * b' = b' * l :=
-    (Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hb')) l hl
+    (Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hb')) l hl
   refine ⟨l * l', (fsuL0 T L).mul_mem (SecA.le_fsuL0 T L hl) (SecA.conjugate_le_fsuL0 ht hl'), ?_⟩
   calc l * l' * (a * b) * (l * l')⁻¹ = l * (l' * a) * (b * l'⁻¹) * l⁻¹ := by group
     _ = l * (a * l') * (b * l'⁻¹) * l⁻¹ := by rw [hl'a]
@@ -206,7 +207,7 @@ theorem exists_conj_nondiag (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L I = �
     rcases hv with hv | hv
     · exact ⟨1, (fsuM T L).one_mem, by rw [one_mul, inv_one, mul_one]; exact hv, hne 1⟩
     · refine ⟨t, SecA.le_fsuM T L ht, ?_, hne t⟩
-      rw [V2_eq_conjugate ht, SecA.mem_conjugate_iff] at hv
+      rw [V2_eq_conjugate ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hv
       exact hv
   obtain ⟨s, hs, hsw, hsw1⟩ := key w hw hw1
   obtain ⟨s', hs', hsw', hsw1'⟩ := key w' hw' hw1'

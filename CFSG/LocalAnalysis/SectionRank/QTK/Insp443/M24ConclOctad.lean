@@ -44,7 +44,7 @@ theorem conclK_m24_octad
     have h := Nat.card_le_card_of_injective
       (fun x : ↥α.range => ((x : α.range) : ↥(StatedSL 4 (ZMod 2))))
       Subtype.val_injective
-    rw [E16.card_statedSL4] at h
+    rw [StatedAPI.card_statedSL_four_zmod_two] at h
     exact h
   have hcard : Nat.card α.range * Nat.card α.ker = Nat.card ↥Mo := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker
@@ -91,7 +91,7 @@ theorem conclK_m24_octad
   have hsurj : Function.Surjective α := by
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _
-      (by rw [E16.card_statedSL4]; exact hsurj_card)
+      (by rw [StatedAPI.card_statedSL_four_zmod_two]; exact hsurj_card)
   have hC : Mo ⊓ Subgroup.centralizer (eSub basis_o : Set G₀) = eSub basis_o := by
     rw [cent_o, inf_eq_right.mpr hRM]
   have hker₀ : α.ker = (eSub basis_o).subgroupOf Mo := ker_eNHom basis_o Mo_le hC
@@ -104,7 +104,7 @@ theorem conclK_m24_octad
       (QuotientGroup.quotientKerEquivOfSurjective α hsurj)
   have hpsl : IsPSL 4 2 1 (↥Mo ⧸ CFSG.pCore 2 ↥Mo) := E16.isPSL_of_equiv4 eQ
   have hcardX : Nat.card (↥Mo ⧸ CFSG.pCore 2 ↥Mo) = 20160 := by
-    rw [Nat.card_congr eQ.toEquiv, E16.card_statedSL4]
+    rw [Nat.card_congr eQ.toEquiv, StatedAPI.card_statedSL_four_zmod_two]
   have hq : CFSG.IsQuasisimple (↥Mo ⧸ CFSG.pCore 2 ↥Mo) :=
     CFSG.Quasithin.H13.isQuasisimple_of_isPSL hpsl
       (by rw [hcardX]; norm_num) (by rw [hcardX]; norm_num)
@@ -131,7 +131,7 @@ theorem conclK_m24_octad
     FFn.isFFModule_autOn_of_sum (n := 3) (k := 1) (by decide) le_rfl (by norm_num) hsum
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub basis_o : Set G₀))
       (eSub basis_o)) :=
-    isFFModule_of_le (autOn_mono' Mo_le) hFFM
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left Mo_le) hFFM
   have hbin : BinaryNaturalSL (V := ↥(eSub basis_o)) (autOn Mo (eSub basis_o)) ⊤ ⊥ 4 1 := by
     refine ⟨ZMod 2, inferInstance, inferInstance, by norm_num, ?_⟩
     exact T4213N.realizes_of_equiv Mo_le (FFModel.nat (StatedSL 4 (ZMod 2)))

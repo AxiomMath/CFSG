@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3cSL2
 public import CFSG.Quasithin.EmptyFaithful.S153F17
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -90,7 +91,7 @@ theorem two_le_pRank_three_statedSL_three {ω : Kˣ} (h3 : ω ^ 3 = 1) (h1 : ω 
 theorem pRank_three_statedSL_three_odd {n : ℕ} (hn : Odd n) (hK : Nat.card K = 2 ^ n) :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥(StatedSL 3 K)) = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hq : Nat.card K % 3 = 2 := by rw [hK]; exact two_pow_mod_three_of_odd hn
+  have hq : Nat.card K % 3 = 2 := by rw [hK]; exact two_pow_mod_three_odd hn
   refine le_antisymm (pRank_three_le_one_of_noElemNine
     (CFSG.Quasithin.F134.noElemNine_of_isCyclic fun Q hQ =>
       isCyclic_of_isPGroup_of_le_GL_three (by omega) (by omega) hQ))
@@ -103,11 +104,11 @@ theorem pRank_three_statedSL_three_odd {n : ℕ} (hn : Odd n) (hK : Nat.card K =
 theorem pRank_three_statedSL_three_even {n : ℕ} (hn : Even n) (hK : Nat.card K = 2 ^ n) :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥(StatedSL 3 K)) = 2 := by
   obtain ⟨ω, h3, h1⟩ := exists_cube_root_of_card_two_pow hn hK
-  have hchar : CharP K 2 := charP_two_of_natCard_eq_two_pow hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine le_antisymm ?_ (two_le_pRank_three_statedSL_three h3 h1)
   exact CFSG.RankThree.PartOne.LIT.pRank_le_two_of_det_gl Nat.prime_three
     (CFSG.RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num))
-    (by simp) (StatedSL 3 K) (fun h hh => det_of_mem_statedSL hh)
+    (by simp) (StatedSL 3 K) (fun h hh => H13.det_eq_one_of_mem_statedSL_ch615 hh)
 
 end SLThree
 
@@ -211,15 +212,12 @@ theorem pRank_three_statedSp_two_le_two [CharP K 2] :
 theorem pRank_three_statedSp_two_four (hK : Nat.card K = 2 ^ 2) :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥(StatedSp 2 K)) = 2 := by
   obtain ⟨ω, h3, h1⟩ := exists_cube_root_of_card_two_pow (n := 2) (by decide) hK
-  have hchar : CharP K 2 := charP_two_of_natCard_eq_two_pow hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact le_antisymm pRank_three_statedSp_two_le_two (two_le_pRank_three_statedSp_two h3 h1)
 
 end SpFour
 
 section LnTwo
-
-theorem mem_statedSL_zmod_two {n : ℕ} (g : GL (Fin n) (ZMod 2)) : g ∈ StatedSL n (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two g
 
 private def aM4 : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
   !![0, 1, 0, 0; 1, 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1]
@@ -256,7 +254,7 @@ private def gB5 : GL (Fin 5) (ZMod 2) := ⟨bM5, bI5, by decide, by decide⟩
 theorem two_le_pRank_three_statedSL_four_two :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(StatedSL 4 (ZMod 2))) := by
   refine two_le_pRank_three_subgroup_gl (StatedSL 4 (ZMod 2)) (a := gA4) (b := gB4)
-    (mem_statedSL_zmod_two _) (mem_statedSL_zmod_two _) ?_ ?_ ?_
+    (Open.StatedAPI.mem_statedSL_zmod_two _) (Open.StatedAPI.mem_statedSL_zmod_two _) ?_ ?_ ?_
     (v₀ := ![0, 0, 1, 0]) (v₁ := ![1, 0, 0, 0]) ?_ ?_ ?_
   · exact Units.ext (by simp only [Units.val_pow_eq_pow_val, Units.val_one, gA4]; decide)
   · exact Units.ext (by simp only [Units.val_pow_eq_pow_val, Units.val_one, gB4]; decide)
@@ -274,7 +272,7 @@ theorem two_le_pRank_three_statedSL_four_two :
 theorem two_le_pRank_three_statedSL_five_two :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(StatedSL 5 (ZMod 2))) := by
   refine two_le_pRank_three_subgroup_gl (StatedSL 5 (ZMod 2)) (a := gA5) (b := gB5)
-    (mem_statedSL_zmod_two _) (mem_statedSL_zmod_two _) ?_ ?_ ?_
+    (Open.StatedAPI.mem_statedSL_zmod_two _) (Open.StatedAPI.mem_statedSL_zmod_two _) ?_ ?_ ?_
     (v₀ := ![0, 0, 1, 0, 0]) (v₁ := ![1, 0, 0, 0, 0]) ?_ ?_ ?_
   · exact Units.ext (by simp only [Units.val_pow_eq_pow_val, Units.val_one, gA5]; decide)
   · exact Units.ext (by simp only [Units.val_pow_eq_pow_val, Units.val_one, gB5]; decide)
@@ -289,20 +287,14 @@ theorem two_le_pRank_three_statedSL_five_two :
     show aM5.mulVec ![1, 0, 0, 0, 0] ≠ ![1, 0, 0, 0, 0]
     decide
 
-theorem card_statedSL_four_two : Nat.card ↥(StatedSL 4 (ZMod 2)) = 20160 :=
-  CFSG.Open.StatedAPI.card_statedSL_four_zmod_two
-
-theorem card_statedSL_five_two : Nat.card ↥(StatedSL 5 (ZMod 2)) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_zmod_two
-
 theorem pRank_three_statedSL_four_two :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥(StatedSL 4 (ZMod 2))) = 2 :=
-  le_antisymm (pRank_three_le_two_of_not_dvd (by rw [card_statedSL_four_two]; norm_num))
+  le_antisymm (pRank_three_le_two_of_not_dvd (by rw [Open.StatedAPI.card_statedSL_four_zmod_two]; norm_num))
     two_le_pRank_three_statedSL_four_two
 
 theorem pRank_three_statedSL_five_two :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥(StatedSL 5 (ZMod 2))) = 2 :=
-  le_antisymm (pRank_three_le_two_of_not_dvd (by rw [card_statedSL_five_two]; norm_num))
+  le_antisymm (pRank_three_le_two_of_not_dvd (by rw [Open.StatedAPI.card_statedSL_five_zmod_two]; norm_num))
     two_le_pRank_three_statedSL_five_two
 
 end LnTwo

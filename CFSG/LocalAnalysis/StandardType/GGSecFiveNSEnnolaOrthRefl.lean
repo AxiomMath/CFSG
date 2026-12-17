@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNSEnnolaOrthCoord
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -136,7 +138,7 @@ theorem forkAut_injective (hp : p.Prime) (hp2 : p ≠ 2) {a b c d : Fin k} (hab 
     rw [p5_toAdd_swapAut_apply, p5_toAdd_antiSwapAut_apply hcd,
       Equiv.swap_apply_right, ite_eq_right (Ne.symm hcd), ite_eq_left rfl, Pi.single_eq_same]
     intro h
-    exact SpCoord.coord_two_ne_zero hp hp2 (by linear_combination h)
+    exact two_ne_zero_zmod hp hp2 (by linear_combination h)
   intro x y hxy
   fin_cases x <;> fin_cases y <;>
     simp_all [forkAut_zero, forkAut_one, forkAut_two, forkAut_three]

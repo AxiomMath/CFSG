@@ -102,7 +102,7 @@ theorem not_hasType424_sympFour : ¬ Sec11.KS11Lie2Proof.HasType424 sympFour := 
   refine Census.Karpilovsky.Proving.not_hasType424_of_normal_simple (commutator sympFour) ?_ ?_ ?_
   · have : Group.IsPerfect (commutator sympFour) := isPerfect_commutator_sympFour
     have : Nontrivial (commutator sympFour) := hs.toNontrivial
-    exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect
+    exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect
   · have h := (Subgroup.Normal.quotient_commutative_iff_commutator_le
       (N := commutator sympFour)).mpr le_rfl
     exact Group.isSolvable_of_comm h.is_comm.comm

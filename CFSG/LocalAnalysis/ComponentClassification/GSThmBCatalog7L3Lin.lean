@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddSelector
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorULinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearHigherBPureGraph
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L3Orth
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -149,7 +153,7 @@ theorem graph_symm_iso {k : Type} [Field k] [Finite k] (hk2 : ringChar k ≠ 2)
     have : Nontrivial Y := eY.symm.toEquiv.nontrivial
     exact Y.nontrivial_iff_ne_bot.mp inferInstance
   have hsn : Y.IsSubnormal := hcomp.2.map e.surjective
-  have hodd : Odd (Nat.card k) := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two k hk2
+  have hodd : Odd (Nat.card k) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic k hk2
   obtain ⟨h3, ⟨eP⟩⟩ := GSThmB.Catalog7L3.orthThree_perfect_subnormal hodd
     (CatalogueBLinearHigherB.matrixQuadraticForm R)
     (CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hk2 R hR)
@@ -244,7 +248,7 @@ theorem graph_field_false (ha : orderOf a = 2) {ℓ e : ℕ} (hℓ : ℓ.Prime) 
   have hNs : IsSimpleGroup N := ι.symm.isSimpleGroup
   have hL₀eq : L₀ = N := eq_of_isComponentOf_simple hNs hL₀N
   have hLimg : L.map ρ = N.map (MulAut.conj χ).toMonoidHom := by
-    rw [← hL₀eq, hL₀def, map_conj_inv_map_conj]
+    rw [← hL₀eq, hL₀def, map_conj_map_conj_inv_self]
   have eL : L ≃* unitaryPSU hud 3 :=
     ((L.equivMapOfInjective ρ hinj).trans ((MulEquiv.subgroupCongr hLimg).trans
       ((N.equivMapOfInjective _ (MulAut.conj χ).injective).symm))).trans ι.symm
@@ -256,7 +260,7 @@ theorem graph_field_false (ha : orderOf a = 2) {ℓ e : ℕ} (hℓ : ℓ.Prime) 
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
   have : IsSimpleGroup L := eL.isSimpleGroup
   have eZ : L ⧸ center L ≃* L :=
-    (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hLnab)).trans
+    (QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLnab)).trans
       QuotientGroup.quotientBot
   have hk2 : (2 : k) ≠ 0 := Ring.two_ne_zero (by rw [ringChar.eq k ℓ]; exact hℓ2)
   obtain ⟨a', b', ha', hb', hab'⟩ := OddClassSelector.exists_antifixed_sq_add_sq hud hℓ2

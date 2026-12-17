@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldOddCor
 import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 import CFSG.Walter.ReeOrder.JT.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,68 +29,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 section PerfectSubgroups
 
 open scoped commutatorElement
-
-theorem tcCentral_conj {U : Type*} [Group U] {z : U} (hz : z ∈ Subgroup.center U) (v : U) :
-    z * v * z⁻¹ = v := by
-  rw [← Subgroup.mem_center_iff.mp hz v, mul_inv_cancel_right]
-
-theorem tcCommutator_mul_central_left {U : Type*} [Group U] {x v z : U}
-    (hz : z ∈ Subgroup.center U) : ⁅x * z, v⁆ = ⁅x, v⁆ := by
-  have e : x * z * v * (z⁻¹ * x⁻¹) * v⁻¹ = x * (z * v * z⁻¹) * x⁻¹ * v⁻¹ := by group
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, e, tcCentral_conj hz v]
-
-theorem tcCommutator_mul_central_right {U : Type*} [Group U] {x v z : U}
-    (hz : z ∈ Subgroup.center U) : ⁅x, v * z⁆ = ⁅x, v⁆ := by
-  have e : x * (v * z) * x⁻¹ * (v * z)⁻¹ = x * v * (z * x⁻¹ * z⁻¹) * v⁻¹ := by group
-  rw [commutatorElement_def, commutatorElement_def, e, tcCentral_conj hz x⁻¹]
-
-theorem tcCommutator_mul_central {U : Type*} [Group U] {x v z w : U}
-    (hz : z ∈ Subgroup.center U) (hw : w ∈ Subgroup.center U) :
-    ⁅x * z, v * w⁆ = ⁅x, v⁆ := by
-  rw [tcCommutator_mul_central_left hz, tcCommutator_mul_central_right hw]
-
-theorem tcPerfect_le_of_map_le {U X : Type*} [Group U] [Group X] (ψ : U →* X)
-    (hψ : ψ.ker ≤ Subgroup.center U) {A B : Subgroup U} (hA : ⁅A, A⁆ = A)
-    (h : A.map ψ ≤ B.map ψ) : A ≤ B := by
-  have hdec : ∀ a ∈ A, ∃ b ∈ B, ∃ z ∈ Subgroup.center U, a = b * z := by
-    intro a ha
-    obtain ⟨b, hb, hba⟩ := Subgroup.mem_map.mp (h (Subgroup.mem_map_of_mem ψ ha))
-    have hk : b⁻¹ * a ∈ ψ.ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hba, inv_mul_cancel]
-    exact ⟨b, hb, b⁻¹ * a, hψ hk, (mul_inv_cancel_left b a).symm⟩
-  have hcomm : ∀ a ∈ A, ∀ a' ∈ A, ⁅a, a'⁆ ∈ B := by
-    intro a ha a' ha'
-    obtain ⟨b, hb, z, hz, rfl⟩ := hdec a ha
-    obtain ⟨b', hb', z', hz', rfl⟩ := hdec a' ha'
-    rw [tcCommutator_mul_central hz hz', commutatorElement_def]
-    exact B.mul_mem (B.mul_mem (B.mul_mem hb hb') (B.inv_mem hb)) (B.inv_mem hb')
-  calc A = ⁅A, A⁆ := hA.symm
-    _ ≤ B := Subgroup.commutator_le.mpr fun a ha a' ha' => hcomm a ha a' ha'
-
-theorem tcPerfect_eq_of_map_eq {U X : Type*} [Group U] [Group X] (ψ : U →* X)
-    (hψ : ψ.ker ≤ Subgroup.center U) {A B : Subgroup U} (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B)
-    (h : A.map ψ = B.map ψ) : A = B :=
-  le_antisymm (tcPerfect_le_of_map_le ψ hψ hA h.le)
-    (tcPerfect_le_of_map_le ψ hψ hB h.ge)
-
-theorem tcCommutator_self_of_isQuasisimple {U : Type*} [Group U] {L : Subgroup U}
-    (hL : CFSG.Assembly.IsQuasisimple L) : ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hL.1
-  rwa [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-
-theorem tcNe_bot_of_isQuasisimple {U : Type*} [Group U] {L : Subgroup U}
-    (hL : CFSG.Assembly.IsQuasisimple L) : L ≠ ⊥ := by
-  intro h
-  have : Nontrivial (↥L ⧸ Subgroup.center ↥L) := hL.2.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (↥L ⧸ Subgroup.center ↥L)
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  have h1 : (a' : U) = 1 := (Subgroup.eq_bot_iff_forall L).mp h _ a'.2
-  have h2 : (b' : U) = 1 := (Subgroup.eq_bot_iff_forall L).mp h _ b'.2
-  have : a' = b' := Subtype.ext (h1.trans h2.symm)
-  rw [this]
 
 end PerfectSubgroups
 

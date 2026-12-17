@@ -46,7 +46,7 @@ theorem ggNoTransvectionSCr_E7_two {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2) (hE7 : GGE7TwoSCToral K) (hN : GGE7TwoNormIsometry K) :
     GGNoTransvectionSCr 3 6 (TableBExc.RecipeGroup .E7 K) (TableBExc.RecipeID .E7 K) := by
   have hcp : GGCenterPrime 3 (adjointGroup .E7 K) :=
-    ggCenterPrime_of_mulEquiv_tv (TableBExc.recipeEquiv .E7 K).symm
+    ggCenterPrime_of_mulEquiv (TableBExc.recipeEquiv .E7 K).symm
       (ExcSplitL.ggCenterPrime_recipe_E7 (K := K) (f := 1) le_rfl (by rw [hK]; norm_num)
         Nat.prime_three (by norm_num))
   have hadj : GGNoTransvectionSCr 3 6 (adjointGroup .E7 K)
@@ -65,7 +65,7 @@ theorem ggNoTransvectionSCr_E8_two {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2) (hE8 : GGE8TwoSCToral K) (hN : GGE8TwoNormIsometry K) :
     GGNoTransvectionSCr 3 7 (TableBExc.RecipeGroup .E8 K) (TableBExc.RecipeID .E8 K) := by
   have hcp : GGCenterPrime 3 (adjointGroup .E8 K) :=
-    ggCenterPrime_of_mulEquiv_tv (TableBExc.recipeEquiv .E8 K).symm
+    ggCenterPrime_of_mulEquiv (TableBExc.recipeEquiv .E8 K).symm
       (ExcSplitL.ggCenterPrime_recipe_E8 (K := K) Nat.prime_three (by norm_num))
   have hadj : GGNoTransvectionSCr 3 7 (adjointGroup .E8 K)
       (Set.range (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K))) :=

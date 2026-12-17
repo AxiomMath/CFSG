@@ -56,7 +56,7 @@ theorem exists_rootSingle_fixed {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
   have hfix : ε * Fr a₀ = a₀ := by
     rw [hFr, show q = (q - 1) + 1 by omega, pow_succ, ha₀, ← mul_assoc, hε, one_mul]
   have hxfix : n * Units.map (entrywiseHom Fr) (pinnedX τ L γ a₀) * n⁻¹ = pinnedX τ L γ a₀ := by
-    rw [entrywiseUnits_pinnedX, hn₁, hfix]
+    rw [RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, hn₁, hfix]
   have hx0 : pinnedX τ L γ a₀ ∈ R :=
     ⟨hX a₀, mem_twistFix.2 ⟨pinnedX_mem_adjointGroup _ _, hxfix⟩⟩
   refine ⟨R, inf_le_right, ?_, ?_, ?_⟩

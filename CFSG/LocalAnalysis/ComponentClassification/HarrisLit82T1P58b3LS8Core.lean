@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LS8Fam
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public noncomputable section
 
@@ -15,23 +17,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbit
 open CFSG.ComponentClassification.CatalogueBOrthogonalSmallFamilyOrbit
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter
 open scoped commutatorElement Pointwise
-
-theorem mul_comm_of_card_le_four {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 4)
-    (a b : G) : a * b = b * a := by
-  have h0 : 0 < Nat.card G := Nat.card_pos
-  obtain h1 | h1 | h1 | h1 : Nat.card G = 1 ∨ Nat.card G = 2 ∨ Nat.card G = 3 ∨ Nat.card G = 4 := by
-    omega
-  · have : Subsingleton G := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact Subsingleton.elim _ _
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := isCyclic_of_prime_card h1
-    exact (IsCyclic.isMulCommutative (α := G)).is_comm.comm a b
-  · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have := isCyclic_of_prime_card h1
-    exact (IsCyclic.isMulCommutative (α := G)).is_comm.comm a b
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2)
-      (by rw [h1]; norm_num)).is_comm.comm a b
 
 theorem commutator_mem_of_relIndex_le_four {A : Type*} [Group A] {N M : Subgroup A} [N.Normal]
     (h4 : N.relIndex M ≤ 4) (h0 : N.relIndex M ≠ 0) {x y : A} (hx : x ∈ M) (hy : y ∈ M) :
@@ -106,7 +91,7 @@ theorem commutator_mem_inner_of_smul_eq [Finite K] (h2 : ringChar K ≠ 2)
     omega
   have hMab : ∀ x ∈ M, ∀ y ∈ M, ⁅x, y⁆ ∈ Inn := fun x hx y hy =>
     commutator_mem_of_relIndex_le_four hI4 hI0 hx hy
-  have := CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   obtain ⟨σ₀, hσ₀⟩ := IsCyclic.exists_generator (α := K ≃+* K)
   set u := κ (fieldPair K σ₀) with hu
   have huY : u • Y = Y := by

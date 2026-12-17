@@ -86,9 +86,9 @@ theorem mem_zpowers_of_mem_of_conj_mem {x c : D} (hxB : x ∈ B) (hxT : x ∉ A 
     have h5 := hVx _ hy
     have e : x⁻¹ * (x⁻¹⁻¹ * y * x⁻¹) * x = y := by group
     rwa [e] at h5
-  have heq : conjSub x⁻¹ V = V := Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+  have heq : conjSub x⁻¹ V = V := Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
   have hxN : x ∈ Subgroup.normalizer (V : Set D) := by
-    have := mem_normalizer_of_conjSub_eq heq
+    have := SBc13.mem_normalizer_of_conjSub_eq_self heq
     simpa using Subgroup.inv_mem _ this
   exact hxT (h.inf_normalizer_V_le ⟨hxB, hxN⟩)
 

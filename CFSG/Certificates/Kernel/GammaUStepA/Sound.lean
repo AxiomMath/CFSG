@@ -5,6 +5,11 @@ public import Certificates.Data.Kernel.GammaUStepA.Defs
 public import CFSG.Certificates.Kernel.GammaUNormSound
 public import CFSG.Certificates.Kernel.GammaUSigmaSoundBase
 public import CFSG.GF2Type.Smith1979.GammaU.StepABase
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +38,7 @@ theorem selX_lt : ∀ (l : List ℕ), (∀ x ∈ l, x < 4096) → ∀ m, selX l 
   | [], _, _ => by change 0 < 4096; norm_num
   | a :: l, h, m => by
     rw [selX_cons]
-    refine xor_lt ?_ (selX_lt l (fun x hx => h x (List.mem_cons_of_mem a hx)) _)
+    refine xor_lt_4096 ?_ (selX_lt l (fun x hx => h x (List.mem_cons_of_mem a hx)) _)
     have ha := h a List.mem_cons_self
     rcases Nat.mod_two_eq_zero_or_one m with h0 | h0 <;> rw [h0] <;> omega
 
@@ -53,9 +58,6 @@ theorem selX_mem {f : V12 →ₗ[ZMod 2] V12} {S : Submodule (ZMod 2) V12} {B : 
     rw [selX_cons, vecOf_xor, map_add, vecOf_bit, map_smul]
     exact S.add_mem (S.smul_mem _ (hB b List.mem_cons_self))
       (ih (fun x hx => hB x (List.mem_cons_of_mem b hx)) _)
-
-theorem vec_add_self (x : V12) : x + x = 0 := by
-  rw [← vec_sub_eq_add, sub_self]
 
 theorem vec_add_eq_iff {x y z : V12} : x + y = z ↔ x = y + z := by
   rw [← eq_sub_iff_add_eq, vec_sub_eq_add, add_comm]
@@ -81,7 +83,7 @@ theorem xor_a0_iff {P d : ℕ} {G : GL} (hP : IsP G P) (hd : d < 4096) :
     rw [h] at hv
     exact vec_add_eq_iff.1 hv.symm
   · intro h
-    refine vecOf_inj (xor_lt (ap12_lt _ _) hd) (by norm_num) ?_
+    refine vecOf_inj (xor_lt_4096 (ap12_lt _ _) hd) (by norm_num) ?_
     rw [hv, h, add_comm (vecOf d), add_assoc, vec_add_self, add_zero]
     rfl
 
@@ -195,7 +197,7 @@ theorem lamM_injL {R5 : List ℕ} {L : Subgroup GL} (H : Hyp (vecOf a0) (spanOf 
     intro y hy
     have := eqOn_spanOf (f := (l' : V12 →ₗ[ZMod 2] V12)) (g := (l : V12 →ₗ[ZMod 2] V12))
       (fun d hd => (hR d hd).symm) y hy
-    simp only [LinearEquiv.coe_coe] at this
+    simp only [LinearEquiv.coe_toLinearMap] at this
     rw [mul_apply_eq_comp, this, inv_apply_apply]
   exact inv_mul_eq_one.1 (H.faithful _ (mul_mem (inv_mem hl) hl') hfix)
 
@@ -204,9 +206,6 @@ theorem lamM_injL {R5 : List ℕ} {L : Subgroup GL} (H : Hyp (vecOf a0) (spanOf 
     (fun _ ih x => Nat.xor (Nat.mod x 2) (ih (Nat.div x 2))) n x
 
 theorem parN_succ (n x : ℕ) : parN (n + 1) x = (x % 2) ^^^ parN n (x / 2) := rfl
-
-theorem xor_le_one {u v : ℕ} (hu : u ≤ 1) (hv : v ≤ 1) : u ^^^ v ≤ 1 := by
-  interval_cases u <;> interval_cases v <;> decide
 
 theorem parN_le : ∀ n x, parN n x ≤ 1
   | 0, _ => by change 0 ≤ 1; norm_num
@@ -217,11 +216,6 @@ theorem parN_le : ∀ n x, parN n x ≤ 1
 theorem cast_xor {u v : ℕ} (hu : u ≤ 1) (hv : v ≤ 1) :
     ((u ^^^ v : ℕ) : ZMod 2) = (u : ZMod 2) + (v : ZMod 2) := by
   interval_cases u <;> interval_cases v <;> decide
-
-theorem land_div_two (a b : ℕ) : (a &&& b) / 2 = (a / 2) &&& (b / 2) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [← Nat.testBit_succ, Nat.testBit_and, Nat.testBit_and, Nat.testBit_succ, Nat.testBit_succ]
 
 theorem land_mod_two (a b : ℕ) : (a &&& b) % 2 = a % 2 * (b % 2) := by
   have h := Nat.testBit_and a b 0
@@ -403,7 +397,7 @@ theorem false_of_badOK {rep : List ℕ} (hrep : rep ∈ dReps) (hbad : badOK rep
       intro y hy
       have := eqOn_spanOf (f := ((l' : GL) : V12 →ₗ[ZMod 2] V12))
         (g := ((l : GL) : V12 →ₗ[ZMod 2] V12)) (fun d hd => (h' d hd).symm) y hy
-      simp only [LinearEquiv.coe_coe] at this
+      simp only [LinearEquiv.coe_toLinearMap] at this
       rw [mul_apply_eq_comp, this, inv_apply_apply]
     have h1 := H.faithful _ (mul_mem (inv_mem l.2) l'.2) hfix
     exact Subtype.ext (inv_mul_eq_one.1 h1)
@@ -486,20 +480,11 @@ theorem fix_span {g : GL} {s : List ℕ} (h : ∀ d ∈ s, g (vecOf d) = vecOf d
     ∀ y ∈ spanOf s, g y = y := fun y hy =>
   eqOn_spanOf (f := (g : V12 →ₗ[ZMod 2] V12)) (g := LinearMap.id) h y hy
 
-theorem land_shr_one (n k : ℕ) : Nat.land (Nat.shiftRight n k) 1 = if n.testBit k then 1 else 0 := by
-  change (n >>> k) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (n / 2 ^ k) with h | h <;> simp [h]
-
-theorem f0_add_right (x y z : V12) : f0 x (y + z) = f0 x y + f0 x z := by
-  simp only [f0, Pi.add_apply, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ => by ring
-
 theorem notPerp_false {n : ℕ} (hx : f0 (vecOf n) (vecOf a0) = 0) : notPerp n = false := by
   have h10 : vecOf (2 ^ 10) = Pi.single (hi 4) 1 := vecOf_two_pow (hi 4)
   have h11 : vecOf (2 ^ 11) = Pi.single (hi 5) 1 := vecOf_two_pow (hi 5)
   have ha : vecOf a0 = vecOf (2 ^ 10) + vecOf (2 ^ 11) := by rw [← vecOf_xor]; rfl
-  rw [ha, h10, h11, f0_add_right, f0_unit_hi, f0_unit_hi] at hx
+  rw [ha, h10, h11, GF2Type.Smith1979.IdxFour.f0_add_right', f0_unit_hi, f0_unit_hi] at hx
   change (if n.testBit 4 then (1 : ZMod 2) else 0) + (if n.testBit 5 then 1 else 0) = 0 at hx
   have he : n.testBit 4 = n.testBit 5 := by
     revert hx
@@ -507,7 +492,7 @@ theorem notPerp_false {n : ℕ} (hx : f0 (vecOf n) (vecOf a0) = 0) : notPerp n =
     generalize n.testBit 5 = b5
     cases b4 <;> cases b5 <;> decide
   unfold notPerp
-  rw [land_shr_one, land_shr_one, he]
+  rw [ExcExtK.land_one_bit, ExcExtK.land_one_bit, he]
   simp
 
 theorem perp_of (hspan : spanOK = true) (hperp : perpOK = true) {P : ℕ} {G : GL} (hP : IsP G P)
@@ -519,7 +504,7 @@ theorem perp_of (hspan : spanOK = true) (hperp : perpOK = true) {P : ℕ} {G : G
     have hb' := (recAll_iff (fun b => memN (ap12 P b ^^^ b) SD0) perpB).1 h b hb
     rw [memN_iff, hSD] at hb'
     have hblt : b < 4096 := (by decide : ∀ b ∈ perpB, b < 4096) b hb
-    have := (mem_spanList_iff d0_lt (n := ap12 P b ^^^ b) (xor_lt (ap12_lt _ _) hblt)).1 hb'
+    have := (mem_spanList_iff d0_lt (n := ap12 P b ^^^ b) (xor_lt_4096 (ap12_lt _ _) hblt)).1 hb'
     rw [vecOf_xor, ← hP.apply_code, ← vec_sub_eq_add] at this
     simpa [f] using this
   intro x hx
@@ -584,7 +569,7 @@ theorem kerT_of (hTH : ∀ v, linP THP v = theta0 v) (hspan : spanOK = true) {P 
     exact vecOf_inj (ap12_lt _ _) (d0_lt d hd) (by rw [← hP.apply_code, hfix d hd])
   · refine (recAll_iff (fun b => memN (ap12 P b ^^^ b) SD0) perpB).2 fun b hb => ?_
     have hblt : b < 4096 := (by decide : ∀ b ∈ perpB, b < 4096) b hb
-    rw [memN_iff, hSD, mem_spanList_iff d0_lt (xor_lt (ap12_lt _ _) hblt), vecOf_xor,
+    rw [memN_iff, hSD, mem_spanList_iff d0_lt (xor_lt_4096 (ap12_lt _ _) hblt), vecOf_xor,
       ← hP.apply_code, ← vec_sub_eq_add]
     exact hperp b hb
 
@@ -654,7 +639,7 @@ theorem ker_spec (hTH : ∀ v, linP THP v = theta0 v) (ht : thetaOK = true) (hb1
   have hgx : g (vecOf XB) = vecOf (XB ^^^ dn) := by
     rw [vecOf_xor, hdn_v]
     abel
-  have hy : XB ^^^ dn < 4096 := xor_lt (by decide) hdn_lt
+  have hy : XB ^^^ dn < 4096 := xor_lt_4096 (by decide) hdn_lt
   have hgθ : g (vecOf (theta0N XB)) = vecOf (theta0N (XB ^^^ dn)) := by
     rw [vecOf_theta0N (by decide), hu, hgx, vecOf_theta0N hy]
   have hF := forall₂_fix B10 hB (List.Forall₂.cons hgx (List.Forall₂.cons hgθ List.Forall₂.nil))

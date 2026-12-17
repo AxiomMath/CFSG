@@ -7,6 +7,7 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Quasithin.EmptyFaithful.SBc6Sl2
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -37,7 +38,7 @@ theorem nonempty_perfectCore_quot_mulEquiv {Y : Type} [Group Y] [Finite Y] (J : 
     rw [h]
     exact (CFSG.pCore_isPGroup (p := 2) (G := ↥J)).comap_of_injective _
       (Subgroup.inclusion_injective _)
-  have hD : CFSG.pCore 2 D = ⊥ := CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' 2
+  have hD : CFSG.pCore 2 D = ⊥ := Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have hCsub : CFSG.Open.IsSubnormal C ⊤ :=
     CFSG.Quasithin.A3.subnormal_perfectCore (CFSG.Open.IsSubnormal.refl ⊤)
   have hCO : CFSG.pCore 2 ↥C = ⊥ :=
@@ -93,7 +94,7 @@ theorem exists_prime_dvd_card_of_isPSL_two {Z : Type} [Group Z] {n : ℕ} (hn : 
     subst hr3
     obtain ⟨k, hk⟩ := hrd
     have h2n : 2 ^ n = 3 * k + 1 := (Nat.sub_eq_iff_eq_add (Nat.one_le_two_pow)).mp hk
-    have hmod : 2 ^ n % 3 = 2 := CFSG.two_pow_mod_three_of_odd hn
+    have hmod : 2 ^ n % 3 = 2 := GLTheoremA.T123C.two_pow_mod_three hn
     rw [h2n, Nat.mul_add_mod_self_left] at hmod
     norm_num at hmod
   · rw [hcard]
@@ -135,7 +136,7 @@ theorem cZero_eq_singleton_of_parabolic {X : Subgroup G} {Y : Type} [Group Y] [F
   let ψ : ↥X →* D := rangeQuotMap ψ₁
   have hψ : Function.Surjective ψ := rangeQuotMap_surjective ψ₁
   have hkerψ : IsPGroup 2 ψ.ker := isPGroup_ker_rangeQuotMap ψ₁ hker
-  have hD : CFSG.pCore 2 D = ⊥ := CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' 2
+  have hD : CFSG.pCore 2 D = ⊥ := Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have hTJ' : IsSylowTwoOf T ψ₁.range := by
     have hTle : T ≤ ψ₁.range := hTJ.trans (CFSG.Quasithin.perfectCore_le ψ₁.range)
     refine ⟨hTle, hT.2.1, ?_⟩
@@ -171,7 +172,7 @@ theorem cZero_eq_singleton_of_parabolic_one {X : Subgroup G} {Y : Type} [Group Y
   let ψ : ↥X →* D := rangeQuotMap ψ₁
   have hψ : Function.Surjective ψ := rangeQuotMap_surjective ψ₁
   have hkerψ : IsPGroup 2 ψ.ker := isPGroup_ker_rangeQuotMap ψ₁ hker
-  have hD : CFSG.pCore 2 D = ⊥ := CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' 2
+  have hD : CFSG.pCore 2 D = ⊥ := Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2
   obtain ⟨hset, ⟨eI⟩⟩ := CZeroUnique.cZero_eq_singleton_of_perm_three hψ hkerψ hD e
   exact ⟨X, hset, ⟨eI.trans CFSG.Quasithin.permThreeEquivPSL⟩⟩
 

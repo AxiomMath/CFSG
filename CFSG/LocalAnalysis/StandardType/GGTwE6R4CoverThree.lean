@@ -29,10 +29,6 @@ private theorem c2_conj_injective {n : ℕ} {K : Type} [Field K] [Finite K]
   rw [TwE6Delta.center_recipeR_eq_bot hn hK] at hrZ
   exact hrZ
 
-private theorem c2_conj_mem {n : ℕ} {K : Type} [Field K]
-    (r : TwE6Delta.RecipeR K n) : MulAut.conj r ∈ TwE6Delta.RecipeI K n :=
-  Subgroup.subset_closure (Set.mem_union_left _ ⟨r, rfl⟩)
-
 private theorem c2_congr_conj {G H : Type*} [Group G] [Group H] (Φ : MulAut G ≃* MulAut H)
     (a b : MulAut G) : Φ (MulAut.conj a b) = MulAut.conj (Φ a) (Φ b) := by
   simp only [MulAut.conj_apply, map_mul, map_inv]
@@ -176,7 +172,7 @@ private theorem c2_torus (h5 : GGTwE6ThreeNoRankSixInput) {n : ℕ} (hn : 1 ≤ 
     rw [hXdef, Subgroup.card_map_of_injective hconjinj, hĒcard]
   have hXI : (X : Set (MulAut (TwE6Delta.RecipeR K n))) ⊆ TwE6Delta.RecipeI K n := by
     rintro x ⟨r, -, rfl⟩
-    exact c2_conj_mem r
+    exact rs_conj_mem r
   obtain ⟨Y₁, hXY₁, hY₁, hY₁I, hY₁6, -⟩ :=
     TwE6DD2.exists_cubeTorus_recipe hn hK h3 hX hXI (by rw [hXcard])
   refine ⟨E, hE, Y₁, hY₁, hY₁I, hY₁6, ?_⟩

@@ -65,8 +65,8 @@ theorem ut3_le_sub [CharP F 2] [IsDomain F] (P : Subgroup (UT3 F)) (hP : ∀ x �
   by_contra hcon
   push Not at hcon
   obtain ⟨hA, hB⟩ := hcon
-  obtain ⟨x, hxP, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hA
-  obtain ⟨y, hyP, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp hB
+  obtain ⟨x, hxP, hxA⟩ := not_le_iff_exists_mem_notMem.mp hA
+  obtain ⟨y, hyP, hyB⟩ := not_le_iff_exists_mem_notMem.mp hB
   have hxa : x.a ≠ 0 := hxA
   have hyb : y.b ≠ 0 := hyB
   have hxb : x.b = 0 := by
@@ -182,7 +182,7 @@ omit [Finite G] in
 theorem IsQPlane.conj (H : StrothHyp M Q Z) {m : G} (hm : m ∈ M) {W : Subgroup G}
     (hW : IsQPlane Q F W) : IsQPlane Q F (conjSubgroup m W) := by
   obtain ⟨hWQ, hW2, hWc⟩ := hW
-  refine ⟨fun y hy => ?_, fun y hy => ?_, by rw [card_conjSubgroup, hWc]⟩
+  refine ⟨fun y hy => ?_, fun y hy => ?_, by rw [Stroth80.natCard_conjSubgroup, hWc]⟩
   · have hy' := mem_conjSubgroup.mp hy
     have := conj_mem_Q H hm (hWQ hy')
     simpa [mul_assoc] using this
@@ -225,7 +225,7 @@ theorem normalizes_plane_of_odd (H : StrothHyp M Q Z) (e : ↥Q ≃* UT3 F) {r :
     (hodd : ∀ m ∈ M, m ^ r ∈ Q) {W : Subgroup G} (hW : IsQPlane Q F W) :
     M ≤ Subgroup.normalizer (W : Set G) := by
   intro m hm
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   by_contra hne
   have hinj : ∀ X Y : Subgroup G, conjSubgroup m X = conjSubgroup m Y → X = Y := fun X Y h =>
     Subgroup.map_injective (MulAut.conj m).injective h
@@ -260,7 +260,7 @@ theorem normalizes_plane_of_odd (H : StrothHyp M Q Z) (e : ↥Q ≃* UT3 F) {r :
   have h1 : conjSubgroup (m ^ (2 * k + 1)) W = X₁ := by
     rw [pow_succ', conjSubgroup_mul, hpowW k]
   have h2 : conjSubgroup (m ^ (2 * k + 1)) W = W :=
-    conjSubgroup_eq_self_iff.mpr (Q_le_normalizer_of_plane H e hW (hodd m hm))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Q_le_normalizer_of_plane H e hW (hodd m hm))
   exact hne (h1.symm.trans h2)
 
 end Perm
@@ -322,7 +322,7 @@ theorem exists_odd_pow_mem_Q [Finite G] {M Q Z : Subgroup G}
       exact hMne hmul.symm
     have hfac : (Nat.card M).factorization 2 =
         3 * f + ((Q.subgroupOf M).index).factorization 2 := by
-      rw [← hmul, Nat.factorization_mul (by positivity) hrne, Finsupp.add_apply,
+      rw [← hmul, Nat.factorization_mul (by positivity) hrne, add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
     have h0 : ((Q.subgroupOf M).index).factorization 2 = 0 := by omega
     have hndvd : ¬ 2 ∣ (Q.subgroupOf M).index := by
@@ -418,7 +418,7 @@ theorem outerOnFStar_of_psl3 (hOrd : TiLieOrders) (H : StrothHyp M Q Z) {n : ℕ
   have hxM : x ∉ M := by
     intro hxM
     have hxZ : conjSubgroup x Z = Z :=
-      conjSubgroup_eq_self_iff.mpr (by rw [H.normalizer_Z.1]; exact hxM)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (by rw [H.normalizer_Z.1]; exact hxM)
     exact hgZ (hxV ▸ hxZ)
   have hlt : M < Subgroup.normalizer ((Z ⊔ conjSubgroup g Z : Subgroup G) : Set G) :=
     lt_of_le_of_ne hMW (fun h => hxM (h ▸ hxW))

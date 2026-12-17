@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KModels
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KOrders
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res6ProofNoField
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -99,7 +100,7 @@ theorem not_nonempty_projSL_two_eight {X : Type} [Group X] {r : TauCeti.PrimePow
 theorem not_isSLThreePiAt_of_isG2D4 {X : Type} [Group X] {r : TauCeti.PrimePower} {δ : ℕ}
     (h : IsG2D4 X r δ) (q : ℕ) : ¬ Sec4.IsSLThreePiAt X q := by
   intro hq
-  have h3 := card_center_eq_three_of_isSLThreePi (X := X) ⟨q, hq⟩
+  have h3 := Sec13.card_center_of_isSLThreePi (X := X) ⟨q, hq⟩
   rw [Hering129KModels.center_eq_bot_of_isG2D4 h] at h3
   simp at h3
 

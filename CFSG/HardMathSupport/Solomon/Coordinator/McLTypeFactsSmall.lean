@@ -12,6 +12,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -44,10 +50,6 @@ local notation "SL22" => Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)
 
 @[expose] def mcltf_s₂ : SL22 := ⟨!![1, 1; 0, 1], by decide⟩
 
-theorem mcltf_card_SL22 : Nat.card SL22 = 6 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 theorem mcltf_SL22_inv_cases : ∀ x : SL22, x * x = 1 → x ≠ 1 →
     x = mcltf_s₁ ∨ x = mcltf_s₂ ∨ x = mcltf_s₁ * mcltf_s₂ * mcltf_s₁ := by
   decide +kernel
@@ -58,15 +60,6 @@ theorem mcltf_SL22_conj : ∀ x y : SL22, x * x = 1 → x ≠ 1 → y * y = 1 �
 
 theorem mcltf_SL22_cent : ∀ z : SL22, (∀ x : SL22, x * x = 1 → x ≠ 1 → z * x = x * z) → z = 1 := by
   decide +kernel
-
-theorem mcltf_isSolvable_SL22 : Group.IsSolvable SL22 := by
-  have hcard : Fintype.card SL22 = 2 ^ 1 * 3 ^ 1 := by decide +kernel
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) hcard
-
-theorem mcltf_eq_conj_of_mul_eq {G : Type*} [Group G] {g a b : G} (h : g * a = b * g) :
-    b = g * a * g⁻¹ := by
-  rw [h, mul_inv_cancel_right]
 
 theorem mcltf_SL22_aut (φ : MulAut SL22) : ∃ g : SL22, φ = MulAut.conj g := by
   have hinv : ∀ x : SL22, x * x = 1 → x ≠ 1 → φ x * φ x = 1 ∧ φ x ≠ 1 := fun x h1 h2 =>
@@ -86,8 +79,8 @@ theorem mcltf_SL22_aut (φ : MulAut SL22) : ∃ g : SL22, φ = MulAut.conj g := 
       _ = 1 := by rw [h]; group
   · exact fun z hz => mcltf_SL22_cent z fun x h1 h2 => hz x ⟨h1, h2⟩
   · rintro x ⟨hx1, hx2⟩
-    have e₁ := mcltf_eq_conj_of_mul_eq hg₁
-    have e₂ := mcltf_eq_conj_of_mul_eq hg₂
+    have e₁ := eq_conj_of_mul_eq hg₁
+    have e₂ := eq_conj_of_mul_eq hg₂
     rcases mcltf_SL22_inv_cases x hx1 hx2 with rfl | rfl | rfl
     · exact e₁
     · exact e₂
@@ -95,13 +88,13 @@ theorem mcltf_SL22_aut (φ : MulAut SL22) : ∃ g : SL22, φ = MulAut.conj g := 
       group
 
 theorem mcltf_facts_SL22 : mcltf_Facts SL22 := by
-  refine mcltf_facts_of_solvable mcltf_isSolvable_SL22 (fun φ _ => mcltf_SL22_aut φ) ?_ ?_
+  refine mcltf_facts_of_solvable Quasithin.H13.Ch3Sec3.isSolvable_sl_two_zmodTwo (fun φ _ => mcltf_SL22_aut φ) ?_ ?_
   · rw [eq_bot_iff]
     intro z hz
     rw [Subgroup.mem_center_iff] at hz
     exact Subgroup.mem_bot.mpr (mcltf_SL22_cent z fun x _ _ => (hz x).symm)
   · intro q hq hqd
-    rw [mcltf_card_SL22, show (6 : ℕ) = 2 * 3 by norm_num] at hqd
+    rw [Quasithin.FFC.card_sl2_two, show (6 : ℕ) = 2 * 3 by norm_num] at hqd
     rcases (Nat.Prime.dvd_mul hq).mp hqd with h | h
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)
     · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp h)
@@ -110,20 +103,13 @@ end SLTwoTwo
 
 section Model
 
-theorem mcltf_mult2_cases : ∀ k : Multiplicative (ZMod 2), k = 1 ∨ k = Multiplicative.ofAdd 1 := by
-  decide
-
-theorem mcltf_gen_mul_gen :
-    Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 = 1 := by
-  decide
-
 @[expose] def mcltf_hom2 {H : Type*} [Group H] (h : H) (hh : h * h = 1) :
     Multiplicative (ZMod 2) →* H where
   toFun k := if k = 1 then 1 else h
   map_one' := by simp
   map_mul' a b := by
-    rcases mcltf_mult2_cases a with rfl | rfl <;> rcases mcltf_mult2_cases b with rfl | rfl <;>
-      simp [mcltf_gen_mul_gen, hh]
+    rcases zmodTwo_cases a with rfl | rfl <;> rcases zmodTwo_cases b with rfl | rfl <;>
+      simp [ofAdd_one_mul_self, hh]
 
 theorem mcltf_hom2_gen {H : Type*} [Group H] (h : H) (hh : h * h = 1) :
     mcltf_hom2 h hh (Multiplicative.ofAdd 1) = h := by
@@ -281,10 +267,10 @@ theorem mcltf_OPlus4_aut (φ : MulAut mcltf_OPlus4) (hφ : φ ^ 3 = 1) :
   rw [← e₂] at hg₂
   rw [← e₃] at hg₃
   rw [← e₄] at hg₄
-  have c₁ := mcltf_eq_conj_of_mul_eq hg₁
-  have c₂ := mcltf_eq_conj_of_mul_eq hg₂
-  have c₃ := mcltf_eq_conj_of_mul_eq hg₃
-  have c₄ := mcltf_eq_conj_of_mul_eq hg₄
+  have c₁ := eq_conj_of_mul_eq hg₁
+  have c₂ := eq_conj_of_mul_eq hg₂
+  have c₃ := eq_conj_of_mul_eq hg₃
+  have c₄ := eq_conj_of_mul_eq hg₄
   refine ⟨g, mcltf_eq_conj_of_eqOn {x | mcltf_IsT₁ x} ?_ ?_ φ g ?_⟩
   · intro k x hx
     obtain ⟨y, hy, hky⟩ := mcltf_IsT₁_conj k x hx
@@ -348,7 +334,7 @@ theorem mcltf_tau_mul_tau : mcltf_tau * mcltf_tau = 1 :=
 theorem mcltf_compat (k : Multiplicative (ZMod 2)) :
     mcltf_rhoHom.comp (mcltf_swapHom k).toMonoidHom =
       (MulAut.conj (mcltf_tauHom k)).toMonoidHom.comp mcltf_rhoHom := by
-  rcases mcltf_mult2_cases k with rfl | rfl
+  rcases zmodTwo_cases k with rfl | rfl
   · ext γ m
     simp
   · have hinv : (mcltf_tau)⁻¹ = mcltf_tau := inv_eq_of_mul_eq_one_right mcltf_tau_mul_tau
@@ -370,7 +356,7 @@ theorem mcltf_OPlus4Hom_injective : Function.Injective mcltf_OPlus4Hom := by
   rw [injective_iff_map_eq_one]
   rintro ⟨γ, k⟩ h
   change mcltf_rhoHom γ * mcltf_tauHom k = 1 at h
-  rcases mcltf_mult2_cases k with rfl | rfl
+  rcases zmodTwo_cases k with rfl | rfl
   · rw [map_one, mul_one] at h
     have hγ : γ = 1 := ρ₀_injective (congrArg Subtype.val (h.trans mcltf_rhoHom.map_one.symm))
     subst hγ

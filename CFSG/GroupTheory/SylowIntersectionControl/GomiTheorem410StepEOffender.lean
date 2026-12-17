@@ -43,14 +43,6 @@ private theorem isPStar_of_isFFStarMin_eoff {V : Type} [CommGroup V] {X A : Subg
   refine ⟨h.1, fun B hB hBA heq => ?_⟩
   exact h.2 B hB ⟨hB.isA2, h.1.isA2, hBA, heq.symm⟩
 
-omit [Finite Ω] in
-private theorem gomiV_le_pCoreOf_eoff (G : Subgroup Ω) : gomiV G ≤ pCoreOf 2 G :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1.1
-
-private theorem pCoreOf_le_of_isSylowTwoOf_eoff {G T : Subgroup Ω} (hT : IsSylowTwoOf T G) :
-    pCoreOf 2 G ≤ T :=
-  CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
-
 private theorem isFFStarOffender_autOn_eoff {G T A : Subgroup Ω}
     (hVT : gomiV G ≤ T) (hTN : T ≤ Subgroup.normalizer (gomiV G : Set Ω))
     (hA : IsMaxElemAbelian T A) (hA1 : ¬ A ≤ Subgroup.centralizer (gomiV G : Set Ω)) :
@@ -150,12 +142,6 @@ private theorem commutator_subgroupOf_eoff {V : Type} [CommGroup V] {Y : Subgrou
   intro p hp
   exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (h (Subgroup.mem_subgroupOf.mp hk))
     p.val (Subgroup.mem_subgroupOf.mp hp))
-
-private theorem isPGroup_two_of_isElemAbelian2_eoff {V : Type} [CommGroup V]
-    {A : Subgroup (MulAut V)} (h : IsElemAbelian2 A) : IsPGroup 2 A := by
-  rw [isPGroup_iff_pow_pow_eq_one]
-  intro a
-  exact ⟨1, Subtype.ext (by simpa using h.2 a a.2)⟩
 
 private theorem subgroupOf_le_centralizer_normalClosure_eoff {V : Type} [CommGroup V]
     {Y : Subgroup (MulAut V)} {S P : Subgroup (MulAut V)} {Bb : Subgroup ↥Y}
@@ -318,7 +304,7 @@ theorem Gomi410Cex.commutator_autOn_sSup_pstarSet_ne_bot (h : Gomi410Cex f hyp G
   obtain ⟨A, hA⟩ := pstarSet_nonempty_of_isSylowIn h45 hCQ hS
   have hAoff : IsFFStarOffender S A := hA.1
   have hAne : A ≠ ⊥ := hAoff.2.1
-  have hA2 : IsPGroup 2 A := isPGroup_two_of_isElemAbelian2_eoff hAoff.2.2.1
+  have hA2 : IsPGroup 2 A := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hAoff.2.2.1
   have hAleP : A ≤ sSup (PstarSet S) := le_sSup hA
   have hAdiv : 2 ∣ Nat.card A := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hA2

@@ -24,7 +24,7 @@ theorem z_ne_beta (hσ : Setup42 h hS w z) (i j : ℕ) : z ≠ w ^ (orderOf w / 
   intro hzβ
   apply hσ.rho_beta_not_mem_inn i j
   have hzH : z ∈ centralizer ({t} : Set X) := hS.le hσ.z_mem.1
-  have h1 := h.rho_mem_innAut (mem_sup_right hσ.z_mem.2) hzH
+  have h1 := h.rho_mem_innAut (Subgroup.mem_sup_right hσ.z_mem.2) hzH
   rwa [show (⟨z, hzH⟩ : ↥(centralizer ({t} : Set X))) = ⟨_, hσ.beta_mem_H i j⟩ from
     Subtype.ext hzβ] at h1
 

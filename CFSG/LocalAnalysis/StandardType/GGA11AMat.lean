@@ -111,17 +111,6 @@ private theorem fPow_single {G : Type} [Group G] (f : Fin 4 → G) (i : Fin 4) :
     fPow f (Pi.single i 1) = f i := by
   fin_cases i <;> simp [fPow, show (1 : ZMod 7).val = 1 from by decide]
 
-private theorem fPow_mem {G : Type} [Group G] (f : Fin 4 → G) (v : Fin 4 → ZMod 7) :
-    fPow f v ∈ Subgroup.closure (Set.range f) := by
-  rw [fPow]
-  apply Subgroup.mul_mem
-  · apply Subgroup.mul_mem
-    · apply Subgroup.mul_mem
-      · exact Subgroup.pow_mem _ (Subgroup.subset_closure (Set.mem_range_self (0 : Fin 4))) _
-      · exact Subgroup.pow_mem _ (Subgroup.subset_closure (Set.mem_range_self (1 : Fin 4))) _
-    · exact Subgroup.pow_mem _ (Subgroup.subset_closure (Set.mem_range_self (2 : Fin 4))) _
-  · exact Subgroup.pow_mem _ (Subgroup.subset_closure (Set.mem_range_self (3 : Fin 4))) _
-
 private noncomputable def fPowSub {G : Type} [Group G] (f : Fin 4 → G)
     (hfcomm : ∀ i j, Commute (f i) (f j)) (hf7 : ∀ i, f i ^ 7 = 1) : Subgroup G where
   carrier := Set.range (fPow f)
@@ -150,7 +139,7 @@ private theorem fPow_inj {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {f : 
     (hcard : Nat.card (Subgroup.closure (Set.range f)) = 7 ^ 4)
     (hfcomm : ∀ i j, Commute (f i) (f j)) (hf7 : ∀ i, f i ^ 7 = 1) :
     Function.Injective (fPow f) := by
-  let g : (Fin 4 → ZMod 7) → ↥Bs := fun v => ⟨fPow f v, hBs ▸ fPow_mem f v⟩
+  let g : (Fin 4 → ZMod 7) → ↥Bs := fun v => ⟨fPow f v, hBs ▸ a11nl_fPow_mem f v⟩
   have hsurjg : Function.Surjective g := by
     intro b
     obtain ⟨v, hv⟩ := fPow_surj hBs hfcomm hf7 b.1 b.2
@@ -175,7 +164,7 @@ private noncomputable def fPowAddHom {G : Type} [Group G] {Bs : Subgroup G} {f :
     (hBs : Subgroup.closure (Set.range f) = Bs)
     (hfcomm : ∀ i j, Commute (f i) (f j)) (hf7 : ∀ i, f i ^ 7 = 1) :
     (Fin 4 → ZMod 7) →+ Additive ↥Bs where
-  toFun v := Additive.ofMul ⟨fPow f v, hBs ▸ fPow_mem f v⟩
+  toFun v := Additive.ofMul ⟨fPow f v, hBs ▸ a11nl_fPow_mem f v⟩
   map_zero' := by
     change Additive.ofMul ⟨fPow f 0, _⟩ = Additive.ofMul (1 : ↥Bs)
     congr 1
@@ -220,7 +209,7 @@ private theorem fPowEquiv_apply {G : Type} [Group G] [Finite G] {Bs : Subgroup G
     (hcard : Nat.card (Subgroup.closure (Set.range f)) = 7 ^ 4)
     (hfcomm : ∀ i j, Commute (f i) (f j)) (hf7 : ∀ i, f i ^ 7 = 1)
     (v : Fin 4 → ZMod 7) :
-    fPowEquiv hBs hcard hfcomm hf7 (Additive.ofMul ⟨fPow f v, hBs ▸ fPow_mem f v⟩) = v := by
+    fPowEquiv hBs hcard hfcomm hf7 (Additive.ofMul ⟨fPow f v, hBs ▸ a11nl_fPow_mem f v⟩) = v := by
   rw [fPowEquiv]
   exact AddEquiv.symm_apply_apply _ v
 
@@ -239,12 +228,12 @@ private theorem no_transv {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {f :
   have hφ : φ ∈ ggInduced ⊤ Bs := ggConjAut_mem_ggInduced (Subgroup.mem_top g) hgN
   have hlin : ∀ v : Fin 4 → ZMod 7, ggLin (p := 7) ι φ v = Matrix.vecMul v t := by
     intro v
-    have e1 : ι (Additive.ofMul (⟨fPow f v, hBs ▸ fPow_mem f v⟩ : ↥Bs)) = v :=
+    have e1 : ι (Additive.ofMul (⟨fPow f v, hBs ▸ a11nl_fPow_mem f v⟩ : ↥Bs)) = v :=
       fPowEquiv_apply hBs hcard hfcomm hf7 v
     conv_lhs => rw [← e1]
     rw [ggLin_apply_ofMul]
-    have e2 : φ ⟨fPow f v, hBs ▸ fPow_mem f v⟩ =
-        ⟨fPow f (Matrix.vecMul v t), hBs ▸ fPow_mem f (Matrix.vecMul v t)⟩ := by
+    have e2 : φ ⟨fPow f v, hBs ▸ a11nl_fPow_mem f v⟩ =
+        ⟨fPow f (Matrix.vecMul v t), hBs ▸ a11nl_fPow_mem f (Matrix.vecMul v t)⟩ := by
       apply Subtype.ext
       change ((ggConjAut Bs hgN ⟨fPow f v, _⟩ : ↥Bs) : G) = fPow f (Matrix.vecMul v t)
       rw [ggConjAut_apply]

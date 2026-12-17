@@ -118,14 +118,14 @@ theorem summand_line (i : Inp32) [IsMulCommutative ↥(fsuV T I)]
     have : (⟨_, hzP c⟩ : ↥(pOf T I H h)) =
         conjAct (pOf T I H h) ⟨vc c, hVP (vc c).2⟩ w * w⁻¹ := by
       apply Subtype.ext
-      rw [Subgroup.coe_mul, conjAct_apply_coe, Subgroup.coe_inv]
+      rw [Subgroup.coe_mul, M22F.conjAct_apply_m22f, Subgroup.coe_inv]
     rw [this]
     exact W.mul_mem (hWinv _ hvcR w hwW) (W.inv_mem hwW)
   have hzφ : ∀ c, φ ⟨_, hzV c⟩ = c • u := by
     intro c
     have h1 : (⟨_, hzV c⟩ : ↥(fsuV T I)) = vc c * (conjAct (fsuV T I) ⟨w, hwNV⟩ (vc c))⁻¹ := by
       apply Subtype.ext
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, conjAct_apply_coe]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, M22F.conjAct_apply_m22f]
       group
     rw [h1, coords_comm hφadd _ _ hσw, hvc, Matrix.mulVec_smul, hu, smul_sub]
   have hv1 : vc 1 = v₀ := hφbij.1 (by rw [hvc, one_smul])
@@ -162,21 +162,21 @@ theorem summand_line (i : Inp32) [IsMulCommutative ↥(fsuV T I)]
         s (conjAct (pOf T I H h) ⟨y, hyNP⟩ ⟨_, hzP 1⟩) =
           conjAct (pOf T I H h) ⟨y, hyNP⟩ ⟨_, hzP 1⟩ := by
     refine ⟨hWinv _ hyGm _ (hzW 1), (hfixR _).mpr ?_⟩
-    rw [conjAct_apply_coe]
+    rw [M22F.conjAct_apply_m22f]
     exact hyB _ (hzB 1)
   obtain ⟨α, hα⟩ := hfbij.2 ⟨_, hyz⟩
   have hαG : (vc α : G) * w * (vc α : G)⁻¹ * (w : G)⁻¹ =
       y * ((vc 1 : G) * w * (vc 1 : G)⁻¹ * (w : G)⁻¹) * y⁻¹ := by
     have := congrArg (fun x : {u : ↥(pOf T I H h) // u ∈ W ∧
       ∀ s ∈ autOn (fsuV T I) (pOf T I H h), s u = u} => ((x.1 : ↥(pOf T I H h)) : G)) hα
-    simpa [f, conjAct_apply_coe] using this
+    simpa [f, M22F.conjAct_apply_m22f] using this
   have hγu : γy.mulVec u = α • u := by
     have h1 := hγy ⟨_, hzV 1⟩
     rw [hzφ, one_smul] at h1
     rw [← h1, ← hzφ α]
     congr 1
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [M22F.conjAct_apply_m22f]
     exact hαG.symm
   have hα0 : α ≠ 0 := by
     intro h0
@@ -190,13 +190,13 @@ theorem summand_line (i : Inp32) [IsMulCommutative ↥(fsuV T I)]
     hφbij.1 (by rw [hγy, hrel, hφadd, hvc])
   have e1 : y * (v₀ : G) * y⁻¹ = (vc α₃ : G) * β := by
     have := congrArg Subtype.val hyv
-    rwa [conjAct_apply_coe, Subgroup.coe_mul] at this
+    rwa [M22F.conjAct_apply_m22f, Subgroup.coe_mul] at this
   have hζ := hyμ w hwW
   have hζB : ((conjAct (pOf T I H h) ⟨y, hyNP⟩ w * (μ w)⁻¹ : ↥(pOf T I H h)) : G) ∈
       bOf T I H := (hfixR _).mp hζ
   have e2 : y * (w : G) * y⁻¹ =
       ((conjAct (pOf T I H h) ⟨y, hyNP⟩ w * (μ w)⁻¹ : ↥(pOf T I H h)) : G) * (μ w : G) := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, conjAct_apply_coe]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, M22F.conjAct_apply_m22f]
     group
   have hβP : (β : G) ∈ pOf T I H h := Subgroup.mem_sup_left hβ
   have hζP : ((conjAct (pOf T I H h) ⟨y, hyNP⟩ w * (μ w)⁻¹ : ↥(pOf T I H h)) : G) ∈
@@ -209,10 +209,10 @@ theorem summand_line (i : Inp32) [IsMulCommutative ↥(fsuV T I)]
           (y * (w : G) * y⁻¹)⁻¹ := by group
       _ = _ := by
         rw [e1, e2]
-        refine comm_aux (comm_of_isElemAbelian hPab hβP hζP)
-          (comm_of_isElemAbelian hPab hβP (μ w).2)
-          (comm_of_isElemAbelian hVab (vc α₃).2 ((inf_le_left : bOf T I H ≤ fsuV T I) hζB))
-          (comm_of_isElemAbelian hPab hζP (d.comm_mem_P i (vc α₃).2 (μ w).2))
+        refine comm_aux (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hPab hβP hζP)
+          (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hPab hβP (μ w).2)
+          (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVab (vc α₃).2 ((inf_le_left : bOf T I H ≤ fsuV T I) hζB))
+          (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hPab hζP (d.comm_mem_P i (vc α₃).2 (μ w).2))
   have hμrel : (vc α₃ : G) * (μ w : G) * (vc α₃ : G)⁻¹ * (μ w : G)⁻¹ =
       (μ ⟨_, hzP α₃⟩ : G) := by
     have hãGm : conjAct (pOf T I H h) ⟨vc α₃, hVP (vc α₃).2⟩ ∈
@@ -221,17 +221,17 @@ theorem summand_line (i : Inp32) [IsMulCommutative ↥(fsuV T I)]
     have hz : (⟨_, hzP α₃⟩ : ↥(pOf T I H h)) =
         conjAct (pOf T I H h) ⟨vc α₃, hVP (vc α₃).2⟩ w * w⁻¹ := by
       apply Subtype.ext
-      rw [Subgroup.coe_mul, conjAct_apply_coe, Subgroup.coe_inv]
-    rw [hz, map_mul, map_inv, hμcomm _ hãGm w hwW, Subgroup.coe_mul, conjAct_apply_coe,
+      rw [Subgroup.coe_mul, M22F.conjAct_apply_m22f, Subgroup.coe_inv]
+    rw [hz, map_mul, map_inv, hμcomm _ hãGm w hwW, Subgroup.coe_mul, M22F.conjAct_apply_m22f,
       Subgroup.coe_inv]
   have hyz' : conjAct (pOf T I H h) ⟨y, hyNP⟩ ⟨_, hzP (α⁻¹ * α₃)⟩ = ⟨_, hzP α₃⟩ := by
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [M22F.conjAct_apply_m22f]
     have h1 := hγy ⟨_, hzV (α⁻¹ * α₃)⟩
     rw [hzφ, Matrix.mulVec_smul, hγu, smul_smul,
       show α⁻¹ * α₃ * α = α₃ by field_simp, ← hzφ α₃] at h1
     have h2 := congrArg Subtype.val (hφbij.1 h1)
-    rwa [conjAct_apply_coe] at h2
+    rwa [M22F.conjAct_apply_m22f] at h2
   have hμz : μ ⟨_, hzP α₃⟩ = ⟨_, hzP (α⁻¹ * α₃)⟩ := by
     rw [← hyz']
     exact hμy _ (hzW _) ((hfixR _).mpr (hzB _))

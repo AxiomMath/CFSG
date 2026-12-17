@@ -20,9 +20,9 @@ theorem innerOn_conjugate {A : Subgroup G} {g i : G} :
     InnerOn (CFSG.conjugate A g) i ↔ InnerOn A (g * i * g⁻¹) := by
   constructor
   · rintro ⟨a', ha', h⟩
-    refine ⟨g * a' * g⁻¹, BenderBranch.mem_conjugate_iff.mp ha', fun v hv => ?_⟩
+    refine ⟨g * a' * g⁻¹, ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp ha', fun v hv => ?_⟩
     have hv' : g⁻¹ * v * g ∈ CFSG.conjugate A g := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : g * (g⁻¹ * v * g) * g⁻¹ = v := by group
       rw [this]; exact hv
     have h1 := h _ hv'
@@ -31,10 +31,10 @@ theorem innerOn_conjugate {A : Subgroup G} {g i : G} :
       _ = (g * a' * g⁻¹) * v * (g * a' * g⁻¹)⁻¹ := by group
   · rintro ⟨a, ha, h⟩
     refine ⟨g⁻¹ * a * g, ?_, fun v' hv' => ?_⟩
-    · rw [BenderBranch.mem_conjugate_iff]
+    · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
       rw [this]; exact ha
-    · have hv : g * v' * g⁻¹ ∈ A := BenderBranch.mem_conjugate_iff.mp hv'
+    · have hv : g * v' * g⁻¹ ∈ A := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hv'
       have h1 := h _ hv
       calc i * v' * i⁻¹
           = g⁻¹ * ((g * i * g⁻¹) * (g * v' * g⁻¹) * (g * i * g⁻¹)⁻¹) * g := by group
@@ -45,7 +45,7 @@ theorem innerOn_conj_of_mem_normalizer {A : Subgroup G} {n : G}
     (hn : n ∈ Subgroup.normalizer (A : Set G)) (i : G) :
     InnerOn A (n * i * n⁻¹) ↔ InnerOn A i := by
   have := (innerOn_conjugate (A := A) (g := n) (i := i)).symm
-  rw [BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hn] at this
+  rw [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hn] at this
   exact this
 
 @[expose] noncomputable def actA (A : Subgroup G) (i : G)

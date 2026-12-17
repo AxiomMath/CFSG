@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenEightO
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenEightF
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem4
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_mem_cClos_not_mem_V₀_of_six_three (D : Data G) {V₀ V : Subgro
     s15_LP_isPGroup_barSub hV D.sylowM.isPGroup
   have hfix : fixV (barSub V₀ V hV D.T) ≠ ⊥ :=
     @CFSG.Quasithin.MS93.S38E.fixV_ne_bot_of_isPGroup (Vtil V₀ V hV) _ _ hnt
-      (s15_Infra_vtil_sq_eq_one V₀ V hV) (barSub V₀ V hV D.T) hTbar2
+      (s15_LP_vtil_sq_eq_one V₀ V hV) (barSub V₀ V hV D.T) hTbar2
   obtain ⟨y, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hfix
   obtain ⟨x, hx⟩ := mkTil_surjective V₀ V hV (y : Vtil V₀ V hV)
   refine ⟨x.val, x.val_mem, ?_, s15_13A_le_T (D := D) h x.val_mem, ?_⟩
@@ -257,8 +258,8 @@ theorem gap19_8_3At_of_five (D : Data G) (hx : DataExt D)
     fun H hTH hFH => alt_18_1_3_19 D hx h61 h127 h1114 h h81 h82 hTH hFH
   have hres : ∀ {J H : Subgroup G}, J ≤ H → ⁅J, J⁆ = J →
       J ≤ CFSG.Quasithin.twoResidual H :=
-    fun hJH hJ => (CFSG.Quasithin.C124.twoResidual_eq_self_of_perfect' hJ).symm.le.trans
-      (CFSG.Quasithin.F6.twoResidual_mono hJH)
+    fun hJH hJ => (C126.Nat.twoResidual_eq_of_perfect hJ).symm.le.trans
+      (E1.twoResidual_mono hJH)
   have hfalseN : ∀ {Y J : Subgroup G}, Y ≤ D.M → J ≤ D.M →
       Y ≤ normalizer (E3.wClos V 0 D.T : Set G) → J ≤ normalizer (E3.wClos V 0 D.T : Set G) →
       ⁅Y, J⁆ ≤ pCoreOf 2 D.M → ⁅J, J⁆ = J → 5 ∣ Nat.card J → 5 ∣ Nat.card Y → False :=
@@ -271,7 +272,7 @@ theorem gap19_8_3At_of_five (D : Data G) (hx : DataExt D)
       (twelve_nine D h127 hp125).1 (uc22p22u_isTI_of_uniqueMax D hV hP.le_normalizer hXC hU)
   have hLK : ⁅L, K⁆ ≤ pCoreOf 2 D.M :=
     ((calC_commutator_le_of_ne h.hyp.hL.1 h.hK (Ne.symm h.hne)).trans inf_le_left).trans
-      (UC22.P22s.pCoreOf_le_of_isSubnormal h.hyp.hL.1.1)
+      (H13.A5.pCoreOf_two_le_of_subnormal h.hyp.hL.1.1)
   have hKL : ⁅K, L⁆ ≤ pCoreOf 2 D.M := by rw [Subgroup.commutator_comm]; exact hLK
   have hbot2 : barSub V₀ V hV L = ⊥ → barSub V₀ V hV K = ⊥ → False := fun hL hK => by
     rcases barSub_ne_bot_or_19 D h61 h127 h h3 with hL' | hK'
@@ -306,7 +307,7 @@ theorem gap19_8_3At_of_five (D : Data G) (hx : DataExt D)
           have hMN : D.M ≤ normalizer (N : Set G) :=
             TwelveTwentyThree.le_normalizer_conjClosure D.M _
           have hNC : N ≤ centralizer (E3.cClos V 2 D.T : Set G) := hYres.trans hYC
-          have hyN : y ∈ N := TwelveTwentyThree.le_conjClosure D.M _ (Subgroup.mem_zpowers y)
+          have hyN : y ∈ N := InS3.Campbell340.le_conjClosure_self D.M _ (Subgroup.mem_zpowers y)
           have hyV : y ∈ centralizer (V : Set G) :=
             (le_centralizer_of_barSub_eq_bot D hp125 hNM (hbar N hNM hMN hNC)
               (hNC.trans hC0)).2 y hyN (by rw [hy5]; decide)

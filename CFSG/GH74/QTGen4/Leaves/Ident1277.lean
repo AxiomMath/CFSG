@@ -2,16 +2,14 @@ module
 
 public import CFSG.GH74.QTGen4.OrderOverH
 public import CFSG.Quasithin.Vol2.Ch12Sec7Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.GH74.QTGen4.Leaves
 
 open CFSG.Quasithin.H13 CFSG.Open CFSG.Blueprint
-
-theorem card_alt6_ident : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem card_quot_centralizer {G : Type} [Group G] [Finite G] {L V : Subgroup G}
     [((Subgroup.centralizer (V : Set G)).subgroupOf L).Normal]
@@ -22,7 +20,7 @@ theorem card_quot_centralizer {G : Type} [Group G] [Finite G] {L V : Subgroup G}
     Nat.card (↥L ⧸ (Subgroup.centralizer (V : Set G)).subgroupOf L) = 1080 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center (↥L ⧸ (Subgroup.centralizer (V : Set G)).subgroupOf L))
-  rw [Nat.card_congr e.toEquiv, card_alt6_ident, hcen] at h1
+  rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hcen] at h1
   omega
 
 theorem false_of_hyp1271_gen4 {G : Type} [Group G] [Finite G] (hG : CFSG.GH74.Gen4 G)

@@ -7,6 +7,7 @@ public import Certificates.Data.McLClsFacts
 public import CFSG.Sporadic.SmallOddCore.McLLocal
 public import CFSG.Certificates.Kernel.ListBridge.PackSound
 public import CFSG.Quasithin.Vol2.KGFactC31WordBasis
+import CFSG.Init.Core
 
 public section
 
@@ -18,12 +19,6 @@ open Subgroup CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG
   CertificateChecks.KernelLC.McLC CFSG.Sporadic.Th CFSG.Sporadic.SmallOddCore CFSG.Quasithin.KGC31
   CFSG.SectionRank.QTK.Insp443.McLCls CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.SmallOddCore.Native CFSG.KS.MulH
-
-theorem band {a b : Bool} : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem bif_iff {a b c : Bool} : bIf(a, b, c) = true ↔ (a = true ∧ b = true) ∨ (a = false ∧ c = true) := by
-  cases a <;> simp
 
 theorem prep_eq {P : Nat} {g h : Equiv.Perm (Fin 275)} (hg : PRep 275 9 P g)
     (hh : PRep 275 9 P h) : g = h :=
@@ -52,7 +47,7 @@ theorem ne_of_beq {P Q : Nat} {g h : Equiv.Perm (Fin 275)}
     (cP : canonK 275 9 (mask 9) (275 * 9) P = true) (cQ : canonK 275 9 (mask 9) (275 * 9) Q = true)
     (hP : PRep 275 9 P g) (hQ : PRep 275 9 Q h) (e : Nat.beq P Q = false) : g ≠ h := by
   rintro rfl
-  have := CFSG.ClassicalInvolution.ListBridge.eq_of_prep cP cQ hP hQ
+  have := CFSG.KC.ThreeChain.code_eq_of_prep cP cQ hP hQ
   rw [this, Nat.beq_refl] at e
   exact Bool.noConfusion e
 
@@ -63,7 +58,7 @@ theorem prep_word {S : Nat → Nat} {gs : Nat → Equiv.Perm (Fin 275)}
   | j :: wd => by
     have e : m305word S (j :: wd) = m305mul (S j) (m305word S wd) := by
       change strictN (m305word S wd) (fun acc => pcomp 275 9 (mask 9) (S j) acc) = _
-      rw [CFSG.KS.PEnum.strictN_app']
+      rw [QMdlK.strictN_q]
       rfl
     rw [e, List.map_cons, List.prod_cons]
     exact prep_mul (hS j) (prep_word hS wd)
@@ -114,13 +109,13 @@ theorem prep_prod : ∀ {bs : List Nat} {vs : List (Equiv.Perm (Fin 275))},
 theorem perm_parts : allN 9 (fun k => pOK (CT.F k) (CI k)) = true ∧ pOK (MC.F 0) (MI 0) = true ∧
     pOK (MC.F 4) (MI 1) = true ∧ pOK (MC.F 5) (MI 2) = true ∧ pOK (MC.F 6) (MI 3) = true := by
   have h := perms
-  simp only [band] at h
+  simp only [CFSG.band_true] at h
   exact h
 
 theorem pOK_parts {p q : Nat} (h : pOK p q = true) : canonK 275 9 (mask 9) (275 * 9) p = true ∧
     invEqK 275 9 (mask 9) (275 * 9) p q = true := by
   unfold pOK at h
-  simp only [band] at h
+  simp only [CFSG.band_true] at h
   exact ⟨h.1, h.2.2⟩
 
 theorem permOK_tbl {T : Table} {X XI : Nat}
@@ -137,7 +132,7 @@ theorem prep_tbl {T : Table} {X XI : Nat}
     (h : invEqK 275 9 (mask 9) (275 * 9) X XI = true) : PRep 275 9 X (tp 275 T) := by
   intro x
   have r := rep_tp (permOK_tbl hT h) x x.2
-  rw [← unpack_get x.2, ← hT, natArr_getElem!, r, idx_of_lt _ x.2]
+  rw [← SporSch.unpack_getT x.2, ← hT, natArr_getElem!, r, idx_of_lt _ x.2]
   rfl
 
 theorem cls_pOK {k : Nat} (hk : k < 9) : pOK (CT.F k) (CI k) = true :=
@@ -200,7 +195,7 @@ theorem m305all_iff {f : Nat → Bool} : ∀ L : List Nat, m305all f L = true �
   | [] => ⟨fun _ x hx => absurd hx List.not_mem_nil, fun _ => rfl⟩
   | x :: L => by
     change bAnd(f x, m305all f L) = true ↔ _
-    rw [band, m305all_iff L]
+    rw [CFSG.band_true, m305all_iff L]
     simp
 
 theorem natRec_and {f : Nat → Bool} : ∀ N : Nat,
@@ -210,7 +205,7 @@ theorem natRec_and {f : Nat → Bool} : ∀ N : Nat,
   | N + 1 => by
     change bAnd(f N, Nat.rec (motive := fun _ => Bool) true (fun c acc => bAnd(f c, acc)) N) =
       true ↔ _
-    rw [band, natRec_and N]
+    rw [CFSG.band_true, natRec_and N]
     constructor
     · rintro ⟨h1, h2⟩ c hc
       rcases Nat.lt_succ_iff_lt_or_eq.mp hc with hc | rfl
@@ -226,7 +221,7 @@ theorem words_forall₂ {S : Nat → Nat} : ∀ {wds : List (List Nat)} {Ts : Li
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | wd :: wds, T :: Ts, h => by
     change bAnd(Nat.beq (m305word S wd) T, m305words S wds Ts) = true at h
-    rw [band] at h
+    rw [CFSG.band_true] at h
     exact List.Forall₂.cons h.1 (words_forall₂ h.2)
 
 theorem canon_prod : ∀ {bs : List Nat}, (∀ b ∈ bs, canonK 275 9 (mask 9) (275 * 9) b = true) →
@@ -351,7 +346,7 @@ theorem canon_bs : ∀ b ∈ bs, canonK 275 9 (mask 9) (275 * 9) b = true := by
 theorem basis_fact : EBasis F.v := by
   have hb := basis
   unfold m305basis at hb
-  rw [band, band] at hb
+  rw [CFSG.band_true, CFSG.band_true] at hb
   obtain ⟨h1, h2, h3⟩ := hb
   have hsq := (m305all_iff bs).1 h1
   have hcm := (m305all_iff bs).1 h2
@@ -360,7 +355,7 @@ theorem basis_fact : EBasis F.v := by
   rw [v_eq]
   refine ⟨fun i => ?_, fun i j => ?_, fun c hc => ?_⟩
   · exact eq_of_beq (prep_mul (prep_bsF i) (prep_bsF i)) prep_one
-      ((band.1 (hsq _ (mem_bsF i))).2)
+      ((CFSG.band_true.1 (hsq _ (mem_bsF i))).2)
   · exact eq_of_beq (prep_mul (prep_bsF i) (prep_bsF j)) (prep_mul (prep_bsF j) (prep_bsF i))
       ((m305all_iff bs).1 (hcm _ (mem_bsF i)) _ (mem_bsF j))
   · obtain ⟨m, hm, rfl⟩ := exists_bitVec c

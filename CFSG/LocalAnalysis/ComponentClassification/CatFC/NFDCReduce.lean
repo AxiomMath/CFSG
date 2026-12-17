@@ -27,9 +27,6 @@ section Aut
 
 variable {X : Type*} [Group X] {K : Subgroup X}
 
-theorem nfdc_mem_fixedSubgroup {G : Type*} [Group G] {σ : MulAut G} {x : G} :
-    x ∈ fixedSubgroup σ ↔ σ x = x := Iff.rfl
-
 theorem nfdc_conj_mem_fixed (α : MulAut ↥K) {y : ↥K} (hy : α y = y) {x : ↥K}
     (hx : onCenterQuotient α (QuotientGroup.mk' (center ↥K) x) =
       QuotientGroup.mk' (center ↥K) x) : α (x * y * x⁻¹) = x * y * x⁻¹ := by

@@ -24,8 +24,8 @@ private theorem s888L5b1_le_normalizer (h514 : Asc82Lemma514) (h52a : Asc82Lemma
   have hyN : y ∈ normalizer (Qsub K₁ K₂ h : Set G) := (hU hy).1
   have hyt : y ∈ centralizer ({t} : Set G) := (hU hy).2
   have hyz : y ∈ centralizer ({z} : Set G) := sec5b517_normalizer_le h514 c hyN
-  exact ⟨mem_normalizer_of_conjugate_eq (sec5_conj_L h52a c hyt),
-    mem_normalizer_of_conjugate_eq (sec5_conj_K12 h52a c hyt hyz)⟩
+  exact ⟨CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (sec5_conj_L h52a c hyt),
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (sec5_conj_K12 h52a c hyt hyz)⟩
 
 private theorem s888L5b1_elemAbelianModC6 (h514 : Asc82Lemma514) (h516a : Asc82Lemma516a)
     (h52a : Asc82Lemma52a) (hF3 : Asc82FactOm6CentD)

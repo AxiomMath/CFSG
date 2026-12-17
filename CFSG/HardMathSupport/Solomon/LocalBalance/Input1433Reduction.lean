@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Interface
 import CFSG.HardMathSupport.Solomon.Coordinator.I25_3Main27
 import CFSG.HardMathSupport.Solomon.Coordinator.I25_3Core
 import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,40 +41,6 @@ theorem input14_33TypeSameField_iff :
     exact h X K Q₁ Q J t q c.setup c.comp c.zle c.sl3 c.zctr c.ord
   · intro h X _ _ K Q₁ Q J t q hS hJ hZJ hSL hZc hf3
     exact h X K Q₁ Q J t q ⟨hS, hJ, hZJ, hSL, hZc, hf3⟩
-
-theorem card_center_eq_three {Q : Type*} [Group Q] [Finite Q] (hc : Nat.card Q = 27)
-    (hna : ¬ ∀ a c : Q, a * c = c * a) : Nat.card (Subgroup.center Q) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 Q := IsPGroup.of_card (n := 3) (by simpa using hc)
-  have hQnt : Nontrivial Q := by
-    refine Finite.one_lt_card_iff_nontrivial.1 ?_
-    rw [hc]; norm_num
-  have hnt : Nontrivial (Subgroup.center Q) := hp.center_nontrivial
-  have hdvd : Nat.card (Subgroup.center Q) ∣ 3 ^ 3 := by
-    have := Subgroup.card_subgroup_dvd_card (Subgroup.center Q)
-    rwa [hc] at this
-  obtain ⟨i, hi, hZ⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
-  have h1 : 1 < Nat.card (Subgroup.center Q) := Finite.one_lt_card
-  interval_cases i
-  · rw [pow_zero] at hZ; omega
-  · simpa using hZ
-  · exfalso
-    apply hna
-    have hcard : Nat.card (Q ⧸ Subgroup.center Q) = 3 := by
-      have h := (Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Q))
-      rw [hc, hZ] at h
-      omega
-    have : IsCyclic (Q ⧸ Subgroup.center Q) := isCyclic_of_prime_card hcard
-    exact (MonoidHom.isMulCommutative_of_isCyclic_of_ker_le_center (QuotientGroup.mk' (Subgroup.center Q))
-      (by simp)).is_comm.comm
-  · exfalso
-    apply hna
-    have : Subgroup.center Q = ⊤ := by
-      apply Subgroup.eq_top_of_card_eq
-      rw [hZ, hc]; norm_num
-    intro a c
-    have ha : a ∈ Subgroup.center Q := by rw [this]; trivial
-    exact ((Subgroup.mem_center_iff.1 ha) c).symm
 
 section PRank
 
@@ -134,25 +102,12 @@ theorem I1433Cfg.exists_gen (c : I1433Cfg K Q₁ Q J t q) :
       exact Subgroup.mem_zpowers_iff.2 ⟨n, by simpa using congrArg Subtype.val hn⟩
     · exact Subgroup.zpowers_le.2 g.2
 
-omit [Finite X] in
-theorem centralizer_zpowers_eq (z : X) :
-    Subgroup.centralizer ((Subgroup.zpowers z : Subgroup X) : Set X) =
-      Subgroup.centralizer ({z} : Set X) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    exact h z (Subgroup.mem_zpowers z)
-  · intro h g hg
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    exact (Commute.zpow_left (show Commute z x from h) n).eq
-
 theorem I1433Cfg.comp3 (c : I1433Cfg K Q₁ Q J t q) {z : X} (hz : ZQ Q = Subgroup.zpowers z) :
     GLAPComponent 3 (K ⊓ Subgroup.centralizer ({z} : Set X)) J := by
   have hcomp : CFSG.Open.IsComponentOf J
       (GLAPLayer 3 (K ⊓ Subgroup.centralizer ({z} : Set X))) := by
     have := c.comp
-    rw [hz, centralizer_zpowers_eq z] at this
+    rw [hz, centralizer_zpowers' z] at this
     exact this
   set H := K ⊓ Subgroup.centralizer ({z} : Set X) with hH
   have hJle : J ≤ H := hcomp.1.trans (Lemma514Ns.glaPLayer_le' 3 H)
@@ -161,7 +116,7 @@ theorem I1433Cfg.comp3 (c : I1433Cfg K Q₁ Q J t q) {z : X} (hz : ZQ Q = Subgro
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (Lemma514Ns.glaPLayer_le' 3 H)).2
         (CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.le_normalizer_glaPLayer 3 H))
       (CFSG.Open.IsSubnormal.refl H)
-  have hsn : CFSG.Open.IsSubnormal J H := isSubnormal_trans' hcomp.2.1 hlayer
+  have hsn : CFSG.Open.IsSubnormal J H := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hcomp.2.1 hlayer
   have h3 : 3 ∣ Nat.card J := Nat.dvd_of_factorization_pos (by rw [c.ord]; norm_num)
   exact i253_glaPComponent_of_subnormal hJle hsn hcomp.2.2 h3
 
@@ -297,7 +252,7 @@ theorem exists_order_three_of_centralizerRank
     by_contra h
     rw [Set.not_nonempty_iff_eq_empty] at h
     have : CFSG.Open.pRank 3 (Subgroup.centralizer (K : Set X)) = 0 := by
-      unfold CFSG.Open.pRank; rw [h]; exact csSup_empty
+      unfold CFSG.Open.pRank; rw [h]; exact sSup_empty
     omega
   obtain ⟨E₀, hE₀C, hE₀, hE₀card⟩ := Nat.sSup_mem hne hbdd
   have h1' : 1 ≤ sSup {k | ∃ E : Subgroup X, E ≤ Subgroup.centralizer (K : Set X) ∧

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelPGLGen
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -14,7 +15,7 @@ variable {F : Type} [Field F]
 theorem isSquare_or_neg [Finite F] (h2 : (2 : F) ≠ 0) (h4 : Nat.card F % 4 = 3) (x : Fˣ) :
     IsSquare x ∨ IsSquare (-x) := by
   have : Fintype F := Fintype.ofFinite F
-  have hr : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  have hr : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   have hcard : Fintype.card F = Nat.card F := Nat.card_eq_fintype_card.symm
   obtain ⟨k, hk⟩ : ∃ k, Fintype.card F = 4 * k + 3 := ⟨Nat.card F / 4, by omega⟩
   have hn : Fintype.card F / 2 = 2 * k + 1 := by omega

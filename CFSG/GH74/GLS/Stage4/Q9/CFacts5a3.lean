@@ -2,16 +2,14 @@ module
 
 public import CFSG.GH74.GLS.Stage4.Q9.CFacts5a2
 public import CFSG.GH74.GLS.Stage4.Q9.Key5
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Q9
 
 open Subgroup
-
-theorem orderOf_conj_eq_of_conj {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g
-    (show SemiconjBy g x (g * x * g⁻¹) by simp [SemiconjBy, mul_assoc])).symm
 
 namespace Q9Setting
 
@@ -24,7 +22,7 @@ theorem z_ne_t : z ≠ S.t := by
   intro h
   apply S.t_notin
   rw [← h]
-  exact mem_sup_left S.z_mem₁
+  exact Subgroup.mem_sup_left S.z_mem₁
 
 theorem z_comm_t : z * S.t = S.t * z := by
   have := mem_centralizer_singleton_iff.mp S.t_mem
@@ -54,7 +52,7 @@ theorem hK5₁
   intro x hx hx5
   obtain ⟨k, hk, hxk⟩ := S.conj_x5_into_Hs x hx hx5
   have hx'K : k * x * k⁻¹ ∈ K₁ := mul_mem (mul_mem hk hx) (inv_mem hk)
-  have hx'5 : orderOf (k * x * k⁻¹) = 5 := by rw [orderOf_conj_eq_of_conj, hx5]
+  have hx'5 : orderOf (k * x * k⁻¹) = 5 := by rw [Monster.GMS.orderOf_conj_aux, hx5]
   have h := S.key5_Hs (k * x * k⁻¹) ⟨hx'K, hxk⟩ hx'5
   intro g hg
   have hgx := mem_centralizer_singleton_iff.mp hg

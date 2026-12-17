@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.A8CentPerm2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.A8CentPerm4
 public import CFSG.Holt.PermFactsInvolutions
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -47,31 +49,21 @@ private lemma reduce {s t : Perm (Fin 8)} (_ht2 : t ^ 2 = 1) (g : Perm (Fin 8))
       _ = g⁻¹ * t * g := by rw [h]
       _ = s := hs_eq.symm
 
-private lemma two_two_sq : (swap 0 1 * swap 2 3 : Perm (Fin 8)) ^ 2 = 1 := by decide
-
-private lemma two_two_card : (swap 0 1 * swap 2 3 : Perm (Fin 8)).support.card = 4 := by decide
-
-private lemma four_sq :
-    (swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7 : Perm (Fin 8)) ^ 2 = 1 := by decide
-
-private lemma four_card :
-    (swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7 : Perm (Fin 8)).support.card = 8 := by decide
-
 theorem perm_cent_alt_eight {s σ : Perm (Fin 8)} (hs : s ∈ alternatingGroup (Fin 8))
     (hs2 : s ^ 2 = 1) (hs1 : s ≠ 1)
     (hσ : ∀ g ∈ alternatingGroup (Fin 8), g * s = s * g → σ * g = g * σ) :
     σ = 1 ∨ σ = s := by
   have hsign : s.sign = 1 := Perm.mem_alternatingGroup.mp hs
-  have h4 : 4 ∣ s.support.card :=
+  have h4 : 4 ∣ s.supportFinset.card :=
     (CFSG.Holt.sign_eq_one_iff_four_dvd_card_support (Ψ := Fin 8) hs2).mp hsign
-  have hpos : 0 < s.support.card := by
+  have hpos : 0 < s.supportFinset.card := by
     rw [Finset.card_pos]
-    exact Finset.nonempty_iff_ne_empty.mpr fun h =>
-      hs1 (Equiv.Perm.support_eq_empty_iff.mp h)
-  have hle : s.support.card ≤ 8 := by
-    simpa using Finset.card_le_univ s.support
+    exact Finset.ne_empty_iff_nonempty.mp fun h =>
+      hs1 (Equiv.Perm.supportFinset_eq_empty_iff.mp h)
+  have hle : s.supportFinset.card ≤ 8 := by
+    simpa using Finset.card_le_univ s.supportFinset
   obtain ⟨k, hk⟩ := h4
-  have hcard : s.support.card = 4 ∨ s.support.card = 8 := by omega
+  have hcard : s.supportFinset.card = 4 ∨ s.supportFinset.card = 8 := by omega
   rcases hcard with hc | hc
   · obtain ⟨g, hg, hconj⟩ :=
       CFSG.Holt.exists_mem_alternatingGroup_conj_eq_of_card_support_eq (Ψ := Fin 8)

@@ -88,7 +88,7 @@ theorem tblEq_eq {X Y : Nat} (hX : Cn X) (hY : Cn Y) :
 
 theorem ap_eq {X i : Nat} (hX : Cn X) (hi : i < 1408) :
     ap (tabT (unpack 1408 11 X)) i = pt X i := by
-  rw [ap_tabT _ (unpack_lt hX), CFSG.KC.Misc.PairCount.unpack_get hi]
+  rw [ap_tabT _ (unpack_lt hX), SporSch.unpack_getT hi]
   rfl
 
 theorem halves_eq {X : Nat} (hX : Cn X) (h : halvesK X = true) :

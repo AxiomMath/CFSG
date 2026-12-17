@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S105S
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Da
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11S1111V4
+public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L114A
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic_3
 
 public section
 
@@ -128,7 +129,7 @@ theorem sec11_strClosed_of_card_four [Finite G] (hp : Asc82Pre11) (h111N : Asc82
   have hVle : zpowers t ⊔ zpowers z ≤ Subgroup.closure (secTheta t z R) :=
     sup_le (Subgroup.zpowers_le.mpr htD) (Subgroup.zpowers_le.mpr hzD)
   have hVcard : Nat.card ↥(zpowers t ⊔ zpowers z) = 4 :=
-    sec11_V4_card ht2 hz2 htz ht1 hz1 hne
+    sec11L114_pair_card ht2 hz2 htz ht1 hz1 hne
   have hVeq : zpowers t ⊔ zpowers z = Subgroup.closure (secTheta t z R) :=
     Subgroup.eq_of_le_of_card_ge hVle (le_of_eq (hcard.trans hVcard.symm))
   have hsup : R ⊔ zpowers z = R :=
@@ -139,7 +140,7 @@ theorem sec11_strClosed_of_card_four [Finite G] (hp : Asc82Pre11) (h111N : Asc82
   have hTh : h⁻¹ * t * h ∈ secTheta t z R := ⟨hmemR, h, hhH, rfl⟩
   have hmemD : h⁻¹ * t * h ∈ Subgroup.closure (secTheta t z R) := Subgroup.subset_closure hTh
   rw [← hVeq] at hmemD
-  rcases (sec11_V4_mem ht2 hz2 htz).mp hmemD with h1 | ht | hz | htz'
+  rcases (sec11L114_pair_mem ht2 hz2 htz).mp hmemD with h1 | ht | hz | htz'
   · exfalso
     have ht_eq1 : t = 1 := by
       calc t = h * (h⁻¹ * t * h) * h⁻¹ := by group

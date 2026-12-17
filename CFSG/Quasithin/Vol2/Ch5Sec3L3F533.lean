@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec3Facts533
 public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcCoords
 public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcLoc
 import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -13,21 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin
   CFSG.Quasithin.SL2Semilinear CFSG.LieType.BorelTits
 
 open scoped commutatorElement
-
-theorem ringHom_comm_of_finite {F : Type} [Field F] [Finite F] [CharP F 2] (σ τ : F →+* F)
-    (x : F) : σ (τ x) = τ (σ x) := by
-  let _inst : Algebra (ZMod 2) F := ZMod.algebra F 2
-  have hfix : ∀ (ρ : F →+* F) (r : ZMod 2),
-      ρ (algebraMap (ZMod 2) F r) = algebraMap (ZMod 2) F r := by
-    intro ρ r
-    have h01 : ∀ k : ZMod 2, k = 0 ∨ k = 1 := by decide
-    rcases h01 r with rfl | rfl <;> simp
-  let toGal : (F →+* F) → (F ≃ₐ[ZMod 2] F) := fun ρ =>
-    AlgEquiv.ofBijective { ρ with commutes' := hfix ρ }
-      ⟨ρ.injective, Finite.surjective_of_injective ρ.injective⟩
-  have hc : toGal σ * toGal τ = toGal τ * toGal σ :=
-    (IsCyclic.isMulCommutative (α := F ≃ₐ[ZMod 2] F)).is_comm.comm _ _
-  exact congrArg (fun φ : F ≃ₐ[ZMod 2] F => φ x) hc
 
 section Sub
 
@@ -152,7 +138,7 @@ theorem V1Coords.comm_mem_linSub [Finite F] [CharP F 2] (C : V1Coords G₁ B₁ 
   · show τg (τh (τg.symm (τh.symm (c • p)))) = c • τg (τh (τg.symm (τh.symm p)))
     obtain ⟨c₁, rfl⟩ := Finite.surjective_of_injective σh.injective c
     obtain ⟨c₂, rfl⟩ := Finite.surjective_of_injective σg.injective c₁
-    rw [hsinv hσh, hsinv hσg, hσh, hσg, ringHom_comm_of_finite σg σh]
+    rw [hsinv hσh, hsinv hσg, hσh, hσg, ringHom_comm σg σh]
 
 theorem V1Coords.comm_mem_uniSub (C : V1Coords G₁ B₁ L V₁ V₂ Z F) {X : Subgroup G}
     (hZ : ∀ g ∈ X, ∀ τ : F × F ≃+ F × F, (∀ p, C.ι (τ p) = g * C.ι p * g⁻¹) → (τ (0, 1)).1 = 0)
@@ -508,7 +494,7 @@ theorem isSolvable_M12 (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
     have hgN : g ∈ Subgroup.normalizer (sec53S T L : Set G) := by rw [hN]; exact hg
     have h1 : C.ι (τ (0, 1)) ∈ sec53ZS T L := by
       rw [hτ]
-      exact conj_mem_centerOf hgN ((C.center _).mpr ⟨1, rfl⟩)
+      exact F112R.St84.u4q_conj_mem_centerOf hgN ((C.center _).mpr ⟨1, rfl⟩)
     obtain ⟨c, hc⟩ := (C.center _).mp h1
     rw [C.inj hc]
   have hD1 : derivedSeriesOf X 1 ≤ C.linSub X := by
@@ -599,7 +585,7 @@ theorem pCoreOf_M12 (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
     normalizer_le_normalizer_pCoreOf 2 L (hXL g hg)
   have hTX : T ≤ X := by
     rw [← hN]
-    exact le_normalizer_sec53S hyp
+    exact Sec53F.T_le_normalizer_S hyp
   apply le_antisymm
   · intro x hx
     have hxT : x ∈ T :=
@@ -610,7 +596,7 @@ theorem pCoreOf_M12 (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
       have hxN : x ∈ Subgroup.normalizer (sec53S T L : Set G) := by rw [hN]; exact hxX
       have h1 : C.ι (τ (0, 1)) ∈ sec53ZS T L := by
         rw [hτ]
-        exact conj_mem_centerOf hxN ((C.center _).mpr ⟨1, rfl⟩)
+        exact F112R.St84.u4q_conj_mem_centerOf hxN ((C.center _).mpr ⟨1, rfl⟩)
       obtain ⟨c, hc⟩ := (C.center _).mp h1
       rw [C.inj hc]
     have hPX : ∀ g ∈ X, ∀ y ∈ pCoreOf 2 X, g * y * g⁻¹ ∈ pCoreOf 2 X := fun g hg y hy =>
@@ -680,7 +666,7 @@ theorem centerOf_K_eq_bot (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
   obtain ⟨F, _, _, _, -, -, C, -, -, -⟩ := exists_sCoords h527 hyp hty hf
   have hsup := sup_sec53 h527 hyp hty hf
   have hV₁K : pCoreOf 2 L ≤ oTwoUpper H :=
-    (le_sup_left.trans hsup.le).trans (sec53S_le_K h527 hyp)
+    (le_sup_left.trans hsup.le).trans (Sec53F.sec53S_le_K h527 hyp)
   obtain ⟨hzK, hzc⟩ := Subgroup.mem_inf.mp hz
   have hzC : z ∈ Subgroup.centralizer (pCoreOf 2 (oTwoUpper H) : Set G) :=
     Subgroup.centralizer_le

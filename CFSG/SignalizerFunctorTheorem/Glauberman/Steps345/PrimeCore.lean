@@ -11,9 +11,6 @@ namespace CFSG.SignalizerFunctorTheorem.Glauberman
 
 variable {G : Type*} [Group G]
 
-theorem primeCoreIn_le (π : Set ℕ) (U : Subgroup G) : primeCoreIn π U ≤ U :=
-  Subgroup.map_subtype_le _
-
 theorem le_normalizer_primeCoreIn [Finite G] (π : Set ℕ) (U : Subgroup G) :
     U ≤ Subgroup.normalizer (primeCoreIn π U : Set G) := by
   rw [Subgroup.le_normalizer_iff]
@@ -49,12 +46,6 @@ theorem primeCoreIn_conj [Finite G] (π : Set ℕ) (U : Subgroup G) (g : G) :
     rfl
   rw [primeCoreIn, primeCoreIn, ← h, Subgroup.map_map, hcomp, conjugateSubgroup, Subgroup.map_map]
 
-theorem le_normalizer_primeCoreIn_of_le [Finite G] (π : Set ℕ) {B U : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (U : Set G)) :
-    B ≤ Subgroup.normalizer (primeCoreIn π U : Set G) := by
-  have : (primeSetCore (GroupType := U) π).Characteristic := prime_set_core_characteristic π
-  exact characteristic_subgroup_map_normalized B U h (primeSetCore (GroupType := U) π)
-
 theorem disjoint_primeCoreIn [Finite G] {q : ℕ} (hq : q.Prime) (U : Subgroup G)
     {P : Subgroup G} (hP : IsPGroup q P) : Disjoint (primeCoreIn ({q}ᶜ : Set ℕ) U) P := by
   obtain ⟨n, hn⟩ := isPGroup_iff_card_dvd_pow.mp hP
@@ -74,7 +65,7 @@ theorem primeCoreIn_le_centralizer [Finite G] {q : ℕ} (hq : q.Prime) {U J : Su
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  have hxU : x ∈ U := primeCoreIn_le _ U hx
+  have hxU : x ∈ U := Steps678.primeCoreIn_le _ U hx
   have hyU : y ∈ U := hJU hy
   have h1 : y * x * y⁻¹ * x⁻¹ ∈ primeCoreIn ({q}ᶜ : Set ℕ) U :=
     Subgroup.mul_mem _ (Subgroup.le_normalizer_iff.mp (le_normalizer_primeCoreIn _ U) y hyU x hx)
@@ -88,19 +79,6 @@ theorem primeCoreIn_le_centralizer [Finite G] {q : ℕ} (hq : q.Prime) {U J : Su
   have h3 := Subgroup.disjoint_def.mp (disjoint_primeCoreIn hq U hJ) h1 h2
   calc y * x = (y * x * y⁻¹ * x⁻¹) * (x * y) := by group
     _ = x * y := by rw [h3, one_mul]
-
-theorem le_normalizer_centralizer_of_le_normalizer {B X : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (X : Set G)) :
-    B ≤ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff] at h ⊢
-  intro b hb c hc
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro x hx
-  have hx' : b⁻¹ * x * b ∈ X := by simpa using h b⁻¹ (B.inv_mem hb) x hx
-  have hxc := hc _ hx'
-  calc x * (b * c * b⁻¹) = b * ((b⁻¹ * x * b) * c) * b⁻¹ := by group
-    _ = b * (c * (b⁻¹ * x * b)) * b⁻¹ := by rw [hxc]
-    _ = (b * c * b⁻¹) * x := by group
 
 theorem le_normalizer_conj_of_mem_centralizer {B X : Subgroup G} {c : G}
     (hc : c ∈ Subgroup.centralizer (B : Set G)) (h : B ≤ Subgroup.normalizer (X : Set G)) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38Desc
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutU3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,9 +21,9 @@ theorem suConj_eq_one_iff (A : GU) :
   rw [← psuConj_eq_one_iff]
   constructor
   · intro hA
-    rw [← suDescend_suConj hU hq2, hA, map_one]
+    rw [← suDescend_suConj hU two_lt_eight, hA, map_one]
   · intro hA
-    apply eq_of_suDescend_eq hU hq2
+    apply eq_of_suDescend_eq hU two_lt_eight
     rw [suDescend_suConj, hA, map_one]
 
 theorem card_le_nine_of_range {G : Type*} [Group G] (Φ : GU →* MulAut G)

@@ -31,27 +31,4 @@ theorem model_checks :
     -, -, -, -, -, -, h⟩ := Certificates.certificate15121
   exact h
 
-theorem perms_check : mcPermsOK = true := model_checks.1
-
-theorem members_check : mcMembersOK = true := model_checks.2.1
-
-theorem comm_check : mcCommOK = true := model_checks.2.2.1
-
-theorem letters_check : mcLettersOK = true :=
-  model_checks.2.2.2.1
-
-theorem rels_check : mcRelsOK = true := model_checks.2.2.2.2.1
-
-theorem cells_check : mcCellsOK = true :=
-  model_checks.2.2.2.2.2.1
-
-theorem bound0_check : mcBoundOK 0 = true :=
-  model_checks.2.2.2.2.2.2.1
-
-theorem bound2_check : mcBoundOK 2 = true :=
-  model_checks.2.2.2.2.2.2.2.1
-
-theorem remark_check : mcRemarkOK = true :=
-  model_checks.2.2.2.2.2.2.2.2
-
 end CFSG.Sporadic.SuzRecog.MixedCell

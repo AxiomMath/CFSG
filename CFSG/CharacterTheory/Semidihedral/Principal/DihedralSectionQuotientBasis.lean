@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCharacterFamily
 public import CFSG.CharacterTheory.Semidihedral.Principal.SectionInductionIsometry
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,7 +46,7 @@ theorem dihedral_reflection_not_mem_zpowers [Finite S] (hcard : Nat.card S = 2 *
 
 theorem dihedral_reflection_mul_self (hs : s * s = 1) (hrel : s * r * s = r⁻¹) (j : ℕ) :
     (s * r ^ j) * (s * r ^ j) = 1 := by
-  have h := conj_pow_of_dihedral hs hrel j
+  have h := dihedral_t_pow hs hrel j
   calc (s * r ^ j) * (s * r ^ j) = (s * r ^ j * s) * r ^ j := by group
     _ = 1 := by rw [h, inv_mul_cancel]
 
@@ -139,14 +141,6 @@ theorem blocksInnerProduct_comp_surjective {C S : Type} [Group C] [Group S] [Fin
   field_simp
 
 
-theorem eq_one_of_mul_self_of_odd_card {C : Type*} [Group C] [Finite C] {R : Subgroup C}
-    (hR : Odd (Nat.card R)) {v : C} (hv : v ∈ R) (hvv : v * v = 1) : v = 1 := by
-  by_contra hne
-  have horder : orderOf v = 2 := orderOf_eq_prime (by rw [sq]; exact hvv) hne
-  have hdvd := orderOf_dvd_natCard (⟨v, hv⟩ : R)
-  rw [Subgroup.orderOf_mk, horder] at hdvd
-  exact (Nat.not_even_iff_odd.mpr hR) (even_iff_two_dvd.mpr hdvd)
-
 section SectionQuotient
 
 variable {C S : Type*} [Group C] [Finite C] [Group S] [Finite S]
@@ -232,7 +226,7 @@ theorem mem_centralInvolutionSection_iff_retraction (hn : 2 ≤ n) (hM : M = 2 ^
       have hwR : w ∈ R := by
         rw [← hker, MonoidHom.mem_ker]
         exact hz
-      have hw1 : w = 1 := eq_one_of_mul_self_of_odd_card hRodd hwR hww
+      have hw1 : w = 1 := eq_one_of_mul_self hRodd hwR hww
       exact pow_ne_one_of_lt_orderOf (by omega) (by omega) hw1
     · have hcomm : Commute w (ι (r ^ (M / 2))) := Subgroup.mem_center_iff.mp ht w
       have hvR : w * (ι (r ^ (M / 2)))⁻¹ ∈ R := by
@@ -245,7 +239,7 @@ theorem mem_centralInvolutionSection_iff_retraction (hn : 2 ≤ n) (hM : M = 2 ^
               rw [← hcomm.inv_right.eq]
           _ = (w * w) * (ι (r ^ (M / 2)) * ι (r ^ (M / 2)))⁻¹ := by group
           _ = 1 := by rw [hww, htt', inv_one, one_mul]
-      have hv1 := eq_one_of_mul_self_of_odd_card hRodd hvR hvv
+      have hv1 := eq_one_of_mul_self hRodd hvR hvv
       exact mul_inv_eq_one.mp hv1
 
 end SectionQuotient
@@ -253,24 +247,6 @@ end SectionQuotient
 section InnerProduct
 
 variable {G : Type} [Group G] [Fintype G]
-
-theorem blocksInnerProduct_left_add (f g h : G → ℂ) :
-    BlocksInnerProduct (f + g) h = BlocksInnerProduct f h + BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_add, ← Finset.sum_add_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Pi.add_apply, add_mul]
-
-theorem blocksInnerProduct_left_sub (f g h : G → ℂ) :
-    BlocksInnerProduct (f - g) h = BlocksInnerProduct f h - BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Pi.sub_apply, sub_mul]
 
 theorem blocksInnerProduct_left_sum_smul {ι : Type*} [Fintype ι] (c : ι → ℂ) (f : ι → G → ℂ)
     (h : G → ℂ) :
@@ -283,13 +259,6 @@ theorem blocksInnerProduct_left_sum_smul {ι : Type*} [Fintype ι] (c : ι → �
   apply Finset.sum_congr rfl
   intro x _
   ring
-
-omit [Fintype G] in
-theorem blocksIrr_isClassFunction {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
-    BlocksIsClassFunction χ := by
-  obtain ⟨V, _, _, _, ρ, _, rfl⟩ := hχ
-  intro g h
-  exact Representation.char_conj ρ g h
 
 end InnerProduct
 
@@ -361,34 +330,34 @@ theorem dihedralSectionFamily_basis (hn : 2 ≤ n) (hM : M = 2 ^ (n - 1))
   have hφφ : ∀ i j : Fin 4, BlocksInnerProduct (dihedralLinearCharacter r s M i)
       (dihedralLinearCharacter r s M j) = if i = j then 1 else 0 := by
     intro i j
-    rw [blocksInnerProduct_of_mem_blocksIrr (hφirr i) (hφirr j)]
+    rw [SmallDefect.blocksInnerProduct_irr (hφirr i) (hφirr j)]
     exact if_congr hφinj.eq_iff rfl rfl
   have hγφ : ∀ k ∈ dihedralIndexSet M, ∀ i : Fin 4, BlocksInnerProduct
       (dihedralRotationCharacter r s M k) (dihedralLinearCharacter r s M i) = 0 := by
     intro k hk i
-    rw [blocksInnerProduct_of_mem_blocksIrr (hγirr k hk) (hφirr i)]
+    rw [SmallDefect.blocksInnerProduct_irr (hγirr k hk) (hφirr i)]
     exact ite_eq_right_iff.mpr fun h => absurd h.symm (hφγ i k hk)
   have hφγ' : ∀ k ∈ dihedralIndexSet M, ∀ i : Fin 4, BlocksInnerProduct
       (dihedralLinearCharacter r s M i) (dihedralRotationCharacter r s M k) = 0 := by
     intro k hk i
-    rw [blocksInnerProduct_of_mem_blocksIrr (hφirr i) (hγirr k hk)]
+    rw [SmallDefect.blocksInnerProduct_irr (hφirr i) (hγirr k hk)]
     exact ite_eq_right_iff.mpr fun h => absurd h (hφγ i k hk)
   have hγγ : ∀ k ∈ dihedralIndexSet M, ∀ l ∈ dihedralIndexSet M, BlocksInnerProduct
       (dihedralRotationCharacter r s M k) (dihedralRotationCharacter r s M l) =
         if k = l then 1 else 0 := by
     intro k hk l hl
-    rw [blocksInnerProduct_of_mem_blocksIrr (hγirr k hk) (hγirr l hl)]
+    rw [SmallDefect.blocksInnerProduct_irr (hγirr k hk) (hγirr l hl)]
     exact if_congr ⟨fun h => hγinj hk hl h, fun h => h ▸ rfl⟩ rfl rfl
   have hθclass : BlocksIsClassFunction (dihedralTheta r s M) := by
     intro g k
     simp only [dihedralTheta, Pi.add_apply, Pi.sub_apply]
-    rw [blocksIrr_isClassFunction (hφirr 0) g k, blocksIrr_isClassFunction (hφirr 1) g k,
-      blocksIrr_isClassFunction (hφirr 2) g k, blocksIrr_isClassFunction (hφirr 3) g k]
+    rw [Wreathed.blocksIrr_classFunction (hφirr 0) g k, Wreathed.blocksIrr_classFunction (hφirr 1) g k,
+      Wreathed.blocksIrr_classFunction (hφirr 2) g k, Wreathed.blocksIrr_classFunction (hφirr 3) g k]
   have hηclass : ∀ k ∈ dihedralIndexSet M, BlocksIsClassFunction (dihedralEta r s M k) := by
     intro k hk g h
     simp only [dihedralEta, Pi.add_apply, Pi.sub_apply]
-    rw [blocksIrr_isClassFunction (hφirr 0) g h, blocksIrr_isClassFunction (hφirr 1) g h,
-      blocksIrr_isClassFunction (hγirr k hk) g h]
+    rw [Wreathed.blocksIrr_classFunction (hφirr 0) g h, Wreathed.blocksIrr_classFunction (hφirr 1) g h,
+      Wreathed.blocksIrr_classFunction (hγirr k hk) g h]
   have hvanish : ∀ F : S → ℂ, F 1 = 0 → (∀ j : ℤ, F (s * r ^ j) = 0) →
       ∀ x, x ∉ centralInvolutionSection (ι (r ^ (M / 2))) → (F ∘ π) x = 0 := by
     intro F hF1 hFrefl x hx
@@ -435,8 +404,8 @@ theorem dihedralSectionFamily_basis (hn : 2 ≤ n) (hM : M = 2 ^ (n - 1))
     have hnone : g none = 0 := by
       have h := htest (dihedralLinearCharacter r s M 2)
       rw [Fintype.sum_option] at h
-      simp only [Option.elim, dihedralTheta, dihedralEta, blocksInnerProduct_left_add,
-        blocksInnerProduct_left_sub, hφφ] at h
+      simp only [Option.elim, dihedralTheta, dihedralEta, GL2OddKernel.ip_add_left,
+        GL2OddKernel.ip_sub_left, hφφ] at h
       rw [Finset.sum_eq_zero fun k _ => by rw [hγφ k k.2 2]; norm_num] at h
       norm_num at h
       exact h
@@ -450,8 +419,8 @@ theorem dihedralSectionFamily_basis (hn : 2 ≤ n) (hM : M = 2 ^ (n - 1))
           (Option.elim (some k) (dihedralTheta r s M) fun k => dihedralEta r s M ↑k)
           (dihedralRotationCharacter r s M l) = if k = l then -g (some k) else 0 := by
         intro k
-        simp only [Option.elim, dihedralEta, blocksInnerProduct_left_add,
-          blocksInnerProduct_left_sub, hφγ' l l.2, hγγ k k.2 l l.2]
+        simp only [Option.elim, dihedralEta, GL2OddKernel.ip_add_left,
+          GL2OddKernel.ip_sub_left, hφγ' l l.2, hγγ k k.2 l l.2]
         by_cases hkl : k = l
         · simp [hkl]
         · have hkl' : (k : ℤ) ≠ l := fun h => hkl (Subtype.ext h)
@@ -496,7 +465,7 @@ theorem dihedralSectionFamily_basis (hn : 2 ≤ n) (hM : M = 2 ^ (n - 1))
           rw [← map_inv, ← map_mul, ← map_mul]
           congr 1
           have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hss
-          rw [hsinv, conj_pow_of_dihedral hss hrel a, inv_eq_iff_mul_eq_one, ← pow_add,
+          rw [hsinv, dihedral_t_pow hss hrel a, inv_eq_iff_mul_eq_one, ← pow_add,
             show a + (M - a) = M by omega, hrM]
         rw [← hc (ι (r ^ a)) (ι s), hconj]
         exact hzero (M - a) (by omega) (by omega)

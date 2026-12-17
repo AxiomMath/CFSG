@@ -12,18 +12,6 @@ open Matrix CFSG.Open CFSG.LieType.Universal.Unitary
 
 variable {L : Type} [Field L] {n : ℕ} {σ : L ≃+* L}
 
-private theorem le_pRank_of_pi_zpowers {G : Type*} [Group G] [Finite G] {M : Type*}
-    [CommGroup M] {p : ℕ} [Fact p.Prime] {t : M} (ht : orderOf t = p) {k : ℕ} {H : Subgroup G}
-    (f : (Fin k → Subgroup.zpowers t) →* G) (hf : Function.Injective f) (hH : f.range ≤ H) :
-    k ≤ pRank p H := by
-  refine CFSG.SectionRank.le_pRank_of_injective (Fact.out : p.Prime).one_lt
-    (fun a b => mul_comm a b) (fun a => ?_) ?_ f hf hH
-  · funext i
-    have h := pow_card_eq_one' (G := Subgroup.zpowers t) (x := a i)
-    rwa [Nat.card_zpowers, ht] at h
-  · rw [Nat.card_pi]
-    simp [Nat.card_zpowers, ht]
-
 private def conjInv (σ : L ≃+* L) : Lˣ →* Lˣ :=
   invMonoidHom.comp (Units.map (σ : L →* L))
 
@@ -214,7 +202,7 @@ theorem two_le_pRank_centralizer_range_of_dvd_card_sub_one [Finite L] (hσ : ∀
     (hp : p ∣ Nat.card L - 1) :
     2 ≤ pRank p (Subgroup.centralizer ((c₀ ζ hn).range : Set (SU σ n))) := by
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Lˣ) p (by rwa [Nat.card_units])
-  refine le_pRank_of_pi_zpowers ht (rankTwoHom hσ hn t) ?_ ?_
+  refine SLnThreeLocal.le_pRank_of_pi_zpowers ht (rankTwoHom hσ hn t) ?_ ?_
   · intro a b h
     have h1 := congrArg (fun g : SU σ n => (g : GL (Fin n) L)) h
     have h2 := diagGL_injective h1
@@ -232,7 +220,7 @@ theorem three_le_pRank_centralizer_range_of_dvd_card_sub_one [Finite L]
     [Fact p.Prime] (hp : p ∣ Nat.card L - 1) :
     3 ≤ pRank p (Subgroup.centralizer ((c₀ ζ hn).range : Set (SU σ n))) := by
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Lˣ) p (by rwa [Nat.card_units])
-  refine le_pRank_of_pi_zpowers ht
+  refine SLnThreeLocal.le_pRank_of_pi_zpowers ht
     ((torusSU hσ hn h7).comp (MonoidHom.compLeft (Subgroup.zpowers t).subtype (Fin 3)))
     ((torusSU_injective hσ hn h7).comp fun a b h => funext fun i =>
       Subtype.ext (congrFun h i)) ?_

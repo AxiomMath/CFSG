@@ -49,29 +49,6 @@ theorem rootSL2_mem_rootSpan_of_mem_rationalRoots
       (le_iSup₂_of_le (-γ) (neg_mem_rationalRoots S i hγ) le_rfl)
   exact hle (MonoidHom.mem_range.2 ⟨A, rfl⟩)
 
-private theorem perm_eq_one_of_cartan_F4 (π : Equiv.Perm (Fin Tag.F4.rank))
-    (h : ∀ i j, Tag.F4.cartan (π i) (π j) = Tag.F4.cartan i j) : π = 1 := by
-  have key : ∀ π : Equiv.Perm (Fin Tag.F4.rank),
-      (∀ i j, tagCartanEntry .F4 (π i) (π j) = tagCartanEntry .F4 i j) → π = 1 := by
-    decide +kernel
-  exact key π h
-
-private theorem iform_self_eq_two_E6
-    {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  have : Tag.E6.symmetrizer j j = 1 := by simp [Tag.symmetrizer]
-  omega
-
-private theorem not_isRoot_add_of_orthogonal_E6
-    {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) (hβ : IsRoot Tag.E6 β)
-    (h0 : iform α β = 0) : ¬ IsRoot Tag.E6 (α + β) := by
-  intro h
-  have h1 := iform_self_eq_two_E6 h
-  have h2 : iform β α = 0 := by rw [iform_comm, h0]
-  rw [iform_add_left, iform_add_right, iform_add_right, h0, h2, iform_self_eq_two_E6 hα,
-    iform_self_eq_two_E6 hβ] at h1
-  omega
-
 private theorem rho_orthogonal_E6_sigma
     {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup Tag.E6 L p₀) {ε : ℤ}
     (hε : ε = 1 ∨ ε = -1)
@@ -97,7 +74,7 @@ private theorem rho_orthogonal_E6_sigma
   refine ⟨hρρ, h0', not_isRoot_add_of_orthogonal_E6 hα hrρα h0', ?_⟩
   rw [sub_eq_add_neg]
   exact not_isRoot_add_of_orthogonal_E6 hα (IsRoot.neg hrρα)
-    (by rw [iform_neg_right, h0', neg_zero])
+    (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0', neg_zero])
 
 theorem rho_orthogonal_of_latPerm_ne
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
@@ -118,16 +95,6 @@ theorem rho_orthogonal_of_latPerm_ne
   · rw [perm_eq_one_of_cartan_E8 π hπ] at hπα
     exact absurd rfl hπα
 
-private theorem corootPair_neg_of_isRoot
-    {τ : Tag} {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) (v : Fin τ.rank → ℤ) :
-    corootPair (-δ) v = -corootPair δ v := by
-  have h1 := corootPair_mul hδ v
-  have h2 := corootPair_mul (IsRoot.neg hδ) v
-  have hnn : iform (-δ) (-δ) = iform δ δ := by rw [iform_neg_left, iform_neg_right, neg_neg]
-  apply mul_right_cancel₀ (iform_self_pos_of_isRoot hδ).ne'
-  rw [neg_mul, h1, ← hnn, h2, iform_neg_left]
-  ring
-
 theorem langCorootPairFactor_of_orthogonal
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ f p : ℕ} (S : LangSetup τ L p₀)
     (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hq : S.D.q = 2 ^ f) (hAlg : S.IsAlgebraic)
@@ -139,7 +106,7 @@ theorem langCorootPairFactor_of_orthogonal
       ξ ^ corootPair (S.ρ α) (Pi.single j 1)) ∈ S.D.torus) :
     rootDiagUnit τ (fun j => ζ ^ corootPair α (Pi.single j 1) *
       ξ ^ corootPair (S.ρ α) (Pi.single j 1)) ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i := by
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S hq
+  have : CharP L 2 := orbitTwo_charP_two S hq
   have hr : IsRoot τ α := isRoot_of_mem_rationalRoots S i hα
   have hrβ : IsRoot τ (S.ρ α) := (S.frob.isRoot_iff α).2 hr
   have hβ : S.ρ α ∈ rationalRoots S.ρ (rootCharHom a) i := by
@@ -255,7 +222,7 @@ theorem langCorootPairFactor
         ξ⁻¹ ^ corootPair (S.ρ α) (Pi.single j 1)) = fun j => ζ ^ corootPair α (Pi.single j 1) *
           ξ ^ corootPair (latPerm π α) (Pi.single j 1) := by
       funext j
-      rw [hρα, corootPair_neg_of_isRoot hπroot, zpow_neg, inv_zpow, inv_inv]
+      rw [hρα, LayerCycCoroot.corootPair_neg_root hπroot, zpow_neg, inv_zpow, inv_inv]
     have hξ' : ξ⁻¹ ^ p = 1 := by rw [inv_pow, hξ, inv_one]
     rw [← hconv] at hT ⊢
     exact langCorootPairFactor_of_orthogonal S hτ hq hAlg hp hp2 i hα hρρ h0 hsum hdiff hζ hξ' hT

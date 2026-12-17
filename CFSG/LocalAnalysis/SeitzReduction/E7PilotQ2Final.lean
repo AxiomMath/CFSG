@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2OverlapMain
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2Main
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,8 +33,8 @@ theorem false_of_E7_two_of_fieldRow_subgroup (hw : E7Work L K t 1) (e : L ≃* a
     (e₀ : G₀ ≃* adjointGroup .E7 K₂) (hLG : L ≤ G₀)
     (hCN : centralizer (L : Set G) ≤ normalizer (G₀ : Set G)) : False := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have : Finite K₂ := F4Pilot.finite_of_natCard_eq_two_pow hK₂
-  have : CharP K₂ 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hK₂
+  have : Finite K₂ := finite_of_card_eq_two_pow hK₂
+  have : CharP K₂ 2 := charTwo_of_natCard_eq_two_pow hK₂
   have hKt := hw.inf_eq e
   have hNL : normalizer (L : Set G) ≤ normalizer (G₀ : Set G) := by
     intro n hn

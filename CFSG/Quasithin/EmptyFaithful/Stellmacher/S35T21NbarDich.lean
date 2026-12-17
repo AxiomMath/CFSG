@@ -30,20 +30,14 @@ theorem arcFull_smul (g : ↥(H ⊔ M)) (δ l ρ : Geo H M) :
   rw [stab_smul, stab_smul, Qv_smul, Qv_smul, Qv_smul, ← conjSub_inf, ← conjSub_inf,
     ← conjSub_sup, conjSub_le_conjSub_iff']
 
-theorem arcN_le (hS : Sit H M S) {δ l ρ : Geo H M} (hρ : l ∈ nbrs ρ) :
-    (Qv δ ⊓ Qv l) ⊔ Qv ρ ≤ stab ρ ⊓ stab l := by
-  refine sup_le (le_inf ?_ ?_) (le_inf (pCoreOf_le 2 _) (Std.Qv_le_stab hS hρ))
-  · exact inf_le_right.trans (Std.Qv_le_stab hS (Std.mem_nbrs_symm.mp hρ))
-  · exact inf_le_right.trans (pCoreOf_le 2 _)
-
 theorem arcFull_iff_not_le (hS : Sit H M S) (hT : NbarThat H M) (hF : ThatFacts H M)
     {δ l ρ : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ) (hρ : l ∈ nbrs ρ) (hne : ρ ≠ δ) :
     ArcFull δ l ρ ↔ ¬ (Qv δ ⊓ Qv l) ⊔ Qv ρ ≤ That2 ρ l := by
   have hρ5 : vtype ρ = false :=
-    Std.vtype_nbr_S3 (Std.vtype_nbr_S5 hδ hl) (Std.mem_nbrs_symm.mp hρ)
+    Kleidman.F204.vtype_nbr_false (S34.cii_vtype_true hδ hl) (Std.mem_nbrs_symm.mp hρ)
   obtain ⟨-, hD, hidx⟩ := hF ρ l hρ5 hρ
   have h1 := hT δ l ρ hδ hl hρ hne
-  have h2 := arcN_le hS (δ := δ) hρ
+  have h2 := T1.arcN_le hS (δ := δ) hρ
   have hmul := Subgroup.relIndex_mul_relIndex (That2 ρ l) ((Qv δ ⊓ Qv l) ⊔ Qv ρ)
     (stab ρ ⊓ stab l) h1 h2
   rw [hidx] at hmul

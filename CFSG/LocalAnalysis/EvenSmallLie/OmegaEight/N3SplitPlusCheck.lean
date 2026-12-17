@@ -71,9 +71,6 @@ theorem s_check0 : PlusW.sChk0 wit = true :=
 theorem tau_check0 : PlusW.tauChk0 wit = true :=
   wit_spec.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem x0_check : x0Chk = true :=
-  wit_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem s2_check : PlusW.s2Chk wit = true :=
   wit_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
@@ -82,9 +79,6 @@ theorem s_check1 : PlusW.sChk1 wit = true :=
 
 theorem tau_check1 : PlusW.tauChk1 wit = true :=
   wit_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem z_check : zChk = true :=
-  wit_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem no_check : PlusW.noChk wit = true :=
   wit_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1

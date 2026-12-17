@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddTwisted
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
 public import CFSG.Walter.Ree.Model.Fusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -68,8 +69,8 @@ theorem oddReeInnerInput_holds :
   have hCmap : (Γ ⊓ Subgroup.centralizer {(t₀ : ModGL ReeTag.G2.tag K)}).map
       (MulAut.conj g).toMonoidHom = C := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
-      LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgΓ),
-      LocalAnalysis.ComponentInitial.map_centralizer_singleton, MulAut.conj_apply, hgt]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hgΓ),
+      map_centralizer_singleton_apply, MulAut.conj_apply, hgt]
     rfl
   have hfixmap : (fixedSubgroup (MulAut.conj t₀)).map Γ.subtype =
       Γ ⊓ Subgroup.centralizer {(t₀ : ModGL ReeTag.G2.tag K)} := by

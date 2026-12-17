@@ -143,7 +143,7 @@ omit [Finite G] in
 theorem IsComplementIn.card_mul {R F B : Subgroup G} (hB : IsComplementIn R F B) (hRF : R ≤ F)
     (hN : F ≤ Subgroup.normalizer (R : Set G)) :
     Nat.card F = Nat.card R * Nat.card B := by
-  have hc := card_sup_mul_card_inf (A := B) (B := R) (hB.1.trans hN)
+  have hc := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := B) (K := R) (hB.1.trans hN)
   rw [inf_comm, hB.2.1, Subgroup.card_bot, mul_one, sup_comm, hB.sup_eq hRF] at hc
   rw [hc, mul_comm]
 

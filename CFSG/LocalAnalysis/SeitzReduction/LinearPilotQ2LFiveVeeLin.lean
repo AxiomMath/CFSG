@@ -7,6 +7,9 @@ public import Mathlib.GroupTheory.Coset.Card
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
+import CFSG.Mathlib.Algebra.Group.Hom.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -90,18 +93,6 @@ section Endomorphisms
 
 variable {E : Type*} [AddCommGroup E]
 
-theorem card_ker_mul_card_range_addMonoidHom [Finite E] (f : E →+ E) :
-    Nat.card f.ker * Nat.card f.range = Nat.card E := by
-  rw [AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup f.ker, mul_comm,
-    Nat.card_congr (QuotientAddGroup.quotientKerEquivRange f).toEquiv]
-
-theorem addMonoidEnd_two_eq_zero (h2 : ∀ x : E, x + x = 0) : (2 : AddMonoid.End E) = 0 := by
-  ext x
-  rw [show (2 : AddMonoid.End E) = 1 + 1 from one_add_one_eq_two.symm]
-  exact h2 x
-
-theorem addMonoidEnd_mul_apply (f g : AddMonoid.End E) (x : E) : (f * g) x = f (g x) := rfl
-
 theorem addMonoidEnd_sub_one_apply (f : AddMonoid.End E) (x : E) : (f - 1) x = f x - x := rfl
 
 theorem apply_eq_of_injective_mul_sub_one {a b : AddMonoid.End E} (hab : a * b = b * a)
@@ -109,7 +100,7 @@ theorem apply_eq_of_injective_mul_sub_one {a b : AddMonoid.End E} (hab : a * b =
     (h2 : Function.Injective ⇑(a * b * b - 1 : AddMonoid.End E)) (x : E) : b ((a - 1) x) = (a - 1) x := by
   have key := congrArg (fun f : AddMonoid.End E => f x)
     (mul_sub_one_mul_mul_eq_zero_of_pow_three hab ha hb)
-  simp only [addMonoidEnd_mul_apply] at key
+  simp only [CFSG.heis_end_mul_apply] at key
   have k1 : (a * b * b - 1) ((b - 1) ((a - 1) x)) = 0 := h1 (by rw [key, map_zero]; rfl)
   have k2 : (b - 1) ((a - 1) x) = 0 := h2 (by rw [k1, map_zero])
   rw [addMonoidEnd_sub_one_apply] at k2
@@ -120,7 +111,7 @@ theorem mul_add_add_eq_zero_of_injective {h : AddMonoid.End E} (hh : h ^ 3 = 1)
   ext x
   have key : (h - 1) ((h * h + h + 1) x) = 0 := by
     have e : (h - 1) * (h * h + h + 1) = h ^ 3 - 1 := by noncomm_ring
-    rw [← addMonoidEnd_mul_apply, e, hh, sub_self]
+    rw [← heis_end_mul_apply, e, hh, sub_self]
     rfl
   exact hinj (by rw [key]; exact (map_zero _).symm)
 
@@ -129,7 +120,7 @@ theorem card_eq_card_fixed_mul_card_fixed_mul_card_fixed [Finite E] (h2 : ∀ x 
     Nat.card E = Nat.card {x : E // b x = x} * Nat.card {x : E // (z * b) x = x} *
       Nat.card {x : E // (z * z * b) x = x} := by
   obtain ⟨i1, i2, i3, i4, i5, i6, i7⟩ :=
-    idempotent_identities_of_sq_add_self_add_one hzb hz hb (addMonoidEnd_two_eq_zero h2)
+    idempotent_identities_of_sq_add_self_add_one hzb hz hb (two_eq_zero_end h2)
   have hfix : ∀ (f : AddMonoid.End E) (x : E), f x = x → (f - 1) x = 0 := fun f x hx => by
     rw [addMonoidEnd_sub_one_apply, hx, sub_self]
   have hfix' : ∀ (f : AddMonoid.End E) (x : E), (f - 1) x = 0 → f x = x := fun f x hx => by
@@ -139,26 +130,26 @@ theorem card_eq_card_fixed_mul_card_fixed_mul_card_fixed [Finite E] (h2 : ∀ x 
   set e₂ : AddMonoid.End E := (b - 1) * (z * z * b - 1) with he₂def
   set e₃ : AddMonoid.End E := (b - 1) * (z * b - 1) with he₃def
   have he₁ : ∀ v, b (e₁ v) = e₁ v := fun v => hfix' _ _ (by
-    rw [← addMonoidEnd_mul_apply, i1]
+    rw [← heis_end_mul_apply, i1]
     rfl)
   have he₂ : ∀ v, (z * b) (e₂ v) = e₂ v := fun v => hfix' _ _ (by
-    rw [← addMonoidEnd_mul_apply, i2]
+    rw [← heis_end_mul_apply, i2]
     rfl)
   have he₃ : ∀ v, (z * z * b) (e₃ v) = e₃ v := fun v => hfix' _ _ (by
-    rw [← addMonoidEnd_mul_apply, i3]
+    rw [← heis_end_mul_apply, i3]
     rfl)
   have k12 : ∀ y, (z * b) y = y → e₁ y = 0 := fun y hy => by
-    rw [he₁def, addMonoidEnd_mul_apply, hfix _ _ hy, map_zero]
+    rw [he₁def, heis_end_mul_apply, hfix _ _ hy, map_zero]
   have k13 : ∀ w, (z * z * b) w = w → e₁ w = 0 := fun w hw => by
-    rw [i5, addMonoidEnd_mul_apply, hfix _ _ hw, map_zero]
+    rw [i5, heis_end_mul_apply, hfix _ _ hw, map_zero]
   have k21 : ∀ x, b x = x → e₂ x = 0 := fun x hx => by
-    rw [i6, addMonoidEnd_mul_apply, hfix _ _ hx, map_zero]
+    rw [i6, heis_end_mul_apply, hfix _ _ hx, map_zero]
   have k23 : ∀ w, (z * z * b) w = w → e₂ w = 0 := fun w hw => by
-    rw [he₂def, addMonoidEnd_mul_apply, hfix _ _ hw, map_zero]
+    rw [he₂def, heis_end_mul_apply, hfix _ _ hw, map_zero]
   have k31 : ∀ x, b x = x → e₃ x = 0 := fun x hx => by
-    rw [i7, addMonoidEnd_mul_apply, hfix _ _ hx, map_zero]
+    rw [i7, heis_end_mul_apply, hfix _ _ hx, map_zero]
   have k32 : ∀ y, (z * b) y = y → e₃ y = 0 := fun y hy => by
-    rw [he₃def, addMonoidEnd_mul_apply, hfix _ _ hy, map_zero]
+    rw [he₃def, heis_end_mul_apply, hfix _ _ hy, map_zero]
   have hsum : ∀ v, e₁ v + e₂ v + e₃ v = v := fun v => by
     have h := congrArg (fun f : AddMonoid.End E => f v) i4
     exact h

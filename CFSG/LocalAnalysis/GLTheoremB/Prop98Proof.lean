@@ -18,14 +18,6 @@ section General
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isPGroup_of_isElemAbelian' {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup h
-
-omit [Finite G] in
-theorem barX_mono (p : ℕ) {X S T : Subgroup G} (h : S ≤ T) : barX p X S ≤ barX p X T :=
-  Subgroup.map_mono fun _ hx => (Subgroup.mem_subgroupOf).2 (h ((Subgroup.mem_subgroupOf).1 hx))
-
-omit [Finite G] in
 theorem alphaOf_le (p : ℕ) (M : Subgroup G) : alphaOf p M ≤ M :=
   sup_le (CFSG.LieType.BorelTits.pCoreOf_le 2 M) (iSup₂_le fun _ hJ => hJ.2.1)
 
@@ -78,11 +70,6 @@ variable {G : Type} [Group G] [Finite G] {m p : ℕ}
 theorem GLStanding.le_pRank' (hS : GLStanding G m p) {B : Subgroup G} (hB : IsBOneMax p B) :
     m ≤ CFSG.Open.pRank p B :=
   CFSG.SectionRank.le_pRank hS.prime.one_lt le_rfl hB.1.1 (hS.card_eq hB)
-
-omit [Finite G] in
-theorem le_centralizer_of_mem {B : Subgroup G} (hB : IsElemAbelian p B) {b : G} (hb : b ∈ B) :
-    B ≤ Subgroup.centralizer ({b} : Set G) := fun _ hb' =>
-  Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hB hb' hb)
 
 omit [Finite G] in
 theorem piStar_le_of_clause_a {B M D : Subgroup G} (hDB : D ≤ B)
@@ -256,7 +243,7 @@ theorem lemma910_of (h91 : Lemma91ii) (h94 : Lemma94) (h95 : Prop95Core) (h99 : 
     unfold piOf piLayer
     refine iSup_le fun L => iSup_le fun hL => ?_
     set C := Subgroup.centralizer ({b} : Set G) with hC
-    have hBC : B ≤ C := le_centralizer_of_mem hB.1.1 hb
+    have hBC : B ≤ C := GLTheoremA.isElemAbelian_le_centralizer hB.1.1 hb
     have hN : ¬ p ∣ Nat.card (GLAPPrimeCore p ↥C) :=
       (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
     have hrank : GLATwoLocalRank p (↥C ⧸ GLAPPrimeCore p ↥C) ≤
@@ -324,7 +311,7 @@ theorem prop98_of_lemma99_lemma911 (h91 : Lemma91ii) (h94 : Lemma94) (h95 : Prop
           L ≤ M := by
     rintro rfl a ha ha1 L hL hty
     set C := Subgroup.centralizer ({a} : Set G) with hC
-    have hBC : B ≤ C := le_centralizer_of_mem hB.1.1 ha
+    have hBC : B ≤ C := GLTheoremA.isElemAbelian_le_centralizer hB.1.1 ha
     have hK : IsComponentOf (barX 3 C L) ⊤ := hL.2.2.1
     have hty' : IsLThreeFour ↥(barX 3 C L) ∨ IsSLThreeFour ↥(barX 3 C L) := by
       let e := quotEquivBarX hp hL.1 hL.2.1
@@ -361,3 +348,22 @@ theorem prop98_of_inputs (i20 : Input20_1) (i11 : Input11_6) (l23 : Lemma23)
 end Setting
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem card_barX_eq {p : ℕ} (hp : p.Prime) {C E : Subgroup G} (hE : IsPGroup p E) (hEC : E ≤ C) :
+    Nat.card (barX p C E) = Nat.card E := by
+  set f := (QuotientGroup.mk' (GLAPPrimeCore p ↥C)).comp (E.subgroupOf C).subtype with hf
+  have hfi := injective_barX_comp hp hE hEC
+  have hrange : f.range = barX p C E := by
+    rw [hf, MonoidHom.range_comp, Subgroup.range_subtype]
+    rfl
+  rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hfi).toEquiv.symm,
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEC).toEquiv]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b

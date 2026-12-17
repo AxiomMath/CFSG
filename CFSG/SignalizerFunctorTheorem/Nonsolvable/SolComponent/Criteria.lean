@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Dichotomy
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 

@@ -11,21 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.ONPair
 
 open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.Sporadic.ON.Native CFSG.RankThree.Native
 
-theorem map_evalWord {G H : Type*} [Group G] [Group H] (f : G →* H) {S : Type*} (ι : S → G)
-    (w : List (S × Bool)) :
-    f (Quiver.SchreierGraph.evalWord ι w) = Quiver.SchreierGraph.evalWord (f ∘ ι) w := by
-  induction w with
-  | nil => simp [Quiver.SchreierGraph.evalWord_nil]
-  | cons l w ih =>
-    obtain ⟨s, b⟩ := l
-    cases b
-    · rw [Quiver.SchreierGraph.evalWord_cons_false, Quiver.SchreierGraph.evalWord_cons_false,
-        map_mul, map_inv, ih]
-      rfl
-    · rw [Quiver.SchreierGraph.evalWord_cons_true, Quiver.SchreierGraph.evalWord_cons_true,
-        map_mul, ih]
-      rfl
-
 theorem evalWord_mem {G : Type*} [Group G] {K : Subgroup G} {S : Type*} {ι : S → G}
     (h : ∀ s, ι s ∈ K) (w : List (S × Bool)) : Quiver.SchreierGraph.evalWord ι w ∈ K :=
   (Subgroup.closure_le K).2 (by rintro _ ⟨s, rfl⟩; exact h s)

@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec4Classical
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Core
 public import CFSG.RankThree.GF2n.Stroth80.Sec4Rt
 public import CFSG.RankThree.GF2n.Stroth80.Sec4Stmt
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec34Trans
 
 public section
 
@@ -89,7 +90,7 @@ theorem Ctx.bar_CN_le_normalizer (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n
   refine bar_le_normalizer_of_le_normalizer (le_sup_left : Q ≤ LB M Q B) hc.LB_le_M
     (fun x hx => hc.Rt_le_M t (Ctx.mem_CN.mp hx).1) fun x hx => ?_
   have h1 := hc.CN_normalizes_conj_LB h35 ht (h := 1) (Subgroup.one_mem _) hx
-  rwa [conjSubgroup_one_sec4] at h1
+  rwa [endgC_conj_one] at h1
 
 
 theorem Ctx.bar_Rt_comm (hc : Ctx M Q Z B) {t : M} :
@@ -141,14 +142,14 @@ theorem Ctx.component_le_bar_Rt (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n 
     exact this
   ·
     obtain ⟨s, hsΛ, hsC⟩ := Set.not_subset.mp hN
-    have hne : conjSubgroup s C ≠ C := fun h => hsC (conjSubgroup_eq_self_iff.mp h)
+    have hne : conjSubgroup s C ≠ C := fun h => hsC (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h)
     obtain ⟨d, hdY, hd1, -, hdΛ⟩ := swap_exists_involution hΛ hcs hC hsΛ hne
     set K : Subgroup (Mbar M Q) := C ⊔ conjSubgroup s C with hK
     have hC' := isComponent_conjSubgroup s hC
     have hCC' := swap_comm hC hne
     have hKcent : ∀ x ∈ K, x * (QuotientGroup.mk t : Mbar M Q) = QuotientGroup.mk t * x := by
       intro x hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hCC' hx
+      obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCC' hx
       obtain ⟨b₀, hb₀, rfl⟩ : ∃ b₀ ∈ C, b = s * b₀ * s⁻¹ :=
         ⟨s⁻¹ * b * s, (mem_conjSubgroup (g := s) (T := C) (x := b)).mp hb, by group⟩
       have h1 := hcent a ha
@@ -364,13 +365,13 @@ theorem Ctx.component_inf_CN_eq_bot (h34 : Stroth34Statement) (hc : Ctx M Q Z B)
     (hcs : CompSimple (Mbar M Q)) {t : G} (ht : t ∈ LB M Q B) {C : Subgroup (Mbar M Q)}
     (hC : IsComponent C) (hCR : C ≤ bar M Q (Rt M (LB M Q B) t)) :
     C ⊓ bar M Q (hc.CN t) = ⊥ := by
-  have := isSimpleGroup_of_center_eq_bot hC (hcs C hC)
+  have := LocalAnalysis.RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hC (hcs C hC)
   by_cases hN : bar M Q (LB M Q B) ≤ Subgroup.normalizer (C : Set (Mbar M Q))
-  · exact hc.inf_CN_eq_bot_of_simple h34 hw hn hno hgen ht hCR (exists_noncomm_of_isComponent hC)
+  · exact hc.inf_CN_eq_bot_of_simple h34 hw hn hno hgen ht hCR (LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hC)
       (hc.inter_bar_LB_ne_bot h34 hw hn hno hgen hC.1 hN)
   · refine hc.inf_CN_eq_bot_of_not_le ht hCR fun hCN => ?_
     obtain ⟨s, hsΛ, hsC⟩ := Set.not_subset.mp hN
-    have hne : conjSubgroup s C ≠ C := fun h => hsC (conjSubgroup_eq_self_iff.mp h)
+    have hne : conjSubgroup s C ≠ C := fun h => hsC (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h)
     exact swap_not_le_normalizer (hc.swapHyp hw hn hno) hcs hC hsΛ hne fun x hx =>
       hc.bar_CN_le_normalizer h34 hw hn hno hgen ht (hCN hx)
 

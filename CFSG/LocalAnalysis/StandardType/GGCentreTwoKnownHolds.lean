@@ -7,9 +7,11 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrCenterPCyclicHolds
 public import CFSG.Evidence.TimmesfeldAGLModels
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
-public import CFSG.Evidence.TimmesfeldAGL
 public import CFSG.Sporadic.J2
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Evidence.TimmesfeldAGLInputs
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 

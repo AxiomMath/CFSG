@@ -53,8 +53,6 @@ theorem eq_of_modEq_of_mem {q x y : ℕ} (hx1 : 1 ≤ x) (hxq : x < q) (hy1 : 1 
   have := h'.eq_of_lt_of_lt (by omega) (by omega)
   omega
 
-theorem rot_zero_eq (p n : ℕ) : rot p n 0 = 0 := by simp [rot]
-
 theorem one_le_rot {p n : ℕ} (hp : 1 < p) {A : ℕ} (hA : 1 ≤ A) : 1 ≤ rot p n A := by
   unfold rot
   have hM : 0 < p ^ (n - 1) := pow_pos (by omega) _
@@ -107,7 +105,7 @@ theorem redLabel_rot {p n : ℕ} (hp : 1 < p) (hn : 0 < n) (A : ℕ) :
       _ = p ^ 1 := (pow_one p).symm
       _ ≤ p ^ n := Nat.pow_le_pow_right (by omega) hn
   rcases Nat.eq_zero_or_pos A with rfl | hA
-  · rw [rot_zero_eq, redLabel_zero (by omega), rot_zero_eq]
+  · rw [rot_zero, redLabel_zero (by omega), rot_zero]
   · have hA1 : 1 ≤ A := hA
     have hr1 : 1 ≤ redLabel (p ^ n) A := one_le_redLabel hA1
     have hrq : redLabel (p ^ n) A < p ^ n := redLabel_lt hq A

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E6FourPlane
 public import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +32,7 @@ theorem planeLocalCoreOdd_of_inner_centralized {C : Type*} [Group C] [Finite C] 
     elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) a ha
   have hAin : A ≤ (MulAut.conj : C →* MulAut C).range := hOut A (IsPGroup.of_card hcard)
   have hIntinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   obtain ⟨x, rfl⟩ := hAin htA
   have hxp : orderOf x = p := by
     have htp : orderOf (MulAut.conj x : MulAut C) = p := orderOf_eq_prime (hpow _ htA) ht1

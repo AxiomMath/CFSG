@@ -127,7 +127,7 @@ theorem not_smallCentralQuotient {Y : Type} [Group Y] (h41 : 2 ^ 41 ∣ Nat.card
   · have hqodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
     have hN : 2 * Nat.card (Y ⧸ center Y) = p ^ f * ((p ^ f) ^ 2 - 1) := by
       rw [card_of_lieModel_psl_two hp2 hm]
-      exact RestrictedStd.Spor.two_mul_ordA_one hqodd
+      exact CatFactsL4U4.two_mul_ordA_one hqodd
     have hqM : p ^ f ∣ Open.monsterOrder := by
       have h1 : p ^ f ∣ 2 * Nat.card (Y ⧸ center Y) := by
         rw [hN]

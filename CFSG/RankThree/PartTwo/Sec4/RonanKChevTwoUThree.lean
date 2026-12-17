@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoBasic
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoLinAlg
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Fix
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,21 +16,13 @@ open CFSG.Assembly.RankThreeEven (projSU)
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open Matrix
 
-private theorem two_lt_two_pow_of_mod_three {m : ℕ} (hm : 1 ≤ m) (hq : 2 ^ m % 3 = 1) :
-    2 < 2 ^ m := by
-  have h2 : 2 ≤ 2 ^ m :=
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  have h2' : 2 ^ m ≠ 2 := fun h => by rw [h] at hq; norm_num at hq
-  omega
-
 section Unitary
 
 variable {m : ℕ} {K : Type} [Field K]
 
 theorem center_su_three_eq_bot (h : UnitaryFieldData 2 m K) (hq : 2 ^ m % 3 = 1) :
     Subgroup.center (unitarySU 2 m K 3) = ⊥ := by
-  rw [KFacts.center_unitarySU_three (h := h) (two_lt_two_pow_of_mod_three h.one_le hq),
+  rw [KFacts.center_unitarySU_three (h := h) (two_lt_of_mod_three h.one_le hq),
     KFacts.unitaryScalars_three_eq_bot_of_mod_three h hq]
 
 theorem su_three_eq_one_of_commute (h : UnitaryFieldData 2 m K) (hq : 2 ^ m % 3 = 1)
@@ -77,7 +72,7 @@ theorem su_three_not_pullDatum (h : UnitaryFieldData 2 m K) (hq : 2 ^ m % 3 = 1)
     (β : MulAut (unitarySU 2 m K 3)) (hβ : orderOf β = 3) : ¬ PullDatum β := by
   intro hD
   have := h.finite
-  have hinj := conj_injective_of_center_eq_bot (center_su_three_eq_bot h hq)
+  have hinj := conj_injective_of_center_bot (center_su_three_eq_bot h hq)
   by_cases hin : KFacts.IsInnerAut β
   · obtain ⟨x, rfl, hx3, hx1⟩ := exists_conj_of_isInnerAut hinj hβ hin
     refine hD.false_of_no_involution fun c hc hc2 => ?_
@@ -87,7 +82,7 @@ theorem su_three_not_pullDatum (h : UnitaryFieldData 2 m K) (hq : 2 ^ m % 3 = 1)
       have h' := pow_orderOf_eq_one β
       rwa [hβ] at h'
     obtain ⟨hZ, hqs⟩ := KFacts.fixedPoints_facts_of_mulEquiv_unitaryPSU h hq
-      (two_lt_two_pow_of_mod_three h.one_le hq)
+      (two_lt_of_mod_three h.one_le hq)
       (MulEquiv.ofBijective (unitaryProj h 3)
         ⟨KFacts.unitaryProj_three_injective h hq, unitaryProj_surjective h 3⟩) hβ3 hin
     refine hD.false_of_quasisimple_fixed _ (fun _ => Iff.rfl) hqs ?_
@@ -104,7 +99,7 @@ theorem kChevTwo_statedSU_three (m : ℕ) (hm : 1 ≤ m) (hq : 2 ^ m % 3 = 1) :
   intro X _ _ _ ⟨K, _, _, hK, ⟨e⟩⟩ β hβ
   have h : UnitaryFieldData 2 m K := ⟨Nat.prime_two, hm, by rw [hK, ← pow_mul, mul_comm]⟩
   exact not_innThetaNoncyclic_of_mulEquiv e
-    (KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e (center_su_three_eq_bot h hq))
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e (center_su_three_eq_bot h hq))
     (su_three_not_pullDatum h hq) β hβ
 
 theorem kChevTwo_projSU_three (m : ℕ) (hm : 1 ≤ m) (hq : 2 ^ m % 3 = 1) :

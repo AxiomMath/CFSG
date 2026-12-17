@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76F316L33
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -54,7 +56,7 @@ theorem eq_oddResidualIn_of_not_le_coreActionKernel {H P J : Subgroup G} {b : G}
     ⟨le_inf hJHle hJ.1, CatalogueBPrimeJoin.pComponent_subgroupOf_of_le (le_inf hJHle hJ.1)
       inf_le_right hJ.2⟩
   have hPbP : Pb ≤ P := hPb2.1.trans inf_le_left
-  have hOPb : oddCoreIn Pb ≤ oddCoreIn P := oddCoreIn_le_of_sup_eq hPbP hPbsup
+  have hOPb : oddCoreIn Pb ≤ oddCoreIn P := FooteLit.oddCoreIn_le_of_sup hPbP hPbsup
   have hJPb : ¬ J ≤ coreActionKernel Pb := by
     intro hJPb'
     apply hJP
@@ -68,7 +70,7 @@ theorem eq_oddResidualIn_of_not_le_coreActionKernel {H P J : Subgroup G} {b : G}
     have hPbN : Pb ≤ normalizer (oddCoreIn P : Set G) :=
       hPbP.trans (le_normalizer_oddCoreIn P)
     have hm' : m ∈ oddCoreIn P ⊔ Pb := by rw [sup_comm, hPbsup]; exact hm
-    obtain ⟨o, ho, m₁, hm₁, rfl⟩ := exists_mul_of_mem_sup_normalizer hPbN hm'
+    obtain ⟨o, ho, m₁, hm₁, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hPbN hm'
     have h1 : m₁⁻¹ * j⁻¹ * m₁ * j ∈ oddCoreIn P :=
       hOPb ((mem_coreActionKernel.mp (hJPb' hj)).2 m₁ hm₁)
     have h2 : j⁻¹ * o * j ∈ oddCoreIn P := by
@@ -110,7 +112,7 @@ theorem mem_coreActionKernel_of_le_sup {K J : Subgroup G} {s : G} (hsK : s ∈ K
   refine ⟨le_normalizer hsK, fun x hx => ?_⟩
   have hJQ : J ≤ normalizer (coreActionKernel K : Set G) := fun j hj =>
     FooteLit.mem_normalizer_coreActionKernel (hJN hj)
-  obtain ⟨q, hq, j, hj, rfl⟩ := exists_mul_of_mem_sup_normalizer hJQ (hKJ hx)
+  obtain ⟨q, hq, j, hj, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hJQ (hKJ hx)
   have hjs : j * s = s * j := mem_centralizer_singleton_iff.mp (hJs hj)
   have h1 : s⁻¹ * q⁻¹ * s * q ∈ oddCoreIn K := hq.2 s hsK
   have hjO : j⁻¹ ∈ normalizer (oddCoreIn K : Set G) :=
@@ -150,7 +152,7 @@ theorem exists_eq_twoLayerIn_inf_of_mem_kStarComponents (hq : QuasisimpleTwoPart
   have hCbH : Cb ≤ H := hCb K hK b hbK hb2
   have hJC : IsTwoComponentIn J Cb := hJ.1
   have hJs : J ∈ solomonKStar G := hJ.2
-  have hJperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJC.1 hJC.2
+  have hJperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC.1 hJC.2
   have hJinv : ∃ x ∈ J, orderOf x = 2 := exists_orderOf_eq_two_of_mem_solomonKStar hJs
   have hCzb : centralizer ((zpowers b : Subgroup G) : Set G) = Cb := by
     rw [zpowers_eq_closure, centralizer_closure]
@@ -264,7 +266,7 @@ theorem exists_eq_twoLayerIn_inf_of_mem_kStarComponents (hq : QuasisimpleTwoPart
     have hPbs : Pb ∈ solomonKStar G := hJeq ▸ hJs
     have hPq : IsQuasisimple (↥P ⧸ pPrimeCore 2 ↥P) :=
       isQuasisimple_quotient_of_isPComponent hP.1 hP.2
-    have hPperf : ⁅P, P⁆ = P := UnbalancedCorr.commutator_eq_of_isPComponent hP.1 hP.2
+    have hPperf : ⁅P, P⁆ = P := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hP.1 hP.2
     have hbne : zpowers b ≠ ⊥ := by
       intro h
       rw [zpowers_eq_bot] at h
@@ -281,7 +283,7 @@ theorem exists_eq_twoLayerIn_inf_of_mem_kStarComponents (hq : QuasisimpleTwoPart
       refine ⟨hPmem, hPbmem, zpowers b, hU2, hbQ, ?_⟩
       rw [hCzb, hPbL]
       have hPbperf : ⁅Pb, Pb⁆ = Pb :=
-        UnbalancedCorr.commutator_eq_of_isPComponent hPbCb.1 hPbCb.2
+        GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hPbCb.1 hPbCb.2
       exact isTwoComponentIn_conjClosure_of_not_le hPbCb (le_twoLayerIn_of_isTwoComponentIn hPbCb)
         (not_le_coreActionKernel_of_le le_rfl hPbperf
           (exists_orderOf_eq_two_of_mem_solomonKStar hPbs))

@@ -37,6 +37,11 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,7 +66,7 @@ variable {X : Type} [Group X] [Finite X] {L : Subgroup X} {x : X}
 
 theorem T29Setup.normal (h : T29Setup X L x) : L.Normal := by
   refine ⟨fun n hn g => ?_⟩
-  have hc := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.isComponentOf_map_conj h.comp g
+  have hc := RankThreeUC.S15.isComponentOf_conj_aux h.comp g
   have heq : L.map (MulAut.conj g).toMonoidHom = L := h.uniq _ hc
   have hmem : (MulAut.conj g).toMonoidHom n ∈ L.map (MulAut.conj g).toMonoidHom :=
     Subgroup.mem_map_of_mem _ hn
@@ -146,20 +151,6 @@ section Step0
 
 variable {X : Type} [Group X] [Finite X] {L : Subgroup X} {x : X}
 
-theorem le_pRank_of_isElemAbelian_card {p : ℕ} (hp : p.Prime) {Y A : Subgroup X} (hYA : Y ≤ A)
-    (hY : CFSG.Open.IsElemAbelian p Y) {k : ℕ} (hk : p ^ k ≤ Nat.card Y) :
-    k ≤ CFSG.Open.pRank p A := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨j, hj⟩ :=
-    (CFSG.RankThreeCoreUniqueness.Helpers.elementary_isPGroup p Y hY).exists_card_eq
-  have hkj : k ≤ j := by
-    rw [hj] at hk
-    exact (Nat.pow_le_pow_iff_right hp.one_lt).mp hk
-  refine hkj.trans ?_
-  unfold CFSG.Open.pRank
-  exact le_csSup (CFSG.RankThreeCoreUniqueness.Helpers.pRank_set_bddAbove p hp.one_lt _)
-    ⟨Y, hYA, hY, hj⟩
-
 theorem exists_central_order_three {P : Subgroup X} (hPg : IsPGroup 3 ↥P)
     (hxP : x ∈ P) (hxne : x ≠ 1) :
     ∃ z ∈ P, (∀ y ∈ P, z * y = y * z) ∧ orderOf z = 3 := by
@@ -239,7 +230,7 @@ theorem central_unique_of_pRank {P : Subgroup X} (hxP : x ∈ P) (hx3 : x ^ 3 = 
       sup_le hAC (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 rfl))
     have hk : 3 ^ 3 ≤ Nat.card ↥((zpowers z ⊔ zpowers g) ⊔ zpowers x) := by
       rw [hV27]; norm_num
-    have h3 := le_pRank_of_isElemAbelian_card Nat.prime_three hVle hVprop hk
+    have h3 := RankFourTheoremC.le_pRank_of_isElemAbelian Nat.prime_three hVle hVprop hk
     rw [hcent] at h3
     omega
 
@@ -301,16 +292,11 @@ theorem mem_threePrimeCentre (L : Subgroup X) (g : X) :
   Iff.rfl
 
 omit [Finite X] in
-theorem orderOf_conj_eq (g n : X) : orderOf (g * n * g⁻¹) = orderOf n := by
-  have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective n
-  simpa [MulAut.conj_apply] using h
-
-omit [Finite X] in
 theorem threePrimeCentre_normal (L : Subgroup X) (hZ : ((center ↥L).map L.subtype).Normal) :
     (threePrimeCentre L).Normal := by
   refine ⟨fun n hn g => ?_⟩
   refine (mem_threePrimeCentre L _).mpr ⟨hZ.conj_mem n ((mem_threePrimeCentre L n).mp hn).1 g, ?_⟩
-  rw [orderOf_conj_eq]
+  rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
   exact ((mem_threePrimeCentre L n).mp hn).2
 
 theorem threePrimeCentre_coprime (L : Subgroup X) : Nat.Coprime 3 (Nat.card (threePrimeCentre L)) := by
@@ -323,12 +309,6 @@ theorem threePrimeCentre_coprime (L : Subgroup X) : Nat.Coprime 3 (Nat.card (thr
   have hr3 : Nat.Coprime (orderOf (r : X)) 3 := ((mem_threePrimeCentre L _).mp r.2).2
   rw [hord, hr] at hr3
   exact absurd hr3 (by norm_num)
-
-omit [Finite X] in
-theorem ne_bot_of_isQuasisimple (L : Subgroup X) (hq : CFSG.Open.IsQuasisimple ↥L) : L ≠ ⊥ := by
-  have : IsSimpleGroup (↥L ⧸ center ↥L) := hq.2
-  have : Nontrivial ↥L := (QuotientGroup.mk'_surjective (N := center ↥L)).nontrivial
-  exact (Subgroup.nontrivial_iff_ne_bot L).mp inferInstance
 
 end CentreHelpers
 
@@ -364,7 +344,7 @@ theorem T29Setup.pCore_eq_bot (h : T29Setup X L x) (hZ : center ↥L = ⊥) :
   have hzO : z ∈ CFSG.pCore 3 X :=
     IsOmegaCentral.mem_of_normal_of_core h.core hz CFSG.pCore_normal hne
   have hzL : z ∈ L :=
-    IsOmegaCentral.mem_of_normal_of_core h.core hz h.normal (ne_bot_of_isQuasisimple L h.comp.2.2)
+    IsOmegaCentral.mem_of_normal_of_core h.core hz h.normal (SmallRankE3.N3.kd291_ne_bot_of_quasisimple L h.comp.2.2)
   have hcen : (⟨z, hzL⟩ : ↥L) ∈ center ↥L := by
     rw [Subgroup.mem_center_iff]
     intro l
@@ -378,7 +358,7 @@ theorem T29Setup.pCore_eq_bot (h : T29Setup X L x) (hZ : center ↥L = ⊥) :
 
 theorem T29Setup.center_isPGroup (h : T29Setup X L x) : IsPGroup 3 ↥(center ↥L) := by
   have hLn : L.Normal := h.normal
-  have hZn : ((center ↥L).map L.subtype).Normal := normal_map_center_subtype L
+  have hZn : ((center ↥L).map L.subtype).Normal := map_center_normal L
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hRn : (threePrimeCentre L).Normal := threePrimeCentre_normal L hZn
   have hRle : threePrimeCentre L ≤ primeComplementCore (G := X) 3 :=
@@ -516,7 +496,7 @@ theorem T29Setup.not_isCyclic_inf_sylow (h : T29Setup X L x) (hZ : center ↥L �
     rw [hsub1 a' b'] at hab
     exact hab rfl
   have hzL : z ∈ L := IsOmegaCentral.mem_of_normal_of_core h.core hz hLn hL1
-  have hZLn : ((center ↥L).map L.subtype).Normal := normal_map_center_subtype L
+  have hZLn : ((center ↥L).map L.subtype).Normal := map_center_normal L
   have hZL1 : (center ↥L).map L.subtype ≠ ⊥ := by
     intro hm
     apply hZ
@@ -566,15 +546,6 @@ end Step0
 section Step0
 
 variable {X : Type} [Group X] [Finite X] {L : Subgroup X} {x : X}
-
-omit [Finite X] in
-theorem normalizer_sup_of_le {P A B : Subgroup X} (hA : P ≤ normalizer (A : Set X))
-    (hB : P ≤ normalizer (B : Set X)) : P ≤ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  intro g hg
-  have hA' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hg)
-  have hB' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hg)
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  rw [Subgroup.map_sup, hA', hB']
 
 omit [Finite X] in
 theorem conj_eq_of_mem_zpowers_central {P : Subgroup X} {z : X} (hzc : ∀ y ∈ P, z * y = y * z) {y : X}
@@ -681,7 +652,7 @@ theorem T29Setup.isCyclic_pCore_of_center_ne_bot (h : T29Setup X L x)
     (fun a ha b hb => hcomm a (hU₁L ha) b (hU₂O hb)) hinf
   have hVP : U₁ ⊔ U₂ ≤ P := sup_le hU₁P hU₂P
   have hxV : x ∈ normalizer ((U₁ ⊔ U₂ : Subgroup X) : Set X) :=
-    normalizer_sup_of_le hU₁n hU₂n hxP
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hU₁n hU₂n hxP
   have hzV : ∀ v ∈ U₁ ⊔ U₂, z * v = v * z := fun v hv => hz.central v (hVP hv)
   have hK : U₁ ⊔ U₂ ≤ commutatorSubgroup hz.central x := by
     refine sup_le (fun u hu => ?_) (fun u hu => ?_)
@@ -730,7 +701,7 @@ theorem T29Setup.le_of_mem_pCore (h : T29Setup X L x) (hN1 : NoncyclicCentreRank
     have hc'ord : orderOf c' = 3 := by
       rw [hc', Subgroup.orderOf_coe, Subgroup.orderOf_coe, hc]
     have hc'L : c' ∈ L := ((c : ↥(center ↥L)) : ↥L).2
-    have hZn : ((center ↥L).map L.subtype).Normal := normal_map_center_subtype L
+    have hZn : ((center ↥L).map L.subtype).Normal := map_center_normal L
     have hZp : IsPGroup 3 ↥((center ↥L).map L.subtype) :=
       hp3.of_surjective
         (((center ↥L).equivMapOfInjective L.subtype L.subtype_injective).toMonoidHom)

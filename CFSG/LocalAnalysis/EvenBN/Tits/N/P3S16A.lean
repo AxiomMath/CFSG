@@ -34,7 +34,7 @@ theorem sixNine {Γ : Type*} [Group Γ] [Finite Γ] {K V S : Subgroup Γ} {t : �
               (∃ s ∈ S, s * t * s⁻¹ = x) ∨ ∃ s ∈ S, s * b * s⁻¹ = x) := by
   have h : KHyp K V S t := ⟨hVab, hVK, hVc, ht2, htK, htNK, htNV, hVt, hCle, hS, hSt⟩
   have hSP : S ≤ S ⊔ zpowers t := le_sup_left
-  have htP : t ∈ S ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htP : t ∈ S ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   by_cases hSV : S = V
   · left
     have h1 := eq_oddCoreSub_sup_of_cyclic hVK hVc h.V_pGroup hS (g := 1) (one_mem S)

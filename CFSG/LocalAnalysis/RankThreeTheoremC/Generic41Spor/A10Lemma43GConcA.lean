@@ -19,7 +19,7 @@ theorem a10t1_ca_mem_L2 (σ : A10) :
     σ ∈ L2 ↔ ∀ i : Fin 10, (i : ℕ) < 5 → (σ : Perm (Fin 10)) i = i := Iff.rfl
 
 theorem a10t1_ca_iso_of_support (L : Subgroup A10) (s : Finset (Fin 10)) (hs : s.card = 5)
-    (hL : ∀ σ : A10, σ ∈ L ↔ (σ : Perm (Fin 10)).support ⊆ s) :
+    (hL : ∀ σ : A10, σ ∈ L ↔ (σ : Perm (Fin 10)).supportFinset ⊆ s) :
     Nonempty (↥L ≃* alternatingGroup (Fin 5)) := by
   have hrange : L = (alternatingGroup.ofSubtype s).range := by
     ext σ
@@ -35,13 +35,13 @@ theorem L1_iso : Nonempty (↥L1 ≃* alternatingGroup (Fin 5)) := by
   rw [a10t1_ca_mem_L1]
   constructor
   · intro h i hi
-    rw [Equiv.Perm.mem_support] at hi
+    rw [Equiv.Perm.mem_supportFinset_iff] at hi
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     by_contra hlt
     exact hi (h i (not_lt.1 hlt))
   · intro h i hi
     by_contra hne
-    have := h ((Equiv.Perm.mem_support).2 hne)
+    have := h ((Equiv.Perm.mem_supportFinset_iff).2 hne)
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this
     omega
 
@@ -52,13 +52,13 @@ theorem L2_iso : Nonempty (↥L2 ≃* alternatingGroup (Fin 5)) := by
   rw [a10t1_ca_mem_L2]
   constructor
   · intro h i hi
-    rw [Equiv.Perm.mem_support] at hi
+    rw [Equiv.Perm.mem_supportFinset_iff] at hi
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     by_contra hlt
     exact hi (h i (not_le.1 hlt))
   · intro h i hi
     by_contra hne
-    have := h ((Equiv.Perm.mem_support).2 hne)
+    have := h ((Equiv.Perm.mem_supportFinset_iff).2 hne)
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this
     omega
 

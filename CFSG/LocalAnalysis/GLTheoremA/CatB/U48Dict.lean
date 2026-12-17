@@ -23,8 +23,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4.ModCore
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62Aux
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatAlt
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAlt
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -106,9 +106,9 @@ theorem dict_outer {G : Type} [Group G] [Finite G] {L : Subgroup G} {b : G}
   obtain ⟨-, lab, hlab, hraw⟩ := Canonical.largeEvenMarking_markedModel hFO.2
   have hX : CFSG.Blueprint.LieModel (PSimple 3 L) .PSU 4 2 3 := by
     obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU4eight hcat
-    obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
       (hq.trans (by norm_num))
-    have hm := lieModel_twistedA' 3 q hv e
+    have hm := lieModel_twistedA_pp 3 q hv e
     rw [h1, h2] at hm
     exact CFSG.Models.LieModel.toBlueprint (by decide) hm
   have hcard : Nat.card (PSimple 3 L) = 8 ^ 6 * ((8 ^ 2 - 1) * (8 ^ 3 + 1) * (8 ^ 4 - 1)) := by

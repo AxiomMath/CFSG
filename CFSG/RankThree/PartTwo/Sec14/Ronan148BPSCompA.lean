@@ -59,21 +59,9 @@ theorem signalizer_data {W B : Subgroup Y} (hBW : B ≤ Subgroup.normalizer (W :
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOW).toEquiv]
     exact coprime_card_pPrimeCoreOf 3 C
 
-theorem card_map_mul_card_ker_of_le' {G G' : Type*} [Group G] [Group G'] [Finite G] (f : G →* G')
-    {H : Subgroup G} (h : f.ker ≤ H) : Nat.card (H.map f) * Nat.card f.ker = Nat.card H := by
-  have h1 := Subgroup.card_ker_mul_card_range (f.domRestrict H)
-  rw [MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at h1
-  rw [mul_comm]
-  exact h1
-
 section Theta
 
 variable {H : Type*} [Group H] [Finite H]
-
-theorem theta_characteristic (H : Type*) [Group H] [Finite H] :
-    (aschbacherSolvableCore 3 H).Characteristic :=
-  (solvable_prime_complement_core_characterization (H := H) Nat.prime_three).2.1
 
 theorem theta_not_dvd (H : Type*) [Group H] [Finite H] :
     ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 H) :=
@@ -84,15 +72,6 @@ end Theta
 section Image
 
 variable {W P Q D₀ : Subgroup Y}
-
-theorem inSubgroup_theta_le (W : Subgroup Y) :
-    inSubgroup (aschbacherSolvableCore 3) W ≤ pPrimeCoreOf 3 W := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc : (aschbacherSolvableCore 3 ↥W) ≤ CFSG.pPrimeCore 3 ↥W :=
-    haveI := theta_characteristic ↥W
-    le_sSup ⟨inferInstance,
-      (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (theta_not_dvd _)⟩
-  exact Subgroup.map_mono hc
 
 theorem map_ne_bot (hQW : Q ≤ W) (hQO : ¬ Q ≤ pPrimeCoreOf 3 W) :
     (Q.subgroupOf W).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥W)) ≠ ⊥ := by
@@ -142,7 +121,7 @@ theorem exists_component_not_le_centralizer
       rw [← Subgroup.le_centralizer_iff]
       exact hno J hJ
   have hQsF' : Qs ≤ CFSG.pCore 3 Ws :=
-    hF ▸ hQsC.trans (CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup Ws)
+    hF ▸ hQsC.trans (Quasithin.G8.centralizer_generalizedFitting_le_fitting Ws)
   apply hQs1
   rw [eq_bot_iff]
   intro x hx

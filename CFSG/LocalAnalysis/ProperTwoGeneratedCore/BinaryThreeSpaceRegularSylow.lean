@@ -207,3 +207,36 @@ theorem trace_zero_regular_Sylow_module :
       Matrix.smul_mul, Matrix.mul_assoc]
 
 end CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim
+open Module
+
+public theorem _root_.CFSG.QuasithinUnique.Setup.Family.finrank_eq_of_natCard_eq {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
+    {n : ℕ} (h : Nat.card W = 2 ^ n) : finrank (ZMod 2) W = n :=
+  Nat.pow_right_injective le_rfl ((FiniteField.pow_finrank_eq_natCard 2 W).trans h)
+
+end CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim
+
+namespace CFSG.QuasithinUnique.Setup.Family
+open Matrix
+open CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
+
+public theorem mem_traceZero_iff {X : Mat3} : X ∈ traceZero ↔ X.trace = 0 := by
+  simp [traceZero]
+
+end CFSG.QuasithinUnique.Setup.Family
+
+namespace CFSG.OddStandard.Harada75
+open CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
+open scoped commutatorElement Pointwise
+
+public theorem unitriGL_mul_ne :
+    unitriGL 1 0 0 * unitriGL 0 0 1 ≠ unitriGL 0 0 1 * unitriGL 1 0 0 := by
+  intro h
+  have h' := congrArg (fun g : GL (Fin 3) (ZMod 2) => (g : Matrix (Fin 3) (Fin 3) (ZMod 2))) h
+  revert h'
+  decide
+
+end CFSG.OddStandard.Harada75

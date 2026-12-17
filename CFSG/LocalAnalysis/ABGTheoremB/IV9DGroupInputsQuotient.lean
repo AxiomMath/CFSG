@@ -6,8 +6,6 @@ public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.GroupTheory.ABGDGroups.LinearSignalizers
 public import CFSG.GroupTheory.ABGDGroups.WreathedDGroups
 public import Certificates.Certificate7
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -20,6 +18,8 @@ public import Certificates.Certificate12
 public import Certificates.Certificate42
 public import Certificates.Certificate43
 public import Certificates.Certificate44
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -44,10 +44,6 @@ theorem four_lt_card {T D : Subgroup Q} (hT : IsKleinFour T) (hTD : T ≤ D) (hD
   rcases hle.lt_or_eq with h | h
   · exact h
   · exact absurd (Subgroup.eq_of_le_of_card_ge hTD (by rw [← h, hT.card_four])).symm hDT
-
-omit [Finite Q] in
-theorem isPGroup_two_of_isKleinFour {T : Subgroup Q} (hT : IsKleinFour T) : IsPGroup 2 T :=
-  IsPGroup.of_card (n := 2) (by rw [hT.card_four]; norm_num)
 
 theorem exists_odd_le_centralizer (hQ : IsDGroup Q) (hO : CFSG.oddCore Q = ⊥)
     {T D : Subgroup Q} (hT : IsKleinFour T) (hTD : T ≤ D) (hD : IsPGroup 2 D) (hDT : D ≠ T)
@@ -93,7 +89,7 @@ theorem exists_odd_le_centralizer (hQ : IsDGroup Q) (hO : CFSG.oddCore Q = ⊥)
       hEP.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hxPQ))
     have hZx : Z ≤ Subgroup.centralizer ({x} : Set Q) := by
       obtain ⟨t, htT, ht1, hZt⟩ := hd.exists_le_centralizer_of_kleinFour hT (hTD.trans hZD)
-        (inf_eq_bot_of_odd_of_isPGroup hZ (isPGroup_two_of_isKleinFour hT))
+        (LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hZ (isPGroup_of_isKleinFour hT))
       have hDT' : ¬ D ≤ Subgroup.centralizer (T : Set Q) := by
         intro hle
         apply hDT

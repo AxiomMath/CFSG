@@ -3,17 +3,15 @@ module
 public import CFSG.RankThree.PartOne.S12.InputsCT
 public import CFSG.Open.StatedAPI
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
 namespace CFSG.RankThree.PartOne
 
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedSL StatedSU)
-
-theorem statedClassicalModel_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
-    (h : StatedClassicalModel X t n p f) : StatedClassicalModel Y t n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
 
 theorem isSLModelTwo_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n f : ℕ}
     (h : IsSLModelTwo n f X) : IsSLModelTwo n f Y := by
@@ -27,11 +25,11 @@ theorem isSUModelTwo_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n
 
 theorem centrallyLThree_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {f : ℕ}
     (h : CentrallyLThree f X) : CentrallyLThree f Y :=
-  h.imp (isSLModelTwo_of_equiv e) (statedClassicalModel_of_equiv e)
+  h.imp (isSLModelTwo_of_equiv e) (Open.StatedAPI.statedClassicalModel_of_mulEquiv e)
 
 theorem centrallyUThree_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {f : ℕ}
     (h : CentrallyUThree f X) : CentrallyUThree f Y :=
-  h.imp (isSUModelTwo_of_equiv e) (statedClassicalModel_of_equiv e)
+  h.imp (isSUModelTwo_of_equiv e) (Open.StatedAPI.statedClassicalModel_of_mulEquiv e)
 
 section Subgroup
 
@@ -48,11 +46,7 @@ theorem nonempty_sup_subgroupOf_equiv {I A B : Subgroup G} (hA : A ≤ I) (hB : 
 theorem statedClassicalModel_subgroupOf {I K : Subgroup G} (hK : K ≤ I)
     {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (h : StatedClassicalModel ↥K t n p f) :
     StatedClassicalModel ↥(K.subgroupOf I) t n p f :=
-  statedClassicalModel_of_equiv (Subgroup.subgroupOfEquivOfLe hK).symm h
-
-theorem isElementaryAbelian_of_equiv {p : ℕ} {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (hX : IsElementaryAbelian p X) : IsElementaryAbelian p Y :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e hX
+  Open.StatedAPI.statedClassicalModel_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hK).symm h
 
 theorem centralizer_subgroupOf_eq {I S : Subgroup G} (hS : S ≤ I) :
     Subgroup.centralizer ((S.subgroupOf I : Subgroup I) : Set I) =
@@ -66,11 +60,6 @@ theorem centralizer_subgroupOf_eq {I S : Subgroup G} (hS : S ≤ I) :
   · intro h g hg
     have hg' : (g : G) ∈ S := by simpa [Subgroup.mem_subgroupOf] using hg
     exact Subtype.ext (h _ hg')
-
-theorem inf_subgroupOf_eq {I : Subgroup G} (H H' : Subgroup G) :
-    (H ⊓ H').subgroupOf I = H.subgroupOf I ⊓ H'.subgroupOf I := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
 
 theorem ctTorusCondition_subgroupOf {ι : Type} {p : ℕ} {I E : Subgroup G} {K : ι → Subgroup G}
     (hEI : E ≤ I) (hKI : ∀ i, K i ≤ I) (h : CTTorusCondition p E K) :
@@ -122,15 +111,6 @@ theorem iSup_subgroupOf_eq_top {ι : Type} {I : Subgroup G} {K : ι → Subgroup
   apply Subgroup.map_injective I.subtype_injective
   rw [Subgroup.map_iSup, Subgroup.map_top, Subgroup.range_subtype]
   simp_rw [Subgroup.map_subgroupOf_eq_of_le (hKI _)]
-  exact hgen
-
-theorem sup_three_subgroupOf_eq_top {I K₁ K₂ K₃ : Subgroup G} (h₁ : K₁ ≤ I) (h₂ : K₂ ≤ I)
-    (h₃ : K₃ ≤ I) (hgen : K₁ ⊔ K₂ ⊔ K₃ = I) :
-    K₁.subgroupOf I ⊔ K₂.subgroupOf I ⊔ K₃.subgroupOf I = ⊤ := by
-  apply Subgroup.map_injective I.subtype_injective
-  rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_top, Subgroup.range_subtype,
-    Subgroup.map_subgroupOf_eq_of_le h₁, Subgroup.map_subgroupOf_eq_of_le h₂,
-    Subgroup.map_subgroupOf_eq_of_le h₃]
   exact hgen
 
 theorem commuting_subgroupOf {I A B : Subgroup G}
@@ -198,7 +178,7 @@ theorem extCurtisTitsCThreeSp_ambient (h : ExtCurtisTitsCThreeSp)
     (sup_three_subgroupOf_eq_top h₁ h₂ h₃ hgen) (statedClassicalModel_subgroupOf h₁ hm₁)
     (statedClassicalModel_subgroupOf h₂ hm₂) (statedClassicalModel_subgroupOf h₃ hm₃)
     (commuting_subgroupOf hcomm) (centrallyLThree_of_equiv e12.symm hL)
-    (statedClassicalModel_of_equiv e23.symm hSp)
+    (Open.StatedAPI.statedClassicalModel_of_mulEquiv e23.symm hSp)
     (ctTorusCondition_subgroupOf_three hEI h₁ h₂ h₃ htor)
 
 theorem not_le_centralizer_subgroupOf {I E K L : Subgroup G} (hEI : E ≤ I) (hLI : L ≤ I)
@@ -234,7 +214,7 @@ theorem extCurtisTitsBThree_ambient (h : ExtCurtisTitsBThree)
     (sup_three_subgroupOf_eq_top h₁ h₂ h₃ hgen) (statedClassicalModel_subgroupOf h₁ hm₁)
     (statedClassicalModel_subgroupOf h₂ hm₂) (statedClassicalModel_subgroupOf h₃ hm₃)
     (commuting_subgroupOf hcomm) (centrallyLThree_of_equiv e12.symm hL)
-    (statedClassicalModel_of_equiv e23.symm hU)
+    (Open.StatedAPI.statedClassicalModel_of_mulEquiv e23.symm hU)
     (ctTorusCondition_subgroupOf_three hEI h₁ h₂ h₃ htor)
     (not_le_centralizer_subgroupOf hEI h₃ hstd)
 
@@ -257,7 +237,7 @@ theorem extCurtisTitsCThreeU_ambient (h : ExtCurtisTitsCThreeU)
     (sup_three_subgroupOf_eq_top h₁ h₂ h₃ hgen) (statedClassicalModel_subgroupOf h₁ hm₁)
     (statedClassicalModel_subgroupOf h₂ hm₂) (statedClassicalModel_subgroupOf h₃ hm₃)
     (commuting_subgroupOf hcomm) (centrallyLThree_of_equiv e12.symm hL)
-    (statedClassicalModel_of_equiv e23.symm hU)
+    (Open.StatedAPI.statedClassicalModel_of_mulEquiv e23.symm hU)
     (ctTorusCondition_subgroupOf_three hEI h₁ h₂ h₃ htor)
     (not_le_centralizer_subgroupOf hEI h₂ hstd)
 

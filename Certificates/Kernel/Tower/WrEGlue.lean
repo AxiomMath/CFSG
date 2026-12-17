@@ -8,6 +8,7 @@ public import Certificates.Kernel.Tower.WrEPcChecks
 public import Certificates.Kernel.Tower.L1Glue
 public import Certificates.Kernel.Tower.L3WChecks
 public import Certificates.Kernel.Tower.WrETgChecks
+import CFSG.Init.Prelude
 
 public section
 
@@ -129,7 +130,7 @@ theorem ch36408_elab_all (he : e < 12) {X : Type*} [Group X] {dec : Nat → X}
           (l16 (wrED e 6) (lbG16 (wrED e 1) c))) = lbL (wrED e 1) c ∧
         lbD16 (wrED e 1) (wrEM e (wrEM e (l16 (wrED e 5) (lbG16 (wrED e 1) c)) c)
           (l16 (wrED e 6) (lbG16 (wrED e 1) c))) < lbD16 (wrED e 1) c := fun c hc hg => by
-    have h := (ch36408_and_l (hU c hc)).2
+    have h := (CFSG.and_of (hU c hc)).2
     have hg' : Nat.blt (lbG16 (wrED e 1) c) 4 = true := Nat.blt_eq.mpr hg
     rw [wrLtT, hg'] at h
     simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true] at h
@@ -139,7 +140,7 @@ theorem ch36408_elab_all (he : e < 12) {X : Type*} [Group X] {dec : Nat → X}
     rw [Bool.and_eq_true] at h
     exact Eq.mp Nat.blt_eq h.1
   rw [ch36408_elab, Bool.and_eq_true]
-  exact ⟨labOK16_of_cent M hGI hRP hGS (fun c hc => (ch36408_and_l (hU c hc)).1) hT
+  exact ⟨labOK16_of_cent M hGI hRP hGS (fun c hc => (CFSG.and_of (hU c hc)).1) hT
     fun l hl => wrE_cent he M hl (hRl l hl) hcz, hcz⟩
 
 theorem ch36408_eh_all (he : e < 12) : ch36408_eh e = true := by
@@ -242,7 +243,7 @@ theorem ch36408_epar : allB 12 (fun e => Nat.blt (wrEP e 1) 8192 &&
   decide +kernel
 
 theorem wrE_par (he : e < 12) : wrEP e 1 < 8192 ∧ wrEP e 9 + wrEP e 10 ≤ 28 := by
-  have h := allB_eq_true.1 ch36408_epar e he
+  have h := allB_true_iff.1 ch36408_epar e he
   simp only [Bool.and_eq_true] at h
   exact ⟨Nat.le_of_ble_eq_true h.1, Nat.le_of_ble_eq_true h.2⟩
 
@@ -254,10 +255,10 @@ theorem wrE_fam (he : e < 12) {k : Nat} (hk : k < wrEP e 10) :
     wrEP e 9 + k < 28 ∧ l16 (l3P (wrEP e 9 + k)) 0 = wrEP e 0 ∧
       l16 (l3P (wrEP e 9 + k)) 1 = wrEP e 1 ∧
         ∀ i < 4, l16 (l3G (wrEP e 9 + k)) i = l16 (wrED e 5) i := by
-  have h := allB_eq_true.1 (ch36408_efam_all he) k hk
+  have h := allB_true_iff.1 (ch36408_efam_all he) k hk
   simp only [Bool.and_eq_true] at h
   exact ⟨by have := wrE_fam_le he; omega, Nat.eq_of_beq_eq_true h.1.1,
-    Nat.eq_of_beq_eq_true h.1.2, fun i hi => Nat.eq_of_beq_eq_true (allB_eq_true.1 h.2 i hi)⟩
+    Nat.eq_of_beq_eq_true h.1.2, fun i hi => Nat.eq_of_beq_eq_true (allB_true_iff.1 h.2 i hi)⟩
 
 variable (E : ExtData (Grp wrS))
 
@@ -278,7 +279,7 @@ theorem wrE_search (he : e < 12)
   obtain ⟨h, hht, q, hq, hi⟩ := e14_complete (W2 := fun r1 => wrED e (Nat.add 19 r1))
     (SP := fun r2 => wrED e (Nat.add 19 (Nat.add (wrEP e 6) r2))) rfl Me hh.1.2 (ch36408_eord_all he) hl.1 hl.2
     (hcOK16_of_hOK16 hh.1.1) hh.2 hc.1.1 hc.1.2 hc.2 h12.1 h12.2 (ch36408_el3_all he)
-    (allB_eq_true.1 ch36408_etg_all e he) β hβ
+    (allB_true_iff.1 ch36408_etg_all e he) β hβ
   have hq' : q < 16 * wrEP e 10 := hq
   refine ⟨h, hht, Nat.shiftRight q 4, ?_, Nat.land q 15, ?_, hi⟩
   · have e1 : Nat.shiftRight q 4 = q / 2 ^ 4 := Nat.shiftRight_eq_div_pow q 4

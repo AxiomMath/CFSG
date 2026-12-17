@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootQ1Orbit
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,7 +50,7 @@ theorem rootElt_inv (hS : Setting h L η t Q T) (a : K) : (hS.rootElt a)⁻¹ = 
 
 theorem rootElt_mem_P1 (hS : Setting h L η t Q T) (a : K) :
     hS.rootElt a ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η :=
-  mem_sup_right (hS.rootElt_mem_PG a)
+  Subgroup.mem_sup_right (hS.rootElt_mem_PG a)
 
 theorem rootElt_mem_F1_iff (hS : Setting h L η t Q T) {a : K} :
     hS.rootElt a ∈ miyamotoF1G h L η t ↔ a = 0 := by
@@ -90,7 +91,7 @@ theorem exists_rootElt_mul_inv_mem_F1 (hS : Setting h L η t Q T) {x : G}
     ∃ b, x * (hS.rootElt b)⁻¹ ∈ miyamotoF1G h L η t := by
   have : CharP K 2 := h.charP
   obtain ⟨f₀, hf₀, p, hp, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer' hS.PG_le_normalizer_F1 hx
+    exists_mul_of_sup hS.PG_le_normalizer_F1 hx
   obtain ⟨g, hg, rfl⟩ := (mem_miyamotoPull h L η).1 hp
   set a := ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) 1 0 with ha
   refine ⟨a, ?_⟩
@@ -169,7 +170,7 @@ theorem coordP1_eq_zero_iff (hS : Setting h L η t Q T) {x : G}
 
 theorem coordP1_of_mem_F1 (hS : Setting h L η t Q T) {x : G} (hx : x ∈ miyamotoF1G h L η t) :
     hS.coordP1 x = 0 :=
-  (hS.coordP1_eq_zero_iff (mem_sup_left hx)).2 hx
+  (hS.coordP1_eq_zero_iff (Subgroup.mem_sup_left hx)).2 hx
 
 theorem normalizer_Q1_le_normalizer_P1 (hS : Setting h L η t Q T) :
     normalizer ((miyamotoF1G h L η t ⊔ Q : Subgroup G) : Set G) ≤
@@ -218,7 +219,7 @@ theorem conj_mem_P1 (hS : Setting h L η t Q T) {g x : G}
           ((g : G) * hS.rootElt (hS.coordP1 y) * (g : G)⁻¹) := by
       rw [hy]
       group
-    rw [e, hS.coordP1_mul (mem_sup_left hgF)
+    rw [e, hS.coordP1_mul (Subgroup.mem_sup_left hgF)
       (hS.conj_mem_P1 g.2 (hS.rootElt_mem_P1 _)), hS.coordP1_of_mem_F1 hgF, zero_add]
 
 theorem conjAct_apply (hS : Setting h L η t Q T)

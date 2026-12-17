@@ -45,43 +45,6 @@ private theorem s16c11_case5_toAdd_rho_transpose {K : Type} [Field K]
   rw [s16c11_case5_toAdd_rho, Matrix.SpecialLinearGroup.coe_transpose,
     Matrix.transpose_transpose]
 
-private theorem s16c11_case5_omega_tensor {K : Type} [Field K] [Finite K] [CharP K 2]
-    (h4 : 4 ≤ Nat.card K) {A : GL (Fin 2 ⊕ Fin 2) K}
-    (hA : A ∈ StatedOmega (StatedQuadPlus 2 K)) :
-    ∃ z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K,
-      ∀ X : Matrix (Fin 2) (Fin 2) K,
-        toMat K ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (toMat K).symm X) =
-          (z.1 : Matrix (Fin 2) (Fin 2) K) * X *
-            ((z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) := by
-  have hmem : Ψ K A ∈ (StatedOmega (StatedQuadPlus 2 K)).map (Ψ K).toMonoidHom :=
-    ⟨A, hA, rfl⟩
-  rw [map_statedOmega, commutator_eq_range h4] at hmem
-  obtain ⟨z, hz⟩ := hmem
-  refine ⟨z, fun X => ?_⟩
-  have h1 := LinearEquiv.congr_fun hz X
-  rw [Ψ_apply] at h1
-  rw [← h1]
-  exact (CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit.specialRho_apply z X).symm
-
-private theorem s16c11_case5_exists_omega_of_tensor {K : Type} [Field K] [Finite K] [CharP K 2]
-    (h4 : 4 ≤ Nat.card K)
-    (z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K) :
-    ∃ A ∈ StatedOmega (StatedQuadPlus 2 K), ∀ X : Matrix (Fin 2) (Fin 2) K,
-      toMat K ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (toMat K).symm X) =
-        (z.1 : Matrix (Fin 2) (Fin 2) K) * X *
-          ((z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) := by
-  have hmem : (rho' K z : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K) ∈
-      (rho' K).range := ⟨z, rfl⟩
-  rw [← commutator_eq_range h4, ← map_statedOmega] at hmem
-  obtain ⟨A, hA, hAz⟩ := hmem
-  refine ⟨A, hA, fun X => ?_⟩
-  have h1 : toMat K ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (toMat K).symm X) =
-      rho' K z X := by
-    rw [← Ψ_apply]
-    exact LinearEquiv.congr_fun hAz X
-  rw [h1]
-  exact (CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit.specialRho_apply z X).symm
-
 private theorem s16c11_case5_aux {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     {K : Type} [Field K] [Finite K] (hKcard : Nat.card K = 2 ^ 2)
     (hR : (FFModel.nat (StatedOmega (StatedQuadPlus 2 K))).Realizes L ⊤ ⊥) :
@@ -153,7 +116,7 @@ private theorem s16c11_case5_aux {W : Type} [CommGroup W] {L : Subgroup (MulAut 
     rw [s16c11_case5_mem_map_iff hπ.1] at hφ
     obtain ⟨γ, hγ⟩ := hφ
     let γ' : ↥(StatedOmega (StatedQuadPlus 2 K)) := γ
-    obtain ⟨w, hw⟩ := s16c11_case5_omega_tensor (K := K) h4
+    obtain ⟨w, hw⟩ := RankThree.GF2n.Smith81.Smith23E1.Triple.omega_tensor (K := K) h4
       (A := (γ' : GL (Fin 2 ⊕ Fin 2) K)) γ'.2
     exact ⟨(w.1, Matrix.SpecialLinearGroup.transpose (w.2⁻¹)),
       (hstep (γ' : GL (Fin 2 ⊕ Fin 2) K) γ'.2 w hw).symm.trans hγ⟩
@@ -162,7 +125,7 @@ private theorem s16c11_case5_aux {W : Type} [CommGroup W] {L : Subgroup (MulAut 
     rw [s16c11_case5_mem_map_iff hπ.1]
     let w : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K :=
       (z.1, (Matrix.SpecialLinearGroup.transpose z.2)⁻¹)
-    obtain ⟨A, hA, hAw⟩ := s16c11_case5_exists_omega_of_tensor (K := K) h4 w
+    obtain ⟨A, hA, hAw⟩ := RankThree.GF2n.Smith81.Smith23E1.Triple.exists_omega_of_tensor (K := K) h4 w
     refine ⟨⟨A, hA⟩, ?_⟩
     have h2 := hstep A hA w hAw
     have hwz : (w.1, Matrix.SpecialLinearGroup.transpose (w.2⁻¹)) = z := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanE111Defs
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31SecAS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -47,9 +49,6 @@ abbrev secB : Subgroup Q := Subgroup.normalizer (M : Set Q) ⊓ Subgroup.normali
 
 variable {M N}
 
-theorem mem_normalizer_self {m : Q} (hm : m ∈ M) : m ∈ Subgroup.normalizer (M : Set Q) :=
-  Subgroup.le_normalizer hm
-
 theorem le_normalizer_of_normal (hNM : N ≤ M) : M ≤ Subgroup.normalizer (N : Set Q) := by
   intro m hm
   rw [Subgroup.mem_normalizer_iff]
@@ -68,7 +67,7 @@ theorem le_normalizer_of_normal (hNM : N ≤ M) : M ≤ Subgroup.normalizer (N :
     rwa [h5] at h4
 
 theorem le_secB_of_le (hNM : N ≤ M) : M ≤ secB M N :=
-  fun _ hm => ⟨mem_normalizer_self hm, le_normalizer_of_normal hNM hm⟩
+  fun _ hm => ⟨a_mem_norm_of_mem hm, le_normalizer_of_normal hNM hm⟩
 
 @[expose] noncomputable def secAct {g : Q} (hg : g ∈ secB M N) : MulAut (↥M ⧸ N.subgroupOf M) :=
   QuotientGroup.congr (N.subgroupOf M) (N.subgroupOf M) (conjOn M hg.1) (by
@@ -203,24 +202,8 @@ instance normal_innGroup : (innGroup W).Normal :=
     simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply, map_inv]⟩
 
-theorem conj_injective (hZ : Subgroup.center W = ⊥) :
-    Function.Injective (MulAut.conj : W →* MulAut W) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro w hw
-  have h : ∀ x : W, w * x * w⁻¹ = x := fun x => by
-    have := congrArg (fun f : MulAut W => f x) (MonoidHom.mem_ker.1 hw)
-    simpa using this
-  have hc : w ∈ Subgroup.center W := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := h g
-    calc g * w = w * g * w⁻¹ * w := by rw [this]
-      _ = w * g := by group
-  rw [hZ] at hc
-  exact hc
-
 noncomputable def innEquiv (hZ : Subgroup.center W = ⊥) : W ≃* ↥(innGroup W) :=
-  MonoidHom.ofInjective (conj_injective hZ)
+  MonoidHom.ofInjective (conj_inj_of_center_bot hZ)
 
 theorem centralizer_innGroup (hZ : Subgroup.center W = ⊥) :
     Subgroup.centralizer (innGroup W : Set (MulAut W)) = ⊥ := by

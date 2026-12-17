@@ -160,7 +160,7 @@ theorem pow_dvd_card_centerQuotient_of_surjective_statedSU {E : Type} [Field E] 
   have hchar : CharP E 2 := CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := f) hE
   have := hchar
   have hUF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f E :=
-    CFSG.RankThree.PartOne.KFU.unitaryFieldData_two hE (by omega)
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hE (by omega)
   have hq8 : 8 ≤ 2 ^ f := by
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -202,7 +202,7 @@ private theorem le_three_of_pow_two_dvd_504 {k : ℕ} (h : 2 ^ k ∣ 504) : k �
   rw [show (8 : ℕ) = 2 ^ 3 by norm_num] at h8
   exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp h8
 
-private theorem le_nine_of_pow_two_dvd_5515776 {k : ℕ} (h : 2 ^ k ∣ 5515776) : k ≤ 9 := by
+public theorem le_nine_of_pow_two_dvd_5515776 {k : ℕ} (h : 2 ^ k ∣ 5515776) : k ≤ 9 := by
   rw [show (5515776 : ℕ) = 512 * 10773 by norm_num] at h
   have h512 : 2 ^ k ∣ 512 :=
     Nat.Coprime.dvd_of_dvd_mul_right
@@ -269,7 +269,7 @@ theorem card_centerQuotient_statedSU_three_eight {E : Type} [Field E] [Finite E]
     CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := 3) hE8
   have := hchar
   have hUF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 3 E :=
-    CFSG.RankThree.PartOne.KFU.unitaryFieldData_two hE8 (by norm_num)
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hE8 (by norm_num)
   have hne : (3, 2 ^ 3) ≠ (3, 2) := by norm_num
   have hQ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := E) (p := 2)
     (f := 3) hE8 (by norm_num) hne
@@ -705,3 +705,41 @@ theorem centerQuotientHom_mem_innAutDerived_of_sesqSUConj {ℓ f p : ℕ} {E : T
 
 end UnitaryBlock
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I2017Cls
+open CFSG.Open (StatedSU)
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem two_pow_dvd_card_centerQuotient_su {E : Type} [Field E] [Finite E] {m f : ℕ}
+    (hm : 3 ≤ m) (hf : 1 ≤ f) (hne : (m, 2 ^ f) ≠ (3, 2)) (hE : Nat.card E = (2 ^ f) ^ 2)
+    {T : Type*} [Group T] (g : ↥(StatedSU m (2 ^ f) E) →* T) (hg : Function.Surjective g)
+    (hker : g.ker ≤ Subgroup.center ↥(StatedSU m (2 ^ f) E))
+    (hperf : commutator ↥(StatedSU m (2 ^ f) E) = ⊤) :
+    2 ^ (f * (m * (m - 1) / 2)) ∣ Nat.card (T ⧸ Subgroup.center T) := by
+  classical
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : CharP E 2 := CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := f) hE
+  have hUF : UnitaryFieldData 2 f E := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hE hf
+  have hQ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := E) (p := 2)
+    (f := f) hE hm hne
+  have hZ : Nat.card (Subgroup.center ↥(StatedSU m (2 ^ f) E)) = Nat.gcd m (2 ^ f + 1) := by
+    rw [hQ.2]
+    exact CFSG.LocalAnalysis.RankFourTheoremC.card_scalars_statedSU (K := E) (r := 2)
+      (f := f) hE (by omega)
+  have hZodd : Odd (Nat.card (Subgroup.center ↥(StatedSU m (2 ^ f) E))) := by
+    rw [hZ]
+    refine Odd.of_dvd_nat ?_ (Nat.gcd_dvd_right _ _)
+    obtain ⟨k, hk⟩ : ∃ k, f = k + 1 := ⟨f - 1, by omega⟩
+    rw [hk, pow_succ]
+    exact ⟨2 ^ k, by ring⟩
+  have hsplit := KD264Lie.card_eq_card_centerQuotient_mul_card_center_of_surjective hperf g hg hker
+  have hdvd : 2 ^ (f * (m * (m - 1) / 2)) ∣
+      Nat.card (T ⧸ Subgroup.center T) * Nat.card (Subgroup.center ↥(StatedSU m (2 ^ f) E)) := by
+    rw [← hsplit, KD264Lie.card_statedSU_eq_nat hUF (by omega), ← pow_mul]
+    exact dvd_mul_right _ _
+  exact Nat.Coprime.dvd_of_dvd_mul_right
+    (Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hZodd)) hdvd
+
+end CFSG.LocalAnalysis.GLTheoremA.I2017Cls

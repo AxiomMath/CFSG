@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF418.Rows
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF418.Type418
 public import CFSG.RankThree.PartTwo.Sec6.Item65One
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -28,22 +29,6 @@ section Def
 
 end Def
 
-theorem card_centralizer_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    Nat.card (Subgroup.centralizer ({e x} : Set Y)) =
-      Nat.card (Subgroup.centralizer ({x} : Set X)) := by
-  have hmap : (Subgroup.centralizer ({x} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set Y) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact hz.map e.toMonoidHom
-    · intro hy
-      refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-      apply e.injective
-      rw [map_mul, map_mul, e.apply_symm_apply, hy]
-  rw [← hmap, Subgroup.card_map_of_injective e.injective]
-
 
 theorem kF418ModelAltSpor_of_excl
     (hexcl : ∀ (X : Type) [Group X] [Finite X], IsQuasisimple X →
@@ -55,7 +40,7 @@ theorem kF418ModelAltSpor_of_excl
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa
   exfalso
   have hq : IsQuasisimple (L ⧸ aschbacherSolvableCore 3 L) := hL.2.2
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hT := type418Arith_of hn hKq htype
   obtain ⟨haK, hout⟩ := KFacts.InducesStdKind.inducesOuterTheta (k := .field) K hKa (by decide)
   have hKM := le_of_mem_thetaComponentsIn hK
@@ -74,8 +59,8 @@ theorem kF418ModelAltSpor_of_excl
     exists_centralizer_of_inner hKL hKb ha3 hb3 hab haN hbN hβ1 haK hout hT hαI hβI
   set e := quotCenterEquivInn (L ⧸ aschbacherSolvableCore 3 L)
   set z : innBar L := ⟨rho L ⟨b, hbN⟩, hβI⟩
-  have hcz := card_centralizer_subtype (innBar L) z
-  have hce := card_centralizer_mulEquiv e.symm z
+  have hcz := card_centralizer_subgroup (innBar L) z
+  have hce := card_centralizer_equiv e.symm z
   refine hexcl _ hq hl (e.symm z) ?_ ⟨?_, ?_⟩
   · rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]
     exact hβo

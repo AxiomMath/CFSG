@@ -2,6 +2,18 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19K
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19L
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.GH74.M12.HypGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,21 +27,6 @@ variable {G : Type} [Group G] [Finite G] {T M L V H : Subgroup G} {n : ℕ} {y :
 namespace L619
 
 open CFSG.LieType.BorelTits CFSG.Quasithin
-
-private theorem card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
-theorem center_perm_five : Subgroup.center (Equiv.Perm (Fin 5)) = ⊥ := by
-  have key : ∀ g : Equiv.Perm (Fin 5), g * Equiv.swap 0 1 = Equiv.swap 0 1 * g →
-      g * (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 3 4) =
-        (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 3 4) * g → g = 1 := by
-    decide +kernel
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_center_iff] at hg
-  rw [Subgroup.mem_bot]
-  exact key g (hg _).symm (hg _).symm
 
 theorem threePartTop_five : threePartTop (Equiv.Perm (Fin 5)) = alternatingGroup (Fin 5) := by
   refine le_antisymm (threePartTop_le_alternating 5) ?_
@@ -46,30 +43,16 @@ theorem alternatingGroup_le_commutator {n : ℕ} (hn : n = 3 ∨ n = 5) :
     rcases hn with rfl | rfl
     · refine ⟨⁅Equiv.swap (0 : Fin 3) 2, Equiv.swap (0 : Fin 3) 1⁆,
         Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _), ?_⟩
-      exact card_support_eq_three_iff.mp (by decide)
+      exact card_supportFinset_eq_three_iff.mp (by decide)
     · refine ⟨⁅Equiv.swap (0 : Fin 5) 2, Equiv.swap (0 : Fin 5) 1⁆,
         Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _), ?_⟩
-      exact card_support_eq_three_iff.mp (by decide)
+      exact card_supportFinset_eq_three_iff.mp (by decide)
   obtain ⟨g, hg⟩ := Equiv.Perm.isConj_of_cycleType_eq (hc3.trans (Set.mem_ofPred_eq ▸ hσ).symm)
   have hσ' : σ = (g : Equiv.Perm (Fin n)) * c * (g : Equiv.Perm (Fin n))⁻¹ := by
     rw [eq_mul_inv_iff_mul_eq]
     exact hg.symm
   rw [SetLike.mem_coe, hσ']
   exact hN.conj_mem c hcmem g
-
-theorem card_sup_of_commute {D : Type*} [Group D] [Finite D] {H K : Subgroup D}
-    (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) (hd : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have hHK : H ≤ Subgroup.normalizer (K : Set D) := fun a ha =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.mpr fun b hb => (hc a ha b hb).symm)
-  have h1 : K.relIndex (H ⊔ K) = K.relIndex H := A4.relIndex_sup_eq_of_le_normalizer' hHK
-  have h2 : K.relIndex (H ⊔ K) * Nat.card ↥(K ⊓ (H ⊔ K)) = Nat.card ↥(H ⊔ K) :=
-    Subgroup.relIndex_mul_card _ _
-  rw [inf_eq_left.mpr le_sup_right, h1] at h2
-  have h3 : K.relIndex H * Nat.card ↥(K ⊓ H) = Nat.card H := Subgroup.relIndex_mul_card _ _
-  rw [inf_comm, hd, Subgroup.card_bot, mul_one] at h3
-  rw [← h2, h3]
 
 theorem le_sup_sylow_of_prod {D : Type*} [Group D] [Finite D] {D₀ D₁ : Subgroup D}
     (hc : ∀ a ∈ D₀, ∀ b ∈ D₁, a * b = b * a) (hd : D₀ ⊓ D₁ = ⊥) (ht : D₀ ⊔ D₁ = ⊤)
@@ -88,9 +71,9 @@ theorem le_sup_sylow_of_prod {D : Type*} [Group D] [Finite D] {D₀ D₁ : Subgr
   have hcard₁ : Nat.card B₁ = Nat.card (P₁ : Subgroup D₁) :=
     Subgroup.card_map_of_injective D₁.subtype_injective
   have hB : Nat.card ↥(B₀ ⊔ B₁) = Nat.card (P₀ : Subgroup D₀) * Nat.card (P₁ : Subgroup D₁) := by
-    rw [card_sup_of_commute hcB hdB, hcard₀, hcard₁]
+    rw [reduce_card_sup hcB hdB, hcard₀, hcard₁]
   have hD : Nat.card D = Nat.card D₀ * Nat.card D₁ := by
-    rw [← card_sup_of_commute hc hd, ht, Subgroup.card_top]
+    rw [← reduce_card_sup hc hd, ht, Subgroup.card_top]
   have hBp : IsPGroup p ↥(B₀ ⊔ B₁) := by
     have h₀ : IsPGroup p B₀ := P₀.isPGroup.map _
     have h₁ : IsPGroup p B₁ := P₁.isPGroup.map _
@@ -157,18 +140,6 @@ theorem exists_abelian_sylow_of_prod {E D : Type*} [Group E] [Finite E] [Group D
   rw [hcl] at hle ⊢
   exact le_sup_sylow_of_prod hc hd ht P₀ P₁ R hR hle
 
-theorem sign_eq_one_of_odd {n : ℕ} {σ : Equiv.Perm (Fin n)} (h : Odd (orderOf σ)) :
-    Equiv.Perm.sign σ = 1 := by
-  have h1 : Equiv.Perm.sign σ ^ orderOf σ = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h2 | h2
-  · exact h2
-  · rw [h2, h.neg_one_pow] at h1
-    exact absurd h1 (by decide)
-
-theorem center_eq_bot_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [← Subgroup.map_center_eq e.symm, h, Subgroup.map_bot]
-
 structure SmallFacts (Kt : Type) [Group Kt] [Finite Kt] : Prop where
   card : Nat.card Kt = 6 ∨ Nat.card Kt = 168 ∨ Nat.card Kt = 120
   center : Subgroup.center Kt = ⊥
@@ -188,10 +159,10 @@ theorem smallFacts_perm_three : SmallFacts (Equiv.Perm (Fin 3)) where
   three_dvd := by rw [card_threePartTop_three]
 
 theorem smallFacts_GL32 : SmallFacts (GL (Fin 3) (ZMod 2)) where
-  card := Or.inr (Or.inl card_GL32)
-  center := CFSG.QuasithinUnique.Setup.Family.center_GL32
+  card := Or.inr (Or.inl card_GL_three_two)
+  center := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32
   odd_mem x _ := by
-    have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := isSimpleGroup_GL32
+    have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (GL (Fin 3) (ZMod 2))) with
       h | h
     · exfalso
@@ -203,25 +174,25 @@ theorem smallFacts_GL32 : SmallFacts (GL (Fin 3) (ZMod 2)) where
         exact this
       have htop : Subgroup.center (GL (Fin 3) (ZMod 2)) = ⊤ :=
         eq_top_iff.mpr fun g _ => Subgroup.mem_center_iff.mpr fun k => hcomm k g
-      have hbot := CFSG.QuasithinUnique.Setup.Family.center_GL32
+      have hbot := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32
       rw [htop] at hbot
       have := Subgroup.card_top (G := GL (Fin 3) (ZMod 2))
-      rw [hbot, Subgroup.card_bot, card_GL32] at this
+      rw [hbot, Subgroup.card_bot, card_GL_three_two] at this
       omega
     · rw [h]
       exact Subgroup.mem_top x
   simple N _ hN := by
-    have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := isSimpleGroup_GL32
+    have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     rw [threePartTop_GL32] at hN ⊢
     have : N.Normal := ⟨fun n hn g => (Subgroup.mem_normalizer_iff.mp (hN (Subgroup.mem_top g))
       n).mp hn⟩
     exact IsSimpleGroup.eq_bot_or_eq_top_of_normal N
   top_center _ := by
     rw [threePartTop_GL32]
-    exact center_eq_bot_of_mulEquiv' Subgroup.topEquiv
-      CFSG.QuasithinUnique.Setup.Family.center_GL32
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv Subgroup.topEquiv
+      LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32
   three_dvd := by
-    rw [threePartTop_GL32, Subgroup.card_top, card_GL32]
+    rw [threePartTop_GL32, Subgroup.card_top, card_GL_three_two]
     norm_num
 
 theorem smallFacts_perm_five : SmallFacts (Equiv.Perm (Fin 5)) where
@@ -257,7 +228,7 @@ theorem exists_smallFacts {W : Type} [CommGroup W] {Ki : Subgroup (MulAut W)}
     (h : G6.IsSmallG64Type Ki) :
     ∃ (Kt : Type) (_ : Group Kt) (_ : Finite Kt), SmallFacts Kt ∧ Nonempty (↥Ki ≃* Kt) := by
   rcases h with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
-  · obtain ⟨e₂⟩ := nonempty_gl2_mulEquiv_perm3'
+  · obtain ⟨e₂⟩ := GL4.nonempty_gl2_mulEquiv_perm3
     exact ⟨Equiv.Perm (Fin 3), inferInstance, inferInstance, smallFacts_perm_three, ⟨e.trans e₂⟩⟩
   · exact ⟨GL (Fin 3) (ZMod 2), inferInstance, inferInstance, smallFacts_GL32, ⟨e⟩⟩
   · exact ⟨Equiv.Perm (Fin 5), inferInstance, inferInstance, smallFacts_perm_five, ⟨e⟩⟩
@@ -322,7 +293,7 @@ theorem threePart_le_oddPart {X I : Subgroup G} (hXI : X ≤ I) :
 theorem mem_normalizer_oddPart {I : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (I : Set G)) :
     g ∈ Subgroup.normalizer (oddPart I : Set G) := by
-  refine H13.mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+  refine od_mem_normalizer_of_conj_subset fun x hx => ?_
   have key : oddPart I ≤ (oddPart I).comap (MulAut.conj g).toMonoidHom := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro y ⟨hy, hodd⟩
@@ -362,14 +333,6 @@ end L619
 
 namespace L619
 
-theorem mem_commutator_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {x : X}
-    (h : e x ∈ commutator Y) : x ∈ commutator X := by
-  have hmap : (commutator Y).map e.symm.toMonoidHom = commutator X := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.symm.surjective]
-  rw [← hmap]
-  exact ⟨e x, h, by simp⟩
-
 end L619
 
 namespace Dat619
@@ -398,7 +361,7 @@ theorem pCoreOf_of_two (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
       pCoreOf 2 (conjClosure (conjSub y V) (ch619I T L V ⊔ T')) := by
   set K := L619.img0 hW (ch6ZS T L V) (conjClosure (conjSub y V) (ch619I T L V ⊔ T')) with hK
   have hKi : ∀ i, Ks i ≤ K := fun i => by rw [← hdec.iSup_eq]; exact le_iSup Ks i
-  have hsup : Ks 0 ⊔ Ks 1 = K := by rw [← hdec.iSup_eq, G6.iSup_fin_two]
+  have hsup : Ks 0 ⊔ Ks 1 = K := by rw [← hdec.iSup_eq, iSup_fin_two]
   have hc : ∀ a ∈ Ks 0, ∀ b ∈ Ks 1, a * b = b * a := fun a ha b hb =>
     (Subgroup.mem_centralizer_iff.mp (hdec.centralize 0 1 (by decide) ha) b hb).symm
   have hdisj : Ks 0 ⊓ Ks 1 = ⊥ :=
@@ -426,7 +389,7 @@ theorem pCoreOf_of_two (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
     (fun P => CFSG.SectionRank.sylow_isCyclic_of_not_sq_dvd (hcard 1 p hp.out hp2) P) ?_
   rintro x ⟨k, hk⟩
   set e := (Subgroup.subgroupOfEquivOfLe (hKi 0)).trans θ₀
-  refine L619.mem_commutator_of_mulEquiv e (hS₀.odd_mem _ ?_)
+  refine mem_commutator_of_mulEquiv e (hS₀.odd_mem _ ?_)
   rw [MulEquiv.orderOf_eq]
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp.out).mp (orderOf_dvd_of_pow_eq_one hk)
   rw [hj]
@@ -490,7 +453,7 @@ theorem false_of_two (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
       (∀ k ∈ Ks i, L619.act0 hW _ P ⟨x, hIN hxI⟩ * k * (L619.act0 hW _ P ⟨x, hIN hxI⟩)⁻¹ ∈ Ks i) →
       x ∈ Subgroup.normalizer (L619.preimg φ (Ks i) : Set G) := by
     intro i x hxI hfix
-    refine H13.mem_normalizer_of_forall_conj_mem_of_le fun p hp => ?_
+    refine od_mem_normalizer_of_conj_subset fun p hp => ?_
     obtain ⟨hpP, hpK⟩ := (L619.mem_preimg φ).mp hp
     have hxp : x * p * x⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp (hIP hxI) p).mp hpP
     refine (L619.mem_preimg φ).mpr ⟨hxp, ?_⟩

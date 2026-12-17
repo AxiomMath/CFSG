@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveElevenA
 import CFSG.LocalAnalysis.WeakClosure81.ElevenSevenAlt
 import CFSG.CGT.PushingUpLit.BHS.Offender
 import CFSG.GH74.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

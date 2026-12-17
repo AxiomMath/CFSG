@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -149,18 +151,6 @@ theorem conj_mem_zpowers_sup (g z : G) (D : Subgroup G) (S : Subgroup G) (_hg : 
   have hnT : n ∈ T := hT hn
   exact hnT
 
-theorem le_normalizer_of_conj_mem (S K : Subgroup G)
-    (h : ∀ g ∈ S, ∀ n ∈ K, g * n * g⁻¹ ∈ K) : S ≤ Subgroup.normalizer (K : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    exact h g hg n hn
-  · intro hn
-    have := h g⁻¹ (S.inv_mem hg) _ hn
-    simpa [mul_assoc] using this
-
 theorem pow_mul_mem_coset (z : G) (D : Subgroup G)
     (hz' : ∀ d ∈ D, z⁻¹ * d * z ∈ D) (d : G) (hd : d ∈ D) (r : ℕ) :
     ∃ e ∈ D, (z * d) ^ r = z ^ r * e := by
@@ -242,12 +232,6 @@ theorem isPGroup_of_le {P S : Subgroup G} (hPS : P ≤ S) (hS : IsPGroup 2 S) : 
   intro g
   obtain ⟨k, hk⟩ := hS ⟨g.1, hPS g.2⟩
   exact ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩
-
-theorem subgroupOf_normal_of_le {W N₀ : Subgroup G}
-    (hWN : W ≤ Subgroup.normalizer (N₀ : Set G)) : (N₀.subgroupOf W).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact conj_mem_of_mem_normalizer (hWN g.2) hn⟩
 
 theorem cube_mem_of_relIndex [Finite G] {W N₀ : Subgroup G}
     (hWN : W ≤ Subgroup.normalizer (N₀ : Set G)) (h3 : N₀.relIndex W = 3)

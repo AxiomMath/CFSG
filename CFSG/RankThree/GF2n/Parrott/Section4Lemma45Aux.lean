@@ -65,14 +65,14 @@ theorem eq_centralizer_sup_pPrimeCore_of_weakly_closed {T : Subgroup G} (hT : Is
     refine ⟨1, ?_⟩
     obtain ⟨u, hu, v, hv, huv⟩ := (CFSG.mem_sup_of_commute hcm).mp a.2
     have hu2 : u * u = 1 := by
-      rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hx hu with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_two hx hu with rfl | rfl
       · exact one_mul 1
       · exact hx2
     have hv2 : v * v = 1 := by
       have hxy2 : orderOf (g * x * g⁻¹) = 2 := by
         rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
         exact hx
-      rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hxy2 hv with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_two hxy2 hv with rfl | rfl
       · exact one_mul 1
       · exact hy2
     have hc : Commute u v := hcm u hu v hv
@@ -144,7 +144,7 @@ theorem pPrimeCore_eq_bot_of_fusion (h : Tim79a.ParrottHyp z) {t' j₀ : G}
     have h4 : ⁅J z, J z⁆ = Subgroup.zpowers z := h.2.2.1
     rwa [h4] at h3
   have hcz : ⁅x, j₀⁆ = z := by
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hcomm with h5 | h5
+    rcases eq_one_or_eq_of_mem_zpowers_two h.1 hcomm with h5 | h5
     · exfalso
       apply hx
       have h6 : x * j₀ * x⁻¹ * j₀⁻¹ = 1 := h5

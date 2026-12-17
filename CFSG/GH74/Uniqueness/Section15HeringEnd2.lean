@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.Defs
 public import CFSG.GH74.Uniqueness.Section15HeringEnd1
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -277,11 +278,6 @@ theorem three_dvd_orderOf_of_cycle {w z u : G} (hz : w * z * w⁻¹ = u)
     rw [this] at hsplit
     exact huz hsplit
 
-theorem mem_smul_sylow_iff {q : ℕ} {S : Sylow q G} {c x : G} :
-    x ∈ ((c • S : Sylow q G) : Subgroup G) ↔ c⁻¹ * x * c ∈ (S : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [mul_assoc]
-
 theorem atMostOneCentralInvolution_of_sylow [Finite G] {S : Sylow 2 G}
     (h : AtMostOneCentralInvolution (S : Subgroup G)) (S' : Sylow 2 G) :
     AtMostOneCentralInvolution (S' : Subgroup G) := by
@@ -291,14 +287,14 @@ theorem atMostOneCentralInvolution_of_sylow [Finite G] {S : Sylow 2 G}
       ∀ s ∈ (S : Subgroup G), (c⁻¹ * z * c) * s = s * (c⁻¹ * z * c) := by
     intro z hz s hs
     have hs' : c * s * c⁻¹ ∈ ((c • S : Sylow 2 G) : Subgroup G) := by
-      rw [mem_smul_sylow_iff]
+      rw [Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff]
       simpa [mul_assoc] using hs
     have := hz _ hs'
     calc c⁻¹ * z * c * s = c⁻¹ * (z * (c * s * c⁻¹)) * c := by group
       _ = c⁻¹ * ((c * s * c⁻¹) * z) * c := by rw [this]
       _ = s * (c⁻¹ * z * c) := by group
-  have := h _ (mem_smul_sylow_iff.mp hz₁) _ (mem_smul_sylow_iff.mp hz₂)
-    (by rw [orderOf_conj', ho₁]) (by rw [orderOf_conj', ho₂]) (hc z₁ hc₁) (hc z₂ hc₂)
+  have := h _ (Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff.mp hz₁) _ (Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff.mp hz₂)
+    (by rw [orderOf_conj_inv, ho₁]) (by rw [orderOf_conj_inv, ho₂]) (hc z₁ hc₁) (hc z₂ hc₂)
   simpa using this
 
 end Group

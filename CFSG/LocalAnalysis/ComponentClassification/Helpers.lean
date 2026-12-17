@@ -6,6 +6,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import CFSG.Open.Defs
 public import CFSG.Open.OrderForm
 public import CFSG.Foundations.KCoreOpen
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -13,25 +14,19 @@ open CFSG.Open
 
 namespace CFSG.ComponentClassification.Helpers
 
-theorem not_isMulCommutative (G : Type*) [Group G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : ¬ IsMulCommutative G := by
-  rintro hcomm
-  obtain ⟨left, right, hne⟩ := hnonab
-  exact hne ((isMulCommutative_iff.mp hcomm) left right)
-
 theorem center_eq_bot (G : Type*) [Group G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
   rcases CFSG.eq_bot_or_eq_top_of_normal (Subgroup.center G)
       (inferInstance : (Subgroup.center G).Normal) with hbot | htop
   · exact hbot
-  · exact (not_isMulCommutative G hnonab
+  · exact (not_isMulCommutative_of_nonabelian G hnonab
       (Subgroup.center_eq_top_iff.mp htop)).elim
 
 theorem commutator_eq_top (G : Type*) [Group G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
   rcases CFSG.eq_bot_or_eq_top_of_normal (commutator G)
       (inferInstance : (commutator G).Normal) with hbot | htop
-  · exact (not_isMulCommutative G hnonab
+  · exact (not_isMulCommutative_of_nonabelian G hnonab
       ((commutator_eq_bot_iff G).mp hbot)).elim
   · exact htop
 
@@ -75,10 +70,6 @@ theorem oddCore_eq_bot_of_componentType (G : Type*) [Group G] [IsSimpleGroup G]
     componentClassificationOddCore G = ⊥ := by
   obtain ⟨involution, hinvolution, _⟩ := hcomp
   exact oddCore_eq_bot_of_involution G involution hinvolution
-
-theorem nonabelian_of_equiv {G H : Type*} [Group G] [Group H] (equivalence : G ≃* H)
-    (hnonab : ∃ a b : H, a * b ≠ b * a) : ∃ a b : G, a * b ≠ b * a :=
-  CFSG.KCore.nonabelian_of_mulEquiv equivalence hnonab
 
 theorem simple_quotient_order_of_surjective (G : Type*) [Group G]
     (hK : IsKProperByOrder G) (subgroup : Subgroup G) (hproper : subgroup ≠ ⊤)
@@ -173,3 +164,106 @@ theorem componentType_known_local_order (G : Type*) [Group G] [IsSimpleGroup G]
     component_central_quotient_order G hnonab hK involution hinvolution component hcomponent⟩
 
 end CFSG.ComponentClassification.Helpers
+
+end
+
+namespace CFSG.Quasithin.A318P
+variable {G : Type*} [Group G] {u : G} {v : G} {z : G}
+
+public theorem mul_pow_central (hzc : ∀ w : G, z * w = w * z) (huv : u * v = z * (v * u)) (n : ℕ) :
+    (u * v) ^ n = z⁻¹ ^ n.choose 2 * (u ^ n * v ^ n) := by
+  have hcz : ∀ w : G, Commute z w := fun w => hzc w
+  have hpow : ∀ (m : ℕ) (w : G), z⁻¹ ^ m * w = w * z⁻¹ ^ m := fun m w =>
+    ((hcz w).inv_left.pow_left m).eq
+  have hv : ∀ k : ℕ, v ^ k * u = z⁻¹ ^ k * (u * v ^ k) := fun k => by
+    have h := mul_pow_comm_central hzc huv k
+    rw [inv_pow]
+    exact eq_inv_mul_iff_mul_eq.mpr h.symm
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    calc (u * v) ^ (n + 1) = (u * v) ^ n * (u * v) := pow_succ _ _
+      _ = z⁻¹ ^ n.choose 2 * (u ^ n * v ^ n) * (u * v) := by rw [ih]
+      _ = z⁻¹ ^ n.choose 2 * (u ^ n * (v ^ n * u) * v) := by simp only [mul_assoc]
+      _ = z⁻¹ ^ n.choose 2 * (u ^ n * (z⁻¹ ^ n * (u * v ^ n)) * v) := by rw [hv n]
+      _ = z⁻¹ ^ n.choose 2 * (z⁻¹ ^ n * (u ^ n * (u * v ^ n)) * v) := by
+        rw [mul_mul_central (hpow n)]
+      _ = z⁻¹ ^ (n + 1).choose 2 * (u ^ (n + 1) * v ^ (n + 1)) := by
+        rw [Nat.choose_succ_succ', Nat.choose_one_right, add_comm n, pow_add]
+        simp only [mul_assoc, pow_succ]
+
+end CFSG.Quasithin.A318P
+
+namespace CFSG.Fischer.Classification.Recognition
+open CFSG.Open
+open scoped commutatorElement Pointwise
+variable {X : Type*} [Group X]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm {K A : Subgroup X} (hK : Open.IsQuasisimple K)
+    (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hKA : K ≤ A) : False := by
+  have htop : Subgroup.center K = ⊤ := by
+    rw [eq_top_iff]
+    intro x _
+    rw [Subgroup.mem_center_iff]
+    intro y
+    exact Subtype.ext (hA _ (hKA y.2) _ (hKA x.2))
+  have := hK.2
+  obtain ⟨a, b, hab⟩ := ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hK
+  apply hab
+  have h1 : ∀ z : K ⧸ Subgroup.center K, z = 1 := by
+    intro z
+    obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective z
+    rw [QuotientGroup.eq_one_iff, htop]
+    trivial
+  rw [h1 a, h1 b]
+
+end CFSG.Fischer.Classification.Recognition
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.I2611.isCatalogGroup_center_quotient' {Y : Type*} [Group Y] (hY : CFSG.Open.IsKGroup Y)
+    (hq : CFSG.Open.IsQuasisimple Y) : IsCatalogGroup (Y ⧸ Subgroup.center Y) := by
+  have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
+  refine hY.isCatalogGroup_of_surjective ⊤
+    (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hq)
+    ((QuotientGroup.mk' (Subgroup.center Y)).comp (⊤ : Subgroup Y).subtype) ?_
+  intro q
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ q
+  exact ⟨⟨y, Subgroup.mem_top y⟩, rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
+open CFSG
+open CFSG.Open
+open scoped commutatorElement
+variable {Q : Type*} [Group Q] [Finite Q]
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+open scoped commutatorElement
+variable {X : Type*} [Group X]
+
+public theorem szj_mul_pow_aux {f g t : X} (htf : Commute t f) (htg : Commute t g)
+    (h : g * f = t * (f * g)) (n : ℕ) : (f * g) ^ n = t ^ (n.choose 2) * (f ^ n * g ^ n) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have h2 := zje_pow_mul_eq htg h n
+    have hfn : f ^ n * t ^ n = t ^ n * f ^ n := ((htf.pow_pow n n).eq).symm
+    have hc : (n + 1).choose 2 = n.choose 2 + n := by
+      rw [show (2:ℕ) = 1 + 1 from rfl, Nat.choose_succ_succ, Nat.choose_one_right, add_comm]
+    calc (f * g) ^ (n + 1) = (f * g) ^ n * (f * g) := pow_succ _ _
+      _ = (t ^ n.choose 2 * (f ^ n * g ^ n)) * (f * g) := by rw [ih]
+      _ = t ^ n.choose 2 * (f ^ n * (g ^ n * f) * g) := by simp only [mul_assoc]
+      _ = t ^ n.choose 2 * (f ^ n * (t ^ n * (f * g ^ n)) * g) := by rw [h2]
+      _ = t ^ n.choose 2 * (t ^ n * (f ^ n * (f * g ^ n)) * g) := by
+          rw [← mul_assoc (f ^ n) (t ^ n), hfn, mul_assoc (t ^ n)]
+      _ = t ^ (n + 1).choose 2 * (f ^ (n + 1) * g ^ (n + 1)) := by
+          rw [hc, pow_add, pow_succ f n, pow_succ g n]
+          simp only [mul_assoc]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor

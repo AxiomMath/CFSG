@@ -5,6 +5,9 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.RingTheory.Coprime.Lemmas
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -169,35 +172,6 @@ end Cyclic
 
 section Integers
 
-private theorem two_pow_dvd_sub_or_add_aux {m : ℕ} {k : ℤ}
-    (h : (2 : ℤ) ^ (m + 2) ∣ k ^ 2 - 1) :
-    (2 : ℤ) ^ (m + 1) ∣ k - 1 ∨ (2 : ℤ) ^ (m + 1) ∣ k + 1 := by
-  obtain ⟨c, hc⟩ := h
-  rcases Int.even_or_odd k with ⟨b, rfl⟩ | ⟨a, rfl⟩
-  · exfalso
-    have e1 : (b + b) ^ 2 - 1 = 2 * (2 * b * b - 1) + 1 := by ring
-    have e2 : (2 : ℤ) ^ (m + 2) * c = 2 * (2 ^ (m + 1) * c) := by ring
-    rw [e1, e2] at hc
-    generalize 2 * b * b - 1 = B at hc
-    generalize (2 : ℤ) ^ (m + 1) * c = M at hc
-    omega
-  · have hm' : a * (a + 1) = 2 ^ m * c := by
-      have h4 : (4 : ℤ) * (a * (a + 1)) = 4 * (2 ^ m * c) := by
-        rw [show (4 : ℤ) * (a * (a + 1)) = (2 * a + 1) ^ 2 - 1 by ring, hc]
-        ring
-      exact mul_left_cancel₀ (by norm_num) h4
-    rcases Int.even_or_odd a with ⟨d, rfl⟩ | ⟨d, rfl⟩
-    · left
-      have hco : IsCoprime ((2 : ℤ) ^ m) (d + d + 1) := IsCoprime.pow_left ⟨-d, 1, by ring⟩
-      have hdvd : (2 : ℤ) ^ m ∣ (d + d) * (d + d + 1) := ⟨c, hm'⟩
-      obtain ⟨e, he⟩ := hco.dvd_of_dvd_mul_right hdvd
-      exact ⟨e, by rw [pow_succ]; linear_combination 2 * he⟩
-    · right
-      have hco : IsCoprime ((2 : ℤ) ^ m) (2 * d + 1) := IsCoprime.pow_left ⟨-d, 1, by ring⟩
-      have hdvd : (2 : ℤ) ^ m ∣ (2 * d + 1 + 1) * (2 * d + 1) := ⟨c, by rw [← hm']; ring⟩
-      obtain ⟨e, he⟩ := hco.dvd_of_dvd_mul_right hdvd
-      exact ⟨e, by rw [pow_succ]; linear_combination 2 * he⟩
-
 theorem not_two_pow_dvd_sq_add_one {n : ℕ} (hn : 2 ≤ n) (α : ℤ) : ¬ (2 : ℤ) ^ n ∣ α ^ 2 + 1 := by
   intro h
   have h4 : (4 : ℤ) ∣ α ^ 2 + 1 := by
@@ -217,7 +191,7 @@ theorem four_cases_of_two_pow_dvd_sq_sub_one {n : ℕ} (hn : 3 ≤ n) {α : ℤ}
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   have hn1 : m + 2 - 1 = m + 1 := by omega
   rw [hn1]
-  rcases two_pow_dvd_sub_or_add_aux h with ⟨r, hr⟩ | ⟨r, hr⟩
+  rcases sq_cases h with ⟨r, hr⟩ | ⟨r, hr⟩
   · rcases Int.even_or_odd r with ⟨j, rfl⟩ | ⟨j, rfl⟩
     · exact Or.inl ⟨j, by linear_combination hr⟩
     · exact Or.inr (Or.inr (Or.inl ⟨j, by linear_combination hr⟩))
@@ -280,32 +254,6 @@ end Integers
 section Action
 
 variable {G : Type*} [Group G]
-
-private theorem exists_mul_of_mem_sup {U V : Subgroup G}
-    (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) {m : G} (hm : m ∈ U ⊔ V) :
-    ∃ u ∈ U, ∃ v ∈ V, m = u * v := by
-  let T : Subgroup G :=
-    { carrier := {m | ∃ u ∈ U, ∃ v ∈ V, m = u * v}
-      one_mem' := ⟨1, U.one_mem, 1, V.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨u₁, hu₁, v₁, hv₁, rfl⟩ ⟨u₂, hu₂, v₂, hv₂, rfl⟩
-        refine ⟨u₁ * u₂, U.mul_mem hu₁ hu₂, v₁ * v₂, V.mul_mem hv₁ hv₂, ?_⟩
-        calc u₁ * v₁ * (u₂ * v₂) = u₁ * (v₁ * u₂) * v₂ := by group
-          _ = u₁ * (u₂ * v₁) * v₂ := by rw [hc u₂ hu₂ v₁ hv₁]
-          _ = u₁ * u₂ * (v₁ * v₂) := by group
-      inv_mem' := by
-        rintro _ ⟨u, hu, v, hv, rfl⟩
-        refine ⟨u⁻¹, U.inv_mem hu, v⁻¹, V.inv_mem hv, ?_⟩
-        rw [mul_inv_rev]
-        exact (Commute.inv_inv (show Commute u v from hc u hu v hv)).eq.symm }
-  have hle : U ⊔ V ≤ T := by
-    refine sup_le ?_ ?_
-    · intro u hu
-      exact ⟨u, hu, 1, V.one_mem, (mul_one u).symm⟩
-    · intro v hv
-      exact ⟨1, U.one_mem, v, hv, (one_mul v).symm⟩
-  obtain ⟨u, hu, v, hv, h⟩ := hle hm
-  exact ⟨u, hu, v, hv, h⟩
 
 theorem exists_exponent_of_actsPM_sq {u a : G} {n : ℕ} (hn : 3 ≤ n) (hu : orderOf u = 2 ^ n)
     (hau : a * u * a⁻¹ ∈ Subgroup.zpowers u) (ha2 : ActsPM (Subgroup.zpowers u) (a * a))
@@ -409,7 +357,7 @@ theorem exists_mul_mul_eq_one {W U V : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hU 
     fun u hu v hv => hcomm u (by rw [hW]; exact Subgroup.mem_sup_left hu) v
       (by rw [hW]; exact Subgroup.mem_sup_right hv)
   have hm : a * a ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers y := by rw [← hW]; exact ha2
-  obtain ⟨u, hu, v, hv, hmuv⟩ := exists_mul_of_mem_sup hc hm
+  obtain ⟨u, hu, v, hv, hmuv⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hm
   obtain ⟨p, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
   obtain ⟨q, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
   have hm1 : (a * a) ^ (α - 1) = 1 := by

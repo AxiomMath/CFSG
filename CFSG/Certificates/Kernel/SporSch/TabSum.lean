@@ -33,18 +33,30 @@ namespace CFSG.KS.SporSch
 
 open CFSG.KC.Enum
 
-theorem strictN_val (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem sumN_eq (m : Nat) (f : Nat → Nat) : sumN m f = ((List.range m).map f).sum := by
   induction m with
   | zero => rfl
   | succ m ih =>
     change strictN (sumN m f) (fun a => Nat.add (f m) a) = _
-    rw [strictN_val, ih, List.range_succ, List.map_append, List.sum_append, List.map_singleton,
+    rw [QMdlK.strictN_q, ih, List.range_succ, List.map_append, List.sum_append, List.map_singleton,
       List.sum_singleton]
     exact Nat.add_comm _ _
 
 end CFSG.KS.SporSch
 
 end
+
+namespace CertificateChecks.KernelSporSch.PJ2Facts
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.SporSch
+
+public theorem sumN_eq_sum (m : Nat) (f : Nat → Nat) : sumN m f = ∑ k ∈ Finset.range m, f k := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    change strictN (sumN m f) (fun a => Nat.add (f m) a) = _
+    rw [QMdlK.strictN_q, ih, Finset.sum_range_succ, Nat.add_eq, Nat.add_comm]
+
+end CertificateChecks.KernelSporSch.PJ2Facts

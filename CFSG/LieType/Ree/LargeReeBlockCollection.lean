@@ -13,18 +13,6 @@ section Collection
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem posRoots_nsmul_add_nsmul_mem :
-    ∀ α ∈ {β : Fin τ.rank → ℤ | IsRoot τ β ∧ 0 < height β},
-      ∀ β ∈ {β : Fin τ.rank → ℤ | IsRoot τ β ∧ 0 < height β}, ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
-        IsRoot τ (a • α + b • β) →
-          a • α + b • β ∈ {β : Fin τ.rank → ℤ | IsRoot τ β ∧ 0 < height β} := by
-  intro α hα β hβ a b ha hb hr
-  refine ⟨hr, ?_⟩
-  rw [height_nsmul_add_nsmul]
-  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
-  have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
-  nlinarith [hα.2, hβ.2]
-
 theorem list_prod_pinnedX_bijective
     {S : Set (Fin τ.rank → ℤ)}
     (hS : ∀ α ∈ S, IsRoot τ α ∧ 0 < height α)
@@ -179,7 +167,7 @@ theorem image_fixedRelElt_fixedOrbitRoots
   rw [fixedRelElt, list_prod_map_fixedOrbitElement, fixedOrbitRoots_eq_list]
   ext x
   simp only [Set.mem_image, Set.mem_ofPred_eq, largeReeBlockImage, List.mem_map,
-    CFSG.LieType.Ree.wordProd_smul]
+    HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem largeReeBlocks_eq_range :
     largeReeBlocks = Set.range fun i : Fin 16 => {x | x ∈ largeReeBlockTable i} := by
@@ -381,7 +369,7 @@ theorem largeReeBlockGroup_eq_map
     (canonicalRep_mem_reeFixedMonomial F4 K a hw).2
   rw [reeFixedOrbitUnipotent, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
     (canonical_weyl_root_transport F4.tag K).1 w _ fun α hα => (mem_fixedOrbitRoots_iff.1 hα).1,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
   rfl
 
 theorem largeReeBlockGroup_ne_bot

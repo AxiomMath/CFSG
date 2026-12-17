@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL5
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Surv
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -47,13 +48,13 @@ theorem genericKill_of_sl3_block {F : Type} [Field F] [Finite F] {n p0 : ℕ} [F
     (α : MulAut (projectiveSL n F)) (ρ : SpecialLinearGroup (Fin 3) F →* projectiveSL n F)
     (hρ : Function.Injective ρ) (hfix : ∀ g, α (ρ g) = ρ g) : GenericKill (projectiveSL n F) α := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have : Group.IsPerfect ρ.range := Group.IsPerfect.range ρ
   let c : ↥ρ.range →* projectiveSL 3 F :=
     (QuotientGroup.mk' (scalars 3 F)).comp (MonoidHom.ofInjective hρ).symm.toMonoidHom
   have hc : Function.Surjective c :=
     (QuotientGroup.mk'_surjective _).comp (MonoidHom.ofInjective hρ).symm.surjective
-  have hs := isSimpleGroup_projectiveSL3 F
+  have hs := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F
   have hp := isPerfect_projectiveSL3 F
   have : Nontrivial (projectiveSL 3 F) := IsSimpleGroup.toNontrivial
   refine Or.inl ⟨ρ.range, ‹_›, ?_, projectiveSL 3 F, inferInstance, hs, c, hc,

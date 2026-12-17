@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.KInputs2
 public import CFSG.GH74.Uniqueness.SU.SU5Main
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

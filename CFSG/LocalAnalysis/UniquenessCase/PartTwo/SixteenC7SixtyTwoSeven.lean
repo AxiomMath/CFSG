@@ -88,7 +88,7 @@ theorem s16c7_pRank_seven_le_three {V M : Subgroup G} (hV : IsElemAbelian 2 V)
     intro g hg
     obtain ⟨hgE, hgc⟩ := Subgroup.mem_inf.1 hg
     exact (mem_cTilde_iff hV (hMs.trans (stabTil_le_normalizer ⊥ V))).2
-      ⟨hEM hgE, hEs hgE, (s16c7_actTil_eq_one_iff_mem_centralizer V hV ⟨g, hEs hgE⟩).2 hgc⟩
+      ⟨hEM hgE, hEs hgE, (TwelveTwentyThree.actTil_bot_eq_one_iff V hV ⟨g, hEs hgE⟩).2 hgc⟩
   have hCel : IsElemAbelian 7 (E ⊓ centralizer (V : Set G)) := hEel.mono inf_le_left
   obtain ⟨j, hj⟩ := hCel.isPGroup.exists_card_eq
   have hj1 : j ≤ 1 := (CFSG.SectionRank.le_pRank (by norm_num) hCle hCel hj).trans hC

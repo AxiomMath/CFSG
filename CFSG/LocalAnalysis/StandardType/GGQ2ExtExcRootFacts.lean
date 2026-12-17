@@ -205,10 +205,6 @@ theorem distinctB_eq (m : Fin 6) : distinctB m = true := by
 theorem fixB_eq : fixB = true := by
   decide +kernel
 
-theorem int_emod_three_eq_zero_iff (z : ℤ) : z % 3 = 0 ↔ (z : ZMod 3) = 0 := by
-  rw [← Int.dvd_iff_emod_eq_zero, ZMod.intCast_zmod_eq_zero_iff_dvd]
-  norm_num
-
 end RootFacts
 
 open RootFacts
@@ -233,11 +229,6 @@ theorem root_single (m : Fin 6) (i : Root m) (k : Fin (dim m)) :
     simp [hb]
   · intro h
     exact absurd (Finset.mem_univ k) h
-
-theorem root_reflection_apply (m : Fin 6) (t u : Root m) (v : V m) :
-    root m t (reflection m u v) = root m t v - (pairing m t u : ZMod 3) * root m u v := by
-  rw [reflection_apply, map_sub, map_smul, pairing_eq, smul_eq_mul,
-    mul_comm ((root m u) v) ((pairing m t u : ZMod 3))]
 
 private theorem distinct_lt {m : Fin 6} {a b : Root m} (hab : b.val < a.val) :
     (∃ k : Fin (dim m), ((F m a k - F m b k : ℤ) : ZMod 3) ≠ 0) ∧
@@ -287,7 +278,7 @@ theorem tabFix1_eq_of_root {u t t' : Root 1} {ε : ℤ} (hε : ε = 1 ∨ ε = -
     beta_reduce
     refine allN_iff.mpr fun k hk => ?_
     have hv := h (Pi.single ⟨k, hk⟩ 1)
-    rw [root_reflection_apply, root_single, root_single, root_single] at hv
+    rw [root_reflection, root_single, root_single, root_single] at hv
     rw [beq_iff_eq, int_emod_three_eq_zero_iff, pairI_eq 1 t u]
     push_cast
     change (F 1 t' ⟨k, hk⟩ : ZMod 3) - (ε : ZMod 3) * ((F 1 t ⟨k, hk⟩ : ZMod 3) -

@@ -52,7 +52,7 @@ theorem exists_functional_ker_eq_of_finrank_quotient_eq_one {V : Type*} [AddComm
   let e : (V ⧸ U) ≃ₗ[ZMod 2] ZMod 2 :=
     LinearEquiv.ofFinrankEq _ _ (by rw [hU, Module.finrank_self])
   refine ⟨e.toLinearMap ∘ₗ U.mkQ, fun v => ?_⟩
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.map_eq_zero_iff,
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.map_eq_zero_iff,
     Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
 
 theorem binary_hyperplane_tournament_dimension_obstruction {V : Type*} [AddCommGroup V]

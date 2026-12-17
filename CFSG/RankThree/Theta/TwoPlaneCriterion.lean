@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Theta.TwoPlaneComparison
 public import CFSG.RankThree.LocalRank.PartTwoCollections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -16,7 +18,7 @@ namespace TwoPlane
 theorem card_eq_nine_or_eq_of_two_le_pRank {A Y : Subgroup G} (hAcard : Nat.card A = 27)
     (hYA : Y ≤ A) (hY : 2 ≤ CFSG.Assembly.pRank 3 Y) : Nat.card Y = 9 ∨ Y = A := by
   obtain ⟨E, hEY, -, hEcard⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3 Nat.prime_three Y
+    PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three Y
   have h9 : 3 ^ 2 ∣ Nat.card Y := by
     refine dvd_trans ?_ (card_dvd_of_le hEY)
     rw [hEcard]
@@ -55,9 +57,9 @@ theorem two_alpha_criterion_normalizer {A : Subgroup G} (hA : CFSG.Assembly.IsEl
   · rw [← hind Y hYA hY]
     exact normalizer_le_normalizer_twoAlpha Y
   · intro g hg
-    refine SteinbergBY.mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     have hBg : B.map (MulAut.conj g).toMonoidHom ≤ Y := by
-      rw [← SteinbergBY.map_conj_eq_of_mem_normalizer hg]
+      rw [← map_conj_eq_of_mem_normalizer' hg]
       exact map_mono hBA
     have hBgcard : Nat.card (B.map (MulAut.conj g).toMonoidHom) = 9 := by
       rw [card_map_of_injective (MulAut.conj g).injective, hB]

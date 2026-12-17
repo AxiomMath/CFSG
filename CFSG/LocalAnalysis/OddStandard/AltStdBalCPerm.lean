@@ -5,6 +5,7 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,11 +29,6 @@ theorem disjoint_swap_mul_swap_sq {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d)
     simp only [Perm.coe_mul, Function.comp_apply, swap_apply_def, Perm.coe_one, id_eq] at this
     split_ifs at this <;> simp_all
 
-theorem perm_conj_swap_mul_swap (σ : Perm α) (a b c d : α) :
-    σ * (swap a b * swap c d) * σ⁻¹ = swap (σ a) (σ b) * swap (σ c) (σ d) := by
-  rw [swap_apply_apply, swap_apply_apply]
-  group
-
 theorem commutator_three_cycle {σ : Perm α} (hσ : σ * σ = 1) {p q r s : α} (hp : σ p = q)
     (hr : σ r = s) (hpq : p ≠ q) (hpr : p ≠ r) (hps : p ≠ s) (hqr : q ≠ r) (hqs : q ≠ s)
     (hrs : r ≠ s) :
@@ -40,7 +36,7 @@ theorem commutator_three_cycle {σ : Perm α} (hσ : σ * σ = 1) {p q r s : α}
   have hq : σ q = p := by
     have := congrArg (fun f : Perm α => f p) hσ
     simpa [hp] using this
-  rw [perm_conj_swap_mul_swap, hp, hq, hr, mul_inv_rev, swap_inv, swap_inv]
+  rw [conj_swap_mul_swap, hp, hq, hr, mul_inv_rev, swap_inv, swap_inv]
   ext x
   simp only [Perm.coe_mul, Function.comp_apply, swap_apply_def]
   split_ifs <;> simp_all
@@ -52,7 +48,7 @@ theorem commutator_two_two {σ : Perm α} (hσ : σ * σ = 1) {p q r s : α} (hp
   have hq : σ q = p := by
     have := congrArg (fun f : Perm α => f p) hσ
     simpa [hp] using this
-  rw [perm_conj_swap_mul_swap, hp, hq, hr, hs, mul_inv_rev, swap_inv, swap_inv]
+  rw [conj_swap_mul_swap, hp, hq, hr, hs, mul_inv_rev, swap_inv, swap_inv]
   ext x
   simp only [Perm.coe_mul, Function.comp_apply, swap_apply_def]
   split_ifs <;> simp_all

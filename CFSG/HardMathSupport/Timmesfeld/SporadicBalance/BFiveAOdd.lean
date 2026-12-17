@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveAFix
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.FiveOddKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BMBaby
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -206,7 +209,7 @@ theorem odd_card_gLAPPrimeCoreOf_of_five_local [Finite G] {y : G} {P : Subgroup 
         exact this) hx
     have hZab : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := fun a ha b hb => (hb.2.1 a (hZT ha))
     have hZ2 : ∀ a ∈ Z, a * a = 1 := fun a ha => ha.2.2
-    have hsq := card_le_sq_of_involution hZab hZ2 ht'2 ht'Z
+    have hsq := card_le_sq_centralizer hZab hZ2 ht'2 ht'Z
     have hZC : Z ⊓ Subgroup.centralizer ({t'} : Set G) ≤
         O ⊓ Subgroup.centralizer ({t'} : Set G) :=
       inf_le_inf_right _ (hZT.trans hTGO)
@@ -231,7 +234,7 @@ theorem card_isPGroup_five_le_of_babyInv_ne_one {k : Fin 4} (hk : k ≠ 1) {t : 
 
 theorem babyInv_one_conj {w : B} (hw : BabyInv 1 w) (g : B) : BabyInv 1 (g * w * g⁻¹) :=
   ⟨by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]; exact hw.1,
-    (CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨g, rfl⟩)).symm.trans
+    (natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨g, rfl⟩)).symm.trans
       hw.2⟩
 
 end Classes
@@ -244,7 +247,7 @@ theorem odd_card_gLAPPrimeCoreOf_B_five {y : B} (hy : orderOf y = 5) {P : Subgro
     (hyP : y ∈ P) {t : B} (ht : BabyInv 1 t) (hty : t ∈ Subgroup.centralizer ({y} : Set B)) :
     Odd (Nat.card (GLAPPrimeCoreOf 5 (Subgroup.centralizer ({y} : Set B)))) := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   have hinv2 : ∀ w : B, w * w = 1 → w ≠ 1 → orderOf w = 2 := fun w hw hw1 => by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [sq]; exact hw) hw1

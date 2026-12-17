@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29Sg
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29T
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_conj_of_isSylowIn {G : Type} [Group G] [Finite G] {T₁ T₂ K : 
     have h1 : (⟨x, hxK⟩ : K) ∈ ((g • P₁ : Sylow 2 K) : Subgroup K) := by
       rw [hg, hP₂]
       exact hx
-    rw [mem_smul_sylow_iff, hP₁] at h1
+    rw [mem_sylow_smul_iff, hP₁] at h1
     exact h1
   · intro hx
     have hxK : x ∈ K := by
@@ -34,7 +35,7 @@ theorem exists_conj_of_isSylowIn {G : Type} [Group G] [Finite G] {T₁ T₂ K : 
     have h1 : g⁻¹ * (⟨x, hxK⟩ : K) * g ∈ (P₁ : Subgroup K) := by
       rw [hP₁]
       exact hx
-    rw [← mem_smul_sylow_iff, hg, hP₂] at h1
+    rw [← mem_sylow_smul_iff, hg, hP₂] at h1
     exact h1
 
 theorem factorization_two_eq {k n : ℕ} (hn : n ≠ 0) (h1 : 2 ^ k ∣ n) (h2 : ¬ 2 ^ (k + 1) ∣ n) :
@@ -107,7 +108,7 @@ theorem isSylowIn_T [Finite P] : Seven.IsSylowIn M.T (centralizer ({ι} : Set P)
   have hιR' : ι ∈ R' := hTR' M.iota_mem_T
   have hmemR : ∀ x : L, (x : P) ∈ R' ↔ (g : P)⁻¹ * x * g ∈ M.Q := by
     intro x
-    have h1 := mem_smul_sylow_iff (Sylow.ofCard (M.Q.subgroupOf L) hQL) g x
+    have h1 := mem_sylow_smul_iff (Sylow.ofCard (M.Q.subgroupOf L) hQL) g x
     rw [hg] at h1
     exact h1
   have hιL : ι ∈ L := M.J_le_L M.z₁_mem_J |> fun _ => (M.T_le M.iota_mem_T).2

@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.StandardType.ZS.ImpExtF4Witt
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 public import CFSG.LocalAnalysis.StandardType.ZS.ImprimSystem
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -153,12 +155,6 @@ private lemma polar_comp_of_isIsom {f : Module.Basis (Fin 4) (ZMod 3) U}
     {h : U ≃ₗ[ZMod 3] U} (hh : IsIsom 3 (phiForm f) h) (x y : U) :
     QuadraticMap.polar (phiForm f) (h x) (h y) = QuadraticMap.polar (phiForm f) x y := by
   rw [QuadraticMap.polar, QuadraticMap.polar, ← map_add, hh, hh, hh]
-
-private lemma castSucc_ne_three (i : Fin 3) : i.castSucc ≠ (3 : Fin 4) := by
-  intro h
-  have hv := congrArg Fin.val h
-  simp [Fin.castSucc] at hv
-  omega
 
 private lemma phiForm_basis_of_ne_three (f : Module.Basis (Fin 4) (ZMod 3) U)
     {j : Fin 4} (hj : j ≠ 3) : phiForm f (f j) = 1 := by
@@ -394,7 +390,7 @@ private lemma toMatrix_unitsSMul_entry {K : Type} [Field K] {V : Type} [AddCommG
       fun i j => ((w i)⁻¹ : K) * (w j : K) * LinearMap.toMatrix f f g.toLinearMap i j := by
   ext i j
   simp only [LinearMap.toMatrix_apply, Module.Basis.unitsSMul_apply,
-    Module.Basis.repr_unitsSMul, Units.smul_def, map_smul, Finsupp.smul_apply,
+    Module.Basis.repr_unitsSMul, Units.smul_def, map_smul, smul_apply,
     smul_eq_mul, mul_assoc, Units.val_inv_eq_inv_val]
   ring
 
@@ -569,41 +565,6 @@ theorem toMatrix_oPhiMat_of_commute (hp : p = 3) (f : Module.Basis (Fin 4) (ZMod
       y.toLinearMap = oPhiMat := by
   subst hp
   exact oPhi_exists_eps f ha hb hc hy hya hyc hyb hV
-
-private lemma movedSpace_conj_eq (g x : U ≃ₗ[ZMod p] U) :
-    HardMathSupport.Kantor79.movedSpace (g * x * g⁻¹) =
-      (HardMathSupport.Kantor79.movedSpace x).map (g : U →ₗ[ZMod p] U) := by
-  unfold HardMathSupport.Kantor79.movedSpace
-  ext y
-  constructor
-  · rintro ⟨z, hz⟩
-    refine ⟨((x : U →ₗ[ZMod p] U) - 1) (g⁻¹ z), ⟨g⁻¹ z, rfl⟩, ?_⟩
-    rw [← hz]
-    simp
-  · rintro ⟨w, ⟨z, rfl⟩, rfl⟩
-    refine ⟨g z, ?_⟩
-    simp
-
-private lemma movedSpace_reflection_eq_span (hp : p ≠ 2) {a : U}
-    {φ : Module.Dual (ZMod p) U} (hφ : φ a = 2) :
-    HardMathSupport.Kantor79.movedSpace (Module.reflection hφ) =
-      Submodule.span (ZMod p) {a} := by
-  apply le_antisymm
-  · rintro w ⟨v, rfl⟩
-    change Module.reflection hφ v - v ∈ Submodule.span (ZMod p) {a}
-    rw [Module.reflection_apply]
-    rw [show v - φ v • a - v = -(φ v • a) by abel]
-    exact Submodule.neg_mem _ (Submodule.smul_mem _ (φ v)
-      (Submodule.subset_span (Set.mem_singleton a)))
-  · rw [Submodule.span_singleton_le_iff_mem]
-    refine ⟨-((2 : ZMod p)⁻¹) • a, ?_⟩
-    change Module.reflection hφ (-((2 : ZMod p)⁻¹) • a) - (-((2 : ZMod p)⁻¹) • a) = a
-    rw [Module.reflection_apply]
-    have h2 : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
-    have hφa : φ (-((2 : ZMod p)⁻¹) • a) = -1 := by
-      rw [map_smul, hφ, smul_eq_mul, neg_mul, inv_mul_cancel₀ h2]
-    rw [hφa]
-    simp
 
 private lemma isIsom_mul_of_le {f : Module.Basis (Fin 4) (ZMod p) U}
     {g h : U ≃ₗ[ZMod p] U} (hg : IsIsom p (phiForm f) g) (hh : IsIsom p (phiForm f) h) :

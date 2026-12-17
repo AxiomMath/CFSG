@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.NQS134108C
 public import CFSG.Quasithin.H13.NQS13411
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -109,7 +113,7 @@ theorem eight_i (hC137 : U3.C137StatementFiveZ)
   have hV0N : H₂ ⊔ (U3.l2Of S ⊔ T) ≤ normalizer (U3.v0Of T H₂ (U3.l2Of S ⊔ T) : Set G) :=
     le_normalizer_conjClosure _ _
   have hL2N : U3.l2Of S ≤ normalizer (oTwoRes H₂ : Set G) := by
-    refine U3.le_normalizer_of_conj_mem' fun l hl k hk => ?_
+    refine CFSG.le_normalizer_of_conj fun l hl k hk => ?_
     have hlk : ⁅l, k⁆ ∈ ⁅oTwoRes H₂, U3.l2Of S⁆ := by
       rw [commutator_comm]
       exact commutator_mem_commutator hl hk
@@ -127,11 +131,11 @@ theorem eight_i (hC137 : U3.C137StatementFiveZ)
         centralizer (oTwoRes H₂ : Set G) : Subgroup G) : Set G) :=
       inf_normalizer_le_normalizer_inf
         ⟨hV0N ((le_sup_left.trans le_sup_right : U3.l2Of S ≤ H₂ ⊔ (U3.l2Of S ⊔ T)) hg),
-          le_normalizer_centralizer_of hL2N hg⟩
+          CFSG.le_normalizer_centralizer_of_le hL2N hg⟩
     exact (mem_normalizer_iff.mp hgN x).mp hx
   have hzU1 : z ∈ U3.v0Of T H₂ (U3.l2Of S ⊔ T) ⊓ centralizer (oTwoRes H₂ : Set G) :=
     mem_inf.2 ⟨le_conjClosure _ _ D.zV1.2,
-      U3.mem_centralizer_of_le_centralizer ((oTwoRes_le _).trans hH₂Gz)⟩
+      mem_centralizer_of_le_centralizer ((oTwoRes_le _).trans hH₂Gz)⟩
   have hpsi : (S.frame.ψ ⟨z, D.zV1.1⟩ : G6.PermMod 6) = e0123 := by
     refine (D.psi_z_cases).resolve_right fun h45 => ?_
     obtain ⟨c, hcL2, hcN, hcρ⟩ := U3.s134_exists_c2_mem_L2 S
@@ -203,7 +207,7 @@ theorem eight_i (hC137 : U3.C137StatementFiveZ)
   have hkK₂ : k ∈ oTwoRes H₂ := subset_closure ⟨hkH₂, hodd⟩
   have hkU2 : k ∈ normalizer ((⁅U3.v0Of T H₂ (U3.l2Of S ⊔ T), oTwoRes H₂⁆ : Subgroup G) :
       Set G) :=
-    SBd5.mem_normalizer_commutator_of (hV0N (le_sup_left (b := U3.l2Of S ⊔ T) hkH₂))
+    mem_normalizer_commutator_of_mem (hV0N (le_sup_left (b := U3.l2Of S ⊔ T) hkH₂))
       (le_normalizer hkK₂)
   rw [h6] at hkU2 h8
   have hconj : ∀ x ∈ U3.v0Of T H₂ (U3.l2Of S ⊔ T) ⊓ centralizer (U3.l2Of S : Set G),

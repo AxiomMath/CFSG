@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinLeviNormalizer
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -12,22 +14,7 @@ open scoped commutatorElement
 
 variable {F : Type} [Field F]
 
-private theorem det_sub_one_eq_trace [CharP F 2] (M : Matrix (Fin 2) (Fin 2) F) (hM : M.det = 1) :
-    (M - 1).det = M.trace := by
-  rw [Matrix.det_fin_two, Matrix.trace_fin_two]
-  simp only [Matrix.sub_apply, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
-    Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0), CharTwo.sub_eq_add]
-  have hM' : M 0 0 * M 1 1 + M 0 1 * M 1 0 = 1 := by
-    rw [Matrix.det_fin_two] at hM
-    rw [CharTwo.sub_eq_add] at hM
-    exact hM
-  have h3 : M 0 0 * M 1 1 + M 0 1 * M 1 0 + 1 = 0 := by
-    rw [hM']
-    exact CharTwo.add_self_eq_zero 1
-  linear_combination h3
-
-private theorem vecMul_pairMat_apply_inl {ι : Type*} [Fintype ι] [DecidableEq ι]
+public theorem vecMul_pairMat_apply_inl {ι : Type*} [Fintype ι] [DecidableEq ι]
     {R : Type*} [CommRing R] {a b : ι} (hab : a ≠ b)
     (g : Matrix (Fin 2) (Fin 2) R) (v : ι → R) :
     (v ᵥ* pairMat a b g) a = v a * g 0 0 + v b * g 1 0 := by
@@ -37,7 +24,7 @@ private theorem vecMul_pairMat_apply_inl {ι : Type*} [Fintype ι] [DecidableEq 
   obtain ⟨h1, _, h3, _⟩ := pairMat_apply_pair hab g
   rw [h1, h3]
 
-private theorem vecMul_pairMat_apply_inr {ι : Type*} [Fintype ι] [DecidableEq ι]
+public theorem vecMul_pairMat_apply_inr {ι : Type*} [Fintype ι] [DecidableEq ι]
     {R : Type*} [CommRing R] {a b : ι} (hab : a ≠ b)
     (g : Matrix (Fin 2) (Fin 2) R) (v : ι → R) :
     (v ᵥ* pairMat a b g) b = v a * g 0 1 + v b * g 1 1 := by
@@ -47,7 +34,7 @@ private theorem vecMul_pairMat_apply_inr {ι : Type*} [Fintype ι] [DecidableEq 
   obtain ⟨_, h2, _, h4⟩ := pairMat_apply_pair hab g
   rw [h2, h4]
 
-private theorem vecMul_pairMat_apply_of_notMem {ι : Type*} [Fintype ι] [DecidableEq ι]
+public theorem vecMul_pairMat_apply_of_notMem {ι : Type*} [Fintype ι] [DecidableEq ι]
     {R : Type*} [CommRing R] {a b : ι}
     (g : Matrix (Fin 2) (Fin 2) R) {r : ι} (hra : r ≠ a) (hrb : r ≠ b) (v : ι → R) :
     (v ᵥ* pairMat a b g) r = v r := by
@@ -58,21 +45,21 @@ private theorem vecMul_pairMat_apply_of_notMem {ι : Type*} [Fintype ι] [Decida
     rw [pairMat_apply_of_ne' hra hrb, one_apply_ne hxr, mul_zero]
   · simp
 
-private theorem eq_zero_of_vecMul_sub_one_eq_zero [CharP F 2]
+public theorem eq_zero_of_vecMul_sub_one_eq_zero [CharP F 2]
     {g : SpecialLinearGroup (Fin 2) F} (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0)
     {x : Fin 2 → F} (hx : x ᵥ* ((g : Matrix (Fin 2) (Fin 2) F) - 1) = 0) : x = 0 :=
   Matrix.eq_zero_of_vecMul_eq_zero (by
-    rw [det_sub_one_eq_trace _ (Matrix.SpecialLinearGroup.det_coe g)]
+    rw [det_sub_one_eq_trace_of_det_eq_one _ (Matrix.SpecialLinearGroup.det_coe g)]
     exact htr) hx
 
-private theorem eq_zero_of_mulVec_sub_one_eq_zero [CharP F 2]
+public theorem eq_zero_of_mulVec_sub_one_eq_zero [CharP F 2]
     {g : SpecialLinearGroup (Fin 2) F} (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0)
     {y : Fin 2 → F} (hy : ((g : Matrix (Fin 2) (Fin 2) F) - 1) *ᵥ y = 0) : y = 0 :=
   Matrix.eq_zero_of_mulVec_eq_zero (by
-    rw [det_sub_one_eq_trace _ (Matrix.SpecialLinearGroup.det_coe g)]
+    rw [det_sub_one_eq_trace_of_det_eq_one _ (Matrix.SpecialLinearGroup.det_coe g)]
     exact htr) hy
 
-private theorem eq_zero_pair_of_fixed_left [CharP F 2] {g : SpecialLinearGroup (Fin 2) F}
+public theorem eq_zero_pair_of_fixed_left [CharP F 2] {g : SpecialLinearGroup (Fin 2) F}
     (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0) {x₀ x₁ : F}
     (h₀ : x₀ * (g : Matrix (Fin 2) (Fin 2) F) 0 0 + x₁ * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = x₀)
     (h₁ : x₀ * (g : Matrix (Fin 2) (Fin 2) F) 0 1 + x₁ * (g : Matrix (Fin 2) (Fin 2) F) 1 1 = x₁) :
@@ -94,7 +81,7 @@ private theorem eq_zero_pair_of_fixed_left [CharP F 2] {g : SpecialLinearGroup (
   have hzero := eq_zero_of_vecMul_sub_one_eq_zero htr hx
   exact ⟨by simpa using congrFun hzero 0, by simpa using congrFun hzero 1⟩
 
-private theorem eq_zero_pair_of_fixed_right [CharP F 2] {g : SpecialLinearGroup (Fin 2) F}
+public theorem eq_zero_pair_of_fixed_right [CharP F 2] {g : SpecialLinearGroup (Fin 2) F}
     (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0) {y₀ y₁ : F}
     (h₀ : y₀ = (g : Matrix (Fin 2) (Fin 2) F) 0 0 * y₀ + (g : Matrix (Fin 2) (Fin 2) F) 0 1 * y₁)
     (h₁ : y₁ = (g : Matrix (Fin 2) (Fin 2) F) 1 0 * y₀ + (g : Matrix (Fin 2) (Fin 2) F) 1 1 * y₁) :
@@ -346,7 +333,7 @@ theorem exists_lam_zero_mul_levi_of_commute [CharP F 2] {m : ℕ} {g : SpecialLi
         (col_zero (Sum.inl j.succ) (hplane j) (hplane'' j)).2,
         (col_zero (Sum.inr j.succ) (hplane' j) (hplane''' j)).2⟩)
   refine ⟨h, s, hus, ?_⟩
-  apply lam_injective (0 : Fin (m + 1))
+  apply LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (0 : Fin (m + 1))
   rw [map_mul, map_mul]
   exact mul_right_cancel (by
     calc lam (0 : Fin (m + 1)) h * lam (0 : Fin (m + 1)) g *
@@ -364,25 +351,6 @@ theorem exists_lam_zero_mul_levi_of_commute [CharP F 2] {m : ℕ} {g : SpecialLi
             CFSG.StandardType.spLeviBlock m F s) := by rw [hus]
       _ = lam (0 : Fin (m + 1)) g * lam (0 : Fin (m + 1)) h *
             CFSG.StandardType.spLeviBlock m F s := by rw [mul_assoc])
-
-private theorem commutator_mul_mul_of_commute {G : Type*} [Group G] {z₁ z₂ l₁ l₂ : G}
-    (h₁₁ : Commute z₁ l₁) (h₁₂ : Commute z₁ l₂) (h₂₁ : Commute z₂ l₁) (h₂₂ : Commute z₂ l₂)
-    (hz : Commute z₁ z₂) : ⁅z₁ * l₁, z₂ * l₂⁆ = ⁅l₁, l₂⁆ := by
-  have e₁ : z₁ * l₁ = l₁ * z₁ := h₁₁.eq
-  have e₂ : z₂ * l₂ = l₂ * z₂ := h₂₂.eq
-  rw [commutatorElement_def, commutatorElement_def, _root_.mul_inv_rev, _root_.mul_inv_rev]
-  have c1 : Commute z₁ (l₁ * (z₂ * l₂) * l₁⁻¹) :=
-    (h₁₁.mul_right (hz.mul_right h₁₂)).mul_right h₁₁.inv_right
-  have c2 : Commute z₂ (l₁ * l₂ * l₁⁻¹ * l₂⁻¹) :=
-    ((h₂₁.mul_right h₂₂).mul_right h₂₁.inv_right).mul_right h₂₂.inv_right
-  calc z₁ * l₁ * (z₂ * l₂) * (l₁⁻¹ * z₁⁻¹) * (l₂⁻¹ * z₂⁻¹)
-      = (z₁ * (l₁ * (z₂ * l₂) * l₁⁻¹) * z₁⁻¹) * l₂⁻¹ * z₂⁻¹ := by group
-    _ = l₁ * (z₂ * l₂) * l₁⁻¹ * l₂⁻¹ * z₂⁻¹ := by rw [c1.eq, mul_inv_cancel_right]
-    _ = z₂ * (l₁ * l₂ * l₁⁻¹ * l₂⁻¹) * z₂⁻¹ := by
-        rw [show l₁ * (z₂ * l₂) = z₂ * (l₁ * l₂) by
-          rw [← mul_assoc, ← h₂₁.eq, mul_assoc]]
-        group
-    _ = l₁ * l₂ * l₁⁻¹ * l₂⁻¹ := by rw [c2.eq, mul_inv_cancel_right]
 
 theorem le_range_spLeviBlock_of_perfect_of_commute [CharP F 2] {m : ℕ}
     {g : SpecialLinearGroup (Fin 2) F} (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0)
@@ -402,7 +370,7 @@ theorem le_range_spLeviBlock_of_perfect_of_commute [CharP F 2] {m : ℕ}
     have hC : ⁅lam (0 : Fin (m + 1)) h₁ * CFSG.StandardType.spLeviBlock m F s₁,
         lam (0 : Fin (m + 1)) h₂ * CFSG.StandardType.spLeviBlock m F s₂⁆ =
         ⁅CFSG.StandardType.spLeviBlock m F s₁, CFSG.StandardType.spLeviBlock m F s₂⁆ :=
-      commutator_mul_mul_of_commute (lam_zero_commute_spLeviBlock h₁ s₁)
+      CFSG.commutatorElement_mul_mul_of_commute (lam_zero_commute_spLeviBlock h₁ s₁)
         (lam_zero_commute_spLeviBlock h₁ s₂) (lam_zero_commute_spLeviBlock h₂ s₁)
         (lam_zero_commute_spLeviBlock h₂ s₂) hz
     rw [hC]

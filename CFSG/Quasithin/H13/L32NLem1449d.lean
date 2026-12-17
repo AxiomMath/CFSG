@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem1449c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem card_fix_le {y : G} (hy : y ∈ l32nH T V) :
               inv_mem' := ?_ }, fun u => Iff.rfl⟩
     · rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
       refine ⟨mul_mem ha hb, ?_⟩
-      have hc := hcen _ hb' (y * a * y⁻¹) (hUH (L128A.HatU.conj_mem (HN hy) ha))
+      have hc := hcen _ hb' (y * a * y⁻¹) (hUH (conj_mem_of_mem_normalizer' (HN hy) ha))
       have e1 : y * (a * b) * y⁻¹ * (a * b)⁻¹ =
           (y * b * y⁻¹ * b⁻¹) * (y * a * y⁻¹ * a⁻¹) := by
         calc y * (a * b) * y⁻¹ * (a * b)⁻¹ =
@@ -70,7 +71,7 @@ theorem card_fix_le {y : G} (hy : y ∈ l32nH T V) :
   have hfix : ∀ u ∈ fsuU T V, (Y : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec (e (D.π u)) =
       e (D.π u) ↔ u ∈ F := by
     intro u hu
-    have hyu : y * u * y⁻¹ ∈ fsuU T V := L128A.HatU.conj_mem (HN hy) hu
+    have hyu : y * u * y⁻¹ ∈ fsuU T V := conj_mem_of_mem_normalizer' (HN hy) hu
     rw [hY, matOf_mulVec, D.ρ_π _ u hu, hF]
     constructor
     · intro h
@@ -109,7 +110,7 @@ theorem card_fix_le {y : G} (hy : y ∈ l32nH T V) :
       map_mul' := fun a b => by
         have haU := ((hF a).mp a.2).1
         have hb := ((hF b).mp b.2).2
-        have hc := hcen _ hb (y * (a : G) * y⁻¹) (hUH (L128A.HatU.conj_mem (HN hy) haU))
+        have hc := hcen _ hb (y * (a : G) * y⁻¹) (hUH (conj_mem_of_mem_normalizer' (HN hy) haU))
         have hζa : y * (a : G) * y⁻¹ * (a : G)⁻¹ ∈ l32nH T V :=
           (l32nH T V).mul_mem ((l32nH T V).mul_mem ((l32nH T V).mul_mem hy (hUH haU))
             ((l32nH T V).inv_mem hy)) ((l32nH T V).inv_mem (hUH haU))
@@ -247,7 +248,7 @@ theorem exists_out {z x : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) (hx : x⁻¹
       _ = (z' * w) * k * w⁻¹ := by rw [hw]
       _ = z' * (w * k * w⁻¹) := by group
   have hwr : ∀ w ∈ l32nH T V, w * z' = z' * w → ∀ r ∈ rI T V z', w * r * w⁻¹ ∈ rI T V z' :=
-    fun w hw hwz r hr => ⟨L128A.HatU.conj_mem (HN hw) hr.1,
+    fun w hw hwz r hr => ⟨conj_mem_of_mem_normalizer' (HN hw) hr.1,
       Subgroup.mem_centralizer_singleton_iff.mpr
         (hcc w r hwz (Subgroup.mem_centralizer_singleton_iff.mp hr.2))⟩
   have hrz2 : IsPGroup 2 ↥(rI T V z') := hU2.to_le inf_le_left

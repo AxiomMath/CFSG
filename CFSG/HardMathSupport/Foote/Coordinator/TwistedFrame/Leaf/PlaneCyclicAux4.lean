@@ -34,6 +34,8 @@ public import CFSG.RankThree.PartOne.TCX.E.D4Triality
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.TwistedFrame.Frame
 
 public noncomputable section
 
@@ -141,14 +143,6 @@ theorem e6X₂_cyclic (K : Type) [Field K] [Finite K] (w : WeylGroup Tag.E6)
     exact h1
   intro g hg
   exact isCyclic_centralizer_of_injective_hom_gen ι hι hcyc hg
-
-theorem e6Six_S₂_eq :
-    (TwClass.e6Six.S₂ : Set (Fin Tag.E6.rank → ℤ)) = parabolicRoots Tag.E6 supportA2A2 := by
-  ext α
-  refine and_congr_right fun _ => forall_congr' fun i => ?_
-  have h : ∀ i : Fin Tag.E6.rank, i.val ∈ TwClass.e6Six.J₂ ↔
-      (i = e6Index 0 ∨ i = e6Index 2 ∨ i = e6Index 4 ∨ i = e6Index 5) := by decide
-  exact imp_congr_left (not_congr ((h i).trans (mem_supportA2A2 i).symm))
 
 theorem planeCyclic_e6Six_X₂ (K : Type) [Field K] [Finite K]
     (D : LangLevi TwClass.e6Six.tag K TwClass.e6Six.w) {p : ℕ} (hp : p.Prime)

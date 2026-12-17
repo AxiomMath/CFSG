@@ -7,6 +7,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PreambleHSU
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseReflectedTorusNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 namespace CFSG
 end CFSG
@@ -65,17 +67,6 @@ private theorem cyclic_unique_involution {A : Type u} [Group A] [Finite A]
     simp [S, h1x, h1y, hxy] at hcard
   omega
 
-/-- A power (natural exponent) of an involution is trivial or the
-involution itself. -/
-private theorem pow_of_involution {G : Type u} [Group G] {s : G}
-    (hs2 : s ^ 2 = 1) (k : ℕ) : s ^ k = 1 ∨ s ^ k = s := by
-  rcases Nat.even_or_odd k with ⟨j, hk⟩ | ⟨j, hk⟩
-  · left
-    rw [hk, ← two_mul j, pow_mul, hs2, one_pow]
-  · right
-    rw [hk, pow_succ, pow_mul, hs2]
-    simp
-
 /-- A power (integer exponent) of an involution is trivial or the
 involution itself. -/
 private theorem zpow_of_involution {G : Type u} [Group G] {s : G}
@@ -98,23 +89,6 @@ private theorem zpow_of_involution {G : Type u} [Group G] {s : G}
       rw [hss]
 
 /-! ## The cyclic containment lemma for a reflected dihedral pair -/
-
-/-- A cyclic subgroup of `C(t)` containing the involution `t` lies in the
-rotation torus. -/
-private theorem cyclic_subgroup_containing_involution_le_torus
-    {G : Type u} [Group G] [Finite G]
-    {t : G} (ht : IsInvolution t)
-    (T : Subgroup G) (s : G)
-    (hTcyc : IsCyclic T) (htT : t ∈ T)
-    (hsI : IsInvolution s) (hs_not_T : s ∉ T)
-    (hinvT : ∀ x : G, x ∈ T → s * x * s⁻¹ = x⁻¹)
-    (hC : Subgroup.centralizer ({t} : Set G) = T ⊔ Subgroup.zpowers s)
-    {X : Subgroup G} (hXcyc : IsCyclic X)
-    (hXcent : X ≤ Subgroup.centralizer ({t} : Set G))
-    (htX : t ∈ X) :
-    X ≤ T := by
-  exact cyclic_subgroup_containing_involution_le_reflected_torus
-    ht T s hTcyc htT hsI hs_not_T hinvT hC hXcyc hXcent htX
 
 /-- The join of the torus and a reflection has twice the torus order. -/
 private theorem join_card_of_inverting_reflection {G : Type u} [Group G] [Finite G]
@@ -405,7 +379,7 @@ public theorem secondCase_psl2_S0_le_quotient_torus
       · apply Subtype.ext
         simpa [pow_two] using c.t_involution.2
     change IsInvolution (QuotientGroup.mk' (Subgroup.center d.E) ⟨c.t, d.t_mem_E⟩)
-    exact quotient_involution_of_involution (Subgroup.center d.E) d.center_odd htE
+    exact quotient_involution_of_odd_kernel (Subgroup.center d.E) d.center_odd htE
   let X : Subgroup Q := (c.S0.subgroupOf d.E).map q
   let e : Q ≃* PSL2 K := torus.modelEquiv.some
   let tP : PSL2 K := e tQ

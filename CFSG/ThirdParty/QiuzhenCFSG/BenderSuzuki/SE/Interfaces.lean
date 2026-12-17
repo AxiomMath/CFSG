@@ -374,3 +374,37 @@ outer strong-induction wrapper. -/
     IsSimpleGroup X → IsStronglyEmbedded M → TwoRankAtLeastTwo X
 
 end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.BenderSuzuki
+universe u
+
+public theorem centralizerTwoPrimeResidual_le_centralizer
+    {X : Type u} [Group X] (Y : Subgroup X) :
+    centralizerTwoPrimeResidual Y ≤ Subgroup.centralizer (Y : Set X) := by
+  dsimp [centralizerTwoPrimeResidual]
+  exact Subgroup.map_subtype_le _
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+open CFSG
+open PFAppendixIII
+
+/-- An ambient involution in `H` lies in the embedded involution core of
+`H`. -/
+public theorem involution_mem_involutionCoreIn
+    {X : Type u} [Group X] {H : Subgroup X} {x : X}
+    (hxH : x ∈ H) (hx : IsInvolution x) :
+    x ∈ involutionCoreIn H := by
+  let xh : H := ⟨x, hxH⟩
+  have hxh : IsInvolution xh :=
+    isInvolution_subtype_of_mem hxH hx
+  have hxhCore : xh ∈ involutionCore H := by
+    rw [involutionCore_eq_closure]
+    exact Subgroup.subset_closure hxh
+  exact ⟨xh, hxhCore, rfl⟩
+
+end CFSG.BenderSuzuki

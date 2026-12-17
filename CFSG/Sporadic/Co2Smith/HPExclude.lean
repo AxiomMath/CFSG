@@ -55,17 +55,6 @@ theorem bitVec_zero : bitVec 0 = 0 := by
   funext i
   simp [bitVec]
 
-theorem hpElt_zero_zero :
-    hpElt 0 0 = 1 := by
-  have h : fpElt 0 0 = 1 := by
-    apply Subtype.ext
-    refine Prod.ext (Subtype.ext ?_) pLift_zero
-    show cElt 0 0 = 1
-    rw [cElt, sElt_zero, one_mul, qElt, Nat.zero_div, Nat.zero_mod, bitVec_zero, Nat.cast_zero,
-      nf_zero_zero]
-  rw [hpElt, h]
-  rfl
-
 theorem hpElt_z :
     hpElt 256 0 = zHP := by
   rw [zHP_mk, hpElt]
@@ -79,7 +68,7 @@ theorem hpElt_z :
 theorem zHP_ne_one :
     zHP ≠ 1 := by
   intro h
-  rw [← hpElt_z, ← hpElt_zero_zero] at h
+  rw [← hpElt_z, ← CertificateChecks.KernelCo2Census.hpElt_zero_zero'] at h
   exact absurd (hpElt_injOn (by norm_num) (by norm_num) (by norm_num) (by norm_num) h).1
     (by norm_num)
 
@@ -122,7 +111,7 @@ theorem false_of_census
   · obtain ⟨e, he, rfl⟩ := hE.mp hy
     rcases hE1 e he fun e' he' => (hcen (hpElt e' 0) (hE.mpr ⟨e', he', rfl⟩)).symm with h | h
     · subst h
-      exact Or.inl hpElt_zero_zero
+      exact Or.inl CertificateChecks.KernelCo2Census.hpElt_zero_zero'
     · subst h
       exact Or.inr hpElt_z
   · rw [hZ, hR] at h1

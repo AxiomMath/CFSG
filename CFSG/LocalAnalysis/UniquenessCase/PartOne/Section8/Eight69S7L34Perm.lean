@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
 import CFSG.RankThree.GF2n.Stroth80.Sec93CentFixedPoints
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

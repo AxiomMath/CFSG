@@ -39,7 +39,7 @@ theorem centralizer_le_of_caseI_twelve (htri : ExactShapeTrichotomy) (h : Settin
     refine hnear (z * x) hzxC hc ?_ ?_
     · intro h'
       exact hx1 (mul_eq_left.1 h')
-    · rw [hp, card_fixFin_of_isSwap hτ]
+    · rw [hp, AltStdCycTwo.Two.card_fixFin_of_isSwap' hτ]
       norm_num
   have hxL : x ∉ L := by
     intro hxL
@@ -48,7 +48,7 @@ theorem centralizer_le_of_caseI_twelve (htri : ExactShapeTrichotomy) (h : Settin
     rw [h1, (mem_alternatingGroup.1 (e ⟨x, hxL⟩).2)] at h2
     exact absurd h2 (by decide)
   set F : Finset (Fin 12) := fixFin (permOf h d e hx) with hF
-  have hFcard : F.card = 10 := card_fixFin_of_isSwap hτ
+  have hFcard : F.card = 10 := AltStdCycTwo.Two.card_fixFin_of_isSwap' hτ
   obtain ⟨S₁, hS₁F, hS₁⟩ := Finset.exists_subset_card_eq (show 3 ≤ F.card by omega)
   have hI₁ : CaseIAt e z S₁ :=
     caseIAt_transport hex e (hS₀.trans hS₁.symm) (by rw [card_compl_fin]; omega) hI
@@ -59,11 +59,11 @@ theorem centralizer_le_of_caseI_twelve (htri : ExactShapeTrichotomy) (h : Settin
   have hDcard7 : (F \ S₁).card = 7 := by rw [Finset.card_sdiff_of_subset hS₁F]; omega
   have hR₁card : Nat.card R₁ = 3 := by
     obtain ⟨eR⟩ := exists_equiv_corr_altSub (X := G) e S₁
-    rw [card_eq_of_equiv_alt (by omega) eR, hS₁]
+    rw [card_of_alt (by omega) eR, hS₁]
     rfl
   have hDcard : Nat.card D = 2520 := by
     obtain ⟨eD⟩ := exists_equiv_corr_altSub (X := G) e (F \ S₁)
-    rw [card_eq_of_equiv_alt (by omega) eD, hDcard7]
+    rw [card_of_alt (by omega) eD, hDcard7]
     rfl
   obtain ⟨r, hrR, hr1⟩ := exists_ne_one_of_card_ge_three (G := G) e (S := S₁) (by omega)
   have hrord : orderOf r = 3 := by
@@ -193,7 +193,7 @@ theorem shapeTwo_dichotomy_twelve (htri : ExactShapeTrichotomy)
     t_mem_centralizer_corr (X := G) e hex (altSub S₀)
   have hsec := exactShape_section_three hex e hS₀ (by omega) ht
   have hKcat : CFSG.SectionRank.IsKGroupCat (Sec G (corr (X := G) e (altSub S₀))) :=
-    isKGroupCat_sec (isKGroupCat_of_kProper h.std.kProper)
+    isKGroupCat_sec (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper h.std.kProper)
       (centralizer_ne_top_of_ne_one h (exists_ne_one_of_card_ge_three e (by omega)))
   have hO := oddCore_sec_eq_bot (corr (X := G) e (altSub S₀))
   rcases htri _ _ _ (12 - S₀.card) (by omega) hKcat hO hsec with h1 | h1 | h1 | h1

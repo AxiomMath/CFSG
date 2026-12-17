@@ -4,6 +4,8 @@ public import CFSG.OddTranspositions.PartThree.Twelve.TenFiveModelCenter
 public import CFSG.OddTranspositions.PartThree.FiveReflectionFischerConverse
 public import CFSG.ClassicalInvolution.Orders.OrthogonalNeg
 public import TauCeti.Algebra.Group.Units.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -357,7 +359,7 @@ private theorem neg_one_mem_imp_cond {k : ℕ} (_hk : 4 ≤ k) {ε π : Bool}
     rw [← hnegO]
     exact hmemH
   rw [hval] at hmemH'
-  have hcases := eq_one_or_eq_or_eq_mul_of_mem_closure_pair (a := a) (b := a) ha2 ha2
+  have hcases := closure_pair_subset (a := a) (b := a) ha2 ha2
     (by rw [ha2]) hmemH'
   have key : (((-1 : (ZMod 5)ˣ) ^ (k + 1) = 1) ∧ (sqClass ε = 1)) ∨
       (((-1 : (ZMod 5)ˣ) ^ (k + 1) = -1) ∧ (sqClass ε = sqClass π)) := by
@@ -381,24 +383,12 @@ private theorem neg_one_mem_imp_cond {k : ℕ} (_hk : 4 ≤ k) {ε π : Bool}
     rw [hε]
     simp [Nat.not_even_iff_odd.mpr hodd]
 
-private theorem reflect_comm_of_polar_eq_zero {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} {u w : V} (h : polar Q u w = 0) :
-    Commute (reflect Q u) (reflect Q w) := by
-  show reflect Q u * reflect Q w = reflect Q w * reflect Q u
-  have h1 : reflect Q u * reflect Q w * (reflect Q u)⁻¹ = reflect Q w := by
-    rw [reflect_conj (reflect_mem_orthogonalGroup Q u) w, reflect_apply_of_polar_eq_zero h]
-  rw [reflect_inv] at h1
-  calc reflect Q u * reflect Q w
-      = (reflect Q u * reflect Q w) * (reflect Q u * reflect Q u) := by
-        rw [reflect_mul_self, mul_one]
-    _ = reflect Q w * reflect Q u := by rw [← mul_assoc, h1]
-
 private theorem fiveReflOf_comm_of_orthogonal {k : ℕ} (ε : Bool)
     {u w : Fin (k + 1) → ZMod 5} (h : fiveForm k ε u w = 0) :
     Commute (fiveReflOf k ε u) (fiveReflOf k ε w) := by
   apply (fiveGLIso k).injective
   rw [map_mul, map_mul, fiveGLIso_fiveReflOf, fiveGLIso_fiveReflOf]
-  exact reflect_comm_of_polar_eq_zero (by rw [fiveQ_polar, h, mul_zero])
+  exact LocalAnalysis.UniquenessCase.PartTwo.s1614_rt_commute_reflect_of_polar_eq_zero (by rw [fiveQ_polar, h, mul_zero])
 
 private theorem frame_of_cond {k : ℕ} (hk : 4 ≤ k) {ε π : Bool}
     (hcond : ε = true ↔ (π = true ∨ Even (k + 1))) :

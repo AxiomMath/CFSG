@@ -1,20 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31KG443Sec
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
 namespace CFSG.Quasithin.KGC31.NoM22
 
 open Function CFSG.Blueprint CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Quasithin.KGC31.KG443
-
-theorem pow_card_eq_zero_of_isNilpotent {F : Type*} [Field F] {n : Type*} [Fintype n]
-    [DecidableEq n] {N : Matrix n n F} (h : IsNilpotent N) : N ^ Fintype.card n = 0 := by
-  have h1 : N.charpoly = Polynomial.X ^ Fintype.card n :=
-    sub_eq_zero.mp (Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent h).eq_zero
-  have h2 := Matrix.aeval_self_charpoly N
-  rw [h1] at h2
-  simpa using h2
 
 theorem pow_four_eq_one_of_two_pow {F : Type*} [Field F] [CharP F 2] {ι : Type*} [Fintype ι]
     [DecidableEq ι] (hι : Fintype.card ι ≤ 4) {U : Matrix ι ι F} {k : ℕ} (hU : U ^ 2 ^ k = 1) :
@@ -111,16 +104,6 @@ theorem not_secOnto_quot {K : Type} [Field K] [Finite K] [CharP K 2] {ι : Type}
     [DecidableEq ι] (hι : Fintype.card ι ≤ 4) (H : Subgroup (GL ι K)) (N : Subgroup ↥H) [N.Normal] :
     ¬ SecOnto (↥H ⧸ N) (NativeSporadic.Carrier .M22) := fun h =>
   not_secOnto_glSub hι H (SecOnto.of_quot h)
-
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f)
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  refine (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr ?_
-  have : Fintype K := Fintype.ofFinite K
-  have h0 : ((2 ^ f : ℕ) : K) = 0 := by
-    rw [← hK, Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
-  rw [Nat.cast_pow] at h0
-  exact pow_eq_zero_iff (by omega) |>.mp h0
 
 end CFSG.Quasithin.KGC31.NoM22
 

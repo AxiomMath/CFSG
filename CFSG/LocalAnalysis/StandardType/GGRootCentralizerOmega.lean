@@ -14,13 +14,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.Universal.
 
 namespace RootCentOmega
 
-theorem mem_range_of_mul_mem_centralizer {U G : Type*} [Group U] [Group G] {ψ : U →* G}
-    (hC : Subgroup.centralizer (ψ.range : Set G) = ⊥) {y g : G} (hg : g ∈ ψ.range)
-    (hyg : y * g ∈ Subgroup.centralizer (ψ.range : Set G)) : y ∈ ψ.range := by
-  rw [hC, Subgroup.mem_bot] at hyg
-  rw [eq_inv_of_mul_eq_one_left hyg]
-  exact ψ.range.inv_mem hg
-
 theorem exists_zpowers_sup_of_centralizer_le {U G : Type*} [Group U] [Group G] (ψ : U →* G)
     (hψ : Function.Injective ψ) {x u : U}
     (hx : Subgroup.centralizer {x} ≤ ggOTwoPrime (Subgroup.centralizer {x})) (Y : Subgroup G)
@@ -63,7 +56,7 @@ theorem ggRootCentralizerCyclicTag_POmegaPlus : GGRootCentralizerCyclicTag .POme
     obtain ⟨g, hg, hyg⟩ :=
       PsiDiag.SpinP.exists_mem_centralizer (K := GaloisField 2 f) hn ψ hker (hYd y hy)
     exact Subgroup.mem_inf.mpr
-      ⟨RootCentOmega.mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
+      ⟨mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
   · intro ψ hadm
     exact absurd hadm.2.2 (by omega)
 
@@ -91,7 +84,7 @@ theorem ggRootCentralizerCyclicTag_POmegaMinus : GGRootCentralizerCyclicTag .POm
   obtain ⟨g, hg, hyg⟩ :=
     PsiDiag.SpinM.exists_mem_centralizer (K := GaloisField 2 f) hirr hn ψ hker (hYd y hy)
   exact Subgroup.mem_inf.mpr
-    ⟨RootCentOmega.mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
+    ⟨mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
 
 end Tags
 

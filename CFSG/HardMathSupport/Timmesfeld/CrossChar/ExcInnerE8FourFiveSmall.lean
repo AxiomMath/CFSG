@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8FourFivePBig
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwSmallThree
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.BigAnyClassTriQuad
 
 public section
 

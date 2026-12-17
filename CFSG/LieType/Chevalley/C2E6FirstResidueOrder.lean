@@ -79,7 +79,7 @@ theorem posRootSetA_perm
   intro α hα
   obtain ⟨hr, hpos, h1⟩ := mem_posRootSetA.mp hα
   refine mem_posRootSetA.mpr ⟨hr.permLattice TwistTag.E6.cartan_perm, ?_, ?_⟩
-  · rw [height_permLattice]
+  · rw [ToralSign.height_permLattice]
     exact hpos
   · change α (TwistTag.E6.perm.symm (⟨1, by decide⟩ : Fin TwistTag.E6.tag.rank)) = 0
     rw [perm_symm_i6_one]

@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.SmithL6KWedge
 public import CFSG.Certificates.Kernel.SmithL6CollSound
 public import Certificates.Data.Kernel.SmithL6KF
 public import Certificates.Data.SmithL6Facts
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Mathlib.Data.Bool.Basic_3
 
 public section
 
@@ -15,12 +18,6 @@ open CFSG.SmithE (applyCols)
 theorem apK_xor (l : List Nat) (a b : Nat) : apK l (a ^^^ b) = apK l a ^^^ apK l b := by
   rw [← applyCols_toArray, applyCols_xorL, applyCols_toArray, applyCols_toArray]
 
-theorem xor_xor_xor (a b c d : Nat) : a ^^^ b ^^^ (c ^^^ d) = a ^^^ c ^^^ (b ^^^ d) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> cases d.testBit i <;> rfl
-
 theorem killK_sound {F T : List Nat} {cols : Array Nat} (hT : cols.toList = T)
     (hs : cols.size = 20) (h : killK F T = true) :
     ∀ c < 2 ^ 20, apK F (applyCols cols c ^^^ c) = 0 := by
@@ -28,7 +25,7 @@ theorem killK_sound {F T : List Nat} {cols : Array Nat} (hT : cols.toList = T)
     (fun a b => ?_) (fun _ _ => (Nat.xor_self 0).symm) 20 (fun m hm => ?_)
   · rw [applyCols_xorL, xor_xor_xor, apK_xor]
   · simp only [killK, List.all_eq_true, List.mem_range, beq_iff_eq] at h
-    rw [applyCols_powL _ (by rw [hs]; exact hm), get0, hT]
+    rw [applyCols_powL _ (by rw [hs]; exact hm), get!_nat, hT]
     exact h m hm
 
 theorem mfPairKind_eq {k l : Nat} (hk : k < 1953) (hl : l < 1953) :

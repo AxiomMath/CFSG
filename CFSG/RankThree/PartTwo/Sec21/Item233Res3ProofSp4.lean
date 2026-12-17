@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.U4FourGroupLines
 public import CFSG.RankThree.PartOne.KF.ClsSpUpper
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -138,7 +140,7 @@ theorem sp4FourGroupLines {b : ℕ} (hb : 0 < b) (hbe : Even b) :
   have hK : Nat.card K = 2 ^ b := GaloisField.card 2 b hb.ne'
   have hdvd : 3 ∣ Nat.card K - 1 := by
     rw [hK]
-    exact three_dvd_two_pow_sub_one hbe
+    exact three_dvd_two_pow_sub_one_of_even hbe
   have hμ : Nat.card (rootsOfUnity 3 K) = 3 :=
     CFSG.LinearGroups.card_rootsOfUnity_of_dvd hdvd
   let e₀ : projSp 2 K ≃* ↥(spRev K) :=

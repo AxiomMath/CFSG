@@ -134,11 +134,11 @@ theorem mem_W0_phi (e : AlpE) : D.E.φ e ∈ alpW0 v1 v2 v3 ↔ InW0E e := by
     rw [hee]
     exact mW0_mul ew hew ey (by rcases mY0_cases ey hy' with rfl | rfl | rfl | rfl <;> simp)
   · rintro (h | h)
-    · exact mem_sup_left ((D.mem_W_phi e).2 h)
+    · exact Subgroup.mem_sup_left ((D.mem_W_phi e).2 h)
     · have hw := (D.mem_W_phi _).2 h
       have e' : D.E.φ e = D.E.φ y0E * D.E.φ (y0E⁻¹ * e) := by rw [← map_mul, mul_inv_cancel_left]
       rw [e', ← D.y0_eq]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hw)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hw)
 
 theorem exists_phi_of_mem_P {g : G} (hg : g ∈ alpP v1 v2 v3 s t) : ∃ e : AlpE, D.E.φ e = g :=
   (AlpEmb.mem_alpP_iff D.E).1 hg

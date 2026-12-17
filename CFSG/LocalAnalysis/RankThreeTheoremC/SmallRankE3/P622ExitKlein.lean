@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622ExitAbs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank619L32
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -87,28 +88,6 @@ private theorem p622Klein_card_four {L S : Subgroup C} (e : ↥L ≃* GL32) {z :
     (p622Klein_normalizer e hzL hzS)
   rw [← p622Klein_card_map e hSL]
   exact h
-
-omit [Finite C] in
-private theorem p622Klein_mem_normalizer {U : Subgroup C} {u : C} (hu : u ∈ U) :
-    u ∈ normalizer (U : Set C) := by
-  refine mem_normalizer_iff.2 fun h => ?_
-  refine ⟨fun hh => U.mul_mem (U.mul_mem hu hh) (U.inv_mem hu), fun hh => ?_⟩
-  have := U.mul_mem (U.mul_mem (U.inv_mem hu) hh) (U.inv_mem (U.inv_mem hu))
-  have key : u⁻¹ * (u * h * u⁻¹) * u⁻¹⁻¹ = h := by group
-  rw [key] at this
-  exact this
-
-omit [Finite C] in
-private theorem p622Klein_normalizer_inf {U L : Subgroup C} [L.Normal] {g : C}
-    (hgU : g ∈ normalizer (U : Set C)) : g ∈ normalizer ((U ⊓ L : Subgroup C) : Set C) := by
-  refine mem_normalizer_iff.2 fun h => ?_
-  have hU' := mem_normalizer_iff.1 hgU h
-  have hL' : h ∈ L ↔ g * h * g⁻¹ ∈ L := by
-    refine ⟨fun hh => Subgroup.Normal.conj_mem h hh g, fun hh => ?_⟩
-    have := Subgroup.Normal.conj_mem (g * h * g⁻¹) hh g⁻¹
-    rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at this
-  simp only [Subgroup.mem_inf] at hU' ⊢
-  exact and_congr hU' hL'
 
 omit [Finite C] in
 private theorem p622Klein_mem_of_pow {L : Subgroup C} (e : ↥L ≃* GL32) {x : C}
@@ -303,12 +282,12 @@ theorem p622Exit_klein {L : Subgroup C} [L.Normal] (e : ↥L ≃* GL32) {x z : C
   have hS2 : ∀ g ∈ U ⊓ L, ∃ k : ℕ, g ^ 2 ^ k = 1 := fun g hg =>
     hU2 g (Subgroup.mem_inf.1 hg).1
   have hzS : z ∈ normalizer ((U ⊓ L : Subgroup C) : Set C) :=
-    p622Klein_normalizer_inf (L := L) hzU
+    p622Klein_normalizer_inf (Y₀ := L) hzU
   obtain ⟨hpg, hne'⟩ := p622Klein_props e hSL hS2 hVne
   have hlS := p622Klein_normalizer e hzL hzS
   have hUL : U ≤ L := by
     intro u hu
-    have hun := p622Klein_normalizer_inf (L := L) (p622Klein_mem_normalizer hu)
+    have hun := p622Klein_normalizer_inf (Y₀ := L) (a_mem_norm_of_mem hu)
     let κ : ↥L ≃* ↥L :=
       { toFun := fun w => ⟨u * (w : C) * u⁻¹, Subgroup.Normal.conj_mem (w : C) w.2 u⟩
         invFun := fun w => ⟨u⁻¹ * (w : C) * u⁻¹⁻¹, Subgroup.Normal.conj_mem (w : C) w.2 u⁻¹⟩

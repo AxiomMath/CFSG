@@ -7,6 +7,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBTEvenF4AllOrders
 import CFSG.RankThree.Chevalley.SteinbergBTEvenE7E8Noninner
 import CFSG.RankThree.Chevalley.SteinbergBTEvenF4Noninner
 import CFSG.RankThree.Chevalley.EvenRealThreeCentralizingInvolution
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,7 +45,7 @@ theorem hS2_of_centralizer_inf_eq
     exact hcomm.symm
   · rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨j, hj, rfl⟩
-    have h1 : β * MulAut.conj j * β⁻¹ = MulAut.conj (β j) := mulAut_mul_conj_mul_inv β j
+    have h1 : β * MulAut.conj j * β⁻¹ = MulAut.conj (β j) := Fischer.mul_conj_mul_inv β j
     rw [hfix j (Subgroup.mem_subgroupOf.1 hj)] at h1
     calc MulAut.conj j * β = (β * MulAut.conj j * β⁻¹) * β := by rw [h1]
       _ = β * MulAut.conj j := by group

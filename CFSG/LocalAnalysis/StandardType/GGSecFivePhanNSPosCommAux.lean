@@ -56,84 +56,6 @@ theorem ggNSPosPF_exists_scalar_of_commute_SUid {K : Type} [Field K] [Finite K] 
   obtain ⟨c, hc⟩ := hNmem
   exact ⟨c, hc.symm⟩
 
-private theorem ggNSPosPF_one_le_f {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hF : Nat.card K = (2 ^ f) ^ 2) : 1 ≤ f := by
-  rcases Nat.eq_zero_or_pos f with hf | hf
-  · exfalso
-    subst hf
-    have h1 : Nat.card K = 1 := by simpa using hF
-    have := Finite.one_lt_card (α := K)
-    omega
-  · exact hf
-
-private theorem ggNSPosPF_conjTr_inv {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
-    (g : GL (Fin n) K) :
-    conjTr σ (((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) =
-      (conjTr σ ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))⁻¹ := by
-  have h : conjTr σ (((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) *
-      conjTr σ ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-    rw [← conjTr_mul]
-    have h1 : ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-        ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    rw [h1, conjTr_one]
-  exact (Matrix.inv_eq_left_inv h).symm
-
-private theorem ggNSPosPF_ggIsUnitaryMat_mul {K : Type} [Field K] [Finite K] [CharP K 2]
-    {f n : ℕ} {g₁ g₂ : GL (Fin n) K}
-    (h₁ : ggIsUnitaryMat (p := 2) (f := f) g₁) (h₂ : ggIsUnitaryMat (p := 2) (f := f) g₂) :
-    ggIsUnitaryMat (p := 2) (f := f) (g₁ * g₂) := by
-  unfold ggIsUnitaryMat at h₁ h₂ ⊢
-  rw [Units.val_mul, conjTr_mul]
-  calc conjTr (unitaryInvolution K 2 f) (g₂ : Matrix (Fin n) (Fin n) K) *
-        conjTr (unitaryInvolution K 2 f) (g₁ : Matrix (Fin n) (Fin n) K) *
-          ((g₁ : Matrix (Fin n) (Fin n) K) * (g₂ : Matrix (Fin n) (Fin n) K))
-      = conjTr (unitaryInvolution K 2 f) (g₂ : Matrix (Fin n) (Fin n) K) *
-          (conjTr (unitaryInvolution K 2 f) (g₁ : Matrix (Fin n) (Fin n) K) *
-            (g₁ : Matrix (Fin n) (Fin n) K)) *
-          (g₂ : Matrix (Fin n) (Fin n) K) := by
-        simp only [Matrix.mul_assoc]
-    _ = 1 := by rw [h₁, Matrix.mul_one, h₂]
-
-private theorem ggNSPosPF_ggIsUnitaryMat_inv {K : Type} [Field K] [Finite K] [CharP K 2]
-    {f n : ℕ} {g : GL (Fin n) K} (hg : ggIsUnitaryMat (p := 2) (f := f) g) :
-    ggIsUnitaryMat (p := 2) (f := f) g⁻¹ := by
-  unfold ggIsUnitaryMat at hg ⊢
-  rw [Matrix.coe_units_inv]
-  have h1 : conjTr (unitaryInvolution K 2 f) (g : Matrix (Fin n) (Fin n) K) =
-      ((g : Matrix (Fin n) (Fin n) K))⁻¹ := by
-    have hgg : (g : Matrix (Fin n) (Fin n) K) * ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    calc conjTr (unitaryInvolution K 2 f) (g : Matrix (Fin n) (Fin n) K)
-        = conjTr (unitaryInvolution K 2 f) (g : Matrix (Fin n) (Fin n) K) *
-            ((g : Matrix (Fin n) (Fin n) K) * ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
-          rw [hgg, Matrix.mul_one]
-      _ = (conjTr (unitaryInvolution K 2 f) (g : Matrix (Fin n) (Fin n) K) *
-            (g : Matrix (Fin n) (Fin n) K)) * ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-          rw [Matrix.mul_assoc]
-      _ = ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by rw [hg, Matrix.one_mul]
-      _ = ((g : Matrix (Fin n) (Fin n) K))⁻¹ := by rw [Matrix.coe_units_inv]
-  have h2 : conjTr (unitaryInvolution K 2 f)
-        (((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) *
-      conjTr (unitaryInvolution K 2 f) ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-    rw [← conjTr_mul]
-    have h3 : ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-        ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    rw [h3, conjTr_one]
-  rw [h1] at h2
-  rw [Matrix.coe_units_inv] at h2
-  exact h2
-
-private theorem ggNSPosPF_ggIsUnitaryMat_pow {K : Type} [Field K] [Finite K] [CharP K 2]
-    {f n : ℕ} {g : GL (Fin n) K} (hg : ggIsUnitaryMat (p := 2) (f := f) g) (k : ℕ) :
-    ggIsUnitaryMat (p := 2) (f := f) (g ^ k) := by
-  induction k with
-  | zero =>
-      unfold ggIsUnitaryMat
-      rw [pow_zero, Units.val_one, conjTr_one, Matrix.one_mul]
-  | succ k ih => rw [pow_succ]; exact ggNSPosPF_ggIsUnitaryMat_mul ih hg
-
 private noncomputable def ggNSPosPF_conjSUid {K : Type} [Field K] [Finite K] [CharP K 2]
     {f n : ℕ} (hF : Nat.card K = (2 ^ f) ^ 2) {z : GL (Fin n) K}
     (hz : ggIsUnitaryMat (p := 2) (f := f) z) : Su K 2 f n →* Su K 2 f n where
@@ -178,18 +100,18 @@ private theorem ggNSPosPF_commutator_commute_SU_aux {G : Type} [Group G] [Finite
     (h₂ : GGInducesUnitary (p := 2) (f := f) ψ b₂ g₂) :
     ∀ u : Su K 2 f n,
       ggNSPosPF_commutator g₁ g₂ * (u : GL (Fin n) K) = (u : GL (Fin n) K) * ggNSPosPF_commutator g₁ g₂ := by
-  have hf : 1 ≤ f := ggNSPosPF_one_le_f (K := K) h.card
+  have hf : 1 ≤ f := ClassicalPosition.fePSU_f_pos (F := K) h.card
   have hn : 4 ≤ n := h.four_le
   have hc_uni : ggIsUnitaryMat (p := 2) (f := f) (ggNSPosPF_commutator g₁ g₂) := by
-    have h12 := ggNSPosPF_ggIsUnitaryMat_mul h₁.1 h₂.1
-    have hA := ggNSPosPF_ggIsUnitaryMat_mul h12 (ggNSPosPF_ggIsUnitaryMat_inv h₁.1)
-    have hB := ggNSPosPF_ggIsUnitaryMat_mul hA (ggNSPosPF_ggIsUnitaryMat_inv h₂.1)
+    have h12 := ggNSPosPE_isUnitaryMat_mul h₁.1 h₂.1
+    have hA := ggNSPosPE_isUnitaryMat_mul h12 (ggNSPosPA_ggIsUnitaryMat_inv h₁.1)
+    have hB := ggNSPosPE_isUnitaryMat_mul hA (ggNSPosPA_ggIsUnitaryMat_inv h₂.1)
     simpa [ggNSPosPF_commutator] using hB
   have hb : b₁ * b₂ = b₂ * b₁ := CFSG.Open.IsElemAbelian.comm (h.bstar.2.1) hb₁ hb₂
   have hpsi : ∀ z : Su K 2 f n, ψ (ggNSPosPF_conjSUid h.card hc_uni z) = ψ z := by
     intro z
-    have hB : ggIsUnitaryMat (p := 2) (f := f) (g₂ * g₁) := ggNSPosPF_ggIsUnitaryMat_mul h₂.1 h₁.1
-    have hBinv : ggIsUnitaryMat (p := 2) (f := f) (g₂ * g₁)⁻¹ := ggNSPosPF_ggIsUnitaryMat_inv hB
+    have hB : ggIsUnitaryMat (p := 2) (f := f) (g₂ * g₁) := ggNSPosPE_isUnitaryMat_mul h₂.1 h₁.1
+    have hBinv : ggIsUnitaryMat (p := 2) (f := f) (g₂ * g₁)⁻¹ := ggNSPosPA_ggIsUnitaryMat_inv hB
     let x : Su K 2 f n := ⟨(g₂ * g₁)⁻¹ * (z : GL (Fin n) K) * (g₂ * g₁),
       conj_mem_SUid (isUnitaryInvolution_unitaryInvolution h.card).invol hBinv z.2⟩
     have hx : (x : GL (Fin n) K) = (g₂ * g₁)⁻¹ * (z : GL (Fin n) K) * (g₂ * g₁) := rfl
@@ -225,19 +147,13 @@ theorem ggNSPosPF_commutator_scalar {G : Type} [Group G] [Finite G] {p : ℕ} {B
     (h₂ : GGInducesUnitary (p := 2) (f := f) ψ b₂ g₂) :
     ∃ z : K, ((ggNSPosPF_commutator g₁ g₂ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = z • 1 := by
   have hn : 3 ≤ n := by have := h.four_le; omega
-  have hf : 1 ≤ f := ggNSPosPF_one_le_f (K := K) h.card
+  have hf : 1 ≤ f := ClassicalPosition.fePSU_f_pos (F := K) h.card
   obtain ⟨c, hc⟩ := ggNSPosPF_exists_scalar_of_commute_SUid (K := K) (f := f) (n := n) h.card hf hn
     (ggNSPosPF_commutator_commute_SU_aux h hb₁ hb₂ h₁ h₂)
   refine ⟨(c : K), ?_⟩
   rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.smul_one_eq_diagonal]
   ext i j
   simp [Matrix.scalar_apply, Matrix.diagonal_apply]
-
-private theorem ggNSPosPF_smul_one_pow {K : Type} [Semiring K] {n : ℕ} (z : K) (k : ℕ) :
-    (z • (1 : Matrix (Fin n) (Fin n) K)) ^ k = z ^ k • 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, ih, Matrix.smul_mul, Matrix.one_mul, smul_smul, pow_succ]
 
 private theorem ggNSPosPF_scalar_pow_eq_one {K : Type} [Field K] {n : ℕ} {p : ℕ} (hn : 0 < n) {z : K}
     (h : (z • (1 : Matrix (Fin n) (Fin n) K)) ^ p = 1) : z ^ p = 1 := by
@@ -272,7 +188,7 @@ theorem ggNSPosPF_commutator_pow_prime_aux {G : Type} [Group G] [Finite G] {p : 
     (_h₂ : GGInducesUnitary (p := 2) (f := f) ψ b₂ g₂) {z : K}
     (hz : ((ggNSPosPF_commutator g₁ g₂ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = z • 1) :
     z ^ p = 1 := by
-  have hf : 1 ≤ f := ggNSPosPF_one_le_f (K := K) h.card
+  have hf : 1 ≤ f := ClassicalPosition.fePSU_f_pos (F := K) h.card
   have hn4 : 4 ≤ n := h.four_le
   have hb1p : b₁ ^ p = 1 := h.bstar.2.1.2 b₁ hb₁
   have hg1p : ggIsUnitaryMat (p := 2) (f := f) (g₁ ^ p) := ggNSPosPF_ggIsUnitaryMat_pow h₁.1 p

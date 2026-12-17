@@ -42,7 +42,7 @@ theorem sub_mem_fixN_of_mem_commN [Finite F] [CharP F 2] {P : Subgroup (SL3 F)}
   rw [e, ← Matrix.mulVec_sub] at h1
   change ((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ((y : Matrix (Fin 3) (Fin 3) F) *ᵥ
     ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ x - x)) ∈ fixN P at h1
-  rwa [inv_mulVec_mulVec_SL3] at h1
+  rwa [mulVec_inv_mulVec] at h1
 
 theorem commN_le_fixN_of_two_le_finrank [Finite F] [CharP F 2] {P : Subgroup (SL3 F)}
     (hP : IsPGroup 2 P) (h2 : 2 ≤ Module.finrank F (fixN P)) : commN P ≤ fixN P := by

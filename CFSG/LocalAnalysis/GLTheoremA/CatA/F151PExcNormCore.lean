@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenPlaneDefs
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -22,8 +23,7 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   (toralRootGroup_le_normalizer_rationalRoots)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
-  (components_of_langSetup map_fixSubgroup_eq_of_conj)
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (components_of_langSetup)
 
 namespace CFSG.LocalAnalysis.GLTheoremA.F151
 
@@ -43,7 +43,7 @@ theorem compNormal_of_langSetup_of_conn {τ : Tag} {L : Type} [Field L] [IsAlgCl
   intro K hK
   obtain ⟨i, -, hKR⟩ := components_of_langSetup S hp ι hι hrange β hβ hT hap h1 hTame hK
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-    rw [map_fixSubgroup_eq_of_conj ι hι β _ hβ, hrange]
+    rw [S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ, hrange]
   have hN : S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} ≤
       Subgroup.normalizer (rationalComponent S.ρ S.Γ (rootCharHom a) i : Set (ModGL τ L)) := by
     intro g hg
@@ -111,7 +111,7 @@ theorem compNormal_E6_charTwo_three {K : Type} [Field K] [Finite K] [CharP K 2]
       (p₀ := 5) Nat.prime_five hp₀K (Or.inl le_rfl) hmon hperf (MulAut.conj x) x.1
       (baseChange_mem_adjointGroup_of_mem_inndiag (adjointGroup_le_inndiagGroup x.2))
       (fun c => rfl) hp1 hh1
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
     (natCast_ne_zero_algebraicClosure Nat.prime_three hpK) (fun h => by cases h) hT hap h1
   have hq : ¬ 3 ∣ S.D.q - 1 := by rw [hSq]; exact hK
   have hConn : ∀ y ∈ toralCentralizer Tag.E6 (AlgebraicClosure K) a, S.D.step y = y →
@@ -152,7 +152,7 @@ theorem compNormal_twE6_charTwo_three {q : TauCeti.PrimePower} (hq2 : q.p = 2)
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two Nat.prime_three).1
       ((CharP.cast_eq_zero_iff (AlgebraicClosure K) 2 3).1 h0)
     omega
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hpL (fun h => by cases h) hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL (fun h => by cases h) hT hap h1
   have hq : ¬ 3 ∣ S.D.q + 1 := by rw [hSq]; exact hq3
   have hConn : ∀ y ∈ toralCentralizer Tag.E6 (AlgebraicClosure K) a, S.D.step y = y →
       y ∈ torusGroup Tag.E6 (AlgebraicClosure K) ⊔
@@ -168,7 +168,7 @@ theorem mem_normalizer_glaPComponent_of_compNormal {R : Type} [Group R] [Finite 
     (hCN : CompNormal (MulAut.conj x)) {J : Subgroup R}
     (hJ : GLAPComponent p (Subgroup.centralizer ({x} : Set R)) J) :
     y ∈ Subgroup.normalizer (J : Set R) := by
-  have hfix := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.fixSubgroup_conj_eq x
+  have hfix := HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj x
   rw [← hfix] at hJ
   have hperf := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.glaPComponent_perfect hJ
   have hle := hPL J hJ.1 hperf

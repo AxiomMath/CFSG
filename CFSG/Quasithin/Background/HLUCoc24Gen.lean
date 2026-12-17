@@ -95,6 +95,7 @@ theorem t_ok : InvPairOK 24 t3Arr t3Inv = true ∧ InvPairOK 24 t2Arr t2Inv = tr
   decide +kernel
 
 set_option synthInstance.maxSize 1024 in
+set_option maxRecDepth 100000 in
 theorem t_pres : ∀ m < 2 ^ 11, m ∈ uTMasks → act11 t3Arr m ∈ uTMasks ∧ act11 t3Inv m ∈ uTMasks ∧
     act11 t2Arr m ∈ uTMasks ∧ act11 t2Inv m ∈ uTMasks := by
   decide +kernel

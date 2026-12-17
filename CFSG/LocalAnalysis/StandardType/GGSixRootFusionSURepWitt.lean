@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSURepBlock
 public import CFSG.LocalAnalysis.StandardType.GGInvolutionClassSU
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -229,7 +230,7 @@ theorem exists_SU_conj_of_isometry {σ : F ≃+* F} (hn : 2 ≤ n) {l : ℕ} (hl
     exact zero_ne_one hσd
   obtain ⟨μ, hμ⟩ := isSquare_of_charTwo' d⁻¹
   have hσμ : σ μ * μ = 1 := by
-    refine eq_of_mul_self_eq_mul_self_charTwo ?_
+    refine eq_of_mul_self_eq_mul_self ?_
     calc σ μ * μ * (σ μ * μ) = σ (μ * μ) * (μ * μ) := by rw [map_mul]; ring
       _ = σ d⁻¹ * d⁻¹ := by rw [← hμ]
       _ = (σ d * d)⁻¹ := by rw [map_inv₀, mul_inv]

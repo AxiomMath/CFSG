@@ -2,6 +2,10 @@ module
 
 public import CFSG.Monster.GMS.S37Two
 public import CFSG.Monster.GMS.S4Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -85,7 +89,7 @@ theorem card_line_mul_le
     Nat.card ↥(Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer {y}) * tableVOrderB ≤
       Nat.card ↥(Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer {y} ⊓
         Subgroup.centralizer {z}) * twoBabyOrder := by
-  have hprod := card_mul_card_le (A := Subgroup.centralizer ({x} : Set G) ⊓
+  have hprod := card_mul_card_le_card_inf_mul_card_of_le (A := Subgroup.centralizer ({x} : Set G) ⊓
     Subgroup.centralizer {y}) (B := Subgroup.centralizer ({y} : Set G) ⊓ Subgroup.centralizer {z})
     (L := Subgroup.centralizer ({y} : Set G)) inf_le_right inf_le_left
   have hB := card_centralizer_inf_twoANbr I.sls I.tableV I.leech hG hy hz
@@ -107,10 +111,6 @@ theorem line_contra (hLO : LineOddOrder a) (hy : IsConj a y) (hz : z ∈ twoANbr
   have := (hLO y z hy hz M hMle hodd).1
   omega
 
-theorem dvd_of_odd_of_dvd_two_pow_mul {d n : ℕ} (k : ℕ) (hd : Odd d) (h : d ∣ 2 ^ k * n) :
-    d ∣ n :=
-  (Nat.Coprime.pow_right k hd.coprime_two_right).dvd_of_dvd_mul_left h
-
 theorem exists_involution_of_gamma
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀)
     (hF4 : FourAOddOrder a z₀) (hLO : LineOddOrder a) (hOD : OddTypeDvd a z₀)
@@ -121,7 +121,7 @@ theorem exists_involution_of_gamma
   have hyA : IsConj a y := isConj_of_mem_gammaNbr hx hy
   by_contra hno
   push Not at hno
-  have hodd := odd_card_of_forall_orderOf_ne_two _ hno
+  have hodd := odd_card_of_no_order_two _ hno
   set M : Subgroup G := Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer {y} ⊓
     Subgroup.centralizer {z} with hM
   have hMle : M ≤ Subgroup.centralizer ({y} : Set G) ⊓ Subgroup.centralizer {z} := fun g hg =>
@@ -141,9 +141,9 @@ theorem exists_involution_of_gamma
   rcases mem_gammaNbr_iff.mp hy with hyx | ⟨K, hK⟩
   ·
     subst hyx
-    refine hno y ⟨⟨mem_cent_iff.mpr rfl, mem_cent_iff.mpr rfl⟩, ?_⟩
-      ((orderOf_eq_of_isConj hx).symm.trans ha)
-    exact mem_cent_iff.mpr (mul_comm_of_isConj_mul ha hx hz.1 hz.2)
+    refine hno y ⟨⟨mem_cent_iff'.mpr rfl, mem_cent_iff'.mpr rfl⟩, ?_⟩
+      ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans ha)
+    exact mem_cent_iff'.mpr (mul_comm_of_isConj_mul ha hx hz.1 hz.2)
   cases K with
   | twoA => exact table7case .two_A (by decide) hK
   | twoB => exact table7case .two_B (by decide) hK
@@ -196,14 +196,14 @@ theorem exists_involution_of_gamma
     interval_cases m
     ·
       have hd : Nat.card M ∣ 3 ^ 6 * 5 ^ 2 * 7 * 11 * 19 :=
-        dvd_of_odd_of_dvd_two_pow_mul 14 hodd (by norm_num at hdvd ⊢; exact hdvd)
+        odd_dvd_of_dvd_two_pow_mul 14 hodd (by norm_num at hdvd ⊢; exact hdvd)
       have := arith_line_five (Nat.card M) (by rw [oddTypeStab_two]; simpa using hlow)
       have := hLO2 hd
       omega
     · exact hmodd (dvd_refl 2)
     ·
       have hd : Nat.card M ∣ 3 ^ 7 * 5 ^ 2 * 7 * 11 * 19 :=
-        dvd_of_odd_of_dvd_two_pow_mul 14 hodd (by norm_num at hdvd ⊢; exact hdvd)
+        odd_dvd_of_dvd_two_pow_mul 14 hodd (by norm_num at hdvd ⊢; exact hdvd)
       have := arith_line_five_three (Nat.card M)
         (by rw [oddTypeStab_two]; linarith [hlow])
       have := hLO3 hd
@@ -211,15 +211,15 @@ theorem exists_involution_of_gamma
     · exact hmodd ⟨2, rfl⟩
     ·
       have hd : Nat.card M ∣ 3 ^ 6 * 5 ^ 2 * 7 * 11 * 19 :=
-        dvd_of_odd_of_dvd_two_pow_mul 14 hodd (by norm_num at hdvd ⊢; exact hdvd)
+        odd_dvd_of_dvd_two_pow_mul 14 hodd (by norm_num at hdvd ⊢; exact hdvd)
       have := arith_line_five (Nat.card M)
         (by rw [oddTypeStab_two]; linarith [hlow])
       have := hLO2 hd
       omega
   | sixA =>
     obtain ⟨-, hord6, hbA⟩ := id hK
-    have hxx := sq_eq_one_of_isConj ha hx
-    have hyy := sq_eq_one_of_isConj ha hyA
+    have hxx := S365.sq_of_isConj_a ha hx
+    have hyy := S365.sq_of_isConj_a ha hyA
     obtain ⟨hbb, -, hbx, hby, -⟩ := dihedral_data (m := 3) hxx hyy (by rw [hord6]) (by norm_num)
     obtain ⟨-, hbyA⟩ := dihedral_isConj (m := 3) hx hyA hxx hyy
     have hbxy : Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer {y} ≤
@@ -230,17 +230,17 @@ theorem exists_involution_of_gamma
         (K := .six_A) hK
     generalize hbdef : (x * y) ^ 3 = b at hbA hbx hby hbb hbyA hbxy
     have hbyNbr : y ∈ twoANbr a b := ⟨hyA, hbyA⟩
-    have hb2 : orderOf b = 2 := (orderOf_eq_of_isConj hbA).symm.trans ha
-    have hbxM : b ∈ Subgroup.centralizer ({x} : Set G) := mem_cent_iff.mpr hbx
-    have hbyM : b ∈ Subgroup.centralizer ({y} : Set G) := mem_cent_iff.mpr hby
+    have hb2 : orderOf b = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hbA).symm.trans ha
+    have hbxM : b ∈ Subgroup.centralizer ({x} : Set G) := mem_cent_iff'.mpr hbx
+    have hbyM : b ∈ Subgroup.centralizer ({y} : Set G) := mem_cent_iff'.mpr hby
     by_cases hzb : z = b
     · refine hno b (Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hbxM, hbyM⟩, ?_⟩) hb2
       rw [hzb]
-      exact mem_cent_iff.mpr rfl
+      exact mem_cent_iff'.mpr rfl
     by_cases hzby : z = b * y
     · refine hno b (Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hbxM, hbyM⟩, ?_⟩) hb2
       rw [hzby]
-      refine mem_cent_iff.mpr ?_
+      refine mem_cent_iff'.mpr ?_
       calc b * (b * y) = b * (y * b) := by rw [hby]
         _ = (b * y) * b := (mul_assoc _ _ _).symm
     have hzO : z ∈ tableVISet a b y := ⟨hz, hzb, hzby⟩
@@ -278,7 +278,7 @@ theorem exists_involution_of_gamma
           exact ⟨⟨gx, gy⟩, ⟨hbxy (Subgroup.mem_inf.mpr ⟨gx, gy⟩), gy⟩, gz⟩
       have hL'card : Nat.card ↥(Subgroup.centralizer ({b} : Set G) ⊓ Subgroup.centralizer {y}) =
           tableVOrderB := card_centralizer_inf_twoANbr I.sls I.tableV I.leech hG hbA hbyNbr
-      have hprod' := card_mul_card_le hA'L' hB'L'
+      have hprod' := card_mul_card_le_card_inf_mul_card_of_le hA'L' hB'L'
       rw [heq, hL'card, hA'card, hB'card] at hprod'
       exact line_contra hLO hyA hz hMle hodd
         (by have := arith_six _ _ (low_tableVIStab K hK4) hprod'; omega)

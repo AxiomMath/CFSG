@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecEK1C
 public import CFSG.Quasithin.Vol2.Ch11SecEK1E
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerSemi
 public import CFSG.Quasithin.Background.G64Realize
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -39,18 +41,6 @@ private theorem exists_coordinates_three {W : Type} [CommGroup W]
       Multiplicative.toAdd ((E w : ↥(FFModel.nat (StatedSL 3 K)).sec) :
         (FFModel.nat (StatedSL 3 K)).Amb))
   exact hE γ w
-
-private theorem pow_two_eq_one_of_coordinates {K : Type} [Field K] [CharP K 2]
-    (w : Multiplicative (Fin 3 → K)) : w ^ 2 = 1 := by
-  obtain ⟨x, rfl⟩ := Multiplicative.ofAdd.surjective w
-  have hx : x + x = 0 := by
-    funext i
-    exact CharTwo.add_self_eq_zero (x i)
-  rw [pow_two]
-  show Multiplicative.ofAdd x * Multiplicative.ofAdd x = 1
-  rw [show Multiplicative.ofAdd x * Multiplicative.ofAdd x = Multiplicative.ofAdd (x + x)
-    from rfl, hx]
-  rfl
 
 private theorem isSylowTwoOf_map_of_sylow {W : Type} [CommGroup W]
     {H : Subgroup (MulAut W)} [Finite ↥H]
@@ -88,7 +78,7 @@ theorem mem_of_fixed_sylow_three {W : Type} [CommGroup W] [Finite W]
     intro w
     refine e.map_eq_one_iff.mp ?_
     rw [map_pow]
-    exact pow_two_eq_one_of_coordinates (e w)
+    exact sq_eq_one_vec (e w)
   let P : Subgroup (MulAut W) := S.map H.subtype
   have hP : CFSG.QuasithinUnique.IsSylowTwoOf P H := isSylowTwoOf_map_of_sylow S
   obtain ⟨U₁, U₂, U₃, hU₁, -, -, -, -, -, -, -⟩ :=

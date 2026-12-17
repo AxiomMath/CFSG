@@ -12,23 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open
 
 namespace Gen2318OutAux
 
-theorem transport_mem_range {S C : Type} [Group S] [Group C] (e : S ≃* C)
-    (H : ∀ β : MulAut C, β ^ 3 = 1 → β ∈ (MulAut.conj : C →* MulAut C).range)
-    (E : Subgroup (MulAut S)) (hE : ∀ x ∈ E, x ^ 3 = 1) :
-    E ≤ (MulAut.conj : S →* MulAut S).range := by
-  intro α hα
-  have h3 : MulAut.congr e α ^ 3 = 1 := by
-    rw [← map_pow, hE α hα, map_one]
-  obtain ⟨c, hc⟩ := H _ h3
-  refine ⟨e.symm c, MulEquiv.ext fun s => ?_⟩
-  have hx := congrArg (fun φ : MulAut C => φ (e s)) hc
-  simp only [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply] at hx
-  have hy : e.symm (c * e s * c⁻¹) = α s := by
-    rw [hx, MulEquiv.symm_apply_apply]
-  rw [← hy]
-  simp only [map_mul, map_inv, MulEquiv.symm_apply_apply, MulAut.conj_apply]
-
 theorem mem_of_pow_three_eq_one {G : Type} [Group G] (I : Subgroup G)
     (hN : ∀ φ : G, ∀ c ∈ I, φ * c * φ⁻¹ ∈ I) (x : G)
     (hcov : ∀ y : G, y ∈ I ∨ ∃ c ∈ I, y = c * x) (α : G) (hα : α ^ 3 = 1) : α ∈ I := by

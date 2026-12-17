@@ -1,48 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.QuGeneral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma exists_mul_of_mem_sup {G : Type} [Group G] {A N : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ n ∈ N, a * n = n * a) {x : G} (hx : x ∈ A ⊔ N) :
-    ∃ a ∈ A, ∃ n ∈ N, a * n = x := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ n ∈ N, a * n = x}
-      one_mem' := ⟨1, A.one_mem, 1, N.one_mem, one_mul 1⟩
-      mul_mem' := by
-        rintro x y ⟨a, ha, n, hn, rfl⟩ ⟨b, hb, m, hm, rfl⟩
-        refine ⟨a * b, A.mul_mem ha hb, n * m, N.mul_mem hn hm, ?_⟩
-        calc (a * b) * (n * m) = a * (b * n) * m := by group
-          _ = a * (n * b) * m := by rw [hcomm b hb n hn]
-          _ = (a * n) * (b * m) := by group
-      inv_mem' := by
-        rintro x ⟨a, ha, n, hn, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, n⁻¹, N.inv_mem hn, ?_⟩
-        calc a⁻¹ * n⁻¹ = n⁻¹ * a⁻¹ := hcomm a⁻¹ (A.inv_mem ha) n⁻¹ (N.inv_mem hn)
-          _ = (a * n)⁻¹ := (mul_inv_rev a n).symm }
-  have hle : A ⊔ N ≤ S := by
-    rw [Subgroup.sup_eq_closure, Subgroup.closure_le]
-    rintro x (hx | hx)
-    · exact ⟨x, hx, 1, N.one_mem, mul_one x⟩
-    · exact ⟨1, A.one_mem, x, hx, one_mul x⟩
-  exact hle hx
-
-private lemma eq_one_or_eq_of_mem_zpowers_of_sq_eq_one {G : Type} [Group G] {u y : G}
-    (hu : u ^ 2 = 1) (hy : y ∈ Subgroup.zpowers u) : y = 1 ∨ y = u := by
-  rw [Subgroup.mem_zpowers_iff] at hy
-  obtain ⟨n, rfl⟩ := hy
-  have huz : u ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, hu]
-  rcases Int.even_or_odd' n with ⟨k, hk | hk⟩
-  · left
-    rw [hk, zpow_mul, huz, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, huz, one_zpow, one_mul, zpow_one]
 
 theorem qu_facts {G : Type} [Group G] {a u : G} (ha : a ^ 2 = 1) (hu : u ^ 2 = 1) (ha1 : a ≠ 1)
     (hu1 : u ≠ 1) (hau : a ≠ u) (hcomm : a * u = u * a)
@@ -186,7 +151,7 @@ theorem qu_facts {G : Type} [Group G] {a u : G} (ha : a ^ 2 = 1) (hu : u ^ 2 = 1
       exact Subgroup.isMulCommutative_closure hpair
     · intro x hx
       rw [hTsub] at hx
-      obtain ⟨y, hy, n, hn, rfl⟩ := exists_mul_of_mem_sup hcomm_zp hx
+      obtain ⟨y, hy, n, hn, rfl⟩ := exists_mul_of_mem_sup' hcomm_zp hx
       have hc : Commute y n := hcomm_zp y hy n hn
       have hy2 : y ^ 2 = 1 := by
         rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu hy with h | h
@@ -217,8 +182,8 @@ theorem qu_facts {G : Type} [Group G] {a u : G} (ha : a ^ 2 = 1) (hu : u ^ 2 = 1
         rw [← hTsub]; exact ⟨ht.1, htGa⟩
       have hmem2 : t ∈ Subgroup.zpowers (a * u) ⊔ N := by
         rw [← hTsub']; exact ⟨ht.2, htGa⟩
-      obtain ⟨y1, hy1, n1, hn1, hxy1⟩ := exists_mul_of_mem_sup hcomm_zp hmem1
-      obtain ⟨y2, hy2, n2, hn2, hxy2⟩ := exists_mul_of_mem_sup hcomm_zp_au hmem2
+      obtain ⟨y1, hy1, n1, hn1, hxy1⟩ := exists_mul_of_mem_sup' hcomm_zp hmem1
+      obtain ⟨y2, hy2, n2, hn2, hxy2⟩ := exists_mul_of_mem_sup' hcomm_zp_au hmem2
       rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu hy1 with hy1' | hy1'
       · rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hau2 hy2 with hy2' | hy2'
         · rw [hy1', one_mul] at hxy1

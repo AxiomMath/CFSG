@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -57,13 +59,6 @@ theorem of_mulEquiv {Y : Type*} [Group Y] (e : X ≃* Y) (h : FiveConfig t) : Fi
     rw [h1]
     exact h.card_eq
 
-theorem isPerfect_alternatingGroup_five : Group.IsPerfect (alternatingGroup (Fin 5)) :=
-  ⟨commutator_alternatingGroup_eq_top (α := Fin 5) (by simp)⟩
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
 theorem false_of_isSolvable (h : FiveConfig t)
     (hs : Group.IsSolvable (centralizer ({t} : Set X))) : False := by
   obtain ⟨L, hLC, -, ⟨e⟩⟩ := h.exists_comp
@@ -115,7 +110,7 @@ theorem false_of_twoConstrained (h : FiveConfig t) {Q : Subgroup X}
   have hL2 : IsPGroup 2 L := hQ.to_le hLQ
   have : Finite L := Finite.of_equiv _ e.symm.toEquiv
   obtain ⟨n, hn⟩ := hL2.exists_card_eq
-  have h60 : Nat.card L = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+  have h60 : Nat.card L = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have h3 : 3 ∣ 2 ^ n := by rw [← hn, h60]; norm_num
   exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 

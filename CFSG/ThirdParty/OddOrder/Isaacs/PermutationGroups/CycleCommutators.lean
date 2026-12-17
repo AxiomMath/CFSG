@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Group.Commutator
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.End
 
 /-!
 # Isaacs, Finite Group Theory — Ch. 8: cycle lemmas for Jordan–Bochert (Lem 8.24, 8.25)
@@ -35,16 +36,6 @@ open scoped commutatorElement
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
-omit [DecidableEq α] [Fintype α] in
-/-- `f (f⁻¹ b) = b` for a permutation, stated for `⁻¹` rather than `symm`. -/
-private lemma perm_apply_inv_self (f : Perm α) (b : α) : f (f⁻¹ b) = b :=
-  f.apply_symm_apply b
-
-omit [DecidableEq α] [Fintype α] in
-/-- `f⁻¹ (f b) = b` for a permutation, stated for `⁻¹` rather than `symm`. -/
-private lemma perm_inv_apply_self (f : Perm α) (b : α) : f⁻¹ (f b) = b :=
-  f.symm_apply_apply b
-
 /-! ### Isaacs Lem 8.24 -/
 
 /-- **Isaacs Lem 8.24** — the centralizer of an `n`-cycle in `Sym(n)` is the
@@ -52,7 +43,7 @@ cyclic group it generates: for a cycle `c` with full support,
 `C(c) = ⟨c⟩`.  (The proof is via `Equiv.Perm.IsCycle.commute_iff` rather
 than Isaacs's class-counting argument.) -/
 theorem centralizer_eq_zpowers_of_isCycle_of_support_eq_univ
-    {c : Perm α} (hc : c.IsCycle) (hsupp : c.support = Finset.univ) :
+    {c : Perm α} (hc : c.IsCycle) (hsupp : c.supportFinset = Finset.univ) :
     Subgroup.centralizer {c} = Subgroup.zpowers c := by
   apply le_antisymm
   · intro z hz
@@ -61,7 +52,7 @@ theorem centralizer_eq_zpowers_of_isCycle_of_support_eq_univ
     obtain ⟨hinv, hmem⟩ := hc.commute_iff.mp hcomm
     have hz' : ofSubtype (z.subtypePerm hinv) = z := by
       ext b
-      have hb : b ∈ c.support := hsupp ▸ Finset.mem_univ b
+      have hb : b ∈ c.supportFinset := hsupp ▸ Finset.mem_univ b
       rw [ofSubtype_apply_of_mem (z.subtypePerm hinv) hb]
       rfl
     rwa [hz'] at hmem
@@ -106,9 +97,9 @@ private lemma commutator_apply_of_unique_common_moved
     have h3 : x (y⁻¹ a) = y⁻¹ a := (huniq _ h1).resolve_right h2
     rw [hfix_inv x _ h3, perm_apply_inv_self y]
   · -- `⁅x,y⁆ (x a) = y a`
-    rw [happly, hfix_inv y _ hyxa, perm_inv_apply_self x, hxya]
+    rw [happly, hfix_inv y _ hyxa, pinv_apply_self x, hxya]
   · -- `⁅x,y⁆ (y a) = a`
-    rw [happly, perm_inv_apply_self y]
+    rw [happly, pinv_apply_self y]
     have h1 : x⁻¹ a ≠ a := hinv_ne x a hxa
     have h2 : x (x⁻¹ a) ≠ x⁻¹ a := by
       rw [perm_apply_inv_self x]
@@ -153,9 +144,9 @@ theorem isThreeCycle_commutator_of_unique_common_moved
       (huniq (x a) hxa).resolve_left fun h2 => hxa (x.injective h2)
     rw [h] at hyxa
     exact hya (y.injective hyxa)
-  have hsupp : (⁅x, y⁆ : Perm α).support = {a, x a, y a} := by
+  have hsupp : (⁅x, y⁆ : Perm α).supportFinset = {a, x a, y a} := by
     ext b
-    simp only [mem_support, Finset.mem_insert, Finset.mem_singleton]
+    simp only [mem_supportFinset_iff, Finset.mem_insert, Finset.mem_singleton]
     constructor
     · intro hb
       by_contra hnot
@@ -165,10 +156,10 @@ theorem isThreeCycle_commutator_of_unique_common_moved
       · rw [h1]; exact hxa
       · rw [h2]; exact Ne.symm hxya
       · rw [h3]; exact Ne.symm hya
-  have hcard : (⁅x, y⁆ : Perm α).support.card = 3 := by
+  have hcard : (⁅x, y⁆ : Perm α).supportFinset.card = 3 := by
     rw [hsupp, Finset.card_insert_of_notMem (by simp [Ne.symm hxa, Ne.symm hya]),
       Finset.card_insert_of_notMem (by simp [hxya]), Finset.card_singleton]
-  exact card_support_eq_three_iff.mp hcard
+  exact card_supportFinset_eq_three_iff.mp hcard
 
 end Commutator
 

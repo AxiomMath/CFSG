@@ -8,6 +8,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312HsQuot
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatIncl
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
+import Certificates.Kernel.HSDc.Facts
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.Quasithin
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Ch1.SporLat
 open CFSG.QuasithinUnique.Ch1.SporLat.HS
 open CFSG.Sporadic.HS.Native (hsData)
-
-theorem hs_Y_le_iff
-    {j jj : ℕ} (hj : j < 5)
-    (hjj : jj < 5) : (hsCtx hsLat_of_cert).Y j ≤ (hsCtx hsLat_of_cert).Y jj ↔ jj ∈ hsIncl[j]! :=
-  hs_incl hj hjj
 
 theorem hs_row_one :
     Nat.card (CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 1)) = 2 ^ 6 ∧
@@ -35,7 +31,7 @@ theorem hs_row_one :
   rcases hm with rfl | rfl | rfl | rfl | rfl
   all_goals first
     | (exfalso; simp only at h1; omega)
-    | exact ⟨card_pCore_of_card_pCoreOf (by simpa using h2), fun N _ hp => h3 N hp⟩
+    | exact ⟨A312Ru.card_pCore_of_pCoreOf (by simpa using h2), fun N _ hp => h3 N hp⟩
 
 theorem hs_row_two :
     Nat.card (CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 2)) = 2 ^ 6 := by
@@ -47,14 +43,14 @@ theorem hs_row_two :
   rcases hm with rfl | rfl | rfl | rfl | rfl
   all_goals first
     | (exfalso; simp only at h1; omega)
-    | exact card_pCore_of_card_pCoreOf (by simpa using h2)
+    | exact A312Ru.card_pCore_of_pCoreOf (by simpa using h2)
 
 theorem hs_V1_struct :
     IsZ4StarExtra2 ↥(CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 1)) :=
-  (Certificates.certificate4102.2.2.2.1).1
+  (CertificateChecks.HSF.facts.2.2.2.1).1
 
 theorem hs_V2_struct :
     IsZ4Cubed ↥(CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 2)) :=
-  (Certificates.certificate4102.2.2.2.1).2.1
+  (CertificateChecks.HSF.facts.2.2.2.1).2.1
 
 end CFSG.Quasithin.A312Hs

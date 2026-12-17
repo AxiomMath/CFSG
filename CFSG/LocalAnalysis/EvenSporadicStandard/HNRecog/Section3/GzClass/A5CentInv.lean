@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.A5CentBase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.A5WrTwoInvolutions
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -18,25 +22,11 @@ private def sigmaC2 : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1
 
 private def swapW : A5WrTwo := ⟨1, sigmaC2⟩
 
-private theorem coord_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (Multiplicative.toAdd q) with h | h
-  · left
-    rw [← ofAdd_toAdd q, h]
-    rfl
-  · right
-    rw [← ofAdd_toAdd q, h]
-
-private theorem sigmaC2_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd 1 = 1 := by decide
-
-private theorem sigmaC2_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
-
 private theorem swapW_mul_self : swapW * swapW = 1 := by
   apply RegularWreathProduct.ext
   · funext i
     simp [swapW, sigmaC2, RegularWreathProduct.mul_def]
-  · simp [swapW, sigmaC2, RegularWreathProduct.mul_def, sigmaC2_mul_self]
+  · simp [swapW, sigmaC2, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
 
 private theorem swapW_sq : swapW ^ 2 = 1 := by
   rw [pow_two]
@@ -98,10 +88,6 @@ private def diagSub : Subgroup (alternatingGroup (Fin 5) × alternatingGroup (Fi
     show a.1⁻¹ = a.2⁻¹
     rw [ha]
 
-private theorem natCard_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
 private noncomputable def diagSubEquivA5 : ↥diagSub ≃ alternatingGroup (Fin 5) where
   toFun p := p.val.1
   invFun g := ⟨(g, g), rfl⟩
@@ -111,7 +97,7 @@ private noncomputable def diagSubEquivA5 : ↥diagSub ≃ alternatingGroup (Fin 
   right_inv g := rfl
 
 private theorem card_diagSub : Nat.card ↥diagSub = 60 := by
-  rw [Nat.card_congr diagSubEquivA5, natCard_A5]
+  rw [Nat.card_congr diagSubEquivA5, card_alternatingGroup_fin_five]
 
 private theorem comap_baseEmb_Kswap : Kswap.comap A5WrTwo.baseEmb = diagSub := by
   ext p
@@ -141,7 +127,7 @@ private theorem card_centralizer_swapW : Nat.card ↥Kswap = 120 := by
   have hrange_top : phiSwap.range = ⊤ := by
     rw [Subgroup.eq_top_iff']
     intro q
-    rcases coord_cases q with rfl | rfl
+    rcases zmodTwo_cases q with rfl | rfl
     · exact MonoidHom.mem_range.mpr ⟨1, map_one phiSwap⟩
     · have hmem : swapW ∈ Kswap := by
         show swapW ∈ Subgroup.centralizer ({swapW} : Set A5WrTwo)
@@ -188,7 +174,7 @@ private theorem a5CentralizerCard_eq_four :
     ∀ x : alternatingGroup (Fin 5), x ≠ 1 → x ^ 2 = 1 → a5CentralizerCard x = 4 := by
   decide +kernel
 
-private theorem card_centralizer_A5_involution {x : alternatingGroup (Fin 5)} (hx1 : x ≠ 1)
+public theorem card_centralizer_A5_involution {x : alternatingGroup (Fin 5)} (hx1 : x ≠ 1)
     (hx2 : x ^ 2 = 1) :
     Nat.card ↥(Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 5)))) = 4 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -199,25 +185,13 @@ private theorem card_centralizer_A5_involution {x : alternatingGroup (Fin 5)} (h
   ext y
   simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
-private theorem card_centralizer_one_A5 :
-    Nat.card ↥(Subgroup.centralizer ({(1 : alternatingGroup (Fin 5))} : Set _)) = 60 := by
-  have htop : Subgroup.centralizer ({(1 : alternatingGroup (Fin 5))} : Set _) = ⊤ := by
-    rw [Subgroup.centralizer_eq_top_iff_subset, Set.singleton_subset_iff]
-    exact Subgroup.mem_center_iff.mpr (fun g => by simp)
-  rw [htop, Subgroup.card_top, natCard_A5]
-
-private theorem alternating_involution_conj :
-    ∀ g g' : alternatingGroup (Fin 5), g ^ 2 = 1 → g ≠ 1 → g' ^ 2 = 1 → g' ≠ 1 →
-      ∃ c : alternatingGroup (Fin 5), c * g * c⁻¹ = g' := by
-  decide +kernel
-
 theorem card_centralizer_outer_involution {u : A5WrTwo} (hu : u ∉ commutator A5WrTwo)
     (hu2 : u ^ 2 = 1) :
     Nat.card ↥(Subgroup.centralizer ({u} : Set A5WrTwo)) = 120 := by
   have hs_notMem : swapW ∉ commutator A5WrTwo := by
     rw [A5WrTwo.commutator_eq_ker]
     intro h
-    exact sigmaC2_ne_one (by simp [swapW, sigmaC2, RegularWreathProduct.rightHom] at h)
+    exact ofAdd_one_ne_one (by simp [swapW, sigmaC2, RegularWreathProduct.rightHom] at h)
   obtain ⟨b, _hb, hbu⟩ := A5WrTwo.exists_conj_of_outer_involutions hu hs_notMem hu2 swapW_sq
   have hcard := card_centralizer_conj b u
   rw [hbu] at hcard
@@ -260,7 +234,7 @@ theorem baseInvolution_cases {u : A5WrTwo} (hu : u ∈ commutator A5WrTwo) (hu2 
       card_centralizer_A5_involution hx1 hp1sq
     have hc2 : Nat.card ↥(Subgroup.centralizer ({p.2} : Set (alternatingGroup (Fin 5)))) = 60 := by
       rw [hy]
-      exact card_centralizer_one_A5
+      exact cSideShape_card_centralizer_one_a5
     refine Or.inl ⟨p.1, hp1sq, hx1, Or.inl ?_, ?_⟩
     · rw [← hpe, hy]
     · rw [hcu, hc1, hc2]
@@ -280,14 +254,14 @@ theorem baseInvolution_cases {u : A5WrTwo} (hu : u ∈ commutator A5WrTwo) (hu2 
       have hc1 : Nat.card ↥(Subgroup.centralizer ({p.1} : Set (alternatingGroup (Fin 5)))) =
           60 := by
         rw [hx]
-        exact card_centralizer_one_A5
+        exact cSideShape_card_centralizer_one_a5
       have hc2 : Nat.card ↥(Subgroup.centralizer ({p.2} : Set (alternatingGroup (Fin 5)))) = 4 :=
         card_centralizer_A5_involution hy1 hp2sq
       refine Or.inl ⟨p.2, hp2sq, hy1, Or.inr ?_, ?_⟩
       · rw [← hpe, hx]
       · rw [hcu, hc1, hc2]
     · have hconj : IsConj p.1 p.2 :=
-        isConj_iff.mpr (alternating_involution_conj p.1 p.2 hp1sq hx hp2sq hy)
+        isConj_iff.mpr (A5_invol_conj p.1 p.2 hp1sq hx hp2sq hy)
       have hcard := card_centralizer_baseEmb_of_isConj (x := p.1) (y := p.2) hconj
       have hcu : Nat.card ↥(Subgroup.centralizer ({u} : Set A5WrTwo)) =
           Nat.card ↥(Subgroup.centralizer ({p.1} : Set (alternatingGroup (Fin 5)))) *

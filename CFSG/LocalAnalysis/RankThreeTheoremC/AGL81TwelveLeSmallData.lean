@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
 import CFSG.Adapters.LinearCatalogStated
 public import CFSG.Quasithin.Background.FLcModel
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -52,7 +53,7 @@ theorem small_data
       obtain ⟨dd, hv⟩ := d
       simp only at hd'
       subst hd'
-      obtain ⟨hpq, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq
+      obtain ⟨hpq, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
       have hM := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
       rw [hpq, hf] at hM
       obtain ⟨e₇⟩ := CFSG.GH74.KGroups.L27.equiv_of_lieModel (Or.inl ⟨by decide, hM⟩)
@@ -65,7 +66,7 @@ theorem small_data
       obtain ⟨dd, hv⟩ := d
       simp only at hd'
       subst hd'
-      obtain ⟨hpq, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+      obtain ⟨hpq, hf⟩ := primePower_eq_of_card Nat.prime_three hq
       have hM := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hpq, hf] at hM
       obtain ⟨eU⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, hM⟩)

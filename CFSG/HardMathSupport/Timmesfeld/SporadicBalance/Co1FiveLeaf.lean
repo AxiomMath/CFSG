@@ -4,8 +4,6 @@ public import CFSG.Sporadic.Co1Block.Perm
 public import CFSG.Sporadic.Co1Block.Tools
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import Certificates.Data.CFSGNative.Timmesfeld.Co1Five
-public import Certificates.Certificate2043
-public import Certificates.Certificate3024
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
@@ -17,6 +15,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.Sporadic.Co1.Module.InvPermChar
+import Certificates.Kernel.Co1B.C2043
 
 public section
 
@@ -82,21 +81,16 @@ theorem μG_apply (x : ↥GA) : μG x = ((x : GL24) : Matrix (Fin 24) (Fin 24) (
 
 theorem μG_injective : Function.Injective μG := fun _ _ h => Subtype.ext (Units.ext h)
 
-unseal CFSG.Sporadic.Co1Block.certVecs in
-theorem certVecs_size : certVecs.size = 98280 := by
-  unfold certVecs CFSG.Monster.B.Co2.Native.hexTable
-  rw [Array.size_ofFn]
-
 theorem mem_certVecs_iff {x : ℕ} : x ∈ certVecs.toList ↔ ∃ i < 98280, certVecs[i]! = x := by
   constructor
   · intro h
     obtain ⟨i, hi, e⟩ := List.getElem_of_mem h
     have hi' : i < certVecs.size := by rwa [Array.length_toList] at hi
-    refine ⟨i, by rw [← certVecs_size]; exact hi', ?_⟩
+    refine ⟨i, by rw [← CertificateChecks.KernelCo1B.certVecs_size]; exact hi', ?_⟩
     rw [getElem!_pos certVecs i hi', ← e]
     exact (Array.getElem_toList hi').symm
   · rintro ⟨i, hi, rfl⟩
-    have hi' : i < certVecs.size := by rw [certVecs_size]; exact hi
+    have hi' : i < certVecs.size := by rw [CertificateChecks.KernelCo1B.certVecs_size]; exact hi
     rw [getElem!_pos certVecs i hi', ← Array.getElem_toList hi']
     exact List.getElem_mem _
 
@@ -201,27 +195,9 @@ theorem take_map_orbImg (omT : Array Rows) (us : List ℕ) (n : ℕ) (hn : n ≤
     have hi' : i < us.length := by omega
     simp [List.getD_eq_getElem?_getD, hi']
 
-theorem commGL_pow {a b : GL24} (e : a * b = b * a) (n : ℕ) : a * b ^ n = b ^ n * a := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, ← mul_assoc, ih, mul_assoc, mul_assoc, ← e]
-
 theorem commGL_mul {a b c : GL24} (e1 : a * b = b * a) (e2 : a * c = c * a) :
     a * (b * c) = (b * c) * a := by
   rw [← mul_assoc, e1, mul_assoc, e2, ← mul_assoc]
-
-theorem validRows_mul' {X Y : Rows} (hX : validRows X = true) (hY : validRows Y = true) :
-    validRows (Native.mul X Y) = true := by
-  have hXs := CFSG.Sporadic.Co1.Module.validRows_size hX
-  unfold Native.mul mulRows validRows
-  simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq]
-  refine ⟨by rw [Array.size_map, hXs], fun i hi => ?_⟩
-  rw [Array.getElem_map]
-  exact CFSG.Sporadic.Co1.Module.vecMulN_lt _ (fun j => by
-    by_cases hj : j < Y.size
-    · simp only [Array.getElem?_eq_getElem hj, Option.getD_some]
-      exact CFSG.Sporadic.Co1.Module.validRows_lt hY (by simp)
-    · rw [Array.getElem?_eq_none (Nat.le_of_not_lt hj)]; norm_num) _
 
 theorem validRows_one : validRows (Native.one ()) = true := by
   unfold Native.one validRows idRows
@@ -236,7 +212,7 @@ theorem validRows_pow {X : Rows} (hX : validRows X = true) (e : ℕ) :
     validRows (Native.pow X e) = true := by
   induction e with
   | zero => exact validRows_one
-  | succ e ih => exact validRows_mul' ih hX
+  | succ e ih => exact Sporadic.Co1Patterson.validRows_mul ih hX
 
 theorem validRows_colsToRows (cols : List ℕ) : validRows (colsToRows cols) = true := by
   unfold colsToRows validRows

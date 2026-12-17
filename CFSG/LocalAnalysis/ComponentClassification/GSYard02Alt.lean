@@ -65,35 +65,6 @@ private theorem natCard_closure {gs : List G} (hinv : ∀ g ∈ gs, g * g = 1)
       ((Subgroup.closure {g | g ∈ gs} : Subgroup G) : Set G).ncard := Nat.card_coe_set_eq _
   rw [h1, hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hnd, length_subprods]
 
-private theorem natCard_sup_of_le_normalizer (E K : Subgroup G)
-    (hK : K ≤ normalizer (E : Set G)) (hdisj : ∀ x ∈ E, x ∈ K → x = 1) :
-    Nat.card ↥(E ⊔ K) = Nat.card E * Nat.card K := by
-  have hset : ((E ⊔ K : Subgroup G) : Set G) = (E : Set G) * (K : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left E K hK
-  rw [← Nat.card_prod]
-  refine (Nat.card_eq_of_bijective (fun p : E × K => (⟨(p.1 : G) * p.2,
-    mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ : ↥(E ⊔ K)))
-    ⟨?_, ?_⟩).symm
-  · rintro ⟨⟨e₁, he₁⟩, ⟨k₁, hk₁⟩⟩ ⟨⟨e₂, he₂⟩, ⟨k₂, hk₂⟩⟩ h
-    have h' : e₁ * k₁ = e₂ * k₂ := congrArg Subtype.val h
-    have hmem : e₂⁻¹ * e₁ ∈ E := mul_mem (inv_mem he₂) he₁
-    have hmem' : e₂⁻¹ * e₁ ∈ K := by
-      have : e₂⁻¹ * e₁ = k₂ * k₁⁻¹ := by
-        calc e₂⁻¹ * e₁ = e₂⁻¹ * (e₁ * k₁) * k₁⁻¹ := by group
-          _ = e₂⁻¹ * (e₂ * k₂) * k₁⁻¹ := by rw [h']
-          _ = k₂ * k₁⁻¹ := by group
-      rw [this]
-      exact mul_mem hk₂ (inv_mem hk₁)
-    have he : e₁ = e₂ := (inv_mul_eq_one.mp (hdisj _ hmem hmem')).symm
-    subst he
-    have hk : k₁ = k₂ := mul_left_cancel h'
-    subst hk
-    rfl
-  · rintro ⟨x, hx⟩
-    have hx' : x ∈ (E : Set G) * (K : Set G) := hset ▸ hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-
 end generic
 
 section tables

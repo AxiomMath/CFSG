@@ -38,7 +38,7 @@ theorem n24_excl (H : Subgroup (GL (Fin 6) (ZMod 2)))
         calc h * z₀ = (z₀ * h * z₀) * z₀ := by rw [← e]
           _ = z₀ * h := by rw [mul_assoc, hz0z0, mul_one]
       exact B₀.mul_mem (n24_cent_norm h hhz (hc h hh hhz)) hz0B
-  rcases gl62OvergroupsEq_holds _ hBX hCX with
+  rcases Certificates.certificate36405 _ hBX hCX with
     ⟨hXe, hcard⟩ | ⟨hXe, hcard⟩ | ⟨hXe, hcard⟩ | ⟨hXe, hcard⟩ | ⟨hXe, hcard⟩
   · have h1 := Subgroup.card_dvd_of_le hHX
     rw [hcard] at h1

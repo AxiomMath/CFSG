@@ -11,10 +11,8 @@ import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.ClassicalInvolution.QuaternionStructure
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -74,16 +72,10 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
 import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -97,14 +89,11 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 import Certificates.Certificate10
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
 import Certificates.Certificate11
 import Certificates.Certificate12
 import Certificates.Certificate3
-import Certificates.Certificate3085Base
 import Certificates.Certificate4
 import Certificates.Certificate42
 import Certificates.Certificate44
@@ -113,6 +102,9 @@ import Certificates.Certificate6
 import Certificates.Certificate7
 import Certificates.Certificate8
 import Certificates.Certificate9
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

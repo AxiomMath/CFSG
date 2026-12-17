@@ -79,8 +79,8 @@ theorem suBlock_subgroupOf_normal (hK : Nat.card K = 4) {ζ : Kˣ} (hζ : orderO
     {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hφ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹) φ) :
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹) φ) :
     ((suBlock hK I).subgroupOf (TauCeti.fixedSubgroup φ.toMonoidHom)).Normal := by
   classical
   have hU : UnitaryFieldData 2 1 K := ⟨Nat.prime_two, le_rfl, hK⟩
@@ -225,8 +225,8 @@ private theorem entries_zero_of_mem_fixed {ζ : Kˣ} (hζ : orderOf ζ = 3)
     {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hφ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹) φ)
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹) φ)
     {g : ↥(LargeEvenSUGroup (Fin d) K 2)}
     (hg : LargeEvenProjMk _ g ∈ TauCeti.fixedSubgroup φ.toMonoidHom) :
     (∀ i j, i ∈ I → j ∉ I → ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) i j = 0) ∧
@@ -341,8 +341,8 @@ theorem isSolvable_fixedSubgroup_quotient_suBlock (hK : Nat.card K = 4) {ζ : K�
     {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hφ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹) φ)
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹) φ)
     [((suBlock hK I).subgroupOf (TauCeti.fixedSubgroup φ.toMonoidHom)).Normal] :
     Group.IsSolvable (↥(TauCeti.fixedSubgroup φ.toMonoidHom) ⧸
       (suBlock hK I).subgroupOf (TauCeti.fixedSubgroup φ.toMonoidHom)) := by

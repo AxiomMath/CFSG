@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1c
 import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251c
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.RankThree.PartOne.S11d.OutCentral
 
 public section
 
@@ -41,7 +44,7 @@ theorem rhoL_ne_one_of_mem {L : Subgroup G} (hZ : center (Bar2 L) = ⊥) {a : G}
     calc z * _ = (_ * z * _⁻¹) * _ := by rw [hz]
       _ = _ * z := by group
   rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hc
-  exact P2251c.not_mem_of_orderOf_eq_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
+  exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
     (orderOf_eq_prime ha3 ha1) (mem_map.2 ⟨⟨a, haL⟩, hc, rfl⟩)
 
 theorem le_centralizer_of_pRank_eq_one {L S A : Subgroup G} (hr : CFSG.Open.pRank 3 L = 1)
@@ -114,17 +117,8 @@ private theorem exists_orderOf_eq_three_mem_centralizer {S E : Subgroup G} (hS :
 
 private theorem false_of_card_eighty_one {M E : Subgroup G} (hM3 : CFSG.Open.pRank 3 M ≤ 3)
     (hEM : E ≤ M) (hE : IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ 4) : False := by
-  have := UC6S846.le_pRank' Nat.prime_three hEM hE hcard
+  have := GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hEM hE hcard
   omega
-
-private theorem exists_eq_zpowers_of_card_three {A : Subgroup G} (hA3 : Nat.card A = 3) :
-    ∃ a : G, A = zpowers a ∧ a ^ 3 = 1 ∧ a ≠ 1 := by
-  have hne : A ≠ ⊥ := fun h => by rw [h, Subgroup.card_bot] at hA3; omega
-  obtain ⟨⟨a, ha⟩, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  have ha1' : a ≠ 1 := fun h => ha1 (Subtype.ext h)
-  refine ⟨a, CFSG.Literature.GL52.eq_zpowers_of_card_prime Nat.prime_three hA3 ha ha1', ?_, ha1'⟩
-  rw [← hA3]
-  exact (orderOf_dvd_iff_pow_eq_one).mp (Subgroup.orderOf_dvd_natCard A ha)
 
 omit [Finite G] in
 private theorem conj_mem_map_comap_bot {L : Subgroup G} {g x : G}
@@ -154,7 +148,7 @@ theorem omega_eq_of_outer {M L₁ L₂ S A₁ A₂ : Subgroup G} {a₀ : G}
       ∀ s ∈ S, s ^ 3 = 1 → s ∈ A₁ ⊔ A₂ ⊔ zpowers a₀ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hSp : IsPGroup 3 S := hS.isPGroup
-  obtain ⟨a₂, rfl, ha₂3, ha₂1⟩ := exists_eq_zpowers_of_card_three hA₂3
+  obtain ⟨a₂, rfl, ha₂3, ha₂1⟩ := exists_zpowers_eq_of_card_three hA₂3
   have hc₁ := le_centralizer_of_pRank_eq_one hr₁ hSp hS₁ hA₁ hA₁3
   have hc₂ := le_centralizer_of_pRank_eq_one hr₂ hSp hS₂ hA₂ hA₂3
   have ha₂S : a₂ ∈ S := (hA₂ (mem_zpowers a₂)).1

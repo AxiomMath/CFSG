@@ -19,19 +19,6 @@ open CFSG.LocalAnalysis.RankThreeUC.Section5 CFSG.LocalAnalysis.RankThreeUC.Proo
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem comm_central {P : Subgroup G}
-    (hcl : ⁅⁅P, P⁆, P⁆ = ⊥) (x y : P) : ⁅x, y⁆ ∈ Subgroup.center P := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 : ((⁅x, y⁆ : P) : G) ∈ ⁅P, P⁆ := by
-    have := Subgroup.commutator_mem_commutator x.2 y.2
-    exact this
-  have h2 : ⁅((⁅x, y⁆ : P) : G), (g : G)⁆ ∈ (⊥ : Subgroup G) := by
-    rw [← hcl]; exact Subgroup.commutator_mem_commutator h1 g.2
-  rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
-  exact Subtype.ext h2.symm
-
-omit [Finite G] in
 theorem exp_sub {p : ℕ} {P : Subgroup G} (hexp : Monoid.exponent P = p) (x : P) : x ^ p = 1 := by
   rw [← hexp]; exact Monoid.pow_exponent_eq_one x
 

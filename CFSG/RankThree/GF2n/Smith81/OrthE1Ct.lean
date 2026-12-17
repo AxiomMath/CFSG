@@ -10,21 +10,12 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80
 open scoped commutatorElement
 
-private theorem ct_inSubgroup_pCore_two_map {G G' : Type} [Group G] [Group G'] (φ : G ≃* G')
-    (H : Subgroup G) :
-    (inSubgroup (CFSG.pCore 2) H).map φ.toMonoidHom =
-      inSubgroup (CFSG.pCore 2) (H.map φ.toMonoidHom) := by
-  rw [inSubgroup, inSubgroup,
-    ← CFSG.pCore_map_iso 2 (H.equivMapOfInjective φ.toMonoidHom φ.injective), Subgroup.map_map,
-    Subgroup.map_map]
-  rfl
-
 theorem ctNormalizes_of : CtNormalizesStatement := by
   intro G _ _ M Q Z B t h c hc hct
   have hQM : ∀ g ∈ M, ∀ y ∈ Q, g * y * g⁻¹ ∈ Q := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp (h.ctx.hyp.Q_normal.2 hg) y).mp hy
   have hQL : Q ≤ LB M Q B := le_sup_left
-  have hQc : conjSubgroup c Q = Q := conjSubgroup_eq_self_iff.mpr (h.ctx.hyp.Q_normal.2 hc)
+  have hQc : conjSubgroup c Q = Q := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.ctx.hyp.Q_normal.2 hc)
   rw [commutatorElement_def] at hct
   have hq : c⁻¹ * t * c * t⁻¹ ∈ Q := by
     have h1 : c⁻¹ * t * c * t⁻¹ = c⁻¹ * (c * t * c⁻¹ * t⁻¹)⁻¹ * c⁻¹⁻¹ := by group
@@ -52,7 +43,7 @@ theorem ctNormalizes_of : CtNormalizesStatement := by
           conjSubgroup c (conjSubgroup m (LB M Q B)) ≤ Rt M (LB M Q B) t := by
         intro m hm htm
         rw [← CFSG.RankThree.GF2n.conjSubgroup_mul]
-        exact conjSubgroup_le_Rt (M.mul_mem hc hm) ((key m hm).2 htm)
+        exact Stroth80.aux_le_Rt (M.mul_mem hc hm) ((key m hm).2 htm)
       show Subgroup.map (MulAut.conj c).toMonoidHom (Rt M (LB M Q B) t) ≤ Rt M (LB M Q B) t
       rw [Subgroup.map_le_iff_le_comap]
       unfold Rt
@@ -68,14 +59,14 @@ theorem ctNormalizes_of : CtNormalizesStatement := by
           conjSubgroup c (conjSubgroup (c⁻¹ * m) (LB M Q B)) := by
         rw [← CFSG.RankThree.GF2n.conjSubgroup_mul, mul_inv_cancel_left]
       rw [hmL]
-      exact Subgroup.map_mono (conjSubgroup_le_Rt hm' htm')
+      exact Subgroup.map_mono (Stroth80.aux_le_Rt hm' htm')
   have hRc' : (Rt M (LB M Q B) t).map (MulAut.conj c).toMonoidHom = Rt M (LB M Q B) t := hRc
   have hNc : conjSubgroup c (Nt M (LB M Q B) t) = Nt M (LB M Q B) t := by
     unfold Nt
     show Subgroup.map (MulAut.conj c).toMonoidHom
       (inSubgroup (CFSG.pCore 2) (Rt M (LB M Q B) t)) =
         inSubgroup (CFSG.pCore 2) (Rt M (LB M Q B) t)
-    rw [ct_inSubgroup_pCore_two_map, hRc']
+    rw [PartTwo.Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv, hRc']
   have hXc : conjSubgroup c (E1Xpre M Q B t) = E1Xpre M Q B t := by
     show Subgroup.map (MulAut.conj c).toMonoidHom
       (⁅Rt M (LB M Q B) t, Rt M (LB M Q B) t⁆ ⊔ Q) =

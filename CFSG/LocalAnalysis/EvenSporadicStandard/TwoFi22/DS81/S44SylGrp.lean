@@ -72,16 +72,6 @@ theorem card_sylow_eq_prime {p : ℕ} [Fact p.Prime] (hp : p ∣ Nat.card G)
   have hfac : (Nat.card G).factorization p = 1 := by omega
   rw [P.card_eq_multiplicity, hfac, pow_one]
 
-theorem exists_gen_of_card_prime {p : ℕ} [Fact p.Prime] {P : Subgroup G} (hP : Nat.card P = p) :
-    ∃ g : G, orderOf g = p ∧ P = zpowers g := by
-  have : IsCyclic P := isCyclic_of_prime_card hP
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := P)
-  have hord : orderOf (g : G) = p := by
-    rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hg, hP]
-  refine ⟨g, hord, (eq_of_le_of_card_ge ?_ ?_).symm⟩
-  · exact zpowers_le.2 g.2
-  · rw [Nat.card_zpowers, hord, hP]
-
 end Sylow
 
 theorem num89 (m i : ℕ) (hm : m ∣ 2047 * 88) (hi : i * m = 23 * 89 * 887040) (h89 : 89 ∣ m)

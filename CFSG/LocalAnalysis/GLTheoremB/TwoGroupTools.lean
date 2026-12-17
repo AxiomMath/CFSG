@@ -13,7 +13,7 @@ variable {Q : Type*} [Group Q]
 theorem isPGroup_sup_of_commute {q : ℕ} {A B : Subgroup Q} (hA : IsPGroup q ↥A)
     (hB : IsPGroup q ↥B) (hAB : A ≤ Subgroup.centralizer (B : Set Q)) : IsPGroup q ↥(A ⊔ B) := by
   intro z
-  obtain ⟨a, ha, b, hb, hz⟩ := exists_mul_of_mem_sup hAB z.2
+  obtain ⟨a, ha, b, hb, hz⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAB z.2
   obtain ⟨m, hm⟩ := hA ⟨a, ha⟩
   obtain ⟨n, hn⟩ := hB ⟨b, hb⟩
   have hm' : a ^ (q ^ m) = 1 := congrArg Subtype.val hm

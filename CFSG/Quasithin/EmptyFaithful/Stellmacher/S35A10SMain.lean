@@ -37,12 +37,12 @@ theorem not_B_le_Qv (hS : Sit H M S) {β α' α : Geo H M} {B : Subgroup G} (hp 
   have hvβ := hp.vδ
   have hle1 : ⁅B, Zv α⁆ ≤ Zv β := by
     rw [Subgroup.commutator_comm]
-    exact (Subgroup.commutator_mono (Zv_le_Vn hα) hBQ).trans (comm_Vn_Qv hS hvβ).le
+    exact (Subgroup.commutator_mono (S34.Zv_le_Vn_nbr hα) hBQ).trans (comm_Vn_Qv hS hvβ).le
   have hle2 : Zv β ≤ ⁅B, Zv α⁆ := le_of_ne_bot (hS.cardZ5 β hvβ) hle1 hne
   have hle3 : ⁅B, Zv α⁆ ≤ Vn α' := by
     rw [Subgroup.commutator_le]
     intro b hb' z hz
-    have hzs : z ∈ stab α' := (PD_Vn_le_stab hS hp).1 (Zv_le_Vn hα hz)
+    have hzs : z ∈ stab α' := (PD_Vn_le_stab hS hp).1 (S34.Zv_le_Vn_nbr hα hz)
     have h : z * b⁻¹ * z⁻¹ ∈ Vn α' :=
       (Subgroup.mem_normalizer_iff.mp (Vn_normal α' hzs) _).mp ((Vn α').inv_mem (hB hb'))
     have e : ⁅b, z⁆ = b * (z * b⁻¹ * z⁻¹) := by rw [commutatorElement_def]; group
@@ -69,7 +69,7 @@ theorem claim10Sym (hS : Sit H M S) (h3a : Claim3a H M) (hTT : ClaimTT H M)
   obtain ⟨A, B, hA, hB, hAB, hVA, hW8, hZB⟩ := h8a β α' hp ht
   have hne := hZB α hα hαZ
   have hBQ := not_B_le_Qv hS hp hZβ hα hB hne
-  obtain ⟨x, hxB, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hBQ
+  obtain ⟨x, hxB, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hBQ
   obtain ⟨hvm, -, -, -, -, -⟩ := back_facts hS hp hb
   have hxs : x ∈ stab β := (PD_Vn_le_stab hS hp).2 (hB hxB)
   have hBst : B ≤ stab β := hB.trans (PD_Vn_le_stab hS hp).2

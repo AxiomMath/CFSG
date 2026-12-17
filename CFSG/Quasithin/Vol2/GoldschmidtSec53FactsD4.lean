@@ -25,12 +25,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -41,6 +38,7 @@ public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -143,7 +141,7 @@ theorem borelAutData_d4 {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 3)
   have hK3 : Nat.card K = 2 ^ (3 * f) := by rw [hK, ← pow_mul, mul_comm]
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hK3
   have hσ3 : σ ^ 3 = 1 :=
-    RingEquiv.ext fun c => (ringEquiv_pow_three_apply σ c).trans (ringEquiv_cube_apply_eq hK hσ c)
+    RingEquiv.ext fun c => (iter_three σ c).trans (ringEquiv_cube_apply_eq hK hσ c)
   exact
     { center := d4_center σ
       sylow := d4_sylow σ

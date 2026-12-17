@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.NonLocal.HeisFam
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.HeisChevalley
 public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Group.Semigroup
 
 public noncomputable section
 
@@ -15,11 +17,6 @@ namespace CFSG.SignalizerFunctorTheorem.NonLocal
 section FieldAlgebra
 
 variable {k : Type} [Field k] (σ : k →+* k)
-
-theorem sign_cases {ε : k} (h : ε * ε = 1) : ε = 1 ∨ ε = -1 := mul_self_eq_one_iff.1 h
-
-theorem map_sign {ε : k} (h : ε * ε = 1) : σ ε = ε := by
-  rcases sign_cases h with rfl | rfl <;> simp
 
 theorem eq_of_forall_invariant (hσ2 : ∀ u, σ (σ u) = u) (hne : ∃ u, σ u ≠ u) {ε₀ : k}
     (hε₀ : ε₀ * ε₀ = 1) {p q : k} (hp : σ p = p) (hq : σ q = q)
@@ -43,8 +40,6 @@ theorem eq_of_forall_invariant (hσ2 : ∀ u, σ (σ u) = u) (hne : ∃ u, σ u 
 end FieldAlgebra
 
 section GroupAlgebra
-
-theorem commute_of_eq' {M : Type*} [Mul M] {a b : M} (h : a * b = b * a) : Commute a b := h
 
 theorem commutator_mul_mul {G : Type*} [Group G] (Z : Subgroup G)
     (hZ : ∀ x ∈ Z, ∀ y ∈ Z, x * y = y * x) {b₁ b₂ a₁ a₂ : G}
@@ -180,14 +175,6 @@ section Twist
 variable {k : Type} [Field k]
   (σ : k →+* k)
 
-theorem twist_pinnedX {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α) :
-    ∃ ε : k, ε * ε = 1 ∧ ∀ c : k, twistHom TwistTag.E6 k σ (pinnedX TwistTag.E6.tag k α c) =
-      pinnedX TwistTag.E6.tag k (permLattice TwistTag.E6.perm α) (ε * σ c) := by
-  obtain ⟨ε, hε, h⟩ := diagramMap_conj_pinnedX (K := k) TwistTag.E6 hα
-  refine ⟨ε, hε, fun c => ?_⟩
-  rw [twistHom_apply, show Units.map (entrywiseHom σ) (pinnedX TwistTag.E6.tag k α c) =
-    pinnedX TwistTag.E6.tag k α (σ c) from Units.ext (entrywise_pinnedX σ α c), h (σ c)]
-
 theorem twist_twist (hσ2 : ∀ c, σ (σ c) = c) (g : ModGL TwistTag.E6.tag k) :
     twistHom TwistTag.E6 k σ (twistHom TwistTag.E6 k σ g) = g := by
   have hσ : σ ^ TwistTag.E6.order = 1 := RingHom.ext fun c => by
@@ -218,7 +205,7 @@ theorem orb_mem {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E
   have hρα : IsRoot TwistTag.E6.tag (permLattice TwistTag.E6.perm α) :=
     hα.permLattice TwistTag.E6.cartan_perm
   have hρpos : 0 < height (permLattice TwistTag.E6.perm α) := by
-    rw [height_permLattice]; exact hpos
+    rw [ToralSign.height_permLattice]; exact hpos
   have hU : ∀ β : Fin TwistTag.E6.tag.rank → ℤ, IsRoot TwistTag.E6.tag β → 0 < height β →
       ∀ x : k, pinnedX TwistTag.E6.tag k β x ∈ posUnipotent TwistTag.E6.tag k := fun β hβ hp x =>
     rootSpan_le_posUnipotent (S := {x | IsRoot TwistTag.E6.tag x ∧ 0 < height x}) (fun _ h => h)
@@ -253,9 +240,9 @@ theorem commute_orb_S {x y : Fin TwistTag.E6.tag.rank → ℤ} (hx : x ∈ heisS
   obtain ⟨εy, -, hFy⟩ := twist_pinnedX σ (hF6.isRoot_of_mem y hy)
   unfold orb
   rw [hFx c, hFy d]
-  exact ((commute_of_eq' (commute_S hx hy _ _)).mul_right (commute_of_eq' (commute_S hx hy' _ _))
-    |>.mul_left ((commute_of_eq' (commute_S hx' hy _ _)).mul_right
-      (commute_of_eq' (commute_S hx' hy' _ _)))).eq
+  exact ((commute_of_mul_eq (commute_S hx hy _ _)).mul_right (commute_of_mul_eq (commute_S hx hy' _ _))
+    |>.mul_left ((commute_of_mul_eq (commute_S hx' hy _ _)).mul_right
+      (commute_of_mul_eq (commute_S hx' hy' _ _)))).eq
 
 theorem commute_orb_T {x y : Fin TwistTag.E6.tag.rank → ℤ} (hx : x ∈ heisS TwistTag.E6.tag)
     (hx' : permLattice TwistTag.E6.perm x ∈ heisS TwistTag.E6.tag)
@@ -267,9 +254,9 @@ theorem commute_orb_T {x y : Fin TwistTag.E6.tag.rank → ℤ} (hx : x ∈ heisS
   rw [permLattice_sub_heisα0] at hFx hFy
   unfold orb
   rw [hFx c, hFy d]
-  exact ((commute_of_eq' (commute_T hx hy _ _)).mul_right (commute_of_eq' (commute_T hx hy' _ _))
-    |>.mul_left ((commute_of_eq' (commute_T hx' hy _ _)).mul_right
-      (commute_of_eq' (commute_T hx' hy' _ _)))).eq
+  exact ((commute_of_mul_eq (commute_T hx hy _ _)).mul_right (commute_of_mul_eq (commute_T hx hy' _ _))
+    |>.mul_left ((commute_of_mul_eq (commute_T hx' hy _ _)).mul_right
+      (commute_of_mul_eq (commute_T hx' hy' _ _)))).eq
 
 theorem commute_orb_T_S {s s' : Fin TwistTag.E6.tag.rank → ℤ} (hs : s ∈ heisS TwistTag.E6.tag)
     (hs₁ : permLattice TwistTag.E6.perm s ∈ heisS TwistTag.E6.tag)
@@ -285,10 +272,10 @@ theorem commute_orb_T_S {s s' : Fin TwistTag.E6.tag.rank → ℤ} (hs : s ∈ he
   rw [permLattice_sub_heisα0] at hFx
   unfold orb
   rw [hFx c, hFy d]
-  exact ((commute_of_eq' (commute_T_S hs hs' h11 _ _)).mul_right
-      (commute_of_eq' (commute_T_S hs hs'₁ h12 _ _))
-    |>.mul_left ((commute_of_eq' (commute_T_S hs₁ hs' h21 _ _)).mul_right
-      (commute_of_eq' (commute_T_S hs₁ hs'₁ h22 _ _)))).eq
+  exact ((commute_of_mul_eq (commute_T_S hs hs' h11 _ _)).mul_right
+      (commute_of_mul_eq (commute_T_S hs hs'₁ h12 _ _))
+    |>.mul_left ((commute_of_mul_eq (commute_T_S hs₁ hs' h21 _ _)).mul_right
+      (commute_of_mul_eq (commute_T_S hs₁ hs'₁ h22 _ _)))).eq
 
 theorem commute_α0_orb_S {x : Fin TwistTag.E6.tag.rank → ℤ} (hx : x ∈ heisS TwistTag.E6.tag)
     (hx' : permLattice TwistTag.E6.perm x ∈ heisS TwistTag.E6.tag) (w d : k) :
@@ -297,8 +284,8 @@ theorem commute_α0_orb_S {x : Fin TwistTag.E6.tag.rank → ℤ} (hx : x ∈ hei
   obtain ⟨εx, -, hFx⟩ := twist_pinnedX σ (hF6.isRoot_of_mem x hx)
   unfold orb
   rw [hFx d]
-  exact ((commute_of_eq' (commute_α0_S hx w _)).mul_right
-    (commute_of_eq' (commute_α0_S hx' w _))).eq
+  exact ((commute_of_mul_eq (commute_α0_S hx w _)).mul_right
+    (commute_of_mul_eq (commute_α0_S hx' w _))).eq
 
 theorem commute_α0_orb_T {x : Fin TwistTag.E6.tag.rank → ℤ} (hx : x ∈ heisS TwistTag.E6.tag)
     (hx' : permLattice TwistTag.E6.perm x ∈ heisS TwistTag.E6.tag) (w d : k) :
@@ -310,8 +297,8 @@ theorem commute_α0_orb_T {x : Fin TwistTag.E6.tag.rank → ℤ} (hx : x ∈ hei
   rw [permLattice_sub_heisα0] at hFx
   unfold orb
   rw [hFx d]
-  exact ((commute_of_eq' (commute_α0_T hx w _)).mul_right
-    (commute_of_eq' (commute_α0_T hx' w _))).eq
+  exact ((commute_of_mul_eq (commute_α0_T hx w _)).mul_right
+    (commute_of_mul_eq (commute_α0_T hx' w _))).eq
 
 theorem comm2_B (j : Fin 3) : Comm2 (k := k) (e6B j) := fun c d => by
   rw [permLattice_e6B]

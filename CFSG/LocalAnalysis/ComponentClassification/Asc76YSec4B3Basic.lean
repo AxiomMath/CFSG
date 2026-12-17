@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S4AFacts
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D7
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem commute_of_le_normalizer_mem (hΩ : Assumption41 Ω) (hS : IsSylowOf 2 S
   have hcW : x * v * x⁻¹ * v⁻¹ ∈ sec4W Ω S :=
     mul_mem ((mem_normalizer_iff.mp hxW v).mp hvW) (inv_mem hvW)
   have hbot : (K ⊓ J) ⊓ sec4W Ω S = ⊥ :=
-    eq_bot_of_isPGroup_of_odd ((sec4W_isPGroup hS).to_le inf_le_right)
+    eq_bot_of_two_group_odd ((sec4W_isPGroup hS).to_le inf_le_right)
       ((hΩ.inter K hK J hJ hKJ).of_dvd_nat (card_dvd_of_le inf_le_left))
   have h1 : x * v * x⁻¹ * v⁻¹ = 1 := by
     have := mem_inf.mpr ⟨hc, hcW⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.CyclicBlocks.AbelianFusion
 public import CFSG.CharacterTheory.CyclicBlocks.Sections
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,7 +42,7 @@ theorem exists_isConj_mul_of_dvd_orderOf_of_sylow [Finite G] {p : ℕ} [Fact p.P
     apply hane
     calc a = c⁻¹ * (c * a * c⁻¹) * c := by group
       _ = 1 := by rw [h]; group
-  · rw [orderOf_conj_eq]
+  · rw [Monster.GMS.orderOf_conj_aux]
     exact (Nat.Prime.coprime_iff_not_dvd hp).mp hb
   · refine isConj_iff.mpr ⟨c, ?_⟩
     rw [← habz]

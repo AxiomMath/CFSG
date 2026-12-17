@@ -134,38 +134,17 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1HardSp6A
 public import Certificates.Certificate840012
 public import Certificates.Certificate919001
 public import Certificates.Certificate919002
-public import Certificates.Certificate5171
 public import Certificates.Certificate8176
-public import Certificates.Certificate10050
-public import Certificates.Certificate12610
-public import Certificates.Certificate12611
-public import Certificates.Certificate12612
 public import Certificates.Certificate12613
-public import Certificates.Certificate12614
-public import Certificates.Certificate12617
-public import Certificates.Certificate12618
-public import Certificates.Certificate12619
-public import Certificates.Certificate12620
 public import Certificates.Certificate12623
-public import Certificates.Certificate12634
-public import Certificates.Certificate12635
-public import Certificates.Certificate12636
 public import Certificates.Certificate12637
-public import Certificates.Certificate12641
 public import Certificates.Certificate13513
 public import Certificates.Certificate14959
-public import Certificates.Certificate24510
-public import Certificates.Certificate24511
-public import Certificates.Certificate24512
 public import Certificates.Certificate24945
 public import Certificates.Certificate24946
 public import Certificates.Certificate24947
 public import Certificates.Certificate24948
-public import Certificates.Certificate25170
-public import Certificates.Certificate25171
-public import Certificates.Certificate25172
 public import Certificates.Certificate26683
-public import Certificates.Certificate26991
 public import Certificates.Certificate428001
 public import Certificates.Certificate428004
 public import Certificates.Certificate1015335
@@ -245,8 +224,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1Pull
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MSetting
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8TwoSL
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKExcEmb
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKRowExc
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKRowNat
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154ChiOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5ThinOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154PStar
@@ -276,7 +253,6 @@ public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
 public import CFSG.RankThree.PartOne.BRANCH.RankG2
 public import CFSG.RankThree.PartOne.S11d.ThreeCompEasy
 public import CFSG.RankThree.PartOne.TAIL.KSideCen
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProof
@@ -312,11 +288,22 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.UEqZ
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4R51
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4R52c
 import CFSG.Quasithin.Background.C58G64DirectLin
-import CFSG.Quasithin.Background.C58G64DirectPairB
-import CFSG.Quasithin.Background.C58G64DirectPairBase
 import CFSG.Quasithin.Vol2.Ch3B513NC1ii
 import CFSG.RankThree.PartTwo.Sec17.Item1721Proof
 import CFSG.RankThree.PartTwo.Sec17.Item1726Proof
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.M23Check
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1PinCheck
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1CenterInputs
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1TwoBInputs
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCTitsInputs
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.HeTcData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.HeTcData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HSThreeData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HSThreeData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.RuThreeData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.RuThreeData
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -394,7 +381,7 @@ theorem theorem1669Four_of_inputs
     (h162 : ∀ (G : Type) [Group G] [Finite G], W3Thm162Ext G) (h139 : WeakClosure81.Hyp139)
     (hH1 : H1SpSixNatural) (hRI : S16kRowInputs) (hOm8 : S16kOmega8OutInner) :
     Theorem1669Four := by
-  have hTim : CFSG.CGT.Timmesfeld75.NodeStatement := CFSG.RankThree.GF2n.nodeStatement_proved
+  have hTim : CFSG.CGT.Timmesfeld75.NodeStatement := RankThree.PartTwo.Sec19.SolSeven.nodeStatement_holds
   have u2 : CFSG.CGT.PushingUpLit.AschbacherTheoremTwoK :=
     CFSG.CGT.PushingUpLit.aschbacherTheoremTwoK_holds
   have s25 : CFSG.CGT.PushingUpLit.SolomonAlternatingBlockK :=
@@ -404,7 +391,7 @@ theorem theorem1669Four_of_inputs
   have hB : BadNoStrongThree := badNoStrongThree_holds
   have hSE3 : StronglyEmbeddedThree := StronglyEmbeddedThree_of_KIB
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds hKIB
+    AGLEmbedding.kFactCatalogSchreier hKIB
   have hRk : RRank3List153 := rRank3List153_holds
   have hAbs : RAbsIrr153 := rAbsIrr153_holds
   have hPerfT : RPerfType153 := rPerfType153_holds
@@ -502,7 +489,7 @@ theorem theorem1669Four_of_inputs
     fifteen_nine_small _ h1217 h156 (fifteen_eight_small _ h1217 h156)
   have h96 : UC9R96.R9_6At7 (UC6.dataOfSetup4 hS hU S) :=
     UC9R96.r9_6At7_of_inputs UCK.k32_holds UCK.k461_holds UCK.k462_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds _
+      AGLEmbedding.kFactCatalogSchreier _
   refine theorem1669At_of_thm1669 hS hU S ?_
   intro V₀ V h125 hcard
   have hStd : s16h_Std (UC6.dataOfSetup4 hS hU S) :=

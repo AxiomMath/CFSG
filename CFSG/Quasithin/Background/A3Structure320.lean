@@ -120,12 +120,6 @@ theorem radicalShape_of_a36 {G : Type} [Group G] [Finite G] {L : Subgroup G}
   · exact Or.inl (not_dvd_card_solvRad hcommon (not_dvd_card_fitting (Or.inl h3)))
   · exact Or.inl (not_dvd_card_solvRad hcommon (not_dvd_card_fitting (Or.inr h4)))
 
-theorem isSolvable_pCore_two (H : Type*) [Group H] [Finite H] :
-    Group.IsSolvable ↥(CFSG.pCore 2 H) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥(CFSG.pCore 2 H) := IsPGroup.isNilpotent CFSG.pCore_isPGroup
-  infer_instance
-
 theorem map_solvRad_le {H Q : Type*} [Group H] [Finite H] [Group Q] (π : H →* Q)
     (L : Subgroup H) : (solvRad L).map π ≤ solvRad (L.map π) := by
   refine le_solvRad (Subgroup.map_mono (solvRad_le L)) ?_ ?_
@@ -176,7 +170,7 @@ theorem quotient_setup {H : Type} [Group H] [Finite H] (hH : SQTKGroup H)
       (L.map (QuotientGroup.mk' (CFSG.pCore 2 H))).Normal ∧
       IsPGroup 2 (QuotientGroup.mk' (CFSG.pCore 2 H)).ker := by
   refine ⟨SQTKHyp.of_sqtkGroup H hH, ?_, ?_, ?_⟩
-  · exact (cComp_quotient_bijOn (CFSG.pCore 2 H) (isSolvable_pCore_two H)).mapsTo hL
+  · exact (cComp_quotient_bijOn (CFSG.pCore 2 H) (isSolvable_pCore_two_group H)).mapsTo hL
   · exact Subgroup.Normal.map ‹L.Normal› _ (QuotientGroup.mk'_surjective _)
   · rw [QuotientGroup.ker_mk']
     exact CFSG.pCore_isPGroup

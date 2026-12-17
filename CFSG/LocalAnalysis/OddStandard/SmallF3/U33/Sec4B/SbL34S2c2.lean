@@ -11,56 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem card_modEq_one_of_fixedPointFree_aux {X : Type*} [Group X] [Finite X]
-    {E : Subgroup X} (_hE : CFSG.Open.IsElemAbelian 2 E) {x : X} (hx3 : x ^ 3 = 1)
-    (hxE : ∀ e ∈ E, x * e * x⁻¹ ∈ E)
-    (hff : ∀ e ∈ E, x * e * x⁻¹ = e → e = 1) : Nat.card E ≡ 1 [MOD 3] := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let f : ↥E → ↥E := fun e => ⟨x * e * x⁻¹, hxE e e.2⟩
-  have hfinj : Function.Injective f := by
-    intro e e' h
-    have h' : x * (e : X) * x⁻¹ = x * (e' : X) * x⁻¹ := congrArg Subtype.val h
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h'))
-  let σ : Equiv.Perm ↥E := Equiv.ofBijective f ⟨hfinj, Finite.surjective_of_injective hfinj⟩
-  have hσf : ∀ e : ↥E, σ e = f e := fun e => rfl
-  have hσ3 : σ ^ 3 = 1 := by
-    ext e
-    have hcalc : x * (x * (x * (e : X) * x⁻¹) * x⁻¹) * x⁻¹ = (e : X) := by
-      have k1 : x * (x * (x * (e : X) * x⁻¹) * x⁻¹) * x⁻¹ =
-          x ^ 3 * (e : X) * (x ^ 3)⁻¹ := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc, mul_inv_rev]
-      rw [k1, hx3, inv_one, mul_one, one_mul]
-    simp only [pow_succ, pow_zero, one_mul, Equiv.Perm.mul_apply, Equiv.Perm.one_apply, hσf]
-    exact hcalc
-  have hord : orderOf σ ∣ 3 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one hσ3
-  have hpG : IsPGroup 3 (Subgroup.zpowers σ) := by
-    rw [IsPGroup.iff_card]
-    obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hord
-    exact ⟨i, by rw [Nat.card_zpowers, hi]⟩
-  have hfix : MulAction.fixedPoints (Subgroup.zpowers σ) ↥E = {1} := by
-    ext e
-    rw [Set.mem_singleton_iff, MulAction.mem_fixedPoints]
-    constructor
-    · intro h
-      have hσe : σ e = e := by
-        have := h ⟨σ, Subgroup.mem_zpowers σ⟩
-        simpa using this
-      have h2 : f e = e := by rw [← hσf]; exact hσe
-      have hfe : x * (e : X) * x⁻¹ = e := congrArg Subtype.val h2
-      exact Subtype.ext (hff e e.2 hfe)
-    · rintro rfl m
-      have hst : Subgroup.zpowers σ ≤ MulAction.stabilizer (Equiv.Perm ↥E) (1 : ↥E) := by
-        rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def, hσf]
-        exact Subtype.ext (by simp [f])
-      have hm := hst m.2
-      rw [MulAction.mem_stabilizer_iff] at hm
-      exact hm
-  have hcard := hpG.card_modEq_card_fixedPoints ↥E
-  rw [hfix] at hcard
-  simpa using hcard
-
 omit [Finite G] in
 private theorem eq_sq_of_mem_zpowers_of_sq_eq_one {x y : G} (hx : orderOf x = 4)
     (hy : y ∈ zpowers x) (hy2 : y * y = 1) (hy1 : y ≠ 1) : y = x * x := by

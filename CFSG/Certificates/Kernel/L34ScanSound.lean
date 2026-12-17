@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34CertInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4FixL34Inputs
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -15,9 +16,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.L34K C
 open CFSG.PSL3Four.Native
 open CFSG.KLie.CT (andB orB notB)
 
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem scanSl_spec {f : Nat → Bool} {T : Nat → Nat} {L K N : Nat} (hN : N = L * K) (hL : 0 < L)
     (h : ∀ s < K, scanSl f T L s = true) : ∀ i < N, f (T i) = true := by
   intro i hi
@@ -25,7 +23,7 @@ theorem scanSl_spec {f : Nat → Bool} {T : Nat → Nat} {L K N : Nat} (hN : N =
     rw [hN] at hi
     exact (Nat.div_lt_iff_lt_mul hL).2 (by rw [Nat.mul_comm]; exact hi)
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 (h (i / L) hs) (i % L) (Nat.mod_lt _ hL)
-  rw [strictB_app] at h'
+  rw [CFSG.KS.PF.strictB_eqP] at h'
   have e : Nat.add (Nat.mul L (i / L)) (i % L) = i := Nat.div_add_mod i L
   rw [e] at h'
   exact h'
@@ -47,7 +45,7 @@ theorem pow2K_unpack {x : Nat} (hx : canonK n w (mask w) (n * w) x = true) :
   | 0 => rfl
   | k + 1 => by
     rw [Function.iterate_succ_apply', ← pow2K_unpack hx k, pow2K_succ,
-      comp_unpack' (pow2K_canon hx k) (pow2K_canon hx k)]
+      KD.LQT.HO.comp_unp (pow2K_canon hx k) (pow2K_canon hx k)]
 
 theorem commAll_eq {x m : Nat} {CP : Nat → Nat} (hx : canonK n w (mask w) (n * w) x = true)
     (hc : ∀ c < m, canonK n w (mask w) (n * w) (CP c) = true) :
@@ -62,7 +60,7 @@ theorem powTwoTab_unpack {x : Nat} (hx : canonK 42 6 (mask 6) (42 * 6) x = true)
       unpack 42 6 (pow2K 42 6 k x)
   | 0 => rfl
   | k + 1 => by
-    rw [pow2K_succ, ← comp_unpack' (pow2K_canon hx k) (pow2K_canon hx k), ← powTwoTab_unpack hx k]
+    rw [pow2K_succ, ← KD.LQT.HO.comp_unp (pow2K_canon hx k) (pow2K_canon hx k), ← powTwoTab_unpack hx k]
     rfl
 
 theorem pow256T_unpack {x : Nat} (hx : canonK 42 6 (mask 6) (42 * 6) x = true) :
@@ -70,17 +68,6 @@ theorem pow256T_unpack {x : Nat} (hx : canonK 42 6 (mask 6) (42 * 6) x = true) :
       unpack 42 6 (pow2K 42 6 8 x) := by
   rw [pow2K_unpack hx]
   rfl
-
-theorem orB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : CFSG.KLie.CT.notB a = !a := by cases a <;> rfl
-
-theorem hsz42 : szOK 42 6 = true := by decide
-
-theorem pts_get' {N i : Nat} {T : Nat → Nat} (hi : i < N) :
-    (pts n w N T)[i]! = unpack n w (T i) := by
-  unfold pts
-  exact pts_get hi
 
 theorem pts_getElem {N i : Nat} {T : Nat → Nat} (hi : i < N) :
     (pts n w N T)[i]'(by rw [size_pts]; exact hi) = unpack n w (T i) :=
@@ -103,12 +90,12 @@ theorem twoCentralOK_of {N m : Nat} {T CP : Nat → Nat}
     rw [size_pts, Bool.eq_iff_iff, CFSG.KS.BfsReplay.allBelow_iff,
       CFSG.KS.BfsReplay.allBelow_iff]
     refine forall_congr' fun c => imp_congr_right fun hcm => ?_
-    rw [pts_get' hi, pts_get' hcm]
-  rw [e1, commAll_eq hx hc, pts_get' hi, powTwoTab_unpack hx, idTab_unpack' hsz42,
+    rw [L34Inv.pts_get' hi, L34Inv.pts_get' hcm]
+  rw [e1, commAll_eq hx hc, L34Inv.pts_get' hi, powTwoTab_unpack hx, PEnum.idTab_unpack hsz42,
     beq_unpack (pow2K_canon hx 8) (canon_pidn hsz42)]
   have h' := h i hi
   unfold twoK at h'
-  rwa [orB_eq, notB_eq] at h'
+  rwa [HeAutK.oB_eq, O8.PA.ctNotB_eq] at h'
 
 theorem fixCheck_of {N m r : Nat} {T CP : Nat → Nat}
     (hT : ∀ i < N, canonK 42 6 (mask 6) (42 * 6) (T i) = true)
@@ -138,18 +125,36 @@ theorem fixCheck_of {N m r : Nat} {T CP : Nat → Nat}
       unfold CFSG.ComponentClassification.CatFactsL4U4.commT
       rw [beq_iff_eq]
       exact (commPt_iff hx (hc c hcm')).1 (H c hcm')
-  rw [pts_get' hi, eall]
+  rw [L34Inv.pts_get' hi, eall]
   unfold CFSG.ComponentClassification.CatFactsL4U4.commT
   have ecr : (comp 42 (unpack 42 6 (T i)) (unpack 42 6 r) ==
       comp 42 (unpack 42 6 r) (unpack 42 6 (T i))) = commPt 42 6 (T i) r := by
     rw [Bool.eq_iff_iff, beq_iff_eq, commPt_iff hx hr]
-  rw [ecr, pow256T_unpack hx, idTab_unpack' hsz42,
+  rw [ecr, pow256T_unpack hx, PEnum.idTab_unpack hsz42,
     beq_unpack (pow2K_canon hx 8) (canon_pidn hsz42), beq_unpack hx (canon_pidn hsz42),
     beq_unpack hx hr]
   have h' := h i hi
   unfold fixK at h'
-  simpa only [orB_eq, notB_eq, Bool.or_assoc] using h'
+  simpa only [HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.or_assoc] using h'
 
 end CFSG.KC.L34Scan
 
 end
+
+namespace CertificateChecks.KernelLC.L34Graph
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.L34K
+open CFSG.KC.L34Scan
+open CFSG.PSL3Four.Native
+
+public theorem all_pts_toList {N : Nat} {T : Nat → Nat} {f : Tab → Bool}
+    (h : ∀ i < N, f (unpack 42 6 (T i)) = true) : (pts 42 6 N T).toList.all f = true := by
+  refine List.all_eq_true.2 fun x hx => ?_
+  rw [Array.mem_toList_iff, Array.mem_iff_getElem] at hx
+  obtain ⟨i, hi, rfl⟩ := hx
+  have hi' : i < N := by rwa [size_pts] at hi
+  rw [pts_getElem hi']
+  exact h i hi'
+
+end CertificateChecks.KernelLC.L34Graph

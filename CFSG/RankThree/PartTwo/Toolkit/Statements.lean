@@ -82,10 +82,10 @@ variable {Y : Type u} [Group Y]
     Representation (ZMod 3) Y (Fin 3 → ZMod 3) where
   toFun y := Matrix.toLin' (φ y : Matrix (Fin 3) (Fin 3) (ZMod 3))
   map_one' := by
-    rw [map_one, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    rw [map_one, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' y z := by
-    rw [map_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]
+    rw [map_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 @[expose] noncomputable def dualRepVia (φ : Y →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) :
@@ -93,11 +93,11 @@ variable {Y : Type u} [Group Y]
   toFun y := Matrix.toLin' ((φ y⁻¹ : Matrix (Fin 3) (Fin 3) (ZMod 3))ᵀ)
   map_one' := by
     rw [inv_one, map_one, Matrix.SpecialLinearGroup.coe_one, Matrix.transpose_one,
-      Matrix.toLin'_one]
+      Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' y z := by
     rw [_root_.mul_inv_rev, map_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.transpose_mul,
-      Matrix.toLin'_mul]
+      Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 @[expose] def H1Vanishing : Prop :=

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res4ProofSLTypeThree
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -111,7 +114,7 @@ theorem exists_diag_conj_eq (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {
         rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_diagUnits, coe_diagTau_eq_diagonal]
         exact h3
       rw [h4, mul_inv_cancel_right]
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hτ3 hτ1 hζK with h | h | h
+  rcases cube_root_cases hτ3 hτ1 hζK with h | h | h
   · exact absurd h hζK1
   ·
     refine key τu 1 1 hτu3 h1u h1u fun i j => ?_

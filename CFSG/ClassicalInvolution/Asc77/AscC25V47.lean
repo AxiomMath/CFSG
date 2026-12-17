@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscC25V41
 public import CFSG.ClassicalInvolution.Asc77.AscC25V45
 public import CFSG.ClassicalInvolution.Asc77.AscC25V46
 import CFSG.ClassicalInvolution.Asc77.AscC25V39
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -31,7 +33,7 @@ theorem exists_pow_conj_of_inverted {a z u : G} (hz2 : z * z = 1) (hza : z * a =
       have hcomm : Commute u (z ^ 1) := by
         rw [pow_one]
         exact hzu.symm
-      rw [hcomm.mul_pow, h, pow_one, pow_eq_self_of_odd_of_mul_self_eq_one hz2 ho, hz2]
+      rw [hcomm.mul_pow, h, pow_one, pow_odd_of_mul_self hz2 ho, hz2]
   set w : G := u * z ^ j with hwdef
   have hzj : z ^ j * a = a * z ^ j := by
     interval_cases j
@@ -392,7 +394,7 @@ theorem exists_comm_of_comm_or_z (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u₁ 
   · obtain ⟨k, hkR, hk⟩ := exists_mem_comm_z_of_isFAut h.hqR h.hzR hFa ha2
     have hkK : k ∈ K := h.hRsyl.1 hkR
     have hkN : k ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hkK
-    have hkz : k * z = z * k := comm_z_of_mem h.hzR hkR
+    have hkz : k * z = z * k := Q3.Sec13.comm_uniqueInvolution h.hzR hkR
     have hk' : t' * k * t' ∈ K' := tconj_mem_K' h hkK
     have hk'N : t' * k * t' ∈ Subgroup.normalizer (K : Set G) := K'_le_normalizer h hk'
     have hk'χ : fieldChar hp hq e ⟨t' * k * t', hk'N⟩ = 1 := by

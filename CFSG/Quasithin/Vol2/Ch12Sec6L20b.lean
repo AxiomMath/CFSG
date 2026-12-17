@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L20a
+public import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -14,22 +15,7 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.G6 S126 S126L1a S126
 
 namespace S126L20b
 
-theorem xor_xor_self : ∀ x k : Fin 8, (x ^^^ k) ^^^ k = x := by
-  decide
-
-theorem zero_xor' : ∀ k : Fin 8, 0 ^^^ k = k := by
-  decide
-
-theorem xor_zero' : ∀ k : Fin 8, k ^^^ 0 = k := by
-  decide
-
-theorem xor_self' : ∀ k : Fin 8, k ^^^ k = 0 := by
-  decide
-
 theorem xor_assoc' : ∀ x k l : Fin 8, (x ^^^ l) ^^^ k = x ^^^ (k ^^^ l) := by
-  decide
-
-theorem xor_eq_zero' : ∀ x y : Fin 8, x ^^^ y = 0 → x = y := by
   decide
 
 @[expose] def xt (k : Fin 8) : Perm (Fin 8) where
@@ -44,12 +30,12 @@ theorem xt_mul (k l : Fin 8) : xt k * xt l = xt (k ^^^ l) :=
   Equiv.ext fun x => xor_assoc' x k l
 
 theorem xt_zero : xt 0 = 1 :=
-  Equiv.ext fun x => xor_zero' x
+  Equiv.ext fun x => fin8_xor_zero x
 
 theorem xt_inv (k : Fin 8) : (xt k)⁻¹ = xt k := by
-  rw [inv_eq_iff_mul_eq_one, xt_mul, xor_self', xt_zero]
+  rw [inv_eq_iff_mul_eq_one, xt_mul, fin8_xor_self, xt_zero]
 
-theorem xt_apply_zero (k : Fin 8) : xt k 0 = k := zero_xor' k
+theorem xt_apply_zero (k : Fin 8) : xt k 0 = k := fin8_zero_xor k
 
 theorem sign_xt : ∀ k : Fin 8, Perm.sign (xt k) = 1 := by
   decide
@@ -212,7 +198,7 @@ theorem exists_conj_B0 {B : Subgroup (Perm (Fin 8))} (h8 : 8 ≤ Nat.card B)
     have h1 : wd b₁ b₂ b₃ x = wd b₁ b₂ b₃ y := hsr _ (hwB x) _ (hwB y) h
     have h2 : wd b₁ b₂ b₃ (y ^^^ x) 0 = 0 := by
       rw [← hwm x y, h1, hinv _ (hwB y), Perm.one_apply]
-    exact (xor_eq_zero' y x (hφ0 _ h2)).symm
+    exact (fin8_eq_of_xor_eq_zero y x (hφ0 _ h2)).symm
   have hφbij : Function.Bijective φ := Finite.injective_iff_bijective.1 hφinj
   set τ : Perm (Fin 8) := Equiv.ofBijective φ hφbij with hτdef
   have hτ : ∀ x, τ x = wd b₁ b₂ b₃ x 0 := fun _ => rfl
@@ -308,7 +294,7 @@ theorem mem_B0_of_fix {σ : Perm (Fin 8)} (h : ∀ y ∈ fixD B0, dAct σ y = y)
   obtain ⟨f0, f1, f2, s0, s1, s2, z0, z1, z2⟩ := cv_facts
   set k := σ 0 with hk
   set τ := xt k * σ with hτ
-  have h0 : τ 0 = 0 := by rw [hτ, Perm.mul_apply, ← hk, xt_apply, xor_self']
+  have h0 : τ 0 = 0 := by rw [hτ, Perm.mul_apply, ← hk, xt_apply, fin8_xor_self]
   have hfix : ∀ y ∈ fixD B0, dAct τ y = y := fun y hy => by
     rw [hτ, dAct_mul, h y hy, (mem_fixD.1 hy) _ (xt_mem k)]
   have hc : ∀ x (hx : FixB0 x) (hs : ∑ i, x i = 0), x 0 = 0 → ∀ i, x (τ⁻¹ i) = x i :=

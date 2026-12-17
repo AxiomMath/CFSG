@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaWeylAux
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,12 +33,6 @@ theorem rootRefl_fix_iff {v : V} (hv : B v v = 2) (d : V) :
 omit [Finite V] in
 private theorem two_smul_two_smul (v : V) : (2 : ZMod 3) • (2 : ZMod 3) • v = v := by
   rw [smul_smul, show (2 * 2 : ZMod 3) = 1 by decide, one_smul]
-
-omit [Finite V] in
-private theorem two_smul_eq_neg (v : V) : (2 : ZMod 3) • v = -v := by
-  apply eq_neg_of_add_eq_zero_left
-  calc (2 : ZMod 3) • v + v = ((2 : ZMod 3) + 1) • v := by rw [add_smul, one_smul]
-    _ = 0 := by rw [show ((2 : ZMod 3) + 1) = 0 by decide, zero_smul]
 
 omit [Finite V] in
 theorem rootRefl_eq_iff {a b : V} (ha : B a a = 2) (hb : B b b = 2) :

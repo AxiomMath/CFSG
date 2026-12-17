@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S19FChartG2
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Lin
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,27 +43,17 @@ section Chart
 
 variable {K : Type} [Field K] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
 
-theorem coe_xPar_single_d4 (j : Fin d4.rank) (c : K) :
-    ((xPar (rootOperatorFamily d4) (Pi.single j 1) c : adjointGroup d4 K) : ModGL d4 K) =
-      xUnit d4 K j c := by
-  rw [xPar_simple, RootOperatorFamily.coe_eltElement, RootOperatorFamily.eltUnit_simple]
-
-theorem coe_xPar_neg_single_d4 (j : Fin d4.rank) (c : K) :
-    ((xPar (rootOperatorFamily d4) (-Pi.single j 1) c : adjointGroup d4 K) : ModGL d4 K) =
-      yUnit d4 K j c := by
-  rw [xPar_neg_simple, RootOperatorFamily.coe_eltElement, RootOperatorFamily.eltUnit_neg_simple]
-
 theorem coe_xOuter_one (c d e : K) :
     ((xOuter 1 c d e : adjointGroup d4 K) : ModGL d4 K) =
       xUnit d4 K (nd 0) c * xUnit d4 K (nd 1) d * xUnit d4 K (nd 3) e := by
   rw [xOuter, Subgroup.coe_mul, Subgroup.coe_mul, one_smul, one_smul, one_smul,
-    coe_xPar_single_d4, coe_xPar_single_d4, coe_xPar_single_d4]
+    GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_single, GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_single, GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_single]
 
 theorem coe_xOuter_neg_one (c d e : K) :
     ((xOuter (-1) c d e : adjointGroup d4 K) : ModGL d4 K) =
       yUnit d4 K (nd 0) c * yUnit d4 K (nd 1) d * yUnit d4 K (nd 3) e := by
   rw [xOuter, Subgroup.coe_mul, Subgroup.coe_mul, neg_one_smul, neg_one_smul, neg_one_smul,
-    coe_xPar_neg_single_d4, coe_xPar_neg_single_d4, coe_xPar_neg_single_d4]
+    GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_neg_single, GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_neg_single, GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_neg_single]
 
 theorem slMap_uSL {L : Type} [Field L] (f : L →+* L) (c : L) :
     SpecialLinearGroup.map f (uSL c) = uSL (f c) := Subtype.ext (by
@@ -89,13 +80,13 @@ theorem slLong_entrywise (δ : K ≃+* K) (hδσ : ∀ c, δ (σ c) = σ (δ c))
     rintro M (⟨c, rfl⟩ | ⟨c, rfl⟩)
     · change Units.map (entrywiseHom δ.toRingHom) (twistedIncl σ (slLong σ hσ (uSL c))) =
         twistedIncl σ (slLong σ hσ (SpecialLinearGroup.map (fixRestrict δ hδσ).toRingHom (uSL c)))
-      rw [slMap_uSL, twistedIncl_slLong_upper, twistedIncl_slLong_upper, coe_xPar_single_d4,
-        coe_xPar_single_d4, units_map_entrywiseHom_xUnit]
+      rw [slMap_uSL, twistedIncl_slLong_upper, twistedIncl_slLong_upper, GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_single,
+        GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_single, units_map_entrywiseHom_xUnit]
       rfl
     · change Units.map (entrywiseHom δ.toRingHom) (twistedIncl σ (slLong σ hσ (vSL c))) =
         twistedIncl σ (slLong σ hσ (SpecialLinearGroup.map (fixRestrict δ hδσ).toRingHom (vSL c)))
-      rw [slMap_vSL, twistedIncl_slLong_lower, twistedIncl_slLong_lower, coe_xPar_neg_single_d4,
-        coe_xPar_neg_single_d4, units_map_entrywiseHom_yUnit]
+      rw [slMap_vSL, twistedIncl_slLong_lower, twistedIncl_slLong_lower, GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_neg_single,
+        GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_neg_single, units_map_entrywiseHom_yUnit]
       rfl
   exact DFunLike.congr_fun h A
 
@@ -150,10 +141,10 @@ theorem fieldInvolution_fixes_nonabelian_node {rK rF : ℕ} (hKr : Nat.card K = 
       P ≤ conjSub g (CFSG.LieType.CurtisTits.rankOne (twistedRootGroup σ) i) ∧
       (∀ x ∈ P, β x = x) ∧ ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x := by
   have hδid : δ.toRingHom.comp δ.toRingHom = RingHom.id K :=
-    RingHom.ext fun c => frob_frob hKr hδ c
+    RingHom.ext fun c => sigma_sigma_of_card hKr hδ c
   have hβ2 : ∀ x, β (β x) = x := fun x =>
     twistedIncl_injective σ (by rw [hβ, hβ, units_map_entrywiseHom_invol hδid])
-  have hK1 : (-1 : Kˣ) ≠ 1 := fun h => two_ne_zero_of_odd hoddK (by
+  have hK1 : (-1 : Kˣ) ≠ 1 := fun h => two_ne_zero_of_odd_card' hoddK (by
     have h' := congrArg Units.val h
     rw [Units.val_neg, Units.val_one] at h'
     linear_combination -h')
@@ -167,7 +158,7 @@ theorem fieldInvolution_fixes_nonabelian_node {rK rF : ℕ} (hKr : Nat.card K = 
     exact exists_fixed_quaternion_of_stable hFr hδF' hoddF β hβ2 (slLong σ hσ3)
       (slLong_injective hσ3)
       (fun A => twistedIncl_injective σ (by rw [hβ, slLong_entrywise hσ3 δ hδσ]))
-      (fun c hc => linAct_of_centralizes_long hσ3 hK1 (two_ne_zero_of_odd hoddF) hC₀ hgF hc) g
+      (fun c hc => linAct_of_centralizes_long hσ3 hK1 (two_ne_zero_of_odd_card' hoddF) hC₀ hgF hc) g
       hβR
   · have hi' : i = ng 1 := Fin.ext h1
     subst hi'
@@ -175,7 +166,7 @@ theorem fieldInvolution_fixes_nonabelian_node {rK rF : ℕ} (hKr : Nat.card K = 
     exact exists_fixed_quaternion_of_stable hKr hδ hoddK β hβ2 (slShort σ hσ3)
       (slShort_injective hσ3)
       (fun A => twistedIncl_injective σ (by rw [hβ, slShort_entrywise hσ3 δ hδσ]))
-      (fun c hc => linAct_of_centralizes_short hσ3 hK1 (two_ne_zero_of_odd hoddK) hC₀ hgF hc) g
+      (fun c hc => linAct_of_centralizes_short hσ3 hK1 (two_ne_zero_of_odd_card' hoddK) hC₀ hgF hc) g
       hβR
 
 end Node

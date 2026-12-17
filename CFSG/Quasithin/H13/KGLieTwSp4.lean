@@ -34,12 +34,6 @@ theorem mat_nSp' (t : F) :
   rw [← mat_apply, nSp, mat_lSp, coe_uGL]
   rfl
 
-omit [CharP F 2] in
-theorem qSp_mem_Usp' (x y z : F) : qSp x y z ∈ Usp F := ⟨x, y, z, 0, by rw [nSp_zero, mul_one]⟩
-
-omit [CharP F 2] in
-theorem nSp_mem_Usp' (r : F) : nSp r ∈ Usp F := ⟨0, 0, 0, r, by rw [qSp_zero, one_mul]⟩
-
 theorem fix_usp [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * a))
     (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) (hX : IsHerm a X)
     (hfix : ∀ u ∈ Usp F,
@@ -52,9 +46,9 @@ theorem fix_usp [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * 
   have hH : ∀ i j, X j i ^ 2 ^ a = X i j := fun i j => by
     have := congrFun (congrFun hX i) j
     simpa [frobPow] using this
-  have hq := fun t i j => congrFun (congrFun (hfix _ (qSp_mem_Usp' t 0 0)) i) j
-  have hz := fun t i j => congrFun (congrFun (hfix _ (qSp_mem_Usp' 0 0 t)) i) j
-  have hn := fun t i j => congrFun (congrFun (hfix _ (nSp_mem_Usp' t)) i) j
+  have hq := fun t i j => congrFun (congrFun (hfix _ (Vol2.KGNat.qSp_mem_Usp t 0 0)) i) j
+  have hz := fun t i j => congrFun (congrFun (hfix _ (Vol2.KGNat.qSp_mem_Usp 0 0 t)) i) j
+  have hn := fun t i j => congrFun (congrFun (hfix _ (Vol2.KGNat.nSp_mem_Usp t)) i) j
   have q01 := hq 1 ie0 ie1
   have q02 := hq 1 ie0 if0
   have q03 := hq 1 ie0 if1
@@ -76,19 +70,19 @@ theorem fix_usp [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * 
   have y_f0e0 : X if0 ie0 = 0 := by
     have h3 : X if0 ie0 * (θ + θ ^ 2 ^ a) = 0 := by
       linear_combination q00' + θ ^ 2 ^ a * x_f0e0 - (θ * θ ^ 2 ^ a) * q02
-    exact (mul_eq_zero.mp h3).resolve_right (trc_ne_zero hθ)
+    exact (mul_eq_zero.mp h3).resolve_right (B45Sp4.add_frob_ne_zero hθ)
   have y_e0f0 : X ie0 if0 = 0 := by rw [← x_f0e0, y_f0e0]
   have x_f1e1 : X if1 ie1 = X ie1 if1 := by linear_combination z11 - z13 - X ie1 if1 * h2F
   have y_f1e1 : X if1 ie1 = 0 := by
     have h3 : X if1 ie1 * (θ + θ ^ 2 ^ a) = 0 := by
       linear_combination z11' + θ ^ 2 ^ a * x_f1e1 - (θ * θ ^ 2 ^ a) * z13
-    exact (mul_eq_zero.mp h3).resolve_right (trc_ne_zero hθ)
+    exact (mul_eq_zero.mp h3).resolve_right (B45Sp4.add_frob_ne_zero hθ)
   have y_e1f1 : X ie1 if1 = 0 := by rw [← x_f1e1, y_f1e1]
   have x_e1e0 : X ie1 ie0 = X ie0 ie1 := by linear_combination n00 - n01 - X ie0 ie1 * h2F
   have y_e1e0 : X ie1 ie0 = 0 := by
     have h3 : X ie1 ie0 * (θ + θ ^ 2 ^ a) = 0 := by
       linear_combination n00' + θ ^ 2 ^ a * x_e1e0 - (θ * θ ^ 2 ^ a) * n01
-    exact (mul_eq_zero.mp h3).resolve_right (trc_ne_zero hθ)
+    exact (mul_eq_zero.mp h3).resolve_right (B45Sp4.add_frob_ne_zero hθ)
   have y_e0e1 : X ie0 ie1 = 0 := by rw [← x_e1e0, y_e1e0]
   have y_e0f1 : X ie0 if1 = 0 := by rw [← hH ie0 if1, z10, zero_pow hp]
   have y_e1f0 : X ie1 if0 = 0 := by rw [← hH ie1 if0, q01, zero_pow hp]
@@ -207,10 +201,10 @@ theorem chi_usp [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * 
       IsHerm a (nrm a t • unitM i : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) :=
     fun i t => isHerm_smul (frob_nrm hF t) (hE i)
   have hq : ∀ x y z X, IsHerm a X → χ (twist a (qm x y z) X) = χ X := fun x y z X hX => by
-    have := hU _ (qSp_mem_Usp' x y z) X hX
+    have := hU _ (Vol2.KGNat.qSp_mem_Usp x y z) X hX
     rwa [mat_qSp'] at this
   have hn : ∀ t X, IsHerm a X → χ (twist a (nm t) X) = χ X := fun t X hX => by
-    have := hU _ (nSp_mem_Usp' t) X hX
+    have := hU _ (Vol2.KGNat.nSp_mem_Usp t) X hX
     rwa [mat_nSp'] at this
   have hc : (θ * 1 ^ 2 ^ a + θ ^ 2 ^ a * 1 : F) = trc a θ := by rw [one_pow, mul_one, mul_one]
   have h11 : χ (unitM ie1) = 0 := by
@@ -218,13 +212,13 @@ theorem chi_usp [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * 
     rw [twist_z_off, hc, hadd _ _ (hO ie1 if1 θ) (isHerm_smul (frob_trc hF θ) (hE ie1)),
       hsmul _ (frob_trc hF θ) _ (hE ie1)] at h
     have h' : trc a θ * χ (unitM ie1) = 0 := by linear_combination h
-    exact (mul_eq_zero.mp h').resolve_left (trc_ne_zero hθ)
+    exact (mul_eq_zero.mp h').resolve_left (B45Sp4.add_frob_ne_zero hθ)
   have h33 : χ (unitM if1) = 0 := by
     have h := hn 1 _ (hO if1 if0 θ)
     rw [twist_n_off, hc, hadd _ _ (hO if1 if0 θ) (isHerm_smul (frob_trc hF θ) (hE if1)),
       hsmul _ (frob_trc hF θ) _ (hE if1)] at h
     have h' : trc a θ * χ (unitM if1) = 0 := by linear_combination h
-    exact (mul_eq_zero.mp h').resolve_left (trc_ne_zero hθ)
+    exact (mul_eq_zero.mp h').resolve_left (B45Sp4.add_frob_ne_zero hθ)
   have hoff : ∀ (k i j : Fin 2 ⊕ Fin 2) (g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) (t : F),
       χ (twist a g (unitM k)) = χ (unitM k) → χ (unitM i) = 0 →
       twist a g (unitM k) = unitM k + nrm a t • unitM i + hermOff a i j t →

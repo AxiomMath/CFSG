@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Core
 public import CFSG.LieType.SteinbergBRBinaryLinearSylow
 public import CFSG.LieType.SteinbergBRSmallAltSylow
 public import CFSG.RankThree.PartOne.KC.LinearDegreeFive
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,7 +58,7 @@ theorem normalizerTwoGroup_of_exists {X : Type} [Group X] [Finite X]
     simpa [hS'c] using hx
   obtain ⟨k, hk⟩ := hS ⟨x, hxS⟩
   have hk' : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  exact eq_one_of_odd_orderOf_of_pow hodd hk'
+  exact H13.KG4413.eq_one_of_odd_of_pow_two_pow hodd hk'
 
 theorem NormalizerTwoGroup.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : NormalizerTwoGroup Y) : NormalizerTwoGroup X := by

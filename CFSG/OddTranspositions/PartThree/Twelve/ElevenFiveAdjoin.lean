@@ -222,7 +222,7 @@ theorem nonempty_fiveAdjoin (k : ℕ) (ε π : Bool) : Nonempty (FiveAdjoin k ε
                 (2 : ZMod 5) • Pi.single (Fin.last (k + 1)) 1)
               (Pi.single (0 : Fin (k + 2)) 1 +
                 (2 : ZMod 5) • Pi.single (Fin.last (k + 1)) 1) = 2 := by
-            rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_add_right, fiveForm_smul_right,
+            rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_add_right, fiveForm_smul_right,
               fiveForm_add_right, fiveForm_smul_right,
               fiveForm_single_self (k + 1) true 0 (zero_ne_last k),
               fiveForm_single_zero (k + 1) true (zero_ne_last k).symm,
@@ -236,7 +236,7 @@ theorem nonempty_fiveAdjoin (k : ℕ) (ε π : Bool) : Nonempty (FiveAdjoin k ε
                 (2 : ZMod 5) • Pi.single (Fin.last (k + 1)) 1)
               (Pi.single (0 : Fin (k + 2)) 1 +
                 (2 : ZMod 5) • Pi.single (Fin.last (k + 1)) 1) = 2 := by
-            rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_add_right, fiveForm_smul_right,
+            rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_add_right, fiveForm_smul_right,
               fiveForm_add_right, fiveForm_smul_right,
               fiveForm_single_self (k + 1) true 0 (zero_ne_last k),
               fiveForm_single_zero (k + 1) true (zero_ne_last k).symm,

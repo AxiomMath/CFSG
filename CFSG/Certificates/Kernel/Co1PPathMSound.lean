@@ -38,7 +38,7 @@ theorem pathM_sound {act : Nat → Nat → Nat} {T R H : Nat → Nat} {M N : Nat
     ∀ d i, i < N → (pathM act T M R d i).2 = true → (pathM act T M R d i).1 = H i
   | 0, i, _, h => by
     have h' : Nat.blt i M = true := h
-    exact hT i (lt_of_blt' h')
+    exact hT i (CFSG.KS.Co2LE.blt_lt' h')
   | d + 1, i, hi, h => by
     by_cases hm : i < M
     · have hb : Nat.blt i M = true := by rw [Nat.blt_eq]; exact hm
@@ -58,7 +58,7 @@ theorem pathM_sound {act : Nat → Nat → Nat} {T R H : Nat → Nat} {M N : Nat
       rcases hq : pathM act T M R d (parK R i) with ⟨v, ok⟩
       rw [hq] at h
       obtain ⟨h1, h2⟩ := CFSG.KC.TreeK.andB_true h
-      have hp := lt_of_blt' h2
+      have hp := CFSG.KS.Co2LE.blt_lt' h2
       have hv : v = H (parK R i) := by
         have h3 := pathM_sound hT hHs d (parK R i) (by omega) (by rw [hq]; exact h1)
         rw [hq] at h3

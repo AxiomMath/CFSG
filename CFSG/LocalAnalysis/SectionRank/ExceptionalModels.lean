@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.SmallRee
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LieType.Chevalley.CharTwoTwistRank
 public import CFSG.LieType.BorelTits.Twisted
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

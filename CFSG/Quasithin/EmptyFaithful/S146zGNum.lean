@@ -21,9 +21,9 @@ theorem mIdx_centralizerMod_le_add {Z U X A₁ D Dg : Subgroup G}
     (hDgX : Dg ≤ X) (hDg : ∀ x ∈ Dg, ∀ v ∈ U, x * v * x⁻¹ * v⁻¹ ∈ Z) :
     mIdx U (centralizerMod Z U X) ≤ mIdx U D + mIdx X Dg := by
   classical
-  have hUp2 : IsPGroup 2 U := isPGroup_of_isElemAbelian hUab
-  have hXp2 : IsPGroup 2 X := isPGroup_of_isElemAbelian hXab
-  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => isElemAbelian_comm hXab hx hy
+  have hUp2 : IsPGroup 2 U := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
+  have hXp2 : IsPGroup 2 X := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hXab
+  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hXab hx hy
   have hDU : D ≤ U := hD ▸ centralizerMod_le_left _ _ _
   have hDp2 : IsPGroup 2 D := hUp2.to_le hDU
   set CX := X ⊓ Subgroup.centralizer (D : Set G) with hCX

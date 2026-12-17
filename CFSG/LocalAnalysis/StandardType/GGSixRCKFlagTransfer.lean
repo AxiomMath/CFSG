@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKFlagDefs
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Transport
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -45,7 +46,7 @@ theorem flagAt_pCoreOf_le {U X ι F : Type} [Group U] [Group X] [Finite X] [Fint
     exact hm.map φ
   have hcore_le : pCoreOf 2 M ≤ Subgroup.centralizer ({r'} : Set U) := by
     intro s hs
-    have hsM : s ∈ M := GGRootNorm.pCoreOf_le M hs
+    have hsM : s ∈ M := RCKC1.rckGL1_pCoreOf_le M hs
     have hc_mem : s * r' * s⁻¹ * r'⁻¹ ∈ φ.ker := by
       rw [MonoidHom.mem_ker]
       have hsC : φ s ∈ Subgroup.centralizer ({r} : Set X) := by
@@ -59,7 +60,7 @@ theorem flagAt_pCoreOf_le {U X ι F : Type} [Group U] [Group X] [Finite X] [Fint
     have hc_comm : ∀ g : U, g * (s * r' * s⁻¹ * r'⁻¹) = (s * r' * s⁻¹ * r'⁻¹) * g :=
       Subgroup.mem_center_iff.mp hc_center
     obtain ⟨k, hk⟩ :=
-      (GGRootNorm.isPGroup_pCoreOf M).exists_orderOf_eq_pow (⟨s, hs⟩ : ↥(pCoreOf 2 M))
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup M).exists_orderOf_eq_pow (⟨s, hs⟩ : ↥(pCoreOf 2 M))
     have hk' : orderOf s = 2 ^ k := by
       rw [← Subgroup.orderOf_mk s hs]
       exact hk
@@ -92,7 +93,7 @@ theorem flagAt_pCoreOf_le {U X ι F : Type} [Group U] [Group X] [Finite X] [Fint
       _ = 1 * (r' * s) := by rw [hc_eq]
       _ = r' * s := by simp
   have hcore_le' : pCoreOf 2 M ≤ pCoreOf 2 (Subgroup.centralizer ({r'} : Set U)) :=
-    GGRootNorm.le_pCoreOf_of_normalized hcore_le (GGRootNorm.isPGroup_pCoreOf M) (by
+    GGRootNorm.le_pCoreOf_of_normalized hcore_le (ASVolI.burnsideI23x_pCoreOf_isPGroup M) (by
       intro m hm t ht
       have hmM : m ∈ M := hcent_le_M hm
       exact (Subgroup.mem_normalizer_iff.mp (GGRootNorm.le_normalizer_pCoreOf M hmM) t).mp ht)

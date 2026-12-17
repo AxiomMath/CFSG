@@ -3,6 +3,7 @@ module
 
 public import Certificates.Kernel.Fi23M.Matrix
 public import Certificates.Kernel.Fi23M.SepK
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -13,7 +14,7 @@ namespace CertificateChecks.KernelFi23M
 open CFSG.F3.Native CFSG.KS.F3L CFSG.KS.Mat3 CFSG.KD.Fi23M CFSG.KD.Fi23K CFSG.KC.Fi23K
   CFSG.Sporadic.Fi23 CFSG.Sporadic.Fi23.Native CFSG.Sporadic.Th.Native
 
-theorem LO_eq : LO = 2 ^ 64009 - 1 := CFSG.KS.Mat3.pow_sub_one_eq 64009
+theorem LO_eq : LO = 2 ^ 64009 - 1 := CFSG.KC.KDenseP.ListAux.M_eq 64009
 
 theorem lane_p_bit (X t : Nat) : (lane X).p.testBit t = (decide (t < 64009) && X.testBit t) := by
   change (X &&& LO).testBit t = _

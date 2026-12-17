@@ -6,6 +6,7 @@ import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -58,9 +59,6 @@ def P₀ : Subgroup (Perm (Fin 6)) where
 theorem card_P₀ : Nat.card P₀ = 9 := by
   rw [← P₀list_card, ← Nat.card_eq_finsetCard]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun _ => Iff.rfl)
-
-theorem card_perm_six : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]; rfl
 
 theorem isPGroup_index_of_card_nine {P : Subgroup (Perm (Fin 6))} (hP : Nat.card P = 9) :
     IsPGroup 3 P ∧ ¬ 3 ∣ P.index := by

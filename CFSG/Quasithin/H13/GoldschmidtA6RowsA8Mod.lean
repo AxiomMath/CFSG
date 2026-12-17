@@ -71,7 +71,7 @@ theorem pm_mulVec (σ : Equiv.Perm (Fin 8)) (x : Fin 8 → ZMod 2) :
 
 theorem mem_ker8 (x : ↥(G6.coreMod 8)) :
     x ∈ B5FinS8.Ker8 ↔ x.1 = 1 ∨ x.1 = G6.allOnes 8 := by
-  rw [B5FinS8.Ker8, Subgroup.mem_subgroupOf, Subgroup.mem_inf, B5FinPerm.mem_zpowers_allOnes_iff]
+  rw [B5FinS8.Ker8, Subgroup.mem_subgroupOf, Subgroup.mem_inf, L13825.mem_zpowers_allOnes]
   exact ⟨fun h => h.1, fun h => ⟨h, x.2⟩⟩
 
 theorem crdHom_ker : B5FinS8.Ker8 ≤ crdHom.ker := by
@@ -149,7 +149,7 @@ theorem alt8_data {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup (MulAut 
       ∀ (γ : ↥(alternatingGroup (Fin 8))) (w : V),
         e (((ψ γ : ↥L) : MulAut V) w) = D8.aut8 γ.1 (e w) := by
   obtain ⟨π, hπ⟩ := A5.alternatingNatural_eight_of_extSq hrow.1
-  have hinj := G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful (by norm_num)) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (altDn_faithful_of_five_le (by norm_num)) hπ
   obtain ⟨e₀, he₀⟩ := G64.RealizesVia.exists_modEquiv hπ
   let e : V ≃* B5FinS8.Mod8 := e₀
   refine ⟨e, π, ⟨hinj, hπ.1⟩, fun γ w => ?_⟩

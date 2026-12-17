@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Res
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -63,15 +65,9 @@ theorem trialityMiddleTorus_mem_d4C
   rw [he, h0, one_mul] at h1
   exact (mem_inf.1 h1).2
 
-omit [CharP K 2] in
-theorem exists_mul_self_eq_d4 [CharP K 2] (a : K) : ∃ b : K, b * b = a := by
-  have := Fintype.ofFinite K
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) a
-  exact ⟨r, hr.symm⟩
-
 omit hσ in
 theorem exists_mul_self_eq_fixed_d4 {a : K} (ha : σ a = a) : ∃ b : K, σ b = b ∧ b * b = a := by
-  obtain ⟨b, rfl⟩ := exists_mul_self_eq_d4 a
+  obtain ⟨b, rfl⟩ := exists_sq_eq_of_charTwo a
   refine ⟨b, ?_, rfl⟩
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have h : (σ b + b) * (σ b + b) = 0 := by
@@ -119,7 +115,7 @@ include hσ in
 theorem d4Conj_d4x₁_d4x₄
     {d : K} (hd0 : d ≠ 0) :
     d4Conj σ (d4x₁ K σ 1) (d4x₄ K σ d) := by
-  obtain ⟨a, ha⟩ := exists_mul_self_eq_d4 d
+  obtain ⟨a, ha⟩ := exists_sq_eq_of_charTwo d
   have ha0 : a ≠ 0 := by
     rintro rfl
     rw [mul_zero] at ha
@@ -560,3 +556,25 @@ theorem d4ClassFacts :
     ⟨_, d4_classData_t m hm K hK σ hσq t ht⟩⟩
 
 end CFSG.ComponentClassification.RankTwoExceptional.D4
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.ComponentClassification.RankTwoExceptional.D4
+variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ : ∀ c, σ (σ (σ c)) = c)
+
+include hσ in
+public theorem burnsideF4gD4Inv_d4Conj_x₁ {c : K} (hc : c ≠ 0) :
+    d4Conj σ (d4x₁ K σ 1) (d4x₁ K σ c) := by
+  obtain ⟨a, ha⟩ := exists_sq_eq_of_charTwo c
+  have ha0 : a ≠ 0 := by
+    rintro rfl
+    rw [mul_zero] at ha
+    exact hc ha.symm
+  refine ⟨_, trialityOuterTorus_mem_d4C σ hσ (Units.mk0 a ha0), ?_⟩
+  rw [ho_conj_d4x₁, Units.val_mk0, mul_one, sq, ha]
+
+end CFSG.ASVolI

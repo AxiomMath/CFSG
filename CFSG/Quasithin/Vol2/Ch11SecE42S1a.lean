@@ -80,7 +80,7 @@ theorem T_le_normalizer_of_le (hK : QuasithinUnique.LocalSQTK G)
     · simp [MulAut.conj_apply, mul_assoc]
   have heq := QuasithinUnique.Vol2Native.lemma_1_2_4_unique hK h37 hloc.2.2.2 hKl hKp hKpt hKKp
     hKt
-  exact A38.map_conj_eq_iff.mp heq.symm
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp heq.symm
 
 omit [Finite G] in
 theorem not_le_of_lt_of_mem_cComp {T K Kp Gz : Subgroup G} (hK : K ∈ cComp Gz) (hTGz : T ≤ Gz)

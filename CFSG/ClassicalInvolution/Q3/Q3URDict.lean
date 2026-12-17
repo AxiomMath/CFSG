@@ -103,7 +103,7 @@ theorem LocalShapeC3.nonempty_dictU {G : Type} [Group G] [Finite G] {m : ℕ} (h
       · exact Or.inr (h2.trans h1.symm)
   obtain ⟨ψ₁, hker₁, hrange₁, hfund₁⟩ := exists_psu_hom3 D i₁ hk₁ hk3
   have hk0 : D.kind i₀ = CompData.sl23 := hrest i₀ hne
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hΦ : ConjInvariant (locFamily Ω z) :=
     conjInvariant_oddQuotientFamily (inClass3_local hΩ {z} ⟨K, hKz⟩).conjInvariant
   refine ⟨{

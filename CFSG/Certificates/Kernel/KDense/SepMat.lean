@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.KDense.SepVec
 public import CFSG.Certificates.Kernel.KDense.SortSound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -15,15 +17,12 @@ open CFSG.KC CFSG.KC.MonsterConv.Perm CFSG.KC.Loop CFSG.KC.Benes CFSG.KC.KDense.
   CFSG.YGroups.Y443Native
 
 
-theorem andB_true' {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 theorem recAllB {P : ℕ → Bool} : ∀ n,
     Nat.rec (motive := fun _ => Bool) true (fun i ih => andB (P i) ih) n = true →
       ∀ i < n, P i = true
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
-    obtain ⟨h1, h2⟩ := andB_true' h
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact recAllB n h2 i hi
     · exact h1
@@ -33,8 +32,8 @@ theorem recAllB2 {P Q : ℕ → Bool} : ∀ n,
       ∀ i < n, P i = true ∧ Q i = true
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
-    obtain ⟨h1, h2⟩ := andB_true' h
-    obtain ⟨h3, h4⟩ := andB_true' h2
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
+    obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h2
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact recAllB2 n h4 i hi
     · exact ⟨h1, h3⟩
@@ -56,13 +55,13 @@ theorem utRange_bits (OCT : ℕ) : ∀ d K lo, utRange OCT d K lo = true →
     simp
   | e + 1, K, lo, h, t, ht, j, hj => by
     rw [utRange_succ] at h
-    obtain ⟨h1, h2⟩ := andB_true' h
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
     have eh : Nat.shiftLeft (nat_lit 1) e = 2 ^ e := by rw [nshl, Nat.one_shiftLeft]
     rw [eh] at h1 h2
     have e2 : 2 ^ (e + 1) = 2 * 2 ^ e := by rw [Nat.pow_succ]; ring
     rcases Nat.lt_or_ge t (2 ^ e) with h3 | h3
     · have := utRange_bits OCT e _ _ h1 t h3 j hj
-      rw [← this, nland, nmul, Nat.testBit_and, SortAux.testBit_ones,
+      rw [← this, nland, nmul, Nat.testBit_and, InitAux.testBit_ones',
         decide_eq_true (by nlinarith), Bool.and_true]
     · have := utRange_bits OCT e _ _ h2 (t - 2 ^ e) (by omega) j hj
       rw [nshr, nmul, nadd, Nat.testBit_shiftRight, show lo + 2 ^ e + (t - 2 ^ e) = lo + t by omega,
@@ -75,7 +74,7 @@ theorem utRange_bits (OCT : ℕ) : ∀ d K lo, utRange OCT d K lo = true →
 theorem utSlice_bit (UT i r : ℕ) (hr : r < 2097152) :
     (utSlice UT i).testBit r = UT.testBit (i * 2097152 + r) := by
   unfold utSlice
-  rw [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, SortAux.testBit_ones,
+  rw [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, InitAux.testBit_ones',
     decide_eq_true hr, Bool.and_true]
 
 theorem ut_bits {OCT UT : ℕ} (h : utOK OCT UT = true) {p j : ℕ} (hp : p < SX) (hj : j < 128) :
@@ -110,7 +109,7 @@ theorem uFromUT_bit {UT l i p : ℕ} (hi : i < 4) (hp : p < SX) :
   have hS : SX = 131072 := rfl
   rw [eU, Bool.eq_iff_iff, testBit_foldOr]
   simp only [Nat.zero_testBit, Bool.false_eq_true, false_or, InitAux.testBit_shl,
-    SortAux.testBit_rawPlane (by decide : 0 < 128) SortAux.SX_pow, Bool.and_eq_true,
+    SortAux.testBit_rawPlane (by decide : 0 < 128) KStep.PermAux.SX_eq, Bool.and_eq_true,
     decide_eq_true_eq]
   constructor
   · rintro ⟨b, hb, h1, h2, h3⟩
@@ -126,7 +125,7 @@ theorem uFromUT_bit {UT l i p : ℕ} (hi : i < 4) (hp : p < SX) :
 theorem uVec_bit {UT U l i p : ℕ} (h : uPlanesOK UT U = true) (hl : l < 24) (hi : i < 4)
     (hp : p < SX) : (uVec U l).testBit (i * SX + p) = UT.testBit (128 * p + (4 * l + i)) := by
   unfold uPlanesOK at h
-  obtain ⟨-, h2⟩ := andB_true' h
+  obtain ⟨-, h2⟩ := KS.Fi24FreeK.and_t h
   generalize hN : nat_lit 24 = N at h2
   have := Nat.eq_of_beq_eq_true (recAllB (P := fun l => Nat.beq (uVec U l) (uFromUT UT l)) N h2 l
     (by rw [← hN]; exact hl))
@@ -146,14 +145,6 @@ theorem resP_uVec {OCT UT U : ℕ} (h1 : octOK OCT = true)
   | 0, i, j => if i = j then 1 else 0
   | k + 1, i, j => ∑ m ∈ Finset.range 24, apow tab k i m * tab[Native.aIdx m j]!
 
-theorem rec_sum (f : ℕ → ℕ) : ∀ n,
-    Nat.rec (motive := fun _ => ℕ) (nat_lit 0) (fun m acc => Nat.add acc (f m)) n =
-      ∑ m ∈ Finset.range n, f m
-  | 0 => rfl
-  | n + 1 => by
-    rw [Finset.sum_range_succ, ← rec_sum f n]
-    rfl
-
 theorem tabList (tab : Array ℤ) : Array.rec (motive := fun _ => List Int) (fun l => l) tab =
     tab.toList := by
   cases tab
@@ -164,7 +155,7 @@ theorem mEnt_pow {tab : Array ℤ} {MK : ℕ} (h : mkOK tab MK = true) :
   unfold mkOK at h
   rw [tabList] at h
   beta_reduce at h
-  obtain ⟨-, h⟩ := andB_true' h
+  obtain ⟨-, h⟩ := KS.Fi24FreeK.and_t h
   generalize hN : nat_lit 24 = N at h
   generalize hM : nat_lit 14 = M at h
   rw [← hN, ← hM]
@@ -195,8 +186,8 @@ theorem mEnt_pow {tab : Array ℤ} {MK : ℕ} (h : mkOK tab MK = true) :
     have h1 := recAllB M (hij i hi' j hj).2 k (by rw [hM']; omega)
     have h1' := Nat.eq_of_beq_eq_true h1
     rw [hN'] at h1'
-    simp only [nmod] at h1'
-    rw [h1', rec_sum, ZMod.natCast_mod, apow]
+    simp only [CFSG.nmod_eq] at h1'
+    rw [h1', recSum, ZMod.natCast_mod, apow]
     push_cast
     refine Finset.sum_congr rfl fun m hm => ?_
     have hm' := Finset.mem_range.1 hm

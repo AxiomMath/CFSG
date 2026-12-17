@@ -14,14 +14,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private lemma sq_eq_one_of_isConj_orderOf_two {G : Type*} [Group G] {z t : G}
-    (hz : orderOf z = 2) (ht : IsConj z t) : t ^ 2 = 1 := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 ht
-  have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-  calc t ^ 2 = (c * z * c⁻¹) ^ 2 := by rw [hc]
-    _ = c * z ^ 2 * c⁻¹ := conj_pow
-    _ = 1 := by rw [hz2, mul_one, mul_inv_cancel]
-
 theorem gzNo_mem_Qz_symm {G : Type} [Group G] [Finite G] {a z : G} (h : IsF5Type a z)
     (hOrb : Vert GzOrbitFacts a z) {t v : G} (ht : IsConj z t) (hv : IsConj z v)
     (hvt : v ∈ Qz t) : t ∈ Qz v := by

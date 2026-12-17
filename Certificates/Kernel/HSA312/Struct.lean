@@ -22,8 +22,6 @@ open CFSG.QuasithinUnique.K1.SporadicPerm (hsTa hsTb hsB)
 open CFSG.Quasithin.A312Hs
 open CFSG.Sporadic.HS.Native (hsData)
 
-theorem n_eq : hsData.n = 1100 := rfl
-
 theorem mw1 : CFSG.KD.HSDc.J.mw.getD 1 [] = [CFSG.QuasithinUnique.Vol2Native.L239.HSPairs.hsW1] := by
   decide
 
@@ -47,7 +45,7 @@ theorem letters2 : hsLettersK 2 = CFSG.QuasithinUnique.Vol2Native.L239.HSPairs.h
 theorem rep_ab_word {v : List Nat} (hv : ∀ l ∈ v, l < 2) :
     Rep 1100 11 (wordPB 1100 11 (mask 11) CFSG.KD.LQT.H4089.Lab v (CFSG.KD.LQT.H4089.TF 0))
       (wordTabA #[hsTa, hsTb] hsData.n v) := by
-  rw [n_eq, wordTabA_foldr]
+  rw [LQT.C4140.n_eq, wordTabA_foldr]
   exact rep_word (by norm_num) (by norm_num) CFSG.KD.LQT.H4089.rep_id0 v
     fun l hl => CFSG.KD.LQT.H4089.rep_ab l (hv l hl)
 
@@ -80,12 +78,12 @@ theorem len1 : (hsLettersK 1).length = 4 := by rw [letters1]; rfl
 theorem len2 : (hsLettersK 2).length = 4 := by rw [letters2]; rfl
 
 theorem expl1 : ExplOK hsData.n (hsLettersK 1) 64 hsV1Word hsV1Mul hsV1Conj := by
-  rw [n_eq]
+  rw [LQT.C4140.n_eq]
   exact explOK_of (by norm_num) (by norm_num) CFSG.KD.LQT.H4089.rep_id0 len1 hL1K v1W
     (fun i hi => CV1.all i hi) v1Dist (fun i hi => MV1.all i hi) v1Conj
 
 theorem expl2 : ExplOK hsData.n (hsLettersK 2) 64 hsV2Word hsV2Mul hsV2Conj := by
-  rw [n_eq]
+  rw [LQT.C4140.n_eq]
   exact explOK_of (by norm_num) (by norm_num) CFSG.KD.LQT.H4089.rep_id0 len2 hL2K v2W
     (fun i hi => CV2.all i hi) v2Dist (fun i hi => MV2.all i hi) v2Conj
 

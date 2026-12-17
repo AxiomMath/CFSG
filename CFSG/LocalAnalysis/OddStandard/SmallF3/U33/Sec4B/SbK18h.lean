@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18g
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18f
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Fix
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18Lift
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,20 +15,6 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
 
-omit [Finite G] in
-private lemma comm_of_conj_eq_self {u g : G} (h : u * g * u⁻¹ = g) : u * g = g * u := by
-  calc u * g = (u * g * u⁻¹) * u := by group
-    _ = g * u := by rw [h]
-
-omit [Finite G] in
-private lemma mem_centralizer_singleton {u g : G} (h : u * g = g * u) :
-    g ∈ centralizer ({u} : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  rw [Set.mem_singleton_iff] at hy
-  rw [hy]
-  exact h
-
 theorem k18_card_CQ_u (hc : Ctx13 t L S x₁ x₂ lam rho tau om) {V' : Subgroup G} {v₁ v₂ : G}
     (hV : Ctx13V t tau x₁ x₂ lam rho om V' v₁ v₂) :
     8 ≤ Nat.card ↥(ctxQ t tau x₁ x₂ rho ⊓ centralizer ({lam * t} : Set G)) := by
@@ -37,7 +24,7 @@ theorem k18_card_CQ_u (hc : Ctx13 t L S x₁ x₂ lam rho tau om) {V' : Subgroup
     hc.base_le_Q ((baseGrp x₁ x₂).mul_mem (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp)))
   have hx12C : x₁ * x₂ ∈ centralizer ({lam * t} : Set G) :=
-    mem_centralizer_singleton (comm_of_conj_eq_self (k18_u_x₁x₂ hc))
+    Ctx4Q.mem_cent_rho (comm_of_conj' (k18_u_x₁x₂ hc))
   have hv₁fix : v₁ ∈ V' ⊓ centralizer ({lam * t} : Set G) := by
     rw [hVfix]
     exact Subgroup.mem_zpowers v₁
@@ -133,7 +120,7 @@ theorem k18_card_CXi_u (hc : Ctx18 t L S x₁ x₂ lam rho tau om 𝒮) {V' : Su
     16 ≤ Nat.card ↥(ctxXi t tau x₁ x₂ rho ⊓ centralizer ({lam * t} : Set G)) := by
   obtain ⟨ξ, hξXi, hξQ, hξfix⟩ := k18_exists_fixed_Xi hc hV
   have hξC : ξ ∈ centralizer ({lam * t} : Set G) :=
-    mem_centralizer_singleton (comm_of_conj_eq_self hξfix)
+    Ctx4Q.mem_cent_rho (comm_of_conj' hξfix)
   have hle : ctxQ t tau x₁ x₂ rho ⊓ centralizer ({lam * t} : Set G) ≤
       ctxXi t tau x₁ x₂ rho ⊓ centralizer ({lam * t} : Set G) :=
     inf_le_inf (l18_Q_le_Xi hc.toCtx13) le_rfl

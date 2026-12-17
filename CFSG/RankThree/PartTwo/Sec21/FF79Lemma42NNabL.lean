@@ -3,19 +3,20 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42NHyp
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
 public import CFSG.RankThree.Classical.SteinbergBJBinaryThreeSpaceFrobenius
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.FF79.LemmaN
 
 open CFSG
-open CFSG.ComponentClassification.GHarris (isSimpleGroup_GL32_gh card_GL32_gh)
+open CFSG.ComponentClassification.GHarris (card_GL32_gh)
 
 variable {G : Type} [Group G] {Q L : Subgroup G} {b : G}
 
 theorem NHyp.isSimple (h : NHyp Q L b) : IsSimpleGroup L := by
   obtain ⟨φ⟩ := h.iso
-  have := isSimpleGroup_GL32_gh
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact φ.isSimpleGroup
 
 theorem NHyp.card_L (h : NHyp Q L b) : Nat.card L = 168 := by

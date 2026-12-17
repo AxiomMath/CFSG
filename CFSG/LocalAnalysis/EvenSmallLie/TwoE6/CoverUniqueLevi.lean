@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.CoverPullback
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_mulEquiv_of_graph
     rw [hFdef]
     exact Iff.rfl
   obtain ⟨Δ, hΔdef⟩ : ∃ Δ : Subgroup (E₁ × E₂), Δ = ⁅F, F⁆ := ⟨_, rfl⟩
-  have hΔF : Δ ≤ F := hΔdef ▸ commutator_self_le F
+  have hΔF : Δ ≤ F := hΔdef ▸ Subgroup.commutator_le_self F
   have hF1 : F.map (MonoidHom.fst E₁ E₂) = ⊤ := eq_top_iff.2 fun x _ => by
     obtain ⟨y, hy⟩ := hη₂ (η₁ x)
     exact ⟨(x, y), hF.2 hy.symm, rfl⟩
@@ -56,7 +57,7 @@ theorem exists_mulEquiv_of_graph
           inv_mul_cancel]
     rw [show x = y * (y⁻¹ * x) by group]
     exact mul_mem_sup hy hc
-  have hΔΔ : ⁅Δ, Δ⁆ = Δ := le_antisymm (commutator_self_le _) (by
+  have hΔΔ : ⁅Δ, Δ⁆ = Δ := le_antisymm (Subgroup.commutator_le_self _) (by
     conv_lhs => rw [hΔdef]
     exact (commutator_mono hFC hFC).trans (commutator_sup_le_of_le_center hCZ))
   have : Group.IsPerfect Δ := Subgroup.isPerfect_iff.2 hΔΔ
@@ -182,7 +183,7 @@ theorem exists_mulEquiv_of_graph
       rw [map_commutatorElement, map_commutatorElement, coe_subtype,
         show a.2 = (φ ma : E₂) * ((φ ma : E₂)⁻¹ * a.2) by group,
         show b.2 = (φ mb : E₂) * ((φ mb : E₂)⁻¹ * b.2) by group,
-        CFSG.LieType.Steinberg.Isogeny.commutatorElement_mul_mul_of_mem_center _ _ hca hcb]
+        comm_mul_central _ _ hca hcb]
   have h34 : ∀ x ∈ ⁅K₂.comap ι, K₂.comap ι⁆, ι x = 1 → x = 1 := by
     intro x hx hx1
     rw [hcomap, ← map_commutator] at hx

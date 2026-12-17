@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Signalizer
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseOneQuotient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,20 +17,6 @@ open Subgroup CFSG.ProperTwoGeneratedCore.Assembly
 section OddQuotient
 
 variable {K : Type*} [Group K] {N : Subgroup K} [N.Normal]
-
-theorem eq_one_of_mem_of_isPGroup_of_odd {P M : Subgroup K} (hP : IsPGroup 2 P)
-    (hM : Odd (Nat.card M)) {x : K} (hxP : x ∈ P) (hxM : x ∈ M) : x = 1 := by
-  obtain ⟨n, hn⟩ := hP ⟨x, hxP⟩
-  have h1 : orderOf x ∣ 2 ^ n := by
-    rw [← Subgroup.orderOf_mk x hxP]
-    exact orderOf_dvd_of_pow_eq_one hn
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have h2 : orderOf x ∣ Nat.card M := Subgroup.orderOf_dvd_natCard M hxM
-  rcases k with _ | k
-  · rwa [pow_zero, orderOf_eq_one_iff] at hk
-  · rw [hk, pow_succ] at h2
-    exact absurd (even_iff_two_dvd.mpr ((Dvd.intro_left _ rfl).trans h2))
-      (Nat.not_even_iff_odd.mpr hM)
 
 theorem eq_of_mk_eq_of_isPGroup (hN : Odd (Nat.card N)) {P : Subgroup K} (hP : IsPGroup 2 P)
     {x y : K} (hx : x ∈ P) (hy : y ∈ P)
@@ -121,12 +111,6 @@ theorem card_escapingImage_of_isPGroup {b : X} {P : Subgroup X} (hP : IsPGroup 2
   (card_map_mk_of_isPGroup (escaping_oddCore_odd b) hP.comap_subtype).trans
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPb).toEquiv)
 
-theorem eq_of_escapingMk_eq_of_isPGroup {b : X} {P : Subgroup X} (hP : IsPGroup 2 P)
-    {x y : centralizer ({b} : Set X)} (hx : (x : X) ∈ P) (hy : (y : X) ∈ P)
-    (hxy : escapingMk b x = escapingMk b y) : x = y :=
-  eq_of_mk_eq_of_isPGroup (escaping_oddCore_odd b) (P := P.subgroupOf (centralizer {b}))
-    hP.comap_subtype (Subgroup.mem_subgroupOf.mpr hx) (Subgroup.mem_subgroupOf.mpr hy) hxy
-
 omit [Finite X] in
 theorem sq_eq_one_of_mem_escapingImage {b : X} {P : Subgroup X} (hP2 : ∀ x ∈ P, x ^ 2 = 1)
     {y : EscapingQuotient b} (hy : y ∈ escapingImage P b) : y ^ 2 = 1 := by
@@ -134,38 +118,13 @@ theorem sq_eq_one_of_mem_escapingImage {b : X} {P : Subgroup X} (hP2 : ∀ x ∈
   rw [← map_pow, show x ^ 2 = 1 from Subtype.ext (by
     rw [Subgroup.coe_pow, hP2 _ (Subgroup.mem_subgroupOf.mp hx), OneMemClass.coe_one]), map_one]
 
-theorem isPGroup_of_sq_eq_one {G : Type*} [Group G] {P : Subgroup G} (hP2 : ∀ x ∈ P, x ^ 2 = 1) :
-    IsPGroup 2 P := fun x => ⟨1, Subtype.ext (by rw [pow_one]; exact hP2 x x.2)⟩
-
-theorem commute_of_sq_eq_one_of_mem {G : Type*} [Group G] {P : Subgroup G}
-    (hP2 : ∀ x ∈ P, x ^ 2 = 1) {x y : G} (hx : x ∈ P) (hy : y ∈ P) : Commute x y :=
-  commute_of_sq_eq_one_of_mul_sq_eq_one (hP2 x hx) (hP2 y hy) (hP2 _ (P.mul_mem hx hy))
-
 theorem le_centralizer_of_sq_eq_one {G : Type*} [Group G] {P : Subgroup G}
     (hP2 : ∀ x ∈ P, x ^ 2 = 1) {a : G} (ha : a ∈ P) : P ≤ centralizer {a} := fun _ hx =>
   Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_sq_eq_one_of_mem hP2 hx ha).eq
 
-omit [Finite X] in
-theorem centralizer_conj (g a : X) :
-    centralizer ({g * a * g⁻¹} : Set X) =
-      (centralizer ({a} : Set X)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    calc g⁻¹ * x * g * a = g⁻¹ * (x * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * a * g⁻¹) * x) * g := by rw [hx]
-      _ = a * (g⁻¹ * x * g) := by group
-  · rintro ⟨y, hy, rfl⟩
-    calc g * y * g⁻¹ * (g * a * g⁻¹) = g * (y * a) * g⁻¹ := by group
-      _ = g * (a * y) * g⁻¹ := by rw [hy]
-      _ = g * a * g⁻¹ * (g * y * g⁻¹) := by group
-
 @[expose] noncomputable def centralizerConj (g a : X) :
     centralizer ({a} : Set X) ≃* centralizer ({g * a * g⁻¹} : Set X) :=
-  ((MulAut.conj g).subgroupMap _).trans (MulEquiv.subgroupCongr (centralizer_conj g a).symm)
+  ((MulAut.conj g).subgroupMap _).trans (MulEquiv.subgroupCongr (centralizer_conj_eq g a).symm)
 
 omit [Finite X] in
 @[simp] theorem coe_centralizerConj_apply (g a : X) (c : centralizer ({a} : Set X)) :
@@ -218,7 +177,7 @@ theorem inf_centralizer_le_oddCentralizer {A Y : Subgroup X} (hA2 : ∀ x ∈ A,
   apply inf_centralizer_le_oddCentralizer_of_map_eq_bot
   refine hJ.eq_bot_of_odd_of_le_normalizer (E := escapingImage A a)
     (fun y hy => sq_eq_one_of_mem_escapingImage hA2 hy)
-    (by rw [card_escapingImage_of_isPGroup (isPGroup_of_sq_eq_one hA2) hAC, hA]) ?_ ?_
+    (by rw [card_escapingImage_of_isPGroup (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hA2) hAC, hA]) ?_ ?_
   · exact hY.of_dvd_nat ((Subgroup.card_map_dvd _ _).trans
       (Subgroup.card_comap_dvd_of_injective _ _ (centralizer ({a} : Set X)).subtype_injective))
   · refine (Subgroup.map_mono fun c hc => ?_).trans (Subgroup.le_normalizer_map _)

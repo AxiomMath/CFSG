@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Defs
 public import CFSG.LargeExtraspecial.O62Basic
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscSixBasic
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedQuaternion
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7RThmI
 public import CFSG.ClassicalInvolution.Q3.TwinLemmaSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -17,11 +18,6 @@ open scoped MatrixGroups
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_isSylow2In (K : Subgroup G) : ∃ P : Subgroup G, IsSylow2In P K := by
-  obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (P := K) (T := ⊥) (IsPGroup.of_card (n := 0) (by simp))
-    bot_le
-  exact ⟨V, hV⟩
 
 @[expose] noncomputable def sylowOfIsSylow2In {K P : Subgroup G} (h : IsSylow2In P K) :
     Sylow 2 ↥K where
@@ -47,7 +43,7 @@ theorem natCard_sylow_eq {H : Type*} [Group H] [Finite H] (T : Sylow 2 H) :
     CFSG.ComponentClassification.OddCore.odd_card H
   rw [Sylow.card_eq_multiplicity T,
     Subgroup.card_eq_card_quotient_mul_card_subgroup (classicalInvolutionOddCore H),
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
 
 theorem natCard_isSylow2In_eq {K P : Subgroup G} (hP : IsSylow2In P K) :
@@ -91,7 +87,7 @@ theorem exists_noncomm_of_quaternion {X : Type*} [Group X] {S : Subgroup X} {r :
   have hc' : φ.symm (QuaternionGroup.a 1) * φ.symm (QuaternionGroup.xa 0) =
       φ.symm (QuaternionGroup.xa 0) * φ.symm (QuaternionGroup.a 1) := Subtype.ext hc
   rw [← map_mul, ← map_mul] at hc'
-  exact Hat2A7R.quaternionGroup_a_one_xa_zero_not_comm h2 (φ.symm.injective hc')
+  exact quat_a_one_xa_zero_not_comm h2 (φ.symm.injective hc')
 
 end General
 
@@ -145,9 +141,9 @@ theorem exists_noncomm_sylow (hc : t.Cert) (h : IsClassicalMemberU t K z) (T : S
         h.admissible.2.2
       have hns : p ^ f ≠ 3 := hs
       have h5 : 5 ≤ Nat.card (GaloisField p f) := by
-        rw [natCard_galoisField_eq h.admissible.2.2]
+        rw [ComponentClassification.TBLit.L34P.card_galoisField h.admissible.2.2]
         have hodd' : Odd (p ^ f) := by
-          rw [← natCard_galoisField_eq h.admissible.2.2]
+          rw [← ComponentClassification.TBLit.L34P.card_galoisField h.admissible.2.2]
           exact hodd
         obtain ⟨m, hm⟩ := hodd'
         omega

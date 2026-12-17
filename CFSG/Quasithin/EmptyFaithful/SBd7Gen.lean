@@ -8,6 +8,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1417Natural
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
 public import CFSG.Quasithin.EmptyFaithful.SBd6Gen
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -208,10 +209,6 @@ theorem pow_mem_of_mul_pgroup {H L S : Subgroup G} (hLH : L ≤ H) (hN : H ≤ S
 
 variable [Finite G]
 
-theorem charTwo_sup_of_normalizing {L S : Subgroup G} (hL : CharTwo L) (hS : IsPGroup 2 ↥S)
-    (hSL : S ≤ Subgroup.normalizer (L : Set G)) : CharTwo (L ⊔ S) :=
-  CFSG.QuasithinUnique.CharTwo.sup_of_le_normalizer hL hS hSL
-
 theorem commutator_pCoreOf_sup_eq {L X : Subgroup G} (hperf : ⁅L, L⁆ = L)
     (hXL : X ≤ Subgroup.normalizer (L : Set G)) :
     ⁅pCoreOf 2 (L ⊔ X), L⁆ = ⁅pCoreOf 2 L, L⁆ := by
@@ -244,9 +241,9 @@ theorem commutator_pCoreOf_sup_eq {L X : Subgroup G} (hperf : ⁅L, L⁆ = L)
       exact le_pCoreOf_of_le_normalizer 2 inf_le_right hnorm
         ((pCoreOf_isPGroup 2 (L ⊔ X)).to_le inf_le_left)
     have hAN : A ≤ Subgroup.normalizer ((⁅pCoreOf 2 L, L⁆ : Subgroup G) : Set G) := fun a ha =>
-      SBd5.mem_normalizer_commutator_of (normalizer_le_normalizer_pCoreOf 2 L (hAL ha)) (hAL ha)
+      mem_normalizer_commutator_of_mem (normalizer_le_normalizer_pCoreOf 2 L (hAL ha)) (hAL ha)
     have hLN : L ≤ Subgroup.normalizer ((⁅pCoreOf 2 L, L⁆ : Subgroup G) : Set G) := fun l hl =>
-      SBd5.mem_normalizer_commutator_of (le_normalizer_pCoreOf 2 L hl) (Subgroup.le_normalizer hl)
+      mem_normalizer_commutator_of_mem (le_normalizer_pCoreOf 2 L hl) (Subgroup.le_normalizer hl)
     exact SBd6.commutator_le_of_double_le hperf hAN hLN (Subgroup.commutator_mono h1 le_rfl)
   · exact Subgroup.commutator_mono hOLH le_rfl
 

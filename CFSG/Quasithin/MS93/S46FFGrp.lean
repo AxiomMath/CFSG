@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S46FFExt
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -36,26 +37,6 @@ section Comm
 
 variable {𝔾 : Type} [Group 𝔾]
 
-theorem commutatorElement_mul_right_of_commute {a b c : 𝔾} (h : b * ⁅a, c⁆ = ⁅a, c⁆ * b) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  have hX : b⁻¹ * ⁅a, c⁆ = ⁅a, c⁆ * b⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, h, mul_inv_cancel_right]
-  calc ⁅a, b * c⁆ = a * b * a⁻¹ * (⁅a, c⁆ * b⁻¹) := by
-        simp only [commutatorElement_def]
-        group
-    _ = a * b * a⁻¹ * (b⁻¹ * ⁅a, c⁆) := by rw [hX]
-    _ = ⁅a, b⁆ * ⁅a, c⁆ := by
-        simp only [commutatorElement_def]
-        group
-
-theorem commutatorElement_mul_left_of_commute {a b c : 𝔾} (h : a * ⁅b, c⁆ = ⁅b, c⁆ * a) :
-    ⁅a * b, c⁆ = ⁅b, c⁆ * ⁅a, c⁆ := by
-  calc ⁅a * b, c⁆ = (a * ⁅b, c⁆) * a⁻¹ * ⁅a, c⁆ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅b, c⁆ * a * a⁻¹ * ⁅a, c⁆ := by rw [h]
-    _ = ⁅b, c⁆ * ⁅a, c⁆ := by rw [mul_inv_cancel_right]
-
 variable {V K' : Subgroup 𝔾}
 
 theorem commutator_mem_of_le (hVV : ⁅V, V⁆ ≤ K') (v w : ↥V) : ⁅(v : 𝔾), (w : 𝔾)⁆ ∈ K' :=
@@ -79,7 +60,7 @@ theorem exists_commPairing (hK'c : K' ≤ Subgroup.centralizer (V : Set 𝔾)) (
         exact Subtype.ext (by
           show ⁅(v : 𝔾), ((w * w' : ↥V) : 𝔾)⁆ = ⁅(v : 𝔾), (w : 𝔾)⁆ * ⁅(v : 𝔾), (w' : 𝔾)⁆
           rw [Subgroup.coe_mul]
-          exact commutatorElement_mul_right_of_commute
+          exact tim77_commutator_mul_right
             (hc w _ (commutator_mem_of_le hVV v w'))) }
   refine ⟨{ toFun := ψ, map_one' := ?_, map_mul' := ?_ }, fun v w => rfl⟩
   · refine MonoidHom.ext fun w => ?_
@@ -96,7 +77,7 @@ theorem exists_commPairing (hK'c : K' ≤ Subgroup.centralizer (V : Set 𝔾)) (
     exact Subtype.ext (by
       show ⁅((v * v' : ↥V) : 𝔾), (w : 𝔾)⁆ = ⁅(v' : 𝔾), (w : 𝔾)⁆ * ⁅(v : 𝔾), (w : 𝔾)⁆
       rw [Subgroup.coe_mul]
-      exact commutatorElement_mul_left_of_commute (hc v _ (commutator_mem_of_le hVV v' w)))
+      exact tim77_commutator_mul_left (hc v _ (commutator_mem_of_le hVV v' w)))
 
 end Comm
 
@@ -226,7 +207,7 @@ theorem sd_core (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
       _ ≤ a * Nat.card (B5.fixSec (A.map σ) T R₀) := hTc
       _ = a * Nat.card (fixV (autSec (A.map σ) T R₀)) * Nat.card R₀ := by rw [← k1]; ring
   have hS'triv := sd_ext_aux h14 hSQ hsq hF π hπ hker A hA2 hAc hA1 L hL
-    (ι := MonoidHom.id ℂˣ) (fun _ _ h => h) _ (Sec T R₀) rfl (sec_sq hS2)
+    (ι := MonoidHom.id ℂˣ) (fun _ _ h => h) _ (Sec T R₀) rfl (Vol2.Ch10.SecB.B48.sq_eq_one hS2)
     (secRho σ hTinv hR₀inv) (secForm ω h1 h2)
     (fun s => by
       obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective s
@@ -411,8 +392,8 @@ theorem sd_group (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     rw [hσrr]
     exact hLcomm l (Subgroup.mem_subgroupOf.mp hl) v (Subgroup.mem_subgroupOf.mp hv)
   have hcardS : Nat.card ↥φ.range ≤ Nat.card ↥((A.subgroupOf X).map π) * Nat.card Cb := by
-    have h3 := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥V) rr
-    have h4 := B1More.card_map_mul_card_inf_ker (C₀.subgroupOf V) rr
+    have h3 := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥V) rr
+    have h4 := S143.card_map_mul_card_inf_ker_of_hom (C₀.subgroupOf V) rr
     have hUtC : Ut.subgroupOf V ≤ C₀.subgroupOf V := fun v hv =>
       Subgroup.mem_subgroupOf.mpr (hC₀ (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.mp hv)))
     rw [top_inf_eq, hkerrr, Subgroup.map_top_of_surjective rr hrr_surj, Subgroup.card_top,

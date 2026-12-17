@@ -41,7 +41,7 @@ theorem step76EightTamePoint_of (h34 : Stroth34Statement) (hRoot : Stroth310Root
   set V : Subgroup G := Vt M (LB M Q B) B Z t with hV
   let S : Set (Fin 4 ⊕ Fin 4 → K) :=
     {u | ∃ k : ↥V, (k : G) ∈ conjSubgroup g V ∧ secVec ψ k = u}
-  have hZV' : Z ≤ V := sec39_Z_le_Vt
+  have hZV' : Z ≤ V := aux_Z_le_Vt
   have hZg : Z ≤ conjSubgroup g V := hc.Z_le_conjSubgroup hZV' hg
   have h0S : (0 : Fin 4 ⊕ Fin 4 → K) ∈ S :=
     ⟨⟨1, V.one_mem⟩, (conjSubgroup g V).one_mem, (secVec_eq_zero_iff ψ _).mpr Z.one_mem⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KLCE.A1Type
 public import CFSG.RankThree.PartOne.KE.A1Action
 public import CFSG.RankThree.PartOne.KE.SigmaUnion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -38,16 +39,9 @@ theorem map_conjSL_ringHom' {L L' : Type} [Field L] [Field L'] (f : L →+* L')
     ← Matrix.GeneralLinearGroup.map_inv, Matrix.map_mul, Matrix.map_mul]
   rfl
 
-omit [Algebra K L] in
-theorem conjSL_injective (P : GL (Fin 2) L) : Function.Injective (conjSL P) := by
-  intro A B h
-  have := congrArg (conjSL P⁻¹) h
-  rwa [← CFSG.RankThree.Classical.conjSL_mul, ← CFSG.RankThree.Classical.conjSL_mul, inv_mul_cancel,
-    CFSG.RankThree.Classical.conjSL_one, CFSG.RankThree.Classical.conjSL_one] at this
-
 theorem a1HomConj_injective (θ : Fin τ.rank → ℤ) (P : GL (Fin 2) L) :
     Function.Injective (a1HomConj τ K L θ P) :=
-  (rootSL2_injective_of_field θ).comp ((conjSL_injective P).comp (map_specialLinear_injective _))
+  (rootSL2_injective_of_field θ).comp ((EvenF4QPlus.conjSL_injective P).comp (sl2_map_injective _))
 
 theorem a1_fixed_range_of_action [Finite K] {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ θ)
     {N : ModGL τ L} (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card K) (P₀ : GL (Fin 2) L)

@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.StandardType.GGResXDatumA
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
 public import CFSG.LocalAnalysis.StandardType.GGTBXPlumb
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 
@@ -17,34 +19,7 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l6aF_y_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : y ≠ 1 := by
-  intro hy1
-  have hp : p.Prime := hH.1.tableB_facts.1
-  have hpre := hH.1.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
-  have hDea := hpre.2.1
-  have hxD : x ∈ D := hpre.2.2.2.1
-  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
-  have hxp : x ^ p = 1 := hDea.2 x hxD
-  have hDle : D ≤ Subgroup.zpowers x := by
-    rw [hDgen, hy1, Subgroup.closure_le]
-    intro a ha
-    have ha' : a = x ∨ a = 1 := by simpa using ha
-    rcases ha' with h | h
-    · rw [h]; exact Subgroup.mem_zpowers x
-    · rw [h]; exact Subgroup.one_mem _
-  have hxle : Nat.card (Subgroup.zpowers x) ≤ p := by
-    rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one hp.pos hxp
-  have hcon : p ^ 2 ≤ p := by
-    calc p ^ 2 = Nat.card D := hDcard.symm
-      _ ≤ Nat.card (Subgroup.zpowers x) := Subgroup.card_le_of_le hDle
-      _ ≤ p := hxle
-  nlinarith [hcon, hp.two_le]
-
-private theorem l6aF_automizer_fixes_y {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
+public theorem l6aF_automizer_fixes_y {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
     {y : G} (hy : y ∈ Bs)
     (hKy : K ≤ Subgroup.centralizer ({y} : Set G)) :
     ∀ ψ ∈ ggAutomizer K Bs, ψ ⟨y, hy⟩ = ⟨y, hy⟩ := by
@@ -66,7 +41,7 @@ private theorem l6aF_automizer_fixes_y {G : Type} [Group G] [Finite G] {Bs K : S
   intro ψ hψ
   simpa only [MulAction.mem_stabilizer_iff, MulAut.smul_def] using hle hψ
 
-private theorem l6aF_alpha_y {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+public theorem l6aF_alpha_y {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp p B Bs x L D J y K) (hy : y ∈ Bs)
     {Λ : Type} {MK : CoxeterMatrix Λ} {CK : Matrix Λ Λ ℤ} {V : Type}
@@ -96,9 +71,9 @@ private theorem l6aF_alpha_y {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
     rw [hL j j, hCK.1 j]
     norm_num
   rw [map_smul, smul_eq_mul, hpair] at h3
-  exact (mul_eq_zero.mp h3).resolve_right (zmod_two_ne_zero hp2)
+  exact (mul_eq_zero.mp h3).resolve_right (two_ne_zero_of_ne_two hp2)
 
-private theorem l6aF_fix_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs K : Subgroup G}
+public theorem l6aF_fix_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs K : Subgroup G}
     {y : G} (hy : y ∈ Bs)
     (hstrong : ∀ b : ↥Bs, (∀ ψ ∈ ggAutomizer K Bs, ψ b = b) → (b : G) ∈ Subgroup.zpowers y)
     {Λ : Type} [Fintype Λ] {V : Type} [AddCommGroup V] [Module (ZMod p) V] {ι : Additive ↥Bs ≃+ V}
@@ -169,7 +144,7 @@ theorem ggXDatumA_indep_frame_K {G : Type} [Group G] [Finite G] {p : ℕ}
   · intro h0
     have hy1 : (⟨y, hy⟩ : Bs) ≠ 1 := by
       intro h1
-      exact l6aF_y_ne_one hH (by simpa using congrArg Subtype.val h1)
+      exact ggRC_y_ne_one hH (by simpa using congrArg Subtype.val h1)
     apply hy1
     have h1 : Additive.ofMul (⟨y, hy⟩ : Bs) = 0 := ι.injective (by simpa using h0)
     have h2 : (⟨y, hy⟩ : Bs) = 1 := by
@@ -203,7 +178,7 @@ theorem ggIndep_y_notComm_of_dep {G : Type} [Group G] [Finite G] {p : ℕ}
     intro h0
     have hy1 : (⟨y, hy⟩ : Bs) ≠ 1 := by
       intro h1
-      exact l6aF_y_ne_one hH (by simpa using congrArg Subtype.val h1)
+      exact ggRC_y_ne_one hH (by simpa using congrArg Subtype.val h1)
     apply hy1
     have h1 : Additive.ofMul (⟨y, hy⟩ : Bs) = 0 := ι.injective (by simpa using h0)
     have := congrArg Additive.toMul h1

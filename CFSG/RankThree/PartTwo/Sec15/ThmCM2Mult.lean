@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.ThmCDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONCoverCert
 public import CFSG.LieType.Steinberg.CentralExt.GriessUnitaryOdd
 public import CFSG.Open.PGLModelStated
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.Steinberg.CentralExt.GriessClassical
 
 public section
 
@@ -11,26 +13,11 @@ namespace CFSG.RankThree.PartTwo.Sec15.ThmC
 
 open CFSG.RankThree.PerfectCover CFSG.Open
 
-private theorem thmcm2_card_center_dvd_griess {S Q : Type} [Group S] [Group Q]
-    (hQ : Group.IsPerfect Q) (e : Q ⧸ Subgroup.center Q ≃* S) :
-    Nat.card (Subgroup.center Q) ∣ Nat.card (griessHopfMultiplier S) := by
-  have := hQ
-  let q : Q →* S := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center Q))
-  have hq : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : q.ker = Subgroup.center Q := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    change e (QuotientGroup.mk' (Subgroup.center Q) x) = 1 ↔ _
-    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  have hmap := map_hopfMultiplier_hopfLift q hq hker.le
-  rw [Nat.card_congr (hopfMultiplierEquivGriess S).toEquiv, ← hker, ← hmap]
-  exact Subgroup.card_map_dvd (H := hopfMultiplier S) (hopfLift q hq hker.le)
-
 theorem twoMultLeTwo_of_not_four_dvd {S : Type} [Group S]
     (h : ¬ 4 ∣ Nat.card (griessHopfMultiplier S)) : TwoMultLeTwo S := by
   intro E _ _ hE hφ Z hZ hZ2
   obtain ⟨φ⟩ := hφ
-  have hd := thmcm2_card_center_dvd_griess hE φ
+  have hd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess hE φ
   have hZd : Nat.card ↥Z ∣ Nat.card ↥(Subgroup.center E) := Subgroup.card_dvd_of_le hZ
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hZ2
   by_contra hgt
@@ -93,19 +80,6 @@ private theorem thmcm2_of_table {S : Type} [Group S] {t : StatedLieTag} {n p f g
   have h43 := h4.trans hg3
   omega
 
-private theorem thmcm2_eight_le {m : ℕ} (hm : 3 ≤ m) : 8 ≤ 2 ^ m :=
-  calc 8 = 2 ^ 3 := by norm_num
-    _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-
-private theorem thmcm2_exceptional_psl {m : ℕ} (hm : 3 ≤ m) :
-    CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 3 2 m = (1, 1) := by
-  rw [CFSG.LieType.Steinberg.CentralExt.GriessClassical.exceptionalOrders_PSL Nat.prime_two
-    (by omega)]
-  have h8 := thmcm2_eight_le hm
-  have hne2 : 2 ^ m ≠ 2 := by omega
-  have hne4 : 2 ^ m ≠ 4 := by omega
-  simp [CFSG.Open.griessPSLExceptional, hne2, hne4]
-
 theorem twoMultLeTwo_L3Seven
     (hp7 : Fact (Nat.Prime 7)) :
     TwoMultLeTwo (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) := by
@@ -127,7 +101,7 @@ theorem twoMultLeTwo_L3Pi
     {m : ℕ} (hm : 3 ≤ m)
     {S : Type} [Group S] (h : CFSG.RankThree.PartTwo.Sec4.IsoLThreePi S 2 m) :
     TwoMultLeTwo S := by
-  have h8 := thmcm2_eight_le hm
+  have h8 := eight_le_two_pow hm
   rcases h with ⟨-, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
   · have hadm : StatedLieAdmissible .PSL 3 2 m :=
       ⟨Nat.prime_two, by omega, by norm_num, by simp, by simp⟩

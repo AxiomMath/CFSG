@@ -122,7 +122,7 @@ theorem twistHom_rootSL2_of_perm [CharP K 2] (σ : K →+* K) {β : Fin TwistTag
           twistHom_pinnedX_eq_of_charTwo h2 σ hβ, hρβ]
       · change twistHom TwistTag.E6 K σ (rootSL2 TwistTag.E6.tag K β (vSL c)) =
           rootSL2 TwistTag.E6.tag K β (Matrix.SpecialLinearGroup.map σ (vSL c))
-        rw [E6GraphLevi.map_vSL, rootSL2_vSL_of_charTwo hβ, rootSL2_vSL_of_charTwo hβ,
+        rw [HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL, rootSL2_vSL_of_charTwo hβ, rootSL2_vSL_of_charTwo hβ,
           twistHom_pinnedX_eq_of_charTwo h2 σ (IsRoot.neg hβ), permLattice_neg, hρβ])
   exact DFunLike.congr_fun h B
 
@@ -138,7 +138,7 @@ theorem rootSL2_mem_subsystemGroup_setA {β : Fin Tag.E6.rank → ℤ} (hβ : Is
       ((le_iSup₂_of_le (-β) ⟨IsRoot.neg hβ, hneg⟩ le_rfl :
         rootSubgroup .E6 K (-β) ≤ rootSpan .E6 K (EPilot.perpRoots .E6)).trans
         rootSpan_perpRoots_le_subsystemGroup)
-  exact hle (by rw [← range_rootSL2_of_isRoot hβ]; exact ⟨M, rfl⟩)
+  exact hle (by rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ]; exact ⟨M, rfl⟩)
 
 theorem rootSL2_frame_mem_su6Levi {f : ℕ} {k : Type} [Field k] [Algebra k K] (hf : 1 ≤ f)
     (hk : Nat.card k = 2 ^ f) (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K}

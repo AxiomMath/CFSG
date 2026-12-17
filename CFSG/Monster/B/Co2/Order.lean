@@ -63,7 +63,7 @@ private theorem recArr_eq :
     chainOrbits.map (fun o => orbitRecord 2300 o[0]! stabGens) = recArr := rfl
 
 theorem stabFacts : StabFacts := by
-  have h := co2ChainCertOK_eq_true
+  have h := CertificateChecks.Chain3025.co2ChainCertOK_true
   simp only [co2ChainCertOK, Bool.and_eq_true] at h
   have h' := h.2
   simp only [stabCheck, orbitsOK, Bool.and_eq_true, beq_iff_eq, deg_unit_eq, and_assoc] at h'
@@ -135,8 +135,6 @@ theorem stabFacts : StabFacts := by
         obtain ⟨⟨⟨⟨a1, a2⟩, a3⟩, a4⟩, a5⟩ := hif
         exact ⟨of_decide_eq_true a1, a2, a3, of_decide_eq_true a4, a5⟩
 
-theorem chainStabIdx_size : chainStabIdx.size = 18 := rfl
-
 theorem stabGens_size : stabGens.size = chainStabIdx.size := by
   simp [stabGens]
 
@@ -160,6 +158,7 @@ theorem lt_of_mem_stabIdx {j : ℕ} (hj : j ∈ stabIdx) : j < 20 := by
   rw [getElem!_pos chainStabIdx k hk'] at this
   simpa [stabIdx] using this
 
+set_option maxRecDepth 100000 in
 theorem mem_stabIdx_iff_fix
     {j : ℕ} (hj : j < 20) : j ∈ stabIdx ↔ strongPerm j 0 = 0 := by
   rw [mem_stabIdx_iff, Array.mem_toList_iff, ← Array.contains_iff_mem, ← stabFacts.idx_iff j hj,
@@ -205,6 +204,7 @@ theorem mem_levelSubgroup_one
     chainQ_base_take_one]
   simp
 
+set_option maxRecDepth 100000 in
 theorem levelGenerators_one :
     {s | s ∈ chainQ.levelGenerators 1} = stabGenSet := by
   ext g
@@ -337,6 +337,7 @@ theorem stabOrbitRoot_mem
     mem_stabOrbit_iff ht]
   exact ⟨h0, stabFacts.mem_lb t ht 0 hpos⟩
 
+set_option maxRecDepth 100000 in
 theorem stabGenSet_smul_mem
     {t : ℕ} (ht : t < 3) {g : Equiv.Perm Ω} (hg : g ∈ stabGenSet)
     {x : Ω} (hx : x ∈ stabOrbitSet t) : g • x ∈ stabOrbitSet t := by
@@ -364,6 +365,7 @@ theorem orbit_subset_stabOrbitSet {t : ℕ} (ht : t < 3) :
   exact CFSG.Perm.smul_mem_of_finite_of_mem_closure (Set.toFinite _)
     (fun s hs x hx => stabGenSet_smul_mem ht hs hx) hg (stabOrbitRoot_mem ht)
 
+set_option maxRecDepth 100000 in
 theorem stabOrbitSet_subset_orbit
     {t : ℕ} (ht : t < 3) :
     stabOrbitSet t ⊆ MulAction.orbit (Subgroup.closure stabGenSet) (stabOrbitRoot t) := by
@@ -478,6 +480,7 @@ theorem stabOrbit_zero : stabOrbit 0 = [0] := by
   simp only [List.getElem!_cons_zero] at h0
   rw [h0]
 
+set_option maxRecDepth 100000 in
 theorem native_short_stabilizer_order_and_suborbits :
     ValidSchreier chainQ ∧
     chainQ.base.toList.map Fin.val = [0, 1, 2, 4, 5, 3, 6, 7, 9, 8] ∧

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S2Basic
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -74,14 +75,6 @@ theorem ord3_inf_eq_bot (S : Submodule (ZMod 2) M) :
   rintro v ⟨⟨-, h2⟩, -, h1⟩
   exact (Submodule.mem_bot _).mpr (ord3_eq_zero h1 h2)
 
-theorem irreducible_X_sq_add_X_add_one :
-    Irreducible (X ^ 2 + X + 1 : (ZMod 2)[X]) := by
-  have hdeg : (X ^ 2 + X + 1 : (ZMod 2)[X]).natDegree = 2 := by compute_degree!
-  refine irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; decide) fun x hx => ?_
-  rw [IsRoot, eval_add, eval_add, eval_pow, eval_X, eval_one] at hx
-  revert x hx
-  decide
-
 variable [FiniteDimensional (ZMod 2) M]
 
 theorem two_dvd_finrank_of_le_normKer {S : Submodule (ZMod 2) M} (hS : ∀ v ∈ S, t v ∈ S)
@@ -95,10 +88,10 @@ theorem two_dvd_finrank_of_le_normKer {S : Submodule (ZMod 2) M} (hS : ∀ v ∈
     rw [LinearMap.add_apply, LinearMap.add_apply, pow_two, mul_apply_eq_comp,
       one_apply_eq_self]
     simp only [Submodule.coe_add, LinearMap.zero_apply, Submodule.coe_zero, T,
-      LinearMap.restrict_apply, LinearEquiv.coe_coe]
+      LinearMap.restrict_apply, LinearEquiv.coe_toLinearMap]
     rw [← h]
     abel
-  have := S2.natDegree_dvd_finrank_of_aeval_eq_zero irreducible_X_sq_add_X_add_one hT
+  have := S2.natDegree_dvd_finrank_of_aeval_eq_zero irreducible_quad hT
   have hdeg : (X ^ 2 + X + 1 : (ZMod 2)[X]).natDegree = 2 := by compute_degree!
   rwa [hdeg] at this
 

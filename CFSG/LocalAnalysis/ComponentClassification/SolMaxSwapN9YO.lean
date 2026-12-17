@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9Defs
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -96,7 +97,7 @@ private theorem mem_coreActionKernel_of_perfect_quot {V : Subgroup X}
     have hw' : w = u⁻¹ * φ' u := Subtype.ext (by
       rw [show ((w : V) : X) = V.subtype w from rfl, hwu, Subgroup.coe_mul, Subgroup.coe_inv, hφ']
       group)
-    rw [hw', CFSG.ComponentClassification.Sol78.fusionZStar_eq_comap ↥V, Subgroup.mem_comap] at hw
+    rw [hw', GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore ↥V, Subgroup.mem_comap] at hw
     have h2 : QuotientGroup.mk' (pPrimeCore 2 ↥V) (u⁻¹ * φ' u) ∈
         center (↥V ⧸ pPrimeCore 2 ↥V) := hw
     rw [map_mul, map_inv] at h2
@@ -131,7 +132,7 @@ theorem a9_section_of_action (hS : LocalAnalysis.ComponentInitial.SchreierFor Bl
   obtain ⟨hperf, hsimpQ, hnabQ⟩ := hq
   have hZ : Open.fusionZStar ↥N₁ =
       (center (↥N₁ ⧸ pPrimeCore 2 ↥N₁)).comap (QuotientGroup.mk' (pPrimeCore 2 ↥N₁)) :=
-    CFSG.ComponentClassification.Sol78.fusionZStar_eq_comap ↥N₁
+    GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore ↥N₁
   have hOZ : pPrimeCore 2 ↥N₁ ≤ Open.fusionZStar ↥N₁ := by
     intro x hx
     rw [hZ, Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).mpr hx]

@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.GMS78RuCzJBasic
 import CFSG.Certificates.Kernel.Census.XsProof
 import CFSG.Certificates.Kernel.MonsterB.Co2PermSound
 public import Certificates.Data.GMS78RuCzRigidCheck
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -26,7 +29,7 @@ structure TabHyps (GS : List Nat) (cP : CFSG.KC.Census.ArrCertP) (PT RW LK : Nat
 variable {GS : List Nat} {cP : CFSG.KC.Census.ArrCertP} {PT RW LK : Nat → Nat} {PAR LAB INV : Nat}
 
 private theorem fget7_lt (u i : Nat) : fget u i 7 < 128 := by
-  rw [fget_eq']
+  rw [S17.fget_eq']
   exact Nat.mod_lt _ (by norm_num)
 
 private theorem at'_eq (u i : Nat) : CFSG.KC.Census.at' 7 u i = fget u i 7 := by
@@ -40,7 +43,7 @@ private theorem czUnpack_size (u : Nat) : (czUnpack u).size = 128 := by
   simp [czUnpack]
 
 private theorem czUnpack_get (u : Nat) {i : Nat} (hi : i < 128) : (czUnpack u)[i]! = fget u i 7 := by
-  rw [czUnpack, CFSG.Monster.B.Co2.getElem!_ofFn_nat _ hi, fget_eq', Nat.shiftRight_eq_div_pow,
+  rw [czUnpack, CFSG.Monster.B.Co2.getElem!_ofFn_nat _ hi, S17.fget_eq', Nat.shiftRight_eq_div_pow,
     Nat.mul_comm 7 i]
   rfl
 
@@ -62,21 +65,15 @@ private theorem pvalid_inj {u : Nat} (h : CFSG.KC.Census.pvalid 128 7 u = true) 
   rw [← at'_eq, ← at'_eq] at e
   exact (CFSG.KC.Census.inj_of_pvalid h).2 i hi j hj e
 
-private theorem arr_ext128 {a b : Array Nat} (ha : a.size = 128) (hb : b.size = 128)
-    (h : ∀ i < 128, a[i]! = b[i]!) : a = b := by
-  refine Array.ext (ha.trans hb.symm) fun i h1 h2 => ?_
-  have := h i (ha ▸ h1)
-  rwa [getElem!_pos a i h1, getElem!_pos b i h2] at this
-
 private theorem czUnpack_pc (p q : Nat) :
     czUnpack (czPc p q) = CFSG.Monster.B.Co2.Native.compA 128 (czUnpack p) (czUnpack q) := by
-  refine arr_ext128 (czUnpack_size _) (by simp [CFSG.Monster.B.Co2.Native.compA]) fun i hi => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hi, czUnpack_get _ hi, czUnpack_get _ hi,
+  refine array_eq_of_getElem!_eq (czUnpack_size _) (by simp [CFSG.Monster.B.Co2.Native.compA]) fun i hi => ?_
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, czUnpack_get _ hi, czUnpack_get _ hi,
     czUnpack_get _ (fget7_lt _ _), pc_fget _ _ hi]
 
 private theorem czUnpack_pid :
     czUnpack (CFSG.KC.Census.pid 128 7) = CFSG.Monster.B.Co2.Native.idA 128 := by
-  refine arr_ext128 (czUnpack_size _) (by simp [CFSG.Monster.B.Co2.Native.idA]) fun i hi => ?_
+  refine array_eq_of_getElem!_eq (czUnpack_size _) (by simp [CFSG.Monster.B.Co2.Native.idA]) fun i hi => ?_
   rw [CFSG.Monster.B.Co2.idA_get hi, czUnpack_get _ hi, pid_fget hi]
 
 private theorem validA_czUnpack {u : Nat} (h : CFSG.KC.Census.pvalid 128 7 u = true) :
@@ -100,7 +97,7 @@ private theorem kPoints_parse (h : kPoints GS PT cP = true) :
     cP.pts.size = 2048 ∧ (∀ g ∈ GS, CFSG.KC.Census.pvalid 128 7 g = true) ∧ GS.length = 6 ∧
       ∀ j < 2048, cP.pts[j]! = PT j := by
   unfold kPoints at h
-  simp only [andB_iff, neLen_eq, Nat.beq_eq, neAllL_iff, Array.length_toList] at h
+  simp only [SortTree.andB_true_iff, S17.neLen_eq, Nat.beq_eq, neAllL_iff, Array.length_toList] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, h2, h3, fun j hj => ?_⟩
   have := czPtsK_spec h4 j (by simp only [Array.length_toList]; omega)
@@ -112,7 +109,7 @@ private theorem kCols_parse (h : kCols cP LK = true) :
     cP.edges.size = 2048 ∧ ∀ i < 2048, cP.edges[i]!.size = 6 ∧
       ∀ k < 6, cP.edges[i]!.getD k 0 = fget (LK k) i 11 := by
   unfold kCols at h
-  simp only [andB_iff, neLen_eq, Nat.beq_eq, Array.length_toList] at h
+  simp only [SortTree.andB_true_iff, S17.neLen_eq, Nat.beq_eq, Array.length_toList] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨h1, fun i hi => ?_⟩
   have := czColsK_spec h2 i (by simp only [Array.length_toList]; omega)
@@ -123,7 +120,7 @@ private theorem kCols_parse (h : kCols cP LK = true) :
 private theorem kParLab_parse (h : kParLab cP PAR LAB = true) :
     (∀ i < 2048, cP.par[i]! = fget PAR i 11) ∧ ∀ i < 2048, cP.lab[i]! = fget LAB i 3 := by
   unfold kParLab at h
-  simp only [andB_iff, neLen_eq, Nat.beq_eq, Array.length_toList] at h
+  simp only [SortTree.andB_true_iff, S17.neLen_eq, Nat.beq_eq, Array.length_toList] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨fun i hi => ?_, fun i hi => ?_⟩
   · have := czFieldsK_spec h1 i (by simp only [Array.length_toList]; omega)
@@ -142,14 +139,14 @@ private theorem kPointAt_parse {i : Nat} (h : kPointAt GS PT LK PAR LAB i = true
       (0 < i ∧ fget PAR i 11 < i ∧ fget LAB i 3 < 6 ∧
         PT i = czPc (GS.getD (fget LAB i 3) 0) (PT (fget PAR i 11)))) := by
   unfold kPointAt at h
-  simp only [andB_iff, orB_iff, allN_iff', Nat.blt_eq, Nat.beq_eq, neGet_eq] at h
+  simp only [SortTree.andB_true_iff, Sporadic.Co1.Module.Odd.orB73, FixBoundK.Pair.fbkP_allN, Nat.blt_eq, Nat.beq_eq, neGet_eq] at h
   exact h
 
 private theorem kRow0_parse (h : kRow LK RW PAR LAB 0 = true) :
     ∀ b < 2048, fget (RW 0) b 11 = b := by
   have h' : allN 2048 (fun b => Nat.beq (fget (RW 0) b 11) b) = true := h
   intro b hb
-  exact Nat.eq_of_beq_eq_true (allN_iff'.1 h' b hb)
+  exact Nat.eq_of_beq_eq_true (FixBoundK.Pair.fbkP_allN.1 h' b hb)
 
 private theorem kRow_parse {a : Nat} (ha : 0 < a) (h : kRow LK RW PAR LAB a = true) :
     ∀ b < 2048, fget (RW a) b 11 = fget (LK (fget LAB a 3)) (fget (RW (fget PAR a 11)) b 11) 11 := by
@@ -162,12 +159,12 @@ private theorem kRow_parse {a : Nat} (ha : 0 < a) (h : kRow LK RW PAR LAB a = tr
     rw [e] at h
     exact h
   intro b hb
-  exact Nat.eq_of_beq_eq_true (allN_iff'.1 h' b hb)
+  exact Nat.eq_of_beq_eq_true (FixBoundK.Pair.fbkP_allN.1 h' b hb)
 
 private theorem kInv_parse {a : Nat} (h : kInv RW INV a = true) :
     fget (RW a) (fget INV a 11) 11 = 0 := by
   unfold kInv at h
-  simp only [andB_iff, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [SortTree.andB_true_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h.2
 
 private structure Facts (GS : List Nat) (cP : CFSG.KC.Census.ArrCertP) (PT RW LK : Nat → Nat)
@@ -243,10 +240,6 @@ private def cU (cP : CFSG.KC.Census.ArrCertP) : ArrCert :=
 private def LU (cP : CFSG.KC.Census.ArrCertP) : Array (Array Nat) :=
   (Array.range 6).map (leftIdx 2048 (cU cP))
 
-private theorem getD0 (a : Array Nat) (i : Nat) : a.getD i 0 = a[i]! := by
-  rw [Array.getElem!_eq_getD]
-  rfl
-
 private theorem getDA (a : Array (Array Nat)) (i : Nat) : a.getD i #[] = a[i]! := by
   rw [Array.getElem!_eq_getD]
   rfl
@@ -308,7 +301,7 @@ private theorem tabRow_get (H : Facts GS cP PT RW LK PAR LAB INV) :
     by_cases h0 : a = 0
     · subst h0
       rw [ite_eq_left rfl, CFSG.Monster.B.Co2.idA_get hb, H.row0 b hb]
-    · rw [ite_eq_right h0, CFSG.Monster.B.Co2.compA_get hb]
+    · rw [ite_eq_right h0, CertificateChecks.KernelSpor.OddCore.compA_get hb]
       have hpos : 0 < a := Nat.pos_of_ne_zero h0
       obtain ⟨hpa, hla, -⟩ := H.tree a ha hpos
       rw [par_eq H ha, lab_eq H ha, ih _ (by omega) (by omega) b hb, LU_getD hla,
@@ -434,7 +427,7 @@ private theorem gs_mem (H : Facts GS cP PT RW LK PAR LAB INV) {k : Nat} (hk : k 
 private theorem pts_get (H : Facts GS cP PT RW LK PAR LAB INV) {i : Nat} (hi : i < 2048) :
     (cU cP).pts[i]! = czUnpack (PT i) := by
   show (cP.pts.map czUnpack)[i]! = _
-  rw [CFSG.KC.Census.SP.map_get czUnpack cP.pts (by rw [H.ptsSize]; exact hi), H.pt i hi]
+  rw [arr_map_get! czUnpack cP.pts (by rw [H.ptsSize]; exact hi), H.pt i hi]
 
 private theorem edge_get (H : Facts GS cP PT RW LK PAR LAB INV) {i k : Nat} (hi : i < 2048)
     (hk : k < 6) : ((cU cP).edges[i]!)[k]! = fget (LK k) i 11 := by

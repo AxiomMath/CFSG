@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.S9.QD32.GeoGroup
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,10 +15,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Torsion37
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem conjugate_one (Y : Subgroup G) : conjugate Y 1 = Y := by
-  ext x
-  simp [conjugate]
 
 theorem case_abelian [Finite G] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {D B : Subgroup G}
     {r z : G} (hQD : IsQDShape q D) (hDel : IsElementaryAbelian q D)
@@ -36,9 +35,9 @@ theorem case_abelian [Finite G] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {D B : 
     have := hDel
     exact elemPow_eq_one_of_isElementaryAbelian x hx
   have hDcomm : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_isElementaryAbelian hDel hx hy
+    Quasithin.SteinbergBT.commute_of_isElementaryAbelian hDel hx hy
   have hFD : ∀ x ∈ D ⊓ centralizer ({r} : Set G), x ∈ D := fun x hx => hx.1
-  refine ⟨⟨isElementaryAbelian_of_forall (fun x hx y hy => hDcomm x (hFD x hx) y (hFD y hy))
+  refine ⟨⟨IsElementaryAbelian.of_forall (fun x hx y hy => hDcomm x (hFD x hx) y (hFD y hy))
     (fun x hx => hDexp x (hFD x hx)), hFcard⟩, fun Y hY => ?_⟩
   have hYD : ∀ x ∈ Y, x ∈ D := fun x hx => (hY hx).1
   have hPD : D ⊓ centralizer (Y : Set G) = D :=
@@ -69,15 +68,15 @@ theorem case_abelian [Finite G] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {D B : 
       · rw [hw1]
         have : ⁅d, z⁆ = d * (z * d⁻¹ * z⁻¹) := by simp only [commutatorElement_def]; group
         rw [this]
-        exact mul_mem hd (conj_mem_of_normalizer hz_norm (inv_mem hd))
+        exact mul_mem hd (uq_conj_mem hz_norm (inv_mem hd))
   · refine ⟨1, one_mem _, ?_, ?_⟩
-    · rw [conjugate_one]
-      apply le_normalizer_of_forall
+    · rw [ComponentClassification.LiteratureLocal.conjugate_one']
+      apply le_normalizer_of_forall_conj
       intro b hb y hy
       obtain ⟨l, hl⟩ := hB b hb
       rw [hl y (hYD y hy)]
       exact pow_mem hy l
-    · rw [conjugate_one]
+    · rw [ComponentClassification.LiteratureLocal.conjugate_one']
       apply mem_normalizer_of_involution hzz
       intro y hy
       rw [hz_inv y (hYD y hy)]

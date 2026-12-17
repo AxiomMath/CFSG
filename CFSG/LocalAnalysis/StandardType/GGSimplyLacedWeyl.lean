@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSimplyLacedTits
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -11,12 +13,6 @@ variable {ι : Type}
 
 @[expose] def GGSimplyLacedConnected (M : CoxeterMatrix ι) : Prop :=
   GGSimplyLaced M ∧ ∀ i j : ι, Relation.ReflTransGen (fun a b : ι => M.M a b = 3) i j
-
-private theorem reflTransGen_symm {α : Type*} {r : α → α → Prop} (hsymm : (∀ ⦃a₀ b₀⦄, r a₀ b₀ → r b₀ a₀))
-    {a b : α} (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hstep ih => exact (Relation.ReflTransGen.single (hsymm hstep)).trans ih
 
 private theorem ggSimplyLacedConnected_mk {M : CoxeterMatrix ι}
     (hlab : ∀ i j : ι, i ≠ j → M.M i j = 2 ∨ M.M i j = 3)
@@ -79,47 +75,49 @@ private theorem ggCoxeterMatrixD_edge_succ (n : ℕ) (hn : 4 ≤ n) (j : ℕ)
     (ggCoxeterMatrixD n).M ⟨j + 1, by omega⟩ ⟨j, by omega⟩ = 3 := by
   rw [ggCoxeterMatrixD_apply,
     ite_eq_right (by intro h; have := congrArg Fin.val h; simp only at this; omega)]
-  have hD : CartanMatrix.D n ⟨j + 1, by omega⟩ ⟨j, by omega⟩ = -1 := by
-    rw [CartanMatrix.D, Matrix.of_apply]
+  have hD : (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨j + 1, by omega⟩ ⟨j, by omega⟩ = -1 := by
+    rw [D_apply']
     simp only
-    rw [ite_eq_right (by intro h; have := congrArg Fin.val h; simp only at this; omega),
+    rw [ite_eq_right (by omega),
       ite_eq_right (by omega),
       ite_eq_right (by rintro ⟨h1, h2⟩; omega)]
     simp only [true_and]
     rw [ite_eq_left (by omega)]
-  rw [hD]
+  rw [show CartanMatrix.D n _ _ = -1 from hD]
   norm_num
 
 private theorem ggCoxeterMatrixD_edge_fork_left (n : ℕ) (hn : 4 ≤ n) :
     (ggCoxeterMatrixD n).M ⟨n - 2, by omega⟩ ⟨n - 3, by omega⟩ = 3 := by
   rw [ggCoxeterMatrixD_apply,
     ite_eq_right (by intro h; have := congrArg Fin.val h; simp only at this; omega)]
-  have hD : CartanMatrix.D n ⟨n - 2, by omega⟩ ⟨n - 3, by omega⟩ = -1 := by
-    rw [CartanMatrix.D, Matrix.of_apply]
+  have hD : (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨n - 2, by omega⟩
+      ⟨n - 3, by omega⟩ = -1 := by
+    rw [D_apply']
     simp only
-    rw [ite_eq_right (by intro h; have := congrArg Fin.val h; simp only at this; omega),
+    rw [ite_eq_right (by omega),
       ite_eq_right (by omega),
       ite_eq_right (by rintro ⟨h1, h2⟩; omega),
       ite_eq_right (by rintro ⟨h1, h2⟩; omega),
       ite_eq_right (by rintro ⟨h1, h2⟩; omega),
       ite_eq_left (by refine ⟨by omega, Or.inl (by omega)⟩)]
-  rw [hD]
+  rw [show CartanMatrix.D n _ _ = -1 from hD]
   norm_num
 
 private theorem ggCoxeterMatrixD_edge_fork_right (n : ℕ) (hn : 4 ≤ n) :
     (ggCoxeterMatrixD n).M ⟨n - 1, by omega⟩ ⟨n - 3, by omega⟩ = 3 := by
   rw [ggCoxeterMatrixD_apply,
     ite_eq_right (by intro h; have := congrArg Fin.val h; simp only at this; omega)]
-  have hD : CartanMatrix.D n ⟨n - 1, by omega⟩ ⟨n - 3, by omega⟩ = -1 := by
-    rw [CartanMatrix.D, Matrix.of_apply]
+  have hD : (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨n - 1, by omega⟩
+      ⟨n - 3, by omega⟩ = -1 := by
+    rw [D_apply']
     simp only
-    rw [ite_eq_right (by intro h; have := congrArg Fin.val h; simp only at this; omega),
+    rw [ite_eq_right (by omega),
       ite_eq_right (by omega),
       ite_eq_right (by rintro ⟨h1, h2⟩; omega),
       ite_eq_right (by rintro ⟨h1, h2⟩; omega),
       ite_eq_right (by rintro ⟨h1, h2⟩; omega),
       ite_eq_left (by refine ⟨by omega, Or.inr (by omega)⟩)]
-  rw [hD]
+  rw [show CartanMatrix.D n _ _ = -1 from hD]
   norm_num
 
 private theorem ggSimplyLaced_connected_D_chain (n : ℕ) (hn : 4 ≤ n) :

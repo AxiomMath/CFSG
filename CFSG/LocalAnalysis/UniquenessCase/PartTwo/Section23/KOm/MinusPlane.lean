@@ -22,15 +22,12 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.RealizesFaithful
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -38,6 +35,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -350,23 +350,6 @@ private theorem planeBlockGHom_eq_one_iff {b c : K} {E : Subgroup (GL ιM K)}
     rw [Units.ext_iff]
     simpa only [planeBlockGHom_apply, Units.val_one] using h
 
-private theorem pow_two_le_two_of_dvd_two_mul_odd {k n : ℕ} (hn : Odd n)
-    (h : 2 ^ k ∣ 2 * n) : 2 ^ k ≤ 2 := by
-  rcases k with _ | _ | k
-  · simp
-  · simp
-  · exfalso
-    have h4 : 4 ∣ 2 ^ (k + 2) := by
-      rw [pow_add]
-      norm_num
-    have h42 : 4 ∣ 2 * n := h4.trans h
-    obtain ⟨t, ht⟩ := h42
-    have hn2 : 2 ∣ n := by
-      refine ⟨t, ?_⟩
-      have h2 : 2 * n = 2 * (2 * t) := by rw [ht]; ring
-      exact Nat.mul_left_cancel (by norm_num : 0 < 2) h2
-    exact hn.not_two_dvd_nat hn2
-
 private theorem binaryForm_anisotropic {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     ∀ x : Fin 2 → K, x ≠ 0 → binaryForm K b c x ≠ 0 := by
@@ -438,7 +421,7 @@ theorem card_le_two_mul_card_inf_rootGroupGL [Finite K] [CharP K 2] {b c : K}
   have hdvd : 2 ^ k ∣ 2 * (Nat.card K + 1) := by
     rw [← hk, ← hOcard]
     exact hRdvds
-  have hle2 : 2 ^ k ≤ 2 := pow_two_le_two_of_dvd_two_mul_odd hqodd hdvd
+  have hle2 : 2 ^ k ≤ 2 := le_two_of_two_pow_dvd hqodd hdvd
   have hrange_le_two : Nat.card ↥φ.range ≤ 2 := by
     rw [← hRcard, hk]
     exact hle2

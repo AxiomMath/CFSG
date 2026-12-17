@@ -27,7 +27,7 @@ theorem exists_prime_order_fixer_of_alternatingNatural
   have hn5 : 5 ≤ n := by omega
   obtain ⟨π, hπ⟩ := hN
   have hπinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful hn5) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful hn5) hπ
   obtain ⟨-, -, -, -, -, hsec, -, β, -, hβker, hβeq⟩ := hπ
   have hβinj : Function.Injective β := by
     rw [injective_iff_map_eq_one β]

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedInputs
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassical
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -57,23 +60,6 @@ theorem fermat_mersenne_shape {p : ℕ} (hp : Ch1.IsFermatOrMersennePrime p) (hp
     obtain ⟨j, hj⟩ := hev
     exact ⟨k - 1, 2 ^ (k - 1) - 1, by omega, ⟨j - 1, by omega⟩, ⟨2 * j - 1, by omega⟩,
       Or.inr ⟨by omega, rfl⟩⟩
-
-theorem eq_of_two_pow_mul_odd {s a u v : ℕ} (hu : Odd u) (hv : Odd v) (h : 2 ^ s * u = 2 ^ a * v) :
-    s = a := by
-  have key : ∀ {s a u v : ℕ}, Odd v → 2 ^ s * u = 2 ^ a * v → ¬ a < s := by
-    intro s a u v hv h hlt
-    obtain ⟨d, rfl⟩ : ∃ d, s = a + d + 1 := ⟨s - a - 1, by omega⟩
-    have h2 : v = 2 ^ (d + 1) * u := by
-      have : 2 ^ a * v = 2 ^ a * (2 ^ (d + 1) * u) := by
-        rw [← h]
-        ring
-      exact Nat.eq_of_mul_eq_mul_left (by positivity) this
-    have hev : Even (2 ^ (d + 1)) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-    have : Even v := by
-      rw [h2]
-      exact hev.mul_right u
-    exact (Nat.not_even_iff_odd.mpr hv) this
-  exact le_antisymm (not_lt.mp (key hv h)) (not_lt.mp (key hu h.symm))
 
 theorem not_dvd_of_dvd_or_dvd_odd {t o x : ℕ} (ht : 0 < t) (ho : Odd o)
     (hx : x ∣ t ∨ x ∣ o) (h : 2 * t ∣ x) : False := by
@@ -131,7 +117,7 @@ theorem l239Sylow2PSL2 : L239Sylow2PSL2 := by
     have h2 : 2 ^ s * (P.subgroupOf L).index = 2 ^ (b + 1) * (p * o) := by
       rw [← hs, h1, hN, pow_succ]
       ring
-    have hs' : s = b + 1 := eq_of_two_pow_mul_odd hidx (hpodd.mul ho) h2
+    have hs' : s = b + 1 := eq_of_pow_mul_odd hidx (hpodd.mul ho) h2
     rw [hs, hs', pow_succ]
     ring
   obtain ⟨H, hHdef⟩ : ∃ H : Subgroup (PSL2MatrixGroup K),
@@ -197,17 +183,17 @@ theorem l239Sylow2PSL2 : L239Sylow2PSL2 := by
       have h3 : 2 ∣ o := (dvd_pow_self 2 (by omega : b ≠ 0)).trans (h2.trans hzo)
       exact (Nat.not_even_iff_odd.mpr ho) (even_iff_two_dvd.mpr h3)
   · exfalso
-    have : Nat.card H = 12 := by rw [Nat.card_congr e4.toEquiv]; exact MaxUp.card_alternatingFour'
+    have : Nat.card H = 12 := by rw [Nat.card_congr e4.toEquiv]; exact card_alternatingGroup_four
     rw [this] at hdvd
     have := h16.trans hdvd
     omega
   · exfalso
-    have : Nat.card H = 24 := by rw [Nat.card_congr eS.toEquiv]; exact MaxUp.card_permFour
+    have : Nat.card H = 24 := by rw [Nat.card_congr eS.toEquiv]; exact card_perm_four
     rw [this] at hdvd
     have := h16.trans hdvd
     omega
   · exfalso
-    have : Nat.card H = 60 := by rw [Nat.card_congr eA.toEquiv]; exact MaxUp.card_alternatingFive'
+    have : Nat.card H = 60 := by rw [Nat.card_congr eA.toEquiv]; exact card_alternatingGroup_fin_five
     rw [this] at hdvd
     have := h16.trans hdvd
     omega

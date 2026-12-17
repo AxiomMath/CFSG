@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.Open.ClassicalInvolutionTheoremMilestoneDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -71,13 +72,11 @@ theorem commutes_of_commutes_oddQuotient3
     · rw [h] at hoddo; exact absurd hoddo (by decide)
   exact orderOf_eq_one_iff.mp h1
 
-private theorem sl2Three_pow_twelve : ∀ x : SL(2, ZMod 3), x ^ 12 = 1 := by decide +kernel
-
 theorem pow_twelve_of_equiv_sl2Three {K : Type} [Group K] (e : K ≃* SL(2, ZMod 3)) (x : K) :
     x ^ 12 = 1 := by
   apply e.injective
   rw [map_pow, map_one]
-  exact sl2Three_pow_twelve _
+  exact sl2_three_pow_twelve _
 
 theorem commutes_of_equiv_sl2Three
     (hZ : classicalInvolutionOddCore Y ≤ Subgroup.center Y)

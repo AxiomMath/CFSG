@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.TAction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -57,7 +60,7 @@ theorem exists_comm_t_not_mem_B₀B₁ :
     exact hcon c hcB hc' (mem_centralizer_singleton_iff.1 hct)
   have hmemC : ∀ y : ↥D.B₀, (y : G) * (D.t * y * D.t⁻¹) ∈ C := by
     intro y
-    refine mem_inf.2 ⟨mul_mem (mem_sup_left y.2) (D.B₀t_le_B₀B₁ (D.conj_t_mem_B₀t y.2)),
+    refine mem_inf.2 ⟨mul_mem (Subgroup.mem_sup_left y.2) (D.B₀t_le_B₀B₁ (D.conj_t_mem_B₀t y.2)),
       mem_centralizer_singleton_iff.2 ?_⟩
     have hc : (y : G) * (D.t * y * D.t⁻¹) = (D.t * y * D.t⁻¹) * y :=
       D.B₀_comm_B₀t y.2 (D.conj_t_mem_B₀t y.2)
@@ -72,7 +75,7 @@ theorem exists_comm_t_not_mem_B₀B₁ :
     rintro ⟨x, hx⟩
     obtain ⟨hxB, hxt⟩ := mem_inf.1 hx
     rw [← D.B₀_sup_B₀t] at hxB
-    obtain ⟨y, hy, z, hz, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+    obtain ⟨y, hy, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
       fun u hu v hv => D.B₀_comm_B₀t hu hv)).1 hxB
     have hct := mem_centralizer_singleton_iff.1 hxt
     have hty : D.t * y * D.t⁻¹ ∈ D.B₀t := D.conj_t_mem_B₀t hy
@@ -172,9 +175,6 @@ namespace FooteData
 
 variable {G : Type*} [Group G] {T : Subgroup G} {m n : ℕ} (D : FooteData G T m n)
 
-private theorem orderOf_conj' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (by simp [SemiconjBy, mul_assoc])).symm
-
 private theorem isConj_of_isConj_conj {x y : G} (g : G) (h : IsConj x (g * y * g⁻¹)) :
     IsConj x y :=
   h.trans (isConj_iff.2 ⟨g, rfl⟩).symm
@@ -198,7 +198,7 @@ theorem fusion_v_of_mem {t' r : G} (ht' : t' ∈ T) (ht'0 : t' ∉ D.T₀) (ht'2
   have hc' : IsConj D.a (r' * (D.t * r' * D.t⁻¹)) := by
     rw [hkey] at hc
     exact isConj_of_isConj_conj _ hc
-  have hr'2 : orderOf r' = 2 := by rw [hr'_def, orderOf_conj', hr2]
+  have hr'2 : orderOf r' = 2 := by rw [hr'_def, Monster.GMS.orderOf_conj_aux, hr2]
   have hr' : r' ∈ D.B₀ ∨ r' ∈ D.B₁ := by
     by_cases hb : β⁻¹ ∈ D.B₀ ⊔ D.B₁
     · rcases hr with hr | hr
@@ -211,7 +211,7 @@ theorem fusion_v_of_mem {t' r : G} (ht' : t' ∈ T) (ht'0 : t' ∉ D.T₀) (ht'2
   · exact D.fusion_v r' hr' hr'2 hc'
   · obtain ⟨c, hcB, hcn, hct⟩ := D.exists_comm_t_not_mem_B₀B₁
     have hcr : c * r' * c⁻¹ ∈ D.B₀ := D.conj_mem_B₀_of_not_mem hcB hcn hr'
-    apply D.fusion_v _ hcr (by rw [orderOf_conj', hr'2])
+    apply D.fusion_v _ hcr (by rw [Monster.GMS.orderOf_conj_aux, hr'2])
     refine hc'.trans (isConj_iff.2 ⟨c, ?_⟩)
     have hct' : c * D.t * c⁻¹ = D.t := by rw [hct, mul_inv_cancel_right]
     calc c * (r' * (D.t * r' * D.t⁻¹)) * c⁻¹
@@ -231,7 +231,7 @@ private theorem exists_conj_s {r : G} (hr : r ∈ D.B₁) :
       obtain ⟨hr₀, hrr⟩ := D.exists_conj_s hr
       have hxs : D.s * x * D.s⁻¹ = x := by
         rw [(D.A_comm_B x hx D.s D.s_mem_B).symm, mul_inv_cancel_right]
-      apply D.fusion_i x hx hx2 hxa _ hr₀ (by rw [orderOf_conj']; exact hr2)
+      apply D.fusion_i x hx hx2 hxa _ hr₀ (by rw [Monster.GMS.orderOf_conj_aux]; exact hr2)
       apply isConj_of_isConj_conj D.s
       have e : D.s * (x * (D.s * r * D.s⁻¹)) * D.s⁻¹ =
           (D.s * x * D.s⁻¹) * (D.s * (D.s * r * D.s⁻¹) * D.s⁻¹) := by group
@@ -240,7 +240,7 @@ private theorem exists_conj_s {r : G} (hr : r ∈ D.B₁) :
     fusion_ii := by
       intro r hr hr2 hc
       obtain ⟨hr₀, hrr⟩ := D.exists_conj_s hr
-      apply D.fusion_ii _ hr₀ (by rw [orderOf_conj']; exact hr2)
+      apply D.fusion_ii _ hr₀ (by rw [Monster.GMS.orderOf_conj_aux]; exact hr2)
       apply isConj_of_isConj_conj D.s
       have e : D.s * ((D.s * r * D.s⁻¹) * D.b₁) * D.s⁻¹ =
           (D.s * (D.s * r * D.s⁻¹) * D.s⁻¹) * (D.s * D.b₁ * D.s⁻¹) := by group
@@ -251,7 +251,7 @@ private theorem exists_conj_s {r : G} (hr : r ∈ D.B₁) :
       obtain ⟨hr₀, hrr⟩ := D.exists_conj_s hr
       have hxs : D.s * x * D.s⁻¹ = x := by
         rw [(D.A_comm_B x hx D.s D.s_mem_B).symm, mul_inv_cancel_right]
-      apply D.fusion_iii x hx hx2 hxa y hy hy2 hya _ hr₀ (by rw [orderOf_conj']; exact hr2)
+      apply D.fusion_iii x hx hx2 hxa y hy hy2 hya _ hr₀ (by rw [Monster.GMS.orderOf_conj_aux]; exact hr2)
       have e : x * r = D.s * (x * (D.s * r * D.s⁻¹)) * D.s⁻¹ := by
         have e' : D.s * (x * (D.s * r * D.s⁻¹)) * D.s⁻¹ =
             (D.s * x * D.s⁻¹) * (D.s * (D.s * r * D.s⁻¹) * D.s⁻¹) := by group
@@ -263,7 +263,7 @@ private theorem exists_conj_s {r : G} (hr : r ∈ D.B₁) :
       obtain ⟨hr₀, hrr⟩ := D.exists_conj_s hr
       have hxs : D.s * x * D.s⁻¹ = x := by
         rw [(D.A_comm_B x hx D.s D.s_mem_B).symm, mul_inv_cancel_right]
-      apply D.fusion_iv x hx hx2 hxa _ hr₀ (by rw [orderOf_conj']; exact hr2)
+      apply D.fusion_iv x hx hx2 hxa _ hr₀ (by rw [Monster.GMS.orderOf_conj_aux]; exact hr2)
       have e1 : x * r * D.b₀ = D.s * (x * (D.s * r * D.s⁻¹) * D.b₁) * D.s⁻¹ := by
         have e' : D.s * (x * (D.s * r * D.s⁻¹) * D.b₁) * D.s⁻¹ =
             (D.s * x * D.s⁻¹) * (D.s * (D.s * r * D.s⁻¹) * D.s⁻¹) * (D.s * D.b₁ * D.s⁻¹) := by

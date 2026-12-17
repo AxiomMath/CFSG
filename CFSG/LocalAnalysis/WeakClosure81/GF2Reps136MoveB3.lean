@@ -15,6 +15,9 @@ public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Background.B5Sec
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -26,31 +29,6 @@ open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem w1369_mul_inv_mem_sup {g : MulAut W} {A B C : Subgroup W}
-    (hA : ∀ a ∈ A, g a * a⁻¹ ∈ C) (hB : ∀ b ∈ B, g b * b⁻¹ ∈ C) :
-    ∀ w ∈ A ⊔ B, g w * w⁻¹ ∈ C := by
-  let S : Subgroup W :=
-    { carrier := {w | g w * w⁻¹ ∈ C}
-      one_mem' := by simp
-      mul_mem' := by
-        intro x y hx hy
-        change g (x * y) * (x * y)⁻¹ ∈ C
-        have h : g (x * y) * (x * y)⁻¹ = (g x * x⁻¹) * (g y * y⁻¹) := by
-          rw [map_mul, mul_inv]
-          ac_rfl
-        rw [h]
-        exact C.mul_mem hx hy
-      inv_mem' := by
-        intro x hx
-        change g x⁻¹ * (x⁻¹)⁻¹ ∈ C
-        have h : g x⁻¹ * (x⁻¹)⁻¹ = (g x * x⁻¹)⁻¹ := by
-          rw [map_inv, mul_inv]
-        rw [h]
-        exact C.inv_mem hx }
-  have hle : A ⊔ B ≤ S := sup_le (fun x hx => hA x hx) (fun y hy => hB y hy)
-  exact hle
 
 private theorem w1369_move_map_Cd (hw2 : ∀ w : W, w ^ 2 = 1)
     {Y : Subgroup (MulAut W)} {t : MulAut W} {L : Subgroup (MulAut W)} {I : Subgroup W}
@@ -125,7 +103,7 @@ private theorem w1369_move_faithful_on_I (hw2 : ∀ w : W, w ^ 2 = 1)
     have htriv := (mem_centSec.mp hc).2 u hu
     exact hku (by simpa using htriv)
   have hKcenter : KI ≤ Subgroup.center ↥L := by
-    rcases CFSG.Quasithin.H13.Ch4.J4KX.normal_le_center_or_top hq KI with h | h
+    rcases UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hq KI with h | h
     · exact h
     · exact absurd h hKtop_ne
   intro a ha haTriv
@@ -173,7 +151,7 @@ theorem move_isSL3 (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : M
   obtain ⟨eL⟩ := mulEquiv_secSub hstab hf
   have hsub : secSub I (Cd L) L = ⊤ := (move_gl3 hw2 S).1
   have hcard : Nat.card (Sect I (Cd L)) = 2 ^ 3 := (move_gl3 hw2 S).2
-  obtain ⟨em⟩ := CFSG.Quasithin.S153E58.nonempty_mulEquiv_pi_of_sq_eq_one
+  obtain ⟨em⟩ := nonempty_mulEquiv_vec
     (sect_exp_two hw2 I (Cd L)) hcard
   have htop : StatedSL 3 (ZMod 2) = ⊤ := by
     rw [eq_top_iff]

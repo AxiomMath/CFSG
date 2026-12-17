@@ -15,30 +15,6 @@ theorem xP_mul_yP_sq {F : Type} [Field F] [CharP F 2] (a b : F) :
   rw [← commutatorElement_xP_yP, commutatorElement_def, xP_inv, yP_inv]
   simp only [mul_assoc]
 
-theorem xP_mul_wP_inj {F : Type} [Field F] [CharP F 2] {a c a' c' : F}
-    (h : xP a * wP c = xP a' * wP c') : a = a' ∧ c = c' := by
-  have h1 : xP (a' + a) * wP c = wP c' := by
-    calc xP (a' + a) * wP c = xP a' * (xP a * wP c) := by rw [xP_add, mul_assoc]
-      _ = xP a' * (xP a' * wP c') := by rw [h]
-      _ = wP c' := by rw [← mul_assoc, xP_mul_self, one_mul]
-  have h2 : xP (a' + a) * wP c = yP 0 * wP c' := by
-    rw [yP_zero, one_mul]
-    exact h1
-  obtain ⟨hA, -, hc⟩ := xP_wP_eq_yP_wP h2
-  exact ⟨by linear_combination hA - CharTwo.add_self_eq_zero a', hc⟩
-
-theorem yP_mul_wP_inj {F : Type} [Field F] [CharP F 2] {b c b' c' : F}
-    (h : yP b * wP c = yP b' * wP c') : b = b' ∧ c = c' := by
-  have h1 : yP (b' + b) * wP c = wP c' := by
-    calc yP (b' + b) * wP c = yP b' * (yP b * wP c) := by rw [yP_add, mul_assoc]
-      _ = yP b' * (yP b' * wP c') := by rw [h]
-      _ = wP c' := by rw [← mul_assoc, yP_mul_self, one_mul]
-  have h2 : xP 0 * wP c' = yP (b' + b) * wP c := by
-    rw [xP_zero, one_mul]
-    exact h1.symm
-  obtain ⟨-, hB, hc⟩ := xP_wP_eq_yP_wP h2
-  exact ⟨by linear_combination hB - CharTwo.add_self_eq_zero b', hc.symm⟩
-
 theorem card_V1 {F : Type} [Field F] [CharP F 2] :
     Nat.card (CFSG.QuasithinUnique.Fin257.L3.V1 : Subgroup (projectiveSL 3 F)) =
       Nat.card F ^ 2 := by
@@ -48,7 +24,7 @@ theorem card_V1 {F : Type} [Field F] [CharP F 2] :
     refine ⟨?_, ?_⟩
     · rintro ⟨a, c⟩ ⟨a', c'⟩ h
       have h' : xP a * wP c = xP a' * wP c' := congrArg Subtype.val h
-      obtain ⟨ha, hc⟩ := xP_mul_wP_inj h'
+      obtain ⟨ha, hc⟩ := QuasithinUnique.Fin257.L3.xP_wP_inj h'
       rw [ha, hc]
     · rintro ⟨g, hg⟩
       obtain ⟨a, c, rfl⟩ := mem_V1.mp hg

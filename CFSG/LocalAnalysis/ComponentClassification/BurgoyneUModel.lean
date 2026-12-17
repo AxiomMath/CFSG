@@ -216,3 +216,27 @@ theorem uSemilinear_eq_of_fix (hn : 1 ≤ n) {A : uU h n} {φ : K ≃+* K}
   simpa only [coe_uLift] using h2
 
 end CFSG.ComponentClassification.Burgoyne.U
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.RankCore
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ComponentClassification.Burgoyne.U (uU uConjAut)
+
+public theorem uConjAut_coe_SU_eq_conjProjH {p f : ℕ} {K : Type} [Field K]
+    (h : UnitaryFieldData p f K) {n : ℕ} (hn : 1 ≤ n) (g : StatedSU n (p ^ f) K) :
+    uConjAut h hn
+        ⟨(g : GL (Fin n) K), CFSG.ComponentClassification.Burgoyne.U.statedSU_le_uU h g.2⟩ =
+      CFSG.ComponentClassification.Burgoyne.Proj.conjProjH (StatedSU n (p ^ f) K) g := by
+  ext x
+  obtain ⟨y, rfl⟩ := CFSG.ComponentClassification.Burgoyne.Proj.projH_surjective x
+  rw [CFSG.ComponentClassification.Burgoyne.U.uConjAut_proj]
+  change CFSG.ComponentClassification.Burgoyne.Proj.projH _ _ =
+    CFSG.ComponentClassification.Burgoyne.Proj.projH _ g *
+      CFSG.ComponentClassification.Burgoyne.Proj.projH _ y *
+      (CFSG.ComponentClassification.Burgoyne.Proj.projH _ g)⁻¹
+  rw [← map_mul, ← map_inv, ← map_mul]
+  rfl
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.RankCore

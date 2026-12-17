@@ -191,3 +191,69 @@ theorem eq_top_of_rootElt_mem {H : Subgroup (SL3 F)}
   exact h i j c hij
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S46
+open CFSG.Quasithin
+open Matrix
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem conj_eq_commutator_mul (h g : SL3 F) : h * g * h⁻¹ = ⁅h, g⁆ * g := by
+  rw [commutatorElement_def]
+  group
+
+end CFSG.Quasithin.MS93.S46
+
+namespace CFSG.Quasithin.MS93.M16
+open CFSG.Quasithin
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem sl3_ext {g g' : SL3 F}
+    (h : ∀ v : Fin 3 → F, ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
+      ((g' : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) : g = g' :=
+  Subtype.ext (Matrix.ext_of_mulVec_single fun _ => h _)
+
+end CFSG.Quasithin.MS93.M16
+
+namespace CFSG.Quasithin.MS93.M16
+open CFSG.Quasithin
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem coe_mul_mulVec (g h : SL3 F) (v : Fin 3 → F) :
+    ((g * h : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
+      ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
+        (((h : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) := by
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVec_mulVec]
+
+end CFSG.Quasithin.MS93.M16
+
+namespace CFSG.Quasithin.MS93.M16
+open CFSG.Quasithin
+open Matrix
+variable {F : Type} [Field F] {V : Type*} [CommGroup V]
+
+public theorem _root_.CFSG.Quasithin.MS93.ML3.rho_mul_apply (ρ : SL3 F →* MulAut V) (g k : SL3 F) (v : V) : ρ (g * k) v = ρ g (ρ k v) := by
+  rw [map_mul, MulAut.mul_apply]
+
+end CFSG.Quasithin.MS93.M16
+
+namespace CFSG.Quasithin.MS93.ML3
+open CFSG.Quasithin
+open Matrix
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem pow_three_eq_one_of_mem_center {g : SL3 F} (hg : g ∈ Subgroup.center (SL3 F)) :
+    g ^ 3 = 1 := by
+  obtain ⟨r, hr3, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hg
+  rw [Fintype.card_fin] at hr3
+  apply Subtype.ext
+  change ((g ^ 3 : SL3 F) : Matrix (Fin 3) (Fin 3) F) = ((1 : SL3 F) : Matrix (Fin 3) (Fin 3) F)
+  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrg, ← map_pow, hr3, map_one]
+  rfl
+
+end CFSG.Quasithin.MS93.ML3

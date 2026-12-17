@@ -14,6 +14,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -47,14 +51,6 @@ private theorem s7mcl_centralizer_le {G : Type} [Group G] [Finite G] {M B : Subg
   rw [← Subgroup.centralizer_closure ({a} : Set G), ← Subgroup.zpowers_eq_closure]
   exact Subgroup.centralizer_le_normalizer _
 
-private theorem s7mcl_le_normalizer_map {G : Type} [Group G] {H : Subgroup G} (K : Subgroup ↥H)
-    [K.Normal] : H ≤ Subgroup.normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  intro b hb
-  have h1 : (⟨b, hb⟩ : ↥H) ∈ Subgroup.normalizer (K : Set ↥H) := by
-    rw [Subgroup.normalizer_eq_top K]
-    exact Subgroup.mem_top _
-  exact Subgroup.le_normalizer_map H.subtype (Subgroup.mem_map_of_mem _ h1)
-
 theorem s7m_core_le {G : Type} [Group G] [Finite G] {M H : Subgroup G}
     (hM : ∀ X : Subgroup G, X ≤ M → X ≠ ⊥ → IsPGroup 5 X →
       Subgroup.normalizer (X : Set G) ≤ M)
@@ -65,7 +61,7 @@ theorem s7m_core_le {G : Type} [Group G] [Finite G] {M H : Subgroup G}
   have hBrk : 5 ^ 2 ≤ Nat.card B := hBcard ▸ Nat.pow_le_pow_right (by norm_num) hrk
   have hBX : B ≤ Subgroup.normalizer
       (((CFSG.pPrimeCore 5 ↥H).map H.subtype : Subgroup G) : Set G) :=
-    (hBle.trans inf_le_left).trans (s7mcl_le_normalizer_map _)
+    (hBle.trans inf_le_left).trans (RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype _)
   have hX : Nat.Coprime 5 (Nat.card ((CFSG.pPrimeCore 5 ↥H).map H.subtype)) := by
     rw [Subgroup.card_map_of_injective H.subtype_injective]
     exact CFSG.pPrimeCore_coprime_card
@@ -106,7 +102,7 @@ private theorem s7mim_sylow_le {Γ : Type*} [Group Γ] [Finite Γ] {M : Subgroup
     have : Group.IsNilpotent ↥S := IsPGroup.isNilpotent S.isPGroup
     have hlt : P.subgroupOf S < ⊤ :=
       lt_top_iff_ne_top.mpr fun h => hSP (Subgroup.subgroupOf_eq_top.mp h)
-    obtain ⟨g, hg, hgP⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨g, hg, hgP⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hgN : (g : Γ) ∈ Subgroup.normalizer (P : Set Γ) := by
       have := Subgroup.le_normalizer_map (S : Subgroup Γ).subtype (Subgroup.mem_map_of_mem _ hg)
       rwa [Subgroup.subgroupOf_map_subtype, inf_of_le_left hPS] at this
@@ -355,7 +351,7 @@ private theorem s7mrd_not_dvd_card_mulAut {Q : Type} [Group Q] [Finite Q]
     (hcomm : ∀ a b : Q, a * b = b * a) (hpow : ∀ a : Q, a ^ 3 = 1) {n : ℕ} (hn : n ≤ 6)
     (hcard : Nat.card Q = 3 ^ n) : ¬ 5 ^ 3 ∣ Nat.card (MulAut Q) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3) hcomm hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   interval_cases n <;> norm_num [Fin.prod_univ_succ]
 
@@ -458,7 +454,7 @@ private theorem s7mrd_isPGroup_range {J R : Type} [Group J] [Group R] [Finite R]
     (h : ∀ q : ℕ, q.Prime → q ≠ 3 → ∀ α : MulAut R, α ∈ ρ.range →
       IsPGroup q (Subgroup.zpowers α) → α = 1) : IsPGroup 3 ρ.range := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine CFSG.SectionRank.Ccomm.isPGroup_of_coprime_eq_one fun a ha => ?_
+  refine HardMathSupport.Solomon.Coordinator.YS08.LieQ.isPGroup_of_forall_coprime fun a ha => ?_
   by_contra hne
   have hord : orderOf a ≠ 1 := fun h1 => hne (orderOf_eq_one_iff.mp h1)
   have hqp : (orderOf a).minFac.Prime := Nat.minFac_prime hord
@@ -851,11 +847,6 @@ private theorem s7mqs_trivial_center {E : Type} [Group E] [IsSimpleGroup E]
       ⟨⟨fun a b => ((Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top a)) b).symm⟩⟩
     exact h (Group.is_simple_iff_prime_card.mp ‹_›)
 
-private theorem s7mqs_card_subgroupOf {X : Type} [Group X] (J K : Subgroup X) :
-    Nat.card ↥(K.subgroupOf J) = Nat.card ↥(J ⊓ K) := by
-  rw [← Subgroup.inf_subgroupOf_left K J]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : J ⊓ K ≤ J)).toEquiv
-
 open scoped commutatorElement in
 private theorem s7mqs_abstract {X : Type} [Group X] [Finite X] {K N J : Subgroup X} [K.Normal]
     [N.Normal] (hNK : N ≤ K) (hJ : ⁅J, J⁆ = J) {E : Subgroup (X ⧸ K)}
@@ -887,7 +878,7 @@ private theorem s7mqs_abstract {X : Type} [Group X] [Finite X] {K N J : Subgroup
     rw [hker, Subgroup.mem_subgroupOf] at hb
     exact hJK (Subgroup.commutator_mem_commutator p.2 hb)
   have h := s7mqs_mult π hπ hAB hcomm hcen hMult
-  rwa [hker, s7mqs_card_subgroupOf, s7mqs_card_subgroupOf] at h
+  rwa [hker, card_inf_Zq_eq, card_inf_Zq_eq] at h
 
 theorem s7m_quasi (hSimp : IsSimpleGroup CFSG.Blueprint.NativeSporadic.McL)
     (hCard : Nat.card CFSG.Blueprint.NativeSporadic.McL = 898128000)
@@ -984,7 +975,7 @@ private theorem s7mfx_card_image {X : Type} [Group X] [Finite X] {K N J : Subgro
     exact QuotientGroup.eq_one_iff _
   have h1 : Nat.card g.range * Nat.card ↥(J ⊓ N) = Nat.card ↥(J ⊓ K) := by
     have h2 := Subgroup.index_mul_card g.ker
-    rw [Subgroup.index_ker, hker, s7mqs_card_subgroupOf, inf_assoc, inf_eq_right.mpr hNK] at h2
+    rw [Subgroup.index_ker, hker, card_inf_Zq_eq, inf_assoc, inf_eq_right.mpr hNK] at h2
     exact h2
   have hpos : 0 < Nat.card ↥(J ⊓ N) := Nat.card_pos
   rw [← h1] at hZ
@@ -1093,31 +1084,6 @@ theorem s7m_fix {X : Type} [Group X] [Finite X] {K : Subgroup X} [K.Normal] {J :
   exact s7mfx_abstract (N := (CFSG.pPrimeCore 3 ↥K).map K.subtype) (Subgroup.map_subtype_le _) hJK
     hJE φ hxJ hag (fun g hg => s7mfx_lift φ hφ3 hφN hN3 hg) hZ
 
-private theorem s7mct_centralizer_card {Q A : Type} [Group Q] [Group A] {E : Subgroup Q}
-    (e : ↥E ≃* A) {y : Q} (hyE : y ∈ E) :
-    Nat.card ↥(E ⊓ Subgroup.centralizer ({y} : Set Q)) =
-      Nat.card ↥(Subgroup.centralizer ({e ⟨y, hyE⟩} : Set A)) := by
-  have h1 : (Subgroup.centralizer ({y} : Set Q)).subgroupOf E =
-      Subgroup.centralizer ({(⟨y, hyE⟩ : ↥E)} : Set ↥E) := by
-    ext z
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
-    exact (Submonoid.commute_coe_coe (s := E) (x := z) (y := Subtype.mk y hyE))
-  have h2 : Nat.card ↥(E ⊓ Subgroup.centralizer ({y} : Set Q)) =
-      Nat.card ↥((Subgroup.centralizer ({y} : Set Q)).subgroupOf E) := by
-    rw [← Subgroup.card_map_of_injective E.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  rw [h2, h1]
-  refine Nat.card_congr (e.toEquiv.subtypeEquiv fun z => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  change _ ↔ e z * e ⟨y, hyE⟩ = e ⟨y, hyE⟩ * e z
-  rw [← map_mul, ← map_mul]
-  exact e.injective.eq_iff.symm
-
-private theorem s7mct_card_subgroupOf {Q : Type} [Group Q] (E D : Subgroup Q) :
-    Nat.card ↥(D.subgroupOf E) = Nat.card ↥(E ⊓ D) := by
-  rw [← Subgroup.card_map_of_injective E.subtype_injective, Subgroup.subgroupOf_map_subtype,
-    inf_comm]
-
 private theorem s7mct_main {Q A : Type} [Group Q] [Group A] {E D : Subgroup Q} (e : ↥E ≃* A)
     (hCard : Nat.card A = 898128000)
     (hCent : ∀ x : A, orderOf x = 3 →
@@ -1139,7 +1105,7 @@ private theorem s7mct_main {Q A : Type} [Group Q] [Group A] {E D : Subgroup Q} (
       have hord : orderOf (e ⟨y, hyE⟩) = 3 := by
         rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]
         exact orderOf_eq_prime hy3 hy1
-      rw [s7mct_centralizer_card e hyE]
+      rw [fi23_card_inf_centralizer_eq e hyE]
       rcases hCent _ hord with h | h <;> rw [h] <;> norm_num
   have h4 : 3 ^ 4 ∣ Nat.card ↥(E ⊓ D) := by
     refine Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 3) ?_
@@ -1150,7 +1116,7 @@ private theorem s7mct_main {Q A : Type} [Group Q] [Group A] {E D : Subgroup Q} (
   have hdiv : 3 ^ 4 * 5 ^ 3 ∣ Nat.card ↥(E ⊓ D) :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h4 h125
   have hU : Nat.card ↥((D.subgroupOf E).map e.toMonoidHom) = Nat.card ↥(E ⊓ D) := by
-    rw [Subgroup.card_map_of_injective e.injective, s7mct_card_subgroupOf]
+    rw [Subgroup.card_map_of_injective e.injective, card_inf_Zq_eq]
   have hUtop := hMax _ (hU ▸ hdiv)
   have hDtop : D.subgroupOf E = ⊤ :=
     Subgroup.map_injective e.injective

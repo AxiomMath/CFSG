@@ -61,7 +61,7 @@ theorem output_su {f : ℕ} (hf : 1 ≤ f) (hcard : ∀ X ∈ Δ₁, Nat.card X 
       fin_cases i <;> fin_cases j <;> simp at hij
       exacts [hfr.commuting 2 1 (by decide), hfr.commuting 1 2 (by decide)])
   set Φ' := Φ.comp (MulAut.conj g).toMonoidHom with hΦ'def
-  have hker' : Φ'.ker ≤ Subgroup.center _ := CaseMSU.ker_comp_conj_le_center hker.le g
+  have hker' : Φ'.ker ≤ Subgroup.center _ := lfc_ker_comp_conj hker.le g
   have hrange' : Φ'.range = gen Δ₁ := by
     rw [hΦ'def, MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulAut.conj g).surjective,
       ← MonoidHom.range_eq_map, hrange]
@@ -113,11 +113,11 @@ theorem output_su {f : ℕ} (hf : 1 ≤ f) (hcard : ∀ X ∈ Δ₁, Nat.card X 
   obtain ⟨β₂, hβ₂inj, hβ₂U, hβ₂L⟩ := exists_sl2_long hσ
   set ρX := (Φ'.comp β₂).comp (SpecialLinearGroup.map (e : F →+* sigmaFixedField (σq f))) with hρX
   have hρXU : ∀ x, ρX (sl2Upper x) = L (sr nd2) x := fun x => by
-    rw [hρX, MonoidHom.comp_apply, MonoidHom.comp_apply, map_sl2Upper, hβ₂U]
+    rw [hρX, MonoidHom.comp_apply, MonoidHom.comp_apply, SeitzReduction.SymplecticPilot.usa_map_sl2Upper, hβ₂U]
     simp only [hLdef, suL, longIdx_d2]
     rfl
   have hρXL : ∀ x, ρX (sl2Lower x) = L (-sr nd2) x := fun x => by
-    rw [hρX, MonoidHom.comp_apply, MonoidHom.comp_apply, map_sl2Lower, hβ₂L]
+    rw [hρX, MonoidHom.comp_apply, MonoidHom.comp_apply, SeitzReduction.SymplecticPilot.usa_map_sl2Lower, hβ₂L]
     simp only [hLdef, suL, longIdx_nd2]
     rfl
   have hρXinj : Function.Injective ρX := by
@@ -302,9 +302,9 @@ theorem output_su {f : ℕ} (hf : 1 ≤ f) (hcard : ∀ X ∈ Δ₁, Nat.card X 
   have hrank₃ : ∃ Θ : SL2E b c →* G, (∀ t, Θ (sl2Upper t) = S (sr nd3) (fieldCoord t)) ∧
       ∀ t, Θ (sl2Lower t) = S (-sr nd3) (starCoord t) := by
     refine ⟨(Φ'.comp β₃).comp (SpecialLinearGroup.map (lam hb hc)), fun t => ?_, fun t => ?_⟩
-    · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, map_sl2Upper, hβ₃U]
+    · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, SeitzReduction.SymplecticPilot.usa_map_sl2Upper, hβ₃U]
       simp only [hSdef, suS, shortIdx_d3, kap_fieldCoord hb hc]
-    · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, map_sl2Lower, hβ₃L]
+    · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, SeitzReduction.SymplecticPilot.usa_map_sl2Lower, hβ₃L]
       simp only [hSdef, suS, shortIdx_nd3, kap_starCoord hb hc hι]
       rw [suElt_swap hσ idx_1, hσ, CharTwo.neg_eq ((lam hb hc) t)]
   have htop : levi R A A₀ ⊔ E ⊔ ⁅A₀, C⁆ = ⊤ :=

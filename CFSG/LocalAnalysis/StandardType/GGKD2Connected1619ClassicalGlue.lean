@@ -13,20 +13,6 @@ namespace S2MathAs3_1619Final
 open CFSG CFSG.Assembly CFSG.StandardType S2MathAs3_1615
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
-private theorem ltrspg_fixSubgroup_conj {G : Type} [Group G] (x : G) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set G) := by
-  ext h
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hh
-    rw [MulAut.conj_apply] at hh
-    calc h * x = (x * h * x⁻¹) * x := by conv_lhs => rw [← hh]
-      _ = x * h := by group
-  · intro hh
-    rw [MulAut.conj_apply]
-    calc x * h * x⁻¹ = h * x * x⁻¹ := by rw [← hh]
-      _ = h := by group
-
 private theorem ltrspg_congr_eq_conj {R H : Type} [Group R] [Group H] (θ : R ≃* H)
     (β : MulAut R) (y : H) (hy : ∀ r : R, θ (β r) = y * θ r * y⁻¹) :
     MulAut.congr θ β = MulAut.conj y := by
@@ -41,9 +27,9 @@ private noncomputable def ltrspg_quotCenterCongr {A B : Type} [Group A] [Group B
     ext b
     constructor
     · rintro ⟨a, ha, rfl⟩
-      exact (mem_center_iff_of_mulEquiv e a).2 ha
+      exact (CFSG.mem_center_iff_equiv e a).2 ha
     · intro hb
-      exact ⟨e.symm b, (mem_center_iff_of_mulEquiv e _).1 (by simpa using hb), by simp⟩)
+      exact ⟨e.symm b, (CFSG.mem_center_iff_equiv e _).1 (by simpa using hb), by simp⟩)
 
 private theorem ltrspg_quotCenterCongr_mk {A B : Type} [Group A] [Group B]
     (e : A ≃* B) (a : A) :
@@ -126,7 +112,7 @@ theorem rawActionAt_of_model {R : Type} [Group R] {I : Set (MulAut R)} {H : Type
     rwa [TCJ.tcj_ggFixSub_eq_fixSubgroup] at hC
   have hcomp : IsComponentOf (C.map θ.toMonoidHom) (Subgroup.centralizer ({x} : Set H)) := by
     have htrans := TCJ.tcjLin_component_transport θ φ hCfix
-    rw [hconjφ, ltrspg_fixSubgroup_conj x] at htrans
+    rw [hconjφ, LocalAnalysis.GLTheoremA.u42_fix_conj x] at htrans
     exact htrans
   have hlab' : GGHasLabel (⟨.A, 1, 3⟩ : LargeEvenLabel)
       (↥(C.map θ.toMonoidHom) ⧸ Subgroup.center ↥(C.map θ.toMonoidHom)) :=

@@ -2,13 +2,16 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Good
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5G2D4
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.TA3
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.Blueprint
-open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab (mem_zpowers_of_sq)
 
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
@@ -51,7 +54,7 @@ theorem TightDatum.commute_A_of_inter (hD : TightDatum R S t) {N : Subgroup Y}
     Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp (P.le_A ha)).2
   refine SL3.commute_of_commutator_mem_sl23 hF₁ P.eA (Z := Subgroup.zpowers t) ?_ ?_ ?_
   · intro z hz hz3
-    rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
+    rcases zpowers_cases ht2 hz with rfl | rfl
     · rfl
     · exfalso
       have : z = 1 := by
@@ -61,7 +64,7 @@ theorem TightDatum.commute_A_of_inter (hD : TightDatum R S t) {N : Subgroup Y}
       rw [‹z = 1›, orderOf_one] at this
       exact absurd this (by norm_num)
   · intro z hz a ha
-    rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
+    rcases zpowers_cases ht2 hz with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (htA a ha).symm
   · intro a ha
@@ -80,16 +83,16 @@ theorem good_g23 [IsSimpleGroup ↥(genFittingFStar Y)]
     (hnab : ∃ a b : ↥(genFittingFStar Y), a * b ≠ b * a)
     (hm : LieModel ↥(genFittingFStar Y) .G2 0 3 1) (hD : TightDatum R S t) :
     GoodThreeElement R t := by
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) (outTwoCyclic_G2 (by decide)
-      (Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide) (by decide)))
+    (centralizer_genFittingFStar_eq_bot hnab) (outTwoCyclic_G2 (by decide)
+      (LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide) (by decide)))
   have ht : orderOf (⟨t, htN⟩ : genFittingFStar Y) = 2 := by
     rw [Subgroup.orderOf_mk]; exact hD.order
   obtain ⟨F, _, _, Sh, hcard, hz⟩ :=
     GH74.GLS.IVK.GHInv.exists_shape_G2 Nat.prime_three (by decide) hm _ ht
   have hF : Nat.card F = 3 := by rw [hcard, pow_one]
-  have h3 : (3 : F) = 0 := LieType.HighestRoot.three_eq_zero hF
+  have h3 : (3 : F) = 0 := three_eq_zero_of_card hF
   have hzt : ((Sh.z : genFittingFStar Y) : Y) = t := by rw [hz]
   let P := Q3Sh.toCentShape htN Sh hzt h3 (two_ne_zero_of_three h3)
   let P' := Q3Sh.toCentShape htN Sh.swap hzt h3 (two_ne_zero_of_three h3)

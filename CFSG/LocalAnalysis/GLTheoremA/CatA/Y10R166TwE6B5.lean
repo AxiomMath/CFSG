@@ -7,6 +7,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourDescent
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 public import CFSG.RankThree.Chevalley.SteinbergBNF4Block
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Field.Opposite
 
 public noncomputable section
 
@@ -263,23 +264,6 @@ theorem fBar_eq_torusElt {ω : Ωˣ} (hω3 : ω ^ 3 = 1) :
       zpow_eq_zpow_emod' _ hω3z]
      norm_num [hω3, hωinv])
 
-private theorem three_dvd_two_pow_add_one_of_odd {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  have h : ((2 : ZMod 3) ^ n) = -1 := by
-    have h2 : (2 : ZMod 3) = -1 := by decide
-    rw [h2]
-    exact hn.neg_one_pow
-  have h0 : ((2 ^ n + 1 : ℕ) : ZMod 3) = 0 := by
-    push_cast
-    rw [h]
-    ring
-  exact (ZMod.natCast_eq_zero_iff (2 ^ n + 1) 3).mp h0
-
-omit [CharP Ω 2] in
-private theorem omega_pow_Q_add_one {ω : Ωˣ} {n : ℕ} (hω3 : ω ^ 3 = 1) (hn : Odd n) :
-    ω ^ (2 ^ n + 1) = 1 := by
-  obtain ⟨k, hk⟩ := three_dvd_two_pow_add_one_of_odd hn
-  rw [hk, pow_mul, hω3, one_pow]
-
 omit [CharP Ω 2] in
 theorem commute_rootDiagUnit_pinnedX {a : Fin Tag.E6.rank → Ωˣ}
     {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α)
@@ -395,7 +379,7 @@ theorem eBar_mem_twE6Block {Fr : Ω →+* Ω} {ω : Ωˣ} {n : ℕ}
   rw [TwistedDiag.mem_thetaFixed]
   exact ⟨(CFSG.RankThree.Chevalley.subsystemGroup_le_adjointGroup_of_any
     (τ := Tag.E6) (L := Ω) support56) hsub,
-    theta_eBar_eq hFr (omega_pow_Q_add_one hω3 hn)⟩
+    theta_eBar_eq hFr (pow_two_pow_add_one_eq_one hω3 hn)⟩
 
 omit [CharP Ω 2] in
 theorem eBar_mem_C {Fr : Ω →+* Ω} {ω : Ωˣ} {n : ℕ} {K : Type} [Field K]

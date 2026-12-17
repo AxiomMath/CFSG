@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.BaseElements
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.ProjectiveLine
 public import CFSG.CharacterTheory.Wreathed.OddFieldFixedTorusDerivedCentralizerSupport
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -288,23 +289,9 @@ theorem matrixConjugation_rootSL_of_conj_eq_inv {i : F} (hi : i * i = -1) {G : G
       cons_val_fin_one]
     linear_combination (i * l) * hμ + (c * l - l * μ * c) * hi
 
-theorem SL_inv_coe (A : SpecialLinearGroup (Fin 2) F) :
-    ((A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-      adjugate (A : Matrix (Fin 2) (Fin 2) F) := rfl
-
 theorem SL_neg_coe (A : SpecialLinearGroup (Fin 2) F) :
     ((-A : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
       -(A : Matrix (Fin 2) (Fin 2) F) := rfl
-
-theorem SL_ext_entries {A B : SpecialLinearGroup (Fin 2) F} (h00 : A 0 0 = B 0 0)
-    (h01 : A 0 1 = B 0 1) (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) : A = B := by
-  apply Subtype.ext
-  ext p q
-  fin_cases p <;> fin_cases q
-  · exact h00
-  · exact h01
-  · exact h10
-  · exact h11
 
 theorem symm_of_weyl_conj_eq_inv {Z : SpecialLinearGroup (Fin 2) F}
     (h : weyl F * Z * (weyl F)⁻¹ = Z⁻¹) : Z 0 1 = Z 1 0 := by

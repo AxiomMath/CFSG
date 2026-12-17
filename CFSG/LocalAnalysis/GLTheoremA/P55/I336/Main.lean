@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.P55.I336.Q8
 public import CFSG.LocalAnalysis.GLTheoremA.P55.I336.Ortho
 public import CFSG.LocalAnalysis.GLTheoremA.P55.I336.Symp
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,7 +25,7 @@ omit [Finite G] in
 theorem normalizer_inf_centralizer {p : ℕ} {T D D₀ : Subgroup G} (hD : IsElemAbelian p D)
     (hDT : D ≤ Subgroup.normalizer (T : Set G)) (hD₀ : D₀ ≤ D) :
     D ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (D₀ : Set G) : Subgroup G) : Set G) := by
-  refine le_normalizer_of_forall_mem fun d hd x hx => ?_
+  refine le_normalizer_of_forall_conj fun d hd x hx => ?_
   obtain ⟨hxT, hxc⟩ := hx
   refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hDT hd) x).mp hxT, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
@@ -82,11 +88,11 @@ theorem card_inf_hyperplanes {p : ℕ} (hp : p.Prime) {D D₀ D₁ : Subgroup G}
       exact Subgroup.eq_of_le_of_card_ge hsupD (by rw [hk])
   refine ⟨hsup, ?_⟩
   have hD₁ : D₁ ≤ Subgroup.normalizer (D₀ : Set G) := by
-    refine le_normalizer_of_forall_mem fun b hb a ha => ?_
+    refine le_normalizer_of_forall_conj fun b hb a ha => ?_
     have := CFSG.Open.IsElemAbelian.comm hD (h₁ hb) (h₀ ha)
     rw [this, mul_inv_cancel_right]
     exact ha
-  have hform := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer hD₁
+  have hform := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hD₁
   rw [hsup] at hform
   apply Nat.eq_of_mul_eq_mul_left hposD
   calc Nat.card D * (Nat.card ↥(D₀ ⊓ D₁) * p ^ 2)
@@ -110,7 +116,7 @@ theorem q8_data_of_hyperplane {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T D D₀
   set Y : Subgroup G := T ⊓ Subgroup.centralizer (D₀ : Set G) with hY
   obtain ⟨i, j, z, hiY, hjY, hzY, hz, hi, hj, hij, huniq⟩ := exists_q8_data e
   have hY2 : IsPGroup 2 Y := hT.to_le inf_le_left
-  have hY8 : Nat.card Y = 8 := card_eq_eight_of_q8 e
+  have hY8 : Nat.card Y = 8 := card_of_equiv e
   have hDY : D ≤ Subgroup.normalizer (Y : Set G) := normalizer_inf_centralizer hD hDT hD₀
   have hz1 : z ≠ 1 := by
     intro h
@@ -151,21 +157,6 @@ end Q8
 
 section ExistsU
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers' {z x : G} (hz : orderOf z = 2) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h := zpow_mod_orderOf z k
-  rw [hz] at h
-  have hk : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by
-    have := Int.emod_two_eq_zero_or_one k
-    simpa using this
-  rcases hk with hk | hk
-  · left
-    rw [← h, hk, zpow_zero]
-  · right
-    rw [← h, hk, zpow_one]
-
 theorem exists_U {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T D D₀ D₁ : Subgroup G}
     (hT : IsPGroup 2 T) (hD : IsElemAbelian p D) (hDne : D ≠ ⊥)
     (hDT : D ≤ Subgroup.normalizer (T : Set G))
@@ -188,7 +179,7 @@ theorem exists_U {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T D D₀ D₁ : Subgr
     have hmem : z₁ ∈ Subgroup.zpowers z := by
       rw [← hcent₀, hcent₁]
       exact Subgroup.mem_zpowers z₁
-    rcases eq_one_or_eq_of_mem_zpowers' hz hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hmem with h | h
     · exfalso
       rw [h, orderOf_one] at hz₁
       exact absurd hz₁ (by norm_num)
@@ -201,10 +192,10 @@ theorem exists_U {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T D D₀ D₁ : Subgr
       rw [hcent₀]; exact Subgroup.mem_zpowers z
     exact (Subgroup.mem_centralizer_iff.mp this.2 a ha).symm
   have hZc : ∀ c ∈ Subgroup.zpowers z, ∀ g ∈ T, g * c = c * g := fun c hc g hg =>
-    (comm_of_mem_zpowers (y := z) (g := g) (hzc g hg).symm hc).symm
+    (commute_of_mem_zpowers189 (y := z) (g := g) (hzc g hg).symm hc).symm
   have hZA : ∀ c ∈ Subgroup.zpowers z, ∀ a ∈ D, a * c * a⁻¹ = c := by
     intro c hc a ha
-    have h := comm_of_mem_zpowers (y := z) (g := a) (hzD a ha) hc
+    have h := commute_of_mem_zpowers189 (y := z) (g := a) (hzD a ha) hc
     rw [← h, mul_inv_cancel_right]
   have hcomm : ∀ x ∈ T ⊓ Subgroup.centralizer (D₀ : Set G),
       ∀ t ∈ T ⊓ Subgroup.centralizer (D₁ : Set G), x * t = t * x := by

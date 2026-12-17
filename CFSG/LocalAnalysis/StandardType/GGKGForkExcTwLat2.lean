@@ -26,7 +26,7 @@ theorem ggKGTl_normalizer_data
           ((Additive.toMul (ggKGTl_pi hK hσ hp hp5 hpq F hv ζ hζ
             ((ggKGEl_mat v).mulVec y)) : ↥E) : twistedE6RootGroup K σ) := by
   obtain ⟨v, -, hconj⟩ :=
-    ggKGTwE6_normalizer_weyl hK hσ hp hp5 F (Or.inr ⟨hpq, hv⟩) hrefl.1
+    ggKGTn_normalizer_weyl hK hσ hp hp5 F (Or.inr ⟨hpq, hv⟩) hrefl.1
   let nv : ModGL TwistTag.E6.tag (AlgebraicClosure K) :=
     canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) v
   let yhat : twistedE6RootGroup K σ → ModGL TwistTag.E6.tag (AlgebraicClosure K) := fun e =>
@@ -41,7 +41,7 @@ theorem ggKGTl_normalizer_data
         _ = nv * yhat (w₀ * e * w₀⁻¹) * nv⁻¹ := by rw [← hconj e he]
         _ = yhat (w₀ * (w₀ * e * w₀⁻¹) * w₀⁻¹) := (hconj (w₀ * e * w₀⁻¹) hmem).symm
         _ = yhat e := by rw [hrefl.2.1 e he]
-    refine ggKGTwE6_normalizer_faithful hK hσ hp hp5 F (Or.inr ⟨hpq, hv⟩)
+    refine ggKGTn_normalizer_faithful hK hσ hp hp5 F (Or.inr ⟨hpq, hv⟩)
       (u := v * v) fun e he => ?_
     obtain ⟨k, hk, hk_eq⟩ := canonicalRep_mul_mem (R := AlgebraicClosure K) v v
     have hT : yhat e ∈ torusGroup TwistTag.E6.tag (AlgebraicClosure K) :=
@@ -94,7 +94,7 @@ theorem ggKGTl_pi_eq_one_iff
           (((Additive.toMul (ggKGTl_pi hK hσ hp hp5 hpq F hv ζ hζ y) : ↥E) :
             twistedE6RootGroup K σ) : ModGL TwistTag.E6.tag K) * F.g0 = 1 := by
         rw [h]
-        exact ggKGTl_conj_one F
+        exact ggKGTs_conj_one F
       rwa [ggKGTl_pi_spec hK hσ hp hp5 hpq F hv ζ hζ] at h2
     have h3 : (fun i => ζ ^ y i) = 1 := rootDiagUnit_injective (by rw [h1, rootDiagUnit_one])
     intro i
@@ -106,7 +106,7 @@ theorem ggKGTl_pi_eq_one_iff
     apply Subtype.ext
     apply ggKGTl_conj_injective F
     dsimp only
-    rw [ggKGTl_pi_spec hK hσ hp hp5 hpq F hv ζ hζ, Subgroup.coe_one, ggKGTl_conj_one]
+    rw [ggKGTl_pi_spec hK hσ hp hp5 hpq F hv ζ hζ, Subgroup.coe_one, ggKGTs_conj_one]
     rw [← rootDiagUnit_one]
     congr 1
     funext i

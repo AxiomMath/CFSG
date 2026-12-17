@@ -44,7 +44,7 @@ theorem hypE61_of_cx_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (h323 : St
       unique := ⟨⟨hmax, inf_le_right.trans inf_le_left⟩, fun M' hM' =>
         huniq M' ⟨hM'.1, hLTX.trans hM'.2⟩⟩ }
   rcases (stmt12_2_6_of_F4 h1222 h323 G T L V hyp).1 g hg with h | h
-  · exact absurd (mem_normalizer_of_conjugate_eq h) hgN
+  · exact absurd (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h) hgN
   · exact h
 
 end CFSG.Quasithin.H13

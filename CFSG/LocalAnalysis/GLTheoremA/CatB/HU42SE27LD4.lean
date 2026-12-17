@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE27LDefs
 import CFSG.ClassicalGroups.Orthogonal.RootGroupCard
 import CFSG.LocalAnalysis.SteinbergBVA7BinaryIsometryTwoParts
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

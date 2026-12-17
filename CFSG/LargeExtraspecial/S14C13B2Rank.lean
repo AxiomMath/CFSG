@@ -186,7 +186,7 @@ theorem finrank_le_four_mul_of_isTypeA {m : ℕ} (hm : 3 ≤ m)
   have hp₁u' : polar q p₁ u' = 0 := by
     rw [hu', polar_add_right, polar_smul_right, polar_comm q p₁ p, hpp₁, smul_eq_mul, mul_one,
       polar_comm q p₁ u]
-    exact zmod2_add_self _
+    exact Quasithin.G11.g12_add_self _
   have hu'F : u' ∈ perp q F₀ := mem_perp_sup_span_pair.mpr ⟨hperp u', hpu', hp₁u'⟩
   have hu'0 : u' ≠ 0 := by
     intro h

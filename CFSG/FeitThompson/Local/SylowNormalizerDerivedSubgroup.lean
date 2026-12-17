@@ -13,6 +13,8 @@ public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
 import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -24,12 +26,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup CFSG.FeitThompson
 
 universe u
-
-private theorem natCard_subgroupOf_eq {G : Type*} [Group G] {M P : Subgroup G} (h : P ≤ M) :
-    Nat.card (P.subgroupOf M) = Nat.card P := by
-  have e := Subgroup.equivMapOfInjective (P.subgroupOf M) M.subtype M.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le h] at e
-  exact Nat.card_congr e.toEquiv
 
 theorem FPL_global_sylow_normalizer_derived
     (h₁ : Statements.FTS_proper_subgroup_p_length_one.{u}) :
@@ -46,7 +42,7 @@ theorem FPL_global_sylow_normalizer_derived
   have hPMcard : Nat.card P = p ^ (Nat.card M).factorization p :=
     natCard_eq_pow_factorization_of_le hp hPM hPcard
   have hPMcard' : Nat.card (P.subgroupOf M) = p ^ (Nat.card M).factorization p := by
-    rw [natCard_subgroupOf_eq hPM, hPMcard]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPM, hPMcard]
   have hmap : Subgroup.map M.subtype (P.subgroupOf M) = P :=
     Subgroup.map_subgroupOf_eq_of_le hPM
   have hpdvdP : p ∣ Nat.card P := by

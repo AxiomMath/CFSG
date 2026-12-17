@@ -6,6 +6,7 @@ import CFSG.RankThree.Literature.SemiExtraspecialRank
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.RankThree.GroupTheory.SteinbergBKSmallSylowTwoCommutatorOdd
 import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem special_two_irreducible_odd_action_extraspecial_central_quotients {p : �
     intro a u v
     simp only [commutatorElement_def, smul_mul', smul_inv']
   have hcz : ∀ u v : P, ⁅u, v⁆ ∈ center P := fun u v =>
-    hc (CFSG.RankThree.Literature.Beisiegel.commutatorElement_mem u v)
+    hc (commutatorElement_mem_commutator u v)
   have hgen : ∀ x : P, x ∉ center P → Subgroup.closure (Set.range fun y => ⁅x, y⁆) = center P := by
     intro x hx
     by_contra hne
@@ -165,9 +166,9 @@ theorem special_two_irreducible_odd_action_extraspecial_central_quotients {p : �
       let ψ : E →* E := powMonoidHom 2
       have hK : E ≤ ψ.ker.map E.subtype := by
         refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
-        · refine ⟨⟨z, mem_sup_left (mem_zpowers z)⟩, ?_, rfl⟩
+        · refine ⟨⟨z, Subgroup.mem_sup_left (mem_zpowers z)⟩, ?_, rfl⟩
           exact Subtype.ext (hZel z hzZ)
-        · refine ⟨⟨t, mem_sup_right (mem_zpowers t)⟩, ?_, rfl⟩
+        · refine ⟨⟨t, Subgroup.mem_sup_right (mem_zpowers t)⟩, ?_, rfl⟩
           exact Subtype.ext ht2
       intro e he
       obtain ⟨e', he', rfl⟩ := hK he

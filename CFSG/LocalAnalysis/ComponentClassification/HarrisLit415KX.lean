@@ -61,7 +61,7 @@ theorem conj_mem_of_normalizer_W [IsSimpleGroup X] (hnab : ∃ a b : X, a * b �
   have hσ := hs.setup
   have h45 := hs.lemma45
   obtain ⟨e₁⟩ := hc.equiv₁
-  have hlie := GSThmB.OddQuot.lieModel_of_equiv e₁.symm (hs.lieModel_KBar h412)
+  have hlie := Blueprint.LieModel.of_mulEquiv e₁.symm (hs.lieModel_KBar h412)
   obtain ⟨m, hm, ⟨eDs⟩⟩ := h45.dihedral_Dstar
   have hzc : ∀ d ∈ S ⊓ L ⊓ centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j),
       z * d = d * z := by

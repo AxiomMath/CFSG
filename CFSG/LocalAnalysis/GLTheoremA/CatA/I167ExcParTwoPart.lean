@@ -40,6 +40,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowOmegaClass
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowOmegaUnitaryRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowUnitaryCover
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartEvenInner
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -55,21 +60,6 @@ private theorem g1ord_val {k P g : ℕ} (hP : Odd P) (hg : g ∣ P) :
     Nat.multiplicity_mul (p := 2) (by positivity) hP.pos.ne', Nat.multiplicity_prime_pow,
     multiplicity_eq_zero_of_not_dvd hP.not_two_dvd_nat, add_zero]
 
-private theorem g1ord_even_pow {f i : ℕ} (hf : 1 ≤ f) (hi : 1 ≤ i) : Even ((2 ^ f) ^ i) :=
-  Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, by omega⟩, by omega⟩
-
-private theorem g1ord_odd_pow_sub {f i : ℕ} (hf : 1 ≤ f) (hi : 1 ≤ i) :
-    Odd ((2 ^ f) ^ i - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_iff_ne_zero.2 (by positivity)) (g1ord_even_pow hf hi) odd_one
-
-private theorem g1ord_odd_pow_add {f i : ℕ} (hf : 1 ≤ f) (hi : 1 ≤ i) :
-    Odd ((2 ^ f) ^ i + 1) :=
-  (g1ord_even_pow hf hi).add_one
-
-private theorem g1ord_odd_prod {s : Finset ℕ} {F : ℕ → ℕ} (h : ∀ i ∈ s, Odd (F i)) :
-    Odd (∏ i ∈ s, F i) :=
-  Finset.prod_induction F Odd (fun _ _ => Odd.mul) odd_one h
-
 private theorem g1ord_odd_toNat {q i : ℕ} (hq : Even q) (hq0 : 0 < q) (hi : 1 ≤ i) :
     Odd ((q ^ i - (-1 : ℤ) ^ i).toNat) := by
   have h2 : (2 : ℤ) ∣ (q : ℤ) ^ i := by
@@ -80,10 +70,6 @@ private theorem g1ord_odd_toNat {q i : ℕ} (hq : Even q) (hq0 : 0 < q) (hi : 1 
   rw [Nat.odd_iff]
   omega
 
-private theorem g1ord_add_one_dvd_sub {q : ℕ} (hq : 1 ≤ q) : q + 1 ∣ q ^ 2 - 1 := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-  exact ⟨m, Nat.sub_eq_of_eq_add (by ring)⟩
-
 private theorem g1ord_add_one_dvd_toNat {q : ℕ} (hq : 1 ≤ q) :
     q + 1 ∣ ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat := by
   have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
@@ -92,7 +78,7 @@ private theorem g1ord_add_one_dvd_toNat {q : ℕ} (hq : 1 ≤ q) :
     rw [neg_one_sq]
     omega
   rw [h]
-  exact g1ord_add_one_dvd_sub hq
+  exact succ_dvd_sq_sub_one hq
 
 private theorem g1ord_assoc7 (a b c d e f g : ℕ) :
     a * b * c * d * e * f * g = a * (b * c * d * e * f * g) := by
@@ -102,8 +88,8 @@ theorem padicValNat_two_ordA {n f : ℕ} (hf : 1 ≤ f) (hn : 1 ≤ n) :
     padicValNat 2 (ordA n (2 ^ f)) = f * (n * (n + 1) / 2) := by
   unfold ordA
   rw [← pow_mul (2 : ℕ) f (n * (n + 1) / 2)]
-  refine g1ord_val (g1ord_odd_prod fun i hi => ?_) ?_
-  · exact g1ord_odd_pow_sub hf (by have := (Finset.mem_Icc.1 hi).1; omega)
+  refine g1ord_val (odd_prod fun i hi => ?_) ?_
+  · exact odd_pow_sub_one_two_pow hf (by have := (Finset.mem_Icc.1 hi).1; omega)
   · refine (Nat.gcd_dvd_right _ _).trans ((Nat.sub_one_dvd_pow_sub_one (2 ^ f) 2).trans ?_)
     exact Finset.dvd_prod_of_mem (fun i => (2 ^ f) ^ i - 1)
       (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩)
@@ -114,7 +100,7 @@ theorem padicValNat_two_ordTwistedA {n f : ℕ} (hf : 1 ≤ f) (hn : 1 ≤ n) :
   have hq0 : 1 ≤ (2 ^ f : ℕ) := Nat.one_le_two_pow
   unfold ordTwistedA
   rw [← pow_mul (2 : ℕ) f (n * (n + 1) / 2)]
-  refine g1ord_val (g1ord_odd_prod fun i hi => ?_) ?_
+  refine g1ord_val (odd_prod fun i hi => ?_) ?_
   · exact g1ord_odd_toNat hq hq0 (by have := (Finset.mem_Icc.1 hi).1; omega)
   · refine (Nat.gcd_dvd_right _ _).trans ((g1ord_add_one_dvd_toNat hq0).trans ?_)
     exact Finset.dvd_prod_of_mem (fun i => (((2 ^ f : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat)
@@ -124,8 +110,8 @@ theorem padicValNat_two_ordTwistedD {n f : ℕ} (hf : 1 ≤ f) (hn : 1 ≤ n) :
     padicValNat 2 (ordTwistedD n (2 ^ f)) = f * (n * (n - 1)) := by
   unfold ordTwistedD
   rw [mul_assoc, ← pow_mul (2 : ℕ) f (n * (n - 1))]
-  refine g1ord_val ((g1ord_odd_pow_add hf hn).mul (g1ord_odd_prod fun i hi => ?_)) ?_
-  · exact g1ord_odd_pow_sub hf (by have := (Finset.mem_Icc.1 hi).1; omega)
+  refine g1ord_val ((CatDistinct.odd_pow_two_pow_add_one hf hn).mul (odd_prod fun i hi => ?_)) ?_
+  · exact odd_pow_sub_one_two_pow hf (by have := (Finset.mem_Icc.1 hi).1; omega)
   · exact (Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _)
 
 theorem padicValNat_two_ordTwistedE6 {f : ℕ} (hf : 1 ≤ f) :
@@ -134,14 +120,14 @@ theorem padicValNat_two_ordTwistedE6 {f : ℕ} (hf : 1 ≤ f) :
   unfold ordTwistedE6
   rw [g1ord_assoc7, ← pow_mul (2 : ℕ) f 36]
   refine g1ord_val ?_ ?_
-  · have h12 : Odd (((2 : ℕ) ^ f) ^ 12 - 1) := g1ord_odd_pow_sub hf (by norm_num)
-    have h9 : Odd (((2 : ℕ) ^ f) ^ 9 + 1) := g1ord_odd_pow_add hf (by norm_num)
-    have h8 : Odd (((2 : ℕ) ^ f) ^ 8 - 1) := g1ord_odd_pow_sub hf (by norm_num)
-    have h6 : Odd (((2 : ℕ) ^ f) ^ 6 - 1) := g1ord_odd_pow_sub hf (by norm_num)
-    have h5 : Odd (((2 : ℕ) ^ f) ^ 5 + 1) := g1ord_odd_pow_add hf (by norm_num)
-    have h2 : Odd (((2 : ℕ) ^ f) ^ 2 - 1) := g1ord_odd_pow_sub hf (by norm_num)
+  · have h12 : Odd (((2 : ℕ) ^ f) ^ 12 - 1) := odd_pow_sub_one_two_pow hf (by norm_num)
+    have h9 : Odd (((2 : ℕ) ^ f) ^ 9 + 1) := CatDistinct.odd_pow_two_pow_add_one hf (by norm_num)
+    have h8 : Odd (((2 : ℕ) ^ f) ^ 8 - 1) := odd_pow_sub_one_two_pow hf (by norm_num)
+    have h6 : Odd (((2 : ℕ) ^ f) ^ 6 - 1) := odd_pow_sub_one_two_pow hf (by norm_num)
+    have h5 : Odd (((2 : ℕ) ^ f) ^ 5 + 1) := CatDistinct.odd_pow_two_pow_add_one hf (by norm_num)
+    have h2 : Odd (((2 : ℕ) ^ f) ^ 2 - 1) := odd_pow_sub_one_two_pow hf (by norm_num)
     exact (((((h12.mul h9).mul h8).mul h6).mul h5).mul h2)
-  · exact (Nat.gcd_dvd_right _ _).trans ((g1ord_add_one_dvd_sub hq0).trans (dvd_mul_left _ _))
+  · exact (Nat.gcd_dvd_right _ _).trans ((succ_dvd_sq_sub_one hq0).trans (dvd_mul_left _ _))
 
 
 section Kinds
@@ -188,7 +174,7 @@ private theorem g1_twoPart_inner {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
   have h := ggCQ_map_of_perfect f hker (Group.IsPerfect.top_iff.mpr hperf)
   rw [← MonoidHom.range_eq_map, hRf, ggCQ_top_subgroup] at h
   have h2N :=
-    CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.ncard_eq_two_mul_ncard_posRoots hΨ hfin
+    LangRat.ncard_eq_two_mul_posRoots hΨ hfin
   change padicValNat 2 (ggCQ (rationalComponent S.ρ S.Γ (rootCharHom a) i)) = _
   rw [Nat.padicValNat_def, h, hCQ, h2N, Nat.mul_div_cancel_left _ two_pos,
     Nat.multiplicity_mul (p := 2) (pow_ne_zero _ two_ne_zero) hu.pos.ne',
@@ -233,8 +219,8 @@ private theorem g1_typeA_model
       rationalComponent_rankOne_model S hT i hr1 (by rw [hA.2, hr1]) hQS
     exact ⟨f, hf1, hfeq, Or.inl (by rw [hr1]; exact hmodel)⟩
   · have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ := exists_frame_of_typeA_tag_T_of_prime
       g2LongA2Frame_proved S hp hpL hTp i h2 hA.2
     have hcard : (frameRoots σ).ncard = ν * (ν - 1) := by
@@ -410,7 +396,7 @@ private theorem g1_dClassTwisted {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ 
     have h := hCart (ε.symm j) (ε.symm k)
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
     rw [← h]
-    exact (CompsPTwoDBase.corootPair_eq_iform (hbroot j)
+    exact (StandardType.LangRat.langRatCI_corootPair_eq_iform (hbroot j)
       (hsl _ (simpleRoots_subset (ε.symm j).2)) _).symm
   have hrange : Set.range (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) =
       ((simpleRoots (componentRoots (rootCharHom a) i) : Finset (Fin τ.rank → ℤ)) :
@@ -423,7 +409,7 @@ private theorem g1_dClassTwisted {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ 
       exact ⟨ε ⟨β, hβ⟩, by simp⟩
   have hsw := hswap ⟨m - 2, by omega⟩ ⟨m - 1, by omega⟩ (by simp only; omega)
     (by simp only; omega)
-  have hlie := lieModel_orbitGroup_of_datum_four hτ D (by omega) hR
+  have hlie := KD264Lie.ExcUntw.lieModel_orbitGroup_of_datum_four_of_root_data hτ D (by omega) hR
     (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) hbroot hbinj hG (hDs.trans hrange.symm) hfix
     hsw.1 hsw.2
     (fun j k hjk => exists_dFrames hτ K hK hT hadj hcheck hlt hcard hcount htrees hframes S hp hpL
@@ -460,8 +446,8 @@ private theorem g1_twoD_model {p : ℕ} (hp : p.Prime) {τ : Tag}
         (compRank (componentRoots (rootCharHom a) i)) (ringChar L) e := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hkind : twistKind S.ρ (rootCharHom a) i = .twoD := by
     unfold twistKind
     rw [ite_eq_right hout, ite_eq_right, ite_eq_left ⟨by omega, hn⟩]
@@ -531,8 +517,8 @@ private theorem g1_twoPart_twistedE6 {p : ℕ} (hp : p.Prime) {τ : Tag}
       Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))) =
       e * ((componentRoots (rootCharHom a) i).ncard / 2) := by
   have hpL : ((p : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (ringChar_ne_of_pow_eq_one hp hap h1)
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp (ringChar_ne_of_pow_eq_one hp hap h1)
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hn : (componentRoots (rootCharHom a) i).ncard =
       eRootCount (compRank (componentRoots (rootCharHom a) i)) := by
     rw [h72, h6]
@@ -691,8 +677,8 @@ private theorem g1_twistInner_d4 {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
     (hc : (componentRoots (rootCharHom a) i).ncard = 24) :
     twistInner (componentRoots (rootCharHom a) i) S.ρ := by
   have hpL : ((p : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (ringChar_ne_of_pow_eq_one hp hap h1)
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp (ringChar_ne_of_pow_eq_one hp hap h1)
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hle := compRank_le_rank (componentRoots (rootCharHom a) i)
   cases τ with
   | G2 =>

@@ -3,6 +3,7 @@ module
 
 public import CFSG.Sporadic.J4.QT2LocZCheck
 public import CFSG.Sporadic.J4.QTProof
+import Certificates.Kernel.J4Q.C4016
 
 public section
 
@@ -96,7 +97,7 @@ end Mix
 
 theorem exists_centralizer_not_mem_Hj (hF : J4Facts) :
     ∃ g : J, g * eta uJ 11 1131 = eta uJ 11 1131 * g ∧ g ∉ Hj :=
-  ⟨mixElt gWord, mixElt_comm_notin hF.mat gWord gWord_check⟩
+  ⟨mixElt gWord, mixElt_comm_notin hF.mat gWord CertificateChecks.KernelJ4Q.g_comm⟩
 
 theorem dvd_card_centralizer_of (hF : J4Facts) (w : List ℤ) {p : ℕ} (hp : p.Prime)
     (h : chkOrder (locMats ()) (locInvs ()) w p = true) :

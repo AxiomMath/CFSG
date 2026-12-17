@@ -124,9 +124,9 @@ theorem P1_le_normalizer_L : P1 T L V ≤ Subgroup.normalizer (L : Set G) :=
       (sup_le Subgroup.le_normalizer s.setting.hyp.hyp.normalizes)))
 
 theorem P1_le_normalizer_V (h1222 : Stmt12_2_2) : P1 T L V ≤ Subgroup.normalizer (V : Set G) :=
-  inf_le_left.trans (sup_le (S127.Mod.L_le_normalizer s.setting.hyp)
+  inf_le_left.trans (sup_le (L5.le_normalizer_V s.setting.hyp)
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans
-      (sup_le (S127.Mod.L_le_normalizer s.setting.hyp)
+      (sup_le (L5.le_normalizer_V s.setting.hyp)
         (S127.Mod.T_le_normalizer h1222 s.setting.hyp))))
 
 theorem pCoreOf_L1_le_R1 : pCoreOf 2 (L1 T L V) ≤ R1 T L V := by
@@ -160,7 +160,7 @@ theorem fpf
   obtain ⟨hcomm, -, -⟩ := S127.card_eq_of_1222 h1222 h
   have hV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hLV := S127.Mod.L_le_normalizer h
+  have hLV := L5.le_normalizer_V h
   have hL1L : L1 T L V ≤ L := (oTwoUpper_le _).trans inf_le_left
   have hL1C : L1 T L V ≤ Subgroup.centralizer (V1 T L V : Set G) :=
     (oTwoUpper_le _).trans inf_le_right
@@ -270,7 +270,7 @@ theorem comm_mem_U
       tmk (Subgroup.zpowers z) ⟨u, hcc hu⟩ ∈
         omegaOneCenterOf (tildeOf (Subgroup.zpowers z) (pCoreOf 2 (H714 T L V z))) :=
     fun u hu => (secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu
-  have hyQ := omegaOneCenterOf_le _ (hmemY b hb)
+  have hyQ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hmemY b hb)
   have hxy := (mem_centralizer_of_mem_omegaOneCenterOf (hmemY a ha) hyQ).symm
   exact commutator_mem_of_secMk_commute hxy
 
@@ -298,7 +298,7 @@ theorem card_V_cTil
       (Subgroup.mem_zpowers y)
     have hxH : x ∈ H714 T L V z := Subgroup.zpowers_le_of_mem hyH hx
     have hxV : x ∈ Subgroup.normalizer (V : Set G) := Subgroup.zpowers_le_of_mem
-      ((S127.Mod.L_le_normalizer h) (((oTwoUpper_le _).trans inf_le_left) hyL1)) hx
+      ((L5.le_normalizer_V h) (((oTwoUpper_le _).trans inf_le_left) hyL1)) hx
     exact ⟨(Subgroup.mem_normalizer_iff.mp hxV w).mp hw.1,
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_cTil _ _ hxH) w).mp hw.2⟩
   have hy31 : y ^ 3 = 1 := by rw [← hy3]; exact pow_orderOf_eq_one y

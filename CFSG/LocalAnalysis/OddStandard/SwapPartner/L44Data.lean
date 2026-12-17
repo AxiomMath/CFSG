@@ -164,7 +164,7 @@ theorem eq_one_of_commute_of_orderOf_seven (hK : Nat.card K = 4) {y u : projecti
   have hh2 : h * h = 1 := by
     have h1 : proj 4 K (h * h) = 1 := by rw [map_mul, hh, hu]
     rw [proj_eq_one_iff] at h1
-    rwa [scalars_four_eq_bot hK, Subgroup.mem_bot] at h1
+    rwa [SeitzReduction.LinearPilot.scalars_four_eq_bot_of_card_four hK, Subgroup.mem_bot] at h1
   have hgh : g * h = h * g := by
     apply proj_four_injective hK
     rw [map_mul, map_mul, hyg, hh, hyu]

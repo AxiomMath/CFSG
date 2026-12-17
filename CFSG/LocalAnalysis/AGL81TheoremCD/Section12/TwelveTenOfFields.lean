@@ -23,27 +23,13 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.NineSixMoreoverPairFiveProof
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CKFactThreeFiveRankOne
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TenFifteenKFactParabolic
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TenFifteenKFactOutDerived
-public import Certificates.Certificate2124
-public import Certificates.Certificate2126
-public import Certificates.Certificate6097
-public import Certificates.Certificate6098
-public import Certificates.Certificate6099
 public import Certificates.Certificate8007
 public import Certificates.Certificate8008
 public import Certificates.Certificate9440
 public import Certificates.Certificate9441
 public import Certificates.Certificate9442
 public import Certificates.Certificate9443
-public import Certificates.Certificate13506
-public import Certificates.Certificate13507
-public import Certificates.Certificate14962
 public import Certificates.Certificate15027
-public import Certificates.Certificate15028
-public import Certificates.Certificate17324
-public import Certificates.Certificate17325
-public import Certificates.Certificate17326
-public import Certificates.Certificate17327
-public import Certificates.Certificate17450
 public import Certificates.Certificate17451
 public import Certificates.Certificate17480
 public import Certificates.Certificate17481
@@ -60,54 +46,32 @@ public import Certificates.Certificate17492
 public import Certificates.Certificate17493
 public import Certificates.Certificate17633
 public import Certificates.Certificate19830
-public import Certificates.Certificate19831
-public import Certificates.Certificate19840
-public import Certificates.Certificate19842
-public import Certificates.Certificate19843
 public import Certificates.Certificate19850
-public import Certificates.Certificate19851
-public import Certificates.Certificate19852
-public import Certificates.Certificate25301
 public import Certificates.Certificate26121
-public import Certificates.Certificate26122
-public import Certificates.Certificate31064
-public import Certificates.Certificate31072
 public import Certificates.Certificate31073
-public import Certificates.Certificate34002
 public import Certificates.Certificate214034
 public import Certificates.Certificate431001
 public import Certificates.Certificate465001
 public import Certificates.Certificate465002
 public import Certificates.Certificate465003
-public import Certificates.Certificate465004
-public import Certificates.Certificate465005
 public import Certificates.Certificate716100
 public import Certificates.Certificate753501
 public import Certificates.Certificate753502
 public import Certificates.Certificate753503
 public import Certificates.Certificate753504
 public import Certificates.Certificate753505
-public import Certificates.Certificate753506
-public import Certificates.Certificate753521
 public import Certificates.Certificate753522
-public import Certificates.Certificate810306
 public import Certificates.Certificate810307
 public import Certificates.Certificate1023301
 public import Certificates.Certificate1255001
-public import Certificates.Certificate1322001
-public import Certificates.Certificate1322002
 public import Certificates.Certificate1322003
 public import Certificates.Certificate1322004
 public import Certificates.Certificate1322005
 public import Certificates.Certificate1322006
 public import Certificates.Certificate1322007
 public import Certificates.Certificate1322008
-public import Certificates.Certificate1322010
-public import Certificates.Certificate1322011
-public import Certificates.Certificate1322012
 public import Certificates.Certificate1322030
 public import Certificates.Certificate1322031
-public import Certificates.Certificate1322150
 public import Certificates.Certificate1322151
 public import Certificates.Certificate1322152
 public import Certificates.Certificate431004
@@ -122,7 +86,6 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.PCoreCharacteristic
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveTenFinalAD
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeConclusion
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrime
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallAutFix
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
@@ -152,6 +115,26 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbPerfect
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.SymDefs
 import CFSG.Quasithin.Background.C126Split2
 import CFSG.RankThree.PartOne.S11c.Sec66E6
+public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Gen
+public import CFSG.LocalAnalysis.ComponentClassification.ExactGenU35Inputs
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi24TwoBJFacts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24ShapeCheck
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvU42Check
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTitsData
+public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.LineTwo
+public import CFSG.LocalAnalysis.StandardType.TitsFiveOvergroupData
+public import CFSG.RankThree.PartOne.SPOR.Co1SylowData
+public import CFSG.RankThree.PartOne.SPOR.Co1SylowGenData
+public import CFSG.Sporadic.HN.LocalK
+public import Certificates.Kernel.MaxD2.HSU35.Glue
+public import Certificates.Data.TabCo1Census
+public meta import Certificates.Data.TabCo1Census
+public import Certificates.Data.TabCo1FiveA
+public meta import Certificates.Data.TabCo1FiveA
+public import Certificates.Data.TabCo1FiveB
+public meta import Certificates.Data.TabCo1FiveB
+public import Certificates.Data.TabCo1FiveC
+public meta import Certificates.Data.TabCo1FiveC
 
 public section
 

@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der72a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -20,16 +27,16 @@ theorem lemma6_11_of (h61 : Prop6_1) (h610 : Lemma6_10) (h118 : IG_11_8) : Lemma
   have hp := hC.prime
   have hp2 := hC.p_ne_two
   have : Fact p.Prime := ⟨hp⟩
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_two hC.orderOf_z
+  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hC.orderOf_z
   have hPp : IsPGroup p ↥(Op p M) := isPGroup_Op p hp M
   have hQP : Q ≤ Op p M := hmin.Q_mem.1
   have hQp : IsPGroup p ↥Q := hPp.to_le hQP
-  have hQn : M ≤ normalizer (Q : Set G) := le_normalizer_QP (le_normalizer_Op p M) hmin.Q_mem
+  have hQn : M ≤ normalizer (Q : Set G) := le_normalizer_QP (Thm2.le_normalizer_Op' p M) hmin.Q_mem
   have hzQ : z ∈ normalizer (Q : Set G) := hQn hC.z_mem
   have hexp : ∀ x ∈ Q, x ^ p = 1 := hmin.Q_mem.2.2.1
   have hnc : ¬ Q ≤ Cen z := hmin.Q_mem.2.2.2.2.2
   have hXQ : X ≤ Q := hmin.X_le
-  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzQ)
+  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzQ)
   have hR0 : ⁅Q, zpowers z⁆ ≠ ⊥ := fun h => hnc (commutator_zpowers_eq_bot_iff.mp h)
   have hRC : Cen z ≤ normalizer ((⁅Q, zpowers z⁆ : Subgroup G) : Set G) := fun c hc =>
     le_normalizer_commutator_zpowers (hQn (hC.cen_le hc)) hc
@@ -38,9 +45,9 @@ theorem lemma6_11_of (h61 : Prop6_1) (h610 : Lemma6_10) (h118 : IG_11_8) : Lemma
   have hRc : ⁅⁅Q, zpowers z⁆, zpowers z⁆ = ⁅Q, zpowers z⁆ :=
     commutator_zpowers_idem hC.orderOf_z hp hp2 hQp hzQ
   have hzY₀ : z ∈ normalizer ((Q ⊓ normalizer (X : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf hzQ (Subgroup.le_normalizer hmin.X_inv)
+    mem_normalizer_inf_of hzQ (Subgroup.le_normalizer hmin.X_inv)
   have hR₁Y₀ : ⁅Q ⊓ normalizer (X : Set G), zpowers z⁆ ≤ Q ⊓ normalizer (X : Set G) :=
-    commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzY₀)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzY₀)
   have hR₁z : z ∈ normalizer ((⁅Q ⊓ normalizer (X : Set G), zpowers z⁆ : Subgroup G) : Set G) :=
     le_normalizer_commutator_zpowers hzY₀ (mem_Cen_self z)
   have hR₁Q : ⁅Q ⊓ normalizer (X : Set G), zpowers z⁆ ≤ Q := hR₁Y₀.trans inf_le_left
@@ -76,7 +83,7 @@ theorem lemma6_11_of (h61 : Prop6_1) (h610 : Lemma6_10) (h118 : IG_11_8) : Lemma
     have hzZ : M ≤ normalizer ((zOf Q : Subgroup G) : Set G) := le_normalizer_zOf hQn
     have hzZ' : z ∈ normalizer ((zOf Q : Subgroup G) : Set G) := hzZ hC.z_mem
     have hQ₁le : ⁅zOf Q, zpowers z⁆ ≤ zOf Q :=
-      commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzZ')
+      commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzZ')
     have hQ₁0 : ⁅zOf Q, zpowers z⁆ ≠ ⊥ := fun h => hne (commutator_zpowers_eq_bot_iff.mp h)
     have hQ₁C : Cen z ≤ normalizer ((⁅zOf Q, zpowers z⁆ : Subgroup G) : Set G) := fun c hc =>
       le_normalizer_commutator_zpowers (hzZ (hC.cen_le hc)) hc
@@ -147,7 +154,7 @@ theorem lemma6_11_of (h61 : Prop6_1) (h610 : Lemma6_10) (h118 : IG_11_8) : Lemma
     have hvQ : v ∈ Q := hZQ hvZ
     have hvc : v ∈ centralizer (Q : Set G) := hZc hvZ
     have hvz : z * v = v * z := (Subgroup.mem_centralizer_singleton_iff.mp (he hvZ)).symm
-    have hzv : z ∈ normalizer ((zpowers v : Subgroup G) : Set G) := mem_normalizer_zpowers_of_comm hvz
+    have hzv : z ∈ normalizer ((zpowers v : Subgroup G) : Set G) := mem_normalizer_zpowers_of_central hvz
     have hv0 : zpowers v ≠ ⊥ := by
       intro h
       apply hv1

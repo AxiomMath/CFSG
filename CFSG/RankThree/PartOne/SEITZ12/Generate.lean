@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ12.TConj
 public import CFSG.LieType.Ree.LargeReeInvolutionFusion
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem phi4gen_szNw_conj_sylowK (k : K) :
     (sylowRoot_pos (r := 42) (by norm_num) (by norm_num)).1 (largeReeSigma m k)
   rw [h38, pinnedX_neg_single] at e38
   rw [h42, pinnedX_neg_single] at e42
-  rw [sylowK, weyl_conj_mul]
+  rw [sylowK, aux_conj_mul]
   exact congrArg₂ (· * ·) e38 e42
 
 theorem phi4gen_szNw_conj_sylowL (k : K) :
@@ -43,9 +44,6 @@ theorem phi4gen_szNw_conj_sylowL (k : K) :
           (weylOne K)⁻¹ := by group
     _ = sylowJ m K k := by
       rw [weylOne_conj_sylowL, weylTwo_conj_sylowL, weylOne_conj_sylowK]
-
-theorem phi4gen_weylTwo_mem : weylTwo K ∈ rankOneGroupTwo K m :=
-  Subgroup.subset_closure (.inr rfl)
 
 theorem phi4gen_sylowA_eq_stdTwoG (a : K) : sylowA m K a = stdTwoG m a := by
   have h : stdTwoRoot 0 = orbitCertRoot F4.tag 24 ∧ stdTwoRoot 1 = orbitCertRoot F4.tag 33 := by

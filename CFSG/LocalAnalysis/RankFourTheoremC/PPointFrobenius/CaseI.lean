@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.CaseDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5AlmostSimple
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.LemmaQ
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -43,12 +44,12 @@ theorem frobCaseI_holds : FrobCaseI := by
     CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5AlmostSimple.eq_of_isComponentOf
       hp2 hcore S hΓ hNS hK' hK
   have hKn : K.Normal :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5AlmostSimple.normal_of_unique hK huniq
+    RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hK huniq
   have hZ := CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5AlmostSimple.center_eq_bot
     hp hcore hK (fun N _ hNp =>
       CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5AlmostSimple.normal_eq_bot S hΓ hNS hNp)
   obtain ⟨hsimple, hnonab⟩ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5AlmostSimple.simple_of_center_eq_bot hK hZ
+    RankThreeTheoremC.isSimpleGroup_of_isComponentOf_of_center_eq_bot hK hZ
   have hcatK : CFSG.Open.IsCatalogGroup K := hcat.simple_subgroup K hsimple hnonab
   have hC := CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5AlmostSimple.centralizer_eq_bot
     hcore hpc hK huniq hZ

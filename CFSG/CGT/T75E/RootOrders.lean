@@ -14,15 +14,6 @@ theorem card_psu3Model_mul_gcd {f : ℕ} (hf : 1 ≤ f) :
       (2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) :=
   CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psu3_mul_gcd hf
 
-theorem le_of_two_pow_dvd_mul_odd {a b r : ℕ} (hr : Odd r) (h : 2 ^ a ∣ 2 ^ b * r) : a ≤ b := by
-  by_contra hab
-  have hab' : b < a := not_le.1 hab
-  have h1 : 2 ^ (b + 1) ∣ 2 ^ a := pow_dvd_pow 2 hab'
-  have h2 : 2 ^ (b + 1) ∣ 2 ^ b * r := h1.trans h
-  rw [pow_succ] at h2
-  have h3 : 2 ∣ r := Nat.dvd_of_mul_dvd_mul_left (by positivity) h2
-  exact absurd h3 (by simpa [Nat.odd_iff] using hr)
-
 theorem exists_odd_card_psu3Model {f : ℕ} (hf : 1 ≤ f) :
     ∃ r : ℕ, Odd r ∧ Nat.card (PSU3Model f) = 2 ^ (3 * f) * r := by
   have hmul := card_psu3Model_mul_gcd hf
@@ -98,10 +89,6 @@ theorem card_psu3Model_gt {f : ℕ} (hf : 2 ≤ f) : 360 < Nat.card (PSU3Model f
   have hle' : Nat.card (PSU3Model f) ≤ 360 := not_lt.1 hle
   have : Nat.card (PSU3Model f) * Nat.gcd 3 (2 ^ f + 1) ≤ 360 * 3 := Nat.mul_le_mul hle' hg
   omega
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 theorem not_three_dvd_card_of_mulEquiv_sz {K : Type} [Group K]
     {a : ℕ} (e : K ≃* Sz a) : ¬ 3 ∣ Nat.card K := by

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7Y1
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutNorm
 public import CFSG.ClassicalInvolution.Q3.Q3TIYTPAut
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -67,10 +68,6 @@ theorem conj_mem_oddCoreOf {X : Subgroup G} {y : G} (hy : y ∈ X) {x : G} (hx :
   obtain ⟨n, hn, rfl⟩ := hx
   have h1 := (inferInstance : (classicalInvolutionOddCore ↥X).Normal).conj_mem n hn ⟨y, hy⟩
   exact ⟨_, h1, by simp⟩
-
-theorem odd_orderOf_of_mem_oddCoreOf [Finite G] {X : Subgroup G} {x : G} (hx : x ∈ oddCoreOf X) :
-    Odd (orderOf x) :=
-  (oddCoreOf_odd_natCard X).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hx)
 
 theorem commute_of_inner [Finite G] {C M : Subgroup G} (hMC : M ≤ C)
     (hex : classicalInvolutionOddCore ↥M = ⊥) {x : G} (hx : x ∈ oddCoreOf C)
@@ -175,7 +172,7 @@ theorem commute_of_outer [Finite G] {M N : Subgroup G} {z b b' c x : G}
   have h2ne : (2 : ZMod 3) ≠ 0 := by decide
   have hαneg : α (-1) = -1 := by
     have h1 : α (-1) * α (-1) = 1 := by rw [← map_mul, hneg2, map_one]
-    rcases sl2_sq_eq_one h2ne h1 with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2ne h1 with h | h
     · exact absurd (α.injective (h.trans (map_one α).symm)) hneg1
     · exact h
   have hασ : α σ = σ := by
@@ -205,7 +202,7 @@ theorem commute_of_outer [Finite G] {M N : Subgroup G} {z b b' c x : G}
     have hζ2 : e₀ (QuotientGroup.mk zM) * e₀ (QuotientGroup.mk zM) = 1 := by
       rw [← map_mul, ← QuotientGroup.mk_mul, show zM * zM = 1 from Subtype.ext hzz,
         QuotientGroup.mk_one, map_one]
-    rcases sl2_sq_eq_one h2ne hζ2 with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2ne hζ2 with h | h
     · exfalso
       have h1 : (QuotientGroup.mk zM : M ⧸ classicalInvolutionOddCore ↥M) = 1 := e₀.injective
         (h.trans (map_one e₀).symm)
@@ -302,7 +299,7 @@ theorem oddCore_centralizer_eq_bot_of_frame [Finite G] [IsSimpleGroup G] {Ω : S
   have hfix : ∀ x ∈ oddCoreOf C, conjSub x K₁ = K₁ ∧ conjSub x K₂ = K₂ ∧ conjSub x K₃ = K₃ ∧
       conjSub x K₄ = K₄ := by
     intro x hx
-    have hodd := odd_orderOf_of_mem_oddCoreOf hx
+    have hodd := PhilipHall.Frame.TwinExact.odd_orderOf_of_mem_oddCoreOf hx
     have a1 := hin x hx K₁ h₁Ω hz₁ hK₁c
     have a2 := hin x hx K₂ h₂Ω hz₂ hK₂c
     have b3 := hout x hx K₃ h₃Ω hz₃ hK₃c
@@ -316,7 +313,7 @@ theorem oddCore_centralizer_eq_bot_of_frame [Finite G] [IsSimpleGroup G] {Ω : S
   have hPc : ∀ x ∈ oddCoreOf C, P ≤ Subgroup.centralizer ({x} : Set G) := by
     intro x hx
     obtain ⟨f1, f2, f3, f4⟩ := hfix x hx
-    have hodd := odd_orderOf_of_mem_oddCoreOf hx
+    have hodd := PhilipHall.Frame.TwinExact.odd_orderOf_of_mem_oddCoreOf hx
     have c1 : K₁ ≤ Subgroup.centralizer ({x} : Set G) := fun m hm =>
       Subgroup.mem_centralizer_singleton_iff.mpr
         (commute_of_inner hK₁c (hex K₁ h₁Ω) hx f1 hm).symm

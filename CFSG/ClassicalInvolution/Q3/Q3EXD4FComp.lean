@@ -107,7 +107,7 @@ theorem eq_of_locImg_le_range_u (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
 theorem exists_unique_comp_u (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
     (D : LieSystemData3 ι (locQuot Ω x) (locFamily Ω x)) {N : Subgroup G}
     (hN : N ∈ centralizingMembers Ω {x}) : ∃! i, N ∈ compMembers3 Ω x D i := by
-  obtain ⟨i, hi⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
+  obtain ⟨i, hi⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
   exact ⟨i, ⟨hN, hi⟩, fun j hj => eq_of_locImg_le_range_u hΩ hex D hN hj.2 hi⟩
 
 theorem exists_corr_left_u (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)

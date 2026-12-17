@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.CIrrCard
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,23 +15,18 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 private abbrev ci5_a5g : Type := alternatingGroup (Fin 5)
 
-private theorem ci5_isThreeCycle_swap :
-    Equiv.Perm.IsThreeCycle (Equiv.swap (1 : Fin 5) 0 * Equiv.swap (1 : Fin 5) 2) :=
-  Equiv.Perm.isThreeCycle_swap_mul_swap_same (a := (1 : Fin 5)) (b := (0 : Fin 5))
-    (c := (2 : Fin 5)) (by decide) (by decide) (by decide)
-
 private def ci5_threeCycleD5 : ci5_a5g :=
-  ⟨Equiv.swap (1 : Fin 5) 0 * Equiv.swap (1 : Fin 5) 2, ci5_isThreeCycle_swap.mem_alternatingGroup⟩
+  ⟨Equiv.swap (1 : Fin 5) 0 * Equiv.swap (1 : Fin 5) 2, isThreeCycle_swap.mem_alternatingGroup⟩
 
 private lemma ci5_threeCycleD5_ne_one : ci5_threeCycleD5 ≠ 1 := by
   intro hc
-  refine ci5_isThreeCycle_swap.ne_one ?_
+  refine isThreeCycle_swap.ne_one ?_
   have := congrArg (Subtype.val) hc
   simpa [ci5_threeCycleD5] using this
 
 private lemma ci5_orderOf_threeCycleD5 : orderOf ci5_threeCycleD5 = 3 := by
   rw [ci5_threeCycleD5, Subgroup.orderOf_mk]
-  exact ci5_isThreeCycle_swap.orderOf
+  exact isThreeCycle_swap.orderOf
 
 private theorem ci5_not_isPGroup_two_a5g : ¬ IsPGroup 2 ci5_a5g := by
   intro h
@@ -37,19 +34,9 @@ private theorem ci5_not_isPGroup_two_a5g : ¬ IsPGroup 2 ci5_a5g := by
   rw [ci5_orderOf_threeCycleD5] at hdvd
   norm_num at hdvd
 
-private lemma ci5_natCard_Elem2 (n : ℕ) : Nat.card (Elem2 n) = 2 ^ n := by
-  rw [Elem2, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-
-private theorem ci5_perm5_normal (M : Subgroup (Equiv.Perm (Fin 5))) [M.Normal] :
-    M = ⊥ ∨ alternatingGroup (Fin 5) ≤ M := by
-  by_cases h : M = ⊥
-  · exact Or.inl h
-  · exact Or.inr (Equiv.Perm.alternatingGroup_le_of_normal (by simp)
-      ((Subgroup.nontrivial_iff_ne_bot M).2 h))
-
 private theorem ci5_eq_bot_of_normal_isPGroup_perm5 (M : Subgroup (Equiv.Perm (Fin 5)))
     [M.Normal] (hM : IsPGroup 2 M) : M = ⊥ := by
-  rcases ci5_perm5_normal M with h | h
+  rcases burnsideI22P46_perm5_normal M with h | h
   · exact h
   · exact absurd (IsPGroup.of_injective hM (Subgroup.inclusion h)
       (Subgroup.inclusion_injective h)) ci5_not_isPGroup_two_a5g
@@ -86,10 +73,10 @@ theorem exists_mulEquiv_map_centralizer_perm5 {C : Type} [Group C] [Finite C] {Q
   have hNcard : Nat.card N = 2 ^ 8 := by
     have hVcard : Nat.card V = 2 ^ 2 := by
       obtain ⟨eV⟩ := hVshape
-      rw [Nat.card_congr eV.toEquiv, ci5_natCard_Elem2]
+      rw [Nat.card_congr eV.toEquiv, card_Elem2_eq]
     have hNVcard : Nat.card (N ⧸ V.subgroupOf N) = 2 ^ 6 := by
       obtain ⟨eNV⟩ := hNVshape
-      rw [Nat.card_congr eNV.toEquiv, ci5_natCard_Elem2]
+      rw [Nat.card_congr eNV.toEquiv, card_Elem2_eq]
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (V.subgroupOf N)
     have hVsub : Nat.card (V.subgroupOf N) = Nat.card V :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVN).toEquiv

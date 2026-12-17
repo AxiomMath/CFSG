@@ -15,8 +15,6 @@ public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalPairing
 public import CFSG.LieType.Chevalley.OrdinaryRootHyperplaneGeneration
 public import CFSG.LieType.Chevalley.ParabolicRadicalsOpposite
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData

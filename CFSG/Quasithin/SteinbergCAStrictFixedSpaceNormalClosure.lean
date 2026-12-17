@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.SteinbergBQStrictFixedSpaceThompson
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -10,33 +13,11 @@ open Subgroup CFSG CFSG.Quasithin.SteinbergBQ Group
 
 variable {H : Type*} [Group H]
 
-theorem map_conj_centralizer (g : H) (Y : Subgroup H) :
-    (centralizer (Y : Set H)).map (MulAut.conj g).toMonoidHom =
-      centralizer ((Y.map (MulAut.conj g).toMonoidHom : Subgroup H) : Set H) := by
-  ext x
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have h1 := mem_centralizer_iff.1 hc y hy
-    calc g * y * g⁻¹ * (g * c * g⁻¹) = g * (y * c) * g⁻¹ := by group
-      _ = g * (c * y) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, mem_centralizer_iff.2 fun y hy => ?_, by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group⟩
-    have h1 := mem_centralizer_iff.1 hx (g * y * g⁻¹) ⟨y, hy, rfl⟩
-    calc y * (g⁻¹ * x * g) = g⁻¹ * ((g * y * g⁻¹) * x) * g := by group
-      _ = g⁻¹ * (x * (g * y * g⁻¹)) * g := by rw [h1]
-      _ = g⁻¹ * x * g * y := by group
-
 theorem relIndex_centralizer_map_conj (g : H) (X Y : Subgroup H) :
     (centralizer ((Y.map (MulAut.conj g).toMonoidHom : Subgroup H) : Set H)).relIndex
         (X.map (MulAut.conj g).toMonoidHom) =
       (centralizer (Y : Set H)).relIndex X := by
-  rw [← map_conj_centralizer, relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
+  rw [← map_conj_centralizer_sub, relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
 
 theorem isElementaryAbelian_normalClosure {p : ℕ} {V : Subgroup H} [IsElementaryAbelian p V]
     (hcomm : ∀ g : H, ∀ x ∈ V, ∀ y ∈ V, x * (g * y * g⁻¹) = (g * y * g⁻¹) * x) :

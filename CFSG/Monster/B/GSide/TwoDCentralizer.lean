@@ -5,6 +5,9 @@ public import CFSG.Monster.B.Recog.GenericBlocks
 public import CFSG.Monster.B.Recog.GenericGoldschmidtArithOmega
 public import CFSG.Monster.B.Recog.GenericGoldschmidtSection
 public import CFSG.Monster.B.GSide.TwoDNativeOrderFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -50,7 +53,7 @@ theorem eq_top_of_package {Y : Type} [Group Y] [Finite Y] {t : Y}
     (hOY : CFSG.oddCore Y = ⊥) (hGold : GoldschmidtTheorem) :
     Y₀ = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZn : (Subgroup.zpowers t).Normal := TwoB.zpowers_normal_of_central ht
+  have hZn : (Subgroup.zpowers t).Normal := zpowers_normal_of_central ht
   have hπ : Function.Surjective (QuotientGroup.mk' (Subgroup.zpowers t)) :=
     QuotientGroup.mk'_surjective _
   have hker' : (QuotientGroup.mk' (Subgroup.zpowers t)).ker = Subgroup.zpowers t :=
@@ -218,7 +221,7 @@ theorem eq_top_of_package {Y : Type} [Group Y] [Finite Y] {t : Y}
   have hv2 : (Nat.card (Y ⧸ Subgroup.zpowers t)).factorization 2 = 37 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.zpowers t)
     rw [Nat.card_zpowers, orderOf_eq_prime (by rw [sq]; exact ht2) ht1] at h1
-    rw [h1, Nat.factorization_mul Nat.card_pos.ne' two_ne_zero, Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul Nat.card_pos.ne' two_ne_zero, add_apply,
       Nat.Prime.factorization_self Nat.prime_two] at hT
     omega
   have hAr := Recog.hAr_of_card_omega8 hv2 (n₀ := Nat.card Ω) hΩcard
@@ -415,7 +418,7 @@ theorem centralizer_le_range_gen
   have hP : Nat.card P = 2 ^ 38 := by
     rw [P.card_eq_multiplicity, hORD, show 2 ^ 38 * 3 ^ 5 * 5 ^ 2 * 7 =
       2 ^ 38 * (3 ^ 5 * 5 ^ 2 * 7) by ring,
-      Recog.GoldschmidtArith.factorization_two_pow_mul_odd _ (by decide)]
+      two_val_pow_mul_odd _ (by decide)]
   obtain ⟨P₀, hP₀def⟩ : ∃ P₀ : Subgroup G,
       P₀ = ((P : Subgroup _).map (Subgroup.centralizer {t}).subtype).map Φ := ⟨_, rfl⟩
   have hP₀card : Nat.card P₀ = 2 ^ 38 := by

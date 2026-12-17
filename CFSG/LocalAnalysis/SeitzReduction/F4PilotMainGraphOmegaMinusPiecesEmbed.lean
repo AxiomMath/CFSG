@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFactMatrix
+import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 
 public section
 
@@ -179,10 +180,6 @@ theorem isometry_of_mem_isoClosure {Q : (ι → F) → F} {A : GL ι F} (hA : A 
         Q ((x : Matrix ι ι F) *ᵥ (((x⁻¹ : GL ι F) : Matrix ι ι F) *ᵥ v)) := (hx _).symm
       _ = Q v := by rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
 
-theorem isometry_of_mem_statedOmega {Q : (ι → F) → F} {A : GL ι F} (hA : A ∈ StatedOmega Q)
-    (v : ι → F) : Q ((A : Matrix ι ι F) *ᵥ v) = Q v :=
-  isometry_of_mem_isoClosure (Subgroup.commutator_le_self (isoClosure Q) hA) v
-
 omit [DecidableEq ι'] in
 theorem IsCoordSplit.isometry_iff {Q : (ι → F) → F} {Q' : (ι' → F) → F}
     (hs : IsCoordSplit Q Q' e) (he : Function.Injective e) (g : Matrix ι' ι' F) :
@@ -228,7 +225,7 @@ theorem IsCoordSplit.statedOmega_inf_suppGL_le_map {Q : (ι → F) → F} {Q' : 
   obtain ⟨hxO, hxS⟩ := mem_inf.1 hx
   obtain ⟨y, rfl⟩ := exists_coordEmbedGL_eq_of_mem_suppGL he hxS
   exact ⟨y, Subgroup.subset_closure ((hs.isometry_iff he _).1
-    (isometry_of_mem_statedOmega hxO)), rfl⟩
+    (LieType.Steinberg.preserves_of_mem_statedOmega hxO)), rfl⟩
 
 theorem IsCoordSplit.perfectCore_statedOmega_inf_suppGL [Finite F] {Q : (ι → F) → F}
     {Q' : (ι' → F) → F} (hs : IsCoordSplit Q Q' e) (he : Function.Injective e)

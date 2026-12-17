@@ -11,10 +11,6 @@ namespace CFSG.Quasithin.Background.Harris.R1
 open CFSG.Quasithin CFSG.Quasithin.Background.Harris.R1.L28Q4 CFSG.Quasithin.Background.Harris.R1.L28Gens
 open D4Vert
 
-theorem gf8_sub_eq_add (x y : GF8) : x - y = x + y := by
-  rw [sub_eq_add_neg]
-  rfl
-
 @[expose] def toQ (g : Matrix.SpecialLinearGroup (Fin 2) GF8) : Q4 :=
   ⟨g.1 0 0, g.1 0 1, g.1 1 0, g.1 1 1⟩
 

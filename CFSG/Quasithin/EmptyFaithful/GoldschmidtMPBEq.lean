@@ -44,7 +44,7 @@ theorem eq_of_image_top {X R P K L : Subgroup G} (S : L246C127.Setting X R P K)
   have hQ : ∀ q ∈ α.ker, (q : G) ∈ Subgroup.normalizer (K : Set G) := fun q hq => by
     rw [hker] at hq
     exact S.Q_le_normalizer (A4.pCoreOf_le_of_subnormal 2 (C1GN.isSubnormal_of_isBlock2 hL)
-      ((L246.mem_blockQ_iff q).2 hq))
+      ((Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff q).2 hq))
   have hdecomp : ∀ y : ↥L, ∃ k : ↥L, k ∈ K.subgroupOf L ∧ k⁻¹ * y ∈ α.ker := fun y => by
     have hmem : α y ∈ (K.subgroupOf L).map α := by rw [hK]; trivial
     obtain ⟨k, hk, hky⟩ := Subgroup.mem_map.1 hmem

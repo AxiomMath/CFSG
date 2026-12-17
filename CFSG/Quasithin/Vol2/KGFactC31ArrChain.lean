@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -66,10 +67,6 @@ variable {n k : ℕ}
 
 @[expose] def arrBase (base : Vector (Fin n) k) : Array ℕ := base.toArray.map Fin.val
 
-theorem map_getElem! {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (A : Array α) {j : ℕ}
-    (hj : j < A.size) : (A.map f)[j]! = f A[j]! := by
-  rw [getElem!_pos _ j (by simpa using hj), getElem!_pos A j hj, Array.getElem_map]
-
 theorem arrO_get {S : Array (Array ℕ)} {m j : ℕ} (hm : m ≤ S.size) (hj : j < m) :
     (arrO S m)[j]! = S[j]! := by
   rw [arrO, getElem!_pos _ j (by simp; omega), Array.getElem_extract,
@@ -88,7 +85,7 @@ theorem arrChainArrays (hn : 1 ≤ n) {S : Array (Array ℕ)} {m : ℕ} (hm : m 
     have hi' : i < m := hi
     have hj : i < S.size := by omega
     have h := hF.strong_inv i hj
-    rw [rawInvs, map_getElem! _ _ hj] at h
+    rw [rawInvs, getElem!_map_of_lt _ _ hj] at h
     have e : (arrChain hn S m hm base hb W).original.get ⟨i, hi⟩ = permOfArr n S[i]! := by
       change (Vector.ofFn fun i : Fin m => permOfArr n S[i.val]!).get ⟨i, hi'⟩ = _
       simp only [Vector.get, Vector.ofFn, Array.getElem_ofFn]
@@ -99,7 +96,7 @@ theorem arrChainArrays (hn : 1 ≤ n) {S : Array (Array ℕ)} {m : ℕ} (hm : m 
     obtain ⟨j, hj⟩ := j
     have hj' : j < S.size := hj
     have h := hF.strong_inv j hj'
-    rw [rawInvs, map_getElem! _ _ hj'] at h
+    rw [rawInvs, getElem!_map_of_lt _ _ hj'] at h
     have e : (arrChain hn S m hm base hb W).strong.get ⟨j, hj⟩ = permOfArr n S[j]! := by
       change (Vector.ofFn fun j : Fin S.size => permOfArr n S[j.val]!).get ⟨j, hj'⟩ = _
       simp only [Vector.get, Vector.ofFn, Array.getElem_ofFn]
@@ -145,47 +142,6 @@ theorem arrChain_originalSubgroup (hn : 1 ≤ n) (S : Array (Array ℕ)) (m : �
   congr 1
   ext g
   simp
-
-theorem invCand_eq_foldl' (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-theorem rep_invCand_of_rep {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl']
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
 
 end CFSG.Quasithin.KGC31
 

@@ -4,24 +4,17 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 import CFSG.RankThree.OddKernel.SectionRep
 import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
+import CFSG.Mathlib.Data.Multiset.Fintype
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
 namespace CFSG.GGQ2Prime
 
 open Module CFSG.RankThree.OddKernel
-
-private theorem even_of_two_pow_modEq_one {d : ℕ} (h : 2 ^ d ≡ 1 [MOD 3]) : Even d := by
-  rcases Nat.even_or_odd d with he | ⟨j, rfl⟩
-  · exact he
-  · exfalso
-    have h4 : 4 ^ j ≡ 1 [MOD 3] := by
-      simpa using Nat.ModEq.pow j (show 4 ≡ 1 [MOD 3] by decide)
-    have h2 : 2 ^ (2 * j + 1) ≡ 2 [MOD 3] := by
-      calc 2 ^ (2 * j + 1) = 4 ^ j * 2 := by rw [pow_succ, pow_mul]; norm_num
-        _ ≡ 1 * 2 [MOD 3] := h4.mul_right 2
-        _ = 2 := one_mul 2
-    exact absurd (h2.symm.trans h) (by decide)
 
 private theorem exists_ne_zero_fixed_of_card_two {F M : Type*} [Field F] [Finite F] [AddCommGroup M]
     [Module F M] [FiniteDimensional F M] [Nontrivial M] (hF : Nat.card F = 2) {Q : Type*} [Group Q]
@@ -69,55 +62,6 @@ private theorem even_finrank_of_fpf {F V : Type*} [Field F] [Finite F] [AddCommG
   have hfp : Nat.card (MulAction.fixedPoints A S) = 1 := Nat.card_unique
   rw [hfp, Module.natCard_eq_pow_finrank (K := F), hF] at hmod
   exact even_of_two_pow_modEq_one hmod
-
-private theorem card_linearEquiv_of_card_two {F M : Type*} [Field F] [Finite F] [AddCommGroup M]
-    [Module F M] [FiniteDimensional F M] (hF : Nat.card F = 2) :
-    Nat.card (M ≃ₗ[F] M) = ∏ i : Fin (finrank F M), (2 ^ finrank F M - 2 ^ (i : ℕ)) := by
-  classical
-  let : Fintype F := Fintype.ofFinite F
-  let b : Module.Basis (Fin (finrank F M)) F M := Module.finBasisOfFinrankEq F M rfl
-  let e : GL (Fin (finrank F M)) F ≃* (M ≃ₗ[F] M) :=
-    (Matrix.GeneralLinearGroup.toLin' b).trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv F M)
-  rw [← Nat.card_congr e.toEquiv, Matrix.card_GL_field, ← Nat.card_eq_fintype_card, hF]
-
-private theorem not_dvd_card_GL_two {n : ℕ} (hn : n ≤ 6) :
-    ¬ 3 ^ 5 ∣ ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
-  interval_cases n <;> simp [Fin.prod_univ_succ]
-
-private theorem eq_one_of_chain {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    (hF : (2 : F) = 0)
-    {g : V ≃ₗ[F] V} (hg : g ^ 3 = 1) {U₁ U₂ : Submodule F V} (h₁ : ∀ v ∈ U₁, g v = v)
-    (h₂ : ∀ v ∈ U₂, g v - v ∈ U₁) (h₃ : ∀ v, g v - v ∈ U₂) : g = 1 := by
-  have h2 : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul F x, hF, zero_smul]
-  have hneg : ∀ x : V, -x = x := fun x => by rw [neg_eq_iff_add_eq_zero, h2]
-  have hg3 : ∀ v, g (g (g v)) = v := fun v => by
-    have h := LinearEquiv.congr_fun hg v
-    simpa [pow_succ, mul_apply_eq_comp] using h
-  have hfix2 : ∀ a, g (g a) = a → g a = a := fun a ha => by
-    have := hg3 a
-    rw [ha] at this
-    exact this
-  have hstep : ∀ a, g (g a - a) = g a - a → g a = a := fun a ha => by
-    apply hfix2
-    rw [map_sub] at ha
-    have : g (g a) = g a + (g a - a) := by rw [← ha]; abel
-    rw [this, ← add_sub_assoc, h2, zero_sub, hneg]
-  refine LinearEquiv.ext fun v => ?_
-  have ha := h₃ v
-  have hb := h₂ _ ha
-  have hc := h₁ _ hb
-  exact hstep v (hstep _ hc)
-
-private theorem add_add_eq_zero_of_fpf {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    {z : V ≃ₗ[F] V} (hz : z ^ 3 = 1) (hfix : ∀ v, z v = v → v = 0) (v : V) :
-    z (z v) + z v + v = 0 := by
-  have hz3 : z (z (z v)) = v := by
-    have h := LinearEquiv.congr_fun hz v
-    simpa [pow_succ, mul_apply_eq_comp] using h
-  apply hfix
-  rw [map_add, map_add, hz3]
-  abel
 
 private theorem sub_mem_of_simple_section {F V : Type*} [Field F] [Finite F] [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] (hF : Nat.card F = 2) {Y : Type*} [Group Y] [Finite Y]
@@ -221,7 +165,7 @@ private theorem sub_mem_of_simple_section {F V : Type*} [Field F] [Finite F] [Ad
       rcases hp.eq_one_or_self_of_dvd 3 (by norm_num) with h3 | h3 <;> norm_num at h3
   have hcenter : ∀ a : Y, (∀ b : Y, a * b = b * a) → a = 1 := fun a ha => by
     have ha' : a ∈ Subgroup.center Y := Subgroup.mem_center_iff.2 fun b => (ha b).symm
-    rwa [CFSG.EvenSporadicStandard.HypOne.center_eq_bot_of_isSimpleGroup hYp,
+    rwa [ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hYp,
       Subgroup.mem_bot] at ha'
   have hΨ : Function.Injective Ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -278,7 +222,7 @@ theorem eq_bot_of_commute_simple_finrank_ten {F V : Type*} [Field F] [Finite F] 
     norm_num at hy₃
   have hchain : ∀ U₁ U₂ : Submodule F V, (∀ v ∈ U₁, α y₃ v = v) →
       (∀ v ∈ U₂, α y₃ v - v ∈ U₁) → (∀ v, α y₃ v - v ∈ U₂) → False :=
-    fun U₁ U₂ h₁ h₂ h₃ => hg1 (eq_one_of_chain h2F hg3 h₁ h₂ h₃)
+    fun U₁ U₂ h₁ h₂ h₃ => hg1 (eq_one_of_chain4 h2F hg3 h₁ h₂ h₃)
   have hsec : ∀ {U U' : Submodule F V}, (∀ y, ∀ v ∈ U, α y v ∈ U) →
       (∀ y, ∀ v ∈ U', α y v ∈ U') → (∀ v ∈ U, z v ∈ U) → (∀ v ∈ U', z v ∈ U') → U ≤ U' →
       finrank F U' ≤ finrank F U + 6 → ∀ y, ∀ v ∈ U', α y v - v ∈ U :=
@@ -418,7 +362,7 @@ theorem eq_bot_of_commute_simple_finrank_ten {F V : Type*} [Field F] [Finite F] 
           · rintro _ ⟨⟨y, v⟩, rfl⟩
             dsimp only
             rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply,
-              sub_eq_zero, LinearEquiv.coe_coe]
+              sub_eq_zero, LinearEquiv.coe_toLinearMap]
             have hc : α y (p v - v) = p v - v := hGC y _ (hD p hp v)
             rw [map_sub] at hc
             rw [map_sub, hpα p hp, sub_eq_sub_iff_sub_eq_sub]

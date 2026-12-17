@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOD4GLCocycle
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.Transfer
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusLevi
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverTorus
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

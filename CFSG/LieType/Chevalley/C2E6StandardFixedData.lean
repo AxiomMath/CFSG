@@ -114,3 +114,18 @@ theorem betaStar_apply (A : Module.End K (RootModule Tag.E6 K)) :
     betaStar A = entrywise barHom A := rfl
 
 end CFSG.LieType.Chevalley.C2E6Std
+
+end
+
+namespace CFSG.EvenSmallLie.TwoE6
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.C2E6Overlap
+
+public theorem mem_orbitField_of_card_two {a : Fin TwistTag.E6.foldedTag.rank}
+    (ha : (TwistTag.E6.orbit a).card = 2) (c : K) : c ∈ orbitField TwistTag.E6 K barHom a := by
+  rw [mem_orbitField, ha, pow_two, RingHom.coe_mul, Function.comp_apply]
+  exact bar_bar c
+
+end CFSG.EvenSmallLie.TwoE6

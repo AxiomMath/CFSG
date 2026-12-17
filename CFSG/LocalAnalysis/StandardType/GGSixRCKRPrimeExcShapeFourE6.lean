@@ -15,16 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.Open (StatedLieTag IsElemAbelian)
 
-theorem rck_iform_eq_sum {τ : Tag}
-    (γ α : Fin τ.rank → ℤ) : iform γ α = ∑ j, α j * iform γ (Pi.single j 1) := by
-  conv_lhs => rw [← Finset.univ_sum_single α]
-  rw [iform_finset_sum_right]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have h : (Pi.single j (α j) : Fin τ.rank → ℤ) = α j • (Pi.single j 1 : Fin τ.rank → ℤ) := by
-    rw [← Pi.single_smul]
-    simp
-  rw [h, iform_comm, iform_smul_left, iform_comm]
-
 @[expose] def rckE6PermLists : List (List ℤ) :=
   [[0, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 0, -1], [2, 3, 4, 6, 5, 4, 3, 2],
     [-2, -3, -4, -6, -5, -4, -3, -2], [2, 3, 4, 6, 5, 4, 3, 1], [-2, -3, -4, -6, -5, -4, -3, -1]]
@@ -63,7 +53,7 @@ theorem rckE6Perp_eq :
   · rintro ⟨l, hl, rfl⟩
     refine ⟨isRoot_iff_mem_artifactRoots.2 (rckE6Perp_root l hl), fun α hα => ?_⟩
     obtain ⟨-, hsupp⟩ := hα
-    rw [rck_iform_eq_sum]
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
     refine Finset.sum_eq_zero fun j _ => ?_
     by_cases hj : j.val ≤ 5
     · rw [rckE6Perp_orth l hl j hj, mul_zero]

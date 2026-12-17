@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Recognition.L34CIT.Parabolics
 public import CFSG.Quasithin.Recognition.L34CIT.SteinerIdent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -154,7 +158,7 @@ private theorem commutator_normalizer_L (C : Config A) [Finite A] :
   intro x hx
   have hqtop : (_root_.commutator ↥C.K₁).map C.quotL = ⊤ := by
     rw [map_commutator_eq, MonoidHom.range_eq_top_of_surjective C.quotL C.quotL_surjective]
-    exact CFSG.GroupTheory.AlternatingFive.commutator_eq_top
+    exact commutator_alt_five
   have hx' : C.quotL ⟨x, hx⟩ ∈ (⊤ : Subgroup (alternatingGroup (Fin 5))) := trivial
   rw [← hqtop] at hx'
   obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx'
@@ -209,19 +213,6 @@ private theorem exists_involution_of_even_card {G : Type} [Group G] [Finite G]
   · intro h1
     rw [h1] at hx
     simp at hx
-
-private theorem eq_one_of_mem_odd_card_of_sq {G : Type} [Group G] {F : Subgroup G}
-    (hFodd : Odd (Nat.card ↥F)) {x : G} (hxF : x ∈ F) (hx2 : x * x = 1) : x = 1 := by
-  have hdvdF : orderOf x ∣ Nat.card ↥F := by
-    have h := Subgroup.card_mul_index (Subgroup.zpowers (⟨x, hxF⟩ : F))
-    rw [Nat.card_zpowers, Subgroup.orderOf_mk] at h
-    rw [← h]
-    exact dvd_mul_right _ _
-  have hdvd2 : orderOf x ∣ 2 := by
-    rw [orderOf_dvd_iff_pow_eq_one]
-    simpa [pow_two] using hx2
-  have hcop : Nat.Coprime (Nat.card ↥F) 2 := Nat.coprime_two_right.mpr hFodd
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hdvdF hdvd2)
 
 private theorem eq_one_of_odd_orderOf_dvd_pow_two {G : Type} [Group G] {x : G} {n : ℕ}
     (hodd : Odd (orderOf x)) (hdvd : orderOf x ∣ 2 ^ n) : x = 1 := by
@@ -291,7 +282,7 @@ theorem eq_one_of_forall_smul_eq (C : Config A) [Finite A] (hA : Nat.card A = 20
         rw [C.card_normalizer_L, hA] at hc
         norm_num at hc
       have hnotle : ¬ (⊤ : Subgroup A) ≤ C.K₁ := by rwa [top_le_iff]
-      obtain ⟨a, -, ha⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+      obtain ⟨a, -, ha⟩ := not_le_iff_exists_mem_notMem.mp hnotle
       exact ⟨a, ha⟩
     obtain ⟨a, ha⟩ := haK
     have hPle : ((a • C.T : Sylow 2 A) : Subgroup A) ≤ C.K₁ :=
@@ -348,14 +339,14 @@ theorem eq_one_of_forall_smul_eq (C : Config A) [Finite A] (hA : Nat.card A = 20
       have hx2 : ⁅f, l⁆ * ⁅f, l⁆ = 1 := by
         have := C.isElemAbelian_L.2 ⁅f, l⁆ hmemL
         simpa [pow_two] using this
-      simpa using eq_one_of_mem_odd_card_of_sq hFodd hmemF hx2
+      simpa using eq_one_of_mul_self_of_odd hFodd hmemF hx2
     have hFcent : F ≤ Subgroup.centralizer (C.L : Set A) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp hFL
     have hFL2 : F ≤ C.L := hFcent.trans C.centralizer_L_le
     have hFbot : F = ⊥ := by
       rw [eq_bot_iff_forall]
       intro x hx
-      exact eq_one_of_mem_odd_card_of_sq hFodd hx (by
+      exact eq_one_of_mul_self_of_odd hFodd hx (by
         have := C.isElemAbelian_L.2 x (hFL2 hx)
         simpa [pow_two] using this)
     rw [hFbot, Subgroup.mem_bot] at hgF

@@ -24,23 +24,6 @@ theorem zornMul_zornUnit_right (y : quasithinZorn K) : quasithinZornMul y zornUn
   simp [quasithinZornMul, zornUnit, quasithinCross]
   refine ⟨?_, ?_⟩ <;> funext i <;> fin_cases i <;> simp
 
-theorem cross_self (u : Fin 3 → K) : quasithinCross u u = 0 := by
-  funext i
-  fin_cases i <;> simp [quasithinCross] <;> ring
-
-theorem zornMul_self_eq (x : quasithinZorn K) :
-    quasithinZornMul x x = (x.1 * x.1 + ∑ i, x.2.1 i * x.2.2.1 i, (x.1 + x.2.2.2) • x.2.1,
-      (x.1 + x.2.2.2) • x.2.2.1, x.2.2.2 * x.2.2.2 + ∑ i, x.2.2.1 i * x.2.1 i) := by
-  obtain ⟨r, u, v, s⟩ := x
-  simp only [quasithinZornMul, cross_self]
-  refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl))
-  · funext i
-    simp only [Pi.smul_apply, Pi.zero_apply, smul_eq_mul]
-    ring
-  · funext i
-    simp only [Pi.smul_apply, Pi.zero_apply, smul_eq_mul]
-    ring
-
 @[expose] def IsAlgAut (g : quasithinZorn K ≃ₗ[K] quasithinZorn K) : Prop :=
   ∀ x y, g (quasithinZornMul x y) = quasithinZornMul (g x) (g y)
 
@@ -64,7 +47,7 @@ theorem IsAlgAut.trace_zero [CharP K 2] {g : quasithinZorn K ≃ₗ[K] quasithin
     rw [this, CharTwo.neg_eq]
   set N : K := x.1 * x.1 + ∑ i, x.2.1 i * x.2.2.1 i with hN
   have hxx : quasithinZornMul x x = ((N, 0, 0, N) : quasithinZorn K) := by
-    rw [zornMul_self_eq]
+    rw [zornMul_self]
     have h0 : x.1 + x.2.2.2 = 0 := hx
     refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ ?_))
     · simp [h0]
@@ -75,7 +58,7 @@ theorem IsAlgAut.trace_zero [CharP K 2] {g : quasithinZorn K ≃ₗ[K] quasithin
   have hyy := hg x x
   rw [hxx, hg.map_smul_unit] at hyy
   set y := g x with hy
-  have hyy' := zornMul_self_eq y
+  have hyy' := zornMul_self y
   rw [← hyy] at hyy'
   have h1 := congrArg Prod.fst hyy'
   have h4 := congrArg (fun z => z.2.2.2) hyy'

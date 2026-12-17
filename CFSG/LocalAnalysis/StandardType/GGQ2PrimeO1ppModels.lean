@@ -13,6 +13,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.Census.Witness46
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,7 +32,7 @@ theorem inner_of_U52 {G : Type} [Group G] {X : Subgroup G} (hX : LieModel X .PSU
     have : b * (b * (b * (t : G) * b⁻¹) * b⁻¹) * b⁻¹ = (b * b * b) * t * (b * b * b)⁻¹ := by
       group
     rw [this, show b * b * b = b ^ 3 by rw [pow_succ, pow_succ, pow_one], hb3]; group
-  obtain ⟨r, hr⟩ := outThree_of_equiv e (u52OrderThreeAutInner K hF hfin hK) _ h3
+  obtain ⟨r, hr⟩ := out_of_equiv e (u52OrderThreeAutInner K hF hfin hK) _ h3
   refine ⟨r, r.2, fun y hy => ?_⟩
   have := congrArg Subtype.val (DFunLike.congr_fun hr ⟨y, hy⟩)
   simpa [conjAut, MulAut.conj_apply] using this

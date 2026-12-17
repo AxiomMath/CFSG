@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.ParabolicOvergroup
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairStrong3Irr
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -63,7 +64,7 @@ theorem noSwap_of_oneNode {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
     have h2 : orderOf x ∣ Nat.card (Subgroup.center ↥Lb) := Subgroup.orderOf_dvd_natCard _ hxc
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left k hZ3) h3 h2)
   have hcardE : Nat.card (E'.map ρ) = 9 := by
-    rw [card_map_eq_of_inj_on ρ hinj, hE', ← hE9]
+    rw [card_map_of_ker ρ hinj, hE', ← hE9]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv
   have hEJ : E'.map ρ ≤ P'.map ρ :=
     Subgroup.map_mono fun x hx => Subgroup.mem_subgroupOf.mpr (hEP (Subgroup.mem_subgroupOf.mp hx))
@@ -84,7 +85,7 @@ theorem noSwap_of_oneNode {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
     have hT' : IsSylowTwoOf ((pCoreOf 2 P).subgroupOf Lb) ⊤ := by
       have := L246C127.isSylowTwoOf_top_map_subgroupOf (MulEquiv.refl ↥Lb) hsyl
       simpa using this
-    obtain ⟨S2, hS2⟩ := exists_sylow_of_isSylowTwoOf_top hT'
+    obtain ⟨S2, hS2⟩ := Quasithin.wj_sylow_of_top hT'
     have hPN : P' ≤ Subgroup.normalizer ((S2 : Subgroup ↥Lb) : Set ↥Lb) := by
       intro x hx
       rw [hS2, Subgroup.mem_normalizer_iff]
@@ -100,7 +101,7 @@ theorem noSwap_of_oneNode {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
     rw [hcardE] at hdvd
     omega
   · obtain ⟨T0, hT0, hNJ, hJne, hJperf⟩ := exists_overgroup_quotient_map _ _ hpar hsyl hsolv
-    obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowTwoOf_top hT0
+    obtain ⟨T', hT'⟩ := Quasithin.wj_sylow_of_top hT0
     rw [← hT'] at hNJ hJne
     have hcan := hline T' _ hNJ hJne hJperf (E'.map ρ) hEJ hcardE
     obtain ⟨W, hWE, hW3, hWN⟩ := exists_line_of_threePrimeSub hPL hEP hZ3 hE3 hNLb hNE hNP hcan

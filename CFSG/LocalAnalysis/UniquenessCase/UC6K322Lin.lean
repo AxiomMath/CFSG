@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.CliffordPrime
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 public section
 
@@ -20,12 +22,12 @@ theorem eq_zero_or_injective_of_commute {H : Subgroup (GL (Fin n) F)}
     (hM : ∀ x ∈ H, (x : Matrix (Fin n) (Fin n) F) * M = M * x) :
     M = 0 ∨ ∀ w : Fin n → F, M *ᵥ w = 0 → w = 0 := by
   rcases hirr (LinearMap.ker (Matrix.toLin' M)) (fun g w hw => by
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hw ⊢
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
       exact mulVec_eq_zero_of_commute hM g.2 hw) with h | h
   · right
     intro w hw
     have : w ∈ LinearMap.ker (Matrix.toLin' M) := by
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hw
     rw [h] at this
     exact (Submodule.mem_bot F).1 this
@@ -40,17 +42,17 @@ theorem mulVec_inv_mem_of_isInvariant {h : GL (Fin n) F} {W : Submodule F (Fin n
     (hW : ∀ w ∈ W, (h : Matrix (Fin n) (Fin n) F) *ᵥ w ∈ W) {w : Fin n → F} (hw : w ∈ W) :
     ((h⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *ᵥ w ∈ W := by
   let f : W →ₗ[F] W := (Matrix.toLin' (h : Matrix (Fin n) (Fin n) F)).restrict
-    (fun v hv => by rw [Matrix.toLin'_apply]; exact hW v hv)
+    (fun v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hW v hv)
   have hf : Function.Injective f := by
     intro a b hab
     have h1 := congrArg Subtype.val hab
-    simp only [f, _root_.LinearMap.coe_restrict_apply, Matrix.toLin'_apply] at h1
+    simp only [f, _root_.LinearMap.coe_restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
     apply Subtype.ext
     have h2 := congrArg (fun v => ((h⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *ᵥ v) h1
     simpa [Matrix.mulVec_mulVec] using h2
   obtain ⟨w', hw'⟩ := (LinearMap.injective_iff_surjective.1 hf) ⟨w, hw⟩
   have h1 := congrArg Subtype.val hw'
-  simp only [f, _root_.LinearMap.coe_restrict_apply, Matrix.toLin'_apply] at h1
+  simp only [f, _root_.LinearMap.coe_restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
   rw [← h1, Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
     Matrix.one_mulVec]
   exact w'.2
@@ -82,13 +84,13 @@ theorem eq_zero_or_injective_of_commute_gen {h : GL (Fin n) F}
     M = 0 ∨ ∀ w : Fin n → F, M *ᵥ w = 0 → w = 0 := by
   rcases eq_bot_or_eq_top_of_isInvariant hirr (W := LinearMap.ker (Matrix.toLin' M))
       (fun w hw => by
-        rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hw ⊢
+        rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
         rw [Matrix.mulVec_mulVec, ← hM, ← Matrix.mulVec_mulVec, hw, Matrix.mulVec_zero])
     with h | h
   · right
     intro w hw
     have : w ∈ LinearMap.ker (Matrix.toLin' M) := by
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hw
     rw [h] at this
     exact (Submodule.mem_bot F).1 this
@@ -98,15 +100,6 @@ theorem eq_zero_or_injective_of_commute_gen {h : GL (Fin n) F}
     have : w ∈ LinearMap.ker (Matrix.toLin' M) := h ▸ Submodule.mem_top
     rw [LinearMap.mem_ker] at this
     rw [this, map_zero, LinearMap.zero_apply]
-
-theorem charpoly_eq_three (M : Matrix (Fin 3) (Fin 3) F) :
-    M.charpoly = X ^ 3 + C (M.charpoly.coeff 2) * X ^ 2 + C (M.charpoly.coeff 1) * X +
-      C (M.charpoly.coeff 0) := by
-  have h := (Matrix.charpoly_monic M).as_sum
-  rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin] at h
-  conv_lhs => rw [h]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero, pow_one, mul_one, zero_add]
-  ring
 
 theorem false_of_cyclic_involution {h t : GL (Fin 3) F}
     (hirr : IsIrreducibleMatrixRep (Subgroup.zpowers h).subtype) (ht2 : t * t = 1) {m : ℕ}
@@ -135,7 +128,7 @@ theorem false_of_cyclic_involution {h t : GL (Fin 3) F}
   have hcommHm : H * H ^ m = H ^ m * H := (Commute.self_pow H m).eq
   set K : Submodule F (Fin 3 → F) := LinearMap.ker (Matrix.toLin' (T - 1)) with hKdef
   have hmemK : ∀ z, z ∈ K ↔ T *ᵥ z = z := fun z => by
-    rw [hKdef, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+    rw [hKdef, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
       sub_eq_zero]
   have hKinv : ∀ M : Matrix (Fin 3) (Fin 3) F, T * M = M * T → ∀ z ∈ K, M *ᵥ z ∈ K := by
     intro M hM z hz
@@ -191,7 +184,7 @@ theorem false_of_cyclic_involution {h t : GL (Fin 3) F}
       exact hc h0.symm
     · apply Matrix.toLin'.injective
       refine LinearMap.ext fun w => ?_
-      rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_zero, LinearMap.zero_apply]
       apply hi
       rw [map_sub, aeval_X, hHm, Matrix.mulVec_mulVec, ← h2, Matrix.zero_mulVec]
   set Rp : F[X] := -C c₂ - X - X ^ m with hRp
@@ -258,13 +251,13 @@ theorem mulVec_mem_translate_iff {g : GL (Fin n) F} {W : Submodule F (Fin n → 
   constructor
   · intro h
     obtain ⟨w, hw, hwv⟩ := Submodule.mem_map.1 h
-    rw [Matrix.toLin'_apply] at hwv
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hwv
     have : w = v := by
       have h2 := congrArg (fun u => ((g⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *ᵥ u) hwv
       simpa [Matrix.mulVec_mulVec] using h2
     exact this ▸ hw
   · intro hv
-    exact Submodule.mem_map.2 ⟨v, hv, by rw [Matrix.toLin'_apply]⟩
+    exact Submodule.mem_map.2 ⟨v, hv, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
 
 theorem injective_of_isInternal {ι : Type*} [DecidableEq ι] {L : ι → Submodule F (Fin n → F)}
     (hL : DirectSum.IsInternal L) (hL1 : ∀ i, Module.finrank F (L i) = 1) :
@@ -276,9 +269,6 @@ theorem injective_of_isInternal {ι : Type*} [DecidableEq ι] {L : ι → Submod
   have := hL1 j
   rw [hd, finrank_bot] at this
   exact zero_ne_one this
-
-theorem iterate_two_of_iterate_four : ∀ σ : Fin 3 → Fin 3, Function.Injective σ →
-    (∀ i, σ (σ (σ (σ i))) = i) → ∀ i, σ (σ i) = i := by decide
 
 theorem eq_line_of_monomial {G : Subgroup (GL (Fin 3) F)} (h2 : (2 : F) ≠ 0)
     {L : Fin 3 → Submodule F (Fin 3 → F)} (hL : DirectSum.IsInternal L)

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G26
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G14
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G25
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -49,12 +51,12 @@ theorem Conf.false_of_case5_L4 (c : Conf T L I t w J)
   have hwt : t * w * t⁻¹ ∈ fsuUL T L I := by
     have h1 := c.claim.1
     rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L c.ht),
-      SecA.mem_conjugate_iff] at h1
+      ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
     exact h1
   rcases dichotomy_case5 h37 h38 h322 h1011 hyp h5 hwt with ⟨l, hl, hl3, hlc⟩ | ⟨g₀, hg₀, hT1⟩
   ·
     have hyLt : t⁻¹ * l * t ∈ CFSG.conjugate L t := by
-      rw [SecA.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hl
     have hy3 : orderOf (t⁻¹ * l * t) = 3 := by
       have := orderOf_injective (MulAut.conj t⁻¹).toMonoidHom (MulAut.conj t⁻¹).injective l

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenSp4LocalLevi
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentationOdd
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
 
 public section
 
@@ -16,11 +19,6 @@ section Matrix
 
 variable {K : Type} [Field K]
 
-theorem ac_trace_siegel (S : Matrix (Fin 2) (Fin 2) K) :
-    (fromBlocks 1 S 0 1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K).trace = 4 := by
-  simp [Matrix.trace, Fintype.sum_sum_type]
-  norm_num
-
 theorem ac_comm_of_scalar (M N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) (hMN : M * N = 1)
     (hNM : N * M = 1) (h4 : (4 : K) ≠ 0) (S : Matrix (Fin 2) (Fin 2) K) (t : K)
     (h : M * fromBlocks 1 S 0 1 = t • (fromBlocks 1 S 0 1 * M)) :
@@ -30,7 +28,7 @@ theorem ac_comm_of_scalar (M N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) (
     rw [h, Matrix.smul_mul, Matrix.mul_assoc, hMN, Matrix.mul_one]
   have h2 : (M * X * N).trace = X.trace := by
     rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hNM, Matrix.one_mul]
-  rw [h1, Matrix.trace_smul, hX, ac_trace_siegel, smul_eq_mul] at h2
+  rw [h1, Matrix.trace_smul, hX, trace_siegel, smul_eq_mul] at h2
   have ht : t = 1 := mul_right_cancel₀ h4 (by rw [h2, one_mul])
   rw [ht, one_smul] at h
   exact h
@@ -111,10 +109,6 @@ section Group
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem ac_coe_scalar {ι : Type} [Fintype ι] [DecidableEq ι] (c : Kˣ) :
-    ((GeneralLinearGroup.scalar ι c : GL ι K) : Matrix ι ι K) = (c : K) • (1 : Matrix ι ι K) := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 theorem ac_conj_fix (A : gsp r K) (g : StatedSp r K)
     (hg : conjAut r K A (proj r K g) = proj r K g) :
     ∃ t : K, ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *
@@ -140,7 +134,7 @@ theorem ac_conj_fix (A : gsp r K) (g : StatedSp r K)
       _ = _ := by rw [h3]
   have h5 := congr_arg (fun x : GL (Fin r ⊕ Fin r) K =>
     (x : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)) h4
-  simp only [Units.val_mul, ac_coe_scalar, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]
+  simp only [Units.val_mul, scalar_val, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]
     at h5
   exact h5
 
@@ -156,7 +150,7 @@ theorem ac_conjAut_eq (A : gsp 2 K) {l : K} (hl : l ≠ 0) (a b c : K)
   have hAz : (A : GL (Fin 2 ⊕ Fin 2) K) =
       ((xEl a b c : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) * z := by
     refine Units.ext ?_
-    rw [Units.val_mul, coe_xEl, hA, hz, ac_coe_scalar, Units.val_mk0, Matrix.mul_smul,
+    rw [Units.val_mul, coe_xEl, hA, hz, scalar_val, Units.val_mk0, Matrix.mul_smul,
       Matrix.mul_one]
   ext y
   obtain ⟨g, rfl⟩ := proj_surjective (r := 2) (K := K) y
@@ -180,7 +174,7 @@ theorem autCent_xS (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (α : MulAut (PSp4 p
   have h4 : (4 : ZMod p) ≠ 0 := by
     have : (4 : ZMod p) = 2 * 2 := by norm_num
     rw [this]
-    exact mul_ne_zero (two_ne_zero_zmod p hp2) (two_ne_zero_zmod p hp2)
+    exact mul_ne_zero (e7Lift_two_ne_zero p hp2) (e7Lift_two_ne_zero p hp2)
   obtain ⟨μ, hμ⟩ := mem_gsp.mp A.2
   have hX : ∀ a b c : ZMod p, ∃ t : ZMod p,
       ((A : GL (Fin 2 ⊕ Fin 2) (ZMod p)) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod p)) *

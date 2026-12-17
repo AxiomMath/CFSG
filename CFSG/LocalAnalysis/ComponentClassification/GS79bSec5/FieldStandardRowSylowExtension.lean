@@ -7,6 +7,7 @@ import CFSG.CGT.Timmesfeld75.StronglyClosedSimple
 public import CFSG.CGT.Timmesfeld75.GoldschmidtMilestone
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -289,7 +290,7 @@ theorem exists_proper_sylow_extension_of_standard_row
       CFSG.SeitzReduction.RankOne.GMS43.exists_sylow_stronglyClosed_of_commutator_bound
         hE₀S₀ hE₀el hS₀syl hH
     have hnonab₀ : ∃ a b : G₀, a * b ≠ b * a :=
-      CFSG.CGT.Timmesfeld75.exists_noncomm_of_mulEquiv' eG hnonab
+      exists_noncomm_of_mulEquiv' eG hnonab
     have ht0P : eG t ∈ (P₀ : Subgroup G₀) := by
       rw [hP₀coe]
       exact Subgroup.mem_map_of_mem eG.toMonoidHom htP

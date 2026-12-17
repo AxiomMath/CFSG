@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Open.PGLModelStated
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -78,10 +79,10 @@ theorem eq_one_of_commute_of_pow_seven {L : Type*} [Field L] [CharP L 3] [IsAlgC
     set W := LinearMap.ker (Matrix.toLin' Q) with hW
     have hinv : ∀ y ∈ W, Matrix.toLin' B y ∈ W := by
       intro y hy
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hy ⊢
-      rw [Matrix.toLin'_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hy ⊢
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
     have hmem : (B - 1) *ᵥ u ∈ W := by
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply, mulVec_mulVec, hQB, h7, sub_self, zero_mulVec]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hQB, h7, sub_self, zero_mulVec]
     have hne : W ≠ ⊥ := fun h => hu' (by rw [h] at hmem; exact (Submodule.mem_bot L).mp hmem)
     have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hne
     obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue ((Matrix.toLin' B).restrict hinv)
@@ -89,7 +90,7 @@ theorem eq_one_of_commute_of_pow_seven {L : Type*} [Field L] [CharP L 3] [IsAlgC
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hy
     have hBy : B *ᵥ (y : Fin 3 → L) = μ • (y : Fin 3 → L) := by
       have := congrArg Subtype.val hy.1
-      simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
+      simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hy0 : (y : Fin 3 → L) ≠ 0 := fun h => hy.2 (Subtype.ext h)
     refine ⟨μ, y, hy0, hBy, ?_⟩
     rintro rfl
@@ -105,7 +106,7 @@ theorem eq_one_of_commute_of_pow_seven {L : Type*} [Field L] [CharP L 3] [IsAlgC
         hpow, hpow, hpow, h1, one_mulVec, show (7 : L) = 1 + 1 + 1 + 1 + 1 + 1 + 1 by norm_num,
         add_smul, add_smul, add_smul, add_smul, add_smul, add_smul, one_smul]
     have hy' := y.2
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, hQy] at hy'
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hQy] at hy'
     have h7ne : (7 : L) ≠ 0 := by
       intro h
       have h' : ((7 : ℕ) : L) = 0 := by exact_mod_cast h
@@ -153,7 +154,7 @@ theorem eq_one_of_commute_of_pow_seven {L : Type*} [Field L] [CharP L 3] [IsAlgC
     · simpa [hvec_def] using hv₄
   have hli : LinearIndependent L vec :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlam vec fun i => by
-      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact ⟨hvec i, hvec0 i⟩
   have hcard : Fintype.card (Fin 3) = Module.finrank L (Fin 3 → L) := by simp
   set bs := basisOfLinearIndependentOfCardEqFinrank hli hcard with hbs_def
@@ -202,11 +203,11 @@ theorem eq_one_of_commute_of_pow_seven {L : Type*} [Field L] [CharP L 3] [IsAlgC
       rw [hc3, one_pow, sub_self] at h
       exact sub_eq_zero.mp ((pow_eq_zero_iff (by norm_num)).mp h)
     rw [hx', hc1, one_smul]
-  have hlin : Matrix.toLin' A = Matrix.toLin' (1 : Matrix (Fin 3) (Fin 3) L) := by
+  have hlin : A.mulVecLin = (1 : Matrix (Fin 3) (Fin 3) L).mulVecLin := by
     apply bs.ext
     intro i
-    rw [hbs, Matrix.toLin'_apply, Matrix.toLin'_apply, hAvec, one_mulVec]
-  exact Matrix.toLin'.injective hlin
+    rw [hbs, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hAvec, one_mulVec]
+  exact Matrix.mulVecLin_injective hlin
 
 theorem eq_one_of_commute_of_pow_seven' {F : Type*} [Field F] [Finite F] [CharP F 3]
     (hF : Nat.card F = 9) {A B : Matrix (Fin 3) (Fin 3) F} (h7 : B ^ 7 = 1) (hB1 : B ≠ 1)
@@ -232,9 +233,6 @@ theorem eq_one_of_commute_of_pow_seven' {F : Type*} [Field F] [Finite F] [CharP 
     rw [h, map_one]
   · rw [← map_mul, ← map_mul, hAB]
   · rw [← map_pow, hA3, map_one]
-
-private theorem card_galoisField_three_two : Nat.card (GaloisField 3 2) = 9 := by
-  rw [GaloisField.card 3 2 (by norm_num)]; norm_num
 
 private theorem not_seven_dvd_card_centralizer_of_card_nine {K : Type} [Field K] [Finite K]
     [CharP K 3] (hK : Nat.card K = 9) (x : CFSG.Assembly.RankThreeEven.projSL 3 K)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y53T1
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54Card
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6SProd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -108,8 +109,8 @@ theorem y6_card_NHA_inf_M {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s
   rw [hEq]
   have hHN : normIn L s.fr.A ≤ Subgroup.normalizer (Subgroup.zpowers s.t : Set G) :=
     y6_le_normalizer_zpowers_t s inf_le_left
-  have hcard := y6_card_sup_mul_inf (H := normIn L s.fr.A)
-    (N := Subgroup.zpowers s.t) hHN
+  have hcard := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := normIn L s.fr.A)
+    (K := Subgroup.zpowers s.t) hHN
   have hinf : normIn L s.fr.A ⊓ Subgroup.zpowers s.t = ⊥ :=
     y6_inf_zpowers_t_eq_bot s hH.h31 inf_le_left
   have hzp : Nat.card ↥(Subgroup.zpowers s.t) = 2 := by
@@ -123,7 +124,7 @@ theorem y6_card_R {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
   rw [y5_R_eq hH]
   have hHN : s.fr.S ≤ Subgroup.normalizer (Subgroup.zpowers s.t : Set G) :=
     y6_le_normalizer_zpowers_t s (s3_S_le_L s)
-  have hcard := y6_card_sup_mul_inf (H := s.fr.S) (N := Subgroup.zpowers s.t) hHN
+  have hcard := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := s.fr.S) (K := Subgroup.zpowers s.t) hHN
   have hinf : s.fr.S ⊓ Subgroup.zpowers s.t = ⊥ :=
     y6_inf_zpowers_t_eq_bot s hH.h31 (s3_S_le_L s)
   have hzp : Nat.card ↥(Subgroup.zpowers s.t) = 2 := by

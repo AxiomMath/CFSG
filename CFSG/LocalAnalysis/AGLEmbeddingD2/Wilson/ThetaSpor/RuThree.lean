@@ -6,10 +6,13 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.RuThreeBase
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.ConjSylow
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.Facts
 public import CFSG.Sporadic.Schreier.RuIso
-public import Certificates.Certificate12614
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.PreprimitiveSolvableBound
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.PreprimitiveSolvableSmall
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Tc.RuThreeFacts
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.RuThreeData
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -22,7 +25,7 @@ section Stage1
 
 theorem ruThree_parts :
     ruCentOK () = true ∧ ruSylowOK () = true ∧ ruActionOK () = true := by
-  have h := Certificates.certificate12614
+  have h := CertificateChecks.KernelTc.Ru.ruThree_ok
   simp only [ruThreeOK, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -149,7 +152,7 @@ theorem exists_conj_ruXp
     rw [e, card_ruSylowSub]
     norm_num
   have hfin : Finite ruP := Nat.finite_of_card_ne_zero (by rw [card_ruP]; norm_num)
-  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime_sylow 3 3 (ruSylowSub.subgroupOf ruP) hQ
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime 3 3 (ruSylowSub.subgroupOf ruP) hQ
     (by rw [card_ruP]; norm_num) hord
   rw [Subgroup.mem_subgroupOf] at hh
   have hq1 : h⁻¹ * b * h ≠ 1 := by

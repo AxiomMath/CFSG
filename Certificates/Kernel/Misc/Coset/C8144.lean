@@ -44,26 +44,26 @@ theorem w5 : CFSG.KBRoute.XON5.T1.words = (subsetOf _ [1]).map
 theorem card_coxeter_le :
     Finite (PG (subsetOf 8 [0, 1, 2, 3, 4, 5]).length C1) ∧
     Nat.card (PG (subsetOf 8 [0, 1, 2, 3, 4, 5]).length C1) ≤ 3753792 := by
-  have h6 := XON6.t1
+  have h6 := CFSG.KBRoute.XON6.t1
   unfold CFSG.KBRoute.XON6.T1.ok at h6
   obtain ⟨f6, c6⟩ := card_le_of_tableOk C6 r6 h6 (by decide) CFSG.KBRoute.XON6.top rfl
-  have h5 := XON5.t1
+  have h5 := CFSG.KBRoute.XON5.t1
   unfold CFSG.KBRoute.XON5.T1.ok at h5
   obtain ⟨i5, j5⟩ := genSub_index_le_of_tableOk C5 r5 h5 (by decide) CFSG.KBRoute.XON5.top _ w5
   obtain ⟨f5, c5⟩ := card_le_of_genSub_index C5 _ i5 j5
-  have h4 := XON4.t1
+  have h4 := CFSG.KBRoute.XON4.t1
   unfold CFSG.KBRoute.XON4.T1.ok at h4
   obtain ⟨i4, j4⟩ := genSub_index_le_of_tableOk C4 r4 h4 (by decide) CFSG.KBRoute.XON4.top _ w4
   obtain ⟨f4, c4⟩ := card_le_of_genSub_index C4 _ i4 j4
-  have h3 := XON3.t1
+  have h3 := CFSG.KBRoute.XON3.t1
   unfold CFSG.KBRoute.XON3.T1.ok at h3
   obtain ⟨i3, j3⟩ := genSub_index_le_of_tableOk C3 r3 h3 (by decide) CFSG.KBRoute.XON3.top _ w3
   obtain ⟨f3, c3⟩ := card_le_of_genSub_index C3 _ i3 j3
-  have h2 := XON2.t1
+  have h2 := CFSG.KBRoute.XON2.t1
   unfold CFSG.KBRoute.XON2.T1.ok at h2
   obtain ⟨i2, j2⟩ := genSub_index_le_of_tableOk C2 r2 h2 (by decide) CFSG.KBRoute.XON2.top _ w2
   obtain ⟨f2, c2⟩ := card_le_of_genSub_index C2 _ i2 j2
-  have h1 := XON1.t1
+  have h1 := CFSG.KBRoute.XON1.t1
   unfold CFSG.KBRoute.XON1.T1.ok at h1
   obtain ⟨i1, j1⟩ := genSub_index_le_of_tableOk C1 r1 h1 (by decide) CFSG.KBRoute.XON1.top _ w1
   obtain ⟨f1, c1⟩ := card_le_of_genSub_index C1 _ i1 j1

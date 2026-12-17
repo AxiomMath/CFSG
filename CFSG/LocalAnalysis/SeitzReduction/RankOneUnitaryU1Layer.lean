@@ -67,7 +67,7 @@ theorem conj_mem_of_mem_u3U_of_card_sylow (h : U3Start G L f t T)
         have ha := hxW v hv
         have hb := hyW v hv
         have hya : y⁻¹ * (x⁻¹ * (v * x * v⁻¹)) = (x⁻¹ * (v * x * v⁻¹)) * y⁻¹ :=
-          (hcen _ ha _ (mem_sup_left (inv_mem hyT))).symm
+          (hcen _ ha _ (Subgroup.mem_sup_left (inv_mem hyT))).symm
         have e : (x * y)⁻¹ * (v * (x * y) * v⁻¹) =
             y⁻¹ * (x⁻¹ * (v * x * v⁻¹)) * (v * y * v⁻¹) := by group
         rw [e, hya, mul_assoc]
@@ -78,7 +78,7 @@ theorem conj_mem_of_mem_u3U_of_card_sylow (h : U3Start G L f t T)
         refine ⟨inv_mem hxT, fun v hv => ?_⟩
         have ha := hxW v hv
         have hxa : Commute x (x⁻¹ * (v * x * v⁻¹)) :=
-          (hcen _ ha _ (mem_sup_left hxT)).symm
+          (hcen _ ha _ (Subgroup.mem_sup_left hxT)).symm
         have e : x⁻¹⁻¹ * (v * x⁻¹ * v⁻¹) = x * (x⁻¹ * (v * x * v⁻¹))⁻¹ * x⁻¹ := by group
         rw [e, hxa.inv_right.eq, mul_inv_cancel_right]
         exact inv_mem ha }

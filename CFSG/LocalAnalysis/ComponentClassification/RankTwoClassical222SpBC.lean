@@ -289,7 +289,7 @@ theorem commutant_typeBC_sp {M : GL (Fin n ⊕ Fin n) K} (hM : M ∈ StatedSp n 
       (((sqZeroGL E hE)⁻¹ : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) =
         1 + E := fun E hE => by
     show 1 - E = 1 + E
-    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self _)]
+    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self_wedge _)]
   refine commutant_typeBC hQ hN hadj hz hz0 (polarBilin_mulVec_of_mem_statedSp hXH) hXN
     (fun w hwz => ?_) (fun w k hk hwk => ?_)
   ·
@@ -311,7 +311,7 @@ theorem commutant_typeBC_sp {M : GL (Fin n ⊕ Fin n) K} (hM : M ∈ StatedSp n 
       _ = 1 + N + cTwoX (quadPlus n K) (N *ᵥ w) w := by
         rw [conj_transvection_of_alt hadj hwN, Matrix.add_mul, Matrix.one_mul, Matrix.mul_add,
           Matrix.mul_one, hww, add_zero, add_assoc (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K),
-          matrix_add_self, add_zero, add_assoc]
+          matrix_add_self_wedge, add_zero, add_assoc]
   ·
     obtain ⟨h1, h2⟩ := mul_cTwoX_ker hN hadj hk w ((quadPlus n K).polarBilin w (N *ᵥ w))
     refine hconj (sqZeroGL _ (cTwoX_mul_self hwk)) _
@@ -325,7 +325,7 @@ theorem commutant_typeBC_sp {M : GL (Fin n ⊕ Fin n) K} (hM : M ∈ StatedSp n 
             (quadPlus n K).polarBilin w (N *ᵥ w) • polMat (quadPlus n K) k k) := by
         rw [conj_siegel_of_ker hadj hk, Matrix.add_mul, Matrix.one_mul, Matrix.mul_add,
           Matrix.mul_one, cTwoX_mul_self hwk, add_zero,
-          add_assoc (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K), matrix_add_self, add_zero,
+          add_assoc (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K), matrix_add_self_wedge, add_zero,
           add_assoc, add_assoc]
 
 end Sp

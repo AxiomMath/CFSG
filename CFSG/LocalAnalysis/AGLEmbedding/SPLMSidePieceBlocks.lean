@@ -115,7 +115,7 @@ theorem d1SPLPieceBlocks_of (hFi : KFactSPLNotFi22) (hUP : KFactUPrimeSmall)
   have hpc := SPLMSide.pCore_eq_barM_of_sup_eq hXM hYeq
   obtain ⟨hXel, hXcard⟩ := SPLMSide.isElemAbelian_card_liftX D hXab
   have hXp : IsPGroup p (d1LiftX p H R K) := D.data.cfg.ext.isPGroup.to_le (d1LiftX_le p H R K)
-  refine ⟨hpc, isElemAbelian_barM hXel, (card_barM_of_isPGroup hp hp2 hXM hXp).trans hXcard,
+  refine ⟨hpc, isElemAbelian_barM_of_isElemAbelian hXel, (card_barM_of_isPGroup hp hp2 hXM hXp).trans hXcard,
     fun Λ hΛ x hx a ha => ?_, fun Λ hΛ φ hφ hc hpk => ?_,
     fun Λ hΛ => SPLMSide.isCatalogGroup_component_of_phaseThree h3 hΛ, fun Λ hΛ _ => ?_⟩
   · rw [← hpc] at hx

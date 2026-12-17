@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecA15S5
 public import CFSG.Quasithin.Vol2.Ch11SecA15CT
 public import CFSG.Quasithin.Vol2.Ch11SecA15GO5
 public import CFSG.Quasithin.Vol2.Ch11SecA15TI
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -56,9 +58,9 @@ theorem normalizer_le_of_centralizer (h331 : Stmt3_3_1) (h : Hyp11 G T L I n)
     rw [Subgroup.mem_normalizer_iff]
     intro g
     have e1 : g ∈ T ↔ y * g * y⁻¹ ∈ T.map (MulAut.conj y).toMonoidHom := by
-      rw [OnanData.mem_map_conj_iff]
+      rw [mem_conj_map]
       simp [mul_assoc]
-    rw [e1, hc, OnanData.mem_map_conj_iff]
+    rw [e1, hc, mem_conj_map]
     simp [mul_assoc]
   have hcL : c ∈ Subgroup.normalizer (L : Set G) :=
     hNC (Subgroup.centralizer_le_normalizer _
@@ -89,7 +91,7 @@ theorem inf_centralizer_eq_bot (h331 : Stmt3_3_1) (h4213 : TmpL6_4_2_13) (h1104 
   have hNC : ∀ y ∈ Subgroup.normalizer (ROf T L V₁ : Set G), y ∈ Subgroup.normalizer (L : Set G) →
       y ∈ Subgroup.normalizer ((omegaOneCenterOf (ROf T L V₁) ⊓
         Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := fun y hy hyL =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hYZ hy, mem_normalizer_centralizer hyL⟩
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hYZ hy, mem_normalizer_centralizer_of_mem_normalizer hyL⟩
   have hLTZC : L ⊔ T ≤ Subgroup.normalizer ((omegaOneCenterOf (ROf T L V₁) ⊓
       Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
     refine sup_le ((Subgroup.le_centralizer_iff.mp inf_le_right).trans
@@ -107,7 +109,7 @@ theorem inf_centralizer_eq_bot (h331 : Stmt3_3_1) (h4213 : TmpL6_4_2_13) (h1104 
       y ∈ Subgroup.normalizer (fsuV T I : Set G) → y ∈ Subgroup.normalizer (V₁ : Set G) := by
     intro y hy hyV
     rw [V1_eq_inf hF hFc hF11 hG2 h1102 h hU hk]
-    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hyV, mem_normalizer_centralizer hy⟩
+    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hyV, mem_normalizer_centralizer_of_mem_normalizer hy⟩
   have hVZ := V1_le_Z1 hFc hF11 hG2 h1102 h hU hk
   obtain ⟨v₀, hv₀, w₀, hw₀, hv₀C, hw₀C, hvw₀⟩ := three_points h hU
   have hnotC : ∀ x ∈ V₁, x ∉ Subgroup.centralizer (L : Set G) →

@@ -48,7 +48,7 @@ theorem rootChar_ne_one_of_column_regular {τ : Tag} {L : Type} [Field L]
       (q : ZMod p) * charVal (fun i => (e i : ZMod p)) y := by
     intro y
     have h1 : rootChar a (M *ᵥ y) = rootChar a ((q : ℤ) • y) := by
-      rw [ha y, CTTorus.map_units_eq_pow hFr, rootChar_zsmul, zpow_natCast]
+      rw [ha y, CTTorus.map_units_eq_pow hFr, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
     have h2 := (rootChar_eq_rootChar_iff hord e a he (M *ᵥ y) ((q : ℤ) • y)).1 h1
     rw [charVal_smul] at h2
     simpa using h2

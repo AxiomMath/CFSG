@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S12.Sec1510Defs
 public import CFSG.RankThree.PartOne.S12.Sec12A
 import CFSG.RankThree.PartOne.S12.Sec158
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -96,14 +97,14 @@ theorem exists_thetaComp_of_centralizer_insert (hS : SchreierFor InCatalog)
         rw [← Subgroup.orderOf_coe]
         exact orderOf_eq_prime (hexp x hxE) hx1
       have hD := map_centralizer_step T₀ x hx0
-      obtain ⟨hYle, hYθ⟩ := mem_image_map_subtype_iff_of_le.1 hY
+      obtain ⟨hYle, hYθ⟩ := mem_image_map_subtype_iff.1 hY
       have hYy : Y.subgroupOf (Subgroup.centralizer T₀) ∈
           thetaComponentsAt p (⟨x, hx0⟩ : ↥(Subgroup.centralizer T₀)) :=
         Sec158.mem_thetaComponentsAt_subgroupOf_of_centralizer hp ⟨x, hx0⟩ hD hYle hYθ
       have hC0ne : Subgroup.centralizer T₀ ≠ ⊤ := by
         intro htop
         have hb : Subgroup.centralizer ({e} : Set G) ≠ ⊤ :=
-          EmbeddingFixedResidual.centralizer_ne_top_of_simple h.setup.2.1 he1
+          HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple h.setup.2.1 he1
         apply hb
         rw [eq_top_iff, ← htop]
         exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 (Set.mem_insert e _))

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1RowAltImag
 public import CFSG.ClassicalInvolution.Q3.Tight
 public import CFSG.LieType.HighestRoot.CentLinearBasic
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -21,35 +24,6 @@ open scoped MatrixGroups commutatorElement
   (center ↥(barY G)).map (barY G).subtype
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_of_two_pow_of_odd_index {X : Type*} [Group X] (N : Subgroup X) [N.Normal]
-    (hN : Odd N.index) {x : X} (hx : ∃ n : ℕ, x ^ 2 ^ n = 1) : x ∈ N := by
-  obtain ⟨n, hn⟩ := hx
-  have h1 : orderOf (QuotientGroup.mk x : X ⧸ N) ∣ 2 ^ n := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← QuotientGroup.mk_pow, hn, QuotientGroup.mk_one]
-  have h2 : orderOf (QuotientGroup.mk x : X ⧸ N) ∣ N.index := orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ n) N.index := Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hN)
-  have h3 : orderOf (QuotientGroup.mk x : X ⧸ N) = 1 :=
-    (hcop.coprime_dvd_left h1).eq_one_of_dvd h2
-  exact (QuotientGroup.eq_one_iff x).1 (orderOf_eq_one_iff.1 h3)
-
-theorem subsingleton_of_isPerfect_of_isSolvable {X : Type*} [Group X] [Group.IsPerfect X]
-    [Group.IsSolvable X] : Subsingleton X := by
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def X).mp inferInstance
-  have htop : ∀ k, Subgroup.derivedSeries X k = ⊤ := by
-    intro k
-    induction k with
-    | zero => exact Subgroup.derivedSeries_zero X
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact Group.IsPerfect.commutator_eq_top
-  rw [htop n] at hn
-  refine ⟨fun a b => ?_⟩
-  have ha : a ∈ (⊥ : Subgroup X) := hn ▸ mem_top a
-  have hb : b ∈ (⊥ : Subgroup X) := hn ▸ mem_top b
-  rw [mem_bot] at ha hb
-  rw [ha, hb]
 
 omit [Finite G] in
 theorem barY_normal : (barY G).Normal :=
@@ -115,7 +89,7 @@ theorem barZ_normal : (barZ G).Normal := by
     _ = g * x * g⁻¹ * y := by group
 
 theorem isPGroup_barZ : IsPGroup 2 ↥(barZ G) :=
-  (N36.center_isPGroup (pPrimeCore_barY (G := G))).map (barY G).subtype
+  (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (pPrimeCore_barY (G := G))).map (barY G).subtype
 
 theorem centralizer_barY_le :
     centralizer (barY G : Set (G ⧸ pPrimeCore 2 G)) ≤ barZ G := by
@@ -142,9 +116,6 @@ omit [Finite G] in
 theorem mk_mem_barY (hz : orderOf z = 2) : QuotientGroup.mk' (pPrimeCore 2 G) z ∈ barY G :=
   mem_map_of_mem _ (subset_closure ⟨1, by rw [pow_one, ← hz, pow_orderOf_eq_one]⟩)
 
-theorem orderOf_mk_z (hz : orderOf z = 2) : orderOf (QuotientGroup.mk' (pPrimeCore 2 G) z) = 2 :=
-  UnbalancedLayer.orderOf_mk_eq_two (odd_card_pPrimeCore_two G) hz
-
 theorem barL_subnormal (hz : orderOf z = 2) (hL : IsSolvableTwoComponentIn L (centralizer {z})) :
     L.map (QuotientGroup.mk' (pPrimeCore 2 G)) ≤
         centralizer {QuotientGroup.mk' (pPrimeCore 2 G) z} ∧
@@ -152,7 +123,7 @@ theorem barL_subnormal (hz : orderOf z = 2) (hL : IsSolvableTwoComponentIn L (ce
         (centralizer {QuotientGroup.mk' (pPrimeCore 2 G) z})).IsSubnormal := by
   set ρ := QuotientGroup.mk' (pPrimeCore 2 G) with hρ
   have htt : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
-  have hC := UnbalancedLayer.map_centralizer_eq (odd_card_pPrimeCore_two G) htt
+  have hC := UnbalancedLayer.map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card G) htt
   set C := centralizer ({z} : Set G)
   set Cb := centralizer ({ρ z} : Set (G ⧸ pPrimeCore 2 G))
   have hle : L.map ρ ≤ Cb := hC ▸ map_mono hL.1
@@ -181,17 +152,11 @@ theorem nonempty_barL_equiv (eL : ↥L ⧸ pPrimeCore 2 ↥L ≃* SL(2, ZMod 3))
     (RowAlt.not_two_dvd_card_ker_bar L)
   exact ⟨eLb.symm.trans eL⟩
 
-theorem mul_self_eq_one_of_orderOf {X : Type*} [Group X] {x : X} (h : orderOf x = 2) :
-    x * x = 1 := by
-  have h1 := pow_orderOf_eq_one x
-  rw [h, sq] at h1
-  exact h1
-
 theorem false_of_mem_pPrimeCore {X : Type} [Group X] [Finite X] {w : X}
     (hO : w ∈ pPrimeCore 2 X) (hw : orderOf w = 2) : False := by
   have h1 := Subgroup.orderOf_dvd_natCard _ hO
   rw [hw] at h1
-  exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two _)) (even_iff_two_dvd.mpr h1)
+  exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card _)) (even_iff_two_dvd.mpr h1)
 
 theorem false_of_mk_mem_barZ (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResidual 2 G))
     (hz : orderOf z = 2) (hL : IsSolvableTwoComponentIn L (centralizer {z}))
@@ -225,14 +190,14 @@ theorem false_of_mk_mem_barZ (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResidual 
       Group.IsPerfect.ofSurjective (f := π.subgroupMap Yb) (MonoidHom.subgroupMap_surjective _ _)
     have : Group.IsSolvable SL(2, ZMod 3) := ClassicalInvolution.Q3.isSolvable_sl2Three
     have : Group.IsSolvable ↥P := subgroup_solvable_of_solvable P
-    have hPs := subsingleton_of_isPerfect_of_isSolvable (X := ↥P)
+    have hPs := SolvableKernelContainment.perfect_solvable_subsingleton (G := ↥P)
     have hzY : (⟨ρ z, hYL (mk_mem_barY hz)⟩ : ↥Lb) ∈ Yb := mk_mem_barY hz
     have hπz : π ⟨ρ z, hYL (mk_mem_barY hz)⟩ = 1 :=
       congrArg Subtype.val (Subsingleton.elim (⟨_, mem_map_of_mem π hzY⟩ : ↥P) 1)
     have hO : (⟨ρ z, hYL (mk_mem_barY hz)⟩ : ↥Lb) ∈ pPrimeCore 2 ↥Lb := by
       have h1 : eLb (QuotientGroup.mk ⟨ρ z, hYL (mk_mem_barY hz)⟩) = 1 := hπz
       rwa [map_eq_one_iff _ eLb.injective, QuotientGroup.eq_one_iff] at h1
-    exact false_of_mem_pPrimeCore hO (by rw [Subgroup.orderOf_mk]; exact orderOf_mk_z hz)
+    exact false_of_mem_pPrimeCore hO (by rw [Subgroup.orderOf_mk]; exact OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hz)
   ·
     have hLZ : L.map ρ ≤ barZ G := by
       intro x hx
@@ -247,7 +212,7 @@ theorem false_of_mk_mem_barZ (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResidual 
     have h2 : IsPGroup 2 ↥(L.map ρ) := isPGroup_barZ.to_le hLZ
     have hcard : Nat.card ↥(L.map ρ) = Nat.card ↥(pPrimeCore 2 ↥(L.map ρ)) * 24 := by
       rw [card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥(L.map ρ)),
-        Nat.card_congr eLb.toEquiv, card_specialLinearGroup_two_zmod_three, mul_comm]
+        Nat.card_congr eLb.toEquiv, sl23_card, mul_comm]
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2
     have h3 : 3 ∣ 2 ^ k := by
       rw [← hk, hcard]
@@ -293,7 +258,7 @@ theorem barL_inf_barZ (hz : orderOf z = 2) (hzL : z ∈ L)
   have hwZ : w ∈ barZ G := hw'.2
   have hzLb : ρ z ∈ Lb := mem_map_of_mem ρ hzL
   have h1 : π ⟨w, hwL⟩ = -1 := hinv _ (by rw [Subgroup.orderOf_mk]; exact hw)
-  have h2' : π ⟨ρ z, hzLb⟩ = -1 := hinv _ (by rw [Subgroup.orderOf_mk]; exact orderOf_mk_z hz)
+  have h2' : π ⟨ρ z, hzLb⟩ = -1 := hinv _ (by rw [Subgroup.orderOf_mk]; exact OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hz)
   have h3 : π (⟨w, hwL⟩ * ⟨ρ z, hzLb⟩) = 1 := by
     rw [map_mul, h1, h2']
     decide
@@ -301,8 +266,8 @@ theorem barL_inf_barZ (hz : orderOf z = 2) (hzL : z ∈ L)
   have hcomm : w * ρ z = ρ z * w := ((mem_barZ_iff.mp hwZ).2 (ρ z) (mk_mem_barY hz)).symm
   have hsq : (⟨w, hwL⟩ * ⟨ρ z, hzLb⟩ : ↥Lb) ^ 2 = 1 := by
     apply Subtype.ext
-    have hw2 : w * w = 1 := mul_self_eq_one_of_orderOf hw
-    have hz2 : ρ z * ρ z = 1 := mul_self_eq_one_of_orderOf (orderOf_mk_z hz)
+    have hw2 : w * w = 1 := mul_self_of_orderOf_eq_two hw
+    have hz2 : ρ z * ρ z = 1 := mul_self_of_orderOf_eq_two (OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hz)
     calc ((⟨w, hwL⟩ * ⟨ρ z, hzLb⟩ : ↥Lb) ^ 2 : G ⧸ pPrimeCore 2 G)
         = w * ρ z * (w * ρ z) := by simp [sq]
       _ = (w * w) * (ρ z * ρ z) := by
@@ -314,7 +279,7 @@ theorem barL_inf_barZ (hz : orderOf z = 2) (hzL : z ∈ L)
   have hwz : w = ρ z := by
     have := congrArg Subtype.val hone
     simp only [Subgroup.coe_mul, OneMemClass.coe_one] at this
-    have hz2 : ρ z * ρ z = 1 := mul_self_eq_one_of_orderOf (orderOf_mk_z hz)
+    have hz2 : ρ z * ρ z = 1 := mul_self_of_orderOf_eq_two (OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hz)
     calc w = w * ρ z * ρ z := by rw [mul_assoc, hz2, mul_one]
       _ = ρ z := by rw [this, one_mul]
   exact hnc (hwz ▸ hwZ)

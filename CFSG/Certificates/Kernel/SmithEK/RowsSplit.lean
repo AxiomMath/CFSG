@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.SmithEKP
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -8,10 +9,6 @@ namespace CFSG.SmithE.K
 
 theorem drop_succ_eq {α : Type} (l : List α) (n : Nat) : l.drop (n + 1) = l.tail.drop n := by
   cases l <;> simp
-
-theorem drop_drop_add' {α : Type} (l : List α) (a n : Nat) :
-    (l.drop a).drop n = l.drop (a + n) := by
-  simp [List.drop_drop]
 
 theorem rowsF_nil (ONE REP DATA Bpk : Nat) (Qs Pl : List Nat) (Cr : List (List Nat)) (Pr : List Nat) :
     rowsF ONE REP DATA Bpk Qs Pl [] Cr Pr = true := rfl
@@ -44,7 +41,7 @@ theorem rowsF_chunks (ONE REP DATA Bpk : Nat) (Qs Pl : List Nat) (P : List Nat) 
     rw [Nat.zero_mul, Nat.add_zero] at h0
     rw [← List.take_append_drop m (P.drop lo), rowsF_append, h0, Bool.true_and]
     by_cases hm : m ≤ (P.drop lo).length
-    · rw [List.length_take_of_le hm, drop_drop_add', drop_drop_add', drop_drop_add']
+    · rw [List.length_take_of_le hm, drop_drop_add, drop_drop_add, drop_drop_add]
       refine rowsF_chunks ONE REP DATA Bpk Qs Pl P C Q m k (lo + m) ?_ fun j hj => ?_
       · rw [List.length_drop] at hl ⊢
         rw [Nat.add_mul, Nat.one_mul] at hl

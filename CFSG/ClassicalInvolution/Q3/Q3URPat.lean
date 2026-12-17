@@ -80,7 +80,7 @@ theorem root_pattern3 (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hf : 1 �
     ((LcU K p f T).map θ).map σ.toMonoidHom = (LcU K p f T).map θ ∧
       ((∀ x ∈ LcU K p f T, σ (θ x) = θ x) ↔ charOfU v T = 0) := by
   have h : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   refine ⟨?_, ?_⟩
   · ext y
     constructor
@@ -128,7 +128,7 @@ theorem unitary_partner_pattern3 (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2)
         θ (blockEmb2 K p f m ⟨m - 2, by omega⟩ A)) := by
   classical
   have h : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨α, g, φ, hlift, hmat, hiso, hφ, hsq⟩ :=
     Q3NT.unitaryAutClassification_ambient_of_odd hK hp2 hf (by omega : 3 ≤ m + 1) θ hker σ hσ hstab
   have hαfix : ∀ a : Fin m, partnerFixed m a → ∀ A : Su K p f 2,

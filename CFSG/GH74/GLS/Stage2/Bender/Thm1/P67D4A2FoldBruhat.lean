@@ -12,15 +12,12 @@ namespace CFSG.GH74.GLS.SP
 variable {X : Type*} [Group X]
 variable {H : Subgroup X} {r₁ r₂ : X} {U : Subgroup X} {root : ℤ → Subgroup X}
 
-private theorem bruhat_rt_0 : Rt 6 0 = 1 := by decide
-private theorem bruhat_rt_4 : Rt 6 4 = 5 := by decide
-private theorem bruhat_rt_10 : Rt 6 10 = -5 := by decide
 private theorem bruhat_rt_m6 : Rt 6 (((6 : ℕ) : ℤ) - 2 - 10) = -1 := by decide
 private theorem bruhat_rt_m2 : Rt 6 (((6 : ℕ) : ℤ) - 4 - 4) = -5 := by decide
 private theorem bruhat_rt_2 : Rt 6 (((6 : ℕ) : ℤ) - 2 - 0) = 5 := by decide
 
-private theorem bruhat_foldIdx_one : foldIdx 1 = 1 := by decide
-private theorem bruhat_foldIdx_neg_one : foldIdx (-1) = -1 := by decide
+public theorem bruhat_foldIdx_one : foldIdx 1 = 1 := by decide
+public theorem bruhat_foldIdx_neg_one : foldIdx (-1) = -1 := by decide
 private theorem bruhat_foldIdx_three : foldIdx ((3 : ℕ) : ℤ) = 5 := by decide
 private theorem bruhat_foldIdx_neg_three : foldIdx (-((3 : ℕ) : ℤ)) = -5 := by decide
 

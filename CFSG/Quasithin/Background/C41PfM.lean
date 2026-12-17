@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.C41PfE
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,12 +16,6 @@ namespace C41Pf
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_map_le {X : Subgroup G} {x : G}
-    (h : X.map (MulAut.conj x).toMonoidHom ≤ X) : x ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge h (le_of_eq ?_)
-  exact (Subgroup.card_map_of_injective (MulAut.conj x).injective).symm
-
 theorem eq_conjClosure_of_isSimpleGroup (hA3 : A3Orbits G) {M L : Subgroup G} (hM : IsSQTKIn M)
     (hL : L ∈ cComp M) (hS : IsSimpleGroup (ModO2 (conjClosure L M))) :
     L = conjClosure L M := by
@@ -29,7 +26,7 @@ theorem eq_conjClosure_of_isSimpleGroup (hA3 : A3Orbits G) {M L : Subgroup G} (h
   have hMN₀ : M ≤ Subgroup.normalizer (M₀ : Set G) := le_normalizer_conjClosure L M
   have hM₀M : M₀ ≤ M := conjClosure_le fun m hm l hl =>
     M.mul_mem (M.mul_mem hm (hLM hl)) (M.inv_mem hm)
-  obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (P := ⊥) (H := M) bot_le
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (P := ⊥) (H := M) bot_le
     (IsPGroup.of_card (n := 0) (by simp))
   obtain ⟨hMT, hcase⟩ := hA3 M T L hM hT hL
   rcases hcase with hTN | ⟨t, htT, -, hTL, hcomm, hint, -⟩
@@ -122,7 +119,7 @@ theorem eq_conjClosure_of_isSimpleGroup (hA3 : A3Orbits G) {M L : Subgroup G} (h
           ⟨⟨l, hLM₀ hl⟩, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_left hl), rfl⟩
         rw [hbot, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
         exact (hmemN _).mp h1
-      have hL1 := eq_bot_of_perfect_of_isSolvable (perfect_of_mem_cComp hL)
+      have hL1 := AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable (perfect_of_mem_cComp hL)
         (by
           have := (hN2.to_le hLN).isNilpotent
           infer_instance)
@@ -146,7 +143,7 @@ theorem eq_conjClosure_of_isSimpleGroup (hA3 : A3Orbits G) {M L : Subgroup G} (h
         exact hLtM₀.trans (hM₀le.trans (sup_le_sup_left hNM L))
       have hLt' : conjByElt t L ∈ cComp M := C2Nine.conjByElt_mem_cComp hL
         (Subgroup.le_normalizer htM)
-      have hL1 := eq_bot_of_perfect_of_isSolvable (perfect_of_mem_cComp hLt')
+      have hL1 := AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable (perfect_of_mem_cComp hLt')
         (by
           have := ((pCoreOf_isPGroup 2 M).to_le hLt).isNilpotent
           infer_instance)

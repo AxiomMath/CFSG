@@ -29,9 +29,9 @@ private theorem ggDetLin_coord {p k : ℕ} [Fact p.Prime] {H : Type} [CommGroup 
         Additive H →ₗ[ZMod p] Additive H) ∘ₗ
       (e.symm : (Fin k → ZMod p) →ₗ[ZMod p] Additive H) = Matrix.toLin' M := by
     refine LinearMap.ext fun f => ?_
-    exact (hM f).trans (Matrix.toLin'_apply M f).symm
+    exact (hM f).trans (Matrix.mulVecLin_apply M f).symm
   rw [ggDetLin, MonoidHom.comp_apply, LinearEquiv.coe_det, ← LinearMap.det_conj _ e, h,
-    LinearMap.det_toLin']
+    Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 theorem ggDetAut_coord {p k : ℕ} (hP : p.Prime) {H : Type} [Group H]
     (hc : ∀ a b : H, a * b = b * a) (hp : ∀ a : H, a ^ p = 1) (s : MulAut H)

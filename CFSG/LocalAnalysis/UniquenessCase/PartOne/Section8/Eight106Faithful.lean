@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.ThmOne.ThreeOneFStar
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFORankLift
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionLift
 public import CFSG.Quasithin.Vol2.Ch4Sec2InspM22Red
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -29,13 +30,13 @@ theorem odd_card_center_of_isComponentOf {X Y : Subgroup G} (hX2 : pCoreOf 2 X =
     apply (Subgroup.map_eq_bot_iff_of_injective (H := CFSG.pCore 2 ↥X) X.subtype_injective).1
     simpa [pCoreOf] using hX2
   have hY' : CFSG.Open.IsComponentOf (Y.subgroupOf X) ⊤ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.isComponentOf_subgroupOf hY
+    RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hY
   have hOdd :=
     CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.RankCore.odd_card_center_of_component hX2' hY'
   have hcard : Nat.card (center ↥(Y.subgroupOf X)) = Nat.card (center ↥Y) := by
     let e : ↥(Y.subgroupOf X) ≃* ↥Y := Subgroup.subgroupOfEquivOfLe hY.1
     have hc : (Subgroup.center ↥(Y.subgroupOf X)).map e.toMonoidHom = Subgroup.center ↥Y :=
-      CFSG.Quasithin.H13.Ch4.center_map_equiv e
+      center_map_mulEquiv e
     rw [← hc, Subgroup.card_map_of_injective e.injective]
   rwa [← hcard]
 
@@ -58,7 +59,7 @@ theorem exists_isComponentOf_not_le_centralizer {X V : Subgroup G} (hX2 : pCoreO
     intro v hv
     have hJ' : CFSG.Open.IsComponentOf J ⊤ := (CFSG.isComponent_iff_open J).mp hJ
     have hJX : CFSG.Open.IsComponentOf (J.map X.subtype) X :=
-      CFSG.LocalAnalysis.RankThreeTheoremC.isComponentOf_map_subtype hJ'
+      StandardType.ggRCS_isComponentOf_map_subtype hJ'
     have hVY := h (J.map X.subtype) hJX
     have hjY : (j : G) ∈ J.map X.subtype := Subgroup.mem_map_of_mem X.subtype hj
     have hvV : (v : G) ∈ V := hv
@@ -87,7 +88,7 @@ theorem le_centralizer_of_isComponentOf_le {X V M Y : Subgroup G} (_hX2 : pCoreO
     (hY : CFSG.Open.IsComponentOf Y X) (hYM : Y ≤ M) : V ≤ centralizer (Y : Set G) := by
   have hJ : CFSG.IsComponent (Y.subgroupOf X) :=
     (CFSG.isComponent_iff_open _).2
-      (CFSG.LocalAnalysis.RankThreeTheoremC.isComponentOf_subgroupOf hY)
+      (RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hY)
   have hP : IsPGroup 2 (V.subgroupOf X) :=
     hV2.of_equiv (Subgroup.subgroupOfEquivOfLe hVX).symm
   have hJP : Y.subgroupOf X ≤ Subgroup.normalizer (V.subgroupOf X : Set ↥X) := by

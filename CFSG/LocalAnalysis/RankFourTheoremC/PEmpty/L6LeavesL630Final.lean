@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Apply
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Aux
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S628Inputs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -108,11 +109,11 @@ theorem s62L630Iii_of_kfacts (hI : KFactI2026) (h5 : StepFiveFPF) (h9 : StepNine
   obtain ⟨hscal, hinv⟩ := hI f F hf hf2 hcomm hexp hFc _ _ _ hPX hPcard hSX hSO hSP hSQ8
   have : Finite (MulAut F) := Finite.of_injective (fun e : MulAut F => e.toEquiv)
     (fun a b h => MulEquiv.ext fun y => congrArg (fun e : F ≃ F => e y) h)
-  have hOX : rankThreePrimeCore 2 ψ.range ≤ ψ.range := rankThreePrimeCore_le_self 2 ψ.range
-  have hQX : pCoreOf 2 ψ.range ≤ ψ.range := pCoreOf_le_self 2 ψ.range
+  have hOX : rankThreePrimeCore 2 ψ.range ≤ ψ.range := RankThreeTheoremC.stepA_primeCore_le 2 ψ.range
+  have hQX : pCoreOf 2 ψ.range ≤ ψ.range := RankThreeUC.Section5.uc59_pCoreOf_le 2 ψ.range
   have hOn : ((rankThreePrimeCore 2 ψ.range).subgroupOf ψ.range).Normal :=
     rankThreePrimeCore_subgroupOf_normal Nat.prime_two ψ.range
-  have hQn : ((pCoreOf 2 ψ.range).subgroupOf ψ.range).Normal := pCoreOf_subgroupOf_normal 2 ψ.range
+  have hQn : ((pCoreOf 2 ψ.range).subgroupOf ψ.range).Normal := StandardType.pCoreOf_normal_subgroupOf' 2 ψ.range
   have hOodd : ¬ 2 ∣ Nat.card (rankThreePrimeCore 2 ψ.range) := by
     intro h
     have h2 := coprime_rankThreePrimeCore' Nat.prime_two ψ.range

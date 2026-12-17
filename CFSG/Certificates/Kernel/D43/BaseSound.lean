@@ -147,7 +147,7 @@ theorem dPt_spec (hγ : ∀ k < 8, ∀ p : Fin 26572, (γ k p : ℕ) = tabAt F k
   by_cases h16 : d < 16
   · rw [Nat.blt_eq.mpr h16, ite_eq_left h16]
     change strictN (tabAt F (d - 8) p) (tabAt F (d - 8)) = _
-    rw [strictN_eqP, inv_apply_of_cube (h3 (d - 8) (by omega)), ← hγ (d - 8) (by omega) p,
+    rw [KS.QMdlK.strictN_q, inv_apply_of_cube (h3 (d - 8) (by omega)), ← hγ (d - 8) (by omega) p,
       ← hγ (d - 8) (by omega)]
   have hb16 : Nat.blt d 16 = false := by
     rw [Bool.eq_false_iff]
@@ -164,7 +164,7 @@ theorem dPt_spec (hγ : ∀ k < 8, ∀ p : Fin 26572, (γ k p : ℕ) = tabAt F k
     exact he (Nat.eq_of_beq_eq_true hb)
   rw [hbe, ite_eq_right he]
   change strictN (tabAt P 0 p) (tabAt P 0) = _
-  rw [strictN_eqP, inv_apply_of_cube hφ3, ← hφ p, ← hφ]
+  rw [KS.QMdlK.strictN_q, inv_apply_of_cube hφ3, ← hφ p, ← hφ]
 
 theorem wPt_spec (hγ : ∀ k < 8, ∀ p : Fin 26572, (γ k p : ℕ) = tabAt F k p)
     (h3 : ∀ k < 8, γ k ^ 3 = 1) (hφ : ∀ p : Fin 26572, (φ p : ℕ) = tabAt P 0 p) (hφ3 : φ ^ 3 = 1) :
@@ -175,7 +175,7 @@ theorem wPt_spec (hγ : ∀ k < 8, ∀ p : Fin 26572, (γ k p : ℕ) = tabAt F k
   | cons d w ih =>
     intro p
     change strictN (wPt F P w p) (dPt F P d) = _
-    rw [strictN_eqP, ih p, dPt_spec hγ h3 hφ hφ3, wV_cons, Equiv.Perm.mul_apply]
+    rw [KS.QMdlK.strictN_q, ih p, dPt_spec hγ h3 hφ hφ3, wV_cons, Equiv.Perm.mul_apply]
 
 theorem fixL_spec {w : List ℕ} : ∀ {bs : List ℕ}, fixL F P w bs = true → ∀ b ∈ bs, wPt F P w b = b
   | [], _ => by simp

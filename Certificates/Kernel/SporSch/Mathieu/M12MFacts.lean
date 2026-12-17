@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.SporSch.MathieuClsSound
 public import CFSG.Certificates.Kernel.Spor.BindList
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import CFSG.Shared.Monster.B.Mathieu.Order
 
 public section
 
@@ -70,53 +72,34 @@ theorem tB_eq : tB = imageList m12B1 := by decide
 
 theorem tS_eq : tS = imageList m12Sigma := by decide
 
-theorem img_of_bind {g : Equiv.Perm (Fin 24)} {l : List Nat} {P : Nat} (hl : l = imageList g)
-    (h : bindListK 24 5 P l = true) : imageList g = (unpack 24 5 P).toList := by
-  rw [← hl, ← toArray_eq_of_bindListK h]
+theorem imgA : imageList m12A1 = (unpack 24 5 (M12DQ.S 0)).toList := KernelAS91Sx.Sx664OC.img_of_bind tA_eq bindA
 
-theorem imgA : imageList m12A1 = (unpack 24 5 (M12DQ.S 0)).toList := img_of_bind tA_eq bindA
+theorem imgB : imageList m12B1 = (unpack 24 5 (M12DQ.S 1)).toList := KernelAS91Sx.Sx664OC.img_of_bind tB_eq bindB
 
-theorem imgB : imageList m12B1 = (unpack 24 5 (M12DQ.S 1)).toList := img_of_bind tB_eq bindB
-
-theorem imgS : imageList m12Sigma = (unpack 24 5 M12S).toList := img_of_bind tS_eq bindS
+theorem imgS : imageList m12Sigma = (unpack 24 5 M12S).toList := KernelAS91Sx.Sx664OC.img_of_bind tS_eq bindS
 
 theorem imgSi : imageList m12Sigma⁻¹ = (unpack 24 5 (pinvS 24 5 (mask 5) M12S)).toList :=
-  invK_rep imgS pS
+  SporSch.MOC.invK_rep' imgS pS
 
 theorem imgCA : imageList (m12Sigma * m12A1 * m12Sigma⁻¹) = (unpack 24 5 CA).toList := by
-  rw [mulK_rep szOK' (mulK_rep szOK' imgS imgA) imgSi]
+  rw [SporSch.MOC.mulK_rep' szOK' (SporSch.MOC.mulK_rep' szOK' imgS imgA) imgSi]
   rfl
 
 theorem imgCB : imageList (m12Sigma * m12B1 * m12Sigma⁻¹) = (unpack 24 5 CB).toList := by
-  rw [mulK_rep szOK' (mulK_rep szOK' imgS imgB) imgSi]
+  rw [SporSch.MOC.mulK_rep' szOK' (SporSch.MOC.mulK_rep' szOK' imgS imgB) imgSi]
   rfl
-
-theorem getD_map_eval (ws : List (List Int)) (S : List (Equiv.Perm (Fin 24))) (j : Nat) :
-    (ws.map (evalCodes S)).getD j 1 = evalCodes S (ws.getD j []) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases ws[j]? <;> rfl
 
 theorem img_word {wd : List Int} {P : Nat} (hw : abOK wd = true)
     (h : Nat.beq (abWordK 24 5 (mask 5) (pidn 24 5) (M12DQ.S 0) (M12DQ.SI 0) (M12DQ.S 1)
       (M12DQ.SI 1) wd) P = true) :
     imageList (evalCodes [m12A1, m12B1] wd) = (unpack 24 5 P).toList := by
-  rw [abWordK_rep szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
-
-theorem elems_of_blocks {f : Nat → Bool} {c nb : Nat} (hc : c ≤ nb * 256)
-    (h : ∀ s < nb, allBlk (s * 256) f 256 = true) : ∀ k < c, f k = true := by
-  intro k hk
-  have hs : k / 256 < nb := by omega
-  have := allBlk_spec (h (k / 256) hs) (k % 256) (Nat.mod_lt _ (by norm_num))
-  have e : Nat.add (k / 256 * 256) (k % 256) = k := by
-    change k / 256 * 256 + k % 256 = k
-    omega
-  rwa [e] at this
+  rw [SporSch.MOC.abWordK_rep' szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
 
 theorem clsOK' : ClsOK 24 5 tA tB 2 1000 M12SCL := by
   intro j hj
   have hj1 : j < 1 := by simpa [M12SCL] using hj
   interval_cases j
-  exact ⟨M12SCL.h0, elems_of_blocks (by decide) M12SCL.hb0, fun i hi => absurd hi (by omega)⟩
+  exact ⟨M12SCL.h0, M12OC.elems_of_blocks (by decide) M12SCL.hb0, fun i hi => absurd hi (by omega)⟩
 
 theorem chainQ : ChainK 24 5 [m12A1, m12B1] m12Words (#v[0, 1, 2, 3, 4] : Vector (Fin 24) 5)
     M12DQ.S M12DQ.SI M12DQ.LR M12DQ.TR M12DQ.TRI 12 M12DQ.BP 2 16 := by
@@ -139,8 +122,6 @@ theorem chainC : ChainK 24 5 (m12SigmaCentWords.map (evalCodes [m12A1, m12B1]))
 theorem model : m12D.check = true ∧ m12D.orderCertificate = 95040 := by
   obtain ⟨h1, h2⟩ := chainK_check (by decide) (by decide) chainQ
   exact ⟨h1, h2.trans (by decide)⟩
-
-theorem ssq : m12Sigma * m12Sigma = 1 := by decide
 
 theorem hG : m12D.originalSubgroup = Subgroup.closure {m12A1, m12B1} := by
   rw [m12D, certificate_originalSubgroup]
@@ -169,7 +150,7 @@ theorem sCent0 (x : Equiv.Perm (Fin 24)) (px : CFSG.KS.Raw.Orb.PRep 24 5 (XS.get
     Nat.card ↥(m12D.originalSubgroup ⊓ Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin 24)))) =
       CS.getD 0 0 := by
   have px' : CFSG.KS.Raw.Orb.PRep 24 5 M12S x := px
-  obtain rfl : x = m12Sigma := CFSG.KS.SporSch.MOC.prep_unique px' (prep_of_imageList imgS)
+  obtain rfl : x = m12Sigma := Suz27216.suzPrep_eq px' (prep_of_imageList imgS)
   have pR : CFSG.KS.Raw.Orb.PRep 24 5 (M12SCL.getD 0 clsD0).R m12Sigma := by
     rw [Nat.eq_of_beq_eq_true repS]
     exact prep_of_imageList imgS
@@ -226,7 +207,7 @@ theorem sigma : m12Sigma * m12Sigma = 1 ∧ m12D.sift (m12Sigma * m12A1 * m12Sig
     (P := fun y : Equiv.Perm (Fin 24) => y * m12A1 = m12A1 * y ∧ y * m12B1 = m12B1 * y)
     (f := commAll 24 [toTable m12A1, toTable m12B1]) (fun T y hT => by
       simp only [commAll, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-      rw [commT_iff hT (rep_toTable hn32 m12A1), commT_iff hT (rep_toTable hn32 m12B1)])
+      rw [OddStandard.commT_iff hT (rep_toTable hn32 m12A1), OddStandard.commT_iff hT (rep_toTable hn32 m12B1)])
     (forall₂_levelTables hn32 m12D) (rep_toTable hn32 m12Sigma)
   rw [hspec, List.countP_eq_zero]
   intro y hy
@@ -276,7 +257,7 @@ theorem cent : m12SigmaCentQ.check = true ∧ m12SigmaCentQ.orderCertificate = 1
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hh
   have himg := chainC.2.2.2.1 j hj
   rw [List.getD_eq_getElem _ _ hj] at himg
-  exact commT_of_commK himg imgS (allN_spec commC j (by simpa [m12SigmaCentWords] using hj))
+  exact SporSch.MOC.commT_of_commK' himg imgS (allN_spec commC j (by simpa [m12SigmaCentWords] using hj))
 
 theorem facts : (m12D.check = true ∧ m12D.orderCertificate = 95040)
     ∧ (m12Sigma * m12Sigma = 1 ∧ m12D.sift (m12Sigma * m12A1 * m12Sigma⁻¹) 0 = true ∧

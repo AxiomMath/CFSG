@@ -14,14 +14,6 @@ open CFSG.ClassicalInvolution.PhanB3.S.Std
 
 variable {K : Type} [Field K]
 
-theorem pr_bf_add_right (M : Model K) (x y z : Vec K) :
-    bf M x (y + z) = bf M x y + bf M x z := by
-  rw [bf_comm, bf_add_left, bf_comm M y x, bf_comm M z x]
-
-theorem pr_bf_zero_right (M : Model K) (x : Vec K) : bf M x 0 = 0 := by
-  have := bf_smul_right M 0 x x
-  simpa using this
-
 theorem pr_tauV_zero (M : Model K) : tauV M (0 : Vec K) = 0 := by
   funext s
   rcases s with i | i | u <;> simp [tauV]
@@ -69,7 +61,7 @@ theorem PairData.ker {M : Model K} {a c : Vec K} {γ η : K} (h : PairData M a c
   have e2 := congrArg (bf M c) hr
   have e3 := congrArg (bf M (tauV M a)) hr
   have e4 := congrArg (bf M (tauV M c)) hr
-  simp only [pr_bf_add_right, bf_smul_right, pr_bf_zero_right] at e1 e2 e3 e4
+  simp only [D.bf_add_right, bf_smul_right, pr_bf_zero_right] at e1 e2 e3 e4
   rw [b_aa, b_ac, b_asa, b_asc] at e1
   rw [b_ca, b_cc, b_csa, b_csc] at e2
   rw [b_sa_a, b_sa_c, b_sasa, b_sasc] at e3

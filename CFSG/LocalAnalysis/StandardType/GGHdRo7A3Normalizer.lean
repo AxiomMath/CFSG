@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7A3Basic
 import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.PermAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.StandardType.HdRo7A3
 open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7A3NormAux_two_mul_two : (2 : ZMod 3) * 2 = 1 := by decide
-private lemma hdRo7A3NormAux_two : (2 : ZMod 3) = -1 := by decide
 
 private theorem hdRo7A3NormAux_permHom {p m : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {θ : (Fin m → ZMod p) →ₗ[ZMod p] V} {z : V}
@@ -205,7 +203,7 @@ private theorem hdRo7A3NormAux_centralizer {p m : ℕ} [Fact p.Prime] {V : Type}
     refine ⟨2 * ψ (T (θ (Pi.single i 1 - Pi.single b0 1))), ?_⟩
     calc T (θ (Pi.single i 1 - Pi.single b0 1))
         = ((2 : ZMod 3) * 2) • T (θ (Pi.single i 1 - Pi.single b0 1)) := by
-            rw [hdRo7A3NormAux_two_mul_two, one_smul]
+            rw [hdRo7DSmGenAux_two_mul_two, one_smul]
       _ = (2 : ZMod 3) • ((2 : ZMod 3) • T (θ (Pi.single i 1 - Pi.single b0 1))) := by
             rw [← smul_smul]
       _ = (2 : ZMod 3) • (ψ (T (θ (Pi.single i 1 - Pi.single b0 1))) •
@@ -378,6 +376,6 @@ theorem a3_normalizer_holds : A3NormalizerLeaf := by
       refine ⟨hM, π, ?_⟩
       intro u hu
       rw [← ha_eq, mul_apply_eq_comp, hlam u hu, hlam2, map_smul, hΦ π u hu,
-        hdRo7A3NormAux_two, neg_one_smul]
+        pkF_two, neg_one_smul]
 
 end CFSG.StandardType.HdRo7A3

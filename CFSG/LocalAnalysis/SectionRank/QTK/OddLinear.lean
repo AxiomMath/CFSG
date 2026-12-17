@@ -15,10 +15,6 @@ namespace CFSG.SectionRank.QTK
 
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 
-theorem not_dvd_four_of_odd_prime {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : ¬ r ∣ 4 := fun h4 =>
-  hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp
-    (hr.dvd_of_dvd_pow (show r ∣ 2 ^ 2 by simpa using h4)))
-
 theorem qtkSimpleList_of_psl_odd {S : Type} [Group S] [Finite S] {n p f : ℕ} (hp2 : p ≠ 2)
     (hQT : CFSG.Open.evenRank S ≤ 2) (hm : StatedClassicalModel S .PSL n p f) :
     QTKSimpleList S := by

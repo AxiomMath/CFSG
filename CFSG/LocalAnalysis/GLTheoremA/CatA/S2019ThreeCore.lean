@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019ThreeRestrict
 import CFSG.RankThree.PartOne.FTL.Frattini
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Outer
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -17,45 +21,6 @@ open scoped commutatorElement
 universe u
 
 variable {F : Type*} [Field F] [Finite F] [CharP F 3]
-
-theorem commutator_eq_bot_of_commutator_commutator {G : Type*} [Group G] {T J : Subgroup G}
-    (hJ : ⁅J, J⁆ = J) (h : ⁅⁅T, J⁆, J⁆ = ⊥) : ⁅T, J⁆ = ⊥ := by
-  have h2 : ⁅⁅J, T⁆, J⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm J T]
-    exact h
-  have h3 : ⁅⁅J, J⁆, T⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h2 h
-  rw [hJ] at h3
-  rw [Subgroup.commutator_comm]
-  exact h3
-
-theorem conj_mem_commutator {G : Type*} [Group G] {H K : Subgroup G} {g : G}
-    (hgH : g ∈ Subgroup.normalizer (H : Set G)) (hgK : g ∈ Subgroup.normalizer (K : Set G))
-    {c : G} (hc : c ∈ ⁅H, K⁆) : g * c * g⁻¹ ∈ ⁅H, K⁆ := by
-  rw [Subgroup.commutator_def] at hc ⊢
-  induction hc using Subgroup.closure_induction with
-  | mem c hc =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hc
-    refine Subgroup.subset_closure ⟨g * a * g⁻¹, (Subgroup.mem_normalizer_iff.1 hgH a).1 ha,
-      g * b * g⁻¹, (Subgroup.mem_normalizer_iff.1 hgK b).1 hb, ?_⟩
-    rw [conjugate_commutatorElement]
-  | one => simp
-  | mul a b _ _ iha ihb =>
-    have e : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [e]
-    exact mul_mem iha ihb
-  | inv a _ iha =>
-    have e : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem iha
-
-theorem normalizer_commutator {G : Type*} [Group G] {H K : Subgroup G} {g : G}
-    (hgH : g ∈ Subgroup.normalizer (H : Set G)) (hgK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => conj_mem_commutator hgH hgK hc, fun hc => ?_⟩
-  have := conj_mem_commutator (inv_mem hgH) (inv_mem hgK) hc
-  simpa [mul_assoc] using this
 
 section Restrict
 
@@ -96,7 +61,7 @@ theorem commutator_fix_of_restrict {J T P : Subgroup (LinearMap.GeneralLinearGro
     intro h g hg w hw
     have hgS := hTJS hg
     have h1 : r ⟨g, hgS⟩ ∈ ⁅(T.subgroupOf S).map r, (J.subgroupOf S).map r⁆ := by
-      rw [← Subgroup.map_commutator, ← subgroupOf_commutator hTW hJW]
+      rw [← Subgroup.map_commutator, ← subgroupOf_commutator_of_le hTW hJW]
       exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hg)
     rw [h, Subgroup.mem_bot, restrictGL_eq_one_iff] at h1
     exact h1 w hw
@@ -156,7 +121,7 @@ theorem commutator_fix_of_restrict {J T P : Subgroup (LinearMap.GeneralLinearGro
   apply hfinal
   refine IH (P' := (P.subgroupOf S).map r) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   ·
-    rw [← Subgroup.map_commutator, ← subgroupOf_commutator hJW hJW, hJp]
+    rw [← Subgroup.map_commutator, ← subgroupOf_commutator_of_le hJW hJW, hJp]
   ·
     intro M' hM'J' hJ'M' hy'
     obtain ⟨y', hy'P', hy'1, hy'M'⟩ := hy'
@@ -266,7 +231,7 @@ theorem core_three (d : ℕ) :
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := finite_generalLinearGroup (F := F) (V := V)
+  have := finite_GL (E := F) (W := V)
   have hrestr : ∀ W : Submodule F V, W ≠ ⊤ → ∀ {T : Subgroup (LinearMap.GeneralLinearGroup F V)},
       J ≤ Subgroup.normalizer (T : Set (LinearMap.GeneralLinearGroup F V)) → IsPGroup 2 T →
       T ≤ stabSub W → J ≤ stabSub W → ∀ g ∈ ⁅T, J⁆, ∀ w ∈ W,
@@ -298,7 +263,7 @@ theorem core_three (d : ℕ) :
     exact mul_mem ht h1
   have hJT0 : J ≤ Subgroup.normalizer
       ((⁅T, J⁆ : Subgroup (LinearMap.GeneralLinearGroup F V)) : Set _) := fun j hj =>
-    normalizer_commutator (hJT hj) (Subgroup.le_normalizer hj)
+    mem_normalizer_commutator' (hJT hj) (Subgroup.le_normalizer hj)
   have hTeq : ⁅T, J⁆ = T := by
     by_contra hneq
     have hcard : Nat.card ↥⁅T, J⁆ < Nat.card T :=
@@ -650,7 +615,7 @@ theorem commutator_eq_bot_of_quadratic_lift_three {S K : Type*} [Group S] [Group
       obtain ⟨m₂, hm₂, hz₂⟩ := hdec b hb
       have ea : a = m₁ * (m₁⁻¹ * a) := by group
       have eb : b = m₂ * (m₂⁻¹ * b) := by group
-      rw [ea, eb, commutatorElement_mul_mul_of_central
+      rw [ea, eb, commutator_mul_central
         (fun w => Subgroup.mem_center_iff.1 (hker hz₁) w)
         (fun w => Subgroup.mem_center_iff.1 (hker hz₂) w)]
       rw [commutatorElement_def]

@@ -142,7 +142,7 @@ theorem f4_three_perx (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Pr
       hg0C hg0 hperf hp hordW hS hSn P hPfin hPq hPQ hPR hPadj hPnorm hPcent hx c hcS hkerZ
   have hkd := f4Three_kernel_of_fixed δ hδ Fr hFr hp hp3 hb hap hb1
   have hrootneg : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   rcases hkd with hA | ⟨v, hlong | hshort⟩
   ·
     have hspan : rootSpan .F4 L (rootCharKernel b) = ⊥ := by

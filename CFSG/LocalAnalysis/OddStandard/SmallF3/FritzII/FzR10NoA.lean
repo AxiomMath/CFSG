@@ -18,15 +18,6 @@ open Certificates.FzR10A Certificates.FzR10 Subgroup CFSG.OddStandard.SmallF3.Ha
 
 variable {G : Type} [Group G] [Finite G] {t : G} {x₁ x₂ lam rho tau : G} {T₂ : Subgroup G}
 
-omit [Finite G] in
-theorem fzr_a_base_le_wreath :
-    (baseGrp x₁ x₂ : Subgroup G) ≤ wreathGrp x₁ x₂ lam := by
-  unfold baseGrp wreathGrp
-  apply Subgroup.closure_mono
-  intro g hg
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg ⊢
-  tauto
-
 @[expose] noncomputable def fzrANum {Q R P : Subgroup G} {a b : G} {Mt Ms Ml : Mat}
     (S : FzR10ASet t tau lam rho (fourGrp x₁ x₂) (baseGrp x₁ x₂) (ctxW t x₁ x₂) Q R T₂ P a b)
     (hM : FzR10AMats t tau lam a b Mt Ms Ml) (htP : t ∉ P) :
@@ -55,7 +46,7 @@ theorem fzr_a_base_le_wreath :
   mu_rho := fun _ hx => fzrAMu_rho S hx
   mu_inW := fun _ h => fzrAMu_inW S hM h
   mu_inTL := fun _ hx h =>
-    fzrAMu_inTL S hM hx h fzr_a_base_le_wreath (Subgroup.subset_closure (by simp))
+    fzrAMu_inTL S hM hx h fzrAux_base_le_wreath (Subgroup.subset_closure (by simp))
   mu_inTZ := fun _ hz _ hx h => fzrAMu_inTZ S htP hz hx h
   t_mem := S.str.RT (S.str.QR (S.str.WQ S.str.t_mem))
   t_sq := S.str.t_sq

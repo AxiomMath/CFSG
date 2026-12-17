@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelCheck
-public import Certificates.Certificate3375
+import Certificates.Kernel.OmegaEight.ModelCert
 
 public section
 
@@ -10,10 +10,10 @@ namespace CFSG.EvenSmallLie.OmegaEight.Stage1.Model
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 
 
-noncomputable def flagOrbitW : Array (Array ℕ) := Classical.choose Certificates.certificate3375
+noncomputable def flagOrbitW : Array (Array ℕ) := Classical.choose CertificateChecks.KernelO8.cert3375
 
 theorem q3Check_true : q3CheckW flagOrbitW = true :=
-  Classical.choose_spec Certificates.certificate3375
+  Classical.choose_spec CertificateChecks.KernelO8.cert3375
 
 theorem q3_parts :
     (∀ k < 6, (uArr .plus k)[0]! = 0) ∧

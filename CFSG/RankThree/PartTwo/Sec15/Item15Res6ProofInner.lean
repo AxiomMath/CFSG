@@ -55,9 +55,9 @@ theorem step158InnerRank_of_res6 (h134 : Item134) (h48 : Sec4.Item4_8) (h148 : I
   · obtain ⟨c', hc'Ω, hdec, L', hL', hcases⟩ := h2
     rcases hcases with ⟨⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩ | ⟨r, f, e', hr, hf, he', hiso, hε⟩ | ⟨hJ2, -⟩
     ·
-      exact exists_e9_of_mulEquiv φ (ks153ThreeRank _ (h14.chosen136.2 c' hc'Ω L' hL').1)
+      exact Sylow155R1.res1Cent_exists_e9_of_mulEquiv φ (ks153ThreeRank _ (h14.chosen136.2 c' hc'Ω L' hL').1)
     ·
-      exact exists_e9_of_mulEquiv φ exists_e9_alternatingGroup_seven
+      exact Sylow155R1.res1Cent_exists_e9_of_mulEquiv φ exists_e9_alternatingGroup_seven
     ·
       by_cases hpi : Sec4.IsoLThreePi (↥X ⧸ CFSG.pPrimeCore 3 ↥X) r f
       · exact exists_e9_of_isLThreePi ⟨r, f, hr, hf, hpi⟩
@@ -94,7 +94,7 @@ theorem step158InnerRank_of_res6 (h134 : Item134) (h48 : Sec4.Item4_8) (h148 : I
         have hzc : Subgroup.zpowers c' = Subgroup.zpowers c :=
           Proof15Res6.zpowers_eq_of_mem_actTriv hA hA27 hLB hX.2.2.1
             (le_normalizer_pPrimeCoreOf 3 X) hN3 hX3 hcA hc'A hc1 hc'1 hcT hc'T
-        have hL'c : L' ∈ lA A c := (lA_eq_of_zpowers_eq hzc) ▸ hL'
+        have hL'c : L' ∈ lA A c := (Sec13.lA_congr hzc) ▸ hL'
         have hL'3 : 3 ∣ Nat.card L' :=
           (Main148.three_dvd_card_of_isoLThreePi148 (Nat.mul_pos hf he') hiso).trans
             (Subgroup.card_quotient_dvd_card _)
@@ -109,7 +109,7 @@ theorem step158InnerRank_of_res6 (h134 : Item134) (h48 : Sec4.Item4_8) (h148 : I
     exact (hHJ c' L' hc' hL' hJ2).elim
   ·
     obtain ⟨⟨φ⟩, -, -⟩ := h4
-    exact exists_e9_of_mulEquiv φ exists_e9_alternatingGroup_ten
+    exact Sylow155R1.res1Cent_exists_e9_of_mulEquiv φ exists_e9_alternatingGroup_ten
   ·
     obtain ⟨-, -, n, -, -, -, hn, -, hiso, -⟩ := h5
     exact exists_e9_of_isLThreePi ⟨2, 3 * n, ⟨Nat.prime_two⟩, by omega, hiso⟩

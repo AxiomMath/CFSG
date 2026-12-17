@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.FanoCount
 public import CFSG.LargeExtraspecial.S7Seven
 public import CFSG.Adapters.WholeGroupLayer
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs_2
 
 public section
 
@@ -126,7 +127,7 @@ theorem mem_Obar_of_commute_of_isNilpotent (hE : timmesfeldLayer S.Mbar = ⊥)
     (hnil : Group.IsNilpotent (timmesfeldOddCore S.Mbar)) {x : S.O} (hx : x ∈ S.Mbar)
     (hc : ∀ y ∈ S7.Obar S, x * y = y * x) : x ∈ S7.Obar S := by
   have hge : timmesfeldOddCore S.Mbar ≤ timmesfeldFitting S.Mbar := by
-    refine le_sSup ⟨timmesfeldOddCore_normal S.Mbar, ?_⟩
+    refine le_sSup ⟨W4O83.normal_timmesfeldOddCore S.Mbar, ?_⟩
     exact hnil
   have hF : timmesfeldFStar S.Mbar = timmesfeldOddCore S.Mbar := by
     rw [timmesfeldFStar, hE, sup_bot_eq]
@@ -150,7 +151,7 @@ theorem eq_one_of_mem_Lbar_of_commute_Obar (H : Hyp4 S g) (hE : timmesfeldLayer 
   have hdvdO : orderOf s ∣ Nat.card (S7.Obar S) := Subgroup.orderOf_dvd_natCard _ hsO
   have hoddO : Odd (Nat.card (S7.Obar S)) := by
     rw [S7.card_Obar]
-    exact odd_card_timmesfeldOddCore S.Mbar
+    exact W4O83.odd_card_timmesfeldOddCore S.Mbar
   have hgcd : Nat.gcd 2 (Nat.card (S7.Obar S)) = 1 :=
     Nat.coprime_iff_gcd_eq_one.mp (Nat.coprime_two_left.mpr hoddO)
   have hdvd1 : orderOf s ∣ 1 := by
@@ -166,7 +167,7 @@ theorem card_oddCore_of_layer_eq_bot (hw : S.width = 4) (H : Hyp4 S g) (hNo : No
   classical
   have hObarOdd : Odd (Nat.card (S7.Obar S)) := by
     rw [S7.card_Obar]
-    exact S5.odd_card_timmesfeldOddCore S.Mbar
+    exact W4O83.odd_card_timmesfeldOddCore S.Mbar
   have hnorm : ∀ s ∈ S.Lbar g, ∀ x ∈ S7.Obar S, s * x * s⁻¹ ∈ S7.Obar S :=
     fun s hs x hx => S7.conj_mem_Obar (S.Lbar_le_Mbar g hs) hx
   have h9 : ∀ s ∈ S.Lbar g, s ≠ 1 →
@@ -180,7 +181,7 @@ theorem card_oddCore_of_layer_eq_bot (hw : S.width = 4) (H : Hyp4 S g) (hNo : No
         omega)
     have ha2 : a * a = 1 := S4.mul_self_of_mem_Lbar S H.conj_mem haL
     have hb2 : b * b = 1 := S4.mul_self_of_mem_Lbar S H.conj_mem hbL
-    have habc : a * b = b * a := S4.Lbar_comm S H.conj_mem haL hbL
+    have habc : a * b = b * a := Setting.Lbar_comm S H.conj_mem haL hbL
     have habL : a * b ∈ S.Lbar g := (S.Lbar g).mul_mem haL hbL
     have hab1 : a * b ≠ 1 := by
       intro h
@@ -203,7 +204,7 @@ theorem card_oddCore_of_layer_eq_bot (hw : S.width = 4) (H : Hyp4 S g) (hNo : No
   have hL2 : ∀ s ∈ S.Lbar g, s * s = 1 :=
     fun s hs => S4.mul_self_of_mem_Lbar S H.conj_mem hs
   have hLc : ∀ s ∈ S.Lbar g, ∀ s' ∈ S.Lbar g, s * s' = s' * s :=
-    fun s hs s' hs' => S4.Lbar_comm S H.conj_mem hs hs'
+    fun s hs s' hs' => Setting.Lbar_comm S H.conj_mem hs hs'
   have hCF : ∀ x ∈ S7.Obar S, (∀ s ∈ S.Lbar g, s * x = x * s) → x = 1 :=
     fun x hx hc => S5.eq_one_of_mem_of_commute H hObarOdd hx hc
   have hfaith : ∀ s ∈ S.Lbar g, (∀ x ∈ S7.Obar S, s * x = x * s) → s = 1 :=

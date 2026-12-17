@@ -1,7 +1,7 @@
 module
 
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BA2AAA1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BA2AAA2A
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BA2AAA1AA
 
 public section
 
@@ -28,7 +28,7 @@ theorem s16h_e3_l3_three_involution_rank_normalizer
   by_cases hτC : τ ∈ centSub (commSub ⊤ L)
   · exact s16h_e3_l3_three_rank_normalizer_of_central_aux hW ht ht2 ht1 htr hconc hcomp hthin hZ hL3
       hd3 hτ hτ2 hτ1 hτN hτC
-  · exact le_trans (s16h_e3_l3_three_rank_normalizer_of_not_central hW ht ht2 ht1 htr hconc
+  · exact le_trans (s16h_e3_l3_three_commSub_rank_ge_four_aux hW ht ht2 ht1 htr hconc
       hcomp hthin hZ hL3 hd3 hτ hτ2 hτ1 hτN hτC)
       (rk_mono (commSub_mono le_top le_rfl))
 

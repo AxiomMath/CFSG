@@ -14,7 +14,7 @@ theorem borelTitsConcl_of_lieModel {Y : Type} [Group Y] {t : Assembly.LowTwoRank
     BorelTitsConcl p Y := by
   intro U hU hUp
   obtain ⟨S, P, hP, hN, -, -, hS, -⟩ :=
-    Milestones.cl_lit_borel_tits_local_parabolic_all_models Y t n p f hmodel U hU hUp
+    LieType.BorelTits.lieModel_conclusion Y t n p f hmodel U hU hUp
   exact ⟨S, P, hP, hN, hS ht⟩
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

@@ -41,8 +41,8 @@ theorem twoSec_central_of_caseI (htri : ExactShapeTrichotomy) (hlookup : AltComp
     refine hnear (z * x) hzxC hc ?_ ?_ ?_
     · intro h'
       exact hx1 (mul_eq_left.1 h')
-    · rw [hp, card_fixFin_of_isSwap hτ]; omega
-    · rw [hp, card_fixFin_of_isSwap hτ]; omega
+    · rw [hp, card_fixFin_of_isSwap' hτ]; omega
+    · rw [hp, card_fixFin_of_isSwap' hτ]; omega
   rcases twoSec_cases_O htri hlookup hHN hOut hFour T θ hn hx hτ hx2 hfus hzx with
     h1 | ⟨b, hb, hzb, hbz, hcard⟩ | h1
   · exact h1

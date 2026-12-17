@@ -19,9 +19,9 @@ theorem four_pow_dvd_card (Y : Type) [Group Y] [Finite Y] :
     intro K
     have : IsSimpleGroup (K.1 ⧸ center K.1) := K.2.1.2.1
     have hnc : ∃ a b : K.1 ⧸ center K.1, a * b ≠ b * a := K.2.1.2.2
-    have hq := CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hnc
+    have hq := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnc
     have hcen : center (K.1 ⧸ center K.1) = ⊥ :=
-      CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc
+      HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
     exact CFSG.LocalAnalysis.ComponentInitial.exists_four_group_of_two_le_pRank
       (CFSG.LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hq
         (by rw [hcen, Subgroup.card_bot]; exact odd_one))

@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidi
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldInclusion
 public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionTypeExceptions
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -67,13 +72,6 @@ theorem solvableRadical_eq_bot_of_mulEquiv_perm_six (e : G ≃* Equiv.Perm (Fin 
   rw [h, Subgroup.mem_bot] at hx'
   rw [Subgroup.mem_bot]
   exact e.injective (hx'.trans (map_one e).symm)
-
-theorem exists_ne_of_isPerfect [Nontrivial G] [Group.IsPerfect G] :
-    ∃ x y : G, x * y ≠ y * x := by
-  by_contra h
-  push Not at h
-  have : IsMulCommutative G := ⟨⟨h⟩⟩
-  exact Group.IsPerfect.not_isMulCommutative G this
 
 end Radical
 
@@ -554,31 +552,6 @@ theorem nonempty_commutator_mulEquiv_alternating {H : Subgroup G}
     (Subgroup.equivMapOfInjective _ _ H.subtype_injective).symm).trans
       ((Subgroup.equivMapOfInjective _ _ e.injective).trans (MulEquiv.subgroupCongr h2))⟩
 
-theorem mul_conj_eq (α : MulAut G) (x : G) :
-    α * MulAut.conj x = MulAut.conj (α x) * α := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem conj_injective_of_center_eq_bot (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [← h, Subgroup.mem_center_iff]
-  intro y
-  have h1 := congrArg (fun α : MulAut G => α y) (MonoidHom.mem_ker.mp hx)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * x = x * y * x⁻¹ * x := by rw [h1]
-    _ = x * y := by group
-
-theorem exists_finset_card_four {α : Type*} [Finite α] (h : 4 ≤ Nat.card α) :
-    ∃ s : Finset α, s.card = 4 := by
-  have := Fintype.ofFinite α
-  have h' : 4 ≤ (Finset.univ : Finset α).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact h
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq h'
-  exact ⟨s, hs⟩
-
 end Transport
 
 variable {K : Type} [Field K]
@@ -641,8 +614,8 @@ theorem symplectic_prime_subfield_fixed_group_and_full_centralizer {ℓ p f r : 
       (Or.inl (Or.inr hK4))
   have hTp : Group.IsPerfect (StatedProj (StatedSp r K)) :=
     CFSG.ClassicalGroups.Symplectic.symplectic_projective_perfect r K
-      (Or.inl (exists_finset_card_four hK4))
-  have hTnc : ∃ x y : StatedProj (StatedSp r K), x * y ≠ y * x := exists_ne_of_isPerfect
+      (Or.inl (exists_finset_card_four_of_le hK4))
+  have hTnc : ∃ x y : StatedProj (StatedSp r K), x * y ≠ y * x := exists_mul_ne_of_isPerfect
   have hcenter : Subgroup.center (StatedProj (StatedSp r K)) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (StatedProj (StatedSp r K)))
       with h | h
@@ -650,7 +623,7 @@ theorem symplectic_prime_subfield_fixed_group_and_full_centralizer {ℓ p f r : 
     · exfalso
       obtain ⟨x, y, hxy⟩ := hTnc
       exact hxy (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)
-  have hconj := conj_injective_of_center_eq_bot hcenter
+  have hconj := conj_injective_of_center_bot hcenter
   have hinj := subfieldSpProj_injective hr1 k
   have hodd : Odd (orderOf σ) := hσ ▸ hp.odd_of_ne_two (by omega)
   have hfixpts : ∀ x, x ∈ H₀ ↔ fieldAut r K σ x = x := fun x =>
@@ -677,7 +650,7 @@ theorem symplectic_prime_subfield_fixed_group_and_full_centralizer {ℓ p f r : 
     have hperf : Group.IsPerfect (StatedProj (StatedSp r k)) :=
       CFSG.ClassicalGroups.Symplectic.symplectic_projective_perfect r k
         (by rcases hcases with h | h
-            · exact Or.inl (exists_finset_card_four h)
+            · exact Or.inl (exists_finset_card_four_of_le h)
             · exact Or.inr h)
     exact ⟨eH.symm.isSimpleGroup, Group.IsPerfect.ofSurjective (f := eH.toMonoidHom)
       eH.surjective⟩
@@ -762,17 +735,17 @@ theorem symplectic_prime_subfield_fixed_group_and_full_centralizer {ℓ p f r : 
     · intro h x hx
       rw [MulAut.smul_def]
       have h1 := h (MulAut.conj x) ⟨x, hx, rfl⟩
-      rw [mul_conj_eq] at h1
+      rw [aut_mul_conj] at h1
       exact (hconj (mul_right_cancel h1)).symm
     · rintro h _ ⟨x, hx, rfl⟩
       have h1 := h x hx
       rw [MulAut.smul_def] at h1
       change MulAut.conj x * β = β * MulAut.conj x
-      rw [mul_conj_eq, h1]
+      rw [aut_mul_conj, h1]
   refine ⟨hpf, hk, hTs, hTnc, hinj, hfixpts, hrad, fun hne => ?_, fun he => ?_, hfixing, hfield,
     hord, hcent, fun he hx => ?_⟩
   · obtain ⟨hs, hperf⟩ := hsimple hne
-    exact ⟨hs, exists_ne_of_isPerfect⟩
+    exact ⟨hs, exists_mul_ne_of_isPerfect⟩
   · obtain ⟨e⟩ := hexc he
     refine ⟨⟨e⟩, nonempty_commutator_mulEquiv_alternating e, ?_⟩
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]

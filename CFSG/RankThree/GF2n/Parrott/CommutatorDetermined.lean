@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Parrott.Section2Q8Final
 public import CFSG.RankThree.GF2n.Parrott.OrthogonalV
 public import CFSG.RankThree.GF2n.Parrott.Section2J0Normal
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -33,8 +34,8 @@ theorem polarVZMod_pi_mul_left (x₁ x₂ y : J z) :
     exact Subgroup.mem_centralizer_iff.mp hcent (x₁ : G) (J_le_H x₁.2)
   have hcommut : ⁅((x₁ * x₂ : J z) : G), (y : G)⁆ =
       ⁅(x₂ : G), (y : G)⁆ * ⁅(x₁ : G), (y : G)⁆ := by
-    simpa using CFSG.GroupTheory.SuzukiTwoGroup.commutatorElement_mul_left_of_commute
-      (x := (x₁ : G)) (x' := (x₂ : G)) (y := (y : G)) hcomm
+    simpa using Quasithin.F112R.St84.commutatorElement_mul_left_eq
+      (x := (x₁ : G)) (y := (x₂ : G)) (z := (y : G)) hcomm
   have h1 : polarV h (QuotientV.pi z (x₁ * x₂)) (QuotientV.pi z y) =
       polarV h (QuotientV.pi z x₂) (QuotientV.pi z y) *
         polarV h (QuotientV.pi z x₁) (QuotientV.pi z y) := by

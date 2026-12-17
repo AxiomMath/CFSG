@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalJZeroTwoNeighbour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,7 +58,7 @@ theorem le_of_le_sup_oddCore_D4 {Q : Type*} [Group Q] [Finite Q] {A B : Subgroup
           rw [Subgroup.map_sup, (Subgroup.map_eq_bot_iff B).2 (by rw [hρ, QuotientGroup.ker_mk']),
             bot_sup_eq]
   have hodd : Odd (Nat.card (A.map ρ)) :=
-    Odd.of_dvd_nat (CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore Q)
+    Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Q)
       ((card_dvd_of_le hle).trans (card_map_dvd (H := CFSG.oddCore Q) (f := ρ)))
   have hsolv : Group.IsSolvable (A.map ρ) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have hperf : Group.IsPerfect (A.map ρ) := by
@@ -243,7 +247,7 @@ theorem layer_eq_normalClosure_D4 {Y : Type*} [Group Y] [Finite Y] {K : Subgroup
     intro C hC hCO
     rw [hπ, QuotientGroup.ker_mk'] at hCO
     have hodd : Odd (Nat.card C) := Odd.of_dvd_nat
-      (CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore Y) (card_dvd_of_le hCO)
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y) (card_dvd_of_le hCO)
     have : Nontrivial C := CFSG.LocalCores.isQuasisimple_nontrivial hC.1
     have : Group.IsPerfect C := hC.1.1
     exact Group.IsPerfect.not_isSolvable C (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
@@ -287,12 +291,12 @@ section CountC₁
 theorem J₀_map_le_normalizer_yamadaC₁ (h : Setup G L f t) {q : ℕ} (d : TrialityD4Data L q) :
     d.J₀.map L.subtype ≤ normalizer (yamadaC₁ d t : Set G) := fun _ hj =>
   le_normalizer_yamadaC₁ d t (h.centralizer_inf_normalizer_V_le d
-    ⟨h.J₀_map_le_centralizer d hj, map_le_normalizer_map (d.J₀_le_J.trans d.J_le_normalizer_V) hj⟩)
+    ⟨h.J₀_map_le_centralizer d hj, map_subtype_le_normalizer (d.J₀_le_J.trans d.J_le_normalizer_V) hj⟩)
 
 theorem J₀_map_le_normalizer_tD (h : Setup G L f t) {q : ℕ} (d : TrialityD4Data L q) :
     d.J₀.map L.subtype ≤ normalizer ((d.D.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) :=
-  fun _ hj => mem_normalizer_sup (map_le_normalizer_map (d.J₀_le_J.trans d.J_le_normalizer_D) hj)
-    (mem_normalizer_zpowers_of_comm_D4
+  fun _ hj => conj_sup_mem (map_subtype_le_normalizer (d.J₀_le_J.trans d.J_le_normalizer_D) hj)
+    (normalizer_zpowers_of_commute
       (mem_centralizer_singleton_iff.1 (h.J₀_map_le_centralizer d hj)))
 
 theorem yamadaC₁_le_normalizer_tD (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
@@ -306,7 +310,7 @@ theorem inv_mul_conj_mem_tD_of_mem_yamadaC₁ (h : Setup G L f t) (d : TrialityD
   obtain ⟨hN, φ, -, hφc⟩ := h.yamada_5_3_1_module_all d
   have haC : a ∈ centralizer ({t} : Set G) ⊓
       normalizer ((d.V.map L.subtype : Subgroup G) : Set G) :=
-    ⟨h.J₀_map_le_centralizer d ha, map_le_normalizer_map (d.J₀_le_J.trans d.J_le_normalizer_V) ha⟩
+    ⟨h.J₀_map_le_centralizer d ha, map_subtype_le_normalizer (d.J₀_le_J.trans d.J_le_normalizer_V) ha⟩
   obtain ⟨hy, hφy⟩ := hφc a haC ⟨x, hx⟩
   have hv : (φ (QuotientGroup.mk ⟨x, hx⟩) : G) ∈ d.Y.map L.subtype :=
     map_mono d.V_le_Y (φ (QuotientGroup.mk ⟨x, hx⟩)).2
@@ -329,7 +333,7 @@ theorem D_map_inf_centralizer_J₀ {q : ℕ} (d : TrialityD4Data L q) :
   · rintro x ⟨⟨n, hn, rfl⟩, hxc⟩
     exact ⟨n, ⟨d.D_le_S hn, mem_centralizer_of_coe_mem hxc⟩, rfl⟩
   · rintro _ ⟨n, hn, rfl⟩
-    refine ⟨⟨n, ?_, rfl⟩, coe_mem_centralizer_of_mem hn.2⟩
+    refine ⟨⟨n, ?_, rfl⟩, coe_mem_centralizer_map hn.2⟩
     obtain ⟨a, b, c, rfl⟩ := d.mem_sylowJ₀_iff.1 hn
     exact mul_mem (mul_mem (d.x₂_mem_D a) (d.F_le_D (d.x₅_mem_F b))) (d.F_le_D (d.x₆_mem_F c))
 
@@ -339,12 +343,12 @@ theorem tD_inf_centralizer_J₀ (h : Setup G L f t) {q : ℕ} (d : TrialityD4Dat
   apply le_antisymm
   · rintro x ⟨hx, hxc⟩
     rcases (h.mem_sup_zpowers_iff (map_subtype_le _)).1 hx with h1 | h1
-    · exact mem_sup_left ((D_map_inf_centralizer_J₀ d).le ⟨h1, hxc⟩)
+    · exact Subgroup.mem_sup_left ((D_map_inf_centralizer_J₀ d).le ⟨h1, hxc⟩)
     · have htx : t * x ∈ centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) :=
         mul_mem (h.t_mem_centralizer_J₀ d) hxc
       exact (h.mem_sup_zpowers_iff (map_subtype_le _)).2
         (Or.inr ((D_map_inf_centralizer_J₀ d).le ⟨h1, htx⟩))
-  · refine sup_le ?_ ((zpowers_le).2 ⟨mem_sup_right (mem_zpowers t), h.t_mem_centralizer_J₀ d⟩)
+  · refine sup_le ?_ ((zpowers_le).2 ⟨Subgroup.mem_sup_right (mem_zpowers t), h.t_mem_centralizer_J₀ d⟩)
     rw [← D_map_inf_centralizer_J₀ d]
     exact inf_le_inf_right _ le_sup_left
 
@@ -412,11 +416,6 @@ theorem le_normalizer_oddCore_map (H : Subgroup G) :
   obtain ⟨n', hn', rfl⟩ := hn
   exact ⟨⟨x, hx⟩ * n' * (⟨x, hx⟩ : H)⁻¹, (CFSG.oddCore_normal (G := H)).conj_mem n' hn' _, rfl⟩
 
-theorem odd_card_oddCore_map (H : Subgroup G) :
-    Odd (Nat.card ((CFSG.oddCore H).map H.subtype : Subgroup G)) := by
-  rw [card_map_of_injective H.subtype_injective]
-  exact CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore H
-
 theorem mem_centralizer_leviJ₀_of_mem_oddCore {q : ℕ} (d : TrialityD4Data L q)
     {c : G} (hcO : c ∈ (CFSG.oddCore (centralizer ((d.J₀.map L.subtype : Subgroup G) :
       Set G))).map (centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G)).subtype)
@@ -446,7 +445,7 @@ theorem mem_centralizer_leviJ₀_of_mem_oddCore {q : ℕ} (d : TrialityD4Data L 
       exact one_ne_zero this
     have h3 := orderOf_dvd_natCard (⟨(d.x₂ 1 : G), hxO⟩ : OG)
     rw [h2] at h3
-    exact (Nat.not_even_iff_odd.2 (odd_card_oddCore_map H)) (even_iff_two_dvd.2 h3)
+    exact (Nat.not_even_iff_odd.2 (ComponentClassification.AschbacherTheorem3.odd_card_oddCore_map H)) (even_iff_two_dvd.2 h3)
   · have : (⟨c, hcK⟩ : KG) ∈ center KG := hcen (by rw [mem_subgroupOf]; exact hcO)
     rw [mem_centralizer_iff]
     intro k hk
@@ -514,7 +513,7 @@ theorem oddCore_commute_leviJ₀ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
     (mem_centralizer_iff.1 ((h.yamada_5_3_1_all d).2.2.2.2.2 hx.1) _ ⟨v', hv', rfl⟩).symm
   have hvO : ∀ y ∈ OG, (v' : G) * y = y * v' := by
     refine CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.commute_of_four_group_centralizers
-      (odd_card_oddCore_map H) h.t_mul_t hvv htv h.t_ne_one hv1
+      (ComponentClassification.AschbacherTheorem3.odd_card_oddCore_map H) h.t_mul_t hvv htv h.t_ne_one hv1
       (fun e => h.t_not_mem_L (e ▸ hvL)) (le_normalizer_oddCore_map H (h.t_mem_centralizer_J₀ d))
       (le_normalizer_oddCore_map H (hKH hvK)) ?_ ?_ ?_
     · intro y hy hyt
@@ -640,7 +639,7 @@ theorem not_mem_oddCore_of_mul_self_D4 {Y : Type*} [Group Y] [Finite Y] {y : Y}
   have h3 := orderOf_dvd_natCard (⟨y, hyO⟩ : CFSG.oddCore Y)
   rw [h2] at h3
   exact (Nat.not_even_iff_odd.2
-    (CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore Y))
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y))
     (even_iff_two_dvd.2 h3)
 
 @[expose] def LayerHyp (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) : Prop :=

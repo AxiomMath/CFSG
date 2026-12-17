@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Transport
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7Sp4
 public import CFSG.GH74.Generic.Context
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OneComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,12 +40,12 @@ theorem pPrimeCore_eq_bot_P [Finite K] (hodd : Odd (Nat.card K))
     {u : StatedProj (StatedSp 2 K)} (hu : orderOf u = 2) {M : Subgroup (StatedProj (StatedSp 2 K))}
     (hMX : M ≤ centralizer {u}) (hM : CFSG.IsPComponent 2 (M.subgroupOf (centralizer {u}))) :
     CFSG.pPrimeCore 2 M = ⊥ := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨φ, hφ⟩ := exists_model_conj hodd hu
   apply pPrimeCore_eq_bot_of_map 2 φ
   have hM' := isPComponent_map_subgroupOf 2 φ hMX hM
   have hMX' := Subgroup.map_mono (f := φ.toMonoidHom) hMX
-  rw [map_centralizer_singleton] at hM' hMX'
+  rw [map_centralizer_singleton_eq] at hM' hMX'
   rcases hφ with h | h <;> rw [h] at hM' hMX'
   · obtain ⟨hE | hE, h5⟩ := pComponent_centralizer_u1 hodd hMX' hM'
     · rw [hE]
@@ -61,11 +62,11 @@ theorem exists_involution_conj_P [Finite K] (hodd : Odd (Nat.card K))
     (hMX : M ≤ centralizer {u}) (hM : CFSG.IsPComponent 2 (M.subgroupOf (centralizer {u})))
     {w : StatedProj (StatedSp 2 K)} (hw : w ∈ M) (hwo : orderOf w = 2) :
     ∃ r : StatedProj (StatedSp 2 K), r * r = 1 ∧ r⁻¹ * u * r = w := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨φ, hφ⟩ := exists_model_conj hodd hu
   have hM' := isPComponent_map_subgroupOf 2 φ hMX hM
   have hMX' := Subgroup.map_mono (f := φ.toMonoidHom) hMX
-  rw [map_centralizer_singleton] at hM' hMX'
+  rw [map_centralizer_singleton_eq] at hM' hMX'
   have hw' : φ w ∈ M.map φ.toMonoidHom := mem_map_of_mem _ hw
   have hwo' : orderOf (φ w) = 2 := by rw [MulEquiv.orderOf_eq, hwo]
   suffices h : ∃ r', r' * r' = 1 ∧ r'⁻¹ * φ u * r' = φ w by
@@ -96,7 +97,7 @@ theorem cfSp4Comp : GSThmB.CFSp4Comp := by
   apply pPrimeCore_eq_bot_of_map 2 e
   have hM' := isPComponent_map_subgroupOf 2 e hMt hM
   have hMX' := Subgroup.map_mono (f := e.toMonoidHom) hMt
-  rw [map_centralizer_singleton] at hM' hMX'
+  rw [map_centralizer_singleton_eq] at hM' hMX'
   exact pPrimeCore_eq_bot_P hodd (by rw [MulEquiv.orderOf_eq, ht]) hMX' hM'
 
 theorem cfSp4Conj : GSThmB.CFSp4Conj := by
@@ -107,7 +108,7 @@ theorem cfSp4Conj : GSThmB.CFSp4Conj := by
     ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, hK⟩
   have hM' := isPComponent_map_subgroupOf 2 e hMt hM
   have hMX' := Subgroup.map_mono (f := e.toMonoidHom) hMt
-  rw [map_centralizer_singleton] at hM' hMX'
+  rw [map_centralizer_singleton_eq] at hM' hMX'
   obtain ⟨r', hr', hr'u⟩ := exists_involution_conj_P hodd hpp (by rw [MulEquiv.orderOf_eq, ht])
     hMX' hM' (mem_map_of_mem _ hwM) (by
       change orderOf (e w) = 2

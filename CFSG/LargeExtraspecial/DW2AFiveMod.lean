@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.DW2ModSec
 public import CFSG.LargeExtraspecial.DW2ModSixA
 public import CFSG.LargeExtraspecial.DW2ModTv
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -12,8 +14,8 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial.DW
 
 open Module Submodule
-open CFSG.ComponentClassification.OutcomeLocal (IsF2Transvection tv tv_apply tv_ext
-  isF2Transvection_iff exists_apply_eq_one tv_mul_tv_center tv_mul_tv_axis)
+open CFSG.ComponentClassification.OutcomeLocal (IsF2Transvection tv tv_apply isF2Transvection_iff
+  exists_apply_eq_one tv_mul_tv_center tv_mul_tv_axis)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {Y : Subgroup (V ≃ₗ[ZMod 2] V)} {D : Set (V ≃ₗ[ZMod 2] V)} {A B C : Submodule (ZMod 2) V}
@@ -140,7 +142,7 @@ theorem sub_mem_of_center_eq {y y' : Y}
   by_contra haa
   have h1 : φ + φ' ≠ 0 := fun h => hφφ (by
     have := congrArg (· + φ') h
-    simpa [add_assoc, add_self_zmod2] using this)
+    simpa [add_assoc, f2_add_self] using this)
   have hyy' : secHom B C Y hB hC (y * y') = tv (φ + φ') c (by
       rw [LinearMap.add_apply, hφc, hφ'c, add_zero]) := by
     rw [map_mul, hy, hy', tv_mul_tv_center]
@@ -214,7 +216,7 @@ theorem lift_mul_of_axis_eq {y y' : Y} {φ : Dual (ZMod 2) (Sec B C)} {c c' : Se
   have h0 : φ (c + c') = 0 := by rw [map_add, hφc, hφc', add_zero]
   have hcc0 : c + c' ≠ 0 := fun h => hcc' (by
     have := congrArg (· + c') h
-    simpa [add_assoc, add_self_zmod2] using this)
+    simpa [add_assoc, f2_add_self] using this)
   have hyy' : secHom B C Y hB hC (y * y') = tv φ (c + c') h0 := by
     rw [map_mul, hy, hy', tv_mul_tv_axis]
   have hD : ((y * y' : Y) : V ≃ₗ[ZMod 2] V) ∈ D := by
@@ -292,11 +294,11 @@ theorem finrank_commSub_sup_le (hgen : Y = Subgroup.closure D)
     · simp [Lf, hc']
     by_cases hcc : c = c'
     · subst hcc
-      rw [add_self_zmod2, add_self_zmod2]
+      rw [f2_add_self, f2_add_self]
       simp [Lf]
     have hcc0 : c + c' ≠ 0 := fun h => hcc (by
       have := congrArg (· + c') h
-      simpa [add_assoc, add_self_zmod2] using this)
+      simpa [add_assoc, f2_add_self] using this)
     obtain ⟨φ, hφ0, hφc, hφc'⟩ := hax c c'
     obtain ⟨y, hyD, hy⟩ := hsurj _ ((isF2Transvection_iff _).mpr ⟨φ, c, hφc, hφ0, hc, rfl⟩)
     obtain ⟨y', hyD', hy'⟩ := hsurj _ ((isF2Transvection_iff _).mpr ⟨φ, c', hφc', hφ0, hc', rfl⟩)

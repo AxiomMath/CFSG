@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCenterOver
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanReeCenterOverGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,7 +18,7 @@ theorem kFactReeCenterOver :
   have hK : Nat.card (GaloisField 3 (2 * a + 1)) = 3 ^ (2 * a + 1) :=
     GaloisField.card 3 (2 * a + 1) (by omega)
   obtain ⟨⟨P, hP⟩, -, -, -⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e T₁ P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T₁ P
   have hU : (T₁ : Subgroup L).map e'.toMonoidHom =
       ReeModel.stdU a (GaloisField 3 (2 * a + 1)) := he'.trans hP
   have hZ : ((T₁ : Subgroup L) ⊓ Subgroup.centralizer ((T₁ : Subgroup L) : Set L)).map
@@ -26,7 +28,7 @@ theorem kFactReeCenterOver :
           Set ↥(ReeTag.G2.reeGamma (GaloisField 3 (2 * a + 1)) a)) := by
     ext x
     obtain ⟨y, rfl⟩ := e'.surjective x
-    rw [ReeModel.mem_map_iff, Subgroup.mem_inf, Subgroup.mem_inf, ← hU, ReeModel.mem_map_iff,
+    rw [mem_map_equiv_iff, Subgroup.mem_inf, Subgroup.mem_inf, ← hU, mem_map_equiv_iff,
       ReeModel.mem_centralizer_map_iff]
   have hY' : ReeModel.stdU a (GaloisField 3 (2 * a + 1)) ⊓ Subgroup.centralizer
         ((ReeModel.stdU a (GaloisField 3 (2 * a + 1)) :
@@ -42,6 +44,6 @@ theorem kFactReeCenterOver :
   rw [eq_top_iff]
   intro x _
   have hx : e' x ∈ Y.map e'.toMonoidHom := by rw [htop]; exact Subgroup.mem_top _
-  rwa [ReeModel.mem_map_iff] at hx
+  rwa [mem_map_equiv_iff] at hx
 
 end CFSG.AGLEmbedding

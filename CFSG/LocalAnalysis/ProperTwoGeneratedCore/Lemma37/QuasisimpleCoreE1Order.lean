@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1Final
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1OddCores
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1CentUAction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -75,7 +76,7 @@ theorem orderOf_self_forty_facts :
   refine ⟨orderOf_eq_prime (by rw [pow_two]; exact d.self_mul_self) d.self_ne_one,
     orderOf_eq_prime (by rw [pow_two]; exact d.caseC3BCD.forty_mul_self) d.forty_ne_one,
     fun h => d.not_isConj_forty_self (isConj_comm.mp h), fun t ht => ?_⟩
-  have htt := mul_self_eq_one_of_orderOf_eq_two ht
+  have htt := mul_self_of_orderOf_eq_two ht
   have ht1 : t ≠ 1 := fun h => by rw [h, orderOf_one] at ht; exact absurd ht (by decide)
   by_cases hg : CaseC3.Genuine (Subgroup.center J) t
   · exact Or.inr ((d.isConj_forty_iff htype htt ht1).mpr hg)

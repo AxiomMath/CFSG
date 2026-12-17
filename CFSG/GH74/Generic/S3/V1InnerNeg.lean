@@ -12,7 +12,7 @@ open CFSG.GH74.KGroups.L3Eps (InvData GraphData)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.QuasithinUnique.Setup.X5 (normalizerAct normalizerAct_of_mem normalizerAct_apply_mk conjOn coe_conjOn
   mem_centralizer_of_normalizerAct_eq_one eq_one_of_involution_mem_odd)
-open CFSG.GH74.KGroups.Bal (commutator_induction commutator_self_of_quasisimple balance_commute_sub)
+open CFSG.GH74.KGroups.Bal (commutator_induction balance_commute_sub)
 open CFSG.GH74.Generic (exists_two_subgroup_card_ge_four)
 open scoped MatrixGroups commutatorElement
 
@@ -39,7 +39,7 @@ theorem Conf2A.exists_S {t : StatedLieTag} {p f : ℕ} {v w : G} {Iv Iw Ivw P : 
     rfl
   · intro h
     have hz : (⟨v, hvL⟩ : ↥L) ∈ center ↥L := (QuotientGroup.eq_one_iff _).1 h
-    exact C.v_ne_one (congrArg Subtype.val (eq_one_of_involution_mem_odd (C := center ↥L) hodd hz
+    exact C.v_ne_one (congrArg Subtype.val (eq_one_of_involution_mem_odd (Z := center ↥L) hodd hz
       (Subtype.ext C.v_sq)))
 
 theorem v1_inner_of_lib {t : StatedLieTag} {p f : ℕ} (hlib : LibData t p f) {v w : G}
@@ -63,8 +63,8 @@ theorem v1_inner_of_lib {t : StatedLieTag} {p f : ℕ} (hlib : LibData t p f) {v
   have : Group.IsPerfect ↥Iw := hIwq.1
   have hX : StatedClassicalModel (↥Iw ⧸ center ↥Iw) t 3 p f := by
     rcases C.tag with rfl | rfl
-    · exact stated_of_lieModel_PSL C.model_w
-    · exact stated_of_lieModel_PSU C.model_w
+    · exact BProg.B2.T4.T4OutCore.stated_PSL C.model_w
+    · exact BProg.B2.T4.T4OutCore.stated_PSU C.model_w
   obtain ⟨-, hgraph⟩ := hlib _ hX
   obtain ⟨S, hS⟩ := C.exists_S C.le_w C.odd_w hlib hX
   set vb : ↥Iw ⧸ center ↥Iw := QuotientGroup.mk ⟨v, hvIw⟩ with hvb
@@ -238,15 +238,15 @@ theorem v1_inner_of_lib {t : StatedLieTag} {p f : ℕ} (hlib : LibData t p f) {v
   have hv₁Iv : ∀ i ∈ Iv, v₁ * i * v₁⁻¹ ∈ Iv := by
     have hX' : StatedClassicalModel (↥Ivw ⧸ center ↥Ivw) t 3 p f := by
       rcases C.tag with rfl | rfl
-      · exact stated_of_lieModel_PSL C.model_vw
-      · exact stated_of_lieModel_PSU C.model_vw
+      · exact BProg.B2.T4.T4OutCore.stated_PSL C.model_vw
+      · exact BProg.B2.T4.T4OutCore.stated_PSU C.model_vw
     obtain ⟨S', hS'⟩ := C.exists_S C.le_vw C.odd_vw hlib hX'
     have himg := C.image_Iv C.le_vw C.odd_vw hS'
     have hv₁Ivw : v₁ ∈ Ivw := hv₁R.2
     have hB : Iv.map (MulAut.conj v₁).toMonoidHom ≤ Iv := by
       refine KGroups.Bal.perfect_le_of_central_coset (A := Iv) (H := Ivw)
         (Z := (center ↥Ivw).map Ivw.subtype) ?_ C.le_vw ?_ ?_ ?_
-      · rw [← Subgroup.map_commutator, commutator_self_of_quasisimple C.comp_v.isQuasisimple]
+      · rw [← Subgroup.map_commutator, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self C.comp_v.isQuasisimple]
       · rintro _ ⟨z, -, rfl⟩
         exact z.2
       · rintro _ ⟨z, hz, rfl⟩ h hh
@@ -481,7 +481,7 @@ theorem v1_inner_of_lib {t : StatedLieTag} {p f : ℕ} (hlib : LibData t p f) {v
       rw [Subgroup.mem_center_iff]
       intro y
       exact Subtype.ext (mem_centralizer_singleton_iff.1 (C.comp_w.1.1 y.2))
-    exact hw1 (congrArg Subtype.val (eq_one_of_involution_mem_odd (C := center ↥Iw) C.odd_w hz
+    exact hw1 (congrArg Subtype.val (eq_one_of_involution_mem_odd (Z := center ↥Iw) C.odd_w hz
       (Subtype.ext hw2)))
 
 end Main

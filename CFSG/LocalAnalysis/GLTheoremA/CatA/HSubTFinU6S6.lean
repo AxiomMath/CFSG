@@ -14,7 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.HSubT
 open CFSG.Open CFSG.Fischer CFSG.LocalAnalysis.GLTheoremA.LevelLieU6
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.LieType.SemisimpleCentralizers.Held Matrix
-open CFSG.LieType.SemisimpleCentralizers.OrderThree (nonempty_quotientCenter_mulEquiv_of_surjective)
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
@@ -57,12 +56,12 @@ theorem three_dvd_card_of_component_fix (β : MulAut S6) (hβ : β ^ 3 = 1)
     have ex : cj x = (cj x * x⁻¹) * x := by group
     have ey : cj y = (cj y * y⁻¹) * y := by group
     rw [map_commutatorElement, ex, ey]
-    exact commutatorElement_central_mul hz1 hz2
+    exact commutatorElement_center_mul hz1 hz2
   let X : Subgroup M6 := (fixSubgroup β).comap piS6
   let Lh : Subgroup M6 := L.comap piS6
   let P : Subgroup M6 := ⁅Lh, Lh⁆
   let C : Subgroup M6 := fixSubgroup cj
-  have hLh_sub : IsSubnormal Lh X := isSubnormal_comap_open piS6 hL.2.1
+  have hLh_sub : IsSubnormal Lh X := RankThreeUC.S15.isSubnormal_comap_aux piS6 hL.2.1
   have hPsub_X : IsSubnormal P X := isSubnormal_commutator_open hLh_sub
   have hP_le_C : P ≤ C := by
     refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
@@ -93,14 +92,14 @@ theorem three_dvd_card_of_component_fix (β : MulAut S6) (hβ : β ^ 3 = 1)
     rw [MonoidHom.mem_ker, map_mul, map_inv, hpx, mul_inv_cancel]
   have hPperf : ⁅P, P⁆ = P := by
     apply le_antisymm
-    · exact commutator_self_le P
+    · exact sd_commutator_self_le P
     · show ⁅Lh, Lh⁆ ≤ ⁅P, P⁆
       refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
       obtain ⟨z₁, hz₁, p, hp, rfl⟩ := hPdecomp x hx
       obtain ⟨z₂, hz₂, q, hq, rfl⟩ := hPdecomp y hy
-      rw [commutatorElement_central_mul hz₁ hz₂]
+      rw [commutatorElement_center_mul hz₁ hz₂]
       exact Subgroup.commutator_mem_commutator hp hq
-  have hPLh : P ≤ Lh := commutator_self_le Lh
+  have hPLh : P ≤ Lh := sd_commutator_self_le Lh
   let πP : ↥P →* ↥L := MonoidHom.codRestrict (piS6.comp P.subtype) L
     (fun p => hPLh p.2)
   have hπsurj : Function.Surjective πP := by
@@ -119,7 +118,7 @@ theorem three_dvd_card_of_component_fix (β : MulAut S6) (hβ : β ^ 3 = 1)
     apply Subtype.ext
     exact Subgroup.mem_center_iff.mp hz g
   have hpf : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hPperf
-  obtain ⟨eQ⟩ := nonempty_quotientCenter_mulEquiv_of_surjective hpf πP hπsurj hπker
+  obtain ⟨eQ⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hpf πP hπsurj hπker
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hL.2.2.2
   have hPQ : CFSG.Open.IsQuasisimple ↥P := ⟨hpf.commutator_eq_top, MulEquiv.isSimpleGroup eQ⟩
   have hPcomp : IsComponentOf P C := ⟨hP_le_C, hPsub_C, hPQ⟩
@@ -132,7 +131,7 @@ theorem three_dvd_card_of_component_fix (β : MulAut S6) (hβ : β ^ 3 = 1)
   have hJcomp : IsComponentOf (P.map ι)
       (Subgroup.centralizer ({B} : Set (GL (Fin 6) F4)) ⊓ StatedSU 6 (2 ^ 1) F4) := by
     rw [← hCmap]
-    exact isComponentOf_map_of_injective ι hι hPcomp
+    exact S172B.Cent.comp_cases_orthDerived_aux1 ι hι hPcomp
   have hτ : ∀ x, resTau hF4 (resTau hF4 x) = x := resTau_invol hF4
   have hτQ : ∀ x : F4, resTau hF4 x = x ^ 2 := fun x => resTau_apply hF4 x
   have hτQ2 : ∀ x : F4, resTau hF4 x = x ^ (2 ^ 1) := fun x => by rw [hτQ x]; norm_num

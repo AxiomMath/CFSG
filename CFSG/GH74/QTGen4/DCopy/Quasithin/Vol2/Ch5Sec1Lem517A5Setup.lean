@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5Setup
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem517A5Block
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -72,7 +74,7 @@ theorem QC_le_Q_F4 (hs : Setting_F4 T M L W F n) :
 theorem Q_le_F4 (hs : Setting_F4 T M L W F n) :
     baum T ⊓ Subgroup.centralizer (W : Set G) ≤ W ⊔ (T ⊓ Subgroup.centralizer (L : Set G)) := by
   rw [← hs.O2, ← hs.CTW]
-  exact inf_le_inf_right _ (Setting.S_le_T T)
+  exact inf_le_inf_right _ (YG.AppD.baum_le_S' T)
 
 theorem mem_decomp_F4 (hs : Setting_F4 T M L W F n) {q : G}
     (hq : q ∈ baum T ⊓ Subgroup.centralizer (W : Set G)) :
@@ -91,7 +93,7 @@ theorem mem_decomp_F4 (hs : Setting_F4 T M L W F n) {q : G}
 theorem W_inf_QC_F4 (hs : Setting_F4 T M L W F n) :
     W ⊓ (baum T ⊓ Subgroup.centralizer (L : Set G)) = ⊥ := by
   rw [eq_bot_iff, ← hs.disj]
-  exact inf_le_inf_left _ (inf_le_inf_right _ (Setting.S_le_T T))
+  exact inf_le_inf_left _ (inf_le_inf_right _ (YG.AppD.baum_le_S' T))
 
 theorem commutator_mem_F4 (hs : Setting_F4 T M L W F n) {q l : G}
     (hq : q ∈ baum T ⊓ Subgroup.centralizer (W : Set G)) (hl : l ∈ L) :
@@ -118,7 +120,7 @@ theorem L_le_normalizer_Q_F4 (hs : Setting_F4 T M L W F n) :
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (hs.W_le_Q_F4 h1)) hq
   intro l hl
-  refine mem_normalizer_of_conj (key l hl) fun q hq => ?_
+  refine mem_normalizer_of_conj' (key l hl) fun q hq => ?_
   have := key l⁻¹ (L.inv_mem hl) q hq
   simpa using this
 
@@ -129,7 +131,7 @@ theorem T_le_normalizer_Q_F4 (hs : Setting_F4 T M L W F n) :
       t * q * t⁻¹ ∈ baum T ⊓ Subgroup.centralizer (W : Set G) := by
     intro t ht q hq
     refine Subgroup.mem_inf.mpr
-      ⟨(Subgroup.mem_normalizer_iff.mp (Setting.T_le_normalizer_S T ht) q).mp hq.1, ?_⟩
+      ⟨(Subgroup.mem_normalizer_iff.mp (CGT.PushingUpLit.BHS7.le_normalizer_baum T ht) q).mp hq.1, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     have htW := hs.sup_le_normalizer_F4 (Subgroup.mem_sup_right ht)
@@ -141,7 +143,7 @@ theorem T_le_normalizer_Q_F4 (hs : Setting_F4 T M L W F n) :
       _ = t * (q * (t⁻¹ * w * t)) * t⁻¹ := by rw [h1]
       _ = t * q * t⁻¹ * w := by group
   intro t ht
-  refine mem_normalizer_of_conj (key t ht) fun q hq => ?_
+  refine mem_normalizer_of_conj' (key t ht) fun q hq => ?_
   have := key t⁻¹ (T.inv_mem ht) q hq
   simpa using this
 
@@ -153,7 +155,7 @@ theorem normalizer_Q_le_F4 (hs : Setting_F4 T M L W F n) :
     apply hs.W_ne_bot_F4
     rw [eq_bot_iff, ← hb]
     exact hs.W_le_Q_F4
-  · exact hs.hyp.sylow.1.to_le (inf_le_left.trans (Setting.S_le_T T))
+  · exact hs.hyp.sylow.1.to_le (inf_le_left.trans (YG.AppD.baum_le_S' T))
 
 theorem rho_eq_one_iff_F4 (_hs : Setting_F4 T M L W F n) (s : ↥(L ⊔ T)) (hsS : (s : G) ∈ baum T) :
     F.ρ s = 1 ↔ (s : G) ∈ baum T ⊓ Subgroup.centralizer (W : Set G) := by
@@ -193,7 +195,7 @@ theorem exists_conj_not_le_F4 (hs : Setting_F4 T M L W F n) :
       rw [e]
       exact Subgroup.inv_mem _ hy
   have hNSU : NS ≤ Subgroup.normalizer (U₀ : Set G) := fun k hk =>
-    mem_normalizer_of_conj (hNU k hk) fun x hx => by
+    mem_normalizer_of_conj' (hNU k hk) fun x hx => by
       have := hNU k⁻¹ (NS.inv_mem hk) x hx
       simpa using this
 
@@ -204,7 +206,7 @@ theorem exists_conj_not_le_F4 (hs : Setting_F4 T M L W F n) :
     rw [e]
     exact U₀.mul_mem (U₀.inv_mem (hWU h1)) hx
   have hLN : L ≤ Subgroup.normalizer (U₀ : Set G) := fun l hl =>
-    mem_normalizer_of_conj (hLU l hl) fun x hx => by
+    mem_normalizer_of_conj' (hLU l hl) fun x hx => by
       have := hLU l⁻¹ (L.inv_mem hl) x hx
       simpa using this
   have hU₀ne : U₀ ≠ ⊥ := by
@@ -213,7 +215,7 @@ theorem exists_conj_not_le_F4 (hs : Setting_F4 T M L W F n) :
     rw [eq_bot_iff, ← hb]
     exact hWU
   have hU₀2 : IsPGroup 2 U₀ :=
-    hs.hyp.sylow.1.to_le (hU₀Q.trans (inf_le_left.trans (Setting.S_le_T T)))
+    hs.hyp.sylow.1.to_le (hU₀Q.trans (inf_le_left.trans (YG.AppD.baum_le_S' T)))
   exact hs.NS (hNSU.trans (hs.hyp.normalizer_le_of_le_F4 hs.h432 hU₀ne hU₀2 hLN))
 
 end Setting_F4

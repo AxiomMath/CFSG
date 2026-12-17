@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.CoreDetectingFamilyAntirealBlocks
 public import CFSG.FeitThompson.Representations.InducedFamilyIrreducibleRowOrthogonal
 public import CFSG.FeitThompson.Representations.CoreCoherentIrreducibleArrayOrthogonality
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
 
 public section
 
@@ -213,7 +214,7 @@ theorem primeDade_four_family_antireal_blocks {G : Type*} [Group G] [Fintype G]
     intro x hx
     by_cases hx1 : x = 1
     · rw [hx1]; exact hf1
-    · refine eq_zero_of_mem_span_of_forall_eq_zero (fun s hs => ?_) hf
+    · refine apply_eq_zero_of_mem_span_int (fun s hs => ?_) hf
       have hxA : x ∉ A ∪ {1} := by
         intro hc
         rcases hc with hc | hc

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4Basic
 public import CFSG.GH74.Generic.BProg.B2.GenLocDiagU
 public import CFSG.GH74.Generic.S1.UniGraph
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData_2
 
 public section
 
@@ -225,3 +226,28 @@ theorem comm_or_anticomm_U4_of_card {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
 end GenLocU4Basic
 
 end CFSG.GH74.Generic.BProg.B2
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocU4QLift
+open CFSG
+open CFSG.GH74
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+open scoped MatrixGroups
+open GenLocU4Basic
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem isUnitaryU_mul {p f : ℕ} (h : UnitaryFieldData p f K) {M N : Matrix (Fin 4) (Fin 4) K}
+    (hM : IsUnitaryU (p ^ f) M) (hN : IsUnitaryU (p ^ f) N) : IsUnitaryU (p ^ f) (M * N) := by
+  unfold IsUnitaryU at *
+  have e : (M * N).map (· ^ (p ^ f)) = M.map (· ^ (p ^ f)) * N.map (· ^ (p ^ f)) := by
+    have := Matrix.map_mul (f := (h.bar : K →+* K)) (L := M) (M := N)
+    simpa [bar_eq_pow h] using this
+  rw [e, Matrix.transpose_mul]
+  calc (N.map (· ^ (p ^ f)))ᵀ * (M.map (· ^ (p ^ f)))ᵀ * (M * N)
+      = (N.map (· ^ (p ^ f)))ᵀ * ((M.map (· ^ (p ^ f)))ᵀ * M) * N := by simp only [Matrix.mul_assoc]
+    _ = 1 := by rw [hM, Matrix.mul_one, hN]
+
+end CFSG.GH74.Generic.BProg.B2.GenLocU4QLift

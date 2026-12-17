@@ -22,7 +22,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem mem_normalizer_Z_of_rho {ρ : G}
     (hρz : ρ * z * ρ⁻¹ = z * t) (hρt : ρ * t * ρ⁻¹ = z) :
     ρ ∈ Subgroup.normalizer ((Subgroup.closure ({t, z} : Set G) : Subgroup G) : Set G) := by
-  apply Asc77.T3CII.mem_normalizer_of_conjSub_le
+  apply Thompson.mem_normalizer_of_conjSub_le
   unfold conjSub
   rw [Subgroup.map_le_iff_le_comap, Subgroup.closure_le]
   intro x hx

@@ -9,18 +9,6 @@ namespace CFSG.Quasithin.J4Seven
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2 Matrix
 
-theorem chkSeven_parts :
-    eqRows (powRows sevenR 7) idRows = true ∧ eqRows sevenR idRows = false ∧
-    (sevenR.size = 112 ∧ ∀ v ∈ sevenR, v.wf = true) ∧
-    vorbOK locTabsS rep5S orbS5 15180 = true ∧
-    (∀ v, v ∈ fixedS sevenR orbS5 ↔ v ∈ sevenFix) ∧ (∀ v ∈ sevenFix, v.wf = true) ∧
-    rootV.wf = true ∧ (∀ v ∈ sevenFix, v.beq rootV = false) ∧
-    (∀ i < 4, ∀ j < 4, i ≠ j →
-      (sevenFix.getD i rootV).beq (sevenFix.getD j rootV) = false) ∧
-    (∀ c < 2048, actMask c = actX c ∧ actMask c < 2048) ∧
-    (∀ k ∈ List.range' 1 6, cntF k ≠ cntFs k) :=
-  Certificates.certificate4219
-
 @[expose] noncomputable def sevenElt : J := xJ 2 ^ 3
 
 theorem sevenElt_mem_Hj : sevenElt ∈ Hj :=
@@ -38,7 +26,7 @@ theorem Mx_sevenElt (hM : MatFacts) : Mx sevenElt = rowsMatrix sevenR := by
   rw [sevenElt, map_pow, Mx_x2 hM, sevenR, rowsMatrix_powRows]
 
 theorem orderOf_sevenElt (hM : MatFacts) : orderOf sevenElt = 7 := by
-  obtain ⟨h1, h2, ⟨hs, hw⟩, -⟩ := chkSeven_parts
+  obtain ⟨h1, h2, ⟨hs, hw⟩, -⟩ := Certificates.certificate4219
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   refine orderOf_eq_prime ?_ ?_
   · apply Mx_injective
@@ -70,7 +58,7 @@ theorem conj_sevenElt_pow_eta
     (hM : MatFacts) {c : ℕ} (hc : c < 2048) (j : ℕ) :
     sevenElt ^ j * eta uJ 11 c * (sevenElt ^ j)⁻¹ = eta uJ 11 (actIter j c) ∧
       actIter j c < 2048 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h10, -⟩ := chkSeven_parts
+  obtain ⟨-, -, -, -, -, -, -, -, -, h10, -⟩ := Certificates.certificate4219
   induction j with
   | zero => simp [actIter, hc]
   | succ j ih =>
@@ -92,10 +80,6 @@ theorem sevenElt_pow_mem
   have hc' : c < 2048 := by simpa using hc
   rw [(conj_sevenElt_pow_eta hM hc' n).1]
   exact eta_mem_Eg 11 le_rfl _
-
-theorem eta_mul_eta' (hM : MatFacts) (c d : ℕ) :
-    eta uJ 11 c * eta uJ 11 d = eta uJ 11 (c ^^^ d) :=
-  (eta_xor (elem_uJ hM) le_rfl c d).symm
 
 theorem ncard_maskSet (p : ℕ → Bool) :
     {c : ℕ | c < 2048 ∧ p c = true}.ncard = ((List.range 2048).filter p).length := by

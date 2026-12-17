@@ -13,7 +13,7 @@ variable {G : Type} [Group G]
 
 theorem zb_pCore_le_center {X : Type} [Group X] [Finite X] (hq : CFSG.Open.IsQuasisimple X) :
     CFSG.pCore 2 X ≤ Subgroup.center X := by
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq (CFSG.pCore 2 X) with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (CFSG.pCore 2 X) with h | h
   · exact h
   · exfalso
     have hp : IsPGroup 2 (⊤ : Subgroup X) := h ▸ CFSG.pCore_isPGroup (p := 2) (G := X)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtU43BCrd
 public import CFSG.Quasithin.H13.GoldschmidtU43BReach
 public import CFSG.Quasithin.H13.GoldschmidtU43BElemN
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem comm4_gE [Finite G] (s : Swap z t w) (ha : Good z t a) : Comm4 (gE z t w
 theorem crd_gE_mem (c : V4) : crd (gE z t w a) c ∈ Eg z t w a := by
   have hzp : ∀ (x : G), x ∈ Eg z t w a → ∀ b : ZMod 2, zp x b ∈ Eg z t w a := by
     intro x hx b
-    rcases zmod_two_cases b with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     · rw [zp_zero]; exact one_mem _
     · rw [zp_one]; exact hx
   unfold crd
@@ -62,7 +63,7 @@ theorem crd_gE_indep [Finite G] (s : Swap z t w) (ha : Good z t a) {c : V4}
       _ = z⁻¹ := by rw [e, mul_one]
       _ = z := inv_eq_of_mul_eq_one_right s.hyp.sq_z)
   have hc01 : c 0 = 0 ∧ c 1 = 0 := by
-    rcases zmod_two_cases (c 0) with h0 | h0 <;> rcases zmod_two_cases (c 1) with h1' | h1'
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (c 0) with h0 | h0 <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (c 1) with h1' | h1'
     · exact ⟨h0, h1'⟩
     · exfalso; rw [h0, h1', zp_zero, zp_one, one_mul] at e1; exact ht1 e1
     · exfalso; rw [h0, h1', zp_zero, zp_one, mul_one] at e1; exact hz1 e1

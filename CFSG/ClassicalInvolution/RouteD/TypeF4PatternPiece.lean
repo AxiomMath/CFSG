@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternFinal
 public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternTwin
 import CFSG.ClassicalInvolution.RouteD.NoG2D4Shared
 public import CFSG.ClassicalInvolution.RouteD.TypeCMain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -62,7 +63,7 @@ theorem cSetup_of_routeDSetup {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hS : LocalShapeT p f 1 .PSp 3 (conjClass K) z) : CSetup p f 3 (conjClass K) K z :=
   { odd := S.odd, five := S.five, three := le_rfl, inClass := S.inClass, exact := S.exact,
     mem := mem_conjClass_self K, cls := S.cls, single := single_class K,
-    centerTriv := center_eq_bot hnab, shape := localShapeC_of_T hS,
+    centerTriv := center_eq_bot_of_nonabelian hnab, shape := localShapeC_of_T hS,
     p1cl := Balance.localOddCentral_of_classicalMember S.odd (pos_of_five_le S.five) S.inClass
       ⟨K, mem_conjClass_self K, single_class K⟩ (mem_conjClass_self K) S.cls S.p1,
     ih := S.ih }

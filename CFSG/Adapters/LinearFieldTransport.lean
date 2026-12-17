@@ -58,3 +58,23 @@ theorem specialLinearFieldEquiv_map_center
     (projectiveSpecialLinearFieldEquiv (finiteFieldEquivGaloisField K p f hf hK) (Fin n))
 
 end CFSG.ClassicalModels
+
+end
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB
+
+public theorem psl_two_of_model {Q : Type} [Group Q] {q : ℕ} (hq : q.Prime)
+    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Q .PSL 2 q 1) :
+    Nonempty (Q ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod q)) := by
+  have : Fact q.Prime := ⟨hq⟩
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
+  have : Fintype K := Fintype.ofFinite K
+  have hcard : Fintype.card K = Fintype.card (ZMod q) := by
+    rw [ZMod.card, ← Nat.card_eq_fintype_card, hK, pow_one]
+  let r : K ≃+* ZMod q := FiniteField.ringEquivOfCardEq hcard
+  exact ⟨(e.trans
+    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm).trans
+      (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv r (Fin 2))⟩
+
+end CFSG.Quasithin.Vol2.Ch10.SecB

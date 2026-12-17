@@ -35,10 +35,10 @@ theorem one_lt_s15_of_cyclic_five_rank_four
   have hodd : Odd (Nat.card ↥(lBar V₀ V hV L)) := by rw [hHcard]; norm_num
   have hfixH : fixV (lBar V₀ V hV L) = ⊥ := by
     have h := commV_inf_fixV_eq_bot_of_odd_card (V := Vtil V₀ V hV)
-      (s15_Infra_vtil_sq_eq_one V₀ V hV) (lBar V₀ V hV L) hodd
+      (s15_LP_vtil_sq_eq_one V₀ V hV) (lBar V₀ V hV L) hodd
     rw [commV_eq_commSub, hcomm, top_inf_eq] at h
     exact h
-  have hQ : ∀ x : Vtil V₀ V hV, x ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hQ : ∀ x : Vtil V₀ V hV, x ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hrkQ : rk (Vtil V₀ V hV) = 4 := by
     have h := hrk
     rw [hcomm, rk_top] at h
@@ -131,7 +131,7 @@ theorem one_lt_s15_of_cyclic_five_rank_four
       rw [IsCyclic.card_mulAut, hHcard, Nat.totient_prime (p := 5) (by norm_num)]
     have hAutRank : CFSG.Open.pRank p
         (⊤ : Subgroup (MulAut ↥(lBar V₀ V hV L))) = 0 := by
-      refine CFSG.pRank_eq_zero_of_not_dvd_card hp ?_
+      refine GLTheoremA.rk2_pRank_eq_zero_of_not_dvd hp ?_
       rw [hAutCard]
       intro h
       have h4 : p ∣ 2 ^ 2 := by simpa using h

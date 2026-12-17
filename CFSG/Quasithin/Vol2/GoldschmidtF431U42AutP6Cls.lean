@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5bA
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5bE16
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem isGoodInv_of_conj_fhat {u g : Ah} (hu : u ∈ Bh)
   · have e : u = g⁻¹ * fhatA * g⁻¹⁻¹ := by
       rw [← hg]
       group
-    rw [e, card_centralizer_conj fhatA g⁻¹]
+    rw [e, card_centralizer_conj24650 fhatA g⁻¹]
     exact card_centralizer_fhat
 
 variable {G : Type} [Group G] [Finite G] {M₁ M₂ : Subgroup G} {z : G}

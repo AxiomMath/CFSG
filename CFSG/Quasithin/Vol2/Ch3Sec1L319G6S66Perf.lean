@@ -124,27 +124,6 @@ theorem commutator_iSup_eq_of_perfect {Γ : Type} [Group Γ] (𝓚 : Finset (Sub
         Subgroup.commutator_mono (le_iSup₂ (f := fun K (_ : K ∈ 𝓚) => K) K hK)
           (le_iSup₂ (f := fun K (_ : K ∈ 𝓚) => K) K hK)
 
-theorem not_isPerfect_of_mulEquiv_perm {H : Type} [Group H] {m : ℕ} (hm : 2 ≤ m)
-    (θ : H ≃* Equiv.Perm (Fin m)) : ¬ Group.IsPerfect H := by
-  intro hH
-  have hPerm : Group.IsPerfect (Equiv.Perm (Fin m)) :=
-    Group.IsPerfect.ofSurjective (f := θ.toMonoidHom) θ.surjective
-  have hsign : Function.Surjective (Equiv.Perm.sign : Equiv.Perm (Fin m) →* ℤˣ) := by
-    intro u
-    rcases Int.units_eq_one_or u with rfl | rfl
-    · exact ⟨1, map_one _⟩
-    · have hne : (⟨0, by omega⟩ : Fin m) ≠ ⟨1, by omega⟩ := by
-        intro h
-        have := congrArg Fin.val h
-        simp at this
-      exact ⟨Equiv.swap _ _, Equiv.Perm.sign_swap hne⟩
-  have hZ : Group.IsPerfect ℤˣ := Group.IsPerfect.ofSurjective hsign
-  have : IsMulCommutative ℤˣ := ⟨⟨fun a b => mul_comm a b⟩⟩
-  have : Subsingleton ℤˣ := Group.IsPerfect.subsingleton_of_isMulCommutative
-  have h1 : (-1 : ℤˣ) = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : ℤˣ => (u : ℤ)) h1
-  norm_num at h2
-
 end CFSG.Quasithin.H13.L319.S66
 
 end

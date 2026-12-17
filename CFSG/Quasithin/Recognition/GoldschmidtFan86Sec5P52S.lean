@@ -58,18 +58,6 @@ theorem exists_conj_mem_zpowers {v : V} {x x' : G} (hx : x ∈ MulAction.stabili
   simpa [MulAut.conj_apply] using this
 
 
-theorem finite_nbrStab (v : V) : Finite (nbrStab Γ G v) := by
-  have := F.loc_finite v
-  exact Finite.of_injective (Subgroup.inclusion (F.nbrStab_le_stabilizer v))
-    (Subgroup.inclusion_injective _)
-
-omit F in
-theorem relIndex_ne_zero_of_finite (H K : Subgroup G) [Finite K] : H.relIndex K ≠ 0 := by
-  intro h0
-  have := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [h0, zero_mul] at this
-  exact (Nat.card_pos (α := K)).ne' this.symm
-
 theorem relIndex_centralizer_conj {v : V} {g : G} (hg : g ∈ MulAction.stabilizer G v) (y : G) :
     (Subgroup.centralizer ({g * y * g⁻¹} : Set G)).relIndex (nbrStab Γ G v) =
       (Subgroup.centralizer ({y} : Set G)).relIndex (nbrStab Γ G v) := by
@@ -125,7 +113,7 @@ theorem centralizer_relIndex_le {v : V} {x x' : G} (hx : x ∈ MulAction.stabili
     rw [← hj]
     exact ((show Commute x c from hc x rfl).zpow_left j).eq
   have := F.finite_nbrStab v
-  exact Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite _ _)
+  exact Subgroup.relIndex_le_of_le_left hle (MS93.S512L.relIndex_ne_zero_of_finite _ _)
 
 end FanTree
 

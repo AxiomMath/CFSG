@@ -14,6 +14,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridge
 public import CFSG.Quasithin.Background.FFC11A
 public import CFSG.Quasithin.Background.OddCoprimeFixV
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A3Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -319,12 +320,12 @@ private theorem altFixV_commute_pCoreOf (D : AltFixVData V) :
 
 private theorem altFixV_normalizer (D : AltFixVData V) :
     D.A ≤ Subgroup.normalizer (D.L : Set (MulAut V)) :=
-  le_normalizer_of_conj fun a ha l hl => D.hLn a (D.hoff.1 ha) l hl
+  LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha l hl => D.hLn a (D.hoff.1 ha) l hl
 
 private theorem altFixV_sq_mem (D : AltFixVData V) : ∀ x ∈ D.H, x ^ 2 ∈ D.L := by
   intro x hx
   obtain ⟨l, hl, a, ha, rfl⟩ :=
-    CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.exists_mul_of_sup
+    exists_mul_of_sup
       (altFixV_normalizer D) (D.hHA hx)
   have ha1 : a * a = 1 := by
     simpa [pow_two] using D.hoff.2.2.1.2 a ha
@@ -616,7 +617,7 @@ private theorem alt_three_realizes (hW : ∀ w : W, w ^ 2 = 1)
   have hS2 : ∀ s : ↥S, s ^ 2 = 1 := fun s => Subtype.ext (by simpa using hW s)
   have hnt : Nontrivial ↥S := Finite.one_lt_card_iff_nontrivial.mp (by rw [h4]; norm_num)
   have hLS : L ≤ stabSub S :=
-    CFSG.Quasithin.B1.le_stabSub_of_invariant (fun l hl u hu => commV_apply_mem_of_mem hl hu)
+    Quasithin.le_stabSub_of_forall (fun l hl u hu => commV_apply_mem_of_mem hl hu)
   obtain ⟨e⟩ := hL
   have hLcard : Nat.card ↥L = 3 := by
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]

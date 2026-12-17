@@ -36,7 +36,7 @@ theorem graph_E6_not_isPGroup
       exact hfix₀ g
     rw [hF]
     exact fun hP => adjoint_not_isPGroup (τ := .F4) (Or.inr (Or.inl rfl)) hf hk
-      (isPGroup_quot_of_equiv ((Subgroup.subgroupOfEquivOfLe hJC).trans e) hP)
+      (isPGroup_quot_of_mulEquiv ((Subgroup.subgroupOfEquivOfLe hJC).trans e) hP)
   ·
     refine not_isPGroup_of_conj hφ ?_
     have hfix' : ∀ g : C, (MulAut.conj (⟨t, htC⟩ : C) * η) g = g ↔
@@ -69,7 +69,7 @@ theorem graph_E6_not_isPGroup
         exact (congrArg Subtype.val h1).symm
     rw [hF]
     exact fun hP => F4_centralizer_not_isPGroup hf hk hF4 _ hord
-      (isPGroup_quot_of_equiv ((centralizer {e ⟨t, htJ⟩}).equivMapOfInjective ι hιinj).symm hP)
+      (isPGroup_quot_of_mulEquiv ((centralizer {e ⟨t, htJ⟩}).equivMapOfInjective ι hιinj).symm hP)
 
 theorem not_isPGroup_of_derived {G : Type} [Group G] {C J : Subgroup G} [Finite C]
     {α β ψ : MulAut C} (hψ : (fixedSubgroup α).map ψ.toMonoidHom = fixedSubgroup β)
@@ -84,7 +84,7 @@ theorem not_isPGroup_of_derived {G : Type} [Group G] {C J : Subgroup G} [Finite 
     exact Subgroup.commutator_le_self _
   intro hP
   exact Ree.not_isPGroup_of_perfect_equiv hXF ((Subgroup.subgroupOfEquivOfLe hJC).trans eS) hS
-    heven (isPGroup_quot_of_equiv e₁ hP)
+    heven (isPGroup_quot_of_mulEquiv e₁ hP)
 
 theorem four_dvd_ordTwistedE6 {e : ℕ} (he : 1 ≤ e) : 4 ∣ ordTwistedE6 (2 ^ e) := by
   set q := 2 ^ e with hq

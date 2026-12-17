@@ -40,7 +40,7 @@ private theorem ggBstar_le_range_POmegaPlus {G : Type} [Group G] [Finite G] {n f
     (hdiag : ∀ b ∈ Bs, GGPsiInnerDiag (ggU .POmegaPlus n f).D ψ b) :
     Bs ≤ ψ.range := by
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hker hC hdiag b hb
   obtain ⟨g, hg, hbg⟩ := PsiDiag.SpinP.exists_mem_centralizer hn ψ hker (hdiag b hb)
   rw [hC, Subgroup.mem_bot] at hbg

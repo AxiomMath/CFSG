@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.CenMod
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L2Grp
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

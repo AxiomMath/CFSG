@@ -33,7 +33,7 @@ theorem burnsideF4r_conj_of_same_type (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) (hL3 
       (ctr (pCoreOf 2 ((Gp ⊓ M₁).subgroupOf Gp ⊓ (Gp ⊓ M₂).subgroupOf Gp))).map
         Gp.subtype := by
     rw [burnsideF4j_inf_inf_eq_map, burnsideF4j_pCoreOf_map _ Gp.subtype_injective,
-      burnsideF4j_ctr_map _ Gp.subtype_injective]
+      burnsideF4jb_ctr_map _ Gp.subtype_injective]
   have hmemI : ∀ (x : E) (hx : x ∈ Gp), x ≠ 1 → x * x = 1 →
       ConjClasses.mk (⟨x, hx⟩ : ↥Gp) ∈ InvClasses ↥Gp := fun x hx hx1 hx2 =>
     ⟨⟨x, hx⟩, ConjClasses.mem_carrier_mk, fun h => hx1 (congrArg Subtype.val h),
@@ -140,7 +140,7 @@ theorem burnsideF4r_zbar (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z) (hL3 : κ �
       rw [h1, e _ hs]
       exact hs
   have hX : IsPGroup 2 (Subgroup.zpowers x) :=
-    CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow (k := 1) (by rw [pow_one, pow_two, hx2])
+    ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, pow_two, hx2])
   have hXN : Subgroup.zpowers x ≤ Subgroup.normalizer (S : Set E) :=
     (Subgroup.zpowers_le (H := Subgroup.normalizer (S : Set E))).mpr hxN
   have hP : IsPGroup 2 (S ⊔ Subgroup.zpowers x : Subgroup E) :=

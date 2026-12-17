@@ -72,7 +72,7 @@ theorem Ctx.commSpace_le_sup_of_not_conj [(Q.subgroupOf M).Normal] [CharP K 2]
     rw [hmul, Ne, ← orderOf_eq_one_iff, orderOf_liftF hφker htsH, orderOf_eq_one_iff]
     exact hne
   have hbot := (commSpace_inf_eq_bot_of_odd_orderOf_mul
-    (polarBilin_toQuadraticForm_nondegenerate M₀)
+    (nondegenerate_polarBilin_of_model M₀)
     (hc.isOrthA2_liftF_of_mem_Ebar h hφπ hφker ht)
     (hc.isOrthA2_liftF_of_mem_Ebar h hφπ hφker hs) hodd' hne').1
   exact le_sup_of_finrank_inf_eq_one (hc.isOrthA2_liftF_of_mem_Ebar h hφπ hφker hf).finrank_eq
@@ -102,7 +102,7 @@ private theorem Ctx.plane_inf_eq_bot_of_odd_orderOf_mul_lift [(Q.subgroupOf M).N
   have hne' : liftF φ u * liftF φ v ≠ 1 := by
     rw [hmul, Ne, ← orderOf_eq_one_iff, orderOf_liftF hφker hprod, orderOf_eq_one_iff]
     exact hne
-  exact commSpace_inf_eq_bot_of_odd_orderOf_mul (polarBilin_toQuadraticForm_nondegenerate M₀)
+  exact commSpace_inf_eq_bot_of_odd_orderOf_mul (nondegenerate_polarBilin_of_model M₀)
     (hc.isOrthA2_liftF_of_mem_Ebar h hφπ hφker hu)
     (hc.isOrthA2_liftF_of_mem_Ebar h hφπ hφker hv) hodd' hne'
 

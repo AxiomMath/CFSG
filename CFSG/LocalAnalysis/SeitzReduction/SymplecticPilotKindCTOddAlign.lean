@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTOddRigid
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTAgree
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Fintype.Basic
 
 public section
 
@@ -108,7 +110,7 @@ theorem ctTorAut_ctGraph_transvection_ne [CharP K 2] (a : Kˣ) (p : Fin N) :
       (ctV N)) h
   have hinv : (SpecialLinearGroup.transvection (q2Coord_inl_ne_ctV (Sum.inl p)) (1 : K))⁻¹ =
       SpecialLinearGroup.transvection (q2Coord_inl_ne_ctV (Sum.inl p)) 1 :=
-    inv_eq_of_mul_eq_one_right (ct_transvection_one_mul_self _)
+    inv_eq_of_mul_eq_one_right (transvection_one_mul_self _)
   have hne1 : ctV N ≠ q2Coord N 1 (Sum.inl (Sum.inl p)) := (q2Coord_inl_ne_ctV _).symm
   have hne2 : ctV N ≠ q2Coord N 1 (Sum.inl (Sum.inr p)) := (q2Coord_inl_ne_ctV _).symm
   have hpv : q2Par N 1 (ctV N) = ctV N := by
@@ -254,11 +256,11 @@ theorem exists_ctLinParamAgree_odd (hK : 4 ≤ Nat.card K) (hN : 4 ≤ N)
   by_cases hkl : k = l
   · subst hkl
     rfl
-  have hxkl : x ∈ q2Block 1 K {k, l} := mem_q2Block_pair' hx hx'
+  have hxkl : x ∈ q2Block 1 K {k, l} := mem_q2Block_pair hx hx'
   have hagreeo : ∀ {m : Fin N} (y : SpecialLinearGroup (Fin (2 * N + 1)) K)
       (hy : y ∈ q2Block 1 K {m}) (hy' : y ∈ q2Block 1 K {o}),
       (Q m).Φ ⟨y, hy⟩ = (P o).Φ ⟨y, hy'⟩ :=
-    fun y hy hy' => hQ _ y (mem_q2Block_pair' hy hy')
+    fun y hy hy' => hQ _ y (mem_q2Block_pair hy hy')
   by_cases hko : k = o
   · subst hko
     exact (hagreeo x hx hx).trans (hagreeo x hx' hx).symm
@@ -278,10 +280,10 @@ theorem exists_ctLinParamAgree_odd (hK : 4 ≤ Nat.card K) (hN : 4 ≤ N)
   have hyl : y ∈ q2Block 1 K {l} := hyR _ (by simpa using hp.2.2)
   have hyo : y ∈ q2Block 1 K {o} := hyR _ (by simpa using hp.1)
   have hQinj := (Q l).injective_overlap (Ne.symm hkl)
-  have hylk : y ∈ q2Block 1 K {l, k} := mem_q2Block_pair' hyl hyk
+  have hylk : y ∈ q2Block 1 K {l, k} := mem_q2Block_pair hyl hyk
   obtain ⟨a, h1 | h1⟩ := CtLinParam.exists_ctTor_of_overlap hK (by omega) hkl (Q k) (Q l)
   ·
-    have h2 := h1 y (mem_q2Block_pair' hyk hyl)
+    have h2 := h1 y (mem_q2Block_pair hyk hyl)
     rw [hagreeo y hyk hyo, ← hagreeo y hyl hyo] at h2
     have hmem : ctTorAut a y ∈ q2Block 1 K {l, k} := ctTorAut_mem_q2Block a hylk
     have h3 : (⟨y, hylk⟩ : q2Block 1 K {l, k}) = ⟨ctTorAut a y, hmem⟩ := hQinj h2
@@ -293,7 +295,7 @@ theorem exists_ctLinParamAgree_odd (hK : 4 ≤ Nat.card K) (hN : 4 ≤ N)
       (show ctTorAut (N := N) (K := K) 1 x = x by rw [ctTorAut_one, MulAut.one_apply])))
   ·
     exfalso
-    have h2 := h1 y (mem_q2Block_pair' hyk hyl)
+    have h2 := h1 y (mem_q2Block_pair hyk hyl)
     rw [hagreeo y hyk hyo, ← hagreeo y hyl hyo] at h2
     have hmem : ctTorAut a (ctGraph 1 y) ∈ q2Block 1 K {l, k} :=
       ctTorAut_mem_q2Block a (ctGraph_mem_q2Block hylk)

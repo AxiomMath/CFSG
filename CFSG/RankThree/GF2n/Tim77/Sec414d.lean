@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Sec414b
 public import CFSG.RankThree.GF2n.Tim77.Sec414Ash
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,18 +50,10 @@ theorem sec414_inO2_of_mem_W {V X : Subgroup G} (hXV : X ≤ V) {t : G} (htX : t
   intro v hv p hp
   exact ⟨X.mul_mem (X.mul_mem hv hp.1) (X.inv_mem hv), sec414W_conj (hXV hv) hp.2⟩
 
-theorem sec414_isPGroup_zpowers {z : G} (hz : z * z = 1) : IsPGroup 2 ↥(Subgroup.zpowers z) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_card, Nat.card_zpowers]
-  have hdvd : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hz)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact ⟨0, by simpa using h⟩
-  · exact ⟨1, by simpa using h⟩
-
 theorem sec414_mem_W_of_central {V : Subgroup G} {z : G} (hzV : z ∈ V) (hz2 : z * z = 1)
     (hc : ∀ w ∈ V, z * w = w * z) : z ∈ sec414W V := by
   rw [mem_sec414W_iff hzV]
-  refine ⟨Subgroup.zpowers z, Subgroup.zpowers_le.mpr hzV, sec414_isPGroup_zpowers hz2, ?_,
+  refine ⟨Subgroup.zpowers z, Subgroup.zpowers_le.mpr hzV, isPGroup_two_zpowers_of_sq hz2, ?_,
     Subgroup.mem_zpowers z⟩
   intro v hv p hp
   have hcomm : Commute z v := (hc v hv)
@@ -68,13 +63,6 @@ theorem sec414_mem_W_of_central {V : Subgroup G} {z : G} (hzV : z ∈ V) (hz2 : 
     exact ((hcomm.zpow_left k).eq).symm
   rw [this]
   exact Subgroup.zpow_mem_zpowers z k
-
-omit [Finite G] in
-theorem sec414_conj_le_of_mem {T V : Subgroup G} (hTV : T ≤ V) {u : G} (hu : u ∈ V) :
-    conjSubgroup u T ≤ V := by
-  intro y hy
-  obtain ⟨a, ha, rfl⟩ := (mem_conjSubgroup_exists_t77 u T y).1 hy
-  exact V.mul_mem (V.mul_mem hu (hTV ha)) (V.inv_mem hu)
 
 structure Sec414Min (A A0 : Subgroup G) (g : G) : Prop where
   bad : ¬ ∀ x ∈ A0, Sec414InO2 (A ⊔ conjSubgroup g A) x
@@ -90,7 +78,7 @@ theorem Sec414Sys.linked_not_comm {A A0 : Subgroup G} (S : Sec414Sys A A0) {C : 
   apply le_antisymm S.a0_le
   intro a ha
   rw [← h]
-  exact Subgroup.mem_inf.mpr ⟨ha, le_normalizer_of_comm (fun x hx y hy => hc x hx y hy) ha⟩
+  exact Subgroup.mem_inf.mpr ⟨ha, shift_le_normalizer_of_comm (fun x hx y hy => hc x hx y hy) ha⟩
 
 namespace Sec414Min
 
@@ -115,13 +103,13 @@ theorem inO2_of_lt {g₁ g₂ : G}
   have h1 := M.min _ hbad
   have hcard : Nat.card ↥(A ⊔ conjSubgroup (g₁⁻¹ * g₂) A) =
       Nat.card ↥(conjSubgroup g₁ A ⊔ conjSubgroup g₂ A) := by
-    rw [← hjoin, card_conjSubgroup]
+    rw [← hjoin, Stroth80.natCard_conjSubgroup]
   omega
 
 omit M [Finite G] in
 theorem sup_le_V {g₁ g₂ : G} (h₁ : g₁ ∈ A ⊔ conjSubgroup g A) (h₂ : g₂ ∈ A ⊔ conjSubgroup g A) :
     conjSubgroup g₁ A ⊔ conjSubgroup g₂ A ≤ A ⊔ conjSubgroup g A :=
-  sup_le (sec414_conj_le_of_mem le_sup_left h₁) (sec414_conj_le_of_mem le_sup_left h₂)
+  sup_le (sec414_conj_le le_sup_left h₁) (sec414_conj_le le_sup_left h₂)
 
 omit M in
 theorem lt_of_ne {g₁ g₂ : G} (h₁ : g₁ ∈ A ⊔ conjSubgroup g A) (h₂ : g₂ ∈ A ⊔ conjSubgroup g A)
@@ -290,7 +278,7 @@ theorem pair_conj (S : Sec414Sys A A0) {a e : G} (ha : a ∈ A) (ha0 : a ∉ A0)
         rw [← pow_two]
         have := pow_orderOf_eq_one (a * e)
         rwa [hk] at this
-      exact sec48_comm_of_sq ha2 he2 h2
+      exact comm_of_mul_self_eq_one ha2 he2 h2
     obtain ⟨a', ha', rfl⟩ := (mem_conjSubgroup_exists_t77 g A e).1 he
     have ha'0 : a' ∉ A0 := fun h => he0 ((mem_conjSubgroup_conj_t77 g a' A0).2 h)
     have hzW := M.pow_mem_W S (x := a) (y := g * a' * g⁻¹)
@@ -447,7 +435,7 @@ theorem Sec414Sys.comm_of_sq_mem_W {A A0 V : Subgroup G} (S : Sec414Sys A A0) {x
       have : orderOf ((x * y) ^ 2) ∣ orderOf (x * y) := orderOf_pow_dvd 2
       rw [hi] at this
       exact (pow_dvd_pow 2 hi2 : 2 ^ 2 ∣ 2 ^ i).trans this
-  exact sec48_comm_of_sq (S.D_sq hx) (S.D_sq hy) (by rw [← pow_two]; exact hsq)
+  exact comm_of_mul_self_eq_one (S.D_sq hx) (S.D_sq hy) (by rw [← pow_two]; exact hsq)
 
 theorem sec414_isElemAbelian_closure {Γ : Type} [Group Γ] (T : Set Γ)
     (hsq : ∀ x ∈ T, x * x = 1) (hc : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x) :
@@ -634,9 +622,9 @@ theorem sec414_bender_of_min
     (QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _), ?_, ?_⟩
   · intro a haA h1
     have hsq1 : a * a = 1 := Subtype.ext (S.sq_A haA)
-    have h2 := hQ.2 a (sec414_isPGroup_zpowers hsq1) h1
+    have h2 := hQ.2 a (isPGroup_two_zpowers_of_sq hsq1) h1
     exact Subtype.ext (M.inf_W S haA ((sec414_mem_pCore_iff a).1 h2))
   · intro y hy1 hπ
-    exact (sec414_mem_pCore_iff y).1 (hQ.2 y (sec414_isPGroup_zpowers hy1) hπ)
+    exact (sec414_mem_pCore_iff y).1 (hQ.2 y (isPGroup_two_zpowers_of_sq hy1) hπ)
 
 end CFSG.RankThree.GF2n.Tim77

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1HeA
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -13,20 +16,12 @@ open Matrix
 
 variable {X : Type} [Group X]
 
-theorem conj_mem_pCoreOf {N : Subgroup X} {g x : X} (hg : g ∈ N) (hx : x ∈ pCoreOf 2 N) :
-    g * x * g⁻¹ ∈ pCoreOf 2 N :=
-  (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N hg) x).mp hx
-
 section Natural
 
 variable {Y W₁ W₂ : Subgroup X} (C₁ : NatCoord Y W₁ 3)
 
-theorem card_sl3 : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three]
-
 theorem card_Y : Nat.card Y = 168 * Nat.card C₁.ρ.ker := by
-  rw [← card_sl3, ← Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective C₁.ρ
+  rw [← E9P2.FinL3.card_sl3, ← Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective C₁.ρ
     C₁.ρ_surj).toEquiv, ← Subgroup.card_eq_card_quotient_mul_card_subgroup]
 
 theorem exists_ne_one (C₁ : NatCoord Y W₁ 3) : ∃ a ∈ W₁, a ≠ 1 := by
@@ -45,7 +40,7 @@ theorem inf_le_ker : (Y ⊓ pCoreOf 2 N).subgroupOf Y ≤ C₁.ρ.ker := by
   have hKn : K.Normal := ⟨fun k hk y => by
     rw [hK, Subgroup.mem_subgroupOf] at hk ⊢
     refine ⟨Y.mul_mem (Y.mul_mem y.2 hk.1) (Y.inv_mem y.2), ?_⟩
-    exact conj_mem_pCoreOf (hYN y.2) hk.2⟩
+    exact kzPCoreOfConj_kz3 (hYN y.2) hk.2⟩
   have hK2 : IsPGroup 2 K := by
     have h := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N).to_le
       (inf_le_right : Y ⊓ pCoreOf 2 N ≤ pCoreOf 2 N)
@@ -60,7 +55,7 @@ theorem rho_conj_eq {p : X} (hp : p ∈ pCoreOf 2 N) (y : Y)
   have hc : p * (y : X) * p⁻¹ * (y : X)⁻¹ ∈ Y ⊓ pCoreOf 2 N := by
     refine ⟨Y.mul_mem hpy (Y.inv_mem y.2), ?_⟩
     have h1 : (y : X) * p⁻¹ * (y : X)⁻¹ ∈ pCoreOf 2 N :=
-      conj_mem_pCoreOf (hYN y.2) ((pCoreOf 2 N).inv_mem hp)
+      kzPCoreOfConj_kz3 (hYN y.2) ((pCoreOf 2 N).inv_mem hp)
     have h2 := (pCoreOf 2 N).mul_mem hp h1
     simpa [mul_assoc] using h2
   have hker := inf_le_ker C₁ hYN (x := ⟨_, hc.1⟩) (by
@@ -83,7 +78,7 @@ theorem false_of_card_le (hNY : N ≤ Subgroup.normalizer (Y : Set X)) {C₂ : N
   set P := pCoreOf 2 N with hP
   have hYP : Y ≤ Subgroup.normalizer (P : Set X) :=
     hYN.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N)
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hYP
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hYP
   have hinf := card_inf_le C₁ hYN
   have hY := card_Y C₁
   have hle : P ⊔ Y ≤ N := sup_le (CFSG.LieType.BorelTits.pCoreOf_le 2 N) hYN

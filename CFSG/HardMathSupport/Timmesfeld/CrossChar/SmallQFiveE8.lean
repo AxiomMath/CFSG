@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQFiveE8Leaf
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwoE
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -21,7 +24,7 @@ set_option linter.unusedSectionVars false
 theorem gLAPPrimeCoreOf_centralizer_eq_bot_iff5 {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
     (t : A) : GLAPPrimeCoreOf 5 (Subgroup.centralizer ({t} : Set A)) = ⊥ ↔
       GLAPPrimeCoreOf 5 (Subgroup.centralizer ({φ t} : Set B)) = ⊥ := by
-  rw [← map_centralizer_mulEquiv φ t,
+  rw [← map_centralizer_singleton_eq φ t,
     gLAPPrimeCoreOf_map_of_injective 5 φ.toMonoidHom φ.injective]
   constructor
   · intro h

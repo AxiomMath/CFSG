@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.GroupTheory.ProdFactors
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bOmega4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

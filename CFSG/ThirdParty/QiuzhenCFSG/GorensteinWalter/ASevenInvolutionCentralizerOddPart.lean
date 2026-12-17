@@ -31,10 +31,6 @@ private theorem a7t_involution : IsInvolution a7t := by
   unfold IsInvolution
   constructor <;> decide
 
-private theorem a7t_perm_cycleType :
-    (a7t : Equiv.Perm (Fin 7)).cycleType = {2, 2} := by
-  decide
-
 private theorem a7t_perm_centralizer_card :
     Nat.card (Subgroup.centralizer
       ({(a7t : Equiv.Perm (Fin 7))} : Set (Equiv.Perm (Fin 7)))) = 48 := by
@@ -127,16 +123,6 @@ private theorem a7t_centralizer_card :
       (Subgroup.centralizer ({a7t} : Set A7)) A7.subtype
         A7.subtype_injective).toEquiv
   rw [hcardMap, hmap, hcard24]
-
-private lemma centralizer_conj_mem
-    {G : Type*} [Group G] (g t x : G)
-    (hx : x ∈ Subgroup.centralizer ({t} : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  calc
-    (g * x * g⁻¹) * (g * t * g⁻¹) = g * (x * t) * g⁻¹ := by group
-    _ = g * (t * x) * g⁻¹ := by rw [hx]
-    _ = (g * t * g⁻¹) * (g * x * g⁻¹) := by group
 
 private lemma odd_dvd_24_dvd_three {n : ℕ} (hn : Odd n) (h : n ∣ 24) :
     n ∣ 3 := by

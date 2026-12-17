@@ -18,6 +18,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MpMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitzBal2
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofSL2
 public import CFSG.Quasithin.Background.A3Structure36BPrime
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -263,7 +266,7 @@ theorem derived_centralizer_le_closure_rElements_threeSix {ℓ f : ℕ} (hℓ : 
     rw [hℓ3] at hε3
     rcases hε with rfl | rfl <;> norm_num at hε3
   have htop : N = ⊤ := by
-    rcases CFSG.GH74.GLS.IVK.Proofs2.Lemma31g.normal_le_center_or_eq_top hq.1 hq.2.1 N with hc | htop
+    rcases CFSG.normal_le_center_or_eq_top' hq.1 hq.2.1 N with hc | htop
     · exact absurd hc hNc
     · exact htop
   refine ⟨fun r hr => ?_, ?_⟩
@@ -401,7 +404,7 @@ theorem rClosure_eq_top_threeSix {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
         rw [commutatorElement_def, hTcomm g₁ hg₁ g₂ hg₂, mul_inv_cancel_right, mul_inv_cancel]
         exact Subgroup.one_mem _
       · obtain ⟨hle, -⟩ := derived_centralizer_le_closure_rElements_threeSix hℓ hf K hK σ hσ Ω Fr hFr hε hd
-          hgG hFg hp hp3 hpd' a hu.1 (orderOf_eq_prime hu.2 ha1) (Set.nonempty_iff_ne_empty.2 hemp) x hxa
+          hgG hFg hp hp3 hpd' a hu.1 (orderOf_eq_prime hu.2 ha1) (Set.ne_empty_iff_nonempty.1 hemp) x hxa
         refine hle.trans (Subgroup.closure_mono ?_)
         rintro k ⟨hk, hkℓ⟩
         exact ⟨x, hx, hx1, Subgroup.mem_centralizer_singleton_iff.1 hk, 1, by rw [pow_one]; exact hkℓ⟩
@@ -479,7 +482,7 @@ theorem uniSeitzPlanes_triality_inner_phi36 :
     simp [TauCeti.LieTypeIndex.characteristic_trialityD4]
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  have hinj := conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot hZ)
+  have hinj := conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   have hqc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
   obtain ⟨ε, hε, hpdε⟩ : ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧
       (p : ℤ) ∣ ((q.p ^ q.exponent : ℕ) : ℤ) ^ 2 + ε * (q.p ^ q.exponent : ℕ) + 1 := by
@@ -635,8 +638,8 @@ theorem uniSeitzPlanes_triality_inner_three :
   have hq3 : q.p ≠ 3 := fun h => hpd (by rw [hchar, h])
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  have hinj := CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv e
-    (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ)
+  have hinj := conj_injective_of_mulEquiv e
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   set E₀C := E.comap (MulAut.conj : Cat ⟨.trialityD4 q, hv⟩ →* _) with hE₀C
   have hE₀C : CFSG.Open.IsElemAbelian 3 E₀C := isElemAbelian_comap_conj hinj hE
   have hmap : E₀C.map (MulAut.conj : Cat ⟨.trialityD4 q, hv⟩ →* _) = E := Subgroup.map_comap_eq_self hin
@@ -778,7 +781,7 @@ theorem commutator_entry_orderThreeSL_excD4 (X : SL2 K)
 theorem eq_top_of_normal_of_entry_ne_zero_excD4 [Finite K] (h4 : 4 ≤ Nat.card K) (M : Subgroup (SL2 K))
     [M.Normal] {W : SL2 K} (hW : W ∈ M) (hW01 : (W : Matrix (Fin 2) (Fin 2) K) 0 1 ≠ 0) : M = ⊤ := by
   have hq := CFSG.GH74.GLS.IVK.GHInv.isQuasisimple_sl2 h4
-  rcases CFSG.GH74.GLS.IVK.Proofs2.Lemma31g.normal_le_center_or_eq_top hq.1 hq.2.1 M with hc | htop
+  rcases CFSG.normal_le_center_or_eq_top' hq.1 hq.2.1 M with hc | htop
   · exfalso
     obtain ⟨r, -, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 (hc hW)
     apply hW01
@@ -1144,7 +1147,7 @@ theorem uniSeitzPlanes_dFour_graphG2Type :
   set E' := E.map (MulAut.congr e).toMonoidHom with hE'
   have hE'el : IsElemAbelian 3 E' := isElemAbelian_map_congr e hE
   have hinj : Function.Injective (MulAut.conj : ↥(adjointGroup Tag.D4 K) →* MulAut ↥(adjointGroup Tag.D4 K)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot
   have hx3 : x ^ 3 = 1 := hinj (by rw [map_pow, map_one]; exact hE'el.2 _ hxE)
   have hγx : d4Graph K 1 x = x := by
     have hcomm : d4Graph K 1 * MulAut.conj x = MulAut.conj x * d4Graph K 1 := by
@@ -1182,7 +1185,7 @@ theorem uniSeitzPlanes_dFour_graphG2Type :
     have hA3c : A ^ 3 ∈ Subgroup.center (SL2 K) :=
       mem_center_of_sl2Short_eq_one_excD4 (by rw [map_pow]; exact hs3)
     have hA6 : A ^ 6 = 1 := by
-      have := CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.sq_eq_one_of_mem_center hA3c
+      have := sq_eq_one_of_mem_center hA3c
       rw [← pow_mul] at this
       exact this
     have hB3 : B ^ 3 = 1 := by

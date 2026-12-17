@@ -23,7 +23,7 @@ theorem k35Good_of_twistedE6 {r f : ℕ} (hr : r.Prime) (hf : 1 ≤ f) {X : Type
   obtain ⟨K, _, _, hK, σ, hσ, ⟨e⟩⟩ := hm
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 hr hf K hK
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hr hf K hK σ' hσ'

@@ -172,10 +172,10 @@ theorem field_involution_data (hF : Odd (Nat.card F)) {σ : F ≃+* F} (hσ2 : �
       Nat.factorization_eq_zero_of_not_dvd (by
         intro hd
         exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hd))
-    rw [hHcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, this,
+    rw [hHcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, this,
       add_zero]
   have hPcard : Nat.card P = 2 ^ (Nat.card (fixSub (phiG L e a))).factorization 2 := by
-    rw [natCard_isSylow2In hP, hfac]
+    rw [AscL62.natCard_eq_pow_of_isSylow2In hP, hfac]
   have hrcard : Nat.card g.range = Nat.card P :=
     (Nat.card_congr (MonoidHom.ofInjective hginj).toEquiv).symm
   obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow 2 SL(2, F)))

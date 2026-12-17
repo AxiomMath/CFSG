@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Fusion
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18SuzCenterCert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18SuzCenterBound
 public import CFSG.Sporadic.SuzOddCore.OddCore
 public import Certificates.Kernel.J4Count.FixC
@@ -49,7 +48,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
@@ -59,7 +57,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -72,7 +69,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -81,7 +77,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -93,14 +88,12 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Sporadic.OddCore.SuzCentre
 
 public section
 
@@ -118,11 +111,11 @@ theorem suzSylowCenterCheck_parts :
         inM SuzCenter.sylMGens[k]! = true) ∧
       SuzCenter.centreOK SuzCenter.sylMGens SuzCenter.sylRZWord SuzCenter.sylRLevels 8192 =
         true := by
-  have h := SuzCenter.suz_sylowCenterCheck
+  have h := CertificateChecks.KernelSpor.SuzCentre.suzSylowCenterCheck_true
   simp only [SuzCenter.suzSylowCenterCheck, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, fun k hk => ?_, h3⟩
-  have := allBelow_eq_true.mp h2 k hk
+  have := KS.BfsReplay.allBelow_iff.mp h2 k hk
   simpa only [Bool.and_eq_true] using this
 
 theorem invSylow_eq_genSub :
@@ -221,8 +214,8 @@ theorem closure_sylMSet_le :
 
 theorem suzM_card_factorization :
     (Nat.card suzM).factorization 2 = 13 := by
-  rw [suzM_card_chain, show (448345497600 : ℕ) = 2 ^ 13 * 54729675 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [CFSG.Sporadic.SuzOddCore.suzM_card, show (448345497600 : ℕ) = 2 ^ 13 * 54729675 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -261,7 +254,7 @@ theorem suz_center :
     ∀ Y P : Subgroup (Equiv.Perm (Fin 1782)), suzM ≤ Y → Y ≤ suzT →
     IsSylowOf 2 P Y → Nat.card (centerIn P) = 2 := by
   intro Y P hMY hYT hP
-  rcases eq_or_eq_of_card_le_two_mul hMY hYT (by rw [suzT_card, suzM_card_chain])
+  rcases eq_or_eq_of_card_le_two_mul hMY hYT (by rw [suzT_card, CFSG.Sporadic.SuzOddCore.suzM_card])
     with rfl | rfl
   · rw [card_centerIn_eq_of_isSylowOf isSylowOf_sylM hP]
     exact card_centerIn_sylM
@@ -291,7 +284,7 @@ theorem card_suzM_inf_centralizer
 theorem suz_le_normalizer
     {Y : Subgroup (Equiv.Perm (Fin 1782))} (hMY : suzM ≤ Y) (hYT : Y ≤ suzT) :
     suzT ≤ normalizer (Y : Set (Equiv.Perm (Fin 1782))) := by
-  rcases eq_or_eq_of_card_le_two_mul hMY hYT (by rw [suzT_card, suzM_card_chain]) with rfl | rfl
+  rcases eq_or_eq_of_card_le_two_mul hMY hYT (by rw [suzT_card, CFSG.Sporadic.SuzOddCore.suzM_card]) with rfl | rfl
   · intro c hc
     rw [mem_normalizer_iff]
     exact suzM_conj_iff hc
@@ -304,8 +297,8 @@ theorem suz_relIndex
       [2779920, 135135, 2358720, 370656].getD k 0 := by
   have h := relIndex_centralizer_mul_card Y (c * suzInv k * c⁻¹)
   rw [card_inf_centralizer_conj_of_mem_normalizer (suz_le_normalizer hMY hYT hc)] at h
-  rcases eq_or_eq_of_card_le_two_mul hMY hYT (by rw [suzT_card, suzM_card_chain]) with rfl | rfl
-  · rw [card_suzM_inf_centralizer hk, suzM_card_chain] at h
+  rcases eq_or_eq_of_card_le_two_mul hMY hYT (by rw [suzT_card, CFSG.Sporadic.SuzOddCore.suzM_card]) with rfl | rfl
+  · rw [card_suzM_inf_centralizer hk, CFSG.Sporadic.SuzOddCore.suzM_card] at h
     interval_cases k <;> simp only [invInnerOrders, List.getD_cons_zero, List.getD_cons_succ]
       at h ⊢ <;> omega
   · rw [card_suzT_inf_centralizer hk, suzT_card] at h
@@ -383,9 +376,9 @@ theorem suz_fusionModel :
   normal := fun c hc => by
     rw [mem_normalizer_iff]
     exact suzM_conj_iff hc
-  index := by rw [suzT_card, suzM_card_chain]
+  index := by rw [suzT_card, CFSG.Sporadic.SuzOddCore.suzM_card]
   even := by
-    rw [suzM_card_chain]
+    rw [CFSG.Sporadic.SuzOddCore.suzM_card]
     decide
   center := suz_center
   fusion := suz_fusion

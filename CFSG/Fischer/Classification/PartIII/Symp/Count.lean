@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Basic.Local
 public import CFSG.Fischer.Classification.Skeleton
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

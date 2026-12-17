@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImages
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotWeakCT
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -67,19 +69,19 @@ theorem exists_theta_of_graphFieldNeighbourParam [Finite G]
   · rw [← map_map,
       hmapβ _ _ ((CFSG.ClassicalInvolution.WeakCT.map_B12_blockSL3 (K := K) m i hm).trans
         (LinearPilot.range_blockSL2_eq m i)),
-      hpiece _ Finset.subset_union_left (LinearPilot.card_nodePair i).ge]
+      hpiece _ Finset.subset_union_left (card_nodePair i).ge]
   · have hji : (⟨(i : ℕ) + 1, hm⟩ : Fin m) = j := Fin.ext hj.symm
     have hB23 := CFSG.ClassicalInvolution.WeakCT.map_B23_blockSL3 (K := K) m i hm
     rw [hji] at hB23
     rw [← map_map, hmapβ _ _ (hB23.trans (LinearPilot.range_blockSL2_eq m j)),
-      hpiece _ Finset.subset_union_right (LinearPilot.card_nodePair j).ge]
+      hpiece _ Finset.subset_union_right (card_nodePair j).ge]
   · have hτ : (⊤ : Subgroup SL(3, K)).map (CFSG.ClassicalInvolution.WeakCT.blockSL3 K m i hm) =
         blockSpecialLinear (K := K)
           (({i.castSucc, i.succ} : Finset (Fin (m + 1))) ∪ {j.castSucc, j.succ}) := by
       rw [← MonoidHom.range_eq_map, ← LinearPilot.consecutiveBlock_three i j hj]
       exact LinearPilot.range_blockSL_eq _
     have hτ2 : 2 ≤ (({i.castSucc, i.succ} : Finset (Fin (m + 1))) ∪ {j.castSucc, j.succ}).card :=
-      (LinearPilot.card_nodePair i).symm.le.trans (Finset.card_le_card Finset.subset_union_left)
+      (card_nodePair i).symm.le.trans (Finset.card_le_card Finset.subset_union_left)
     rw [MonoidHom.range_eq_map, ← map_map, hmapβ _ _ hτ, hpiece _ subset_rfl hτ2]
 
 end Pair
@@ -141,10 +143,10 @@ theorem exists_weakCT_of_graphFieldNeighbourCover (hm : 3 ≤ m)
     refine ⟨θ'.range, θ', 1, rfl, ?_, Or.inl ⟨?_, ?_⟩⟩
     · rw [MonoidHom.ker_codRestrict]
       exact hθker
-    · rw [LinearPilot.map_conj_one_inv_eq]
+    · rw [map_conj_one_inv]
       apply map_injective G₀.subtype_injective
       rw [hθ', hθ12, hUmap]
-    · rw [LinearPilot.map_conj_one_inv_eq]
+    · rw [map_conj_one_inv]
       apply map_injective G₀.subtype_injective
       rw [hθ', hθ23, hUmap]
   have hgen : ⨆ i : Fin m,

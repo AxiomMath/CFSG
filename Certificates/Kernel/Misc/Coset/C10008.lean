@@ -41,7 +41,7 @@ theorem wR : CFSG.KBRoute.XSz8R.T1.words = [encW [((1 : Fin 2), true)]] := by de
 theorem pR : (List.replicate 4 [((1 : Fin 2), true)]).flatten ∈ rels := by decide +kernel
 
 theorem card_le : Finite (PG 2 rels) ∧ Nat.card (PG 2 rels) ≤ 29120 := by
-  have h := XSz8R.t1
+  have h := CFSG.KBRoute.XSz8R.t1
   unfold CFSG.KBRoute.XSz8R.T1.ok at h
   have hi := zpowers_index_le_of_tableOk rels tR h (by norm_num) CFSG.KBRoute.XSz8R.top _ wR
   exact card_le_of_zpowers_index rels _ (by norm_num) pR hi

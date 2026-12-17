@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA03Basic
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch11SecA13Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,21 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem fixV_autOn_eq_subgroupOf {L V : Subgroup G} [IsMulCommutative ↥V]
-    (hL : L ≤ Subgroup.normalizer (V : Set G)) :
-    fixV (autOn L V) = (Subgroup.centralizer (L : Set G)).subgroupOf V :=
-  CFSG.Quasithin.AutOn.fixV_autOn_eq hL
-
-theorem card_subgroupOf_eq (H K : Subgroup G) : Nat.card (K.subgroupOf H) = Nat.card ↥(H ⊓ K) := by
-  rw [← Subgroup.card_map_of_injective H.subtype_injective, Subgroup.subgroupOf_map_subtype,
-    inf_comm]
-
-theorem conjClosure_bot (H : Subgroup G) : conjClosure (⊥ : Subgroup G) H = ⊥ := by
-  rw [eq_bot_iff]
-  refine conjClosure_le fun h _ z hz => ?_
-  rw [Subgroup.mem_bot] at hz ⊢
-  rw [hz, mul_one, mul_inv_cancel]
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -42,7 +28,7 @@ theorem card_cV_le (h16 : ASInputs.AS_I_1_6) (h1102 : Stmt11_0_2) (h : Hyp11 G T
   have hfix := fixV_autOn_eq_subgroupOf (V := fsuV T I) hLV
   have hcard : Nat.card ↥(fixV (autOn L (fsuV T I))) =
       Nat.card ↥(fsuV T I ⊓ Subgroup.centralizer (L : Set G)) := by
-    rw [hfix, card_subgroupOf_eq]
+    rw [hfix, card_inf_Zq_eq]
   have hbound := fun d => (h16 ↥(fsuV T I) hW2 (autOn L (fsuV T I)) d).1
     (commV_autOn_eq_top h)
   rcases hcases with ⟨K, _, _, hK, he, π, hπ, -⟩ | ⟨K, _, _, hK, he, π, hπ, -⟩ |
@@ -79,7 +65,7 @@ theorem stmt11_0_3_three (h325 : Stmt3_2_5) (h1102 : Stmt11_0_2) (h324 : TmpL6_3
     refine ⟨hC, ?_⟩
     obtain ⟨-, h2⟩ := h324 G T L I h.fsu
     rw [fsuCVM_eq h, fsuL0_eq h, fsuM_eq h, hC] at h2
-    rw [h2, conjClosure_bot]
+    rw [h2, T325.conjClosure_bot]
   · right
     rcases card_cV_le h16 h1102 h with ⟨-, hC'⟩ | ⟨hk, hcard⟩
     · exact absurd hC' hC

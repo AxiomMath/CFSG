@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
 import CFSG.Quasithin.Background.Harris.OrdinaryProofs.CoverSU3
 import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL3Easy
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -36,41 +40,6 @@ open CFSG.RankThree.PartTwo.KFacts (psuConj)
   ∀ (f : ℕ) (K : Type) [Field K] (h : UnitaryFieldData 2 f K), Odd f → 9 ≤ f → 3 ∣ f →
     ∀ σ : MulAut (unitaryPSU h 3), σ ^ 3 = 1 → σ ∉ (psuConj h).range → FixedFactsAt σ
 
-private theorem isElemAbelian_comm_lin {p : ℕ} {G : Type} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian p E) {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-private theorem four_pow_mod_three_lin (m : ℕ) : 4 ^ m % 3 = 1 := by
-  rw [Nat.pow_mod]
-  norm_num
-
-private theorem two_pow_mod_three_of_even_lin {n : ℕ} (h : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨m, rfl⟩ := h
-  have h4 : (2 : ℕ) ^ (m + m) = 4 ^ m := by
-    rw [← two_mul, pow_mul]
-    norm_num
-  rw [h4]
-  exact four_pow_mod_three_lin m
-
-private theorem two_pow_mod_three_of_odd_lin {n : ℕ} (h : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := h
-  have h4 : (2 : ℕ) ^ (2 * m + 1) = 2 * 4 ^ m := by
-    rw [pow_succ, pow_mul, mul_comm]
-    norm_num
-  rw [h4]
-  have := four_pow_mod_three_lin m
-  omega
-
-private theorem three_dvd_two_pow_sub_one_of_even_lin {n : ℕ} (h : Even n) :
-    3 ∣ 2 ^ n - 1 := by
-  have h1 := two_pow_mod_three_of_even_lin h
-  have h2 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  omega
-
-private theorem two_lt_two_pow_lin {n : ℕ} (hn : 2 ≤ n) : 2 < 2 ^ n :=
-  calc 2 < 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 private theorem false_of_diag_lin {S : Type} [Group S] [Finite S] (hZ : Subgroup.center S = ⊥)
     (L : Subgroup (MulAut S)) (hinn : innerAut S ≤ L)
     (hL : ∀ B' : Subgroup (MulAut S), B' ≤ L → IsElemAbelian 3 B' → Nat.card B' ≤ 9)
@@ -78,7 +47,7 @@ private theorem false_of_diag_lin {S : Type} [Group S] [Finite S] (hZ : Subgroup
     (B : Subgroup S) (hB : IsElemAbelian 3 B) (hBc : Nat.card B = 9)
     (hBO : B ≤ oTwoThreeFixed σ) : False := by
   have hκ : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    Sec4.RonanK429.conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   set T : Subgroup (MulAut S) := B.map (MulAut.conj : S →* MulAut S) with hT
   have hTc : Nat.card T = 9 := by
     rw [hT, Subgroup.card_map_of_injective hκ]
@@ -109,7 +78,7 @@ private theorem false_of_diag_lin {S : Type} [Group S] [Finite S] (hZ : Subgroup
       exact (hcomm b hb).symm
     · obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hx
       obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.mp hy
-      rw [← map_mul, ← map_mul, isElemAbelian_comm_lin hB hb hb']
+      rw [← map_mul, ← map_mul, HardMathSupport.Solomon.Coordinator.Generation228.FactorData.api_comm hB hb hb']
   set B' : Subgroup (MulAut S) := Subgroup.closure G0 with hB'def
   have hcent : Subgroup.closure G0 ≤ Subgroup.centralizer G0 := by
     rw [Subgroup.closure_le]
@@ -230,7 +199,7 @@ private theorem noOmega_projSL_odd_lin {n : ℕ} (hn : 1 ≤ n) (hodd : Odd n) :
     NoOmega (projSL 3 (GaloisField 2 n)) := by
   have hcard : Nat.card (GaloisField 2 n) % 3 = 2 := by
     rw [GaloisField.card 2 n (by omega)]
-    exact two_pow_mod_three_of_odd_lin hodd
+    exact two_pow_mod_three_odd hodd
   refine noOmega_of_fixed_facts (fun σ hσ hσ3 => ?_)
   obtain ⟨h0, hq⟩ := KFacts.fixedPoints_facts_of_mulEquiv_projSL hcard (MulEquiv.refl _) hσ3 hσ
   exact fixedFactsAt_of_quasisimple_lin (σ := σ) h0 hq
@@ -242,19 +211,19 @@ private theorem noOmega_projectiveSL_even_lin (hK2 : GapL3Field) {n : ℕ} (hn :
   have hcard : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)
   have hK3 : 3 ∣ Nat.card (GaloisField 2 n) - 1 := by
     rw [hcard]
-    exact three_dvd_two_pow_sub_one_of_even_lin heven
+    exact three_dvd_two_pow_sub_one_of_even heven
   refine noOmega_of_diag_fixed_lin
-    (RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := GaloisField 2 n) le_rfl)
+    (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := GaloisField 2 n) le_rfl)
     (linearAutGroup 3 (GaloisField 2 n)) (KFacts.innAut_le_linearAutGroup 3 _)
     (fun B' hB' hE => Sec19.Item19Res5Proof.card_le_nine_of_le_linearAutGroup hK3 B' hB'
-      (fun x hx y hy => isElemAbelian_comm_lin hE hx hy) (fun x hx => hE.2 x hx))
+      (fun x hx y hy => HardMathSupport.Solomon.Coordinator.Generation228.FactorData.api_comm hE hx hy) (fun x hx => hE.2 x hx))
     (fun σ _ hσ3 hσL => hK2 n (GaloisField 2 n) hcard heven h3 σ hσ3 hσL)
 
 private theorem noOmega_unitaryPSU_even_lin {n : ℕ} (hn : 2 ≤ n) (heven : Even n)
     (hU : UnitaryFieldData 2 n (GaloisField 2 (2 * n))) : NoOmega (unitaryPSU hU 3) := by
   have : Finite (unitaryPSU hU 3) :=
     Finite.of_equiv (projSU 3 2 n) (Sec4.projSUEquivUnitaryPSU 2 n hU).toEquiv
-  have hq : 2 ^ n % 3 = 1 := two_pow_mod_three_of_even_lin heven
+  have hq : 2 ^ n % 3 = 1 := two_pow_mod_three_even heven
   have hq2 : 2 < 2 ^ n := two_lt_two_pow_lin hn
   refine noOmega_of_fixed_facts (fun σ hσ hσ3 => ?_)
   obtain ⟨h0, hq'⟩ :=
@@ -271,11 +240,11 @@ private theorem noOmega_unitaryPSU_odd_lin {n : ℕ} (hn : 2 ≤ n) (hodd : Odd 
     KFacts.center_unitaryPSU_three_eq_bot hU hq2
   have hdiv : 3 ∣ Nat.card (GaloisField 2 (2 * n)) - 1 := by
     rw [GaloisField.card 2 (2 * n) (by omega)]
-    exact three_dvd_two_pow_sub_one_of_even_lin (even_two_mul n)
+    exact three_dvd_two_pow_sub_one_of_even (even_two_mul n)
   refine noOmega_of_diag_fixed_lin hZ (psuConj hU).range
     (fun α hα => Sec19.Item19Res6Proof.mem_psuConj_range_of_isInnerAut hα)
     (fun B' hB' hE => Sec19.Item19Res6Proof.card_le_nine_of_le_psuConj_range hdiv B' hB'
-      (fun x hx y hy => isElemAbelian_comm_lin hE hx hy) (fun x hx => hE.2 x hx))
+      (fun x hx y hy => HardMathSupport.Solomon.Coordinator.Generation228.FactorData.api_comm hE hx hy) (fun x hx => hE.2 x hx))
     (fun σ _ hσ3 hσL => hK3 n (GaloisField 2 (2 * n)) hU hodd h9 h3 σ hσ3 hσL)
 
 theorem not_isSimpleGroup_projSL_two_two_one :

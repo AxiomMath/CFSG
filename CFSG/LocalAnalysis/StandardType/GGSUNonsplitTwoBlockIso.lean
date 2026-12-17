@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSUNonsplitTwoBlockCyc
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimarySelfDual
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryNorm
 public import Mathlib
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -80,7 +81,7 @@ theorem nondegOn_inf_selfDual (H : UnitaryPrimaryData hK.bar B x) {g : K[X]}
   refine hU m hm.2 fun u hu => ?_
   rw [eq_sum_primaryProjection H.squarefree u, map_sum, LinearMap.sum_apply]
   refine Finset.sum_eq_zero fun b hb => ?_
-  have hbU : primaryProjection (x : Module.End K V) b u ∈ U := aeval_mem_of_inv hUx _ hu
+  have hbU : primaryProjection (x : Module.End K V) b u ∈ U := SpNS.aeval_mem_of_forall_mem hUx _ hu
   by_cases hbg : b = g
   · subst hbg
     exact hn _ ⟨primaryProjection_mem H.squarefree hb u, hbU⟩
@@ -205,7 +206,7 @@ theorem exists_pair_vec {U : Submodule K V} (hnd : NondegOn B U)
     exact hw0 (eq_zero_of_forall_left hK H hnd hwU hcon)
   have hg' := dualPoly_mem_primaryFactors H hg
   refine ⟨⟨primaryProjection (x : Module.End K V) (dualPoly hK.bar g) u,
-    primaryProjection_mem H.squarefree hg' u⟩, aeval_mem_of_inv hinv _ huU, fun h0 => hu ?_⟩
+    primaryProjection_mem H.squarefree hg' u⟩, SpNS.aeval_mem_of_forall_mem hinv _ huU, fun h0 => hu ?_⟩
   rw [eq_sum_primaryProjection H.squarefree u, map_sum,
     Finset.sum_eq_single (dualPoly hK.bar g)]
   · exact h0
@@ -291,7 +292,7 @@ theorem exists_isometry_of_pieces (H : UnitaryPrimaryData hK.bar B x) {p : ℕ} 
     have hu₂'U : ((β • u₂ : primaryComponent X g) : V) ∈ U₂ := by
       obtain ⟨t, rfl⟩ := AdjoinRoot.mk_surjective β
       rw [coe_mk_smul_primaryComponent]
-      exact aeval_mem_of_inv hinv₂ t hu₂U
+      exact SpNS.aeval_mem_of_forall_mem hinv₂ t hu₂U
     have hcyc : ∀ {U : Submodule K V}, (∀ u ∈ U, X u ∈ U) →
         (∀ W : Submodule K V, W ≤ U → W ≠ ⊥ → NondegOn B W → (∀ w ∈ W, X w ∈ W) → W = U) →
         ∀ u : primaryComponent X g, (u : V) ∈ U → selfDualVal B X g u u ≠ 0 →
@@ -336,7 +337,7 @@ theorem exists_isometry_of_pieces (H : UnitaryPrimaryData hK.bar B x) {p : ℕ} 
     have hw₂''U : (w₂'' : V) ∈ U₂ := by
       obtain ⟨t, ht⟩ := AdjoinRoot.mk_surjective α
       rw [hw₂'', ← ht, coe_mk_smul_primaryComponent]
-      exact aeval_mem_of_inv hinv₂ t hw₂'U
+      exact SpNS.aeval_mem_of_forall_mem hinv₂ t hw₂'U
     have hαc : ∀ c : AdjoinRoot g', B w₂ ((c • w₂'' : primaryComponent X g') : V) =
         B w₁ ((c • w₁' : primaryComponent X g') : V) := hα
     have hw₂''0 : B w₂ (w₂'' : V) ≠ 0 := by

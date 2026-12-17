@@ -73,7 +73,7 @@ theorem mp_F2_data {p f : ℕ} [Fact p.Prime] (hq : (p ^ f) % 3 = 2) {L : Type} 
       rw [ha', rootChar_map_tuple Fr (fun i => a (TwistTag.D4.perm.symm i)) α,
         ← rootChar_permLattice a TwistTag.D4.perm.symm α,
         permLattice_symm_d4LongA2_fixed hα]
-    rw [rootChar_inv_apply, h1, CTTorus.map_units_eq_pow hFr]
+    rw [HardMathSupport.C14Torus.rootChar_inv_left, h1, CTTorus.map_units_eq_pow hFr]
     have hq' : p ^ f = 3 * ((p ^ f) / 3) + 2 := by omega
     have h3 := hcube α hα
     rw [hq', pow_add, pow_mul, h3, one_pow, one_mul]

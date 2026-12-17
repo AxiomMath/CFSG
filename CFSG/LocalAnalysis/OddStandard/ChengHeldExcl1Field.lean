@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl1Burnside
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl1Fuse
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveGeneral
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem Chart4.not_isConj_q_pi_of_W_derived
   rw [hder, ← c.q_eq] at hπder
   have hqq : d.q * d.q = 1 := by
     rw [← pow_two]; exact orderOf_dvd_iff_pow_eq_one.1 (by simp [d.q_ord])
-  rcases CFSG.OddStandard.eq_one_or_eq_of_mem_zpowers_of_mul_self hqq hπder with h1 | h1
+  rcases mem_zpowers_involution hqq hπder with h1 | h1
   · exact c.pi_ne_one h1
   · exact c.pi_ne_q hα h hP hQ h1
 

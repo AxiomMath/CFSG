@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ClassicalN
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ModelJ
 public import CFSG.LocalAnalysis.OddStandard.Solomon75T11bArith
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -24,20 +26,6 @@ theorem two_pow_mod_four_ne_one {f : ℕ} (hf : 1 ≤ f) : 2 ^ f % 4 ≠ 1 := by
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
     rw [pow_add]
     simp
-
-theorem three_pow_mod_eight (k : ℕ) : 3 ^ (2 * k + 1) % 8 = 3 := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    have : 3 ^ (2 * (k + 1) + 1) = 3 ^ (2 * k + 1) * 9 := by ring
-    rw [this, Nat.mul_mod, ih]
-
-theorem natCast_pow_toNat (q i : ℕ) : ((q : ℤ) ^ i).toNat = q ^ i := by
-  rw [← Nat.cast_pow, Int.toNat_natCast]
-
-theorem natCast_pow_add_one_toNat (q i : ℕ) : ((q : ℤ) ^ i + 1).toNat = q ^ i + 1 := by
-  have : ((q : ℤ) ^ i + 1) = ((q ^ i + 1 : ℕ) : ℤ) := by push_cast; ring
-  rw [this, Int.toNat_natCast]
 
 theorem not_eight_of_lieModel_PSL4 {G : Type} [Group G] {p f : ℕ}
     (hmod : p ^ f % 8 ≠ 1) (hq : (p ^ f) % 2 = 1) (h : LieModel G .PSL 4 p f) :
@@ -120,7 +108,7 @@ section Ree
 theorem not_eight_of_lieModel_twistedG2 {G : Type} [Group G] {f : ℕ}
     (h : LieModel G .twistedG2 0 3 f) : (Nat.card G).factorization 2 ≠ 8 := by
   obtain ⟨k, -, hcard⟩ := CFSG.GH74.card_of_lieModel_twistedG2 h
-  have hq := three_pow_mod_eight k
+  have hq := three_pow_odd_mod_eight k
   generalize 3 ^ (2 * k + 1) = q at hcard hq
   have hN : Nat.card G * 1 = mRee q := by
     rw [hcard, mul_one]

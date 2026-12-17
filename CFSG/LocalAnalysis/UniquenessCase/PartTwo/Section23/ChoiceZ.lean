@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aF
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,17 +69,6 @@ private theorem etaSet_six : etaSet 6 = {3, 7} := by
       exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h
   · rintro (rfl | rfl) <;> norm_num
 
-private theorem orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  have h2 : orderOf (2 : ZMod 3) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (by decide : (2 : ZMod 3) ^ 2 = 1)
-  have hne : orderOf (2 : ZMod 3) ≠ 1 := by
-    intro h
-    have h1 : (2 : ZMod 3) = 1 := by simpa [h] using pow_orderOf_eq_one (2 : ZMod 3)
-    exact (by decide : (2 : ZMod 3) ≠ 1) h1
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact absurd h hne
-  · exact h
-
 private theorem orderOf_two_zmod_seven : orderOf (2 : ZMod 7) = 3 := by
   have h3 : orderOf (2 : ZMod 7) ∣ 3 :=
     orderOf_dvd_of_pow_eq_one (by decide : (2 : ZMod 7) ^ 3 = 1)
@@ -90,16 +80,8 @@ private theorem orderOf_two_zmod_seven : orderOf (2 : ZMod 7) = 3 := by
   · exact absurd h hne
   · exact h
 
-private theorem orderOf_two_dvd_of_dvd {p n : ℕ} (h : p ∣ 2 ^ n - 1) :
-    orderOf (2 : ZMod p) ∣ n :=
-  orderOf_dvd_of_pow_eq_one ((CFSG.Timmesfeld.Bang.dvd_two_pow_sub_one_iff n).mp h)
-
 private theorem two_dvd_of_three_dvd {m : ℕ} (h : 3 ∣ 2 ^ m - 1) : 2 ∣ m := by
   rw [← orderOf_two_zmod_three]
-  exact orderOf_two_dvd_of_dvd h
-
-private theorem three_dvd_of_seven_dvd {m : ℕ} (h : 7 ∣ 2 ^ m - 1) : 3 ∣ m := by
-  rw [← orderOf_two_zmod_seven]
   exact orderOf_two_dvd_of_dvd h
 
 private theorem eq_six_of_etaSet_eq_six {m : ℕ} (hm0 : m ≠ 0) (h : etaSet 6 = etaSet m) :
@@ -109,7 +91,7 @@ private theorem eq_six_of_etaSet_eq_six {m : ℕ} (hm0 : m ≠ 0) (h : etaSet 6 
   have h3 : 3 ∣ 2 ^ m - 1 := (h ▸ h3mem).2
   have h7 : 7 ∣ 2 ^ m - 1 := (h ▸ h7mem).2
   have h2 : 2 ∣ m := two_dvd_of_three_dvd h3
-  have h3dvd : 3 ∣ m := three_dvd_of_seven_dvd h7
+  have h3dvd : 3 ∣ m := three_dvd_of_seven_dvd_two_pow_sub_one h7
   have h6 : 6 ∣ m := by
     have := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 2 3) h2 h3dvd
     simpa using this

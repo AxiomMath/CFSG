@@ -42,16 +42,12 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -59,7 +55,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -93,22 +88,22 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -154,7 +149,7 @@ theorem wFix_sigPerp :
           exact hq
       have h2 := hk x hx
       rw [hkx, add_eq_left] at h2
-      exact sigmaW_ne_zero h2
+      exact Unitary.sigmaW_ne_zero h2
   have hW : wAct v0 k = wAct v0 1 := by
     rw [wAct_one]
     exact LinearMap.ext hfix
@@ -281,20 +276,15 @@ theorem lamW0H_comm
   have h2 : (y : Shat) * clabelS cw0 = clabelS cw0 * (y : Shat) := congrArg Subtype.val h
   exact Subtype.ext h2
 
-theorem factorization_two_mul {a m : ℕ} (hm : Odd m) : (2 ^ a * m).factorization 2 = a := by
-  rw [Nat.factorization_mul (by positivity) hm.pos.ne', Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hm.not_two_dvd_nat, smul_eq_mul, mul_one, add_zero]
-
 theorem factorization_natCard_H :
     (Nat.card (vStab cv0)).factorization 2 = 38 := by
   rw [natCard_H]
-  exact factorization_two_mul (by decide)
+  exact factorization_two_pow_mul_odd (by decide)
 
 theorem factorization_natCard_AH :
     (Nat.card AH).factorization 2 = 38 := by
   rw [natCard_AH]
-  exact factorization_two_mul (by decide)
+  exact factorization_two_pow_mul_odd (by decide)
 
 theorem natCard_sylow_two_H
     (T : Sylow 2 (vStab cv0)) : Nat.card T = 2 ^ 38 := by
@@ -360,19 +350,19 @@ theorem eq_four_of_mem_center
     {T₀ : Subgroup (vStab cv0)} (hN : NH ≤ T₀) (hA : T₀ ≤ AH)
     {z : vStab cv0} (hz : z ∈ (Subgroup.center T₀).map T₀.subtype) :
     z = 1 ∨ z = cV0 ∨ z = lamW0H ∨ z = cV0 * lamW0H := by
-  rw [mem_map_center_iff] at hz
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype] at hz
   exact eq_four_of_iotaH_mem (mem_closure_of_centralizer_N1 (hA hz.1) (iotaH_comm_N1 hN hz.2))
 
 theorem cV0_mem_center
     {T₀ : Subgroup (vStab cv0)} (hN : NH ≤ T₀) :
     cV0 ∈ (Subgroup.center T₀).map T₀.subtype := by
-  rw [mem_map_center_iff]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
   exact ⟨hN cV0_mem_NH, fun y _ => cV0_comm y⟩
 
 theorem lamW0H_mem_center
     {T₀ : Subgroup (vStab cv0)} (hN : NH ≤ T₀) (hA : T₀ ≤ AH) :
     lamW0H ∈ (Subgroup.center T₀).map T₀.subtype := by
-  rw [mem_map_center_iff]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
   exact ⟨hN lamW0H_mem_NH, fun y hy => lamW0H_comm (hA hy)⟩
 
 theorem center_sylow_two_AH
@@ -402,9 +392,6 @@ theorem conj_eq_iff_gen (g x y : G) : g⁻¹ * x * g = y ↔ x = g * y * g⁻¹ 
   · rintro rfl
     group
 
-theorem conj_eq_one_iff_gen (g x : G) : g⁻¹ * x * g = 1 ↔ x = 1 := by
-  rw [conj_eq_iff_gen, mul_one, mul_inv_cancel]
-
 theorem conj_eq_central_iff_gen {c : G} (hc : ∀ y, y * c = c * y) (g x : G) :
     g⁻¹ * x * g = c ↔ x = c := by
   rw [conj_eq_iff_gen, hc g, mul_inv_cancel_right]
@@ -431,22 +418,10 @@ theorem mem_smul_subgroup_iff_gen (K : Subgroup G) (g x : G) :
   · intro h
     exact ⟨g⁻¹ * x * g, h, by change g * (g⁻¹ * x * g) * g⁻¹ = x; group⟩
 
-theorem conj_comm_iff_gen (g x y : G) :
-    y * x = x * y ↔ (g⁻¹ * y * g) * (g⁻¹ * x * g) = (g⁻¹ * x * g) * (g⁻¹ * y * g) := by
-  constructor
-  · intro h
-    calc (g⁻¹ * y * g) * (g⁻¹ * x * g) = g⁻¹ * (y * x) * g := by group
-      _ = g⁻¹ * (x * y) * g := by rw [h]
-      _ = (g⁻¹ * x * g) * (g⁻¹ * y * g) := by group
-  · intro h
-    calc y * x = g * ((g⁻¹ * y * g) * (g⁻¹ * x * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * x * g) * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-      _ = x * y := by group
-
 theorem mem_center_smul_iff_gen (K : Subgroup G) (g x : G) :
     x ∈ (Subgroup.center ↥(MulAut.conj g • K)).map (MulAut.conj g • K).subtype ↔
       g⁻¹ * x * g ∈ (Subgroup.center K).map K.subtype := by
-  rw [mem_map_center_iff, mem_map_center_iff, mem_smul_subgroup_iff_gen]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype, Quasithin.SteinbergBQ.mem_map_center_subtype, mem_smul_subgroup_iff_gen]
   refine and_congr_right fun _ => ⟨fun h y hy => ?_, fun h y hy => ?_⟩
   · have hy' : g * y * g⁻¹ ∈ MulAut.conj g • K := by
       rw [mem_smul_subgroup_iff_gen]
@@ -486,7 +461,7 @@ theorem mem_inf_centralizer_sylow_iff
       x ∈ ({1, cV0, lamW0H, cV0 * lamW0H} : Set (vStab cv0)) := by
   have e : (T₀ : Subgroup (vStab cv0)) ⊓ Subgroup.centralizer (T₀ : Set (vStab cv0)) =
       (Subgroup.center (T₀ : Subgroup (vStab cv0))).map (T₀ : Subgroup (vStab cv0)).subtype :=
-    (map_center_eq_inf_centralizer _).symm
+    (center_map_subtype_eq_inf_centralizer _).symm
   rw [e, ← SetLike.mem_coe, center_sylow_two_AH hN hA]
 
 theorem cV0_mul_cV0_mul
@@ -547,7 +522,7 @@ theorem mem_RA_or_RB_of_two_part
     {y : vStab cv0} (hy : orderOf y = 2) (hyc : y ≠ cV0)
     (h2 : 2 ^ 38 ∣ Nat.card (Subgroup.centralizer {y})) : y ∈ RA ∨ y ∈ RB := by
   have hodd : Odd (Nat.card (ConjClasses.mk y).carrier) := by
-    rw [Recog.card_carrier_conjClasses]
+    rw [card_conjClass_eq_index]
     obtain ⟨m, hm⟩ := h2
     have h := (Subgroup.centralizer {y}).index_mul_card
     rw [natCard_H, hm] at h
@@ -563,3 +538,19 @@ theorem mem_RA_or_RB_of_two_part
   · exact Or.inr h
 
 end CFSG.Monster.B.GSide
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction
+open Subgroup
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA
+open CFSG.Monster.B.TwoA.Amalgam
+open CFSG.Monster.B.GSide
+set_option linter.unusedSectionVars false
+
+public theorem bFix_cE'_mul_cE' : cE' * cE' = 1 := by
+  rw [← vStabEam_cV0, ← map_mul, cV0_mul_self, map_one]
+
+end CFSG.EvenSporadicStandard.Induction

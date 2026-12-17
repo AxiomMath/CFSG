@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtN204Str
 public import CFSG.Quasithin.EmptyFaithful.S152Z2A
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -103,7 +104,7 @@ theorem charTwo_G₀_of_five (hJ : thompsonJ T ≤ sOf T K₁) (hU : IsUniqueM (
   have hV₀G : ⁅V, Y⁆ ≤ g0Of T Mc M K₁ := hV₀S.trans S_le_G₀
   have hV₀T : ⁅V, Y⁆ ≤ T := hV₀S.trans S_le_T
   have hTV₀ : T ≤ Subgroup.normalizer ((⁅V, Y⁆ : Subgroup G) : Set G) :=
-    Z2.le_normalizer_commutator c.T_le_normalizer_V c.T_le_normalizer_Y
+    le_normalizer_commutator_of c.T_le_normalizer_V c.T_le_normalizer_Y
   have hyG : y ∈ g0Of T Mc M K₁ := Y_le_G₀ hyY
   have hcomm : ⁅⁅V, Y⁆, Y⁆ ≤ Q₀ := by
     refine Subgroup.commutator_le.mpr fun v hv x hx => ?_

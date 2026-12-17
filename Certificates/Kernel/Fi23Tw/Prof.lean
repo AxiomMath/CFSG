@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.Fi23Tw.Sound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23ThreeCBase
 public import Certificates.Kernel.Fi23Cls.Glue
 public import Certificates.Kernel.Fi23Tw.ChkDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -33,7 +35,7 @@ theorem covU_append (R R' : List (List ℕ)) (acc : ℕ) :
   | cons e R ih =>
     change strictN _ (covU G CFSG.KD.Fi23Tw.w2 (R ++ R')) = covU G CFSG.KD.Fi23Tw.w2 R'
       (strictN _ (covU G CFSG.KD.Fi23Tw.w2 R))
-    rw [strictN_eq, strictN_eq, ih]
+    rw [CFSG.KS.QMdlK.strictN_q, CFSG.KS.QMdlK.strictN_q, ih]
 
 theorem covAll_eq : covAll = covU G CFSG.KD.Fi23Tw.w2 allR 0 := by
   unfold covAll allR
@@ -84,7 +86,7 @@ theorem comm_x {a r : Fin 31671} (ha : t3 2 • a = a) :
     rw [← hc, mul_assoc, mul_inv_cancel, mul_one]
   rw [ePt_smul]
   conv_lhs => rw [hx]
-  exact twin_conj_comm_iff (t3 2) (ePt r) (ePt a)
+  exact CFSG.HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff (t3 2) (ePt r) (ePt a)
 
 end CertificateChecks.KernelFi23Tw
 

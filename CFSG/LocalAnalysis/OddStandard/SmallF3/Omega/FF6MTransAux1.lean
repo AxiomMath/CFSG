@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutLift
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFKindDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

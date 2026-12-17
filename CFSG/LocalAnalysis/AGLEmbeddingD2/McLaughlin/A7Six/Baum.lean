@@ -150,7 +150,7 @@ theorem baum_fix_pair (hX : GNSetting X T) (hTL : T ≤ nL T L) (hD : c.img T = 
     calc j * (u : X) = j * (u : X) * j⁻¹ * j := by group
       _ = (u : X) * j := by rw [h3]
   have huV : (u : X) ∈ gnV T := Subgroup.commutator_le_left _ _ u.2
-  have huΩ := CFSG.AGLEmbeddingD2.Tits.E23.mem_omegaOneCenterOf_thompsonJ hVe hVT huV hc
+  have huΩ := Tits.S3AmalgamBound.mem_omegaOneCenter_of_centralizes hVe hVT huV hc
   have hgu : g * (u : X) * g⁻¹ = (u : X) := by
     have := Subgroup.mem_centralizer_iff.1 hg.2 _ huΩ
     rw [← this]; group

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps107Three
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Ctx
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Bridge
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBA
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

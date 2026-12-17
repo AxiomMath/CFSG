@@ -39,7 +39,7 @@ theorem rhoL_map_sylowBar2 {L U : Subgroup G} (m : ↥(normalizer (L : Set G)))
       (Subgroup.mem_normalizer_iff.mp hmU (u : G)).mp huU
     let u' : ↥L := Subgroup.normalizerMonoidHom L m u
     have hu' : u' ∈ U.subgroupOf L := by
-      rw [Subgroup.mem_subgroupOf, UC6S846.rhoL_mk_coe]
+      rw [Subgroup.mem_subgroupOf, actN_mk_coe]
       exact hmu
     exact Subgroup.mem_map.mpr ⟨u', hu', rfl⟩
   · rw [Subgroup.card_map_of_injective (f := (UC6S846.rhoL L m).toMonoidHom)
@@ -117,7 +117,7 @@ theorem powerMap_lift_of_rhoL {L U : Subgroup G}
   rw [Subgroup.comap_map_eq_self hker_le, Subgroup.mem_subgroupOf] at hx'
   have hxeq : (((Subgroup.normalizerMonoidHom L m ⟨b, hbL⟩ *
       ((⟨b, hbL⟩ : ↥L) ^ 2 ^ j)⁻¹ : ↥L)) : G) = (m : G) * b * (m : G)⁻¹ * (b ^ 2 ^ j)⁻¹ := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, UC6S846.rhoL_mk_coe]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, actN_mk_coe]
   rw [← hxeq]
   exact hx'
 
@@ -219,7 +219,7 @@ theorem rhoL_map_eq_of_not_swaps {T L : Subgroup G} (hns : ¬ SwapsParabolics T 
     change UC6S846.rhoL L m (QuotientGroup.mk z) ∈ P
     rw [UC6S846.rhoL_mk]
     apply (mem_map_comap_mk_iff P _).mp
-    rw [UC6S846.rhoL_mk_coe]
+    rw [actN_mk_coe]
     exact hmz
   · rw [Subgroup.card_map_of_injective (f := (UC6S846.rhoL L m).toMonoidHom)
       (UC6S846.rhoL L m).injective]

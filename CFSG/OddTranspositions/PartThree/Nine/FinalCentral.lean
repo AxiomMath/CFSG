@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.Nine.FinalLocal
 public import CFSG.OddTranspositions.PartThree.Nine.SevenCore
 public import CFSG.Timmesfeld.Bridge.OddLocalQd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -63,7 +64,7 @@ theorem mem_normalizer_omega_of_commute (hH : Th91Hyp D hC) (h3 : Conclusion9_3 
   classical
   set L := CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha) with hLdef
   obtain ⟨eL⟩ := nonempty_pResidualOf_mulEquiv h3 hU h5.1
-  have hLB : IsBenderGroup L := isBenderGroup_of_mulEquiv eL hH.bender
+  have hLB : IsBenderGroup L := CGT.Timmesfeld75.isBenderGroup_of_mulEquiv eL hH.bender
   obtain ⟨R, hR⟩ := exists_sylow_pResidualOf T
   have hSE := IsBenderGroup.isStronglyEmbeddedOrder_normalizer hLB R
   set s' : L := ⟨s, hU.le_pResidualOf hs⟩ with hs'
@@ -109,7 +110,7 @@ theorem mem_normalizer_omega_of_commute (hH : Th91Hyp D hC) (h3 : Conclusion9_3 
     rw [inv_inv]
     rfl
   rw [hU.eq_closure]
-  refine OddLocal.mem_normalizer_closure ?_ ?_
+  refine mem_normalizer_closure_of ?_ ?_
   · rintro x ⟨hx, hx2⟩
     refine ⟨hTL x hx, ?_⟩
     rw [← hx2]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.Weyl
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -19,16 +20,6 @@ theorem conj_mem_reflSet {ι W : Type*} [Group W] {s : ι → W} {r : W} (hr : r
 
 theorem simple_mem_reflSet {ι W : Type*} [Group W] (s : ι → W) (i : ι) : s i ∈ reflSet s :=
   ⟨1, i, by simp⟩
-
-theorem iSup_subgroupOf_self {ι : Type*} (U : ι → Subgroup G) :
-    ⨆ i, (U i).subgroupOf (⨆ i, U i) = ⊤ := by
-  rw [eq_top_iff]
-  rintro ⟨x, hx⟩ -
-  induction hx using Subgroup.iSup_induction' with
-  | hp i x hx =>
-    exact Subgroup.mem_iSup_of_mem i ((Subgroup.mem_subgroupOf).mpr hx)
-  | h1 => exact one_mem _
-  | hmul x y hx hy hx' hy' => exact mul_mem hx' hy'
 
 variable [Finite F]
 

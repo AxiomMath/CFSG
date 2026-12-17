@@ -114,3 +114,28 @@ end HatModelU
         (D.img (CFSG.conjugate (w128 V V₁ V₂) g))
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.HatModelU
+open scoped IsMulCommutative
+variable {G : Type} [Group G] {U : Subgroup G} (D : HatModelU U)
+
+public theorem π_one : D.π 1 = 0 := by
+  have h := D.π_mul 1 U.one_mem 1 U.one_mem
+  rw [mul_one] at h
+  have h2 : D.π 1 + D.π 1 = D.π 1 + 0 := by rw [add_zero, ← h]
+  exact add_left_cancel h2
+
+end CFSG.Quasithin.H13.HatModelU
+
+namespace CFSG.Quasithin.H13.L14410
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {V : Subgroup G} {D : HatModelU (fsuU T V)}
+
+omit [Finite G] in
+public theorem card_V (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) : Nat.card D.V = 256 := by
+  rw [Nat.card_congr e.toEquiv, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
+  norm_num
+
+end CFSG.Quasithin.H13.L14410

@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.TransvK
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -29,18 +30,15 @@ theorem codeVec_eq_iff {a b : ℕ} (ha : a < 16) (hb : b < 16) :
 
 theorem applyCols_eq (a b c d v : ℕ) : applyCols 4 [a, b, c, d] v = appK a b c d v := rfl
 
-theorem xor16 {x y : ℕ} (hx : x < 16) (hy : y < 16) : x ^^^ y < 16 :=
-  Nat.xor_lt_two_pow (n := 4) hx hy
-
 theorem appK_lt {a b c d : ℕ} (ha : a < 16) (hb : b < 16) (hc : c < 16) (hd : d < 16) (v : ℕ) :
     appK a b c d v < 16 := by
   have key : ∀ (p : Prop) [Decidable p] (x y : ℕ), x < 16 → y < 16 → (if p then x else y) < 16 :=
     fun p _ x y hx hy => by split <;> assumption
   have h0 : (0 : ℕ) < 16 := by decide
-  have h0' := key (v.testBit 0 = true) _ _ (xor16 h0 ha) h0
-  have h1' := key (v.testBit 1 = true) _ _ (xor16 h0' hb) h0'
-  have h2' := key (v.testBit 2 = true) _ _ (xor16 h1' hc) h1'
-  exact key (v.testBit 3 = true) _ _ (xor16 h2' hd) h2'
+  have h0' := key (v.testBit 0 = true) _ _ (xor_lt_sixteen h0 ha) h0
+  have h1' := key (v.testBit 1 = true) _ _ (xor_lt_sixteen h0' hb) h0'
+  have h2' := key (v.testBit 2 = true) _ _ (xor_lt_sixteen h1' hc) h1'
+  exact key (v.testBit 3 = true) _ _ (xor_lt_sixteen h2' hd) h2'
 
 theorem fixedCount_eq {a b c d : ℕ} (ha : a < 16) (hb : b < 16) (hc : c < 16) (hd : d < 16) :
     fixedCount [a, b, c, d] = fixedCountK a b c d := by

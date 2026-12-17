@@ -36,7 +36,7 @@ theorem str86_q2_displacement_le {L1 L2 S : Subgroup G} {k : ℕ} (hF : F112Hyp 
   have hQ2X1rel : (Q2 L1 L2 S).relIndex (u3X1 L1 L2 S) = (2 ^ k) ^ 2 := by
     calc (Q2 L1 L2 S).relIndex (u3X1 L1 L2 S)
         = (Q2 L1 L2 S).relIndex (u3X1 L1 L2 S ⊔ Q2 L1 L2 S) :=
-          (F1.relIndex_sup_eq_of_le_normalizer (D := Q2 L1 L2 S) (T := u3X1 L1 L2 S)
+          (Lin2.relIndex_sup_of_le_normalizer (B := Q2 L1 L2 S) (A := u3X1 L1 L2 S)
             (hX1leS.trans hSNQ2)).symm
       _ = (Q2 L1 L2 S).relIndex S := by rw [hX1Q2]
       _ = (2 ^ k) ^ 2 := hSQ2
@@ -49,7 +49,7 @@ theorem str86_q2_displacement_le {L1 L2 S : Subgroup G} {k : ℕ} (hF : F112Hyp 
   have hZX : Z2 L1 L2 S ⊓ u3X1 L1 L2 S = Z2 L1 L2 S ⊓ Q1 L1 L2 S :=
     le_antisymm (inf_le_inf_left _ u3X1_le_q1) (le_inf inf_le_left u3Y_le_u3X1)
   have hZQX : Z2 L1 L2 S ⊓ (Q2 L1 L2 S ⊓ u3X1 L1 L2 S) = Z2 L1 L2 S ⊓ Q1 L1 L2 S := by
-    rw [← inf_assoc, inf_eq_left.mpr (omegaOneCenterOf_le (Q2 L1 L2 S)), hZX]
+    rw [← inf_assoc, inf_eq_left.mpr (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)), hZX]
   have hcardZ2 : Nat.card ↥(Z2 L1 L2 S ⊓ (Q2 L1 L2 S ⊓ u3X1 L1 L2 S)) = (2 ^ k) ^ 3 := by
     rw [hZQX]
     exact hY

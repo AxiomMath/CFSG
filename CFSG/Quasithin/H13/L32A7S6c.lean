@@ -79,6 +79,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieL3OLift
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddShared
 public import CFSG.Timmesfeld.Final.Orders
 public import CFSG.Walter.W67.W2Lemma26A
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -98,7 +99,7 @@ theorem thm14_7_14_of
       KGX27.x27Psu3Minus
   have h75 := lemma14_7_5_of h1222 h1332 h1334 h13314
   have E : Ctx7153 G T L V H := ⟨S, three, h331, hThm, h1222, h1332, h1334, h75, h77, h3x⟩
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have hF := Setting147.hypF98 E.setting_hz h13322 hMod h1222
   obtain ⟨hH, hKT⟩ := E.lemma14_7_15_three_of hF
@@ -172,7 +173,7 @@ theorem thm14_7_14_of
       v1_le_d := hV1D.le
       d_normal := hDn }
   have hTI := lemma14_7_26_of_inputs VolI.asc129Statement_holds DoubleA3.in2436_p121_3 h3x
-      Ch1.lemma115_3_List_proved (kg14726C27C_of hC27)
+      QuasithinUnique.list115_proved (kg14726C27C_of hC27)
       (kg14726L115C_of KGSpor726.kg14726L115Spor_holds KG14726.kg115L2Input_holds
           KG14726.kg115L3Input_holds KG115U3.kg115U3Input_holds KG115Sp4.kg115Sp4Input_holds
           KG14726.kg115G2Input_holds KG14726.kg115D4Input_holds KG14726.kg115F4Input_holds

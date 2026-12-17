@@ -2,6 +2,11 @@ module
 
 public import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,35 +26,6 @@ theorem le_normalizer_of_forall_map_conj_le {A S : Subgroup L}
   refine le_antisymm (h a ha) fun s hs => ⟨a⁻¹ * s * a, h a⁻¹ (A.inv_mem ha) ⟨s, hs, ?_⟩, ?_⟩
   · change a⁻¹ * s * a⁻¹⁻¹ = a⁻¹ * s * a; group
   · change a * (a⁻¹ * s * a) * a⁻¹ = s; group
-
-theorem le_normalizer_of_normal (A : Subgroup L) (N : Subgroup L) [N.Normal] :
-    A ≤ normalizer (N : Set L) := by rw [Subgroup.normalizer_eq_top]; exact le_top
-
-theorem le_normalizer_sup {A X Y : Subgroup L} (hX : A ≤ normalizer (X : Set L))
-    (hY : A ≤ normalizer (Y : Set L)) : A ≤ normalizer ((X ⊔ Y : Subgroup L) : Set L) := by
-  refine le_normalizer_of_forall_map_conj_le fun a ha => ?_
-  rw [Subgroup.map_sup, Subgroup.mem_normalizer_iff_map_conj_eq.mp (hX ha),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hY ha)]
-
-theorem le_normalizer_inf {A X Y : Subgroup L} (hX : A ≤ normalizer (X : Set L))
-    (hY : A ≤ normalizer (Y : Set L)) : A ≤ normalizer ((X ⊓ Y : Subgroup L) : Set L) :=
-  Subgroup.le_normalizer_iff.mpr fun _ ha _ hc =>
-    ⟨Subgroup.le_normalizer_iff.mp hX _ ha _ hc.1, Subgroup.le_normalizer_iff.mp hY _ ha _ hc.2⟩
-
-theorem le_normalizer_commutator_self {A S : Subgroup L} (h : A ≤ normalizer (S : Set L)) :
-    A ≤ normalizer ((⁅S, S⁆ : Subgroup L) : Set L) := by
-  refine le_normalizer_of_forall_map_conj_le fun a ha => ?_
-  rw [Subgroup.map_commutator, Subgroup.mem_normalizer_iff_map_conj_eq.mp (h ha)]
-
-theorem commutator_self_le (X : Subgroup L) : ⁅X, X⁆ ≤ X :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    simpa [commutatorElement_def] using
-      mul_mem (mul_mem (mul_mem ha hb) (X.inv_mem ha)) (X.inv_mem hb)
-
-theorem normal_subgroupOf_of_le_normalizer_set {A S : Subgroup L} (hSA : S ≤ A)
-    (h : A ≤ normalizer (S : Set L)) : (S.subgroupOf A).Normal :=
-  (Subgroup.normal_subgroupOf_iff hSA).mpr fun s a hs ha =>
-    Subgroup.le_normalizer_iff.mp h a ha s hs
 
 def quotSubgroupOfMap {A B X Y : Subgroup L} [(X.subgroupOf A).Normal] [(Y.subgroupOf B).Normal]
     (hAB : A ≤ B) (hXY : X ≤ Y) : ↥A ⧸ X.subgroupOf A →* ↥B ⧸ Y.subgroupOf B :=
@@ -205,7 +181,7 @@ theorem commutator_le_chiefActionKer
     (hab : IsMulCommutative (Subgroup.map (conjQuotientAut H H0) U)) :
     ⁅U, U⁆ ≤ chiefActionKer H H0 U := by
   rw [chiefActionKer_eq_inf, le_inf_iff]
-  refine ⟨commutator_self_le U, Subgroup.commutator_le.mpr fun a ha b hb => ?_⟩
+  refine ⟨Subgroup.commutator_le_self U, Subgroup.commutator_le.mpr fun a ha b hb => ?_⟩
   have h2 : conjQuotientAut H H0 a * conjQuotientAut H H0 b
       = conjQuotientAut H H0 b * conjQuotientAut H H0 a :=
     congrArg Subtype.val (hab.is_comm.comm (⟨conjQuotientAut H H0 a, ⟨a, ha, rfl⟩⟩ :
@@ -216,7 +192,7 @@ theorem commutator_le_chiefActionKer
 theorem le_normalizer_chiefActionKer {A : Subgroup L} (hA : A ≤ normalizer (U : Set L)) :
     A ≤ normalizer ((chiefActionKer H H0 U : Subgroup L) : Set L) := by
   rw [chiefActionKer_eq_inf]
-  exact le_normalizer_inf hA (le_normalizer_of_normal _ _)
+  exact le_normalizer_inf_of_le hA (le_normalizer_of_normal _ _)
 
 theorem chiefActionKer_normal_subgroupOf_sup (B : Subgroup L)
     (hBU : B ≤ normalizer (U : Set L)) :
@@ -230,7 +206,7 @@ theorem normal_sup_of_le_ker_of_le_normalizer {A X Y : Subgroup L} [Y.Normal]
     (hAX : A ≤ normalizer (X : Set L)) (hL : H ⊔ A = ⊤) : (Y ⊔ X).Normal := by
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hL]
   refine sup_le (le_normalizer_of_forall_map_conj_le fun h hh => ?_)
-    (le_normalizer_sup (le_normalizer_of_normal _ _) hAX)
+    (le_normalizer_sup' (le_normalizer_of_normal _ _) hAX)
   rw [Subgroup.map_sup, Subgroup.mem_normalizer_iff_map_conj_eq.mp
     (le_normalizer_of_normal (⊤ : Subgroup L) Y (Subgroup.mem_top h))]
   exact sup_le le_sup_left ((map_conj_le_sup_of_le_ker H H0 hXker hh).trans
@@ -263,15 +239,15 @@ theorem normal_sup_H0_chiefActionKer : (H0 ⊔ chiefActionKer H H0 U).Normal :=
 theorem normal_sup_H0_commutator_chiefActionKer :
     (H0 ⊔ ⁅chiefActionKer H H0 U, chiefActionKer H H0 U⁆).Normal :=
   normal_sup_of_le_ker H H0 U B hL le_rfl
-    ((commutator_self_le _).trans (chiefActionKer_le_ker H H0 U))
-    (le_normalizer_commutator_self (sup_le_normalizer_chiefActionKer H H0 U B hBU))
+    ((Subgroup.commutator_le_self _).trans (chiefActionKer_le_ker H H0 U))
+    (RankThree.PartTwo.Sec17.PropU.le_normalizer_commutator_self (sup_le_normalizer_chiefActionKer H H0 U B hBU))
 
 theorem normal_sup_H0_commutator_U
     (hab : IsMulCommutative (Subgroup.map (conjQuotientAut H H0) U)) :
     (H0 ⊔ ⁅U, U⁆).Normal :=
   normal_sup_of_le_ker H H0 U B hL le_rfl
     ((commutator_le_chiefActionKer H H0 U hab).trans (chiefActionKer_le_ker H H0 U))
-    (le_normalizer_commutator_self (sup_le Subgroup.le_normalizer hBU))
+    (RankThree.PartTwo.Sec17.PropU.le_normalizer_commutator_self (sup_le Subgroup.le_normalizer hBU))
 
 end Normality
 
@@ -366,12 +342,6 @@ theorem toQuotSemidirect_inr [(S.subgroupOf U).Normal] [((H0 ⊔ S).subgroupOf K
     toQuotSemidirect H H0 U hS hHK hUK (SemidirectProduct.inr x) =
       quotSubgroupOfMap hUK (le_sup_right : S ≤ H0 ⊔ S) x :=
   SemidirectProduct.lift_inr _ _ _ x
-
-theorem exists_mul_of_mem_sup_normal {N X : Subgroup L} [N.Normal] {x : L} (hx : x ∈ N ⊔ X) :
-    ∃ a ∈ N, ∃ b ∈ X, a * b = x := by
-  rw [← SetLike.mem_coe, Subgroup.normal_mul] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx
-  exact ⟨a, ha, b, hb, rfl⟩
 
 omit [H.Normal] in
 theorem sup_inf_le_left_of_disjoint {H H0 U S : Subgroup L} [H0.Normal]
@@ -513,7 +483,7 @@ noncomputable def supEquivProd
         (↥(chiefActionKer H H0 U) ⧸
           (⁅chiefActionKer H H0 U, chiefActionKer H H0 U⁆).subgroupOf (chiefActionKer H H0 U)) :=
   (quotientEquivSemidirectProduct H H0 (chiefActionKer H H0 U) hS hH0H
-      (commutator_self_le _) rfl hdisj le_sup_left le_sup_right).symm.trans <| by
+      (Subgroup.commutator_le_self _) rfl hdisj le_sup_left le_sup_right).symm.trans <| by
     rw [quotConjAut_chiefActionKer_eq_one]
     exact SemidirectProduct.mulEquivProd
 
@@ -579,7 +549,7 @@ noncomputable def quotientEquivSemidirectProductOfCommutator
         (↥U ⧸ (⁅chiefActionKer H H0 U, chiefActionKer H H0 U⁆).subgroupOf U) ≃*
       ↥K ⧸ (H0 ⊔ ⁅chiefActionKer H H0 U, chiefActionKer H H0 U⁆).subgroupOf K :=
   quotientEquivSemidirectProduct H H0 U hS hH0H
-    ((commutator_self_le _).trans (chiefActionKer_le H H0 U)) hsup hdisj
+    ((Subgroup.commutator_le_self _).trans (chiefActionKer_le H H0 U)) hsup hdisj
     (hsup ▸ le_sup_left) (hsup ▸ le_sup_right)
 
 end Quotient

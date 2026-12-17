@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.J2El
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.A7
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
@@ -12,10 +11,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
@@ -25,7 +22,6 @@ public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.RuPair
@@ -34,7 +30,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
-public import Certificates.Certificate7233Base
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -203,10 +200,6 @@ theorem core_z_single {K : Subgroup GJ}
 
 theorem genSets_lt {s : ℕ} (hs : s < 4) : ∀ j ∈ genSets.getD s [], j < 6 := by
   interval_cases s <;> decide
-
-theorem eq_top_of_gen {K : Subgroup GJ} {s : ℕ} (hs : s < 4)
-    (hK : ∀ j ∈ genSets.getD s [], ∀ q < 3, tJ (3 * j + q) ∈ K) : K = ⊤ :=
-  gen_spec hs hK
 
 theorem twoSets_lt {s : ℕ} (hs : s < 6) : ∀ j ∈ twoSets.getD s [], j < 6 := by
   interval_cases s <;> decide

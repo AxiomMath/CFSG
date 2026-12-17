@@ -5,15 +5,13 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.KS.ConjKey
 
 open CFSG.KC.Loop CFSG.KC.ConjKey Matrix
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem strictKB_eq (y : Nat) (k : Nat → Bool) : strictKB y k = k y := by
   cases y <;> rfl
@@ -35,20 +33,17 @@ theorem elF_succ (g : ℕ → G) (fuel : ℕ) {c : ℕ} (hc : c ≠ 0) :
 
 theorem letter_lt (c : ℕ) : c % 8 - 1 < 7 := by omega
 
-theorem beq_ne {c : ℕ} (hc : c ≠ 0) : Nat.beq c 0 = false :=
-  Bool.eq_false_iff.2 fun h => hc (Nat.eq_of_beq_eq_true h)
-
 theorem appF_succ (vm : ℕ → ℕ → ℕ) (GL : ℕ → ℕ) (fuel : ℕ) {c : ℕ} (hc : c ≠ 0) (v : ℕ) :
     appF vm GL (fuel + 1) c v = appF vm GL fuel (c / 8) (vm v (GL (c % 8 - 1))) := by
   change Bool.rec (motive := fun _ => Nat) (strictN (vm v (GL (Nat.sub (Nat.mod c 8) 1)))
     (fun u => appF vm GL fuel (Nat.div c 8) u)) v (Nat.beq c 0) = _
-  rw [beq_ne hc, strictN_eq]; rfl
+  rw [beq_ne hc, Ord.strictN_eqO]; rfl
 
 theorem appI_succ (vm : ℕ → ℕ → ℕ) (GIL : ℕ → ℕ) (fuel : ℕ) {c : ℕ} (hc : c ≠ 0) (v : ℕ) :
     appI vm GIL (fuel + 1) c v = vm (appI vm GIL fuel (c / 8) v) (GIL (c % 8 - 1)) := by
   change Bool.rec (motive := fun _ => Nat) (strictN (appI vm GIL fuel (Nat.div c 8) v)
     (fun u => vm u (GIL (Nat.sub (Nat.mod c 8) 1)))) v (Nat.beq c 0) = _
-  rw [beq_ne hc, strictN_eq]; rfl
+  rw [beq_ne hc, Ord.strictN_eqO]; rfl
 
 section Sound
 
@@ -104,7 +99,7 @@ theorem keyOf_sound
       toV (keyOf vm GL GIL fuel Y e c) =
         toV e ᵥ* ρ (elF g fuel c * y * (elF g fuel c)⁻¹) := by
   unfold keyOf
-  rw [strictN_eq, strictN_eq]
+  rw [Ord.strictN_eqO, Ord.strictN_eqO]
   obtain ⟨h1, h2⟩ := appF_sound hG fuel c e he
   obtain ⟨h3, h4⟩ := hY _ h1
   obtain ⟨h5, h6⟩ := appI_sound hGI fuel c _ h3

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.L52Insp443.Span
 public import Certificates.Data.CFSGNative.Insp443.L52Tests
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Certificates.Kernel.Misc.GL52MatProved
 
 public section
 
@@ -15,12 +17,10 @@ theorem kG_one : mcode ((1 : G) : Mat) = idK := by
   rw [Units.val_one, mcode_one]
 
 theorem kG_mul (g h : G) : mcode ((g * h : G) : Mat) = mmulK (mcode (g : Mat)) (mcode (h : Mat)) := by
-  rw [Units.val_mul, mmulK_mcode]
+  rw [Units.val_mul, Misc.GLM.mmulK_mcode_proved]
 
 theorem kG_inj : Function.Injective fun _g : G => mcode (_g : Mat) := fun _g _h e =>
-  Units.ext (mcode_inj e)
-
-theorem hn31 : 31 < 2 ^ 32 := by norm_num
+  Units.ext (Misc.GLM.mcode_inj_proved e)
 
 theorem mem_of_cent {bs cs : List ℕ} {Ts : List Table} (hcs : tabsK cs Ts = true)
     (hbs : ∀ b ∈ bs, unitK b = true) (hnd : (spanK cs).Nodup)
@@ -63,8 +63,8 @@ theorem tabsK_append {b : List ℕ} {B : List Table} (hb : tabsK b B = true) :
   | [], _ :: _, h => absurd h Bool.false_ne_true
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | c :: a, T :: A, h => by
-    rw [tabsK_cons, andB_true] at h
-    rw [List.cons_append, List.cons_append, tabsK_cons, andB_true]
+    rw [tabsK_cons, LQT.P.andB_iff] at h
+    rw [List.cons_append, List.cons_append, tabsK_cons, LQT.P.andB_iff]
     exact ⟨h.1, tabsK_append hb h.2⟩
 
 theorem length_of_tabsK : ∀ {a : List ℕ} {A : List Table}, tabsK a A = true → a.length = A.length
@@ -72,7 +72,7 @@ theorem length_of_tabsK : ∀ {a : List ℕ} {A : List Table}, tabsK a A = true 
   | [], _ :: _, h => absurd h Bool.false_ne_true
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | c :: a, T :: A, h => by
-    rw [tabsK_cons, andB_true] at h
+    rw [tabsK_cons, LQT.P.andB_iff] at h
     rw [List.length_cons, List.length_cons, length_of_tabsK h.2]
 
 theorem centTestS_false_of {bs cs S : List ℕ} {Us Ts : List Table} (hbs : tabsK bs Us = true)
@@ -131,7 +131,7 @@ theorem conjCommK_true : ∀ {c : ℕ} {ps qs : List ℕ}, ps.length = qs.length
   | _, [], _ :: _, h, _ => absurd h (by simp)
   | _, _ :: _, [], h, _ => absurd h (by simp)
   | c, p :: ps, q :: qs, hl, h => by
-    rw [conjCommK_cons, andB_true]
+    rw [conjCommK_cons, LQT.P.andB_iff]
     refine ⟨h 0 (by simp), conjCommK_true (by simpa using hl) fun j hj => ?_⟩
     have := h (j + 1) (by simp; omega)
     simpa using this
@@ -202,8 +202,6 @@ theorem pow_codes {ps qs : List ℕ} {m : ℕ} {x : G} (h0 : ps.getD 0 0 = idK)
     change mcode (((x ^ j * gD (qs.getD j 0)) : G) : Mat) = mcode (((1 : G)) : Mat)
     rw [kG_mul, kG_one, mcode_gD (hqu j hj), ← hp j hj, hinv j hj]
   rw [← mcode_gD (hqu j hj), eq_inv_of_mul_eq_one_right e, inv_pow]
-
-theorem and2 {a b : Bool} (h : CFSG.KC.Ord.andB a b = true) : a = true ∧ b = true := andB_true.mp h
 
 end CFSG.KC.L52I
 

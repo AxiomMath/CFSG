@@ -15,10 +15,10 @@ theorem gap5Perm_exists_commuting_conj {n : ℕ} (hn : 4 ≤ n) {τ : Perm (Fin 
       τ * (c * τ * c⁻¹) = (c * τ * c⁻¹) * τ := by
   obtain ⟨j, hoddj, hj⟩ := w85g_exists_odd_card_support hτ hs
   rcases eq_or_ne j 1 with hj1 | hjne
-  · have hcard2 : τ.support.card = 2 := by rw [hj, hj1, mul_one]
-    obtain ⟨a, b, hab, rfl⟩ := Equiv.Perm.card_support_eq_two.mp hcard2
+  · have hcard2 : τ.supportFinset.card = 2 := by rw [hj, hj1, mul_one]
+    obtain ⟨a, b, hab, rfl⟩ := Equiv.Perm.card_supportFinset_eq_two.mp hcard2
     exact w85g_exists_commuting_conj_swap hab (by simpa using hn)
-  · have h4 : 4 ≤ τ.support.card := by
+  · have h4 : 4 ≤ τ.supportFinset.card := by
       obtain ⟨k, hk⟩ := hoddj
       rw [hj]
       omega
@@ -35,25 +35,25 @@ theorem gap5Perm_exists_conj_orderOf_eq_six {n : ℕ} (hn : 7 ≤ n) {τ : Perm 
     have hj1 : j = 1 := by
       obtain ⟨k, hk⟩ := hoddj
       omega
-    have hcard2 : τ.support.card = 2 := by rw [hj, hj1, mul_one]
-    obtain ⟨a, b, hab, rfl⟩ := Equiv.Perm.card_support_eq_two.mp hcard2
+    have hcard2 : τ.supportFinset.card = 2 := by rw [hj, hj1, mul_one]
+    obtain ⟨a, b, hab, rfl⟩ := Equiv.Perm.card_supportFinset_eq_two.mp hcard2
     exact hns a b hab rfl
   by_cases hfix : ∃ x, τ x = x
   ·
     obtain ⟨x, hx⟩ := hfix
-    have h6 : 6 ≤ τ.support.card := by rw [hj]; omega
+    have h6 : 6 ≤ τ.supportFinset.card := by rw [hj]; omega
     obtain ⟨p, hτp⟩ := w85g_exists_fixed_embedding hτ h6 hx
     exact w85g_orderOf_six_fixed hτ p.injective hτp
   ·
-    have hsupp : τ.support = Finset.univ := by
+    have hsupp : τ.supportFinset = Finset.univ := by
       rw [Finset.eq_univ_iff_forall]
       intro x
-      rw [Equiv.Perm.mem_support]
+      rw [Equiv.Perm.mem_supportFinset_iff]
       intro hx
       exact hfix ⟨x, hx⟩
-    have hcard : τ.support.card = n := by
+    have hcard : τ.supportFinset.card = n := by
       rw [hsupp, Finset.card_univ, Fintype.card_fin]
-    have h10 : 10 ≤ τ.support.card := by
+    have h10 : 10 ≤ τ.supportFinset.card := by
       obtain ⟨k, hk⟩ := hoddj
       omega
     obtain ⟨p, hτp⟩ := w85g_exists_free_embedding hτ h10

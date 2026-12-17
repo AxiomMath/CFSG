@@ -19,32 +19,18 @@ namespace KGSL3
 
 variable {F : Type} [Field F]
 
-theorem mem_flagSpace_two {v : Fin 3 → F} : v ∈ flagSpace 3 F 2 ↔ v 2 = 0 := by
-  rw [mem_flagSpace]
-  constructor
-  · intro h
-    exact h 2 (by simp)
-  · intro h j hj
-    have : j = 2 := by
-      ext
-      have := j.2
-      simp only [Fin.val_two]
-      omega
-    rw [this]
-    exact h
-
 theorem entries_of_stab {M : Matrix (Fin 3) (Fin 3) F}
     (h : ∀ w ∈ flagSpace 3 F 2, M.mulVec w ∈ flagSpace 3 F 2) : M 2 0 = 0 ∧ M 2 1 = 0 := by
-  have h0 := h (Pi.single 0 1) (mem_flagSpace_two.2 (by simp))
-  have h1 := h (Pi.single 1 1) (mem_flagSpace_two.2 (by simp))
-  rw [mem_flagSpace_two] at h0 h1
+  have h0 := h (Pi.single 0 1) (ASVolI.burnsideF411_mem_flag2.2 (by simp))
+  have h1 := h (Pi.single 1 1) (ASVolI.burnsideF411_mem_flag2.2 (by simp))
+  rw [ASVolI.burnsideF411_mem_flag2] at h0 h1
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three] at h0 h1
   exact ⟨h0, h1⟩
 
 theorem stab_of_entries {M : Matrix (Fin 3) (Fin 3) F} (h0 : M 2 0 = 0) (h1 : M 2 1 = 0) :
     ∀ w ∈ flagSpace 3 F 2, M.mulVec w ∈ flagSpace 3 F 2 := by
   intro w hw
-  rw [mem_flagSpace_two] at hw ⊢
+  rw [ASVolI.burnsideF411_mem_flag2] at hw ⊢
   simp [mulVec, dotProduct, Fin.sum_univ_three, h0, h1, hw]
 
 @[expose] def uMat (c₀ c₁ : F) : Matrix (Fin 3) (Fin 3) F := !![1, 0, c₀; 0, 1, c₁; 0, 0, 1]
@@ -179,7 +165,7 @@ theorem rows_of_perfect (hY : ⁅Y, Y⁆ = Y)
     (Y.map Matrix.SpecialLinearGroup.toGL) hY' (by
       rintro _ ⟨z, hz, rfl⟩ w hw
       exact hstab z hz w hw) (Subgroup.mem_map_of_mem _ hy) (Pi.single 2 1)
-  rw [mem_flagSpace_two] at h
+  rw [ASVolI.burnsideF411_mem_flag2] at h
   simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three, sub_eq_zero,
     Matrix.SpecialLinearGroup.coe_GL_coe_matrix] using h
 
@@ -385,31 +371,19 @@ theorem exists_standard [Finite F] (σ : MulAut (SpecialLinearGroup (Fin 3) F)) 
   rw [inv_mul_eq_one] at h1
   exact h1
 
-theorem slFieldAut_entry (φ : F ≃+* F) (g : SpecialLinearGroup (Fin 3) F) (i j : Fin 3) :
-    ((slFieldAut (Fin 3) F φ g : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i j =
-      φ ((g : Matrix (Fin 3) (Fin 3) F) i j) := rfl
-
 theorem field_uSL (φ : F ≃+* F) (c₀ c₁ : F) :
     slFieldAut (Fin 3) F φ (uSL c₀ c₁) = uSL (φ c₀) (φ c₁) := by
   apply Subtype.ext
   ext i j
-  rw [slFieldAut_entry]
+  rw [RankThree.PartTwo.Sec19.Step1910Proof.coe_slFieldAut_apply]
   fin_cases i <;> fin_cases j <;> simp [uSL, uMat]
 
 theorem field_graph_uSL (φ : F ≃+* F) (c₀ c₁ : F) :
     ((slFieldAut (Fin 3) F φ (slGraphAut 3 F (uSL c₀ c₁)) : SpecialLinearGroup (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) = !![1, 0, 0; 0, 1, 0; -φ c₀, -φ c₁, 1] := by
   ext i j
-  rw [slFieldAut_entry, slGraphAut_matrix, uSL_inv]
+  rw [RankThree.PartTwo.Sec19.Step1910Proof.coe_slFieldAut_apply, slGraphAut_matrix, uSL_inv]
   fin_cases i <;> fin_cases j <;> simp [uSL, uMat]
-
-theorem mul_eq_of_slConjugation {A : GL (Fin 3) F} {x y : SpecialLinearGroup (Fin 3) F}
-    (h : slConjugation 3 F A x = y) :
-    (A : Matrix (Fin 3) (Fin 3) F) * (x : Matrix (Fin 3) (Fin 3) F) =
-      (y : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F) := by
-  rw [← h, coe_slConjugation,
-    Matrix.mul_assoc ((A : Matrix (Fin 3) (Fin 3) F) * (x : Matrix (Fin 3) (Fin 3) F)),
-    Units.inv_mul, Matrix.mul_one]
 
 theorem entries_of_comm_u {a : Matrix (Fin 3) (Fin 3) F}
     (h1 : a * uMat 1 0 = uMat 1 0 * a) (h2 : a * uMat 0 1 = uMat 0 1 * a) :
@@ -485,7 +459,7 @@ theorem eq_one_of_conj_field (A : GL (Fin 3) F) (φ : F ≃+* F)
     intro g
     apply Subtype.ext
     ext i j
-    rw [slFieldAut_entry, hφ]
+    rw [RankThree.PartTwo.Sec19.Step1910Proof.coe_slFieldAut_apply, hφ]
   rw [hF] at hy₀
   obtain ⟨a02, a12⟩ := top_of_comm a10 a01 a00 a11 h2 hD (mul_eq_of_slConjugation hy₀)
   have hA : (A : Matrix (Fin 3) (Fin 3) F) =

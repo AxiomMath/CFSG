@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CharacterTheory.Semidihedral.Principal.FreeSixCharacterDefectFourSupport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -96,14 +98,14 @@ theorem exists_y_splitting {V : Subgroup G} [Finite G] (hV : IsKleinFour V)
     (ht1 : t ≠ 1) (hs1 : s ≠ 1) (hst : s ≠ t) :
     ∃ y : G, y ∈ cT t ∧ y ∈ mV V ∧ y * s * y⁻¹ = t * s ∧
       ∀ x ∈ cT t ⊓ mV V, x ∈ dV V ∨ y⁻¹ * x ∈ dV V := by
-  have htt : t * t = 1 := FreeSix.mul_self hV htV
+  have htt : t * t = 1 := mul_self_of_isKleinFour hV htV
   have htsV : t * s ∈ V := V.mul_mem htV hsV
   have hts1 : t * s ≠ 1 := fun h => hst (mul_left_cancel (h.trans htt.symm))
   obtain ⟨m, hmM, hms, -, hfix⟩ := exists_normalizer_swap hV hAut hsV htsV hs1 hts1
   have hmt : m * t * m⁻¹ = t := hfix t htV (Ne.symm hst) (fun h => hs1
     (mul_left_cancel (a := t) (by rw [mul_one]; exact h.symm)))
   have hmC : m ∈ cT t := by
-    apply DihedralAssociates.mem_centralizer_zpowers_of_commute
+    apply mem_centralizer_zpowers151b
     calc m * t = m * t * m⁻¹ * m := by group
       _ = t * m := by rw [hmt]
   have hmD : m ∉ dV V := by
@@ -153,10 +155,10 @@ theorem hfour_of_hAut {V : Subgroup G} (hV : IsKleinFour V)
     calc (m * g) * t * (m * g)⁻¹ = m * (g * t * g⁻¹) * m⁻¹ := by group
       _ = t := hmt'
   refine ⟨m * g, ?_, ?_⟩
-  · apply DihedralAssociates.mem_centralizer_zpowers_of_commute
+  · apply mem_centralizer_zpowers151b
     calc (m * g) * t = (m * g) * t * (m * g)⁻¹ * (m * g) := by group
       _ = t * (m * g) := by rw [hct]
-  · rw [← conjugation_subgroup_map_mul U g m, hg]
+  · rw [← Subgroup.map_conj_map_conj U g m, hg]
     exact hmapV m hmM
 
 theorem closure_pair_cT_eq_vInC {V : Subgroup G} (hV : IsKleinFour V) {t : G} (sC : cT t)

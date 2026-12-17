@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.Defs
 public import CFSG.GH74.Uniqueness.Statements
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,18 +20,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-private theorem isConj_iff' {a b : G} : IsConj a b ↔ ∃ g : G, g⁻¹ * a * g = b := by
-  rw [isConj_iff]
-  constructor
-  · rintro ⟨c, hc⟩
-    exact ⟨c⁻¹, by simpa using hc⟩
-  · rintro ⟨g, hg⟩
-    exact ⟨g⁻¹, by simpa using hg⟩
-
-private theorem orderOf_eq_of_isConj {a b : G} (h : IsConj a b) : orderOf b = orderOf a := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  simpa [MulAut.conj_apply] using MulEquiv.orderOf_eq (MulAut.conj c) a
-
 theorem mem_of_conj_mem {M : Subgroup G} {y : G} (hy : InJ2M M y) (hf : ControlsFusionElt M y)
     {g : G} (h : g⁻¹ * y * g ∈ M) : g ∈ M := by
   obtain ⟨m, hm, hmg⟩ := hf g h
@@ -43,18 +33,6 @@ theorem mem_of_conj_mem {M : Subgroup G} {y : G} (hy : InJ2M M y) (hf : Controls
     rw [e]
     exact M.mul_mem (M.inv_mem hm) (hy.2.2 hc)
   simpa using M.inv_mem hg
-
-private theorem exists_conj_le_sylow_two {X : Type*} [Group X] [Finite X] {E : Subgroup X}
-    (hE : IsPGroup 2 E) (P : Sylow 2 X) :
-    ∃ g : X, E.map (MulAut.conj g).toMonoidHom ≤ P := by
-  obtain ⟨Q, hQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q P
-  refine ⟨g, ?_⟩
-  rintro _ ⟨y, hy, rfl⟩
-  have h1 : MulAut.conj g • y ∈ MulAut.conj g • (Q : Subgroup X) :=
-    Subgroup.smul_mem_pointwise_smul y (MulAut.conj g) (Q : Subgroup X) (hQ hy)
-  rw [← Sylow.coe_subgroup_smul, hg] at h1
-  exact h1
 
 end Conj
 
@@ -73,15 +51,15 @@ theorem lemma172 {G : Type} [Group G] [Finite G] {M : Subgroup G} (hM : M ≠ �
   refine ⟨?_, ?_⟩
   · unfold IsInvariantInvolutionSet
     refine ⟨fun z hz => ?_, fun z hz g => ?_⟩
-    · rw [Lemma172.orderOf_eq_of_isConj hz]
+    · rw [orderOf_isConj hz]
       exact hv.2.1
-    · obtain ⟨k, rfl⟩ := Lemma172.isConj_iff'.1 hz
-      exact Lemma172.isConj_iff'.2 ⟨k * g, by group⟩
+    · obtain ⟨k, rfl⟩ := isConj_iff_inv_mul.1 hz
+      exact isConj_iff_inv_mul.2 ⟨k * g, by group⟩
   · unfold IsProductDisconnected
     refine ⟨hM, ⟨v, IsConj.refl v, hv.1⟩, ?_, ?_⟩
     ·
       intro z hz hzM g
-      obtain ⟨k, rfl⟩ := Lemma172.isConj_iff'.1 hz
+      obtain ⟨k, rfl⟩ := isConj_iff_inv_mul.1 hz
       have hk : k ∈ M := key k hzM
       constructor
       · intro h
@@ -98,8 +76,8 @@ theorem lemma172 {G : Type} [Group G] [Finite G] {M : Subgroup G} (hM : M ≠ �
     ·
       intro u hu huM
       obtain ⟨hu2, x, hx, z, hz, hxz, rfl⟩ := hu
-      obtain ⟨a, rfl⟩ := Lemma172.isConj_iff'.1 hx
-      obtain ⟨b, rfl⟩ := Lemma172.isConj_iff'.1 hz
+      obtain ⟨a, rfl⟩ := isConj_iff_inv_mul.1 hx
+      obtain ⟨b, rfl⟩ := isConj_iff_inv_mul.1 hz
       obtain ⟨u, hu⟩ : ∃ u : G, u = a⁻¹ * v * a * (b⁻¹ * v * b) := ⟨_, rfl⟩
       have hxz' : a⁻¹ * v * a * (b⁻¹ * v * b) = b⁻¹ * v * b * (a⁻¹ * v * a) := hxz
       have hcomm : v * ((b * a⁻¹)⁻¹ * v * (b * a⁻¹)) = ((b * a⁻¹)⁻¹ * v * (b * a⁻¹)) * v := by
@@ -167,7 +145,7 @@ theorem prop92C {G : Type} [Group G] [Finite G] {M : Subgroup G} (h2 : Stage2Con
   have hHp : IsPGroup 2 H := hBp.map _
   obtain ⟨Q, hQ⟩ := hS
   have hH' : IsPGroup 2 (H.subgroupOf C) := hHp.comap_subtype
-  obtain ⟨c, hc⟩ := Lemma172.exists_conj_le_sylow_two hH' Q
+  obtain ⟨c, hc⟩ := T3Sect13Aux.exists_conj_le_sylow hH' Q
   have hcg : ∀ b ∈ B, ((c : G) * (g * b * g⁻¹) * (c : G)⁻¹) ∈ S := by
     intro b hb
     have hmem : (⟨g * b * g⁻¹, hHC ⟨b, hb, rfl⟩⟩ : C) ∈ H.subgroupOf C :=

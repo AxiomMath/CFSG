@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec1Lem415
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem422
 public import CFSG.Quasithin.Vol2.Ch4Sec4Rem442
 public import CFSG.Quasithin.Vol2.Ch1Ten
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,16 +18,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {T M L : Subgroup G}
 
 omit [Finite G] in
-theorem commutator_le_left_of_le_normalizer {A L : Subgroup G}
-    (h : L ≤ Subgroup.normalizer (A : Set G)) : ⁅A, L⁆ ≤ A :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp h
-
-omit [Finite G] in
-theorem commutator_le_right_of_le_normalizer {A L : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (L : Set G)) : ⁅A, L⁆ ≤ L :=
-  Subgroup.le_normalizer_iff_commutator_le_right.mp h
-
-omit [Finite G] in
 theorem commutator_eq_commutator_commutator_of_perfect {A L : Subgroup G} (hL : ⁅L, L⁆ = L)
     (hAL : A ≤ Subgroup.normalizer (L : Set G)) (hLA : L ≤ Subgroup.normalizer (A : Set G)) :
     ⁅A, L⁆ = ⁅⁅A, L⁆, L⁆ := by
@@ -32,13 +25,13 @@ theorem commutator_eq_commutator_commutator_of_perfect {A L : Subgroup G} (hL : 
   refine le_antisymm ?_
     (commutator_le_left_of_le_normalizer (Subgroup.normalizer_commutator_ge_right A L))
   have hAW : A ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
-    mem_normalizer_commutator
-      (mem_normalizer_commutator (Subgroup.le_normalizer ha) (hAL ha)) (hAL ha)
+    mem_normalizer_commutator'
+      (mem_normalizer_commutator' (Subgroup.le_normalizer ha) (hAL ha)) (hAL ha)
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := fun l hl =>
-    mem_normalizer_commutator (mem_normalizer_commutator (hLA hl) (Subgroup.le_normalizer hl))
+    mem_normalizer_commutator' (mem_normalizer_commutator' (hLA hl) (Subgroup.le_normalizer hl))
       (Subgroup.le_normalizer hl)
   have h1 : ⁅⁅L, A⁆, L⁆ ≤ W := by rw [Subgroup.commutator_comm L A]
-  have h3 := three_subgroups_le (X := L) (Y := A) (Z := L) (N := W) hLW hAW hLW h1 le_rfl
+  have h3 := three_subgroups_mod (X := L) (Y := A) (Z := L) (N := W) hLW hAW hLW h1 le_rfl
   rw [hL, Subgroup.commutator_comm] at h3
   exact h3
 
@@ -48,7 +41,7 @@ variable (h : Hyp4_2_1 G T M L)
 include h
 
 theorem pCoreOf_L_le_T (hn : M ≤ Subgroup.normalizer (L : Set G)) : pCoreOf 2 L ≤ T := by
-  have hTsyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_le h.sylow le_sup_right
+  have hTsyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right
   refine le_of_normal_of_isSylowTwoOf hTsyl ((pCoreOf_le 2 L).trans le_sup_left) ?_
     (pCoreOf_isPGroup 2 L)
   refine Subgroup.normal_subgroupOf_of_le_normalizer ((_root_.sup_le Subgroup.le_normalizer
@@ -58,12 +51,12 @@ theorem pCoreOf_L_le_T (hn : M ≤ Subgroup.normalizer (L : Set G)) : pCoreOf 2 
 theorem pCoreOf_sup_eq (hn : M ≤ Subgroup.normalizer (L : Set G)) :
     pCoreOf 2 (L ⊔ T) = T ⊓ centralizerSection M L (pCoreOf 2 L) := by
   set C := centralizerSection M L (pCoreOf 2 L) with hC
-  have hTsyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_le h.sylow le_sup_right
+  have hTsyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right
   have hLTM : L ⊔ T ≤ M := h.sup_le
   have hO2L : pCoreOf 2 L ≤ T ⊓ C :=
     le_inf (h.pCoreOf_L_le_T hn) (pCoreOf_le_centralizerSection h.L_le)
   apply le_antisymm
-  · refine le_inf (pCoreOf_two_le_of_isSylowTwoOf hTsyl) ?_
+  · refine le_inf (F53Push.pCoreOf_le_of_sylow hTsyl) ?_
     refine (le_centralizerSection_iff (pCoreOf_le 2 L)).mpr ⟨(pCoreOf_le 2 _).trans hLTM, ?_⟩
     have hc1 : ⁅L, pCoreOf 2 (L ⊔ T)⁆ ≤ L :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp ((pCoreOf_le 2 _).trans (hLTM.trans hn))
@@ -102,14 +95,14 @@ theorem V_le (hn : M ≤ Subgroup.normalizer (L : Set G)) :
 
 theorem V_le_L (hn : M ≤ Subgroup.normalizer (L : Set G)) :
     ⁅omegaOneCenterOf (T ⊓ centralizerSection M L (pCoreOf 2 L)), L⁆ ≤ L :=
-  commutator_le_right_of_le_normalizer ((omegaOneCenterOf_le _).trans
+  commutator_le_right_of_le_normalizer ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans
     (inf_le_left.trans (h.T_le.trans hn)))
 
 theorem V_eq_commutator (hn : M ≤ Subgroup.normalizer (L : Set G)) :
     ⁅omegaOneCenterOf (T ⊓ centralizerSection M L (pCoreOf 2 L)), L⁆ =
       ⁅⁅omegaOneCenterOf (T ⊓ centralizerSection M L (pCoreOf 2 L)), L⁆, L⁆ :=
   commutator_eq_commutator_commutator_of_perfect h.perfect
-    ((omegaOneCenterOf_le _).trans (inf_le_left.trans (h.T_le.trans hn)))
+    ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans (inf_le_left.trans (h.T_le.trans hn)))
     ((le_sup_left.trans (h.sup_le_normalizer_Rp hn)).trans
       (normalizer_le_normalizer_omegaOneCenterOf _))
 
@@ -160,7 +153,7 @@ theorem isSylowTwoOf_Rp :
       (centralizerSection M L (pCoreOf 2 L)) := by
   have hT : IsSylowTwoOf T (M ⊓ Subgroup.normalizer (L : Set G)) := by
     rw [inf_eq_left.mpr h.normal]
-    exact isSylowTwoOf_of_le h.sylow h.T_le
+    exact isSylowTwoOf_of_isSylowTwo h.sylow h.T_le
   exact isSylowTwoOf_inf_centralizerSection hT
 
 end Hyp4_2_3N
@@ -168,8 +161,8 @@ end Hyp4_2_3N
 omit [Finite G] in
 theorem isElemAbelian_of_le_omegaOneCenterOf {V X : Subgroup G} (hV : V ≤ omegaOneCenterOf X) :
     IsElemAbelian 2 V := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => sq_eq_one_of_mem_omegaOneCenterOf (hV hx)⟩
-  exact (mem_centralizer_of_mem_omegaOneCenterOf (hV a.2) ((omegaOneCenterOf_le X) (hV b.2))).symm
+  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => A4.sq_eq_one_of_mem_omegaOneCenterOf (hV hx)⟩
+  exact (mem_centralizer_of_mem_omegaOneCenterOf (hV a.2) ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le X) (hV b.2))).symm
 
 omit [Finite G] in
 theorem normalizer_le_CGS {C S : Subgroup G} (hCS : C ≤ S) (hC : C ≠ ⊥)
@@ -235,7 +228,7 @@ theorem lemma_4_2_4N (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hRRp : pCoreOf 2 I ≤ Rp := h.R_le
   have hRM : pCoreOf 2 I ≤ M := (pCoreOf_le 2 I).trans (hI.1.1.1.trans hS.1)
   have hRV : pCoreOf 2 I ≤ Subgroup.normalizer (V : Set G) := fun r hr =>
-    mem_normalizer_commutator
+    mem_normalizer_commutator'
       (normalizer_le_normalizer_omegaOneCenterOf Rp
         ((le_sup_right.trans (h.sup_le_normalizer_Rp h.normal)) ((inf_le_left : Rp ≤ T) (hRRp hr))))
       (h.normal (hRM hr))
@@ -243,7 +236,7 @@ theorem lemma_4_2_4N (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hVLR : V ≤ pCoreOf 2 (L ⊔ pCoreOf 2 I) :=
     le_pCoreOf_of_le_normalizer 2 ((h.V_le_L h.normal).trans le_sup_left)
       (_root_.sup_le hLV hRV)
-      (h.sylow.1.to_le (hVle.trans ((omegaOneCenterOf_le Rp).trans inf_le_left)))
+      (h.sylow.1.to_le (hVle.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le Rp).trans inf_le_left)))
   refine
     { sqtk := sqtkGroup_of_pCoreOf_ne_bot h.qtke h.simple h.nonabelian hH.2
       pgroup := pCoreOf_isPGroup 2 I

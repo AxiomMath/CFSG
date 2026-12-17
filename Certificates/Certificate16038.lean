@@ -21,12 +21,12 @@ open CFSG CFSG.Monster CFSG.Monster.Existence CFSG.Monster.Existence.StdOdd
   CFSG.LieType.Chevalley.C2E6Overlap CFSG.LieType.Chevalley.C2E6Std
   CFSG.LieType.Chevalley.C2E6Std.MatrixModel CFSG.Monster.B.Classical.E6Adjoint
 
-private theorem permLattice_cert_aux_0 : ∀ j < 72,
+public theorem permLattice_cert_aux_0 : ∀ j < 72,
     List.ofFn (permLattice TwistTag.E6.perm (e6Certificate.root j)) =
     List.ofFn (e6Certificate.root (gamTable.getD j 0)) := by
   decide +kernel
 
-private theorem gamTable_lt_1 : ∀ j < 72, gamTable.getD j 0 < 72 := by
+public theorem gamTable_lt_1 : ∀ j < 72, gamTable.getD j 0 < 72 := by
   decide +kernel
 
 end CertificateChecks.Batch16038

@@ -15,15 +15,6 @@ theorem sl2_fix_of_pow_three : ∀ A : SL(2, RuType.F4), A ^ 3 = 1 → A ≠ 1 �
     ∀ v : Fin 2 → RuType.F4, (A : Matrix (Fin 2) (Fin 2) RuType.F4).mulVec v = v → v = 0 := by
   decide
 
-theorem sl2_exists_mulVec_eq : ∀ v w : Fin 2 → RuType.F4, v ≠ 0 → w ≠ 0 →
-    ∃ A : SL(2, RuType.F4), (A : Matrix (Fin 2) (Fin 2) RuType.F4).mulVec v = w := by
-  decide
-
-theorem sl2_card_fix_of_sq : ∀ A : SL(2, RuType.F4), A ^ 2 = 1 → A ≠ 1 →
-    (Finset.univ.filter fun v : Fin 2 → RuType.F4 =>
-      (A : Matrix (Fin 2) (Fin 2) RuType.F4).mulVec v = v).card = 4 := by
-  decide
-
 theorem sigma_right_eq_one {y : RuType.SigmaL2F4} {n : ℕ} (hn : Odd n) (hy : y ^ n = 1) :
     y.right = 1 := by
   have h := congrArg SemidirectProduct.rightHom hy

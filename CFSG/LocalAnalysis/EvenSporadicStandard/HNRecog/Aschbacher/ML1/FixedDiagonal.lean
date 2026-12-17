@@ -10,16 +10,6 @@ open Module CFSG.EvenSporadicStandard.HNRecog.Fpf
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-private theorem card_A5 : Nat.card A5 = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]
-  decide
-
-private theorem a₀_ne_one : (a₀ : A5) ≠ 1 := by
-  intro h
-  have h5 := orderOf_a₀
-  rw [h, orderOf_one] at h5
-  exact absurd h5 (by decide)
-
 private theorem false_of_ker_fst_eq_top
     (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : Swap.StdHyp σ) {v : V} (hv0 : v ≠ 0)
     (S : Subgroup (A5 × A5)) (hSv : ∀ g, g ∈ S ↔ σ g v = v) (hcardS : Nat.card S = 60)
@@ -83,7 +73,7 @@ private theorem false_of_ker_fst_eq_top
     simpa using (memU u).mp hu a₀
   have hpair : ((1 : A5), a₀) = (1 : A5 × A5) :=
     hS.inj (hsigma.trans (map_one σ).symm)
-  exact a₀_ne_one (congrArg Prod.snd hpair)
+  exact Fpf.a0_ne_one (congrArg Prod.snd hpair)
 
 private theorem false_of_ker_snd_eq_top
     (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : Swap.StdHyp σ) {v : V} (hv0 : v ≠ 0)
@@ -148,7 +138,7 @@ private theorem false_of_ker_snd_eq_top
     simpa using (memU u).mp hu a₀
   have hpair : (a₀, (1 : A5)) = (1 : A5 × A5) :=
     hS.inj (hsigma.trans (map_one σ).symm)
-  exact a₀_ne_one (congrArg Prod.fst hpair)
+  exact Fpf.a0_ne_one (congrArg Prod.fst hpair)
 
 theorem exists_fixed_graph (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : Swap.StdHyp σ) (v : V) (hv0 : v ≠ 0)
     (S : Subgroup (A5 × A5)) (hSv : ∀ g, g ∈ S ↔ σ g v = v) (hSA : Nonempty (S ≃* A5)) :

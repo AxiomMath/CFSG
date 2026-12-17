@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152L27A
 public import CFSG.Quasithin.Background.D1Statement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -113,8 +115,8 @@ theorem exists_chiefStep_of_not_le_pCoreOf [Finite G]
       have := Subgroup.mem_bot.mp (hQcomm' q hq)
       calc q * y = (y * q * y⁻¹ * q⁻¹) * (q * y) := by rw [this]; simp
         _ = y * q := by group
-    exact eq_one_of_odd_of_mem_pGroup hQ (hchar y hyX hyc) ho
-  have hSg2 : IsPGroup 2 Sg := isPGroup_two_of_forall_odd_eq_one hodd
+    exact eq_one_of_odd_of_mem hQ (hchar y hyX hyc) ho
+  have hSg2 : IsPGroup 2 Sg := isPGroup_two_of_forall_odd hodd
   have hSgO : Sg ≤ pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hSgX hSgn hSg2
   refine hVO (fun v hv => hSgO ⟨hVX hv, fun L N hLN hZL n hn => ?_⟩)

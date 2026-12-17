@@ -2,6 +2,9 @@ module
 
 public import CFSG.Open.Catalog
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_5
 
 public section
 
@@ -14,10 +17,6 @@ def ex4 (a : Multiplicative (ZMod (2 ^ 2))) : ℕ := (Multiplicative.toAdd a).va
 def ex2 (c : Multiplicative (ZMod 2)) : ℕ := (Multiplicative.toAdd c).val
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem pow_mod_four {u : G} (hu : u ^ 4 = 1) (n : ℕ) : u ^ (n % 4) = u ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 4, pow_add, pow_mul, hu, one_pow, mul_one]
 
 theorem ex4_mul (a b : Multiplicative (ZMod (2 ^ 2))) :
     ex4 (a * b) = (ex4 a + ex4 b) % 4 := by
@@ -155,9 +154,6 @@ def wHom {u v s : G} (h : WData u v s) :
 theorem ex4_eq_zero_iff : ∀ a : Multiplicative (ZMod (2 ^ 2)), ex4 a = 0 → a = 1 := by decide
 
 theorem ex2_eq_zero_iff : ∀ c : Multiplicative (ZMod 2), ex2 c = 0 → c = 1 := by decide
-
-theorem mul_two_cases : ∀ x : Multiplicative (ZMod 2),
-    x = Multiplicative.ofAdd 0 ∨ x = Multiplicative.ofAdd 1 := by decide
 
 omit [Finite G] in
 theorem wHom_injective {u v s : G} (h : WData u v s) : Function.Injective (wHom h) := by

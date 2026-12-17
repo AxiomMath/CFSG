@@ -4,6 +4,7 @@ import CFSG.Sporadic.Schreier.RuElemAut
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.Data.Multiset.Fintype
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150
 
 open CFSG.OrderReductions.FrattiniAutomorphisms (quotientAutomorphism)
 open CFSG.Sporadic.RuSchreier (ru_card_mulAut_elementary)
-
-private theorem not_seven_dvd_prod_GL_three {d : ℕ} (hd : d ≤ 5) :
-    ¬ 7 ∣ ∏ i : Fin d, (3 ^ d - 3 ^ (i : ℕ)) := by
-  interval_cases d <;> decide
 
 theorem k150s_not_seven_dvd_card_mulAut_of_three_group {R : Type} [Group R] [Finite R]
     (hR : IsPGroup 3 R) (hcard : Nat.card R ≤ 3 ^ 5) : ¬ 7 ∣ Nat.card (MulAut R) := by
@@ -41,7 +38,7 @@ theorem k150s_not_seven_dvd_card_mulAut_of_three_group {R : Type} [Group R] [Fin
   have h7'' := h7'.trans
     (Subgroup.card_subgroup_dvd_card (quotientAutomorphism (frattini R)).range)
   rw [hAut] at h7''
-  exact not_seven_dvd_prod_GL_three hd5 h7''
+  exact not_seven_dvd_prod_of_le_five hd5 h7''
 
 theorem k150s_not_dvd_card_of_normalizes {S : Type} [Group S] [Finite S] {C L : Subgroup S}
     (hLn : ∀ g ∈ C, ∀ l ∈ L, g * l * g⁻¹ ∈ L)

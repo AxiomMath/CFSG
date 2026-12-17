@@ -2,9 +2,10 @@ module
 
 public import Certificates.Kernel.LocalComp.Fi24.Parts
 public import CFSG.Certificates.Kernel.LocalCompElemPartsSound
-public import CFSG.Certificates.Kernel.LocalCompOps3Sound
 import Certificates.Kernel.Sporadic.Fi24Br.SeedM
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Certificates.Kernel.LocalCompOps3Snd.Replay
+public import CFSG.Certificates.Kernel.LocalCompOps3Snd.Bridge
 
 public section
 
@@ -39,7 +40,7 @@ theorem elem : elemOK lay V N TO (fun _ => 0) 4 = true := by
     | 7, _ => exact kKer7
 
 theorem check : (ops3 781).check fi24primeData = true :=
-  ops3_check_of_KS CFSG.KD.LC.F24.lay_ok rfl rfl
+  CFSG.KC.LocalComp.Ops3Snd.ops3_check_seed CFSG.KD.LC.F24.lay_ok rfl rfl
     ((rfl : fi24primeData.seedA = CFSG.Blueprint.NativeSporadic.Fi24primeSeed1).trans
       CFSG.KD.LC.F24.LA_eq)
     ((rfl : fi24primeData.seedB = CFSG.Blueprint.NativeSporadic.Fi24primeSeed2).trans

@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.DiagField
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartOne.KC.UnitaryRigidityNonsplit
 public import CFSG.RankThree.PartOne.KC.UnitaryRigidityOne
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -32,45 +34,21 @@ variable (h) in
 theorem mem_gBlock {x Y : primeFormUnitary h (idGram K n)} {a : K[X]} :
     Y ∈ gBlock h x a ↔ toLinU h n Y ∈ specialBlock (idForm h n) (toLinU h n x) a := Iff.rfl
 
-theorem centralizer_eq_comap_unitaryCentralizer' (x : primeFormUnitary h (idGram K n)) :
-    Subgroup.centralizer ({x} : Set (primeFormUnitary h (idGram K n))) =
-      (unitaryCentralizer (idForm h n) (toLinU h n x)).comap (toLinU h n) := by
-  ext A
-  rw [Subgroup.mem_comap, mem_unitaryCentralizer]
-  refine ⟨fun hA => ⟨toLinU_mem A, ?_⟩, fun hA => ?_⟩
-  · have hA' := Subgroup.mem_centralizer_singleton_iff.mp hA
-    have := congrArg (toLinU h n) hA'
-    rw [map_mul, map_mul] at this
-    have h2 := congrArg (fun g : LinearMap.GeneralLinearGroup K (Fin n → K) =>
-      (g : Module.End K (Fin n → K))) this
-    exact h2
-  · have h1 : toLinU h n (A * x) = toLinU h n (x * A) := by
-      rw [map_mul, map_mul]
-      apply Units.ext
-      rw [Units.val_mul, Units.val_mul]
-      exact hA.2.eq
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (toLinU_injective h1)
-
 theorem mem_centralizer_iff_toLinU' (x A : primeFormUnitary h (idGram K n)) :
     A ∈ Subgroup.centralizer ({x} : Set (primeFormUnitary h (idGram K n))) ↔
       toLinU h n A ∈ unitaryCentralizer (idForm h n) (toLinU h n x) := by
-  rw [centralizer_eq_comap_unitaryCentralizer']
+  rw [KCUnitaryLift.centralizer_eq_comap]
   rfl
 
 theorem gBlock_le_centralizer (x : primeFormUnitary h (idGram K n)) (a : K[X]) :
     gBlock h x a ≤ Subgroup.centralizer ({x} : Set _) := fun A hA =>
   (mem_centralizer_iff_toLinU' x A).mpr (specialBlock_le_unitaryCentralizer hA)
 
-theorem specialBlock_le_range' (x : primeFormUnitary h (idGram K n)) (a : K[X]) :
-    specialBlock (idForm h n) (toLinU h n x) a ≤ (toLinU h n).range := by
-  rw [range_toLinU]
-  exact specialBlock_le_unitaryCentralizer.trans (fun g hg => hg.1)
-
 theorem map_toLinU_gBlock (x : primeFormUnitary h (idGram K n)) (a : K[X]) :
     (gBlock h x a).map (toLinU h n) = specialBlock (idForm h n) (toLinU h n x) a := by
   unfold gBlock
   rw [Subgroup.map_comap_eq]
-  exact inf_of_le_right (specialBlock_le_range' x a)
+  exact inf_of_le_right (KCUnitaryLift.specialBlock_le_range_toLinU x a)
 
 
 section Data
@@ -93,7 +71,7 @@ theorem squarefree_minpoly_of_pow_eq_scalar (hp : p.Prime) (hpℓ : p ≠ ℓ)
   have hsep : (X ^ p - C (c : K)).Separable :=
     Polynomial.separable_X_pow_sub_C (c : K) hp0 c.ne_zero
   refine squarefree_minpoly_of_aeval_eq_zero (p := X ^ p - C (c : K)) hsep.squarefree ?_
-  exact aeval_X_pow_sub_C_eq_zero hx
+  exact aeval_pow_sub_C_eq_zero hx
 
 theorem primaryData_of_pow_eq_scalar (hp : p.Prime) (hpℓ : p ≠ ℓ)
     {x : primeFormUnitary h (idGram K n)} {c : Kˣ}
@@ -134,8 +112,8 @@ theorem torusUnitary_mem_gBlock (x : primeFormUnitary h (idGram K n))
     simp
   · have : ((toLinU h n T : LinearMap.GeneralLinearGroup K (Fin n → K)) :
         Module.End K (Fin n → K)) = Matrix.toLin' (torusMat h b₁ b₂ c) :=
-      LinearMap.ext fun v => by rw [hgapply, Matrix.toLin'_apply]
-    rw [this, LinearMap.det_toLin']
+      LinearMap.ext fun v => by rw [hgapply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [this, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact det_torusMat h hb c.ne_zero
 
 end Data
@@ -264,7 +242,7 @@ theorem isComponent_map_gBlock (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2)) 
   have hJC : J ≤ H ⊓ Subgroup.centralizer ({ρ x} : Set _) := hJN.trans hNC
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJC).symm
     (isQuasisimple_map_gBlock hn hne hq2 H0 a ha), ?_⟩
-  refine isSubnormal_subgroupOf_of_normalizes hJN hNC ?_ ?_
+  refine subnormal_of_chain hJN hNC ?_ ?_
   · rintro _ ⟨w, hw, rfl⟩ _ ⟨Y, hY, rfl⟩
     refine ⟨w * Y * w⁻¹, ?_, by simp [map_mul, map_inv]⟩
     show w * Y * w⁻¹ ∈ gBlock h x (a : K[X])

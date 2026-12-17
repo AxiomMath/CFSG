@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,19 +22,6 @@ structure ThData (F : Type) [Group F] [Finite F] : Prop where
     ∀ x ∈ S, (∀ y ∈ S, x * y = y * x) → x ^ 2 = 1
 
 variable {F F' : Type*} [Group F] [Group F']
-
-theorem map_centralizer_singleton (e : F ≃* F') (u : F) :
-    (centralizer ({u} : Set F)).map e.toMonoidHom = centralizer ({e u} : Set F') := by
-  ext x
-  simp only [mem_map, mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have := congrArg e hy
-    simpa using this
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    apply e.injective
-    simpa using hx
 
 theorem map_commutator_self (e : F ≃* F') (H : Subgroup F) :
     ⁅H.map e.toMonoidHom, H.map e.toMonoidHom⁆ = (⁅H, H⁆).map e.toMonoidHom :=
@@ -64,7 +52,7 @@ theorem ThData.of_mulEquiv {F F' : Type} [Group F] [Finite F] [Group F'] [Finite
   · intro u hu
     have hu' : orderOf (e u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
     have h1 := h.perfectCentralizer _ hu'
-    rw [← map_centralizer_singleton e u, map_commutator_self] at h1
+    rw [← map_centralizer_singleton_eq e u, map_commutator_self] at h1
     exact (map_injective e.injective) h1
   · obtain ⟨S, hS, hidx, hZ⟩ := h.sylowCenter
     refine ⟨S.map (e.symm : F' →* F), hS.map _, ?_, ?_⟩

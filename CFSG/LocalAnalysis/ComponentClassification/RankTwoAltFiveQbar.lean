@@ -5,22 +5,16 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveGoldCore
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQ
 public import CFSG.Goldschmidt.Steps.IHConseq
 public import CFSG.Goldschmidt.Steps.Ind
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 open Subgroup CFSG.Open CFSG.Goldschmidt CFSG.LocalCores CFSG.ABGLocalTools
 
 namespace CFSG.ComponentClassification.RankTwoAltFive
-
-theorem eq_one_or_eq_of_mem_zpowers_of_sq {G : Type*} [Group G] {z c : G} (hz2 : z * z = 1)
-    (hc : c ∈ zpowers z) : c = 1 ∨ c = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  have hz : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz2
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, hz, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, hz, one_zpow, mul_one, zpow_one]
 
 theorem card_eq_two_mul_of_ker {G : Type*} [Group G] {Q : Subgroup G} [Finite Q] {Y : Type*}
     [Group Y] [Finite Y] (ι : Q →* Y) {z : G} (hzQ : z ∈ Q) (hz1 : z ≠ 1) (hz2 : z * z = 1)
@@ -72,7 +66,7 @@ theorem card_eq_two_mul_of_ker {G : Type*} [Group G] {Q : Subgroup G} [Finite Q]
         simpa [g, hx₀t] using this
       have hk : ((x₀⁻¹ * y.1 : Q) : G) ∈ zpowers z := (hker _).mp (by
         rw [map_mul, map_inv, hy', inv_mul_cancel])
-      rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hk with h | h
+      rcases mem_zpowers_involution hz2 hk with h | h
       · left
         apply Subtype.ext
         apply Subtype.ext
@@ -91,28 +85,6 @@ theorem card_eq_two_mul_of_ker {G : Type*} [Group G] {Q : Subgroup G} [Finite Q]
           change ι (x₀ * z') = _
           rw [map_mul, hιz, mul_one, hx₀t]))
   rw [hfib, Finset.card_pair hab]
-
-theorem card_comap_eq_mul {Q Y : Type*} [Group Q] [Group Y] [Finite Q] (ι : Q →* Y)
-    (D : Subgroup Y) (hD : D ≤ ι.range) : Nat.card (D.comap ι) = Nat.card ι.ker * Nat.card D := by
-  set f := ι.comp (D.comap ι).subtype with hf
-  have h1 := Subgroup.card_ker_mul_card_range f
-  have hrange : f.range = D := by
-    ext d
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact x.2
-    · intro hd
-      obtain ⟨x, hx⟩ := hD hd
-      exact ⟨⟨x, by rw [mem_comap, hx]; exact hd⟩, hx⟩
-  have hle : ι.ker ≤ D.comap ι := fun x hx => by
-    rw [mem_comap, (MonoidHom.mem_ker).mp hx]
-    exact one_mem D
-  have hkeq : f.ker = ι.ker.subgroupOf (D.comap ι) := by
-    ext x
-    rw [MonoidHom.mem_ker, mem_subgroupOf, MonoidHom.mem_ker]
-    rfl
-  rw [hrange, hkeq, Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv] at h1
-  exact h1.symm
 
 theorem qbarNoComponent_of_card
     (hGA : Asc76X.GoldschmidtTheoremA) {G : Type} [Group G] [Finite G] {z : G}
@@ -225,7 +197,7 @@ theorem qbarNoComponent_of_card
   have hASbar : A ≤ Sbar := by
     rw [hSbar]
     exact map_mono hQbPM
-  have hAab : IsMulCommutative A := isMulCommutative_map (isMulCommutative_subgroupOf hQbab M) π
+  have hAab : IsMulCommutative A := isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hQbab M) π
   have hO' : goldschmidtOddCore (M ⧸ goldschmidtOddCore M) = ⊥ :=
     goldschmidtOddCore_quotient_eq_bot M
   have hSbarT : (Sbar : Subgroup (M ⧸ goldschmidtOddCore M)) = barOf M Sb := by
@@ -248,7 +220,7 @@ theorem qbarNoComponent_of_card
     intro t ht ht2
     have h1 : A = _ := hAeq
     rw [h1]
-    refine mem_sup_right (subset_closure ⟨?_, ht2⟩)
+    refine Subgroup.mem_sup_right (subset_closure ⟨?_, ht2⟩)
     have hSbarT' : (Sbar : Subgroup (M ⧸ goldschmidtOddCore M)) =
         ((Sb : Subgroup (C ⧸ Zc)).subgroupOf M).map π := hSbarT
     rw [← hSbarT']
@@ -361,7 +333,7 @@ theorem qbarNoComponent_of_card
     omega
   have hconjz : ∀ c : C, ∀ w ∈ zpowers z, (c : G) * w * (c : G)⁻¹ = w := by
     intro c w hw
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hw with rfl | rfl
+    rcases mem_zpowers_involution hz2 hw with rfl | rfl
     · group
     · rw [mem_centralizer_singleton_iff.mp c.2, mul_inv_cancel_right]
   have hlift : ∀ n : M ⧸ goldschmidtOddCore M, (∀ b ∈ A, n * b * n⁻¹ ∈ A) → ∀ x : Q,
@@ -384,7 +356,7 @@ theorem qbarNoComponent_of_card
     have h3 : (x' : G)⁻¹ * ((c : G) * x * (c : G)⁻¹) ∈ zpowers z := AS81.mem_zpowers_zC.mp h2
     have hxx := hconjz c _ (hQsq x x.2)
     have hcxC : (c : G) * x * (c : G)⁻¹ ∈ C := mul_mem (mul_mem c.2 (hQC x.2)) (inv_mem c.2)
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 h3 with h4 | h4
+    rcases mem_zpowers_involution hz2 h3 with h4 | h4
     · have e : (x' : G) = (c : G) * x * (c : G)⁻¹ := by
         calc (x' : G) = (c : G) * x * (c : G)⁻¹ *
             ((x' : G)⁻¹ * ((c : G) * x * (c : G)⁻¹))⁻¹ := by group
@@ -406,7 +378,7 @@ theorem qbarNoComponent_of_card
     have hk : ((x₁⁻¹ * x₂ : Q) : G) ∈ zpowers z :=
       (hιker _).mp (by rw [map_mul, map_inv, h, inv_mul_cancel])
     have e : (x₂ : G) = x₁ * ((x₁⁻¹ * x₂ : Q) : G) := by simp
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hk with h1 | h1
+    rcases mem_zpowers_involution hz2 hk with h1 | h1
     · rw [h1, mul_one] at e
       rw [e]
     · rw [h1] at e
@@ -468,7 +440,7 @@ theorem qbarNoComponent_of_card
       have hDr : D ≤ ι.range := fun d hd => by
         obtain ⟨x, hx⟩ := hιsurj d (hDA hd)
         exact ⟨x, hx⟩
-      rw [hB, card_map_of_injective Q.subtype_injective, card_comap_eq_mul ι D hDr, hker2, hD4]
+      rw [hB, card_map_of_injective Q.subtype_injective, r5d_card_comap ι D hDr, hker2, hD4]
     have h4 : Nat.card {x : B // (x : G) * x = 1 ∧ (x : G) ∉ zpowers z} = 4 := by
       have h := card_eq_two_mul_of_ker ι hzQ hz1 hz2 hzc hιker D
       rw [h2] at h

@@ -124,7 +124,7 @@ theorem burnsideF411_rankOne_of_F45 (h45 : F_4_5) (hcompat : NativeChartCompatib
     obtain ⟨s, hs, hsa⟩ := TrA₁ ⟨a₁, ha₁.1⟩ ha₁ ⟨a₂, ha₂.1⟩ ha₂
       (fun h => hn₁ ⟨ha₁.1, ha₁.2, h.2⟩) (fun h => hn₂ ⟨ha₂.1, ha₂.2, h.2⟩)
     refine ⟨s, hOmap s hs, ?_⟩
-    have hsB : (s : E) ∈ Gp ⊓ (M₁ ⊓ M₂) := burnsideF411_oPPrime_le p _ (hOmap s hs)
+    have hsB : (s : E) ∈ Gp ⊓ (M₁ ⊓ M₂) := burnsideF4k_oPPrime_le p _ (hOmap s hs)
     have h2 : a₂⁻¹ * (s : E) * a₁ ∈ Gp ⊓ M₂ := hsa
     exact ⟨h2.1, M₁.mul_mem (M₁.mul_mem (M₁.inv_mem ha₂.2) hsB.2.1) ha₁.2, h2.2⟩
   have TrE₂ : ∀ a₁ ∈ Gp ⊓ M₂, ∀ a₂ ∈ Gp ⊓ M₂, a₁ ∉ Gp ⊓ (M₁ ⊓ M₂) → a₂ ∉ Gp ⊓ (M₁ ⊓ M₂) →
@@ -133,7 +133,7 @@ theorem burnsideF411_rankOne_of_F45 (h45 : F_4_5) (hcompat : NativeChartCompatib
     obtain ⟨s, hs, hsa⟩ := TrA₂ ⟨a₁, ha₁.1⟩ ha₁ ⟨a₂, ha₂.1⟩ ha₂
       (fun h => hn₁ ⟨ha₁.1, h.2, ha₁.2⟩) (fun h => hn₂ ⟨ha₂.1, h.2, ha₂.2⟩)
     refine ⟨s, hOmap s hs, ?_⟩
-    have hsB : (s : E) ∈ Gp ⊓ (M₁ ⊓ M₂) := burnsideF411_oPPrime_le p _ (hOmap s hs)
+    have hsB : (s : E) ∈ Gp ⊓ (M₁ ⊓ M₂) := burnsideF4k_oPPrime_le p _ (hOmap s hs)
     have h2 : a₂⁻¹ * (s : E) * a₁ ∈ Gp ⊓ M₁ := hsa
     exact ⟨h2.1, h2.2, M₂.mul_mem (M₂.mul_mem (M₂.inv_mem ha₂.2) hsB.2.2) ha₁.2⟩
   have hBN : ∀ S : Subgroup E, ChF.IsSylowOf p S Gp → S ≤ Gp ⊓ (M₁ ⊓ M₂) →

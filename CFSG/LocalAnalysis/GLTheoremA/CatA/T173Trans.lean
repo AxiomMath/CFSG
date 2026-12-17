@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Sub
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I155XBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,45 +52,6 @@ section Sub
 
 variable {G : Type} [Group G]
 
-theorem mem_map_subtype_iff {H : Subgroup G} (U : Subgroup ↥H) (z : ↥H) :
-    (z : G) ∈ U.map H.subtype ↔ z ∈ U :=
-  Subgroup.mem_map_iff_mem H.subtype_injective
-
-theorem mem_normalizer_map_iff {H : Subgroup G} (U : Subgroup ↥H) (h : ↥H) :
-    (h : G) ∈ Subgroup.normalizer ((U.map H.subtype : Subgroup G) : Set G) ↔
-      h ∈ Subgroup.normalizer (U : Set ↥H) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hh y
-    have h1 := hh (y : G)
-    have e : (h : G) * (y : G) * (h : G)⁻¹ = ((h * y * h⁻¹ : ↥H) : G) := by simp
-    rw [e, mem_map_subtype_iff, mem_map_subtype_iff] at h1
-    exact h1
-  · intro hh y
-    by_cases hy : y ∈ H
-    · have h1 := hh ⟨y, hy⟩
-      have h2 := mem_map_subtype_iff U ⟨y, hy⟩
-      have h3 := mem_map_subtype_iff U (h * ⟨y, hy⟩ * h⁻¹)
-      have e : ((h * ⟨y, hy⟩ * h⁻¹ : ↥H) : G) = (h : G) * y * (h : G)⁻¹ := by simp
-      rw [e] at h3
-      exact h2.trans (h1.trans h3.symm)
-    · have hyU : y ∉ U.map H.subtype := fun hm => hy (Subgroup.map_subtype_le U hm)
-      have hhy : (h : G) * y * (h : G)⁻¹ ∉ U.map H.subtype := by
-        intro hm
-        apply hy
-        have hH' := Subgroup.map_subtype_le U hm
-        have e : y = (h : G)⁻¹ * ((h : G) * y * (h : G)⁻¹) * (h : G) := by group
-        rw [e]
-        exact H.mul_mem (H.mul_mem (H.inv_mem h.2) hH') h.2
-      exact ⟨fun h1 => absurd h1 hyU, fun h1 => absurd h1 hhy⟩
-
-theorem mem_normalizer_subgroupOf_iff {H A : Subgroup G} (hAH : A ≤ H) (h : ↥H) :
-    h ∈ Subgroup.normalizer ((A.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (h : G) ∈ Subgroup.normalizer (A : Set G) := by
-  have h1 := mem_normalizer_map_iff (A.subgroupOf H) h
-  rw [Subgroup.map_subgroupOf_eq_of_le hAH] at h1
-  exact h1.symm
-
 theorem mem_centralizer_singleton_subtype_iff {H : Subgroup G} {x : G} (hx : x ∈ H) (h : ↥H) :
     (h : G) ∈ Subgroup.centralizer ({x} : Set G) ↔
       h ∈ Subgroup.centralizer ({(⟨x, hx⟩ : ↥H)} : Set ↥H) := by
@@ -112,19 +76,13 @@ theorem map_normalizer_centralizer_eq {H B : Subgroup G} {x : G} (hx : x ∈ H) 
   constructor
   · rintro ⟨h, hh, rfl⟩
     obtain ⟨hh1, hh2⟩ := Subgroup.mem_inf.1 (SetLike.mem_coe.1 hh)
-    exact Subgroup.mem_inf.2 ⟨(mem_normalizer_subgroupOf_iff hBH h).1 hh1,
+    exact Subgroup.mem_inf.2 ⟨(kg7One_mem_normalizer_iff hBH h).1 hh1,
       (mem_centralizer_singleton_subtype_iff hx h).2 hh2⟩
   · intro hg
     obtain ⟨hgN, hgC⟩ := Subgroup.mem_inf.1 hg
     refine ⟨⟨g, hNH hg⟩, ?_, rfl⟩
-    exact SetLike.mem_coe.2 (Subgroup.mem_inf.2 ⟨(mem_normalizer_subgroupOf_iff hBH _).2 hgN,
+    exact SetLike.mem_coe.2 (Subgroup.mem_inf.2 ⟨(kg7One_mem_normalizer_iff hBH _).2 hgN,
       (mem_centralizer_singleton_subtype_iff hx ⟨g, hNH hg⟩).1 hgC⟩)
-
-theorem map_conj_subtype {H : Subgroup G} (K : Subgroup ↥H) (a : ↥H) :
-    (K.map (MulAut.conj a).toMonoidHom).map H.subtype =
-      (K.map H.subtype).map (MulAut.conj (a : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem closureIn_map_subtype {H : Subgroup G} (K N : Subgroup ↥H) :
     (closureIn K N).map H.subtype = closureIn (K.map H.subtype) (N.map H.subtype) := by
@@ -134,13 +92,13 @@ theorem closureIn_map_subtype {H : Subgroup G} (K N : Subgroup ↥H) :
     refine iSup_le fun a => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun ha => ?_
-    rw [map_conj_subtype]
+    rw [map_subtype_map_conj]
     exact le_iSup₂_of_le (a : G) (Subgroup.mem_map_of_mem H.subtype ha) le_rfl
   · unfold closureIn
     refine iSup₂_le fun g hg => ?_
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hg
     have e : (K.map H.subtype).map (MulAut.conj (H.subtype a : G)).toMonoidHom =
-        (K.map (MulAut.conj a).toMonoidHom).map H.subtype := (map_conj_subtype K a).symm
+        (K.map (MulAut.conj a).toMonoidHom).map H.subtype := (map_subtype_map_conj K a).symm
     rw [e]
     exact Subgroup.map_mono (le_iSup₂_of_le a ha le_rfl)
 
@@ -151,26 +109,17 @@ theorem map_inf_normalizer_subtype {H : Subgroup G} (B U : Subgroup ↥H) :
   constructor
   · rintro ⟨h, hh, rfl⟩
     obtain ⟨hh1, hh2⟩ := Subgroup.mem_inf.1 (SetLike.mem_coe.1 hh)
-    exact Subgroup.mem_inf.2 ⟨Subgroup.mem_map_of_mem _ hh1, (mem_normalizer_map_iff U h).2 hh2⟩
+    exact Subgroup.mem_inf.2 ⟨Subgroup.mem_map_of_mem _ hh1, (kg7One_mem_normalizer_map_iff U h).2 hh2⟩
   · intro hg
     obtain ⟨hgB, hgN⟩ := Subgroup.mem_inf.1 hg
     obtain ⟨h, hhB, rfl⟩ := Subgroup.mem_map.1 hgB
-    exact ⟨h, Subgroup.mem_inf.2 ⟨hhB, (mem_normalizer_map_iff U h).1 hgN⟩, rfl⟩
+    exact ⟨h, Subgroup.mem_inf.2 ⟨hhB, (kg7One_mem_normalizer_map_iff U h).1 hgN⟩, rfl⟩
 
 end Sub
 
 section Max
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem bddAbove_twoLocal_pRank {q : ℕ} (hq : 1 < q) (K : Type) [Group K] [Finite K] :
-    BddAbove {k | ∃ N : Subgroup K, IsTwoLocal N ∧ CFSG.Open.pRank q N = k} := by
-  refine ⟨Nat.card K, ?_⟩
-  rintro k ⟨N, -, rfl⟩
-  obtain ⟨E, -, -, hE⟩ := CFSG.SectionRank.exists_pRank hq N
-  have h1 : CFSG.Open.pRank q N < q ^ CFSG.Open.pRank q N := Nat.lt_pow_self hq
-  have h2 : q ^ CFSG.Open.pRank q N ≤ Nat.card K := hE ▸ Subgroup.card_le_card_group E
-  omega
 
 theorem gLAIsBmax_subgroupOf {p : ℕ} (hp : p.Prime) {B H T : Subgroup G} (hB : GLAIsBmax p B) (hBH : B ≤ H)
     (hTH : T ≤ H) (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) (hBT : B ≤ Subgroup.normalizer (T : Set G)) :
@@ -179,8 +128,8 @@ theorem gLAIsBmax_subgroupOf {p : ℕ} (hp : p.Prime) {B H T : Subgroup G} (hB :
   have hBcard : Nat.card B = p ^ GLATwoLocalRank p G := hB.2.1
   have hBel' : IsElemAbelian p (B.subgroupOf H) := (Y10F.isElemAbelian_subgroupOf_iff hBH).2 hBel
   have hcard' : Nat.card (B.subgroupOf H) = p ^ GLATwoLocalRank p G := by
-    rw [Y10F.card_subgroupOf hBH, hBcard]
-  have hT'2 : IsPGroup 2 (T.subgroupOf H) := S265.isPGroup_subgroupOf' hT hTH
+    rw [toAConfig_aux_card hBH, hBcard]
+  have hT'2 : IsPGroup 2 (T.subgroupOf H) := MovingAround.Lemma114Layer.isPGroup_subgroupOf_of_le hT hTH
   have hT'1 : T.subgroupOf H ≠ ⊥ := by
     intro h
     apply hT1
@@ -189,13 +138,13 @@ theorem gLAIsBmax_subgroupOf {p : ℕ} (hp : p.Prime) {B H T : Subgroup G} (hB :
     exact this
   have hB'N : B.subgroupOf H ≤ Subgroup.normalizer ((T.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
     intro b hb
-    exact (mem_normalizer_subgroupOf_iff hTH b).2 (hBT (Subgroup.mem_subgroupOf.1 hb))
+    exact (kg7One_mem_normalizer_iff hTH b).2 (hBT (Subgroup.mem_subgroupOf.1 hb))
   have hle1 : GLATwoLocalRank p G ≤ GLATwoLocalRank p ↥H := by
     have h1 : GLATwoLocalRank p G ≤ CFSG.Open.pRank p (Subgroup.normalizer ((T.subgroupOf H : Subgroup ↥H) : Set ↥H)) :=
       le_csSup (CFSG.SectionRank.pRank_bddAbove hp.one_lt _) ⟨B.subgroupOf H, hB'N, hBel', hcard'⟩
-    exact h1.trans (le_csSup (bddAbove_twoLocal_pRank hp.one_lt H) ⟨_, ⟨T.subgroupOf H, hT'1, hT'2, rfl⟩, rfl⟩)
+    exact h1.trans (le_csSup (S11.basic_bddAbove_twoLocal_pRank hp.one_lt H) ⟨_, ⟨T.subgroupOf H, hT'1, hT'2, rfl⟩, rfl⟩)
   have hrank : GLATwoLocalRank p ↥H = GLATwoLocalRank p G :=
-    le_antisymm (S265.twoLocalRank_subgroup hp H) hle1
+    le_antisymm (S12.twoRank_le_top hp H) hle1
   unfold GLAIsBmax
   refine ⟨hBel', ?_, T.subgroupOf H, hT'1, hT'2, hB'N⟩
   rw [hcard', hrank]

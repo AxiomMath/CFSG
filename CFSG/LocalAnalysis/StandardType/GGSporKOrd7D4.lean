@@ -7,13 +7,12 @@ public import CFSG.GroupTheory.CardSupInf
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LieType.ChevTwo.OppositeFixedExcTri
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalTwisted
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinDBridge
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,13 +30,6 @@ private theorem lr2od4_subsingleton_ringAut {K : Type} [Field K] (hK : Nat.card 
   · rw [hx, map_zero, map_zero]
   · have hx1 : x = 1 := (hcov x hx).trans hb1
     rw [hx1, map_one, map_one]
-
-private theorem lr2od4_ringChar_eq_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    ringChar K = 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := charP_of_card_eq_prime_pow (f := 1) (by
-    rw [← Nat.card_eq_fintype_card]; simpa using hK)
-  exact ringChar.eq K 2
 
 private theorem lr2od4_card_d4Chat_dvd
     {K : Type} [Field K] [Finite K] :
@@ -79,7 +71,7 @@ private theorem lr2od4_ord7_bound
       (Nat.card (adjointGroup Tag.D4 K)).factorization 7 := by
   classical
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
-  have hKchar : ringChar K = 2 := lr2od4_ringChar_eq_two hKcard
+  have hKchar : ringChar K = 2 := ringChar_eq_two_of_card_two hKcard
   have hsub : Subsingleton (RingAut K) := lr2od4_subsingleton_ringAut hKcard
   obtain ⟨S⟩ := (Sylow.nonempty : Nonempty (Sylow 7 (MulAut (adjointGroup Tag.D4 K))))
   obtain ⟨T, hTle, -, hcorr1, hcorr2⟩ :=

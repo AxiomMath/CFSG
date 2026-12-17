@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -190,7 +192,7 @@ theorem blockProj_isComponent [Finite F] (hn : 3 ≤ n)
       have hye := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hy).2
       have hze' := Subgroup.mem_centralizer_singleton_iff.1 hze
       refine Subgroup.mem_inf.2 ⟨⟨(y : MulAut PSLn) k, ?_⟩, ?_⟩
-      · rw [← mul_conj_mul_inv]
+      · rw [← Fischer.mul_conj_mul_inv]
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact (((Commute.mul_left (show Commute y e from hye) (show Commute _ e from hze')).mul_left
           (show Commute y⁻¹ e from (show Commute y e from hye).inv_left)).eq)

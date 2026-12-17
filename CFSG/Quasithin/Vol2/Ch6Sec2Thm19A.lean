@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneModel
 public import CFSG.Quasithin.Vol2.Ch6StatementsSec2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -11,31 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem comm_mul_mul_eq_ch619 {a b z z' : G}
-    (hzb : z * b = b * z) (hz'a : z' * a = a * z') (hzz' : z * z' = z' * z) :
-    ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  have e1 : z * (b * z') * z⁻¹ = b * z' := by
-    have : z * (b * z') = (b * z') * z := by
-      rw [← mul_assoc, hzb, mul_assoc, hzz', ← mul_assoc]
-    rw [this]
-    group
-  have e2 : z' * a⁻¹ * z'⁻¹ = a⁻¹ := by
-    have : z' * a⁻¹ = a⁻¹ * z' := by
-      have h1 : a * z' = z' * a := hz'a.symm
-      calc z' * a⁻¹ = a⁻¹ * (a * z') * a⁻¹ := by group
-        _ = a⁻¹ * (z' * a) * a⁻¹ := by rw [h1]
-        _ = a⁻¹ * z' := by group
-    rw [this]
-    group
-  calc ⁅a * z, b * z'⁆ = a * (z * (b * z') * z⁻¹) * a⁻¹ * z'⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = a * (b * z') * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [e1]
-    _ = a * b * (z' * a⁻¹ * z'⁻¹) * b⁻¹ := by group
-    _ = ⁅a, b⁆ := by
-        rw [e2]
-        simp only [commutatorElement_def]
 
 variable [Finite G]
 
@@ -96,7 +73,7 @@ theorem exists_hatModelU_ch619 {U Zc : Subgroup G} (hV₁Z : Zc ≤ centerOf U)
     · rw [hx1, one_mul, neOneInd_one, zero_add]
     by_cases hy1 : y = 1
     · rw [hy1, mul_one, neOneInd_one, add_zero]
-    have e : x = y := SteinbergBS.eq_of_card_le_two hV₁2.le hx hy hx1 hy1
+    have e : x = y := eq_of_mem_of_card_le_two hV₁2.le hx hy hx1 hy1
     have hy' : neOneInd y = 1 := by simp [neOneInd, hy1]
     rw [e, hsq2 y hy, neOneInd_one, hy']
     decide

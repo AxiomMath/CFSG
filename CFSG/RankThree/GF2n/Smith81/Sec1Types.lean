@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Sec1Model
 public import CFSG.RankThree.GF2n.Smith81.Sec1
 public import CFSG.RankThree.GF2n.Stroth80.Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -31,23 +33,12 @@ section Group
 
 variable {Q : Subgroup G} {x : G}
 
-theorem mem_zpowers_of_mul_self_eq_one (hx : x * x = 1) {y : G} (hy : y ∈ Subgroup.zpowers x) :
-    y = 1 ∨ y = x := by
-  obtain ⟨n, rfl⟩ := hy
-  show x ^ n = 1 ∨ x ^ n = x
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul, h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem commutator_zpowers_eq_closure (hx : x * x = 1) :
     ⁅Q, Subgroup.zpowers x⁆ = Subgroup.closure {g | ∃ q ∈ Q, ⁅q, x⁆ = g} := by
   apply le_antisymm
   · rw [Subgroup.commutator_le]
     intro q hq t ht
-    rcases mem_zpowers_of_mul_self_eq_one hx ht with rfl | rfl
+    rcases zpowers_cases hx ht with rfl | rfl
     · simp only [commutatorElement_one_right]
       exact Subgroup.one_mem _
     · exact Subgroup.subset_closure ⟨q, hq, rfl⟩
@@ -542,7 +533,7 @@ theorem cent_eq_CQt_iff (_H : StrothHyp M Q Z) (hx2 : x * x = 1) :
   · intro h q hq hqZ
     have hmem : q ∈ CQt Q Z (Subgroup.zpowers x) := by
       refine ⟨hq, fun t ht => ?_⟩
-      rcases mem_zpowers_of_mul_self_eq_one hx2 ht with rfl | rfl
+      rcases zpowers_cases hx2 ht with rfl | rfl
       · simp
       · rw [← commutatorElement_inv]; exact Z.inv_mem hqZ
     rw [← h] at hmem
@@ -554,7 +545,7 @@ theorem cent_eq_CQt_iff (_H : StrothHyp M Q Z) (hx2 : x * x = 1) :
     · intro hy
       obtain ⟨hyQ, hyC⟩ := Subgroup.mem_inf.mp hy
       refine ⟨hyQ, fun t ht => ?_⟩
-      rcases mem_zpowers_of_mul_self_eq_one hx2 ht with rfl | rfl
+      rcases zpowers_cases hx2 ht with rfl | rfl
       · simp
       · have := Subgroup.mem_centralizer_singleton_iff.mp hyC
         rw [commutatorElement_eq_one_iff_mul_comm.mpr this.symm]
@@ -635,5 +626,26 @@ theorem smith_1_11_not_typeA (H : StrothHyp M Q Z) (hxM : x ∈ M) (hxQ : x ∉ 
   exact ⟨hz, c, hcQ, by rw [hcx c hcD, hc2]⟩
 
 end Smith111
+
+end CFSG.RankThree.GF2n.Smith81
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G}
+
+public theorem comm_mul_central (H : StrothHyp M Q Z) {x h c : G} (hx : x ∈ Q) (hh : h ∈ Q)
+    (hc : c ∈ Z) : ⁅x, c * h⁆ = ⁅x, h⁆ := by
+  have h1 : c * h = h * c := Z_central H hc hh
+  have h2 : c * x⁻¹ = x⁻¹ * c := Z_central H hc (Q.inv_mem hx)
+  simp only [commutatorElement_def]
+  rw [h1]
+  calc x * (h * c) * x⁻¹ * (h * c)⁻¹ = x * h * (c * x⁻¹) * (c⁻¹ * h⁻¹) := by group
+    _ = x * h * (x⁻¹ * c) * (c⁻¹ * h⁻¹) := by rw [h2]
+    _ = x * h * x⁻¹ * h⁻¹ := by group
 
 end CFSG.RankThree.GF2n.Smith81

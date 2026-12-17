@@ -76,6 +76,9 @@ public import CFSG.Quasithin.EmptyFaithful.SzN16In16
 public import CFSG.Quasithin.EmptyFaithful.SzN17Top
 public import CFSG.Quasithin.EmptyFaithful.SzN18Top
 public import CFSG.Quasithin.EmptyFaithful.SzNProof
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.TopFinal
 
 public section
 
@@ -141,11 +144,11 @@ theorem counterexample_parts_F4_provider
         (SBc2.input34Borel_holds h113 hA3.1 hA3.2.1) (SBc2.input34Centralizer_holds h113 hA3.1 hA3.2.1))
       (input15336One_of_named_inputs (SBd.input15336OneCaseOne_proved h113) (SBd.input15336OneCaseTwo_proved h11 h113))
       (S153I.input15337_of_named_inputs hA3.1 hA3.2.1 lemma122A_holds
-        (R3c3.input15337OneList_of_input15333Two hA3.1 hA3.2.1 lemma115_3_List_native
+        (R3c3.input15337OneList_of_input15333Two hA3.1 hA3.2.1 QuasithinUnique.list115_proved
           (R3c4.input15333Two_of_stages h11 h113))
         input15312Two_holds
         (R3c5.input15337RankTwo_of_named hA3.1 hA3.2.1 H13.VolI.a36ForSQTK_holds hF318 factA318Excl_holds
-          lemma115_3_List_native (R3c4.input15333Two_of_stages h11 h113) R3c6.rankTwoListCatalogue_holds R3c6.rankTwoSign_holds))
+          QuasithinUnique.list115_proved (R3c4.input15333Two_of_stages h11 h113) R3c6.rankTwoListCatalogue_holds R3c6.rankTwoSign_holds))
       (SBd19.input15338CentV_of_m23_dc h113 hA3.1 hA3.2.1 hA3.2.2 SBd19.m23NoDoubleCover_holds)
       (SBd19F.input15338FusionF_of_residues h113 SBd19F.input15338Rank1_holds
         SBd19F.input15338CenterRank_of_catalogStepHyp SBd19F.input15338Ident_native
@@ -154,19 +157,19 @@ theorem counterexample_parts_F4_provider
       (S153I.input15339_of_named_inputs hA3.1 hA3.2.1 CFSG.QuasithinUnique.Id2519.lemma122Rank
         (SBc.input15339Diag_holds h113 hA3.1 hA3.2.1))
       (S153I.input15340_of_narrow rankTwoFamilies153_holds
-        (R3c9.input15340TwoNoU34_holds h113 (fun _ _ _ _ _ _ h => Hyp153.VZ_lt_pCoreOf_Y153 h113 h) lemma115_3_List_native
+        (R3c9.input15340TwoNoU34_holds h113 (fun _ _ _ _ _ _ h => Hyp153.VZ_lt_pCoreOf_Y153 h113 h) QuasithinUnique.list115_proved
           (R3c4.input15333Two_of_stages h11 h113))
-          (SBd10.input15340U34_proved h11 h113 hA3.1 hA3.2.1 hA3.2.2 n32h312 lemma115_3_List_native (R3c4.input15333Two_of_stages h11 h113))) (input15335Close_of_named_inputs (R3c10.input15342_of_residue lemma115_3_List_native (R3c4.input15333Two_of_stages h11 h113) (SBd11.input15342Residue_of_sporadic (SBd12.input15342Sporadic_of_noM11 (ModH.input15342SporadicNoM11_of_noM22 (ModH.input15342SporadicNoM11M22_of_noM12 (ModH.input15342SporadicNoM11M22M12_of_noHSRu (ModH.input15342SporadicNoM11M22M12HSRu_of_noM24 (ModH.input15342SporadicNoM11M22M12HSRuM24_of_noHe (ModH.input15342SporadicNoM11M22M12HSRuM24He_of_noJ2 h113 ModH.sylowFactsJ2_holds (ModH.input15342SporadicNoM11M22M12HSRuM24HeJ2_of_noJ4 J4Rad.factJ4TwoLocals2 ModH.input15342SporadicNoM11M22M12HSRuM24HeJ2J4_proved)))))))))) (R3c10.input15335CloseLie_of_high (R3c10.input15335CloseLieHigh_of_rest h113 (R3c17.input15335CloseLieRest_proved h113))))
+          (SBd10.input15340U34_proved h11 h113 hA3.1 hA3.2.1 hA3.2.2 n32h312 QuasithinUnique.list115_proved (R3c4.input15333Two_of_stages h11 h113))) (input15335Close_of_named_inputs (R3c10.input15342_of_residue QuasithinUnique.list115_proved (R3c4.input15333Two_of_stages h11 h113) (SBd11.input15342Residue_of_sporadic (SBd12.input15342Sporadic_of_noM11 (ModH.input15342SporadicNoM11_of_noM22 (ModH.input15342SporadicNoM11M22_of_noM12 (ModH.input15342SporadicNoM11M22M12_of_noHSRu (ModH.input15342SporadicNoM11M22M12HSRu_of_noM24 (ModH.input15342SporadicNoM11M22M12HSRuM24_of_noHe (ModH.input15342SporadicNoM11M22M12HSRuM24He_of_noJ2 h113 ModH.sylowFactsJ2_holds (ModH.input15342SporadicNoM11M22M12HSRuM24HeJ2_of_noJ4 J4Rad.factJ4TwoLocals2 ModH.input15342SporadicNoM11M22M12HSRuM24HeJ2J4_proved)))))))))) (R3c10.input15335CloseLie_of_high (R3c10.input15335CloseLieHigh_of_rest h113 (R3c17.input15335CloseLieRest_proved h113))))
       (S153I.input15343Reduce_of_named_inputs hA3.1 hA3.2.1
         (R3c5.input15343Inner_of_named hA3.1 hA3.2.1 H13.VolI.a36ForSQTK_holds hF318 factA318Excl_holds
-          lemma115_3_List_native (R3c4.input15333Two_of_stages h11 h113) lemma122A_holds R3c6.rankTwoListCatalogue_holds
+          QuasithinUnique.list115_proved (R3c4.input15333Two_of_stages h11 h113) lemma122A_holds R3c6.rankTwoListCatalogue_holds
           (R3c8.input15343Diag_holds h113 hA3.1 hA3.2.1))
         SBc.input15343Project_holds)
       (input15343Elim_of_named_inputs (R3c10.input15343ElimLie_of_high (R3c10.input15343ElimLieHigh_of_rest R3c17.input15343ElimLieRest_proved))
-        (R3c9.input15343ElimNonLie_of_sporadic lemma115_3_List_native (R3c4.input15333Two_of_stages h11 h113) (SBd13.input15343ElimSporadic_of_noM11 (ModH.input15343ElimSporadicNoM11_of_elRest (ModH.noElConfigRest_of_J2He ModH.sylowFactsJ2_holds ModH.factHeCentralizer_holds)))))
+        (R3c9.input15343ElimNonLie_of_sporadic QuasithinUnique.list115_proved (R3c4.input15333Two_of_stages h11 h113) (SBd13.input15343ElimSporadic_of_noM11 (ModH.input15343ElimSporadicNoM11_of_elRest (ModH.noElConfigRest_of_J2He ModH.sylowFactsJ2_holds ModH.factHeCentralizer_holds)))))
       hA3.2.2 CFSG.QuasithinUnique.Id2519.lemma122Rank n32h312 hF318
   have i58G93 : Input15358G93 :=
-    S153G93D.input15358G93_holds C129Native.a38ForSQTKCat_proved asA21SQTKSection hB45
+    S153G93D.input15358G93_holds Quasithin.H13.A7.a38ForSQTKCat_holds asA21SQTKSection hB45
   have i50 : Stage15350 :=
     stage15350_of_named_inputs h11 h113 (G64.lemmaG64_of_b5 h56) (input15356J_holds h113) i58G93
   have h1531 : StageTheorem1531_F4 :=

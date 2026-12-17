@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIILemma43
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIHF
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIILemma45
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIEndgame
+import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIICase2
 
 public section
 
@@ -28,7 +29,7 @@ theorem j4_false (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G) (h
   have hL42 := j4_lemma42 hS hClass hD1 hU0 hTits hA10 hMcL hX hc hfus
   have hodd := typeII_cor47 hS hD1 hU0 hX
     (fun A B _ _ e h => ⟨h.1, h.2.map fun f => e.symm.trans f⟩) hc
-  have hnorm := typeII_normal_core hS hD1 hU0 hK hX hc hfus
+  have hnorm := typeII_normal_core_proof hS hD1 hU0 hK hX hc hfus
   have hL43 := j4_lemma43 hS hD1 hU0 hX hc hnorm
   have hL45 := j4_lemma45_G hS hD1 hU0 hX hc
   have hF := typeII_hF hS hX hc hfus hU
@@ -47,7 +48,7 @@ theorem mcl_false (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G) (
   have hL42 := mcl_lemma42 hS hClass hD1 hU0 hTits hA10 hJ4 hSz hSz' hdata hX hc hfus hU
   have hodd := typeII_cor47 hS hD1 hU0 hX
     (fun A B _ _ e h => ⟨h.1, h.2.map fun f => e.symm.trans f⟩) hc
-  have hnorm := typeII_normal_core hS hD1 hU0 hK hX hc hfus
+  have hnorm := typeII_normal_core_proof hS hD1 hU0 hK hX hc hfus
   have hL43 := mcl_lemma43 hS hD1 hU0 hX hc hnorm hU
   have hL45 := mcl_lemma45_G hS hD1 hU0 hX hc hU hnc
   have hF := typeII_hF hS hX hc hfus hU

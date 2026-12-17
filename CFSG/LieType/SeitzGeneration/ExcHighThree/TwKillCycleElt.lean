@@ -52,18 +52,6 @@ theorem twCycSeq_periodic {L : Type} [Field L] (s : ℕ → L) (q n : ℕ) (hper
 
 section TwCycle
 
-theorem twistHom_pinnedX_sign {L : Type} [Field L] (Fr : L →+* L) {γ : Fin TwistTag.E6.tag.rank → ℤ}
-    (hγ : IsRoot TwistTag.E6.tag γ) :
-    ∃ ε : L, ε * ε = 1 ∧ ∀ c : L, twistHom TwistTag.E6 L Fr (pinnedX TwistTag.E6.tag L γ c) =
-      pinnedX TwistTag.E6.tag L (permLattice TwistTag.E6.perm γ) (ε * Fr c) := by
-  obtain ⟨ε, he, hε⟩ := diagramMap_conj_pinnedX (K := L) TwistTag.E6 hγ
-  refine ⟨ε, he, fun c => ?_⟩
-  have h1 : twistHom TwistTag.E6 L Fr (pinnedX TwistTag.E6.tag L γ c) =
-      diagramMap TwistTag.E6 L * Units.map (entrywiseHom Fr) (pinnedX TwistTag.E6.tag L γ c) *
-        (diagramMap TwistTag.E6 L)⁻¹ := rfl
-  rw [h1, show Units.map (entrywiseHom Fr) (pinnedX TwistTag.E6.tag L γ c) =
-    pinnedX TwistTag.E6.tag L γ (Fr c) from Units.ext (entrywise_pinnedX Fr γ c), hε]
-
 theorem twisted_cycle_element {L : Type} [Field L] [IsAlgClosed L] (p e : ℕ) [Fact p.Prime]
     [CharP L p] (he : 1 ≤ e) (g : WeylGroup TwistTag.E6.tag) (n : ℕ) (hn : 0 < n)
     (β : ℕ → Fin TwistTag.E6.tag.rank → ℤ)
@@ -84,7 +72,7 @@ theorem twisted_cycle_element {L : Type} [Field L] [IsAlgClosed L] (p e : ℕ) [
           pinnedX TwistTag.E6.tag L (permLattice TwistTag.E6.perm γ) (ε * iterateFrobenius L p e c)) := by
     intro γ
     by_cases hγ : IsRoot TwistTag.E6.tag γ
-    · obtain ⟨ε, h1, h2⟩ := twistHom_pinnedX_sign (iterateFrobenius L p e) hγ
+    · obtain ⟨ε, h1, h2⟩ := SignalizerFunctorTheorem.NonLocal.twist_pinnedX (iterateFrobenius L p e) hγ
       exact ⟨ε, fun _ => ⟨h1, h2⟩⟩
     · exact ⟨1, fun h => absurd h hγ⟩
   choose ε hε using hsign

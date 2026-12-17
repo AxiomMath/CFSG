@@ -197,7 +197,7 @@ theorem charTwoFacts_of_model (hw : S.width = 6) {g : G} (H : Hyp4 S g) (C : Con
     obtain ⟨w, hwU, rfl⟩ := hw'U
     have hwB : OB (ψ w) := by
       have h := hF.B_inv _ (E'.inv_mem he) _ hw'B
-      rwa [LinearEquiv.coe_coe, hφ, ← hτa, show (tau S ψ s)⁻¹ (tau S ψ s (ψ w)) = ψ w from
+      rwa [LinearEquiv.coe_toLinearMap, hφ, ← hτa, show (tau S ψ s)⁻¹ (tau S ψ s (ψ w)) = ψ w from
         (tau S ψ s).symm_apply_apply _] at h
     obtain ⟨hw0, hwq⟩ := hF.B_sing _ hwB
     exact ⟨w, hwU, fun h => hw0 (by rw [h, map_zero]), by rw [← hq, hwq], hB w hwB⟩

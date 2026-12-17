@@ -4,18 +4,13 @@ public import CFSG.Certificates.Kernel.GMS78RuSC.Basic
 public import CFSG.Certificates.Kernel.GMS78RuSC.Idx
 public import CFSG.Certificates.Kernel.GMS78RuSC.Zx
 import CFSG.Certificates.Kernel.GMS78RuP.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.KC.GMS.SC
 
 open CFSG.KLie.CT CFSG.KC.Loop
-
-theorem getD_map_lt {F : Nat → Nat} {C : List Nat} {j : Nat} (hj : j < C.length) (d d' : Nat) :
-    (C.map F).getD j d = F (C.getD j d') := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map,
-    List.getElem?_eq_getElem hj]
-  rfl
 
 theorem beq_pred {A B : Nat} (hA : 1 ≤ A) (hB : 1 ≤ B) : Nat.beq (A - 1) (B - 1) = Nat.beq A B := by
   rw [Bool.eq_iff_iff]
@@ -85,11 +80,11 @@ theorem zx_core (m : Nat → Nat → Nat) (C : List Nat) (hnd : C.Nodup) (hlen :
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
     exact List.getElem_mem _
   have hRlen : (C.map (rowF m IDX C)).length = 256 := by simpa using hlen
-  rw [P117.andB_iff] at h
+  rw [SortTree.andB_true_iff] at h
   obtain ⟨h1, h2⟩ := h
   have hRget : ∀ i, i < 256 → (C.map (rowF m IDX C)).getD i 0 =
       pk 9 (C.map (fun q => fget IDX (m (C.getD i 0) q) 9)) := fun i hi =>
-    getD_map_lt (by omega) 0 0
+    slc_getD_map (by omega) 0 0
   have hent9 : ∀ p : Nat, ∀ x ∈ C.map (fun q => fget IDX (m p q) 9), x < 2 ^ 9 := by
     intro p x hx
     obtain ⟨q, _, rfl⟩ := List.mem_map.1 hx
@@ -98,15 +93,15 @@ theorem zx_core (m : Nat → Nat → Nat) (C : List Nat) (hnd : C.Nodup) (hlen :
   have hRfield : ∀ i j, i < 256 → j < 256 → fget ((C.map (rowF m IDX C)).getD i 0) j 9 =
       fget IDX (m (C.getD i 0) (C.getD j 0)) 9 := by
     intro i j hi hj
-    rw [hRget i hi, pk_fget (hent9 _) j, getD_map_lt (by omega) 0 0]
+    rw [hRget i hi, pk_fget (hent9 _) j, slc_getD_map (by omega) 0 0]
   have nz : ∀ i j, i < 256 → j < 256 → fget IDX (m (C.getD i 0) (C.getD j 0)) 9 ≠ 0 := by
     intro i j hi hj
     rw [P117.neAllL_eq, List.all_eq_true] at h1
     have hmemR : (C.map (rowF m IDX C)).getD i 0 ∈ C.map (rowF m IDX C) := by
-      rw [getD_map_lt (by omega) 0 0]
+      rw [slc_getD_map (by omega) 0 0]
       exact List.mem_map.2 ⟨_, hmem i hi, rfl⟩
     have := (allN_iff _ 256).1 (h1 _ hmemR) j hj
-    rw [P117.notB_eq, hRfield i j hi hj] at this
+    rw [O8.PA.ctNotB_eq, hRfield i j hi hj] at this
     intro hz
     rw [hz] at this
     simp at this
@@ -119,12 +114,12 @@ theorem zx_core (m : Nat → Nat → Nat) (C : List Nat) (hnd : C.Nodup) (hlen :
       List.getElem?_eq_getElem hj] at this
   have hclosed : sClosed m C = true := by
     unfold sClosed
-    rw [neStrictB_eq, ← hIDX]
+    rw [CzJ.neStrictB_eq, ← hIDX]
     rw [P117.neAllL_eq, List.all_eq_true]
     intro p hp
     rw [P117.neAllL_eq, List.all_eq_true]
     intro q hq
-    rw [P117.notB_eq]
+    rw [O8.PA.ctNotB_eq]
     have := nz' p hp q hq
     cases hb : Nat.beq (fget IDX (m p q) 9) 0
     · rfl
@@ -136,7 +131,7 @@ theorem zx_core (m : Nat → Nat → Nat) (C : List Nat) (hnd : C.Nodup) (hlen :
       pk 8 (C.map (fun q => fget IDX (m (C.getD i 0) q) 9 - 1)) := by
     intro i hi
     rw [hrows]
-    exact getD_map_lt (by omega) 0 0
+    exact slc_getD_map (by omega) 0 0
   have hent8 : ∀ p : Nat, ∀ x ∈ C.map (fun q => fget IDX (m p q) 9 - 1), x < 2 ^ 8 := by
     intro p x hx
     obtain ⟨q, _, rfl⟩ := List.mem_map.1 hx
@@ -145,7 +140,7 @@ theorem zx_core (m : Nat → Nat → Nat) (C : List Nat) (hnd : C.Nodup) (hlen :
   have hrowsfield : ∀ i j, i < 256 → j < 256 → fget ((rowsR m IDX C).getD i 0) j 8 =
       fget IDX (m (C.getD i 0) (C.getD j 0)) 9 - 1 := by
     intro i j hi hj
-    rw [hrowsget i hi, pk_fget (hent8 _) j, getD_map_lt (by omega) 0 0]
+    rw [hrowsget i hi, pk_fget (hent8 _) j, slc_getD_map (by omega) 0 0]
   have hrg : ∀ i, i < 256 → (List.range' 0 256).getD i 0 = i := by
     intro i hi
     rw [List.getD_eq_getElem?_getD, List.getElem?_range' hi]
@@ -153,7 +148,7 @@ theorem zx_core (m : Nat → Nat → Nat) (C : List Nat) (hnd : C.Nodup) (hlen :
   have hTget : ∀ i, i < 256 → (sCols (C.map (rowF m IDX C))).getD i 0 =
       pk 9 ((C.map (rowF m IDX C)).map (fun r => fget r i 9)) := by
     intro i hi
-    rw [sCols_eq, getD_map_lt (by simp; omega) 0 0, hrg i hi]
+    rw [sCols_eq, slc_getD_map (by simp; omega) 0 0, hrg i hi]
   have hTfield : ∀ i j, i < 256 → j < 256 → fget ((sCols (C.map (rowF m IDX C))).getD i 0) j 9 =
       fget IDX (m (C.getD j 0) (C.getD i 0)) 9 := by
     intro i j hi hj
@@ -161,7 +156,7 @@ theorem zx_core (m : Nat → Nat → Nat) (C : List Nat) (hnd : C.Nodup) (hlen :
       intro x hx
       obtain ⟨r, _, rfl⟩ := List.mem_map.1 hx
       exact fget_lt r i 9
-    rw [hTget i hi, pk_fget hent j, getD_map_lt (by omega) 0 0, hRfield j i hj hi]
+    rw [hTget i hi, pk_fget hent j, slc_getD_map (by omega) 0 0, hRfield j i hj hi]
   have hterm : ∀ ι i, ι < 256 → i < 256 → cnt8 (rowsR m IDX C) i ι =
       cntT (C.map (rowF m IDX C)) (sCols (C.map (rowF m IDX C)))
         (neGet 0 (C.map (rowF m IDX C)) ι) i := by
@@ -170,7 +165,7 @@ theorem zx_core (m : Nat → Nat → Nat) (C : List Nat) (hnd : C.Nodup) (hlen :
     refine congrArg (Bool.rec (motive := fun _ => Nat) 0 1) (allN_congr 256 ?_)
     intro j hj
     beta_reduce
-    simp only [neGet_eq, Nat.sub_eq]
+    simp only [CzJ.neGet_eq, Nat.sub_eq]
     have hA := nz i j hi hj
     have hB := nz j i hj hi
     have hBle := hle (m (C.getD j 0) (C.getD i 0))

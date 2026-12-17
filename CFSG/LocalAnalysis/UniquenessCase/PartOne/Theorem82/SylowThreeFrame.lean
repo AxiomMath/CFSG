@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S846g
 import CFSG.RankThree.PartOne.S11d.OutCentral
 import CFSG.Sporadic.Schreier.J4SSylowBase
 import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -29,7 +30,7 @@ private theorem A_le_AA (i : Fin 3) : d.A i ≤ d.AA := by
   · exact le_sup_right.trans le_sup_left
   · exact le_sup_right
 
-private theorem L_le_M : d.L ≤ d.M := by
+public theorem L_le_M : d.L ≤ d.M := by
   rw [d.hL]
   exact sup_le (sup_le (d.hLM 0) (d.hLM 1)) (d.hLM 2)
 
@@ -198,7 +199,7 @@ theorem exists_sign_in_product (i : Fin 3) :
         (f := (MulAut.conj (q nY)).toMonoidHom)
         (MulAut.conj (q nY)).injective).symm
   have hqn_norm : q nY ∈ Subgroup.normalizer ((AY.map q : Subgroup (↥Y ⧸ Nbar)) : Set _) := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     simp only [hAY_eq, Subgroup.map_sup, hAx_fix]
   have hnormalizer_map :=
     CFSG.normalizer_map_quotient_eq_map_normalizer 3 AY Nbar hNbar_normal hcop

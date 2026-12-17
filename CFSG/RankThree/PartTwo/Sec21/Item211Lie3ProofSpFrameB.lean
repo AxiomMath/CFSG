@@ -12,8 +12,7 @@ namespace CFSG.RankThree.PartTwo.Sec21
 namespace Item211Lie3Proof
 
 open Matrix CFSG.Assembly.LowTwoRank
-open CFSG.RankThree.SubgroupLists (spForm spGram spForm_eq_dotProduct spForm_self
-  eq_zero_of_forall_spForm spForm_swap)
+open CFSG.RankThree.SubgroupLists (spForm spGram spForm_eq_dotProduct spForm_self)
 
 local notation "V₄" => Fin 2 ⊕ Fin 2
 
@@ -28,7 +27,7 @@ variable {j₀ : Matrix V₄ V₄ K}
 include hskew in
 theorem spForm_mulVec_symm (v w : V₄ → K) :
     spForm 2 K w (j₀ *ᵥ v) = spForm 2 K v (j₀ *ᵥ w) := by
-  rw [spForm_swap, hskew, neg_neg]
+  rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, hskew, neg_neg]
 
 @[expose] def comb (j₀ : Matrix V₄ V₄ K) (u u' : V₄ → K) (x₁ x₂ x₃ x₄ : K) : V₄ → K :=
   x₁ • u + x₂ • (j₀ *ᵥ u) + x₃ • u' + x₄ • (j₀ *ᵥ u')
@@ -45,16 +44,16 @@ theorem spForm_comb {u u' : V₄ → K} (h1 : spForm 2 K u u' = 0)
     spForm 2 K (comb j₀ u u' x₁ x₂ x₃ x₄) (comb j₀ u u' y₁ y₂ y₃ y₄) =
       spForm 2 K u (j₀ *ᵥ u) * (x₁ * y₂ - x₂ * y₁) +
         spForm 2 K u' (j₀ *ᵥ u') * (x₃ * y₄ - x₄ * y₃) := by
-  have a1 : spForm 2 K u' u = 0 := by rw [spForm_swap, h1, neg_zero]
-  have a2 : spForm 2 K u' (j₀ *ᵥ u) = 0 := by rw [spForm_swap, h2, neg_zero]
+  have a1 : spForm 2 K u' u = 0 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, h1, neg_zero]
+  have a2 : spForm 2 K u' (j₀ *ᵥ u) = 0 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, h2, neg_zero]
   have a3 : spForm 2 K u (j₀ *ᵥ u') = 0 := by
-    rw [← spForm_mulVec_symm hskew, spForm_swap, h2, neg_zero]
-  have a4 : spForm 2 K (j₀ *ᵥ u') u = 0 := by rw [spForm_swap, a3, neg_zero]
+    rw [← spForm_mulVec_symm hskew, GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, h2, neg_zero]
+  have a4 : spForm 2 K (j₀ *ᵥ u') u = 0 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, a3, neg_zero]
   have a5 : spForm 2 K (j₀ *ᵥ u) (j₀ *ᵥ u') = 0 := by
     rw [hskew, hsq, map_smul, h1, smul_zero, neg_zero]
-  have a6 : spForm 2 K (j₀ *ᵥ u') (j₀ *ᵥ u) = 0 := by rw [spForm_swap, a5, neg_zero]
-  have a7 : spForm 2 K (j₀ *ᵥ u) u = -spForm 2 K u (j₀ *ᵥ u) := spForm_swap _ _
-  have a8 : spForm 2 K (j₀ *ᵥ u') u' = -spForm 2 K u' (j₀ *ᵥ u') := spForm_swap _ _
+  have a6 : spForm 2 K (j₀ *ᵥ u') (j₀ *ᵥ u) = 0 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, a5, neg_zero]
+  have a7 : spForm 2 K (j₀ *ᵥ u) u = -spForm 2 K u (j₀ *ᵥ u) := GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left _ _
+  have a8 : spForm 2 K (j₀ *ᵥ u') u' = -spForm 2 K u' (j₀ *ᵥ u') := GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left _ _
   simp only [comb, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     spForm_self, h1, h2, a1, a2, a3, a4, a5, a6, a7, a8]
   ring
@@ -91,7 +90,7 @@ theorem exists_frame_free [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
       rw [hcon, hcon, hcon] at e
       have e' : (2 : K) * spForm 2 K v (j₀ *ᵥ w) = 0 := by linear_combination -e
       exact (mul_eq_zero.mp e').resolve_left h2
-    have hj : ∀ w, j₀ *ᵥ w = 0 := fun w => eq_zero_of_forall_spForm fun x => hz x w
+    have hj : ∀ w, j₀ *ᵥ w = 0 := fun w => GH74.GLS.Stage2.Bender.Thm1.Sp4.eq_zero_of_forall_spForm fun x => hz x w
     have e := hsq (Pi.single (Sum.inl 0) 1)
     rw [hj] at e
     have e2 := congrFun e (Sum.inl 0)
@@ -128,10 +127,10 @@ theorem exists_frame_free [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
       have e' : (2 : K) * spForm 2 K x (j₀ *ᵥ w) = 0 := by linear_combination -e
       exact (mul_eq_zero.mp e').resolve_left h2
     have hjw : j₀ *ᵥ w = 0 := by
-      apply eq_zero_of_forall_spForm
+      apply GH74.GLS.Stage2.Bender.Thm1.Sp4.eq_zero_of_forall_spForm
       intro x
       have hcB : spForm 2 K u (j₀ *ᵥ u) = c := rfl
-      have hcu : spForm 2 K (j₀ *ᵥ u) u = -c := by rw [spForm_swap, hcB]
+      have hcu : spForm 2 K (j₀ *ᵥ u) u = -c := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, hcB]
       set β := spForm 2 K u x / c with hβ
       set α := -(spForm 2 K (j₀ *ᵥ u) x) / c with hα
       have hβc : β * c = spForm 2 K u x := by rw [hβ, div_mul_cancel₀ _ hu]
@@ -191,12 +190,12 @@ theorem exists_frame_free [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
   have g34 : spForm 2 K v₂ (j₀ *ᵥ v₂) = 0 := by
     rw [hjv₂, hv₂, hB, hcB, hc'B]
     linear_combination 3 * γ ^ 2 * hαβ + 3 * κ * hκ + 3 * κ * hγ
-  have g21 : spForm 2 K (j₀ *ᵥ v₁) v₁ = 0 := by rw [spForm_swap, g12, neg_zero]
-  have g31 : spForm 2 K v₂ v₁ = -1 := by rw [spForm_swap, g13]
-  have g41 : spForm 2 K (j₀ *ᵥ v₂) v₁ = 0 := by rw [spForm_swap, g14, neg_zero]
-  have g32 : spForm 2 K v₂ (j₀ *ᵥ v₁) = 0 := by rw [spForm_swap, g23, neg_zero]
-  have g42 : spForm 2 K (j₀ *ᵥ v₂) (j₀ *ᵥ v₁) = -3 := by rw [spForm_swap, g24]
-  have g43 : spForm 2 K (j₀ *ᵥ v₂) v₂ = 0 := by rw [spForm_swap, g34, neg_zero]
+  have g21 : spForm 2 K (j₀ *ᵥ v₁) v₁ = 0 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, g12, neg_zero]
+  have g31 : spForm 2 K v₂ v₁ = -1 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, g13]
+  have g41 : spForm 2 K (j₀ *ᵥ v₂) v₁ = 0 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, g14, neg_zero]
+  have g32 : spForm 2 K v₂ (j₀ *ᵥ v₁) = 0 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, g23, neg_zero]
+  have g42 : spForm 2 K (j₀ *ᵥ v₂) (j₀ *ᵥ v₁) = -3 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, g24]
+  have g43 : spForm 2 K (j₀ *ᵥ v₂) v₂ = 0 := by rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, g34, neg_zero]
   set col : V₄ → (V₄ → K) := Sum.elim ![v₁, j₀ *ᵥ v₁] ![v₂, (3 : K)⁻¹ • (j₀ *ᵥ v₂)] with hcol_def
   set H : Matrix V₄ V₄ K := Matrix.of fun i k => col k i with hH
   have hcol : ∀ k, H *ᵥ Pi.single k 1 = col k := by

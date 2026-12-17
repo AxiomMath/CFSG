@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S5AGeo
 public import CFSG.Quasithin.MS93.S5BJ
 public import CFSG.Quasithin.MS93.S5BTv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,12 +22,6 @@ namespace S5B
 section LinAlg
 
 variable {F : Type} [Field F]
-
-private theorem eq_one_of_pow_two_pow' [CharP F 2] {c : F} {n : ℕ} (h : c ^ 2 ^ n = 1) :
-    c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (c - 1) ^ 2 ^ n = 0 := by rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp ((pow_eq_zero_iff (by positivity)).mp h1)
 
 private theorem exists_pow_mulVec' {g : MSP.Sp4 F} {S : Submodule F (MSP.V4 F)}
     (hS : ∀ x ∈ S, MSP.mat g *ᵥ x ∈ S) {w s : MSP.V4 F} {μ : F}
@@ -55,7 +53,7 @@ theorem sub_mem_of_pow_two_pow_V4 [CharP F 2] {g : MSP.Sp4 F} {n : ℕ} (hg : g 
     have h3 : (1 - μ ^ 2 ^ n) • w ∈ S := by rw [h1]; exact hs'
     have := S.smul_mem (1 - μ ^ 2 ^ n)⁻¹ h3
     rwa [smul_smul, inv_mul_cancel₀ h2, one_smul] at this
-  rw [← e, eq_one_of_pow_two_pow' hμ, one_smul, add_sub_cancel_right]
+  rw [← e, eq_one_of_pow_two_pow hμ, one_smul, add_sub_cancel_right]
   exact hs
 
 theorem sub_mem_of_le_of_finrank_le [CharP F 2] {g : MSP.Sp4 F} {n : ℕ} (hg : g ^ 2 ^ n = 1)
@@ -104,7 +102,7 @@ theorem eq_one_of_mem_fixer_of_mem_stab {l₀ l : Submodule F (MSP.V4 F)} (hl₀
 theorem fixSp_le_perp_of_le_qPoint {p : Submodule F (MSP.V4 F)} (hp : MSP.IsPoint p)
     {E : Subgroup (MSP.Sp4 F)} (hE : E ≤ MSP.qPoint p) (hE1 : E ≠ ⊥) :
     MSP.fixSp E ≤ MSP.perp p := by
-  rw [fixSp_eq_perp_commSp]
+  rw [S37.fixSp_eq_perp_commSp]
   refine MSP.perp_antitone ?_
   obtain ⟨z, hzE, hz1⟩ := exists_ne_one_of_ne_bot hE1
   have hw : ∃ w : MSP.V4 F, MSP.mat z *ᵥ w - w ≠ 0 ∧ MSP.mat z *ᵥ w - w ∈ p := by
@@ -130,7 +128,7 @@ theorem mem_stab_fixSp_of_mem_normalizer {E : Subgroup (MSP.Sp4 F)} {g : MSP.Sp4
 theorem finrank_commSp_le_two {E : Subgroup (MSP.Sp4 F)}
     (hquad : MSP.commSp E ≤ MSP.fixSp E) :
     MSP.commSp E ≤ MSP.perp (MSP.commSp E) ∧ Module.finrank F (MSP.commSp E) ≤ 2 := by
-  have hle : MSP.commSp E ≤ MSP.perp (MSP.commSp E) := (fixSp_eq_perp_commSp E) ▸ hquad
+  have hle : MSP.commSp E ≤ MSP.perp (MSP.commSp E) := (S37.fixSp_eq_perp_commSp E) ▸ hquad
   refine ⟨hle, ?_⟩
   have h1 := Submodule.finrank_mono hle
   have h2 := MSP.finrank_perp (MSP.commSp E)
@@ -144,7 +142,7 @@ theorem sub_mem_line_of_quad [CharP F 2] {l : Submodule F (MSP.V4 F)} (hl : MSP.
     {v : MSP.V4 F} (hv : v ∈ MSP.fixSp Z) : MSP.mat g *ᵥ v - v ∈ l := by
   obtain ⟨hKK, hK2⟩ := finrank_commSp_le_two hquad
   set K := MSP.commSp Z with hK
-  have hfixK : MSP.fixSp Z = MSP.perp K := fixSp_eq_perp_commSp Z
+  have hfixK : MSP.fixSp Z = MSP.perp K := S37.fixSp_eq_perp_commSp Z
   have hgW : g ∈ MSP.stab (MSP.perp K) := hfixK ▸ mem_stab_fixSp_of_mem_normalizer hgZ
   have hgK : g ∈ MSP.stab K := (MSP.stab_perp K) ▸ hgW
   obtain ⟨z, hzZ, hz1⟩ := exists_ne_one_of_ne_bot hZ1
@@ -306,15 +304,15 @@ theorem commutator_le_centralizer_jOff_one_baseA (h : PUHyp M T L) (hmin : PUMin
   obtain ⟨c⟩ := MSP.nonempty_natCoord hd.2.2.2
   have hlift := (sp4Lift_holds G M T L h k F _ _ a hd).2.2
   rw [puAmalgam.qv_baseB] at hA
-  obtain ⟨A₀, hA₀T, hA₀M, rfl⟩ := S5B.exists_eq_imM h.le hA
+  obtain ⟨A₀, hA₀T, hA₀M, rfl⟩ := S5.exists_eq_imM h.le hA
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   rw [uSub_baseA h, ← imM_commutator h.le hUM hA₀M] at hcard ⊢
-  rw [card_imM h.le (commutator_le_of_le hUM hA₀M)] at hcard
+  rw [S33.card_imM h.le (commutator_le_M hUM hA₀M)] at hcard
   by_cases hAO : A₀ ≤ pCoreOf 2 M
   · have hbot : ⁅Uq M T L, A₀⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
       refine (h.Uq_le_Xq.trans ?_).trans (Subgroup.centralizer_le hAO)
-      exact (PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right
+      exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right
     rw [hbot, imM, Subgroup.bot_subgroupOf, Subgroup.map_bot]
     exact bot_le
   have hA2 : IsPGroup 2 A₀ := h.isPGroup.to_le hA₀T
@@ -364,16 +362,16 @@ theorem commutator_le_centralizer_jOff_two_baseA (h : PUHyp M T L) (hmin : PUMin
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP F 2 := charP_of_card_eq_prime_pow hd.2.1
   rw [puAmalgam.qv_baseB] at hA hZ
-  obtain ⟨A₀, hA₀T, hA₀M, rfl⟩ := S5B.exists_eq_imM h.le hA
-  obtain ⟨Z₀, hZ₀T, hZ₀M, rfl⟩ := S5B.exists_eq_imM h.le hZ
+  obtain ⟨A₀, hA₀T, hA₀M, rfl⟩ := S5.exists_eq_imM h.le hA
+  obtain ⟨Z₀, hZ₀T, hZ₀M, rfl⟩ := S5.exists_eq_imM h.le hZ
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hZ₀O : ¬ Z₀ ≤ pCoreOf 2 M := fun hle =>
-    hZQ (by rw [qv_baseA_eq h]; exact imM_mono h.le hle)
+    hZQ (by rw [S5.qv_baseA_eq h]; exact imM_mono h.le hle)
   have hZ₀2 : IsPGroup 2 Z₀ := h.isPGroup.to_le hZ₀T
   have hquad₀ : ⁅⁅Uq M T L, Z₀⁆, Z₀⁆ = ⊥ := by
-    have hc1 : ⁅Uq M T L, Z₀⁆ ≤ M := commutator_le_of_le hUM hZ₀M
+    have hc1 : ⁅Uq M T L, Z₀⁆ ≤ M := commutator_le_M hUM hZ₀M
     rw [uSub_baseA h, ← imM_commutator h.le hUM hZ₀M, ← imM_commutator h.le hc1 hZ₀M] at hquad
-    exact (imM_eq_bot_iff h.le (commutator_le_of_le hc1 hZ₀M)).1 hquad
+    exact (imM_eq_bot_iff h.le (commutator_le_M hc1 hZ₀M)).1 hquad
   set Zb := (Z₀.subgroupOf M).map a with hZb
   have hZb1 : Zb ≠ ⊥ := map_ne_bot_of_not_le h hd hZ₀M hZ₀2 hZ₀O
   have hquadSp : MSP.commSp Zb ≤ MSP.fixSp Zb := by
@@ -469,12 +467,12 @@ theorem commutator_le_centralizer_jOff_one (h : PUHyp M T L) (hmin : PUMin M T L
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hρ hρν
   have hAA : A = (A.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv A g).symm
+    (conj_inv_conj A g).symm
   rw [hAA] at hA hcard ⊢
   rw [qv_smul, map_conj_le_map_conj_iff] at hA
-  rw [uSub_smul h.le hLn, ← Subgroup.map_commutator, card_map_conj] at hcard
+  rw [uSub_smul h.le hLn, ← Subgroup.map_commutator, S5.card_map_conj] at hcard
   rw [jOff_smul h.le hLn, uSub_smul h.le hLn, ← Subgroup.map_commutator,
-    PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff]
+    centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff]
   exact commutator_le_centralizer_jOff_one_baseA h hmin hb hd h54 hA hcard
 
 theorem commutator_le_centralizer_jOff_two (h : PUHyp M T L) (hmin : PUMin M T L)
@@ -490,24 +488,24 @@ theorem commutator_le_centralizer_jOff_two (h : PUHyp M T L) (hmin : PUMin M T L
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hρ hρν
   set A' := A.map (MulAut.conj g⁻¹).toMonoidHom with hA'
   set Z' := Z.map (MulAut.conj g⁻¹).toMonoidHom with hZ'
-  have hAA : A = A'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv A g).symm
-  have hZZ : Z = Z'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv Z g).symm
+  have hAA : A = A'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj A g).symm
+  have hZZ : Z = Z'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj Z g).symm
   clear_value A' Z'
   subst hAA hZZ
   rw [qv_smul, map_conj_le_map_conj_iff] at hA hZ hZQ
   rw [uSub_smul h.le hLn, ← Subgroup.map_commutator, ← Subgroup.map_commutator,
     Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective] at hquad
-  rw [normalizer_map_conj, map_conj_le_map_conj_iff] at hAZ
+  rw [burnsideJ4NP_normalizer_map_conj, map_conj_le_map_conj_iff] at hAZ
   have hC : Subgroup.centralizer ((Z'.map (MulAut.conj g).toMonoidHom : Subgroup _) :
       Set (puAmalgam h.le).Universal) =
       (Subgroup.centralizer (Z' : Set (puAmalgam h.le).Universal)).map
-        (MulAut.conj g).toMonoidHom := PU.centralizer_map_mulEquiv _ _
+        (MulAut.conj g).toMonoidHom := centralizer_map_mulEquiv_toMonoidHom _ _
   have hCJ : Subgroup.centralizer ((S5.jOff h.le L (2 ^ k) (g • baseA (puAmalgam h.le))
       (g • baseB _) : Subgroup _) : Set (puAmalgam h.le).Universal) =
       (Subgroup.centralizer (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) :
         Set (puAmalgam h.le).Universal)).map (MulAut.conj g).toMonoidHom := by
     rw [jOff_smul h.le hLn]
-    exact PU.centralizer_map_mulEquiv _ _
+    exact centralizer_map_mulEquiv_toMonoidHom _ _
   rw [hCJ, uSub_smul h.le hLn, hC, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
     ← Subgroup.map_commutator, map_conj_le_map_conj_iff]
   exact commutator_le_centralizer_jOff_two_baseA h hmin hb hd h54 hA hZ hZQ hquad hAZ

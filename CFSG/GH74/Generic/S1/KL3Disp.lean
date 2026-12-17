@@ -23,25 +23,25 @@ theorem kl3Classify_of_families
   · rcases hrest with ⟨hp2, hL⟩ | ⟨hp2, h8, hL⟩ | ⟨hp2, h8, hL⟩ | ⟨h4, hL⟩ | ⟨h4, hL⟩ | hRee |
       ⟨-, hsmall⟩
     · rcases hL with hL | hL | hL | hL | hL | hL
-      · exact (hF.l2 S hS p f hp hp2 hf (statedClassicalModel_of_lieModel (by norm_num) hL) F Pb
+      · exact (hF.l2 S hS p f hp hp2 hf (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL) F Pb
           yb hcfg).elim
-      · exact Or.inl (hF.l3 S hS p f hp hp2 hf (statedClassicalModel_of_lieModel (by norm_num) hL)
+      · exact Or.inl (hF.l3 S hS p f hp hp2 hf (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)
           F Pb yb hcfg)
-      · exact (hF.u3 S hS p f hp hp2 hf (statedClassicalModel_of_lieModel (by norm_num) hL) F Pb
+      · exact (hF.u3 S hS p f hp hp2 hf (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL) F Pb
           yb hcfg).elim
-      · exact (hF.sp4 S hS p f hp hp2 hf (statedClassicalModel_of_lieModel (by norm_num) hL) F Pb
+      · exact (hF.sp4 S hS p f hp hp2 hf (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL) F Pb
           yb hcfg).elim
       · obtain ⟨rfl, rfl⟩ := hF.g2 S hS p f hp hp2 hf hL F Pb yb hcfg
         exact Or.inr (Or.inr hL)
       · exact (hF.d4 S hS p f hp hp2 hf hL F Pb yb hcfg).elim
     · obtain ⟨rfl, rfl⟩ := hF.l4 S hS p f hp hp2 hf h8
-        (statedClassicalModel_of_lieModel (by norm_num) hL) F Pb yb hcfg
+        (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL) F Pb yb hcfg
       exact Or.inr (Or.inl hL)
-    · exact (hF.u4 S hS p f hp hp2 hf h8 (statedClassicalModel_of_lieModel (by norm_num) hL) F Pb
+    · exact (hF.u4 S hS p f hp hp2 hf h8 (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL) F Pb
         yb hcfg).elim
-    · exact (hF.l5 S hS p f hp hf h4 (statedClassicalModel_of_lieModel (by norm_num) hL) F Pb yb
+    · exact (hF.l5 S hS p f hp hf h4 (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL) F Pb yb
         hcfg).elim
-    · exact (hF.u5 S hS p f hp hf h4 (statedClassicalModel_of_lieModel (by norm_num) hL) F Pb yb
+    · exact (hF.u5 S hS p f hp hf h4 (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL) F Pb yb
         hcfg).elim
     · exact (kl3_false_ree hRee hdvd).elim
     · exact (kl3_false_small hsmall hdvd).elim

@@ -4,7 +4,8 @@ public import CFSG.Milestones.ASVolI.F48.Rest.G23ModelBase
 
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2Three
 public import CFSG.Quasithin.H13.ModelsG2
-public import Certificates.Certificate7760
+import Certificates.Kernel.G23F48.Restate
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -20,7 +21,7 @@ section Iso
 theorem burnsideF48t_g23_ptsBasic : ∀ i < 728, ((burnsideF48t_g23Pts ())[i]!).size = 14 ∧
       (((burnsideF48t_g23Pts ())[i]!).all fun x => decide (x < 3)) = true ∧
       ((burnsideF48t_g23Pts ())[i]!).find? (· != 0) = some 1 :=
-  Certificates.certificate7760.1
+  KC.G23F48.facts7760.1
 
 theorem burnsideF48t_g23_pt_lt {i : ℕ} (hi : i < 728) {j : ℕ} (hj : j < 14) :
     ((burnsideF48t_g23Pts ())[i]!)[j]! < 3 := by
@@ -40,7 +41,7 @@ theorem burnsideF48t_g23_pt_eq_of_vec {i l : ℕ} (hi : i < 728) (hl : l < 728)
   rw [hsi] at hj1
   have e := congrFun h ⟨j, hj1⟩
   simp only [burnsideF48t_g23vec, burnsideF48t_dv] at e
-  have := burnsideF48t_cast_three_inj (burnsideF48t_g23_pt_lt hi hj1)
+  have := rc_cast_inj (burnsideF48t_g23_pt_lt hi hj1)
     (burnsideF48t_g23_pt_lt hl hj1) e
   rwa [getElem!_pos _ j (by rw [hsi]; exact hj1), getElem!_pos _ j hj2] at this
 
@@ -58,7 +59,7 @@ theorem burnsideF48t_g23_pt_eq_of_vec_two {i l : ℕ} (hi : i < 728) (hl : l < 7
       2 * (((burnsideF48t_g23Pts ())[l]!)[j]! : ZMod 3) := by
     rw [ZMod.natCast_mod, Nat.cast_mul, Nat.cast_ofNat]
   rw [← h2] at e
-  have := burnsideF48t_cast_three_inj (burnsideF48t_g23_pt_lt hi hj1) (Nat.mod_lt _ (by norm_num)) e
+  have := rc_cast_inj (burnsideF48t_g23_pt_lt hi hj1) (Nat.mod_lt _ (by norm_num)) e
   rw [getElem!_pos _ j (by rw [hsi]; exact hj1)] at this
   rw [this, Array.getElem_map, getElem!_pos _ j (by rw [hsl]; exact hj1)]
 
@@ -66,10 +67,10 @@ theorem burnsideF48t_g23_Pt_injective : Function.Injective burnsideF48t_g23Pt :=
   intro k l h
   have hmem : burnsideF48t_g23vec k ∈ burnsideF48t_g23Pt l := h ▸ Set.mem_insert _ _
   rcases Set.mem_insert_iff.1 hmem with ha | ha
-  · exact Fin.ext (Certificates.certificate7760.2.1 k k.2 l l.2
+  · exact Fin.ext (KC.G23F48.facts7760.2.1 k k.2 l l.2
       (burnsideF48t_g23_pt_eq_of_vec k.2 l.2 ha))
   · exact absurd (burnsideF48t_g23_pt_eq_of_vec_two k.2 l.2 (Set.mem_singleton_iff.1 ha))
-      (Certificates.certificate7760.2.2.1 k k.2 l l.2)
+      (KC.G23F48.facts7760.2.2.1 k k.2 l l.2)
 
 open scoped Pointwise in
 theorem burnsideF48t_g23_R_preserves :

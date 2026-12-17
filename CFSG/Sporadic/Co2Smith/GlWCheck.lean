@@ -1,9 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlNJDefs
-public import Certificates.Certificate21166
-public import Certificates.Certificate21167
 public import CFSG.Sporadic.Co2Smith.GlC0Mark
+import Certificates.Kernel.Co2Smith.W
+import Certificates.Kernel.CosetW.Co2Assembly
 
 public section
 
@@ -14,24 +14,21 @@ open Subgroup CFSG.Sporadic.Co2Cert CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.
 
 attribute [local irreducible] Matrix.instHMulOfFintypeOfMulOfAddCommMonoid
 
-theorem glW_check : Native.glWOK = true :=
-  Certificates.certificate21166
-
 theorem glW_e1 :
     subsetCheckC (restrictWords (subsetOf 7 [0, 1, 2, 3, 4, 5]) Native.glWRels) [] 100000 1440 =
       true :=
-  Certificates.certificate21167.1
+  CertificateChecks.CosetW.proof21167.1
 
 theorem glW_e2 :
     subsetCheckC Native.glWRels [0, 1, 2, 3, 4, 5] 100000 36 = true :=
-  Certificates.certificate21167.2
+  CertificateChecks.CosetW.proof21167.2
 
 theorem glW_parts :
     Native.glWJcOK = true ∧ Native.glWTabsOK = true ∧ Native.glWE1OK = true ∧
       Native.glWhOK = true ∧ Native.glWbOK = true ∧ Native.glWFilterOK = true ∧
       Native.glWr0OK = true ∧ Native.glWInjOK = true ∧ Native.glWRelOK = true ∧
       Native.glWD0OK = true := by
-  have h := glW_check
+  have h := CertificateChecks.KernelCo2Smith.w_ok
   simp only [Native.glWOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩

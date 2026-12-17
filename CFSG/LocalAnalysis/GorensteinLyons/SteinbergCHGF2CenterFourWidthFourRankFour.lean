@@ -93,7 +93,7 @@ theorem exists_conjugate_le_of_sylow [Finite G] {M : Subgroup G}
   obtain ⟨P', hP'⟩ := hP.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G (hS2.toSylow hSidx) P'
   refine ⟨g, fun x hx => ?_⟩
-  rw [mem_conjugate_iff_conj_mem] at hx
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
   have h1 := hP' hx
   rw [← hg, Sylow.coe_subgroup_smul, mem_pointwise_smul_iff_inv_smul_mem,
     IsPGroup.toSylow_coe] at h1
@@ -121,7 +121,7 @@ theorem two_subgroup_generated_of_sylow [Finite G] {M : Subgroup G}
     constructor
     · rintro ⟨y, rfl⟩
       have hy := y.2
-      rw [mem_subgroupOf, mem_conjugate_iff_conj_mem] at hy
+      rw [mem_subgroupOf, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
       exact hy
     · intro hx
       have h1 : g⁻¹ * x * g ∈ CFSG.conjugate P g := inv_mul_mul_mem_conjugate hx

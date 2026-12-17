@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLiePS
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCArith
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevSp
 import CFSG.LieType.Steinberg.CentralExt.SymplecticPerfect
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem outerFixedRankCrossAt_PSp : OuterFixedRankCrossAt .PSp := by
     rw [hFcard, hcard, ← pow_mul, Nat.div_mul_cancel hpf]
   have hpF : ¬ p ∣ Nat.card F := by
     rw [hFcard]
-    exact OFRC.not_dvd_pow_of_ne hp hℓp hℓ
+    exact not_dvd_pow hp hℓp hℓ
   have hK : CFSG.Open.pRank p (⊤ : Subgroup K) =
       CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedSp n F))) :=
     CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e

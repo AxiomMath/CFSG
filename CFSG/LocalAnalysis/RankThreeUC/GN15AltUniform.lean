@@ -135,7 +135,7 @@ theorem le_centralizer_or_normalizer (hX : GNSetting X T) (hL : IsComponentOf L 
         (S.three_element_transfer hX hL (by omega) hc₀ hab₀ hs₀J hgℓ₀
           (H := gnImg T (Subgroup.normalizer (T₂ : Set X)))
           (fun m hm c hc => conj_mem_gnImg_normalizer
-            (normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2ch hm) hc) h)
+            (CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2ch hm) hc) h)
   · exact (hblock H Kb hH hblk hA3 hnC (himg ▸ Subgroup.zpowers_le.2 ℓ₀.2)).elim
 
 end GNAltModData

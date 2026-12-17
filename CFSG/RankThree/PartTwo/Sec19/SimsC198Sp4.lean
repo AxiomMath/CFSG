@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec19.Item19Res2ProofSplitSp4
 import CFSG.RankThree.PartTwo.KFacts.K71Sp4
 public import CFSG.RankThree.PartOne.LIT.RankProjective
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,7 +27,7 @@ theorem isMulCommutative_of_isPGroup_three_sl2 {K : Type} [Field K] [Finite K] [
   by_cases h7 : 7 ≤ Nat.card K
   · let π := QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))
     have hπ : Function.Injective π := by
-      rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', Item19Res2Proof.center_sl2_eq_bot]
+      rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', center_SL2_eq_bot']
     set E' : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) := E.map π
     have hpg : IsPGroup 3 ↥E' := hE.map π
     obtain ⟨R, hR⟩ := hpg.exists_le_sylow
@@ -87,7 +89,7 @@ theorem isMulCommutative_of_isPGroup_three_sp4 {K : Type} [Field K] [Finite K] [
     {P : Subgroup (StatedSp 2 K)} (hP : IsPGroup 3 P) : IsMulCommutative P := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨S, hS⟩ := Item19Res2Proof.exists_sylow_le_range_slPair (K := K)
-  obtain ⟨c, hc⟩ := Item19Res2Proof.exists_conj_map_le_sylow' S hP
+  obtain ⟨c, hc⟩ := exists_map_conj_le_sylow S hP
   set φ := Item19Res2Proof.slPair K
   set Q := P.map (MulAut.conj c).toMonoidHom
   have hQrange : Q ≤ φ.range := hc.trans hS

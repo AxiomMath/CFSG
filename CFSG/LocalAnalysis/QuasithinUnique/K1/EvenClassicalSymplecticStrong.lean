@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFourModel
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -13,15 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFour
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFour
 
 variable {K : Type} [Field K]
-
-theorem tauS_injective {b c d b' c' d' : K} (h : tauS b c d = tauS b' c' d') :
-    b = b' ∧ c = c' ∧ d = d' := by
-  have h1 := tau_injective (sym2_transpose b c d) (sym2_transpose b' c' d') h
-  have e00 := congrFun₂ h1 0 0
-  have e01 := congrFun₂ h1 0 1
-  have e11 := congrFun₂ h1 1 1
-  simp [sym2] at e00 e01 e11
-  exact ⟨e00, e01, e11⟩
 
 section CharTwo
 
@@ -55,20 +48,6 @@ theorem StronglyClosedWitness.conj_mem_of_mem_unipotent {A : Subgroup (StatedSp 
     (ha : a ∈ A) (hg : g * a * g⁻¹ ∈ unipotent 2 K) : g * a * g⁻¹ ∈ A := by
   have h := hW.closed a ha g⁻¹ (by rwa [inv_inv])
   rwa [inv_inv] at h
-
-private theorem exists_ne_zero_one [Finite K] (hK : 4 ≤ Nat.card K) : ∃ s : K, s ≠ 0 ∧ s ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have := Fintype.ofFinite K
-  classical
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [hcon x hx]
-  have h2 : Fintype.card K ≤ 2 :=
-    (Finset.card_le_card hsub).trans Finset.card_le_two
-  rw [Nat.card_eq_fintype_card] at hK
-  omega
 
 section Witness
 
@@ -149,7 +128,7 @@ theorem false_of_tauS_first {b : K} (hb : b ≠ 0) (h : tauS b 0 0 ∈ A) : Fals
 
 theorem exists_tauS_first_of_ne (hK : 4 ≤ Nat.card K) {b c : K} (hb : b ≠ 0) (hc : c ≠ 0)
     (h : tauS b c 0 ∈ A) : ∃ b' : K, b' ≠ 0 ∧ tauS b' 0 0 ∈ A := by
-  obtain ⟨s₁, hs0, hs1⟩ := exists_ne_zero_one hK
+  obtain ⟨s₁, hs0, hs1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
   have hconj := tauS_mem_torus hW ![Units.mk0 s₁ hs0, (Units.mk0 s₁ hs0)⁻¹] h
   have e1 : s₁ * s₁⁻¹ * c = c := by field_simp
   have hconj' : tauS (s₁ ^ 2 * b) c 0 ∈ A := by

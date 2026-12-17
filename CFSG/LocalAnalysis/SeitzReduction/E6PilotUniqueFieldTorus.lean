@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueFieldFix
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,7 +29,7 @@ theorem monomialHom_mul (M N : Matrix (Fin r) (Fin r) ℤ) (t : Fin r → G) :
     _ = ∏ k, ∏ j, t k ^ (M i j * N j k) := Finset.prod_comm
     _ = ∏ k, t k ^ ∑ j, M i j * N j k := by
         refine Finset.prod_congr rfl fun k _ => ?_
-        rw [zpow_finsetSum]
+        rw [zpow_finset_sum]
 
 theorem monomialHom_one (t : Fin r → G) : monomialHom (1 : Matrix (Fin r) (Fin r) ℤ) t = t := by
   funext i
@@ -233,15 +236,15 @@ theorem fixSubgroup_entrywiseAdjointAut_eq_E6 [Finite K] (σ : K ≃+* K)
 theorem card_fixSubgroup_entrywiseAdjointAut_E6 {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ (2 * f)) (σ : K ≃+* K) (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) :
     Nat.card (fixSubgroup (entrywiseAdjointAut .E6 σ)) = ordE6 (2 ^ f) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   obtain ⟨-, hk⟩ := field_involution_facts_E6 hf hK σ hσ2 hσ1
-  have := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have := finite_of_card_eq_two_pow hk
   have hσσ : ∀ c, σ (σ c) = c := fun c => by
     have h := congrArg (fun φ : K ≃+* K => φ c) hσ2
     simpa [sq] using h
   have hJC : fixedFieldImage .E6 σ ≤ adjointGroup .E6 K :=
     (fixedFieldImage_le (τ := .E6) (σ := σ)).trans inf_le_left
-  rw [fixSubgroup_entrywiseAdjointAut_eq_E6 σ hσσ, card_subgroupOf_of_le hJC,
+  rw [fixSubgroup_entrywiseAdjointAut_eq_E6 σ hσσ, natCard_subgroupOf_eq_natCard_of_le hJC,
     ← Nat.card_congr (fixedFieldImageEquiv σ).toEquiv,
     CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E6, hk]
 

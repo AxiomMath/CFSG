@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem424N
 public import CFSG.Quasithin.Vol2.Ch4Sec4W443
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -20,14 +23,14 @@ theorem conjClosure_le_M (s : Setting443 G T M L B Tp VB) : conjClosure L T ≤ 
     exact (Subgroup.mem_normalizer_iff.mp (hTN ht) l).mp (s.hyp.L_le hl)
 
 theorem VB_le_T (s : Setting443 G T M L B Tp VB) : VB ≤ T := fun _ hv =>
-  pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le s.hyp.sylow le_sup_right)
+  F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo s.hyp.sylow le_sup_right)
     (mem_quasithinOmegaOneCenter_iff.mp (s.hyp.VB_le hv)).1
 
 theorem pCoreOf_le_R (s : Setting443 G T M L B Tp VB) :
     pCoreOf 2 M ≤ pCoreOf 2 (conjClosure L T ⊔ T) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOT : pCoreOf 2 M ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le s.hyp.sylow s.hyp.T_le)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo s.hyp.sylow s.hyp.T_le)
   refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hOT.trans le_sup_right) ?_
     (pCoreOf_isPGroup 2 M)
   exact (sup_le (conjClosure_le_M s) s.hyp.T_le).trans (le_normalizer_pCoreOf 2 M)
@@ -58,7 +61,7 @@ theorem commutator_VB_oddCoreIn (s : Setting443 G T M L B Tp VB)
     ⁅VB, oddCoreIn (Subgroup.normalizer (B : Set G))⁆ = ⊥ := by
   set O := oddCoreIn (Subgroup.normalizer (B : Set G)) with hO
   have hON : Subgroup.normalizer (B : Set G) ≤ Subgroup.normalizer (O : Set G) :=
-    le_normalizer_oddCoreIn _
+    E3.le_normalizer_oddCoreIn _
   have h1 : ⁅VB, O⁆ ≤ O :=
     commutator_le_right_of_le_normalizer ((VB_le_normalizer s).trans hON)
   have h2 : ⁅VB, O⁆ ≤ pCoreOf 2 M :=
@@ -66,7 +69,7 @@ theorem commutator_VB_oddCoreIn (s : Setting443 G T M L B Tp VB)
       (commutator_le_left_of_le_normalizer
         ((h448.trans inf_le_left).trans (le_normalizer_pCoreOf 2 M)))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h3 := inf_eq_bot_of_isPGroup_two_of_odd (pCoreOf_isPGroup 2 M) (odd_card_oddCoreIn
+  have h3 := inf_eq_bot_of_two (pCoreOf_isPGroup 2 M) (odd_card_oddCoreIn
     (Subgroup.normalizer (B : Set G)))
   exact le_bot_iff.mp (h3 ▸ le_inf h2 h1)
 

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourCore
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphPiecesLift
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -95,15 +97,6 @@ theorem exists_surjective_neighbourCore_of_bLift {X D : Subgroup G} {t : G} (ht 
   exact ⟨hcore, q, hqs, hqker, hkodd, hqapp⟩
 
 end Generic
-
-theorem commutator_eq_self_of_isQuasisimple' {Y : Type*} [Group Y] {D : Subgroup Y}
-    (h : CFSG.Open.IsQuasisimple D) : ⁅D, D⁆ = D := by
-  have h1 : commutator D = ⊤ := h.1
-  have hD : (⊤ : Subgroup D).map D.subtype = D := by
-    rw [← MonoidHom.range_eq_map, range_subtype]
-  calc ⁅D, D⁆ = ⁅(⊤ : Subgroup D).map D.subtype, (⊤ : Subgroup D).map D.subtype⁆ := by rw [hD]
-    _ = (commutator D).map D.subtype := by rw [commutator_def, map_commutator]
-    _ = D := by rw [h1, hD]
 
 section Fused
 
@@ -315,7 +308,7 @@ theorem exists_surjective_neighbourCore_2E6_Y_of_le_centralizer (hset : SeitzSet
     apply ne_bot_of_isQuasisimple hcomp.2.2
     have h1 := commutator_mono hDK (le_refl ((D.subgroupOf (centralizer (X : Set G))).map
       (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))))
-    rw [commutator_eq_self_of_isQuasisimple' hcomp.2.2, h] at h1
+    rw [AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2, h] at h1
     exact le_bot_iff.1 h1
   obtain ⟨hB, -⟩ := LinearPilot.hasBLift_of_isComponent_of_le_centralizer hDO hKc hKc hcommK hcommK
   have hDt : D ≤ centralizer ({t} : Set G) := fun d hd => by

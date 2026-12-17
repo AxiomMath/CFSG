@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Grp
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -345,7 +346,7 @@ theorem u_comm_b0 (h : Rel4 a b a' b' t w M) :
 
 theorem u_comm_t (h : Rel4 a b a' b' t w M) : (a ^ M * a' ^ M) * t = t * (a ^ M * a' ^ M) := by
   rw [h.u_eq_dl2_pow]
-  exact ((Commute.pow_right (show Commute t (a * a') from commute_of_conj h.t_dl2) M).eq).symm
+  exact ((Commute.pow_right (show Commute t (a * a') from comm_of_conj' h.t_dl2) M).eq).symm
 
 theorem u_comm_w (h : Rel4 a b a' b' t w M) : (a ^ M * a' ^ M) * w = w * (a ^ M * a' ^ M) := by
   rw [h.u_eq_dl2_pow]

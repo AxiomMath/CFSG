@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.KGC31PPow
 public import Certificates.Data.Kernel.KGC31PGrid
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem gbad_grid {x y t : G} {p a b : Nat} (hp : p.Prime) (hxy : Commute x y) (
     have hg : (x ^ (a * b' % p) * y) ^ p = 1 := by
       rw [(hxy.pow_left _).mul_pow, ← pow_mul, mul_comm _ p, pow_mul, hx, one_pow, hy, one_mul]
     have e : (x ^ (a * b' % p) * y) ^ b = x ^ a * y ^ b := by
-      rw [(hxy.pow_left _).mul_pow, ← pow_mul, pow_mod_eq hx, hcb]
+      rw [(hxy.pow_left _).mul_pow, ← pow_mul, y10xF_pow_mod hx, hcb]
     rw [← e, gbad_pow hg h1p hco]
     exact h2 _ hc
 

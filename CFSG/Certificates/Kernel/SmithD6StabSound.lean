@@ -9,15 +9,12 @@ namespace CFSG.KD.SmithD6Stab
 
 open CFSG.KC.Loop CFSG.KC.KeyTree
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem cntGo_eq : ∀ (l : List Nat) (a : Nat),
     cntGo l a = a + (l.map fun k => 2 ^ (19 * clsK k)).sum
   | [], a => rfl
   | k :: l, a => by
     change strictN (Nat.add a (Nat.pow 2 (Nat.mul 19 (clsK k)))) (cntGo l) = _
-    rw [strictN_eq, cntGo_eq l, List.map_cons, List.sum_cons]
+    rw [KS.Ord.strictN_eqO, cntGo_eq l, List.map_cons, List.sum_cons]
     simp only [Nat.add_eq, Nat.pow_eq, Nat.mul_eq]
     omega
 
@@ -25,7 +22,7 @@ theorem firstGo_sound (r : Nat → Nat) : ∀ l : List Nat,
     firstGo r l = true → ∀ k ∈ l, r (clsK k) ≤ k
   | [] => by simp
   | k :: l => fun h => by
-    obtain ⟨h1, h2⟩ := band_true (a := Nat.ble (r (clsK k)) k) (b := firstGo r l) h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t (a := Nat.ble (r (clsK k)) k) (b := firstGo r l) h
     have := firstGo_sound r l h2
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx

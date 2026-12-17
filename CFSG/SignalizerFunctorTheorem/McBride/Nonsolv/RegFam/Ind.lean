@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515g.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
 
 variable {G : Type*} [Group G]
 
-private theorem isDirectPair_symm {K L W : Subgroup G} (h : IsDirectPair K L W) :
-    IsDirectPair L K W :=
-  ⟨fun x hx y hy => (h.commute y hy x hx).symm, by rw [inf_comm]; exact h.inf_eq_bot,
-    by rw [sup_comm]; exact h.sup_eq⟩
-
 theorem le_normalizer_of_isDirectPair {K L W : Subgroup G} (h : IsDirectPair K L W) :
     W ≤ Subgroup.normalizer (K : Set G) := by
   rw [← h.sup_eq]
@@ -22,15 +19,6 @@ theorem le_normalizer_of_isDirectPair {K L W : Subgroup G} (h : IsDirectPair K L
   apply Subgroup.centralizer_le_normalizer (K : Set G)
   rw [Subgroup.mem_centralizer_iff]
   exact fun x hx => (h.commute x hx y hy).eq
-
-private theorem ne_bot_of_not_isMulCommutative' {J : Subgroup G} (hnc : ¬ IsMulCommutative J) :
-    J ≠ ⊥ := by
-  rintro rfl
-  exact hnc inferInstance
-
-theorem isSubnormal_subgroupOf_of_normalizer {X Y : Subgroup G} (hXY : X ≤ Y)
-    (hY : Y ≤ Subgroup.normalizer (X : Set G)) : (X.subgroupOf Y).IsSubnormal :=
-  ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mpr hY).isSubnormal
 
 theorem sol_eq_bot_of_le_normalizer [Finite G] {X Y : Subgroup G} (hXY : X ≤ Y)
     (hY : Y ≤ Subgroup.normalizer (X : Set G)) (hsol : sol Y = ⊥) : sol X = ⊥ :=
@@ -77,7 +65,7 @@ theorem isDirectPair_inf_of_le {L L' K H : Subgroup G} (h : IsDirectPair L L' H)
     h.inf_eq_bot ▸ Subgroup.mem_inf.mpr ⟨hx.1, (Subgroup.mem_inf.mp hx.2).2⟩
   sup_eq := by
     refine le_antisymm (sup_le hLK inf_le_left) fun k hk => ?_
-    obtain ⟨l, hl, l', hl', rfl⟩ := (mem_sup_iff_of_commute h.commute).mp (h.sup_eq ▸ hKH hk)
+    obtain ⟨l, hl, l', hl', rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute h.commute).mp (h.sup_eq ▸ hKH hk)
     refine Subgroup.mul_mem_sup hl (Subgroup.mem_inf.mpr ⟨?_, hl'⟩)
     have := mul_mem (inv_mem (hLK hl)) hk
     simpa using this
@@ -102,9 +90,9 @@ theorem IsDirectProduct.ind_eq [Finite G] {Ω : Set (Subgroup G)} {H : Subgroup 
     have hsolK : sol K = ⊥ := sol_eq_bot_of_le_normalizer hKH hKn hsol
     obtain ⟨J, hJK⟩ := exists_mem_lcal_of_sol_eq_bot hK1 hsolK
     have hJH : J ∈ lcal H :=
-      T515g.mem_lcal_of_isSubnormal hJK hKH (isSubnormal_subgroupOf_of_normalizer hKH hKn)
+      T515ab.mem_lcal_of_isSubnormal hJK hKH (isSubnormal_subgroupOf_of_le_normalizer hKH hKn)
     obtain ⟨L, hL, hJL⟩ := exists_le_of_mem_lcal_of_isDirectProduct hΩ hJH
-    have hJLc : J ∈ lcal L := L511.mem_lcal_of_le hJH hJL (hΩ.le hL)
+    have hJLc : J ∈ lcal L := T515ab.mem_lcal_mono hJH hJL (hΩ.le hL)
     have hLH : L ≤ H := hΩ.le hL
     have hLn : H ≤ Subgroup.normalizer (L : Set G) := hΩ.le_normalizer hL
     have hLK' : L ⊓ K' = ⊥ := by
@@ -116,14 +104,14 @@ theorem IsDirectProduct.ind_eq [Finite G] {Ω : Set (Subgroup G)} {H : Subgroup 
         sol_eq_bot_of_le_normalizer inf_le_left hLN (hsolL L hL)
       obtain ⟨J', hJ'⟩ := exists_mem_lcal_of_sol_eq_bot hne' hsolN
       have hJ'L : J' ∈ lcal L :=
-        T515g.mem_lcal_of_isSubnormal hJ' inf_le_left
-          (isSubnormal_subgroupOf_of_normalizer inf_le_left hLN)
+        T515ab.mem_lcal_of_isSubnormal hJ' inf_le_left
+          (isSubnormal_subgroupOf_of_le_normalizer inf_le_left hLN)
       have hJJ' := huniq L hL J hJLc J' hJ'L
       have hJK' : J ≤ K' := hJJ' ▸ (lcal_le hJ').trans inf_le_right
       obtain ⟨-, -, -, hnc⟩ := mem_lcal_iff.mp hJK
       have : J ≤ K ⊓ K' := le_inf (lcal_le hJK) hJK'
       rw [hKK'.inf_eq_bot] at this
-      exact ne_bot_of_not_isMulCommutative' hnc (le_bot_iff.mp this)
+      exact ne_bot_of_not_isMulCommutative hnc (le_bot_iff.mp this)
     have hLc : ∀ l ∈ L, ∀ x ∈ K', l * x = x * l := by
       intro l hl x hx
       have h1 : l * x * l⁻¹ * x⁻¹ ∈ L ⊓ K' := by
@@ -183,13 +171,13 @@ theorem IsDirectProduct.ind_eq [Finite G] {Ω : Set (Subgroup G)} {H : Subgroup 
     obtain ⟨JX, hJX⟩ := exists_mem_lcal_of_sol_eq_bot hX1 hsolX
     obtain ⟨JY, hJY⟩ := exists_mem_lcal_of_sol_eq_bot hY1 hsolY
     have hJXK : JX ∈ lcal K :=
-      T515g.mem_lcal_of_isSubnormal hJX hXKle (isSubnormal_subgroupOf_of_normalizer hXKle hXn)
+      T515ab.mem_lcal_of_isSubnormal hJX hXKle (isSubnormal_subgroupOf_of_le_normalizer hXKle hXn)
     have hJYK : JY ∈ lcal K :=
-      T515g.mem_lcal_of_isSubnormal hJY hYKle (isSubnormal_subgroupOf_of_normalizer hYKle hYn)
+      T515ab.mem_lcal_of_isSubnormal hJY hYKle (isSubnormal_subgroupOf_of_le_normalizer hYKle hYn)
     have hJ := huniq K hKΩ JX hJXK JY hJYK
     have hle : JX ≤ X ⊓ Y := le_inf (lcal_le hJX) (hJ ▸ lcal_le hJY)
     rw [hXY.inf_eq_bot] at hle
     obtain ⟨-, -, -, hnc⟩ := mem_lcal_iff.mp hJX
-    exact ne_bot_of_not_isMulCommutative' hnc (le_bot_iff.mp hle)
+    exact ne_bot_of_not_isMulCommutative hnc (le_bot_iff.mp hle)
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv

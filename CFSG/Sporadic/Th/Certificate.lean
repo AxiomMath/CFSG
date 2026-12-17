@@ -35,3 +35,26 @@ theorem exists_cent5_kernel :
   Certificates.certificate1021.cent5
 
 end CFSG.Sporadic.Th
+
+end
+
+namespace CFSG.Sporadic.Bridge.Th
+open CFSG.Sporadic.Th
+
+public theorem _root_.CFSG.Sporadic.Th.Max3.natCard_J :
+    Nat.card J = 90745943887872000 := CFSG.Sporadic.Th.Kernel.card_J_eq th_kernel_facts
+
+end CFSG.Sporadic.Bridge.Th
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThLocal
+
+public theorem factorization_J :
+    (Nat.card CFSG.Sporadic.Th.J).factorization 3 = 10 := by
+  rw [CFSG.Sporadic.Th.Max3.natCard_J,
+    show (90745943887872000 : ℕ) = 3 ^ 10 * 1536790528000 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization_self Nat.prime_three,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+  rfl
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThLocal

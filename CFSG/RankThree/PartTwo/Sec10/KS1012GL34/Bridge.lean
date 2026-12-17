@@ -162,3 +162,27 @@ theorem stab_iff (k : Fin 6) (A : M3) : stabilizes k (toMat A) ↔ stabLn k.val 
 end CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Bridge
 
 end
+
+namespace CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Elem
+open CFSG.Fischer
+open CFSG.RankThree.PartTwo.Sec10.KS1012GL34
+open CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Light
+open CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Bridge
+
+public theorem det_Wm1 : (Wm 1).det = 1 := by
+  rw [← toMat_WmL, det_toMat]
+  decide
+
+end CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Elem
+
+namespace CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Elem
+open CFSG.Fischer
+open CFSG.RankThree.PartTwo.Sec10.KS1012GL34
+open CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Light
+open CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Bridge
+
+public theorem det_Xd : (Xd).det = 1 := by
+  rw [← toMat_XdL, det_toMat]
+  decide
+
+end CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Elem

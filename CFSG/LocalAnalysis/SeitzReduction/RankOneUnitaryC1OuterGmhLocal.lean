@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmhCore
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsF
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1PushUpCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +30,7 @@ theorem gmh_szA₁_le_F : szA₁ (szT₁ L T) ≤ U₁ ⊓ centralizer ({t * w} 
   exact mem_inf.mpr ⟨hW.T₁_le_U₁ (szA₁_le _ ha), mem_centralizer_singleton_iff.mpr (hvA a ha).symm⟩
 
 theorem gmh_tw_not_mem_U₁ : t * w ∉ U₁ := fun h =>
-  hW.tw_not_mem (mem_sup_left (hW.level.muOne_mem_T₁_of_mem_T hW.step h hW.tw_mem))
+  hW.tw_not_mem (Subgroup.mem_sup_left (hW.level.muOne_mem_T₁_of_mem_T hW.step h hW.tw_mem))
 
 theorem gmh_mem_T₁_of_commute {u : G} (hu : u ∈ U₁) (hut : u * t = t * u) : u ∈ szT₁ L T := by
   have hS := hW.step
@@ -35,7 +39,7 @@ theorem gmh_mem_T₁_of_commute {u : G} (hu : u ∈ U₁) (hut : u * t = t * u) 
     mem_inf.mpr ⟨hL.U₁_le hu, mem_centralizer_singleton_iff.mpr hut⟩
   rw [hL.inf_centralizer] at hu'
   obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers hS.start.mem_centralizer_szT₁ hu'
-  rcases mem_zpowers_involution_eq_one_or_eq hS.start.sq_eq_one hz with h1 | h1
+  rcases mem_zpowers_of_sq hS.start.sq_eq_one hz with h1 | h1
   · rw [← hyz, h1, mul_one]
     exact hy
   · exfalso
@@ -77,7 +81,7 @@ theorem gmh_mem_of_mem_centralizer {x : G} (hx : x ∈ U ⊔ T)
   have hS2 := hS.card_sylow
   set F := U₁ ⊓ centralizer ({t * w} : Set G) with hF
   have hFA : F ≤ F ⊔ zpowers (t * w) := le_sup_left
-  have hvA : t * w ∈ F ⊔ zpowers (t * w) := mem_sup_right (mem_zpowers _)
+  have hvA : t * w ∈ F ⊔ zpowers (t * w) := Subgroup.mem_sup_right (mem_zpowers _)
   have hxF : ∀ a ∈ F, a * x = x * a := fun a ha => mem_centralizer_iff.mp hxC a (hFA ha)
   have hxv : (t * w) * x = x * (t * w) := mem_centralizer_iff.mp hxC _ hvA
   have hA₁F := hW.gmh_szA₁_le_F
@@ -121,7 +125,7 @@ theorem gmh_mem_of_mem_centralizer {x : G} (hx : x ∈ U ⊔ T)
       _ = (a * (t * w)) * w⁻¹ := by rw [← hav]
       _ = a * t := by group
   rw [hL.muOne_sup_eq hS] at hx
-  obtain ⟨τ, hτ, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup hL.T_le hx
+  obtain ⟨τ, hτ, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hL.T_le hx
   have hτA : ∀ a ∈ szA₁ (szT₁ L T), τ * a = a * τ := by
     intro a ha
     have h1 := hxF a (hA₁F ha)
@@ -136,7 +140,7 @@ theorem gmh_mem_of_mem_centralizer {x : G} (hx : x ∈ U ⊔ T)
   have hτ2 := h.pushUp_sq_mem_of_conj_szA₁ hS2 hτ hτA
   by_cases hτS : τ ∈ szT₁ L T ⊔ zpowers t
   · obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hτS
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with h1 | h1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with h1 | h1
     · have hτU : τ ∈ U₁ := by rw [← hyz, h1, mul_one]; exact hW.T₁_le_U₁ hy
       exact hFA (mem_inf.mpr ⟨mul_mem hτU hu, mem_centralizer_singleton_iff.mpr hxv.symm⟩)
     · rw [h1] at hyz
@@ -146,7 +150,7 @@ theorem gmh_mem_of_mem_centralizer {x : G} (hx : x ∈ U ⊔ T)
       (by rw [hW.tw_sq]; exact one_mem _) hτS hW.tw_not_mem
     obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hM
     have htt : t * t = 1 := by rw [← sq, h.sq_eq_one]
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with h1 | h1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with h1 | h1
     · have hτe : τ = y * (t * w) := by
         rw [h1, mul_one] at hyz
         calc τ = τ * (t * w)⁻¹ * (t * w) := by group
@@ -216,12 +220,12 @@ theorem gmh_mem_normalizer_A {g : G} (hgU : g ∈ normalizer (U₁ : Set G))
     calc g * a * g⁻¹ * (t * w) = g * (a * (t * w)) * g⁻¹ := by rw [mul_assoc (g * a), hgv']; group
       _ = (t * w) * (g * a * g⁻¹) := by rw [hav, ← mul_assoc, hgv]; group
   have hgvv : g * (t * w) * g⁻¹ = t * w := by rw [hgv, mul_inv_cancel_right]
-  apply gmh_mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   obtain ⟨a, ha, h1 | h1⟩ := hAmem x hx <;> rw [h1]
-  · exact mem_sup_left (hgF a ha)
+  · exact Subgroup.mem_sup_left (hgF a ha)
   · rw [show g * (a * (t * w)) * g⁻¹ = (g * a * g⁻¹) * (g * (t * w) * g⁻¹) by group, hgvv]
-    exact mul_mem (mem_sup_left (hgF a ha)) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (hgF a ha)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem gmh_isSylowOf_centralizer
     (he : IsSylowOf 2 (swapS₂ P U T ⊓ centralizer ({t * w} : Set G))
@@ -233,12 +237,12 @@ theorem gmh_isSylowOf_centralizer
         Set G)) := by
   set A := (U₁ ⊓ centralizer ({t * w} : Set G)) ⊔ zpowers (t * w) with hA
   set I := centralizer ({t * w} : Set G) with hI
-  have hvA : t * w ∈ A := mem_sup_right (mem_zpowers _)
+  have hvA : t * w ∈ A := Subgroup.mem_sup_right (mem_zpowers _)
   have hS₀N : swapS₂ P U T ⊓ I ≤ I ⊓ normalizer (A : Set G) := by
     intro g hg
     obtain ⟨hgS, hgI⟩ := mem_inf.mp hg
     refine mem_inf.mpr ⟨hgI, hW.gmh_mem_normalizer_A ?_ (mem_centralizer_singleton_iff.mp hgI)⟩
-    exact gmh_mem_normalizer_of_conj_mem fun u hu => hW.conj_U₁ hgS hu
+    exact mem_normalizer_of_forall fun u hu => hW.conj_U₁ hgS hu
   have hCA : centralizer (A : Set G) ≤ I ⊓ normalizer (A : Set G) := fun c hc =>
     mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hc _ hvA).symm,
       centralizer_le_normalizer _ hc⟩
@@ -278,14 +282,14 @@ theorem gmh_exists_comm_sq_ne {e : G} (heT : e ∈ normalizer (szT₁ L T : Set 
     rw [hA₁card]
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h.two_le
-  obtain ⟨a, ha, -, -, ha1, -, -⟩ := exists_two_ne_one h2
+  obtain ⟨a, ha, -, -, ha1, -, -⟩ := exists_two_ne_one_of_two_lt h2
   obtain ⟨y, hyW, hyy⟩ := hW'sq a ha
   have hyT₁ : y ∈ szT₁ L T := hW'T₁ hyW
   have hWVN : W' ≤ normalizer (V : Set G) := fun z hz => hL.muOne_T₁_le_normalizer hS (hW'T₁ hz)
   have hyF : y ∈ centralizer ((U₁ ⊓ centralizer ({t * w} : Set G) : Subgroup G) : Set G) := by
     rw [mem_centralizer_iff]
     intro x hx
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hWVN (hW.F_le hW'iff hx)
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := gmh_exists_mul_of_mem_sup hWVN (hW.F_le hW'iff hx)
     have c1 : a₁ * y = y * a₁ := hW'ab a₁ ha₁ y hyW
     have c2 : a₂ * y = y * a₂ := (hL.muOne_T₁_comm hS hyT₁ ha₂).symm
     calc a₁ * a₂ * y = a₁ * (y * a₂) := by rw [mul_assoc, c2]
@@ -297,15 +301,15 @@ theorem gmh_exists_comm_sq_ne {e : G} (heT : e ∈ normalizer (szT₁ L T : Set 
   have hA₁F := hW.gmh_szA₁_le_F
   have hyN : y ∈ normalizer (((U₁ ⊓ centralizer ({t * w} : Set G)) ⊔ zpowers (t * w) :
       Subgroup G) : Set G) := by
-    apply gmh_mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨b, hb, h1 | h1⟩ := hAmem x hx <;> rw [h1]
     · rw [← mem_centralizer_iff.mp hyF b hb, mul_inv_cancel_right]
-      exact mem_sup_left hb
+      exact Subgroup.mem_sup_left hb
     · rw [show y * (b * (t * w)) * y⁻¹ = (y * b * y⁻¹) * (y * (t * w) * y⁻¹) by group, hyv,
         ← mem_centralizer_iff.mp hyF b hb, mul_inv_cancel_right]
-      exact mul_mem (mem_sup_left hb) (mul_mem (mem_sup_left (hA₁F (by rw [hyy]; exact ha)))
-        (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left hb) (mul_mem (Subgroup.mem_sup_left (hA₁F (by rw [hyy]; exact ha)))
+        (Subgroup.mem_sup_right (mem_zpowers _)))
   have heA₁ : ∀ z ∈ szA₁ (szT₁ L T), e * z * e⁻¹ ∈ szA₁ (szT₁ L T) := fun z hz =>
     U3RootCoords.conj_mem_szA₁_of_mem_normalizer heT hz
   have heW : ∀ z ∈ W', e * z * e⁻¹ ∈ W' := by

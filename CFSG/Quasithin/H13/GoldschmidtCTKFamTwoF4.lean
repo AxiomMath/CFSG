@@ -4,27 +4,11 @@ public import CFSG.Quasithin.H13.GoldschmidtCTKFamTwoPar
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamTwoGlue
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4
 public import CFSG.LieType.BorelTits.Ree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin.H13.CTK
-
-theorem not_three_dvd_suzuki_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have h3 : Nat.Prime 3 := Nat.prime_three
-  intro h
-  rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-    · have := h3.dvd_of_dvd_pow h
-      omega
-    · omega
-  · have : (q ^ 2 + 1) % 3 = 2 := by
-      rw [Nat.add_mod, pow_two, Nat.mul_mod, hq]
-    omega
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X6 CFSG.LieType.Chevalley
   CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag CFSG.LieType.Ree.LargeReeInvolution CFSG.Blueprint

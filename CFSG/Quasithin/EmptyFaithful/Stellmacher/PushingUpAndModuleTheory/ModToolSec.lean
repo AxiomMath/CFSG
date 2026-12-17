@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModToolModel
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -27,12 +28,6 @@ theorem fixW_le_fixQ (B : Subgroup (Perm (Fin n))) (U : Subgroup M.W) :
   rw [hw b hb, mul_inv_cancel]
   exact U.one_mem
 
-theorem relIndex_ne_zero_of_finite {G : Type*} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 := fun h => by
-  have h1 : H.relIndex K ∣ Nat.card K := Subgroup.relIndex_dvd_card H K
-  rw [h, zero_dvd_iff] at h1
-  exact (Nat.card_pos (α := K)).ne' h1
-
 theorem le_fixQ {B : Subgroup (Perm (Fin n))} {U : Subgroup M.W} (hU : IsInvSub M B U) :
     U ≤ fixQ M B U := fun u hu b hb => U.mul_mem (hU b hb u hu) (U.inv_mem hu)
 
@@ -43,7 +38,7 @@ theorem ml0_fixQ_fixW {B : Subgroup (Perm (Fin n))}
 
 theorem bf4_relIndex (B : Subgroup (Perm (Fin n))) (U : Subgroup M.W) :
     U.relIndex (fixW M B) ≤ U.relIndex (fixQ M B U) := by
-  have h1 : U.relIndex (fixQ M B U) ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have h1 : U.relIndex (fixQ M B U) ≠ 0 := relIndex_ne_zero_of_finite' _ _
   exact Subgroup.relIndex_le_of_le_right (fixW_le_fixQ B U) h1
 
 theorem bf4_card {B : Subgroup (Perm (Fin n))} {U : Subgroup M.W} (hU : IsInvSub M B U) :
@@ -60,7 +55,7 @@ theorem bf4_card {B : Subgroup (Perm (Fin n))} {U : Subgroup M.W} (hU : IsInvSub
 
 theorem bf4_index {B : Subgroup (Perm (Fin n))} {U : Subgroup M.W} (hU : IsInvSub M B U) :
     (fixW M B).relIndex U * (fixQ M B U).index ≤ (fixW M B).index := by
-  have h1 : (fixW M B).relIndex (fixQ M B U) ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have h1 : (fixW M B).relIndex (fixQ M B U) ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have h2 : (fixW M B).relIndex U ≤ (fixW M B).relIndex (fixQ M B U) :=
     Subgroup.relIndex_le_of_le_right (le_fixQ hU) h1
   rw [← Subgroup.relIndex_mul_index (fixW_le_fixQ B U)]

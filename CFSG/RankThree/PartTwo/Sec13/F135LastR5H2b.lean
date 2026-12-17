@@ -4,29 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastR5Lift
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartTwo.Sec13.F135LastAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-theorem r5d_card_comap {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (F : Subgroup H) (hF : F ≤ f.range) :
-    Nat.card (F.comap f) = Nat.card f.ker * Nat.card F := by
-  have h1 := Subgroup.card_mul_index (F.comap f)
-  rw [Subgroup.index_comap] at h1
-  have h2 := Subgroup.card_ker_mul_card_range f
-  have h3 := Subgroup.relIndex_mul_card F f.range
-  rw [inf_eq_left.mpr hF] at h3
-  have hr : 0 < F.relIndex f.range := by
-    rcases Nat.eq_zero_or_pos (F.relIndex f.range) with h | h
-    · rw [h, mul_zero] at h1
-      exact absurd h1.symm (Nat.card_pos (α := G)).ne'
-    · exact h
-  apply Nat.eq_of_mul_eq_mul_right hr
-  rw [h1, ← h2, ← h3]
-  ring
 
 theorem r5d_inf_bot {M : Type} [Group M] [Finite M] {p : ℕ} (hp : p.Prime) (R : Subgroup M)
     [R.Normal] (hR : ¬ p ∣ Nat.card R) (E : Subgroup M) (hE : IsPGroup p E) :

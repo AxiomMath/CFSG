@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecOE1A
 public import CFSG.Quasithin.Background.Ordering
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,22 +17,6 @@ section Conj
 
 variable {X I : Subgroup G} {m : G}
 
-theorem map_conj_eq_self (hm : m ∈ normalizer (X : Set G)) :
-    X.map (MulAut.conj m).toMonoidHom = X :=
-  mem_normalizer_iff_map_conj_eq.mp hm
-
-theorem map_conj_centralizer (hm : m ∈ normalizer (X : Set G)) :
-    (centralizer (X : Set G)).map (MulAut.conj m).toMonoidHom = centralizer (X : Set G) :=
-  mem_normalizer_iff_map_conj_eq.mp (normalizer_le_normalizer_centralizer X hm)
-
-theorem le_normalizer_map_conj (hm : m ∈ normalizer (X : Set G))
-    (hXI : X ≤ normalizer (I : Set G)) :
-    X ≤ normalizer ((I.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) := by
-  calc X = X.map (MulAut.conj m).toMonoidHom := (map_conj_eq_self hm).symm
-    _ ≤ (normalizer (I : Set G)).map (MulAut.conj m).toMonoidHom := map_mono hXI
-    _ = normalizer ((I.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) :=
-      map_equiv_normalizer_eq I (MulAut.conj m)
-
 theorem commutator_map_conj (hm : m ∈ normalizer (X : Set G)) (hIX : ⁅I, X⁆ = I) :
     ⁅I.map (MulAut.conj m).toMonoidHom, X⁆ = I.map (MulAut.conj m).toMonoidHom := by
   calc ⁅I.map (MulAut.conj m).toMonoidHom, X⁆ =
@@ -42,7 +28,7 @@ theorem commutator_map_conj (hm : m ∈ normalizer (X : Set G)) (hIX : ⁅I, X�
 theorem map_conj_inf_centralizer (hm : m ∈ normalizer (X : Set G)) :
     I.map (MulAut.conj m).toMonoidHom ⊓ centralizer (X : Set G) =
       (I ⊓ centralizer (X : Set G)).map (MulAut.conj m).toMonoidHom := by
-  rw [map_inf_eq _ _ _ (MulAut.conj m).injective, map_conj_centralizer hm]
+  rw [map_inf_eq _ _ _ (MulAut.conj m).injective, LocalAnalysis.RankThreeUC.S15.gnYComponent_conj_of_mem_aux1 hm]
 
 theorem map_conj_inf_lt (hm : m ∈ normalizer (X : Set G))
     (hlt : I ⊓ centralizer (X : Set G) < I) :
@@ -117,7 +103,7 @@ theorem conjClosure_inf_centralizer_le [Finite G] {X I M : Subgroup G}
     intro m hm
     have hmX := hMX hm
     have hWB := map_conj_le_conjClosure (I := I) hm
-    have hXW := le_normalizer_map_conj hmX hXI
+    have hXW := ggQ2_trivialLine_conj_normalizer hmX hXI
     have hP : C ≤ U ⊔ I.map (MulAut.conj m).toMonoidHom ∧
         U ⊔ I.map (MulAut.conj m).toMonoidHom ≤ B ∧
         X ≤ normalizer ((U ⊔ I.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) ∧

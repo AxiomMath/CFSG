@@ -27,12 +27,6 @@ theorem heTwoRankProp
 theorem heThreeConjProp
     : HeThreeConjProp := he_gen
 
-theorem heFaithfulDimProp
-    :
-    ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V, v * v = 1) →
-      ∀ σ : NativeSporadic.Carrier .He →* MulAut V, Function.Injective σ → 2 ^ 21 ≤ Nat.card V :=
-  fun V _ _ hV σ hσ => he_dim V hV σ hσ
-
 theorem he_nontrivial : Nontrivial (NativeSporadic.Carrier .He) := by
   by_contra h
   rw [not_nontrivial_iff_subsingleton] at h
@@ -45,7 +39,7 @@ theorem he_nontrivial : Nontrivial (NativeSporadic.Carrier .He) := by
 theorem heExclusionProp_of
     (hb : HeTwoRankProp) (hc : HeThreeConjProp)
     : HeExclusionProp := by
-  have hd := heFaithfulDimProp
+  have hd := he_dim
   intro W _ _ hW L E hperf hirr hE hEne hEel hoff ⟨e⟩
   have : Nontrivial (NativeSporadic.Carrier .He) := he_nontrivial
   have h := weight_lt_of_three_conj hW hperf hirr hE hEne hEel e (r := 6) (k := 3) (ρ := 21)

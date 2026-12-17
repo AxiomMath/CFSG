@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4FixedLine
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
 public import CFSG.LieType.Steinberg.TwistedD4.Defs
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -72,28 +73,6 @@ theorem graphFixedRootMonomial_eq_canonicalRep_mul_torus (t : TwistTag) {K : Typ
   have ht : ((m⁻¹ * n : graphFixedRootMonomial t K σ) : ModGL t.tag K) ∈ torusGroup t.tag K :=
     (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hker).1).1
   exact ⟨_, ht, congrArg Subtype.val (mul_inv_cancel_left m n).symm⟩
-
-theorem units_pow_three_eq_one_cases {K : Type} [Field K] {ω x : Kˣ} (hω3 : ω ^ 3 = 1)
-    (hω1 : ω ≠ 1) (hx : x ^ 3 = 1) : x = 1 ∨ x = ω ∨ x = ω ^ 2 := by
-  have hW3 : (ω : K) ^ 3 = 1 := by
-    have := congrArg Units.val hω3
-    simpa using this
-  have hW1 : (ω : K) ≠ 1 := fun h => hω1 (Units.ext h)
-  have hX3 : (x : K) ^ 3 = 1 := by
-    have := congrArg Units.val hx
-    simpa using this
-  have hsum : 1 + (ω : K) + (ω : K) ^ 2 = 0 := by
-    have h : ((ω : K) - 1) * (1 + (ω : K) + (ω : K) ^ 2) = 0 := by linear_combination hW3
-    rcases mul_eq_zero.1 h with h | h
-    · exact absurd (sub_eq_zero.1 h) hW1
-    · exact h
-  have hprod : ((x : K) - 1) * ((x : K) - ω) * ((x : K) - (ω : K) ^ 2) = 0 := by
-    linear_combination hX3 + ((x : K) - (x : K) ^ 2) * hsum + ((x : K) - 1) * hW3
-  rcases mul_eq_zero.1 hprod with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl (Units.ext (sub_eq_zero.1 h))
-    · exact Or.inr (Or.inl (Units.ext (sub_eq_zero.1 h)))
-  · exact Or.inr (Or.inr (Units.ext (by simpa using sub_eq_zero.1 h)))
 
 theorem d4_torus_cent_fixed {p f : ℕ} (_hp : p.Prime) (_hp2 : p ≠ 2) (_hf : 1 ≤ f)
     (_hq : (p ^ f) % 3 = 1) (K : Type) [Field K] [Finite K] (_hK : Nat.card K = (p ^ f) ^ 3)
@@ -217,7 +196,7 @@ theorem d4_torus_cent_fixed {p f : ℕ} (_hp : p.Prime) (_hp2 : p ≠ 2) (_hf : 
   have hmem : ∀ j : ℕ, a (0 : Fin 4) = ω ^ j → c ∈ Subgroup.zpowers z := fun j hj => by
     rw [hpow j hj]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers z) j
-  rcases units_pow_three_eq_one_cases hω3 hω1 hcube with h | h | h
+  rcases cube_root_cases hω3 hω1 hcube with h | h | h
   · exact hmem 0 (by rw [h, pow_zero])
   · exact hmem 1 (by rw [h, pow_one])
   · exact hmem 2 h

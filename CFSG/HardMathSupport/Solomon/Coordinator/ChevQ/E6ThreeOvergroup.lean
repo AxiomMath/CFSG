@@ -47,11 +47,11 @@ theorem mem_subfieldGroup_of_entries_of_le (hτ : τ = .E6 ∨ τ = .E7 ∨ τ =
   have hDmem : ∀ r' ∈ R, (endHom K g₂ - endHom K g) (endHom K r' (rootVec τ K θ)) ∈ Z := by
     intro r' hr'
     refine mem_vanishSub.2 fun r hr => ?_
-    have hv : rootVec τ K θ = Finsupp.single (rootLabel hθ.1) 1 := rootVec_of_isRoot' hθ.1
+    have hv : rootVec τ K θ = Finsupp.single (rootLabel hθ.1) 1 := Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hθ.1
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, map_mul,
+    simp only [LinearMap.sub_apply, map_sub, sub_apply, map_mul,
       mul_apply_eq_comp] at h1 ⊢
     rw [sub_eq_zero]
     simpa [mul_assoc] using h1

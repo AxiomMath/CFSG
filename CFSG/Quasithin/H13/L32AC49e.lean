@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32AC49c
 public import CFSG.Quasithin.H13.L32AC49d
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -161,7 +163,7 @@ theorem not_isAlt_six
   have hKn := le_normalizer_of_setting h37 h38 S hK (h32 _ T L V H S K hK)
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hL3 := relIndex_l1 h1222 h1332 h1334 S.hyp
   obtain ⟨π, hπ, hker, hD⟩ := exists_pi_a6 hA hKH hKn hTsylH
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
@@ -191,7 +193,7 @@ theorem not_isAlt_six
     exact hy'
   have hZ : Subgroup.center (cStar K) = ⊥ := by
     obtain ⟨φ⟩ := hA
-    have hc := card_center_eq_of_mulEquiv φ
+    have hc := card_center_congr φ
     rw [alternatingGroup.center_eq_bot (by simp), Subgroup.card_bot] at hc
     exact Subgroup.card_eq_one.mp hc
   obtain ⟨ψ, hψ, hψker⟩ := quotIso_of_range π hπ hker hKH hKn hHN cS6 Alt6.conjNormal_injective

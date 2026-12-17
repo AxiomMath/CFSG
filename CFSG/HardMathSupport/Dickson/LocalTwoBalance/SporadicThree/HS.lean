@@ -72,7 +72,7 @@ theorem sporadicTwoBalanceThree_HS :
   obtain ⟨e0⟩ := he
   obtain ⟨eN⟩ := CFSG.Sporadic.Bridge.HS.nonempty_mulEquiv
   let θ : S ≃* ↥hsP := (e0.trans eN.symm).trans hsPermEquiv
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 := by
     rw [Nat.card_congr (equivalence θ).toEquiv]
     exact hs_outer_card_le

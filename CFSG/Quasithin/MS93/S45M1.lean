@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S45M0
 public import CFSG.Quasithin.MS93.S45DL
 public import CFSG.Quasithin.MS93.S45Q4
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -44,7 +48,7 @@ theorem mid_isSum (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
   have hd : ∀ i j, i ≤ j → j ≤ N → (puAmalgam h.le).treeGraph.dist (p i) (p j) = j - i :=
     fun i j hij hj => hp.dist_eq' hij hj
   have hαβ : (puAmalgam h.le).treeGraph.Adj (p a) (p (a + 1)) := hp.adj a (by omega)
-  have : Finite ↥(stab (puAmalgam h.le) (p a)) := S4A.finite_stab h hα
+  have : Finite ↥(stab (puAmalgam h.le) (p a)) := S310.finite_stab_of_isMVtx h hα
   set Vh := Vcirc h.le L (p a) ⊔ ZM (puAmalgam h.le) (p a) with hVh
   set C := conjCl (stab (puAmalgam h.le) (p a)) (ZM (puAmalgam h.le) (p (a + 4))) with hC
   set W := C ⊔ Vh with hW
@@ -52,11 +56,11 @@ theorem mid_isSum (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
   set Wh := whv h (p a) (p (a + 2)) with hWh
   set Wμ := whv h (p (a + 4)) (p (a + 2)) with hWμ
   have hKVh : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Vh : Set _) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   have hKC : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (C : Set _) :=
     S4A.le_normalizer_conjCl _ _
   have hKW : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (W : Set _) :=
-    le_normalizer_sup hKC hKVh
+    A1a.le_normalizer_sup hKC hKVh
   have hKWh : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Wh : Set _) :=
     S4A.le_normalizer_conjCl _ _
   have hQK : Qv (puAmalgam h.le) (p a) ≤ stab (puAmalgam h.le) (p a) := qv_le_stab _ _
@@ -112,7 +116,7 @@ theorem mid_isSum (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
   have hZγVh : ZM (puAmalgam h.le) (p (a + 2)) ≤ Vh :=
     c.zm_le_vhat_right hZV hp ha (by omega) (by omega)
   have hYZ : Vh.relIndex Y ≤ Fintype.card F := by
-    rw [hY, relIndex_sup_eq ((hZμQ.trans hQK).trans hKVh)]
+    rw [hY, relIndex_sup_right_of_le_normalizer ((hZμQ.trans hQK).trans hKVh)]
     have hμ3 : (puAmalgam h.le).treeGraph.Adj (p (a + 4)) (p (a + 3)) :=
       (hp.adj (a + 3) (by omega)).symm
     have hγ3 : (puAmalgam h.le).treeGraph.Adj (p (a + 2)) (p (a + 3)) := hp.adj (a + 2) (by omega)
@@ -163,7 +167,7 @@ theorem mid_isSum (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
     have hSn : ∀ g ∈ stab (puAmalgam h.le) (p a), ∀ s ∈ S, g * s * g⁻¹ ∈ S := by
       intro g hg s hs
       have hmap : S.map (MulAut.conj g).toMonoidHom ≤ S := by
-        rw [hS, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hKWh hg),
+        rw [hS, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKWh hg),
           Subgroup.commutator_le]
         intro w hw z' hz'
         obtain ⟨z, hz, rfl⟩ := hz'
@@ -176,7 +180,7 @@ theorem mid_isSum (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
         have hwv : ⁅w, ⁅z⁻¹, g⁆⁆ = 1 := by
           rw [commutatorElement_eq_one_iff_commute]
           exact ((Subgroup.mem_centralizer_iff.mp (hWhc hw)) _ (c.vhat_le_vv hα hv)).symm
-        rw [e1, S46.commutatorElement_mul_right_conj, hwv, mul_one, mul_inv_cancel, mul_one]
+        rw [e1, cmE_mul_right, hwv, mul_one, mul_inv_cancel, mul_one]
         exact Subgroup.commutator_mem_commutator hw hz
       exact hmap ⟨s, hs, rfl⟩
     have hSU : S ≤ Usup (puAmalgam h.le) (p a) (p (a + 1)) := by

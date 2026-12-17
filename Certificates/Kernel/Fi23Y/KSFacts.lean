@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSLP
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import Certificates.Data.CFSGNative.Schreier.SetOrbit
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -133,7 +134,7 @@ private theorem wY_succ {wt : ℕ → ℕ} {lx lb base : ℕ} (a y : ℕ) :
           CFSG.KC.Enum.strictN (wt (base + (4 + 2 * a))) fun kk =>
             facY gLY TRY lx lb (s % 3) (kk >>> 15) (kk &&& 32767) z) := rfl
   rw [e]
-  simp only [strictN_eq]
+  simp only [CFSG.KS.QMdlK.strictN_q]
 
 private theorem eq_base {p q : Pt}
     (hp : p ∈ Xc) (hq : q ∈ Xc) (h : ∀ b < 6, actN p b = actN q b) : p = q :=
@@ -157,7 +158,7 @@ private theorem itN_eq {f : ℕ → ℕ} {p : Pt} (hf : ∀ y < 31671, f y = act
     rw [pow_zero, actN_one]
   | n + 1, x, hx => by
     show strictN (itN f n x) f = _
-    rw [strictN_eq, itN_eq hf n x hx, hf _ (actN_lt _ hx), pow_succ', actN_mul]
+    rw [CFSG.KS.QMdlK.strictN_q, itN_eq hf n x hx, hf _ (actN_lt _ hx), pow_succ', actN_mul]
 
 private theorem map_conj_mem {H : Subgroup Pt} {g : Pt} (hg : g ∈ H) :
     H.map (MulAut.conj g).toMonoidHom = H := by
@@ -169,14 +170,6 @@ private theorem map_conj_mem {H : Subgroup Pt} {g : Pt} (hg : g ∈ H) :
   · intro hx
     exact ⟨g⁻¹ * x * g,
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hg) hx) hg, by group⟩
-
-private theorem sq_one_of_comm {M : Type*} [Group M] {a b : M} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
-    (h : a * b = b * a) : (a * b) ^ 2 = 1 := by
-  rw [pow_two] at ha hb ⊢
-  calc a * b * (a * b) = a * (b * a) * b := by simp only [mul_assoc]
-    _ = a * (a * b) * b := by rw [← h]
-    _ = a * a * (b * b) := by simp only [mul_assoc]
-    _ = 1 := by rw [ha, hb, one_mul]
 
 private theorem root_facts
     {wt : ℕ → ℕ} {i : ℕ} (h : rootY gLY CDY LS wt i = true) :
@@ -272,7 +265,7 @@ private noncomputable def wP (wt : ℕ → ℕ) (lx lb base : ℕ) : ℕ → Pt
 private theorem selE_eq {lx lb : ℕ} (hlx : lx < 262144) (hlb : lb < 262144) (s : ℕ) {y : ℕ}
     (hy : y < 31671) : selE gLY lx lb s y = actN (selP lx lb s) y := by
   unfold selE selP
-  rw [nIf_eq, nIf_eq, strictN_eq]
+  rw [CFSG.KC.SlpM.chk_nIf, CFSG.KC.SlpM.chk_nIf, CFSG.KS.QMdlK.strictN_q]
   split_ifs
   · exact GL_eq hlx hy
   · exact GL_eq hlb hy
@@ -296,7 +289,7 @@ private theorem selP_props
   · exact ⟨hbE, lvP_mem hlb, hb1, hb2'⟩
   · refine ⟨Subgroup.mul_mem _ hxE hbE, Subgroup.mul_mem _ (lvP_mem hlx) (lvP_mem hlb), hxb, ?_⟩
     rw [← pow_two]
-    exact sq_one_of_comm hx2 hb2 hc
+    exact CFSG.mul_sq_eq_one hx2 hb2 hc
 
 private theorem facP_acts
     {lx lb vs k1 k2 : ℕ} (hlx : lx < 262144) (hlb : lb < 262144) (hk1 : k1 < 31671)
@@ -310,7 +303,7 @@ private theorem facP_acts
     (((((((((hV.mul h1).mul h2).mul h1).mul h2).mul hV).mul h2).mul h1).mul h2).mul h1)
     fun y _ => ?_
   unfold facY
-  simp only [strictN_eq]
+  simp only [CFSG.KS.QMdlK.strictN_q]
 
 private theorem wP_acts
     {wt : ℕ → ℕ} {lx lb base n : ℕ} (hlx : lx < 262144) (hlb : lb < 262144)
@@ -500,7 +493,7 @@ theorem facts_of_checks
       rw [hconj, mul_inv_cancel_right]
     have hsq : lvP (wt (16 * (96 * i + r) + 2)) ^ 2 = 1 := by
       rw [hl'eq]
-      exact sq_one_of_comm hx2 hbr2 hxbr
+      exact CFSG.mul_sq_eq_one hx2 hbr2 hxbr
     calc fixP (lvP (wt (4704 + i)) * lvP l) = fixP (lvP (wt (16 * (96 * i + r) + 2))) := by
           rw [hl'eq, e1, fixP_conj]
       _ = fi23Fix[wt (16 * (96 * i + r) + 1)]! := by rw [fixP_lvP hl' hc' hsq, hcj]

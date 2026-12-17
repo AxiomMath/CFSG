@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.M24S.NSOrbit3
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,19 +41,6 @@ theorem commute_conj_iff {k x y : G} :
   · intro h
     rw [show (k * x * k⁻¹) * (k * y * k⁻¹) = k * (x * y) * k⁻¹ by group, h]
     group
-
-theorem commute_mul_left_iff {x y z : G} (hzy : y * z = z * y) :
-    (x * z) * y = y * (x * z) ↔ x * y = y * x := by
-  constructor
-  · intro h
-    have h1 : x * y * z = y * x * z := by
-      calc x * y * z = x * (y * z) := mul_assoc _ _ _
-        _ = x * z * y := by rw [hzy, ← mul_assoc]
-        _ = y * (x * z) := h
-        _ = y * x * z := (mul_assoc _ _ _).symm
-    exact mul_right_cancel h1
-  · intro h
-    rw [mul_assoc, ← hzy, ← mul_assoc, h, mul_assoc]
 
 variable {T H : Subgroup G} {t : G} (c : NatCoord T H t)
 
@@ -91,7 +81,7 @@ theorem wset_comm (hF : Fixes c v₀) {e₁ e₂ : G} (h₁ : Wset c e₁) (h₂
     have h := hB32
     rw [add_vecMul, hB21] at h
     calc vecMul (top (c.mat e₁)) B = (vecMul (top (c.mat e₁)) B + top (c.mat e₁)) +
-          top (c.mat e₁) := by rw [add_assoc, vec_add_self, add_zero]
+          top (c.mat e₁) := by rw [add_assoc, inv_add_self_fin, add_zero]
       _ = top (c.mat e₁) + top (c.mat e₂) := by rw [h, add_comm]
   obtain ⟨k, hk, hkB⟩ := c.exists_mem_cent B hB1
   have hk' : k⁻¹ ∈ H ⊓ Subgroup.centralizer ({t} : Set G) := inv_mem hk
@@ -105,7 +95,7 @@ theorem wset_comm (hF : Fixes c v₀) {e₁ e₂ : G} (h₁ : Wset c e₁) (h₂
       (y' = y ∨ y' = y * t) → (x' * y' = y' * x' ↔ x * y = y * x) := by
     intro x y x' y' hx hy hx' hy'
     have step : ∀ {a b : G}, a ∈ c.E → b ∈ c.E → (a * t * b = b * (a * t) ↔ a * b = b * a) :=
-      fun ha hb => commute_mul_left_iff (central hb)
+      fun ha hb => sixA_mul_b_comm_iff (central hb)
     rcases hx' with rfl | rfl <;> rcases hy' with rfl | rfl
     · exact Iff.rfl
     · rw [eq_comm, step hy hx, eq_comm]
@@ -129,7 +119,7 @@ theorem wset_comm (hF : Fixes c v₀) {e₁ e₂ : G} (h₁ : Wset c e₁) (h₂
   have hT : e₁ * e₂ * e₃ ∈ T := by
     apply mem_T_of_top_eq_zero c (c.E.mul_mem (c.E.mul_mem hE₁ hE₂) hE₃)
     rw [top_mul_of_mem_E c (c.E.mul_mem hE₁ hE₂) hE₃, top_mul_of_mem_E c hE₁ hE₂, hv₃,
-      vec_add_self]
+      inv_add_self_fin]
   rw [mul_self_of_mem_T c hT] at hsq
   exact c.z_ne_one hsq.symm
 

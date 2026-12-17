@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma39
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma36
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -51,12 +53,12 @@ variable {A R T : Subgroup G} {g : G} (hc : Sec3 A R T g)
 include hc
 
 theorem R_ne_bot : R ≠ ⊥ :=
-  Lemma22.ne_bot_of_isSylowOf_of_tightlyEmbedded (tightlyEmbedded_centralizer hc.hyp.standard)
+  Lemma22.ne_bot_of_isSylowOf_of_tightlyEmbedded (standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard)
     hc.sylowR
 
 theorem T_ne_bot : T ≠ ⊥ :=
   isSylowOf_ne_bot_of_even hc.sylowT
-    (by rw [rightConjugate_card]; exact (tightlyEmbedded_centralizer hc.hyp.standard).1)
+    (by rw [rightConjugate_card]; exact (standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard).1)
 
 theorem le_normalizer : T ≤ normalizer (A : Set G) := by
   have h := Lemma36.normalizer_le hc.hyp hc.sylowR 1
@@ -114,9 +116,9 @@ theorem exists_aPart (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34) {
 
 theorem swap : Sec3 A (rightConjugate T g⁻¹) (rightConjugate R g⁻¹) g⁻¹ := by
   refine ⟨hc.hyp, ?_, fun h => hc.not_mem (by simpa using inv_mem h), ?_, ?_⟩
-  · have := AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowT g⁻¹
+  · have := RankTwoSporadic.J2End.isSylowOf_conj hc.sylowT g⁻¹
     rwa [rightConjugate_mul, mul_inv_cancel, rightConjugate_one] at this
-  · exact AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR g⁻¹
+  · exact RankTwoSporadic.J2End.isSylowOf_conj hc.sylowR g⁻¹
   · rw [centralizer_rightConjugate]
     have h : R ≤ centralizer (T : Set G) := by
       rw [le_centralizer_iff]

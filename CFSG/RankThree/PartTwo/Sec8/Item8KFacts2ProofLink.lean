@@ -8,6 +8,12 @@ import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.PartTwo.Sec8.Item812Res6ProofG2Two
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -57,7 +63,7 @@ theorem mem_inSubgroup_perfectResidual_of_pow_three {L : Subgroup G} {a : G}
     rw [e] at h3
     exact h3.trans (orderOf_dvd_natCard _)
   have hrR' : (r : G) ∈ inSubgroup perfectResidual M := Subgroup.mem_subgroupOf.mp hrR
-  have hrM : (r : G) ∈ M := Item87Proof.residual_le M hrR'
+  have hrM : (r : G) ∈ M := PartOne.FieldFix.inSubgroup_perfectResidual_le_self M hrR'
   set rM : M := ⟨r, hrM⟩ with hrMdef
   set uM : M := ⟨u, huM⟩ with huMdef
   have hrP : rM ∈ perfectResidual M := by
@@ -94,7 +100,7 @@ theorem false_of_commutator_mem {X : Subgroup G} {a : G}
   set B := barCentralizer (Subgroup.zpowers a) X with hB
   set D := perfectResidual B with hD
   have : IsSimpleGroup D := hs
-  have hJX : J ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hJX : J ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   set q := QuotientGroup.mk' (aschbacherSolvableCore 3 X) with hq
   set ψ₀ : J →* X ⧸ aschbacherSolvableCore 3 X := q.comp (Subgroup.inclusion hJX) with hψ₀
   have himg := KFacts.imageModTheta_perfectResidual_centralizer_eq haN ⟨1, by rwa [pow_one]⟩
@@ -149,7 +155,7 @@ theorem false_of_commutator_mem {X : Subgroup G} {a : G}
         rw [h] at hsol
         exact Group.isSolvable_of_surjective (f := (Subgroup.topEquiv (G := D)).toMonoidHom)
           Subgroup.topEquiv.surjective
-      have hP : Group.IsPerfect D := Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+      have hP : Group.IsPerfect D := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
       exact Group.IsPerfect.not_isSolvable D hsolD
   set u' : J := ⟨u, huJ⟩ with hu'
   have hcen : ψ u' ∈ Subgroup.center D := by
@@ -208,7 +214,7 @@ theorem kF87LinkOne_of
       inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({a} : Set G)) := by
     simp only [sec8I, hU, ↓reduceIte]
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKX : K ≤ X := h.pairRel.2.2.2.1
   have hbA : b ∈ A := h.isGammaIndex.1
   have hba : b * a = a * b :=
@@ -233,14 +239,14 @@ theorem kF87LinkOne_of
           ⟨Nat.prime_two, by norm_num, by rw [hF, ← pow_mul, mul_comm]⟩
         have hc : Nat.card (K ⧸ aschbacherSolvableCore 3 K) =
             Nat.card (unitarySU 2 (3 * 1) F 3) := Nat.card_congr φ.toEquiv
-        rw [hc, KFacts.card_unitarySU_three hUF]
+        rw [hc, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hUF]
         norm_num
       · obtain ⟨φ⟩ := φ
         rw [Nat.card_congr φ.toEquiv]
-        exact Item87Proof.three_dvd_card_projSL_two (by norm_num)
+        exact Item86ResProof.three_dvd_card_projSL_two (by norm_num)
     exact hq.trans (Subgroup.card_quotient_dvd_card _)
   obtain ⟨u, ⟨huK, huC⟩, hu⟩ := KFacts.exists_mem_centralizer_orderOf_eq
-    (Item87Res2Proof.isPGroup_zpowers_of_pow_three ha3) (Subgroup.zpowers_le.mpr haK) h3K
+    (isPGroup_three_zpowers ha3) (Subgroup.zpowers_le.mpr haK) h3K
   have hua : u ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers a)) huC
   have hu3 : u ^ 3 = 1 := by
@@ -276,7 +282,7 @@ theorem kF87LinkOne_of
   have hθn : ∀ j ∈ sec8J X a, ∀ s ∈ inSubgroup (aschbacherSolvableCore 3) Ca,
       j * s * j⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) Ca := by
     intro j hj s hs
-    have hjC : j ∈ Ca := ((Item87Proof.residual_le _) hj).2
+    have hjC : j ∈ Ca := ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _) hj).2
     obtain ⟨s', hs', rfl⟩ := hs
     have hn : (aschbacherSolvableCore 3 Ca).Normal := inferInstance
     exact ⟨⟨j, hjC⟩ * s' * ⟨j, hjC⟩⁻¹, hn.conj_mem s' hs' _, rfl⟩

@@ -90,12 +90,6 @@ theorem card_J_le_xyt : Nat.card J ≤ Nat.card Hxyt := by
     _ = Nat.card Hg := Subgroup.card_map_of_injective (MulAut.conj cU).injective
     _ = Nat.card Hxyt := Subgroup.card_map_of_injective J.subtype_injective
 
-theorem card_J' : Nat.card J = 86775571046077562880 := by
-  have hf := finite_J
-  have hpos : 0 < Nat.card J := Nat.card_pos
-  have h1 := card_J_le_xyt.trans bound_xyt.2
-  exact le_antisymm h1 (Nat.le_of_dvd hpos card_dvd)
-
 theorem xyt_top : Hxyt = ⊤ := by
   have hf := finite_J
   apply Subgroup.eq_top_of_card_eq

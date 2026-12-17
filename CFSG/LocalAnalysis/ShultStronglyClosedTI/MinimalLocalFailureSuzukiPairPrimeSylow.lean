@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -8,30 +9,13 @@ namespace CFSG.ShultStronglyClosedTI.SuzukiPairPrime
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_eq_relIndex_mul_card {U V : Subgroup G} (hUV : U ≤ V) :
-    Nat.card V = U.relIndex V * Nat.card U := by
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUV).toEquiv]
-  exact (Subgroup.index_mul_card (U.subgroupOf V)).symm
-
-theorem card_eq_pow_factorization_of_le {p : ℕ} (hp : p.Prime) {P U V : Subgroup G}
-    (hPU : P ≤ U) (hUV : U ≤ V) (hP : Nat.card P = p ^ (Nat.card V).factorization p) :
-    Nat.card P = p ^ (Nat.card U).factorization p := by
-  have h1 : (Nat.card U).factorization p ≤ (Nat.card V).factorization p :=
-    (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2
-      (Subgroup.card_dvd_of_le hUV) p
-  have h2 : (Nat.card V).factorization p ≤ (Nat.card U).factorization p := by
-    rw [← hp.pow_dvd_iff_le_factorization Nat.card_pos.ne', ← hP]
-    exact Subgroup.card_dvd_of_le hPU
-  rw [hP, le_antisymm h1 h2]
-
 theorem factorization_eq_of_two_power_relIndex {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {U V : Subgroup G} (hUV : U ≤ V) {n : ℕ} (hidx : U.relIndex V = 2 ^ n) :
     (Nat.card U).factorization p = (Nat.card V).factorization p := by
   have hnd : ¬ p ∣ 2 ^ n := fun hdvd =>
     hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd))
   rw [card_eq_relIndex_mul_card hUV, hidx,
-    Nat.factorization_mul (pow_ne_zero n two_ne_zero) Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero n two_ne_zero) Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, zero_add]
 
 theorem factorization_lt_of_dvd_relIndex {p : ℕ} (hp : p.Prime) {U V : Subgroup G}
@@ -43,7 +27,7 @@ theorem factorization_lt_of_dvd_relIndex {p : ℕ} (hp : p.Prime) {U V : Subgrou
     rw [h0, zero_mul] at h
     exact Nat.card_pos.ne' h
   rw [card_eq_relIndex_mul_card hUV, Nat.factorization_mul hidx0 Nat.card_pos.ne',
-    Finsupp.add_apply]
+    add_apply]
   have := hp.factorization_pos_of_dvd hidx0 hpidx
   omega
 
@@ -94,3 +78,24 @@ theorem mem_centralizer_of_card_three {W : Subgroup G} (hW : Nat.card W = 3) {r 
     _ = r * w := by group
 
 end CFSG.ShultStronglyClosedTI.SuzukiPairPrime
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.E7
+open Subgroup
+
+public theorem card_perm_orbit {H X : Type*} [Group H] (τ : H →* Equiv.Perm X) (x : X) :
+    Nat.card (Set.range fun c : H => τ c x) =
+      ((MulAction.stabilizer (Equiv.Perm X) x).comap τ).index := by
+  refine card_range_eq_index _ _ fun a b => ?_
+  rw [mem_comap, MulAction.mem_stabilizer_iff, map_mul, map_inv, Equiv.Perm.smul_def,
+    Equiv.Perm.mul_apply]
+  constructor
+  · intro h
+    rw [← h]
+    exact (τ a).symm_apply_apply x
+  · intro h
+    calc τ a x = τ a ((τ a)⁻¹ (τ b x)) := by rw [h]
+      _ = τ b x := (τ a).apply_symm_apply _
+
+end CFSG.GF2Type.SmithTypeE.E7

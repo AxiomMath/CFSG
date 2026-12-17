@@ -39,7 +39,7 @@ theorem isPGroup_le_sup_pCoreOf_of_relIndex_three {G : Type*} [Group G] [Finite 
   have hPnL : P ≤ Subgroup.normalizer (L : Set G) := by
     rw [hP]; exact sup_le Subgroup.le_normalizer hBL
   have hPnO2 : P ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
-    hPnL.trans (normalizer_le_normalizer_map_of_characteristic (K := CFSG.pCore 2 ↥L))
+    hPnL.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (K := CFSG.pCore 2 ↥L))
   have hO2leQ : pCoreOf 2 L ≤ Q := by
     rw [hQ]
     exact le_pCoreOf_of_le_normalizer (r := 2) ((pCoreOf_le 2 L).trans le_sup_left) hPnO2
@@ -121,21 +121,21 @@ theorem isPGroup_le_sup_pCoreOf_of_relIndex_three {G : Type*} [Group G] [Finite 
     have hk : (L ⊔ D).relIndex P = 1 := le_antisymm hk1 hpos
     exact le_antisymm (Subgroup.relIndex_eq_one.mp hk) hMle
   have hRLQ : R ≤ Subgroup.normalizer ((L ⊔ Q : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (hRB.trans hBL) ((hRB.trans hBleP).trans hQnP)
+    A1a.le_normalizer_sup (hRB.trans hBL) ((hRB.trans hBleP).trans hQnP)
   set Y : Subgroup G := (L ⊔ Q) ⊔ R with hY
   have hLQY : L ⊔ Q ≤ Y := by rw [hY]; exact le_sup_left
   have hRY : R ≤ Y := by rw [hY]; exact le_sup_right
   have hLY : L ≤ Y := le_sup_left.trans hLQY
   have hB_LQ : B ≤ Subgroup.normalizer ((L ⊔ Q : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hBL (hBleP.trans hQnP)
+    A1a.le_normalizer_sup hBL (hBleP.trans hQnP)
   have hBY : B ≤ Subgroup.normalizer (Y : Set G) := by
     rw [hY]
-    exact F1.le_normalizer_sup hB_LQ hBR
+    exact A1a.le_normalizer_sup hB_LQ hBR
   have hLY' : L ≤ Subgroup.normalizer (Y : Set G) := by
     have hkey : ∀ u ∈ L, conjSub u Y ≤ Y := by
       intro u hu
       have huLQ : conjSub u (L ⊔ Q) = L ⊔ Q :=
-        F1.conjSub_eq_of_mem_normalizer (le_sup_left.trans Subgroup.le_normalizer hu)
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_sup_left.trans Subgroup.le_normalizer hu)
       calc conjSub u Y = conjSub u ((L ⊔ Q) ⊔ R) := by rw [hY]
         _ = conjSub u (L ⊔ Q) ⊔ conjSub u R := conjSub_sup u (L ⊔ Q) R
         _ = (L ⊔ Q) ⊔ conjSub u R := by rw [huLQ]

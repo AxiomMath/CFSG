@@ -153,9 +153,9 @@ theorem exists_leaf_subgroup (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m : ℕ} (hm : 
     simp only [Frame.incl_apply, polar_add_right, polar_smul_right]
     simp [HypFrame.toFrame, h1, h2']
   · intro hc
-    have := (cq.commutes_iff hR).mpr (commutes_symm hc)
+    have := (cq.commutes_iff hR).mpr (Commutes.symm hc)
     rw [hRmap, hDmap] at this
-    exact hncomm (commutes_symm this)
+    exact hncomm (Commutes.symm this)
   · intro h
     have := congrArg (Subgroup.map (spinAction (quadMinus m (GaloisField p f) (minusCoeffs p f).1
       (minusCoeffs p f).2))) h

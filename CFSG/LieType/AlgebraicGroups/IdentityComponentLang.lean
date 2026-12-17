@@ -19,14 +19,6 @@ section PointSets
 
 variable {k : Type} [Field k] {A : Type} [CommRing A] [Algebra k A]
 
-private theorem isPointConstructible_of_isPointClosed [Algebra.FiniteType k A]
-    {S : Set (A →ₐ[k] k)} (h : IsPointClosed k S) : IsPointConstructible k S := by
-  obtain ⟨Zc, hZc, rfl⟩ := h
-  have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing k A
-  refine ⟨Zc, ?_, rfl⟩
-  rw [← Topology.isConstructible_compl]
-  exact (TopologicalSpace.NoetherianSpace.isCompact Zcᶜ).isConstructible hZc.isOpen_compl
-
 private theorem isPointClosed_iInter {ι : Sort*} {S : ι → Set (A →ₐ[k] k)}
     (h : ∀ i, IsPointClosed k (S i)) : IsPointClosed k (⋂ i, S i) := by
   choose Zc hZc hS using h

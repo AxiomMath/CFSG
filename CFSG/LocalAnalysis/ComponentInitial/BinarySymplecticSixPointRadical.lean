@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixBasisTransport
 public import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public noncomputable section
 
@@ -11,9 +14,6 @@ open Module Submodule SymplecticFlag
 open LinearMap (BilinForm)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {b : BilinForm (ZMod 2) V}
-
-theorem bilin_symm (hb : b.IsAlt) (x y : V) : b x y = b y x := by
-  rw [← hb.neg_eq, ZMod.neg_eq_self_mod_two]
 
 variable (b) in
 @[expose] def pointMap (u w : V) (c : ZMod 2) : V →ₗ[ZMod 2] V :=
@@ -31,11 +31,11 @@ theorem pointMap_isometry (hb : b.IsAlt) {u w : V} (hw : b u w = 0) (c : ZMod 2)
     b (pointMap b u w c x) (pointMap b u w c y) = b x y := by
   have huu : b u u = 0 := hb.self_eq_zero u
   have hww : b w w = 0 := hb.self_eq_zero w
-  have hwu : b w u = 0 := by rw [bilin_symm hb, hw]
+  have hwu : b w u = 0 := by rw [alt_comm hb, hw]
   simp only [pointMap_apply, LinearMap.BilinForm.add_left, LinearMap.BilinForm.add_right,
     LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_right, huu, hww, hw, hwu,
     mul_zero, add_zero]
-  rw [bilin_symm hb x u, bilin_symm hb w y]
+  rw [alt_comm hb x u, alt_comm hb w y]
   exact zmod_two_pointMap_identity _ _ _ _ _ _
 
 theorem pointMap_comp (hb : b.IsAlt) {u w w' : V} (hw : b u w = 0) (hw' : b u w' = 0)
@@ -47,7 +47,7 @@ theorem pointMap_comp (hb : b.IsAlt) {u w w' : V} (hw : b u w = 0) (hw' : b u w'
   simp only [LinearMap.comp_apply, pointMap_apply, LinearMap.BilinForm.add_left,
     LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_right,
     huu, hw, hw', mul_zero, add_zero]
-  rw [bilin_symm hb w' w]
+  rw [alt_comm hb w' w]
   module
 
 theorem pointMap_zero_zero (u : V) : pointMap b u 0 0 = LinearMap.id := by
@@ -56,16 +56,16 @@ theorem pointMap_zero_zero (u : V) : pointMap b u 0 0 = LinearMap.id := by
 
 theorem pointMap_comp_self (hb : b.IsAlt) {u w : V} (hw : b u w = 0) (c : ZMod 2) :
     (pointMap b u w c).comp (pointMap b u w c) = LinearMap.id := by
-  rw [pointMap_comp hb hw hw, add_self_eq_zero_zmod_two w, hb.self_eq_zero w, add_zero,
-    zmod_two_add_self_eq_zero c, pointMap_zero_zero]
+  rw [pointMap_comp hb hw hw, f2_add_self w, hb.self_eq_zero w, add_zero,
+    two_add_self c, pointMap_zero_zero]
 
 theorem pointMap_add_smul (hb : b.IsAlt) (u x : V) (d c : ZMod 2) :
     pointMap b u (x + d • u) c = pointMap b u x c := by
   refine LinearMap.ext fun v => ?_
   simp only [pointMap_apply, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right]
-  rw [bilin_symm hb v u]
+  rw [alt_comm hb v u]
   have key : (d * b u v) • u + b u v • (d • u) = 0 := by
-    rw [smul_smul, ← add_smul, mul_comm (b u v) d, zmod_two_add_self_eq_zero, zero_smul]
+    rw [smul_smul, ← add_smul, mul_comm (b u v) d, two_add_self, zero_smul]
   calc _ = v + b v x • u + b u v • (x + c • u) + ((d * b u v) • u + b u v • (d • u)) := by
         module
     _ = v + b v x • u + b u v • (x + c • u) := by rw [key, add_zero]
@@ -166,19 +166,13 @@ theorem mem_pairStabilizer {u f : V} {g : bilinIsometryGroup b} :
 
 @[expose] def bilinIsometryEquivTauCeti {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     (B : BilinForm (ZMod 2) M) :
-    bilinIsometryGroup B ≃ LinearMap.BilinForm.isometryGroup B where
+    bilinIsometryGroup B ≃ LinearMap.isometryGroup B where
   toFun g := ⟨LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M g,
-    LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => g.2 x y⟩
+    LinearMap.mem_isometryGroup_iff.mpr fun x y => g.2 x y⟩
   invFun h := ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).symm h,
-    fun x y => LinearMap.BilinForm.mem_isometryGroup_iff.mp h.2 x y⟩
+    fun x y => LinearMap.mem_isometryGroup_iff.mp h.2 x y⟩
   left_inv _ := Subtype.ext (MulEquiv.symm_apply_apply _ _)
   right_inv _ := Subtype.ext (MulEquiv.apply_symm_apply _ _)
-
-theorem zmod_two_eq_zero_or_eq_one : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by
-  decide
-
-theorem zmod_two_eq_one_of_ne_zero : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by
-  decide
 
 theorem apply_mem_pairOrth {u f : V} {g : bilinIsometryGroup b}
     (hgu : ((g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) u = u)
@@ -226,24 +220,24 @@ include hb
 
 theorem pairOrth_part_mem (huf : b f u = 1) (v : V) :
     v + b f v • u + b u v • f ∈ pairOrth b u f := by
-  have hfu : b u f = 1 := by rw [bilin_symm hb, huf]
+  have hfu : b u f = 1 := by rw [alt_comm hb, huf]
   refine mem_pairOrth.2 ⟨?_, ?_⟩
   · simp only [map_add, map_smul, smul_eq_mul, hb.self_eq_zero, hfu, mul_zero, mul_one]
-    rw [add_zero, zmod_two_add_self_eq_zero]
+    rw [add_zero, two_add_self]
   · simp only [map_add, map_smul, smul_eq_mul, hb.self_eq_zero, huf, mul_zero, mul_one, add_zero]
-    exact zmod_two_add_self_eq_zero _
+    exact two_add_self _
 
 omit hb in
 theorem eq_pairOrth_part_add (v : V) (s t : ZMod 2) :
     v = (v + s • u + t • f) + (s • u + t • f) := by
-  have h1 := add_self_eq_zero_zmod_two (s • u)
-  have h2 := add_self_eq_zero_zmod_two (t • f)
+  have h1 := f2_add_self (s • u)
+  have h2 := f2_add_self (t • f)
   calc v = v + (s • u + s • u) + (t • f + t • f) := by rw [h1, h2, add_zero, add_zero]
     _ = (v + s • u + t • f) + (s • u + t • f) := by abel
 
 theorem pointMap_apply_right (huf : b f u = 1) {w : V} (hw : w ∈ pairOrth b u f) (c : ZMod 2) :
     pointMap b u w c f = f + (w + c • u) := by
-  rw [pointMap_apply, (mem_pairOrth.1 hw).2, zero_smul, add_zero, bilin_symm hb u f, huf,
+  rw [pointMap_apply, (mem_pairOrth.1 hw).2, zero_smul, add_zero, alt_comm hb u f, huf,
     one_smul]
 
 theorem pointMap_inj (huf : b f u = 1) {w w' : V} (hw : w ∈ pairOrth b u f)
@@ -293,7 +287,7 @@ theorem pointRadical_comm {g h : bilinIsometryGroup b} (hg : g ∈ pointRadical 
   obtain ⟨⟨w', c'⟩, rfl⟩ := hh
   rw [pointElt_mul, pointElt_mul]
   apply pointElt_ext
-  rw [add_comm (w : V), add_comm c c', bilin_symm hb (w : V)]
+  rw [add_comm (w : V), add_comm c c', alt_comm hb (w : V)]
 
 theorem pointRadical_mul_self {g : bilinIsometryGroup b} (hg : g ∈ pointRadical b hb u f) :
     g * g = 1 := by
@@ -346,11 +340,11 @@ theorem exists_mem_pointRadical_mul_mem_pairStabilizer (huf : b f u = 1)
     conv_lhs => rw [← mem_vecStabilizer.1 hg]
     exact g.2 u f
   have hud : b u d = 0 := by
-    rw [hd, map_add, hgf, zmod_two_add_self_eq_zero]
+    rw [hd, map_add, hgf, two_add_self]
   have hw : d + b f d • u ∈ pairOrth b u f := by
     refine mem_pairOrth.2 ⟨?_, ?_⟩
     · rw [map_add, map_smul, hud, hb.self_eq_zero, smul_zero, add_zero]
-    · rw [map_add, map_smul, huf, smul_eq_mul, mul_one, zmod_two_add_self_eq_zero]
+    · rw [map_add, map_smul, huf, smul_eq_mul, mul_one, two_add_self]
   refine ⟨pointElt hb (mem_pairOrth_left hw) (b f d), pointElt_mem_pointRadical hb hw _, ?_, ?_⟩
   · change pointMap b u (d + b f d • u) (b f d)
       (((g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) u) = u
@@ -359,8 +353,8 @@ theorem exists_mem_pointRadical_mul_mem_pairStabilizer (huf : b f u = 1)
       (((g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) f) = f
     have hnf : pointMap b u (d + b f d • u) (b f d) f =
         ((g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) f := by
-      rw [pointMap_apply_right hb huf hw, add_assoc d, add_self_eq_zero_zmod_two, add_zero, hd,
-        add_comm _ f, ← add_assoc, add_self_eq_zero_zmod_two, zero_add]
+      rw [pointMap_apply_right hb huf hw, add_assoc d, f2_add_self, add_zero, hd,
+        add_comm _ f, ← add_assoc, f2_add_self, zero_add]
     rw [← hnf]
     exact LinearMap.congr_fun (pointMap_comp_self hb (mem_pairOrth_left hw) _) f
 
@@ -393,7 +387,7 @@ theorem conj_mem_pointRadical (huf : b f u = 1) {g : bilinIsometryGroup b}
   have hx' : x + b f x • u ∈ pairOrth b u f := by
     refine mem_pairOrth.2 ⟨?_, ?_⟩
     · rw [map_add, map_smul, hux, hb.self_eq_zero, smul_zero, add_zero]
-    · rw [map_add, map_smul, huf, smul_eq_mul, mul_one, zmod_two_add_self_eq_zero]
+    · rw [map_add, map_smul, huf, smul_eq_mul, mul_one, two_add_self]
   refine ⟨(⟨x + b f x • u, hx'⟩, c), Subtype.ext (Units.ext ?_)⟩
   change pointMap b u (x + b f x • u) c =
     ((g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) ∘ₗ pointMap b u w c ∘ₗ
@@ -410,7 +404,7 @@ theorem mem_span_of_forall_pointMap (hnd : b.Nondegenerate) (huf : b f u = 1) {v
     exact absurd huf (by decide)
   have hsmul : ∀ a : ZMod 2, a • u = 0 → a = 0 := by
     intro a ha
-    rcases zmod_two_eq_zero_or_eq_one a with h0 | h1
+    rcases zmod2_cases a with h0 | h1
     · exact h0
     · rw [h1, one_smul] at ha
       exact absurd ha hu0
@@ -426,7 +420,7 @@ theorem mem_span_of_forall_pointMap (hnd : b.Nondegenerate) (huf : b f u = 1) {v
   have hz : v + b f v • u ∈ pairOrth b u f := by
     refine mem_pairOrth.2 ⟨?_, ?_⟩
     · rw [map_add, map_smul, huv, hb.self_eq_zero, smul_zero, add_zero]
-    · rw [map_add, map_smul, huf, smul_eq_mul, mul_one, zmod_two_add_self_eq_zero]
+    · rw [map_add, map_smul, huf, smul_eq_mul, mul_one, two_add_self]
   have hnd' := hb.restrict_nondegenerate_orthogonal_span_pair huf hnd
   have hz0 : v + b f v • u = 0 := by
     have h := hnd'.1 ⟨v + b f v • u, hz⟩ fun y => by
@@ -435,7 +429,7 @@ theorem mem_span_of_forall_pointMap (hnd : b.Nondegenerate) (huf : b f u = 1) {v
         mem_pairOrth_left y.2, mul_zero, add_zero]
     exact congrArg Subtype.val h
   have hveq : v = b f v • u := by
-    calc v = v + (b f v • u + b f v • u) := by rw [add_self_eq_zero_zmod_two, add_zero]
+    calc v = v + (b f v • u + b f v • u) := by rw [f2_add_self, add_zero]
       _ = (v + b f v • u) + b f v • u := by rw [add_assoc]
       _ = b f v • u := by rw [hz0, zero_add]
   rw [hveq]
@@ -466,7 +460,7 @@ theorem normalizer_pointRadical (hnd : b.Nondegenerate) (huf : b f u = 1) :
             rw [apply_inv_apply]
         _ = ((g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) u := by rw [hfu]
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1 (mem_span_of_forall_pointMap hb hnd huf hfix)
-    rcases zmod_two_eq_zero_or_eq_one t with h0 | h1
+    rcases zmod2_cases t with h0 | h1
     · rw [h0, zero_smul] at ht
       have h := congrArg (((g⁻¹ : bilinIsometryGroup b) : LinearMap.GeneralLinearGroup (ZMod 2) V) :
         V →ₗ[ZMod 2] V) ht
@@ -608,7 +602,8 @@ theorem pairRestrict_bijective (huf : b f u = 1) : Function.Bijective (pairRestr
 
 theorem finrank_pairOrth [FiniteDimensional (ZMod 2) V] (_hnd : b.Nondegenerate)
     (huf : b f u = 1) : finrank (ZMod 2) (pairOrth b u f) + 2 = finrank (ZMod 2) V :=
-  hb.finrank_orthogonal_span_pair_add_two huf
+  hb.finrank_orthogonal_span_pair_add_two
+    (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one hb huf).ne_zero
 
 theorem card_pairStabilizer [FiniteDimensional (ZMod 2) V] (hnd : b.Nondegenerate)
     (huf : b f u = 1) (hV : finrank (ZMod 2) V = 6) : Nat.card (pairStabilizer b u f) = 720 := by
@@ -633,7 +628,7 @@ theorem exists_pairStabilizer_apply_eq [FiniteDimensional (ZMod 2) V] (hnd : b.N
     by_contra hcon
     push Not at hcon
     have h := hnd'.2 ⟨x, hx⟩ fun y => by
-      rcases zmod_two_eq_zero_or_eq_one ((b.restrict (pairOrth b u f)) y ⟨x, hx⟩) with h0 | h1
+      rcases zmod2_cases ((b.restrict (pairOrth b u f)) y ⟨x, hx⟩) with h0 | h1
       · exact h0
       · exact absurd h1 (hcon y)
     exact hx0 (congrArg Subtype.val h)

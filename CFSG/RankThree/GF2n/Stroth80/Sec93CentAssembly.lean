@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec93CentLinear
 public import CFSG.RankThree.GF2n.Stroth80.Sec93CentOneClass
 public import CFSG.RankThree.GF2n.Stroth80.Sec93CentM24
 public import CFSG.RankThree.GF2n.Stroth80.Sec93FinalListFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,7 +41,7 @@ theorem listCentralizerInvolutions_of_mathieu
   · rcases (show m = 2 ∨ 3 ≤ m by omega) with rfl | hm3
     · exact mem_of_mul_self_eq_one_psl2 hmod hWC hT1 hx hx2
     · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
-      have : CharP K 2 := charP_two_of_card hK
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       exact centralizer_le_of_psl hm3 e hWC hT1 hx
   · exact mem_of_mul_self_eq_one_psu3 hs hmod hWC hT1 hx hx2
   · exact mem_of_mul_self_eq_one_sz hmod hWC hT1 hx hx2

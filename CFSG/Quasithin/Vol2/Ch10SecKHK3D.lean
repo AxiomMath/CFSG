@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFourSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -53,10 +54,10 @@ theorem exists_equiv_perfectCore_Q2 {X : Type} [Group X] [Finite X] {n : ℕ}
   set e₁ : X ≃* StatedProj (StatedSp 2 F) := ε.trans projEquivSp with he₁
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := F) 2 (r := 2) (by norm_num)
   have hU₀ : CFSG.QuasithinUnique.IsSylowTwoOf (projUnipotent 2 F) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hU₁ : CFSG.QuasithinUnique.IsSylowTwoOf (U.map e₁.toMonoidHom) ⊤ :=
     CFSG.Quasithin.A312.isSylowTwoOf_top_map e₁.toMonoidHom e₁.surjective hU
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hU₁ hU₀
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hU₁ hU₀
   set e₂ : X ≃* StatedProj (StatedSp 2 F) := e₁.trans (MulAut.conj g) with he₂
   have hU₂ : U.map e₂.toMonoidHom = projUnipotent 2 F := by
     rw [← hg, Subgroup.map_map]
@@ -69,13 +70,13 @@ theorem exists_equiv_perfectCore_Q2 {X : Type} [Group X] [Finite X] {n : ℕ}
     intro htop
     apply hBtop
     have h1 := congrArg (Subgroup.map e₂.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e₂.symm.surjective] at h1
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e₂.symm.surjective] at h1
     exact h1
   have hsimp : IsSimpleGroup (StatedProj (StatedSp 2 F)) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp F 2 (by norm_num)
       (Or.inl (Or.inr hK4'))
   have hq : CFSG.IsQuasisimple (StatedProj (StatedSp 2 F)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup exists_not_comm_projSp
+    LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple exists_not_comm_projSp
   have hres : ResidualOvergroupsAt (StatedProj (StatedSp 2 F)) (projUnipotent 2 F)
       (fun j : Fin 2 => (Q2 F j).map (proj 2 F)) := symplectic_two_residualOvergroupsAt hK
   have hinj : ∀ j : Fin 2, ∀ x ∈ perfectCore (Q2 F j), ∀ y ∈ perfectCore (Q2 F j),

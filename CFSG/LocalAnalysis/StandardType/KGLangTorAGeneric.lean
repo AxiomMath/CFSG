@@ -13,14 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem kgLangTorAGenAux_inducedAut_mk {K R : Type*} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (α : MulAut K) (k : K) :
-    kgInducedAut θ α (θ (QuotientGroup.mk k)) = θ (QuotientGroup.mk (α k)) := by
-  change (MulAut.congr θ) ((centerQuotAut K) α) (θ (QuotientGroup.mk k)) =
-    θ (QuotientGroup.mk (α k))
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply, centerQuotAut_mk]
-
 theorem kgLangTorA_inducedAut_trans {K R R' : Type*} [Group K] [Group R] [Group R']
     (θ : K ⧸ Subgroup.center K ≃* R) (e : R ≃* R') (α : MulAut K) :
     kgInducedAut (θ.trans e) α = MulAut.congr e (kgInducedAut θ α) := by
@@ -29,9 +21,9 @@ theorem kgLangTorA_inducedAut_trans {K R R' : Type*} [Group K] [Group R] [Group 
     obtain ⟨x, hx⟩ := (θ.trans e).surjective r
     obtain ⟨k, hk⟩ := QuotientGroup.mk_surjective x
     exact ⟨k, by rw [hk, hx]⟩
-  rw [← hk, kgLangTorAGenAux_inducedAut_mk (θ.trans e) α k]
+  rw [← hk, KGUniv.kgInducedAut_apply_mk (θ.trans e) α k]
   simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    kgLangTorAGenAux_inducedAut_mk θ α k]
+    KGUniv.kgInducedAut_apply_mk θ α k]
 
 theorem kgLangTorA_nonabelian {K R : Type*} [Group K] [Group R]
     (θ : K ⧸ Subgroup.center K ≃* R) (hK : commutator K = ⊤) {I : Set (MulAut R)}
@@ -61,7 +53,7 @@ theorem kgLangTorA_nonabelian {K R : Type*} [Group K] [Group R]
     obtain ⟨z, rfl⟩ := θ.surjective r
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective z
     show kgInducedAut θ α₀ (θ (QuotientGroup.mk k)) = θ (QuotientGroup.mk k)
-    rw [kgLangTorAGenAux_inducedAut_mk θ α₀ k, hq1 (QuotientGroup.mk (α₀ k)),
+    rw [KGUniv.kgInducedAut_apply_mk θ α₀ k, hq1 (QuotientGroup.mk (α₀ k)),
       hq1 (QuotientGroup.mk k)]
   exact hα₀ (by rw [hkg1]; exact hI1)
 
@@ -109,7 +101,7 @@ private theorem kgLangTorAGenAux_inducedAut_injective {K R : Type*} [Group K] [G
   have hz : ∀ l : K, a l * l⁻¹ ∈ Subgroup.center K := by
     intro l
     have h1 := congrArg (fun φ => φ (θ (l : K ⧸ Subgroup.center K))) ha
-    simp only [kgLangTorAGenAux_inducedAut_mk, MulAut.one_apply] at h1
+    simp only [KGUniv.kgInducedAut_apply_mk, MulAut.one_apply] at h1
     have h2 : l⁻¹ * a l ∈ Subgroup.center K := by
       have := inv_mem (QuotientGroup.eq.mp (θ.injective h1))
       simpa [mul_inv_rev] using this
@@ -246,7 +238,7 @@ theorem kgLangTorA_act {H K R : Type*} [Group H] [Group K] [Group R]
     rw [← QuotientGroup.eq]
     apply θ.injective
     show θ (QuotientGroup.mk (f₁ g)) = θ (QuotientGroup.mk (f₂ g))
-    rw [show f₁ g = α (κ g) from rfl, ← kgLangTorAGenAux_inducedAut_mk θ α (κ g), hψ g]
+    rw [show f₁ g = α (κ g) from rfl, ← KGUniv.kgInducedAut_apply_mk θ α (κ g), hψ g]
     rfl
   have hfeq : f₁ = f₂ := NbrLangTypeA.eq_of_mul_mem_center hH h
   intro hh

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.N1322.CaseBasic
 public import CFSG.RankThree.PartOne.N1322.CoreHyp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,17 +28,6 @@ theorem neg_one_not_mem {p : ℕ} [Fact p.Prime] {H : Subgroup (GL (Fin 3) (ZMod
   have h4 : (-1 : GL (Fin 3) (ZMod p)) ^ 3 = -1 := Odd.neg_one_pow ⟨1, rfl⟩
   rw [h4] at h3
   exact neg_one_ne_one_GL h2 h3
-
-theorem exists_fin4_zpow {G : Type*} [Group G] {g : G} (hg : orderOf g = 4) (z : ℤ) :
-    ∃ r : Fin 4, g ^ z = g ^ (r : ℕ) := by
-  have h0 : 0 ≤ z % (4 : ℤ) := Int.emod_nonneg z (by norm_num)
-  have h4 : z % (4 : ℤ) < 4 := Int.emod_lt_of_pos z (by norm_num)
-  refine ⟨⟨(z % 4).toNat, by omega⟩, ?_⟩
-  have h1 : g ^ (z % (orderOf g : ℤ)) = g ^ z := zpow_mod_orderOf g z
-  rw [hg] at h1
-  push_cast at h1
-  show g ^ z = g ^ ((z % 4).toNat)
-  rw [← h1, ← zpow_natCast, Int.toNat_of_nonneg h0]
 
 theorem stab_swap_form {p : ℕ} [Fact p.Prime] {d : CoreData (ZMod p)} (h : CoreHyp d)
     (hn4 : d.n = 4) {ρ t₀ : d.Lm} (hg : DihGens d.Lm d.n ρ t₀)

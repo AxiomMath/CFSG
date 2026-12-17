@@ -37,7 +37,7 @@ theorem c8_wTil_spin (D : Data G) (h1217 : R1217 D) (hA : RSp6SmallMod) {V₀ V 
       IsIrrOn (lBar V₀ V hV L) (wTil V₀ V hV L) ⊥ := by
   have h := hS.setting.hyp151
   have hL := hS.ne_bot
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have h8 : s15 D.M V₀ V hV L * gamma15 D.M V₀ V hV L = 8 := by
     rw [← c8_rk_vStar_eq D h1217 h hV hL]
     exact hc.2.1

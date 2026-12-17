@@ -37,8 +37,6 @@ variable {D : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8) {z : Perm (Fin 5)}
 
 include hD hz h hdec
 
-theorem isFixPt_p : IsFixPt D p := isFixPt_of_decomp hD hz h hdec
-
 theorem act_ep_ab_iff {x : Perm (Fin 5)} (hx : x ∈ D) :
     orth.act x (ep a b) = ep a b ↔ x ∈ That D :=
   (mem_That_iff_act hD hz h hdec hx).symm

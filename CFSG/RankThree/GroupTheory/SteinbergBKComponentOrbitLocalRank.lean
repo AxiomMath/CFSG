@@ -161,11 +161,11 @@ theorem component_orbit_ambient_local_rank_witness [Finite H] {r : ℕ} (hr : r.
     · rintro ⟨n, rfl⟩
       refine ⟨⟨MulAut.conj x ^ n, n, rfl⟩, ?_⟩
       change (MulAut.conj x ^ n) • L = _
-      rw [← map_zpow, CFSG.GroupActions.mulAut_smul_subgroup_eq_map]
+      rw [← map_zpow, mulAut_smul_eq_map]
     · rintro ⟨⟨g, n, rfl⟩, rfl⟩
       refine ⟨n, ?_⟩
       change _ = (MulAut.conj x ^ n) • L
-      rw [← map_zpow, CFSG.GroupActions.mulAut_smul_subgroup_eq_map]
+      rw [← map_zpow, mulAut_smul_eq_map]
   obtain ⟨k, hk⟩ := hx
   have hdvd : d ∣ r ^ k := by
     rw [← hd, hOorb, ← MulAction.index_stabilizer, ← hk]

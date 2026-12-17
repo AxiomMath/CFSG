@@ -92,12 +92,12 @@ theorem hB_of_localLieSystems (hp2 : p ≠ 2) (h0 : ModelClauseZero) (hA1 : Fund
         rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ht, ← map_mul, ← map_mul]
         exact congrArg (oddQuotMk f₀) (Subtype.ext (hz₀.central l hl).symm)
       have hRQ : CFSG.Open.IsQuasisimple ↥(D.Q i ⊓ Subgroup.centralizer ({t} : Set (OddQuot f₀))) :=
-        Components.quasisimple_of_equiv
+        Open.IsQuasisimple.of_mulEquiv
           (MulEquiv.subgroupCongr (inf_eq_left.mpr hcent)) (D.quasisimple i)
       exact isQuasisimple_of_isTwoComponent_of_isQuasisimple hRQ hM₁
     · exact involutionCentralizerB_of_isOddLieComponent (D.quasisimple i) hlie t ht1 ht2
         (Subgroup.le_normalizer htQ) M₁ hM₁
-  have hW := imageModOddCore_centralizer hz₀C (isPGroup_zpowers_of_mul_self_eq_one hz₀.sq)
+  have hW := imageModOddCore_centralizer hz₀C (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hz₀.sq)
   exact isQuasisimple_or_commutator_eq_bot_of_mem_component l2PrimeBalance
     (OddCore.quotient_corefree _) (D.isComponentOf i) htQ ht2 hQB hi hW M hM
 
@@ -169,7 +169,7 @@ theorem hB_of_localLieSystems_of_centralizes (hp2 : p ≠ 2) (h0 : ModelClauseZe
         exact (ht'L q hq).symm
       have hRQ : CFSG.Open.IsQuasisimple
           ↥(D.Q i ⊓ Subgroup.centralizer ({t'} : Set (OddQuot f₀))) :=
-        Components.quasisimple_of_equiv
+        Open.IsQuasisimple.of_mulEquiv
           (MulEquiv.subgroupCongr (inf_eq_left.mpr hcent)) (D.quasisimple i)
       exact isQuasisimple_of_isTwoComponent_of_isQuasisimple hRQ hM₁
     · have hnorm : t' ∈ Subgroup.normalizer ((D.Q i : Subgroup (OddQuot f₀)) : Set (OddQuot f₀)) :=
@@ -177,7 +177,7 @@ theorem hB_of_localLieSystems_of_centralizes (hp2 : p ≠ 2) (h0 : ModelClauseZe
           (map_conj_eq_of_centralizes hQ hi hperf hne ht'L)
       exact involutionCentralizerB_of_isOddLieComponent (D.quasisimple i) hlie t' ht'1 ht'2
         hnorm M₁ hM₁
-  have hW := imageModOddCore_centralizer htC (isPGroup_zpowers_of_mul_self_eq_one ht2)
+  have hW := imageModOddCore_centralizer htC (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ht2)
   exact isQuasisimple_or_commutator_eq_bot_of_centralizes l2PrimeBalance
     (OddCore.quotient_corefree _) hQ hi hperf hne ht'2 ht'L hQB hW M hM
 

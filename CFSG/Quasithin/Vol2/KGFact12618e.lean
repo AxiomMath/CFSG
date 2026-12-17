@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFact12618d
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.Quasithin.Vol2.KGFact12618c
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -152,12 +153,6 @@ variable {Γ : Type} [Group Γ] [Finite Γ]
 
 open scoped commutatorElement
 
-theorem relIndex_ne_zero_of_finite (H K : Subgroup Γ) : H.relIndex K ≠ 0 := by
-  intro h
-  have := Subgroup.relIndex_mul_card H K
-  rw [h, zero_mul] at this
-  exact (Nat.card_pos (α := ↥K)).ne this
-
 theorem a8_branch {Y K T T₀ B : Subgroup Γ} (hYK : Y ≤ Subgroup.normalizer (K : Set Γ))
     (hKY : K ≤ Y) (e : ↥K ≃* ↥(alternatingGroup (Fin 8))) (hT : IsSylowTwoOf T Y)
     (hBK : B < K) (hT₀4 : T₀.relIndex T ≤ 4)
@@ -275,8 +270,8 @@ theorem a8_branch {Y K T T₀ B : Subgroup Γ} (hYK : Y ≤ Subgroup.normalizer 
       Nat.mul_le_mul (by omega) hWcard
     omega
   have h2 := Subgroup.relIndex_le_of_le_right (inf_le_left : T ⊓ K ≤ T)
-    (relIndex_ne_zero_of_finite (Subgroup.normalizer (B : Set Γ)) T)
-  have h3 := Subgroup.relIndex_le_of_le_left hT₀N (relIndex_ne_zero_of_finite T₀ T)
+    (Stroth.s1_relIndex_ne_zero (Subgroup.normalizer (B : Set Γ)) T)
+  have h3 := Subgroup.relIndex_le_of_le_left hT₀N (Stroth.s1_relIndex_ne_zero T₀ T)
   omega
 
 end CFSG.Quasithin.H13.KG12618

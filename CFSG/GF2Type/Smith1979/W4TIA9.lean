@@ -90,7 +90,7 @@ theorem index_normalizer_LM_le (H : Hyp4 S g) (hw : S.width = 4) :
     rw [← hm]
     exact S.timmesfeld_12_4_1 H.conj_mem H.conj_ne (by omega) m
   rw [hstab, MulAction.index_stabilizer]
-  have ha0 : a ≠ 0 := S4.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  have ha0 : a ≠ 0 := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   have hne : ∀ v : MulAction.orbit S.Mbar a, (v : S.Qt) ≠ 0 := by
     rintro ⟨_, x, rfl⟩ h
     exact ha0 ((LinearEquiv.map_eq_zero_iff _).mp h)

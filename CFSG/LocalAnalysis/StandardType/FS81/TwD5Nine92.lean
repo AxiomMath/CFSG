@@ -21,9 +21,9 @@ private theorem primeCore_inf_sup_zpowers_eq_bot {G : Type} [Group G] [Finite G]
     GLAPPrimeCoreOf 3 (Subgroup.centralizer ({b₂} : Set G)) ⊓
       (Subgroup.zpowers b₀ ⊔ Subgroup.zpowers b₂) = ⊥ := by
   have h0 : IsElemAbelian 3 (Subgroup.zpowers b₀) :=
-    isElemAbelian_zpowers (by rw [← hb0]; exact pow_orderOf_eq_one b₀)
+    LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (by rw [← hb0]; exact pow_orderOf_eq_one b₀)
   have h2 : IsElemAbelian 3 (Subgroup.zpowers b₂) :=
-    isElemAbelian_zpowers (by rw [← hb2]; exact pow_orderOf_eq_one b₂)
+    LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (by rw [← hb2]; exact pow_orderOf_eq_one b₂)
   have hc : ∀ a ∈ Subgroup.zpowers b₀, ∀ b ∈ Subgroup.zpowers b₂, a * b = b * a := by
     intro a ha b hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha

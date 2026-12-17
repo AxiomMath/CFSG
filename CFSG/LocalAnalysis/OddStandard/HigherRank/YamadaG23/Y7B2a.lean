@@ -87,7 +87,7 @@ theorem y7b_M5_mem (c : Ctx7 G L) (hb : B5Std c) {x : G} :
     exact Subgroup.mem_normalizer_fintype fun n hn =>
       y7b_M6_norm_M4 c hb m (hb.h71.2.2.2.1 hm) n hn
   change x ∈ M3 c.s ⊔ M4 c.e ↔ ∃ a ∈ M3 c.s, ∃ b ∈ M4 c.e, x = a * b
-  exact mem_sup_iff_exists_mul_of_le_normalizer hM3norm
+  exact mem_sup_exists_mul_of_le_normalizer_aux hM3norm
 
 theorem y7b_card_M5 (c : Ctx7 G L) (hb : B5Std c) : Nat.card ↥(M5 c.e) = 2 ^ 8 := by
   have hM3norm : M3 c.s ≤ normalizer (M4 c.e : Set G) := by
@@ -98,7 +98,7 @@ theorem y7b_card_M5 (c : Ctx7 G L) (hb : B5Std c) : Nat.card ↥(M5 c.e) = 2 ^ 8
   have h3 : Nat.card ↥(M3 c.s) = 2 ^ 6 := y7b_card_M3 c hb
   have h4 : Nat.card ↥(M4 c.e) = 2 ^ 6 := y7b_card_M4 c hb
   have hcard : Nat.card ↥(M5 c.e) * Nat.card ↥(V2 c.e) = 2 ^ 6 * 2 ^ 6 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (H := M3 c.s) (K := M4 c.e) hM3norm
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := M3 c.s) (N := M4 c.e) hM3norm
     rw [h3, h4] at h
     simpa [M5, V2] using h
   rw [h2] at hcard

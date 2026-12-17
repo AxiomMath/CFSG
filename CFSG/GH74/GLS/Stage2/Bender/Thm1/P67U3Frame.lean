@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Aut
 public import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -56,8 +60,8 @@ theorem u3f_pigeon (hr : r.Prime) {x₁ x₂ y₁ y₂ : K} (hx₂ : x₂ ≠ 0)
   refine ⟨(m : ℕ) + (r - (m' : ℕ)), (n : ℕ) + (r - (n' : ℕ)), ?_, ?_⟩
   · rintro ⟨hM, hN⟩
     apply hne
-    have e1 := CFSG.GH74.GLS.Stage2.OddAut.eq_of_dvd_add_sub' m.isLt m'.isLt hM
-    have e2 := CFSG.GH74.GLS.Stage2.OddAut.eq_of_dvd_add_sub' n.isLt n'.isLt hN
+    have e1 := eq_of_dvd_add_sub m.isLt m'.isLt hM
+    have e2 := eq_of_dvd_add_sub n.isLt n'.isLt hN
     rw [Fin.ext e1, Fin.ext e2]
   · have hx₁ : x₁ = θ * x₂ := by rw [hθ, div_mul_cancel₀ _ hx₂]
     have hy₁ : y₁ = η * y₂ := by rw [hη, div_mul_cancel₀ _ hy₂]
@@ -78,12 +82,6 @@ theorem u3f_pigeon (hr : r.Prime) {x₁ x₂ y₁ y₂ : K} (hx₂ : x₂ ≠ 0)
             (x₂ ^ ((m : ℕ) + (r - (m' : ℕ))) * y₂ ^ ((n : ℕ) + (r - (n' : ℕ)))) := by ring
       _ = _ := by rw [key, one_mul]
 
-theorem u3f_fin3_cases : ∀ i j k x : Fin 3, i ≠ j → i ≠ k → j ≠ k → x = i ∨ x = j ∨ x = k := by
-  decide
-
-theorem u3f_exists_third : ∀ i j : Fin 3, i ≠ j → ∃ k, i ≠ k ∧ j ≠ k := by
-  decide
-
 theorem u3f_char_ne (hr : r.Prime) {da db : Fin 3 → K} (hda : ∀ i, da i ≠ 0)
     (hdb : ∀ i, db i ≠ 0) (hra : ∀ i j, da i ^ r = da j ^ r) (hrb : ∀ i j, db i ^ r = db j ^ r)
     (hsc : ∀ m n : ℕ, (∀ i j, da i ^ m * db i ^ n = da j ^ m * db j ^ n) → r ∣ m ∧ r ∣ n)
@@ -97,7 +95,7 @@ theorem u3f_char_ne (hr : r.Prime) {da db : Fin 3 → K} (hda : ∀ i, da i ≠ 
   apply hsc m n
   have hall : ∀ x, da x ^ m * db x ^ n = da i ^ m * db i ^ n := by
     intro x
-    rcases u3f_fin3_cases i j k x hij hik hjk with hx | hx | hx
+    rcases eq_or_eq_or_eq_of_distinct i j k x hij hik hjk with hx | hx | hx
     · rw [hx]
     · rw [hx, ← hdaij, ← hdbij]
     · rw [hx]; exact hv.symm
@@ -125,10 +123,6 @@ theorem u3f_cancel (hσ : ∀ c, σ (σ c) = c) {x y z : K} (h1 : σ x * z = 1) 
   have h3 : σ x = σ y := mul_right_cancel₀ hz (h1.trans h2.symm)
   rw [← hσ x, h3, hσ]
 
-theorem u3f_rel {s g d : K} (hg : g ≠ 0) (h : s * g * d = g) : s * d = 1 := by
-  apply mul_right_cancel₀ hg
-  linear_combination h
-
 theorem u3f_norm_aux (T U : K) (hn : σ T * T = 1) (hj : U * σ T = 1) : U = T := by
   apply mul_right_cancel₀ (left_ne_zero_of_mul_eq_one hn)
   rw [hj, mul_comm]
@@ -144,13 +138,13 @@ theorem u3f_offdiag (hσ : ∀ c, σ (σ c) = c) (hr : r.Prime) {da db : Fin 3 �
     {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) : G i j = 0 := by
   by_contra hG
   have rel : ∀ x y, G x y ≠ 0 → σ (da x) * da y = 1 ∧ σ (db x) * db y = 1 :=
-    fun x y hxy => ⟨u3f_rel hxy (hGa x y), u3f_rel hxy (hGb x y)⟩
+    fun x y hxy => ⟨uqf_rel hxy (hGa x y), uqf_rel hxy (hGb x y)⟩
   obtain ⟨h1a, h1b⟩ := rel i j hG
   obtain ⟨l, hl⟩ := hrow k
   obtain ⟨hla, hlb⟩ := rel k l hl
   have hne : ∀ {x y : Fin 3}, x ≠ y → da x ≠ da y ∨ db x ≠ db y :=
     fun hxy => u3f_char_ne hr hda hdb hra hrb hsc hxy
-  rcases u3f_fin3_cases i j k l hij hik hjk with hl' | hl' | hl'
+  rcases eq_or_eq_or_eq_of_distinct i j k l hij hik hjk with hl' | hl' | hl'
   · rw [hl'] at hla hlb
     rcases hne hjk with h | h
     · exact h (u3f_dual hσ hla h1a)
@@ -173,7 +167,7 @@ theorem u3f_offdiag (hσ : ∀ c, σ (σ c) = c) (hr : r.Prime) {da db : Fin 3 �
     have hjt := u3f_norm_aux _ _ hnorm hj
     have hall : ∀ x, da x ^ m * db x ^ n = da k ^ m * db k ^ n := by
       intro x
-      rcases u3f_fin3_cases i j k x hij hik hjk with hx | hx | hx
+      rcases eq_or_eq_or_eq_of_distinct i j k x hij hik hjk with hx | hx | hx
       · rw [hx, hv]
       · rw [hx, hjt]
       · rw [hx]
@@ -292,7 +286,7 @@ theorem u3f_eig_pow {r : ℕ} {x B : GL (Fin 3) K} {d : Fin 3 → K} {u : Kˣ}
     (hxu : x ^ r = GeneralLinearGroup.scalar (Fin 3) u) (i : Fin 3) : d i ^ r = u := by
   have h1 := (u3f_scalar_iff B.isUnit (CFSG.GH74.GLS.Stage2.OddAut.mul_pow_diag hx r) (u : K)).mp
   have h2 : (x : Matrix (Fin 3) (Fin 3) K) ^ r = (u : K) • (1 : Matrix (Fin 3) (Fin 3) K) := by
-    rw [← Units.val_pow_eq_pow_val, hxu, CFSG.GH74.GLS.Stage2.OddAut.coe_scalar_smul]
+    rw [← Units.val_pow_eq_pow_val, hxu, coe_scalar_smul]
   exact h1 h2 i
 
 theorem u3f_hsc {r : ℕ} {a b B : GL (Fin 3) K} {da db : Fin 3 → K}
@@ -316,7 +310,7 @@ theorem u3f_hsc {r : ℕ} {a b B : GL (Fin 3) K} {da db : Fin 3 → K}
   have ht : da 0 ^ m * db 0 ^ n ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (hda0 0)) (pow_ne_zero _ (hdb0 0))
   refine ⟨Units.mk0 _ ht, Units.ext ?_⟩
-  rw [CFSG.GH74.GLS.Stage2.OddAut.coe_scalar_smul, Units.val_mk0]
+  rw [coe_scalar_smul, Units.val_mk0]
   exact (u3f_scalar_iff B.isUnit hmat _).mpr (fun i => hmn i 0)
 
 theorem u3f_eig_scale {x B : Matrix (Fin 3) (Fin 3) K} {d : Fin 3 → K} (c : Fin 3 → K)

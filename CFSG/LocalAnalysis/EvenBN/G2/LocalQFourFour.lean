@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalYTwentyOne
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalQFourTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,27 +11,6 @@ namespace CFSG.LocalAnalysis.EvenBN.G2
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.UnbalancedCatalog CFSG.ComponentClassification.RankTwoExceptional
-
-theorem mem_normalizer_centralizer_of_mem_normalizer {G : Type*} [Group G] {N : Subgroup G}
-    {x : G} (hx : x ∈ normalizer (N : Set G)) :
-    x ∈ normalizer (centralizer (N : Set G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  simp only [SetLike.mem_coe, mem_centralizer_iff]
-  constructor
-  · intro hy z hz
-    have hz' : x⁻¹ * z * x ∈ N := by
-      have := (mem_normalizer_iff.1 (inv_mem hx) z).1 hz
-      rwa [inv_inv] at this
-    have e := hy _ hz'
-    calc z * (x * y * x⁻¹) = x * ((x⁻¹ * z * x) * y) * x⁻¹ := by group
-      _ = x * (y * (x⁻¹ * z * x)) * x⁻¹ := by rw [e]
-      _ = x * y * x⁻¹ * z := by group
-  · intro hy z hz
-    have e := hy _ ((mem_normalizer_iff.1 hx z).1 hz)
-    calc z * y = x⁻¹ * ((x * z * x⁻¹) * (x * y * x⁻¹)) * x := by group
-      _ = x⁻¹ * ((x * y * x⁻¹) * (x * z * x⁻¹)) * x := by rw [e]
-      _ = y * z := by group
 
 theorem le_centralizer_of_inf_centralizer_le {G : Type*} [Group G] [Finite G]
     {A N J : Subgroup G} (hAN : A ≤ normalizer (N : Set G))
@@ -39,10 +20,10 @@ theorem le_centralizer_of_inf_centralizer_le {G : Type*} [Group G] [Finite G]
     A ≤ centralizer (N : Set G) := by
   intro a ha
   have hAC : A ≤ normalizer ((A ⊓ centralizer (N : Set G) : Subgroup G) : Set G) := fun x hx =>
-    Common.mem_normalizer_inf (le_normalizer hx)
-      (mem_normalizer_centralizer_of_mem_normalizer (hAN hx))
+    mem_normalizer_inf_of_mem (le_normalizer hx)
+      (mem_normalizer_centralizer_of_mem (hAN hx))
   have hJC : J ≤ normalizer ((A ⊓ centralizer (N : Set G) : Subgroup G) : Set G) := fun j hj =>
-    Common.mem_normalizer_inf (hJA hj) (mem_normalizer_centralizer_of_mem_normalizer
+    mem_normalizer_inf_of_mem (hJA hj) (mem_normalizer_centralizer_of_mem
       (Subgroup.centralizer_le_normalizer _ (hJN hj)))
   obtain ⟨c, hc, n, hn, rfl⟩ := Common.exists_mem_inf_centralizer_mul_of_coprime inf_le_left hAC
     hJA hJC hsolv hcop ha fun j hj => by

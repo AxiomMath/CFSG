@@ -19,7 +19,7 @@ variable (C : Core G T L I n V₁)
 theorem psi_conj (l : ↥L) (a b : ↥(fsuV T I)) (hab : (b : G) = l * a * (l : G)⁻¹) :
     C.St.D.ψ b = natAct3 (C.St.D.θ l) (C.St.D.ψ a) := by
   have h : conjAct (fsuV T I) ⟨l, C.St.D.hnorm l.2⟩ a = b :=
-    Subtype.ext (by rw [conjAct_coe_apply, hab])
+    Subtype.ext (by rw [AutOn.coe_conjAct_apply, hab])
   rw [← h, C.St.D.equiv]
 
 @[expose] noncomputable def betaV : ↥(fsuV T I) →* Wm (GaloisField 2 n) :=
@@ -68,7 +68,7 @@ theorem betaV_conj (k : ↥(LOf L V₁)) (a b : ↥(fsuV T I)) (hab : (b : G) = 
       ((C.alpha k : SL(2, GaloisField 2 n)) : Matrix (Fin 2) (Fin 2) (GaloisField 2 n)) *ᵥ
         Multiplicative.toAdd (C.betaV a) := by
   rw [C.coe_alpha]
-  exact C.betaV_conj_of_mem_Pt ⟨k, lOf_le_L k.2⟩ (C.theta_mem_Pt k) a b hab
+  exact C.betaV_conj_of_mem_Pt ⟨k, SecA.lOf_le_L k.2⟩ (C.theta_mem_Pt k) a b hab
 
 theorem betaV_conj_dg (l : ↥L) {c : GaloisField 2 n} (hc : c ≠ 0) (hl : C.St.D.θ l = dg c hc)
     (a b : ↥(fsuV T I)) (hab : (b : G) = l * a * (l : G)⁻¹) :
@@ -134,7 +134,7 @@ theorem betaU_conj (k : ↥(LOf L V₁))
       ((C.alpha k : SL(2, GaloisField 2 n)) : Matrix (Fin 2) (Fin 2) (GaloisField 2 n)) *ᵥ
         Multiplicative.toAdd (C.betaU a) := by
   rw [C.coe_alpha]
-  exact C.betaU_conj_of_mem_Pt1 ⟨k, lOf_le_L k.2⟩ (C.theta_mem_Pt1 k) a b hab
+  exact C.betaU_conj_of_mem_Pt1 ⟨k, SecA.lOf_le_L k.2⟩ (C.theta_mem_Pt1 k) a b hab
 
 theorem betaU_conj_dg (l : ↥L) {c : GaloisField 2 n} (hc : c ≠ 0) (hl : C.St.D.θ l = dg c hc)
     (a b : ↥(conjClosure (fsuV T I) (Subgroup.normalizer (V₁ : Set G))))

@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Recognition.LyonsFinalFamiliesBase
 public import CFSG.Sporadic.Recognition.LyonsFinalGlue
 public import CFSG.Sporadic.Recognition.LyonsFinalMain
 public import CFSG.Sporadic.Recognition.LyonsSimsRecognition
+import Certificates.Kernel.LyTr.Tau
+import CFSG.Shared.Certificates.Kernel.LyTr.Tr
 
 public section
 
@@ -30,7 +32,7 @@ theorem lyContains_of_families_modular {R Rfam : List (List (Fin 6 × Bool))}
   obtain ⟨t, ρ, D⟩ := exists_lyData_of_oneClassDoubleCover hone
   obtain ⟨x₁, x₂, x₃, S⟩ := D.exists_lyStd
   obtain ⟨φ, hφY, hφT, hφK, M, hMtx, k, hk⟩ := D.exists_stage_txW_of_certificates' S
-  have hfamG := lift_gOf_of_famRel D S yOK_of_certificate trCheck_eq_true tauOK_eq_true φ hφY
+  have hfamG := lift_gOf_of_famRel D S yOK_of_certificate CertificateChecks.KernelLyBase.trCheck_true CertificateChecks.KernelLyTr.tauOK_of φ hφY
     hφT hφK M hMtx hk hfam
   refine ⟨gOf φ k, ⟨0, gOf_zero_ne_one φ k Ly0.modelChecks_of_certificate⟩, fun r hr => ?_⟩
   have hle : Subgroup.normalClosure {x : FreeGroup (Fin 6) | x ∈ Rfam.map FreeGroup.mk} ≤

@@ -7,6 +7,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,9 +30,6 @@ omit [Finite X] in
 theorem catalog_red (h : CFSG.AGLEmbedding.CatalogSimpleSections X) :
     CFSG.AGLEmbedding.CatalogSimpleSections (Red X) :=
   h.quotient _
-
-theorem not_dvd_core : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (primeComplementCore_coprime 3)
 
 omit [Finite X] in
 theorem ker_pr : (pr X).ker = primeComplementCore (G := X) 3 :=
@@ -66,19 +64,11 @@ theorem sylow_map {S : Subgroup X} (hS : IsSylowOf 3 S ⊤) : IsSylowOf 3 (S.map
   rw [Subgroup.relIndex_top_right] at hidx ⊢
   exact fun h => hidx (h.trans (Subgroup.index_map_dvd S (QuotientGroup.mk'_surjective _)))
 
-omit [Finite X] in
-theorem isPGroup_zpowers {u : X} {n : ℕ} (h : u ^ 3 ^ n = 1) : IsPGroup 3 (zpowers u) := by
-  intro g
-  obtain ⟨i, hi⟩ := mem_zpowers_iff.mp g.2
-  refine ⟨n, Subtype.ext ?_⟩
-  show (g : X) ^ 3 ^ n = 1
-  rw [← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 theorem lift_centralizer {u : X} {n : ℕ} (h : u ^ 3 ^ n = 1) {y : Red X}
     (hy : y * pr X u = pr X u * y) : ∃ c : X, c * u = u * c ∧ pr X c = y := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcent := CFSG.GroupTheory.SteinbergBS.centralizer_map_mk'_eq (G := X) (p := 3)
-    (N := primeComplementCore (G := X) 3) not_dvd_core (isPGroup_zpowers h)
+    (N := primeComplementCore (G := X) 3) not_dvd_core (a6vi_isPGroup_zpowers h)
   have hyc : y ∈ centralizer (((zpowers u).map (pr X) : Subgroup (Red X)) : Set (Red X)) := by
     rw [mem_centralizer_iff]
     rintro _ ⟨w, hw, rfl⟩

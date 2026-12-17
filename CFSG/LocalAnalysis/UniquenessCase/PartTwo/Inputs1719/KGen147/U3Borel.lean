@@ -1,6 +1,5 @@
 module
 
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Open.StatedDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryInvolution
@@ -18,7 +17,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.Assembly.QuasithinDefs
-import CFSG.Foundations
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
@@ -32,6 +30,7 @@ import CFSG.RankThree.PartOne.Assembly
 import CFSG.RankThree.PartOne.CTP.StrongPSylow
 import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -83,7 +82,7 @@ theorem exists_isCoatom_normalizer_of_psu {L : Type} [Group L] [Finite L] {f : �
   have : Fact (Nat.Prime 7) := ⟨hp⟩
   obtain ⟨T, hRT⟩ := hR.exists_le_sylow
   obtain ⟨P, hP⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_equiv_map_eq e T P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T P
   refine ⟨T, hRT, T.isPGroup, ?_, ?_⟩
   · have hco := CFSG.AGLEmbedding.UnitaryModel.isCoatom_normalizer_rootGroup J hJ hK hfix hq
     rw [← hP, ← he', ← Subgroup.map_equiv_normalizer_eq] at hco

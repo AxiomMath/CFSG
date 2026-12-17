@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.GLBDefs
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -14,31 +16,8 @@ universe u
 
 variable {G : Type u} [Group G] [Finite G]
 
-theorem pRank_bddAbove (p : ℕ) (hp : p.Prime) (H : Subgroup G) :
-    BddAbove {rank | ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian p E ∧
-      Nat.card E = p ^ rank} := by
-  refine ⟨Nat.card G, ?_⟩
-  rintro rank ⟨E, _, _, hcard⟩
-  exact (Nat.lt_pow_self hp.one_lt).le.trans
-    (hcard ▸ E.card_le_card_group)
-
 theorem pRank_le_card (p : ℕ) (hp : p.Prime) (H : Subgroup G) :
     pRank p H ≤ Nat.card G := CFSG.SectionRank.pRank_le_card_of_one_lt hp.one_lt H
-
-omit [Finite G] in
-theorem pRank_nonempty (p : ℕ) (H : Subgroup G) :
-    {rank | ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian p E ∧
-      Nat.card E = p ^ rank}.Nonempty := by
-  refine ⟨0, ⊥, bot_le, ?_, ?_⟩
-  · refine ⟨inferInstance, ?_⟩
-    intro element helement
-    simp only [Subgroup.mem_bot] at helement
-    simp [helement]
-  · simp
-
-theorem pRank_attained (p : ℕ) (hp : p.Prime) (H : Subgroup G) :
-    ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian p E ∧ Nat.card E = p ^ pRank p H :=
-  CFSG.SectionRank.exists_pRank hp.one_lt H
 
 theorem pRank_mono (p : ℕ) (hp : p.Prime) {H K : Subgroup G} (hHK : H ≤ K) :
     pRank p H ≤ pRank p K := CFSG.SectionRank.pRank_mono hp.one_lt hHK
@@ -73,7 +52,7 @@ theorem evenRank_attained (hpositive : 0 < evenRank G) :
     change sSup {rank | ∃ (p : ℕ) (H : Subgroup G), p.Prime ∧ p ≠ 2 ∧
       IsTwoLocal H ∧ pRank p H = rank} = 0
     rw [hset]
-    exact csSup_empty
+    exact sSup_empty
   omega
 
 theorem prime_dvd_card_of_positive_rank (p : ℕ) (hp : p.Prime) (H : Subgroup G)
@@ -209,15 +188,6 @@ theorem subgroup_le_weakCore_of_rank (p : ℕ) (hp : p.Prime) (P : Subgroup G)
     (hrank : 3 ≤ pRank p P) : P ≤ GLBWeakCore p P := by
   exact Subgroup.le_normalizer.trans (normalizer_le_weakCore_of_rank p hp P hrank)
 
-omit [Finite G] in
-theorem commutative_subgroup_le_centralizer {E Q : Subgroup G}
-    (hcomm : IsMulCommutative E) (hQE : Q ≤ E) : E ≤ Subgroup.centralizer (Q : Set G) := by
-  intro element helement
-  apply Subgroup.mem_centralizer_iff.mpr
-  intro other hother
-  exact congrArg Subtype.val
-    ((isMulCommutative_iff.mp hcomm) (⟨other, hQE hother⟩ : E) ⟨element, helement⟩)
-
 theorem normalizer_le_weakCore_of_commutative_overgroup (p : ℕ) (hp : p.Prime)
     {P E Q : Subgroup G} (hEP : E ≤ P) (hQE : Q ≤ E) (hcomm : IsMulCommutative E)
     (hQrank : 2 ≤ pRank p Q) (hErank : 3 ≤ pRank p E) :
@@ -298,7 +268,7 @@ theorem twoLocalRank_attained (p : ℕ) (hp : p.Prime)
   have hzero : GLBTwoLocalRank p G = 0 := by
     change sSup {rank | ∃ H : Subgroup G, IsTwoLocal H ∧ pRank p H = rank} = 0
     rw [hset]
-    exact csSup_empty
+    exact sSup_empty
   omega
 
 theorem betaFour_has_bmax {p : ℕ} (hp : p ∈ GLBBetaFour G) :
@@ -407,10 +377,6 @@ theorem normalizer_le_normalizer_characteristic {H : Subgroup G}
     H.normalizerMonoidHom_apply_apply_coe ⟨element, helement⟩ representative⟩
 
 omit [Finite G] in
-theorem pCoreOf_le (p : ℕ) (H : Subgroup G) : pCoreOf p H ≤ H := by
-  exact Subgroup.map_subtype_le (pCore p H)
-
-omit [Finite G] in
 theorem subgroup_normalizes_pCoreOf (p : ℕ) (H : Subgroup G) :
     H ≤ Subgroup.normalizer (pCoreOf p H : Set G) := by
   exact Subgroup.le_normalizer.trans
@@ -507,3 +473,44 @@ theorem odd_pSubgroup_twoCore_action_injective (p : ℕ) (hp : p.Prime)
   exact Subgroup.mem_bot.mp hinf
 
 end CFSG.PreuniquenessRankFour.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S11
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem y10x_normalizer_centralizer_set {S : Set G} {a : G} (ha : a ∈ Subgroup.centralizer S) :
+    a ∈ Subgroup.normalizer (Subgroup.centralizer S : Set G) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro h
+  constructor
+  · intro hh
+    exact r5gl_conj_mem_centralizer ha hh
+  · intro hh
+    have h2 := r5gl_conj_mem_centralizer (inv_mem ha) hh
+    have e : a⁻¹ * (a * h * a⁻¹) * a⁻¹⁻¹ = h := by group
+    rwa [e] at h2
+
+end CFSG.LocalAnalysis.GLTheoremA.S11
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+public theorem rk5_le_pRank {H E : Subgroup G} (hEH : E ≤ H) (hE : IsElemAbelian 3 E) {k : ℕ}
+    (hk : Nat.card E = 3 ^ k) : k ≤ CFSG.Open.pRank 3 H :=
+  CFSG.SectionRank.le_pRank (by norm_num) hEH hE hk
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110
+open CFSG.Open
+variable {G : Type} [Group G]
+
+public theorem isElemAbelian_conj {p : ℕ} (g : G) {H : Subgroup G} (hH : IsElemAbelian p H) :
+    IsElemAbelian p (GLBConj g H) :=
+  CFSG.SectionRank.isElemAbelian_map hH _
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110

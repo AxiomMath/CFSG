@@ -12,17 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.P3
 open Matrix CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 open scoped commutatorElement
 
-theorem card_map_eq_of_ker {G H : Type*} [Group G] [Group H] (f : G →* H) (K : Subgroup G)
-    (hf : ∀ x ∈ K, f x = 1 → x = 1) : Nat.card (K.map f) = Nat.card K := by
-  have hinj : Function.Injective (f.comp K.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hf x x.2 hx)
-  have hr : (f.comp K.subtype).range = K.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hr]
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
-
 theorem mem_centralizer_of_mk_mem {G : Type*} [Group G] (Z : Subgroup G) [Z.Normal]
     (hZ : Z ≤ Subgroup.center G) (hZ3 : ∀ z ∈ Z, z ^ 3 = 1 → z = 1) {a : G} (ha : a ^ 3 = 1)
     {g : G}

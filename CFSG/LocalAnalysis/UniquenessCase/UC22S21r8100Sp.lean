@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20d
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Cert13
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -54,7 +55,7 @@ theorem uc22s21r8100_sp_of_not_dvd {D : Data G}
     rcases hshape A hA with hX | hX
     · exact uc22p22g_center_bot hX
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-      exact uc22p21k_center_eq_bot (uc22p2214_calC_of_mem_conjSetOf hL hA).2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (uc22p2214_calC_of_mem_conjSetOf hL hA).2.2
   have hN : ∀ A ∈ conjSetOf D.M L, ∀ g ∈ D.M, Odd (orderOf g) →
       g ∈ normalizer (A : Set G) := fun A hA g hg hodd =>
     uc22p2214_mem_normalizer_of_odd (by rw [uc22p2214_conjSetOf_eq hA]; exact hc2) hg hodd
@@ -135,7 +136,7 @@ theorem uc22s21r8100_sp_of_not_dvd {D : Data G}
     sup_le_sup (zpowers_le.2 (Subgroup.mem_inf.1 ha₁).2) (zpowers_le.2 (Subgroup.mem_inf.1 ha₂).2)
   have hEM : E ≤ D.M := hEZ.trans (inf_le_left.trans hRM)
   have hMO : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hr hr2 hpp hp2
     (pCoreOf 2 D.M) A E (UC6S846.isPGroup_pCoreOf D.M) (hAM.trans hMO)
     (hEM.trans hMO) hAel.isPGroup hEel.isPGroup (fun e he a ha =>
@@ -144,8 +145,8 @@ theorem uc22s21r8100_sp_of_not_dvd {D : Data G}
   have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
   have hΓ := h76p r hr E hEM hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp (le_inf hA'M hA'C) hA'el hA'c))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hA'M hA'C) hA'el hA'c))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp
       (le_inf hA'M (hA'C.trans ((Subgroup.centralizer_le hXE).trans
         (Subgroup.centralizer_le_normalizer _)))) hA'el hA'c))
   exact hnot (h614 (UC6S846.sig_subset_sig1 hSg hns) r hr hr2 hrσ R hR E hEZ hEel hEc hΓ)

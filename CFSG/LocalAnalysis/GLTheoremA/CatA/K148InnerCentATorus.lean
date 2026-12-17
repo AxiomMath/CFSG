@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergBID4A2CharCentralizer
 public import CFSG.CGT.PushingUpLit.BHS.Prelim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -100,7 +101,7 @@ theorem mem_d4A2Qv_of_pow_two_pow {L : Type} [Field L] [IsAlgClosed L] [CharP L 
   rw [Set.mem_mul] at hmem
   obtain ⟨h, hh, w, hw, rfl⟩ := hmem
   obtain ⟨w', hw', hpow'⟩ :=
-    CFSG.CGT.PushingUpLit.BHS.pow_mul_mem_of_mem_normalizer (hle hh) hw (2 ^ k)
+    pow_mul_mem_of_mem_normalizer (hle hh) hw (2 ^ k)
   have hQ : h ^ (2 ^ k) ∈ CFSG.RankThree.Chevalley.d4A2Qv L v := by
     have h1 : h ^ (2 ^ k) = w'⁻¹ := by
       rw [hpow'] at hpow

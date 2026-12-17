@@ -93,7 +93,7 @@ theorem kf133TwoNe_of_res (hS : SchreierFor InCatalog)
       B ∈ admissibleTriples p E := by
     intro B hBE hBcard hIB
     obtain ⟨-, S, -, hS1, hS2, hSB, -⟩ := hIB
-    exact ⟨hBE, isElementaryAbelian_of_le h.E_elem hBE, hBcard, S, hS1, hS2, hSB⟩
+    exact ⟨hBE, AlphaTheory.isElementaryAbelian_of_le_alpha h.E_elem hBE, hBcard, S, hS1, hS2, hSB⟩
   by_cases hcD : c ∈ thetaQuotientCentralizer p E I
   ·
     have hKq : CFSG.IsQuasisimple ↥K := by
@@ -107,7 +107,7 @@ theorem kf133TwoNe_of_res (hS : SchreierFor InCatalog)
         interval_cases r <;> exact hKR
       exact S15K.isQuasisimple_of_model hmod
     exact ⟨L, hF13.inZeroStar, sectionTenRel_of_trivial_action_fix hS h hKq.1
-      (Sec125.ne_bot_of_isQuasisimple hKq) (hF13.kt_le L hF13.inZeroStar t ht htL K hK) he1 heE hI
+      (Quasithin.S152V.ne_bot_of_quasisimple hKq) (hF13.kt_le L hF13.inZeroStar t ht htL K hK) he1 heE hI
       hKI (Subgroup.map_subtype_le _ : autFixedInG E t ≤ E) (isKt_le_centralizer_fixed hK)
       (isKt_centralizes_fixed_theta hp hK he) (commutator_zpowers_le_theta hcD)⟩
   rcases hRes G p A c L E h hF hF13 hT hEA t ht htL K hK e he he1 I hI hKI hcD with

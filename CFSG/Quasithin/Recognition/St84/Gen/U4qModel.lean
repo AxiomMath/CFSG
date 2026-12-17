@@ -49,7 +49,7 @@ noncomputable def quotPerfectCoreParP (h : UnitaryFieldData 2 m K) (hm : 2 ≤ m
     exact ⟨⟨levHom h A, levHom_range_le_perfectCore h hm ⟨A, rfl⟩⟩, rhoF_levHom h A⟩
   have hker : φ.ker = CFSG.pCore 2 ↥(perfectCore (parP h)) := by
     ext x
-    rw [MonoidHom.mem_ker, CFSG.Quasithin.F1.mem_pCore_iff_coe]
+    rw [MonoidHom.mem_ker, A38c8.mem_pCore_iff_coe']
     constructor
     · intro hx
       rw [pCoreOf_perfectCore_parP h hm]

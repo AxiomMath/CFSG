@@ -23,7 +23,7 @@ theorem coreParabolicSlice_of_radicalSzComponent
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hm := h.lieModel_twistedF4 hF3 hev hL2
   have hK : CFSG.Blueprint.LieModel ↥K .twistedF4 0 2 n :=
-    CFSG.Blueprint.LieModel.of_quotient_center
+    GH74.E2.lieModel_of_center_bot
       (center_eq_bot_of_lieModel_twistedF4 h.quasisimple hm) hm
   obtain ⟨U, hU, hUK, -, hrad, hNLU, -, -, -, -, -, -⟩ := h.exists_radical_normalizer hL2
   have hU2 : IsPGroup 2 U := hrad ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _

@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.Geom
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L63
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T66
@@ -10,6 +9,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KHat
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KOfKHat
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T66
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L63
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,9 +35,9 @@ theorem khat_apply_balance
       theorem_6_6_b h (h.apply_mem_msig ha ha1) (thetaOf_le_apply ha ha1)
     have h1 := theorem_5_15_g (h.kSetting_apply ha ha1) hKA
       (Subgroup.zpowers_le.mpr hb : Subgroup.zpowers b ≤ A)
-    rw [centralizer_zpowers_eq_singleton b] at h1
+    rw [centralizer_zpowers_om b] at h1
     rw [← h.isFunctor.inf_centralizer_eq_thetaOf ha ha1 (Subgroup.zpowers_le.mpr hb),
-      centralizer_zpowers_eq_singleton b, h1]
+      centralizer_zpowers_om b, h1]
   rw [key ha ha1 hb hb1, sup_comm, ← key hb hb1 ha ha1]
   exact inf_le_left
 

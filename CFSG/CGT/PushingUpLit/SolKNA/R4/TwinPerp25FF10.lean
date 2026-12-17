@@ -85,7 +85,7 @@ theorem FSet.exists_datum (F : FSet r n R S t K' W S₁ R₁ R₂ t₁ u₁ u₂
     · rw [hS'map]
       exact htQ
     · exact orderOf_eq_prime (by rw [pow_two]; exact hbase.inv.sq) hbase.inv.ne_one
-    · exact (TwinADescent.coreAt_le_left b _).trans (isUniqueInvolution_le_centralizer hbase.inv)
+    · exact (TwinADescent.coreAt_le_left b _).trans (PhilipHall.Frame.le_centralizer_of_unique hbase.inv)
     · exact TwinEdge.isPGroup_two_quotient_of_le (TwinADescent.coreAt_le_left b _) F.h2K
   have hSC : ((TwinEdge.sylowOf hQ : Sylow 2 ↥(coreAt b (tightCore R))) :
       Subgroup ↥(coreAt b (tightCore R))).map (coreAt b (tightCore R)).subtype ≤

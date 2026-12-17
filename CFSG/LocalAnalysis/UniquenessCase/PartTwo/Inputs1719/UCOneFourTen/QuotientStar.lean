@@ -110,7 +110,7 @@ theorem map_le_normalizer_map {H L W : Subgroup G} (hW : W ≤ normalizer (L : S
     (W.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) ≤
       normalizer (((L.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) :
         Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-  CFSG.GroupTheory.map_subgroupOf_le_normalizer (M := H) (B := W) (X := L)
+  Quasithin.J4L4.map_le_normalizer_map (H := H) (P := W) (B := L)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) hW
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC410

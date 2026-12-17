@@ -128,7 +128,7 @@ theorem exists_typeC_of_split (h41 : Sec4.Item4_1LargePrime) {A L F Y P : Subgro
   have hP'81 : Nat.card P' = 81 := by
     have hXN : Subgroup.zpowers x ≤ Subgroup.normalizer (F : Set G) :=
       Subgroup.zpowers_le.mpr hxN
-    have h1 := Sec6.card_sup_mul_card_inf hXN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hXN
     rw [Sec13.zpowers_inf_eq_bot hx3 hxF, Subgroup.card_bot, mul_one, Nat.card_zpowers, hxo,
       hF27, sup_comm] at h1
     rw [hP'def]

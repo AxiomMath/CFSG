@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Nb
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1c
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -73,13 +74,13 @@ theorem uc22r3p_pX {D : Data G} {L K : Subgroup G} (hL : L ∈ calC D.M) (hK : K
         CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 hSz
       rw [Nat.card_congr
           (e.trans (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a)).toEquiv,
-        CFSG.SectionRank.card_suzukiMatrixGroup a ha]
+        BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha]
     have hpL : p ∣ Nat.card (Bar2 L) := by
       have e : (2 ^ n) ^ 2 + 1 = 2 ^ (2 * n) + 1 := by rw [← pow_mul, mul_comm]
       rw [hcard, e]
       exact ((uc22r8100b_dvd_of_modEq hc).mul_right _).mul_right _
     refine ⟨p, hp, P2214R.two_le_pRank_pair hL hc2 hpp hp2 ?_, fun _ => h12 ?_⟩
-    · rw [uc22p21k_center_eq_bot hL.2.2, Subgroup.index_bot]
+    · rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2, Subgroup.index_bot]
       exact hpL
     · have h6 : 2 ^ 6 ∣ (2 ^ n) ^ 2 := by
         rw [← pow_mul]
@@ -183,10 +184,10 @@ theorem conj_mem_V (u : R3Pair D L K n p) {x₀ x₁ : Bar2 D.M} (hx₀ : x₀ �
     exact mul_mem hτ ((mem_normalizer_iff.1 hN τ⁻¹).1 (inv_mem hτ))
   have hS : ∀ {s}, s ∈ barImage D.M D.T → s ∈ barImage D.M L ⊔ barImage D.M K →
       s ∈ zpowers (x₀ * x₁⁻¹) ⊔ (barImage D.M D.T ⊓ (barImage D.M L ⊔ barImage D.M K)) :=
-    fun h₁ h₂ => mem_sup_right ⟨h₁, h₂⟩
+    fun h₁ h₂ => Subgroup.mem_sup_right ⟨h₁, h₂⟩
   have hy : x₀ * x₁⁻¹ ∈
       zpowers (x₀ * x₁⁻¹) ⊔ (barImage D.M D.T ⊓ (barImage D.M L ⊔ barImage D.M K)) :=
-    mem_sup_left (mem_zpowers _)
+    Subgroup.mem_sup_left (mem_zpowers _)
   rcases u.conj_cases t.2 with ⟨h0, h1⟩ | ⟨h0, h1⟩
   · have ha : τ * x₀ * τ⁻¹ * x₀⁻¹ ∈ barImage D.M L :=
       mul_mem ((mem_normalizer_iff.1 (uc22ine229_mk_mem_normalizer h0) x₀).1 hx₀) (inv_mem hx₀)
@@ -202,7 +203,7 @@ theorem conj_mem_V (u : R3Pair D L K n p) {x₀ x₁ : Bar2 D.M} (hx₀ : x₀ �
     obtain ⟨haT, hbT⟩ := u4x_mem_of_mul_mem hcomm hinf hT hXn ha hb (by rw [← e]; exact hβ)
     rw [show τ * (x₀ * x₁⁻¹) * τ⁻¹ =
       τ * x₀ * τ⁻¹ * x₀⁻¹ * (x₀ * x₁⁻¹) * (τ * x₁ * τ⁻¹ * x₁⁻¹)⁻¹ by group]
-    exact mul_mem (mul_mem (hS haT (mem_sup_left ha)) hy) (inv_mem (hS hbT (mem_sup_right hb)))
+    exact mul_mem (mul_mem (hS haT (Subgroup.mem_sup_left ha)) hy) (inv_mem (hS hbT (Subgroup.mem_sup_right hb)))
   · have h0' : τ * x₀ * τ⁻¹ ∈ barImage D.M K := u4x_conj_mem_barImage h0 hx₀
     have h1' : τ * x₁ * τ⁻¹ ∈ barImage D.M L := u4x_conj_mem_barImage h1 hx₁
     have ha : τ * x₁ * τ⁻¹ * x₀⁻¹ ∈ barImage D.M L := mul_mem h1' (inv_mem hx₀)
@@ -220,8 +221,8 @@ theorem conj_mem_V (u : R3Pair D L K n p) {x₀ x₁ : Bar2 D.M} (hx₀ : x₀ �
     obtain ⟨haT, hbT⟩ := u4x_mem_of_mul_mem hcomm hinf hT hXn ha hb (by rw [← e]; exact hβ)
     rw [show τ * (x₀ * x₁⁻¹) * τ⁻¹ =
       τ * x₀ * τ⁻¹ * x₁⁻¹ * (x₀ * x₁⁻¹)⁻¹ * (τ * x₁ * τ⁻¹ * x₀⁻¹)⁻¹ by group]
-    exact mul_mem (mul_mem (hS hbT (mem_sup_right hb)) (inv_mem hy))
-      (inv_mem (hS haT (mem_sup_left ha)))
+    exact mul_mem (mul_mem (hS hbT (Subgroup.mem_sup_right hb)) (inv_mem hy))
+      (inv_mem (hS haT (Subgroup.mem_sup_left ha)))
 
 end R3Pair
 

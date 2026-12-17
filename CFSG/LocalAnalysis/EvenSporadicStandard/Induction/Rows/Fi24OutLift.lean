@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutDihedral
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Complement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +66,7 @@ theorem fi24out_lift {t u t₁ : H} (hLperf : commutator ↥L = ⊤)
       rw [this, map_mul, map_inv, hρw, inv_mul_cancel]
     have ht₁eq : t₁ = w * c := by rw [hc]; group
     have hyC : u * c⁻¹ * u⁻¹ ∈ centralizer (L : Set H) := by
-      have := conj_mem_centralizer huN (Subgroup.inv_mem _ hcC)
+      have := ThStd.normalizer_conj_mem_centralizer huN (Subgroup.inv_mem _ hcC)
       exact this
     set δ : H := c * (u * c⁻¹ * u⁻¹) with hδ
     have hδK : δ ∈ K₀ := by

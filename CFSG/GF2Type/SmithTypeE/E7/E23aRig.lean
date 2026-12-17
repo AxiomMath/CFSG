@@ -63,8 +63,6 @@ theorem eq_one_of_fix_basis (x : V12 ≃ₗ[ZMod 2] V12)
   exact apply_dec12_of_fix_basis (x : V12 →ₗ[ZMod 2] V12) h c hc
 
 
-theorem ea7RigCheck_holds : ea7ChkRig = true := Certificates.certificate38801
-
 theorem ea7_inF0_lt {p : ℕ} (h : ea7InF0 p = true) : p < 365211 := by
   unfold ea7InF0 ea7InX at h
   simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
@@ -128,7 +126,7 @@ theorem ea7_fixed_line_mem (x : ↥(CFSG.Open.timmesfeldOmegaPlus 6)) {k : ℕ} 
 theorem ea7_basis_fix (x : ↥(CFSG.Open.timmesfeldOmegaPlus 6))
     (hF : ∀ p : Fin 365211, ea7InF0 p.val = true → omegaToPerm x p = p) (i : ℕ) (hi : i < 12) :
     (x : V12 ≃ₗ[ZMod 2] V12) (dec12 (2 ^ i)) = dec12 (2 ^ i) := by
-  have hr := ea7RigCheck_holds
+  have hr := Certificates.certificate38801
   rw [ea7ChkRig, Bool.and_eq_true] at hr
   obtain ⟨h12, hall⟩ := hr
   obtain ⟨t, ht, hti⟩ :=

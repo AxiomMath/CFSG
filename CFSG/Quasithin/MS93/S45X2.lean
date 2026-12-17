@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.MS93.S45X1
 public import CFSG.Quasithin.MS93.S45FF
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -71,7 +75,7 @@ theorem isC1_top (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
   have hXQ : X ≤ Qv (puAmalgam h.le) (p a) := sup_le (conjCl_le_of_le_normalizer hμQ hQn) hWhQ
   have hXs : X ≤ stab (puAmalgam h.le) (p a) := hXQ.trans hQs
   have hXn : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
   have hμγ : Vcirc h.le L (p (a + 4)) ⊔ ZM _ (p (a + 4)) ≤ whv h (p (a + 2)) (p a) := by
     have e := c.whv_eq_of_isGoodPath hp (a := a + 2) (ha.add even_two) (by omega) (by omega)
     rw [show a + 2 + 2 = a + 4 by omega, show a + 2 - 2 = a by omega] at e
@@ -137,7 +141,7 @@ theorem isC1_top (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
     have hT := c.qv_le_whv_sup_qv hZV hp (y := a + 4) (ha.add (by decide)) (by omega) (by omega)
     rw [show a + 4 - 3 = a + 1 by omega, show a + 4 - 2 = a + 2 by omega,
       show a + 4 - 4 = a by omega] at hT
-    have : Finite ↥(stab (puAmalgam h.le) (p a)) := S4A.finite_stab h hα
+    have : Finite ↥(stab (puAmalgam h.le) (p a)) := S310.finite_stab_of_isMVtx h hα
     have hfin : Finite ↥(Y ⊔ Qv (puAmalgam h.le) (p a)) :=
       Finite.of_injective _ (Subgroup.inclusion_injective (sup_le hYs hQs))
     have hq2 := c.relIndex_qv hα hαβ
@@ -145,7 +149,7 @@ theorem isC1_top (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
         (Qv (puAmalgam h.le) (p a)).relIndex (Y ⊔ Qv _ (p a)) :=
       Subgroup.relIndex_le_of_le_right hT (by
         rw [Subgroup.relIndex]; exact Subgroup.index_ne_zero_of_finite)
-    rw [relIndex_sup_eq (hYs.trans hQn), hq2] at h1
+    rw [relIndex_sup_right_of_le_normalizer (hYs.trans hQn), hq2] at h1
     exact le_trans (Nat.le_self_pow two_ne_zero _) h1
   have hNA : Nn ≤ X := sup_le inf_le_left le_sup_right
   have hWhQ3 : Wh ≤ Qv (puAmalgam h.le) (p (a + 3)) := c.whv_le_qv_right hp ha (by omega) (by omega)
@@ -161,7 +165,7 @@ theorem isC1_top (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
     have hx' := hT3 hx3
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hQ4n] at hx'
     obtain ⟨w, hw, q, hq, rfl⟩ := hx'
-    rw [S46.commutatorElement_mul_left_conj]
+    rw [commutatorElement_mul_left']
     have hqy : ⁅q, y⁆ ∈ Wh := by
       have h1 : ⁅q, y⁆ ∈ ⁅Y, Qv (puAmalgam h.le) (p (a + 4))⁆ := by
         rw [Subgroup.commutator_comm]; exact Subgroup.commutator_mem_commutator hq hy
@@ -174,7 +178,7 @@ theorem isC1_top (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
   have hNidx : Nn.relIndex X ≤ Fintype.card F := by
     have hle := c.relIndex_top_le hp ha (by omega) (by omega)
     rw [← hX] at hle
-    have : Finite ↥(stab (puAmalgam h.le) (p a)) := S4A.finite_stab h hα
+    have : Finite ↥(stab (puAmalgam h.le) (p a)) := S310.finite_stab_of_isMVtx h hα
     have : Finite ↥X := Finite.of_injective _ (Subgroup.inclusion_injective hXs)
     refine le_trans (Subgroup.relIndex_le_of_le_left (le_sup_left : X ⊓ _ ≤ Nn) ?_) ?_
     · rw [Subgroup.relIndex]; exact Subgroup.index_ne_zero_of_finite

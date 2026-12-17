@@ -25,6 +25,6 @@ theorem y1out_five_le_pRank_top_of_card_ge {G : Type} [Group G] [Finite G] {E : 
     have h4 : m ≤ 4 := by omega
     have : 3 ^ m ≤ 3 ^ 4 := Nat.pow_le_pow_right (by norm_num) h4
     omega
-  exact hm5.trans (le_pRank_of_elemAbelian_card (p := 3) (by norm_num) le_top hE hm)
+  exact hm5.trans (HardMathSupport.Malle.OvergroupTransport.le_pRank_of_elemAbelian (p := 3) (by norm_num) le_top hE hm)
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

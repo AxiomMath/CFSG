@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.SPLMSideOrbit
 import CFSG.LocalAnalysis.AGLEmbedding.SPLMSidePElem
 import CFSG.LocalAnalysis.AGLEmbedding.SPLMSideRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -39,12 +40,12 @@ theorem map_conj_pow_ne {Λ : Subgroup G} {c : G}
   intro x
   have hji : c ^ j = c ^ i * c ^ (j - i) := by rw [← pow_add]; congr 1; omega
   have e1 : x ∈ Λ ↔ c ^ j * x * (c ^ j)⁻¹ ∈ Λ.map (MulAut.conj (c ^ j)).toMonoidHom := by
-    rw [mem_map_conj_iff]
+    rw [mem_conj_map]
     have : (c ^ j)⁻¹ * (c ^ j * x * (c ^ j)⁻¹) * c ^ j = x := by group
     rw [this]
   have e2 : c ^ j * x * (c ^ j)⁻¹ ∈ Λ.map (MulAut.conj (c ^ i)).toMonoidHom ↔
       c ^ (j - i) * x * (c ^ (j - i))⁻¹ ∈ Λ := by
-    rw [mem_map_conj_iff]
+    rw [mem_conj_map]
     have : (c ^ i)⁻¹ * (c ^ j * x * (c ^ j)⁻¹) * c ^ i =
         c ^ (j - i) * x * (c ^ (j - i))⁻¹ := by rw [hji]; group
     rw [this]

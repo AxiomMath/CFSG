@@ -14,17 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC CFSG.RankThree.PartTwo.Sec18 Subgr
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem uc22s209_le_of_isSubnormal {H K : Subgroup G} (h : CFSG.Open.IsSubnormal H K) :
-    H ≤ K := by
-  induction h with
-  | refl H => exact le_rfl
-  | step hHM _ _ ih => exact hHM.trans ih
-
-omit [Finite G] in
-private theorem uc22s209_hinf_le (H : Subgroup G) : Hinf H ≤ H :=
-  Subgroup.map_subtype_le _
-
 theorem uc22s209_parabolic_inf (D : Data G) {L Q P : Subgroup G} (hL : L ∈ calL D.T D.M)
     (hQ : ParabolicOf L Q) (hTQ : D.T ≤ normalizer (Q : Set G)) (hP : ParabolicOf L P)
     (hTP : D.T ≤ normalizer (P : Set G)) : ParabolicOf L (Q ⊓ P) := by
@@ -54,10 +43,10 @@ theorem uc22s209_hinf_mem_calLLow (D : Data G) (h204 : S20_4 D) (hL0 : L0Parabol
   obtain ⟨K, hK, hKH⟩ : ∃ K ∈ calL D.T D.M, K ≤ P ⊔ D.T := by
     by_contra hno
     have hbot : (⨆ L' ∈ calLOf D.T D.M (P ⊔ D.T), L' : Subgroup G) = ⊥ :=
-      iSup₂_eq_bot.2 fun L' hL' => absurd ⟨L', hL'.1, uc22s209_le_of_isSubnormal hL'.2⟩ hno
+      iSup₂_eq_bot.2 fun L' hL' => absurd ⟨L', hL'.1, uc22p22a_le_of_isSubnormal hL'.2⟩ hno
     apply hPM
     intro x hx
-    have hxH : x ∈ ((P ⊔ D.T : Subgroup G) : Set G) := mem_sup_left hx
+    have hxH : x ∈ ((P ⊔ D.T : Subgroup G) : Set G) := Subgroup.mem_sup_left hx
     rw [← h204 h1930 _ hH, hbot] at hxH
     obtain ⟨a, ha, m, hm, rfl⟩ := hxH
     rw [SetLike.mem_coe, Subgroup.mem_bot] at ha

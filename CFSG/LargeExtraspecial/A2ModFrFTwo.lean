@@ -86,7 +86,7 @@ variable {G : Type} [Group G] {R : Set (Subgroup G)} {F : F4Frame G R}
 
 theorem isLong_of_form {γ : Fin 4 → ℤ} (hγ : γ ∈ roots F.hA ∅) (h : (form F.hA).Q γ γ = 4) :
     F.IsLong γ := by
-  obtain ⟨w, i, rfl⟩ := exists_eq_weylAction_single (D := F.D) rfl hγ
+  obtain ⟨w, i, rfl⟩ := StandardType.exists_eq_weylAction (D := F.D) rfl hγ
   rw [form_weylAction_single] at h
   change Fin 4 at i
   fin_cases i
@@ -95,16 +95,11 @@ theorem isLong_of_form {γ : Fin 4 → ℤ} (hγ : γ ∈ roots F.hA ∅) (h : (
   · exact absurd h (by decide)
   · exact absurd h (by decide)
 
-omit [Group G] in
-theorem card_conjSub {K : Type} [Group K] (H : Subgroup K) (g : K) :
-    Nat.card (conjSub H g) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem card_rootGroup_short {γ : Fin 4 → ℤ} (hγ : γ ∈ roots F.hA ∅)
     (h : (form F.hA).Q γ γ = 2) : Nat.card (F.X γ) = Nat.card (F.X a2v) := by
-  obtain ⟨w, i, rfl⟩ := exists_eq_weylAction_single (D := F.D) rfl hγ
+  obtain ⟨w, i, rfl⟩ := StandardType.exists_eq_weylAction (D := F.D) rfl hγ
   rw [form_weylAction_single] at h
-  rw [rootGroup_weylAction w ((RootSystem.ofCartan F.hA ∅).single_mem i), card_conjSub]
+  rw [rootGroup_weylAction w ((RootSystem.ofCartan F.hA ∅).single_mem i), CGT.PushingUpLit.A78.card_conjSub_eq]
   change Fin 4 at i
   fin_cases i
   · exact absurd h (by decide)
@@ -117,7 +112,7 @@ theorem card_rootGroup_short {γ : Fin 4 → ℤ} (hγ : γ ∈ roots F.hA ∅)
     change (F.X a2v).map (MulAut.conj (F.n 2 * F.n 3)).toMonoidHom = F.X (Pi.single 3 1) at e
     show Nat.card (F.X (Pi.single 3 1)) = _
     rw [← e]
-    exact card_conjSub _ _
+    exact CGT.PushingUpLit.A78.card_conjSub_eq _ _
 
 variable {D : Set G} (hR : IsRootClass R) (hRD : ∀ E ∈ R, ∃ d ∈ D, E = Subgroup.zpowers d)
 include hR hRD

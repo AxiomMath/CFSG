@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3ZFrbModel
 public import CFSG.ClassicalInvolution.Q3.Q3TCDict
 public import CFSG.ClassicalInvolution.Q3.Q3WAComp
 public import CFSG.ClassicalInvolution.Q3.Q3WARow
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -44,7 +45,7 @@ theorem not_locImg_eq_map_fund3S {G : Type} [Group G] [Finite G] {Ω : Set (Subg
   obtain ⟨r, hrR, hr⟩ := hzK
   have hrc : r ∈ Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K := by
     have := hY.perfK
-    refine mem_center_of_comm_mem_center fun s => hker ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => hker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, hr]
     rw [commutatorElement_def, ← mk_involution_central3 Ω z hzY (ψ s), mul_inv_cancel_right,
       mul_inv_cancel]
@@ -56,7 +57,7 @@ theorem exists_dictT2_of_member3S {G : Type} [Group G] [Finite G] {Ω : Set (Sub
     {tY : StatedLieTag} {nY : ℕ} (hY : YData3S tY nY) {K : Subgroup G} (hK : K ∈ Ω)
     (hz : IsClassicalMember3 K z) (d : ShapeDictT2 3 1 tY nY Ω z) :
     ∃ d' : ShapeDictT2 3 1 tY nY Ω z, locImg Ω z K ≤ d'.Q₀ := by
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hmem : locImg Ω z K ∈ locFamily Ω z := mem_locFamily_iff.mpr ⟨K, hKz, rfl⟩
   rcases d.fam_cases _ hmem with h | h | ⟨R, hR, hRK⟩
   · exact ⟨d, h⟩
@@ -82,7 +83,7 @@ variable {G : Type} [Group G] {Ω : Set (Subgroup G)} {z : G} {tY : StatedLieTag
 
 include c
 
-theorem hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, isSubnormal_le c.hz.subnormal⟩
+theorem hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, Open.IsSubnormal.le c.hz.subnormal⟩
 
 theorem ker_cop : ∀ n ∈ c.d.ψ.ker, ¬ 3 ∣ orderOf n := fun n hn => c.hY.cop n (c.d.ker_le hn)
 
@@ -93,7 +94,7 @@ theorem eq_of_locImg_le_Q₀ {L : Subgroup G} (hL : L ∈ centralizingMembers Ω
   have hcL := card_locImg3 c.hΩ c.hex hL
   have hcK := card_locImg3 c.hΩ c.hex c.hKz
   have hcard := c.d.card_le₀
-  rw [card_sl2_gf3] at hcard
+  rw [Q3Z.card_sl2_three] at hcard
   have e1 : locImg Ω z L = c.d.Q₀ := Subgroup.eq_of_le_of_card_ge hLQ (by rw [hcL]; exact hcard)
   have e2 : locImg Ω z K = c.d.Q₀ :=
     Subgroup.eq_of_le_of_card_ge c.hQ₀ (by rw [hcK]; exact hcard)
@@ -105,7 +106,7 @@ theorem eq_of_locImg_le_Q₁ {L L' : Subgroup G} (hL : L ∈ centralizingMembers
   have hcL := card_locImg3 c.hΩ c.hex hL
   have hcL' := card_locImg3 c.hΩ c.hex hL'
   have hcard := c.d.card_le₁
-  rw [card_sl2_gf3] at hcard
+  rw [Q3Z.card_sl2_three] at hcard
   have e1 : locImg Ω z L = c.d.Q₁ := Subgroup.eq_of_le_of_card_ge h (by rw [hcL]; exact hcard)
   have e2 : locImg Ω z L' = c.d.Q₁ := Subgroup.eq_of_le_of_card_ge h' (by rw [hcL']; exact hcard)
   exact locImg_injOn3 c.hΩ c.hex c.hP1 c.hO3 hL hL' (e1.trans e2.symm)
@@ -202,7 +203,7 @@ theorem commutes_iff_fund {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω
   · intro h
     refine commutes_of_commutes_locImg3 c.hΩ c.hex c.hP1 c.hO3 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes _ h
+    exact RouteD.commutes_map_hom _ h
 
 end TCtxS3
 
@@ -233,7 +234,7 @@ open CFSG.ClassicalInvolution.Models.SymplecticPairs (IsHyperbolicPlane planeGro
   mem_stdPlane_iff)
 
 theorem yData3S_psp2 : YData3S .PSp 2 := by
-  have hadmP := Q3Z.statedLieAdmissible_psp2
+  have hadmP := Q3Z.admissible_psp_two_three
   have hpc := powCop3_model (t := .PSp) (n := 2) trivial hadmP (by decide) (by decide)
   refine ⟨Q3Z.fundamentalSingleClass_psp2, Q3Z.isPerfect_sp4_three, hpc.pow3, ?_, hpc.cop⟩
   intro R hR r hr hc
@@ -244,7 +245,7 @@ theorem exists_noncommuting_fund_psp2 :
     ∃ R ∈ fundamentalSubgroups .PSp (modelUniv .PSp 2 3 1 Nat.prime_three).D,
       ∃ R' ∈ fundamentalSubgroups .PSp (modelUniv .PSp 2 3 1 Nat.prime_three).D,
         R ≠ R' ∧ ¬ Commutes R R' := by
-  have hadmP := Q3Z.statedLieAdmissible_psp2
+  have hadmP := Q3Z.admissible_psp_two_three
   have h2 : (2 : GaloisField 3 1) ≠ 0 :=
     CFSG.ClassicalInvolution.ModelFacts.two_ne_zero_galoisField 1 (by norm_num)
   set e₀ : Fin 2 ⊕ Fin 2 → GaloisField 3 1 := Pi.single (Sum.inl 0) 1 with he₀

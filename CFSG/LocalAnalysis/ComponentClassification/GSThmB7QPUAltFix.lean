@@ -9,18 +9,6 @@ namespace CFSG.ComponentClassification.GSThmB.QPUAlt
 
 open CFSG Subgroup Equiv Equiv.Perm
 
-theorem isPComponent_map_of_injective {X Y : Type*} [Group X] [Group Y] [Finite Y]
-    (φ : X →* Y) (hφ : Function.Injective φ) [φ.range.Normal] {L : Subgroup X}
-    (hL : IsPComponent 2 L) : IsPComponent 2 (L.map φ) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set e := MonoidHom.ofInjective hφ
-  have h1 := CatalogueBAlternating.pComponent_of_normal_subgroup 2 φ.range (L.map e.toMonoidHom)
-    (CatalogueBAlternating.pComponent_map_equiv 2 e L hL)
-  have h2 : (L.map e.toMonoidHom).map φ.range.subtype = L.map φ := by
-    rw [map_map]
-    rfl
-  rwa [h2] at h1
-
 variable {n : ℕ}
 
 theorem isPComponent_centralizer_alternating {s : alternatingGroup (Fin n)} (hs : s * s = 1)

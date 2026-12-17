@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupCard
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

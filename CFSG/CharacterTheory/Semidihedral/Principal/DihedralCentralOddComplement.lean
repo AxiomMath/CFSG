@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralRotationInvolutionStructure
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCentralTransferKernel
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicSylowComplement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

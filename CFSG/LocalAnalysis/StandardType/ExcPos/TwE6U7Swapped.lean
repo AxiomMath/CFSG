@@ -127,7 +127,7 @@ theorem excU7_swapped {X : Type} [Group X] {f p : ℕ} {G₀ B₁ D J : Subgroup
     obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy
     change P.wD * z * P.wD⁻¹ ∈ rootSpan Tag.E6 GGL (componentRoots P.chiD P.iJ)
     exact (Subgroup.mem_normalizer_iff.mp hwNorm z).mp
-      (rootSubgroup_le_rootSpan (S := componentRoots P.chiD P.iJ) (α := P.α) P.α_mem hz)
+      (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (S := componentRoots P.chiD P.iJ) (α := P.α) P.α_mem hz)
   have hmapV : (excCurve P.α P.wD).map S.D.step ≤
       rootSpan Tag.E6 GGL (componentRoots P.chiD i₂) := by
     calc (excCurve P.α P.wD).map S.D.step
@@ -138,7 +138,7 @@ theorem excU7_swapped {X : Type} [Group X] {f p : ℕ} {G₀ B₁ D J : Subgroup
       _ = rootSpan Tag.E6 GGL (componentRoots P.chiD i₂) := by rw [himg]
   refine ⟨?_, ?_, ?_⟩
   · have hf : f ≠ 0 := Nat.one_le_iff_ne_zero.mp P.one_le_f
-    rw [hcardΔ, CFSG.StandardType.ChevTwo.card_galoisField_two hf]
+    rw [hcardΔ, RankThree.PartTwo.Sec13.KF135Chev2.card_galoisField_two hf]
   · calc (R.subgroupOf G₀).map P.η ≤ P.η.range :=
           Subgroup.map_le_range P.η (R.subgroupOf G₀)
       _ = P.Δ.Γ := P.range_η

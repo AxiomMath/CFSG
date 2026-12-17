@@ -28,19 +28,6 @@ theorem s16c6_subsingleton_of_isPerfect_of_isPGroup {H : Type} [Group H] [Finite
   exact Group.IsPerfect.not_isNilpotent H (IsPGroup.isNilpotent hp)
 
 omit [Finite G] in
-theorem s16c6_pow_mul_mem {W : Subgroup G} {y : G}
-    (hyW : y ∈ Subgroup.normalizer (W : Set G)) {u : G} (huW : u ∈ W) (k : ℕ) :
-    ∃ w ∈ W, (u * y) ^ k = w * y ^ k := by
-  induction k with
-  | zero => exact ⟨1, W.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨w, hwW, hwk⟩ := ih
-    refine ⟨u * (y * w * y⁻¹), W.mul_mem huW ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp hyW w).mp hwW
-    · rw [pow_succ', hwk, pow_succ']
-      group
-
-omit [Finite G] in
 theorem s16c6_commutatorElement_mem_of_pow3 {A B W X : Subgroup G}
     (hBA : B ≤ A) (hWB : W ≤ B)
     (hWA : A ≤ Subgroup.normalizer (W : Set G))
@@ -79,7 +66,7 @@ theorem s16c6_commutatorElement_mem_of_pow3 {A B W X : Subgroup G}
     | succ k ih =>
       obtain ⟨w, hwW, hwk⟩ := ih
       have hxw : x * w * x⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp (hXW hxX) w).mp hwW
-      obtain ⟨w', hw'W, hw'⟩ := s16c6_pow_mul_mem (W := W) htWn hvW k
+      obtain ⟨w', hw'W, hw'⟩ := pow_mul_mem_coset (K := W) htWn hvW k
       have hxtk : x * (t⁻¹) ^ k * x⁻¹ = w' * (t⁻¹) ^ k := by
         rw [← conj_pow, hv]
         exact hw'
@@ -136,7 +123,7 @@ theorem s16c6_opp3_eq_self {X : Subgroup G} (hperf : ⁅X, X⁆ = X)
   have h2core : IsPGroup 2 ↥(CFSG.pCore 2 ↥X) := CFSG.pCore_isPGroup
   have hsimple' : IsSimpleGroup (Bar2 X) := hsimple
   let Y : Subgroup G := Opp 3 X
-  have hYX : Y ≤ X := CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le 3 X
+  have hYX : Y ≤ X := s13_Thirteen2_pElementSubgroup_le 3 X
   have hYXn : X ≤ normalizer (Y : Set G) :=
     CFSG.LocalAnalysis.RankThreeUC.le_normalizer_pElementSubgroup 3 X
   have hYn : (Y.subgroupOf X).Normal :=

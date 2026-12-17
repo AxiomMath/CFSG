@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DPB1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DK0
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DP4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -127,8 +130,8 @@ theorem card_zpowers_sup {x y : G} (hxy : x * y = y * x) (hx3 : x ^ 3 = 1) (hy3 
     rw [Nat.card_zpowers, orderOf_eq_prime hy3 hy1]
   have hI := inf_eq_bot_of_card_three cx cy hne
   have hN : Subgroup.zpowers y ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-    exact (zpowers_le_cent_zpowers hxy.symm).trans (Subgroup.centralizer_le_normalizer _)
-  have h := card_sup_mul_card_inf hN
+    exact (zpowers_le_centralizer hxy.symm).trans (Subgroup.centralizer_le_normalizer _)
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hI, Subgroup.card_bot, cx, cy] at h
   omega
 
@@ -183,16 +186,6 @@ theorem mem_normalizer_of_le_centralizer {x : G} {K : Subgroup G}
       _ = n := by group
   rw [this]; exact hn
 
-omit [Finite G] in
-theorem layer_gLBConj (p : ℕ) (g : G) (X : Subgroup G) :
-    GLAPLayer p (GLBConj g X) = GLBConj g (GLAPLayer p X) := by
-  refine gLBConj_eq_of_forall_ge (F := GLAPLayer p) (fun g X => ?_) g X
-  unfold GLBConj
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun L hL => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_sSup (glaPComponent_gLBConj hL g)
-
 theorem bClosure_le_of_comp (hB : IsElemAbelian 3 B) (hBX : B ≤ X) (hK : GLAPComponent 3 X K)
     (hy : y ∈ B) (hyN : y ∉ Subgroup.normalizer (K : Set G))
     (h3 : (Subgroup.normalizer (K : Set G)).relIndex B = 3) : bClosure B K ≤ X := by
@@ -217,7 +210,7 @@ theorem exists_k0Data {x : G} (hB : IsElemAbelian 3 B) (hBc : Nat.card B = 81)
   have hBp : IsPGroup 3 ↥B := isPGroup_of_isElemAbelian hB
   set X := Subgroup.centralizer ({x} : Set G) with hX
   set K₀ := GLAPLayer 3 (bClosure B K ⊓ Subgroup.centralizer ({y} : Set G)) with hK₀
-  have hcomm : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => elemAbelian_comm hB ha hb
+  have hcomm : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hB ha hb
   have hBX : B ≤ X := fun b hb => by
     rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact hcomm b hb x hxB
   have hle : K₀ ≤ bClosure B K ⊓ Subgroup.centralizer ({y} : Set G) :=
@@ -284,7 +277,7 @@ theorem x_mem_W {x : G} (hB : IsElemAbelian 3 B) (hSC : IsSCp 3 ⊤ B) (hxB : x 
   have hp : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hBp : IsPGroup 3 ↥B := isPGroup_of_isElemAbelian hB
   set X := Subgroup.centralizer ({x} : Set G) with hX
-  have hcomm : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => elemAbelian_comm hB ha hb
+  have hcomm : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hB ha hb
   have hBX : B ≤ X := fun b hb => by
     rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact hcomm b hb x hxB
   have hWp : IsPGroup 3 ↥(Zc R) := by
@@ -310,7 +303,7 @@ theorem x_mem_W {x : G} (hB : IsElemAbelian 3 B) (hSC : IsSCp 3 ⊤ B) (hxB : x 
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
       exact (Commute.zpow_left ((show Commute b w from hwc b hb).symm) m).eq
     have hE : IsElemAbelian 3 (B ⊔ Subgroup.zpowers w) :=
-      isElemAbelian_sup_of_commute hB (isElemAbelian_zpowers hw3) hcentr
+      AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hB (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hw3) hcentr
     have hEB : B ⊔ Subgroup.zpowers w = B := hSC.2.2 _ le_top hE le_sup_left
     rw [← hEB]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers w)
   have hwcq : w ∈ B ⊓ LocalBalance.centralizerQuot K₀ (GLAPPrimeCoreOf 3 K₀) := by

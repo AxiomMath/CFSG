@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.GHarrisFus.Tab
 public import Certificates.Data.Kernel.GHarrisFus.Cls
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisFusSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -10,25 +11,13 @@ namespace CFSG.KC.GHFus
 
 open CFSG.ComponentClassification.GHarris.SCert
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Enum.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem band' (a b : Bool) : _root_.Bool.and a b = (a && b) := by cases a <;> cases b <;> rfl
-
-theorem bor' (a b : Bool) : _root_.Bool.or a b = (a || b) := by cases a <;> cases b <;> rfl
-
-theorem bnot' (a : Bool) : not a = !a := by cases a <;> rfl
-
 theorem allBelow_spec {n : Nat} {p : Nat → Bool} (h : allBelow n p = true) : ∀ i < n, p i = true := by
   induction n with
   | zero => exact fun i hi => absurd hi (Nat.not_lt_zero i)
   | succ n ih =>
     intro i hi
     have h' : _root_.Bool.and (p n) (allBelow n p) = true := h
-    rw [band', Bool.and_eq_true] at h'
+    rw [and'_eq, Bool.and_eq_true] at h'
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
     · exact ih h'.2 i hi
     · exact h'.1
@@ -191,7 +180,7 @@ theorem ctFrom_spec (CT : Nat) (l : List Nat) :
     intro j hj n hn
     have h' : _root_.Bool.and (Nat.beq (clsK CT j) x)
         (CFSG.KC.Enum.strictB (Nat.succ j) (ctFrom CT l)) = true := hj
-    rw [band', strictB_eq', Bool.and_eq_true] at h'
+    rw [and'_eq, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h'
     cases n with
     | zero => exact Nat.eq_of_beq_eq_true h'.1
     | succ n =>
@@ -225,7 +214,7 @@ theorem walkRF_cons (f : Nat → Nat → Bool) (lo hi a b : Nat) (L : List (Nat 
       ((m % 2 = 1 → lo ≤ j → j < hi → f a b = true) ∧ walkRF f lo hi L (j + 1) (m / 2) = true) := by
   change _root_.Bool.and _ (CFSG.KC.Enum.strictB (Nat.succ j) fun j' =>
     CFSG.KC.Enum.strictB (Nat.shiftRight m 1) (walkRF f lo hi L j')) = true ↔ _
-  rw [strictB_eq', strictB_eq', band', bor', bnot', band', band', Bool.and_eq_true]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, and'_eq, or'_eq, not'_eq, and'_eq, and'_eq, Bool.and_eq_true]
   have e1 : Nat.land m 1 = m % 2 := Nat.and_one_is_mod m
   have e2 : Nat.shiftRight m 1 = m / 2 := by
     change m >>> 1 = m / 2
@@ -285,7 +274,7 @@ theorem fusRange_eq (dm mv CT : Nat) (L : List (Nat × Nat)) (v P : Nat) (t1 t2 
         (lane (rowK dm mv v L) (nib P 0)) := by
   change CFSG.KC.Enum.strictB (rowK dm mv v L) (fun Rv =>
     walkR (stage1 dm mv CT BP v Rv P L t1 t2 t3 IK EW zw uE uF good) lo hi L (lane Rv (nib P 0))) = _
-  rw [strictB_eq']
+  rw [CFSG.KS.PF.strictB_eqP]
   rfl
 
 theorem fusRange_append {dm mv CT : Nat} {L : List (Nat × Nat)} {D : FusT} {good : Nat → Bool}
@@ -364,12 +353,9 @@ theorem checkM_of {A : Fus.Data} (ht : A.tableOk (· * ·) = true) (h : FusHyp A
   Nat.lor (Nat.lor (Nat.lor v.enc (Nat.shiftLeft q1.enc 9)) (Nat.shiftLeft q2.enc 18))
     (Nat.shiftLeft q3.enc 27)
 
-theorem enc_inj {a b : SE} (h : a.enc = b.enc) : a = b := by
-  rw [← SE.dec_enc a, ← SE.dec_enc b, h]
-
 theorem nbeq_enc (a b : SE) : Nat.beq a.enc b.enc = (a == b) := by
   rw [Bool.eq_iff_iff, Nat.beq_eq, beq_iff_eq]
-  exact ⟨enc_inj, fun h => h ▸ rfl⟩
+  exact ⟨Good.enc_inj, fun h => h ▸ rfl⟩
 
 theorem nbeq0_enc (a : SE) : Nat.beq a.enc 0 = (a == 1) := nbeq_enc a 1
 
@@ -386,7 +372,7 @@ theorem patK_eq (dm mv x y : Nat) : patK dm mv x y =
         (mulK dm mv (mulK dm mv x y) (mulK dm mv x y))) 0).toNat +
       8 * (Nat.beq (mulK dm mv x y) (mulK dm mv y x)).toNat := by
   unfold patK
-  rw [strictN_eq', strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   exact bits4 _ _ _ _
 
 theorem patK_enc {dm mv : Nat} (hdm : dmOK dm = true) (hmv : mvOK mv = true) (x y : SE) :
@@ -398,7 +384,7 @@ theorem patK_enc {dm mv : Nat} (hdm : dmOK dm = true) (hmv : mvOK mv = true) (x 
 theorem isInvK_enc {dm mv : Nat} (hdm : dmOK dm = true) (hmv : mvOK mv = true) (s : SE) :
     isInvK dm mv s.enc = Fus.isInv (· * ·) s := by
   unfold isInvK Fus.isInv
-  rw [mulK_enc hdm hmv, band', bnot', nbeq0_enc, nbeq0_enc]
+  rw [mulK_enc hdm hmv, and'_eq, not'_eq, nbeq0_enc, nbeq0_enc]
   rfl
 
 theorem tup4 (a b c d a' b' c' d' : Bool) :
@@ -469,7 +455,7 @@ theorem evalFrom_cons (dm mv Q acc i : Nat) (w : List Nat) :
     evalFrom dm mv Q acc (i :: w) = evalFrom dm mv Q (mulK dm mv acc ((Q >>> i) &&& 511)) w := by
   change CFSG.KC.Enum.strictN (mulK dm mv acc (Nat.land (Nat.shiftRight Q i) 511))
     (fun acc => evalFrom dm mv Q acc w) = _
-  rw [strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem evalW_nil (q : Array SE) : Fus.evalW (· * ·) q [] = 1 := rfl
@@ -520,7 +506,7 @@ theorem walkM_cons (f : Nat → Nat → Bool) (a b : Nat) (L : List (Nat × Nat)
   have e2 : Nat.shiftRight m 1 = m / 2 := by
     change m >>> 1 = m / 2
     rw [Nat.shiftRight_eq_div_pow, Nat.pow_one]
-  rw [strictB_eq', band', e1, e2]
+  rw [CFSG.KS.PF.strictB_eqP, and'_eq, e1, e2]
 
 theorem walkM_spec (f : Nat → Nat → Bool) : ∀ (L : List (Nat × Nat)) (m : Nat), walkM f L m = true →
     ∀ n (h : n < L.length), m.testBit n = true → f L[n].1 L[n].2 = true
@@ -564,7 +550,7 @@ theorem rowKF_bit (dm mv x : Nat) : ∀ (L : List (Nat × Nat)) (j n : Nat) (h :
   | (c, r) :: L, j, n, h => by
     change (Nat.lor (Nat.shiftLeft 1 (Nat.add (Nat.add (Nat.shiftLeft (patK dm mv x c) 7) 64) j))
       (CFSG.KC.Enum.strictN (Nat.succ j) (rowKF dm mv x L))).testBit _ = true
-    rw [strictN_eq']
+    rw [CFSG.KS.PF.strictN_eqP]
     change ((1 <<< ((patK dm mv x c <<< 7) + 64 + j)) ||| rowKF dm mv x L (j + 1)).testBit _ = true
     rw [Nat.testBit_or, Bool.or_eq_true]
     cases n with
@@ -605,7 +591,7 @@ theorem rowsOK_spec (dm mv : Nat) (L : List (Nat × Nat)) : ∀ (R : List (Nat �
   | (c, r) :: R, hr, n, hn => by
     have h' : _root_.Bool.and (Nat.beq (Nat.lor (rowK dm mv c L) (Nat.land r 18446744073709551615)) r)
         (rowsOK dm mv R L) = true := hr
-    rw [band', Bool.and_eq_true] at h'
+    rw [and'_eq, Bool.and_eq_true] at h'
     cases n with
     | zero => exact Nat.eq_of_beq_eq_true h'.1
     | succ n => exact rowsOK_spec dm mv L R h'.2 n (by simpa using hn)
@@ -644,11 +630,11 @@ theorem pos_of_inv {dm mv : Nat} (hdm : dmOK dm = true) (hmv : mvOK mv = true)
       (Nat.beq (Nat.land (Nat.shiftRight (codeMask L) c) 1) 1)) = true := by
     have h' := hinvs
     unfold invsOK at h'
-    rw [strictB_eq'] at h'
+    rw [CFSG.KS.PF.strictB_eqP] at h'
     generalize (nat_lit 512) = N at h' ⊢
     exact h'
   have h1 := allBelow_spec hA s.enc (SE.enc_lt s)
-  rw [bor', bnot', isInvK_enc hdm hmv, hs, Bool.not_true, Bool.false_or, Nat.beq_eq] at h1
+  rw [or'_eq, not'_eq, isInvK_enc hdm hmv, hs, Bool.not_true, Bool.false_or, Nat.beq_eq] at h1
   exact codeMask_spec L s.enc (testBit_of h1)
 
 theorem stage1_eq (dm mv CT BP v Rv P : Nat) (L : List (Nat × Nat)) (t1 t2 t3 : Test)
@@ -658,7 +644,7 @@ theorem stage1_eq (dm mv CT BP v Rv P : Nat) (L : List (Nat × Nat)) (t1 t2 t3 :
         (Nat.land (lane Rv (nib P 3)) (lane R1 (nib P 4))) (nib P 5) L t1 t2 t3 IK EW zw uE uF good) L
         (Nat.land (lane Rv (nib P 1)) (lane R1 (nib P 2))) := by
   unfold stage1
-  rw [strictB_eq', strictB_eq']
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
 
 theorem stage2_eq (dm mv CT BP : Nat) (v q1 : SE) (A3 p23 : Nat) (L : List (Nat × Nat))
     (t1 t2 t3 : Test) (IK EW : List (Nat × List Nat)) (zw : List Nat) (uE uF : Bool)
@@ -672,7 +658,7 @@ theorem stage2_eq (dm mv CT BP : Nat) (v q1 : SE) (A3 p23 : Nat) (L : List (Nat 
           (evalWK dm mv (pack v q1 q2 1) (preK t2)) (evalWK dm mv (pack v q1 q2 1) (preK t3))
           t1 t2 t3 IK EW zw uE uF good) L (Nat.land A3 (lane R2 p23))) := by
   unfold stage2
-  rw [strictB_eq', strictB_eq', strictB_eq', strictB_eq', strictB_eq', bor', bnot', band', band',
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, or'_eq, not'_eq, and'_eq, and'_eq,
     packP]
 
 theorem stage3_eq (dm mv CT BP : Nat) (v q1 q2 : SE) (x1 x2 x3 : Nat) (t1 t2 t3 : Test)
@@ -683,13 +669,7 @@ theorem stage3_eq (dm mv CT BP : Nat) (v q1 q2 : SE) (x1 x2 x3 : Nat) (t1 t2 t3 
           triOkK dm mv (pack v q1 q2 q3) x3 t3))) ||
         outK dm mv CT BP (pack v q1 q2 q3) IK EW zw uE uF good) := by
   unfold stage3
-  rw [strictB_eq', bor', bnot', band', band', packP]
-  rfl
-
-theorem range_getD (f : ℕ → SE) {k : ℕ} (hk : k < 32) :
-    ((List.range 32).toArray.map f).getD k 1 = f k := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_map, List.getElem?_toArray,
-    List.getElem?_range hk]
+  rw [CFSG.KS.PF.strictB_eqP, or'_eq, not'_eq, and'_eq, and'_eq, packP]
   rfl
 
 theorem condB_facts {A : Fus.Data} (TF : Fus.Data.TableFacts A) {q : Array SE}
@@ -701,10 +681,10 @@ theorem condB_facts {A : Fus.Data} (TF : Fus.Data.TableFacts A) {q : Array SE}
     bne_iff_ne] at hc
   refine ⟨fun k hk i hi => ?_, fun k hk h1 => ?_⟩
   · have := hc.1 k hk i hi
-    rwa [range_getD _ (TF.mi_lt k hk i hi), range_getD _ hk] at this
+    rwa [CFSG.ComponentClassification.GHarris.arr_range_getD _ (TF.mi_lt k hk i hi), CFSG.ComponentClassification.GHarris.arr_range_getD _ hk] at this
   · rcases hc.2 k hk with h | h
     · exact h
-    · rw [range_getD _ hk] at h
+    · rw [CFSG.ComponentClassification.GHarris.arr_range_getD _ hk] at h
       exact absurd h1 h
 
 theorem img_walk {A : Fus.Data} (TF : Fus.Data.TableFacts A) {q : Array SE}
@@ -755,7 +735,7 @@ theorem okK_test {A : Fus.Data} (TF : Fus.Data.TableFacts A) {q : Array SE}
   · have hne : walkIdx A w ≠ 0 := by simpa using hr
     have hn1 : A.img (· * ·) q (walkIdx A w) ≠ 1 := fun h => hne (h1 _ hlt h)
     change not (Nat.beq _ 0) = true
-    rw [bnot', nbeq0_enc, Bool.not_eq_true', beq_eq_false_iff_ne]
+    rw [not'_eq, nbeq0_enc, Bool.not_eq_true', beq_eq_false_iff_ne]
     exact hn1
   · have he0 : walkIdx A w = 0 := by simpa using hr
     rw [he0, img_zero TF]
@@ -767,7 +747,7 @@ theorem badBK_spec (dm mv CT BP Q : Nat) : ∀ IK : List (Nat × List Nat), badB
   | (c, w) :: IK, h => by
     have h' : _root_.Bool.or (Nat.beq (Nat.land (Nat.shiftRight BP (Nat.add c (clsK CT (evalWK dm mv Q w))))
         1) 1) (badBK dm mv CT BP Q IK) = true := h
-    rw [bor', Bool.or_eq_true] at h'
+    rw [or'_eq, Bool.or_eq_true] at h'
     rcases h' with h' | h'
     · exact ⟨(c, w), List.mem_cons_self, Nat.eq_of_beq_eq_true h'⟩
     · obtain ⟨r, hr, e⟩ := badBK_spec dm mv CT BP Q IK h'
@@ -779,12 +759,12 @@ theorem diffK_spec (dm mv Q : Nat) (pred : Nat → Bool) : ∀ EW : List (Nat ×
   | (e, w) :: EW, h => by
     have h' : _root_.Bool.or (Bool.rec (motive := fun _ => Bool) (pred (evalWK dm mv Q w))
         (not (pred (evalWK dm mv Q w))) (pred e)) (diffK dm mv Q pred EW) = true := h
-    rw [bor', Bool.or_eq_true] at h'
+    rw [or'_eq, Bool.or_eq_true] at h'
     rcases h' with h' | h'
     · refine ⟨(e, w), List.mem_cons_self, ?_⟩
       change pred e ≠ pred (evalWK dm mv Q w)
       revert h'
-      rw [bnot']
+      rw [not'_eq]
       cases pred e <;> cases pred (evalWK dm mv Q w) <;> decide
     · obtain ⟨r, hr, e⟩ := diffK_spec dm mv Q pred EW h'
       exact ⟨r, List.mem_cons_of_mem _ hr, e⟩
@@ -803,7 +783,7 @@ theorem predEK_enc (s : SE) : predEK s.enc = decide (SE.predE s) := by
   have hl := SE.enc_lt s
   have hb := allBelow_spec fin512b s.enc hl
   unfold predEK SE.predE
-  rw [band']
+  rw [and'_eq]
   have e256 : Nat.blt s.enc 256 = decide (s.d.val < 4) := by
     rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_eq]
     omega
@@ -830,7 +810,7 @@ theorem predFK_enc (s : SE) : predFK s.enc = decide (SE.predF s) := by
   have hl := SE.enc_lt s
   have hb := allBelow_spec fin512b s.enc hl
   unfold predFK SE.predF
-  rw [band']
+  rw [and'_eq]
   have e256 : Nat.blt s.enc 256 = decide (s.d.val < 4) := by
     rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_eq]
     omega
@@ -1009,7 +989,7 @@ theorem fusRange_sound {dm mv CT : Nat} {L : List (Nat × Nat)} {A : Fus.Data} {
     rw [evalWK_enc hdm hmv _ _ _ _ (word9_let9 TF hk), word9_div]
     rfl
   unfold outK at s3
-  rw [bor', bor', band', bor', band', band'] at s3
+  rw [or'_eq, or'_eq, and'_eq, or'_eq, and'_eq, and'_eq] at s3
   simp only [Bool.or_eq_true, Bool.and_eq_true] at s3
   unfold Fus.Data.outB
   simp only [Bool.or_eq_true]
@@ -1033,7 +1013,7 @@ theorem fusRange_sound {dm mv CT : Nat} {L : List (Nat × Nat)} {A : Fus.Data} {
       rw [hw _ TF.zIdx_lt, Nat.beq_eq] at hz
       unfold Fus.Data.fixZ
       rw [beq_iff_eq]
-      exact enc_inj hz
+      exact Good.enc_inj hz
     rcases hd with ⟨hu, hd⟩ | ⟨hu, hd⟩
     · left; left; right
       obtain ⟨r, hr, e⟩ := diffK_spec _ _ _ _ _ hd

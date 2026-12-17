@@ -1,15 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11BigCls
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private lemma s16c11_big_combb_zmod2_eq_zero_or_eq_one (a : ZMod 2) : a = 0 ∨ a = 1 :=
-  (by decide : ∀ a : ZMod 2, a = 0 ∨ a = 1) a
 
 private def s16c11_big_combb_T (j : Equiv.Perm (Fin 10)) : Finset (Fin 10) :=
   Finset.univ.filter fun i => i < j i
@@ -171,7 +169,7 @@ private lemma s16c11_big_combb_fixed_inv {E : Subgroup (Equiv.Perm (Fin 10))}
       rcases hj_or σ⁻¹ (inv_mem hσ) i with h | h
       · exfalso
         have hbad : ¬ (x i = x i + 1) := by
-          rcases s16c11_big_combb_zmod2_eq_zero_or_eq_one (x i) with hxi | hxi <;>
+          rcases zmod2_cases (x i) with hxi | hxi <;>
             rw [hxi] <;> decide
         exact hbad (by simpa only [h] using h2 i)
       · exact by simpa only [h] using h2 i
@@ -199,7 +197,7 @@ private lemma s16c11_big_combb_normalize_zero (x : Fin 10 → ZMod 2) :
 private lemma s16c11_big_combb_normalize_cls {x : Fin 10 → ZMod 2} {hx : ∑ i, x i = 0}
     {hx' : ∑ i, (x i + x 0) = 0} :
     s16c11BigCls 10 (fun k => x k + x 0) hx' = s16c11BigCls 10 x hx := by
-  rcases s16c11_big_combb_zmod2_eq_zero_or_eq_one (x 0) with h0 | h0
+  rcases zmod2_cases (x 0) with h0 | h0
   · refine (s16c11BigCls_eq_iff).mpr (Or.inl ?_)
     funext k
     rw [h0, add_zero]

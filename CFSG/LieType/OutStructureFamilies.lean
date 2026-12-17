@@ -12,7 +12,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem not_dvd_outer_of_mulEquiv {K L : Type} [Group K] [Finite K] [Group L] [Finite L]
     (e : K ≃* L) {p : ℕ} (h : ¬ p ∣ Nat.card (Outer L)) : ¬ p ∣ Nat.card (Outer K) := by
-  rwa [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+  rwa [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
 
 theorem i713_of_mulEquiv_alternating {K : Type} [Group K] [Finite K] {n : ℕ} (hn : 5 ≤ n)
     (e : K ≃* alternatingGroup (Fin n)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,7 +19,7 @@ theorem false_of_le_normalizer (hG : SectionFourHyp G) {P : Subgroup G} (hP1 : P
     (hP2 : IsPGroup 2 P) {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E)
     (hE81 : Nat.card E = 81) (hEP : E ≤ Subgroup.normalizer (P : Set G)) : False := by
   have h1 : 4 ≤ CFSG.Assembly.pRank 3 (Subgroup.normalizer (P : Set G)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
       ⟨E, hEP, hE, by rw [hE81]; norm_num⟩
   have h2 : CFSG.Assembly.pRank 3 (Subgroup.normalizer (P : Set G)) ≤
       CFSG.Assembly.evenRank G :=
@@ -26,26 +27,6 @@ theorem false_of_le_normalizer (hG : SectionFourHyp G) {P : Subgroup G} (hP1 : P
       _ ⟨P, hP1, hP2, rfl⟩
   have h3 := hG.evenRank_le
   omega
-
-theorem mem_normalizer_of_conj_mem {P : Subgroup G} {a : G}
-    (h : ∀ x ∈ P, a * x * a⁻¹ ∈ P) : a ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let F : P → P := fun y => ⟨a * y * a⁻¹, h y y.2⟩
-  have hF : Function.Injective F := by
-    intro y y' hyy'
-    have := congrArg Subtype.val hyy'
-    simp only [F] at this
-    exact Subtype.ext (by simpa using this)
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hF) ⟨_, hx⟩
-  have := congrArg Subtype.val hy
-  simp only [F] at this
-  have hxy : x = y := by
-    have h2 : a * (y : G) * a⁻¹ = a * x * a⁻¹ := this
-    simpa using h2.symm
-  rw [hxy]
-  exact y.2
 
 omit [Finite G] in
 theorem isElemAbelian_sup_zpowers {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E)
@@ -106,25 +87,7 @@ theorem card_sup_zpowers_of_not_mem {E : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
   rw [inf_zpowers_eq_bot hx3 hxn, Subgroup.card_bot, mul_one, Nat.card_zpowers, hxo] at h
   exact h
 
-omit [Finite G] in
-theorem commute_sup_of_commute {H₁ H₂ : Subgroup G} {x : G}
-    (h₁ : ∀ a ∈ H₁, a * x = x * a) (h₂ : ∀ a ∈ H₂, a * x = x * a) :
-    ∀ a ∈ H₁ ⊔ H₂, a * x = x * a := by
-  have hle : H₁ ⊔ H₂ ≤ Subgroup.centralizer {x} := by
-    refine sup_le (fun a ha => ?_) (fun a ha => ?_) <;>
-      rw [Subgroup.mem_centralizer_singleton_iff]
-    · exact h₁ a ha
-    · exact h₂ a ha
-  intro a ha
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle ha)
-
 end Groups
-
-theorem odd_of_two_pow_mod_three {n : ℕ} (h : 2 ^ n % 3 = 2) : Odd n := by
-  by_contra hn
-  obtain ⟨k, rfl⟩ := Nat.not_odd_iff_even.mp hn
-  rw [← two_mul, pow_mul, Nat.pow_mod] at h
-  norm_num at h
 
 section Matrices
 
@@ -306,7 +269,7 @@ theorem mem_normalizer_pullSL {e : L ≃* slPi π 3 (p ^ f) K} {X : Subgroup (GL
     {a : G} (ha : ∀ s : slPi π 3 (p ^ f) K, (s : GL (Fin 3) K) ∈ X →
       ((slAct e ⟨a, mem_normalizer_of_normal a⟩ s : slPi π 3 (p ^ f) K) : GL (Fin 3) K) ∈ X) :
     a ∈ Subgroup.normalizer (pullSL e X : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   obtain ⟨hxL, hxX⟩ := mem_pullSL.mp hx
   refine mem_pullSL.mpr ⟨hLn.conj_mem x hxL a, ?_⟩
@@ -389,7 +352,7 @@ theorem two_and_unitary_of_rank_four (hG : SectionFourHyp G) (hK : PiField π p 
         exact frobGL_tStd ψ
     have hle : E ≤ Subgroup.normalizer (Subgroup.zpowers (t : G) : Set G) := by
       refine hEgen.trans ((Subgroup.closure_le _).mpr fun x hx => ?_)
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       rintro _ ⟨k, rfl⟩
       have : x * (t : G) ^ k * x⁻¹ = (t : G) ^ k := by
         rw [(Commute.zpow_right (hcomm x hx) k).eq, mul_inv_cancel_right]

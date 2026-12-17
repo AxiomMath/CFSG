@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB42LnL5Out
 public import CFSG.Quasithin.Background.SmithB42LnL5Rep
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Dim
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42A57Def
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -121,7 +122,7 @@ theorem card_le_pow_of_gen (e : ↥L ≃* ↥(StatedSL 5 (ZMod 2))) (hfixL : fix
     exact hle (Subgroup.mem_top g)
   have h := card_le_prod_index B hX hfixL
   have hidx : ∀ i, (fixV (B i)).index = (fixV (Subgroup.zpowers x)).index := fun i =>
-    CFSG.QuasithinUnique.B42A57.index_fixV_conj _ _
+    B45Exc.HSRu.index_fixV_map_conj _ _
   simp only [hidx, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h
   exact h
 
@@ -159,7 +160,7 @@ theorem l5Model_of_center
     fun k => A.map (MulAut.conj (fL e (gk k))).toMonoidHom with hB
   have hX := index_fixV_le_prod B (le_refl (⨆ k, B k))
   have hidxB : ∀ k, (fixV (B k)).index = (fixV A).index := fun k =>
-    CFSG.QuasithinUnique.B42A57.index_fixV_conj _ _
+    B45Exc.HSRu.index_fixV_map_conj _ _
   simp only [hidxB, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hX
   have hX' : (fixV (⨆ k, B k)).index < Nat.card V := by
     calc (fixV (⨆ k, B k)).index ≤ (fixV A).index ^ 4 := hX
@@ -199,7 +200,7 @@ theorem l5Model_of_axis
     fun k => A.map (MulAut.conj (fL e (gk k))).toMonoidHom with hB
   have hX := index_fixV_le_prod B (le_refl (⨆ k, B k))
   have hidxB : ∀ k, (fixV (B k)).index = (fixV A).index := fun k =>
-    CFSG.QuasithinUnique.B42A57.index_fixV_conj _ _
+    B45Exc.HSRu.index_fixV_map_conj _ _
   simp only [hidxB, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hX
   have hX' : (fixV (⨆ k, B k)).index < Nat.card V := by
     calc (fixV (⨆ k, B k)).index ≤ (fixV A).index ^ 4 := hX
@@ -348,7 +349,7 @@ theorem l5Model_of_offender
       have : (8 : ℕ) ^ 5 < 2 ^ 20 := by norm_num
       omega
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, hk⟩ := (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq S h2S).exists_card_eq
+    obtain ⟨k, hk⟩ := (isPGroup_two_of_forall_sq S h2S).exists_card_eq
     obtain hcen | hax := common_center_or_axis hcS h2S hT
     · obtain ⟨v, hv⟩ := hcen
       have hv0 : v ≠ 0 := by
@@ -430,7 +431,7 @@ theorem l5Model_of_offender
       have hB0 : (fixV (B 0)).index ≤ 2 :=
         (index_fixV_mono ((Subgroup.zpowers_le).2 ha₀)).trans (hidx.trans hA2)
       have hB1 : (fixV (B 1)).index = (fixV (B 0)).index :=
-        CFSG.QuasithinUnique.B42A57.index_fixV_conj _ _
+        B45Exc.HSRu.index_fixV_map_conj _ _
       have h2 := card_le_of_inv e hfixL hx2 hx1
       have h3 : (fixV (Subgroup.zpowers (fL e (conjG5 hHyp e haG γ * γ)))).index ≤ 4 := by
         rw [hB1] at h1

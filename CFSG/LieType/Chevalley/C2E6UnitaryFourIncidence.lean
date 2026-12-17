@@ -4,6 +4,8 @@ public import CFSG.LieType.Chevalley.C2E6UnitaryFourFrobenius
 public import CFSG.LieType.Chevalley.C2E6MinusSixForm
 public import CFSG.LieType.Chevalley.C2E6MinusSixBase
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.NumberTheory.LucasPrimality
 
 public noncomputable section
 
@@ -18,7 +20,7 @@ theorem coe_fixed_L_uPlane (j : Fin 27) :
   ext x
   have := congrArg (fun S : Submodule (ZMod 2) W => x ∈ S) (fixed_L_uPlane j)
   simp only [Submodule.mem_inf, Submodule.restrictScalars_mem, eq_iff_iff] at this
-  rw [Set.mem_inter_iff, SetLike.mem_coe, SetLike.mem_coe, this, mem_span_singleton_zmod_two]
+  rw [Set.mem_inter_iff, SetLike.mem_coe, SetLike.mem_coe, this, mem_span_singleton_iff]
   simp
 
 theorem ncard_L_inter_W₀ {P : Submodule K V} (hP : IsTotallyIsotropic P)
@@ -52,7 +54,7 @@ theorem finrank_M_inter_W₀ {ℓ : Submodule K V} (hℓ : IsTotallyIsotropic �
     finrank (ZMod 2) ((M ℓ).restrictScalars (ZMod 2) ⊓ W₀ : Submodule (ZMod 2) W) = 2 := by
   obtain ⟨k, rfl⟩ := exists_uLine_eq hℓ h1
   rw [fixed_M_uLine]
-  exact finrank_span_pair_zmod_two (lw₁_ne_zero k) (lw₂_ne_zero k) (lw₁_ne_lw₂ k)
+  exact Sporadic.ThSchreier.finrank_span_pair_of_ne (lw₁_ne_zero k) (lw₂_ne_zero k) (lw₁_ne_lw₂ k)
 
 theorem Pf_eq_zero_of_mem_M {ℓ : Submodule K V} (hℓ : IsTotallyIsotropic ℓ)
     (h1 : finrank K ℓ = 1) {w : W} (hw : w ∈ M ℓ) (hw₀ : w ∈ W₀) : Pf w = 0 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Fi24.ExtClass
 public import CFSG.Sporadic.Fi24.ExtFi23
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.F3.Native Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open scoped commutatorElement
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G] {x y : G}
-    (hxy : x * y ≠ y * x) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    have hy : y ∈ Subgroup.center G := by rw [h]; trivial
-    exact hxy (Subgroup.mem_center_iff.1 hy x)
 
 theorem commutator_eq_top_of_simple {G : Type*} [Group G] [IsSimpleGroup G] {x y : G}
     (hxy : x * y ≠ y * x) : commutator G = ⊤ := by
@@ -45,7 +38,7 @@ theorem a_mul_b_ne : a * b ≠ b * a :=
 
 theorem center_J : Subgroup.center J = ⊥ := by
   have := isSimpleGroup_J
-  exact center_eq_bot_of_simple (G := J) a_mul_b_ne
+  exact center_eq_bot_of_ne (A := J) a_mul_b_ne
 
 theorem commutator_J : commutator J = ⊤ := by
   have := isSimpleGroup_J
@@ -57,7 +50,7 @@ theorem fi23_a_mul_y_ne : Fi23.a * Fi23.y ≠ Fi23.y * Fi23.a :=
 theorem center_M :
     Subgroup.center M = ⊥ := by
   have := isSimpleGroup_M
-  refine center_eq_bot_of_simple (G := M) (x := fi23EquivM.symm Fi23.a)
+  refine center_eq_bot_of_ne (A := M) (x := fi23EquivM.symm Fi23.a)
     (y := fi23EquivM.symm Fi23.y) ?_
   rw [← map_mul, ← map_mul, Ne, fi23EquivM.symm.injective.eq_iff]
   exact fi23_a_mul_y_ne
@@ -181,3 +174,22 @@ theorem commutator_R :
     exact Subgroup.commutator_mono le_top le_top
 
 end CFSG.Sporadic.Fi24
+
+end
+
+namespace CFSG.Sporadic.Schreier.Fi24
+open CFSG.Blueprint.NativeSporadic (Fi24prime)
+
+public theorem center_fi24prime : Subgroup.center Fi24prime = ⊥ := by
+  rw [eq_bot_iff]
+  intro z hz
+  rw [Subgroup.mem_bot]
+  have hJ : Sporadic.Fi24.fi24EquivJ z ∈ Subgroup.center Sporadic.Fi24.J := by
+    rw [Subgroup.mem_center_iff] at hz ⊢
+    intro g
+    have := congrArg Sporadic.Fi24.fi24EquivJ (hz (Sporadic.Fi24.fi24EquivJ.symm g))
+    simpa using this
+  rw [Sporadic.Fi24.center_J, Subgroup.mem_bot] at hJ
+  exact Sporadic.Fi24.fi24EquivJ.injective (hJ.trans (map_one _).symm)
+
+end CFSG.Sporadic.Schreier.Fi24

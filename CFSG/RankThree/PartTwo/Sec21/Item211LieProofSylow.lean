@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211LieProofStar
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -13,35 +15,6 @@ open scoped commutatorElement Pointwise
 namespace Item211LieProof
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem toConjAct_smul_subgroup (g : G) (Q : Subgroup G) :
-    ConjAct.toConjAct g • Q = Q.map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y, hy, ?_⟩
-    rw [ConjAct.smul_def, ConjAct.ofConjAct_toConjAct]
-    rfl
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y, hy, ?_⟩
-    rw [ConjAct.smul_def, ConjAct.ofConjAct_toConjAct]
-    rfl
-
-omit [Finite G] in
-theorem map_conj_map_conj (g h : G) (Q : Subgroup G) :
-    (Q.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      Q.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer' {Q : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) : Q.map (MulAut.conj g).toMonoidHom = Q :=
-  map_conj_eq_of_mem_normalizer hg
 
 theorem exists_normalized_threeSubgroup {P K O U : Subgroup G}
     (hKP : K ≤ P) (hPK : P ≤ Subgroup.normalizer (K : Set G)) (hK3 : ¬ 3 ∣ Nat.card K) {m : ℕ}
@@ -55,7 +28,7 @@ theorem exists_normalized_threeSubgroup {P K O U : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac : (Nat.card P).factorization 3 = m := by
     rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (pow_ne_zero _ (by norm_num)),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hK3,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hK3,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same, zero_add]
   obtain ⟨Q₀⟩ := (inferInstance : Nonempty (Sylow 3 P))
   set Q : Subgroup G := (Q₀ : Subgroup P).map P.subtype with hQdef
@@ -102,7 +75,7 @@ theorem exists_normalized_threeSubgroup {P K O U : Subgroup G}
       exact orderOf_eq_one_iff.mp h3
     have hsup : Q ⊔ K = P := by
       refine Subgroup.eq_of_le_of_card_ge (sup_le hQP hKP) ?_
-      have h1 := Sec6.card_sup_mul_card_inf hQK
+      have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hQK
       rw [hdisj, Subgroup.card_bot, mul_one, hQc] at h1
       rw [h1, hcard, mul_comm]
     have hset : ((K ⊔ Q : Subgroup G) : Set G) = (K : Set G) * (Q : Set G) :=
@@ -140,7 +113,7 @@ theorem exists_normalized_threeSubgroup {P K O U : Subgroup G}
       exact hx
     have e : k = (w * k⁻¹)⁻¹ * w := by group
     conv_lhs => rw [e]
-    rw [← map_conj_map_conj, map_conj_eq_of_mem_normalizer' hwN]
+    rw [← LocalAnalysis.RankThreeUC.ProofSupport.Y2ConjugationInvariance.map_map_conj, map_conj_eq_self hwN]
   have hUQ : ∀ u ∈ U, ∃ o ∈ O, Q.map (MulAut.conj u).toMonoidHom =
       Q.map (MulAut.conj o).toMonoidHom := by
     intro u hu
@@ -153,7 +126,7 @@ theorem exists_normalized_threeSubgroup {P K O U : Subgroup G}
     obtain ⟨k, hk, q, hq, rfl⟩ := hPKQ p hp
     obtain ⟨o, ho, hko⟩ := hKO k hk
     refine ⟨o, ho, ?_⟩
-    rw [hpQ, ← map_conj_map_conj, map_conj_eq_of_mem_normalizer'
+    rw [hpQ, ← LocalAnalysis.RankThreeUC.ProofSupport.Y2ConjugationInvariance.map_map_conj, map_conj_eq_self
       (Subgroup.le_normalizer hq), hko]
   set O' := O.map (ConjAct.toConjAct : G ≃* ConjAct G).toMonoidHom with hO'
   set Ω := MulAction.orbit O' Q with hΩ
@@ -174,8 +147,8 @@ theorem exists_normalized_threeSubgroup {P K O U : Subgroup G}
     obtain ⟨o', ho', e⟩ := hUQ u hu
     have hou : u * o * u⁻¹ ∈ O := (Subgroup.mem_normalizer_iff.mp (hUO hu) o).mp ho
     refine (hmemΩ _).mpr ⟨u * o * u⁻¹ * o', O.mul_mem hou ho', ?_⟩
-    rw [map_conj_map_conj, show u * o = (u * o * u⁻¹) * u by group, ← map_conj_map_conj, e,
-      map_conj_map_conj, show u * o * u⁻¹ * u * u⁻¹ * o' = u * o * u⁻¹ * o' by group]
+    rw [LocalAnalysis.RankThreeUC.ProofSupport.Y2ConjugationInvariance.map_map_conj, show u * o = (u * o * u⁻¹) * u by group, ← LocalAnalysis.RankThreeUC.ProofSupport.Y2ConjugationInvariance.map_map_conj, e,
+      LocalAnalysis.RankThreeUC.ProofSupport.Y2ConjugationInvariance.map_map_conj, show u * o * u⁻¹ * u * u⁻¹ * o' = u * o * u⁻¹ * o' by group]
   have hΩodd : Odd (Nat.card Ω) := by
     have h1 : Nat.card Ω * Nat.card (MulAction.stabilizer O' Q) = Nat.card O' := by
       rw [← Nat.card_prod]

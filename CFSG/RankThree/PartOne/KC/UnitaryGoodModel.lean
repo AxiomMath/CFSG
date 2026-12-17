@@ -14,19 +14,6 @@ open scoped commutatorElement
 
 variable {ℓ f n p : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K}
 
-theorem primeFormConjHom_eq_one_iff_of_ne (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
-    (A : primeFormUnitary h (idGram K n)) :
-    primeFormConjHom h (idGram K n) A = 1 ↔ A ∈ idScalarKernel h n := by
-  have key := (unitary_prime_form_full_semilinear_realization h
-    (isPrimeFormGram_idGram (K := K) (n := n)) hn hne).2.2.1 ⟨A, 1⟩
-  rw [primeFormPsi_apply, map_one, mul_one] at key
-  rw [key]
-  constructor
-  · rintro ⟨-, c, hc, hA⟩
-    exact ⟨c, (pow_succ_eq_one_iff_norm h c).mpr hc, hA⟩
-  · rintro ⟨c, hc, hA⟩
-    exact ⟨rfl, c, (pow_succ_eq_one_iff_norm h c).mp hc, hA⟩
-
 theorem commute_of_mem_ker_of_ne (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
     {z : primeFormUnitary h (idGram K n)} (hz : primeFormConjHom h (idGram K n) z = 1)
     (g : primeFormUnitary h (idGram K n)) : Commute z g := by

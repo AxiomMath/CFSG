@@ -7,6 +7,8 @@ public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.Frattini
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.Socle
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Hall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,7 +59,7 @@ theorem not_isPSolvable_inf_of_schreier (hSch : KFactCatalogSchreier) {Y : Type}
       (Subgroup.equivMapOfInjective _ Q.subtype Q.subtype_injective).symm h1
   refine OrdinaryProofs.PSolvableClosure.isPSolvable_of_normal ψQ.ker hkerS ?_
   have hrs : Group.IsSolvable ↥ψQ.range := subgroup_solvable_of_solvable _
-  exact MsideParabolicEscape.isPSolvable_of_isSolvable' Nat.prime_three
+  exact HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three
     (Group.isSolvable_of_isSolvable_injective
       (f := (QuotientGroup.quotientKerEquivRange ψQ).toMonoidHom)
       (QuotientGroup.quotientKerEquivRange ψQ).injective)
@@ -65,7 +67,7 @@ theorem not_isPSolvable_inf_of_schreier (hSch : KFactCatalogSchreier) {Y : Type}
 theorem isCatalogGroup_of_isKGroup_subgroup {Y : Type} [Group Y] (hY : CFSG.Open.IsKGroup Y)
     (K : Subgroup Y) (hKs : IsSimpleGroup ↥K) (hnab : ∃ a b : K, a * b ≠ b * a) :
     CFSG.Open.IsCatalogGroup ↥K := by
-  have hK := CFSG.LocalAnalysis.GLTheoremB.isKGroup_subgroup' hY K
+  have hK := Open.IsKGroup.subgroup hY K
   have e : ↥K ⧸ (⊥ : Subgroup ↥K) ≃* ↥K := QuotientGroup.quotientBot
   have hs : IsSimpleGroup (↥K ⧸ (⊥ : Subgroup ↥K)) := e.isSimpleGroup_congr.2 hKs
   have hnab' : ∃ a b : ↥K ⧸ (⊥ : Subgroup ↥K), a * b ≠ b * a := by
@@ -109,7 +111,7 @@ theorem not_two_dvd_relIndex_core (hSz : KFactCoprimeThreeTwoPart) {X : Type} [G
   set U := TB ⊓ O with hUdef
   have hUsyl : IsSylowTwoOf U (O ⊓ MB) := by
     have h := isSylowTwoOf_inf_of_normal (N := O ⊓ MB) hTB inf_le_right
-      (fun m hm => mem_normalizer_inf (hOtop m) (Subgroup.le_normalizer hm))
+      (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hOtop m) (Subgroup.le_normalizer hm))
     have he : TB ⊓ (O ⊓ MB) = U := by
       rw [hUdef, ← inf_assoc]
       exact inf_of_le_left (inf_le_left.trans hTBMB)
@@ -125,7 +127,7 @@ theorem not_two_dvd_relIndex_core (hSz : KFactCoprimeThreeTwoPart) {X : Type} [G
     have hle : MB.map (QuotientGroup.mk' O) ≤ N₀.map (QuotientGroup.mk' O) := by
       rintro _ ⟨m, hm, rfl⟩
       obtain ⟨n, hn, hnm⟩ := exists_mem_normalizer_of_isSylowTwoOf (X := MB) (N := O ⊓ MB)
-        (fun x hx => mem_normalizer_inf (hOtop x) (Subgroup.le_normalizer hx)) hUsyl hm
+        (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hOtop x) (Subgroup.le_normalizer hx)) hUsyl hm
       refine ⟨n⁻¹ * m, ⟨MB.mul_mem (MB.inv_mem hn.2) hm, hnm⟩, ?_⟩
       have hn1 : QuotientGroup.mk' O n = 1 := (QuotientGroup.eq_one_iff n).mpr hn.1
       rw [map_mul, map_inv, hn1, inv_one, one_mul]
@@ -142,7 +144,7 @@ theorem not_two_dvd_relIndex_core (hSz : KFactCoprimeThreeTwoPart) {X : Type} [G
       (OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv eL.symm h)
   have h3L : 3 ∣ Nat.card L₀ := by
     by_contra h
-    exact hnsL (MsideParabolicEscape.isPSolvable_three_of_coprime
+    exact hnsL (LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.isPSolvable_of_coprime_three
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h))
   obtain ⟨a₀, ha₀⟩ := exists_prime_orderOf_dvd_card' (G := L₀) 3 h3L
   set A₀ := Subgroup.zpowers (a₀ : X) with hA₀
@@ -161,12 +163,12 @@ theorem not_two_dvd_relIndex_core (hSz : KFactCoprimeThreeTwoPart) {X : Type} [G
   have hUJ : U ≤ J := le_inf hUO Subgroup.le_normalizer
   have hJU : J ≤ Subgroup.normalizer (U : Set X) := inf_le_right
   have hLJ : L₀ ≤ Subgroup.normalizer (J : Set X) := fun l hl =>
-    mem_normalizer_inf (hOtop l) (Subgroup.le_normalizer ((hL₀N hl).2))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hOtop l) (Subgroup.le_normalizer ((hL₀N hl).2))
   have hJ3 : ¬ 3 ∣ Nat.card J := fun h => hO3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hTBJ : TB ≤ Subgroup.normalizer (J : Set X) := by
     intro t ht
-    refine mem_normalizer_inf (hOtop t) (Subgroup.le_normalizer ?_)
-    exact mem_normalizer_inf (Subgroup.le_normalizer ht) (hOtop t)
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hOtop t) (Subgroup.le_normalizer ?_)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (hOtop t)
   have hJTB : J ⊓ TB = U := by
     apply le_antisymm
     · intro x hx
@@ -181,7 +183,7 @@ theorem not_two_dvd_relIndex_core (hSz : KFactCoprimeThreeTwoPart) {X : Type} [G
       rw [hVJ.card_eq]
       exact card_le_twoPart hSJ hS2
     have hTBn : TB ≤ Subgroup.normalizer ((V ⊓ J : Subgroup X) : Set X) := fun t ht =>
-      mem_normalizer_inf (Subgroup.le_normalizer (hTBV ht)) (hTBJ ht)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hTBV ht)) (hTBJ ht)
     have hprod := card_sup_mul_card_inf hTBn
     have hinf : (V ⊓ J) ⊓ TB = U := by
       rw [inf_assoc, inf_comm J, ← inf_assoc, inf_of_le_right hTBV, inf_comm, hJTB]
@@ -201,7 +203,7 @@ theorem not_two_dvd_relIndex_core (hSz : KFactCoprimeThreeTwoPart) {X : Type} [G
     (fun l hl => ((hL₀N hl).2)) (fun l hl => Subgroup.le_normalizer ((hL₀N hl).1))
     hA₀L hA₀3 J hUJ hJU hLJ hJ3 (fun x hx => hCA hx.2) hbdJ
   have hUJMB : IsSylowTwoOf U (J ⊓ MB) :=
-    CFSG.QuasithinUnique.Lin2.isSylowTwoOf_of_le_of_le hUsyl (le_inf hUJ hUMB)
+    Quasithin.SmithC27.isSylowTwoOf_of_le_of_le'' hUsyl (le_inf hUJ hUMB)
       (inf_le_inf_right _ inf_le_left)
   have hUJs : IsSylowTwoOf U J := by
     refine ⟨hUJ, hU2, fun h2 => ?_⟩
@@ -232,7 +234,7 @@ theorem agl81I811Cyc_of_kfacts (hSch : KFactCatalogSchreier) (hSz : KFactCoprime
     hns (OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv eMB h)
   have h3HM : 3 ∣ Nat.card ↥(H ⊓ M) := by
     by_contra h
-    exact hns (MsideParabolicEscape.isPSolvable_three_of_coprime
+    exact hns (LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.isPSolvable_of_coprime_three
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h))
   have hcycB := isCyclic_of_stronglyEmbedded hstr hcyc h3HM
   have hnsB : ¬ CFSG.HallHigman.IsPSolvable 3 ↥H := by
@@ -305,7 +307,7 @@ theorem agl81I811Cyc_of_kfacts (hSch : KFactCatalogSchreier) (hSz : KFactCoprime
     rw [hπ, OrdinaryProofs.card_map_mk_of_inf_eq_bot A O hAO, hA3]
   have hcycY : ∀ X : Subgroup (↥H ⧸ O), IsPGroup 3 X → IsCyclic X := by
     intro X hX
-    obtain ⟨Wb, hW3, hWX⟩ := CFSG.AGLEmbeddingD2.exists_isPGroup_map_mk_eq_of_isPGroup O hX
+    obtain ⟨Wb, hW3, hWX⟩ := exists_isPGroup_map_mk_eq O hX
     have := hcycB Wb hW3
     rw [← hWX]
     exact isCyclic_of_surjective ((QuotientGroup.mk' _).subgroupMap Wb)
@@ -337,7 +339,7 @@ theorem agl81I811Cyc_of_kfacts (hSch : KFactCatalogSchreier) (hSz : KFactCoprime
     rw [hS, ht, pow_add] at hb
     have : 0 < 2 ^ t := by positivity
     nlinarith
-  have hKKG : CFSG.Open.IsKGroup (↥H ⧸ O) := CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH O
+  have hKKG : CFSG.Open.IsKGroup (↥H ⧸ O) := Open.IsKGroup.quotient hKH O
   have hcatK := isCatalogGroup_of_isKGroup_subgroup hKKG K hKs hKnab
   have hĀK : A.map π ≤ K := hK3 _ hĀ3
   set AK : Subgroup ↥K := (A.map π).subgroupOf K with hAK

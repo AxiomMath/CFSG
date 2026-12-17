@@ -63,16 +63,9 @@ omit [Finite G] in
 theorem closure_le_weyl : Subgroup.closure (reflectionSet p E) ≤ torusWeyl E :=
   (Subgroup.closure_le _).2 fun _ ht => mem_torusWeyl_of_mem_reflectionSet ht
 
-omit [Finite G] in
-theorem exists_lift {g : MulAut E} (hg : g ∈ torusWeyl E) :
-    ∃ (w : G) (hw : w ∈ Subgroup.normalizer (E : Set G)), conjAut E w hw = g := by
-  have hg' : g ∈ E.normalizerMonoidHom.range := hg
-  obtain ⟨⟨w, hw⟩, h⟩ := MonoidHom.mem_range.mp hg'
-  exact ⟨w, hw, h⟩
-
 theorem conj_mem_reflectionSet_of_weyl (hp : p.Prime) {g t : MulAut E} (hg : g ∈ torusWeyl E)
     (ht : t ∈ reflectionSet p E) : g * t * g⁻¹ ∈ reflectionSet p E := by
-  obtain ⟨w, hw, rfl⟩ := exists_lift hg
+  obtain ⟨w, hw, rfl⟩ := Sec1322.exists_lift hg
   exact conj_mem_reflectionSet hp ht hw
 
 omit [Finite G] in
@@ -168,7 +161,7 @@ theorem exists_conj_into_L (hL : Nat.card (torusImage E L) = n.factorial) {s t :
   have hσm : σ m = W.point := Equiv.swap_apply_left m W.point
   have hne : ∀ x : Fin (n + 1), x ≠ m → σ x ≠ W.point := fun x hx h =>
     hx (σ.injective (h.trans hσm.symm))
-  obtain ⟨w, hw, hwg⟩ := exists_lift (closure_le_weyl (E := E) (W.ψ.symm σ).2)
+  obtain ⟨w, hw, hwg⟩ := Sec1322.exists_lift (closure_le_weyl (E := E) (W.ψ.symm σ).2)
   refine ⟨w, hw, ?_, ?_⟩
   · rw [hwg]
     exact W.conj_mem_torusImage hL hs hsab (hne a (Ne.symm hma)) (hne b (Ne.symm hmb))

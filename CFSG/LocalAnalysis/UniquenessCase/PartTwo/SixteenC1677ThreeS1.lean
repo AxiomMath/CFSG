@@ -51,7 +51,7 @@ theorem s168e3_s1_choice_of_case163_6_false
         exact s168e3_row_z3_four c hs hE (by omega)
       · exact Choice168F.of_final c (Final168F.of_case168_4
           (s168e3_s1_case4_of_elem c hs (Or.inl rfl) (by omega) hE
-            (by rw [s16c1610_dParam_three]; omega)))
+            (by rw [s16n9b_dParam_three]; omega)))
     · exact Choice168F.of_final c (Final168F.of_case167_4 (s168e3_row162_6 c h))
     · exact Choice168F.of_final c (s168e3_row162_7 c h)
     · exact absurd h.2 (by omega)
@@ -73,7 +73,7 @@ theorem s168e3_s1_choice_of_case163_6_false
       exact s168e3_row_z7_six c hs hE (by omega)
     · exact Choice168F.of_final c (Final168F.of_case168_4
         (s168e3_s1_case4_of_elem c hs (Or.inr rfl) (by omega) hE
-          (by rw [s16c1610_dParam_seven]; omega)))
+          (by rw [s16n9b_dParam_seven]; omega)))
   · exact absurd h.2.2 (by omega)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

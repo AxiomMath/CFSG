@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticNormalForms
 public import CFSG.Blueprint.SourceClassicalModels
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

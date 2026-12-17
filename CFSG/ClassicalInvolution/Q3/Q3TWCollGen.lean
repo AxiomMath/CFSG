@@ -112,28 +112,6 @@ section Presented
 
 variable {m : ℕ}
 
-theorem evalW_eq_lift {G : Type*} [Group G] (g : Fin m → G) (w : List (Fin m × Bool)) :
-    FreeGroup.lift g (FreeGroup.mk w) = evalW g w := by
-  induction w with
-  | nil => simp [evalW]
-  | cons p w ih =>
-    have hc : FreeGroup.mk (p :: w) = FreeGroup.mk [p] * FreeGroup.mk w := by
-      rw [FreeGroup.mul_mk]
-      rfl
-    rw [hc, map_mul, ih, evalW_cons]
-    obtain ⟨i, b⟩ := p
-    cases b <;> simp
-
-theorem relsHold_of (ws : List (List (Fin m × Bool))) :
-    RelsHold (fun j => (PresentedGroup.of j : PG m ws)) ws := by
-  intro w hw
-  have h : FreeGroup.lift (fun j => (PresentedGroup.of j : PG m ws)) =
-      PresentedGroup.mk _ := by
-    ext j
-    rfl
-  rw [← evalW_eq_lift, h]
-  exact PresentedGroup.one_of_mem (List.mem_map_of_mem hw)
-
 @[expose] def commRel (a b : Fin m) : List (Fin m × Bool) :=
   [(a, false), (b, false), (a, true), (b, true)]
 

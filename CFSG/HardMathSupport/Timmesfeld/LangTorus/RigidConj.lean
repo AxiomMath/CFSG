@@ -49,7 +49,7 @@ theorem setupRigid_of_conj_gen (S : LangSetup τ L p) {K : Type} [Field K] [Fini
       baseChangeGL (algebraMap K L) (Units.map (entrywiseHom σ.toRingHom) g) =
         Units.map (entrywiseHom σ') (baseChangeGL (algebraMap K L) g) := fun g => by
     have h1 : σ'.comp (algebraMap K L) = (algebraMap K L).comp σ.toRingHom := RingHom.ext hσ'ι
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   obtain ⟨z, hz⟩ : ∃ z : ModGL τ L, z = S.D.g0⁻¹ * baseChangeGL (algebraMap K L) y *
       Units.map (entrywiseHom σ') S.D.g0 := ⟨_, rfl⟩

@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194OmegaTorus
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -189,13 +190,9 @@ variable {h : UnitaryFieldData 2 2 F} {ζu : Fˣ} (hζu : orderOf ζu = 5)
 
 include hζu
 
-theorem zeta_pow_five : (ζu : Fˣ) ^ 5 = 1 := by
-  rw [← hζu]
-  exact pow_orderOf_eq_one ζu
-
 theorem norm_zeta : h.norm ((ζu : Fˣ) : F) = 1 :=
   unitaryNorm_eq_one_of_pow_five (by
-    have h := zeta_pow_five hζu
+    have h := RankFourTheoremC.PEmpty.KD309M.pow_five_of_orderOf hζu
     simpa [Units.val_pow_eq_pow_val] using congrArg (fun u : Fˣ => (u : F)) h)
 
 theorem zeta_ne_one : (ζu : Fˣ) ≠ 1 := by
@@ -210,14 +207,14 @@ theorem zeta_ne_one : (ζu : Fˣ) ≠ 1 := by
   property := by
     have hz5 : (((ζu : Fˣ) : F)) ^ 5 = 1 := by
       simpa [Units.val_pow_eq_pow_val] using
-        congrArg (fun u : Fˣ => (u : F)) (zeta_pow_five hζu)
+        congrArg (fun u : Fˣ => (u : F)) (RankFourTheoremC.PEmpty.KD309M.pow_five_of_orderOf hζu)
     refine ⟨?_, ?_, ?_⟩
     · intro i
       fin_cases i <;> simp [h.norm_eq_pow, hz5]
     · rw [Fin.prod_univ_six]
       change ζu * ζu * ζu * ζu * ζu * 1 = 1
       rw [mul_one]
-      have h := zeta_pow_five hζu
+      have h := RankFourTheoremC.PEmpty.KD309M.pow_five_of_orderOf hζu
       simpa [pow_succ, pow_two, mul_assoc, mul_comm, mul_left_comm] using h
     · intro i hi j hj; simp at hi
 
@@ -233,7 +230,7 @@ theorem diagFiveLast_mem_unitaryTorusSU :
       unitaryTorusSU h ({0, 1} : Finset (Fin 6)) := by
   have hz5 : (((ζu : Fˣ) : F)) ^ 5 = 1 := by
     simpa [Units.val_pow_eq_pow_val] using
-      congrArg (fun u : Fˣ => (u : F)) (zeta_pow_five hζu)
+      congrArg (fun u : Fˣ => (u : F)) (RankFourTheoremC.PEmpty.KD309M.pow_five_of_orderOf hζu)
   refine (mem_unitaryTorusSU h).2 ⟨diagFiveParam hζu, mem_diagFiveParam_I hζu, ?_⟩
   apply Subtype.ext
   apply Units.ext
@@ -274,12 +271,12 @@ theorem exists_diag_of_mem_unitaryTorusSU {A : unitarySU 2 2 F 6}
     (rootsOfUnityOfNormOne (c.1 0) (c.2.1 0)).2
   have hzmem : ζu ∈ rootsOfUnity 5 F := by
     rw [mem_rootsOfUnity]
-    exact zeta_pow_five hζu
+    exact RankFourTheoremC.PEmpty.KD309M.pow_five_of_orderOf hζu
   have heq : Subgroup.zpowers ζu = rootsOfUnity 5 F := by
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hzmem) ?_
     rw [Nat.card_zpowers, hζu, card_rootsOfUnity_five (h := h)]
   have hc0mem : c.1 0 ∈ Subgroup.zpowers ζu := by rw [heq]; exact hc0
-  obtain ⟨n, hn⟩ := CFSG.Timmesfeld.Bridge.exists_pow_eq_of_mem_zpowers hc0mem
+  obtain ⟨n, hn⟩ := exists_pow_eq_of_mem_zpowers hc0mem
   refine ⟨fun i => (c.1 i : F), c.2.1, ?_, n, rfl, ?_, ?_⟩
   · rw [← Units.coe_prod, c.2.2.1, Units.val_one]
   · exact congrArg (fun u : Fˣ => (u : F)) (hc.2.2 0 (by simp) 1 (by simp))
@@ -316,7 +313,7 @@ theorem inf_centralizer_lineRadical_eq_zpowers :
           simpa [pow_succ] using h6
         rw [show (((ζu : Fˣ) : F) ^ 5) = 1 from by
           simpa [Units.val_pow_eq_pow_val] using congrArg (fun u : Fˣ => (u : F))
-            (zeta_pow_five hζu), one_mul] at h6'
+            (RankFourTheoremC.PEmpty.KD309M.pow_five_of_orderOf hζu), one_mul] at h6'
         exact zeta_ne_one hζu (Units.ext h6'))
       have hmem : s ∈ Subgroup.centralizer
           ({diagFiveLast h (ζu : Fˣ) (norm_zeta hζu)} : Set (unitarySU 2 2 F 6)) := by

@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cILift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Quot
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Frat
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29E
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,13 +14,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.ABGLocalTools CFSG.GH74.GLS.Stage2.Local
 open scoped commutatorElement
-
-theorem mem_O2Of_of_coprime {G : Type} [Group G] {C : Subgroup G} {x : G} (hxC : x ∈ C)
-    (hx : Nat.Coprime (orderOf x) 2) : x ∈ O2Of C := by
-  refine Subgroup.mem_map.mpr ⟨⟨x, hxC⟩, Subgroup.subset_closure ?_, rfl⟩
-  show Nat.Coprime (orderOf (⟨x, hxC⟩ : ↥C)) 2
-  rw [Subgroup.orderOf_mk]
-  exact hx
 
 theorem alt3_equiv : Nonempty (alternatingGroup (Fin 3) ≃* Multiplicative (ZMod 3)) := by
   have h1 : Nat.card (alternatingGroup (Fin 3)) = 3 := by rw [Nat.card_eq_fintype_card]; decide
@@ -31,20 +25,6 @@ theorem alt3_equiv : Nonempty (alternatingGroup (Fin 3) ≃* Multiplicative (ZMo
 
 section CardLemmas
 variable {C E : Type} [Group C] [Group E]
-
-theorem card_eq_card_map_mul (π : C →* E) (D : Subgroup C) :
-    Nat.card ↥D = Nat.card ↥(D.map π) * Nat.card ↥(D ⊓ π.ker) := by
-  have h1 := Subgroup.index_mul_card (π.ker.subgroupOf D)
-  have h2 : (π.ker.subgroupOf D).index = Nat.card ↥(D.map π) := by
-    have : π.ker.subgroupOf D = (π.comp D.subtype).ker := rfl
-    rw [this, Subgroup.index_ker]
-    congr 1
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have h3 : Nat.card ↥(π.ker.subgroupOf D) = Nat.card ↥(D ⊓ π.ker) := by
-    rw [← Subgroup.card_map_of_injective D.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  rw [h2, h3] at h1
-  exact h1.symm
 
 end CardLemmas
 
@@ -188,7 +168,7 @@ theorem lemma29b_core {C : Type} [Group C] [Finite C] (n : ℕ) (U : Subgroup C)
 
   have hUN : U ⊓ N = ⊥ := isPGroup_two_inf_eq_bot_of_odd U N hU2 hNodd
   have hŪ4 : Nat.card ↥Ū = 4 := by
-    rw [hŪ, card_map_of_inf_eq_bot N hUN, hU.2]
+    rw [hŪ, card_map_mk_of_inf_eq_bot N hUN, hU.2]
   have hŪ2 : IsPGroup 2 ↥Ū := hU2.map π
   have hOodd : Odd (Nat.card ↥Ob) := by
     rw [hOb]
@@ -258,7 +238,7 @@ theorem lemma29b_core {C : Type} [Group C] [Finite C] (n : ℕ) (U : Subgroup C)
   have hObO : Ob ≤ O2res CK := by
     intro x hx
     have hxCK : x ∈ CK := (Subgroup.map_subtype_le _ : Ob ≤ CK) hx
-    refine mem_O2Of_of_coprime hxCK ?_
+    refine Final.L26.mem_O2Of_of_odd hxCK ?_
     obtain ⟨y, hy, rfl⟩ := hx
     have h1 : orderOf (⟨y, hy⟩ : ↥(pPrimeCore 2 ↥CK)) ∣ Nat.card ↥(pPrimeCore 2 ↥CK) :=
       orderOf_dvd_natCard _
@@ -278,10 +258,10 @@ theorem lemma29b_core {C : Type} [Group C] [Finite C] (n : ℕ) (U : Subgroup C)
     rw [h1, hO22D, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
     have h0 : (Nat.card ↥(O22Of D ⊓ π.ker)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat
-    rw [Finsupp.add_apply, h0, add_zero]
+    rw [add_apply, h0, add_zero]
   have hQsyl22 : IsSylowOf 2 Q (O22Of D) := by
     refine isSylowOf_of_card hQO22 ?_
-    rw [← card_map_of_inf_eq_bot N hQN, hQmap, hcardQb, hcardO22]
+    rw [← card_map_mk_of_inf_eq_bot N hQN, hQmap, hcardQb, hcardO22]
   have hXgQ : Xg ≤ normalizer (Q : Set C) := zpowers_le.mpr hxQ
   have hcommQ : ⁅Q, Xg⁆ = Q := by
     have hle : ⁅Q, Xg⁆ ≤ Q := (Subgroup.le_normalizer_iff_commutator_le_left).mp hXgQ
@@ -360,7 +340,7 @@ theorem lemma29b_core {C : Type} [Group C] [Finite C] (n : ℕ) (U : Subgroup C)
     have h0 : (Nat.card ↥(centralizer (Q : Set C) ⊓ π.ker)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat
     rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-    simp only [Finsupp.coe_add, Pi.add_apply, h0, add_zero]
+    simp only [FunLike.coe_add, Pi.add_apply, h0, add_zero]
     have := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').mpr hdvd 2
     rw [hv2ŪOb] at this
     exact this

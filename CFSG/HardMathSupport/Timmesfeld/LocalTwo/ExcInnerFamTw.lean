@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerFamE
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldTwE6
 public import CFSG.LieType.SeitzGeneration.ExcTwistedClasses
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,15 +15,8 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.HardMathSupport.Timmesfeld.DefChar
   CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.TauCetiBridge CFSG.Timmesfeld.ExceptionalOrders CFSG.RankThree.Chevalley
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 
 set_option linter.unusedSectionVars false
-
-theorem degCountTw_ge_two {e : ℕ} (h : 2 ≤ degCountTw e) :
-    e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6 := by
-  have h60 := le_sixty_of_degCountTw_pos (e := e) (by omega)
-  have key : ∀ e ≤ 60, 2 ≤ degCountTw e → e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6 := by decide
-  exact key e h60 h
 
 
 
@@ -114,7 +109,7 @@ theorem crossCharTwoFamCat_twistedE6_of_planes
   have hpq0 : ¬ p ∣ q.p ^ q.exponent := fun h =>
     hpq ((Nat.prime_dvd_prime_iff_eq hp q.prime_p).1 (hp.dvd_of_dvd_pow h))
   have hinjCat := conj_injective_cat_twistedE6 q hv
-  have hinj := conj_injective_of_mulEquiv e hinjCat
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv e hinjCat
   have hin : InnerPlaneBalance p (twistedE6RootGroup K σ) := by
     by_cases h2 : 2 ≤ degCountTw (orderOf ((q.card : ℕ) : ZMod p))
     · exact (h q hv p hp hp7 hpq h2).of_mulEquiv e.symm
@@ -173,7 +168,7 @@ theorem crossCharTwoFamCat_twistedE6_of_classes
     (h : ∀ e ∈ [1, 2, 3, 4, 6], InnerPlaneBalanceAt .twistedE6 e) :
     CrossCharTwoFamCat .twistedE6 := by
   refine crossCharTwoFamCat_twistedE6_of_planes fun q hv p hp hp7 hpq h2 => ?_
-  have := degCountTw_ge_two h2
+  have := LocalAnalysis.GLTheoremA.T263.DX.degCountTw_mem h2
   rcases this with he | he | he | he | he <;>
     exact h _ (by simp) q hv p hp hp7 trivial hpq he
 

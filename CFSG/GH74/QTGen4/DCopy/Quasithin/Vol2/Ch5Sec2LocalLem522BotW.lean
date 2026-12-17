@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522BotS331
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522BotW
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 namespace CFSG.Quasithin.H13
@@ -42,7 +43,7 @@ theorem commutator_facts_F4 (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p) (h510 
     · exact ⟨4, by omega⟩
   refine ⟨hWS, fun x hx => hred.2.2.1.2 x (hWV hx), fun a ha b hb =>
     congrArg Subtype.val (hred.2.2.1.1.is_comm.comm ⟨a, hWV ha⟩ ⟨b, hWV hb⟩),
-    le_normalizer_commutator_of hred.2.1 (sup_le Subgroup.le_normalizer hTL),
+    A5.le_normalizer_commutator hred.2.1 (sup_le Subgroup.le_normalizer hTL),
     h.sixteen_le_card_commutator hV hn⟩
 
 theorem commutator_le_pCoreOf_F4 (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p) (h510 : Stmt5_1_10_F4)

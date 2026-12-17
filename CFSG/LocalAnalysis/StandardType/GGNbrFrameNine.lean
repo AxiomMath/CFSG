@@ -39,7 +39,7 @@ theorem recipeLinear_frameNine {Q : LargeEvenRawCont} (h : LargeEvenRecipeLinear
         GGTorusTBGroup 7 r R I L' ψ A → GGTorusOrderNine 7 A := by
   obtain ⟨K, _, _, hK, hQ⟩ := h
   refine ⟨K, inferInstance, inferInstance, hK, hQ, 3,
-    TypeA.ggTorusLift_of_mulEquiv (ggSL9RecipeEquiv hK) ggTorusLift_ggSL9, ?_⟩
+    TableBF4.ggTorusLift_of_mulEquiv (ggSL9RecipeEquiv hK) ggTorusLift_ggSL9, ?_⟩
   intro L' _ _ ψ A hA
   exact ggTorusOrderNine_ggSL9 L' ((ggSL9RecipeEquiv hK).toMonoidHom.comp ψ) A
     (hA.mulEquiv (ggSL9RecipeEquiv hK) fun _ hφ => congr_ggSL9RecipeEquiv_mem hK hφ)

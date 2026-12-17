@@ -31,25 +31,6 @@ open CFSG.ClassicalGroups.Orthogonal
 open QuadraticMap
 open scoped Matrix commutatorElement
 
-private theorem exists_ne_zero_one {K : Type*} [Field K] [Finite K] (hK : 2 < Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  by_contra h
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := by
-    intro x _
-    by_cases hx0 : x = 0
-    · simp [hx0]
-    · have hx1 : x = 1 := by
-        by_contra hx1
-        exact h ⟨x, hx0, hx1⟩
-      simp [hx1]
-  have hle : Fintype.card K ≤ 2 := by
-    have := Finset.card_le_card hsub
-    rwa [Finset.card_univ, Finset.card_pair (zero_ne_one (α := K))] at this
-  rw [Nat.card_eq_fintype_card] at hK
-  omega
-
 private theorem eichler_pow_nsmul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {u w : V} (hw : polar Q u w = 0) (n : ℕ) :
     eichler Q u w ^ n = eichler Q u (n • w) := by

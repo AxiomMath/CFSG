@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S12Comp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,27 +19,13 @@ section LinAlg
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
 
-theorem s12_span_pair_eq {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W = 2) {p₁ p₂ : V}
-    (h₁ : p₁ ∈ W) (h₂ : p₂ ∈ W) (h₁0 : p₁ ≠ 0) (h₂0 : p₂ ≠ 0) (h12 : p₁ ≠ p₂) :
-    Submodule.span (ZMod 2) {p₁, p₂} = W := by
-  have hli : LinearIndependent (ZMod 2) ![p₁, p₂] :=
-    OrthoF2.linearIndependent_pair_iff.mpr ⟨h₁0, h₂0, h12⟩
-  refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
-  · rw [Submodule.span_le]
-    intro v hv
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
-    rcases hv with rfl | rfl
-    · exact h₁
-    · exact h₂
-  · rw [OrthoF2.finrank_span_pair hli, hW]
-
 theorem s12_mem_of_span_pair {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W = 2)
     {p₁ p₂ : V} (h₁ : p₁ ∈ W) (h₂ : p₂ ∈ W) (h₁0 : p₁ ≠ 0) (h₂0 : p₂ ≠ 0) (h12 : p₁ ≠ p₂)
     {w : V} (hw : w ∈ W) : w = 0 ∨ w = p₁ ∨ w = p₂ ∨ w = p₁ + p₂ := by
   rw [← s12_span_pair_eq hW h₁ h₂ h₁0 h₂0 h12, Submodule.mem_span_pair] at hw
   obtain ⟨a, b, rfl⟩ := hw
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one a with rfl | rfl <;>
-    rcases OrthoF2.zmod2_eq_zero_or_eq_one b with rfl | rfl <;> simp
+  rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl <;> simp
 
 theorem s12_fix_of_fix_pair {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W = 2)
     {σ : V ≃ₗ[ZMod 2] V} {p₁ p₂ : V} (h₁ : p₁ ∈ W) (h₂ : p₂ ∈ W) (h₁0 : p₁ ≠ 0) (h₂0 : p₂ ≠ 0)
@@ -57,7 +45,7 @@ theorem s12_apply_eq_or {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W = 2)
   have hcW : c ∈ W := W.sub_mem (hσW w hw) hw
   have hσσw : σ (σ w) = w := by rw [← mul_apply_eq_comp, hσσ]; rfl
   have hσc : σ c = c := by
-    rw [hc, map_sub, hσσw, OrthoF2.vec_sub, OrthoF2.vec_sub, add_comm]
+    rw [hc, map_sub, hσσw, e_sub, e_sub, add_comm]
   by_cases hc0 : c = 0
   · left
     exact sub_eq_zero.mp hc0
@@ -88,13 +76,13 @@ theorem s12_apply_eq_of_fix {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W 
     rcases hfix hσ1 hσp h1 with hw0 | hwp
     · rw [hw0, map_zero, zero_add] at h2
       exact hp0 h2.symm
-    · rw [hwp, hσ'p, OrthoF2.vec_add_self] at h2
+    · rw [hwp, hσ'p, f2_add_self] at h2
       exact hp0 h2
   · exfalso
     rcases hfix hσ'1 hσ'p h2 with hw0 | hwp
     · rw [hw0, map_zero, zero_add] at h1
       exact hp0 h1.symm
-    · rw [hwp, hσp, OrthoF2.vec_add_self] at h1
+    · rw [hwp, hσp, f2_add_self] at h1
       exact hp0 h1
   · rw [h1, h2]
 
@@ -304,7 +292,7 @@ theorem s12_lemma_S5 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
     have hff : (f : S.Qt ≃ₗ[ZMod 2] S.Qt) ((f : S.Qt ≃ₗ[ZMod 2] S.Qt) w) = w := by
       rw [← mul_apply_eq_comp, (hA f hf).2.2.1]
       rfl
-    rw [map_sub, hff, OrthoF2.vec_sub, OrthoF2.vec_sub, add_comm]
+    rw [map_sub, hff, e_sub, e_sub, add_comm]
   have huniq : ∀ y ∈ Y, ∀ y' ∈ Y, (y : S.Qt ≃ₗ[ZMod 2] S.Qt) * y = 1 →
       (y' : S.Qt ≃ₗ[ZMod 2] S.Qt) * y' = 1 → (∃ w ∈ W, (y : S.Qt ≃ₗ[ZMod 2] S.Qt) w ≠ w) →
       (∃ w ∈ W, (y' : S.Qt ≃ₗ[ZMod 2] S.Qt) w ≠ w) → ∀ p ∈ W, p ≠ 0 →
@@ -381,7 +369,7 @@ theorem s12_lemma_S5 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
           · exact h'
         have hσp : (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) p = p := by
           have e : p₁ + (p₂ + p₁) = p₂ := by
-            rw [add_comm p₂, ← add_assoc, OrthoF2.vec_add_self, zero_add]
+            rw [add_comm p₂, ← add_assoc, f2_add_self, zero_add]
           rw [h, hσ, Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
             mul_apply_eq_comp, map_add, hp₁, hf₁p₂, e, hp₂, hf₁p₂, add_comm]
         have hσmoved : ∃ w ∈ W, (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) w ≠ w := by

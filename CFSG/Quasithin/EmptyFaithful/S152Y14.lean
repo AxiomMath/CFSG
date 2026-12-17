@@ -22,7 +22,7 @@ variable {T Mc M : Subgroup G}
 
 theorem isSylowTwoOf_Tb (h : Data T Mc M) :
     IsSylowTwoOf (autOn T (V154 T Mc M)) (autOn M (V154 T Mc M)) :=
-  B2F.isSylowTwoOf_autI h.hV h.hMV (isSylowTwoOf_of_le151 h.qtfe.sylow h.T_le)
+  B2F.isSylowTwoOf_autI h.hV h.hMV (isSylowTwoOf_of_isSylowTwo h.qtfe.sylow h.T_le)
 
 theorem Tb_le (h : Data T Mc M) : autOn T (V154 T Mc M) ≤ autOn M (V154 T Mc M) :=
   A4.autOn_mono h.T_le
@@ -71,8 +71,8 @@ theorem unique_of_Yb_eq (hs : Setting152 T Mc M) (h : Data T Mc M) (h2 : StageLe
     exact hmb
   obtain ⟨eb, heb, sb, hsb, hes⟩ := hmb'
   rw [← hYb] at heb
-  obtain ⟨y, hyN, hyY, hye⟩ := mem_autOn_iff_exists.mp heb
-  obtain ⟨t, htN, htT, hts⟩ := mem_autOn_iff_exists.mp hsb.1
+  obtain ⟨y, hyN, hyY, hye⟩ := FLc.mem_autOn_iff.mp heb
+  obtain ⟨t, htN, htT, hts⟩ := FLc.mem_autOn_iff.mp hsb.1
   have hytN : y * t ∈ Subgroup.normalizer (V154 T Mc M : Set G) := Subgroup.mul_mem _ hyN htN
   have hconj : conjAct (V154 T Mc M) ⟨y * t, hytN⟩ = conjAct (V154 T Mc M) ⟨m, hmN⟩ := by
     have : (⟨y * t, hytN⟩ : Subgroup.normalizer (V154 T Mc M : Set G)) = ⟨y, hyN⟩ * ⟨t, htN⟩ := rfl

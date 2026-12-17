@@ -224,7 +224,7 @@ theorem naturalSn_block (hstep : IsChiefStep H U L N) (hUH : U ≤ H)
   have hfxX : (g : G) * (x : G) * (g : G)⁻¹ ∈ Xj := by
     refine (mem_chiefPre hNL W).2 ⟨hgn, ?_⟩
     rw [← hpsi]
-    exact apply_mem_commV_of_mem hgHj (hβW u)
+    exact CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hgHj (hβW u)
   refine ⟨hfxX, ?_⟩
   apply (preQuotEquiv hNL W).injective
   have e2 : (preQuotEquiv hNL W) (β' (coreAct m (θ' (e y)) u)) =

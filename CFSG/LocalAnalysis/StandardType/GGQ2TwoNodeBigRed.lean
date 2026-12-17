@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGRCAbsIrred
 import CFSG.LocalAnalysis.StandardType.GGRCMonomial
 import CFSG.LocalAnalysis.StandardType.GGRCMonomialHom
 import CFSG.LocalAnalysis.StandardType.GGRCPermMonomial
+import CFSG.Shared.LocalAnalysis.StandardType.GGIndepFixLineStep2Defs
 
 public section
 
@@ -87,7 +88,7 @@ theorem ggQ2TN_caseII (hK : GGReflClassOmegaLarge) [Module.Finite (ZMod 3) V]
   let φ : R →* (H ≃ₗ[ZMod 3] H) := (ggLinRestrictHom H).comp (Subgroup.inclusion hstab)
   have hφapply : ∀ (r : R) (v : H),
       (((φ r) v : H) : V) = (r : V ≃ₗ[ZMod 3] V) (v : V) :=
-    fun r v => l04fD2_restrict_apply H (Subgroup.inclusion hstab r) v
+    fun r v => l6f2_restrict_apply H (Subgroup.inclusion hstab r) v
   have hφker : φ.ker = ⊥ := by
     refine le_antisymm (fun r hr => ?_) bot_le
     rw [Subgroup.mem_bot]
@@ -142,7 +143,7 @@ theorem ggQ2TN_caseII (hK : GGReflClassOmegaLarge) [Module.Finite (ZMod 3) V]
       refine ⟨MonoidHom.mem_range.mpr ⟨r, rfl⟩, ?_⟩
       have hr' : (⟨Module.reflection hψ, hEq ▸ r.2⟩ : R) = r := Subtype.ext hEq.symm
       rw [← hr']
-      exact l04fD2_restrict_refl (p := 3) (by decide) H
+      exact l6f3_restrict_refl (p := 3) (by decide) H
         ⟨Module.reflection hψ, hstab (hEq ▸ r.2)⟩ hc₀H hψ
         (fun v => Module.reflection_apply v hψ)
     intro x hx

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseBB2
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -30,11 +34,11 @@ theorem pm_conj_xs (σ : Equiv.Perm (Fin 4)) {i j : Fin 4} (hij : i ≠ j) (s : 
     Ψ (pm σ) * xs Ψ hij s * (Ψ (pm σ))⁻¹ = xs Ψ (σ.injective.ne hij) s := by
   rw [xs, xs, ← map_inv, ← map_mul, ← map_mul, pm_mul_transvection_mul_inv]
 
-theorem pmC_conj_xs13 (s : F) : Ψ (pm σC) * xs Ψ ne13 s * (Ψ (pm σC))⁻¹ = xs Ψ ne31 s := by
+theorem pmC_conj_xs13 (s : F) : Ψ (pm σC) * xs Ψ ne13 s * (Ψ (pm σC))⁻¹ = xs Ψ zsna_three_ne_one s := by
   rw [pm_conj_xs]
   rfl
 
-theorem pmC_conj_xs02 (s : F) : Ψ (pm σC) * xs Ψ ne02 s * (Ψ (pm σC))⁻¹ = xs Ψ ne20 s := by
+theorem pmC_conj_xs02 (s : F) : Ψ (pm σC) * xs Ψ ne02 s * (Ψ (pm σC))⁻¹ = xs Ψ zsna_two_ne_zero s := by
   rw [pm_conj_xs]
   rfl
 
@@ -49,7 +53,7 @@ theorem conjSub_hU_pmC (h : Hyp G R) (hS : Skel R Ψ) :
   have e : hidAt R (perm Ψ σL) 0 1 2 3 = hidAt R (perm Ψ σL) 1 0 3 2 :=
     hid_eq_1032 h (hS.perm σL)
   rw [hidAt_perm, hidAt_perm] at e
-  rw [hU, conjSub_hidAt h.root σC ne03 ne12 ne02 ne31, hU_perm_T]
+  rw [hU, conjSub_hidAt h.root σC zsna_zero_ne_three zsna_one_ne_two ne02 zsna_three_ne_one, hU_perm_T]
   rw [show σL 0 = 1 from by decide, show σL 1 = 2 from by decide,
     show σL 2 = 0 from by decide, show σL 3 = 3 from by decide] at e
   rw [e, show σC 0 = 2 from by decide, show σC 3 = 1 from by decide,
@@ -90,19 +94,8 @@ omit h hS in
 theorem pm13_mem_fundSub : Ψ (pm (Equiv.swap 1 3)) ∈ fundSub R Ψ :=
   sup_le xg13_le_fundSub xg31_le_fundSub (pm_swap_mem_sup ne13)
 
-omit h hS in
-theorem commutatorElement_mem {L : Subgroup G} {a b : G} (ha : a ∈ L) (hb : b ∈ L) :
-    ⁅a, b⁆ ∈ L := by
-  rw [commutatorElement_def]
-  exact L.mul_mem (L.mul_mem (L.mul_mem ha hb) (L.inv_mem ha)) (L.inv_mem hb)
-
-omit h hS in
-theorem commutator_le_of_le {L H₁ H₂ : Subgroup G} (h₁ : H₁ ≤ L) (h₂ : H₂ ≤ L) :
-    ⁅H₁, H₂⁆ ≤ L :=
-  (Subgroup.commutator_le).2 fun _ ha _ hb => commutatorElement_mem (h₁ ha) (h₂ hb)
-
 theorem xs02_mem_and_xs20_mem [Finite F] (hP : PtHyp R Ψ) (hU1 : hU R Ψ ≠ ⊥) (t : F) :
-    xs Ψ ne02 t ∈ fundSub R Ψ ∧ xs Ψ ne20 t ∈ fundSub R Ψ := by
+    xs Ψ ne02 t ∈ fundSub R Ψ ∧ xs Ψ zsna_two_ne_zero t ∈ fundSub R Ψ := by
   obtain ⟨e, ι, hι⟩ := exists_linParamU h hS
   have he := hι.one_le hU1
   set v : Fin e → F := Pi.single ⟨0, he⟩ 1 with hv
@@ -123,7 +116,7 @@ theorem xs02_mem_and_xs20_mem [Finite F] (hP : PtHyp R Ψ) (hU1 : hU R Ψ ≠ �
   have hπL := pm13_mem_fundSub (R := R) (Ψ := Ψ)
   refine ⟨?_, ?_⟩
   · rw [e2]
-    refine Subgroup.mul_mem _ (commutatorElement_mem (xg13_le_fundSub (xs_mem _ _))
+    refine Subgroup.mul_mem _ (comm_mem_T (xg13_le_fundSub (xs_mem _ _))
       (hU_le_fundSub (hι.mem v))) (Subgroup.inv_mem _ ?_)
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hπL (hU_le_fundSub (hι.mem _)))
       (Subgroup.inv_mem _ hπL)
@@ -131,7 +124,7 @@ theorem xs02_mem_and_xs20_mem [Finite F] (hP : PtHyp R Ψ) (hU1 : hU R Ψ ≠ �
       apply hU'_le_fundSub
       rw [← conjSub_hU_pmC h hS]
       exact conj_mem_conjSub _ (hι.mem w)
-    have e3 : xs Ψ ne20 t = g * xs Ψ ne02 t * g⁻¹ := (pmC_conj_xs02 t).symm
+    have e3 : xs Ψ zsna_two_ne_zero t = g * xs Ψ ne02 t * g⁻¹ := (pmC_conj_xs02 t).symm
     have e4 : g * (π * ι (s • v) * π⁻¹) * g⁻¹ = π * (g * ι (s • v) * g⁻¹) * π⁻¹ := by
       have hgπ : g * π = π * g := pmC_mul_pm13
       have hgπ' : π⁻¹ * g⁻¹ = g⁻¹ * π⁻¹ := by
@@ -139,12 +132,12 @@ theorem xs02_mem_and_xs20_mem [Finite F] (hP : PtHyp R Ψ) (hU1 : hU R Ψ ≠ �
       calc g * (π * ι (s • v) * π⁻¹) * g⁻¹ = (g * π) * ι (s • v) * (π⁻¹ * g⁻¹) := by group
         _ = (π * g) * ι (s • v) * (g⁻¹ * π⁻¹) := by rw [hgπ, hgπ']
         _ = π * (g * ι (s • v) * g⁻¹) * π⁻¹ := by group
-    have e5 : g * ⁅xs Ψ ne13 s, ι v⁆ * g⁻¹ = ⁅xs Ψ ne31 s, g * ι v * g⁻¹⁆ := by
+    have e5 : g * ⁅xs Ψ ne13 s, ι v⁆ * g⁻¹ = ⁅xs Ψ zsna_three_ne_one s, g * ι v * g⁻¹⁆ := by
       rw [← pmC_conj_xs13 (Ψ := Ψ) s, ← hg, commutatorElement_def, commutatorElement_def]
       group
     rw [e3, e2, show g * (⁅xs Ψ ne13 s, ι v⁆ * (π * ι (s • v) * π⁻¹)⁻¹) * g⁻¹ =
       (g * ⁅xs Ψ ne13 s, ι v⁆ * g⁻¹) * (g * (π * ι (s • v) * π⁻¹) * g⁻¹)⁻¹ by group, e4, e5]
-    refine Subgroup.mul_mem _ (commutatorElement_mem (xg31_le_fundSub (xs_mem _ _)) (hgU v))
+    refine Subgroup.mul_mem _ (comm_mem_T (xg31_le_fundSub (xs_mem _ _)) (hgU v))
       (Subgroup.inv_mem _ ?_)
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hπL (hgU _)) (Subgroup.inv_mem _ hπL)
 
@@ -153,28 +146,28 @@ theorem xg02_le_and_xg20_le [Finite F] (hP : PtHyp R Ψ) (hU1 : hU R Ψ ≠ ⊥)
   refine ⟨fun x hx => ?_, fun x hx => ?_⟩
   · obtain ⟨t, rfl⟩ := (mem_xg_iff ne02).1 hx
     exact (xs02_mem_and_xs20_mem h hS hP hU1 t).1
-  · obtain ⟨t, rfl⟩ := (mem_xg_iff ne20).1 hx
+  · obtain ⟨t, rfl⟩ := (mem_xg_iff zsna_two_ne_zero).1 hx
     exact (xs02_mem_and_xs20_mem h hS hP hU1 t).2
 
 theorem xg03_le_and_xg30_le [Finite F] (hP : PtHyp R Ψ) (hU1 : hU R Ψ ≠ ⊥) :
     xg Ψ 0 3 ≤ fundSub R Ψ ∧ xg Ψ 3 0 ≤ fundSub R Ψ := by
   obtain ⟨hC, hC₀⟩ := xg02_le_and_xg20_le h hS hP hU1
   have h01 : xg Ψ 0 1 ≤ fundSub R Ψ := by
-    rw [← commutator_xg ne02 ne21 ne01]
-    exact commutator_le_of_le hC xg21_le_fundSub
+    rw [← commutator_xg ne02 zsna_two_ne_one fin4_zero_ne_one]
+    exact commutator_le_M hC xg21_le_fundSub
   have h10 : xg Ψ 1 0 ≤ fundSub R Ψ := by
-    rw [← commutator_xg ne12 ne20 ne10]
-    exact commutator_le_of_le xg12_le_fundSub hC₀
+    rw [← commutator_xg zsna_one_ne_two zsna_two_ne_zero fin4_one_ne_zero]
+    exact commutator_le_M xg12_le_fundSub hC₀
   refine ⟨?_, ?_⟩
-  · rw [← commutator_xg ne01 ne13 ne03]
-    exact commutator_le_of_le h01 xg13_le_fundSub
-  · rw [← commutator_xg ne31 ne10 ne30]
-    exact commutator_le_of_le xg31_le_fundSub h10
+  · rw [← commutator_xg fin4_zero_ne_one ne13 zsna_zero_ne_three]
+    exact commutator_le_M h01 xg13_le_fundSub
+  · rw [← commutator_xg zsna_three_ne_one fin4_one_ne_zero zsna_three_ne_zero]
+    exact commutator_le_M xg31_le_fundSub h10
 
 theorem fundSub_eq_top [Finite F] (hB : HypB G R (xg Ψ 0 3)) : fundSub R Ψ = ⊤ := by
   have := h.finite
   have hR := h.root
-  have hA : xg Ψ 0 3 ∈ R := hS.mem 0 3 ne03
+  have hA : xg Ψ 0 3 ∈ R := hS.mem 0 3 zsna_zero_ne_three
   have h8 := hB.sec8
   obtain ⟨Δ, hΔ, hAΔ⟩ := hB.exists_isWeakTI
   have hA₀ := mem_omegaSet_30 hS

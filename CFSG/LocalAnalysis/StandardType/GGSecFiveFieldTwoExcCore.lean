@@ -149,18 +149,6 @@ theorem inf_eqLocus_step_eq_inf_model {τ : Tag} {L : Type} [Field L] (D : LangD
     V ⊓ D.step.eqLocus (MonoidHom.id _) = V ⊓ D.model := by
   rw [LangDatum.model, ← inf_assoc, inf_eq_left.2 hV]
 
-private theorem commutatorElement_mul_mul_of_mem_center {H : Type*} [Group H] {a b z w : H}
-    (hz : z ∈ Subgroup.center H) (hw : w ∈ Subgroup.center H) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : z * b = b * z := (Subgroup.mem_center_iff.1 hz b).symm
-  have h2 : z * w = w * z := (Subgroup.mem_center_iff.1 hz w).symm
-  have h3 : w * a⁻¹ = a⁻¹ * w := (Subgroup.mem_center_iff.1 hw a⁻¹).symm
-  calc ⁅a * z, b * w⁆ = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (z * w) * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [h1]; group
-    _ = a * b * w * (z * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by rw [h2]; group
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = ⁅a, b⁆ := by rw [h3, commutatorElement_def]; group
-
 @[expose] def ExcLangFrame.RootStep {t : StatedLieTag} {X : Type} [Group X] {n f p : ℕ}
     {ψ : (ggU t n f).K →* X} {G₀ B₁ D : Subgroup X} {x : X}
     (F : ExcLangFrame t n f p ψ G₀ B₁ D x) : Prop :=
@@ -298,7 +286,7 @@ theorem ExcLangFrame.exists_member_of_orbit_one_of_rootStep {t : StatedLieTag}
       intro a _ b _
       obtain ⟨m, z, hz, rfl⟩ := hα'sup a
       obtain ⟨m', z', hz', rfl⟩ := hα'sup b
-      rw [commutatorElement_mul_mul_of_mem_center hz hz', ← map_commutatorElement]
+      rw [CFSG.commutatorElement_mul_center hz hz', ← map_commutatorElement]
       exact ⟨_, rfl⟩
     intro l
     have hl : l ∈ commutator ↥L := by
@@ -391,11 +379,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.C
 open CFSG.Open (StatedLieTag)
 open CFSG.StandardType.ExcFramesHalf (IsToralSubgroup)
 
-theorem ggl_isAlgebraic_zmod : letI := ZMod.algebra GGL 2; Algebra.IsAlgebraic (ZMod 2) GGL := by
-  have h : ZMod.algebra GGL 2 = (inferInstance : Algebra (ZMod 2) GGL) := Subsingleton.elim _ _
-  rw [h]
-  exact AlgebraicClosure.isAlgebraic (ZMod 2)
-
 theorem injective_and_center_eq_bot {U X : Type*} [Group U] [Group X] {ψ : U →* X}
     {G₀ : Subgroup X} (hψ : ψ.range = G₀) (hker : ψ.ker ≤ Subgroup.center U)
     (hZ : Subgroup.center U = ⊥) :
@@ -454,7 +437,7 @@ theorem nonempty_excLangFrame_zpowers_of_normalizer {t : StatedLieTag}
   obtain ⟨hf, θ, lam, hθker, hθrange, hθι, -, hlam, hpart, hlam1⟩ :=
     excU1a_bridge_of hexc hpres hN (hdiag.forall_mem_zpowers hxN')
   have hDel : CFSG.Open.IsElemAbelian p (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers hxp
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
   let x0 : ↥(Subgroup.zpowers x) := ⟨x, Subgroup.mem_zpowers x⟩
   have hpow : lam x0 ^ p = 1 := by
     have h3 : x0 ^ p = 1 := Subtype.ext (by simpa [x0] using hxp)
@@ -462,7 +445,7 @@ theorem nonempty_excLangFrame_zpowers_of_normalizer {t : StatedLieTag}
   obtain ⟨g, hg, hgt⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_conj_torusGroup_of_pow_eq_one
       (ℓ := 2) hp hmono (Ne.symm hp2)
-      ggl_isAlgebraic_zmod (hlam x0).1 hpow
+      RCKBand.rckSZ_halg (hlam x0).1 hpow
   have hT : IsToralSubgroup (langTag t) GGL
       (((Subgroup.zpowers x).subgroupOf (Subgroup.zpowers x)).map lam) := by
     refine ⟨g, hg, ?_⟩

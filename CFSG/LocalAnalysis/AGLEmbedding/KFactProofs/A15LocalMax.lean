@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.A15LocalPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,11 +15,6 @@ open Equiv CFSG.Open
 open scoped Pointwise
 
 namespace BlocksMax
-
-theorem zmod_three_cases_sub (i j l : ZMod 3) (h : i ≠ j) :
-    l = i ∨ l = j ∨ l = j + (j - i) := by
-  revert i j l
-  decide
 
 theorem zmod_five_exists_mul (z w u : ZMod 5) (h : z ≠ w) :
     ∃ k : ℕ, u = z + (k : ZMod 5) * (w - z) := by

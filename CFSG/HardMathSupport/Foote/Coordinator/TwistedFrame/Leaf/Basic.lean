@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Opposite
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.QuasiAuxMain
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Opposite
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem gen_of_quasisimple {G : Type*} [Group G] {X U V : Subgroup G}
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     exact key g.1 g.2 (Subgroup.mem_map_of_mem _ hn)
   refine le_antisymm hle ?_
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+  rcases Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
       ((⨆ x ∈ X, conjSub x U).subgroupOf X) with hc | htop
   · exfalso
     obtain ⟨u, hu, v, hv, huv⟩ := hnc
@@ -73,44 +74,6 @@ theorem exists_not_commute_pinnedX_neg {τ : Tag} {K : Type} [Field K] {β : Fin
     _ = n⁻¹ * ((n * yUnit τ K i 1 * n⁻¹) * (n * xUnit τ K i 1 * n⁻¹)) * n := by rw [h']
     _ = yUnit τ K i 1 * xUnit τ K i 1 := by group
 
-theorem mem_frame_iff {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ}
-    (D : LangLevi τ K w) (S : Set (Fin τ.rank → ℤ)) (x : ModGL τ K) :
-    x ∈ D.frame S ↔ x ∈ adjointGroup τ K ∧
-      D.g⁻¹ * baseChangeGL (algebraMap K D.L) x * D.g ∈ rootSpan τ D.L S := by
-  unfold LangLevi.frame
-  rw [Subgroup.mem_inf, Subgroup.mem_comap]
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, inv_inv]
-
-theorem rootSubgroup_le_frame {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ}
-    (D : LangLevi τ K w) {S : Set (Fin τ.rank → ℤ)} {β : Fin τ.rank → ℤ} (hβS : β ∈ S)
-    (hg : D.g ∈ Subgroup.normalizer (rootSubgroup τ D.L β : Set (ModGL τ D.L))) :
-    rootSubgroup τ K β ≤ D.frame S := by
-  intro x hx
-  rw [mem_frame_iff]
-  refine ⟨rootSubgroup_le_adjointGroup β hx, ?_⟩
-  obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hx
-  rw [baseChangeGL_pinnedX]
-  have h1 := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) _).1
-    (mem_rootSubgroup.2 ⟨algebraMap K D.L c, rfl⟩ :
-      pinnedX τ D.L β (algebraMap K D.L c) ∈ rootSubgroup τ D.L β)
-  rw [inv_inv] at h1
-  exact Subgroup.mem_iSup_of_mem β (Subgroup.mem_iSup_of_mem hβS h1)
-
-theorem iθ_not_mem_J₂ (c : TwClass) : (iθ c.tag).val ∉ c.J₂ := by
-  cases c <;> decide
-
-theorem iform_highRoot_eq_zero (c : TwClass) {α : Fin c.tag.rank → ℤ} (hα : α ∈ c.S₂) :
-    CFSG.LieType.Steinberg.Adjoint.iform (highRoot c.tag) α = 0 := by
-  rw [iform_highRoot_apply, hα.2 _ (iθ_not_mem_J₂ c), mul_zero]
-
-theorem highRoot_mem_S₁ (c : TwClass) : highRoot c.tag ∈ c.S₁ :=
-  ⟨isRoot_highRoot _, fun _ hα => iform_highRoot_eq_zero c hα⟩
-
-theorem neg_highRoot_mem_S₁ (c : TwClass) : -highRoot c.tag ∈ c.S₁ :=
-  ⟨isRoot_neg_highRoot _, fun _ hα => by
-    rw [iform_neg_left, iform_highRoot_eq_zero c hα, neg_zero]⟩
-
 theorem f4_not_isRoot_add : ∀ α ∈ rootFinset Tag.F4,
     (∀ β ∈ rootFinset Tag.F4, (∀ i : Fin Tag.F4.rank, i.val ∉ TwClass.f4Six.J₂ → β i = 0) →
       CFSG.LieType.Steinberg.Adjoint.iform α β = 0) →
@@ -146,8 +109,8 @@ theorem rootSpan_commute (c : TwClass) (L : Type) [Field L] :
 theorem frame_commute (c : TwClass) {K : Type} [Field K] [Finite K] (D : LangLevi c.tag K c.w) :
     ∀ x ∈ c.X₁ D, ∀ y ∈ c.X₂ D, x * y = y * x := by
   intro x hx y hy
-  obtain ⟨-, hx'⟩ := (mem_frame_iff D _ x).1 hx
-  obtain ⟨-, hy'⟩ := (mem_frame_iff D _ y).1 hy
+  obtain ⟨-, hx'⟩ := (LangLevi.frame_mem_iff D _ x).1 hx
+  obtain ⟨-, hy'⟩ := (LangLevi.frame_mem_iff D _ y).1 hy
   have h := rootSpan_commute c D.L _ hx' _ hy'
   refine baseChangeGL_injective (algebraMap K D.L) ?_
   rw [map_mul, map_mul]
@@ -162,11 +125,11 @@ theorem twBasic_of_quasi (c : TwClass) {K : Type} [Field K] [Finite K]
     (D : LangLevi c.tag K c.w) (hq : CFSG.IsQuasisimple ↥(c.X₁ D)) :
     TwBasic (c.X₁ D) (c.X₂ D) := by
   have hUθ : Uθ c.tag K ≤ c.X₁ D :=
-    rootSubgroup_le_frame D (highRoot_mem_S₁ c)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.highRoot_mem_S₁ c)
       (Pθ_le_normalizer_Uθ c.tag D.L (parabolicLevi_le_parabolicSubgroup _ D.g_mem))
   have hUneg : Heis.Uneg c.tag K ≤ c.X₁ D :=
-    rootSubgroup_le_frame D (neg_highRoot_mem_S₁ c) (Lθ_le_normalizer_Uneg c.tag D.L D.g_mem)
-  refine ⟨fun x hx => ((mem_frame_iff D _ x).1 hx).1, fun x hx => ((mem_frame_iff D _ x).1 hx).1,
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.neg_highRoot_mem_S₁ c) (Lθ_le_normalizer_Uneg c.tag D.L D.g_mem)
+  refine ⟨fun x hx => ((LangLevi.frame_mem_iff D _ x).1 hx).1, fun x hx => ((LangLevi.frame_mem_iff D _ x).1 hx).1,
     frame_commute c D, hUθ, hUneg, ?_⟩
   obtain ⟨a, b, hab⟩ := exists_not_commute_pinnedX_neg (K := K) (isRoot_highRoot c.tag)
   exact gen_of_quasisimple hq hUθ hUneg

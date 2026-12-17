@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsSpTwo
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.LieType.Simplicity.Classical
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycSp
+import CFSG.Adapters.LieModelSimple
 
 public section
 
@@ -17,21 +18,15 @@ open CFSG.AGLEmbedding.ParabPrime
 
 namespace TransvectionCyclic
 
-theorem isSimpleGroup_of_model {Y : Type} [Group Y] {t : CFSG.Assembly.LowTwoRank.StatedLieTag}
-    {n p f : ℕ} (hm : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y t n p f) :
-    IsSimpleGroup Y :=
-  (CFSG.LieType.Simplicity.fam_classical_converse _
-    ((CFSG.Milestones.fam_classical_model_membership_alltags _).2 ⟨_, _, _, _, hm⟩)).2.2
-
 theorem isSimpleGroup_of_isOrthogonalTwo {Y : Type} [Group Y] (h : IsOrthogonalTwo Y) :
     IsSimpleGroup Y := by
   rcases h with ⟨⟨x, hv⟩, ⟨m, q, hq, hd⟩, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩
   · rcases hd with rfl | rfl | ⟨rfl, rfl⟩
-    · exact isSimpleGroup_of_model
+    · exact OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple
         (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD m q hv e)
-    · exact isSimpleGroup_of_model
+    · exact OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple
         (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD m q hv e)
-    · exact isSimpleGroup_of_model
+    · exact OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv e)
   · have h5 : 5 ≤ Nat.card (Fin n) := by
       rw [Nat.card_fin]
@@ -207,9 +202,5 @@ theorem citedBlockTransvectionCyclic_of_sp (h86 : Asc81bEightSix)
     CitedBlockTransvectionCyclic :=
   citedBlockTransvectionCyclic_of hTPLT (citedBlockTransvectionInner_of h86
     (blockTransvectionOddInner_of hTPLT) blockTransvectionCenter_holds)
-
-theorem citedBlockTransvectionCyclic_of_PLType (h86 : Asc81bEightSix)
-    (hTPLT : CitedBlockTransvectionPLType) : CitedBlockTransvectionCyclic :=
-  citedBlockTransvectionCyclic_of_sp h86 hTPLT
 
 end CFSG.AGLEmbedding

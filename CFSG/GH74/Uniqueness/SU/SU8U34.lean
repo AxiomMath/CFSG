@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU8Main
 public import CFSG.GH74.Uniqueness.SU.SU8UFrat
 public import CFSG.GH74.Uniqueness.SU.SU8UK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,7 +36,7 @@ theorem phiL_ker_odd (hLH : L ≤ Hz z) : Odd (Nat.card (phiL hLH).ker) := by
     intro a b hab
     have h1 : Subgroup.inclusion hLH a.1 = Subgroup.inclusion hLH b.1 := congrArg Subtype.val hab
     exact Subtype.ext (Subgroup.inclusion_injective hLH h1)
-  exact Odd.of_dvd_nat (odd_card_core (Hz z)) (Subgroup.card_dvd_of_injective j hj)
+  exact Odd.of_dvd_nat (SU7.Bar.odd_pPrimeCore (Hz z)) (Subgroup.card_dvd_of_injective j hj)
 
 omit [Finite G] in
 theorem conj_mem_Hz {x u g : G} (hx : x * u * x⁻¹ = z) (hg : u * g = g * u) :
@@ -103,7 +105,7 @@ theorem Hyp20A.false_of_unitary
     have hR2 : IsPGroup 2 ↥R := IsPGroup.of_card (n := 6) (by rw [d.card_R]; norm_num)
     obtain ⟨k, hk⟩ := hR2 (a⁻¹ * b)
     have h2 : (cxHom hx R hc (a⁻¹ * b)) ^ (2 ^ k) = 1 := by rw [← map_pow, hk, map_one]
-    have h3 : cxHom hx R hc (a⁻¹ * b) = 1 := eq_one_of_mem_odd (odd_card_core (Hz z)) h1 h2
+    have h3 : cxHom hx R hc (a⁻¹ * b) = 1 := eq_one_of_mem_odd (SU7.Bar.odd_pPrimeCore (Hz z)) h1 h2
     have h4 : a⁻¹ * b = 1 := cxHom_injective hx R hc (by rw [h3, map_one])
     exact inv_mul_eq_one.mp h4
   have hyfix : (y : G) * u₀ * (y : G)⁻¹ = u₀ := by

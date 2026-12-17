@@ -36,17 +36,22 @@ public import Certificates.Certificate38
 public import Certificates.Certificate39
 public import Certificates.Certificate40
 public import Certificates.Certificate41
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2204
-public import Certificates.Certificate10019
-public import Certificates.Certificate3139
 public import CFSG.Quasithin.H13.J4Core
 public import CFSG.Sporadic.Schreier.M23Check
 public import Certificates.Kernel.J4Count.FixCE
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 import CFSG.Sporadic.Schreier.MathieuOddCore
-import CFSG.Walter.J1
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+public import CFSG.Sporadic.Schreier.M23Base
+public meta import CFSG.Sporadic.Schreier.M23Base
+public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
+public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+public meta import CFSG.Sporadic.Schreier.Outer
 
 public section
 
@@ -62,7 +67,7 @@ theorem m23_involution_centralizer_card
     Nat.card (centralizerIn NativeSporadic.M23 u) = 2688 := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -70,7 +75,7 @@ theorem m23_involution_centralizer_card
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [← m23Certificate_originalSubgroup]
   intro u hu ho
-  obtain ⟨d, hd, hcard⟩ := CFSG.QuasithinUnique.Ch1.centralizer_card_of_reps hn m23Certificate hQ
+  obtain ⟨d, hd, hcard⟩ := GH74.Generic.S45.LAlt.card_centralizerIn_of_reps hn m23Certificate hQ
     (pairTables_spec hn hA hB) 1 (fun h hh => by simpa using hh)
     [(m23Rep1, m23CentQ1.originalSubgroup)]
     (by
@@ -95,7 +100,7 @@ theorem numFactAt_m23
     : NumFactAt (fun L _ => Nonempty (L ≃* NativeSporadic.Carrier .M23)) := by
   have : Finite (NativeSporadic.Carrier .M23) := inferInstanceAs (Finite ↥NativeSporadic.M23)
   refine numFactAt_of_model (X := NativeSporadic.Carrier .M23) (k := 1)
-    (CFSG.Sporadic.Schreier.m23_center_eq_bot') ?_ {2688} (by decide) ?_
+    (ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot) ?_ {2688} (by decide) ?_
   · have h : Nat.card (MulAut (NativeSporadic.Carrier .M23)) ≤
         Nat.card (NativeSporadic.Carrier .M23) := CFSG.Sporadic.Schreier.m23_mulAut_card
     rw [one_mul]

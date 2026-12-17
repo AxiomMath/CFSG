@@ -39,7 +39,7 @@ theorem yamadaM₄_le_yamadaM₆ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
     mem_inf.2 ⟨hmR, centralizer_le (h.Y_map_le_yamadaY₂ d hlay) hmC⟩
   have hmL₆ : m ∈ yamadaL₆ d t := by
     rw [(h.yamada_5_27_1 d hlay).2.1]
-    exact mem_sup_left hmL₄
+    exact Subgroup.mem_sup_left hmL₄
   exact mem_inf.2 ⟨hmL₆, hmC⟩
 
 theorem commutator_mem_yamadaY₂_of_mem_yamadaM₄ (h : Setup G L f t)

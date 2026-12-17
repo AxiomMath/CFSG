@@ -16,49 +16,6 @@ section Perfect
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_of_perfect_of_two_power {K N : Subgroup G} (hK : ⁅K, K⁆ = K) (hNK : N ≤ K)
-    (hN : (N.subgroupOf K).Normal) (hx : ∀ x ∈ K, ∃ k : ℕ, x ^ 2 ^ k ∈ N) : N = K := by
-  have := hN
-  set π : K →* K ⧸ N.subgroupOf K := QuotientGroup.mk' _
-  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hP : IsPGroup 2 (K ⧸ N.subgroupOf K) := by
-    intro q
-    obtain ⟨x, rfl⟩ := hπs q
-    obtain ⟨k, hk⟩ := hx x.1 x.2
-    refine ⟨k, ?_⟩
-    rw [← map_pow]
-    exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr (by simpa using hk))
-  have hKtop : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := by
-    have hmap : Subgroup.map K.subtype (⊤ : Subgroup K) = K := by
-      ext x
-      simp
-    apply Subgroup.map_injective (f := K.subtype) Subtype.val_injective
-    rw [Subgroup.map_commutator, hmap]
-    exact hK
-  have hπt : Subgroup.map π (⊤ : Subgroup K) = ⊤ := by
-    rw [eq_top_iff]
-    intro q _
-    obtain ⟨x, rfl⟩ := hπs q
-    exact Subgroup.mem_map.mpr ⟨x, Subgroup.mem_top _, rfl⟩
-  have hQ : ⁅(⊤ : Subgroup (K ⧸ N.subgroupOf K)), (⊤ : Subgroup (K ⧸ N.subgroupOf K))⁆ = ⊤ := by
-    have h := Subgroup.map_commutator (H₁ := (⊤ : Subgroup K)) (H₂ := (⊤ : Subgroup K)) π
-    rw [hKtop, hπt] at h
-    exact h.symm
-  have : Group.IsSolvable (K ⧸ N.subgroupOf K) := by
-    have := hP.isNilpotent
-    infer_instance
-  have hsub : Subsingleton (K ⧸ N.subgroupOf K) := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K ⧸ N.subgroupOf K)
-    have hc : commutator (K ⧸ N.subgroupOf K) = ⊤ := hQ
-    rw [hc] at hlt
-    exact lt_irrefl _ hlt
-  refine le_antisymm hNK fun x hx => ?_
-  have h1 : (QuotientGroup.mk' (N.subgroupOf K) (⟨x, hx⟩ : K) : K ⧸ N.subgroupOf K) = 1 :=
-    Subsingleton.elim _ _
-  exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h1)
-
 theorem oResidual_two_eq_of_perfect {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
     CFSG.ASVolI.ChA.oResidual {2} K = K := by
   apply le_antisymm
@@ -84,7 +41,7 @@ theorem oResidual_two_eq_of_perfect {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
       refine ⟨m.primeFactorsList.length, ?_⟩
       rw [← hm]
       exact hym
-    exact le_of_eq (eq_of_perfect_of_two_power hK hNK hNn hpow).symm
+    exact le_of_eq (C2Nine.eq_of_perfect_of_pow_mem hK hNK hNn hpow).symm
 
 end Perfect
 
@@ -141,17 +98,8 @@ theorem commutator_mem_pCoreOf_H₀ (c : NFConfig G T M L D H K) (h37 : A37ForSQ
   have h4 : x * k * x⁻¹ * k⁻¹ ∈ conjClosure K T :=
     Subgroup.mul_mem _ h3 (Subgroup.inv_mem _ hkK₀)
   have h5 : x * k * x⁻¹ * k⁻¹ ∈ pCoreOf 2 (conjClosure K T) :=
-    CFSG.Quasithin.H13.inf_pCoreOf_le (H₀ := conjClosure K T ⊔ T) le_sup_left ⟨h4, h2⟩
+    C24Pf.inf_pCoreOf_le (H := conjClosure K T ⊔ T) le_sup_left ⟨h4, h2⟩
   exact pCoreOf_conjClosure_le_H₀ c h37 h38 h5
-
-omit [Finite G] in
-theorem mem_pCore_subtype {H' : Subgroup G} {g : G} (hg : g ∈ pCoreOf 2 H') (hgH : g ∈ H') :
-    (⟨g, hgH⟩ : ↥H') ∈ CFSG.pCore 2 ↥H' := by
-  have hg' : g ∈ (CFSG.pCore 2 ↥H').map H'.subtype := hg
-  obtain ⟨y, hy, hyg⟩ := hg'
-  have hyeq : y = ⟨g, hgH⟩ := Subtype.ext hyg
-  rw [← hyeq]
-  exact hy
 
 theorem pCoreOf_sup_le_normalizer_K (c : NFConfig G T M L D H K) (h37 : A37ForSQTKCat)
     (h38 : A38ForSQTKCat) :
@@ -193,7 +141,7 @@ theorem pCoreOf_sup_le_normalizer_K (c : NFConfig G T M L D H K) (h37 : A37ForSQ
       exact hz
     · intro hy
       exact ⟨y, hy, hfix y hy⟩
-  exact CFSG.Quasithin.A38.map_conj_eq_iff.mp
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
     (CFSG.Quasithin.modO2Image_injOn (H ⊔ D) hxKx c.K_comp himg)
 
 theorem commutator_omegaOne_le (c : NFConfig G T M L D H K) (h37 : A37ForSQTKCat)
@@ -218,7 +166,7 @@ theorem commutator_omegaOne_le (c : NFConfig G T M L D H K) (h37 : A37ForSQTKCat
     refine ⟨Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hk), ?_⟩
     rw [show ω * k * ω⁻¹ * k⁻¹ = ω * (k * ω⁻¹ * k⁻¹) by group]
     exact Subgroup.mul_mem _ hωT h2
-  exact CFSG.Quasithin.H13.inf_pCoreOf_le hK₀T hmem
+  exact C24Pf.inf_pCoreOf_le hK₀T hmem
 
 theorem pCoreOf_le_TC (c : NFConfig G T M L D H K) :
     pCoreOf 2 K ≤ pCoreOf 2 (conjClosure K T ⊔ T) := by
@@ -261,7 +209,7 @@ theorem leafS_holds (h128 : Lemma128Two) (h37 : A37ForSQTKCat)
     by_contra hne
     apply c.nonfaithful
     unfold CFSG.Open.quasithinIsFaithfulLocal
-    exact ⟨c.K_isLocal, fun N hNK hN hx => eq_of_perfect_of_two_power hperf hNK hN hx, hgen, hne⟩
+    exact ⟨c.K_isLocal, fun N hNK hN hx => C2Nine.eq_of_perfect_of_pow_mem hperf hNK hN hx, hgen, hne⟩
   have hVY : CFSG.ASVolI.ChA.VY K = ⊥ := hV2
   have hInX : CFSG.ASVolI.ChA.InClassX K := by
     unfold CFSG.ASVolI.ChA.InClassX

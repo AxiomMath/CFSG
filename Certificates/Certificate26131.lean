@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.SmallOddCore.LocalSpec
 import Certificates.Kernel.TwoHS.HarSylGlue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarTbl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -54,11 +55,11 @@ theorem certificate26131 :
     · exact sy_perm_harU g hg
     · obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hg
       exact CFSG.KC.BfsPairs.permOK_of_rep (syH_rep j hj)
-  · exact (CFSG.Sporadic.SmallOddCore.enumOK_spec sy_hn sy_perm_harU sy_enum).1
+  · exact (CFSG.Sporadic.SmallOddCore.enumOK_spec CFSG.sy_hn sy_perm_harU sy_enum).1
   · exact sy_card_all syC_set (sy_list_inj syCP.1)
   · exact sy_card_all syW_set (sy_list_inj syWP.1)
   · intro c hc
-    rw [rep_unique hc syT_rep]
+    rw [CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hc syT_rep]
     refine ⟨?_, ?_, ?_, ?_, hcT, ?_⟩
     · rw [sy_cnt_T0 hT]
       exact Nat.eq_of_beq_eq_true sqE.1
@@ -76,7 +77,7 @@ theorem certificate26131 :
     · rw [← syE_zero]
       exact hne hT (by norm_num) hT0
   · intro z hz
-    rw [rep_unique hz syZ1_rep]
+    rw [CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hz syZ1_rep]
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [sy_cnt_T0 hZ1]
       exact Nat.eq_of_beq_eq_true sqE.2.1
@@ -92,7 +93,7 @@ theorem certificate26131 :
       rw [← syG_eq_tp hj]
       exact ((sy_comm_iff hZ1 hj3).1 (CFSG.KS.Raw.Orb.allN_iff.1 pts2.2 j hj3)).symm
   · intro z hz
-    rw [rep_unique hz syZ2_rep]
+    rw [CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hz syZ2_rep]
     refine ⟨?_, ?_, ?_⟩
     · rw [sy_cnt_T0 hZ2]
       exact Nat.eq_of_beq_eq_true sqE.2.2
@@ -101,7 +102,7 @@ theorem certificate26131 :
     · rw [sy_cnt_W hZ2]
       exact Nat.eq_of_beq_eq_true sqW.2
   · intro c z hc hz
-    rw [rep_unique hc syT_rep, rep_unique hz syZ1_rep, ← syZ2_eq]
+    rw [CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hc syT_rep, CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hz syZ1_rep, ← syZ2_eq]
     refine ⟨hne hZ1 hT hZT, hne hZ2 hZ1 hZ2Z, ?_, hne hZ2 hT hZ2T, ?_⟩
     · rw [← syE_zero]
       exact hne hZ1 (by norm_num) hZ0

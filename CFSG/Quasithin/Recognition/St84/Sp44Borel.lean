@@ -4,15 +4,15 @@ public import CFSG.Quasithin.Background.F7TwoInvSp4OddTorus
 public import CFSG.Quasithin.EmptyFaithful.SzN27Sp4B
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2Frob
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
 namespace CFSG.Quasithin.F112R.St84.Sp44
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
-open CFSG.QuasithinUnique.Setup.X7b (radA1 radA2 uElt_inj uElt_mul_self uElt_zero_eq_one
-  card_radicals radA1_inf_radA2 mem_antiUnipotentCenter_iff_central radA1_le_antiUnipotent
-  radA2_le_antiUnipotent)
+open CFSG.QuasithinUnique.Setup.X7b (radA1 radA2 uElt_inj uElt_mul_self card_radicals
+  radA1_inf_radA2 mem_antiUnipotentCenter_iff_central radA1_le_antiUnipotent radA2_le_antiUnipotent)
 open CFSG.RankThree.PartOne.KCRootAxis
 open CFSG.QuasithinUnique.Fin257.Sp4
 open Matrix
@@ -27,7 +27,7 @@ abbrev dTor (F : Type) [Field F] [CharP F 2] : Subgroup (antiSp F) :=
 
 @[expose] def rootXa (F : Type) [Field F] [CharP F 2] : Subgroup (antiSp F) where
   carrier := {g | ∃ a : F, g = uElt a 0 0 0}
-  one_mem' := ⟨0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   mul_mem' := by
     rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
     refine ⟨a + b, ?_⟩
@@ -41,7 +41,7 @@ abbrev dTor (F : Type) [Field F] [CharP F 2] : Subgroup (antiSp F) :=
 
 @[expose] def rootXb (F : Type) [Field F] [CharP F 2] : Subgroup (antiSp F) where
   carrier := {g | ∃ d : F, g = uElt 0 0 0 d}
-  one_mem' := ⟨0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   mul_mem' := by
     rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
     refine ⟨a + b, ?_⟩
@@ -144,7 +144,7 @@ theorem card_B0 (hF : Nat.card F = 2 ^ 2) : Nat.card (B0 F) = 2 ^ 8 * 3 ^ 2 := b
     · refine sup_le ?_ dTor_le
       exact Subgroup.le_normalizer
   rw [hB]
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := antiUnipotent F) (B := dTor F) dTor_le
   rw [antiUnipotent_inf_dTor, card_antiUnipotent hF, card_dTor hF] at h
   have hbot : Nat.card (⊥ : Subgroup (antiSp F)) = 1 := by simp
@@ -491,11 +491,11 @@ theorem eq_rootU_of_dTor_normal (hF : Nat.card F = 2 ^ 2) {W : Subgroup (antiSp 
       obtain ⟨b, rfl⟩ := hxU
       have hb : b ≠ 0 := by
         intro hb
-        exact hx1 (by rw [hb]; exact uElt_zero_eq_one)
+        exact hx1 (by rw [hb]; exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one)
       have hle : rootU₁ F ≤ W := by
         rintro _ ⟨y, rfl⟩
         rcases eq_or_ne y 0 with hy | hy
-        · rw [hy, uElt_zero_eq_one]
+        · rw [hy, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
           exact W.one_mem
         · let l : Fˣ := Units.mk0 (y / b) (div_ne_zero hy hb)
           have hl : (l : F) * b = y := by
@@ -827,15 +827,6 @@ theorem rootXb_comm_dSp_left (s : Fˣ) {x : antiSp F} (hx : x ∈ rootXb F) :
   calc dSp s 1 * uElt 0 0 0 d
       = (dSp s 1 * uElt 0 0 0 d * (dSp s 1)⁻¹) * dSp s 1 := by group
     _ = uElt 0 0 0 d * dSp s 1 := by rw [h]
-
-theorem frobAut_pow_dSp (j : ℕ) (s t : Fˣ) :
-    (frobAut F ^ j) (dSp s t) = dSp (s ^ 2 ^ j) (t ^ 2 ^ j) := by
-  apply mat_ext
-  rw [CFSG.Quasithin.H13.F431.SpOut2.mat_frobAut_pow]
-  show (dSpMat s t).map (fun x => x ^ 2 ^ j) = dSpMat (s ^ 2 ^ j) (t ^ 2 ^ j)
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    simp [dSpMat, Units.val_pow_eq_pow_val, inv_pow]
 
 theorem frobAut_dSp (hF : Nat.card F = 2 ^ 2) (s t : Fˣ) :
     frobAut F (dSp s t) = dSp s⁻¹ t⁻¹ := by

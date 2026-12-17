@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.ThDemp.Defs
 public import CFSG.Certificates.Kernel.ThDemp.Chain
 public import CFSG.Certificates.Kernel.Th.Spec.FwdRelBase
 import CFSG.Certificates.Kernel.Th.Spec.FwdSlp
+import CFSG.Init.Core
 
 @[expose] public section
 
@@ -16,15 +17,6 @@ open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.Th.Spec CFSG.KC.Th.Spec.FwdRel CFSG.KC.T
 local notation "𝕄" g:max =>
   ((Subtype.val g : GL (Fin 248) (ZMod 2)) : Matrix (Fin 248) (Fin 248) (ZMod 2))
 
-private theorem bAnd_demp {a b : Bool} :
-    Bool.rec (motive := fun _ => Bool) false b a = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-private theorem bIf_demp {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) true t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
 private theorem recAnd_demp (g : ℕ → Bool) : ∀ n,
     Nat.rec (motive := fun _ => Bool) true
       (fun l ih => Bool.rec (motive := fun _ => Bool) false ih (g l)) n = true ↔
@@ -33,7 +25,7 @@ private theorem recAnd_demp (g : ℕ → Bool) : ∀ n,
   | n + 1 => by
     change Bool.rec (motive := fun _ => Bool) false (Nat.rec (motive := fun _ => Bool) true
       (fun l ih => Bool.rec (motive := fun _ => Bool) false ih (g l)) n) (g n) = true ↔ _
-    rw [bAnd_demp, recAnd_demp g n]
+    rw [band_true, recAnd_demp g n]
     constructor
     · rintro ⟨h1, h2⟩ l hl
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with h | h
@@ -42,7 +34,7 @@ private theorem recAnd_demp (g : ℕ → Bool) : ∀ n,
     · intro h
       exact ⟨h n (Nat.lt_succ_self n), fun l hl => h l (Nat.lt_succ_of_lt hl)⟩
 
-private theorem allBelow_demp {m hi : ℕ} {f : ℕ → Bool}
+public theorem allBelow_demp {m hi : ℕ} {f : ℕ → Bool}
     (h : CFSG.KC.Loop.allBelow m hi f = true) (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
   intro i him
   have h1 := (recAnd_demp (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
@@ -59,16 +51,6 @@ private theorem allBelow_demp {m hi : ℕ} {f : ℕ → Bool}
   dsimp only at h2
   rw [e, Nat.blt_eq.mpr him] at h2
   exact h2
-
-private theorem regsIn_demp {L n r : ℕ} (h : regsIn L n r = true) :
-    ∀ k < n, 0 < regAt L k ∧ regAt L k < r := by
-  have hf := (Dce.allB_iff (fun k => regBelow (regAt L k) r) n).1 h
-  intro k hk
-  obtain ⟨h1, h2⟩ := Dce.andB_iff.1 (hf k hk)
-  exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2⟩
-
-private theorem shiftRight_eleven_demp (x : ℕ) : Nat.shiftRight x 11 = x / 2048 :=
-  (Nat.shiftRight_eq_div_pow x 11).trans (by norm_num)
 
 private theorem inj_of_sorted_demp {n : ℕ} {o P : ℕ → ℕ} (ho : ∀ i < n, o i < n)
     (hs : ∀ i, i + 1 < n → P (o i) < P (o (i + 1))) :

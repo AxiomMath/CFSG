@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.KL3Cfg
 public import CFSG.GH74.Generic.S1.KL3ClStated
 public import CFSG.GH74.Generic.S1.KL3ClBlock
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -10,12 +11,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open scoped MatrixGroups commutatorElement
 
 namespace CFSG.GH74.Generic.S1
-
-theorem kl3cl_two_ne_zero {K : Type} [Field K] {p : ℕ} (hp : p.Prime) [CharP K p] (hp2 : p ≠ 2) :
-    (2 : K) ≠ 0 := by
-  intro h
-  have h3 : p ∣ 2 := (CharP.cast_eq_zero_iff K p 2).1 (by exact_mod_cast h)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h3)
 
 theorem kl3cl_false_of_block (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     {n : ℕ} {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0)

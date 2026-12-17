@@ -109,3 +109,23 @@ theorem sec5b517_prod_single (i : Fin 4) (u : G) :
   fin_cases i <;> simp [Sec5B517Prod]
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {H : Type} [Group H] {z : H} {K : Fin 4 → Subgroup H}
+
+public lemma s888_prod_commutator (hq : Sec5B517Quad K z) {k l : Fin 4 → H}
+    (hk : ∀ i, k i ∈ K i) (hl : ∀ i, l i ∈ K i) :
+    Sec5B517Prod k * Sec5B517Prod l * (Sec5B517Prod k)⁻¹ * (Sec5B517Prod l)⁻¹ =
+      Sec5B517Prod (fun i => k i * l i * (k i)⁻¹ * (l i)⁻¹) := by
+  simp only [sec5b517_prod_inv hq hk, sec5b517_prod_inv hq hl,
+    sec5b517_prod_mul hq hk hl,
+    sec5b517_prod_mul hq (fun i => (K i).mul_mem (hk i) (hl i))
+      (fun i => (K i).inv_mem (hk i)),
+    sec5b517_prod_mul hq
+      (fun i => (K i).mul_mem ((K i).mul_mem (hk i) (hl i)) ((K i).inv_mem (hk i)))
+      (fun i => (K i).inv_mem (hl i))]
+
+end CFSG.OddStandard.SmallF3.Omega

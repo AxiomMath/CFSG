@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.FamilyJ1
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -15,10 +16,10 @@ theorem exists_noncomm_sylow_of_isLThreeTwo {X : Type} [Group X] [Finite X] (hX 
   have hfac : (168 : ℕ).factorization 2 = 3 := by
     rw [show (168 : ℕ) = 2 ^ 3 * 21 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow Nat.prime_two,
-      Finsupp.add_apply, Finsupp.single_eq_same,
+      add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hS : Nat.card (S : Subgroup X) = 8 := by
-    rw [Sylow.card_eq_multiplicity, isLThreeTwo_card_eq hX, hfac]; norm_num
+    rw [Sylow.card_eq_multiplicity, LocalAnalysis.RankThreeTheoremC.a6a_card_isLThreeTwo hX, hfac]; norm_num
   have hm : 2 ^ m = 4 := by
     have h1 := Nat.card_congr φ.toEquiv
     rw [hS, DihedralGroup.nat_card] at h1

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGF4WeylMat
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -193,8 +194,8 @@ theorem IsF4FrameVec.highRoot_ne_smul [Fact p.Prime] (hp2 : p ≠ 2) {ε : Fin 4
     simp [F4Vec.modP, f4E1, f4E2, f4HighRoot, F4Vec.neg] at h0 h1 h3
   · exact one_ne_zero (α := ZMod p) (by linear_combination 2 * h0 - h1)
   · exact one_ne_zero (α := ZMod p) (by linear_combination 2 * h0 - h1)
-  · exact zmod_two_ne_zero hp2 h3
-  · exact zmod_two_ne_zero hp2 h3
+  · exact two_ne_zero_of_ne_two hp2 h3
+  · exact two_ne_zero_of_ne_two hp2 h3
 
 theorem F4Vec.modP_apply (v : F4Vec) (i : Fin 4) : v.modP p i = (v.toFun i : ZMod p) := by
   fin_cases i <;> rfl
@@ -226,7 +227,7 @@ theorem highRoot_ne_smul_short [Fact p.Prime] (hp2 : p ≠ 2) {s : F4Vec} (hs : 
   have h2 : (2 : ZMod p) ^ 3 = 0 := by
     have : ((8 : ℤ) : ZMod p) = (2 : ZMod p) ^ 3 := by norm_num
     rw [← this, h8]
-  exact zmod_two_ne_zero hp2 (pow_eq_zero_iff (by norm_num) |>.mp h2)
+  exact two_ne_zero_of_ne_two hp2 (pow_eq_zero_iff (by norm_num) |>.mp h2)
 
 theorem highRoot_fix :
     ((Sm 1).toMat.map (Int.castRingHom (ZMod p))).mulVec (f4HighRoot.modP p) =

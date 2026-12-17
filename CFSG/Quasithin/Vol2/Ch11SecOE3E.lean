@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecOE3D
 public import CFSG.Quasithin.Vol2.Ch11SecOE3C
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,32 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.OE3
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Assembly.LowTwoRank Matrix
 open scoped IsMulCommutative
-
-theorem sylow_isCyclic_of_surjective {A B : Type*} [Group A] [Group B] [Finite A] {p : ℕ}
-    [Fact p.Prime] {f : A →* B} (hf : Function.Surjective f)
-    (h : ∀ P : Sylow p A, IsCyclic ↥(P : Subgroup A)) : ∀ Q : Sylow p B,
-      IsCyclic ↥(Q : Subgroup B) := by
-  intro Q
-  obtain ⟨P, rfl⟩ := Sylow.mapSurjective_surjective hf p Q
-  have := h P
-  rw [Sylow.coe_mapSurjective]
-  exact isCyclic_of_surjective (f.subgroupMap (P : Subgroup A)) (f.subgroupMap_surjective _)
-
-theorem center_SL2_eq_bot {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨c, hc, hcx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hx
-  have hc2 : c ^ 2 = 1 := by simpa using hc
-  have hc1 : c = 1 := by
-    have h1 : (c - 1) ^ 2 = 0 := by
-      rw [sub_sq, hc2, mul_one, CharTwo.two_eq_zero, zero_mul, sub_zero, one_pow,
-        CharTwo.add_self_eq_zero]
-    exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h1)
-  rw [Subgroup.mem_bot]
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  rw [← hcx, hc1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
 theorem SL2_sylow_isCyclic {F : Type} [Field F] [Finite F] [CharP F 2] {m : ℕ}
     (hF : Nat.card F = 2 ^ m) (h7 : 7 ≤ Nat.card F) {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) :
@@ -47,7 +23,7 @@ theorem SL2_sylow_isCyclic {F : Type} [Field F] [Finite F] [CharP F 2] {m : ℕ}
   have hP := CFSG.GorensteinWalter.psl2_sylow_isCyclic_of_coprime_field_card F hF h7 r hr2 hcop
   let e : SpecialLinearGroup (Fin 2) F ≃* ProjectiveSpecialLinearGroup (Fin 2) F :=
     (QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot.symm))
+      (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot'.symm))
   exact sylow_isCyclic_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective hP
 
 variable {G : Type} [Group G] [Finite G]
@@ -111,7 +87,7 @@ theorem not_concl701Orth [IsMulCommutative ↥(fsuV T I)] : ¬ Concl701Orth T K 
     (f := (e.toMonoidHom.comp π).comp (specialLinearGroupEquivStatedSL 2 F).toMonoidHom)
     (e.surjective.comp (hπ.1.comp (specialLinearGroupEquivStatedSL 2 F).surjective))
     (SL2_sylow_isCyclic hF hF7 (r := r) (by have := h.five_le; omega))
-  have hle := CFSG.QuasithinUnique.Id2519.pRank_le_one_of_sylow_cyclic h.prime hcyc
+  have hle := LocalAnalysis.RankFourTheoremC.pRank_le_one_of_sylow_isCyclic h.prime hcyc
   have h2 := two_le_pRank h.prime h.shape_autOn
   omega
 

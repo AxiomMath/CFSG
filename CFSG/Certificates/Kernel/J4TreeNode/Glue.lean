@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.J4TreeNode.W
 public import Certificates.Data.Kernel.J4TreeNodeChunk
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.J4Tree.Native CFSG.J4Tree.Native.Node CFSG.ASVolI
 
 section Glue
 
-
-theorem not_contains {k : ℕ} {l : List ℕ} (h : k ∉ l) : l.contains k = false := by
-  cases hh : l.contains k
-  · rfl
-  · exact absurd (List.mem_of_elem_eq_true hh) h
 
 theorem chunkNode_sound {T : Tabs} {c : ℕ} {R : ℕ → NRec} {j : ℕ}
     (h : chunkNodeOK T c R j = true) (h1 : 1 ≤ 100 * c + j) (hN : 100 * c + j ≤ treeN)

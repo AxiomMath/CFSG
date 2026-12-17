@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeQuotientNormalizers
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -46,16 +49,6 @@ theorem map_normalizer_eq_of_coprime {π : Y →* X} (hπ : Function.Surjective 
   CFSG.SignalizerFunctor.Helpers.coprime_surjective_normalizer_image 3 Nat.prime_three π hπ Q
     hker hQ
 
-omit [Finite Y] [Finite X] in
-private theorem exists_map_eq_of_le {π : Y →* X} {P : Subgroup Y} {Q' : Subgroup X}
-    (hQ' : Q' ≤ P.map π) : ∃ Q : Subgroup Y, Q ≤ P ∧ Q.map π = Q' := by
-  refine ⟨Q'.comap π ⊓ P, inf_le_right, le_antisymm ?_ ?_⟩
-  · rintro _ ⟨q, hq, rfl⟩
-    exact hq.1
-  · intro x hx
-    obtain ⟨p, hp, rfl⟩ := hQ' hx
-    exact ⟨p, ⟨hx, hp⟩, rfl⟩
-
 theorem map_glbCore_eq {π : Y →* X} (hπ : Function.Surjective π)
     (hker : Nat.Coprime 3 (Nat.card π.ker)) {P : Subgroup Y} (hP : IsPGroup 3 P) (k : ℕ) :
     (GLBCore 3 k P).map π = GLBCore 3 k (P.map π) := by
@@ -68,7 +61,7 @@ theorem map_glbCore_eq {π : Y →* X} (hπ : Function.Surjective π)
     rwa [pRank_map_eq_of_coprime hker (hP.to_le hQP)]
   · refine sSup_le fun N' hN' => ?_
     obtain ⟨Q', hQ'P, hk, rfl⟩ := hN'
-    obtain ⟨Q, hQP, rfl⟩ := exists_map_eq_of_le hQ'P
+    obtain ⟨Q, hQP, rfl⟩ := exists_le_map_eq hQ'P
     rw [← map_normalizer_eq_of_coprime hπ hker (hP.to_le hQP)]
     refine Subgroup.map_mono (le_sSup ⟨Q, hQP, ?_, rfl⟩)
     rwa [← pRank_map_eq_of_coprime hker (hP.to_le hQP)]
@@ -115,7 +108,7 @@ theorem map_glbWeakCore_eq {π : Y →* X} (hπ : Function.Surjective π)
   · rw [GLBWeakCore, rankThreeAschCore]
     refine sSup_le fun N' hN' => ?_
     obtain ⟨Q', hQ'P, hk, h3, rfl⟩ := hN'
-    obtain ⟨Q, hQP, rfl⟩ := exists_map_eq_of_le hQ'P
+    obtain ⟨Q, hQP, rfl⟩ := exists_le_map_eq hQ'P
     rw [← map_normalizer_eq_of_coprime hπ hker (hP.to_le hQP)]
     refine Subgroup.map_mono (le_sSup ⟨Q, hQP, ?_, ?_, rfl⟩)
     · rwa [← pRank_map_eq_of_coprime hker (hP.to_le hQP)]
@@ -141,15 +134,6 @@ theorem map_threeFourCore_le {π : Y →* X} (hπ : Function.Surjective π)
     rw [← map_glbCore_eq hπ hker (hR.to_le hER)]
     exact Subgroup.map_mono hcore
 
-theorem conj_injective_of_center_eq_bot {K : Type*} [Group K] (hZ : center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  refine (injective_iff_map_eq_one _).mpr fun a ha => ?_
-  have h : a ∈ center K := Subgroup.mem_center_iff.mpr fun g => by
-    have h1 := congrArg (fun φ : MulAut K => φ g) ha
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  rwa [hZ, Subgroup.mem_bot] at h
-
 omit [Finite Y] in
 theorem centralizer_map_rangeRestrict_conjNormal_eq_bot {K : Subgroup Y} [K.Normal]
     (hZ : center K = ⊥) :
@@ -171,7 +155,7 @@ theorem centralizer_map_rangeRestrict_conjNormal_eq_bot {K : Subgroup Y} [K.Norm
       ext z
       simp [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply]
     rw [← this, ← h1, mul_inv_cancel_right]
-  exact conj_injective_of_center_eq_bot hZ h2
+  exact conj_injective_of_center_bot hZ h2
 
 omit [Finite Y] in
 theorem ker_rangeRestrict_conjNormal (K : Subgroup Y) [K.Normal] :

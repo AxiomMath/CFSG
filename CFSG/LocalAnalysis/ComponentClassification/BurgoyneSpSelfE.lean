@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSelf
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBInvolution
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -114,21 +116,14 @@ theorem bJ_swap (u w : Fin r ⊕ Fin r → K) : bJ u w = -bJ w u := by
   exact (LinearMap.BilinForm.IsAlt.neg_eq pairedSympForm_isAlt w u).symm
 
 theorem formJ_mulVec (u : Fin r ⊕ Fin r → K) : formJ r K *ᵥ u = -(u ᵥ* formJ r K) := by
-  rw [← vecMul_transpose, formJ_transpose, vecMul_neg]
+  rw [← vecMul_transpose, HardMathSupport.Timmesfeld.DefChar.spFormJ_transpose, vecMul_neg]
 
 abbrev symN (a b : Fin r ⊕ Fin r → K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K :=
   vecMulVec a (b ᵥ* formJ r K) + vecMulVec b (a ᵥ* formJ r K)
 
-theorem vecMulVec_mulVec' {ι : Type} [Fintype ι] (u w x : ι → K) :
-    vecMulVec u w *ᵥ x = (w ⬝ᵥ x) • u := by
-  ext i
-  simp only [mulVec, dotProduct, vecMulVec_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
-
 theorem symN_mulVec (a b x : Fin r ⊕ Fin r → K) :
     symN a b *ᵥ x = bJ b x • a + bJ a x • b := by
-  rw [symN, add_mulVec, vecMulVec_mulVec', vecMulVec_mulVec']
+  rw [symN, add_mulVec, vecMulVec_mulVec_basis, vecMulVec_mulVec_basis]
 
 theorem symN_conds {a b : Fin r ⊕ Fin r → K} (hab : bJ a b = 0) :
     (symN a b)ᵀ * formJ r K + formJ r K * symN a b = 0 ∧
@@ -286,7 +281,7 @@ theorem exists_eq_add_smul [Nonempty ι] (hd : ∀ l : K, l ^ 2 ≠ d) (hMM : M 
   have : D' = 0 := by
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, hzero v, map_zero, LinearMap.zero_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hzero v, map_zero, LinearMap.zero_apply]
   rw [hD'] at this
   exact sub_eq_zero.1 this
 
@@ -378,7 +373,7 @@ theorem isQuasisimple_spCent_nonsplit [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime
       (((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
         Module.End K (Fin r ⊕ Fin r → K)) w) = d * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude hJ]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
   obtain ⟨-, -, hnonsplit⟩ := UnitaryHigher.odd_symplectic_scalar_square_centralizer_structure hℓ
     hℓ2 hf hKc (V := Fin r ⊕ Fin r → K) (r := r) (by omega) finrank_standard
     pairedSympForm_isAlt SymplecticFlag.pairedSympForm_nondegenerate hAns' hd0
@@ -392,7 +387,7 @@ theorem isQuasisimple_spCent_nonsplit [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime
         Module.End K (Fin r ⊕ Fin r → K)))) := by
     rw [hcard]
     exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-  have := CatalogueBSymplecticB.finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (UnitaryHigher.scalarSquareField ((linA A : LinearMap.GeneralLinearGroup K
       (Fin r ⊕ Fin r → K)) : Module.End K (Fin r ⊕ Fin r → K))) (Fin r ⊕ Fin r → K) :=
     CatalogueBOrthogonalScalarSquareField.evaluationModule_finite _
@@ -468,7 +463,7 @@ theorem nonsplitSelf_oddCoreIn_eq_bot [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime
   have hfix : ∀ g ∈ spCent r K A, (conjAut r K D * fieldAut r K τ) (proj r K g) = proj r K g :=
     fun g hg => commute_oddCoreIn_of_normal hinj hB (conjSp r K A).toMonoidHom (conjAut_proj A)
       le_rfl (fun f hf q hq' => mul_mem (mul_mem hf hq') (inv_mem hf)) hqim hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple hq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
   set Dm := ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hDm
   have key : ∀ v : Fin r ⊕ Fin r → K, v ≠ 0 → τ = 1 ∧
       Dm * symN (M *ᵥ v) v = symN (M *ᵥ v) v * Dm := by

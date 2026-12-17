@@ -111,7 +111,7 @@ theorem CoverOut.A_inf_thetaQuot_eq (h45 : Sec4.Item4_5) (h : CoverOut A E U c L
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
       exact ((show Commute d c from hab.1 d hdA c h.c_mem_A).zpow_zpow j k).eq
-    obtain ⟨p, hp, r, hr, hpr⟩ := (mem_sup_of_commute hcomm').1 hqD
+    obtain ⟨p, hp, r, hr, hpr⟩ := (GL83.CompFam.mem_sup_of_commute hcomm').1 hqD
     have hrQ : r ∈ Sec4.thetaQuotCentralizer J := by
       have hpQ : p ∈ Sec4.thetaQuotCentralizer J := by
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp

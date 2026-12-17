@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -84,14 +86,7 @@ section Dihedral
 
 open DihedralGroup
 
-private theorem altFacts_d4_r2_central : ∀ x : DihedralGroup 4, r 2 * x = x * r 2 := by decide
-
-private theorem altFacts_d4_central_eq :
-    ∀ w : DihedralGroup 4, (∀ p, w * p = p * w) → w = 1 ∨ w = r 2 := by decide
-
 private theorem altFacts_d4_noncomm : (sr 0 : DihedralGroup 4) * r 1 ≠ r 1 * sr 0 := by decide
-
-private theorem altFacts_d4_r2_ne_one : (r 2 : DihedralGroup 4) ≠ 1 := by decide
 
 private def altFactsKleinV : Subgroup (DihedralGroup 4) where
   carrier := {x | x = 1 ∨ x = r 2 ∨ x = sr 0 ∨ x = sr 2}
@@ -134,9 +129,9 @@ private theorem altFacts_props_of_equiv_dihedral {G : Type*} [Group G] {P : Subg
   · refine ⟨(ψ.symm (r 2) : G), (ψ.symm (r 2)).2, ?_, ?_, ?_⟩
     · intro h
       have h1 : ψ.symm (r 2) = 1 := Subtype.ext h
-      exact altFacts_d4_r2_ne_one (by simpa using congrArg ψ h1)
+      exact r_two_ne_one (by simpa using congrArg ψ h1)
     · intro p hp
-      have h := congrArg ψ.symm (altFacts_d4_r2_central (ψ ⟨p, hp⟩))
+      have h := congrArg ψ.symm (ComponentClassification.GSThmB.A10T.r_two_comm (ψ ⟨p, hp⟩))
       rw [map_mul, map_mul, MulEquiv.symm_apply_apply] at h
       exact congrArg Subtype.val h
     · intro w hw hc
@@ -146,7 +141,7 @@ private theorem altFacts_props_of_equiv_dihedral {G : Type*} [Group G] {P : Subg
         apply ψ.symm.injective
         rw [map_mul, map_mul, MulEquiv.symm_apply_apply]
         exact Subtype.ext this
-      rcases altFacts_d4_central_eq _ hw' with h | h
+      rcases dihedral_four_center _ hw' with h | h
       · left
         have : (⟨w, hw⟩ : P) = 1 := ψ.injective (by simpa using h)
         exact congrArg Subtype.val this

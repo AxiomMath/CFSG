@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,10 +27,6 @@ theorem exists_coord_eq (hβ : Function.Surjective β) (x : ι → F) :
   obtain ⟨u, hu⟩ := hβ (Multiplicative.ofAdd fun _ => x)
   exact ⟨u, by rw [hu]; rfl⟩
 
-theorem conj_mem_of_mem_normalizer {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G)) (u : ↥V) :
-    g * (u : G) * g⁻¹ ∈ V :=
-  (Subgroup.mem_normalizer_iff.1 hg u).1 u.2
-
 theorem IsCoordAct.congr {g : G} {f f' : (ι → F) → (ι → F)} (hf : IsCoordAct β g f)
     (hff' : ∀ x, f x = f' x) : IsCoordAct β g f' := fun u v huv => by
   rw [hf u v huv, hff']
@@ -39,7 +36,7 @@ theorem IsCoordAct.unique (hβ : Function.Surjective β) {g : G}
     (hf : IsCoordAct β g f) (hf' : IsCoordAct β g f') : f = f' := by
   funext x
   obtain ⟨u, rfl⟩ := exists_coord_eq hβ x
-  have hv := conj_mem_of_mem_normalizer hg u
+  have hv := mem_normalizer_conj hg u
   rw [← hf u ⟨_, hv⟩ rfl, ← hf' u ⟨_, hv⟩ rfl]
 
 theorem IsCoordAct.matrix_eq [Fintype ι] [DecidableEq ι] (hβ : Function.Surjective β) {g : G}
@@ -64,7 +61,7 @@ theorem IsCoordAct.mul {g h : G} (hh : h ∈ Subgroup.normalizer (V : Set G))
     {f f' : (ι → F) → (ι → F)} (hf : IsCoordAct β g f) (hf' : IsCoordAct β h f') :
     IsCoordAct β (g * h) (f ∘ f') := by
   intro u v huv
-  have hw := conj_mem_of_mem_normalizer hh u
+  have hw := mem_normalizer_conj hh u
   rw [hf ⟨_, hw⟩ v (by rw [huv]; simp only [_root_.mul_inv_rev]; group), hf' u ⟨_, hw⟩ rfl]
   rfl
 

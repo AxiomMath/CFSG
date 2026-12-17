@@ -36,23 +36,6 @@ private theorem ggPmD_card_ge {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
   · rw [h]; simp [GGQ2LieRank, htag]
   · rw [h]; simp [GGQ2LieRank, htag]
 
-private theorem ggPmD_fix {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
-    (M : GGQ2LDatum 3 Bs L x) :
-    ∀ v : M.V, (∀ g ∈ M.toWDatum.weyl, g v = v) ↔
-      v ∈ Submodule.span (ZMod 3) {M.xV} := by
-  intro v
-  have hfixed : v ∈ ggFixedSubmodule (p := 3) M.model (ggAutomizer L Bs) ↔
-      ∀ g ∈ M.toWDatum.weyl, g v = v := by
-    rw [M.weyl_eq_map, mem_ggFixedSubmodule_iff]
-    constructor
-    · rintro h g hg
-      obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp hg
-      exact h φ hφ
-    · intro h φ hφ
-      exact h (ggLin (p := 3) M.model φ) (Subgroup.mem_map_of_mem _ hφ)
-  rw [← hfixed, M.fixed_x]
-  rfl
-
 private theorem ggPmD_transvectionFree {G : Type} [Group G] [Finite G]
     {Bs L : Subgroup G} {x : G} (M : GGQ2LDatum 3 Bs L x)
     (hNT : GGNoTransvection 3 Bs) : TransvectionFree M.toWDatum.weyl := by
@@ -228,7 +211,7 @@ private theorem ggPmD_indep {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} 
     simp [htag] at hcart
     obtain ⟨e, hC⟩ := hcart
     obtain ⟨k, hk⟩ := hOddD
-    exact ggPmD_inner M φ hfix hcard hind (CartanMatrix.D rank) e hC
+    exact ggPmD_inner M φ hfix hcard hind ((CartanMatrix.D rank).submatrix Fin.rev Fin.rev) e hC
       (ggQ2WeylInner_D_odd (by omega) ⟨k, hk⟩) hT
   · have htagF4 : tag = .F4 := hF4
     have hcard4 : Fintype.card M.Λ = 4 := by

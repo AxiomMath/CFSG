@@ -23,7 +23,7 @@ theorem sporadicRankTable_holds : SporadicRankTable := by
   intro s p hp hp5 S _ _ ⟨e⟩ h3
   by_contra hne
   have hcard : Nat.card S = sporOrd s := (Nat.card_congr e.toEquiv).trans
-    (card_carrier_eq_sporOrd CFSG.Open.Thm.monster_y443_derived_card s)
+    (card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness s)
   suffices h2 : CFSG.Open.pRank p (⊤ : Subgroup S) ≤ 2 by omega
   have key : ¬ p ^ 4 ∣ sporOrd s → HasNoncommPair p S → CFSG.Open.pRank p (⊤ : Subgroup S) ≤ 2 :=
     fun h4 h => pRank_le_two_of_hasNoncommPair hp (by rwa [hcard]) h

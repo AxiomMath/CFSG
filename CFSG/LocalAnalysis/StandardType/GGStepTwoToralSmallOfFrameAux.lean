@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStepTwoToralCertSpec
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -51,11 +52,6 @@ section Scale
 
 variable {N : ℕ}
 
-private theorem latGram_smul (k : ℤ) (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
-    latGram (k • S) α β = k * latGram S α β := by
-  simp only [latGram, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
 private theorem latLinked_smul {k : ℤ} (hk : k ≠ 0) (S : Matrix (Fin N) (Fin N) ℤ)
     (Φ : Set (Fin N → ℤ)) : latLinked (k • S) Φ = latLinked S Φ := by
   have h : (fun α β : Fin N → ℤ => α ∈ Φ ∧ β ∈ Φ ∧ latGram (k • S) α β ≠ 0) =
@@ -90,15 +86,6 @@ section Orbit
 
 variable {N : ℕ} {S : Matrix (Fin N) (Fin N) ℤ} {π : Equiv.Perm (Fin N)}
 
-private theorem latLinked_mem_iff {Φ : Set (Fin N → ℤ)} {α β : Fin N → ℤ}
-    (h : latLinked S Φ α β) : α ∈ Φ ↔ β ∈ Φ := by
-  change Relation.EqvGen _ α β at h
-  induction h with
-  | rel x y hxy => exact ⟨fun _ => hxy.2.1, fun _ => hxy.1⟩
-  | refl x => exact Iff.rfl
-  | symm x y _ ih => exact ih.symm
-  | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
-
 private theorem iterate_latPerm_mem {Φ : Set (Fin N → ℤ)} (hΦ : ∀ β ∈ Φ, latPerm π β ∈ Φ)
     {α : Fin N → ℤ} (hα : α ∈ Φ) (k : ℕ) : (latPerm π)^[k] α ∈ Φ := by
   induction k with
@@ -109,7 +96,7 @@ theorem isCompOrbit_subset {Φ O : Set (Fin N → ℤ)} (hΦ : ∀ β ∈ Φ, la
     (h : IsCompOrbit S π Φ O) : O ⊆ Φ := by
   obtain ⟨α, hα, rfl⟩ := h
   rintro β ⟨k, hk⟩
-  exact (latLinked_mem_iff hk).mp (iterate_latPerm_mem hΦ hα k)
+  exact (latLinked_iff_mem hk).mp (iterate_latPerm_mem hΦ hα k)
 
 theorem isCompOrbit_exists_mem {Φ O : Set (Fin N → ℤ)} (h : IsCompOrbit S π Φ O) :
     ∃ α ∈ Φ, α ∈ O := by
@@ -168,23 +155,7 @@ section CowAct
 
 variable {τ : Tag} {p : ℕ}
 
-private theorem latChar_single (f : Fin τ.rank → ZMod p) (i : Fin τ.rank) :
-    latChar p f (Pi.single i 1) = f i := by
-  simp [latChar, Pi.single_apply]
-
-theorem cowAct_one (f : Fin τ.rank → ZMod p) : cowAct 1 f = f := by
-  funext i
-  simp [cowAct, latChar_single]
-
 private theorem latPerm_one (α : Fin τ.rank → ℤ) : latPerm 1 α = α := rfl
-
-theorem commutesPi_one_left (u : WeylGroup τ) : CommutesPi (1 : Equiv.Perm (Fin τ.rank)) u := by
-  intro α
-  rw [latPerm_one, latPerm_one]
-
-theorem commutesPi_one_right (π : Equiv.Perm (Fin τ.rank)) : CommutesPi π (1 : WeylGroup τ) := by
-  intro α
-  rw [one_smul, one_smul]
 
 theorem exists_normal_cowAct
     [NeZero p] (K : KacData τ) (b₀ : Fin τ.rank → ZMod p) :
@@ -273,7 +244,7 @@ theorem eq_t0Sub_or_top_E6 {V : Submodule (ZMod 3) (Fin Tag.E6.rank → ZMod 3)}
   by_cases hV : V ≤ t0Sub .E6 3
   · exact Or.inl (le_antisymm hV h)
   · right
-    obtain ⟨v, hvV, hvn⟩ := IsConcreteLE.not_le_iff_exists.mp hV
+    obtain ⟨v, hvV, hvn⟩ := not_le_iff_exists_mem_notMem.mp hV
     have hφv : e6Func v ≠ 0 := fun h0 => hvn ((mem_t0Sub_E6_three).2 h0)
     refine eq_top_iff.mpr fun w _ => ?_
     have hlin : ∀ (c : ZMod 3) (a : Fin Tag.E6.rank → ZMod 3), e6Func (a - c • v) =
@@ -292,10 +263,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-private theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {m : G}
-    (hm : m ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj m).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp hm
-
 theorem isComponentOf_conj_pair {G₀ : Subgroup G} {m : G} (hm : m ∈ G₀) {b : G}
     {L₁ : Subgroup G} (hL₁ : IsComponentOf L₁ (G₀ ⊓ Subgroup.centralizer ({b} : Set G))) :
     IsComponentOf (L₁.map (MulAut.conj m).toMonoidHom)
@@ -304,7 +271,7 @@ theorem isComponentOf_conj_pair {G₀ : Subgroup G} {m : G} (hm : m ∈ G₀) {b
   have e : (G₀ ⊓ Subgroup.centralizer ({b} : Set G)).map (MulAut.conj m).toMonoidHom =
       G₀ ⊓ Subgroup.centralizer ({m * b * m⁻¹} : Set G) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj m).injective,
-      map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hm),
+      map_conj_eq_self (Subgroup.le_normalizer hm),
       CFSG.LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton]
   rwa [e] at h
 
@@ -316,7 +283,7 @@ theorem card_inf_centralizer_conj {Bs L₁ : Subgroup G} {m : G}
   have h1 : Bs ⊓ Subgroup.centralizer
       ((L₁.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) =
       (Bs ⊓ Subgroup.centralizer (L₁ : Set G)).map (MulAut.conj m).toMonoidHom := by
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj m).injective, map_conj_eq_of_mem_normalizer hm]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj m).injective, map_conj_eq_self hm]
     congr 1
     exact (CFSG.LocalAnalysis.ComponentInitial.conjSub_centralizer m L₁).symm
   rw [h1]
@@ -503,15 +470,15 @@ theorem repGood_of_split
     RepGood τ p 1 V := by
   intro b₀ _ _
   obtain ⟨w, μ, hμ, hcow⟩ := exists_normal_cowAct (kacOf τ) b₀
-  refine ⟨w, commutesPi_one_left w, fun hV hne => ?_⟩
+  refine ⟨w, StepTwoToralCert.commutesPi_perm_one w, fun hV hne => ?_⟩
   rw [hcow] at hV hne ⊢
   exact hS μ hμ hV hne
 
 theorem repGood_of_twist {γ : Equiv.Perm (Fin Tag.E6.rank)} (hT : TwistCertSpec p γ) :
     RepGood Tag.E6 p γ (fixedSub p γ) := by
   intro b₀ hb₀V hb₀ne
-  refine ⟨1, commutesPi_one_right γ, fun _ _ => ?_⟩
-  rw [cowAct_one]
+  refine ⟨1, StepTwoToralCert.commutesPi_one γ, fun _ _ => ?_⟩
+  rw [StepTwoToralCert.cowAct_one]
   exact hT b₀ hb₀V hb₀ne
 
 end Cert

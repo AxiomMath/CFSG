@@ -36,26 +36,6 @@ theorem not_le_of_le_center {K : Type*} [Group K] {J N : Subgroup K}
     exact hj
   exact hq (by rw [this, map_one])
 
-theorem nonempty_centerQuot_map {K Q : Type*} [Group K] [Group Q] (π : K →* Q)
-    (hker : π.ker ≤ Subgroup.center K) {J : Subgroup K} (hJ : Group.IsPerfect ↥J) :
-    Nonempty (↥J ⧸ Subgroup.center ↥J ≃* ↥(J.map π) ⧸ Subgroup.center ↥(J.map π)) := by
-  let f : ↥J →* ↥(J.map π) := π.subgroupMap J
-  have hf : Function.Surjective f := π.subgroupMap_surjective J
-  have hfker : f.ker ≤ Subgroup.center ↥J := by
-    intro j hj
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hj' : (j : K) ∈ π.ker :=
-      MonoidHom.mem_ker.2 (congrArg Subtype.val (MonoidHom.mem_ker.1 hj))
-    exact Subtype.ext (Subgroup.mem_center_iff.1 (hker hj') g)
-  have hc := CFSG.LocalCores.comap_center_eq_of_perfect hJ f hf hfker
-  have hc' : Subgroup.center ↥J =
-      ((QuotientGroup.mk' (Subgroup.center ↥(J.map π))).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    exact hc.symm
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc').trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
-
 theorem u33_isComponentOf_map_fixSubgroup {K Q : Type*} [Group K] [Group Q] (π : K →* Q)
     (hker : π.ker ≤ Subgroup.center K) (α : MulAut K) (β : MulAut Q)
     (hαβ : ∀ k, π (α k) = β (π k)) (hπ : Function.Surjective π) {J : Subgroup K}
@@ -216,7 +196,7 @@ private theorem catalogIs_g2Char2_or_u3_of_hasLabel_G2
   have hM := markedModel_of_hasLabel h
   have hLM : CFSG.Blueprint.LieModel (X ⧸ Subgroup.center X) .G2 0 2 n := hM
   have hce : CFSG.Blueprint.ChevalleyExceptionalModel (X ⧸ Subgroup.center X) .G2 2 n :=
-    CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   obtain ⟨hadm, hm⟩ := hce
   obtain ⟨K, hKfield, hKfin, hKcard, ⟨eK⟩⟩ := hm
   have hn0 : 0 < n := Nat.lt_of_lt_of_le (by norm_num) hn2

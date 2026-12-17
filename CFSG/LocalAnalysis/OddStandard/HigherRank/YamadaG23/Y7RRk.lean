@@ -17,27 +17,7 @@ structure RankFacts (X : Subgroup G) : Prop where
   gen : ∀ N : Subgroup G,
     (∀ E : Subgroup G, E ≤ X → IsElemAbelian 2 E → Nat.card E = 8 → E ≤ N) → X ≤ N
 
-private lemma isElemAbelian_map_iff {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂] {f : Γ₁ →* Γ₂}
-    (hf : Function.Injective f) (p : ℕ) (E : Subgroup Γ₁) :
-    IsElemAbelian p (E.map f) ↔ IsElemAbelian p E := by
-  constructor
-  · intro h
-    have : IsMulCommutative (E.map f) := h.1
-    refine ⟨IsMulCommutative.of_setLike_mul_comm ?_, ?_⟩
-    · intro a ha b hb
-      apply hf
-      rw [map_mul, map_mul]
-      exact setLike_mul_comm (s := E.map f) ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    · intro x hx
-      apply hf
-      simpa using h.2 (f x) (show f x ∈ E.map f from ⟨x, hx, rfl⟩)
-  · intro h
-    have : IsMulCommutative E := h.1
-    refine ⟨inferInstance, ?_⟩
-    rintro y ⟨x, hx, rfl⟩
-    simpa using congrArg f (h.2 x hx)
-
-private lemma transport_rank {X Y : Subgroup G} (e : ↥X ≃* ↥Y) {E : Subgroup G} (hE : E ≤ X) :
+public lemma transport_rank {X Y : Subgroup G} (e : ↥X ≃* ↥Y) {E : Subgroup G} (hE : E ≤ X) :
     ∃ E' : Subgroup G, E' ≤ Y ∧ Nat.card E' = Nat.card E ∧
       (IsElemAbelian 2 E' ↔ IsElemAbelian 2 E) ∧
       (∀ x (hx : x ∈ X), x ∈ E → ((e ⟨x, hx⟩ : ↥Y) : G) ∈ E') ∧
@@ -54,10 +34,10 @@ private lemma transport_rank {X Y : Subgroup G} (e : ↥X ≃* ↥Y) {E : Subgro
         ↔ IsElemAbelian 2 ((E.subgroupOf X).map (Y.subtype.comp e.toMonoidHom)) := by
           rw [Subgroup.map_map]
       _ ↔ IsElemAbelian 2 (E.subgroupOf X) :=
-          isElemAbelian_map_iff
+          ASVolI.burnsideC56_tr_isElemAbelian
             (fun a b h => e.injective (Subgroup.subtype_injective Y h)) 2 _
       _ ↔ IsElemAbelian 2 E :=
-          (isElemAbelian_map_iff (Subgroup.subtype_injective X) 2 (E.subgroupOf X)).symm.trans
+          (ASVolI.burnsideC56_tr_isElemAbelian (Subgroup.subtype_injective X) 2 (E.subgroupOf X)).symm.trans
             (by rw [Subgroup.map_subgroupOf_eq_of_le hE])
   · intro x hx hxE
     exact Subgroup.mem_map.2

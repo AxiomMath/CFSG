@@ -14,11 +14,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Co1
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Sporadic.Schreier.TitsCert
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
-public import CFSG.Open.MonsterY443Finiteness
 public import CFSG.Sporadic.Bridge.Converse
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage12.Interface
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData
@@ -33,12 +31,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -67,6 +62,13 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.Milestones.FAM_M_finiteness
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,23 +78,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
 
 open CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
   CFSG.HardMathSupport.Solomon.Coordinator.I1420
-
-theorem exists_not_comm_of_simple_not_prime {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  let : CommGroup G := { ‹Group G› with mul_comm := fun a b => hcomm a b }
-  exact h IsSimpleGroup.prime_card
-
-theorem center_eq_bot_of_simple_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h0 | h0
-  · exact h0
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have ha : a ∈ Subgroup.center G := by rw [h0]; trivial
-    exact ((Subgroup.mem_center_iff.1 ha) b).symm
 
 theorem exists_conj_of_pow_three {G : Type*} [Group G] [Finite G] (hO : Nat.card (Outer G) ≤ 2)
     {ψ : MulAut G} (h3 : ψ ^ 3 = 1) : ∃ x : G, MulAut.conj x = ψ := by
@@ -141,8 +126,8 @@ theorem center_inner_of_pairFive {s : TauCeti.SporadicName} (hs : SporL2Pair s 5
     · omega
     · exact h3 h.symm
   have hnab : ∃ a b : NativeSporadic.Carrier s, a * b ≠ b * a :=
-    exists_not_comm_of_simple_not_prime (by rw [hOrd]; exact hnp)
-  refine ⟨center_eq_bot_of_simple_nonabelian hnab, fun ψ h3 => ?_⟩
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hOrd]; exact hnp)
+  refine ⟨GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, fun ψ h3 => ?_⟩
   have h7 : s = .Co1 ∨ s = .Co2 ∨ s = .HN ∨ s = .Ly ∨ s = .Th ∨ s = .B ∨ s = .M := by
     rcases hcases with h | h | h | h <;> simp [h]
   have hO := hOut s h7 (NativeSporadic.Carrier s) hnab ⟨MulEquiv.refl _⟩
@@ -196,8 +181,8 @@ theorem i1431SporRest_of_open
     (hB65 : NoOrder 65 NativeSporadic.B) (hM65 : NoOrder 65 NativeSporadic.M)
     (hB186 : NoOrder 186 NativeSporadic.B) (hM186 : NoOrder 186 NativeSporadic.M) :
     I1431SporRest :=
-  i1431SporRest_of_monster CFSG.Open.Thm.monster_y443_derived_card
-    CFSG.Open.Thm.monster_y443_derived_simple hB65 hM65 hB186 hM186
+  i1431SporRest_of_monster CFSG.Milestones.fam_m_finiteness
+    CFSG.Milestones.fam_m_simplicity hB65 hM65 hB186 hM186
 
 end Monster
 

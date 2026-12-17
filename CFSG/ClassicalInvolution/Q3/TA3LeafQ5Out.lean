@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TLTDatum
 public import CFSG.ClassicalInvolution.SmallCases.NobqOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,7 +40,7 @@ theorem outTwoCyclic_of_hom {X C : Type*} [Group X] [Group C] (Θ : MulAut X →
     rw [← hδ, hδ1]
     rfl
   have : IsCyclic (P.map Θ') := hC _ (hP.map Θ')
-  exact Nobq.isCyclic_of_injective_hom f hf
+  exact isCyclic_of_injective f hf
 
 theorem outTwoCyclic_of_hom_cyclic {X C : Type*} [Group X] [Group C] [IsCyclic C]
     (Θ : MulAut X →* C) (hker : Θ.ker = inner X) : Nobq.OutTwoCyclic X :=
@@ -48,7 +49,7 @@ theorem outTwoCyclic_of_hom_cyclic {X C : Type*} [Group X] [Group C] [IsCyclic C
 theorem outTwoCyclic_of_card_dvd {X : Type*} [Group X] [Finite X] {m : ℕ} (hm : Odd m)
     (h : Nat.card (Outer X) ∣ 2 * m) : Nobq.OutTwoCyclic X := by
   intro P hP
-  have : Finite (MulAut X) := Nobq.finite_mulAut_of_finite X
+  have : Finite (MulAut X) := finite_mulAut_of_finite X
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := hP.exists_card_eq
   have hdvd : 2 ^ k ∣ 2 * m := hk ▸ (Subgroup.card_subgroup_dvd_card P).trans h

@@ -91,13 +91,13 @@ theorem exists_commuting_fiveReflections_notMem_center {k : ℕ} (hk : 4 ≤ k) 
     let w : Fin (k + 1) → ZMod 5 := Pi.single (Fin.last k) 1
     have hu_norm : fiveForm k ε u u = 2 := by
       dsimp only [u]
-      rw [fiveForm_add_right, fiveForm_add_left, fiveForm_add_left,
+      rw [fiveForm_add_right, fiveForm_add_left', fiveForm_add_left',
         fiveForm_castSucc_self i0, fiveForm_castSucc_castSucc h01.symm,
         fiveForm_castSucc_castSucc h01, fiveForm_castSucc_self i1]
       decide
     have hv_norm : fiveForm k ε v v = 2 := by
       dsimp only [v]
-      rw [fiveForm_add_right, fiveForm_add_left, fiveForm_add_left,
+      rw [fiveForm_add_right, fiveForm_add_left', fiveForm_add_left',
         fiveForm_castSucc_self i2, fiveForm_castSucc_castSucc h23.symm,
         fiveForm_castSucc_castSucc h23, fiveForm_castSucc_self i3]
       decide
@@ -105,7 +105,7 @@ theorem exists_commuting_fiveReflections_notMem_center {k : ℕ} (hk : 4 ≤ k) 
     have hv_ne : fiveForm k ε v v ≠ 0 := by rw [hv_norm]; decide
     have huv : fiveForm k ε u v = 0 := by
       dsimp only [u, v]
-      rw [fiveForm_add_right, fiveForm_add_left, fiveForm_add_left,
+      rw [fiveForm_add_right, fiveForm_add_left', fiveForm_add_left',
         fiveForm_castSucc_castSucc h02, fiveForm_castSucc_castSucc h03,
         fiveForm_castSucc_castSucc h12, fiveForm_castSucc_castSucc h13]
       decide

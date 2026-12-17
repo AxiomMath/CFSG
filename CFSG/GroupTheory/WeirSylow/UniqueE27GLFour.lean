@@ -131,19 +131,6 @@ theorem isWreathThree_glFourWreathFactor {m : Kˣ} {a : ℕ} (ha : 1 ≤ a) (hm 
   · rw [cyc4GL_pow_three]
     exact Subgroup.one_mem _
 
-theorem exists_units_orderOf_eq_of_dvd [Finite K] {d : ℕ} (hd : d ∣ Nat.card K - 1) :
-    ∃ m : Kˣ, orderOf m = d := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
-  rw [Nat.card_units] at hg
-  obtain ⟨k, hk⟩ := hd
-  have hK : 1 < Nat.card K := Finite.one_lt_card
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    omega
-  refine ⟨g ^ k, ?_⟩
-  rw [orderOf_pow_of_dvd hk0 (by rw [hg, hk]; exact Dvd.intro_left d rfl), hg, hk,
-    Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hk0)]
-
 theorem scalar_pow_four_eq_one_of_mem_statedSL {c : Kˣ}
     (h : Matrix.GeneralLinearGroup.scalar (Fin 4) c ∈ StatedSL 4 K) : c ^ 4 = 1 := by
   have h1 := StatedAPI.det_of_mem_statedSL h

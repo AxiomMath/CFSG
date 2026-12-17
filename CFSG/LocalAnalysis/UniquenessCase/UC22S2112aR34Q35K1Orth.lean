@@ -26,7 +26,7 @@ theorem uc22s2112r34q35_alpha_omegaOdd {X : Type} [Group X] [Finite X] {p : ℕ}
   have h2 : (2 : K) ≠ 0 := by
     have hodd : Odd (Nat.card K) := by
       rcases hK with h | h <;> rw [h] <;> norm_num
-    exact Ring.two_ne_zero (CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd)
+    exact Ring.two_ne_zero (ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd)
   obtain ⟨S, hS⟩ := uc22s2112r34q35_exists_sylow_T7 h2 e hO
   obtain ⟨h, hhs, hh1, hhN⟩ :=
     uc22s2112r34q35_exists_lift_mem_normalizer hZ eX S P hx hs (by omega) hxs
@@ -84,7 +84,7 @@ theorem uc22s2112r34q35_alpha_omegaMinus {X : Type} [Group X] [Finite X] {p : �
   have h2 : (2 : K) ≠ 0 := by
     have hodd : Odd (Nat.card K) := by
       rcases hK with h | h <;> rw [h] <;> norm_num
-    exact Ring.two_ne_zero (CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd)
+    exact Ring.two_ne_zero (ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd)
   obtain ⟨S, hS⟩ := uc22s2112r34q35_exists_sylow_T8 h2 e hO
   obtain ⟨h, hhs, hh1, hhN⟩ :=
     uc22s2112r34q35_exists_lift_mem_normalizer hZ eX S P hx hs (by omega) hxs

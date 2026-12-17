@@ -5,13 +5,14 @@ public import CFSG.LargeExtraspecial.GLRLinGL
 public import CFSG.LargeExtraspecial.GLRSplitBasic
 public import CFSG.LargeExtraspecial.S12FifteenB
 public import CFSG.LargeExtraspecial.S3bConj
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.GLW4
 
@@ -36,7 +37,7 @@ theorem exists_R_of_preserve
   · have e := hrk ⟨w, hw⟩
     change ((T.ρ k : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) w = _ at e
     rw [map_mul, map_inv, Subgroup.coe_mul, mul_apply_eq_comp, e]
-    exact Config.inv_apply_apply _ _
+    exact S4.inv_apply_apply_O _ _
   · have hk : ((T.ρ k : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) w ∈ W₂ := hk₂ ▸ ⟨w, hw, rfl⟩
     rw [map_mul, Subgroup.coe_mul, mul_apply_eq_comp]
     exact L.inv₂ r⁻¹ (R.inv_mem hr) _ hk
@@ -76,7 +77,7 @@ theorem pair_Xbar12 (hw : T.width = 4) (g₀ : K)
   obtain ⟨e⟩ := hX
   exact ⟨L.ts₁, L.ts₂, L.inf, L.sup, by rw [L.finrank₁, hw], by rw [L.finrank₂, hw],
     fun x hx v hv => (L.Xbar12_stab g₀ hx).1 v hv, fun x hx v hv => (L.Xbar12_stab g₀ hx).2 v hv,
-    by rw [Nat.card_congr e.toEquiv, card_SL_eq_card_GL]⟩
+    by rw [Nat.card_congr e.toEquiv, card_SL_zmod_two]⟩
 
 theorem map_eq_of_not_mem {g₀ : K} (hidx : (T.Xbar12 g₀).relIndex T.Mbar = 2) {k : T.M}
     (hk : W₁.map ((T.ρ k : T.O) : T.Qt →ₗ[ZMod 2] T.Qt) = W₂) {σ : T.O} (hσ : σ ∈ T.Mbar)
@@ -96,13 +97,13 @@ theorem map_eq_of_not_mem {g₀ : K} (hidx : (T.Xbar12 g₀).relIndex T.Mbar = 2
   have hkW : ∀ w ∈ W₁, ((T.ρ k : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) w ∈ W₁ := by
     by_cases hkX : T.ρ k ∈ T.Xbar12 g₀
     · exact (L.Xbar12_stab g₀ hkX).1
-    · have hmem := s12_mul_mem_of_relIndex_two hidx (⟨k, rfl⟩ : T.ρ k ∈ T.Mbar)
+    · have hmem := mul_mem_of_relIndex_two hidx (⟨k, rfl⟩ : T.ρ k ∈ T.Mbar)
         (T.Mbar.inv_mem (⟨m, rfl⟩ : T.ρ m ∈ T.Mbar)) hkX
         (fun h => hσX (by simpa using (T.Xbar12 g₀).inv_mem h))
       intro w hw
       have hw' : ((T.ρ m : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) w ∈ W₁ := h1 ▸ ⟨w, hw, rfl⟩
       have := (L.Xbar12_stab g₀ hmem).1 _ hw'
-      rwa [Subgroup.coe_mul, mul_apply_eq_comp, Config.inv_apply_apply] at this
+      rwa [Subgroup.coe_mul, mul_apply_eq_comp, S4.inv_apply_apply_O] at this
   exact hne ((map_eq_of_mapsTo hkW).symm.trans hk)
 
 end LatData

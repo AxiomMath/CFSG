@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L5Root
 public import CFSG.HardMathSupport.Solomon.Coordinator.L5Assembly
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.LocalCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoreTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -57,14 +59,14 @@ theorem charTwoType_normal_local_odd_subgroup_eq_bot {G : Type u} [Group G]
     (subgroup : Subgroup G) (hle : subgroup ≤ localSubgroup)
     (hnormal : (subgroup.subgroupOf localSubgroup).Normal) (hpgroup : IsPGroup prime subgroup) :
     subgroup = ⊥ := by
-  have hcore := normal_pSubgroup_le_pCoreOf prime subgroup localSubgroup hle hnormal hpgroup
+  have hcore := RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf prime subgroup localSubgroup hle hnormal hpgroup
   rw [charTwoType_local_odd_coreOf_eq_bot hchar localSubgroup hlocal prime hprime hodd] at hcore
   exact le_antisymm hcore bot_le
 
 theorem pCore_map_le {G : Type u} {otherGroup : Type v}
     [Group G] [Group otherGroup] (prime : ℕ) (equivalence : G ≃* otherGroup) :
     (pCore prime G).map equivalence.toMonoidHom ≤ pCore prime otherGroup := by
-  apply le_pCore_of_normal prime
+  apply RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCore prime
   · exact (pCore_normal G prime).map equivalence.toMonoidHom equivalence.surjective
   · exact (pCore_isPGroup G prime).of_equiv (equivalence.subgroupMap (pCore prime G))
 
@@ -74,7 +76,7 @@ theorem pCore_map_equiv {G : Type u} {otherGroup : Type v}
   apply le_antisymm (pCore_map_le prime equivalence)
   apply (Subgroup.map_le_map_iff_of_injective
     (f := equivalence.symm.toMonoidHom) equivalence.symm.injective).mp
-  rw [subgroup_map_equiv_symm]
+  rw [map_symm_map_mulEquiv]
   exact pCore_map_le prime equivalence.symm
 
 theorem pCore_characteristic (G : Type u) [Group G] (prime : ℕ) :

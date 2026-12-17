@@ -43,7 +43,7 @@ theorem pCoreOf_eq_inf {K L : Subgroup G} (hKL : K ≤ L) (hL : L = K ⊔ pCoreO
     obtain ⟨b, hb⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).exists_card_eq
     have hPQ : pCoreOf 2 K ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
       (CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKQ
-    have hprod := CFSG.GH74.Uniqueness.card_sup_mul_card_inf'
+    have hprod := Walter.W67.Sec52.card_sup_mul_card_inf
       (A := pCoreOf 2 L) (C := pCoreOf 2 K) hPQ
     have hcardN : Nat.card (pCoreOf 2 K ⊔ pCoreOf 2 L : Subgroup G) ∣ 2 ^ (a + b) := by
       refine ⟨Nat.card (pCoreOf 2 L ⊓ pCoreOf 2 K : Subgroup G), ?_⟩
@@ -76,7 +76,7 @@ theorem exists_isSylowOf_le {K L : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p
     intro hpdvd
     obtain ⟨b, hb⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).exists_card_eq
     have hdvd : K.relIndex L ∣ 2 ^ b := by
-      have hprod := CFSG.GH74.Uniqueness.card_sup_mul_card_inf'
+      have hprod := Walter.W67.Sec52.card_sup_mul_card_inf
         (A := pCoreOf 2 L) (C := K)
         (hKL.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L))
       rw [← hL] at hprod
@@ -194,7 +194,7 @@ theorem card_three_mem_uniqueSet (h : Hyp141 D L₁ L₂ X) (h1421 : Thm1421 D)
         rw [hconj]
         exact hy
     rw [hAeq]
-    exact conj_mem_uniqueSet hX1 (CFSG.Quasithin.A3.subnormal_le h.mem₁.1 hkL)
+    exact UC22.uc22s13a_conj_mem_uniqueSet hX1 (CFSG.Quasithin.A3.subnormal_le h.mem₁.1 hkL)
   · rw [hL2] at hA
     have hX2 : X ⊓ L₂ ∈ uniqueSet D.M := (h1421 L₁ L₂ X h).2
     have hS : CFSG.ABGLocalTools.IsSylowOf 3 (X ⊓ L₂) L₂ := isSylowOf_inf_right h
@@ -221,7 +221,7 @@ theorem card_three_mem_uniqueSet (h : Hyp141 D L₁ L₂ X) (h1421 : Thm1421 D)
         rw [hconj]
         exact hy
     rw [hAeq]
-    exact conj_mem_uniqueSet hX2 (CFSG.Quasithin.A3.subnormal_le h.mem₂.1 hkL)
+    exact UC22.uc22s13a_conj_mem_uniqueSet hX2 (CFSG.Quasithin.A3.subnormal_le h.mem₂.1 hkL)
 
 theorem normalizer_le_of_odd_prime_card (h : Hyp141 D L₁ L₂ X) (h1421 : Thm1421 D)
     (hSg : UC6S846.SigmaStd D) {L : Subgroup G} (hL : L ∈ ({L₁, L₂} : Set (Subgroup G)))

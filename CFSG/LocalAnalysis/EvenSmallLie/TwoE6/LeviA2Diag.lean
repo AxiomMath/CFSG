@@ -20,11 +20,6 @@ abbrev shortOrbitA : Fin TwistTag.E6.foldedTag.rank := ⟨0, by decide⟩
 
 abbrev shortOrbitB : Fin TwistTag.E6.foldedTag.rank := ⟨1, by decide⟩
 
-theorem mem_orbitField_of_card_two {a : Fin TwistTag.E6.foldedTag.rank}
-    (ha : (TwistTag.E6.orbit a).card = 2) (c : K) : c ∈ orbitField TwistTag.E6 K barHom a := by
-  rw [mem_orbitField, ha, pow_two, RingHom.coe_mul, Function.comp_apply]
-  exact bar_bar c
-
 theorem mem_orbitField_shortOrbitA (c : K) : c ∈ orbitField TwistTag.E6 K barHom shortOrbitA :=
   mem_orbitField_of_card_two (by decide) c
 
@@ -205,9 +200,6 @@ theorem levi34Diag_pow_three :
 
 theorem omegaK_ne_zero : ω ≠ 0 := by decide
 
-theorem natCard_K : Nat.card K = 4 := by
-  rw [Nat.card_eq_fintype_card, card_K]
-
 @[expose] def diagOmegaGL : GL (Fin 3) K where
   val := !![ω, 0, 0; 0, 1, 0; 0, 0, 1]
   inv := !![ω⁻¹, 0, 0; 0, 1, 0; 0, 0, 1]
@@ -304,7 +296,7 @@ theorem slFieldEquivSymm_surjective : Function.Surjective slFieldEquivSymm := fu
 theorem levi34HomK_tv
     (i j : Fin 3) (c : K) :
     levi34HomK (tv i j c) = levi34Hom (tv i j (fieldEquiv.symm c)) := by
-  rw [levi34HomK, MonoidHom.comp_apply, map_tv]
+  rw [levi34HomK, MonoidHom.comp_apply, ARS.CaseOANSL.map_tv_ringHom]
   rfl
 
 theorem levi34HomK_injective

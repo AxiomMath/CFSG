@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.U4FF.Dim
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesDensity
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -62,7 +63,7 @@ theorem nontrivial_of_isU4Group {n : ℕ} {L : Subgroup (MulAut S)} (hL : IsU4Gr
 
 theorem binRep_isIrreducible {G : Type} [Group G] {L : Subgroup (MulAut S)} (η : ↥L ≃* G)
     [Nontrivial S] (hirr : IsIrrOn L) : (binRep L η).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨inferInstance, fun U hU => ?_⟩
   let W : Subgroup S :=
     { carrier := {s | Additive.ofMul s ∈ U}

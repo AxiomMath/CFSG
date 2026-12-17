@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.MatrixExtensionAlternating
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverCore
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,7 +60,7 @@ theorem binary_alternating_four_extension_complement (act : GL (Fin 4) (ZMod 2) 
     apply Multiplicative.toAdd.injective
     apply Subtype.ext
     rw [map_pow, toAdd_pow, AddSubgroup.coe_nsmul, two_nsmul]
-    exact binary_add_self _
+    exact mat_add_self _
   have hcommC₀ : ∀ x y : P, ⁅x, y⁆ ∈ C₀ := by
     intro x y
     have hk : π ⁅x, y⁆ = 1 := by

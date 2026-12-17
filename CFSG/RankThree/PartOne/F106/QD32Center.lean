@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.F106.QD32Class
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,18 +11,6 @@ open Subgroup CFSG CFSG.RankThree.GroupTheory CFSG.RankThree.GroupTheory.Steinbe
 open scoped commutatorElement
 
 variable {X : Type} [Group X]
-
-theorem eq_of_card_le_two {G : Type*} [Group G] {H : Subgroup G} [Finite H]
-    (h : Nat.card H ≤ 2) {a b : G} (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) :
-    a = b := by
-  by_contra hne
-  have hinj : Function.Injective
-      (![(⟨1, H.one_mem⟩ : H), ⟨a, ha⟩, ⟨b, hb⟩] : Fin 3 → H) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [Subtype.ext_iff, eq_comm]
-  have := Nat.card_le_card_of_injective _ hinj
-  simp at this
-  omega
 
 theorem qd32Z_mem_of_normal {N : Subgroup QD32} [N.Normal] (hN : N ≠ ⊥) : qd32Z ∈ N := by
   by_contra hz
@@ -37,7 +26,7 @@ theorem qd32Z_mem_of_normal {N : Subgroup QD32} [N.Normal] (hN : N ≠ ⊥) : qd
       apply ht1'
       calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
         _ = 1 := by rw [h]; group
-    have := eq_of_card_le_two hc h1 htN h2 ht1'
+    have := eq_of_card_le_two' hc h1 htN h2 ht1'
     calc g * t = (g * t * g⁻¹) * g := by group
       _ = t * g := by rw [this]
   rw [quaternion_dihedral_extraspecial_involution_generation.2.2.2.2.2.2.2.1,

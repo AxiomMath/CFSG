@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.RootConj
 public import CFSG.LieType.Ree.Duality
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -383,16 +384,6 @@ theorem bitVec_two_pow
   · intro h
     exact absurd (Finset.mem_range.2 hp) h
 
-theorem intCast_eq_of_charTwo [CharP K 2] (z : ℤ) :
-    (z : K) = if z % 2 = 0 then 0 else 1 := by
-  split_ifs with h
-  · exact (CharP.intCast_eq_zero_iff K 2 z).2 (Int.dvd_of_emod_eq_zero h)
-  · have h1 : z % 2 = 1 := by omega
-    have h2 : z = 2 * (z / 2) + 1 := by omega
-    rw [h2]
-    push_cast
-    rw [CharTwo.two_eq_zero, zero_mul, zero_add]
-
 theorem maskOf_cons (x : ℕ × ℤ) (v : List (ℕ × ℤ)) :
     maskOf (x :: v) = if x.2 % 2 = 0 then maskOf v else maskOf v ^^^ 2 ^ x.1 :=
   rfl
@@ -457,7 +448,7 @@ theorem toEnd_pack_eltBits
   have hval : ∀ k ∈ [1, 2, 3],
       ValidVec ReeTag.F4.tag (colOf (entries ReeTag.F4.tag (rootPos α) k) c) := fun k hk =>
     (validEntries_of_validB
-      (validB_of_allValid (τ := ReeTag.F4.tag) f4_allValid (rootPos_lt α) hk)).colOf c
+      (validB_of_allValid (τ := ReeTag.F4.tag) CertificateChecks.Batch71.f4_allValid (rootPos_lt α) hk)).colOf c
   simp only [List.mem_append] at hx
   rcases hx with (hx | hx) | hx
   · exact hval 1 (by simp) x hx
@@ -599,3 +590,33 @@ theorem eltElement_eq_evalG_iff
   (hasBits_eltElement α).eq_iff (hasBits_evalG w)
 
 end CFSG.LieType.Simplicity.TitsBits
+
+end
+
+namespace CFSG.KC.F4Rank
+open CFSG.LieType.Simplicity.TitsBits
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.RootOps
+open CFSG.LieType.Ree
+variable {K : Type} [Field K]
+
+public theorem posCoord_bitVec {p : ℕ} (hp : p < 52) (m : ℕ) :
+    posCoord ReeTag.F4.tag K p (bitVec K m) = bitK K (m.testBit p) :=
+  posCoord_sum_smul_posVec hp _
+
+end CFSG.KC.F4Rank
+
+namespace CFSG.RankThree.PartOne.SEITZX
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem xElement_one_mul_self (i : Fin ReeTag.F4.tag.rank) :
+    xElement (τ := ReeTag.F4.tag) (K := K) i 1 * xElement i 1 = 1 := by
+  rw [← xElement_add, CharTwo.add_self_eq_zero, xElement_zero]
+
+end CFSG.RankThree.PartOne.SEITZX

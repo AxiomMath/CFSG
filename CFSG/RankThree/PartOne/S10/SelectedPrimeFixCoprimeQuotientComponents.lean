@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 import CFSG.RankThree.GroupTheory.SteinbergBKComponentOrbitLocalRank
 import CFSG.RankThree.PartOne.S10.CoprimeTransitiveSemisimpleSectionOrbit
 import CFSG.RankThree.PerfectCover.CentralQuotientPrimeSupport
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -103,21 +104,6 @@ theorem layer_eq_top_and_component_eq {Q : Type*} [Group Q] [Finite Q] (B : Subg
     exact (Subgroup.isPerfect_iff.mp hK.1.1).symm.trans h1
   have := isQuasisimple_nontrivial hK.1
   exact (Subgroup.nontrivial_iff_ne_bot K).mp this hKbot
-
-theorem exists_odd_prime_dvd_card {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (hnonab : ∃ a b : S, a * b ≠ b * a) : ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ q ∣ Nat.card S := by
-  by_contra hno
-  have hpow : ∃ k : ℕ, Nat.card S = 2 ^ k :=
-    ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {r} hr hrd => by
-      by_contra hr2
-      exact hno ⟨r, hr, hr2, hrd⟩⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2grp : IsPGroup 2 S := by
-    obtain ⟨k, hk⟩ := hpow
-    exact IsPGroup.of_card (n := k) hk
-  have := h2grp.isNilpotent
-  obtain ⟨a, b, hab⟩ := hnonab
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr inferInstance a b)
 
 end SelectedPrimeCoprime
 

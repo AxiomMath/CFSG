@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.SylowUniq
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,24 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem mem_zpowers_conj_iff (g z x : G) :
-    x ∈ zpowers (g * z * g⁻¹) ↔ g⁻¹ * x * g ∈ zpowers z := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    refine ⟨k, ?_⟩
-    show z ^ k = g⁻¹ * (g * z * g⁻¹) ^ k * g
-    rw [conj_zpow]; group
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    have hk' : z ^ k = g⁻¹ * x * g := hk
-    show (g * z * g⁻¹) ^ k = x
-    rw [conj_zpow, hk']; group
-
-theorem comm_of_mem_zpowers' {z q w : G} (hq : q * z = z * q) (hw : w ∈ zpowers z) :
-    q * w = w * q := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  exact (Commute.zpow_right (show Commute q z from hq) k).eq
 
 theorem eq_of_conj_mem_of_class_data [Finite G] (d : G → ℕ) (hd : ∀ c x, d (c * x * c⁻¹) = d x)
     (Q Q' : Subgroup G) (g z u : G)

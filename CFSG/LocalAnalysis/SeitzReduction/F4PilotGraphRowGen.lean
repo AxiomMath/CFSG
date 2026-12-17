@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSLGraph
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphTorusEmbed
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -119,12 +120,6 @@ section Generation
 
 variable {F : Type} [Field F]
 
-theorem slTransvection_eq_of_eq {n : ℕ} {i j i' j' : Fin n} (hij : i ≠ j) (hij' : i' ≠ j')
-    (hi : i = i') (hj : j = j') {c c' : F} (hc : c = c') :
-    SpecialLinearGroup.transvection hij c = SpecialLinearGroup.transvection hij' c' := by
-  subst hi hj hc
-  rfl
-
 @[expose] def SL6TrIn (H : Subgroup (SpecialLinearGroup (Fin 6) F)) (i j : Fin 6) : Prop :=
   ∀ (h : i ≠ j) (c : F), SpecialLinearGroup.transvection h c ∈ H
 
@@ -183,9 +178,9 @@ theorem transvection_mul_mem_range_sp6ToSL6 {i j i' j' : Fin 6} (hij : i ≠ j) 
 theorem range_sp6ToSL6_sup_sl6BlockA : (sp6ToSL6 (F := F)).range ⊔ sl6BlockA F = ⊤ := by
   set H := (sp6ToSL6 (F := F)).range ⊔ sl6BlockA F with hH
   have hB : ∀ i j : Fin 6, i ∈ sl6BlockAIdx → j ∈ sl6BlockAIdx → SL6TrIn H i j :=
-    fun i j hi hj h c => mem_sup_right (transvection_mem_sl6BlockA h hi hj c)
-  have h03 : SL6TrIn H 0 3 := fun h c => mem_sup_left (transvection_mem_range_sp6ToSL6 h rfl c)
-  have h30 : SL6TrIn H 3 0 := fun h c => mem_sup_left (transvection_mem_range_sp6ToSL6 h rfl c)
+    fun i j hi hj h c => Subgroup.mem_sup_right (transvection_mem_sl6BlockA h hi hj c)
+  have h03 : SL6TrIn H 0 3 := fun h c => Subgroup.mem_sup_left (transvection_mem_range_sp6ToSL6 h rfl c)
+  have h30 : SL6TrIn H 3 0 := fun h c => Subgroup.mem_sup_left (transvection_mem_range_sp6ToSL6 h rfl c)
   have h02 : SL6TrIn H 0 2 := by
     intro h c
     have hu := transvection_mul_mem_range_sp6ToSL6 (F := F) (i := 0) (j := 1) (i' := 4) (j' := 3)
@@ -205,8 +200,8 @@ theorem range_sp6ToSL6_sup_sl6BlockA : (sp6ToSL6 (F := F)).range ⊔ sl6BlockA F
         _ = a * (x * b) * b⁻¹ * a⁻¹ * x⁻¹ := by rw [hc]
         _ = a * x * a⁻¹ * x⁻¹ := by group
     rw [← hf, ← key]
-    exact mul_mem (mul_mem (mul_mem (mem_sup_left hu) (mem_sup_right hx))
-      (inv_mem (mem_sup_left hu))) (inv_mem (mem_sup_right hx))
+    exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hx))
+      (inv_mem (Subgroup.mem_sup_left hu))) (inv_mem (Subgroup.mem_sup_right hx))
   have h20 : SL6TrIn H 2 0 := by
     intro h c
     have hu := transvection_mul_mem_range_sp6ToSL6 (F := F) (i := 1) (j := 0) (i' := 3) (j' := 4)
@@ -226,8 +221,8 @@ theorem range_sp6ToSL6_sup_sl6BlockA : (sp6ToSL6 (F := F)).range ⊔ sl6BlockA F
         _ = x * a * x⁻¹ * (b * x) * x⁻¹ * b⁻¹ * a⁻¹ := by rw [hc]
         _ = x * a * x⁻¹ * a⁻¹ := by group
     rw [← hf, ← key]
-    exact mul_mem (mul_mem (mul_mem (mem_sup_right hx) (mem_sup_left hu))
-      (inv_mem (mem_sup_right hx))) (inv_mem (mem_sup_left hu))
+    exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left hu))
+      (inv_mem (Subgroup.mem_sup_right hx))) (inv_mem (Subgroup.mem_sup_left hu))
   have h0 : ∀ j : Fin 6, (0 : Fin 6) ≠ j → SL6TrIn H 0 j := by
     intro j hj
     by_cases hj2 : j = 2

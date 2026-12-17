@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.RuTypeJ27j
 public import CFSG.Quasithin.Recognition.RuTypeAutA6
 public import CFSG.Quasithin.Recognition.RuTypeJ27f
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,8 +88,8 @@ theorem ρI_eq
       Out21.A6.card_le_of_cosets fun x hx => (A6Facts.mem_s6_iff_exists x).mp hx
     have heq : M.ρI e = A6Facts.s6 :=
       Subgroup.eq_of_le_of_card_ge hno (by rw [M.card_ρI e]; exact hcard)
-    have ht : A6Models.tFrob ∈ M.ρI e := heq ▸ AutA6.tFrob_mem_s6
-    exact AutA6.tFrob_not_mem_psl29 (M.mem_psl29_of_ρI e ht AutA6.tFrob_mul_self)
+    have ht : A6Models.tFrob ∈ M.ρI e := heq ▸ CFSG.QuasithinUnique.A6Facts.tFrob_mem_s6
+    exact CFSG.QuasithinUnique.A6Facts.tFrob_not_mem_psl (M.mem_psl29_of_ρI e ht CFSG.QuasithinUnique.A6Facts.tFrob_mul_self)
   rcases Unc25K1.A6Model.classify _ hle (M.psl29_le_ρI e) hs6 with h | h | h
   · exfalso
     have hd : AutA6.dInv ∈ M.ρI e := h ▸ AutA6.dInv_mem_pgl29
@@ -241,7 +243,7 @@ theorem not_isConj_z_of_comm_five
       _ = g⁻¹ * (y * (g * M.z * g⁻¹)) * g := by rw [hc]
       _ = g⁻¹ * y * g * M.z := by group
   have hy5' : orderOf (g⁻¹ * y * g) = 5 := by
-    rw [show g⁻¹ * y * g = g⁻¹ * y * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq]
+    rw [show g⁻¹ * y * g = g⁻¹ * y * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux]
     exact hy5
   obtain ⟨b, hbH, hb5⟩ := M.exists_five_H
   obtain ⟨c, -, hc⟩ := M.exists_conj_five hbH hyH hb5 hy5'

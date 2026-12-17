@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3S8BEta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem le_sec19X : W ≤ sec19X K z := by
   obtain ⟨η, S', hη, -, hWη, hηS⟩ := hd.exists_eta
   rw [hWη]
   refine iSup₂_le fun A hA => ?_
-  exact tight_le_sec19X_of_mem (Or.inl (hη.1 hA).1) ((hηS A hA).trans hd.hSz)
+  exact Q3T6.le_sec19X_of_mem (Or.inl (hη.1 hA).1) ((hηS A hA).trans hd.hSz)
 
 theorem mem_centralizer_of_mem_inf_sec19Y {x : G} (hxS : x ∈ (S : Subgroup G))
     (hxY : x ∈ sec19Y K z) :
@@ -81,7 +83,7 @@ theorem inf_inf_sec19Y_eq_bot : V ⊓ (W ⊓ sec19Y K z) = ⊥ := by
 
 theorem card_sup_inf_sec19Y :
     Nat.card ↥(V ⊔ (W ⊓ sec19Y K z)) = Nat.card V * Nat.card ↥(W ⊓ sec19Y K z) :=
-  S1911.card_sup_of_comm (fun a ha b hb => hd.comm_of_mem a (hd.leW ha) b hb.1)
+  card_sup_of_commute_of_inf (fun a ha b hb => hd.comm_of_mem a (hd.leW ha) b hb.1)
     hd.inf_inf_sec19Y_eq_bot
 
 theorem sup_inf_sec19Y_eq : W = V ⊔ (W ⊓ sec19Y K z) := by
@@ -198,7 +200,7 @@ theorem inf_centralizer_inf_eq_bot {RL : Subgroup G} (hRL : IsSylow2In RL L) :
   intro x hx
   rw [Subgroup.mem_bot]
   by_contra hx1
-  obtain ⟨i, hi⟩ := AscL62.orderOf_eq_two_pow_of_isPGroup (S.isPGroup.to_le hd.hWS) hx.1.1
+  obtain ⟨i, hi⟩ := orderOf_eq_two_pow_of_isPGroup (S.isPGroup.to_le hd.hWS) hx.1.1
   obtain ⟨e, he, he2, he1⟩ := AscL62.exists_involution_pow hx1 hi
   have heW : e ∈ W := (Subgroup.zpowers_le.mpr hx.1.1) he
   have heC : e ∈ Subgroup.centralizer (((S : Subgroup G) ⊓ K : Subgroup G) : Set G) :=
@@ -338,7 +340,7 @@ theorem inf_inf_centralizer_eq_bot {RL : Subgroup G} (hRL : IsSylow2In RL L) :
     have h0 : orderOf x ≠ 0 := (isOfFinOrder_of_finite x).orderOf_pos.ne'
     have h1 : orderOf x ≠ 1 := fun h => hx1 (orderOf_eq_one_iff.mp h)
     omega
-  have hzx : z ∈ Subgroup.zpowers x := S1911.mem_of_le_member hI
+  have hzx : z ∈ Subgroup.zpowers x := AscL62.mem_of_uniqueInvolution_of_pGroup hI
     (Subgroup.zpowers_le.mpr hx.1.1)
     ((S.isPGroup.to_le hd.hWS).to_le (Subgroup.zpowers_le.mpr hx.1.2)) h2
   have hzC : z ∈ Subgroup.centralizer (RL : Set G) := (Subgroup.zpowers_le.mpr hx.2) hzx

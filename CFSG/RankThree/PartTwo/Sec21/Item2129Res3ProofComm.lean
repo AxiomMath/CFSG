@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item2129Res2ProofCore
 import CFSG.RankThree.PartTwo.Sec21.Item2129Res2ProofNormal
 import CFSG.ThirdParty.BrauerInduction.Background.Group.PDecomposition
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -163,7 +164,7 @@ theorem comm_of_inv (hL : Loc2129 F H Q Y e d) {t : G} (htY : t ∈ Y)
     rw [← hk]
     exact pow_orderOf_eq_one _
   have hcsF : Group.pSingular 3 (z⁻¹ * x) ∈ F :=
-    hL.le_F _ (Loc2129.isPGroup_zpowers hcs3) (Subgroup.zpowers_le.mpr hcsC.2)
+    hL.le_F _ (a6vi_isPGroup_zpowers hcs3) (Subgroup.zpowers_le.mpr hcsC.2)
       (Subgroup.mem_zpowers _)
   set cr := Group.pRegular 3 (z⁻¹ * x) with hcr
   set cs := Group.pSingular 3 (z⁻¹ * x) with hcs

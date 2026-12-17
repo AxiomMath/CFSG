@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item83ProofDefs
 public import CFSG.RankThree.PartTwo.Sec8.Item83ProofLift
 public import CFSG.RankThree.PartTwo.Sec4.Item47CoreClosed
 public import CFSG.Adapters.TauCetiExceptional.EvenD4
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -74,7 +75,7 @@ theorem exists_data83_of_trialityD4_model (hcl : Inputs47ClassesD4) (hKF : KF83T
   have hcommz : ∀ v ∈ Subgroup.closure ({y₁, y₂} : Set (adjointGroup Tag.G2 (fixSubfield σ))),
       v * z = z * v := fun v hv => commute_of_mem_closure_pair hy hy₁3 hy₂3 hv hzE
   have hτ' : inducedAutHom L e' ⟨a, ha⟩ = β⁻¹ * γ * β * MulAut.conj (β⁻¹ y) := by
-    rw [he', inducedAutHom_trans, hτγ, mul_assoc, mul_assoc, ← mul_mulAutConj_mul_inv β⁻¹ y,
+    rw [he', inducedAutHom_trans, hτγ, mul_assoc, mul_assoc, ← Fischer.mul_conj_mul_inv β⁻¹ y,
       inv_inv]
     group
   have hγ' : β⁻¹ * γ * β = σ₀ ∨ β⁻¹ * γ * β = σ₀⁻¹ := by

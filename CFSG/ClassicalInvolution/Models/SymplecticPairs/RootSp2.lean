@@ -429,3 +429,23 @@ theorem IsLongRootSp2.nonempty_mulEquiv_centralizer (h2 : (2 : K) ≠ 0) (h : Is
 end Product
 
 end CFSG.ClassicalInvolution.Models.SymplecticPairs
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3
+open Matrix
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.Open
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective)
+open scoped MatrixGroups
+variable {F : Type} [Field F] {n : ℕ}
+
+public theorem conj_mem_complGroup {i c x : StatedSp n F} (hc : c * i = i * c)
+    (hx : x ∈ complGroup i) : c * x * c⁻¹ ∈ complGroup i := by
+  have hc' : c⁻¹ * i = i * c⁻¹ := (Commute.inv_left (show Commute c i from hc)).eq
+  intro v hv
+  rw [map_mul, map_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    mem_complGroup.1 hx _ (Models.SymplecticPairs.mulVec_mem_minusSpace hc' hv), Matrix.mulVec_mulVec, ← map_mul,
+    mul_inv_cancel, map_one, Matrix.one_mulVec]
+
+end CFSG.ClassicalInvolution.Q3

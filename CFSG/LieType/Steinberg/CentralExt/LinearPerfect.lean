@@ -3,19 +3,14 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.Model
 public import CFSG.LieType.Steinberg.CentralExt.Families
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
 namespace CFSG.LieType.Steinberg
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint
-
-theorem isCyclic_center_specialLinearGroup (n : ℕ) (K : Type*) [Field K] :
-    IsCyclic (Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K)) := by
-  have : NeZero (max (Fintype.card (Fin n)) 1) := ⟨by omega⟩
-  exact isCyclic_of_surjective
-    (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity (n := Fin n) (R := K)).symm
-    (MulEquiv.surjective _)
 
 theorem card_center_specialLinearGroup_dvd {n : ℕ} (hn : 1 ≤ n) (K : Type*) [Field K]
     [Finite K] :
@@ -41,7 +36,7 @@ theorem odd_field_higher_linear_perfect_central_two_kernel_cyclic {p f n : ℕ} 
     (hQ : LieModel Q .PSL n p f) :
     IsCyclic η.ker ∧ Nat.card η.ker ∣ Nat.gcd n (p ^ f - 1) := by
   have := hP
-  obtain ⟨⟨hp, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by decide) hQ
+  obtain ⟨⟨hp, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hQ
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hk : ringChar K ≠ 2 := ringChar_ne_two_of_card_eq_pow hp hp2 hK
   let φ := CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL (m + 1) K
@@ -53,7 +48,7 @@ theorem odd_field_higher_linear_perfect_central_two_kernel_cyclic {p f n : ℕ} 
     ext x
     have h1 : x ∈ β.ker ↔
         φ x ∈ (StatedScalars (Fin (m + 1)) K).subgroupOf (StatedSL (m + 1) K) := by
-      rw [← ker_comp_mk' _ e.symm]
+      rw [← ker_mulEquiv_comp_mk _ e.symm]
       rfl
     rw [h1, ← CFSG.Assembly.LowTwoRank.map_center_eq_statedScalars]
     exact ⟨fun ⟨y, hy, hxy⟩ => (φ.injective hxy) ▸ hy, fun hx => ⟨x, hx, rfl⟩⟩
@@ -63,7 +58,7 @@ theorem odd_field_higher_linear_perfect_central_two_kernel_cyclic {p f n : ℕ} 
           ∃ σ : Matrix.SpecialLinearGroup (Fin (m + 1)) K →* E, ∀ x, π (σ x) = x :=
     fun E _ _ π hπ hcen h2 =>
       (sl_central_two_extension_splitting m hk hπ hcen h2).imp fun _ h => h.1
-  have : IsCyclic β.ker := hker ▸ isCyclic_center_specialLinearGroup (m + 1) K
+  have : IsCyclic β.ker := hker ▸ isCyclic_center_SL (m + 1) K
   refine ⟨isCyclic_ker_of_isPerfect hsplit hβ hη hC h2,
     (card_ker_dvd_of_isPerfect hsplit hβ hη hC h2).trans ?_⟩
   rw [hker, ← hK]

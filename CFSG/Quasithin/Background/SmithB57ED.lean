@@ -53,8 +53,8 @@ theorem trivial_on_commV_of_move {L : Subgroup (MulAut V)} (hI : commV L ∈ Irr
         _ = y * x⁻¹ := by group
     rw [this, inv_inv, inv_mul_cancel_right]
     exact hy
-  have hxU : ∀ u ∈ commV L, x u ∈ commV L := fun u hu => FFC.commV_invariant hconj hu
-  have hxU' : ∀ u ∈ commV L, x⁻¹ u ∈ commV L := fun u hu => FFC.commV_invariant hconj' hu
+  have hxU : ∀ u ∈ commV L, x u ∈ commV L := fun u hu => CGT.PushingUpLit.CGT6.commV_invariant_norm hconj hu
+  have hxU' : ∀ u ∈ commV L, x⁻¹ u ∈ commV L := fun u hu => CGT.PushingUpLit.CGT6.commV_invariant_norm hconj' hu
   set c := H13.VolI.restrictAut (commV L) x hxU hxU' with hc
   have hcΓ : ∀ g ∈ Γ, c * g = g * c := by
     rintro _ ⟨l, rfl⟩
@@ -124,13 +124,6 @@ end Commutant
 
 section Orders
 
-theorem card_natMod_fintype {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    [Finite K] (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) :
-    Nat.card (FFModel.nat Γ).Mod = Nat.card K ^ Fintype.card ι := by
-  rw [← Nat.card_congr (MulEquiv.ofBijective (G64.natQuot Γ)
-    ⟨G64.natQuot_injective, G64.natQuot_surjective⟩).toEquiv, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_fun, Nat.card_eq_fintype_card (α := ι)]
-
 end Orders
 
 variable {V : Type} [CommGroup V] [Finite V]
@@ -141,7 +134,7 @@ theorem not_list5 {L : Subgroup (MulAut V)} {U Z : Subgroup V}
   have hZpos : 0 < Nat.card Z := Nat.card_pos
   rintro (⟨n, K, _, _, hK, π, hπ⟩ | ⟨π, hπ⟩ | ⟨π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩)
   · have h := G64.RealizesVia.card_eq hπ
-    rw [card_natMod_fintype, hK, Fintype.card_sum, Fintype.card_fin, hUZ, ← pow_mul] at h
+    rw [H13.card_mod_nat, hK, Fintype.card_sum, Fintype.card_fin, hUZ, ← pow_mul] at h
     have h' := Nat.eq_of_mul_eq_mul_right hZpos h
     have h2 : (2 : ℕ) ^ 6 = 2 ^ (n * (2 + 2)) := by simpa using h'
     have h3 := Nat.pow_right_injective (le_refl 2) h2
@@ -154,7 +147,7 @@ theorem not_list5 {L : Subgroup (MulAut V)} {U Z : Subgroup V}
     rw [h6, hUZ] at h
     have h' := Nat.eq_of_mul_eq_mul_right hZpos h
     norm_num at h'
-  · have hinj := FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+  · have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
     have hb : Function.Bijective π := ⟨hinj, hπ.1⟩
     have hc : Nat.card ↥(alternatingGroup (Fin 8)) = Nat.card ↥L :=
       Nat.card_congr (Equiv.ofBijective π hb)
@@ -183,14 +176,14 @@ theorem commute_X_of_sup (hP4 : AsB15Part4) (hUX : ∀ x ∈ pCoreOf 3 G, ∀ u 
     have hyt : y ∈ commV L ⊔ fixV (L ⊔ B) := by rw [hsup]; exact Subgroup.mem_top y
     obtain ⟨u, hu, w, hw, rfl⟩ := Subgroup.mem_sup.1 hyt
     have hbw : b w = w := hw b ((le_sup_right : B ≤ L ⊔ B) hb)
-    have hbu : b u ∈ commV L := FFC.commV_invariant (S.conj_mem hP4 hbG) hu
+    have hbu : b u ∈ commV L := CGT.PushingUpLit.CGT6.commV_invariant_norm (S.conj_mem hP4 hbG) hu
     have hm1 : b (u * w) * (u * w)⁻¹ ∈ commV L := by
       rw [map_mul, hbw, mul_inv_rev, ← mul_assoc, mul_assoc (b u), mul_inv_cancel, mul_one]
       exact (commV L).mul_mem hbu ((commV L).inv_mem hu)
     have hm2 : b (u * w) * (u * w)⁻¹ ∈ commV (pCoreOf 3 G) := by
       have hconj : ∀ z ∈ pCoreOf 3 G, b * z * b⁻¹ ∈ pCoreOf 3 G := fun z hz =>
         (Subgroup.mem_normalizer_iff.1 ((le_normalizer_pCore3 G) hbG) z).1 hz
-      exact (commV _).mul_mem (FFC.commV_invariant hconj hy) ((commV _).inv_mem hy)
+      exact (commV _).mul_mem (CGT.PushingUpLit.CGT6.commV_invariant_norm hconj hy) ((commV _).inv_mem hy)
     have hm3 : b (u * w) * (u * w)⁻¹ ∈ fixV (pCoreOf 3 G) := fun x hx => hUX x hx _ hm1
     have hm : b (u * w) * (u * w)⁻¹ ∈ commV (pCoreOf 3 G) ⊓ fixV (pCoreOf 3 G) := ⟨hm2, hm3⟩
     rw [hinf, Subgroup.mem_bot, mul_inv_eq_one] at hm
@@ -240,8 +233,8 @@ theorem false_of_g2 (hP4 : AsB15Part4) (hA21 : AsA21SQTKSection) (hB51 : AsB51)
     trivial_on_commV_g2 hI hGd (fun l hl => S.commute_X x hx l hl)
   obtain ⟨K, _, _, hK, π, hπ⟩ := hG
   have hK2 : Nat.card K = 2 := by simpa using hK
-  have : CharP K 2 := FFC.charP_two_of_card_pow hK
-  have hinj := FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ
   have hM : Nat.card ↥(L ⊔ B) = 12096 := by
     have hc : Nat.card ↥(CFSG.Open.quasithinG2 K) = Nat.card ↥(L ⊔ B) :=
       Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)

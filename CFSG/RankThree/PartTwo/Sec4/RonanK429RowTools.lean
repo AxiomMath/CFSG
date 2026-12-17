@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429Cfg
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -27,30 +28,6 @@ theorem NoE27.of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) (h : N
 theorem noE27_of_not_dvd {S : Type} [Group S] [Finite S] (h : ¬ 27 ∣ Nat.card S) : NoE27 S :=
   fun D hD => h (hD.2 ▸ Subgroup.card_subgroup_dvd_card D)
 
-theorem center_eq_bot_of_isSimpleGroup {S : Type} [Group S] (hs : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
-theorem conj_injective_of_center_eq_bot {S : Type} [Group S] (h : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxZ : x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have := congrArg (fun α : MulAut S => α y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc y * x = x * y * x⁻¹ * x := by rw [this]
-      _ = x * y := by group
-  rw [h, Subgroup.mem_bot] at hxZ
-  exact hxZ
-
 theorem mem_inner_of_pow_three {S : Type} [Group S] (hout : ¬ 3 ∣ Nat.card (Outer S))
     {α : MulAut S} (hα : α ^ 3 = 1) : α ∈ inner S := by
   have hne : Nat.card (Outer S) ≠ 0 := fun h0 => hout (h0 ▸ dvd_zero 3)
@@ -70,7 +47,7 @@ theorem autNoE27_of_noE27 {S : Type} [Group S] (hout : ¬ 3 ∣ Nat.card (Outer 
   intro A hA
   have hAin : A ≤ (MulAut.conj : S →* MulAut S).range := fun a ha =>
     (mem_inner_of_pow_three hout (hA.1.2 a ha) : a ∈ inner S)
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_inj_of_center_bot hcen
   set P := A.comap (MulAut.conj : S →* MulAut S) with hP
   have hmap : P.map (MulAut.conj : S →* MulAut S) = A := Subgroup.map_comap_eq_self hAin
   apply hE P
@@ -85,6 +62,6 @@ theorem autNoE27_of_mulEquiv_of_noE27 {S T : Type} [Group S] [Group T] (e : S �
     (hs : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a) (hout : ¬ 3 ∣ Nat.card (Outer T))
     (hE : NoE27 T) : AutNoE27 S :=
   autNoE27_of_noE27 (by rwa [Nat.card_congr (equivalence e).toEquiv])
-    (center_eq_bot_of_isSimpleGroup hs hna) (hE.of_mulEquiv e)
+    (center_eq_bot_of_simple' hs hna) (hE.of_mulEquiv e)
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK429

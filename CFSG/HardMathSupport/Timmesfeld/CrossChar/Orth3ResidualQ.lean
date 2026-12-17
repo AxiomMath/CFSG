@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3FamilyQ
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -35,12 +36,6 @@ theorem crossCharFamAt_twistedD_all4 : CrossCharFamAt .twistedD regimeTwistedDAl
   · exact crossCharFamAt_twistedD_all3 idx hk p hp hp2 hc hR
   · exact crossCharFamAt_twistedD_orth3_nonsplit idx hk p hp hp2 hc hR
 
-theorem primePower_p_eq_two_of_card_eq_two {q : TauCeti.PrimePower} (h : q.card = 2) :
-    q.p = 2 := by
-  rw [TauCeti.PrimePower.card_def] at h
-  have : q.p ∣ 2 := h ▸ dvd_pow_self q.p q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).mp this
-
 theorem not_regimeBAll4_iff {idx : TauCeti.ValidLieTypeIndex} {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hk : LieFamily.B.Matches idx.1) (hc : idx.1.characteristic ≠ p) :
     ¬ regimeBAll4 idx p ↔ p = 3 ∧ ∃ (r : ℕ) (q : TauCeti.PrimePower), idx.1 = .B r q ∧
@@ -74,7 +69,7 @@ theorem not_regimeBAll4_iff {idx : TauCeti.ValidLieTypeIndex} {p : ℕ} (hp : p.
       injection hrq'' with h1 h2
       exact ⟨h1.symm, h2.symm⟩
     rw [hq] at hq2''
-    exact hq2'' (primePower_p_eq_two_of_card_eq_two hq2)
+    exact hq2'' (p_eq_two_of_card_eq_two hq2)
 
 theorem not_regimeDAll4_iff {idx : TauCeti.ValidLieTypeIndex} {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hk : LieFamily.D.Matches idx.1) (hc : idx.1.characteristic ≠ p) :

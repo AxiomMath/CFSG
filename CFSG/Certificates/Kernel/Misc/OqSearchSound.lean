@@ -4,6 +4,12 @@ public import Certificates.Data.Kernel.Misc.Oq
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneOqInputs
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneSylowSearch
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_18
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.Mathlib.Data.Nat.Cast.Order.Ring
 
 public section
 
@@ -169,13 +175,6 @@ private theorem red_of_sp (s : ℕ) (rows : List ℕ) (h : Ech s rows) {w : ℕ}
 private def oins (s p : ℕ) (rows : List ℕ) : List ℕ :=
   rows.orderedInsert (fun a b => b >>> s ≤ a >>> s) p
 
-private theorem lt_pow_of_clear {x h : ℕ} (hx : x < 2 ^ (h + 1)) (hb : x.testBit h = false) :
-    x < 2 ^ h := by
-  refine Nat.lt_pow_two_of_testBit _ fun j hj => ?_
-  rcases Nat.eq_or_lt_of_le hj with rfl | hj
-  · exact hb
-  · exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right Nat.two_pos hj))
-
 private theorem log2_lt_of_clear {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hle : b ≤ a)
     (hc : a.testBit b.log2 = false) : b.log2 < a.log2 := by
   have h1 : b.log2 < a.log2 + 1 := (Nat.log2_lt hb).2 (lt_of_le_of_lt hle Nat.lt_log2_self)
@@ -226,7 +225,7 @@ private theorem Ech_oins (s p : ℕ) {rows : List ℕ} (h : Ech s rows) (hp : p 
       · rw [List.pairwise_cons]
         refine ⟨fun x hx => ?_, ih'.2⟩
         rcases hmem x hx with rfl | hx
-        · exact lt_pow_of_clear (lt_trans (not_le.1 hlt') Nat.lt_log2_self) hcb
+        · exact lt_of_testBit_false (lt_trans (not_le.1 hlt') Nat.lt_log2_self) hcb
         · exact hlt x hx
 
 private theorem lmRedK_letN (y : ℕ) (k : ℕ → ℕ) : lmRedK.letN y k = k y := by
@@ -387,10 +386,6 @@ private theorem addP_spec {rows rows' : List ℕ} {P z : ℕ} (hE : Ech 9 rows)
     · rw [hz]
       exact SpN.xor (SpN.mem ((List.mem_orderedInsert _).2 (Or.inl rfl))) (hw.mono hmem)
 
-private theorem wpart_xor : ∀ v < 64, ∀ w < 64, wpart (v ^^^ w) = wpart v ^^^ wpart w := by decide +kernel
-
-private theorem xpart_xor : ∀ v < 64, ∀ w < 64, xpart (v ^^^ w) = xpart v ^^^ xpart w := by decide +kernel
-
 private theorem wpart_lt (v : ℕ) (hv : v < 64) : wpart v < 8 := by
   revert v; decide +kernel
 
@@ -451,92 +446,19 @@ private theorem beta_add_left (u : Bool) {x x' y : ℕ} (hx : x < 64) (hx' : x' 
   exact BBp_add_left u (wpart_lt x hx) (wpart_lt x' hx') (xpart_lt x hx) (xpart_lt x' hx')
     (wpart_lt y hy) (xpart_lt y hy)
 
-private theorem xorBits_xorP (n : ℕ) (f : ℕ → ℕ) (v w : ℕ) :
-    xorBits n f (v ^^^ w) = xorBits n f v ^^^ xorBits n f w := by
-  induction n with
-  | zero => simp [xorBits_zero]
-  | succ n ih =>
-    have hlc : ∀ x y z : ℕ, x ^^^ (y ^^^ z) = y ^^^ (x ^^^ z) := fun x y z =>
-      Nat.eq_of_testBit_eq fun i => by simp [Nat.testBit_xor, Bool.xor_left_comm]
-    have hc : ∀ x y : ℕ, x ^^^ (x ^^^ y) = y := fun x y => by
-      rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-    rw [xorBits_succ, xorBits_succ, xorBits_succ, ih, Nat.testBit_xor]
-    cases v.testBit n <;> cases w.testBit n <;>
-      simp [Nat.xor_assoc, Nat.xor_comm, hlc, hc]
-
-private theorem evalV_xorP (l : List ℕ) (v w : ℕ) :
-    evalV l (v ^^^ w) = evalV l v ^^^ evalV l w :=
-  xorBits_xorP 6 _ v w
-
-private theorem evalV_zeroP (l : List ℕ) : evalV l 0 = 0 := by
-  have := evalV_xorP l 0 0
-  rw [Nat.xor_self, Nat.xor_self] at this
-  exact this
-
-private theorem xorBits_two_pow_singleP {n j : ℕ} (f : ℕ → ℕ) (hj : j < n) :
-    xorBits n f (2 ^ j) = f j := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    rw [xorBits_succ, Nat.testBit_two_pow]
-    by_cases hjn : j = n
-    · subst hjn
-      have h0 : xorBits j f (2 ^ j) = 0 := by
-        have key : ∀ m, m ≤ j → xorBits m f (2 ^ j) = 0 := by
-          intro m hm
-          induction m with
-          | zero => rfl
-          | succ m ihm =>
-            rw [xorBits_succ, ihm (by omega), Nat.testBit_two_pow]
-            simp [show j ≠ m by omega]
-        exact key j le_rfl
-      simp [h0]
-    · rw [ih (by omega)]
-      simp [hjn]
-
-private theorem evalV_two_powP {l : List ℕ} {j : ℕ} (hj : j < 6) : evalV l (2 ^ j) = l.getD j 0 :=
-  xorBits_two_pow_singleP _ hj
-
-private theorem evalV_ltP {l : List ℕ} (hl : ∀ a ∈ l, a < 64) (v : ℕ) : evalV l v < 64 := by
-  have h := CFSG.EvenSmallLie.OmegaEight.SpBranch.xorBits_lt (n := 6)
-    (f := fun j => l.getD j 0) (fun j _ => by
-      rw [List.getD_eq_getElem?_getD]
-      rcases h : l[j]? with _ | a
-      · simp
-      · exact hl a (List.mem_of_getElem? h)) v
-  exact h
-
-private theorem two_pow_add_eq_xor {k w : ℕ} (hw : w < 2 ^ k) : 2 ^ k + w = 2 ^ k ^^^ w := by
-  refine Nat.eq_of_testBit_eq fun j => ?_
-  rw [Nat.testBit_xor, Nat.testBit_two_pow]
-  have := Nat.testBit_two_pow_mul_add 1 hw j
-  rw [Nat.mul_one] at this
-  rw [this]
-  by_cases hj : j < k
-  · simp [hj, show k ≠ j by omega]
-  · simp only [hj, ite_false, testBit_eq_false_of_lt hw (not_lt.1 hj)]
-    by_cases hjk : j = k
-    · subst hjk; simp
-    · have : (1 : ℕ).testBit (j - k) = false := by
-        have hpos : 1 ≤ j - k := by omega
-        exact Nat.testBit_lt_two_pow (by
-          calc (1 : ℕ) < 2 ^ 1 := by decide
-            _ ≤ 2 ^ (j - k) := Nat.pow_le_pow_right Nat.two_pos hpos)
-      simp [this, show k ≠ j by omega]
-
 private theorem evalV_append_lt {l : List ℕ} {a v k : ℕ} (hlen : l.length = k) (hv : v < 2 ^ k) :
     evalV (l ++ [a]) v = evalV l v := by
   unfold evalV
   refine xorBits_congr_bits fun j hj hbit => ?_
   have hjk : j < k := by
     by_contra hjk
-    rw [testBit_eq_false_of_lt hv (by omega)] at hbit
+    rw [bit_hi hv (by omega)] at hbit
     exact Bool.false_ne_true hbit
   rw [List.getD_append _ _ _ _ (by omega)]
 
 private theorem evalV_append {l : List ℕ} {a v k : ℕ} (hlen : l.length = k) (hk : k < 6)
     (hv : v < 2 ^ k) : evalV (l ++ [a]) (2 ^ k + v) = a ^^^ evalV l v := by
-  rw [two_pow_add_eq_xor hv, evalV_xorP, evalV_two_powP hk, evalV_append_lt hlen hv,
+  rw [two_pow_add_xor hv, LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_xor, LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_two_pow hk, evalV_append_lt hlen hv,
     ← hlen, List.getD_append_right _ _ _ _ le_rfl]
   simp
 
@@ -551,14 +473,14 @@ private theorem betaOf_lt (u : Bool) (v w : ℕ) : betaOf u v w < 512 :=
 private theorem bil_eq (u : Bool) (l : List ℕ) (x y : ℕ) :
     bil u l x y = betaOf u x y * 512 + betaOf u (evalV l x) (evalV l y) := by
   unfold bil rawv betaOf
-  rw [evalV_xorP, pk_xor (qOf_lt u _) (qOf_lt u _),
+  rw [LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_xor, pk_xor (qOf_lt u _) (qOf_lt u _),
     pk_xor (Nat.xor_lt_two_pow (n := 9) (qOf_lt u _) (qOf_lt u _)) (qOf_lt u _)]
 
 private theorem bil_add_left (u : Bool) {l : List ℕ} (hl : ∀ a ∈ l, a < 64) {x x' y : ℕ}
     (hx : x < 64) (hx' : x' < 64) (hy : y < 64) :
     bil u l (x ^^^ x') y = bil u l x y ^^^ bil u l x' y := by
-  rw [bil_eq, bil_eq, bil_eq, evalV_xorP, beta_add_left u hx hx' hy,
-    beta_add_left u (evalV_ltP hl x) (evalV_ltP hl x') (evalV_ltP hl y),
+  rw [bil_eq, bil_eq, bil_eq, LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_xor, beta_add_left u hx hx' hy,
+    beta_add_left u (Sp6.Snd.evalV_lt' hl x) (Sp6.Snd.evalV_lt' hl x') (Sp6.Snd.evalV_lt' hl y),
     pk_xor (betaOf_lt u _ _) (betaOf_lt u _ _)]
 
 private def pk (r : ℕ × ℕ) : ℕ := r.1 * 512 + r.2
@@ -655,14 +577,8 @@ private theorem lmAdd_pk {rows : List (ℕ × ℕ)} (hr : ∀ r ∈ rows, r.2 < 
       · exact hp2
       · exact hr r hrm
 
-private theorem qOf_zero (u : Bool) : qOf u 0 = 0 := by
-  cases u <;> decide
-
-private theorem two_pow_add_eq_xor' {k w : ℕ} (hw : w < 2 ^ k) : w ^^^ 2 ^ k = 2 ^ k + w := by
-  rw [two_pow_add_eq_xor hw, Nat.xor_comm]
-
 private theorem rawv_zero (u : Bool) (l : List ℕ) : rawv u l 0 = 0 := by
-  unfold rawv; rw [evalV_zeroP, qOf_zero]
+  unfold rawv; rw [evalV_zero, qOf_zero]
 
 private theorem rawv_xor (u : Bool) (l : List ℕ) (x y : ℕ) :
     rawv u l (x ^^^ y) = bil u l x y ^^^ rawv u l x ^^^ rawv u l y := by
@@ -730,7 +646,7 @@ private theorem foldD (u : Bool) (imgs : List ℕ) (a k : ℕ) (hlen : imgs.leng
   | zero =>
     intro _
     have h0 : evalV (imgs ++ [a]) (2 ^ k + 0) = a := by
-      rw [evalV_append hlen hk (Nat.two_pow_pos k), evalV_zeroP, Nat.xor_zero]
+      rw [evalV_append hlen hk (Nat.two_pow_pos k), evalV_zero, Nat.xor_zero]
     have hne := hnz 0 (Nat.two_pow_pos k)
     have hg0 : genF u imgs k a rows 0 = lmAddK rows (qOf u (2 ^ k)) (qOf u a) := rfl
     have hfold : (List.range (2 ^ 0)).foldl (stepK u (imgs ++ [a]) k) (some rows) =
@@ -774,9 +690,9 @@ private theorem foldD (u : Bool) (imgs : List ℕ) (a k : ℕ) (hlen : imgs.leng
       have hbilg : bil u (imgs ++ [a]) (2 ^ k) (2 ^ m) = genpk := by
         have h1 : evalV (imgs ++ [a]) (2 ^ k) = a := by
           have := evalV_append (a := a) hlen hk (Nat.two_pow_pos k)
-          rwa [Nat.add_zero, evalV_zeroP, Nat.xor_zero] at this
+          rwa [Nat.add_zero, evalV_zero, Nat.xor_zero] at this
         have h2 : evalV (imgs ++ [a]) (2 ^ m) = imgs.getD m 0 := by
-          rw [evalV_two_powP (by omega), List.getD_append _ _ _ _ (by omega)]
+          rw [LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_two_pow (by omega), List.getD_append _ _ _ _ (by omega)]
         rw [bil_eq, h1, h2]
       have hT : ∀ w < 2 ^ m, SpN rm (bil u (imgs ++ [a]) w (2 ^ m) ^^^
           rawv u (imgs ++ [a]) (2 ^ k + w) ^^^ rawv u (imgs ++ [a]) (2 ^ m)) := by
@@ -802,13 +718,13 @@ private theorem foldD (u : Bool) (imgs : List ℕ) (a k : ℕ) (hlen : imgs.leng
         have hwk : w < 2 ^ k := by omega
         have hmk' : 2 ^ m < 2 ^ k := by omega
         have hidx : 2 ^ k + (2 ^ m + w) = (2 ^ k + w) ^^^ 2 ^ m := by
-          calc 2 ^ k + (2 ^ m + w) = 2 ^ k ^^^ (2 ^ m + w) := two_pow_add_eq_xor (by omega)
+          calc 2 ^ k + (2 ^ m + w) = 2 ^ k ^^^ (2 ^ m + w) := two_pow_add_xor (by omega)
             _ = 2 ^ k ^^^ (w ^^^ 2 ^ m) := by rw [two_pow_add_eq_xor' hw]
             _ = (2 ^ k ^^^ w) ^^^ 2 ^ m := by rw [Nat.xor_assoc]
-            _ = (2 ^ k + w) ^^^ 2 ^ m := by rw [two_pow_add_eq_xor hwk]
+            _ = (2 ^ k + w) ^^^ 2 ^ m := by rw [two_pow_add_xor hwk]
         have hbil : bil u (imgs ++ [a]) (2 ^ k + w) (2 ^ m) =
             genpk ^^^ bil u (imgs ++ [a]) w (2 ^ m) := by
-          rw [two_pow_add_eq_xor hwk, bil_add_left u hl hk64 (by omega) (by omega), hbilg]
+          rw [two_pow_add_xor hwk, bil_add_left u hl hk64 (by omega) (by omega), hbilg]
         rw [hidx, rawv_xor, hbil]
         simp only [Nat.xor_assoc]
       have hmem : ∀ rr : List ℕ, (∀ x ∈ rm, x ∈ rr) → SpN rr genpk → ∀ w < 2 ^ m,
@@ -947,18 +863,18 @@ private theorem xor_cancel_r (a b : ℕ) : (a ^^^ b) ^^^ b = a := by
 
 private def InV (l : List ℕ) (x : ℕ) : Prop := ∃ w < 2 ^ l.length, evalV l w = x
 
-private theorem InV_zero (l : List ℕ) : InV l 0 := ⟨0, Nat.two_pow_pos _, evalV_zeroP l⟩
+private theorem InV_zero (l : List ℕ) : InV l 0 := ⟨0, Nat.two_pow_pos _, evalV_zero l⟩
 
 private theorem InV_xor {l : List ℕ} {x y : ℕ} (hx : InV l x) (hy : InV l y) : InV l (x ^^^ y) := by
   obtain ⟨w, hw, rfl⟩ := hx
   obtain ⟨w', hw', rfl⟩ := hy
-  exact ⟨w ^^^ w', Nat.xor_lt_two_pow hw hw', evalV_xorP l w w'⟩
+  exact ⟨w ^^^ w', Nat.xor_lt_two_pow hw hw', LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_xor l w w'⟩
 
 private theorem InV_nil {x : ℕ} : InV [] x ↔ x = 0 := by
   constructor
   · rintro ⟨w, hw, rfl⟩
     have : w = 0 := by simpa using hw
-    subst this; exact evalV_zeroP _
+    subst this; exact evalV_zero _
   · rintro rfl; exact InV_zero _
 
 private theorem InV_append {l : List ℕ} {a x : ℕ} (hk : l.length < 6) :
@@ -987,7 +903,7 @@ private theorem InV_append {l : List ℕ} {a x : ℕ} (hk : l.length < 6) :
 
 private theorem InV_mem {l : List ℕ} {j : ℕ} (hj : j < l.length) (h6 : l.length ≤ 6) :
     InV l (l.getD j 0) :=
-  ⟨2 ^ j, Nat.pow_lt_pow_right Nat.one_lt_two hj, evalV_two_powP (by omega)⟩
+  ⟨2 ^ j, Nat.pow_lt_pow_right Nat.one_lt_two hj, LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_two_pow (by omega)⟩
 
 private theorem SpN_nil {x : ℕ} : SpN [] x ↔ x = 0 := by
   constructor
@@ -1057,12 +973,6 @@ private theorem qK_eq : ∀ u : Bool, ∀ v < 64, qK (if u then 1 else 0) v = qO
 private theorem betaK_eq : ∀ u : Bool, ∀ v < 64, ∀ w < 64,
     betaK (if u then 1 else 0) v w = betaOf u v w := by
   decide +kernel
-
-private theorem fld6_eq (P j : ℕ) : fld6 P j = P / 64 ^ j % 64 := by
-  have h : fld6 P j = (P >>> (6 * j)) &&& 63 := rfl
-  have h63 : (63 : ℕ) = 2 ^ 6 - 1 := rfl
-  rw [h, h63, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, pow_mul]
-  rfl
 
 private theorem filterK_aux (f : ℕ → Bool) (n : ℕ) : ∀ acc : List ℕ,
     Nat.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)
@@ -1358,13 +1268,6 @@ private theorem rel_one (u : Bool) {k P : ℕ} {rows ib imgs : List ℕ} {rowsN 
             · exact Or.inl h
             · exact Or.inr (InV_xor h hw₀')
 
-private theorem forall₂_append {α β : Type} {R : α → β → Prop} {l₁ l₂ : List α} {m₁ m₂ : List β}
-    (h1 : List.Forall₂ R l₁ m₁) (h2 : List.Forall₂ R l₂ m₂) :
-    List.Forall₂ R (l₁ ++ l₂) (m₁ ++ m₂) := by
-  induction h1 with
-  | nil => exact h2
-  | cons hab _ ih => exact List.Forall₂.cons hab ih
-
 private theorem forall₂_flatMap {α β γ : Type} {R : β → γ → Prop} {f : α → List β}
     {g : α → List γ} {C : List α} (h : ∀ a ∈ C, List.Forall₂ R (f a) (g a)) :
     List.Forall₂ R (C.flatMap f) (C.flatMap g) := by
@@ -1372,7 +1275,7 @@ private theorem forall₂_flatMap {α β γ : Type} {R : β → γ → Prop} {f 
   | nil => exact List.Forall₂.nil
   | cons a t ih =>
     rw [List.flatMap_cons, List.flatMap_cons]
-    exact forall₂_append (h a List.mem_cons_self) (ih fun x hx => h x (List.mem_cons_of_mem _ hx))
+    exact fa_append (h a List.mem_cons_self) (ih fun x hx => h x (List.mem_cons_of_mem _ hx))
 
 private theorem forall₂_flatMap' {α α' β γ : Type} {S : α → α' → Prop} {R : β → γ → Prop}
     {f : α → List β} {g : α' → List γ} {L : List α} {LN : List α'}
@@ -1382,7 +1285,7 @@ private theorem forall₂_flatMap' {α α' β γ : Type} {S : α → α' → Pro
   | nil => exact List.Forall₂.nil
   | cons hxy _ ih =>
     rw [List.flatMap_cons, List.flatMap_cons]
-    exact forall₂_append (h _ _ hxy) ih
+    exact fa_append (h _ _ hxy) ih
 
 private theorem level_rel (u : Bool) {k : ℕ} (hk : k < 6) {st : ℕ × List ℕ × List ℕ}
     {stN : List ℕ × List (ℕ × ℕ)} (hR : Rel u k st stN) :
@@ -1399,7 +1302,7 @@ private theorem level_rel (u : Bool) {k : ℕ} (hk : k < 6) {st : ℕ × List �
   · rw [h1, h2]; exact List.Forall₂.nil
   · rw [h1, h2]; exact List.Forall₂.cons h3 List.Forall₂.nil
 
-private theorem appK_eqP {α : Type} (l₁ l₂ : List α) : appK l₁ l₂ = l₁ ++ l₂ := by
+public theorem appK_eqP {α : Type} (l₁ l₂ : List α) : appK l₁ l₂ = l₁ ++ l₂ := by
   induction l₁ with
   | nil => rfl
   | cons a t ih =>
@@ -1436,7 +1339,7 @@ private theorem oqStatesFrom_succ (u : Bool) (t m : ℕ) :
 private theorem addNew_one (u : Bool) (t : ℕ) :
     addNew u [t] 0 [] = if t = 0 then none else lmAdd [] (qOf u 1) (qOf u t) := by
   have h1 : evalV [t] (2 ^ 0 + 0) = t := by
-    have := evalV_two_powP (l := [t]) (j := 0) (by omega)
+    have := LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_two_pow (l := [t]) (j := 0) (by omega)
     rw [Nat.add_zero]; exact this
   have hr : List.range (2 ^ 0) = [0] := rfl
   unfold addNew
@@ -1475,7 +1378,7 @@ private theorem rel_init_one (u : Bool) {t : ℕ} (ht0 : t ≠ 0) (ht : t < 64) 
     · rw [rawv_zero]; exact SpN.zero
     · apply SpN.mem
       have h1 : evalV [t] 1 = t := by
-        have := evalV_two_powP (l := [t]) (j := 0) (by omega)
+        have := LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_two_pow (l := [t]) (j := 0) (by omega)
         exact this
       show rawv u [t] 1 ∈ [x * 512 + y]
       unfold rawv
@@ -1534,7 +1437,7 @@ private theorem rel_init (u : Bool) {t : ℕ} (ht : t < 64) :
           have : v = 0 ∨ v = 1 := by omega
           rcases this with rfl | rfl
           · rw [rawv_zero]; exact SpN.zero
-          · have h1 : evalV [t] 1 = t := evalV_two_powP (l := [t]) (j := 0) (by omega)
+          · have h1 : evalV [t] 1 = t := LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_two_pow (l := [t]) (j := 0) (by omega)
             have : rawv u [t] 1 = 0 := by
               unfold rawv
               rw [h1]

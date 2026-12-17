@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C124AsmEntry
 public import CFSG.Quasithin.H13.GoldschmidtC137KMod3
 public import CFSG.Quasithin.Background.C124AsmNormal
 public import CFSG.Quasithin.H13.GoldschmidtC137Inner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +75,7 @@ theorem pCoreOf_le_centralizer : pCoreOf 2 L ≤ centralizer (V : Set G) := by
   have hO2 : pCoreOf 2 (autOn L V) = ⊥ :=
     C124.pCoreOf_autI_L_eq_bot h.hVe h.hred h.hLX h.hn
   have hle := InternalSec.pCore_le_ker_autOnHom hLN hO2
-  rw [C124.pCoreOf_eq_map_pCore]
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore]
   rintro _ ⟨y, hy, rfl⟩
   exact (InternalSec.mem_ker_autOnHom hLN y).1 (hle hy)
 
@@ -89,7 +90,7 @@ theorem CLV : L ⊓ centralizer (V : Set G) = pCoreOf 2 L := by
     refine ⟨fun n hn g => ?_⟩
     rw [hD', Subgroup.mem_subgroupOf] at hn ⊢
     refine ⟨L.mul_mem (L.mul_mem g.2 hn.1) (L.inv_mem g.2), ?_⟩
-    exact C124.conj_mem_centralizer_of_le hLN g.2 hn.2
+    exact conj_mem_centralizer_of_le hLN g.2 hn.2
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
   have hN1 : (D'.map π).Normal := Subgroup.Normal.map hD'n π (QuotientGroup.mk'_surjective _)
   rcases hsimp.eq_bot_or_eq_top_of_normal (D'.map π) with h1 | h1
@@ -97,7 +98,7 @@ theorem CLV : L ⊓ centralizer (V : Set G) = pCoreOf 2 L := by
     have hd' : (⟨d, hd.1⟩ : ↥L) ∈ D' := Subgroup.mem_subgroupOf.2 hd
     have h2 : π ⟨d, hd.1⟩ ∈ D'.map π := ⟨_, hd', rfl⟩
     rw [h1, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-    rw [C124.pCoreOf_eq_map_pCore]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨_, h2, rfl⟩
   · exfalso
     apply h.hVL
@@ -108,7 +109,7 @@ theorem CLV : L ⊓ centralizer (V : Set G) = pCoreOf 2 L := by
         rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hdl
         exact hdl
       have h3 : ((d⁻¹ * ⟨l, hl⟩ : ↥L) : G) ∈ pCoreOf 2 L := by
-        rw [C124.pCoreOf_eq_map_pCore]
+        rw [C2A3Orbits.pCoreOf_eq_map_pCore]
         exact ⟨_, hdl', rfl⟩
       have h4 := h.pCoreOf_le_centralizer h3
       have h5 : (d : G) ∈ centralizer (V : Set G) := (Subgroup.mem_subgroupOf.1 hd).2
@@ -122,7 +123,7 @@ theorem CLV : L ⊓ centralizer (V : Set G) = pCoreOf 2 L := by
 theorem CXV : X ⊓ centralizer (V : Set G) = pCoreOf 2 X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   apply le_antisymm _ (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 X)
-    (C124.pCoreOf_le_centralizer h.hred))
+    (pCoreOf_le_centralizer_of_reduced h.hred))
   set K := X ⊓ centralizer (V : Set G) with hK
   have hKX : K ≤ X := inf_le_left
   have hXK : X ≤ normalizer (K : Set G) := by
@@ -132,12 +133,12 @@ theorem CXV : X ⊓ centralizer (V : Set G) = pCoreOf 2 X := by
     constructor
     · rintro ⟨hk1, hk2⟩
       exact ⟨X.mul_mem (X.mul_mem hx hk1) (X.inv_mem hx),
-        C124.conj_mem_centralizer_of_le h.hXN hx hk2⟩
+        conj_mem_centralizer_of_le h.hXN hx hk2⟩
     · rintro ⟨hk1, hk2⟩
       refine ⟨?_, ?_⟩
       · have := X.mul_mem (X.mul_mem (X.inv_mem hx) hk1) hx
         simpa [mul_assoc] using this
-      · have := C124.conj_mem_centralizer_of_le h.hXN (X.inv_mem hx) hk2
+      · have := conj_mem_centralizer_of_le h.hXN (X.inv_mem hx) hk2
         simpa [mul_assoc] using this
   have hK2 : IsPGroup 2 K := by
     intro k

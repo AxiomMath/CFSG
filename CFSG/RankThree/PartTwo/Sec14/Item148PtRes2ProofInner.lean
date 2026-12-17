@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofInndiag
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Census.Classical.Bridges
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -63,13 +65,6 @@ theorem solvable_or_simple {π : Bool} {p f : ℕ} (hK : PiField π p f K)
       change p ^ f % 3 = 1 at hq
       omega
 
-theorem eq_one_of_isPerfect {X C : Type*} [Group X] [Group.IsPerfect X] [CommGroup C]
-    (φ : X →* C) (x : X) : φ x = 1 := by
-  have hker : φ.ker = ⊤ := by
-    rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := X)]
-    exact Group.Abelianization.commutator_le_ker φ
-  exact (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top x)
-
 end Item148PtRes2
 
 open Item148PtRes2 Proof142Res
@@ -100,7 +95,7 @@ theorem kf148PGLInnerV : KF148PGLInnerV := by
   have hτinj : Function.Injective τ := by
     rw [injective_iff_map_eq_one]
     intro j hj
-    have h1 : (φ₀ j).1 = 1 := eq_one_of_isPerfect ((MonoidHom.fst _ _).comp φ₀) j
+    have h1 : (φ₀ j).1 = 1 := Sec19.SimsC198.U48Comp.perfect_hom_eq_one ((MonoidHom.fst _ _).comp φ₀) j
     have h2 : (φ₀ j).2 = 1 := Subtype.ext (by rw [← hτapp]; exact hj)
     have h12 : φ (Subgroup.inclusion hJX j) = 1 := Prod.ext h1 h2
     have h3 : Subgroup.inclusion hJX j = 1 := φ.injective (h12.trans (map_one φ).symm)

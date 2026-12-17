@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4R2Two
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckSTwo
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSABasic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -9,20 +14,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup CFSG.Fischer CFSG.EvenSmallLie.UnitarySix.YamadaD
 open scoped commutatorElement Pointwise
-
-theorem exists_mem_normalizer_not_mem_of_lt {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {H K : Subgroup G} (hK : IsPGroup p K) (hHK : H < K) :
-    ∃ x ∈ K, x ∈ normalizer (H : Set G) ∧ x ∉ H := by
-  have := hK.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := K)
-  have hlt : H.subgroupOf K < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun htop => hHK.ne (le_antisymm hHK.le fun x hx => ?_)
-    have : (⟨x, hx⟩ : K) ∈ H.subgroupOf K := htop ▸ mem_top _
-    exact this
-  obtain ⟨x, hxN, hxH⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
-  refine ⟨x, x.2, mem_normalizer_fintype fun y hy => ?_, hxH⟩
-  have := (mem_normalizer_iff.1 hxN ⟨y, hHK.le hy⟩).1 hy
-  exact this
 
 theorem mem_X₃sub_sup_X₄sub_of_mem_A₁sub {a : SU52} (ha : a ∈ A₁sub) (h10 : mat a 1 0 = 0) :
     a ∈ X₃sub ⊔ X₄sub := by
@@ -35,7 +26,7 @@ theorem mem_X₃sub_sup_X₄sub_of_mem_A₁sub {a : SU52} (ha : a ∈ A₁sub) (
   have ea : a = x₃SU a₃ * x₄SU a₄ b₄ hv' := ext_mat (by
     rw [e, x₂Mat_zero, Matrix.one_mul, mat_mul, mat_x₃SU, mat_x₄SU])
   rw [ea]
-  exact mul_mem (mem_sup_left (x₃SU_mem a₃)) (mem_sup_right (x₄SU_mem _ _ _))
+  exact mul_mem (Subgroup.mem_sup_left (x₃SU_mem a₃)) (Subgroup.mem_sup_right (x₄SU_mem _ _ _))
 
 theorem mem_Z₂sub_of_mat {a : SU52} (ha : a ∈ A₁sub) (h10 : mat a 1 0 = 0)
     (h20 : mat a 2 0 = 0) : a ∈ Z₂sub := by
@@ -49,8 +40,8 @@ theorem mem_Z₂sub_of_mat {a : SU52} (ha : a ∈ A₁sub) (h10 : mat a 1 0 = 0)
   have ea : a = x₃SU a₃ * x₄SU 0 b₄ hv' := ext_mat (by
     rw [e, x₂Mat_zero, Matrix.one_mul, mat_mul, mat_x₃SU, mat_x₄SU])
   rw [ea]
-  exact mul_mem (mem_sup_left (x₃SU_mem a₃))
-    (mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, mat_x₄SU _ _ _⟩))
+  exact mul_mem (Subgroup.mem_sup_left (x₃SU_mem a₃))
+    (Subgroup.mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, mat_x₄SU _ _ _⟩))
 
 theorem inv_mul_mem_Z₂sub {a a' : SU52} (ha : a ∈ A₁sub) (ha' : a' ∈ A₁sub)
     (h10 : mat a 1 0 = mat a' 1 0) (h20 : mat a 2 0 = mat a' 2 0) : a⁻¹ * a' ∈ Z₂sub := by
@@ -167,8 +158,8 @@ theorem NHS_le_normalizer_R₂
     (h : d.Hyp) :
     normalizer (d.S : Set G) ⊓ d.H ≤ normalizer (d.R₂ : Set G) := fun g hg => by
   obtain ⟨hgS, hgH⟩ := Subgroup.mem_inf.1 hg
-  refine mem_normalizer_sup ?_ (h.NHS_le_normalizer_V₂ hg)
-  refine mem_normalizer_sup hgS (mem_normalizer_fintype fun x hx => ?_)
+  refine conj_sup_mem ?_ (h.NHS_le_normalizer_V₂ hg)
+  refine conj_sup_mem hgS (mem_normalizer_fintype fun x hx => ?_)
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hx
   rw [(Commute.zpow_right (mem_centralizer_singleton_iff.1 hgH) n).eq, mul_inv_cancel_right]
   exact zpow_mem (mem_zpowers _) n
@@ -183,7 +174,7 @@ theorem R_comm_z (h : d.Hyp) {r : G} (hr : r ∈ d.R) : r * d.z = d.z * r := by
 theorem AW_le_D₃
     (h : d.Hyp) :
     d.AW ≤ d.D₃ := fun _ hx => Subgroup.mem_inf.2 ⟨(d.R₂).le_normalizer
-  ((sup_le (fun _ ha => mem_sup_left (mem_sup_left (d.A₁_le_S ha)))
+  ((sup_le (fun _ ha => Subgroup.mem_sup_left (Subgroup.mem_sup_left (d.A₁_le_S ha)))
     (h.W_le_V₂.trans le_sup_right) : d.AW ≤ d.R₂) hx), h.AW_le_D₁ hx⟩
 
 theorem A₁_le_normalizer_V₂
@@ -205,7 +196,7 @@ theorem crossed_set_mul_mem
   have hu₂N := (Subgroup.mem_inf.1 (mem_UA₁_iff.1 hu₂U).1).2
   obtain ⟨c, hc, hce⟩ : ∃ c ∈ d.W, u₂ * d.ι α * u₂⁻¹ = d.ι α * c :=
     ⟨_, (h.mem_W_of_mem_UA₁_of_mem_AW hu₂U
-      (mem_sup_left (⟨α, hα, rfl⟩ : d.ι α ∈ d.A₁))).1, by group⟩
+      (Subgroup.mem_sup_left (⟨α, hα, rfl⟩ : d.ι α ∈ d.A₁))).1, by group⟩
   obtain ⟨w₃, hw₃, hw₃e⟩ : ∃ w₃ ∈ d.W, u₂ * w₁ * u₂⁻¹ = w₃ :=
     ⟨_, (mem_normalizer_iff.1 hu₂N w₁).1 hw₁, rfl⟩
   have e1' : u₁ * d.t * u₁⁻¹ = d.ι α * w₁ * d.t := by
@@ -254,11 +245,11 @@ theorem card_D₁_sup_R
     (h : d.Hyp) :
     Nat.card (d.D₁ ⊔ d.R : Subgroup G) = 2 ^ 18 := by
   have hinf : d.D₁ ⊓ d.R = d.A₁ := by
-    refine le_antisymm (fun x hx => ?_) (le_inf h.A₁_le_D₁ fun a ha => mem_sup_left
+    refine le_antisymm (fun x hx => ?_) (le_inf h.A₁_le_D₁ fun a ha => Subgroup.mem_sup_left
       (d.A₁_le_S ha))
     rw [← h.D₁_inf_H]
     exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).1, h.R_le_H (Subgroup.mem_inf.1 hx).2⟩
-  have e := card_sup_mul_card_inf_of_le_normalizer d.D₁ d.R h.R_le_normalizer_D₁
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.D₁ d.R h.R_le_normalizer_D₁
   rw [hinf, h.card_D₁, h.card_R, d.card_A₁] at e
   norm_num at e ⊢
   omega
@@ -273,23 +264,23 @@ theorem exists_mem_D₃_not_mem
     have := congrArg (fun K : Subgroup G => Nat.card K) e
     simp only [h.card_R₂, h.card_D₁_sup_R] at this
     norm_num at this
-  obtain ⟨x, hxK, hxN, hxR⟩ := exists_mem_normalizer_not_mem_of_lt hP hlt
+  obtain ⟨x, hxK, hxN, hxR⟩ := AGLEmbeddingD2.Tits.MsideParabolicEscape.exists_mem_normalizer_of_lt hP hlt
   have hset := coe_mul_of_right_le_normalizer_left d.D₁ d.R h.R_le_normalizer_D₁
   have hmem : x ∈ (d.D₁ : Set G) * (d.R : Set G) := by
     rw [← hset]
     exact hxK
   obtain ⟨u, hu, r, hr, rfl⟩ := Set.mem_mul.1 hmem
-  have hrN : r ∈ normalizer (d.R₂ : Set G) := (d.R₂).le_normalizer (mem_sup_left hr)
+  have hrN : r ∈ normalizer (d.R₂ : Set G) := (d.R₂).le_normalizer (Subgroup.mem_sup_left hr)
   refine ⟨u, Subgroup.mem_inf.2 ⟨?_, hu⟩, fun huA => hxR ?_⟩
   · have := mul_mem hxN (inv_mem hrN)
     rwa [mul_inv_cancel_right] at this
-  · exact mul_mem ((sup_le (fun a ha => mem_sup_left (mem_sup_left (d.A₁_le_S ha)))
-      le_sup_right : d.A₁ ⊔ d.V₂ ≤ d.R₂) huA) (mem_sup_left hr)
+  · exact mul_mem ((sup_le (fun a ha => Subgroup.mem_sup_left (Subgroup.mem_sup_left (d.A₁_le_S ha)))
+      le_sup_right : d.A₁ ⊔ d.V₂ ≤ d.R₂) huA) (Subgroup.mem_sup_left hr)
 
 theorem V₂_le_D₃
     (h : d.Hyp) :
     d.V₂ ≤ d.D₃ := fun _ hv =>
-  Subgroup.mem_inf.2 ⟨(d.R₂).le_normalizer (mem_sup_right hv), h.V₂_le_D₁ hv⟩
+  Subgroup.mem_inf.2 ⟨(d.R₂).le_normalizer (Subgroup.mem_sup_right hv), h.V₂_le_D₁ hv⟩
 
 theorem crossed_mem_of_mem_D₃
     (h : d.Hyp) {u : G}
@@ -299,9 +290,9 @@ theorem crossed_mem_of_mem_D₃
   obtain ⟨a, ha, w, hw, e⟩ := h.exists_eq_mul_of_mem_AW (h.conj_t_mul_t_mem_AW (D₁_le_XW huD))
   have haX : a ∈ (d.X₄ ⊔ d.F) ⊔ d.V₂ := by
     rw [show a = (u * d.t * u⁻¹ * d.t) * w⁻¹ by rw [← e]; group]
-    exact mul_mem h1 (mem_sup_right (inv_mem (h.W_le_V₂ hw)))
+    exact mul_mem h1 (Subgroup.mem_sup_right (inv_mem (h.W_le_V₂ hw)))
   obtain ⟨k, hk, v, hv, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
-    (fun k hk v hv => (h.Y_comm_XFW (h.V₂_le_Y hv) (mem_sup_left hk)).symm) haX
+    (fun k hk v hv => (h.Y_comm_XFW (h.V₂_le_Y hv) (Subgroup.mem_sup_left hk)).symm) haX
   have hvH : v ∈ d.H := by
     have := mul_mem (inv_mem (h.L_le_H (d.pull_le_L _ (XF_le_S hk))))
       (h.L_le_H (d.pull_le_L _ ha))
@@ -309,7 +300,7 @@ theorem crossed_mem_of_mem_D₃
   have hvZ : v ∈ d.Z₂ := by
     rw [← h.V₂_inf_H]
     exact Subgroup.mem_inf.2 ⟨hv, hvH⟩
-  have hkv : k * v ∈ d.X₄ ⊔ d.F := mul_mem hk (mem_sup_right (Z₂_le_F hvZ))
+  have hkv : k * v ∈ d.X₄ ⊔ d.F := mul_mem hk (Subgroup.mem_sup_right (Z₂_le_F hvZ))
   obtain ⟨α, hα, hαe⟩ := ha
   have hαX : α ∈ X₄sub ⊔ Fsub := by
     have : d.ι α ∈ d.pull (X₄sub ⊔ Fsub) := by
@@ -318,7 +309,7 @@ theorem crossed_mem_of_mem_D₃
     exact d.ι_mem_pull_iff.1 this
   have hα34 := mem_X₃sub_sup_X₄sub_of_mem_A₁sub hα (mem_X₄sub_sup_Fsub_iff_mat.1 hαX).2.2
   rw [← e, ← hαe]
-  refine mul_mem (mem_sup_left ?_) (mem_sup_right hw)
+  refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right hw)
   have : d.ι α ∈ d.pull (X₃sub ⊔ X₄sub) := ⟨α, hα34, rfl⟩
   rw [d.pull_sup] at this
   exact this
@@ -342,7 +333,7 @@ theorem exists_D₃_conj_t
     have hθ := h.crossed_mem_of_mem_D₃ hu
     rw [e] at hθ
     have hι : d.ι α ∈ (d.X₃ ⊔ d.X₄) ⊔ d.W := by
-      have := mul_mem hθ (mem_sup_right (inv_mem hw))
+      have := mul_mem hθ (Subgroup.mem_sup_right (inv_mem hw))
       rwa [mul_inv_cancel_right] at this
     obtain ⟨k, hk, w', hw', e'⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
       (fun k hk w hw => h.X₃₄_comm_W hk hw) hι
@@ -353,7 +344,7 @@ theorem exists_D₃_conj_t
       exact mul_mem (inv_mem (X₃₄_le_L hk)) (d.ι_mem α)
     have : d.ι α ∈ d.pull (X₃sub ⊔ X₄sub) := by
       rw [d.pull_sup, ← e']
-      exact mul_mem hk (mem_sup_right (d.pull_mono ZX₄sub_le_X₄sub hw'Z))
+      exact mul_mem hk (Subgroup.mem_sup_right (d.pull_mono ZX₄sub_le_X₄sub hw'Z))
     exact d.ι_mem_pull_iff.1 this
   have he : ∀ α ∈ T, e₂SU * α * e₂SU⁻¹ ∈ T := fun α ⟨hα, u, hu, w, hw, e⟩ => by
     have heX := h.NHS_le_XW h.e₂_mem_NHS
@@ -371,7 +362,7 @@ theorem exists_D₃_conj_t
     refine ⟨α, hαT, fun h20 => hu' (h.mem_A₁V₂_of_crossed_mem (hD hu) ?_)⟩
     have hαZ := mem_Z₂sub_of_mat hα (mat_one_zero_of_mem_X₃sub_sup_X₄sub (h34 α hαT)) h20
     rw [← e]
-    exact mul_mem (mem_sup_left ⟨α, hαZ, rfl⟩) (mem_sup_right hw)
+    exact mul_mem (Subgroup.mem_sup_left ⟨α, hαZ, rfl⟩) (Subgroup.mem_sup_right hw)
   have hall : ∀ b : F4, ∃ α ∈ T, mat α 2 0 = b := by
     have hadd : ∀ α ∈ T, ∀ β ∈ T, mat (α * β) 2 0 = mat α 2 0 + mat β 2 0 :=
       fun α hα β hβ => congrFun (cvec_mul hα.1 hβ.1) 1
@@ -379,7 +370,7 @@ theorem exists_D₃_conj_t
     have e1 := mat_conj_e₂_two_zero α₀
     intro b
     have hb : b = b * (mat α₀ 2 0)⁻¹ * mat α₀ 2 0 := (inv_mul_cancel_right₀ hα₀ b).symm
-    rcases F4_cases (b * (mat α₀ 2 0)⁻¹) with hc | hc | hc | hc
+    rcases LargeExtraspecial.SMod20.Aut.F4_cases (b * (mat α₀ 2 0)⁻¹) with hc | hc | hc | hc
     · refine ⟨1, h1, ?_⟩
       rw [hb, hc, zero_mul, mat_one, Matrix.one_apply_ne (by decide)]
     · exact ⟨α₀, hα₀T, by rw [hb, hc, one_mul]⟩
@@ -431,7 +422,7 @@ theorem card_D₃
     ext u
     rw [MulAction.mem_stabilizer_iff, mem_subgroupOf, ← h.crossed_mem_W_iff_of_mem_D₁ (hD u.2),
       Subtype.ext_iff, hsmul]
-    rw [conj_image_smul_coset (Subgroup.mem_inf.1 (D₁_le_XW (hD u.2))).2, leftCoset_eq_iff,
+    rw [conj_image_smul (Subgroup.mem_inf.1 (D₁_le_XW (hD u.2))).2, leftCoset_eq_iff,
       show ((u : G) * d.t * (u : G)⁻¹)⁻¹ * d.t = (u : G) * d.t * (u : G)⁻¹ * d.t by
         rw [mul_inv_rev, mul_inv_rev, inv_inv, h.t_inv]
         group]
@@ -459,7 +450,7 @@ theorem card_D₃
       rw [hsmul]
       change (d.ι (nfA₁ ![0, mat β 2 0, mat β 3 0]) * d.t) • (d.W : Set G) =
         (fun g => (u : G) * g * (u : G)⁻¹) '' (d.t • (d.W : Set G))
-      rw [conj_image_smul_coset (Subgroup.mem_inf.1 (D₁_le_XW (hD u.2))).2,
+      rw [conj_image_smul (Subgroup.mem_inf.1 (D₁_le_XW (hD u.2))).2,
         show (u : G) * d.t * (u : G)⁻¹ = d.ι β * w * d.t by
           rw [e, mul_assoc _ d.t d.t, h.t_mul_t, mul_one],
         h.smul_coset_mul_t hw]
@@ -482,7 +473,7 @@ theorem card_D₃
       rw [hsmul]
       change (fun g => u * g * u⁻¹) '' (d.t • (d.W : Set G)) =
         (d.ι (nfA₁ ![0, c 0, c 1]) * d.t) • (d.W : Set G)
-      rw [conj_image_smul_coset (Subgroup.mem_inf.1 (D₁_le_XW (hD hu))).2,
+      rw [conj_image_smul (Subgroup.mem_inf.1 (D₁_le_XW (hD hu))).2,
         show u * d.t * u⁻¹ = d.ι (nfA₁ ![0, c 0, c 1]) * w * d.t by
           rw [← e, mul_assoc _ d.t d.t, h.t_mul_t, mul_one],
         h.smul_coset_mul_t hw]
@@ -522,7 +513,7 @@ theorem card_A₁V₂
     rw [← h.V₂_inf_H]
     exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).1,
       h.L_le_H (d.pull_le_L _ (Subgroup.mem_inf.1 hx).2)⟩
-  have e := card_sup_mul_card_inf_of_le_normalizer d.V₂ d.A₁ h.A₁_le_normalizer_V₂
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.V₂ d.A₁ h.A₁_le_normalizer_V₂
   rw [hinf, sup_comm, h.card_V₂, d.card_A₁, card_Z₂] at e
   norm_num at e ⊢
   omega
@@ -536,7 +527,7 @@ theorem sec4_13_4
       Nat.card d.D₃ = 2 ^ 12 ∧ Nat.card (d.A₁ ⊔ d.V₂ : Subgroup G) = 2 ^ 10 := by
   refine ⟨fun _ hu => h.crossed_mem_of_mem_D₃ hu, fun _ ha => h.exists_D₃_conj_t ha,
     fun x hx => ⟨h.crossed_mem_of_mem_D₃, fun hθ => h.mem_D₃_of_crossed_mem hx hθ⟩,
-    fun x hx => ⟨fun hA => mem_sup_left (h.crossed_mem_Z₂_of_mem_A₁V₂ hA),
+    fun x hx => ⟨fun hA => Subgroup.mem_sup_left (h.crossed_mem_Z₂_of_mem_A₁V₂ hA),
       h.mem_A₁V₂_of_crossed_mem hx⟩, h.card_D₃, h.card_A₁V₂⟩
 
 end Data.Hyp

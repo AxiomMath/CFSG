@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKU1
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKCoreA
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -91,7 +92,7 @@ theorem le_of_normal_of_noncentral {K N : Subgroup G} (hK : ⁅K, K⁆ = K) (hNK
     rw [hαβ, ← map_mul, ← map_mul, hc a]
   have : ((N.subgroupOf K).map β).Normal := hNn.map β hβs
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3) le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3) le_rfl
   have hcov := coreN_cover_of_noncentral ((N.subgroupOf K).map β) hmem hncβ
   have htop : (N.subgroupOf K).map β = ⊤ := coreN_eq_top_of_perfect hcov
   have hKWN : K ≤ pCoreOf 2 K ⊔ N := by
@@ -103,14 +104,14 @@ theorem le_of_normal_of_noncentral {K N : Subgroup G} (hK : ⁅K, K⁆ = K) (hNK
     have hu : (⟨k, hk⟩ : ↥K) * n'⁻¹ ∈ CFSG.pCore 2 ↥K := by
       rw [← hβk, MonoidHom.mem_ker, map_mul, map_inv, hnk, mul_inv_cancel]
     have hu' : (((⟨k, hk⟩ : ↥K) * n'⁻¹ : ↥K) : G) ∈ pCoreOf 2 K :=
-      (mem_pCoreOf_iff' ((⟨k, hk⟩ : ↥K) * n'⁻¹)).mpr hu
+      (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ((⟨k, hk⟩ : ↥K) * n'⁻¹)).mpr hu
     have hn'N : (n' : G) ∈ N := Subgroup.mem_subgroupOf.mp hn'
     have hkk : k = (((⟨k, hk⟩ : ↥K) * n'⁻¹ : ↥K) : G) * (n' : G) := by
       simp
     rw [hkk]
     exact Subgroup.mul_mem_sup hu' hn'N
   exact le_of_perfect_of_le_sup_coreA hK ((pCoreOf_le 2 K).trans hN)
-    (isSolvable_pCoreOf_two K) hKWN
+    (Vol2.Ch11.SecS.isSolvable_pCoreOf_two K) hKWN
 
 variable {T M L Mm I H K : Subgroup G} {n : ℕ}
 
@@ -164,9 +165,9 @@ theorem K_le_K₁ (s : Setting28 T M L Mm I H K n) {H₁ K₁ : Subgroup G} (hKH
       rw [hZbot, Subgroup.mem_bot] at hmem
       have hker : (⟨l, hlK⟩ : ↥K) ∈ α.ker := MonoidHom.mem_ker.mpr hmem
       rw [hαker] at hker
-      exact (mem_pCoreOf_iff' (⟨l, hlK⟩ : ↥K)).mpr hker
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (⟨l, hlK⟩ : ↥K)).mpr hker
     apply hLHne
-    exact eq_bot_of_perfect_of_isPGroup_two hLHperf ((pCoreOf_isPGroup 2 K).to_le hLHle)
+    exact eq_bot_of_perfect_two hLHperf ((pCoreOf_isPGroup 2 K).to_le hLHle)
   have hN' : K ≤ Subgroup.normalizer ((K ⊓ K₁ : Subgroup G) : Set G) := fun k hk =>
     Subgroup.inf_normalizer_le_normalizer_inf
       (Subgroup.mem_inf.mpr ⟨Subgroup.le_normalizer hk, hH₁K₁ (hKH₁ hk)⟩)

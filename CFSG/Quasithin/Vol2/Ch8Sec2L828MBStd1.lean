@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HParabL34
 public import CFSG.Quasithin.Background.HMathieuO2Data
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -35,16 +36,10 @@ theorem mbQ_mod_U0_mb : ∀ t < 16, ∀ l ∈ mbL8_mb,
 theorem mbU0_sub_mb : ∀ m ∈ combos [1, 2, 8, 16], m ∈ combos mbL8_mb := by
   decide +kernel
 
-theorem xorLin_actM_id_mb (cs : List ℕ) : XorLin (fun m => actM cs m ^^^ m) := by
-  intro a b
-  show actM cs (a ^^^ b) ^^^ (a ^^^ b) = (actM cs a ^^^ a) ^^^ (actM cs b ^^^ b)
-  rw [actM_xor cs a b]
-  ac_rfl
-
 theorem actM_id_mem_mb (c : List ℕ) (h : ∀ j < 9, (actM c (2 ^ j) ^^^ 2 ^ j) ∈ combos mbL8_mb)
     {m : ℕ} (hm : m < 512) : actM c m ^^^ m ∈ combos mbL8_mb := by
   have hm' : m < 2 ^ 9 := by norm_num; exact hm
-  exact mem_combos_of_xorLin (f := fun m => actM c m ^^^ m) (xorLin_actM_id_mb c)
+  exact mem_combos_of_xorLin (f := fun m => actM c m ^^^ m) (Mat.xorLin_actM_id c)
     (fun j hj => h j hj) m hm'
 
 theorem actM_mem_combos_mb (c : List ℕ) (h : ∀ l ∈ mbL8_mb, actM c l ∈ combos mbL8_mb)
@@ -55,17 +50,6 @@ theorem actM_mem_combos_mb (c : List ℕ) (h : ∀ l ∈ mbL8_mb, actM c l ∈ c
   · intro a b ha hb
     rw [actM_xor c a b]
     exact xor_mem_combos _ ha hb
-
-theorem toW_inv_mb (a : ℕ) : (toW 9 a)⁻¹ = toW 9 a := by
-  apply inv_eq_of_mul_eq_one_right
-  have h := toW_xor 9 a a
-  rw [Nat.xor_self, toW_zero] at h
-  exact h.symm
-
-theorem comm_mul_mb {V : Type} [CommGroup V] (x : MulAut V) (a b : V) :
-    x (a * b) * (a * b)⁻¹ = (x a * a⁻¹) * (x b * b⁻¹) := by
-  rw [map_mul, mul_inv]
-  ac_rfl
 
 theorem comm_one_mb {V : Type} [CommGroup V] (x : MulAut V) : x 1 * (1 : V)⁻¹ = 1 := by
   simp
@@ -92,17 +76,17 @@ theorem rho9_y2i_toW_mb {m : ℕ} (hm : m < 512) :
 
 theorem comm_vG_toW_mb {t : ℕ} (ht : t < 16) {m : ℕ} (hm : m < 512) :
     rho9 (vG t) (toW 9 m) * (toW 9 m)⁻¹ = toW 9 (actM (colsS1.getD (4 * t) []) m ^^^ m) := by
-  rw [rho9_vG_toW_mb ht hm, toW_inv_mb]
+  rw [rho9_vG_toW_mb ht hm, H.L34Z.toW_inv]
   exact (toW_xor 9 _ _).symm
 
 theorem comm_x2_toW_mb {m : ℕ} (hm : m < 512) :
     rho9 x2G (toW 9 m) * (toW 9 m)⁻¹ = toW 9 (actM colsX2 m ^^^ m) := by
-  rw [rho9_x2_toW_mb hm, toW_inv_mb]
+  rw [rho9_x2_toW_mb hm, H.L34Z.toW_inv]
   exact (toW_xor 9 _ _).symm
 
 theorem comm_y2_toW_mb {m : ℕ} (hm : m < 512) :
     rho9 y2G (toW 9 m) * (toW 9 m)⁻¹ = toW 9 (actM colsY2 m ^^^ m) := by
-  rw [rho9_y2_toW_mb hm, toW_inv_mb]
+  rw [rho9_y2_toW_mb hm, H.L34Z.toW_inv]
   exact (toW_xor 9 _ _).symm
 
 theorem mask_lt_512_mb {m : ℕ} (hm : m ∈ combos mbL8_mb) : m < 512 := by
@@ -277,7 +261,7 @@ theorem mbMB3_std_mb : ∀ x ∈ QW9, ∀ b ∈ BStd_mb, x b * b⁻¹ ∈ U0 := 
       have e : x (toW 9 (a ^^^ b)) * (toW 9 (a ^^^ b))⁻¹ =
           (x (toW 9 a) * (toW 9 a)⁻¹) * (x (toW 9 b) * (toW 9 b)⁻¹) := by
         rw [toW_xor]
-        exact comm_mul_mb x _ _
+        exact comm_mul x _ _
       rw [e]
       exact h
     · intro l hl x hx

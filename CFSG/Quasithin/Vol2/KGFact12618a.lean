@@ -45,7 +45,7 @@ theorem inf_centralizer_eq_bot {Y K T : Subgroup Γ}
     obtain ⟨a, ha, t, ht, hat⟩ := hy'
     obtain ⟨j, hj⟩ := hT.2.1 ⟨t, ht⟩
     have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-    obtain ⟨a', ha', hp⟩ := A4.exists_pow_mul_eq ha (hTK ht) (2 ^ j)
+    obtain ⟨a', ha', hp⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha (hTK ht) (2 ^ j)
     refine ⟨j, ?_⟩
     rw [← hat, hp, hj', mul_one]
     exact ha'
@@ -57,31 +57,10 @@ theorem inf_centralizer_eq_bot {Y K T : Subgroup Γ}
     simpa using hCK _ hcC hk
   have hYC : Y ≤ Subgroup.normalizer (C : Set Γ) := fun y hy =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hy,
-      B2F.le_normalizer_centralizer hYK hy⟩
+      B6.le_normalizer_centralizer hYK hy⟩
   have hle := le_pCoreOf_of_le_normalizer inf_le_left hYC hC2
   rw [hO2] at hle
   exact le_bot_iff.1 hle
-
-theorem exists_perm_of_ker_eq' {X : Type*} [Group X] {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6)
-    {α β : X →* alternatingGroup (Fin n)} (hα : Function.Surjective α)
-    (hβ : Function.Surjective β) (hker : α.ker = β.ker) :
-    ∃ π : Perm (Fin n), ∀ x, (α x : Perm (Fin n)) = π * (β x : Perm (Fin n)) * π⁻¹ := by
-  let eα := QuotientGroup.quotientKerEquivOfSurjective α hα
-  let eβ := QuotientGroup.quotientKerEquivOfSurjective β hβ
-  let ψ : alternatingGroup (Fin n) ≃* alternatingGroup (Fin n) :=
-    eβ.symm.trans ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans eα)
-  have hψ : ∀ x, ψ (β x) = α x := by
-    intro x
-    have h1 : eβ.symm (β x) = QuotientGroup.mk x := by
-      rw [MulEquiv.symm_apply_eq]
-      rfl
-    show eα ((QuotientGroup.quotientMulEquivOfEq hker.symm) (eβ.symm (β x))) = α x
-    rw [h1]
-    rfl
-  obtain ⟨π, hπ⟩ := (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n hn
-    hn6).2 ψ
-  refine ⟨π, fun x => ?_⟩
-  rw [← hψ x, ← hπ, MulAut.conjNormal_apply]
 
 omit [Finite Γ] in
 theorem exists_perm_conj {K : Subgroup Γ} {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6)
@@ -106,7 +85,7 @@ theorem exists_perm_conj {K : Subgroup Γ} {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠
     have h := congrArg Subtype.val hab
     simp only [c, MonoidHom.coe_mk, OneHom.coe_mk] at h
     exact Subtype.ext (by simpa using h)
-  obtain ⟨π, hπ⟩ := exists_perm_of_ker_eq' hn hn6
+  obtain ⟨π, hπ⟩ := SmithC27.exists_perm_of_ker_eq hn hn6
     (α := e.toMonoidHom.comp c) (β := e.toMonoidHom)
     (e.surjective.comp hcs) e.surjective (by
       rw [MonoidHom.ker_comp_of_injective _ _ e.injective, (MonoidHom.ker_eq_bot_iff _).2 hci,

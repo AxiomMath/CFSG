@@ -24,7 +24,7 @@ theorem eq_bot_of_invariant (J : Subgroup (GL (Fin 3) K))
     have h2 : Module.finrank K W ≠ 0 := fun h => hW0 (Submodule.finrank_eq_zero.mp h)
     omega
   have hinv : ∀ g ∈ J, ∀ v ∈ W, Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) K) v ∈ W :=
-    fun g hg v hv => by rw [Matrix.toLin'_apply]; exact hW g hg v hv
+    fun g hg v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hW g hg v hv
   let baseW : J →* Module.End K W :=
     { toFun := fun g => (Matrix.toLin' ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).restrict
         (hinv g g.2)
@@ -57,7 +57,7 @@ theorem eq_bot_of_invariant (J : Subgroup (GL (Fin 3) K))
     simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, one_apply_eq_self] at h2
     change W.mkQ (Matrix.toLin' ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) v) = W.mkQ v at h2
     rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
-      Matrix.toLin'_apply] at h2
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h2
     exact h2
   have hcomm : ∀ a b : J, a * b = b * a := by
     intro a b
@@ -66,14 +66,14 @@ theorem eq_bot_of_invariant (J : Subgroup (GL (Fin 3) K))
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    simp only [Matrix.toLin'_apply, Subgroup.coe_mul, Units.val_mul, ← Matrix.mulVec_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Subgroup.coe_mul, Units.val_mul, ← Matrix.mulVec_mulVec]
     have h1 := hfixW a a.2 _ (hfixQ b b.2 v)
     have h2 := hfixW b b.2 _ (hfixQ a a.2 v)
     rw [Matrix.mulVec_sub, sub_eq_iff_eq_add] at h1 h2
     rw [h1, h2]
     abel
   have hsolv : Group.IsSolvable J := Group.isSolvable_of_comm hcomm
-  exact Sec6.BThreeCensus.eq_bot_of_isPerfect_of_isSolvable hJp hsolv
+  exact Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hJp hsolv
 
 theorem exists_invariant_of_isPGroup {p : ℕ} [hp : Fact p.Prime] [CharP K p]
     {J P : Subgroup (GL (Fin 3) K)} (hP : IsPGroup p P) (hP1 : P ≠ ⊥)
@@ -90,11 +90,11 @@ theorem exists_invariant_of_isPGroup {p : ℕ} [hp : Fact p.Prime] [CharP K p]
     constructor
     · intro h g hg
       have := h ⟨g, hg⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply,
         sub_eq_zero] at this
       exact this
     · intro h g
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply,
         sub_eq_zero]
       exact h g g.2
   refine ⟨W, ?_, ?_, ?_⟩
@@ -154,11 +154,11 @@ theorem exists_invariant_of_isPGroup {p : ℕ} [hp : Fact p.Prime] [CharP K p]
     have hg1' : g ≠ 1 := fun h => hg1 (Subtype.ext h)
     apply hg1'
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro v
     have hv : v ∈ W := htop ▸ Submodule.mem_top
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_one, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_one, Matrix.one_mulVec]
     exact (hmem v).mp hv g hgP
 
 theorem eq_bot_of_commute_of_not_scalar (J : Subgroup (GL (Fin 3) K))
@@ -170,7 +170,7 @@ theorem eq_bot_of_commute_of_not_scalar (J : Subgroup (GL (Fin 3) K))
   have hgT : ∀ g ∈ J, ∀ v, (g : Matrix (Fin 3) (Fin 3) K) *ᵥ T v =
       T ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ v) := by
     intro g hg v
-    rw [hT, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
+    rw [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
       Matrix.mulVec_mulVec, hcomm g hg]
   set μ := minpoly K T with hμ
   by_cases hroot : ∃ α, μ.IsRoot α
@@ -189,7 +189,7 @@ theorem eq_bot_of_commute_of_not_scalar (J : Subgroup (GL (Fin 3) K))
       intro v
       have hv : v ∈ T.eigenspace α := htop ▸ Submodule.mem_top
       rw [Module.End.mem_eigenspace_iff] at hv
-      rw [← hT, hv, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+      rw [← hT, hv, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
   · push Not at hroot
     have hint : IsIntegral K T := LinearMap.isIntegral T
     have hdeg3 : μ.natDegree ≤ 3 := by
@@ -265,7 +265,7 @@ theorem eq_bot_of_commute_of_not_scalar (J : Subgroup (GL (Fin 3) K))
       apply Matrix.toLin'.injective
       apply LinearMap.ext
       intro v
-      simp only [Matrix.toLin'_apply, Subgroup.coe_mul, Units.val_mul, ← Matrix.mulVec_mulVec]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Subgroup.coe_mul, Units.val_mul, ← Matrix.mulVec_mulVec]
       have ha : ∀ w, ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ w = ca • w := fun w => by
         have := congrArg (fun f : (Fin 3 → K) →ₗ[AdjoinRoot μ] (Fin 3 → K) => f w) hca
         rw [LinearMap.smul_apply, LinearMap.id_apply] at this
@@ -276,6 +276,6 @@ theorem eq_bot_of_commute_of_not_scalar (J : Subgroup (GL (Fin 3) K))
         exact this
       rw [ha, hb, hb, ha, smul_smul, smul_smul, mul_comm]
     have hsolv : Group.IsSolvable J := Group.isSolvable_of_comm hcommJ
-    exact Sec6.BThreeCensus.eq_bot_of_isPerfect_of_isSolvable hJp hsolv
+    exact Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hJp hsolv
 
 end CFSG.RankThree.PartTwo.Sec16.SuzukiSectionProof

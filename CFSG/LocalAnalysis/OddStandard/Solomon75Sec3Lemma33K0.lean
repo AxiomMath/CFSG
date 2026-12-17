@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33Desc
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -74,7 +76,7 @@ theorem IsIntrinsicIn.mem_zStar_K0 {H L : Subgroup X} {u : X} {n : ℕ} (h : IsI
   have h9 : IsPCompIn 2 (K0 X n H) L := h.isPCompIn_K0 hn
   have hOL : pPrimeCoreOf 2 L ≤ pPrimeCoreOf 2 (K0 X n H) :=
     pPrimeCoreOf_le_oddCoreOf h9.1 (isPComponent_two_iff.1 h9.2).1
-  refine ⟨huK, Subgroup.le_normalizer huK, mem_normalizer_pPrimeCoreOf_of_mem huK, ?_⟩
+  refine ⟨huK, Subgroup.le_normalizer huK, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem huK, ?_⟩
   let O : Subgroup X := pPrimeCoreOf 2 (K0 X n H)
   let U : Subgroup X :=
     { carrier := {k | k ∈ normalizer (O : Set X) ∧ ⁅k, u⁆ ∈ O}
@@ -102,7 +104,7 @@ theorem IsIntrinsicIn.mem_zStar_K0 {H L : Subgroup X} {u : X} {n : ℕ} (h : IsI
     have hLK' : L' ≤ K0 X n H := le_sSup ⟨⟨u', hu'⟩, hn'⟩
     intro a ha
     have haK : a ∈ K0 X n H := hLK' ha
-    refine ⟨mem_normalizer_pPrimeCoreOf_of_mem haK, ?_⟩
+    refine ⟨Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem haK, ?_⟩
     by_cases hLL : L' = L
     · rw [hLL] at ha
       exact hOL (h.comm_mem a ha)
@@ -185,7 +187,7 @@ theorem mem_sup_center_of_commute_forall {Q : Type*} [Group Q] (S : Finset (Subg
       mul_comm_sup_of_forall_mul_comm A S' hAA
     have hsup : (insert A S').sup id = A ⊔ S'.sup id := Finset.sup_insert
     rw [hsup] at hw hc
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_mul_comm hAB hw
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hAB hw
     obtain ⟨hA1, hB1⟩ := commute_factors_of_commute_prod hAB ha hb hc
     rw [Finset.sup_insert]
     refine Subgroup.mul_mem_sup ?_ ?_
@@ -212,7 +214,7 @@ theorem aux_zStar_le_sup_of_sup_eq_top_inf_le {Y : Type} [Group Y] [Finite Y] (A
 
 theorem aux_zStar_le_sup_of_sup_eq_top_mem {Y : Type} [Group Y] [Finite Y] {A : Subgroup Y}
     {a : Y} (ha : a ∈ A) (h : ∀ a' ∈ A, ⁅a', a⁆ ∈ pPrimeCore 2 Y) : a ∈ zStar A := by
-  refine ⟨ha, Subgroup.le_normalizer ha, mem_normalizer_pPrimeCoreOf_of_mem ha, fun k hk => ?_⟩
+  refine ⟨ha, Subgroup.le_normalizer ha, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem ha, fun k hk => ?_⟩
   apply aux_zStar_le_sup_of_sup_eq_top_inf_le A
   refine ⟨?_, h k hk⟩
   rw [commutatorElement_def]
@@ -298,7 +300,7 @@ theorem aux_zStar_K0_le_sup_zStar_map {K L : Subgroup X} (hLK : L ≤ K) :
     (zStar (L.subgroupOf K)).map K.subtype ≤ zStar L := by
   rintro _ ⟨x, ⟨hxA, -, -, hxc⟩, rfl⟩
   have hxL : (x : X) ∈ L := hxA
-  refine ⟨hxL, Subgroup.le_normalizer hxL, mem_normalizer_pPrimeCoreOf_of_mem hxL,
+  refine ⟨hxL, Subgroup.le_normalizer hxL, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hxL,
     fun l hl => ?_⟩
   have h := hxc ⟨l, hLK hl⟩ hl
   have h2 := Subgroup.mem_map_of_mem K.subtype h

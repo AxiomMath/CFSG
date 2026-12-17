@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FX
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FZ
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5A7N
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FY
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_of_case1_alt_seven_ch615 (c : Cx615C G T M L V H n)
   obtain ⟨e⟩ := h7
   set F := quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H))) with hFdef
   have hq := h1.1
-  have h2520 : Nat.card ↥F = 2520 := by rw [Nat.card_congr e.toEquiv, Even7.card_alt]
+  have h2520 : Nat.card ↥F = 2520 := by rw [Nat.card_congr e.toEquiv, card_alt7]
   rcases Vol2.Ch10.SecB.C11AmS.K8.part1_shape h1.2.1.1 (Or.inl h2520) with hnat | h4
   swap
   · rw [hfix, bot_inf_eq] at h4
@@ -41,7 +42,7 @@ theorem exists_of_case1_alt_seven_ch615 (c : Cx615C G T M L V H n)
     have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup
   have hdl := dLemmaFacts_of_smallAlt_ch615 hs
-    (CFSG.Quasithin.InternalSec.exists_noncomm_of_isQuasisimple hq) (Or.inl ⟨7, by norm_num, ⟨e⟩⟩)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq) (Or.inl ⟨7, by norm_num, ⟨e⟩⟩)
   have hZ := center_of_isSimpleGroup_ch615 hs hdl.1
   have hFX : F ≤ autI hU (borelL T L ⊔ H) := (quasithinGenFitting_le _).trans (B6.ffJ_le _)
   have hXF := le_normalizer_genFitting_ch615 hU
@@ -107,7 +108,7 @@ theorem exists_of_case1_alt_seven_ch615 (c : Cx615C G T M L V H n)
     obtain ⟨w, hw1, hwT, -, G₁, hG₁F, hs₁, hns₁, hdG₁, hG₁w⟩ :=
       A7N.good_ch615 ι β hβ hSF hSD hDS hTN hTS hdPD.2 (hPD5 d hdPD)
     have hwX : w ∈ commV (autI hU (borelL T L ⊔ H)) :=
-      B19.commV_mono hFX (htop ▸ Subgroup.mem_top w)
+      Mat.commV_mono_mat hFX (htop ▸ Subgroup.mem_top w)
     exact c.exists_of_fix_ch615 hU hD hw1 hwT hwX hdD hd1 (hG₁F.trans hFX) hs₁ hns₁ hdG₁ hG₁w
   ·
     exfalso

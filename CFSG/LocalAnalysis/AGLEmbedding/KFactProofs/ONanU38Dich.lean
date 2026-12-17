@@ -24,17 +24,6 @@ theorem mem_centralizer_of_actOn_eq_one {X : Type*} [Group X] (K : Subgroup X) [
   calc k * x = x * k * x⁻¹ * x := by rw [← h2]
     _ = x * k := by group
 
-theorem isElemAbelian_range {A H : Type*} [Group A] [Group H] (hcomm : ∀ a b : A, a * b = b * a)
-    (hexp : ∀ a : A, a ^ 3 = 1) (f : A →* H) : CFSG.Open.IsElemAbelian 3 f.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx⟩ := MonoidHom.mem_range.1 a.2
-    obtain ⟨z, hz⟩ := MonoidHom.mem_range.1 b.2
-    apply Subtype.ext
-    change (a : H) * b = b * a
-    rw [← hx, ← hz, ← map_mul, ← map_mul, hcomm]
-  · obtain ⟨x, rfl⟩ := MonoidHom.mem_range.1 hy
-    rw [← map_pow, hexp, map_one]
-
 theorem false_of_inner_psu {X : Type} [Group X] [Finite X] (K : Subgroup X) [K.Normal]
     (e : K ≃* unitaryPSU hU 3) (hC : ∀ c ∈ Subgroup.centralizer (K : Set X), c = 1)
     (E : Subgroup X) (hE : CFSG.Open.IsElemAbelian 3 E) (hcard : 27 ≤ Nat.card E)
@@ -48,7 +37,7 @@ theorem false_of_inner_psu {X : Type} [Group X] [Finite X] (K : Subgroup X) [K.N
     rintro _ ⟨x, rfl⟩
     exact hin x x.2
   have hB : CFSG.Open.IsElemAbelian 3 ψ.range :=
-    isElemAbelian_range (fun a b => hE.1.is_comm.comm a b) (fun a => Subtype.ext (hE.2 a a.2)) ψ
+    StandardType.isElemAbelian_range_of_comm (fun a b => hE.1.is_comm.comm a b) (fun a => Subtype.ext (hE.2 a a.2)) ψ
   have h1 := card_le_nine_psu ψ.range hBr hB
   have h2 : Nat.card ψ.range = Nat.card E :=
     (Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv).symm
@@ -100,7 +89,7 @@ theorem false_of_inner_su {X : Type} [Group X] [Finite X] (K : Subgroup X) [K.No
     have hιinj : Function.Injective ι :=
       e.injective.comp (Subgroup.inclusion_injective hEK)
     have hT : CFSG.Open.IsElemAbelian 3 ι.range :=
-      isElemAbelian_range (fun a b => hE.1.is_comm.comm a b) (fun a => Subtype.ext (hE.2 a a.2)) ι
+      StandardType.isElemAbelian_range_of_comm (fun a b => hE.1.is_comm.comm a b) (fun a => Subtype.ext (hE.2 a a.2)) ι
     have h1 := card_le_nine_elem_su ι.range hT
     have h2 : Nat.card ι.range = Nat.card E :=
       (Nat.card_congr (MonoidHom.ofInjective hιinj).toEquiv).symm

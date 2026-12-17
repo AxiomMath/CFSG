@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClPSUCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,13 +16,6 @@ open Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {p f n : ℕ} {K : Type} [Field K]
-
-theorem u42_mem_fixedSubgroup' {G : Type} [Group G] {σ : MulAut G} {x : G} :
-    x ∈ fixedSubgroup σ ↔ σ x = x := Iff.rfl
-
-theorem u42_card_eq_ker_mul_range {G H : Type} [Group G] [Group H] [Finite G] (φ : G →* H) :
-    Nat.card G = Nat.card φ.ker * Nat.card φ.range := by
-  rw [← φ.ker.card_mul_index, Subgroup.index_ker]
 
 theorem u42_scalar_mem_U (h : UnitaryFieldData p f K) {c : Kˣ} (hc : h.norm (c : K) = 1) :
     (GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) ∈ primeFormUnitary h (idGram K n) := by
@@ -39,7 +34,7 @@ theorem u42_unitaryDet_toLinU (h : UnitaryFieldData p f K) (x : ↥(primeFormUni
   apply Units.ext
   rw [CFSG.LinearGroups.unitaryDet_apply, u42DetU_apply, GeneralLinearGroup.val_det_apply]
   change LinearMap.det (Matrix.toLin' ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) = _
-  rw [LinearMap.det_toLin']
+  rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 
 @[expose] noncomputable def u42DetOn (h : UnitaryFieldData p f K) (n : ℕ)
@@ -50,7 +45,7 @@ theorem u42_fixed_iff (h : UnitaryFieldData p f K) (A : ↥(primeFormUnitary h (
     (x : ↥(gramSU h (idGram K n))) :
     x ∈ fixedSubgroup (primeFormConjSU h (idGram K n) A : MulAut ↥(gramSU h (idGram K n))) ↔
       (x : GL (Fin n) K) * (A : GL (Fin n) K) = (A : GL (Fin n) K) * (x : GL (Fin n) K) := by
-  rw [u42_mem_fixedSubgroup', Subtype.ext_iff]
+  rw [u42_mem_fixedSubgroup, Subtype.ext_iff]
   change (A : GL (Fin n) K) * x * (A : GL (Fin n) K)⁻¹ = x ↔ _
   rw [mul_inv_eq_iff_eq_mul]
   exact eq_comm
@@ -83,14 +78,6 @@ theorem u42_card_fixedSubgroup_conjSU (h : UnitaryFieldData p f K)
     exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 y.1.2)
 
 
-theorem u42_scalar_injective' (hn : 1 ≤ n) :
-    Function.Injective (GeneralLinearGroup.scalar (Fin n) : Kˣ →* GL (Fin n) K) := by
-  intro c d hcd
-  have h1 : (GeneralLinearGroup.scalar (Fin n) (c * d⁻¹) : GL (Fin n) K) = 1 := by
-    rw [map_mul, map_inv, hcd, mul_inv_cancel]
-  have := (scalar_eq_one_iff hn).mp h1
-  exact mul_inv_eq_one.mp this
-
 theorem u42_N₁ (h : UnitaryFieldData p f K) (hn : 1 ≤ n) :
     (∀ c : Kˣ, c ∈ (CFSG.LinearGroups.unitaryDet (idForm h n)).range ↔ h.norm (c : K) = 1) ∧
       Nat.card (CFSG.LinearGroups.unitaryDet (idForm h n)).range = p ^ f + 1 := by
@@ -112,7 +99,7 @@ theorem u42_card_ker_pow (h : UnitaryFieldData p f K) (hn : 1 ≤ n) :
   · exact c.2
   · intro c d hcd
     have h1 := congrArg (fun z => ((z.1 : ↥(gramSU h (idGram K n))) : GL (Fin n) K)) hcd
-    exact Subtype.ext (Subtype.ext (u42_scalar_injective' hn h1))
+    exact Subtype.ext (Subtype.ext (scalar_injective_of_pos hn h1))
   · rintro ⟨z, c, hcN, hcn, hc⟩
     exact ⟨⟨⟨c, (hmem c).2 hcN⟩, hcn⟩, Subtype.ext (Subtype.ext hc.symm)⟩
 

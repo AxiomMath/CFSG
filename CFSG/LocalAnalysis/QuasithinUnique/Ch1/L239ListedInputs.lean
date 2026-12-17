@@ -113,3 +113,22 @@ open CFSG.Open CFSG.Quasithin CFSG.Blueprint
           Subgroup.center ↥L = ⊥
 
 end CFSG.QuasithinUnique.Vol2Native.L239
+
+end
+
+namespace CFSG.Quasithin.E6.E68Proof
+open CFSG.Open
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Vol2Native.L239
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem isNormalListedType_of_pair {R : Subgroup G} (h : IsParabolicPairType L R) :
+    IsNormalListedType L := by
+  rcases h with h | h | h | ⟨h, -⟩
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr (Or.inl h))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+
+end CFSG.Quasithin.E6.E68Proof

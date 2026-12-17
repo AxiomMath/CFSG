@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.H2.Config
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Dichotomy
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,9 +26,9 @@ theorem stable_aux_B [Finite G] (cfg : H2Cfg G t v J) (hF : fittingSubgroup G = 
   set Lw : Subgroup G := L.map (MulAut.conj w).toMonoidHom with hLwdef
   set Lu : Subgroup G := L.map (MulAut.conj u).toMonoidHom with hLudef
   set Luw : Subgroup G := L.map (MulAut.conj (u * w)).toMonoidHom with hLuwdef
-  have hLw : IsComponent Lw := by rw [hLwdef]; exact isComponent_conj hL w
-  have hLu : IsComponent Lu := by rw [hLudef]; exact isComponent_conj hL u
-  have hLuw : IsComponent Luw := by rw [hLuwdef]; exact isComponent_conj hL (u * w)
+  have hLw : IsComponent Lw := by rw [hLwdef]; exact CGT.PushingUpLit.CGT6.isComponent_map_conj hL w
+  have hLu : IsComponent Lu := by rw [hLudef]; exact CGT.PushingUpLit.CGT6.isComponent_map_conj hL u
+  have hLuw : IsComponent Luw := by rw [hLuwdef]; exact CGT.PushingUpLit.CGT6.isComponent_map_conj hL (u * w)
   have hLwne : Lw ≠ L := by
     intro h
     apply hwL
@@ -43,10 +44,10 @@ theorem stable_aux_B [Finite G] (cfg : H2Cfg G t v J) (hF : fittingSubgroup G = 
       Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hLuwdef.symm.trans h)
     rw [← cfg.comm_of_mem hu hw]
     exact hmem
-  have hcom_w : ∀ a ∈ L, ∀ b ∈ Lw, a * b = b * a := component_commute hL hLw hLwne.symm
-  have hcom_w' : ∀ a ∈ Lw, ∀ b ∈ L, a * b = b * a := component_commute hLw hL hLwne
-  have hcom_u : ∀ a ∈ Lu, ∀ b ∈ L, a * b = b * a := component_commute hLu hL hLune
-  have hcom_uw : ∀ a ∈ Luw, ∀ b ∈ L, a * b = b * a := component_commute hLuw hL hLuwne
+  have hcom_w : ∀ a ∈ L, ∀ b ∈ Lw, a * b = b * a := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hL hLw hLwne.symm
+  have hcom_w' : ∀ a ∈ Lw, ∀ b ∈ L, a * b = b * a := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hLw hL hLwne
+  have hcom_u : ∀ a ∈ Lu, ∀ b ∈ L, a * b = b * a := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hLu hL hLune
+  have hcom_uw : ∀ a ∈ Luw, ∀ b ∈ L, a * b = b * a := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hLuw hL hLuwne
   have hall : ∀ s ∈ L, s = 1 := by
     intro s hs
     set c : G := w * s * w⁻¹ with hc_def

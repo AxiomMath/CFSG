@@ -22,15 +22,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data Bar2)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08 (IsA6Z3 IsA7Z3 IsM22Z3)
 
-private theorem u14g_le_centralizer_of_isCyclic {G : Type*} [Group G] {Y : Subgroup G}
-    (hYc : IsCyclic ↥Y) : Y ≤ Subgroup.centralizer (Y : Set G) := by
-  have hYcI : IsCyclic ↥Y := hYc
-  let hComm : CommGroup ↥Y := IsCyclic.commGroup
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact (congrArg Subtype.val (mul_comm (⟨a, ha⟩ : ↥Y) ⟨b, hb⟩)).symm
-
 private theorem u14g_exists_elemAbelian {G : Type} [Group G] [Finite G]
     {M Q Y : Subgroup G} (hQp : IsPGroup 3 Q) (hYp : IsPGroup 3 Y) (hYc : IsCyclic ↥Y)
     (hΓ : rankThreeGamma 1 3 Q ≤ M) (hYN : ¬ normalizer (Y : Set G) ≤ M)
@@ -75,7 +66,7 @@ private theorem u14g_two_le_pRank_quotient {G : Type} [Group G] [Finite G]
   let π : ↥H →* (↥H ⧸ Y.subgroupOf H) := QuotientGroup.mk' (Y.subgroupOf H)
   let EH : Subgroup ↥H := E.subgroupOf H
   have hEH_card : Nat.card ↥EH = 3 ^ 2 := by
-    rw [CFSG.natCard_subgroupOf_eq E H hEH, hEcard]
+    rw [rankThree_card_subgroupOf_eq E H hEH, hEcard]
   have hEH_comm : ∀ a b : ↥EH, a * b = b * a := by
     intro a b
     apply Subtype.ext
@@ -181,7 +172,7 @@ private theorem u14h_pCore_image_not_three_dvd {G : Type} [Group G] [Finite G]
   have hdvd : Nat.card (((CFSG.Open.pCoreOf 2 L ⊓ H).subgroupOf H).map π) ∣
       Nat.card (CFSG.Open.pCoreOf 2 L) := by
     refine (Subgroup.card_map_dvd ((CFSG.Open.pCoreOf 2 L ⊓ H).subgroupOf H) π).trans ?_
-    rw [CFSG.natCard_subgroupOf_eq (CFSG.Open.pCoreOf 2 L ⊓ H) H inf_le_right]
+    rw [rankThree_card_subgroupOf_eq (CFSG.Open.pCoreOf 2 L ⊓ H) H inf_le_right]
     exact Subgroup.card_dvd_of_le inf_le_left
   have h3dvd2 : 3 ∣ Nat.card (CFSG.Open.pCoreOf 2 L) := h3dvd.trans hdvd
   obtain ⟨n, hn⟩ :=

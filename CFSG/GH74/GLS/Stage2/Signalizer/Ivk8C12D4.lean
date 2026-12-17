@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Gen
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -44,12 +45,12 @@ theorem cellAbs_D4 : CellAbs FD4 := by
   intro A _ _ zb Sb Vb J hfr hJ _ hF
   exfalso
   obtain ⟨p, f, hp, hf, hp2, hm⟩ := hF
-  have hns : ¬ Group.IsSolvable (↥J ⧸ center ↥J) := not_isSolvable_quot_of_quasisimple hJ.1
+  have hns : ¬ Group.IsSolvable (↥J ⧸ center ↥J) := EvenSporadicStandard.Induction.Hyp.not_isSolvable_cq_of_isQuasisimple hJ.1
   have hnk : ¬ KindFactorAll Kind.ly (↥J ⧸ center ↥J) := not_kfa_D4 hns hp hp2 hf hm
   obtain ⟨hZ, -, -⟩ := hfr.reduce hJ hnk
   let e : (↥J ⧸ center ↥J) ≃* ↥J :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have hmJ : LieModel ↥J .trialityD4 0 p f := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm
+  have hmJ : LieModel ↥J .trialityD4 0 p f := LieModel.of_mulEquiv e hm
   obtain ⟨u, hu⟩ := exists_involution_of_not_solvable (not_isSolvable_of_quot (center ↥J) hns)
   obtain ⟨F, hF, hfin, hcard, hsec⟩ := d4_psl2_section hp hp2 hmJ u hu
   have h27 : 4 ≤ Nat.card F := by

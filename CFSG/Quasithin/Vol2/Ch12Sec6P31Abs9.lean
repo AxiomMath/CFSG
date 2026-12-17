@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs6
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs7
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs8
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs4
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -40,22 +42,6 @@ theorem card_sylow_eq_of_card {X S : Subgroup Y} (hS : IsSylowTwoOf S X) {k m : 
   rw [hj, hjk]
 
 omit [Finite Y] in
-theorem conjNormal_injective_of_centralizer_eq_bot (X : Subgroup Y) [X.Normal]
-    (hC : Subgroup.centralizer (X : Set Y) = ⊥) :
-    Function.Injective (MulAut.conjNormal : Y →* MulAut ↥X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro y hy
-  rw [MonoidHom.mem_ker] at hy
-  have hyC : y ∈ Subgroup.centralizer (X : Set Y) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have h := congrArg (fun φ : MulAut ↥X => (φ ⟨x, hx⟩ : Y)) hy
-    simp only [MulAut.one_apply] at h
-    exact (mul_inv_eq_iff_eq_mul.1 h).symm
-  rw [hC] at hyC
-  exact hyC
-
-omit [Finite Y] in
 theorem oTwoRes_top_le_of_sq (X : Subgroup Y) (hsq : ∀ y : Y, y ^ 2 ∈ X) :
     oTwoRes (⊤ : Subgroup Y) ≤ X := by
   refine (Subgroup.closure_le X).2 ?_
@@ -64,25 +50,6 @@ theorem oTwoRes_top_le_of_sq (X : Subgroup Y) (hsq : ∀ y : Y, y ^ 2 ∈ X) :
     rw [← pow_mul, show 2 * (j + 1) = (2 * j + 1) + 1 by ring, pow_succ, hm, one_mul]
   rw [e]
   exact X.pow_mem (hsq x) _
-
-omit [Finite Y] in
-theorem ker_conjNormal_eq_centralizer_P31 (X : Subgroup Y) [X.Normal] :
-    (MulAut.conjNormal : Y →* MulAut ↥X).ker = Subgroup.centralizer (X : Set Y) := by
-  ext y
-  rw [MonoidHom.mem_ker]
-  constructor
-  · intro hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have h := congrArg (fun φ : MulAut ↥X => (φ ⟨x, hx⟩ : Y)) hy
-    simp only [MulAut.one_apply] at h
-    exact (mul_inv_eq_iff_eq_mul.1 h).symm
-  · intro hy
-    refine MulEquiv.ext fun n => Subtype.ext ?_
-    have hn : (n : Y) * y = y * (n : Y) := Subgroup.mem_centralizer_iff.1 hy (n : Y) n.2
-    rw [MulAut.conjNormal_apply, MulAut.one_apply]
-    calc y * (n : Y) * y⁻¹ = ((n : Y) * y) * y⁻¹ := by rw [hn]
-      _ = (n : Y) := by simp [mul_assoc]
 
 end Aux
 
@@ -120,7 +87,7 @@ theorem case1L_abs {Y : Type*} [Group Y] [Finite Y]
       (isSolvable_sup_borel hT.2.1 hTX hSyl))
   have hC : Subgroup.centralizer (X : Set Y) = ⊥ :=
     centralizer_eq_bot_of_three X hXs hXn hcop hO2 hLie.three_rank hm3
-  have hinj := conjNormal_injective_of_centralizer_eq_bot X hC
+  have hinj := conjNormal_injective_of_centralizer X hC
   have hYdvd : Nat.card Y ∣ 241920 := by
     have h1 : Nat.card Y = Nat.card (MulAut.conjNormal : Y →* MulAut ↥X).range :=
       Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
@@ -322,7 +289,7 @@ theorem case1S_abs {Y : Type*} [Group Y] [Finite Y]
     centralizer_le_of_center_three X hZ hcop hO2 h9C
   have hC3 : Nat.card ↥(Subgroup.centralizer (X : Set Y)) = 3 := by
     rw [← hZ, inf_eq_right.2 hCX]
-  have hker := ker_conjNormal_eq_centralizer_P31 X
+  have hker := ker_conjNormal X
   have hcardY : Nat.card Y = 3 * Nat.card (MulAut.conjNormal : Y →* MulAut ↥X).range := by
     have : Nat.card Y = Nat.card (MulAut.conjNormal : Y →* MulAut ↥X).ker *
         Nat.card (MulAut.conjNormal : Y →* MulAut ↥X).range := by

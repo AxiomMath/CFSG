@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5Rec
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddOut
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

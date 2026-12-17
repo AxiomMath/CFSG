@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step211Six
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -51,27 +52,6 @@ theorem sec2PlanesActionFin_apply_eq_iff (E F : Subgroup G) (e : ↥(sec2PlanesP
     exact (rightConjugate_eq_self_iff _ _).mpr (inv_mem h)
 
 end Action
-
-theorem isThreeCycle_of_pow_three_of_fix {σ : Equiv.Perm (Fin 6)} (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1)
-    {a b : Fin 6} (hab : a ≠ b) (ha : σ a = a) (hb : σ b = b) : σ.IsThreeCycle := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf σ = 3 := orderOf_eq_prime h3 h1
-  obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (hord ▸ Nat.prime_three)
-  have hsum := Equiv.Perm.sum_cycleType σ
-  have hsub : σ.support ⊆ Finset.univ \ {a, b} := fun y hy => by
-    rw [Equiv.Perm.mem_support] at hy
-    simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
-      true_and, not_or]
-    exact ⟨fun h => hy (h ▸ ha), fun h => hy (h ▸ hb)⟩
-  have hcard : σ.support.card ≤ 4 := by
-    have h := Finset.card_le_card hsub
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin,
-      Finset.card_pair hab] at h
-    exact h
-  rw [hn, hord, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hn0 : n = 0 := by omega
-  rw [Equiv.Perm.IsThreeCycle, hn, hn0, hord]
-  rfl
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -173,7 +153,7 @@ theorem isThreeCycle_sec2PlanesActionFin_sec2U {u : G}
     exact huV this
   have hne : e ⟨E, hEpl⟩ ≠ e ⟨_, hF0pl⟩ := fun h =>
     hF0E (congrArg Subtype.val (e.injective h)).symm
-  exact isThreeCycle_of_pow_three_of_fix h3 h1 hne hfixE hfixF0
+  exact isThreeCycle_of_fix h3 h1 hne hfixE hfixF0
 
 theorem alternatingGroup_le_range :
     alternatingGroup (Fin 6) ≤ (sec2PlanesActionFin E F e).range := by

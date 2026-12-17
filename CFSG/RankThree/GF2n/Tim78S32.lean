@@ -81,8 +81,8 @@ theorem normalizer_eq_of {D : Subgroup G} (hD1 : D ≠ ⊥) (hD2 : IsPGroup 2 D)
 omit [Finite G] in
 theorem le_normalizer_omega : M ≤ Subgroup.normalizer (PartTwo.omegaOneSub U : Set G) := by
   intro m hm
-  rw [← conjSubgroup_eq_self_iff, ← omegaOneSub_conj H.comm m,
-    conjSubgroup_eq_self_iff.mpr (H.normal hm)]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← omegaOneSub_conj H.comm m,
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.normal hm)]
 
 omit [Finite G] in
 theorem normalizer_omega_eq : Subgroup.normalizer (PartTwo.omegaOneSub U : Set G) = M :=
@@ -117,7 +117,7 @@ theorem omega_conj_ne (g : G) :
 theorem not_isCyclic_conj (g : G) : ¬ IsCyclic (conjSubgroup g U) := by
   intro hcyc
   have h1 := card_omegaOne_le_two_of_isCyclic (Tim78.comm_conj H.comm g) hcyc
-  rw [omegaOneSub_conj H.comm, card_conjSubgroup] at h1
+  rw [omegaOneSub_conj H.comm, Stroth80.natCard_conjSubgroup] at h1
   have := H.card4
   omega
 
@@ -173,7 +173,7 @@ theorem mem_of_comm {g : G}
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr
         fun c hc' => (hc c hc').symm)
     have hz' : z ∈ Subgroup.normalizer (V : Set G) := by
-      rw [← conjSubgroup_eq_self_iff] at hN ⊢
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff] at hN ⊢
       calc conjSubgroup z V = conjSubgroup g⁻¹ (conjSubgroup (g * z * g⁻¹)
           (conjSubgroup g V)) := by
             rw [← conjSubgroup_mul, ← conjSubgroup_mul]
@@ -200,8 +200,8 @@ theorem mem_of_comm {g : G}
   have hnormR : ∀ x : G, (∀ D ∈ Sg, conjSubgroup x D ∈ Sg) →
       x ∈ Subgroup.normalizer (R : Set G) := by
     intro x hx
-    rw [← conjSubgroup_eq_self_iff]
-    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [card_conjSubgroup])
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [Stroth80.natCard_conjSubgroup])
     rw [conjSubgroup, Subgroup.map_le_iff_le_comap]
     refine iSup_le fun D => ?_
     rw [← Subgroup.map_le_iff_le_comap]
@@ -230,10 +230,10 @@ theorem mem_of_comm {g : G}
     rw [eq_bot_iff, ← h]
     exact hVO)
   have hMO : M ≤ Subgroup.normalizer ((inSubgroup (pCore 2) R : Subgroup G) : Set G) :=
-    fun m hm => mem_normalizer_map_subtype_of_characteristic (hMR hm) (pCore 2 R)
+    fun m hm => Monster.Existence.StdOdd.mem_normalizer_map_characteristic (hMR hm) (pCore 2 R)
   have hNO := H.normalizer_eq_of hO1 (inSubgroup_pCore_two R).1 hMO
   rw [← hNO]
-  exact mem_normalizer_map_subtype_of_characteristic hgR (pCore 2 R)
+  exact Monster.Existence.StdOdd.mem_normalizer_map_characteristic hgR (pCore 2 R)
 
 theorem weaklyClosed (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     (hS : SigmaComm (PartTwo.omegaOneSub U)) {g : G}
@@ -247,7 +247,7 @@ theorem weaklyClosed (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   have hmem := H.mem_of_comm (g := g) (fun h hh => H.comm_of_le hCen hU hS hgM hh)
     (fun h hh a ha c hc => H.comm_of_le hCen hU hS h1M hh a ha c (by
       rw [conjSubgroup_one]; exact hc))
-  exact conjSubgroup_eq_self_iff.mpr (H.normal hmem)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.normal hmem)
 
 theorem stronglyClosed (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     (hS : SigmaComm (PartTwo.omegaOneSub U)) {b g : G} (hb : b ∈ U)

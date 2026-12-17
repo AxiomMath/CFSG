@@ -4,6 +4,7 @@ public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -173,17 +174,6 @@ theorem eight_dvd_card_psl2 (hp7 : 7 ≤ p) (hK : Nat.card K = p)
   rw [psl2_card_formula K (isOddPrimePower_of_card_prime hp7 hK), hK]
   exact eight_dvd_psl2_order h8
 
-theorem not_comm_of_simple_of_four_dvd' {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (h4 : 4 ∣ Nat.card X) : ∃ x y : X, x * y ≠ y * x := by
-  by_contra hcon
-  push Not at hcon
-  let _ : CommGroup X := { (inferInstance : Group X) with mul_comm := hcon }
-  have hprime := IsSimpleGroup.prime_card (α := X)
-  rcases hprime.eq_one_or_self_of_dvd 4 h4 with h | h
-  · omega
-  · rw [← h] at hprime
-    exact absurd hprime (by norm_num)
-
 omit [Finite K] [Fact p.Prime] in
 theorem psl2_simple (hp7 : 7 ≤ p) (hK : Nat.card K = p) : IsSimpleGroup PSL(2, K) :=
   Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by omega)
@@ -191,7 +181,7 @@ theorem psl2_simple (hp7 : 7 ≤ p) (hK : Nat.card K = p) : IsSimpleGroup PSL(2,
 theorem psl2_nonabelian (hp7 : 7 ≤ p) (hK : Nat.card K = p) (h8 : p % 8 = 1 ∨ p % 8 = 7) :
     ∃ a b : PSL(2, K), a * b ≠ b * a := by
   have := psl2_simple hp7 hK
-  exact not_comm_of_simple_of_four_dvd'
+  exact exists_noncomm_of_four_dvd
     (dvd_trans (by norm_num : 4 ∣ 8) (eight_dvd_card_psl2 hp7 hK h8))
 
 theorem psl2_single_class (hp7 : 7 ≤ p) (hK : Nat.card K = p) :

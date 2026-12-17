@@ -4,6 +4,7 @@ public import Certificates.Kernel.B433Alt.Bound
 public import Certificates.Kernel.B433Alt.Tr
 public import CFSG.Certificates.Kernel.B433Alt.TraceSound
 public import CFSG.Monster.Existence.TwoPoint.B433CoverNodes
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 set_option maxRecDepth 100000
 
@@ -14,7 +15,7 @@ namespace CertificateChecks.KernelB433
 open CFSG.KC.B4A CFSG.KC.B433Alt CFSG.YGroups CFSG.Certificates.CosetEnumeration
   CFSG.YGroups.DCE.B433 CFSG.Certificates.TwDce
 open CFSG.Monster.Existence.B433Cover (nodeProd nodeProd_eq nodeProd_zero nodeWord nodeWord_lt
-  nodeParent nodeParent_lt evalWord_inv_of_involutive map_evalWord)
+  nodeParent nodeParent_lt evalWord_inv_of_involutive)
 
 @[expose] noncomputable def nK (l : ℕ) : ℕ := if l = 0 then 0 else CFSG.KD.B4AT.K1.getD (l - 1) 0
 
@@ -49,8 +50,8 @@ theorem treeAt_spec {q j i : ℕ} (h : treeAt CFSG.KD.B4A.RD (nat_lit 5965) q j 
     q < 5965 ∧ dKind (CFSG.KD.B4A.RD q) = 0 ∧ dN2 (CFSG.KD.B4A.RD q) = j ∧
       dN1 (CFSG.KD.B4A.RD q) = i := by
   unfold treeAt at h
-  rw [sB_eq] at h
-  simp only [andB_iff] at h
+  rw [CFSG.KC.B4A.ar_sB] at h
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at h
   exact ⟨Nat.blt_eq.mp h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2.1,
     Nat.eq_of_beq_eq_true h.2.2.2⟩
 
@@ -134,9 +135,9 @@ theorem inl_trWord {l : ℕ} (hl : l < 23) :
   have hinv : ∀ c ∈ nodeWord l, trGen xG (u hsw) c * trGen xG (u hsw) c = 1 := by
     intro c hc
     rw [hw c hc, ← map_mul, ← map_mul, yGen_mul_self, map_one, map_one]
-  rw [CFSG.KD.B4AT.trWord, CFSG.Monster.Existence.B433Cover.evalWord_append, evalWord_cons,
+  rw [CFSG.KD.B4AT.trWord, CFSG.Certificates.CosetEnumeration.evalWord_append, evalWord_cons,
     ← evalWord_inv_of_involutive _ hinv, trGen_ten,
-    CFSG.Monster.Existence.B433Cover.evalWord_congr hw, map_mul, map_mul, map_inv, map_evalWord]
+    CFSG.KC.B433Alt.omS_evalWord_congr hw, map_mul, map_mul, map_inv, CFSG.KC.B433Alt.omS_map_evalWord]
   simp only [mul_assoc]
 
 theorem chain : ∀ l < 23,

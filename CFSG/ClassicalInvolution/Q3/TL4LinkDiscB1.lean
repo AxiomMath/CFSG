@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26E4B
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4F
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -48,8 +49,8 @@ theorem loc26_of_conj (hs : Std8Core Ω K J S R T W z t) (h : TypeRFam r Ω) {Q 
   have hJΩ : J ∈ Ω := hs.hJ.1
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have h8R := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
   have hcz : ∀ {P : Subgroup G}, Commutes P R → P ≤ Subgroup.centralizer ({z} : Set G) :=
@@ -71,7 +72,7 @@ theorem loc26_of_conj (hs : Std8Core Ω K J S R T W z t) (h : TypeRFam r Ω) {Q 
   have hHN : H ≤ Subgroup.normalizer (Q : Set G) :=
     sup_le (inf_le_right.trans hzQ) Subgroup.le_normalizer
   have hHeq : H = A ⊔ oddCoreOf H :=
-    le_antisymm (sup_le_sup_left (le_oddCoreOf_of_normal_odd hQH hHN hQ) A)
+    le_antisymm (sup_le_sup_left (S1911.le_oddCoreOf_of_le_of_odd hQH hHN hQ) A)
       (sup_le hAH (oddCoreOf_le_self H))
   have hTA : IsSylow2In T A := ⟨le_inf hTJ hTz, hTsyl.2.1, fun P hPA hP2 hTP =>
     hTsyl.2.2 P (hPA.trans inf_le_left) hP2 hTP⟩
@@ -156,7 +157,7 @@ theorem false_of_conj (hs : Std8Core Ω K J S R T W z t) (h : TypeRFam r Ω)
     rw [hg] at h1
     exact h1.eq hs.ht
   have hQ' : Odd (Nat.card (conjSub g Q)) := by
-    rw [Q3CL.T8R.Loc.natCard_conjSub']
+    rw [NDB.NDBG.card_conjSub]
     exact hQ
   have hQt : conjSub g Q ≤ Subgroup.centralizer ({t} : Set G) := by
     have h1 := conjSub_mono (n := g) hQz

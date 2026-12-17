@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.S63CD4Iso
 public import CFSG.LargeExtraspecial.S63CD4A
 public import CFSG.LargeExtraspecial.S9FiveB
 public import CFSG.Adapters.TauCetiExceptional.EvenD4
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -27,7 +28,7 @@ theorem lift_extraspecial_noncentral {G : Type} [Group G] [Finite G] {J : Subgro
   let eWT : W ≃* Tb := (mulEquivMap π hWinj).trans (MulEquiv.subgroupCongr hWmap)
   let eTW : (W.map J.subtype) ≃* W := (W.equivMapOfInjective J.subtype J.subtype_injective).symm
   have hext : CFSG.IsExtraspecialPGroup 2 ↥(W.map J.subtype) :=
-    CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv (eWT.symm.trans eTW.symm) hT
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (eWT.symm.trans eTW.symm) hT
   have htW : t ∈ W.map π := hWmap ▸ ht
   obtain ⟨w, hwW, hwt⟩ := htW
   refine ⟨W.map J.subtype, Subgroup.map_subtype_le _, ⟨hext, ?_⟩, J.subtype w,
@@ -105,9 +106,6 @@ theorem mem_zpowers_d4z {x : trialityGroup8} : x ∈ zpowers d4z ↔ x = 1 ∨ x
     · exact mem_zpowers _
 
 theorem qGH_mul_self {k : ℕ} (hk : k < qGens.size) : qGH k * qGH k = 1 := (qGens_hyp k hk).2
-
-theorem qGH_mem {k : ℕ} (hk : k < qGens.size) : qGH k ∈ d4Q :=
-  subset_closure ⟨k, hk, rfl⟩
 
 theorem d4z_comm {q : trialityGroup8} (hq : q ∈ d4Q) : q * d4z = d4z * q :=
   mem_centralizer_singleton_iff.1 (d4Q_le_centralizer hq)
@@ -230,7 +228,7 @@ theorem isExtraspecial_d4Q : CFSG.IsExtraspecialPGroup 2 ↥d4Q := by
   have hzle : zpowers d4z ≤ d4Q := (zpowers_le).2 d4z_mem_d4Q
   have hZc : Nat.card Z = 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hzle).toEquiv, Nat.card_zpowers, orderOf_d4z]
-  refine CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center hP hZc ?_ ?_ ?_ ?_ ?_
+  refine RonanF95.isExtraspecial_of_pairing hP hZc ?_ ?_ ?_ ?_ ?_
   · intro z hz
     rw [mem_center_iff]
     intro g
@@ -286,7 +284,7 @@ theorem blueprintLieModel_td4two
     {S : Type} [Group S] (h : catalogIs S S9.isTD4two) :
     CFSG.Blueprint.LieModel S .trialityD4 0 2 1 := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isTD4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK : Nat.card (GaloisField 2 3) = q.card ^ (CFSG.Blueprint.Chevalley.TwistTag.D4).order := by

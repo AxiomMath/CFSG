@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoRoots
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMPrimeInputs
 import CFSG.LocalAnalysis.StandardType.GGLevTwoS4aAuxA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +31,7 @@ theorem levTwoPairModel (T : LevTwoType) (hT : T.Valid) (p : ℕ) (Bs : Subgroup
   have _ := hT
   obtain ⟨hC, hent, htree⟩ := levTwoS4a_data T hT
   have hCtrans : GGIntCartan T.coxeter (Matrix.transpose T.pair) :=
-    levTwoS4a_ggIntCartan_transpose hC
+    FrameRoute.ggIntCartan_transpose hC
   have hcoex : coxeterMatrix T.rootFT = T.coxeter :=
     coxeterMatrix_eq_of_ggIntCartan T.rootFT hCtrans
   obtain ⟨V, iadd, imod, ⟨ιV⟩⟩ := exists_ggLinData (p := p) hEl
@@ -119,7 +120,7 @@ theorem levTwoPairModel (T : LevTwoType) (hT : T.Valid) (p : ℕ) (Bs : Subgroup
       intro h0
       have h2 := hα j
       rw [h0, map_zero] at h2
-      exact (zmod_two_ne_zero hp2) h2.symm
+      exact (two_ne_zero_of_ne_two hp2) h2.symm
     have hrefl_fix : ∀ v : V, Module.reflection (hα j) v = v ↔ α j v = 0 := by
       intro v
       rw [Module.reflection_apply, sub_eq_self, smul_eq_zero]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinSep
 public import CFSG.ClassicalInvolution.Q3.TL4SepMin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -71,7 +72,7 @@ theorem aEmpty_restrict {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {P : Set 
     AEmpty (restrictFamily P X) (K.subgroupOf X) := by
   intro J' hJ'star hJ'nbr zK' zJ' hzK' hzJ'
   set J : Subgroup G := J'.map X.subtype with hJdef
-  have hJ'eq : J.subgroupOf X = J' := subgroupOf_map_subtype' J'
+  have hJ'eq : J.subgroupOf X = J' := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq J'
   have hJX : J ≤ X := Subgroup.map_subtype_le J'
   have hJP : J ∈ P := mem_restrictFamily_iff.mp hJ'star.1
   have hstarP : J ∈ omegaStarNbr P K := omegaStarNbr_of_restrict hKX hJX (by rwa [hJ'eq])
@@ -98,7 +99,7 @@ theorem aEmpty_restrict {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {P : Set 
   obtain ⟨g, hg, hgK⟩ := hA J hstar hnbr _ _ hzK hzJ
   set Z' : Subgroup X := Subgroup.closure ({zK', zJ'} : Set X) with hZ'
   have hZ : Z'.map X.subtype = Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :=
-    map_closure_pair_subtype zK' zJ'
+    map_closure_pair zK' zJ'
   have hZX : Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) ≤ X := by
     rw [← hZ]; exact Subgroup.map_subtype_le _
   have hgX : g ∈ X := by
@@ -114,7 +115,7 @@ theorem aEmpty_restrict {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {P : Set 
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hx
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mpr hx.1, ?_⟩
     have := (mem_normalizer_subgroupOf_iff hZX).mp hx.2
-    rwa [← hZ, subgroupOf_map_subtype'] at this
+    rwa [← hZ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at this
   have hAX : K ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
       Subgroup G) : Set G) ≤ X := inf_le_left.trans hKX
   have hBX : J ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
@@ -184,8 +185,8 @@ theorem TwinT4Min.two (h : TwinT4Min r G Δ J L) :
     TwinT4Min r G (CoreAssembly.conjClass J ∪ CoreAssembly.conjClass L) J L where
   ih := h.ih
   hyp := by
-    refine h.hyp.sub ?_ (TL4.conjInvariant_union (TL4.conjInvariant_conjClass J)
-      (TL4.conjInvariant_conjClass L))
+    refine h.hyp.sub ?_ (TL4.conjInvariant_union (Asc77.conjInvariant_conjClass J)
+      (Asc77.conjInvariant_conjClass L))
     rintro K (⟨g, rfl⟩ | ⟨g, rfl⟩)
     · exact h.hyp.hyp.conjInvariant g J h.memJ
     · exact h.hyp.hyp.conjInvariant g L h.memL
@@ -229,3 +230,25 @@ end Min
 end Thm4Twin
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf11
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem aEmpty_conjClass_section_tight {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
+    {J : Subgroup G} (hJ : J ∈ Ω) (hA : AEmpty Ω J) {X : Subgroup G} (hJX : J ≤ X) :
+    AEmpty (CoreAssembly.conjClass (J.subgroupOf X)) (J.subgroupOf X) := by
+  rw [← restrictFamily_conjFamily hJX]
+  exact Thm4Twin.aEmpty_restrict hΩ (conjFamily_subset hΩ.conjInvariant hJ X) hJX hA
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf11

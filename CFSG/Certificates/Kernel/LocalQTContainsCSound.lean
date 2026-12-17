@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTLatCCheckSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -18,7 +20,7 @@ theorem getK_getD' : ∀ (l : List ℕ) (i : ℕ), getK l i = l.getD i 0
     cases i with
     | zero => rfl
     | succ i =>
-      rw [beq_false (Nat.succ_ne_zero i), getK_getD' l]
+      rw [nbeqF (Nat.succ_ne_zero i), getK_getD' l]
       rfl
 
 theorem memAt {C : List Lvl} {F d : ℕ} {T : List (Perm (Fin n))} {lat : List (List (Perm (Fin n)))}
@@ -62,7 +64,7 @@ theorem containsC_sound (hn : n ≤ 32) (C : List Lvl) (hI : chainInj n C = true
   intro j hj
   rw [List.mem_range] at hj
   have hj' := hall j hj
-  rw [P.orB_iff, P.notB_iff, P.beq_iff, LK.getO_eq, getK_getD'] at hj'
+  rw [P.orB_iff, P.notB_iff, beq_eq_true, LK.getO_eq, getK_getD'] at hj'
   rw [Bool.or_eq_true]
   rcases hj' with e | e
   · left
@@ -78,7 +80,7 @@ theorem containsC_sound (hn : n ≤ 32) (C : List Lvl) (hI : chainInj n C = true
       change P.allL (A.map P.code) (fun g => Nat.beq g (P.one n)) = true at e
       rw [P.allL_map] at e
       have hg1 := e g hg
-      rw [P.beq_iff, P.code_one, P.code_eq_iff hn] at hg1
+      rw [beq_eq_true, P.code_one, P.code_eq_iff hn] at hg1
       subst hg1
       have hL : (c.tGens :: c.lat).getD j [] = [] := by
         rw [List.getElem?_eq_none_iff] at hp

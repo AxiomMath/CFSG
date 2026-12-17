@@ -7,10 +7,10 @@ import Certificates.Kernel.Sporadic.Fi24Ext.M0
 import Certificates.Kernel.Sporadic.Fi24Ext.M1
 import Certificates.Kernel.Sporadic.Fi24Ext.M2
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Sporadic.Fi24.ExtCertBase
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import Certificates.Certificate1016Base
+import CFSG.Init.GetElem
+import CFSG.Shared.Mathlib.Data.Finset.Card
 
 public section
 
@@ -32,9 +32,6 @@ attribute [local irreducible] CFSG.KD.Fi24Ext.MX CFSG.KD.BrFi24.MT CFSG.KD.Fi24F
 @[expose] def genReg (z : ℤ) : ℕ := if 0 < z then 2 + z.natAbs else 15 + z.natAbs
 
 theorem wl_chain : ∀ j < 13, WL j = ((chainWords ())[j]!).map chainReg := by decide +kernel
-
-theorem chain_letters : ∀ j < 13, ∀ z ∈ (chainWords ())[j]!,
-    z ≠ 0 ∧ (z.natAbs ≤ 2 ∨ z.natAbs < j + 3) := by decide +kernel
 
 theorem wl_norm : WL 13 = normWords[0]!.map genReg ∧ WL 14 = normWords[1]!.map genReg := by
   decide +kernel
@@ -68,38 +65,33 @@ theorem mt_ne_one {X : ℕ} (hX : Cn X) (h : bIf(Nat.beq X CFSG.KD.BrFi24.ONE, f
   rw [show Nat.beq CFSG.KD.BrFi24.ONE CFSG.KD.BrFi24.ONE = true from Nat.beq_refl _]
   decide
 
-theorem cn_named {k : ℕ} (hk : k < 94) : Cn (MX k) := cn_MX hk
-
-theorem cnB2 : Cn B2 := cn_named (k := 26) (by norm_num)
-theorem cnF : Cn F := cn_named (k := 27) (by norm_num)
-theorem cnRr : Cn Rr := cn_named (k := 28) (by norm_num)
-theorem cnRF : Cn RF := cn_named (k := 29) (by norm_num)
-theorem cnK : Cn K := cn_named (k := 30) (by norm_num)
-theorem cnS : Cn S := cn_named (k := 31) (by norm_num)
-theorem cnE253 : Cn E253 := cn_named (k := 32) (by norm_num)
-theorem cnSRF : Cn SRF := cn_named (k := 33) (by norm_num)
-theorem cnE : Cn E := cn_named (k := 34) (by norm_num)
-theorem cnT : Cn T := cn_named (k := 35) (by norm_num)
-theorem cnP1 : Cn P1 := cn_named (k := 38) (by norm_num)
-theorem cnP2 : Cn P2 := cn_named (k := 39) (by norm_num)
-theorem cnU : Cn U := cn_named (k := 40) (by norm_num)
-theorem cnU2 : Cn U2 := cn_named (k := 41) (by norm_num)
-theorem cnU4 : Cn U4 := cn_named (k := 42) (by norm_num)
-theorem cnU8 : Cn U8 := cn_named (k := 43) (by norm_num)
-theorem cnU16 : Cn U16 := cn_named (k := 44) (by norm_num)
-theorem cnH0 : Cn H0 := cn_named (k := 45) (by norm_num)
-theorem cnXw : Cn Xw := cn_named (k := 46) (by norm_num)
-theorem cnYw : Cn Yw := cn_named (k := 47) (by norm_num)
-theorem cnY2 : Cn Y2 := cn_named (k := 48) (by norm_num)
-theorem cnY4 : Cn Y4 := cn_named (k := 49) (by norm_num)
-theorem cnX2w : Cn X2w := cn_named (k := 50) (by norm_num)
-theorem cnH1 : Cn H1 := cn_named (k := 51) (by norm_num)
-theorem cnX0 : Cn X0 := cn_named (k := 52) (by norm_num)
-theorem cnX1 : Cn X1 := cn_named (k := 53) (by norm_num)
-theorem cnQ : Cn Q := cn_named (k := 54) (by norm_num)
-theorem cnQi : Cn Qi := cn_named (k := 55) (by norm_num)
-theorem cnY0 : Cn Y0 := cn_named (k := 56) (by norm_num)
-theorem cnY1 : Cn Y1 := cn_named (k := 57) (by norm_num)
+theorem cnB2 : Cn B2 := CertificateChecks.KernelFi24Ext.cn_MX (k := 26) (by norm_num)
+theorem cnRr : Cn Rr := CertificateChecks.KernelFi24Ext.cn_MX (k := 28) (by norm_num)
+theorem cnRF : Cn RF := CertificateChecks.KernelFi24Ext.cn_MX (k := 29) (by norm_num)
+theorem cnK : Cn K := CertificateChecks.KernelFi24Ext.cn_MX (k := 30) (by norm_num)
+theorem cnS : Cn S := CertificateChecks.KernelFi24Ext.cn_MX (k := 31) (by norm_num)
+theorem cnE253 : Cn E253 := CertificateChecks.KernelFi24Ext.cn_MX (k := 32) (by norm_num)
+theorem cnSRF : Cn SRF := CertificateChecks.KernelFi24Ext.cn_MX (k := 33) (by norm_num)
+theorem cnE : Cn E := CertificateChecks.KernelFi24Ext.cn_MX (k := 34) (by norm_num)
+theorem cnT : Cn T := CertificateChecks.KernelFi24Ext.cn_MX (k := 35) (by norm_num)
+theorem cnP1 : Cn P1 := CertificateChecks.KernelFi24Ext.cn_MX (k := 38) (by norm_num)
+theorem cnP2 : Cn P2 := CertificateChecks.KernelFi24Ext.cn_MX (k := 39) (by norm_num)
+theorem cnU : Cn U := CertificateChecks.KernelFi24Ext.cn_MX (k := 40) (by norm_num)
+theorem cnU2 : Cn U2 := CertificateChecks.KernelFi24Ext.cn_MX (k := 41) (by norm_num)
+theorem cnU4 : Cn U4 := CertificateChecks.KernelFi24Ext.cn_MX (k := 42) (by norm_num)
+theorem cnU8 : Cn U8 := CertificateChecks.KernelFi24Ext.cn_MX (k := 43) (by norm_num)
+theorem cnU16 : Cn U16 := CertificateChecks.KernelFi24Ext.cn_MX (k := 44) (by norm_num)
+theorem cnXw : Cn Xw := CertificateChecks.KernelFi24Ext.cn_MX (k := 46) (by norm_num)
+theorem cnYw : Cn Yw := CertificateChecks.KernelFi24Ext.cn_MX (k := 47) (by norm_num)
+theorem cnY2 : Cn Y2 := CertificateChecks.KernelFi24Ext.cn_MX (k := 48) (by norm_num)
+theorem cnY4 : Cn Y4 := CertificateChecks.KernelFi24Ext.cn_MX (k := 49) (by norm_num)
+theorem cnX2w : Cn X2w := CertificateChecks.KernelFi24Ext.cn_MX (k := 50) (by norm_num)
+theorem cnX0 : Cn X0 := CertificateChecks.KernelFi24Ext.cn_MX (k := 52) (by norm_num)
+theorem cnX1 : Cn X1 := CertificateChecks.KernelFi24Ext.cn_MX (k := 53) (by norm_num)
+theorem cnQ : Cn Q := CertificateChecks.KernelFi24Ext.cn_MX (k := 54) (by norm_num)
+theorem cnQi : Cn Qi := CertificateChecks.KernelFi24Ext.cn_MX (k := 55) (by norm_num)
+theorem cnY0 : Cn Y0 := CertificateChecks.KernelFi24Ext.cn_MX (k := 56) (by norm_num)
+theorem cnY1 : Cn Y1 := CertificateChecks.KernelFi24Ext.cn_MX (k := 57) (by norm_num)
 
 theorem wordW_pw {f : ℤ → Array W} {m : ℤ → Matrix (Fin 781) (Fin 781) (ZMod 3)} :
     ∀ (w : List ℤ) {M0 : Array W} {X0 : Matrix (Fin 781) (Fin 781) (ZMod 3)},
@@ -136,14 +128,6 @@ theorem B2_mt : Mt B2 = matW 781 781 (mulW (matB ()) (matB ())) := by
   rw [pw_mulW (RowsWF.of_canonRows canonRows_matB) (RowsWF.of_canonRows canonRows_matB)
     (by rw [(canonRows_spec canonRows_matB).1]), ← B_mt, prod_eq cn_B cn_B b2]
 
-theorem getElem!_push_last {α : Type} [Inhabited α] (L : Array α) (x : α) :
-    (L.push x)[L.size]! = x := by
-  rw [getElem!_pos _ _ (by simp), Array.getElem_push_eq]
-
-theorem getElem!_push_of_size {α : Type} [Inhabited α] (L : Array α) (x : α) {i : ℕ}
-    (h : L.size = i) : (L.push x)[i]! = x := by
-  subst h; exact getElem!_push_last L x
-
 theorem getElem!_mem' {α : Type} [Inhabited α] (L : Array α) (i : ℕ) (h : i < L.size) :
     L[i]! ∈ L := by
   rw [getElem!_pos L i h]; exact Array.getElem_mem _
@@ -162,7 +146,7 @@ theorem sg_facts : ∀ j < 13, canonRows 781 (slpMatsN chainWords 13).1[j]! = tr
           matW 781 781 (chainLetterW (slpMatsN chainWords j).1 (slpMatsN chainWords j).2 z) =
             Mt (REG (chainReg z)) := by
       intro z hz
-      obtain ⟨hz0, hzr⟩ := chain_letters j hj z hz
+      obtain ⟨hz0, hzr⟩ := CFSG.KD.Fi24Net.words_ok j hj z hz
       by_cases h2 : z.natAbs ≤ 2
       · have : z = 1 ∨ z = -1 ∨ z = 2 ∨ z = -2 := by omega
         rcases this with rfl | rfl | rfl | rfl
@@ -203,7 +187,7 @@ theorem sg_facts : ∀ j < 13, canonRows 781 (slpMatsN chainWords 13).1[j]! = tr
     refine ⟨hG.1, hG.2, ?_⟩
     have hGi : (slpMatsN chainWords 13).2[j]! = invW 781 (slpMatsN chainWords 13).1[j]! := by
       rw [hget.2, hget.1, slpMatsN_succ, slpMatsN_succ_snd,
-        getElem!_push_of_size _ _ (slpMatsN_size chainWords j).2]
+        CFSG.KC.Bfs.push_get_of_eq _ _ (slpMatsN_size chainWords j).2]
     rw [hGi]
     refine invW781_spec hG.1 ?_
     rw [hG.2, ← prod_eq (cn_G hj) (cn_Gi hj) (inv_all j hj), mt_one]
@@ -292,7 +276,7 @@ theorem RF_facts : (mulW (rootForm ()).rows (matF ())).size = 253 ∧
   refine ⟨by rw [mulW_size, R_size], RowsWF.mulW rowsWF_R rowsWF_matF,
     zeroFrom_mulW rowsWF_R rowsWF_matF zeroFrom_matF, ?_⟩
   rw [pw_mul' rowsWF_R rowsWF_matF (by rw [matF_size]) R_pw F_mt.symm,
-    prod_eq cnRr cnF rf]
+    prod_eq cnRr CertificateChecks.KernelFi24Form.cn_F rf]
 
 theorem K_facts : KW.size = 253 ∧ RowsWF KW ∧ ZeroFrom 253 KW ∧ matW 781 781 KW = Mt K := by
   obtain ⟨h1, h2, -, h4⟩ := RF_facts
@@ -372,8 +356,6 @@ theorem norm_letters' : ∀ w ∈ normWords.toList, ∀ z ∈ w, z ≠ 0 ∧ z.n
 
 theorem norm_letters : ∀ w ∈ normWords, ∀ z ∈ w, z ≠ 0 ∧ z.natAbs ≤ 13 :=
   fun w hw => norm_letters' w (Array.mem_toList_iff.2 hw)
-
-theorem A_cn : Cn (CFSG.KD.BrFi24.RB 23) := cn_A
 
 theorem normChecks_true : normChecks sgW' sgiW' (matT ()) = true := by
   obtain ⟨t1, t2⟩ := T_facts

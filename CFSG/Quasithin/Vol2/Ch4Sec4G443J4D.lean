@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4B
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -9,13 +12,6 @@ namespace CFSG.Quasithin.H13.Ch4.G443J4
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pCoreOf_le_of_le_normalizer {T Y : Subgroup G} (hT : quasithinIsSylowTwo T)
-    (hTY : T ≤ Subgroup.normalizer (Y : Set G)) : pCoreOf 2 Y ≤ T :=
-  (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Y).trans le_sup_left)
-    (sup_le (le_normalizer_pCoreOf 2 Y) (hTY.trans (normalizer_le_normalizer_pCoreOf 2 Y)))
-    (pCoreOf_isPGroup 2 Y)).trans
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le hT le_sup_right))
 
 theorem le_normalizer_conjClosure_of {Y B T : Subgroup G} (hT : quasithinIsSylowTwo T)
     (hB : Odd (Nat.card B)) (hTY : T ≤ Subgroup.normalizer (Y : Set G))
@@ -45,7 +41,7 @@ theorem le_centralizer_of_simple {K X V : Subgroup G} (hK : IsSimpleGroup ↥K)
   have hn : ((K ⊓ C).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk =>
       Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hk, normalizer_le_normalizer_centralizer X (hKX hk)⟩
+        ⟨Subgroup.le_normalizer hk, normalizer_le_centralizer_normalizer X (hKX hk)⟩
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((K ⊓ C).subgroupOf K) with h | h
   · exfalso
     apply hV
@@ -111,11 +107,11 @@ theorem isSylowTwoOf_inf {T A Y : Subgroup G} (hT : quasithinIsSylowTwo T)
   set Q := pCoreOf 2 Y with hQ
   have hAY : A ≤ Y := by rw [hY]; exact le_sup_left
   have hQT : Q ≤ T := pCoreOf_le_of_le_normalizer hT hTY
-  have hTH : IsSylowTwoOf T (Y ⊔ T) := isSylowTwoOf_of_le hT le_sup_right
+  have hTH : IsSylowTwoOf T (Y ⊔ T) := isSylowTwoOf_of_isSylowTwo hT le_sup_right
   have hYn : (Y.subgroupOf (Y ⊔ T)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hTY)
-  have hSY := A312.isSylowTwoOf_inf_of_subnormal (A3.subnormal_of_normal le_sup_left hYn) hTH
+  have hSY := L246C127.isSylowTwoOf_inf_of_isSubnormal' (A3.subnormal_of_normal le_sup_left hYn) hTH
   refine ⟨inf_le_right, hT.1.to_le inf_le_left, ?_⟩
   rw [Subgroup.inf_subgroupOf_right]
   have hQ'n : (Q.subgroupOf Y).Normal := normal_pCoreOf_subgroupOf Y
@@ -126,7 +122,7 @@ theorem isSylowTwoOf_inf {T A Y : Subgroup G} (hT : quasithinIsSylowTwo T)
     intro y
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf Y) y
     have hy : (y : G) ∈ A ⊔ Q := hY ▸ y.2
-    obtain ⟨a, ha, q, hq, e⟩ := (mem_sup_of_le_normalizer hAQ).mp hy
+    obtain ⟨a, ha, q, hq, e⟩ := (mem_sup_iff_mul_of_le_normalizer hAQ).mp hy
     refine ⟨⟨a, ha⟩, ?_⟩
     rw [hρ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq, Subgroup.mem_subgroupOf]

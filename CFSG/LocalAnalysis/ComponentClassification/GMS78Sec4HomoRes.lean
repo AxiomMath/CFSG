@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma313
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Prelim
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -24,7 +26,7 @@ theorem isSylowOf_inf_sup (h : Sec3 G L T) :
     sup_le le_normalizer h.centralizer_le_normalizer
   have hLKn : normalizer (L : Set G) ≤
       normalizer ((L ⊔ centralizer (L : Set G) : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_sup hx (h.normalizer_le_normalizer_centralizer hx)
+    mem_normalizer_sup_of_mem hx (h.normalizer_le_normalizer_centralizer hx)
   exact h.sylow.inf_of_le_normalizer hLKN hLKn
 
 theorem exists_conj_mem_V_of_mem_sup (h : Sec3 G L T) (hf : 3 ≤ f)
@@ -68,7 +70,7 @@ theorem card_le_two_mul_inf_rightConjugate
   have hAel : IsElemAbelian 2 (gmsA L T) := by
     rw [h.gmsA_eq_of_psl2 hf e]
     exact isElemAbelian_of_psl2 hZ (by omega) e h.isSylowOf_T₁
-  have hEel : IsElemAbelian 2 E := isElemAbelian_of_le hAel hEA
+  have hEel : IsElemAbelian 2 E := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hAel hEA
   have hB := (rankTwoBenderType_iff.mp h.hyp.bender).fusionIsBenderGroup
   set c := MulAut.conj y with hc
   set E' := E.map c.toMonoidHom with hE'

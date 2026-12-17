@@ -13,18 +13,6 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
   CFSG.LocalAnalysis.ComponentInitial
 open scoped Pointwise
 
-theorem centralizer_mk_eq {G : Type*} [Group G] {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    Subgroup.centralizer {(⟨x, hx⟩ : H)} = (Subgroup.centralizer {x}).subgroupOf H := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, Subtype.ext_iff]
-  rfl
-
-theorem card_inf_eq_card_subgroupOf {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card (H ⊓ K : Subgroup G) = Nat.card (K.subgroupOf H) := by
-  rw [← Subgroup.inf_subgroupOf_left]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
-
 theorem fi22OrigArrs_size : fi22OrigArrs.size = 2 := by
   simp [fi22OrigArrs]
 

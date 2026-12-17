@@ -12,6 +12,8 @@ public import CFSG.LargeExtraspecial.RepresentationSupport.ExtraspecialInvolutio
 public import CFSG.GroupTheory.SmallFixedTwoGroup.LemmaAIndex
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
 public import CFSG.GroupTheory.ExtraspecialInvolutionIndexTwo
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -480,7 +482,7 @@ theorem card_centralizer_of_mem_zpowers_sigma1_mul_sigma2_inv
   have hy0_model : y0 = ⟨sigma1 * sigma2⁻¹, sigma1_mul_sigma2_inv_mem_A⟩ := rfl
   have hcomm : Commute (⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup)
       (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup) :=
-    Subtype.ext sigma1_commute_sigma2
+    Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_commute_sigma2
   have hord1 : orderOf (⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup) = 3 :=
     orderOf_sigma1_subtype
   have hord2 : orderOf (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup) = 3 :=
@@ -541,8 +543,8 @@ theorem card_centralizer_of_mem_zpowers_sigma1_mul_sigma2_inv
           Subgroup.mul_mem (Subgroup.zpowers (y0 * y0))
             (Subgroup.mem_zpowers (y0 * y0)) (Subgroup.mem_zpowers (y0 * y0))
         rwa [hsq] at hmem
-    rw [← CFSG.GroupTheory.centralizer_zpowers_eq,
-      hzp, CFSG.GroupTheory.centralizer_zpowers_eq, hy0_model]
+    rw [← ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq,
+      hzp, ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq, hy0_model]
     exact card_centralizer_sigma1_mul_sigma2_inv_QA45
 
 set_option linter.unusedSectionVars false in
@@ -570,9 +572,9 @@ theorem not_isConj_of_mem_zpowers_sigma1_mul_sigma2_inv_of_hom
       simpa [hq₁, h1] using hqconj
     have hs1ne : (⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup) ≠ 1 := by
       intro h2
-      exact sigma1_ne_one (by simpa using congrArg Subtype.val h2)
+      exact CertificateChecks.Parrott946.Alg.sigma1_ne_one (by simpa using congrArg Subtype.val h2)
     exact hs1ne (isConj_one_left.mp hconj1)
-  have hcard := CFSG.GroupTheory.card_centralizer_singleton_congr_of_isConj hqconj
+  have hcard := natCard_centralizer_eq_of_isConj hqconj
   rw [hq₁, card_centralizer_of_mem_zpowers_sigma1_mul_sigma2_inv hqy_mem hqy_ne,
     card_centralizer_sigma1_QA45] at hcard
   norm_num at hcard

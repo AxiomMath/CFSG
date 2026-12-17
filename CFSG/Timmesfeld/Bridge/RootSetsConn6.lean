@@ -8,12 +8,6 @@ namespace CFSG.Timmesfeld.Bridge
 
 open CFSG.Timmesfeld CFSG.Timmesfeld.Connectivity
 
-theorem pCore_le_solvableRadical {H : Type*} [Group H] [Finite H] :
-    CFSG.pCore 2 H ≤ CFSG.solvableRadical H := by
-  have : Group.IsNilpotent (CFSG.pCore 2 H) :=
-    (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 H)).isNilpotent
-  exact le_solvableRadical' CFSG.pCore_normal inferInstance
-
 @[expose] def qcore {G : Type} [Group G] (D : Set G) (x : G) (P : Subgroup G) : Subgroup G :=
   (CFSG.pCore 2 (lsub D x P)).map (lsub D x P).subtype
 

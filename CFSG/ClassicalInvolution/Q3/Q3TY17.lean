@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TY16
 public import CFSG.ClassicalInvolution.RouteD.TWT9Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,7 +55,7 @@ theorem commutes_of_commutator_mem_center3 (hcop : ∀ z ∈ Subgroup.center K, 
       _ = ⁅r₁, r₂⁆ * x := by
         rw [CFSG.ComponentClassification.CentralExtensions.commutator_mul_center_left _ _ _
             (hx r₁ hr₁),
-          CFSG.ComponentClassification.CentralExtensions.commutator_mul_center_right _ _ _
+          commutatorElement_mul_of_mem_center _ _ _
             (hx r₂ hr₂)]
   intro r hr
   have hkc : ⁅x, r⁆ ∈ Subgroup.center K := hx r hr
@@ -290,3 +291,54 @@ theorem twin_datum_td4_3 (c : TCtx3 .POmegaMinus 4 Ω K z) {M J' : Subgroup G} {
 end Group
 
 end CFSG.ClassicalInvolution.Q3.Q3TY
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3TWY
+open CFSG.Open hiding StatedLieTag StatedLieAdmissible StatedSp
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.RouteD.Gaps
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalInvolution.Q3.Q3W
+open CFSG.ClassicalInvolution.Q3.Q3TC
+open CFSG.ClassicalInvolution.Q3.Q3TY
+open CFSG.LieType.Universal
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
+open CFSG.LieType.Universal.Spin
+open scoped MatrixGroups commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {x : G} {tY : StatedLieTag} {nY : ℕ} {N : Subgroup G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Q3TC.TCtx3.modelAdj_of_adj3 (cx : TCtx3 tY nY Ω N x) {L L' : Subgroup G}
+    (hL : L ∈ centralizingMembers Ω {x}) (hL' : L' ∈ centralizingMembers Ω {x})
+    {R R' : Subgroup (modelUniv tY nY 3 1 Nat.prime_three).K}
+    (hR : R ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
+    (hR' : R' ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
+    (hLR : locImg Ω x L = R.map cx.d.ψ) (hLR' : locImg Ω x L' = R'.map cx.d.ψ) {w w' : G}
+    (hw : IsClassicalMember3 L w) (hw' : IsClassicalMember3 L' w') (hne : L ≠ L')
+    (hnc : ¬ Commutes L L') (hc : Commute w w') (hN : conjSub w' L = L) :
+    ModelAdj (Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K) R R' := by
+  obtain ⟨r, hr, hψr⟩ := exists_involution_of_fund3 cx hL hR hLR hw
+  obtain ⟨r', hr', hψr'⟩ := exists_involution_of_fund3 cx hL' hR' hLR' hw'
+  have hcen : ⁅r, r'⁆ ∈ Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K := by
+    refine cx.d.ker_le ?_
+    have hcomm : cx.d.ψ r * cx.d.ψ r' = cx.d.ψ r' * cx.d.ψ r := by
+      rw [hψr, hψr', locElt_mul, locElt_mul]
+      congr 1
+    rw [MonoidHom.mem_ker, map_commutatorElement]
+    exact commutatorElement_eq_one_iff_mul_comm.mpr hcomm
+  refine ⟨fun h => hne (cx.eq_of_locImg_eq hL hL' (by rw [hLR, hLR', h])), ?_, r, r', hr, hr',
+    hcen, ?_⟩
+  · intro h
+    exact hnc ((cx.commutes_iff_fund hL hL' hR hLR hLR').mpr h)
+  · intro y hy
+    have h := TCtx3.conjSub_eq3 cx hR hLR (le_centralizingLayer hL' hw'.mem) hψr' hN
+    rw [← h]
+    exact ⟨y, hy, rfl⟩
+
+end CFSG.ClassicalInvolution.Q3.Q3TWY

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrGam
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -48,7 +49,7 @@ theorem Y0_le_of_S0_lt {H : Subgroup SymFiveWrTwo} (hS : S0 ≤ H) (hne : H ≠ 
     rw [eq_mul_wrIota hr]
     exact H.mul_mem (hS4 1 (hg 1)) (hS4 zs (hg zs))
   intro g hg
-  rcases zmod2_cases g.right with hr | hr
+  rcases zmodTwo_cases g.right with hr | hr
   · exact hbase g hg hr
   · have h1 : g * wrT ∈ H := hbase _ (Y0.mul_mem hg (wrT_mem_wrSub _))
       (by rw [RegularWreathProduct.mul_right, hr]; decide)

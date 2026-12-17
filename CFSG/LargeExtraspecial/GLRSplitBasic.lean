@@ -98,14 +98,6 @@ theorem polar_apply_apply (x : S.O) (v w : S.Qt) :
     TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup x.2,
     TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup x.2]
 
-theorem apply_inv_apply (x : S.O) (v : S.Qt) :
-    (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v :=
-  LinearEquiv.apply_symm_apply _ v
-
-theorem inv_apply_apply (x : S.O) (v : S.Qt) :
-    ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v :=
-  LinearEquiv.symm_apply_apply _ v
-
 theorem mul_apply (x y : S.O) (v : S.Qt) :
     ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
       (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := rfl
@@ -205,8 +197,6 @@ theorem X_le_M : C.X ≤ S.M := fun _ hg => (C.mem_X_iff.mp hg).1
 theorem ρ_mem_Xbar {g : G} (hg : g ∈ C.X) (h : g ∈ S.M) : S.ρ ⟨g, h⟩ ∈ C.Xbar := by
   obtain ⟨_, hg'⟩ := C.mem_X_iff.mp hg
   exact hg'
-
-theorem ρ_mem_Mbar (g : S.M) : S.ρ g ∈ S.Mbar := ⟨g, rfl⟩
 
 theorem QG_le_X : S.QG ≤ C.X := by
   intro g hg

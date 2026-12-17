@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.TimmesfeldRouteAux
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,70 +16,12 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.RankThreeCoreUniqueness.
 
 section Center
 
-theorem center_quotient_center_eq_bot_of_isPerfect {D : Type*} [Group D]
-    (h : Group.IsPerfect (D ⧸ Subgroup.center D)) :
-    Subgroup.center (D ⧸ Subgroup.center D) = ⊥ := by
-  have hsup : commutator D ⊔ Subgroup.center D = ⊤ := by
-    have h1 : (commutator D).map (QuotientGroup.mk' (Subgroup.center D)) = ⊤ := by
-      rw [commutator_def, Subgroup.map_commutator,
-        Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _), ← commutator_def]
-      exact h.commutator_eq_top
-    have h2 := congrArg (Subgroup.comap (QuotientGroup.mk' (Subgroup.center D))) h1
-    rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top] at h2
-  rw [eq_bot_iff]
-  intro q hq
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center D) q
-  have hc : ∀ y : D, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center D := by
-    intro y
-    have h1 := Subgroup.mem_center_iff.mp hq (QuotientGroup.mk' (Subgroup.center D) y)
-    rw [← QuotientGroup.ker_mk' (Subgroup.center D), MonoidHom.mem_ker]
-    simp only [map_mul, map_inv, ← h1, mul_inv_cancel_right, mul_inv_cancel]
-  let f : D →* Subgroup.center D :=
-    { toFun := fun y => ⟨x * y * x⁻¹ * y⁻¹, hc y⟩
-      map_one' := by ext; simp
-      map_mul' := fun a b => by
-        ext
-        have hb := Subgroup.mem_center_iff.mp (hc b) a
-        simp only [Subgroup.coe_mul]
-        calc x * (a * b) * x⁻¹ * (a * b)⁻¹
-            = x * a * x⁻¹ * a⁻¹ * (a * (x * b * x⁻¹ * b⁻¹) * a⁻¹) := by group
-          _ = x * a * x⁻¹ * a⁻¹ * (x * b * x⁻¹ * b⁻¹) := by
-            rw [hb, mul_inv_cancel_right] }
-  have hker : commutator D ⊔ Subgroup.center D ≤ f.ker := by
-    refine sup_le (Group.Abelianization.commutator_le_ker f) fun z hz => ?_
-    rw [MonoidHom.mem_ker]
-    ext
-    change x * z * x⁻¹ * z⁻¹ = 1
-    rw [Subgroup.mem_center_iff.mp hz x, mul_inv_cancel_right, mul_inv_cancel]
-  have hx : x ∈ Subgroup.center D := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have hy : f y = 1 := hker (hsup ▸ Subgroup.mem_top y)
-    have hy' : x * y * x⁻¹ * y⁻¹ = 1 := congrArg Subtype.val hy
-    rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at hy'
-    exact hy'.symm
-  rw [Subgroup.mem_bot]
-  exact (QuotientGroup.eq_one_iff x).mpr hx
-
 theorem center_eq_bot_of_mulEquiv_lie {Λ : Type*} [Group Λ] (hΛ : Group.IsPerfect Λ)
     {d : TauCeti.ValidLieTypeIndex} (φ : Λ ≃* (TauCeti.CFSGIndex.lie d).Group) :
     Subgroup.center Λ = ⊥ := by
   have hQ : Group.IsPerfect (TauCeti.CFSGIndex.lie d).Group :=
     Group.IsPerfect.ofSurjective (f := φ.toMonoidHom) φ.surjective
-  exact center_eq_bot_of_mulEquiv φ (center_quotient_center_eq_bot_of_isPerfect hQ)
-
-private theorem mul_comm_of_card_le_three {X : Type*} [Group X] [Finite X]
-    (h3 : Nat.card X ≤ 3) (a b : X) : a * b = b * a := by
-  have hpos := Nat.card_pos (α := X)
-  rcases (show Nat.card X = 1 ∨ Nat.card X = 2 ∨ Nat.card X = 3 by omega) with h1 | h2 | h3
-  · have : Subsingleton X := Finite.card_le_one_iff_subsingleton.mp h1.le
-    exact Subsingleton.elim _ _
-  · have : Fact (Nat.Prime (Nat.card X)) := ⟨h2 ▸ Nat.prime_two⟩
-    let _ : CommGroup X := (isCyclic_of_prime_card rfl).commGroup
-    exact mul_comm a b
-  · have : Fact (Nat.Prime (Nat.card X)) := ⟨h3 ▸ Nat.prime_three⟩
-    let _ : CommGroup X := (isCyclic_of_prime_card rfl).commGroup
-    exact mul_comm a b
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (center_quotient_center_eq_bot_of_isPerfect hQ)
 
 theorem center_eq_bot_of_mulEquiv_alternating {Λ : Type*} [Group Λ]
     (hnab : ∃ a b : Λ, a * b ≠ b * a) {n : ℕ} (φ : Λ ≃* alternatingGroup (Fin n)) :
@@ -92,7 +39,7 @@ theorem center_eq_bot_of_mulEquiv_alternating {Λ : Type*} [Group Λ]
     · have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn2
       rw [nat_card_alternatingGroup, Nat.card_fin]
       interval_cases n <;> decide
-  exact center_eq_bot_of_mulEquiv φ (alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; omega))
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; omega))
 
 theorem center_eq_bot_of_isOrthogonalTwo {Λ : Type} [Group Λ] (hΛ : Group.IsPerfect Λ)
     (hnab : ∃ a b : Λ, a * b ≠ b * a) (hO : IsOrthogonalTwo Λ) : Subgroup.center Λ = ⊥ := by
@@ -136,7 +83,7 @@ theorem D1PhaseThree.false_of_nineThreeTwo (h : D1PhaseThree p P M H R) (h85 : A
     rw [hl']
     exact Subgroup.mul_mem _ hyN (Subgroup.le_normalizer hqS)
   have hP := hK7 _ _ (isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hT₂)
-    (fun x hx => Subgroup.mem_subgroupOf.mpr (hN ⟨x.2, coe_mem_normalizer_of_subgroupOf hT₂.1 hx⟩))
+    (fun x hx => Subgroup.mem_subgroupOf.mpr (hN ⟨x.2, GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT₂.1 hx⟩))
     hJ
   have hcore := congrArg (Subgroup.map (barM M L).subtype) hP
   rw [pCoreOf_map_subtype, Subgroup.map_subgroupOf_eq_of_le hPL,

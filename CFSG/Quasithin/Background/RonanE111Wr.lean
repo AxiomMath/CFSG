@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanE111Semi
 public import CFSG.Quasithin.EmptyFaithful.E111RMemA
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -308,7 +309,7 @@ theorem wr_isSylowIn_iSup {ι : Type*} [Finite ι] {T : Subgroup G} (hT2 : IsPGr
   have hSyl : IsSylowIn 2 P (⨆ i, F i) := by
     refine isSylowIn_of_card_eq hPE ?_
     rw [hcardP, hcardE, Nat.factorization_prod fun i _ => Nat.card_pos.ne']
-    rw [Finset.sum_apply', ← Finset.prod_pow_eq_pow_sum]
+    rw [_root_.sum_apply, ← Finset.prod_pow_eq_pow_sum]
     exact Finset.prod_congr rfl fun i _ => (hF i).card_eq
   refine ⟨inf_le_right, hT2.to_le inf_le_left, fun h2 => hSyl.not_dvd_relIndex ?_⟩
   rw [← Subgroup.relIndex_mul_relIndex P (T ⊓ ⨆ i, F i) (⨆ i, F i) (le_inf hPT hPE) inf_le_right]
@@ -653,12 +654,6 @@ theorem wr_conj_dimg_le_normalizer (h : DiagSetting X T A J C) {U D Y : Subgroup
   have := A1b.conjSub_mono n hsub
   rwa [A1b.conjSub_normalizer, ← A1b.conjSub_mul, mul_inv_cancel, A1b.conjSub_one] at this
 
-omit [Finite G] in
-theorem wr_conjSub_sup (g : G) (U V : Subgroup G) :
-    A1b.conjSub g (U ⊔ V) = A1b.conjSub g U ⊔ A1b.conjSub g V := by
-  unfold A1b.conjSub
-  rw [Subgroup.map_sup]
-
 theorem wr_simple_core (h : DiagSetting X T A J C) {D Y : Subgroup G} {𝒟 : Set (Subgroup G)}
     (hJD : JData (actE T A J) J D Y 𝒟) {S₀ : Subgroup G} (hS₀ : S₀ ∈ 𝒟)
     (hE : ∀ e ∈ actE T A J, A1b.conjSub e Y = Y)
@@ -783,7 +778,7 @@ theorem wr_nonab_core (h : DiagSetting X T A J C) {D Y : Subgroup G} {𝒟 : Set
   have hS₀J : S₀ ≤ J := hS₀D.trans hJD.D_le
   have hYJ : Y ≤ J := (hJD.SM.Y_le S₀ hS₀).trans hS₀J
   intro x hx
-  have hxS : x ∈ S₀ := E111R.commutator_le_self S₀ hx
+  have hxS : x ∈ S₀ := sd_commutator_self_le S₀ hx
   have hxJ : x ∈ J := hS₀J hxS
   obtain ⟨hxJ', hmem⟩ := dimg_commutator_mem h hS₀J hx
   have hmem' : diagHom J C h.diagComm ⟨x, hxJ⟩ ∈ wrY h.diagComm T A Y :=
@@ -954,7 +949,7 @@ omit [Finite G] in
 theorem wr_commutator_wrN (h : DiagSetting X T A J C) {D : Subgroup G} (hDJ : D ≤ J)
     (hperf : ⁅D, D⁆ = D) :
     ⁅wrN h.diagComm T A D, wrN h.diagComm T A D⁆ = wrN h.diagComm T A D := by
-  apply le_antisymm (E111R.commutator_le_self _)
+  apply le_antisymm (sd_commutator_self_le _)
   have hsub : ∀ k ∈ actT T A, A1b.conjSub k (dimg h.diagComm D) ≤ wrN h.diagComm T A D :=
     fun k hk => by
       rw [wrN_eq]
@@ -1135,20 +1130,14 @@ theorem wr_sylow_dimg (h : DiagSetting X T A J C) {D : Subgroup G} (hDJ : D ≤ 
   refine isSylowIn_of_card_eq inf_le_right ?_
   rw [hk, wr_card_dimg h hDJ, hkv]
 
-omit [Finite G] in
-theorem wr_conjSub_inf (g : G) (V W : Subgroup G) :
-    A1b.conjSub g (V ⊓ W) = A1b.conjSub g V ⊓ A1b.conjSub g W := by
-  unfold A1b.conjSub
-  exact Subgroup.map_inf _ _ _ (MulAut.conj g).injective
-
 theorem wr_sylow_conj {U : Subgroup G} {g : G} (hgT : g ∈ T)
     (hSyl : IsSylowIn 2 (T ⊓ U) U) : IsSylowIn 2 (T ⊓ A1b.conjSub g U) (A1b.conjSub g U) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTT : A1b.conjSub g T = T := E111R.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hgT)
   have hconj : A1b.conjSub g (T ⊓ U) = T ⊓ A1b.conjSub g U := by
-    rw [wr_conjSub_inf, hTT]
+    rw [E2.E22N.plumb_conj_inf, hTT]
   refine isSylowIn_of_card_eq inf_le_right ?_
-  rw [← hconj, E111R.card_conjSub, E111R.card_conjSub]
+  rw [← hconj, CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq, CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq]
   exact hSyl.card_eq
 
 theorem wr_sylow_wrN (h : DiagSetting X T A J C) {D : Subgroup G} (hDJ : D ≤ J)

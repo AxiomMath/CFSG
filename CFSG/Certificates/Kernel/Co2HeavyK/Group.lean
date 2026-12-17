@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Co2HeavyK.Sound
 public import CFSG.Certificates.Kernel.Co2InvS.Enum
 public import CFSG.Sporadic.Co2Heavy
 public import Certificates.Data.CFSGNative.Co2Heavy.Core
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -103,12 +104,12 @@ theorem partner_le (hR : Recs CF G Y FW sOrder) (hb : ∀ i < 6144, bindK CF SQ 
     Nat.card E ≤ ((Finset.range 6144).filter Q).card := by
   refine card_le_filter (W := W) (h := h) Q fun y hy => ?_
   have hy2 : h * y * h⁻¹ * (h * y * h⁻¹) = 1 := by
-    rw [conj_mul_conj, mul_self_of_isElemAbelian hE hy, mul_one, mul_inv_cancel]
+    rw [conj_mul_conj_inv, mul_self_of_isElemAbelian hE hy, mul_one, mul_inv_cancel]
   obtain ⟨i, hi, hiy⟩ := exists_pos hR hb hc hca (hS y hy) hy2
   refine ⟨i, hi, hQ y hy i hi hiy ?_, hiy⟩
   rw [(bind_sound (hb i hi)).1]
   refine (mulV_iff hR (pOf_lt _) hr hr (pOf_lt _)).2 ?_
-  rw [hiy, hrz, conj_mul_conj, conj_mul_conj, mul_comm_of_isElemAbelian hE hy hz]
+  rw [hiy, hrz, conj_mul_conj_inv, conj_mul_conj_inv, LocalAnalysis.RankThreeTheoremC.parity_comm hE hy hz]
 
 theorem conj_of_wit (hR : Recs CF G Y FW sOrder) (hb : ∀ i < 6144, bindK CF SQ W CA i = true)
     {h z : NativeSporadic.Co2} {i : ℕ} (hi : i < 6144)
@@ -117,14 +118,14 @@ theorem conj_of_wit (hR : Recs CF G Y FW sOrder) (hb : ∀ i < 6144, bindK CF SQ
     eltS r = (eltS s * h) * z * (eltS s * h)⁻¹ := by
   rw [(bind_sound (hb i hi)).1] at hw
   have hconj := (mulV_iff hR hs (pOf_lt _) hr hs).1 hw
-  rw [conj_conj, ← hiz]
+  rw [conj_frob_eq, ← hiz]
   exact eq_conj_of_mul_eq hconj
 
 theorem conj_mem_S {E : Subgroup NativeSporadic.Co2} {h : NativeSporadic.Co2}
     (hS : ∀ y ∈ E, h * y * h⁻¹ ∈ sylowS) (s : ℕ) :
     ∀ y ∈ E, (eltS s * h) * y * (eltS s * h)⁻¹ ∈ sylowS := by
   intro y hy
-  rw [conj_conj]
+  rw [conj_frob_eq]
   exact mul_mem (mul_mem (eltS_mem s) (hS y hy)) (inv_mem (eltS_mem s))
 
 theorem t1_eq_one (hR : Recs CF G Y FW sOrder) (hb : ∀ i < 6144, bindK CF SQ W CA i = true)
@@ -181,7 +182,7 @@ theorem exists_conj_L2 (hR : Recs CF G Y FW sOrder) (hb : ∀ i < 6144, bindK CF
   obtain ⟨g, hg⟩ := exists_conj_mem_sylowS_of_isPGroup hEp
   refine ⟨g, fun z hz => ?_⟩
   have hz2 : g * z * g⁻¹ * (g * z * g⁻¹) = 1 := by
-    rw [conj_mul_conj, mul_self_of_isElemAbelian hE hz, mul_one, mul_inv_cancel]
+    rw [conj_mul_conj_inv, mul_self_of_isElemAbelian hE hz, mul_one, mul_inv_cancel]
   obtain ⟨i, hi, hiz⟩ := exists_pos hR hb hc hca (hg z hz) hz2
   refine ⟨i, hi, inL2K_iff.2 ⟨hi, t1_eq_one hR hb hc hca h1 hw hE hcard hg hz hi hiz,
     t2_eq_one hR hb hc hca h1 h2 hw hE hcard hg hz hi hiz⟩, hiz⟩

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S15K.ProjSLBridge
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LieType.Steinberg.CentralExt.PSLMultiplier
 public import CFSG.GH74.Generic.GKFCover
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -18,12 +19,6 @@ theorem two_pow_natCast_zmod_three_eq_one {n : ℕ} (h : 2 ^ n % 3 = 1) :
     rw [ZMod.natCast_eq_natCast_iff']
     simpa using h
   simpa using h'
-
-theorem even_of_two_pow_mod_three_eq_one {n : ℕ} (h : 2 ^ n % 3 = 1) : Even n := by
-  have hZ : (2 : ZMod 3) ^ n = 1 := by
-    simpa [Nat.cast_pow] using two_pow_natCast_zmod_three_eq_one h
-  rw [show (2 : ZMod 3) = -1 by decide] at hZ
-  exact (neg_one_pow_eq_one_iff_even (by decide : (-1 : ZMod 3) ≠ 1)).mp hZ
 
 theorem not_three_dvd_of_even_of_two_pow_mod_nine_ne_one {n : ℕ} (he : Even n)
     (h9 : 2 ^ n % 9 ≠ 1) : ¬ 3 ∣ n := by

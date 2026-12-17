@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Sig5
 import CFSG.RankThree.PartTwo.KFacts.KS166J2A5Core
 import CFSG.RankThree.PartTwo.KFacts.ONanKS17J2CentralizerNine
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -43,7 +44,7 @@ private theorem exists_conj_of_normalizer
       _ = (xJ * (k : GJ) * xJ⁻¹) * xJ := by rw [h]
       _ = xJ * (k : GJ) := by group
   have hk3K : k ^ 3 = 1 := by
-    refine eq_one_of_commute_alt5 φ fun y => ?_
+    refine alt5_center_trivial φ fun y => ?_
     have hconj3 : (MulAut.conj k) ^ 3 = 1 := by rw [← hk]; exact hα3
     have hy : (MulAut.conj (k ^ 3)) y = y := by
       rw [map_pow (MulAut.conj : ↥K →* MulAut ↥K) k 3, hconj3]
@@ -114,7 +115,7 @@ private theorem mem_zpowers_zJ_of_centralizes
   have hw3o : orderOf w = 3 := orderOf_eq_prime hw3 hw1
   have hnorm : zpowers zJ ≤ Subgroup.normalizer (zpowers w : Set GJ) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_zpowers_of_commute hwz.symm
+    exact Quasithin.F6.mem_normalizer_zpowers_of_commute hwz.symm
   have hinf : zpowers zJ ⊓ zpowers w = ⊥ := by
     rw [eq_bot_iff]
     intro u hu

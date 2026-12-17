@@ -30,7 +30,7 @@ theorem i4Setting_of (hq : 4 ≤ Nat.card K) (hBN : BN.IsAlt) (hBNnd : BN.Nondeg
   have hne : ρ (lineElt hBN a₀ c₀) ≠ 1 := by
     intro h
     have h2 := hsieg.1
-    rw [h, movedSpace_one_eq_bot, finrank_bot] at h2
+    rw [h, OmegaSiegel.movedSpace_one_bot, finrank_bot] at h2
     exact absurd h2 (by norm_num)
   have hinj : Function.Injective ρ := by
     have := isSimpleGroup_Gsp hq hBN hBNnd (by omega)

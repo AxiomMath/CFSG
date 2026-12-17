@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK9Q
 public import CFSG.Quasithin.Vol2.Ch11SecBK9P
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_inv_mul_mem_normalizer (hUV : U ≤ V) (hCU : C.U₀ = U.subgroup
     (hxV : x ∈ Subgroup.normalizer (V : Set G)) (hxL : x ∈ Subgroup.normalizer (L : Set G))
     (hxz : x⁻¹ * (C.z : G) * x = C.z) :
     ∃ l ∈ L, l⁻¹ * x ∈ Subgroup.normalizer (U : Set G) := by
-  have hU'V : U.map (MulAut.conj x).toMonoidHom ≤ V := map_conj_le hxV hUV
+  have hU'V : U.map (MulAut.conj x).toMonoidHom ≤ V := map_conj_le_of_mem_normalizer hxV hUV
   obtain ⟨a', ha'⟩ := exists_compl_conj hK C hUV hCU hxV hxz
   have hU0 : U.subgroupOf V = C.compl 0 := by rw [C.compl_zero, hCU]
   have hcomap : ∀ U'' : Subgroup G, U'' ≤ V → ∀ a, U''.subgroupOf V = C.compl a →
@@ -69,7 +70,7 @@ theorem exists_inv_mul_mem_normalizer (hUV : U ≤ V) (hCU : C.U₀ = U.subgroup
     fun H => Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   have hmap : (L ⊓ Subgroup.normalizer (U : Set G)).map (MulAut.conj x).toMonoidHom =
       L ⊓ Subgroup.normalizer ((U.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) := by
-    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj x).injective, map_conj_eq_of_mem_normalizer hxL,
+    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj x).injective, map_conj_eq_self hxL,
       Subgroup.map_equiv_normalizer_eq]
   have hcard : Nat.card ↥(stabQ (qOf (Ψ 0))) = Nat.card ↥(stabQ (qOf (Ψ a'))) := by
     refine card_eq_of_card_comap_eq (rhoL_surjective hLV hπ) ?_
@@ -79,7 +80,7 @@ theorem exists_inv_mul_mem_normalizer (hUV : U ≤ V) (hCU : C.U₀ = U.subgroup
     (tr_eq_of_card_stabQ_eq hK hcard).symm
   obtain ⟨l, rfl⟩ := rhoL_surjective hLV hπ γ
   rw [hCpi, rhoL_spec, ← hU0, ← ha', ← subgroupOf_map_conj (hLV l.2) hUV,
-    Subgroup.subgroupOf_inj, inf_of_le_left (map_conj_le (hLV l.2) hUV),
+    Subgroup.subgroupOf_inj, inf_of_le_left (map_conj_le_of_mem_normalizer (hLV l.2) hUV),
     inf_of_le_left hU'V] at hγ
   refine ⟨l, l.2, Subgroup.mem_normalizer_iff.mpr fun g => ?_⟩
   rw [show (l : G)⁻¹ * x * g * ((l : G)⁻¹ * x)⁻¹ = (l : G)⁻¹ * (x * g * x⁻¹) * l by group,

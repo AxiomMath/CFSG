@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1SD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,15 +31,6 @@ private theorem mem_map_equiv_of_mem {K : Subgroup M} {a : M} (ha : a ∈ K) :
     e a ∈ K.map e.toMonoidHom :=
   Subgroup.mem_map_of_mem _ ha
 
-private theorem mem_map_equiv_apply_iff {K : Subgroup M} {a : M} :
-    e a ∈ K.map e.toMonoidHom ↔ a ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
-private theorem map_mem_centralizer {s c : M} (hc : c ∈ Subgroup.centralizer ({s} : Set M)) :
-    e c ∈ Subgroup.centralizer ({e s} : Set N) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-  exact hc.map e
-
 private theorem mem_centralizer_of_map {s c : M}
     (hc : e c ∈ Subgroup.centralizer ({e s} : Set N)) :
     c ∈ Subgroup.centralizer ({s} : Set M) := by
@@ -54,29 +46,14 @@ private theorem mem_normalizer_of_map {A : Subgroup M} {c : M}
   intro a
   have h1 := hc (e a)
   have e1 : e c * e a * (e c)⁻¹ = e (c * a * c⁻¹) := by simp
-  simp only [e1, mem_map_equiv_apply_iff] at h1
+  simp only [e1, lmap_mem_iff] at h1
   exact h1
-
-private theorem isUniqueInvolution_map_equiv {K : Subgroup M} {s : M}
-    (h : IsUniqueInvolution K s) : IsUniqueInvolution (K.map e.toMonoidHom) (e s) where
-  mem := mem_map_equiv_of_mem e h.mem
-  ne_one := fun h1 => h.ne_one (e.injective (h1.trans (map_one e).symm))
-  sq := by rw [← map_mul, h.sq, map_one]
-  unique := by
-    intro y hy hy2
-    obtain ⟨k, hk, rfl⟩ := exists_of_mem_map_equiv e hy
-    have h2 : k * k = 1 := e.injective (by rw [map_mul, hy2, map_one])
-    rcases h.unique k hk h2 with h3 | h3
-    · left
-      rw [h3, map_one]
-    · right
-      rw [h3]
 
 theorem quatTwinDatum_map_mulEquiv {K : Subgroup M} {s : M} (h : QuatTwinDatum K s) :
     QuatTwinDatum (K.map e.toMonoidHom) (e s) := by
   obtain ⟨eK⟩ := h.q8
   refine ⟨⟨(K.equivMapOfInjective e.toMonoidHom e.injective).symm.trans eK⟩,
-    isUniqueInvolution_map_equiv e h.inv, ?_, ?_⟩
+    Q8P.Asc77.P25R.EndL.isUniqueInvolution_map_equiv e h.inv, ?_, ?_⟩
   · intro c hc
     obtain ⟨c', rfl⟩ := e.surjective c
     have h1 : conjSub (e c') (K.map e.toMonoidHom) = (conjSub c' K).map e.toMonoidHom :=
@@ -101,9 +78,6 @@ end Transport
 section Invariance
 
 variable {S : Type} [Group S]
-
-private theorem conj_apply_map (β x : MulAut S) (a : S) : (β * x * β⁻¹) (β a) = β (x a) := by
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self]
 
 theorem SFHyp.map {A B : Subgroup S} {r : S} {x : MulAut S} (h : SFHyp A B r x) (β : MulAut S) :
     SFHyp (A.map β.toMonoidHom) (B.map β.toMonoidHom) (β r) (β * x * β⁻¹) where

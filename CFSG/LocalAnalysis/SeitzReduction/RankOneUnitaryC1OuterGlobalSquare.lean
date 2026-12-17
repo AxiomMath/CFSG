@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterStepLevel
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1PushUpStep
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryFreeBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem U3C1OuterStepHyp.muOneCent_sq_ne_t {G : Type} [Group G]
     rw [show (2 ^ 2 : ℕ) = 2 * 2 from rfl, pow_mul, hm2, h.sq_eq_one]
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hm4)
   have hp : IsPGroup 2 (zpowers m) := IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-  obtain ⟨a, haC, ha⟩ := exists_conj_mem_of_isSylowOf h.isSylowOf_centralizer
+  obtain ⟨a, haC, ha⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup h.isSylowOf_centralizer
     (zpowers_le.mpr hmt) hp
   have hm'T : a⁻¹ * m * a ∈ T := ha m (mem_zpowers m)
   have hat := mem_centralizer_singleton_iff.mp haC
@@ -40,11 +41,11 @@ theorem U3C1OuterStepHyp.muOneCent_sq_ne_t {G : Type} [Group G]
     intro hmS
     obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hmS
     have hz2 : z ^ 2 = 1 := by
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
       · exact one_pow 2
       · exact h.sq_eq_one
     have hyz' : y * z = z * y := by
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
       · group
       · exact mem_centralizer_iff.mp h.mem_centralizer_szT₁ y hy
     have htT₁ : t ∈ szT₁ L T := by

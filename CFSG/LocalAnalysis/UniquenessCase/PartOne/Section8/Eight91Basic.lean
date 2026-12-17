@@ -16,19 +16,11 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.ABGLocalTools (IsSylowOf)
 
-private theorem k891basic_not_dvd_card_pCore_two {G : Type} [Group G] [Finite G] (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card ↥(CFSG.pCore 2 ↥L) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥L))
-  rw [hk]
-  intro h
-  exact (by norm_num : ¬ (3 : ℕ) ∣ 2) (Nat.prime_three.dvd_of_dvd_pow h)
-
 private theorem k891basic_barImage_mulEquiv {G : Type} [Group G] [Finite G] {L Q : Subgroup G}
     (hQL : Q ≤ L) (hQ : IsPGroup 3 Q) :
     Nonempty (↥Q ≃* ↥(barImage L Q)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hN := k891basic_not_dvd_card_pCore_two L
+  have hN := RankThree.PartTwo.Sec19.Step1919EndProof.not_three_dvd_card_pCore L
   have hinj : Function.Injective
       ((QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Q.subgroupOf L).subtype) :=
     CFSG.GroupTheory.SteinbergBS.injective_mk'_comp_subtype hN hQ.comap_subtype
@@ -39,41 +31,14 @@ private theorem k891basic_barImage_mulEquiv {G : Type} [Group G] [Finite G] {L Q
   exact ⟨(Subgroup.subgroupOfEquivOfLe hQL).symm.trans
     ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange))⟩
 
-private theorem k891basic_ZOf_eq_map {G : Type} [Group G] (Q : Subgroup G) :
-    ZOf Q = (Subgroup.center ↥Q).map Q.subtype := by
-  ext x
-  rw [ZOf, Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨hxQ, hx⟩
-    refine ⟨⟨x, hxQ⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (hx y y.2), rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, fun h hh => congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)⟩
-
 theorem card_zOf_eq_card_zOf_barImage {G : Type} [Group G] [Finite G] {L Q : Subgroup G}
     (hQL : Q ≤ L) (hQ : IsPGroup 3 Q) :
     Nat.card (ZOf Q) = Nat.card (ZOf (barImage L Q)) := by
   obtain ⟨e⟩ := k891basic_barImage_mulEquiv hQL hQ
-  rw [k891basic_ZOf_eq_map Q, k891basic_ZOf_eq_map (barImage L Q),
+  rw [g211s_zof_eq Q, g211s_zof_eq (barImage L Q),
     Subgroup.card_map_of_injective Q.subtype_injective,
     Subgroup.card_map_of_injective (barImage L Q).subtype_injective]
   exact Nat.card_congr (Subgroup.centerCongr e).toEquiv
-
-private theorem k891basic_isSylowOf_barImage_top {G : Type} [Group G] [Finite G] {L P : Subgroup G}
-    (hP : IsSylowOf 3 P L) : IsSylowOf 3 (barImage L P) ⊤ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q, hQ⟩ := hP.exists_sylow_eq_subgroupOf
-  have hbar : barImage L P =
-      (Sylow.mapSurjective (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L)) Q :
-        Subgroup (Bar2 L)) := by
-    rw [show barImage L P =
-      (P.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) from rfl, ← hQ]
-    exact (Sylow.coe_mapSurjective (f := QuotientGroup.mk' (CFSG.pCore 2 ↥L))
-      (QuotientGroup.mk'_surjective _) Q).symm
-  rw [hbar, CFSG.ABGLocalTools.isSylowOf_iff]
-  refine ⟨le_top, (Sylow.mapSurjective (QuotientGroup.mk'_surjective
-    (CFSG.pCore 2 ↥L)) Q).isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact (Sylow.mapSurjective (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L)) Q).not_dvd_index
 
 theorem s891_basic
     {G : Type} [Group G] [Finite G] (D : Data G)
@@ -91,7 +56,7 @@ theorem s891_basic
     have h2 : CFSG.Open.pRank 3 (⊤ : Subgroup ↥L) =
         CFSG.Open.pRank 3 (⊤ : Subgroup (Bar2 L)) :=
       (CFSG.SectionRank.pRank_quotient_eq (G := ↥L) (p := 3) (CFSG.pCore 2 ↥L)
-        (k891basic_not_dvd_card_pCore_two L)).symm
+        (RankThree.PartTwo.Sec19.Step1919EndProof.not_three_dvd_card_pCore L)).symm
     rw [h1, h2, hbarRank]
   have hnormal : D.M ≤ normalizer (L : Set G) := by
     by_contra hnN

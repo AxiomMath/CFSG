@@ -26,6 +26,8 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitModels
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitInnerModels
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -165,26 +167,6 @@ theorem uc22s2112r34_exists_innerHom_permutes_of_T {L R B T : Subgroup G}
     refine ⟨t, htT', htN, ?_⟩
     rw [← hvu, htv, ← MonoidHom.ofInjective_apply hinj]
     exact congrArg Subtype.val (eX.apply_symm_apply v)
-
-private theorem uc22s2112r34_swap_map_conj_eq_of_acts {X : Type} [Group X]
-    {K : Subgroup X} {u v : X} (hv : v ∈ K)
-    (h : ∀ z ∈ K, MulAut.conj u z = MulAut.conj v z) :
-    K.map (MulAut.conj u).toMonoidHom = K := by
-  apply le_antisymm
-  · rintro z ⟨y, hy, rfl⟩
-    change MulAut.conj u y ∈ K
-    rw [h y hy, MulAut.conj_apply]
-    exact K.mul_mem (K.mul_mem hv hy) (K.inv_mem hv)
-  · intro z hz
-    let y : X := (MulAut.conj v)⁻¹ z
-    have hy : y ∈ K := by
-      dsimp [y]
-      exact K.mul_mem (K.mul_mem (K.inv_mem hv) hz) hv
-    refine Subgroup.mem_map.mpr ⟨y, hy, ?_⟩
-    change MulAut.conj u y = z
-    rw [h y hy]
-    dsimp [y]
-    group
 
 private theorem uc22s2112r34_swap_inverts_on_left {X : Type} [Group X]
     {K : Subgroup X} {θ : MulAut X} {u a b k : X}
@@ -380,7 +362,7 @@ private theorem uc22s2112r34_swap_normalizes {X : Type} [Group X] [Finite X]
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   exact hEq.symm
 
-private theorem uc22s2112r34_swap_inner_on {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
+public theorem uc22s2112r34_swap_inner_on {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (t : StatedLieTag) (n p f : ℕ) (_hp : p.Prime) (_hp2 : p ≠ 2)
     (_hadm : StatedLieAdmissible t n p f) (_hX : LieModel X t n p f)
     (_hA1 : ¬ (t = .PSL ∧ n = 2)) (_hRee : t ≠ .twistedG2)
@@ -591,7 +573,7 @@ theorem uc22s2112r34_false_swap_core_of (hKS : KFunSplit) (hKC : KFunCount) (hFC
     exact h
   obtain ⟨P, ψ, ψB, hψ, hψB, hperm, hpermB, hPT⟩ :=
     uc22s2112r34_exists_innerHom_permutes_of_T hZ hRN (fun x hx => hinn x (hRB hx)) hBN hinn
-      (uc22p2214_isSylowOf_inf D.sylowM hL.1) D.sylowM.isPGroup hRT hB0T
+      (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) D.sylowM.isPGroup hRT hB0T
   have hinj : Function.Injective (MulAut.conj : BarInf L →* MulAut (BarInf L)) := by
     rw [injective_iff_map_eq_one]
     intro z hz

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Cfg
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265QCfg
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +32,7 @@ theorem factS_of_factSQ (hQ : QFactS) : FactS := by
   have hkerπ : π.ker = N := by rw [hπ, QuotientGroup.ker_mk']
   have hker : ¬ p ∣ Nat.card π.ker := by rw [hkerπ]; exact hNp
   have hNS : N ≤ S := Subgroup.map_subtype_le _
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian cfg.elem
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian cfg.elem
   have hSN : ∀ g : A, g ∈ Subgroup.normalizer (S : Set A) := fun g => by
     rw [Subgroup.normalizer_eq_top_iff.2 hSn]; exact Subgroup.mem_top g
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective N
@@ -125,7 +126,7 @@ theorem factS_of_factSQ (hQ : QFactS) : FactS := by
     · exact Or.inl h
     · refine Or.inr ⟨hE, fun hsplit => ?_⟩
       have hcomm : ∀ h ∈ B.map π ⊓ S.map π, ∀ k ∈ B.map π ⊓ centModSubgroup p (S.map π), h * k = k * h :=
-        fun h hh k hk => isElemAbelian_commute (CFSG.Open.IsElemAbelian.map cfg.elem π) hh.1 hk.1
+        fun h hh k hk => RankThreeUC.S15.tiPair_comm (CFSG.Open.IsElemAbelian.map cfg.elem π) hh.1 hk.1
       have hcc : ∀ c ∈ Subgroup.zpowers x, ∀ g : A, g * c = c * g := by
         intro c hc g
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
@@ -134,7 +135,7 @@ theorem factS_of_factSQ (hQ : QFactS) : FactS := by
         intro b hb
         have hbmem : π b ∈ (B.map π ⊓ S.map π) ⊔ (B.map π ⊓ centModSubgroup p (S.map π)) := by
           rw [← hsplit]; exact Subgroup.mem_map_of_mem π hb
-        obtain ⟨u, hu, v, hv, huv⟩ := S267.exists_mul_of_comm_sup hcomm hbmem
+        obtain ⟨u, hu, v, hv, huv⟩ := exists_mul_of_mem_sup_of_comm hcomm hbmem
         obtain ⟨s, hsB, rfl⟩ := Subgroup.mem_map.1 hu.1
         obtain ⟨c, hcB, rfl⟩ := Subgroup.mem_map.1 hv.1
         obtain ⟨s', hs'S, hs'⟩ := Subgroup.mem_map.1 hu.2
@@ -175,7 +176,7 @@ theorem factS_of_factSQ (hQ : QFactS) : FactS := by
       normal := hSn.map π hπs
       quasi := hq0.of_mulEquiv e₃.symm
       core := hSp
-      chev := T156.isChevSimple_congr (T156.psimpleIso e) cfg.chev
+      chev := I141F.isChevSimple_congr' (T156.psimpleIso e) cfg.chev
       gen := by
         rw [← Subgroup.map_sup, ← Subgroup.map_sup, cfg.gen, Subgroup.map_top_of_surjective π hπs]
       elem := CFSG.Open.IsElemAbelian.map cfg.elem π
@@ -203,8 +204,8 @@ theorem factS_of_factSQ (hQ : QFactS) : FactS := by
   · left
     set E : Subgroup A := B ⊓ E₂.comap π with hE
     have hEB : E ≤ B := inf_le_left
-    have hEel : IsElemAbelian p E := isElemAbelian_mono cfg.elem hEB
-    have hEp : IsPGroup p E := isPGroup_of_isElemAbelian hEel
+    have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le cfg.elem hEB
+    have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel
     have hEmap : E.map π = E₂ := by
       apply le_antisymm
       · rintro _ ⟨y, hy, rfl⟩

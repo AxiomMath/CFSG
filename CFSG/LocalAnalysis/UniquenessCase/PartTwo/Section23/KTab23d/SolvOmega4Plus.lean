@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23c.OmegaP
 
 import CFSG.LieType.BorelTits.OrthogonalForm
 import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -22,20 +23,6 @@ section StabShape
 
 variable {K : Type} [Field K]
 
-private lemma quadP_apply_D08 (v : ιP → K) :
-    StatedQuadPlus 2 K v = v x₀ * v y₀ + v x₁ * v y₁ := by
-  simp [StatedQuadPlus, Fin.sum_univ_two]
-
-private lemma mulVec_apply_D08 (M : Matrix ιP ιP K) (v : ιP → K) (i : ιP) :
-    (M *ᵥ v) i = M i x₀ * v x₀ + M i x₁ * v x₁ + M i y₀ * v y₀ + M i y₁ * v y₁ := by
-  simp [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two]
-  ring
-
-private lemma mul_apply_D08 (M N : Matrix ιP ιP K) (i j : ιP) :
-    (M * N) i j = M i x₀ * N x₀ j + M i x₁ * N x₁ j + M i y₀ * N y₀ j + M i y₁ * N y₁ j := by
-  simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
-  ring
-
 private def vec_D08 (a b c d : K) : ιP → K := Sum.elim ![a, b] ![c, d]
 
 private lemma quad_mulVec_D08 (M : Matrix ιP ιP K)
@@ -45,8 +32,8 @@ private lemma quad_mulVec_D08 (M : Matrix ιP ιP K)
       (M x₁ x₀ * a + M x₁ x₁ * b + M x₁ y₀ * c + M x₁ y₁ * d) *
         (M y₁ x₀ * a + M y₁ x₁ * b + M y₁ y₀ * c + M y₁ y₁ * d) = a * c + b * d := by
   have h := hQ (vec_D08 a b c d)
-  rw [quadP_apply_D08, quadP_apply_D08, mulVec_apply_D08, mulVec_apply_D08, mulVec_apply_D08,
-    mulVec_apply_D08] at h
+  rw [RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, ClassicalInvolution.Q3.Q3TPS.mulVec_apply4, ClassicalInvolution.Q3.Q3TPS.mulVec_apply4, ClassicalInvolution.Q3.Q3TPS.mulVec_apply4,
+    ClassicalInvolution.Q3.Q3TPS.mulVec_apply4] at h
   exact h
 
 private structure StabShape_D08 (M : Matrix ιP ιP K) : Prop where
@@ -143,7 +130,7 @@ private lemma comm_D08 {M N : Matrix ιP ιP K} (hM : StabShape_D08 M) (hN : Sta
     simp only [Sum.forall, Fin.forall_fin_two]
     and_intros
     all_goals
-      rw [mul_apply_D08, mul_apply_D08]
+      rw [mul_apply_sp, mul_apply_sp]
       simp only [hMc, hMa, hM.col1, hM.col2, hM.col3, hM.row1, hM.row2, w, c', d, b, p, q,
         hNc, hNa, hN.col1, hN.col2, hN.col3, hN.row1, hN.row2, w', c'', d', b', p', q']
     all_goals ring
@@ -161,7 +148,7 @@ private theorem isSolvable_of_homs_D08 {G A B C : Type} [Group G] [CommGroup A] 
 private lemma mul_x1x1_D08 {G : Type} [Group G] (m : G → Matrix ιP ιP K)
     (hmul : ∀ g h, m (g * h) = m g * m h) (hs : ∀ g, StabShape_D08 (m g)) (g h : G) :
     m (g * h) x₁ x₁ = m g x₁ x₁ * m h x₁ x₁ + m g x₁ y₁ * m h y₁ x₁ := by
-  rw [hmul, mul_apply_D08, (hs g).col1, (hs h).row1]
+  rw [hmul, mul_apply_sp, (hs g).col1, (hs h).row1]
   ring
 
 private theorem exists_swapHom_D08 {G : Type} [Group G] (m : G → Matrix ιP ιP K)
@@ -204,7 +191,7 @@ private theorem isSolvable_of_shape_D08 {G : Type} [Group G] (m : G → Matrix �
   let χ : G →* Kˣ := MonoidHom.mk' (fun g => Units.mk0 (m g x₀ x₀) (hs g).c_ne) (fun g h => by
     refine Units.ext ?_
     simp only [Units.val_mul, Units.val_mk0]
-    rw [hmul, mul_apply_D08, (hs h).col1, (hs h).col2, (hs h).col3]
+    rw [hmul, mul_apply_sp, (hs h).col1, (hs h).col2, (hs h).col3]
     ring)
   have hα1 : ∀ x : ↥(χ.ker ⊓ σ.ker), m (x : G) x₁ x₁ ≠ 0 := fun x =>
     hσ1 x (MonoidHom.mem_ker.mp x.2.2)
@@ -228,9 +215,9 @@ private lemma col_D08 {M : Matrix ιP ιP K} {c : K}
     (hc : M *ᵥ KTabC.e1P K = c • KTabC.e1P K) :
     M x₁ x₀ = 0 ∧ M y₁ x₀ = 0 ∧ M y₀ x₀ = 0 := by
   refine ⟨?_, ?_, ?_⟩
-  · simpa [mulVec_apply_D08, KTabC.e1P, Pi.single_apply] using congrFun hc x₁
-  · simpa [mulVec_apply_D08, KTabC.e1P, Pi.single_apply] using congrFun hc y₁
-  · simpa [mulVec_apply_D08, KTabC.e1P, Pi.single_apply] using congrFun hc y₀
+  · simpa [ClassicalInvolution.Q3.Q3TPS.mulVec_apply4, KTabC.e1P, Pi.single_apply] using congrFun hc x₁
+  · simpa [ClassicalInvolution.Q3.Q3TPS.mulVec_apply4, KTabC.e1P, Pi.single_apply] using congrFun hc y₁
+  · simpa [ClassicalInvolution.Q3.Q3TPS.mulVec_apply4, KTabC.e1P, Pi.single_apply] using congrFun hc y₀
 
 end StabShape
 

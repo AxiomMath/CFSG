@@ -277,9 +277,6 @@ theorem map_rootGroup_le_map_negUnipotent {γ : Fin D.rank → ℤ} (hγ : γ �
     (h : ht γ < 0) : (D.rootGroup γ).map Ψ ≤ (negUnipotent D).map Ψ :=
   Subgroup.map_mono (rootGroup_le_negUnipotent hγ h)
 
-private theorem conjSub_conjSub_inv' (X : Subgroup G) (g : G) : conjSub (conjSub X g) g⁻¹ = X := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
 theorem mem_lambdaSet_of_commuting_negUnipotent (h : Hyp G R) (hA : A ∈ R)
     (hAne : sigmaSet R A ≠ lambdaSet R A) (hmax : IsSigmaMaximal R (centralGroup R A))
     (hA₀ : A₀ ∈ omegaSet R A) (hF : CompFrame R A A₀ D n H Ψ) {E : Subgroup G}
@@ -350,7 +347,7 @@ theorem mem_lambdaSet_of_commuting_negUnipotent (h : Hyp G R) (hA : A ∈ R)
   have hcfix : ∀ X : Subgroup K, conjSub (X.map Ψ) c⁻¹ = X.map Ψ := fun X =>
     conjSub_of_forall_commute fun _ ⟨y, _, hy⟩ => hy ▸ (hc y).inv_left
   have hET : conjSub E (Ψ g) = conjSub T c⁻¹ := by
-    rw [← hvT, ← (hc g).eq, conjSub_mul, conjSub_conjSub_inv']
+    rw [← hvT, ← (hc g).eq, conjSub_mul, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
   have hEg : Commuting (conjSub E (Ψ g)) U := by
     rw [hET]
     have h1 := hTU.conjSub c⁻¹
@@ -366,7 +363,7 @@ theorem mem_lambdaSet_of_commuting_negUnipotent (h : Hyp G R) (hA : A ∈ R)
     have h2 := hPT.symm.conjSub c⁻¹
     rwa [hPdef, hcfix] at h2
   have h2 := h1.conjSub (Ψ s)⁻¹
-  rwa [conjSub_conjSub_inv', conjSub_conjSub_inv'] at h2
+  rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h2
 
 theorem natural_of_commuting_negUnipotent (h : Hyp G R) (hA : A ∈ R)
     (hAne : sigmaSet R A ≠ lambdaSet R A) (hmax : IsSigmaMaximal R (centralGroup R A))

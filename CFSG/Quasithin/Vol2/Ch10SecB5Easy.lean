@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB4Main
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAUDef
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAUGen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KACover
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUPairCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,8 +14,7 @@ open Matrix Subgroup CFSG CFSG.ComponentClassification.Burgoyne.U
   CFSG.ComponentClassification.Burgoyne.Proj
   CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-open CFSG.ComponentClassification.Burgoyne.PSL (commutator_eq_self_of_isQuasisimple
-  eq_scalar_of_commute_single)
+open CFSG.ComponentClassification.Burgoyne.PSL (eq_scalar_of_commute_single)
 open scoped MatrixGroups commutatorElement
 
 section Cover
@@ -114,7 +114,7 @@ theorem kaPr_commutator_eq [Finite K] (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m) {l : K
   have hQ := isQuasisimple_range_prSLHom h h2 hl hN hm hK4
   refine le_antisymm (kaPr_commutator_le h h2 hl hN) ?_
   calc (prSLHom (m := m) h h2 hl hN).range = ⁅(prSLHom (m := m) h h2 hl hN).range,
-        (prSLHom (m := m) h h2 hl hN).range⁆ := (commutator_eq_self_of_isQuasisimple hQ).symm
+        (prSLHom (m := m) h h2 hl hN).range⁆ := (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQ).symm
     _ ≤ _ := Subgroup.commutator_mono (kaPr_range_le h h2 hl hN) (kaPr_range_le h h2 hl hN)
 
 theorem kaPr_form [Finite K] (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m) {l : K} (hl : l ≠ 0)
@@ -154,7 +154,7 @@ theorem kaPr_form [Finite K] (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m)
       (((D : GL (Fin (m + m)) K)⁻¹ : GL (Fin (m + m)) K) :
         Matrix (Fin (m + m)) (Fin (m + m)) K) =
       ((g : GL (Fin (m + m)) K) : Matrix (Fin (m + m)) (Fin (m + m)) K) := fun g hg =>
-    uSemilinear_eq_of_fix h (by omega) (commutator_eq_self_of_isQuasisimple hQ) hfix hg
+    uSemilinear_eq_of_fix h (by omega) (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQ) hfix hg
   have h01 : (⟨0, by omega⟩ : Fin m) ≠ ⟨1, by omega⟩ := by simp
   set N := prPhi m l (single (⟨0, by omega⟩ : Fin m) ⟨1, by omega⟩ (1 : K))
     (-single (⟨1, by omega⟩ : Fin m) ⟨0, by omega⟩ (1 : K)) with hNdef
@@ -278,7 +278,7 @@ theorem kaPr_hfix [Finite K] (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m)
     (uConjAut h (by omega)).comp (kaPrTorHom h h2 hl hN) with hρ
   have hle : P' ≤ ρ.range := by
     intro e he
-    have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hr hr2 hP' he
+    have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hr hr2 hP' he
     obtain ⟨D, τ, rfl⟩ := exists_uConjAut_mul_uFieldAut h hn hq e
     obtain ⟨hτ, a, b, hab, hD⟩ := kaPr_form h hp2 h2 hm hl hN (D := D) (τ := τ) hodd
       (pow_orderOf_eq_one _) (hcomm _ he) (fun g hg => hfixP _ he _ ⟨g, hg, rfl⟩)
@@ -335,7 +335,7 @@ theorem kaPr_all [Finite K] (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m) 
   refine ka_all_of_components_fix (ka_conj_inj_pu hK hn hnq)
     (projH (StatedSU (m + m) (p ^ f) K)) projH_surjective (uLift h A₀ 1) hθα (S := L)
     (fun g hg => mem_kaFix.1 (kaPr_range_le h h2 hl hN hg)) ?_
-    (commutator_eq_self_of_isQuasisimple hQ)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQ)
     (m := 1) (fun _ => L) (fun _ => hQ) (fun _ => le_rfl) (le_iSup (fun _ : Fin 1 => L) 0)
     (fun _ x hx g hg => L.mul_mem (L.mul_mem hx hg) (L.inv_mem hx))
     (kaPr_hfix h hp2 h2 hm hl hN)
@@ -347,7 +347,7 @@ theorem kaPr_all [Finite K] (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m) 
     exact hx
   have hxn := ka_cover_mem_normalizer (projH (StatedSU (m + m) (p ^ f) K))
     (fun z hz g => kaPr_ker_central z hz g) (uLift h A₀ 1) hθα hxα
-  have hxn' := ka_normalizer_commutator hxn
+  have hxn' := elemMod_normalizer_comm hxn
   rw [hcc] at hxn'
   exact (Subgroup.mem_normalizer_iff.1 hxn' g).1 hg
 

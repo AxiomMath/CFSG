@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GH72.G3bFive
 public import CFSG.LocalAnalysis.GH72.L2Local
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -39,14 +41,14 @@ theorem lemma_3_6 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
   have hz₁1' : z₁ ≠ 1 := hz₁1.1
   have hz₁2 : z₁ * z₁ = 1 := by
     rw [← pow_two]
-    exact sq_eq_one_of_mem_kleinFour h₁ hz₁S₁
+    exact kleinFour_sq h₁ hz₁S₁
   have key : ∀ v ∈ (𝔖.S : Subgroup G), v ∉ 𝔖.S₁ → v ∉ 𝔖.S₂ → orderOf v = 2 →
       IsConj v (z₁ * z₂) := by
     intro v hvS hvS₁ hvS₂ hvord
     obtain ⟨v₁, hv₁S₁, v₂, hv₂S₂, hv_eq⟩ := 𝔖.decomp.mem_iff.1 hvS
     have hv₁2 : v₁ * v₁ = 1 := by
       rw [← pow_two]
-      exact sq_eq_one_of_mem_kleinFour h₁ hv₁S₁
+      exact kleinFour_sq h₁ hv₁S₁
     have hv_sq : v * v = 1 := by
       rw [← pow_two, ← hvord]
       exact pow_orderOf_eq_one v

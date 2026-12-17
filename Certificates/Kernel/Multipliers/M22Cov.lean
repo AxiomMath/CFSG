@@ -59,7 +59,7 @@ theorem dvd_orderOf_of_mono {N n : ℕ} (R : List (List (Fin m × Bool)))
     (hp : CFSG.KC.Mono.paramsOK N n C R.length = true)
     (h : ∀ x < N, CFSG.KC.Mono.pointOK T m N n C Rc Wc x = true) {k : ℕ} (hk : k < R.length)
     (hC : C k = 1) : n ∣ orderOf (zk R w k) := by
-  obtain ⟨E, _, ψ, τ, hτ, hψ⟩ := CFSG.Certificates.Mono.mono_sound R w hR hW hp h
+  obtain ⟨E, _, ψ, τ, hτ, hψ⟩ := CFSG.Certificates.Mono.mono_sound_proved R w hR hW hp h
   have e : ψ (zk R w k) = τ (Multiplicative.ofAdd (1 : ZMod n)) := by
     rw [zk, List.getD_eq_getElem _ _ hk, hψ k hk, hC, Nat.cast_one]
   have h1 : orderOf (ψ (zk R w k)) = n := by
@@ -194,7 +194,7 @@ theorem z_eq_one {k : ℕ} (hk : k < 6) (cs t : List ℤ)
       t.getD d 0) (h1 : t.getD k 0 = 1)
     (hoff : ∀ d < 9, d ≠ k → d ≠ k → d ≠ 6 → d ≠ 7 → t.getD d 0 = 0) : z k = 1 := by
   have e := zprod_target gg_comm 9 cs rhos rhos_one t ht
-  rw [zprod_eq_single (k := k) (by omega) h1 fun d hd hdk => pow_off hoff d hd hdk hdk] at e
+  rw [CFSG.Certificates.LabZ.zprod_eq_single (k := k) (by omega) h1 fun d hd hdk => pow_off hoff d hd hdk hdk] at e
   rw [← gg_rel hk, e]
 
 theorem z0_eq : z 0 = 1 :=

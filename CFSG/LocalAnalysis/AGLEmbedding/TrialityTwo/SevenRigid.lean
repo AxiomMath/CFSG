@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.SevenLevi
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.SevenGroup
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.SevenStab
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -67,9 +68,6 @@ theorem endo_ne_one {g : StatedOmega (StatedQuadPlus 4 K)} (hg : orderOf g = 7) 
   rw [hg1, orderOf_one] at hg
   exact absurd hg (by norm_num)
 
-theorem finrank_eight : finrank K (Fin 4 ⊕ Fin 4 → K) = 8 := by
-  rw [finrank_split]
-
 theorem exists_solid :
     ∃ T : Submodule K (Fin 4 ⊕ Fin 4 → K), finrank K T = 4 ∧ ∀ x ∈ T, quadPlus 4 K x = 0 :=
   ⟨flag 4 K 4, finrank_flag le_rfl, fun _ hx => quadPlus_eq_zero_of_mem_flag hx⟩
@@ -85,7 +83,7 @@ theorem mem_stab_iff (hK : Nat.card K = 2) {g : StatedOmega (StatedQuadPlus 4 K)
     (h : StatedOmega (StatedQuadPlus 4 K)) :
     h ∈ fixedObjectsStabilizer g ↔ lin h ∈ levStab (quadPlus 4 K) (endo g) F := by
   have hiff := forall_map_eq_iff hK (endo_pow_eq_one hg) (endo_ne_one hg) (endo_isometry g)
-    (nondegenerate_polarBilin_quadPlus 4 K) finrank_eight F (lin h)
+    (nondegenerate_polarBilin_quadPlus 4 K) ClassicalInvolution.Q3.TL4.finrank_d4 F (lin h)
   rw [mem_levStab, ← hiff, ← fixedObjects_eq]
   simp only [fixedObjectsStabilizer, Subgroup.mem_iInf, mem_statedDerivedSubspaceStabilizer]
   exact ⟨fun hW => ⟨lin_mem_orthogonalGroup h, fun W hW' => hW W hW'⟩,
@@ -167,7 +165,7 @@ open Seven
 theorem sevenFixedRigid_holds : SevenFixedRigid := by
   intro K _ _ hK g hg
   obtain ⟨F⟩ := exists_frame hK (endo_pow_eq_one hg) (endo_ne_one hg) (endo_isometry g)
-    (nondegenerate_polarBilin_quadPlus 4 K) finrank_eight exists_solid
+    (nondegenerate_polarBilin_quadPlus 4 K) ClassicalInvolution.Q3.TL4.finrank_d4 exists_solid
   set e := stabEquiv hK hg F
   have hL : CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsLThreeTwo
       (fixedObjectsStabilizer g) := by

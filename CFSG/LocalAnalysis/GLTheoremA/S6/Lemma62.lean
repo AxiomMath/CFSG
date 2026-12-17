@@ -26,9 +26,9 @@ theorem partC (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4) (h145 : I145Us
   obtain ⟨hKL, hKsub, hJK⟩ := layerClosure_facts hp h183 hX hAD hDel hJC
   have hS1 : S ≤ GLAPPrimeCoreOf p (Subgroup.centralizer (A : Set G)) :=
     hSK.trans (glaPPrimeCoreOf_le_of_isSubnormal hp hKsub)
-  have hAel : IsElemAbelian p A := isElemAbelian_mono hDel hAD
+  have hAel : IsElemAbelian p A := MovingAround.l1110_isElemAbelian_of_le hDel hAD
   have hAb : A ≤ Subgroup.centralizer ({b} : Set G) := isElemAbelian_le_centralizer hAel hbA
-  have hI := h145 hp hp2 _ A hCb hAb (isPGroup_of_isElemAbelian hAel)
+  have hI := h145 hp hp2 _ A hCb hAb (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
   have hCbA : Subgroup.centralizer ({b} : Set G) ⊓ Subgroup.centralizer (A : Set G) =
       Subgroup.centralizer (A : Set G) :=
     inf_eq_right.2 (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hbA))
@@ -52,7 +52,7 @@ theorem partD (hc : S6Ctx G p) (h183 : Input18_3_4) (hLB : LBalanceAt G p)
   have hDB : D ≤ B := hD.1.1
   have hbB : b ∈ B := hDB hbD
   have hBel : IsElemAbelian p B := hBmax.1
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hBel hDB
+  have hDel : IsElemAbelian p D := MovingAround.l1110_isElemAbelian_of_le hBel hDB
   have hJC : GLAPComponent p (Subgroup.centralizer (D : Set G)) J := J_comp_centralizer hp hT hD
   have hCb : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({b} : Set G)) := kGroup_centralizer hc hb1
   have hDCb : D ≤ Subgroup.centralizer ({b} : Set G) := isElemAbelian_le_centralizer hDel hbD
@@ -79,7 +79,7 @@ theorem partD (hc : S6Ctx G p) (h183 : Input18_3_4) (hLB : LBalanceAt G p)
       refine ⟨E, hEB, hEel, hEcard, fun hbot => hlayer ?_⟩
       have hCE : Subgroup.centralizer (E : Set G) ≤ Subgroup.centralizer (D : Set G) :=
         Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hDE)
-      have hsn := isSubnormal_inf hMJC.2.1 (Subgroup.centralizer (E : Set G))
+      have hsn := IsSubnormal.inf hMJC.2.1 (Subgroup.centralizer (E : Set G))
       have e : closureIn K₁ B ⊓ Subgroup.centralizer (D : Set G) ⊓ Subgroup.centralizer (E : Set G) =
           closureIn K₁ B ⊓ Subgroup.centralizer (E : Set G) := by
         rw [inf_assoc, inf_eq_right.2 hCE]
@@ -87,7 +87,7 @@ theorem partD (hc : S6Ctx G p) (h183 : Input18_3_4) (hLB : LBalanceAt G p)
       have := glaPLayer_le_of_isSubnormal hp hsn
       rw [hbot] at this
       exact le_bot_iff.1 this
-    · have hDp : IsPGroup p D := isPGroup_of_isElemAbelian hDel
+    · have hDp : IsPGroup p D := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hDel
       have : Fact p.Prime := ⟨hp⟩
       obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hDp
       have h2k : p ^ 2 ≤ p ^ k := hk ▸ hD.1.2.1
@@ -97,7 +97,7 @@ theorem partD (hc : S6Ctx G p) (h183 : Input18_3_4) (hLB : LBalanceAt G p)
         omega
       obtain ⟨E, hED, hEcard⟩ := S3.exists_card_pow_le hp hDel (r := 3)
         (by rw [hk]; exact Nat.pow_dvd_pow p hk3)
-      have hEel : IsElemAbelian p E := isElemAbelian_mono hDel hED
+      have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hDel hED
       refine ⟨E, hED.trans hDB, hEel, hEcard, fun hbot => hJne ?_⟩
       have hCE : Subgroup.centralizer (D : Set G) ≤ Subgroup.centralizer (E : Set G) :=
         Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hED)
@@ -106,15 +106,15 @@ theorem partD (hc : S6Ctx G p) (h183 : Input18_3_4) (hLB : LBalanceAt G p)
         refine iSup₂_le fun g hg => ?_
         have hgC : g ∈ Subgroup.centralizer ({b} : Set G) := by
           rw [Subgroup.mem_centralizer_singleton_iff]
-          exact isElemAbelian_commute hBel hg hbB
+          exact RankThreeUC.S15.tiPair_comm hBel hg hbB
         have h1 := gLBConj_mono (g := g) hK₁comp.1
         rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hgC)] at h1
       have hDN : D ≤ Subgroup.normalizer ((closureIn K₁ B ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) := by
         intro d hd
-        refine i183_mem_normalizer_inf (le_normalizer_closureIn K₁ B (hDB hd)) (Subgroup.le_normalizer ?_)
+        refine i183_mem_normalizer_inf (le_normalizer_closureIn_S4S K₁ B (hDB hd)) (Subgroup.le_normalizer ?_)
         rw [Subgroup.mem_centralizer_iff]
         intro e he
-        exact isElemAbelian_commute hDel (hED he) hd
+        exact RankThreeUC.S15.tiPair_comm hDel (hED he) hd
       have hKG : CFSG.Open.IsKGroup ↥(closureIn K₁ B ⊓ Subgroup.centralizer (E : Set G) ⊔ D) :=
         CFSG.Open.IsKGroup.of_le hCb (sup_le (inf_le_left.trans hMC) hDCb)
       have hbal := glaPLayer_inf_centralizer_le hp hLB hKG hDp hDN
@@ -170,7 +170,7 @@ theorem lemma62_holds (hc : S6Ctx G p) (hin : Lemma62Inputs G p) : Lemma62At G p
   have hSK := L62.partB hc hin.input18_3_4 hin.diag hin.chevClosure hin.i1416 hin.i2019 h145 hq hq2
     hqp hT hD hAD hidx hJ₀J hJ₀cov hS2 hSA hJ₀S hSJ₀
   obtain ⟨b, hbA, hb1⟩ := L62.exists_ne_one_mem hp hD.1.2.1 hAD hidx
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hT.1.1.1 hD.1.1
+  have hDel : IsElemAbelian p D := MovingAround.l1110_isElemAbelian_of_le hT.1.1.1 hD.1.1
   have hJC := L62.J_comp_centralizer hp hT.1 hD
   have hX := L62.centralizer_isKGroup hc hbA hb1
   have hCb : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({b} : Set G)) := kGroup_centralizer hc hb1

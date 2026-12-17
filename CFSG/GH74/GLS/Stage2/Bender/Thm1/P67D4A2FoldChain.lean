@@ -12,9 +12,6 @@ namespace CFSG.GH74.GLS.SP
 
 variable {X : Type*} [Group X]
 
-theorem chain_intList_nodup (i j : ℤ) : (intList i j).Nodup :=
-  List.Nodup.map (fun a b h => by simpa using h) List.nodup_range
-
 theorem chain_mem_chainProd_iff (A : ℤ → Subgroup X) :
     ∀ l : List ℤ, l.Nodup → ∀ x : X,
       x ∈ chainProd A l ↔ ∃ f : ℤ → X, (∀ k ∈ l, f k ∈ A k) ∧ (l.map f).prod = x
@@ -167,8 +164,8 @@ theorem mem_chainProd_foldRoot_iff (hf : FoldData R φ) {i j : ℤ} (hi : 1 ≤ 
   have hlo : 1 ≤ foldLo i := by unfold foldLo; omega
   have hhi : foldHi j ≤ 6 := by unfold foldHi; omega
   have hlh : foldLo i ≤ foldHi j + 1 := by unfold foldLo foldHi; omega
-  rw [chain_mem_chainProd_iff _ _ (chain_intList_nodup i j),
-    chain_mem_chainProd_iff _ _ (chain_intList_nodup _ _)]
+  rw [chain_mem_chainProd_iff _ _ (BNPair.intList_nodup i j),
+    chain_mem_chainProd_iff _ _ (BNPair.intList_nodup _ _)]
   constructor
   · rintro ⟨g, hg, rfl⟩
     have hfix : φ ((intList i j).map g).prod = ((intList i j).map g).prod := by

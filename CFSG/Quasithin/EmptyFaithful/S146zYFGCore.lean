@@ -25,7 +25,7 @@ theorem exists_closure_pair_eq_of_le {G : Type*} [Group G] [Finite G] {P F : Sub
   · refine ⟨a, haF, a, haF, ?_⟩
     rw [Set.pair_eq_singleton, ← Subgroup.zpowers_eq_closure, hzF]
   have hlt : Subgroup.zpowers a < F := lt_of_le_of_ne (Subgroup.zpowers_le.2 haF) hzF
-  obtain ⟨b, hbF, hbz⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hbF, hbz⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨a, haF, b, hbF, ?_⟩
   have hcl_le : Subgroup.closure ({a, b} : Set G) ≤ F :=
     (Subgroup.closure_le F).2 (by rintro x (rfl | rfl) <;> assumption)
@@ -140,16 +140,5 @@ theorem exists_normalizing_isPGroup_two_ne_bot_of_card {Y : Type*} [Group Y] [Fi
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le N)).1 ?_
     rw [hVsub]
     exact hN
-
-theorem exists_proper_overgroup_of_normal_isPGroup {Y : Type*} [Group Y] [Finite Y]
-    (hBT : Holds Y 2) {U H V : Subgroup Y} (hU : IsSylowOf 2 U ⊤) (hUH : U ≤ H) (hV : V ≠ ⊥)
-    (hV2 : IsPGroup 2 V) (hHV : H ≤ Subgroup.normalizer (V : Set Y)) :
-    ∃ Q : Subgroup Y, Q ≠ ⊤ ∧ H ≤ Q ∧ Subgroup.normalizer (U : Set Y) ≤ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, Q, hQ, hNQ, -, -, hSQ⟩ := hBT V hV hV2
-  have hHQ : H ≤ Q := hHV.trans hNQ
-  exact ⟨Q, hQ, hHQ, normalizer_le_of_isSylowOf
-    (isSylowOf_of_sylow S (Subgroup.le_normalizer.trans hSQ))
-    (hU.of_le (hUH.trans hHQ) le_top) hSQ⟩
 
 end CFSG.Quasithin.S146zY

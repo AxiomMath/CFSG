@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailCharTwoSign
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSmallFieldPerfect
 public import CFSG.ClassicalGroups.Alternating.Generation
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -17,26 +21,10 @@ open LinearMap (BilinForm)
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-theorem zmod_two_mul_self (c : ZMod 2) : c * c = c := by
-  fin_cases c <;> rfl
-
-theorem polar_self_zmod_two (Q : QuadraticForm (ZMod 2) W) (x : W) : polar Q x x = 0 := by
-  rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-
 theorem map_add_smul_of_polar_eq_zero {Q : QuadraticForm (ZMod 2) W} {v x : W} (hv : Q v = 1)
     (hx : polar Q v x = 0) (c : ZMod 2) : Q (x + c • v) = Q x + c := by
   rw [QuadraticMap.map_add Q, QuadraticMap.map_smul, hv, polar_smul_right, polar_comm, hx,
-    smul_zero, add_zero, smul_eq_mul, mul_one, zmod_two_mul_self]
-
-theorem reflect_apply_eq_add_of_map_eq_one {Q : QuadraticForm (ZMod 2) W} {b : W} (hb : Q b = 1)
-    (x : W) : reflect Q b x = x + polar Q x b • b := by
-  rw [reflect_apply (by rw [hb]; exact one_ne_zero), hb, div_one, polar_comm, sub_eq_add_neg,
-    ← neg_smul, ZMod.neg_eq_self_mod_two]
+    smul_zero, add_zero, smul_eq_mul, mul_one, zmod2_mul_self]
 
 section Quotient
 
@@ -50,7 +38,7 @@ theorem mem_vPerp {x : W} : x ∈ vPerp Q v ↔ polar Q v x = 0 := by
   rw [vPerp, LinearMap.mem_ker, polarBilin_apply_apply]
 
 theorem self_mem_vPerp : v ∈ vPerp Q v :=
-  mem_vPerp.2 (polar_self_zmod_two Q v)
+  mem_vPerp.2 (polar_self_zmod Q v)
 
 theorem vPerp_eq_orthogonal :
     vPerp Q v = LinearMap.BilinForm.orthogonal (polarBilin Q) (Submodule.span (ZMod 2) {v}) := by
@@ -119,7 +107,7 @@ theorem barB_mk (x y : vPerp Q v) :
 theorem barB_isAlt : (barB Q v).IsAlt := fun x =>
   Submodule.Quotient.induction_on _ x fun x => by
     rw [barB_mk]
-    exact polar_self_zmod_two Q x
+    exact polar_self_zmod Q x
 
 theorem polarBilin_isRefl : (polarBilin Q).IsRefl :=
   (QuadraticMap.isSymm_polarBilin Q).isRefl
@@ -249,15 +237,15 @@ theorem kappaGL_mk (g : stabO Q v) (x : vPerp Q v) :
   rfl
 
 theorem kappaGL_mem (g : stabO Q v) :
-    kappaGL Q v g ∈ LinearMap.BilinForm.isometryGroup (barB Q v) := by
-  refine LinearMap.BilinForm.mem_isometryGroup_iff.2 fun x y => ?_
+    kappaGL Q v g ∈ LinearMap.isometryGroup (barB Q v) := by
+  refine LinearMap.mem_isometryGroup_iff.2 fun x y => ?_
   induction x using Submodule.Quotient.induction_on
   induction y using Submodule.Quotient.induction_on
   rw [kappaGL_mk, kappaGL_mk, barB_mk, barB_mk, coe_perpEquiv, coe_perpEquiv,
     polar_map_of_mem g.2.1]
 
 variable (Q v) in
-@[expose] def kappa : stabO Q v →* LinearMap.BilinForm.isometryGroup (barB Q v) :=
+@[expose] def kappa : stabO Q v →* LinearMap.isometryGroup (barB Q v) :=
   (kappaGL Q v).codRestrict _ kappaGL_mem
 
 theorem coe_kappa_mk (g : stabO Q v) (x : vPerp Q v) :
@@ -266,7 +254,7 @@ theorem coe_kappa_mk (g : stabO Q v) (x : vPerp Q v) :
   rfl
 
 variable (Q v) in
-@[expose] def kappaS : stabS Q v →* LinearMap.BilinForm.isometryGroup (barB Q v) :=
+@[expose] def kappaS : stabS Q v →* LinearMap.isometryGroup (barB Q v) :=
   (kappa Q v).comp (Subgroup.inclusion stabS_le_stabO)
 
 theorem coe_kappaS_mk (g : stabS Q v) (x : vPerp Q v) :
@@ -323,7 +311,7 @@ theorem kappa_surjective [FiniteDimensional (ZMod 2) W] (hQ : (polarBilin Q).Non
       LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (BarW Q v)
         (symplecticTransvection (barB Q v) hB a c) ∈ (kappaGL Q v).range := by
     intro a c
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [symplecticTransvection_zero, map_one]
       exact one_mem _
     · obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective _ a
@@ -344,7 +332,7 @@ theorem kappa_surjective [FiniteDimensional (ZMod 2) W] (hQ : (polarBilin Q).Non
     | inv g _ hg => rw [map_inv]; exact inv_mem hg
   have hg : LinearMap.GeneralLinearGroup.ofLinearEquiv (e : BarW Q v ≃ₗ[ZMod 2] BarW Q v) ∈
       bilinIsometryGroup (barB Q v) := fun x y =>
-    LinearMap.BilinForm.mem_isometryGroup_iff.1 e.2 x y
+    LinearMap.mem_isometryGroup_iff.1 e.2 x y
   rw [alternating_transvection_generation hB hBn] at hg
   obtain ⟨g, hg⟩ := hcl _ hg
   refine ⟨g, Subtype.ext (hg.trans (LinearEquiv.ext fun x => ?_))⟩
@@ -374,7 +362,7 @@ theorem eq_one_or_eq_reflect [FiniteDimensional (ZMod 2) W] (hQ : (polarBilin Q)
     rw [hgx, hQx, zero_smul, add_zero]
   have hv0 : v ≠ 0 := fun h => by rw [h, QuadraticMap.map_zero] at hv; exact zero_ne_one hv
   obtain ⟨w, hw⟩ := exists_polar_ne_zero hQ hv0
-  have hw1 : polar Q v w = 1 := (zmod_two_cases _).resolve_left hw
+  have hw1 : polar Q v w = 1 := (zmod2_cases _).resolve_left hw
   obtain ⟨c, hc⟩ := exists_eq_smul_of_forall_polar_eq_zero v hQ (u := g w - w) fun x hx => by
     rw [polar_sub_left, ← hfix x hx, polar_map_of_mem hgO, hfix x hx, sub_self]
   have hgw : g w = w + c • v := by rw [← hc, add_sub_cancel]
@@ -386,7 +374,7 @@ theorem eq_one_or_eq_reflect [FiniteDimensional (ZMod 2) W] (hQ : (polarBilin Q)
     rw [map_sub, map_smul, hgw, sub_eq_iff_eq_add] at this
     rw [this, mul_comm, ← smul_smul]
     module
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · left
     exact LinearEquiv.ext fun y => by rw [hgy, zero_mul, zero_smul, add_zero]; rfl
   · right
@@ -440,7 +428,7 @@ variable {B : BilinForm (ZMod 2) W}
 
 theorem nonempty_isometryGroup_mulEquiv_statedSp [FiniteDimensional (ZMod 2) W]
     (hB : B.IsAlt) (hBn : B.Nondegenerate) {r : ℕ} (hr : finrank (ZMod 2) W = 2 * r) :
-    Nonempty (LinearMap.BilinForm.isometryGroup B ≃* StatedSp r (ZMod 2)) := by
+    Nonempty (LinearMap.isometryGroup B ≃* StatedSp r (ZMod 2)) := by
   obtain ⟨m, b, hm, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis B hB hBn
   obtain rfl : m = r := by omega
@@ -465,7 +453,7 @@ theorem binary_nonsingular_vector_stabilizer_symplectic_model {r : ℕ} (hr : 3 
   have hdim : finrank (ZMod 2) (BarW Q v) = 2 * r := by
     have := finrank_barW_add_two hQ hv0
     omega
-  set Sp := LinearMap.BilinForm.isometryGroup (barB Q v)
+  set Sp := LinearMap.isometryGroup (barB Q v)
   obtain ⟨eSp⟩ := nonempty_isometryGroup_mulEquiv_statedSp hB hBn hdim
   have hSpPerf : Group.IsPerfect Sp := by
     have := symplectic_small_field_perfect r (ZMod 2) (Or.inr ⟨Nat.card_zmod 2, hr⟩)

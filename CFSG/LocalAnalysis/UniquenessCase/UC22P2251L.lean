@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
 public import CFSG.RankThree.PartOne.CTP.SeitzL2
 public import CFSG.RankThree.PartTwo.Sec21.Item22L2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_orderOf_three_fixed_psl2FieldAut (F : Type) [Field F] [CharP F 2]
       (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))) := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', eq_bot_iff]
     intro x hx
-    exact Subgroup.mem_bot.2 (CFSG.RankThree.PartTwo.Sec21.eq_one_of_mem_center_sl2 hx)
+    exact Subgroup.mem_bot.2 (eq_one_of_mem_center_sl2 hx)
   refine ⟨QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))
     CFSG.RankThree.PartTwo.Sec21.sl2OrderThree, ?_, fun τ => ?_⟩
   · rw [orderOf_injective _ hinj, CFSG.RankThree.PartTwo.Sec21.orderOf_sl2OrderThree]
@@ -62,7 +63,7 @@ theorem exists_fixed_orderOf_three {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X 
 theorem isCyclic_range_inf_inner_of {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) {p : ℕ}
     (hcp : ∀ B : Subgroup X, IsPGroup p B → IsCyclic B) {P : Type} [Group P] (hexp : ∀ x : P, x ^ p = 1)
     (φ : P →* MulAut X) : IsCyclic ↥(φ.range ⊓ (MulAut.conj : X →* MulAut X).range) := by
-  have hinj := P22y.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set B : Subgroup X := (φ.range ⊓ (MulAut.conj : X →* MulAut X).range).comap MulAut.conj
   have hBp : IsPGroup p B := by
     intro b

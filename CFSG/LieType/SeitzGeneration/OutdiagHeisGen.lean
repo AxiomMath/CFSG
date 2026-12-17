@@ -3,6 +3,10 @@ module
 public import CFSG.LieType.SeitzGeneration.OuterLinearWide
 public import CFSG.LieType.SeitzGeneration.HeisLinearNormal
 public import CFSG.LieType.SeitzGeneration.HeisLinearGen
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Logic.Equiv.Fin.Rotate
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 
 public section
 
@@ -62,11 +66,6 @@ section Normal
 
 variable {F : Type*} [Field F]
 
-theorem val_finRotate_mod' {p : ℕ} (_hp : 0 < p) (k : Fin p) :
-    ((finRotate p k : Fin p) : ℕ) = ((k : ℕ) + 1) % p := by
-  have : NeZero p := ⟨_hp.ne'⟩
-  rw [finRotate_apply, Fin.val_add, Fin.val_one', Nat.add_mod_mod]
-
 theorem heisenberg_normal_form_matrix {p : ℕ} (hp : p.Prime) {ω c : F}
     (hω : IsPrimitiveRoot ω p) (hζ : ∃ ζ : F, IsPrimitiveRoot ζ p)
     {X Y : Matrix (Fin p) (Fin p) F} (hX : IsUnit X) (hXp : X ^ p = c • 1)
@@ -108,7 +107,7 @@ theorem heisenberg_normal_form_matrix {p : ℕ} (hp : p.Prime) {ω c : F}
   have hli : LinearIndependent F (fun k : Fin p => (X ^ (k : ℕ)).mulVec v) :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' Y)
       (fun k : Fin p => ξ * ω ^ (k : ℕ)) hinj (fun k : Fin p => (X ^ (k : ℕ)).mulVec v)
-      (fun k => ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]; exact hYu k, hu0 k⟩)
+      (fun k => ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hYu k, hu0 k⟩)
   let b : Module.Basis (Fin p) F (Fin p → F) :=
     basisOfLinearIndependentOfCardEqFinrank' (fun k : Fin p => (X ^ (k : ℕ)).mulVec v) hli
       (by simp)
@@ -296,25 +295,6 @@ theorem sgo_mul_eq_of_inv {p : ℕ} {P : GL (Fin p) F} {M N : Matrix (Fin p) (Fi
   rw [← h]
   simp only [Matrix.mul_assoc, Units.mul_inv_cancel_left]
 
-theorem sgo_conjAut_range {p : ℕ} {g : GL (Fin p) F} {μ : Fˣ}
-    (hμ : (g : Matrix (Fin p) (Fin p) F).det = (μ : F) ^ p) :
-    conjAut p F g ∈ (MulAut.conj : projectiveSL p F →* MulAut (projectiveSL p F)).range := by
-  obtain ⟨g', hg'⟩ : ∃ g' : GL (Fin p) F,
-      g' = GeneralLinearGroup.scalar (Fin p) μ⁻¹ * g := ⟨_, rfl⟩
-  have hdet : (g' : Matrix (Fin p) (Fin p) F).det = 1 := by
-    rw [hg', Units.val_mul, coe_scalarGL, smul_mul, one_mul, Matrix.det_smul, Fintype.card_fin,
-      hμ, ← mul_pow, Units.val_inv_eq_inv_val, inv_mul_cancel₀ (Units.ne_zero μ), one_pow]
-  obtain ⟨X₁, hgX⟩ : ∃ X₁ : SpecialLinearGroup (Fin p) F,
-      SpecialLinearGroup.toGL X₁ = g' :=
-    ⟨⟨(g' : Matrix (Fin p) (Fin p) F), hdet⟩, Units.ext rfl⟩
-  have h1 : conjAut p F g = conjAut p F g' := by
-    rw [hg', map_mul, conjAut_scalar, one_mul]
-  rw [h1, ← hgX]
-  have h2 : conjAut p F (SpecialLinearGroup.toGL X₁) = MulAut.conj (proj p F X₁) :=
-    conjAut_toGL X₁
-  rw [h2]
-  exact MonoidHom.mem_range.2 ⟨proj p F X₁, rfl⟩
-
 end Reduction
 
 section Main
@@ -427,7 +407,7 @@ theorem sgo_planeGen_pair [Finite F] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     have h1 : conjUnit P⁻¹ k ∈ (Subgroup.closure S).comap (conjUnit P) := by
       rw [hK]
       exact Subgroup.mem_top _
-    rw [Subgroup.mem_comap, heisGen_conjUnit_conjUnit_inv] at h1
+    rw [Subgroup.mem_comap, conjUnit_conjUnit_inv] at h1
     exact h1
   exact planeGen_of_closure_fixSL hn hclos
 
@@ -448,7 +428,7 @@ theorem outdiagHeisenbergPlanes_of_singer
     rw [hu, map_one, one_mul]
   have hup : u ^ p = 1 := by
     have hdet := congrArg GeneralLinearGroup.det hu
-    rw [map_mul, map_mul, map_mul, CFSG.RankThree.PartOne.KCLinPlane.det_scalar_gl_units,
+    rw [map_mul, map_mul, map_mul, ggK1Al_det_scalar_units,
       mul_comm (GeneralLinearGroup.det B)] at hdet
     exact mul_right_cancel (b := GeneralLinearGroup.det A * GeneralLinearGroup.det B)
       (by rw [one_mul, ← hdet])

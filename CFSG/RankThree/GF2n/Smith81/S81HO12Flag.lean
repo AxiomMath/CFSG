@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81HOrthRank
 public import CFSG.RankThree.GF2n.Smith81.S81HO12Defs
 public import CFSG.RankThree.PartOne.CTP.StrongPNoncentral
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -20,28 +21,13 @@ section Helpers
 variable {V : Type} [AddCommGroup V] [Module k V] {Q : QuadraticForm k V}
 
 omit [Finite k] in
-private theorem polar_self_zero (x : V) : polar Q x x = 0 := by
-  rw [polar_self, two_smul, CharTwo.add_self_eq_zero]
-
-omit [Finite k] [CharP k 2] in
-private theorem exists_polar_one (hQ : Q.polarBilin.Nondegenerate) {x : V} (hx : x ≠ 0) :
-    ∃ y, polar Q x y = 1 := by
-  by_contra h
-  push Not at h
-  refine hx (hQ.1 x fun y => ?_)
-  show polar Q x y = 0
-  by_contra hy
-  refine h ((polar Q x y)⁻¹ • y) ?_
-  rw [polar_smul_right, smul_eq_mul, inv_mul_cancel₀ hy]
-
-omit [Finite k] in
 private theorem exists_singular_polar_one (hQ : Q.polarBilin.Nondegenerate) {x : V} (hx : x ≠ 0)
     (hQx : Q x = 0) : ∃ y, Q y = 0 ∧ polar Q x y = 1 := by
-  obtain ⟨y, hy⟩ := exists_polar_one hQ hx
+  obtain ⟨y, hy⟩ := OrthRank.exists_polar_eq_one hQ hx
   refine ⟨y - Q y • x, ?_, ?_⟩
   · rw [sub_eq_add_neg, ← neg_smul, QuadraticMap.map_add (Q : V → k), QuadraticMap.map_smul, hQx,
       smul_zero, add_zero, polar_smul_right, polar_comm, hy, smul_eq_mul, mul_one, add_neg_cancel]
-  · rw [polar_sub_right, polar_smul_right, polar_self_zero, smul_zero, sub_zero, hy]
+  · rw [polar_sub_right, polar_smul_right, PartOne.K159.polar_self_zero, smul_zero, sub_zero, hy]
 
 omit [Finite k] [CharP k 2] in
 private theorem polar_sum_left {ι : Type*} [Fintype ι] (a : ι → k) (x : ι → V) (y : V) :
@@ -72,7 +58,7 @@ private theorem exists_fixed_ne_zero [FiniteDimensional k V] (hV : 0 < finrank k
   have h0 : (0 : V) ∈ MulAction.fixedPoints G V := fun g => map_zero (ρ g)
   have hk : 2 ∣ Nat.card k := by
     rw [Nat.card_eq_fintype_card]
-    exact (CharP.cast_eq_zero_iff k 2 _).mp (FiniteField.cast_card_eq_zero k)
+    exact (CharP.cast_eq_zero_iff k 2 _).mp (Nat.cast_card_eq_zero k)
   have hdvd : 2 ∣ Nat.card V := by
     rw [Module.natCard_eq_pow_finrank (K := k)]
     exact hk.trans (dvd_pow_self _ hV.ne')
@@ -110,7 +96,7 @@ theorem exists_flagData {G : Type*} [Group G] (hG : IsPGroup 2 G) (n : ℕ) :
     have hpiso : ∀ g x y, polar Q (ρ g x) (ρ g y) = polar Q x y := fun g x y => by
       simp only [polar, ← map_add, hiso]
     obtain ⟨u, hu0, hρu⟩ := exists_fixed_ne_zero (by omega) hG ρ
-    obtain ⟨u', hu'⟩ := exists_polar_one hQ hu0
+    obtain ⟨u', hu'⟩ := OrthRank.exists_polar_eq_one hQ hu0
     have hinj : ∀ d, polar Q d u = 0 → polar Q d u' = 0 → d = 0 := by
       intro d h1 h2
       let Φ : V →ₗ[k] k × k := (Q.polarBilin.flip u).prod (Q.polarBilin.flip u')
@@ -133,9 +119,9 @@ theorem exists_flagData {G : Type*} [Group G] (hG : IsPGroup 2 G) (n : ℕ) :
       (by
         have h := hpiso g u' u
         rw [hρu] at h
-        rw [polar_sub_left, polar_sub_left, polar_smul_left, polar_self_zero, smul_zero,
+        rw [polar_sub_left, polar_sub_left, polar_smul_left, PartOne.K159.polar_self_zero, smul_zero,
           sub_zero, h, sub_self])
-      (by rw [polar_sub_left, polar_sub_left, polar_smul_left, polar_self_zero, hu',
+      (by rw [polar_sub_left, polar_sub_left, polar_smul_left, PartOne.K159.polar_self_zero, hu',
           smul_eq_mul, mul_one, sub_zero, sub_self])
     simp only [Fin.sum_univ_zero, add_zero]
     rw [sub_sub, sub_eq_zero] at hd
@@ -172,7 +158,7 @@ theorem exists_flagData {G : Type*} [Group G] (hG : IsPGroup 2 G) (n : ℕ) :
       rw [hmemU] at hx ⊢
       rw [hTapp]
       refine ⟨?_, ?_⟩
-      · rw [polar_sub_left, polar_smul_left, polar_self_zero, smul_zero, sub_zero, hpv]
+      · rw [polar_sub_left, polar_smul_left, PartOne.K159.polar_self_zero, smul_zero, sub_zero, hpv]
         exact hx.1
       · rw [polar_sub_right, polar_smul_right, hcv, smul_eq_mul, mul_one, sub_self]
     let ρU : Representation k G U :=
@@ -202,10 +188,10 @@ theorem exists_flagData {G : Type*} [Group G] (hG : IsPGroup 2 G) (n : ℕ) :
     have hdec : ∀ z : V, z - polar Q z c • v₀ - polar Q z v₀ • c ∈ U := fun z => by
       rw [hmemU]
       constructor
-      · rw [polar_sub_left, polar_sub_left, polar_smul_left, polar_smul_left, polar_self_zero,
+      · rw [polar_sub_left, polar_sub_left, polar_smul_left, polar_smul_left, PartOne.K159.polar_self_zero,
           hcv, smul_zero, smul_eq_mul, mul_one, sub_zero, sub_self]
       · rw [polar_sub_right, polar_sub_right, polar_smul_right, polar_smul_right, hcv,
-          polar_self_zero, smul_zero, smul_eq_mul, mul_one, sub_zero, hsymm c z, sub_self]
+          PartOne.K159.polar_self_zero, smul_zero, smul_eq_mul, mul_one, sub_zero, hsymm c z, sub_self]
     have hm : ∀ x : U, polar Q (x : V) v₀ = 0 ∧ polar Q c (x : V) = 0 := fun x => (hmemU x).1 x.2
     have hrad : ∀ x : U, (∀ y : U, polar Q (x : V) (y : V) = 0) → x = 0 := by
       intro x hx
@@ -246,14 +232,14 @@ theorem exists_flagData {G : Type*} [Group G] (hG : IsPGroup 2 G) (n : ℕ) :
     · rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i, rfl⟩ <;>
         rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j, rfl⟩ <;>
         simp only [Fin.cons_zero, Fin.cons_succ]
-      · exact polar_self_zero v₀
+      · exact PartOne.K159.polar_self_zero v₀
       · rw [hsymm]; exact (hm _).1
       · exact (hm _).1
       · exact hF.vv i j
     · rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i, rfl⟩ <;>
         rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j, rfl⟩ <;>
         simp only [Fin.cons_zero, Fin.cons_succ]
-      · exact polar_self_zero c
+      · exact PartOne.K159.polar_self_zero c
       · exact (hm _).2
       · rw [hsymm]; exact (hm _).2
       · exact hF.ww i j
@@ -358,12 +344,12 @@ theorem exists_pairBasis_unitri {V : Type} [AddCommGroup V] [Module k V] [Finite
       · show polar Q u' (v i') = 0
         rw [hsymm]; exact hF.vu' i'
     · rcases hfin2 t with rfl | rfl <;> rcases hfin2 t' with rfl | rfl
-      · rw [hpd0, ite_eq_right h01]; exact polar_self_zero u
+      · rw [hpd0, ite_eq_right h01]; exact PartOne.K159.polar_self_zero u
       · rw [hpd0, ite_eq_left rfl]; exact hF.uu'
       · rw [hpd1, ite_eq_left rfl]
         show polar Q u' u = 1
         rw [hsymm]; exact hF.uu'
-      · rw [hpd1, ite_eq_right h01.symm]; exact polar_self_zero u'
+      · rw [hpd1, ite_eq_right h01.symm]; exact PartOne.K159.polar_self_zero u'
     · rw [ite_eq_right (by simp)]
       rcases hfin2 t with rfl | rfl
       · show polar Q u (w i') = 0
@@ -451,7 +437,7 @@ theorem exists_pairBasis_unitri {V : Type} [AddCommGroup V] [Module k V] [Finite
           · simp only [prank_inr_inl, Fin.val_zero, Fin.val_one] at hpq
             omega
           · show c • polar Q u u + ∑ l, a l * polar Q (v l) u = 0
-            rw [polar_self_zero, smul_zero, zero_add]
+            rw [PartOne.K159.polar_self_zero, smul_zero, zero_add]
             exact Finset.sum_eq_zero fun l _ => by rw [hF.vu, mul_zero]
         · show c • polar Q u (v i') + ∑ l, a l * polar Q (v l) (v i') = 0
           rw [hsymm, hF.vu, smul_zero, zero_add]

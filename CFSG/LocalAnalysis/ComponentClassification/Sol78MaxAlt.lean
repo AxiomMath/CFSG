@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Transport
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78NoStrongEmb
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,11 +15,6 @@ namespace CFSG.ComponentClassification.Sol78
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem pRank_le_of_le {H K : Subgroup X} (h : H ≤ K) : CFSG.pRank 2 ↥H ≤ CFSG.pRank 2 ↥K := by
-  rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top,
-    ← SectionRank.pRank_eq_pRank_top_subgroup, ← SectionRank.pRank_eq_pRank_top_subgroup]
-  exact SectionRank.pRank_mono one_lt_two h
 
 theorem ne_bot_of_isPComponent' {G : Type*} [Group G] {p : ℕ} {L : Subgroup G}
     (hL : IsPComponent p L) : L ≠ ⊥ := by
@@ -74,7 +70,7 @@ theorem commutator_conjugate_ne_bot (h13 : Sol76T13.SolomonThm13Simple) [IsSimpl
     have h1 := Subgroup.commutator_mem_commutator hx hy
     rw [hc, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
     exact h1
-  have hperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJC hJp
+  have hperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJp
   have hJne : J ≠ ⊥ := fun h => ne_bot_of_isPComponent' hJp (by rw [h]; exact bot_subgroupOf _)
   have hne : J ≠ J' := by
     intro h
@@ -126,7 +122,7 @@ theorem commutator_conjugate_ne_bot (h13 : Sol76T13.SolomonThm13Simple) [IsSimpl
       have hle : J' ≤ (FooteLit.oddTwoCoreIn N ⊔ FooteLit.twoLayerIn N) ⊓ coreActionKernel J :=
         le_inf ((FooteLit.le_twoLayerIn_of_isTwoComponentIn hJ'N).trans le_sup_right)
           fun y hy => mem_coreActionKernel_of_commute fun x hx => hcomm x hx y hy
-      exact hrJ'.trans (pRank_le_of_le hle)
+      exact hrJ'.trans (GH74.GLS.C3.Layer1.Back.pRank_mono' hle)
     ·
       by_cases h3 : 3 ≤ s.card
       · exact Or.inl h3
@@ -168,7 +164,7 @@ theorem le_normalizer_oddCoreIn_sup (h13 : Sol76T13.SolomonThm13Simple)
   have hCT : centralizer ((T : Subgroup X) : Set X) = C := by
     rw [hT, zpowers_eq_closure, centralizer_closure]
   have hJmem : FooteLit.IsSolomonMember J := hJs.1.1
-  have hperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJC hJp
+  have hperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJp
   have hJne : J ≠ ⊥ := fun h => ne_bot_of_isPComponent' hJp (by rw [h]; exact bot_subgroupOf _)
   have hTne : T ≠ ⊥ := by
     intro h
@@ -222,7 +218,7 @@ theorem le_normalizer_oddCoreIn_sup (h13 : Sol76T13.SolomonThm13Simple)
       ·
         by_cases hex : ∃ i, J ≤ coreActionKernel (Kf i)
         · obtain ⟨i, hi⟩ := hex
-          exact ⟨i, hrJ.trans (pRank_le_of_le (le_inf (hJL.trans le_sup_right) hi))⟩
+          exact ⟨i, hrJ.trans (GH74.GLS.C3.Layer1.Back.pRank_mono' (le_inf (hJL.trans le_sup_right) hi))⟩
         · push Not at hex
           set i₀ : Fin s.card := ⟨0, by omega⟩ with hi₀
           set i₁ : Fin s.card := ⟨1, hcard⟩ with hi₁
@@ -231,7 +227,7 @@ theorem le_normalizer_oddCoreIn_sup (h13 : Sol76T13.SolomonThm13Simple)
             have h' := ee.injective (Subtype.ext h)
             rw [hi₀, hi₁, Fin.mk.injEq] at h'
             omega
-          refine ⟨i₀, (hrank3 _ (hpump _ (hKfS i₁).1 (hex i₁))).trans (pRank_le_of_le ?_)⟩
+          refine ⟨i₀, (hrank3 _ (hpump _ (hKfS i₁).1 (hex i₁))).trans (GH74.GLS.C3.Layer1.Back.pRank_mono' ?_)⟩
           exact le_inf ((FooteLit.le_twoLayerIn_of_isTwoComponentIn (hKfS i₁).1).trans
             le_sup_right) (GSThmB.B5a.le_coreActionKernel_of_ne (hKfS i₀).1.1 (hKfS i₁).1.1
               (hKfS i₀).1.2 (hKfS i₁).1.2 hne)
@@ -243,13 +239,13 @@ theorem le_normalizer_oddCoreIn_sup (h13 : Sol76T13.SolomonThm13Simple)
         have hKC : FooteLit.solomonKStarOf C ≤ C := iSup₂_le fun K hK => hK.1.1
         have hyY : y ∈ (FooteLit.oddTwoCoreIn C ⊔ FooteLit.twoLayerIn C) ⊓
             coreActionKernel (FooteLit.solomonKStarOf C) :=
-          mem_inf.mpr ⟨mem_sup_left hyO, mem_coreActionKernel_of_commute fun c hc =>
+          mem_inf.mpr ⟨Subgroup.mem_sup_left hyO, mem_coreActionKernel_of_commute fun c hc =>
             mem_centralizer_singleton_iff.mp (hKC hc)⟩
         exact FooteLit.one_le_pRank_of_orderOf_eq_two (g := ⟨y, hyY⟩)
           (by rw [Subgroup.orderOf_mk]; exact hy)
     exact (h13 X inferInstance hna hK C hbal).elim
   have hsne : s.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hemp
     have hbot : FooteLit.solomonKStarOf C = ⊥ := by
       refine le_bot_iff.mp (iSup₂_le fun K hK => ?_)
@@ -306,7 +302,7 @@ theorem le_normalizer_oddCoreIn_sup (h13 : Sol76T13.SolomonThm13Simple)
       refine sup_le le_sup_left ?_
       calc J.map (MulAut.conj h).toMonoidHom ≤ K₁.map (MulAut.conj h).toMonoidHom :=
             map_mono hJK₁
-        _ = K₁ := Sol76.map_conj_eq_of_mem_normalizer (hK₁n hh)
+        _ = K₁ := map_conj_eq_self (hK₁n hh)
         _ = J ⊔ FooteLit.oddCoreIn K₁ := hJO.symm
         _ ≤ W := sup_le le_sup_right (hO₁.trans le_sup_left)
     have := hmap (mem_map_of_mem _ hx)

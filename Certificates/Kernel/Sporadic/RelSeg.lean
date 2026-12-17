@@ -68,7 +68,7 @@ theorem segProd_sel {R : Type} [Monoid R] {RB : Nat → Nat} {mul : Nat → Nat 
             ((fun m => Bool.rec (motive := fun _ => Nat) (mul acc m) m (Nat.beq acc ONE))
               (letM RB Lg x))
             (andB (Nat.ble lo i) (Nat.blt i hi))) :=
-      strictN_eq _ (segProd RB mul ONE Lg lo hi l (Nat.succ i))
+      Ord.strictN_eqO _ (segProd RB mul ONE Lg lo hi l (Nat.succ i))
     have hx := hl x List.mem_cons_self
     have hl' : ∀ y ∈ l, P (letM RB Lg y) := fun y hy => hl y (List.mem_cons_of_mem _ hy)
     rw [e]
@@ -113,31 +113,19 @@ theorem segP_join {r a b c S1 S2 S3 : Nat} (h1 : SegP p d w S Lg RB rels r a b S
   refine ⟨hc3, ?_⟩
   rw [e3, e2, mul_assoc, ← List.prod_append, ← List.map_append, sel_append h1.1 h2.1]
 
-private theorem nthRel_mem : ∀ (l : List (List (Nat × Bool))) (k : Nat), k < lenL l → nthRel l k ∈ l
+public theorem nthRel_mem : ∀ (l : List (List (Nat × Bool))) (k : Nat), k < lenL l → nthRel l k ∈ l
   | [], _, hk => absurd hk (Nat.not_lt_zero _)
   | _ :: _, 0, _ => List.mem_cons_self
   | _ :: l, k + 1, hk => by
     change nthRel l k ∈ _
     exact List.mem_cons_of_mem _ (nthRel_mem l k (Nat.lt_of_succ_lt_succ hk))
 
-private theorem lenL_eq' {α : Type} : ∀ l : List α, lenL l = l.length
+public theorem lenL_eq' {α : Type} : ∀ l : List α, lenL l = l.length
   | [] => rfl
   | _ :: l => by
     change Nat.succ (lenL l) = _
     rw [lenL_eq' l]
     rfl
-
-private theorem rec_and' {f : Nat → Bool} : ∀ m,
-    Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m = true →
-      ∀ g < m, f g = true
-  | 0, _, g, hg => absurd hg (Nat.not_lt_zero g)
-  | m + 1, h, g, hg => by
-    have h' : andB (Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m)
-        (f m) = true := h
-    obtain ⟨h1, h2⟩ := (andB_iff _ _).1 h'
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hg with hg | rfl
-    · exact rec_and' m h1 g hg
-    · exact h2
 
 theorem letM_canon {T L H CM RM ONE LV HV nb : Nat}
     (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : nb = d * S)
@@ -147,11 +135,11 @@ theorem letM_canon {T L H CM RM ONE LV HV nb : Nat}
   subst hnb
   obtain ⟨g, s⟩ := x
   cases s
-  · have h := rec_and' (f := fun g => andB (validM p (d * S) L H (RB (Nat.add (Nat.succ Lg) g)))
+  · have h := Ord.rec_and (f := fun g => andB (validM p (d * S) L H (RB (Nat.add (Nat.succ Lg) g)))
       (Nat.beq (mulR p w S d T L H CM RM (RB (Nat.succ g)) (RB (Nat.add (Nat.succ Lg) g))) ONE))
       Lg hinv g hx
-    exact validM_canon hc ((andB_iff _ _).1 h).1
-  · have h := rec_and' (f := fun i => Bool.rec (motive := fun _ => Bool) true
+    exact validM_canon hc ((KC.SlpM.andB_iff _ _).1 h).1
+  · have h := Ord.rec_and (f := fun i => Bool.rec (motive := fun _ => Bool) true
       (validM p (d * S) L H (RB i)) (Nat.ble 1 i)) (Lg + 1) hroot (g + 1) (by simp at hx; omega)
     have hb1 : Nat.ble 1 (g + 1) = true := Nat.ble_eq.mpr (by omega)
     rw [hb1] at h
@@ -167,9 +155,9 @@ theorem segP_of_check {T L H CM RM ONE LV HV nb r lo hi Sin Sout : Nat}
   have h' : andB (Nat.blt r (lenL rels)) (andB (Nat.blt lo hi) (andB (Nat.ble hi (lenL (nthRel rels r)))
       (Nat.beq (segProd RB (mulR p w S d T L H CM RM) ONE Lg lo hi (nthRel rels r) 0 Sin) Sout))) =
       true := h
-  obtain ⟨hr, h'⟩ := (andB_iff _ _).1 h'
-  obtain ⟨hlh, h'⟩ := (andB_iff _ _).1 h'
-  obtain ⟨-, h'⟩ := (andB_iff _ _).1 h'
+  obtain ⟨hr, h'⟩ := (KC.SlpM.andB_iff _ _).1 h'
+  obtain ⟨hlh, h'⟩ := (KC.SlpM.andB_iff _ _).1 h'
+  obtain ⟨-, h'⟩ := (KC.SlpM.andB_iff _ _).1 h'
   have hseg := Nat.eq_of_beq_eq_true h'
   have hmem := nthRel_mem rels r (Nat.blt_eq.mp hr)
   have hbd := relsBounded_spec hb _ hmem
@@ -201,7 +189,7 @@ theorem rel_of_segP {T L H CM RM ONE LV HV r : Nat}
 theorem relOK_of_range {mul : Nat → Nat → Nat} {ONE lo n : Nat}
     (h : relsRangeOK RB mul rels Lg ONE lo n = true) :
     ∀ k < n, relOK RB mul rels Lg ONE (lo + k) = true :=
-  rec_and' (f := fun k => relOK RB mul rels Lg ONE (Nat.add lo k)) n h
+  Ord.rec_and (f := fun k => relOK RB mul rels Lg ONE (Nat.add lo k)) n h
 
 theorem rels_of_segP {T L H CM RM ONE LV HV : Nat}
     (hc : constsOK p w S d T L H CM RM ONE LV HV = true)

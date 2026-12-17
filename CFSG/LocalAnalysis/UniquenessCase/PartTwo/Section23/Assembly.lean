@@ -137,7 +137,6 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.ONFacts
 public import CFSG.LargeExtraspecial.DWModelSplit
 public import CFSG.LinearAlgebra.RootGroupSL.SLFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCaseTwoCMSection
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.PureVector
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AZCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagLa
@@ -152,7 +151,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82L2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltConf
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltSmall
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Solomon
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
@@ -219,7 +217,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenFiveTwo
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKGen
 public import CFSG.Models.Transport
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Quasithin.Background.B69Main
 public import CFSG.Quasithin.Background.B69Struct
 public import CFSG.Quasithin.Background.C124YLA7Fix
@@ -364,6 +361,12 @@ public import Certificates.Certificate41501
 public import Certificates.Data.E27Q2O
 public import TauCeti.GroupTheory.SemidirectProduct
 import CFSG.GroupTheory.IndexFourQuotientKernel
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+public import CFSG.Quasithin.Background.E11End
+public import CFSG.Quasithin.Background.E11Scalar
+public import CFSG.Quasithin.Background.G10FifteenRing
+public import CFSG.Quasithin.Background.G10Local
+public import CFSG.Quasithin.Background.G11BridgeRestrict
 
 public section
 

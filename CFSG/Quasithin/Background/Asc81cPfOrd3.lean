@@ -1,8 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.Asc81cPfCoord
-public import Certificates.Certificate7224
 public import CFSG.Quasithin.Background.Asc81cPfQuot
+import Certificates.Kernel.Misc.Asc81c.Glue
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Monster.B.Co2.PermArr_2
 
 public section
 
@@ -16,17 +18,9 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.KGroups.Native Check
 
 section Arrays
 
-theorem rep_powA {N : ℕ} {a : Array ℕ} {σ : Equiv.Perm (Fin N)} (h : Rep N a σ) (k : ℕ) :
-    Rep N (powA N a k) (σ ^ k) := by
-  induction k with
-  | zero => simpa [powA] using (rep_idA (n := N))
-  | succ k ih =>
-    rw [pow_succ']
-    exact rep_compA h ih
-
 theorem ord3A_iff {N : ℕ} {a : Array ℕ} {σ : Equiv.Perm (Fin N)} (h : Rep N a σ) :
     ord3A N a = true ↔ σ ^ 3 = 1 :=
-  eqA_iff (rep_powA h 3) rep_idA
+  eqA_iff (GH74.KGroups.NativeChecks.rep_powA h 3) rep_idA
 
 theorem isInvolA_iff {N : ℕ} {a : Array ℕ} {σ : Equiv.Perm (Fin N)} (h : Rep N a σ) :
     isInvolA N a = true ↔ σ * σ = 1 ∧ σ ≠ 1 := by
@@ -86,26 +80,7 @@ end Pick
 
 section Frame
 
-theorem nat_eq_of_xor_eq_zero {a b : ℕ} (h : a ^^^ b = 0) : a = b :=
-  Nat.eq_of_testBit_eq fun k => by
-    have := congrArg (fun x => x.testBit k) h
-    simp only [Nat.testBit_xor, Nat.zero_testBit] at this
-    cases ha : a.testBit k <;> cases hb : b.testBit k <;> simp_all
-
 variable {Q : Type*} [CommGroup Q] [Finite Q]
-
-omit [Finite Q] in
-theorem inv_eq_self_of_sq (hQ : ∀ q : Q, q ^ 2 = 1) (q : Q) : q⁻¹ = q := by
-  have h := hQ q
-  rw [pow_two] at h
-  exact inv_eq_of_mul_eq_one_right h
-
-omit [Finite Q] in
-theorem odd_card_zpowers_of_pow_three {ξ : MulAut Q} (hξ : ξ ^ 3 = 1) :
-    Odd (Nat.card (Subgroup.zpowers ξ)) := by
-  rw [Nat.card_zpowers]
-  have h := orderOf_dvd_of_pow_eq_one hξ
-  rcases (Nat.dvd_prime Nat.prime_three).1 h with h1 | h1 <;> rw [h1] <;> decide
 
 theorem trace_eq_one (hQ : ∀ q : Q, q ^ 2 = 1) {ξ : MulAut Q} (hξ : ξ ^ 3 = 1) {v : Q}
     (hv : v ∈ commSub (⊤ : Subgroup Q) (Subgroup.zpowers ξ)) : v * ξ v * ξ (ξ v) = 1 := by
@@ -114,13 +89,13 @@ theorem trace_eq_one (hQ : ∀ q : Q, q ^ 2 = 1) {ξ : MulAut Q} (hξ : ξ ^ 3 =
   have h1 : ξ (ξ (ξ v)) = v := by
     rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← pow_three', hξ, MulAut.one_apply]
   have hs : v * ξ v * ξ (ξ v) ∈ fixV (Subgroup.zpowers ξ) ⊓ commSub ⊤ (Subgroup.zpowers ξ) := by
-    refine ⟨mem_fixV_zpowers ?_, ?_⟩
+    refine ⟨E6.mem_fixV_zpowers_of_apply_eq ?_, ?_⟩
     · rw [map_mul, map_mul, h1]
       simp only [mul_comm, mul_left_comm]
     · have h2 := commSub_stable' hξm hv
       have h3 := commSub_stable' hξm h2
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hv h2) h3
-  rwa [fixV_inf_commSub_eq_bot' hQ hodd, Subgroup.mem_bot] at hs
+  rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hQ hodd, Subgroup.mem_bot] at hs
 
 omit [Finite Q] in
 theorem coordMap_two_pow {n : ℕ} (e : Fin n → Q) (k : Fin n) :
@@ -157,7 +132,7 @@ theorem coordMap_injective {n : ℕ} {e : Fin n → Q} (he : ∀ k, e k * e k = 
     · exact one_pow 2
   have h3 := congrArg Fin.val (h1 _ h2)
   rw [Fin.xor_val, Nat.mod_eq_of_lt (Nat.xor_lt_two_pow i.2 j.2)] at h3
-  exact Fin.ext (nat_eq_of_xor_eq_zero h3)
+  exact Fin.ext (Nat.eq_of_xor_eq_zero h3)
 
 omit [Finite Q] in
 theorem eq_one_of_mul_eq_one {A B : Subgroup Q} (hAB : B ⊓ A = ⊥) {a b : Q} (ha : a ∈ A)
@@ -207,8 +182,8 @@ theorem exists_pair (hA : 1 < Nat.card (commSub (⊤ : Subgroup Q) (Subgroup.zpo
   refine ⟨e₀, he₀, he₀1, fun h => he₀1 (ξ.injective (h.trans (map_one ξ).symm)), fun h => ?_, he₁,
     ?_⟩
   · have h1 : e₀ ∈ fixV (Subgroup.zpowers ξ) ⊓ commSub ⊤ (Subgroup.zpowers ξ) :=
-      ⟨mem_fixV_zpowers h, he₀⟩
-    rw [fixV_inf_commSub_eq_bot' hQ hodd, Subgroup.mem_bot] at h1
+      ⟨E6.mem_fixV_zpowers_of_apply_eq h, he₀⟩
+    rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hQ hodd, Subgroup.mem_bot] at h1
     exact he₀1 h1
   · have ht := trace_eq_one hQ hξ he₀
     have h2 : ξ (ξ e₀) = (e₀ * ξ e₀)⁻¹ := eq_inv_of_mul_eq_one_right ht
@@ -221,7 +196,7 @@ theorem exists_frame4 (hcard : Nat.card Q = 16) (hB : Nat.card (fixV (Subgroup.z
   have hodd := odd_card_zpowers_of_pow_three hξ
   have hdec := card_fixV_mul_card_commSub hQ hodd
   rw [hB, hcard] at hdec
-  have hbot := fixV_inf_commSub_eq_bot' hQ hodd
+  have hbot := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hQ hodd
   have hQ' := inv_eq_self_of_sq hQ
   obtain ⟨e₀, he₀, h01, h11, h10, he₁, hξe₁⟩ := exists_pair hQ hξ (by omega)
   obtain ⟨e₂, he₂, he₂1⟩ := exists_mem_ne (by omega : 1 < Nat.card (fixV (Subgroup.zpowers ξ))) 1
@@ -286,7 +261,7 @@ theorem exists_frame3 (hcard : Nat.card Q = 8) (hB : Nat.card (fixV (Subgroup.zp
   have hodd := odd_card_zpowers_of_pow_three hξ
   have hdec := card_fixV_mul_card_commSub hQ hodd
   rw [hB, hcard] at hdec
-  have hbot := fixV_inf_commSub_eq_bot' hQ hodd
+  have hbot := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hQ hodd
   have hQ' := inv_eq_self_of_sq hQ
   obtain ⟨e₀, he₀, h01, h11, h10, he₁, hξe₁⟩ := exists_pair hQ hξ (by omega)
   obtain ⟨e₂, he₂, he₂1⟩ := exists_mem_ne (by omega : 1 < Nat.card (fixV (Subgroup.zpowers ξ))) 1
@@ -339,12 +314,6 @@ theorem exists_frame3 (hcard : Nat.card Q = 8) (hB : Nat.card (fixV (Subgroup.zp
     rfl
 
 end Frame
-
-theorem c7224_check4 : check4 = true :=
-  Certificates.certificate7224.1
-
-theorem c7224_check3 : check3 = true :=
-  Certificates.certificate7224.2
 
 section Pre
 
@@ -633,7 +602,7 @@ theorem card_eq_of_closedOK {H : Subgroup (MulAut W)} {N : ℕ} {M : H →* Equi
       rcases hs with rfl | rfl
       · exact key false s hxH rfl hx3
       · exact key true s hyH rfl hy3
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   have : Fintype H := Fintype.ofFinite H
   have hmem : ∀ g : H, g ∈ l.map ev := fun g => by
     obtain ⟨hg, w, hw, hwg⟩ := hall g (hcl ▸ g.2)
@@ -678,13 +647,13 @@ theorem card_fixV_quoAct (hW : ∀ w : W, w ^ 2 = 1) {H Z : Subgroup (MulAut W)}
       rw [quoAct_mk_eq_iff hW hodd] at h1
       refine ⟨w, ?_, rfl⟩
       rw [hzZ]
-      exact mem_fixV_zpowers h1
+      exact E6.mem_fixV_zpowers_of_apply_eq h1
     · rintro ⟨w', hw', hw'eq⟩
       have h1 : z w' = w' := hw' z (hzZ ▸ Subgroup.mem_zpowers z)
       have h2 : quoAct H ⟨z, hzH⟩ (w' : W ⧸ fixV H) = w' := by rw [quoAct_mk]; simp [h1]
       have h3 : ((w' : W) : W ⧸ fixV H) = w := hw'eq
       rw [← h3]
-      exact mem_fixV_zpowers h2
+      exact E6.mem_fixV_zpowers_of_apply_eq h2
   have hle : fixV H ≤ fixV Z := fun v hv z hz => hv z (hZH hz)
   have hidx : ((fixV Z).map (QuotientGroup.mk' (fixV H))).index = (fixV Z).index :=
     Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective _)
@@ -711,12 +680,12 @@ theorem eq_one_of_quoAct_fix (hW : ∀ w : W, w ^ 2 = 1) {x y : MulAut W}
   rw [quoAct_mk_eq_iff hW hox] at h1
   rw [quoAct_mk_eq_iff hW hoy] at h2
   have hw : w ∈ fixV (X ⊔ Y) := by
-    rw [fixV_sup]
+    rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
     refine ⟨?_, ?_⟩
     · rw [hXx]
-      exact mem_fixV_zpowers h1
+      exact E6.mem_fixV_zpowers_of_apply_eq h1
     · rw [hYy]
-      exact mem_fixV_zpowers h2
+      exact E6.mem_fixV_zpowers_of_apply_eq h2
   exact (QuotientGroup.eq_one_iff w).2 hw
 
 theorem pair_core (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp102 G X) (hX3 : Nat.card X = 3)
@@ -750,7 +719,7 @@ theorem pair_core (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp102 G X) (hX3 : Nat.card 
         Nat.card (fixV (Subgroup.zpowers (quoAct (X ⊔ Y) ⟨y, hyH⟩))) := by
       refine Nat.card_congr ((Equiv.subtypeEquiv (Equiv.ofBijective φ hφ)
         (fun i => (permOf_eq_iff hφ _ i i).trans Iff.rfl)).trans
-        (Equiv.subtypeEquivRight fun q => ⟨fun h => mem_fixV_zpowers h,
+        (Equiv.subtypeEquivRight fun q => ⟨fun h => E6.mem_fixV_zpowers_of_apply_eq h,
           fun h => h _ (Subgroup.mem_zpowers _)⟩))
     rw [e1]
     rw [hcard] at hfixη
@@ -874,7 +843,7 @@ theorem ord3_pair (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp102 G X)
         [(permOf hφ (quoAct (X ⊔ Y) ⟨y, hyH⟩) ⟨2 ^ 0, by norm_num⟩ : ℕ),
           (permOf hφ (quoAct (X ⊔ Y) ⟨y, hyH⟩) ⟨2 ^ 1, by norm_num⟩ : ℕ),
           (permOf hφ (quoAct (X ⊔ Y) ⟨y, hyH⟩) ⟨2 ^ 2, by norm_num⟩ : ℕ)] = true := by
-      have h := c7224_check3
+      have h := CertificateChecks.KernelAsc81c.check3_ok
       simp only [check3, allLt_iff] at h
       exact h _ (Fin.isLt _) _ (Fin.isLt _) _ (Fin.isLt _)
     exact pair_core hW hX hX3 hXx hYy hxH hyH hxo hyo hHG hcl hinj hfixη (Or.inl rfl) hcard hφ
@@ -887,7 +856,7 @@ theorem ord3_pair (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp102 G X)
           (permOf hφ (quoAct (X ⊔ Y) ⟨y, hyH⟩) ⟨2 ^ 1, by norm_num⟩ : ℕ),
           (permOf hφ (quoAct (X ⊔ Y) ⟨y, hyH⟩) ⟨2 ^ 2, by norm_num⟩ : ℕ),
           (permOf hφ (quoAct (X ⊔ Y) ⟨y, hyH⟩) ⟨2 ^ 3, by norm_num⟩ : ℕ)] = true := by
-      have h := c7224_check4
+      have h := CertificateChecks.KernelAsc81c.check4_ok
       simp only [check4, allLt_iff] at h
       exact h _ (Fin.isLt _) _ (Fin.isLt _) _ (Fin.isLt _) _ (Fin.isLt _)
     exact pair_core hW hX hX3 hXx hYy hxH hyH hxo hyo hHG hcl hinj hfixη (Or.inr rfl) hcard hφ

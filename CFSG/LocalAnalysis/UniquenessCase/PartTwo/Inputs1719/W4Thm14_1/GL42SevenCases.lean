@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12d
 public import CFSG.Sporadic.He.Setup
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -307,7 +309,7 @@ private lemma orbit_card_cases_of_modEq {n : ℕ} (hmod : n ≡ 1 [MOD 7]) (hpos
 omit [Finite U] in
 private lemma fifteen_dvd_card_of_orbit_card_fifteen {M : Subgroup (MulAut U)} {v₁ : U}
     (hO15 : (orbit M v₁).ncard = 15) : 15 ∣ Nat.card M := by
-  have hos := CFSG.GH72.card_stabilizer_mul_ncard_orbit (H := ↥M) v₁
+  have hos := card_stab_mul_ncard (G := ↥M) v₁
   rw [hO15] at hos
   refine ⟨Nat.card (stabilizer ↥M v₁), ?_⟩
   rw [← hos, mul_comm]

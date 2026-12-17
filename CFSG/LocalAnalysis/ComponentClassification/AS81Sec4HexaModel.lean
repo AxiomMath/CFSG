@@ -1,7 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaCert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import Certificates.Kernel.LocalComp.HexaCheck
+public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaTests
 
 public section
 
@@ -36,14 +38,6 @@ theorem exists_three {G : Type*} [Group G] {V : Subgroup G} (h4 : 4 < Nat.card V
     (lt_of_le_of_lt Finset.card_le_four h4)
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha1 hb1 hc1
   exact ⟨a, ha, b, hb, c, hc, ha1, hb1.1, hc1.1, hb1.2, hc1.2.1, hc1.2.2.1, hc1.2.2.2⟩
-
-theorem comm_of_sq {G : Type*} [Group G] {V : Subgroup G} (hsq : ∀ v ∈ V, v * v = 1) {a b : G}
-    (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
-  have hab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (hsq _ (V.mul_mem ha hb))
-  rw [mul_inv_rev, ha', hb'] at hab
-  exact hab.symm
 
 section Blocks
 
@@ -438,6 +432,6 @@ theorem hexaFacts_of : HexaFacts :=
 
 end Sound
 
-theorem hexaFacts : HexaFacts := hexaFacts_of hexa_check
+theorem hexaFacts : HexaFacts := hexaFacts_of CertificateChecks.KernelLC.HexaCheck.hexaCheck_true
 
 end CFSG.ComponentClassification.AS81.Hexa

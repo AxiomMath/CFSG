@@ -13,20 +13,6 @@ open CFSG.Blueprint CFSG.Open
 
 namespace MonsterRows
 
-theorem prime_eq_of_sq_dvd_monsterOrder {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : p ^ 2 ∣ monsterOrder) : p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 13 := by
-  have hN : monsterOrder ≠ 0 := by norm_num [monsterOrder]
-  have hmem : p ∈ monsterOrder.primeFactors :=
-    Nat.mem_primeFactors.2 ⟨hp, (dvd_pow_self p two_ne_zero).trans h, hN⟩
-  clear hN
-  norm_num [monsterOrder, Nat.primeFactors, Nat.primeFactorsList] at hmem
-  rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl
-  all_goals first
-    | exact absurd rfl hp2
-    | (exfalso; norm_num [monsterOrder] at h; done)
-    | simp
-
 theorem pow_four_dvd_monsterOrder {p : ℕ} (hp : p = 3 ∨ p = 5 ∨ p = 7) :
     p ^ 4 ∣ monsterOrder := by
   rcases hp with rfl | rfl | rfl <;> norm_num [monsterOrder]

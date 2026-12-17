@@ -16,7 +16,6 @@ import CFSG.CGT.PushingUpLit.CGT6K1.InnerEven
 import CFSG.RankThree.PartOne.KF.LayerModelRow
 import CFSG.RankThree.PartTwo.KFacts.KS222U5
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -31,11 +30,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KF.R7Final
@@ -46,7 +43,6 @@ public import CFSG.RankThree.PartOne.S12.InputsKF2
 public import CFSG.RankThree.PartOne.S12.Sec1322Inputs
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
@@ -88,7 +84,6 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.Quasithin.Background.B15P4LayerDict
 import CFSG.Quasithin.H13.A7Escape
 import CFSG.Quasithin.Vol2.Ch12Sec2Lem10
@@ -117,14 +112,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 import CFSG.Walter.JRFacts
-import CFSG.Walter.PSL2Facts
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -134,6 +125,13 @@ import Certificates.Certificate6
 import Certificates.Certificate7
 import Certificates.Certificate8
 import Certificates.Certificate9
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Walter.PSL2Facts.FieldAut
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -149,17 +147,6 @@ open CFSG.RankThree.PartOne (suQ)
 open CFSG.RankThree.PartOne.KFU
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-private theorem bA6_pow_three {ζ : Kˣ} (hζ : unitaryInvolution K 2 2 (ζ : K) = ζ)
-    (h3 : ζ ^ 3 = 1) :
-    bA6 (unitaryInvolution K 2 2) ζ hζ ^ 3 = 1 := by
-  apply Subtype.ext
-  change ((bA6 (unitaryInvolution K 2 2) ζ hζ : ↥(SU (unitaryInvolution K 2 2) 5)) :
-      GL (Fin 5) K) ^ 3 = 1
-  rw [coe_bA6, diagU_pow, ← diagU_one]
-  congr 1
-  funext i
-  fin_cases i <;> simp [dvec5, Pi.pow_apply, inv_pow, h3]
 
 private theorem bA6_ne_one {ζ : Kˣ} (hζ : unitaryInvolution K 2 2 (ζ : K) = ζ)
     (h1 : ζ ≠ 1) : bA6 (unitaryInvolution K 2 2) ζ hζ ≠ 1 := by
@@ -241,7 +228,7 @@ private theorem isU3_bar2_derInf8_bA6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
     have :=hSUsimp
     exact MulEquiv.isSimpleGroup e
   have hD : LieModel ↥D .PSU 3 2 2 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hSU3
+    Blueprint.LieModel.of_mulEquiv e.symm hSU3
   have hcardD : Nat.card ↥D = 62400 := by
     calc Nat.card ↥D = Nat.card ↥(SU (unitaryInvolution K 2 2) 3) := Nat.card_congr e.toEquiv
       _ = 62400 := by
@@ -259,7 +246,7 @@ private theorem isU3_bar2_derInf8_bA6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
     exact CFSG.CGT.PushingUpLit.CGT6.pCore_eq_bot_of_simple hnot2
   have hbar : Bar2 D ≃* ↥D :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv hbar.symm hD
+  exact Blueprint.LieModel.of_mulEquiv hbar.symm hD
 
 private theorem isL2_bar2_derInf8_b6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
     (hζ : unitaryInvolution K 2 2 (ζ : K) = ζ) (h1 : ζ ≠ 1) (h3 : ζ ^ 3 = 1) :
@@ -288,7 +275,7 @@ private theorem isL2_bar2_derInf8_b6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
       (MulEquiv.refl _)
     simpa using h
   have hD : LieModel ↥D .PSL 2 2 4 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hSL
+    Blueprint.LieModel.of_mulEquiv e.symm hSL
   have hcardD : Nat.card ↥D = 4080 := by
     calc Nat.card ↥D = Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) :=
         Nat.card_congr e.toEquiv
@@ -307,7 +294,7 @@ private theorem isL2_bar2_derInf8_b6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
     exact CFSG.CGT.PushingUpLit.CGT6.pCore_eq_bot_of_simple hnot2
   have hbar : Bar2 D ≃* ↥D :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv hbar.symm hD
+  exact Blueprint.LieModel.of_mulEquiv hbar.symm hD
 
 private theorem card_bar2_derInf8_bA6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
     (hζ : unitaryInvolution K 2 2 (ζ : K) = ζ) (h1 : ζ ≠ 1) (h3 : ζ ^ 3 = 1) :

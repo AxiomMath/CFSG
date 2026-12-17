@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodRoot
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodPoly
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodUntwist
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -158,25 +162,6 @@ theorem map_baseChangeGL_rootSpan_le {K : Type} [Field K] (ι : K →+* L)
   rw [baseChangeGL_pinnedX]
   exact pinnedX_mem_rootSpan hγ _
 
-theorem iform_self_eq_two_of_simplyLaced (hτ : SimplyLacedTag τ) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) : iform α α = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hα
-  rcases hτ with rfl | rfl | rfl | rfl <;> simpa [Tag.symmetrizer] using hj
-
-theorem card_SL2_field (K : Type) [Field K] [Finite K] :
-    Nat.card (SL(2, K)) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  rw [LinearFlag.card_SL_eq (by norm_num)]
-  simp
-
-theorem commutator_range_eq_of_perfect {C G : Type*} [Group C] [Group G] (hC : Group.IsPerfect C)
-    (f : C →* G) : ⁅f.range, f.range⁆ = f.range := by
-  calc ⁅f.range, f.range⁆ = ⁅(⊤ : Subgroup C).map f, (⊤ : Subgroup C).map f⁆ := by
-        rw [MonoidHom.range_eq_map]
-    _ = (⁅(⊤ : Subgroup C), (⊤ : Subgroup C)⁆).map f := (Subgroup.map_commutator _ _ _).symm
-    _ = (⊤ : Subgroup C).map f := by
-        rw [← commutator_def, Group.isPerfect_def.1 hC]
-    _ = f.range := (MonoidHom.range_eq_map f).symm
-
 end Field
 
 section Main
@@ -203,7 +188,7 @@ theorem isGoodRoot_of_rankOneOrbit (hτ : SimplyLacedTag τ) {β : Fin τ.rank �
   have : NeZero m := ⟨hm0.ne'⟩
   have hτ2 : τ ≠ .G2 := by rcases hτ with rfl | rfl | rfl | rfl <;> decide
   have hlen : ∀ α, IsRoot τ α → iform α α = iform β β := fun α hα => by
-    rw [iform_self_eq_two_of_simplyLaced hτ hα, iform_self_eq_two_of_simplyLaced hτ hβ]
+    rw [outer_iform_self_of_simplyLaced hτ hα, outer_iform_self_of_simplyLaced hτ hβ]
   have hQ3 : 3 ≤ S.D.q ^ m := hq3.trans (Nat.le_self_pow hm0.ne' _)
   have hQ4 : 4 ≤ S.D.q ^ m := by
     by_contra hlt
@@ -322,7 +307,7 @@ theorem isGoodRoot_of_rankOneOrbit (hτ : SimplyLacedTag τ) {β : Fin τ.rank �
     exact false_of_fixed_by_twist_of_norm S hτ2 z hβ (fixSubfield σ).subtype hKcard' hr' hq'
       (Or.inr hτ) hj0 hjf z' (fun t => hfixY _ (hkey β (Or.inl rfl) t))
   have hdvd : p ∣ Nat.card (SL(2, fixSubfield σ)) := by
-    rw [card_SL2_field, hKcard]
+    rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hKcard]
     exact Dvd.dvd.mul_left hpmQ _
   have : Fact p.Prime := ⟨S.hp⟩
   obtain ⟨B, hB⟩ := exists_prime_orderOf_dvd_card' p hdvd

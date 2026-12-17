@@ -43,10 +43,6 @@ private theorem mm_addM_getElem (X Y : Array V) {i : ℕ} (hi : i < 52) :
   unfold addM
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
-private theorem mm_add_zero (a : V) : a.add V.zero = a := by
-  cases a
-  simp [V.add, V.zero]
-
 private theorem mm_array_ext {A B : Array V} (hA : A.size = 52) (hB : B.size = 52)
     (h : ∀ i < 52, A[i]! = B[i]!) : A = B := by
   apply Array.ext (by rw [hA, hB])
@@ -65,7 +61,7 @@ private theorem mm_mulPart_succ {X Y : Array V} (hX : Can52 X) {n : ℕ} :
   unfold combStep
   generalize Nat.fold n (fun j _ acc => combStep Y X[i]! j acc) V.zero = acc
   by_cases hp : X[i]!.p.testBit n = true <;> by_cases hm : X[i]!.m.testBit n = true <;>
-    simp [hp, hm, V.sub, mm_add_zero]
+    simp [hp, hm, V.sub, F3.Planes.fp3Add_zero]
 
 private theorem mm_can52_termM {X Y : Array V} (hY : Can52 Y) {k : ℕ} (hk : k < 52) :
     Can52 (termM X Y k) := by
@@ -97,13 +93,6 @@ theorem mulPart_succ {X Y : Array V} (hX : Can52 X) (_hY : Can52 Y) {n : ℕ} (_
     mulPart (n + 1) X Y = addM 52 (mulPart n X Y) (termM X Y n) :=
   mm_mulPart_succ hX
 
-private theorem mm_testBit_enc {w len : ℕ} {f : ℕ → ℕ} (hf : ∀ i < len, f i < 2 ^ w) {i j : ℕ}
-    (hi : i < len) (hj : j < w) : (enc w f len).testBit (w * i + j) = (f i).testBit j := by
-  have h := fd_enc hf hi
-  unfold fd at h
-  rw [← h, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
-  simp [hj, Nat.add_comm]
-
 private theorem mm_testBit_enc_ge {w len : ℕ} {f : ℕ → ℕ} (hf : ∀ i < len, f i < 2 ^ w) {t : ℕ}
     (ht : w * len ≤ t) : (enc w f len).testBit t = false :=
   Nat.testBit_lt_two_pow (lt_of_lt_of_le (enc_lt hf) (Nat.pow_le_pow_right Nat.zero_lt_two ht))
@@ -114,16 +103,8 @@ private theorem mm_enc_mul_right (w : ℕ) (f : ℕ → ℕ) (c len : ℕ) :
   | zero => rw [enc_zero, enc_zero, Nat.zero_mul]
   | succ n ih => rw [enc_succ, enc_succ, Nat.add_mul, ih, Nat.mul_right_comm]
 
-private theorem mm_enc_zero_fun (w len : ℕ) : enc w (fun _ => 0) len = 0 := by
-  induction len with
-  | zero => rfl
-  | succ n ih => rw [enc_succ, ih, Nat.zero_mul]
-
 private theorem mm_fd_land (w x y i : ℕ) : fd w (x &&& y) i = fd w x i &&& fd w y i := by
   unfold fd; rw [Nat.and_div_two_pow, Nat.and_mod_two_pow]
-
-private theorem mm_fd_lor (w x y i : ℕ) : fd w (x ||| y) i = fd w x i ||| fd w y i := by
-  unfold fd; rw [Nat.or_div_two_pow, Nat.or_mod_two_pow]
 
 private theorem mm_fd_xor (w x y i : ℕ) : fd w (x ^^^ y) i = fd w x i ^^^ fd w y i := by
   unfold fd; rw [Nat.xor_div_two_pow, Nat.xor_mod_two_pow]
@@ -140,7 +121,7 @@ private theorem mm_enc_lor {w len : ℕ} {f g : ℕ → ℕ} (hf : ∀ i < len, 
     enc w f len ||| enc w g len = enc w (fun i => f i ||| g i) len := by
   have hh : ∀ i < len, f i ||| g i < 2 ^ w := fun i hi => Nat.or_lt_two_pow (hf i hi) (hg i hi)
   refine eq_of_fd_eq (Nat.or_lt_two_pow (enc_lt hf) (enc_lt hg)) (enc_lt hh) fun i hi => ?_
-  rw [mm_fd_lor, fd_enc hf hi, fd_enc hg hi, fd_enc hh hi]
+  rw [inv_fd_or, fd_enc hf hi, fd_enc hg hi, fd_enc hh hi]
 
 private theorem mm_addS_eq_add (ap am bp bm : ℕ) :
     addS ap am bp bm =
@@ -165,7 +146,7 @@ private theorem mm_fd_add (w : ℕ) (A B : V) (i : ℕ) :
     fd w (A.add B).m i = (V.add ⟨fd w A.p i, fd w A.m i⟩ ⟨fd w B.p i, fd w B.m i⟩).m := by
   unfold V.add
   dsimp only
-  simp only [mm_fd_lor, mm_fd_land, mm_fd_xor, and_self]
+  simp only [inv_fd_or, mm_fd_land, mm_fd_xor, and_self]
 
 set_option exponentiation.threshold 2704 in
 theorem addS_pk52 {X Y : Array V} (hX : Can52 X) (hY : Can52 Y) :
@@ -251,10 +232,10 @@ private theorem mm_spread_aux {xp : ℕ → ℕ} (hxp : ∀ i < 52, xp i < 2 ^ 5
   by_cases ht : t < 52 * 52
   · obtain ⟨i, j, hi, hj, rfl⟩ : ∃ i j, i < 52 ∧ j < 52 ∧ t = 52 * i + j :=
       ⟨t / 52, t % 52, by omega, by omega, by omega⟩
-    rw [mm_testBit_enc h1 hi hj, mm_testBit_enc hg hi hj]
+    rw [testBit_enc h1 hi hj, testBit_enc hg hi hj]
     by_cases hj0 : j = 0
     · subst hj0
-      rw [show k + (52 * i + 0) = 52 * i + k by omega, mm_testBit_enc hxp hi hk]
+      rw [show k + (52 * i + 0) = 52 * i + k by omega, testBit_enc hxp hi hk]
       by_cases hb : (xp i).testBit k = true <;> simp [hb]
     · have h1j : (1 : ℕ).testBit j = false :=
         Bool.eq_false_iff.2 fun h => hj0 (Nat.testBit_one_eq_true_iff_self_eq_zero.1 h)
@@ -361,7 +342,7 @@ private theorem mm_pk52_mulPart_zero {X Y : Array V} (hX : Can52 X) : pk52 (mulP
     rw [mm_mulPart_getElem _ _ _ (by rw [mm_size52 hX]; exact hi), Nat.fold_zero]
   unfold pk52
   rw [enc_congr (g := fun _ => 0) (fun i hi => congrArg V.p (h i hi)),
-    enc_congr (g := fun _ => 0) (fun i hi => congrArg V.m (h i hi)), mm_enc_zero_fun,
+    enc_congr (g := fun _ => 0) (fun i hi => congrArg V.m (h i hi)), enc_zero_fun,
     Nat.mul_zero]
 
 set_option exponentiation.threshold 2704 in

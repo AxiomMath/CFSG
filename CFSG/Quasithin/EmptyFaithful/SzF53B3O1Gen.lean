@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3O1Alg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -9,13 +13,6 @@ namespace CFSG.Quasithin.F53B3.O1
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_sup {A B W : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ W)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ W) : ∀ w ∈ A ⊔ B, g * w * g⁻¹ ∈ W := by
-  have : A ⊔ B ≤ W.comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
-  intro w hw
-  exact this hw
 
 theorem gen_of_comm {F Fp V Z Zμ : Subgroup G} (hFpF : Fp ≤ F)
     (hFpn : ∀ g ∈ F, ∀ f ∈ Fp, g * f * g⁻¹ ∈ Fp) (hFV : F ≤ Subgroup.normalizer (V : Set G))
@@ -26,9 +23,9 @@ theorem gen_of_comm {F Fp V Z Zμ : Subgroup G} (hFpF : Fp ≤ F)
     (hZμ : Zμ ≤ ⁅V, F⁆) : V ≤ ⁅V, Fp⁆ ⊔ Z := by
   set W := ⁅V, Fp⁆ ⊔ Z with hW
   have hFpN : F ≤ Subgroup.normalizer (Fp : Set G) := fun g hg =>
-    mem_normalizer_of_conj (hFpn g hg) (by simpa using hFpn g⁻¹ (F.inv_mem hg))
+    mem_normalizer_of_conj' (hFpn g hg) (by simpa using hFpn g⁻¹ (F.inv_mem hg))
   have hFc : F ≤ Subgroup.normalizer ((⁅V, Fp⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hFV hFpN
+    le_normalizer_commutator_of hFV hFpN
   have hcV : ⁅V, Fp⁆ ≤ V := by
     rw [Subgroup.commutator_le]
     intro v hv f hf
@@ -40,7 +37,7 @@ theorem gen_of_comm {F Fp V Z Zμ : Subgroup G} (hFpF : Fp ≤ F)
   have hWV : W ≤ V := sup_le hcV hZV
   have hA : ∀ g ∈ F, ∀ w ∈ W, g * w * g⁻¹ ∈ W := by
     intro g hg
-    refine conj_mem_sup (fun a ha => ?_) (fun b hb => ?_)
+    refine conj_mem_sup_of_conj_mem (fun a ha => ?_) (fun b hb => ?_)
     · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hFc hg) a).mp ha)
     · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hFZ hg) b).mp hb)
   have hB1 : ∀ f ∈ Fp, ∀ z ∈ Zμ, f * z * f⁻¹ * z⁻¹ ∈ W := by

@@ -18,12 +18,6 @@ theorem map_bar_eq {p f : ℕ} (h : UnitaryFieldData p f K) {m n : Type} (M : Ma
   ext i j
   simp [Matrix.map_apply, UnitaryFieldData.bar_apply]
 
-theorem two_ne_zero_of_card {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
-    (hK : Nat.card K = (p ^ f) ^ 2) : (2 : K) ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
-  exact Ring.two_ne_zero (by rwa [ringChar.eq K p])
-
 theorem submatrix_unitary {q : ℕ} (P : Matrix (Fin 4) (Fin 4) K) (hP : (P.map (· ^ q))ᵀ * P = 1)
     (τ : Fin 4 → Fin 4) (hτ : Function.Injective τ) :
     ((P.submatrix id τ).map (· ^ q))ᵀ * P.submatrix id τ = 1 := by

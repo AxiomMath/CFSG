@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtE217B1L27
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R3Red
 public import CFSG.GH74.E2.K0Simple
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -79,7 +80,7 @@ theorem r3Pkg2bOne_L32
   have hsimp : IsSimpleGroup ↥(E2.star M H K) := hfacts.1
   have hZ : Subgroup.center ↥(E2.star M H K) = ⊥ := by
     have := hfacts.1
-    exact CFSG.GH74.E2.center_eq_bot_of_simple_of_not_prime hfacts.2.2
+    exact center_eq_bot_of_isSimpleGroup_of_not_prime hfacts.2.2
   have hX := asHyp_star' hmp hS.mem_cComp hS.eq_sup hC2 hsimp hZ
     (nonab_star' (M := M) hS.mem_cComp)
   have hTK : E2.star M H (T ⊓ K) = E2.star M H T ⊓ E2.star M H K :=

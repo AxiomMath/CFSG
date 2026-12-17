@@ -80,17 +80,4 @@ theorem centralInvolutionSections_primeSectionUnion {G : Type*} [Group G]
       exact (hequal ▸ hconjugate).eq_of_right_mem_center hcentral
   exact or_congr heqone heqinvolution
 
-theorem oddOrderElements_primeSectionUnion {G : Type*} [Group G] :
-    primeSectionUnion 2 {element : G | Odd (orderOf element)} := by
-  intro leftPrimary rightPrimary leftRegular rightRegular leftExponent rightExponent
-    hleftPrimary hrightPrimary hleftRegular hrightRegular hleftCommute hrightCommute hconjugate
-  change Odd (orderOf (leftPrimary * leftRegular)) ↔ Odd (orderOf (rightPrimary * rightRegular))
-  rw [two_primary_regular_odd_iff leftPrimary leftRegular leftExponent hleftPrimary hleftRegular hleftCommute,
-    two_primary_regular_odd_iff rightPrimary rightRegular rightExponent hrightPrimary hrightRegular hrightCommute]
-  constructor
-  · intro hequal
-    exact isConj_one_right.mp (hequal ▸ hconjugate)
-  · intro hequal
-    exact isConj_one_left.mp (hequal ▸ hconjugate)
-
 end CFSG.TwoRankLowerBound.Helpers

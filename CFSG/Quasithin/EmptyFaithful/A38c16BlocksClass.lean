@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c16BlocksIndep
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -92,9 +94,6 @@ theorem classMap_inv (hAut : SL3OutFacts) (hΓ : Case3Setting Γ K Kp) (θ : ↥
   rw [inv_mul_cancel, classMap_one hAut hΓ θ θp] at h
   have key : ∀ a b : ZMod 2 × ZMod 2, 0 = a + b → a = b := by decide
   exact key _ _ h
-
-theorem classMap_add_self (a : ZMod 2 × ZMod 2) : a + a = 0 := by
-  revert a; decide
 
 theorem exists_inner_of_outerClass_zero {G : Type*} [Group G] (hAut : SL3OutFacts)
     (θ : G ≃* SL(3, ZMod 2)) (e : G ≃* G) (h : outerClass (liftAut θ e) = 0) :
@@ -306,7 +305,7 @@ theorem blk_eq_of_classMap_eq (hAut : SL3OutFacts) (hΓ : Case3Setting Γ K Kp)
     (h : classMap hΓ θ θp γ = classMap hΓ θ θp γ') : blk S γ = blk S γ' := by
   have h0 : classMap hΓ θ θp (γ⁻¹ * γ') = 0 := by
     rw [classMap_mul hAut hΓ θ θp, classMap_inv hAut hΓ θ θp, h]
-    exact classMap_add_self _
+    exact qv_add_self _
   obtain ⟨k, y, hky⟩ := exists_mul_of_classMap_eq_zero hAut hΓ θ θp h0
   have hsub : ∀ v ∈ S, ((γ⁻¹ * γ' : ↥Γ) : MulAut W) v ∈ S ∧
       ((γ⁻¹ * γ' : ↥Γ) : MulAut W)⁻¹ v ∈ S := by

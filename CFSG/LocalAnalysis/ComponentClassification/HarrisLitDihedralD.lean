@@ -2,24 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma41
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitDihedral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools
-
-theorem map_subtype_center {G : Type*} [Group G] (D : Subgroup G) :
-    (center ↥D).map D.subtype = D ⊓ centralizer (D : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, mem_centralizer_iff.mpr fun g hg => ?_⟩
-    have := (mem_center_iff.mp hy) ⟨g, hg⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hxD, hxc⟩
-    refine ⟨⟨x, hxD⟩, mem_center_iff.mpr fun g => Subtype.ext ?_, rfl⟩
-    exact (mem_centralizer_iff.mp hxc) g g.2
 
 variable {X : Type} [Group X] {t : X} {L : Subgroup X} {p f : ℕ}
 
@@ -78,20 +69,9 @@ theorem exists_center_eq_zpowers (e : ↥D ≃* DihedralGroup (2 ^ m)) (hm : 3 �
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, ← DihedralGroup.r_one_pow,
       orderOf_pow_of_dvd hk0 hdvd, DihedralGroup.orderOf_r_one, hk,
       Nat.pow_div (Nat.sub_le m 1) two_pos, show m - (m - 1) = 1 by omega, pow_one]
-  · rw [← map_subtype_center, dihedral_center_eq e hm, MonoidHom.map_zpowers]
+  · rw [← center_map_subtype_eq_inf_centralizer, dihedral_center_eq e hm, MonoidHom.map_zpowers]
     rfl
 
-
-theorem eq_one_or_eq_of_mem_zpowers {z x : X} (hz : orderOf z = 2) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  have hz2 : z ^ 2 = 1 := by rw [← hz, pow_orderOf_eq_one]
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨j, rfl | rfl⟩
-  · left
-    rw [zpow_mul, show z ^ (2 : ℤ) = 1 by exact_mod_cast hz2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, show z ^ (2 : ℤ) = 1 by exact_mod_cast hz2, one_zpow, one_mul,
-      zpow_one]
 
 theorem normal_le_zpowers (e : ↥D ≃* DihedralGroup (2 ^ m)) (hm : 3 ≤ m) {z : X}
     (hz : D ⊓ centralizer (D : Set X) = zpowers z) {N : Subgroup X} (hND : N ≤ D)
@@ -101,7 +81,7 @@ theorem normal_le_zpowers (e : ↥D ≃* DihedralGroup (2 ^ m)) (hm : 3 ≤ m) {
   have h1 := dihedral_normal_le_center' e hm (N.subgroupOf D) (fun x hx => Subtype.ext (by
     simpa using h2 _ hx))
   intro x hx
-  rw [← hz, ← map_subtype_center]
+  rw [← hz, ← center_map_subtype_eq_inf_centralizer]
   exact ⟨⟨x, hND hx⟩, h1 hx, rfl⟩
 
 theorem mem_of_normal_ne_bot [Finite X] (e : ↥D ≃* DihedralGroup (2 ^ m)) {z : X}
@@ -122,9 +102,9 @@ theorem mem_of_normal_ne_bot [Finite X] (e : ↥D ≃* DihedralGroup (2 ^ m)) {z
   have h1 := Group.IsNilpotent.inf_center_ne_bot_of_normal hne'
   obtain ⟨⟨x, hxN, hxc⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h1
   have hxz : (x : X) ∈ zpowers z := by
-    rw [← hz, ← map_subtype_center]
+    rw [← hz, ← center_map_subtype_eq_inf_centralizer]
     exact ⟨x, hxc, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers hz2 hxz with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two hz2 hxz with h | h
   · exact absurd (Subtype.ext (Subtype.ext (by simpa using h))) hx1
   · rw [← h]
     exact hxN
@@ -134,14 +114,14 @@ theorem mem_zpowers_of_comm_le (e : ↥D ≃* DihedralGroup (2 ^ m)) (hm : 3 ≤
     (h : ∀ d' ∈ D, d⁻¹ * d'⁻¹ * d * d' ∈ zpowers z) : d ∈ zpowers z := by
   have hc : ∀ x : X, x ∈ zpowers z → ∀ hx : x ∈ D, (⟨x, hx⟩ : ↥D) ∈ center ↥D := by
     intro x hx hxD
-    rw [← hz, ← map_subtype_center] at hx
+    rw [← hz, ← center_map_subtype_eq_inf_centralizer] at hx
     obtain ⟨y, hy, hyx⟩ := hx
     have : y = ⟨x, hxD⟩ := Subtype.ext hyx
     rwa [← this]
   have h1 := dihedral_involution_mem_center' e hm ⟨d, hdD⟩
     (Subtype.ext (by rw [Subgroup.coe_pow, hd2, Subgroup.coe_one]))
     (fun g => hc _ (h g g.2) _)
-  rw [← hz, ← map_subtype_center]
+  rw [← hz, ← center_map_subtype_eq_inf_centralizer]
   exact ⟨_, h1, rfl⟩
 
 end DihedralSubgroup

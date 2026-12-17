@@ -24,7 +24,7 @@ theorem sl2_perfect_odd_cover_kernel {K : Type} [Field K] [Finite K] {p f : ℕ}
     (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))).comp π
   have hρsurj : Function.Surjective ρ := (QuotientGroup.mk'_surjective _).comp hπ
   have hρker : ρ.ker = Subgroup.center E := by
-    rw [← CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel π hπ hcen]
+    rw [← comap_center_eq_center π hπ hcen]
     ext x
     exact QuotientGroup.eq_one_iff _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

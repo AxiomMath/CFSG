@@ -20,12 +20,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace TenSixTwelveSolv
 
-theorem pCoreOf_top_normal {X : Type} [Group X] (p : ℕ) :
-    (pCoreOf p (⊤ : Subgroup X)).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have h := localGroup_le_normalizer_pCoreOf p (⊤ : Subgroup X) (Subgroup.mem_top g)
-  exact (Subgroup.mem_normalizer_iff.mp h n).mp hn
-
 theorem commutator_mem_pCoreOf_of_cube {Y I₀ N : Subgroup G} (hsub : IsSubnormal I₀ Y)
     (hcube : ∀ x ∈ CFSG.ComponentClassification.AS76b.oUpperTwo I₀, x ^ 3 ∈ pCoreOf 2 Y)
     (hNY : N ≤ Y) (hNn : Y ≤ normalizer (N : Set G)) (hN3 : Nat.Coprime 3 (Nat.card N))
@@ -71,7 +65,7 @@ theorem commutator_mem_pCoreOf_of_cube {Y I₀ N : Subgroup G} (hsub : IsSubnorm
       rintro ⟨z, hz⟩
       obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hz
       obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hw
-      obtain ⟨a, ha⟩ := TenSixX.exists_pow_two_mem_oUpperTwo (Subgroup.mem_subgroupOf.mp hu)
+      obtain ⟨a, ha⟩ := SUPair.exists_two_pow_mem (Subgroup.mem_subgroupOf.mp hu)
       refine ⟨a, Subtype.ext ?_⟩
       simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
       rw [← map_pow, ← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -115,7 +109,7 @@ theorem commutator_mem_pCoreOf_of_cube {Y I₀ N : Subgroup G} (hsub : IsSubnorm
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
     exact orderOf_dvd_iff_pow_eq_one.mp hdvd
   have hDN : D ⊓ Nb ≤ CFSG.pCore 2 (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
-    CFSG.RankThree.PartTwo.Sec21.Item21Res10Proof.le_pCore_of_normal inferInstance h2
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup inferInstance h2
   rw [CFSG.LocalAnalysis.RankThreeUC.AGL81C.pCore_two_quot_eq_bot] at hDN
   have hc : π (⟨b, hb⟩ * ⟨x, hxY⟩ * (⟨b, hb⟩ : Y)⁻¹ * (⟨x, hxY⟩ : Y)⁻¹) ∈ D ⊓ Nb := by
     refine ⟨?_, ⟨_, Subgroup.mem_subgroupOf.mpr hbx, rfl⟩⟩
@@ -159,7 +153,7 @@ theorem agl81TenSixTwelveSolvThreeCfg_holds (h98 : AGL81NineEightFour G) :
     intro y hy
     have h1 := IsCZeroMember.cube_mem kFactSUThreeTwoShape_holds hbS y hy
     rw [hO2] at h1
-    exact TenFiveX.pCoreOf_le_pCoreOf_of_isSubnormal hsub2 h1
+    exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hsub2 h1
   have := commutator_mem_pCoreOf_of_cube hI₀sub hcube hNY
     ((inf_le_left).trans (TenFiveX.le_normalizer_map_primeComplementCore 3)) hN3 hbY hx hbx
   show b' * x * b'⁻¹ * x⁻¹ ∈ pCoreOf 2 H

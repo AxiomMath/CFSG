@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAMA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,7 +46,7 @@ theorem vbar_eq_iff {x y : Fin n → ZMod 2} : vbar n x = vbar n y ↔ ModPi x y
       decide
   · rintro (rfl | rfl)
     · left
-      rw [add_self_vec]
+      rw [inv_add_self_fin]
       rfl
     · right
       refine Wr.ext (funext fun i => ?_) rfl
@@ -59,14 +61,14 @@ theorem conj_vbar {g : AEQ n} {σ : Perm (Fin n)} (hg : permBar n g = σ) (x : F
   rw [show (QuotientGroup.mk a : AEQ n) = mkQ n a from rfl, permBar_mkQ] at hg
   subst hg
   rw [show (QuotientGroup.mk a : AEQ n) = mkQ n a from rfl, vbar, vbar, ← map_inv, ← map_mul,
-    ← map_mul, conj_ofVec]
+    ← map_mul, PhilipHall.Frame.TwinThinPf10.conj_ofVec]
   rfl
 
 theorem exists_vbar_of_permBar_eq_one {g : AEQ n} (hg : permBar n g = 1) : ∃ x, g = vbar n x := by
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective g
   have ha : a.perm = 1 := by rw [← permBar_mkQ]; exact hg
   have h2 : a = ofVec a.vec := by
-    calc a = ofVec a.vec * ofPerm a.perm := eq_ofVec_mul_ofPerm a
+    calc a = ofVec a.vec * ofPerm a.perm := PhilipHall.Frame.TwinPerpV3.A6S.CertB.eq_ofVec_mul_ofPerm a
       _ = ofVec a.vec := by rw [ha]; exact mul_one _
   exact ⟨a.vec, congrArg (mkQ n) h2⟩
 
@@ -113,7 +115,7 @@ theorem exists_q8_gens (hz : IsUniqueInvolution B w) (hc : Nat.card B = 8)
     (hnc : ∃ x ∈ B, ∃ y ∈ B, x * y ≠ y * x) :
     ∃ x ∈ B, ∃ y ∈ B, x * x = w ∧ y * y = w ∧ x * y = w * (y * x) := by
   obtain ⟨x, hx, y, hy, hxy⟩ := hnc
-  have hwc : ∀ k ∈ B, k * w = w * k := fun k hk => TC.Thin.isUniqueInvolution_comm hz hk
+  have hwc : ∀ k ∈ B, k * w = w * k := fun k hk => Sec13.comm_uniqueInvolution hz hk
   have hsq : ∀ {g : G}, g ∈ B → g ≠ 1 → g ≠ w → g * g = w := fun hg h1 hw =>
     sq_eq_of_isUniqueInvolution hz hc ⟨x, hx, y, hy, hxy⟩ hg h1 hw
   have hx1 : x ≠ 1 := fun h => hxy (by rw [h, one_mul, mul_one])

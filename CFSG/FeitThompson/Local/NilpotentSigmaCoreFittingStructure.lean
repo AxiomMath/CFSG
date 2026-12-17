@@ -19,6 +19,10 @@ import CFSG.FeitThompson.Local.SigmaComplementPrimeData
 import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -49,7 +53,7 @@ theorem eq_map_sylowPiPart_of_isSylowProduct [Finite G] {F Y : Subgroup G} {π :
     by_cases hp' : p.Prime
     · have _i : Fact p.Prime := ⟨hp'⟩
       have hcard : Nat.card ↥((Q p).subgroupOf F) = p ^ (Nat.card ↥F).factorization p := by
-        rw [natCard_subgroupOf_of_le hQle]; exact hQcard
+        rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hQle]; exact hQcard
       have h1 : ((Q p).subgroupOf F) ≤ sylowPiPart π ↥F := by
         have := sylow_le_sylowPiPart (X := ↥F) hp' hp.1 (Sylow.ofCard _ hcard)
         rwa [Sylow.coe_ofCard] at this
@@ -67,7 +71,7 @@ theorem eq_map_sylowPiPart_of_isSylowProduct [Finite G] {F Y : Subgroup G} {π :
     by_cases hd : p ∣ Nat.card ↥F
     · obtain ⟨hQle, hQcard⟩ := hQ p hπ hd
       have hcard : Nat.card ↥((Q p).subgroupOf F) = p ^ (Nat.card ↥F).factorization p := by
-        rw [natCard_subgroupOf_of_le hQle]; exact hQcard
+        rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hQle]; exact hQcard
       have _i := subsingleton_sylow_of_isNilpotent p ↥F
       have heq : (P : Subgroup ↥F) = (Q p).subgroupOf F := by
         rw [Subsingleton.elim P (Sylow.ofCard _ hcard), Sylow.coe_ofCard]
@@ -77,19 +81,6 @@ theorem eq_map_sylowPiPart_of_isSylowProduct [Finite G] {F Y : Subgroup G} {π :
         rw [P.card_eq_multiplicity, Nat.factorization_eq_zero_of_not_dvd hd, pow_zero]
       rw [Subgroup.card_eq_one.1 h1, Subgroup.map_bot]
       exact bot_le
-
-private theorem isMulComm_of_mulEquiv {A B : Type*} [Mul A] [Mul B] [IsMulCommutative B]
-    (e : A ≃* B) : IsMulCommutative A := by
-  refine ⟨⟨fun a b => ?_⟩⟩
-  have h : e (a * b) = e (b * a) := by
-    rw [map_mul, map_mul]; exact IsMulCommutative.is_comm.comm _ _
-  exact e.injective h
-
-private theorem isNilpotent_of_isMulComm (A : Type*) [Group A] [IsMulCommutative A] :
-    Group.IsNilpotent A := by
-  have h : Std.Commutative (α := A) (· * ·) := IsMulCommutative.is_comm
-  let _ : CommGroup A := { mul_comm := h.comm }
-  infer_instance
 
 private theorem sylow_map_mulEquiv {A B : Type*} [Group A] [Group B] {p : ℕ}
     (e : A ≃* B) (P : Sylow p A) :
@@ -123,11 +114,6 @@ private theorem map_sylowPiPart_map_subtype {H : Subgroup G} (N : Subgroup ↥H)
   set e := N.equivMapOfInjective H.subtype H.subtype_injective with he
   rw [← sylowPiPart_map_mulEquiv π e, Subgroup.map_map, Subgroup.map_map]
   congr 1
-
-private theorem le_centralizer_comm {A B : Subgroup G} (h : A ≤ centralizer (B : Set G)) :
-    B ≤ centralizer (A : Set G) := by
-  rw [← commutator_eq_bot_iff_le_centralizer] at h ⊢
-  rw [commutator_comm]; exact h
 
 private theorem commutator_sup_self_eq_bot {A B : Subgroup G} (hA : ⁅A, A⁆ = ⊥) (hB : ⁅B, B⁆ = ⊥)
     (hAB : ⁅A, B⁆ = ⊥) : ⁅A ⊔ B, A ⊔ B⁆ = ⊥ := by
@@ -231,10 +217,6 @@ private theorem isMulCommutativeQuotient_of_prod {W S T : Subgroup G} (hTW : T �
   have := (mem_normalizer_iff.1 hinvt) s
   simpa using this.1 hs
 
-private theorem commutator_eq_map_commutator (W : Subgroup G) :
-    ⁅W, W⁆ = (_root_.commutator ↥W).map W.subtype := by
-  rw [_root_.commutator, Subgroup.map_commutator, map_top_subtype]
-
 private theorem commutator_commutator_le {M S : Subgroup G} (hSder : S ≤ ⁅M, M⁆)
     (h : IsMulCommutativeQuotient (⁅M, M⁆ : Subgroup G) S) :
     ⁅(⁅M, M⁆ : Subgroup G), (⁅M, M⁆ : Subgroup G)⁆ ≤ S := by
@@ -244,35 +226,10 @@ private theorem commutator_commutator_le {M S : Subgroup G} (hSder : S ≤ ⁅M,
     Subgroup.Normal.quotient_commutative_iff_commutator_le.1 hab
   calc ⁅(⁅M, M⁆ : Subgroup G), (⁅M, M⁆ : Subgroup G)⁆
       = (_root_.commutator ↥(⁅M, M⁆ : Subgroup G)).map (⁅M, M⁆ : Subgroup G).subtype :=
-        commutator_eq_map_commutator _
+        commutator_eq_map _
     _ ≤ (S.subgroupOf (⁅M, M⁆ : Subgroup G)).map (⁅M, M⁆ : Subgroup G).subtype :=
         Subgroup.map_mono h2
     _ = S := map_subgroupOf_eq_of_le hSder
-
-private theorem normal_inf_centralizer_subgroupOf {H S : Subgroup G}
-    (hHS : H ≤ normalizer (S : Set G)) :
-    ((H ⊓ centralizer (S : Set G)).subgroupOf H).Normal := by
-  constructor
-  intro n hn g
-  rw [mem_subgroupOf, Subgroup.mem_inf] at hn ⊢
-  obtain ⟨-, hn2⟩ := hn
-  refine ⟨H.mul_mem (H.mul_mem g.2 n.2) (H.inv_mem g.2), ?_⟩
-  rw [mem_centralizer_iff]
-  intro s hs
-  have hconj : (g : G)⁻¹ * s * (g : G) ∈ S := by
-    have := (mem_normalizer_iff.1 (hHS (H.inv_mem g.2))) s
-    simpa using this.1 hs
-  have hc := (mem_centralizer_iff.1 hn2) _ hconj
-  have key : (g : G) * ((g : G)⁻¹ * s * (g:G)) * (n:G) * (g:G)⁻¹
-       = (g:G) * (n:G) * ((g:G)⁻¹ * s * (g:G)) * (g:G)⁻¹ := by
-    rw [mul_assoc ((g:G)), mul_assoc ((g:G)), hc]
-    group
-  have hcoe : ((g * n * g⁻¹ : ↥H) : G) = (g:G) * (n:G) * (g:G)⁻¹ := by push_cast; rfl
-  rw [hcoe]
-  calc s * ((g:G) * (n:G) * (g:G)⁻¹)
-      = (g : G) * ((g : G)⁻¹ * s * (g:G)) * (n:G) * (g:G)⁻¹ := by group
-    _ = (g:G) * (n:G) * ((g:G)⁻¹ * s * (g:G)) * (g:G)⁻¹ := key
-    _ = ((g:G) * (n:G) * (g:G)⁻¹) * s := by group
 
 private theorem centralizer_structure [Finite G] {M Y X : Subgroup G}
     (hdir : IsInternalDirectProduct (mixedFitting M) (sigmaCore M) Y)
@@ -324,7 +281,7 @@ private theorem centralizer_structure [Finite G] {M Y X : Subgroup G}
   have hnilC : Group.IsNilpotent ↥(C.subgroupOf M) := by
     have := hCab
     have : IsMulCommutative ↥(C.subgroupOf M) := isMulComm_of_mulEquiv (subgroupOfEquivOfLe hCM)
-    exact isNilpotent_of_isMulComm _
+    exact isNilpotent_of_isMulCommutative _
   have hCF : C ≤ mixedFitting M := by
     have h1 := le_fittingRaw_of_normal_of_isNilpotent hnormC hnilC
     have h2 := Subgroup.map_mono (f := M.subtype) h1

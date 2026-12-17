@@ -49,9 +49,10 @@ theorem weylInner_cartanOf {tc n : ℕ} (h : Chk.innerTypeN tc n = true) :
           exact ggQ2WeylInner_C (m := 3) (by norm_num)
       | inr hD =>
         rcases hD with ⟨⟨rfl, h5⟩, hodd⟩
-        have hCD : cartanOf 3 n = CartanMatrix.D n := Matrix.ext fun i j => cartanOf_D n i j
+        have hCD : cartanOf 3 n = (CartanMatrix.D n).submatrix Fin.rev Fin.rev :=
+          Matrix.ext fun i j => cartanOf_D n i j
         rw [hCD]
-        change GGQ2WeylInner n (CartanMatrix.D n)
+        change GGQ2WeylInner n ((CartanMatrix.D n).submatrix Fin.rev Fin.rev)
         exact ggQ2WeylInner_D_odd h5 (Nat.odd_iff.mpr hodd)
     | inr hE6 =>
       rcases hE6 with rfl

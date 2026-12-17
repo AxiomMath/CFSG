@@ -25,6 +25,7 @@ public import CFSG.Sporadic.Co2Smith.HPExclude
 public import CFSG.Sporadic.Co2Smith.HPTree
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 public import Certificates.Data.CFSGNative.Co2Smith.Orbit8
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -41,8 +42,5 @@ theorem card_centralizer_x45 :
       576 := by
   rw [card_inf_centralizer QP45 QP45_ok]
   exact Certificates.certificate21165
-
-theorem card_QA45 : Nat.card QA45.originalSubgroup = 51840 := by
-  rw [card_group QA45 QA45_ok, QA45_valid.2]
 
 end CFSG.Sporadic.Co2Smith

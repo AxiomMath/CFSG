@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.NestedFamily
 public import CFSG.CGT.PushingUpLit.BHS6.NestedLinear
 public import CFSG.CGT.PushingUpLit.BHS6.NestedPerm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -27,9 +29,9 @@ theorem exists_altOn_nested (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
   subst hWE
   have hF' : F ∈ btBlocksG G T := mem_btBlocksG_of_isBTBlock hF
   have hWe : IsElemAbelian 2 (pCoreOf 2 E) :=
-    isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+    LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥(pCoreOf 2 E) := commGroupOfElemAbelian hWe
-  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hFW : F ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := hFE.trans hEW
   set Θ : ↥F →* Equiv.Perm (Fin n) := Ψ.comp (Subgroup.inclusion hFE) with hΘ
   set Ft : Subgroup (Equiv.Perm (Fin n)) := Θ.range with hFt
@@ -42,7 +44,7 @@ theorem exists_altOn_nested (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
       obtain ⟨w, rfl⟩ := βe.surjective d
       show (coreAct n (Ψ ⟨(f : Γ), hFE f.2⟩)) (βe w) =
         (MulAut.congr βe (actOn (pCoreOf 2 E) F hFW f)) (βe w)
-      rw [congr_apply_apply]
+      rw [mulAut_congr_apply_apply]
       have hw : (f : Γ) * (w : Γ) * (f : Γ)⁻¹ ∈ pCoreOf 2 E :=
         (Subgroup.mem_normalizer_iff.mp (hFW f.2) w).mp w.2
       have h3 : (actOn (pCoreOf 2 E) F hFW f) w = ⟨(f : Γ) * (w : Γ) * (f : Γ)⁻¹, hw⟩ :=
@@ -56,7 +58,7 @@ theorem exists_altOn_nested (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
   have hW'W : pCoreOf 2 F ≤ pCoreOf 2 E := pCoreOf_le_of_le_block hG hT hE hF' hFE
   have hW'card : Nat.card ↥(pCoreOf 2 F) = Nat.card ↥(coreMod (2 * r + 1)) := by
     have hWe' : IsElemAbelian 2 (pCoreOf 2 F) :=
-      isElemAbelian_of_forall' hF.elemAbelian.1 hF.elemAbelian.2
+      LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hF.elemAbelian.1 hF.elemAbelian.2
     let _ : CommGroup ↥(pCoreOf 2 F) := commGroupOfElemAbelian hWe'
     obtain ⟨D', -, -, hβ'bij, -⟩ := block_structure_symm hG hT hF hr hFr rfl hWe'
     exact Nat.card_congr (Equiv.ofBijective D'.β hβ'bij)
@@ -79,7 +81,7 @@ theorem exists_altOn_nested (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
         Subgroup.mem_centralizer_iff.mpr fun y hy => hW'ab y hy w hw⟩
   have hautF : Nat.card ↥(autOn F (pCoreOf 2 E)) =
       Nat.card ↥(alternatingGroup (Fin (2 * r + 1))) := by
-    rw [card_autOn_eq_relIndex hFW, inf_centralizer_pCoreOf_nested hG hT hE hF' hFE]
+    rw [AutOn.card_autOn_eq_relIndex hFW, inf_centralizer_pCoreOf_nested hG hT hE hF' hFE]
     obtain ⟨hF1, -⟩ := relIndex_of_isNatBy hnatF
     rw [hcapF] at hF1
     exact hF1

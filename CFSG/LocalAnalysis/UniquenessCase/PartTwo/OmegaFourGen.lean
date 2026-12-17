@@ -312,7 +312,7 @@ theorem OmegaFourSetting.barSub_mem_calABar_of_gammaSet (D : Data G)
     intro v hv _
     have hle : F11.CTilde D.M ⊥ V ≤ D.M ⊓ centralizer ({v} : Set G) := by
       intro x hx
-      refine Subgroup.mem_inf.2 ⟨cTilde_le_M D.M ⊥ V hx, ?_⟩
+      refine Subgroup.mem_inf.2 ⟨c8_cTilde_le D.M ⊥ V hx, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 := mem_cTilde_mul_inv hV h.hyp125.pairFacts.le_normalizer hx hv
       rw [Subgroup.mem_bot] at h1
@@ -410,7 +410,7 @@ theorem OmegaFourSetting.five_dvd_cent_singleton (D : Data G) (hext : DataExt D)
   have hP : PairFacts D.M ⊥ V := h.hyp125.pairFacts
   have hle : F11.CTilde D.M ⊥ V ≤ D.M ⊓ centralizer ({v} : Set G) := by
     intro x hx
-    refine Subgroup.mem_inf.2 ⟨cTilde_le_M D.M ⊥ V hx, ?_⟩
+    refine Subgroup.mem_inf.2 ⟨c8_cTilde_le D.M ⊥ V hx, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 := mem_cTilde_mul_inv hV hP.le_normalizer hx hv
     rw [Subgroup.mem_bot] at h1
@@ -504,22 +504,6 @@ theorem OmegaFourSetting.Q_eq_zero_of_mem_imgTil_of_normalizer_bot (D : Data G)
   rw [e, hmem']
   group
 
-theorem le_rStarMV_of_forall_rk_imgTil_le_bot (M : Subgroup G) {V : Subgroup G}
-    (hV : IsElemAbelian 2 V) {b c : ℕ} (hbc : b + c ≤ mSub V)
-    (hb : ∀ U : Subgroup G, U ≤ V → ¬ normalizer (U : Set G) ≤ M →
-      rk ↥(imgTil ⊥ V hV U) ≤ b) :
-    (c : ℕ∞) ≤ rStarMV M V := by
-  refine le_iInf fun U => le_iInf fun hU => ?_
-  obtain ⟨hUV, hUN⟩ := hU
-  have hinf : U ⊓ (⊥ : Subgroup G) = ⊥ := inf_bot_eq U
-  have hmU : mSub U = rk ↥(imgTil ⊥ V hV U) := by
-    have h1 := s15_Infra_mSub_eq_rk_imgTil_add ⊥ V U hV hUV
-    rw [hinf] at h1
-    simpa [mSub, rk, Nat.padicValNat_def] using h1
-  have hq := mSub_eq_mQuot_add V U hV hUV
-  have hbU := hb U hUV hUN
-  exact_mod_cast (by omega : c ≤ E3.mQuot V U)
-
 theorem OmegaFourSetting.four_le_rStarMV (D : Data G) (h61 : UC6.R6_1 D) (hext : DataExt D)
     (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.sig1) {V : Subgroup G}
     {hV : IsElemAbelian 2 V} {S : OmegaModel (Vtil ⊥ V hV)}
@@ -539,7 +523,7 @@ theorem OmegaFourSetting.four_le_rStarMV (D : Data G) (h61 : UC6.R6_1 D) (hext :
         Nat.multiplicity_prime_pow]
       norm_num
     omega
-  refine le_rStarMV_of_forall_rk_imgTil_le_bot D.M hV (b := 4) (c := 4) (by omega) ?_
+  refine le_rStarMV_of_forall_rk_imgTil_le D.M hV (b := 4) (c := 4) (by omega) ?_
   intro U hUV hUN
   have hsing : ∀ u ∈ imgTil ⊥ V hV U, S.Q u = 0 := fun u hu =>
     h.Q_eq_zero_of_mem_imgTil_of_normalizer_bot D h61 hext hSg h1219 hUV hUN hu
@@ -696,7 +680,7 @@ theorem OmegaFourSetting.r38_fixV_line_bot (D : Data G)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact B2F.isElemAbelian_comm (E3.isElemAbelian_conjSubgroup hV g) hy.2.1 hx
+    exact RankThreeTheoremC.parity_comm (E3.isElemAbelian_conjSubgroup hV g) hy.2.1 hx
   have hUC : ¬ Subgroup.centralizer (NOf D.M V g : Set G) ≤ D.M := fun hle =>
     hO.1.1.1 (hVgC.trans hle)
   have hsing : ∀ x ∈ fixV (barSub ⊥ V hV (BOf D.M V g)), S.Q x = 0 := by

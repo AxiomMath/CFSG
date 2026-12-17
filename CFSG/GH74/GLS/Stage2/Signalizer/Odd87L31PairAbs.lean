@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31SL2
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -165,13 +167,13 @@ theorem l31_diag_proj_one {X : Type} [Group X] {L₁ L₂ : Subgroup X}
         obtain ⟨ε₁, hε₁, hg₁⟩ := hcomm_gen x₁ hx₁ y₁ hy₁ hp
         obtain ⟨ε₂, hε₂, hg₂⟩ := hcomm_gen x₂ hx₂ y₂ hy₂ hq
         have hcom : ⁅x₁ * y₁, x₂ * y₂⁆ = ⁅x₁, x₂⁆ * ⁅y₁, y₂⁆ :=
-          CFSG.GroupTheory.commutatorElement_mul_of_commute hcomm hx₁ hx₂ hy₁ hy₂
+          commutatorElement_mul_ch615 hcomm hx₁ hx₂ hy₁ hy₂
         have hgc : Commute g ⁅x₁, x₂⁆ := by
           have h1 : g * ⁅x₁, x₂⁆ * g⁻¹ = ⁅g * x₁ * g⁻¹, g * x₂ * g⁻¹⁆ := by
             simp only [commutatorElement_def]; group
           have h2 : ⁅g * x₁ * g⁻¹, g * x₂ * g⁻¹⁆ = ⁅x₁, x₂⁆ := by
             rw [hg₁, hg₂,
-              CFSG.GroupTheory.commutatorElement_mul_of_commute hcomm hx₁ hx₂ hε₁.2 hε₂.2]
+              commutatorElement_mul_ch615 hcomm hx₁ hx₂ hε₁.2 hε₂.2]
             have h3 : ⁅ε₁, ε₂⁆ = 1 :=
               commutatorElement_eq_one_iff_mul_comm.mpr (hcomm ε₁ hε₁.1 ε₂ hε₂.2)
             rw [h3, mul_one]

@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofCrossUnit
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofHigh
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofA9
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofCrossLin
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -53,31 +58,15 @@ theorem not_prime_of_card_mul {G : Type*} [Group G] {g q M : ℕ} (hg : g ∣ 3)
 theorem center_projectiveSL_three (K : Type) [Field K] [Finite K] :
     Subgroup.center (projectiveSL 3 K) = ⊥ := by
   have := isSimpleGroup_projectiveSL' (K := K) (n := 3) le_rfl
-  refine Item223CensusProof.center_eq_bot_of_isSimpleGroup
+  refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
     (not_prime_of_card_mul (g := Nat.gcd 3 (Nat.card K - 1)) (q := Nat.card K)
       (M := (Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) (Nat.gcd_dvd_left 3 _)
       (two_le_card_field K) ?_)
   rw [card_projectiveSL_three_mul, card_SL_three, mul_assoc]
 
-theorem center_unitaryPSU_three {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-    (hq : 2 < p ^ f) : Subgroup.center (unitaryPSU h 3) = ⊥ := by
-  have := h.finite
-  have : Fact p.Prime := ⟨h.prime⟩
-  have hs : IsSimpleGroup (unitaryPSU h 3) := by
-    have := CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K p f
-      (by rw [h.card, ← pow_mul, mul_comm]) 3 le_rfl (by
-        intro hh
-        exact absurd (Prod.mk.inj hh).2 (by omega))
-    exact (unitaryPSUEquiv h (by norm_num)).isSimpleGroup
-  refine Item223CensusProof.center_eq_bot_of_isSimpleGroup
-    (not_prime_of_card_mul (g := Nat.gcd 3 (p ^ f + 1)) (q := p ^ f)
-      (M := ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) (Nat.gcd_dvd_left 3 _)
-      (two_le_pow_of_unitaryFieldData h) ?_)
-  rw [card_unitaryPSU_three_mul, card_unitarySU_three' h, mul_assoc]
-
 theorem center_SL_three_ne_bot {K : Type} [Field K] [Finite K] (hK : 3 ∣ Nat.card K - 1) :
     Subgroup.center (SpecialLinearGroup (Fin 3) K) ≠ ⊥ := by
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root hK
+  obtain ⟨ω, hω, hω1⟩ := exists_cube_root_of_unity hK
   intro hbot
   let z : SpecialLinearGroup (Fin 3) K := ⟨Matrix.scalar (Fin 3) ω, by simp [hω]⟩
   have hmem : z ∈ Subgroup.center (SpecialLinearGroup (Fin 3) K) :=
@@ -99,7 +88,7 @@ theorem center_unitarySU_three_ne_bot {p f : ℕ} {K : Type} [Field K] (h : Unit
       ring
     rw [this]
     exact Dvd.dvd.mul_right h3 _
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root hK
+  obtain ⟨ω, hω, hω1⟩ := exists_cube_root_of_unity hK
   have hω0 : ω ≠ 0 := by
     rintro rfl
     norm_num at hω
@@ -174,8 +163,8 @@ theorem isEmpty_projectiveSL_three_equiv_unitaryPSU {K : Type} [Field K] [Finite
   have h1 := card_projectiveSL_three_mul (K := K)
   have h2 := card_unitaryPSU_three_mul h
   rw [Nat.gcd_eq_left hK, card_SL_three] at h1
-  rw [Nat.gcd_eq_left h3, card_unitarySU_three' h] at h2
-  exact sl3Poly_ne_su3Poly (two_le_card_field K) (two_le_pow_of_unitaryFieldData h)
+  rw [Nat.gcd_eq_left h3, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h] at h2
+  exact sl3Poly_ne_su3Poly (two_le_card_field K) (UnitaryHigher.two_le_q h)
     (by rw [← h1, ← h2, hc])
 
 theorem isEmpty_SL_three_equiv_unitarySU {K : Type} [Field K] [Finite K] {p f : ℕ} {K' : Type}
@@ -183,8 +172,8 @@ theorem isEmpty_SL_three_equiv_unitarySU {K : Type} [Field K] [Finite K] {p f : 
     IsEmpty (SpecialLinearGroup (Fin 3) K ≃* unitarySU p f K' 3) := by
   refine ⟨fun e => ?_⟩
   have hc := Nat.card_congr e.toEquiv
-  rw [card_SL_three, card_unitarySU_three' h] at hc
-  exact sl3Poly_ne_su3Poly (two_le_card_field K) (two_le_pow_of_unitaryFieldData h) hc
+  rw [card_SL_three, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h] at hc
+  exact sl3Poly_ne_su3Poly (two_le_card_field K) (UnitaryHigher.two_le_q h) hc
 
 theorem not_highInv_projectiveSL_three {K : Type} [Field K] [Finite K] (hK : 3 ∣ Nat.card K - 1)
     {Y : Type} [Group Y] (e : Y ≃* projectiveSL 3 K) (h : HighInv Y) : False :=
@@ -236,7 +225,7 @@ theorem inducedAutHom_eq_congr {G : Type} [Group G] [Finite G] (L : Subgroup G) 
 theorem card_unitaryPSU_three_two {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
     (hq : p ^ f = 2) : Nat.card (unitaryPSU h 3) = 72 := by
   have h1 := card_unitaryPSU_three_mul h
-  rw [card_unitarySU_three' h, hq] at h1
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h, hq] at h1
   norm_num at h1
   omega
 
@@ -302,15 +291,15 @@ theorem outer223Cross_holds : Outer223Cross := by
       · rw [inducedAutHom_eq_congr X e' e]
         exact descendAut_congr_mem_linearAutGroup hK h3.2 _ hτ
       · by_cases hq : 2 < p ^ f
-        · exact (false_of_center (e.symm.trans e') (center_unitaryPSU_three hK hq)
+        · exact (false_of_center (e.symm.trans e') (KFacts.center_unitaryPSU_three_eq_bot hK hq)
             (center_SL_three_ne_bot h3.2)).elim
         · have hq2 : p ^ f = 2 := by
-            have := two_le_pow_of_unitaryFieldData hK
+            have := UnitaryHigher.two_le_q hK
             omega
           have h1 := Nat.card_congr (e.symm.trans e').toEquiv
-          rw [card_unitaryPSU_three_two hK hq2, card_SL_three] at h1
+          rw [card_unitaryPSU_three_two hK hq2, CFSG.RankThree.PartTwo.Sec21.Item223CensusResProof.card_SL_three] at h1
           have h2 := sl3Poly_lt (q := 2) le_rfl
-            (show 2 < Nat.card K' by have := four_le_card h3.2; omega)
+            (show 2 < Nat.card K' by have := four_le_card_of_three_dvd h3.2; omega)
           norm_num at h2
           omega
       · exact ((isEmpty_SL_three_equiv_unitarySU (K := K') hK).false (e'.symm.trans e)).elim
@@ -329,11 +318,11 @@ theorem outer223Cross_holds : Outer223Cross := by
     refine ⟨fun K _ _ hK e hy => ?_, fun K _ _ hK e hy => ?_,
       fun p f K _ hK h3' e hy => ?_, fun p f K _ hK hq h3' e hy => ?_⟩
     · exact ((isEmpty_projectiveSL_three_equiv_unitaryPSU hK hK' h3).false (e.symm.trans e')).elim
-    · exact (false_of_center (e'.symm.trans e) (center_unitaryPSU_three hK' hq')
+    · exact (false_of_center (e'.symm.trans e) (KFacts.center_unitaryPSU_three_eq_bot hK' hq')
         (center_SL_three_ne_bot hK)).elim
     · rw [inducedAutHom_eq_congr X e' e]
       exact congr_mem_psuConj_range hK hK' h3' h3 hq' _ hτ
-    · exact (false_of_center (e'.symm.trans e) (center_unitaryPSU_three hK' hq')
+    · exact (false_of_center (e'.symm.trans e) (KFacts.center_unitaryPSU_three_eq_bot hK' hq')
         (center_unitarySU_three_ne_bot hK h3')).elim
   | @su3 p' f' K' _ hK' hq' h =>
     obtain ⟨e', hx, hτ, hni⟩ := h
@@ -348,14 +337,14 @@ theorem outer223Cross_holds : Outer223Cross := by
         (center_unitarySU_three_ne_bot hK' h3)).elim
     · exact ((isEmpty_SL_three_equiv_unitarySU (K := K) hK').false (e.symm.trans e')).elim
     · by_cases hq : 2 < p ^ f
-      · exact (false_of_center (e.symm.trans e') (center_unitaryPSU_three hK hq)
+      · exact (false_of_center (e.symm.trans e') (KFacts.center_unitaryPSU_three_eq_bot hK hq)
           (center_unitarySU_three_ne_bot hK' h3)).elim
       · have hq2 : p ^ f = 2 := by
-          have := two_le_pow_of_unitaryFieldData hK
+          have := UnitaryHigher.two_le_q hK
           omega
         have h1 := Nat.card_congr (e.symm.trans e').toEquiv
-        rw [card_unitaryPSU_three_two hK hq2, card_unitarySU_three' hK'] at h1
-        have h2 := su3Poly_lt (q := 2) le_rfl hq'
+        rw [card_unitaryPSU_three_two hK hq2, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hK'] at h1
+        have h2 := su3Poly_lt (x := 2) le_rfl hq'
         norm_num at h2
         omega
     · rw [inducedAutHom_eq_congr X e' e]

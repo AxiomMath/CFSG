@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.E2SevenKG7Bender
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BI
 public import CFSG.Quasithin.Vol2.E2SevenKG7Data
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem isSp4Prime_oTwoUpper_star {X T M K : Subgroup G} (hP : MinParabolic X T 
     (hC : X ⊓ Subgroup.centralizer (K : Set G) = ⊥) (hKT : K ⊔ T = X) {n : ℕ}
     (hSp : IsSp4Prime n ↥K) : IsSp4Prime n ↥(oTwoUpper (⊤ : Subgroup (StarQuot M X))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsK := isSimpleGroup_of_isSp4Prime hSp
+  have hsK := H13.L828N.isSimpleGroup_of_isSp4Prime_828N hSp
   obtain ⟨a, b, hab⟩ := (asHyp_subgroupOf hP hKX hXN hC hKT hsK).nonab
   set eK := Subgroup.subgroupOfEquivOfLe hKX
   have hab' : eK a * eK b ≠ eK b * eK a := fun h => hab (eK.injective (by rw [map_mul, map_mul, h]))
@@ -58,7 +59,7 @@ theorem isSp4Prime_oTwoUpper_star {X T M K : Subgroup G} (hP : MinParabolic X T 
   have hT2 : IsPGroup 2 (T.subgroupOf X) := hP.isSylow.2.1.comap_subtype
   have hXK : K = oTwoUpper X := by
     refine eq_oTwoUpper_of_pow_mem hKX (fun x hx => ?_) hKK
-    obtain ⟨j, hj⟩ := Ch3E213M.exists_two_pow_mem_of_sup_eq_top hT2
+    obtain ⟨j, hj⟩ := exists_pow_mem_of_sup_eq_top hT2
       (Ch3E213M.subgroupOf_sup_eq_top hKT.symm) (⟨x, hx⟩ : ↥X)
     exact ⟨j, by simpa [Subgroup.mem_subgroupOf] using hj⟩
   have := E2P.finite_starQuot M X
@@ -111,7 +112,7 @@ theorem exists_zl_zs_of_inf_rootLong (D : Sp4Data X T M V K k)
     rintro rfl
     apply hx1
     apply Subtype.ext
-    exact CFSG.QuasithinUnique.Setup.X7b.uElt_zero_eq_one
+    exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
   obtain ⟨-, -, h, j, -, -, -, -, hsw⟩ := D.swap
   have h1 : (MulAut.conj h * minorAut k ^ j) (uElt 0 0 t 0) ∈
       coordIn D.θ V ⊓ rootShort k := by
@@ -123,7 +124,7 @@ theorem exists_zl_zs_of_inf_rootLong (D : Sp4Data X T M V K k)
     have h2 : (MulAut.conj h * minorAut k ^ j) (uElt 0 0 t 0) =
         (MulAut.conj h * minorAut k ^ j) 1 := by
       rw [hb, map_one]
-      exact CFSG.QuasithinUnique.Setup.X7b.uElt_zero_eq_one
+      exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
     exact ht (uElt_long_eq_one ((MulAut.conj h * minorAut k ^ j).injective h2))
   exact ⟨t, b, ht, hbne, hxW, hb ▸ h1.1⟩
 

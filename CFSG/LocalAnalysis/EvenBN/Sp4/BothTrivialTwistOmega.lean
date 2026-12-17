@@ -1,21 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialTwistData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialTwist
 
 open Subgroup
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {B : Subgroup G} {g : G}
-    (h : ∀ y ∈ B, g * y * g⁻¹ ∈ B) (h' : ∀ y ∈ B, g⁻¹ * y * g ∈ B) :
-    g ∈ normalizer (B : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  have := h' _ hy
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
 
 theorem mem_normalizer_conj {G : Type*} [Group G] {A B : Subgroup G} {u ω : G}
     (hu : ∀ x ∈ A, u * x * u⁻¹ ∈ B) (hu' : ∀ y ∈ B, u⁻¹ * y * u ∈ A)
@@ -50,11 +43,11 @@ theorem S_conj_X₂ {s : G} (hs : s ∈ d.S) {x : G} (hx : x ∈ d.X₂) : s * x
   exact mul_mem (d.F_le₂ (d.comm_mem_F s hs x (d.X₂_le hx))) hx
 
 theorem S_mem_normalizer_X₁ {s : G} (hs : s ∈ d.S) : s ∈ normalizer (d.X₁ : Set G) :=
-  mem_normalizer_of_conj_mem (fun _ hy => d.S_conj_X₁ hs hy) (fun y hy => by
+  mem_normalizer_of_both (fun _ hy => d.S_conj_X₁ hs hy) (fun y hy => by
     simpa using d.S_conj_X₁ (inv_mem hs) hy)
 
 theorem S_mem_normalizer_X₂ {s : G} (hs : s ∈ d.S) : s ∈ normalizer (d.X₂ : Set G) :=
-  mem_normalizer_of_conj_mem (fun _ hy => d.S_conj_X₂ hs hy) (fun y hy => by
+  mem_normalizer_of_both (fun _ hy => d.S_conj_X₂ hs hy) (fun y hy => by
     simpa using d.S_conj_X₂ (inv_mem hs) hy)
 
 theorem X₁_le_normalizer_F : d.X₁ ≤ normalizer (d.F : Set G) := fun _x hx =>
@@ -67,7 +60,7 @@ theorem X₁_conj_eq {f : G} (hf : f ∈ d.X₁) {y : G} (hy : y ∈ d.X₁) : f
   rw [d.X₁_ab f hf y hy, mul_inv_cancel_right]
 
 theorem F_le_normalizer_Z : d.F ≤ normalizer (d.Z : Set G) := fun f hf =>
-  mem_normalizer_of_conj_mem
+  mem_normalizer_of_both
     (fun y hy => by rw [d.X₁_conj_eq (d.F_le₁ hf) (d.Z_le_X₁ hy)]; exact hy)
     (fun y hy => by
       have h := d.X₁_conj_eq (inv_mem (d.F_le₁ hf)) (d.Z_le_X₁ hy)
@@ -133,14 +126,14 @@ theorem Z_inf_Z₂ : d.Z ⊓ d.Z₂ = ⊥ := by
 
 theorem Z_sup_Z₂ : d.Z ⊔ d.Z₂ = d.F := by
   have hnorm : d.Z ≤ normalizer (d.Z₂ : Set G) := fun z hz =>
-    mem_normalizer_of_conj_mem
+    mem_normalizer_of_both
       (fun y hy => by
         rw [d.X₁_conj_eq (d.Z_le_X₁ hz) ((d.F_le₁ (d.Z₂_le_F hy)))]; exact hy)
       (fun y hy => by
         have h := d.X₁_conj_eq (inv_mem (d.Z_le_X₁ hz)) ((d.F_le₁ (d.Z₂_le_F hy)))
         rw [inv_inv] at h
         rw [h]; exact hy)
-  have h := card_sup_mul_card_inf' hnorm
+  have h := card_sup_mul_card_inf_of_normalizes hnorm
   rw [d.Z_inf_Z₂, card_bot, mul_one, d.card_Z, d.card_Z₂] at h
   refine eq_of_le_of_card_ge (sup_le d.Z_le_F d.Z₂_le_F) ?_
   rw [d.card_F, h]
@@ -148,7 +141,7 @@ theorem Z_sup_Z₂ : d.Z ⊔ d.Z₂ = d.F := by
 
 theorem exists_mul_Z₂ {f : G} (hf : f ∈ d.F) : ∃ z ∈ d.Z, ∃ z₂ ∈ d.Z₂, f = z * z₂ := by
   have hnorm : d.Z₂ ≤ normalizer (d.Z : Set G) := fun z hz =>
-    mem_normalizer_of_conj_mem
+    mem_normalizer_of_both
       (fun y hy => by
         rw [d.X₁_conj_eq (d.F_le₁ (d.Z₂_le_F hz)) (d.Z_le_X₁ hy)]; exact hy)
       (fun y hy => by

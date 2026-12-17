@@ -201,7 +201,7 @@ omit hLit in
 theorem factorization_card_co2P_five :
     (Nat.card co2P).factorization 5 = 3 := by
   rw [card_co2P, show (42305421312000 : ℕ) = 5 ^ 3 * 338443370496 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

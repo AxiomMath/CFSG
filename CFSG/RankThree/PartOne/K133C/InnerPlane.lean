@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K133.InnerRed
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -102,20 +103,6 @@ theorem exists_inner_plane {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Pri
     exact (hmemφ _).1 (MonoidHom.mem_ker.1 k.2)
   · rw [Subgroup.card_map_of_injective Ē.subtype_injective,
       Subgroup.card_map_of_injective φ.ker.subtype_injective, hK₂]
-
-theorem conj_injective_of_center_bot {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgc : g ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := DFunLike.congr_fun hg z
-    rw [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc z * g = g * z * g⁻¹ * g * 1 := by rw [h1]; group
-      _ = g * z := by group
-  rw [hZ, Subgroup.mem_bot] at hgc
-  exact hgc
 
 @[expose] def MovingPlane (X : Type*) [Group X] (P : Subgroup X) : Prop :=
   ∃ S : Subgroup X, IsPGroup 2 S ∧ (∀ g ∈ P, ∀ s ∈ S, g * s * g⁻¹ ∈ S) ∧

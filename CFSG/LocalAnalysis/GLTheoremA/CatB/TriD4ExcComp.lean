@@ -52,10 +52,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 import CFSG.LocalAnalysis.StandardType.GGLayerNotExcThreeAtTwoPlumb
@@ -93,7 +91,7 @@ theorem componentsNoD4_adjointGroup
   have hcomp := CFSG.StandardType.ExcThreeAtTwo.centCompNotExcThreeAt_three_adjointGroup hτ hrat hK
   have hs3 : s ^ 3 = 1 := by
     have hconj : MulAut.conj (s ^ 3) = 1 := by rw [map_pow, ← hs, hα3]
-    have hmem := CFSG.InnerNormalizedAutomorphisms.mem_center_of_conj_eq_one hconj
+    have hmem := ii4_mem_center_of_conj_eq_one hconj
     rwa [CFSG.LieType.Chevalley.center_adjointGroup_eq_bot, Subgroup.mem_bot] at hmem
   rw [hs, b3Lie_fixSubgroup_conj] at hI
   exact (hcomp s hs3 I (CFSG.Assembly.isComponentOf_iff_open.mpr hI)).1

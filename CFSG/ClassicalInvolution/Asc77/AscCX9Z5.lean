@@ -15,20 +15,19 @@ open Matrix CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Models
   CFSG.ClassicalInvolution.Models.SymplecticPairs CFSG.LieType.Steinberg
   CFSG.ClassicalGroups.Unitary
 open CFSG.ClassicalInvolution.Asc77.CX.MF2L (spForm kappa_longBlock0 kappa_longBlock1)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterU4 (blockMat_four_zero blockMat_four_two)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] {F : Type} [Field F]
 
 theorem blk0_mulVec {L : Type} [Field L] (B : Matrix (Fin 2) (Fin 2) L) (φ : L →+* K)
     {v : Fin 4 → K} (h0 : v 0 = 0) (h1 : v 1 = 0) : (blockMat 4 0 B).map φ *ᵥ v = v := by
-  rw [blockMat_four_zero]
+  rw [ModelFacts.L6C.blockMat_four_zero]
   funext a
   fin_cases a <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, h0, h1]
 
 theorem blk2_mulVec {L : Type} [Field L] (B : Matrix (Fin 2) (Fin 2) L) (φ : L →+* K)
     {v : Fin 4 → K} (h2 : v 2 = 0) (h3 : v 3 = 0) : (blockMat 4 2 B).map φ *ᵥ v = v := by
-  rw [blockMat_four_two]
+  rw [ModelFacts.Orth15.OuterL4.blockMat_four_two]
   funext a
   fin_cases a <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, h2, h3]
 

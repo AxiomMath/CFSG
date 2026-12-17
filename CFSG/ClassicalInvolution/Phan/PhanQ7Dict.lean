@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanQ6Bwd
 import CFSG.ClassicalInvolution.Phan.PhanP21Graph
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -43,8 +44,8 @@ theorem adj_iff (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     (ptGraph M.S).Adj (g : spinGroup (quadPlus 4 (GaloisField p e)) ⧸ parab M.S {1, 2, 3})
         (h : spinGroup (quadPlus 4 (GaloisField p e)) ⧸ parab M.S {1, 2, 3}) ↔
       ColP M.ε (g • z0 M.ε) (h • z0 M.ε) := by
-  have hK := StdModel.card_K hq
-  have h2 := two_ne_zero_gf hp2 e
+  have hK := card_K hq
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
   have hgh : ColP M.ε (g • z0 M.ε) (h • z0 M.ε) ↔ ColStd M.ε (g⁻¹ * h) := by
     unfold ColStd
     have e : h • z0 M.ε = g • ((g⁻¹ * h) • z0 M.ε) := by

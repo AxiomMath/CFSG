@@ -20,9 +20,6 @@ theorem U₂_le_rankOneGroupTwo :
     F4.reeFixedOrbitUnipotent K m ⟨1, by decide⟩ ≤ rankOneGroupTwo K m :=
   fun _ hg => Subgroup.subset_closure (Or.inl (Or.inl hg))
 
-theorem weylTwo_mem_rankOneGroupTwo : weylTwo K ∈ rankOneGroupTwo K m :=
-  Subgroup.subset_closure (Or.inr rfl)
-
 theorem phi4_index_U₂ (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) :
     ((F4.reeFixedOrbitUnipotent K m ⟨1, by decide⟩).subgroupOf (rankOneGroupTwo K m)).index =
       (2 ^ (2 * m + 1) - 1) * ((2 ^ (2 * m + 1)) ^ 2 + 1) := by
@@ -112,9 +109,6 @@ theorem phi4_conj_into_U₂ (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
   rw [← h3]
   exact hyQ
 
-theorem phi4_sylowB_zero_zero : sylowB m K 0 0 = 1 := by
-  simp [sylowB, sylowX, largeReeSigma_zero, pinnedX_zero]
-
 theorem phi4_involution_conj (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
     {x : ModGL F4.tag K} (hx : x ∈ rankOneGroupTwo K m) (hx2 : x * x = 1) (hx1 : x ≠ 1) :
     ∃ g ∈ rankOneGroupTwo K m, ∃ c : K, c ≠ 0 ∧ g * x * g⁻¹ = sylowB m K 0 c := by
@@ -125,7 +119,7 @@ theorem phi4_involution_conj (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
   have hz : g * x * g⁻¹ ∈ zTwo m K := (suzukiTwo_U₂ hm hK).eq_one_of_sq _ hgU hsq
   obtain ⟨c, hc⟩ := (mem_zTwo_iff _).1 hz
   refine ⟨g, hg, c, fun hc0 => hx1 ?_, hc⟩
-  rw [hc0, phi4_sylowB_zero_zero] at hc
+  rw [hc0, phi4ml_sylowB_zero] at hc
   have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
   rw [this, hc]
   group

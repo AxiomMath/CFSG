@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Three7
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -94,7 +95,7 @@ theorem evenVec_le_closure (C : Subgroup (Wr n)) (h : ∀ x y : Fin n, ofVec (pa
       have hww : w = pairVec x y + w' := by
         funext i
         rw [hw', Pi.add_apply, Pi.add_apply]
-        have := zmod_two_add_self (pairVec x y i)
+        have := zmod2_add_self (pairVec x y i)
         calc w i = (pairVec x y i + pairVec x y i) + w i := by rw [this, zero_add]
           _ = pairVec x y i + (w i + pairVec x y i) := by ring
       rw [hww, ofVec_add]
@@ -113,6 +114,6 @@ theorem pairVec_comm (x y : Fin n) : pairVec x y = pairVec y x := by
   funext i; unfold pairVec; exact add_comm _ _
 
 theorem pairVec_self (x : Fin n) : pairVec x x = 0 := by
-  funext i; unfold pairVec; exact zmod_two_add_self _
+  funext i; unfold pairVec; exact zmod2_add_self _
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf11

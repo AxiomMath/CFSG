@@ -1,15 +1,13 @@
 module
 
 public import CFSG.GH74.GLS.TwoThin.G.OrdersB2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.GH74.Generic.S3
 
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin CFSG.Blueprint Subgroup
-
-theorem mul_sq_sub_one_mono {a b : ℕ} (h : a ≤ b) : a * (a ^ 2 - 1) ≤ b * (b ^ 2 - 1) :=
-  Nat.mul_le_mul h (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
 
 theorem no_sol_mul_sq_sub_one {N a : ℕ} (h1 : a * (a ^ 2 - 1) < N)
     (h2 : N < (a + 1) * ((a + 1) ^ 2 - 1)) (q : ℕ) : q * (q ^ 2 - 1) ≠ N := by

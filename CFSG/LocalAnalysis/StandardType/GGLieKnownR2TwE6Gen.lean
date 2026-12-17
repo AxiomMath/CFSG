@@ -13,35 +13,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.Steinberg.Exceptional CFSG.Blueprint.Chevalley
 open scoped commutatorElement
 
-private theorem form_toRat_twE6Alpha (v : Fin (Tag.rank .F4) → ℤ) :
-    form (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) (toRat v) (toRat twE6Alpha) =
-      symmetrizer (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) twE6Last *
-        (v twE6Last : ℚ) := by
-  rw [form_comm, form_eq_sum]
-  have hsingle : ∀ l : Fin (Tag.rank .F4),
-      form (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) (toRat twE6Alpha)
-        (Pi.single l 1) =
-      symmetrizer (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) l *
-        (coroot (Tag.cartan .F4) l twE6Alpha : ℚ) := by
-    intro l
-    rw [form_single_right, coroot_apply]
-    congr 1
-    push_cast
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [toRat_apply]
-  have hcor : ∀ l : Fin (Tag.rank .F4),
-      coroot (Tag.cartan .F4) l twE6Alpha = if l = twE6Last then 1 else 0 := by
-    intro l
-    fin_cases l <;> decide
-  simp only [hsingle, hcor]
-  rw [Finset.sum_eq_single twE6Last]
-  · simp [toRat_apply, mul_comm]
-  · intro l _ hl
-    rw [ite_eq_right hl]
-    ring
-  · intro h
-    exact absurd (Finset.mem_univ twE6Last) h
-
 private theorem weylAction_twE6Last_eq_neg
     {s : (coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .F4)).Group}
     (hs : weylAction (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) s twE6Alpha = -twE6Alpha)

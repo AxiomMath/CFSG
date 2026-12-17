@@ -176,7 +176,7 @@ theorem qTwoNbr_comp_transport {p : ℕ} {B Bs L D J : Subgroup G} {x : G} {y : 
     rwa [Subgroup.map_commutator, Subgroup.map_comap_eq_self_of_surjective hf, h2] at h1
   refine ⟨?_, ?_⟩
   · have hres := LayerCC.isComponentOf_map_ggFix hf hker hαβ hcompK
-    have hresQ := isComponentOf_map_of_injective (qTwoNbrRec_Kb hM.q).subtype
+    have hresQ := E6ThreeModel.isComponentOf_map_of_injective (qTwoNbrRec_Kb hM.q).subtype
       (qTwoNbrRec_Kb hM.q).subtype_injective hres
     rw [hJbar_sub, hggFix_sub]
     exact hresQ

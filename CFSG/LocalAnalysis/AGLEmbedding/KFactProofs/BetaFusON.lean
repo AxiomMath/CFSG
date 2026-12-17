@@ -5,6 +5,7 @@ public import CFSG.Sporadic.ONOddCore.Block
 public import CFSG.Sporadic.Schreier.SteinbergBIONOuterTwo
 public import CFSG.RankThree.PartOne.CTP.SporadicNoncomm
 public import Certificates.Certificate9475
+import CFSG.Sporadic.ON.Simple
 
 public section
 
@@ -14,14 +15,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.RankThree.PartOne.Stro
 open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.CTP.Fus CFSG.SectionRank
 open CFSG.SectionRank.Native CFSG.Blueprint
 
-theorem on_beta_fus3_check :
-    fusCheck (ops3 154) NativeSporadic.ONSeed1 NativeSporadic.ONSeed2
-      betaONP3N betaONP3Prog betaONP3 = true :=
-  Certificates.certificate9475
-
 theorem fusionGenerationOf_ON_three :
     FusionGenerationOf NativeSporadic.ON 3 :=
-  fusionGenerationOf_of_check (spec3 154) (D := betaONP3) Nat.prime_three on_beta_fus3_check
+  fusionGenerationOf_of_check (spec3 154) (D := betaONP3) Nat.prime_three Certificates.certificate9475
 
 theorem sporadicBetaData_ONan :
     SporadicBetaData (NativeSporadic.Carrier .ONan) := by
@@ -29,7 +25,7 @@ theorem sporadicBetaData_ONan :
     Nat.le_of_dvd (by norm_num) (CFSG.Sporadic.SteinbergBI.cti_on_outer_order_divides_two
     ⟨MulEquiv.refl _⟩)
   refine sporadicBetaData_of_card
-    CFSG.Sporadic.ONOddCore.card_native_ON (by norm_num) hOut ?_
+    Sporadic.ON.card_ON_eq (by norm_num) hOut ?_
   have hpf : Nat.primeFactors 460815505920 = {2, 3, 5, 7, 11, 19, 31} := by
     norm_num [Nat.primeFactors]
   rw [hpf]

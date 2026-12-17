@@ -39,13 +39,13 @@ theorem stroth43_of_310 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
     exact (hCQ K (by rw [hK]; exact hq4)).1 2 le_rfl
   have hcs := hc.compSimple h34 h44 hw hn hno hgen
   have hΛ := hc.swapHyp hw hn hno
-  have hYne : Y ≠ ⊥ := ne_bot_of_isComponent hYc
+  have hYne : Y ≠ ⊥ := PartTwo.Sec21.FF79.e34_comp_ne_bot hYc
   have hYn : ∀ s : Mbar M Q, conjSubgroup s Y = Y := normal_of_unique_sl2 hYc hYSL hYu'
   have hYnormal : Y.Normal := ⟨fun x hx g => by
     have := (mul_mem_conjSubgroup_iff (g := g) (T := Y)).mpr hx
     rwa [hYn g] at this⟩
   have hΛY : bar M Q (LB M Q B) ≤ Subgroup.normalizer (Y : Set (Mbar M Q)) :=
-    fun s _ => conjSubgroup_eq_self_iff.mp (hYn s)
+    fun s _ => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hYn s)
   have hne0 : bar M Q (LB M Q B) ⊓ Y ≠ ⊥ :=
     hc.inter_bar_LB_ne_bot h34 hw hn hno hgen hYc.1 hΛY
   obtain ⟨tb, htb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne0
@@ -88,7 +88,7 @@ theorem stroth43_of_310 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
     · exact h
   have hRne : Rt M (LB M Q B) (t' : G) ≠ LB M Q B := by
     intro hRL
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hC₀.1
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hC₀.1
     have hCΛ : C₀ ≤ bar M Q (LB M Q B) := by
       have := hXR C₀ hC₀
       rwa [hRL] at this
@@ -102,7 +102,7 @@ theorem stroth43_of_310 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
       intro C hC
       refine ⟨isComponent_conjSubgroup g hC.1, fun h => hC.2 ?_⟩
       have h1 : conjSubgroup g⁻¹ (conjSubgroup g C) = C := by
-        rw [← conjSubgroup_mul_sec4, inv_mul_cancel, conjSubgroup_one_sec4]
+        rw [← endgC_conj_mul, inv_mul_cancel, endgC_conj_one]
       rw [← h1, h, hYn]
     have hle : X ≤ X.comap (MulAut.conj g).toMonoidHom := by
       refine sSup_le fun C hC => ?_
@@ -130,7 +130,7 @@ theorem stroth43_of_310 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
     π hπs hshape hXle (fun r hr x hx => hXnorm r x hx) hinj hns with
     ⟨hq, ⟨e⟩⟩ | he | he
   · refine ⟨X, Y, by rw [sup_comm]; exact hEX.symm, hXY, fun x hx y hy => ?_,
-      isQuasisimple_of_mulEquiv' e.symm hq, hYSL⟩
+      LocalCores.isQuasisimple_of_mulEquiv e.symm hq, hYSL⟩
     exact (Subgroup.mem_centralizer_iff.mp (hXcent hx) y hy).symm
   · exact (hU.1 ⟨K, hF, hFin, hK, he⟩).elim
   · exact (hU.2 K hK he).elim

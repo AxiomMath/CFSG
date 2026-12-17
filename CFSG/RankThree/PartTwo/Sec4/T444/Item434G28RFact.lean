@@ -4,7 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Local
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Model
 public import CFSG.RankThree.PartTwo.KFacts.K71G2
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
-public import Certificates.Certificate9549
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import Certificates.Kernel.G28.Glue9549
+public import Certificates.Data.Item434G28R
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 set_option linter.unusedSectionVars false
 
@@ -30,14 +33,14 @@ theorem rFacts :
     (∀ e ∈ rMon, ∀ u ∈ rMon, ∀ t ∈ rMon, e ^ 3 = 1 → e ≠ 1 → u ^ 3 = 1 → u ≠ 1 → u ≠ e →
       u ≠ e * e → t ^ 2 = 1 → t ≠ 1 → t * e = e * t → t * u = u * t → u * e = e * u →
         False) :=
-  have h := Certificates.certificate9549 rMon rfl
+  have h := CertificateChecks.KernelG28.R9549.proof9549 rMon rfl
   ⟨h.1, h.2.1, h.2.2.1⟩
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] (M : G28Model K)
 
 theorem rho_letterElt_gen {r : ℕ} (hr : r = 5 ∨ r = 0 ∨ r = 6 ∨ r = 11) :
     ∃ g ∈ rGens, M.rho (M.letterElt (8 * r + 1)) = dec2 g := by
-  obtain ⟨-, -, -, h1, h2, h3, h4⟩ := Certificates.certificate9549 rMon rfl
+  obtain ⟨-, -, -, h1, h2, h3, h4⟩ := CertificateChecks.KernelG28.R9549.proof9549 rMon rfl
   rcases hr with rfl | rfl | rfl | rfl
   · exact ⟨rGenXb, by simp [rGens], by rw [G28Model.rho_letterElt, h1]⟩
   · exact ⟨rGenXa, by simp [rGens], by rw [G28Model.rho_letterElt, h2]⟩
@@ -87,11 +90,11 @@ theorem InS.mul_simple {g : ↥(adjointGroup .G2 K)} (hg : InS M g) (i : Fin Tag
   · have e : (Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
         rootVec 5 := by
       rw [r5]
-      exact single_zero_eq_hexRoot
+      exact Timmesfeld.ARS.CaseH.Coords.single_zero_eq
     have e' : (-Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
         rootVec 11 := by
       rw [r11]
-      exact congrArg Neg.neg single_zero_eq_hexRoot
+      exact congrArg Neg.neg Timmesfeld.ARS.CaseH.Coords.single_zero_eq
     refine ⟨?_, ?_⟩
     · show InS M (g * xPar (rootOperatorFamily .G2)
         (Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1) c)
@@ -104,11 +107,11 @@ theorem InS.mul_simple {g : ↥(adjointGroup .G2 K)} (hg : InS M g) (i : Fin Tag
   · have e : (Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
         rootVec 0 := by
       rw [r0]
-      exact single_one_eq_hexRoot
+      exact Timmesfeld.ARS.CaseH.Coords.single_one_eq
     have e' : (-Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
         rootVec 6 := by
       rw [r6]
-      exact congrArg Neg.neg single_one_eq_hexRoot
+      exact congrArg Neg.neg Timmesfeld.ARS.CaseH.Coords.single_one_eq
     refine ⟨?_, ?_⟩
     · show InS M (g * xPar (rootOperatorFamily .G2)
         (Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1) c)
@@ -118,19 +121,6 @@ theorem InS.mul_simple {g : ↥(adjointGroup .G2 K)} (hg : InS M g) (i : Fin Tag
         (-Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1) c)
       rw [e']
       exact hg.mul_xPar M (by norm_num) hc
-
-omit [Finite K] [CharP K 2] in
-theorem eq_zero_or_one_of_card_two {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 2)
-    (c : F) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have : Fintype F := Fintype.ofFinite F
-  have h3 : ({0, 1, c} : Finset F).card = 3 :=
-    Finset.card_eq_three.mpr ⟨0, 1, c, zero_ne_one, hcon.1.symm, hcon.2.symm, rfl⟩
-  have h := Finset.card_le_univ ({0, 1, c} : Finset F)
-  rw [h3, ← Nat.card_eq_fintype_card, hF] at h
-  omega
 
 theorem g2Incl_gen (σ : K ≃+* K) {z : ModGL Tag.G2 (fixSubfield σ)}
     (hz : z ∈ adjointGroup Tag.G2 (fixSubfield σ))
@@ -185,11 +175,11 @@ theorem InS.mul_g2Incl_gen {σ : K ≃+* K} (hF : Nat.card (fixSubfield σ) = 2)
     InS M (x * g2Incl σ ⟨z, hz⟩) ∧ InS M (x * (g2Incl σ ⟨z, hz⟩)⁻¹) := by
   obtain ⟨i, c, h | h⟩ := g2Incl_gen σ hz hgen
   · have hcK : (c : K) = 0 ∨ (c : K) = 1 := by
-      rcases eq_zero_or_one_of_card_two hF c with h | h <;> simp [h]
+      rcases eq_zero_or_eq_one_of_natCard_two hF c with h | h <;> simp [h]
     rw [h, xPar_neg, CharTwo.neg_eq (c : K)]
     exact ⟨(hx.mul_simple M i hcK).1, (hx.mul_simple M i hcK).1⟩
   · have hcK : (c : K) = 0 ∨ (c : K) = 1 := by
-      rcases eq_zero_or_one_of_card_two hF c with h | h <;> simp [h]
+      rcases eq_zero_or_eq_one_of_natCard_two hF c with h | h <;> simp [h]
     rw [h, xPar_neg, CharTwo.neg_eq (c : K)]
     exact ⟨(hx.mul_simple M i hcK).2, (hx.mul_simple M i hcK).2⟩
 

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma111a
 public import CFSG.GH74.GLS.IVK.Proofs2.Stmt111c
 public import CFSG.GH74.GLS.Stage4.T2SL3C
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -162,7 +163,7 @@ private theorem sl3_normal_bot (N : Subgroup (SL2 (ZMod 3))) [N.Normal]
 
 theorem t6_normal_sl2_bot {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (N : Subgroup (SL2 F)) [hN : N.Normal] (hz : negOne F ∉ N) : N = ⊥ := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hcard2 : 2 ≤ Nat.card F := Finite.one_lt_card
   by_cases h4 : 4 ≤ Nat.card F
   · rcases t2C_normal_sl2 h4 N with hc | htop
@@ -227,7 +228,7 @@ theorem t6_sec_faithful {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K A B : Subgro
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h')
   have hρz : ρ ⟨z, hzK⟩ ≠ 1 := by
     intro h1
-    obtain ⟨a, haA, haB⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hBA hne)
+    obtain ⟨a, haA, haB⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hBA hne)
     have h3 := hz ⟨a, haA⟩
     rw [h1, one_apply_eq_self] at h3
     have h4 : (2 : ZMod p) • π ⟨a, haA⟩ = 0 := by

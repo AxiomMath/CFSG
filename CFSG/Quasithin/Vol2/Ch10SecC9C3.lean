@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecC9U
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main4b
 public import CFSG.Quasithin.Vol2.Ch10SecC9Comp
 public import CFSG.Quasithin.Vol2.Ch10SecC9W
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -26,9 +28,9 @@ theorem centralizer_le_of_mem_fsuCVM_case3 (h1026 : Stmt10_2_6) (h1028 : Stmt10_
   have hxZ : x ∈ omegaOneCenterOf (T1 T L) := by
     rw [hZT1]
     exact ⟨fsuVM_le_omegaOneCenterOf hyp hx.1, hx.2⟩
-  have hxT1 := (A4.omegaOneCenterOf_le_centerOf _ hxZ).2
+  have hxT1 := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hxZ).2
   refine le_fsuM_of_le hyp h1026 (sup_le (mem_centralizer_iff_le.mp hx.2) fun s hs => ?_)
-    (pCoreOf_centralizer_ne_bot hx1 ((SecA.isElemAbelian_fsuVM hyp).2 x hx.1))
+    (H13.kzPCoreCentralizerNeBot_kz3 hx1 ((SecA.isElemAbelian_fsuVM hyp).2 x hx.1))
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact Subgroup.mem_centralizer_iff.mp hxT1 s hs
 
@@ -44,7 +46,7 @@ theorem exists_conj_mem_U (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   obtain ⟨-, hKN, hTK, hD, hact, -⟩ := hF2
   have h0 : coordOf D₂ ⟨v, hv⟩ ≠ 0 := fun h0 => hvC (mem_fsuCVM_of_coord D₂ hKN hv h0).2
   obtain ⟨γ, hγ⟩ := exists_act_eq_e0 _ h0
-  obtain ⟨⟨l, hlN⟩, hl, hlγ⟩ := SecB.mem_autOn_iff.mp (D₂.π γ).2
+  obtain ⟨⟨l, hlN⟩, hl, hlγ⟩ := SecA.mem_autOn_iff'.mp (D₂.π γ).2
   have hlv : l * v * l⁻¹ ∈ Vi T L I (CFSG.conjugate L t) :=
     (Subgroup.mem_normalizer_iff.mp hlN v).mp hv
   have hc := coord_conj D₂ hlN hlγ hv hlv
@@ -75,7 +77,7 @@ theorem thompsonJ_le_centralizer_of_mem_U (h37 : QuasithinUnique.Vol2Native.A37F
   have hR₁u : R₁ ≤ Subgroup.centralizer ({u} : Set G) := by
     intro x hx
     obtain ⟨hxN, hxP⟩ := (hR₁.2 x (hR₁.1 hx)).mp hx
-    obtain ⟨⟨y, hyN⟩, hy, hyx⟩ := SecB.mem_autOn_iff.mp
+    obtain ⟨⟨y, hyN⟩, hy, hyx⟩ := SecA.mem_autOn_iff'.mp
       (CFSG.LieType.BorelTits.pCoreOf_le (r := 2) _ hxP)
     have hyL : y ∈ L := centralizerSection_le_left _ _ _ hy
     have h1 : x * u * x⁻¹ = y * u * y⁻¹ := by
@@ -124,7 +126,7 @@ theorem mem_U_of_thompsonJ_le (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     obtain ⟨a, haA, haN, haγ⟩ := exists_realize_ea hyp h1012 hF2 hF1 hV21 hcap21 hA₂ hA₂W hγ
     have haw : a * w * a⁻¹ = w := by
       have := Subgroup.mem_centralizer_singleton_iff.mp
-        (hJ (le_thompsonJ_of_isMaxElemAbelian hA₂ haA.1))
+        (hJ (CGT.PushingUpLit.T2K.le_thompsonJ' hA₂ haA.1))
       rw [this, mul_inv_cancel_right]
     rw [← haγ]
     exact Subtype.ext haw

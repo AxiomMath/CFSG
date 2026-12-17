@@ -34,7 +34,7 @@ theorem exists_quot_component {Γ : Type} [Group Γ] [Finite Γ] {K W : Subgroup
   have hAtop : IsElemAbelian 3 (⊤ : Subgroup ↥W) := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x _ => ?_⟩
     · apply Subtype.ext; apply Subtype.ext
-      exact isElemAbelian_commute hW a.val.2 b.val.2
+      exact RankThreeUC.S15.tiPair_comm hW a.val.2 b.val.2
     · apply Subtype.ext
       simpa using hW.2 x.val x.2
   have hAea : IsElemAbelian 3 A := by

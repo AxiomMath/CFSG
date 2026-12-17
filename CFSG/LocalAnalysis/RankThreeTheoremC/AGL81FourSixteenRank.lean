@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81FourSixteenPGroup
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,82 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.FourSixteen
 open CFSG.Open Subgroup
 
 variable {Y : Type*} [Group Y] [Finite Y] {p : ℕ} [hp : Fact p.Prime]
-
-private theorem sylow_inf_ne_bot (P : Sylow p Y) {K : Subgroup Y} [K.Normal]
-    (hKp : p ∣ Nat.card K) : (P : Subgroup Y) ⊓ K ≠ ⊥ := by
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hKp
-  have hxp : IsPGroup p (zpowers (x : Y)) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx, pow_one]
-  obtain ⟨T, hT⟩ := hxp.exists_le_sylow
-  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq Y P T
-  have hxg := hT (mem_zpowers (x : Y))
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hxg
-  have hxg' : g⁻¹ * (x : Y) * g ∈ (P : Subgroup Y) := by
-    simpa [MulAut.smul_def, mul_assoc] using hxg
-  intro hbot
-  have hK : g⁻¹ * (x : Y) * g ∈ K := by simpa using ‹K.Normal›.conj_mem (x : Y) x.2 g⁻¹
-  have h1 : g⁻¹ * (x : Y) * g ∈ (P : Subgroup Y) ⊓ K := ⟨hxg', hK⟩
-  rw [hbot, Subgroup.mem_bot] at h1
-  have h2 : (x : Y) = 1 := by
-    have := congrArg (fun y => g * y * g⁻¹) h1
-    simpa [mul_assoc] using this
-  rw [show x = 1 from Subtype.ext h2, orderOf_one] at hx
-  exact hp.out.one_lt.ne hx
-
-private theorem inf_centralizer_ne_bot' {S S₀ : Subgroup Y} (hSp : IsPGroup p S) (hS₀S : S₀ ≤ S)
-    (hn : S ≤ normalizer (S₀ : Set Y)) (hS₀1 : S₀ ≠ ⊥) :
-    S₀ ⊓ centralizer (S : Set Y) ≠ ⊥ := by
-  have : Group.IsNilpotent S := hSp.isNilpotent
-  have hN : (S₀.subgroupOf S).Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    have := (mem_normalizer_iff.mp (hn g.2) x).mp hx
-    simpa [mem_subgroupOf] using this
-  have hne : S₀.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hS₀1
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hS₀S hx⟩ : S) ∈ S₀.subgroupOf S := hx
-    rw [h, mem_bot] at this
-    simpa using congrArg Subtype.val this
-  obtain ⟨z, hz1⟩ := (ne_bot_iff_exists_ne_one).mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  intro hbot
-  apply hz1
-  have hzS₀ : ((z : S) : Y) ∈ S₀ := (mem_inf.1 z.2).1
-  have hzc : ((z : S) : Y) ∈ centralizer (S : Set Y) := by
-    rw [mem_centralizer_iff]
-    intro y hy
-    exact congrArg Subtype.val (mem_center_iff.mp (mem_inf.1 z.2).2 ⟨y, hy⟩)
-  have : ((z : S) : Y) ∈ S₀ ⊓ centralizer (S : Set Y) := ⟨hzS₀, hzc⟩
-  rw [hbot, mem_bot] at this
-  exact Subtype.ext (Subtype.ext this)
-
-omit [Finite Y] in
-private theorem le_normalizer_inf (P : Subgroup Y) (K : Subgroup Y) [K.Normal] :
-    P ≤ normalizer ((P ⊓ K : Subgroup Y) : Set Y) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨P.mul_mem (P.mul_mem hg h1) (P.inv_mem hg), ‹K.Normal›.conj_mem h h2 g⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨?_, ?_⟩
-    · have := P.mul_mem (P.mul_mem (P.inv_mem hg) h1) hg
-      simpa [mul_assoc] using this
-    · have := ‹K.Normal›.conj_mem _ h2 g⁻¹
-      simpa [mul_assoc] using this
-
-private theorem exists_orderOf_eq {X : Subgroup Y} (hX : IsPGroup p X) (h : X ≠ ⊥) :
-    ∃ z ∈ X, orderOf z = p := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hX
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact h (Subgroup.eq_bot_of_card_eq X (by simpa using hk))
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p (hk ▸ dvd_pow_self p hk0)
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe, hx]⟩
 
 theorem three_le_pRank_centralizer_of_heis (hp2 : p ≠ 2) {N C : Subgroup Y} [N.Normal]
     [C.Normal] (hpN : p ∣ Nat.card N) (hNC : ¬ p ∣ Nat.card (N ⊓ C : Subgroup Y))
@@ -117,12 +44,12 @@ theorem three_le_pRank_centralizer_of_heis (hp2 : p ≠ 2) {N C : Subgroup Y} [N
       exact ⟨hEP hg.1, hg.2⟩
     calc 3 ≤ Open.pRank p (P : Subgroup Y) := hPr ▸ hrk
       _ ≤ Open.pRank p (centralizer (D : Set Y)) := CFSG.SectionRank.le_pRank hp1 hAD hA hAc
-  have hPN : (P : Subgroup Y) ⊓ N ≠ ⊥ := sylow_inf_ne_bot P hpN
+  have hPN : (P : Subgroup Y) ⊓ N ≠ ⊥ := sylow_inf_ne_bot_of_dvd P hpN
   have hcen : ∀ (K : Subgroup Y) [K.Normal], (P : Subgroup Y) ⊓ K ≠ ⊥ →
       ∃ z ∈ K, z ∈ centralizer ((P : Subgroup Y) : Set Y) ∧ orderOf z = p := by
     intro K _ hK
-    have h1 := inf_centralizer_ne_bot' P.isPGroup inf_le_left (le_normalizer_inf _ K) hK
-    obtain ⟨z, hz, hzp⟩ := exists_orderOf_eq (P.isPGroup.to_le (inf_le_left.trans inf_le_left))
+    have h1 := inf_centralizer_ne_bot' P.isPGroup inf_le_left (le_normalizer_inf_normal _ K) hK
+    obtain ⟨z, hz, hzp⟩ := rcn_exists_orderOf_eq (P.isPGroup.to_le (inf_le_left.trans inf_le_left))
       h1
     exact ⟨z, hz.1.2, hz.2, hzp⟩
   obtain ⟨z₁, hz₁C, hz₁P, hz₁p⟩ := hcen C hPC

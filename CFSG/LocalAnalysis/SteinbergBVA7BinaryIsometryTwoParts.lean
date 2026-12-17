@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.Timmesfeld.Orders.ClassicalOrthogonal
 public import CFSG.Fischer.Classification.PartIII.Arf.Witt
 public import CFSG.Fischer.Classification.PartIII.Symp.Gauss
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -15,25 +18,6 @@ namespace CFSG.LocalAnalysis.SteinbergBV
 open Module QuadraticMap CFSG.LieType.Universal.Spin
 
 namespace BinaryTwoParts
-
-theorem factorization_two_pow_mul_odd {k m : ℕ} (hm : Odd m) : (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact (Nat.not_odd_zero hm)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.add_apply, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h)), add_zero]
-
-theorem odd_finset_prod {ι : Type*} (s : Finset ι) (f : ι → ℕ) (h : ∀ i ∈ s, Odd (f i)) :
-    Odd (∏ i ∈ s, f i) :=
-  Finset.prod_induction f Odd (fun _ _ ha hb => ha.mul hb) odd_one h
-
-theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_two_pow) ((Nat.even_pow' (by omega)).2 even_two) odd_one
-
-theorem odd_two_pow_add_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k + 1) :=
-  ((Nat.even_pow' (by omega)).2 even_two).add_odd odd_one
 
 theorem factorization_card_linearEquiv_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {d : ℕ} (hd : finrank (ZMod 2) V = d) :
@@ -49,16 +33,16 @@ theorem factorization_card_linearEquiv_two {V : Type*} [AddCommGroup V] [Module 
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [Nat.mul_sub_one, ← pow_add, Nat.add_sub_cancel' i.2.le]
   rw [hprod, factorization_two_pow_mul_odd (odd_finset_prod _ _ fun i _ =>
-      odd_two_pow_sub_one (by have := i.2; omega)),
+      odd_two_pow_sub_one' (by have := i.2; omega)),
     Fin.sum_univ_eq_sum_range (fun i => i) d, Finset.sum_range_id]
 
 theorem factorization_card_isometryGroup_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {n : ℕ} (hd : finrank (ZMod 2) V = 2 * n)
     (β : LinearMap.BilinForm (ZMod 2) V) (hβ : β.IsAlt) (hnd : β.Nondegenerate) :
-    (Nat.card (LinearMap.BilinForm.isometryGroup β)).factorization 2 = n ^ 2 := by
+    (Nat.card (LinearMap.isometryGroup β)).factorization 2 = n ^ 2 := by
   rw [ComponentInitial.SymplecticFlag.card_isometryGroup n β hβ hnd hd, Nat.card_zmod]
   exact factorization_two_pow_mul_odd (odd_finset_prod _ _ fun j hj =>
-    odd_two_pow_sub_one (by have := (Finset.mem_Icc.1 hj).1; omega))
+    odd_two_pow_sub_one' (by have := (Finset.mem_Icc.1 hj).1; omega))
 
 theorem ncard_eq_one_add_card_eq_zero {W : Type*} [Finite W] (f : W → ZMod 2) :
     {w | f w = 1}.ncard + Nat.card {w // f w = 0} = Nat.card W := by
@@ -136,7 +120,7 @@ theorem factorization_card_orthogonalGroup_two {V : Type*} [AddCommGroup V] [Mod
     norm_num
   have hnd : ∀ x, (∀ y, polar q x y = 0) → x = 0 := fun x hx => hq.1 x fun y => hx y
   have hodd : ∀ k, Odd (∏ i ∈ Finset.Icc 1 k, (2 ^ (2 * i) - 1)) := fun k =>
-    odd_finset_prod _ _ fun i hi => odd_two_pow_sub_one (by have := (Finset.mem_Icc.1 hi).1; omega)
+    odd_finset_prod _ _ fun i hi => odd_two_pow_sub_one' (by have := (Finset.mem_Icc.1 hi).1; omega)
   have hexp : (m + 1) * (m + 1 - 1) + 1 = m * (m + 1) + 1 := by
     rw [Nat.add_sub_cancel, mul_comm]
   rw [hexp]
@@ -165,7 +149,7 @@ theorem factorization_card_orthogonalGroup_two {V : Type*} [AddCommGroup V] [Mod
       push_cast [Nat.one_le_two_pow]
       ring
     rw [hOnat]
-    exact factorization_two_pow_mul_odd ((odd_two_pow_sub_one (by omega)).mul (hodd m))
+    exact factorization_two_pow_mul_odd ((odd_two_pow_sub_one' (by omega)).mul (hodd m))
   ·
     have hM := two_mul_ncard_quadMinus m
     have hN : {v | q v = 1}.ncard = {v | quadMinus (m + 1) (ZMod 2) 1 1 v = 1}.ncard := by
@@ -196,7 +180,7 @@ theorem factorization_card_orthogonalGroup_two {V : Type*} [AddCommGroup V] [Mod
       push_cast [Nat.one_le_two_pow]
       ring
     rw [hOnat]
-    exact factorization_two_pow_mul_odd ((odd_two_pow_add_one (by omega)).mul (hodd m))
+    exact factorization_two_pow_mul_odd ((odd_two_pow_add_one_of_pos (by omega)).mul (hodd m))
 
 end BinaryTwoParts
 
@@ -206,7 +190,7 @@ theorem binary_linear_and_form_isometry_group_two_parts {V : Type*} [AddCommGrou
     [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V] {d : ℕ} (hd : finrank (ZMod 2) V = d) :
     ordProj[2] (Nat.card (V ≃ₗ[ZMod 2] V)) = 2 ^ (d * (d - 1) / 2) ∧
     (∀ n : ℕ, d = 2 * n → ∀ β : LinearMap.BilinForm (ZMod 2) V, β.IsAlt → β.Nondegenerate →
-      ordProj[2] (Nat.card (LinearMap.BilinForm.isometryGroup β)) = 2 ^ (n ^ 2)) ∧
+      ordProj[2] (Nat.card (LinearMap.isometryGroup β)) = 2 ^ (n ^ 2)) ∧
     (∀ n : ℕ, 1 ≤ n → d = 2 * n → ∀ q : QuadraticForm (ZMod 2) V, (polarBilin q).Nondegenerate →
       ordProj[2] (Nat.card (TauCeti.QuadraticMap.orthogonalGroup q)) =
         2 ^ (n * (n - 1) + 1)) := by

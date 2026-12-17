@@ -3,6 +3,8 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure320Core
 public import CFSG.Quasithin.Background.A3Structure318Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -26,7 +28,7 @@ theorem le_of_centralizes_of_pow_eq_one {G : Type*} [Group G] [Finite G] {p : �
   have hord : orderOf c = p := orderOf_eq_prime hcp hc1
   have hmain := pRank_add_le (⊥ : Subgroup G) (by simpa [Nat.dvd_one] using hp.out.ne_one)
     (X := Subgroup.zpowers c) (E := E)
-    (isElemAbelian_zpowers hcp) hEel
+    (isElemAbelian_zpowers_of_pow_eq_one hcp) hEel
     (fun x hx e he => by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
       have h1 : Commute c e := hc e (hEL he)
@@ -40,7 +42,7 @@ theorem le_of_centralizes_of_pow_eq_one {G : Type*} [Group G] [Finite G] {p : �
         exact E.inv_mem he
       have hx1 : x = 1 := by
         by_contra hx1
-        exact hcE (Subgroup.zpowers_le.2 hxE (mem_zpowers_of_mem_zpowers_prime hord hx hx1))
+        exact hcE (Subgroup.zpowers_le.2 hxE (mem_zpowers_of_orderOf_eq_prime hord hx hx1))
       rw [hx1, one_mul] at hxe1
       exact ⟨hx1, hxe1⟩)
     (a := 1) (b := CFSG.Open.pRank p L)

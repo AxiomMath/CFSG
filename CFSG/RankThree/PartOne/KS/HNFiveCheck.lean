@@ -1,9 +1,10 @@
 module
 
-public import Certificates.Certificate14985
 public import CFSG.RankThree.PartOne.KS.HNFiveMatrix
 public import CFSG.Sporadic.GLQ.HNTwoRank
 public import CFSG.RankThree.PartOne.KS.HNFiveBasic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import Certificates.Kernel.GLQ.HNFiveFacts
 
 public section
 
@@ -16,11 +17,6 @@ section Sound
 
 variable {M V : Type} {O : Ops M V} {p d : ℕ} {Sp : OpsSpec O p d} {G : Type*} [Group G]
   {φ : G →* Matrix (Fin d) (Fin d) (ZMod p)}
-
-theorem eq_of_toMat (hφ : Function.Injective φ) {g h : G} {X Y : M} (hX : Sp.WF X)
-    (hY : Sp.WF Y) (hg : Sp.toMat X = φ g) (hh : Sp.toMat Y = φ h) (e : O.eq X Y = true) :
-    g = h :=
-  hφ (by rw [← hg, ← hh]; exact Sp.toMat_eq hX hY e)
 
 theorem powOK_sound (hφ : Function.Injective φ) {g : G} {X : M × M} (hg : Rep Sp φ g X) {e : ℕ}
     (h : powOK O X.1 e = true) : g ^ e = 1 := by
@@ -75,9 +71,6 @@ theorem conj_sound (hφ : Function.Injective φ) {g z : G} {q : Fin 4 → G} {X 
 
 end Sound
 
-theorem hnFive_check : hnFiveCheck = true :=
-  Certificates.certificate14985
-
 theorem allFin_iff {n : ℕ} {f : Fin n → Bool} : allFin n f = true ↔ ∀ i, f i = true := by
   simp [allFin, List.all_eq_true, List.mem_finRange]
 
@@ -88,10 +81,6 @@ open CFSG.Sporadic.GLQ.HNTwoRank
 theorem iZ_lt : iZ < hnFiveN := by decide +kernel
 
 theorem iX_lt : iX < hnFiveN := by decide +kernel
-
-theorem iQ_lt : ∀ j, iQ j < hnFiveN := by decide +kernel
-
-theorem iR_lt : ∀ j, iR j < hnFiveN := by decide +kernel
 
 
 @[expose] noncomputable def Rg : ℕ → GLHN := runProg (initRegs gA gB) hnFiveProg
@@ -110,7 +99,7 @@ theorem hnFive_regsRep (h : hnFiveCheck = true) :
 
 theorem hnFive_rel :
     Rel (fun j => Rg (iQ j)) (Rg iZ) (Rg iX) (fun j => Rg (iR j)) Mm XU cx BU cr := by
-  have h : hnFiveCheck = true := hnFive_check
+  have h : hnFiveCheck = true := CertificateChecks.KernelGLQ.HNFiveK.facts14985
   have hrels : relsOK (opsP 5 133) hnFiveRegs = true := by
     simp only [hnFiveCheck, Bool.and_eq_true] at h
     exact h.2
@@ -118,8 +107,8 @@ theorem hnFive_rel :
     fun hr => (hnFive_regsRep h).2 _ hr
   have hz := hR iZ_lt
   have hx := hR iX_lt
-  have hq : ∀ j, Rep (specP 5 133) φ (Rg (iQ j)) hnFiveRegs[iQ j]! := fun j => hR (iQ_lt j)
-  have hr : ∀ j, Rep (specP 5 133) φ (Rg (iR j)) hnFiveRegs[iR j]! := fun j => hR (iR_lt j)
+  have hq : ∀ j, Rep (specP 5 133) φ (Rg (iQ j)) hnFiveRegs[iQ j]! := fun j => hR (CertificateChecks.KernelGLQ.HNFiveK.lt_iQ j)
+  have hr : ∀ j, Rep (specP 5 133) φ (Rg (iR j)) hnFiveRegs[iR j]! := fun j => hR (CertificateChecks.KernelGLQ.HNFiveK.lt_iR j)
   unfold relsOK at hrels
   simp only [Bool.and_eq_true, allFin_iff] at hrels
   obtain ⟨⟨⟨⟨⟨⟨⟨hz5, hzne⟩, hqpc⟩, hbc⟩, hx5⟩, hxz⟩, hxc⟩, hrr⟩ := hrels
@@ -136,7 +125,7 @@ theorem hnFive_rel :
     fun i => commOK_sound φ_injective (hq i) hz (hqpc i).2, fun i j => ?_, Mm_isUnit_det, ?_⟩,
     hz_eq, powOK_sound φ_injective hx hx5, commOK_sound φ_injective hx hz hxz, fun i => ?_,
     fun j => commOK_sound φ_injective (hr j) hz (hrr j).1, fun j i => ?_⟩
-  · have := fact5
+  · have := CFSG.instFactPrimeFive
     exact orderOf_eq_prime (powOK_sound φ_injective hz hz5) (neOne_sound hz hzne)
   · rw [hbq i j, ← val_exM i j]
   · rw [← hz_eq]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFlagKernel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceTraceZeroIrreducible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public noncomputable section
 
@@ -64,9 +66,6 @@ theorem adjRep_apply (g : V ≃ₗ[ZMod 2] V) (X : traceZeroEnd V) :
       (g : V →ₗ[ZMod 2] V) ∘ₗ (X : Module.End (ZMod 2) V) ∘ₗ (g.symm : V →ₗ[ZMod 2] V) :=
   rfl
 
-theorem zmod_two_eq_zero_or_one : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by
-  decide
-
 theorem linearIndependent_three {u w v : V} (hv : v ≠ 0) (hw : ∀ a : ZMod 2, a • v ≠ w)
     (hu : u ∉ Submodule.span (ZMod 2) {w, v}) : LinearIndependent (ZMod 2) ![u, w, v] := by
   refine linearIndependent_finCons.2 ⟨linearIndependent_fin2.2 ⟨hv, hw⟩, ?_⟩
@@ -97,25 +96,13 @@ theorem exists_linearEquiv_three (hV : finrank (ZMod 2) V = 3) {u w v u' w' v' :
   · rw [← h1, ← h1', Basis.equiv_apply, Equiv.refl_apply]
   · rw [← h2, ← h2', Basis.equiv_apply, Equiv.refl_apply]
 
-theorem exists_not_mem_span_pair (hV : finrank (ZMod 2) V = 3) (w v : V) :
-    ∃ u : V, u ∉ Submodule.span (ZMod 2) {w, v} := by
-  classical
-  by_contra h
-  push Not at h
-  have htop : Submodule.span (ZMod 2) {w, v} = ⊤ := eq_top_iff.2 fun u _ => h u
-  have hle := finrank_span_finset_le_card (R := ZMod 2) ({w, v} : Finset V)
-  unfold Set.finrank at hle
-  rw [Finset.coe_pair, htop, finrank_top, hV] at hle
-  have := Finset.card_le_two (a := w) (b := v)
-  omega
-
 theorem smul_ne_of_not_mem_span {v w : V} (hw : w ∉ Submodule.span (ZMod 2) {v}) :
     ∀ a : ZMod 2, a • v ≠ w := fun a h =>
   hw (h ▸ Submodule.smul_mem _ a (Submodule.mem_span_singleton_self v))
 
 theorem smul_ne_of_ne {v w : V} (hw : w ≠ 0) (hvw : v ≠ w) : ∀ a : ZMod 2, a • v ≠ w := by
   intro a
-  rcases zmod_two_eq_zero_or_one a with rfl | rfl
+  rcases CFSG.zmod2_cases a with rfl | rfl
   · rw [zero_smul]
     exact hw.symm
   · rw [one_smul]
@@ -123,14 +110,14 @@ theorem smul_ne_of_ne {v w : V} (hw : w ≠ 0) (hvw : v ≠ w) : ∀ a : ZMod 2,
 
 theorem exists_not_mem_span_singleton (hV : finrank (ZMod 2) V = 3) (v : V) :
     ∃ w : V, w ∉ Submodule.span (ZMod 2) {v} := by
-  obtain ⟨w, hw⟩ := exists_not_mem_span_pair hV v v
+  obtain ⟨w, hw⟩ := exists_not_mem_span_two hV v v
   exact ⟨w, by rwa [Set.pair_eq_singleton] at hw⟩
 
 theorem exists_linearEquiv_apply_eq_pair (hV : finrank (ZMod 2) V = 3) {v w v' w' : V}
     (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v ≠ w) (hv' : v' ≠ 0) (hw' : w' ≠ 0) (hvw' : v' ≠ w') :
     ∃ g : V ≃ₗ[ZMod 2] V, g v = v' ∧ g w = w' := by
-  obtain ⟨u, hu⟩ := exists_not_mem_span_pair hV w v
-  obtain ⟨u', hu'⟩ := exists_not_mem_span_pair hV w' v'
+  obtain ⟨u, hu⟩ := exists_not_mem_span_two hV w v
+  obtain ⟨u', hu'⟩ := exists_not_mem_span_two hV w' v'
   obtain ⟨g, -, h1, h2⟩ := exists_linearEquiv_three hV hv (smul_ne_of_ne hw hvw) hu hv'
     (smul_ne_of_ne hw' hvw') hu'
   exact ⟨g, h2, h1⟩
@@ -139,8 +126,8 @@ theorem exists_linearEquiv_apply_eq (hV : finrank (ZMod 2) V = 3) {v v' : V} (hv
     (hv' : v' ≠ 0) : ∃ g : V ≃ₗ[ZMod 2] V, g v = v' := by
   obtain ⟨w, hw⟩ := exists_not_mem_span_singleton hV v
   obtain ⟨w', hw'⟩ := exists_not_mem_span_singleton hV v'
-  obtain ⟨u, hu⟩ := exists_not_mem_span_pair hV w v
-  obtain ⟨u', hu'⟩ := exists_not_mem_span_pair hV w' v'
+  obtain ⟨u, hu⟩ := exists_not_mem_span_two hV w v
+  obtain ⟨u', hu'⟩ := exists_not_mem_span_two hV w' v'
   obtain ⟨g, -, -, h⟩ := exists_linearEquiv_three hV hv (smul_ne_of_not_mem_span hw) hu hv'
     (smul_ne_of_not_mem_span hw') hu'
   exact ⟨g, h⟩
@@ -175,7 +162,7 @@ theorem exists_flag_eq (hV : finrank (ZMod 2) V = 3) {p p' : V}
   obtain ⟨g, h0, h1, h2⟩ := exists_linearEquiv_three hV hp hw hu hp' hw' hu'
   obtain ⟨b0, b1, b2⟩ := basisThree_apply hV hp hw hu
   refine ⟨g, h2, (basisThree hV hp hw hu).ext fun i => ?_⟩
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   fin_cases i
   · change f' (g (basisThree hV hp hw hu 0)) = f (basisThree hV hp hw hu 0)
     rw [b0, h0, hfu, hfu']
@@ -190,7 +177,7 @@ theorem exists_dualRep_eq (hV : finrank (ZMod 2) V = 3) {f f' : Module.Dual (ZMo
   obtain ⟨p', hp', hfp', -⟩ := exists_ne_zero_ker (card_eq_eight hV) f' f'
   obtain ⟨g, -, hg⟩ := exists_flag_eq hV hp hp' hf hf' hfp hfp'
   refine ⟨g, LinearMap.ext fun v => ?_⟩
-  rw [dualRep_apply, ← hg, LinearMap.comp_apply, LinearEquiv.coe_coe, g.apply_symm_apply]
+  rw [dualRep_apply, ← hg, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, g.apply_symm_apply]
 
 end Flag
 
@@ -242,9 +229,9 @@ end Schur
 
 theorem trivRep_isIrreducible : (trivRep V).IsIrreducible :=
   isIrreducible_of_transitive _ one_ne_zero fun m m' hm hm' => ⟨1, by
-    rcases zmod_two_eq_zero_or_one m with rfl | rfl
+    rcases CFSG.zmod2_cases m with rfl | rfl
     · exact absurd rfl hm
-    rcases zmod_two_eq_zero_or_one m' with rfl | rfl
+    rcases CFSG.zmod2_cases m' with rfl | rfl
     · exact absurd rfl hm'
     rfl⟩
 
@@ -340,7 +327,7 @@ theorem isEmpty_equiv_natRep_dualRep (hV : finrank (ZMod 2) V = 3) :
     exact h
   obtain ⟨e1, he1⟩ := exists_ne_zero hV
   obtain ⟨e2, he2⟩ := exists_not_mem_span_singleton hV e1
-  obtain ⟨e3, he3⟩ := exists_not_mem_span_pair hV e2 e1
+  obtain ⟨e3, he3⟩ := exists_not_mem_span_two hV e2 e1
   have hmem1 : e1 ∈ Submodule.span (ZMod 2) {e2, e1} := Submodule.subset_span (by simp)
   have hmem2 : e2 ∈ Submodule.span (ZMod 2) {e2, e1} := Submodule.subset_span (by simp)
   have h2 : e2 ≠ 0 := fun h => he2 (h ▸ Submodule.zero_mem _)

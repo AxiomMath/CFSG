@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarLocal
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarQuot
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarCat
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -48,18 +54,6 @@ section Conj
 
 variable {K : Type*} [Group K]
 
-theorem map_conj_map_conj_eq (J : Subgroup K) (a b : K) :
-    (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      J.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem mem_normalizer_iff_map_conj (J : Subgroup K) (g : K) :
-    g ∈ normalizer (J : Set K) ↔ J.map (MulAut.conj g).toMonoidHom = J :=
-  mem_normalizer_iff_map_conj_eq
-
 end Conj
 
 theorem card_le_two_mul_card_inf_of_forall_mem_or {K : Type*} [Group K] [Finite K]
@@ -100,18 +94,18 @@ theorem mem_normalizer_pair_or {K : Type*} [Group K] {s : K} (hs : s ^ 2 = 1) {J
   have key : ∀ x : K, J.map (MulAut.conj x).toMonoidHom = J →
       x ∈ normalizer (J : Set K) ⊓ normalizer (J' : Set K) := by
     intro x hx
-    refine mem_inf.mpr ⟨(mem_normalizer_iff_map_conj J x).mpr hx, ?_⟩
+    refine mem_inf.mpr ⟨(mem_normalizer_iff_map_eq J x).mpr hx, ?_⟩
     rcases hall _ (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj x) hJ'c) with h | h
     · exfalso
       apply hne
       apply map_injective (f := (MulAut.conj x).toMonoidHom) (MulAut.conj x).injective
       rw [hx]
       exact h
-    · exact (mem_normalizer_iff_map_conj J' x).mpr h
+    · exact (mem_normalizer_iff_map_eq J' x).mpr h
   rcases hall _ (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hJ) with h | h
   · exact Or.inl (key g h)
   · refine Or.inr (key (s * g) ?_)
-    rw [← map_conj_map_conj_eq, h, hJ']
+    rw [← Subgroup.map_conj_map_conj, h, hJ']
     exact CentralizerComponents.map_conj_map_conj hs J
 
 theorem card_le_of_le_normalizer_pair {K : Type*} [Group K] [Finite K] {J J' : Subgroup K}
@@ -144,14 +138,6 @@ theorem card_le_of_le_normalizer_pair {K : Type*} [Group K] [Finite K] {J J' : S
     (hR.of_surjective _ (MonoidHom.rangeRestrict_surjective _))
   exact Nat.mul_le_mul h1 h2
 
-theorem mem_centralizer_sup_of_mem {K : Type*} [Group K] {A B : Subgroup K} {x : K}
-    (hA : x ∈ centralizer (A : Set K)) (hB : x ∈ centralizer (B : Set K)) :
-    x ∈ centralizer ((A ⊔ B : Subgroup K) : Set K) := by
-  have hle : A ⊔ B ≤ centralizer ({x} : Set K) := sup_le
-    (fun y hy => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hA y hy))
-    (fun y hy => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hB y hy))
-  exact mem_centralizer_iff.mpr fun y hy => mem_centralizer_singleton_iff.mp (hle hy)
-
 theorem card_le_of_two_components {K : Type} [Group K] [Finite K] {s : K} (hs : s ^ 2 = 1)
     {J : Subgroup K} (hJ : IsComponent J) (hne : J.map (MulAut.conj s).toMonoidHom ≠ J)
     (hall : ∀ L : Subgroup K, IsComponent L → L = J ∨ L = J.map (MulAut.conj s).toMonoidHom)
@@ -167,7 +153,7 @@ theorem card_le_of_two_components {K : Type} [Group K] [Finite K] {s : K} (hs : 
     intro z hz
     have hz1 : (z : K) ∈ centralizer (J : Set K) := mem_centralizer_iff.mpr fun y hy =>
       congrArg Subtype.val (mem_center_iff.mp hz ⟨y, hy⟩)
-    have hz2 := mem_centralizer_sup_of_mem hz1 (hJJ' z.2)
+    have hz2 := FeitThompson.mem_centralizer_sup hz1 (hJJ' z.2)
     rw [hC, mem_bot] at hz2
     exact mem_bot.mpr (Subtype.ext hz2)
   let eJ₁ : J ≃* CFSG.Theory.Comparator.PSL2Model f := (quotientCenterMulEquiv hZJ).symm.trans eJ
@@ -437,7 +423,7 @@ theorem u3Star_quot {G : Type} [Group G] [Finite G] {L : Subgroup G} (hset : Sei
     have hwZ : w ∈ center G := mem_center_iff.mpr fun g => by
       have hg : g ∈ (centralizer ({w} : Set G)) := hYt ▸ mem_top g
       exact mem_centralizer_singleton_iff.mp hg
-    rw [center_eq_bot_of_simple_nonabelian hst.simple hst.nonab, mem_bot] at hwZ
+    rw [sd_center_eq_bot_of_simple hst.simple hst.nonab, mem_bot] at hwZ
     rw [hwZ, orderOf_one] at hw
     exact absurd hw (by norm_num)
   refine ⟨pPrimeCore_quotient_zpowers_eq_bot hw'Z hw'2 (hst.core w hw), htbar,
@@ -463,7 +449,7 @@ theorem starPrime_of_catSL2 {f : ℕ} (hf : 2 ≤ f) (hcat : CatSL2Bound f) :
   set t' : centralizer ({w} : Set G) := ⟨t, htY⟩ with ht'
   have hw'Z : w' ∈ center (centralizer ({w} : Set G)) :=
     mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_singleton_iff.mp g.2)
-  have : (zpowers w').Normal := zpowers_normal_of_mem_center hw'Z
+  have : (zpowers w').Normal := normal_zpowers_of_mem_center hw'Z
   obtain ⟨hOK, htbar, ⟨D, -, ⟨eD⟩, hDbt, hDbn, hDbc, h2K⟩, h4K, hcatK, hlift⟩ :=
     u3Star_quot hset hf hL hS2 ht htC hw hwN hwout h5 w' t' rfl rfl
   have hK := card_lt_of_twoSmall_component hOK htbar hDbt hDbc hDbn hf eD h2K h4K hcatK hcat

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Symplectic.Model
 public import CFSG.LieType.SteinbergBRTwoRankBound
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -49,13 +50,6 @@ theorem planeMat_injective : Function.Injective (planeMat (K := K) (n := n)) := 
   · simpa [planeMat] using congrFun₂ hh (Sum.inl j) (Sum.inr j)
   · simpa [planeMat] using congrFun₂ hh (Sum.inr j) (Sum.inl j)
   · simpa [planeMat] using congrFun₂ hh (Sum.inr j) (Sum.inr j)
-
-theorem transpose_mul_gram_two_mul (A : Matrix (Fin 2) (Fin 2) K) :
-    Aᵀ * !![0, 1; -1, 0] * A = A.det • !![(0 : K), 1; -1, 0] := by
-  obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d : K, A = !![a, b; c, d] := ⟨_, _, _, _, eta_fin_two A⟩
-  rw [det_fin_two_of]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 theorem planeMat_symplectic (h : Fin n → Matrix (Fin 2) (Fin 2) K) (hdet : ∀ j, (h j).det = 1) :
     (planeMat h)ᵀ * fromBlocks 0 1 (-1) 0 * planeMat h = fromBlocks 0 1 (-1) 0 := by
@@ -184,21 +178,6 @@ theorem torusHom_injective (hn : 1 ≤ n) : Function.Injective (torusHom (K := K
   funext j
   exact Subtype.ext (congrFun h2 j)
 
-theorem isElementaryAbelian_range {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    (hcomm : ∀ x y : G, x * y = y * x) (hp : ∀ x : G, x ^ p = 1) :
-    IsElementaryAbelian p f.range where
-  is_comm := ⟨fun a b => by
-    obtain ⟨x, hx⟩ := a.2
-    obtain ⟨y, hy⟩ := b.2
-    apply Subtype.ext
-    change (a : H) * b = b * a
-    rw [← hx, ← hy, ← map_mul, ← map_mul, hcomm]⟩
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a => by
-    obtain ⟨x, hx⟩ := a.2
-    apply Subtype.ext
-    change (a : H) ^ p = 1
-    rw [← hx, ← map_pow, hp, map_one]
-
 end CFSG.LieType.SteinbergBR.EvenSp
 
 namespace CFSG.LieType
@@ -210,7 +189,7 @@ theorem unique_even_symplectic_prime_field_three_rank {K : Type} [Field K] [Fini
     (∃ A : Subgroup (StatedProj (StatedSp n K)), IsElementaryAbelian 3 A ∧ Nat.card A = 3 ^ n) ∧
     (CFSG.IsStronglyQuasithin (StatedProj (StatedSp n K)) → n ≤ 2) := by
   have hA : IsElementaryAbelian 3 (torusHom (K := K) hn).range :=
-    isElementaryAbelian_range _ (fun x y => funext fun j => Subtype.ext
+    Quasithin.H13.NQCat.isElementaryAbelian_range_of_comm _ (fun x y => funext fun j => Subtype.ext
       (by
         obtain ⟨a, ha⟩ := Subgroup.mem_zpowers_iff.1 (x j).2
         obtain ⟨b, hb⟩ := Subgroup.mem_zpowers_iff.1 (y j).2
@@ -225,7 +204,7 @@ theorem unique_even_symplectic_prime_field_three_rank {K : Type} [Field K] [Fini
     rw [← Nat.card_congr (MonoidHom.ofInjective (torusHom_injective hn)).toEquiv, Nat.card_fun,
       Nat.card_zpowers, orderOf_tGL, Nat.card_fin]
   refine ⟨⟨_, hA, hcard⟩, fun hSQT => ?_⟩
-  have hle := le_pRank_of_card (by norm_num) _ hA hcard
+  have hle := RankThree.PartOne.le_pRank_of_elementaryAbelian (by norm_num) _ hA hcard
   exact hle.trans (hSQT 3 Nat.prime_three (by norm_num))
 
 end CFSG.LieType

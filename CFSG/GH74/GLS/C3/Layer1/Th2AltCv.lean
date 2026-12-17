@@ -14,15 +14,6 @@ open Equiv Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.Two
 variable {G : Type} [Group G] [Finite G] {M K : Subgroup G}
 
 omit [Finite G] in
-theorem imgM_comm {x : G} (hxM : x ∈ M) (hKx : K ≤ centralizer ({x} : Set G)) :
-    ∀ w ∈ imgM M K, w * barMk ↥M (⟨x, hxM⟩ : ↥M) = barMk ↥M (⟨x, hxM⟩ : ↥M) * w := by
-  intro w hw
-  obtain ⟨m, hm', rfl⟩ := mem_imgM_iff.1 hw
-  rw [← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (mem_centralizer_singleton_iff.1 (hKx hm'))
-
-omit [Finite G] in
 theorem five_dvd_centralizer {n : ℕ} (hn' : n = 5 ∨ n = 6 ∨ n = 7) {x : G} (hxM : x ∈ M)
     (hKx : K ≤ centralizer ({x} : Set G))
     (eK : (↥(imgM M K) ⧸ pPrimeCore 2 ↥(imgM M K)) ≃* alternatingGroup (Fin n)) :
@@ -46,7 +37,7 @@ theorem alt_two_part_six : (Nat.card (alternatingGroup (Fin (6 + 4)))).factoriza
   have h : Nat.card (alternatingGroup (Fin (6 + 4))) = 2 ^ 7 * 14175 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 14175 by norm_num)]
 

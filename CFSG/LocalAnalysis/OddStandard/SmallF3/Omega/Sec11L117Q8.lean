@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,40 +19,6 @@ structure Sec11Q8 (G : Type) [Group G] (z : G) (Q : Subgroup G) : Prop where
   el : IsElemAbelianMod z Q
   z_cent : ∀ q ∈ Q, q * z = z * q
   center : ∀ c ∈ Q, (∀ q ∈ Q, c * q = q * c) → c ∈ zpowers z
-
-private theorem conj_eqOn_of_closure_pair {Q : Subgroup G} {s u a b : G}
-    (hQ : Q = Subgroup.closure ({a, b} : Set G))
-    (ha : s * a * s⁻¹ = u * a * u⁻¹) (hb : s * b * s⁻¹ = u * b * u⁻¹) :
-    ∀ x ∈ Q, s * x * s⁻¹ = u * x * u⁻¹ := by
-  let E : Subgroup G :=
-    { carrier := {x | s * x * s⁻¹ = u * x * u⁻¹}
-      one_mem' := by
-        show s * 1 * s⁻¹ = u * 1 * u⁻¹
-        group
-      mul_mem' := by
-        intro x y hx hy
-        have hx' : s * x * s⁻¹ = u * x * u⁻¹ := hx
-        have hy' : s * y * s⁻¹ = u * y * u⁻¹ := hy
-        show s * (x * y) * s⁻¹ = u * (x * y) * u⁻¹
-        calc s * (x * y) * s⁻¹ = (s * x * s⁻¹) * (s * y * s⁻¹) := by group
-          _ = (u * x * u⁻¹) * (u * y * u⁻¹) := by rw [hx', hy']
-          _ = u * (x * y) * u⁻¹ := by group
-      inv_mem' := by
-        intro x hx
-        have hx' : s * x * s⁻¹ = u * x * u⁻¹ := hx
-        show s * x⁻¹ * s⁻¹ = u * x⁻¹ * u⁻¹
-        calc s * x⁻¹ * s⁻¹ = (s * x * s⁻¹)⁻¹ := by group
-          _ = (u * x * u⁻¹)⁻¹ := by rw [hx']
-          _ = u * x⁻¹ * u⁻¹ := by group }
-  have hsub : ({a, b} : Set G) ⊆ E := by
-    intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl
-    · exact ha
-    · exact hb
-  have hcl : Subgroup.closure ({a, b} : Set G) ≤ E := (Subgroup.closure_le E).mpr hsub
-  intro x hx
-  exact hcl (hQ ▸ hx)
 
 private lemma isMulCommutative_of_card_dvd_eight {H : Subgroup G} (hdvd : Nat.card ↥H ∣ 8)
     (hlt : Nat.card ↥H < 8) : IsMulCommutative ↥H := by

@@ -11,6 +11,9 @@ import CFSG.GroupTheory.NormalizerInfCentralizer
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.P812Four
 import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 public import CFSG.Quasithin.Background.B1MoreTwelveA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -25,14 +28,6 @@ open scoped commutatorElement Pointwise
       ∀ a : X, a ^ 3 = 1 → a ∉ L ⊔ Subgroup.centralizer (L : Set X) →
         ∀ A : Subgroup X, A ≤ L → Nat.card A = 3 → (∀ z ∈ A, a * z = z * a) →
           ∃ t ∈ L, t * a = a * t ∧ ∀ z ∈ A, t * z * t⁻¹ = z⁻¹
-
-private theorem card_pPrimeCore_subgroupOf {X : Type*} [Group X] [Finite X]
-    {M K : Subgroup X} (hKM : K ≤ M) (p : ℕ) :
-    Nat.card (CFSG.pPrimeCore p ↥(K.subgroupOf M)) =
-      Nat.card (CFSG.pPrimeCore p ↥K) := by
-  let e : ↥(K.subgroupOf M) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKM
-  rw [← CFSG.pPrimeCore_map_iso p e]
-  exact (Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective).symm
 
 private theorem conj_comp_subtype {X : Type*} [Group X] {Xsub : Subgroup X} (c : ↥Xsub) :
     ((MulAut.conj (c : X)).toMonoidHom.comp Xsub.subtype) =
@@ -168,16 +163,6 @@ private theorem exists_not_commuting_of_outer (hFA : KFactFieldAutThree)
   apply hneq
   rw [← hxq, ← map_mul, ← map_mul, hcomm]
 
-private theorem mem_of_pow_three_eq_one_of_cyclic {X : Type} [Group X] [Finite X]
-    {P A : Subgroup X} [IsCyclic ↥P] (hAP : A ≤ P) (hA3 : Nat.card A = 3)
-    {z : X} (hzP : z ∈ P) (hz3 : z ^ 3 = 1) : z ∈ A := by
-  obtain ⟨b, hb3⟩ := exists_prime_orderOf_dvd_card' (G := ↥A) 3 (by rw [hA3])
-  have hbP : (b : X) ∈ P := hAP b.2
-  have hb3' : orderOf (b : X) = 3 := (Subgroup.orderOf_coe b).trans hb3
-  exact (Subgroup.zpowers_le.mpr b.2)
-    (CFSG.LocalAnalysis.RankThreeTheoremC.SL3E27.mem_zpowers_of_pow_three_eq_one
-      (Q := P) (z := (b : X)) inferInstance hb3' hbP hzP hz3)
-
 private theorem commutator_ne_one_of_generator {X : Type*} [Group X]
     {P : Subgroup X} {a x y : X} (hzy : Subgroup.zpowers y = P)
     (hxP : x ∈ P) (hneq : a * x ≠ x * a) : y * a * y⁻¹ ≠ a := by
@@ -250,7 +235,7 @@ theorem exists_mem_inf_conj_mul_inv_mem_of_not_mem_sup (hFA : KFactFieldAutThree
     have h2 : y * (a * y⁻¹ * a⁻¹) ∈ S ⊓ K := (S ⊓ K).mul_mem hyP h1
     simpa [mul_assoc] using h2
   have hzA : y * a * y⁻¹ * a⁻¹ ∈ A :=
-    mem_of_pow_three_eq_one_of_cyclic (le_inf hAS hAK) hA3 hzP hz3
+    mem_of_pow_three_of_cyclic (le_inf hAS hAK) hA3 hzP hz3
   have hz1 : y * a * y⁻¹ ≠ a := commutator_ne_one_of_generator hzy hxSK hxne
   exact ⟨y, hyP, hzA, hz1⟩
 
@@ -475,13 +460,6 @@ private theorem lift_inverts_mod_core {X : Type} [Group X] {Q A : Subgroup X} [Q
     exact inv_mul_cancel _
   exact (QuotientGroup.eq_one_iff _).mp h2
 
-
-private theorem commute_of_conj_eq_self {X : Type*} [Group X] {t d : X}
-    (h : d * t * d⁻¹ = t) : t * d = d * t := by
-  have h2 : d * t = t * d := by
-    calc d * t = (d * t * d⁻¹) * d := by group
-      _ = t * d := by rw [h]
-  exact h2.symm
 
 private theorem exists_D0_conj_eq {X : Type} [Group X] [Finite X] {p : ℕ}
     {K A B D Q : Subgroup X} [Q.Normal] (hQ : Q = (CFSG.pPrimeCore p ↥K).map K.subtype)

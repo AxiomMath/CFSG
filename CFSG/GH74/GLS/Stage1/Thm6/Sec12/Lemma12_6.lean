@@ -136,7 +136,7 @@ theorem lemma_12_6 {G : Type} [Group G] [Finite G] {x z : G} {S T P Q Rd F : Sub
     have hTZ := lemma_12_3b hZ hBur h hout hcf hP4 hCRd h8
     have hlt : Subgroup.zpowers x < Q :=
       lt_of_le_of_ne ((Subgroup.zpowers_le).2 h.x_mem_Q) (Ne.symm hQ)
-    obtain ⟨q, hqQ, hqx⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨q, hqQ, hqx⟩ := exists_mem_notMem_of_lt hlt
     have hqZ : q ∈ omegaZ T := by
       have := h.Q_le_T hqQ
       rwa [hTZ] at this

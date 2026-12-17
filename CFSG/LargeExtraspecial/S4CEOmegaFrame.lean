@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.O62Normalizer
 public import CFSG.LargeExtraspecial.S4CEToolTwo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticNormalForms
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_wittFrame_aux [FiniteDimensional (ZMod 2) V] (hQ : Q.polarBilin.N
         exact ⟨orth_e_mem_perp h, orth_f_mem_perp h⟩
     · refine ⟨fun i => if h : i < m then P ⟨i, h⟩ else P₀, u, v, fun i hi => ?_,
         fun i j hi hj hij => ?_, huS, hvS, fun i hi => ?_,
-        CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_one_of_ne_zero hpol⟩
+        zmod_two_eq_one hpol⟩
       · simp only [dite_eq_left (show i < m by omega)]
         exact hPS _
       · simp only [dite_eq_left (show i < m by omega), dite_eq_left (show j < m by omega)]
@@ -156,7 +157,7 @@ theorem pointRadical_le_commutator [FiniteDimensional (ZMod 2) V]
     eichler_mul hx hy ▸ mul_mem hxC hyC
   have hsmul : ∀ (c : ZMod 2) x, eichler Q a x ∈ C → eichler Q a (c • x) ∈ C := by
     intro c x hx
-    rcases CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul, eichler_zero_right]
       exact one_mem _
     · rwa [one_smul]

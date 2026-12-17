@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimePairCoreGood
 import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
 import CFSG.LieType.Chevalley.SingleEdgePerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -92,7 +93,7 @@ private theorem rckPairCoreGood_of_frobenius {τ : Tag} (S : LangSetup τ GGL 5)
     (adjointGroup τ K).map (baseChangeGL (algebraMap K GGL)) with hHdef
   have hHcomm : ⁅H, H⁆ = H := by
     rw [hHdef, ← Subgroup.map_commutator,
-      commutator_self_eq_of_commutator_top (hperf K)]
+      commutator_self_eq_of_commutator_eq_top (hperf K)]
   have hHle : H ≤ S.D.fix := by
     intro u hu
     rw [hHdef] at hu
@@ -131,11 +132,11 @@ private theorem rckPairCoreGood_of_frobenius {τ : Tag} (S : LangSetup τ GGL 5)
   have hu_comm : u ∈ ⁅S.D.fix, S.D.fix⁆ := hH_le_comm huH'
   set d : ModGL τ GGL := baseChangeGL (algebraMap K GGL) (rootDiagUnit τ a) with hddef
   have hd_torus : d ∈ torusGroup τ GGL := by
-    rw [hddef, baseChangeGL_rootDiagUnit]
+    rw [hddef, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact rootDiagUnit_mem_torusGroup _
   have hd_fix : d ∈ S.D.fix := by
     rw [LangDatum.mem_fix]
-    refine ⟨CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' hd_torus, ?_⟩
+    refine ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hd_torus, ?_⟩
     rw [hΦeq]
     exact units_map_entrywiseHom_baseChangeGL_algebraMap Fr hFrK (rootDiagUnit τ a)
   set t : ModGL τ GGL := S.D.g0⁻¹ * d * S.D.g0 with htdef
@@ -156,13 +157,13 @@ private theorem rckPairCoreGood_of_frobenius {τ : Tag} (S : LangSetup τ GGL 5)
     rwa [hyu] at hy
   have ht_norm1 : t ∈ Subgroup.normalizer (conjSub S.D.g0⁻¹ (rootSubgroup τ GGL γ0)) := by
     have hd_norm : d ∈ Subgroup.normalizer (rootSubgroup τ GGL γ0 : Set (ModGL τ GGL)) :=
-      CFSG.StandardType.RootCentExc.torusGroup_le_normalizer_rootSubgroup hγ0 hd_torus
+      QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup hγ0 hd_torus
     rw [htdef]
     exact rckMem_normalizer_of_conjSub_eq (conjSub_conjSub_inv S.D.g0 (rootSubgroup τ GGL γ0))
       hd_norm
   have ht_norm2 : t ∈ Subgroup.normalizer (conjSub S.D.g0⁻¹ (rootSubgroup τ GGL (-γ0))) := by
     have hd_norm : d ∈ Subgroup.normalizer (rootSubgroup τ GGL (-γ0) : Set (ModGL τ GGL)) :=
-      CFSG.StandardType.RootCentExc.torusGroup_le_normalizer_rootSubgroup (IsRoot.neg hγ0)
+      QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup (IsRoot.neg hγ0)
         hd_torus
     rw [htdef]
     exact rckMem_normalizer_of_conjSub_eq (conjSub_conjSub_inv S.D.g0 (rootSubgroup τ GGL (-γ0)))

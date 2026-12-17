@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagK
 import CFSG.RankThree.PartTwo.Sec14.Concl143Std
 public import CFSG.RankThree.PartTwo.Sec15.Item155w3ProofQGen
 public import CFSG.RankThree.PartTwo.Sec15.Wales154When
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -91,12 +92,6 @@ theorem trivial_of_mem_centralizerSection {Y : Subgroup G} {x : G}
   rw [e]
   exact inv_mem (hx.2.2 y hy)
 
-omit [Finite G] in
-theorem pPrimeCoreOf_eq_pCoreOf {Y : Subgroup G}
-    (heq : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y) :
-    pPrimeCoreOf 3 Y = CFSG.Open.pCoreOf 2 Y := by
-  rw [pPrimeCoreOf, CFSG.Open.pCoreOf, heq]
-
 theorem pPrimeCore_eq_pCore_of_center_eq_bot {A : Subgroup G} {LB : Subgroup G → Subgroup G}
     {Y : Subgroup G} (hY : Y ∈ scriptY4 A LB)
     (hZ : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥) :
@@ -126,7 +121,7 @@ theorem point_of_j2
   have heq := pPrimeCore_eq_pCore_of_center_eq_bot hY hZ
   set e3 : ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y ≃* CFSG.Blueprint.NativeSporadic.J2 :=
     (QuotientGroup.quotientMulEquivOfEq heq).trans φ
-  have hO := pPrimeCoreOf_eq_pCoreOf heq
+  have hO := Proof1515.pPrimeCoreOf_eq_pCoreOf_two heq
   have hJ3 : Nonempty (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y ≃* CFSG.Blueprint.NativeSporadic.J2) := ⟨e3⟩
   have hc := Nat.card_congr e3.toEquiv
   rw [KFacts.KS14.card_nativeJ2] at hc
@@ -136,7 +131,7 @@ theorem point_of_j2
         ⟨⟨φ7⟩⟩ | ⟨_, ⟨φL⟩⟩
     · exact ⟨c', hc', hO ▸ htriv⟩
     · exact (not_isTripleCover_of_j2 hJ3 h6).elim
-    · rw [Nat.card_congr φ5.toEquiv, Sec15.card_alternatingGroup_five] at hc
+    · rw [Nat.card_congr φ5.toEquiv, card_alternatingGroup_fin_five] at hc
       omega
     · exact (not_isTripleCover_of_j2 hJ3 hON).elim
     · exact (KFacts.KS14.ks17J2NotList.2.1.false (e3.symm.trans φ7)).elim
@@ -147,11 +142,11 @@ theorem point_of_j2
         ⟨-, -, n, m, -, -, hn, -, hiso, -⟩
     · exact hHJ (allPointsHJ_of_point h134 h48 hR.toSec14Std hc' hL' ⟨φ1.symm.trans e3⟩)
     · exact KFacts.KS14.ks17J2NotList.2.1.false (e3.symm.trans φ7)
-    · exact KFacts.KS14.not_isLThreeEpsAt_j2 p f (IsLThreeEpsAt.of_mulEquiv e3 hε)
+    · exact KFacts.KS14.not_isLThreeEpsAt_j2 p f (Main148.isLThreeEpsAt_congr148 e3 hε)
     · obtain ⟨φ10⟩ := φ10
-      rw [Nat.card_congr φ10.toEquiv, Sec15.card_alternatingGroup_ten] at hc
+      rw [Nat.card_congr φ10.toEquiv, card_alt_ten] at hc
       omega
-    · exact KFacts.KS14.ks17J2NotList.1 2 (3 * n) (Proof155w3.isoLThreePi_of_mulEquiv e3 hiso)
+    · exact KFacts.KS14.ks17J2NotList.1 2 (3 * n) (Main148.isoLThreePi_congr e3 hiso)
 
 section Dclause
 

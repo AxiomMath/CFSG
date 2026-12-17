@@ -2,18 +2,13 @@ module
 
 public import CFSG.Open.StatedAPI
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowBasic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.CGT.Stroth77.L4Sylow
 
 open CFSG.Open
-
-private theorem factorization_two_pow_mul_odd {k w : ℕ} (hw : Odd w) :
-    (2 ^ k * w).factorization 2 = k := by
-  rw [Nat.factorization_mul (pow_ne_zero k two_ne_zero) hw.pos.ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hw.not_two_dvd_nat, add_zero]
 
 theorem exists_odd_q_sub_one {q : ℕ} (hq1 : 1 < q) (hq : q % 4 = 1) :
     ∃ u, Odd u ∧ q - 1 = 2 ^ (q - 1).factorization 2 * u ∧ 2 ≤ (q - 1).factorization 2 := by

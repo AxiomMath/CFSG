@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75D.ComponentSplit
 public import CFSG.CGT.T75D.LayerBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -70,20 +71,6 @@ section Direct
 
 variable {Q : Type} [Group Q] {A B : Subgroup Q}
 
-theorem decomp_unique (hAB : A ⊓ B = ⊥) {a₁ a₂ b₁ b₂ : Q} (ha₁ : a₁ ∈ A) (ha₂ : a₂ ∈ A)
-    (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B) (h : a₁ * b₁ = a₂ * b₂) : a₁ = a₂ ∧ b₁ = b₂ := by
-  have h1 : a₂⁻¹ * a₁ = b₂ * b₁⁻¹ := by
-    calc a₂⁻¹ * a₁ = a₂⁻¹ * (a₁ * b₁) * b₁⁻¹ := by group
-      _ = a₂⁻¹ * (a₂ * b₂) * b₁⁻¹ := by rw [h]
-      _ = b₂ * b₁⁻¹ := by group
-  have h2 : a₂⁻¹ * a₁ ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem ha₂) ha₁, by rw [h1]; exact B.mul_mem hb₂ (B.inv_mem hb₁)⟩
-  rw [hAB, Subgroup.mem_bot] at h2
-  have ha : a₁ = a₂ := (inv_mul_eq_one.1 h2).symm
-  refine ⟨ha, ?_⟩
-  rw [ha] at h
-  exact mul_left_cancel h
-
 theorem conj_decomp (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {a a₁ b b₁ : Q} (ha : a ∈ A)
     (ha₁ : a₁ ∈ A) (hb : b ∈ B) (hb₁ : b₁ ∈ B) :
     a₁ * b₁ * (a * b) * (a₁ * b₁)⁻¹ = (a₁ * a * a₁⁻¹) * (b₁ * b * b₁⁻¹) := by
@@ -148,7 +135,7 @@ theorem contra_mixed (hAB : A ⊓ B = ⊥) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a 
         _ = x * (y * x) * y := by rw [hcomm x hx y hy]
         _ = (x * y) * (x * y) := by group
         _ = 1 * 1 := by rw [h1, one_mul]
-    exact decomp_unique hAB (A.mul_mem hx hx) A.one_mem (B.mul_mem hy hy) B.one_mem h2
+    exact eq_of_mul_eq_of_inf_eq_bot hAB (A.mul_mem hx hx) A.one_mem (B.mul_mem hy hy) B.one_mem h2
   obtain ⟨ha2, hb2⟩ := hsq ha hb (by rw [← hdab]; exact hE2 d hd)
   obtain ⟨ha'2, hb'2⟩ := hsq ha' hb' (by rw [← heab]; exact hE2 e he)
   have hcomm2 : (a * a') * (b * b') = (a' * a) * (b' * b) := by
@@ -164,7 +151,7 @@ theorem contra_mixed (hAB : A ⊓ B = ⊥) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a 
         _ = (a' * a) * (b' * b) := by group
     rw [← h1, ← h2]
     exact hcommde
-  obtain ⟨haa', hbb'⟩ := decomp_unique hAB (A.mul_mem ha ha') (A.mul_mem ha' ha)
+  obtain ⟨haa', hbb'⟩ := eq_of_mul_eq_of_inf_eq_bot hAB (A.mul_mem ha ha') (A.mul_mem ha' ha)
     (B.mul_mem hb hb') (B.mul_mem hb' hb) hcomm2
   obtain ⟨β₀, hβ₀, hβ₀ne⟩ := exists_noncomm_conj hcomm hZ hEcl hdec hgen ha hb (hdab ▸ hd) hb1
   obtain ⟨b₁, hb₁, hb'eq⟩ := hconj

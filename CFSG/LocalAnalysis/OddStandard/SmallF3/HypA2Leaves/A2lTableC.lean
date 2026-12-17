@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lTCSpor
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lTCEven
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddAssemblyHolds
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpOddChar
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -82,7 +83,7 @@ theorem tableC_holds : HypA2.TableC := by
   rcases (Milestones.ct_catalog_nonabelian_type_partition _ hna).mp hcat with
     ⟨m, hm, ⟨θ⟩⟩ | ho | ⟨τ, n, f, -, hL⟩ | hsp
   · exact halt m hm θ
-  · exact Or.inl (a2l_odd_arm CatLeafProof.gls3OddLieAutComponentsInput_holds
+  · exact Or.inl (a2l_odd_arm SeitzReduction.gls3OddLieAutComponentsInput
       CatLeafProof.lieOrderFormulasInput GS82PumpInputs.oddLieCharUnique_holds
       (fixedTwoComponentsQuasisimple_of_oddLieType hna ho) ho hP hS')
   · rcases a2l_even_arm CatLeafProof.lieOrderFormulasInput hsimple hna hL hP hS' with

@@ -13,6 +13,8 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.Classes
 public import CFSG.RankThree.PartOne.MB3.OddOutExceptional
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.Bridge
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSevenClasses
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -194,14 +196,14 @@ theorem perfectCentralizerPlanes_adjointGroup_E7_one (K : Type) [Field K] [Finit
     PerfectCentralizerPlanes p (adjointGroup Tag.E7 K) := by
   have hp5 : 5 ≤ p := hp.five_le_of_ne_two_of_ne_three hp2 hp3
   have hd : p ∣ Nat.card K - 1 :=
-    CFSG.HardMathSupport.Timmesfeld.LocalTwo.dvd_sub_one_of_orderOf_eq_one Nat.card_pos h1
+    dvd_sub_one_of_orderOf_eq_one' Nat.card_pos h1
   by_cases hp11 : 11 ≤ p
   · exact perfectCentralizerPlanes_of_conj_into_torus hp hp2 hd
       (fun A hA hAp => exists_conj_into_torus_E7 hp hp11 hd hA hAp)
   · have hp57 : p = 5 ∨ p = 7 := by
       by_contra h
       push Not at h
-      exact hp11 (CFSG.HardMathSupport.Timmesfeld.CrossChar.eleven_le_of_prime_seven_le_ne
+      exact hp11 (eleven_le_of_prime_of_seven_le
         hp (seven_le_of_prime_of_five_lt hp (by omega)) h.2)
     exact perfectCentralizerPlanes_adjointGroup_E7_small_prime K hp57 (Or.inl hd)
 
@@ -243,10 +245,10 @@ theorem perfectCentralizerPlanes_cat_E7 (q : TauCeti.PrimePower)
           · have hp57 : p = 5 ∨ p = 7 := by
               by_contra h
               push Not at h
-              exact hp11 (CFSG.HardMathSupport.Timmesfeld.CrossChar.eleven_le_of_prime_seven_le_ne
+              exact hp11 (eleven_le_of_prime_of_seven_le
                 hp (seven_le_of_prime_of_five_lt hp (by omega)) h.2)
             have hd : p ∣ Nat.card K + 1 :=
-              CFSG.LieType.SeitzGeneration.ExcHigh.dvd_add_one_of_orderOf_eq_two hp h2
+              dvd_add_one_of_orderOf_eq_two hp h2
             exact perfectCentralizerPlanes_adjointGroup_E7_small_prime K hp57 (Or.inr hd)
         · have hp7 : 7 ≤ p := by
             have hq0 : ((Nat.card K : ℕ) : ZMod p) ≠ 0 := fun h =>

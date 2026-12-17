@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,11 +14,6 @@ variable {K : Type*} [Group K]
 
 @[expose] def rcsSub (Γ : Subgroup K) (R : Set (Subgroup K)) : Set (Subgroup ↥Γ) :=
   (fun A : Subgroup K => A.subgroupOf Γ) '' R
-
-theorem rcs_subgroupOf_injective {Γ A B : Subgroup K} (hA : A ≤ Γ) (hB : B ≤ Γ)
-    (h : A.subgroupOf Γ = B.subgroupOf Γ) : A = B := by
-  rw [Subgroup.subgroupOf_inj, inf_of_le_left hA, inf_of_le_left hB] at h
-  exact h
 
 theorem rcs_conjSub_subgroupOf {Γ A : Subgroup K} (hA : A ≤ Γ) (g : ↥Γ) :
     conjSub (A.subgroupOf Γ) g = (conjSub A (g : K)).subgroupOf Γ := by
@@ -32,18 +29,10 @@ theorem rcs_conjSub_le {Γ A : Subgroup K} (hA : A ≤ Γ) (g : ↥Γ) : conjSub
   rintro _ ⟨a, ha, rfl⟩
   exact Γ.mul_mem (Γ.mul_mem g.2 (hA ha)) (Γ.inv_mem g.2)
 
-theorem rcs_commuting_subgroupOf {Γ A B : Subgroup K} (hA : A ≤ Γ) (hB : B ≤ Γ) :
-    Commuting (A.subgroupOf Γ) (B.subgroupOf Γ) ↔ Commuting A B := by
-  constructor
-  · intro h a ha b hb
-    exact congrArg Subtype.val (h ⟨a, hA ha⟩ ha ⟨b, hB hb⟩ hb)
-  · intro h a ha b hb
-    exact Subtype.ext (h a ha b hb)
-
 theorem rcs_opposite_subgroupOf {Γ A B : Subgroup K} (hA : A ≤ Γ) (hB : B ≤ Γ)
     (h : Opposite A B) : Opposite (A.subgroupOf Γ) (B.subgroupOf Γ) := by
   obtain ⟨hne, h1, h2⟩ := h
-  refine ⟨fun e => hne (rcs_subgroupOf_injective hA hB e), ?_, ?_⟩
+  refine ⟨fun e => hne (eq_of_subgroupOf_eq hA hB e), ?_, ?_⟩
   · intro a ha ha1
     obtain ⟨b, hb, hb1, e⟩ := h1 (a : K) ha (fun h => ha1 (Subtype.ext h))
     refine ⟨⟨b, hB hb⟩, hb, fun h => hb1 (congrArg Subtype.val h), ?_⟩
@@ -55,23 +44,11 @@ theorem rcs_opposite_subgroupOf {Γ A B : Subgroup K} (hA : A ≤ Γ) (hB : B �
     rw [rcs_conjSub_subgroupOf hA, rcs_conjSub_subgroupOf hB]
     exact congrArg (fun S => S.subgroupOf Γ) e
 
-theorem rcs_commutator_le {Γ A B : Subgroup K} (hA : A ≤ Γ) (hB : B ≤ Γ) : ⁅A, B⁆ ≤ Γ := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact Γ.mul_mem (Γ.mul_mem (Γ.mul_mem (hA ha) (hB hb)) (Γ.inv_mem (hA ha)))
-    (Γ.inv_mem (hB hb))
-
-theorem rcs_commutator_subgroupOf {Γ A B : Subgroup K} (hA : A ≤ Γ) (hB : B ≤ Γ) :
-    ⁅A.subgroupOf Γ, B.subgroupOf Γ⁆ = ⁅A, B⁆.subgroupOf Γ := by
-  apply Subgroup.map_injective Γ.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le (rcs_commutator_le hA hB)]
-
 theorem rcs_special_subgroupOf {Γ : Subgroup K} {R₀ : Set (Subgroup K)} {A B : Subgroup K}
     (hA : A ≤ Γ) (hB : B ≤ Γ) (hAB : ⁅A, B⁆ ∈ R₀) (hcA : Commuting ⁅A, B⁆ A)
     (hcB : Commuting ⁅A, B⁆ B) :
     Special (rcsSub Γ R₀) (A.subgroupOf Γ) (B.subgroupOf Γ) := by
-  have hle := rcs_commutator_le hA hB
+  have hle := Subgroup.commutator_le_of_le hA hB
   rw [Special, rcs_commutator_subgroupOf hA hB]
   exact ⟨⟨_, hAB, rfl⟩, (rcs_commuting_subgroupOf hle hA).mpr hcA,
     (rcs_commuting_subgroupOf hle hB).mpr hcB⟩

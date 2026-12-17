@@ -49,7 +49,7 @@ theorem false_of_mGrp_le_sigmaNorm_gen (hP : Q3CL.PartIHypG Ω) (hW : W ∈ WSet
   have c : Q3CL.Thompson.Ctx Ω W := Q3CL.T8.ctxOf hP hW
   have hnc : ¬ DbarConnected Ω W := Q3T6.Mu.thompsonGraphAll hP hK hne hW
   obtain ⟨K₁, hK₁d, J₁, hJ₁, hJ₁n⟩ := Q3T6.Mu.exists_boundary_of_dComp_ne hΩ hK hne
-  have hK₁Ω : K₁ ∈ Ω := mem_of_mem_dComp' hK hK₁d
+  have hK₁Ω : K₁ ∈ Ω := T7A.mem_of_mem_dComp hK hK₁d
   obtain ⟨g, ρ₁, σ₁, hρ₁, hσ₁⟩ := c.exists_conj_reps_of_mem_omegaStarNbr hK₁Ω hJ₁
   obtain ⟨m₁, hm₁, hm₁K⟩ := c.exists_conj_of_rep hP.cls hnc ρ ρ₁
   obtain ⟨m₂, hm₂, hm₂K⟩ := c.exists_conj_of_rep hP.cls hnc ρ σ₁
@@ -94,7 +94,7 @@ theorem rep_comm_of_mem_dComp_gen (hP : Q3CL.PartIHypG Ω) (hW : W ∈ WSet Ω) 
       have hnb : τ₂.K ∈ omegaNbr Ω τ.K := c.omega_of_comm τ τ₂ hKK hcm
       have hcomp : dComp Ω τ.K = dComp Ω K := T7A.dComp_eq_of_mem hK hτ
       rw [← hcomp]
-      exact T8.mem_dComp_of_mem_omegaNbr hnb
+      exact T7A.mem_dComp_of_mem_omegaNbr hnb
   have hconj : ∀ x ∈ S, ∀ y ∈ S, x * y * x ∈ S := by
     rintro x ⟨τ₁, hτ₁, rfl⟩ y ⟨τ₂, hτ₂, rfl⟩
     have hn : τ₁.r ∈ Subgroup.normalizer (W : Set Y) := τ₁.r_mem_normalizer

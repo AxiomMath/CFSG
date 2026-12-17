@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SplitLineFix
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUE6
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6Three
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveSpringer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -83,21 +86,6 @@ end Frames
 
 section Rigid
 
-theorem e6ThreeLine_exists_ne {K : Type} [Field K] [Finite K] (hK3 : 3 ≤ Nat.card K) :
-    ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  let _ := Fintype.ofFinite K
-  obtain ⟨a, b, c, hab, hac, hbc⟩ :=
-    (Fintype.two_lt_card_iff (α := K)).1 (by rw [← Nat.card_eq_fintype_card]; omega)
-  by_cases ha : a ≠ 0 ∧ a ≠ 1
-  · exact ⟨a, ha⟩
-  by_cases hb : b ≠ 0 ∧ b ≠ 1
-  · exact ⟨b, hb⟩
-  have ha' : a = 0 ∨ a = 1 := by tauto
-  have hb' : b = 0 ∨ b = 1 := by tauto
-  refine ⟨c, fun hc => ?_, fun hc => ?_⟩ <;> subst hc <;>
-    rcases ha' with rfl | rfl <;> rcases hb' with rfl | rfl <;> simp_all
-
 @[expose] def E6LineCommuteAt (K : Type) [Field K] : Prop :=
   ∀ (ρ : SL(3, AlgebraicClosure K) →* ModGL Tag.E6 (AlgebraicClosure K))
     (σ : Fin 3 → Fin 3 → Fin Tag.E6.rank → ℤ), IsSLFrame ρ σ →
@@ -108,7 +96,7 @@ theorem e6ThreeLine_exists_ne {K : Type} [Field K] [Finite K] (hK3 : 3 ≤ Nat.c
 
 theorem e6LineCommuteAt_of_three_le {K : Type} [Field K] [Finite K] (hK3 : 3 ≤ Nat.card K) :
     E6LineCommuteAt K :=
-  fun _ _ hfr _ _ hg => splitLine_commute_range (by decide) hfr (e6ThreeLine_exists_ne hK3) hg
+  fun _ _ hfr _ _ hg => splitLine_commute_range (by decide) hfr (exists_ne_zero_ne_one_of_three_le_card hK3) hg
 
 theorem setupRigid_E6_three_of_commute {K : Type} [Field K] [Finite K]
     {Fr : AlgebraicClosure K →+* AlgebraicClosure K} (hFr : ∀ c, Fr c = c ^ Nat.card K)
@@ -217,7 +205,7 @@ theorem setupRigid_E6_three_of_commute {K : Type} [Field K] [Finite K]
     have hmem : ∀ i j, i ≠ j → rootSubgroup Tag.E6 L (σk i j) ≤ ρk.range := by
       intro i j hij
       rw [hfr.range]
-      exact rootSubgroup_le_rootSpan ⟨i, j, hij, rfl⟩
+      exact Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem ⟨i, j, hij, rfl⟩
     refine ⟨ρk, σk, H, hfr, hH, hYΓ, hYp, hord, ?_, ?_, hxr⟩
     · exact inf_le_left.trans (hfr.range ▸ rootSpan_mono hframe)
     · rintro γ (rfl | rfl | rfl | rfl | rfl | rfl)
@@ -284,23 +272,6 @@ theorem setupRigid_E6_three_of_commute {K : Type} [Field K] [Finite K]
 
 end Rigid
 
-theorem e6ThreeLine_dvd_of_orderOf {p n : ℕ} (hp : p.Prime)
-    (h : orderOf ((n : ℕ) : ZMod p) = 3) : p ∣ n ^ 2 + n + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : ((n : ℕ) : ZMod p) ^ 3 = 1 := by
-    rw [← h]
-    exact pow_orderOf_eq_one _
-  have h2 : ((n : ℕ) : ZMod p) ≠ 1 := fun h' => by
-    rw [h', orderOf_one] at h
-    omega
-  have h3 : (((n : ℕ) : ZMod p) - 1) * (((n : ℕ) : ZMod p) ^ 2 + ((n : ℕ) : ZMod p) + 1) = 0 := by
-    linear_combination h1
-  rcases mul_eq_zero.1 h3 with h4 | h4
-  · exact absurd (sub_eq_zero.1 h4) h2
-  · rw [← ZMod.natCast_eq_zero_iff]
-    push_cast
-    exact h4
-
 section Consumer
 
 theorem springer_exists_langSetup_E6_three (hF : FrobeniusOnRoots) (K : Type) [Field K]
@@ -335,7 +306,7 @@ theorem innerPlaneBalance_E6_three_of_commute (hcp : LangComponentPieces)
   obtain ⟨Fr, hFr, g0, hg0C, hg0, S, hSD, hsyl, ⟨ε⟩⟩ :=
     springer_exists_langSetup_E6_three frobeniusOnRoots_proved K hp hp7 hpK he
   have : IsAlgClosed (AlgebraicClosure K) := IsAlgClosure.isAlgClosed K
-  have hpq1 : p ∣ Nat.card K ^ 2 + Nat.card K + 1 := e6ThreeLine_dvd_of_orderOf hp he
+  have hpq1 : p ∣ Nat.card K ^ 2 + Nat.card K + 1 := dvd_sq_add_add_one_of_orderOf hp he
   have hrig := setupRigid_E6_three_of_commute hFr hg0C hg0 hcK (by omega) hpq1 S hSD
   have hinj : Function.Injective (MulAut.conj : ↥S.Γ →* MulAut ↥S.Γ) :=
     conj_injective_of_mulEquiv ε.symm (mulAut_conj_injective_adjointGroup (τ := Tag.E6) (K := K))

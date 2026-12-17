@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.ChevalleySplitBN
 public import CFSG.LieType.Chevalley.PerfectSimpleRoot
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Timmesfeld.Orders.ExceptionalTorus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -18,10 +19,6 @@ section Arith
 
 variable {p q : ℕ}
 
-theorem geom_sum_mul_sub_one (hq : 1 ≤ q) (d : ℕ) :
-    (∑ i ∈ Finset.range d, q ^ i) * (q - 1) = q ^ d - 1 :=
-  geom_sum_mul_of_one_le hq d
-
 theorem geom_sum_ne_zero (_hq : 1 ≤ q) {d : ℕ} (hd : d ≠ 0) : ∑ i ∈ Finset.range d, q ^ i ≠ 0 := by
   intro h
   have : 0 ∈ Finset.range d := Finset.mem_range.2 (Nat.pos_of_ne_zero hd)
@@ -32,8 +29,8 @@ theorem factorization_geom_sum_of_dvd_sub_one (hp : p.Prime) (hp2 : p ≠ 2) (hq
     (hpq : p ∣ q - 1) {d : ℕ} (hd : d ≠ 0) :
     (∑ i ∈ Finset.range d, q ^ i).factorization p = d.factorization p := by
   have h := factorization_pow_sub_one hp hp2 hq hpq hd
-  rw [← geom_sum_mul_sub_one hq.le d, Nat.factorization_mul (geom_sum_ne_zero hq.le hd)
-    (by omega), Finsupp.add_apply] at h
+  rw [← geom_sum_mul_nat hq.le d, Nat.factorization_mul (geom_sum_ne_zero hq.le hd)
+    (by omega), add_apply] at h
   omega
 
 theorem factorization_geom_sum_of_dvd_add_one (hp : p.Prime) (hp2 : p ≠ 2) (hq : 1 < q)
@@ -63,11 +60,11 @@ theorem factorization_geom_sum_of_dvd_add_one (hp : p.Prime) (hp2 : p ≠ 2) (hq
       rcases q with _ | q
       · omega
       · simp only [Nat.add_sub_cancel]; ring_nf; omega
-    rw [this, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply, hq1, add_zero]
-  have hg := geom_sum_mul_sub_one hq.le (2 * k)
+    rw [this, Nat.factorization_mul (by omega) (by omega), add_apply, hq1, add_zero]
+  have hg := geom_sum_mul_nat hq.le (2 * k)
   rw [← hg, Nat.factorization_mul (geom_sum_ne_zero hq.le (by omega)) (by omega),
-    Finsupp.add_apply, hq1, add_zero, hsq] at h
-  rw [h, Nat.factorization_mul (by norm_num) hk, Finsupp.add_apply,
+    add_apply, hq1, add_zero, hsq] at h
+  rw [h, Nat.factorization_mul (by norm_num) hk, add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h2 => hp2
       ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)), zero_add]
 
@@ -78,7 +75,7 @@ theorem factorization_list_prod (l : List ℕ) (h : ∀ a ∈ l, a ≠ 0) :
   | cons a l ih =>
     rw [List.prod_cons, List.map_cons, List.sum_cons,
       Nat.factorization_mul (h a (by simp)) (List.prod_ne_zero (fun h0 => h 0 (by simp [h0]) rfl)),
-      Finsupp.add_apply, ih fun b hb => h b (by simp [hb])]
+      add_apply, ih fun b hb => h b (by simp [hb])]
 
 end Arith
 
@@ -135,8 +132,8 @@ theorem not_dvd_index_monomialSub [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p �
   rw [card_adjointGroup, finsum_eq_sum_of_fintype, hds q, card_monomialSub_eq, hW,
     Nat.factorization_mul (Nat.mul_ne_zero hH0 (pow_ne_zero _ (by omega))) hP0,
     Nat.factorization_mul hH0 (pow_ne_zero _ (by omega)), Nat.factorization_mul hH0 hW0,
-    Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, smul_eq_mul, Nat.factorization_eq_zero_of_not_dvd hpq', mul_zero,
+    add_apply, add_apply, add_apply, Nat.factorization_pow,
+    smul_apply, smul_eq_mul, Nat.factorization_eq_zero_of_not_dvd hpq', mul_zero,
     add_zero, factorization_list_prod _ (fun a ha => by
       obtain ⟨d, hd, rfl⟩ := List.mem_map.1 ha
       exact hgs d hd), factorization_list_prod _ hd0, List.map_map]

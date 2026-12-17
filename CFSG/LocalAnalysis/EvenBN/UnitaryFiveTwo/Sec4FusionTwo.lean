@@ -3,43 +3,13 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup
-
-theorem card_mulAut_of_elemAb_sixteen {E : Type*} [Group E] [Finite E]
-    (hc : ∀ a b : E, a * b = b * a) (hs : ∀ a : E, a * a = 1) (hcard : Nat.card E = 16) :
-    Nat.card (MulAut E) = 20160 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : CommGroup E := { ‹Group E› with mul_comm := hc }
-  have h2 : ∀ x : Additive E, (2 : ℕ) • x = 0 := fun x => by
-    change Additive.ofMul (Additive.toMul x ^ 2) = Additive.ofMul 1
-    rw [sq, hs]
-  let _ : Module (ZMod 2) (Additive E) := AddCommGroup.zmodModule h2
-  have hfin : Module.Finite (ZMod 2) (Additive E) := Module.Finite.of_finite
-  have h4 : Module.finrank (ZMod 2) (Additive E) = 4 := by
-    have h := Nat.card_congr (Module.finBasis (ZMod 2) (Additive E)).equivFun.toEquiv
-    rw [Nat.card_fun, Nat.card_fin, Nat.card_zmod] at h
-    have h1 : Nat.card (Additive E) = 2 ^ 4 := by
-      change Nat.card E = 2 ^ 4
-      rw [hcard]
-      norm_num
-    rw [h1] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  let e : MulAut E ≃ (Additive E ≃ₗ[ZMod 2] Additive E) :=
-    { toFun := fun α => { (MulEquiv.toAdditive α : Additive E ≃+ Additive E) with
-        map_smul' := fun c x => ZMod.map_smul (MulEquiv.toAdditive α) c x }
-      invFun := fun f => MulEquiv.toAdditive.symm f.toAddEquiv
-      left_inv := fun α => by ext; rfl
-      right_inv := fun f => by ext; rfl }
-  let b := Module.finBasisOfFinrankEq (ZMod 2) (Additive E) h4
-  have hGL := (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (Additive E)).toEquiv
-  rw [Nat.card_congr e, ← Nat.card_congr hGL,
-    ← Nat.card_congr (Matrix.GeneralLinearGroup.toLin' b).toEquiv, Matrix.card_GL_field, ZMod.card]
-  decide
 
 theorem relIndex_centralizer_eq_ncard {G : Type*} [Group G] (X : Subgroup G) (t : G) :
     (centralizer ({t} : Set G)).relIndex X = {y : G | ∃ x ∈ X, x⁻¹ * t * x = y}.ncard := by
@@ -165,7 +135,7 @@ theorem index_ker_secHom_dvd {Z : Subgroup G}
     (hcomm : ∀ p ∈ P, ∀ q ∈ P, p * q * p⁻¹ * q⁻¹ ∈ Z) (hsq : ∀ p ∈ P, p * p ∈ Z) :
     (secHom P).ker.index ∣ 20160 := by
   obtain ⟨hinn_comm, hinn_sq⟩ := innSub_comm_sq P hZ hcomm hsq
-  have hcardAut := card_mulAut_of_elemAb_sixteen hinn_comm hinn_sq (card_innSub P hZ hcard)
+  have hcardAut := card_mulAut_sixteen hinn_comm hinn_sq (card_innSub P hZ hcard)
   rw [Subgroup.index_ker, ← hcardAut]
   exact Subgroup.card_subgroup_dvd_card (secHom P).range
 

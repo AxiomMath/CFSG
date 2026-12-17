@@ -105,19 +105,6 @@ theorem seps {j x : ℕ} (hj : j < 3)
   rw [k1] at hne
   exact ⟨v1, v2, KernelKDenseP.moveCheckAux_of_res5 hk' hne⟩
 
-theorem evalWord_append' (w₁ w₂ : List Native.Gen) (v : Native.DVec) :
-    Native.evalWord (w₁ ++ w₂) v = Native.evalWord w₂ (Native.evalWord w₁ v) := by
-  simp only [Native.evalWord, Native.evalWordC, List.foldl_append]
-
-theorem evalWord_nil' (v : Native.DVec) : Native.evalWord [] v = v := rfl
-
-theorem evalWord_powL_succ (k : ℕ) (w : List Native.Gen) (v : Native.DVec) :
-    Native.evalWord (powL (k + 1) w) v = Native.evalWord (powL k w) (Native.evalWord w v) := by
-  simp only [powL, List.replicate_succ, List.flatten_cons, evalWord_append']
-
-theorem evalWord_powL_zero (w : List Native.Gen) (v : Native.DVec) :
-    Native.evalWord (powL 0 w) v = v := rfl
-
 theorem op {w₁ w₂ : List Native.Gen} (he : (w₁, w₂) ∈ q7Eqs)
     {v : Native.DVec} (hv : v.D.size = 196884) :
     (Native.evalWord w₁ v).eqv (Native.evalWord w₂ v) = true :=
@@ -225,25 +212,6 @@ theorem moveCheck_of_suffixW {w s : List Native.Gen}
   refine ⟨List.all_eq_true.2 hw', moveCheckAux_of_interp_ne
     (KernelKDenseP.size_evalWordC _ w _ KernelKDenseP.size_wV) KernelKDenseP.size_wV fun e => hne ?_⟩
   rw [← evalWord_sound _ hw', e]
-
-open Certificates in
-open CFSG.YGroups.Y443 CFSG.YGroups.Y443Native CFSG.HardMathSupport.Dickson.I271.TabMSeven in
-theorem c17487 :
-    qAt (aV ()) = true ∧ qAt (bV ()) = true ∧ qAt (wV ()) = true ∧
-      EdgeNoncomm.moveCheck qZ (aV ()) = true ∧ EdgeNoncomm.moveCheck qF (aV ()) = true ∧
-      EdgeNoncomm.moveCheck qT (wV ()) = true := by
-  have s0 := seps (j := 0) (x := 0) (by norm_num) rfl
-  have s1 := seps (j := 1) (x := 0) (by norm_num) rfl
-  have s2 := seps (j := 2) (x := 2) (by norm_num) rfl
-  have e0 : KernelKDense.wit 0 = aV () := rfl
-  have e2 : KernelKDense.wit 2 = wV () := rfl
-  rw [e0] at s0 s1
-  rw [e2] at s2
-  refine ⟨qAt_of_ops KernelKDenseP.size_aV, qAt_of_ops KernelKDenseP.size_bV,
-    qAt_of_ops KernelKDenseP.size_wV, ?_, ?_, ?_⟩
-  · exact moveCheck_of_suffix (w := qZ) (s := [.xi, .tau]) s0.1 s0.2.1 s0.2.2
-  · exact moveCheck_of_suffix (w := qF) (s := [.xi, .tau]) s1.1 s1.2.1 s1.2.2
-  · exact moveCheck_of_suffixW (w := qT) (s := [.tau]) s2.1 s2.2.1 s2.2.2
 
 end CertificateChecks.KernelKDenseP.Q7
 

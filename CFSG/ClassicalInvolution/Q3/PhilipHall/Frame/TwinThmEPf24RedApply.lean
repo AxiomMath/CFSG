@@ -164,7 +164,7 @@ theorem e189_conclG_of_conclF (hΩ : HypOmegaGen Ω) {H K : Subgroup G} (hK : K 
     have hRK : R₁.map Y.subtype ≤ K := by
       have := Subgroup.map_mono (f := Y.subtype) hR₁.1
       rwa [Subgroup.map_subgroupOf_eq_of_le hKY] at this
-    refine ⟨K''.map Y.subtype, map_mem_twinSet_restrict hKY hK''tw',
+    refine ⟨K''.map Y.subtype, Asc77.twinSet_map hKY hK''tw',
       map_ne_of_ne_subgroupOf hK''ne, R₁.map Y.subtype, R₂.map Y.subtype,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hKΛ' hR₁), hRK,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hK''tw'.1 hR₂), Subgroup.map_mono hR₂.1, ?_,
@@ -189,7 +189,7 @@ theorem e189_conclG_of_conclF (hΩ : HypOmegaGen Ω) {H K : Subgroup G} (hK : K 
     have hM'tw' := htwin hM'tw
     rw [conjSub_subgroupOf] at hM'tw' hM'ne hR₁
     have hM₂Y : M'.map Y.subtype ≤ Y := Subgroup.map_subtype_le M'
-    refine ⟨(x : G), hYH x.2, M'.map Y.subtype, map_mem_twinSet_restrict hMY hM'tw',
+    refine ⟨(x : G), hYH x.2, M'.map Y.subtype, Asc77.twinSet_map hMY hM'tw',
       map_ne_of_ne_subgroupOf hM'ne, R₁.map Y.subtype, R₂.map Y.subtype,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hxK hR₁), ?_,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hM'tw'.1 hR₂), Subgroup.map_mono hR₂.1, ?_,
@@ -219,16 +219,16 @@ theorem e189_quotData_G {n : ℕ}
   classical
   intro zY tY hzY' htY'
   have hΦ : HypOmegaGen (restrictFamily Ω Y) := hypOmegaGen_restrict hΩ Y
-  have hΛ : HypOmegaGen Λ := hypOmegaGen_of_sub hΦ hΛsub hΛc
+  have hΛ : HypOmegaGen Λ := hypOmegaGen_sub hΦ hΛsub hΛc
   have hΛcls : Q3CL.ClassicalClause Λ :=
-    ⟨fun L hL => (classicalClause_restrict hcls Y).subnormal L (hΛsub hL),
-      fun J hJ => (classicalClause_restrict hcls Y).commOdd J (hΛsub hJ)⟩
-  have hΛq8 := fun L (hL : L ∈ Λ) => q8_restrict hq8 Y L (hΛsub hL)
-  have hΛ2 := fun L (hL : L ∈ Λ) => two_restrict h2 Y L (hΛsub hL)
+    ⟨fun L hL => (TwinThmE.classicalClause_restrict hcls Y).subnormal L (hΛsub hL),
+      fun J hJ => (TwinThmE.classicalClause_restrict hcls Y).commOdd J (hΛsub hJ)⟩
+  have hΛq8 := fun L (hL : L ∈ Λ) => TwinThmE.q8_restrict hq8 Y L (hΛsub hL)
+  have hΛ2 := fun L (hL : L ∈ Λ) => TwinThmE.two_restrict h2 Y L (hΛsub hL)
   have hΛA : ∀ L ∈ Λ, AEmpty Λ L :=
     aEmpty_of_sub hΦ hΛsub fun L hL => by
       obtain ⟨L₀, hL₀, hL₀Y, rfl⟩ := hL
-      exact AEmpty.restrict hΩ hL₀Y (hAΩ L₀ hL₀)
+      exact C25J.aEmpty_restrict_gen hΩ hL₀Y (hAΩ L₀ hL₀)
   have hcard : Nat.card ↥Y < n := lt_of_le_of_lt (Subgroup.card_le_of_le hYH) hHn
   have hzY : z ∈ Y := hKY hz.mem
   have hz' := isUniqueInvolution_subgroupOf hz hKY
@@ -273,7 +273,7 @@ theorem e189_apply_gen {n : ℕ}
     E189ConclG Ω K H z t := by
   classical
   have hΦ : HypOmegaGen (restrictFamily Ω Y) := hypOmegaGen_restrict hΩ Y
-  have hΛ : HypOmegaGen Λ := hypOmegaGen_of_sub hΦ hΛsub hΛc
+  have hΛ : HypOmegaGen Λ := hypOmegaGen_sub hΦ hΛsub hΛc
   have hzY : z ∈ Y := hKY hz.mem
   have hz' := isUniqueInvolution_subgroupOf hz hKY
   have hzJ : IsUniqueInvolution (conjSub k K) t := by

@@ -15,39 +15,6 @@ namespace CFSG.GroupTheory
 
 variable {G : Type*} [Group G]
 
-theorem eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three {w x : G} (hw : orderOf w = 3)
-    (hx : x ∈ Subgroup.zpowers w) (hx1 : x ≠ 1) : x = w ∨ x = w⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hw3n : w ^ 3 = 1 := by
-    rw [← hw]
-    exact pow_orderOf_eq_one w
-  have hw3 : w ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
-    exact hw3n
-  have hw2 : w ^ 2 = w⁻¹ := by
-    apply eq_inv_of_mul_eq_one_right
-    rw [← pow_succ', show 2 + 1 = 3 by norm_num]
-    exact hw3n
-  rw [zpow_eq_zpow_emod (x := w) k hw3] at hx1 ⊢
-  set r : ℤ := k % 3 with hr
-  have hr0 : 0 ≤ r := Int.emod_nonneg k (by norm_num)
-  have hr3 : r < 3 := Int.emod_lt_of_pos k (by norm_num)
-  have hne0 : r ≠ 0 := by
-    intro h0
-    apply hx1
-    rw [h0]
-    simp
-  have hcases : r = 1 ∨ r = 2 := by
-    interval_cases r <;> simp_all
-  rcases hcases with h1 | h2
-  · left
-    rw [h1]
-    simp
-  · right
-    rw [h2]
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast]
-    exact hw2
-
 theorem mem_or_inv_mul_mem_or_mul_mem_of_relIndex_eq_three {P S : Subgroup G}
     (hSn : (S.subgroupOf P).Normal) (hSidx : S.relIndex P = 3) {y : G} (hyP : y ∈ P)
     (hyS : y ∉ S) {x : G} (hxP : x ∈ P) : x ∈ S ∨ y⁻¹ * x ∈ S ∨ y * x ∈ S := by

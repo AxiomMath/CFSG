@@ -11,16 +11,6 @@ open CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem p34_zpowers_eq_of_mem [Finite G] {z y : G} (hz : orderOf z = 3) (hy : y ∈ zpowers z)
-    (hy1 : y ≠ 1) : zpowers y = zpowers z := by
-  have h1 : orderOf y ∣ 3 := hz ▸ orderOf_dvd_of_mem_zpowers hy
-  have hyo : orderOf y = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hy1
-    · exact h
-  exact Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hy)
-    (by rw [Nat.card_zpowers, Nat.card_zpowers, hyo, hz])
-
 theorem p34_conj_eq_of_pow {x y : G} (hx1 : x ≠ 1) (hx3 : x ^ 3 = 1) {m : ℕ}
     (hy : y ^ (3 ^ m) = 1) (h : y * x * y⁻¹ ∈ zpowers x) : y * x * y⁻¹ = x := by
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
@@ -54,10 +44,6 @@ theorem p34_conj_eq_of_pow {x y : G} (hx1 : x ≠ 1) (hx3 : x ^ 3 = 1) {m : ℕ}
   rw [← hj]
   calc x ^ j = x ^ (j - 1) * x := by rw [← zpow_add_one]; congr 1; ring
     _ = x := by rw [h8, one_mul]
-
-theorem p34_centralizer_zpowers (y : G) :
-    centralizer ((zpowers y : Subgroup G) : Set G) = centralizer ({y} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
 
 theorem p34_false_of_three_lines [Finite G] {x : G} {Q : Subgroup G}
     (hL33 : ∀ D : Subgroup G, D ≤ Q → IsElemAbelian 3 D → Nat.card D = 3 ^ 2 →

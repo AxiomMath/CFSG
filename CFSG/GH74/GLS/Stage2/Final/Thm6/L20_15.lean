@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_15Abs
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -19,7 +22,7 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
 theorem center_of_pair (h : Stage1Pair G z S q L₁ L₂) {w : CentralizerBar z} (hw : w ∈ L₁ ⊔ L₂)
     (h1 : ∀ x ∈ L₁, w * x = x * w) (h2 : ∀ x ∈ L₂, w * x = x * w) : w ∈ L₁ ⊓ L₂ := by
   have hP := PairShape.of_stage1Pair h
-  obtain ⟨a, ha, b, hb, hab⟩ := CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute hP.comm hw
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hP.comm hw
   have ha1 : ∀ l ∈ L₁, a * l = l * a := by
     intro l hl
     have e : l * a * b = a * l * b := by
@@ -174,14 +177,6 @@ theorem eq_one_of_odd_of_two_power {X : Type} [Group X] {a : X} {k : ℕ} (ha : 
   rw [hj0, pow_zero] at hj
   exact orderOf_eq_one_iff.mp hj
 
-theorem odd_orderOf_of_mem_pPrimeCore' {X : Type} [Group X] [Finite X] {a : X} (ha : a ∈ pPrimeCore 2 X) :
-    Odd (orderOf a) := by
-  have hd : orderOf (⟨a, ha⟩ : ↥(pPrimeCore 2 X)) ∣ Nat.card ↥(pPrimeCore 2 X) := orderOf_dvd_natCard _
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 X)) :=
-    Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := X))
-  have h1 := Odd.of_dvd_nat hodd hd
-  rwa [Subgroup.orderOf_mk] at h1
-
 theorem fix_eq_of_two_power {z : G} {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     {K₁ K₂ : Subgroup G} (h : Stage1Pair G z S q L₁ L₂) (hK : CompData z K₁ K₂ L₁ L₂) (hz2 : z * z = 1)
     (hz1' : z ≠ 1) {y : G} (hyC : y ∈ Cen z) (hy2 : y * y = 1) (hsw : cj (toBar z ⟨y, hyC⟩) L₁ = L₂) {x : G}
@@ -191,13 +186,13 @@ theorem fix_eq_of_two_power {z : G} {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subg
   rcases bar_eq_of_fix h hK hz2 hz1' hyC hy2 hsw hxC hxfix hxI with h1 | h1
   · left
     have hmem : (⟨x, hxC⟩ : ↥(Cen z)) ∈ pPrimeCore 2 ↥(Cen z) := (QuotientGroup.eq_one_iff _).mp h1
-    have hodd := odd_orderOf_of_mem_pPrimeCore' hmem
+    have hodd := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hmem
     rw [Subgroup.orderOf_mk] at hodd
     exact eq_one_of_odd_of_two_power hxk hodd
   · right
     have hmem : (⟨x, hxC⟩ : ↥(Cen z))⁻¹ * ⟨z, mem_Cen_self z⟩ ∈ pPrimeCore 2 ↥(Cen z) :=
       QuotientGroup.eq.mp h1
-    have hodd := odd_orderOf_of_mem_pPrimeCore' hmem
+    have hodd := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hmem
     have hcomm : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp hxC
     have hodd' : Odd (orderOf (x⁻¹ * z)) := by
       have : orderOf ((⟨x, hxC⟩ : ↥(Cen z))⁻¹ * ⟨z, mem_Cen_self z⟩) = orderOf (x⁻¹ * z) := by
@@ -254,13 +249,6 @@ theorem hA_of {z : G} {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subgroup (Centrali
       rw [this, h1, inv_eq_of_mul_eq_one_right hy2, ← hzy]
 
 
-omit [Finite G] in
-theorem OddCore_norm (z : G) {c : G} (hc : c ∈ Cen z) {b : G} (hb : b ∈ OddCore z) : c * b * c⁻¹ ∈ OddCore z :=
-  (Subgroup.mem_normalizer_iff.mp (le_normalizer_map_subtype (Cen z) (pPrimeCore 2 ↥(Cen z)) hc) b).mp hb
-
-omit [Finite G] in
-theorem OddCore_le_Cen (z : G) : OddCore z ≤ Cen z := Subgroup.map_subtype_le _
-
 theorem hO_of {z : G} {K₁ K₂ : Subgroup G} {L₁ L₂ : Subgroup (CentralizerBar z)} (hK : CompData z K₁ K₂ L₁ L₂)
     {y : G} (hyC : y ∈ Cen z) (h12c : ∀ f ∈ F20 z, y * f * y⁻¹ = f⁻¹) (hne : OddCore z ≠ ⊥)
     (N : Subgroup G)
@@ -268,7 +256,7 @@ theorem hO_of {z : G} {K₁ K₂ : Subgroup G} {L₁ L₂ : Subgroup (Centralize
     (hNp : IsPGroup 2 N) (huN : y * z ∈ N) : False := by
   set I := Em ((K₁ ⊔ K₂) ⊓ centralizer ({y} : Set G)) with hI
   have hIL : I ≤ Em (Cen z) := by
-    refine (Em_le _).trans (inf_le_left.trans ?_)
+    refine (Bender.Thm1.Em_le _).trans (inf_le_left.trans ?_)
     rw [hK.layer]
   have hAH : OddCore z ≤ centralizer (I : Set G) := by
     intro a ha
@@ -286,7 +274,7 @@ theorem hO_of {z : G} {K₁ K₂ : Subgroup G} {L₁ L₂ : Subgroup (Centralize
       exact N.mul_mem huN (N.inv_mem hau)
     obtain ⟨k, hk⟩ := hNp ⟨_, h3⟩
     have hk' : ((y * z) * a * (y * z)⁻¹ * a⁻¹) ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-    have hodd := odd_orderOf_of_mem_pPrimeCoreOf h2
+    have hodd := LU.Local.odd_orderOf_pPrimeCoreOf h2
     have h4 := eq_one_of_odd_of_two_power hk' hodd
     calc (y * z) * a = ((y * z) * a * (y * z)⁻¹ * a⁻¹) * (a * (y * z)) := by group
       _ = a * (y * z) := by rw [h4, one_mul]
@@ -306,7 +294,7 @@ theorem hO_of {z : G} {K₁ K₂ : Subgroup G} {L₁ L₂ : Subgroup (Centralize
     have hff : f ^ (2 ^ 1) = 1 := by
       rw [pow_one, sq]
       exact mul_eq_one_iff_eq_inv.mpr h3
-    exact eq_one_of_odd_of_two_power hff (odd_orderOf_of_mem_pPrimeCoreOf hfA)
+    exact eq_one_of_odd_of_two_power hff (LU.Local.odd_orderOf_pPrimeCoreOf hfA)
   apply hne
   have hodd : Odd (Nat.card ↥(OddCore z)) := by
     have h1 : Nat.card ↥(OddCore z) = Nat.card ↥(pPrimeCore 2 ↥(Cen z)) :=

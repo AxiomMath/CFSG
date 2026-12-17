@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Cor56
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Six1
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Six2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellLocal
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.QuasithinUnique.Setup.Campbell
 
 variable {G : Type*} [Group G] [Finite G] {k : Type*} [Field k] [Finite k] {S : Sylow 2 G}
   {ρ : G →* Matrix.SpecialLinearGroup (Fin 2) k} {ψ : Ecore G →* Multiplicative (Fin 2 → k)}
-
-omit [Finite G] in
-private theorem cj_le_coreJ_Six3a [Finite G] {Y : Subgroup G}
-    (hY : Y ≤ CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G)) (w : G) :
-    cj Y w ≤ CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) := by
-  calc cj Y w ≤ cj (CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G)) w := cj_mono hY
-    _ = CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) := cj_eq_self_of_normal
 
 private theorem cj_aimgJ_Zfix_eq_of_mem_Hone_Six3a (h : IsSeed S ρ (Ecore G) ψ)
     (α : MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G)))
@@ -54,12 +48,12 @@ private theorem hb1_Six3a (h : IsSeed S ρ (Ecore G) ψ)
   have hFaT : Fa ≤ T := aimg_le
   have hFaR : Fa ≤ R := aimgJ_Fcore_le_thompsonJ_core h α hV
   have hRaT : R ≤ T := h.thompsonJ_core_le_thompsonJ_sylow
-  have hcjFaT : cj Fa u ≤ T := (cj_le_coreJ_Six3a hFaR u).trans hRaT
+  have hcjFaT : cj Fa u ≤ T := (Quasithin.PartnerCore.cj_fp_le_thompsonJ_core hFaR u).trans hRaT
   have hsa : aimg T α.symm Fa = Fcore G := by
     rw [hFa]; exact aimg_symm_aimg (Fcore_le_JS h)
   have h1 := aimg_commutator (S := T) (α := α.symm) hFaT hcjFaT
   rw [hsa, hb] at h1
-  exact (aimg_eq_bot_iff α.symm (commutator_le_of_le hFaT hcjFaT)).mp h1
+  exact (aimg_eq_bot_iff α.symm (Subgroup.commutator_le_of_le hFaT hcjFaT)).mp h1
 
 private theorem aimg_symm_cj_Fa_Six3a (h : IsSeed S ρ (Ecore G) ψ)
     (α : MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G)))
@@ -80,9 +74,9 @@ private theorem aimg_symm_cj_Fa_Six3a (h : IsSeed S ρ (Ecore G) ψ)
   have hFaR : Fa ≤ R := aimgJ_Fcore_le_thompsonJ_core h α hV
   have hFaAdmQ : Adm (CFSG.pCore 2 G) Fa := adm_core_aimgJ_Fcore h α hV
   have hRaT : R ≤ T := h.thompsonJ_core_le_thompsonJ_sylow
-  have hcjFaT : cj Fa u ≤ T := (cj_le_coreJ_Six3a hFaR u).trans hRaT
+  have hcjFaT : cj Fa u ≤ T := (Quasithin.PartnerCore.cj_fp_le_thompsonJ_core hFaR u).trans hRaT
   have hVaR : Va ≤ R := (aimg_mono (Vmod_le_Ecore.trans h.Ecore_le_Fcore)).trans hFaR
-  have hcjVaT : cj Va u ≤ T := (cj_le_coreJ_Six3a hVaR u).trans hRaT
+  have hcjVaT : cj Va u ≤ T := (Quasithin.PartnerCore.cj_fp_le_thompsonJ_core hVaR u).trans hRaT
   have hsa : aimg T α.symm Fa = Fcore G := by
     rw [hFa]; exact aimg_symm_aimg (Fcore_le_JS h)
   have hrep : cj Fa u = cj Va u ⊔ (cj Fa u ⊓ Subgroup.centralizer (Fa : Set G)) := by
@@ -123,7 +117,7 @@ private theorem hb2_Six3a (h : IsSeed S ρ (Ecore G) ψ)
       (Subgroup.mem_centralizer_iff.mp hc.2 w hw).symm)
     have hxY : x ∈ aimg T α.symm (cj Fa u) := by
       rw [hY]; exact Subgroup.mem_sup_left hx
-    exact (isElemAbelian_iff.mp hYel).1 x hxY c hc.1
+    exact (Quasithin.B6.isElemAbelian_iff.mp hYel).1 x hxY c hc.1
   rw [Subgroup.commutator_comm] at hb
   have hle3 := hle.trans hle2
   rw [hb] at hle3
@@ -152,9 +146,9 @@ private theorem not_le_core_aimg_symm_cj_Va_Six3a (h : IsSeed S ρ (Ecore G) ψ)
     (adm_thompsonJ_iff (Y := aimg T α.symm (cj Va u))).mp hUAdmT
   intro hUQ
   obtain ⟨A', hA', hUA'⟩ := h.adm_core_of_adm hUAdmS hUQ
-  have hUR : aimg T α.symm (cj Va u) ≤ R := hUA'.trans (maxElem_le_thompsonJ hA')
+  have hUR : aimg T α.symm (cj Va u) ≤ R := hUA'.trans (Quasithin.B6.le_thompsonJ hA')
   apply hb2
-  exact commutator_eq_bot_of_commute fun f hf w hw =>
+  exact ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun f hf w hw =>
     (Fcore_commute_thompsonJ_core hf (hUR hw)).symm
 
 private theorem exists_not_commute_pair_Six3a (h : IsSeed S ρ (Ecore G) ψ) {U : Subgroup G}
@@ -304,7 +298,7 @@ private theorem exists_x_Six3a (h : IsSeed S ρ (Ecore G) ψ)
   have hFaR : Fa ≤ R := aimgJ_Fcore_le_thompsonJ_core h α hV
   have hVaFa : Va ≤ Fa := aimg_mono (Vmod_le_Ecore.trans h.Ecore_le_Fcore)
   have hVaR : Va ≤ R := hVaFa.trans hFaR
-  have hcjVaT : cj Va u ≤ T := (cj_le_coreJ_Six3a hVaR u).trans hRaT
+  have hcjVaT : cj Va u ≤ T := (Quasithin.PartnerCore.cj_fp_le_thompsonJ_core hVaR u).trans hRaT
   have hcardU : Nat.card (aimg T α.symm (cj Va u)) = Nat.card (Vmod G) := by
     rw [card_aimg hcjVaT, card_cj, card_aimg (Vmod_le_JS h)]
   have hUT : aimg T α.symm (cj Va u) ≤ T := aimg_le
@@ -329,7 +323,7 @@ private theorem exists_x_Six3a (h : IsSeed S ρ (Ecore G) ψ)
     rw [hthis]
   have hUel : CFSG.Open.IsElemAbelian 2 (aimg T α.symm (cj Va u)) :=
     isElemAbelian_aimg α.symm (isElemAbelian_cj (isElemAbelian_aimg α isElemAbelian_Vmod) u)
-  have hx2 : x * x = 1 := by rw [← pow_two]; exact (isElemAbelian_iff.mp hUel).2 x hxU
+  have hx2 : x * x = 1 := by rw [← pow_two]; exact (Quasithin.B6.isElemAbelian_iff.mp hUel).2 x hxU
   exact ⟨x, hxU, hx2, ht_comm⟩
 
 private theorem exists_y_not_Za_Six3a (h : IsSeed S ρ (Ecore G) ψ)
@@ -362,7 +356,7 @@ private theorem exists_y_not_Za_Six3a (h : IsSeed S ρ (Ecore G) ψ)
       Subgroup.mem_iSup_of_mem g (Subgroup.mem_iSup_of_mem hg hyFa)
     simpa only [WJ] using h1
   have hy2 : y ^ 2 = 1 :=
-    (isElemAbelian_iff.mp (isElemAbelian_cj (isElemAbelian_aimg α isElemAbelian_Vmod) g)).2
+    (Quasithin.B6.isElemAbelian_iff.mp (isElemAbelian_cj (isElemAbelian_aimg α isElemAbelian_Vmod) g)).2
       y hyVa
   exact ⟨y, hyVa, hyZa, hy2, hyW⟩
 
@@ -477,7 +471,7 @@ private theorem conj_commute_of_commute_Va_Six3a (h : IsSeed S ρ (Ecore G) ψ)
   have hfinal : cj Fa g ≤ Subgroup.centralizer ((cj Fa (g * x) : Subgroup G) : Set G) := by
     rw [hrep3]
     exact sup_le (Subgroup.le_centralizer_iff.mp hFaVa) inf_le_right
-  exact commutator_eq_bot_of_commute fun a ha b hb =>
+  exact ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
     (Subgroup.mem_centralizer_iff.mp (hfinal ha) b hb).symm
 
 theorem conj_commute_of_mem_sylowJ (h : IsSeed S ρ (Ecore G) ψ)
@@ -493,8 +487,8 @@ theorem conj_commute_of_mem_sylowJ (h : IsSeed S ρ (Ecore G) ψ)
   set u : G := g * t * g⁻¹ with hu
   by_cases hF : Fa = Fcore G
   · rw [hF, cj_eq_self_of_normal (Y := Fcore G), cj_eq_self_of_normal (Y := Fcore G)]
-    exact commutator_eq_bot_of_commute fun a ha b hb =>
-      (isElemAbelian_iff.mp (isElemAbelian_Fcore (G := G))).1 a ha b hb
+    exact ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
+      (Quasithin.B6.isElemAbelian_iff.mp (isElemAbelian_Fcore (G := G))).1 a ha b hb
   · by_contra hne
     have hV : aimg T α (Vmod G) ≤ CFSG.pCore 2 G := hΛ.vmod α hα
     have huH : u ∈ Hone S := by

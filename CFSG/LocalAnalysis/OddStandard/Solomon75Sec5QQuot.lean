@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QLift
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FinalGroup
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5Base
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BaseTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,19 +17,6 @@ namespace CFSG.OddStandard.Solomon75
 open Equiv Equiv.Perm Subgroup CFSG CFSG.GH74.GLS
 
 open scoped commutatorElement
-
-theorem odd_card_of_forall_odd_orderOf {G : Type*} [Group G] [Finite G]
-    (h : ∀ g : G, Odd (orderOf g)) : Odd (Nat.card G) := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hcon
-  have h2 : 2 ∣ Nat.card G := by
-    rcases Nat.even_or_odd (Nat.card G) with he | ho
-    · exact even_iff_two_dvd.1 he
-    · exact absurd ho hcon
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have := h x
-  rw [hx] at this
-  exact absurd this (by decide)
 
 theorem Qz_structure_abstract {X : Type} [Group X] [Finite X] (Q O : Subgroup X) (z : X)
     (hOQ : O ≤ Q) (hOn : ∀ q ∈ Q, q ∈ normalizer (O : Set X)) (hOodd : Odd (Nat.card O))
@@ -46,7 +38,7 @@ theorem Qz_structure_abstract {X : Type} [Group X] [Finite X] (Q O : Subgroup X)
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact Subgroup.mem_subgroupOf
   have hzO : z ∉ O := fun hz => by
-    have := eq_one_of_sq_eq_one_of_mem_odd hOodd hz hzz
+    have := eq_one_of_mul_self_of_odd hOodd hz hzz
     rw [this, orderOf_one] at hz2
     exact absurd hz2 (by norm_num)
   have hz'1 : f z' ≠ 1 := fun h1 => hzO ((hf1 z').1 h1)
@@ -70,7 +62,7 @@ theorem Qz_structure_abstract {X : Type} [Group X] [Finite X] (Q O : Subgroup X)
       have h1 : f (q ^ (2 ^ j)) = 1 := by rw [map_pow]; exact hj
       have := (hf1 _).1 h1
       simpa using this
-    obtain ⟨o, ho, w, hw, hqow⟩ := exists_mul_of_mem_sup_of_le_normalizer hnormZ
+    obtain ⟨o, ho, w, hw, hqow⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnormZ
       (hall q q.2 j hq)
     obtain ⟨e, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     have hoQ : o ∈ Q := hOQ ho
@@ -183,21 +175,6 @@ theorem Qz_structure_abstract {X : Type} [Group X] [Finite X] (Q O : Subgroup X)
   have hc3 : Nat.card N₀ = Nat.card O := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOQ).toEquiv
   rw [hc1, hc2, hc3]
 
-theorem exists_pow_mul_eq {X : Type*} [Group X] {O : Subgroup X} {q p : X}
-    (hq : q ∈ normalizer (O : Set X)) (hp : p ∈ O) (k : ℕ) :
-    ∃ o ∈ O, (q * p) ^ k = q ^ k * o := by
-  induction k with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ k ih =>
-    obtain ⟨o, ho, hk⟩ := ih
-    have hq' : q⁻¹ ∈ normalizer (O : Set X) := Subgroup.inv_mem _ hq
-    have h1 : q⁻¹ * o * q ∈ O := by
-      have := (Subgroup.mem_normalizer_iff.1 hq' o).1 ho
-      simpa using this
-    refine ⟨(q⁻¹ * o * q) * p, Subgroup.mul_mem _ h1 hp, ?_⟩
-    rw [pow_succ, hk, pow_succ]
-    group
-
 theorem hall_of_centralizer {X : Type} [Group X] [Finite X] (Q O : Subgroup X) (z s : X)
     (hOQ : O ≤ Q) (hOn : ∀ q ∈ Q, q ∈ normalizer (O : Set X)) (hOodd : Odd (Nat.card O))
     (hz : orderOf z = 2) (hs2 : s * s = 1) (hsO : s ∈ normalizer (O : Set X))
@@ -213,7 +190,7 @@ theorem hall_of_centralizer {X : Type} [Group X] [Finite X] (Q O : Subgroup X) (
     calc (q * p) * s = (s * (q * p) * s⁻¹) * s := by rw [hsp]
       _ = s * (q * p) := by group
   have hxj : (q * p) ^ (2 ^ (j + 1)) ∈ O := by
-    obtain ⟨o, ho, hk⟩ := exists_pow_mul_eq (hOn q hq) hp (2 ^ (j + 1))
+    obtain ⟨o, ho, hk⟩ := pow_mul_mem_of_mem_normalizer (hOn q hq) hp (2 ^ (j + 1))
     have e : q ^ (2 ^ (j + 1)) = (q ^ (2 ^ j)) ^ 2 := by rw [← pow_mul, ← pow_succ]
     rw [hk, e]
     exact Subgroup.mul_mem _ (Subgroup.pow_mem _ hqj 2) ho
@@ -226,7 +203,7 @@ theorem hall_of_centralizer {X : Type} [Group X] [Finite X] (Q O : Subgroup X) (
     exact (Commute.zpow_left (show Commute (q * p) s from hxs) k).eq
   have huz : u ∈ zpowers z := hP u huQ hus i hi
   have huu : u ^ (2 ^ (j + 1)) = 1 := by
-    rcases (mem_zpowers_iff_of_orderOf_two hz).1 huz with h1 | h1
+    rcases (gzNo_mem_zpowers_iff hz).1 huz with h1 | h1
     · rw [h1, one_pow]
     · have hzsq : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
       rw [h1, pow_succ', pow_mul, hzsq, one_pow]

@@ -14,12 +14,8 @@ public import CFSG.ClassicalInvolution.Asc77.Lemma310
 public import CFSG.ClassicalInvolution.Asc77.ThmEStatement
 public import CFSG.ClassicalInvolution.Balance.LocalBalance
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutModel
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 public import CFSG.ClassicalInvolution.Q3.ModelCenter
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
@@ -32,7 +28,6 @@ public import CFSG.Goldschmidt75.TheoremB
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFixedFactorSylowReduction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockLargeProductInvolutions
@@ -51,14 +46,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2More
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Monster.Existence.Defs
 public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -71,7 +64,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -84,7 +76,6 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
@@ -95,16 +86,32 @@ public import CFSG.Sporadic.ThSchreier.OrbitCheck819
 public import CFSG.Sporadic.ThSchreier.PlaneFacts
 public import CFSG.Timmesfeld.Moufang.Cases
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+public import Certificates.Certificate7014
+public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bExistBasic
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -164,7 +171,7 @@ theorem exists_rankTwoHypNF_quotient {A : Subgroup G} (hH : RankTwoHypNF G A) :
       RankTwoHypNF (G ⧸ standardComponentOddCore G) B ∧
       standardComponentOddCore (G ⧸ standardComponentOddCore G) = ⊥ ∧
       Nonempty (rankTwoQuot A ≃* rankTwoQuot B) := by
-  have hodd := odd_card_standardComponentOddCore (G := G)
+  have hodd := GMS78.odd_card_standardComponentOddCore' (H := G)
   have hNA := standardComponentOddCore_le_centralizer hH.standard hH.rank
   refine ⟨A.map (QuotientGroup.mk' (standardComponentOddCore G)), ⟨?_, ?_, ?_⟩,
     standardComponentOddCore_quotient_eq_bot, ⟨quotCenterEquivMap hNA hH.standard.1.1⟩⟩
@@ -178,32 +185,10 @@ theorem exists_rankTwoHypNF_quotient {A : Subgroup G} (hH : RankTwoHypNF G A) :
     exact normalizer_eq_top_iff.mpr h1
   · exact two_le_pRank_map hodd hNA hH.standard.1.1 hH.rank
 
-theorem center_eq_bot_of_rankTwoHypNF {A : Subgroup G} (hH : RankTwoHypNF G A)
-    (hO : standardComponentOddCore G = ⊥) : center G = ⊥ := by
-  by_cases hodd : Odd (Nat.card (center G))
-  · have h : center G ≤ standardComponentOddCore G := le_sSup ⟨inferInstance, hodd⟩
-    rw [hO] at h
-    exact le_bot_iff.mp h
-  · exfalso
-    apply hH.not_normal
-    have htight := AS76b.tightlyEmbedded_centralizer hH.standard
-    rw [← normalizer_eq_top_iff, ← AS76b.normalizer_centralizer_eq hH.standard, eq_top_iff]
-    intro g _
-    by_contra hg
-    have h := htight.2 g hg
-    have hZK : center G ≤ Subgroup.centralizer (A : Set G) := fun z hz =>
-      mem_centralizer_iff.mpr fun a _ => (mem_center_iff.mp hz a)
-    have hle : center G ≤ Subgroup.centralizer (A : Set G) ⊓
-        rightConjugate (Subgroup.centralizer (A : Set G)) g := by
-      refine le_inf hZK fun z hz => (mem_rightConjugate_iff _ _ _).mpr ?_
-      rw [mem_center_iff.mp hz g, mul_inv_cancel_right]
-      exact hZK hz
-    exact hodd (h.of_dvd_nat (Subgroup.card_dvd_of_le hle))
-
 theorem card_centralizer_lt_of_rankTwoHypNF {A : Subgroup G} (hH : RankTwoHypNF G A)
     (hO : standardComponentOddCore G = ⊥) {Q : Subgroup G} (hQ : Q ≠ ⊥) :
     Nat.card (Subgroup.centralizer (Q : Set G)) < Nat.card G := by
-  have hZ := center_eq_bot_of_rankTwoHypNF hH hO
+  have hZ := AS81.center_eq_bot_of_rankTwoHypNF hH hO
   have hne : Subgroup.centralizer (Q : Set G) ≠ ⊤ := by
     intro htop
     apply hQ

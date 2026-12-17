@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.M24S.NSMho2
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -136,7 +137,7 @@ theorem caseB_core [Finite G] (hTH : T ≤ H) (hN : NaturalSL T H 4 1)
     refine ⟨tail (c.vec s), ?_, ?_⟩
     · have h0 := congrFun hv 0
       rw [Pi.add_apply, mulVec_apply_zero _ hfix, show e0 0 = 1 from Pi.single_eq_same 0 1,
-        ← add_assoc, zmod_two_add_self, zero_add] at h0
+        ← add_assoc, zmod2_add_self, zero_add] at h0
       exact h0.symm
     · have h1 := congrArg tail hv
       rw [GL4.tail_add, tail_mulVec _ hfix, hcB, NSSecond.tail_e0] at h1

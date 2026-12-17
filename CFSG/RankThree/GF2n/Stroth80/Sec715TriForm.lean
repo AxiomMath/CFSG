@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec715TriOctFam
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.LinearAlgebra.Basis.Bilinear
 public import Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -145,7 +146,7 @@ theorem exists_wtChar_ne_one {a : Fin 4 → ZMod (Nat.card Kˣ)} (ha : a ≠ 0) 
   have hcard : Fintype.card (Fin 4 → Kˣ) = Nat.card Kˣ ^ 4 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 4),
       Fintype.card_fin]
-  rw [hcard, Nat.cast_pow, D4Datum.natCard_units_cast_eq_one, one_pow] at h
+  rw [hcard, Nat.cast_pow, natCard_units_cast_eq_one, one_pow] at h
   exact one_ne_zero h
 
 omit [Finite K] [CharP K 2] in
@@ -165,7 +166,7 @@ theorem SpinNF.equiv_root {i j : Fin 4} (hij : i ≠ j) (u v : Bool) (c : K) (x 
       (hN.equiv L).toLinearMap +
         c • ((Matrix.mulVecLin (stepMat (L.Rel i j u v))) ∘ₗ (hN.equiv L).toLinearMap) := by
     refine (hN.basis L).ext fun m => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.add_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.add_apply,
       LinearMap.smul_apply, Matrix.mulVecLin_apply, hN.equiv_basis L]
     by_cases hex : ∃ m', L.Rel i j u v m m'
     · obtain ⟨m', hm'⟩ := hex

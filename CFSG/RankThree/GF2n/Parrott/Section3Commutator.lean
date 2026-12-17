@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Parrott.Section3Lift
 public import CFSG.RankThree.GF2n.Parrott.InvariantComplement
 public import CFSG.RankThree.GF2n.Parrott.CentralizerP
 public import CFSG.RankThree.GF2n.Parrott.Section1Extraspecial
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -512,7 +514,7 @@ theorem J_eq_sup_centralizer_commutator_of (h : Tim79a.ParrottHyp z) {σ : ↥(H
     apply le_antisymm
     · exact hle
     · exact sup_le inf_le_left
-        (commutator_le_of_normalizer (zpowers_sigma_le_normalizer_J_of (z := z)))
+        (comm_le_of_le_normalizer (zpowers_sigma_le_normalizer_J_of (z := z)))
   calc
     J z = (J z ⊓ Subgroup.centralizer (Subgroup.zpowers (σ : G) : Set G)) ⊔
         ⁅J z, Subgroup.zpowers (σ : G)⁆ := hsup
@@ -525,8 +527,8 @@ omit [Finite G] in
 theorem commutator_le_J_of {σ : ↥(H z)} :
     ⁅(Subgroup.zpowers σ).map (H z).subtype, J z⁆ ≤ J z := by
   rw [map_zpowers_sigma_eq (z := z), Subgroup.commutator_comm]
-  exact commutator_le_of_normalizer (X := G) (Y := J z)
-    (B := Subgroup.zpowers (σ : G)) (zpowers_sigma_le_normalizer_J_of (z := z))
+  exact comm_le_of_le_normalizer (Γ := G) (H := J z)
+    (L := Subgroup.zpowers (σ : G)) (zpowers_sigma_le_normalizer_J_of (z := z))
 
 section PartA2
 
@@ -592,27 +594,7 @@ private theorem centralizerJ_eq_top_of_commutes_of {T K : Subgroup G}
     _ = (σ : G) * (j : G) := by rw [← htk]
 
 omit [Finite G] in
-private lemma mem_normalizer_of_pow_three_eq_one {K : Subgroup G} {g : G}
-    (hg : g ^ 3 = 1) (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · exact h k
-  · intro hk
-    have h2 : g * (g * k * g⁻¹) * g⁻¹ ∈ K := h _ hk
-    have h3 : g * (g * (g * k * g⁻¹) * g⁻¹) * g⁻¹ ∈ K := h _ h2
-    have hggg : g * g * g = 1 := by
-      rw [← pow_three']
-      exact hg
-    have h3' : (g * g * g) * k * (g * g * g)⁻¹ ∈ K := by
-      convert h3 using 1
-      group
-    rw [hggg] at h3'
-    simpa using h3'
-
-omit [Finite G] in
-private lemma commute_of_commutator_mem_center {g k c : G}
+public lemma commute_of_commutator_mem_center {g k c : G}
     (hg : g ^ 3 = 1) (hc : c = ⁅g, k⁆) (hgc : Commute g c) (hc2 : c * c = 1) :
     Commute g k := by
   have hgk : g * k * g⁻¹ = c * k := by
@@ -641,7 +623,7 @@ private lemma commute_of_commutator_mem_center {g k c : G}
     _ = k * g := by rw [h1]
 
 omit [Finite G] hN in
-private lemma mul_self_eq_one_of_mem_zpowers_of_order_two {c : G}
+public lemma mul_self_eq_one_of_mem_zpowers_of_order_two {c : G}
     (h : c ∈ Subgroup.zpowers z) (hz : orderOf z = 2) : c * c = 1 := by
   have hcard : Nat.card (Subgroup.zpowers z) = 2 := by
     rw [Nat.card_zpowers, hz]
@@ -692,7 +674,7 @@ theorem isExtraspecial2_commutator_of_K (h : Tim79a.ParrottHyp z)
     omega
   have hNP : B ≤ Subgroup.normalizer (K : Set G) := by
     rw [hB, Subgroup.zpowers_le]
-    exact mem_normalizer_of_pow_three_eq_one hs3 hKinv
+    exact normalizer_of_conj_mem hs3 hKinv
   have hJcomm : ⁅J z, J z⁆ = Subgroup.zpowers z := by
     obtain ⟨-, -, hc, -, -⟩ := h
     simpa [J, H] using hc
@@ -1292,35 +1274,18 @@ end PartA
 
 section PartB
 
-omit [Finite G] in
-theorem centralizer_zpowers_eq_centralizer_singleton (x : G) :
-    Subgroup.centralizer (Subgroup.zpowers x : Set G) =
-      Subgroup.centralizer ({x} : Set G) := by
-  apply le_antisymm
-  · exact Subgroup.centralizer_le (by
-      intro y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst y
-      exact Subgroup.mem_zpowers x)
-  · intro y hy
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro z hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    have hxy : Commute y x := (Subgroup.mem_centralizer_singleton_iff.mp hy)
-    exact (hxy.zpow_right k).eq.symm
-
 theorem J_eq_sup_centralizer_commutator_singleton_of (h : Tim79a.ParrottHyp z)
     {σ : ↥(H z)} (hσ : orderOf σ = 3) :
     J z = (J z ⊓ Subgroup.centralizer ({(σ : G)} : Set G)) ⊔
       ⁅(Subgroup.zpowers σ).map (H z).subtype, J z⁆ := by
-  rw [← centralizer_zpowers_eq_centralizer_singleton (σ : G)]
+  rw [← centralizer_zpowers' (σ : G)]
   exact J_eq_sup_centralizer_commutator_of (z := z) h hσ
 
 theorem J_eq_sup_centralizer_commutator_sigma1Nine (h : Tim79a.ParrottHyp z)
     (D : QuotientData (z := z) hN) :
     J z = (J z ⊓ Subgroup.centralizer ({(sigma1Nine D : G)} : Set G)) ⊔
       ⁅(Subgroup.zpowers (sigma1Nine D)).map (H z).subtype, J z⁆ := by
-  rw [← centralizer_zpowers_eq_centralizer_singleton (sigma1Nine D : G)]
+  rw [← centralizer_zpowers' (sigma1Nine D : G)]
   exact J_eq_sup_centralizer_commutator_of (z := z) h (sigma1Nine_order D)
 
 theorem commutator_sigma1Nine_inf_centerIn_eq_zpowers_z (h : Tim79a.ParrottHyp z)
@@ -1347,12 +1312,6 @@ theorem centralizer_commutator_sigma1Nine_eq_zpowers_z (h : Tim79a.ParrottHyp z)
 end PartB
 
 section PartC
-
-theorem J_eq_centralizer_commutator_sigma1Nine (h : Tim79a.ParrottHyp z)
-    (D : QuotientData (z := z) hN) :
-    J z = ((J z) ⊓ Subgroup.centralizer ({(sigma1Nine D : G)} : Set G)) ⊔
-      ⁅(Subgroup.zpowers (sigma1Nine D)).map (H z).subtype, J z⁆ :=
-  J_eq_sup_centralizer_commutator_sigma1Nine h D
 
 theorem centralizer_inf_commutator_eq_sigma1Nine (h : Tim79a.ParrottHyp z)
     (D : QuotientData (z := z) hN) :

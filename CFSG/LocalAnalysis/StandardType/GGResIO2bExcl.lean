@@ -18,17 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 @[expose] def ggO2bσ {Λ : Type} {b : Λ} (j₀ j₁ j₂ : {i : Λ // i ≠ b}) : Fin 5 → Option Λ :=
   ![some j₀.1, some j₁.1, some j₂.1, some b, none]
 
-theorem ggIsReflection_ne_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {φ : MulAut ↥Bs} (hr : GGIsReflection p φ) : φ ≠ 1 := by
-  rintro rfl
-  obtain ⟨-, hc⟩ := hr
-  simp only [MulAut.one_apply] at hc
-  have hc' : Nat.card {b : ↥Bs // True} * p = Nat.card ↥Bs := by simpa using hc
-  rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun _ => trivial)] at hc'
-  have hpos : 0 < Nat.card ↥Bs := Nat.card_pos
-  have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
-  nlinarith
-
 theorem ggO2bσ_injective {Λ : Type} {b : Λ} {j₀ j₁ j₂ : {i : Λ // i ≠ b}} (h01 : j₀ ≠ j₁)
     (h12 : j₁ ≠ j₂) (h02 : j₀ ≠ j₂) : Function.Injective (ggO2bσ j₀ j₁ j₂) := by
   have e01 : j₀.1 ≠ j₁.1 := fun he => h01 (Subtype.ext he)
@@ -134,7 +123,7 @@ theorem ggResI_o2b_excl (hFix : GGTBFixInput) :
   have hkill : ∀ c : ↥Bs, K ≤ Subgroup.centralizer ({(c : G)} : Set G) →
       ∀ a : Fin 4, (α ∘ σ) (ggO2bβ a) (ι (Additive.ofMul c)) = 0 := fun c hc a =>
     ggResI_alpha_eq_zero (by decide) (hφ _) (h2' (ggO2bβ a))
-      ((ggLin_fix_iff ι _ _).mp (ggResI_automizer_fix c.2 hc _ (hKmem a)))
+      ((ggLin_fix_iff ι _ _).mp (ggResII_automizer_fix c.2 hc _ (hKmem a)))
   set yv : V := ι (Additive.ofMul ⟨y, hyBs⟩) with hyv
   obtain ⟨c₀, hc₀⟩ := hfixL yv (hkill ⟨y, hyBs⟩ hKy)
   have hyv0 : yv ≠ 0 := by
@@ -168,7 +157,7 @@ theorem ggResI_o2b_excl (hFix : GGTBFixInput) :
     intro hbot
     have h1 := hKa'
     rw [hbot, Subgroup.mem_bot] at h1
-    exact ggIsReflection_ne_one (hrefl none) h1
+    exact cI_refl_ne_one (hrefl none) h1
   set ψ : MulAut ↥Bs := (ggO2bW.map fun k => φ (σ k)).prod with hψ
   have hψlin : ggLin (p := 3) ι ψ = (ggO2bW.map fun k => ggLin (p := 3) ι (φ (σ k))).prod := by
     rw [hψ, map_list_prod, List.map_map]

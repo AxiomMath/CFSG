@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.TwE6MaxEleven.MinNormal
 public import CFSG.LocalAnalysis.StandardType.TwE6MaxEleven.ThreeNormal
 public import CFSG.LocalAnalysis.StandardType.TwE6MaxEleven.Cases
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,42 +27,6 @@ theorem inCatalog_of_kProper {N : Subgroup X} (hK : KProper InCatalog X) (hN : N
     simpa using congrArg e h
   obtain ⟨i, ⟨f⟩⟩ := hK N ⊥ hN bot_le hs hnab
   exact ⟨i, ⟨e.symm.trans f⟩⟩
-
-omit [Finite X] in
-theorem le_normalizer_inf_centralizer {M N : Subgroup X} (hMN : M ≤ normalizer (N : Set X)) :
-    M ≤ normalizer ((M ⊓ centralizer (N : Set X) : Subgroup X) : Set X) := by
-  intro m hm
-  rw [mem_normalizer_iff]
-  intro c
-  have hm' := hMN hm
-  rw [mem_normalizer_iff] at hm'
-  constructor
-  · intro hc
-    obtain ⟨hcM, hcN⟩ := mem_inf.mp hc
-    refine mem_inf.mpr ⟨M.mul_mem (M.mul_mem hm hcM) (M.inv_mem hm), ?_⟩
-    rw [mem_centralizer_iff] at hcN ⊢
-    intro n hn
-    have h1 : m⁻¹ * n * m⁻¹⁻¹ ∈ N := (hMN (M.inv_mem hm) |> mem_normalizer_iff.mp) n |>.mp hn
-    have h2 := hcN _ h1
-    simp only [inv_inv] at h1 h2
-    calc n * (m * c * m⁻¹) = m * ((m⁻¹ * n * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * n * m)) * m⁻¹ := by rw [h2]
-      _ = m * c * m⁻¹ * n := by group
-  · intro hc
-    obtain ⟨hcM, hcN⟩ := mem_inf.mp hc
-    have hcM' : c ∈ M := by
-      have := M.mul_mem (M.mul_mem (M.inv_mem hm) hcM) hm
-      simpa [mul_assoc] using this
-    refine mem_inf.mpr ⟨hcM', ?_⟩
-    rw [mem_centralizer_iff] at hcN ⊢
-    intro n hn
-    have h1 : m * n * m⁻¹ ∈ N := (hm' n).mp hn
-    have h2 := hcN _ h1
-    have : m * (n * c) * m⁻¹ = m * (c * n) * m⁻¹ := by
-      calc m * (n * c) * m⁻¹ = (m * n * m⁻¹) * (m * c * m⁻¹) := by group
-        _ = (m * c * m⁻¹) * (m * n * m⁻¹) := by rw [h2]
-        _ = m * (c * n) * m⁻¹ := by group
-    simpa using this
 
 theorem maxElevenProp_of_facts (hSp : SporadicFacts) (hE : ElevenSimpleCases) (hX : LocalFacts X)
     (hK : KProper InCatalog X) {M : Subgroup X} (hM : IsCoatom M) (_h11 : 11 ∣ Nat.card M) :
@@ -137,7 +102,7 @@ theorem maxElevenProp_of_facts (hSp : SporadicFacts) (hE : ElevenSimpleCases) (h
       rw [h, mem_bot] at hgC
       exact hg1 hgC
     obtain ⟨N', hN'C, hN'1, hN'M, hMN', hmin'⟩ :=
-      exists_minNormal_le hC1 inf_le_left (le_normalizer_inf_centralizer hMN)
+      exists_minNormal_le hC1 inf_le_left (normalizer_inf_centralizer hMN)
     obtain ⟨-, -, htN'⟩ := hS N' hN'1 hN'M hMN' hmin'
     have htc : t ∈ centralizer (N : Set X) := (mem_inf.mp (hN'C htN')).2
     have := hNs

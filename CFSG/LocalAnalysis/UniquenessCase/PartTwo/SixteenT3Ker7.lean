@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase4Ker
 public import CFSG.ClassicalGroups.PCoreSection
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -47,22 +48,6 @@ theorem s16t_pGroup_fix_family {p : ℕ} [Fact p.Prime] {X Q : Subgroup (MulAut 
     exact congrArg Subtype.val (hss.elim ⟨_, hmem1⟩ ⟨_, hmem2⟩)
   exact (hsmul q (Y i)).symm.trans (hsingle ⟨q, hq⟩)
 
-private theorem s16t_ker7_card_rank {X : Type} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
-    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem s16t_ker7_rank_comm_pow {p n : ℕ} {P : Type} [Group P]
-    (h : IsElemAbelianOfRank p n P) :
-    (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
-  · rw [map_mul, map_mul, mul_comm]
-  · rw [map_pow, map_one]
-    ext i
-    simp
-
 theorem s16t_ker7_exists_Q {X A : Subgroup (MulAut T)} {r : ℕ} (hT : ∀ t : T, t ^ 2 = 1)
     (hr : 1 < r) (hA : IsElemAbelianOfRank 7 r ↥A) (hAP : A ≤ pCoreOf 7 X) {ι : Type}
     [Fintype ι] {Y : ι → Subgroup T} (hind : iSupIndep Y) (hinj : Function.Injective Y)
@@ -75,12 +60,12 @@ theorem s16t_ker7_exists_Q {X A : Subgroup (MulAut T)} {r : ℕ} (hT : ∀ t : T
   classical
   have hAX : A ≤ X := hAP.trans (Subgroup.map_subtype_le _)
   by_cases hr3 : 3 ≤ r
-  · have hcp := s16t_ker7_rank_comm_pow hA
+  · have hcp := s16t_a_rank_comm_pow hA
     have hAel : IsElemAbelian 7 A := by
       refine ⟨isMulCommutative_iff.2 hcp.1, fun x hx => ?_⟩
       simpa using congrArg Subtype.val (hcp.2 ⟨x, hx⟩)
     have hge : 3 ≤ CFSG.Open.pRank 7 X :=
-      hr3.trans (CFSG.SectionRank.le_pRank (by norm_num) hAX hAel (s16t_ker7_card_rank hA))
+      hr3.trans (CFSG.SectionRank.le_pRank (by norm_num) hAX hAel (s16t_a_card_elemAbelianOfRank hA))
     obtain ⟨-, -, -, -, -, hQ⟩ := s16n9b_case4_kernel hT (Or.inr rfl) hr hA hAP hge hind hinj
       hsup hcard hrk hperm hsurj
     exact hQ rfl
@@ -90,10 +75,10 @@ theorem s16t_ker7_exists_Q {X A : Subgroup (MulAut T)} {r : ℕ} (hT : ∀ t : T
       CFSG.ClassicalGroups.PCoreSection.isPGroup_pCoreOf 7 X
     have hQne : pCoreOf 7 X ≠ ⊥ := by
       intro hbot
-      have hAcard : Nat.card ↥A = 7 ^ r := s16t_ker7_card_rank hA
+      have hAcard : Nat.card ↥A = 7 ^ r := s16t_a_card_elemAbelianOfRank hA
       have hA1 : A = ⊥ := le_bot_iff.1 (hbot ▸ hAP)
       rw [hA1, Subgroup.card_bot] at hAcard
-      have : 1 < 7 ^ r := one_lt_pow' (by norm_num) (by omega)
+      have : 1 < 7 ^ r := one_lt_pow (by norm_num) (by omega)
       omega
     have hQnorm : ∀ φ ∈ X, (pCoreOf 7 X).map (MulAut.conj φ).toMonoidHom = pCoreOf 7 X := by
       intro φ hφ

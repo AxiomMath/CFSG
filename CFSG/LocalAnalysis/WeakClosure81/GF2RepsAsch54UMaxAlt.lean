@@ -26,7 +26,7 @@ theorem asch80ThmA54Case_alt (hS : CFSG.AGLEmbedding.KFactCatalogSchreier) :
       exact (sectionalTwoRankLE_two_alternatingGroup (by omega)).of_mulEquiv eX.symm
     · rintro X _ _ _ _ ⟨m, hm5, hm6, ⟨eX⟩⟩ -
       obtain rfl | rfl : m = 5 ∨ m = 6 := by omega
-      · exact Or.inl (Or.inl (CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five
+      · exact Or.inl (Or.inl (OddStandard.Seitz77.lieModel_of_alt
           eX))
       · exact Or.inr (Or.inl (Or.inl ⟨eX⟩))
   have hL0facts : ∀ (X : Type) [Group X], IsCalL0 X →

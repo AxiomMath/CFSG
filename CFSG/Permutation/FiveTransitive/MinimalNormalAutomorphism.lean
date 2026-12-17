@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.NormalSubgroupStructure
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -25,33 +26,12 @@ private theorem isPerfect_of_minimal_normal
     exact (hne (habelian N inferInstance hcomm)).elim
   · exact htop
 
-private theorem ker_conjNormal_eq_centralizer
-    (G : Type*) [Group G] (N : Subgroup G) [N.Normal] :
-    (MulAut.conjNormal (H := N)).ker = Subgroup.centralizer (N : Set G) := by
-  ext g
-  constructor
-  · intro hg
-    change MulAut.conjNormal (H := N) g = 1 at hg
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro n hn
-    have hconj := congrArg (fun e : MulAut N => ((e ⟨n, hn⟩ : N) : G)) hg
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at hconj
-    exact (mul_inv_eq_iff_eq_mul.mp hconj).symm
-  · intro hg
-    change MulAut.conjNormal (H := N) g = 1
-    apply MulEquiv.ext
-    intro n
-    apply Subtype.ext
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    apply mul_inv_eq_iff_eq_mul.mpr
-    exact (Subgroup.mem_centralizer_iff.mp hg (n : G) n.property).symm
-
 private theorem injective_conjNormal_of_centralizer_eq_bot
     (G : Type*) [Group G] (N : Subgroup G) [N.Normal]
     (hcentralizer : Subgroup.centralizer (N : Set G) = ⊥) :
     Function.Injective (MulAut.conjNormal (H := N)) := by
   apply (MonoidHom.ker_eq_bot_iff _).mp
-  exact (ker_conjNormal_eq_centralizer G N).trans hcentralizer
+  exact (conjugation_kernel_eq_centralizer G N).trans hcentralizer
 
 theorem isPerfect_of_five_transitive_minimal_normal
     (G X : Type*) [Group G] [Fintype X]

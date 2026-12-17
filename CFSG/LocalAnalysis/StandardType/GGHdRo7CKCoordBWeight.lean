@@ -30,6 +30,8 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.MeasureTheory.Constructions.SimpleGraph
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -350,13 +352,13 @@ theorem hdRo7CKCoordAux_weight_two {n : ℕ} (hn : 5 ≤ n)
       + a k2 * (β (Pi.single k2 1)) l := by
     have hua : u = β a := by rw [ha]; exact (β.apply_symm_apply u).symm
     rw [hua]
-    conv_lhs => rw [hsum, hdRo7CKCoordAux_single_eq_smul k1 (a k1), hdRo7CKCoordAux_single_eq_smul k2 (a k2), map_add, map_smul,
+    conv_lhs => rw [hsum, single_eq_smul k1 (a k1), single_eq_smul k2 (a k2), map_add, map_smul,
       map_smul]
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   have hu_single (k : Fin n) : β (Pi.single k 1)
       = ((β (Pi.single k 1)) (π k)) • (Pi.single (π k) (1 : ZMod 3)) := by
     have h := hβk k
-    rw [hdRo7CKCoordAux_single_eq_smul (π k) ((β (Pi.single k 1)) (π k))] at h
+    rw [single_eq_smul (π k) ((β (Pi.single k 1)) (π k))] at h
     exact h
   have hsuppu : hdRo7CKCoordAux_supp u = {π k1, π k2} := by
     ext l

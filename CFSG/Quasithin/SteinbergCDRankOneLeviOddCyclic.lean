@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.GraphFixedIntrinsicPairs
 public import CFSG.LieType.Chevalley.GraphFixedParabolicLevi
 public import CFSG.LieType.Chevalley.RootWeightFiltrationData
 public import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -57,30 +58,6 @@ theorem exists_injective_of_le_sup {G : Type*} [Group G] {Q R P : Subgroup G}
     exact Subtype.ext hpQ
   exact ⟨e.symm.toMonoidHom.comp ι, e.symm.injective.comp hιinj⟩
 
-theorem commutatorElement_mem_of_mem_sup {G : Type*} [Group G] {N T : Subgroup G}
-    (hTN : T ≤ normalizer (N : Set G)) (hT : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x) {x y : G}
-    (hx : x ∈ N ⊔ T) (hy : y ∈ N ⊔ T) : ⁅x, y⁆ ∈ N := by
-  have hx' : x ∈ ((N ⊔ T : Subgroup G) : Set G) := hx
-  have hy' : y ∈ ((N ⊔ T : Subgroup G) : Set G) := hy
-  rw [coe_mul_of_right_le_normalizer_left N T hTN] at hx' hy'
-  obtain ⟨n₁, hn₁, t₁, ht₁, rfl⟩ := hx'
-  obtain ⟨n₂, hn₂, t₂, ht₂, rfl⟩ := hy'
-  have hc : t₂ * t₁⁻¹ = t₁⁻¹ * t₂ := by
-    have h := hT t₁ ht₁ t₂ ht₂
-    calc t₂ * t₁⁻¹ = t₁⁻¹ * (t₁ * t₂) * t₁⁻¹ := by group
-      _ = t₁⁻¹ * (t₂ * t₁) * t₁⁻¹ := by rw [h]
-      _ = t₁⁻¹ * t₂ := by group
-  have e : ⁅n₁ * t₁, n₂ * t₂⁆ =
-      n₁ * (t₁ * n₂ * t₁⁻¹) * (t₂ * n₁⁻¹ * t₂⁻¹) * n₂⁻¹ := by
-    rw [commutatorElement_def]
-    calc n₁ * t₁ * (n₂ * t₂) * (n₁ * t₁)⁻¹ * (n₂ * t₂)⁻¹ =
-          n₁ * t₁ * n₂ * (t₂ * t₁⁻¹) * n₁⁻¹ * t₂⁻¹ * n₂⁻¹ := by group
-      _ = n₁ * t₁ * n₂ * (t₁⁻¹ * t₂) * n₁⁻¹ * t₂⁻¹ * n₂⁻¹ := by rw [hc]
-      _ = n₁ * (t₁ * n₂ * t₁⁻¹) * (t₂ * n₁⁻¹ * t₂⁻¹) * n₂⁻¹ := by group
-  rw [e]
-  exact mul_mem (mul_mem (mul_mem hn₁ ((mem_normalizer_iff.1 (hTN ht₁) n₂).1 hn₂))
-    ((mem_normalizer_iff.1 (hTN ht₂) _).1 (inv_mem hn₁))) (inv_mem hn₂)
-
 theorem isCyclic_of_le_perfect_of_le_sup {G : Type*} [Group G] {X Q R T : Subgroup G}
     (hX : X ≤ Q ⊔ R ⊔ T) (hRX : R ≤ X) (hTX : T ≤ X) (hXQ : X ≤ normalizer (Q : Set G))
     (hTR : T ≤ normalizer (R : Set G)) (hT : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x)
@@ -94,7 +71,7 @@ theorem isCyclic_of_le_perfect_of_le_sup {G : Type*} [Group G] {X Q R T : Subgro
   have hAN : A ≤ Q ⊔ R := by
     rw [← isPerfect_iff.1 hA, commutator_le]
     intro a ha b hb
-    exact commutatorElement_mem_of_mem_sup hTN hT (hX (hAX ha)) (hX (hAX hb))
+    exact commutator_mem_of_abelian hTN hT (hX (hAX ha)) (hX (hAX hb))
   have hPQ : P ⊓ Q = ⊥ := (IsPGroup.disjoint_of_ne r 2 hr2 P Q hP hQ).eq_bot
   obtain ⟨κ, hκ⟩ := exists_injective_of_le_sup (fun x hx => hXQ (hRX hx)) hQR (hPA.trans hAN)
     hPQ
@@ -259,10 +236,10 @@ theorem fixed_isCyclic_of_levi
     · have hb' : b ∈ (graphFixedRootBorel t K σ.toRingHom : Set (ModGL t.tag K)) := hb
       rw [hB] at hb'
       obtain ⟨q, hq, _, ⟨h, hh, v, hv, rfl⟩, rfl⟩ := hb'
-      exact mul_mem (mem_sup_left (mem_sup_left hq))
-        (mul_mem (mem_sup_right hh) (mem_sup_left (mem_sup_right (hV hv))))
+      exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hq))
+        (mul_mem (Subgroup.mem_sup_right hh) (Subgroup.mem_sup_left (Subgroup.mem_sup_right (hV hv))))
     · rintro _ ⟨b, hb, rfl⟩
-      exact mem_sup_left (mem_sup_right (hn b hb))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (hn b hb))
   · refine eq_bot_iff.2 fun g hg => ?_
     rw [← hQM]
     exact ⟨hg.1, hRM hg.2⟩
@@ -317,14 +294,14 @@ theorem fixed_singleton_isCyclic
     refine (closure_le _).2 ?_
     rintro _ ⟨c, rfl⟩
     rw [SetLike.mem_coe, pinnedX_single]
-    exact mem_sup_right (subset_closure ⟨i, hA_a i hi, c, Or.inl rfl⟩)
+    exact Subgroup.mem_sup_right (subset_closure ⟨i, hA_a i hi, c, Or.inl rfl⟩)
   have hE'M : rootSpan t.tag K E' ≤ parabolicLevi t.tag K (t.orbitUnion {a}) := by
     refine iSup₂_le fun α hα => ?_
     obtain ⟨i, hi, rfl⟩ := hα
     refine (closure_le _).2 ?_
     rintro _ ⟨c, rfl⟩
     rw [SetLike.mem_coe, pinnedX_neg_single]
-    exact mem_sup_right (subset_closure ⟨i, hA_a i hi, c, Or.inr rfl⟩)
+    exact Subgroup.mem_sup_right (subset_closure ⟨i, hA_a i hi, c, Or.inr rfl⟩)
   refine fixed_isCyclic_of_levi (R := (orbitRankOneHom t K σ.toRingHom a).range) ?_ ?_ ?_ ?_ ?_
     hr2 (fun P' h hP' => isCyclic_of_le_range_of_ker_scalar _ (fun g hg => by
       obtain ⟨l, -, hl⟩ := eq_smul_one_of_mem_ker_orbitRankOneHom hg
@@ -332,11 +309,11 @@ theorem fixed_singleton_isCyclic
   · intro v hv
     obtain ⟨hvS, hvΓ⟩ := mem_inf.1 hv
     rw [hrange]
-    exact mem_sup_left ⟨rootSpan_mono (fun α hα => mem_simpleOrbitRoots_of_mem_parabolicPosRoots
+    exact Subgroup.mem_sup_left ⟨rootSpan_mono (fun α hα => mem_simpleOrbitRoots_of_mem_parabolicPosRoots
       hα) hvS, hvΓ⟩
   · rintro b rfl
     rw [hrange, canonicalRep_orbitReflection_eq_orbitN t σ.toRingHom b, orbitN, coe_mul, coe_mul]
-    exact mul_mem (mul_mem (mem_sup_left (hX _)) (mem_sup_right (hY _))) (mem_sup_left (hX _))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (hX _)) (Subgroup.mem_sup_right (hY _))) (Subgroup.mem_sup_left (hX _))
   · rw [hrange]
     refine sup_le (fun g hg => ?_) (fun g hg => ?_)
     · obtain ⟨c, rfl⟩ := (mem_rootSpan_simpleOrbitRoots_iff σ.toRingHom a).1 hg

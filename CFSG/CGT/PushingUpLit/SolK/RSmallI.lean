@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolK.RSmallPerm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -9,12 +11,6 @@ namespace CFSG.CGT.PushingUpLit.SolK
 open CFSG CFSG.Assembly CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit.BHS CFSG.Quasithin
   CFSG.Quasithin.G6 Equiv Equiv.Perm
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
-
-theorem inv_conj_pow {G : Type*} [Group G] (g t : G) (k : ℕ) :
-    (g⁻¹ * t * g) ^ k = g⁻¹ * t ^ k * g := by
-  induction k with
-  | zero => group
-  | succ k ih => rw [pow_succ, ih, pow_succ]; group
 
 variable {G : Type} [Group G] [Finite G] {M X : Subgroup G} {n : ℕ} (S : SolCfg G M X n)
 
@@ -25,7 +21,7 @@ include S
 theorem mem_M_of_comm_R {r c : G} (hr : r ∈ rOf M X) (hr1 : r ≠ 1) (hc : c * r * c⁻¹ = r) :
     c ∈ M := by
   have hZ2 : IsPGroup 2 (Subgroup.zpowers r) := by
-    obtain ⟨j, hj⟩ := isPGroup_pCoreOf' M ⟨r, hr.1⟩
+    obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M ⟨r, hr.1⟩
     have hj' : r ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
     have hord : orderOf r ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj'
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hord
@@ -70,10 +66,10 @@ omit [Finite G] S in
 theorem conjR_two (g : G) {t : G} (ht : t ∈ conjSubgroup g (rOf M X)) :
     ∃ j : ℕ, t ^ (2 ^ j) = 1 := by
   have h0 : g⁻¹ * t * g ∈ rOf M X := mem_conjSubgroup.1 ht
-  obtain ⟨j, hj⟩ := isPGroup_pCoreOf' M ⟨g⁻¹ * t * g, h0.1⟩
+  obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M ⟨g⁻¹ * t * g, h0.1⟩
   refine ⟨j, ?_⟩
   have h1 : (g⁻¹ * t * g) ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
-  rw [inv_conj_pow] at h1
+  rw [Wreathed.BrauerWong.inv_conj_pow] at h1
   have : t ^ (2 ^ j) = g * (g⁻¹ * t ^ (2 ^ j) * g) * g⁻¹ := by group
   rw [this, h1]
   group

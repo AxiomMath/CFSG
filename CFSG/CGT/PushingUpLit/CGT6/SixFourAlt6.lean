@@ -43,6 +43,12 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -87,48 +93,15 @@ theorem cycleType_alt6u0 : alt6u0.cycleType = {2, 2} := by
   have hd : Perm.Disjoint (swap (0 : Fin 6) 1) (swap 2 3) := by
     intro x; fin_cases x <;> decide
   have h1 : (swap (0 : Fin 6) 1).cycleType = {2} := by
-    rw [(Perm.isCycle_swap (by decide)).cycleType, Perm.card_support_swap (by decide)]
+    rw [(Perm.isCycle_swap (by decide)).cycleType, Perm.card_supportFinset_swap (by decide)]
   have h2 : (swap (2 : Fin 6) 3).cycleType = {2} := by
-    rw [(Perm.isCycle_swap (by decide)).cycleType, Perm.card_support_swap (by decide)]
+    rw [(Perm.isCycle_swap (by decide)).cycleType, Perm.card_supportFinset_swap (by decide)]
   rw [alt6u0, Perm.Disjoint.cycleType_mul hd, h1, h2]
   rfl
 
-theorem cycleType_of_orderOf_three_perm6 {σ : Perm (Fin 6)} (h : orderOf σ = 3) :
-    σ.cycleType = {3} ∨ σ.cycleType = {3, 3} := by
-  have hall : ∀ m ∈ σ.cycleType, m = 3 := by
-    intro m hm
-    have h1 : m ∣ 3 := h ▸ Perm.dvd_of_mem_cycleType hm
-    have h2 : 2 ≤ m := Perm.two_le_of_mem_cycleType hm
-    have := Nat.le_of_dvd (by norm_num) h1
-    interval_cases m
-    · omega
-    · rfl
-  have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 3 :=
-    Multiset.eq_replicate.mpr ⟨rfl, hall⟩
-  have hsum : σ.cycleType.sum ≤ 6 := by
-    rw [Perm.sum_cycleType]
-    calc σ.support.card ≤ Fintype.card (Fin 6) := Finset.card_le_univ _
-      _ = 6 := by simp
-  have hk : Multiset.card σ.cycleType ≤ 2 := by
-    have : σ.cycleType.sum = 3 * Multiset.card σ.cycleType := by
-      conv_lhs => rw [hrep]
-      simp [Multiset.sum_replicate, mul_comm]
-    omega
-  have hk0 : Multiset.card σ.cycleType ≠ 0 := by
-    intro h0
-    have : σ.cycleType = 0 := Multiset.card_eq_zero.mp h0
-    have h1 : σ = 1 := Perm.cycleType_eq_zero.mp this
-    rw [h1, orderOf_one] at h
-    omega
-  rw [hrep]
-  interval_cases hc : Multiset.card σ.cycleType
-  · omega
-  · left; rfl
-  · right; rfl
-
 theorem perm6_order3 {σ : Perm (Fin 6)} (h : orderOf σ = 3) :
     ∃ π : Perm (Fin 6), π * alt6c1 * π⁻¹ = σ ∨ π * (alt6c1 * alt6c2) * π⁻¹ = σ := by
-  rcases cycleType_of_orderOf_three_perm6 h with h1 | h1
+  rcases cycleType_of_orderOf_three h with h1 | h1
   · have : IsConj alt6c1 σ := Perm.isConj_iff_cycleType_eq.mpr (by rw [cycleType_alt6c1, h1])
     obtain ⟨π, hπ⟩ := isConj_iff.mp this
     exact ⟨π, Or.inl hπ⟩
@@ -150,7 +123,7 @@ theorem cycleType_of_involution_perm6 {σ : Perm (Fin 6)} (h : σ * σ = 1) (h1 
     Multiset.eq_replicate.mpr ⟨rfl, hall⟩
   have hsum : σ.cycleType.sum ≤ 6 := by
     rw [Perm.sum_cycleType]
-    calc σ.support.card ≤ Fintype.card (Fin 6) := Finset.card_le_univ _
+    calc σ.supportFinset.card ≤ Fintype.card (Fin 6) := Finset.card_le_univ _
       _ = 6 := by simp
   have hsum' : σ.cycleType.sum = 2 * Multiset.card σ.cycleType := by
     conv_lhs => rw [hrep]
@@ -231,21 +204,6 @@ theorem exists_ne_two_of_card_eq_four {J : Subgroup G} [Finite J] (hJ : Nat.card
   have h2 : ({1, u} : Finset G).card ≤ 2 := Finset.card_le_two
   omega
 
-theorem not_mem_zpowers_of_pow_three {a b : G} (ha : a ^ 3 = 1) (h1 : b ≠ 1) (h2 : b ≠ a)
-    (h3 : b ≠ a ^ 2) : b ∉ Subgroup.zpowers a := by
-  intro hb
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have hk : a ^ k = a ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul]
-    have : a ^ (3 : ℤ) = 1 := by exact_mod_cast ha
-    rw [this, one_zpow, mul_one]
-  have hm : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hm with h | h | h
-  · rw [hk, h] at h1; simp at h1
-  · rw [hk, h] at h2; simp at h2
-  · rw [hk, h] at h3; simp at h3
-
 theorem nine_dvd_card_sup_zpowers [Finite G] {x y : G} (hxy : x * y = y * x) (hx3 : x ^ 3 = 1)
     (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) (hnot : x ∉ Subgroup.zpowers y) :
     9 ∣ Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y) := by
@@ -315,10 +273,6 @@ theorem alt6_klein_witness {v : Perm (Fin 6)}
   · exact ⟨alt6b2, by decide +kernel⟩
   · exact ⟨alt6b2, by decide +kernel⟩
 
-theorem sign_conj_perm6 (π f : Perm (Fin 6)) : Perm.sign (π * f * π⁻¹) = Perm.sign f := by
-  rw [map_mul, map_mul, map_inv, mul_comm (Perm.sign π) (Perm.sign f), mul_assoc, mul_inv_cancel,
-    mul_one]
-
 theorem alt6_klein {J : Subgroup (Perm (Fin 6))} (hJalt : ∀ x ∈ J, Perm.sign x = 1)
     (hJcard : Nat.card J = 4) (hJexp : ∀ x ∈ J, x * x = 1) :
     ∃ b : Perm (Fin 6), Perm.sign b = 1 ∧ b * b = 1 ∧ b ∉ J ∧ (∀ x ∈ J, b * x * b⁻¹ ∈ J) ∧
@@ -340,7 +294,7 @@ theorem alt6_klein {J : Subgroup (Perm (Fin 6))} (hJalt : ∀ x ∈ J, Perm.sign
   set v' : Perm (Fin 6) := π⁻¹ * v * π with hv'
   have hvπ : v = π * v' * π⁻¹ := by rw [hv']; group
   have hv'sign : Perm.sign v' = 1 := by
-    have := sign_conj_perm6 π⁻¹ v
+    have := RankThree.PartTwo.Sec14.Desc143X.A6.sign_conj π⁻¹ v
     rw [inv_inv] at this
     rw [hv', this, hsv]
   have hv'sq : v' * v' = 1 := by
@@ -402,7 +356,7 @@ theorem alt6_klein {J : Subgroup (Perm (Fin 6))} (hJalt : ∀ x ∈ J, Perm.sign
     · rw [← hvπ]; exact hv
     · rw [← huv']; exact huv
   refine ⟨b, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hb, sign_conj_perm6, hb's]
+  · rw [hb, RankThree.PartTwo.Sec14.Desc143X.A6.sign_conj, hb's]
   · calc b * b = π * (b' * b') * π⁻¹ := by rw [hb]; group
       _ = 1 := by rw [hb'sq]; group
   · intro hbJ'
@@ -491,20 +445,11 @@ theorem alt6_involution_conj_abs (e : L ≃* alternatingGroup (Fin 6)) {u v : L}
   rw [map_mul, map_mul, map_inv, hg, ← hπ₁, ← hπ₂]
   group
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem isSimpleGroup_of_alt6 (e : L ≃* alternatingGroup (Fin 6)) : IsSimpleGroup L := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-    alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 6))
-  exact e.isSimpleGroup
-
 theorem sup_zpowers_eq_top_of_card_sixty (e : L ≃* alternatingGroup (Fin 6)) {H : Subgroup L}
     (hH : Nat.card H = 60) {g : L} (hg : g ∉ H) : H ⊔ Subgroup.zpowers g = ⊤ := by
   have hfin : Finite L := Finite.of_equiv _ e.symm.toEquiv
   have hsimple : IsSimpleGroup L := isSimpleGroup_of_alt6 e
-  have hL : Nat.card L = 360 := by rw [Nat.card_congr e.toEquiv, card_alt6]
+  have hL : Nat.card L = 360 := by rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   set M := H ⊔ Subgroup.zpowers g with hM
   by_contra hne
   have hHM : H ≤ M := le_sup_left
@@ -552,7 +497,7 @@ theorem alt6_e9_data (e : L ≃* alternatingGroup (Fin 6)) {y : L} (hy : orderOf
   have hyo : orderOf (altSixEmb e y) = 3 := by rw [orderOf_injective (altSixEmb e) hinj y, hy]
   obtain ⟨π, hπ⟩ := perm6_order3 hyo
   have hmem : ∀ f : Perm (Fin 6), Perm.sign f = 1 → ∃ z : L, altSixEmb e z = π * f * π⁻¹ :=
-    fun f hf => exists_altSixEmb_eq e (by rw [sign_conj_perm6, hf])
+    fun f hf => exists_altSixEmb_eq e (by rw [RankThree.PartTwo.Sec14.Desc143X.A6.sign_conj, hf])
   obtain ⟨b₁, hb₁⟩ := hmem alt6c1 sign_alt6c1
   obtain ⟨b₂, hb₂⟩ := hmem alt6c2 sign_alt6c2
   obtain ⟨t, ht⟩ := hmem alt6t0 sign_alt6t0

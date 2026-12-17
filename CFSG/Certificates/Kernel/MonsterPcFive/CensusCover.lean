@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterPcFive.E3Sound
 public import Certificates.Data.Kernel.MonsterPcFive.Census
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,7 +10,6 @@ namespace CFSG.KC.MonPcFive
 
 open Subgroup
 open CFSG.Monster.B.Pinned (CommData coord)
-open CFSG.KC.BM.PcFive (pow_mod_five)
 
 variable {G : Type*} [Group G]
 
@@ -93,10 +93,6 @@ theorem aR_red (k : ℕ) : (aR k).red := by
 
 theorem genV_red (i : ℕ) : (genV i).red := dec_red _
 
-theorem psi_zr (u2 u1 : G) (b : Fin 6 → G) (x : G) (r : RV) :
-    psi u2 u1 b x ⟨0, 0, r⟩ = nfR b x r := by
-  simp [psi]
-
 theorem red0 {r : RV} (hr : r.red) : (⟨0, 0, r⟩ : V9).red := ⟨by norm_num, by norm_num, hr⟩
 
 theorem iotaV_red (n : ℕ) : (iotaV n).red := red0 (mulR_red _ _ _)
@@ -125,7 +121,7 @@ theorem hz_mk (p0 p1 p2 p3 : ZMod 5) : hz (aG b x) ![p0, p1, p2, p3] =
 
 theorem psi_iotaV (H : PcHyp u2 u1 b x) (n : ℕ) : psi u2 u1 b x (iotaV n) = hz (aG b x) (dg n) := by
   unfold iotaV
-  rw [psi_zr]
+  rw [psi_r]
   unfold iotaR
   rw [← nfR_mul H.rel, ← nfR_mul H.rel, ← nfR_mul H.rel, ← nfR_pow H.rel, ← nfR_pow H.rel,
     ← nfR_pow H.rel, nfR_xc, dg_apply, hz_mk]
@@ -190,7 +186,7 @@ theorem gen_conj_aOK (H : PcHyp u2 u1 b x) (C : TabChecks) {nrm : List ℕ} (h :
   have e := V9.beq_eq (allBelow_spec (allBelow_spec h.2 i hi) k.val k.2)
   have e2 := congrArg (psi u2 u1 b x) e
   rw [← H.psi_mul C (genV_red i) (red0 (aR_red _)), ← H.psi_mul C (iotaV_red _) (genV_red i),
-    psi_zr, psi_iotaV H] at e2
+    psi_r, psi_iotaV H] at e2
   rw [mul_inv_eq_iff_eq_mul]
   exact e2
 

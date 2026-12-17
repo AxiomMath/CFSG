@@ -10,9 +10,6 @@ open CFSG.Quasithin
 
 variable {W : Type*} [CommGroup W]
 
-theorem fixV_le_fixV {X Y : Subgroup (MulAut W)} (h : Y ≤ X) : fixV X ≤ fixV Y :=
-  fun _ hw y hy => hw y (h hy)
-
 namespace ProdSetting
 
 variable {W₁ W₂ : Subgroup W} {P₁ P₂ : Subgroup (MulAut W)} (h : ProdSetting W₁ W₂ P₁ P₂)
@@ -32,7 +29,7 @@ theorem card_mul_card_fixV_le_aux
       Nat.card ↥(fixV X ⊓ W₁) ≤ Nat.card ↥(fixV (X ⊓ P₁) ⊓ W₁) ∧
       Nat.card ↥(X ⊓ P₁) * Nat.card ↥(fixV (X ⊓ P₁) ⊓ W₁) ≤ Nat.card W₁ ∧
       Nat.card ↥(h.projTwo X) * Nat.card ↥(fixV (h.projTwo X) ⊓ W₂) ≤ Nat.card W₂ := by
-  refine ⟨?_, Subgroup.card_le_of_le (inf_le_inf_right _ (fixV_le_fixV inf_le_left)),
+  refine ⟨?_, Subgroup.card_le_of_le (inf_le_inf_right _ (B1.fixV_le_fixV inf_le_left)),
     hb₁ _ inf_le_right, hb₂ _ (h.projTwo_le X)⟩
   rw [h.card_eq_card_inf_mul_card_projTwo hX, h.card_fixV_inf_sup hX, h.fixV_inf_two hX]
   ring

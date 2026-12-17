@@ -20,6 +20,7 @@ public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 

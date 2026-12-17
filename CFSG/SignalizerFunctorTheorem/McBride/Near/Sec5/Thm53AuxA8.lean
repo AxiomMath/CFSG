@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.Thm41
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm52
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA1
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem dsub_sup_le_centralizer (hθ : NearFunctor p A θ) {b : G} (hb : b ∈ A
   sup_le ((dsub_le_centralizer hθ).trans (Subgroup.centralizer_le
     (Set.singleton_subset_iff.mpr hb)))
     (fun _ hg => Subgroup.mem_centralizer_singleton_iff.mpr
-      (commute_of_mem hθ.elemAbelian.1 hg hb))
+      (commute_of_mem_comm hθ.elemAbelian.1 hg hb))
 
 theorem kOf_apply_le
     (h : Counterexample p A θ) {W : Subgroup G} (hW : Setting p A θ W)
@@ -74,9 +75,9 @@ theorem kOf_apply_le
   have hHc : θ a ∈ cset p A θ (dsub A θ ⊓ P.2) := ⟨hHa, P, hPY, hPle.trans inf_le_left⟩
   have hV : thetaMG p A θ (dsub A θ ⊓ P.2) ∈ mhat p A θ := thetaMG_mem_mhat hI hY
   have hkW : kOf W ≤ thetaMG p A θ (dsub A θ ⊓ P.2) :=
-    (kOf_le_thetaM hθ hY hWc).trans (thetaM_le_thetaMG hWc)
+    (kOf_le_thetaM' hθ hY hWc).trans (thetaM_le_thetaMG hWc)
   have hkH : kOf (θ a) ≤ thetaMG p A θ (dsub A θ ⊓ P.2) :=
-    (kOf_le_thetaM hθ hY hHc).trans (thetaM_le_thetaMG hHc)
+    (kOf_le_thetaM' hθ hY hHc).trans (thetaM_le_thetaMG hHc)
   exact hkH.trans (hW.le_of_kOf_le _ hV hkW)
 
 theorem exists_apply_isSolvable

@@ -15,34 +15,34 @@ theorem cp_sym7_cent_gen {τ σ : Perm (Fin 7)} (hτ : τ.cycleType = {2})
     Subgroup.closure ((Subgroup.centralizer {τ} : Set (Perm (Fin 7))) ∪
       (Subgroup.centralizer {σ} : Set (Perm (Fin 7)))) = ⊤ := by
   classical
-  have hτcard : τ.support.card = 2 := by
+  have hτcard : τ.supportFinset.card = 2 := by
     rw [← Equiv.Perm.sum_cycleType τ, hτ]
     decide
-  have hσcard : σ.support.card = 4 := by
+  have hσcard : σ.supportFinset.card = 4 := by
     rw [← Equiv.Perm.sum_cycleType σ, hσ]
     decide
-  have hτσcard : (τ * σ).support.card = 6 := by
+  have hτσcard : (τ * σ).supportFinset.card = 6 := by
     rw [← Equiv.Perm.sum_cycleType (τ * σ), hτσ]
     decide
-  have hinter : #(τ.support ∩ σ.support) = 0 := by
-    have h := Finset.card_union_add_card_inter τ.support σ.support
+  have hinter : #(τ.supportFinset ∩ σ.supportFinset) = 0 := by
+    have h := Finset.card_union_add_card_inter τ.supportFinset σ.supportFinset
     rw [hτcard, hσcard] at h
-    have hle : 6 ≤ #(τ.support ∪ σ.support) := by
+    have hle : 6 ≤ #(τ.supportFinset ∪ σ.supportFinset) := by
       rw [← hτσcard]
       exact Finset.card_le_card
-        (by simpa using Equiv.Perm.support_mul_le τ σ)
+        (by simpa using Equiv.Perm.supportFinset_mul_subset τ σ)
     omega
-  have hdisj : Disjoint τ.support σ.support := by
+  have hdisj : Disjoint τ.supportFinset σ.supportFinset := by
     rw [Finset.disjoint_iff_inter_eq_empty]
     exact Finset.card_eq_zero.mp hinter
-  set A : Finset (Fin 7) := τ.supportᶜ with hA
-  set B : Finset (Fin 7) := σ.supportᶜ with hB
+  set A : Finset (Fin 7) := τ.supportFinsetᶜ with hA
+  set B : Finset (Fin 7) := σ.supportFinsetᶜ with hB
   have hmemA : ∀ x : Fin 7, x ∈ A ↔ τ x = x := by
     intro x
-    simp only [hA, Finset.mem_compl, Equiv.Perm.notMem_support]
+    simp only [hA, Finset.mem_compl, Equiv.Perm.notMem_supportFinset_iff]
   have hmemB : ∀ x : Fin 7, x ∈ B ↔ σ x = x := by
     intro x
-    simp only [hB, Finset.mem_compl, Equiv.Perm.notMem_support]
+    simp only [hB, Finset.mem_compl, Equiv.Perm.notMem_supportFinset_iff]
   have hAcard : A.card = 5 := by
     rw [hA, Finset.card_compl, hτcard, Fintype.card_fin]
   have hBcard : B.card = 3 := by
@@ -51,7 +51,7 @@ theorem cp_sym7_cent_gen {τ σ : Perm (Fin 7)} (hτ : τ.cycleType = {2})
     rw [Finset.eq_univ_iff_forall]
     intro x
     rw [Finset.mem_union]
-    by_cases hx : x ∈ τ.support
+    by_cases hx : x ∈ τ.supportFinset
     · right
       rw [hB, Finset.mem_compl]
       intro hxs

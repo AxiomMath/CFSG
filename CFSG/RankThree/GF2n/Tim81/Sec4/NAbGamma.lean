@@ -18,12 +18,12 @@ variable {G : Type} [Group G] [Finite G] {M V H : Subgroup G}
 omit [Finite G] in
 theorem conjSubgroup_xOf_eq_self_of_mem {y : G} (hy : y ∈ H) :
     conjSubgroup y (Tim79a.xOf V H) = Tim79a.xOf V H :=
-  conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H hy)
+  LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H hy)
 
 omit [Finite G] in
 theorem conjSubgroup_kOf_eq_self_of_mem {y : G} (hy : y ∈ H) :
     conjSubgroup y (kOf V H) = kOf V H :=
-  conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hy)
+  LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hy)
 
 omit [Finite G] in
 private theorem commutator_zpowers_le_range_commutatorElementHom
@@ -165,7 +165,7 @@ theorem commutator_le_inf_conj_of_commutator_inf_conj_kOf_eq_bot
     _ ≤ conjSubgroup y (V ⊓ W₀) := hconj
     _ = conjSubgroup y V ⊓ conjSubgroup y W₀ := by rw [conjSubgroup_inf]
     _ = conjSubgroup y V ⊓ W₀ := by
-        rw [conjSubgroup_eq_self_iff.mpr (hN hyH)]
+        rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hyH)]
     _ = conjSubgroup h₀ V ⊓ W₀ := by rw [← hVy]
 
 theorem commutator_inf_conj_Pc_conj_le
@@ -270,7 +270,7 @@ private theorem exists_alpha_not_mem_kOf
   have hαP : α ∈ Pc M V := by
     have hcM : c ∈ M := h.centralizer_le_M hc
     have hcx : conjSubgroup c (Pc M V) = Pc M V :=
-      conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hcM)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hcM)
     rw [hα]
     exact hcx ▸ conj_mem_conjSubgroup c hx.1
   have hαH : α ∈ H := hPH hαP
@@ -297,7 +297,7 @@ private theorem card_inf_kOf_le_card_inf_centralizer
     have hcM : c ∈ M := h.centralizer_le_M hc
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · have hcx : conjSubgroup c (Pc M V) = Pc M V :=
-        conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hcM)
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hcM)
       change MulAut.conj c k ∈ Pc M V
       rw [← hcx]
       exact conj_mem_conjSubgroup c hkP
@@ -316,7 +316,7 @@ private theorem card_inf_kOf_le_card_inf_centralizer
               group
   calc Nat.card ↥(Pc M V ⊓ kOf V H)
       = Nat.card ↥(conjSubgroup c (Pc M V ⊓ kOf V H)) :=
-        (card_conjSubgroup c (Pc M V ⊓ kOf V H)).symm
+        (Stroth80.natCard_conjSubgroup c (Pc M V ⊓ kOf V H)).symm
     _ ≤ Nat.card ↥(Pc M V ⊓ Subgroup.centralizer ({α} : Set G)) :=
         Nat.card_le_card_of_injective
           (fun y : ↥(conjSubgroup c (Pc M V ⊓ kOf V H)) =>

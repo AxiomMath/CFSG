@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Local
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,22 +15,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalGroups.Orthogonal
   CFSG.ClassicalInvolution.Balance.StrongBalance.Orth QuadraticMap
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
-
-theorem polarNondegOn_sup {A B : Submodule F V} (hA : PolarNondegOn Q A) (hB : PolarNondegOn Q B)
-    (horth : ∀ x ∈ A, ∀ y ∈ B, polar Q x y = 0) : PolarNondegOn Q (A ⊔ B) := by
-  intro x hx hxx
-  obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hx
-  have ha0 : a = 0 := by
-    refine hA a ha fun y hy => ?_
-    have h1 := hxx y (Submodule.mem_sup_left hy)
-    rw [polar_add_left, polar_comm Q b y, horth y hy b hb, add_zero] at h1
-    exact h1
-  have hb0 : b = 0 := by
-    refine hB b hb fun y hy => ?_
-    have h1 := hxx y (Submodule.mem_sup_right hy)
-    rw [polar_add_left, horth a ha y hy, zero_add] at h1
-    exact h1
-  rw [ha0, hb0, add_zero]
 
 theorem layerGenOn_of_finrank_le_two [FiniteDimensional F V] {S : Submodule F V}
     (hS : PolarNondegOn Q S) (h2 : Module.finrank F S ≤ 2) : LayerGenOn Q S := by
@@ -79,13 +66,13 @@ namespace SplitDatum
 variable {U₁ U₂ W : Submodule F V} {u₁ u₂ : V ≃ₗ[F] V}
 
 theorem nd_sup₂W (T : SplitDatum Q U₁ U₂ W u₁ u₂) : PolarNondegOn Q (U₂ ⊔ W) :=
-  polarNondegOn_sup T.nd₂ T.ndW T.o₂W
+  Balance.StrongBalance.Orth.polarNondegOn_sup T.nd₂ T.ndW T.o₂W
 
 theorem nd_sup₁W (T : SplitDatum Q U₁ U₂ W u₁ u₂) : PolarNondegOn Q (U₁ ⊔ W) :=
-  polarNondegOn_sup T.nd₁ T.ndW T.o₁W
+  Balance.StrongBalance.Orth.polarNondegOn_sup T.nd₁ T.ndW T.o₁W
 
 theorem nd_sup₁₂ (T : SplitDatum Q U₁ U₂ W u₁ u₂) : PolarNondegOn Q (U₁ ⊔ U₂) :=
-  polarNondegOn_sup T.nd₁ T.nd₂ T.o₁₂
+  Balance.StrongBalance.Orth.polarNondegOn_sup T.nd₁ T.nd₂ T.o₁₂
 
 theorem split₁ (T : SplitDatum Q U₁ U₂ W u₁ u₂) : SplitInv Q U₁ (U₂ ⊔ W) u₁ where
   ndS := T.nd₁
@@ -149,33 +136,6 @@ theorem TwinDatum.toKlein [FiniteDimensional F V] {U₁ U₂ W : Submodule F V}
   d₂W := T.dW.trans (Submodule.finrank_mono le_sup_right)
   gen := Or.inr (Or.inr T.dW)
 
-theorem mem_closure_pair_involutions {X : Type*} [Group X] {x y : X} (hx : x * x = 1)
-    (hy : y * y = 1) (hxy : x * y = y * x) {b : X} (hb : b ∈ Subgroup.closure ({x, y} : Set X)) :
-    b = 1 ∨ b = x ∨ b = y ∨ b = x * y := by
-  have h1 : x * (x * y) = y := by rw [← mul_assoc, hx, one_mul]
-  have h2 : y * (x * y) = x := by rw [← mul_assoc, ← hxy, mul_assoc, hy, mul_one]
-  have h3 : x * y * x = y := by rw [hxy, mul_assoc, hx, mul_one]
-  have h4 : x * y * y = x := by rw [mul_assoc, hy, mul_one]
-  have h5 : x * y * (x * y) = 1 := by rw [mul_assoc, h2, hx]
-  have h6 : y * x = x * y := hxy.symm
-  induction hb using Subgroup.closure_induction with
-  | mem b hb =>
-    rcases hb with rfl | hb
-    · exact Or.inr (Or.inl rfl)
-    · rw [Set.mem_singleton_iff] at hb
-      subst hb
-      exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul b₁ b₂ _ _ ih₁ ih₂ =>
-    rcases ih₁ with rfl | rfl | rfl | rfl <;> rcases ih₂ with rfl | rfl | rfl | rfl <;>
-      simp [hx, hy, h1, h2, h3, h4, h5, h6]
-  | inv b _ ih =>
-    rcases ih with rfl | rfl | rfl | rfl
-    · simp
-    · rw [inv_eq_of_mul_eq_one_right hx]; simp
-    · rw [inv_eq_of_mul_eq_one_right hy]; simp
-    · rw [inv_eq_of_mul_eq_one_right h5]; simp
-
 section Main
 
 variable [Finite F] [FiniteDimensional F V]
@@ -205,7 +165,7 @@ theorem alphaOf_klein_eq_bot (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     (hcent : ∀ x : X, (∀ y ∈ e.range, x * y = y * x) → x = 1) :
     alphaOf (Subgroup.closure ({e ⟨u₁, T.mem₁⟩, e ⟨u₂, T.mem₂⟩} : Set X)) = ⊥ := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set a₁ : ↥(elementaryGroup Q) := ⟨u₁, T.mem₁⟩ with ha₁
   set a₂ : ↥(elementaryGroup Q) := ⟨u₂, T.mem₂⟩ with ha₂
   have ha₁sq : a₁ * a₁ = 1 := Subtype.ext (LinearEquiv.ext fun x => T.split₁.aa x)
@@ -215,7 +175,7 @@ theorem alphaOf_klein_eq_bot (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
   have hy : e a₂ * e a₂ = 1 := by rw [← map_mul, ha₂sq, map_one]
   have hxy : e a₁ * e a₂ = e a₂ * e a₁ := by rw [← map_mul, ← map_mul, ha₁₂]
   set B : Subgroup X := Subgroup.closure ({e a₁, e a₂} : Set X) with hB
-  have hBmem := fun {b : X} (hb : b ∈ B) => mem_closure_pair_involutions hx hy hxy hb
+  have hBmem := fun {b : X} (hb : b ∈ B) => CFSG.closure_pair_subset hx hy hxy hb
   have hB2 : ∀ b ∈ B, b * b = 1 := by
     intro b hb
     rcases hBmem hb with rfl | rfl | rfl | rfl

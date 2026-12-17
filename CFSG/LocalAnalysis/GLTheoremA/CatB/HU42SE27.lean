@@ -35,15 +35,9 @@ open scoped commutatorElement
         ∃ T : Subgroup S, T ≤ K ∧ IsPGroup 2 ↥T ∧ (E ⊓ K) ≤ Subgroup.normalizer (T : Set S) ∧
           (⁅T, E ⊓ K⁆ : Subgroup S) ≠ ⊥ ∧ 8 < Nat.card T
 
-theorem orderOf_eq_three_of_mem {S : Type} [Group S] {E : Subgroup S} (hE : IsElemAbelian 3 E)
-    {s : S} (hs : s ∈ E) (hs1 : s ≠ 1) : orderOf s = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 : s ^ 3 = 1 := hE.2 s hs
-  exact orderOf_eq_prime h3 hs1
-
 theorem u42E27At_of_residuals (hC : U42E27CentAt) (hL : U42E27LocAt) : U42E27At := by
   intro S _ _ hS E U₀ hE hE27 hU₀ hnorm hcomm s hsE hs1 K hK hKperf hU4
-  have hsord : orderOf s = 3 := orderOf_eq_three_of_mem hE hsE hs1
+  have hsord : orderOf s = 3 := GLTheoremB.Prop95Iv.g7_orderOf_eq_three hE hsE hs1
   obtain ⟨hsK, hKnorm, hgen, hZ⟩ := hC S hS s hsord K hK hKperf hU4
   obtain ⟨T, hTK, hT2, hEN, hTE, hT8⟩ := hL S hS E U₀ K s hE hE27 hU₀ hnorm hcomm hsE hs1 hK hKperf hU4
   have hsN : s ∈ Subgroup.normalizer (T : Set S) := by

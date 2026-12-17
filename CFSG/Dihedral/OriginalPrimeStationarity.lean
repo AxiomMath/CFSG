@@ -6,6 +6,7 @@ public import CFSG.Dihedral.StationarySylowCore
 public import CFSG.Dihedral.GorensteinWalter.PSL2OddCentralizerNormalizer
 public import CFSG.Dihedral.GorensteinWalter
 public import CFSG.Dihedral.PrimeClassPartition
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -44,7 +45,7 @@ theorem prime_sylow_stationary_of_psl2_model (K : Type) [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K)) (e : G ≃* PSL2 K)
     (p : ℕ) (hp : p ∈ primeSupport d.R) (P : Subgroup G) (hP : IsSylowIn p P d.R) :
     IsSylowIn p P (oddCoreOf (Subgroup.normalizer (P : Set G))) := by
-  have hPne := isSylowIn_ne_bot p hp.1 P d.R hP hp.2
+  have hPne := isSylowIn_ne_bot_of_dvd p hp.1 P d.R hP hp.2
   have hmapne : P.map e.toMonoidHom ≠ ⊥ := by
     intro h
     exact hPne ((Subgroup.map_eq_bot_iff_of_injective P e.injective).mp h)
@@ -57,7 +58,7 @@ theorem prime_sylow_stationary_of_psl2_model (K : Type) [Field K] [Finite K]
     rw [e.orderOf_eq]
     exact hPodd.of_dvd_nat (P.orderOf_dvd_natCard hy)
   have hmapC : P.map e.toMonoidHom ≤ Subgroup.centralizer ({e d.t} : Set (PSL2 K)) := by
-    rw [← centralizer_singleton_map]
+    rw [← map_centralizer_singleton_eq]
     apply Subgroup.map_mono
     simpa only [d.centralizer, t] using hP.1.trans d.R_le
   have ht : BenderSuzuki.PFAppendixIII.IsInvolution (e d.t) := by
@@ -71,7 +72,7 @@ theorem prime_sylow_stationary_of_psl2_model (K : Type) [Field K] [Finite K]
       d.C.map e.toMonoidHom := by
     rw [Subgroup.map_normalizer_eq_of_bijective P e.bijective, hnormalizer]
     rw [show d.C = Subgroup.centralizer ({d.t} : Set G) by
-      simpa only [t] using d.centralizer, centralizer_singleton_map]
+      simpa only [t] using d.centralizer, map_centralizer_singleton_eq]
   have hN : Subgroup.normalizer (P : Set G) = d.C :=
     Subgroup.map_injective e.injective hNmap
   rw [hN, d.centralizer_oddCore_eq_R]

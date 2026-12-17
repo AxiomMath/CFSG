@@ -84,7 +84,7 @@ theorem lang_nW : Units.map (entrywiseHom D.Fr) D.g = D.g * nW D.L := D.lang
 theorem sig_Θ (x : ModGL Tag.F4 K) : sigHom D.Fr (Θ D x) = Θ D x := by
   have h1 : Units.map (entrywiseHom D.Fr) (baseChangeGL (algebraMap K D.L) x) =
       baseChangeGL (algebraMap K D.L) x := by
-    rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, fr_comp_algebraMap]
   rw [sigHom_apply, Θ_apply, map_mul, map_mul, map_inv, h1, lang_nW]
   group

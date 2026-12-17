@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S12K.Rigidity
 public import CFSG.GH74.Orders.LieType
 public import CFSG.Sporadic.Ru
 public import CFSG.Models.PGLOrders
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 

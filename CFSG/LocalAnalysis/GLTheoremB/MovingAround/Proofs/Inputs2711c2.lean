@@ -56,6 +56,19 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
 public import Certificates.Certificate41501
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.ClassicalInvolution.Q3.Q3TJInner
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,97 +99,11 @@ theorem typeQ_step (hp : p.Prime) {P : ∀ (T : Type) [Group T], Prop} (hD : Dow
     P (PSimple p L) := by
   obtain ⟨hsimple, hnonab⟩ := chev_pSimple_simple_nonabelian hp hK
   have hap' : IsPGroup p (Subgroup.zpowers a) :=
-    CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one hap
+    ggIsPGroup_zpowers hap
   have hα : chevAut p K ⟨a, ha⟩ ^ p = 1 := chevAut_pow_eq_one p K ha hap
   obtain ⟨e⟩ := nonempty_pSimple_equiv_chevTransfer hp ha hap' hL
   exact hinv _ _ e.symm
     (hD (PSimple p K) hsimple hnonab hP _ hα _ (glaPComponent_chevTransfer hp ha hap' hL))
-
-theorem exists_hyperplane' (hp : p.Prime) {B : Subgroup G} (hB : IsElemAbelian p B) (hB1 : B ≠ ⊥) :
-    ∃ B₁ : Subgroup G, B₁ ≤ B ∧ (B₁.subgroupOf B).index = p ∧ ∃ d ∈ B, d ∉ B₁ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB
-  have : Group.IsNilpotent B := hBp.isNilpotent
-  have : Nontrivial B := (Subgroup.nontrivial_iff_ne_bot B).2 hB1
-  have hnt : (⊥ : Subgroup ↥B) ≠ ⊤ := bot_ne_top
-  obtain ⟨H, hH, -⟩ := (IsCoatomic.eq_top_or_exists_le_coatom (⊥ : Subgroup ↥B)).resolve_left hnt
-  have hidx : H.index = p := hBp.isCoatom_iff_index_eq_prime.1 hH
-  have hHB : (H.map B.subtype).subgroupOf B = H :=
-    Subgroup.comap_map_eq_self_of_injective B.subtype_injective H
-  refine ⟨H.map B.subtype, Subgroup.map_subtype_le H, by rw [hHB]; exact hidx, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  apply hH.1
-  rw [Subgroup.eq_top_iff']
-  intro x
-  have : (x : G) ∈ H.map B.subtype := hcon x x.2
-  obtain ⟨y, hy, hyx⟩ := this
-  have : y = x := Subtype.ext hyx
-  exact this ▸ hy
-
-omit [Finite G] in
-theorem eq_sup_zpowers' (hp : p.Prime) {B₁ B : Subgroup G} (hB₁B : B₁ ≤ B)
-    (hidx : (B₁.subgroupOf B).index = p) {d : G} (hdB : d ∈ B) (hdB₁ : d ∉ B₁) :
-    B₁ ⊔ Subgroup.zpowers d = B := by
-  have hMD : B₁ ⊔ Subgroup.zpowers d ≤ B := sup_le hB₁B (Subgroup.zpowers_le.2 hdB)
-  have hAM : B₁ ≤ B₁ ⊔ Subgroup.zpowers d := le_sup_left
-  have hmul := Subgroup.relIndex_mul_relIndex B₁ (B₁ ⊔ Subgroup.zpowers d) B hAM hMD
-  have hAD' : B₁.relIndex B = p := hidx
-  rw [hAD'] at hmul
-  rcases (Nat.dvd_prime hp).1 (Dvd.intro _ hmul) with h1 | h1
-  · exfalso
-    have : B₁ ⊔ Subgroup.zpowers d ≤ B₁ := (Subgroup.relIndex_eq_one.1 h1)
-    exact hdB₁ (this (Subgroup.mem_sup_right (Subgroup.mem_zpowers d)))
-  · rw [h1] at hmul
-    have h2 : (B₁ ⊔ Subgroup.zpowers d).relIndex B = 1 :=
-      Nat.eq_of_mul_eq_mul_left hp.pos (hmul.trans (mul_one p).symm)
-    exact le_antisymm hMD (Subgroup.relIndex_eq_one.1 h2)
-
-omit [Finite G] in
-theorem le_centralizer_of_elem {A B : Subgroup G} (hA : IsElemAbelian p A) (hBA : B ≤ A) :
-    A ≤ Subgroup.centralizer (B : Set G) := fun _a ha =>
-  Subgroup.mem_centralizer_iff.2 fun _b hb => isElemAbelian_commute hA (hBA hb) ha
-
-omit [Finite G] in
-theorem mem_sup_mul' {A N : Subgroup G} (h : A ≤ Subgroup.normalizer (N : Set G))
-    {x : G} (hx : x ∈ A ⊔ N) : ∃ a ∈ A, ∃ n ∈ N, x = a * n := by
-  have hx' : x ∈ ((A ⊔ N : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A N h] at hx'
-  obtain ⟨a, ha, n, hn, rfl⟩ := Set.mem_mul.1 hx'
-  exact ⟨a, ha, n, hn, rfl⟩
-
-omit [Finite G] in
-theorem centralizer_facts' {K A B : Subgroup G} (hA : IsElemAbelian p A)
-    (hAK : A ≤ Subgroup.normalizer (K : Set G)) (hKA : K ⊔ A = ⊤) (hBA : B ≤ A) :
-    A ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) ∧
-    Subgroup.centralizer (B : Set G) ≤ (K ⊓ Subgroup.centralizer (B : Set G)) ⊔ A ∧
-    IsSubnormal (K ⊓ Subgroup.centralizer (B : Set G)) (Subgroup.centralizer (B : Set G)) := by
-  have hAC := le_centralizer_of_elem hA hBA
-  have h1 : A ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) :=
-    fun a ha => chev_inf_centralizer_le_normalizer hAK B ⟨ha, hAC ha⟩
-  have h2 : Subgroup.centralizer (B : Set G) ≤ (K ⊓ Subgroup.centralizer (B : Set G)) ⊔ A := by
-    intro y hy
-    have hy' : y ∈ A ⊔ K := by rw [sup_comm, hKA]; exact Subgroup.mem_top y
-    obtain ⟨a, ha, k, hk, rfl⟩ := mem_sup_mul' hAK hy'
-    have hkC : k ∈ Subgroup.centralizer (B : Set G) := by
-      have := Subgroup.mul_mem _ (Subgroup.inv_mem _ (hAC ha)) hy
-      simpa using this
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_left ⟨hk, hkC⟩)
-  have h3 : Subgroup.centralizer (B : Set G) ≤
-      Subgroup.normalizer ((K ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) :=
-    h2.trans (sup_le Subgroup.le_normalizer h1)
-  refine ⟨h1, h2, IsSubnormal.step inf_le_right ?_ (IsSubnormal.refl _)⟩
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).2 h3
-
-theorem pcomp_of_centralizer' (hp : p.Prime) {K A B₁ L : Subgroup G}
-    (hA : IsElemAbelian p A) (hAK : A ≤ Subgroup.normalizer (K : Set G)) (hKA : K ⊔ A = ⊤)
-    (hB₁A : B₁ ≤ A) (hL : GLAPComponent p (Subgroup.centralizer (B₁ : Set G)) L) :
-    GLAPComponent p (K ⊓ Subgroup.centralizer (B₁ : Set G)) L := by
-  obtain ⟨hAn, hle, -⟩ := centralizer_facts' hA hAK hKA hB₁A
-  have hLK : L ≤ K ⊓ Subgroup.centralizer (B₁ : Set G) :=
-    chevTools_perfect_le_of_sup hp hAn (isPGroup_of_isElemAbelian hA) (hL.1.trans hle)
-      (glaPComponent_perfect hL)
-  exact glaPComponent_of_le hp hL hLK inf_le_right
 
 theorem typeQ_core (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type) [Group T], Prop}
     (hD : DownClosed p P) (hinv : IsoInv P) (h183 : Input18_3_4)
@@ -205,25 +132,25 @@ theorem typeQ_core (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type) [Group T],
     obtain ⟨-, hall, -⟩ := glaPLayer_of_isQuasisimple (Y := K) hq
     have hJK : J = K := (hall J hJ).trans (hall K hK).symm
     exact hJK ▸ hP
-  · obtain ⟨B₁, hB₁B, hidx, d, hdB, hdB₁⟩ := exists_hyperplane' hp (isElemAbelian_mono hA hBA) hB1
-    have hBel : IsElemAbelian p B := isElemAbelian_mono hA hBA
+  · obtain ⟨B₁, hB₁B, hidx, d, hdB, hdB₁⟩ := GLTheoremA.chevQ_exists_hyperplane hp (RankFourTheoremC.crossRank_isElemAbelian_of_le hA hBA) hB1
+    have hBel : IsElemAbelian p B := RankFourTheoremC.crossRank_isElemAbelian_of_le hA hBA
     have hB₁A : B₁ ≤ A := hB₁B.trans hBA
     have hcard : Nat.card B₁ < n := by
       rw [← hn]
-      exact card_lt_of_lt' (lt_of_le_of_ne hB₁B fun h => hdB₁ (h ▸ hdB))
+      exact SignalizerFunctor.Helpers.subgroup_card_strict_mono (lt_of_le_of_ne hB₁B fun h => hdB₁ (h ▸ hdB))
     have hX₁K : CFSG.Open.IsKGroup ↥(Subgroup.centralizer (B₁ : Set Y)) :=
       hY.of_injective _ (Subgroup.centralizer (B₁ : Set Y)).subtype_injective
-    have hBX₁ : B ≤ Subgroup.centralizer (B₁ : Set Y) := le_centralizer_of_elem hBel hB₁B
+    have hBX₁ : B ≤ Subgroup.centralizer (B₁ : Set Y) := le_centralizer_of_comm' hBel hB₁B
     have hCB : Subgroup.centralizer (B : Set Y) ≤ Subgroup.centralizer (B₁ : Set Y) :=
       Subgroup.centralizer_le hB₁B
     have hJC : GLAPComponent p (Subgroup.centralizer (B : Set Y)) J :=
-      glaPComponent_of_isSubnormal' hp (centralizer_facts' hA hAK hKA hBA).2.2 hJ
+      glaPComponent_of_isSubnormal' hp (GLTheoremA.chevQ_centralizer_facts hA hAK hKA hBA).2.2 hJ
     have hJ' : GLAPComponent p (Subgroup.centralizer (B₁ : Set Y) ⊓
         Subgroup.centralizer (B : Set Y)) J := by
       rwa [inf_eq_right.2 hCB]
     obtain ⟨𝒞, hcomp, hsup, hinv', htrans⟩ := h183 Y _ hX₁K p hp B hBX₁ hBel J hJ'
     have hCP : ∀ C ∈ 𝒞, P (PSimple p C) := fun C hC =>
-      ih _ hcard B₁ rfl hB₁A C (pcomp_of_centralizer' hp hA hAK hKA hB₁A (hcomp C hC))
+      ih _ hcard B₁ rfl hB₁A C (GLTheoremA.chevQ_pcomp_of_centralizer hp hA hAK hKA hB₁A (hcomp C hC))
     have hJle : J ≤ ⨆ C ∈ 𝒞, C := by
       rw [hsup]
       exact (gLBConj_one J).symm.le.trans (le_iSup₂
@@ -251,7 +178,7 @@ theorem typeQ_core (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type) [Group T],
       have hdN : d ∈ Subgroup.normalizer (C : Set Y) := by
         rw [mem_normalizer_iff_gLBConj_eq]
         exact hall _ (hinv' C hC d hdB)
-      have hBeq := eq_sup_zpowers' hp hB₁B hidx hdB hdB₁
+      have hBeq := eq_sup_zpowers_of_index_prime hp hB₁B hidx hdB hdB₁
       have hCeq : C ⊓ Subgroup.centralizer (B : Set Y) =
           C ⊓ Subgroup.centralizer ({d} : Set Y) := by
         refine le_antisymm (inf_le_inf_left C (Subgroup.centralizer_le (by simpa using hdB))) ?_
@@ -276,12 +203,6 @@ theorem typeQ_core (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type) [Group T],
         rwa [hCeq] at h1
       exact typeQ_step hp hD hinv (hcomp C hC) (hCP C hC) hdN (hBel.2 d hdB) hJd
 
-omit [Finite G] in
-theorem pSimple_equiv_subgroupOf' (p : ℕ) {H L : Subgroup G} (hLH : L ≤ H) :
-    Nonempty (PSimple p L ≃* PSimple p (L.subgroupOf H)) := by
-  obtain ⟨g⟩ := nonempty_pQuot_equiv_subgroupOf p hLH
-  exact ⟨QuotientGroup.congr _ _ g.symm (Subgroup.map_center_eq g.symm)⟩
-
 theorem typeClosure (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type) [Group T], Prop}
     (hD : DownClosed p P) (hinv : IsoInv P) (h183 : Input18_3_4) {X K A : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X)
     (hK : GLAPComponent p X K) (hP : P (PSimple p K)) (hA : IsElemAbelian p A)
@@ -293,15 +214,15 @@ theorem typeClosure (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type) [Group T]
   have hAH : A ≤ H := le_sup_right
   have hKX : CFSG.Open.IsKGroup ↥K := CFSG.Open.IsKGroup.of_le hX hK.1
   have hHK : CFSG.Open.IsKGroup ↥H :=
-    chevTools_isKGroup_sup hp hKX hAK (isPGroup_of_isElemAbelian hA)
+    GLTheoremA.chevTools_isKGroup_sup_of_prime hp hKX hAK (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA)
   have hKK : GLAPComponent p K K := glaPComponent_of_le hp hK le_rfl hK.1
   have hK' : GLAPComponent p (K.subgroupOf H) (K.subgroupOf H) :=
     glaPComponent_subgroupOf hp hKH hKK
-  obtain ⟨eK⟩ := pSimple_equiv_subgroupOf' p hKH
+  obtain ⟨eK⟩ := GLTheoremA.chevQ_pSimple_equiv_subgroupOf p hKH
   have hP' : P (PSimple p (K.subgroupOf H)) := hinv _ _ eK hP
   have hA' : IsElemAbelian p (A.subgroupOf H) := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · exact Subtype.ext (Subtype.ext (isElemAbelian_commute hA a.2 b.2))
+    · exact Subtype.ext (Subtype.ext (RankThreeUC.S15.tiPair_comm hA a.2 b.2))
     · exact Subtype.ext (by simpa using hA.2 (x : G) hx)
   have hAK' : A.subgroupOf H ≤ Subgroup.normalizer ((K.subgroupOf H : Subgroup H) : Set H) := by
     intro x hx
@@ -315,7 +236,7 @@ theorem typeClosure (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type) [Group T]
   have hJ1 := glaPComponent_subgroupOf hp hJle hJ
   have hcen : (Subgroup.centralizer (A : Set G)).subgroupOf H =
       Subgroup.centralizer ((A.subgroupOf H : Subgroup H) : Set H) := by
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.i183_subgroupOf_inf_centralizer hAH,
+    rw [← subgroupOf_centralizer hAH,
       Subgroup.inf_subgroupOf_left]
   have hinf : (K ⊓ Subgroup.centralizer (A : Set G)).subgroupOf H =
       K.subgroupOf H ⊓ Subgroup.centralizer ((A.subgroupOf H : Subgroup H) : Set H) := by
@@ -325,7 +246,7 @@ theorem typeClosure (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type) [Group T]
   rw [hinf] at hJ1
   have hres := typeQ_core hp hp2 hD hinv h183 (Y := ↥H) hHK hK' hP' hA' hAK' hKA'
     (A.subgroupOf H) le_rfl (J.subgroupOf H) hJ1
-  obtain ⟨eJ⟩ := pSimple_equiv_subgroupOf' p (hJ.1.trans hJle)
+  obtain ⟨eJ⟩ := GLTheoremA.chevQ_pSimple_equiv_subgroupOf p (hJ.1.trans hJle)
   exact hinv _ _ eJ.symm hres
 
 end Closure
@@ -350,15 +271,6 @@ theorem card_statedSp_two (n : ℕ) : Nat.card ↥(StatedSp n (ZMod 2)) = spTwoO
   rw [Nat.card_zmod] at h
   exact h
 
-theorem factorial_half_dvd {m₀ m : ℕ} (h2 : 2 ≤ m₀) (h : m₀ ≤ m) :
-    m₀.factorial / 2 ∣ m.factorial / 2 := by
-  have h2f : 2 ∣ m₀.factorial := Nat.dvd_factorial (by norm_num) h2
-  obtain ⟨c, hc⟩ := Nat.factorial_dvd_factorial h
-  obtain ⟨d, hd⟩ := h2f
-  refine ⟨c, ?_⟩
-  rw [hc, hd, Nat.mul_div_cancel_left _ (by norm_num : 0 < 2), mul_assoc,
-    Nat.mul_div_cancel_left _ (by norm_num : 0 < 2)]
-
 theorem card_altType {m : ℕ} {Y : Type} [Group Y] (h : IsAltType m Y) :
     Nat.card Y = 1 ∨ (2 ≤ m ∧ Nat.card Y = m.factorial / 2) := by
   obtain ⟨e⟩ := h
@@ -374,13 +286,6 @@ theorem card_altType {m : ℕ} {Y : Type} [Group Y] (h : IsAltType m Y) :
   · right
     have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
     exact ⟨hm, by rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]⟩
-
-theorem commutator_self_eq_of_perfect {G : Type*} [Group G] {H : Subgroup G}
-    (h : Group.IsPerfect ↥H) : ⁅H, H⁆ = H := by
-  have h1 : commutator ↥H = ⊤ := h.commutator_eq_top
-  have h2 : (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← h2, h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem card_spTwo {n : ℕ} {Y : Type} [Group Y]
     (e : Y ≃* ↥(⁅(StatedSp n (ZMod 2)), (StatedSp n (ZMod 2))⁆ : Subgroup (GL (Fin n ⊕ Fin n) (ZMod 2)))) :
@@ -403,16 +308,7 @@ theorem card_spTwo {n : ℕ} {Y : Type} [Group Y]
     have hperf : Group.IsPerfect ↥(StatedSp n (ZMod 2)) :=
       CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp (n := n) (K := ZMod 2)
         (Or.inr (Or.inr ⟨Nat.card_zmod 2, hn⟩))
-    rw [commutator_self_eq_of_perfect hperf, card_statedSp_two]
-
-theorem not_isSolvable_of_isQuasisimple' {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y) :
-    ¬ Group.IsSolvable Y := by
-  intro hs
-  have : Nontrivial (Y ⧸ Subgroup.center Y) := hq.2.toNontrivial
-  have : Nontrivial Y := (QuotientGroup.mk'_surjective (Subgroup.center Y)).nontrivial
-  have h := Group.IsSolvable.commutator_lt_top_of_nontrivial Y
-  rw [hq.1] at h
-  exact lt_irrefl _ h
+    rw [RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hperf, card_statedSp_two]
 
 theorem le_of_two_pow_dvd {a b c : ℕ} (hb : ¬ 2 ^ (c + 1) ∣ b) (h : 2 ^ a ∣ b) : a ≤ c := by
   by_contra hac
@@ -446,7 +342,7 @@ theorem j0Free_of_checks {p N M m₀ b : ℕ} (hN60 : ¬ N ∣ 60) (hN720 : ¬ N
         ⟨hn2, hc, -, -⟩
     · omega
     · omega
-    · exact not_isSolvable_of_isQuasisimple' hq hsol
+    · exact AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq hsol
     · rw [h60] at hNY
       exact hN60 hNY
     · rw [hc] at hNY hYM
@@ -542,10 +438,6 @@ theorem glaPPrimeCore_eq_bot_of_simple {T : Type} [Group T] [Finite T] [IsSimple
     rw [h, Subgroup.card_top] at hcop
     exact (hp.coprime_iff_not_dvd).1 hcop hpT
 
-omit [Finite X] in
-theorem card_pSimple_dvd (p : ℕ) (J : Subgroup X) : Nat.card (PSimple p J) ∣ Nat.card J :=
-  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
-
 theorem false_of_sieve (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
     (hSpM : CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SporadicMultipliers)
     (hOrd : SporadicOrdersTable) {P : ∀ (T : Type) [Group T], Prop} (hD : DownClosed p P)
@@ -586,12 +478,12 @@ theorem false_of_sieve (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
     (glaPPrimeCore_eq_bot_of_simple hp hpLZ) (QuotientGroup.mk' (Subgroup.center ↥L))
     (QuotientGroup.mk'_surjective _)
   have hPL : P (PSimple p L) := hinv _ _ (ePL.trans eS).symm hPS
-  have hEel : IsElemAbelian p E := CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hB hEB
+  have hEel : IsElemAbelian p E := l1110_isElemAbelian_of_le hB hEB
   have hPJ : P (PSimple p J) :=
     typeClosure hp hp2 hD hinv h183 hLK' hLL hPL hEel (hEB.trans hBN) hJL
   have hN : N ∣ Nat.card J0 := by
     have hJJ0 : J ≤ J0 := hJ.1.trans inf_le_left
-    exact (hPN _ hPJ).trans ((card_pSimple_dvd p J).trans (Subgroup.card_dvd_of_le hJJ0))
+    exact (hPN _ hPJ).trans ((S265C.card_pSimple_dvd p J).trans (Subgroup.card_dvd_of_le hJJ0))
   have hL12 : Nat.card L ∣ 12 * sporOrd name := by
     have h1 := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.card_center_dvd_twelve hSpM hLq name eS
     rw [← Subgroup.card_mul_index (Subgroup.center ↥L), Subgroup.index_eq_card, hcardS] at *
@@ -607,22 +499,6 @@ open CFSG.Blueprint CFSG.HardMathSupport.Dickson.I271
 open CFSG.HardMathSupport.Timmesfeld.Coordinator (SporadicOuterLeTwo)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance (PConstrainedShape)
 
-theorem fixSubgroup_one_eq_top' {S : Type} [Group S] : fixSubgroup (1 : MulAut S) = ⊤ := by
-  ext x
-  simp [mem_fixSubgroup]
-
-theorem fixSubgroup_conj_eq' {S : Type} [Group S] (s : S) :
-    fixSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set S) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc x * s = s * x * s⁻¹ * s := by rw [h]
-      _ = s * x := by group
-  · intro h
-    calc s * x * s⁻¹ = x * s * s⁻¹ := by rw [h]
-      _ = x := by group
-
 theorem pSimple_of_sporShape {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hOut : SporadicOuterLeTwo)
     {s : TauCeti.SporadicName} {Q : Type} [Group Q] [Finite Q]
     (b : Q ≃* (TauCeti.CFSGIndex.sporadic s).Group) {Good Rk : ∀ (T : Type) [Group T], Prop}
@@ -635,17 +511,17 @@ theorem pSimple_of_sporShape {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hOut : Sp
     (I : Subgroup T) (hI : GLAPComponent p (fixSubgroup α) I) : P (PSimple p I) := by
   obtain ⟨e⟩ := hT
   have hcen : Subgroup.center T = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout := hOut T inferInstance hnab s ⟨e⟩
   obtain ⟨x, rfl, hxp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_of_pow hp hp2 hcen hout α hα
   by_cases hx1 : x = 1
   · subst hx1
-    rw [map_one, fixSubgroup_one_eq_top'] at hI
-    obtain ⟨f⟩ := chevQ_pSimple_top_equiv hp hnab hI
+    rw [map_one, GLTheoremA.kdc_fixSubgroup_one] at hI
+    obtain ⟨f⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top hp hnab hI
     exact hinv _ _ (f.trans e).symm hPS
   · have : Fact p.Prime := ⟨hp⟩
     have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
-    rw [fixSubgroup_conj_eq'] at hI
+    rw [GLTheoremA.u42_fix_conj] at hI
     let φ : T ≃* Q := e.trans b.symm
     have hφ1 : φ x ≠ 1 := fun h => hx1 (φ.injective (h.trans (map_one φ).symm))
     have hφp : φ x ^ p = 1 := by rw [← map_pow, hxp, map_one]
@@ -668,16 +544,16 @@ theorem pSimple_of_sporShape' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hOut : S
     (I : Subgroup T) (hI : GLAPComponent p (fixSubgroup α) I) : P (PSimple p I) := by
   obtain ⟨e⟩ := hT
   have hcen : Subgroup.center T = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout := hOut T inferInstance hnab s ⟨e⟩
   obtain ⟨x, rfl, hxp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_of_pow hp hp2 hcen hout α hα
   by_cases hx1 : x = 1
   · subst hx1
-    rw [map_one, fixSubgroup_one_eq_top'] at hI
-    obtain ⟨f⟩ := chevQ_pSimple_top_equiv hp hnab hI
+    rw [map_one, GLTheoremA.kdc_fixSubgroup_one] at hI
+    obtain ⟨f⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top hp hnab hI
     exact hinv _ _ (f.trans e).symm hPS
   · have : Fact p.Prime := ⟨hp⟩
-    rw [fixSubgroup_conj_eq'] at hI
+    rw [GLTheoremA.u42_fix_conj] at hI
     let φ : T ≃* Q := e.trans b.symm
     have hφ1 : φ x ≠ 1 := fun h => hx1 (φ.injective (h.trans (map_one φ).symm))
     have hφp : φ x ^ p = 1 := by rw [← map_pow, hxp, map_one]
@@ -709,7 +585,7 @@ theorem lyShape_three :
       (NativeSporadic.Carrier .Ly) := by
   have : Finite (NativeSporadic.Carrier .Ly) := Nat.finite_of_card_ne_zero (by
     show Nat.card NativeSporadic.Ly ≠ 0
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num)
   have hS : Nonempty (NativeSporadic.Carrier .Ly ≃* NativeSporadic.Carrier .Ly) := ⟨MulEquiv.refl _⟩
   obtain ⟨t, ρ, D⟩ :=
@@ -724,7 +600,7 @@ theorem lyShape_three :
     obtain ⟨eP⟩ := tabLy_pSimple D St
     exact shapeRkAt_of_normal_quasisimple Nat.prime_three le_rfl
       (fun g hg l hl => Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hl) (Subgroup.inv_mem _ hg))
-      (tabLy_quasisimple D St) (tabLy_three_dvd St) (tabLy_isPGroup_cent D St) ⟨eP⟩ trivial
+      (Sporadic.LyI301.isQuasisimple_centralizer D St) (tabLy_three_dvd St) (tabLy_isPGroup_cent D St) ⟨eP⟩ trivial
   have hB : ShapeRkAt 3 (fun T _ => Nonempty (T ≃* NativeSporadic.McL)) (fun _ _ => True)
       ((x₁ : NativeSporadic.Carrier .Ly) * (x₂ : NativeSporadic.Carrier .Ly)) :=
     Or.inl (tabLy_threeB D St (LyCore.lyThreeBOrder_thm _ hS t ρ D x₁ x₂ x₃ St)
@@ -864,8 +740,8 @@ theorem pSimple_equiv_of_terminal {p : ℕ} (hp : p.Prime) (hKD : KDChevInner p)
     (I : Subgroup T) (hI : GLAPComponent p (fixSubgroup α) I) : Nonempty (PSimple p I ≃* T) := by
   by_cases h1 : α = 1
   · subst h1
-    rw [fixSubgroup_one_eq_top'] at hI
-    exact chevQ_pSimple_top_equiv hp hnab hI
+    rw [GLTheoremA.kdc_fixSubgroup_one] at hI
+    exact GLTheoremA.rtd_nonempty_pSimple_equiv_top hp hnab hI
   · exfalso
     have hL := hKD T inferInstance hnab hC α hα h1 (hin α hα)
     have hIle : I ≤ GLAPLayer p (fixSubgroup α) := le_sSup hI
@@ -910,7 +786,7 @@ open CFSG.Sporadic.Fi22 CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 
 theorem fi22ShapeRkAt_xRep_three :
     ShapeRkAt 3 (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True) (xRep 3) := by
-  have := finite_J_tab
+  have := CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
   have hOP : OPrimeCoreTrivialAt 3 ↥fi22P :=
     @OPrimeCoreTrivialAt.of_mulEquiv 3 ↥fi22P _ ↥CFSG.Sporadic.Fi22.J inferInstance eJP.symm oPrimeCoreTrivialAt_Fi22J
   have hcore : GLAPPrimeCore 3 ↥(Subgroup.centralizer ({xP} : Set ↥fi22P)) = ⊥ :=
@@ -920,7 +796,7 @@ theorem fi22ShapeRkAt_xRep_three :
       Nonempty (T' ≃* X₀) := fun _ _ _ _ e ⟨f⟩ => ⟨e.symm.trans f⟩
   have hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → True → True := fun _ _ _ _ _ h => h
   have hJ := @ShapeRkAt.of_equiv ↥fi22P ↥CFSG.Sporadic.Fi22.J _ _ inferInstance 3 Nat.prime_three
-    (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True) hGood hRk finite_J_tab eJP.symm xP hshape
+    (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True) hGood hRk CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J eJP.symm xP hshape
   set t : CFSG.Sporadic.Fi22.J := eJP.symm xP with ht
   have hord : orderOf t = 3 := by rw [MulEquiv.orderOf_eq]; exact orderOf_xP
   have hiota : Fi22Copy.iotaJ t = xPerm := by
@@ -937,13 +813,13 @@ theorem fi22ShapeRkAt_xRep_three :
     simp only [fixN_eq_card] at hf
     interval_cases k <;> omega
   subst hk3
-  have h2 := @ShapeRkAt.of_equiv ↥CFSG.Sporadic.Fi22.J ↥CFSG.Sporadic.Fi22.J _ finite_J_tab inferInstance 3 Nat.prime_three
-    (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True) hGood hRk finite_J_tab (MulAut.conj c) t hJ
+  have h2 := @ShapeRkAt.of_equiv ↥CFSG.Sporadic.Fi22.J ↥CFSG.Sporadic.Fi22.J _ CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J inferInstance 3 Nat.prime_three
+    (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True) hGood hRk CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J (MulAut.conj c) t hJ
   rw [MulAut.conj_apply, hc] at h2
   exact h2
 
 theorem fi22CentShapeRk : CentShapeRk 3 (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True) CFSG.Sporadic.Fi22.J := by
-  have := finite_J_tab
+  have := CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hGood : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → Nonempty (T ≃* X₀) →
       Nonempty (T' ≃* X₀) := fun _ _ _ _ e ⟨f⟩ => ⟨e.symm.trans f⟩
@@ -957,8 +833,8 @@ theorem fi22CentShapeRk : CentShapeRk 3 (fun T _ => Nonempty (T ≃* X₀)) (fun
     · subst h3
       exact fi22ShapeRkAt_xRep_three
     · exact Or.inl (tabFi22_pConstrained_xRep (by omega))
-  have h := @ShapeRkAt.of_equiv ↥CFSG.Sporadic.Fi22.J ↥CFSG.Sporadic.Fi22.J _ finite_J_tab inferInstance 3 Nat.prime_three
-    (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True) hGood hRk finite_J_tab (MulAut.conj c⁻¹)
+  have h := @ShapeRkAt.of_equiv ↥CFSG.Sporadic.Fi22.J ↥CFSG.Sporadic.Fi22.J _ CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J inferInstance 3 Nat.prime_three
+    (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True) hGood hRk CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J (MulAut.conj c⁻¹)
     (xRep j) hsh
   have hk : (MulAut.conj c⁻¹) (xRep j) = k := by
     rw [MulAut.conj_apply, ← hc]
@@ -969,13 +845,13 @@ theorem fi22CentShapeRk : CentShapeRk 3 (fun T _ => Nonempty (T ≃* X₀)) (fun
 theorem fi22CentShapeRk_native :
     CentShapeRk 3 (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True)
       (CFSG.Blueprint.NativeSporadic.Carrier .Fi22) := by
-  have := finite_J_tab
+  have := CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
   have : Finite CFSG.Blueprint.NativeSporadic.Fi22 :=
     Finite.of_equiv CFSG.Sporadic.Fi22.J (CFSG.Sporadic.Fi22.fi22EquivJ.symm.toEquiv)
   have hGood : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → Nonempty (T ≃* X₀) →
       Nonempty (T' ≃* X₀) := fun _ _ _ _ e ⟨f⟩ => ⟨e.symm.trans f⟩
   have hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → True → True := fun _ _ _ _ _ h => h
-  exact @CentShapeRk.of_equiv ↥CFSG.Sporadic.Fi22.J CFSG.Blueprint.NativeSporadic.Fi22 inferInstance finite_J_tab
+  exact @CentShapeRk.of_equiv ↥CFSG.Sporadic.Fi22.J CFSG.Blueprint.NativeSporadic.Fi22 inferInstance CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
     inferInstance 3 Nat.prime_three (fun T _ => Nonempty (T ≃* X₀)) (fun _ _ => True)
     hGood hRk inferInstance CFSG.Sporadic.Fi22.fi22EquivJ.symm fi22CentShapeRk
 
@@ -1047,7 +923,7 @@ theorem mem_inner_of_X₀ {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     rw [Nat.card_congr (MulAut.congr e).toEquiv, hA, Nat.card_congr e.toEquiv,
       CFSG.LieType.Multipliers.U43.card_X₀]
   exact mem_inner_of_card
-    (CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab)
+    (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)
     Nat.prime_three hcard (by decide) α hα
 
 theorem downClosed_PFi22 (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges)
@@ -1060,7 +936,7 @@ theorem downClosed_PFi22 (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges)
     exact pSimple_of_sporShape Nat.prime_three (by norm_num) hOut bF
       (fun _ _ _ _ e ⟨f⟩ => ⟨e.symm.trans f⟩) hRk fi22CentShapeRk_native isoInv_PFi22
       (Or.inl ⟨MulEquiv.refl _⟩) (fun _ _ h => Or.inr h) hnab hT α hα I hI
-  · have hC : IsChevSimple 3 T := isChevSimple_of_mulEquiv e.symm isChevSimple_three_X₀
+  · have hC : IsChevSimple 3 T := I141F.isChevSimple_congr' e.symm isChevSimple_three_X₀
     obtain ⟨f⟩ := pSimple_equiv_of_terminal Nat.prime_three hKD hnab hC
       (mem_inner_of_X₀ hnab e) α hα I hI
     exact Or.inr ⟨f.trans e⟩
@@ -1094,7 +970,7 @@ theorem dvd_of_outer_statedPSU {S : Type} [Group S] [Finite S] {n p f : ℕ}
   have hq' : ¬(n = 3 ∧ p ^ f = 2) := fun h3 => hq (Prod.ext h3.1 h3.2)
   set β := MulAut.congr e' ψ with hβdef
   have hβ : β ^ p = 1 := congr_pow_eq_one e' hψp
-  have hβo : β ∉ (MulAut.conj : primeFormP h (idGram K n) →* _).range := congr_not_inner e' hψo
+  have hβo : β ∉ (MulAut.conj : primeFormP h (idGram K n) →* _).range := OddStandard.GH71.S55.congr_not_mem_range_conj e' hψo
   have hC : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_idGram
   obtain ⟨-, -, -, -, -, -, -, hkerD, -, -, -⟩ :=
     unitary_prime_form_full_semilinear_realization h hC hn3 hq'
@@ -1142,7 +1018,7 @@ theorem hnShape_f : ShapeRkAt 5 IsU35 (fun _ _ => True) fJ := by
   have hnp : ¬ (Nat.card ↥IJ).Prime := by
     rw [hcardI]
     norm_num
-  have hnab : ∃ a b : ↥IJ, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥IJ) hnp
+  have hnab : ∃ a b : ↥IJ, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥IJ) hnp
   have h5 : 5 ∣ Nat.card ↥IJ := by
     rw [hcardI]
     norm_num
@@ -1178,9 +1054,9 @@ theorem hnCentShapeRk' : CentShapeRk' 5 IsU35 (fun _ _ => True) ↥JH := by
     obtain ⟨c, hc⟩ := isConj_iff.1 he
     have hko : orderOf (fJ ^ e) = 5 := by
       rw [← hc]
-      exact (orderOf_conj_eq c k).trans hk5
+      exact (Monster.GMS.orderOf_conj_aux c k).trans hk5
     have hcent : Subgroup.centralizer ({fJ ^ e} : Set JH) = Subgroup.centralizer ({fJ} : Set JH) :=
-      centralizer_pow_eq (by rw [hko, orderOf_fJ]) (by rw [orderOf_fJ]; norm_num)
+      centralizer_pow_eq (by rw [hko, CFSG.Sporadic.HNOddCore.orderOf_fJ]) (by rw [CFSG.Sporadic.HNOddCore.orderOf_fJ]; norm_num)
     have hshape : ShapeRkAt 5 IsU35 (fun _ _ => True) (fJ ^ e) :=
       ShapeRkAt.of_centralizer_eq hcent.symm hnShape_f
     have := ShapeRkAt.of_equiv Nat.prime_five isU35_of_mulEquiv hRk (MulAut.conj c⁻¹) hshape
@@ -1348,9 +1224,9 @@ theorem fi23ShapeRkAt_t3_zero : ShapeRkAt 3 (fun T _ => Nonempty (T ≃* ↥Om))
       Subgroup.centralizer ({t3 0} : Set J) := by
     rw [Subgroup.closure_le]
     rintro g (⟨i, rfl⟩ | hg)
-    · exact cen_iff' (hzc i)
+    · exact mem_centralizer_singleton_of_comm (hzc i)
     · rw [Set.mem_singleton_iff.1 hg]
-      exact cen_iff' rfl
+      exact mem_centralizer_singleton_of_comm rfl
   have hcard : Nat.card ↥(Subgroup.closure (Set.range s ∪ {t3 0})) ≤ 3 * 4585351680 := by
     have h1 := Subgroup.card_le_of_le hcl'
     rw [hcardC] at h1
@@ -1384,7 +1260,7 @@ theorem fi23ShapeRkAt_t3_zero : ShapeRkAt 3 (fun T _ => Nonempty (T ≃* ↥Om))
       · rw [Set.mem_singleton_iff.1 hg]
         refine Subgroup.mem_normalizer_iff.2 fun h => ?_
         have hcomm : ∀ l ∈ L, t3 0 * l * (t3 0)⁻¹ = l := fun l hl => by
-          have h1 := cen_iff (hLC hl)
+          have h1 := comm_of_mem_centralizer (hLC hl)
           calc t3 0 * l * (t3 0)⁻¹ = (l * t3 0) * (t3 0)⁻¹ := by rw [h1]
             _ = l := by group
         constructor
@@ -1523,7 +1399,7 @@ theorem downClosed_PFi23 (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges)
     exact pSimple_of_sporShape Nat.prime_three (by norm_num) hOut bF
       (fun _ _ _ _ e ⟨f⟩ => ⟨e.symm.trans f⟩) hRk fi23CentShapeRk_native isoInv_PFi23
       (Or.inl ⟨MulEquiv.refl _⟩) (fun _ _ h => Or.inr h) hnab hT α hα I hI
-  · have hC : IsChevSimple 3 T := isChevSimple_of_mulEquiv e.symm tabFi23_isChevSimple_om
+  · have hC : IsChevSimple 3 T := I141F.isChevSimple_congr' e.symm tabFi23_isChevSimple_om
     obtain ⟨f⟩ := pSimple_equiv_of_terminal Nat.prime_three hKD hnab hC
       (mem_inner_of_om e) α hα I hI
     exact Or.inr ⟨f.trans e⟩
@@ -1560,7 +1436,7 @@ theorem thShape_S : ShapeRkAt 3 (fun T _ => Nonempty (T ≃* Ghat)) (fun _ _ => 
   have : Finite ↥J := finite_J
   obtain ⟨hrel, hcomm, hne⟩ := th_letters_spec
   have hε : SatisfiesG23Words thEps := fun r hr => (lift_mk_eq_evalW _ r).trans (hrel r hr)
-  obtain ⟨-, hsimp, hnab, hcard⟩ := Chev2Th.leaf_closure_of_six thEps hε hne
+  obtain ⟨-, hsimp, hnab, hcard⟩ := HardMathSupport.Dickson.I271.leaf_closure_of_six thEps hε hne
   obtain ⟨eG⟩ := nonempty_mulEquiv_adjointG2_of_six thEps hε ⟨0, hne⟩
   have hEC : Subgroup.closure (Set.range thEps) ≤ Subgroup.centralizer ({thS} : Set ↥J) := by
     rw [Subgroup.closure_le]
@@ -1615,7 +1491,7 @@ theorem thCentShapeRk : CentShapeRk 3 (fun T _ => Nonempty (T ≃* Ghat)) (fun _
     · exact ⟨hU3, thShape_U⟩
   obtain ⟨hc3, hshape⟩ := hrep
   have hshape' : ShapeRkAt 3 (fun T _ => Nonempty (T ≃* Ghat)) (fun _ _ => True) (c ^ e) :=
-    ShapeRkAt.of_centralizer_eq (CFSG.Quasithin.Kleidman.centralizer_pow_eq hc3 he).symm hshape
+    ShapeRkAt.of_centralizer_eq (centralizer_pow_eq_of_pow_three hc3 he).symm hshape
   have hconj := ShapeRkAt.of_equiv Nat.prime_three hGood hRk (MulAut.conj h) hshape'
   have hk : (MulAut.conj h) (c ^ e) = k := by
     rw [MulAut.conj_apply]
@@ -1692,7 +1568,7 @@ theorem mem_inner_of_Ghat {T : Type} [Group T] (e : T ≃* Ghat) (α : MulAut T)
     α ∈ inner T := by
   by_contra hout
   have h1 : MulAut.congr e α ^ 3 = 1 := congr_pow_eq_one e hα
-  have h2 : MulAut.congr e α ∉ inner Ghat := congr_not_inner e hout
+  have h2 : MulAut.congr e α ∉ inner Ghat := OddStandard.GH71.S55.congr_not_mem_range_conj e hout
   have := dvd_of_outer_adjoint (τ := .G2) (Or.inl rfl) Nat.prime_three (by norm_num) le_rfl
     (ZMod 3) (by rw [Nat.card_zmod, pow_one]) (MulAut.congr e α) h1 h2
   omega
@@ -1710,7 +1586,7 @@ theorem downClosed_PTh (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges)
   · have hC0 := CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcUntwisted.isChevSimple_adjoint
       .G2 (Or.inl rfl) Nat.prime_three (by norm_num) (d := 1) le_rfl (ZMod 3)
       (by rw [Nat.card_zmod, pow_one])
-    have hC : IsChevSimple 3 T := isChevSimple_of_mulEquiv e.symm hC0
+    have hC : IsChevSimple 3 T := I141F.isChevSimple_congr' e.symm hC0
     obtain ⟨f⟩ := pSimple_equiv_of_terminal Nat.prime_three hKD hnab hC
       (mem_inner_of_Ghat e) α hα I hI
     exact Or.inr ⟨f.trans e⟩
@@ -1739,7 +1615,7 @@ theorem isoInv_altOrChevTwo : IsoInv AltOrChevTwo := by
   intro T T' _ _ e h
   rcases h with ⟨m, hm, ⟨f⟩⟩ | hC
   · exact Or.inl ⟨m, hm, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv e hC)
+  · exact Or.inr (I141F.isChevSimple_congr' e hC)
 
 theorem downClosed_altOrChevTwo {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hD2 : CFSG.LocalAnalysis.GLTheoremA.KDChevDownQ p 2) : DownClosed p AltOrChevTwo := by
@@ -1747,8 +1623,8 @@ theorem downClosed_altOrChevTwo {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   rcases hP with ⟨m, hm, ⟨e⟩⟩ | hC
   · by_cases hα1 : α = 1
     · subst hα1
-      rw [fixSubgroup_one_eq_top'] at hI
-      obtain ⟨f⟩ := chevQ_pSimple_top_equiv hp hnab hI
+      rw [GLTheoremA.kdc_fixSubgroup_one] at hI
+      obtain ⟨f⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top hp hnab hI
       exact Or.inl ⟨m, hm, ⟨f.trans e⟩⟩
     · obtain ⟨hI', ⟨g⟩⟩ := chevQ_transport hp e hI
       have hβ : MulAut.congr e α ^ p = 1 := congr_pow_eq_one e hα
@@ -1800,7 +1676,7 @@ theorem j0_trichotomy {p : ℕ} (hp3 : 3 ≤ p) {Y : Type} [Group Y] [Finite Y]
         CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp (n := n) (K := ZMod 2)
           (Or.inr (Or.inr ⟨Nat.card_zmod 2, hn3⟩))
       let e1 : Y ≃* StatedProj (StatedSp n (ZMod 2)) :=
-        (e.trans (MulEquiv.subgroupCongr (commutator_self_eq_of_perfect hperf))).trans
+        (e.trans (MulEquiv.subgroupCongr (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hperf))).trans
           (projEquivTwo _)
       have hM : StatedClassicalModel Y .PSp n 2 1 :=
         ⟨⟨Nat.prime_two, le_rfl, by omega, fun h => by simp at h; omega⟩, ZMod 2, inferInstance,
@@ -1813,7 +1689,7 @@ theorem j0_trichotomy {p : ℕ} (hp3 : 3 ≤ p) {Y : Type} [Group Y] [Finite Y]
             obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Y) a
             obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Y) b
             exact ⟨x, y, fun h => hb (by rw [← map_mul, ← map_mul, h])⟩
-      exact ⟨CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab,
+      exact ⟨HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab,
         Or.inr (CFSG.LocalAnalysis.GLTheoremA.conv_B (r := n) (n := 1) (by omega) (fun h => by omega)
           le_rfl (Or.inl ⟨by simp [classicalTags], hM⟩))⟩
     · exact Or.inr (Or.inl hc)
@@ -1821,7 +1697,7 @@ theorem j0_trichotomy {p : ℕ} (hp3 : 3 ≤ p) {Y : Type} [Group Y] [Finite Y]
         ⟨hn2, hc, -, -⟩
     · omega
     · omega
-    · exact (not_isSolvable_of_isQuasisimple' hq hsol).elim
+    · exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq hsol).elim
     · exact Or.inr (Or.inr (Or.inr (Or.inr h60)))
     · rcases (show n = 2 ∨ 3 ≤ n by omega) with rfl | hn3
       · right
@@ -1844,7 +1720,7 @@ theorem j0_trichotomy {p : ℕ} (hp3 : 3 ≤ p) {Y : Type} [Group Y] [Finite Y]
               by rw [Nat.card_zmod]; norm_num, 1, 1, hirr, ⟨e.trans (projEquivTwo _)⟩⟩
           have := (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaMinus
             Y (n + 1) 2 1 hM).2
-          exact ⟨CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab,
+          exact ⟨HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab,
             Or.inr (CFSG.LocalAnalysis.GLTheoremA.chev2Minus_holds Y (n + 1) 1 (by omega) le_rfl
               (Or.inl ⟨by simp [classicalTags], hM⟩))⟩
         · obtain ⟨e⟩ := hΩ
@@ -1853,7 +1729,7 @@ theorem j0_trichotomy {p : ℕ} (hp3 : 3 ≤ p) {Y : Type} [Group Y] [Finite Y]
               by rw [Nat.card_zmod]; norm_num, ⟨e.trans (projEquivTwo _)⟩⟩
           have := (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaPlus
             Y (n + 1) 2 1 hM).2
-          exact ⟨CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab,
+          exact ⟨HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab,
             Or.inr (CFSG.LocalAnalysis.GLTheoremA.conv_Dp (r := n + 1) (n := 1) (by omega) le_rfl
               (Or.inl ⟨by simp [classicalTags], hM⟩))⟩
 
@@ -1862,18 +1738,6 @@ end JZeroClosure
 section NotTop
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] {a b z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ g : G, g * z = z * g := fun g => (Subgroup.mem_center_iff.1 hz g)
-  have hw' : ∀ g : G, g * w = w * g := fun g => (Subgroup.mem_center_iff.1 hw g)
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * (b * w)) * (z⁻¹ * a⁻¹) * (w⁻¹ * b⁻¹) := by group
-    _ = a * (b * w * z) * (z⁻¹ * a⁻¹) * (w⁻¹ * b⁻¹) := by rw [hz' (b * w)]
-    _ = a * b * (w * a⁻¹) * (w⁻¹ * b⁻¹) := by group
-    _ = a * b * (a⁻¹ * w) * (w⁻¹ * b⁻¹) := by rw [hw' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem not_dvd_card_pSimple_of_centralizer {L E J : Subgroup X} (hLq : CFSG.Open.IsQuasisimple ↥L)
     (hZ : Nat.card (Subgroup.center ↥L) ∣ 12)
@@ -1886,7 +1750,7 @@ theorem not_dvd_card_pSimple_of_centralizer {L E J : Subgroup X} (hLq : CFSG.Ope
   set C : Subgroup X := L ⊓ Subgroup.centralizer (E : Set X) with hCdef
   have hCL : C ≤ L := inf_le_left
   have hdC : Nat.card (↥L ⧸ Subgroup.center ↥L) ∣ Nat.card C :=
-    hd.trans ((card_pSimple_dvd p J).trans (Subgroup.card_dvd_of_le hJ.1))
+    hd.trans ((S265C.card_pSimple_dvd p J).trans (Subgroup.card_dvd_of_le hJ.1))
   set C' : Subgroup ↥L := C.subgroupOf L with hC'def
   have hC'card : Nat.card C' = Nat.card C :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCL).toEquiv
@@ -1925,7 +1789,7 @@ theorem not_dvd_card_pSimple_of_centralizer {L E J : Subgroup X} (hLq : CFSG.Ope
         rw [← QuotientGroup.eq]; exact hdb
       have h1 : a = c * (c⁻¹ * a) := by group
       have h2 : b = d * (d⁻¹ * b) := by group
-      rw [h1, h2, commutatorElement_mul_central hza hzb]
+      rw [h1, h2, commutatorElement_mul_center hza hzb]
       exact Subgroup.commutator_mem_commutator hc hd' |> fun h => by
         have : ⁅c, d⁆ ∈ C' := C'.mul_mem (C'.mul_mem (C'.mul_mem hc hd') (C'.inv_mem hc)) (C'.inv_mem hd')
         exact this
@@ -1965,7 +1829,7 @@ theorem map_conj_le_gamma {L B : Subgroup X} (hB : IsElemAbelian p B)
   refine iSup_le fun U => iSup_le fun hU => iSup_le fun hU2 => ?_
   intro x hx
   have hbU : b ∈ Subgroup.normalizer (U : Set X) :=
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_of_elem hB hU hb)
+    Subgroup.centralizer_le_normalizer _ (le_centralizer_of_comm' hB hU hb)
   have h1 : b * x * b⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hBN hb) x).1 hx.1
   have h2 : b * x * b⁻¹ ∈ Subgroup.normalizer (U : Set X) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hbU hx.2) (Subgroup.inv_mem _ hbU)
@@ -2017,23 +1881,6 @@ theorem le_normalizer_of_component (hp : p.Prime) {L B J0 E J : Subgroup X} (hB 
   have hxy : x * y = y * x := Subtype.ext (hcomm x (hJJ0 x.2) y (hJJ' y.2))
   rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, hxy]
 
-theorem dvd_card_pSimple (hp : p.Prime) {Y J : Subgroup X} (hJ : GLAPComponent p Y J) :
-    p ∣ Nat.card (PSimple p J) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian hp hJ
-  by_contra hnd
-  have hbot := glaPPrimeCore_pSimple_eq_bot hp hJ
-  have hle : (⊤ : Subgroup (PSimple p J)) ≤ GLAPPrimeCore p (PSimple p J) := by
-    refine le_sSup ⟨inferInstance, ?_⟩
-    rw [Subgroup.card_top]
-    exact (hp.coprime_iff_not_dvd).2 hnd
-  rw [hbot, top_le_iff] at hle
-  obtain ⟨a, b, hab⟩ := hnab
-  apply hab
-  have ha : a = 1 := by rw [← Subgroup.mem_bot, hle]; trivial
-  have hb : b = 1 := by rw [← Subgroup.mem_bot, hle]; trivial
-  rw [ha, hb]
-
 
 theorem false_of_sieve2 (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
     (hD2 : CFSG.LocalAnalysis.GLTheoremA.KDChevDownQ p 2)
@@ -2081,12 +1928,12 @@ theorem false_of_sieve2 (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
     (glaPPrimeCore_eq_bot_of_simple hp hpLZ) (QuotientGroup.mk' (Subgroup.center ↥L))
     (QuotientGroup.mk'_surjective _)
   have hPL : P (PSimple p L) := hinv _ _ (ePL.trans eS).symm hPS
-  have hEel : IsElemAbelian p E := CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hB hEB
+  have hEel : IsElemAbelian p E := l1110_isElemAbelian_of_le hB hEB
   have hPJ : P (PSimple p J) :=
     typeClosure hp hp2 hD hinv h183 hLK' hLL hPL hEel (hEB.trans hBN) hJL
   have hJJ0 : J ≤ J0 := hJ.1.trans inf_le_left
   have hN : N ∣ Nat.card J0 :=
-    (hPN _ hPJ).trans ((card_pSimple_dvd p J).trans (Subgroup.card_dvd_of_le hJJ0))
+    (hPN _ hPJ).trans ((S265C.card_pSimple_dvd p J).trans (Subgroup.card_dvd_of_le hJJ0))
   have hp3 : 3 ≤ p := by
     rcases hp.eq_two_or_odd' with h | h
     · exact absurd h hp2
@@ -2104,7 +1951,7 @@ theorem false_of_sieve2 (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
       obtain ⟨a, b, hab⟩ := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq0
       exact ⟨eZ a, eZ b, fun h => hab (eZ.injective (by rw [map_mul, map_mul, h]))⟩
     have hpJ0 : p ∣ Nat.card ↥J0 :=
-      (dvd_card_pSimple hp hJ).trans ((card_pSimple_dvd p J).trans (Subgroup.card_dvd_of_le hJJ0))
+      (dvd_card_pSimple hp hJ).trans ((S265C.card_pSimple_dvd p J).trans (Subgroup.card_dvd_of_le hJJ0))
     have hpJ0Z : p ∣ Nat.card (↥J0 ⧸ Subgroup.center ↥J0) := by
       rw [Nat.card_congr eZ.toEquiv]; exact hpJ0
     have hJ0J0 : GLAPComponent p J0 J0 :=
@@ -2200,21 +2047,21 @@ theorem pSimple_of_sporCensus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hOut : S
     (I : Subgroup T) (hI : GLAPComponent p (fixSubgroup α) I) : P (PSimple p I) := by
   obtain ⟨e⟩ := hT
   have hcen : Subgroup.center T = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout := hOut T inferInstance hnab s ⟨e⟩
   obtain ⟨x, rfl, hxp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_of_pow hp hp2 hcen hout α hα
   by_cases hx1 : x = 1
   · subst hx1
-    rw [map_one, fixSubgroup_one_eq_top'] at hI
-    obtain ⟨f⟩ := chevQ_pSimple_top_equiv hp hnab hI
+    rw [map_one, GLTheoremA.kdc_fixSubgroup_one] at hI
+    obtain ⟨f⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top hp hnab hI
     exact hinv _ _ (f.trans e).symm hPS
   · have : Fact p.Prime := ⟨hp⟩
-    rw [fixSubgroup_conj_eq'] at hI
+    rw [GLTheoremA.u42_fix_conj] at hI
     let φ : T ≃* Q := e.trans b.symm
     have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
     have hφo : orderOf (φ x) = p := by rw [MulEquiv.orderOf_eq, hxo]
     have hI' := glaPComponent_map_equiv hp φ hI
-    rw [map_centralizer_singleton φ x] at hI'
+    rw [lmap_centralizer φ x] at hI'
     have hG := htab (φ x) hφo _ hI'
     exact hGP _ (hGood _ _ (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
       (I.equivMapOfInjective φ.toMonoidHom φ.injective)).symm hG)

@@ -57,7 +57,7 @@ theorem inducesOuterTheta_of_sp4 {G : Type} [Group G] [Finite G] {Y : Subgroup G
   by_contra hnot
   obtain ⟨k', hk'L, hk'a, hk'3, hle⟩ :=
     Item86ResProof.Item8KFactsOuter.exists_twist_of_not_outer hm1 hxN
-      (mem_normalizer_residual_centralizer hxN hdx) hx3 eK hnot
+      (Item8KFactsProof.mem_normalizer_residual_of_commute hxN hdx) hx3 eK hnot
   have hk'N : k' ∈ Subgroup.normalizer (Y : Set G) := Subgroup.le_normalizer hk'L
   have ha'N : x * k'⁻¹ ∈ Subgroup.normalizer (Y : Set G) :=
     Subgroup.mul_mem _ hxN (Subgroup.inv_mem _ hk'N)

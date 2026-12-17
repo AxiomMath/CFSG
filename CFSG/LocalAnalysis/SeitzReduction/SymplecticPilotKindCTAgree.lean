@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTAlign
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTRigid
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Fintype.Basic
 
 public section
 
@@ -16,13 +18,6 @@ open CFSG.SeitzReduction.UnitaryPilot (modelToG)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] [CharP K 2] {N ε : ℕ}
-
-theorem ct_transvection_one_mul_self {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
-    SpecialLinearGroup.transvection hab (1 : K) * SpecialLinearGroup.transvection hab 1 = 1 := by
-  apply Subtype.ext
-  change Matrix.transvection a b (1 : K) * Matrix.transvection a b 1 = 1
-  rw [Matrix.transvection_mul_transvection_same a b hab (1 : K) 1, CharTwo.add_self_eq_zero,
-    Matrix.transvection_zero]
 
 theorem ctGraph_transvection_ne {p p' : Fin N} (hpp : p ≠ p') :
     ctGraph ε (SpecialLinearGroup.transvection (show q2Coord N ε (Sum.inl (Sum.inl p)) ≠
@@ -39,7 +34,7 @@ theorem ctGraph_transvection_ne {p p' : Fin N} (hpp : p ≠ p') :
     (z : Matrix (Fin (2 * N + ε)) (Fin (2 * N + ε)) K) a b) h
   have hinv : (SpecialLinearGroup.transvection hab (1 : K))⁻¹ =
       SpecialLinearGroup.transvection hab 1 :=
-    inv_eq_of_mul_eq_one_right (ct_transvection_one_mul_self hab)
+    inv_eq_of_mul_eq_one_right (transvection_one_mul_self hab)
   rw [coe_ctGraph, hinv, q2GramMat_mul_mul_apply, transpose_apply,
     SpecialLinearGroup.transvection_coe] at h1
   have hpa : q2Par N ε a = q2Coord N ε (Sum.inl (Sum.inr p)) := by
@@ -62,14 +57,6 @@ theorem q2Block_pair_le_left' (k l : Fin N) : q2Block ε K {k, l} ≤ q2Block ε
 omit [CharP K 2] in
 theorem q2Block_pair_le_right' (k l : Fin N) : q2Block ε K {k, l} ≤ q2Block ε K {l} :=
   q2Block_anti (by simp)
-
-omit [CharP K 2] in
-theorem mem_q2Block_pair' {k l : Fin N} {x : SpecialLinearGroup (Fin (2 * N + ε)) K}
-    (hx : x ∈ q2Block ε K {k}) (hx' : x ∈ q2Block ε K {l}) : x ∈ q2Block ε K {k, l} := by
-  have h := blockSpecialLinear_inf_le _ _ ⟨hx, hx'⟩
-  rw [q2Block, show ({k, l} : Finset (Fin N)) = {k} ∪ {l} from rfl, planeCoordsQ2_union,
-    Finset.compl_union]
-  exact h
 
 omit [Finite G] in
 theorem CtLinParam.injective_overlap {k : Fin N} (P : CtLinParam ε e k) {l : Fin N}
@@ -199,11 +186,11 @@ theorem exists_ctLinParamAgree [Finite K] (hK : 4 ≤ Nat.card K) (hN : 5 ≤ N)
   by_cases hkl : k = l
   · subst hkl
     rfl
-  have hxkl : x ∈ q2Block 0 K {k, l} := mem_q2Block_pair' hx hx'
+  have hxkl : x ∈ q2Block 0 K {k, l} := mem_q2Block_pair hx hx'
   have hagreeo : ∀ {m : Fin N} (y : SpecialLinearGroup (Fin (2 * N + 0)) K)
       (hy : y ∈ q2Block 0 K {m}) (hy' : y ∈ q2Block 0 K {o}),
       (Q m).Φ ⟨y, hy⟩ = (P o).Φ ⟨y, hy'⟩ :=
-    fun y hy hy' => hQo _ y (mem_q2Block_pair' hy hy')
+    fun y hy hy' => hQo _ y (mem_q2Block_pair hy hy')
   by_cases hko' : k = o
   · subst hko'
     rw [hQoo] at *
@@ -236,9 +223,9 @@ theorem exists_ctLinParamAgree [Finite K] (hK : 4 ≤ Nat.card K) (hN : 5 ≤ N)
     have hyl : y ∈ q2Block 0 K {l} := hyR _ (by simpa using hp.2.2) (by simpa using hp'.2.2.1)
     have hyo : y ∈ q2Block 0 K {o} := hyR _ (by simpa using hp.1) (by simpa using hp'.1)
     have hγy := fun {R : Finset (Fin N)} (h : y ∈ q2Block 0 K R) => ctGraph_mem_q2Block (ε := 0) h
-    have h2 := h1 y (mem_q2Block_pair' hyk hyl)
+    have h2 := h1 y (mem_q2Block_pair hyk hyl)
     rw [hagreeo y hyk hyo, hagreeo _ (hγy hyl) (hγy hyo)] at h2
-    have hyok : y ∈ q2Block 0 K {o, k} := mem_q2Block_pair' hyo hyk
+    have hyok : y ∈ q2Block 0 K {o, k} := mem_q2Block_pair hyo hyk
     have h3 : (⟨y, hyok⟩ : q2Block 0 K {o, k}) = ⟨ctGraph 0 y, ctGraph_mem_q2Block hyok⟩ :=
       (P o).injective_overlap (l := k) (Ne.symm hko') h2
     have h4 := congrArg (fun w : q2Block 0 K {o, k} =>

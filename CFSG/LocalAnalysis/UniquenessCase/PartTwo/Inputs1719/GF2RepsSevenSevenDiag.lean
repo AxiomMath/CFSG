@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.S5Comp
 import CFSG.HardMathSupport.Solomon.Coordinator.I2_5
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-theorem mulAut_conj_comp {G : Type} [Group G] (a b : G) :
-    (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
-      (MulAut.conj (a * b)).toMonoidHom := by
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
 
 @[expose] def conjSub77 {W : Type} [CommGroup W] (K : Subgroup (MulAut W))
     (d : MulAut W) : Subgroup (MulAut W) :=
@@ -49,7 +43,7 @@ theorem inv_mul_mem_normalizer_of_conjSub_eq
   have h1 := congrArg (fun L : Subgroup (MulAut W) =>
     L.map (MulAut.conj (e : MulAut W)⁻¹).toMonoidHom) h
   simp only [conjSub77] at h1
-  rw [Subgroup.map_map, Subgroup.map_map, mulAut_conj_comp, mulAut_conj_comp] at h1
+  rw [Subgroup.map_map, Subgroup.map_map, conj_comp_toMonoidHom, conj_comp_toMonoidHom] at h1
   rw [inv_mul_cancel, map_one] at h1
   rw [show (MulEquiv.toMonoidHom (1 : MulAut (MulAut W))) = MonoidHom.id _ from rfl,
     Subgroup.map_id] at h1
@@ -70,14 +64,14 @@ theorem conjSub_commute_of_ne (hK : IsComponentOf K Y) (hDY : D ≤ Y)
     {d e : ↥D} (hne : d ≠ e) :
     ⁅conjSub77 K (d : MulAut W), conjSub77 K (e : MulAut W)⁆ = ⊥ := by
   have hd : IsComponentOf (conjSub77 K (d : MulAut W)) Y :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK (hDY d.2)
+    CGT.Foote82.BranchAAux.isComponentOf_conj hK (hDY d.2)
   have he : IsComponentOf (conjSub77 K (e : MulAut W)) Y :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK (hDY e.2)
+    CGT.Foote82.BranchAAux.isComponentOf_conj hK (hDY e.2)
   have hne' : conjSub77 K (d : MulAut W) ≠ conjSub77 K (e : MulAut W) := by
     intro h
     have h1 := inv_mul_mem_normalizer_of_conjSub_eq hDreg h
     exact hne (Subtype.ext (inv_mul_eq_one.mp h1).symm)
-  exact CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hd he hne'
+  exact s15_semiBot_commute_of_isComponentOf_ne hd he hne'
 
 omit [Fintype ↥D] [DecidableEq ↥D] in
 theorem diag_comm77 (hK : IsComponentOf K Y) (hDY : D ≤ Y)
@@ -209,8 +203,8 @@ theorem iSup_erase_centralizes (hK : IsComponentOf K Y) (hDY : D ≤ Y)
       rw [← hDreg]
       exact ⟨d.2, hnorm⟩
     exact hdne (Subtype.ext (Subgroup.mem_bot.mp hbot))
-  have hcomm := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne
-    (CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK (hDY d.2)) hK hneq
+  have hcomm := s15_semiBot_commute_of_isComponentOf_ne
+    (CGT.Foote82.BranchAAux.isComponentOf_conj hK (hDY d.2)) hK hneq
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
 
 theorem diagHom_eq_one_mem_centralizer (hK : IsComponentOf K Y) (hDY : D ≤ Y)
@@ -265,7 +259,7 @@ theorem diagHom_ker_le_center77 (hK : IsComponentOf K Y) (hDY : D ≤ Y)
     (hDreg : D ⊓ Subgroup.normalizer (K : Set (MulAut W)) = ⊥) :
     (diagHom77 hK hDY hDreg).ker ≤ Subgroup.center ↥K := by
   have hnormal : (diagHom77 hK hDY hDreg).ker.Normal := MonoidHom.normal_ker _
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hK.2.2
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK.2.2
     (diagHom77 hK hDY hDreg).ker with h | h
   · exact h
   · exact (diagHom_ker_ne_top hK hDY hDreg h).elim

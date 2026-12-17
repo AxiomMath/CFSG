@@ -25,7 +25,7 @@ theorem mul_swap_mul_swap_mem_longInvAt {x : Equiv.Perm Ψ} {p : Ψ}
       (x * (x * Equiv.swap a d * Equiv.swap b c)) c = b ∧
       ∀ π : Equiv.Perm Ψ, π a = a → π b = b → π c = c → π d = d → π * x = x * π →
         π * (x * Equiv.swap a d * Equiv.swap b c) = x * Equiv.swap a d * Equiv.swap b c * π := by
-  have hxx := CCL.apply_apply_of_mem_longInv hx.1
+  have hxx := apply_apply_of_mem_longInv_perm hx.1
   have hxb : x b = a := by rw [← hxa, hxx]
   have hxd : x d = c := by rw [← hxc, hxx]
   have hxp : x p = p := hx.2
@@ -227,7 +227,7 @@ omit [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
 theorem fusionIsSylowIn_lineKer (hP : fusionIsSylowIn 2 C.calP C.calG) :
     fusionIsSylowIn 2 C.lineKer (stabilizer G α ⊓ stabilizer G β ⊓ fixingSubgroup G C.line) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := fusionIsSylowIn_inf_of_conj_mem' hP
+  have h := fusionIsSylowIn_inf_of_conj_mem'' hP
     (fun g hg => C.mem_calG_of_mem_fixingSubgroup_line hg) (by
       intro h hh n hn
       obtain ⟨hnαβ, hnL⟩ := Subgroup.mem_inf.mp hn
@@ -474,7 +474,7 @@ theorem notMem_orbit_jOddCore_linePoint (hS : Sec4Setting G Ω) (hαβ : α ≠ 
   obtain ⟨t₀, ht₀⟩ := exists_mem_longInvAt_perm (C.D.odd_card_Ψc C.i₁) (h3i C.i₁)
     (C.D.coord C.γ C.i₁)
   obtain ⟨t, ht, htc⟩ := exists_mem_longInvAt_perm_apply_eq ht₀ hc₁ hc₂ (Ne.symm hc₁₂)
-  have htc' : t c₂ = c₁ := by rw [← htc, CCL.apply_apply_of_mem_longInv ht.1]
+  have htc' : t c₂ = c₁ := by rw [← htc, apply_apply_of_mem_longInv_perm ht.1]
   obtain ⟨z, hz⟩ := CCL.exists_forall_mem_longInvAt (fun j => C.D.odd_card_Ψc j) h3i
     (C.D.coord C.γ)
   have hyt := CCL.update_mem_longInvAt hz ht

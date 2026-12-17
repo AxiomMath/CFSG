@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.TAIL.LSideModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,25 +11,6 @@ open Matrix Subgroup
 open CFSG.RankThree.PartOne.MB3 (D2 D2_injective coe_D2 bd2 bd2_mul bd2_det)
 
 section Normalizer
-
-theorem mem_normalizer_of_conj_mem' {M : Type*} [Group M] [Finite M] {B : Subgroup M} {w : M}
-    (h : ∀ b ∈ B, w * b * w⁻¹ ∈ B) : w ∈ Subgroup.normalizer (B : Set M) := by
-  have hle : B.map (MulAut.conj w).toMonoidHom ≤ B := by
-    rintro _ ⟨b, hb, rfl⟩
-    exact h b hb
-  have hcard : Nat.card B ≤ Nat.card (B.map (MulAut.conj w).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj w).injective]
-  have heq : B.map (MulAut.conj w).toMonoidHom = B :=
-    Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  have hx' : w * x * w⁻¹ ∈ B.map (MulAut.conj w).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨b, hb, hbx⟩ := hx'
-  have : b = x := by
-    have h1 : w * b * w⁻¹ = w * x * w⁻¹ := hbx
-    simpa using h1
-  exact this ▸ hb
 
 end Normalizer
 
@@ -106,12 +88,12 @@ theorem card_B0 : Nat.card (B0 κ) = 49 := by
   simp
 
 theorem x1_mem_normalizer : (x1 : SLX κ) ∈ Subgroup.normalizer (B0 κ : Set (SLX κ)) :=
-  mem_normalizer_of_conj_mem' (by
+  mem_normalizer_of_forall (by
     rintro _ ⟨i, j, rfl⟩
     exact ⟨2 * i, j, (x1_conj_eB i j)⟩)
 
 theorem sw_mem_normalizer : (sw : SLX κ) ∈ Subgroup.normalizer (B0 κ : Set (SLX κ)) :=
-  mem_normalizer_of_conj_mem' (by
+  mem_normalizer_of_forall (by
     rintro _ ⟨i, j, rfl⟩
     exact ⟨j, i, (sw_conj_eB i j)⟩)
 

@@ -13,6 +13,8 @@ public import Certificates.Data.CFSGNative.F4.T46Simple
 public import CFSG.Fischer.UnitaryAction
 public import Certificates.Data.CFSGNative.Fi22.Local
 public import Certificates.Data.Kernel.Fi22.Orb
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -133,7 +135,7 @@ theorem isClosedHyperoval_of_rootOK
     wlog hlt : a < b generalizing a b
     · rw [lineThru_comm]
       exact this b a hab.symm (perp_comm.1 hp) (lt_of_le_of_ne (not_lt.1 hlt) hab.symm)
-    have h1 := (allIn_eq_true.1 ((allIn_eq_true.1 hl) a.val (Nat.zero_le _) a.2)) b.val
+    have h1 := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hl) a.val (Nat.zero_le _) a.2)) b.val
       (Nat.zero_le _) b.2
     have hab' : (decide (a.val < b.val) && (PT[a.val]!)[b.val]!) = true := by
       rw [Bool.and_eq_true, decide_eq_true_eq]
@@ -153,7 +155,7 @@ theorem isClosedHyperoval_of_rootOK
     have hq := (List.all_eq_true.1 hc) x.val hxm
     ext q
     rw [Set.mem_image_equiv, mem_flagSet, mem_flagSet, tvP_symm]
-    have := (allIn_eq_true.1 hq) q.val (Nat.zero_le _) q.2
+    have := (KS.PK.mth_allIn_iff.1 hq) q.val (Nat.zero_le _) q.2
     rw [beq_iff_eq, rep_tvP x q.val q.2, idx_of_lt _ q.2] at this
     have e : ((tvP x) • (⟨q.val, q.2⟩ : Fin 693)).val = (tvP x q).val := rfl
     rw [e] at this
@@ -230,8 +232,8 @@ theorem HU_inj {n m : ℕ} (hn : n < 4224) (hm : m < 4224)
   have hf := hypFacts.fam
   unfold famOK at hf
   simp only [Bool.and_eq_true, beq_iff_eq] at hf
-  have h1 := (allIn_eq_true.1 hf.2) n (Nat.zero_le _) hn
-  have h2 := (allIn_eq_true.1 hf.2) m (Nat.zero_le _) hm
+  have h1 := (KS.PK.mth_allIn_iff.1 hf.2) n (Nat.zero_le _) hn
+  have h2 := (KS.PK.mth_allIn_iff.1 hf.2) m (Nat.zero_le _) hm
   rw [beq_iff_eq] at h1 h2
   rw [← h1, ← h2, members_congr h]
 
@@ -292,7 +294,7 @@ theorem search_facts {j : ℕ} (hj : j < 1024) :
       ∀ F ∈ R, ∃ n < 4224, (HU)[n]! = F := by
   have h := hypFacts.search
   unfold searchOK at h
-  have h1 := (allIn_eq_true.1 h) j (Nat.zero_le _) hj
+  have h1 := (KS.PK.mth_allIn_iff.1 h) j (Nat.zero_le _) hj
   simp only at h1
   unfold startX
   split at h1
@@ -323,7 +325,7 @@ theorem cons_start
 
 theorem gx_inv_self (x : Fin 693) : (gx x)⁻¹ x = 0 := by
   calc (gx x)⁻¹ x = (gx x)⁻¹ (gx x 0) := by rw [gx_zero]
-    _ = 0 := perm_inv_apply_self _ _
+    _ = 0 := pinv_apply_self _ _
 
 theorem IsClosedHyperoval.exists_mem_hypOrbit
     {O : Set (Fin 693)} (hO : IsClosedHyperoval O)
@@ -375,7 +377,7 @@ theorem IsClosedHyperoval.eq_of_inter_perp
     (localOK_of_isClosedHyperoval hA) (cons_start hjz hj)
   obtain ⟨F', hF', hAF'⟩ := hsearch_sound ctxOK_hypCtx 40 _ _ R hR _
     (localOK_of_isClosedHyperoval hA') (cons_start hjz' hj)
-  have hFF' : F = F' := eq_of_length_le_one hlen hF hF'
+  have hFF' : F = F' := eq_of_mem_of_length_le_one hlen hF hF'
   have := congrArg (fun S => ⇑(gx p) '' S) (hAF.trans (hFF' ▸ hAF'.symm))
   simp only [image_inv_image] at this
   exact this

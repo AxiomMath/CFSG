@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.GroupOuter
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -56,34 +57,6 @@ theorem apply_mem_of_mem_pairAut_right {U V : Subgroup M} {α : MulAut M}
 section Points
 
 variable {Ω : Type*} [MulAction M Ω] {p : ℕ}
-
-theorem mulAut_smul_smul_sylow' (α : MulAut M) (g : M) (P : Sylow p M) :
-    α • (g • P) = (α g) • (α • P) := by
-  refine Sylow.ext (Subgroup.ext fun x => ?_)
-  rw [Sylow.pointwise_smul_def, Sylow.coe_subgroup_smul, Sylow.coe_subgroup_smul,
-    Sylow.pointwise_smul_def, Subgroup.mem_smul_pointwise_iff_exists,
-    Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨z, hz, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).1 hy
-    refine ⟨α z, (Subgroup.mem_smul_pointwise_iff_exists _ _ _).2 ⟨z, hz, rfl⟩, ?_⟩
-    simp only [MulAut.smul_def, MulAut.conj_apply, map_mul, map_inv]
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨z, hz, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).1 hy
-    refine ⟨g * z * g⁻¹, (Subgroup.mem_smul_pointwise_iff_exists _ _ _).2 ⟨z, hz, rfl⟩, ?_⟩
-    simp only [MulAut.smul_def, MulAut.conj_apply, map_mul, map_inv]
-
-theorem coe_smul_sylow' (g : M) (P : Sylow p M) :
-    ((g • P : Sylow p M) : Subgroup M) = (P : Subgroup M).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  rfl
-
-theorem coe_mulAut_smul_sylow' (α : MulAut M) (P : Sylow p M) :
-    ((α • P : Sylow p M) : Subgroup M) = (P : Subgroup M).map α.toMonoidHom := by
-  ext x
-  rw [Sylow.pointwise_smul_def, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  rfl
 
 variable {ξ : Ω} {U : Sylow p M}
 
@@ -204,7 +177,7 @@ theorem sylowPointPerm_smul (α : MulAut M) (g : M) (ω : Ω) :
   apply (sylowPointEquiv hΩ htr hUξ hUn).injective
   rw [apply_sylowPointPerm, sylowPointEquiv_apply, sylowPointEquiv_apply,
     sylowPoint_smul hΩ htr hUξ hUn, sylowPoint_smul hΩ htr hUξ hUn,
-    mulAut_smul_smul_sylow', ← sylowPointEquiv_apply hΩ htr hUξ hUn, ← apply_sylowPointPerm]
+    smul_smul_sylow, ← sylowPointEquiv_apply hΩ htr hUξ hUn, ← apply_sylowPointPerm]
   rfl
 
 theorem sylowPointPerm_mul (α α' : MulAut M) :
@@ -226,7 +199,7 @@ theorem sylowPointPerm_eq_iff (α : MulAut M) (ω : Ω) :
       ((sylowPoint ξ U ω : Sylow p M) : Subgroup M).map α.toMonoidHom = sylowPoint ξ U ω := by
   have h := apply_sylowPointPerm hΩ htr hUξ hUn α ω
   rw [sylowPointEquiv_apply, sylowPointEquiv_apply] at h
-  rw [← coe_mulAut_smul_sylow']
+  rw [← coe_mulAut_smul_sylow]
   constructor
   · intro e
     rw [← h, e]
@@ -252,7 +225,7 @@ theorem large_Ree_root_pair_restriction
   set π := sylowPointPerm hΩ htr hUξ hUn (U := U) with hπ
   have hξ : sylowPoint ξ U ξ = U := sylowPoint_self hΩ htr hUξ hUn
   have hη : ((sylowPoint ξ U (w • ξ) : Sylow p M) : Subgroup M) = V := by
-    rw [sylowPoint_eq hΩ htr hUξ hUn rfl, coe_smul_sylow']
+    rw [sylowPoint_eq hΩ htr hUξ hUn rfl, Glauberman.sylow_smul_subgroup_eq_map_conj]
   have hmemC : ∀ β : MulAut M, π β ξ = ξ → π β (w • ξ) = w • ξ →
       β ∈ pairAutSubgroup (U : Subgroup M) V := by
     intro β h1 h2

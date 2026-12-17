@@ -26,14 +26,6 @@ theorem conf437_std {G : Type} [Group G] [Finite G] {M₁ M₂ : Subgroup G} {z 
   intro u hu2 hu1
   exact all_inv c h2 hfz ht0 hu2 hu1
 
-theorem conjSub_inv_conjSub {G : Type} [Group G] (g : G) (X : Subgroup G) :
-    B6.conjSub g⁻¹ (B6.conjSub g X) = X := by
-  rw [← B6.conjSub_mul, inv_mul_cancel, B6.conjSub_one]
-
-theorem conjSub_conjSub_inv {G : Type} [Group G] (g : G) (X : Subgroup G) :
-    B6.conjSub g (B6.conjSub g⁻¹ X) = X := by
-  rw [← B6.conjSub_mul, mul_inv_cancel, B6.conjSub_one]
-
 theorem u42AutInv :
     U42AutInv := by
   intro h2 h4 h5 G _ _ M₁ M₂ z c T hT f hfT hf R hR hTR

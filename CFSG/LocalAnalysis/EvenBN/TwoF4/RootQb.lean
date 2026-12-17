@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootQa
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAh
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -131,7 +132,7 @@ theorem normal_N1b : ((d.bar (h.N .i1)).subgroupOf (centralizer ({d.tb} : Set d.
     rw [inv_inv] at this
     simpa [mul_assoc] using this
   intro xb hxb
-  refine mem_normalizer_of_conj_mem (key xb hxb) fun nb hnb => ?_
+  refine mem_normalizer_of_both (key xb hxb) fun nb hnb => ?_
   have := key xb⁻¹ (inv_mem hxb) nb hnb
   rwa [inv_inv] at this
 
@@ -178,7 +179,7 @@ theorem mem_zpowers_tb {xb : d.Xb} (hxN : xb ∈ centralizer (d.bar (h.N .i1) : 
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxm, one_zpow]
   have hAx2 : IsPGroup 2 (d.A ⊔ zpowers x' : Subgroup G) :=
     d.isPGroup_A.to_sup_of_normal_left' hz2 (zpowers_le.2 x.2)
-  obtain ⟨n, hn⟩ := hAx2 ⟨j, mul_mem (mem_sup_left ha) (mem_sup_right (mem_zpowers _))⟩
+  obtain ⟨n, hn⟩ := hAx2 ⟨j, mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_zpowers _))⟩
   have hjn : j ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
   have hpij : d.piA ⟨j, hjN⟩ = d.piA x := by
     rw [d.piA_eq_iff]
@@ -228,8 +229,8 @@ theorem rank_N1b (P : Subgroup d.Xb) (hP : P ≤ centralizer (d.bar (h.N .i1) : 
   have htY : zpowers d.tb ≤ Y := zpowers_le.2 d.tb_mem_centralizer_N1b
   have hz2 : IsPGroup 2 (zpowers d.tb) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, d.orderOf_tb, pow_one])
-  obtain ⟨S, hSY, hPS⟩ := exists_isSylowOf_ge hP hP2
-  obtain ⟨S', hS'Y, htS'⟩ := exists_isSylowOf_ge htY hz2
+  obtain ⟨S, hSY, hPS⟩ := EvenSporTransfer.exists_isSylowOf_ge hP hP2
+  obtain ⟨S', hS'Y, htS'⟩ := EvenSporTransfer.exists_isSylowOf_ge htY hz2
   have hS'le : S' ≤ zpowers d.tb := by
     refine le_zpowers_of_inf_centralizer_le hS'Y.isPGroup htt (htS' (mem_zpowers _)) ?_
     rintro x ⟨hxS', hxt⟩

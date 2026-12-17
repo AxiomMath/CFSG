@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.Orders.Exceptional
 public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115List
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,16 +20,13 @@ theorem dvd_mul_div_of_dvd' (a b g : ℕ) (h : g ∣ b) : a ∣ a * b / g := by
   rw [Nat.mul_div_assoc a h]
   exact Dvd.intro _ rfl
 
-theorem sub_dvd_pow_two (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  simpa using Nat.sub_dvd_pow_sub_pow q 1 2
-
 theorem two_pow_dvd_ordA_one {f : ℕ} : 2 ^ f ∣ ordA 1 (2 ^ f) := by
   unfold ordA
   have h2 : ∏ i ∈ Finset.Icc 2 (1 + 1), ((2 ^ f) ^ i - 1) = (2 ^ f) ^ 2 - 1 := by
     rw [show Finset.Icc 2 (1 + 1) = {2} by decide, Finset.prod_singleton]
   rw [show (1 : ℕ) * (1 + 1) / 2 = 1 by norm_num, h2, pow_one]
   have h3 : Nat.gcd (1 + 1) (2 ^ f - 1) ∣ (2 ^ f) ^ 2 - 1 :=
-    (Nat.gcd_dvd_right _ _).trans (sub_dvd_pow_two _)
+    (Nat.gcd_dvd_right _ _).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)
   exact dvd_mul_div_of_dvd' _ _ _ h3
 
 theorem two_pow_dvd_ordA_two {f : ℕ} : 2 ^ (3 * f) ∣ ordA 2 (2 ^ f) := by
@@ -39,7 +37,7 @@ theorem two_pow_dvd_ordA_two {f : ℕ} : 2 ^ (3 * f) ∣ ordA 2 (2 ^ f) := by
     rw [show Finset.Icc 2 (2 + 1) = {2, 3} by decide, Finset.prod_pair (by norm_num)]
   rw [h1, h2]
   have h3 : Nat.gcd (2 + 1) (2 ^ f - 1) ∣ ((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 - 1) :=
-    Dvd.dvd.mul_right ((Nat.gcd_dvd_right _ _).trans (sub_dvd_pow_two _)) _
+    Dvd.dvd.mul_right ((Nat.gcd_dvd_right _ _).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)) _
   have hq : (2 : ℕ) ^ (3 * f) = (2 ^ f) ^ 3 := by rw [← pow_mul, mul_comm]
   rw [hq]
   exact dvd_mul_div_of_dvd' _ _ _ h3

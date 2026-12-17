@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.DiagGraphCore
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Shared
 public import CFSG.Milestones.ASVolI.A2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -55,7 +57,7 @@ theorem uc22pdiag_classPres_fieldAut (hn : 1 ≤ n) (σ : K ≃+* K) :
   refine ⟨1, ?_⟩
   have h1 := (standard_automorphism_transport (K := K) (n := n)).2.2.2.2.2.2.2.1 σ (flagSpace n K d)
   rw [hF] at h1
-  exact h1.trans (uc22pdiag_map_conj_one _).symm
+  exact h1.trans (conj_map_one _).symm
 
 end Std
 
@@ -192,7 +194,7 @@ theorem uc22pdiag_twoClasses_L3 {M : Type} [Group M] [Finite M] {n : ℕ} (h : L
     (V : Sylow 2 M) : uc22pdiag_TwoClasses M (V : Subgroup M) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨V₀, hV₀⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
   let VN : Sylow 2 (projectiveSL 3 K) := Sylow.mapSurjective (f := e.toMonoidHom) e.surjective V
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq (projectiveSL 3 K) V₀ VN

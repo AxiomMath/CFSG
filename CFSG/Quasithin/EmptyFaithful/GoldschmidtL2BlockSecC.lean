@@ -39,7 +39,7 @@ theorem b4Hyp {KP : ∀ (Y : Type) [Group Y], Prop} (hK : KClosed KP) {G : Subgr
   refine ⟨⟨⟨hSQ, H.kGroup hK hKG hLA⟩,
     (H.genFitting_eq hA2 hV).symm, (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ⟨a, b, hab⟩).1,
     H.isIrrSec⟩, ?_⟩
-  exact ((B1_4_5 (sec_sq_eq_one hV U Z) (autSec (L ⊔ A) U Z)).out 1 2).1 (H.isFFModule hA)
+  exact ((B1_4_5 (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV U Z) (autSec (L ⊔ A) U Z)).out 1 2).1 (H.isFFModule hA)
 
 end SecHypS
 

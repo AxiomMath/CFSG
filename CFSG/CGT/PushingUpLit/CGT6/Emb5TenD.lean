@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Nine
 public import CFSG.CGT.PushingUpLit.CGT6.EmbThree
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5EightC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -59,34 +62,11 @@ theorem perfect_le_of_le_sup {L Y P K : Subgroup Γ}
       rw [e]
       exact L.mul_mem h1 (L.inv_mem h2)
 
-theorem closure_comm_of_pairwise {Δ : Type*} [Group Δ] {S : Set Δ}
-    (h : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro a ha b hb
-    exact (h b hb a ha)
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure S : Set Δ) := by
-    rw [Subgroup.closure_le]
-    intro a ha b hb
-    exact (Subgroup.mem_centralizer_iff.mp (h1 hb) a ha).symm
-  intro a ha b hb
-  exact (Subgroup.mem_centralizer_iff.mp (h2 ha) b hb).symm
-
 end Aux
 
 section D0
 
 variable {V : Type} [CommGroup V] [Finite V] {G T Y : Subgroup (MulAut V)}
-
-omit [Finite V] in
-theorem comm_of_card_three {Γ : Type*} [Group Γ] {Y : Subgroup Γ} (h3 : Nat.card ↥Y = 3) :
-    ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc : IsCyclic ↥Y := isCyclic_of_prime_card h3
-  intro a ha b hb
-  have := hc.isMulCommutative.is_comm.comm (⟨a, ha⟩ : ↥Y) ⟨b, hb⟩
-  exact congrArg Subtype.val this
 
 omit [Finite V] in
 theorem normalizer_of_forall_conj {L G' : Subgroup (MulAut V)}
@@ -156,7 +136,7 @@ theorem Emb5Cfg.sup_eq_LYT (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 = 1)
       exact (Subgroup.mem_normalizer_iff.mp (hKN (hXK hg)) y).mp (Subgroup.mem_sup_right hy)
     have hXL : X₁ ≤ L :=
       perfect_le_of_le_sup (K := K) (fun k hk l hl => h.normal k (hKG hk) l hl) hYK
-        (comm_of_card_three h3) (Subgroup.isPerfect_iff.mpr hperf) hX₁LY
+        (commute_of_card_three_ch615 h3) (Subgroup.isPerfect_iff.mpr hperf) hX₁LY
     have hsubL : (X₁.subgroupOf L).IsSubnormal :=
       CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hLK hsubX
     have hLG : (L.subgroupOf G).IsSubnormal := by
@@ -164,18 +144,18 @@ theorem Emb5Cfg.sup_eq_LYT (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 = 1)
         (Subgroup.normal_subgroupOf_iff_le_normalizer h.le).mpr fun g hg =>
           normalizer_of_forall_conj h.normal hg
       exact this.isSubnormal
-    have hsubG := CFSG.GroupTheory.isSubnormal_subgroupOf_trans hXL h.le hsubL hLG
+    have hsubG := fj_isSubnormal_subgroupOf_trans hXL h.le hsubL hLG
     exact cfg.nolift ⟨X₁, hYX, hXK.trans hKG, hsubG, hc, harr⟩
   ·
     have hHN : K ≤ Subgroup.normalizer (oTwoIn K : Set (MulAut V)) :=
-      Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn K)
+      Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn K)
     have hO : ⁅oTwoIn Y, Y⁆ = ⊥ := by
       rw [oTwoIn_eq_bot_of_card_three h3]
       exact Subgroup.commutator_bot_left Y
     have hQY : ⁅oTwoIn K, Y⁆ = ⊥ :=
       commutator_eq_bot_of_centralizer (G₀ := K) (T := T) (Y := Y) (Q := oTwoIn K)
         (noTwoQuotient_of_card_three h3) (Or.inr h3) hO hadm.hT2 (SixThree.isPGroup_oTwoIn K)
-        (oTwoIn_le K) (hTK.trans hHN) (hYK.trans hHN) hadm.hYC hadm.hsub
+        (SixThree.oTwoIn_le K) (hTK.trans hHN) (hYK.trans hHN) hadm.hYC hadm.hsub
     have hsubY := Lift5.subnormal_of_not_perfect hV h3 hX₁ hperf hQY
     have hp3Y : IsPGroup 3 ↥(Y.subgroupOf K) :=
       (IsPGroup.of_card (n := 1) (by simpa using h3) : IsPGroup 3 ↥Y).of_equiv
@@ -185,14 +165,14 @@ theorem Emb5Cfg.sup_eq_LYT (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 = 1)
       (Subgroup.normal_subgroupOf_iff_le_normalizer hLK).mpr fun k hk =>
         normalizer_of_forall_conj h.normal (hKG hk)
     have hqs : CFSG.IsQuasisimple ↥(L.subgroupOf K) :=
-      isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLK).symm h.quasi
+      LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLK).symm h.quasi
     obtain ⟨y, hy, x, hx, hxy⟩ := h.noncentral
     have hyK : (⟨y, hYK hy⟩ : ↥K) ∈ pCore 3 ↥K := hle (Subgroup.mem_subgroupOf.mpr hy)
     have : (pCore 3 ↥K).Normal := pCore_normal
     rcases le_or_commute_of_normal hqs hyK with hLP | hcomm
     · have hp : IsPGroup 3 ↥(L.subgroupOf K) := (pCore_isPGroup (p := 3) (G := ↥K)).to_le hLP
       have hs := subsingleton_of_perfect_of_isPGroup hqs.1 hp
-      have := nontrivial_of_isQuasisimple hqs
+      have := LocalCores.isQuasisimple_nontrivial hqs
       exact not_subsingleton _ hs |>.elim
     · exact hxy (congrArg Subtype.val (hcomm ⟨x, hLK hx⟩ (Subgroup.mem_subgroupOf.mpr hx)))
 
@@ -236,7 +216,7 @@ theorem Emb5Cfg.le_layer_of_forall (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 
         exact (conjClosure_mono (hlift.2.1.trans hHG)).trans hNLY
       have hBL : B ≤ L :=
         perfect_le_of_le_sup (K := G) (fun k hk l hl => h.normal k hk l hl) hYG
-          (comm_of_card_three h3) (Subgroup.isPerfect_iff.mpr hB) hBN
+          (commute_of_card_three_ch615 h3) (Subgroup.isPerfect_iff.mpr hB) hBN
       exact hYL (hlift.1.trans hBL)
   have hpair : ∀ a ∈ {x | ∃ g ∈ G, ∃ y ∈ Y, x = g * y * g⁻¹},
       ∀ b ∈ {x | ∃ g ∈ G, ∃ y ∈ Y, x = g * y * g⁻¹}, a * b = b * a := by
@@ -247,8 +227,8 @@ theorem Emb5Cfg.le_layer_of_forall (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 
         = g₁ * (y₁ * (g₁⁻¹ * g₂ * y₂ * (g₁⁻¹ * g₂)⁻¹)) * g₁⁻¹ := by group
       _ = g₁ * ((g₁⁻¹ * g₂ * y₂ * (g₁⁻¹ * g₂)⁻¹) * y₁) * g₁⁻¹ := by rw [← h1]
       _ = g₂ * y₂ * g₂⁻¹ * (g₁ * y₁ * g₁⁻¹) := by group
-  have hNcomm := closure_comm_of_pairwise hpair
-  obtain ⟨a, b, hab⟩ := exists_not_comm_of_isQuasisimple h.quasi
+  have hNcomm := GroupTheory.TwoWeights.closure_comm hpair
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h.quasi
   exact hab (Subtype.ext (hNcomm a (h.le_conj a.2) b (h.le_conj b.2)))
 
 end D0

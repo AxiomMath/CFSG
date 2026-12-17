@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZQ14
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 set_option linter.unusedSectionVars false
 
@@ -109,19 +110,6 @@ theorem rootChar_signs (b : Fin Tag.D4.rank → Kˣ) (h2 : b 2 = 1) {β₀ β₁
     rootChar b v = (-1 : Kˣ) ^ (β₀ * v 0 + β₁ * v 1 + β₃ * v 3) := by
   rw [rootChar_J2 b h2, zpow_sign h0, zpow_sign h1, zpow_sign h3, _root_.zpow_add, _root_.zpow_add]
 
-theorem neg_one_zpow_eq_one_iff (hK2 : ringChar K ≠ 2) (n : ℤ) :
-    (-1 : Kˣ) ^ n = 1 ↔ n % 2 = 0 := by
-  rcases Int.even_or_odd n with he | ho
-  · rw [he.neg_one_zpow]
-    simp only [true_iff]
-    exact Int.even_iff.1 he
-  · rw [ho.neg_one_zpow]
-    have hne : (-1 : Kˣ) ≠ 1 := fun h => Ring.neg_one_ne_one_of_char_ne_two hK2
-      (by simpa using congrArg (fun u : Kˣ => (u : K)) h)
-    have : n % 2 = 1 := Int.odd_iff.1 ho
-    simp only [hne, false_iff]
-    omega
-
 theorem neg_one_zpow_eq_neg_one {n : ℤ} (h : n % 2 ≠ 0) : (-1 : Kˣ) ^ n = -1 := by
   have : Odd n := Int.odd_iff.2 (by omega)
   exact this.neg_one_zpow
@@ -137,7 +125,7 @@ theorem rootChar_one_or_neg_one (b : Fin Tag.D4.rank → Kˣ) (h2 : b 2 = 1) {β
   by_cases hp : parE β₀ β₁ β₃ v
   · left
     refine ⟨hp, ?_⟩
-    have := (neg_one_zpow_eq_one_iff hK2 _).2 hp
+    have := (neg_one_zpow_eq_one_iff_emod hK2 _).2 hp
     rw [this]; simp
   · right
     refine ⟨hp, ?_⟩

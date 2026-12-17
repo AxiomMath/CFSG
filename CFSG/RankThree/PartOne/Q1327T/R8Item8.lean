@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartOne.KF.ClsPOmegaMinus
 import CFSG.RankThree.PartOne.KF.ClsOmegaMinusUpper
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -35,10 +37,6 @@ theorem card_multiplier_psl_four_dvd_two {f : ℕ} (hf : 1 ≤ f) :
   rw [hgen, hodd]
   rcases hexc with h | h <;> rw [h] <;> simp
 
-theorem not_dvd_of_dvd_two' {p N : ℕ} (hp5 : 5 ≤ p) (hN : N ∣ 2) : ¬ p ∣ N := fun h => by
-  have := Nat.le_of_dvd (by norm_num) (h.trans hN)
-  omega
-
 theorem scalar_pow_one_of_bot {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {K : Type}
     [Field K] (M : Subgroup (GL ι K)) (hbot : (StatedScalars ι K).subgroupOf M = ⊥) (c : Kˣ)
     (hc : Matrix.GeneralLinearGroup.scalar ι c ∈ M) : c ^ 1 = 1 := by
@@ -51,15 +49,6 @@ theorem scalar_pow_one_of_bot {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempt
   simp [Matrix.GeneralLinearGroup.coe_scalar] at h2
   rw [pow_one]
   exact Units.ext (by simpa using h2)
-
-theorem scalar_pow_four_of_mem_statedSL {K : Type} [Field K] (c : Kˣ)
-    (hc : Matrix.GeneralLinearGroup.scalar (Fin 4) c ∈ StatedSL 4 K) : c ^ 4 = 1 := by
-  have h1 := N143X.det_eq_one_of_mem_statedSL' hc
-  have h2 : ((Matrix.GeneralLinearGroup.scalar (Fin 4) c : GL (Fin 4) K) :
-      Matrix (Fin 4) (Fin 4) K).det = (c : K) ^ 4 := by
-    simp [Matrix.GeneralLinearGroup.scalar]
-  rw [h2] at h1
-  exact Units.ext (by simpa using h1)
 
 theorem exists_lifted_plane {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     [Finite K] (M : Subgroup (GL ι K)) {Q : Type} [Group Q] [Finite Q] {p g : ℕ}
@@ -97,12 +86,12 @@ theorem row8U3At_leaf8_one
   rw [hq2] at hmod
   have hZ : Subgroup.center Q = ⊥ :=
     center_eq_bot_of_multiplier h.prime hGA h.quasisimple h.center_p (t := .PSp) (n := 3)
-      (f := q.exponent) ⟨hmod.1, Or.inl hmod⟩ (R8.not_dvd_of_dvd_two' hp5
+      (f := q.exponent) ⟨hmod.1, Or.inl hmod⟩ (not_dvd_of_dvd_two' hp5
         (KFU.card_multiplier_psp_dvd_two (n := 3) (f := q.exponent) q.exponent_pos))
   refine ⟨hZ, fun _ => ?_⟩
   exfalso
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
-  have hchar : CharP K 2 := N143X.charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hbot := KFU.statedScalars_subgroupOf_statedSp_eq_bot (K := K) (n := 3) (by norm_num)
   obtain ⟨F, hFel, hFM, hFc, hFmax⟩ := R8.exists_lifted_plane (StatedSp 3 K) h hZ e (d := 1)
     (fun c hc => R8.scalar_pow_one_of_bot _ hbot c hc)
@@ -130,7 +119,7 @@ theorem row8U3At_leaf8_two
   refine ⟨hZ, fun _ => ?_⟩
   exfalso
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hmod
-  have hchar : CharP K 2 := N143X.charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hbot := KFU.statedScalars_subgroupOf_statedOmega_quadMinus_eq_bot (K := K) (b := b)
     (c := c)
   obtain ⟨F, hFel, hFM, hFc, hFmax⟩ := R8.exists_lifted_plane
@@ -147,29 +136,29 @@ theorem row8U3At_leaf8_zero
   obtain ⟨q, hq2, hv, ⟨e0⟩⟩ := hX
   have hp5 := h.five_le
   have : Fact p.Prime := ⟨h.prime⟩
-  have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+  have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
   rw [hq2] at hmod
   have hmod' : StatedClassicalModel (Q ⧸ Subgroup.center Q) .PSL 4 2 q.exponent := hmod
   have hZ : Subgroup.center Q = ⊥ :=
     center_eq_bot_of_multiplier h.prime hGA h.quasisimple h.center_p (t := .PSL) (n := 4)
-      (f := q.exponent) ⟨hmod'.1, Or.inl hmod'⟩ (R8.not_dvd_of_dvd_two' hp5
+      (f := q.exponent) ⟨hmod'.1, Or.inl hmod'⟩ (not_dvd_of_dvd_two' hp5
         (R8.card_multiplier_psl_four_dvd_two q.exponent_pos))
   refine ⟨hZ, fun hW => ?_⟩
   exfalso
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod'
-  have hchar : CharP K 2 := N143X.charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hpd : ¬ p ∣ 4 := fun hd => by
     have := Nat.le_of_dvd (by norm_num) hd
     omega
   obtain ⟨F, hFel, hFM, hFc, hFmax⟩ := R8.exists_lifted_plane (StatedSL 4 K) h hZ e (d := 4)
-    (fun c hc => R8.scalar_pow_four_of_mem_statedSL c hc) hpd
+    (fun c hc => LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.LinThree.scalar_pow_four_eq_one c hc) hpd
   have := hFel
   by_cases he2 : orderOf ((Nat.card K : ℕ) : ZMod p) = 2
   ·
     let ce : Q ≃* (Q ⧸ Subgroup.center Q) :=
       QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
     obtain ⟨m, u, hu, hm0, hmn, hm3, hmo⟩ := R8.row8_weight_numbers hK (StatedSL 4 K)
-      (ce.trans e) hp5 (d := 4) (fun c hc => R8.scalar_pow_four_of_mem_statedSL c hc) hpd h.elem
+      (ce.trans e) hp5 (d := 4) (fun c hc => LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.LinThree.scalar_pow_four_eq_one c hc) hpd h.elem
       h.card (fun D hD hDc hĒD => by simpa [hZ] using h.max D hD hDc hĒD) hW
     have hu2 : orderOf u = 2 := by
       rw [← orderOf_units, hu, ← hK]

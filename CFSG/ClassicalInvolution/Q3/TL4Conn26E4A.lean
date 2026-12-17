@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26E4X
 public import CFSG.ClassicalInvolution.Q3.TL4Conn261
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26Nbr
+import CFSG.ClassicalInvolution.Q3.Q3CLFrame274
+import CFSG.ClassicalInvolution.Q3.Q3T8C262A
 
 public section
 
@@ -96,8 +98,8 @@ theorem TightStd8R.eq_J_of_mem_X (hs : TightStd8R r n Rd Sd z J S R T W t)
     obtain ⟨φ⟩ := hE
     rw [← hgW]
     exact ⟨(muGroupConjEquivGen hΩ g W).symm.trans φ⟩
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hs.hT.1 hs.hT.2.1
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hs.hT.1 hs.hT.2.1
   have hRD : R ∈ DSet Ω W₂ := ⟨hs.hR.1, fun x hx => hSN x (hRS₂ hx)⟩
   have hTD : T ∈ DSet Ω W₂ := ⟨hs.hT.1, fun x hx => hSN x (hTS₂ hx)⟩
   obtain ⟨r₀, hr₀R, hr₀W⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW₂ hRD
@@ -112,7 +114,7 @@ theorem TightStd8R.eq_J_of_mem_X (hs : TightStd8R r n Rd Sd z J S R T W t)
     obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hV₀U
     exact h4
   have hzLV : zL ∈ L ⊓ W₂ := T3.mem_of_isPGroup hzL inf_le_left hV₀2 (by omega)
-  obtain ⟨ρL, hρL⟩ := exists_rep_of_involution_mem_gen c₂ hP.cls hL hzL hzLV.2
+  obtain ⟨ρL, hρL⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c₂ hP.cls hL hzL hzLV.2
   have hρLL : ρL.K = L := hρL
   by_cases hLK : L = K
   · exact absurd (hLK ▸ hLX) hKX
@@ -172,7 +174,7 @@ theorem TightStd8R.sup_omegaNbrGen_ne_top (hs : TightStd8R r n Rd Sd z J S R T W
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore Rd)) := hs.hyp
   have hΛN : tightCore Rd ⊔ omegaNbrGen (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) ≤
       sigmaNorm (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) :=
-    sup_le (s26_le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hs.mem Relation.ReflTransGen.refl)
+    sup_le (T7A.le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hs.mem Relation.ReflTransGen.refl)
       (omegaNbrGen_le_sigmaNorm hΩ.conjInvariant hs.mem)
   intro htop
   rw [htop, top_le_iff] at hΛN
@@ -298,7 +300,7 @@ theorem TightStd8R.exists_zStar_conj_of_not_le (hs : TightStd8R r n Rd Sd z J S 
   have hJX : J ≤ X := le_omegaNbrGen hs.hJ
   have htX : t ∈ X := hJX hs.ht.mem
   have htT : t ∈ (S₂ : Subgroup Y) := by
-    have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hs.hT.1 hs.hT.2.1
+    have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hs.hT.1 hs.hT.2.1
     have h8 : 8 ≤ Nat.card T := Sec6Gen.eight_le_of_mem_RSet hΩ hs.hT.1
     exact hTS₂ (T3.mem_of_isPGroup hs.ht hs.hT.2.1 hTsyl.2.1 (by omega))
   let SH : Sylow 2 ↥X := AscP1Nine3.sylowOfIsSylow2In₉ hS₂X
@@ -382,7 +384,7 @@ theorem TightStd8R.exists_conj_mul_E4_of_not_le (hs : TightStd8R r n Rd Sd z J S
   set gX : ↥X := ⟨g, hgX⟩ with hgXdef
   have hne' : gX⁻¹ * zt * gX ≠ zt := fun e => hne (congrArg Subtype.val e)
   have hcomm' : zt * (gX⁻¹ * zt * gX) = gX⁻¹ * zt * gX * zt := Subtype.ext hcomm
-  rcases isConj_or_mem_omegaNbr_gen hΛ.hyp hJΛ hA (hΛ.noTwins _ hJΛ) hz hne' hcomm' with
+  rcases Q3CL.Frame.T8.isConj_or_mem_omegaNbr hΛ.hyp hJΛ hA (hΛ.noTwins _ hJΛ) hz hne' hcomm' with
     hconj | hnbr
   · obtain ⟨c, hc⟩ := isConj_iff.mp hconj
     exact ⟨c.1, c.2, congrArg Subtype.val hc⟩

@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBConju
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EUDesc
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralLiftStructure
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -84,27 +86,6 @@ theorem eq_or_eq_of_isComponent {G : Type*} [Group G] [Finite G] {L R Y : Subgro
   have := Y.nontrivial_iff_ne_bot.mp inferInstance
   exact this hbot
 
-theorem specialRho_inl_injective (k : Type*) [Field k] :
-    Function.Injective ((specialRho (K := k)).comp (MonoidHom.inl _ _)) := by
-  rw [injective_iff_map_eq_one]
-  intro U hU
-  have h1 := congrArg (fun g : DeterminantIsometries k => g.val 1) hU
-  simp only [MonoidHom.comp_apply, MonoidHom.inl_apply, specialRho_apply] at h1
-  apply Subtype.ext
-  simpa using h1
-
-theorem specialRho_inr_injective (k : Type*) [Field k] :
-    Function.Injective ((specialRho (K := k)).comp (MonoidHom.inr _ _)) := by
-  rw [injective_iff_map_eq_one]
-  intro U hU
-  have h1 := congrArg (fun g : DeterminantIsometries k => g.val 1) hU
-  simp only [MonoidHom.comp_apply, MonoidHom.inr_apply, specialRho_apply] at h1
-  have h2 : ((U⁻¹ : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) = 1 := by
-    simpa using h1
-  have h3 : U⁻¹ = 1 := Subtype.ext h2
-  rw [inv_eq_one] at h3
-  exact h3
-
 section Orth
 
 variable {k : Type} [Field k] [Finite k] {W : Type} [AddCommGroup W] [Module k W]
@@ -126,7 +107,7 @@ theorem component_equiv_sl_of_split (Q : QuadraticForm k W) (hQ : Q.polarBilin.N
     intro hq3
     obtain ⟨hprime, -⟩ := hexc (Or.inr ⟨⟨hdim, hsplit⟩, Or.inr hq3⟩)
     have : Group.IsSolvable (TauCeti.QuadraticMap.orthogonalGroup Q) :=
-      isSolvable_of_prime_dvd_card_eq_or_eq hprime
+      Quasithin.SzG11G94.isSolvable_of_prime_divisors hprime
     have : Group.IsSolvable Y :=
       Group.isSolvable_of_isSolvable_injective (f := Y.subtype) Y.subtype_injective
     have : Nontrivial Y := CFSG.LocalCores.isQuasisimple_nontrivial hY.1
@@ -151,10 +132,10 @@ theorem component_equiv_sl_of_split (Q : QuadraticForm k W) (hQ : Q.polarBilin.N
   rcases eq_or_eq_of_isComponent hL hR hsup hY with hYL | hYR
   · exact ⟨(MulEquiv.subgroupCongr hYL).trans
       (((determinantLeftFactor k).equivMapOfInjective e₀.symm.toMonoidHom
-        e₀.symm.injective).symm.trans (MonoidHom.ofInjective (specialRho_inl_injective k)).symm)⟩
+        e₀.symm.injective).symm.trans (MonoidHom.ofInjective (StandardType.LayerExcThree.injective_specialRho_inl k)).symm)⟩
   · exact ⟨(MulEquiv.subgroupCongr hYR).trans
       (((determinantRightFactor k).equivMapOfInjective e₀.symm.toMonoidHom
-        e₀.symm.injective).symm.trans (MonoidHom.ofInjective (specialRho_inr_injective k)).symm)⟩
+        e₀.symm.injective).symm.trans (MonoidHom.ofInjective (StandardType.LayerExcThree.injective_specialRho_inr k)).symm)⟩
 
 theorem commutator_equiv_psl_of_nonsplit (Q : QuadraticForm k W)
     (hQ : Q.polarBilin.Nondegenerate) (hodd : Odd (Nat.card k)) (hdim : finrank k W = 4)
@@ -176,7 +157,7 @@ theorem commutator_equiv_psl_of_nonsplit (Q : QuadraticForm k W)
         (δ : k))) := by
     ext A
     rw [MonoidHom.mem_ker, CatalogueBOrthogonalFourNonsplit.specialRho_eq_one_iff_sign,
-      OddSelector.mem_center_sl_two_iff]
+      mem_center_SL_iff]
   refine ⟨hquasi, CatalogueBOrthogonalFourNonsplit.extension (δ : k), inferInstance, inferInstance,
     CatalogueBOrthogonalFourNonsplit.extension_card _, ⟨?_⟩⟩
   exact (MulEquiv.subgroupCongr hc).trans
@@ -255,7 +236,7 @@ theorem anti_type (hp : p ≠ 2) {A : GL (Fin 4) K}
   have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
     have h1 := congrArg h.fixedField.subtype h0
     rw [map_ofNat, map_zero] at h1
-    exact two_ne_zero_of_odd h hp h1
+    exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp h1
   have : Group.IsPerfect Y := ⟨hY.2.2.1⟩
   rcases hμ1 with hμ1 | hμ1
   swap
@@ -281,7 +262,7 @@ theorem anti_type (hp : p ≠ 2) {A : GL (Fin 4) K}
       TauCeti.QuadraticMap.orthogonalGroup (CatalogueBOrthogonalDescent.originalQuadratic B') :=
     (fixedCommutingEquiv h _ hτ₀ hτ₀B).trans
       (Φ.trans (MulEquiv.subgroupCongr (isometryGroup_eq_orthogonalGroup B' hsym h2)))
-  have hY' := isComponent_map_of_isComponent Φ' hY₁
+  have hY' := LocalCores.isComponent_map_mulEquiv Φ' hY₁
   let eYY' : Y ≃* (Y.subgroupOf (fixedSubgroup (antiConjA h hAu))).map Φ'.toMonoidHom :=
     eY.symm.trans ((Y.subgroupOf _).equivMapOfInjective _ Φ'.injective)
   by_cases hsplit : ∃ S : Submodule h.fixedField
@@ -297,7 +278,7 @@ theorem anti_type (hp : p ≠ 2) {A : GL (Fin 4) K}
           (Or.inl ⟨hKodd, Or.inr (Or.inl hdim)⟩)
       obtain ⟨ψ₀, -, hQψ, -⟩ := hsplitm hdim hsplit (by omega) (by omega)
       exact det_sq_of_split_descent h hp (fun v => rfl) hb1 ht hdim B' hB'v hsym ψ₀ hQψ
-    · obtain ⟨a', b', hab⟩ := OddClassSelector.exists_sq_add_sq hKodd (-1)
+    · obtain ⟨a', b', hab⟩ := exists_sq_add_sq_of_odd hKodd (-1)
       have hk2' : ringChar h.fixedField ≠ 2 := by
         intro hc
         apply h2
@@ -309,7 +290,7 @@ theorem anti_type (hp : p ≠ 2) {A : GL (Fin 4) K}
   · right
     obtain ⟨hquasi, E', _, _, hE', ⟨eC⟩⟩ :=
       commutator_equiv_psl_of_nonsplit _ hQ' hKodd hdim hsplit
-    have hYeq := LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hY' hquasi
+    have hYeq := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hY' hquasi
     have h3K : 3 ≤ Nat.card h.fixedField := by
       rw [hK]
       have h3p : 3 ≤ p := by have := h.prime.two_le; omega

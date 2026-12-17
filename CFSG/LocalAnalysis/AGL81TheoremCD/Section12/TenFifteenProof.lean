@@ -61,8 +61,6 @@ import CFSG.LargeExtraspecial.S6SevenC
 import CFSG.LargeExtraspecial.S8FusE
 import CFSG.LargeExtraspecial.S8Lin
 import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
-import CFSG.LieType.Universal.Spin
-import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeIdent
 import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCarrierSimple
 import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCaseThreeAssembly
@@ -96,6 +94,7 @@ import CFSG.RankThree.PartOne.KF.F128Cyclic
 import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
 import CFSG.Sporadic.Recognition.LyonsFinalDist2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -236,37 +235,16 @@ theorem mem_iSup_sup_centralizer_sSup {𝓑 : Set (Subgroup X)}
   simpa only [mul_inv_cancel_left] using Subgroup.mul_mem_sup hq hzC
 
 omit [Finite X] in
-private lemma conj_mem_centralizer_of_mem_normalizer {B : Subgroup X} {t c : X}
-    (ht : t ∈ Subgroup.normalizer (B : Set X))
-    (hc : c ∈ Subgroup.centralizer (B : Set X)) :
-    t * c * t⁻¹ ∈ Subgroup.centralizer (B : Set X) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro b hb
-  have hb' : t⁻¹ * b * t ∈ B := (Subgroup.mem_normalizer_iff''.mp ht b).mp hb
-  calc b * (t * c * t⁻¹) = t * (t⁻¹ * b * t * c) * t⁻¹ := by group
-    _ = t * (c * (t⁻¹ * b * t)) * t⁻¹ := by rw [hc (t⁻¹ * b * t) hb']
-    _ = (t * c * t⁻¹) * b := by group
-
-omit [Finite X] in
 private lemma conj_mem_sup_centralizer_of_mem_centralizer {B S : Subgroup X}
     (hSB : S ≤ Subgroup.normalizer (B : Set X))
     {c : X} (hc : c ∈ Subgroup.centralizer (B : Set X)) {t : X} (ht : t ∈ S) :
     c * t * c⁻¹ ∈ S ⊔ Subgroup.centralizer (B : Set X) := by
   have hu : t⁻¹ * c * t * c⁻¹ ∈ Subgroup.centralizer (B : Set X) := by
     simpa only [inv_inv] using
-      mul_mem (conj_mem_centralizer_of_mem_normalizer (inv_mem (hSB ht)) hc) (inv_mem hc)
+      mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem (hSB ht)) hc) (inv_mem hc)
   have h : c * t * c⁻¹ = t * (t⁻¹ * c * t * c⁻¹) := by group
   rw [h]
   exact Subgroup.mul_mem_sup ht hu
-
-omit [Finite X] in
-private lemma exists_mul_mem_centralizer_of_mem_sup {B : Subgroup X} {x : X}
-    (hx : x ∈ B ⊔ Subgroup.centralizer (B : Set X)) :
-    ∃ b ∈ B, ∃ c ∈ Subgroup.centralizer (B : Set X), b * c = x := by
-  have hx' : x ∈ (↑(B ⊔ Subgroup.centralizer (B : Set X)) : Set X) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left B (Subgroup.centralizer (B : Set X))
-    (Subgroup.centralizer_le_normalizer (B : Set X)), Set.mem_mul] at hx'
-  exact hx'
 
 omit [Finite X] in
 private lemma conj_mem_inf_normalizer_sup_centralizer_of_mem_centralizer {B S : Subgroup X}
@@ -282,11 +260,11 @@ private lemma conj_mem_inf_normalizer_sup_centralizer_of_mem_centralizer {B S : 
   have hNC : Subgroup.normalizer (B : Set X) ≤
       Subgroup.normalizer (Subgroup.centralizer (B : Set X) : Set X) :=
     Subgroup.le_normalizer_of_normal_subgroupOf (Subgroup.centralizer_le_normalizer (B : Set X))
-  obtain ⟨b, hb, c₂, hc₂, hw⟩ := exists_mul_mem_centralizer_of_mem_sup hB
+  obtain ⟨b, hb, c₂, hc₂, hw⟩ := exists_mul_eq_of_mem_sup_centralizer hB
   set u : X := y * s * y⁻¹ * s⁻¹ with hu
   have huC : u ∈ Subgroup.centralizer (B : Set X) := by
     have h1 : s * y⁻¹ * s⁻¹ ∈ Subgroup.centralizer (B : Set X) :=
-      conj_mem_centralizer_of_mem_normalizer (hSB hs) (inv_mem hyC)
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSB hs) (inv_mem hyC)
     have h2 : y * s * y⁻¹ * s⁻¹ ∈ Subgroup.centralizer (B : Set X) := by
       simpa only [mul_assoc] using mul_mem hyC h1
     rwa [← hu] at h2
@@ -345,7 +323,7 @@ private lemma conj_mem_inf_normalizer_sup_centralizer_of_mem_normalizer_inf {B S
       ((B ⊓ Subgroup.normalizer (S : Set X) : Subgroup X) : Set X) :=
     mul_mem (mul_mem (mul_mem hyP (hP s hs))
       (inv_mem hyP)) (inv_mem (hP s' hs'))
-  obtain ⟨b, hb, c₂, hc₂, hw⟩ := exists_mul_mem_centralizer_of_mem_sup hB
+  obtain ⟨b, hb, c₂, hc₂, hw⟩ := exists_mul_eq_of_mem_sup_centralizer hB
   have hc₂P : c₂ ∈ Subgroup.normalizer
       ((B ⊓ Subgroup.normalizer (S : Set X) : Subgroup X) : Set X) :=
     Subgroup.centralizer_le_normalizer
@@ -777,10 +755,10 @@ theorem tenFifteenSigma_of_twelveCtx
   have : IsSimpleGroup G := h.cstar.simple
   have hphase : TwoLocalPhaseThree M H := h.twoLocalPhaseThree
   have hMtop : M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper hMtop
-  have h86 : Asc81bEightSix := CFSG.AGLEmbedding.asc81bEightSix_of_bhs
+  have h86 : Asc81bEightSix := CFSG.AGLEmbedding.asc81bEightSix_of_tenThree
     CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have h93 : Asc81bNineThree := CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.asc81bNineThree_holds
   have hD2 : NoXBlockFor G := noXBlockFor_of_standingGen h1 h2 h25 h.cstar.toStandingGen

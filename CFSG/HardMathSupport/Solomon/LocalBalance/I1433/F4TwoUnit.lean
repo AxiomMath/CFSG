@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Inner
 public import CFSG.HardMathSupport.Solomon.Coordinator.I25_3Quasi
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSL
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUStd
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_unitary_pinning {ν : ℕ} (hν : 3 ≤ ν) {ψ : SL(ν, L) →* 
     congr 2
     rw [hd a b hab]
     simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-      RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+      RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     have h0 : (d a : L) ≠ 0 := Units.ne_zero _
     have h0' : (d b : L) ≠ 0 := Units.ne_zero _
     field_simp
@@ -237,7 +238,7 @@ theorem glaPComponent_of_rational {C : Type} [Group C] [Finite C] (S : LangSetup
   set R := rationalComponent S.ρ S.Γ (rootCharHom a) i with hR
   obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i
   have hcompR : IsComponentOf R (S.Γ ⊓ Subgroup.centralizer {d}) :=
-    ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple hq⟩
+    ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
   have hCdrange : S.Γ ⊓ Subgroup.centralizer {d} ≤ ι.range := fun y hy => by
     rw [hrange]
     exact (Subgroup.mem_inf.1 hy).1

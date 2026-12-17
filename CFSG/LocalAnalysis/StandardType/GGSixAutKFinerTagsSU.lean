@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsFactors
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivSUTag
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_coreFamily_su_excThree (h : UnitaryFieldData 2 f K) (hK : 16 ≤ 
   have hSdet : ∀ c, S c ≤ H₀ := by
     intro c
     refine le_inf (hS.1 c) ?_
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (hS.2.2.1 c)]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hS.2.2.1 c)]
     exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 := hS.mono inf_le_left hSdet
   have hdet : ∀ g : GL (Fin n) K, g ∈ (Matrix.GeneralLinearGroup.det).ker ↔
@@ -100,7 +101,7 @@ theorem ggNotExcThree_of_isComponentOf_su [Finite G] {f m : ℕ} (hf : 2 ≤ f) 
   have hker₁ : ψ₁.ker ≤ Subgroup.center ↥(unitarySU 2 f (GaloisField 2 (2 * f)) (m + 1)) :=
     SUTorus.ker_comp_symm_le hker Φ
   set E := Subgroup.zpowers y with hEdef
-  have hE : IsPGroup p E := ggIsPGroup_zpowers_of_pow_eq_one hy
+  have hE : IsPGroup p E := isPGroup_zpowers_four hy
   obtain ⟨A, hA, hAc⟩ := suInnerDiagConj hF hn G ψ hker y hdiag
   have hpair : (y⁻¹, P * A * P⁻¹) ∈ SUTorus.suPairs ψ₁ :=
     SUTorus.mem_suPairs_transfer P hP hSU hA fun u => by
@@ -150,7 +151,7 @@ theorem ggNotExcThree_of_isComponentOf_su [Finite G] {f m : ℕ} (hf : 2 ≤ f) 
     exact hpe.1
   obtain ⟨β, S, ⟨hSC, hSn, hSq, hder, -⟩, hgood⟩ :=
     exists_coreFamily_su_excThree h hK16 hodd hnorm
-  rw [← ggCentralizer_zpowers_eq, ← hr₁] at hK
+  rw [← centralizer_zpowers', ← hr₁] at hK
   obtain ⟨c, rfl⟩ := LayerPDiv.exists_eq_map_of_isComponentOf ψ₁ hker₁
     (LayerFacts.map_ggSUCent_le hEA) (LayerFacts.normal_map_ggSUCent hker₁)
     (LayerFacts.commutator_le_map_ggSUCent hker₁) S hSC hSn hSq hder hK

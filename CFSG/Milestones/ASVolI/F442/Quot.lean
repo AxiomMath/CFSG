@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F442.Perm
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -25,20 +26,6 @@ theorem burnsideF42g_fixIn_of_mul {H X : Subgroup M} {t c : M} (htX : t ∈ X)
   rw [e]
   exact X.mul_mem hkc htX
 
-theorem burnsideF42g_mem_zpowers_iff {G : Type*} [Group G] {g y : G} (hg : g * g = 1) :
-    y ∈ Subgroup.zpowers g ↔ y = 1 ∨ y = g := by
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, zpow_two, hg, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, zpow_two, hg, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
 variable [Finite M] {H X : Subgroup M} {t : M}
 
 omit [Finite M] in
@@ -55,7 +42,7 @@ theorem burnsideF42g_quot_data (htH : t ∈ H) (htX : t ∈ X) (hcen : ∀ h ∈
   have ht'2 : t' * t' = 1 := Subtype.ext ht2
   have hmemN : ∀ n : ↥H, n ∈ Subgroup.zpowers t' ↔ (n : M) = 1 ∨ (n : M) = t := by
     intro n
-    rw [burnsideF42g_mem_zpowers_iff ht'2]
+    rw [mem_zpowers_iff_of_mul_self ht'2]
     constructor
     · rintro (rfl | rfl)
       · exact Or.inl rfl

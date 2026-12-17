@@ -76,11 +76,11 @@ theorem false_of_field_host_spare
   have hLg_ne_Lt : Lg ≠ Lt := hgLt
   have hLgt_map : Lgt.map (MulAut.conj tbar).toMonoidHom = Lg := by
     rw [hLgtdef]
-    have h := CFSG.GroupTheory.map_conj_map_conj_inv tbar Lg
+    have h := map_conj_inv_map_conj_eq tbar Lg
     rwa [htbari] at h
   have hLt_map : Lt.map (MulAut.conj tbar).toMonoidHom = L := by
     rw [hLtdef]
-    have h := CFSG.GroupTheory.map_conj_map_conj_inv tbar L
+    have h := map_conj_inv_map_conj_eq tbar L
     rwa [htbari] at h
   have hLgt_ne_L : Lgt ≠ L := by
     intro h
@@ -280,7 +280,7 @@ theorem false_of_field_host_spare
     exact CFSG.pPrimeCore_coprime_card.coprime_dvd_right hKdvd
   have hK_le_odd : K ≤ oddIn P := by
     let : (K.subgroupOf P).Normal := hKN
-    have h := CFSG.subgroupOf_le_pPrimeCore_map (p := 2) (K := K) (H := P) inf_le_right hcopK
+    have h := subgroupOf_le_pPrimeCore_map_local (p := 2) (K := K) (H := P) inf_le_right hcopK
     simpa [oddIn] using h
   have hvC : (vM : G) ∈ centralizer ({t} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr htvG.symm
@@ -402,11 +402,11 @@ theorem false_of_field_host_spare
     (by rw [Subgroup.normalizer_eq_top_iff.mpr Subgroup.normal_top]; exact le_top) hker
   have hAeq : Cv.map π = A := by
     have h1 : Cv = ⊤ ⊓ centralizer ((Subgroup.zpowers vM : Subgroup ↥M) : Set ↥M) := by
-      rw [hCvdef, top_inf_eq, CFSG.GroupTheory.centralizer_zpowers_eq]
+      rw [hCvdef, top_inf_eq, UnbalancedLayer.centralizer_zpowers_eq]
     rw [hAdef]
     rw [h1, hmap, Subgroup.map_top,
       MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective (pPrimeCore 2 ↥M))]
-    rw [top_inf_eq, MonoidHom.map_zpowers, CFSG.GroupTheory.centralizer_zpowers_eq]
+    rw [top_inf_eq, MonoidHom.map_zpowers, UnbalancedLayer.centralizer_zpowers_eq]
   let Qbar : Subgroup X := (Q.subgroupOf M).map π
   have hQbarA : Qbar ≤ A := by
     rintro _ ⟨q, hq, rfl⟩
@@ -502,7 +502,7 @@ theorem false_of_field_host_spare
   have hQZ : Open.fusionZStar ↥Q = Open.fusionOddCore ↥Q :=
     fusionZStar_eq_fusionOddCore_of_schurMult2L3 hmult (X := ↥Q) (by omega) hQmodel
   have hQoddZ : Odd (Nat.card (Open.fusionZStar ↥Q)) := by
-    rw [hQZ, CFSG.ComponentClassification.UnbalancingLocal.fusionOddCore_eq_pPrimeCore]
+    rw [hQZ, EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
     exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
   have hQcard : Nat.card ↥Q = Nat.card (↥Q ⧸ Open.fusionZStar ↥Q) *
       Nat.card (Open.fusionZStar ↥Q) :=

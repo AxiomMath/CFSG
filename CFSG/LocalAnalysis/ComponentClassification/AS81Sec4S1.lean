@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowIso
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Defs
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,16 +80,6 @@ theorem eq_or_eq_of_sylModel {A R : Subgroup G} {g : G} {E F S₁ Q E' F' U : Su
     | exact Or.inr (h.trans hF.symm)
     | exact absurd (hE.trans hF.symm) hne
 
-omit [Finite G] in
-theorem isElemAbelian_map {K : Subgroup G} (hK : IsElemAbelian 2 K) (f : G →* G) :
-    IsElemAbelian 2 (K.map f) := CFSG.SectionRank.isElemAbelian_map hK _
-
-theorem mem_normalizer_of_map_conj_le {K : Subgroup G} {x : G}
-    (h : K.map (MulAut.conj x).toMonoidHom ≤ K) : x ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge h
-    (le_of_eq (card_map_of_injective (MulAut.conj x).injective).symm)
-
 theorem normalizer_le_of_sylModel {A R : Subgroup G} {g : G} {E F S₁ Q E' F' U : Subgroup G}
     {z : G} {k : ℕ} (hset : Sec4Setting G A R g E F)
     (hSN : IsSylowOf 2 S₁ (normalizer ((E ⊔ F : Subgroup G) : Set G)))
@@ -100,12 +92,12 @@ theorem normalizer_le_of_sylModel {A R : Subgroup G} {g : G} {E F S₁ Q E' F' U
       V.map (MulAut.conj x).toMonoidHom ≤ E ⊔ F := by
     intro V hV hVe hc
     have hle : V.map (MulAut.conj x).toMonoidHom ≤ S₁ := hS₁ ▸ map_mono hV
-    rcases eq_or_eq_of_sylModel hset hSN hm hle (isElemAbelian_map hVe _)
+    rcases eq_or_eq_of_sylModel hset hSN hm hle (Sec2.isElemAbelian_map hVe _)
       (by rw [card_map_of_injective (MulAut.conj x).injective, hc]; norm_num) with h | h <;>
       rw [h]
     · exact le_sup_left
     · exact le_sup_right
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rw [Subgroup.map_sup]
   exact sup_le (key E (le_sup_left.trans hEF) hset.frame.elemE hset.frame.cardE)
     (key F (le_sup_right.trans hEF) hset.frame.elemF hset.frame.cardF)

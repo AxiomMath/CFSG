@@ -91,7 +91,7 @@ theorem isCycle_of_isPermOf (hn : 3 ≤ m + 1) (hnq : (m + 1, 2 ^ f) ≠ (3, 2))
     (hzC : z ∉ Subgroup.centralizer (Bs : Set G)) (hzp : z ^ p = 1) {A : GL (Fin (m + 1)) K}
     (hA : (z, A) ∈ SUTorus.suPairs φ) {π : Equiv.Perm (Fin (m + 1))}
     (hπ : LinModel.IsPermOf (A : Matrix (Fin (m + 1)) (Fin (m + 1)) K) π) :
-    π.IsCycle ∧ π.support = Finset.univ ∧ π ^ p = 1 := by
+    π.IsCycle ∧ π.supportFinset = Finset.univ ∧ π ^ p = 1 := by
   have : Fact p.Prime := ⟨hp⟩
   have hπ1 : π ≠ 1 := by
     rintro rfl
@@ -131,7 +131,7 @@ theorem regularConj_injective {p : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^ f + 1) {
     {A : GL (Fin (m + 1)) K} (hAU : A ∈ primeFormUnitary h (idGram K (m + 1)))
     (hzA : (z, A) ∈ SUTorus.suPairs φ) {π : Equiv.Perm (Fin (m + 1))}
     (hπ : LinModel.IsPermOf (A : Matrix (Fin (m + 1)) (Fin (m + 1)) K) π) (hcyc : π.IsCycle)
-    (hsupp : π.support = Finset.univ) {g : G} (hg : g ∈ Subgroup.normalizer (φ.range : Set G))
+    (hsupp : π.supportFinset = Finset.univ) {g : G} (hg : g ∈ Subgroup.normalizer (φ.range : Set G))
     {d : Fin (m + 1) → Kˣ} (hd : SURep.GGFrameActs φ (g⁻¹ * z * g) d) :
     Function.Injective d := by
   have hnq : (m + 1, 2 ^ f) ≠ (3, 2) := fun h' => hq ⟨congrArg Prod.fst h', congrArg Prod.snd h'⟩

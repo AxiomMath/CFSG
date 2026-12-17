@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P4Lbl2
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P3F92Alg
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

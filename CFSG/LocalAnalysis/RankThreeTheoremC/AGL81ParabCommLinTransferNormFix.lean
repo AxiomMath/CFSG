@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferS3
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferCrt
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommGeneric
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -29,17 +31,6 @@ theorem pow_card_units_eq_one_of_mem_scalars {K : Type} [Field K] [Finite K] {n 
     have h1 := Matrix.SpecialLinearGroup.coe_pow g (Nat.card Kˣ)
     rw [h1, hc, ← map_pow, ← Units.val_pow_eq_pow_val, pow_card_eq_one', Units.val_one, map_one]
   exact Subtype.ext h
-
-theorem commute_of_lt_two {K : Type} [Field K] {m : ℕ} (hm : m < 2) (g h : GL (Fin m) K) :
-    g * h = h * g := by
-  rcases (show m = 0 ∨ m = 1 by omega) with rfl | rfl
-  · exact Subsingleton.elim _ _
-  · apply Units.ext
-    ext i j
-    have hi : i = 0 := Subsingleton.elim _ _
-    have hj : j = 0 := Subsingleton.elim _ _
-    subst hi hj
-    simp [Matrix.mul_apply, mul_comm]
 
 theorem three_le_of_two_le_linBlockLen {n : ℕ} {I : Set ℕ} (hI : ∀ i ∈ I, 1 ≤ i ∧ i < n)
     (hne : I.Nonempty) {a : Fin n} (ha : 2 ≤ linBlockLen n I a) : 3 ≤ n := by
@@ -185,7 +176,7 @@ theorem LinCover.toHat_mem_wSup (hPY : P ≤ Y) (hn : 1 ≤ n) (a : Fin n)
     exact hDn.map _ (C.toHat_surjective hPY)
   have hS := isQuasisimple_or_perm_three (K := K) ha
     (slEquivToGLRange (K := K) (linBlockLen n I a))
-  have hle := range_le_wSup (CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := ↥P) 2) ℓ hℓs φ
+  have hle := range_le_wSup (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥P) 2) ℓ hℓs φ
     hker hnormal hS
   exact hle ⟨⟨x, hxD⟩, rfl⟩
 

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Certificates.Kernel.TcRes.RootSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -96,7 +101,7 @@ theorem btWalk_spec (RTs : ℕ → ℕ) (ADJ BT b0 : ℕ) : ∀ c i prev acc,
     intro i prev acc h
     rw [btWalk_succ] at h
     simp only [andB_eq_true, blt_eq_true, notB_eq_true, boolRec_true, beq_eq_true,
-      beq_eq_false] at h
+      beqF_iff] at h
     obtain ⟨-, hg, hpi, hb, ⟨h0, h1⟩, hw⟩ := h
     obtain ⟨ih1, ih2⟩ := ih _ _ _ hw
     have hs : ∀ t, i + 1 + t = i + (t + 1) := fun t => by omega
@@ -209,7 +214,7 @@ theorem kerRaw_of_checks {vec : ℕ → Fin Tag.E8.rank → ℤ} {V T0 B PV MW r
     have h1 := hrc _ (hT0 j hj)
     simp only [rc5OK, strictB_eq, allLt_iff, beq_eq_true] at h1
     have h2 := h1 m hm
-    simp only [amj, amat, vecOf, boolRec_nat, beq_eq_true, h2, nadd, nmod, nsub, Fin.mk.injEq]
+    simp only [amj, amat, vecOf, nrec_eq, beq_eq_true, h2, CFSG.r_add, CFSG.nmod_eq, CFSG.r_sub, Fin.mk.injEq]
     have h10 : (10 : ZMod 5) = 0 := by decide
     have h15 : (15 : ZMod 5) = 0 := by decide
     split_ifs with h3
@@ -221,8 +226,8 @@ theorem kerRaw_of_checks {vec : ℕ → Fin Tag.E8.rank → ℤ} {V T0 B PV MW r
       linear_combination h10
   have h3 : ∀ x, fld MW 3 x % 8 = fld MW 3 x := fun x => Nat.mod_eq_of_lt (fld_lt MW 3 x)
   have hPV : ∀ x, fld PV 3 x % 8 = fld PV 3 x := fun x => Nat.mod_eq_of_lt (fld_lt PV 3 x)
-  simp only [kOK, andB_eq_true, allLt_iff, strictB_eq, beq_eq_true, blt_eq_true, nadd, nmul,
-    nmod] at hk
+  simp only [kOK, andB_eq_true, allLt_iff, strictB_eq, beq_eq_true, blt_eq_true, CFSG.r_add, CFSG.r_mul,
+    CFSG.nmod_eq] at hk
   obtain ⟨hk1, hk2⟩ := hk
   refine ⟨fun i => ?_, fun i k => ?_, ?_⟩
   · funext j
@@ -237,14 +242,14 @@ theorem kerRaw_of_checks {vec : ℕ → Fin Tag.E8.rank → ℤ} {V T0 B PV MW r
     rw [hA m j m.2 j.2]
   · have h := (hk1 i i.2).2 k k.2
     simp only [bvec, hPV]
-    rw [h.2, boolRec_nat]
+    rw [h.2, nrec_eq]
     simp only [beq_eq_true, Fin.val_inj]
     split_ifs <;> simp
   · ext a b
     have h := hk2 a a.2 b b.2
     rw [sumLt_eq] at h
     have h' := congrArg (fun x : ℕ => (x : ZMod 5)) h
-    simp only [ZMod.natCast_mod, Nat.cast_sum, Nat.cast_mul, boolRec_nat, beq_eq_true,
+    simp only [ZMod.natCast_mod, Nat.cast_sum, Nat.cast_mul, nrec_eq, beq_eq_true,
       Fin.val_inj] at h'
     rw [← Fin.sum_univ_eq_sum_range] at h'
     simp only [Matrix.mul_apply, Matrix.submatrix_apply, Matrix.of_apply, Matrix.one_apply, h3]
@@ -380,11 +385,6 @@ theorem mvRow_eq (QS : ℕ → ℕ) (Y x : ℕ) : mvRow QS Y x =
       ((geL (zOf QS Y x) 3 - geL (zOf QS Y x) 4) <<< 11520 ||| geL (zOf QS Y x) 4 <<< 15360))) := by
   simp only [mvRow, strictN_eq, sum8_eq]
   rfl
-
-theorem e8_sym : ∀ i j : Fin Tag.E8.rank, Tag.E8.symmetrizedCartan i j = Tag.E8.cartan i j := by
-  intro i j
-  change ((1 : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ) * Tag.E8.cartan) i j = _
-  rw [one_mul]
 
 section Checks
 
@@ -897,8 +897,8 @@ theorem searchRaw_of_checks
     have hL : (ndL ND j).length = (fld ND 288 j >>> 64) &&& 15 := by rw [hndL]; simp
     rw [hL] at hlen
     have h := hnd j hj
-    simp only [ndOK, strictB_eq, andB_eq_true, ble_eq_true, beq_eq_true, boolRec_true,
-      blt_eq_true, nland, nshr, nmul] at h
+    simp only [ndOK, strictB_eq, andB_eq_true, ble_gl, beq_eq_true, boolRec_true,
+      blt_eq_true, CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_mul] at h
     obtain ⟨-, -, -, hch, -⟩ := h
     obtain ⟨hrec, hcov⟩ := chWalk_spec ND _ _ _ _ _ _ _ (hch hlen)
     have ht : ∀ a < (fld ND 288 j >>> 64) &&& 15,
@@ -937,8 +937,8 @@ theorem searchRaw_of_checks
     have hL : (ndL ND j).length = (fld ND 288 j >>> 64) &&& 15 := by rw [hndL]; simp
     rw [hL] at hlen
     have h := hnd j hj
-    simp only [ndOK, strictB_eq, andB_eq_true, ble_eq_true, beq_eq_true, boolRec_true,
-      blt_eq_true, nland, nshr, nmul] at h
+    simp only [ndOK, strictB_eq, andB_eq_true, ble_gl, beq_eq_true, boolRec_true,
+      blt_eq_true, CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_mul] at h
     obtain ⟨-, -, -, -, hlf⟩ := h
     have hw := hlf (by rw [hlen]; rfl)
     obtain ⟨g, hg⟩ := cjW_spec hD _ _ _ ψ hiso (fun m hm => ⟨hent _ (by

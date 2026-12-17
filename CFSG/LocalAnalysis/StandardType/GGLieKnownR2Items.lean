@@ -21,7 +21,7 @@ theorem pCoreOf_range_inf_normalizer_sup_eq_range (hker : ψ.ker ≤ Subgroup.ce
       ψ.range := by
   rw [← map_normalizer_eq_range_inf_normalizer_map hker hodd hRr]
   apply le_antisymm
-  · exact sup_le ((GGRootNorm.pCoreOf_le _).trans (Subgroup.map_le_range _ _))
+  · exact sup_le ((RCKC1.rckGL1_pCoreOf_le _).trans (Subgroup.map_le_range _ _))
       (Subgroup.map_le_range _ _)
   · rw [MonoidHom.range_eq_map, ← hgen, Subgroup.map_sup]
     refine sup_le_sup_right ?_ _

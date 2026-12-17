@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.LocalRank.ThetaPlaneAlpha
 public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.RankThree.LocalRank.InvariantPrimeComplementOdd
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -47,7 +48,7 @@ theorem partTwoS_of_mem_partTwoF_not_mem_partTwoE {G : Type*} [Group G] [Finite 
     have hEA' : E = A := Subgroup.eq_of_le_of_card_ge hEA (by rw [hk, hkeq, hEcard]; norm_num)
     exact hEA' ▸ hEmem
   have hrankA : 4 ≤ CFSG.Assembly.pRank 3 A :=
-    hk4.trans (le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3
+    hk4.trans (le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3
       Nat.prime_three A) ⟨A, le_rfl, hAab, hk⟩)
   have hrank : localRank 3 G < CFSG.Assembly.pRank 3 A := by omega
   have hodd : ∀ a ∈ A, a ≠ 1 →
@@ -115,7 +116,7 @@ theorem part_two_empty_odd_collection_rank_three_reduction {G : Type*} [Group G]
     obtain ⟨H, hH, hHrank⟩ := CFSG.RankThreeEvenClassification.Helpers.twoLocalRank_attained 3
       Nat.prime_three G hpos
     obtain ⟨U, hU, hU2, rfl⟩ := hH
-    obtain ⟨E, hEH, hEab, hEcard⟩ := CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3
+    obtain ⟨E, hEH, hEab, hEcard⟩ := PreuniquenessRankFour.Helpers.pRank_attained 3
       Nat.prime_three (Subgroup.normalizer (U : Set G))
     have hrank3 : CFSG.Open.pRank 3 (Subgroup.normalizer (U : Set G)) = 3 := hHrank.trans h3eq
     refine ⟨E, hEab, ?_, U, hU, hU2, hEH⟩
@@ -124,3 +125,16 @@ theorem part_two_empty_odd_collection_rank_three_reduction {G : Type*} [Group G]
   exact ⟨heq hS ▸ hEne, hEne⟩
 
 end CFSG.RankThree.LocalRank
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.SimsC198.Transport
+
+public theorem localRank_le_evenRank {H : Type*} [Group H] [Finite H] {r : ℕ} (hr : r.Prime)
+    (hr2 : r ≠ 2) :
+    CFSG.Assembly.RankThreeEven.localRank r H ≤ CFSG.Assembly.evenRank H := by
+  refine csSup_le' ?_
+  rintro _ ⟨T, hT, rfl⟩
+  exact CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank r hr hr2 T hT
+
+end CFSG.RankThree.PartTwo.Sec19.SimsC198.Transport

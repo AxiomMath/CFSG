@@ -78,7 +78,7 @@ theorem map_solvableRadical_mulEquiv {A B : Type} [Group A] [Group B] [Finite A]
     have hs : Group.IsSolvable ↥((CFSG.solvableRadical A).map e.toMonoidHom) :=
       Group.isSolvable_of_surjective (f := ((CFSG.solvableRadical A).equivMapOfInjective
         e.toMonoidHom e.injective).toMonoidHom) (MulEquiv.surjective _)
-    exact A3.le_solvableRadical hn hs
+    exact Timmesfeld.Bridge.le_solvableRadical' hn hs
   refine le_antisymm (key e) ?_
   intro y hy
   have h1 : e.symm y ∈ (CFSG.solvableRadical B).map e.symm.toMonoidHom := ⟨y, hy, rfl⟩

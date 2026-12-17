@@ -35,10 +35,6 @@ include hM
 theorem eta_inj' {c d : ℕ} (hc : c < 2048) (hd : d < 2048)
     (h : eta uJ 11 c = eta uJ 11 d) : c = d := eta_inj hM c hc d hd h
 
-theorem eta_mul_eta (c d : ℕ) :
-    eta uJ 11 c * eta uJ 11 d = eta uJ 11 (c ^^^ d) :=
-  (eta_xor (elem_uJ hM) le_rfl c d).symm
-
 theorem eta_inv (c : ℕ) : (eta uJ 11 c)⁻¹ = eta uJ 11 c :=
   inv_eq_of_mul_eq_one_right (eta_sq (elem_uJ hM) c)
 
@@ -55,7 +51,7 @@ theorem mem_maskSub_iff {B : List ℕ} (h0 : 0 ∈ B)
     | mul y z _ _ hy hz =>
       obtain ⟨c, hc, rfl⟩ := hy
       obtain ⟨d, hd, rfl⟩ := hz
-      exact ⟨c ^^^ d, hx c hc d hd, eta_mul_eta hM c d⟩
+      exact ⟨c ^^^ d, hx c hc d hd, J4Seven.eta_mul_eta' hM c d⟩
     | inv y _ hy =>
       obtain ⟨c, hc, rfl⟩ := hy
       exact ⟨c, hc, eta_inv hM c⟩
@@ -75,7 +71,7 @@ theorem V0_eq_maskSub : V0 = maskSub V0L := by
     have g2 : eta uJ 11 553 ∈ V0 := Subgroup.subset_closure (by simp)
     have g3 : eta uJ 11 1131 ∈ V0 := Subgroup.subset_closure (by simp)
     have g4 : eta uJ 11 911 ∈ V0 := by
-      rw [show (911 : ℕ) = 422 ^^^ 553 by decide, ← eta_mul_eta hM]
+      rw [show (911 : ℕ) = 422 ^^^ 553 by decide, ← J4Seven.eta_mul_eta' hM]
       exact V0.mul_mem g1 g2
     simp only [V0L, List.mem_cons, List.not_mem_nil, or_false] at hc
     rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -84,11 +80,11 @@ theorem V0_eq_maskSub : V0 = maskSub V0L := by
     · exact g2
     · exact g4
     · exact g3
-    · rw [show (1485 : ℕ) = 422 ^^^ 1131 by decide, ← eta_mul_eta hM]
+    · rw [show (1485 : ℕ) = 422 ^^^ 1131 by decide, ← J4Seven.eta_mul_eta' hM]
       exact V0.mul_mem g1 g3
-    · rw [show (1602 : ℕ) = 553 ^^^ 1131 by decide, ← eta_mul_eta hM]
+    · rw [show (1602 : ℕ) = 553 ^^^ 1131 by decide, ← J4Seven.eta_mul_eta' hM]
       exact V0.mul_mem g2 g3
-    · rw [show (2020 : ℕ) = 911 ^^^ 1131 by decide, ← eta_mul_eta hM]
+    · rw [show (2020 : ℕ) = 911 ^^^ 1131 by decide, ← J4Seven.eta_mul_eta' hM]
       exact V0.mul_mem g4 g3
   apply le_antisymm
   · rw [V0, Subgroup.closure_le]
@@ -166,3 +162,17 @@ theorem isPGroup_P0 (hF : J4Facts) :
     IsPGroup 2 P0 := IsPGroup.of_card (card_P0 hF.mat hF)
 
 end CFSG.Quasithin.J4Loc
+
+end
+
+namespace CFSG.Quasithin.J4Rad
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT
+open CFSG.Quasithin.J4Loc
+
+public theorem V0_le_Eg' (hM : MatFacts) {x : J} (hx : x ∈ V0) :
+    x ∈ Eg uJ 11 := by
+  obtain ⟨c, -, rfl⟩ := (mem_V0_iff hM).1 hx
+  exact eta_mem_Eg 11 le_rfl c
+
+end CFSG.Quasithin.J4Rad

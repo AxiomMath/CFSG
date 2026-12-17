@@ -136,7 +136,7 @@ theorem spOmegaLagrangianATwoInput_omegaMinus : SpOmegaLagrangianATwoInput .omeg
         CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail.quadTail r
           (Q.comp (pairsPerp P').subtype) y = 0 := by
       rintro _ ⟨w, hw', rfl⟩
-      rw [LinearEquiv.coe_coe, QuadraticMap.IsometryEquiv.coe_toLinearEquiv, ι.map_app]
+      rw [LinearEquiv.coe_toLinearMap, QuadraticMap.IsometryEquiv.coe_toLinearEquiv, ι.map_app]
       exact hQW w hw'
     have hle := finrank_le_of_totSing_tail haniA hT'
     rw [LinearEquiv.finrank_map_eq] at hle

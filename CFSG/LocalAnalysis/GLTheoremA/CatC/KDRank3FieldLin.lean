@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3Field
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem dvd_exponent_of_dvd_outer_projectiveSL {K : Type} [Field K] [Finite K] {
     have : p = 2 := by omega
     exact hp2 this
   have hdiv : ¬ p ∣ Nat.gcd n (Nat.card K - 1) := fun hd =>
-    not_dvd_pow_sub_one hp hf (hK ▸ hd.trans (Nat.gcd_dvd_right _ _))
+    burnsideA315y_not_dvd_pow_sub_one hp hf (hK ▸ hd.trans (Nat.gcd_dvd_right _ _))
   have hI : (inner (projectiveSL n K)).relIndex (linearAutGroup n K) = Nat.card
       (↥(linearAutGroup n K) ⧸ (inner (projectiveSL n K)).subgroupOf (linearAutGroup n K)) := rfl
   have hDI : ¬ p ∣ (inner (projectiveSL n K)).relIndex (linearAutGroup n K) := by
@@ -82,7 +83,7 @@ theorem dvd_exponent_of_dvd_outer_projectiveSL {K : Type} [Field K] [Finite K] {
       have := hDN.conj_mem _ (conjAut_mem_linearAutGroup (n := n) (K := K) A) (fieldAut n K σ)⁻¹
       simpa [mul_assoc] using this
     have h1 : D.relIndex E = Nat.card (↥E ⧸ D.subgroupOf E) := rfl
-    rw [h1, ← card_ringEquiv_eq hp hf hK]
+    rw [h1, ← RankThree.PartTwo.Sec4.card_ringAut_eq hp hf hK]
     exact Subgroup.card_dvd_of_surjective hΦ
   exact dvd_of_dvd_index_chain hID hDE hp hDI hED hE2 h
 

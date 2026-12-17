@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.StrongMain
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,10 +17,9 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.LocalAnalysis.RankThreeTheoremC (SmallRankSylowTwo SmallRankCover smallRankS smallRankR
-  smallRankD smallRankIsQ8D8 Lemma628Concl KFactZAction628 sr628_exists_mem_normalizer_not_mem
-  sr628_centralizer_le_normalizer_oddCore sr628_card_sup_and_solvable
-  sr628_exists_invariant_pGroup_not_le sr628_isNilpotent_fitting sr628_exists_pGroup
-  sr628_centralizer_le_normalizer_zpowers smallRankInvolutionRankLE_of_localRank)
+  smallRankD smallRankIsQ8D8 Lemma628Concl KFactZAction628 sr628_centralizer_le_normalizer_oddCore
+  sr628_card_sup_and_solvable sr628_exists_invariant_pGroup_not_le sr628_exists_pGroup
+  smallRankInvolutionRankLE_of_localRank)
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G}
   {T : Subgroup G}
@@ -94,7 +94,7 @@ theorem s628_kfact_conclusion (hK : KFactZAction628) (c : S62Config p P M x z T)
   have hNnorm : (N.subgroupOf X).Normal := (normal_subgroupOf_iff_le_normalizer hNX).mpr hXnorm
   have hXN : ¬ X ≤ N := by
     have hlt : N < F₁ := lt_of_le_of_ne hNF fun h => hF₁M (h ▸ hNM)
-    obtain ⟨y, hyF, hyN, hyn⟩ := sr628_exists_mem_normalizer_not_mem hF₁ hlt
+    obtain ⟨y, hyF, hyN, hyn⟩ := kx_exists_mem_normalizer_not_mem_of_lt hF₁ hlt
     refine fun hXN => hyn (hXN ?_)
     rw [hX]
     exact ⟨hyF, hyN⟩
@@ -114,7 +114,7 @@ theorem s628_kfact_conclusion (hK : KFactZAction628) (c : S62Config p P M x z T)
     obtain ⟨hgX, hgc⟩ := Subgroup.mem_inf.mp hg
     exact hmemN g (hXF hgX) (c.normalizer_le hS₀S hS₀ne hzS₀ (centralizer_le_normalizer _ hgc))
   have hzA : z ∈ smallRankS x T ⊔ (zpowers x ⊔ zpowers z) :=
-    mem_sup_right (mem_sup_right (mem_zpowers z))
+    Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers z))
   have hX2 : 2 ≤ CFSG.Open.pRank f X :=
     s62_two_le_pRank_of_commutator c hfp hf2 hXp (hAX hzA) (le_sup_left.trans hAX)
       fun S₀ h1 h2 h3 hXC => hXN fun g hg => hH2 S₀ h1 h2 h3 ⟨hg, hXC hg⟩
@@ -154,9 +154,9 @@ theorem s628_fitting_inf_eq_bot (h65 : S62Prop65) (c : S62Config p P M x z T)
     CFSG.LocalAnalysis.RankThreeUC.rankThreePrimeCore_spec 2 D
   have hCO : C ≤ normalizer (O : Set G) := sr628_centralizer_le_normalizer_oddCore p x
   have hOF : normalizer (O : Set G) ≤ normalizer (F : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.fittingSubgroup O)
-  have : Group.IsNilpotent F := sr628_isNilpotent_fitting O
+  have : Group.IsNilpotent F := Goldschmidt.Sec8.isNilpotent_fittingSubgroupOf O
   obtain ⟨Q₀, hQ₀p, hQ₀F, hgQ₀, hFQ₀⟩ := sr628_exists_pGroup hgF hgo
   have hCQ₀ : C ≤ normalizer (Q₀ : Set G) := hCO.trans (hOF.trans hFQ₀)
   have hFO : F ≤ O := Subgroup.map_subtype_le _
@@ -199,7 +199,7 @@ theorem s628_fitting_inf_eq_bot (h65 : S62Prop65) (c : S62Config p P M x z T)
     by_contra hQM
     have hlt : pCoreOf q D ⊓ M < pCoreOf q D :=
       lt_of_le_of_ne inf_le_left fun heq => hQM (heq.symm.le.trans inf_le_right)
-    obtain ⟨y, hyQ, hyN, hyY⟩ := sr628_exists_mem_normalizer_not_mem hQp hlt
+    obtain ⟨y, hyQ, hyN, hyY⟩ := kx_exists_mem_normalizer_not_mem_of_lt hQp hlt
     exact hyY ⟨hyQ, hN₁ hyN⟩
   rw [inf_eq_left.mpr hQM] at hN₁
   exact c.point.not_le (hCQ.trans hN₁)

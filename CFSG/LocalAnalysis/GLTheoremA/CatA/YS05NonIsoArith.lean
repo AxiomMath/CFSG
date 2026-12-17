@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -73,9 +74,6 @@ theorem contra_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 2) : Fals
 
 theorem contra_three {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (h : p ∣ 3) : False :=
   hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h)
-
-theorem contra_one {p : ℕ} (hp : p.Prime) (h : p ∣ 1) : False :=
-  hp.one_lt.ne' (Nat.dvd_one.1 h)
 
 theorem pf_u_u2 {p u : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h1 : p ∣ u) (h2 : p ∣ u + 2) : False :=
   contra_two hp hp2 (dvd_of_combo h1 h2 (k := 1) (m := 1) (by ring))

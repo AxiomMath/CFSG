@@ -13,10 +13,6 @@ open CFSG.Open CFSG.Monster.Code CFSG.QuasithinUnique.Setup.X1 CFSG.Quasithin.H.
 
 variable {V : Type*} [CommGroup V] {L M : Subgroup (MulAut V)}
 
-theorem mem_fixV_map_congrHom_iff' {V W : Type*} [CommGroup V] [CommGroup W] (e : V ≃* W)
-    (X : Subgroup (MulAut V)) (w : W) : w ∈ fixV (X.map (congrHom e)) ↔ e.symm w ∈ fixV X :=
-  mem_fixV_map_congr_equiv e X w
-
 theorem congrHom_trans_eq_conj {V W : Type*} [CommGroup V] [CommGroup W] (e : V ≃* W)
     (c : MulAut W) (x : MulAut V) : congrHom (e.trans c) x = c * congrHom e x * c⁻¹ :=
   MulEquiv.ext fun _ => rfl
@@ -39,12 +35,12 @@ theorem code22_E32_std
   obtain ⟨g, l, hind, hpred, hchain⟩ := exists_chainModel psiC22 rhoC10_mog22plus_injective
     phi22 (T22s2.toSub_injective _ _) card_T22s2 (fun _ h1 h2 => T22s2.mem_invols h1 h2)
     (hfU22Greedy le_rfl) e (map_le_rangeC22 hLM he hXN) hXe2 hX
-  have hcl := card_of_chainSub hchain (chainAutC22_injective e g) hind
+  have hcl := ASVolI.AppH.chain_card hchain (chainAutC22_injective e g) hind
   rw [hX] at hcl
   have hlen : l.length = 5 := (Nat.pow_right_injective (le_refl 2) hcl).symm
   have hinv : ∀ a ∈ l, a * a = 1 := (isCommInvol_of_indepList hind).1
   have hfix : fixMasks 10 codeAct22 l = u22Masks := by
-    rw [← codeFixMasks22_eq hinv]
+    rw [← CertificateChecks.KernelHMathieu.T22.codeFixMasks_eq hinv]
     simp only [predU22, hlen, bne_self_eq_false, Bool.false_or, beq_iff_eq] at hpred
     exact hpred
   set e' := twistEquiv e psiC22 g with he'
@@ -81,7 +77,7 @@ theorem code22_E32_std
   ·
     ext w
     obtain ⟨m, hm, rfl⟩ := toW_surj 10 w
-    refine (mem_fixV_map_congrHom_iff' e' X _).trans ?_
+    refine (ZTrans.mem_fixV_map_congrHom e' X _).trans ?_
     change (MaskCoords.ofEquiv e').vm m ∈ fixV X ↔ _
     rw [vm_mem_fixV_iff hc hchain hm]
     have h2 : (l.all fun s => codeAct22 s m == m) = true ↔ m ∈ fixMasks 10 codeAct22 l := by

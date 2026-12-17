@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.E64Ker.Frame
 public import CFSG.ClassicalInvolution.Q3.E64Ker.Enum
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG.ClassicalInvolution.Q3.E64Data
 open CFSG.Certificates.CosetEnumeration
 
 variable {X : Type} [Group X] {φ : X →* AEQ 7} {Q : Set (Subgroup X)}
-
-private theorem rl_sq_inv {x y : X} (h : x * x = y * y) : x * x * y⁻¹ * y⁻¹ = 1 := by
-  rw [show x * x * y⁻¹ * y⁻¹ = (x * x) * (y * y)⁻¹ by group, h, mul_inv_cancel]
 
 namespace Lab
 

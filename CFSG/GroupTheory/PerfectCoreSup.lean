@@ -17,8 +17,8 @@ theorem perfectCore_sup_pCoreOf_eq {L N : Subgroup G} (hLN : L ≤ N)
     rw [Subgroup.map_commutator]
     simp only [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hLN, hperf]
   have hsnTop : CFSG.Open.IsSubnormal (L.subgroupOf N) ⊤ :=
-    CFSG.Quasithin.A3.subnormal_top_iff.mpr
-      ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hLN).mp hsub)
+    Open.IsSubnormal.top_iff.mpr
+      ((Open.IsSubnormal.iff_subgroupOf hLN).mp hsub)
   have hP := CFSG.LocalAnalysis.UniquenessCase.UC6S846.perfectCore_sup_eq (Y := ↥N)
     (A := L.subgroupOf N) (Q := CFSG.pCore 2 ↥N) (CFSG.pCore_isPGroup) hsnTop hAp
   have hmap := congrArg (Subgroup.map N.subtype) hP

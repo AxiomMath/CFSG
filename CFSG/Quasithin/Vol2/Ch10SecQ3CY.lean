@@ -1,9 +1,14 @@
 module
 
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -78,9 +83,6 @@ theorem eq_one_of_comm_swaps {σ : Perm (Fin 5)} {a b c d : Fin 5} (hab : a ≠ 
 
 theorem swaps_noncomm : ∀ a b c d : Fin 5, a ≠ b → c ≠ d →
     swap a b * swap c d ≠ swap c d * swap a b → (swap a b * swap c d) ^ 3 = 1 := by decide
-
-theorem swaps_comm_disj : ∀ a b c d : Fin 5, a ≠ b → c ≠ d → swap a b ≠ swap c d →
-    swap a b * swap c d = swap c d * swap a b → a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d := by decide
 
 theorem not_isSwap_mul {a b c d : Fin 5} (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c)
     (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) : ¬ (swap a b * swap c d).IsSwap := by

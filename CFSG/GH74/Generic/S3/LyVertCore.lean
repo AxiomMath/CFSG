@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.S3.LyVertRank
 public import CFSG.GH74.Generic.S3.LyDiagA
 public import CFSG.GH74.Generic.S3.Lem610
 public import CFSG.GH74.Generic.S3.SL2Out
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -111,7 +112,7 @@ theorem vert_false (hgen : Gen4 H) {L : Subgroup H} (hL : CFSG.IsComponent L) {F
     (hs2 : s * s = 1) (hsN : s ∈ normalizer (L : Set H))
     (hout : autOf e hsN ∉ (glConjHom (F := F)).range) (hcomm : s ∈ commutator H) : False := by
   classical
-  have hF2 : ringChar F ≠ 2 := CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd
   have h2F : (2 : F) ≠ 0 := Ring.two_ne_zero hF2
   set N₁ : Subgroup (MulAut ↥L) :=
     (glConjHom (F := F)).range.comap (MulAut.congr e).toMonoidHom with hN₁
@@ -173,7 +174,7 @@ theorem vert_false (hgen : Gen4 H) {L : Subgroup H} (hL : CFSG.IsComponent L) {F
   have hLJ : ∀ a ∈ L, ∀ b ∈ conjSub c L, a * b = b * a := by
     rcases CFSG.LocalCores.distinct_components_commute hL hJ with h | h
     · exact absurd h.symm hcL
-    · exact fun a ha b hb => mul_comm_of_commutator_eq_bot' h ha hb
+    · exact fun a ha b hb => comm_of_commutator_eq_bot h ha hb
   have hY0L : fixL e (autOf e hsN) ≤ L := fixL_le e _
   have hY2J : conjSub c (fixL e (autOf e hc)) ≤ conjSub c L := Subgroup.map_mono (fixL_le e _)
   have hcomm02 : ∀ a ∈ fixL e (autOf e hsN), ∀ b ∈ conjSub c (fixL e (autOf e hc)),

@@ -48,7 +48,7 @@ theorem marked_mul_self (ρ : R433 →* G) (c : ℕ) : marked ρ c * marked ρ c
 
 theorem marked_evalWord (ρ : R433 →* G) (w : List ℕ) :
     evalWord (marked ρ) w = (ρ.comp R433.π) (evalWord (yGen 4 3 3) w) :=
-  (CFSG.YGroups.Relabel.map_evalWord (ρ.comp R433.π) (yGen 4 3 3) w).symm
+  (KC.B433Alt.omS_map_evalWord (ρ.comp R433.π) (yGen 4 3 3) w).symm
 
 theorem conjIdentity_of_eq {g : ℕ → G} (hinv : ∀ c, g c * g c = 1) (Y : List ℕ)
     (h : evalWord g (Y.reverse ++ [0, 4, 6] ++ Y) = evalWord g [2, 5, 7, 9]) :

@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.Late.Cores17
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 import CFSG.RankThree.PartTwo.Sec13.Item136Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -16,10 +22,6 @@ open scoped commutatorElement
 section General
 
 variable {Γ : Type} [Group Γ]
-
-theorem mul_comm_of_mem {A : Subgroup Γ} (hA : IsMulCommutative A) {a b : Γ} (ha : a ∈ A)
-    (hb : b ∈ A) : a * b = b * a :=
-  congrArg Subtype.val (hA.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 theorem exists_fixed_of_inverting {A : Subgroup Γ} (hA : IsMulCommutative A) {x t : Γ}
     (hxA : ∀ a ∈ A, x * a * x⁻¹ ∈ A) (htA : ∀ a ∈ A, t * a * t⁻¹ ∈ A) (ht2 : t * t = 1)
@@ -33,7 +35,7 @@ theorem exists_fixed_of_inverting {A : Subgroup Γ} (hA : IsMulCommutative A) {x
             group
         _ = (t * v * t⁻¹) * v := by rw [ht2, ← mul_inv_rev, ht2]; group
     rw [e]
-    exact mul_comm_of_mem hA (htA v hv) hv
+    exact v_comm hA (htA v hv) hv
   obtain ⟨v, hvA, hv1⟩ := (Subgroup.bot_or_exists_ne_one A).resolve_left hne
   by_cases h1 : v * (t * v * t⁻¹) = 1
   · set v' := x * v * x⁻¹ with hv'
@@ -128,36 +130,6 @@ theorem commutator_inf_centralizer_eq_bot [Finite Γ] {V B : Subgroup Γ} (hV : 
   rw [Subgroup.mem_bot]
   exact congrArg Subtype.val h3
 
-theorem mem_normalizer_commutator {H K : Subgroup Γ} {g : Γ}
-    (hH : g ∈ Subgroup.normalizer (H : Set Γ)) (hK : g ∈ Subgroup.normalizer (K : Set Γ)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup Γ) : Set Γ) := by
-  have hmap : ∀ {S : Subgroup Γ}, g ∈ Subgroup.normalizer (S : Set Γ) →
-      S.map (MulAut.conj g).toMonoidHom = S := by
-    intro S hS
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hS y).mp hy
-    · intro hx
-      refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff.mp hS _).mpr (by simpa [mul_assoc]), ?_⟩
-      change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-  have e : (⁅H, K⁆ : Subgroup Γ).map (MulAut.conj g).toMonoidHom = ⁅H, K⁆ := by
-    rw [Subgroup.map_commutator, hmap hH, hmap hK]
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    rw [← e]
-    exact ⟨w, hw, rfl⟩
-  · intro hw
-    rw [← e] at hw
-    obtain ⟨y, hy, hyw⟩ := hw
-    have : y = w := by
-      have h' : g * y * g⁻¹ = g * w * g⁻¹ := hyw
-      simpa using h'
-    rwa [← this]
-
 theorem sup_zpowers_facts {x₁ x₂ : Γ} (h12 : x₁ * x₂ = x₂ * x₁) (h1 : x₁ ^ 3 = 1)
     (h2 : x₂ ^ 3 = 1) :
     IsMulCommutative (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ : Subgroup Γ) ∧
@@ -188,28 +160,6 @@ theorem sup_zpowers_facts {x₁ x₂ : Γ} (h12 : x₁ * x₂ = x₂ * x₁) (h1
     rw [show (x₁ ^ (3 : ℤ)) = 1 by exact_mod_cast h1, show (x₂ ^ (3 : ℤ)) = 1 by
       exact_mod_cast h2, one_zpow, one_zpow, one_mul]
 
-theorem mem_normalizer_of_conj_mem_of_finite [Finite Γ] {Y : Subgroup Γ} {g : Γ}
-    (h : ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) : g ∈ Subgroup.normalizer (Y : Set Γ) := by
-  have hle : Y.map (MulAut.conj g).toMonoidHom ≤ Y := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have heq : Y.map (MulAut.conj g).toMonoidHom = Y := Subgroup.eq_of_le_of_card_ge hle (by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  rw [← heq] at hy
-  obtain ⟨z, hz, hzy⟩ := hy
-  have hzy' : g * z * g⁻¹ = g * y * g⁻¹ := hzy
-  have : z = y := by simpa using hzy'
-  rwa [← this]
-
-theorem mem_centralizer_zpowers_of_commute {a x : Γ} (h : a * x = x * a) :
-    a ∈ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨k, rfl⟩
-  exact (Commute.zpow_left (show Commute x a from h.symm) k).eq
-
 end General
 
 section Critical
@@ -225,10 +175,6 @@ theorem commutator_mem_frattini_map (hD : Sec4.Census.CriticalAt r D) {a b : X} 
   refine ⟨⁅⟨a, ha⟩, ⟨b, hb⟩⁆, CFSG.SectionRank.Ccomm.commutator_mem_frattini
     (isPGroup_of_criticalAt hD) _ _, ?_⟩
   simp [commutatorElement_def]
-
-omit [Finite X] in
-theorem frattini_map_le (D : Subgroup X) : (frattini D).map D.subtype ≤ D :=
-  Subgroup.map_subtype_le _
 
 omit [Finite X] hr in
 theorem mem_frattiniKer_of_forall (hD : Sec4.Census.CriticalAt r D) {e : X}
@@ -330,22 +276,6 @@ theorem three_le_pRank_of_card_map [D.Normal] (hD : Sec4.Census.CriticalAt r D) 
   have h2 := (class_two_small_rank_order_bounds hPp hexpP hclassP).1 (by omega)
   omega
 
-theorem eq_and_eq_of_mul_eq {Γ : Type*} [Group Γ] {H K : Subgroup Γ} (hHK : Disjoint H K)
-    {x x' y y' : Γ} (hx : x ∈ H) (hx' : x' ∈ H) (hy : y ∈ K) (hy' : y' ∈ K)
-    (h : x * y = x' * y') : x = x' ∧ y = y' := by
-  have e : x'⁻¹ * x = y' * y⁻¹ := by
-    calc x'⁻¹ * x = x'⁻¹ * (x * y) * y⁻¹ := by group
-      _ = x'⁻¹ * (x' * y') * y⁻¹ := by rw [h]
-      _ = y' * y⁻¹ := by group
-  have hmem : x'⁻¹ * x ∈ H ⊓ K :=
-    ⟨H.mul_mem (H.inv_mem hx') hx, e ▸ K.mul_mem hy' (K.inv_mem hy)⟩
-  rw [hHK.eq_bot, Subgroup.mem_bot] at hmem
-  have h1 : x = x' := by
-    calc x = x' * (x'⁻¹ * x) := by group
-      _ = x' := by rw [hmem, mul_one]
-  subst h1
-  exact ⟨rfl, mul_left_cancel h⟩
-
 theorem three_le_pRank_inf_centralizer (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hD : Sec4.Census.CriticalAt r D) {x₁ x₂ t : X} (h12 : x₁ * x₂ = x₂ * x₁)
     (h1 : x₁ ^ 3 = 1) (h2 : x₂ ^ 3 = 1)
@@ -423,10 +353,10 @@ theorem three_le_pRank_inf_centralizer (hr2 : r ≠ 2) (hr3 : r ≠ 3)
   set W : Subgroup (X ⧸ Φ) := ⁅V, Eb⁆ with hW
   have hWV : W ≤ V := Subgroup.commutator_le_left V Eb
   have hWc : IsMulCommutative W :=
-    ⟨⟨fun a b => Subtype.ext (mul_comm_of_mem hVc (hWV a.2) (hWV b.2))⟩⟩
+    ⟨⟨fun a b => Subtype.ext (v_comm hVc (hWV a.2) (hWV b.2))⟩⟩
   have hnormW : ∀ g ∈ Subgroup.normalizer (Eb : Set (X ⧸ Φ)),
       g ∈ Subgroup.normalizer (W : Set (X ⧸ Φ)) := fun g hg =>
-    mem_normalizer_commutator (by rw [Subgroup.normalizer_eq_top_iff.mpr hVn]; trivial) hg
+    mem_normalizer_commutator_of_mem (by rw [Subgroup.normalizer_eq_top_iff.mpr hVn]; trivial) hg
   have hEbW : Eb ≤ Subgroup.normalizer (W : Set (X ⧸ Φ)) := fun g hg =>
     hnormW g (Subgroup.le_normalizer hg)
   have hWp : IsPGroup r W := hVp.to_le hWV
@@ -497,7 +427,7 @@ theorem three_le_pRank_inf_centralizer (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     rw [show t * (x₁ ^ i * x₂ ^ j) * t⁻¹ = (t * x₁ * t⁻¹) ^ i * (t * x₂ * t⁻¹) ^ j by
       rw [conj_zpow, conj_zpow]; group, ht₁, ht₂, inv_zpow', inv_zpow',
       (Commute.zpow_zpow h12 i j).eq, mul_inv_rev, zpow_neg, zpow_neg]
-  have htN : t ∈ Subgroup.normalizer (E : Set X) := mem_normalizer_of_conj_mem_of_finite
+  have htN : t ∈ Subgroup.normalizer (E : Set X) := mem_normalizer_of_forall_conj_mem
     fun y hy => by rw [htE y hy]; exact E.inv_mem hy
   set tb := π t with htb
   have htbE : ∀ y ∈ Eb, tb * y * tb⁻¹ = y⁻¹ := by
@@ -512,8 +442,8 @@ theorem three_le_pRank_inf_centralizer (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     intro xb zb hxb hzb hxb1 hgen2
     set A : Subgroup (X ⧸ Φ) := W ⊓ Subgroup.centralizer ({xb} : Set (X ⧸ Φ)) with hA
     have hAc : IsMulCommutative A :=
-      ⟨⟨fun a b => Subtype.ext (mul_comm_of_mem hWc a.2.1 b.2.1)⟩⟩
-    have hzxb : zb * xb = xb * zb := mul_comm_of_mem hEbc hzb hxb
+      ⟨⟨fun a b => Subtype.ext (v_comm hWc a.2.1 b.2.1)⟩⟩
+    have hzxb : zb * xb = xb * zb := v_comm hEbc hzb hxb
     have hzA : ∀ a ∈ A, zb * a * zb⁻¹ ∈ A := by
       intro a ha
       obtain ⟨haW, haC⟩ := Subgroup.mem_inf.mp ha
@@ -638,9 +568,9 @@ theorem three_le_pRank_inf_centralizer (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     exact hc.eq
   set f := fun D : {D : Subgroup (X ⧸ Φ) // D ≤ Eb ∧ Nat.card D = 3} =>
     W ⊓ Subgroup.centralizer ((D : Subgroup (X ⧸ Φ)) : Set (X ⧸ Φ)) with hf
-  have hw₁f : w₁ ∈ f i₁ := Subgroup.mem_inf.mpr ⟨hw₁W, mem_centralizer_zpowers_of_commute hw₁c⟩
-  have hw₂f : w₂ ∈ f i₂ := Subgroup.mem_inf.mpr ⟨hw₂W, mem_centralizer_zpowers_of_commute hw₂c⟩
-  have hw₃f : w₃ ∈ f i₃ := Subgroup.mem_inf.mpr ⟨hw₃W, mem_centralizer_zpowers_of_commute hw₃c⟩
+  have hw₁f : w₁ ∈ f i₁ := Subgroup.mem_inf.mpr ⟨hw₁W, mem_centralizer_zpowers_of_comm hw₁c⟩
+  have hw₂f : w₂ ∈ f i₂ := Subgroup.mem_inf.mpr ⟨hw₂W, mem_centralizer_zpowers_of_comm hw₂c⟩
+  have hw₃f : w₃ ∈ f i₃ := Subgroup.mem_inf.mpr ⟨hw₃W, mem_centralizer_zpowers_of_comm hw₃c⟩
   have hdisj1 : Disjoint (f i₁) (f i₂ ⊔ f i₃) := by
     have h := hind.disjoint_biSup (x := i₁) (y := {i₂, i₃}) (by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
@@ -676,13 +606,13 @@ theorem three_le_pRank_inf_centralizer (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     rintro ⟨a, b, c⟩ ⟨a', b', c'⟩ h
     have h' : w₁ ^ (a : ℕ) * (w₂ ^ (b : ℕ) * w₃ ^ (c : ℕ)) =
         w₁ ^ (a' : ℕ) * (w₂ ^ (b' : ℕ) * w₃ ^ (c' : ℕ)) := congrArg Subtype.val h
-    obtain ⟨ha, hbc⟩ := eq_and_eq_of_mul_eq hdisj1 ((f i₁).pow_mem hw₁f _)
+    obtain ⟨ha, hbc⟩ := wreath_uniq hdisj1 ((f i₁).pow_mem hw₁f _)
       ((f i₁).pow_mem hw₁f _)
       ((f i₂ ⊔ f i₃).mul_mem (Subgroup.mem_sup_left ((f i₂).pow_mem hw₂f _))
         (Subgroup.mem_sup_right ((f i₃).pow_mem hw₃f _)))
       ((f i₂ ⊔ f i₃).mul_mem (Subgroup.mem_sup_left ((f i₂).pow_mem hw₂f _))
         (Subgroup.mem_sup_right ((f i₃).pow_mem hw₃f _))) h'
-    obtain ⟨hb, hc⟩ := eq_and_eq_of_mul_eq hdisj2 ((f i₂).pow_mem hw₂f _)
+    obtain ⟨hb, hc⟩ := wreath_uniq hdisj2 ((f i₂).pow_mem hw₂f _)
       ((f i₂).pow_mem hw₂f _) ((f i₃).pow_mem hw₃f _) ((f i₃).pow_mem hw₃f _) hbc
     have e1 : (a : ℕ) = a' := pow_injOn_Iio_orderOf
       (show (a : ℕ) ∈ Set.Iio (orderOf w₁) by rw [hord w₁ hw₁W hw₁1]; exact a.2)

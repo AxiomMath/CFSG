@@ -43,7 +43,7 @@ theorem prep_wordJ : ∀ v : List ℕ, (∀ j ∈ v, j < 18) → PRep 4060 12 (w
     exact prep_idP
   | j :: v, hv => by
     have e : wordJ (j :: v) = mulP (RuJO.S j) (wordJ v) :=
-      Orb.strictN_eq (wordJ v) fun X => mulP (RuJO.S j) X
+      QMdlK.strictN_q (wordJ v) fun X => mulP (RuJO.S j) X
     have ep : prodJ (j :: v) = sJ j * prodJ v := by
       simp only [prodJ, List.map_cons, List.prod_cons]
     rw [e, ep]
@@ -56,7 +56,7 @@ theorem prodJ_mem (v : List ℕ) (hv : ∀ j ∈ v, j < 18) : prodJ v ∈ ruP :=
   apply Subgroup.list_prod_mem
   intro g hg
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hg
-  exact CertificateChecks.KernelTc.Ru.strong_mem (hv j hj)
+  exact CFSG.ComponentClassification.RankTwoSporadic.Ru.ruStrong_mem (hv j hj)
 
 theorem prep_kG (w : String) : PRep 4060 12 (wP w) (kG w) := fun x => by
   have h1 := (tr_kTab w).2 x.val x.2

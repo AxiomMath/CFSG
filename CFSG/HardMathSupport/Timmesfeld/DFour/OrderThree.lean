@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SteinbergR3ECAOddD4Centralizer
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -123,10 +124,6 @@ theorem polar_fixSp_movSp (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {b
   exact (mul_eq_zero.mp h).resolve_left h3
 
 end Cube
-
-theorem polar_eq_zero_of_singular {S : Submodule K V} (hS : ∀ x ∈ S, Q x = 0) {x y : V}
-    (hx : x ∈ S) (hy : y ∈ S) : polar Q x y = 0 := by
-  rw [polar, hS _ (S.add_mem hx hy), hS x hx, hS y hy, sub_zero, sub_zero]
 
 section Nondeg
 

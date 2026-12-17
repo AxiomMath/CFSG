@@ -16,21 +16,12 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec3Statements
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
@@ -38,13 +29,6 @@ public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -72,6 +56,20 @@ public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
 public import Certificates.Certificate9124
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Data.CFSGNative.H13.J4Data
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -114,7 +112,7 @@ theorem I2015LieModelFact_holds : CFSG.LocalAnalysis.GLTheoremA.I2015.I2015LieMo
     | sporadic _ => exact hi.elim
   · rcases ambiguousChev_two_cases hi with
       ⟨h5, rfl⟩ | ⟨h6, rfl⟩ | ⟨h8, rfl⟩ | ⟨q, hv, hq, rfl⟩ | ⟨q, hv, hq, rfl⟩
-    · exact ⟨.PSL, 2, 2, lieModel_psl_two_four_of_alternating_five e⟩
+    · exact ⟨.PSL, 2, 2, OddStandard.Seitz77.lieModel_of_alt e⟩
     ·
       exfalso
       have e6 : psimpleOf p H ≃* alternatingGroup (Fin 6) := e

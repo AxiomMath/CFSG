@@ -43,12 +43,6 @@ theorem takeR_eq {α : Type} : ∀ (n : Nat) (l : List α), takeR n l = l.take n
     change x :: takeR n t = x :: t.take n
     rw [takeR_eq n t]
 
-private theorem gcSB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-private theorem gcBA (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-private theorem gcAK (a b : Bool) : andK a b = (a && b) := by cases a <;> rfl
-
 private theorem gcSplit {α : Type} (L : List α) (a k : Nat) :
     L.drop a = (L.drop a).take k ++ L.drop (a + k) := by
   rw [← List.drop_drop]

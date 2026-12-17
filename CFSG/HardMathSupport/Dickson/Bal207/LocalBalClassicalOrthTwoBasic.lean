@@ -4,6 +4,11 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Unit
 public import CFSG.RankThree.PartOne.K159.RowFourType
 public import CFSG.ClassicalInvolution.RouteD.TWYType
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.Quad
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -16,10 +21,6 @@ open Polynomial Module QuadraticMap CFSG.RankThree.PartOne CFSG.RankThree.PartOn
 section Field
 
 variable {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem charP_two (hK : Nat.card K = 2) : CharP K 2 :=
-  CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.card_two_charP hK
 
 end Field
 
@@ -73,19 +74,6 @@ theorem cyc3_le_othersSpace (hK : Nat.card K = 2) :
     exact bot_le
 
 omit [Finite K] in
-theorem fixedSpace_le_othersSpace_cyc3 :
-    fixedSpace x ≤ othersSpace x.toLinearMap (cyc3 K) := by
-  by_cases hh : (X - 1 : K[X]) ∈ primaryFactors x.toLinearMap
-  · intro v hv
-    rw [fixedSpace_eq_primaryComponent] at hv
-    refine Submodule.mem_iSup_of_mem (X - 1) (Submodule.mem_iSup_of_mem
-      ⟨hh, (cyc3_ne_X_sub_one K).symm, ?_⟩ hv)
-    rw [reciprocal_cyc3]
-    exact (cyc3_ne_X_sub_one K).symm
-  · rw [fixedSpace_eq_bot_of_not_mem hh]
-    exact bot_le
-
-omit [Finite K] in
 theorem othersSpace_eq_cyc3 (hK : Nat.card K = 2) (hx : OddOrderIsometry Q 3 x) :
     othersSpace x.toLinearMap (X - 1) = primaryComponent x.toLinearMap (cyc3 K) :=
   le_antisymm (othersSpace_le_cyc3 hK hx) (cyc3_le_othersSpace hK)
@@ -119,11 +107,6 @@ theorem eq_one_of_fixes (hK : Nat.card K = 2) (hx : OddOrderIsometry Q 3 x) {g :
   rfl
 
 omit [Finite K] in
-theorem fixes_fixedSpace_of_mem_supportedBlock_cyc3 {g : V ≃ₗ[K] V}
-    (hg : g ∈ supportedBlock Q x (cyc3 K)) : ∀ w ∈ fixedSpace x, g w = w := fun w hw =>
-  (mem_supportedBlock.mp hg).2 w (fixedSpace_le_othersSpace_cyc3 hw)
-
-omit [Finite K] in
 theorem fixes_cyc3_of_mem_supportedBlock_fixed (hK : Nat.card K = 2) {g : V ≃ₗ[K] V}
     (hg : g ∈ supportedBlock Q x (X - 1)) :
     ∀ v ∈ primaryComponent x.toLinearMap (cyc3 K), g v = v := fun v hv =>
@@ -146,15 +129,11 @@ section WittType
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
 
-omit [Finite K] [FiniteDimensional K V] in
-theorem restrict_eq_comp (U : Submodule K V) : Q.restrict U = Q.comp U.subtype :=
-  QuadraticMap.ext fun _ => rfl
-
 theorem isPlusType_fixedSpace_iff (hK : Nat.card K = 2) (hx : OddOrderIsometry Q 3 x)
     (hpar : IsPlusType Q ↔ Even (finrank K V / 2)) :
     IsPlusType (Q.comp (fixedSpace x).subtype) ↔ Even (finrank K (fixedSpace x) / 2) := by
   classical
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   set W := fixedSpace x with hWdef
   set R := primaryComponent x.toLinearMap (cyc3 K) with hRdef
   set m := primaryMultiplicity x.toLinearMap (cyc3 K) with hm
@@ -214,7 +193,7 @@ theorem fixes_cyc3 (hK : Nat.card K = 2) (hx : OddOrderIsometry Q 3 x) {G : V �
       ∀ f ∈ specialBlock Q x (cyc3 K), G * f = f * G) :
     ∀ v ∈ primaryComponent x.toLinearMap (cyc3 K), G v = v := by
   classical
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   have hirr := irreducible_cyc3 hK
   have : Fact (Irreducible (cyc3 K)) := ⟨hirr⟩
   set Vh := primaryComponent x.toLinearMap (cyc3 K) with hVh
@@ -300,7 +279,7 @@ theorem specialBlock_le_orthDerived (hK : Nat.card K = 2) (hx : OddOrderIsometry
     (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0)
     (hh : cyc3 K ∈ primaryFactors x.toLinearMap) :
     specialBlock Q x (cyc3 K) ≤ orthDerived Q := by
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   intro f hf
   have hfO := (Subgroup.mem_inf.mp (specialBlock_le_isometryCentralizer _ hf)).1
   have heven := hx.even_finrank_commSpace_of_mem_supportedBlock (Nat.odd_iff.2 rfl) hh

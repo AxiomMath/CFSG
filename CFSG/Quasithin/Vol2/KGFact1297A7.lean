@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.KGFact1297SL
 public import CFSG.Quasithin.Vol2.KGFact1296A7
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Quasithin.Background.A3Structure312Defs
 
 public section
 
@@ -104,20 +107,20 @@ theorem eq_top_of_dvd
   have hcard : Nat.card W =
       ([8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520] : List ℕ).getD k 0 := by
     rw [← card_map_subtype, hWk]
-    exact card_Z hk
-  rw [← Subgroup.card_eq_iff_eq_top, KG1296.card_alternatingGroup_seven]
+    exact H23P4.card_lat_a7 hk
+  rw [← Subgroup.card_eq_iff_eq_top, card_alt7]
   interval_cases k <;> simp only [List.getD_cons_succ, List.getD_cons_zero] at hcard <;> omega
 
 theorem latOut_A7_main
     {B Y : Subgroup ↥(alternatingGroup (Fin 7))} {j : ℕ}
     (hj : j = 8 ∨ j = 9) (hB : Nat.card B = 168) (hTB : T7 ≤ B) (hTY : T7 ≤ Y) (hYB : ¬ Y ≤ B)
     (hYj : Y.map (alternatingGroup (Fin 7)).subtype = Z j) : LatOut B Y 3 := by
-  have hsl := slThree_isSimple
+  have hsl := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hY : Nat.card Y = 168 := by
     rw [← card_map_subtype, hYj]
     rcases hj with rfl | rfl
-    · exact card_Z (by norm_num)
-    · exact card_Z (by norm_num)
+    · exact H23P4.card_lat_a7 (by norm_num)
+    · exact H23P4.card_lat_a7 (by norm_num)
   have eZ : Nonempty (↥(Z j) ≃* SpecialLinearGroup (Fin 3) (ZMod 2)) := by
     rcases hj with rfl | rfl
     · exact ⟨z8Equiv.symm⟩
@@ -142,12 +145,12 @@ theorem latOut_A7_main
   refine ⟨rfl, ⟨e1.trans eY⟩, Or.inl ?_, ?_⟩
   · obtain ⟨e2⟩ := modO2_congr hsup
     obtain ⟨e3⟩ := modO2_equiv_of_simple (H := (⊤ : Subgroup ↥(alternatingGroup (Fin 7))))
-      (by rw [Subgroup.card_top, KG1296.card_alternatingGroup_seven]; norm_num)
+      (by rw [Subgroup.card_top, card_alt7]; norm_num)
     exact ⟨(e2.trans e3).trans Subgroup.topEquiv⟩
   · rw [hsup]
     refine ⟨lt_of_le_of_ne le_top fun h => ?_, fun W hYW _ => ?_⟩
     · have := Subgroup.card_top (G := ↥(alternatingGroup (Fin 7)))
-      rw [← h, hY, KG1296.card_alternatingGroup_seven] at this
+      rw [← h, hY, card_alt7] at this
       omega
     · refine eq_top_of_dvd (hTY.trans hYW.le) ?_ fun h => hYW.ne ?_
       · rw [← hY]
@@ -162,7 +165,7 @@ theorem latOut_A7_core
   obtain ⟨j, hj, hYj⟩ := overgroup_Z hTY
   have hcBi : ([8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520] : List ℕ).getD i 0 =
       168 := by
-    rw [← card_Z hi, ← hBi, card_map_subtype, hB]
+    rw [← H23P4.card_lat_a7 hi, ← hBi, card_map_subtype, hB]
   have hi89 : i = 8 ∨ i = 9 := by
     interval_cases i <;> simp only [List.getD_cons_succ, List.getD_cons_zero] at hcBi <;> omega
   have hBY : Nat.card ↥(B ⊓ Y) = 24 := by
@@ -172,7 +175,7 @@ theorem latOut_A7_core
   have hcardY : Nat.card Y =
       ([8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520] : List ℕ).getD j 0 := by
     rw [← card_map_subtype, hYj]
-    exact card_Z hj
+    exact H23P4.card_lat_a7 hj
   have small : Nat.card Y ≤ 24 → False := by
     intro hY24
     apply hYB
@@ -205,7 +208,7 @@ theorem latOut_A7_core
     obtain ⟨k, hk, hk'⟩ := overgroup_Z (le_inf hTB hTY)
     have hck : ([8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520] : List ℕ).getD k 0 =
         24 := by
-      rw [← card_Z hk, ← hk', card_map_subtype, hBY]
+      rw [← H23P4.card_lat_a7 hk, ← hk', card_map_subtype, hBY]
     have hkY : Z k ≤ Z 7 := by
       rw [← hk', ← hYj]
       exact Subgroup.map_mono inf_le_right
@@ -258,7 +261,7 @@ theorem latOut_A7_core
   ·
     exfalso
     have hYtop : Y = ⊤ := by
-      rw [← Subgroup.card_eq_iff_eq_top, KG1296.card_alternatingGroup_seven]
+      rw [← Subgroup.card_eq_iff_eq_top, card_alt7]
       rw [hcardY]
       rfl
     rw [hYtop, inf_top_eq, Subgroup.relIndex_self] at hidx

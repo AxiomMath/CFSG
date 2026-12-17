@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixFiveKnownAux
 public import CFSG.LocalAnalysis.StandardType.GGLFourFourThreeNbr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +25,7 @@ theorem ggMem_normalizer_of_component [Finite G] {H K : Subgroup G} {r g : G}
   have hK' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_conj hK g
   rw [map_conj_eq_of_mem_normalizer hgH] at hK'
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hK' hK with h | h
-  · exact mem_normalizer_iff_map_conj.mpr h
+  · exact sz32b_mem_normalizer_iff_map.mpr h
   · exfalso
     apply hr
     have hle : K.map (MulAut.conj g).toMonoidHom ≤ Subgroup.centralizer (K : Set G) :=
@@ -52,7 +55,7 @@ theorem ggMem_normalizer_of_pComponent [Finite G] {p : ℕ} [Fact p.Prime] {e g 
   set K₁ := K.map (MulAut.conj g).toMonoidHom with hK₁def
   have hK₁ : LargeEvenPComponent p Y K₁ := largeEvenPComponent_map_conj hK hge
   by_contra hgK
-  have hne : K₁ ≠ K := fun h => hgK (mem_normalizer_iff_map_conj.mpr h)
+  have hne : K₁ ≠ K := fun h => hgK (sz32b_mem_normalizer_iff_map.mpr h)
   have hrK₁ : r ∈ K₁ := by
     refine Subgroup.mem_map.mpr ⟨r, hrK, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -74,15 +77,6 @@ end Rigidity
 section Pieces
 
 variable {G : Type} [Group G]
-
-theorem ggMemNormalizerInf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ?_
-  have h1 := Subgroup.mem_normalizer_iff.mp hA h
-  have h2 := Subgroup.mem_normalizer_iff.mp hB h
-  simp only [Subgroup.mem_inf] at h1 h2 ⊢
-  rw [h1, h2]
 
 @[expose] def ggActTrivMod (A E : Subgroup G) : Subgroup G where
   carrier := {w | w ∈ Subgroup.normalizer (A : Set G) ∧ w ∈ Subgroup.normalizer (E : Set G) ∧
@@ -176,7 +170,7 @@ theorem ggComm_of_pComponent_aux [Finite G] {A E J P : Subgroup G} {y b v : G} (
     have e : v * g * v⁻¹ * g⁻¹ = (g * v * g⁻¹ * v⁻¹)⁻¹ := by group
     rw [e]
     exact E.inv_mem h1
-  exact ggEq_one_of_mem_isPGroup_of_mem_odd hP hEodd hwP hwE
+  exact eq_one_of_pgroup_of_odd hP hEodd hwP hwE
 
 theorem ggComm_of_component [Finite G] (hK3 : GGOutTwoCommInner) {K V Ye : Subgroup G}
     {r b y v : G} (hmk : LargeEvenMarking ↥K (fun _ _ _ _ _ _ => True))
@@ -206,11 +200,11 @@ theorem ggComm_of_component [Finite G] (hK3 : GGOutTwoCommInner) {K V Ye : Subgr
     (Subgroup.zpowers_le.mpr hr) hY'2 (by rw [hN]; exact inf_le_left.trans hYer)
     (fun n hn => by
       rw [hN] at hn
-      exact ggMemNormalizerInf (hKY hn) (Subgroup.le_normalizer (Subgroup.mem_sup_left hn.1)))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKY hn) (Subgroup.le_normalizer (Subgroup.mem_sup_left hn.1)))
     hZK inf_le_right hgY'
   rw [hN] at hsup
   have hKC : K ≤ Subgroup.normalizer (C : Set G) := fun k hk =>
-    mem_normalizer_centralizer (Subgroup.le_normalizer hk)
+    mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hk)
   set Q := pCoreOf 2 (K ⊓ Subgroup.centralizer {r}) with hQ
   have hQK : Q ≤ K := (Subgroup.map_subtype_le _).trans inf_le_left
   have hsup' : g ∈ ((Q ⊔ C : Subgroup G) : Set G) := hsup

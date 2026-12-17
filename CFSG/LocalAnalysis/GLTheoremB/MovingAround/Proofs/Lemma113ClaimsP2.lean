@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113ClaimsR
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +26,7 @@ theorem shear_eq_of_mem_zpowers {E A : Subgroup G} {e : G} {K Q : Subgroup G} (c
     (h : u * e ∈ Subgroup.zpowers (e * q)) : u = q := by
   have hqe : Commute e q := c.hKe q hq.2
   have hy3 : (e * q) ^ 3 = 1 := by rw [hqe.mul_pow, c.he3, c.Q0_pow_three hq, one_mul]
-  rcases mem_zpowers_cases hy3 h with h1 | h1 | h1
+  rcases eq_one_or_self_or_inv hy3 h with h1 | h1 | h1
   · exfalso
     apply c.e_not_mem_Q0
     have : e = u⁻¹ := eq_inv_of_mul_eq_one_right h1
@@ -75,7 +77,7 @@ theorem inf_normalizer_zpowers {E A : Subgroup G} {e : G} {K Q R : Subgroup G}
     rw [← hQe]
     exact ⟨hxR, hxC⟩
   · intro x hx
-    exact ⟨r.hQR hx, Lemma113b.centralizer_le_normalizer_zpowers' e (c.hQ.1 hx)⟩
+    exact ⟨r.hQR hx, ggCentralizer_le_normalizer_zpowers e (c.hQ.1 hx)⟩
 
 theorem orbit_eq {E A : Subgroup G} {e : G} {K Q R : Subgroup G}
     (r : Lemma113Claims.RCfg E A e K Q R) :
@@ -120,11 +122,6 @@ theorem R_class_of_e {E A : Subgroup G} {e : G} {K Q R : Subgroup G}
     _ = q * e := by rw [h3]
     _ = e * q := (c.hKe q hq.2).symm
 
-omit [Finite G] in
-private theorem isPGroup_of_isElemAbelian {p : ℕ} {F : Subgroup G} (hF : IsElemAbelian p F) :
-    IsPGroup p ↥F :=
-  fun y => ⟨1, Subtype.ext (by simpa using hF.2 y y.2)⟩
-
 theorem exists_normalizer_of_conj_mem {e : G} {Q E' : Subgroup G}
     (hQS : IsSylowIn 3 (Subgroup.centralizer ({e} : Set G)) Q) (hE' : IsElemAbelian 3 E')
     (hWC : ∀ g : G, GLBConj g E' ≤ Q → GLBConj g E' = E') {x : G} (hx : x⁻¹ * e * x ∈ E') :
@@ -141,7 +138,7 @@ theorem exists_normalizer_of_conj_mem {e : G} {Q E' : Subgroup G}
     calc e * (x * s * x⁻¹) = x * ((x⁻¹ * e * x) * s) * x⁻¹ := by group
       _ = x * (s * (x⁻¹ * e * x)) * x⁻¹ := by rw [hcomm]
       _ = x * s * x⁻¹ * e := by group
-  have hSp : IsPGroup 3 ↥(E'.map (MulAut.conj x).toMonoidHom) := (isPGroup_of_isElemAbelian hE').map _
+  have hSp : IsPGroup 3 ↥(E'.map (MulAut.conj x).toMonoidHom) := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE').map _
   obtain ⟨c, hcC, hc⟩ := Lemma113b.exists_conj_mem_of_isSylowIn hQS hSC hSp
   have hec : e * c = c * e := Subgroup.mem_centralizer_iff.1 hcC e (Set.mem_singleton e)
   have hce : c⁻¹ * e * c = e := by
@@ -159,7 +156,7 @@ theorem exists_normalizer_of_conj_mem {e : G} {Q E' : Subgroup G}
     exact h1
   have hWCw := hWC (c * x)⁻¹ hsub
   have hn : c * x ∈ Subgroup.normalizer (E' : Set G) := by
-    have h3 := inv_mem (mem_normalizer_of_GLBConj_eq hWCw)
+    have h3 := inv_mem (Input183.normalizer_of_gLBConj_eq hWCw)
     rw [inv_inv] at h3
     exact h3
   refine ⟨c * x, hn, ?_⟩
@@ -188,7 +185,7 @@ theorem part2 {E A : Subgroup G} {e : G} {K Q R : Subgroup G}
     rw [← hρ]
     group
   refine ⟨ρ, hρR, ?_⟩
-  rcases mem_zpowers_cases hy3 hmem with h1 | h1 | h1
+  rcases eq_one_or_self_or_inv hy3 hmem with h1 | h1 | h1
   · exfalso
     apply c.he1
     calc e = g * (g⁻¹ * e * g) * g⁻¹ := by group

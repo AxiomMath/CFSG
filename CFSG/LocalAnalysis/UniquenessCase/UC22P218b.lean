@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.Lie.DiagGraphRest
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22wi
 import CFSG.LocalAnalysis.UniquenessCase.UCKP3Abs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,7 +16,7 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag CFSG.LocalAnalysis.Compo
 open CFSG.ComponentClassification.CatalogueBSymplecticTwo
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (exceptionalAut exceptionalAut_structure)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_mk rhoL_mk_coe)
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_mk)
 
 section Model
 
@@ -81,7 +83,7 @@ theorem not_isInnDiagFieldAut_of_not_inner_sp4 {S : Type} [Group S] {n : ℕ} (h
     ¬ CFSG.ASVolI.ChA.IsInnDiagFieldAut S θ := by
   intro h
   obtain ⟨⟨-, -, -, hne⟩, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hS (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hn3 : 2 < n := by
     obtain ⟨k, rfl⟩ := hn
     rcases Nat.eq_zero_or_pos k with rfl | hk
@@ -100,20 +102,20 @@ theorem not_isInnDiagFieldAut_of_not_inner_sp4 {S : Type} [Group S] {n : ℕ} (h
     uc22pdiag_classPres_of_innDiagField (fun V => (uc22pdiag_twoClasses_Sp4 hS V).twoCoatoms)
       (uc22pdiag_dvd_Sp4 hS hn3) h
   have hcp' : uc22pdiag_ClassPres (StatedProj (StatedSp 2 K)) (MulAut.congr e θ) :=
-    uc22pdiag_ClassPres_of_congr e.symm _ (by rwa [P22w.congr_symm_congr])
+    uc22pdiag_ClassPres_of_congr e.symm _ (by rwa [mulAut_congr_symm_congr])
   have ha' : MulAut.congr e θ ^ 2 ^ a = 1 := by rw [← map_pow, ha, map_one]
   obtain ⟨y, hy⟩ := mem_range_conj_of_mem_typeKernel hn hK (mem_typeKernel_of_classPres hcp') ha'
   refine hθ ⟨e.symm y, (MulAut.congr e).injective ?_⟩
-  rw [P22w.congr_conj, MulEquiv.apply_symm_apply, hy]
+  rw [congr_conj', MulEquiv.apply_symm_apply, hy]
 
 theorem exists_quot_not_isInnDiagFieldAut_sp4 {X : Type} [Group X] {n : ℕ} (hX : IsSp4 X n) (hn : Odd n)
     {α : MulAut X} {a : ℕ} (ha : α ^ 2 ^ a = 1) (hα : α ∉ (MulAut.conj : X →* MulAut X).range) :
     ∃ θ : MulAut (X ⧸ center X), (∀ x : X, θ (QuotientGroup.mk x) = QuotientGroup.mk (α x)) ∧
       ¬ CFSG.ASVolI.ChA.IsInnDiagFieldAut (X ⧸ center X) θ := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨e₀, he₀⟩ :=
-    UCK.exists_mulEquiv_of_center_eq_bot (CFSG.QuasithinUnique.Lin2.Five.center_eq_bot_of_equiv e)
+    exists_mulEquiv_of_center_eq_bot (CFSG.QuasithinUnique.Lin2.Five.center_eq_bot_of_equiv e)
   refine ⟨MulAut.congr e₀ α, fun x => ?_, ?_⟩
   · rw [← he₀, ← he₀]
     simp
@@ -131,7 +133,7 @@ theorem actsNontrivOnDiagram_of_not_inner_sp4 {G : Type} [Group G] [Finite G] {L
   have hind : InducedQuot L t θ := by
     intro l l' hl
     have hl' : Subgroup.normalizerMonoidHom L ⟨t, htN⟩ l = l' :=
-      Subtype.ext ((rhoL_mk_coe L ⟨t, htN⟩ l).trans hl.symm)
+      Subtype.ext ((actN_mk_coe L ⟨t, htN⟩ l).trans hl.symm)
     rw [hθ, rhoL_mk, hl']
   exact ⟨htN, θ, hind, hnot⟩
 

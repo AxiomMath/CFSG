@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBTGMSNormalRootSinger
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,58 +15,6 @@ open Subgroup CFSG CFSG.LocalAnalysis
 open scoped Pointwise
 
 variable {D : Type*} [Group D]
-
-theorem mem_map_conj_iff {S : Subgroup D} {g x : D} :
-    x ∈ S.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ S := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [mul_assoc]⟩
-
-theorem map_conj_mul (S : Subgroup D) (g h : D) :
-    S.map (MulAut.conj (g * h)).toMonoidHom =
-      (S.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
-
-theorem map_conj_one (S : Subgroup D) : S.map (MulAut.conj (1 : D)).toMonoidHom = S := by
-  rw [map_one]
-  exact Subgroup.map_id S
-
-theorem map_conj_inv_map_conj (S : Subgroup D) (g : D) :
-    (S.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = S := by
-  rw [← map_conj_mul, inv_mul_cancel, map_conj_one]
-
-theorem map_conj_le_map_conj_iff {S T : Subgroup D} (g : D) :
-    S.map (MulAut.conj g).toMonoidHom ≤ T.map (MulAut.conj g).toMonoidHom ↔ S ≤ T :=
-  Subgroup.map_le_map_iff_of_injective (MulAut.conj g).injective
-
-theorem map_conj_eq_self_iff {S : Subgroup D} {g : D} :
-    S.map (MulAut.conj g).toMonoidHom = S ↔ g ∈ normalizer (S : Set D) := by
-  rw [mem_normalizer_iff]
-  constructor
-  · intro h x
-    constructor
-    · intro hx
-      rw [← h]
-      exact ⟨x, hx, rfl⟩
-    · intro hx
-      rw [← h, mem_map_conj_iff] at hx
-      simpa [mul_assoc] using hx
-  · intro h
-    ext x
-    rw [mem_map_conj_iff]
-    constructor
-    · intro hx
-      have := (h (g⁻¹ * x * g)).1 hx
-      simpa [mul_assoc] using this
-    · intro hx
-      exact (h _).2 (by simpa [mul_assoc] using hx)
-
-theorem card_map_conj (S : Subgroup D) (g : D) :
-    Nat.card (S.map (MulAut.conj g).toMonoidHom) = Nat.card S :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem le_normalizer_of_le_of_comm {Q W : Subgroup D} (hQW : Q ≤ W)
     (hW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) : W ≤ normalizer (Q : Set D) := by
@@ -126,7 +79,7 @@ theorem gms_isPGroup_P (h : GMSNormalRootData J R X U P n) : IsPGroup 2 P := by
   exact h1.of_equiv (subgroupOfEquivOfLe hPN)
 
 theorem gms_R_mem : R ∈ gmsRootConjugates (U ⊔ R) R :=
-  ⟨1, by rw [inv_one, map_conj_one], le_sup_right⟩
+  ⟨1, by rw [inv_one, map_conj_one'], le_sup_right⟩
 
 theorem gms_card_of_mem {W Q : Subgroup D} (hQ : Q ∈ gmsRootConjugates W R) :
     Nat.card Q = Nat.card R := by
@@ -146,15 +99,15 @@ theorem gms_inf_eq_bot [Finite D] (h : GMSNormalRootData J R X U P n) {Q Z : Sub
   have hw1' : w ≠ 1 := fun h1 => hw1 (Subtype.ext h1)
   obtain ⟨hwQ, hwZ⟩ := mem_inf.1 hw
   have hwR : a * w * a⁻¹ ∈ R := by
-    have := mem_map_conj_iff.1 hwQ
+    have := mem_map_conj_iff'.1 hwQ
     rwa [inv_inv] at this
   have hwR' : b * w * b⁻¹ ∈ R := by
-    have := mem_map_conj_iff.1 hwZ
+    have := mem_map_conj_iff'.1 hwZ
     rwa [inv_inv] at this
   set y := a * w * a⁻¹ with hy
   have hyJ : y ∈ J := hRJ hwR
   have hyJ' : y ∈ J.map (MulAut.conj (b * a⁻¹)⁻¹).toMonoidHom := by
-    rw [mem_map_conj_iff, inv_inv]
+    rw [mem_map_conj_iff', inv_inv]
     have : b * a⁻¹ * y * (b * a⁻¹)⁻¹ = b * w * b⁻¹ := by
       rw [hy]
       group
@@ -179,7 +132,7 @@ theorem gms_inf_eq_bot [Finite D] (h : GMSNormalRootData J R X U P n) {Q Z : Sub
     by_contra hnot
     exact heven (htight _ hnot)
   have hJeq : J.map (MulAut.conj (a * b⁻¹)).toMonoidHom = J := by
-    rw [map_conj_eq_self_iff]
+    rw [ClassicalInvolution.map_conj_eq_iff_mem_normalizer]
     have : a * b⁻¹ = (b * a⁻¹)⁻¹ := by group
     rw [this]
     exact inv_mem hN
@@ -189,10 +142,10 @@ theorem gms_inf_eq_bot [Finite D] (h : GMSNormalRootData J R X U P n) {Q Z : Sub
     exact (map_conj_le_map_conj_iff _).2 hRJ
   have hRV : R ≤ (U ⊔ R).map (MulAut.conj a).toMonoidHom := by
     have := (map_conj_le_map_conj_iff a).2 hQV
-    rwa [← map_conj_mul, mul_inv_cancel, map_conj_one] at this
+    rwa [← map_conj_mul_eq, mul_inv_cancel, map_conj_one'] at this
   have hR'V : R' ≤ (U ⊔ R).map (MulAut.conj a).toMonoidHom := by
     have := (map_conj_le_map_conj_iff a).2 hZV
-    rwa [← map_conj_mul] at this
+    rwa [← map_conj_mul_eq] at this
   have hW2 : IsPGroup 2 ↥(R ⊔ R') :=
     (hV2.map (MulAut.conj a).toMonoidHom).to_le (sup_le hRV hR'V)
   have hW := eq_of_sylow_le T hT hRJ (sup_le hRJ hR'J) le_sup_left hW2
@@ -201,7 +154,7 @@ theorem gms_inf_eq_bot [Finite D] (h : GMSNormalRootData J R X U P n) {Q Z : Sub
     rw [hR', card_map_conj]
   apply hQZ
   have e : a⁻¹ * (a * b⁻¹) = b⁻¹ := by group
-  rw [← e, map_conj_mul, ← hR', hR'R]
+  rw [← e, map_conj_mul_eq, ← hR', hR'R]
 
 theorem gms_exists_to_R [Finite D] (h : GMSNormalRootData J R X U P n) {Q : Subgroup D}
     (hQ : Q ∈ gmsRootConjugates (U ⊔ R) R) :
@@ -213,7 +166,7 @@ theorem gms_exists_to_R [Finite D] (h : GMSNormalRootData J R X U P n) {Q : Subg
   obtain ⟨g, rfl, hQV⟩ := hQ
   have hRV' : R ≤ (U ⊔ R).map (MulAut.conj g).toMonoidHom := by
     have := (map_conj_le_map_conj_iff g).2 hQV
-    rwa [← map_conj_mul, mul_inv_cancel, map_conj_one] at this
+    rwa [← map_conj_mul_eq, mul_inv_cancel, map_conj_one'] at this
   have hV'comm : ∀ a ∈ (U ⊔ R).map (MulAut.conj g).toMonoidHom,
       ∀ b ∈ (U ⊔ R).map (MulAut.conj g).toMonoidHom, a * b = b * a := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -252,9 +205,9 @@ theorem gms_exists_to_R [Finite D] (h : GMSNormalRootData J R X U P n) {Q : Subg
       exact hmem'
     have := hweak _ hle
     rw [CFSG.conjugate, inv_inv] at this
-    exact map_conj_eq_self_iff.1 this
-  · rw [← map_conj_mul, show (c : D) * g * g⁻¹ = c by group]
-    exact map_conj_eq_self_iff.2 c.2
+    exact ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 this
+  · rw [← map_conj_mul_eq, show (c : D) * g * g⁻¹ = c by group]
+    exact ClassicalInvolution.map_conj_eq_iff_mem_normalizer.2 c.2
 
 theorem gms_isPretransitive [Finite D] (h : GMSNormalRootData J R X U P n) :
     MulAction.IsPretransitive (normalizer ((U ⊔ R : Subgroup D) : Set D))
@@ -264,18 +217,14 @@ theorem gms_isPretransitive [Finite D] (h : GMSNormalRootData J R X U P n) :
   obtain ⟨y, hy, hyZ⟩ := gms_exists_to_R h Z.2
   refine ⟨⟨y⁻¹ * x, mul_mem (inv_mem hy) hx⟩, Subtype.ext ?_⟩
   change Q.1.map (MulAut.conj (y⁻¹ * x)).toMonoidHom = Z.1
-  rw [map_conj_mul, hxQ]
+  rw [map_conj_mul_eq, hxQ]
   calc R.map (MulAut.conj y⁻¹).toMonoidHom =
       (Z.1.map (MulAut.conj y).toMonoidHom).map (MulAut.conj y⁻¹).toMonoidHom := by rw [hyZ]
-    _ = Z.1 := map_conj_inv_map_conj _ _
+    _ = Z.1 := conj_conj_inv _ _
 
 end Data
 
 section Rho
-
-theorem gms_rho_apply (V : Subgroup D) (l : normalizer (V : Set D)) (v : V) :
-    ((V.normalizerMonoidHom l v : V) : D) = l * v * (l : D)⁻¹ :=
-  rfl
 
 theorem gms_map_rho {V S : Subgroup D} (hSV : S ≤ V) (l : normalizer (V : Set D)) :
     ((S.subgroupOf V).map (V.normalizerMonoidHom l).toMonoidHom).map V.subtype =
@@ -290,7 +239,7 @@ theorem gms_map_rho {V S : Subgroup D} (hSV : S ≤ V) (l : normalizer (V : Set 
 theorem gms_rho_smul_eq_iff {V S : Subgroup D} (hSV : S ≤ V) (l : normalizer (V : Set D)) :
     V.normalizerMonoidHom l • S.subgroupOf V = S.subgroupOf V ↔
       (l : D) ∈ normalizer (S : Set D) := by
-  rw [← map_conj_eq_self_iff, ← gms_map_rho hSV l]
+  rw [← ClassicalInvolution.map_conj_eq_iff_mem_normalizer, ← gms_map_rho hSV l]
   constructor
   · intro h
     change (S.subgroupOf V).map (V.normalizerMonoidHom l).toMonoidHom = S.subgroupOf V at h
@@ -324,14 +273,6 @@ section Linear
 
 variable {J R X U P : Subgroup D} {n : ℕ}
 
-theorem mem_normalizer_of_conj_mem {S : Subgroup D} {l : D} (h1 : ∀ x ∈ S, l * x * l⁻¹ ∈ S)
-    (h2 : ∀ x ∈ S, l⁻¹ * x * l ∈ S) : l ∈ normalizer (S : Set D) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show l⁻¹ * (l * x * l⁻¹) * l = x by group] at this
-
 theorem gms_inf_X [Finite D] (h : GMSNormalRootData J R X U P n) : (U ⊔ R) ⊓ X = U := by
   have hV2 := gms_isPGroup_V h
   obtain ⟨-, -, -, -, ⟨-, hUX, ⟨TU, hTU⟩, -⟩, -⟩ := h
@@ -358,20 +299,20 @@ theorem gms_LR_normalizes [Finite D] (h : GMSNormalRootData J R X U P n) {l : D}
     have := hXnormal.conj_mem ⟨x, hXN hx⟩ hx ⟨m, hm⟩
     exact this
   have hlX : l ∈ normalizer (X : Set D) :=
-    mem_normalizer_of_conj_mem (hconjX l hlR) fun x hx => by
+    mem_normalizer_of_both (hconjX l hlR) fun x hx => by
       have := hconjX l⁻¹ (inv_mem hlR) x hx
       rwa [inv_inv] at this
   have hconjU : ∀ m ∈ normalizer ((U ⊔ R : Subgroup D) : Set D), m ∈ normalizer (R : Set D) →
       ∀ u ∈ U, m * u * m⁻¹ ∈ U := by
     intro m hmV hmR u hu
     rw [← hVX]
-    exact mem_inf.2 ⟨(mem_normalizer_iff.1 hmV u).1 (mem_sup_left hu), hconjX m hmR u (hUX hu)⟩
+    exact mem_inf.2 ⟨(mem_normalizer_iff.1 hmV u).1 (Subgroup.mem_sup_left hu), hconjX m hmR u (hUX hu)⟩
   have hlU : l ∈ normalizer (U : Set D) :=
-    mem_normalizer_of_conj_mem (hconjU l hlV hlR) fun x hx => by
+    mem_normalizer_of_both (hconjU l hlV hlR) fun x hx => by
       have := hconjU l⁻¹ (inv_mem hlV) (inv_mem hlR) x hx
       rwa [inv_inv] at this
   refine ⟨hlX, hlU, ?_, ?_⟩
-  · refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+  · refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨hxX, hxN⟩ := mem_inf.1 hx
       exact mem_inf.2 ⟨(mem_normalizer_iff.1 hlX x).1 hxX,
         mul_mem (mul_mem hlU hxN) (inv_mem hlU)⟩
@@ -390,7 +331,7 @@ theorem gms_LR_normalizes [Finite D] (h : GMSNormalRootData J R X U P n) {l : D}
       calc u * (m * c * m⁻¹) = m * ((m⁻¹ * u * m) * c) * m⁻¹ := by group
         _ = m * (c * (m⁻¹ * u * m)) * m⁻¹ := by rw [hcu]
         _ = m * c * m⁻¹ * u := by group
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨hxX, hxC⟩ := mem_inf.1 hx
       exact mem_inf.2 ⟨(mem_normalizer_iff.1 hlX x).1 hxX, hcen l hlU x hxC⟩
     · obtain ⟨hxX, hxC⟩ := mem_inf.1 hx
@@ -405,10 +346,6 @@ end Linear
 section Singer
 
 variable {J R X U P : Subgroup D} {n : ℕ}
-
-theorem rho_eq_one_iff {V : Subgroup D} (l : normalizer (V : Set D)) :
-    V.normalizerMonoidHom l = 1 ↔ (l : D) ∈ centralizer (V : Set D) := by
-  rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker, mem_subgroupOf]
 
 theorem range_rho_comp_inclusion {V N : Subgroup D} (hN : N ≤ normalizer (V : Set D)) :
     (V.normalizerMonoidHom.comp (Subgroup.inclusion hN)).range =
@@ -430,7 +367,7 @@ theorem ker_rho_comp_inclusion {V N : Subgroup D} (hN : N ≤ normalizer (V : Se
 theorem gms_singer_image_equiv [Finite D] (h : GMSNormalRootData J R X U P n) :
     ∃ e : GMSNormalizerQuotient X U ≃* gmsSingerImage X U (U ⊔ R),
       ∀ (c : GMSNormalizerQuotient X U) (u : U),
-        ((e c : MulAut ↥(U ⊔ R)) ⟨u, mem_sup_left u.2⟩ : D) = (gmsQuotConjAct X U c u : D) := by
+        ((e c : MulAut ↥(U ⊔ R)) ⟨u, Subgroup.mem_sup_left u.2⟩ : D) = (gmsQuotConjAct X U c u : D) := by
   have hNV := gms_NXU_le_L h
   have hkerV := gms_NXU_inf_CV h
   set φ := (U ⊔ R).normalizerMonoidHom.comp (Subgroup.inclusion hNV) with hφ
@@ -494,12 +431,12 @@ theorem ker_gmsRootConjugateAction (V R : Subgroup D) :
   rw [MonoidHom.mem_ker, gmsRootKernel, Subgroup.mem_iInf]
   constructor
   · intro h Q
-    rw [mem_subgroupOf, ← map_conj_eq_self_iff, ← gmsRootConjugateAction_apply, h]
+    rw [mem_subgroupOf, ← ClassicalInvolution.map_conj_eq_iff_mem_normalizer, ← gmsRootConjugateAction_apply, h]
     rfl
   · intro h
     refine Equiv.ext fun Q => Subtype.ext ?_
     have hQ := h Q
-    rw [mem_subgroupOf, ← map_conj_eq_self_iff] at hQ
+    rw [mem_subgroupOf, ← ClassicalInvolution.map_conj_eq_iff_mem_normalizer] at hQ
     rw [gmsRootConjugateAction_apply, hQ]
     rfl
 
@@ -511,7 +448,7 @@ theorem centralizer_le_gmsRootKernel (V R : Subgroup D) :
   intro Q
   obtain ⟨-, -, hQV⟩ := Q.2
   rw [mem_subgroupOf]
-  refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+  refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
   · rw [← mem_centralizer_iff.1 hl x (hQV hx), mul_inv_cancel_right]
     exact hx
   · have hl' := inv_mem hl
@@ -630,7 +567,7 @@ theorem gms_normal_root_actual_linear_family_and_kernels [Finite D]
   · rintro _ ⟨l, hl, rfl⟩ r hr
     rw [SetLike.mem_coe, mem_subgroupOf] at hl
     apply Subtype.ext
-    rw [gms_rho_apply, ← mem_centralizer_iff.1 (hXC (mem_inf.1 hl).1) r hr, mul_inv_cancel_right]
+    rw [nmh_coe, ← mem_centralizer_iff.1 (hXC (mem_inf.1 hl).1) r hr, mul_inv_cancel_right]
   · rintro _ ⟨l, hl, rfl⟩
     rw [SetLike.mem_coe, mem_subgroupOf] at hl
     exact (gms_rho_smul_eq_iff le_sup_left l).2 (mem_inf.1 hl).2

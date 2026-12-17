@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthInDiag
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,22 +20,22 @@ variable {K : Type} [Field K] {m : ℕ}
 
 @[expose] noncomputable def dgHom (K : Type) [Field K] (m : ℕ) :
     (Fin m → Kˣ) →* GL (Fin m ⊕ Fin m) K :=
-  TauCeti.diagGL.comp pairedHom
+  Matrix.GeneralLinearGroup.diagonal.comp pairedHom
 
-theorem dgHom_apply (u : Fin m → Kˣ) : dgHom K m u = TauCeti.diagGL (pairedUnits u) := rfl
+theorem dgHom_apply (u : Fin m → Kˣ) : dgHom K m u = Matrix.GeneralLinearGroup.diagonal (pairedUnits u) := rfl
 
 theorem coe_dgHom (u : Fin m → Kˣ) :
     ((dgHom K m u : GL (Fin m ⊕ Fin m) K) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) =
       Matrix.fromBlocks (Matrix.diagonal fun k => ((u k : Kˣ) : K)) 0 0
         (Matrix.diagonal fun k => (((u k)⁻¹ : Kˣ) : K)) := by
-  rw [dgHom_apply, TauCeti.diagGL_coe, Matrix.fromBlocks_diagonal]
+  rw [dgHom_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.fromBlocks_diagonal]
   congr 1
   funext y
   rcases y with k | k <;> rfl
 
 theorem dgHom_injective : Function.Injective (dgHom K m) := by
   intro u v h
-  have h1 : pairedUnits u = pairedUnits v := TauCeti.diagGL_injective h
+  have h1 : pairedUnits u = pairedUnits v := Matrix.GeneralLinearGroup.diagonal_injective h
   funext k
   have := congrFun h1 (Sum.inl k)
   simpa [pairedUnits] using this
@@ -130,7 +131,7 @@ theorem plus_dichotomy {p : ℕ} (hp : p.Prime) {Ω A D : Subgroup (GL (Fin m �
     have : α = 1 := funext hall
     rw [this, map_one]
   obtain ⟨i₀, hi₀⟩ := hex
-  have ha : dgHom K m α = TauCeti.diagGL (pairedUnits α) := rfl
+  have ha : dgHom K m α = Matrix.GeneralLinearGroup.diagonal (pairedUnits α) := rfl
   set δ : Fin m ⊕ Fin m → Kˣ := pairedUnits α with hδ
   set C : Subgroup (GL (Fin m ⊕ Fin m) K) := Ω ⊓ Subgroup.centralizer {dgHom K m α} with hC
   have hDC : D ≤ C := fun d hd =>
@@ -142,7 +143,7 @@ theorem plus_dichotomy {p : ℕ} (hp : p.Prime) {Ω A D : Subgroup (GL (Fin m �
   have hBn : ∀ c ∈ C, ∀ b ∈ fixStar Ω δ, c * b * c⁻¹ ∈ fixStar Ω δ := fun c hc b hb =>
     fixStar_normal hc.1 (Subgroup.mem_centralizer_singleton_iff.mp hc.2) hb
   have hi₀p := hα i₀
-  rcases commute_or_le hDC hBC hDn hBn hE.D_qs with hle | hcomm
+  rcases StdSubRestThree.le_or_commute_of_quasisimple hDC hBC hDn hBn hE.D_qs with hle | hcomm
   ·
     left
     refine ⟨i₀, hi₀, fun j hj => ?_⟩
@@ -204,13 +205,13 @@ theorem plus_dichotomy {p : ℕ} (hp : p.Prime) {Ω A D : Subgroup (GL (Fin m �
     exact hi₀ h1
 
 theorem embHom_plusSplit_diag {k : ℕ} (u : Fin (k + 1) → Kˣ) (hu : u (Fin.last k) = 1) :
-    embHom (plusSplit k) (TauCeti.diagGL (pairedUnits fun j => u (Fin.castSucc j))) =
-      TauCeti.diagGL (pairedUnits u) := by
+    embHom (plusSplit k) (Matrix.GeneralLinearGroup.diagonal (pairedUnits fun j => u (Fin.castSucc j))) =
+      Matrix.GeneralLinearGroup.diagonal (pairedUnits u) := by
   apply Units.ext
   apply (Matrix.reindex (plusSplit k) (plusSplit k)).injective
   have h1 : (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) K) = Matrix.diagonal (fun _ => 1) :=
     Matrix.diagonal_one.symm
-  rw [reindex_embHom, TauCeti.diagGL_coe, TauCeti.diagGL_coe, Matrix.reindex_apply,
+  rw [reindex_embHom, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.reindex_apply,
     Matrix.submatrix_diagonal_equiv, h1, Matrix.fromBlocks_diagonal]
   congr 1
   funext z
@@ -295,9 +296,9 @@ theorem plus_final_alpha [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k 
       have : ¬ k < 3 := by omega
       simp [hu, extThree, this]
     have h1 := embHom_plusSplit_diag u hlast
-    have h2 : g f = TauCeti.diagGL (pairedUnits u) := rfl
+    have h2 : g f = Matrix.GeneralLinearGroup.diagonal (pairedUnits u) := rfl
     rw [h2, ← h1]
-    refine ⟨TauCeti.diagGL (pairedUnits fun j => u (Fin.castSucc j)), ?_, rfl⟩
+    refine ⟨Matrix.GeneralLinearGroup.diagonal (pairedUnits fun j => u (Fin.castSucc j)), ?_, rfl⟩
     exact spTorusGL_mem_omegaPlus (K := K) (m := k) hζp (hp.odd_of_ne_two hp2)
       (fun j => extThree f (Fin.castSucc j))
   have hginj : Function.Injective g := by
@@ -307,7 +308,7 @@ theorem plus_final_alpha [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k 
     have hzinj : Function.Injective (zmodPowHom hζp : Multiplicative (ZMod p) →* Kˣ) :=
       (injective_iff_map_eq_one _).2 fun a ha => (zmodPowHom_eq_one_iff hζp hζo).1 ha
     exact extThree_injective (by omega) (funext fun j => hzinj (congrFun h1 j))
-  exact BigConcl.intro (A ⊓ D) (isElemAbelian_of_le hE.A_elem inf_le_left) inf_le_right
+  exact BigConcl.intro (A ⊓ D) (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE.A_elem inf_le_left) inf_le_right
     inf_le_left (three_pow_le_card (A ⊓ D) g hginj fun f => ⟨hgA f, hDeq ▸ hgY f⟩)
 
 @[expose] noncomputable def leviUnit (K : Type) [Field K] (m : ℕ) (h : GL (Fin m) K) :
@@ -466,11 +467,11 @@ theorem isQuasisimple_range_leviSL (hm : 3 ≤ m) : CFSG.IsQuasisimple (leviSL K
 
 theorem dgHom_mem_range_leviSL (u : Fin m → Kˣ) (hu : ∏ k, ((u k : Kˣ) : K) = 1) :
     dgHom K m u ∈ (leviSL K m).range := by
-  have hdet : Matrix.GeneralLinearGroup.det (TauCeti.diagGL u : GL (Fin m) K) = 1 := by
+  have hdet : Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.diagonal u : GL (Fin m) K) = 1 := by
     apply Units.ext
-    rw [Matrix.GeneralLinearGroup.val_det_apply, TauCeti.diagGL_coe, Matrix.det_diagonal, hu,
+    rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.det_diagonal, hu,
       Units.val_one]
-  have hmem : (TauCeti.diagGL u : GL (Fin m) K) ∈
+  have hmem : (Matrix.GeneralLinearGroup.diagonal u : GL (Fin m) K) ∈
       (Matrix.SpecialLinearGroup.toGL (n := Fin m) (R := K)).range := by
     rw [Matrix.SpecialLinearGroup.range_toGL_eq_ker_det]
     exact hdet
@@ -479,9 +480,9 @@ theorem dgHom_mem_range_leviSL (u : Fin m → Kˣ) (hu : ∏ k, ((u k : Kˣ) : K
   change leviHom K m (Matrix.SpecialLinearGroup.toGL s) = dgHom K m u
   rw [hs]
   apply Units.ext
-  rw [coe_leviHom, coe_dgHom, TauCeti.diagGL_coe]
+  rw [coe_leviHom, coe_dgHom, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
-  rw [← map_inv, TauCeti.diagGL_coe, Matrix.diagonal_transpose]
+  rw [← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_transpose]
   rfl
 
 @[expose] def tauPair (i j : Fin m) (c : Kˣ) : Fin m → Kˣ := Pi.mulSingle i c * Pi.mulSingle j c⁻¹
@@ -599,7 +600,7 @@ theorem plus_final_beta [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m :
     · exact e2
   have hgA : ∀ f, dgHom K m (u f) ∈ A := fun f => hT.2 (u f) (hup f)
   have hgY : ∀ f, dgHom K m (u f) ∈ Y := fun f => dgHom_mem_range_leviSL (u f) (hprod f)
-  exact BigConcl.intro (A ⊓ D) (isElemAbelian_of_le hE.A_elem inf_le_left) inf_le_right
+  exact BigConcl.intro (A ⊓ D) (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE.A_elem inf_le_left) inf_le_right
     inf_le_left (three_pow_le_card (A ⊓ D) (fun f => dgHom K m (u f)) hginj
       fun f => ⟨hgA f, hDeq ▸ hgY f⟩)
 
@@ -801,7 +802,7 @@ theorem plusSplitInput_holds : PlusSplitInput := by
     · exact h0
   have : CharP K 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hn hK
-  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one' hn hpn
+  have hp2 : p ≠ 2 := CFSG.ne_two_of_dvd_two_pow_sub_one hn hpn
   have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpn
   set e := projMkEquiv (scalars_subgroupOf_omegaPlus_eq_bot (K := K) (by omega : 1 ≤ m)) with he
   set f : OrthRest.RPlus K m →* GL (Fin m ⊕ Fin m) K :=

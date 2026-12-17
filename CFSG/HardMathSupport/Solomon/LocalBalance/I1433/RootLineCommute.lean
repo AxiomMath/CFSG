@@ -28,11 +28,11 @@ theorem rootDiag_apply (a : Fin τ.rank → Kˣ) (w : RootModule τ K) (c : Labe
   classical
   induction w using Finsupp.induction_linear with
   | zero => simp
-  | add f g hf hg => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hf, hg, mul_add]
+  | add f g hf hg => rw [map_add, add_apply, add_apply, hf, hg, mul_add]
   | single b r =>
     have hs : Finsupp.single b r = r • Finsupp.single b (1 : K) := by
       rw [Finsupp.smul_single, smul_eq_mul, mul_one]
-    rw [hs, map_smul, rootDiag_single_eq, smul_smul, Finsupp.smul_apply, Finsupp.smul_apply,
+    rw [hs, map_smul, rootDiag_single_eq, smul_smul, smul_apply, smul_apply,
       smul_eq_mul, smul_eq_mul, Finsupp.single_apply]
     split_ifs with h
     · subst h
@@ -45,11 +45,11 @@ theorem apply_single_eq_smul_of_commute {D : Set (Fin τ.rank → Kˣ)}
     u (Finsupp.single β 1) = u (Finsupp.single β 1) β • Finsupp.single β (1 : K) := by
   classical
   ext c
-  rw [Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply]
+  rw [smul_apply, smul_eq_mul, Finsupp.single_apply]
   by_cases hc : β = c
   · subst hc
     simp
-  · rw [ite_eq_right hc, mul_zero]
+  · rw [ite_eq_right (Ne.symm hc), mul_zero]
     obtain ⟨a, ha, hne⟩ := hsep c (Ne.symm hc)
     have h1 : rootDiag a (u (Finsupp.single β 1)) =
         diagEig a β • u (Finsupp.single β (1 : K)) := by
@@ -58,7 +58,7 @@ theorem apply_single_eq_smul_of_commute {D : Set (Fin τ.rank → Kˣ)}
       simp only [mul_apply_eq_comp] at h2
       rw [h2, rootDiag_single_eq, map_smul]
     have h3 := congrArg (fun w : RootModule τ K => w c) h1
-    simp only [Finsupp.smul_apply, smul_eq_mul] at h3
+    simp only [smul_apply, smul_eq_mul] at h3
     rw [rootDiag_apply] at h3
     have h4 : (diagEig a c - diagEig a β) * u (Finsupp.single β 1) c = 0 := by
       rw [sub_mul, h3, sub_self]

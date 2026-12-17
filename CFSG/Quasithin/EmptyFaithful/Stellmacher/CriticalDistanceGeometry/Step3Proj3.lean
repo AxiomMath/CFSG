@@ -192,7 +192,7 @@ theorem exists_frame_of_card_four (M : Model 3) (hcard : Nat.card M.W = 4)
   have hR : commW M (alternatingGroup (Fin 3)) ⊤ = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
     have h4 := Nat.card_congr e.toMulEquiv.toEquiv
-    rw [nat3_card] at h4
+    rw [CFSG.Quasithin.F53Mod.card_nat3] at h4
     rw [hcard]
     exact h4
   have hC : fixW M ⊤ = ⊥ := by
@@ -248,15 +248,12 @@ variable {G : Type} [Group G]
   map_one' := MulEquiv.ext fun z => Subtype.ext (by simp)
   map_mul' := fun a b => MulEquiv.ext fun z => Subtype.ext (by simp [mul_assoc])
 
-theorem isElemAbelian_comm' {K : Subgroup G} (hK : CFSG.Open.IsElemAbelian 2 K) {x y : G}
-    (hx : x ∈ K) (hy : y ∈ K) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hK hx hy
-
 @[expose] noncomputable def kModel [Finite G] (X K : Subgroup G) (hN : X ≤ Subgroup.normalizer (K : Set G))
     (hK : CFSG.Open.IsElemAbelian 2 K) (ψ : ↥X →* Perm (Fin 3)) (hψ : Function.Surjective ψ)
     (hker : ∀ x : ↥X, ψ x = 1 → ∀ z ∈ K, (x : G) * z * (x : G)⁻¹ = z) : Model 3 where
   W := ↥K
   grp := { (inferInstance : Group ↥K) with
-    mul_comm := fun a b => Subtype.ext (isElemAbelian_comm' hK a.2 b.2) }
+    mul_comm := fun a b => Subtype.ext (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hK a.2 b.2) }
   fin := inferInstance
   act := MonoidHom.liftOfRightInverse ψ (Function.surjInv hψ) (Function.rightInverse_surjInv hψ)
     ⟨conjActK X K hN, fun x hx => MulEquiv.ext fun z => Subtype.ext (hker x hx z z.2)⟩

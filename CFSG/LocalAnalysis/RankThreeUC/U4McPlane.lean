@@ -69,7 +69,7 @@ theorem exists_pair_of_finrank_eq_two [Finite F] {X : Submodule F (Fin 4 → F)}
     refine lt_of_le_of_ne ((Submodule.span_singleton_le_iff_mem _ _).mpr hx₁X) fun h => ?_
     rw [← h, finrank_span_singleton hx₁0] at hX2
     omega
-  obtain ⟨x₂, hx₂X, hx₂⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x₂, hx₂X, hx₂⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hspan : Submodule.span F {x₁, x₂} = X := by
     refine Submodule.eq_of_le_of_finrank_le ?_ ?_
     · rw [Submodule.span_le]
@@ -143,7 +143,7 @@ theorem exists_smul_mem_of_isTI [Finite F] (hσ : IsUnitaryInvolution σ)
 
 theorem mem_eigenSub {M : Matrix (Fin 4) (Fin 4) F} {c : F} {v : Fin 4 → F} :
     v ∈ eigenSub M c ↔ M *ᵥ v = c • v := by
-  rw [eigenSub, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply,
+  rw [eigenSub, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     LinearMap.smul_apply, LinearMap.id_apply, sub_eq_zero]
 
 theorem card_le_finrank_add_finrank_eigen {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
@@ -160,7 +160,7 @@ theorem card_le_finrank_add_finrank_eigen {ι : Type} [Fintype ι] [DecidableEq 
       apply hfix
       rw [Matrix.mulVec_add, Matrix.mulVec_add, hM3 v]
       abel
-    simp only [LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.smul_apply,
+    simp only [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.smul_apply,
       LinearMap.id_apply, Matrix.mulVec_sub, Matrix.mulVec_smul]
     linear_combination (norm := module) hz - hω • (M *ᵥ v) + hω3 • v
   have hr := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' M - ω ^ 2 • LinearMap.id)

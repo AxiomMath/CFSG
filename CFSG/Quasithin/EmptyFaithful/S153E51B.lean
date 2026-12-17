@@ -109,7 +109,7 @@ theorem case_b (cx : Ctx15350 T Mc M V₁ V₂ t) (h1 : ¬ VZ T M ≤ pCoreOf 2 
   intro v hv
   rw [heq]
   refine ⟨hv.1, Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩
-  exact B2F.isElemAbelian_comm hUab hu hv.2
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm hUab hu hv.2
 
 theorem not_autI_U_le_sup (cx : Ctx15350 T Mc M V₁ V₂ t)
     {L₁ L₂ : Subgroup (MulAut (IntMod (VZ T M) cx.c.hyp.elemAbelian))}

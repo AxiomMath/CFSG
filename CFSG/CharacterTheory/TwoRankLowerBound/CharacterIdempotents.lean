@@ -15,8 +15,8 @@ namespace CFSG.TwoRankLowerBound.Helpers
 theorem groupAlgebraClassElement_coeff {G : Type*} [Group G] [Fintype G]
     (function : G → ℂ) (element : G) :
     (groupAlgebraClassElement function).coeff element = function element⁻¹ := by
-  simp only [groupAlgebraClassElement, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
-    MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq',
+  simp only [groupAlgebraClassElement, MonoidAlgebra.coeff_sum, sum_apply,
+    MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
 
 theorem groupAlgebraClassElement_action {G vector : Type*} [Group G] [Fintype G]
@@ -89,7 +89,7 @@ theorem central_groupAlgebra_eq_zero_of_basis_actions {G : Type*} [Group G] [Fin
     exact (mul_eq_zero.mp htrace.symm).resolve_left (Nat.cast_ne_zero.mpr Nat.card_pos.ne')
   ext element
   have heval := congrFun hfunction element⁻¹
-  simpa only [function, inv_inv, Pi.zero_apply, MonoidAlgebra.coeff_zero, Finsupp.zero_apply] using heval
+  simpa only [function, inv_inv, Pi.zero_apply, MonoidAlgebra.coeff_zero, zero_apply] using heval
 
 theorem irreducible_weightedCharacterOperator_formula {G : Type*} [Group G] [Fintype G]
     (data : FiniteComplexRepresentation G) (hirreducible : data.IsIrreducible)
@@ -116,7 +116,7 @@ theorem complexCharacterIdempotent_coeff {G : Type*} [Group G] [Fintype G]
     (character : G → ℂ) (element : G) :
     (complexCharacterIdempotent character).coeff element =
       character 1 / (Nat.card G : ℂ) * character element⁻¹ := by
-  simp only [complexCharacterIdempotent, MonoidAlgebra.coeff_smul, Finsupp.smul_apply,
+  simp only [complexCharacterIdempotent, MonoidAlgebra.coeff_smul, smul_apply,
     groupAlgebraClassElement_coeff, smul_eq_mul]
 
 theorem complexCharacterIdempotent_central {G : Type*} [Group G] [Fintype G]

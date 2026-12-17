@@ -16,13 +16,10 @@ open CFSG.KLie.CT (andB)
 theorem canonC : (∀ c < 64, canonK 42 6 (mask 6) (42 * 6) (L34C1.P c) = true) ∧
     (∀ c < 168, canonK 42 6 (mask 6) (42 * 6) (L34C2.P c) = true) ∧
     (∀ c < 60, canonK 42 6 (mask 6) (42 * 6) (L34C3.P c) = true) := by
-  obtain ⟨h1, h⟩ := andT kCanonC
-  obtain ⟨h2, h3⟩ := andT h
+  obtain ⟨h1, h⟩ := CFSG.KC.Co1LeafP.lp_andB kCanonC
+  obtain ⟨h2, h3⟩ := CFSG.KC.Co1LeafP.lp_andB h
   exact ⟨CFSG.KS.Raw.Orb.allN_iff.1 h1, CFSG.KS.Raw.Orb.allN_iff.1 h2,
     CFSG.KS.Raw.Orb.allN_iff.1 h3⟩
-
-theorem strictB_app2 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem twoCentral_true : CFSG.ComponentClassification.GrSLit.twoCentralOK
     (enumBFS 42 gTabs 241920).tabs (centTabs 42 (enumBFS 42 gensS 20160).tabs (r₁T ())) =
@@ -34,7 +31,7 @@ theorem twoCentral_true : CFSG.ComponentClassification.GrSLit.twoCentralOK
     (by decide) (by decide) (fun s hs => by
       have h1 := two1All s hs
       unfold two1 at h1
-      rwa [strictB_app2] at h1) i hi
+      rwa [CFSG.KS.PF.strictB_eqP] at h1) i hi
   exact h
 
 theorem fix_true :
@@ -48,11 +45,11 @@ theorem fix_true :
   · exact scanSl_spec (L := 1344) (K := 180) (by decide) (by decide) fun s hs => by
       have h1 := fix2All s hs
       unfold fix2 at h1
-      rwa [strictB_app2, strictB_app2] at h1
+      rwa [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1
   · exact scanSl_spec (L := 1344) (K := 180) (by decide) (by decide) fun s hs => by
       have h1 := fix3All s hs
       unfold fix3 at h1
-      rwa [strictB_app2, strictB_app2] at h1
+      rwa [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1
 
 end CertificateChecks.KernelLC.L34Scan
 

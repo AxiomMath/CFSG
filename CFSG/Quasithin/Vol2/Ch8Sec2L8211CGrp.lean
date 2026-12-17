@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A3ComponentsCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,20 +18,6 @@ theorem isQS_of_isSimpleGroup (R : Type) [Group R] [IsSimpleGroup R] : IsQS R :=
   rcases IsSubnormal.eq_bot_or_top hKs with h | h
   · exact absurd h hK
   · exact h
-
-theorem perfect_map_of_surjective {Q R : Type} [Group Q] [Group R] (f : Q →* R)
-    (hf : Function.Surjective f) (hQ : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤) :
-    ⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆ = ⊤ := by
-  have h := Subgroup.map_commutator (⊤ : Subgroup Q) (⊤ : Subgroup Q) f
-  rw [hQ, Subgroup.map_top_of_surjective f hf] at h
-  exact h.symm
-
-theorem perfect_top_subgroup {Q : Type} [Group Q] {K : Subgroup Q} (hK : ⁅K, K⁆ = K) :
-    ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := by
-  have h1 : Subgroup.map K.subtype (⊤ : Subgroup K) = K := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  refine Subgroup.map_injective (f := K.subtype) K.subtype_injective ?_
-  rw [Subgroup.map_commutator, h1, hK]
 
 theorem subsingleton_of_perfect_solvable (R : Type) [Group R] [Group.IsSolvable R]
     (hR : ⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆ = ⊤) : Subsingleton R := by
@@ -83,22 +71,6 @@ theorem eq_top_of_isSubnormal_sup {Q : Type} [Group Q] (N : Subgroup Q) [Group.I
       exact eq_top_of_normal H N hQ hHN
   exact key K ⊤ hK rfl hKN
 
-theorem eq_bot_of_perfect_le {Q : Type} [Group Q] {N K : Subgroup Q} [Group.IsSolvable N]
-    (hKN : K ≤ N) (hK : ⁅K, K⁆ = K) : K = ⊥ := by
-  have : Group.IsSolvable K :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKN)
-  have hsub := subsingleton_of_perfect_solvable K (perfect_top_subgroup hK)
-  ext x
-  constructor
-  · intro hx
-    have h1 : (⟨x, hx⟩ : K) = 1 := Subsingleton.elim _ _
-    rw [Subgroup.mem_bot]
-    simpa using congrArg Subtype.val h1
-  · intro hx
-    rw [Subgroup.mem_bot] at hx
-    rw [hx]
-    exact K.one_mem
-
 theorem isQS_of_surjective {Q R : Type} [Group Q] [Group R] (f : Q →* R)
     (hf : Function.Surjective f) (hQ : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤) [Group.IsSolvable f.ker]
     (hR : IsQS R) : IsQS Q := by
@@ -116,7 +88,7 @@ theorem isQS_of_surjective {Q R : Type} [Group Q] [Group R] (f : Q →* R)
         have hmem : f k ∈ K.map f := Subgroup.mem_map_of_mem f hk
         rw [hbot, Subgroup.mem_bot] at hmem
         exact hmem
-      exact hK0 (eq_bot_of_perfect_le hle hKp)
+      exact hK0 (eq_bot_of_le_solvable hle hKp)
     exact hR (K.map f) hne hperf hsub
   apply eq_top_of_isSubnormal_sup f.ker hQ hKs
   rw [eq_top_iff]

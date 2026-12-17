@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop126b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs1115
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129b
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MTriv
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -132,7 +134,7 @@ private theorem barTransport_data {p : ℕ} {K B L₁ L₂ : Subgroup X} {x₁ x
       CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop126b.glaPComponent_barX_inf_centralizer
         hp (M := ⊤) (L := K) (K := L₁) (d := x₁)
         (Subgroup.mem_top x₁) (le_top : K ≤ ⊤) hx1N
-        (isPGroup_zpowers_of_pow_eq_one hx1p) hL1
+        (ggIsPGroup_zpowers hx1p) hL1
     simpa [barX, t158xbar, pQuotHom] using h
   have hL2bComp : GLAPComponent p
       (barX p ⊤ K ⊓ Subgroup.centralizer
@@ -141,7 +143,7 @@ private theorem barTransport_data {p : ℕ} {K B L₁ L₂ : Subgroup X} {x₁ x
       CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop126b.glaPComponent_barX_inf_centralizer
         hp (M := ⊤) (L := K) (K := L₂) (d := x₂)
         (Subgroup.mem_top x₂) (le_top : K ≤ ⊤) hx2N
-        (isPGroup_zpowers_of_pow_eq_one hx2p) hL2
+        (ggIsPGroup_zpowers hx2p) hL2
     simpa [barX, t158xbar, pQuotHom] using h
   have hfgd : FGOn p (t158xbar p x₁) (barX p ⊤ L₂) := by
     change FGOn p (π ⟨x₁, Subgroup.mem_top x₁⟩) ((L₂.subgroupOf ⊤).map π)
@@ -248,7 +250,7 @@ theorem exists_preSetup {p : ℕ} {K B L₁ L₂ : Subgroup X} {x₁ x₂ : X}
       qs := hT.KbQs
       core := hT.KbCore
       chev2 := hT.chev2
-      elem := isElemAbelian_mono hT.BbElem hAB
+      elem := MovingAround.l1110_isElemAbelian_of_le hT.BbElem hAB
       norm := hAB.trans hT.Bnorm
       idiag₂ := (innDiagOn_iff hT.KbComp hT.KbQs).2 hT.idiag
       faithful := hfaith
@@ -277,7 +279,7 @@ theorem card_pow_le_card_A_of_lower {Q : Type} [Group Q] [Finite Q] {p N k : ℕ
   have hcomm : ∀ x ∈ E, ∀ y ∈ W, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.1 (hWL hy) x (hEL hx)
   have hEWel : IsElemAbelian p (E ⊔ W) :=
-    IsElemAbelian.sup_of_commute hE (isElemAbelian_mono hB hW) hcomm
+    IsElemAbelian.sup_of_commute hE (MovingAround.l1110_isElemAbelian_of_le hB hW) hcomm
   have hWCU : W ≤ Subgroup.centralizer (U : Set Q) :=
     hWL.trans (Subgroup.centralizer_le hUL)
   have hEWU : E ⊔ W ≤ Subgroup.normalizer (U : Set Q) :=
@@ -304,7 +306,7 @@ theorem card_pow_le_card_A_of_lower {Q : Type} [Group Q] [Finite Q] {p N k : ℕ
   have hBcard : Nat.card ↥B = Nat.card ↥A * Nat.card ↥W := by
     rw [← hAsup]
     exact CFSG.card_sup_eq_mul_of_commute A W
-      (fun a ha w hw => isElemAbelian_commute hB (hA ha) (hW hw)) hAW
+      (fun a ha w hw => RankThreeUC.S15.tiPair_comm hB (hA ha) (hW hw)) hAW
   rw [hBcard] at h4
   exact Nat.le_of_mul_le_mul_right h4 hWpos
 
@@ -353,7 +355,7 @@ theorem not_catalogIs_isU3n_one (S : Type) [Group S] :
           cases r2 with
           | zero =>
             simp only [S10.isU3n, onLie] at hi
-            have h3 := CFSG.LocalAnalysis.GLTheoremA.FullCover.three_le_card_of_valid_twistedA_two
+            have h3 := three_le_card_of_valid_twistedA_two
               (q := q) hv
             have hcard : q.card = 2 := by
               rw [TauCeti.PrimePower.card_def, hi.1, hi.2]
@@ -371,9 +373,9 @@ theorem barX_rank_bound {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B : Subgroup X
     p ^ GLATwoLocalRank p (T158Q X p) ≤ Nat.card ↥(barX p ⊤ B) ∧
       Nat.card ↥(barX p ⊤ B) = Nat.card ↥B := by
   have hBp : IsPGroup p B :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.isPGroup_of_isElemAbelian' hB
+    IsElemAbelian.isPGroup hB
   have hcard : Nat.card ↥(barX p ⊤ B) = Nat.card ↥B :=
-    card_barX_of_isPGroup hp hBp le_top
+    MovingAround.Lemma1315b.card_barX_eq hp hBp le_top
   refine ⟨?_, hcard⟩
   rw [hcard]
   have hN : ¬ p ∣ Nat.card (GLAPPrimeCore p ↥(⊤ : Subgroup X)) := by
@@ -630,7 +632,7 @@ private theorem t158TwA_shape_data {K B L₁ : Subgroup X} {x₁ x₂ : X}
     rw [← hcard]
     exact hi.2
   have hOdd : Odd m :=
-    CFSG.RankThree.PartTwo.Census.odd_of_three_dvd_two_pow_add_one h3div
+    odd_of_three_dvd_two_pow_add_one h3div
   have hcatK : catalogIs (PSimple 3 K) (S10.isU6n m) :=
     ⟨.lie ⟨.twistedA 5 q, hv⟩, ⟨hi.1, rfl⟩, e⟩
   have hNtop3 : ¬ 3 ∣ Nat.card (pQuotHom 3 (⊤ : Subgroup X)).ker :=
@@ -647,7 +649,7 @@ private theorem t158TwA_shape_data {K B L₁ : Subgroup X} {x₁ x₂ : X}
       (pQuotHom 3 ⊤) hNtop3
   have hIdent : catalogIs (PSimple 3 L₁) (S10.isL2n (3 * m)) :=
     (catalogIs_congr (CFSG.LocalAnalysis.GLTheoremA.T156.psimpleIso hcomp)).2 hIdentKb
-  obtain ⟨M, hM⟩ := exists_glaPComponent_of_layer_ne_bot hlayer
+  obtain ⟨M, hM⟩ := MovingAround.Inputs2711.exists_glaPComponent_of_ne_bot hlayer
   have hx2p3 : x₂ ^ 3 = 1 := hBel.2 x₂ hx2B
   have hMcat : catalogIs (PSimple 3 M) (S10.isL2n m) :=
     hF X L₁ x₂ m hx2p3 hn21 hIdent M hM
@@ -852,7 +854,7 @@ theorem t158ShapeLieOn_TwE6 (hN : T158Norm) (hS : T158SetupE6)
         rw [← hcard]
         exact hi.2.2
       have hOdd : Odd m :=
-        CFSG.RankThree.PartTwo.Census.odd_of_three_dvd_two_pow_add_one h3div
+        odd_of_three_dvd_two_pow_add_one h3div
       have hcatK : catalogIs (PSimple 3 K) (S10.isTE6n m) :=
         ⟨.lie ⟨.twistedE6 q, hv⟩, ⟨hi.2.1, rfl⟩, e⟩
       have hNtop3 : ¬ 3 ∣ Nat.card (pQuotHom 3 (⊤ : Subgroup X)).ker :=
@@ -870,7 +872,7 @@ theorem t158ShapeLieOn_TwE6 (hN : T158Norm) (hS : T158SetupE6)
       have hIdent : catalogIs (PSimple 3 L₁) (S10.isU3n (3 * m)) :=
         (catalogIs_congr
           (CFSG.LocalAnalysis.GLTheoremA.T156.psimpleIso hcomp)).2 hIdentKb
-      obtain ⟨M, hM⟩ := exists_glaPComponent_of_layer_ne_bot hh.layer
+      obtain ⟨M, hM⟩ := MovingAround.Inputs2711.exists_glaPComponent_of_ne_bot hh.layer
       have hx2p3 : x₂ ^ 3 = 1 := hBel.2 x₂ hx2B
       have hMcat : catalogIs (PSimple 3 M) (S10.isU3n m) :=
         hF X _ L₁ x₂ m hL1 hx2p3 hn21 hIdent M hM

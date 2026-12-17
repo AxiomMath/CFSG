@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32AC51a
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,10 +19,7 @@ variable {n : ℕ}
 
 abbrev par (n j : ℕ) : Subgroup (SLn n) := flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {j})
 
-theorem det_gl (A : GL (Fin n) (ZMod 2)) : (A : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 :=
-  BinaryParabolic.eq_one_of_ne_zero _ ((isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero
-
-@[expose] def toSL (A : GL (Fin n) (ZMod 2)) : SLn n := ⟨A, det_gl A⟩
+@[expose] def toSL (A : GL (Fin n) (ZMod 2)) : SLn n := ⟨A, det_eq_one_of_zmod_two A⟩
 
 theorem toGL_toSL (A : GL (Fin n) (ZMod 2)) : SpecialLinearGroup.toGL (toSL A) = A :=
   Units.ext rfl
@@ -52,7 +52,7 @@ theorem aut_dichotomy (hn : 3 ≤ n) (α : MulAut (SLn n))
     set W := (dotOrth (flagSpace n (ZMod 2) d)).map
       (mulVecLin (A : Matrix (Fin n) (Fin n) (ZMod 2))) with hW
     have hmap : (stabilizer (flagSpace n (ZMod 2) d)).map α.toMonoidHom = stabilizer W := by
-      rw [hαeq, CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul]
+      rw [hαeq, map_mulAut_mul]
       have h1 := map_stabilizer_slGraphAut (K := ZMod 2) (n := n) (flagSpace n (ZMod 2) d)
       have h2 := map_stabilizer_slConjugation (K := ZMod 2) A (dotOrth (flagSpace n (ZMod 2) d))
       exact (congrArg (fun P => P.map (CatalogueBHigherLinearAction.slConjugation n
@@ -63,7 +63,7 @@ theorem aut_dichotomy (hn : 3 ≤ n) (α : MulAut (SLn n))
       have hu' : u ∈ (stabilizer (flagSpace n (ZMod 2) d)).map α.toMonoidHom := by
         rw [← hUU] at hu
         obtain ⟨u', hu', rfl⟩ := hu
-        exact ⟨u', mem_flagStabilizer.mp (BinaryParabolic.unitriangular_le_flagStabilizer {d} hu') d
+        exact ⟨u', mem_flagStabilizer.mp (KG1297.unitriangular_le_flag {d} hu') d
           (Set.mem_singleton d), rfl⟩
       rw [hmap] at hu'
       have h3 := mem_stabilizer.mp hu'
@@ -73,7 +73,7 @@ theorem aut_dichotomy (hn : 3 ≤ n) (α : MulAut (SLn n))
     obtain ⟨m, hm, hWm⟩ := eq_flagSpace_of_invariant hUW
     have hfin : m = n - d := by
       have h1 := finrank_flagSpace (K := ZMod 2) hm
-      rw [← hWm, hW, CFSG.QuasithinUnique.Setup.Family.finrank_map_mulVecLin_gl, finrank_dotOrth,
+      rw [← hWm, hW, finrank_map_mulVecLin_gl, finrank_dotOrth,
         finrank_flagSpace hd] at h1
       omega
     have hg' : α g ∈ (stabilizer (flagSpace n (ZMod 2) d)).map α.toMonoidHom := ⟨g, hg, rfl⟩

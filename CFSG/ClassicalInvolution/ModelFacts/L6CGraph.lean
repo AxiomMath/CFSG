@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.L6CMat
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryBasis
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 
@@ -65,7 +68,7 @@ theorem exists_congr_diag_aa4 [Finite F] (h2 : (2 : F) ≠ 0) {R : 𝕄₄} (hR 
     (hRdet : R.det ≠ 0) :
     ∃ (P : GL (Fin 4) F) (a c d : F), a ≠ 0 ∧ c ≠ 0 ∧ d ≠ 0 ∧
       (P : 𝕄₄)ᵀ * R * (P : 𝕄₄) = Matrix.diagonal ![a, a, c, d] := by
-  obtain ⟨g, d, hg⟩ := CFSG.RankThree.PartOne.LIT.exists_diagonal_congr h2 R hR
+  obtain ⟨g, d, hg⟩ := exists_diagonal_congr h2 R hR
   have hg0 : (g : 𝕄₄).det ≠ 0 := by
     have := (Matrix.GeneralLinearGroup.det g).isUnit
     simpa using this
@@ -110,7 +113,7 @@ theorem exists_congr_diag_aa4 [Finite F] (h2 : (2 : F) ≠ 0) {R : 𝕄₄} (hR 
           fin_cases i <;> fin_cases j <;>
             simp [Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply]
           linear_combination hs
-      · have hsq := MF15.isSquare_mul_of_not hxy hxz
+      · have hsq := isSquare_mul_of_not_isSquare hxy hxz
         have hyz : IsSquare (d 1 * d 2) := by
           obtain ⟨r, hr⟩ := hsq
           refine ⟨r / d 0, ?_⟩

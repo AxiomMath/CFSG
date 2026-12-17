@@ -20,103 +20,17 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
 variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2]
   {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
 
-private theorem lk0xlqtwist_iform_iterate {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) (n : ℕ) (x y : Fin τ.rank → ℤ) :
-    CFSG.LieType.Steinberg.Adjoint.iform
-        (((S.ρ : (Fin τ.rank → ℤ) → _)^[n]) x) (((S.ρ : (Fin τ.rank → ℤ) → _)^[n]) y) =
-      CFSG.LieType.Steinberg.Adjoint.iform x y := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', S.frob.iform_eq, ih]
-
-private theorem lk0xlqtwist_neg_iterate {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) (n : ℕ) (x : Fin τ.rank → ℤ) :
-    ((S.ρ : (Fin τ.rank → ℤ) → _)^[n]) (-x) = -((S.ρ : (Fin τ.rank → ℤ) → _)^[n]) x := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, S.frob.neg_eq]
-
-private theorem lk0xlqtwist_orbit_image {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) (Ψ : Set (Fin τ.rank → ℤ)) :
-    ((S.ρ : (Fin τ.rank → ℤ) → _)^[componentOrbitLength S.ρ Ψ]) '' Ψ = Ψ := by
-  by_cases h : ({s : ℕ | 0 < s ∧ (S.ρ : (Fin τ.rank → ℤ) → _)^[s] '' Ψ = Ψ}).Nonempty
-  · exact (Nat.sInf_mem h).2
-  · have h0 : componentOrbitLength S.ρ Ψ = 0 := by
-      unfold componentOrbitLength
-      rw [Set.not_nonempty_iff_eq_empty.mp h, Nat.sInf_empty]
-    rw [h0]
-    simp
-
-private theorem lk0xlqtwist_k0pMul_getD (a b : List ℕ) {i : ℕ} (hi : i < b.length) :
-    (k0pMul a b).getD i 0 = a.getD (b.getD i 0) 0 := by
-  induction b generalizing i with
-  | nil => simp at hi
-  | cons x xs ih =>
-      cases i with
-      | zero => rfl
-      | succ i =>
-          have hi' : i < xs.length := by simpa using hi
-          show (xs.map (fun i => a.getD i 0)).getD i 0 = a.getD (xs.getD i 0) 0
-          exact ih hi'
-
-private theorem lk0xlqtwist_k0pPow_go (a : List ℕ) (f : ℕ) (acc : List ℕ) :
-    k0pPow.go a f acc = acc.map ((fun j => a.getD j 0)^[f]) := by
-  induction f generalizing acc with
-  | zero => simp only [k0pPow.go, Function.iterate_zero, List.map_id]
-  | succ f ih =>
-      rw [show k0pPow.go a (f+1) acc = k0pPow.go a f (k0pMul a acc) from rfl, ih]
-      unfold k0pMul
-      rw [List.map_map]
-      congr 1
-
-private theorem lk0xlqtwist_k0pPow_getD (a : List ℕ) (n : ℕ) {i : ℕ} (hi : i < a.length) :
+public theorem lk0xlqtwist_k0pPow_getD (a : List ℕ) (n : ℕ) {i : ℕ} (hi : i < a.length) :
     (k0pPow a n).getD i 0 = (fun j => a.getD j 0)^[n] i := by
-  rw [show k0pPow a n = k0pPow.go a n (k0pId a.length) from rfl, lk0xlqtwist_k0pPow_go,
+  rw [show k0pPow a n = k0pPow.go a n (k0pId a.length) from rfl, lqKindE_k0pPow_go,
     k0pId, List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_range]
 
 omit [CharP Omega 2] in
-private theorem lk0xlqtwist_rho_iterate (A : K0LangMark Omega lab p R I phi) (n : ℕ)
-    (i : Fin A.row.diagram.marks.length) :
-    (fun j => A.row.rho.getD j 0)^[n] i.val = (A.row.nodePerm^[n] i).val := by
-  induction n generalizing i with
-  | zero => rfl
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', ih, A.row.rho_apply, Function.iterate_succ_apply']
-
-omit [CharP Omega 2] in
-private theorem lk0xlqtwist_k0pPow_getD_nodePerm (A : K0LangMark Omega lab p R I phi) (n : ℕ)
+public theorem lk0xlqtwist_k0pPow_getD_nodePerm (A : K0LangMark Omega lab p R I phi) (n : ℕ)
     (i : Fin A.row.diagram.marks.length) :
     (k0pPow A.row.rho n).getD i.val 0 = (A.row.nodePerm^[n] i).val := by
   rw [lk0xlqtwist_k0pPow_getD A.row.rho n (by rw [A.row.rho_length]; exact i.isLt)]
-  exact lk0xlqtwist_rho_iterate A n i
-
-omit [CharP Omega 2] in
-private theorem lk0xlqtwist_frob_nodes_iterate (A : K0LangMark Omega lab p R I phi) (n : ℕ)
-    (i : Fin A.row.diagram.marks.length) :
-    ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n])
-        (A.nodeMap (Pi.single i 1)) =
-      (A.epsilon ^ n) • A.nodeMap (Pi.single ((A.row.nodePerm^[n]) i) 1) := by
-  have hroot : ∀ m, IsRoot A.tau
-      (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m])
-        (A.nodeMap (Pi.single i 1))) := by
-    intro m
-    induction m with
-    | zero => simpa using A.node_isRoot i
-    | succ m ih =>
-        rw [Function.iterate_succ_apply']
-        exact (A.setup.frob.isRoot_iff _).mpr ih
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [Function.iterate_succ_apply']
-      rw [← A.frob_roots _ (hroot n), ih, map_smul, A.frob_nodes, smul_smul]
-      rw [pow_succ, Function.iterate_succ_apply']
-
-private theorem lk0xlqtwist_marks_pos (T : GGKacType) (i : Fin (k0DiagOf T).marks.length) :
-    0 < (k0DiagOf T).marks.getD i.val 0 := by
-  cases T <;> fin_cases i <;> decide
+  exact lqKindE_rho_iterate A n i
 
 private theorem lk0xlqtwist_exists_ne_ne (T : GGKacType) (i y : Fin (k0DiagOf T).marks.length) :
     ∃ z : Fin (k0DiagOf T).marks.length, z ≠ i ∧ z ≠ y := by
@@ -155,7 +69,7 @@ private theorem lk0xlqtwist_single_comb_notMem_ker (A : K0LangMark Omega lab p R
   have hkz := congrFun hk z
   rw [Pi.smul_apply, smul_eq_mul, hz0] at hkz
   have hmz : (0 : ℤ) < ((A.row.diagram.marks.getD z.val 0 : ℕ) : ℤ) := by
-    exact_mod_cast lk0xlqtwist_marks_pos A.row.T z
+    exact_mod_cast lk0xlqroots_marks_pos A.row.T z
   have hk0 : k = 0 := (mul_eq_zero.mp hkz).resolve_right (ne_of_gt hmz)
   have hki := congrFun hk i
   rw [Pi.smul_apply, smul_eq_mul, hk0, zero_mul, hzi1] at hki
@@ -191,11 +105,11 @@ theorem lq_tw_single (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     rw [hΨ]; exact P.orbit_length j
   have hclosed : ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[
       (P.orbitNodes j).length]) '' Ψ = Ψ := by
-    rw [← hlen]; exact lk0xlqtwist_orbit_image A.setup Ψ
+    rw [← hlen]; exact lqKindE_orbit_image A.setup Ψ
   have hσγΨ : ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[
       (P.orbitNodes j).length]) γ ∈ Ψ := by
     rw [← hclosed]; exact ⟨γ, hγΨ, rfl⟩
-  have hσγ := lk0xlqtwist_frob_nodes_iterate A (P.orbitNodes j).length i
+  have hσγ := lqKindE_frob_nodes_iterate A (P.orbitNodes j).length i
   have hγπΨ : A.nodeMap (Pi.single ((A.row.nodePerm^[(P.orbitNodes j).length]) i) 1) ∈ Ψ := by
     have hε : A.epsilon = 1 ∨ A.epsilon = -1 := by
       rw [A.epsilon_eq]; split <;> simp
@@ -287,17 +201,17 @@ theorem lq_kind_of_rankOne
   have hsc : s = componentOrbitLength A.setup.ρ (componentRoots (rootCharHom A.a) (P.repr j)) := by
     rw [hs, hΨc]
   have hφ : ((A.setup.ρ : (Fin A.tau.rank → ℤ) → _)^[s]) '' Ψ = Ψ := by
-    rw [hs]; exact lk0xlqtwist_orbit_image A.setup Ψ
+    rw [hs]; exact lqKindE_orbit_image A.setup Ψ
   have hinj : Function.Injective ((A.setup.ρ : (Fin A.tau.rank → ℤ) → _)^[s]) :=
     A.setup.ρ.injective.iterate s
   have hform : ∀ γ δ, CFSG.LieType.Steinberg.Adjoint.iform
       (((A.setup.ρ : (Fin A.tau.rank → ℤ) → _)^[s]) γ)
       (((A.setup.ρ : (Fin A.tau.rank → ℤ) → _)^[s]) δ) =
         CFSG.LieType.Steinberg.Adjoint.iform γ δ :=
-    fun γ δ => lk0xlqtwist_iform_iterate A.setup s γ δ
+    fun γ δ => HardMathSupport.Timmesfeld.LangTorus.iform_rho_iterate A.setup s γ δ
   have hneg : ∀ γ, ((A.setup.ρ : (Fin A.tau.rank → ℤ) → _)^[s]) (-γ) =
       -((A.setup.ρ : (Fin A.tau.rank → ℤ) → _)^[s]) γ :=
-    fun γ => lk0xlqtwist_neg_iterate A.setup s γ
+    fun γ => HardMathSupport.Timmesfeld.LangTorus.rho_iterate_neg A.setup s γ
   have hinner : twistInner Ψ ((A.setup.ρ : (Fin A.tau.rank → ℤ) → _)^[s]) :=
     CFSG.StandardType.LieCore.twistInner_of_small_inner (χ := rootCharHom A.a) (P.repr j)
       hφ hinj hform hneg (Or.inl ⟨hcompRank, hncard⟩)
@@ -362,7 +276,7 @@ private theorem lk0xlqtwa2_node_notMem_pair
       Fin (k0DiagOf A.row.T).marks.length → ℤ) z = 0 := by
     simp [hzi, hzj, hzk]
   have hzmark : ((A.row.diagram.marks.getD z.val 0 : ℕ) : ℤ) ≠ 0 := by
-    exact_mod_cast Nat.ne_of_gt (lk0xlqtwist_marks_pos A.row.T z)
+    exact_mod_cast Nat.ne_of_gt (lk0xlqroots_marks_pos A.row.T z)
   have hcz := congrFun hc z
   rw [Pi.smul_apply, smul_eq_mul, hz0] at hcz
   have hc0 : c = 0 := (mul_eq_zero.mp hcz).resolve_right hzmark
@@ -418,11 +332,6 @@ private theorem lk0xlqtwa2_pair_forms (T : GGKacType) (x y : ℕ) (hxy : x < y)
       exact hy
     interval_cases x <;> interval_cases y <;> revert hA hadj <;> decide
 
-private theorem lk0xlqtwa2_k0pPow_length (a : List ℕ) (n : ℕ) :
-    (k0pPow a n).length = a.length := by
-  rw [show k0pPow a n = k0pPow.go a n (k0pId a.length) from rfl, lk0xlqtwist_k0pPow_go]
-  simp [k0pId]
-
 private theorem lk0xlqtwa2_autOrder_eq_one (a b : ℕ) (rk : List ℕ) (_hab : a ≠ b)
     (ha : rk.getD a 0 = a) (hb : rk.getD b 0 = b) :
     k0AutOrder [a, b] rk = 1 := by
@@ -441,45 +350,14 @@ private theorem lk0xlqtwa2_autOrder_eq_two (a b : ℕ) (rk : List ℕ) (hab : a 
   simp only [k0AutOrder.go]
   rw [ite_eq_right]
   · have h1 : (k0pMul rk rk).getD a 0 = a := by
-      rw [lk0xlqtwist_k0pMul_getD rk rk hla, ha, hb]
+      rw [GGK0MarkedKacIface1587.k0pMul_getD rk rk hla, ha, hb]
     have h2 : (k0pMul rk rk).getD b 0 = b := by
-      rw [lk0xlqtwist_k0pMul_getD rk rk hlb, hb, ha]
+      rw [GGK0MarkedKacIface1587.k0pMul_getD rk rk hlb, hb, ha]
     rw [List.getD_eq_getElem?_getD] at h1 h2
     rw [ite_eq_left (by simp [List.all, List.getD_eq_getElem?_getD, h1, h2])]
   · simp [List.all, List.getD_eq_getElem?_getD, ha', hb', hab]
 
-omit [CharP Omega 2] in
-private theorem lk0xlqtwa2_rho_iterate_frobLinear (A : K0LangMark Omega lab p R I phi) (n : ℕ)
-    {γ : Fin A.tau.rank → ℤ} (hγ : IsRoot A.tau γ) :
-    ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ =
-      ((A.frobLinear : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ := by
-  have hroot : ∀ m, IsRoot A.tau
-      (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m]) γ) := by
-    intro m
-    induction m with
-    | zero => simpa using hγ
-    | succ m ih =>
-        rw [Function.iterate_succ_apply']
-        exact (A.setup.frob.isRoot_iff _).mpr ih
-  induction n generalizing γ with
-  | zero => rfl
-  | succ n ih =>
-      have hrootn : IsRoot A.tau
-          (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ) := hroot n
-      have hroot' : ∀ m, IsRoot A.tau
-          (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m])
-            (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ)) := by
-        intro m
-        have hmn : ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m])
-            (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ) =
-            ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m + n]) γ := by
-          rw [Function.iterate_add_apply]
-        rw [hmn]
-        exact hroot (m + n)
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
-        ← A.frob_roots _ hrootn, ih hγ hroot]
-
-private theorem lk0xlqtwa2_weyl_disc_step
+public theorem lk0xlqtwa2_weyl_disc_step
     {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (m : ℤ) (hm : 0 < m)
     (hroot : ∀ γ ∈ Ψ, IsRoot τ γ)
     (hsl : ∀ γ ∈ Ψ, iform γ γ = 2 * m)
@@ -519,7 +397,7 @@ private theorem lk0xlqtwa2_weyl_disc_step
   · have hsub' : (y • x - (e * k) • γ) - x = (y • x - x) - (e * k) • γ := by abel
     rw [hrs, hsub', h2, smul_sub, smul_smul]
 
-private theorem lk0xlqtwa2_weyl_disc_invariant
+public theorem lk0xlqtwa2_weyl_disc_invariant
     {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (m : ℤ) (hm : 0 < m)
     (hroot : ∀ γ ∈ Ψ, IsRoot τ γ)
     (hsl : ∀ γ ∈ Ψ, iform γ γ = 2 * m)
@@ -539,7 +417,7 @@ private theorem lk0xlqtwa2_weyl_disc_invariant
     rw [rootReflection_inv (hroot γ hγ)]
     exact lk0xlqtwa2_weyl_disc_step m hm hroot hsl hpair hd hγ ih x hx
 
-private theorem lk0xlqtwa2_not_twistInner_of_disc
+public theorem lk0xlqtwa2_not_twistInner_of_disc
     {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (m : ℤ) (hm : 0 < m)
     (hroot : ∀ γ ∈ Ψ, IsRoot τ γ)
     (hsl : ∀ γ ∈ Ψ, iform γ γ = 2 * m)
@@ -636,16 +514,6 @@ private theorem lk0xlqtwa2_A2_pair {τ : Tag} {α β : Fin τ.rank → ℤ} {m :
       | exact dvd_mul_right m _
       | exact dvd_neg.mpr (dvd_refl m)
       | exact dvd_neg.mpr (dvd_mul_right m _)
-
-private theorem lk0xlqtwa2_twistInner_congr {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)}
-    {σ σ' : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)} (h : ∀ γ ∈ Ψ, σ γ = σ' γ) :
-    twistInner Ψ σ ↔ twistInner Ψ σ' := by
-  unfold twistInner
-  constructor
-  · rintro ⟨w, hw, hσ⟩
-    exact ⟨w, hw, fun γ hγ => (h γ hγ).symm.trans (hσ γ hγ)⟩
-  · rintro ⟨w, hw, hσ⟩
-    exact ⟨w, hw, fun γ hγ => (h γ hγ).trans (hσ γ hγ)⟩
 
 omit [CharP Omega 2] in
 theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
@@ -801,7 +669,7 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
   have hs_len : s = componentOrbitLength A.setup.ρ Ψ := by
     rw [hs, hΨ]; exact (P.orbit_length j).symm
   have hclosed : ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) '' Ψ = Ψ := by
-    rw [hs_len]; exact lk0xlqtwist_orbit_image A.setup Ψ
+    rw [hs_len]; exact lqKindE_orbit_image A.setup Ψ
   have hpz_mem : ∀ z : Fin A.row.diagram.marks.length,
       A.nodeMap (Pi.single z 1) ∈ Ψ →
         (A.row.nodePerm^[s]) z = ix ∨ (A.row.nodePerm^[s]) z = iy := by
@@ -809,7 +677,7 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     have hσzΨ : ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s])
         (A.nodeMap (Pi.single z 1)) ∈ Ψ := by
       rw [← hclosed]; exact ⟨_, hzΨ, rfl⟩
-    have hσz := lk0xlqtwist_frob_nodes_iterate A s z
+    have hσz := lqKindE_frob_nodes_iterate A s z
     have hε : A.epsilon = 1 ∨ A.epsilon = -1 := by rw [A.epsilon_eq]; split <;> simp
     have hεs : A.epsilon^s = 1 ∨ A.epsilon^s = -1 := by
       rcases hε with hε | hε <;> rw [hε]
@@ -859,7 +727,7 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
       · exfalso
         exact hxy_ne' ((A.row.nodePerm.injective).iterate s (hy'.trans hx'.symm))
   have hrk_len : (k0pPow A.row.rho s).length = A.row.diagram.marks.length := by
-    rw [lk0xlqtwa2_k0pPow_length, A.row.rho_length]
+    rw [lqKindE_k0pPow_length, A.row.rho_length]
   have h_o : k0AutOrder [x, y] (k0pPow A.row.rho s) =
       if (A.row.nodePerm^[s]) ix = ix then 1 else 2 := by
     rcases hp_id_or_swap with ⟨hpx, hpy⟩ | ⟨hpx, hpy⟩
@@ -942,7 +810,7 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     have hφρ : ∀ γ ∈ Ψ,
         ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) γ = φ γ := by
       intro γ hγ
-      rw [lk0xlqtwa2_rho_iterate_frobLinear A s (hroot γ hγ)]
+      rw [lqKindE_rho_iterate_frobLinear A s (hroot γ hγ)]
       exact (pow_apply_eq_iterate A.frobLinear s γ).symm
     have hspan_mem : ∀ γ ∈ Ψ, γ ∈ Submodule.span ℤ {α, β} := by
       intro γ hγ
@@ -957,12 +825,12 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
         intro γ hγ
         have hγα : φ α = (1 : WeylGroup A.tau) • α := by
           rw [← hφρ α hαΨ]
-          have h := lk0xlqtwist_frob_nodes_iterate A s ix
+          have h := lqKindE_frob_nodes_iterate A s ix
           rw [hpx, heps, one_smul] at h
           rw [h, one_smul]
         have hγβ : φ β = (1 : WeylGroup A.tau) • β := by
           rw [← hφρ β hβΨ]
-          have h := lk0xlqtwist_frob_nodes_iterate A s iy
+          have h := lqKindE_frob_nodes_iterate A s iy
           have hpy : (A.row.nodePerm^[s]) iy = iy := by
             rcases hp_id_or_swap with ⟨-, hpy⟩ | ⟨hx', hy'⟩
             · exact hpy
@@ -1021,13 +889,13 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
         · intro γ hγ
           have hγα : φ α = w • α := by
             rw [← hφρ α hαΨ]
-            have h := lk0xlqtwist_frob_nodes_iterate A s ix
+            have h := lqKindE_frob_nodes_iterate A s ix
             rw [hpx, heps] at h
             rw [h]
             simpa [β] using hwα.symm
           have hγβ : φ β = w • β := by
             rw [← hφρ β hβΨ]
-            have h := lk0xlqtwist_frob_nodes_iterate A s iy
+            have h := lqKindE_frob_nodes_iterate A s iy
             have hpy : (A.row.nodePerm^[s]) iy = ix := by
               rcases hp_id_or_swap with ⟨-, hpy⟩ | ⟨-, hpy⟩
               · exfalso
@@ -1059,16 +927,16 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     have hφρ : ∀ γ ∈ Ψ,
         ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) γ = φ γ := by
       intro γ hγ
-      rw [lk0xlqtwa2_rho_iterate_frobLinear A s (hroot γ hγ)]
+      rw [lqKindE_rho_iterate_frobLinear A s (hroot γ hγ)]
       exact (pow_apply_eq_iterate A.frobLinear s γ).symm
     have hφα0 : φ α = A.epsilon ^ s •
         A.nodeMap (Pi.single ((A.row.nodePerm^[s]) ix) 1) := by
       rw [← hφρ α hαΨ]
-      exact lk0xlqtwist_frob_nodes_iterate A s ix
+      exact lqKindE_frob_nodes_iterate A s ix
     have hφβ0 : φ β = A.epsilon ^ s •
         A.nodeMap (Pi.single ((A.row.nodePerm^[s]) iy) 1) := by
       rw [← hφρ β hβΨ]
-      exact lk0xlqtwist_frob_nodes_iterate A s iy
+      exact lqKindE_frob_nodes_iterate A s iy
     have hout : ((A.row.nodePerm^[s]) ix = ix ∧ (A.row.nodePerm^[s]) iy = iy ∧
         A.epsilon^s = -1) ∨
         ((A.row.nodePerm^[s]) ix = iy ∧ (A.row.nodePerm^[s]) iy = ix ∧ A.epsilon^s = 1) := by
@@ -1103,7 +971,7 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
       simp only [one_smul] at h
       linarith
     have hnot : ¬ twistInner Ψ ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) := by
-      rw [lk0xlqtwa2_twistInner_congr hφρ]
+      rw [TableCRes.twistInner_congr hφρ]
       rcases hout with ⟨hx, hy, he⟩ | ⟨hx, hy, he⟩
       ·
         have hφα : φ α = -α := by

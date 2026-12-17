@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4ThmA
 public import CFSG.LargeExtraspecial.S5Q
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -27,8 +28,8 @@ theorem quasisimple_w4 {H : Hyp4 S g} {C : Cons311 S g} (Q : Hyp45Q H C) (hNo : 
     (hVQ : ¬ V S g t ≤ S.Qa g) {K : Subgroup (Vt S g t ≃ₗ[ZMod 2] Vt S g t)}
     (hK : CFSG.Open.IsSubnormal K (RmodN S g t)) (hq : CFSG.Open.IsQuasisimple K) :
     K = RmodN S g t ∧ Nat.card (LmodN S g t) = 4 := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
-  have hKR := CFSG.ClassicalInvolution.isSubnormal_le hK
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
+  have hKR := Open.IsSubnormal.le hK
   have h4 : finrank (ZMod 2) (Vt S g t) = 4 :=
     le_antisymm (finrank_Vt_le_four hw H ht1) (four_le_finrank_Vt H C ht ht1 hVQ hNo)
   rcases timmesfeld_4_5 H hNo C ht ht1 with hR' | hL | ⟨hVQ', hSp | hA | hΩ | hP⟩

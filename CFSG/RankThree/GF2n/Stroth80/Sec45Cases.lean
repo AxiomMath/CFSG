@@ -17,7 +17,7 @@ theorem eq_of_isQuasisimple_of_component {Γ : Type} [Group Γ] [Finite Γ] {X C
   have hn : (C.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hCX).mpr hXN
   rcases normal_le_center_or_eq_top hX hn with h | h
   · exfalso
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hC
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hC
     apply hab
     apply Subtype.ext
     have := Subgroup.mem_center_iff.mp
@@ -46,7 +46,7 @@ theorem stroth45_of_42_43 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
     exact (hCQ K (by rw [hK]; exact hq4)).1 2 le_rfl
   have hqSL : ∀ X : Subgroup (Mbar M Q), IsSLModel 2 (Nat.card Z) ↥X → CFSG.IsQuasisimple ↥X := by
     rintro X ⟨K, hF, hFin, hK, ⟨e⟩⟩
-    exact isQuasisimple_of_mulEquiv' e.symm (hSL2 K hK)
+    exact LocalCores.isQuasisimple_of_mulEquiv e.symm (hSL2 K hK)
   have hcs := hc.compSimple h34 h44 hw hn hno hgen
   have hΛ := hc.swapHyp hw hn hno
   have hEn : (layer (Mbar M Q)).Normal := by
@@ -90,7 +90,7 @@ theorem stroth45_of_42_43 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
       exact (swap_comm hZc hsne y hy x hx).symm
   push Not at hmov
   have hΛY : bar M Q (LB M Q B) ≤ Subgroup.normalizer (Y₁ : Set (Mbar M Q)) :=
-    fun s hs => conjSubgroup_eq_self_iff.mp (hmov Y₁ hY₁c hY₁SL s hs)
+    fun s hs => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hmov Y₁ hY₁c hY₁SL s hs)
   obtain ⟨tb, htb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
     (hc.inter_bar_LB_ne_bot h34 hw hn hno hgen hY₁c.1 hΛY)
   have htbΛ : (tb : Mbar M Q) ∈ bar M Q (LB M Q B) := tb.2.1
@@ -118,7 +118,7 @@ theorem stroth45_of_42_43 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
   have hY₂X : Y₂ ≤ X := le_sSup hY₂𝒮
   have hRne : Rt M (LB M Q B) (t' : G) ≠ LB M Q B := by
     intro hRL
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hY₂c
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hY₂c
     have hCΛ : Y₂ ≤ bar M Q (LB M Q B) := by
       have := hXR Y₂ hY₂𝒮
       rwa [hRL] at this
@@ -145,12 +145,12 @@ theorem stroth45_of_42_43 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
       intro C hC
       refine ⟨isComponent_conjSubgroup r hC.1, fun h => hC.2 ?_⟩
       have h1 : conjSubgroup r⁻¹ (conjSubgroup r C) = C := by
-        rw [← conjSubgroup_mul_sec4, inv_mul_cancel, conjSubgroup_one_sec4]
+        rw [← endgC_conj_mul, inv_mul_cancel, endgC_conj_one]
       have h2 : conjSubgroup r Y₁ = Y₁ := hRfix r hr
       calc C = conjSubgroup r⁻¹ (conjSubgroup r C) := h1.symm
         _ = conjSubgroup r⁻¹ Y₁ := by rw [h]
         _ = conjSubgroup r⁻¹ (conjSubgroup r Y₁) := by rw [h2]
-        _ = Y₁ := by rw [← conjSubgroup_mul_sec4, inv_mul_cancel, conjSubgroup_one_sec4]
+        _ = Y₁ := by rw [← endgC_conj_mul, inv_mul_cancel, endgC_conj_one]
     have hle : X ≤ X.comap (MulAut.conj r).toMonoidHom := by
       refine sSup_le fun C hC => ?_
       exact Subgroup.map_le_iff_le_comap.mp (le_sSup (hmap C hC))
@@ -189,9 +189,9 @@ theorem stroth45_of_42_43 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
   have : CharP K 2 := hK2
   rcases normal_embedding_cases hSL2K (R := bar M Q (Rt M (LB M Q B) (t' : G))) (X := X)
     π hπs hshape hXle hXnorm hinj hns with ⟨hq, ⟨e⟩⟩ | he | he
-  · exact Or.inl (finish (isQuasisimple_of_mulEquiv' e.symm hq))
+  · exact Or.inl (finish (LocalCores.isQuasisimple_of_mulEquiv e.symm hq))
   · obtain ⟨e⟩ := he
-    exact Or.inl (finish (isQuasisimple_of_mulEquiv' e.symm hSL2K))
+    exact Or.inl (finish (LocalCores.isQuasisimple_of_mulEquiv e.symm hSL2K))
   ·
     obtain ⟨e⟩ := he
     obtain ⟨Z₁, Z₂, hZ₁X, hZ₂X, hZ₁n, hZ₂n, hsup, -, hcomm, ⟨e₁⟩, ⟨e₂⟩⟩ :=
@@ -200,10 +200,10 @@ theorem stroth45_of_42_43 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hXE).mpr hEnormX).isSubnormal
       hEn.isSubnormal
     have hZ₁c : IsComponent Z₁ :=
-      ⟨isQuasisimple_of_mulEquiv' e₁.symm hSL2K,
+      ⟨LocalCores.isQuasisimple_of_mulEquiv e₁.symm hSL2K,
         Subgroup.IsSubnormal.trans hZ₁X hZ₁n.isSubnormal hXsub⟩
     have hZ₂c : IsComponent Z₂ :=
-      ⟨isQuasisimple_of_mulEquiv' e₂.symm hSL2K,
+      ⟨LocalCores.isQuasisimple_of_mulEquiv e₂.symm hSL2K,
         Subgroup.IsSubnormal.trans hZ₂X hZ₂n.isSubnormal hXsub⟩
     have hZ₁SL : IsSLModel 2 (Nat.card Z) ↥Z₁ := ⟨K, hF, hFin, hK, ⟨e₁⟩⟩
     have hZ₂SL : IsSLModel 2 (Nat.card Z) ↥Z₂ := ⟨K, hF, hFin, hK, ⟨e₂⟩⟩
@@ -218,13 +218,13 @@ theorem stroth45_of_42_43 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
         component_le_of_not_centralizes hc.normal_bar_Lgen (hc.noComm h34 hw hn hno hgen) hC
       have hnorm : bar M Q (Lgen M (LB M Q B)) ≤ Subgroup.normalizer (C : Set (Mbar M Q)) :=
         hc.bar_Lgen_le_normalizer_of_forall fun g s hs =>
-          conjSubgroup_eq_self_iff.mp (hmov _ (isComponent_conjSubgroup g hC)
+          LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hmov _ (isComponent_conjSubgroup g hC)
             (isSLModel_conjSubgroup hCSL g) s hs)
       exact ⟨hle, (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr hnorm, hC.1⟩
     have h3 : (Y₁ ⊔ Z₁) ⊓ Z₂ = ⊥ := by
       rw [eq_bot_iff]
       rintro x ⟨hx12, hx3⟩
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hY₁Z₁ hx12
+      obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hY₁Z₁ hx12
       have hxc1 : ∀ y ∈ Y₁, y * (a * b) = (a * b) * y := fun y hy => hY₁Z₂ y hy _ hx3
       have ha1 : a = 1 := by
         refine hcs.eq_one_of_commutes hY₁c ha fun y hy => ?_

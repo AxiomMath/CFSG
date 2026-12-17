@@ -1,7 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
-import TauCeti.GroupTheory.Commutator
+import TauCeti.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -29,23 +30,9 @@ private lemma invCoreAux_commute_of_mem {x y z : G}
   | mul a b _ _ iha ihb => exact iha.mul_right ihb
   | inv a _ iha => exact iha.inv_right
 
-private lemma invCoreAux_commute_commutator {z a b : G}
-    (ha : Commute z a) (hb : Commute z b) : Commute z ⁅a, b⁆ := by
-  rw [commutatorElement_def]
-  exact (((ha.mul_right hb).mul_right ha.inv_right).mul_right hb.inv_right)
-
-private lemma invCoreAux_conj_eq {u w : G} (h : Commute u w) : u * w * u⁻¹ = w := by
-  rw [h.eq, mul_assoc, mul_inv_cancel, mul_one]
-
 private lemma invCoreAux_t_eq (t : MulAut G) (g : G) :
     t g = (g * (t g)⁻¹)⁻¹ * g := by
   group
-
-private lemma invCoreAux_commutator_mul_right {a w b : G}
-    (hwa : Commute w a) (hwb : Commute w b) : ⁅a, w * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj,
-    commutatorElement_eq_one_iff_commute.mpr hwa.symm, one_mul]
-  exact invCoreAux_conj_eq (invCoreAux_commute_commutator hwa hwb)
 
 private lemma invCoreAux_commute_sq {x d u : G} (hux : Commute u x) (hud : Commute u d)
     (h : x⁻¹ * d * x = d⁻¹ * u) : Commute (x ^ 2) d := by

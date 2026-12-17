@@ -61,10 +61,6 @@ theorem isPerfect_quot_of_iso {K : Type} [Group K]
       (QuotientGroup.mk'_surjective _)
   exact Group.IsPerfect.ofSurjective (f := ψ.symm.toMonoidHom) ψ.symm.surjective
 
-theorem card_center_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (Subgroup.center G) = Nat.card (Subgroup.center H) := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
-
 theorem map_commutator_eq_top {K : Type} [Group K]
     (hperf : Group.IsPerfect (K ⧸ Subgroup.center K)) :
     (commutator K).map (QuotientGroup.mk' (Subgroup.center K)) = ⊤ := by

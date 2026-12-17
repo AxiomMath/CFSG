@@ -76,7 +76,7 @@ variable (S : Ctx56 T Mc M V₁ V₂ t N₁ N₂ s y t₁)
 include S
 
 theorem E_isPGroup : IsPGroup 2 (Egp153 T M V₁ Mc y) :=
-  isPGroup_of_isElemAbelian (E_elemAbelian S)
+  LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (E_elemAbelian S)
 
 theorem E_le_NZ : Egp153 T M V₁ Mc y ≤ NZ T :=
   fun _ he => Mc_le_NZ S.cx (U_le_Mc S (E_le_U S he))
@@ -95,7 +95,7 @@ theorem card_tilde_E' : Nat.card ↥(tildeOf (quasithinOmegaOneCenter T)
   have h1 := two_mul_relIndex_Z (Z_card S.cx) (Z_le_E' S)
   have h2 := two_mul_relIndex_Z (Z_card S.cx) (Z_le_E S)
   have h3 : Nat.card (conjSubgroup (Egp153 T M V₁ Mc y) t₁) = Nat.card (Egp153 T M V₁ Mc y) :=
-    card_conjSubgroup' _ _
+    H13.Sec1217.card_conj1217 _ _
   have h4 : (quasithinOmegaOneCenter T).relIndex (conjSubgroup (Egp153 T M V₁ Mc y) t₁) =
       (quasithinOmegaOneCenter T).relIndex (Egp153 T M V₁ Mc y) := by omega
   rw [card_tilde_eq' (Z_le_E' S) (E'_le_NZ S), h4, relIndex_eq_two_pow (E_isPGroup S),

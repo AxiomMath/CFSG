@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.W67.Section5.P56Ward
 public import CFSG.Walter.W67.Section5.Prop56A1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -79,7 +82,7 @@ omit hR in
 theorem mem_normalizer_P₂ {g : G} (hgR : g ∈ Subgroup.normalizer (R : Set G))
     (hgJ : g * s.J = s.J * g) :
     g ∈ Subgroup.normalizer ((Sec56.invSub s.J R hRc : Subgroup G) : Set G) := by
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro y hy
   refine ⟨(Subgroup.mem_normalizer_iff.mp hgR y).mp hy.1, ?_⟩
   have hJg : s.J * g⁻¹ = g⁻¹ * s.J := by
@@ -167,7 +170,7 @@ theorem card_P₂
   have hP₂N : Sec56.invSub s.J R hRc ≤ Subgroup.normalizer (f5.P₁ : Set G) := fun y hy =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun u hu =>
       (hRc y (P₂_le hRc hy) u (hR.P₁_le hu)).symm)
-  have hsup := Sec54.card_sup_eq_mul hP₂N (hR.P₁_inf_P₂ hRc)
+  have hsup := ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hP₂N (hR.P₁_inf_P₂ hRc)
   have hsupR : f5.P₁ ⊔ Sec56.invSub s.J R hRc ≤ R := sup_le hR.P₁_le (P₂_le hRc)
   have h4 := Subgroup.card_le_of_le hsupR
   rw [hsup, hRq, f5.card_P₁] at h4
@@ -198,7 +201,7 @@ theorem pow_three_eq_one
   have hK₃N : ∀ g ∈ Subgroup.normalizer ((P₂ : Subgroup G) : Set G),
       g ∈ Subgroup.normalizer ((K₃ : Subgroup G) : Set G) := by
     intro g hg
-    apply Sec56.mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rw [hK₃def, MonoidHom.map_closure, Set.image_image]
     apply Subgroup.closure_mono
     rintro _ ⟨y, hy, rfl⟩

@@ -102,7 +102,7 @@ theorem sec7_irred_E (hSec : Sec7WVSecCardStatement) {n' : ℕ} (hs : Sec7Hyp hc
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have : Finite M₀.E := Module.finite_of_finite K
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hK2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hZK : Nat.card Z = Nat.card K := hS.card.symm
   set Pg : Subgroup G := sec7Pre M₀ A with hPg
@@ -112,7 +112,7 @@ theorem sec7_irred_E (hSec : Sec7WVSecCardStatement) {n' : ℕ} (hs : Sec7Hyp hc
     (sec7_mem_Wt_iff_perp hc hS ψ hW hx.1).mpr (hPW (hAP hx.2))
   have hPR : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r Pg = Pg := by
     intro r hr
-    apply conjSubgroup_eq_self_iff.mpr
+    apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
     refine Subgroup.mem_normalizer_fintype fun x hx => ⟨?_, ?_⟩
     · exact (hc.conj_mem_Q_of_mem_M (hc.Rt_le_M t hr)).1 x hx.1
     · show M₀.π (r * x * r⁻¹) ∈ A

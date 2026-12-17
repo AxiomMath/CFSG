@@ -246,7 +246,7 @@ theorem not_isSubnormal_sup_oPrimeResidualOf_three
   obtain ⟨e₃⟩ := nonempty_quot_equiv_sl23_of_isSubnormal hL₁C e₁ hs
   have hz₁J : z₁ ∈ (pPrimeCore 2 ↥(centralizer ({z₁} : Set G))).map (centralizer {z₁}).subtype ⊔
       GH74.GLS.oPrimeResidualOf 3 L₁ := by
-    apply mem_sup_right
+    apply Subgroup.mem_sup_right
     exact ⟨⟨z₁, hz₁L⟩, mem_oPrimeResidual_three_of_orderOf e₁
       (by rw [Subgroup.orderOf_mk]; exact hz₁), rfl⟩
   have hJC : (pPrimeCore 2 ↥(centralizer ({z₁} : Set G))).map (centralizer {z₁}).subtype ⊔

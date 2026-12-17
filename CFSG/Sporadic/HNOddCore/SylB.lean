@@ -5,34 +5,28 @@ public import CFSG.Sporadic.HNOddCore.SylBBase
 
 public import CFSG.Sporadic.HNOddCore.SylA
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.PCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.QCheck
 public meta import Std.Data.HashMap
 public import CFSG.Sporadic.HNOddCore.QCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
-public import CFSG.Sporadic.HNSchreier.SylowCheck
+import Certificates.Kernel.Sporadic.OddCore.HN2088
 
 public noncomputable section
 
@@ -48,7 +42,7 @@ theorem cls_parts : pReps.size = 29 ∧ csArr.size = 29 ∧
     (∀ c < 29, ∀ c' < 29, c ≠ c' → (csArr[c']!.1.contains pReps[c]!) = false) ∧
     (∀ k < 16384, peq 800 (pcomp 800 pE[k]! pE[k]!) (pid 800) = true →
       mkArr[k]! < 29 ∧ (csArr[mkArr[k]!]!.1.contains k) = true) := by
-  have h := CFSG.Sporadic.HNOddCore.Native.sylow_cert
+  have h := CertificateChecks.KernelSpor.HN2088.facts2088
   unfold CFSG.Sporadic.HNOddCore.Native.sylowChecks sylowChecksE at h
   dsimp only at h
   rw [← csArr_eq, ← mkArr_eq] at h

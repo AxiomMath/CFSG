@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSmallKGInputsTwE6Cover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -23,29 +24,6 @@ theorem pow_three_mem_of_relIndex_dvd {G : Type*} [Group G] {H : Subgroup G} {x 
   obtain ⟨k, hk⟩ := h
   rw [hk, pow_mul]
   exact pow_mem h1 k
-
-theorem nine_dvd_two_pow_add_one {n : ℕ} (h3 : 3 ∣ 2 ^ n + 1) (h3n : 3 ∣ n) :
-    9 ∣ 2 ^ n + 1 := by
-  obtain ⟨m, rfl⟩ := h3n
-  have hm : Odd m := by
-    rcases Nat.even_or_odd m with ⟨k, rfl⟩ | hm
-    · exfalso
-      have h0 : (((2 ^ (3 * (k + k)) + 1 : ℕ)) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ 3).2 h3
-      have e : (((2 ^ (3 * (k + k)) + 1 : ℕ)) : ZMod 3) = 2 := by
-        rw [show 3 * (k + k) = 6 * k by ring, pow_mul]
-        push_cast
-        rw [show ((64 : ZMod 3)) = 1 by decide, one_pow]
-        decide
-      rw [e] at h0
-      exact absurd h0 (by decide)
-    · exact hm
-  have h := hm.nat_add_dvd_pow_add_pow 8 1
-  rw [one_pow] at h
-  rw [pow_mul]
-  exact h
-
-theorem twE6TwoMat_eq_neg_one : toMat TwistTag.E6.tag.rank twE6TwoMat = -1 := by
-  decide +kernel
 
 
 theorem exists_isElemAbelian_twistedE6_six {n : ℕ} (hn : 1 ≤ n) (K : Type) [Field K]
@@ -94,8 +72,8 @@ theorem exists_isElemAbelian_twistedE6_six {n : ℕ} (hn : 1 ≤ n) (K : Type) [
   have hcomm : IsMulCommutative (twistedTorusOf (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)
       (twistHom TwistTag.E6 L Fr)) := by
     rw [hT0]
-    exact CFSG.LieType.SeitzGeneration.isMulCommutative_map _ inferInstance
-  have hMneg : M = -1 := twE6TwoMat_eq_neg_one
+    exact isMulCommutative_map_of_hom _ inferInstance
+  have hMneg : M = -1 := HardMathSupport.Timmesfeld.CrossChar.toMat_twE6TwoMat
   have hfix : ∀ b : Fin TwistTag.E6.tag.rank → Lˣ, (∀ i, b i ^ (2 ^ n + 1) = 1) →
       b ∈ fixedCharTuples M Fr := by
     intro b hb u
@@ -139,7 +117,7 @@ theorem exists_isElemAbelian_twistedE6_six {n : ℕ} (hn : 1 ≤ n) (K : Type) [
     rw [hcg_apply, map_mul, map_mul, map_inv, hg0]
     calc g0 * n₀ * Φ x * (g0 * n₀)⁻¹ = g0 * (n₀ * Φ x * n₀⁻¹) * g0⁻¹ := by group
       _ = g0 * x * g0⁻¹ := by rw [hxfix]
-  have hXcomm : IsMulCommutative X := CFSG.LieType.SeitzGeneration.isMulCommutative_map cg hcomm
+  have hXcomm : IsMulCommutative X := isMulCommutative_map_of_hom cg hcomm
   set V : Subgroup (ModGL TwistTag.E6.tag L) := torsionSubgroup X hXcomm 3 with hV
   have hVcard : Nat.card V = 3 ^ 6 := by
     have hVmap : V = (torsionSubgroup (twistedTorusOf n₀ Φ) hcomm 3).map cg := by
@@ -213,7 +191,7 @@ theorem exists_isElemAbelian_recipeR_six {K : Type} [Field K] [Finite K] {n : �
   set σ : K ≃+* K := RingEquiv.ofBijective (iterateFrobenius K 2 n) hbij with hσdef
   have hσ : ∀ c, σ c = c ^ 2 ^ n := fun c => iterateFrobenius_def 2 n c
   obtain ⟨E₀, hE₀, hc⟩ := exists_isElemAbelian_twistedE6_six hn K hK σ hσ
-    (nine_dvd_two_pow_add_one h3 h3n)
+    (nine_dvd_of_three_dvd h3 h3n)
   have hσ' : ∀ c, σ.toRingHom c = c ^ 2 ^ n := hσ
   obtain ⟨e, T₀, -, -⟩ := InnerDiagTwE6.exists_twistedTransport (K := K) n σ.toRingHom hσ'
   have hΓ := (finite_fixed_root_group_perfect TwistTag.E6 Nat.prime_two hn K hK σ.toRingHom

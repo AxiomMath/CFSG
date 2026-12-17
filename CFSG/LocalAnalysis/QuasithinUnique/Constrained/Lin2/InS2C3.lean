@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2C2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +30,7 @@ include B
 
 theorem rebase {r : G} (hr : r ∈ thompsonJ S) :
     S2Base T M H S L D n t M₀ (x₀ * r) q W := by
-  have hrS : r ∈ S := thompsonJ_le_self S hr
+  have hrS : r ∈ S := Setup.Campbell.thompsonJ_le_self' S hr
   refine ⟨B.cfg, ⟨B.su.D, B.su.hSM, B.su.hMT, B.su.h2, M₀.mul_mem B.hx₀ (B.hSM hrS), ?_,
     B.su.loc, ?_⟩⟩
   · intro h
@@ -40,7 +43,7 @@ theorem rebase {r : G} (hr : r ∈ thompsonJ S) :
     have hrB : r ∈ Subgroup.normalizer (baum S : Set G) := by
       rw [B.baum_eq]; exact Subgroup.le_normalizer hr
     have hrQ : r ∈ Subgroup.normalizer ((baum S ⊓ Subgroup.centralizer (blockU L : Set G) :
-        Subgroup G) : Set G) := C5.mem_normalizer_inf hrB (C5.mem_normalizer_centralizer hrU)
+        Subgroup G) : Set G) := mem_normalizer_inf_of_mem hrB (mem_normalizer_centralizer_of_mem hrU)
     have h' : conjR (conjR (blockU L) x₀) r ≤ baum S ⊓ Subgroup.centralizer (blockU L : Set G) := by
       rw [conjR_conjR]; exact hle
     have h'' := conjR_le_iff.1 h'
@@ -79,7 +82,7 @@ theorem exists_stageC (h246 : Lemma246Double) :
   have hDyN : conjR D y ≤ Subgroup.normalizer ((R ⊔ D : Subgroup G) : Set G) :=
     By.conjD_le_normalizer_RD h246
   have hconj_le : conjR D y ≤ Subgroup.normalizer (D : Set G) := by
-    refine le_normalizer_of_conj_mem fun e he d hd => ?_
+    refine le_normalizer_of_forall_conj fun e he d hd => ?_
     have h1 : e * d * e⁻¹ ∈ R ⊔ D :=
       (Subgroup.mem_normalizer_iff.1 (hDyN he) d).1 (Subgroup.mem_sup_right hd)
     have h2 : e * d * e⁻¹ ∈ B' :=
@@ -107,7 +110,7 @@ theorem exists_stageC (h246 : Lemma246Double) :
   have hB'le : D ⊔ conjR D y ≤ B' := sup_le hDB hDyB
   have heq : B' = D ⊔ conjR D y := by
     have hN' : D ⊔ conjR D y ≤ Subgroup.normalizer (R : Set G) := hB'le.trans hB'N
-    have hc := card_sup_mul_card_inf hN'
+    have hc := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN'
     have hbot : (D ⊔ conjR D y) ⊓ R = ⊥ := by
       rw [eq_bot_iff, ← hRB', inf_comm]
       exact inf_le_inf_left R hB'le

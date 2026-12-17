@@ -43,11 +43,11 @@ theorem Sec6Hyp.sup_inf_Pc_eq_bot (hS : Sec6Hyp M V) {C D : Subgroup G}
     hHle.trans hS.sec5.toRootHyp.toHyp.le_normalizer_Pc
   have hnormal : (((C ⊔ D) ⊓ Pc M V).subgroupOf (C ⊔ D)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx =>
-      mem_normalizer_inf (show x ∈ Subgroup.normalizer ((C ⊔ D : Subgroup G) : Set G) from
+      ABGLocalTools.mem_normalizer_inf (show x ∈ Subgroup.normalizer ((C ⊔ D : Subgroup G) : Set G) from
         Subgroup.le_normalizer hx) (hN hx)
   have h4C : 4 ≤ Nat.card C := by
     obtain ⟨g, rfl, -⟩ := hC
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     exact hS.sec5.toRootHyp.four_le_card
   have : IsSimpleGroup ↥(C ⊔ D) := hCD.isSimpleGroup h4C
   have hbot : ((C ⊔ D) ⊓ Pc M V).subgroupOf (C ⊔ D) = ⊥ := by

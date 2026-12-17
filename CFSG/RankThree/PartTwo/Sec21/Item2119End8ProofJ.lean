@@ -5,6 +5,11 @@ import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQ
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2128
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -46,42 +51,6 @@ theorem thompsonSubgroup_eq_of {P S : Subgroup G} (hSP : S ≤ P) (hS : IsMulCom
   · refine iSup_le fun B => iSup_le fun hBP => iSup_le fun hB => iSup_le fun hBm => ?_
     exact (huniq B hBP hB (le_antisymm (hmax B hBP hB) (hBm S hSP hS))).le
   · exact le_iSup_of_le S (le_iSup_of_le hSP (le_iSup_of_le hS (le_iSup_of_le hmax le_rfl)))
-
-theorem thompsonSubgroup_le (P : Subgroup G) : CFSG.Open.thompsonSubgroup P ≤ P :=
-  CFSG.ambientMaxCardThompson_le P
-
-theorem comm_sup {H K : Subgroup G} (hH : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x)
-    (hK : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x) (hHK : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
-    ∀ x ∈ H ⊔ K, ∀ y ∈ H ⊔ K, x * y = y * x := by
-  have h1 : H ⊔ K ≤ Subgroup.centralizer (H : Set G) :=
-    sup_le (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hH y hy x hx)
-      (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hHK y hy x hx)
-  have h2 : H ⊔ K ≤ Subgroup.centralizer (K : Set G) :=
-    sup_le (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => (hHK x hx y hy).symm)
-      (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hK y hy x hx)
-  have h3 : H ⊔ K ≤ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) :=
-    sup_le (Subgroup.le_centralizer_iff.mp h1) (Subgroup.le_centralizer_iff.mp h2)
-  intro x hx y hy
-  exact Subgroup.mem_centralizer_iff.mp (h3 hy) x hx
-
-theorem comm_zpowers {x : G} {K : Subgroup G} (hx : ∀ y ∈ K, x * y = y * x) :
-    ∀ z ∈ Subgroup.zpowers x, ∀ y ∈ K, z * y = y * z := by
-  intro z hz y hy
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  exact (Commute.zpow_left (show Commute x y from hx y hy) i).eq
-
-theorem comm_zpowers_self (x : G) :
-    ∀ y ∈ Subgroup.zpowers x, ∀ z ∈ Subgroup.zpowers x, y * z = z * y :=
-  comm_zpowers fun z hz => by
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    exact (Commute.zpow_right (Commute.refl x) i).eq
-
-theorem le_centralizer_of_mem {X : Subgroup G} (hX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) {b : G}
-    (hb : b ∈ X) : X ≤ Subgroup.centralizer ({b} : Set G) := fun y hy =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (hX y hy b hb)
-
-theorem isPGroup_of_pow {A : Subgroup G} (hA : ∀ x ∈ A, x ^ 3 = 1) : IsPGroup 3 A :=
-  fun g => ⟨1, Subtype.ext (by simpa using hA _ g.2)⟩
 
 end General
 
@@ -150,10 +119,10 @@ theorem mem_F {A : Subgroup G} {d : G} {Lf F : G → Subgroup G} (hAe : IsElemAb
   have hZ3 : IsPGroup 3 (Subgroup.zpowers e ⊔ F e : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' (hA3.to_le (Subgroup.zpowers_le.mpr he))
       (isPGroup_of_pow hFe.2) (Subgroup.zpowers_le.mpr (hAN he))
-  have hZc := comm_sup (comm_zpowers_self e) hFc
-    (comm_zpowers fun y hy => (Subgroup.mem_centralizer_singleton_iff.mp (hFC hy)).symm)
+  have hZc := comm_sup_of_comm (zjr_comm_zpowers e) hFc
+    (commute_zpowers_left fun y hy => (Subgroup.mem_centralizer_singleton_iff.mp (hFC hy)).symm)
   have hZC : Subgroup.zpowers e ⊔ F e ≤ Subgroup.centralizer ({e} : Set G) :=
-    le_centralizer_of_mem hZc (Subgroup.mem_sup_left (Subgroup.mem_zpowers e))
+    le_centralizer_of_forall_comm hZc (Subgroup.mem_sup_left (Subgroup.mem_zpowers e))
   have hcard := card_le_27_of_le_centralizer h27 hQ hA27 he hed hZ3 hZc hZC
   have heq : F e = Subgroup.zpowers e ⊔ F e :=
     Subgroup.eq_of_le_of_card_ge le_sup_right (by rw [hF27]; exact hcard)
@@ -179,7 +148,7 @@ theorem le_F_of_le_centralizer {A : Subgroup G} {d : G} {Lf F : G → Subgroup G
     IsPGroup.to_sup_of_normal_right' (hX3.to_le (Subgroup.zpowers_le.mpr hx))
       (isPGroup_of_pow hFe.2)
       (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ (hXC hx)))
-  have hZc := comm_sup (comm_zpowers_self x) hFc (comm_zpowers hxc)
+  have hZc := comm_sup_of_comm (zjr_comm_zpowers x) hFc (commute_zpowers_left hxc)
   have hZC : Subgroup.zpowers x ⊔ F e ≤ Subgroup.centralizer ({e} : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr (hxc e heF)))
       hFC
@@ -248,8 +217,8 @@ theorem card_inf_centralizer_le_nine {A S : Subgroup G} (hA3 : IsPGroup 3 A)
     IsPGroup.to_sup_of_normal_right' (hA3.to_le (Subgroup.zpowers_le.mpr ha')) hC3
       (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _
         (Subgroup.mem_centralizer_iff.mpr fun y hy => (ha'c y hy).symm)))
-  have hZc := comm_sup (comm_zpowers_self a') hCc (comm_zpowers ha'c)
-  have hZC := le_centralizer_of_mem hZc (Subgroup.mem_sup_left (Subgroup.mem_zpowers a'))
+  have hZc := comm_sup_of_comm (zjr_comm_zpowers a') hCc (commute_zpowers_left ha'c)
+  have hZC := le_centralizer_of_forall_comm hZc (Subgroup.mem_sup_left (Subgroup.mem_zpowers a'))
   have h27 := hrank a' ha' ha'S _ hZ3 hZc hZC
   have hlt : C < Subgroup.zpowers a' ⊔ C := by
     refine lt_of_le_of_ne le_sup_right fun h => ha'S ?_
@@ -274,14 +243,14 @@ theorem eq_of_le_sup {A S B : Subgroup G} (hAc : ∀ x ∈ A, ∀ y ∈ A, x * y
     B = S := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hP : Nat.card (A ⊔ S : Subgroup G) = 729 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hAN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAN
     rw [sup_comm, inf_comm, hAS, hS81, hA27] at h
     omega
   have hPN : A ⊔ S ≤ Subgroup.normalizer (S : Set G) := sup_le hAN Subgroup.le_normalizer
   have hBN : B ≤ Subgroup.normalizer (S : Set G) := hBle.trans hPN
   by_cases hBS : B ≤ S
   · exact Subgroup.eq_of_le_of_card_ge hBS (by rw [hS81]; exact hB81)
-  obtain ⟨x, hxB, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hBS
+  obtain ⟨x, hxB, hxS⟩ := not_le_iff_exists_mem_notMem.mp hBS
   have hxP : x ∈ ((A ⊔ S : Subgroup G) : Set G) := hBle hxB
   rw [Subgroup.coe_mul_of_left_le_normalizer_right A S hAN] at hxP
   obtain ⟨a', ha', s, hs, rfl⟩ := Set.mem_mul.mp hxP
@@ -300,7 +269,7 @@ theorem eq_of_le_sup {A S B : Subgroup G} (hAc : ∀ x ∈ A, ∀ y ∈ A, x * y
         _ = a' * (y * s) := by rw [h2]
         _ = a' * y * s := by group
     exact mul_right_cancel h3
-  have hm := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hBN
+  have hm := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBN
   have hSBle : S ⊔ B ≤ A ⊔ S := sup_le le_sup_right hBle
   have hSB729 : Nat.card (S ⊔ B : Subgroup G) ≤ 729 := by
     rw [← hP]
@@ -335,14 +304,14 @@ theorem eq_of_le_sup {A S B : Subgroup G} (hAc : ∀ x ∈ A, ∀ y ∈ A, x * y
     rw [this, hA27] at hAS
     norm_num at hAS
   have hIc : ∀ x ∈ S ⊓ B, ∀ y ∈ S ⊓ B, x * y = y * x := fun x hx y hy => hSc x hx.1 y hy.1
-  have hXc := comm_sup hAc hIc fun x hx y hy =>
+  have hXc := comm_sup_of_comm hAc hIc fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.mp (hcent hx) y hy).symm
   have hX3 : IsPGroup 3 (A ⊔ (S ⊓ B) : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hA3 (hS3.to_le inf_le_left)
       (hcent.trans (Subgroup.centralizer_le_normalizer _))
-  have hXC := le_centralizer_of_mem hXc (Subgroup.mem_sup_left hbA)
+  have hXC := le_centralizer_of_forall_comm hXc (Subgroup.mem_sup_left hbA)
   have hX27 := hrank b hbA hbS _ hX3 hXc hXC
-  have hm2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hm2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hcent'.trans (Subgroup.centralizer_le_normalizer _))
   rw [hA27, hSB9] at hm2
   have hinf : Nat.card (A ⊓ (S ⊓ B) : Subgroup G) ≤ 3 := by
@@ -403,7 +372,7 @@ theorem item2129Loc_of_s (hS : Item2129S) : Item2129Loc := by
   have hASeq : A ⊓ S = Subgroup.zpowers d := by
     refine le_antisymm (fun x hx => ?_) (Subgroup.zpowers_le.mpr ⟨hdA, hdS⟩)
     by_contra hxd
-    have h := hrankd x hx.1 hxd S hS3 hSc (le_centralizer_of_mem hSc hx.2)
+    have h := hrankd x hx.1 hxd S hS3 hSc (le_centralizer_of_forall_comm hSc hx.2)
     rw [hS81] at h
     norm_num at h
   have hAS : Nat.card (A ⊓ S : Subgroup G) = 3 := by
@@ -413,7 +382,7 @@ theorem item2129Loc_of_s (hS : Item2129S) : Item2129Loc := by
         Nat.card X ≤ 27 := fun b hb hbS =>
     hrankd b hb fun h => hbS ((Subgroup.zpowers_le.mpr hdS) h)
   have hP729 : Nat.card (A ⊔ S : Subgroup G) = 729 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hAN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAN
     rw [sup_comm, inf_comm, hAS, hS81, hA27] at h
     omega
   have hP3 : IsPGroup 3 (A ⊔ S : Subgroup G) := IsPGroup.to_sup_of_normal_right' hA3 hS3 hAN

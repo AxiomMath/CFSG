@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma6Rad
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneFlag
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma9W0
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,8 +43,8 @@ theorem le_centralizer_of_le_T_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {
   obtain ⟨hVT, hTV⟩ := h.hyp.le_and_normalizes_F4 h1222
   have hW : ⁅V, Y⁆ ≤ V₁ :=
     le_of_tinv_of_lOne_F4 h1222 h hV₁ (Subgroup.le_normalizer_iff_commutator_le_left.1
-      (hYT.trans hTV)) (le_normalizer_commutator hTV hTY)
-      (le_normalizer_commutator (lOne_le_normalizer h V₁) hLY)
+      (hYT.trans hTV)) (A5.le_normalizer_commutator hTV hTY)
+      (A5.le_normalizer_commutator (lOne_le_normalizer h V₁) hLY)
       (commutator_lt h.hyp.sylow.1 hVT hYT hTV h.hyp.irrPlus.2.1).ne
   refine L1299.le_centralizer_of_commutator_le_lOne h hV₁ (hYT.trans hV₁.2.2)
     (fun v hv y hy => ?_) hLYc
@@ -55,8 +59,8 @@ theorem commutator_pCoreOf_le_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n
   have hN := LieType.BorelTits.le_normalizer_pCoreOf 2 (lOne L V₁ ⊔ T)
   exact le_of_tinv_of_lOne_F4 h1222 h hV₁
     (Subgroup.le_normalizer_iff_commutator_le_left.1 (hRT.trans hTV))
-    (le_normalizer_commutator hTV (le_sup_right.trans hN))
-    (le_normalizer_commutator (lOne_le_normalizer h V₁) (le_sup_left.trans hN))
+    (A5.le_normalizer_commutator hTV (le_sup_right.trans hN))
+    (A5.le_normalizer_commutator (lOne_le_normalizer h V₁) (le_sup_left.trans hN))
     (commutator_lt h.hyp.sylow.1 hVT hRT hTV h.hyp.irrPlus.2.1).ne
 
 theorem inf_centralizer_le_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n : ℕ}
@@ -118,7 +122,7 @@ theorem inf_centralizer_lt_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup 
   have ha : a₂ ∉ (ZMod 2) ∙ a₁ := by
     intro hmem
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       apply hv₂1
       have := congrArg (fun x : Additive ↥V => ((Additive.toMul x : ↥V) : G)) hc
@@ -133,7 +137,7 @@ theorem inf_centralizer_lt_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup 
       exact hv₁
   obtain ⟨f, hf1, hf2⟩ := Submodule.exists_le_ker_of_notMem ha
   have hfa₁ : f a₁ = 0 := LinearMap.mem_ker.1 (hf2 (Submodule.mem_span_singleton_self a₁))
-  have hfa₂ : f a₂ = 1 := Flag.zmod_two_eq_one hf1
+  have hfa₂ : f a₂ = 1 := zmod_two_eq_one hf1
   let τ0 : Additive ↥V →ₗ[ZMod 2] Additive ↥V := LinearMap.id + f.smulRight a₁
   have hτ0 : ∀ x, τ0 x = x + f x • a₁ := fun x => rfl
   have hinv : Function.Involutive τ0 := by
@@ -157,7 +161,7 @@ theorem inf_centralizer_lt_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup 
     have e : α x = x * Additive.toMul (f (Additive.ofMul x) • a₁) := by
       show Additive.toMul (τ0 (Additive.ofMul x)) = _
       rw [hτ0, toMul_add, toMul_ofMul]
-    rcases zmod_two_cases (f (Additive.ofMul x)) with h0 | h1
+    rcases zmod2_cases (f (Additive.ofMul x)) with h0 | h1
     · left
       rw [e, h0, zero_smul, toMul_zero, mul_one]
     · right
@@ -181,7 +185,7 @@ theorem inf_centralizer_lt_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup 
     by_cases hx1 : x = 1
     · rw [hx1]
       group
-    have e := SteinbergBS.eq_of_card_le_two hV₁2.le hx hv₁ hx1 hv₁1
+    have e := eq_of_mem_of_card_le_two hV₁2.le hx hv₁ hx1 hv₁1
     subst e
     rw [hconj x hv₁V]
     show ((Additive.toMul (τ0 a₁) : ↥V) : G) = x
@@ -236,7 +240,7 @@ theorem inf_centralizer_lt_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup 
     exact h1
   have hTE : T ≤ Subgroup.normalizer (E : Set G) :=
     le_normalizer_centralizerMod (le_sup_right.trans Subgroup.le_normalizer) hV₁.2.2 hTV
-  have hET : E ≤ T := le_of_isPGroup h.hyp.sylow hEp hTE
+  have hET : E ≤ T := le_of_le_normalizer_82 h.hyp.sylow hEp hTE
 
   have hL₁E : lOne L V₁ ⊔ T ≤ Subgroup.normalizer (E : Set G) := by
     refine sup_le (le_normalizer_centralizerMod ?_ ?_ (lOne_le_normalizer h V₁)) hTE

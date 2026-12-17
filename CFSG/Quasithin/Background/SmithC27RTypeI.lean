@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SmithC27RTypeAlt
 public import CFSG.Quasithin.Background.SmithC27RTypeU33
 public import CFSG.Quasithin.Background.SmithC27B51
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,7 +43,7 @@ theorem not_isQuasisimple_statedSL_two_two {F : Type} [Field F] [Finite F]
     ¬ CFSG.IsQuasisimple X := by
   intro hq
   have h6 : Nat.card ↥(Assembly.LowTwoRank.StatedSL 2 F) = 6 := by
-    rw [C124.card_statedSL_two_pow (n := 1) (by rw [hF]; norm_num)]
+    rw [R3c23.pairB_card_statedSL_two_pow (n := 1) (by rw [hF]; norm_num)]
     norm_num
   have : Finite X := Finite.of_equiv _ e.symm.toEquiv
   have : Group.IsPerfect X := hq.1
@@ -69,7 +70,7 @@ theorem residueTypeI_of_case1ii (hV : IsElemAbelian 2 V)
   obtain ⟨-, n, F, iF, fF, hF, I, π, hind, hsup, hreal, -, -⟩ := hii
   let e := FFC.equivOfRealizes (FFModel.nat_faithful _) (hreal 0)
   have := Fintype.ofFinite F
-  exact Or.inr (Or.inl (Or.inl ⟨n, F, iF, inferInstance, R3c2.one_le_of_natCard_eq_two_pow hF,
+  exact Or.inr (Or.inl (Or.inl ⟨n, F, iF, inferInstance, one_le_of_card_field hF,
     by rw [Fintype.card_eq_nat_card, hF], ⟨e.symm⟩, hV, Or.inr ⟨I, π, hind, hsup, hreal⟩⟩))
 
 omit [Finite G] in
@@ -108,7 +109,7 @@ theorem residueTypeI_of_pair (hI : B5.B51IrrInputs) (hC124 : C124StatementSQTK (
   ·
     let e := FFC.equivOfRealizes (FFModel.nat_faithful _) hπ
     have := Fintype.ofFinite F
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+    have hn1 := one_le_of_card_field hF
     have hn2 : 2 ≤ n := by
       by_contra hlt
       have h1 : n = 1 := by omega
@@ -120,12 +121,12 @@ theorem residueTypeI_of_pair (hI : B5.B51IrrInputs) (hC124 : C124StatementSQTK (
     let e := FFC.equivOfRealizes (FFModel.nat_faithful _) hπ
     have := Fintype.ofFinite F
     exact Or.inr (Or.inl (Or.inl ⟨n, F, iF, inferInstance,
-      R3c2.one_le_of_natCard_eq_two_pow hF, by rw [Fintype.card_eq_nat_card, hF], ⟨e.symm⟩,
+      one_le_of_card_field hF, by rw [Fintype.card_eq_nat_card, hF], ⟨e.symm⟩,
       hV, Or.inl ⟨π, hπ⟩⟩))
   ·
     let e := FFC.equivOfRealizes (FFModel.nat_faithful _) hπ
     have := Fintype.ofFinite F
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+    have hn1 := one_le_of_card_field hF
     have hn2 : 2 ≤ n := by
       by_contra hlt
       have h1 : n = 1 := by omega
@@ -134,10 +135,10 @@ theorem residueTypeI_of_pair (hI : B5.B51IrrInputs) (hC124 : C124StatementSQTK (
     exact Or.inr (Or.inl (Or.inr (Or.inl ⟨n, F, iF, inferInstance, hn2,
       by rw [Fintype.card_eq_nat_card, hF], ⟨e.symm⟩, hV, π, hπ⟩)))
   ·
-    have : CharP F 2 := FFC.charP_two_of_card_pow hF
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     let e := FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ
     have := Fintype.ofFinite F
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+    have hn1 := one_le_of_card_field hF
     have hn2 : 2 ≤ n := by
       by_contra hlt
       have h1 : n = 1 := by omega

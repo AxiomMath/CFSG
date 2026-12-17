@@ -12,19 +12,19 @@ open CFSG.Sporadic.Bridge.J2 (idL lwordL)
 open CFSG.Timmesfeld.Moufang.J2 (genL nativeGens genL_wf unitGen_val unitGen_inv
   coe_signedProd_nativeGens signedProd_comp)
 
-private theorem cert15950_0 : ∀ k : Fin 3, lwordL genL genL
+public theorem cert15950_0 : ∀ k : Fin 3, lwordL genL genL
     (((List.replicate 4 (wJ 0 k)).flatten).map fun l => (l.1.val, l.2)) idL = idL := by
   decide +kernel
 
-private theorem cert15950_1 : ∀ k : Fin 3, lwordL genL genL
+public theorem cert15950_1 : ∀ k : Fin 3, lwordL genL genL
     (((List.replicate 4 (wJ 1 k)).flatten).map fun l => (l.1.val, l.2)) idL = idL := by
   decide +kernel
 
-private theorem cert15950_2 : ∀ k : Fin 3, lwordL genL genL
+public theorem cert15950_2 : ∀ k : Fin 3, lwordL genL genL
     (((List.replicate 4 (wJ 2 k)).flatten).map fun l => (l.1.val, l.2)) idL = idL := by
   decide +kernel
 
-private theorem cert15950_3 : ∀ k : Fin 3, lwordL genL genL
+public theorem cert15950_3 : ∀ k : Fin 3, lwordL genL genL
     (((List.replicate 4 (wJ 3 k)).flatten).map fun l => (l.1.val, l.2)) idL = idL := by
   decide +kernel
 

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSLTransport
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionSp
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -31,7 +33,7 @@ theorem spScalars_eq_bot [NeZero n] : spScalars n K = ⊥ := by
   have h1 : (c : K) * c = 1 := by
     simpa [Matrix.scalar_apply, Matrix.mul_diagonal, Matrix.diagonal_mul] using
       congrFun (congrFun hJ (Sum.inl 0)) (Sum.inr 0)
-  have hc1 : (c : K) = 1 := GGRootSL.eq_one_of_mul_self_eq_one h1
+  have hc1 : (c : K) = 1 := eq_one_of_mul_self_charTwo h1
   rw [Subgroup.mem_bot]
   apply Subtype.ext
   rw [← hc, show c = 1 from Units.ext hc1, map_one]
@@ -101,36 +103,6 @@ theorem exists_mul_compl [Finite K] [CharP K 2] (hn : 3 ≤ n)
   obtain ⟨A, σ, rfl⟩ := (automorphism_generation (K := K) hn).2 α
   exact ⟨_, conjAut_mem_inn A, _, ⟨σ, rfl⟩, rfl⟩
 
-theorem map_E (σ : K ≃+* K) (ρ : TauCeti.GLSymplecticFin.RootSubgroupIndex n) :
-    (E K ρ).map σ = E K ρ := by
-  cases ρ <;> ext a b <;> simp only [E, Matrix.map_apply, Matrix.sub_apply, Matrix.add_apply,
-    Matrix.single_apply] <;> split_ifs <;> simp
-
-theorem fieldSp_elt (σ : K ≃+* K) (ρ : TauCeti.GLSymplecticFin.RootSubgroupIndex n) (c : K) :
-    fieldSp n K σ (elt ρ c) = elt ρ (σ c) := by
-  apply mat_injective
-  have h : mat n K (fieldSp n K σ (elt ρ c)) = (mat n K (elt ρ c)).map σ := rfl
-  rw [h, mat_elt, mat_elt]
-  ext a b
-  have hE := congrFun (congrFun (map_E σ ρ) a) b
-  rw [Matrix.map_apply] at hE
-  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, map_add,
-    map_mul, hE, Matrix.one_apply]
-  split_ifs <;> simp
-
-theorem commute_elt_of_commute_elt_one {x : StatedSp n K}
-    {ρ : TauCeti.GLSymplecticFin.RootSubgroupIndex n} (h : x * elt ρ 1 * x⁻¹ = elt ρ 1)
-    (t : K) : x * elt ρ t * x⁻¹ = elt ρ t := by
-  have hXY : mat n K x * mat n K x⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  have hE : mat n K x * E K ρ * mat n K x⁻¹ = E K ρ := by
-    have h1 := congrArg (mat n K) h
-    rw [map_mul, map_mul, mat_elt, one_smul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one,
-      hXY] at h1
-    exact add_left_cancel h1
-  apply mat_injective
-  rw [map_mul, map_mul, mat_elt, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hXY,
-    Matrix.mul_smul, Matrix.smul_mul, hE]
-
 theorem inn_inf_compl [CharP K 2] [NeZero n] :
     (MulAut.conj : StatedProj (StatedSp n K) →* MulAut _).range ⊓
       (compl : Subgroup (MulAut (StatedProj (StatedSp n K)))) = ⊥ := by
@@ -142,13 +114,13 @@ theorem inn_inf_compl [CharP K 2] [NeZero n] :
     intro t
     apply proj_injective
     have h := congrArg (fun α : MulAut (StatedProj (StatedSp n K)) => α (proj n K (elt ρ t))) hx
-    simp only [MulAut.conj_apply, fieldAut_proj, fieldSp_elt] at h
+    simp only [MulAut.conj_apply, fieldAut_proj, spFieldSp_elt] at h
     rw [← h, map_mul, map_mul, map_inv]
   have h1 : y * elt ρ 1 * y⁻¹ = elt ρ 1 := by rw [← key, map_one]
   have hσ : σ = 1 := by
     ext t
     have h2 := key t
-    rw [commute_elt_of_commute_elt_one h1] at h2
+    rw [KGCentSp.conj_elt_eq_of_conj_elt_one h1] at h2
     exact elt_injective ρ h2
   rw [Subgroup.mem_bot, hσ, map_one]
 

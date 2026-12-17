@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.PCore.Defs
 public import CFSG.Sporadic.Recognition.JankoWongOddCore
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -242,17 +243,6 @@ theorem card_mul_card_inf_of_exists_mem {M T : Subgroup K} [M.Normal]
         rw [← h2]
     _ = Nat.card M * (Nat.card (K ⧸ M) * Nat.card ↥(M ⊓ T)) := by ring
     _ = Nat.card M * Nat.card T := by rw [← h1]
-
-theorem card_eq_card_map_mk'_mul_card {M Z : Subgroup K} [Z.Normal] (hZM : Z ≤ M) :
-    Nat.card M = Nat.card ↥(M.map (QuotientGroup.mk' Z)) * Nat.card Z := by
-  let π' : ↥M →* K ⧸ Z := (QuotientGroup.mk' Z).domRestrict M
-  have hrange : π'.range = M.map (QuotientGroup.mk' Z) := MonoidHom.domRestrict_range M _
-  have hker : π'.ker = Z.subgroupOf M := by
-    rw [MonoidHom.ker_domRestrict, QuotientGroup.ker_mk']
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup π'.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange π').toEquiv, hrange, hker,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZM).toEquiv] at h1
-  exact h1
 
 theorem commute_of_commute_mod_central {Z : Subgroup K} [Z.Normal] (hZ3 : ∀ c ∈ Z, c ^ 3 = 1)
     (hZc : ∀ c ∈ Z, ∀ g : K, g * c = c * g) {z m : K} (hz2 : z ^ 2 = 1)

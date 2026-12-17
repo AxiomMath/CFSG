@@ -13,8 +13,8 @@ variable {G : Type} [Group G] [Finite G] {L B : Subgroup G} {z : G}
 
 theorem card_egV_le (hs : LocalSetting G L z) (hBL : B ≤ L) :
     Nat.card (egV B z) ≤ Nat.card B + Nat.card B := by
-  let f : B ⊕ B → egV B z := Sum.elim (fun b => ⟨b, B_le_egV b.2⟩)
-    (fun b => ⟨b * z, mul_mem (B_le_egV b.2) z_mem_egV⟩)
+  let f : B ⊕ B → egV B z := Sum.elim (fun b => ⟨b, Quad.le_egV b.2⟩)
+    (fun b => ⟨b * z, mul_mem (Quad.le_egV b.2) Trans.z_mem_V⟩)
   have hf : Function.Surjective f := by
     rintro ⟨x, hx⟩
     obtain ⟨b, hb, h | h⟩ := (mem_egV_iff hs hBL).1 hx

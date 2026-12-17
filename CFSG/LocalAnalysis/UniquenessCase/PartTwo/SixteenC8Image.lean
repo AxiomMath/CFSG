@@ -44,17 +44,6 @@ theorem c8_exists_noncyclic_le_of_le_barSub {p : ℕ} [Fact p.Prime] {V₀ V X :
       (stabTil V₀ V).subtype_injective).isCyclic.mpr hcyc
   exact hEc (CFSG.AGLEmbedding.isCyclic_of_le_map (actTil V₀ V hV) hB hE hEp)
 
-omit [Finite G] in
-private theorem c8_isTwoLocal_normalizer_pCoreOf {H : Subgroup G} (h : pCoreOf 2 H ≠ ⊥) :
-    IsTwoLocal (normalizer (pCoreOf 2 H : Set G)) ∧ H ≤ normalizer (pCoreOf 2 H : Set G) := by
-  refine ⟨⟨pCoreOf 2 H, h, (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype, rfl⟩, ?_⟩
-  have hN : ((pCoreOf 2 H).subgroupOf H).Normal := by
-    have : (pCoreOf 2 H).subgroupOf H = CFSG.pCore 2 H :=
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-    rw [this]
-    exact CFSG.pCore_normal (p := 2) (G := ↥H)
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le _)).mp hN
-
 theorem c8_le_of_noncyclic_three (D : Data G) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D.sig)
     {K X : Subgroup G} (hK : CFSG.QuasithinUnique.CharTwo K) (hXK : X ≤ K ⊓ D.M)
     (hXp : IsPGroup 3 X) (hXc : ¬ IsCyclic X) : K ≤ D.M := by
@@ -71,7 +60,7 @@ theorem c8_le_of_noncyclic_three (D : Data G) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D.s
       exact le_bot_iff.mp hK'
     rw [hKbot]
     exact bot_le
-  · obtain ⟨hN, hKN⟩ := c8_isTwoLocal_normalizer_pCoreOf hO
+  · obtain ⟨hN, hKN⟩ := RankThreeUC.S15.O1218Proof.isTwoLocal_normalizer_pCoreOf hO
     exact hKN.trans (le_of_noncyclic_of_isTwoLocal D h61 h3
       (hXK.trans inf_le_right) hXp hXc hN ((hXK.trans inf_le_left).trans hKN))
 

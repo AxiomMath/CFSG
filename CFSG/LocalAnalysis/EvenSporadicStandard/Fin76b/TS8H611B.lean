@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8H611A
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -224,7 +227,7 @@ theorem Theta4_surj {α : G} (hα : AlphaSpec S z t α) {ζ₀ : G} (hζ₀ : ZI
       · rw [h5]; exact one_mem _
       · rw [h5]; exact mem_zpowers t
     · intro hxt
-      rcases mem_zpowers_sq_eq_one h.t_sq hxt with h5 | h5
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.t_sq hxt with h5 | h5
       · have hc' : ∀ e ∈ E, (x : G) * e * (x : G)⁻¹ * e⁻¹ = 1 := fun e he => by
           rw [h5]; simp
         refine Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_)
@@ -339,7 +342,7 @@ theorem E2_comm_cases {x y : G} (hx : x ∈ E2 E t) (hy : y ∈ E2 E t) (hxy : x
 theorem closure_E2_eq : Subgroup.closure (E2 E t) = E := by
   apply le_antisymm
   · rw [Subgroup.closure_le]
-    exact (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E))
+    exact (Hyp69.E2_sub (t := t) (E := E))
   · obtain ⟨x₀, hx₀, y₀, hy₀, hxy⟩ := h.exists_anticomm_E2
     have ht : t ∈ Subgroup.closure (E2 E t) := by
       have hc := h.oe.econfig.comm x₀ hx₀.1 y₀ hy₀.1

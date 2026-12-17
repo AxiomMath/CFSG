@@ -25,6 +25,7 @@ import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.SpTwo
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294KDOutTwE6
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512DeltaA
 import Certificates.Certificate9530
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -36,24 +37,10 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
 
 local notation "fixC" => CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
 
-private theorem exp_eq_twelve_d4 {m N : ℕ} {Z : ℕ → Prop} (hP : Profile m N Z)
-    (hm : m = 174182400) : N = 12 := by
-  obtain ⟨r, hr, hmr⟩ := hP.two
-  exact eq_of_two_pow_mul_odd hr (by decide : Odd 42525)
-    ((hmr.symm.trans hm).trans (by norm_num : (174182400 : ℕ) = 2 ^ 12 * 42525))
-
-private theorem le_four_d4 {n f : ℕ} (hf : 1 ≤ f) (hN : f * (n * (n + 1) / 2) = 12) :
-    n ≤ 4 := by
-  by_contra hlt
-  push Not at hlt
-  have h15 : 15 ≤ n * (n + 1) / 2 := (Nat.le_div_iff_mul_le (by norm_num)).2 (by nlinarith)
-  have := Nat.le_mul_of_pos_left (n * (n + 1) / 2) hf
-  omega
-
 private theorem ordA_ne_d4 {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
     ordA n (2 ^ f) ≠ 174182400 := by
   intro h
-  have hN := exp_eq_twelve_d4 (profile_ordA hn hf) h
+  have hN := exp_twelve (profile_ordA hn hf) h
   have hn4 := le_four_d4 hf hN
   interval_cases n
   · obtain rfl : f = 12 := by omega
@@ -67,7 +54,7 @@ private theorem ordA_ne_d4 {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
 private theorem ordTwistedA_ne_d4 {n f : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f) :
     ordTwistedA n (2 ^ f) ≠ 174182400 := by
   intro h
-  have hN := exp_eq_twelve_d4 (profile_ordTwistedA hn hf) h
+  have hN := exp_twelve (profile_ordTwistedA hn hf) h
   have hn4 := le_four_d4 hf hN
   interval_cases n
   · obtain rfl : f = 4 := by omega
@@ -79,7 +66,7 @@ private theorem ordTwistedA_ne_d4 {n f : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f) :
 private theorem ordBC_ne_d4 {n f : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f) :
     ordBC n (2 ^ f) ≠ 174182400 := by
   intro h
-  have hN := exp_eq_twelve_d4 (profile_ordBC hf) h
+  have hN := exp_twelve (profile_ordBC hf) h
   have hn3 : n ≤ 3 := by
     by_contra hlt
     have h16 : 4 * 4 ≤ n * n := Nat.mul_le_mul (by omega) (by omega)
@@ -126,7 +113,7 @@ theorem ComponentsNoD4.of_congr {S G : Type} [Group S] [Group G] (e : S ≃* G) 
   have hmapc : IsComponentOf (K.map (e : S →* G)) (fixC (MulAut.congr e β)) := by
     rw [hfix]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hK
-  obtain ⟨g⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  obtain ⟨g⟩ := psimple_equiv
     (K.equivMapOfInjective (e : S →* G) e.injective)
   rw [Nat.card_congr g.toEquiv]
   exact h _ hmapc
@@ -170,7 +157,7 @@ theorem card_centerQuot_su_ne {m k q' : ℕ} {E : Type} [Field E] [Finite E] (hm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hZ⟩ :=
     CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2) (f := k) hE hm hmq
-  obtain ⟨e⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv eX
+  obtain ⟨e⟩ := psimple_equiv eX
   have hmodel : StatedClassicalModel (X ⧸ Subgroup.center X) .PSU m 2 k :=
     ⟨⟨Nat.prime_two, hk, hm, hmq⟩, E, inferInstance, inferInstance, hE,
       ⟨e.trans (QuotientGroup.quotientMulEquivOfEq hZ)⟩⟩
@@ -181,7 +168,7 @@ theorem card_centerQuot_sp_ne {s k : ℕ} {K : Type} [Field K] [Finite K] (hs : 
     (hk : 1 ≤ k) (hK : Nat.card K = 2 ^ k) (hne : ¬(s = 2 ∧ Nat.card K = 2)) {X : Type}
     [Group X] (eX : X ≃* StatedSp s K) : Nat.card (X ⧸ Subgroup.center X) ≠ 174182400 := by
   obtain ⟨e⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sp hs hne
-    (CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK) eX
+    (YS08.LieQ.charP_two_of_card_two_pow' hK) eX
   have h2 : (s, 2 ^ k) ≠ (2, 2) := fun h => by
     obtain ⟨rfl, h2⟩ := Prod.mk.inj h
     exact hne ⟨rfl, hK.trans h2⟩

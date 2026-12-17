@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -9,11 +13,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Tits.I21L
 open Module Subgroup
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Module.Finite (ZMod 2) V]
-
-omit [Module.Finite (ZMod 2) V] in
-theorem nu_coe_pow (g : V ≃ₗ[ZMod 2] V) (n : ℕ) :
-    ((g ^ n : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) = (g : V →ₗ[ZMod 2] V) ^ n := by
-  exact map_pow (LinearEquiv.automorphismGroup.toLinearMapMonoidHom : (V ≃ₗ[ZMod 2] V) →* _) g n
 
 theorem pow_eq_one_of_two_pow (g : V ≃ₗ[ZMod 2] V) {k m : ℕ} (hg : g ^ (2 ^ k) = 1)
     (hm : finrank (ZMod 2) V ≤ 2 ^ m) : g ^ (2 ^ m) = 1 := by
@@ -54,17 +53,6 @@ theorem pow_eq_one_of_two_pow (g : V ≃ₗ[ZMod 2] V) {k m : ℕ} (hg : g ^ (2 
 
 
 omit [Module.Finite (ZMod 2) V] in
-theorem add_self_eq_zero' (w : V) : w + w = 0 := by
-  have : (2 : ZMod 2) = 0 := by decide
-  calc w + w = (2 : ZMod 2) • w := by rw [two_smul]
-    _ = 0 := by rw [this, zero_smul]
-
-omit [Module.Finite (ZMod 2) V] in
-theorem neg_eq_self' (w : V) : -w = w := by
-  have h := add_self_eq_zero' w
-  exact neg_eq_of_add_eq_zero_right h
-
-omit [Module.Finite (ZMod 2) V] in
 theorem nu_apply (g : V ≃ₗ[ZMod 2] V) (v : V) : nu g v = g v - v := by
   simp [nu]
 
@@ -77,7 +65,7 @@ theorem nu_nu_of_sq (g : V ≃ₗ[ZMod 2] V) (hg : g * g = 1) (v : V) : nu g (nu
   have e1 : ∀ a b : V, a - b = a + b := fun a b => by rw [sub_eq_add_neg, neg_eq_self']
   rw [e1, e1, e1]
   calc v + g v + (g v + v) = (v + v) + (g v + g v) := by abel
-    _ = 0 := by rw [add_self_eq_zero', add_self_eq_zero', add_zero]
+    _ = 0 := by rw [f2_add_self, f2_add_self, add_zero]
 
 omit [Module.Finite (ZMod 2) V] in
 theorem range_nu_le_fixSp (g : V ≃ₗ[ZMod 2] V) (hg : g * g = 1) :
@@ -111,16 +99,6 @@ theorem rk_conj (g h : V ≃ₗ[ZMod 2] V) : rk (h * g * h⁻¹) = rk g := by
   rw [hr]
   exact LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ h.injective _).symm
 
-
-theorem four_dvd_of_five_dvd_two_pow_sub_one {d : ℕ} (h : 5 ∣ 2 ^ d - 1) : 4 ∣ d := by
-  have hpos : 1 ≤ 2 ^ d := Nat.one_le_two_pow
-  have h1 : 2 ^ d % 5 = 1 := by omega
-  obtain ⟨q, r, hr, rfl⟩ : ∃ q r, r < 4 ∧ d = 4 * q + r := ⟨d / 4, d % 4, by omega, by omega⟩
-  have h2 : 2 ^ (4 * q + r) % 5 = 2 ^ r % 5 := by
-    rw [pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  rw [h2] at h1
-  interval_cases r <;> simp_all
 
 theorem four_dvd_finrank_of_stable {x : V ≃ₗ[ZMod 2] V} (hx : x ^ 5 = 1)
     {U : Submodule (ZMod 2) V} (hU : Stable x U) (hfix : ∀ u ∈ U, x u = u → u = 0) :
@@ -358,7 +336,7 @@ theorem commuting_invol_trivial {x g : V ≃ₗ[ZMod 2] V} (hx : x ^ 5 = 1) (hxg
     have e1 : ∀ a b : V, a - b = a + b := fun a b => by rw [sub_eq_add_neg, neg_eq_self']
     rw [e1, e1, e1]
     calc u + g u + (g u + u) = (u + u) + (g u + g u) := by abel
-      _ = 0 := by rw [add_self_eq_zero', add_self_eq_zero', add_zero]
+      _ = 0 := by rw [f2_add_self, f2_add_self, add_zero]
   rcases (by omega : finrank (ZMod 2) W = 0 ∨ finrank (ZMod 2) W = 4) with h0 | h4
   · intro u hu
     have : W = ⊥ := Submodule.finrank_eq_zero.mp h0
@@ -498,7 +476,7 @@ theorem orderOf_mul_ne_five {j₁ j₂ : V ≃ₗ[ZMod 2] V} (h₁ : j₁ * j₁
       have hv : (a ^ 6) v = v + w := by rw [hwdef]; abel
       rw [hv, map_add, h6 _ hw, hv]
       calc v + w + w = v + (w + w) := by abel
-        _ = v := by rw [add_self_eq_zero', add_zero]
+        _ = v := by rw [f2_add_self, add_zero]
     rw [e1, e2]
     rfl
   intro h5

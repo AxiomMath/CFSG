@@ -5,6 +5,9 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbAmb
 public import CFSG.CGT.PushingUpLit.CGT6.EmbShort
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,28 +50,11 @@ theorem noTwoQuotient_map_hom (f : G →* G') {Y : Subgroup G} (hY : SubTwo.NoTw
   have : y ∈ Y ⊓ N.comap f := by rw [hN]; exact hy
   exact (Subgroup.mem_inf.mp this).2
 
-theorem map_mem_normalizer_map (f : G →* G') {S : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) : f g ∈ Subgroup.normalizer (S.map f : Set G') := by
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ {g : G}, g ∈ Subgroup.normalizer (S : Set G) →
-      ∀ t ∈ S.map f, f g * t * (f g)⁻¹ ∈ S.map f := by
-    intro g hg t ht
-    obtain ⟨s, hs, rfl⟩ := ht
-    exact ⟨g * s * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg s).mp hs, by simp⟩
-  intro t
-  refine ⟨key hg t, fun h => ?_⟩
-  have h' := key (Subgroup.inv_mem _ hg) _ h
-  simpa [mul_assoc] using h'
-
 end Transport
 
 section OddCoprime
 
 variable {V : Type} [CommGroup V]
-
-theorem commV_inf_fixV_eq_bot_of_odd (hV : ∀ v : V, v ^ 2 = 1) (Ŷ : Subgroup (MulAut V))
-    [Finite Ŷ] (hodd : Odd (Nat.card Ŷ)) : commV Ŷ ⊓ fixV Ŷ = ⊥ :=
-  CFSG.Quasithin.commV_inf_fixV_eq_bot_of_odd_card hV Ŷ hodd
 
 end OddCoprime
 
@@ -232,15 +218,6 @@ section Ambient
 variable {G : Type} [Group G] [Finite G] {V : Subgroup G} [V.Normal]
 
 omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h' : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem map_sup_centralizer_ambRho (P : Subgroup G) :
     (P ⊔ Subgroup.centralizer (V : Set G)).map (ambRho V) = P.map (ambRho V) := by
   rw [Subgroup.map_sup, ← ker_ambRho V]
@@ -287,7 +264,7 @@ theorem oTwoIn_map_le {Y : Subgroup G} (hY : InClassX ↥Y) (hU : ⁅V, Y⁆ = �
       refine Subgroup.mem_inf.mpr ⟨Y.mul_mem (Y.mul_mem hy'' hxY) (Y.inv_mem hy''), ?_⟩
       rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
       exact conj_mem_oTwoIn (Subgroup.le_normalizer (H := Y.map ρ) ⟨y'', hy'', rfl⟩) hxÔ
-    exact mem_normalizer_of_conj_mem (key y' hy') (fun x hx => by
+    exact mem_normalizer_of_conj' (key y' hy') (fun x hx => by
       simpa using key y'⁻¹ (Y.inv_mem hy') x hx)
   have hÕO : Õ ≤ oTwoIn Y := SixThree.le_oTwoIn_of_isPGroup hÕY hÕ2 hn
   exact ⟨y, hÕO (Subgroup.mem_inf.mpr ⟨hy, hoO⟩), rfl⟩
@@ -374,7 +351,7 @@ theorem card_autOn_eq_three {Y : Subgroup G} (hV : IsElemAbelian 2 V) (hY : InCl
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
           exact (show Commute ŷ t from (htcomm ŷ hŷ).symm).zpow_right k
         rw [this.eq]; simpa using hx
-      refine mem_normalizer_of_conj_mem hc (fun x hx => ?_)
+      refine mem_normalizer_of_conj' hc (fun x hx => ?_)
       have hŷ' : ŷ⁻¹ ∈ Ŷ := Ŷ.inv_mem hŷ
       have : Commute ŷ⁻¹ x := by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -410,7 +387,7 @@ theorem card_commOn_eq_four {Y : Subgroup G} (hV : IsElemAbelian 2 V) (hY : InCl
   have hodd : Odd (Nat.card ↥(autOn Y V)) := by rw [hY3]; exact ⟨1, rfl⟩
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hV.2 v v.2)
   have hbot : commOn hV Y ⊓ fixOn hV Y = ⊥ :=
-    @commV_inf_fixV_eq_bot_of_odd ↥V (commGroupOfElemAbelian hV) hV2 (autOn Y V) _ hodd
+    @Diag.Bound.commV_inf_fixV_eq_bot_of_odd ↥V (commGroupOfElemAbelian hV) hV2 (autOn Y V) _ hodd
   have hYN : Y ≤ Subgroup.normalizer (V : Set G) := by
     rw [Subgroup.normalizer_eq_top V]; exact le_top
   rw [commOn_eq hV hYN, fixOn_eq hV hYN] at hbot
@@ -463,7 +440,7 @@ theorem mem_normalizer_of_map_normalizer {G' : Type*} [Group G'] (f : G →* G')
     rw [this]
     refine S.mul_mem hw (hS ?_)
     rw [MonoidHom.mem_ker, map_mul, map_inv, hww, inv_mul_cancel]
-  refine mem_normalizer_of_conj_mem (key g hg) (fun x hx => ?_)
+  refine mem_normalizer_of_conj' (key g hg) (fun x hx => ?_)
   have hginv : f g⁻¹ ∈ Subgroup.normalizer (S.map f : Set G') := by
     rw [map_inv]; exact Subgroup.inv_mem _ hg
   simpa using key g⁻¹ hginv x hx
@@ -506,7 +483,7 @@ theorem emb_hyp_data (hK : KProper InCatalog G) {Y P : Subgroup G} (hV : IsElemA
   have hYH : Y ≤ H := hYN
   have hYT : Y.map ρ ≤ Subgroup.normalizer (P.map ρ : Set (MulAut ↥V)) := by
     rintro _ ⟨y, hy, rfl⟩
-    have := map_mem_normalizer_map ρ (S := P ⊔ C) (hYN hy)
+    have := map_mem_normalizer ρ (V := P ⊔ C) (hYN hy)
     rwa [hT] at this
   have hsH : ((Y.map ρ).subgroupOf (H.map ρ)).IsSubnormal := by
     let f : ↥H →* ↥(H.map ρ) :=

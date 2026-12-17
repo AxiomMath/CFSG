@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapUniquePair
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapUnique
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem false_of_seitzSetting_unitary_of_uniqueOfParam (hset : SeitzSetting G L)
     (huniq : (∀ (a b : Fin (m + 1)) (hab : a ≠ b),
       Nonempty (SwapNeighbourParam e t (modelToG e (unitaryRootTorus h hab))
         ({a, b}ᶜ : Finset (Fin (m + 1))))) → UnitarySwapRowUnique e t) : False := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   by_cases hone : ∃ (a b : Fin (m + 1)) (hab : a ≠ b),
       Nonempty (GraphFieldNeighbourParam e t (modelToG e (unitaryRootTorus h hab))
         ({a, b}ᶜ : Finset (Fin (m + 1))))

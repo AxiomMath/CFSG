@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenListCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -85,7 +87,7 @@ theorem natCard_of_isExtNotation_alternating_five_q8d8 {Y : Type} [Group Y]
   have := hN
   obtain ⟨e⟩ := hAN
   have hA5 : Nat.card (Y ⧸ N) = 60 := by
-    rw [Nat.card_congr e.toEquiv, natCard_alternatingGroup_fin 5 (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
     norm_num
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hA5,
     natCard_of_isQ8D8Type hBN]

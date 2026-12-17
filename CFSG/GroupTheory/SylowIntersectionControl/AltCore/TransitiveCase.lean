@@ -9,6 +9,13 @@ import CFSG.GroupTheory.SylowIntersectionControl.AltCore.GLIsolated
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.GLSquares
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.Radical
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,16 +30,6 @@ omit [Fintype α] [DecidableEq α] in
 private theorem omegaOneCenter_comm (K : Subgroup (Perm α)) :
     ∀ e ∈ omegaOneCenterOf K, ∀ f ∈ omegaOneCenterOf K, e * f = f * e := fun _ he _ hf =>
   omegaOneCenter_commute K he (omegaOneCenter_le K hf)
-
-omit [DecidableEq α] in
-private theorem exists_card_orbit_eq_two_pow {E : Subgroup (Perm α)} (hE : IsPGroup 2 E)
-    (x : α) : ∃ j, Nat.card (orbit E x) = 2 ^ j := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := hE.exists_card_eq
-  have h1 : (stabilizer E x).index ∣ Nat.card E := index_dvd_card _
-  rw [index_stabilizer, hm] at h1
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  exact ⟨j, by rw [Nat.card_coe_set_eq, hj]⟩
 
 private theorem mem_M_of_mem_normalizer {K M : Subgroup (Perm α)} {Δ : Set α} (hKM : K ≤ M)
     (hKΔ : K ≤ fixOutside Δ)
@@ -54,19 +51,6 @@ private theorem mem_M_of_mem_normalizer {K M : Subgroup (Perm α)} {Δ : Set α}
       have := hML ⟨⟨mul_mem hg (le_normalizer hk), mul_mem hgΔ (hKΔ hk)⟩, hgk⟩
       have hk' := hKM hk
       simpa using mul_mem this (inv_mem hk')
-
-private theorem le_normalizer_sup {G : Type*} [Group G] {N A B : Subgroup G}
-    (hA : N ≤ normalizer (A : Set G)) (hB : N ≤ normalizer (B : Set G)) :
-    N ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun n hn d hd => ?_
-  have hmap : (A ⊔ B).map (MulAut.conj n).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact (mem_normalizer_iff.mp (hA hn) a).mp ha
-    · rintro _ ⟨b, hb, rfl⟩
-      exact (mem_normalizer_iff.mp (hB hn) b).mp hb
-  exact hmap ⟨d, hd, rfl⟩
 
 omit [Fintype α] [DecidableEq α] in
 private theorem apply_mem_of_mem_fixOutside {Δ : Set α} {g : Perm α} (hg : g ∈ fixOutside Δ)
@@ -113,26 +97,21 @@ theorem blockBase_omegaOneCenter_le {K M : Subgroup (Perm α)} {Δ : Set α} (hK
     have hgΔ : g ∈ fixOutside Δ := sup_le hKΔ (blockBase_le_fixOutside hKΔ) hgD
     by_cases hKL : K ≤ alternatingGroup α
     · exact mem_M_of_mem_normalizer hKM hKΔ hML hgN hgΔ (Or.inl (sup_le hKL hBL hgD))
-    · obtain ⟨k, hk, hk2⟩ := IsConcreteLE.not_le_iff_exists.mp hKL
+    · obtain ⟨k, hk, hk2⟩ := not_le_iff_exists_mem_notMem.mp hKL
       exact mem_M_of_mem_normalizer hKM hKΔ hML hgN hgΔ (Or.inr ⟨k, hk, hk2⟩)
   have hMP : M ≤ normalizer (((K ⊔ blockBase E) ⊓ normalizer (K : Set (Perm α)) :
       Subgroup (Perm α)) : Set (Perm α)) :=
-    le_normalizer_of_conj_mem fun m hm d hd => mem_inf.mpr
-      ⟨(mem_normalizer_iff.mp (le_normalizer_sup hMN (hMN.trans hNB) hm) d).mp (mem_inf.mp hd).1,
+    le_normalizer_of_forall_conj fun m hm d hd => mem_inf.mpr
+      ⟨(mem_normalizer_iff.mp (le_normalizer_sup' hMN (hMN.trans hNB) hm) d).mp (mem_inf.mp hd).1,
         mul_mem (mul_mem (hMN hm) (mem_inf.mp hd).2) (inv_mem (hMN hm))⟩
   have hPK := IsPIsolatedOver.le_of_normal hiso hK hKM hMN hPM (hD.to_le inf_le_left) hMP
   exact le_sup_right.trans (le_of_inf_normalizer_le_of_isPGroup hD le_sup_left hPK)
 
 omit [Fintype α] [DecidableEq α] in
-private theorem mem_orbit_iff'' {E : Subgroup (Perm α)} {x y : α} :
-    y ∈ orbit E x ↔ ∃ e ∈ E, e x = y :=
-  ⟨fun ⟨⟨e, he⟩, h⟩ => ⟨e, he, h⟩, fun ⟨e, he, h⟩ => ⟨⟨e, he⟩, h⟩⟩
-
-omit [Fintype α] [DecidableEq α] in
 private theorem apply_mem_orbit_of_commute {E : Subgroup (Perm α)} {k : Perm α}
     (hk : ∀ e ∈ E, e * k = k * e) {x y : α} (hy : y ∈ orbit E x) : k y ∈ orbit E (k x) := by
-  obtain ⟨e, he, rfl⟩ := mem_orbit_iff''.mp hy
-  refine mem_orbit_iff''.mpr ⟨e, he, ?_⟩
+  obtain ⟨e, he, rfl⟩ := mem_orbit_subgroup_iff.mp hy
+  refine mem_orbit_subgroup_iff.mpr ⟨e, he, ?_⟩
   rw [← Perm.mul_apply, hk e he, Perm.mul_apply]
 
 @[expose] noncomputable def localConj (E : Subgroup (Perm α)) (x₀ : α) (S : Subgroup (Perm α))
@@ -187,12 +166,6 @@ private theorem mem_normalizer_of_commute {E : Subgroup (Perm α)} {k : Perm α}
     rwa [this]
 
 omit [Fintype α] [DecidableEq α] in
-private theorem mul_mem_orbit {E : Subgroup (Perm α)} {e : Perm α} (he : e ∈ E) {x z : α}
-    (hz : z ∈ orbit E x) : e z ∈ orbit E x := by
-  obtain ⟨f, hf, rfl⟩ := mem_orbit_iff''.mp hz
-  exact mem_orbit_iff''.mpr ⟨e * f, mul_mem he hf, rfl⟩
-
-omit [Fintype α] [DecidableEq α] in
 private theorem actsE_of_comm_of_mem {E K : Subgroup (Perm α)}
     (hEab : ∀ e ∈ E, ∀ f ∈ E, e * f = f * e) (hEK : ∀ e ∈ E, ∀ k ∈ K, e * k = k * e)
     {x₀ : α} {m : Perm α} (hm : m ∈ blockKer E) (hmN : m ∈ normalizer (K : Set (Perm α)))
@@ -218,7 +191,7 @@ private theorem actsE_of_comm_of_mem {E K : Subgroup (Perm α)}
     exact congrArg e₀ (k.apply_symm_apply z)
   conv_lhs => rw [e1]
   simp only [Perm.mul_apply]
-  rw [h₀ _ hy, e2, hc' _ (mul_mem_orbit he₀ hz)]
+  rw [h₀ _ hy, e2, hc' _ (apply_mem_orbit he₀ hz)]
 
 theorem two_dvd_relIndex_of_sq_mem {G : Type*} [Group G] [Finite G] {H K₁ : Subgroup G}
     (hHK : H ≤ K₁) (hKN : K₁ ≤ normalizer (H : Set G)) {x : G} (hx : x ∈ K₁) (hxH : x ∉ H)
@@ -261,17 +234,14 @@ private theorem blockBase_comm_localBase {E : Subgroup (Perm α)}
   ext y
   simp only [Perm.mul_apply]
   by_cases hy : y ∈ orbit E x₀
-  · rw [huf y hy, hge y hy, hge _ (mul_mem_orbit hf hy), huf _ (mul_mem_orbit he hy),
+  · rw [huf y hy, hge y hy, hge _ (apply_mem_orbit hf hy), huf _ (apply_mem_orbit he hy),
       ← Perm.mul_apply, ← Perm.mul_apply, hEab e he f hf]
   · have hgy : g y ∉ orbit E x₀ := fun h => hy (by
       obtain ⟨e', he', h'⟩ := hg y
       rw [h' y (mem_orbit_self y)] at h
-      have := mul_mem_orbit (inv_mem he') h
+      have := apply_mem_orbit (inv_mem he') h
       rwa [← Perm.mul_apply, inv_mul_cancel, Perm.one_apply] at this)
     rw [hfix y hy, hfix _ hgy]
-
-private theorem sq_mem_alternatingGroup (d : Perm α) : d ^ 2 ∈ alternatingGroup α := by
-  rw [mem_alternatingGroup, map_pow, Int.units_sq]
 
 omit [DecidableEq α] in
 private theorem nonempty_mulAut_equiv_GL {E : Subgroup (Perm α)}
@@ -279,7 +249,7 @@ private theorem nonempty_mulAut_equiv_GL {E : Subgroup (Perm α)}
     (hj : Nat.card (orbit E b) = 2 ^ j) :
     Nonempty (MulAut (localBase E b) ≃* GL (Fin j) (ZMod 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨ψe⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨ψe⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := localBase E b) (n := j) (fun u v => localBase_comm hEab b u v)
     (fun u => localBase_sq hE2 b u) ((card_localBase hEab b).trans hj)
   exact ⟨CFSG.SectionRank.Ccomm.elemAutEquivGL ψe⟩
@@ -295,7 +265,7 @@ private theorem exists_diag_sq_mem {K M : Subgroup (Perm α)} {Δ : Set α} (hK�
     (fun e he k hk => omegaOneCenter_commute K he hk) (omegaOneCenter_le K) hBK b s
   have hdΔ : d ∈ fixOutside Δ := fun y hy => hdfix y (not_mem_orbit_of_not_mem hKΔ hb hy)
   refine ⟨d ^ 2, mem_inf.mpr ⟨hML (mem_inf.mpr ⟨mem_inf.mpr ⟨pow_mem hdN 2, pow_mem hdΔ 2⟩,
-    sq_mem_alternatingGroup d⟩), pow_mem hdB 2⟩, pow_mem hdN 2, fun u => ?_, fun y hy => ?_⟩
+    sq_mem_alternatingGroup' d⟩), pow_mem hdB 2⟩, pow_mem hdN 2, fun u => ?_, fun y hy => ?_⟩
   · have e0 : d ^ 2 * (u : Perm α) * (d ^ 2)⁻¹ = d * (d * u * d⁻¹) * d⁻¹ := by
       simp only [pow_two, mul_inv_rev, mul_assoc]
     calc d ^ 2 * (u : Perm α) * (d ^ 2)⁻¹ = d * (d * u * d⁻¹) * d⁻¹ := e0
@@ -338,13 +308,6 @@ private theorem exists_order_two {K M : Subgroup (Perm α)} {Δ : Set α} (hKΔ 
         _ = u * x ^ 2 := by rw [e1]
     · rw [pow_two, Perm.mul_apply, hxfix y hy, hxfix y hy]
 
-private theorem le_normalizer_inf {G : Type*} [Group G] {N A B : Subgroup G}
-    (hA : N ≤ normalizer (A : Set G)) (hB : N ≤ normalizer (B : Set G)) :
-    N ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  le_normalizer_of_conj_mem fun _ hn d hd => mem_inf.mpr
-    ⟨(mem_normalizer_iff.mp (hA hn) d).mp (mem_inf.mp hd).1,
-      (mem_normalizer_iff.mp (hB hn) d).mp (mem_inf.mp hd).2⟩
-
 omit [Fintype α] [DecidableEq α] in
 private theorem inf_blockKer_inf_eq {K M : Subgroup (Perm α)} (hKM : K ≤ M)
     (hBK : blockBase (omegaOneCenterOf K) ≤ K) :
@@ -365,17 +328,17 @@ theorem isPIsolatedOver_inf_blockKer {K M : Subgroup (Perm α)} (hK : IsPGroup 2
   have hM₀N : M ⊓ blockKer (omegaOneCenterOf K) ≤ normalizer (K : Set (Perm α)) :=
     inf_le_left.trans hMN
   have hMM₀ : M ≤ normalizer ((M ⊓ blockKer (omegaOneCenterOf K) : Subgroup (Perm α)) :
-      Set (Perm α)) := le_normalizer_inf le_normalizer
+      Set (Perm α)) := CFSG.le_normalizer_inf_of_le le_normalizer
     (hMN.trans ((normalizer_le_normalizer_omegaOneCenterOf K).trans
       (normalizer_le_normalizer_blockKer _)))
   have hY : ((M ⊓ blockKer (omegaOneCenterOf K) ⊔ K).subgroupOf M).IsSubnormal :=
     ((normal_subgroupOf_iff_le_normalizer (sup_le inf_le_left hKM)).mpr
-      (le_normalizer_sup hMM₀ hMN)).isSubnormal
+      (le_normalizer_sup' hMM₀ hMN)).isSubnormal
   have hxK : x ∉ K := fun hxK => hxB (by
     rw [← inf_blockKer_inf_eq hKM hBK]
     exact mem_inf.mpr ⟨hx, hxK⟩)
   have hp : 2 ∣ K.relIndex (M ⊓ blockKer (omegaOneCenterOf K) ⊔ K) :=
-    two_dvd_relIndex_of_sq_mem le_sup_right (sup_le hM₀N le_normalizer) (mem_sup_left hx) hxK
+    two_dvd_relIndex_of_sq_mem le_sup_right (sup_le hM₀N le_normalizer) (Subgroup.mem_sup_left hx) hxK
       (hBK hx2)
   have h1 := hiso.of_isSubnormal_le_over hK hMN le_sup_right le_rfl (sup_le inf_le_left hKM) hY hp
   rw [isPIsolatedOver_sup_iff hK hM₀N, inf_blockKer_inf_eq hKM hBK] at h1
@@ -384,7 +347,7 @@ theorem isPIsolatedOver_inf_blockKer {K M : Subgroup (Perm α)} (hK : IsPGroup 2
 omit [Fintype α] [DecidableEq α] in
 private theorem inv_apply_eq {E : Subgroup (Perm α)} {g e : Perm α} (he : e ∈ E) {y : α}
     (hg : ∀ z ∈ orbit E y, g z = e z) {z : α} (hz : z ∈ orbit E y) : g⁻¹ z = e⁻¹ z := by
-  rw [Perm.inv_eq_iff_eq, hg _ (mul_mem_orbit (E.inv_mem he) hz), ← Perm.mul_apply,
+  rw [Perm.inv_eq_iff_eq, hg _ (apply_mem_orbit (E.inv_mem he) hz), ← Perm.mul_apply,
     mul_inv_cancel, Perm.one_apply]
 
 omit [Fintype α] [DecidableEq α] in
@@ -400,7 +363,7 @@ def blockBaseOn (E : Subgroup (Perm α)) (Γ : Set α) : Subgroup (Perm α) wher
     obtain ⟨e, he, hae⟩ := ha y hy
     obtain ⟨f, hf, hbf⟩ := hb y hy
     refine ⟨e * f, E.mul_mem he hf, fun z hz => ?_⟩
-    rw [Perm.mul_apply, hbf z hz, Perm.mul_apply, hae _ (mul_mem_orbit hf hz)]
+    rw [Perm.mul_apply, hbf z hz, Perm.mul_apply, hae _ (apply_mem_orbit hf hz)]
   one_mem' := fun _ _ => ⟨1, E.one_mem, fun _ _ => rfl⟩
   inv_mem' := by
     intro a ha y hy
@@ -423,13 +386,13 @@ private theorem commutator_mem_blockBase {E : Subgroup (Perm α)} {Γ₁ Γ₂ :
     have he' : y * e⁻¹ * y⁻¹ ∈ E := (mem_normalizer_iff.mp hyN _).mp (E.inv_mem he)
     refine ⟨e * (y * e⁻¹ * y⁻¹), E.mul_mem he he', fun w hw => ?_⟩
     have h1 : y⁻¹ w ∈ orbit E z := blockKer_apply_mem (inv_mem hyB) hw
-    have h2 : (y * e⁻¹ * y⁻¹) w ∈ orbit E z := mul_mem_orbit he' hw
+    have h2 : (y * e⁻¹ * y⁻¹) w ∈ orbit E z := apply_mem_orbit he' hw
     simp only [Perm.mul_apply] at h2 ⊢
     rw [inv_apply_eq he hxe h1, hxe _ h2]
   · obtain ⟨f, hf, hyf⟩ := hy z hz
     have hf' : x * f * x⁻¹ ∈ E := (mem_normalizer_iff.mp hxN _).mp hf
     refine ⟨x * f * x⁻¹ * f⁻¹, E.mul_mem hf' (E.inv_mem hf), fun w hw => ?_⟩
-    have h1 : f⁻¹ w ∈ orbit E z := mul_mem_orbit (E.inv_mem hf) hw
+    have h1 : f⁻¹ w ∈ orbit E z := apply_mem_orbit (E.inv_mem hf) hw
     have h2 : x⁻¹ (f⁻¹ w) ∈ orbit E z := blockKer_apply_mem (inv_mem hxB) h1
     simp only [Perm.mul_apply]
     rw [inv_apply_eq hf hyf hw, hyf _ h2]
@@ -438,7 +401,7 @@ omit [Fintype α] [DecidableEq α] in
 private theorem le_normalizer_inf_blockBaseOn {E N : Subgroup (Perm α)} (hNB : N ≤ blockKer E)
     (hNE : N ≤ normalizer (E : Set (Perm α))) (Γ : Set α) :
     N ≤ normalizer ((N ⊓ blockBaseOn E Γ : Subgroup (Perm α)) : Set (Perm α)) := by
-  refine le_normalizer_of_conj_mem fun n hn g hg => mem_inf.mpr ⟨?_, fun y hy => ?_⟩
+  refine le_normalizer_of_forall_conj fun n hn g hg => mem_inf.mpr ⟨?_, fun y hy => ?_⟩
   · exact mul_mem (mul_mem hn (mem_inf.mp hg).1) (inv_mem hn)
   · obtain ⟨e, he, hge⟩ := (mem_inf.mp hg).2 y hy
     refine ⟨n * e * n⁻¹, (mem_normalizer_iff.mp (hNE hn) e).mp he, fun z hz => ?_⟩
@@ -575,7 +538,7 @@ theorem card_orbit_omegaOneCenter_le_four {K M : Subgroup (Perm α)} {Δ : Set �
     (htr : ∀ x ∈ Δ, ∀ y ∈ Δ, ∃ g ∈ normalizer (K : Set (Perm α)), g x = y)
     (hiso : IsPIsolatedOver 2 M K) {x : α} (hx : x ∈ Δ) :
     Nat.card (orbit (omegaOneCenterOf K) x) ≤ 4 := by
-  obtain ⟨j, hj⟩ := exists_card_orbit_eq_two_pow (hK.to_le (omegaOneCenter_le K)) x
+  obtain ⟨j, hj⟩ := exists_card_orbit_eq_two_pow' (hK.to_le (omegaOneCenter_le K)) x
   have hall : ∀ y ∈ Δ, Nat.card (orbit (omegaOneCenterOf K) y) = 2 ^ j := fun y hy => by
     obtain ⟨g, hg, rfl⟩ := htr x hx y hy
     rw [card_orbit_eq_of_normalizer (normalizer_le_normalizer_omegaOneCenterOf K hg) x, hj]

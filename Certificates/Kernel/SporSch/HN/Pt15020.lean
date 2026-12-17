@@ -12,7 +12,6 @@ public import CFSG.Certificates.Kernel.LocalQTNatsXSound
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicHNTests
 import CFSG.Sporadic.Schreier.ONPermArr
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -20,6 +19,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+public import CFSG.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoSporadicHNTests
 
 public section
 
@@ -37,19 +39,13 @@ open CertificateChecks.KernelSporSch.HNPtC CertificateChecks.KernelSpor Matrix
 
 local notation "OM" => ordMat 5 133 13 1729
 
-theorem parse_eq {s : String} {cs : List Char} {L : List Nat} (hs : s = String.ofList cs)
-    (h : natsOK cs L = true) : parseNatsHN s = L.toArray := by
-  unfold parseNatsHN
-  rw [hs]
-  exact congrArg List.toArray (natsX_sound cs L h)
-
 theorem pool_eq : decodePoolT4 hnT4PoolStr =
     Array.ofFn (n := 64) fun j => poolRec HNT4T.QN HNT4T.QP j.val :=
-  decodePoolT4_sound (by rw [parse_eq HNT4T.Pool.eq HNT4S.pPool, HNA.listUp_eq]) HNT4S.posQ
+  decodePoolT4_sound (by rw [HNAS.parse_eq HNT4T.Pool.eq HNT4S.pPool, HNA.listUp_eq]) HNT4S.posQ
 
 theorem wits_eq : decodeT4 hnT4WitStr =
     Array.ofFn (n := 16384) fun j => t4Wit HNT4T.WN HNT4T.WP j.val :=
-  decodeT4_sound (by rw [parse_eq HNT4T.Wit.eq HNT4S.pWit, HNA.listUp_eq]) HNT4S.posW
+  decodeT4_sound (by rw [HNAS.parse_eq HNT4T.Wit.eq HNT4S.pWit, HNA.listUp_eq]) HNT4S.posW
 
 theorem pool_get {f : Nat} (hf : f < 64) :
     (decodePoolT4 hnT4PoolStr)[f]! = poolRec HNT4T.QN HNT4T.QP f := by
@@ -66,7 +62,7 @@ theorem letsK_spec {WN : Nat → Nat} {s L : Nat} (h : letsK WN s L = true) :
     ∀ x ∈ HNA.listUp (fun t => WN (Nat.add s t)) L, 11 < x ∧ x < 22 := by
   intro x hx
   have := (allL_iff' _ _).1 h x hx
-  rw [bAnd_eq', Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq] at this
+  rw [Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq] at this
   exact this
 
 theorem sub11 (x : Nat) : Int.subNatNat x (nat_lit 11) = (x : Int) - 11 := by
@@ -86,7 +82,7 @@ theorem pool_lets {f : Nat} (hf : f < 64) :
       ∀ l ∈ (poolRec HNT4T.QN HNT4T.QP f).2, 1 ≤ l ∧ l ≤ 10 := by
   have h := allN_spec HNT4S.letQ f hf
   unfold poolLetK at h
-  rw [strictB_eq', bAnd_eq', Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨wordAt_lets h.1, wordAt_lets h.2⟩
 
 theorem plettersOK_of {w : List Int} (h : ∀ l ∈ w, 1 ≤ l ∧ l ≤ 10) : plettersOK 10 w = true := by
@@ -100,7 +96,7 @@ theorem cm_facts {f : Nat} (hf : f < 64) :
       (unpack 800 10 (HNT4C.P f), unpack 800 10 (HNT4C.Q f)) ∧ Cn (HNT4C.P f) ∧ Cn (HNT4C.Q f) := by
   have h := sliceK_spec (S := 16) (by norm_num) (by norm_num) (fun s hs => HNT4S.cmK.all s hs) f hf
   unfold HNT4S.cmF at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   have pS' : allN 11 (fun j => permOK 800 10 (mask 10) (800 * 10) (HQS j) (HNT4S.qi j)) = true :=
     HN2089.pS
@@ -123,7 +119,7 @@ theorem wt_ok {k : Nat} (hk : k < 16384) :
   refine sliceK_spec (L := 64) (S := 256) (by norm_num) (by norm_num) (fun s hs => ?_) k hk
   have := HNT4S.wtK.all s hs
   unfold HNT4S.wt at this
-  rwa [strictB_eq'] at this
+  rwa [CFSG.KS.PF.strictB_eqP] at this
 
 theorem par_facts {r : Nat} (hr : r < 16384) (h0 : r ≠ 0) :
     pparOf InvData.parRecs r < r ∧ plabOf InvData.parRecs r < 14 ∧
@@ -159,11 +155,11 @@ theorem step_img {s m x y : Nat}
     (h : stepK FLf ILf MIf NCf 63 s m x y = true) {g : RH} (hW : Canon 5 133 13 (MX m))
     (hg : OM (MX m) = matR g) : ∃ hx : x < nPts, y < nPts ∧ ((g • (⟨x, hx⟩ : X) : X) : ℕ) = y := by
   unfold stepK at h
-  simp only [strictB_eq', bAnd_eq', Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨hc, hi, hm, hx, hy⟩ := h
   have hck := chK.all _ hc
   unfold ch chunkK at hck
-  simp only [bAnd_eq', Bool.and_eq_true] at hck
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at hck
   obtain ⟨h64, hpts, himg⟩ := hck
   have h64' : at0 CFSG.KD.HNPt15020.NC (Nat.shiftRight s 6) ≤ 64 := Nat.ble_eq.mp h64
   have hp := allN_spec hpts _ hi
@@ -195,12 +191,12 @@ theorem fact_ok :
     intro hj
     have h := sliceK_spec (S := 41) (by norm_num) (by norm_num) (fun s hs => fcK.all s hs) j hj
     unfold factK at h
-    simp only [strictB_eq', bAnd_eq'] at h
+    simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq] at h
     simp only [Bool.and_eq_true] at h
     obtain ⟨hr, hx, hy, h⟩ := h
     have hr : f21 CFSG.KD.HNPt15020.FR j < 16384 := Nat.blt_eq.mp hr
     refine ⟨hr, ?_⟩
-    rw [bIf_eq'] at h
+    rw [Orb.bIf_eq] at h
     by_cases r0 : f21 CFSG.KD.HNPt15020.FR j = 0
     · rw [ite_eq_left (by rw [r0]; rfl)] at h
       rw [r0, Nat.eq_of_beq_eq_true h]
@@ -229,7 +225,7 @@ theorem eqNL_eq : ∀ l m : List Nat, eqNL l m = true → l = m
   | _ :: _, [], h => absurd h (by simp [eqNL])
   | a :: l, b :: m, h => by
     change bAnd(Nat.beq a b, eqNL l m) = true at h
-    rw [bAnd_eq', Bool.and_eq_true] at h
+    rw [Orb.bAnd_eq, Bool.and_eq_true] at h
     rw [Nat.eq_of_beq_eq_true h.1, eqNL_eq l m h.2]
 
 theorem codes_eq {s L : Nat} (h : letsK HNT4T.QN s L = true) :
@@ -319,11 +315,11 @@ theorem cm_mat {f : Nat} (hf : f < 9) :
         (poolRec HNT4T.QN HNT4T.QP f).2))) := by
   have h := mtK.all f hf
   unfold mt at h
-  simp only [strictB_eq', bAnd_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hu, hv, hU, hV, vUI, vVI, vCI, iU, iV, hC, iC⟩ := h
   have hl := allN_spec HNT4S.letQ f (by omega)
   unfold poolLetK at hl
-  rw [strictB_eq', bAnd_eq', Bool.and_eq_true] at hl
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at hl
   obtain ⟨lu, lv⟩ := pool_lets (f := f) (by omega)
   set u := (poolRec HNT4T.QN HNT4T.QP f).1 with hu_def
   set v := (poolRec HNT4T.QN HNT4T.QP f).2 with hv_def
@@ -386,7 +382,7 @@ theorem faith_ok
         (f21 CFSG.KD.HNPt15020.AQ (9 * a))) ≠ f21 CFSG.KD.HNPt15020.AQ (9 * a) := by
   have h := allN_spec faK a ha
   unfold faithK at h
-  simp only [strictB_eq', bAnd_eq', Nat.add_eq, Nat.mul_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Nat.add_eq, Nat.mul_eq] at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨hf, hs, hne⟩ := h
   have hf' : f21 CFSG.KD.HNPt15020.AF a < 9 := Nat.blt_eq.mp hf
@@ -452,7 +448,7 @@ theorem noInv_ok
         (f21 CFSG.KD.HNPt15020.NQ (3 * a))) ≠ f21 CFSG.KD.HNPt15020.NQ (3 * a) := by
   have h := allN_spec niK a ha
   unfold noInvK at h
-  simp only [strictB_eq', bAnd_eq', Nat.add_eq, Nat.mul_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Nat.add_eq, Nat.mul_eq] at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨hs, hne⟩ := h
   have st : ∀ i < 2, evalLift TJ TiJ InvData.parRecs (f21 CFSG.KD.HNPt15020.NK a)
@@ -504,8 +500,8 @@ theorem wit_ok
   rw [wits_get hk]
   have hm := mp_ok hk
   unfold mapK at hm
-  simp only [strictB_eq', bAnd_eq'] at hm
-  simp only [bIf_eq'] at hm
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq] at hm
+  simp only [Orb.bIf_eq] at hm
   rcases t4WK_spec (wt_ok hk) with ⟨c, hs⟩ | ⟨c, hfs, hord⟩ | ⟨c, hf, hp, hz⟩ | ⟨c, hp⟩
   · unfold t4Wit
     rw [ite_eq_left c]

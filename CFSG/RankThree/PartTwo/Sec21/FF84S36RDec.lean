@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36RAct
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36Comm
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4FusionTwo
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,28 +13,17 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S3
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem R_isPGroup_of_no_odd {K : Subgroup G}
-    (h : ∀ x ∈ K, ∀ q : ℕ, q.Prime → q ≠ 2 → orderOf x ≠ q) : IsPGroup 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_card]
-  refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' ?_⟩
-  intro q hq hqd
-  by_contra hq2
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := K) q hqd
-  exact h x x.2 q hq hq2 (by rw [← hx]; exact Subgroup.orderOf_coe x)
-
 theorem R_cen_le_op2 {b t b₁ b₂ : G} {L B : Subgroup G} (hchar : CFSG.Assembly.IsCharTwoType G)
     (d : F6Data b L B b₁ b₂ t) : Cen t ⊓ CenS (Op 2 (Cen t)) ≤ Op 2 (Cen t) := by
   have hNor : Nor (Subgroup.zpowers t) = Cen t :=
-    le_antisymm (S36_nor_zpowers_le d.ht) (S36_cen_le_nor t)
+    le_antisymm (S36_nor_zpowers_le d.ht) (FF81.fs79_cen_le_nor_zpowers t)
   have hQne : Subgroup.zpowers t ≠ ⊥ := by
     intro h
     have ht1 : t = 1 := Subgroup.zpowers_eq_bot.1 h
     have h' := d.ht
     rw [ht1, orderOf_one] at h'
     norm_num at h'
-  have hB := B_charTwo hchar (Subgroup.zpowers t) hQne (S36_isPGroup_zpowers d.ht)
+  have hB := B_charTwo hchar (Subgroup.zpowers t) hQne (isPGroup_zpowers_of_two d.ht)
   rw [hNor] at hB
   exact hB
 
@@ -63,7 +55,7 @@ theorem R_d_facts {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ 
   have htc' : ∀ x ∈ L, t * x = x * t := fun x hx =>
     (Subgroup.mem_centralizer_iff.1 d.htL x hx).symm
   refine ⟨hdL, S36_mem_cen_of (htc' _ hdL), ?_⟩
-  have hsq : b₂ ^ 2 = b₂⁻¹ := S36_sq_eq_inv (pow3_of_mem_B d.sec hb2B)
+  have hsq : b₂ ^ 2 = b₂⁻¹ := sq_eq_inv (pow3_of_mem_B d.sec hb2B)
   apply orderOf_eq_prime
   · have hcm : Commute b₁ (b₂ ^ 2) := (comm_of_mem_B d.sec hb1B hb2B).pow_right 2
     have h6 : (b₂ ^ 2) ^ 3 = 1 := by
@@ -82,7 +74,7 @@ theorem R_fpf {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b₂
   rintro u hu ⟨n, hn, hconj⟩
   obtain ⟨q, hq, n', hn', hqu⟩ := B_coprime_quot 2 (Op 2 (Cen t)) (Subgroup.zpowers t)
     (b₁ * b₂ ^ 2) (S36_op2_isPGroup _) (R_zt_le d) (R_zt_norm d) (S36_nor_op2 hdCt)
-    (S36_cen_le_nor t hdCt) (by rw [hd3]; norm_num) u hu ⟨n, hn, hconj⟩
+    (FF81.fs79_cen_le_nor_zpowers t hdCt) (by rw [hd3]; norm_num) u hu ⟨n, hn, hconj⟩
   have hq' : q ∈ Subgroup.zpowers t := by
     rw [← hCT]; exact hq
   rw [hqu]
@@ -138,7 +130,7 @@ theorem R_decomp {b t b₁ b₂ : G} {L B : Subgroup G} (hchar : CFSG.Assembly.I
     rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
     have := hsq (u : G) u.2
     simpa [sq] using this
-  have hAut := CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.card_mulAut_of_elemAb_sixteen hVcomm hVsq hVcard
+  have hAut := card_mulAut_sixteen hVcomm hVsq hVcard
   let ρ := actHom (Op 2 (Cen t)) (Subgroup.zpowers t) hNn (Cen t) hXN hcen
   let ι : ↥L →* ↥(Cen t) := Subgroup.inclusion hLX
   let ρL := ρ.comp ι
@@ -196,7 +188,7 @@ theorem R_decomp {b t b₁ b₂ : G} {L B : Subgroup G} (hchar : CFSG.Assembly.I
       exact orderOf_dvd_of_pow_eq_one hk'
     exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow hdvd))
   have hK'T : ρ.ker.map (Cen t).subtype ≤ Op 2 (Cen t) :=
-    S36_op2_of_normal hK'le hK'norm hK'p
+    S4.op2_of_normal hK'le hK'norm hK'p
   refine ⟨?_, ?_⟩
   · rw [eq_bot_iff]
     rintro u hu
@@ -221,7 +213,7 @@ theorem R_decomp {b t b₁ b₂ : G} {L B : Subgroup G} (hchar : CFSG.Assembly.I
       have : ρ (ι l) = ρ ⟨x, hx⟩ := hl
       rw [this, inv_mul_cancel]
     have h1 : (l : G)⁻¹ * x ∈ Op 2 (Cen t) := hK'T ⟨_, hmem, rfl⟩
-    have h2 := S36_op2_conj (H := Cen t) (hLX l.2) h1
+    have h2 := FF79.op2_conj (H := Cen t) (hLX l.2) h1
     simpa [mul_assoc] using h2
 
 end CFSG.RankThree.PartTwo.Sec21.FF84.S3

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.MSPNorm
 public import CFSG.Quasithin.MS93.S34Ext
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -60,7 +61,7 @@ theorem crd_commutator_kernel {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G
     {f : (ι → F) → (ι → F)} (hf : IsCoordAct β g f) (u : ↥V) (hc : ⁅g, (u : G)⁆ ∈ V) :
     Multiplicative.toAdd (β ⟨⁅g, (u : G)⁆, hc⟩) 0 =
       f (Multiplicative.toAdd (β u) 0) - Multiplicative.toAdd (β u) 0 := by
-  set w : ↥V := ⟨g * u * g⁻¹, conj_mem_of_mem_normalizer hg u⟩
+  set w : ↥V := ⟨g * u * g⁻¹, mem_normalizer_conj hg u⟩
   have he : (⟨⁅g, (u : G)⁆, hc⟩ : ↥V) = w * u⁻¹ := by
     apply Subtype.ext
     simp only [w, commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]

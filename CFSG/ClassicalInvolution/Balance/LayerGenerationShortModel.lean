@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationTorusModels
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,13 +80,6 @@ theorem inComponentOfCentralizer_of_shortRootModelFact (hX : ChevalleyExtras D k
   rw [rankOneImage_eq_map ψ g (Pi.single i 1)]
   exact inComponentOfCentralizer_of_fixedGroup hker g e δ hδ hQ hRQ
 
-theorem fixedGroup_conj_eq_centralizer (t : K) :
-    fixedGroup (MulAut.conj t) = Subgroup.centralizer ({t} : Set K) := by
-  ext y
-  rw [mem_fixedGroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 theorem actsDiagonallyOnSimple_of_actsAsConj (ψ : K →* X) (g : K) (e : X) {t : K}
     (hconj : ∀ y : K, e * ψ y * e⁻¹ = ψ (g * t * g⁻¹ * y * (g * t * g⁻¹)⁻¹)) {j : Fin D.rank}
     {a : kˣ} (ha : ActsDiagonallyOnSimple x (MonoidHom.id K) 1 j t a) :
@@ -117,7 +111,7 @@ theorem inComponentOfCentralizer_of_toralShortRootFact {𝒯 : Set K}
     congr 1
     simp only [MulAut.conj_apply]
     group
-  rw [← fixedGroup_conj_eq_centralizer] at hQ
+  rw [← StrongBalance.Sp.fixedGroup_conj_eq] at hQ
   rw [rankOneImage_eq_map ψ g (Pi.single i 1)]
   exact inComponentOfCentralizer_of_fixedGroup hker g e (MulAut.conj t) hδ hQ hRQ
 
@@ -155,7 +149,7 @@ theorem LayerGenerationLie.of_diagonalSimpleRoots_shortFact (hp2 : p ≠ 2) (h0 
   have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (comm_of_sq_eq_one hE2 ha (hF.1 hy)).symm
+    exact (comm_of_sq hE2 ha (hF.1 hy)).symm
   have hcard : Nat.card (modOdd a F₀) = 4 := by
     rw [card_modOdd_of_exponent_two hFC hF2, hF.2.1]
   have hidx := indexTwoCentralizes_rankOneImage_simple hX hker g i
@@ -207,7 +201,7 @@ theorem LayerGenerationLie.of_innerToral_shortFact (hp2 : p ≠ 2) (h0 : ModelCl
   have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (comm_of_sq_eq_one hE2 ha (hF.1 hy)).symm
+    exact (comm_of_sq hE2 ha (hF.1 hy)).symm
   have hcard : Nat.card (modOdd a F₀) = 4 := by
     rw [card_modOdd_of_exponent_two hFC hF2, hF.2.1]
   have hidx := indexTwoCentralizes_rankOneImage_simple hX hker g i

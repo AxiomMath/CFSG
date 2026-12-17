@@ -48,7 +48,7 @@ theorem omegaOne_eq_of_le (hloc : SectionSixLocalResults) (hC : Counterexample G
   apply le_antisymm
   · rw [AschbacherTheorem3.omegaOne, Subgroup.closure_le]
     rintro x ⟨hxS, hx2⟩
-    exact mem_omegaOne ⟨hxS, mem_normalizer_of_involution hloc hC hr d (d.sylowS.le hxS)
+    exact AschbacherTheorem3.mem_omegaOne ⟨hxS, mem_normalizer_of_involution hloc hC hr d (d.sylowS.le hxS)
       (hSH hxS) hx2⟩ hx2
   · exact AschbacherTheorem3.omegaOne_mono inf_le_left
 
@@ -93,7 +93,7 @@ theorem exists_U_inf_zStar (hloc : SectionSixLocalResults) (hC : Counterexample 
   have hxN' : d.g * x * d.g⁻¹ ∉ Subgroup.normalizer (A : Set G) := by
     intro h
     apply hxN
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
+    rw [← AS81.rightConjugate_normalizer, mem_rightConjugate_iff]
     exact h
   obtain ⟨b, hba⟩ := exists_other hC a
   have hAx := rightConjugate_eq_other hC hr hxH hba hxN'
@@ -104,7 +104,7 @@ theorem exists_U_inf_zStar (hloc : SectionSixLocalResults) (hC : Counterexample 
         d.g * x * t * (d.g * x)⁻¹ := by group
     rw [heq]
     exact h1
-  refine ⟨t, mem_omegaOne ht.1 ht2, ?_, ht1⟩
+  refine ⟨t, AschbacherTheorem3.mem_omegaOne ht.1 ht2, ?_, ht1⟩
   rw [mem_rightConjugate_iff]
   exact mem_factorZStar_of_mem_other hC hba hs1 htb
 
@@ -226,7 +226,7 @@ theorem false_of_max (hin : SectionSixGlobalInputs) (hloc : SectionSixLocalResul
   have hVZ : 2 ≤ Nat.card (V ⊓ Z : Subgroup G) := by
     have hne : (V ⊓ Z : Subgroup G) ≠ ⊥ := by
       intro hb
-      have hmem : s ∈ V ⊓ Z := ⟨mem_omegaOne hsWZ.1 hs2, hsWZ.2⟩
+      have hmem : s ∈ V ⊓ Z := ⟨AschbacherTheorem3.mem_omegaOne hsWZ.1 hs2, hsWZ.2⟩
       rw [hb, Subgroup.mem_bot] at hmem
       exact hs1 hmem
     have := (Subgroup.one_lt_card_iff_ne_bot _).mpr hne
@@ -332,7 +332,7 @@ theorem false_of_max (hin : SectionSixGlobalInputs) (hloc : SectionSixLocalResul
         apply le_antisymm
         · rw [AschbacherTheorem3.omegaOne, Subgroup.closure_le]
           rintro x ⟨hxS, hx2⟩
-          exact mem_omegaOne (hΩS (mem_omegaOne hxS hx2)) hx2
+          exact AschbacherTheorem3.mem_omegaOne (hΩS (AschbacherTheorem3.mem_omegaOne hxS hx2)) hx2
         · exact AschbacherTheorem3.omegaOne_mono inf_le_left
       refine end_of_6_4 hin hC d ⟨hTab, hΩS, AschbacherTheorem3.isMulCommutative_of_le hΩS hWab,
         hwcl, ?_⟩
@@ -350,7 +350,7 @@ theorem theorem_6_4_of_mainCase (hin : SectionSixGlobalInputs) (hloc : SectionSi
     deltaConjugates (Subgroup.normalizer (D : Set G)) = ∅ := by
   by_contra hne
   have hΔ : (deltaConjugates (Subgroup.normalizer (D : Set G))).Nonempty :=
-    Set.nonempty_iff_ne_empty.mpr hne
+    Set.ne_empty_iff_nonempty.mp hne
   have hr := hloc.lemma_6_9 hC hΔ
   obtain ⟨g, hg, hmax⟩ := DeltaGlobal.exists_max D Abar ⟨0, by omega⟩ hΔ
   exact DeltaGlobal.false_of_max hin hloc hmain hC hg hmax

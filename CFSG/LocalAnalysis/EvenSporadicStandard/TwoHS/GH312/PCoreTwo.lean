@@ -2,21 +2,16 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.PGroup.EqBotOfNormalIsPGroupSymFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral.MemCenterDihedralProdPermIff
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
 open Subgroup
 
 namespace CFSG.EvenSporadicStandard.TwoHS.GH312
-
-private theorem d8_center_mem (x : DihedralGroup 4) :
-    x ∈ Subgroup.center (DihedralGroup 4) ↔ x = 1 ∨ x = DihedralGroup.r 2 := by
-  revert x; decide +kernel
-
-private theorem prod_center_mem (x : DihedralGroup 4 × Equiv.Perm (Fin 5)) :
-    x ∈ Subgroup.center (DihedralGroup 4 × Equiv.Perm (Fin 5)) ↔
-      x = 1 ∨ x = (DihedralGroup.r 2, 1) := by
-  revert x; decide +kernel
 
 private theorem d8_abelian_bound (S : Finset (DihedralGroup 4))
     (h1 : (1 : DihedralGroup 4) ∈ S)
@@ -31,41 +26,6 @@ private theorem s5_involution_conj_order_three (t : Equiv.Perm (Fin 5))
       (((g * t * g⁻¹) * (h * t * h⁻¹)) ≠ 1) := by
   revert t; decide +kernel
 
-private theorem s5_normal_two_eq_bot (M : Subgroup (Equiv.Perm (Fin 5)))
-    (hM : M.Normal) (h2 : IsPGroup 2 M) : M = ⊥ := by
-  by_contra hne
-  have hcard : Nat.card ↥M ≠ 1 := fun h1 => hne ((Subgroup.card_eq_one (H := M)).mp h1)
-  obtain ⟨n, hn⟩ := h2.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    intro h0; rw [h0, pow_zero] at hn; exact hcard hn
-  have hdvd : 2 ∣ Nat.card ↥M := by rw [hn]; exact dvd_pow_self 2 hn0
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 (G := ↥M) hdvd
-  have htX : orderOf (t : Equiv.Perm (Fin 5)) = 2 := by
-    rw [← ht, Subgroup.orderOf_coe]
-  have ht2 : (t : Equiv.Perm (Fin 5)) ^ 2 = 1 := by
-    rw [← orderOf_dvd_iff_pow_eq_one, htX]
-  have ht1 : (t : Equiv.Perm (Fin 5)) ≠ 1 := by
-    intro h; rw [h, orderOf_one] at htX; norm_num at htX
-  obtain ⟨g, h, hg3, hg1⟩ := s5_involution_conj_order_three (t : Equiv.Perm (Fin 5)) ht2 ht1
-  have hconj1 : g * (t : Equiv.Perm (Fin 5)) * g⁻¹ ∈ M := hM.conj_mem (t : Equiv.Perm (Fin 5)) t.2 g
-  have hconj2 : h * (t : Equiv.Perm (Fin 5)) * h⁻¹ ∈ M := hM.conj_mem (t : Equiv.Perm (Fin 5)) t.2 h
-  have hpM : (g * (t : Equiv.Perm (Fin 5)) * g⁻¹) * (h * (t : Equiv.Perm (Fin 5)) * h⁻¹) ∈ M :=
-    M.mul_mem hconj1 hconj2
-  set p : ↥M := ⟨_, hpM⟩ with hpdef
-  have hp3 : p ^ 3 = 1 := by
-    apply Subtype.ext
-    simp only [Subgroup.coe_pow, Subgroup.coe_one, hpdef]
-    exact hg3
-  have hp1 : p ≠ 1 := by
-    intro h1
-    exact hg1 (by simpa [hpdef] using congrArg (Subtype.val) h1)
-  obtain ⟨k, hk⟩ := h2.exists_pow_pow_eq_one p
-  have hdvd2 : orderOf p ∣ 2 ^ k := orderOf_dvd_iff_pow_eq_one.mpr hk
-  have hdvd3 : orderOf p ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hp3
-  have hcop : Nat.Coprime (2 ^ k) 3 := (by decide : Nat.Coprime 2 3).pow_left k
-  have h1 : orderOf p = 1 := Nat.eq_one_of_dvd_coprimes hcop hdvd2 hdvd3
-  exact hp1 (orderOf_eq_one_iff.mp h1)
-
 private theorem prod_normal_two_le (M : Subgroup (DihedralGroup 4 × Equiv.Perm (Fin 5)))
     (hM : M.Normal) (h2 : IsPGroup 2 M) :
     M ≤ (⊤ : Subgroup (DihedralGroup 4)).prod ⊥ := by
@@ -73,7 +33,7 @@ private theorem prod_normal_two_le (M : Subgroup (DihedralGroup 4 × Equiv.Perm 
     hM.map _ Prod.snd_surjective
   have h2' : IsPGroup 2 (M.map (MonoidHom.snd (DihedralGroup 4) (Equiv.Perm (Fin 5)))) := h2.map _
   have hbot : M.map (MonoidHom.snd (DihedralGroup 4) (Equiv.Perm (Fin 5))) = ⊥ :=
-    s5_normal_two_eq_bot _ hM2 h2'
+    eq_bot_of_normal_isPGroup_sym_five _ hM2 h2'
   have hker : M ≤ (MonoidHom.snd (DihedralGroup 4) (Equiv.Perm (Fin 5))).ker :=
     (Subgroup.map_eq_bot_iff _).mp hbot
   rwa [MonoidHom.ker_snd] at hker
@@ -88,7 +48,7 @@ private theorem d8_normal_contains_r2 (M : Subgroup (DihedralGroup 4)) (hM : M.N
   obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hinf
   have hxM : (x : DihedralGroup 4) ∈ M := (Subgroup.mem_inf.mp x.2).1
   have hxZ : (x : DihedralGroup 4) ∈ Subgroup.center (DihedralGroup 4) := (Subgroup.mem_inf.mp x.2).2
-  rcases (d8_center_mem (x : DihedralGroup 4)).mp hxZ with h | h
+  rcases (center_dihedral_four (x : DihedralGroup 4)).mp hxZ with h | h
   · exact absurd (Subtype.ext h) hx1
   · rwa [h] at hxM
 
@@ -118,7 +78,7 @@ theorem pCore_two_eq_bot_of_centralizer_equiv {X : Type} [Group X] [Finite X]
     have h1 : uC = 1 := e.injective (by rw [h, map_one])
     exact hu (by simpa [uC] using congrArg (Subtype.val) h1)
   have heu : e uC = (DihedralGroup.r 2, 1) := by
-    rcases (prod_center_mem (e uC)).mp heuZ with h | h
+    rcases (mem_center_dihedral_prod_perm_iff (e uC)).mp heuZ with h | h
     · exact absurd h heu_ne
     · exact h
   have hCenterC : ∀ x : ↥C, x ∈ Subgroup.center ↥C ↔ x = 1 ∨ x = uC := by
@@ -131,7 +91,7 @@ theorem pCore_two_eq_bot_of_centralizer_equiv {X : Type} [Group X] [Finite X]
         obtain ⟨c, rfl⟩ := e.surjective y
         rw [← e.map_mul, ← e.map_mul]
         exact congrArg e (Subgroup.mem_center_iff.mp hx c)
-      rcases (prod_center_mem (e x)).mp hx' with h | h
+      rcases (mem_center_dihedral_prod_perm_iff (e x)).mp hx' with h | h
       · left; exact e.injective (by rw [h, map_one])
       · right; exact e.injective (by rw [h, heu])
     · rintro (rfl | rfl)

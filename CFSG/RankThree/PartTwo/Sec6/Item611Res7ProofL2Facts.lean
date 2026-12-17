@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeL2Tools
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 import CFSG.RankThree.PartTwo.Sec6.Item64
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.RankThree.PartTwo.Sec5.Item56
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,11 +44,6 @@ theorem commute_of_mem_centralizer_psl2 {e : ℕ} (he : e ≠ 0) {x : PSL2 (Galo
   rw [map_mul, map_mul]
   exact map_conj_unipPGL_commute (hmem y hy) (hmem z hz)
 
-theorem mulAut_mul_conj_mul_inv {X : Type*} [Group X] (σ : MulAut X) (v : X) :
-    σ * MulAut.conj v * σ⁻¹ = MulAut.conj (σ v) := by
-  ext w
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem commute_of_fix_kleinFour
     {K : Type} [Field K] [Finite K]
     (hK : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card K)) {V : Subgroup (PSL2 K)}
@@ -80,7 +78,7 @@ theorem commute_of_fix_kleinFour
   have hV'4 : Nat.card V' = 4 := by rw [hV', Subgroup.card_map_of_injective hπinj, hV4]
   have : Finite (PGL2 K) :=
     Finite.of_surjective ProjGenLinGroup.mk ProjGenLinGroup.mk_surjective
-  have hV'K : IsKleinFour V' := isKleinFour_of_isElemAbelian hV'e hV'4
+  have hV'K : IsKleinFour V' := Sec5.isKleinFour_of_isElemAbelian hV'e hV'4
   have hcent : Subgroup.centralizer (V' : Set (PGL2 K)) = V' :=
     CFSG.GorensteinWalter.pgl2_kleinFour_centralizer_eq_self K hK V' hV'K
   set f : C →* (K ≃+* K) := SemidirectProduct.rightHom.comp C.subtype with hf
@@ -112,7 +110,7 @@ theorem commute_of_fix_kleinFour
     apply Subtype.ext
     apply S.injective
     have hy : S y v₀ = v₀ := (hmemC y).mp y.2 v₀ hv₀
-    have h3 := mulAut_mul_conj_mul_inv (S y) v₀
+    have h3 := Fischer.mul_conj_mul_inv (S y) v₀
     rw [hy] at h3
     rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul, hSx']
     calc S y * MulAut.conj v₀ = S y * MulAut.conj v₀ * (S y)⁻¹ * S y := by group

@@ -116,7 +116,7 @@ theorem negRootSet_permLattice {c : Fin TwistTag.D4.tag.rank → ℤ}
     (hγ : γ ∈ negRootSet TwistTag.D4.tag c) :
     permLattice TwistTag.D4.perm γ ∈ negRootSet TwistTag.D4.tag c := by
   obtain ⟨hr, hpos, hneg⟩ := hγ
-  refine ⟨hr.permLattice TwistTag.D4.cartan_perm, by rwa [height_permLattice], ?_⟩
+  refine ⟨hr.permLattice TwistTag.D4.cartan_perm, by rwa [ToralSign.height_permLattice], ?_⟩
   rw [labelPairing_permLattice TwistTag.D4.perm symDiag_D4_perm hc]
   exact hneg
 

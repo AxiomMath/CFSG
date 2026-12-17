@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.Asc82Syl.Defs
 public import CFSG.Certificates.Kernel.Spor.Mat3Sound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -12,29 +16,12 @@ open scoped Matrix
 
 abbrev mat (X : Nat) : Matrix (Fin 6) (Fin 6) (ZMod 3) := mat3 6 36 X
 
-theorem bAnd_a82 {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem recAnd_a82 (f : Nat → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true
-      (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (f i)) n = true →
-    ∀ i < n, f i = true
-  | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
-  | n + 1, h, i, hi => by
-    obtain ⟨h1, h2⟩ := bAnd_a82 h
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hlt | rfl
-    · exact recAnd_a82 f n h2 i hlt
-    · exact h1
-
 theorem allBelow_a82 {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true) (hm : m ≤ 64 * hi)
     (i : Nat) (him : i < m) : f i = true := by
-  have h1 := recAnd_a82 (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+  have h1 := recAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft h 6) l), ih2)) 64) hi h
     (i / 64) (by omega)
-  have h2 := recAnd_a82 (fun l => (fun i => bIf(Nat.blt i m, f i, true))
+  have h2 := recAnd (fun l => (fun i => bIf(Nat.blt i m, f i, true))
     (Nat.add (Nat.shiftLeft (i / 64) 6) l)) 64 h1 (i % 64) (Nat.mod_lt _ (by decide))
   have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
     change (i / 64) <<< 6 + i % 64 = i
@@ -62,13 +49,11 @@ theorem valid_iff {X : Nat} : valid3 36 LO X = true ↔ Canon3 36 X := valid3_if
 theorem negK_testBit (X t : Nat) : (negK X).testBit t =
     (X.testBit (36 + t) || (decide (36 ≤ t) && (decide (t - 36 < 36) && X.testBit (t - 36)))) := by
   unfold negK
-  rw [lor_eq3, shr_eq3, shl_eq3, land_eq3, Nat.testBit_or, Nat.testBit_shiftRight,
+  rw [raw_lor, Nat.shiftRight_eq, r_shl, raw_land, Nat.testBit_or, Nat.testBit_shiftRight,
     Nat.testBit_shiftLeft, LO_eq, lo_bit]
 
 theorem high_false {X t : Nat} (hX : Canon3 36 X) (ht : 72 ≤ t) : X.testBit t = false :=
   Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hX.1 (Nat.pow_le_pow_right (by omega) ht))
-
-theorem bv_swap : ∀ b1 b2 : Bool, (b1 && b2) = false → bv b2 b1 = -bv b1 b2 := by decide
 
 theorem negK_bits {X : Nat} (hX : Canon3 36 X) :
     (∀ t < 36, (negK X).testBit t = X.testBit (36 + t)) ∧
@@ -102,7 +87,7 @@ theorem negK_sound {X : Nat} (hX : Canon3 36 X) :
     · exact hhi _ (by omega)
   refine ⟨hc, ?_, ?_⟩
   · funext i j
-    have ht : 6 * i.val + j.val < 36 := idx_lt3 i.isLt j.isLt
+    have ht : 6 * i.val + j.val < 36 := lt_mul_of_lt i.isLt j.isLt
     change bv _ _ = -bv _ _
     rw [hlow _ ht, hmid _ ht]
     exact bv_swap _ _ (hdj _)
@@ -158,29 +143,26 @@ theorem canonK_eq {X Y : Nat} (hX : Canon3 36 X) (hY : Canon3 36 Y)
       have := Nat.blt_eq.mp h2
       omega
 
-theorem fld1_eq (X s : Nat) : Nat.land (Nat.shiftRight X s) 1 = (X.testBit s).toNat := by
-  rw [land_eq3, shr_eq3, Nat.and_one_is_mod, Nat.toNat_testBit, Nat.shiftRight_eq_div_pow]
-
 theorem bit_of_fld {X Y s t : Nat}
     (h : Nat.beq (Nat.land (Nat.shiftRight X s) 1) (Nat.land (Nat.shiftRight Y t) 1) = true) :
     X.testBit s = Y.testBit t := by
   have e := Nat.eq_of_beq_eq_true h
-  rw [fld1_eq, fld1_eq] at e
+  rw [fld_bit, fld_bit] at e
   cases h1 : X.testBit s <;> cases h2 : Y.testBit t <;> rw [h1, h2] at e <;> (cases e)
 
 theorem transK_at {A T : Nat} (h : transK A T = true) (t : Nat) (ht : t < 36) :
     T.testBit t = A.testBit (6 * (t % 6) + t / 6) ∧
       T.testBit (36 + t) = A.testBit (36 + (6 * (t % 6) + t / 6)) := by
   have hb := allBelow_a82 h (by decide) t ht
-  obtain ⟨hb1, hb2⟩ := bAnd_a82 hb
+  obtain ⟨hb1, hb2⟩ := SporSch.Pf.band_t hb
   exact ⟨bit_of_fld hb1, bit_of_fld hb2⟩
 
 theorem transK_sound {A T : Nat} (h : transK A T = true) : mat T = (mat A)ᵀ := by
   funext i j
-  have ht : 6 * i.val + j.val < 36 := idx_lt3 i.isLt j.isLt
+  have ht : 6 * i.val + j.val < 36 := lt_mul_of_lt i.isLt j.isLt
   obtain ⟨hb1, hb2⟩ := transK_at h _ ht
-  have e1 : (6 * i.val + j.val) % 6 = j.val := (dm_eq3 j.isLt).2
-  have e2 : (6 * i.val + j.val) / 6 = i.val := (dm_eq3 j.isLt).1
+  have e1 : (6 * i.val + j.val) % 6 = j.val := (Ord.dm_eq j.isLt).2
+  have e2 : (6 * i.val + j.val) / 6 = i.val := (Ord.dm_eq j.isLt).1
   rw [e1, e2] at hb1 hb2
   change bv _ _ = bv _ _
   rw [hb1, hb2]
@@ -191,10 +173,10 @@ theorem genK_sound {G : List (Nat × Nat)} {D : Nat} (hc : constsK = true) (hD :
   induction G with
   | nil => intro g hg; exact absurd hg List.not_mem_nil
   | cons g G ih =>
-    obtain ⟨hv, h⟩ := bAnd_a82 h
-    obtain ⟨hv2, h⟩ := bAnd_a82 h
-    obtain ⟨htr, h⟩ := bAnd_a82 h
-    obtain ⟨hs, h⟩ := bAnd_a82 h
+    obtain ⟨hv, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨hv2, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨htr, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨hs, h⟩ := SporSch.Pf.band_t h
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
     · have hA : Canon3 36 x.1 := valid_iff.1 hv
@@ -238,7 +220,7 @@ theorem enumL_sound {WP : Nat} : ∀ (L : List (Nat × Nat)) (j : Nat), j + L.le
       wAt WP (e + 2 ^ (j + i)) = MUL (wAt WP e) (L.getD i (0, 0)).1
   | [], _, _, _, i, hi, _, _ => absurd hi (Nat.not_lt_zero i)
   | g :: L, j, hm, h, i, hi, e, he => by
-    obtain ⟨h1, h2⟩ := bAnd_a82 h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     rcases i with _ | i
     · have hj : j ≤ 10 := by simp at hm; omega
       have hp : pw j ≤ 64 * 16 := by
@@ -256,7 +238,7 @@ theorem enumK_sound {WP : Nat} {G : List (Nat × Nat)} (hc : constsK = true)
     (hG : ∀ g ∈ G, Canon3 36 g.1) (hm : G.length ≤ 10) (h : enumK WP G = true) :
     ∀ j ≤ G.length, ∀ e < 2 ^ j, Canon3 36 (wAt WP e) ∧
       mat (wAt WP e) = Wm (fun i => mat (G.getD i (0, 0)).1) j e := by
-  obtain ⟨h0, h1⟩ := bAnd_a82 h
+  obtain ⟨h0, h1⟩ := SporSch.Pf.band_t h
   have hstep := enumL_sound G 0 (by omega) h1
   intro j
   induction j with

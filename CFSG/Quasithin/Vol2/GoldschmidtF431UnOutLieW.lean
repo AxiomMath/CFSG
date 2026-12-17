@@ -21,13 +21,6 @@ theorem wcl_factor_of_mem_Ssd {B : Subgroup (Xg h)} {hB : FStab h B} {F : Subgro
   obtain ⟨s, hs, φ, hφ, rfl⟩ := hα
   exact ⟨s, hs, φ, hφ, rfl, miyamotoFieldFactor_conj_mul h s φ⟩
 
-theorem wcl_cj_of_mem_Ssd_bot {B : Subgroup (Xg h)} {hB : FStab h B} {α : MulAut (Xg h)}
-    (hα : α ∈ Ssd h B hB ⊥) : ∃ s ∈ B, α = cj h s := by
-  obtain ⟨s, hs, φ, hφ, rfl⟩ := hα
-  rw [Subgroup.mem_bot] at hφ
-  subst hφ
-  exact ⟨s, hs, by rw [fa_one, mul_one]⟩
-
 theorem wcl_mem_Ssd_bot_of_factor {B : Subgroup (Xg h)} {hB : FStab h B}
     {F : Subgroup (K ≃+* K)} {α : MulAut (Xg h)} (hα : α ∈ Ssd h B hB F)
     (h1 : miyamotoFieldFactor h α = 1) : α ∈ Ssd h B hB ⊥ := by

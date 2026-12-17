@@ -1,9 +1,12 @@
 
 module
 
-public import CFSG.Sporadic.J4.QT2LocFiveCheck
 public import CFSG.Sporadic.J4.QT2LocRadGen
 public import CFSG.Sporadic.J4.QTOutNorm
+import Certificates.Kernel.J4Q.C4004
+public import CFSG.Sporadic.J4.QT2LocFiveNative
+public meta import CFSG.Sporadic.J4.QT2LocFiveNative
+public meta import CFSG.Sporadic.J4.QT2LocNative
 
 @[expose] public section
 
@@ -26,7 +29,7 @@ theorem fiveElt_conj (hM : MatFacts) (c : ℕ) :
   exact this
 
 theorem fiveAct_masks : (∀ c < 2048, fiveAct c < 2048) ∧ fiveFixed.length = 8 ∧ fiveAct 1 ≠ 1 := by
-  have h := chkFiveMasks_true
+  have h := CertificateChecks.KernelJ4Q.fiveMasks_ok
   unfold chkFiveMasks at h
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq,
     bne_iff_ne, ne_eq, List.mem_range] at h
@@ -42,7 +45,7 @@ theorem nodup_fiveFixed : fiveFixed.Nodup := by
 
 theorem fiveElt_pow (hM : MatFacts) : fiveElt ^ 5 = 1 := by
   apply Mx_injective
-  have h := chkFivePow_true
+  have h := CertificateChecks.KernelJ4Q.fivePow_ok
   unfold chkFivePow at h
   rw [map_pow, map_one]
   have e : Mx fiveElt = rowsMatrix fiveRows := Mx_wordProd hM fiveWord
@@ -103,9 +106,9 @@ theorem lt_relIndex_Eg_fiveElt (hM : MatFacts) :
   omega
 
 theorem card_Hj_factorization_five (hF : J4Facts) : (Nat.card Hj).factorization 5 = 1 := by
-  rw [card_Hj hF]
+  rw [J4Facts.cardHj hF]
   have h : (501397585920 : ℕ) = 5 * 100279517184 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num : Nat.Prime 5),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

@@ -20,11 +20,14 @@ public import CFSG.LocalAnalysis.SectionRank.CentralLift
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.QuasithinDefs
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 

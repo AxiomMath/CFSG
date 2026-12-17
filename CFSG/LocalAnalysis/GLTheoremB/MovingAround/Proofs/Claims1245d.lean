@@ -43,11 +43,6 @@ theorem isChevSimple_of_isChevOfChar_two {Q : Type} [Group Q]
       ((TauCeti.LieTypeIndex.isDuplicateRepresentative_iff _).2 (Or.inl ⟨rfl, Or.inr (Or.inr hr)⟩))
   · exact Or.inr ⟨TauCeti.CFSGIndex.lie ⟨_, hv⟩, ⟨hr, rfl⟩, ⟨e⟩⟩
 
-theorem isKGroup_of_le {G : Type} [Group G] {X L : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X) (h : L ≤ X) :
-    CFSG.Open.IsKGroup ↥L :=
-  CFSG.KCore.KGroupNonab.of_injective isoInvariant_isCatalogGroup hX (Subgroup.inclusion h)
-    (Subgroup.inclusion_injective h)
-
 theorem chevSimple_of_reduction {G : Type} [Group G] [Finite G] {X L : Subgroup G}
     (hX : CFSG.Open.IsKGroup ↥X) (hL : GLAPComponent 3 X L) {y : G}
     (hyL : y ∈ Subgroup.normalizer (L : Set G)) (hy3 : y ^ 3 = 1) {J : Subgroup G}
@@ -69,10 +64,10 @@ theorem chevSimple_of_reduction {G : Type} [Group G] [Finite G] {X L : Subgroup 
       (IsSubnormal.refl _)
   let e : barOf 3 L ≃* ↥(barX 3 (L ⊔ Subgroup.zpowers y) L) := quotEquivBarX hp3 hLN hsn
   have hKq : CFSG.Open.IsQuasisimple ↥(barX 3 (L ⊔ Subgroup.zpowers y) L) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e (l119_isQuasisimple_barOf hp3 hL)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e (l119_isQuasisimple_barOf hp3 hL)
   have hKK : CFSG.Open.IsKGroup ↥(barX 3 (L ⊔ Subgroup.zpowers y) L) :=
-    CFSG.KCore.KGroupNonab.of_mulEquiv isoInvariant_isCatalogGroup
-      (CFSG.KCore.KGroupNonab.quotient isoInvariant_isCatalogGroup (isKGroup_of_le hX hL.1) _) e.symm
+    CFSG.KCore.KGroupNonab.of_mulEquiv GLTheoremA.H248.isoInvariant_isCatalogGroup
+      (CFSG.KCore.KGroupNonab.quotient GLTheoremA.H248.isoInvariant_isCatalogGroup (AGLEmbedding.AscEightFour.isKGroup_mono hX hL.1) _) e.symm
   have hKO : GLAPPrimeCore 3 ↥(barX 3 (L ⊔ Subgroup.zpowers y) L) = ⊥ := by
     rw [← glaPPrimeCore_map_iso 3 e, glaPPrimeCore_quotient_eq_bot hp3, Subgroup.map_bot]
   have hbK : QuotientGroup.mk' (GLAPPrimeCore 3 ↥(L ⊔ Subgroup.zpowers y)) ⟨y, hyN⟩ ∈
@@ -83,10 +78,10 @@ theorem chevSimple_of_reduction {G : Type} [Group G] [Finite G] {X L : Subgroup 
     have h1 : (⟨y, hyN⟩ : ↥(L ⊔ Subgroup.zpowers y)) ^ 3 = 1 := Subtype.ext (by simp [hy3])
     rw [← map_pow, h1, map_one]
     exact Subgroup.one_mem _
-  have hJ' := Prop126b.glaPComponent_barX_inf_centralizer hp3 hyN hLN hyL (l119_isPGroup_zpowers hy3) hJ
+  have hJ' := Prop126b.glaPComponent_barX_inf_centralizer hp3 hyN hLN hyL (ggIsPGroup_zpowers hy3) hJ
   have hJN : J ≤ L ⊔ Subgroup.zpowers y := hJ.1.trans (inf_le_left.trans hLN)
   have hK := H _ _ hKq hKK hKO _ hbK hb3 _ hJ' (Prop126b.barOfBarX hp3 hJN)
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr
+  exact GLTheoremA.I141F.isChevSimple_congr'
     (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hK
 
 theorem input14_17L_of_narrow (F : CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Input25_2FactsNarrow) :
@@ -95,9 +90,9 @@ theorem input14_17L_of_narrow (F : CFSG.HardMathSupport.Solomon.UniquenessMaxima
   refine chevSimple_of_reduction hX hL hyL hy3 hJ ?_
   intro Y _ _ K hKq hKK hKO b hbK hb3 J' hJ' eJ
   have h1 : IsLThreeFour (barOf 3 J) :=
-    Lemma1245.isLThreeFour_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hJt
+    HardMathSupport.Solomon.UniquenessMaximal.ia_isLThreeFour_of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hJt
   exact isChevSimple_of_isChevTwo
-    (F.chevTwo Y K hKq hKK hKO b hbK hb3 J' hJ' (Lemma1245.isLThreeFour_congr eJ h1))
+    (F.chevTwo Y K hKq hKK hKO b hbK hb3 J' hJ' (HardMathSupport.Solomon.UniquenessMaximal.ia_isLThreeFour_of_mulEquiv eJ h1))
 
 theorem input14_17SL_of_facts (F3 : CFSG.HardMathSupport.Solomon.Coordinator.Input25_3FactsNo38)
     (hC : CFSG.HardMathSupport.Solomon.UniquenessMaximal.InputL34Cover) : Input14_17SL := by
@@ -107,7 +102,7 @@ theorem input14_17SL_of_facts (F3 : CFSG.HardMathSupport.Solomon.Coordinator.Inp
   have hpc := CFSG.HardMathSupport.Solomon.Coordinator.i271h_pCore_three_eq_center hJq
     (glaPPrimeCore_quotient_eq_bot hp3)
   rcases hC (barOf 3 J) hJq
-      (Lemma1245.isLThreeFour_congr (QuotientGroup.quotientMulEquivOfEq hpc.symm) hJt) with hL34 | hSL
+      (HardMathSupport.Solomon.UniquenessMaximal.ia_isLThreeFour_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hpc.symm) hJt) with hL34 | hSL
   · exfalso
     obtain ⟨hs, a, c, hac⟩ := CFSG.HardMathSupport.Solomon.UniquenessMaximal.isSimpleGroup_of_isLThreeFour hL34
     have := hs

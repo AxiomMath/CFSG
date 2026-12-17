@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Certificate4138
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,12 +29,6 @@ theorem top_of_adjacent_swaps {m : ℕ} {G : Subgroup (Perm (Fin (m + 1)))}
   refine (Submonoid.closure_le (S := G.toSubmonoid)).mpr ?_ hσ
   rintro _ ⟨i, rfl⟩
   exact h i
-
-omit [Fintype α] in
-theorem swap_apply_mem_of_mem {G : Subgroup (Perm α)} {σ : Perm α} (hσ : σ ∈ G) {a b : α}
-    (h : swap a b ∈ G) : swap (σ a) (σ b) ∈ G := by
-  rw [swap_apply_apply]
-  exact G.mul_mem (G.mul_mem hσ h) (G.inv_mem hσ)
 
 theorem card_eq_two_mul_card_inf_alt {K : Subgroup (Perm α)} {s : Perm α} (hsK : s ∈ K)
     (hs : Perm.sign s = -1) : Nat.card K = 2 * Nat.card ↥(K ⊓ alternatingGroup α) := by
@@ -128,11 +124,6 @@ theorem two_gen_perm_case (h5 : 5 ≤ n) (X Y : Subgroup (Perm (Fin n))) (a b c 
 end Case
 
 
-theorem mem_alt_swap_mul_swap {α : Type*} [Fintype α] [DecidableEq α] {a b c d : α} (hab : a ≠ b)
-    (hcd : c ≠ d) : swap a b * swap c d ∈ alternatingGroup α := by
-  rw [Perm.mem_alternatingGroup, map_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  rfl
-
 
 section Case6
 
@@ -155,12 +146,12 @@ theorem sup6 : relStab blkX6 ⊔ relStab blkY6 = ⊤ := by
   have hy : (swap (2 : Fin 6) 4 * swap 3 5 : Perm (Fin 6)) ∈ relStab blkX6 ⊔ relStab blkY6 :=
     Subgroup.mem_sup_right (by decide +kernel)
   have h14 : swap (1 : Fin 6) 4 ∈ relStab blkX6 ⊔ relStab blkY6 := by
-    have h := swap_apply_mem_of_mem hy h12
+    have h := swap_conj_mem hy h12
     have e1 : (swap (2 : Fin 6) 4 * swap 3 5 : Perm (Fin 6)) 1 = 1 := by decide
     have e2 : (swap (2 : Fin 6) 4 * swap 3 5 : Perm (Fin 6)) 2 = 4 := by decide
     rwa [e1, e2] at h
   have h34 : swap (3 : Fin 6) 4 ∈ relStab blkX6 ⊔ relStab blkY6 := by
-    have h := swap_apply_mem_of_mem h13 h14
+    have h := swap_conj_mem h13 h14
     have e1 : (swap (1 : Fin 6) 3 : Perm (Fin 6)) 1 = 3 := by decide
     have e2 : (swap (1 : Fin 6) 3 : Perm (Fin 6)) 4 = 4 := by decide
     rwa [e1, e2] at h
@@ -183,8 +174,8 @@ theorem two_gen_6 {D R : Subgroup (Perm (Fin 6))}
     (by decide +kernel) sup6
     (xS := swap 0 4) (yS := swap 1 2) (xA := swap 0 4 * swap 1 5) (yA := swap 1 2 * swap 3 4)
     (by decide +kernel) (by decide +kernel)
-    (mem_alt_swap_mul_swap (by decide) (by decide)) (by decide +kernel)
-    (mem_alt_swap_mul_swap (by decide) (by decide)) (by decide +kernel) card6
+    (swap_mul_swap_mem_alternatingGroup (by decide) (by decide)) (by decide +kernel)
+    (swap_mul_swap_mem_alternatingGroup (by decide) (by decide)) (by decide +kernel) card6
     (q := 45) (by decide +kernel) (by decide +kernel) hD hR
 
 end Case6
@@ -207,11 +198,6 @@ theorem sup7 : relStab blkX7 ⊔ relStab blkY7 = ⊤ := by
     Subgroup.mem_sup_right (by decide +kernel)
   fin_cases i
   exacts [h01, h12, h23, h34, h45, h56]
-
-theorem card7_h :
-    Fintype.card
-      {σ : Perm (Fin 7) // σ ∈ relStab blkX7 ∧ σ ∈ relStab blkY7} = 48 :=
-  Certificates.certificate4138.1
 
 end Case7
 
@@ -236,22 +222,17 @@ theorem sup8 : relStab blkX8 ⊔ relStab blkY8 = ⊤ := by
   have hy : (swap (2 : Fin 8) 4 * swap 3 5 : Perm (Fin 8)) ∈ relStab blkX8 ⊔ relStab blkY8 :=
     Subgroup.mem_sup_right (by decide +kernel)
   have h14 : swap (1 : Fin 8) 4 ∈ relStab blkX8 ⊔ relStab blkY8 := by
-    have h := swap_apply_mem_of_mem hy h12
+    have h := swap_conj_mem hy h12
     have e1 : (swap (2 : Fin 8) 4 * swap 3 5 : Perm (Fin 8)) 1 = 1 := by decide
     have e2 : (swap (2 : Fin 8) 4 * swap 3 5 : Perm (Fin 8)) 2 = 4 := by decide
     rwa [e1, e2] at h
   have h34 : swap (3 : Fin 8) 4 ∈ relStab blkX8 ⊔ relStab blkY8 := by
-    have h := swap_apply_mem_of_mem h13 h14
+    have h := swap_conj_mem h13 h14
     have e1 : (swap (1 : Fin 8) 3 : Perm (Fin 8)) 1 = 3 := by decide
     have e2 : (swap (1 : Fin 8) 3 : Perm (Fin 8)) 4 = 4 := by decide
     rwa [e1, e2] at h
   fin_cases i
   exacts [h01, h12, h23, h34, h45, h56, h67]
-
-theorem card8_h :
-    Fintype.card
-      {σ : Perm (Fin 8) // σ ∈ relStab blkX8 ∧ σ ∈ relStab blkY8} = 128 :=
-  Certificates.certificate4138.2
 
 end Case8
 

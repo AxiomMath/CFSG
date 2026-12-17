@@ -81,18 +81,12 @@ theorem keyM_mul {O : List ℕ} (hO : O.Nodup) {u : Equiv.Perm (Fin 360)} (hu : 
   rw [e]
   exact (hp.map _).sum_eq
 
-theorem bool_rec_eq_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd (h : false = true) Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem allRec {f : ℕ → Bool} : ∀ {n : ℕ},
     Nat.rec (motive := fun _ => Bool) true (fun x ih => Bool.rec (motive := fun _ => Bool) false ih
       (f x)) n = true → ∀ x < n, f x = true
   | 0, _, x, hx => absurd hx (Nat.not_lt_zero _)
   | n + 1, h, x, hx => by
-    obtain ⟨h1, h2⟩ := bool_rec_eq_true h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     rcases Nat.lt_succ_iff_lt_or_eq.mp hx with hx | rfl
     · exact allRec h2 x hx
     · exact h1
@@ -117,7 +111,7 @@ theorem memK_iff (x : ℕ) : ∀ L : List ℕ, memK x L = true ↔ x ∈ L
 theorem notInK_sound (a : ℕ) : ∀ L : List ℕ, notInK a L = true → a ∉ L
   | [], _ => List.not_mem_nil
   | b :: L, h => by
-    obtain ⟨h1, h2⟩ := bool_rec_eq_true (b := notInK a L) h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (b := notInK a L) h
     have hne : a ≠ b := by
       intro e
       rw [e, Nat.beq_refl] at h1
@@ -128,7 +122,7 @@ theorem notInK_sound (a : ℕ) : ∀ L : List ℕ, notInK a L = true → a ∉ L
 theorem nodupK_sound : ∀ L : List ℕ, nodupK L = true → L.Nodup
   | [], _ => List.nodup_nil
   | a :: L, h => by
-    obtain ⟨h1, h2⟩ := bool_rec_eq_true (b := nodupK L) h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (b := nodupK L) h
     exact List.nodup_cons.2 ⟨notInK_sound a L h1, nodupK_sound L h2⟩
 
 variable {T : List ℕ} {G : List (Equiv.Perm (Fin 360))}

@@ -21,7 +21,7 @@ theorem ParabolicFacts.not_isDelta5 (hF : ParabolicFacts P Q) :
     have h2 : IsPGroup 2 ↥(perfectCore P) := hF.pGroup.to_le hPQ
     have hcore : CFSG.pCore 2 ↥(perfectCore P) = ⊤ := by
       rw [eq_top_iff]
-      refine le_pCore_of_normal (N := (⊤ : Subgroup ↥(perfectCore P))) fun x => ?_
+      refine J4Fam.le_pCore_two (K := (⊤ : Subgroup ↥(perfectCore P))) fun x => ?_
       obtain ⟨k, hk⟩ := h2 (x : ↥(perfectCore P))
       exact ⟨k, Subtype.ext (by simpa using hk)⟩
     obtain ⟨y, hy⟩ := exists_ne (1 : alternatingGroup (Fin 5))
@@ -50,7 +50,7 @@ theorem ParabolicFacts.not_isDelta5 (hF : ParabolicFacts P Q) :
     have hQ2 : IsPGroup 2 (Q.subgroupOf (perfectCore P)) :=
       hF.pGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hQP).symm
     have hle : Q.subgroupOf (perfectCore P) ≤ CFSG.pCore 2 ↥(perfectCore P) :=
-      le_pCore_of_normal hQ2
+      J4Fam.le_pCore_two hQ2
     let u : ↥(CFSG.pCore 2 ↥(perfectCore P)) :=
       ⟨⟨x, hQP hx⟩, hle (Subgroup.mem_subgroupOf.2 hx)⟩
     let v : ↥(CFSG.pCore 2 ↥(perfectCore P)) :=

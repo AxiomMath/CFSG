@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealB
 public import Certificates.Certificate23200
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverInvModelBase
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Inputs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.L34Cov.SigmaGlue
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,7 +27,7 @@ theorem l34pFieldParts :
   rw [l34pFieldOK, Bool.and_eq_true] at h
   refine ⟨h.1, fun k hk hc => ?_⟩
   have h2 := h.2
-  rw [fourthOK, allBelow_eq_true] at h2
+  rw [fourthOK, KS.BfsReplay.allBelow_iff] at h2
   have h3 := h2 k hk
   have hcb : (comp 42 (wordTab (tg k)) r₂T == comp 42 r₂T (wordTab (tg k))) = true :=
     (((tabRep_wordTab _).comp tabRep_r₂).beq_iff (tabRep_r₂.comp (tabRep_wordTab _))).2 hc
@@ -38,19 +41,9 @@ theorem alphaZ_r₂ :
   simp only [alphaZOK, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
-theorem repPerm_one : repPerm 1 = r₂ := by
-  simp [repPerm, rPerm, realRepWords, genR, r₂]
-
 theorem exists_two_zero : ∀ c d : ZMod 4, ¬ (c = 0 ∧ d = 0) →
     ∃ m n : ZMod 4, m * c + n * (c + 3 * d) = 2 ∧ m * d + n * (3 * d) = 0 := by
   decide
-
-theorem factorization_336_two : (336 : ℕ).factorization 2 = 4 := by
-  have hprod : (336 : ℕ) = 2 ^ 4 * 21 := by norm_num
-  rw [hprod, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 21)]
-  rfl
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -98,7 +91,7 @@ theorem card_eq_seven_of_field {K L : Subgroup X} (hLK : L ≤ K)
   have h2 : Nat.card (imageHom hLK q).range ∣ 168 := by
     rw [← card_C₂]
     exact Subgroup.card_dvd_of_le (range_imageHom_le hLK hβN hLβ hqS hβ)
-  rw [card_sl2] at h1
+  rw [card_SL_two_D4] at h1
   exact eq_seven_of_dvd hodd h3 hne3 (h1.trans (mul_dvd_mul_left 2 h2))
 
 theorem exists_pow_four_not_mem {L : Subgroup X} {F : Type*} [Field F] [Finite F]
@@ -111,8 +104,8 @@ theorem exists_pow_four_not_mem {L : Subgroup X} {F : Type*} [Field F] [Finite F
   obtain ⟨n, hn3, ⟨φ⟩⟩ :=
     CFSG.Semidihedral.OddFieldSL2.sylow_two_quaternion F hodd (Q.mapSurjective hπs)
   have hcard : Nat.card ((Q.mapSurjective hπs : Sylow 2 SL(2, F)) : Subgroup SL(2, F)) = 16 := by
-    rw [Sylow.card_eq_multiplicity, card_sl2, h7,
-      show (7 : ℕ) * (7 ^ 2 - 1) = 336 from rfl, factorization_336_two]
+    rw [Sylow.card_eq_multiplicity, card_SL_two_D4, h7,
+      show (7 : ℕ) * (7 ^ 2 - 1) = 336 from rfl, factorization_336]
     rfl
   have hQcard : Nat.card (QuaternionGroup (2 ^ (n - 2))) = 4 * 2 ^ (n - 2) := by
     rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
@@ -170,7 +163,7 @@ theorem exists_invariant_sylowTwoIn {K Qx : Subgroup X} {β : X}
   obtain ⟨S', hS'⟩ := hP.exists_sylow_eq_subgroupOf
   refine ⟨_ ⊓ K, ⟨inf_le_right, S', hS'⟩, le_inf (le_sup_left.trans hTU) hQK, ?_⟩
   exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨le_normalizer (hTU (mem_sup_right (mem_zpowers β))), hβN⟩
+    ⟨le_normalizer (hTU (Subgroup.mem_sup_right (mem_zpowers β))), hβN⟩
 
 theorem exists_field_frame
     {β : X} {K L : Subgroup X}
@@ -252,7 +245,7 @@ theorem exists_field_frame
       exact map_one l
   have hβl : ∀ w, betaHat K hβN (l (cv w)) = l (cv (substWord (aut 1) w)) :=
     beta_cv_of hQS.ker_le hQS.ql (fun e => by rw [repPerm_one]; exact hβq e)
-      (abPerm_uA (by norm_num)) (abPerm_uB (by norm_num))
+      (CertificateChecks.KernelL34Cov.abPerm_uA_k (by norm_num)) (CertificateChecks.KernelL34Cov.abPerm_uB_k (by norm_num))
   obtain ⟨a1, a2, a3, a4⟩ := alphaZ_r₂
   have hzz : ∀ c d : ZMod 4, betaHat K hβN (zz l c d) = zz l (c + 3 * d) (3 * d) := by
     intro c d

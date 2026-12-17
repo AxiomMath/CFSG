@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20x
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcE6TwistedCent
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -86,7 +87,7 @@ theorem rk2_low_twe6_three (K : Type) [Group K] [Finite K] (lab : GLALabel)
         rw [ite_eq_right hcond]
         norm_num
       obtain ⟨E, hEle, hEel, hEcard⟩ :=
-        CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3 Nat.prime_three
+        PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three
           (⊤ : Subgroup ↥L)
       have hEcard5 : Nat.card E = 3 ^ 5 := by rw [hEcard, hpr]
       let J : Set (Fin TwistTag.E6.foldedTag.rank) := foldedSetA

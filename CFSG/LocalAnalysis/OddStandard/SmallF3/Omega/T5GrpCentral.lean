@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -162,21 +163,6 @@ private theorem twoOrderGen_eq_top (H : Type*) [Group H] [Finite H]
       simpa [commutatorElement_def] using
         R.mul_mem (R.mul_mem (R.mul_mem hr₁ hr₂) (R.inv_mem hr₁)) (R.inv_mem hr₂)
     exact le_antisymm le_top (by rw [← hperf.commutator_eq_top]; exact hcomm)
-
-private lemma comap_closure_eq_of_injective {A B : Type*} [Group A] [Group B]
-    (f : A →* B) (hf : Function.Injective f) (s : Set B) (hs : s ⊆ Set.range f) :
-    (Subgroup.closure s).comap f = Subgroup.closure (f ⁻¹' s) := by
-  have himg : (f ⁻¹' s).image f = s := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact hx
-    · intro hy
-      obtain ⟨x, hx⟩ := hs hy
-      exact ⟨x, by rw [Set.mem_preimage, hx]; exact hy, hx⟩
-  have hmap : (Subgroup.closure (f ⁻¹' s)).map f = Subgroup.closure s := by
-    rw [MonoidHom.map_closure, himg]
-  rw [← hmap, Subgroup.comap_map_eq, MonoidHom.ker_eq_bot f hf, sup_bot_eq]
 
 private lemma comap_twoRes_eq (L : Subgroup G) :
     (twoRes L).comap L.subtype = Subgroup.closure {g : ↥L | Odd (orderOf g)} := by

@@ -11,11 +11,6 @@ namespace CFSG.RankThree.Native.ONTriple
 
 open CFSG.CosetTable CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.Sporadic.Bridge TauCeti
 
-theorem model_check :
-    (∀ r ∈ coverRels 1 1 1, FreeGroup.lift gM (FreeGroup.mk r) = 1) ∧
-      gM 0 * gM 1 ≠ gM 1 * gM 0 ∧ gM 7 ≠ 1 :=
-  Certificates.certificate8143
-
 theorem coverRels_length : (coverRels 1 1 1).length = 37 := by decide
 
 theorem lift_gM_relator :
@@ -24,7 +19,7 @@ theorem lift_gM_relator :
   intro r hr
   simp only [Set.mem_ofPred_eq, List.mem_map] at hr
   obtain ⟨w, hw, rfl⟩ := hr
-  exact model_check.1 w hw
+  exact Certificates.certificate8143.1 w hw
 
 @[expose] def psiM :
     FHat 1 1 1 →* Mat45ˣ := PresentedGroup.toGroup lift_gM_relator
@@ -37,10 +32,10 @@ abbrev M : Subgroup Mat45ˣ := psiM.range
 theorem gM_mem (k : Fin 8) : gM k ∈ M := ⟨_, psiM_of k⟩
 
 theorem gM_zero_one_ne : gM 0 * gM 1 ≠ gM 1 * gM 0 :=
-  model_check.2.1
+  Certificates.certificate8143.2.1
 
 theorem gM_seven_ne : gM 7 ≠ 1 :=
-  model_check.2.2
+  Certificates.certificate8143.2.2
 
 abbrev PON : GroupPresentation := Sporadic.onanPresentation
 
@@ -66,7 +61,7 @@ instance :
   have h := CFSG.Sporadic.ON.isSimpleGroup_ON
   exact @MulEquiv.isSimpleGroup PON.Group _ Blueprint.NativeSporadic.ON _ h e.symm
 
-theorem generatorCount_PON : PON.generatorCount = 7 := CFSG.Sporadic.Bridge.ON.generatorCount_eq
+theorem generatorCount_PON : PON.generatorCount = 7 := TauCeti.Sporadic.onanPresentation_generatorCount
 
 @[expose] def pGen (P : GroupPresentation) (i : ℕ) : P.Group :=
   if h : i < P.generatorCount then PresentedGroup.of ⟨i, h⟩ else 1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrSpJClass
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -67,11 +68,6 @@ private theorem a8js_mul_single_mul_apply {F : Type} [Field F] {ι : Type*} [Fin
     rw [Matrix.single_apply_of_col_ne _ _ hk.symm, mul_zero]
   · simp
 
-private theorem a8js_diagonal_conj_apply {F : Type} [Field F] {ι : Type*} [Fintype ι]
-    [DecidableEq ι] (d d' : ι → F) (M : Matrix ι ι F) (x y : ι) :
-    (diagonal d * M * diagonal d') x y = d x * M x y * d' y := by
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-
 private theorem a8js_diagonal_conj_single' {F : Type} [Field F] {ι : Type*} [Fintype ι]
     [DecidableEq ι] (d d' : ι → F) (a b : ι) (c : F) :
     diagonal d * Matrix.single a b c * diagonal d' = Matrix.single a b (c * d a * d' b) := by
@@ -107,7 +103,7 @@ private theorem a8js_diagonal_conj_diff {F : Type} [Field F] {ι : Type*} [Finty
     diagonal d * (1 + c • (Matrix.single a b 1 - Matrix.single a' b' 1)) * diagonal d' =
       1 + (c * (d a * d' b)) • (Matrix.single a b 1 - Matrix.single a' b' 1) := by
   ext x y
-  rw [a8js_diagonal_conj_apply]
+  rw [diagonal_mul_mul_diagonal]
   simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply, Matrix.single_apply,
     Matrix.one_apply, smul_eq_mul]
   by_cases h1 : a = x ∧ b = y

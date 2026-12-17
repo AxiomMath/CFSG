@@ -12,19 +12,6 @@ open CFSG.Quasithin CFSG.Assembly.LowTwoRank Equiv Equiv.Perm
 
 namespace C10P34
 
-theorem fixed_alt5 : ∀ m : Fin 5 → ZMod 2, ∑ i, m i = 0 →
-    (∀ i, m ((swap 0 1 * swap 1 2 : Perm (Fin 5))⁻¹ i) = m i) →
-    (∀ i, m ((swap 2 3 * swap 3 4 : Perm (Fin 5))⁻¹ i) = m i) → m = 0 := by
-  decide +kernel
-
-theorem mem_alt_c1 : (swap 0 1 * swap 1 2 : Perm (Fin 5)) ∈ alternatingGroup (Fin 5) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  decide
-
-theorem mem_alt_c2 : (swap 2 3 * swap 3 4 : Perm (Fin 5)) ∈ alternatingGroup (Fin 5) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  decide
-
 theorem card_fix_cases {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hp5 : p ≠ 5)
     (hn : n ∣ 16) (hmod : 16 ≡ n [MOD p]) : n = 16 ∨ n = 2 := by
   have hn16 : n ≤ 16 := Nat.le_of_dvd (by norm_num) hn

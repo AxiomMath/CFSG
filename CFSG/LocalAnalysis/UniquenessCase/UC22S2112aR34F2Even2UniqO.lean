@@ -11,7 +11,6 @@ public import Certificates.Certificate119
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
@@ -23,15 +22,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22FunCountAmbient
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitOrthogonalGeometry
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitOrthogonalAction
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -49,6 +43,11 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Perm.ChainSpec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34F3Defs
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -78,7 +77,7 @@ private theorem uc22s2112r34_uniqo_sl2_sub_one {K : Type} [Field K] {A : SL(2, K
       exact (sub_eq_zero.mp h.symm).symm
     have hCH : (A : Matrix (Fin 2) (Fin 2) K) * (A : Matrix (Fin 2) (Fin 2) K) =
         (2 : K) • (A : Matrix (Fin 2) (Fin 2) K) - 1 := by
-      have h := CFSG.ClassicalInvolution.Asc77.T7T.sq_eq_trace_smul_sub_det
+      have h := fin_two_mul_self
         (A : Matrix (Fin 2) (Fin 2) K)
       rw [hdet1, ht, one_smul] at h
       exact h

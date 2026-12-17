@@ -20,6 +20,8 @@ public import CFSG.Quasithin.Background.F918F3
 public import CFSG.Quasithin.EmptyFaithful.R3c18WD4
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremEB51
 public import CFSG.Quasithin.Vol2.Ch7WProp773
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -68,7 +70,7 @@ theorem stmt7_0_1_of_rowsW
         NQCat.LieMult.g24NoCentralE16_holds NQCat.LieMult.sz8NoCentralE16_holds) NQCat.LieCartan.lieCartanFact_holds
     NQCat.LieThompson.lieThompsonFact_holds asB56_holds hC27 hC24a hC24b
     (a318Facts_of_two qSporOutTwo_holds R3c18.qLiePRank_holds) factA318Excl_holds
-    sp4PlaneFixFact_holds B5.asB51_holds asI16Cover_of asI16CoverA8_of hMS
+    sp4PlaneFixFact_holds B5.asB51_holds VolI.asI16Cover_holds asI16CoverA8_of hMS
   have h771 : Stmt7_7_1 := stmt7_7_1_of h37 h38 h39 hmod h711n h325 h3228 h612 h773
   have h734 : Stmt7_3_4 := stmt7_3_4_of_rows hE22 h331 h4414 hC58 h317 h325 h63 hin h711
     h711n h771

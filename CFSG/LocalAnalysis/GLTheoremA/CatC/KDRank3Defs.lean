@@ -95,7 +95,7 @@ theorem card_inf_inner_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [G
   obtain ⟨D, hDcard, -, hDC⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp
     (H := ⊥) (L := C) (n := 2) (by simp) hC2 bot_le
   have hDE : D ≤ E := hDC.trans hCE
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hE hDE
+  have hDel : IsElemAbelian p D := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE hDE
   have hDI : D ⊓ inner S = ⊥ := by
     rw [eq_bot_iff]
     intro x ⟨hxD, hxI⟩

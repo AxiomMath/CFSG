@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviAut
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotNeighbourStandardBasic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +25,7 @@ theorem centralizer_thetaRankOneGroup_inf_eq_two (hk : Nat.card k = 2 ^ 1)
   have hf : 1 ≤ 1 := le_rfl
   have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
   have hK2 : (2 : K) = 0 := two_eq_zero_of_card_sq hf hK
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hk
   obtain ⟨hLX, -⟩ := su6Levi_facts hf hk hK hσ
   obtain ⟨X, hXJ, hcyc, hX⟩ := exists_nonsplit_le_thetaRankOneGroup hf hk hK
   obtain ⟨hcen, -, hXD, -⟩ := centralizer_nonsplit_twistedE6 hf hk hK hσ hXJ hX hcyc
@@ -55,7 +57,7 @@ theorem centralizer_thetaRankOneGroup_inf_eq_two (hk : Nat.card k = 2 ^ 1)
     rw [map_mul, map_mul, hB]
     exact h
   have ha1 : a = 1 := by
-    rw [← hB, E6Pilot.eq_one_of_mem_center_SL2 hBc, map_one]
+    rw [← hB, ComponentClassification.RankTwoExceptional.ReeSec8.SL2_eq_one_of_mem_center hBc, map_one]
   rw [ha1, one_mul]
   exact hd
 
@@ -65,7 +67,7 @@ theorem centralizer_thetaRankOneGroup_subgroupOf_two (hk : Nat.card k = 2 ^ 1)
         (graphFixedRootGroup TwistTag.E6 K σ) : Set (graphFixedRootGroup TwistTag.E6 K σ)) =
       (su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ) := by
   have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
-  rw [centralizer_subgroupOf (thetaRankOneGroup_le_C0 le_rfl hk hK hσ),
+  rw [StandardSubgroupAPI.centralizer_subgroupOf (thetaRankOneGroup_le_C0 le_rfl hk hK hσ),
     ← inf_subgroupOf_right, centralizer_thetaRankOneGroup_inf_eq_two hk hK hσ]
 
 theorem factF56_leviX_two (hk : Nat.card k = 2 ^ 1) (hK : Nat.card K = (2 ^ 1) ^ 2)

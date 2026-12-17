@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.S1.Exo.Q3HNoQ8Alt
 public import CFSG.GH74.Generic.S1.Exo.Q3HNoQ8L2
 public import CFSG.GH74.GLS.LU.Local.L3InvAll
 public import CFSG.GH74.Generic.S1.Exo.Q3HReduce
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.GH74.Generic.S1.Exo
 
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Filter.ClassicalOdd CFSG.Assembly CFSG.Assembly.LowTwoRank Subgroup
 open scoped commutatorElement
-
-theorem isPGroup_two_of_sq {S : Type} [Group S] (E : Subgroup S) (hE2 : ∀ a ∈ E, a * a = 1) : IsPGroup 2 E := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  have := hE2 g g.2
-  rw [Subgroup.coe_pow, Subgroup.coe_one, pow_one, pow_two]; exact this
 
 theorem twoRank_eq_two {S : Type} [Group S] [Finite S]
     (hle : ∀ E : Subgroup S, (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) → (∀ a ∈ E, a * a = 1) → Nat.card E ≤ 4)
@@ -100,10 +95,10 @@ theorem q3_S_cases (hR : RankTwoStmt) {S : Type} [Group S] [Finite S] [IsSimpleG
   have h2 : twoRank S = 2 := twoRank_eq_two hle (CFSG.Walter.two_le_twoRank S hnonab heven)
   obtain ⟨E, hE2, hE4⟩ := exists_four_of_twoRank_eq_two h2
   have hzsq : ψ (QuaternionGroup.a 2) * ψ (QuaternionGroup.a 2) = 1 := by
-    rw [← map_mul, q8_z_sq, map_one]
+    rw [← map_mul, q8_a2_sq, map_one]
   have hz1 : ψ (QuaternionGroup.a 2) ≠ 1 := by
     intro h
-    exact q8_z_ne (hψ (h.trans (map_one ψ).symm))
+    exact q8_ne (hψ (h.trans (map_one ψ).symm))
   rcases hR S hnonab h2 with ⟨p, f, hp, hp2, hf, h⟩ | ⟨p, f, hp, hp2, hf, h⟩ | ⟨p, f, hp, hp2, hf, h⟩ | h | h7 | h
   · exact (no_q8_of_psl2_model hp hp2 h ψ hψ).elim
   ·

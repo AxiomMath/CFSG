@@ -9,18 +9,14 @@ public import CFSG.Quasithin.Recognition.GoldschmidtF112RY9
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
 public import Certificates.Certificate113
 public import Certificates.Certificate4161
-public import Certificates.Certificate2012
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsDS
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappersAmal
 public import CFSG.GH74.QTGen4.U42.AmalgamPlain
 public import CFSG.GH74.QTGen4.U42.ModelExtCore
 public import CFSG.GH74.QTGen4.U42.ModelExtLatticeC
-public import CFSG.GH74.QTGen4.U42.ModelP1
-public import CFSG.GH74.QTGen4.U42.StubA4b
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Quasithin.Background.A3StructureFacts
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP3
@@ -28,8 +24,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP4Mod
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5Psi
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 

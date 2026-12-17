@@ -18,18 +18,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Dickson.I271 CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
 
-theorem alpha_eq_one_of_beta_eq_one {K Q : Type*} [Group K] [Group Q] (π : K →* Q)
-    (hker : π.ker ≤ Subgroup.center K) (α : MulAut K) (β : MulAut Q)
-    (hαβ : ∀ k, π (α k) = β (π k)) (hperf : commutator K = ⊤) (hβ : β = 1) : α = 1 := by
-  have hfix : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ ≤ fixSubgroup α := by
-    rw [Subgroup.commutator_le]
-    intro k₁ _ k₂ _
-    exact comm_mem_fixSubgroup π hker α β hαβ (by rw [mem_fixSubgroup, hβ]; rfl)
-      (by rw [mem_fixSubgroup, hβ]; rfl)
-  rw [← _root_.commutator_def, hperf] at hfix
-  refine MulEquiv.ext fun k => ?_
-  exact mem_fixSubgroup.1 (hfix (Subgroup.mem_top k))
-
 theorem mem_centralizer_of_actHom_eq_one {X : Type} [Group X] {J : Subgroup X}
     (hperf : ⁅J, J⁆ = J) {s : X} (hs : s ∈ Subgroup.normalizer (J : Set X))
     (h : actHom J ⟨s, hs⟩ = 1) : s ∈ Subgroup.centralizer (J : Set X) := by

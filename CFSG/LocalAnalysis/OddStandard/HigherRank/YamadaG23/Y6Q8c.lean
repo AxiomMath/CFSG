@@ -184,6 +184,6 @@ theorem y6q8_comm_sq1 (h : Y6ARel a₁ b₁ a₂ b₂ z) (hz : z ≠ 1)
       · intro y _ hy
         exact Commute.inv_right hy
     exact hcomm.eq
-  exact y6q8_cen h hz hA x hx hxcomm
+  exact y6q8_cen_aux h hz hA x hx hxcomm
 
 end CFSG.OddStandard.HigherRank.YamadaG23

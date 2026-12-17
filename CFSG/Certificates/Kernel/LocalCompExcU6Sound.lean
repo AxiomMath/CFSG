@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcU
 public import CFSG.Certificates.Kernel.LocalCompExcTextSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Child3Reps
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -20,14 +21,14 @@ variable {forbid : List Nat}
 theorem arrOf_img {g : Equiv.Perm (Fin 693)} {P : Nat}
     (hg : imageList g = (unpack 693 10 P).toList) : arrOf g = unpack 693 10 P := by
   unfold arrOf unpack
-  exact congrArg (Array.ofFn (n := 693)) (funext fun i => val_of_img hg i)
+  exact congrArg (Array.ofFn (n := 693)) (funext fun i => Child3.pg_of_img hg i)
 
 theorem fixCount_img {g : Equiv.Perm (Fin 693)} {P : Nat}
     (hg : imageList g = (unpack 693 10 P).toList) : fixCount g = fixCntK 10 (mask 10) P 693 := by
   unfold fixCount
   rw [arrOf_img hg, fixCntK_eq, CFSG.Certificates.Native.fixedList, List.countP_eq_length_filter]
   refine congrArg List.length (List.filter_congr fun p hp => ?_)
-  rw [CFSG.KC.Child3.unpack_get' (List.mem_range.1 hp)]
+  rw [SporSch.unpack_getT (List.mem_range.1 hp)]
   cases e : Nat.beq (pg 10 (mask 10) P p) p
   · have hne : pg 10 (mask 10) P p ≠ p := fun h' => by
       rw [h', Nat.beq_refl] at e
@@ -73,14 +74,14 @@ theorem badK_sound_u6 (hsz : szOK 693 10 = true)
       obtain ⟨h', hh, eh⟩ := hc.mem hH
       refine ⟨g, hg, h', hh, ?_⟩
       rw [Bool.not_eq_true']
-      exact schreierPermEq_of_neCK (mulK_rep hsz eg eh) (mulK_rep hsz eh eg) hf'
+      exact schreierPermEq_of_neCK (SporSch.MOC.mulK_rep' hsz eg eh) (SporSch.MOC.mulK_rep' hsz eh eg) hf'
   · left
     left
     obtain ⟨G, hG, hf⟩ := anyL_spec e1
     obtain ⟨g, hg, eg⟩ := hc.mem hG
     refine ⟨g, hg, ?_⟩
     rw [Bool.not_eq_true']
-    exact schreierPermEq_of_neCK (mulK_rep hsz eg eg) hid hf
+    exact schreierPermEq_of_neCK (SporSch.MOC.mulK_rep' hsz eg eg) hid hf
 
 theorem derivSqK_sound_u6 {A AI : Nat → Nat} {kA : Nat}
     (hsz : szOK 693 10 = true)
@@ -114,18 +115,18 @@ theorem derivSqK_sound_u6 {A AI : Nat → Nat} {kA : Nat}
       have hp := maskProd_img hsz hid (mp := maskProd) (fun _ => rfl) (fun _ _ _ => rfl) hc mm
       have h3' : lettersK alphabet.length wd = true := by rw [hlen]; exact h3
       have hc' := evalCodes_img hsz hA hAp hid h3'
-      have hc2 := mulK_rep hsz hc' hc'
-      have hci := invK_rep hc2 h4
+      have hc2 := SporSch.MOC.mulK_rep' hsz hc' hc'
+      have hci := SporSch.MOC.invK_rep' hc2 h4
       have hcl : CUR.length = cur.length := (List.Forall₂.length_eq hc).symm
       have hi : i < cur.length := by
         have := Nat.blt_eq.mp h6
         rwa [lenK_eq, hcl] at this
-      have hnew := mulK_rep hsz (mulK_rep hsz hc2 (hc.getD i hi)) hci
+      have hnew := SporSch.MOC.mulK_rep' hsz (SporSch.MOC.mulK_rep' hsz hc2 (hc.getD i hi)) hci
       simp only [tab_eq, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq]
       refine ⟨⟨⟨schreierPermEq_of_neCK hp hid h1, ?_⟩, hi⟩, ih (hc.snoc hnew) h7⟩
-      have e2 := mulK_rep hsz hp hc'
+      have e2 := SporSch.MOC.mulK_rep' hsz hp hc'
       rw [← Nat.eq_of_beq_eq_true h5] at e2
-      exact schreierPermEq_of_img (mulK_rep hsz hc' hp) e2
+      exact schreierPermEq_of_img (SporSch.MOC.mulK_rep' hsz hc' hp) e2
     · left
       exact badK_sound_u6 hsz hid hc hb
 

@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.SteinbergSFCentralInvolutionFusion
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -55,17 +58,6 @@ theorem sixFF_ff7_aux_sq_mem {G : Type} [Group G] {T N : Subgroup G}
   rw [pow_two, ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff,
     Subgroup.mem_subgroupOf] at h1
   exact h1
-
-theorem sixFF_ff7_aux_normal_of_conj {G : Type} [Group G] {X Y : Subgroup G}
-    (h : ∀ g ∈ Y, ∀ x ∈ X, g * x * g⁻¹ ∈ X) : (X.subgroupOf Y).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using h (g : G) g.2 (n : G) hn⟩
-
-theorem sixFF_ff7_aux_conj_of_normalIn {G : Type} [Group G] {X Tp : Subgroup G} (hX : X ≤ Tp)
-    (hN : (X.subgroupOf Tp).Normal) : ∀ g ∈ Tp, ∀ x ∈ X, g * x * g⁻¹ ∈ X :=
-  fun g hg x hx =>
-    Subgroup.mem_subgroupOf.mp (hN.conj_mem ⟨x, hX hx⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨g, hg⟩)
 
 theorem sixFF_ff7_aux_conj_central {G : Type} [Group G] {T V : Subgroup G}
     (hV : (center ↥T).map T.subtype = V) {g x : G} (hg : g ∈ T) (hx : x ∈ V) :
@@ -125,21 +117,15 @@ omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Mc_le_Mhat (k : Axis) : Mc φ t i ≤ Mhat φ t i k := le_sup_left
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
-theorem sixFF_ff7_aux_Mhat_le_S (k : Axis) : Mhat φ t i k ≤ S φ t i := by
-  cases k
-  · exact le_sup_left
-  · exact le_sup_right
-
-omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Mc_le_S : Mc φ t i ≤ S φ t i :=
-  (sixFF_ff7_aux_Mc_le_Mhat Axis.one).trans (sixFF_ff7_aux_Mhat_le_S Axis.one)
+  (sixFF_ff7_aux_Mc_le_Mhat Axis.one).trans (sixK_Mhat_le_S Axis.one)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Kc_le_S (hH : SixHConclusion φ t i) : Kc φ t i.swap ≤ S φ t i := by
   rw [← hH.sq_Mhat_j, Subgroup.closure_le]
   rintro _ ⟨y, hy, rfl⟩
-  exact (S φ t i).mul_mem (sixFF_ff7_aux_Mhat_le_S i.swap hy)
-    (sixFF_ff7_aux_Mhat_le_S i.swap hy)
+  exact (S φ t i).mul_mem (sixK_Mhat_le_S i.swap hy)
+    (sixK_Mhat_le_S i.swap hy)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Kc_le_Dstar : Kc φ t i.swap ≤ Dstar φ t i := le_sup_right
@@ -149,31 +135,26 @@ theorem sixFF_ff7_aux_Mhat_le_Dstar : Mhat φ t i i ≤ Dstar φ t i := le_sup_l
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Dstar_le_S (hH : SixHConclusion φ t i) : Dstar φ t i ≤ S φ t i :=
-  sup_le (sixFF_ff7_aux_Mhat_le_S i) (sixFF_ff7_aux_Kc_le_S hH)
-
-omit [Finite G] [IsSimpleGroup G] [Finite K] in
-theorem sixFF_ff7_aux_S_le_Tplus (hH : SixHConclusion φ t i) : S φ t i ≤ Tplus φ t i := by
-  rw [← hH.sup_t]
-  exact le_sup_left
+  sup_le (sixK_Mhat_le_S i) (sixFF_ff7_aux_Kc_le_S hH)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Mhat_le_Tplus (hH : SixHConclusion φ t i) (k : Axis) :
     Mhat φ t i k ≤ Tplus φ t i :=
-  (sixFF_ff7_aux_Mhat_le_S k).trans (sixFF_ff7_aux_S_le_Tplus hH)
+  (sixK_Mhat_le_S k).trans (sixEmb_e3_aux_S_le_Tplus hH)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Dstar_le_Tplus (hH : SixHConclusion φ t i) :
     Dstar φ t i ≤ Tplus φ t i :=
-  (sixFF_ff7_aux_Dstar_le_S hH).trans (sixFF_ff7_aux_S_le_Tplus hH)
+  (sixFF_ff7_aux_Dstar_le_S hH).trans (sixEmb_e3_aux_S_le_Tplus hH)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Mc_le_Tplus (hH : SixHConclusion φ t i) : Mc φ t i ≤ Tplus φ t i :=
-  sixFF_ff7_aux_Mc_le_S.trans (sixFF_ff7_aux_S_le_Tplus hH)
+  sixFF_ff7_aux_Mc_le_S.trans (sixEmb_e3_aux_S_le_Tplus hH)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Kc_le_Tplus (hH : SixHConclusion φ t i) :
     Kc φ t i.swap ≤ Tplus φ t i :=
-  (sixFF_ff7_aux_Kc_le_S hH).trans (sixFF_ff7_aux_S_le_Tplus hH)
+  (sixFF_ff7_aux_Kc_le_S hH).trans (sixEmb_e3_aux_S_le_Tplus hH)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_Fj_le_Mc (hH : SixHConclusion φ t i) :
@@ -202,12 +183,8 @@ theorem sixFF_ff7_aux_S_le_DM : S φ t i ≤ Dstar φ t i ⊔ Mhat φ t i i.swap
 omit [IsSimpleGroup G] in
 theorem sixFF_ff7_aux_U_le_Fj (hS : SCSetting L K n φ t i) :
     U φ i ≤ F φ t ⊓ D φ t i.swap :=
-  (GomiFusion.pull_mono φ (FullCenter.rootU_le_center i)).trans
+  (GomiFusion.pull_mono φ (OneAxisRadical.rootU_le_center i)).trans
     (FullCenterTorus.ZP_le_Fi hS.fc i.swap)
-
-omit [Finite G] [IsSimpleGroup G] [Finite K] in
-theorem sixFF_ff7_aux_U_le_Mhat (hH : SixHConclusion φ t i) : U φ i ≤ Mhat φ t i i :=
-  sixFF_ff7_aux_le_of_center hH.center_Mhat_i
 
 omit [IsSimpleGroup G] in
 theorem sixFF_ff7_aux_U_le_Mc (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ t i) :
@@ -282,7 +259,7 @@ theorem sixFF_ff7_aux_q0 (hS : SCSetting L K n φ t i) :
     ∃ _ : ((⊥ : Subgroup G).subgroupOf (U φ i)).Normal,
       IsElementaryAbelian 2 (↥(U φ i) ⧸ (⊥ : Subgroup G).subgroupOf (U φ i)) :=
   sixFF_ff7_aux_quot_of_sq
-    (sixFF_ff7_aux_normal_of_conj (fun g _ x hx => by rw [Subgroup.mem_bot.mp hx]; simp))
+    (normal_of_conj (fun g _ x hx => by rw [Subgroup.mem_bot.mp hx]; simp))
     (fun y hy => Subgroup.mem_bot.mpr (sixFF_ff7_aux_U_exp hS hy))
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
@@ -291,7 +268,7 @@ theorem sixFF_ff7_aux_q1 (hH : SixHConclusion φ t i) :
       IsElementaryAbelian 2
         (↥(F φ t ⊓ D φ t i.swap) ⧸ (U φ i).subgroupOf (F φ t ⊓ D φ t i.swap)) :=
   sixFF_ff7_aux_quot_of_sq
-    (sixFF_ff7_aux_normal_of_conj (fun _g hg _x hx =>
+    (normal_of_conj (fun _g hg _x hx =>
       sixFF_ff7_aux_conj_U hH (sixFF_ff7_aux_Fj_le_Tplus hH hg) hx))
     (fun _y hy =>
       sixFF_ff7_aux_sq_Mhat_i hH (sixFF_ff7_aux_Mc_le_Mhat i (sixFF_ff7_aux_Fj_le_Mc hH hy)))
@@ -302,7 +279,7 @@ theorem sixFF_ff7_aux_q2 (hH : SixHConclusion φ t i) :
       IsElementaryAbelian 2
         (↥(Mc φ t i) ⧸ (F φ t ⊓ D φ t i.swap).subgroupOf (Mc φ t i)) :=
   sixFF_ff7_aux_quot_of_sq
-    (sixFF_ff7_aux_normal_of_conj (fun g hg x hx =>
+    (normal_of_conj (fun g hg x hx =>
       sixFF_ff7_aux_conj_Fj hH (sixFF_ff7_aux_Mc_le_Tplus hH hg) hx))
     (fun y hy => by
       rw [← hH.inf_M_K]
@@ -314,7 +291,7 @@ theorem sixFF_ff7_aux_q3 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ t
     ∃ _ : ((Mc φ t i).subgroupOf (Mhat φ t i i)).Normal,
       IsElementaryAbelian 2 (↥(Mhat φ t i i) ⧸ (Mc φ t i).subgroupOf (Mhat φ t i i)) :=
   sixFF_ff7_aux_quot_of_sq
-    (sixFF_ff7_aux_normal_of_conj (fun _g hg _x hx =>
+    (normal_of_conj (fun _g hg _x hx =>
       sixFF_ff7_aux_conj_Mc hH (sixFF_ff7_aux_Mhat_le_Tplus hH i hg) hx))
     (fun _y hy => sixFF_ff7_aux_U_le_Mc hS hH (sixFF_ff7_aux_sq_Mhat_i hH hy))
 
@@ -324,10 +301,10 @@ theorem sixFF_ff7_aux_q4 (hH : SixHConclusion φ t i) :
       IsElementaryAbelian 2
         (↥(Dstar φ t i) ⧸ (Mhat φ t i i).subgroupOf (Dstar φ t i)) :=
   sixFF_ff7_aux_quot_of_sq
-    (sixFF_ff7_aux_normal_of_conj (fun g hg x hx =>
+    (normal_of_conj (fun g hg x hx =>
       sixFF_ff7_aux_conj_Mhat hH i (sixFF_ff7_aux_Dstar_le_Tplus hH hg) hx))
     (fun y hy => by
-      obtain ⟨n, hn, a, ha, rfl⟩ := sixH_g8_mem_sup_mul
+      obtain ⟨n, hn, a, ha, rfl⟩ := mem_sup_of_normalizes
         (N := Mhat φ t i i) (A := Kc φ t i.swap)
         (fun a ha n hn => sixFF_ff7_aux_conj_Mhat hH i (sixFF_ff7_aux_Kc_le_Tplus hH ha) hn) hy
       have e : (n * a) * (n * a) = n * (a * n * a⁻¹) * (a * a) := by group
@@ -335,17 +312,17 @@ theorem sixFF_ff7_aux_q4 (hH : SixHConclusion φ t i) :
       exact (Mhat φ t i i).mul_mem
         ((Mhat φ t i i).mul_mem hn
           (sixFF_ff7_aux_conj_Mhat hH i (sixFF_ff7_aux_Kc_le_Tplus hH ha) hn))
-        (sixFF_ff7_aux_U_le_Mhat hH (sixFF_ff7_aux_sqK hH ha)))
+        (sixK_k2_aux_U_le_Mhat hH (sixFF_ff7_aux_sqK hH ha)))
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_q5 (hH : SixHConclusion φ t i) :
     ∃ _ : ((Dstar φ t i).subgroupOf (S φ t i)).Normal,
       IsElementaryAbelian 2 (↥(S φ t i) ⧸ (Dstar φ t i).subgroupOf (S φ t i)) :=
   sixFF_ff7_aux_quot_of_sq
-    (sixFF_ff7_aux_normal_of_conj (fun g hg x hx =>
-      sixFF_ff7_aux_conj_Dstar hH (sixFF_ff7_aux_S_le_Tplus hH hg) hx))
+    (normal_of_conj (fun g hg x hx =>
+      sixFF_ff7_aux_conj_Dstar hH (sixEmb_e3_aux_S_le_Tplus hH hg) hx))
     (fun y hy => by
-      obtain ⟨n, hn, a, ha, rfl⟩ := sixH_g8_mem_sup_mul
+      obtain ⟨n, hn, a, ha, rfl⟩ := mem_sup_of_normalizes
         (N := Dstar φ t i) (A := Mhat φ t i i.swap)
         (fun a ha n hn => sixFF_ff7_aux_conj_Dstar hH (sixFF_ff7_aux_Mhat_le_Tplus hH i.swap ha) hn)
         (sixFF_ff7_aux_S_le_DM hy)
@@ -360,11 +337,11 @@ omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_normS_of {X : Subgroup G}
     (hX : ∀ g ∈ Tplus φ t i, ∀ x ∈ X, g * x * g⁻¹ ∈ X) (hH : SixHConclusion φ t i) :
     (X.subgroupOf (S φ t i)).Normal :=
-  sixFF_ff7_aux_normal_of_conj (fun g hg x hx => hX g (sixFF_ff7_aux_S_le_Tplus hH hg) x hx)
+  normal_of_conj (fun g hg x hx => hX g (sixEmb_e3_aux_S_le_Tplus hH hg) x hx)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_normS_bot : ((⊥ : Subgroup G).subgroupOf (S φ t i)).Normal :=
-  sixFF_ff7_aux_normal_of_conj (fun g _ x hx => by rw [Subgroup.mem_bot.mp hx]; simp)
+  normal_of_conj (fun g _ x hx => by rw [Subgroup.mem_bot.mp hx]; simp)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff7_aux_normS (hH : SixHConclusion φ t i) :
@@ -382,7 +359,7 @@ theorem sixFF_ff7_aux_normS (hH : SixHConclusion φ t i) :
       (fun g hg x hx => sixFF_ff7_aux_conj_Mhat hH i hg hx) hH
   · exact sixFF_ff7_aux_normS_of (X := Dstar φ t i)
       (fun g hg x hx => sixFF_ff7_aux_conj_Dstar hH hg hx) hH
-  · exact sixFF_ff7_aux_normal_of_conj (fun g hg x hx =>
+  · exact normal_of_conj (fun g hg x hx =>
       (S φ t i).mul_mem ((S φ t i).mul_mem hg hx) ((S φ t i).inv_mem hg))
 
 omit [IsSimpleGroup G] in

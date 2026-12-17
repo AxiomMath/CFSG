@@ -1,45 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Dichotomy
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 
 open CFSG.Open CFSG.GorensteinWalter
-
-theorem eq_top_or_le_center_of_isQuasisimple {Q : Type*} [Group Q] (hQ : Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (Subgroup.center Q)))
-    with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hab : ∀ x y : Q, x * y * x⁻¹ * y⁻¹ ∈ N := by
-      intro x y
-      have hx : x ∈ N ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top x
-      have hy : y ∈ N ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top y
-      obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
-      obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hy
-      rw [← QuotientGroup.eq_one_iff (N := N)]
-      have e1 : ((n₁ : Q) : Q ⧸ N) = 1 := (QuotientGroup.eq_one_iff _).mpr hn₁
-      have e2 : ((n₂ : Q) : Q ⧸ N) = 1 := (QuotientGroup.eq_one_iff _).mpr hn₂
-      have e3 : ((z₁ : Q) : Q ⧸ N) * z₂ = z₂ * z₁ := by
-        rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-          (Subgroup.mem_center_iff.mp hz₂ z₁)]
-      simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv, e1, e2, one_mul]
-      rw [e3]
-      group
-    rw [eq_top_iff, ← hp, _root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [commutatorElement_def]
-    exact hab x y
 
 theorem odd_card_center_of_quasisimple_dihedral {L : Type} [Group L] [Finite L]
     (hq : Open.IsQuasisimple L) (hL : HasDihedralSylowTwo L) :
@@ -73,7 +42,7 @@ theorem odd_card_center_of_quasisimple_dihedral {L : Type} [Group L] [Finite L]
       exact center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp))
     | quotientHasLinearNormalSubgroup _ K hKpp M hMn hMidx hModel =>
       have hMt : M = ⊤ := by
-        rcases eq_top_or_le_center_of_isQuasisimple hq
+        rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq
             (hMn.comap (QuotientGroup.mk' (pPrimeCore 2 L))) with h | h
         · rw [eq_top_iff]
           intro x _
@@ -150,16 +119,6 @@ theorem odd_orderOf_of_mem_center {L : Type*} [Group L] [Finite L]
   have h := orderOf_dvd_natCard (⟨c, hc⟩ : Subgroup.center L)
   rw [Subgroup.orderOf_mk] at h
   exact Odd.of_dvd_nat hZ h
-
-theorem eq_one_of_sq_eq_one_of_mem_center {L : Type*} [Group L] [Finite L]
-    (hZ : Odd (Nat.card (Subgroup.center L))) {c : L} (hc : c ∈ Subgroup.center L)
-    (hc2 : c ^ 2 = 1) : c = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one hc2
-  have h2 := odd_orderOf_of_mem_center hZ hc
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h2
-    exact absurd h2 (by decide)
 
 theorem exists_fixed_of_fixed_mod_center {L : Type*} [Group L] [Finite L]
     (hZ : Odd (Nat.card (Subgroup.center L))) (β : MulAut L) (hβ : ∀ x, β (β x) = x) (x : L)

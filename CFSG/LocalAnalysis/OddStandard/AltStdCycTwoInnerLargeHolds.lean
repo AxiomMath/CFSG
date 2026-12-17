@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoStageM
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoStageT
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoMain
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

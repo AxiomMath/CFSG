@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelOdd
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -118,14 +119,6 @@ theorem index_C0_Cg (M : ModelData F) [Finite F] (h2 : (2 : F) ≠ 0) :
   have hpos : (Nsub M).index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have : (C0 M).relIndex (Cg M) * (Nsub M).index = 2 * (Nsub M).index := h1
   exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hpos) this
-
-theorem det_comm_gl2 (a a' : GL (Fin 2) F) :
-    ((⁅a, a'⁆ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-  have h1 := ModelData.det_conj_gl2 a a'
-  have h2 : ((a' : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det *
-      ((a'⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-    rw [← Matrix.det_mul, a'.mul_inv, Matrix.det_one]
-  rw [commutatorElement_def, Units.val_mul, Matrix.det_mul, h1, h2]
 
 theorem comm_mem_E (M : ModelData F) (h2 : (2 : F) ≠ 0) {x y : PG M} (hx : x ∈ C0 M) (hy : y ∈ C0 M) :
     ⁅x, y⁆ ∈ K1 M ⊔ K2 M := by
@@ -639,3 +632,29 @@ theorem layerBar_family [Finite F] (M : ModelData F) (h2 : (2 : F) ≠ 0) {n : �
 end LayerBar
 
 end CFSG.GH74.GLS.Stage2.Final.ModelBlock
+
+end
+
+namespace CFSG.GH74.Ivk411
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Final
+open CFSG.GH74.GLS.Stage2.Final.ModelBlock
+open CFSG.GH74.L5U5
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem yP_mem_C0 (M : ModelData F) : yP M ∈ C0 M :=
+  ⟨M.yK, mem_Dsub.2 rfl, rfl⟩
+
+end CFSG.GH74.Ivk411
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81.ModelCfg
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+variable {Gs : Type} [Group Gs]
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81.ModelCfg

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KAdj.ConjBack
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22m
 import CFSG.RankThree.PartTwo.Sec18.Components
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
 
 public section
 
@@ -21,25 +22,6 @@ private lemma mem_normalizer_hinf_E11 {K : Type} [Field K] [Finite K] [CharP K 2
   have hb : e ∈ borel 3 K := unipotent_le_borel he
   rw [← plusFlagStab_inf_eq_borel K] at hb
   exact uc22p22m_le_normalizer_Hinf (plusFlagStab K 3 ({1} : Finset ℕ)) hb.1
-
-private lemma map_mem_inf_E11 {K : Type} [Field K] [Finite K] [CharP K 2]
-    {t : ↥(StatedOmega (StatedQuadPlus 3 K))}
-    (ht : t ∈ Hinf (omegaPlusQAlpha K) ⊓ omegaPlusQZero K) :
-    omegaPlusEmb K t ∈ Hinf (plusFlagStab K 3 ({2, 3} : Finset ℕ)) ⊓
-      plusFlagStab K 3 ({1} : Finset ℕ) := by
-  have : Finite (PlusLin K) :=
-    Finite.of_injective
-      (fun g : PlusLin K => (g : (Fin 3 ⊕ Fin 3 → K) → (Fin 3 ⊕ Fin 3 → K)))
-      DFunLike.coe_injective
-  refine ⟨?_, ?_⟩
-  · have h1 : omegaPlusEmb K t ∈ (Hinf (omegaPlusQAlpha K)).map (omegaPlusEmb K) :=
-      Subgroup.mem_map.mpr ⟨t, ht.1, rfl⟩
-    rw [Hinf_map (omegaPlusEmb K) (omegaPlusQAlpha K)] at h1
-    exact CFSG.RankThree.PartTwo.Sec18.inSubgroup_perfectResidual_mono
-      (map_omegaPlusQAlpha_le K) h1
-  · have h2 : omegaPlusEmb K t ∈ (omegaPlusQZero K).map (omegaPlusEmb K) :=
-      Subgroup.mem_map.mpr ⟨t, ht.2, rfl⟩
-    rwa [map_omegaPlusQZero K] at h2
 
 private lemma map_hinf_omegaPlusQZero_E11 (K : Type) [Field K] [Finite K] [CharP K 2] :
     (Hinf (omegaPlusQZero K)).map (omegaPlusEmb K) =
@@ -67,7 +49,7 @@ theorem kAdj_model_omegaPlusSix {K : Type} [Field K] [Finite K] [CharP K 2] {n :
     {t : ↥(StatedOmega (StatedQuadPlus 3 K))}
     (ht : t ∈ Hinf (omegaPlusQAlpha K) ⊓ omegaPlusQZero K) (hord : orderOf t = r) :
     KAdjConcl (Hinf (omegaPlusQZero K)) t r n := by
-  have hft := map_mem_inf_E11 ht
+  have hft := KTab23cNine.map_mem_inf_borel ht
   have hord' : orderOf (omegaPlusEmb K t) = r :=
     (orderOf_injective (omegaPlusEmb K) (omegaPlusEmb_injective K) t).trans hord
   have hbig : KAdjConcl (Hinf (plusFlagStab K 3 ({1} : Finset ℕ)))

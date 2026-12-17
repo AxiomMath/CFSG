@@ -4,6 +4,8 @@ public import CFSG.GH74.Uniqueness.Section14P
 public import CFSG.GH74.Uniqueness.Bender.SuzukiAut
 public import CFSG.GH74.Uniqueness.Section14Card
 public import CFSG.GH74.Uniqueness.Section14Lem42
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -13,20 +15,13 @@ open Subgroup
 
 section Fact2
 
-theorem fact2_mul_odd {a b : ℕ} (ha : a ≠ 0) (hb : Odd b) :
-    (a * b).factorization 2 = a.factorization 2 := by
-  have hb0 : b ≠ 0 := by rintro rfl; simp at hb
-  rw [Nat.factorization_mul ha hb0, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hb)
-      (even_iff_two_dvd.mpr h2)), add_zero]
-
 theorem fact2_two_pow (k : ℕ) : (2 ^ k).factorization 2 = k := by
   rw [Nat.Prime.factorization_pow Nat.prime_two]
   simp
 
 theorem fact2_two_pow_mul (k : ℕ) {a : ℕ} (ha : a ≠ 0) :
     (2 ^ k * a).factorization 2 = k + a.factorization 2 := by
-  rw [Nat.factorization_mul (by positivity) ha, Finsupp.add_apply, fact2_two_pow]
+  rw [Nat.factorization_mul (by positivity) ha, add_apply, fact2_two_pow]
 
 end Fact2
 
@@ -99,7 +94,7 @@ theorem card_T (S : ZDSetup X Z M) (h : LData c n 2)
     (hQ : (M ⊓ c.L).subgroupOf c.L = normalizer ((Q : Subgroup c.L) : Set c.L))
     (hU : ABGLocalTools.IsSylowOf 2 U (centralizer (c.L : Set X))) :
     Nat.card ↥(pGrp c Q ⊔ U) = 2 ^ (2 * n) * Nat.card U := by
-  rw [Bender.card_sup_eq_mul_of_le_normalizer (U_le_normalizer_P hU) (P_inf_U h hU),
+  rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot (U_le_normalizer_P hU) (P_inf_U h hU),
     card_P S h hQ]
 
 theorem isPGroup_T (S : ZDSetup X Z M) (h : LData c n 2)
@@ -145,7 +140,7 @@ theorem T_sylow (S : ZDSetup X Z M) (h : LData c n 2)
     rw [hd, hL, show Nat.card (centralizer (c.L : Set X)) * (2 ^ (2 * n) * ((2 ^ (2 * n) + 1) *
         (2 ^ n - 1))) * d = 2 ^ (2 * n) * (Nat.card (centralizer (c.L : Set X)) *
         ((2 ^ (2 * n) + 1) * (2 ^ n - 1) * d)) by ring]
-    rw [fact2_two_pow_mul _ (Nat.mul_ne_zero hJ0 hodd.pos.ne'), fact2_mul_odd hJ0 hodd]
+    rw [fact2_two_pow_mul _ (Nat.mul_ne_zero hJ0 hodd.pos.ne'), factorization_two_mul_odd hJ0 hodd]
   rw [card_T S h hQ hU, hfac, pow_add, card_U_eq hU]
 
 theorem U_sylow_D (h : LData c n 2)
@@ -162,7 +157,7 @@ theorem U_sylow_D (h : LData c n 2)
   have hJ0 : Nat.card (centralizer (c.L : Set X)) ≠ 0 := Nat.card_pos.ne'
   rw [hd, card_U_eq hU, show (2 ^ n - 1) * Nat.card (centralizer (c.L : Set X)) * d =
     Nat.card (centralizer (c.L : Set X)) * ((2 ^ n - 1) * d) by ring,
-    fact2_mul_odd hJ0 (hq1.mul hdodd)]
+    factorization_two_mul_odd hJ0 (hq1.mul hdodd)]
 
 theorem two_part
     (S : ZDSetup X Z M) (h12 : Sec12Results Z M) (h : LData c n 2)
@@ -200,7 +195,7 @@ theorem cent_Mo_NL (S : ZDSetup X Z M) (h : LData c n 2)
     have hj := mul_inv_mem_centralizer_of_conjAut_eq c.L ⟨g, hgN⟩ r hσr
     have : g = (g * (r : X)⁻¹) * r := by group
     rw [this]
-    exact mul_mem (mem_sup_right hj) (mem_sup_left (mem_map_of_mem _ hr))
+    exact mul_mem (Subgroup.mem_sup_right hj) (Subgroup.mem_sup_left (mem_map_of_mem _ hr))
   · refine sup_le (fun x hx => mem_inf.mpr ⟨?_, P_le_L.trans le_normalizer hx⟩)
       (fun x hx => mem_inf.mpr ⟨?_, centralizer_le_normalizer _ hx⟩)
     · rw [mem_centralizer_iff]

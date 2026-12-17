@@ -60,7 +60,7 @@ theorem conj_prod_eq (r : ResM24T c) (hU : r.U₀ = M24G.sextFin 0)
     rw [he_inv, he]
   have hcomm : ∀ a B A w : W11, a * B * A * w⁻¹ = a * w⁻¹ * A * B := by
     intro a B A w
-    simp only [M24G.W11_inv]
+    simp only [W11_inv_eq_self]
     ac_rfl
   have htodd_eq : (rho11 M24G.sextStab M24G.sextStab_le (c.phiS r hU h))⁻¹ w * B * A * w⁻¹ =
       (rho11 M24G.sextStab M24G.sextStab_le (c.phiS r hU h))⁻¹ w * w⁻¹ * A * B :=

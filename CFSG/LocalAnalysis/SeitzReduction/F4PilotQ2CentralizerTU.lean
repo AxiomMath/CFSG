@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2Position
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,19 +13,6 @@ open CFSG.Quasithin (perfectCore perfectCore_le le_perfectCore_of_perfect perfec
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem mul_pow_mul_inv_pow_mem {Q M : Subgroup G} (hMN : M ≤ normalizer (Q : Set G)) {q m : G}
-    (hq : q ∈ Q) (hm : m ∈ M) (k : ℕ) : (q * m) ^ k * (m ^ k)⁻¹ ∈ Q := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h1 : m ^ k * q * (m ^ k)⁻¹ ∈ Q := (mem_normalizer_iff.1 (hMN (pow_mem hm k)) q).1 hq
-    have e : (q * m) ^ (k + 1) * (m ^ (k + 1))⁻¹ =
-        ((q * m) ^ k * (m ^ k)⁻¹) * (m ^ k * q * (m ^ k)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact mul_mem ih h1
 
 theorem odd_orderOf_of_mul_mem {Q M : Subgroup G} (hMN : M ≤ normalizer (Q : Set G))
     (hQM : Q ⊓ M = ⊥) {q m : G} (hq : q ∈ Q) (hm : m ∈ M) (hodd : Odd (orderOf (q * m))) :
@@ -51,8 +39,8 @@ theorem commutator_sup_eq_self_of_closure_odd [Finite G] {Q M : Subgroup G} (hQ 
     have hcN' : c ∈ ((Q ⊔ M : Subgroup G) : Set G) := hcN
     rw [coe_mul_of_right_le_normalizer_left _ _ hMN] at hcN'
     obtain ⟨q, hq, m, hm, hqm⟩ := Set.mem_mul.1 hcN'
-    have hqN : q ∈ N := mem_sup_left hq
-    have hmN : m ∈ N := mem_sup_right hm
+    have hqN : q ∈ N := Subgroup.mem_sup_left hq
+    have hmN : m ∈ N := Subgroup.mem_sup_right hm
     set f : N →* Group.Abelianization N := Group.Abelianization.of with hf
     have hfm : f ⟨m, hmN⟩ = 1 := by
       have hm' := hMc hm
@@ -141,8 +129,8 @@ theorem perfectCore_centralizer_zTU_two [Finite K] [CharP K 2] (hK : Nat.card K 
       exact mem_centralizer_singleton_iff.2 hcz
     rw [coe_mul_of_right_le_normalizer_left _ _ hMN] at hcC
     obtain ⟨q, hq, m, hm, rfl⟩ := Set.mem_mul.1 hcC
-    exact mul_mem (mem_sup_left hq)
-      (mem_sup_right (subset_closure ⟨hm, odd_orderOf_of_mul_mem hMN hinf hq hm hco⟩))
+    exact mul_mem (Subgroup.mem_sup_left hq)
+      (Subgroup.mem_sup_right (subset_closure ⟨hm, odd_orderOf_of_mul_mem hMN hinf hq hm hco⟩))
   have hQO : radicalTU K ≤ closure {c : adjointGroup .F4 K |
       c * (zT K * zU K) = (zT K * zU K) * c ∧ Odd (orderOf c)} := by
     intro u hu

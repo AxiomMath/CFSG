@@ -105,7 +105,7 @@ theorem fieldOn_of_outer {G : Type} [Group G] [Finite G] {X L : Subgroup G} {b :
   have hφ3 : φ ^ 3 = 1 := by rw [hφdef, ← map_pow, hγ3, map_one]
   have hord : orderOf (fieldSU4 φ) = 3 := by
     refine orderOf_eq_prime ?_ ?_
-    · rw [fieldSU4_pow, hφ3, fieldSU4_one]
+    · rw [RankThree.PartTwo.Sec19.SimsC198.U48Out.fieldSU4_pow', hφ3, fieldSU4_one]
     · intro h1
       apply hγ1
       have := congrArg fieldFactor4 h1

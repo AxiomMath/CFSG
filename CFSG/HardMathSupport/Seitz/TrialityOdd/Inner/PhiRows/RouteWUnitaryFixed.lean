@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Classical2.SLnRootAutomorphism
 public import CFSG.RankThree.Classical2.MatrixFrobeniusLang
 public import CFSG.RankThree.PartOne.KE.SuzukiDescent
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 set_option linter.unusedSectionVars false
 
@@ -346,7 +347,7 @@ theorem exists_orthogonal_frame [CharP L ℓ] (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
     calc lam ^ ℓ ^ f * (a * B₁ i j) = (lam ^ ℓ ^ f * a) * B₁ i j := by ring
       _ = lam * B₁ i j := by rw [hlamq]
   have hMk : ∀ i j, ∃ r : k, algebraMap k L r = M i j := fun i j =>
-    CFSG.RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq (k := k) (L := L) (c := M i j)
+    LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq (k := k) (L := L) (c := M i j)
       (by rw [hk]; exact hMq i j)
   choose Bk' hBk using hMk
   let Bk : Matrix (Fin 3) (Fin 3) k := Matrix.of Bk'

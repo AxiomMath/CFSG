@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellPrime
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem pCoreOf_le_of_isSubnormal {K H : Subgroup G} (p : ℕ) (hKH : K ≤ H)
 
 theorem le_pCoreOf_of_normal_subgroupOf {H N : Subgroup G} (p : ℕ) (hle : N ≤ H)
     (hN : (N.subgroupOf H).Normal) (hp : IsPGroup p N) : N ≤ pCoreOf p H :=
-  CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf p N H hle hN hp
+  RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf p N H hle hN hp
 
 open scoped commutatorElement in
 theorem central_core_module_recognizes_short_subgroup [Finite G] {H K : Subgroup G}
@@ -51,7 +53,7 @@ theorem central_core_module_recognizes_short_subgroup [Finite G] {H K : Subgroup
   classical
   have hQ2 : IsPGroup 2 (blockQ H) :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 H
-  have hQH : blockQ H ≤ H := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 H
+  have hQH : blockQ H ≤ H := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H
   have hQn : ((blockQ H).subgroupOf H).Normal :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 H H le_rfl
       (by rw [Subgroup.subgroupOf_self]; infer_instance)
@@ -59,7 +61,7 @@ theorem central_core_module_recognizes_short_subgroup [Finite G] {H K : Subgroup
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQH).mp hQn
   have hKQ : K ≤ Subgroup.normalizer (blockQ H : Set G) := hKH.trans hHQ
   have hAQ : blockQ K ≤ blockQ H := pCoreOf_le_of_isSubnormal 2 hKH hsub
-  have hAK : blockQ K ≤ K := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 K
+  have hAK : blockQ K ≤ K := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 K
   have hKQA : K ⊓ blockQ H ≤ blockQ K := by
     have hKnorm : K ≤ Subgroup.normalizer ((K ⊓ blockQ H : Subgroup G) : Set G) := by
       intro k hk
@@ -107,13 +109,13 @@ theorem central_core_module_recognizes_short_subgroup [Finite G] {H K : Subgroup
     apply le_antisymm (Subgroup.commutator_mono hAQ le_rfl)
     calc ⁅blockQ H, K⁆ = ⁅⁅blockQ H, K⁆, K⁆ := hsat.symm
       _ ≤ ⁅blockQ K, K⁆ := Subgroup.commutator_mono hUA le_rfl
-  have hUQ : ⁅blockQ H, K⁆ ≤ blockQ H := commutator_le_left_of_normalizes hKQ
+  have hUQ : ⁅blockQ H, K⁆ ≤ blockQ H := comm_le_of_le_normalizer hKQ
   have hUab : ∀ u ∈ ⁅blockQ H, K⁆, ∀ v ∈ ⁅blockQ H, K⁆, u * v = v * u := fun u hu v hv =>
     (Subgroup.mem_centralizer_iff.mp (hZ hv) u (hUQ hu))
   have hUnorm : K ≤ Subgroup.normalizer ((⁅blockQ H, K⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hKQ
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hKQ
   have hUU : (⁅⁅blockQ H, K⁆, K⁆ : Subgroup G) ≤ ⁅blockQ H, K⁆ :=
-    commutator_le_left_of_normalizes hUnorm
+    comm_le_of_le_normalizer hUnorm
   have hexp : ∀ x ∈ ⁅blockQ H, K⁆, x ^ 2 = 1 := by
     have key : ∀ x ∈ (⁅⁅blockQ H, K⁆, K⁆ : Subgroup G), x ^ 2 = 1 := by
       intro x hx

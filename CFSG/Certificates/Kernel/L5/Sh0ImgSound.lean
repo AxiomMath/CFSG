@@ -1,26 +1,13 @@
 module
 
 public import Certificates.Data.Kernel.L5.Sh0Img
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
 namespace CFSG.Certificates.Kernel.L5S
-
-theorem sh0I_all_congr {α : Type} {l : List α} {p q : α → Bool} (h : ∀ a ∈ l, p a = q a) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem _ hb)]
-
-theorem sh0I_any_congr {α : Type} {l : List α} {p q : α → Bool} (h : ∀ a ∈ l, p a = q a) :
-    l.any p = l.any q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem _ hb)]
 
 theorem pk7_cons (v : Nat) (l : List Nat) : pk7 (v :: l) = v + 128 * pk7 l := rfl
 
@@ -81,10 +68,6 @@ theorem imgP_eq (t : Nat → Nat) (x0 x1 x2 : Nat) (WL : List (List Nat)) :
   rw [e]
   rfl
 
-theorem getD3_lt {a b c : Nat} (ha : a < 128) (hb : b < 128) (hc : c < 128) (k : Nat) :
-    [a, b, c].getD k 0 < 128 := by
-  rcases k with _ | _ | _ | k <;> simp [ha, hb, hc]
-
 theorem evFromT_snoc (t : Nat → Nat) (x w : List Nat) (a k : Nat) :
     evFromT t x a (w ++ [k]) = t (evFromT t x a w * 128 + x.getD k 0) := by
   unfold evFromT
@@ -135,7 +118,7 @@ theorem relI_imgP (gs : List Nat) (x0 x1 x2 : Nat) :
         (fun r => decide (evFromT t [x0, x1, x2] 0 r.1 = evFromT t [x0, x1, x2] 0 r.2)) := by
   rw [relsUT_all]
   unfold relI
-  refine sh0I_all_congr fun g hg => sh0I_all_congr fun k _ => ?_
+  refine all_eq_of fun g hg => all_eq_of fun k _ => ?_
   have hg' : g < WL.length := by rw [hW]; exact List.mem_range.1 hg
   have hp : t (g * 128 + gs.getD k 0) < WL.length := by rw [hW]; exact hb _
   rw [rdI_imgP hb x0 x1 x2 hg', rdI_imgP hb x0 x1 x2 hp, evFromT_snoc, Bool.eq_iff_iff, Nat.beq_eq,
@@ -155,12 +138,12 @@ theorem triI_imgP (iv : Nat → Nat) (gs ridx : List Nat) (xs : List (List Nat))
   rw [relI_imgP hb hW]
   have hRi : (ridx.any fun r => !decide (rdI (imgP t x0 x1 x2 WL) r ∈ ridx)) =
       ridx.any fun r => !decide (evFromT t [x0, x1, x2] 0 (WL.getD r []) ∈ ridx) :=
-    sh0I_any_congr fun r hr' => by rw [hR r (hr r hr')]
+    KTabPack.any_congr_mem fun r hr' => by rw [hR r (hr r hr')]
   have hU : ((List.range 128).all fun u => !(autI t iv gs [x0, x1, x2] (imgP t x0 x1 x2 WL) u) ||
       twI t iv xs ss [x0, x1, x2] (imgP t x0 x1 x2 WL) u) =
       (List.range 128).all fun u => !(autPairOKT t iv gs (fun i => WL.getD i []) [x0, x1, x2] u) ||
         twistOKT t iv (fun i => WL.getD i []) xs ss [x0, x1, x2] u := by
-    refine sh0I_all_congr fun u hu => ?_
+    refine all_eq_of fun u hu => ?_
     have hk : ∀ k, rdI (imgP t x0 x1 x2 WL) ([x0, x1, x2].getD k 0) =
         evFromT t [x0, x1, x2] 0 (WL.getD ([x0, x1, x2].getD k 0) []) :=
       fun k => hR _ (hx k)
@@ -171,7 +154,7 @@ theorem triI_imgP (iv : Nat → Nat) (gs ridx : List Nat) (xs : List (List Nat))
     have hT : twI t iv xs ss [x0, x1, x2] (imgP t x0 x1 x2 WL) u =
         twistOKT t iv (fun i => WL.getD i []) xs ss [x0, x1, x2] u := by
       unfold twI twistOKT
-      refine sh0I_any_congr fun m _ => sh0I_any_congr fun h0 hh => ?_
+      refine KTabPack.any_congr_mem fun m _ => KTabPack.any_congr_mem fun h0 hh => ?_
       rw [hR h0 (List.mem_range.1 hh)]
     rw [hA, hT]
   rw [hRi, hU]
@@ -182,7 +165,7 @@ theorem classifyRowT_eq_I (iv : Nat → Nat) (gs : List Nat) (r0 : List Nat × L
     classifyRowT t iv gs (fun i => WL.getD i []) (r0 :: relsUT t gs fun i => WL.getD i []) ridx invl
       z xs ss x0 = classifyRowI t iv gs WL r0 ridx invl z xs ss x0 := by
   unfold classifyRowT classifyRowI
-  refine sh0I_all_congr fun x1 h1 => sh0I_all_congr fun x2 h2 => ?_
+  refine all_eq_of fun x1 h1 => all_eq_of fun x2 h2 => ?_
   have hb1 : ∀ a b : Nat, Nat.beq a b = decide (a = b) := fun a b => by
     rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_eq]
   rw [triI_imgP hb hW iv gs ridx xs ss (getD3_lt hx0 (hl x1 h1) (hl x2 h2)) hr, List.all_cons,

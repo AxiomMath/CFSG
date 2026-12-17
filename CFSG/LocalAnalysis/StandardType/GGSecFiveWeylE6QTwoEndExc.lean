@@ -27,7 +27,7 @@ theorem GGSecFiveE6QTwoCfg.false_of_twE6
     ggTwE6Bad_weylOfType ⟨hR.1.1, hR.1.2.1, hR.1.2.2.1, hR.1.2.2.2.1, hR.1.2.2.2.2⟩ hL
   obtain ⟨f, -⟩ := hWeyl
   have hcardA : Nat.card ↥(ggAutomizer L Bs) = 51840 :=
-    (Nat.card_congr f.toEquiv).symm.trans card_coxeterE6_group
+    (Nat.card_congr f.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE6
   obtain ⟨-, -, -, -, -, hbound⟩ := GGSecFiveE6QTwoCfg.exists_join hC'
   obtain ⟨y, K, hnbr⟩ := exists_ggNbr hcfg.1.2.2.2.2.2.2.2 hcfg.2.2
   have hEq : ggAutomizer L Bs = ggAutomizer L Bs ⊔ ggAutomizer K Bs :=
@@ -54,7 +54,7 @@ theorem GGSecFiveE6QTwoCfg.false_of_f4
     largeEvenMarking_mono (fun _ _ _ _ _ _ hP => hP) hL
   obtain ⟨-, -, -, hBs, hxB, hx1, -, hLx, -, hcyc, -⟩ := e6QTwo_config_facts hC'
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.1.2.2.1.1
   have hrank : ∀ hN : Bs ≤ Subgroup.normalizer (L : Set G),
       3 ^ 4 ≤ Nat.card (ggGamma L hN).range := by
     intro hN

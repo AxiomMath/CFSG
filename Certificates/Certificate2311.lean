@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate2311Base
 public import CFSG.Sporadic.ThSchreier.GlobalDataBase
 public import CFSG.Sporadic.Th.SimpleBase
 public meta import CFSG.Sporadic.ThSchreier.RowBase

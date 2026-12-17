@@ -11,6 +11,15 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.Sylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -78,7 +87,7 @@ theorem layerIn_map_conj_le {D : Subgroup G} {g : G} (hg : g ∈ D) :
   rw [Subgroup.map_le_iff_le_comap]
   refine Junction.layerIn_le_iff.2 fun Z hZ => ?_
   rw [← Subgroup.map_le_iff_le_comap]
-  exact Junction.le_layerIn_of_isCompIn (hZ.map_conj hg)
+  exact ThmU.IsCompIn.le_layerIn (hZ.map_conj hg)
 
 theorem map_conj_conjClosure_le {L S : Subgroup G} {g : G} (hL : ∀ x ∈ L, g * x = x * g)
     (hS : S.map (MulAut.conj g).toMonoidHom ≤ S) :
@@ -88,7 +97,7 @@ theorem map_conj_conjClosure_le {L S : Subgroup G} {g : G} (hL : ∀ x ∈ L, g 
   rw [Subgroup.map_iSup]
   refine iSup_le fun hl => ?_
   have hl' : g * l * g⁻¹ ∈ S := hS ⟨l, hl, by simp [MulAut.conj_apply]⟩
-  rw [Induction.map_conj_map_conj]
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
   refine le_trans ?_ (Junction.map_conj_le_conjClosure (L := L) hl')
   rintro _ ⟨x, hx, rfl⟩
   refine ⟨x, hx, ?_⟩
@@ -110,7 +119,7 @@ theorem eq_or_eq_of_isCompIn_le_sup {D M₁ M₂ W : Subgroup G} (h₁ : IsCompI
   push Not at hcon
   have c₁ := hW.commute_of_ne h₁ hcon.1
   have c₂ := hW.commute_of_ne h₂ hcon.2
-  refine not_forall_commute_of_isQuasisimple hW.isQuasisimple fun a ha b hb => ?_
+  refine GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hW.isQuasisimple fun a ha b hb => ?_
   have hW1 : W ≤ centralizer (M₁ : Set G) := fun a ha =>
     mem_centralizer_iff.2 fun x hx => (c₁ a ha x hx).symm
   have hW2 : W ≤ centralizer (M₂ : Set G) := fun a ha =>
@@ -135,15 +144,15 @@ theorem card_le_two_mul_card_inf_normalizer_of_map_conj {S M M' : Subgroup G}
       M.map (MulAut.conj a).toMonoidHom = M' := by
     intro a ha hanot
     rcases hperm a ha with h | h
-    · exact absurd ⟨ha, Solomon78.mem_normalizer_iff_map_conj_eq.2 h⟩ hanot
+    · exact absurd ⟨ha, sz32b_mem_normalizer_iff_map.2 h⟩ hanot
     · exact h
   refine card_le_two_mul_card_of_inv_mul_mem inf_le_left fun a ha b hb hanot hbnot => ?_
   have hab : M.map (MulAut.conj (a⁻¹ * b)).toMonoidHom = M := by
-    rw [← Induction.map_conj_map_conj M b a⁻¹, hmapM b hb hbnot, ← hmapM a ha hanot,
-      Induction.map_conj_map_conj, inv_mul_cancel]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj M b a⁻¹, hmapM b hb hbnot, ← hmapM a ha hanot,
+      LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel]
     ext x
     simp
-  exact ⟨S.mul_mem (S.inv_mem ha) hb, Solomon78.mem_normalizer_iff_map_conj_eq.2 hab⟩
+  exact ⟨S.mul_mem (S.inv_mem ha) hb, sz32b_mem_normalizer_iff_map.2 hab⟩
 
 theorem mul_conj_mem_of_ltF_ne {K L : Subgroup G} {s t : G} (hs : orderOf s = 2)
     (hst : s * t = t * s) (hK : IsCompIn K (centralizer ({s} : Set G)))
@@ -152,7 +161,7 @@ theorem mul_conj_mem_of_ltF_ne {K L : Subgroup G} {s t : G} (hs : orderOf s = 2)
     (hne : L.map (MulAut.conj s).toMonoidHom ≠ L) :
     ∀ m ∈ L, m * (s * m * s⁻¹) ∈ K := by
   have hc := Zassenhaus.commute_conj_of_ne hst hL hne
-  have hss : s * s = 1 := Zassenhaus.mul_self_eq_one_of_orderOf_eq_two hs
+  have hss : s * s = 1 := mul_self_eq_one_of_orderOf_eq_two hs
   have hsq : ∀ a ∈ L, s * s * a = a * (s * s) := fun a _ => by rw [hss]; simp
   set φ := Zassenhaus.foldHom s L hc with hφ
   have hker : φ.ker ≤ center ↥L := foldHom_ker_le_center hc
@@ -162,7 +171,7 @@ theorem mul_conj_mem_of_ltF_ne {K L : Subgroup G} {s t : G} (hs : orderOf s = 2)
   have hKR : K ≤ φ.range :=
     Zassenhaus.le_range_foldHom hss hc (fun _ hx => hK.le hx) hK.isQuasisimple.1 hKL
   have hsub : (K.subgroupOf φ.range).IsSubnormal :=
-    Zassenhaus.isSubnormal_subgroupOf_of_le hRs hK.2.2
+    isSubnormal_subgroupOf_mono hRs hK.2.2
   have hKeq : K = φ.range :=
     Step.eq_of_le_of_isSubnormal_of_isQuasisimple hKR hK.isQuasisimple hR hsub
   intro m hm
@@ -268,7 +277,7 @@ theorem two_mul_card_le_of_diagonal {X M S : Subgroup G} {s z : G}
     intro p hp
     obtain ⟨hpS, hpM⟩ := hp
     have hpM_eq : M.map (MulAut.conj p).toMonoidHom = M :=
-      Solomon78.mem_normalizer_iff_map_conj_eq.1 hpM
+      sz32b_mem_normalizer_iff_map.1 hpM
     have hpM' : M'.map (MulAut.conj p).toMonoidHom = M' := by
       rcases hperm p hpS M' (Or.inr rfl) with h | h
       · exfalso
@@ -278,7 +287,7 @@ theorem two_mul_card_le_of_diagonal {X M S : Subgroup G} {s z : G}
     have hfix : ∀ m ∈ M, p * (m * (s * m * s⁻¹)) = (m * (s * m * s⁻¹)) * p := fun m hm =>
       hSX' p hpS _ (mul_conj_mem_of_ltF_ne hs hsz hXs hM hXM hne m hm)
     obtain ⟨h1, h2⟩ := commute_of_fixes_mul_conj (Subgroup.isPerfect_iff.1 hM.isQuasisimple.1)
-      hc hpM (Solomon78.mem_normalizer_iff_map_conj_eq.2 hpM') hfix
+      hc hpM (sz32b_mem_normalizer_iff_map.2 hpM') hfix
     refine ⟨⟨hpS, mem_centralizer_iff.2 fun m hm => (h1 m hm).symm⟩, mem_centralizer_iff.2 ?_⟩
     rintro _ ⟨m, hm, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -349,9 +358,9 @@ theorem isCompIn_of_coneTop_rankOne (h15 : FS79Lemma15At G)
   have hsX : ∀ x ∈ X, s * x = x * s := fun x hx =>
     (mem_centralizer_singleton_iff.1 (hXs.le hx)).symm
   have hT : IsPGroup 2 ↥(zpowers s ⊔ zpowers z) :=
-    isPGroup_sup_zpowers (isPGroup_zpowers_of_orderOf_two hs)
-      (Junction.mem_normalizer_zpowers_of_commute hsz.symm)
-      (by rw [pow_two, Zassenhaus.mul_self_eq_one_of_orderOf_eq_two hz2]; exact one_mem _)
+    isPGroup_sup_zpowers (isPGroup_zpowers_of_two hs)
+      (CGT.Hall82.Setting.normalizer_zpowers_of_commute hsz.symm)
+      (by rw [pow_two, mul_self_eq_one_of_orderOf_eq_two hz2]; exact one_mem _)
   have hTX : zpowers s ⊔ zpowers z ≤ centralizer (X : Set G) := by
     refine sup_le (zpowers_le.2 ?_) (zpowers_le.2 ?_)
     · exact mem_centralizer_iff.2 fun x hx => (hsX x hx).symm
@@ -368,21 +377,21 @@ theorem isCompIn_of_coneTop_rankOne (h15 : FS79Lemma15At G)
     Junction.layerBalanceKAt_of_lemma15At h15 hKp hO S z hSp hz2 hzS
       (fun g hg => hSX' g hg z hzmem) X hXS
   have hu : s ∈ normalizer ((zpowers z : Subgroup G) : Set G) :=
-    Junction.mem_normalizer_zpowers_of_commute hsz
+    CGT.Hall82.Setting.normalizer_zpowers_of_commute hsz
   have hu2 : s ^ 2 ∈ zpowers z := by
-    rw [pow_two, Zassenhaus.mul_self_eq_one_of_orderOf_eq_two hs]
+    rw [pow_two, mul_self_eq_one_of_orderOf_eq_two hs]
     exact one_mem _
   have hKc : IsCompIn X (centralizer ((zpowers z ⊔ zpowers s : Subgroup G) : Set G)) := by
     refine isCompIn_of_le hXs ?_ ?_
-    · rw [Step.centralizer_sup_zpowers, centralizer_zpowers_eq]
+    · rw [centralizer_sup_zpowers, centralizer_zpowers']
       exact le_inf (fun x hx => mem_centralizer_singleton_iff.2 (hzc x hx).symm) hXs.le
-    · rw [Step.centralizer_sup_zpowers]
+    · rw [centralizer_sup_zpowers]
       exact inf_le_right
   rcases pumpUp_trichotomy hu hu2 hKc hbal with hcomp | ⟨M, hM, hMX, hlink, hXle, hcl⟩
   · refine ⟨z, hzmem, hz2, ?_⟩
-    rwa [centralizer_zpowers_eq] at hcomp
+    rwa [centralizer_zpowers'] at hcomp
   · exfalso
-    rw [centralizer_zpowers_eq] at hM hcl
+    rw [centralizer_zpowers'] at hM hcl
     have hlt : LtF X M := ⟨s, z, hs, hz2, hsz, hXs, hM, hXle⟩
     have hcone : TransGen LtF K M := by
       rcases hXK with rfl | h

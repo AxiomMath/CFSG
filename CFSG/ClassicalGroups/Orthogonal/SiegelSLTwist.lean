@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelSLStar
 import CFSG.Quasithin.Background.G1Module
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
 
 public section
 
@@ -15,13 +16,6 @@ variable {K : Type} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V
   [FiniteDimensional K V] {m' : ℕ} {Qf : QuadraticForm K V} {ρ : SL(m' + 2, K) →* (V ≃ₗ[K] V)}
 
 omit [CharP K 2] [Finite K] in
-private theorem single_zero_one_ne_zero :
-    (Pi.single (0 : Fin (m' + 2)) (1 : K) : Fin (m' + 2) → K) ≠ 0 := by
-  intro h
-  have h0 := congrFun h 0
-  simp at h0
-
-omit [CharP K 2] [Finite K] in
 private theorem exists_mulVec_single_zero_eq {x : Fin (m' + 2) → K} (hx : x ≠ 0) :
     ∃ g : SL(m' + 2, K), (g : Matrix (Fin (m' + 2)) (Fin (m' + 2)) K) *ᵥ
       (Pi.single (0 : Fin (m' + 2)) (1 : K) : Fin (m' + 2) → K) = x := by
@@ -32,7 +26,7 @@ private theorem exists_span_eq_axisInf (hs : SLSetting Qf ρ)
     (hst : IsStar ((tvCenterSL (Pi.single (0 : Fin (m' + 2)) (1 : K))).map ρ)) :
     ∃ r : V, r ≠ 0 ∧ axisInf ((tvCenterSL (Pi.single (0 : Fin (m' + 2)) (1 : K))).map ρ) =
       Submodule.span K {r} := by
-  have h1 := (hs.axisInf_center_of_isStar single_zero_one_ne_zero hst).1
+  have h1 := (hs.axisInf_center_of_isStar single_zero_ne_zero hst).1
   have hbot : axisInf ((tvCenterSL (Pi.single (0 : Fin (m' + 2)) (1 : K))).map ρ) ≠ ⊥ :=
     fun h => by rw [h, finrank_bot] at h1; omega
   obtain ⟨r, hr, hr0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
@@ -55,7 +49,7 @@ theorem SLSetting.exists_equivariant_of_isStar (hs : SLSetting Qf ρ)
   have key : ∀ g : SL(m' + 2, K), F ((g : Matrix (Fin (m' + 2)) (Fin (m' + 2)) K) *ᵥ
       (Pi.single (0 : Fin (m' + 2)) (1 : K) : Fin (m' + 2) → K)) = ρ g r := by
     intro g
-    have hga := mulVec_ne_zero' g (single_zero_one_ne_zero (K := K) (m' := m'))
+    have hga := mulVec_ne_zero' g (single_zero_ne_zero (K := K) (m' := m'))
     show (if hx : (g : Matrix (Fin (m' + 2)) (Fin (m' + 2)) K) *ᵥ
       (Pi.single (0 : Fin (m' + 2)) (1 : K) : Fin (m' + 2) → K) = 0 then 0
       else ρ (Classical.choose (exists_mulVec_single_zero_eq hx)) r) = ρ g r
@@ -205,7 +199,7 @@ theorem SLSetting.exists_ringEquiv_of_equivariant (hs : SLSetting Qf ρ)
       (g : Matrix (Fin (m' + 2)) (Fin (m' + 2)) K) *ᵥ
         (Pi.single (0 : Fin (m' + 2)) (1 : K) : Fin (m' + 2) → K) = x :=
     fun x hx => exists_mulVec_single_zero_eq hx
-  have he0 := single_zero_one_ne_zero (K := K) (m' := m')
+  have he0 := single_zero_ne_zero (K := K) (m' := m')
   generalize (Pi.single (0 : Fin (m' + 2)) (1 : K) : Fin (m' + 2) → K) = e₀ at he0 hex
   obtain ⟨hFe0, hPe0⟩ := hFP e₀ he0
   have hmem : ∀ ν : K, ∃ θ : K, F (ν • e₀) = θ • F e₀ := by

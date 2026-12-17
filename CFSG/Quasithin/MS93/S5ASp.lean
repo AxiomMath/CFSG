@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S32Cent
 public import CFSG.Quasithin.MS93.SkTypes
 public import CFSG.Quasithin.MS93.S5Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -59,9 +61,6 @@ theorem card_imSp_eq_relIndex {E : Subgroup G} (hE : E ≤ M) :
   rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hE] at h1
   exact h1.symm
 
-theorem card_subgroupOf (K L' : Subgroup G) : Nat.card (K.subgroupOf L') = Nat.card ↥(K ⊓ L') := by
-  rw [← Subgroup.subgroupOf_map_subtype, Subgroup.card_map_of_injective L'.subtype_injective]
-
 end KerIm
 
 variable {M T L : Subgroup G} {k : ℕ} {F : Type} [Field F] [Fintype F]
@@ -107,10 +106,10 @@ include h
 
 theorem pCoreOf_le_kerG : pCoreOf 2 M ≤ kerG a := by
   intro x hx
-  refine (mem_kerG a).2 ⟨pCoreOf_le' M hx, eq_one_of_isSumOfNaturalModulesVia hd.nat ?_⟩
+  refine (mem_kerG a).2 ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hx, eq_one_of_isSumOfNaturalModulesVia hd.nat ?_⟩
   intro v hv
   have hvX : v ∈ Xq M := h.Uq_le_Xq hv
-  have hvZ := PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) hvX
+  have hvZ := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M) hvX
   have hc := Subgroup.mem_centralizer_iff.1 hvZ.2 x hx
   show x * v * x⁻¹ = v
   rw [hc, mul_inv_cancel_right]
@@ -118,8 +117,8 @@ theorem pCoreOf_le_kerG : pCoreOf 2 M ≤ kerG a := by
 omit [Fintype F] hd in
 theorem commute_of_mem_Uq {u v : G} (hu : u ∈ Uq M T L) (hv : v ∈ Uq M T L) : u * v = v * u :=
   by
-  have hu' := PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) (h.Uq_le_Xq hu)
-  have hv' := PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) (h.Uq_le_Xq hv)
+  have hu' := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M) (h.Uq_le_Xq hu)
+  have hv' := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M) (h.Uq_le_Xq hv)
   exact (Subgroup.mem_centralizer_iff.1 hu'.2 v hv'.1).symm
 
 theorem not_le_kerG : ¬ L ≤ kerG a := by
@@ -160,7 +159,7 @@ theorem inf_kerG : T ⊓ kerG a = pCoreOf 2 M := by
   have hcomm : ⁅kerG a, L⁆ ≤ pCoreOf 2 M :=
     h.commutator_le_pCoreOf_M (kerG_le a) (le_normalizer_kerG a) (hd.not_le_kerG h)
   have hTn : T ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (h.le.trans (le_normalizer_kerG a))
+    le_normalizer_inf' Subgroup.le_normalizer (h.le.trans (le_normalizer_kerG a))
   have hLn : L ≤ Subgroup.normalizer (P : Set G) := by
     have key : ∀ l ∈ L, ∀ p ∈ P, l * p * l⁻¹ ∈ P := by
       intro l hl p hp
@@ -261,7 +260,7 @@ theorem card_Uq :
     exact ⟨fun h => h.2, fun h => ⟨u.2, h⟩⟩
   have h1 := Subgroup.card_mul_index nv.toVec.ker
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 nv.surj, Subgroup.card_top, hker,
-    card_subgroupOf, inf_comm] at h1
+    natCard_subgroupOf_eq_inf, inf_comm] at h1
   rw [← h1]
   rfl
 
@@ -275,7 +274,7 @@ theorem card_inf_centralizer_le [Finite G] [Finite F] (E : Subgroup G) :
   have h1 := Subgroup.relIndex_mul_card (H := nv.toVec.ker) (K := CE)
   rw [Subgroup.relIndex_ker] at h1
   have hCE : Nat.card CE = Nat.card ↥(Uq M T L ⊓ Subgroup.centralizer (E : Set G)) := by
-    rw [card_subgroupOf, inf_comm]
+    rw [natCard_subgroupOf_eq_inf, inf_comm]
   have hmap : Nat.card (CE.map nv.toVec) ≤ Nat.card (MSP.fixSp (imSp a E)) := by
     let f : ↥(CE.map nv.toVec) → ↥(MSP.fixSp (imSp a E)) := fun x =>
       ⟨Multiplicative.toAdd (x : Multiplicative (MSP.V4 F)), by
@@ -297,7 +296,7 @@ theorem card_inf_centralizer_le [Finite G] [Finite F] (E : Subgroup G) :
     calc Nat.card ↥(nv.toVec.ker ⊓ CE) ≤
         Nat.card ((Subgroup.centralizer (L : Set G)).subgroupOf (Uq M T L)) :=
           Subgroup.card_le_of_le hle
-      _ = _ := by rw [card_subgroupOf, inf_comm]
+      _ = _ := by rw [natCard_subgroupOf_eq_inf, inf_comm]
   rw [← hCE, ← h1]
   exact Nat.mul_le_mul hmap hker
 
@@ -364,3 +363,21 @@ end NatVec
 end S5
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S51
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
+
+omit [Finite G] [Fintype F] in
+public theorem imSp_sup {E₁ E₂ : Subgroup G} (h₁ : E₁ ≤ M) (h₂ : E₂ ≤ M) :
+    S5.imSp a (E₁ ⊔ E₂) = S5.imSp a E₁ ⊔ S5.imSp a E₂ := by
+  rw [S5.imSp, S5.imSp, S5.imSp, Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
+
+end CFSG.Quasithin.MS93.S51

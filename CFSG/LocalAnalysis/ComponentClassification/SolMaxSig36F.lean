@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36E
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,8 +19,8 @@ theorem IsPermAction.exists_conj_of_four (hρ : IsPermAction θ ρ) [Finite X] (
     {H : Subgroup X} (hMH : M ≤ H)
     (hker : ∀ g ∈ H, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g)) {x y : X}
     (hxN : x ∈ normalizer (M : Set X)) (hyN : y ∈ normalizer (M : Set X)) (hxH : x ∈ H)
-    (hyH : y ∈ H) (hx2 : x * x = 1) (hy2 : y * y = 1) (hx4 : (ρ ⟨x, hxN⟩).support.card = 4)
-    (hy4 : (ρ ⟨y, hyN⟩).support.card = 4) : ∃ c ∈ H, c * x * c⁻¹ = y := by
+    (hyH : y ∈ H) (hx2 : x * x = 1) (hy2 : y * y = 1) (hx4 : (ρ ⟨x, hxN⟩).supportFinset.card = 4)
+    (hy4 : (ρ ⟨y, hyN⟩).supportFinset.card = 4) : ∃ c ∈ H, c * x * c⁻¹ = y := by
   classical
   have hsq : ∀ g : ↥(normalizer (M : Set X)), (g : X) * g = 1 → ρ g * ρ g = 1 := by
     intro g hg
@@ -48,7 +50,7 @@ theorem IsPermAction.exists_conj_of_four (hρ : IsPermAction θ ρ) [Finite X] (
     rw [h1, map_mul, hρx']
     exact hsq _ hy2
   have hodd := hker _ (mul_mem hx'H hyH) (hρ.mem_coreActionKernel hprodN hρprod)
-  obtain ⟨k, hk⟩ := exists_conj_of_odd_mul hx'2 hy2 hodd
+  obtain ⟨k, hk⟩ := conj_of_odd hx'2 hy2 hodd
   refine ⟨(x' * y) ^ k * (h₀ : X), mul_mem (pow_mem (mul_mem hx'H hyH) k) hh₀H, ?_⟩
   calc ((x' * y) ^ k * (h₀ : X)) * x * ((x' * y) ^ k * (h₀ : X))⁻¹ =
       (x' * y) ^ k * ((h₀ : X) * x * (h₀ : X)⁻¹) * ((x' * y) ^ k)⁻¹ := by group
@@ -57,7 +59,7 @@ theorem IsPermAction.exists_conj_of_four (hρ : IsPermAction θ ρ) [Finite X] (
 theorem IsPermAction.mem_of_conj_mem (hρ : IsPermAction θ ρ) [Finite X] (hr : 9 ≤ r)
     {H : Subgroup X} (hMH : M ≤ H) (hHN : H ≤ normalizer (M : Set X))
     (hker : ∀ g ∈ H, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g))
-    (hA : ∀ (e : X) (he : e ∈ H), e * e = 1 → (ρ ⟨e, hHN he⟩).support.card = 4 →
+    (hA : ∀ (e : X) (he : e ∈ H), e * e = 1 → (ρ ⟨e, hHN he⟩).supportFinset.card = 4 →
       centralizer ({e} : Set X) ≤ H)
     {t : X} (ht2 : t * t = 1) (hCt : centralizer ({t} : Set X) ≤ H) {g : X}
     (hg : g * t * g⁻¹ ∈ H) : g ∈ H := by
@@ -85,19 +87,19 @@ theorem IsPermAction.mem_of_conj_mem (hρ : IsPermAction θ ρ) [Finite X] (hr :
     rw [← map_mul, show (⟨g⁻¹ * e * g, he'N⟩ : ↥(normalizer (M : Set X))) *
       ⟨g⁻¹ * e * g, he'N⟩ = 1 from Subtype.ext he'2, map_one]
   have hCe : centralizer ({e} : Set X) ≤ H := hA e heH he2 he4
-  have h4 : (ρ ⟨g⁻¹ * e * g, he'N⟩).support.card = 4 := by
+  have h4 : (ρ ⟨g⁻¹ * e * g, he'N⟩).supportFinset.card = 4 := by
     have hdvd := four_dvd_card_support_of_mem_alternating hσ2 he'A
-    by_cases h8 : 8 ≤ (ρ ⟨g⁻¹ * e * g, he'N⟩).support.card
+    by_cases h8 : 8 ≤ (ρ ⟨g⁻¹ * e * g, he'N⟩).supportFinset.card
     · exfalso
       have h1 := hρ.mem_oddGen_of_eight (by omega) hMH hker he'N he'H he'2 he'A h8
       have h2 := conj_mem_oddGen_centralizer (g := g) h1
       have h3 : g * (g⁻¹ * e * g) * g⁻¹ = e := by group
       rw [h3] at h2
       exact not_mem_oddGen_of_four (hHN heH) he2 he4 (hCe.trans hHN) h2
-    · rcases (show (ρ ⟨g⁻¹ * e * g, he'N⟩).support.card = 0 ∨
-          (ρ ⟨g⁻¹ * e * g, he'N⟩).support.card = 4 by omega) with h0 | h4
+    · rcases (show (ρ ⟨g⁻¹ * e * g, he'N⟩).supportFinset.card = 0 ∨
+          (ρ ⟨g⁻¹ * e * g, he'N⟩).supportFinset.card = 4 by omega) with h0 | h4
       · exfalso
-        rw [Finset.card_eq_zero, Perm.support_eq_empty_iff] at h0
+        rw [Finset.card_eq_zero, Perm.supportFinset_eq_empty_iff] at h0
         have hodd := hker _ he'H (hρ.mem_coreActionKernel he'N h0)
         have h1 : g⁻¹ * e * g = 1 := by
           have h2 : orderOf (g⁻¹ * e * g) ∣ 2 :=
@@ -111,9 +113,10 @@ theorem IsPermAction.mem_of_conj_mem (hρ : IsPermAction θ ρ) [Finite X] (hr :
         have he1 : e = 1 := by
           calc e = g * (g⁻¹ * e * g) * g⁻¹ := by group
             _ = 1 := by rw [h1]; group
-        have : (ρ ⟨e, le_normalizer heM⟩).support.card = 0 := by
+        have : (ρ ⟨e, le_normalizer heM⟩).supportFinset.card = 0 := by
           rw [show (⟨e, le_normalizer heM⟩ : ↥(normalizer (M : Set X))) = 1 from
-            Subtype.ext he1, map_one, Perm.support_one, Finset.card_empty]
+            Subtype.ext he1, map_one, Perm.supportFinset_one, Finset.card_empty]
+        have he4' : (ρ ⟨e, le_normalizer heM⟩).supportFinset.card = 4 := he4
         omega
       · exact h4
   obtain ⟨c, hcH, hc⟩ := hρ.exists_conj_of_four (by omega) hMH hker (hHN heH) he'N heH he'H he2
@@ -138,7 +141,7 @@ theorem exists_sylow_le_of_conj_mem [Finite X] {H : Subgroup X} {t : X} (htH : t
   obtain ⟨T, hT⟩ := hS₀2.exists_le_sylow
   refine ⟨T, ?_⟩
   obtain ⟨c, hc⟩ := exists_conj_mem_of_card_eq P.card_eq_multiplicity
-    (isPGroup_zpowers_of_mul_self (show (⟨t, htH⟩ : ↥H) * ⟨t, htH⟩ = 1 from Subtype.ext ht2))
+    (isPGroup_two_zpowers_of_mul_self (show (⟨t, htH⟩ : ↥H) * ⟨t, htH⟩ = 1 from Subtype.ext ht2))
   have huS : (c : X) * t * (c : X)⁻¹ ∈ S₀ := ⟨_, hc, rfl⟩
   by_contra hTH
   have hlt : S₀.subgroupOf (T : Subgroup X) < ⊤ := by
@@ -151,7 +154,7 @@ theorem exists_sylow_le_of_conj_mem [Finite X] {H : Subgroup X} {t : X} (htH : t
       exact mem_top _
     exact hS₀H hz'
   have : Group.IsNilpotent ↥(T : Subgroup X) := T.isPGroup.isNilpotent
-  obtain ⟨y, hyN, hyS⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨y, hyN, hyS⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyu : (y : X) * ((c : X) * t * (c : X)⁻¹) * (y : X)⁻¹ ∈ S₀ := by
     have h1 := (mem_normalizer_iff.mp hyN ⟨_, hT huS⟩).mp huS
     exact h1
@@ -176,7 +179,7 @@ theorem exists_sylow_le_of_conj_mem [Finite X] {H : Subgroup X} {t : X} (htH : t
     le_antisymm (P.maximal_isPGroup.le_of_ge hQ le_sup_left) le_sup_left
   have hyP : (⟨y, hyH⟩ : ↥H) ∈ (P : Subgroup ↥H) := by
     rw [← hPQ]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   exact hyS ⟨_, hyP, rfl⟩
 
 end CFSG.ComponentClassification.SolMax

@@ -5,6 +5,15 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212C
 public import CFSG.Quasithin.Vol2.Ch4Sec3Sp4
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4310Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -179,7 +188,7 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
   have hLHK : LH ≤ K := c.LH_le
   have hKRN : K ⊔ R ≤ Subgroup.normalizer (K : Set G) :=
     _root_.sup_le (fun x hx => Subgroup.le_normalizer hx) hRK
-  obtain ⟨S₀, hS₀, hRS₀⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge
+  obtain ⟨S₀, hS₀, hRS₀⟩ := Loc442Q.exists_sylowTwo_ge
     (le_sup_right : R ≤ K ⊔ R) (pCoreOf_isPGroup 2 I)
   have hQX : ∀ X : Subgroup G, X ≤ Subgroup.normalizer (K : Set G) →
       c134Q (K ⊔ X) K = ⁅U, K⁆ := by
@@ -194,7 +203,7 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
     have hON : pCoreOf 2 (K ⊔ X) ≤ Subgroup.normalizer (K : Set G) :=
       (pCoreOf_le 2 _).trans hKXN
     show ⁅pCoreOf 2 (K ⊔ X), K⁆ ≤ ⁅U, K⁆
-    rw [commutator_eq_commutator_commutator_of_perfect' hperf hON]
+    rw [CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf hON]
     exact Subgroup.commutator_mono h1 le_rfl
   have hQU : c134Q (K ⊔ R) K ≤ U := (commutator_le_pCoreOf_of_le hperf hRK le_rfl).1
   obtain ⟨W, hWle, α', β', hnat, hline1, hMK⟩ := hstab
@@ -230,21 +239,21 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
   have hY₀ne : Y₀ ≠ ⊥ := by
     intro hbot
     apply ne_bot_of_mem_cComp c.LH_mem
-    apply eq_bot_of_perfect_of_isPGroup_two hLHperf
+    apply eq_bot_of_perfect_two hLHperf
     refine (pCoreOf_isPGroup 2 K).to_le ?_
     intro l hl
     have h1 : α' ⟨l, hLHK hl⟩ ∈ Y₀ := ⟨⟨l, hLHK hl⟩, hl, rfl⟩
     rw [hbot, Subgroup.mem_bot] at h1
     have h2 : (⟨l, hLHK hl⟩ : ↥K) ∈ α'.ker := h1
     rw [hkerα'] at h2
-    exact (mem_pCoreOf_iff' _).mpr h2
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
   have hPnorm : ∀ g : ↥(StatedSL 3 F),
       (∀ w ∈ W', ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec w ∈ W') →
         g ∈ Subgroup.normalizer ((Y₀ : Subgroup ↥(StatedSL 3 F)) : Set ↥(StatedSL 3 F)) := by
     intro g hg
     obtain ⟨k', rfl⟩ := hα' g
     have hk'V : (k' : G) ∈ Subgroup.normalizer (V₁ : Set G) := by
-      apply mem_normalizer_of_map_conj_le
+      apply mem_normalizer_of_map_le
       rintro _ ⟨v, hv, rfl⟩
       have hvW : v ∈ W := hV1W hv
       let vW : ↥W := ⟨v, hvW⟩
@@ -279,7 +288,7 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
     omega
   obtain ⟨cc, hc0, hc1, hcc⟩ := exists_good_scalar (by omega : 2 ≤ m) (hcard.symm.trans hF)
   obtain ⟨hUC, hUmax, A, hAK, hAmax, hAS, hAcard⟩ := h136 G (K ⊔ R) R K S₀ n₂ F₂ α hMS
-    (mem_cComp_sup hKcc hRK) (Subgroup.coe_mul_of_right_le_normalizer_left K R hRK) hKRN hn₂
+    (S151TC.mem_cComp_sup_of_normalizer hKcc hRK) (Subgroup.coe_mul_of_right_le_normalizer_left K R hRK) hKRN hn₂
     hF₂ hαm hS₀ hCRK hN
   have hUab : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := by
     intro x hx y hy
@@ -291,7 +300,7 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
       intro a ha
       have h1 : a ∈ α.ker := ha
       rw [hαm.2] at h1
-      exact hUab _ ((mem_pCoreOf_iff' a).mpr h1) x hx
+      exact hUab _ ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mpr h1) x hx
     have hxK : ∀ g ∈ K, x⁻¹ * (g * x * g⁻¹) ∈ c134Q (K ⊔ R) K := by
       intro g hg
       rw [hQX R hRK]
@@ -332,10 +341,10 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
       (pCoreOf_isPGroup 2 K)).trans (h5.1.trans h5.2)
   have hTH : T ⊓ H < T := lt_of_le_of_ne inf_le_left fun heq =>
     c.not_le_H h37 h38 h39 hIH (heq ▸ inf_le_right)
-  obtain ⟨t, htT, htN, htS⟩ := exists_mem_normalizer_not_mem c.hyp421.sylow.1 hTH
+  obtain ⟨t, htT, htN, htS⟩ := exists_mem_normalizer_ssub_twoGroup c.hyp421.sylow.1 hTH
   have htH : t ∉ H := fun h => htS ⟨htT, h⟩
   have hRt : R.map (MulAut.conj t).toMonoidHom = R := c.map_conj_pCoreOf_I hy h37 h38 h39 htT htN
-  have htR : t ∈ Subgroup.normalizer (R : Set G) := mem_normalizer_of_map_conj_le hRt.le
+  have htR : t ∈ Subgroup.normalizer (R : Set G) := mem_normalizer_of_map_le hRt.le
   have htL : t ∈ Subgroup.normalizer (L : Set G) := c.normal (c.hyp421.T_le htT)
   have hmaxR : ∀ {B : Subgroup G} {g : G}, IsMaxElemAbelian S₀ B → B ≤ R →
       g ∈ Subgroup.normalizer (R : Set G) →
@@ -348,7 +357,7 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
     intro heq
     apply htH
     rw [← hNU]
-    exact mem_normalizer_of_map_conj_le heq.le
+    exact mem_normalizer_of_map_le heq.le
   have hUtA : U.map (MulAut.conj t).toMonoidHom = A :=
     (hAS _ (hmaxR hUmax hUR htR)).resolve_left hUtne
   have hAR : A ≤ R := by
@@ -370,11 +379,11 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
     · exfalso
       apply hAU'
       have hUx : U.map (MulAut.conj x).toMonoidHom = U :=
-        map_conj_eq_of_mem_normalizer (hLHU hx)
+        map_conj_eq_self (hLHU hx)
       exact Subgroup.map_injective (MulAut.conj x).injective (h.trans hUx.symm)
-    · exact mem_normalizer_of_map_conj_le h.le
+    · exact mem_normalizer_of_map_le h.le
   have htLH : t ∈ Subgroup.normalizer (LH : Set G) := by
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     have hLHt : ⁅LH.map (MulAut.conj t).toMonoidHom, LH.map (MulAut.conj t).toMonoidHom⁆ =
         LH.map (MulAut.conj t).toMonoidHom := by
       rw [← Subgroup.map_commutator, hLHperf]
@@ -382,7 +391,7 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp htL x).mp (perfectCore_le _ hx).1, ?_⟩
     rw [← hNU]
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨u, hu, rfl⟩
     rw [← hAt] at hu ⊢
     obtain ⟨a, ha, rfl⟩ := hu
@@ -511,7 +520,7 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
     exact C₀.neg_mem h1
   have hALU : ⁅A, LH⁆ ≤ U := by
     have h1 : ⁅A, LH⁆ = (⁅U, LH⁆).map (MulAut.conj t).toMonoidHom := by
-      rw [Subgroup.map_commutator, hUtA, map_conj_eq_of_mem_normalizer htLH]
+      rw [Subgroup.map_commutator, hUtA, map_conj_eq_self htLH]
     rw [h1]
     rintro _ ⟨w, hw, rfl⟩
     have hwU : w ∈ U := commutator_le_left_of_le_normalizer hLHU hw
@@ -544,7 +553,7 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
     obtain ⟨k, rfl⟩ := hα' γ
     have h1 := haKK k k.2
     have h2 : α' (⟨a, haK⟩ * k * (⟨a, haK⟩ : ↥K)⁻¹ * k⁻¹) = 1 := by
-      rw [← MonoidHom.mem_ker, hkerα', ← mem_pCoreOf_iff']
+      rw [← MonoidHom.mem_ker, hkerα', ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
       simpa [commutatorElement_def] using h1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
     calc α' ⟨a, haK⟩ * α' k =
@@ -593,7 +602,7 @@ theorem not_isC134Case2_core (hKG : SL3ParabolicAutFact) (h136 : LemmaC136) {Mm 
     rw [← hr, hr1, map_one]
   have h1 : (⟨a, haK⟩ : ↥K) ∈ α'.ker := hα'a
   rw [hkerα'] at h1
-  exact haU ((mem_pCoreOf_iff' _).mpr h1)
+  exact haU ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1)
 
 theorem c41Case3_of_isC134Case2 (h2 : IsC134Case 2 (K ⊔ pCoreOf 2 I) (pCoreOf 2 I) K) :
     C41Conclusion H (pCoreOf 2 I) (H ⊓ M) (perfectCore (L ⊓ H)) ⁅reducedAggregate (L ⊔ T), L⁆ K ∧
@@ -633,7 +642,7 @@ theorem c41Case3_of_isC134Case2 (h2 : IsC134Case 2 (K ⊔ pCoreOf 2 I) (pCoreOf 
     · exfalso
       obtain ⟨m, hm, -, -, ⟨-, α₁, hα₁, hker₁, -⟩, -, -⟩ := c1
       have h1 := card_modO2_of_surjective α₁ hα₁ hker₁
-      rw [card_of_alt' (by omega) (MulEquiv.refl _), hcardK] at h1
+      rw [card_of_alt (by omega) (MulEquiv.refl _), hcardK] at h1
       rcases hm with rfl | rfl
       · exact sl3_card_ne (N := (5 + 2).factorial / 2) (Or.inl (by decide)) h1
       · exact sl3_card_ne (N := (6 + 2).factorial / 2) (Or.inr (Or.inl (by decide))) h1
@@ -646,8 +655,8 @@ theorem c41Case3_of_isC134Case2 (h2 : IsC134Case 2 (K ⊔ pCoreOf 2 I) (pCoreOf 
     · exfalso
       obtain ⟨h4, -, -⟩ := c4
       rcases h4 with h | h
-      · exact sl3_card_ne (Or.inr (Or.inl rfl)) (hcardK.symm.trans (F420.card_of_l42 h))
-      · exact sl3_card_ne (Or.inr (Or.inr rfl)) (hcardK.symm.trans (F420.card_of_l52 h))
+      · exact sl3_card_ne (Or.inr (Or.inl rfl)) (hcardK.symm.trans (Open.StatedAPI.card_of_statedClassicalModel_psl_four_two h))
+      · exact sl3_card_ne (Or.inr (Or.inr rfl)) (hcardK.symm.trans (Open.StatedAPI.card_of_statedClassicalModel_psl_five_two h))
 
 end Conf4212
 

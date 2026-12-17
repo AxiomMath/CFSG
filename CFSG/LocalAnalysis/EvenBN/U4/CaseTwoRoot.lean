@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoSeven
 public import CFSG.LocalAnalysis.EvenBN.Common.Diagonal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,7 +14,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 section Generic
@@ -78,7 +83,7 @@ theorem sup_inf_centralizer_le_map_diagonalHom (ht : t * t = 1)
     intro a ha b hb
     exact (mem_centralizer_iff.1 (commutator_eq_bot_iff_le_centralizer.1 hcomm (hXA ha)) b
       (map_mono hXA hb)).symm
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hxX
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hxX
   obtain ⟨c, hcX, rfl⟩ := hb
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at hxt ⊢
   have h1 : t⁻¹ * (a * (t⁻¹ * c * t)) * t = a * (t⁻¹ * c * t) := by
@@ -195,8 +200,8 @@ theorem V1'_le_centralizer_V2't (hS : Setting h L η t Q T) {D : Subgroup G} (hW
   rintro _ ⟨v, hv, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
   have hw : 𝓻₂ * 𝓻₁ * 𝓻₂ * v * (𝓻₂ * 𝓻₁ * 𝓻₂)⁻¹ ∈ 𝓨t :=
-    Common.mem_map_conj_inv_iff.1 (mem_inf.1 hv).2
-  have hw' : 𝓻₂ * 𝓻₁ * y * (𝓻₂ * 𝓻₁)⁻¹ ∈ 𝓨t := Common.mem_map_conj_inv_iff.1 (mem_inf.1 hy).1
+    mem_conjMap.1 (mem_inf.1 hv).2
+  have hw' : 𝓻₂ * 𝓻₁ * y * (𝓻₂ * 𝓻₁)⁻¹ ∈ 𝓨t := mem_conjMap.1 (mem_inf.1 hy).1
   have hcv : 𝓻₁ * 𝓻₂ * 𝓻₁ * v * (𝓻₁ * 𝓻₂ * 𝓻₁)⁻¹ ∈ D := by
     have e : 𝓻₁ * 𝓻₂ * 𝓻₁ * v * (𝓻₁ * 𝓻₂ * 𝓻₁)⁻¹ =
         𝓻₂ * (𝓻₁ * (𝓻₂ * 𝓻₁ * 𝓻₂ * v * (𝓻₂ * 𝓻₁ * 𝓻₂)⁻¹) * 𝓻₁⁻¹) * 𝓻₂⁻¹ := by
@@ -230,9 +235,9 @@ theorem R1G_mem_normalizer_K1' [Fintype k] (hS : Setting h L η t Q T)
     (hZ : (2 ^ f) ^ 4 < Nat.card (CFSG.centerIn 𝓤)) :
     𝓻₁ ∈ normalizer ((𝓚 : Subgroup G) : Set G) := by
   rw [← hS.commutator_K1 hk hψA hψt hZ]
-  have hK := mem_normalizer_sup (hS.M1_le_normalizer_F1 hS.R1G_mem_M1)
+  have hK := BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.M1_le_normalizer_F1 hS.R1G_mem_M1)
     (Common.le_normalizer_prodFactorOne ψ hS.R1G_mem_M1)
-  exact mem_normalizer_commutator hK hK
+  exact mem_normalizer_commutator' hK hK
 
 theorem commutator_K1'_map_conj_inv [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {α : miyamotoN1G h L η ≃* SL(2, k)}
@@ -266,8 +271,8 @@ theorem range_diagonalHom_K1' [Fintype k] (hS : Setting h L η t Q T)
   refine le_antisymm ?_ ?_
   · have hle : 𝓚 ≤ ((miyamotoA1G h L η ⊔ miyamotoN1G h L η).comap
         (Common.diagonalHom 𝓚 t hc)).map (𝓚 : Subgroup G).subtype := by
-      refine sup_le (fun y hy => ⟨⟨y, mem_sup_left hy⟩, mem_sup_left ?_, rfl⟩)
-        (fun x hx => ⟨⟨x, mem_sup_right hx⟩, mem_sup_right ?_, rfl⟩)
+      refine sup_le (fun y hy => ⟨⟨y, Subgroup.mem_sup_left hy⟩, Subgroup.mem_sup_left ?_, rfl⟩)
+        (fun x hx => ⟨⟨x, Subgroup.mem_sup_right hx⟩, Subgroup.mem_sup_right ?_, rfl⟩)
       · rw [← hS.F1_inf_C]
         refine mem_inf.2 ⟨?_, Common.range_diagonalHom_le hc hS.t_mul_t ⟨_, rfl⟩⟩
         rw [Common.diagonalHom_apply]
@@ -373,7 +378,7 @@ theorem F1_r2_inf_C_le_map_diagonalHom [Fintype k] (hS : Setting h L η t Q T)
   have hrC : 𝓻₂ ∈ centralizer ({t} : Set G) := hS.L_le_centralizer hS.R2G_mem_L
   have hrt : 𝓻₂ * t = t * 𝓻₂ := mem_centralizer_singleton_iff.1 hrC
   have hb' : 𝓻₂ * b * 𝓻₂⁻¹ ∈ miyamotoF1G h L η t ⊓ centralizer ({t} : Set G) :=
-    mem_inf.2 ⟨Common.mem_map_conj_inv_iff.1 hbF, mul_mem (mul_mem hrC hbC) (inv_mem hrC)⟩
+    mem_inf.2 ⟨mem_conjMap.1 hbF, mul_mem (mul_mem hrC hbC) (inv_mem hrC)⟩
   obtain ⟨w, hwD, hwY, hw⟩ := (mem_map_diagonalHom_iff hcomm).1
     (hS.F1_inf_C_le_map_diagonalHom hk hψt hZ hWD hcomm hinf hb')
   refine (mem_map_diagonalHom_iff hcomm).2 ⟨𝓻₂⁻¹ * w * 𝓻₂,
@@ -395,7 +400,7 @@ theorem inf_le_map_diagonalHom_V2' [Fintype k] (hS : Setting h L η t Q T)
       ((𝓥₂' : Subgroup G).subgroupOf D).map (Common.diagonalHom D t hcomm) := by
   intro a ha
   obtain ⟨ha₁, ha₂⟩ := mem_inf.1 ha
-  rw [Common.mem_map_conj_inv_iff] at ha₁ ha₂
+  rw [mem_conjMap] at ha₁ ha₂
   have hr₁C : 𝓻₁ ∈ centralizer ({t} : Set G) := hS.L_le_centralizer hS.R1G_mem_L
   have hA₁C : miyamotoA1G h L η ≤ centralizer ({t} : Set G) := hS.A1G_le_PG.trans hS.PG_le_C
   have hr₁F : 𝓻₁ ∈ normalizer (miyamotoF1G h L η t : Set G) :=
@@ -406,7 +411,7 @@ theorem inf_le_map_diagonalHom_V2' [Fintype k] (hS : Setting h L η t Q T)
     (mem_normalizer_iff.1 hr₁F _).1 (hS.A1_le_F1 ha₁)
   have hbF' : 𝓻₁ * (𝓻₂ * a * 𝓻₂⁻¹) * 𝓻₁⁻¹ ∈
       (miyamotoF1G h L η t).map (MulAut.conj 𝓻₂⁻¹).toMonoidHom := by
-    rw [Common.mem_map_conj_inv_iff]
+    rw [mem_conjMap]
     have e : 𝓻₂ * (𝓻₁ * (𝓻₂ * a * 𝓻₂⁻¹) * 𝓻₁⁻¹) * 𝓻₂⁻¹ =
         𝓻₂ * 𝓻₁ * 𝓻₂ * a * (𝓻₂ * 𝓻₁ * 𝓻₂)⁻¹ := by group
     rw [e]
@@ -427,14 +432,14 @@ theorem inf_le_map_diagonalHom_V2' [Fintype k] (hS : Setting h L η t Q T)
   · have e : (𝓻₁ * 𝓻₂)⁻¹ * w' * (𝓻₁ * 𝓻₂) = 𝓻₂⁻¹ * (𝓻₁⁻¹ * w' * 𝓻₁) * 𝓻₂ := by group
     rw [e]
     exact map_conj_inv_le_of_mem_normalizer hr₂ hYD (Common.conj_mem_map_conj_inv 𝓻₂ hv₁)
-  · refine mem_inf.2 ⟨Common.mem_map_conj_inv_iff.2 ?_, Common.mem_map_conj_inv_iff.2 ?_⟩
+  · refine mem_inf.2 ⟨mem_conjMap.2 ?_, mem_conjMap.2 ?_⟩
     · have e : 𝓻₂ * ((𝓻₁ * 𝓻₂)⁻¹ * w' * (𝓻₁ * 𝓻₂)) * 𝓻₂⁻¹ = 𝓻₁⁻¹ * w' * 𝓻₁ := by group
       rw [e]
       exact hv₁
     · have e : 𝓻₂ * 𝓻₁ * 𝓻₂ * ((𝓻₁ * 𝓻₂)⁻¹ * w' * (𝓻₁ * 𝓻₂)) * (𝓻₂ * 𝓻₁ * 𝓻₂)⁻¹ =
           𝓻₂ * w' * 𝓻₂⁻¹ := by group
       rw [e]
-      exact Common.mem_map_conj_inv_iff.1 hw'Y
+      exact mem_conjMap.1 hw'Y
   · rw [← conj_diagonal_eq hgt, hw']
     group
 
@@ -455,8 +460,8 @@ theorem D_le_W'_sup_V2' [Fintype k] (hS : Setting h L η t Q T)
   rw [miyamotoA2G_sup_N2G_eq]
   refine sup_le ((hS.PG_le_map_diagonalHom hk hψA hψt hZ hWD hcomm hinf).trans ?_)
     ((hS.inf_le_map_diagonalHom_V2' hk hψt hZ hWD hr₂ hcomm hinf).trans ?_)
-  · exact map_mono fun x hx => mem_subgroupOf.2 (mem_sup_left (mem_subgroupOf.1 hx))
-  · exact map_mono fun x hx => mem_subgroupOf.2 (mem_sup_right (mem_subgroupOf.1 hx))
+  · exact map_mono fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_subgroupOf.1 hx))
+  · exact map_mono fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_subgroupOf.1 hx))
 
 theorem inf_le_map_diagonalHom_V1' [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {α : miyamotoN1G h L η ≃* SL(2, k)}
@@ -474,12 +479,12 @@ theorem inf_le_map_diagonalHom_V1' [Fintype k] (hS : Setting h L η t Q T)
       ((𝓥₁' : Subgroup G).subgroupOf 𝓚).map (Common.diagonalHom 𝓚 t hc) := by
   intro a ha
   obtain ⟨ha₁, ha₂⟩ := mem_inf.1 ha
-  rw [Common.mem_map_conj_inv_iff] at ha₁ ha₂
+  rw [mem_conjMap] at ha₁ ha₂
   have hbC : 𝓻₁ * a * 𝓻₁⁻¹ ∈ centralizer ({t} : Set G) :=
     (hS.A2G_le_PG.trans hS.PG_le_C) ha₂
   have hbF2 : 𝓻₁ * a * 𝓻₁⁻¹ ∈ miyamotoF2G h L η t Q := (hS.F2_inf_C.ge.trans inf_le_left) ha₂
   have hbF1 : 𝓻₁ * a * 𝓻₁⁻¹ ∈ (miyamotoF1G h L η t).map (MulAut.conj 𝓻₂⁻¹).toMonoidHom := by
-    rw [Common.mem_map_conj_inv_iff]
+    rw [mem_conjMap]
     have e : 𝓻₂ * (𝓻₁ * a * 𝓻₁⁻¹) * 𝓻₂⁻¹ = 𝓻₂ * 𝓻₁ * a * (𝓻₂ * 𝓻₁)⁻¹ := by group
     rw [e]
     exact hS.A1_le_F1 ha₁
@@ -495,10 +500,10 @@ theorem inf_le_map_diagonalHom_V1' [Fintype k] (hS : Setting h L η t Q T)
   refine (mem_map_diagonalHom_iff hc).2 ⟨𝓻₁⁻¹ * w' * 𝓻₁,
     map_conj_inv_le_of_mem_normalizer (hS.R1G_mem_normalizer_K1' hk hψA hψt hZ)
       (inf_le_left.trans inf_le_right) (Common.conj_mem_map_conj_inv 𝓻₁ hwW),
-    mem_inf.2 ⟨Common.mem_map_conj_inv_iff.2 ?_, Common.conj_mem_map_conj_inv 𝓻₁ hwW⟩, ?_⟩
+    mem_inf.2 ⟨mem_conjMap.2 ?_, Common.conj_mem_map_conj_inv 𝓻₁ hwW⟩, ?_⟩
   · have e : 𝓻₂ * 𝓻₁ * (𝓻₁⁻¹ * w' * 𝓻₁) * (𝓻₂ * 𝓻₁)⁻¹ = 𝓻₂ * w' * 𝓻₂⁻¹ := by group
     rw [e]
-    exact Common.mem_map_conj_inv_iff.1 hw'Y
+    exact mem_conjMap.1 hw'Y
   · rw [← conj_diagonal_eq hr₁t, hw']
     group
 
@@ -520,8 +525,8 @@ theorem K1'_le_W'_sup_V1' [Fintype k] (hS : Setting h L η t Q T)
   rw [hS.range_diagonalHom_K1' hk hψA hψt hZ hc, miyamotoA1G_sup_N1G_eq]
   refine sup_le ((hS.PG_le_map_diagonalHom hk hψA hψt hZ inf_le_right hc hinfK).trans ?_)
     ((hS.inf_le_map_diagonalHom_V1' hk hψA hψt hZ hWD hr₂ hcomm hinf hc).trans ?_)
-  · exact map_mono fun x hx => mem_subgroupOf.2 (mem_sup_left (mem_subgroupOf.1 hx))
-  · exact map_mono fun x hx => mem_subgroupOf.2 (mem_sup_right (mem_subgroupOf.1 hx))
+  · exact map_mono fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_subgroupOf.1 hx))
+  · exact map_mono fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_subgroupOf.1 hx))
 
 theorem map_conj_D_le_centralizer_K1' [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {α : miyamotoN1G h L η ≃* SL(2, k)}

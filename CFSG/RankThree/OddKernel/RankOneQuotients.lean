@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 
 public section
 
@@ -38,22 +39,6 @@ theorem localRank_quotient_le_of_surjective {G : Type*} [Group G] [Finite G] {p 
   have h := hab _ _ ψ hψ ((pRank_normalizer_le_localRank hp hT'0 hT'2).trans hloc)
   change CFSG.Open.pRank p (normalizer (U : Set (G ⧸ N))) ≤ b
   rwa [pRank_eq_pRank_top_subgroup, ← pRank_eq_open_pRank_top]
-
-theorem pRank_le_one_of_surjective {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M L : Type*} [Group M]
-    [Group L] [Finite M] [Finite L] (ψ : M →* L) (hψ : Function.Surjective ψ)
-    (hM : pRank p M ≤ 1) : pRank p L ≤ 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨P₀⟩ : Nonempty (Sylow p M) := inferInstance
-  have hP₀ : pRank p (P₀ : Subgroup M) ≤ 1 := (pRank_sylow P₀).2 ▸ hM
-  have hcyc : IsCyclic (P₀ : Subgroup M) :=
-    ((CFSG.LocalAnalysis.ComponentInitial.pgroup_rank_one_classification hp P₀.isPGroup).1
-      hP₀).resolve_right fun h => hp2 h.1
-  have hQ : IsCyclic ((P₀.mapSurjective hψ : Sylow p L) : Subgroup L) := by
-    rw [Sylow.coe_mapSurjective]
-    exact isCyclic_of_surjective (ψ.subgroupMap _) (ψ.subgroupMap_surjective _)
-  rw [← (pRank_sylow (P₀.mapSurjective hψ)).2]
-  exact (CFSG.LocalAnalysis.ComponentInitial.pgroup_rank_one_classification hp
-    (P₀.mapSurjective hψ).isPGroup).2 (Or.inl hQ)
 
 theorem odd_prime_two_local_rank_one_quotients {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {G : Type u} [Group G] [Finite G] (N : Subgroup G) [N.Normal] (hloc : localRank p G ≤ 1) :

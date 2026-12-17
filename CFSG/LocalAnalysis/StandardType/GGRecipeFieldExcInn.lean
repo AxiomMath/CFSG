@@ -105,15 +105,6 @@ theorem chevFieldInnOn_isRoot_of_hom (τ : Tag) (K : Type) [Field K] [Finite K]
     ChevFieldInnOn K τ (IsRoot τ) :=
   chevFieldInnOn_isRoot_of_inner τ K fun σ x hα => by rw [← hΘ σ, hα, hinn]
 
-theorem pow_apply_of_sq' {K : Type} [Field K] {φ : K ≃+* K} (hφ : ∀ x, φ x = x ^ 2) :
-    ∀ (k : ℕ) (x : K), (φ ^ k) x = x ^ 2 ^ k := by
-  intro k
-  induction k with
-  | zero => intro x; simp
-  | succ k ih =>
-    intro x
-    rw [pow_succ, RingAut.mul_apply, hφ, ih, ← pow_mul, pow_succ, mul_comm]
-
 theorem eq_one_of_entrywise_eq_conj_F4 {f : ℕ} (hf : 1 ≤ f)
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^ f) (σ : K ≃+* K)
     (x : adjointGroup CFSG.LieType.Ree.ReeTag.F4.tag K)
@@ -128,7 +119,7 @@ theorem eq_one_of_entrywise_eq_conj_F4 {f : ℕ} (hf : 1 ≤ f)
     obtain ⟨k, hk⟩ := hmem
     exact ⟨k % f, Nat.mod_lt _ (by omega), by rw [← hk, ← hord, pow_mod_orderOf]⟩
   have hσc : ∀ c, (Fr ^ j) c = c ^ CFSG.LieType.Ree.ReeTag.F4.prime ^ j :=
-    fun c => pow_apply_of_sq' hFr j c
+    fun c => excTw_pow_sq_apply hFr j c
   have h1 : entrywiseAdjointAut CFSG.LieType.Ree.ReeTag.F4.tag (Fr ^ j) =
       exactNormalAut CFSG.LieType.Ree.ReeTag.F4.tag K 1 (Fr ^ j) 0 := by
     refine MulEquiv.ext fun h => Subtype.ext ?_

@@ -58,37 +58,37 @@ theorem xOp_single_apply (i : Fin Tag.G2.rank) (c : R) (b x : Label .G2) :
     xOp .G2 R i c (Finsupp.single b 1) x = colX R i c b x := by
   rw [xOp, Finsupp.linearCombination_single, one_smul]
   rcases b with j | ⟨α, hα⟩
-  · simp only [colX, ind, hVec, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply,
-      smul_eq_mul, rootVec_apply, mul_assoc]
+  · simp only [colX, ind, hVec, add_apply, smul_apply, Finsupp.single_apply,
+      smul_eq_mul, rootVec_apply, mul_assoc, @eq_comm _ x]
   · simp only [colX]
     by_cases h1 : α = Pi.single i 1
-    · simp [h1, ind, Finsupp.single_apply]
+    · simp [h1, ind, Finsupp.single_apply, @eq_comm _ x]
     · rw [ite_eq_right h1, ite_eq_right h1]
       by_cases h2 : α = -Pi.single i 1
       · rw [ite_eq_left h2, ite_eq_left h2]
-        simp only [ind, hVec, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply,
-          rootVec_apply, smul_eq_mul]
-      · rw [ite_eq_right h2, ite_eq_right h2, Finsupp.finsetSum_apply, stringUp_eq hα,
+        simp only [ind, hVec, add_apply, smul_apply, Finsupp.single_apply,
+          rootVec_apply, smul_eq_mul, @eq_comm _ x]
+      · rw [ite_eq_right h2, ite_eq_right h2, sum_apply, stringUp_eq hα,
           stringDown_eq hα]
-        simp only [Finsupp.smul_apply, rootVec_apply, smul_eq_mul]
+        simp only [smul_apply, rootVec_apply, smul_eq_mul]
 
 theorem yOp_single_apply (i : Fin Tag.G2.rank) (c : R) (b x : Label .G2) :
     yOp .G2 R i c (Finsupp.single b 1) x = colY R i c b x := by
   rw [yOp, Finsupp.linearCombination_single, one_smul]
   rcases b with j | ⟨α, hα⟩
-  · simp only [colY, ind, hVec, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply,
-      smul_eq_mul, rootVec_apply, mul_assoc]
+  · simp only [colY, ind, hVec, add_apply, smul_apply, Finsupp.single_apply,
+      smul_eq_mul, rootVec_apply, mul_assoc, @eq_comm _ x]
   · simp only [colY]
     by_cases h1 : α = -Pi.single i 1
-    · simp [h1, ind, Finsupp.single_apply]
+    · simp [h1, ind, Finsupp.single_apply, @eq_comm _ x]
     · rw [ite_eq_right h1, ite_eq_right h1]
       by_cases h2 : α = Pi.single i 1
       · rw [ite_eq_left h2, ite_eq_left h2]
-        simp only [ind, hVec, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply,
-          rootVec_apply, smul_eq_mul]
-      · rw [ite_eq_right h2, ite_eq_right h2, Finsupp.finsetSum_apply, stringUp_eq hα,
+        simp only [ind, hVec, add_apply, smul_apply, Finsupp.single_apply,
+          rootVec_apply, smul_eq_mul, @eq_comm _ x]
+      · rw [ite_eq_right h2, ite_eq_right h2, sum_apply, stringUp_eq hα,
           stringDown_eq hα]
-        simp only [Finsupp.smul_apply, rootVec_apply, smul_eq_mul]
+        simp only [smul_apply, rootVec_apply, smul_eq_mul]
 
 variable {S : Type*} [CommRing S] (σ : R →+* S)
 

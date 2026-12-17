@@ -65,11 +65,6 @@ theorem one_unpack (d : Nat) : (ops2 d).one = unpackR d (idF d) := by
   rw [unpackR_eqP, CFSG.KS.SporSch.PF2.idF_unpack]
   rfl
 
-theorem eq_unpack {d A B : Nat} (h : Nat.beq A B = true) :
-    (ops2 d).eq (unpackR d A) (unpackR d B) = true := by
-  rw [Nat.eq_of_beq_eq_true h]
-  exact beq_self_eq_true _
-
 theorem vne_unpack (d k P : Nat) :
     (ops2 d).vne ((ops2 d).vmul ((ops2 d).unit k) (unpackR d P)) ((ops2 d).unit k) =
       (List.range d).any fun j => (vmF d P (1 <<< k)).testBit j != (1 <<< k : Nat).testBit j := by

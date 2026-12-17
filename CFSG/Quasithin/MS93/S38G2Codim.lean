@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -188,13 +191,6 @@ theorem exists_mem_botLayer [Finite ↥Q] (hQ : IsPGroup 2 ↥Q) (hNH : N ≤ H)
     rw [h2, orderOf_one] at hz
     exact absurd hz (by norm_num)
 
-theorem commutator_top_eq_top {L : Subgroup Γ} (h : ⁅L, L⁆ = L) :
-    ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = ⊤ := by
-  have e : (⊤ : Subgroup ↥L).map L.subtype = L := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective L.subtype_injective
-  rw [Subgroup.map_commutator, e, h]
-
 theorem range_eq_bot_of_perfect {P S : Type*} [Group P] [Group S] [Group.IsSolvable S]
     (f : P →* S)
     (hP : ⁅(⊤ : Subgroup P), (⊤ : Subgroup P)⁆ = ⊤) : f.range = ⊥ := by
@@ -261,7 +257,7 @@ theorem commutator_le_of_relIndex_le_four {K E L : Subgroup Γ} (hEK : E ≤ K)
     exact h4
   have : Group.IsSolvable (Equiv.Perm (↥K ⧸ E.subgroupOf K)) := Equiv.Perm.isSolvable hcard
   set ψ := quotAct (K := K) (E := E) hLK hLE
-  have hr := range_eq_bot_of_perfect (MonoidHom.comp (MulAut.toPerm _) ψ) (commutator_top_eq_top hL)
+  have hr := range_eq_bot_of_perfect (MonoidHom.comp (MulAut.toPerm _) ψ) (top_perfect hL)
   rw [Subgroup.commutator_le]
   intro k hk l hl
   have h1 : MulAut.toPerm _ (ψ ⟨l, hl⟩) = 1 := by
@@ -330,25 +326,12 @@ theorem two_step {N J H L : Subgroup Γ} (hNJ : N ≤ J) (hJN : J ≤ Subgroup.n
     exact hcomm _ _
   intro l hl
   have h1 : (⟨l, hl⟩ : ↥L) ∈ θ.ker := by
-    rw [commutator_top_eq_top hL] at hker
+    rw [top_perfect hL] at hker
     exact hker (Subgroup.mem_top _)
   rw [MonoidHom.mem_ker] at h1
   change QuotientGroup.mk _ = 1 at h1
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
   exact h1
-
-theorem commutator_le_self_of {H L : Subgroup Γ} (hLH : L ≤ Subgroup.normalizer (H : Set Γ)) :
-    ⁅H, L⁆ ≤ H :=
-  Subgroup.le_normalizer_iff_commutator_le_left.1 hLH
-
-theorem le_normalizer_of_conj {S E : Subgroup Γ} (h : ∀ g ∈ S, ∀ e ∈ E, g * e * g⁻¹ ∈ E) :
-    S ≤ Subgroup.normalizer (E : Set Γ) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro e
-  refine ⟨h g hg e, fun he => ?_⟩
-  have := h g⁻¹ (S.inv_mem hg) _ he
-  simpa [mul_assoc] using this
 
 variable {L A₁ A₂ : Subgroup Γ}
 
@@ -374,7 +357,7 @@ theorem commutator_botLayer_le [Finite ↥Q] (hNH : N ≤ H) (hHQ : H ≤ Q)
     rw [e]
     exact N.mul_mem hn ((Subgroup.mem_normalizer_iff.mp (hLN hl) _).mp (N.inv_mem hn))
   have hKE : K ≤ Subgroup.normalizer (E : Set Γ) := by
-    refine le_normalizer_of_conj fun k hk e he => ?_
+    refine le_normalizer_of_forall_conj fun k hk e he => ?_
     have hc : ⁅e⁻¹, k⁆ ∈ N := commutator_mem_of_botLayer (K.inv_mem (hEK he)) hk
     have e1 : k * e * k⁻¹ = e * ⁅e⁻¹, k⁆ := by
       simp only [commutatorElement_def]
@@ -383,7 +366,7 @@ theorem commutator_botLayer_le [Finite ↥Q] (hNH : N ≤ H) (hHQ : H ≤ Q)
     exact E.mul_mem he (hNE hc)
   have hLK : L ≤ Subgroup.normalizer (K : Set Γ) := le_normalizer_botLayer hLN hLH hLQ
   have hLE : L ≤ Subgroup.normalizer (E : Set Γ) := by
-    refine le_normalizer_of_conj fun l hl e he => ?_
+    refine le_normalizer_of_forall_conj fun l hl e he => ?_
     obtain ⟨⟨heN, he'⟩, heK⟩ := he
     refine ⟨⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ (hLN hl) heN) (Subgroup.inv_mem _ (hLN hl)),
       fun l' hl' => ?_⟩, (Subgroup.mem_normalizer_iff.mp (hLK hl) e).mp heK⟩
@@ -453,7 +436,7 @@ theorem commutator_le_of_codim [Finite ↥Q] (hQ : IsPGroup 2 ↥Q) (hHQ : H ≤
   | _ n ih =>
   intro N hn hNH hQN hLN hA₁N hA₂N hc₁ hc₂
   by_cases hHN : H ≤ N
-  · exact (commutator_le_self_of hLH).trans hHN
+  · exact (comm_le_of_le_normalizer hLH).trans hHN
   set K := botLayer N H Q with hKdef
   have hKH : K ≤ H := botLayer_le
   have hNK : N ≤ K := le_botLayer hNH hHQ hQN

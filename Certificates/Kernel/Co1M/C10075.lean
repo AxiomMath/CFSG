@@ -23,7 +23,7 @@ theorem checks_k : orbitCheck 4096 8386560 [1] = true ∧ orbitCheck 1 8292375 [
   obtain ⟨x₁, x₂, p₁, p₂, xg, pg⟩ := stab_gens
   obtain ⟨H₃, hH₃, hk₃⟩ := images p₁ p₂ T3_ok u3_lt
   obtain ⟨H₄, hH₄, hk₄⟩ := images p₁ p₂ T4_ok (u := 3) (by norm_num)
-  obtain ⟨m1, m2⟩ := and2 mems75
+  obtain ⟨m1, m2⟩ := CFSG.KC.Co1B.andB_true mems75
   obtain ⟨-, -, tg⟩ := and3 trs75
   obtain ⟨-, -, fg⟩ := and3 fixes75
   have hw₃ : v₂ + toVecD 24 u3v75 ∈ orb co1Act v₃ := by

@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.Spor.TabWords
 import CFSG.Certificates.Kernel.Fi22LH.Prim
 import CFSG.Certificates.Kernel.Fi22LH.Acc
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -14,16 +16,6 @@ open CFSG.Sporadic.Fi22.Native CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.KS.
   CFSG.KC.Enum
 
 variable {D : LHData}
-
-theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  by_cases e : a = b
-  · rw [beq_true e, decide_eq_true e]
-  · rw [beq_false e, decide_eq_false e]
-
-theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  by_cases e : a < b
-  · rw [blt_true e, decide_eq_true e]
-  · rw [blt_false e, decide_eq_false e]
 
 theorem ent_al (hO : OrbOK) (h : LHChecks D) {x : Nat} (hx : x < 3510) :
     ap orbL.alpha x = ent D.al x ∧ ent D.al x < 3510 ∧ ent D.al (ent D.al x) = x := by
@@ -40,7 +32,7 @@ theorem ent_be (hO : OrbOK) (h : LHChecks D) {x : Nat} (hx : x < 3510) :
 theorem bi_spec (h : LHChecks D) {x : Nat} (hx : x < 3510) :
     ent D.bi x < 3510 ∧ ent D.be (ent D.bi x) = x := by
   have e := allN_iff.1 h.bi x hx
-  rw [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at e
+  rw [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at e
   exact e
 
 theorem bi_surj (h : LHChecks D) {y : Nat} (hy : y < 3510) : ∃ x < 3510, ent D.bi x = y := by
@@ -72,7 +64,7 @@ theorem tall_at (h : LHChecks D) {k : Nat} (hk : k < 3510) :
   have hs := h.tall (k / 135) (by omega)
   unfold tallSl at hs
   have := allN_iff.1 hs (k % 135) (Nat.mod_lt _ (by decide))
-  rw [strictB_eq] at this
+  rw [KC.C690.gcSB] at this
   have e : Nat.add (Nat.mul (nat_lit 135) (k / 135)) (k % 135) = k := by
     change 135 * (k / 135) + k % 135 = k
     omega
@@ -81,7 +73,7 @@ theorem tall_at (h : LHChecks D) {k : Nat} (hk : k < 3510) :
 
 theorem row_zero (h : LHChecks D) : D.R 0 = D.al := by
   have := tall_at h (k := 0) (by decide)
-  rw [beq_true rfl] at this
+  rw [beq_t rfl] at this
   exact Nat.eq_of_beq_eq_true this
 
 theorem row_succ (h : LHChecks D) {k : Nat} (hk : k < 3510) (hk0 : 0 < k) :
@@ -89,34 +81,18 @@ theorem row_succ (h : LHChecks D) {k : Nat} (hk : k < 3510) (hk0 : 0 < k) :
       if ent D.ol k = 1 then ent D.al (ent (D.R (ent D.op k)) (ent D.al x))
       else ent D.be (ent (D.R (ent D.op k)) (ent D.bi x)) := by
   have := tall_at h hk
-  rw [beq_false (show k ≠ 0 by omega)] at this
+  rw [nbeqF (show k ≠ 0 by omega)] at this
   change rowK D.R D.al D.be D.bi D.op D.ol k = true at this
   unfold rowK at this
-  rw [strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq, strictB_eq, strictB_eq, strictB_eq,
-    strictB_eq] at this
+  rw [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, KC.C690.gcSB, KC.C690.gcSB, KC.C690.gcSB,
+    KC.C690.gcSB] at this
   obtain ⟨hp, hall⟩ := this
   refine ⟨hp, fun x hx => ?_⟩
   have e := Nat.eq_of_beq_eq_true (allN_iff.1 hall x hx)
   rw [e]
   by_cases hl : ent D.ol k = 1
-  · rw [ite_eq_left hl, beq_true hl]
-  · rw [ite_eq_right hl, beq_false hl]
-
-theorem tr_congr {n : Nat} {t : Table} {f g : Nat → Nat} (h : TR n t f) (hfg : ∀ i < n, f i = g i) :
-    TR n t g :=
-  ⟨h.1, fun i hi => by rw [← hfg i hi]; exact h.2 i hi⟩
-
-theorem compT_TR' {n : Nat} {P Q : Table} {f g : Nat → Nat} (hP : TR n P f) (hQ : TR n Q g) :
-    TR n (compT n P Q) fun x => f (g x) := by
-  refine ⟨by simp [compT], fun i hi => ?_⟩
-  obtain ⟨hq1, hq2⟩ := hQ.2 i hi
-  obtain ⟨hp1, hp2⟩ := hP.2 _ hq2
-  refine ⟨?_, hp2⟩
-  unfold ap compT
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-  have e : (Q[i]!).toNat = g i := hq1
-  rw [e]
-  exact hp1
+  · rw [ite_eq_left hl, beq_t hl]
+  · rw [ite_eq_right hl, nbeqF hl]
 
 theorem alpha_TR (hO : OrbOK) (h : LHChecks D) : TR 3510 orbL.alpha (ent D.al) :=
   ⟨hO.1, fun _i hi => ⟨(ent_al hO h hi).1, (ent_al hO h hi).2.1⟩⟩
@@ -159,11 +135,11 @@ theorem cTab_TR (hO : OrbOK) (h : LHChecks D) :
       rw [cTab, dite_eq_left ⟨hk0, by rw [hpar]; exact hp⟩, hpar, hlab]
       by_cases hl : ent D.ol k = 1
       · rw [ite_eq_left (by rw [hl]; rfl)]
-        refine tr_congr (compT_TR' (compT_TR' (alpha_TR hO h) ihp) (alpha_TR hO h)) ?_
+        refine KC.Co2Eleven.Snd.tr_congr (RelTR.compT_TR (RelTR.compT_TR (alpha_TR hO h) ihp) (alpha_TR hO h)) ?_
         intro x hx
         rw [hrow x hx, ite_eq_left hl]
       · rw [ite_eq_right (by intro e; exact hl (beq_iff_eq.1 e))]
-        refine tr_congr (compT_TR' (compT_TR' (beta_TR hO h) ihp) (binv_TR hO h)) ?_
+        refine KC.Co2Eleven.Snd.tr_congr (RelTR.compT_TR (RelTR.compT_TR (beta_TR hO h) ihp) (binv_TR hO h)) ?_
         intro x hx
         rw [hrow x hx, ite_eq_right hl]
 
@@ -206,12 +182,12 @@ theorem Z_testBit (h : LHChecks D) {k : Nat} (hk : k < 3510) (x : Nat) :
   have hs := h.fix (k / 130) (by omega)
   unfold fixSl at hs
   have := allN_iff.1 hs (k % 130) (Nat.mod_lt _ (by decide))
-  rw [strictB_eq] at this
+  rw [KC.C690.gcSB] at this
   have e : Nat.add (Nat.mul (nat_lit 130) (k / 130)) (k % 130) = k := by
     change 130 * (k / 130) + k % 130 = k
     omega
-  rw [e, strictB_eq] at this
-  rw [Nat.eq_of_beq_eq_true this, testBit_bsP_zero (by decide), beq_dec]
+  rw [e, KC.C690.gcSB] at this
+  rw [Nat.eq_of_beq_eq_true this, testBit_bsP_zero (by decide), cen_beq]
 
 theorem commBits_eq (hO : OrbOK) (h : LHChecks D) :
     commBits (tauAll orbL) = Array.ofFn (n := 3510) fun k => bitsOfNat (D.Z k.val) := by

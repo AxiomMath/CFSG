@@ -50,9 +50,6 @@ theorem h247_facts (h247 : Lemma2_4_27) (hcs : ConstrainedSetting G T M H S L)
 theorem baum_le_H (hcs : ConstrainedSetting G T M H S L) : baum S ≤ H :=
   fun _ hx => hcs.sylow.le hx.1
 
-omit [Finite G] in
-theorem baum_le_S : baum S ≤ S := fun _ hx => hx.1
-
 theorem pCoreOf_le_baum (hcs : ConstrainedSetting G T M H S L) (F : H247Facts T H S L) :
     pCoreOf 2 H ≤ baum S := by
   obtain ⟨x, hxT, hxS⟩ : ∃ x ∈ T, x ∉ S := by
@@ -238,7 +235,7 @@ theorem exists_stdData (hcs : ConstrainedSetting G T M H S L)
       rw [hl] at this
       exact this
     · have hτ : Equiv.swap (0 : Fin 5) 1 ∈ Estd := by
-        show Equiv.swap (0 : Fin 5) 1 ∈ Eset; exact Certificates.certificate12952
+        show Equiv.swap (0 : Fin 5) 1 ∈ Eset; exact StdCfg.cert14951_swap_zero_one_mem_Eset
       obtain ⟨r, hr, hπr⟩ := hDRsurj _ hτ
       have hsg : Equiv.Perm.sign (σ * (Equiv.swap (0 : Fin 5) 1)⁻¹) = 1 := by
         rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_inv]

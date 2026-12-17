@@ -55,11 +55,6 @@ theorem eq_one_of_centralizes_commutator (hZ : Subgroup.center G = ⊥)
 
 end Commutator
 
-theorem exists_noncomm_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ x y : A, x * y ≠ y * x) : ∃ x y : B, x * y ≠ y * x := by
-  obtain ⟨x, y, hxy⟩ := h
-  exact ⟨e x, e y, fun h' => hxy (e.injective (by rw [map_mul, map_mul]; exact h'))⟩
-
 section NormalForm
 
 variable {Γ A : Type*} [Group Γ] [Group A]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec3Red
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -8,58 +11,6 @@ namespace CFSG.Quasithin.H13.Ch9
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H Matrix
 open scoped Pointwise
-
-theorem le_centralizer_of_perfect_of_card_le_four {G : Type} [Group G] [Finite G]
-    {V K : Subgroup G} (hV : Nat.card ↥V ≤ 4) (hKN : K ≤ Subgroup.normalizer (V : Set G))
-    (hK : ⁅K, K⁆ = K) : K ≤ Subgroup.centralizer (V : Set G) := by
-  classical
-  have hperf : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
-  let φ : ↥K →* MulAut ↥V := V.normalizerMonoidHom.comp (Subgroup.inclusion hKN)
-  have hsolv : Group.IsSolvable (MulAut ↥V) := by
-    have h1 : Group.IsSolvable (Equiv.Perm ↥V) := Equiv.Perm.isSolvable hV
-    exact Group.isSolvable_of_isSolvable_injective (f := MulAut.toPerm ↥V)
-      (fun a b h => MulEquiv.ext fun x => congrArg (fun p => p x) h)
-  have h2 : Group.IsPerfect ↥φ.range := Group.IsPerfect.range φ
-  have h3 : Group.IsSolvable ↥φ.range := inferInstance
-  have h4 : ∀ k : ↥K, φ k = 1 := by
-    intro k
-    obtain ⟨m, hm⟩ := h3.solvable
-    have h5 := Group.IsPerfect.derivedSeries_eq_top ↥φ.range m
-    rw [hm] at h5
-    have h6 : (⟨φ k, ⟨k, rfl⟩⟩ : ↥φ.range) ∈ (⊤ : Subgroup ↥φ.range) := Subgroup.mem_top _
-    rw [← h5, Subgroup.mem_bot] at h6
-    exact congrArg Subtype.val h6
-  intro k hk
-  have h5 : (⟨k, hKN hk⟩ : ↥(Subgroup.normalizer (V : Set G))) ∈ V.normalizerMonoidHom.ker :=
-    MonoidHom.mem_ker.mpr (h4 ⟨k, hk⟩)
-  rw [Subgroup.normalizerMonoidHom_ker] at h5
-  exact Subgroup.mem_subgroupOf.mp h5
-
-theorem mem_normalizer_centralizer {G : Type} [Group G] {B : Subgroup G} {x : G}
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer (Subgroup.centralizer (B : Set G) : Set G) := by
-  have key : ∀ y ∈ Subgroup.normalizer (B : Set G), ∀ w ∈ Subgroup.centralizer (B : Set G),
-      y * w * y⁻¹ ∈ Subgroup.centralizer (B : Set G) := by
-    intro y hy w hw
-    refine Subgroup.mem_centralizer_iff.mpr fun s hs => ?_
-    have hs' : y⁻¹ * s * y ∈ B := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy) s).mp hs
-      simpa using this
-    have h2 := Subgroup.mem_centralizer_iff.mp hw _ hs'
-    calc s * (y * w * y⁻¹) = y * ((y⁻¹ * s * y) * w) * y⁻¹ := by group
-      _ = y * (w * (y⁻¹ * s * y)) * y⁻¹ := by rw [h2]
-      _ = y * w * y⁻¹ * s := by group
-  refine Subgroup.mem_normalizer_iff.mpr fun w => ⟨key x hB w, fun hw => ?_⟩
-  have := key x⁻¹ (Subgroup.inv_mem _ hB) _ hw
-  simpa [mul_assoc] using this
-
-theorem eq_one_of_odd_of_mem {G : Type} [Group G] {P : Subgroup G} (hP : IsPGroup 2 P) {x : G}
-    (hx : x ∈ P) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have h1 : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h2 := orderOf_dvd_of_pow_eq_one h1
-  have h3 : Nat.Coprime (orderOf x) (2 ^ k) := (Nat.coprime_two_right.mpr hodd).pow_right k
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h3 h2)
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -72,7 +23,7 @@ theorem T_le_normalizer_V1 :
     T ≤ Subgroup.normalizer ((fsuV T I ⊓ Subgroup.centralizer
       ((T ⊓ fsuL0 T L : Subgroup G) : Set G) : Subgroup G) : Set G) := fun _ ht =>
   Subgroup.inf_normalizer_le_normalizer_inf ⟨S.T_le_normalizer_V ht,
-    mem_normalizer_centralizer (Subgroup.inf_normalizer_le_normalizer_inf
+    mem_normalizer_centralizer_of_mem_normalizer (Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer ht, Setup.T_le_normalizer_L0 ht⟩)⟩
 
 include S in
@@ -81,7 +32,7 @@ theorem mem_normalizer_V1_of_mem_N0 {x : G}
     x ∈ Subgroup.normalizer ((fsuV T I ⊓ Subgroup.centralizer
       ((T ⊓ fsuL0 T L : Subgroup G) : Set G) : Subgroup G) : Set G) :=
   Subgroup.inf_normalizer_le_normalizer_inf ⟨S.L0_le_normalizer_V hx.1,
-    mem_normalizer_centralizer hx.2⟩
+    mem_normalizer_centralizer_of_mem_normalizer hx.2⟩
 
 omit [Finite G] in
 theorem T_le_normalizer_N0 :
@@ -177,7 +128,7 @@ theorem eq_one_of_odd (h37c : Vol2Native.A37ForSQTKCat)
   have hC := mem_centralizer_of_bar e _ h
   have hQ : (k : G) ∈ T ⊓ Subgroup.centralizer (fsuV T I : Set G) :=
     S.sup_inf_centralizer_le h37c h38c ⟨Subgroup.mem_sup_left k.2, hC⟩
-  exact eq_one_of_odd_of_mem S.isPGroup_Q hQ hodd
+  exact F53Push.eq_one_of_odd_of_mem S.isPGroup_Q hQ hodd
 
 variable {D : Subgroup G}
 
@@ -220,7 +171,7 @@ theorem pow_three_eq_one (h37c : Vol2Native.A37ForSQTKCat)
   have hodd : Odd (orderOf (x ^ 3)) := hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hmem)
   have hψ : ψ (⟨x, hDL hx⟩ ^ 3) = 1 := by
     rw [map_pow, hab, Prod.pow_mk, ← diagHom_apply, ← diagHom_apply, ← map_pow, ← map_pow,
-      pow_three_eq_one_of_card_four hK4, pow_three_eq_one_of_card_four hK4, map_one,
+      burnsideB4h_unq_pow_three hK4, burnsideB4h_unq_pow_three hK4, map_one,
       Prod.mk_one_one]
   exact hc.eq_one_of_odd h37c h38c _ hodd hψ
 
@@ -245,7 +196,7 @@ theorem exists_not_mem_centralizer_V1 (h2 : n = 2)
   obtain ⟨d, hdD, hdL, hψd⟩ := exists_mem_of_diag hdiag ω ω
   refine ⟨d, hdD, fun hdC => hω ?_⟩
   have h1 := (hc.mem_centralizer_V1_iff_diag ⟨d, hdL⟩ ω ω hψd).mp hdC
-  have h3 := pow_three_eq_one_of_card_four hK4 ω
+  have h3 := burnsideB4h_unq_pow_three hK4 ω
   calc ω = ω ^ 3 * (ω * ω)⁻¹ := by group
     _ = 1 := by rw [h3, h1, inv_one, one_mul]
 

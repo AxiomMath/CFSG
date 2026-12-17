@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.McL.Simple
 public import CFSG.Foundations.Basic
 public import Certificates.Certificate8009
+import Certificates.Kernel.CoverCenter.McCov
+import Certificates.Kernel.CoverCenter.McLFacts
 
 public section
 
@@ -10,22 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest
 
 open Subgroup CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint CFSG.CosetTable
 open scoped commutatorElement
-
-theorem McL_cover_witness :
-    ∃ g : Fin 7 → NativeSporadic.McL,
-      (∀ i, mclCoverE i ≠ 0 → g i ^ mclCoverE i = 1) ∧
-      (∀ i, mclCoverE i = 0 → g i = ⁅evalW g (mclCoverCWf i).1, evalW g (mclCoverCWf i).2⁆) ∧
-      (∀ w ∈ mclCoverRels, evalW g w = 1) ∧
-      58320 ≤ Nat.card (Subgroup.closure (Set.range g)) :=
-  Certificates.certificate8009.1
-
-theorem mcl_pres_card :
-    Finite (PG 7 mclPresWords) ∧ Nat.card (PG 7 mclPresWords) ≤ 14580 * 4 :=
-  Certificates.certificate8009.2.1
-
-theorem mcl_gamma_card :
-    Finite (PG 7 mclGammaWords) ∧ Nat.card (PG 7 mclGammaWords) ≤ 87480 * 4 :=
-  Certificates.certificate8009.2.2
 
 theorem card_center_dvd_three_of_McL_witness {X : Type} [Group X] [Finite X]
     (hX : IsQuasisimple X) (hZ : IsPGroup 3 (center X))
@@ -92,14 +78,14 @@ theorem card_center_dvd_three_of_McL
     {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X)
     (hZ : IsPGroup 3 (center X)) (e : X ⧸ center X ≃* NativeSporadic.McL) :
     Nat.card (center X) ∣ 3 := by
-  obtain ⟨g, he, hc, hrels, hH⟩ := McL_cover_witness
+  obtain ⟨g, he, hc, hrels, hH⟩ := KD.CoverMcL.witness
   have hev : ∀ w, e.symm (evalW g w) = evalW (fun i => e.symm (g i)) w := fun w =>
     map_evalW e.symm g w
   refine card_center_dvd_three_of_McL_witness hX hZ
     ((Nat.card_congr e.toEquiv).trans CFSG.Sporadic.McL.card_McL) (fun i => e.symm (g i))
     (fun i hi => by rw [← map_pow, he i hi, map_one])
     (fun i hi => by rw [← hev, ← hev, ← map_commutatorElement, ← hc i hi])
-    (fun w hw => by rw [← hev, hrels w hw, map_one]) ?_ mcl_pres_card mcl_gamma_card
+    (fun w hw => by rw [← hev, hrels w hw, map_one]) ?_ CertificateChecks.KernelCover.McCov.pres_card Certificates.mcl_gamma_card
   have h := Subgroup.card_map_of_injective (f := (e.symm : NativeSporadic.McL →* X ⧸ center X))
     (K := Subgroup.closure (Set.range g)) e.symm.injective
   rw [MonoidHom.map_closure, ← Set.range_comp] at h

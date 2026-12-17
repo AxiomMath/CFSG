@@ -146,7 +146,7 @@ theorem kerQuotMap_mul' {g g' : (Fin d → K) →ₗ[K] (Fin d → K)} (h : ∀ 
     · rw [Subgroup.coe_mul, projLift_mul]
       rfl
     · intro v
-      simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
+      simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap]
       rw [hXN y y.2, hXN x x.2]
 
 theorem isPGroup_ker_inf_ker :

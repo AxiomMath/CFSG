@@ -50,10 +50,6 @@ theorem no_component_locH3
     (IsPGroup.of_card (n := 10) (by rw [card_locQu]; norm_num))
     (le_of_eq locH3_inf_centralizer_Qu) B
 
-theorem no_component_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∀ K : Subgroup B, ¬ CFSG.IsComponent K) (K : Subgroup A) : ¬ CFSG.IsComponent K :=
-  fun hK => h _ (CFSG.LocalCores.isComponent_map_mulEquiv e hK)
-
 theorem CTI_Co2_third_centralizer_normal_two_subgroup :
     ∃ Q : Subgroup locH3, Q.Normal ∧ Nat.card Q = 1024 ∧ (∀ x y : Q, x * y = y * x) ∧
       (∀ x : Q, x * x = 1) ∧ Subgroup.centralizer (Q : Set locH3) = Q ∧

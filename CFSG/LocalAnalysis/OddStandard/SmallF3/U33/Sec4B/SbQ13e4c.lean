@@ -25,7 +25,7 @@ private theorem q13e_card_CLP_mul_le_ncard_fix_sq (h : Q13Om t L S x₁ x₂ lam
   let f : G := t * lam
   have hPK : P ≤ K := q13e_P_le_CLP h hD
   have hfL : f ∈ q13L t tau x₁ x₂ rho om := q13e_f_mem_L h hD
-  have hf_sq : f * f = 1 := q13c_tlam_sq h
+  have hf_sq : f * f = 1 := q13a_tlam_sq_aux h
   have hHnorm : ∀ k ∈ K, ∀ p ∈ P, k * p * k⁻¹ ∈ P := by
     intro k hk p hp
     exact q13d_P_normal_L h hD.A_cent k (Subgroup.mem_inf.mp hk).1 p hp

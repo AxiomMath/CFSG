@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.GMS.Facts.Co1Local
 public import CFSG.Sporadic.Co1.Module.PairsCheck
+import CFSG.Mathlib.GroupTheory.Index
+import Certificates.Kernel.Co1M.C10076
 
 public section
 
@@ -20,13 +22,6 @@ variable {G X : Type*} [Group G] [MulAction G X]
   left_inv _ := rfl
   right_inv _ := rfl
 
-theorem ncard_orbit_mul_card_inf_stabilizer (K : Subgroup G) (w : X) :
-    (MulAction.orbit K w).ncard * Nat.card ↥(K ⊓ MulAction.stabilizer G w) = Nat.card ↥K := by
-  have h := Subgroup.index_mul_card (MulAction.stabilizer (↥K) w)
-  rw [MulAction.index_stabilizer] at h
-  rw [Nat.card_congr (stabEquiv K w)]
-  exact h
-
 theorem orbit_eq_of_forall {K : Subgroup G} {w : X} {T : Set X} (hw : w ∈ T)
     (htrans : ∀ t ∈ T, ∃ g ∈ K, g • w = t) (hinv : ∀ g ∈ K, ∀ t ∈ T, g • t ∈ T) :
     MulAction.orbit K w = T := by
@@ -42,7 +37,7 @@ theorem ncard_mul_card_inf_stabilizer {K : Subgroup G} {w : X} {T : Set X} (hw :
     (htrans : ∀ t ∈ T, ∃ g ∈ K, g • w = t) (hinv : ∀ g ∈ K, ∀ t ∈ T, g • t ∈ T) :
     T.ncard * Nat.card ↥(K ⊓ MulAction.stabilizer G w) = Nat.card ↥K := by
   rw [← orbit_eq_of_forall hw htrans hinv]
-  exact ncard_orbit_mul_card_inf_stabilizer K w
+  exact ncard_orbit_mul_card_inf K w
 
 theorem card_inf_stabilizer_smul₂ (g : G) (x y : X) :
     Nat.card ↥(MulAction.stabilizer G (g • x) ⊓ MulAction.stabilizer G (g • y)) =
@@ -74,22 +69,12 @@ theorem card_stabilizer_v₂ :
   rw [h1, CFSG.Sporadic.Co1.card_Co1] at h
   omega
 
-theorem tyOrbC_smul_mem (g : NativeSporadic.Co1) {j : ℕ} {z : Vec24} (hz : z ∈ tyOrbC j) :
-    g • z ∈ tyOrbC j := by
-  match j with
-  | 0 =>
-    rw [tyOrbC, Set.mem_singleton_iff] at hz ⊢
-    rw [hz]; exact smul_zero g
-  | 1 => exact orbit_smul_mem g hz
-  | 2 => exact orbit_smul_mem g hz
-  | j + 3 => exact orbit_smul_mem g hz
-
 theorem cls_smul_mem {j : ℕ} {g : NativeSporadic.Co1} (hg : g • v₂ = v₂) {y : Vec24}
     (hy : y ∈ cls j) : g • y ∈ cls j := by
   refine ⟨orbit_smul_mem g hy.1, ?_⟩
   have : v₂ + g • y = g • (v₂ + y) := by rw [smul_add, hg]
   rw [this]
-  exact tyOrbC_smul_mem g hy.2
+  exact CertificateChecks.KernelCo1M.tyOrbC_smul g hy.2
 
 theorem cls_card_stab
     {j : ℕ} (hj : j < 4) {y : Vec24} (hy : y ∈ cls j) :
@@ -275,3 +260,22 @@ theorem co1PairFacts :
     exact pair_six hx hy hxy hw hxw hwy
 
 end CFSG.Monster.GMS
+
+end
+
+namespace CFSG.Monster.GMS.S365
+open CFSG.Blueprint.NativeSporadic
+open scoped Matrix
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.SmallF2.Native
+open CFSG.Sporadic.Co1.Module
+open CFSG.Sporadic.Co1.Module.Pairs
+
+public theorem lbl_three_iff
+    {w : ℕ} (hw : w < 2 ^ 24) :
+    tyLab (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 w = 3 ↔
+      toVecD 24 w ∈ co1Orbit 0 := by
+  rw [co1Orbit_zero, orbit_Co1_eq]
+  exact tyLab_spec w hw 3 (by norm_num)
+
+end CFSG.Monster.GMS.S365

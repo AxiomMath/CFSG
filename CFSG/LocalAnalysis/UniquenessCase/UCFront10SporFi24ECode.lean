@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporFi24ENorm
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporFi24EData
 public import CFSG.Monster.CodeAut.Bridge
+import Certificates.Kernel.Fi24.OctFacts
 
 public section
 
@@ -32,7 +33,7 @@ theorem octWord_mem : ∀ k : Fin 759, octWord (octF k) ∈ C := by
     by_cases h0 : k.val = 0
     · obtain rfl : k = 0 := Fin.ext h0
       exact octWord_zero_mem
-    · obtain ⟨hlt, heq⟩ := octF_tree k h0
+    · obtain ⟨hlt, heq⟩ := CertificateChecks.KernelFi24.Oct.octF_tree k h0
       rw [heq, image_permF, octWord_map]
       have hP : fi24ETau⁻¹ * (permE (octLabF k))⁻¹ * fi24ETau ∈ AutPerm := by
         have := inv_mem (tauConj_mem (octLabF k))
@@ -55,7 +56,7 @@ theorem map_octF_mem (n : normalizer (fi24E : Set CFSG.Sporadic.Fi24.J)) (k : Fi
       (fi24Pi n) (jR n) (realizes_fi24Pi n) (octF k), bbarProd_octad (octF_mem k), mul_one,
       mul_inv_cancel]
   have hcard : ((octF k).map (fi24Pi n).toEmbedding).card = 8 := by
-    rw [Finset.card_map, octF_card]
+    rw [Finset.card_map, CertificateChecks.KernelFi24.Oct.octF_card]
   obtain ⟨k', -, hk'⟩ := Finset.mem_image.1 (mem_octads_of_bbarProd hcard hrel)
   exact ⟨k', hk'.symm⟩
 

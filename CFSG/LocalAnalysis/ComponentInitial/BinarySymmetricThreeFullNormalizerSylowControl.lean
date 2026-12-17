@@ -8,6 +8,12 @@ public import Mathlib.GroupTheory.Perm.Cycle.Type
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.Open.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -19,7 +25,7 @@ open scoped Pointwise
 namespace BinarySymThreeOrbit
 
 theorem sign_eq_one_of_sq_eq_one {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
-    (h2 : σ ^ 2 = 1) (h4 : 4 ∣ σ.support.card) : Equiv.Perm.sign σ = 1 := by
+    (h2 : σ ^ 2 = 1) (h4 : 4 ∣ σ.supportFinset.card) : Equiv.Perm.sign σ = 1 := by
   have hct := Equiv.Perm.cycleType_of_pow_prime_eq_one (p := 2) h2
   have hsum := Equiv.Perm.sum_cycleType σ
   set k := Multiset.card σ.cycleType
@@ -62,7 +68,7 @@ theorem sign_eq_one_of_mulVec {N : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hN : N.det 
       have hi : Dg i ≠ 0 := by
         rw [det_diagonal] at hDg
         exact Finset.prod_ne_zero_iff.mp hDg i (Finset.mem_univ i)
-      rcases f2_cases (Dg i) with h | h
+      rcases zmod2_cases (Dg i) with h | h
       · exact absurd h hi
       · exact h
     have hτ1 : τ = 1 := Equiv.ext fun v => by
@@ -72,14 +78,14 @@ theorem sign_eq_one_of_mulVec {N : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hN : N.det 
     rw [hτ1, map_one]
   · have hsq : τ ^ 2 = 1 := Equiv.ext fun v => by
       rw [pow_two, Equiv.Perm.mul_apply, hτ, hτ, mulVec_mulVec, TransvectionStruct.toMatrix,
-        transvection_mul_transvection_same _ _ t.hij, symThree_zmod_add_self, transvection_zero,
+        transvection_mul_transvection_same _ _ t.hij, two_add_self, transvection_zero,
         one_mulVec]
       rfl
     refine sign_eq_one_of_sq_eq_one hsq ?_
-    have hsupp : τ.support = Finset.univ.filter fun v : Fin 3 → ZMod 2 =>
+    have hsupp : τ.supportFinset = Finset.univ.filter fun v : Fin 3 → ZMod 2 =>
         transvection t.i t.j t.c *ᵥ v ≠ v := by
       ext v
-      rw [Equiv.Perm.mem_support, Finset.mem_filter, hτ]
+      rw [Equiv.Perm.mem_supportFinset_iff, Finset.mem_filter, hτ]
       exact ⟨fun h => ⟨Finset.mem_univ v, h⟩, fun h => h.2⟩
     rw [hsupp]
     exact transvection_support_card t.i t.j t.c
@@ -99,12 +105,12 @@ theorem sign_addLeft (a : Fin 3 → ZMod 2) : Equiv.Perm.sign (Equiv.addLeft a) 
   · have hsq : Equiv.addLeft a ^ 2 = 1 := Equiv.ext fun v => by
       rw [pow_two, Equiv.Perm.mul_apply]
       change a + (a + v) = v
-      rw [← add_assoc, show a + a = 0 from funext fun i => symThree_zmod_add_self (a i),
+      rw [← add_assoc, show a + a = 0 from funext fun i => two_add_self (a i),
         zero_add]
     refine sign_eq_one_of_sq_eq_one hsq ?_
-    have hsupp : (Equiv.addLeft a).support = Finset.univ := by
+    have hsupp : (Equiv.addLeft a).supportFinset = Finset.univ := by
       ext v
-      rw [Equiv.Perm.mem_support]
+      rw [Equiv.Perm.mem_supportFinset_iff]
       simp only [Finset.mem_univ, iff_true]
       change a + v ≠ v
       intro h
@@ -250,7 +256,7 @@ theorem card_le_sixtyFour [Finite G] {F : Subgroup G} (hF : CFSG.Assembly.IsElem
     congrArg Subtype.val (hF.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   set U := F.map H.permHom with hUdef
   have hU : U ≠ ⊥ := by
-    obtain ⟨m, hm, hmR⟩ := IsConcreteLE.not_le_iff_exists.mp hFR
+    obtain ⟨m, hm, hmR⟩ := not_le_iff_exists_mem_notMem.mp hFR
     intro hbot
     have hmU : H.permHom m ∈ U := ⟨m, hm, rfl⟩
     rw [hbot, Subgroup.mem_bot, ← MonoidHom.mem_ker, H.ker_permHom] at hmU
@@ -296,41 +302,14 @@ variable {G : Type*} [Group G]
 
 open CFSG.Assembly
 
-theorem elemAbelian_comm {K : Subgroup G} (hK : IsElemAbelian 2 K) {x y : G} (hx : x ∈ K)
-    (hy : y ∈ K) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hK hx hy
-
-theorem isElemAbelian_map {K : Subgroup G} (hK : IsElemAbelian 2 K) {G' : Type*} [Group G']
-    (f : G →* G') : IsElemAbelian 2 (K.map f) := CFSG.Open.IsElemAbelian.map hK _
-
-theorem isElemAbelian_subgroupOf {K : Subgroup G} (hK : IsElemAbelian 2 K) (L : Subgroup G) :
-    IsElemAbelian 2 (K.subgroupOf L) := CFSG.Open.IsElemAbelian.subgroupOf hK L
-
-theorem isPGroup_of_isElemAbelian {K : Subgroup G} (hK : IsElemAbelian 2 K) : IsPGroup 2 K :=
-  CFSG.Open.IsElemAbelian.isPGroup hK
-
 theorem isElemAbelian_R {R : Subgroup G} (θ : R ≃* Multiplicative (binarySymMatrices 3 × ZMod 2)) :
     IsElemAbelian 2 R :=
-  ⟨⟨⟨fun a b => Subtype.ext (comm_of_mem θ a.2 b.2)⟩⟩, fun _ hx => sq_eq_one_of_mem θ hx⟩
-
-theorem mem_map_conj {K : Subgroup G} {g x : G} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change g⁻¹ * (g * y * g⁻¹) * g ∈ K
-    rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group]
-  · intro h
-    refine ⟨g⁻¹ * x * g, h, ?_⟩
-    change g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
-
-theorem card_map_conj (K : Subgroup G) (g : G) :
-    Nat.card (K.map (MulAut.conj g).toMonoidHom) = Nat.card K :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
+  ⟨⟨⟨fun a b => Subtype.ext (SymThreeFullCoset.mul_comm_of_mem θ a.2 b.2)⟩⟩, fun _ hx => sq_eq_one_of_mem θ hx⟩
 
 theorem map_conj_inv_eq {K L : Subgroup G} {g : G}
     (h : K.map (MulAut.conj g⁻¹).toMonoidHom = L) : K = L.map (MulAut.conj g).toMonoidHom := by
   ext x
-  rw [mem_map_conj, ← h, mem_map_conj, inv_inv]
+  rw [mem_map_conj_iff', ← h, mem_map_conj_iff', inv_inv]
   constructor
   · intro hx
     rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
@@ -341,12 +320,12 @@ theorem map_conj_le_iff {K L : Subgroup G} {g : G} :
     K.map (MulAut.conj g⁻¹).toMonoidHom ≤ L ↔ K ≤ L.map (MulAut.conj g).toMonoidHom := by
   constructor
   · intro h x hx
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     have := h ⟨x, hx, rfl⟩
     rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at this
   · rintro h _ ⟨x, hx, rfl⟩
     have := h hx
-    rw [mem_map_conj] at this
+    rw [mem_map_conj_iff'] at this
     rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
 
 end Elementary
@@ -357,11 +336,6 @@ variable {G : Type*} [Group G] [Finite G] {R M : Subgroup G}
 
 open CFSG.Assembly
 
-theorem factorization_two : (2 ^ 13 * 21 : ℕ).factorization 2 = 13 := by
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 omit [Finite G] in
 theorem mem_of_mem_normalizer (hM : M = Subgroup.normalizer (R : Set G))
     (hRea : IsElemAbelian 2 R) (hR128 : Nat.card R = 128)
@@ -371,7 +345,7 @@ theorem mem_of_mem_normalizer (hM : M = Subgroup.normalizer (R : Set G))
   have hle : R.map (MulAut.conj g).toMonoidHom ≤ S := by
     rintro _ ⟨r, hr, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hg r).mp (hRS hr)
-  have hF := huniq _ (hle.trans hSM) (isElemAbelian_map hRea _)
+  have hF := huniq _ (hle.trans hSM) (QuasithinUnique.Setup.Campbell.isElemAbelian_map hRea _)
     (by rw [card_map_conj, hR128])
   rw [hM, Subgroup.mem_normalizer_iff]
   intro h
@@ -380,7 +354,7 @@ theorem mem_of_mem_normalizer (hM : M = Subgroup.normalizer (R : Set G))
     rw [← hF]
     exact ⟨h, hh, rfl⟩
   · intro hh
-    rw [← hF, mem_map_conj] at hh
+    rw [← hF, mem_map_conj_iff'] at hh
     rwa [show g⁻¹ * (g * h * g⁻¹) * g = h by group] at hh
 
 theorem exists_sylow_eq_map (hM : M = Subgroup.normalizer (R : Set G))
@@ -390,7 +364,7 @@ theorem exists_sylow_eq_map (hM : M = Subgroup.normalizer (R : Set G))
     R ≤ (S : Subgroup M).map M.subtype ∧
       ∃ Q : Sylow 2 G, (Q : Subgroup G) = (S : Subgroup M).map M.subtype := by
   have hRM : R ≤ M := hM ▸ Subgroup.le_normalizer
-  have hR2 : IsPGroup 2 R := isPGroup_of_isElemAbelian hRea
+  have hR2 : IsPGroup 2 R := Quasithin.G92.isPGroup_two_of_elem hRea
   have hRnM : (R.subgroupOf M).Normal := hM ▸ Subgroup.normal_in_normalizer
   set SG := (S : Subgroup M).map M.subtype with hSGdef
   have hSGM : SG ≤ M := Subgroup.map_subtype_le _
@@ -424,7 +398,7 @@ theorem exists_sylow_eq_map (hM : M = Subgroup.normalizer (R : Set G))
     lt_top_iff_ne_top.mpr fun h => hne (Subgroup.subgroupOf_eq_top.mp h)
   have hnc := p_group_normalizer_condition Q.isPGroup hlt
   rw [← Subgroup.subgroupOf_normalizer_eq hQ] at hnc
-  obtain ⟨x, hx, hxS⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨x, hx, hxS⟩ := exists_mem_notMem_of_lt hnc
   exact hxS (hT ⟨x.2, hx⟩)
 
 theorem sylow_control (hM : M = Subgroup.normalizer (R : Set G))
@@ -458,7 +432,7 @@ theorem sylow_control (hM : M = Subgroup.normalizer (R : Set G))
       have hRQ : R ≤ Q := hQ ▸ hRS
       rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hRQ]
       refine hQuniq _ (Subgroup.map_subtype_le _) ?_ ?_
-      · exact isElemAbelian_map (isElemAbelian_map (isElemAbelian_subgroupOf hRea _) _) _
+      · exact QuasithinUnique.Setup.Campbell.isElemAbelian_map (QuasithinUnique.Setup.Campbell.isElemAbelian_map (CGT.T75I.isElemAbelian_comap_subtype hRea _) _) _
       · rw [Subgroup.card_map_of_injective (Q : Subgroup G).subtype_injective,
           Subgroup.card_map_of_injective φ.injective,
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRQ).toEquiv, hR128]
@@ -478,24 +452,24 @@ theorem sylow_control (hM : M = Subgroup.normalizer (R : Set G))
     rfl
   refine ⟨hSylow, hodd, fun Q => ?_, fun F hF hF128 => ?_, fun F hF => ?_⟩
   · obtain ⟨g, hg⟩ := hconj Q
-    refine ⟨R.map (MulAut.conj g).toMonoidHom, ⟨?_, isElemAbelian_map hRea _, ?_⟩, ?_⟩
+    refine ⟨R.map (MulAut.conj g).toMonoidHom, ⟨?_, QuasithinUnique.Setup.Campbell.isElemAbelian_map hRea _, ?_⟩, ?_⟩
     · rw [hg]
       exact Subgroup.map_mono hRQ₀
     · rw [card_map_conj, hR128]
     · rintro F ⟨hFQ, hF, hF128⟩
       have h1 : F.map (MulAut.conj g⁻¹).toMonoidHom ≤ Q₀ := map_conj_le_iff.mpr (hg ▸ hFQ)
       exact map_conj_inv_eq
-        (hQ₀uniq _ h1 (isElemAbelian_map hF _) (by rw [card_map_conj, hF128]))
-  · obtain ⟨Q, hFQ⟩ := (isPGroup_of_isElemAbelian hF).exists_le_sylow
+        (hQ₀uniq _ h1 (QuasithinUnique.Setup.Campbell.isElemAbelian_map hF _) (by rw [card_map_conj, hF128]))
+  · obtain ⟨Q, hFQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hF).exists_le_sylow
     obtain ⟨g, hg⟩ := hconj Q
     have h1 : F.map (MulAut.conj g⁻¹).toMonoidHom ≤ Q₀ := map_conj_le_iff.mpr (hg ▸ hFQ)
     exact ⟨g, map_conj_inv_eq
-      (hQ₀uniq _ h1 (isElemAbelian_map hF _) (by rw [card_map_conj, hF128]))⟩
-  · obtain ⟨Q, hFQ⟩ := (isPGroup_of_isElemAbelian hF).exists_le_sylow
+      (hQ₀uniq _ h1 (QuasithinUnique.Setup.Campbell.isElemAbelian_map hF _) (by rw [card_map_conj, hF128]))⟩
+  · obtain ⟨Q, hFQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hF).exists_le_sylow
     obtain ⟨g, hg⟩ := hconj Q
     have h1 : F.map (MulAut.conj g⁻¹).toMonoidHom ≤ Q₀ := map_conj_le_iff.mpr (hg ▸ hFQ)
     rw [← card_map_conj F g⁻¹]
-    exact hbound _ (h1.trans hQ₀M) (isElemAbelian_map hF _)
+    exact hbound _ (h1.trans hQ₀M) (QuasithinUnique.Setup.Campbell.isElemAbelian_map hF _)
 
 end SylowControl
 
@@ -549,7 +523,7 @@ theorem binary_symmetric_three_full_normalizer_sylow_control {G : Type*} [Group 
         obtain ⟨m, hm, h⟩ := hstab' L
         exact ⟨⟨m, hm⟩, fun v => Subtype.ext (h v)⟩ }
   have hRea := isElemAbelian_R θ
-  have hR128 := card_R θ
+  have hR128 := SymThreeFullCoset.card_R_of_equiv θ
   have hcardM : Nat.card M = 2 ^ 13 * 21 := by
     rw [H.card_eq]
     norm_num
@@ -557,7 +531,7 @@ theorem binary_symmetric_three_full_normalizer_sylow_control {G : Type*} [Group 
     intro F hFM hF hFR
     have hFR' : ¬ F.subgroupOf M ≤ R.subgroupOf M := fun h => hFR fun x hx =>
       h (show (⟨x, hFM hx⟩ : M) ∈ F.subgroupOf M from hx)
-    have h := H.card_le_sixtyFour (isElemAbelian_subgroupOf hF M) hFR'
+    have h := H.card_le_sixtyFour (CGT.T75I.isElemAbelian_comap_subtype hF M) hFR'
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFM).toEquiv] at h
   have huniq : ∀ F : Subgroup G, F ≤ M → IsElemAbelian 2 F → Nat.card F = 128 → F = R := by
     intro F hFM hF hF128

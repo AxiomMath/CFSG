@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,22 +13,6 @@ namespace SmD6GrpC
 section Counting
 
 variable {G : Type*} [Group G]
-
-theorem mul_comm_of_card_nine {P : Subgroup G} (hP : Nat.card P = 9) {a b : G} (ha : a ∈ P)
-    (hb : b ∈ P) : a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (G := P)
-    (by rw [hP]; norm_num)
-  exact congrArg Subtype.val ((IsMulCommutative.is_comm (M := P)).comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem pow_card_eq_one_of_mem {K : Subgroup G} {x : G} (hx : x ∈ K) : x ^ Nat.card K = 1 := by
-  have h := congrArg Subtype.val (pow_card_eq_one' (x := (⟨x, hx⟩ : K)))
-  simpa only [Subgroup.coe_pow, Subgroup.coe_one] using h
-
-theorem pow_three_eq_one_of_card_three {K : Subgroup G} (hK : Nat.card K = 3) {x : G}
-    (hx : x ∈ K) : x ^ 3 = 1 := by
-  have h := pow_card_eq_one_of_mem hx
-  rwa [hK] at h
 
 theorem pow_nine_eq_one_of_card_nine {P : Subgroup G} (hP : Nat.card P = 9) {x : G} (hx : x ∈ P) :
     x ^ 9 = 1 := by
@@ -123,9 +109,9 @@ theorem pow_three_eq_one_of_three {P K₀ K₁ K₂ : Subgroup G} (hP : Nat.card
   have hTP : cubeSubgroup P hc ≤ P := fun x hx => hx.1
   have hUT : ((K₀ : Set G) ∪ K₁ ∪ K₂) ⊆ (cubeSubgroup P hc : Set G) := by
     rintro x ((hx | hx) | hx)
-    · exact ⟨h₀ hx, pow_three_eq_one_of_card_three c₀ hx⟩
-    · exact ⟨h₁ hx, pow_three_eq_one_of_card_three c₁ hx⟩
-    · exact ⟨h₂ hx, pow_three_eq_one_of_card_three c₂ hx⟩
+    · exact ⟨h₀ hx, EmptyFaithfulMultiple.L1547.pow_three_of_card_three c₀ hx⟩
+    · exact ⟨h₁ hx, EmptyFaithfulMultiple.L1547.pow_three_of_card_three c₁ hx⟩
+    · exact ⟨h₂ hx, EmptyFaithfulMultiple.L1547.pow_three_of_card_three c₂ hx⟩
   have hfin : (cubeSubgroup P hc : Set G).Finite := by
     have : Finite (cubeSubgroup P hc) := Finite.of_injective (Subgroup.inclusion hTP)
       (Subgroup.inclusion_injective hTP)

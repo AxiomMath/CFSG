@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Representations.TypeIFrobeniusCoherentFamily
 import CFSG.FeitThompson.Local.HallCoreInSigmaCore
 import CFSG.FeitThompson.OddOrder.LocalTypesConjugationInvariant
 import CFSG.FeitThompson.Representations.FreeCentralSectionTISylowRestriction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -50,7 +52,7 @@ theorem exists_prime_dvd_natCard_hallCoreIn_and_orderOf [Finite G] {L : Subgroup
   have hord : orderOf a ∣ orderOf x := by
     have h2 : orderOf y = orderOf u * orderOf a := by
       rw [hy']; exact hcomm.orderOf_mul_eq_mul_orderOf_of_coprime hcop
-    rw [← orderOf_eq_of_isConj hconj, h2]
+    rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj, h2]
     exact Dvd.intro_left _ rfl
   have ha1 : a ≠ 1 := by simpa using ha.2
   have hane : orderOf a ≠ 1 := fun h => ha1 (orderOf_eq_one_iff.1 h)
@@ -61,7 +63,7 @@ theorem orderOf_dvd_natCard_of_mem_sat [Finite G] {X : Subgroup G} {x : G}
     (hx : x ∈ Prep03.sat (X : Set G)) : orderOf x ∣ Nat.card ↥X := by
   obtain ⟨g, y, hy, rfl⟩ := Set.mem_iUnion.1 hx
   have h : IsConj y (g⁻¹ * y * g) := isConj_iff.2 ⟨g⁻¹, by group⟩
-  rw [← orderOf_eq_of_isConj h]
+  rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h]
   exact Subgroup.orderOf_dvd_natCard _ hy
 
 theorem FCH_type_I_P_packet_separation

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183ArtinDefs
 public import CFSG.LocalAnalysis.WeakClosure81.W183ArtinForms
 import CFSG.GH74.GLS.Stage2.Final.ModelArith
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open
 open CFSG.GH74.GLS.Stage2.Final.ModelArith
-
-private lemma w183art_prod_Icc_le (q n : ℕ) :
-    ∏ i ∈ Finset.Icc 1 n, (q ^ (2 * i) - 1) ≤ q ^ (n * (n + 1)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.prod_Icc_succ_top (show 1 ≤ n + 1 by omega)]
-    calc (∏ i ∈ Finset.Icc 1 n, (q ^ (2 * i) - 1)) * (q ^ (2 * (n + 1)) - 1)
-        ≤ q ^ (n * (n + 1)) * q ^ (2 * (n + 1)) :=
-          Nat.mul_le_mul ih (Nat.sub_le _ _)
-      _ = q ^ ((n + 1) * (n + 2)) := by
-          rw [← pow_add]
-          congr 1
-          ring
 
 theorem w183art_pow_dvd_of_mul_eq {q N C d M : ℕ} (hodd : Odd q) (hd : d ∣ 4)
     (h : M * d = q ^ N * C) : q ^ N ∣ M := by
@@ -82,7 +69,7 @@ theorem w183art_big_ordBC {q n : ℕ} (hq : 3 ≤ q) (hodd : Odd q) (hn : 2 ≤ 
   have hd : d ∣ 4 := by rw [hd_eq]; norm_num
   have hd2 : 2 ≤ d := by rw [hd_eq]
   have hCbound : C ≤ q ^ (n * (n + 1)) := by
-    rw [hCdef]; exact w183art_prod_Icc_le q n
+    rw [hCdef]; exact prod_two_mul_le q n
   have hC2 : C ^ 2 ≤ q ^ (2 * (n * (n + 1))) := by
     calc C ^ 2 ≤ (q ^ (n * (n + 1))) ^ 2 := Nat.pow_le_pow_left hCbound 2
       _ = q ^ (2 * (n * (n + 1))) := by rw [← pow_mul]; congr 1; ring
@@ -160,7 +147,7 @@ theorem w183art_big_ordD {q n : ℕ} (hq : 3 ≤ q) (hodd : Odd q) (hn : 4 ≤ n
     exact Nat.dvd_gcd (by norm_num) h2qn
   have hd2 : 2 ≤ d := Nat.le_of_dvd (Nat.pos_of_dvd_of_pos hd (by norm_num)) h2dvd
   have hPbound : P ≤ q ^ ((m + 3) * ((m + 3) + 1)) := by
-    rw [hPdef]; exact w183art_prod_Icc_le q (m + 3)
+    rw [hPdef]; exact prod_two_mul_le q (m + 3)
   have hCbound : C ≤ q ^ ((m + 4) * (m + 4)) := by
     rw [hCdef]
     calc (q ^ (m + 4) - 1) * P
@@ -197,7 +184,7 @@ theorem w183art_big_ordTwistedD {q n : ℕ} (hq : 3 ≤ q) (hodd : Odd q) (hn : 
     exact Nat.dvd_gcd (by norm_num) h2qn
   have hd2 : 2 ≤ d := Nat.le_of_dvd (Nat.pos_of_dvd_of_pos hd (by norm_num)) h2dvd
   have hPbound : P ≤ q ^ ((m + 3) * ((m + 3) + 1)) := by
-    rw [hPdef]; exact w183art_prod_Icc_le q (m + 3)
+    rw [hPdef]; exact prod_two_mul_le q (m + 3)
   have hqp : q ^ (m + 4) + 1 ≤ 2 * q ^ (m + 4) := by
     have h1 : 1 ≤ q ^ (m + 4) := Nat.one_le_pow _ _ (by omega)
     omega

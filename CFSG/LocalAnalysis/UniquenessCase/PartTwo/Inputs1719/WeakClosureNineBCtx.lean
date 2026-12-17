@@ -96,7 +96,7 @@ theorem conj_le_wClos_one {g : G} {Y : Subgroup G} (hg : conjSubgroup V g ≤ Y)
   E3.le_wClos_of_mQuot_le c.elem g hg le_rfl (by rw [E3.mQuot_self]; omega) c.one_lt_rk
 
 theorem card_conj (g : G) : 8 ≤ Nat.card (conjSubgroup V g) := by
-  rw [E3.card_conjSubgroup V g]
+  rw [S153E.card_conjSubgroup153 V g]
   exact c.card_V
 
 theorem conj_ne_bot (g : G) : conjSubgroup V g ≠ ⊥ := by
@@ -161,7 +161,7 @@ theorem exists_witness (h1 : ¬ normalizer (E3.wClos V 1 T : Set G) ≤ normaliz
     rwa [hW1conj] at this
   have hUT : conjSubgroup V h ≤ T := hUW1.trans (E3.wClos_le 1 T)
   have hUV : conjSubgroup V h ≠ V := fun heq => hhM (conjSubgroup_eq_iff_mem_normalizer.1 heq)
-  obtain ⟨v, hvV, hv1, hvT⟩ := RonanE628.exists_central_of_normalized c.isPGroup_T c.V_le_T
+  obtain ⟨v, hvV, hv1, hvT⟩ := exists_ne_one_mem_center c.isPGroup_T c.V_le_T
     c.V_ne_bot c.T_le_M
   have huU : h⁻¹ * v * h ∈ conjSubgroup V h := by
     rw [mem_conjSubgroup_iff]

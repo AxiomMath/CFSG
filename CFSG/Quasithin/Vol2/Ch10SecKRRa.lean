@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134EvenClassical
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -133,7 +134,7 @@ theorem two_le_pRank_of_central {G : Type*} [Group G] [Finite G] {p : ℕ} [hp :
     have : Z = ⊥ := (Subgroup.eq_bot_iff_forall Z).mpr hall
     rw [this, Subgroup.card_bot] at hZ
     exact hp.out.one_lt.ne hZ
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens (hZpow z hzZ) hxp
+  refine SectionRank.two_le_pRank_top_of_commute (hZpow z hzZ) hxp
     (hcen z hzZ x) hz1 fun n hn => hxZ ?_
   rw [← hn]
   exact Z.pow_mem hzZ n

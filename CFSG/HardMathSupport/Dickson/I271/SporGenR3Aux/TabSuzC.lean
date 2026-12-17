@@ -1,12 +1,17 @@
 module
 
-public import Certificates.Certificate17323
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzDefs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzThree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.J3A6
 public import CFSG.RankThree.PartOne.KS.PKitLeaf
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SimpleLeaf
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SplitShape
+import Certificates.Kernel.CosetW.Assembly
+import Certificates.Kernel.SuzC17323.Facts
+public import Certificates.Data.TabSuzC
+public meta import Certificates.Data.TabSuzC
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -113,17 +118,13 @@ namespace TabSuzC
 @[expose] noncomputable def Ssub : Subgroup (Equiv.Perm (Fin 1782)) :=
   Subgroup.closure (permsA 1782 (sGens (levels ())))
 
-theorem aGens_size : (aGens (levels ())).size = 2 := by simp [aGens, aTuples]
-
-theorem sGens_size : (sGens (levels ())).size = 2 := by simp [sGens, sTuples]
-
 theorem range_aPerm : Set.range aPerm = permsA 1782 (aGens (levels ())) := by
   ext σ
   constructor
   · rintro ⟨i, rfl⟩
-    exact ⟨i.val, by rw [aGens_size]; exact i.2, rfl⟩
+    exact ⟨i.val, by rw [CertificateChecks.KernelSuzC17323.aSize]; exact i.2, rfl⟩
   · rintro ⟨k, hk, rfl⟩
-    have hk2 : k < 2 := by rw [aGens_size] at hk; exact hk
+    have hk2 : k < 2 := by rw [CertificateChecks.KernelSuzC17323.aSize] at hk; exact hk
     exact ⟨⟨k, hk2⟩, rfl⟩
 
 structure Parts : Prop where
@@ -152,7 +153,7 @@ structure Parts : Prop where
     (powArr 1782 (sGens (levels ()))[1]! 2) = true
 
 theorem parts : Parts := by
-  have h := Certificates.certificate17323
+  have h := CertificateChecks.KernelSuzC17323.tabSuzC_ok
   simp only [tabSuzCCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩
@@ -174,7 +175,7 @@ theorem sGens_valid :
   fun _ hk => enumOK_gens_valid parts.sEnum hk
 
 theorem rep_ePerm (i : Fin 2) : Rep 1782 (sGens (levels ()))[i.val]! (ePerm i) :=
-  rep_of_validA (sGens_valid i.val (by rw [sGens_size]; exact i.2))
+  rep_of_validA (sGens_valid i.val (by rw [CertificateChecks.KernelSuzC17323.sSize]; exact i.2))
 
 theorem rep_tPerm : Rep 1782 (tArr (levels ())) tPerm := rep_of_validA parts.tValid
 
@@ -227,14 +228,14 @@ theorem Ssub_card : Nat.card Ssub = 9 :=
 theorem Ssub_le_Esub : Ssub ≤ Esub := le_of_gens_mem cKeys_lt aEnum parts.sEnum parts.sInE
 
 theorem ePerm_mem_Ssub (i : Fin 2) : ePerm i ∈ Ssub :=
-  Subgroup.subset_closure (mem_permsA (by rw [sGens_size]; exact i.2))
+  Subgroup.subset_closure (mem_permsA (by rw [CertificateChecks.KernelSuzC17323.sSize]; exact i.2))
 
 theorem ePerm_comm : ePerm 0 * ePerm 1 = ePerm 1 * ePerm 0 :=
   (commA_iff (rep_ePerm 0) (rep_ePerm 1)).1 parts.sComm
 
 theorem ePerm_cube (i : Fin 2) : ePerm i ^ 3 = 1 := by
   have h := allLt_spec parts.sCube (show i.val < (sGens (levels ())).size by
-    rw [sGens_size]; exact i.2)
+    rw [CertificateChecks.KernelSuzC17323.sSize]; exact i.2)
   exact (eqA_iff (rep_powArr (rep_ePerm i) 3) rep_idA).1 h
 
 theorem tPerm_ePerm_zero : tPerm * ePerm 0 * tPerm⁻¹ = ePerm 0 :=
@@ -255,7 +256,7 @@ theorem Ssub_gen : ∀ g ∈ Ssub, ∃ i j : ℕ, g = ePerm 0 ^ i * ePerm 1 ^ j 
   induction hg using Subgroup.closure_induction with
   | mem s hs =>
     obtain ⟨k, hk, rfl⟩ := hs
-    have hk2 : k < 2 := by rw [sGens_size] at hk; exact hk
+    have hk2 : k < 2 := by rw [CertificateChecks.KernelSuzC17323.sSize] at hk; exact hk
     interval_cases k
     · exact ⟨1, 0, by simp [ePerm]⟩
     · exact ⟨0, 1, by simp [ePerm]⟩
@@ -274,16 +275,16 @@ theorem Ssub_gen : ∀ g ∈ Ssub, ∃ i j : ℕ, g = ePerm 0 ^ i * ePerm 1 ^ j 
 
 theorem nonempty_mulEquiv_Esub_alt6 :
     Nonempty (↥Esub ≃* alternatingGroup (Fin 6)) := by
-  obtain ⟨hfin, hcard⟩ := card_le_of_cyclicCheckC j3tLiftRels [2] (by norm_num) j3t_lift_check
+  obtain ⟨hfin, hcard⟩ := card_le_of_cyclicCheckC j3tLiftRels [2] (by norm_num) CertificateChecks.CosetW.proof8059
   have hA : Nat.card (closure (Set.range a6gen)) = 360 := by
-    rw [closure_a6gen, ← card_A6]
+    rw [closure_a6gen, ← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact Nat.card_congr (Subgroup.topEquiv (G := alternatingGroup (Fin 6))).toEquiv
   have hrels : ∀ w ∈ j3tLiftRels, evalW aPerm w = 1 := by
     have h3 := parts.rels
     simp only [wordsOneOK, Bool.and_eq_true, List.all_eq_true] at h3
     intro w hw
     have hv := rep_evalWA (m := 2) (gs := aGens (levels ())) aGens_valid
-      (by rw [aGens_size]) w
+      (by rw [CertificateChecks.KernelSuzC17323.aSize]) w
     exact (eqA_iff hv rep_idA).1 (h3.2 w hw)
   have hE : Nat.card (closure (Set.range aPerm)) = 360 := by
     rw [range_aPerm]

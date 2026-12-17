@@ -12,26 +12,6 @@ open scoped commutatorElement MatrixGroups IsMulCommutative
 
 universe u v w
 
-theorem linearCover_commutator_lift_independent {E : Type u} {J : Type v}
-    [Group E] [Group J] (η : E →* J) (hcentral : η.ker ≤ Subgroup.center E)
-    {x x' y y' : E} (hx : η x = η x') (hy : η y = η y') :
-    ⁅x, y⁆ = ⁅x', y'⁆ := by
-  have hc := hcentral (η.eq_iff.mp hx)
-  have hd := hcentral (η.eq_iff.mp hy)
-  have hxrep : x = x' * (x'⁻¹ * x) := by group
-  have hyrep : y = y' * (y'⁻¹ * y) := by group
-  have hccomm : Commute (x'⁻¹ * x) y := (Subgroup.mem_center_iff.mp hc y).symm
-  have hdcomm : Commute x' (y'⁻¹ * y) := Subgroup.mem_center_iff.mp hd x'
-  calc
-    ⁅x, y⁆ = ⁅x' * (x'⁻¹ * x), y⁆ := congrArg (fun a : E => ⁅a, y⁆) hxrep
-    _ = ⁅x', y⁆ := by
-      rw [commutatorElement_mul_left_eq_conj_mul, hccomm.commutator_eq,
-        mul_one, mul_inv_cancel, one_mul]
-    _ = ⁅x', y' * (y'⁻¹ * y)⁆ := congrArg (fun a : E => ⁅x', a⁆) hyrep
-    _ = ⁅x', y'⁆ := by
-      rw [commutatorElement_mul_right_eq_mul_conj, hdcomm.commutator_eq,
-        mul_one, mul_inv_cancel_right]
-
 variable {K : Type u} [Field K] {E : Type v} [Group E]
 
 @[expose] def linearCoverPreimageSylow [Finite K] [CharP K 2]
@@ -94,7 +74,7 @@ theorem linearCoverCommutator_eq_of_lifts [CharP K 2]
     (hcentral : η.ker ≤ Subgroup.center E) {x y : K} {a b : E}
     (ha : η a = linearCoverRoot x) (hb : η b = linearCoverRoot y) :
     (linearCoverCommutator η hsurj x y : E) = ⁅a, b⁆ :=
-  linearCover_commutator_lift_independent η hcentral
+  RankThree.Classical2.commutatorElement_eq_of_map_eq η hcentral
     ((linearCoverRootLift_image η hsurj x).trans ha.symm)
     ((linearCoverRootLift_image η hsurj y).trans hb.symm)
 

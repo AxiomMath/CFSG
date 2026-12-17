@@ -5,6 +5,8 @@ public import CFSG.Timmesfeld.Transvection.ModelSUAut
 
 import CFSG.Timmesfeld.Transvection.ModelSUFour
 import CFSG.Timmesfeld.LieEmbed.UnitaryIsometry
+import CFSG.Shared.LieType.Steinberg.CentralExt.SUOddFieldThreeRadical
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -138,7 +140,7 @@ theorem fixed_of_isotropic_eigen_four [CharP F 2]
   have hμ1ne : μ1 ≠ 0 := by
     intro h
     have hz : M *ᵥ Pi.single (1 : Fin 4) 1 = 0 := by rw [hμ1, h, zero_smul]
-    exact single_one_ne_zero 1 (hMinj _ hz)
+    exact LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 1 (hMinj _ hz)
   have hfix : ∀ c, σ c = c → φ c = c := by
     intro c hc
     obtain ⟨μ, h1, h2⟩ := hcoef c hc

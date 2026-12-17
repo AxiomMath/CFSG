@@ -4,6 +4,9 @@ public import CFSG.RankThree.Lattice.SteinbergBIE6EvenExceptional
 public import CFSG.RankThree.PartOne.KE.EvenE7E8QPlusWeyl
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCoverRoots
 public import CFSG.RankThree.Chevalley.SteinbergBIE7ThreeA1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -17,20 +20,18 @@ section A
 
 variable {Ω : Type} [Field Ω] [CharP Ω 2]
 
-theorem eqp_two_eq_zero : (2 : Ω) = 0 := CharP.cast_eq_zero Ω 2
-
 def eqpA (ω : Ω) : SL2 Ω :=
   ⟨!![ω, ω + 1; 1, 1], by
     rw [Matrix.det_fin_two_of]
-    linear_combination (-1 : Ω) * (eqp_two_eq_zero (Ω := Ω))⟩
+    linear_combination (-1 : Ω) * (GF2n.Smith81.seg_two (K := Ω))⟩
 
 def eqpW : SL2 Ω :=
   ⟨!![0, 1; 1, 0], by
     rw [Matrix.det_fin_two_of]
-    linear_combination (-1 : Ω) * (eqp_two_eq_zero (Ω := Ω))⟩
+    linear_combination (-1 : Ω) * (GF2n.Smith81.seg_two (K := Ω))⟩
 
 theorem eqpW_eq : (eqpW : SL2 Ω) = uSL 1 * vSL 1 * uSL 1 := by
-  have h2 : (2 : Ω) = 0 := eqp_two_eq_zero
+  have h2 : (2 : Ω) = 0 := GF2n.Smith81.seg_two
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;>
@@ -39,7 +40,7 @@ theorem eqpW_eq : (eqpW : SL2 Ω) = uSL 1 * vSL 1 * uSL 1 := by
 
 theorem eqpA_inv_mul_map (f : ℕ) {ω : Ω} (hω : ω ^ 2 ^ f = ω + 1) :
     (eqpA ω)⁻¹ * Matrix.SpecialLinearGroup.map (iterateFrobenius Ω 2 f) (eqpA ω) = eqpW := by
-  have h2 : (2 : Ω) = 0 := eqp_two_eq_zero
+  have h2 : (2 : Ω) = 0 := GF2n.Smith81.seg_two
   have hF : iterateFrobenius Ω 2 f ω = ω + 1 := by
     rw [iterateFrobenius_def]
     exact hω
@@ -62,15 +63,11 @@ theorem e6Delta_neg (J : Set (Fin Tag.E6.rank)) (x : Fin Tag.E6.rank → ℤ) :
     e6Delta J (-x) = -e6Delta J x := by
   simp [e6Delta, permLattice, Pi.neg_comp]
 
-theorem isRoot_e6Delta (J : Set (Fin Tag.E6.rank)) {β : Fin Tag.E6.rank → ℤ}
-    (hβ : IsRoot Tag.E6 β) : IsRoot Tag.E6 (e6Delta J β) :=
-  IsRoot.neg (IsRoot.smul (IsRoot.permLattice TwistTag.E6.cartan_perm hβ) _)
-
 theorem e6Psi_rootSL2 (J : Set (Fin Tag.E6.rank)) (f : ℕ) {β : Fin Tag.E6.rank → ℤ}
     (hβ : IsRoot Tag.E6 β) (M : SL2 Ω) :
     e6Psi Ω J f (rootSL2 Tag.E6 Ω β M) =
       rootSL2 Tag.E6 Ω (e6Delta J β) (Matrix.SpecialLinearGroup.map (iterateFrobenius Ω 2 f) M) := by
-  have hδ := isRoot_e6Delta J hβ
+  have hδ := Lattice.isRoot_e6Delta J hβ
   have h : (e6Psi Ω J f).comp (rootSL2 Tag.E6 Ω β) =
       (rootSL2 Tag.E6 Ω (e6Delta J β)).comp (Matrix.SpecialLinearGroup.map (iterateFrobenius Ω 2 f)) := by
     refine MonoidHom.eq_of_eqOn_dense (sl2_closure_upper_lower (K := Ω)) fun g hg => ?_
@@ -98,7 +95,7 @@ theorem canonicalRep_rootReflection_eq {β : Fin Tag.E6.rank → ℤ}
     canonicalRep (coxeterSystem Tag.E6) Ω (rootReflection β) =
       rootSL2 Tag.E6 Ω β (eqpW : SL2 Ω) := by
   obtain ⟨w, j, hwj⟩ := isRoot_iff_exists_smul_single.1 hβ
-  have hm := CFSG.RankThree.PartOne.KE.qplus_canonicalRep_mul (τ := Tag.E6) (K := Ω)
+  have hm := StandardType.KG87B.canonicalRep_mul_two (τ := Tag.E6) (K := Ω)
   have hinv : canonicalRep (coxeterSystem Tag.E6) Ω w⁻¹ =
       (canonicalRep (coxeterSystem Tag.E6) Ω w)⁻¹ := by
     refine eq_inv_of_mul_eq_one_right ?_
@@ -124,25 +121,13 @@ section Cascade
 
 variable {Ω : Type} [Field Ω]
 
-theorem e6_not_isRoot_add_of_orth {β γ : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β)
-    (hγ : IsRoot Tag.E6 γ) (h0 : CFSG.LieType.Steinberg.Adjoint.iform β γ = 0) :
-    ¬ IsRoot Tag.E6 (β + γ) := fun h => by
-  have hs : ∀ i, Tag.E6.symmetrizer i i = 1 := by decide
-  have h2 := CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two (τ := Tag.E6) hs h
-  have hb := CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two (τ := Tag.E6) hs hβ
-  have hc := CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two (τ := Tag.E6) hs hγ
-  simp only [CFSG.LieType.Steinberg.Adjoint.iform_add_left,
-    CFSG.LieType.Steinberg.Adjoint.iform_add_right] at h2
-  rw [CFSG.LieType.Steinberg.Adjoint.iform_comm γ β] at h2
-  omega
-
 theorem e6_not_isRoot_sub_of_orth {β γ : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β)
     (hγ : IsRoot Tag.E6 γ) (h0 : CFSG.LieType.Steinberg.Adjoint.iform β γ = 0) :
     ¬ IsRoot Tag.E6 (β - γ) := fun h => by
   have hs : ∀ i, Tag.E6.symmetrizer i i = 1 := by decide
-  have h2 := CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two (τ := Tag.E6) hs h
-  have hb := CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two (τ := Tag.E6) hs hβ
-  have hc := CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two (τ := Tag.E6) hs hγ
+  have h2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot (τ := Tag.E6) hs h
+  have hb := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot (τ := Tag.E6) hs hβ
+  have hc := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot (τ := Tag.E6) hs hγ
   simp only [CFSG.LieType.Steinberg.Adjoint.iform_sub_left,
     CFSG.LieType.Steinberg.Adjoint.iform_sub_right] at h2
   rw [CFSG.LieType.Steinberg.Adjoint.iform_comm γ β] at h2
@@ -177,31 +162,12 @@ theorem e6QpC_pairwise_commute (m : Fin 15) (M N : SL2 Ω) :
   refine List.Pairwise.imp_of_mem (fun {β γ} hβ hγ hne => ?_) (e6QpC_check m).1
   have h0 := (e6QpC_check m).2.2.1 β hβ γ hγ hne
   exact rootSL2_commute_of_orth (e6QpC_isRoot m hβ) (e6QpC_isRoot m hγ) h0
-    (e6_not_isRoot_add_of_orth (e6QpC_isRoot m hβ) (e6QpC_isRoot m hγ) h0)
+    (StandardType.LangRat.not_isRoot_add_of_orthogonal_E6 (e6QpC_isRoot m hβ) (e6QpC_isRoot m hγ) h0)
     (e6_not_isRoot_sub_of_orth (e6QpC_isRoot m hβ) (e6QpC_isRoot m hγ) h0) M N
 
 @[expose] def eqpCas (m : Fin 15) (M : SL2 Ω) : ModGL Tag.E6 Ω :=
   ((e6QpC m).map fun β => rootSL2 Tag.E6 Ω β M).prod
 
-
-theorem list_prod_map_mul_of_pairwise {G : Type*} [Group G] {α : Type*} (l : List α) (f g : α → G)
-    (h : l.Pairwise fun a b => Commute (g a) (f b)) :
-    (l.map fun a => f a * g a).prod = (l.map f).prod * (l.map g).prod := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.pairwise_cons] at h
-    obtain ⟨ha, hl⟩ := h
-    rw [List.map_cons, List.map_cons, List.map_cons, List.prod_cons, List.prod_cons,
-      List.prod_cons, ih hl]
-    have hc : Commute (g a) (l.map f).prod :=
-      Commute.list_prod_right _ _ (fun b hb => by
-        obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hb
-        exact ha x hx)
-    calc f a * g a * ((l.map f).prod * (l.map g).prod)
-        = f a * (g a * (l.map f).prod) * (l.map g).prod := by group
-      _ = f a * ((l.map f).prod * g a) * (l.map g).prod := by rw [hc.eq]
-      _ = f a * (l.map f).prod * (g a * (l.map g).prod) := by group
 
 theorem e6Psi_eqpCas [CharP Ω 2] (m : Fin 15) (f : ℕ) (M : SL2 Ω) :
     e6Psi Ω (e6QpSupport m) f (eqpCas m M) =
@@ -224,7 +190,7 @@ theorem e6Psi_eqpCas [CharP Ω 2] (m : Fin 15) (f : ℕ) (M : SL2 Ω) :
       hpair'))
 
 theorem eqpW_mul_self [CharP Ω 2] : (eqpW : SL2 Ω) * eqpW = 1 := by
-  have h2 : (2 : Ω) = 0 := eqp_two_eq_zero
+  have h2 : (2 : Ω) = 0 := GF2n.Smith81.seg_two
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;> simp [eqpW, Matrix.mul_apply, Fin.sum_univ_two]
@@ -248,14 +214,14 @@ theorem prod_rootReflection_smul {l : List (Fin Tag.E6.rank → ℤ)}
 theorem e6Longest_eq_prod_reflections (m : Fin 15) :
     e6Longest (e6QpSupport m) = ((e6QpC m).map rootReflection).prod := by
   refine ext_single fun i => ?_
-  rw [e6Longest_qp, wordProd_smul, prod_rootReflection_smul (fun β hβ => e6QpC_isRoot m hβ),
+  rw [e6Longest_qp, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', prod_rootReflection_smul (fun β hβ => e6QpC_isRoot m hβ),
     (e6QpC_check m).2.2.2 i]
 
 @[expose] def eqpCanonicalHom (Ω : Type) [Field Ω] [CharP Ω 2] :
     WeylGroup Tag.E6 →* ModGL Tag.E6 Ω where
   toFun := canonicalRep (coxeterSystem Tag.E6) Ω
   map_one' := canonicalRep_one _ _
-  map_mul' := CFSG.RankThree.PartOne.KE.qplus_canonicalRep_mul
+  map_mul' := StandardType.KG87B.canonicalRep_mul_two
 
 theorem canonicalRep_longest_eq_eqpCas (m : Fin 15) :
     canonicalRep (coxeterSystem Tag.E6) Ω (e6Longest (e6QpSupport m)) =
@@ -317,8 +283,8 @@ theorem rootSL2_mem_rootSpan {S : Set (Fin Tag.E6.rank → ℤ)} {β : Fin Tag.E
     (hβ : IsRoot Tag.E6 β) (h1 : β ∈ S) (h2 : -β ∈ S) (M : SL2 Ω) :
     rootSL2 Tag.E6 Ω β M ∈ rootSpan Tag.E6 Ω S := by
   have h : rootSL2 Tag.E6 Ω β M ∈ (rootSL2 Tag.E6 Ω β).range := ⟨M, rfl⟩
-  rw [range_rootSL2_of_isRoot hβ] at h
-  exact sup_le (rootSubgroup_le_rootSpan h1) (rootSubgroup_le_rootSpan h2) h
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at h
+  exact sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem h1) (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem h2) h
 
 theorem e6QpC_mem_parabolicRoots (m : Fin 15) {β : Fin Tag.E6.rank → ℤ}
     (hβ : β ∈ e6QpC m) : β ∈ parabolicRoots Tag.E6 (e6QpSupport m) :=

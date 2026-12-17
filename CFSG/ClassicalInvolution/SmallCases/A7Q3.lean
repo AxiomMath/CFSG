@@ -26,7 +26,7 @@ theorem not_mem_modOdd_zpowers {c w : G} (hc2 : c * c = 1) (hc1 : c ≠ 1) (hw2 
   have hcw : c * w = w * c := (Subgroup.mem_centralizer_singleton_iff.mp hwC).symm
   have hci : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc2
   have hk01 : (k : G) = 1 ∨ (k : G) = c :=
-    T7A.eq_one_or_eq_of_mem_zpowers (orderOf_eq_prime (by rw [pow_two]; exact hc2) hc1)
+    eq_one_or_eq_of_mem_zpowers_two (orderOf_eq_prime (by rw [pow_two]; exact hc2) hc1)
       (Subgroup.mem_subgroupOf.mp hk)
   have hq : oddQuotMk c (k⁻¹ * ⟨w, hwC⟩) = 1 := by rw [map_mul, map_inv, hkw, inv_mul_cancel]
   rcases hk01 with h | h

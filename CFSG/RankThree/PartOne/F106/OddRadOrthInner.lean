@@ -77,7 +77,7 @@ theorem isSolvable_of_no_prime_gt_three {G : Type*} [Group G] [Finite G]
     rintro rfl
     simp at hm
   have hm' : m = 3 ^ m.primeFactorsList.length := Nat.eq_prime_pow_of_unique_prime_dvd hm0 hm3
-  exact CFSG.RankThree.PartTwo.Sec4.Census.isSolvable_of_card_dvd_two_pow_mul_three_pow
+  exact HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three
     (a := a) (b := m.primeFactorsList.length) (by rw [hn, ← hm'])
 
 end Burnside

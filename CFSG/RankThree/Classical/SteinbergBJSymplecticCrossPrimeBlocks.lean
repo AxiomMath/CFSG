@@ -6,6 +6,8 @@ public import CFSG.RankThree.Classical.SteinbergBJOrthogonalAveraging
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Witt
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryCentral
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -196,14 +198,6 @@ theorem primaryComponent_eq_bot_of_not_mem {y : Module.End K V} {a : K[X]} (hirr
   have hdisj := Polynomial.disjoint_ker_aeval_of_isCoprime y hcop
   rw [minpoly.aeval, LinearMap.ker_zero, disjoint_top] at hdisj
   exact hdisj
-
-theorem irreducible_X_sub_one : Irreducible (X - 1 : K[X]) := by
-  rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1]]
-  exact irreducible_X_sub_C 1
-
-theorem monic_X_sub_one : (X - 1 : K[X]).Monic := by
-  rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1]]
-  exact monic_X_sub_C 1
 
 theorem orderOf_root_of_mem {p : ℕ} (hp : p.Prime) {y : Module.End K V} (hy : y ^ p = 1)
     {h : K[X]} (hh : h ∈ primaryFactors y) (h1 : h ≠ X - 1) :
@@ -747,3 +741,344 @@ theorem symplectic_cross_prime_primary_centralizer_blocks {ℓ f p : ℕ} (hℓ 
 end Proof
 
 end CFSG.RankThree.Classical
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open CFSG.RankThree.Classical (spForm spForm_apply spForm_isAlt spForm_mulVec)
+variable {F : Type} [Field F] {r : ℕ}
+
+public lemma spForm_mulVec_of_isometry {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
+    (hA : Aᵀ * formJ r F * A = formJ r F) (x y : Fin r ⊕ Fin r → F) :
+    spForm r F (A *ᵥ x) (A *ᵥ y) = spForm r F x y := by
+  rw [spForm_mulVec]
+  rw [show CFSG.ClassicalInvolution.Models.SymplecticPairs.gram F r = formJ r F from rfl, hA]
+  rfl
+
+end CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+
+namespace CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open CFSG.RankThree.Classical (spForm spForm_apply spForm_isAlt spForm_mulVec)
+variable {F : Type} [Field F] {r : ℕ}
+
+public lemma spForm_mulVec_of_similitude {B : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
+    {ν : F} (hB : Bᵀ * formJ r F * B = ν • formJ r F) (x y : Fin r ⊕ Fin r → F) :
+    spForm r F (B *ᵥ x) (B *ᵥ y) = ν * spForm r F x y := by
+  rw [spForm_mulVec]
+  rw [show CFSG.ClassicalInvolution.Models.SymplecticPairs.gram F r = formJ r F from rfl, hB,
+    Matrix.toBilin'_apply', Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, spForm_apply]
+  rfl
+
+end CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+
+namespace CFSG.SignalizerFunctorTheorem.NonLocal
+open Matrix
+open CFSG.RankThree.Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spForm_single_inr (j : Fin r) (v : Fin r ⊕ Fin r → K) :
+    spForm r K (Pi.single (Sum.inr j) 1) v = - v (Sum.inl j) := by
+  rw [spForm_apply]
+  simp [dotProduct, Pi.single_apply, CFSG.ClassicalInvolution.Models.SymplecticPairs.gram,
+    Matrix.fromBlocks_mulVec, Matrix.neg_mulVec]
+
+end CFSG.SignalizerFunctorTheorem.NonLocal
+
+namespace CFSG.StandardType.ClassicalBlocks
+open CFSG
+open CFSG.Open
+open Matrix
+open CFSG.RankThree.Classical
+open CFSG.RankThree.PartOne.KCPrimary
+open Polynomial
+
+public lemma ggJS1_squarefree_minpoly_spEnd {K : Type} [Field K] [CharP K 2] {n : ℕ}
+    (b : StatedSp n K) (hodd : Odd (orderOf b)) :
+    Squarefree (minpoly K (spEnd b)) := by
+  classical
+  have hb1 : b ^ orderOf b = 1 := pow_orderOf_eq_one b
+  have hoK : ((orderOf b : ℕ) : K) ≠ 0 := by
+    intro h
+    exact hodd.not_two_dvd_nat ((CharP.cast_eq_zero_iff K 2 (orderOf b)).mp h)
+  have hsqp : Squarefree (Polynomial.X ^ orderOf b - 1 : Polynomial K) := by
+    have h := Polynomial.separable_X_pow_sub_C (1 : K) hoK one_ne_zero
+    simpa using h.squarefree
+  refine squarefree_minpoly_of_aeval_eq_zero hsqp ?_
+  rw [map_sub, map_pow, aeval_X, map_one, sub_eq_zero]
+  change (((spLin n K b : LinearMap.GeneralLinearGroup K (Fin n ⊕ Fin n → K))) :
+      Module.End K (Fin n ⊕ Fin n → K)) ^ orderOf b = 1
+  rw [← Units.val_pow_eq_pow_val, ← map_pow, hb1, map_one, Units.val_one]
+
+end CFSG.StandardType.ClassicalBlocks
+
+namespace CFSG.SignalizerFunctorTheorem.NonLocal
+open Matrix
+open CFSG.RankThree.Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spForm_single_inl (j : Fin r) (v : Fin r ⊕ Fin r → K) :
+    spForm r K (Pi.single (Sum.inl j) 1) v = v (Sum.inr j) := by
+  rw [spForm_apply]
+  simp [dotProduct, Pi.single_apply, CFSG.ClassicalInvolution.Models.SymplecticPairs.gram,
+    Matrix.fromBlocks_mulVec]
+
+end CFSG.SignalizerFunctorTheorem.NonLocal
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.RankThree.Classical
+open scoped Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+namespace CFSG.ClassicalInvolution.ModelFacts.TG3
+open CFSG.RankThree.Classical
+open scoped Matrix
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem form_comm_zero {u v : Fin r ⊕ Fin r → K} (h : spForm r K u v = 0) :
+    spForm r K v u = 0 := by
+  rw [← spForm_isAlt.neg_eq, h, neg_zero]
+
+end CFSG.ClassicalInvolution.ModelFacts.TG3
+
+namespace CFSG.LocalAnalysis.WeakClosure81.SpSeitz
+open CFSG.RankThree.Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+end CFSG.LocalAnalysis.WeakClosure81.SpSeitz
+
+namespace CFSG.StandardType.WitSpNs
+open Polynomial
+open Module
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective mat_apply)
+open scoped MatrixGroups
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.Classical (spEnd spLin spLin_injective spLin_mem spForm_isAlt spForm_nondegenerate range_spLin)
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem _root_.CFSG.RankThree.PartOne.TCP.spEnd_mul' (X X' : StatedSp n K) : spEnd (X * X') = spEnd X * spEnd X' := by
+  show Units.val (spLin n K (X * X')) = Units.val (spLin n K X) * Units.val (spLin n K X')
+  rw [map_mul, Units.val_mul]
+
+end CFSG.StandardType.WitSpNs
+
+namespace CFSG.StandardType.WitSpNs
+open Matrix
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem spForm_eq_form (u v : Fin n ⊕ Fin n → K) :
+    CFSG.RankThree.Classical.spForm n K u v = form u v := by
+  rw [CFSG.RankThree.Classical.spForm_apply]
+  rfl
+
+end CFSG.StandardType.WitSpNs
+
+namespace CFSG.StandardType.SCFourCover
+open Polynomial
+open CFSG.Open
+open CFSG.RankThree.Classical
+open CFSG.RankThree.PartOne.KCPrimary
+variable {r : ℕ} {g : ℕ} {K : Type} [Field K]
+
+public theorem spSupported_eq_bot_kglSpF {x : StatedSp r K}
+    (hsq : Squarefree (minpoly K (spEnd x))) {h : K[X]} (hh : h ∉ primaryFactors (spEnd x)) :
+    spSupported x {h} = ⊥ := by
+  rw [eq_bot_iff]
+  intro u hu
+  rw [Subgroup.mem_bot]
+  apply spLin_injective
+  apply Units.ext
+  rw [map_one]
+  change spEnd u = 1
+  refine ext_primaryComponent hsq (f := spEnd u) (g := 1) fun k hk v hv => ?_
+  rw [one_apply_eq_self]
+  refine (mem_spSupported.mp hu).2 k hk ?_ v hv
+  rw [Set.mem_singleton_iff]
+  rintro rfl
+  exact hh hk
+
+end CFSG.StandardType.SCFourCover
+
+namespace CFSG.LieType.SeitzGeneration
+open CFSG.Open
+open CFSG.RankThree.Classical
+open scoped MatrixGroups
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spEnd_one_apply_aux (v : Fin r ⊕ Fin r → K) : spEnd (1 : StatedSp r K) v = v := by
+  simp [spEnd_apply]
+
+end CFSG.LieType.SeitzGeneration
+
+namespace CFSG.LieType.SeitzGeneration
+open CFSG.Open
+open CFSG.RankThree.Classical
+open scoped MatrixGroups
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.spEnd_comp_apply (g h : StatedSp r K) (v : Fin r ⊕ Fin r → K) :
+    spEnd (g * h) v = spEnd g (spEnd h v) := by
+  simp only [spEnd_apply, Subgroup.coe_mul, Units.val_mul, Matrix.mulVec_mulVec]
+
+end CFSG.LieType.SeitzGeneration
+
+namespace CFSG.OddTranspositions.PartThree
+open CFSG.RankThree.Classical
+variable {k : ℕ} {F : Type} [Field F] [Fintype F]
+
+omit [Fintype F] in
+public theorem _root_.CFSG.OddTranspositions.PartFour.spPlane_exists_spForm_ne_zero {u : Fin k ⊕ Fin k → F} (hu : u ≠ 0) :
+    ∃ v, spForm k F v u ≠ 0 := by
+  by_contra h
+  push Not at h
+  exact hu (spForm_nondegenerate.2 u h)
+
+end CFSG.OddTranspositions.PartThree
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+open CFSG.RankThree.Classical
+variable {k : ℕ} {F : Type} [Field F]
+
+public theorem borel86_spn_ext {g h : ↥(StatedSp k F)}
+    (H : ∀ y : Fin k ⊕ Fin k → F, spEnd g y = spEnd h y) : g = h :=
+  spLin_injective (Units.ext (LinearMap.ext H))
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T173O
+open CFSG.Open
+open CFSG.RankThree.Classical
+open Module
+open scoped commutatorElement
+variable {F : Type} [Field F] [Finite F] {ℓ : ℕ}
+
+omit [Finite F] in
+public theorem eq_of_spEnd_eq_of_apply {g h : ↥(StatedSp ℓ F)}
+    (hgh : ∀ v, spEnd g v = spEnd h v) : g = h :=
+  spLin_injective (Units.ext (LinearMap.ext hgh))
+
+end CFSG.LocalAnalysis.GLTheoremA.T173O
+
+namespace CFSG.LieType.SeitzGeneration.RootPair
+open Matrix
+open CFSG.RankThree.Classical
+open CFSG.ClassicalInvolution.Models.SymplecticPairs renaming gram → symGram
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spForm_ll (i j : Fin r) :
+    spForm r K (Pi.single (Sum.inl i) 1) (Pi.single (Sum.inl j) 1) = 0 := by
+  simp [spForm_apply, symGram, Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.fromBlocks]
+
+end CFSG.LieType.SeitzGeneration.RootPair
+
+namespace CFSG.LieType.SeitzGeneration.RootPair
+open Matrix
+open CFSG.RankThree.Classical
+open CFSG.ClassicalInvolution.Models.SymplecticPairs renaming gram → symGram
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spForm_rl (i j : Fin r) :
+    spForm r K (Pi.single (Sum.inr i) 1) (Pi.single (Sum.inl j) 1) = if i = j then -1 else 0 := by
+  simp [spForm_apply, symGram, Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.fromBlocks,
+    Matrix.one_apply]
+  split_ifs <;> simp
+
+end CFSG.LieType.SeitzGeneration.RootPair
+
+namespace CFSG.OddTranspositions.PartFour
+open CFSG.RankThree.Classical
+variable {k : ℕ} {F : Type} [Field F]
+
+public theorem spForm_single_inl_right (i : Fin k) (v : Fin k ⊕ Fin k → F) :
+    spForm k F v (Pi.single (Sum.inl i) (1 : F)) = - v (Sum.inr i) := by
+  have h := spForm_isAlt.neg_eq (Pi.single (Sum.inl i) (1 : F)) v
+  rw [SignalizerFunctorTheorem.NonLocal.spForm_single_inl] at h
+  exact h.symm
+
+end CFSG.OddTranspositions.PartFour
+
+namespace CFSG.RankThree.PartOne
+open Subgroup
+open CFSG
+open CFSG.RankThree.Classical
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spEnd_fieldSp (σ : K ≃+* K) (g : StatedSp r K) (w : Fin r ⊕ Fin r → K) :
+    spEnd (fieldSp r K σ g) (σ ∘ w) = σ ∘ spEnd g w := by
+  rw [spEnd_apply, spEnd_apply, coe_fieldSp]
+  funext i
+  have := RingHom.map_mulVec σ.toRingHom
+    ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) w i
+  exact this.symm
+
+end CFSG.RankThree.PartOne
+
+namespace CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+open CFSG.RankThree.Classical (spForm spEnd spEnd_apply spForm_isAlt spForm_nondegenerate)
+variable {F : Type} [Field F]
+
+public lemma spForm_swap {r : ℕ} (x y : Fin r ⊕ Fin r → F) :
+    spForm r F y x = -spForm r F x y := by
+  rw [← spForm_isAlt.neg_eq]
+
+end CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T171Sh
+open CFSG.Open
+open CFSG.RankThree.Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spEnd_injective : Function.Injective (spEnd (r := r) (K := K)) := by
+  intro a b h
+  apply spLin_injective
+  apply Units.ext
+  exact h
+
+end CFSG.LocalAnalysis.GLTheoremA.T171Sh
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
+open CFSG.Open
+open scoped commutatorElement
+open CFSG.RankThree.Classical
+open CFSG.RankThree.PartOne.KCPrimary
+open Polynomial
+
+public theorem spSupported_le_centralizer {r : ℕ} {K : Type} [Field K] (X : StatedSp r K) (O : Set K[X]) :
+    spSupported X O ≤ Subgroup.centralizer ({X} : Set (StatedSp r K)) := fun _g hg =>
+  Subgroup.mem_centralizer_singleton_iff.mpr (mem_spSupported.mp hg).1
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
+
+namespace CFSG.StandardType.WitSpNs
+open Polynomial
+open Module
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective mat_apply)
+open scoped MatrixGroups
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.Classical (spEnd spLin spLin_injective spLin_mem spForm_isAlt spForm_nondegenerate range_spLin)
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem spEnd_pow (X : StatedSp n K) (m : ℕ) : spEnd (X ^ m) = spEnd X ^ m := by
+  show Units.val (spLin n K (X ^ m)) = Units.val (spLin n K X) ^ m
+  rw [map_pow, Units.val_pow_eq_pow_val]
+
+end CFSG.StandardType.WitSpNs

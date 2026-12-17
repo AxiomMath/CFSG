@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Tower.W
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerModels
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -9,26 +10,11 @@ namespace Certificates.KernelTower
 
 open CFSG.OddStandard.AltStdSmall4 CFSG.OddStandard.AltStdSmall4.Tower
 
-theorem allB_eq_true {n : Nat} {p : Nat → Bool} : allB n p = true ↔ ∀ k < n, p k = true := by
-  induction n with
-  | zero => exact ⟨fun _ k hk => absurd hk (Nat.not_lt_zero k), fun _ => rfl⟩
-  | succ n ih =>
-    have e : allB (n + 1) p = (p n && allB n p) := rfl
-    rw [e, Bool.and_eq_true, ih]
-    refine ⟨fun h k hk => ?_, fun h => ⟨h n (Nat.lt_succ_self n), fun k hk => h k (by omega)⟩⟩
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-    · exact h.2 k hk
-    · exact h.1
-
 theorem lane_eq (T w i : Nat) : lane T w (2 ^ w - 1) i = T / 2 ^ (w * i) % 2 ^ w := by
   change (T >>> (w * i)) &&& (2 ^ w - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
 theorem lane_le (T w m i : Nat) : lane T w m i ≤ m := Nat.and_le_right
-
-theorem shr6 (a : Nat) : Nat.shiftRight a 6 = a / 64 := Nat.shiftRight_eq_div_pow a 6
-
-theorem and63 (a : Nat) : Nat.land a 63 = a % 64 := Nat.and_two_pow_sub_one_eq_mod a 6
 
 theorem mul_bit (c v j : Nat) :
     Nat.mul c (Nat.land (Nat.shiftRight v j) 1) = GL62.Code.sel v j c := by
@@ -75,11 +61,11 @@ theorem lpOK_sound {LP : Nat} {L : List Nat} (h : lpOK LP L = true) :
 
 theorem smOK_get {LP SM : Nat} (h : smOK LP SM = true) {i j : Nat} (hi : i < 128) (hj : j < 128) :
     matAt LP (lane SM 7 127 (Nat.add (Nat.mul 128 i) j)) = mulK (matAt LP i) (matAt LP j) := by
-  exact Nat.eq_of_beq_eq_true (allB_eq_true.1 (allB_eq_true.1 h i hi) j hj)
+  exact Nat.eq_of_beq_eq_true (allB_true_iff.1 (allB_true_iff.1 h i hi) j hj)
 
 theorem acOK_get {LP AC : Nat} (h : acOK LP AC = true) {i v : Nat} (hi : i < 128) (hv : v < 64) :
     lane AC 6 63 (Nat.add (Nat.mul 64 i) v) = actK (matAt LP i) v := by
-  exact Nat.eq_of_beq_eq_true (allB_eq_true.1 (allB_eq_true.1 h i hi) v hv)
+  exact Nat.eq_of_beq_eq_true (allB_true_iff.1 (allB_true_iff.1 h i hi) v hv)
 
 variable {S : Subgroup (GL (Fin 6) (ZMod 2))} {L : List Nat}
 
@@ -101,8 +87,8 @@ theorem wm_eq (hS : SubModel S L) {LP SM AC : Nat} (hLP : lpOK LP L = true)
     exact hS.nodup.idxOf_getElem _ _
   have hac := acOK_get hAC hi hv
   rw [hget _ hi, actK_eq] at hac
-  rw [CFSG.SCATWreath.wMul, CFSG.OddStandard.AltStdSmall4.Tower.SubModel.smulTab_get hi hj, CFSG.OddStandard.AltStdSmall4.Tower.SubModel.actTab_get hi hv, wm, shr6, shr6, and63,
-    and63, hidx, hac]
+  rw [CFSG.SCATWreath.wMul, CFSG.OddStandard.AltStdSmall4.Tower.SubModel.smulTab_get hi hj, CFSG.OddStandard.AltStdSmall4.Tower.SubModel.actTab_get hi hv, wm, CFSG.shiftRight_one_eq_six, CFSG.shiftRight_one_eq_six, CFSG.KC.FzZ8.land63,
+    CFSG.KC.FzZ8.land63, hidx, hac]
   rfl
 
 theorem isModel_congr {G : Type*} [Group G] {K : Subgroup G} {n : Nat} {mul mul' : Nat → Nat → Nat}

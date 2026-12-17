@@ -6,6 +6,10 @@ public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LieType.Chevalley.EvenCartanRootDiagonals
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.GraphFixedE6DiagonalCubes
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -38,7 +42,7 @@ theorem mem_torusPow {p : ℕ} {g : adjointGroup τ K} :
 @[expose] noncomputable def torusPowElt (hfull : ∀ a : Fin τ.rank → Kˣ, rootDiagUnit τ a ∈ torusGroup τ K)
     (p : ℕ) (ζ : Kˣ) (x : Fin τ.rank → ZMod p) : adjointGroup τ K :=
   ⟨rootDiagUnit τ fun i => ζ ^ (x i).val,
-    CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup (hfull _)⟩
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hfull _)⟩
 
 theorem coe_torusPowElt (hfull : ∀ a : Fin τ.rank → Kˣ, rootDiagUnit τ a ∈ torusGroup τ K)
     (p : ℕ) (ζ : Kˣ) (x : Fin τ.rank → ZMod p) :
@@ -59,7 +63,7 @@ theorem bijective_torusPowElt (hfull : ∀ a : Fin τ.rank → Kˣ, rootDiagUnit
   · funext i
     have h := congrArg (fun g : adjointGroup τ K => (g : ModGL τ K)) hxy
     simp only [coe_torusPowElt] at h
-    exact CFSG.RankThree.Chevalley.eq_of_pow_val_eq_pow_val hζ
+    exact eq_of_pow_val_eq hζ
       (congrFun (rootDiagUnit_injective h) i)
   · obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hg.1
     have hap' : rootDiagUnit τ (a ^ p) = rootDiagUnit τ 1 := by
@@ -107,7 +111,7 @@ theorem exists_conj_le_torusPow [Finite K] {p : ℕ} (hp : p.Prime)
     ∃ g : adjointGroup τ K, E.map (MulAut.conj g).toMonoidHom ≤ torusPow τ K p := by
   have : Finite (adjointGroup τ K) := generated_group_finite τ K
   obtain ⟨g, hg⟩ := TableBF4.exists_conj_le_of_not_dvd_index hp hidx
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   refine ⟨g, fun x hx => ⟨Subgroup.mem_subgroupOf.mp (hg hx), ?_⟩⟩
   obtain ⟨e, he, rfl⟩ := hx
   rw [MulEquiv.coe_toMonoidHom, ← map_pow, hE.2 e he, map_one]
@@ -151,35 +155,13 @@ theorem geomSum_cast {p q : ℕ} (hq1 : (q : ZMod p) = 1) (n s : ℕ) :
   push_cast
   simp [hq1]
 
-theorem cast_eq_one_of_dvd_sub_one {p q : ℕ} (hq : 1 ≤ q) (hpq : p ∣ q - 1) :
-    (q : ZMod p) = 1 := by
-  have h := (ZMod.natCast_eq_zero_iff (q - 1) p).mpr hpq
-  rw [Nat.cast_sub hq, Nat.cast_one, sub_eq_zero] at h
-  exact h
-
-theorem not_dvd_smooth {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) (a b c d : ℕ) :
-    ¬ p ∣ 2 ^ a * 3 ^ b * 5 ^ c * 7 ^ d := by
-  intro h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-    · rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-      · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h)
-        omega
-      · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow h)
-        omega
-    · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 5)).mp
-        (hp.dvd_of_dvd_pow h)
-      omega
-  · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 7)).mp (hp.dvd_of_dvd_pow h)
-    omega
-
 
 theorem index_torusGroup_eq [Finite K] {M : ℕ}
     (hC : Nat.card (adjointGroup τ K) = Nat.card (torusGroup τ K) * M) :
     ((torusGroup τ K).subgroupOf (adjointGroup τ K)).index = M := by
   have hcard := Subgroup.card_mul_index ((torusGroup τ K).subgroupOf (adjointGroup τ K))
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-      CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup).toEquiv, hC] at hcard
+      LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup).toEquiv, hC] at hcard
   have hpos : 0 < Nat.card (torusGroup τ K) := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_left hpos hcard
 
@@ -207,7 +189,7 @@ theorem not_dvd_index_torusGroup_E7 [Finite K] [CharP K 2] {p : ℕ} (hp : p.Pri
   have hq : 1 ≤ Nat.card K := Nat.card_pos
   have hodd : Nat.gcd 2 (Nat.card K - 1) = 1 := by
     have : Fintype K := Fintype.ofFinite K
-    have h0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+    have h0 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
     have h2 : 2 ∣ Nat.card K := by
       rw [Nat.card_eq_fintype_card]
       exact (CharP.cast_eq_zero_iff K 2 _).1 h0
@@ -243,3 +225,34 @@ theorem ggExcToralRankInput_E7_of_eleven_le [Finite K] [CharP K 2] {p : ℕ} (hp
 end TableBExc
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.OrdPInnerExc
+open CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Chevalley
+
+public theorem isElemAbelian_torusPow (τ : Tag) (K : Type) [Field K] (p : ℕ) :
+    IsElemAbelian p (TableBExc.torusPow τ K p) :=
+  ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext (mul_comm_of_mem_diagonalGroup
+    (torusGroup_le_diagonalGroup a.2.1) (torusGroup_le_diagonalGroup b.2.1)))⟩⟩,
+    fun _ hx => hx.2⟩
+
+end CFSG.StandardType.OrdPInnerExc
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj
+open CFSG.Blueprint.Chevalley
+open CFSG.StandardType
+open CFSG.StandardType.TableBExc
+
+public theorem torusPow_F4_eq (L : Type) [Field L]
+    (p : ℕ) :
+    TableBF4.torusPow L p = TableBExc.torusPow .F4 L p :=
+  Subgroup.ext fun _ => Iff.rfl
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj

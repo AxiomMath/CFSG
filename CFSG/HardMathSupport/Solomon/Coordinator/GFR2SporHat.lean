@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltSn
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporGen
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -68,9 +69,9 @@ private theorem isSubnormal_map_centralizer_of_surjective {Y S : Type*} [Group Y
       _ = (t : Y) * x * (t : Y)⁻¹ := by group
   have h1 : CFSG.Open.IsSubnormal X T := .step hXT hN (.refl T)
   have h3 : CFSG.Open.IsSubnormal (J.map π) (T.map π) :=
-    isSubnormal_map_open π (isSubnormal_trans_open hJ h1)
+    isSubnormal_map_open π (IsSubnormal.trans hJ h1)
   rw [hT, Subgroup.map_comap_eq_self_of_surjective hsurj] at h3
-  exact ⟨le_of_isSubnormal_open h3, h3⟩
+  exact ⟨IsSubnormal.le h3, h3⟩
 
 theorem hatCfg_of_component (hOut : SporadicOuterLeTwo) {name : TauCeti.SporadicName}
     {Y : Type} [Group Y] [Finite Y] (hq : CFSG.Open.IsQuasisimple Y)
@@ -85,7 +86,7 @@ theorem hatCfg_of_component (hOut : SporadicOuterLeTwo) {name : TauCeti.Sporadic
   have hnab : ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hq
   have hs := hq.2
-  have hcen : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer (Y ⧸ Subgroup.center Y)) ≤ 2 := hOut _ hs hnab name ⟨e⟩
   have hβ3 : (autCenterQuot Y x) ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   obtain ⟨s, hsβ, hs3⟩ := exists_conj_of_pow Nat.prime_three (by norm_num) hcen hout

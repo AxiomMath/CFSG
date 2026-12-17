@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.HNLocal.Defs
 import CFSG.Certificates.Kernel.HNLocal.Row
 import CFSG.Certificates.Kernel.HNLocal.Gat
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -11,28 +13,10 @@ namespace CFSG.KS.HNLocal.TreePf
 
 open CFSG.KC.Ord CFSG.KC.HNLocal CFSG.KS.Ord CFSG.KS.HNLocal Matrix Finset
 
-set_option exponentiation.threshold 399 in
-private theorem cm_M {CM3 M : Nat} (hcm : cmOK CM3 M = true) : M = 2 ^ 399 - 1 := by
-  unfold cmOK at hcm
-  have h := Nat.eq_of_beq_eq_true (GatPf.bAnd_iff.1 hcm).2
-  rw [h]
-  show (1 <<< 399) - 1 = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
 private theorem rm_eq {L H CM RM ONE LV HV : Nat}
     (hc : constsOK 5 13 1729 133 9 L H CM RM ONE LV HV = true) : RM = 2 ^ 1729 - 1 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, hRM, -⟩ := consts_facts hc
   rw [hRM]
-
-private theorem z5 {v : Nat} (hv : v < 5) : ((v : Nat) : ZMod 5) = 0 ↔ v = 0 := by
-  rw [ZMod.natCast_eq_zero_iff]
-  constructor
-  · intro h
-    obtain ⟨k, hk⟩ := h
-    omega
-  · intro h
-    rw [h]
-    exact dvd_zero 5
 
 private theorem reindex {S : Finset ℕ} {rk : ℕ → ℕ} {n : ℕ} (hmap : ∀ t ∈ S, rk t < n)
     (f : ℕ → ℕ) : ∑ t ∈ S, f t * 2 ^ (1729 * rk t) =
@@ -198,7 +182,7 @@ private theorem fix_iff {L H CM RM ONE LV HV CM3 M GFC C r : Nat}
   rw [RowPf.mulC_lane (a := recC M C) hc hcm (RowPf.leafA_eq hcm C 133)
     (fun r _ => RowPf.recC_lt hcm C r) hG hr hl, RowPf.mulVec_cvec]
   simp only [hr, ite_true]
-  exact (z5 (Nat.mod_lt _ (by norm_num))).symm
+  exact (k7_cast_eq_zero (Nat.mod_lt _ (by norm_num))).symm
 
 private theorem fix1 {L H CM RM ONE LV HV CM3 M GFC C r : Nat}
     (hc : constsOK 5 13 1729 133 9 L H CM RM ONE LV HV = true) (hcm : cmOK CM3 M = true)
@@ -245,11 +229,11 @@ theorem treeLeaf_sound' {L H CM RM ONE LV HV CM3 M MS : Nat} {XC TD MSF : Nat �
             ((OM GFC)ᵀ *ᵥ cvec (recX XC M (133 * j + r))) i = 0).card +
           2 ^ 24 * ((Finset.range (min (N - 133 * j) 133)).filter fun r => ∀ i : Fin 133,
             56 ≤ i.val → i.val < 120 → ((OM GFC)ᵀ *ᵥ cvec (recX XC M (133 * j + r))) i = 0).card := by
-  have hM := cm_M hcm
+  have hM := RowPf.cm_M hcm
   obtain ⟨hchain, hcnt, hch, hgat, hval⟩ := GatPf.treeLeaf_unfold h
   refine ⟨hchain, ?_, ?_⟩
   · have hg := GatPf.gat_spec hM hgat
-    obtain ⟨hEA, hEB⟩ := GatPf.bAnd_iff.1 hg
+    obtain ⟨hEA, hEB⟩ := band_true.1 hg
     have hEA' := Nat.eq_of_beq_eq_true hEA
     have hEB' := Nat.eq_of_beq_eq_true hEB
     intro H1 H2 t ht

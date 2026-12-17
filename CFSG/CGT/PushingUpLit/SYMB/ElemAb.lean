@@ -13,15 +13,6 @@ open scoped Pointwise
 
 variable {Γ : Type} [Group Γ]
 
-theorem elemAb_comm {A : Subgroup Γ} (h : IsElemAbelian 2 A) {a b : Γ} (ha : a ∈ A)
-    (hb : b ∈ A) : a * b = b * a := CFSG.Open.IsElemAbelian.comm h ha hb
-
-theorem elemAb_sq {A : Subgroup Γ} (h : IsElemAbelian 2 A) {a : Γ} (ha : a ∈ A) :
-    a * a = 1 := CFSG.Open.IsElemAbelian.mul_self_eq_one h ha
-
-theorem isElemAbelian_of_le' {A B : Subgroup Γ} (h : IsElemAbelian 2 B) (hAB : A ≤ B) :
-    IsElemAbelian 2 A := CFSG.Open.IsElemAbelian.mono h hAB
-
 theorem isElemAbelian_sup_of_commute {C D : Subgroup Γ} (hC : IsElemAbelian 2 C)
     (hD : IsElemAbelian 2 D) (h : ∀ c ∈ C, ∀ d ∈ D, c * d = d * c) :
     IsElemAbelian 2 (C ⊔ D) := CFSG.Open.IsElemAbelian.sup_of_commute hC hD h

@@ -58,8 +58,8 @@ theorem pointsDetermined : PointsDetermined (restrict Δ₁ (gen Δ₁)) := by
     intro Z hZ
     rcases hD.mem_or_mem hZ with hZ₁ | hZ₂
     · have h' := h _ ⟨Z, ⟨hZ₁, le_gen hZ₁⟩, rfl⟩
-      rwa [commuting_subgroupOf_iff' hXV (le_gen hZ₁),
-        commuting_subgroupOf_iff' hYV (le_gen hZ₁)] at h'
+      rwa [RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXV (le_gen hZ₁),
+        RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hYV (le_gen hZ₁)] at h'
     · exact ⟨fun _ => hD.commuting_of_mem hY hZ₂, fun _ => hD.commuting_of_mem hX hZ₂⟩
   refine Levi.eq_of_commuting_iff_of_degenerate hD.hyp hD.mem hD.ne hD.opp hE₀ ?_ (he ▸ hX)
     (he ▸ hY) hsame
@@ -79,7 +79,7 @@ theorem exists_ne_commuting :
   exact ⟨_, SubgroupForm.subgroupOf_mem h1.1 (le_gen h1.1), _,
     SubgroupForm.subgroupOf_mem h2.1 (le_gen h2.1),
     fun e => hne ((subgroupOf_inj_of_le (le_gen h1.1) (le_gen h2.1)).1 e),
-    (commuting_subgroupOf_iff' (le_gen h1.1) (le_gen h2.1)).2 hc⟩
+    (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (le_gen h1.1) (le_gen h2.1)).2 hc⟩
 
 theorem transvectionHyp
     (hO3 : (∃ X ∈ restrict Δ₁ (gen Δ₁), Nat.card X = 2) →

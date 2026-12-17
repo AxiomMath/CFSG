@@ -24,7 +24,7 @@ theorem exists_catEquiv_twistedE6 (q : PrimePower) (hv : (LieTypeIndex.twistedE6
   obtain ⟨σ, hσ, hord, -⟩ :=
     finite_graph_field_parameter_fields TwistTag.E6 q.prime_p q.exponent_pos K hK
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [TauCeti.PrimePower.card_def]
     exact hσ'' x
@@ -34,7 +34,7 @@ theorem exists_catEquiv_twistedE6 (q : PrimePower) (hv : (LieTypeIndex.twistedE6
     σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   exact ⟨K, inferInstance, σ, hK, hσ, ⟨φ.symm.trans ψ⟩⟩
 
 theorem rankLE1_cat_twistedE6 (q : PrimePower) (hv : (LieTypeIndex.twistedE6 q).Valid)

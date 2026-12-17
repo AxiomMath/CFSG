@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Base
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S14Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -30,8 +35,8 @@ theorem card_le_of_le_centralizer_conj (hd : d.Hyp) {g s : G} (hg : g * d.t * g�
         _ = g * (d.t * y * g⁻¹) := by group
     have h3 := mul_left_cancel h2
     exact mul_right_cancel h3
-  have := hd.card_le_of_isElemAbelian hX (isElemAbelian_map_conj hEa _)
-  rwa [card_map_conj'] at this
+  have := hd.card_le_of_isElemAbelian hX (StandardType.GGSFCore.isElemAbelian_map_conj hEa _)
+  rwa [card_map_conj] at this
 
 theorem sixFive_D (hd : d.Hyp) (h10 : Node10 d z₀) {g s : G} (hg : g * d.t * g⁻¹ = s)
     (hsH : s ∈ Hg d) :
@@ -74,7 +79,7 @@ theorem sixFive_D (hd : d.Hyp) (h10 : Node10 d z₀) {g s : G} (hg : g * d.t * g
   have hbot : C ⊓ zpowers s = ⊥ := by
     refine eq_bot_iff.2 fun a ha => ?_
     obtain ⟨haC, haS⟩ := ha
-    rcases eq_one_or_of_mem_zpowers hs2 haS with h | h
+    rcases mem_zpowers_involution hs2 haS with h | h
     · rw [h]; exact one_mem _
     · exact absurd (h ▸ haC) hsC
   have hsCent : s ∈ centralizer (C : Set G) :=
@@ -82,14 +87,14 @@ theorem sixFive_D (hd : d.Hyp) (h10 : Node10 d z₀) {g s : G} (hg : g * d.t * g
   have hzN : zpowers s ≤ normalizer (C : Set G) :=
     zpowers_le.2 (Subgroup.centralizer_le_normalizer _ hsCent)
   have hcard : Nat.card (C ⊔ zpowers s : Subgroup G) = Nat.card C * 2 := by
-    rw [card_sup_of_inf_eq_bot' hzN hbot, hz2]
+    rw [inv_card_sup hzN hbot, hz2]
   have hDeq : (zpowers s ⊔ C : Subgroup G) = C ⊔ zpowers s := sup_comm _ _
   have hDc : zpowers s ⊔ C ≤ centralizer ({s} : Set G) :=
     sup_le (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)) fun p hp => hp.2
   obtain ⟨hDcomm, hDsq⟩ := Data.sup_zpowers_elemAbelian hs2 hCc hCcomm hCsq
   have hDa : IsElemAbelian 2 (zpowers s ⊔ C : Subgroup G) := by
     rw [hDeq]
-    exact isElemAbelian_of_comm_sq hDcomm hDsq
+    exact P2b.elemAb_of hDcomm hDsq
   have hle := card_le_of_le_centralizer_conj hd hg hDc hDa
   have hD64 : Nat.card (zpowers s ⊔ C : Subgroup G) = 2 ^ 6 := by
     rw [hDeq] at hle ⊢
@@ -103,7 +108,7 @@ theorem map_conj_inv_le_normalizer {V Y D : Subgroup G} {k : G}
   intro y hy
   rw [mem_map_conj_iff', inv_inv] at hy
   have h := hVD hy
-  rw [hDY, mem_normalizer_map_conj_iff] at h
+  rw [hDY, mem_normalizer_map_conj_iff''] at h
   rwa [show k⁻¹ * (k * y * k⁻¹) * k = y by group] at h
 
 theorem six_five (hd : d.Hyp) (h10 : Node10 d z₀) (h12 : Node12 d z₀) (h13 : Node13 d)
@@ -128,9 +133,9 @@ theorem six_five (hd : d.Hyp) (h10 : Node10 d z₀) (h12 : Node12 d z₀) (h13 :
         _ = (g * d.t * g⁻¹) * (g * y * g⁻¹) := h1
         _ = g * (d.t * y * g⁻¹) := by group
     exact mul_right_cancel (mul_left_cancel h2)
-  have hXa := isElemAbelian_map_conj hDa g⁻¹
+  have hXa := StandardType.GGSFCore.isElemAbelian_map_conj hDa g⁻¹
   have hX64 : Nat.card (D.map (MulAut.conj g⁻¹).toMonoidHom) = 2 ^ 6 := by
-    rw [card_map_conj', hD64]
+    rw [card_map_conj, hD64]
   obtain ⟨c, hc, hcAB⟩ := hd.exists_map_conj_eq_A_or_B hX hXa hX64
   set k := g * c⁻¹ with hk
   have hct : c * d.t = d.t * c := mem_centralizer_singleton_iff.1 hc
@@ -145,12 +150,12 @@ theorem six_five (hd : d.Hyp) (h10 : Node10 d z₀) (h12 : Node12 d z₀) (h13 :
       D = Y.map (MulAut.conj k).toMonoidHom := by
     intro Y h
     have e : k * c * g⁻¹ = 1 := by rw [hk]; group
-    rw [← h, map_conj_map_conj', map_conj_map_conj', e, map_conj_one']
+    rw [← h, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, e, map_conj_one']
   have hV10 : Nat.card d.s56V = 2 ^ 10 := h10.card_V
   have hV'a : IsElemAbelian 2 (d.s56V.map (MulAut.conj k⁻¹).toMonoidHom) :=
-    isElemAbelian_map_conj h10.isElemAbelian_V _
+    StandardType.GGSFCore.isElemAbelian_map_conj h10.isElemAbelian_V _
   have hV'card : Nat.card (d.s56V.map (MulAut.conj k⁻¹).toMonoidHom) = 2 ^ 10 := by
-    rw [card_map_conj', hV10]
+    rw [card_map_conj, hV10]
   have hVmax : d.s56V ∈ maxElemAbelian2 d.M := by
     rw [hMmax]; exact Set.mem_singleton _
   have hV'back : ∀ y, y ∈ d.s56V.map (MulAut.conj k⁻¹).toMonoidHom ↔ k * y * k⁻¹ ∈ d.s56V := by
@@ -182,7 +187,7 @@ theorem six_five (hd : d.Hyp) (h10 : Node10 d z₀) (h12 : Node12 d z₀) (h13 :
       rw [hP1max, Set.mem_singleton_iff] at hmem
       right
       refine ⟨hP1a, hP1c, k, hkt', hDB, ?_⟩
-      rw [← hmem, map_conj_map_conj', mul_inv_cancel, map_conj_one']
+      rw [← hmem, Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one']
 
 end S14A
 

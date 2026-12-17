@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Common
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Open
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,7 +41,7 @@ theorem PinnedFacts.oddCover_top (hF : PinnedFacts s P N cardS) :
       obtain ⟨a, b, hab⟩ := hF.nonabelian
       exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
   refine ⟨(fStarSimple_top (Carrier s) hF.nonabelian).isQuasisimple, ?_, ?_⟩
-  · rw [card_center_of_mulEquiv' (Subgroup.topEquiv (G := Carrier s)), hZ, Subgroup.card_bot]
+  · rw [card_center_congr (Subgroup.topEquiv (G := Carrier s)), hZ, Subgroup.card_bot]
     exact odd_one
   · exact ⟨(quotientCenterEquiv' (Subgroup.topEquiv (G := Carrier s))).trans
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)⟩
@@ -137,7 +139,7 @@ noncomputable def stage3Row_of_pinned {Q : PairClass} (hQ : Q = PairShape P)
         obtain ⟨u', K', hQ', ⟨f⟩⟩ := hK
         have hK' := hF.pair u' K' hQ'
         have hZ2 : Nat.card (center (↥K ⧸ CFSG.oddCore ↥K)) = 2 := by
-          rw [card_center_of_mulEquiv' f]; exact hK'.1
+          rw [card_center_congr f]; exact hK'.1
         have hnc : ¬ IsMulCommutative (↥K ⧸ CFSG.oddCore ↥K) := by
           intro hcomm
           have hall : center (↥K ⧸ CFSG.oddCore ↥K) = ⊤ := by

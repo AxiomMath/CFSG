@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Syl
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open scoped Pointwise
-
-theorem mem_conjMap {G : Type*} [Group G] {C : Subgroup G} {g y : G} :
-    y ∈ C.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ C := by
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    have : g * (MulAut.conj g⁻¹).toMonoidHom u * g⁻¹ = u := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]; group
-    rw [this]; exact hu
-  · intro hy
-    refine ⟨g * y * g⁻¹, hy, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]; group
 
 namespace I13Ctx
 

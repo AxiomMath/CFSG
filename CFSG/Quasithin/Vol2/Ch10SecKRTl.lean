@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKRTh
 public import CFSG.Quasithin.Vol2.Ch10SecKRTk
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native312
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312SL2Native
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 

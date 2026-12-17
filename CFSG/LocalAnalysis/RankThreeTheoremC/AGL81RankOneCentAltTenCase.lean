@@ -26,14 +26,11 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwo
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm47Statement
 public import CFSG.LocalAnalysis.EvenSporadicStandard.CentralTwoJ3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.CentralTwoONan
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.RankThree.PartOne.Mult.Sec68
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderE6Order
 import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Defs
@@ -50,7 +47,6 @@ import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Setup
 import CFSG.HardMathSupport.Timmesfeld.Proving.ExistsOrderPCentralizer
 import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
 import CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicHolds
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LargeExtraspecial.S5Defs
 import CFSG.LieType.Chevalley.EvenTrialityOuterInvolutions
@@ -87,7 +83,6 @@ import CFSG.RankThree.PartOne.KC.OrthogonalSubfield
 import CFSG.RankThree.PartOne.KC.SymplecticOrthogonalNoninner
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KF.F128Count
 import CFSG.RankThree.PartOne.KF.F128Cyclic
 import CFSG.RankThree.PartOne.KF.F128Syl
@@ -97,7 +92,19 @@ import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -142,36 +149,6 @@ section Abstract
 
 variable {A : Type} [Group A] [Finite A] {p : ℕ} [Fact p.Prime]
 
-theorem inf_centralizer_ne_bot {S S₀ : Subgroup A} (hSp : IsPGroup p S) (hS₀S : S₀ ≤ S)
-    (hn : S ≤ Subgroup.normalizer (S₀ : Set A)) (hS₀1 : S₀ ≠ ⊥) :
-    S₀ ⊓ Subgroup.centralizer (S : Set A) ≠ ⊥ := by
-  have : Group.IsNilpotent S := hSp.isNilpotent
-  have hN : (S₀.subgroupOf S).Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    have := (Subgroup.mem_normalizer_iff.mp (hn g.2) x).mp hx
-    simpa [Subgroup.mem_subgroupOf] using this
-  have hne : S₀.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hS₀1
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hS₀S hx⟩ : S) ∈ S₀.subgroupOf S := hx
-    rw [h, Subgroup.mem_bot] at this
-    simpa using congrArg Subtype.val this
-  obtain ⟨z, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  intro hbot
-  apply hz1
-  have hzS₀ : ((z : S) : A) ∈ S₀ := (Subgroup.mem_inf.1 z.2).1
-  have hzc : ((z : S) : A) ∈ Subgroup.centralizer (S : Set A) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have := Subgroup.mem_center_iff.mp (Subgroup.mem_inf.1 z.2).2 ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  have : ((z : S) : A) ∈ S₀ ⊓ Subgroup.centralizer (S : Set A) := ⟨hzS₀, hzc⟩
-  rw [hbot, Subgroup.mem_bot] at this
-  exact Subtype.ext (Subtype.ext this)
-
 theorem le_of_ne_bot_of_elem (hI2 : KFactStepThreeIrred) (hI5 : KFactStepThreeCentSylow)
     {Inn S Bb T L : Subgroup A} (hInn : Inn.Normal)
     (hCI : Subgroup.centralizer (Inn : Set A) = ⊥) (hSt : StepThreeGroup p ↥Inn)
@@ -181,7 +158,7 @@ theorem le_of_ne_bot_of_elem (hI2 : KFactStepThreeIrred) (hI5 : KFactStepThreeCe
     (hIN : Inn ⊓ Subgroup.normalizer (S : Set A) ≤ Subgroup.normalizer (L : Set A)) :
     S ≤ L := by
   obtain ⟨⟨t, htT, htc⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (inf_centralizer_ne_bot hBb hTB hBT hT)
+    (inf_centralizer_ne_bot_of_normalizes hBb hTB hBT hT)
   have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
   have htS : t ∈ S := by
     obtain ⟨n, hn⟩ := hBb ⟨t, hTB htT⟩
@@ -400,7 +377,7 @@ theorem le_card_inf (hZ : Subgroup.center ↥K = ⊥)
     (hBC : CFSG.ABGLocalTools.IsSylowOf p B C) : p ^ 2 ≤ Nat.card ↥(B ⊓ hyp111Pre p C K) := by
   obtain ⟨T', hT'⟩ := exists_sylow_act hZ hBC
   have h1 : Nat.card ↥(((B ⊓ hyp111Pre p C K).subgroupOf C).map φ) = Nat.card T' := by
-    rw [hT', Subgroup.card_map_of_injective (conj_injective_of_center hZ)]
+    rw [hT', Subgroup.card_map_of_injective (conj_inj_of_center_bot hZ)]
   have h2 := Nat.card_le_card_of_surjective _
     (MonoidHom.subgroupMap_surjective φ ((B ⊓ hyp111Pre p C K).subgroupOf C))
   rw [h1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hBC.le)).toEquiv] at h2
@@ -481,7 +458,7 @@ theorem forall_comm_mem_of_irred (hI2 : KFactStepThreeIrred) (hSt : StepThreeGro
     have hxk : x ^ Nat.card θ.ker = 1 := by
       have := pow_card_eq_one' (G := ↥θ.ker) (x := ⟨x, h1⟩)
       simpa using congrArg Subtype.val this
-    have h := mem_of_pow_mem_of_coprime' (H := ⊥) (Nat.Coprime.pow_right n hker)
+    have h := mem_of_pow_mem_of_pow_mem (H := ⊥) (Nat.Coprime.pow_right n hker)
       (by rw [hxk]; exact Subgroup.one_mem _) (by rw [hxn]; exact Subgroup.one_mem _)
     exact Subgroup.mem_bot.mp h
   have hθQ : ∀ x ∈ (Q : Subgroup ↥Kc), θ x ∈ ((Q.mapSurjective hθs : Sylow p ↥K) : Subgroup ↥K) :=

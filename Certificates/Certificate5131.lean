@@ -8,12 +8,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverLiftClasses
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
-public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Check
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Data
 public import CFSG.GH74.KGroups.TwoM12CheckInputs
 import CFSG.Certificates.Kernel.PermCent.CVSound
 import Certificates.Kernel.PermCent.K5131
 public import Certificates.Data.Kernel.PermCent.CV
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
 
 public section
 
@@ -108,7 +108,7 @@ theorem certificate5131 : commCheckOn fixedDQ.orbitTables (elemsT m12CentQ2) = t
   have hcl : m12CentQ2.originalSubgroup =
       Subgroup.closure {g | g ∈ m12CentWords2.map (evalCodes [m12gA, m12gB])} := by
     rw [m12CentQ2, certificate_originalSubgroup]
-  have hQ2 : ValidSchreier m12CentQ2 := m12_oddcore_cent2.1
+  have hQ2 : ValidSchreier m12CentQ2 := CertificateChecks.KernelSporSch.M12OC.cent2.1
   have hm := comm_mem_of_gens E {g | g ∈ m12CentWords2.map (evalCodes [m12gA, m12gB])}
     (fun s hs h hh => by
       rw [hE] at hh ⊢

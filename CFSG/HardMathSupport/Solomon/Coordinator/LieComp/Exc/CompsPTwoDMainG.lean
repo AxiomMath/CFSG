@@ -87,7 +87,7 @@ theorem rationalLieType_of_dClassTwistedG (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = 
     have h := hCart (ε.symm j) (ε.symm k)
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
     rw [← h]
-    exact (CompsPTwoDBase.corootPair_eq_iform (hbroot j)
+    exact (StandardType.LangRat.langRatCI_corootPair_eq_iform (hbroot j)
       (hsl _ (simpleRoots_subset (ε.symm j).2)) _).symm
   have hrange : Set.range (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) =
       ((simpleRoots (componentRoots (rootCharHom a) i) : Finset (Fin τ.rank → ℤ)) :

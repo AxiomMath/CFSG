@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K5Alt
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.K5Sharp
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

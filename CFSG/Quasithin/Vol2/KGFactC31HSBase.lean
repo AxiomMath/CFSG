@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31HSCert
 public import CFSG.Quasithin.Vol2.KGFactC31OrbSound
 public import CFSG.RankThree.Native.HSMcLSmall
+import Certificates.Kernel.KGC31HS.Facts7219
+import Certificates.Kernel.KGC31HS.Glue
 
 public section
 
@@ -32,18 +34,12 @@ theorem hgens : ∀ l, gensG l ∈ hs100P := fun l => by
   · rw [permA_eq]; exact Subgroup.subset_closure (Set.mem_insert _ _)
   · rw [permB_eq]; exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
-theorem hrep : ∀ l, Rep 100 (gensT l) (gensG l) := fun l => by
-  unfold gensT gensG
-  split_ifs
-  · exact rep_toTable hn100 _
-  · exact rep_toTable hn100 _
-
 @[expose] noncomputable def elt (w : List ℤ) : G₀ :=
   ⟨wordG gensG w, wordG_mem_of _ hgens w⟩
 
 theorem rep_elt (w : List ℤ) :
     Rep 100 (wordT 100 gensT w) ((elt w : G₀) : Equiv.Perm (Fin 100)) :=
-  Rep.wordT hn100 w fun l _ => hrep l
+  Rep.wordT hn100 w fun l _ => CertificateChecks.KernelKGC31HS.repG l
 
 theorem coe_elt (w : List ℤ) :
     ((elt w : G₀) : Equiv.Perm (Fin 100)) = wordG gensG w := rfl
@@ -68,7 +64,7 @@ theorem rep_genArr :
   have hl2 : l < 2 := hl
   interval_cases l
   · have hA : Rep 100 aT (gensG 1) := by
-      have h := hrep 1
+      have h := CertificateChecks.KernelKGC31HS.repG 1
       rwa [show gensT 1 = aT from ite_eq_left rfl] at h
     exact ⟨by simpa [genArr] using hA, by
       simpa [genInvArr] using Rep.inv_of_invOK hA c_invA, hgens 1⟩
@@ -142,16 +138,16 @@ theorem genOf_le_centralizer {ws : List (List ℤ)} {x : G₀}
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   have h1 := List.all_eq_true.mp h (wordT 100 gensT w) (List.mem_map.mpr ⟨w, hw, rfl⟩)
   rw [commT] at h1
-  have h2 := (tblEq_iff_eq (Rep.compT hx (rep_elt w)) (Rep.compT (rep_elt w) hx)).mp h1
+  have h2 := (KS.Tbl.tblEq_iff_eq (Rep.compT hx (rep_elt w)) (Rep.compT (rep_elt w) hx)).mp h1
   exact Subtype.ext h2.symm
 
 theorem caGroup_le :
     caGroup ≤ Subgroup.centralizer ({elt [1]} : Set G₀) :=
-  genOf_le_centralizer rep_b0 c_caComm
+  genOf_le_centralizer rep_b0 CertificateChecks.KernelKGC31HS.commA
 
 theorem crGroup_le :
     crGroup ≤ Subgroup.centralizer ({elt wB} : Set G₀) :=
-  genOf_le_centralizer rep_rB c_crComm
+  genOf_le_centralizer rep_rB CertificateChecks.KernelKGC31HS.commB
 
 theorem card_G₀ : Nat.card G₀ = 44352000 := card_hs100P
 
@@ -276,15 +272,15 @@ theorem conj_of_tree {x : G₀} {xT : Table}
 
 theorem exists_tab_clA (c : G₀) :
     ∃ T ∈ clA.1.toList, Rep 100 T ((c * elt [1] * c⁻¹ : G₀) : Equiv.Perm (Fin 100)) := by
-  obtain ⟨hL, hconj⟩ := conj_of_tree rep_b0 c_treeA
-  refine mem_of_conj_list hL (nodup_of_keysDistinct hL c_keysA) hconj caGroup_le ?_ c
-  rw [Array.length_toList, c_sizeA, card_caGroup, card_G₀]
+  obtain ⟨hL, hconj⟩ := conj_of_tree rep_b0 CertificateChecks.KernelKGC31HS.treeA
+  refine mem_of_conj_list hL (nodup_of_keysDistinct hL CertificateChecks.KernelKGC31HS.keysA) hconj caGroup_le ?_ c
+  rw [Array.length_toList, CertificateChecks.KernelKGC31HS.sizeA, card_caGroup, card_G₀]
 
 theorem exists_tab_clB (c : G₀) :
     ∃ T ∈ clB.1.toList, Rep 100 T ((c * elt wB * c⁻¹ : G₀) : Equiv.Perm (Fin 100)) := by
-  obtain ⟨hL, hconj⟩ := conj_of_tree rep_rB c_treeB
-  refine mem_of_conj_list hL (nodup_of_keysDistinct hL c_keysB) hconj crGroup_le ?_ c
-  rw [Array.length_toList, c_sizeB, card_crGroup, card_G₀]
+  obtain ⟨hL, hconj⟩ := conj_of_tree rep_rB CertificateChecks.KernelKGC31HS.treeB
+  refine mem_of_conj_list hL (nodup_of_keysDistinct hL CertificateChecks.KernelKGC31HS.keysB) hconj crGroup_le ?_ c
+  rw [Array.length_toList, CertificateChecks.KernelKGC31HS.sizeB, card_crGroup, card_G₀]
 
 theorem t0_sylow :
     IsPGroup 2 t0Group ∧ ¬ 2 ∣ t0Group.index := by
@@ -297,15 +293,15 @@ theorem t0_sylow :
 
 theorem invCovered_iff {T : Table} {g : Equiv.Perm (Fin 100)} (hT : Rep 100 T g) :
     invCovered T = true ↔ ((¬ g * g = 1 ∨ g = 1) ∨ ∃ T' ∈ invs, Rep 100 T' g) := by
-  have h1 := tblEq_iff_eq (Rep.compT hT hT) (Rep.idT (G := Equiv.Perm (Fin 100)) hn100)
-  have h2 := tblEq_iff_eq hT (Rep.idT (G := Equiv.Perm (Fin 100)) hn100)
+  have h1 := KS.Tbl.tblEq_iff_eq (Rep.compT hT hT) (Rep.idT (G := Equiv.Perm (Fin 100)) hn100)
+  have h2 := KS.Tbl.tblEq_iff_eq hT (Rep.idT (G := Equiv.Perm (Fin 100)) hn100)
   have h3 : invs.any (tblEq 100 T) = true ↔ ∃ T' ∈ invs, Rep 100 T' g := by
     rw [List.any_eq_true]
     constructor
     · rintro ⟨T', hT', h⟩
       exact ⟨T', hT', fun i hi => by rw [← (tblEq_iff.mp h) i hi]; exact hT i hi⟩
     · rintro ⟨T', hT', h⟩
-      exact ⟨T', hT', (tblEq_iff_eq hT h).mpr rfl⟩
+      exact ⟨T', hT', (KS.Tbl.tblEq_iff_eq hT h).mpr rfl⟩
   unfold invCovered
   rw [Bool.or_eq_true, Bool.or_eq_true, h2, h3, ← h1]
   cases tblEq 100 (compT 100 T T) (idT 100) <;> simp
@@ -316,7 +312,7 @@ theorem t0_covered {u : G₀} (hu : u ∈ t0Group)
   have hcount := card_subtype_eq_countProducts hn100 t0Chain c_t0Check
     (P := fun x => (¬ x * x = 1 ∨ x = 1) ∨ ∃ T' ∈ invs, Rep 100 T' x)
     (fun T x hT => invCovered_iff hT)
-  rw [c_t0Cover] at hcount
+  rw [CertificateChecks.KernelKGC31HS.cover] at hcount
   have hall : ∀ x : t0Chain.originalSubgroup,
       (¬ (x : Equiv.Perm (Fin 100)) * x = 1 ∨ (x : Equiv.Perm (Fin 100)) = 1) ∨
         ∃ T' ∈ invs, Rep 100 T' (x : Equiv.Perm (Fin 100)) := by
@@ -352,7 +348,7 @@ theorem exists_invTab {t : G₀}
   obtain ⟨T, hT, hTu⟩ := t0_covered hg hu2
   have htg : t = g * (g⁻¹ * t * g) * g⁻¹ := by group
   rcases List.mem_append.mp hT with hA | hB
-  · obtain ⟨hL, hconj⟩ := conj_of_tree rep_b0 c_treeA
+  · obtain ⟨hL, hconj⟩ := conj_of_tree rep_b0 CertificateChecks.KernelKGC31HS.treeA
     obtain ⟨c, hc⟩ := hconj _ (List.mem_map.mpr ⟨T, hA, rfl⟩)
     rw [tablePerm_eq hTu] at hc
     have hu : g⁻¹ * t * g = c * elt [1] * c⁻¹ := Subtype.ext hc
@@ -360,7 +356,7 @@ theorem exists_invTab {t : G₀}
     refine ⟨T', List.mem_append_left _ hT', ?_⟩
     rw [htg, hu, show g * (c * elt [1] * c⁻¹) * g⁻¹ = g * c * elt [1] * (g * c)⁻¹ by group]
     exact hrep
-  · obtain ⟨hL, hconj⟩ := conj_of_tree rep_rB c_treeB
+  · obtain ⟨hL, hconj⟩ := conj_of_tree rep_rB CertificateChecks.KernelKGC31HS.treeB
     obtain ⟨c, hc⟩ := hconj _ (List.mem_map.mpr ⟨T, hB, rfl⟩)
     rw [tablePerm_eq hTu] at hc
     have hu : g⁻¹ * t * g = c * elt wB * c⁻¹ := Subtype.ext hc

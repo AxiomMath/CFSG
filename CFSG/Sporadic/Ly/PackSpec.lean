@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.ByteArray.Basic
+import CFSG.Shared.Mathlib.Tactic.IntervalCases_2
 
 public section
 
@@ -171,19 +173,9 @@ namespace W14
 theorem lane_eq (a : W14) (i : ℕ) : a.lane i = dgt (a.word (i / 8)).toNat (i % 8) :=
   byteOf_eq _ (Nat.mod_lt _ (by norm_num))
 
-theorem word_add (a b : W14) {k : ℕ} (hk : k < 14) : (a.add b).word k = a.word k + b.word k := by
-  interval_cases k <;> rfl
-
-theorem word_smul (c : UInt64) (a : W14) {k : ℕ} (hk : k < 14) :
-    (W14.smul c a).word k = c * a.word k := by
-  interval_cases k <;> rfl
-
 theorem word_zero (k : ℕ) : W14.zero.word k = 0 := by
   unfold W14.zero W14.word
   split <;> rfl
-
-theorem word_red (a : W14) {k : ℕ} (hk : k < 14) : a.red.word k = redWord (a.word k) := by
-  interval_cases k <;> rfl
 
 theorem word_packW (f : ℕ → ℕ) {k : ℕ} (hk : k < 14) :
     (packW f).word k = packWord (fun l => f (8 * k + l)) := by
@@ -194,7 +186,7 @@ theorem lane_zero (i : ℕ) : W14.zero.lane i = 0 := by
 
 theorem lane_add {a b : W14} (h : ∀ j < 112, a.lane j + b.lane j < 256) {i : ℕ} (hi : i < 112) :
     (a.add b).lane i = a.lane i + b.lane i := by
-  rw [lane_eq, lane_eq, lane_eq, word_add _ _ (by omega)]
+  rw [lane_eq, lane_eq, lane_eq, KS.SporSch.LyK.word_add _ _ (by omega)]
   refine dgt_uadd (fun l hl => ?_) (Nat.mod_lt _ (by norm_num))
   have := h (8 * (i / 8) + l) (by omega)
   rwa [lane_eq, lane_eq, show (8 * (i / 8) + l) / 8 = i / 8 by omega,
@@ -202,14 +194,14 @@ theorem lane_add {a b : W14} (h : ∀ j < 112, a.lane j + b.lane j < 256) {i : �
 
 theorem lane_smul {c : UInt64} {a : W14} (h : ∀ j < 112, c.toNat * a.lane j < 256) {i : ℕ}
     (hi : i < 112) : (W14.smul c a).lane i = c.toNat * a.lane i := by
-  rw [lane_eq, lane_eq, word_smul _ _ (by omega)]
+  rw [lane_eq, lane_eq, KS.SporSch.LyK.word_smul _ _ (by omega)]
   refine dgt_umul (fun l hl => ?_) (Nat.mod_lt _ (by norm_num))
   have := h (8 * (i / 8) + l) (by omega)
   rwa [lane_eq, show (8 * (i / 8) + l) / 8 = i / 8 by omega,
     show (8 * (i / 8) + l) % 8 = l by omega] at this
 
 theorem lane_red (a : W14) {i : ℕ} (hi : i < 112) : a.red.lane i = a.lane i % 5 := by
-  rw [lane_eq, lane_eq, word_red _ (by omega), dgt_redWord _ (Nat.mod_lt _ (by norm_num))]
+  rw [lane_eq, lane_eq, KS.SporSch.LyK.word_red _ (by omega), dgt_redWord _ (Nat.mod_lt _ (by norm_num))]
 
 theorem lane_packW {f : ℕ → ℕ} (hf : ∀ i < 112, f i < 256) {i : ℕ} (hi : i < 112) :
     (packW f).lane i = f i := by
@@ -218,17 +210,11 @@ theorem lane_packW {f : ℕ → ℕ} (hf : ∀ i < 112, f i < 256) {i : ℕ} (hi
   congr 1
   omega
 
-theorem lane_lt (a : W14) (i : ℕ) : a.lane i < 256 := by
-  rw [lane_eq]; exact dgt_lt _ _
-
 end W14
-
-theorem byteArray_get!_eq (b : ByteArray) (i : ℕ) : b.get! i = b.data[i]! := by
-  cases b; rfl
 
 theorem get!_push (b : ByteArray) (x : UInt8) (i : ℕ) :
     (b.push x).get! i = if i = b.size then x else b.get! i := by
-  rw [byteArray_get!_eq, byteArray_get!_eq, ByteArray.data_push]
+  rw [get!_data, get!_data, ByteArray.data_push]
   have hs : b.size = b.data.size := rfl
   rw [hs]
   by_cases h : i < b.data.size

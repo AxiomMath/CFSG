@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 
 import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Data.Nat.Prime.Factorial
 
 public section
 

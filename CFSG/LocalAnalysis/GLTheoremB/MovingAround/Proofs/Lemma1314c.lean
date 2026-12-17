@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1314
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec10Closed4
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import all CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -161,7 +162,7 @@ theorem mem_normalizer_L0bOf_of_mem {p : ℕ} {L0 : Subgroup G} {b x : G} (hx : 
     (hxb : x * b = b * x) :
     x ∈ Subgroup.normalizer (Lemma1314.L0bOf p L0 b : Set G) := by
   refine CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer ?_
-  refine mem_normalizer_inf (Subgroup.le_normalizer hx) (Subgroup.le_normalizer ?_)
+  refine i183_mem_normalizer_inf (Subgroup.le_normalizer hx) (Subgroup.le_normalizer ?_)
   exact Subgroup.mem_centralizer_singleton_iff.2 hxb
 
 omit [Finite G] in
@@ -187,12 +188,6 @@ theorem mem_normalizer_L0bOf_self {p : ℕ} {L0 : Subgroup G} {b : G} :
         _ = y := by group
     rwa [h2] at hy
 
-omit [Finite G] in
-theorem mem_core_iff {p : ℕ} {L : Subgroup G} {y : G} :
-    y ∈ GLAPPrimeCoreOf p L ↔ ∃ h : y ∈ L, (⟨y, h⟩ : ↥L) ∈ GLAPPrimeCore p ↥L := by
-  unfold GLAPPrimeCoreOf
-  simp [Subgroup.mem_map]
-
 theorem eq_one_of_mem_centBar_of_mem {p : ℕ} (hp : p.Prime) {U L0 L1 : Subgroup G}
     (hL01 : L0 ≤ L1) (hZ : Subgroup.center (barOf p L0) = ⊥) {b : G}
     (hb : b ∈ centBar p U L1) (hbL0 : b ∈ L0) (hbp : b ^ p = 1) : b = 1 := by
@@ -215,7 +210,7 @@ theorem eq_one_of_mem_centBar_of_mem {p : ℕ} (hp : p.Prime) {U L0 L1 : Subgrou
       show b * (l : G) * b⁻¹ * (l : G)⁻¹ = (((l⁻¹ : ↥L0) : G)⁻¹ * (b * ((l⁻¹ : ↥L0) : G) * b⁻¹))⁻¹
       simp only [Subgroup.coe_inv, inv_inv]
       group
-    have h3' : b * (l : G) * b⁻¹ * (l : G)⁻¹ ∈ GLAPPrimeCoreOf p L1 := mem_core_iff.2 ⟨hmemL1, h3⟩
+    have h3' : b * (l : G) * b⁻¹ * (l : G)⁻¹ ∈ GLAPPrimeCoreOf p L1 := GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.2 ⟨hmemL1, h3⟩
     have h4 : b * (l : G) * b⁻¹ * (l : G)⁻¹ ∈ L0 :=
       L0.mul_mem (L0.mul_mem (L0.mul_mem hbL0 l.2) (L0.inv_mem hbL0)) (L0.inv_mem l.2)
     have h5 := CFSG.HardMathSupport.Solomon.LocalBalance.gLAPPrimeCoreOf_inf_le hp L1 L0 ⟨h3', h4⟩
@@ -224,7 +219,7 @@ theorem eq_one_of_mem_centBar_of_mem {p : ℕ} (hp : p.Prime) {U L0 L1 : Subgrou
     rw [Subgroup.mem_center_iff]
     intro y
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨hcL, hcN⟩ := mem_core_iff.1 (hcomm l)
+    obtain ⟨hcL, hcN⟩ := GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.1 (hcomm l)
     have hq : (QuotientGroup.mk (⟨b * (l : G) * b⁻¹ * (l : G)⁻¹, hcL⟩ : ↥L0) : barOf p L0) = 1 :=
       (QuotientGroup.eq_one_iff _).2 hcN
     have e : (⟨b * (l : G) * b⁻¹ * (l : G)⁻¹, hcL⟩ : ↥L0) = ⟨b, hbL0⟩ * l * (⟨b, hbL0⟩ : ↥L0)⁻¹ * l⁻¹ :=
@@ -236,7 +231,7 @@ theorem eq_one_of_mem_centBar_of_mem {p : ℕ} (hp : p.Prime) {U L0 L1 : Subgrou
     exact h2.symm
   rw [hZ, Subgroup.mem_bot] at hβ
   have hbO : b ∈ GLAPPrimeCoreOf p L0 :=
-    mem_core_iff.2 ⟨hbL0, (QuotientGroup.eq_one_iff _).1 hβ⟩
+    GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.2 ⟨hbL0, (QuotientGroup.eq_one_iff _).1 hβ⟩
   by_contra hb1
   have hord : orderOf b = p :=
     ((Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hbp)).resolve_left
@@ -282,7 +277,7 @@ theorem closure_pair_eq_of_card {p : ℕ} (hp : p.Prime) {B U : Subgroup G}
   have hcard : Nat.card U = p ^ 2 := hU.2.2
   have hxp : x ^ p = 1 := hUel.2 x hxU
   have hbp : b ^ p = 1 := hUel.2 b hbU
-  have hcomm : x * b = b * x := elemAbelian_comm hUel hxU hbU
+  have hcomm : x * b = b * x := StandardType.a8nr_comm_of_mem hUel hxU hbU
   have hc := CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.card_closure_pair_eq_sq
     hxp hbp hcomm hx1 hbx
   have hle : Subgroup.closure ({x, b} : Set G) ≤ U :=
@@ -308,7 +303,7 @@ theorem U_le_normalizer_LOf {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
     exact hb1 (eq_one_of_mem_centBar_of_mem hp (Sec13g.le_L1of (p := p) (M := M) (D := D)) hZ hb
       ((Subgroup.zpowers_le.2 hxL0) hbz) hbp)
   have hUeq := closure_pair_eq_of_card hp hU.1 hxU hbU hx1' hbx
-  have hxb : x * b = b * x := elemAbelian_comm hU.1.2.1 hxU hbU
+  have hxb : x * b = b * x := StandardType.a8nr_comm_of_mem hU.1.2.1 hxU hbU
   have hUC : U ≤ Cg d := hU.2.1
   rw [← hUeq]
   refine (Subgroup.closure_le _).2 (Set.insert_subset_iff.2 ⟨?_, Set.singleton_subset_iff.2 ?_⟩)
@@ -338,7 +333,7 @@ theorem comm_mem_core_of_mem_centBar {p : ℕ} {X I : Subgroup G} {c l : G}
     show c * l * c⁻¹ * l⁻¹ = (((⟨l⁻¹, hl'⟩ : ↥I) : G)⁻¹ * (c * ((⟨l⁻¹, hl'⟩ : ↥I) : G) * c⁻¹))⁻¹
     simp only [inv_inv]
     group
-  exact mem_core_iff.2 ⟨hmem, h3⟩
+  exact GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.2 ⟨hmem, h3⟩
 
 theorem comm_of_mem_centBar {p : ℕ} (hp : p.Prime) {R I : Subgroup G} (hRp : IsPGroup p ↥R)
     {c l : G} (hc : c ∈ centBar p R I) (hl : l ∈ R ⊓ I) : c * l = l * c := by
@@ -353,24 +348,12 @@ theorem comm_of_mem_centBar {p : ℕ} (hp : p.Prime) {R I : Subgroup G} (hRp : I
   calc c * l = (c * l * c⁻¹ * l⁻¹) * (l * c) := by group
     _ = l * c := by rw [h3, one_mul]
 
-omit [Finite G] in
-theorem isElemAbelian_zpowers_of_pow {p : ℕ} {x : G} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    change (a : G) * b = b * a
-    rw [← hi, ← hj]
-    exact (Commute.zpow_zpow_self x i j).eq
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem isEkIn_sup_zpowers {p k : ℕ} (hp : p.Prime) {X W : Subgroup G} {z : G}
     (hW : CFSG.HardMathSupport.Solomon.Coordinator.IsEkIn p k X W) (hzp : z ^ p = 1) (hzW : z ∉ W)
     (hcomm : ∀ w ∈ W, w * z = z * w) :
     CFSG.HardMathSupport.Solomon.Coordinator.IsEkIn p (k + 1) ⊤ (W ⊔ Subgroup.zpowers z) := by
-  refine ⟨le_top, CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute hW.2.1
-    (isElemAbelian_zpowers_of_pow hzp) ?_, ?_⟩
+  refine ⟨le_top, AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hW.2.1
+    (GLTheoremA.idiag_elemAbelian_zpowers hzp) ?_, ?_⟩
   · intro w hw
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -471,8 +454,8 @@ theorem isKConnected_of_part_i {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : 
     have hcard := CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp (Subgroup.zpowers z) hxp hxz hczx
     rw [Nat.card_zpowers, hzord] at hcard
     have hel : IsElemAbelian p (Subgroup.zpowers z ⊔ Subgroup.zpowers x) := by
-      refine CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute
-        (isElemAbelian_zpowers_of_pow hzp) (isElemAbelian_zpowers_of_pow hxp) ?_
+      refine AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer
+        (GLTheoremA.idiag_elemAbelian_zpowers hzp) (GLTheoremA.idiag_elemAbelian_zpowers hxp) ?_
       intro e he
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
@@ -485,7 +468,7 @@ theorem isKConnected_of_part_i {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : 
   have hRz : R ≤ Subgroup.centralizer ({z} : Set G) := by
     intro r hr
     rw [hRdec] at hr
-    obtain ⟨l, hl, c, hc, rfl⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_mul_of_mem_sup hRIC hr
+    obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hRIC hr
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 : l * z = z * l := hzcen l hl
     have h2 : c * z = z * c := hcomm c hc z hzRI
@@ -500,8 +483,8 @@ theorem isKConnected_of_part_i {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : 
     intro X hXsc hXR
     have hle : X ⊔ Subgroup.zpowers z ≤ M := sup_le hXsc.1 (Subgroup.zpowers_le.2 (hRM hzR))
     have hel : IsElemAbelian p (X ⊔ Subgroup.zpowers z) := by
-      refine CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute hXsc.2.1
-        (isElemAbelian_zpowers_of_pow hzp) ?_
+      refine AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hXsc.2.1
+        (GLTheoremA.idiag_elemAbelian_zpowers hzp) ?_
       intro x hx
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
@@ -528,7 +511,7 @@ theorem isKConnected_of_part_i {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : 
       have haR : a ∈ (R ⊓ I) ⊔ C := by
         rw [← hRdec]
         exact hXR haX
-      obtain ⟨l, hl, c, hc, hlc⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_mul_of_mem_sup hRIC haR
+      obtain ⟨l, hl, c, hc, hlc⟩ := exists_mul_of_mem_sup_of_le_centralizer' hRIC haR
       have hap : a ^ p = 1 := hXel.2 a haX
       have hcl : Commute l c := (hcomm c hc l hl).symm
       rw [hlc, hcl.mul_pow] at hap
@@ -552,7 +535,7 @@ theorem isKConnected_of_part_i {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : 
       ∃ X' : Subgroup G, X' ≤ X ⊓ C ∧ IsElemAbelian p X' ∧ Nat.card X' = p ^ 3 := by
     intro X hXR hXel hzX hX4
     have h1 := hkey X hXR hXel hzX
-    have hXCel : IsElemAbelian p (X ⊓ C) := CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_mono hXel inf_le_left
+    have hXCel : IsElemAbelian p (X ⊓ C) := RankFourTheoremC.crossRank_isElemAbelian_of_le hXel inf_le_left
     obtain ⟨k, hk⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_card_eq_pow (hpgrp hXCel)
     have hk3 : 3 ≤ k := by
       by_contra hk3
@@ -595,12 +578,12 @@ theorem isKConnected_of_part_i {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : 
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact elemAbelian_comm hAel (hA'A hy) ha
+    exact StandardType.a8nr_comm_of_mem hAel (hA'A hy) ha
   have hB'B' : B' ≤ Subgroup.centralizer (B : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact elemAbelian_comm hBel hb (hB'B hy)
+    exact StandardType.a8nr_comm_of_mem hBel hb (hB'B hy)
   obtain ⟨-, -, -, -, -, -, hor⟩ := hconn2
   refine ⟨le_top, hAel, ?_, le_top, hBel, ?_, Or.inr ⟨A', B', hA'3, hB'3, hAA', ?_, hB'B'⟩⟩
   · exact le_trans (Nat.pow_le_pow_right hp.pos (by norm_num)) hAcard

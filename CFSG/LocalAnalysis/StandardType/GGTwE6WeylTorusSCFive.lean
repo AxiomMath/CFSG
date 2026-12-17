@@ -73,7 +73,7 @@ theorem twistedE6SCUnique_five {f : ℕ} (hf : 1 ≤ f) (h5 : 5 ∣ 2 ^ f + 1) (
         Nat.factorization_eq_zero_of_not_dvd (fun hd =>
           absurd (Nat.prime_five.dvd_of_dvd_pow hd) (by norm_num))
       have hfac5 := congrArg (fun g : ℕ →₀ ℕ => g 5) hfac
-      rw [Finsupp.add_apply, h3fac, add_zero, Finsupp.smul_apply] at hfac5
+      rw [add_apply, h3fac, add_zero, smul_apply] at hfac5
       simpa using hfac5
     rw [hTF]
   have hfix : ∀ a ∈ Subgroup.normalizer (ι₀.range : Set ↥(graphFixedRootGroup TwistTag.E6 K σ)),

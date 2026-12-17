@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -135,7 +136,7 @@ theorem exists_psi :
     have : x ^ 3 = 1 := Subtype.ext (by simpa using h.exp x x.2)
     rw [this]
     exact Subgroup.one_mem _
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) hEcomm hEexp hEcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3) hEcomm hEexp hEcard
   refine ⟨(CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp
     ((barAut ↥Q).comp (Subgroup.normalizerMonoidHom Q)), ?_⟩
   intro g

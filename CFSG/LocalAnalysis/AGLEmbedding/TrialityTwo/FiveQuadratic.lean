@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.FiveCount
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,51 +13,12 @@ open Module QuadraticMap
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
-theorem eq_one_of_ne_zero [Finite K] (hK : Nat.card K = 2) {a : K} (ha : a ≠ 0) : a = 1 := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  exact (hy a ha).trans (hy 1 one_ne_zero).symm
-
-theorem two_eq_zero [Finite K] (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  by_contra h
-  have h1 := eq_one_of_ne_zero hK h
-  exact one_ne_zero (by linear_combination h1 : (1 : K) = 0)
-
-theorem forall_mem_span_eq_zero {Q : QuadraticForm K V} {s : Set V} (hQ : ∀ x ∈ s, Q x = 0)
-    (hB : ∀ x ∈ s, ∀ y ∈ s, polar Q x y = 0) : ∀ x ∈ Submodule.span K s, Q x = 0 := by
-  have h1 : ∀ x ∈ Submodule.span K s, ∀ y ∈ s, polar Q x y = 0 := by
-    intro x hx y hy
-    induction hx using Submodule.span_induction with
-    | mem z hz => exact hB z hz y hy
-    | zero => exact polar_zero_left Q y
-    | add a b _ _ ha hb => rw [polar_add_left, ha, hb, add_zero]
-    | smul c a _ ha => rw [polar_smul_left, ha, smul_zero]
-  have h2 : ∀ x ∈ Submodule.span K s, ∀ y ∈ Submodule.span K s, polar Q x y = 0 := by
-    intro x hx y hy
-    induction hy using Submodule.span_induction with
-    | mem z hz => exact h1 x hx z hz
-    | zero => exact polar_zero_right Q x
-    | add a b _ _ ha hb => rw [polar_add_right, ha, hb, add_zero]
-    | smul c a _ ha => rw [polar_smul_right, ha, smul_zero]
-  intro x hx
-  induction hx using Submodule.span_induction with
-  | mem z hz => exact hQ z hz
-  | zero => exact Q.map_zero
-  | add a b ha' hb' ha hb =>
-    have h := h2 a ha' b hb'
-    rw [polar, ha, hb, sub_zero, sub_zero] at h
-    exact h
-  | smul c a _ ha => rw [QuadraticMap.map_smul, ha, smul_zero]
-
-theorem polar_eq_zero_of_forall {Q : QuadraticForm K V} {U : Submodule K V}
-    (hU : ∀ x ∈ U, Q x = 0) {x y : V} (hx : x ∈ U) (hy : y ∈ U) : polar Q x y = 0 := by
-  rw [polar, hU _ (U.add_mem hx hy), hU x hx, hU y hy, sub_zero, sub_zero]
-
 theorem exists_ne_zero_eq_zero_of_three_le [Finite K] (hK : Nat.card K = 2)
     (Q : QuadraticForm K V) {U : Submodule K V} [FiniteDimensional K U]
     (hU : 3 ≤ finrank K U) : ∃ u ∈ U, u ≠ 0 ∧ Q u = 0 := by
   by_contra hcon
   have h1 : ∀ u ∈ U, u ≠ 0 → Q u = 1 := fun u hu h0 =>
-    eq_one_of_ne_zero hK fun hQ => hcon ⟨u, hu, h0, hQ⟩
+    eq_one_of_ne_zero_of_card_eq_two hK fun hQ => hcon ⟨u, hu, h0, hQ⟩
   have hU0 : U ≠ ⊥ := by
     rintro rfl
     rw [finrank_bot] at hU
@@ -68,7 +30,7 @@ theorem exists_ne_zero_eq_zero_of_three_le [Finite K] (hK : Nat.card K = 2)
     have := finrank_span_singleton (K := K) ha0
     rw [h] at this
     omega
-  obtain ⟨b, hbU, hba⟩ := IsConcreteLE.exists_of_lt hlt1
+  obtain ⟨b, hbU, hba⟩ := exists_mem_notMem_of_lt hlt1
   have hb0 : b ≠ 0 := fun h => hba (h ▸ Submodule.zero_mem _)
   have hbU' : K ∙ b ≤ U := (Submodule.span_singleton_le_iff_mem b U).mpr hbU
   have hlt2 : K ∙ a ⊔ K ∙ b < U := by
@@ -76,7 +38,7 @@ theorem exists_ne_zero_eq_zero_of_three_le [Finite K] (hK : Nat.card K = 2)
     have := Submodule.finrank_add_le_finrank_add_finrank (K ∙ a) (K ∙ b)
     rw [h, finrank_span_singleton ha0, finrank_span_singleton hb0] at this
     omega
-  obtain ⟨c, hcU, hcab⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨c, hcU, hcab⟩ := exists_mem_notMem_of_lt hlt2
   have ham : a ∈ K ∙ a ⊔ K ∙ b := Submodule.mem_sup_left (Submodule.mem_span_singleton_self a)
   have hbm : b ∈ K ∙ a ⊔ K ∙ b := Submodule.mem_sup_right (Submodule.mem_span_singleton_self b)
   have hc0 : c ≠ 0 := fun h => hcab (h ▸ Submodule.zero_mem _)

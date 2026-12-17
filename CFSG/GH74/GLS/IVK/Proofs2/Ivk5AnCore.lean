@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnC
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnPermFacts4
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,55 +20,6 @@ open scoped commutatorElement
 section Generic
 
 variable {H : Type} [Group H]
-
-theorem mem_sup_iff_mul_of_commute {A B : Subgroup H} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : H} :
-    y ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hle : A ≤ normalizer (B : Set H) := fun a ha =>
-    Subgroup.centralizer_le_normalizer (B : Set H)
-      (mem_centralizer_iff.mpr fun b hb => (hc a ha b hb).symm)
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hle
-  constructor
-  · intro hy
-    have hy' : y ∈ ((A ⊔ B : Subgroup H) : Set H) := hy
-    rw [hset] at hy'
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-    exact ⟨a, ha, b, hb, rfl⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-theorem mem_sup_iff_mul_of_le_normalizer {A B : Subgroup H} (hB : B ≤ normalizer (A : Set H)) {y : H} :
-    y ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-  constructor
-  · intro hy
-    have hy' : y ∈ ((A ⊔ B : Subgroup H) : Set H) := hy
-    rw [hset] at hy'
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-    exact ⟨a, ha, b, hb, rfl⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-theorem mem_of_sq_mem {M : Subgroup H} {y : H} (hy : y * y ∈ M) (hodd : Odd (orderOf y)) : y ∈ M := by
-  obtain ⟨k, hk⟩ := hodd
-  have h1 : y ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one y
-  have h2 : y = (y * y) ^ (k + 1) := by
-    calc y = y ^ (2 * k + 1) * y := by rw [h1, one_mul]
-      _ = y ^ (2 * (k + 1)) := by rw [← pow_succ]; congr 1
-      _ = (y * y) ^ (k + 1) := by rw [pow_mul, pow_two]
-  rw [h2]
-  exact pow_mem hy _
-
-theorem eq_one_of_odd_of_pow_two_pow {o : H} (hodd : Odd (orderOf o)) {k : ℕ} (h : o ^ (2 ^ k) = 1) :
-    o = 1 := by
-  have h1 : orderOf o ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h2 : Nat.Coprime (orderOf o) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
-
-theorem eq_one_of_sq_of_odd {j : H} (hj : j * j = 1) (hodd : Odd (orderOf j)) : j = 1 := by
-  apply eq_one_of_odd_of_pow_two_pow hodd (k := 1)
-  rw [pow_one, pow_two]
-  exact hj
 
 theorem mem_O2res_of_odd {C : Subgroup H} {y : H} (hy : y ∈ C) (hodd : Odd (orderOf y)) : y ∈ O2res C := by
   refine ⟨⟨y, hy⟩, subset_closure ?_, rfl⟩
@@ -162,7 +118,7 @@ theorem J_norm_Q : ∀ j ∈ Γ.J, ∀ q ∈ Γ.Q, j * q * j⁻¹ ∈ Γ.Q := by
   exact Subgroup.mem_subgroupOf.mp this
 
 theorem mem_J_iff {y : H} : y ∈ Γ.J ↔ ∃ q ∈ Γ.Q, ∃ x ∈ Γ.X, y = q * x :=
-  mem_sup_iff_mul_of_le_normalizer Γ.X_le_norm_Q
+  burnsideAut_mem_sup_iff Γ.X_le_norm_Q
 
 theorem X_pow_three {x : H} (hx : x ∈ Γ.X) : x ^ 3 = 1 := by
   have h := Subgroup.orderOf_dvd_natCard Γ.X hx
@@ -195,7 +151,7 @@ theorem rho_J_form {y : H} (hy : y ∈ Γ.J) :
       R.ρ y = Sfun m x * (c3 m * c3 m) := by
   obtain ⟨q, hq, x, hx, rfl⟩ := Γ.mem_J_iff.mp hy
   obtain ⟨s, hs⟩ := Γ.rho_of_mem_Q hq
-  rcases mem_zpowers_cube Γ.L.hc3 hx with h | h | h
+  rcases mem_zpowers_cases Γ.L.hc3 hx with h | h | h
   · exact ⟨s, Or.inl (by rw [map_mul, hs, h, map_one, mul_one])⟩
   · exact ⟨s, Or.inr (Or.inl (by rw [map_mul, hs, h, Γ.L.hc]))⟩
   · exact ⟨s, Or.inr (Or.inr (by rw [map_mul, hs, h, map_mul, Γ.L.hc]))⟩
@@ -245,10 +201,10 @@ theorem cent_J_Q_odd {j : H} (hj : j ∈ Γ.J) (hc : ∀ q ∈ Γ.Q, j * q = q *
   have htt : Γ.t * Γ.t = 1 := Γ.L.sq_t Γ.h7 Γ.h10
   rcases Γ.cent_J_Q hj hc with h | h | h | h
   · exact h
-  · rw [h] at hodd ⊢; exact eq_one_of_sq_of_odd hzz hodd
-  · rw [h] at hodd ⊢; exact eq_one_of_sq_of_odd htt hodd
+  · rw [h] at hodd ⊢; exact eq_one_of_mul_self_of_odd_orderOf hzz hodd
+  · rw [h] at hodd ⊢; exact eq_one_of_mul_self_of_odd_orderOf htt hodd
   · rw [h] at hodd ⊢
-    refine eq_one_of_sq_of_odd ?_ hodd
+    refine eq_one_of_mul_self_of_odd_orderOf ?_ hodd
     calc Γ.t * z * (Γ.t * z) = Γ.t * (z * Γ.t) * z := by group
       _ = Γ.t * (Γ.t * z) * z := by rw [Γ.hz.central Γ.t]
       _ = (Γ.t * Γ.t) * (z * z) := by group
@@ -280,7 +236,7 @@ theorem mem_Q_of_two_power {j : H} (hj : j ∈ Γ.J) {k : ℕ} (h : j ^ (2 ^ k) 
   have hodd : Odd (orderOf g) := by
     have hd : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one h3
     rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp hd with h' | h' <;> rw [h'] <;> decide
-  have hg1 : g = 1 := eq_one_of_odd_of_pow_two_pow hodd h2k
+  have hg1 : g = 1 := Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hodd h2k
   have : (⟨j, hj⟩ : ↥Γ.J) ∈ Γ.Q.subgroupOf Γ.J := (QuotientGroup.eq_one_iff _).mp hg1
   exact Subgroup.mem_subgroupOf.mp this
 
@@ -322,11 +278,11 @@ theorem M_norm_v : ∀ y ∈ Γ.J ⊔ d.O, d.v * y * d.v⁻¹ ∈ Γ.J ⊔ d.O :
 
 theorem v_le_normalizer_M : zpowers d.v ≤ normalizer ((Γ.J ⊔ d.O : Subgroup H) : Set H) := by
   rw [zpowers_le]
-  exact mem_normalizer_of_invol d.v_sq d.M_norm_v
+  exact mem_normalizer_of_involution d.v_sq d.M_norm_v
 
 theorem mem_C {y : H} : y ∈ Γ.C ↔ ∃ m ∈ Γ.J ⊔ d.O, ∃ w ∈ zpowers d.v, y = m * w := by
   rw [d.C_eq]
-  exact mem_sup_iff_mul_of_le_normalizer d.v_le_normalizer_M
+  exact burnsideAut_mem_sup_iff d.v_le_normalizer_M
 
 theorem sq_mem_M {y : H} (hy : y ∈ Γ.C) : y * y ∈ Γ.J ⊔ d.O := by
   obtain ⟨m, hm, w, hw, rfl⟩ := d.mem_C.mp hy
@@ -337,7 +293,7 @@ theorem sq_mem_M {y : H} (hy : y ∈ Γ.C) : y * y ∈ Γ.J ⊔ d.O := by
     exact mul_mem hm (d.M_norm_v m hm)
 
 theorem odd_mem_M {y : H} (hy : y ∈ Γ.C) (hodd : Odd (orderOf y)) : y ∈ Γ.J ⊔ d.O :=
-  mem_of_sq_mem (d.sq_mem_M hy) hodd
+  mem_of_mul_self_mem_of_odd (d.sq_mem_M hy) hodd
 
 theorem C_le_normalizer_O : Γ.C ≤ normalizer (d.O : Set H) := by
   rw [d.C_eq]
@@ -346,7 +302,7 @@ theorem C_le_normalizer_O : Γ.C ≤ normalizer (d.O : Set H) := by
     exact Subgroup.centralizer_le_normalizer (d.O : Set H)
       (mem_centralizer_iff.mpr fun o ho => (d.O_comm j hj o ho).symm)
   · rw [zpowers_le]
-    exact mem_normalizer_of_invol d.v_sq d.v_norm_O
+    exact mem_normalizer_of_involution d.v_sq d.v_norm_O
 
 theorem O_le_O2res : d.O ≤ O2res Γ.C := fun o ho => mem_O2res_of_odd (d.O_le_C ho) (d.O_odd o ho)
 
@@ -383,7 +339,7 @@ theorem O2core_eq : O2core (O2res Γ.C) = Γ.Q := by
     have h3 : o ^ (2 ^ k) = 1 := by
       rw [h2] at h1
       exact inv_eq_one.mp h1.symm
-    have h4 : o = 1 := eq_one_of_odd_of_pow_two_pow (d.O_odd o ho) h3
+    have h4 : o = 1 := Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow (d.O_odd o ho) h3
     rw [h4, one_pow, mul_one] at hk
     rw [h4, mul_one]
     exact Γ.mem_Q_of_two_power hj hk

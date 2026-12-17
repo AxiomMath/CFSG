@@ -35,7 +35,7 @@ theorem le_iff_starImg_le (h : NineSettingGen G M p Q H E k) {A : Subgroup G} (h
             · rw [Subgroup.subgroupOf_map_subtype]
               exact inf_le_left
             · change (primeComplementCore (G := ↥H) p).map H.subtype ≤ M
-              rw [← nineTenGen_relPPrimeCore_eq_map h.prime H]
+              rw [← relPPrimeCore_eq_map_self h.prime H]
               exact h.relPPrimeCore_le
 
 theorem pLayerIn_le_iff (h : NineSettingGen G M p Q H E k) :

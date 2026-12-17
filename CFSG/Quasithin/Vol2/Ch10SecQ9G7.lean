@@ -3,34 +3,13 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F
 
 open Equiv
-
-theorem card_modEq_card_fix {α : Type*} [Finite α] {p : ℕ} [Fact p.Prime] (g : Perm α)
-    (hg : g ^ p = 1) : Nat.card α ≡ Nat.card {x // g x = x} [MOD p] := by
-  have hP : IsPGroup p (Subgroup.zpowers g) := by
-    by_cases h1 : g = 1
-    · refine IsPGroup.of_card (n := 0) ?_
-      rw [Nat.card_zpowers, h1, orderOf_one, pow_zero]
-    · refine IsPGroup.of_card (n := 1) ?_
-      rw [Nat.card_zpowers, pow_one]
-      exact orderOf_eq_prime hg h1
-  have h1 := hP.card_modEq_card_fixedPoints α
-  have e : MulAction.fixedPoints (Subgroup.zpowers g) α = {x | g x = x} := by
-    ext x
-    simp only [MulAction.mem_fixedPoints, Set.mem_ofPred_eq]
-    constructor
-    · intro h
-      exact h ⟨g, Subgroup.mem_zpowers g⟩
-    · rintro h ⟨m, hm⟩
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hm
-      exact Perm.zpow_apply_eq_self_of_apply_eq_self h k
-  rw [e] at h1
-  exact h1
 
 theorem apply_fix_iff {α : Type*} {k h : Perm α} (hc : Commute k h) (x : α) :
     h (k x) = k x ↔ h x = x := by

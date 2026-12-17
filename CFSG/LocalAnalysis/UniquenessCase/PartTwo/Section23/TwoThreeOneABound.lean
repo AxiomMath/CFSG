@@ -141,7 +141,7 @@ theorem s23_1ABound_of (hK : K_GF2Rep417) {D : Data G} {Ch : Choice2011 G} (h201
             Set (MulAut (Vtil (⊥ : Subgroup G) (conjClosure c.L0 (V ⊓ D.Z)) hW))) := by
       intro K K' s hK₁ hKK' hs hK' hKmem
       exact Ctx23L.le_centralizer_barSub_of_k417 c hK hSZ hS1 hW
-        (CFSG.Quasithin.A3.subnormal_trans hK₁.1 hL0sub) hK₁.2.2
+        (GLTheoremA.I142N.isSubnormal_trans' hK₁.1 hL0sub) hK₁.2.2
         (TwelveTwentyThree.barSub_pCoreOf_eq_bot_of_isSubnormal hW hK₁.1 hO2L0)
         (Ctx23L.barSub_sup_eq_of_conj c hSZ hW hKK' hs hK') (hshape K hKmem)
     intro A hA

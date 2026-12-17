@@ -21,7 +21,7 @@ theorem exists_pi_pair_normalizer {i₁ i₂ : ι} (h : i₁ ≠ i₂) {R : Subg
   set f := inclPair (S := S) h
   have hf := inclPair_injective (S := S) h
   refine ⟨(R.prod ⊥).map f, fun hb => hR ?_, (isPGroup_prod_bot hR2).map _,
-    (E₁.prod E₂).map f, ?_, isElemAbelian_map _ (isElemAbelian_prod hE₁ hE₂), ?_⟩
+    (E₁.prod E₂).map f, ?_, HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ (ASVolI.burnsideTA12_isElemAbelian_prod hE₁ hE₂), ?_⟩
   · rw [eq_bot_iff]
     intro x hx
     have hmem : f (x, 1) ∈ (R.prod ⊥).map f := ⟨(x, 1), ⟨hx, Subgroup.one_mem _⟩, rfl⟩
@@ -45,7 +45,7 @@ theorem exists_pi_triple_normalizer {i₁ i₂ i₃ : ι} (h12 : i₁ ≠ i₂) 
   have hf := inclTriple_injective (S := S) h12 h13 h23
   refine ⟨((R.prod ⊥).prod ⊥).map f, fun hb => hR ?_,
     (isPGroup_prod_bot (isPGroup_prod_bot hR2)).map _, ((E₁.prod E₂).prod E₃).map f, ?_,
-    isElemAbelian_map _ (isElemAbelian_prod (isElemAbelian_prod hE₁ hE₂) hE₃), ?_⟩
+    HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ (ASVolI.burnsideTA12_isElemAbelian_prod (ASVolI.burnsideTA12_isElemAbelian_prod hE₁ hE₂) hE₃), ?_⟩
   · rw [eq_bot_iff]
     intro x hx
     have hmem : f ((x, 1), 1) ∈ ((R.prod ⊥).prod ⊥).map f :=
@@ -65,12 +65,12 @@ theorem pi_pair_pRank_le (hp : 1 < p) (hPi : ∀ R : Subgroup (∀ i, S i), R �
     {i₁ i₂ : ι} (h : i₁ ≠ i₂) {R : Subgroup (S i₁)} (hR : R ≠ ⊥) (hR2 : IsPGroup 2 R) :
     CFSG.Open.pRank p (normalizer (R : Set (S i₁))) +
       CFSG.Open.pRank p (⊤ : Subgroup (S i₂)) ≤ 2 := by
-  obtain ⟨E₁, hE₁N, hE₁, hc₁⟩ := exists_eq_pRank hp (normalizer (R : Set (S i₁)))
-  obtain ⟨E₂, -, hE₂, hc₂⟩ := exists_eq_pRank hp (⊤ : Subgroup (S i₂))
+  obtain ⟨E₁, hE₁N, hE₁, hc₁⟩ := exists_pRank hp (normalizer (R : Set (S i₁)))
+  obtain ⟨E₂, -, hE₂, hc₂⟩ := exists_pRank hp (⊤ : Subgroup (S i₂))
   obtain ⟨R', hR', hR'2, E, hEN, hE, hc⟩ :=
     exists_pi_pair_normalizer (p := p) h hR hR2 hE₁N hE₁ hE₂
   rw [hc₁, hc₂, ← pow_add] at hc
-  exact (le_pRank_of_le hp hEN hE hc).trans (hPi R' hR' hR'2)
+  exact (le_pRank hp hEN hE hc).trans (hPi R' hR' hR'2)
 
 theorem pi_triple_pRank_le (hp : 1 < p) (hPi : ∀ R : Subgroup (∀ i, S i), R ≠ ⊥ → IsPGroup 2 R →
       CFSG.Open.pRank p (normalizer (R : Set (∀ i, S i))) ≤ 2)
@@ -78,12 +78,12 @@ theorem pi_triple_pRank_le (hp : 1 < p) (hPi : ∀ R : Subgroup (∀ i, S i), R 
     (hR : R ≠ ⊥) (hR2 : IsPGroup 2 R) :
     CFSG.Open.pRank p (normalizer (R : Set (S i₁))) + CFSG.Open.pRank p (⊤ : Subgroup (S i₂)) +
       CFSG.Open.pRank p (⊤ : Subgroup (S i₃)) ≤ 2 := by
-  obtain ⟨E₁, hE₁N, hE₁, hc₁⟩ := exists_eq_pRank hp (normalizer (R : Set (S i₁)))
-  obtain ⟨E₂, -, hE₂, hc₂⟩ := exists_eq_pRank hp (⊤ : Subgroup (S i₂))
-  obtain ⟨E₃, -, hE₃, hc₃⟩ := exists_eq_pRank hp (⊤ : Subgroup (S i₃))
+  obtain ⟨E₁, hE₁N, hE₁, hc₁⟩ := exists_pRank hp (normalizer (R : Set (S i₁)))
+  obtain ⟨E₂, -, hE₂, hc₂⟩ := exists_pRank hp (⊤ : Subgroup (S i₂))
+  obtain ⟨E₃, -, hE₃, hc₃⟩ := exists_pRank hp (⊤ : Subgroup (S i₃))
   obtain ⟨R', hR', hR'2, E, hEN, hE, hc⟩ :=
     exists_pi_triple_normalizer (p := p) h12 h13 h23 hR hR2 hE₁N hE₁ hE₂ hE₃
   rw [hc₁, hc₂, hc₃, ← pow_add, ← pow_add] at hc
-  exact (le_pRank_of_le hp hEN hE hc).trans (hPi R' hR' hR'2)
+  exact (le_pRank hp hEN hE hc).trans (hPi R' hR' hR'2)
 
 end CFSG.SectionRank.QTK

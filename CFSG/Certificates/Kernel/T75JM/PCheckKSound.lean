@@ -11,15 +11,9 @@ namespace CFSG.KC.N0K
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PK CFSG.KC.TabWord CFSG.KC.Misc CFSG.CGT.T75JM
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Blueprint CFSG.CosetTable
 
-theorem iteN (f : Nat → Nat) (c i : Nat) (r : Nat) :
-    (if i = c then f c else r) = if i = c then f i else r := by
-  by_cases h : i = c
-  · rw [ite_eq_left h, ite_eq_left h, h]
-  · rw [ite_eq_right h, ite_eq_right h]
-
 theorem with8_eq (f : Nat → Nat) (k : (Nat → Nat) → Bool) : with8 f k = k f := by
   unfold with8
-  simp only [sB_eq]
+  simp only [CFSG.KS.PK.strictB_eq]
   refine congrArg k (funext fun i => ?_)
   simp only [iteN f, ite_self]
 
@@ -157,9 +151,9 @@ theorem allAT_spec {g : Nat → Nat → Nat → Nat → Bool} (h : allAT L g = t
     (ha : a < 360) (hk : k < 16) : g a k (ak L a) (tk L k) = true := by
   unfold allAT at h
   have := allW_spec h a (by rw [a6Words_length]; exact ha)
-  rw [Nat.zero_add, sB_eq, ← a6Words_getD ha] at this
+  rw [Nat.zero_add, CFSG.KS.PK.strictB_eq, ← a6Words_getD ha] at this
   have := List.all_eq_true.1 this k (List.mem_range.2 hk)
-  rwa [sB_eq] at this
+  rwa [CFSG.KS.PK.strictB_eq] at this
 
 theorem idx3_single : ∀ j : Fin 3, idx3 (Pi.single j (1 : ZMod 2)) = 2 ^ j.val := by decide
 
@@ -216,17 +210,12 @@ theorem e_cent_of (hL : LetterRd L) (h1 : n0InvCheck = true)
   rw [hval, hpt x hx, hpw _ hx]
   exact Nat.eq_of_beq_eq_true hx'
 
-theorem evalWord3_cons {H : Type*} [Group H] (x : Fin 3 → H) (p : Fin 3 × Bool)
-    (w : List (Fin 3 × Bool)) :
-    evalWord3 x (p :: w) = (if p.2 then x p.1 else (x p.1)⁻¹) * evalWord3 x w := by
-  simp [evalWord3]
-
 theorem evW_eval (haff : AffOk) (t : Fin 3 → V3) : ∀ (w : List (Fin 3 × Bool)) (i : Fin 8),
     (evalWord3 (fun k => affPerm8 (mv k) (t k)) w i).val =
       evW (vecIdx (t 0)).val (vecIdx (t 1)).val (vecIdx (t 2)).val w i.val
   | [], i => by simp [evalWord3, evW]
   | (k, b) :: w, i => by
-    rw [evalWord3_cons, Equiv.Perm.mul_apply, haff k b (t k), evW_eval haff t w]
+    rw [CGT.T75JM.evalWord3_cons, Equiv.Perm.mul_apply, haff k b (t k), evW_eval haff t w]
     fin_cases k <;> rfl
 
 theorem finCheck_of (haff : AffOk) (htr : TrOk) (h : finK = true) :

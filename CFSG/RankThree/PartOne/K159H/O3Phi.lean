@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
 public import CFSG.RankThree.PartOne.K159H.O3Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public noncomputable section
 
@@ -50,31 +51,24 @@ theorem phi_one (a b : Fin r ⊕ Fin r) : phi (A := A) a b (1 : Matrix (Fin 2) (
   · subst h4; simp
   · rfl
 
-theorem swap_ne_self'' (c : Fin r ⊕ Fin r) : c.swap ≠ c := by
-  rcases c with k | k <;> simp
-
 section Distinct
 
 variable {a b : Fin r ⊕ Fin r}
-
-theorem ne_of_coordIdx' (h : coordIdx a ≠ coordIdx b) : a ≠ b := fun e => h (by rw [e])
-
-theorem ne_swap_of_coordIdx' (h : coordIdx a ≠ coordIdx b) : a ≠ b.swap := fun e => h (by rw [e, coordIdx_swap])
 
 end Distinct
 
 theorem phi_mul {a b : Fin r ⊕ Fin r} (hab : coordIdx a ≠ coordIdx b) (g h : Matrix (Fin 2) (Fin 2) K) :
     phi (A := A) a b (g * h) = phi a b g ∘ₗ phi a b h := by
-  have h1 : a ≠ b := ne_of_coordIdx' hab
+  have h1 : a ≠ b := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_of_coordIdx_ne hab
   have h1' : b ≠ a := h1.symm
-  have h2' : a ≠ a.swap := (swap_ne_self'' a).symm
-  have h2 : a.swap ≠ a := swap_ne_self'' a
-  have h3 : a ≠ b.swap := ne_swap_of_coordIdx' hab
+  have h2' : a ≠ a.swap := (swap_ne_self a).symm
+  have h2 : a.swap ≠ a := swap_ne_self a
+  have h3 : a ≠ b.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne hab
   have h3' : b.swap ≠ a := h3.symm
-  have h4 : b ≠ a.swap := ne_swap_of_coordIdx' (Ne.symm hab)
+  have h4 : b ≠ a.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne (Ne.symm hab)
   have h4' : a.swap ≠ b := h4.symm
-  have h5' : b ≠ b.swap := (swap_ne_self'' b).symm
-  have h5 : b.swap ≠ b := swap_ne_self'' b
+  have h5' : b ≠ b.swap := (swap_ne_self b).symm
+  have h5 : b.swap ≠ b := swap_ne_self b
   have h6 : a.swap ≠ b.swap := fun e => h1 (by simpa using congrArg Sum.swap e)
   have h6' : b.swap ≠ a.swap := h6.symm
   refine LinearMap.ext fun v => Prod.ext (funext fun c => ?_) rfl
@@ -107,20 +101,20 @@ theorem rEl_eq_phi_upper (qA : QuadraticForm K A) (hab : coordIdx a ≠ coordIdx
       ((Fin r ⊕ Fin r → K) × A) →ₗ[K] ((Fin r ⊕ Fin r → K) × A)) =
       phi a b !![1, t; 0, 1] := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : a ≠ b := ne_of_coordIdx' hab
+  have h1 : a ≠ b := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_of_coordIdx_ne hab
   have h1' : b ≠ a := h1.symm
-  have h2' : a ≠ a.swap := (swap_ne_self'' a).symm
-  have h2'' : a.swap ≠ a := swap_ne_self'' a
-  have h3 : a ≠ b.swap := ne_swap_of_coordIdx' hab
+  have h2' : a ≠ a.swap := (swap_ne_self a).symm
+  have h2'' : a.swap ≠ a := swap_ne_self a
+  have h3 : a ≠ b.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne hab
   have h3' : b.swap ≠ a := h3.symm
-  have h4 : b ≠ a.swap := ne_swap_of_coordIdx' (Ne.symm hab)
+  have h4 : b ≠ a.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne (Ne.symm hab)
   have h4' : a.swap ≠ b := h4.symm
-  have h5' : b ≠ b.swap := (swap_ne_self'' b).symm
-  have h5 : b.swap ≠ b := swap_ne_self'' b
+  have h5' : b ≠ b.swap := (swap_ne_self b).symm
+  have h5 : b.swap ≠ b := swap_ne_self b
   have h6 : a.swap ≠ b.swap := fun e => h1 (by simpa using congrArg Sum.swap e)
   have h6' : b.swap ≠ a.swap := h6.symm
   refine LinearMap.ext fun v => ?_
-  rw [LinearEquiv.coe_coe, rEl_apply qA hab]
+  rw [LinearEquiv.coe_toLinearMap, rEl_apply qA hab]
   refine Prod.ext (funext fun c => ?_) ?_
   · simp only [Prod.fst_sub, Prod.fst_add, Pi.sub_apply, Pi.add_apply, Prod.smul_fst, Pi.smul_apply, hypVec_fst,
       smul_eq_mul, phi_fst, phiFun]
@@ -141,20 +135,20 @@ theorem rEl_eq_phi_lower (qA : QuadraticForm K A) (hab : coordIdx a ≠ coordIdx
       ((Fin r ⊕ Fin r → K) × A) →ₗ[K] ((Fin r ⊕ Fin r → K) × A)) =
       phi a b !![1, 0; t, 1] := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : a ≠ b := ne_of_coordIdx' hab
+  have h1 : a ≠ b := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_of_coordIdx_ne hab
   have h1' : b ≠ a := h1.symm
-  have h2' : a ≠ a.swap := (swap_ne_self'' a).symm
-  have h2'' : a.swap ≠ a := swap_ne_self'' a
-  have h3 : a ≠ b.swap := ne_swap_of_coordIdx' hab
+  have h2' : a ≠ a.swap := (swap_ne_self a).symm
+  have h2'' : a.swap ≠ a := swap_ne_self a
+  have h3 : a ≠ b.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne hab
   have h3' : b.swap ≠ a := h3.symm
-  have h4 : b ≠ a.swap := ne_swap_of_coordIdx' (Ne.symm hab)
+  have h4 : b ≠ a.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne (Ne.symm hab)
   have h4' : a.swap ≠ b := h4.symm
-  have h5' : b ≠ b.swap := (swap_ne_self'' b).symm
-  have h5 : b.swap ≠ b := swap_ne_self'' b
+  have h5' : b ≠ b.swap := (swap_ne_self b).symm
+  have h5 : b.swap ≠ b := swap_ne_self b
   have h6 : a.swap ≠ b.swap := fun e => h1 (by simpa using congrArg Sum.swap e)
   have h6' : b.swap ≠ a.swap := h6.symm
   refine LinearMap.ext fun v => ?_
-  rw [LinearEquiv.coe_coe, rEl_apply qA hab.symm]
+  rw [LinearEquiv.coe_toLinearMap, rEl_apply qA hab.symm]
   refine Prod.ext (funext fun c => ?_) ?_
   · simp only [Prod.fst_sub, Prod.fst_add, Pi.sub_apply, Pi.add_apply, Prod.smul_fst, Pi.smul_apply, hypVec_fst,
       smul_eq_mul, phi_fst, phiFun]
@@ -201,11 +195,11 @@ theorem PhiH_apply (hab : coordIdx a ≠ coordIdx b) (g : SL(2, K)) (v : (Fin r 
 
 omit [CharP K 2] in
 theorem PhiH_injective (hab : coordIdx a ≠ coordIdx b) : Function.Injective (PhiH (K := K) (A := A) hab) := by
-  have h1 : a ≠ b := ne_of_coordIdx' hab
+  have h1 : a ≠ b := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_of_coordIdx_ne hab
   have h1' : b ≠ a := h1.symm
-  have h2' : a ≠ a.swap := (swap_ne_self'' a).symm
-  have h3 : a ≠ b.swap := ne_swap_of_coordIdx' hab
-  have h4 : b ≠ a.swap := ne_swap_of_coordIdx' (Ne.symm hab)
+  have h2' : a ≠ a.swap := (swap_ne_self a).symm
+  have h3 : a ≠ b.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne hab
+  have h4 : b ≠ a.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne (Ne.symm hab)
   rw [injective_iff_map_eq_one]
   intro g hg
   have hv : ∀ v, phi a b g.1 v = v := fun v => by

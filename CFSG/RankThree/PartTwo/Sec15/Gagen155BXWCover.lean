@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item153Twin2ProofTypesTools
 import CFSG.GroupTheory.PerfectCentralExtensionUnique
 import CFSG.GH74.GLS.IVK.L2.Lemma19Aux
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -14,38 +16,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Proof155BXW
 open CFSG CFSG.GH74.GLS
 open CFSG.RankThree.PartTwo.Sec15.Proof153Twin2
 open scoped commutatorElement
-
-private lemma commutator_sup_le_of_le_center {G : Type*} [Group G] {C Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) : ⁅C ⊔ Z, C ⊔ Z⁆ ≤ ⁅C, C⁆ := by
-  have : Z.Normal := Subgroup.normal_of_le_center hZ
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨c, hc, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  obtain ⟨c', hc', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-  have hcz : c * z = z * c := Subgroup.mem_center_iff.mp (hZ hz) c
-  have hcz' : c' * z' = z' * c' := Subgroup.mem_center_iff.mp (hZ hz') c'
-  rw [hcz, hcz',
-    CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center (hZ hz) (hZ hz')]
-  exact Subgroup.commutator_mem_commutator hc hc'
-
-private lemma map_center_le_center_of_commutator_eq_bot {G : Type*} [Group G] {A B : Subgroup G}
-    [B.Normal] (hsup : A ⊔ B = ⊤) (hcomm : ⁅A, B⁆ = ⊥) :
-    (Subgroup.center ↥A).map A.subtype ≤ Subgroup.center G := by
-  rintro _ ⟨z, hz, rfl⟩
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg : g ∈ A ⊔ B := by rw [hsup]; exact Subgroup.mem_top g
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hg
-  have hza : a * (z : G) = (z : G) * a :=
-    congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨a, ha⟩)
-  have hzb : b * (z : G) = (z : G) * b :=
-    Subgroup.mem_centralizer_iff.mp
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm z.2) b hb
-  calc (a * b) * (z : G) = a * (b * (z : G)) := by group
-    _ = a * ((z : G) * b) := by rw [hzb]
-    _ = (a * (z : G)) * b := by group
-    _ = ((z : G) * a) * b := by rw [hza]
-    _ = (z : G) * (a * b) := by group
 
 theorem exists_pow_pElement_map_eq {H Q : Type*} [Group H] [Finite H] [Group Q] {p : ℕ}
     (hp : p.Prime) (f : H →* Q) (x : H) {k : ℕ} (hk : f x ^ p ^ k = 1) :
@@ -79,7 +49,7 @@ theorem eq_top_of_cover [Group.IsPerfect T] {P S : Type*} [Group P] [Group S] [I
     {ψ : P →* S} (hψ : Function.Surjective ψ) (hk : ψ.ker ≤ Subgroup.center P) {φ : P →* T}
     (hφ : Function.Surjective φ) {V : Subgroup T} (hV : V.IsSubnormal)
     (hVp : Group.IsPerfect V) (hV1 : V ≠ ⊥) : V = ⊤ := by
-  refine CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect
+  refine ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center
     (map_center_le_center hφ) ?_
   exact sup_map_center_eq_top hψ hk hφ hV hVp hV1
 
@@ -174,7 +144,7 @@ theorem commutator_facts_of_cover [Finite T] {S : Type*} [Group S] [IsSimpleGrou
     top_le_iff.mp (hsupO ▸ sup_le_sup le_rfl hker_center)
   have hOtop : oPrimeResidual 3 ↥C_H = ⊤ := by
     have hcomm_le := commutator_sup_le_of_le_center
-      (C := oPrimeResidual 3 ↥C_H) (Z := Subgroup.center ↥C_H) (le_refl _)
+      (J := oPrimeResidual 3 ↥C_H) (K := Subgroup.center ↥C_H) (le_refl _)
     rw [hOcenter] at hcomm_le
     have htop : (⁅(⊤ : Subgroup ↥C_H), ⊤⁆ : Subgroup ↥C_H) = ⊤ := by
       rw [← _root_.commutator_def, Group.IsPerfect.commutator_eq_top]
@@ -228,9 +198,9 @@ theorem exists_split_of_prod [Finite T] [Group.IsPerfect T] {U₀ V₀ : Subgrou
     (Subgroup.nontrivial_iff_ne_bot V).mp (CFSG.LocalCores.isQuasisimple_nontrivial hVq)
   have hcomp : CFSG.IsComponent V := ⟨hVq, hV⟩
   have hZ₁c : (Subgroup.center ↥U₀).map U₀.subtype ≤ Subgroup.center T :=
-    map_center_le_center_of_commutator_eq_bot hsup hcomm
+    center_map_le_center_of_commutator_eq_bot hsup hcomm
   have hZ₂c : (Subgroup.center ↥V₀).map V₀.subtype ≤ Subgroup.center T :=
-    map_center_le_center_of_commutator_eq_bot
+    center_map_le_center_of_commutator_eq_bot
       (A := V₀) (B := U₀) (by rw [sup_comm]; exact hsup)
       (by rw [Subgroup.commutator_comm]; exact hcomm)
   by_cases hVU₀ : V ≤ U₀
@@ -255,7 +225,7 @@ theorem exists_split_of_prod [Finite T] [Group.IsPerfect T] {U₀ V₀ : Subgrou
               (⁅V₀, V₀⁆ ⊔ (Subgroup.center ↥V₀).map V₀.subtype) := by ac_rfl
           _ = U₀ ⊔ V₀ := by rw [hZ₁, hZ₂]
           _ = ⊤ := hsup
-      exact CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect (sup_le hZ₁c hZ₂c) htop
+      exact ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center (sup_le hZ₁c hZ₂c) htop
   by_cases hVV₀ : V ≤ V₀
   · refine ⟨⁅U₀, U₀⁆, ?_, ?_, ?_, ?_⟩
     · rw [eq_bot_iff]
@@ -280,7 +250,7 @@ theorem exists_split_of_prod [Finite T] [Group.IsPerfect T] {U₀ V₀ : Subgrou
               (⁅U₀, U₀⁆ ⊔ (Subgroup.center ↥U₀).map U₀.subtype) := by ac_rfl
           _ = V₀ ⊔ U₀ := by rw [hZ₂, hZ₁]
           _ = ⊤ := by rw [sup_comm]; exact hsup
-      exact CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect (sup_le hZ₁c hZ₂c) htop
+      exact ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center (sup_le hZ₁c hZ₂c) htop
   · exfalso
     have hcU : ⁅V, U₀⁆ = ⊥ :=
       (CFSG.LocalCores.component_normal_subgroup hcomp inferInstance).resolve_left hVU₀

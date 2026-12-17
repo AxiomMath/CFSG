@@ -34,10 +34,6 @@ theorem relLevi_le_subsystemGroup {I : Finset (Fin Tag.F4.rank)}
   rintro _ ⟨j, hj, c, h⟩
   exact ⟨j, hS j hj, c, h⟩
 
-theorem graphFixedRootGroup_le_adjointGroup' (σ : K →+* K) :
-    graphFixedRootGroup TwistTag.E6 K σ ≤ adjointGroup TwistTag.E6.tag K :=
-  (graphFixedRootGroup_le TwistTag.E6 K σ).trans inf_le_left
-
 theorem commutator_relLevi_eq {A : Subgroup Kˣ} (hA : 3 ≤ Nat.card A)
     (I : Finset (Fin Tag.F4.rank)) : ⁅relLevi K I, relLevi K I⁆ = relLevi K I := by
   obtain ⟨c, -, hc⟩ := F4Pilot.exists_mem_orderOf_eq_natCard hA
@@ -122,7 +118,7 @@ theorem perfectCore_inf_centralizer_relLeviTorus_of_le_C0 [Finite K] {σ : K →
   refine le_antisymm (le_perfectCore_of_perfect (le_inf ?_ ?_) (perfectCore_perfect _))
     (perfectCore_mono (le_inf hLD (inf_le_left.trans (relLevi_le_centralizer_relLeviTorus A I))))
   · exact perfectCore_le_relLevi_of_le hA hI
-      (inf_le_inf_right _ (hD.trans (graphFixedRootGroup_le_adjointGroup' σ)))
+      (inf_le_inf_right _ (hD.trans (F4Pilot.graphFixedRootGroup_E6_le_adjointGroup σ)))
   · exact (perfectCore_le _).trans (inf_le_left.trans hD)
 
 theorem perfectCore_C0_inf_centralizer_relLeviTorus [Finite K] (σ : K →+* K)

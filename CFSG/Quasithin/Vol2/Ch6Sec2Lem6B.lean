@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.E3Defs
 public import CFSG.Quasithin.Background.F7
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,37 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem mul_self_eq_one_ch626 {E : Subgroup G} (hE : IsElemAbelian 2 E) {x : G} (hx : x ∈ E) :
-    x * x = 1 := by
-  have := hE.2 x hx
-  rwa [pow_two] at this
-
-theorem inv_eq_self_ch626 {E : Subgroup G} (hE : IsElemAbelian 2 E) {x : G} (hx : x ∈ E) :
-    x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (mul_self_eq_one_ch626 hE hx)
-
-theorem mem_normalizer_of_conjSub_eq_ch626 {H : Subgroup G} {g : G} (h : conjSub g H = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : g * x * g⁻¹ ∈ conjSub g H := by
-      rw [mem_conjSub]
-      simpa [mul_assoc] using hx
-    rwa [h] at this
-  · intro hx
-    rw [← h, mem_conjSub] at hx
-    simpa [mul_assoc] using hx
-
-theorem mul_mem_of_relIndex_two_ch626 {H K : Subgroup G} (h2 : H.relIndex K = 2) {x y : G}
-    (hx : x ∈ K) (hy : y ∈ K) (hxH : x ∉ H) (hyH : y ∉ H) : x * y ∈ H := by
-  have hidx : (H.subgroupOf K).index = 2 := h2
-  have := (Subgroup.mul_mem_iff_of_index_two hidx (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)).mpr
-    ⟨fun h => absurd h hxH, fun h => absurd h hyH⟩
-  rw [Subgroup.mem_subgroupOf] at this
-  exact this
-
 theorem comm_commute_ch626 {X : Subgroup G} (hX : IsElemAbelian 2 X) {x a : G} (hx : x ∈ X)
     (ha : a ∈ Subgroup.normalizer (X : Set G)) (ha2 : a * a = 1) :
     (x * a * x⁻¹ * a⁻¹) * a = a * (x * a * x⁻¹ * a⁻¹) := by
@@ -51,8 +21,8 @@ theorem comm_commute_ch626 {X : Subgroup G} (hX : IsElemAbelian 2 X) {x a : G} (
   have hx' : a * x * a ∈ X := by
     have := (Subgroup.mem_normalizer_iff.mp ha x).mp hx
     rwa [hai] at this
-  have hxi : x⁻¹ = x := inv_eq_self_ch626 hX hx
-  have hcomm : x * (a * x * a) = (a * x * a) * x := B2F.isElemAbelian_comm hX hx hx'
+  have hxi : x⁻¹ = x := OddStandard.SmallF3.Omega.local_u_inv hX hx
+  have hcomm : x * (a * x * a) = (a * x * a) * x := LocalAnalysis.RankThreeTheoremC.parity_comm hX hx hx'
   rw [hai, hxi]
   calc x * a * x * a * a = x * (a * x * a) * a := by group
     _ = (a * x * a) * x * a := by rw [hcomm]
@@ -201,7 +171,7 @@ theorem mem_B_of_commute_A (p : Pair626 X Y) {x : G} (hx : x ∈ X)
     rw [e]
     exact ha.1
   have hxN : x ∈ Subgroup.normalizer (Y : Set G) :=
-    mem_normalizer_of_conjSub_eq_ch626 (p.uniqY x hAY)
+    zl_mem_normalizer (p.uniqY x hAY)
   have := p.symm.mem_B_of_commute_U (a := x) ⟨hx, hxN⟩ (fun a ha => hc a ha)
   rwa [inf_comm] at this
 
@@ -212,8 +182,8 @@ theorem centralizer_le_U (p : Pair626 X Y) {a : G}
   have h4 := p.fixX a ha haC
   have hcard := card_le_mul_card_centralizer_ch626 (K := X ⊓ Subgroup.normalizer (Y : Set G))
     (B := X ⊓ Y) (a := a) (fun u hu => comm_mem_B' ha hu)
-    (fun u hu b hb => B2F.isElemAbelian_comm p.elemX hu.1 hb.1)
-    (fun b hb b' hb' => B2F.isElemAbelian_comm p.elemX hb.1 hb'.1)
+    (fun u hu b hb => LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hu.1 hb.1)
+    (fun b hb b' hb' => LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hb.1 hb'.1)
   rw [p.card_U, p.cardB] at hcard
   have hle : (X ⊓ Subgroup.normalizer (Y : Set G)) ⊓ Subgroup.centralizer ({a} : Set G) ≤
       X ⊓ Subgroup.centralizer ({a} : Set G) := inf_le_inf_right _ inf_le_left
@@ -225,13 +195,13 @@ theorem comm_mem_U (p : Pair626 X Y) {x a : G} (hx : x ∈ X)
     (ha : a ∈ Y ⊓ Subgroup.normalizer (X : Set G)) :
     x * a * x⁻¹ * a⁻¹ ∈ X ⊓ Subgroup.normalizer (Y : Set G) := by
   by_cases haB : a ∈ X ⊓ Y
-  · have hxa : x * a = a * x := B2F.isElemAbelian_comm p.elemX hx haB.1
+  · have hxa : x * a = a * x := LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hx haB.1
     have e : x * a * x⁻¹ * a⁻¹ = 1 := by rw [hxa]; group
     rw [e]
     exact Subgroup.one_mem _
   · apply p.centralizer_le_U ha haB
     refine ⟨?_, Subgroup.mem_centralizer_singleton_iff.mpr
-      (comm_commute_ch626 p.elemX hx ha.2 (mul_self_eq_one_ch626 p.elemY ha.1))⟩
+      (comm_commute_ch626 p.elemX hx ha.2 (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq p.elemY ha.1))⟩
     have h1 : a * x⁻¹ * a⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp ha.2 _).mp (X.inv_mem hx)
     have e : x * a * x⁻¹ * a⁻¹ = x * (a * x⁻¹ * a⁻¹) := by group
     rw [e]
@@ -249,13 +219,13 @@ theorem comm_not_mem_B (p : Pair626 X Y) {x a : G} (hx : x ∈ X)
     by_cases hyU : y ∈ X ⊓ Subgroup.normalizer (Y : Set G)
     · exact comm_mem_B' ha hyU
     · have hxy : x⁻¹ * y ∈ X ⊓ Subgroup.normalizer (Y : Set G) :=
-        mul_mem_of_relIndex_two_ch626 p.idxU (X.inv_mem hx) hy
+        index_two_mul_mem p.idxU (X.inv_mem hx) hy
           (fun h => hxU (by simpa using (X ⊓ Subgroup.normalizer (Y : Set G)).inv_mem h)) hyU
       obtain ⟨u, hu, rfl⟩ : ∃ u ∈ X ⊓ Subgroup.normalizer (Y : Set G), x * u = y :=
         ⟨x⁻¹ * y, hxy, by group⟩
       have h1 := comm_mem_B' ha hu
       have hc : x * (u * a * u⁻¹ * a⁻¹) = (u * a * u⁻¹ * a⁻¹) * x :=
-        B2F.isElemAbelian_comm p.elemX hx h1.1
+        LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hx h1.1
       have e : x * u * a * (x * u)⁻¹ * a⁻¹ =
           (u * a * u⁻¹ * a⁻¹) * (x * a * x⁻¹ * a⁻¹) := by
         calc x * u * a * (x * u)⁻¹ * a⁻¹ = x * (u * a * u⁻¹ * a⁻¹) * a * x⁻¹ * a⁻¹ := by group
@@ -264,8 +234,8 @@ theorem comm_not_mem_B (p : Pair626 X Y) {x a : G} (hx : x ∈ X)
       rw [e]
       exact (X ⊓ Y).mul_mem h1 hxa
   have h8 := card_le_mul_card_centralizer_ch626 (K := X) (B := X ⊓ Y) (a := a) hall
-    (fun k hk b hb => B2F.isElemAbelian_comm p.elemX hk hb.1)
-    (fun b hb b' hb' => B2F.isElemAbelian_comm p.elemX hb.1 hb'.1)
+    (fun k hk b hb => LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hk hb.1)
+    (fun b hb b' hb' => LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hb.1 hb'.1)
   rw [p.cardX, p.cardB] at h8
   omega
 
@@ -279,7 +249,7 @@ theorem exists_comm_comm_eq (p : Pair626 X Y) {v w u : G} (hv : v ∈ X)
   have ps := p.symm
   have ha : a ∈ Y ⊓ Subgroup.normalizer (X : Set G) := hadef ▸ ps.comm_mem_U hw hu
   by_cases huB : u ∈ X ⊓ Y
-  · have hwu : w * u = u * w := B2F.isElemAbelian_comm p.elemY hw huB.2
+  · have hwu : w * u = u * w := LocalAnalysis.RankThreeTheoremC.parity_comm p.elemY hw huB.2
     have ha1 : a = 1 := by rw [hadef, hwu]; group
     refine ⟨u⁻¹, (X ⊓ Y).inv_mem huB, ?_⟩
     rw [ha1]
@@ -293,15 +263,15 @@ theorem exists_comm_comm_eq (p : Pair626 X Y) {v w u : G} (hv : v ∈ X)
     have haC : a ∉ Subgroup.centralizer (X : Set G) := fun h => haB ⟨p.centA a ha h, ha.1⟩
     have hS4 := p.fixX a ha haC
     have hBS : X ⊓ Y ≤ X ⊓ Subgroup.centralizer ({a} : Set G) := fun b hb =>
-      ⟨hb.1, Subgroup.mem_centralizer_singleton_iff.mpr (B2F.isElemAbelian_comm p.elemY hb.2 ha.1)⟩
+      ⟨hb.1, Subgroup.mem_centralizer_singleton_iff.mpr (LocalAnalysis.RankThreeTheoremC.parity_comm p.elemY hb.2 ha.1)⟩
     have huS : u ∈ X ⊓ Subgroup.centralizer ({a} : Set G) := by
       refine ⟨hu.1, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      have := comm_commute_ch626 p.elemY hw hu.2 (mul_self_eq_one_ch626 p.elemX hu.1)
+      have := comm_commute_ch626 p.elemY hw hu.2 (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq p.elemX hu.1)
       rw [← hadef] at this
       exact this.symm
     have hu'S : v * a * v⁻¹ * a⁻¹ ∈ X ⊓ Subgroup.centralizer ({a} : Set G) :=
       ⟨hu'.1, Subgroup.mem_centralizer_singleton_iff.mpr
-        (comm_commute_ch626 p.elemX hv ha.2 (mul_self_eq_one_ch626 p.elemY ha.1))⟩
+        (comm_commute_ch626 p.elemX hv ha.2 (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq p.elemY ha.1))⟩
     have hidx : (X ⊓ Y).relIndex (X ⊓ Subgroup.centralizer ({a} : Set G)) = 2 := by
       have h1 := Subgroup.relIndex_mul_card (H := X ⊓ Y)
         (K := X ⊓ Subgroup.centralizer ({a} : Set G))
@@ -311,7 +281,7 @@ theorem exists_comm_comm_eq (p : Pair626 X Y) {v w u : G} (hv : v ∈ X)
       have hpos : 0 < Nat.card ↥(X ⊓ Subgroup.centralizer ({a} : Set G)) := Nat.card_pos
       omega
     have huiB : u⁻¹ ∉ X ⊓ Y := fun h => huB (by simpa using (X ⊓ Y).inv_mem h)
-    have hmem := mul_mem_of_relIndex_two_ch626 hidx hu'S
+    have hmem := index_two_mul_mem hidx hu'S
       ((X ⊓ Subgroup.centralizer ({a} : Set G)).inv_mem huS) hu'B huiB
     exact ⟨_, hmem, by group⟩
 
@@ -325,10 +295,10 @@ theorem conj_mem_A (p : Pair626 X Y) {v w u : G} (hv : v ∈ X)
   rw [← hadef] at hbu
   have ha : a ∈ Y ⊓ Subgroup.normalizer (X : Set G) := hadef ▸ p.symm.comm_mem_U hw hu
   have hau : a * u = u * a := by
-    have := comm_commute_ch626 p.elemY hw hu.2 (mul_self_eq_one_ch626 p.elemX hu.1)
+    have := comm_commute_ch626 p.elemY hw hu.2 (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq p.elemX hu.1)
     rwa [← hadef] at this
-  have hvu : v * u = u * v := B2F.isElemAbelian_comm p.elemX hv hu.1
-  have hu2 : u * u = 1 := mul_self_eq_one_ch626 p.elemX hu.1
+  have hvu : v * u = u * v := LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hv hu.1
+  have hu2 : u * u = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq p.elemX hu.1
   have e : (v * w) * u * (v * w)⁻¹ = b * a := by
     calc (v * w) * u * (v * w)⁻¹ = (v * a * v⁻¹ * a⁻¹) * a * (v * u * v⁻¹) := by
           rw [hadef]; group
@@ -351,7 +321,7 @@ theorem conjSub_U_eq (p : Pair626 X Y) {v w : G} (hv : v ∈ X)
     have := p.conj_mem_A hv hvU hw hwA hz
     have e : (v * w) * ((v * w)⁻¹ * z * (v * w)) * (v * w)⁻¹ = z := by group
     rwa [e] at this
-  · rw [CosetGeom.card_conjSub, p.card_A, p.card_U]
+  · rw [Loc442Q.card_conjSub_eq, p.card_A, p.card_U]
 
 theorem conjSub_eq (p : Pair626 X Y) {v w : G} (hv : v ∈ X)
     (hvU : v ∉ X ⊓ Subgroup.normalizer (Y : Set G)) (hw : w ∈ Y)
@@ -382,9 +352,9 @@ theorem pow_three_mem (p : Pair626 X Y) {v w : G} (hv : v ∈ X)
     apply hvU
     have e : (v * w)⁻¹ * ((v * w) * v * (v * w)⁻¹) * (v * w) = v := by group
     rwa [e] at h
-  have h3 := mul_mem_of_relIndex_two_ch626 p.idxA h1 hw h2 hwA
-  have hvi : v⁻¹ = v := inv_eq_self_ch626 p.elemX hv
-  have hwi : w⁻¹ = w := inv_eq_self_ch626 p.elemY hw
+  have h3 := index_two_mul_mem p.idxA h1 hw h2 hwA
+  have hvi : v⁻¹ = v := OddStandard.SmallF3.Omega.local_u_inv p.elemX hv
+  have hwi : w⁻¹ = w := OddStandard.SmallF3.Omega.local_u_inv p.elemY hw
   have e : (v * w) ^ 3 = (v * w) * v * (v * w)⁻¹ * w := by
     rw [mul_inv_rev, hvi, hwi, pow_three]
     group

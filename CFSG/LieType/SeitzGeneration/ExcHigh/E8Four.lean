@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Two
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -15,32 +18,6 @@ open CFSG.LieType.Universal CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoin
   CFSG.StandardType.TableBExcTwo
 
 section PerfectFrame
-
-theorem mem_center_of_commutator_mem_center_of_perfect {L : Type*} [Group L]
-    (hperf : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤) {x : L}
-    (hx : ∀ y : L, ⁅x, y⁆ ∈ Subgroup.center L) : x ∈ Subgroup.center L := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have hle : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ ≤ Subgroup.centralizer {x} := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have ha : x * a * x⁻¹ = a * ⁅x, a⁆ := by
-      calc x * a * x⁻¹ = ⁅x, a⁆ * a := by simp only [commutatorElement_def]; group
-        _ = a * ⁅x, a⁆ := (Subgroup.mem_center_iff.mp (hx a) a).symm
-    have hb : x * b * x⁻¹ = b * ⁅x, b⁆ := by
-      calc x * b * x⁻¹ = ⁅x, b⁆ * b := by simp only [commutatorElement_def]; group
-        _ = b * ⁅x, b⁆ := (Subgroup.mem_center_iff.mp (hx b) b).symm
-    have h1 : x * ⁅a, b⁆ * x⁻¹ = ⁅a, b⁆ := by
-      calc x * ⁅a, b⁆ * x⁻¹ = ⁅x * a * x⁻¹, x * b * x⁻¹⁆ := by
-            simp only [commutatorElement_def]; group
-        _ = ⁅a * ⁅x, a⁆, b * ⁅x, b⁆⁆ := by rw [ha, hb]
-        _ = ⁅a, b⁆ := commutator_mul_central _ _ _ _ (Subgroup.mem_center_iff.mp (hx a))
-              (Subgroup.mem_center_iff.mp (hx b))
-    calc ⁅a, b⁆ * x = x * ⁅a, b⁆ * x⁻¹ * x := by rw [h1]
-      _ = x * ⁅a, b⁆ := by group
-  rw [hperf] at hle
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle (Subgroup.mem_top y))
 
 variable {G L : Type*} [Group G] [Group L]
 
@@ -124,7 +101,7 @@ theorem exists_conj_le_frame_sylow_of_perfect [Finite G] [Finite L] {k : ℕ}
         k * (Nat.card L).factorization p := by
       rw [h1, Sylow.card_eq_multiplicity Q, Nat.Prime.factorization_pow hpF.out,
         Finsupp.single_eq_same, Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-        Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+        Nat.factorization_pow, smul_apply, smul_eq_mul]
     have h3 : (Nat.card ((Q : Subgroup _).map μ)).factorization p ≤
         (Nat.card G).factorization p :=
       (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2
@@ -259,7 +236,7 @@ theorem factorization_ordPOmegaPlus4_eq {p q : ℕ} (hp : p.Prime) (hq : 2 ≤ q
     exact ⟨⟨fun h => hpq (hp.dvd_of_dvd_pow h), hnd 2 (by norm_num)⟩, hnd 6 (by norm_num)⟩
   have h4 := hne 4 (by norm_num)
   rw [e, factorization_mul_eq_left (mul_ne_zero h4 h4) hR, Nat.factorization_mul h4 h4,
-    Finsupp.add_apply]
+    add_apply]
   ring
 
 section SpinFour
@@ -299,12 +276,6 @@ theorem factorization_ordPOmegaPlus4_le_card_proj {K : Type} [Field K] [Finite K
       have := Nat.le_of_dvd (by norm_num) (hdv.trans (Nat.gcd_dvd_left 4 _))
       omega
     rw [hdef, Nat.factorization_div hg, Finsupp.coe_tsub, Pi.sub_apply, hgf, Nat.sub_zero]
-
-theorem finite_spinGroup_quadPlus_four (K : Type) [Field K] [Finite K] :
-    Finite (spinGroup (Spin.quadPlus 4 K)) := by
-  have : Nonempty (Fin 4 ⊕ Fin 4) := ⟨Sum.inl 0⟩
-  exact CFSG.ClassicalInvolution.ModelFacts.finite_spinGroup_of_ker _
-    coe_ker_spinMatrix_quadPlus
 
 end SpinFour
 
@@ -599,12 +570,12 @@ theorem iSup_d8Chain_le_closure_centralizers_of_ne {K : Type} [Field K] [Finite 
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← card_map_eq_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
   set Ebar : Subgroup _ := E'.map π with hEbar
   have hEbarea : IsElemAbelian p Ebar :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE'ea π
   have hcardEbar : Nat.card Ebar = p ^ 2 := by
-    rw [hEbar, card_map_eq_of_disjoint_ker π (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
+    rw [hEbar, card_map_of_disjoint_ker π (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
   have hmodel := orthogonalPlusPlanes 8 p K (by norm_num) hp hp5 hpK Ebar hEbarea hcardEbar
   have hG := closure_centralizers_of_quotient π hπsurj hZ.le hπcop hperf E' hE'ea.2 hmodel
   have hdisΨ : Disjoint E' Ψ.ker := hΨ'ker ▸ hdisE'

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.AlternatingPairing
 public import CFSG.LieType.Steinberg.PartBRankOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,22 +21,6 @@ attribute [local instance] centerCommGroup
 
 variable {E K : Type*} [Group E] [Group K] {π : E →* K}
 
-theorem commutatorElement_mul_central_left {z : E} (hz : z ∈ Subgroup.center E) (a b : E) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h : z * b * z⁻¹ = b := by
-    rw [← (Subgroup.mem_center_iff.1 hz) b, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h]
-
-theorem commutatorElement_mul_central_right {z : E} (hz : z ∈ Subgroup.center E) (a b : E) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h : z * a⁻¹ * z⁻¹ = a⁻¹ := by
-    rw [← (Subgroup.mem_center_iff.1 hz) a⁻¹, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹ * z⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h]
-
 variable (hcen : π.ker ≤ Subgroup.center E)
 include hcen
 
@@ -41,34 +29,9 @@ theorem commutatorElement_eq_of_map_eq {a a' b b' : E} (ha : π a = π a') (hb :
   have hz : a⁻¹ * a' ∈ π.ker := by rw [MonoidHom.mem_ker, map_mul, map_inv, ha, inv_mul_cancel]
   have hw : b⁻¹ * b' ∈ π.ker := by rw [MonoidHom.mem_ker, map_mul, map_inv, hb, inv_mul_cancel]
   calc ⁅a, b⁆ = ⁅a * (a⁻¹ * a'), b * (b⁻¹ * b')⁆ := by
-        rw [commutatorElement_mul_central_left (hcen hz),
-          commutatorElement_mul_central_right (hcen hw)]
+        rw [commutatorElement_mul_center_left (hcen hz),
+          commutator_mul_central_right (hcen hw)]
     _ = ⁅a', b'⁆ := by rw [mul_inv_cancel_left, mul_inv_cancel_left]
-
-theorem conj_eq_of_map_eq {g g' : E} (hg : π g = π g') (a : E) : g * a * g⁻¹ = g' * a * g'⁻¹ := by
-  have hz : g⁻¹ * g' ∈ π.ker := by rw [MonoidHom.mem_ker, map_mul, map_inv, hg, inv_mul_cancel]
-  have hc := (Subgroup.mem_center_iff.1 (hcen hz)) a
-  calc g * a * g⁻¹ = g * (a * (g⁻¹ * g')) * (g⁻¹ * g')⁻¹ * g⁻¹ := by group
-    _ = g * ((g⁻¹ * g') * a) * (g⁻¹ * g')⁻¹ * g⁻¹ := by rw [hc]
-    _ = g' * a * g'⁻¹ := by group
-
-omit hcen in
-theorem commutatorElement_mul_left_of_central {a b c : E} (h : ⁅b, c⁆ ∈ Subgroup.center E) :
-    ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  have e : ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-    simp only [commutatorElement_def]
-    group
-  rw [e, (Subgroup.mem_center_iff.1 h) a, mul_assoc ⁅b, c⁆, mul_inv_cancel, mul_one]
-  exact ((Subgroup.mem_center_iff.1 h) ⁅a, c⁆).symm
-
-omit hcen in
-theorem commutatorElement_mul_right_of_central {a b c : E} (h : ⁅a, c⁆ ∈ Subgroup.center E) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  have e : ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e, (Subgroup.mem_center_iff.1 h) b]
-  group
 
 variable (hπ : Function.Surjective π)
 
@@ -83,18 +46,9 @@ variable {k : Type*} [Field k] {x : k → K} (hx : ∀ s t, x (s + t) = x s * x 
 include hx
 
 omit hcen hπ in
-theorem commute_x (s t : k) : x s * x t = x t * x s := by rw [← hx, ← hx, add_comm]
-
-omit hcen hπ in
-theorem x_zero : x 0 = 1 := by
-  have h := hx 0 0
-  rw [add_zero] at h
-  exact (mul_eq_left.1 h.symm)
-
-omit hcen hπ in
 theorem x_neg (s : k) : x (-s) = (x s)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
-  rw [← hx, neg_add_cancel, x_zero hx]
+  rw [← hx, neg_add_cancel, family_zero hx]
 
 omit hcen in
 theorem commLift_mem_ker (s t : k) : ⁅lift hπ (x s), lift hπ (x t)⁆ ∈ π.ker := by
@@ -111,7 +65,7 @@ theorem commLift_mem_ker (s t : k) : ⁅lift hπ (x s), lift hπ (x t)⁆ ∈ π
     simp only [Subgroup.coe_mul]
     rw [commutatorElement_eq_of_map_eq hcen rfl (show π (lift hπ (x (t + t'))) =
       π (lift hπ (x t) * lift hπ (x t')) by rw [map_mul, map_lift, map_lift, map_lift, hx])]
-    exact commutatorElement_mul_right_of_central (hcen (commLift_mem_ker hπ hx s t')))
+    exact commutatorElement_mul_right_of_mem_center (hcen (commLift_mem_ker hπ hx s t')))
     fun s s' => by
   refine AddMonoidHom.ext fun t => ?_
   apply Additive.toMul.injective
@@ -120,7 +74,7 @@ theorem commLift_mem_ker (s t : k) : ⁅lift hπ (x s), lift hπ (x t)⁆ ∈ π
     ⁅lift hπ (x s'), lift hπ (x t)⁆
   rw [commutatorElement_eq_of_map_eq hcen (show π (lift hπ (x (s + s'))) =
     π (lift hπ (x s) * lift hπ (x s')) by rw [map_mul, map_lift, map_lift, map_lift, hx]) rfl]
-  exact commutatorElement_mul_left_of_central (hcen (commLift_mem_ker hπ hx s' t))
+  exact commutatorElement_mul_left_of_mem_center (hcen (commLift_mem_ker hπ hx s' t))
 
 theorem commPairing_apply (s t : k) :
     ((Additive.toMul (commPairing hcen hπ hx s t) : Subgroup.center E) : E) =

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bSL3Natural
 public import CFSG.Quasithin.Background.B69Iso
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -367,7 +369,7 @@ theorem isSylowTwoOf_StdS4 (K : Type) [Field K] [Finite K] [CharP K 2] :
     CFSG.QuasithinUnique.IsSylowTwoOf (StdS4 K) ⊤ := by
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (p := 2) (K := K) (n := 4) (by norm_num)
   have hU0 : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular 4 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have h := CFSG.Quasithin.H13.A5.isSylowTwoOf_map hU0 (eSL4 K).toMonoidHom
   rwa [Subgroup.map_top_of_surjective _ (eSL4 K).surjective] at h
 
@@ -1378,12 +1380,6 @@ theorem map_center_equiv {G H : Type} [Group G] [Group H]
       exact Subtype.ext h2'
     exact Subgroup.mem_map.mpr ⟨⟨e a.1, hB⟩, hcenterB, rfl⟩
 
-theorem map_center_conj_eq {G : Type} [Group G] (A : Subgroup G) (h : G) :
-    (Subgroup.center ↥(A.map (MulAut.conj h).toMonoidHom)).map
-        (A.map (MulAut.conj h).toMonoidHom).subtype =
-      ((Subgroup.center ↥A).map A.subtype).map (MulAut.conj h).toMonoidHom :=
-  map_center_equiv A (MulAut.conj h)
-
 open CFSG.Quasithin
 
 theorem map_center_injective {G H : Type} [Group G] [Group H]
@@ -1434,7 +1430,7 @@ theorem sl4NaturalModel_holds :
   intro S ℓ Pℓ Tstar hTnorm hT2 hST Good Pstar hmin
   classical
   have hSylS : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup ↥H) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hSylStd : CFSG.QuasithinUnique.IsSylowTwoOf (StdS4 K) ⊤ := isSylowTwoOf_StdS4 (K := K)
   obtain ⟨h, -, hconj⟩ :=
     CFSG.QuasithinUnique.IsSylowTwoOf.exists_conj hSylStd hSylS
@@ -1452,7 +1448,7 @@ theorem sl4NaturalModel_holds :
     have h1 : ℓ = CFSG.Quasithin.fixV SH := by
       dsimp [ℓ, SH]
       rw [fixedPointSubgroup_sylow_map S, fixedPointSubgroup_eq_fixV]
-    rw [h1, hSH, fixV_map_conj, fixV_UH4]
+    rw [h1, hSH, H13.fixV_conj627, fixV_UH4]
   have hPℓ : Pℓ = (StdQ4 K 0).map (MulAut.conj h).toMonoidHom := by
     have hstab := stabilizer_map_conj_subgroup H h (stdFlagSub4 K 1)
     dsimp [Pℓ]
@@ -1576,7 +1572,7 @@ theorem sl4NaturalModel_holds :
         (MulAut.conj t).injective])
   have hW2eq : W2 = CFSG.Quasithin.fixV ⁅SH, SH⁆ := by
     dsimp [W2]
-    rw [hSH, ← Subgroup.map_commutator, fixV_map_conj (⁅UH4 K, UH4 K⁆) hV']
+    rw [hSH, ← Subgroup.map_commutator, H13.fixV_conj627 (⁅UH4 K, UH4 K⁆) hV']
     rw [show CFSG.Quasithin.fixV ⁅UH4 K, UH4 K⁆ = stdFlagSub4 K 2 from
       fixV_commutator_UH4 K]
     rfl
@@ -1586,7 +1582,7 @@ theorem sl4NaturalModel_holds :
       rw [Subgroup.map_commutator, hSH_normal t ht]
     calc W2.map t.toMonoidHom = (CFSG.Quasithin.fixV ⁅SH, SH⁆).map t.toMonoidHom := by rw [hW2eq]
       _ = CFSG.Quasithin.fixV (⁅SH, SH⁆.map (MulAut.conj t).toMonoidHom) :=
-        (fixV_map_conj ⁅SH, SH⁆ t).symm
+        (H13.fixV_conj627 ⁅SH, SH⁆ t).symm
       _ = CFSG.Quasithin.fixV ⁅SH, SH⁆ := by rw [hcomm]
       _ = W2 := hW2eq.symm
   have hcenterSH : (Subgroup.center ↥(S : Subgroup ↥H)).map
@@ -1599,7 +1595,7 @@ theorem sl4NaturalModel_holds :
       ((Subgroup.center ↥(UH4 K)).map (UH4 K).subtype).map
         (MulAut.conj hV').toMonoidHom := by
     rw [hSH]
-    exact map_center_conj_eq (UH4 K) hV'
+    exact center_map_conj (UH4 K) hV'
   have hcenterUH4 : (Subgroup.center ↥(UH4 K)).map (UH4 K).subtype =
       ((Subgroup.center ↥(StdS4 K)).map (StdS4 K).subtype).map H.subtype := by
     have h := map_center_injective (StdS4 K) H.subtype H.subtype_injective
@@ -1611,13 +1607,13 @@ theorem sl4NaturalModel_holds :
     rw [show ((Subgroup.center ↥(StdS4 K)).map (StdS4 K).subtype).map H.subtype =
       (Subgroup.center ↥(StdS4 K)).map (H.subtype.comp (StdS4 K).subtype) from
       Subgroup.map_map _ _ _]
-    rw [fixV_map_conj _ hV', center_StdS4_map_eq, fixV_center_UH4]
+    rw [H13.fixV_conj627 _ hV', center_StdS4_map_eq, fixV_center_UH4]
     rfl
   have hcenterSH_normal : ∀ t ∈ Tstar,
       ((Subgroup.center ↥SH).map SH.subtype).map (MulAut.conj t).toMonoidHom =
       (Subgroup.center ↥SH).map SH.subtype := by
     intro t ht
-    have h := map_center_conj_eq (A := SH) t
+    have h := center_map_conj (K := SH) t
     rw [hSH_normal t ht] at h
     exact h.symm
   have hW3inv : ∀ t ∈ Tstar, W3.map t.toMonoidHom = W3 := by
@@ -1626,7 +1622,7 @@ theorem sl4NaturalModel_holds :
         ((Subgroup.center ↥SH).map SH.subtype)).map t.toMonoidHom := by rw [hW3eq]
       _ = CFSG.Quasithin.fixV
           (((Subgroup.center ↥SH).map SH.subtype).map
-            (MulAut.conj t).toMonoidHom) := (fixV_map_conj _ t).symm
+            (MulAut.conj t).toMonoidHom) := (H13.fixV_conj627 _ t).symm
       _ = CFSG.Quasithin.fixV ((Subgroup.center ↥SH).map SH.subtype) := by
         rw [hcenterSH_normal t ht]
       _ = W3 := hW3eq.symm

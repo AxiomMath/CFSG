@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34D33
 public import CFSG.Quasithin.Background.F918P8
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem513D3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.F918P6
 
 public section
 
@@ -47,11 +49,11 @@ theorem orbSup_autOn_eq_top (I T : Subgroup Γ) [IsMulCommutative ↥(conjClosur
   have hTW : T ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_conjClosure I T
   have hbiSup : (⨆ y ∈ autOn T W, y • I.subgroupOf W) =
       ⨆ y ∈ onA W T, y • I.subgroupOf W :=
-    biSup_smul_eq_of_actCompat (actCompat_autOn_onA T) _
+    biSup_smul_eq_of_actCompat (T325.actCompat_autOn_onA T) _
   rw [orbSup_eq_biSup_smul, hbiSup]
   apply Subgroup.map_injective W.subtype_injective
   rw [map_biSup_smul hTW, Subgroup.map_subgroupOf_eq_of_le (le_conjClosure I T),
-    map_subtype_top]
+    CFSG.map_top_subtype]
 
 variable [Finite Γ]
 
@@ -80,7 +82,7 @@ theorem eq_conjClosure_of_d35 (h35 : D35) {M K T I : Subgroup Γ} (hM : SQTKGrou
 theorem d310L2Fact_of_d35 (h35 : D35) : D310L2Fact := by
   intro Γ _ _ M K T I n hM hT _ hMK hMKT hI hVT hO2 hL hq
   have hX : IsPSL 2 2 n ↥(autOn K (conjClosure I T)) :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL
   have hn : 1 ≤ n := hX.1.2.1
   have hcard := card_of_isPSL_two hX
   have h2 : 2 ≤ 2 ^ n := Nat.le_self_pow (by omega) 2
@@ -98,7 +100,7 @@ theorem d310L2Fact_of_d35 (h35 : D35) : D310L2Fact := by
 theorem d310L34Fact_of_d35 (h35 : D35) : D310L34Fact := by
   intro Γ _ _ M K T I hM hT _ hMK hMKT hI hVT hO2 hL hq
   have hX : IsPSL 3 2 2 ↥(autOn K (conjClosure I T)) :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL
   have hcard := card_of_isPSL_three_four hX
   refine eq_conjClosure_of_d35 h35 hM hT hMK hMKT hI hVT hO2
     (isQuasisimple_of_isPSL hX (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)) hq

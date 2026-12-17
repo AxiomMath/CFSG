@@ -24,7 +24,7 @@ theorem relIndex_eq [Finite X] (hKF : AutPSL2FusionInput) (hσ : Setup42 h hS w 
     (hSV : S ≤ V) :
     (centralizer ({t} : Set X)).relIndex
       (normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X)) = S.relIndex V := by
-  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := mem_sup_left (mem_sup_left (mem_zpowers t))
+  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
   have htM : t ∈ normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) :=
     Subgroup.le_normalizer htT
   have htV : t ∈ V := hSV (h.t_mem hS)
@@ -77,7 +77,7 @@ theorem mem_ker_normalizerTAction [Finite X] (hσ : Setup42 h hS w z)
 theorem isPGroup_range [Finite X] (hKF : AutPSL2FusionInput) (hσ : Setup42 h hS w z) :
     IsPGroup 2 hσ.normalizerTAction.range := by
   classical
-  obtain ⟨V, hV, hSV⟩ := exists_isSylowOf_ge hS.isPGroup hσ.S_le_normalizer_T
+  obtain ⟨V, hV, hSV⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hS.isPGroup hσ.S_le_normalizer_T
   have hk := hσ.relIndex_eq hKF hV hSV
   set M := normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) with hM
   have hdvd : S.relIndex V ∣ 2 ^ (Nat.card M).factorization 2 := by

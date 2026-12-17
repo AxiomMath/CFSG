@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5D
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -180,9 +181,9 @@ theorem isLin625_mul_inv_of_not_lin {m m' : G} (hm : m ∈ ch6MV M V) (hm' : m' 
   have hfinv : ∀ (c : h.data.K) w, h.data.conj mm⁻¹ (c • w) = c ^ 2 • h.data.conj mm⁻¹ w := by
     intro c w
     apply (h.data.conj mm).injective
-    rw [h.conj_conj_inv_ch625, hf, h.conj_conj_inv_ch625, sq_sq_ch625 hK]
+    rw [h.conj_conj_inv_ch625, hf, h.conj_conj_inv_ch625, sq_sq_eq hK]
   intro c w
-  rw [h.data.conj_mul, h.data.conj_mul, hfinv, hf', sq_sq_ch625 hK]
+  rw [h.data.conj_mul, h.data.conj_mul, hfinv, hf', sq_sq_eq hK]
 
 theorem exists_conj_of_fieldType {F F' : Subgroup G} (hFV : F ≤ V) (hF4 : Nat.card F = 4)
     (hF'V : F' ≤ V) (hF'4 : Nat.card F' = 4) (hF : IsFieldType M L V F 1)

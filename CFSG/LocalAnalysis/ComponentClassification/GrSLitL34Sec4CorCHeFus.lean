@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCHeOut
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCHeUniq
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,19 +79,6 @@ theorem oddQuotConj_of_mem {M : Subgroup X} {m : X} (hm : m ∈ M) :
     congr 1
 
 omit [Finite X] in
-theorem center_eq_bot_of_equiv {Q R : Type*} [Group Q] [Group R] (e : Q ≃* R)
-    (hR : center R = ⊥) : center Q = ⊥ := by
-  rw [eq_bot_iff]
-  intro c hc
-  have h1 : e c ∈ center R := by
-    rw [mem_center_iff]
-    intro g
-    obtain ⟨q, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hc q]
-  rw [hR, mem_bot, map_eq_one_iff e e.injective] at h1
-  exact mem_bot.mpr h1
-
-omit [Finite X] in
 theorem mem_oddIn_of_oddQuotConj_eq_one {M : Subgroup X}
     (hZ : center (↥M ⧸ pPrimeCore 2 ↥M) = ⊥) {m : X} (hm : m ∈ M)
     (h1 : oddQuotConj M ⟨m, Subgroup.le_normalizer hm⟩ = 1) :
@@ -140,9 +130,9 @@ theorem held_outer_conj
     rw [hcls] at hmem
     exact hmem
   obtain ⟨x, hx, hxP, hx2⟩ := exists_heConjR_eq hbij (MulAut.congr θ α)
-    (by rw [orderOf_congr, hα]) (by rwa [congr_mem_range_conj_iff])
+    (by rw [gdf_orderOf_congr, hα]) (by rwa [congr_mem_range_conj_iff])
   obtain ⟨x', hx', hx'P, hx'2⟩ := exists_heConjR_eq hbij (MulAut.congr θ α')
-    (by rw [orderOf_congr, hα']) (by rwa [congr_mem_range_conj_iff])
+    (by rw [gdf_orderOf_congr, hα']) (by rwa [congr_mem_range_conj_iff])
   obtain ⟨g, hg, hxg⟩ := hcls' x hxP hx2
   obtain ⟨g', hg', hx'g⟩ := hcls' x' hx'P hx'2
   have hhP : g' * g⁻¹ ∈ heP := heP.mul_mem hg' (heP.inv_mem hg)
@@ -159,7 +149,7 @@ theorem held_outer_conj
     rfl
   refine ⟨θ.symm h, ?_⟩
   apply (MulAut.congr θ).injective
-  rw [map_mul, map_mul, map_inv, congr_conj, MulEquiv.apply_symm_apply, ← hx, ← hx', hx'x,
+  rw [map_mul, map_mul, map_inv, congr_conj_eq, MulEquiv.apply_symm_apply, ← hx, ← hx', hx'x,
     map_mul, map_mul, map_inv, hRc]
 
 theorem Config.held_fusion
@@ -192,7 +182,7 @@ theorem Config.held_fusion
   obtain ⟨e7⟩ := h.equiv
   have hT7 : Nonempty (↥(gsFixedLayer J b) ⧸ pPrimeCore 2 ↥(gsFixedLayer J b) ≃*
       alternatingGroup (Fin 7)) := ⟨φ.trans e7⟩
-  have haN : a ∈ normalizer (M : Set X) := mem_normalizer_of_conjugate_eq hMa
+  have haN : a ∈ normalizer (M : Set X) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hMa
   have hout := not_mem_conj_range_of_fixed_alternating GrSLit.HeldFix.isL34Type_of_isPComponent_centralizer_heA0
     GrSLit.HeldFix.not_isPComponent_centralizer_heT1P ⟨θ₀⟩ haN haa hTN hTpc
     (nonempty_fusionZStar_equiv_alternating hT7)

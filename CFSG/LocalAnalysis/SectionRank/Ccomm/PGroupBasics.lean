@@ -129,7 +129,7 @@ theorem exists_central_extension (hP : IsPGroup p P) {A C : Subgroup P} [A.Norma
   have : (C.map π).Normal := Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective A)
   have hCne : C.map π ≠ ⊥ := by
     intro h
-    obtain ⟨c, hcC, hcA⟩ := IsConcreteLE.exists_of_lt hAC
+    obtain ⟨c, hcC, hcA⟩ := exists_mem_notMem_of_lt hAC
     have : π c ∈ C.map π := mem_map_of_mem π hcC
     rw [h, mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
     exact hcA this

@@ -9,6 +9,8 @@ public import CFSG.Sporadic.Schreier.RuCheckBasicInputs
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.HexText
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -25,10 +27,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.Sporadic.RuSchreier
   List.rec (motive := fun _ => List (Nat × Nat × Nat × Nat)) []
     (fun r _ ih => encRow r :: ih) rows
 
-private theorem unpack_get₀ {n w p i : Nat} (hi : i < n) :
-    (unpack n w p)[i]! = pg w (mask w) p i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 private theorem compA_unpack₀ {n w p q : Nat} (hn : n < 2 ^ 32) (hp : p >>> (n * w) = 0) :
     compA n (unpack n w p) (unpack n w q) = unpack n w (pcomp n w (mask w) p q) := by
   apply Array.ext
@@ -36,11 +34,11 @@ private theorem compA_unpack₀ {n w p q : Nat} (hn : n < 2 ^ 32) (hp : p >>> (n
   · intro i h1 _
     have hi : i < n := by simpa [compA] using h1
     simp only [compA, Array.getElem_ofFn]
-    rw [unpack_get₀ hi]
+    rw [unpack_getT hi]
     simp only [unpack, Array.getElem_ofFn]
     rw [PackFld.pg_pcomp hn hi]
     by_cases hx : pg w (mask w) q i < n
-    · rw [← unpack, unpack_get₀ hx]
+    · rw [← unpack, unpack_getT hx]
     · have e : pg w (mask w) p (pg w (mask w) q i) =
           (p >>> (w * pg w (mask w) q i)) &&& mask w := rfl
       have h0 : p >>> (w * pg w (mask w) q i) = 0 := by
@@ -62,16 +60,6 @@ private theorem mulP_eq {p q : Nat} (hp : Lo p) :
   rw [e]
   exact ⟨compA_unpack₀ (w := 12) hn hp, PackFld.pcomp_shr (w := 12) hn (by norm_num)⟩
 
-private theorem unpack_pidn₀ {n w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
-    unpack n w (pidn n w) = idA n := by
-  apply Array.ext
-  · simp [unpack, idA]
-  · intro i h1 _
-    have hi : i < n := by simpa [unpack] using h1
-    simp only [idA, Array.getElem_ofFn]
-    rw [← getElem!_pos (unpack n w (pidn n w)) i h1, unpack_get₀ hi]
-    exact PF.pg_pidn hn hw hi
-
 private theorem unpack_idP : unpack 4060 12 CFSG.KC.Misc.RuInv.idP = idA 4060 := by
   unfold CFSG.KC.Misc.RuInv.idP
   exact unpack_pidn₀ (by norm_num) (by norm_num)
@@ -83,7 +71,7 @@ private theorem powP_eq {p : Nat} (hp : Lo p) : ∀ e,
   | e + 1 => by
     have h : CFSG.KC.Misc.RuInv.powP p (e + 1) =
         CFSG.KC.Misc.RuInv.mulP p (CFSG.KC.Misc.RuInv.powP p e) :=
-      PackFld.strictN_eqP _ _
+      QMdlK.strictN_q _ _
     obtain ⟨ih1, _⟩ := powP_eq hp e
     obtain ⟨m1, m2⟩ := mulP_eq (q := CFSG.KC.Misc.RuInv.powP p e) hp
     rw [h]
@@ -306,19 +294,6 @@ theorem powEqRK_sound {n w p e r : Nat}
 
 open CFSG.KS.Mathieu (icode)
 
-private theorem unpack_get' {n w p i : Nat} (hi : i < n) :
-    (unpack n w p)[i]! = pg w (mask w) p i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-private theorem pg_hi {n w p x : Nat} (hp : p >>> (n * w) = 0) (hx : n ≤ x) :
-    pg w (mask w) p x = 0 := by
-  have e : pg w (mask w) p x = (p >>> (w * x)) &&& mask w := rfl
-  have h0 : p >>> (w * x) = 0 := by
-    have hm := Nat.mul_le_mul_left w hx
-    have h1 : w * x = n * w + (w * x - n * w) := by rw [Nat.mul_comm n w]; omega
-    rw [h1, Nat.shiftRight_add, hp, Nat.zero_shiftRight]
-  rw [e, h0, Nat.zero_and]
-
 private theorem compA_unpack' {n w p q : Nat} (hn : n < 2 ^ 32) (hp : p >>> (n * w) = 0) :
     compA n (unpack n w p) (unpack n w q) = unpack n w (pcomp n w (mask w) p q) := by
   apply Array.ext
@@ -326,11 +301,11 @@ private theorem compA_unpack' {n w p q : Nat} (hn : n < 2 ^ 32) (hp : p >>> (n *
   · intro i h1 _
     have hi : i < n := by simpa [compA] using h1
     simp only [compA, Array.getElem_ofFn]
-    rw [unpack_get' hi]
+    rw [unpack_getT hi]
     simp only [unpack, Array.getElem_ofFn]
     rw [PackFld.pg_pcomp hn hi]
     by_cases hx : pg w (mask w) q i < n
-    · rw [← unpack, unpack_get' hx]
+    · rw [← unpack, unpack_getT hx]
     · rw [getElem!_neg _ _ (by simpa using hx), pg_hi hp (by omega)]
       rfl
 
@@ -343,14 +318,14 @@ private theorem letK_even {S SI : Nat → Nat} {c : Nat} (hc : c % 2 = 0) :
     letK S SI c = S (c / 2 - 1) := by
   have e : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
   unfold letK
-  rw [e, hc, PackFld.shr_eq, Nat.pow_one]
+  rw [e, hc, PF.shr_eq, Nat.pow_one]
   rfl
 
 private theorem letK_odd {S SI : Nat → Nat} {c : Nat} (hc : c % 2 = 1) :
     letK S SI c = SI (c / 2 - 1) := by
   have e : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
   unfold letK
-  rw [e, hc, PackFld.shr_eq, Nat.pow_one]
+  rw [e, hc, PF.shr_eq, Nat.pow_one]
   rfl
 
 private theorem wordK_cons' (n w m idn : Nat) (S SI : Nat → Nat) (z : Int) (wd : List Int) :
@@ -358,17 +333,7 @@ private theorem wordK_cons' (n w m idn : Nat) (S SI : Nat → Nat) (z : Int) (wd
       pcomp n w m (letK S SI (icode z)) (wordK n w m idn S SI wd) := by
   change strictN (wordK n w m idn S SI wd)
     (fun T => strictN (icode z) (fun c => pcomp n w m (letK S SI c) T)) = _
-  simp only [PackFld.strictN_eqP]
-
-private theorem lettersK_cons' (j : Nat) (z : Int) (wd : List Int) :
-    lettersK j (z :: wd) = bAnd(Nat.blt (nat_lit 0) (icode z),
-      bAnd(Nat.ble (Nat.shiftRight (icode z) (nat_lit 1)) j, lettersK j wd)) :=
-  PackFld.strictB_eqP (icode z) (fun c => bAnd(Nat.blt (nat_lit 0) c,
-    bAnd(Nat.ble (Nat.shiftRight c (nat_lit 1)) j, lettersK j wd)))
-
-private theorem map_get' {S : Array (Array Nat)} {f : Array Nat → Array Nat} {k : Nat}
-    (hk : k < S.size) : (S.map f)[k]! = f S[k]! := by
-  rw [getElem!_pos (S.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos S k hk]
+  simp only [QMdlK.strictN_q]
 
 private theorem letter_sound' {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
     (hS : S.size = kS ∧ ∀ j < kS, S[j]! = unpack n w (PS j))
@@ -379,7 +344,7 @@ private theorem letter_sound' {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (
       letK PS PSI (icode z) >>> (n * w) = 0 := by
   have h1' := Nat.blt_eq.mp h1
   have h2' := Nat.ble_eq.mp h2
-  rw [PackFld.shr_eq, Nat.pow_one] at h2'
+  rw [PF.shr_eq, Nat.pow_one] at h2'
   have hc : ∀ j < kS, PS j >>> (n * w) = 0 ∧ PSI j >>> (n * w) = 0 := fun j hj => by
     have := hperm j hj
     unfold permOK at this
@@ -400,7 +365,7 @@ private theorem letter_sound' {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (
     rw [hL]
     refine ⟨?_, (hc _ hj).1⟩
     unfold letterA
-    rw [PackFld.iteT h0, et, hS.2 _ hj]
+    rw [PF.iteT h0, et, hS.2 _ hj]
   | negSucc k =>
     have hk : k + 1 + (k + 1) + 1 = icode (Int.negSucc k) := rfl
     rw [← hk] at h2'
@@ -414,7 +379,7 @@ private theorem letter_sound' {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (
     rw [hL]
     refine ⟨?_, (hc _ hj).2⟩
     unfold letterA
-    rw [PackFld.iteF h0, et, Nat.add_sub_cancel, rawInvs, map_get' (by rw [hS.1]; exact hj),
+    rw [PF.iteF h0, et, Nat.add_sub_cancel, rawInvs, CertificateChecks.KernelOm2.get_map (by rw [hS.1]; exact hj),
       hS.2 _ hj, (invEqK_sound (hperm _ hj)).1]
 
 theorem wordAppK_sound {n w kS P r : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
@@ -477,16 +442,6 @@ theorem chunks_eq {α : Type} {f : List Int → α} {wd : List Int} {c K : Nat} 
   have := key K (Nat.le_refl K)
   rwa [Nat.sub_self, Nat.mul_zero, List.drop_zero] at this
 
-private theorem utf8_size_ascii : ∀ cs : List Char,
-    (∀ k < cs.length, (cs[k]!).toNat < 128) → cs.utf8Encode.size = cs.length
-  | [], _ => rfl
-  | c :: cs, h => by
-    have hc : c.toNat < 128 := by simpa using h 0 (by simp)
-    rw [List.utf8Encode_cons, CFSG.KS.HexText.utf8_single hc, ByteArray.size_append,
-      utf8_size_ascii cs (fun k hk => by simpa using h (k + 1) (by simp; omega))]
-    simp
-    omega
-
 private theorem hexRun_spec {wd bd cnt : Nat} {L : List Char} : ∀ r e t,
     L.length = wd * e + t + r → t < wd →
     hexRun wd bd cnt (L.drop (wd * e + t)) e t (CFSG.KS.HexText.numA L (wd * e) t) = true →
@@ -528,7 +483,7 @@ private theorem hexRun_spec {wd bd cnt : Nat} {L : List Char} : ∀ r e t,
       exact Nat.blt_eq.mp h1
     cases h3 : Nat.beq (Nat.succ t) wd <;> rw [h3] at h
     · have htw' : t + 1 < wd := by
-        have := CFSG.KS.PackFld.false_of_beq h3
+        have := nbeq_ne h3
         omega
       have e1 : wd * e + t + 1 = wd * e + (t + 1) := by omega
       rw [e1] at h
@@ -614,16 +569,6 @@ theorem layout_of {s : String} {cs : List Char} {n w lines : Nat} {F : Nat → N
 
 theorem ruLayoutOK_eq (b : ByteArray) (n m : Nat) :
     ruLayoutOK b n m = CFSG.Sporadic.Schreier.Co3.Native.layoutOK b 3 n m := rfl
-
-theorem forall_of_blocks {f : Nat → Bool} {K Q : Nat}
-    (h : ∀ q < Q, allN K (fun d => f (Nat.add (Nat.mul K q) d)) = true) :
-    ∀ j < K * Q, f j = true := by
-  intro j hj
-  have hK : 0 < K := Nat.pos_of_ne_zero (by rintro rfl; simp at hj)
-  have hq : j / K < Q := (Nat.div_lt_iff_lt_mul hK).2 (by rwa [Nat.mul_comm] at hj)
-  have hd : j % K < K := Nat.mod_lt j hK
-  have := allN_spec (h (j / K) hq) (j % K) hd
-  rwa [show Nat.add (Nat.mul K (j / K)) (j % K) = j from Nat.div_add_mod j K] at this
 
 theorem lettersAllK_sound {k : Nat} : ∀ {ws : List (List Int)}, lettersAllK k ws = true →
     ws.all (lettersOK k) = true

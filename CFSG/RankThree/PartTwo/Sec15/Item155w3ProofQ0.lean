@@ -59,7 +59,7 @@ theorem mem_scriptQ_of_commutator_le {A : Subgroup G} {c : G} {L : Subgroup G}
       (Subgroup.le_centralizer_iff_isMulCommutative.mpr hAab).trans
         (Subgroup.centralizer_le hBh.1)
     have hcW : Subgroup.zpowers c ≤ Subgroup.normalizer (W : Set G) :=
-      Subgroup.zpowers_le.mpr (Late.le_normalizer_inf hAZ (hAB.trans Subgroup.le_normalizer) hcA)
+      Subgroup.zpowers_le.mpr (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAZ (hAB.trans Subgroup.le_normalizer) hcA)
     have hfac :=
       CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization
         3 Nat.prime_three (Subgroup.zpowers c) W hc3 hW3 hcW
@@ -91,7 +91,7 @@ theorem commutator_le_of_mem_scriptQ {A : Subgroup G} {c : G} {L : Subgroup G}
     (pPrimeCoreOf_le 3 _).trans (centralizer_le_normalizer_pPrimeCoreOf hBh.1)
   have hbound : Z ⊓ Subgroup.centralizer (B : Set G) ≤ OB ⊔ OA := by
     have h1 := hZ.2 B hBh
-    rwa [qBound, Proof1518R2.lB_eq_bot_of_forall_not_le1523 hΩB, sup_bot_eq] at h1
+    rwa [qBound, Sec16.ProofVB167.lB_eq_bot_of_forall_not_le hΩB, sup_bot_eq] at h1
   rw [Subgroup.commutator_le]
   intro w hw q hq
   have hqA : q ∈ A := (Subgroup.zpowers_le.mpr hcA) hq
@@ -155,7 +155,7 @@ theorem step155PJQ0W_of {A : Subgroup G} {c : G} {L : Subgroup G} (h142 : Concl1
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := hJ0.1.1.2
   exact mem_scriptQ_of_commutator_le h h142
     (Sec17.Proof17Q0.isPiSubgroup_piCompl_pCoreOf (P ⊔ J))
-    ((le_normalizer_sup hAP hAJ).trans
+    ((Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAP hAJ).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
     (hres h X K Y M T hC hmax hab J hJM hJ0 hXJ P hP hTP)
 

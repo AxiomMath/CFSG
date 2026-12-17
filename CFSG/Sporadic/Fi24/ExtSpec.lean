@@ -3,7 +3,7 @@ module
 
 public import CFSG.Sporadic.Fi24.ExtSpecBase
 
-public import CFSG.Sporadic.Fi24.ExtCert
+import Certificates.Kernel.Sporadic.Fi24Ext.Final
 
 public section
 
@@ -15,7 +15,7 @@ open CFSG.F3.Native Native Matrix CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.
   CFSG.Perm.Native
 
 theorem extFacts : ExtFacts := by
-  have h := ext_certificate
+  have h := CertificateChecks.KernelFi24Ext.extChecks_true
   unfold extChecks at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -46,7 +46,7 @@ theorem matW_sg :
           (mat (if z.natAbs ≤ 2 then genG z else if z.natAbs - 3 < j then
             (if 0 < z then gs (z.natAbs - 3) else (gs (z.natAbs - 3))⁻¹) else 1)) := by
         intro z hz
-        obtain ⟨hz0, hzr⟩ := slpOK_letter (by rw [chainWords_size]; exact hj) hz
+        obtain ⟨hz0, hzr⟩ := slpOK_letter (by rw [LocalAnalysis.WeakClosure81.SporFi24.chainWords_size']; exact hj) hz
         by_cases h2 : z.natAbs ≤ 2
         · rw [ite_eq_left h2]
           have : z = 1 ∨ z = -1 ∨ z = 2 ∨ z = -2 := by omega
@@ -124,11 +124,11 @@ theorem rowsWF_orthoProj :
     RowsWF (orthoProj 253 rootForm.rows matF gramInvW) :=
   RowsWF.mulW (RowsWF.transposeW (by norm_num) _ _)
     (RowsWF.mulW (RowsWF.of_canonRows baseFacts.S_canon)
-      (RowsWF.mulW rootForm_facts.2 matrixFacts.F_wf))
+      (RowsWF.mulW CFSG.Sporadic.Fi24.rootForm_facts'.2 matrixFacts.F_wf))
 
 theorem matW_orthoProj :
     matW 781 781 (orthoProj 253 rootForm.rows matF gramInvW) = mE := by
-  obtain ⟨hRs, hRw⟩ := rootForm_facts
+  obtain ⟨hRs, hRw⟩ := CFSG.Sporadic.Fi24.rootForm_facts'
   have hFw := matrixFacts.F_wf
   have hFs := matrixFacts.F_size
   have hSw := RowsWF.of_canonRows baseFacts.S_canon

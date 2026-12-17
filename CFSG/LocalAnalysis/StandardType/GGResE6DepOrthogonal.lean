@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResE6DepLabels
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorus
 public import CFSG.LocalAnalysis.StandardType.GGSignedPermCount
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -95,7 +96,7 @@ theorem GGResHyp.not_orthogonal_of_card_automizer_E6_upto_seven
       obtain ⟨hZ, hcp⟩ := OrthNs.center_data_omegaPlus (K := E) Nat.prime_three
         (by norm_num) (by omega : 3 ≤ l)
       have hT : GGTorusEvenSignedPermEltSC 3 (OrthRest.RPlus E l) fun _ => True := by
-        rcases three_dvd_two_pow_pred_or_succ f with h | h
+        rcases ltqS1_three_dvd f with h | h
         · exact (ggOrthEvenTorusInput_holds.1 E l 3 hrank Nat.prime_three
             (Or.inl (by rw [hE]; exact h))).mono (fun _ _ => trivial)
         · by_cases hev : Even l
@@ -116,7 +117,7 @@ theorem GGResHyp.not_orthogonal_of_card_automizer_E6_upto_seven
       obtain ⟨hZ, hcp⟩ := OrthExc.center_data_omegaMinus (K := E) Nat.prime_three
         (by norm_num) (by omega : 3 ≤ l - 1) hbc
       have hT : GGTorusEvenSignedPermEltSC 3 (OrthRest.RMinus E (l - 1) b c) fun _ => True := by
-        rcases three_dvd_two_pow_pred_or_succ f with h | h
+        rcases ltqS1_three_dvd f with h | h
         · exact ggTorusEvenSignedPermEltSC_of_signedEltSC
             (ggOrthSignedTorusInput_holds.2 E (l - 1) 3 b c (by omega) hbc Nat.prime_three
               (Or.inl (by rw [hE]; exact h)))

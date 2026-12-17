@@ -1266,7 +1266,7 @@ private theorem corollary_1_core
       (G := Q) Q0Q hQ0Q_invariant
   have hquotient_card : Nat.card (Q ⧸ Q0Q) = Nat.card Q0 ^ 2 := by
     have hcardQ :=
-      PFchapter4section2.natCard_eq_cube_of_isSuzukiTwoTypeB H Q Q0 S
+      PFchapter3section3.typeB_natCard_eq_cube H Q Q0 S
         hC2.S_type_B hsection3.section2.S_le_Q hA1.Q_le_H
         hsection3.section2.Q0_le_Q hsection3.section2.Q0_def hSQ
     have hcardQ0Q : Nat.card Q0Q = Nat.card Q0 :=
@@ -4349,13 +4349,13 @@ private theorem corollary_1_core
       QL.map e0.toMonoidHom
     rw [hPL_eq_QL]
   have hQcard : Nat.card Q = Nat.card Q0 ^ 3 :=
-    PFchapter4section2.natCard_eq_cube_of_isSuzukiTwoTypeB H Q Q0 S
+    PFchapter3section3.typeB_natCard_eq_cube H Q Q0 S
       hC2.S_type_B hsection3.section2.S_le_Q hA1.Q_le_H
       hsection3.section2.Q0_le_Q hsection3.section2.Q0_def hSQ
   have hQLcard : Nat.card QL = q ^ 3 := by
     calc
       Nat.card QL = Nat.card Q :=
-        natCard_subgroupOf_eq Q L hQ_le_L
+        rankThree_card_subgroupOf_eq Q L hQ_le_L
       _ = Nat.card Q0 ^ 3 := hQcard
       _ = q ^ 3 := by rw [hqQ0]
   have hPmodel_card : Nat.card Pmodel = q ^ 3 := by

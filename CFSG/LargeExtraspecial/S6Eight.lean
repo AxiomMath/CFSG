@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S3bTenB
 public import CFSG.LargeExtraspecial.S4FiveMain
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,19 +16,6 @@ namespace CFSG.LargeExtraspecial.S6
 
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.OrthoF2
-
-theorem mul_self_mem_of_relIndex_le_two {X : Type*} [Group X] [Finite X] {H K : Subgroup X}
-    (h : H.relIndex K ≤ 2) {r : X} (hr : r ∈ K) : r * r ∈ H := by
-  have hne : H.relIndex K ≠ 0 := by
-    intro h0
-    have h1 := Subgroup.relIndex_mul_card H K
-    rw [h0, zero_mul] at h1
-    exact (Nat.card_pos (α := K)).ne h1
-  obtain h1 | h2 : H.relIndex K = 1 ∨ H.relIndex K = 2 := by omega
-  · exact Subgroup.relIndex_eq_one.mp h1 (mul_mem hr hr)
-  · have h2' : (H.subgroupOf K).index = 2 := h2
-    have := (Subgroup.mul_mem_iff_of_index_two h2' (a := ⟨r, hr⟩) (b := ⟨r, hr⟩)).mpr Iff.rfl
-    exact Subgroup.mem_subgroupOf.mp this
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G}
 
@@ -41,7 +32,7 @@ theorem fusionCtl_of_lemma_3_13 (H : Hyp4 S g)
     have := H.two_lt_width
     omega
   have e : k * g⁻¹ * (g * S.z * g⁻¹) * (k * g⁻¹)⁻¹ = k * S.z * k⁻¹ := by group
-  obtain ⟨m, hm, hmx⟩ := S.lemma_3_13 h2 hno H.conj_mem (conj_z_ne_one S g) H.conj_ne
+  obtain ⟨m, hm, hmx⟩ := S.lemma_3_13 h2 hno H.conj_mem (Setting.s12_conj_z_ne_one S g) H.conj_ne
     (k := k * g⁻¹) (by rw [e]; exact hkQ) (by rw [e]; exact hkz)
   exact ⟨m, hm, hmx.trans e⟩
 
@@ -56,7 +47,7 @@ theorem exists_mem_Rbar_sq {t : S.O} {ht : t ∈ S.Lbar g} (H : Hyp4 S g) (hL : 
     have : φ₂ A ∈ ((ZMod 2) ∙ A).map φ₂ := ⟨A, Submodule.mem_span_singleton_self A, rfl⟩
     rw [hφ₂A] at this
     exact this
-  have hφ₂v' : φ₂ v = 1 := zmod2_eq_one_of_ne_zero hφ₂v
+  have hφ₂v' : φ₂ v = 1 := zmod_two_eq_one hφ₂v
   have hAv : A ∉ (ZMod 2) ∙ v := by
     intro hmem
     rcases mem_span_singleton_iff.mp hmem with h0 | h0
@@ -67,7 +58,7 @@ theorem exists_mem_Rbar_sq {t : S.O} {ht : t ∈ S.Lbar g} (H : Hyp4 S g) (hL : 
     have : ψ v ∈ ((ZMod 2) ∙ v).map ψ := ⟨v, Submodule.mem_span_singleton_self v, rfl⟩
     rw [hψv] at this
     exact this
-  have hψA' : ψ A = 1 := zmod2_eq_one_of_ne_zero hψA
+  have hψA' : ψ A = 1 := zmod_two_eq_one hψA
   set φ₁ := ψ + φ₂ with hφ₁
   have hφ₁A : φ₁ A = 1 := by
     rw [hφ₁, LinearMap.add_apply, hψA', hφ₂A', add_zero]
@@ -83,7 +74,7 @@ theorem exists_mem_Rbar_sq {t : S.O} {ht : t ∈ S.Lbar g} (H : Hyp4 S g) (hL : 
     rw [LinearEquiv.transvection.apply, hφ₂v', one_smul]
   have hσA : σ A = v := by
     rw [hσ, mul_apply_eq_comp, e2A, LinearEquiv.transvection.apply, hφ₁A, one_smul,
-      ← add_assoc, vec_add_self, zero_add]
+      ← add_assoc, f2_add_self, zero_add]
   have hσv : σ v = A + v := by
     rw [hσ, mul_apply_eq_comp, e2v, LinearEquiv.transvection.apply, map_add, hφ₁v, hφ₁A,
       show (1 : ZMod 2) + 1 = 0 from rfl, zero_smul, add_zero, add_comm]
@@ -153,6 +144,6 @@ theorem Vt_le_clSub_of_not_conj (H : Hyp4 S g) {t : S.O} {ht : t ∈ S.Lbar g}
   have h1 := hKinv _ hsq _ haP
   rw [coe_mul_apply, hrr] at h1
   have h2 := add_mem h1 haP
-  rwa [add_comm, ← add_assoc, vec_add_self, zero_add] at h2
+  rwa [add_comm, ← add_assoc, f2_add_self, zero_add] at h2
 
 end CFSG.LargeExtraspecial.S6

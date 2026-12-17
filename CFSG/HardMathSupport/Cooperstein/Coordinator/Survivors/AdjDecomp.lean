@@ -44,7 +44,7 @@ theorem xOp_eq_decomp (H : AdjHyp τ θ) (i : Fin τ.rank) (c : F) (v : RootModu
   · intro α
     by_cases hα : IsRoot τ α
     swap
-    · rw [rootVec_eq_zero hα]; simp
+    · rw [Blueprint.Chevalley.rootVec_of_not_isRoot hα]; simp
     by_cases h1 : α = Pi.single i 1
     · subst h1
       rw [xOp_rootVec_single_eq, Dop_rootVec_single, Bop_apply,
@@ -60,7 +60,7 @@ theorem xOp_eq_decomp (H : AdjHyp τ θ) (i : Fin τ.rank) (c : F) (v : RootModu
       by_cases hr : IsRoot τ (α + Pi.single i 1)
       · rw [xOp_rootVec_of_up_one H i c hα h1 h2 hr]
         simp
-      · rw [xOp_rootVec_of_up_zero H i c hα h1 h2 hr, rootVec_eq_zero hr]
+      · rw [xOp_rootVec_of_up_zero H i c hα h1 h2 hr, Blueprint.Chevalley.rootVec_of_not_isRoot hr]
         simp
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors

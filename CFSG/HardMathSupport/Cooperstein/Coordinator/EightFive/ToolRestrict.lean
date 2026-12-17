@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Lift
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,7 +21,7 @@ variable {α : Type*}
   mul_mem' := fun {a b} ha hb x => (ha (b x)).trans (hb x)
   inv_mem' := fun {a} ha x => by
     have h := ha (a⁻¹ x)
-    rw [perm_apply_inv_apply] at h
+    rw [CFSG.perm_apply_inv_self] at h
     exact h.symm
 
 theorem mem_permSetStab {S : Set α} {g : Perm α} :

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KMinDegLow.LeviSec
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KMinDegLow.Numerics
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KMinDegLow.Transfer
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KMinDegLow.Shapes
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -25,14 +26,14 @@ theorem kMinDegLow_of
   obtain ⟨T, _, _, hTL, hT⟩ := exists_leviData_sec hSz hP.2.1 hN hn
   have := hT.simple
   have hKq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
-  have := nontrivial_of_isQuasisimple hKq
+  have := CGT.Foote82.nontrivial_of_isQuasisimple_inh hKq
   suffices h : n + 2 ≤ CFSG.LocalAnalysis.UniquenessCase.PartTwo.dMinDeg (Bar2 K) by omega
   apply le_dMinDeg
   intro d f hf
   rcases shape_cases hG2 h3D4 h2F4 hL with hX | ⟨K₁, K₂, hsup, hcomm, h₁, h₂, hfac⟩
   · obtain ⟨⟨ψ, hψ⟩, hcen⟩ := exists_surjective_single hK hX
     have hTS : IsSec T (Bar2 L ⧸ center (Bar2 L)) :=
-      hTL.quotient_of_isSolvable (not_isSolvable_of_isSimpleGroup hT.nonab)
+      hTL.quotient_of_isSolvable (q_not_solvable_of_simple hT.nonab)
         (Group.isSolvable_of_comm fun a b => Subtype.ext (mem_center_iff.mp b.2 a))
     obtain ⟨m, hm2, -, ⟨t, ht⟩, -⟩ := hT.bound
     obtain ⟨s, hs⟩ := exists_orderOf_eq_of_isSec hTS t
@@ -44,7 +45,7 @@ theorem kMinDegLow_of
     have hq : ∀ J ∈ ({K₁, K₂} : Set (Subgroup (Bar2 L))), CFSG.Open.IsQuasisimple ↥J := by
       rintro J (rfl | rfl)
       exacts [h₁, h₂]
-    have hcen : center (↥K' ⧸ center ↥K') = ⊥ := center_quotient_center_eq_bot (hq K' hK')
+    have hcen : center (↥K' ⧸ center ↥K') = ⊥ := HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple (hq K' hK')
     have hcard := hTK''.card_dvd
     rcases hfac with ⟨n₀, hn₀, hfac⟩ | hfac
     · have hnn₀ : n ≤ n₀ := by

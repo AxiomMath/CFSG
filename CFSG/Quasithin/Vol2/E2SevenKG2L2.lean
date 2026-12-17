@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.E2SevenBender
 public import CFSG.Dihedral.Glauberman.DicksonMaxB
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -61,10 +62,6 @@ theorem le_of_isPGroup_of_odd_complement {Y : Type*} [Group Y] [Finite Y] {N C Q
     rw [ha, hb]
     exact Nat.le_of_dvd (by positivity) hab
   exact le_sup_right.trans (Subgroup.eq_of_le_of_card_ge le_sup_left hle).symm.le
-
-private theorem alternatingFour_sq_comm : ∀ a b : alternatingGroup (Fin 4), a ^ 2 = 1 →
-    b ^ 2 = 1 → a * b = b * a := by
-  decide
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -165,7 +162,7 @@ theorem exists_isPSL_of_sup_of_injective {I V W : Subgroup G} {n : ℕ}
       have hw' : χ ⟨w, hWI hw⟩ ^ 2 = 1 := by
         rw [← map_pow, show (⟨w, hWI hw⟩ : ↥I) ^ 2 = 1 from Subtype.ext (by simpa using hW w hw),
           map_one]
-      have h := alternatingFour_sq_comm _ _ hv' hw'
+      have h := alternating_four_involutions_comm _ _ hv' hw'
       rw [← map_mul, ← map_mul] at h
       exact congrArg Subtype.val (χ.injective h)
     have hWN : W ≤ Subgroup.normalizer (V : Set G) := by
@@ -247,7 +244,7 @@ theorem kgBenderSubL2_holds : KGBenderSubL2 := by
     rw [h2] at h1
     have h3 := congrArg (fun x => g * x * g⁻¹) h1
     simpa [mul_assoc] using h3
-  obtain ⟨a, ha⟩ := (isPGroup_of_isElemAbelian hV).exists_card_eq
+  obtain ⟨a, ha⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV).exists_card_eq
   have ha2 : 2 ≤ a := by
     by_contra h
     rw [ha] at hV4

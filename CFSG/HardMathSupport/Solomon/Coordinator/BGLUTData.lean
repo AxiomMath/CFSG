@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLLData
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,10 +50,10 @@ theorem bglu_data {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K)
   obtain ⟨A0, hA0⟩ := hxin
   set κ : MulAut (unitaryPSU hF 3) := psuConj hF H with hκ
   refine ⟨p, f, F, hFf, hF, e.trans κ.symm, σ, H⁻¹ * A0 * H, hσ, hq, ?_, ?_⟩
-  · rw [congr_trans', congr_self, hH]
+  · rw [congr_trans_apply, mulAut_congr_eq, hH]
     change κ⁻¹ * (κ * psuField hF σ * κ⁻¹) * κ⁻¹⁻¹ = _
     group
-  · rw [congr_trans', congr_self, ← hA0]
+  · rw [congr_trans_apply, mulAut_congr_eq, ← hA0]
     change κ⁻¹ * psuConj hF A0 * κ⁻¹⁻¹ = _
     rw [map_mul, map_mul, map_inv, ← hκ]
     simp [inv_inv]

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6R869T3
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Aux
 import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -17,36 +18,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7 (StronglyEmbeddedThree)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem L9_le_of_le {Y H : Subgroup G} (hYH : Y ≤ H) : F09.L9 Y H ≤ H := by
-  refine iSup_le fun h => ?_
-  rintro _ ⟨x, hx, rfl⟩
-  exact H.mul_mem (H.mul_mem h.2 ((opp_le 3 Y).trans hYH hx)) (H.inv_mem h.2)
-
-omit [Finite G] in
-theorem le_normalizer_L9 (Y H : Subgroup G) : H ≤ normalizer (F09.L9 Y H : Set G) := by
-  have key : ∀ g : ↥H, (F09.L9 Y H).map (MulAut.conj (g : G)).toMonoidHom ≤ F09.L9 Y H := by
-    intro g
-    unfold F09.L9
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun h => ?_
-    rw [Subgroup.map_map]
-    have e : (MulAut.conj (g : G)).toMonoidHom.comp (MulAut.conj (h : G)).toMonoidHom =
-        (MulAut.conj ((g * h : ↥H) : G)).toMonoidHom := by
-      ext x
-      simp [MulAut.conj_apply, mul_assoc]
-    rw [e]
-    exact le_iSup (fun h : ↥H => (Opp 3 Y).map (MulAut.conj (h : G)).toMonoidHom) (g * h)
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact key ⟨g, hg⟩ (Subgroup.mem_map.2 ⟨x, hx, rfl⟩)
-  · intro hx
-    have := key ⟨g⁻¹, H.inv_mem hg⟩ (Subgroup.mem_map.2 ⟨g * x * g⁻¹, hx, rfl⟩)
-    simpa [MulAut.conj_apply, mul_assoc] using this
 
 theorem exists_surjective_map_pPrimeCore_bar2 {p : ℕ} (hp : p.Prime) {H X : Subgroup G}
     (hXH : X ≤ H) (hs : IsSimpleGroup (Bar2 X)) (hpX : p ∣ Nat.card (Bar2 X)) :
@@ -113,7 +84,7 @@ theorem two_le_pRank_inf_M (S : SliceCore D L D₃ Y H) (hK : 2 ≤ CFSG.Open.pR
   have hKP : CFSG.ABGLocalTools.IsSylowOf 3 (P ⊓ F09.L9 Y H) (F09.L9 Y H) :=
     hP.inf_of_le_normalizer (L9_le_of_le S.Y_le_H) (le_normalizer_L9 Y H)
   have hr : CFSG.Open.pRank 3 (P ⊓ F09.L9 Y H) = CFSG.Open.pRank 3 (F09.L9 Y H) :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.pRank_eq_of_isSylowOf3 Nat.prime_three hKP
+    RankFourTheoremC.pRank_eq_of_isSylowOf Nat.prime_three hKP
   have hle : P ⊓ F09.L9 Y H ≤ H ⊓ D.M := le_inf (inf_le_left.trans hP.le) (inf_le_left.trans hPM)
   exact hK.trans (hr ▸ CFSG.RankThreeCoreUniqueness.Helpers.pRank_mono 3 (by norm_num) hle)
 
@@ -131,7 +102,7 @@ theorem not_isSolvable_bar2_opp (S : SliceCore D L D₃ Y H) :
   obtain ⟨e⟩ := S.nonempty_bar2_L_opp_equiv
   have : Group.IsSolvable (Bar2 L) :=
     Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  exact uc22p22a_qs_not_solvable S.L_mem.2.2 this
+  exact AGLEmbedding.LeviBlock.spFlag_not_isSolvable S.L_mem.2.2 this
 
 theorem pRank_L9_le_one_of_isStronglyPEmbedded (hK3 : StronglyEmbeddedThree)
     (S : SliceCore D L D₃ Y H) (hsp : IsStronglyPEmbedded 3 D.M) :
@@ -142,12 +113,12 @@ theorem pRank_L9_le_one_of_isStronglyPEmbedded (hK3 : StronglyEmbeddedThree)
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper D.standing.kProper S.H_ne_top
   have hsolv : Group.IsSolvable ↥(((H ⊓ D.M).subgroupOf H).map
       (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥H))) :=
-    (hK3 _ (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hHK (CFSG.pPrimeCore 3 ↥H))
+    (hK3 _ (Open.IsKGroup.quotient hHK (CFSG.pPrimeCore 3 ↥H))
       (CFSG.pPrimeCore_quotient_eq_bot Nat.prime_three)
       (UC6.R869S.two_le_pRank_quotient_pPrimeCore Nat.prime_three hrM) _
       (UC6.R869S.isStronglyPEmbedded_map_quotient_pPrimeCore Nat.prime_three hsp S.not_H_le_M
         hrM)).2.2.2
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   have hle : ((Opp 3 Y).subgroupOf H).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥H)) ≤
       ((H ⊓ D.M).subgroupOf H).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥H)) :=
     Subgroup.map_mono (Subgroup.comap_mono (le_inf hXH S.opp_le_M))

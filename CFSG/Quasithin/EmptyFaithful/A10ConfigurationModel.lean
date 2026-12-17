@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -293,10 +295,6 @@ theorem elemAbelian_finset_D :
       S.card ≤ 4 ∧ (S.card = 4 → S = vFin ∨ S = v'Fin) := by
   decide +kernel
 
-theorem card_eq_finset_card {X : Type*} [Group X] [Fintype X] (F : Subgroup X)
-    [DecidablePred (· ∈ F)] : Nat.card F = (Finset.univ.filter (· ∈ F)).card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 theorem card_le_four_of_elemAbelian {F : Subgroup S4} (hF : F ≤ D) (hE : IsElemAbelian 2 F) :
     Nat.card F ≤ 4 ∧ (Nat.card F = 4 → F = V ∨ F = V') := by
   classical
@@ -317,7 +315,7 @@ theorem card_le_four_of_elemAbelian {F : Subgroup S4} (hF : F ≤ D) (hE : IsEle
     (fun x hx y hy => (hmemS _).2 (F.mul_mem ((hmemS _).1 hx) ((hmemS _).1 hy)))
     (fun x hx y hy => hcomm x ((hmemS _).1 hx) y ((hmemS _).1 hy))
     (fun x hx => hsq x ((hmemS _).1 hx))
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   refine ⟨h1, fun h4 => ?_⟩
   rcases h2 h4 with h | h
   · left
@@ -360,7 +358,7 @@ instance : DecidablePred (· ∈ M2h) := inferInstanceAs (DecidablePred (· ∈ 
 instance : DecidablePred (· ∈ Mbase) := inferInstanceAs (DecidablePred (· ∈ baseSub ⊤ ⊤))
 
 theorem card_Th : Nat.card Th = 128 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem card_Wc' : Nat.card Wc = 1152 := by
@@ -404,19 +402,11 @@ theorem isElemAbelian_baseSub {X Y : Subgroup S4} (hX : IsElemAbelian 2 X)
       rwa [pow_two] at this
     · exact hxe
 
-theorem isElemAbelian_of_forall {X : Type*} [Group X] (F : Subgroup X)
-    (hc : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x) (hs : ∀ x ∈ F, x * x = 1) : IsElemAbelian 2 F :=
-  ⟨⟨⟨fun x y => Subtype.ext (hc x x.2 y y.2)⟩⟩, fun x hx => by rw [pow_two]; exact hs x hx⟩
-
-theorem isElemAbelian_map {H K : Type*} [Group H] [Group K] {E : Subgroup H}
-    (hE : IsElemAbelian 2 E) (f : H →* K) : IsElemAbelian 2 (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
 theorem isElemAbelian_comap {H K : Type*} [Group H] [Group K] {E : Subgroup K}
     (hE : IsElemAbelian 2 E) {f : H →* K} (hf : Function.Injective f) :
     IsElemAbelian 2 (E.comap f) := by
   have := hE.1
-  refine isElemAbelian_of_forall _ ?_ ?_
+  refine LocalAnalysis.GLTheoremA.I107X2.isElemAbelian_two_of_comm_sq _ ?_ ?_
   · intro x hx y hy
     apply hf
     rw [map_mul, map_mul]
@@ -426,9 +416,6 @@ theorem isElemAbelian_comap {H K : Type*} [Group H] [Group K] {E : Subgroup K}
     rw [map_mul, map_one]
     have := hE.2 _ (Subgroup.mem_comap.mp hx)
     rwa [pow_two] at this
-
-theorem isElemAbelian_of_le {X : Type*} [Group X] {E F : Subgroup X} (hE : IsElemAbelian 2 E)
-    (h : F ≤ E) : IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE h
 
 theorem elemAbelian_le_Jh {E : Subgroup Wc} (hE : E ≤ Jh) (hEa : IsElemAbelian 2 E) :
     Nat.card E ≤ 16 ∧ (Nat.card E = 16 → ∃ X Y : Subgroup S4, (X = V ∨ X = V') ∧
@@ -462,8 +449,8 @@ theorem elemAbelian_le_Jh {E : Subgroup Wc} (hE : E ≤ Jh) (hEa : IsElemAbelian
     rintro _ ⟨p, hp, rfl⟩
     have : inclBase p ∈ Jh := hE hp
     exact this.2.2
-  obtain ⟨h1, h1'⟩ := card_le_four_of_elemAbelian hE1D (isElemAbelian_map hE'a _)
-  obtain ⟨h2, h2'⟩ := card_le_four_of_elemAbelian hE2D (isElemAbelian_map hE'a _)
+  obtain ⟨h1, h1'⟩ := card_le_four_of_elemAbelian hE1D (ComponentClassification.RankTwoSporadic.isElemAbelian_map hE'a _)
+  obtain ⟨h2, h2'⟩ := card_le_four_of_elemAbelian hE2D (ComponentClassification.RankTwoSporadic.isElemAbelian_map hE'a _)
   have hle : E' ≤ E1.prod E2 := fun p hp => ⟨⟨p, hp, rfl⟩, ⟨p, hp, rfl⟩⟩
   have hprod : Nat.card (E1.prod E2) = Nat.card E1 * Nat.card E2 := by
     rw [Nat.card_congr (Subgroup.prodEquiv E1 E2).toEquiv, Nat.card_prod]
@@ -486,19 +473,19 @@ theorem V'_le_D : V' ≤ D := fun x hx => by
   exact this x hx
 
 theorem card_V : Nat.card V = 4 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem card_V' : Nat.card V' = 4 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem card_D : Nat.card D = 8 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem isElemAbelian_V : IsElemAbelian 2 V := by
-  refine isElemAbelian_of_forall _ ?_ ?_
+  refine LocalAnalysis.GLTheoremA.I107X2.isElemAbelian_two_of_comm_sq _ ?_ ?_
   · intro x hx y hy
     have : ∀ x ∈ vList, ∀ y ∈ vList, x * y = y * x := by decide +kernel
     exact this x hx y hy
@@ -507,7 +494,7 @@ theorem isElemAbelian_V : IsElemAbelian 2 V := by
     exact this x hx
 
 theorem isElemAbelian_V' : IsElemAbelian 2 V' := by
-  refine isElemAbelian_of_forall _ ?_ ?_
+  refine LocalAnalysis.GLTheoremA.I107X2.isElemAbelian_two_of_comm_sq _ ?_ ?_
   · intro x hx y hy
     have : ∀ x ∈ v'List, ∀ y ∈ v'List, x * y = y * x := by decide +kernel
     exact this x hx y hy
@@ -543,7 +530,7 @@ theorem card_le_eight_of_exists_swap {E : Subgroup Wc} (hE : E ≤ Th) (hEa : Is
     {g : Wc} (hg : g ∈ E) (hge : g.e = true) : Nat.card E ≤ 8 := by
   classical
   set E₀ : Subgroup Wc := E ⊓ Jh with hE₀
-  have hE₀a : IsElemAbelian 2 E₀ := isElemAbelian_of_le hEa inf_le_left
+  have hE₀a : IsElemAbelian 2 E₀ := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hEa inf_le_left
   have hmem : ∀ b : E, b ∈ E₀.subgroupOf E ↔ b.1.e = false := by
     intro b
     constructor
@@ -591,7 +578,7 @@ theorem card_le_eight_of_exists_swap {E : Subgroup Wc} (hE : E ≤ Th) (hEa : Is
     have : inclBase p ∈ Jh := hE₀J hp
     exact this.2.2
   have hF2a : IsElemAbelian 2 F2 :=
-    isElemAbelian_map (isElemAbelian_comap hE₀a inclBase_injective) _
+    ComponentClassification.RankTwoSporadic.isElemAbelian_map (isElemAbelian_comap hE₀a inclBase_injective) _
   have hcardF2 : Nat.card F2 ≤ 4 := (card_le_four_of_elemAbelian hF2D hF2a).1
   have hrel : ∀ p ∈ F, p.1 = g.a * p.2 * g.a⁻¹ := by
     intro p hp

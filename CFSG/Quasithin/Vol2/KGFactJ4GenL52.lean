@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFactJ4M4Card
 public import CFSG.Quasithin.Vol2.KGFactC31J4M4Fac
 public import CFSG.Quasithin.EmptyFaithful.S151CLJ4Hj
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4GD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,10 +26,6 @@ theorem card_of_lieModel_l52 {X : Type} [Group X]
 theorem card_eq_card_pCore_mul {X : Type*} [Group X] (Y : Subgroup X) :
     Nat.card Y = Nat.card (CFSG.pCore 2 ↥Y) * Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥Y), mul_comm]
-
-theorem card_map_conj {X : Type*} [Group X] (H : Subgroup X) (g : X) :
-    Nat.card ↥(H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem isHat_map_conj {X : Type} [Group X] {B : Subgroup X} (g : X) {T : Type} [Group T]
     (h : IsHat (↥B ⧸ CFSG.pCore 2 ↥B) T) :
@@ -135,7 +132,7 @@ theorem eq_M4_of_le
     (hV : V ≤ centerOf (pCoreOf 2 Y)) (hV1 : V ≠ ⊥) :
     Y = CFSG.Quasithin.KGJ4.M4 ∧ pCoreOf 2 Y = F4 j4Facts.mat chkF_true := by
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   set M := CFSG.Quasithin.KGJ4.M4 with hMdef
   set F := F4 j4Facts.mat chkF_true with hFdef
   set π := piM4 j4Facts.mat chkF_true with hπdef
@@ -174,7 +171,7 @@ theorem eq_M4_of_le
   rw [Subgroup.index_ker, hck] at h1
   have hk : Nat.card ↥(Y ⊓ F) ≤ Nat.card ↥(pCoreOf 2 Y) := Subgroup.card_le_of_le hYFO
   have hr : Nat.card ↥f.range ≤ 9999360 := by
-    rw [← card_statedSL5']
+    rw [← StatedAPI.card_statedSL_five_zmod_two]
     exact Subgroup.card_le_card_group _
   have hpos : 0 < Nat.card ↥(Y ⊓ F) := Nat.card_pos
   have hpos' : 0 < Nat.card ↥f.range := Nat.card_pos
@@ -188,7 +185,7 @@ theorem eq_M4_of_le
     rw [hr', hcY] at h1
     exact Nat.eq_of_mul_eq_mul_right (by norm_num) h1
   have hYFO' : Y ⊓ F = pCoreOf 2 Y := Subgroup.eq_of_le_of_card_ge hYFO hk'.ge
-  have hrange : f.range = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [hr', card_statedSL5'])
+  have hrange : f.range = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [hr', StatedAPI.card_statedSL_five_zmod_two])
   have hMYF : M ≤ Y ⊔ F := by
     intro m hm
     obtain ⟨y, hy⟩ : π ⟨m, hm⟩ ∈ f.range := hrange ▸ Subgroup.mem_top _
@@ -249,7 +246,7 @@ theorem fix_F_of_sylow
     ∃ w : J, ∀ x ∈ F4 j4Facts.mat chkF_true, x ∈ Subgroup.centralizer (S : Set J) →
       x = 1 ∨ x = w := by
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set M := CFSG.Quasithin.KGJ4.M4 with hMdef
   set π := piM4 j4Facts.mat chkF_true with hπdef
@@ -339,7 +336,7 @@ theorem exists_conj_z0
     ∃ g : J, z = g * CFSG.Quasithin.J4Loc.z0 * g⁻¹ := by
   have hF : J4Facts := j4Facts
   have hM := hF.mat
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard := J4M4Card.card_M4
   obtain ⟨w, hw⟩ := fix_F_of_sylow hS
@@ -356,9 +353,9 @@ theorem exists_conj_z0
     rw [hk] at h1 ⊢
     have hodd := hS.2.2
     have h2 := congrArg (fun n => n.factorization 2) h1
-    rw [factorization_two_pow_mul hodd (fun h0 => by rw [h0] at h1; norm_num at h1),
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_factorization_two_pow_mul hodd (fun h0 => by rw [h0] at h1; norm_num at h1),
       show (10239344640 : ℕ) = 2 ^ 20 * 9765 by norm_num,
-      factorization_two_pow_mul (by norm_num) (by norm_num)] at h2
+      LocalAnalysis.UniquenessCase.PartTwo.s16c1_factorization_two_pow_mul (by norm_num) (by norm_num)] at h2
     rw [h2]
   obtain ⟨P, hSP⟩ := hS.2.1.exists_le_sylow
   have hcP : Nat.card ↥(P : Subgroup J) = 2 ^ 21 := by

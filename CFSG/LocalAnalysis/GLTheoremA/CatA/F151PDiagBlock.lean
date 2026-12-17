@@ -12,23 +12,11 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
 
-private theorem fixSubgroup_conj_eq_centralizer {R : Type} [Group R] (x : R) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set R) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem diagOfBlock_holds :
     DiagOfBlock := by
   intro R _ _ p hp hp2 hlayer hchev hB x y hx hxp hyp hcomm J hJ hN
   have hfix : fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set R) :=
-    fixSubgroup_conj_eq_centralizer x
+    u42_fix_conj x
   have hJfix : J ≤ fixSubgroup (MulAut.conj x) := by
     rw [hfix]
     exact hJ.1

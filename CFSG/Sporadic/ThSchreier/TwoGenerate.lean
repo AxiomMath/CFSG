@@ -42,6 +42,7 @@ public import CFSG.Sporadic.Th.Max3.QuotientInputs
 public import CFSG.Sporadic.Th.Max3.Data
 public import CFSG.Sporadic.Th.KernelCentralizer
 public import CFSG.Sporadic.Th.KernelPlanes
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,7 +57,7 @@ include hC hS
 
 theorem twoM1_eq_centralizer :
     twoM1 = Subgroup.centralizer {twoR} := by
-  rw [twoM1, ← centralizer_a_eq_M hC hS, centralizer_map_conj]
+  rw [twoM1, ← centralizer_a_eq_M hC hS, map_conj_cen]
   rfl
 
 omit hS in

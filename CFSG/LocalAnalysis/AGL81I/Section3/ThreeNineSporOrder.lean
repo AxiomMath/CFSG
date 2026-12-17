@@ -6,23 +6,6 @@ public section
 
 namespace CFSG.LocalAnalysis.AGL81I.Section3.SporCent
 
-theorem factorization_eq_of_pow_dvd {p n e : ℕ} (hp : p.Prime) (hn : n ≠ 0) (h1 : p ^ e ∣ n)
-    (h2 : ¬ p ^ (e + 1) ∣ n) : n.factorization p = e := by
-  have h3 := (hp.pow_dvd_iff_le_factorization hn).1 h1
-  have h4 : ¬ e + 1 ≤ n.factorization p := fun h => h2 ((hp.pow_dvd_iff_le_factorization hn).2 h)
-  omega
-
-theorem center_eq_bot_of_not_prime {F : Type*} [Group F] [Finite F] [IsSimpleGroup F]
-    (h : ¬ (Nat.card F).Prime) : Subgroup.center F = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center F) with h' | h'
-  · exact h'
-  · exfalso
-    apply h
-    let : CommGroup F :=
-      { (inferInstance : Group F) with
-        mul_comm := fun x y => ((Subgroup.mem_center_iff.mp (h' ▸ Subgroup.mem_top x)) y).symm }
-    exact IsSimpleGroup.prime_card
-
 end CFSG.LocalAnalysis.AGL81I.Section3.SporCent
 
 namespace CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineHyp

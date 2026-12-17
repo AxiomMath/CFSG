@@ -316,7 +316,7 @@ theorem memS_lor (a b N : Nat) : memS (Nat.lor a b) N = (memS a N || memS b N) :
 theorem roundS_cons (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (z : Int) (gens : List Int) (s : Nat) :
     roundS NW KA KB (z :: gens) s = Nat.lor (roundS NW KA KB gens s) (imgS NW KA KB z s) := by
   change strictN (roundS NW KA KB gens s) (fun t => Nat.lor t (imgS NW KA KB z s)) = _
-  exact strictN_eq' _ _
+  exact Ord.strictN_eqO _ _
 
 theorem memS_roundS (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (s N : Nat) :
     ∀ gens : List Int, memS (roundS NW KA KB gens s) N = true →
@@ -337,15 +337,11 @@ theorem memS_roundS_of (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) {s N : N
     rw [roundS_cons, memS_lor, memS_roundS_of NW KA KB h gens]
     rfl
 
-theorem closeS_succ (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : List Int) (n s : Nat) :
-    closeS NW KA KB gens (n + 1) s = closeS NW KA KB gens n (roundS NW KA KB gens s) :=
-  strictN_eq' _ _
-
 theorem memS_closeS_of (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : List Int) :
     ∀ n s N, memS s N = true → memS (closeS NW KA KB gens n s) N = true
   | 0, _, _, h => h
   | n + 1, s, N, h => by
-    rw [closeS_succ]
+    rw [KD.RouteP.BridgeCk.closeS_succR]
     exact memS_closeS_of NW KA KB gens n _ N (memS_roundS_of NW KA KB h gens)
 
 theorem closeS_min {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {gens : List Int}
@@ -355,7 +351,7 @@ theorem closeS_min {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {gens : List
       ∀ N < 920808, memS (closeS NW KA KB gens n s) N = true → P N
   | 0, _, h => h
   | n + 1, s, h => by
-    rw [closeS_succ]
+    rw [KD.RouteP.BridgeCk.closeS_succR]
     refine closeS_min hg P hP n _ fun N hN hm => ?_
     rcases memS_roundS NW KA KB s N gens hm with hm | ⟨z, hz, hm⟩
     · exact h N hN hm
@@ -495,8 +491,8 @@ theorem testBit_ptsS (q : Nat) :
     intro W hW q
     have hs : Small (ones W) := by
       intro q hq
-      rw [testBit_onesW, decide_eq_false (by omega)]
-    rw [testBit_mk3 hs hs, testBit_onesW, testBit_onesW, testBit_onesW, Bool.eq_iff_iff, Bool.and_eq_true,
+      rw [KDense.InitAux.testBit_ones', decide_eq_false (by omega)]
+    rw [testBit_mk3 hs hs, KDense.InitAux.testBit_ones', KDense.InitAux.testBit_ones', KDense.InitAux.testBit_ones', Bool.eq_iff_iff, Bool.and_eq_true,
       decide_eq_true_eq, decide_eq_true_eq]
     split_ifs with h1 h2 <;> rw [decide_eq_true_eq] <;> constructor <;> intro h <;> omega
   exact key _ (by decide) q
@@ -562,7 +558,7 @@ theorem eW_lt {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} :
 theorem imgW_cons (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (z : Int) (w : List Int) (s : Nat) :
     imgW NW KA KB (z :: w) s = imgS NW KA KB z (imgW NW KA KB w s) := by
   change strictN (imgW NW KA KB w s) (imgS NW KA KB z) = _
-  exact strictN_eq' _ _
+  exact Ord.strictN_eqO _ _
 
 theorem memS_imgW {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} :
     ∀ (w : List Int), (∀ z ∈ w, LOK NW KA KB z) → ∀ (s : Nat) {M : Nat}, M < 920808 →
@@ -607,3 +603,31 @@ theorem orb_spec {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {gens : List I
 end CFSG.KS.RouteP
 
 end
+
+namespace CFSG.KS.RouteP
+
+public theorem memS_xor (a b N : Nat) : memS (Nat.xor a b) N = (memS a N ^^ memS b N) := by
+  unfold memS
+  change (a ^^^ b).testBit _ = _
+  rw [Nat.testBit_xor]
+
+end CFSG.KS.RouteP
+
+namespace CFSG.KS.RouteP
+open CFSG.KC
+open CFSG.KC.Benes
+
+public theorem memS_land (a b N : Nat) : memS (Nat.land a b) N = (memS a N && memS b N) := by
+  unfold memS
+  rw [nland, Nat.testBit_and]
+
+end CFSG.KS.RouteP
+
+namespace CertificateChecks.KernelRouteP
+open CFSG.KS.RouteP
+
+public theorem memS_zero (N : Nat) : memS 0 N = false := by
+  unfold memS
+  exact Nat.zero_testBit _
+
+end CertificateChecks.KernelRouteP

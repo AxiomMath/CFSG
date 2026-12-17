@@ -61,7 +61,7 @@ theorem false_of_commutator_hom_simple {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     exact h1 ⟨c, hc, rfl⟩
   have hLK : S.Lbar g ≤ normalizer ((⁅K, K⁆ : Subgroup S.O) : Set S.O) := fun ℓ hℓ =>
     mem_normalizer_of_conj_le (hconj' ℓ hℓ) (hconj' ℓ⁻¹ ((S.Lbar g).inv_mem hℓ))
-  obtain ⟨ρ', hρ', hker'⟩ := s12_exists_hom_of_mulEquiv e ρ hρ hker
+  obtain ⟨ρ', hρ', hker'⟩ := asc_exists_hom_of_mulEquiv e ρ hρ hker
   exact false_of_hom_simple haQ hne hn ht htA (hKK.trans hKM) (fun c hc => hKt c (hKK hc)) hLK
     hH ρ' hρ' hker'
 

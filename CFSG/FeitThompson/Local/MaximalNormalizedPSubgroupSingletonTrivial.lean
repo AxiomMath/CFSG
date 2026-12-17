@@ -16,7 +16,7 @@ open Subgroup Pointwise
 
 variable {G : Type*} [Group G] {q : ℕ} {M N Q : Subgroup G}
 
-private theorem normalizer_smul (σ : MulAut G) (Q : Subgroup G) :
+public theorem normalizer_smul (σ : MulAut G) (Q : Subgroup G) :
     normalizer ((σ • Q : Subgroup G) : Set G) = σ • normalizer (Q : Set G) := by
   rw [show (σ • Q) = Q.map σ.toMonoidHom from rfl,
     show (σ • normalizer (Q : Set G)) = (normalizer (Q : Set G)).map σ.toMonoidHom from rfl,

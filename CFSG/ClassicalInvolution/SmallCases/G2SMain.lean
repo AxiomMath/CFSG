@@ -73,7 +73,7 @@ theorem not_central_of_mem_layer (C : Ctx p f Ω L w) {x : G} (hx : x ∈ layer 
     rw [← hg, hg1, map_one]
   have hO : (⟨x, hxY⟩ : ↥(locLayer Ω w)) ∈ classicalInvolutionOddCore ↥(locLayer Ω w) :=
     (QuotientGroup.eq_one_iff _).mp h1
-  have := eq_one_of_mem_oddCore_of_sq hO (Subtype.ext hx2)
+  have := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hO (Subtype.ext hx2)
   exact hx1 (congrArg Subtype.val this)
 
 theorem false_of_three [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x) {K : Subgroup G}

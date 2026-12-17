@@ -8,6 +8,7 @@ public import CFSG.RankThree.GF2n.Parrott.Section3Commutator
 public import CFSG.Monster.B.Classical.PlaneAut
 public import CFSG.Monster.B.TwoA.Unitary.LinThree
 public import CFSG.RankThree.GF2n.Parrott.CommutatorExtraspecial
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -140,7 +141,7 @@ theorem card_comap_phiA (h : Tim79a.ParrottHyp z) (D : QuotientData (z := z) hN)
       (phiC D).rangeRestrict = O3subA.comap (phiC D) := by
     rw [Subgroup.comap_comap]
     rw [MonoidHom.subtype_comp_rangeRestrict]
-  have hmain := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card
+  have hmain := Semidihedral.FixedFieldCentralizer.preimage_card
     (phiC D).rangeRestrict (phiC D).rangeRestrict_surjective
     (O3subA.comap (phiC D).range.subtype)
   rw [hrangeRestrict] at hmain
@@ -201,7 +202,7 @@ theorem card_O3Sylow (h : Tim79a.ParrottHyp z) (D : QuotientData (z := z) hN) :
   have hfac : (Nat.card ↥(O3subA.comap (phiC D))).factorization 3 = 3 := by
     rw [card_comap_phiA h D]
     have h432 : 432 = 2 ^ 4 * 3 ^ 3 := by norm_num
-    rw [h432, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h432, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2 ^ 4),
       Nat.factorization_pow_self Nat.prime_three, zero_add]
   rw [Sylow.card_eq_multiplicity, hfac]

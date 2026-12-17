@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalResU3EightDescent
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalResU3Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem conj_scalar_mul_U3Eight (U X : GL (Fin 3) F) (c : Fˣ) :
   calc U * (Matrix.GeneralLinearGroup.scalar (Fin 3) c * X) * U⁻¹
       = (U * Matrix.GeneralLinearGroup.scalar (Fin 3) c * U⁻¹) * (U * X * U⁻¹) := by group
     _ = Matrix.GeneralLinearGroup.scalar (Fin 3) c * (U * X * U⁻¹) := by
-      rw [← scalar_mul_comm_U3Three c U, mul_inv_cancel_right]
+      rw [← km4_scalar_comm c U, mul_inv_cancel_right]
 
 theorem regU3Three_conj_U3Eight {M : Matrix (Fin 3) (Fin 3) F} (hM : RegU3Three M)
     (U : GL (Fin 3) F) :
@@ -171,7 +172,7 @@ theorem reg_or_frame_proj_U3Eight (hK : Nat.card K = (2 ^ 3) ^ 2) {σ : K ≃+* 
     · rw [TableB.projConj_of_scalar _ hz]
       exact Ab.one_mem
     · change Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.map ι.toMonoidHom c) = _
-      rw [map_scalar_U3Eight, mul_assoc, scalar_mul_comm_U3Three, ← mul_assoc, mul_inv_cancel,
+      rw [map_scalar_U3Eight, mul_assoc, km4_scalar_comm, ← mul_assoc, mul_inv_cancel,
         one_mul]
   have hSc : ∀ x ∈ S, ∀ y ∈ S, ∃ c : (fixF σ)ˣ,
       x * y = Matrix.GeneralLinearGroup.scalar (Fin 3) c * (y * x) := by
@@ -348,10 +349,10 @@ theorem reg_or_frame_proj_U3Eight (hK : Nat.card K = (2 ^ 3) ^ 2) {σ : K ≃+* 
           group
       _ = Matrix.GeneralLinearGroup.scalar (Fin 3) μ⁻¹ *
             Matrix.GeneralLinearGroup.map ι (P⁻¹ * B' * P) := by
-          rw [conj_scalar_U3Three, hPιdef, map_mul, map_mul,
+          rw [RankThree.PartTwo.Sec15.Proof1513Res2.inv_mul_scalar_mul, hPιdef, map_mul, map_mul,
             map_inv (Matrix.GeneralLinearGroup.map ι) P]
       _ = _ := by
-          rw [hD', map_diagHom, scalar_eq_diagHom_U3Three, ← map_mul]
+          rw [hD', map_diagHom, SectionRank.OddCover.scalar_eq_diagHom, ← map_mul]
           rfl
   ·
     have hUBU : (U : GL (Fin 3) K)⁻¹ * B₀K * U =
@@ -367,10 +368,10 @@ theorem reg_or_frame_proj_U3Eight (hK : Nat.card K = (2 ^ 3) ^ 2) {σ : K ≃+* 
           group
       _ = Matrix.GeneralLinearGroup.scalar (Fin 3) μ₀⁻¹ *
             Matrix.GeneralLinearGroup.map ι (P⁻¹ * B₀ * P) := by
-          rw [conj_scalar_U3Three, hPιdef, map_mul, map_mul,
+          rw [RankThree.PartTwo.Sec15.Proof1513Res2.inv_mul_scalar_mul, hPιdef, map_mul, map_mul,
             map_inv (Matrix.GeneralLinearGroup.map ι) P]
       _ = _ := by
-          rw [hσ', map_diagHom, scalar_eq_diagHom_U3Three, ← map_mul]
+          rw [hσ', map_diagHom, SectionRank.OddCover.scalar_eq_diagHom, ← map_mul]
           rfl
   ·
     intro hinj0

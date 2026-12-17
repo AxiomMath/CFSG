@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Steps
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedA7
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -212,7 +214,7 @@ theorem exists_isElemTwo_of_isAbelianTwoOfRank [Finite G] {A : Subgroup G}
   have hne : s.Nonempty := by
     by_contra h
     rw [Set.not_nonempty_iff_eq_empty] at h
-    rw [h, csSup_empty] at h3
+    rw [h, sSup_empty] at h3
     exact absurd h3 (by decide)
   have hbdd : BddAbove s := by
     refine ⟨Nat.card A, ?_⟩
@@ -244,24 +246,12 @@ theorem commute_iff_le_centralizer {B K : Subgroup G} :
   · intro h x hx y hy
     exact ((mem_centralizer_iff.mp (h hx)) y hy).symm
 
-theorem commute_sup_left {H H' K : Subgroup G} (h : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x)
-    (h' : ∀ x ∈ H', ∀ y ∈ K, x * y = y * x) : ∀ x ∈ H ⊔ H', ∀ y ∈ K, x * y = y * x :=
-  commute_iff_le_centralizer.mpr (sup_le (commute_iff_le_centralizer.mp h)
-    (commute_iff_le_centralizer.mp h'))
-
 theorem commute_symm {H K : Subgroup G} (h : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
     ∀ x ∈ K, ∀ y ∈ H, x * y = y * x := fun x hx y hy => (h y hy x hx).symm
 
-theorem commute_zpowers_left {a : G} {K : Subgroup G} (h : ∀ y ∈ K, a * y = y * a) :
-    ∀ x ∈ zpowers a, ∀ y ∈ K, x * y = y * x := by
-  apply commute_iff_le_centralizer.mpr
-  rw [zpowers_le, mem_centralizer_iff]
-  intro y hy
-  exact (h y hy).symm
-
 theorem commute_sup_right {H K K' : Subgroup G} (h : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x)
     (h' : ∀ x ∈ H, ∀ y ∈ K', x * y = y * x) : ∀ x ∈ H, ∀ y ∈ K ⊔ K', x * y = y * x :=
-  commute_symm (commute_sup_left (commute_symm h) (commute_symm h'))
+  commute_symm (sup_mul_comm (commute_symm h) (commute_symm h'))
 
 theorem commute_of_elemTwo {F H K : Subgroup G} (hF : IsElemTwo F) (hH : H ≤ F) (hK : K ≤ F) :
     ∀ x ∈ H, ∀ y ∈ K, x * y = y * x := fun x hx y hy => hF.1 x (hH hx) y (hK hy)
@@ -350,18 +340,18 @@ theorem abelianConnectedIn_of_normal_elementary [Finite G] {S E A : Subgroup G}
       IsAbelianTwoOfRank 3 B' ∧ ∀ x ∈ A', ∀ y ∈ B', x * y = y * x) E₀ E :=
     Relation.ReflTransGen.single (step hES hE hE8 hE₀E)
   have hD : 2 * Nat.card C ≤ Nat.card ↥(zpowers a₀ ⊔ C) :=
-    two_mul_card_le_of_not_mem le_sup_right (mem_sup_left (mem_zpowers a₀)) ha₀notC
+    two_mul_card_le_of_not_mem le_sup_right (Subgroup.mem_sup_left (mem_zpowers a₀)) ha₀notC
   have hDe : IsElemTwo (zpowers a₀ ⊔ C) :=
     (isElemTwo_zpowers ha₀2).sup hCe (commute_zpowers_left ha₀C)
   have hDS : zpowers a₀ ⊔ C ≤ S := sup_le (zpowers_le.mpr (hFS ha₀F)) hCS
   have hFD : ∀ x ∈ F, ∀ y ∈ zpowers a₀ ⊔ C, x * y = y * x := by
     apply commute_symm
-    apply commute_sup_left (commute_zpowers_left fun y hy => hFe.1 a₀ ha₀F y hy)
+    apply sup_mul_comm (commute_zpowers_left fun y hy => hFe.1 a₀ ha₀F y hy)
     exact commute_symm hCF
   have hCE₀ : ∀ x ∈ C, ∀ y ∈ E₀, x * y = y * x := fun x hx y hy =>
     hE.1 x (mem_inf.mp hx).1 y (mem_inf.mp hy).1
   have hDE₀ : ∀ x ∈ zpowers a₀ ⊔ C, ∀ y ∈ E₀, x * y = y * x :=
-    commute_sup_left (commute_zpowers_left ha₀E₀) hCE₀
+    sup_mul_comm (commute_zpowers_left ha₀E₀) hCE₀
   by_cases hC4 : 4 ≤ Nat.card C
   ·
     have hD8 : 8 ≤ Nat.card ↥(zpowers a₀ ⊔ C) := by omega
@@ -414,12 +404,12 @@ theorem abelianConnectedIn_of_normal_elementary [Finite G] {S E A : Subgroup G}
       (hFD a₁ ha₁F y hy)))
   have hB₁8 : 8 ≤ Nat.card ↥(zpowers a₀ ⊔ C ⊔ zpowers a₁) := by
     have := two_mul_card_le_of_not_mem (le_sup_left : zpowers a₀ ⊔ C ≤ _)
-      (mem_sup_right (mem_zpowers a₁)) ha₁D
+      (Subgroup.mem_sup_right (mem_zpowers a₁)) ha₁D
     omega
   have hB₁S : zpowers a₀ ⊔ C ⊔ zpowers a₁ ≤ S := sup_le hDS (zpowers_le.mpr (hFS ha₁F))
   have hFB₁ : ∀ x ∈ F, ∀ y ∈ zpowers a₀ ⊔ C ⊔ zpowers a₁, x * y = y * x := by
     apply commute_symm
-    apply commute_sup_left (commute_symm hFD)
+    apply sup_mul_comm (commute_symm hFD)
     exact commute_zpowers_left fun y hy => hFe.1 a₁ ha₁F y hy
   set E₁ : Subgroup G := E₀ ⊓ centralizer ({a₁} : Set G) with hE₁def
   have hE₁e : IsElemTwo E₁ := hE₀e.mono inf_le_left
@@ -458,7 +448,7 @@ theorem abelianConnectedIn_of_normal_elementary [Finite G] {S E A : Subgroup G}
     (isElemTwo_zpowers ha₀2).sup hE₁e (commute_zpowers_left ha₀E₁)
   have ha₀E₁' : a₀ ∉ E₁ := fun h => ha₀E (mem_inf.mp (mem_inf.mp h).1).1
   have hB₂8 : 8 ≤ Nat.card ↥(zpowers a₀ ⊔ E₁) := by
-    have := two_mul_card_le_of_not_mem le_sup_right (mem_sup_left (mem_zpowers a₀)) ha₀E₁'
+    have := two_mul_card_le_of_not_mem le_sup_right (Subgroup.mem_sup_left (mem_zpowers a₀)) ha₀E₁'
     omega
   have hB₂S : zpowers a₀ ⊔ E₁ ≤ S :=
     sup_le (zpowers_le.mpr (hFS ha₀F)) ((inf_le_left : E₁ ≤ E₀).trans hE₀S)
@@ -466,7 +456,7 @@ theorem abelianConnectedIn_of_normal_elementary [Finite G] {S E A : Subgroup G}
   have hzF₁ : zpowers a₁ ≤ F := zpowers_le.mpr ha₁F
   have hE₁E : E₁ ≤ E := (inf_le_left : E₁ ≤ E₀).trans inf_le_left
   have hB₁B₂ : ∀ x ∈ zpowers a₀ ⊔ C ⊔ zpowers a₁, ∀ y ∈ zpowers a₀ ⊔ E₁, x * y = y * x := by
-    refine commute_sup_left (commute_sup_left (commute_sup_right ?_ ?_)
+    refine sup_mul_comm (sup_mul_comm (commute_sup_right ?_ ?_)
       (commute_sup_right ?_ ?_)) (commute_sup_right ?_ ?_)
     · exact commute_of_elemTwo hFe hzF₀ hzF₀
     · exact commute_zpowers_left ha₀E₁
@@ -476,7 +466,7 @@ theorem abelianConnectedIn_of_normal_elementary [Finite G] {S E A : Subgroup G}
     · exact commute_zpowers_left fun y hy =>
         (mem_centralizer_singleton_iff.mp (mem_inf.mp hy).2).symm
   have hB₂E₀ : ∀ x ∈ zpowers a₀ ⊔ E₁, ∀ y ∈ E₀, x * y = y * x :=
-    commute_sup_left (commute_zpowers_left ha₀E₀) (commute_of_elemTwo hE₀e inf_le_left le_rfl)
+    sup_mul_comm (commute_zpowers_left ha₀E₀) (commute_of_elemTwo hE₀e inf_le_left le_rfl)
   exact Relation.ReflTransGen.head (step hB₁S hB₁e hB₁8 hFB₁)
     (Relation.ReflTransGen.head (step hB₂S hB₂e hB₂8 hB₁B₂)
       (Relation.ReflTransGen.head (step hE₀S hE₀e hE₀8 hB₂E₀) htail))
@@ -510,3 +500,32 @@ theorem isThreeConnected_of_normal [Finite G] {S E : Subgroup G} (hS : IsPGroup 
     (abelianConnectedIn_of_normal_elementary hS hES hEn hE hE32 hB hBr).symm
 
 end CFSG.ComponentClassification.GrSLit
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.L34Facts
+open CFSG
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem card_zpowers_sup_eq [Finite G] {x : G} (hx : x * x = 1) {H : Subgroup G}
+    (hxH : x ∈ normalizer (H : Set G)) (hxn : x ∉ H) :
+    Nat.card ↥(zpowers x ⊔ H) = 2 * Nat.card H := by
+  refine le_antisymm (card_zpowers_sup_le hx hxH) ?_
+  obtain ⟨m, hm⟩ := card_dvd_of_le (le_sup_right : H ≤ zpowers x ⊔ H)
+  have hpos : 0 < Nat.card H := Nat.card_pos
+  have hm2 : 2 ≤ m := by
+    by_contra hlt
+    push Not at hlt
+    interval_cases m
+    · rw [mul_zero] at hm
+      exact absurd hm (Nat.card_pos).ne'
+    · rw [mul_one] at hm
+      have heq : H = zpowers x ⊔ H :=
+        eq_of_le_of_card_ge le_sup_right (by rw [hm])
+      exact hxn (heq ▸ Subgroup.mem_sup_left (mem_zpowers x))
+  rw [hm]
+  calc 2 * Nat.card H ≤ m * Nat.card H := Nat.mul_le_mul_right _ hm2
+    _ = Nat.card H * m := mul_comm _ _
+
+end CFSG.ComponentClassification.GrSLit.L34Facts

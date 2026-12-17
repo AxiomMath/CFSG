@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OrthDfourProp
 public import CFSG.LieType.SeitzGeneration.OrthHyperRoot
 public import CFSG.LieType.SeitzGeneration.OrthNonsplitTools
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -221,7 +222,7 @@ theorem mem_of_invariant_of_singular_three (h2 : (2 : K) ≠ 0) {A : Submodule K
   intro a haA
   have hwf : polar Q w f = 0 := by rw [polar_comm, hfw]
   have hwe : polar Q w e = 0 := by rw [polar_comm, hew]
-  have hww : polar Q w w = 2 * Q w := polar_self_eq_two_mul Q w
+  have hww : polar Q w w = 2 * Q w := HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q w
   have hli : LinearIndependent K ![e, f, w] := by
     refine Fintype.linearIndependent_iff.mpr fun g hg => ?_
     simp [Fin.sum_univ_three] at hg

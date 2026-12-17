@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec715TriNF
 public import CFSG.LieType.D4Small.WeightClass
+import CFSG.Mathlib.Data.Fin.Parity
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -16,11 +19,6 @@ theorem bil_nontrivial (h3 : 3 ≤ N) : Nontrivial (ZMod N) := by
   have : Fact (1 < N) := ⟨by omega⟩
   infer_instance
 
-theorem bil_isUnit_two (hN : Odd N) : IsUnit (2 : ZMod N) := by
-  have h2 : ((2 : ℕ) : ZMod N) = 2 := by norm_num
-  rw [← h2, ZMod.isUnit_iff_coprime]
-  exact Nat.coprime_two_left.mpr hN
-
 theorem bil_two_mul_ne_zero (h3 : 3 ≤ N) {b₀ : ZMod N} (hb : IsUnit (2 * b₀)) :
     2 * b₀ ≠ 0 := by
   have := bil_nontrivial h3
@@ -31,7 +29,7 @@ theorem bil_four_mul_ne_zero (hN : Odd N) (h3 : 3 ≤ N) {b₀ : ZMod N} (hb : I
   have := bil_nontrivial h3
   have h4 : 4 * b₀ = 2 * (2 * b₀) := by ring
   rw [h4]
-  exact ((bil_isUnit_two hN).mul hb).ne_zero
+  exact ((two_isUnit hN).mul hb).ne_zero
 
 theorem bil_ne_neg (h3 : 3 ≤ N) {b₀ : ZMod N} (hb : IsUnit (2 * b₀)) : b₀ ≠ -b₀ := by
   intro h
@@ -95,14 +93,6 @@ private theorem bil_card_symmDiff_pair_all :
 theorem bil_card_symmDiff_pair (s : Finset (Fin 4)) {p k : Fin 4} (h : p ≠ k) :
     (s ∆ {p, k}).card % 2 = s.card % 2 :=
   bil_card_symmDiff_pair_all s p k h
-
-private theorem bil_card_compl_symmDiff_single_all :
-    ∀ (s : Finset (Fin 4)) (p : Fin 4), ((s ∆ {p})ᶜ).card % 2 = (s.card + 1) % 2 := by
-  decide
-
-theorem bil_card_compl_symmDiff_single (s : Finset (Fin 4)) (p : Fin 4) :
-    ((s ∆ {p})ᶜ).card % 2 = (s.card + 1) % 2 :=
-  bil_card_compl_symmDiff_single_all s p
 
 theorem bil_compl_symmDiff_compl_symmDiff (s : Finset (Fin 4)) (p : Fin 4) :
     ((s ∆ {p})ᶜ ∆ {p})ᶜ = s := by
@@ -208,8 +198,6 @@ theorem bil_spin_add_spin {b₀ c : ZMod N} (hb : 2 * b₀ ≠ 0) (hc : c ≠ 0)
     simp only [Finset.mem_singleton, hji, false_and, and_true, not_false_eq_true, or_false]
     tauto
 
-private theorem bil_exists_ne_ne : ∀ i k : Fin 4, ∃ j : Fin 4, j ≠ i ∧ j ≠ k := by decide
-
 theorem bil_natWt_eq {σ : ZMod N} {a : Fin 4 → ZMod N} (h : IsNatWt σ a) :
     ∃ k u, (u = σ ∨ u = -σ) ∧ a = Pi.single k u := by
   obtain ⟨k, hk | hk⟩ := h
@@ -271,7 +259,7 @@ theorem bil_not_natWt_add_spin {σ c b₀ : ZMod N} {e : ℕ} (hb₀ : b₀ ≠ 
   intro h
   obtain ⟨k, u, hu, rfl⟩ := bil_natWt_eq ha
   obtain ⟨i, v, hv, hsum⟩ := bil_natWt_eq h
-  obtain ⟨j, hji, hjk⟩ := bil_exists_ne_ne i k
+  obtain ⟨j, hji, hjk⟩ := uniFour_exists_ne_ne i k
   have h1 := congrFun hsum j
   simp only [Pi.add_apply, Pi.single_apply, ite_eq_right hji, ite_eq_right hjk, zero_add] at h1
   rcases hb.1 j with h2 | h2
@@ -388,7 +376,7 @@ theorem bil_spinW_compl_add_spinRoot_apply (b₀ : ZMod N) (s : Finset (Fin 4)) 
   ring
 
 theorem bil_isUnit_two_pow (hN : Odd N) (j : ℕ) : IsUnit ((2 : ZMod N) ^ j) :=
-  (bil_isUnit_two hN).pow j
+  (two_isUnit hN).pow j
 
 theorem bil_castW_single_add_single (N : ℕ) (i k : Fin 4) (a b : ℤ) (m : Fin 4) :
     castW N (Pi.single i a + Pi.single k b) m =
@@ -469,7 +457,7 @@ theorem bil_nat_step_out (hN : Odd N) (_h3 : 3 ≤ N) {σ : ZMod N} (hσ : σ �
       ¬ IsNatWt σ (Pi.single k u + σ • castW N γ) := by
   have := bil_nontrivial _h3
   obtain ⟨m, hmk⟩ := exists_ne k
-  have h2σ : 2 * σ ≠ 0 := ((bil_isUnit_two hN).mul_right_eq_zero).not.mpr hσ
+  have h2σ : 2 * σ ≠ 0 := ((two_isUnit hN).mul_right_eq_zero).not.mpr hσ
   rcases hu with rfl | rfl
   · refine ⟨Pi.single k 1 + Pi.single m (-1),
       isD4Root_single_add_single hmk.symm (Or.inl rfl) (Or.inr rfl), ?_, ?_⟩
@@ -574,7 +562,7 @@ theorem bil_pair_step_out {j : ℕ} (hN : Odd N) (h3 : 3 ≤ N) {CX CY : Finset 
   · exact absurd hab (bil_not_natWt_spin_add
       (bil_ne_zero_of_isUnit_two_mul h3 (by rw [hb₀]; exact hσu)) ((hX a).mp ha) ((hY b).mp hb))
   · have hu : IsUnit (2 * b₀) := by rw [hb₀]; exact hσu
-    have hbb : b₀ = b₀' := (bil_isUnit_two hN).mul_left_cancel (hb₀.trans hb₀'.symm)
+    have hbb : b₀ = b₀' := (two_isUnit hN).mul_left_cancel (hb₀.trans hb₀'.symm)
     subst hbb
     obtain ⟨s, hs, rfl⟩ := bil_exists_spinW_of_isSpinWt (bil_ne_neg h3 hu) ((hX a).mp ha)
     obtain ⟨s', hs', rfl⟩ := bil_exists_spinW_of_isSpinWt (bil_ne_neg h3 hu) ((hY b).mp hb)
@@ -595,7 +583,7 @@ theorem bil_spin_spin_parity (hN : Odd N) (h3 : 3 ≤ N) {b₀ b₀' : ZMod N} {
     (hab : IsNatWt 1 (a + b)) : b₀' = b₀ ∧ e' = 1 - e := by
   have := bil_nontrivial h3
   have hu : IsUnit (2 * b₀) := by rw [hb₀]; exact isUnit_one
-  have hbb : b₀' = b₀ := (bil_isUnit_two hN).mul_left_cancel (hb₀'.trans hb₀.symm)
+  have hbb : b₀' = b₀ := (two_isUnit hN).mul_left_cancel (hb₀'.trans hb₀.symm)
   subst hbb
   obtain ⟨s, hs, rfl⟩ := bil_exists_spinW_of_isSpinWt (bil_ne_neg h3 hu) ha
   obtain ⟨s', hs', rfl⟩ := bil_exists_spinW_of_isSpinWt (bil_ne_neg h3 hu) hb

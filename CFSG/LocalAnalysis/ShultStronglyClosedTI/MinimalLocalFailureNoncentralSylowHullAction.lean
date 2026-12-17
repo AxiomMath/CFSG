@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTripleSylowMaximalityNormalizer
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

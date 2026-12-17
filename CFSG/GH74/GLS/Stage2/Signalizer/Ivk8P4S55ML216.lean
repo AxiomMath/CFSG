@@ -11,7 +11,7 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 
 open Subgroup CFSG CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Native CFSG.GH74.Uniqueness.Bender CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-open CFSG.GH74.Uniqueness.SU.K.R4.L216M (pa pb sg QA QP QP_closure QP_ok QP_valid)
+open CFSG.GH74.Uniqueness.SU.K.R4.L216M (pa pb sg QA QP QP_closure QP_valid)
 
 theorem noN1_L216
     {Y : Type} [Group Y] (hY : LieModel Y .PSL 2 2 4) {p : ℕ} {b : MulAut Y}
@@ -34,7 +34,7 @@ theorem noN1_L216
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
   have hcP : Nat.card M.P = 4080 := by
-    rw [hP, ← QP.orderCertificate_eq_card QP_ok, QP_valid.2]
+    rw [hP, ← QP.orderCertificate_eq_card KC.L216Syl.QP_ok', QP_valid.2]
   refine noN1_of_noP_autModel M hPA hZ (k := 4) (by rw [hcP]; norm_num) (by rw [hcP]; norm_num) ?_
   intro p hp hp2
   rw [hP, hA]

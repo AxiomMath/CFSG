@@ -53,17 +53,12 @@ theorem rowPlane_imageKey {R : Array V4} {g : J} (hR : IsRows R g⁻¹) (k : Key
   rw [rowSmul_zero, rowSmul_add]
   rfl
 
-private theorem native_formInv :
-    eqRows (mulRows fcRows formInvRows) idRows = true ∧
-      eqRows (mulRows formInvRows fcRows) idRows = true :=
-  Certificates.certificate2322
-
 theorem formF_mul_inv : formF * formFInv = 1 := by
-  have h := rowsMatrix_eq_of_eqRows native_formInv.1
+  have h := rowsMatrix_eq_of_eqRows Certificates.certificate2322.1
   rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at h
 
 theorem formFInv_mul : formFInv * formF = 1 := by
-  have h := rowsMatrix_eq_of_eqRows native_formInv.2
+  have h := rowsMatrix_eq_of_eqRows Certificates.certificate2322.2
   rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at h
 
 theorem psi_injective : Function.Injective psi := by

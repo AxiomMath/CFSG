@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering88Cases
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofOuter
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -19,21 +20,6 @@ variable {G : Type} [Group G] [Finite G]
   (IsoTrialityD4 Q m ∨ IsoGTwoEven Q (3 * m)) ∨ IsoSUThree Q (2 ^ (3 * m)) ∨
     Nonempty (Q ≃* projSU 3 2 (3 * m)) ∨ Nonempty (Q ≃* projSp 2 (GaloisField 2 (3 * m)))
 
-theorem mem_normalizer_residual_centralizer {Y : Subgroup G} {x d : G}
-    (hxN : x ∈ Subgroup.normalizer (Y : Set G)) (hdx : d * x = x * d) :
-    x ∈ Subgroup.normalizer
-      (inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G)) : Set G) := by
-  have hxC : x ∈ Subgroup.normalizer (Subgroup.centralizer ({d} : Set G) : Set G) :=
-    Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hdx.symm)
-  have hxYd : x ∈ Subgroup.normalizer ((Y ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) :
-      Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.mp hxN y),
-      (Subgroup.mem_normalizer_iff.mp hxC y)]
-  exact CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
-    _ hxYd
-
 theorem good88_of_outer {Y : Subgroup G} {x d : G} {m : ℕ} (hm1 : 1 ≤ m) (hx3 : x ^ 3 = 1)
     (hout : Sec4.InducesOuterTheta x
       (inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G))))
@@ -41,7 +27,7 @@ theorem good88_of_outer {Y : Subgroup G} {x d : G} {m : ℕ} (hm1 : 1 ≤ m) (hx
       projSL 2 (GaloisField 2 (3 * m))) :
     Good88 Y x d := by
   have hKY : inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G)) ≤ Y :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hθ : NoThetaNormal (imageModTheta Y
       (inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G)))) :=
     Item87Proof.NoThetaNormal.of_mulEquiv eK (Item87Proof.noThetaNormal_projSL_two (by omega))
@@ -68,7 +54,7 @@ theorem inducesOuterTheta_of_l2
   by_contra hnot
   obtain ⟨k', hk'L, hk'a, hk'3, hle⟩ :=
     Item86ResProof.Item8KFactsOuter.exists_twist_of_not_outer hm.pos hxN
-      (mem_normalizer_residual_centralizer hxN hdx) hx3 eK hnot
+      (Item8KFactsProof.mem_normalizer_residual_of_commute hxN hdx) hx3 eK hnot
   exact Item86ResProof.Item8KFactsOuter.false_of_twist h47 hm hkind hx3 hk'L hk'a hk'3 eK hle hL
 
 theorem good88_of_l2

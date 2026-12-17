@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSLRoot
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -20,10 +22,6 @@ variable {n : ℕ} {K : Type} [Field K]
 theorem tv_coe (v φ : Fin n → K) (h : φ ⬝ᵥ v = 0) :
     (tv v φ h : Matrix (Fin n) (Fin n) K) = 1 + vecMulVec v φ := rfl
 
-theorem matrix_add_self [CharP K 2] (M : Matrix (Fin n) (Fin n) K) : M + M = 0 := by
-  ext i j
-  simp [CharTwo.add_self_eq_zero]
-
 theorem tv_mul_self [CharP K 2] (v φ : Fin n → K) (h : φ ⬝ᵥ v = 0) :
     tv v φ h * tv v φ h = 1 := by
   apply Subtype.ext
@@ -32,7 +30,7 @@ theorem tv_mul_self [CharP K 2] (v φ : Fin n → K) (h : φ ⬝ᵥ v = 0) :
     rw [vecMulVec_mul_vecMulVec, h, zero_smul, vecMulVec_zero]
   have e2 : (1 + vecMulVec v φ) * (1 + vecMulVec v φ) = 1 + (vecMulVec v φ + vecMulVec v φ) +
       vecMulVec v φ * vecMulVec v φ := by noncomm_ring
-  rw [e2, matrix_add_self, hVV]
+  rw [e2, sl_add_self, hVV]
   simp
 
 theorem tv_sq [CharP K 2] {v φ e ψ : Fin n → K} (hφ : φ ⬝ᵥ v = 0) (hψ : ψ ⬝ᵥ e = 0)
@@ -57,7 +55,7 @@ theorem tv_sq [CharP K 2] {v φ e ψ : Fin n → K} (hφ : φ ⬝ᵥ v = 0) (hψ
         (vecMulVec e ψ * vecMulVec e ψ + vecMulVec e ψ * vecMulVec v φ +
           vecMulVec v φ * vecMulVec e ψ + vecMulVec v φ * vecMulVec v φ) := by
     noncomm_ring
-  rw [e1, e2, matrix_add_self (vecMulVec e ψ), matrix_add_self (vecMulVec v φ), hEE, hEV, hVE,
+  rw [e1, e2, sl_add_self (vecMulVec e ψ), sl_add_self (vecMulVec v φ), hEE, hEV, hVE,
     hVV]
   simp
 
@@ -214,7 +212,7 @@ theorem root_mem_of_tv_single [CharP K 2] (hk : slSub n k ≤ H) (hn : 3 ≤ n) 
     {γ : Fin n → K} (hγ : γ ⬝ᵥ Pi.single i₀ 1 = 0) (hmem : tv (Pi.single i₀ 1) γ hγ ∈ H)
     (j : Fin n) :
     ∃ l, ∃ hl : i₀ ≠ l, SpecialLinearGroup.transvection hl (γ j) ∈ H := by
-  obtain ⟨l, hl1, hl2⟩ := exists_fin_ne_ne' hn i₀ j
+  obtain ⟨l, hl1, hl2⟩ := exists_ne_ne hn i₀ j
   refine ⟨l, hl1.symm, ?_⟩
   have hjl : j ≠ l := hl2.symm
   have hψ : (Pi.single l 1 : Fin n → K) ⬝ᵥ Pi.single j 1 = 0 := by simp [hl2]

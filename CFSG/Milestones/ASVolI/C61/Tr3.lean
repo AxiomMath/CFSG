@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C61.Tr2
 public import CFSG.Milestones.ASVolI.C6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -125,7 +126,7 @@ theorem burnsideC56_tr_isAltType (L : Subgroup A) (m : ℕ) :
 theorem burnsideC56_tr_le_centralizer (K₁ K₂ : Subgroup A) :
     K₁.map f ≤ Subgroup.centralizer ((K₂.map f : Subgroup B) : Set B) ↔
       K₁ ≤ Subgroup.centralizer (K₂ : Set A) := by
-  have h := burnsideC56_tr_centralizer hf K₁ K₂
+  have h := map_inf_centralizer_subgroup hf K₁ K₂
   constructor
   · intro h1
     have h2 : (K₁ ⊓ Subgroup.centralizer (K₂ : Set A)).map f = K₁.map f := by

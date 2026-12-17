@@ -12,6 +12,9 @@ import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.Sec4.Item47Diag
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec21.Implications
 
 public section
 
@@ -29,45 +32,6 @@ namespace Item211Res2Proof
 section Basic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz x]
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  exact e.injective (by rw [hz', map_one])
-
-theorem not_mem_of_center_eq_bot {L : Subgroup G} {c : G}
-    (hLc : L ≤ Subgroup.centralizer ({c} : Set G)) (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1)
-    (hZ : Subgroup.center (lBar L) = ⊥) : c ∉ L := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  intro hcL
-  set c' : L := ⟨c, hcL⟩ with hc'
-  have hcZ : (c' : lBar L) ∈ Subgroup.center (lBar L) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    induction y using QuotientGroup.induction_on with
-    | H l =>
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-      congr 1
-      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hLc l.2))
-  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcZ
-  have hord : orderOf (⟨c', hcZ⟩ : aschbacherSolvableCore 3 L) = 3 := by
-    rw [Subgroup.orderOf_mk, hc', Subgroup.orderOf_mk]
-    exact orderOf_eq_prime hc3 hc1
-  exact three_not_dvd_card_aschbacherSolvableCore (hord ▸ orderOf_dvd_natCard _)
-
-omit [Finite G] in
-theorem le_centralizer_of_mem {A : Subgroup G} {c : G} (hA : IsElemAbelian 3 A) (hcA : c ∈ A) :
-    A ≤ Subgroup.centralizer ({c} : Set G) := fun y hy =>
-  Subgroup.mem_centralizer_singleton_iff.mpr
-    (congrArg Subtype.val (hA.1.is_comm.comm ⟨y, hy⟩ ⟨c, hcA⟩))
 
 omit [Finite G] in
 theorem three_dvd_card_center_centralizer {c : G} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1) :
@@ -103,7 +67,7 @@ theorem exists_mul_eq_of_not_inducesOuterTheta {A L : Subgroup G} {c : G}
   obtain ⟨L', hL', rfl⟩ := hLc
   set A' := A.subgroupOf C with hA'def
   have hmax : Maximal (fun B : Subgroup C => IsElemAbelian 3 B) A' :=
-    Sec11.maximal_subgroupOf_of_le hAF.2.1 hAe hAC
+    Sec13.RonanStep131b.maximal_subgroupOf_of_le hAF.2.1 hAe hAC
   set c' : C := ⟨c, hAC hcA⟩ with hc'def
   have hc'Z : c' ∈ Subgroup.center C := Sec11.mk_mem_center_centralizer c
   have hAL' : A' ≤ Subgroup.normalizer (L' : Set C) := fun a ha =>
@@ -111,7 +75,7 @@ theorem exists_mul_eq_of_not_inducesOuterTheta {A L : Subgroup G} {c : G}
   have hθ : ∀ w : C, w ∈ (aschbacherSolvableCore 3 L').map L'.subtype ↔
       (w : G) ∈ (aschbacherSolvableCore 3 (L'.map C.subtype)).map (L'.map C.subtype).subtype := by
     intro w
-    have e1 := Sec11.inSubgroup_theta_map_subtype_sub L'
+    have e1 := inSubgroup_theta_map_subtype L'
     change w ∈ inSubgroup (aschbacherSolvableCore 3) L' ↔
       (w : G) ∈ inSubgroup (aschbacherSolvableCore 3) (L'.map C.subtype)
     rw [e1]
@@ -157,7 +121,7 @@ theorem exists_mul_eq_of_not_inducesOuterTheta {A L : Subgroup G} {c : G}
     rw [← hinf]
     exact ⟨fun h => ⟨hy, h⟩, fun h => h.2⟩
   have hZ' : Subgroup.center (L' ⧸ aschbacherSolvableCore 3 L') = ⊥ :=
-    center_eq_bot_of_mulEquiv (Sec13.thetaQuotEquivSub C L') hZ
+    GorensteinWalter.center_eq_bot_of_mulEquiv (Sec13.thetaQuotEquivSub C L') hZ
   set x' : C := ⟨x, hAC hxA⟩ with hx'def
   have hx' : ¬ Sec4.InducesOuterTheta x' L' := fun h =>
     hx ((Sec8.Item82OneProof.inducesOuterTheta_sub_iff C L' x').mp h)
@@ -177,7 +141,7 @@ theorem false_of_projSU_four
     (hx3 : x ^ 3 = 1) (hout : Sec4.InducesOuterTheta x L) : False := by
   set C := Subgroup.centralizer ({c} : Set G) with hC
   obtain ⟨L', hL', rfl⟩ := hLc
-  have hC4 : SectionFourHyp C := hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hc1)
+  have hC4 : SectionFourHyp C := hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG hc1)
   have h3 := three_dvd_card_center_centralizer hc3 hc1
   set x' : C := ⟨x, hxc⟩ with hx'def
   have hx3' : x' ^ 3 = 1 := Subtype.ext (by simpa [hx'def] using hx3)
@@ -203,7 +167,7 @@ theorem center_eq_bot_and_inner (hin : Sec4.Inputs47NoD4) (hG : TheoremFourHyp G
   rcases hcase with ⟨he, -⟩ | ⟨he | he, -⟩ |
       ⟨⟨n, hn0, hnev, he | he⟩ | he, -⟩ | ⟨⟨n, hn1, -, he⟩, -⟩ <;> obtain ⟨e⟩ := he
   ·
-    refine ⟨center_eq_bot_of_mulEquiv e
+    refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e
       (hin.centerSporadic .M22 (by simp [Sec4.sporadicCovers46])), fun x hx hout => ?_⟩
     exact Sec4.false_of_cubeInner e (Sec4.cubeInner_of_not_three_dvd_card_outer
       (hin.outSporadic .M22 (Or.inl (by simp [Sec4.sporadics46])))) (hAe.2 x hx) hout
@@ -216,7 +180,7 @@ theorem center_eq_bot_and_inner (hin : Sec4.Inputs47NoD4) (hG : TheoremFourHyp G
     have e' : lBar L ≃* NativeSporadic.Carrier .HS := e
     have hs : IsSimpleGroup (NativeSporadic.Carrier .HS) := CFSG.Sporadic.HS.isSimpleGroup_HS
     have hcard : Nat.card (NativeSporadic.Carrier .HS) = 44352000 := CFSG.Sporadic.HS.card_HS
-    refine ⟨center_eq_bot_of_mulEquiv e' (Sec4.center_eq_bot_of_isSimpleGroup_of_not_prime
+    refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e' (EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       (by rw [hcard]; norm_num)), fun x hx hout => ?_⟩
     exact Sec4.false_of_cubeInner e' (Sec4.cubeInner_of_not_three_dvd_card_outer
       (hin.outSporadic .HS (Or.inl (by simp [Sec4.sporadics46])))) (hAe.2 x hx) hout

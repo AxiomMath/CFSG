@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8Y3
 public import CFSG.ClassicalInvolution.Asc77.AscT8Y
 public import CFSG.ClassicalInvolution.Asc77.AscT8Y1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_conj_mul_of_aEmpty {K L : Subgroup G} (hAE : AEmpty Ω K)
   have hyKL : y ∈ K ⊔ L :=
     (sup_le_sup inf_le_left inf_le_left : pairNormalizers K L z b ≤ K ⊔ L) hy
   have hZ : ∀ w ∈ Subgroup.closure ({z, b} : Set G), w = 1 ∨ w = z ∨ w = b ∨ w = z * b :=
-    fun w hw => mem_closure_pair_involutions hz.sq hb.sq hzb hw
+    fun w hw => mem_closure_pair_of_comm hz.sq hb.sq hzb hw
   have hbZ : b ∈ Subgroup.closure ({z, b} : Set G) := Subgroup.subset_closure (by simp)
   have hzZ : z ∈ Subgroup.closure ({z, b} : Set G) := Subgroup.subset_closure (by simp)
   by_contra hcon

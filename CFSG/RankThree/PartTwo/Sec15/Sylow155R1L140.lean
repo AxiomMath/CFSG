@@ -15,36 +15,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem res1_not_mem {A : Subgroup G} {c : G} {L : Subgroup G} {Yc : Subgroup (Res1Q A L)}
-    (hS : Sec14Std G A c L) (hcomp : Res1Comp A c L Yc) : c ∉ L := by
-  intro hcL
-  obtain ⟨-, ⟨c', hc'Y, hc'⟩, hbot⟩ := hcomp
-  obtain ⟨hcA, hcard, -⟩ := zpowers_mem_omegaA_iff.mp hS.zpowers_mem_omegaA
-  have hc3 : orderOf c = 3 := by
-    rw [← Nat.card_zpowers]
-    exact hcard
-  have hmem : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' ∈
-      ((A ⊓ L).subgroupOf (Res1C A L)).map
-        (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L))) := by
-    refine ⟨c', ?_, rfl⟩
-    show c' ∈ (A ⊓ L).subgroupOf (Res1C A L)
-    rw [Subgroup.mem_subgroupOf]
-    have : (c' : G) = c := hc'
-    rw [this]
-    exact ⟨hcA, hcL⟩
-  have h1 : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' = 1 := by
-    have h := Subgroup.mem_inf.mpr ⟨hmem, hc'Y⟩
-    rw [hbot] at h
-    exact h
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  have hord : orderOf c' = 3 := by
-    rw [← hc3, ← hc']
-    exact (Subgroup.orderOf_coe c').symm
-  have hdvd : 3 ∣ Nat.card (CFSG.pPrimeCore 3 ↥(Res1C A L)) := by
-    have h := orderOf_dvd_natCard (⟨c', h1⟩ : CFSG.pPrimeCore 3 ↥(Res1C A L))
-    rwa [Subgroup.orderOf_mk, hord] at h
-  exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card) hdvd
-
 theorem res1_eq_one_of_mem_pPrimeCoreOf (h1 : Sec4.Item4_1LargePrime)
     (h2 : Sec4.Item4_1ThreeCover) (h43 : Sec4.Item4_3) (hin : Sec4.Census.CoverInputs46)
     (h143 : Y1SecondFormExcl) {A L : Subgroup G} {c : G} (hR : Sec15R G A c L)

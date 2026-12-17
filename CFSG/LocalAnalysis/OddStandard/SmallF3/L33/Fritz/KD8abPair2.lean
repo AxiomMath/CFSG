@@ -25,7 +25,7 @@ theorem uW_mem_E0V : P.W.D.u ∈ S.E0 P.V.yi P.V.ki := by
   rw [P.W.hu, P.W.hui]
   rcases P.hyy with h | h <;> rw [h]
   · rw [← mul_assoc, hx]; exact mul_mem P.V.z_mem_E0 P.V.yi_mem_E0
-  · rw [← mul_assoc, z_comm_T S (x_mem_T S), mul_assoc S.z, ← mul_assoc S.x, hx, ← mul_assoc,
+  · rw [← mul_assoc, z_comm_T S (KD46.x_mem_T S), mul_assoc S.z, ← mul_assoc S.x, hx, ← mul_assoc,
       zz S, one_mul]
     exact P.V.yi_mem_E0
 

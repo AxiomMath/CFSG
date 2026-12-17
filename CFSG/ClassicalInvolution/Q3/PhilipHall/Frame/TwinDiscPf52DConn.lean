@@ -61,7 +61,6 @@ public import CFSG.ClassicalInvolution.Asc77.AscCX9Y
 public import CFSG.ClassicalInvolution.Asc77.AscS24BHEnd
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZB3
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZC7
-public import CFSG.ClassicalInvolution.Balance.WeakFrame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf12Rep
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuPerp
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf2Conj
@@ -105,7 +104,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7W21N04
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21Res
 public import CFSG.ClassicalInvolution.Q3.Q3T8B01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26Top
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TL3T73C
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverH
@@ -128,7 +126,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
@@ -139,6 +136,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2More
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import Certificates.Certificate55111
+public import CFSG.ClassicalInvolution.Balance.WeakFrame.Exact
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -230,7 +229,7 @@ theorem exists_conj_tq_of_dConnected (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (S
         · rw [AscQuot.map_conjSub, hnn, conjSub_one]
         · exact hstepΛ (hΛ.conjInvariant _ L' hL') hgL (Or.inr hn'))
     (hconn _ (map_mem_quotFamily hMΛ))
-  obtain ⟨n, hn, hMn⟩ := Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd hM' hMΛ hMeq
+  obtain ⟨n, hn, hMn⟩ := T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd hM' hMΛ hMeq
   obtain ⟨J, hJ, rfl, hJB⟩ := hMgood
   have hnC : ((n : ↥C) : G) ∈ C := (n : ↥C).2
   refine ⟨((n : ↥C) : G), oddCore_coreHull_le hΩ hc2 hn, J, hJ, hJB, ?_⟩

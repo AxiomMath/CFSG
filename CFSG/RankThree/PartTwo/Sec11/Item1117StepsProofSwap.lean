@@ -3,6 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item1117StepsProofTools
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ProofSwap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -108,7 +115,7 @@ theorem not_commute_x_e (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s 
     rw [hA', Subgroup.closure_le]
     rintro y (rfl | rfl | rfl)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_singleton_iff.mp
-        (Item1117Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)).symm
+        (Item1119Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)).symm
     · exact Subgroup.mem_centralizer_singleton_iff.mpr hxe.symm
     · exact Subgroup.mem_centralizer_singleton_iff.mpr (Item1117Proof.commute_d_x h)
   exact Subgroup.mem_centralizer_singleton_iff.mp (hle h.a_mem)
@@ -269,7 +276,7 @@ theorem le_card_inf_centralizer (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : It
     sup_le (Subgroup.zpowers_le.mpr hgx) hAQ
   have htA : Subgroup.zpowers t ≤ Subgroup.normalizer (A : Set G) :=
     Subgroup.zpowers_le.mpr (h.sec11P_le_normalizer_A h113 (Subgroup.mem_inf.mp hgx).1)
-  have hcard := Sec6.card_sup_mul_card_inf htA
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf htA
   rw [h.card_eq] at hcard
   have hxR : x ∈ R := (Item1116Proof.mem_R h).2.1
   have htnA : t ∉ A := by
@@ -325,7 +332,7 @@ theorem sec11K_swap_le_L (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s
   have hstdE := h.toSec11Std.change_a h45 h.inf_eq h.closure_eq he hecd hYe hKYe
   have hdK : d ∈ sec11K L e := hstdE.d_mem_sec11K h.inf_eq
   have hd1 : d ≠ 1 := (h.toSec11Std.not_mem_facts h.inf_eq h.closure_eq).2.2
-  have hKp : Group.IsPerfect (sec11K L e) := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hKp : Group.IsPerfect (sec11K L e) := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hK1 : sec11K L e ≠ ⊥ := fun hb => hd1 (by rw [hb, Subgroup.mem_bot] at hdK; exact hdK)
   have hKL : sec11K L e ≤ L := sec11K_le L e
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
@@ -471,7 +478,7 @@ theorem pow_eq_one_of_mem_inf_centralizer (h45 : Sec4.Item4_5)
     rw [← orderOf_dvd_iff_pow_eq_one, hm]
     exact pow_dvd_pow 3 (by omega)
   have htL : Subgroup.zpowers t ≤ L := Subgroup.zpowers_le.mpr ht.1
-  have ht3' : IsPGroup 3 (Subgroup.zpowers t) := Item1117Proof.isPGroup_zpowers hk
+  have ht3' : IsPGroup 3 (Subgroup.zpowers t) := Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hk
   have hSyl := h.toSec11Std.isSylowOf_inf_L
   have hcard : Nat.card (R ⊓ L : Subgroup G) ≤ Nat.card (Subgroup.zpowers t) := by
     rw [h.inf_L_eq, Nat.card_zpowers, Nat.card_zpowers, hn, hm]
@@ -499,7 +506,7 @@ theorem orderOf_dvd_of_swap (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d 
   have hcR' : c ∈ R' := le_R_of_hyp91 hstd.toHyp91 h.mem_A
   obtain ⟨hcN, hc3, -, hQ⟩ := hstd.a_facts
   have hcN' : c ∈ Subgroup.normalizer ((R' ⊓ Ye : Subgroup G) : Set G) :=
-    Item1116Proof.mem_normalizer_inf (Subgroup.le_normalizer hcR') hcN
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hcR') hcN
   have hcx : c * x'' * c⁻¹ ∈ Subgroup.zpowers x'' := by
     rw [← hx'']
     exact (Subgroup.mem_normalizer_iff.mp hcN' x'').mp hx''mem
@@ -539,15 +546,15 @@ theorem card_R_le_of_orderOf_le (h1116 : Item1116) (h : Sec11Data G A c L a R Y 
   have hAx : A ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
     intro u hu
     obtain ⟨z, hz, hzu⟩ := Item1117Proof.exists_conj_x_of_mem_A h hu
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [hzu]
     exact Subgroup.mul_mem _ (Subgroup.mem_zpowers x)
-      (Subgroup.zpowers_le.mpr (Item1117Proof.d_mem_zpowers_x h) hz)
-  have hcard := Sec6.card_sup_mul_card_inf hAx
+      (Subgroup.zpowers_le.mpr (Item1115Proof.d_mem_zpowers_x h) hz)
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAx
   rw [h.card_eq, Nat.card_zpowers] at hcard
   have h3 : 3 ≤ Nat.card (A ⊓ Subgroup.zpowers x : Subgroup G) := by
     have hle : Subgroup.zpowers d ≤ A ⊓ Subgroup.zpowers x :=
-      Subgroup.zpowers_le.mpr ⟨Item1117Proof.d_mem_A h, Item1117Proof.d_mem_zpowers_x h⟩
+      Subgroup.zpowers_le.mpr ⟨Item1117Proof.d_mem_A h, Item1115Proof.d_mem_zpowers_x h⟩
     have := Subgroup.card_le_of_le hle
     rwa [Nat.card_zpowers, Item1117Proof.orderOf_d h] at this
   have hsup : Nat.card (A ⊔ Subgroup.zpowers x : Subgroup G) ≤ 81 := by
@@ -577,7 +584,7 @@ theorem isSylowOf_inf_of_card_le (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 
   have hle : sec11P R g ⊓ Subgroup.centralizer ({e} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers e : Set G) := by
     refine inf_le_right.trans ?_
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers]
     exact Subgroup.centralizer_le_normalizer _
   exact isSylowOf_of_card_le hle (h.isPGroup_sec11P.to_le inf_le_left) hstd.isSylowOf
     (hR'.trans (le_card_inf_centralizer h45 h113 h117 h hsc hrs he hecd))
@@ -625,7 +632,7 @@ theorem false_of_exchange (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : Item1
     refine false_of_commutator_le_closure_c_d h45 h113 h117 hd hrs₁ ?_ ?_
     · rw [hP', hPP]
     · rw [hP', ← hPP]
-      exact Item1117Proof.normalizer_le_normalizer_commutator _
+      exact normalizer_commutator_le_normalizer _
   by_cases hbig : 9 < orderOf x'
   · have hcard : 9 < Nat.card ((sec11P R g ⊓ Subgroup.centralizer ({g * x * g⁻¹ * x⁻¹} : Set G)) ⊓
         Ye : Subgroup G) := by

@@ -7,6 +7,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.Quasithin.Background.A3Structure36BAux
 public import CFSG.Quasithin.Background.A3Structure36BBasic
 public import CFSG.Quasithin.Background.A3Structure36BPrimeBase
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Shared.Quasithin.Background.A3StructureDefs
 
 public section
 
@@ -75,7 +78,7 @@ theorem radical_eq_comap_center (h : A36BHyp X) {r : ℕ} (hr : r.Prime) (h5 : 5
   have hfin : Finite X := h.finite
   have hQ := isQuasisimple_sl2 hr h5
   have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have hperfSL := isPerfect_sl2 hr h5
+  have hperfSL := A313.isPerfect_sl2 hr h5
   apply le_antisymm
   · intro t ht
     have hN : ((CFSG.solvableRadical X).map φ).Normal :=
@@ -140,14 +143,14 @@ theorem isKernelData_of_sl2 (h : A36BHyp X) {K : Subgroup X} [hKn : K.Normal] {r
     rw [← hker, MonoidHom.mem_ker, map_pow]
     exact sq_eq_one_of_mem_center_sl2 hr hr2 hzt
   · rw [← hker, Subgroup.relIndex_ker, hrad, Subgroup.map_comap_eq_self_of_surjective hφ]
-    exact card_center_sl2 hr hr2
+    exact A313.card_center_sl2 hr hr2
   · let f : X →* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod r) :=
       (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod r)))).comp φ
     have hfsurj : Function.Surjective f :=
       (QuotientGroup.mk'_surjective _).comp hφ
     have hfker : f.ker = CFSG.solvableRadical X := by
       rw [hrad, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    exact isPSL_two_of_mulEquiv hr h5
+    exact A313.isPSL_two_of_mulEquiv hr h5
       ((QuotientGroup.quotientMulEquivOfEq hfker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective f hfsurj))
 

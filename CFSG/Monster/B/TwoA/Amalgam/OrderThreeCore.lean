@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.B.E6.StdF4Opposite
 public import CFSG.Monster.B.TwoA.Amalgam.CosetGraphLocal
 public import CFSG.Monster.B.TwoA.Amalgam.DistTwoStd
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -44,24 +47,6 @@ theorem commute_conj_inv_iff {M : Type*} [Group M] (g p q : M) :
     calc g⁻¹ * p * g * (g⁻¹ * q * g) = g⁻¹ * (p * q) * g := by group
       _ = g⁻¹ * (q * p) * g := by rw [h.eq]
       _ = g⁻¹ * q * g * (g⁻¹ * p * g) := by group
-
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf {G : Type*} [Group G] {x y : G} (hx : orderOf x = 2)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_mod_orderOf, hx]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
-theorem conj_inv_eq_one_iff {M : Type*} [Group M] (g r : M) : g⁻¹ * r * g = 1 ↔ r = 1 := by
-  constructor
-  · intro h
-    calc r = g * (g⁻¹ * r * g) * g⁻¹ := by group
-      _ = 1 := by rw [h, mul_one, mul_inv_cancel]
-  · intro h
-    rw [h, mul_one, inv_mul_cancel]
 
 theorem conj_fix_of_commute {M : Type*} [Group M] {g r z p c : M} (hc : r * p = p * r)
     (hp : p = g * z * g⁻¹) (hcr : c = g⁻¹ * r * g) : c * z * c⁻¹ = z := by
@@ -345,9 +330,9 @@ variable {φ₀ : T →* E6.StdF4.leviStar}
 include hφ₀
 
 theorem leviHom₀_eq_one_iff (y : T) : φ₀ y = 1 ↔ L.rho ⟨y, le_stab L T hT y.2⟩ = 1 :=
-  ⟨fun h => (conj_inv_eq_one_iff _ _).1
+  ⟨fun h => (conj_eq_one_iff_gen _ _).1
       ((hφ₀ y).symm.trans (congrArg (fun z : E6.StdF4.leviStar => (z : GStar)) h)),
-    fun h => Subtype.ext ((hφ₀ y).trans ((conj_inv_eq_one_iff _ _).2 h))⟩
+    fun h => Subtype.ext ((hφ₀ y).trans ((conj_eq_one_iff_gen _ _).2 h))⟩
 
 theorem leviHom₀_eq_one_of_fix
     (hcn : commonNbrs (L.iv a) (L.iv b) = (fun x => g * x * g⁻¹) '' commonNbrs rootInv tMinus)
@@ -585,12 +570,27 @@ theorem order_three_common
     have h2 := mem_zpowers_of_fix H hvw hna h3 hu' hv hw hs
     have hvu : u ∈ cgraph.neighborSet v := ((cgraph.mem_commonNeighbors).1 hu).1
     have hvu' : u' ∈ cgraph.neighborSet v := ((cgraph.mem_commonNeighbors).1 hu').1
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf (H u).orderOf_clabel h1 with e1 | e1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (H u).orderOf_clabel h1 with e1 | e1
     · exact Subtype.ext e1
-    · rcases eq_one_or_eq_of_mem_zpowers_of_orderOf (H u').orderOf_clabel h2 with e2 | e2
+    · rcases ProperTwoGeneratedCore.involution_zpowers_elements (H u').orderOf_clabel h2 with e2 | e2
       · exact Subtype.ext e2
       · exact absurd (clabel_injOn_neighborSet v hvu' hvu (e2.symm.trans e1)) hne
 
 end Common
 
 end CFSG.Monster.B.TwoA.Amalgam
+
+end
+
+namespace CFSG.Monster.B.CTIB
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA
+open CFSG.Monster.B.TwoA.Amalgam
+
+public theorem commute_clabelS_of_adj
+    {p q : CVert} (h : cgraph.Adj p q) :
+    Commute (clabelS p) (clabelS q) :=
+  Subtype.ext (clabel_adj h).2.1
+
+end CFSG.Monster.B.CTIB

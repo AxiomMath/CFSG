@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21b
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 import CFSG.GroupTheory.LocalCores.FittingNormal
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -13,20 +18,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open scoped Pointwise commutatorElement
 
 section Abstract
-
-theorem uc22p21c_commutator_le_centralizer_of_cyclic {Q : Type*} [Group Q] (A : Subgroup Q)
-    [A.Normal] [IsCyclic A] : commutator Q ≤ Subgroup.centralizer (A : Set Q) := by
-  let φ : Q →* MulAut A := MulAut.conjNormal (H := A)
-  let ψ : Q →* (ZMod (Nat.card A))ˣ := (IsCyclic.mulAutMulEquiv A).toMonoidHom.comp φ
-  intro g hg
-  have h1 : ψ g = 1 := Group.Abelianization.commutator_le_ker ψ hg
-  have h2 : φ g = 1 := (IsCyclic.mulAutMulEquiv A).injective (by simpa [ψ] using h1)
-  rw [Subgroup.mem_centralizer_iff]
-  intro n hn
-  have h3 := congrArg (fun a : MulAut A => ((a ⟨n, hn⟩ : A) : Q)) h2
-  simp only [φ, MulAut.conjNormal_apply, MulAut.one_apply] at h3
-  calc n * g = (g * n * g⁻¹) * g := by rw [h3]
-    _ = g * n := by group
 
 theorem uc22p21c_mem_commutator_of_oResidual_eq_top {H : Type*} [Group H] {p : ℕ}
     (hgen : CFSG.GH74.GLS.oResidual p H = ⊤) {x : H} {k : ℕ} (hx : orderOf x ∣ p ^ k) :
@@ -51,22 +42,6 @@ theorem uc22p21c_mem_commutator_of_oResidual_eq_top {H : Type*} [Group H] {p : �
   rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   exact h3
 
-theorem uc22p21c_perfectResidual_le_commutator (Q : Type*) [Group Q] :
-    CFSG.perfectResidual Q ≤ commutator Q := by
-  calc CFSG.perfectResidual Q ≤ Subgroup.derivedSeries Q 1 := iInf_le (fun n : ℕ => Subgroup.derivedSeries Q n) 1
-    _ = commutator Q := Subgroup.derivedSeries_one Q
-
-theorem uc22p21c_normal_centralizer {Q : Type*} [Group Q] (S : Subgroup Q) [hS : S.Normal] :
-    (Subgroup.centralizer (S : Set Q)).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hn ⊢
-  intro h hh
-  have h1 : g⁻¹ * h * g ∈ S := by simpa using hS.conj_mem h hh g⁻¹
-  have h2 := hn _ h1
-  calc h * (g * n * g⁻¹) = g * ((g⁻¹ * h * g) * n) * g⁻¹ := by group
-    _ = g * (n * (g⁻¹ * h * g)) * g⁻¹ := by rw [h2]
-    _ = g * n * g⁻¹ * h := by group
-
 theorem uc22p21c_commutator_perfectResidual_fitting_eq_bot {Q : Type*} [Group Q] [Finite Q]
     (hcyc : IsCyclic ↥(CFSG.fittingSubgroup ↥(commutator Q))) :
     ⁅CFSG.perfectResidual Q, CFSG.fittingSubgroup Q⁆ = ⊥ := by
@@ -87,7 +62,7 @@ theorem uc22p21c_commutator_perfectResidual_fitting_eq_bot {Q : Type*} [Group Q]
       ((CFSG.fittingSubgroup ↥N).equivMapOfInjective N.subtype N.subtype_injective).toMonoidHom
       ((CFSG.fittingSubgroup ↥N).equivMapOfInjective N.subtype N.subtype_injective).surjective
   have hNC : N ≤ Subgroup.centralizer ((N ⊓ F : Subgroup Q) : Set Q) :=
-    uc22p21c_commutator_le_centralizer_of_cyclic (N ⊓ F)
+    commutator_le_centralizer_of_isCyclic (N ⊓ F)
   have hRN : R ≤ N := uc22p21c_perfectResidual_le_commutator Q
   have h1 : ⁅R, F⁆ ≤ N ⊓ F :=
     le_inf ((commutator_le_left R F).trans hRN) (commutator_le_right R F)
@@ -108,7 +83,7 @@ theorem uc22p21c_isCyclic_centralizer_layer_inf_commutator {Q : Type*} [Group Q]
     rw [CFSG.layer_eq_componentClassification]
     exact CFSG.ComponentClassification.Layer.normal Q
   have hXn : (Subgroup.centralizer (CFSG.layer Q : Set Q)).Normal :=
-    uc22p21c_normal_centralizer (CFSG.layer Q)
+    normal_centralizer_of_normal (CFSG.layer Q)
   set K := Subgroup.centralizer (CFSG.layer Q : Set Q) ⊓ N with hK
   have hKn : K.Normal := inferInstance
   have hKN : K ≤ N := inf_le_right
@@ -120,13 +95,13 @@ theorem uc22p21c_isCyclic_centralizer_layer_inf_commutator {Q : Type*} [Group Q]
       ((CFSG.fittingSubgroup ↥N).equivMapOfInjective N.subtype N.subtype_injective).toMonoidHom
       ((CFSG.fittingSubgroup ↥N).equivMapOfInjective N.subtype N.subtype_injective).surjective
   have hNC : N ≤ Subgroup.centralizer ((N ⊓ F : Subgroup Q) : Set Q) :=
-    uc22p21c_commutator_le_centralizer_of_cyclic (N ⊓ F)
+    commutator_le_centralizer_of_isCyclic (N ⊓ F)
   have hlayer : CFSG.layer ↥K = ⊥ := by
     apply CFSG.LocalCores.layer_eq_bot_of_forall
     intro B hB
     have hBo : CFSG.Open.IsComponentOf B ⊤ := (CFSG.isComponent_iff_open B).mp hB
     have hsub : CFSG.Open.IsSubnormal K ⊤ :=
-      CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+      IsSubnormal.of_mathlib
         (inferInstance : K.Normal).isSubnormal
     have hB' := CFSG.ComponentClassification.LocalComponents.of_subnormal_subgroup K hsub B hBo
     have hle : B.map K.subtype ≤ CFSG.layer Q := by
@@ -174,7 +149,7 @@ theorem uc22p21c_normal_centralizer_layer_inf_commutator (Q : Type*) [Group Q] [
     rw [CFSG.layer_eq_componentClassification]
     exact CFSG.ComponentClassification.Layer.normal Q
   have hXn : (Subgroup.centralizer (CFSG.layer Q : Set Q)).Normal :=
-    uc22p21c_normal_centralizer (CFSG.layer Q)
+    normal_centralizer_of_normal (CFSG.layer Q)
   infer_instance
 
 theorem uc22p21c_normal_of_le_cyclic_normal {Q : Type*} [Group Q] {K P : Subgroup Q} [hK : K.Normal]
@@ -206,20 +181,6 @@ theorem uc22p21c_le_perfectResidual {H : Type*} [Group H] (P : Subgroup H) (hP :
     calc P = ⁅P, P⁆ := hP.symm
       _ ≤ ⁅Subgroup.derivedSeries H n, Subgroup.derivedSeries H n⁆ := Subgroup.commutator_mono ih ih
 
-theorem uc22p21c_map_perfectResidual {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (hf : Function.Surjective f) :
-    (CFSG.perfectResidual A).map f = CFSG.perfectResidual B := by
-  apply le_antisymm
-  · apply le_iInf
-    intro n
-    exact (Subgroup.map_mono (iInf_le _ n)).trans (Subgroup.map_derivedSeries_le_derivedSeries f n)
-  · obtain ⟨n, hn⟩ := CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_eq_derivedSeries
-      (G := A)
-    have hbound := Subgroup.derivedSeries_le_map_derivedSeries hf n
-    have hn' : CFSG.perfectResidual A = Subgroup.derivedSeries A n := hn
-    rw [← hn'] at hbound
-    exact (iInf_le (fun k : ℕ => Subgroup.derivedSeries B k) n).trans hbound
-
 end Abstract
 
 section Bridge
@@ -243,11 +204,6 @@ theorem uc22p21c_mem_barPreimage {M : Subgroup G} {Y : Subgroup (Bar2 M)} {x : G
     exact ⟨⟨x, h⟩, hx, rfl⟩
 
 omit [Finite G] in
-theorem uc22p21c_barPreimage_le (M : Subgroup G) (Y : Subgroup (Bar2 M)) : barPreimage M Y ≤ M := by
-  intro x hx
-  exact ((uc22p21c_mem_barPreimage).1 hx).1
-
-omit [Finite G] in
 theorem uc22p21c_mem_barImage {M P : Subgroup G} {q : Bar2 M} :
     q ∈ barImage M P ↔ ∃ m : ↥M, (m : G) ∈ P ∧ uc22p21cPi M m = q := by
   unfold barImage
@@ -266,12 +222,6 @@ theorem uc22p21c_mem_Hinf {K : Subgroup G} {x : G} :
     exact ⟨m, hm, rfl⟩
   · rintro ⟨m, hm, rfl⟩
     exact ⟨m, hm, rfl⟩
-
-omit [Finite G] in
-theorem uc22p21c_Hinf_le (K : Subgroup G) : Hinf K ≤ K := by
-  intro x hx
-  obtain ⟨m, _, rfl⟩ := uc22p21c_mem_Hinf.1 hx
-  exact m.2
 
 theorem uc22p21c_Hinf_perfect (K : Subgroup G) : ⁅Hinf K, Hinf K⁆ = Hinf K := by
   have h : ⁅CFSG.perfectResidual ↥K, CFSG.perfectResidual ↥K⁆ = CFSG.perfectResidual ↥K :=
@@ -299,14 +249,14 @@ theorem uc22p21c_commutator_bar_eq_bot_iff (M : Subgroup G) :
     rw [eq_bot_iff, Subgroup.commutator_le]
     intro q₁ hq₁ q₂ hq₂
     have hq₁' : q₁ ∈ (CFSG.perfectResidual ↥M).map (uc22p21cPi M) := by
-      rw [uc22p21c_map_perfectResidual _ (uc22p21c_pi_surjective M)]
+      rw [GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective _ (uc22p21c_pi_surjective M)]
       exact hq₁
     obtain ⟨m₁, hm₁, rfl⟩ := hq₁'
     obtain ⟨m₂, rfl⟩ := uc22p21c_pi_surjective M q₂
     have hx : (m₁ : G) ∈ Hinf M := uc22p21c_mem_Hinf.2 ⟨m₁, hm₁, rfl⟩
     have hy : (m₂ : G) ∈ oTwoFOf M := uc22p21c_mem_barPreimage.2 ⟨m₂.2, hq₂⟩
     have hc := h (Subgroup.commutator_mem_commutator hx hy)
-    have hc' : ⁅m₁, m₂⁆ ∈ CFSG.pCore 2 ↥M := (CFSG.mem_openPCoreOf_iff ⁅m₁, m₂⁆).1 hc
+    have hc' : ⁅m₁, m₂⁆ ∈ CFSG.pCore 2 ↥M := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⁅m₁, m₂⁆).1 hc
     have h1 : uc22p21cPi M ⁅m₁, m₂⁆ = 1 := (QuotientGroup.eq_one_iff _).2 hc'
     simpa [map_commutatorElement] using h1
   · intro h
@@ -315,7 +265,7 @@ theorem uc22p21c_commutator_bar_eq_bot_iff (M : Subgroup G) :
     have hy' := (uc22p21c_mem_barPreimage.1 hy)
     obtain ⟨hyM, hyF⟩ := hy'
     have h1 : uc22p21cPi M m₁ ∈ CFSG.perfectResidual (Bar2 M) := by
-      rw [← uc22p21c_map_perfectResidual _ (uc22p21c_pi_surjective M)]
+      rw [← GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective _ (uc22p21c_pi_surjective M)]
       exact ⟨m₁, hm₁, rfl⟩
     have h2 : ⁅uc22p21cPi M m₁, uc22p21cPi M ⟨y, hyM⟩⁆ = 1 := by
       have := Subgroup.commutator_mem_commutator h1 hyF
@@ -323,14 +273,14 @@ theorem uc22p21c_commutator_bar_eq_bot_iff (M : Subgroup G) :
       simpa using this
     have h3 : uc22p21cPi M ⁅m₁, ⟨y, hyM⟩⁆ = 1 := by simpa [map_commutatorElement] using h2
     have h4 : ⁅m₁, (⟨y, hyM⟩ : ↥M)⁆ ∈ CFSG.pCore 2 ↥M := (QuotientGroup.eq_one_iff _).1 h3
-    exact (CFSG.mem_openPCoreOf_iff ⁅m₁, (⟨y, hyM⟩ : ↥M)⁆).2 h4
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⁅m₁, (⟨y, hyM⟩ : ↥M)⁆).2 h4
 
 theorem uc22p21c_Hinf_le_oTwoE_iff (M : Subgroup G) :
     Hinf M ≤ oTwoEOf M ↔ CFSG.perfectResidual (Bar2 M) ≤ CFSG.layer (Bar2 M) := by
   constructor
   · intro h q hq
     have hq' : q ∈ (CFSG.perfectResidual ↥M).map (uc22p21cPi M) := by
-      rw [uc22p21c_map_perfectResidual _ (uc22p21c_pi_surjective M)]
+      rw [GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective _ (uc22p21c_pi_surjective M)]
       exact hq
     obtain ⟨m, hm, rfl⟩ := hq'
     obtain ⟨_, h2⟩ := uc22p21c_mem_barPreimage.1 (h (uc22p21c_mem_Hinf.2 ⟨m, hm, rfl⟩))
@@ -339,7 +289,7 @@ theorem uc22p21c_Hinf_le_oTwoE_iff (M : Subgroup G) :
     obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_Hinf.1 hx
     refine uc22p21c_mem_barPreimage.2 ⟨m.2, ?_⟩
     apply h
-    rw [← uc22p21c_map_perfectResidual _ (uc22p21c_pi_surjective M)]
+    rw [← GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective _ (uc22p21c_pi_surjective M)]
     exact ⟨m, hm, rfl⟩
 
 theorem uc22p21c_Hinf_eq_iff (M : Subgroup G) :
@@ -350,82 +300,26 @@ theorem uc22p21c_Hinf_eq_iff (M : Subgroup G) :
   · intro h
     refine le_antisymm ?_ hlayer
     rw [← uc22p21c_Hinf_le_oTwoE_iff]
-    exact h.le.trans ((uc22p21c_Hinf_le _).trans le_rfl)
+    exact h.le.trans ((uc22s209_hinf_le _).trans le_rfl)
   · intro h
     have h1 : Hinf M ≤ oTwoEOf M := (uc22p21c_Hinf_le_oTwoE_iff M).2 h.le
     apply le_antisymm
     · exact uc22p21c_le_Hinf h1 (uc22p21c_Hinf_perfect M)
-    · exact uc22p21c_le_Hinf ((uc22p21c_Hinf_le _).trans (uc22p21c_barPreimage_le M _))
+    · exact uc22p21c_le_Hinf ((uc22s209_hinf_le _).trans (PartTwo.s13_barPreimage_le M _))
         (uc22p21c_Hinf_perfect _)
-
-omit [Finite G] in
-theorem uc22p21c_isPGroup_pCoreOf (K : Subgroup G) : IsPGroup 2 (pCoreOf 2 K) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).map K.subtype
-
-omit [Finite G] in
-theorem uc22p21c_pCoreOf_le (K : Subgroup G) : pCoreOf 2 K ≤ K :=
-  Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem uc22p21c_le_pCoreOf {K P : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 2 P)
-    (hn : ∀ k ∈ K, ∀ x ∈ P, k * x * k⁻¹ ∈ P) : P ≤ pCoreOf 2 K := by
-  have hN : (P.subgroupOf K).Normal := ⟨fun x hx k => hn (k : G) k.2 x hx⟩
-  have hQ : IsPGroup 2 (P.subgroupOf K) := hP.comap_subtype
-  have hle : P.subgroupOf K ≤ CFSG.pCore 2 ↥K := le_sSup ⟨hN, hQ⟩
-  intro x hx
-  exact ⟨⟨x, hPK hx⟩, hle hx, rfl⟩
-
-omit [Finite G] in
-theorem uc22p21c_conj_mem_pCoreOf_self {K : Subgroup G} {k x : G} (hk : k ∈ K)
-    (hx : x ∈ pCoreOf 2 K) : k * x * k⁻¹ ∈ pCoreOf 2 K := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨k, hk⟩ * y * ⟨k, hk⟩⁻¹,
-    (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem y hy ⟨k, hk⟩, rfl⟩
-
-omit [Finite G] in
-theorem uc22p21c_pCoreOf_le_of_subnormal {K L : Subgroup G} (h : CFSG.Open.IsSubnormal K L) :
-    pCoreOf 2 K ≤ pCoreOf 2 L := by
-  induction h with
-  | refl => exact le_rfl
-  | @step K M L hKM hN _ ih =>
-    refine le_trans ?_ ih
-    have hnorm : ∀ n ∈ M, ∀ k ∈ K, n * k * n⁻¹ ∈ K := fun n hn k hk =>
-      (Subgroup.normal_subgroupOf_iff hKM).1 hN k n hk hn
-    refine uc22p21c_le_pCoreOf ((uc22p21c_pCoreOf_le K).trans hKM) (uc22p21c_isPGroup_pCoreOf K) ?_
-    intro m hm x hx
-    have hPK : (pCoreOf 2 K).map (MulAut.conj m).toMonoidHom ≤ K := by
-      rintro _ ⟨y, hy, rfl⟩
-      exact hnorm m hm y (uc22p21c_pCoreOf_le K hy)
-    have hP2 : IsPGroup 2 ((pCoreOf 2 K).map (MulAut.conj m).toMonoidHom) :=
-      (uc22p21c_isPGroup_pCoreOf K).map _
-    have hPn : ∀ k ∈ K, ∀ y ∈ (pCoreOf 2 K).map (MulAut.conj m).toMonoidHom,
-        k * y * k⁻¹ ∈ (pCoreOf 2 K).map (MulAut.conj m).toMonoidHom := by
-      rintro k hk _ ⟨y, hy, rfl⟩
-      have hk' : m⁻¹ * k * m ∈ K := by simpa using hnorm m⁻¹ (M.inv_mem hm) k hk
-      refine ⟨(m⁻¹ * k * m) * y * (m⁻¹ * k * m)⁻¹,
-        uc22p21c_conj_mem_pCoreOf_self hk' hy, ?_⟩
-      simp only [MulAut.conj_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass]
-      group
-    exact uc22p21c_le_pCoreOf hPK hP2 hPn ⟨x, hx, rfl⟩
-
-omit [Finite G] in
-theorem uc22p21c_mem_map_conj {K : Subgroup G} {g x : G} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp
 
 @[instance_reducible] noncomputable def uc22p21cAct (M : Subgroup G) : MulAction ↥M (Subgroup G) where
   smul m K := K.map (MulAut.conj (m : G)).toMonoidHom
   one_smul K := by
     show K.map (MulAut.conj (((1 : ↥M) : G))).toMonoidHom = K
     ext x
-    rw [uc22p21c_mem_map_conj]
+    rw [mem_conj_map]
     simp
   mul_smul a b K := by
     show K.map (MulAut.conj (((a * b : ↥M) : G))).toMonoidHom =
       (K.map (MulAut.conj (b : G)).toMonoidHom).map (MulAut.conj (a : G)).toMonoidHom
     ext x
-    rw [uc22p21c_mem_map_conj, uc22p21c_mem_map_conj, uc22p21c_mem_map_conj]
+    rw [mem_conj_map, mem_conj_map, mem_conj_map]
     simp [mul_assoc]
 
 theorem uc22p21c_perfectResidual_normalizes {M L : Subgroup G}
@@ -513,13 +407,13 @@ theorem uc22p21c_exists_calC_of_component (M : Subgroup G) {C : Subgroup (Bar2 M
     rw [key2]
     constructor
     · intro h
-      refine uc22p21c_le_pCoreOf (K := L) (P := L ⊓ pCoreOf 2 M) inf_le_left
-        ((uc22p21c_isPGroup_pCoreOf M).to_inf_right) ?_ ⟨x.2, h⟩
+      refine uc22main1_le_pCoreOf (Y := L) (W := L ⊓ pCoreOf 2 M) inf_le_left
+        ((Quasithin.H13.I1277.pcore_isPGroup M).to_inf_right) ?_ ⟨x.2, h⟩
       intro k hk y hy
       exact ⟨L.mul_mem (L.mul_mem hk hy.1) (L.inv_mem hk),
-        uc22p21c_conj_mem_pCoreOf_self (hLM hk) hy.2⟩
+        Quasithin.H13.kzPCoreOfConj_kz3 (hLM hk) hy.2⟩
     · intro h
-      exact uc22p21c_pCoreOf_le_of_subnormal hsub h
+      exact PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hsub h
   let e : Bar2 L ≃* ↥C :=
     ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivRange φ)).trans (MulEquiv.subgroupCongr hrange)
@@ -558,7 +452,7 @@ theorem uc22p21c_perfectResidual_le_normalizer_component (D : Data G) (Ch : Choi
     · exact h.le
   intro q hq
   have hq' : q ∈ (CFSG.perfectResidual ↥D.M).map (uc22p21cPi D.M) := by
-    rw [uc22p21c_map_perfectResidual _ (uc22p21c_pi_surjective D.M)]
+    rw [GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective _ (uc22p21c_pi_surjective D.M)]
     exact hq
   obtain ⟨m, hm, rfl⟩ := hq'
   have hnorm := uc22p21c_perfectResidual_normalizes hS
@@ -660,7 +554,7 @@ theorem s21_23_of (D : Data G) (Ch : Choice2011 G) (h21_18 : S21_18 D Ch) (h638 
     uc22p21c_oResidual_bar_eq_top hpp (h638 p hpp hp2 (Or.inl hpσ))
   have hPX : P ≤ barPreimage M (centE M) := hP.le
   have hPp : IsPGroup p ↥P := hP.isPGroup
-  have hPM : P ≤ M := hPX.trans (uc22p21c_barPreimage_le M _)
+  have hPM : P ≤ M := hPX.trans (PartTwo.s13_barPreimage_le M _)
   have hbound : ∀ x : ↥M, (x : G) ∈ P → uc22p21cPi M x ∈ centE M ⊓ commutator (Bar2 M) := by
     intro x hx
     refine ⟨?_, ?_⟩
@@ -699,5 +593,21 @@ theorem s21_23_of (D : Data G) (Ch : Choice2011 G) (h21_18 : S21_18 D Ch) (h638 
   exact ⟨h1, h2, hPle, hnorm, isCyclic_of_injective ψ hinj⟩
 
 end TwentyThree
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem barImage_mono {M K L : Subgroup G} (h : K ≤ L) :
+    barImage M K ≤ barImage M L := by
+  intro q hq
+  obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hq
+  exact uc22p21c_mem_barImage.2 ⟨m, h hm, rfl⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

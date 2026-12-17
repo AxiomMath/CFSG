@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Bridge.J2Native
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -15,9 +17,6 @@ theorem e8_sq : ∀ a : E8, a ^ 2 = 1 := by decide
 theorem card_e8 : Nat.card E8 = 8 := by
   rw [Nat.card_eq_fintype_card]
   rfl
-
-theorem zmodTwo_cases : ∀ x : Multiplicative (ZMod 2), x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  decide
 
 theorem mem_zpowers_ofAdd_one (x : Multiplicative (ZMod 2)) :
     x ∈ Subgroup.zpowers (Multiplicative.ofAdd (1 : ZMod 2)) := by

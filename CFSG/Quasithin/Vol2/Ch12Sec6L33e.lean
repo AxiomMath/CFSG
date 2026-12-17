@@ -76,7 +76,7 @@ theorem card_fix_le_of_omega4 {X S : Subgroup (MulAut W)} (hX : Nat.card X = 360
   obtain ⟨F, _, _, hF4, π, hπs, -, -, -, -, -, -, β, hβs, hβk, hβi⟩ := hO
   have h2 : (2 : F) = 0 := by
     have : Fintype F := Fintype.ofFinite F
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [Fintype.card_eq_nat_card, hF4] at h
     have h4 : (2 : F) * 2 = 0 := by norm_num at h ⊢; exact h
     exact mul_self_eq_zero.1 h4

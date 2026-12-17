@@ -111,8 +111,8 @@ theorem permB_Zo : ∀ i < 560, permB 315 9 (ZoP.F i) = true := by
     · rw [zoP0]
       exact pZ
     · rw [treeZo hp hi he]
-      exact CFSG.KC.Misc.ArrEnum.permB_pcomp hw (zoGp _ hp.2)
-        (CFSG.KC.Misc.ArrEnum.permB_pcomp hw (ih _ hp.1 (by omega)) (zoGIp _ hp.2))
+      exact CFSG.KC.Wit3.permB_mul hw (zoGp _ hp.2)
+        (CFSG.KC.Wit3.permB_mul hw (ih _ hp.1 (by omega)) (zoGIp _ hp.2))
 
 theorem pointA_of_ptZoK (i : ℕ) (hi : i < 560) :
     pointA 315 9 2 560 (conjAct 315 9 AB) ZoP.F (EF' ZoE.F) (VF' ZoR.F) (VF' ZoL.F) i = true := by
@@ -154,8 +154,8 @@ theorem cls : chkClass = true := by
 theorem inZ_unpack {p : ℕ} (hp : permB 315 9 p = true) :
     inZ (unpack 315 9 p) = (Nat.beq p I || Nat.beq p Z || Nat.beq p (cm Z Z)) := by
   unfold inZ
-  rw [hz, ← hI, eqA_unpack hw hp pI, eqA_unpack hw hp pZ, comp_unpack hw pZ pZ,
-    eqA_unpack hw hp (by quickRfl)]
+  rw [hz, ← hI, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp pI, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp pZ, comp_unpack hw pZ pZ,
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp (by quickRfl)]
   rfl
 
 theorem kfix : CFSG.KC.LQT.P.allN 27 (fun k => (Nat.beq (P3P.F k) I || Nat.beq (P3P.F k) Z ||

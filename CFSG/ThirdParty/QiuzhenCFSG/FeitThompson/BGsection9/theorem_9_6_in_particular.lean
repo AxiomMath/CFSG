@@ -20,26 +20,12 @@ section Section9
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-private theorem CFSG.section9_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq
-    {p : ℕ} [Fact p.Prime] {A : Type*} [Group A] [Finite A]
-    [IsElementaryAbelian p A] (hA : Nat.card A = p ^ 2) :
-    2 ≤ generatorRank A := by
-  let : CommGroup A := IsMulCommutative.instCommGroup
-  have hcard_dvd : Nat.card A ∣ p ^ Group.rank A := by
-    simpa using card_dvd_exponent_pow_rank' (G := A) (n := p) (fun a =>
-      Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-        (show Monoid.exponent A ∣ p by simpa using IsElementaryAbelian.exponent_dvd_p p A) a)
-  rw [hA] at hcard_dvd
-  have hle_rank : 2 ≤ Group.rank A := by
-    exact (Nat.pow_dvd_pow_iff_le_right (Nat.Prime.one_lt (Fact.out : Nat.Prime p))).mp hcard_dvd
-  simpa [generatorRank_eq_group_rank] using hle_rank
-
 private theorem CFSG.section9_groupRank_at_least_two_of_elementaryAbelian_card_p_sq
     {p : ℕ} [Fact p.Prime] {A : Type*} [Group A] [Finite A]
     [IsElementaryAbelian p A] (hA : Nat.card A = p ^ 2) :
     2 ≤ groupRank A := by
   have hgen : 2 ≤ generatorRank A :=
-    section9_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq (p := p) hA
+    CFSG.section9_c92_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq (p := p) hA
   have htop_p : IsPGroup p (⊤ : Subgroup A) := by
     simpa using (IsElementaryAbelian.isPGroup p A).to_subgroup (⊤ : Subgroup A)
   have htop_comm : IsMulCommutative (⊤ : Subgroup A) := by
@@ -56,7 +42,7 @@ private theorem CFSG.section9_groupRank_at_least_two_of_elementaryAbelian_card_p
       intro n hn
       rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
       exact hnB.trans <|
-        (generatorRank_le_natCard B).trans (Subgroup.card_le_card_group B)
+        (CFSG.generatorRank_le_natCard_local B).trans (Subgroup.card_le_card_group B)
     · exact ⟨⊤, htop_p, htop_comm, htop_gen⟩
   rw [groupRank]
   refine le_csSup ?_ ?_
@@ -66,7 +52,7 @@ private theorem CFSG.section9_groupRank_at_least_two_of_elementaryAbelian_card_p
     exact hnq.trans (primeRank_le_natCard (p := q) A)
   · exact ⟨p, Fact.out, hp_rank⟩
 
-private theorem CFSG.section9_generatorRank_at_least_three_of_elementaryAbelian_card_gt_p_sq
+public theorem CFSG.section9_generatorRank_at_least_three_of_elementaryAbelian_card_gt_p_sq
     {p : ℕ} [Fact p.Prime] {A : Type*} [Group A] [Finite A]
     [IsElementaryAbelian p A] (hgt : p ^ 2 < Nat.card A) :
     3 ≤ generatorRank A := by

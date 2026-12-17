@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeU6SizeField
 import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5ClassPg
 import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5FieldBound
 import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeThree
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -360,7 +361,7 @@ theorem u6SizeModel_holds : U6SizeModel := by
   have hrange_card : Nat.card twist.range ≤ 3 := by
     have h1 := Subgroup.card_le_of_le hrange_le
     have h2 : Nat.card (rootsOfUnity 3 K) = (Nat.card K - 1).gcd 3 :=
-      CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd 3
+      natCard_rootsOfUnity_eq_gcd 3
     rw [h2] at h1
     exact h1.trans (Nat.gcd_le_right _ (by norm_num))
   have hcardTwist : Nat.card MB = Nat.card S * Nat.card twist.range := by

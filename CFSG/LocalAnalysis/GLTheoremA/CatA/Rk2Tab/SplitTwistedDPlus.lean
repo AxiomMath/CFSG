@@ -60,7 +60,7 @@ theorem rk2_split_low_twD_add {K : Type} [Group K] [Finite K] {lab : GLALabel}
   have hZbot : Subgroup.center K = ⊥ := Subgroup.card_eq_one.mp hZcardK
   have hz : CFSG.Open.pRank p (Subgroup.center K) = 0 := by
     rw [hZbot]
-    exact pRank_eq_zero_of_not_dvd_card hp (by
+    exact HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd hp (by
       rw [Subgroup.card_bot]
       exact fun h => hp.ne_one (Nat.dvd_one.mp h))
   have hwit := rk2SplitTwDOmegaTorus_holds (F := F) (ℓ := ℓ) (p := p) hℓ hp hp2

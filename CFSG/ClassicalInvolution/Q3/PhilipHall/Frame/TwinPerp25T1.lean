@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25T0
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -52,16 +53,6 @@ theorem exists_gen (hC : TwinSecCtx X Φ) {U : Subgroup X} (hU : U ∈ USet Φ) 
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨u, hu⟩)
     exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
   · exact Subgroup.zpowers_le.mpr g.2
-
-theorem eq_one_or_eq_of_mem_zpowers {s t : X} (hs : s * s = 1) (ht : t ∈ Subgroup.zpowers s) :
-    t = 1 ∨ t = s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  have h2 : s ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hs
-  obtain ⟨n, hn | hn⟩ := Int.even_or_odd' k
-  · left
-    rw [hn, zpow_mul, h2, one_zpow]
-  · right
-    rw [hn, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
 
 theorem sq_eq_of_commute (hC : TwinSecCtx X Φ) {J₁ J₂ : Subgroup X} (hJ₁ : J₁ ∈ Φ) (hJ₂ : J₂ ∈ Φ)
     {y₁ y₂ : X} (h₁ : y₁ ∈ J₁) (h₂ : y₂ ∈ J₂) (o₁ : orderOf y₁ = 4) (o₂ : orderOf y₂ = 4)
@@ -170,7 +161,7 @@ theorem false_of_wUnique {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
     have h2 := hB _ h1
     have h3 : (x * y₁ * x⁻¹) * (x * y₁ * x⁻¹) = x * (y₁ * y₁) * x⁻¹ := by group
     rw [h3] at h2
-    rcases WUnique.eq_one_or_eq_of_mem_zpowers hsInv.sq h2 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers hsInv.sq h2 with h | h
     · exfalso
       apply hsInv.ne_one
       calc y₁ * y₁ = x⁻¹ * (x * (y₁ * y₁) * x⁻¹) * x := by group

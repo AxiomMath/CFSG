@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -14,9 +16,6 @@ private theorem q8_exists_noncomm : ∀ k : QuaternionGroup 2, k ≠ 1 → k ≠
     ∃ m : QuaternionGroup 2, k * m ≠ m * k := by
   decide +kernel
 
-private theorem q8_comm_eq : ∀ k m : QuaternionGroup 2, k * m ≠ m * k → k * m * k⁻¹ * m⁻¹ = a 2 := by
-  decide +kernel
-
 private theorem q8_cent_cyc : ∀ k d : QuaternionGroup 2, k * k = a 2 → d * k = k * d →
     d = 1 ∨ d = k ∨ d = a 2 ∨ d = k * a 2 := by
   decide +kernel
@@ -25,20 +24,10 @@ private theorem q8_gen : ∀ k m g : QuaternionGroup 2, k * m ≠ m * k →
     ∃ i : Fin 4, ∃ j : Fin 2, g = k ^ (i : ℕ) * m ^ (j : ℕ) := by
   decide +kernel
 
-private theorem q8_sq_cases : ∀ q : QuaternionGroup 2, q * q = 1 ∨ q * q = a 2 := by decide +kernel
-
-private theorem q8_inv : ∀ q : QuaternionGroup 2, q * q = 1 → q ≠ 1 → q = a 2 := by decide +kernel
-
 private theorem q8_prod3 : ∀ k₁ k₂ k₃ : QuaternionGroup 2, k₁ * k₁ = a 2 → k₂ * k₂ = a 2 →
     k₃ * k₃ = a 2 → k₂ ≠ k₁ → k₂ ≠ k₁ * a 2 → k₃ ≠ k₁ → k₃ ≠ k₁ * a 2 → k₃ ≠ k₂ → k₃ ≠ k₂ * a 2 →
     k₁ * k₂ * k₃ = 1 ∨ k₁ * k₂ * k₃ = a 2 := by
   decide +kernel
-
-private theorem q8_central : ∀ q : QuaternionGroup 2, (∀ g : QuaternionGroup 2, q * g = g * q) →
-    q = 1 ∨ q = a 2 := by
-  decide +kernel
-
-private theorem q8_a2_central : ∀ q : QuaternionGroup 2, a 2 * q = q * a 2 := by decide +kernel
 
 private theorem q8_exists_ord4 : ∃ q : QuaternionGroup 2, q * q = a 2 := ⟨a 1, by decide +kernel⟩
 
@@ -77,16 +66,16 @@ theorem q8Facts_of_iso {Y : Type*} [Group Y] {M : Subgroup Y} {z : Y}
     have h2 : q₀ ≠ 1 := by
       rintro rfl
       exact hz.ne_one (by rw [← hq₀, map_one])
-    rw [← hq₀, q8_inv q₀ h1 h2]
+    rw [← hq₀, q8_invol_eq q₀ h1 h2]
   have hφmul : ∀ q r, φ q * φ r = φ (q * r) := fun q r => (map_mul φ q r).symm
   refine ⟨hz.mem, hz.ne_one, hz.sq, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro m hm
     obtain ⟨q, rfl⟩ := hmem m hm
-    rw [← hz2, hφmul, hφmul, q8_a2_central]
+    rw [← hz2, hφmul, hφmul, quaternion_two_a_comm]
   · intro m hm
     obtain ⟨q, rfl⟩ := hmem m hm
     rw [hφmul]
-    rcases q8_sq_cases q with h | h
+    rcases RankThree.PartTwo.Sec18.Item187Proof.q8_sq q with h | h
     · left; rw [h, map_one]
     · right; rw [h, hz2]
   · intro m hm hm2
@@ -95,7 +84,7 @@ theorem q8Facts_of_iso {Y : Type*} [Group Y] {M : Subgroup Y} {z : Y}
     have h1 : q * q = 1 := hφinj (by rw [hm2, map_one])
     by_cases hq : q = 1
     · left; rw [hq, map_one]
-    · right; rw [q8_inv q h1 hq, hz2]
+    · right; rw [q8_invol_eq q h1 hq, hz2]
   · intro m hm hc
     obtain ⟨q, rfl⟩ := hmem m hm
     have hq : ∀ g : QuaternionGroup 2, q * g = g * q := fun g => by
@@ -215,15 +204,6 @@ end Action
 section Odd
 
 variable {Y : Type*} [Group Y] {M : Subgroup Y} {z : Y}
-
-theorem exists_eq_pow_sq {x : Y} (hxo : Odd (orderOf x)) : ∃ r : ℕ, x = (x * x) ^ r := by
-  obtain ⟨j, hj⟩ := hxo
-  refine ⟨j + 1, ?_⟩
-  have h1 : x ^ (orderOf x) = 1 := pow_orderOf_eq_one x
-  rw [hj] at h1
-  calc x = x ^ (2 * j + 1) * x := by rw [h1, one_mul]
-    _ = x ^ (2 * (j + 1)) := by rw [← pow_succ]; ring_nf
-    _ = (x * x) ^ (j + 1) := by rw [pow_mul, sq]
 
 theorem odd_orderOf_mul_self {x : Y} (hxo : Odd (orderOf x)) : Odd (orderOf (x * x)) := by
   refine Odd.of_dvd_nat hxo (orderOf_dvd_of_pow_eq_one ?_)

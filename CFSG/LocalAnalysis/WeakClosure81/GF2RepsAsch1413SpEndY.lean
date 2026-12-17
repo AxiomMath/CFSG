@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Sp4Aux
 public import CFSG.Quasithin.Background.F6SQTK
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch1413
 open CFSG.Quasithin CFSG.ComponentClassification.CatFactsSp4 CFSG.Assembly.LowTwoRank
   CFSG.LocalAnalysis.ComponentInitial SymplecticHigher SymplecticFlag Subgroup
 open scoped Matrix
-
-private theorem a1413SpEndY_ringChar_ne_two_of_odd_card {K : Type} [Field K] [Finite K]
-    (h : Odd (Nat.card K)) : ringChar K ≠ 2 := by
-  intro hc
-  have : Fintype K := Fintype.ofFinite K
-  have h2 := (FiniteField.even_card_iff_char_two (F := K)).mp hc
-  rw [← Nat.card_eq_fintype_card] at h2
-  exact (Nat.not_even_iff_odd.mpr h) (Nat.even_iff.mpr h2)
 
 private theorem a1413SpEndY_negOne_fix {K : Type} [Field K] (B : gsp 2 K) :
     toSp (-1) neg_one_symplectic ∈ fixOf (conjSp 2 K B) := by
@@ -115,12 +108,12 @@ theorem sp4_Y_of_B {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (hp2
     F6.IsL2 p 2 ↥((fixOf (conjSp 2 K B)).map (proj 2 K)) := by
   have hK' : Nat.card K = p ^ 1 := by rw [pow_one]; exact hK
   obtain ⟨E, hEfield, hEfinite, hEcard, ⟨φ⟩⟩ :=
-    ivk714_fixOf_conjSp_nonsquare_sl2 hp hp2 le_rfl hK' B hd0 hdsq hBB hμ
+    ComponentClassification.GSThmB.ConfP.exists_fixOf_equiv_SL2 hp hp2 le_rfl hK' B hd0 hdsq hBB hμ
   let : Field E := hEfield
   let : Finite E := hEfinite
   have hEcard2 : Nat.card E = p ^ 2 := by rw [hEcard, pow_one]
   have hoddK : Odd (Nat.card K) := by rw [hK]; exact hp.odd_of_ne_two hp2
-  have hchar : ringChar K ≠ 2 := a1413SpEndY_ringChar_ne_two_of_odd_card hoddK
+  have hchar : ringChar K ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hoddK
   have hp3 : 3 ≤ p := by
     have h2 := hp.two_le
     omega

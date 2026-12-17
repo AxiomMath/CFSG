@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.KGFact1271He
 public import CFSG.Quasithin.Vol2.Ch12Sec7Thm7
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5c
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentHeInner
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.HeldB.InnerClass
 
 public section
 
@@ -21,7 +25,7 @@ theorem conj_mem_thetaOf {G : Type} [Group G] {H : Subgroup G} {h : G} (hh : h �
   induction hx using Subgroup.closure_induction with
   | mem y hy =>
     exact Subgroup.subset_closure
-      ⟨H.mul_mem (H.mul_mem hh hy.1) (H.inv_mem hh), by rw [orderOf_conj_eq]; exact hy.2⟩
+      ⟨H.mul_mem (H.mul_mem hh hy.1) (H.inv_mem hh), by rw [Monster.GMS.orderOf_conj_aux]; exact hy.2⟩
   | one => simp
   | mul a b _ _ ha hb =>
     have e : h * (a * b) * h⁻¹ = (h * a * h⁻¹) * (h * b * h⁻¹) := by group
@@ -125,17 +129,17 @@ theorem he1271Excl_of
   have hNN : ⁅N, N⁆ = N := by
     apply Subgroup.map_injective C.subtype_injective
     rw [Subgroup.map_commutator, hNmap]
-    exact S127.L5.commutator_eq_self hperf
+    exact commutator_eq_self_of_perfect hperf
   set θe : G ≃* heP := e.trans heEquivP with hθe
   have ht2' : orderOf ((θe t : heP) : Equiv.Perm (Fin 8330)) = 2 := by
-    rw [Subgroup.orderOf_coe, orderOf_mulEquiv_apply, ht2]
+    rw [Subgroup.orderOf_coe, equiv_orderOf, ht2]
   let f : ↥C ≃* ↥(centralizerIn heP ((θe t : heP) : Equiv.Perm (Fin 8330))) :=
     (centralizerEquiv θe t).trans (heCentralizerEquiv (θe t))
   rcases involution_conj_cases (θe t).2 ht2' with ⟨c, hc, hct⟩ | ⟨c, hc, hct⟩
   · exact false_of_mulEquiv_heInnerGrp0
       (f.trans (((MulEquiv.subgroupCongr (by rw [hct]; rfl)).trans
         (infCentralizerConjEquiv hc (heGenPerm 0))).trans
-        (MulEquiv.subgroupCongr heInnerGrp0_eq.symm))) hN hNN h5 h7
+        (MulEquiv.subgroupCongr ComponentClassification.CatFactsSmall.He.heInnerGrp0_eq.symm))) hN hNN h5 h7
   · exact false_of_mulEquiv_heCent1 (f.trans ((MulEquiv.subgroupCongr (by rw [hct]; rfl)).trans
       (infCentralizerConjEquiv hc heT1P))) h5
 

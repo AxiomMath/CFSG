@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7M03
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25V03
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25YM01
 public import CFSG.ClassicalInvolution.Asc77.AscCX9U
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -183,7 +185,7 @@ theorem good_iff_actW (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u�
       exact hgood
     have hpow : ∀ e (he : e ∈ F), actW hΩ.conjInvariant w ⟨e, hFb he⟩ = 1 ∨
         actW hΩ.conjInvariant w ⟨e, hFb he⟩ = actW hΩ.conjInvariant w ⟨x, hx⟩ := fun e he =>
-      eq_one_or_eq_of_mem_zpowers hβ2 (actW_mem_zpowers hΩ.conjInvariant hx he (hFb he))
+      eq_one_or_eq_of_mem_zpowers_of_mul_self hβ2 (actW_mem_zpowers hΩ.conjInvariant hx he (hFb he))
     by_cases hβ1 : actW hΩ.conjInvariant w ⟨x, hx⟩ = 1
     · refine not_mem_zStarOf_of_layerAut_trivial hΩ hF2 hFb hzF hzY hz2 hz1 hcen ?_ hgoodF
       intro e he y

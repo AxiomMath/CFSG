@@ -7,6 +7,11 @@ import CFSG.Quasithin.EmptyFaithful.Insp9Cases11
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie3K
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res8ProofGenNine
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -171,7 +176,7 @@ theorem map_conj_cyc_le_lin {Y : Subgroup (projImage (slPi true 3 (p ^ f) K))}
     (hY : Y.map (Res8Hess.conjM' hπ hc2).toMonoidHom ≤ Y) :
     Y.map (Res8Hess.conjM' hπ hc).toMonoidHom ≤ Y := by
   have h3 : ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-    rw [← map_pow, cycThree_pow_three', map_one]
+    rw [← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
   rintro _ ⟨y, hy, rfl⟩
   have e : Res8Hess.conjM' hπ hc y =
       Res8Hess.conjM' hπ hc2 (Res8Hess.conjM' hπ hc2 y) := by
@@ -210,7 +215,7 @@ theorem fourierGLlin_mem_normGU (h3 : (3 : K) ≠ 0) :
     rw [ProjGenLinGroup.mk_eq_mk_iff]
     refine ⟨τu, Units.ext ?_⟩
     have hc2i : (cycThree : GL (Fin 3) K) ^ 2 = cycThree⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← pow_succ, cycThree_pow_three']
+      rw [eq_inv_iff_mul_eq_one, ← pow_succ, Sec13.RonanItem137PGL.cycThree_cube]
     rw [hc2i, Units.val_mul, Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar,
       coe_fourierGLlin, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul,
       Matrix.mul_one, fourier_mul_diagTau hτ, Units.val_mk0]
@@ -264,7 +269,7 @@ theorem diagUnits_mem_normGU_lin {x : Kˣ}
     have hk' : x ^ (v * m) = τu ^ k :=
       Units.ext (by rw [hk, Units.val_pow_eq_pow_val, hτu'])
     rw [hk', show diagUnits (1 : Kˣ) 1 (τu ^ k) = diagUnits 1 1 τu ^ k by
-      rw [diagUnits_pow, one_pow]]
+      rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, one_pow]]
     exact Q.pow_mem hE k
   set c := x ^ (u * 3) with hcdef
   have hcm' : c ^ m = 1 := by
@@ -588,8 +593,8 @@ theorem ks142L3HessGenNineModel_linear (p f : ℕ) (K : Type)
   rw [hconjd] at hXd
   have hEY : Subgroup.zpowers dM ⊔ Subgroup.zpowers cM ≤
       Subgroup.normalizer (X : Set (projImage (slPi true 3 (p ^ f) K))) :=
-    sup_le (Subgroup.zpowers_le.mpr (L3PGLU.mem_normalizer_of_map_le hXd))
-      (Subgroup.zpowers_le.mpr (L3PGLU.mem_normalizer_of_map_le hXc))
+    sup_le (Subgroup.zpowers_le.mpr (mem_normalizer_of_map_le hXd))
+      (Subgroup.zpowers_le.mpr (mem_normalizer_of_map_le hXc))
   obtain ⟨b, hb, hb1, hXb⟩ :=
     L3PGL.hess_le_thetaC hτ hτ1 hK hq hdM hcM hdc hdo hco hcd hX3 hEY
   exact le_trans hXb (le_iSup₂_of_le b hb (le_iSup_of_le hb1 le_rfl))

@@ -44,7 +44,7 @@ theorem hl34Check_spec
     rw [hw1', Bool.not_false, Bool.true_and]
     exact ((hwrep.pow 3).beq_iff TabRep.idTab).2 hw3'
   obtain ⟨j, hj, hjw⟩ := exists_getElem!_of_mem (Array.mem_def.1 hwW)
-  simp only [hl34Check, allBelow_eq_true] at h
+  simp only [hl34Check, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk
   rw [hkx'] at hk'
   have e1 : (comp 42 enumR.tabs[kx]! enumR.tabs[kx]! == idTab 42) = true :=
@@ -63,7 +63,7 @@ theorem hl34Check_spec
           fun w => !(w == idTab 42) && powTab 42 w 3 == idTab 42)[j]! enumR.tabs[kx]! ==
         comp 42 enumR.tabs[kx]! ((centTabs 42 enumR.tabs r₃T).filter
           fun w => !(w == idTab 42) && powTab 42 w 3 == idTab 42)[j]!) = true := by
-    rw [anyBelow_eq_true]
+    rw [KS.MaxD2.anyBelow_iff]
     refine ⟨j, hj, ?_⟩
     rw [hjw]
     exact ((hwrep.comp hxrep).beq_iff (hxrep.comp hwrep)).2 hwx'

@@ -38,7 +38,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.ARS.CaseHClass
 public import CFSG.Timmesfeld.ARS.CaseHFeitHigman
-public import CFSG.Timmesfeld.RankOne
 
 public section
 
@@ -95,25 +94,6 @@ theorem sl2to3_lower (t : F) :
   fin_cases i <;> fin_cases j <;> simp [sl2to3Mat, sl2Lower]
 
 end Block
-
-theorem g2_root_cases {γ : Fin 2 → ℤ} (hγ : IsRoot .G2 γ) :
-    ∃ j, γ = hexRoot j ∨ γ = -hexRoot j := by
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hγ
-  have hk' : k < 12 := hk
-  interval_cases k <;>
-    first
-    | (refine ⟨0, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨1, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨2, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨3, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨4, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨5, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨0, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨1, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨2, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨3, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨4, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨5, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
 
 theorem hexRoot_ne_neg (i j : Fin 6) : hexRoot i ≠ -hexRoot j := by
   have hpos : ∀ k : Fin 6, 0 ≤ hexRoot k 0 ∧ 0 ≤ hexRoot k 1 ∧ 0 < hexRoot k 0 + hexRoot k 1 := by
@@ -296,14 +276,6 @@ theorem rankOneA_lower (t : F) : c.rankOneA e (sl2Lower t) = c.xm1 (e t) := by
     fin_cases i <;> fin_cases j <;> simp
   simp only [rankOneA, MonoidHom.comp_apply, h]
   rfl
-
-theorem single_zero_eq : (Pi.single (0 : Fin 2) 1 : Fin 2 → ℤ) = hexRoot 5 := by
-  funext k
-  fin_cases k <;> decide
-
-theorem single_one_eq : (Pi.single (1 : Fin 2) 1 : Fin 2 → ℤ) = hexRoot 0 := by
-  funext k
-  fin_cases k <;> decide
 
 omit [CharP F 2] in
 theorem g2_hrank [Finite F] :

@@ -2,23 +2,13 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzSpor
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.RankThree.PartTwo.KFacts.KS14
 
 open TauCeti CFSG.Blueprint CFSG.Assembly
-
-theorem three_dvd_card_alternatingGroup {n : ℕ} (hn : 3 ≤ n) :
-    3 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  have h3 : (Equiv.swap (⟨0, by omega⟩ : Fin n) ⟨1, by omega⟩ *
-      Equiv.swap (⟨0, by omega⟩ : Fin n) ⟨2, by omega⟩).IsThreeCycle :=
-    Equiv.Perm.isThreeCycle_swap_mul_swap_same (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
-      (by simp [Fin.ext_iff])
-  have ho : orderOf (⟨_, h3.mem_alternatingGroup⟩ : alternatingGroup (Fin n)) = 3 := by
-    rw [Subgroup.orderOf_mk, h3.orderOf]
-  rw [← ho]
-  exact orderOf_dvd_natCard _
 
 theorem suzukiModel_of_inCatalog_of_not_three_dvd (S : Type) [Group S] [Finite S]
     [IsSimpleGroup S] (hnab : ∃ a b : S, a * b ≠ b * a) (hcat : InCatalog S)

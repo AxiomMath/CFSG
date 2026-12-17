@@ -39,19 +39,11 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
-
-theorem geom_two_pow (x t : ℕ) (hx : 1 ≤ x) : (x - 1) * (∑ j ∈ Finset.range t, x ^ j) + 1 = x ^ t := by
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    rw [Finset.sum_range_succ, mul_add, add_right_comm, ih, pow_succ]
-    obtain ⟨y, rfl⟩ : ∃ y, x = y + 1 := ⟨x - 1, by omega⟩
-    simp
-    ring
 
 theorem sum_two_pow_le (J : Finset ℕ) {n : ℕ} (hJ : ∀ i ∈ J, i < n) :
     ∑ i ∈ J, 2 ^ i ≤ 2 ^ n - 1 := by

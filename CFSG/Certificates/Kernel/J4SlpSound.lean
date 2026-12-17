@@ -17,9 +17,6 @@ open CFSG.Sporadic.SmallF2.Native
 theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
 
-theorem andB_parts {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 private theorem strictL_eq (y : Nat) (k : Nat → List Nat) : strictL y k = k y := by
   cases y <;> rfl
 
@@ -144,7 +141,7 @@ theorem runK_ok {n : Nat} {R : Array Pair} {K : List Nat} (hR : RegsOK n R K) (p
 theorem vec_pair {P : Pair} {a b : Nat} (hP : PairOK P a b) (v : Nat) :
     O.vmul v P.1 = vecJ rm v a := by
   rw [← hP.1.2]
-  exact vec_enc hK hP.1.1 v
+  exact KS.SporSch.J4B.vec_enc' hK hP.1.1 v
 
 theorem chk11_sound {K : List Nat} {p : Nat} (h1 : PairOK H1n (regM K 1) (regI K 1))
     (h2 : PairOK H2n (regM K 2) (regI K 2)) (h : chk11 c rm one p K = true) :
@@ -159,7 +156,7 @@ theorem chk11_sound {K : List Nat} {p : Nat} (h1 : PairOK H1n (regM K 1) (regI K
   have pQY : PairOK QYn _ _ := powP_ok hK pY0 3
   unfold chk11 at h
   simp only [strictB_eq] at h
-  obtain ⟨hx, hz⟩ := andB_parts h
+  obtain ⟨hx, hz⟩ := CertificateChecks.KernelCo1M.cm72_andB h
   have hx' : O.vmul p QXn.1 = p := by
     rw [vec_pair hK pQX]
     exact Nat.eq_of_beq_eq_true hx
@@ -171,7 +168,7 @@ theorem chk11_sound {K : List Nat} {p : Nat} (h1 : PairOK H1n (regM K 1) (regI K
       (encN QXn.2)) (encN QYn.2) := by
     change vecMulN 112 QZn.1 p = _
     rw [hQZ, vec_mul w2 pQY.2.1, vec_mul w1 pQX.2.1, vec_mul pQX.1.1 pQY.1.1,
-      vec_enc hK pQX.1.1, vec_enc hK pQY.1.1, vec_enc hK pQX.2.1, vec_enc hK pQY.2.1]
+      KS.SporSch.J4B.vec_enc' hK pQX.1.1, KS.SporSch.J4B.vec_enc' hK pQY.1.1, KS.SporSch.J4B.vec_enc' hK pQX.2.1, KS.SporSch.J4B.vec_enc' hK pQY.2.1]
   rw [ev, pQX.1.2, pQY.1.2, pQX.2.2, pQY.2.2] at e
   rw [show Nat.mod _ (Nat.pow 2 112) = _ from e, Nat.beq_refl] at hz
   exact absurd hz (by decide)

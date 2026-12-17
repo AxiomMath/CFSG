@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S5Q2X52Coc
 public import CFSG.Quasithin.MS93.S5Q2V
 public import CFSG.Quasithin.MS93.S511SMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,9 +34,9 @@ theorem xq_inf_centralizer_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   by_contra hY
   obtain ⟨x, hxY, hxN, hxT⟩ := S5.exists_fixed_mod_of_isPGroup h.isPGroup
     (hQ2.to_le ((sup_le hYX hNX).trans (Xq_le_pCoreOf M)))
-    (le_normalizer_inf (h.le.trans (le_normalizer_Xq M)) (le_normalizer_centralizer hTE))
+    (le_normalizer_inf' (h.le.trans (le_normalizer_Xq M)) (le_normalizer_centralizer_of_le_normalizer hTE))
     (h.le.trans hNn) ((hYX.trans (Xq_le M)).trans hNn)
-    (S5.le_normalizer_of_commute fun n hn y hy => S5.commute_of_mem_Xq (hNX hn) (hYX hy)) hY
+    (CFSG.q_normalizes_of_comm fun n hn y hy => S33.xq_comm (hNX hn) (hYX hy)) hY
   have hxF : x ∈ S5Q2.X52.xFix h := by
     refine ⟨hxY.1, S5Q2.X52.forall_mem_of_L_T h (fun l hl => ?_) hxT⟩
     have := hXL (Subgroup.commutator_mem_commutator hxY.1 hl)
@@ -138,7 +142,7 @@ theorem commute_of_mem_uq_sup_inf_centralizer (h : PUHyp M T L) (hd : S5.IsSp4Da
           _ = u * c * (e * c * e⁻¹)⁻¹ := by group
       rw [e1]
       have hcu : c * (e * c * e⁻¹)⁻¹ * u⁻¹ = u⁻¹ * (c * (e * c * e⁻¹)⁻¹) :=
-        (S5.commute_of_mem_Xq (S5.cXL_le ((S5.cXL M L).mul_mem hc ((S5.cXL M L).inv_mem hecM)))
+        (S33.xq_comm (S5.cXL_le ((S5.cXL M L).mul_mem hc ((S5.cXL M L).inv_mem hecM)))
           (h.Uq_le_Xq ((Uq M T L).inv_mem hu)))
       calc u * c * (e * c * e⁻¹)⁻¹ * u⁻¹ = u * (c * (e * c * e⁻¹)⁻¹ * u⁻¹) := by group
         _ = u * (u⁻¹ * (c * (e * c * e⁻¹)⁻¹)) := by rw [hcu]
@@ -185,25 +189,6 @@ theorem commute_of_mem_uq_sup_inf_centralizer (h : PUHyp M T L) (hd : S5.IsSp4Da
     _ = u * (c * y) := by rw [hyu', hyc]
     _ = u * c * y := by group
 
-omit [Finite G] [Fintype F] in
-theorem le_normalizer_of_imM (hTM : T ≤ M) {K X : Subgroup G} (hK : K ≤ M) (hX : X ≤ M)
-    (hn : imM hTM K ≤ Subgroup.normalizer (imM hTM X : Set (puAmalgam hTM).Universal)) :
-    K ≤ Subgroup.normalizer (X : Set G) := by
-  refine le_normalizer_of_map_conj_le fun t ht => ?_
-  rintro _ ⟨x, hx, rfl⟩
-  have htM := hK ht
-  have hxM := hX hx
-  have h1 : (puAmalgam hTM).ofA ⟨t, htM⟩ ∈
-      Subgroup.normalizer (imM hTM X : Set (puAmalgam hTM).Universal) :=
-    hn ⟨⟨t, htM⟩, Subgroup.mem_subgroupOf.2 ht, rfl⟩
-  have h2 := (Subgroup.mem_normalizer_iff.1 h1 ((puAmalgam hTM).ofA ⟨x, hxM⟩)).1
-    ⟨⟨x, hxM⟩, Subgroup.mem_subgroupOf.2 hx, rfl⟩
-  rw [← map_inv, ← map_mul, ← map_mul] at h2
-  obtain ⟨m, hm, he⟩ := h2
-  have hme := (puAmalgam hTM).ofA_injective he
-  subst hme
-  exact Subgroup.mem_subgroupOf.1 hm
-
 theorem xm_inf_centralizer_le_centralizer_vPre (h : PUHyp M T L) (h32 : S32)
     (hd : S5.IsSp4Data M T L k F a) (hk : 2 ≤ k)
     {E : Subgroup (puAmalgam h.le).Universal} (hE : E ≤ Qv _ (baseB (puAmalgam h.le)))
@@ -216,13 +201,13 @@ theorem xm_inf_centralizer_le_centralizer_vPre (h : PUHyp M T L) (h32 : S32)
   have hXL : ⁅Xq M, L⁆ ≤ Uq M T L := (h32 G M T L h).2.1
   rw [puAmalgam.qv_baseB] at hE hTE
   obtain ⟨E₀, hE₀T, hE₀M, rfl⟩ := S5.exists_eq_imM h.le hE
-  have hTE₀ : T ≤ Subgroup.normalizer (E₀ : Set G) := le_normalizer_of_imM h.le h.le hE₀M hTE
+  have hTE₀ : T ≤ Subgroup.normalizer (E₀ : Set G) := S512T.le_normalizer_of_imM h.le h.le hE₀M hTE
   have hEl₀ : S5.imSp a E₀ ≤ MSP.qLine l := by
     rw [imM, S5.vPre, Subgroup.map_le_map_iff_of_injective (puAmalgam h.le).ofA_injective] at hEl
     exact Subgroup.map_le_iff_le_comap.2 hEl
   have hcard₀ : 2 * Nat.card F < Nat.card (S5.imSp a E₀) := by
     rw [hd.card_imSp h hE₀T, hd.nat_card_eq]
-    rw [S5.qv_baseA_eq h, S5.relIndex_imM h.le hE₀M] at hcard
+    rw [S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₀M] at hcard
     have h4 : 4 ≤ 2 ^ k := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk

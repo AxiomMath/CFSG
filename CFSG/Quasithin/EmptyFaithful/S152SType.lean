@@ -29,7 +29,7 @@ theorem btProps_or_l32_of_caseA (hBQ : BigQBorelCentralizerTrivial) {L : Subgrou
     (hq : Group.IsPerfect ↥L) (hs : IsSimpleGroup ↥L) (hlieL : Lemma115LieCharTwo ↥L)
     (hF2 : ¬ IsF2RankTwoGroup ↥L) (hA6 : ¬ Nonempty (↥L ≃* alternatingGroup (Fin 6))) :
     BTProps (↥L ⧸ Subgroup.center ↥L) ∨ (Subgroup.center ↥L = ⊥ ∧ IsPSL 3 2 1 ↥L) := by
-  have hcen := CFSG.Quasithin.R3c3.center_eq_bot_of_simple_perfect hs hq
+  have hcen := w183_center_eq_bot_of_simple_perfect hs hq
   rcases lemma115LieCharTwo_cases hlieL hF2 hA6 with h | h
   · left
     exact BTProps.of_mulEquiv (CFSG.Quasithin.R3c3.quotCenterEquivOfSimple hs hq).symm

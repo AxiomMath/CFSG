@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransp
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3LinCent
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -90,7 +91,7 @@ theorem exists_fix_norm_eq (hK : Nat.card K = (p ^ f) ^ 2) {τ : K ≃+* K} (hτ
     rw [unitaryInvolution_apply, SubmonoidClass.coe_pow]
     change c ^ p ^ (f / 3) = c
     rw [← hbar c hc, hcb]
-  obtain ⟨b₀, hb₀⟩ := CFSG.LocalAnalysis.GLTheoremA.S267.P3.Uni.exists_norm_eq_of_fixed
+  obtain ⟨b₀, hb₀⟩ := ClassicalGroups.Unitary.exists_norm_eq_of_fixed
     (K := fixField τ) hcard hc' fun h => hc0 (congrArg Subtype.val h)
   refine ⟨b₀, b₀.2, ?_⟩
   have h1 : unitaryInvolution K p f b₀ =
@@ -333,7 +334,7 @@ theorem uData_layer {hK : Nat.card K = (p ^ f) ^ 2} {h2 : (2 : K) ≠ 0} {τ : K
         exact hYu
       exact ⟨⟨Y', hY'mem⟩, Subtype.ext hY'⟩
   have hq : CFSG.Open.IsQuasisimple ↥D.Glσ :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       ((MulEquiv.subgroupCongr hrange).symm.trans (MonoidHom.ofInjective hφinj).symm)
       (CFSG.LocalAnalysis.GLTheoremA.S267.P3.Uni.isQuasisimple_suOn (K := E) hcardE h5
         (by simp [Lam]))
@@ -544,7 +545,7 @@ theorem modelB_primeFormP {K : Type} [Field K] [Finite K] {p f : ℕ} (h : Unita
     obtain ⟨s, hs⟩ := QuotientGroup.mk_surjective (Φ y)
     have h1 : primeFormFieldHom h isPrimeFormGram_one τ =
         primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ⟨s, s.2.1⟩ := by
-      rw [← hcompat, ← hy, congr_conj, ← hs, primeFormConjHom_eq_conj]
+      rw [← hcompat, ← hy, congr_conj_eq, ← hs, primeFormConjHom_eq_conj]
     have h2' := primeFormFieldFactor_apply h isPrimeFormGram_one hn3 hq 1 τ
     rw [map_one, one_mul, h1] at h2'
     have h3' := primeFormFieldFactor_apply h isPrimeFormGram_one hn3 hq ⟨s, s.2.1⟩ 1

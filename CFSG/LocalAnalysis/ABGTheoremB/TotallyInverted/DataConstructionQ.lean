@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.DataConstructionSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,10 +28,6 @@ structure QPair (σ : Setting G) (r : ℕ) (J Q Qs : Subgroup G) : Prop where
       (∃ z ∈ σ.D, conjSub z Q = Qs) ∧
       (∀ X : Subgroup G, X ≤ Q → σ.C ≤ Subgroup.normalizer (X : Set G) → X = ⊥ ∨ X = Q) ∧
       (∀ X : Subgroup G, X ≤ Qs → σ.C ≤ Subgroup.normalizer (X : Set G) → X = ⊥ ∨ X = Qs)
-
-theorem le_normalizer_bot (X : Subgroup G) :
-    X ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := fun g _ =>
-  conjSub_eq_self_iff.mp (conjSub_bot g)
 
 theorem mem_signalizers_J [Finite G] {r : ℕ} (hr : r.Prime) (hti : σ.TotallyInverted r)
     {J X : Subgroup G} (hJ : σ.IsLayerComplement J) (hXJ : X ≤ J) (hX : IsPGroup r X)

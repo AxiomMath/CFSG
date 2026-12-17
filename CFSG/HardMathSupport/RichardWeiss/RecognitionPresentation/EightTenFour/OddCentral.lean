@@ -115,8 +115,8 @@ theorem map_lift2 (φ : Λ →* Ã) (hker : φ.ker ≤ Subgroup.center Λ)
       rintro h2
       exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
     have hfac : (Nat.card φ.ker).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd hodd'
-    rw [Nat.factorization_mul (Nat.card_pos (α := φ.ker)).ne' (by positivity), Finsupp.add_apply,
-      hfac, Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two]
+    rw [Nat.factorization_mul (Nat.card_pos (α := φ.ker)).ne' (by positivity), add_apply,
+      hfac, Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two]
     simp
   have hPn : (P : Subgroup ↥E).Normal := inferInstance
   have hPcore : (P : Subgroup ↥E) ≤ pCore 2 ↥E := by

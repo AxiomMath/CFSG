@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.List93Facts
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCatalog
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -22,7 +25,7 @@ theorem center_eq_bot_of_sl2 {L : Type} [Group L] {n : ℕ} (e : L ≃* SL(2, Ga
     intro g
     obtain ⟨y, rfl⟩ := e.surjective g
     rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hx y)]
-  rw [SL2Char2.center_eq_bot, Subgroup.mem_bot] at hc
+  rw [center_sl_eq_bot, Subgroup.mem_bot] at hc
   exact e.injective (hc.trans (map_one e).symm)
 
 theorem card_le_three_of_sl2 {L : Type} [Group L] {n : ℕ} (e : L ≃* SL(2, GaloisField 2 n))
@@ -49,7 +52,7 @@ theorem card_le_three_of_sl2 {L : Type} [Group L] {n : ℕ} (e : L ≃* SL(2, Ga
 theorem card_inf_innerAut_le_of_sl2 {L : Type} [Group L] [Finite L] {n : ℕ}
     (e : L ≃* SL(2, GaloisField 2 n)) (H : Subgroup (MulAut L))
     (hH : CFSG.Open.IsElemAbelian 3 H) : Nat.card ↥(H ⊓ innerAut113 L) ≤ 3 := by
-  have hinj := conj_injective_of_center_eq_bot (center_eq_bot_of_sl2 e)
+  have hinj := conj_injective_of_center_bot (center_eq_bot_of_sl2 e)
   let c : L →* MulAut L := MulAut.conj
   let A : Subgroup L := (H ⊓ innerAut113 L).comap c
   have hmem : ∀ x, x ∈ A ↔ c x ∈ H := fun x => by

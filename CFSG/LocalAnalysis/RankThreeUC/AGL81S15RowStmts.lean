@@ -237,3 +237,16 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding KFacts
   Subgroup.normalizer (T : Set G) ≤ M
 
 end CFSG.LocalAnalysis.RankThreeUC.S15
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+
+public theorem centre_barO2_eq_bot_of_pRank_three_aux_over {S : Type} [Group S] (hS : commutator S = ⊤)
+    {f : TauCeti.PrimePower → TauCeti.LieTypeIndex} {c : ℕ → Prop} (h : IsLieIdxOver S f c) :
+    ∃ (Q : TauCeti.PrimePower) (d : TauCeti.ValidLieTypeIndex), Q.p = 2 ∧ c Q.card ∧ d.1 = f Q ∧
+      Nonempty ((S ⧸ Subgroup.center S) ≃* (TauCeti.CFSGIndex.lie d).Group) := by
+  obtain ⟨Q, hQ2, hc, d, hd, ⟨e⟩⟩ := h
+  exact ⟨Q, d, hQ2, hc, hd, centre_barO2_eq_bot_of_pRank_three_aux_quotEquiv hS e⟩
+
+end CFSG.LocalAnalysis.RankThreeUC.S15

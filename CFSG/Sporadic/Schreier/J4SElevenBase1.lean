@@ -17,6 +17,7 @@ public meta import CFSG.Sporadic.Schreier.J4SPrimes
 public import CFSG.Sporadic.J4.Local
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
+import Certificates.Kernel.J4Q.Mat
 
 @[expose] public noncomputable section
 
@@ -30,7 +31,7 @@ open scoped Matrix commutatorElement
 
 theorem regsRep_max7 :
     RegsRep Sp φ 7 (runProg (initRegs a b) max7Prog) max7Regs :=
-  regsRep_runProg max7Prog max7Prog_lt (regsRep_initRegs (rep_a matFacts) (rep_b matFacts))
+  regsRep_runProg max7Prog max7Prog_lt (regsRep_initRegs (rep_a CertificateChecks.KernelJ4Q.matFacts) (rep_b CertificateChecks.KernelJ4Q.matFacts))
 
 theorem rep_nrm₁ :
     Rep Sp φ nrm₁ H1n := regsRep_max7.2 1 (by norm_num)
@@ -68,15 +69,15 @@ theorem rep_qWord
   rep_mulP (rep_mulP (rep_powP rep_qx i) (rep_powP rep_qy j)) (rep_powP rep_qz k)
 
 theorem rep_q23 : Rep Sp φ q23Elt C23n :=
-  rep_powP (rep_wordP (rep_x matFacts) (rep_y matFacts) [1, 2]) 10644480
+  rep_powP (rep_wordP (rep_x CertificateChecks.KernelJ4Q.matFacts) (rep_y CertificateChecks.KernelJ4Q.matFacts) [1, 2]) 10644480
 
 theorem qz_mul_qx :
     qz * qx = qx * qz :=
-  eq_of_rep_check (rep_mulP rep_qz rep_qx) (rep_mulP rep_qx rep_qz) q11_basic.1
+  eq_of_rep (rep_mulP rep_qz rep_qx) (rep_mulP rep_qx rep_qz) q11_basic.1
 
 theorem qz_mul_qy :
     qz * qy = qy * qz :=
-  eq_of_rep_check (rep_mulP rep_qz rep_qy) (rep_mulP rep_qy rep_qz) q11_basic.2.1
+  eq_of_rep (rep_mulP rep_qz rep_qy) (rep_mulP rep_qy rep_qz) q11_basic.2.1
 
 theorem qz_ne_one : qz ≠ 1 := by
   intro h

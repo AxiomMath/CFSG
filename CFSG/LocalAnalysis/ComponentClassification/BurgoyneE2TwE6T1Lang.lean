@@ -97,8 +97,8 @@ theorem thetaMap_e6W0
       thetaMap (ToralSign.wordElt TwistTag.E6.tag e6W0Word) TwistTag.E6.perm (Pi.single i 1) =
         -Pi.single i 1 := by
     intro i
-    obtain ⟨hl, hr⟩ := root_fin e6Certificate_check (TwistTag.E6.perm i)
-    obtain ⟨-, he⟩ := applyWordIdx_spec e6Certificate_check e6W0Word hl
+    obtain ⟨hl, hr⟩ := root_fin CertificateChecks.Batch113.e6Certificate_check (TwistTag.E6.perm i)
+    obtain ⟨-, he⟩ := applyWordIdx_spec CertificateChecks.Batch113.e6Certificate_check e6W0Word hl
     have hr' : (Pi.single (TwistTag.E6.perm i) 1 : Fin TwistTag.E6.tag.rank → ℤ) =
         e6Certificate.root (TwistTag.E6.perm i) := hr.symm
     rw [thetaMap, permLattice_single, hr']

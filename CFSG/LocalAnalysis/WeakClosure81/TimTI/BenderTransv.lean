@@ -2,45 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKSymplectic
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKUnitary
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank_2
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.TimTI
 
 open CFSG.Open
-
-private theorem timti_sub_one_mul_self {F : Type} [Field F] [CharP F 2]
-    {ι : Type} [Fintype ι] [DecidableEq ι] {t : Matrix ι ι F} (ht : t * t = 1) :
-    (t - 1) * (t - 1) = 0 := by
-  have hadd : ∀ M : Matrix ι ι F, M + M = 0 := by
-    intro M
-    ext a b
-    simp only [Matrix.add_apply, Matrix.zero_apply]
-    exact CharTwo.add_self_eq_zero _
-  have h : (t - 1) * (t - 1) = t * t + 1 - (t + t) := by
-    rw [sub_mul, mul_sub, mul_one, one_mul]
-    abel
-  rw [h, ht, hadd t, sub_zero, hadd 1]
-
-private theorem timti_rank_eq_zero_imp {F : Type} [Field F] {ι : Type}
-    [Fintype ι] [DecidableEq ι] {N : Matrix ι ι F} (h : N.rank = 0) : N = 0 := by
-  have h1 : LinearMap.range N.mulVecLin = ⊥ := Submodule.finrank_eq_zero.1 h
-  ext i j
-  have h2 : N.mulVec (Pi.single j 1) ∈ LinearMap.range N.mulVecLin := ⟨Pi.single j 1, rfl⟩
-  rw [h1, Submodule.mem_bot] at h2
-  have := congrFun h2 i
-  simpa [Matrix.mulVec_single_one] using this
-
-private theorem timti_rank_sub_one_eq_one {F : Type} [Field F] [CharP F 2]
-    {ι : Type} [Fintype ι] [DecidableEq ι] (hcard : Fintype.card ι ≤ 3)
-    {t : Matrix ι ι F} (ht : t * t = 1) (ht1 : t ≠ 1) : (t - 1).rank = 1 := by
-  have hle := Matrix.rank_add_rank_le_card_of_mul_eq_zero
-    (A := t - 1) (B := t - 1) (timti_sub_one_mul_self ht)
-  have hpos : 0 < (t - 1).rank := by
-    by_contra h0
-    have h0' : (t - 1).rank = 0 := Nat.eq_zero_of_not_pos h0
-    exact ht1 (sub_eq_zero.mp (timti_rank_eq_zero_imp h0'))
-  omega
 
 theorem isSymplecticTransvectionIn_one_of_mul_self {F : Type} [Field F] [CharP F 2]
     {g : ↥(StatedSp 1 F)} (hg2 : g * g = 1) (hg1 : g ≠ 1) :

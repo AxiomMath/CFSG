@@ -42,7 +42,7 @@ theorem rep_cmp {a b : Array ℕ} {p q : ℕ × ℕ} (ha : MatRep.Rep 22 co2Pack
     (hb : MatRep.Rep 22 co2PackedVecs b q.1 q.2) :
     MatRep.Rep 22 co2PackedVecs (compA 2300 a b) (cmpP p q).1 (cmpP p q).2 := by
   have h := rep_compA good ha hb
-  rw [V_size] at h
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok] at h
   unfold cmpP
   rw [mmK_eq, mmK_eq]
   exact h
@@ -50,12 +50,12 @@ theorem rep_cmp {a b : Array ℕ} {p q : ℕ × ℕ} (ha : MatRep.Rep 22 co2Pack
 theorem rep_inv {a : Array ℕ} {p : ℕ × ℕ} (ha : MatRep.Rep 22 co2PackedVecs a p.1 p.2) :
     MatRep.Rep 22 co2PackedVecs (invCand 2300 a) (invP p).1 (invP p).2 := by
   have h := rep_invCand good ha
-  rwa [V_size] at h
+  rwa [CertificateChecks.KernelSpor.Co2Faith.size_ok] at h
 
 theorem rep_pow {a : Array ℕ} {p : ℕ × ℕ} (ha : MatRep.Rep 22 co2PackedVecs a p.1 p.2) (e : ℕ) :
     MatRep.Rep 22 co2PackedVecs (CFSG.Monster.B.Mathieu.powArr 2300 a e) (powP p e).1 (powP p e).2 := by
   have h := rep_powArr good mmK_eq I22_eq ha e
-  rwa [V_size] at h
+  rwa [CertificateChecks.KernelSpor.Co2Faith.size_ok] at h
 
 theorem lens : localRec.cInitialWords.length = 2 ∧ localRec.dWords.length = 2 ∧
     localRec.dStrongDerivations.length = 5 ∧ localRec.rWords.length = 10 ∧
@@ -71,13 +71,13 @@ theorem lets : wordsOK 2 localRec.cInitialWords = true ∧ wordsOK 2 localRec.dW
   decide +kernel
 
 theorem cInitRep : RepT 22 co2PackedVecs cInitArrs cInitT :=
-  repT_words good V_size mmK_eq I22_eq aRep lets.1
+  repT_words good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq aRep lets.1
 
 theorem dRep : RepT 22 co2PackedVecs dArrs dT :=
-  repT_words good V_size mmK_eq I22_eq aRep lets.2.1
+  repT_words good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq aRep lets.2.1
 
 theorem dStarRep : RepT 22 co2PackedVecs dStarArrs dStarT :=
-  repT_extend good V_size mmK_eq I22_eq _ dRep (by
+  repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq _ dRep (by
     have : dT.length = 2 := by rw [dT, List.length_map, lens.2.1]
     rw [this]
     exact lets.2.2.1)
@@ -95,22 +95,22 @@ theorem dStar_len : dStarT.length = 7 := by
   rw [this, dRep.1, dT, List.length_map, lens.2.1, lens.2.2.1]
 
 theorem rRep : RepT 22 co2PackedVecs rArrs rT :=
-  repT_words good V_size mmK_eq I22_eq dStarRep (by rw [dStar_len]; exact lets.2.2.2.1)
+  repT_words good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq dStarRep (by rw [dStar_len]; exact lets.2.2.2.1)
 
 theorem z0Rep : MatRep.Rep 22 co2PackedVecs z0Arr z0P.1 z0P.2 :=
-  rep_wordArr good V_size mmK_eq I22_eq cInitRep (by
+  rep_wordArr good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq cInitRep (by
     rw [cInitT, List.length_map, lens.1]; exact lets.2.2.2.2.1)
 
 theorem tRep : MatRep.Rep 22 co2PackedVecs tArr tP.1 tP.2 :=
-  rep_wordArr good V_size mmK_eq I22_eq dRep (by
+  rep_wordArr good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq dRep (by
     rw [dT, List.length_map, lens.2.1]; exact lets.2.2.2.2.2.1)
 
 theorem zRep : MatRep.Rep 22 co2PackedVecs zArr zP.1 zP.2 :=
-  rep_wordArr good V_size mmK_eq I22_eq rRep (by
+  rep_wordArr good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq rRep (by
     rw [rT, List.length_map, lens.2.2.2.1]; exact lets.2.2.2.2.2.2.1)
 
 theorem wRep : MatRep.Rep 22 co2PackedVecs wArr wwP.1 wwP.2 :=
-  rep_wordArr good V_size mmK_eq I22_eq aRep lets.2.2.2.2.2.2.2.1
+  rep_wordArr good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq aRep lets.2.2.2.2.2.2.2.1
 
 theorem xRep : MatRep.Rep 22 co2PackedVecs xArr xP.1 xP.2 :=
   rep_cmp (rep_cmp wRep z0Rep) (rep_inv wRep)
@@ -122,7 +122,7 @@ theorem cRep : RepT 22 co2PackedVecs cArrs cT :=
   repT_map cInitRep fun _ _ hg => rep_cmp (rep_cmp hRep hg) (rep_inv hRep)
 
 theorem cStarRep : RepT 22 co2PackedVecs cStarArrs cStarT :=
-  repT_extend good V_size mmK_eq I22_eq _ cRep (by
+  repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq _ cRep (by
     have : cT.length = 2 := by rw [cT, List.length_map, cInitT, List.length_map, lens.1]
     rw [this]
     exact lets.2.2.2.2.2.2.2.2.1)
@@ -140,12 +140,18 @@ theorem cStar_len : cStarT.length = 9 := by
   rw [this, cRep.1, cT, List.length_map, cInitT, List.length_map, lens.1, lens.2.2.2.2]
 
 theorem qRep : RepT 22 co2PackedVecs qArrs qT :=
-  repT_words good V_size mmK_eq I22_eq cStarRep (by rw [cStar_len]; exact lets.2.2.2.2.2.2.2.2.2.1)
+  repT_words good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq cStarRep (by rw [cStar_len]; exact lets.2.2.2.2.2.2.2.2.2.1)
 
 theorem sRep : RepT 22 co2PackedVecs sArrs sT :=
-  repT_append qRep (repT_words good V_size mmK_eq I22_eq cStarRep (by
+  repT_append qRep (repT_words good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq cStarRep (by
     rw [cStar_len]; exact lets.2.2.2.2.2.2.2.2.2.2))
 
 end CertificateChecks.KernelSporSch.Co2M
 
 end
+
+namespace CertificateChecks.KernelSporSch.Co2M
+
+public theorem c_len'' : cT.length = 2 := by rw [cT, List.length_map, cInitT, List.length_map, lens.1]
+
+end CertificateChecks.KernelSporSch.Co2M

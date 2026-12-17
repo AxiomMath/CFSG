@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.C2L.Gomi0
 public import CFSG.Timmesfeld.RankOne.Defs
 import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -49,12 +51,6 @@ structure BlockTwoFacts (G : Type) [Group G] (N D T L₂ : Subgroup G) (n : ℕ)
   gen : ∀ a ∈ N, a ∉ Subgroup.normalizer (T : Set G) →
     L₂ = T ⊔ T.map (MulAut.conj a).toMonoidHom
 
-private theorem mem_normalizer_of_commute {G : Type} [Group G] [Finite G] {S : Subgroup G}
-    {x : G} (h : ∀ z ∈ S, x * z = z * x) : x ∈ Subgroup.normalizer (S : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  have : x * z * x⁻¹ = z := by rw [h z hz]; group
-  rwa [this]
-
 namespace SecondBlockInput
 
 variable {G : Type} [Group G] [Finite G] {L M T D D₂ : Subgroup G} {n : ℕ} {a : G}
@@ -70,9 +66,9 @@ theorem X₂_le_D₂ : (zc T).map (MulAut.conj a).toMonoidHom ≤ D₂ := h.D₂
 
 theorem card_D₂_mul : Nat.card D₂ * Nat.card ↥(zc T ⊓ (zc T).map (MulAut.conj a).toMonoidHom) =
     Nat.card (zc T) * Nat.card (zc T) := by
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := (zc T).map (MulAut.conj a).toMonoidHom) (B := zc T)
-    (fun _ hx => mem_normalizer_of_commute fun _ hz =>
+    (fun _ hx => sec8t84g3b_norm_of_cent fun _ hz =>
       h.D₂_comm _ (h.zc_le_D₂ hx) _ (h.X₂_le_D₂ hz))
   have hc : Nat.card ((zc T).map (MulAut.conj a).toMonoidHom) = Nat.card (zc T) :=
     Subgroup.card_map_of_injective (MulAut.conj a).injective

@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiFact37Common
 public import CFSG.Quasithin.Background.FFC10A
 public import CFSG.CGT.Timmesfeld75.L2Aut
 import CFSG.Open.MatrixFixedVectors
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
 
 public section
 
@@ -20,16 +21,6 @@ open scoped MatrixGroups
 
 variable {W : Type} [CommGroup W]
 
-
-private theorem card_le_of_forall_mulVec_eq {K : Type} [Field K] [Finite K]
-    {a : Matrix (Fin 2) (Fin 2) K} (ha : a ≠ 1) (S : AddSubgroup (Fin 2 → K))
-    (hS : ∀ x ∈ S, a.mulVec x = x) : Nat.card S ≤ Nat.card K := by
-  have hinj : Function.Injective (fun x : S =>
-      (⟨(x : Fin 2 → K), hS x x.2⟩ : {v : Fin 2 → K // a.mulVec v = v})) := by
-    intro x y h
-    exact Subtype.ext (congrArg (fun z : {v : Fin 2 → K // a.mulVec v = v} => (z : Fin 2 → K)) h)
-  exact (Nat.card_le_card_of_injective _ hinj).trans
-    (CFSG.Open.StatedAPI.card_mulVec_fixed_le ha)
 
 
 
@@ -179,7 +170,7 @@ theorem subgroupOf_normal_of_isSubnormal_of_isSLn {Y L : Subgroup (MulAut W)} (h
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num : 0 < 2) hm
-  have := CFSG.LocalAnalysis.RankThreeUC.S15.K421SpSLProof.isSimpleGroup_sl2_charTwo h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   have hs : IsSimpleGroup ↥(L.subgroupOf Y) :=
     MulEquiv.isSimpleGroup (((Subgroup.subgroupOfEquivOfLe hLY).trans e).trans
       (specialLinearGroupEquivStatedSL 2 K).symm)

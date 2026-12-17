@@ -71,7 +71,7 @@ theorem eq_klein_of_fourGroup {N : Subgroup (Perm (Fin 5))}
     by_contra hsq
     have hc := five_distinct σ h4fix hfpf hsq
     have hτ : cyc 0 1 2 ∈ altOn ({0, 1, 2, 3} : Finset (Fin 5)) :=
-      cyc_mem_altOn_of_mem (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      BHS6.cyc_mem_altOn (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     have hsub : (({1, σ, σ * σ, σ * σ * σ, cyc 0 1 2 * σ * (cyc 0 1 2)⁻¹} :
         Finset (Perm (Fin 5))) : Set (Perm (Fin 5))) ⊆ (N : Set (Perm (Fin 5))) := by
       intro x hx
@@ -98,7 +98,7 @@ theorem tau3_sB : tau3 * sB * tau3⁻¹ = sC := by decide +kernel
 theorem tau3_sC : tau3 * sC * tau3⁻¹ = sA := by decide +kernel
 
 theorem tau3_mem : tau3 ∈ altOn ({0, 1, 2, 3} : Finset (Fin 5)) :=
-  cyc_mem_altOn_of_mem (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  BHS6.cyc_mem_altOn (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
 @[expose] def qvec (X Y z : ZMod 2) : ↥(coreMod 5) :=
   mkEven ![X + Y + z, X + z, Y + z, z, 0] (by

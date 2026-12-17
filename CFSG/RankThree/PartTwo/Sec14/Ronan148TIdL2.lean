@@ -45,7 +45,7 @@ theorem l2_ident {X : Type} [Group X] [Finite X] {P : Subgroup (MulAut X)} {K₀
     by_cases hk3 : 3 ≤ k
     ·
       have hP := h3X (((SubgroupLists.rootGroupPSL2 F).map e.symm.toMonoidHom).map K₀.subtype)
-        (isElemAbelian_map_subtype ?_)
+        (LocalAnalysis.GLTheoremB.MovingAround.Lemma1211.isElemAbelian_map_val ?_)
       · rw [Subgroup.card_map_of_injective K₀.subtype_injective,
           Subgroup.card_map_of_injective e.symm.injective, SubgroupLists.card_rootGroupPSL2,
           hF] at hP

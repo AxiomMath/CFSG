@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HSU3
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34QConj
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,7 +22,7 @@ theorem two_mul_rk_le_rkIdx (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hΓ := hasScalarCommutant' (by omega : 1 ≤ n) hK
   have hrk2 : rk ↥A ≤ n + 1 := (rk_le_pRank le_rfl hAel).trans (pRank_le (by omega) hK hAN)
   have hcardA : Nat.card A = 2 ^ rk ↥A :=
-    card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hAel)
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hAel)
   have hmono : ∀ a ∈ A, rkIdx (fixV (Subgroup.zpowers a)) ≤ rkIdx (fixV A) := fun a ha =>
     rkIdx_anti (fun v hv y hy => hv y ((Subgroup.zpowers_le).mpr ha hy))
   by_cases hlin : A ≤ linSub
@@ -185,7 +186,7 @@ omit [Finite K] in
 theorem fixV_rootImage :
     fixV (rootImage K n) = fixV (Subgroup.zpowers (tSwap (K := K) n)) := by
   ext x
-  rw [mem_fixV_rootImage_iff, mem_fixV_zpowers_iff]
+  rw [mem_fixV_rootImage_iff, mem_fixV_zpowers_iff_apply]
   constructor
   · intro hx
     apply Multiplicative.toAdd.injective
@@ -294,7 +295,7 @@ theorem le_rk_rootImage (hK : Nat.card K = (2 ^ n) ^ 2) : n ≤ rk ↥(rootImage
     apply Subtype.ext
     simpa using h1
   have hp := card_eq_two_pow_of_isPGroup
-    (E3.isPGroup_of_isElemAbelian2 (isElemAbelian2_rootImage (K := K) (n := n)))
+    (IsElemAbelian2.isPGroup (isElemAbelian2_rootImage (K := K) (n := n)))
   rw [hp] at hcard
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hcard
 
@@ -308,7 +309,7 @@ theorem B45U3.qOf_qhatOf_eq_two {V : Type} [CommGroup V] [Finite V]
     qOf G = ((2 : ℚ) : WithTop ℚ) ∧ qhatOf G = ((2 : ℚ) : WithTop ℚ) := by
   obtain ⟨K, _, _, hK, hreal⟩ := hL
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
-    Nat.prime_two (by omega : 1 ≤ 2 * n) (SU3.card_eq_two_pow hK)
+    Nat.prime_two (by omega : 1 ≤ 2 * n) (card_eq_two_pow_of_card hK)
   obtain ⟨e, h1, h2⟩ := exists_transport_natural hreal hLG hGN
   have : Finite (StdMod (Fin 3) K) := Finite.of_equiv V e.toEquiv
   have hq : qOf G = qOf (G.map (congrHom e)) := (H13.kq_map_congr e G 2).symm

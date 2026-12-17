@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Theta.TwoPlaneQuotient
 public import CFSG.RankThree.Theta.TwoPlaneAlpha
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,18 +14,6 @@ open CFSG CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
 open scoped commutatorElement
 
 namespace TwoStarComponents
-
-theorem eq_one_of_pow_two_pow_of_pow_three {M : Type*} [Group M] {z : M} {n : ℕ}
-    (h2 : z ^ 2 ^ n = 1) (h3 : z ^ 3 = 1) : z = 1 := by
-  have hcop : Nat.Coprime (2 ^ n) 3 :=
-    Nat.Coprime.pow_left n (by norm_num : Nat.Coprime 2 3)
-  have h := pow_gcd_eq_one.2 ⟨h2, h3⟩
-  rwa [hcop, pow_one] at h
-
-theorem exists_pow_two_pow_eq_one {M : Type*} [Group M] {P : Subgroup M} (hP : IsPGroup 2 P)
-    {x : M} (hx : x ∈ P) : ∃ n : ℕ, x ^ 2 ^ n = 1 := by
-  obtain ⟨n, hn⟩ := hP ⟨x, hx⟩
-  exact ⟨n, by simpa using congrArg Subtype.val hn⟩
 
 theorem pow_three_eq_one_of_mem_centralLine {X : Type*} [Group X] {c : X} (hc3 : c ^ 3 = 1)
     {z : Subgroup.centralizer ({c} : Set X)} (hz : z ∈ centralLine c) : z ^ 3 = 1 := by
@@ -82,10 +73,10 @@ theorem pCore_centralizer_le_map (hNc : N ≤ Subgroup.center C) (hN3 : ∀ z �
   set Yh : Subgroup C := D.comap π with hYh
   set T : Subgroup C := inSubgroup (CFSG.pCore 2) Yh with hT
   have hyY : y ∈ Yh := Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  have hT2 : IsPGroup 2 T := SteinbergBY.isPGroup_inSubgroup_pCore 2 Yh
+  have hT2 : IsPGroup 2 T := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 Yh
   have hTY : T ≤ Yh := SteinbergBY.inSubgroup_pCore_le 2 Yh
   have hYT : Yh ≤ Subgroup.normalizer (T : Set C) :=
-    SteinbergBY.le_normalizer_inSubgroup_pCore 2 Yh
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 Yh
   have hTcomm : ∀ t ∈ T, t * y = y * t := by
     intro t ht
     have hyt : y * t⁻¹ * y⁻¹ ∈ T :=
@@ -250,12 +241,12 @@ theorem twoStarConditionAt_of_centralizers {A : Subgroup X}
       obtain ⟨v, hv, hvx⟩ := pCore_centralizer_le_map N hNc hN3 y hxm
       exact ⟨v, hv, hvx⟩
     obtain ⟨u, hu, hux⟩ := hxy ⟨y₀, hAC hy₀A⟩ hy₀A hy₀c
-    obtain ⟨a, ha⟩ := exists_pow_two_pow_eq_one (SteinbergBY.isPGroup_inSubgroup_pCore 2 _) hu
+    obtain ⟨a, ha⟩ := exists_pow_two_pow_eq_one (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _) hu
     have hall : ∀ y ∈ A, y ∉ Subgroup.zpowers c →
         (u : X) ∈ inSubgroup (CFSG.pCore 2) (C ⊓ Subgroup.centralizer ({y} : Set X)) := by
       intro y hyA hyc
       obtain ⟨v, hv, hvx⟩ := hxy ⟨y, hAC hyA⟩ hyA hyc
-      obtain ⟨b, hb⟩ := exists_pow_two_pow_eq_one (SteinbergBY.isPGroup_inSubgroup_pCore 2 _) hv
+      obtain ⟨b, hb⟩ := exists_pow_two_pow_eq_one (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _) hv
       rw [eq_of_mk_eq N hNc hN3 ha hb (hux.trans hvx.symm)]
       rw [← hPy ⟨y, hAC hyA⟩]
       exact ⟨v, hv, rfl⟩

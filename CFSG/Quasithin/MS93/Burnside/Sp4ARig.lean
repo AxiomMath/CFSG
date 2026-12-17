@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S512NCoc
 public import CFSG.Quasithin.MS93.S33SpShape
 public import CFSG.Quasithin.MS93.S33LamM
 public import CFSG.Quasithin.MS93.S34FFlat
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -21,9 +22,9 @@ theorem burnsideSp4A_rig_phi_eq_one (h : PUHyp M T L) {F : Type} [Field F]
     (hφ : IsSumOfNaturalModulesVia (L ⊔ pCoreOf 2 M) (Uq M T L) (Uq M T L ⊓ Zq M L) φ false 1)
     (x : ↥(L ⊔ pCoreOf 2 M)) (hx : (x : G) ∈ pCoreOf 2 M) : φ x = 1 := by
   obtain ⟨c⟩ := MSP.nonempty_natCoord hφ
-  refine (S33.image_eq_one_iff h (sup_le h.L_le (pCoreOf_le' M)) c x).2
-    ⟨pCoreOf_le' M hx, fun u hu => ?_⟩
-  have hc := Subgroup.mem_centralizer_iff.mp (S34F.pCoreOf_le_centralizer_Uq h hx) u hu
+  refine (S33.image_eq_one_iff h (sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)) c x).2
+    ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hx, fun u hu => ?_⟩
+  have hc := Subgroup.mem_centralizer_iff.mp (S38H.pCoreOf_le_centralizer_Uq h hx) u hu
   rw [commutatorElement_eq_one_iff_mul_comm.2 hc]
   exact one_mem _
 
@@ -35,7 +36,7 @@ theorem burnsideSp4A_rig_surj_L (h : PUHyp M T L) {F : Type} [Field F]
   obtain ⟨x, rfl⟩ := hφs y
   have hx : (x : G) ∈ ((L ⊔ pCoreOf 2 M : Subgroup G) : Set G) := x.2
   rw [Subgroup.coe_mul_of_left_le_normalizer_right L (pCoreOf 2 M)
-    (h.L_le.trans (MS93.le_normalizer_pCoreOf M))] at hx
+    (h.L_le.trans (AGLEmbeddingD2.le_normalizer_twoCore M))] at hx
   obtain ⟨l, hl, t, ht, hlt⟩ := hx
   refine ⟨⟨l, hl⟩, ?_⟩
   have htK : t ∈ L ⊔ pCoreOf 2 M := Subgroup.mem_sup_right ht
@@ -61,7 +62,7 @@ theorem burnsideSp4A_rigid_pre_zm (h : PUHyp M T L) {k : ℕ} {F : Type} [Field 
       false 1 := by
     rw [h.Uq_inf_Zq]
     exact hφ
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hα := burnsideSp4A_rig_surj_L h hφs hφ'
   have hnatL : IsSumOfNaturalModulesVia L (Uq M T L) (Uq M T L ⊓ Zq M L)
       (φ.comp (Subgroup.inclusion (le_sup_left : L ≤ L ⊔ pCoreOf 2 M))) false 1 := by

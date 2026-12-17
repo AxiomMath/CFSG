@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.TCF.Ree
 public import CFSG.RankThree.PartOne.TCF.TitsPair
 public import CFSG.RankThree.PartOne.TCF.TitsFixed
 public import CFSG.RankThree.PartOne.TCF.Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,7 +80,7 @@ theorem twoExcPair :
   have hD' : IsComponentOf (Subgroup.centralizer ({φ x} : Set (ReeTag.F4.reeGamma K a)))
       (D.map φ.toMonoidHom) := by
     have h := isComponentOf_map_mulEquiv φ hD
-    rwa [map_centralizer_singleton_mulEquiv_good φ x] at h
+    rwa [lmap_centralizer φ x] at h
   have hDN : D.map φ.toMonoidHom = N := hNcomp _ hD'
   have lift : ∀ s : ↥(commutator ↥(fixSub φβ)),
       s * ⟨⟨φ x, hxF⟩, hxc⟩ = ⟨⟨φ x, hxF⟩, hxc⟩ * s → (∃ k : ℕ, orderOf s = 2 ^ k) →

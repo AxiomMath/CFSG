@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.Background.F8G2
 public import CFSG.Quasithin.Vol2.Ch12Sec6Ex
 public import CFSG.Quasithin.Vol2.Ch12Sec6Pm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -22,14 +25,11 @@ namespace S126L1b
 
 variable {G : Type} [Group G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
-theorem comm_of_mem {a b : G} (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a :=
-  congrArg Subtype.val (mul_comm (⟨a, ha⟩ : ↥V) ⟨b, hb⟩)
-
 theorem exists_actsAs_of_mem_L (F : Frame126 T L V) {l : G} (hlL : l ∈ L)
     (hl : l ∈ Subgroup.normalizer (V : Set G)) :
     ∃ σ : ↥(alternatingGroup (Fin 8)),
       conjAct V ⟨l, hl⟩ = ((F.π σ : ↥(autOn L V)) : MulAut ↥V) ∧ ActsAs F l σ := by
-  have ha : conjAct V ⟨l, hl⟩ ∈ autOn L V := mem_autOn_iff_exists.mpr ⟨l, hl, hlL, rfl⟩
+  have ha : conjAct V ⟨l, hl⟩ ∈ autOn L V := FLc.mem_autOn_iff.mpr ⟨l, hl, hlL, rfl⟩
   obtain ⟨σ, hσ⟩ := F.π_surj ⟨_, ha⟩
   have h : conjAct V ⟨l, hl⟩ = ((F.π σ : ↥(autOn L V)) : MulAut ↥V) := by rw [hσ]
   exact ⟨σ, h, actsAs_of_pi F hl σ h⟩
@@ -97,7 +97,7 @@ theorem mem_centralizer_of_actsAs_one (F : Frame126 T L V) (hVL : ⁅V, L⁆ = V
         _ = f⁻¹ := by group
     have e4 : c * (w * f⁻¹) = w * f⁻¹ * c :=
       (Subgroup.mem_centralizer_iff.1 hcV _ (V.mul_mem hwV (V.inv_mem hfV))).symm
-    have e5 : f * (v * w) = v * w * f := comm_of_mem hfV (V.mul_mem hv hwV)
+    have e5 : f * (v * w) = v * w * f := comm_of_mem_M₁ hfV (V.mul_mem hv hwV)
     calc t * (v * l * v⁻¹ * l⁻¹) * t⁻¹
         = (t * v * t⁻¹) * (t * l * t⁻¹) * (t * v * t⁻¹)⁻¹ * (t * l * t⁻¹)⁻¹ := by group
       _ = f * v * (c * l) * (f * v)⁻¹ * (c * l)⁻¹ := by rw [e1, e2]
@@ -132,7 +132,7 @@ theorem permAct_eset {σ : Perm (Fin 8)} (hσ : ∀ i : Fin 8, (i.val < 4 ↔ (�
   simp only [eset, toAdd_ofAdd]
   have key : σ⁻¹ i ∈ ({0, 1, 2, 3} : Finset (Fin 8)) ↔ i ∈ ({0, 1, 2, 3} : Finset (Fin 8)) := by
     have h1 := hσ (σ⁻¹ i)
-    rw [S126Ex.perm_apply_inv] at h1
+    rw [CFSG.perm_apply_inv] at h1
     rw [mem_0123, mem_0123]
     exact h1
   split_ifs with h1 h2 h2
@@ -178,7 +178,7 @@ theorem mem_normalizer_V1 (F : Frame126 T L V) {g : G} {σ : Perm (Fin 8)}
   refine ⟨conj_mem_V1 F hgN hg hσ, fun hx => ?_⟩
   have hσ' : ∀ i : Fin 8, (i.val < 4 ↔ (σ⁻¹ i).val < 4) := fun i => by
     have h1 := hσ (σ⁻¹ i)
-    rw [S126Ex.perm_apply_inv] at h1
+    rw [CFSG.perm_apply_inv] at h1
     exact h1.symm
   have h := conj_mem_V1 F (Subgroup.inv_mem _ hgN) hg.inv hσ' hx
   have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
@@ -188,7 +188,7 @@ theorem exists_mem_L1 [Finite G] (F : Frame126 T L V) {c : Perm (Fin 8)}
     (hc : c ∈ alternatingGroup (Fin 8)) (hc3 : c ^ 3 = 1)
     (hcb : ∀ i : Fin 8, (i.val < 4 ↔ (c i).val < 4)) :
     ∃ l ∈ Li L F.V1, l ∈ Subgroup.normalizer (V : Set G) ∧ ActsAs F l c := by
-  obtain ⟨l, hl, hlL, hla⟩ := mem_autOn_iff_exists.mp (F.π ⟨c, hc⟩).2
+  obtain ⟨l, hl, hlL, hla⟩ := FLc.mem_autOn_iff.mp (F.π ⟨c, hc⟩).2
   have hact : ActsAs F l c := actsAs_of_pi F hl ⟨c, hc⟩ hla
   have hlX : l ∈ L ⊓ Subgroup.normalizer (F.V1 : Set G) := ⟨hlL, mem_normalizer_V1 F hl hact hcb⟩
   obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper _ hlX
@@ -310,28 +310,6 @@ theorem le_centralizer_of_isMaxElemAbelian [Finite G] (F : Frame126 T L V)
   rw [hbot, Subgroup.mem_bot] at h1
   exact (hker ⟨a, ha⟩).1 h1
 
-omit [IsMulCommutative ↥V] in
-theorem isElemAbelian_of_reduced {X : Subgroup G} (hVX : V ≤ X)
-    (hred : IsPrimeReduced 2 (V.subgroupOf X)) : IsElemAbelian 2 V := by
-  have := hred.isElementaryAbelian
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have h := mul_comm (⟨⟨a, hVX a.2⟩, Subgroup.mem_subgroupOf.mpr a.2⟩ : ↥(V.subgroupOf X))
-      ⟨⟨b, hVX b.2⟩, Subgroup.mem_subgroupOf.mpr b.2⟩
-    exact congrArg (fun z : ↥(V.subgroupOf X) => ((z : ↥X) : G)) h
-  · have h2 := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := V.subgroupOf X)
-      (⟨x, hVX hx⟩ : ↥X) (Subgroup.mem_subgroupOf.mpr hx)
-    simpa using congrArg Subtype.val h2
-
-omit [IsMulCommutative ↥V] in
-theorem normalizer_le_normalizer_thompsonJ (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (thompsonJ X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have e : B6.conjSub g X = X := B6.conjSub_eq_self hg
-  have h1 := B6.thompsonJ_conjSub X g
-  rw [e] at h1
-  exact h1.symm
-
 theorem part4 [Finite G] (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight)
     (F : Frame126 T L V) (hH : Hyp126 G T L V) :
     thompsonJ (Ri T L F.V1) = thompsonJ (T ⊓ Subgroup.centralizer (V : Set G)) ∧
@@ -364,13 +342,13 @@ theorem part4 [Finite G] (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h3228 : Stmt3_
     · exact (sup_le_sup_right hL1L T).trans
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T))
   have hVC : V ≤ Subgroup.centralizer (V : Set G) := fun v hv =>
-    Subgroup.mem_centralizer_iff.2 fun w hw => comm_of_mem hw hv
+    Subgroup.mem_centralizer_iff.2 fun w hw => comm_of_mem_M₁ hw hv
   have hVR1 : V ≤ Ri T L F.V1 := (le_inf hVT hVC).trans hQR1
   have hJ : thompsonJ (Ri T L F.V1) ≤ T ⊓ Subgroup.centralizer (V : Set G) :=
     iSup₂_le fun A hA => le_inf (hA.1.trans hR1T)
       (le_centralizer_of_isMaxElemAbelian F hTV hTL hLV hVL hVe hR1T hVR1 hA)
   have hJeq : thompsonJ (T ⊓ Subgroup.centralizer (V : Set G)) = thompsonJ (Ri T L F.V1) :=
-    B6.thompsonJ_eq_of_le hJ hQR1
+    QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hJ hQR1
   refine ⟨hJeq.symm, ?_⟩
   have hJ1 : thompsonJ (T ⊓ Subgroup.centralizer (V : Set G)) ≠ ⊥ := by
     obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian (T ⊓ Subgroup.centralizer (V : Set G))
@@ -385,16 +363,16 @@ theorem part4 [Finite G] (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h3228 : Stmt3_
       Subgroup.normalizer (thompsonJ (T ⊓ Subgroup.centralizer (V : Set G)) : Set G) := by
     rw [← hQ]
     exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
-      (normalizer_le_normalizer_thompsonJ _)
+      (LocalAnalysis.RankThreeTheoremC.Generic49U3.normalizer_le_normalizer_thompsonJ' _)
   obtain ⟨-, h331B⟩ := h331 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow
   obtain ⟨⟨-, -, huniq⟩, -⟩ := h331B L hyp.maximal hyp.quasisimple
   rw [hyp.conjClosure_eq] at huniq
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨thompsonJ (T ⊓ Subgroup.centralizer (V : Set G)), hJ1, hJ2, rfl⟩ : IsTwoLocal _)
   have hM'eq := huniq M' hM' (hLTJ.trans hle)
   calc Subgroup.normalizer (Ri T L F.V1 : Set G)
       ≤ Subgroup.normalizer (thompsonJ (Ri T L F.V1) : Set G) :=
-        normalizer_le_normalizer_thompsonJ _
+        LocalAnalysis.RankThreeTheoremC.Generic49U3.normalizer_le_normalizer_thompsonJ' _
     _ = Subgroup.normalizer (thompsonJ (T ⊓ Subgroup.centralizer (V : Set G)) : Set G) := by
         rw [hJeq]
     _ ≤ M' := hle

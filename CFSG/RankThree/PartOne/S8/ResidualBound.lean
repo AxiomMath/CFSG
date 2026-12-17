@@ -17,10 +17,6 @@ open CFSG.Blueprint (Catalog)
 open CFSG.SectionRank (IsKGroupCat)
 open scoped Pointwise
 
-theorem catalog_of_comm_simple (S : Type) [Group S] [Finite S] [IsSimpleGroup S]
-    (hcomm : ∀ a b : S, a * b = b * a) : Catalog S :=
-  CFSG.SectionRank.catalog_containsAbelianSimple S hcomm
-
 theorem isKGroupCat_of_isKGroup (hbridge : TauCetiCatalogBridge) {X : Type} [Group X] [Finite X]
     (hK : CFSG.IsKGroup X) : IsKGroupCat X :=
   KCore.KGroupAllSimple.mono_of_nonab CFSG.SectionRank.catalog_containsAbelianSimple hbridge hK

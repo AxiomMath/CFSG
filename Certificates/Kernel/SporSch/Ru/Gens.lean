@@ -199,11 +199,6 @@ theorem ns0_eq : ruNs0A = unpack 4060 12 Ns0 := by
 theorem ns1_eq : ruNs1A = unpack 4060 12 Ns1 := by
   rw [ruNs1A, hi_eq, h_eq, n1_eq, compEqK_sound cHN1, compEqK_sound cNs1]
 
-theorem dword_zero : ∀ (D : List (List Int)) (j : Nat), dword D 0 j = D.getD j []
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: D, j + 1 => dword_zero D j
-
 theorem sg_eq {i : Nat} (hi : i < 4) : ruSGensA[i]! = unpack 4060 12 (SG i) := by
   have hs : sgOK i = true := by
     rcases i with _ | _ | _ | _ | i
@@ -232,3 +227,38 @@ theorem basic : isInvA 4060 ruA0A (ruInv ruA0A) = true ∧ isInvA 4060 ruA1A (ru
 end CertificateChecks.KernelSporSch.RuG
 
 end
+
+namespace CertificateChecks.KernelSporSch.RuJ
+open CFSG.KC.Enum
+open CFSG.KS
+open CertificateChecks.KernelSporSch
+set_option maxRecDepth 400000
+
+public theorem a0R : allN 4060 (fun i => Nat.blt (pg 12 (mask 12) RuG.A0 i) 4060) = true := by quickRfl
+
+end CertificateChecks.KernelSporSch.RuJ
+
+namespace CertificateChecks.KernelSporSch.RuJ
+open CFSG.KC.Enum
+open CFSG.KS
+open CertificateChecks.KernelSporSch
+set_option maxRecDepth 400000
+
+public theorem a1R : allN 4060 (fun i => Nat.blt (pg 12 (mask 12) RuG.A1 i) 4060) = true := by quickRfl
+
+end CertificateChecks.KernelSporSch.RuJ
+
+namespace CertificateChecks.KernelSporSch.RuPres
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.Monster.B.Co2.Native
+open CFSG.Monster.B.Co2
+open CertificateChecks.KernelSporSch
+open CertificateChecks.KernelSporSch.RuG
+set_option maxRecDepth 400000
+
+public theorem hidA : idA 4060 = unpack 4060 12 (pidn 4060 12) := (idK_sound idOK).symm
+
+end CertificateChecks.KernelSporSch.RuPres

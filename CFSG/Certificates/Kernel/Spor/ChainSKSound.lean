@@ -101,12 +101,12 @@ theorem pointChain3_sound {n m s chunks : Nat} {S : Array (Array Nat)} {base : A
     unfold cschreierOK
     dsimp only
     rw [hsz i hi, (hst i hi).1]
-    refine CFSG.KS.PCC.parBelow_of fun h hh => allBelowN_iff'.2 fun j hj => ?_
+    refine GKS.parBelow_ofG fun h hh => allBelowN_iff'.2 fun j hj => ?_
     have hpt : PTS i h < n := (cbPt_facts (hp i hi h hh)).1
     have hstv := (hst i hi).2 j hj _ hpt
     rw [hptsv i hi h hh, hstv.1, hpos i hi _ hstv.2]
     have hs0 := hsch i hi h hh j hj
-    simp only [schK, strictB_v] at hs0
+    simp only [schK, KC.C690.gcSB] at hs0
     rw [bAnd_iff] at hs0
     obtain ⟨hk, hs0⟩ := hs0
     have hk' : POS i (stepX F FI (IDX i) (LEN i) j (PTS i h)) < Mr i := Nat.blt_eq.mp hk

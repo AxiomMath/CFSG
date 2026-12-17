@@ -111,7 +111,7 @@ theorem normalizer_inf_le_normalizer_Vv :
       Subgroup.normalizer (S.Vv : Set G) := by
   intro g hg
   obtain ⟨hgN, hgv⟩ := Subgroup.mem_inf.mp hg
-  refine B6.mem_normalizer_of_forall_mem (fun x hx => S.conj_mem_Vv hgN hgv hx) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (fun x hx => S.conj_mem_Vv hgN hgv hx) fun x hx => ?_
   simpa using S.conj_mem_Vv (Subgroup.inv_mem _ hgN) (Subgroup.inv_mem _ hgv) hx
 
 theorem Vv_le_of_gen {Y : Subgroup G} (l : ↥(Subgroup.normalizer (V : Set G)))
@@ -261,7 +261,7 @@ theorem le_normalizer_V_of_Vv (h1326 : Input1326Two)
       S.Vv_le_V ((Subgroup.mem_normalizer_iff.mp hkN _).mp hb₀)
     exact (Subgroup.mem_normalizer_iff.mp l'.2 _).mp h5
   intro g hg
-  refine B6.mem_normalizer_of_forall_mem (key g hg) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key g hg) fun x hx => ?_
   simpa using key g⁻¹ (Subgroup.inv_mem _ hg) x hx
 
 theorem le_normalizer_Vv_of_thompsonJ (h1222 : Stmt12_2_2)
@@ -292,7 +292,7 @@ theorem le_normalizer_Vv_of_thompsonJ (h1222 : Stmt12_2_2)
   replace hUe : IsElemAbelian 2 S.Uv := hUe
   have hUN : Gv ≤ Subgroup.normalizer (S.Uv : Set G) := le_normalizer_conjClosure S.V1 Gv
   have hUT : S.Uv ≤ T ⊓ Gv :=
-    hUc.trans (inf_le_left.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl))
+    hUc.trans (inf_le_left.trans (F53Push.pCoreOf_le_of_sylow hsyl))
   have hb : baum T = baum ((T ⊓ Gv) ⊓ Subgroup.centralizer (S.Uv : Set G)) := by
     rw [← baum_eq_baum_centralizer hUe hUT (le_inf (B6.thompsonJ_le _) hJ)]
     exact S.lemma_13_6_4.1.symm
@@ -312,7 +312,7 @@ theorem le_normalizer_Vv_of_thompsonJ (h1222 : Stmt12_2_2)
   have hGN : Gv ≤ Subgroup.normalizer
       ((Gv ⊓ Subgroup.centralizer (S.Uv : Set G) : Subgroup G) : Set G) := by
     intro g hg
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · exact ⟨Gv.mul_mem (Gv.mul_mem hg hx.1) (Gv.inv_mem hg), hcent g hg x hx.2⟩
     · have h1 := hcent g⁻¹ (Gv.inv_mem hg) x hx.2
       rw [inv_inv] at h1

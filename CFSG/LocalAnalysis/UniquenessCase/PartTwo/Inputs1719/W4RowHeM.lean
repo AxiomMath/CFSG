@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowLiftEqui
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowHePack
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeFacts
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.Heisenberg
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,11 +21,6 @@ open CFSG.Blueprint CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.X1
   CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
 
 namespace W4Row
-
-private theorem orderOf_two_zmod_five : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
 
 private theorem he_e25_index_twenty {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w * w = 1) {ψ : ↥heP →* MulAut W} (hψ : Function.Injective ψ)
@@ -148,7 +144,7 @@ private theorem he_inv_index_sq
   have hzidx : (fixV (zpowers (ψ p))).index = (fixV (zpowers (ψ P₁))).index := by
     change (fixV (zpowers (ψ (c * P₁ * c⁻¹)))).index = (fixV (zpowers (ψ P₁))).index
     rw [map_mul, map_mul, map_inv]
-    rw [CFSG.QuasithinUnique.Setup.X1.index_fixV_conj (ψ c) (ψ P₁)]
+    rw [HatM22.index_fixV_conj (ψ c) (ψ P₁)]
   have hsq := index_fixV_le_sq_of_inverts (W := W) (p := 5) (by norm_num) hz.1 ht2 hz.2
   calc 2 ^ 20 ≤ (fixV (zpowers (ψ P₁))).index := ha20
     _ = (fixV (zpowers (ψ p))).index := hzidx.symm

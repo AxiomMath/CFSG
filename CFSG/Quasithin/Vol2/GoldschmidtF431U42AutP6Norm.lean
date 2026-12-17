@@ -13,9 +13,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem conjSub_card (g : G) (X : Subgroup G) : Nat.card ↥(B6.conjSub g X) = Nat.card ↥X :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-
 theorem conjSub_cenOf (g f : G) : B6.conjSub g (cenOf f) = cenOf (g * f * g⁻¹) := by
   ext x
   rw [B6.mem_conjSub, cenOf, cenOf, Subgroup.mem_centralizer_singleton_iff,

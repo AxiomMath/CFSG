@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcE6TwistedReps
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcE6Reps
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
 
 public noncomputable section
 
@@ -42,20 +44,14 @@ theorem pos_perm
     (hp : 0 < height δ) :
     IsRoot TwistTag.E6.tag (permLattice TwistTag.E6.perm δ) ∧
       0 < height (permLattice TwistTag.E6.perm δ) :=
-  ⟨hδ.permLattice TwistTag.E6.cartan_perm, by rw [height_permLattice]; exact hp⟩
-
-theorem pinnedX_mem_posUnipotent
-    {δ : Fin TwistTag.E6.tag.rank → ℤ}
-    (hδ : IsRoot TwistTag.E6.tag δ) (hp : 0 < height δ) (c : K) :
-    pinnedX TwistTag.E6.tag K δ c ∈ posUnipotent TwistTag.E6.tag K :=
-  pinnedX_mem_rootSpan (S := {α | IsRoot TwistTag.E6.tag α ∧ 0 < height α}) ⟨hδ, hp⟩ c
+  ⟨hδ.permLattice TwistTag.E6.cartan_perm, by rw [ToralSign.height_permLattice]; exact hp⟩
 
 theorem twistedE6PairX_mem_posUnipotent
     (σ : K →+* K) {δ : Fin TwistTag.E6.tag.rank → ℤ}
     (hδ : IsRoot TwistTag.E6.tag δ) (hp : 0 < height δ) (s : K) :
     twistedE6PairX σ δ s ∈ posUnipotent TwistTag.E6.tag K :=
-  mul_mem (pinnedX_mem_posUnipotent hδ hp s)
-    (pinnedX_mem_posUnipotent (pos_perm hδ hp).1 (pos_perm hδ hp).2 (σ s))
+  mul_mem (StandardType.KG82.pinnedX_mem_posUnipotent hδ hp s)
+    (StandardType.KG82.pinnedX_mem_posUnipotent (pos_perm hδ hp).1 (pos_perm hδ hp).2 (σ s))
 
 theorem residualMem_conj_of_gens
     [Finite K] [CharP K 2] {σ : K →+* K}
@@ -146,7 +142,7 @@ theorem residualMem_conj_u
       twistedE6PairX σ.toRingHom δ 1 ∈ heightSeries TwistTag.E6.tag K 4 := by
     intro δ hδ h4
     have h4' : 4 ≤ height (permLattice TwistTag.E6.perm δ) := by
-      rw [height_permLattice]
+      rw [ToralSign.height_permLattice]
       exact h4
     exact mul_mem
       (pinnedX_mem_rootSpan
@@ -211,8 +207,8 @@ theorem residualMem_conj_v
   · rintro c (rfl | rfl | rfl | rfl)
     · exact twistedE6PairX_mem_posUnipotent σ.toRingHom h₁ (by decide) 1
     · exact twistedE6PairX_mem_posUnipotent σ.toRingHom h₂ (by decide) 1
-    · exact pinnedX_mem_posUnipotent h₃ (by decide) 1
-    · exact pinnedX_mem_posUnipotent h₄ (by decide) 1
+    · exact StandardType.KG82.pinnedX_mem_posUnipotent h₃ (by decide) 1
+    · exact StandardType.KG82.pinnedX_mem_posUnipotent h₄ (by decide) 1
   · rintro c (rfl | rfl | rfl | rfl)
     · exact hA (subset_closure ⟨_, hD.1, twistedE6PairX_mem_orbitGroup hσσ h₁ 1⟩)
     · exact hA (subset_closure ⟨_, hD.2.1, twistedE6PairX_mem_orbitGroup hσσ h₂ 1⟩)

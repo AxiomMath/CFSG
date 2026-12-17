@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617D
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,34 +26,14 @@ theorem mem_of_commute_rank_four (hG4 : pRank 2 G ≤ 4) {B : Subgroup G}
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 ht
       exact (Commute.zpow_right (show Commute b w from hwc b hb) m).eq
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hwo hz.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hwo hz.2 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hz.1) hwB
-  have hxel : CFSG.IsElementaryAbelian 2 ↥(zpowers w) := Th2.isElementaryAbelian_zpowers_of_orderOf_two hwo
+  have hxel : CFSG.IsElementaryAbelian 2 ↥(zpowers w) := isElementaryAbelian_zpowers_of_orderOf_two hwo
   have hrk := hcd.pRank_sup hBel hxel le_rfl le_rfl
   rw [Th2.pRank_zpowers_of_orderOf_two hwo] at hrk
   have h4 := pRank_le_top' (B ⊔ zpowers w)
   omega
-
-theorem inf_center_ne_bot_of_normal {X N : Subgroup G} (hX : IsPGroup 2 ↥X) (hNX : N ≤ X)
-    (hNn : X ≤ normalizer (N : Set G)) (hN : N ≠ ⊥) :
-    N ⊓ (X ⊓ centralizer (X : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent X := hX.isNilpotent
-  have hnormal : (N.subgroupOf X).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hNn
-  have hne : N.subgroupOf X ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [← Subgroup.map_subgroupOf_eq_of_le hNX, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (X : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ N ⊓ (X ⊓ Subgroup.centralizer (X : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
 
 theorem card_rootFour_sup_swap {F : Subgroup (Perm (Fin 7))} (hF : IsRootFour F)
     {t : Perm (Fin 7)} (ht : t.IsSwap) (hdis : ∀ i, (∃ f ∈ F, f i ≠ i) → t i = i) :
@@ -71,7 +52,7 @@ theorem card_rootFour_sup_swap {F : Subgroup (Perm (Fin 7))} (hF : IsRootFour F)
         · exact Or.inr (hdis i ⟨f, hf, hfi⟩)
       exact (Commute.zpow_right hdisj.commute m).eq
     · refine eq_bot_iff.2 fun g hg => ?_
-      rcases mem_zpowers_two ht2 hg.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two ht2 hg.2 with h0 | h0
       · simp [h0]
       · exfalso
         have hA : t ∈ alternatingGroup (Fin 7) := hF.1 (h0 ▸ hg.1)
@@ -110,13 +91,13 @@ theorem Obstr52.B_inf_ker {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52
   have hco : orderOf c = 2 := by
     rw [← Subgroup.orderOf_coe c]
     exact hb2
-  have hbk : c ∈ φ.ker := (actOn_eq_one_iff e hBN h.mem).2 (mem_CxK_self' h.comp.1).2
+  have hbk : c ∈ φ.ker := (actOn_eq_one_iff e hBN h.mem).2 (Generic.BProg.mem_CxK_self h.comp.1).2
   have hzk : zpowers c ≤ φ.ker := (zpowers_le).2 hbk
   have hzeq : zpowers c = φ.ker :=
     Subgroup.eq_of_le_of_card_ge hzk (by rw [hk2, Nat.card_zpowers, hco])
   have hβk : (⟨β, hβ⟩ : ↥B) ∈ φ.ker := (actOn_eq_one_iff e hBN hβ).2 hker
   rw [← hzeq] at hβk
-  rcases mem_zpowers_two hco hβk with h0 | h0
+  rcases eq_one_or_eq_of_mem_zpowers_two hco hβk with h0 | h0
   · left
     exact congrArg Subtype.val h0
   · right
@@ -131,7 +112,7 @@ theorem Obstr52.b_mem_of_normal_ker {B : Subgroup G} {b : G} {J : Subgroup G} (h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hBc, hBsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hBel
   set Z₂ : Subgroup G := N ⊓ (X ⊓ centralizer (X : Set G)) with hZ₂
-  have hZ₂ne : Z₂ ≠ ⊥ := inf_center_ne_bot_of_normal hX2 hNX hNn hN1
+  have hZ₂ne : Z₂ ≠ ⊥ := inf_center_ne_bot' hX2 hNX hNn hN1
   have hZ₂2 : IsPGroup 2 ↥Z₂ := hX2.to_le (inf_le_left.trans hNX)
   have hdvd : 2 ∣ Nat.card ↥Z₂ := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hZ₂2

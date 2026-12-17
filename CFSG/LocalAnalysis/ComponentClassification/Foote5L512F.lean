@@ -2,6 +2,7 @@ module
 
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511I
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
 
 public noncomputable section
 
@@ -45,7 +46,7 @@ theorem exists_mem_L_conj_t_of_noncentral (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S 
   set A' := conjugate A k with hA'def
   have hA'X : A' ≤ L ⊓ centralizer ({t} : Set G) := by
     intro a ha
-    rw [hA'def, mem_conjugate_iff] at ha
+    rw [hA'def, SolAltLit.mem_conjugate_iff_conj] at ha
     refine mem_inf.mpr ⟨?_, mem_centralizer_singleton_iff.mpr ?_⟩
     · have h1 := mul_mem (mul_mem (inv_mem hkL) (mem_inf.mp (hAR ha)).2) hkL
       rwa [show k⁻¹ * (k * a * k⁻¹) * k = a by group] at h1
@@ -54,12 +55,12 @@ theorem exists_mem_L_conj_t_of_noncentral (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S 
         _ = k⁻¹ * (x * (k * a * k⁻¹)) * k := by rw [h1]
         _ = t * a := by rw [← hk]; group
   have hA'2 : IsPGroup 2 A' := IsPGroup.of_card (n := 2) (by
-    rw [hA'def, card_conjugate_eq_card, hA4]
+    rw [hA'def, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hA4]
     norm_num)
   have hRX : IsSylowOf 2 (S ⊓ L) (L ⊓ centralizer ({t} : Set G)) :=
     h.R_sylow.of_le (le_inf inf_le_right fun ρ hρ =>
       mem_centralizer_singleton_iff.mpr (h.tZ ρ (mem_inf.mp hρ).1)) inf_le_left
-  obtain ⟨c, hcX, hc⟩ := exists_conj_le_of_isSylowOf hRX hA'X hA'2
+  obtain ⟨c, hcX, hc⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hRX hA'X hA'2
   have hct : c * t = t * c := mem_centralizer_singleton_iff.mp (mem_inf.mp hcX).2
   set g := k * c with hg
   have hgx : g⁻¹ * x * g = t := by
@@ -68,7 +69,7 @@ theorem exists_mem_L_conj_t_of_noncentral (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S 
       _ = t := by rw [← hct]; group
   have ht₁ : g⁻¹ * t * g ∈ S ⊓ L := by
     have h1 := hc (k⁻¹ * t * k) (by
-      rw [hA'def, mem_conjugate_iff, show k * (k⁻¹ * t * k) * k⁻¹ = t by group]
+      rw [hA'def, SolAltLit.mem_conjugate_iff_conj, show k * (k⁻¹ * t * k) * k⁻¹ = t by group]
       exact (mem_kleinFour_iff hx2 ht2 hxtc).mpr (Or.inr (Or.inr (Or.inl rfl))))
     rwa [show c⁻¹ * (k⁻¹ * t * k) * c = g⁻¹ * t * g by rw [hg]; group] at h1
   have ht₁2 : g⁻¹ * t * g * (g⁻¹ * t * g) = 1 := by
@@ -244,7 +245,7 @@ theorem exists_odd_three_cycle_L512 (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S ⊓ L,
       · calc n' ^ (3 * j) * n' ^ 3 * a * (n' ^ (3 * j) * n' ^ 3)⁻¹ =
             n' ^ (3 * j) * (n' ^ 3 * a * (n' ^ 3)⁻¹) * (n' ^ (3 * j))⁻¹ := by group
           _ = a := by rw [h3a, ih.2]
-  obtain ⟨m, hm, k, hk⟩ := exists_odd_pow_two_element n'
+  obtain ⟨m, hm, k, hk⟩ := exists_odd_pow_two_elt n'
   have h4k : ∀ r : ℕ, ∃ j : ℕ, 4 ^ r = 3 * j + 1 := by
     intro r
     induction r with

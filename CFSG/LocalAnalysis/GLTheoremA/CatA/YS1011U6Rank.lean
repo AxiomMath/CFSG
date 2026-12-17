@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -34,24 +35,17 @@ section Witness
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem u6_pRank_le_card (H : Subgroup X) : CFSG.Open.pRank 3 H ≤ Nat.card X := by
-  unfold CFSG.Open.pRank
-  refine csSup_le' ?_
-  rintro k ⟨E, -, -, hE⟩
-  have h1 : Nat.card E ≤ Nat.card X := Subgroup.card_le_card_group E
-  have h2 : k < 3 ^ k := Nat.lt_pow_self (by norm_num)
-  omega
 theorem u6_sSup_mem {A : Set ℕ} (hb : BddAbove A) (h : 2 ≤ sSup A) : sSup A ∈ A := by
   apply Nat.sSup_mem _ hb
   rcases A.eq_empty_or_nonempty with h0 | h0
-  · rw [h0, csSup_empty] at h
+  · rw [h0, sSup_empty] at h
     simp at h
   · exact h0
 theorem u6_witness_of_two_le (h : 2 ≤ CFSG.Assembly.RankThreeEven.localRank 3 X) :
     ∃ (P E : Subgroup X) (j : ℕ), P ≠ ⊥ ∧ IsPGroup 2 P ∧ CFSG.Open.IsElemAbelian 3 E ∧
       Nat.card E = 3 ^ j ∧ 2 ≤ j ∧ E ≤ Subgroup.normalizer (P : Set X) := by
   have hbA : BddAbove {k | ∃ H : Subgroup X, CFSG.Open.IsTwoLocal H ∧ CFSG.Open.pRank 3 H = k} :=
-    ⟨Nat.card X, by rintro k ⟨H, -, rfl⟩; exact u6_pRank_le_card H⟩
+    ⟨Nat.card X, by rintro k ⟨H, -, rfl⟩; exact RankThree.PartTwo.Sec21.FF79.ff79_pRank_le_card H⟩
   obtain ⟨H, hH, hHk⟩ := u6_sSup_mem hbA h
   have h2 : 2 ≤ CFSG.Open.pRank 3 H := by rw [hHk]; exact h
   obtain ⟨P, hP0, hP2, rfl⟩ := hH
@@ -111,7 +105,7 @@ theorem u6_two_le_of_cover (π : K →* X) (hπ : Function.Surjective π) (hk : 
   have hZQc : Nat.card (Subgroup.zpowers zQ) = 3 := by rw [Nat.card_zpowers, horder]
   have hZQN : Subgroup.zpowers zQ ≤ Subgroup.normalizer (K₂ : Set Q) :=
     Subgroup.zpowers_le.2 (Subgroup.center_le_normalizer _ hzQc)
-  have hcard1 := card_sup_mul_card_inf_of_le_normalizer (A := K₂) (B := Subgroup.zpowers zQ) hZQN
+  have hcard1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := K₂) (B := Subgroup.zpowers zQ) hZQN
   have hinf : Nat.card (K₂ ⊓ Subgroup.zpowers zQ : Subgroup Q) = 1 := by
     have d1 : Nat.card (K₂ ⊓ Subgroup.zpowers zQ : Subgroup Q) ∣ 3 :=
       hZQc ▸ Subgroup.card_dvd_of_le inf_le_right
@@ -311,7 +305,7 @@ theorem u6_two_le_of_cover (π : K →* X) (hπ : Function.Surjective π) (hk : 
   have hAS : A ≤ S := Subgroup.zpowers_le.2 w.2
   have hYN : Y ≤ Subgroup.normalizer (A : Set K) := fun y hy =>
     Subgroup.center_le_normalizer _ (hYZ hy)
-  have hAY := card_sup_mul_card_inf_of_le_normalizer (A := A) (B := Y) hYN
+  have hAY := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A) (B := Y) hYN
   have hAYinf : Nat.card (A ⊓ Y : Subgroup K) = 1 := by
     have hd : Nat.card (A ⊓ Y : Subgroup K) ∣ 3 := hAc ▸ Subgroup.card_dvd_of_le inf_le_left
     rcases (Nat.dvd_prime Nat.prime_three).1 hd with h1 | h1

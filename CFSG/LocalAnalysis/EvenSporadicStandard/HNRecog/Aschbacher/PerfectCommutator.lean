@@ -12,17 +12,6 @@ open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [Q.Normal]
 
-private theorem natCard_A5WrTwo : Nat.card A5WrTwo = 7200 := by
-  have : Finite (Multiplicative (ZMod 2)) := inferInstance
-  rw [RegularWreathProduct.card]
-  have h5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]
-    norm_num
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  rw [h5, h2]
-  norm_num
-
 theorem AschbacherHyp.commutator_commutator_eq_top [Finite C] (hC : AschbacherHyp C Q) :
     commutator ↥(commutator C) = ⊤ := by
   have hE : IsExtraspecialPGroup 2 Q := hC.plus.isExtraspecialPGroup
@@ -60,7 +49,7 @@ theorem AschbacherHyp.commutator_commutator_eq_top [Finite C] (hC : AschbacherHy
     have hLQ : commutator C = Q := le_antisymm hcomm_le_Q hQL
     obtain ⟨e⟩ := hC.quotient
     have hcard : Nat.card (C ⧸ Q) = 7200 := by
-      rw [Nat.card_congr e.toEquiv, natCard_A5WrTwo]
+      rw [Nat.card_congr e.toEquiv, Section3.card_A5WrTwo_eq]
     have h2eq : (2 : ℕ) = 7200 := by
       calc (2 : ℕ) = (commutator C).index := hC.index_commutator.symm
         _ = Q.index := by rw [hLQ]

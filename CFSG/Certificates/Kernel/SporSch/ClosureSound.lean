@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Fi22LH.Loops
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -42,7 +43,7 @@ private theorem closureK_firstIdx_eq (c : Nat) (f : Nat → Bool) :
     firstIdx c f = (List.range c).foldr (fun i s => if f i = true then i else s) c := by
   unfold firstIdx
   rw [Raw.Orb.foldN_eq]
-  simp only [Raw.Orb.nIf_eq]
+  simp only [KC.SlpM.chk_nIf]
 
 private theorem closureK_foldr_least (f : Nat → Bool) (k : Nat) : ∀ d : Nat,
     (∃ i, (i < k ∧ f i = true ∧ ∀ j < i, f j = false) ∧
@@ -84,7 +85,7 @@ private theorem closureK_stepC_cases {n w m c PP LP h k x tp r : Nat} {G E : Nat
         Nat.land (Nat.shiftRight LP (8 * x)) 255 = k ∧ r = x + 1)) := by
   have hF : failC = 1099511627776 := rfl
   unfold stepC at hr
-  simp only [Raw.Orb.nIf_eq, Raw.Orb.strictN_eq, Raw.Orb.bAnd_eq, htp] at hr
+  simp only [KC.SlpM.chk_nIf, QMdlK.strictN_q, Raw.Orb.bAnd_eq, htp] at hr
   by_cases hhx : h < x
   · refine ⟨hhx, ?_⟩
     rw [ite_eq_left (by simpa using hhx)] at hr
@@ -120,7 +121,7 @@ private theorem closureK_stepC_mono {n w m c PP LP h k x : Nat} {G E : Nat → N
     x ≤ stepC n w m G E c PP LP h k x ∧ stepC n w m G E c PP LP h k x ≤ 1099511627776 := by
   have hF : failC = 1099511627776 := rfl
   unfold stepC
-  simp only [Raw.Orb.nIf_eq, Raw.Orb.strictN_eq, Raw.Orb.bAnd_eq]
+  simp only [KC.SlpM.chk_nIf, QMdlK.strictN_q, Raw.Orb.bAnd_eq]
   by_cases hhx : h < x
   · rw [ite_eq_left (by simpa using hhx)]
     have hspec := closureK_firstIdx_spec c (fun j => Nat.beq (E j) (pcomp n w m (G k) (E h)))
@@ -240,7 +241,7 @@ private theorem closureK_inner_step {n w PP LP bound c h k x r : Nat} {G E : Nat
       rw [Array.any_eq_true]
       refine ⟨j, hj', ?_⟩
       rw [← getElem!_pos _ j hj', closureK_state_get n w PP LP E hjx, hEj]
-      exact CFSG.KS.Prim.eqA_self n _
+      exact KC.B0SuzK.eqA_self n _
     simp [hany]
   · rw [hrx]
     have hEi : ∀ i < x, E i >>> (n * w) = 0 := fun i hi =>
@@ -411,7 +412,7 @@ theorem closureK_sound {n w kg c PP LP bound : Nat} {G E : Nat → Nat} {gs : Ar
     have hp0 : Nat.land PP 65535 = 0 := Nat.eq_of_beq_eq_true hP0
     have hl0 : Nat.land LP 255 = 0 := Nat.eq_of_beq_eq_true hL0
     show ckState n w PP LP E (0 + 1) = _
-    rw [closureK_state_succ, e0, CFSG.KS.Prim.unpack_pidn hn16 hw']
+    rw [closureK_state_succ, e0, unpack_pidn₀ hn16 hw']
     simp [ckState]
     exact ⟨hp0, hl0⟩
   rw [closureK_search_eq, closureK_outer_loop hn hw hE hgs hg hcb' hc' hfin hinit]

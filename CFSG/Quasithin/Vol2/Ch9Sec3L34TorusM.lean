@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ParAut
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -69,7 +71,7 @@ theorem isUpperTriangular_of_map_conjAut (hk : Nat.card k = 4) {A : GL (Fin 3) k
 theorem twist_w0GL (σ : k ≃+* k) (a b : ZMod 2) :
     twistF σ a (twistD b (KGL34P.w0GL : GL (Fin 3) k)) = KGL34P.w0GL := by
   have hD : twistD b (KGL34P.w0GL : GL (Fin 3) k) = KGL34P.w0GL := by
-    rcases zmod_two_cases b with rfl | rfl
+    rcases zmod2_cases b with rfl | rfl
     · simp [twistD]
     · simp only [twistD, one_ne_zero, ite_false]
       refine Units.ext ?_
@@ -77,7 +79,7 @@ theorem twist_w0GL (σ : k ≃+* k) (a b : ZMod 2) :
       ext i j
       fin_cases i <;> fin_cases j <;> rfl
   rw [hD]
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · simp [twistF]
   · simp only [twistF, one_ne_zero, ite_false]
     refine Units.ext ?_
@@ -87,7 +89,7 @@ theorem twist_w0GL (σ : k ≃+* k) (a b : ZMod 2) :
 theorem map_nf_w0 [Finite k] (σ : k ≃+* k) (a : ZMod 2) :
     (projUnitriangular 3 k).map (nf σ KGL34P.w0GL a 1).toMonoidHom = projUnitriangular 3 k := by
   refine KGL34P.map_projUnitriangular_eq fun x hx => ?_
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · have e : nf σ (KGL34P.w0GL : GL (Fin 3) k) 0 1 = nf (1 : k ≃+* k) KGL34P.w0GL 1 1 := by
       simp [nf, val_one_two]
     rw [e]
@@ -241,11 +243,6 @@ theorem map_projRad_fieldAut [Finite k] (ρ : k ≃+* k) (i : Fin 2) :
     show _ = LinearFlag.fieldAut 3 k ρ _
     rw [fieldAut_proj, map_unipU, map_zero]
 
-theorem map_mul_aut {X : Type} [Group X] (a b : MulAut X) (R : Subgroup X) :
-    R.map (a * b).toMonoidHom = (R.map b.toMonoidHom).map a.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 theorem isUpperTriangular_of_map_nf_one (hk : Nat.card k = 4) {σ : k ≃+* k}
     (hσ : ∀ a, σ a = a ^ 2) {A : GL (Fin 3) k} {a : ZMod 2}
     (hA : (projUnitriangular 3 k).map (nf σ A a 1).toMonoidHom = projUnitriangular 3 k) :
@@ -255,14 +252,14 @@ theorem isUpperTriangular_of_map_nf_one (hk : Nat.card k = 4) {σ : k ≃+* k}
   have e : nf σ A a 1 * nf σ KGL34P.w0GL a 1 = LinearFlag.conjAut 3 k (A * KGL34P.w0GL) := by
     rw [nf_mul σ hff, twist_w0GL, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, nf_zero_zero]
   refine isUpperTriangular_of_map_conjAut hk ?_
-  rw [← e, map_mul_aut, map_nf_w0, hA]
+  rw [← e, CFSG.map_mul_aut, map_nf_w0, hA]
 
 theorem map_projRad_nf_zero [Finite k] (σ : k ≃+* k) {A : GL (Fin 3) k}
     (hA : (A : Matrix (Fin 3) (Fin 3) k).IsUpperTriangular) (a : ZMod 2) (i : Fin 2) :
     (FieldFourCover.projRad k i).map (nf σ A a 0).toMonoidHom = FieldFourCover.projRad k i := by
   have e : nf σ A a 0 = LinearFlag.conjAut 3 k A * LinearFlag.fieldAut 3 k (σ ^ a.val) := by
     simp [nf, map_pow]
-  rw [e, map_mul_aut, map_projRad_fieldAut, map_projRad_conjAut hA]
+  rw [e, CFSG.map_mul_aut, map_projRad_fieldAut, map_projRad_conjAut hA]
 
 theorem map_projRad_of_nf (hk : Nat.card k = 4) {σ : k ≃+* k}
     {A : GL (Fin 3) k} {a : ZMod 2}
@@ -280,7 +277,7 @@ theorem map_projRad_of_nf (hk : Nat.card k = 4) {σ : k ≃+* k}
       obtain ⟨u, hu, rfl⟩ := hx
       rw [fieldAut_proj]
       exact ⟨_, ⟨fun i j hij => by simp [hu.1 i j hij], fun i => by simp [hu.2 i]⟩, rfl⟩
-    rw [e, map_mul_aut, h1] at hA
+    rw [e, CFSG.map_mul_aut, h1] at hA
     exact hA
   exact map_projRad_nf_zero σ (isUpperTriangular_of_map_conjAut hk hU) a i
 
@@ -294,7 +291,7 @@ theorem exists_conjAut_of_pow (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ 
   have h2 : ∀ x : ZMod 2, (Multiplicative.ofAdd x) ^ n = 1 → x = 0 := by
     intro x hx
     rw [← ofAdd_nsmul, ofAdd_eq_one] at hx
-    rcases zmod_two_cases x with rfl | rfl
+    rcases zmod2_cases x with rfl | rfl
     · rfl
     · exfalso
       rw [nsmul_eq_mul, mul_one, ZMod.natCast_eq_zero_iff_even] at hx
@@ -370,7 +367,7 @@ theorem w0_twist_apply (σ : k ≃+* k) (a : ZMod 2) (D : GL (Fin 3) k) (i j : F
     ((twistF σ a (twistD 1 D) : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) *
       (KGL34P.w0M : Matrix (Fin 3) (Fin 3) k)) i j = _
   rw [KGL34P.w0M_conj_apply]
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · simp [twistF, twistD, GeneralLinearGroup.coe_inverseTranspose]
   · simp only [twistF, twistD, one_ne_zero, ite_false, val_one_two, pow_one]
     show ((σ : k →+* k).mapMatrix ((GeneralLinearGroup.inverseTranspose D : GL (Fin 3) k) :

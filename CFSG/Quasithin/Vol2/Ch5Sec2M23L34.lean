@@ -5,6 +5,16 @@ public import CFSG.Quasithin.Recognition.L34Amalgam
 public import CFSG.GH74.Orders.LieType
 public import CFSG.Dihedral.GorensteinWalter.FieldTransport
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.LocalComp.M22Hexads
+import Certificates.Kernel.LocalComp.M22Triples
+import Certificates.Kernel.LocalComp.WittA7058
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,13 +24,10 @@ open MulAction CFSG.ComponentClassification.WittDesign CFSG.Quasithin.Asc94 CFSG
   CFSG.Assembly.LowTwoRank CFSG.Open
 open scoped Pointwise
 
-theorem perm_apply_inv {α : Type*} (σ : Equiv.Perm α) (x : α) : σ (σ⁻¹ x) = x := by
-  rw [Equiv.Perm.coe_inv, Equiv.apply_symm_apply]
-
 theorem nonempty_mulEquiv_m22Stab_of_lieModel
     {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) :
     Nonempty (X ≃* stabilizer M22 (0 : Fin 22)) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) h
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
   have : Fintype K := Fintype.ofFinite K
   have hcard : Fintype.card K = Fintype.card CFSG.Fischer.F4 := by
     rw [← Nat.card_eq_fintype_card, hK, CFSG.Fischer.F4.card]
@@ -118,27 +125,16 @@ section Transport
 
 variable {Y Z : Type*} [Group Y] [Group Z] (ψ : Y ≃* Z)
 
-theorem map_map_symm (M : Subgroup Y) :
-    (M.map ψ.toMonoidHom).map ψ.symm.toMonoidHom = M := by
-  ext x
-  simp
-
-theorem isTwoLocal_map {M : Subgroup Y} (h : IsTwoLocal M) : IsTwoLocal (M.map ψ.toMonoidHom) := by
-  obtain ⟨R, hR, hR2, rfl⟩ := h
-  refine ⟨R.map ψ.toMonoidHom, fun h => hR ?_, hR2.map ψ.toMonoidHom,
-    Subgroup.map_equiv_normalizer_eq R ψ⟩
-  exact (Subgroup.map_eq_bot_iff_of_injective _ ψ.injective).mp h
-
 theorem isMaximalTwoLocal_map {M : Subgroup Y} (h : CFSG.Quasithin.IsMaximalTwoLocal M) :
     CFSG.Quasithin.IsMaximalTwoLocal (M.map ψ.toMonoidHom) := by
   refine ⟨isTwoLocal_map ψ h.1, fun M' hM' hle => ?_⟩
   have h1 : IsTwoLocal (M'.map ψ.symm.toMonoidHom) := isTwoLocal_map ψ.symm hM'
   have h2 : M ≤ M'.map ψ.symm.toMonoidHom := by
-    rw [← map_map_symm ψ M]
+    rw [← map_symm_map_mulEquiv ψ M]
     exact Subgroup.map_mono hle
   have h3 := h.2 _ h1 h2
   rw [← h3]
-  have := map_map_symm ψ.symm M'
+  have := map_symm_map_mulEquiv ψ.symm M'
   simpa using this.symm
 
 theorem isYAmalgamPair_map {T M1 M2 : Subgroup Y}
@@ -157,7 +153,7 @@ theorem isYAmalgamPair_map {T M1 M2 : Subgroup Y}
   · intro heq
     exact hne (Subgroup.map_injective ψ.injective heq)
   · have hM : M = (M.map ψ.symm.toMonoidHom).map ψ.toMonoidHom := by
-      have := map_map_symm ψ.symm M
+      have := map_symm_map_mulEquiv ψ.symm M
       rw [MulEquiv.symm_symm] at this
       exact this.symm
     constructor
@@ -165,7 +161,7 @@ theorem isYAmalgamPair_map {T M1 M2 : Subgroup Y}
       have h1 : CFSG.Quasithin.IsMaximalTwoLocal (M.map ψ.symm.toMonoidHom) :=
         isMaximalTwoLocal_map ψ.symm hmax
       have h2 : Subgroup.normalizer (T : Set Y) ≤ M.map ψ.symm.toMonoidHom := by
-        rw [← map_map_symm ψ (Subgroup.normalizer (T : Set Y))]
+        rw [← map_symm_map_mulEquiv ψ (Subgroup.normalizer (T : Set Y))]
         exact Subgroup.map_mono (hN ▸ hNM)
       rcases (hiff _).mp ⟨h1, h2⟩ with h | h
       · left; rw [hM, h]
@@ -206,7 +202,7 @@ theorem exists_hex01_eq
     rw [Finset.card_insert_of_notMem (by simp [Ne.symm hx0]),
       Finset.card_pair (Ne.symm hx1)]
   obtain ⟨B0, -, huniq⟩ := isSteinerTriple_hexads.2.2 _ hT
-  have hhB : h.toFinset ∈ hexads := mem_hexads.mpr (hex01_mem h hh)
+  have hhB : h.toFinset ∈ hexads := mem_hexads.mpr (CertificateChecks.KernelLC.Witt.hex01_mem h hh)
   obtain ⟨h0h, h1h⟩ := hex01_zero_one h hh
   have e1 := huniq B ⟨hB, by
     intro y hy
@@ -236,9 +232,6 @@ theorem card_parTwo :
     Nat.card parTwo = 960 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe m22PtHexStab_le_stab).toEquiv,
     M22Witt.card_m22PtHexStab]
-
-instance
-    : IsSimpleGroup ↥(stabilizer M22 (0 : Fin 22)) := isSimpleGroup_stabilizer 0
 
 @[expose] def kerOne : Subgroup ↥(stabilizer M22 (0 : Fin 22)) where
   carrier := {g | ((g : M22) : Equiv.Perm (Fin 22)) 1 = 1 ∧
@@ -271,14 +264,14 @@ instance
 
 theorem card_kerOne
     : Nat.card kerOne = 16 := by
-  rw [← count_kernel_point, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_kernel_point, ← card_m22_subtype]
   refine Nat.card_congr
     { toFun := fun g => ⟨(g : M22), (g : ↥(stabilizer M22 (0 : Fin 22))).2, g.2.1,
         fun h hh p hp => ?_⟩
       invFun := fun x => ⟨⟨x.1, x.2.1⟩, x.2.2.1, fun B hB h0 h1 => ?_⟩
       left_inv := fun g => rfl
       right_inv := fun x => rfl }
-  · have hB : h.toFinset ∈ hexads := mem_hexads.mpr (hex01_mem h hh)
+  · have hB : h.toFinset ∈ hexads := mem_hexads.mpr (CertificateChecks.KernelLC.Witt.hex01_mem h hh)
     obtain ⟨h0, h1⟩ := hex01_zero_one h hh
     have e := g.2.2 _ hB (List.mem_toFinset.mpr h0) (List.mem_toFinset.mpr h1)
     rw [Subgroup.smul_def, smul_finset_eq_self_iff] at e
@@ -290,7 +283,7 @@ theorem card_kerOne
 
 theorem card_kerTwo :
     Nat.card kerTwo = 16 := by
-  rw [← count_kernel_hexad, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_kernel_hexad, ← card_m22_subtype]
   refine Nat.card_congr
     { toFun := fun g => ⟨(g : M22), fun p hp => g.2 p ((mem_m22HexadL_iff p).mp hp)⟩
       invFun := fun x => ⟨⟨x.1, ?_⟩, fun p hp => x.2 p ((mem_m22HexadL_iff p).mpr hp)⟩
@@ -316,7 +309,7 @@ theorem le_normalizer_kerOne :
     · change ((q : M22) : Equiv.Perm (Fin 22)) (((k : M22) : Equiv.Perm (Fin 22))
         (((q : M22) : Equiv.Perm (Fin 22))⁻¹ 1)) = 1
       rw [hqi1, hk1, hq1]
-    · have hB' : (q : M22)⁻¹ • B ∈ hexads := smul_mem_hexads _ hB
+    · have hB' : (q : M22)⁻¹ • B ∈ hexads := CertificateChecks.KernelLC.smul_mem_hexads' _ hB
       have h0' : (0 : Fin 22) ∈ (q : M22)⁻¹ • B := by
         rw [Subgroup.smul_def, Finset.mem_smul_finset]
         exact ⟨0, h0, by simp [hqi0]⟩
@@ -343,11 +336,11 @@ theorem le_normalizer_kerTwo :
     have hq' := mem_m22HexStab_iff.mp hq
     have hqi : ((q : M22) : Equiv.Perm (Fin 22))⁻¹ p ∈ m22HexadF := by
       have := (hq' (((q : M22) : Equiv.Perm (Fin 22))⁻¹ p)).mp
-      rw [perm_apply_inv] at this
+      rw [perm_apply_inv_self] at this
       exact this hp
     change ((q : M22) : Equiv.Perm (Fin 22)) (((k : M22) : Equiv.Perm (Fin 22))
       (((q : M22) : Equiv.Perm (Fin 22))⁻¹ p)) = p
-    rw [hk _ hqi, perm_apply_inv]
+    rw [hk _ hqi, perm_apply_inv_self]
   intro p hp
   have hpH : (p : M22) ∈ m22HexStab := (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hp)).2
   rw [Subgroup.mem_normalizer_iff]
@@ -450,7 +443,7 @@ theorem card_triple_stab
   obtain ⟨g, hg0, hg1, hg2⟩ := exists_smul_eq_triple (a := (0 : Fin 22)) (b := 1) (c := 2)
     (a' := 0) (b' := 1) (c' := c) (by decide) (by decide) (by decide) (by decide)
     (Ne.symm hc0) (Ne.symm hc1)
-  rw [← count_stabilizer_triple, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.m22Count_triple, ← card_m22_subtype]
   have hgi : ∀ p : Fin 22, (g : Equiv.Perm (Fin 22)) p = g • p := fun p => rfl
   have hg0' : (g : Equiv.Perm (Fin 22)) 0 = 0 := hg0
   have hg1' : (g : Equiv.Perm (Fin 22)) 1 = 1 := hg1
@@ -482,13 +475,6 @@ theorem card_triple_stab
     · rw [hgi1, h1, hg1']
     · rw [hgic, h2, hg2']
 
-theorem conj_mem_of_mem_normalizer {X : Type*} [Group X] {T0 : Subgroup X} {n : X}
-    (hn : n ∈ Subgroup.normalizer (T0 : Set X)) {t : X} (ht : t ∈ T0) : n⁻¹ * t * n ∈ T0 := by
-  have := (Subgroup.mem_normalizer_iff.mp hn (n⁻¹ * t * n)).mpr (by
-    convert ht using 1
-    group)
-  exact this
-
 theorem normalizer_le_parOne
     {T0 : Subgroup ↥(stabilizer M22 (0 : Fin 22))} (hT0 : T0 ≤ borelBar)
     (hc : Nat.card T0 = 64) :
@@ -507,11 +493,11 @@ theorem normalizer_le_parOne
     (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp (hT0 ht)).1)).2
   have hfix : ∀ t ∈ T0, ((t : M22) : Equiv.Perm (Fin 22)) c = c := by
     intro t ht
-    have h := h1 _ (conj_mem_of_mem_normalizer hn ht)
+    have h := h1 _ (Asc94.conj_mem_of_normalizer hn ht)
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.coe_mul, Function.comp_apply] at h
     rw [hcdef]
     have := congrArg ((n : M22) : Equiv.Perm (Fin 22)) h
-    rwa [perm_apply_inv] at this
+    rwa [perm_apply_inv_self] at this
   have hle := Nat.card_le_card_of_injective
     (fun t : T0 => (⟨((t : ↥(stabilizer M22 (0 : Fin 22))) : M22),
       (t : ↥(stabilizer M22 (0 : Fin 22))).2, h1 _ t.2, hfix _ t.2⟩ :
@@ -532,7 +518,7 @@ theorem normalizer_le_parTwo
   have hn0 : ((n : M22) : Equiv.Perm (Fin 22)) 0 = 0 := n.2
   have hn1' : ((n : M22) : Equiv.Perm (Fin 22)) 1 = 1 :=
     (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hn1)).2
-  have hB : (n : M22) • m22HexadF ∈ hexads := smul_mem_hexads _ (by
+  have hB : (n : M22) • m22HexadF ∈ hexads := CertificateChecks.KernelLC.smul_mem_hexads' _ (by
     rw [show m22HexadF = hexad0 from rfl]; exact hexad0_mem)
   have h0B : (0 : Fin 22) ∈ (n : M22) • m22HexadF := by
     rw [Subgroup.smul_def, Finset.mem_smul_finset]
@@ -560,7 +546,7 @@ theorem normalizer_le_parTwo
       exact (M22Witt.mem_m22PtHexStab_iff.mp h2).2
     have hT2 : ∀ t ∈ T0, ∀ p ∈ h, ((t : M22) : Equiv.Perm (Fin 22)) p ∈ h := by
       intro t ht p hp
-      have ht' := hT1 _ (conj_mem_of_mem_normalizer hn ht)
+      have ht' := hT1 _ (Asc94.conj_mem_of_normalizer hn ht)
       have hpB : p ∈ (n : M22) • m22HexadF := by rw [hBh]; exact List.mem_toFinset.mpr hp
       rw [Subgroup.smul_def, Finset.mem_smul_finset] at hpB
       obtain ⟨q, hq, rfl⟩ := hpB
@@ -572,7 +558,7 @@ theorem normalizer_le_parTwo
           (n : M22) • m22HexadF := by
         rw [Subgroup.smul_def, Finset.mem_smul_finset]
         exact ⟨_, (mem_m22HexadL_iff _).mp hq', rfl⟩
-      rw [perm_apply_inv, hBh] at this
+      rw [perm_apply_inv_self, hBh] at this
       exact List.mem_toFinset.mp this
     have hle := Nat.card_le_card_of_injective
       (fun t : T0 => (⟨((t : ↥(stabilizer M22 (0 : Fin 22))) : M22),
@@ -585,7 +571,7 @@ theorem normalizer_le_parTwo
         exact Subtype.ext (Subtype.ext hab))
     have hcnt := card_m22_subtype (fun σ => σ 0 = 0 ∧ σ 1 = 1 ∧
       (∀ p ∈ m22HexadL, σ p ∈ m22HexadL) ∧ ∀ p ∈ h, σ p ∈ h)
-    rw [count_two_hexads h hh'] at hcnt
+    rw [CertificateChecks.KernelLC.Witt.count_two_hexads h hh'] at hcnt
     rw [hc, hcnt] at hle
     norm_num at hle
 
@@ -744,12 +730,6 @@ theorem nonempty_mulEquiv_of_isos
   obtain ⟨Φ, -⟩ := CFSG.Quasithin.L34Amalgam.nonempty_mulEquiv_m22Stab_of_amalgam hgen ψ₁ ψ₂ hB₀
     hB₀' ht₁ ht₁' ht₂ ht₂' hss' htt' hst'
   exact ⟨Φ⟩
-
-theorem orderOf_mul_comm' {X : Type*} [Group X] (s t : X) : orderOf (t * s) = orderOf (s * t) := by
-  have h : MulAut.conj s⁻¹ (s * t) = t * s := by
-    rw [MulAut.conj_apply]
-    group
-  rw [← h, MulEquiv.orderOf_eq]
 
 theorem parOne_ne_parTwo_of {g : M22} (h0 : (g : Equiv.Perm (Fin 22)) 0 = 0)
     (h1 : (g : Equiv.Perm (Fin 22)) 1 ≠ 1) (hP : PresHex (g : Equiv.Perm (Fin 22))) :

@@ -7,6 +7,7 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.RankThree.PartOne.KS.Basic
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -49,7 +50,7 @@ theorem kLieBorelAutPrimeRank2_holds : KLieBorelAutPrimeRank2 := by
     · have hSCM : CFSG.Open.StatedClassicalModel X .PSL 3 2 1 :=
         CFSG.Blueprint.LieModel.statedClassicalModel hLie (by decide)
       have hsimple : IsSimpleGroup X :=
-        CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hSCM
+        OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hSCM
       have hcard : Nat.card X = 168 :=
         CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two hSCM
       have hnab : ∃ a b : X, a * b ≠ b * a := by
@@ -94,7 +95,7 @@ theorem kLieBorelAutPrimeRank2_holds : KLieBorelAutPrimeRank2 := by
         · exact Or.inl (CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_four_two hSCM)
         · exact Or.inr (CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hSCM)
       have hsimple : IsSimpleGroup X :=
-        CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hSCM
+        OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hSCM
       have hnab : ∃ a b : X, a * b ≠ b * a := by
         by_contra hcon
         push Not at hcon
@@ -103,7 +104,7 @@ theorem kLieBorelAutPrimeRank2_holds : KLieBorelAutPrimeRank2 := by
         rcases hcardX with hc | hc <;> rw [hc] at hp <;> norm_num at hp
       have : IsSimpleGroup X := hsimple
       have hcenter : Subgroup.center X = ⊥ :=
-        CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab
+        HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
       have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer X) = 2 := by
         have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 K :=
           ⟨Nat.prime_two, le_rfl, by rw [hKcard]; norm_num⟩

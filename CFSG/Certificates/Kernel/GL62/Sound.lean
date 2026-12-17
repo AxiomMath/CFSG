@@ -2,24 +2,14 @@ module
 
 public import Certificates.Data.Kernel.GL62.Check
 public import CFSG.Certificates.Kernel.GL62.LanesSound
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
 namespace CFSG.KC.GL62
 
 open CFSG.OddStandard.AltStdSmall4.GL62 CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc
-
-theorem andB_gl (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_gl (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_gl (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem letB_gl (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by cases y <;> rfl
-
-theorem letN_gl (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by cases y <;> rfl
-
-theorem beq_gl {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
 
 theorem blt_gl {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
 
@@ -30,21 +20,14 @@ theorem allK_gl {α : Type} (l : List α) (f : α → Bool) : allK l f = l.all f
   | nil => rfl
   | cons x t ih =>
     change andB (f x) (allK t f) = _
-    rw [andB_gl, ih, List.all_cons]
+    rw [KS.PK.andB_eq, ih, List.all_cons]
 
 theorem anyK_gl {α : Type} (l : List α) (f : α → Bool) : anyK l f = l.any f := by
   induction l with
   | nil => rfl
   | cons x t ih =>
     change orB (f x) (anyK t f) = _
-    rw [orB_gl, ih, List.any_cons]
-
-theorem allL_gl (l : List ℕ) (f : ℕ → Bool) : allL l f = l.all f := by
-  induction l with
-  | nil => rfl
-  | cons x t ih =>
-    change andB (f x) (allL t f) = _
-    rw [andB_gl, ih, List.all_cons]
+    rw [KS.PK.orB_eq, ih, List.any_cons]
 
 theorem nthK_gl {α : Type} (l : List α) (d : α) (i : ℕ) : nthK l d i = l.getD i d := by
   induction l generalizing i with
@@ -61,13 +44,6 @@ theorem lenK_gl {α : Type} (l : List α) : lenK l = l.length := by
   | nil => rfl
   | cons x t ih =>
     change Nat.succ (lenK t) = _
-    rw [ih, List.length_cons]
-
-theorem lenN_gl (l : List ℕ) : lenN l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x t ih =>
-    change Nat.succ (lenN t) = _
     rw [ih, List.length_cons]
 
 theorem appK_gl {α : Type} (l ih : List α) :
@@ -110,21 +86,12 @@ theorem depthsK_gl (BT : List (ℕ × ℕ × ℕ)) : depthsK BT = BT.map fun e =
     rw [ih]
     rfl
 
-theorem memN_gl (x : ℕ) (l : List ℕ) : memN x l = true ↔ x ∈ l := by
-  unfold memN
-  rw [letB_gl]
-  induction l with
-  | nil => exact iff_of_false Bool.false_ne_true (by simp)
-  | cons z t ih =>
-    change orB (Nat.beq x z) _ = true ↔ _
-    rw [orB_gl, Bool.or_eq_true, beq_gl, ih, List.mem_cons]
-
 theorem nodupN_gl (l : List ℕ) : nodupN l = true ↔ l.Nodup := by
   induction l with
   | nil => simp [nodupN]
   | cons z t ih =>
     change andB (notB (memN z t)) (nodupN t) = true ↔ _
-    rw [andB_gl, notB_gl, Bool.and_eq_true, Bool.not_eq_true', ih, List.nodup_cons,
+    rw [KS.PK.andB_eq, KS.PK.notB_eq, Bool.and_eq_true, Bool.not_eq_true', ih, List.nodup_cons,
       Bool.eq_false_iff, ne_eq, memN_gl]
 
 theorem T36_eq : T36 = 2 ^ 36 := by norm_num [T36]
@@ -137,7 +104,7 @@ theorem incK_gl : ∀ (lo : ℕ) (l : List ℕ), incK lo l = true →
   | cons x t ih =>
     intro h
     change andB (Nat.blt lo x) (andB (Nat.blt x T36) (incK x t)) = true at h
-    simp only [andB_gl, Bool.and_eq_true, blt_gl, T36_eq] at h
+    simp only [KS.PK.andB_eq, Bool.and_eq_true, blt_gl, T36_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
     obtain ⟨ih1, ih2⟩ := ih x h3
     refine ⟨fun y hy => ?_, List.pairwise_cons.2 ⟨fun y hy => (ih1 y hy).1, ih2⟩⟩
@@ -161,7 +128,7 @@ theorem zipK_gl {α β : Type} (f : ℕ → α → β → Bool) : ∀ (l : List 
     | nil => exact absurd h Bool.false_ne_true
     | cons y m =>
       change andB (f i₀ x y) (letB (Nat.succ i₀) fun j => zipK t m j f) = true at h
-      rw [andB_gl, letB_gl, Bool.and_eq_true] at h
+      rw [KS.PK.andB_eq, KS.PK.letB_eq, Bool.and_eq_true] at h
       obtain ⟨ih1, ih2⟩ := ih m _ h.2
       refine ⟨by simp [ih1], fun i hi hi' => ?_⟩
       cases i with
@@ -256,7 +223,7 @@ theorem wordK_gl {BL : List ℕ} (hBL : ∀ x ∈ BL, x < 2 ^ 64) (g : ℕ) (w :
     | cons a t ih =>
       intro acc
       change letN (cmulK acc (letterK (packL BL) g a)) _ = _
-      rw [letN_gl, ih, List.foldl_cons, cmulK_eq, letterK_gl hBL]
+      rw [KS.PK.letN_eq, ih, List.foldl_cons, cmulK_eq, letterK_gl hBL]
   exact key w ONE
 
 theorem rep_gl (GD : List (ℕ × List ℕ)) (a : ℕ) : nthK (fstK GD) 0 a = rep GD a := by
@@ -276,7 +243,7 @@ theorem orb2_gl (GD : List (ℕ × List ℕ)) (b : ℕ) : (nthK GD (0, List.nil)
 theorem bK_basic {BL BIL : List ℕ} {BP BIP : ℕ} {BT : List (ℕ × ℕ × ℕ)}
     (h : bK BL BIL BP BIP BT = true) : (∀ x ∈ BL, x < 2 ^ 36) ∧ BP = packL BL := by
   unfold bK at h
-  simp only [andB_gl, Bool.and_eq_true, beq_gl] at h
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, beq_gl] at h
   obtain ⟨h1, -, -, -, -, h2, -⟩ := h
   exact ⟨fun x hx => ((incK_gl 0 BL h1).1 x hx).2, h2⟩
 
@@ -287,14 +254,10 @@ theorem bK_facts {BL BIL : List ℕ} {BP BIP : ℕ} {BT : List (ℕ × ℕ × �
     (h : bK BL BIL BP BIP BT = true) : BL.length = 336 ∧ BIL.length = 336 ∧
       (∀ x ∈ BIL, x < 2 ^ 36) ∧ BIP = packL BIL := by
   unfold bK at h
-  simp only [andB_gl, Bool.and_eq_true, beq_gl, lenN_gl, allL_gl, List.all_eq_true, blt_gl,
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, beq_gl, KS.PK.lenN_misc_eq, allL_gl, List.all_eq_true, blt_gl,
     T36_eq] at h
   obtain ⟨-, h1, -, h2, h3, -, h4, -⟩ := h
   exact ⟨h1, h2, h3, h4⟩
-
-theorem getD_eq {α : Type} (l : List α) (d : α) (i : ℕ) (h : i < l.length) :
-    l.getD i d = l[i] := by
-  simp [List.getD_eq_getElem?_getD, h]
 
 theorem getD_lt {l : List ℕ} (h : ∀ x ∈ l, x < 2 ^ 36) (t : ℕ) : l.getD t 0 < 2 ^ 36 := by
   rw [List.getD_eq_getElem?_getD]
@@ -400,12 +363,12 @@ theorem witOK_gl {W : List (ℕ × ℕ)} (h : witOK W = true) : ∀ x ∈ W, x.1
   intro x hx
   have := h x hx
   obtain ⟨p, k⟩ := x
-  simp only [andB_gl, Bool.and_eq_true, blt_gl] at this
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, blt_gl] at this
   exact this
 
 theorem getD_map_lt {α : Type} (l : List α) (f : α → ℕ) (d : α) (t : ℕ) (ht : t < l.length) :
     (l.map f).getD t 0 = f (l.getD t d) := by
-  rw [getD_eq _ _ t (by simpa using ht), getD_eq _ _ t ht, List.getElem_map]
+  rw [ggQ2xE7c_getD_eq_getElem' _ _ t (by simpa using ht), ggQ2xE7c_getD_eq_getElem' _ _ t ht, List.getElem_map]
 
 open CFSG.KC.GL62.LS in
 theorem goodPair_gl {BL : List ℕ} (hlt : ∀ x ∈ BL, x < 2 ^ 36) {GD : List (ℕ × List ℕ)}
@@ -416,7 +379,7 @@ theorem goodPair_gl {BL : List ℕ} (hlt : ∀ x ∈ BL, x < 2 ^ 36) {GD : List 
       ∀ t < O.length, Code.mul (BL.getD (W.getD t (0, 0)).2 0) (rep GD (W.getD t (0, 0)).1) =
         Code.mul (Code.mul (Code.mul ra (O.getD t 0)) ra) (BL.getD (W.getD t (0, 0)).2 0) := by
   unfold goodPair at hgp
-  simp only [letB_gl, andB_gl, Bool.and_eq_true, blt_gl, beq_gl, lenN_gl, lenK_gl] at hgp
+  simp only [KS.PK.letB_eq, KS.PK.andB_eq, Bool.and_eq_true, blt_gl, beq_gl, KS.PK.lenN_misc_eq, lenK_gl] at hgp
   obtain ⟨hN, hWl, hok, hh, hlane⟩ := hgp
   refine ⟨hWl, witOK_gl hok, by rw [hh, witM, fstK_gl], fun t ht => ?_⟩
   have hBL : ∀ k, laneK (packL BL) k = BL.getD k 0 := laneK_packL (lt64 hlt)
@@ -502,7 +465,7 @@ open CFSG.KC.GL62.LS in
 theorem badW_gl {BL : List ℕ} (hBL : ∀ x ∈ BL, x < 2 ^ 64) {y : ℕ} {w : List ℕ}
     (h : badW (packL BL) y w = true) : BadW BL y w := by
   unfold badW at h
-  rw [andB_gl, letB_gl, Bool.and_eq_true, andB_gl, Bool.and_eq_true, notB_gl, beq_gl,
+  rw [KS.PK.andB_eq, KS.PK.letB_eq, Bool.and_eq_true, KS.PK.andB_eq, Bool.and_eq_true, KS.PK.notB_eq, beq_gl,
     Bool.not_eq_true', cmulK_eq, cmulK_eq, wordK_gl hBL] at h
   exact ⟨lettersK_gl h.1, h.2.1, h.2.2⟩
 
@@ -522,14 +485,14 @@ theorem ordF_true : ∀ (l : List (ℕ × ℕ × ℕ × ℕ × List ℕ)) (prev 
   | nil =>
     intro prev sum cnt h
     change andB (Nat.beq sum 234360) (Nat.beq cnt 827) = true at h
-    rw [andB_gl, Bool.and_eq_true, beq_gl, beq_gl] at h
+    rw [KS.PK.andB_eq, Bool.and_eq_true, beq_gl, beq_gl] at h
     simp [h.1, h.2]
   | cons x t ih =>
     intro prev sum cnt h
     obtain ⟨r, s, rest⟩ := x
     change andB (Nat.blt prev r) (letB (Nat.add sum (Nat.div 336 s)) fun sum' =>
       letB (Nat.succ cnt) fun cnt' => ordF t r sum' cnt') = true at h
-    rw [andB_gl, Bool.and_eq_true, blt_gl, letB_gl, letB_gl] at h
+    rw [KS.PK.andB_eq, Bool.and_eq_true, blt_gl, KS.PK.letB_eq, KS.PK.letB_eq] at h
     obtain ⟨h1, h2, h3, h4⟩ := ih _ _ _ h.2
     refine ⟨fun y hy => ?_, ?_, ?_, ?_⟩
     · rcases List.mem_cons.1 hy with rfl | hy
@@ -565,8 +528,8 @@ theorem bK_sound (h : bK BL BIL BP BIP BT = true) :
         (depT BT k ≠ 0 ∧ parT BT k < 336 ∧ depT BT (parT BT k) + 1 = depT BT k ∧
           Code.mul (BL.getD (parT BT k) 0) (genK (letT BT k)) = BL.getD k 0)) := by
   unfold bK at h
-  simp only [andB_gl, Bool.and_eq_true, beq_gl, lenN_gl, allL_gl, List.all_eq_true, blt_gl,
-    T36_eq, letB_gl] at h
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, beq_gl, KS.PK.lenN_misc_eq, allL_gl, List.all_eq_true, blt_gl,
+    T36_eq, KS.PK.letB_eq] at h
   obtain ⟨hinc, hl1, hblk, hl2, hlt2, rfl, rfl, hm1, hm2, htree⟩ := h
   obtain ⟨hlt0, hpw⟩ := incK_gl 0 BL hinc
   have hlt : ∀ x ∈ BL, x < 2 ^ 36 := fun x hx => (hlt0 x hx).2
@@ -582,7 +545,7 @@ theorem bK_sound (h : bK BL BIL BP BIP BT = true) :
   have i1 := CFSG.KC.GL62.LS.ofF_inj hm hone hm1
   have i2 := CFSG.KC.GL62.LS.ofF_inj hm' hone hm2
   unfold treeK at htree
-  rw [letB_gl] at htree
+  rw [KS.PK.letB_eq] at htree
   obtain ⟨hlenT, hz⟩ := zipK_gl _ BL BT 0 htree
   have key : ∀ k < 336, letT BT k ≤ 2 ∧ depT BT k < 336 ∧
       ((depT BT k = 0 ∧ BL.getD k 0 = Code.one) ∨ (depT BT k ≠ 0 ∧ parT BT k < 336 ∧
@@ -593,10 +556,10 @@ theorem bK_sound (h : bK BL BIL BP BIP BT = true) :
     have hk2 : k < BT.length := by omega
     have := hz k hk1 hk2
     unfold parT letT depT
-    rw [getD_eq BT _ k hk2, getD_eq BL _ k hk1]
+    rw [ggQ2xE7c_getD_eq_getElem' BT _ k hk2, ggQ2xE7c_getD_eq_getElem' BL _ k hk1]
     generalize BT[k] = e at this
     obtain ⟨par, l, d⟩ := e
-    simp only [andB_gl, Bool.and_eq_true, ble_gl, blt_gl] at this
+    simp only [KS.PK.andB_eq, Bool.and_eq_true, ble_gl, blt_gl] at this
     obtain ⟨hl, hd, hrest⟩ := this
     refine ⟨hl, hd, ?_⟩
     by_cases hd0 : d = 0
@@ -619,7 +582,7 @@ theorem bK_sound (h : bK BL BIL BP BIP BT = true) :
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem he
     have := (key i (by omega)).2.1
     unfold depT at this
-    rw [getD_eq BT _ i hi] at this
+    rw [ggQ2xE7c_getD_eq_getElem' BT _ i hi] at this
     exact lt_of_lt_of_le this (by norm_num)
   have hdep : ∀ p, laneK (packL (depthsK BT)) p = depT BT p := by
     intro p
@@ -653,11 +616,11 @@ theorem rc_sound (hb : bK BL BIL BP BIP BT = true) (hlen : Nat.beq (lenK RC) 13 
   have hc := hrc j (by omega)
   rw [nthK_gl, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some] at hc
   unfold rcK at hc
-  simp only [letB_gl, allK_gl, List.all_eq_true] at hc
+  simp only [KS.PK.letB_eq, allK_gl, List.all_eq_true] at hc
   have hrec := hc _ hxc
   obtain ⟨r, s, g, g', w⟩ := x
   unfold recK at hrec
-  simp only [andB_gl, Bool.and_eq_true, blt_gl, letB_gl, beq_gl, T36_eq] at hrec
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, blt_gl, KS.PK.letB_eq, beq_gl, T36_eq] at hrec
   obtain ⟨hr, hs, hge, hs0, hmod, hg1, hg2, hg3, hbw⟩ := hrec
   rw [conjL_gl hl1 hlt hl2 hlt2 hr] at hs hge
   rw [stabK_gl (c := fun k => conjB BL BIL k r) (fun t _ => Code.mul_lt _ _) hr] at hs
@@ -693,7 +656,7 @@ theorem goodK_sound (h : goodK BP BIP GD = true) (hb : bK BL BIL BP BIP BT = tru
   obtain ⟨hlt, rfl⟩ := bK_basic hb
   obtain ⟨hl1, hl2, hlt2, rfl⟩ := bK_facts hb
   unfold goodK at h
-  simp only [andB_gl, Bool.and_eq_true, beq_gl, letB_gl, allK_gl, List.all_eq_true, nodupN_gl,
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, beq_gl, KS.PK.letB_eq, allK_gl, List.all_eq_true, nodupN_gl,
     lenK_gl, rep_gl, headsK_gl] at h
   obtain ⟨hlen, h0, hnd, hall⟩ := h
   refine ⟨hlen, h0, hnd, fun p hp => ?_⟩
@@ -704,7 +667,7 @@ theorem goodK_sound (h : goodK BP BIP GD = true) (hb : bK BL BIL BP BIP BT = tru
   rw [hrep.1, hrep.2]
   generalize GD[p] = e at he
   obtain ⟨r, O⟩ := e
-  simp only [blt_gl, T36_eq, lenN_gl, allL_gl,
+  simp only [blt_gl, T36_eq, KS.PK.lenN_misc_eq, allL_gl,
     List.all_eq_true] at he
   obtain ⟨hr, hrr, hs0, hinc, hlenO, hmem⟩ := he
   rw [conjL_gl hl1 hlt hl2 hlt2 hr] at hs0 hlenO hmem
@@ -728,17 +691,17 @@ theorem commK_sound (hc : commK GD C = true) (hg : goodK BP BIP GD = true)
   have h1 := hz a ha (by omega)
   have hrep : rep GD a = GD[a].1 := by
     unfold rep
-    rw [getD_eq GD _ a ha]
+    rw [ggQ2xE7c_getD_eq_getElem' GD _ a ha]
   have horb : orbL GD b = GD[b].2 := by
     unfold orbL
-    rw [getD_eq GD _ b hb']
+    rw [ggQ2xE7c_getD_eq_getElem' GD _ b hb']
   change commRow GD GD[a].1 C[a] = true at h1
   unfold commRow at h1
   obtain ⟨hl2, hz2⟩ := zipK_gl _ GD C[a] 0 h1
   have h2 := hz2 b hb' (by omega)
   have hcb : tab C a b = C[a][b] := by
     unfold tab
-    rw [getD_eq C _ a (by omega), getD_eq _ 0 b (by omega)]
+    rw [ggQ2xE7c_getD_eq_getElem' C _ a (by omega), ggQ2xE7c_getD_eq_getElem' _ 0 b (by omega)]
   obtain ⟨hra, -, -, -, -, -⟩ := hp a (by omega)
   obtain ⟨-, -, -, -, hlenO, hmemO⟩ := hp b (by omega)
   have hOb : ∀ x ∈ GD[b].2, x < 2 ^ 36 := fun x hx => by
@@ -754,7 +717,7 @@ theorem commK_sound (hc : commK GD C = true) (hg : goodK BP BIP GD = true)
   obtain ⟨r', O⟩ := e
   change O.length ≤ 336 at hNle
   change ∀ x ∈ O, x < 2 ^ 36 at hOb
-  simp only [letB_gl, andB_gl, Bool.and_eq_true, blt_gl, beq_gl, lenN_gl] at h2
+  simp only [KS.PK.letB_eq, KS.PK.andB_eq, Bool.and_eq_true, blt_gl, beq_gl, KS.PK.lenN_misc_eq] at h2
   obtain ⟨hN, hcnt⟩ := h2
   rw [← hcnt]
   have hO : ∀ t < O.length, O.getD t 0 < 2 ^ 36 := fun t _ => getD_lt hOb t
@@ -790,24 +753,24 @@ theorem hitK_sound (hb : bK BL BIL BP BIP BT = true) (hg : goodK BP BIP GD = tru
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem he
     have := (hp i (by omega)).1
     unfold rep at this
-    rwa [getD_eq _ _ i hi] at this
+    rwa [ggQ2xE7c_getD_eq_getElem' _ _ i hi] at this
   intro a ha b hb'
   have h1 := hh a ha
   unfold hitK at h1
-  simp only [andB_gl, Bool.and_eq_true, blt_gl, letB_gl, rep_gl] at h1
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, blt_gl, KS.PK.letB_eq, rep_gl] at h1
   obtain ⟨-, h1⟩ := h1
   unfold hitRow at h1
-  simp only [andB_gl, Bool.and_eq_true, beq_gl, lenK_gl] at h1
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, beq_gl, lenK_gl] at h1
   obtain ⟨-, hz⟩ := h1
   obtain ⟨hWl, hz⟩ := zipK_gl _ GD _ 0 hz
   have h2 := hz b (by omega) (by omega)
   generalize (nthK HW [] a)[b]'(by omega) = W at h2
-  simp only [letB_gl, nthK_gl, Nat.zero_add] at h2
+  simp only [KS.PK.letB_eq, nthK_gl, Nat.zero_add] at h2
   have htab : (H.getD a []).getD b 0 = tab H a b := rfl
   rw [htab] at h2
   have horb : orbL GD b = GD[b].2 := by
     unfold orbL
-    rw [getD_eq GD _ b (by omega)]
+    rw [ggQ2xE7c_getD_eq_getElem' GD _ b (by omega)]
   obtain ⟨-, -, -, -, -, hmemO⟩ := hp b hb'
   have hOb : ∀ x ∈ GD[b].2, x < 2 ^ 36 := fun x hx => by
     rw [← horb] at hx
@@ -829,7 +792,7 @@ theorem hitK_sound (hb : bK BL BIL BP BIP BT = true) (hg : goodK BP BIP GD = tru
     rw [anyK_gl, List.any_eq_true] at h2
     obtain ⟨e, he, hm⟩ := h2
     obtain ⟨a', b', rest⟩ := e
-    simp only [andB_gl, Bool.and_eq_true, beq_gl] at hm
+    simp only [KS.PK.andB_eq, Bool.and_eq_true, beq_gl] at hm
     exact ⟨_, he, hm.1.symm, hm.2.symm⟩
   · have hq : Nat.beq (tab H a b) 131072 = false := by
       rcases hq : Nat.beq (tab H a b) 131072 with _ | _
@@ -846,7 +809,7 @@ theorem hitK_sound (hb : bK BL BIL BP BIP BT = true) (hg : goodK BP BIP GD = tru
       · rw [hbits, bitsK_gl]
         exact List.mem_map.2 ⟨W[t], List.getElem_mem htW, rfl⟩
       · have := hlane t ht
-        rw [getD_eq W _ t htW, getD_eq O _ t ht] at this
+        rw [ggQ2xE7c_getD_eq_getElem' W _ t htW, ggQ2xE7c_getD_eq_getElem' O _ t ht] at this
         exact this
     · rw [hbits, bitsK_gl, List.mem_map] at hn
       obtain ⟨w, hw, rfl⟩ := hn
@@ -855,7 +818,7 @@ theorem hitK_sound (hb : bK BL BIL BP BIP BT = true) (hg : goodK BP BIP GD = tru
       have hw' := hok _ hw
       refine ⟨hw'.1, O[t], List.getElem_mem htO, W[t].2, hw'.2, ?_⟩
       have := hlane t htO
-      rw [getD_eq W _ t ht, getD_eq O _ t htO] at this
+      rw [ggQ2xE7c_getD_eq_getElem' W _ t ht, ggQ2xE7c_getD_eq_getElem' O _ t htO] at this
       exact this
 
 theorem hbK_sound (hbb : hbK BP GD HB = true) (hb : bK BL BIL BP BIP BT = true) :
@@ -867,7 +830,7 @@ theorem hbK_sound (hbb : hbK BP GD HB = true) (hb : bK BL BIL BP BIP BT = true) 
   unfold hbK at hbb
   rw [allK_gl, List.all_eq_true] at hbb
   have h1 := hbb _ he
-  simp only [andB_gl, Bool.and_eq_true, blt_gl, letB_gl, memN_gl, orb2_gl, rep_gl] at h1
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, blt_gl, KS.PK.letB_eq, memN_gl, orb2_gl, rep_gl] at h1
   obtain ⟨ha, hb', hx, hw⟩ := h1
   refine ⟨ha, hb', hx, ?_⟩
   have := badW_gl (lt64 hlt) hw
@@ -986,13 +949,13 @@ theorem andRec_of (q : ℕ → Bool) : ∀ n, (∀ a < n, q a = true) →
   | succ n ih =>
     intro h
     change andB (q n) (Nat.rec (motive := fun _ => Bool) true (fun a ih => andB (q a) ih) n) = true
-    rw [andB_gl, h n (by omega), ih fun a ha => h a (by omega)]
+    rw [KS.PK.andB_eq, h n (by omega), ih fun a ha => h a (by omega)]
     rfl
 
 theorem homK_of {CT I : ℕ} (h : ∀ a < 17, I.testBit a = true → rowSum CT a I = rowSum CT 0 I) :
     homK CT I = true := by
   unfold homK
-  rw [letB_gl]
+  rw [KS.PK.letB_eq]
   refine andRec_of (fun a => Bool.rec (motive := fun _ => Bool) true
     (Nat.beq (rowSum CT a I) (rowSum CT 0 I)) (bitK I a)) 17 fun a ha => ?_
   cases hb : bitK I a
@@ -1006,12 +969,12 @@ theorem famOK_gl (I s : ℕ) : famOK I s = true ↔ (I, s) ∈ famSizesK := by
   rw [anyK_gl, List.any_eq_true]
   constructor
   · rintro ⟨⟨a, b⟩, hx, h⟩
-    simp only [andB_gl, Bool.and_eq_true, beq_gl] at h
+    simp only [KS.PK.andB_eq, Bool.and_eq_true, beq_gl] at h
     rw [h.1, h.2]
     exact hx
   · intro h
     refine ⟨(I, s), h, ?_⟩
-    simp [andB_gl]
+    simp [KS.PK.andB_eq]
 
 theorem lowbit_one (t : ℕ) : ∀ i j, (t &&& (t ^^^ (t - 1))).testBit i = true →
     (t &&& (t ^^^ (t - 1))).testBit j = true → i = j := by
@@ -1078,7 +1041,7 @@ theorem search_inv {HT CT SP m : ℕ} (hm : m < 2 ^ 17)
           (letB (Nat.lor I F) fun I' => search HT CT SP n I' O)
           (notB (Nat.beq (Nat.lor I F) I)))
         true (orB (bitK F 17) (Nat.blt 0 (Nat.land F O)))) = true at h
-    simp only [letB_gl] at h
+    simp only [KS.PK.letB_eq] at h
     cases h1 : orB (bitK (closeF HT I) 17) (Nat.blt 0 (Nat.land (closeF HT I) O))
     · rw [h1] at h
       change Bool.rec (motive := fun _ => Bool) _ _ (notB (Nat.beq (Nat.lor I (closeF HT I)) I))
@@ -1093,7 +1056,7 @@ theorem search_inv {HT CT SP m : ℕ} (hm : m < 2 ^ 17)
             O) (search HT CT SP n I (Nat.lor O (Nat.land (Nat.xor (Nat.lor I O) 131071)
             (Nat.xor (Nat.xor (Nat.lor I O) 131071) (Nat.sub (Nat.xor (Nat.lor I O) 131071) 1)))))
             = true at h
-          rw [andB_gl, Bool.and_eq_true] at h
+          rw [KS.PK.andB_eq, Bool.and_eq_true] at h
           generalize hv : Nat.land (Nat.xor (Nat.lor I O) 131071)
             (Nat.xor (Nat.xor (Nat.lor I O) 131071) (Nat.sub (Nat.xor (Nat.lor I O) 131071) 1)) = v
             at h
@@ -1143,7 +1106,7 @@ theorem search_inv {HT CT SP m : ℕ} (hm : m < 2 ^ 17)
               exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hm
                 (Nat.pow_le_pow_right (by norm_num) (by omega)))
           subst hmI
-          rw [orB_gl, notB_gl, hhom] at h
+          rw [KS.PK.orB_eq, KS.PK.notB_eq, hhom] at h
           simpa using h
       · rw [h2] at h
         change search HT CT SP n (Nat.lor I (closeF HT I)) O = true at h
@@ -1154,7 +1117,7 @@ theorem search_inv {HT CT SP m : ℕ} (hm : m < 2 ^ 17)
         · exact hI j hj
         · exact hF j hj
     · exfalso
-      rw [orB_gl, Bool.or_eq_true, bitK_gl, blt_gl] at h1
+      rw [KS.PK.orB_eq, Bool.or_eq_true, bitK_gl, blt_gl] at h1
       rcases h1 with h1 | h1
       · rw [hF 17 h1] at hm17
         exact Bool.false_ne_true hm17.symm
@@ -1181,8 +1144,8 @@ theorem elimK_sound (h : elimK GD H C = true) (hg : goodK BP BIP GD = true)
     (m, ((memOf m).map fun b => (orbL GD b).length).sum) ∈ famSizesK := by
   obtain ⟨hlen, -, -, hp⟩ := goodK_sound hg hb
   unfold elimK at h
-  simp only [andB_gl, Bool.and_eq_true, beq_gl, lenK_gl, allK_gl, List.all_eq_true, lenN_gl,
-    blt_gl, letB_gl, flatK_gl] at h
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, beq_gl, lenK_gl, allK_gl, List.all_eq_true, KS.PK.lenN_misc_eq,
+    blt_gl, KS.PK.letB_eq, flatK_gl] at h
   obtain ⟨hH, hHr, hC, hCr, hHb, hCb, hs⟩ := h
   rw [lensK_gl] at hs
   have hHT : ∀ a < 17, ∀ b < 17, laneK (packL H.flatten) (17 * a + b) = tab H a b := by
@@ -1201,7 +1164,7 @@ theorem elimK_sound (h : elimK GD H C = true) (hg : goodK BP BIP GD = true)
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem he
     have := (hp i (by omega)).2.2.2.2.1
     unfold orbL at this
-    rw [getD_eq _ _ i hi] at this
+    rw [ggQ2xE7c_getD_eq_getElem' _ _ i hi] at this
     rw [this]
     exact lt_of_le_of_lt (Nat.div_le_self _ _) (by norm_num)
   have hSP : ∀ b < 17, laneK (packL (GD.map fun e => e.2.length)) b = (orbL GD b).length := by
@@ -1257,14 +1220,14 @@ theorem famK_sound (h : famK BP GD F = true) (hb : bK BL BIL BP BIP BT = true) :
   unfold famK at h
   rw [allK_gl, List.all_eq_true] at h
   have h1 := h _ hf
-  simp only [andB_gl, Bool.and_eq_true, blt_gl, bitK_gl, memN_gl, orb2_gl, beq_gl, allK_gl,
+  simp only [KS.PK.andB_eq, Bool.and_eq_true, blt_gl, bitK_gl, memN_gl, orb2_gl, beq_gl, allK_gl,
     List.all_eq_true] at h1
   obtain ⟨hq, hm, hg, hmask, hents⟩ := h1
   refine ⟨hq, hm, hg, fun p hp => ?_⟩
   rw [hmask, bitsK_gl, fstK_gl, List.mem_map] at hp
   obtain ⟨⟨p', w⟩, hpw, rfl⟩ := hp
   have h2 := hents _ hpw
-  simp only [letB_gl, beq_gl] at h2
+  simp only [KS.PK.letB_eq, beq_gl] at h2
   obtain ⟨hp, hw, he⟩ := h2
   rw [CFSG.KC.GL62.LS.cmulK_eq, CFSG.KC.GL62.LS.cmulK_eq, wordK_gl (lt64 hlt), rep_gl] at he
   exact ⟨hp, w, lettersK_gl hw, he⟩

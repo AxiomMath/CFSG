@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.Degree20ReducedCases
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -102,11 +103,11 @@ private theorem alternatingGroup_le_of_five_transitive_of_card_eq_twenty
       Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hh),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 17 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hh,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hnotSeventeen]
     norm_num

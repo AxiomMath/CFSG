@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S10SixD
 public import CFSG.LargeExtraspecial.S10FiveB
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -90,7 +91,7 @@ theorem exists_conj_eq_mul_t (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {k : 
     · exfalso
       apply hcon y hy
       calc y * τ * y⁻¹ = (y * τ * y⁻¹ * τ⁻¹) * τ := by group
-        _ = τ * t := by rw [h, S4.Lbar_comm S X.haQ X.ht Y.ht]
+        _ = τ * t := by rw [h, Setting.Lbar_comm S X.haQ X.ht Y.ht]
   obtain ⟨x₁, hx₁, hx₁N⟩ := exists_mem_Abar_tau_not_mem hCE X Y hτN hτt
   have hline := Vt_inf_Vt_le_clSub hCE X Y hτN hτt
   obtain ⟨k', hk', hβ', hb'⟩ := X.exists_pair
@@ -120,7 +121,7 @@ theorem exists_conj_eq_mul_t (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {k : 
     obtain ⟨y, hy, hyq⟩ := hqfix
     have h1 := Lbar_apply_sub_mem_span' (conj_mem_QG' S k'.2 X.haQ) hq.1 hy.1
     have hqb : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) q - q = S.cl ((k' : G) * g * S.z * ((k' : G) * g)⁻¹) := by
-      rcases mem_span_cl_iff.mp h1 with h | h
+      rcases mem_span_singleton_iff.mp h1 with h | h
       · exact absurd (sub_eq_zero.mp h) hyq
       · exact h
     have hpP : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) p - p ∈ S.clSub (S.QG ⊓ S.Qa g) :=
@@ -154,13 +155,13 @@ theorem exists_conj_eq_mul_t (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {k : 
       obtain ⟨p, hp, v₀, hv₀, rfl⟩ := Submodule.mem_sup.mp (hsub hv)
       have e : (((a : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt) - 1) (p + v₀) =
           (a : S.Qt ≃ₗ[ZMod 2] S.Qt) p - p := by
-        simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_add,
+        simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_add,
           (mem_Nbar.mp ha.2).2 v₀ hv₀]
         abel
       rw [e]
       exact Lbar_apply_sub_mem_span' X.haQ hp.1 ha.1
     have h2 := Submodule.finrank_mono hle
-    rw [h1, finrank_span_singleton (cl_conj_z_ne_zero S X.H.conj_mem X.H.conj_ne)] at h2
+    rw [h1, finrank_span_singleton (Setting.cl_conj_z_ne_zero S X.H.conj_mem X.H.conj_ne)] at h2
     omega
   have heq : S.Lbar g ⊓ Nbar S g t = S.Lbar g ⊓ Nbar S g τ :=
     Subgroup.eq_of_le_of_card_ge (fun a ha => ⟨ha.1, hAτ a ha⟩) (by rw [X.card_Abar, Y.card_Abar])

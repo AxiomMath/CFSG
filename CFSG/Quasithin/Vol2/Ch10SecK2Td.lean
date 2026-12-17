@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAFactsFlag
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.Quasithin.Vol2.Ch11.SecA
 
 variable {W : Type*} [Group W] {H P : Subgroup (MulAut W)} {Z U : Subgroup W} {q i : ℕ}
 
-theorem mem_map_aut_iff {n : MulAut W} {u : W} : u ∈ U.map n.toMonoidHom ↔ n⁻¹ u ∈ U := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    simpa using hv
-  · intro hu
-    exact ⟨n⁻¹ u, hu, by simp⟩
-
 theorem isFlagW_map (hHZ : ∀ h ∈ H, ∀ z ∈ Z, h z = z) {n : MulAut W} (hnH : n ∈ H)
     (hnP : n ∈ Subgroup.normalizer (P : Set (MulAut W))) (hU : IsFlagW H P Z q i U) :
     IsFlagW H P Z q i (U.map n.toMonoidHom) := by
@@ -26,9 +20,9 @@ theorem isFlagW_map (hHZ : ∀ h ∈ H, ∀ z ∈ Z, h z = z) {n : MulAut W} (hn
   have hZn : ∀ z ∈ Z, n⁻¹ z = z := fun z hz => hHZ _ hn' z hz
   have hZn' : ∀ z ∈ Z, n z = z := fun z hz => hHZ _ hnH z hz
   refine ⟨fun z hz => ?_, fun φ hφZ hφH u hu => ?_, ?_, fun s hs u => ?_⟩
-  · rw [mem_map_aut_iff, hZn z hz]
+  · rw [mem_map_mulAut, hZn z hz]
     exact hZU hz
-  · rw [mem_map_aut_iff] at hu ⊢
+  · rw [mem_map_mulAut] at hu ⊢
     let ψ : W →* W := (n⁻¹ : MulAut W).toMonoidHom.comp (φ.comp n.toMonoidHom)
     have hψZ : ∀ z ∈ Z, ψ z ∈ Z := fun z hz => by
       change n⁻¹ (φ (n z)) ∈ Z
@@ -52,7 +46,7 @@ theorem isFlagW_map (hHZ : ∀ h ∈ H, ∀ z ∈ Z, h z = z) {n : MulAut W} (hn
     simpa using this
   · have hZmap : Z.map n.toMonoidHom = Z := by
       ext z
-      rw [mem_map_aut_iff]
+      rw [mem_map_mulAut]
       constructor
       · intro hz
         have h1 := hZn' _ hz
@@ -68,7 +62,7 @@ theorem isFlagW_map (hHZ : ∀ h ∈ H, ∀ z ∈ Z, h z = z) {n : MulAut W} (hn
     have ht : n⁻¹ * s * n ∈ P := by
       have := (Subgroup.mem_normalizer_iff.mp hnP' s).mp hs
       simpa using this
-    rw [mem_map_aut_iff, mem_map_aut_iff]
+    rw [mem_map_mulAut, mem_map_mulAut]
     have e : n⁻¹ (s u) = (n⁻¹ * s * n) (n⁻¹ u) := by
       simp [MulAut.mul_apply]
     rw [e]
@@ -85,7 +79,7 @@ theorem mem_stabW_of_unique (hHZ : ∀ h ∈ H, ∀ z ∈ Z, h z = z)
     have : n u ∈ U.map n.toMonoidHom := ⟨u, hu, rfl⟩
     rwa [hmap] at this
   · intro hu
-    rw [← hmap, mem_map_aut_iff] at hu
+    rw [← hmap, mem_map_mulAut] at hu
     simpa using hu
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

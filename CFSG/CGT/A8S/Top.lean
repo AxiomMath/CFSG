@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.A8S.TopData
 public import CFSG.CGT.A8S.TopPerm
 public import CFSG.CGT.A8S.TopSylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -32,9 +33,9 @@ theorem card_centralizer_eq_of_mulEquiv {T X : Subgroup G} (hT : IsWC T)
   have hCX : Subgroup.centralizer ({z} : Set G) ≤ X :=
     (hT.centralizer_le_normalizer hz hz1).trans hX
   obtain ⟨c, hc0, hc⟩ := exists_translA_of_mem φ hφ hz hz1 hzX
-  have h1 := card_centralizer_subtype X ⟨z, hzX⟩
+  have h1 := card_centralizer_subgroup X ⟨z, hzX⟩
   rw [inf_eq_right.2 hCX] at h1
-  rw [← h1, card_centralizer_mulEquiv φ, hc]
+  rw [← h1, card_centralizer_congr φ, hc]
   exact card_centralizer_eq_of_forall_ne (translA_sq c) (transl_apply_ne hc0)
 
 theorem ninetySix_le_card_inf_centralizer {X : Subgroup G} (φ : ↥X ≃* alternatingGroup (Fin 8))
@@ -42,7 +43,7 @@ theorem ninetySix_le_card_inf_centralizer {X : Subgroup G} (φ : ↥X ≃* alter
     96 ≤ Nat.card ↥(X ⊓ Subgroup.centralizer ({y} : Set G)) := by
   have e2 : (⟨y, hyX⟩ : ↥X) ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hy2)
   have e1 : (⟨y, hyX⟩ : ↥X) ≠ 1 := fun h => hy1 (congrArg Subtype.val h)
-  rw [← card_centralizer_subtype X ⟨y, hyX⟩, card_centralizer_mulEquiv φ]
+  rw [← card_centralizer_subgroup X ⟨y, hyX⟩, card_centralizer_congr φ]
   exact ninetySix_le_card_centralizer (by rw [← map_pow, e2, map_one])
     (fun h => e1 (φ.injective (h.trans (map_one φ).symm)))
 

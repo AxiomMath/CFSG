@@ -1,9 +1,10 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.ChainOrder
-public import CFSG.Sporadic.SuzOddCore.CertChainCheck
 public import CFSG.Sporadic.SuzOddCore.Family
 public import CFSG.Perm.PathSpec
+import Certificates.Kernel.Sporadic.OddCore.Suz2289
+public import Certificates.Certificate2292
 
 public noncomputable section
 
@@ -14,12 +15,12 @@ open CFSG.Certificates CFSG.Certificates.RawSchreierDatum CFSG.Monster.B.Co2
 
 theorem rep_certStrong
     {j : ℕ} (hj : j < 10) : Rep 22880 certStrongArrs[j]! (suzS j) := by
-  rw [certStrongArrs_get hj]
+  rw [CertificateChecks.KernelSpor.OddCore.strong_get hj]
   exact rep_suzS hj
 
 theorem certArr_size
     {k : ℕ} (hk : k < 12) : (certArr k).size = 22880 := by
-  have := arrays_check.1 k hk
+  have := CertificateChecks.KernelSpor.OddCore.arrays.1 k hk
   simp only [permOK, Bool.and_eq_true, beq_iff_eq] at this
   exact this.1
 
@@ -28,13 +29,13 @@ theorem rep_certStrongInv
   have he : certStrongInvs[j]! = invCand 22880 (certArr (j + 2)) := by
     rw [certStrongInvs, getElem!_pos _ j (by rw [Array.size_map, certStrongArrs_size]; exact hj),
       Array.getElem_map, ← getElem!_pos certStrongArrs j (by rw [certStrongArrs_size]; exact hj),
-      certStrongArrs_get hj]
+      CertificateChecks.KernelSpor.OddCore.strong_get hj]
   rw [he]
-  exact (rep_permC (Bool.and_eq_true_iff.1 (arrays_check.1 (j + 2) (by omega))).2).2
+  exact (rep_permC (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.arrays.1 (j + 2) (by omega))).2).2
 
 theorem lettersOK_certDerivs {j : ℕ} (hj : j < 10) (h2 : 2 ≤ j) :
     lettersOK j certDerivs[j]! = true := by
-  have h := arrays_check.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [derivsOK] at h
   have hjs : j < certDerivs.size := by rw [show certDerivs.size = 10 from rfl]; exact hj
   have := allLt_spec h hjs
@@ -45,7 +46,7 @@ theorem certChain_eqns :
   init j := by
     have hj : (j : ℕ) < 2 := j.2
     rw [certChain_strong_get, certChain_original_get, Fin.val_castLE]
-    obtain ⟨h0, h1, -⟩ := certChain_check
+    obtain ⟨h0, h1, -⟩ := Certificates.certificate2292
     interval_cases h : (j : ℕ)
     · change permC 22880 (certArr 2) = permC 22880 certGenArrs[0]!
       rw [certGenArrs_get_zero, h0]
@@ -60,7 +61,7 @@ theorem certChain_eqns :
       (gs := suzS) (j := j) (fun h hh => rep_certStrong (by omega))
       (fun h hh => rep_certStrongInv (by omega)) certDerivs[(j : ℕ)]!
       (lettersOK_certDerivs hj10 hj2)
-    have he := eq_of_eqA (rep_certStrong hj10) hw ((certChain_check.2.2.1) j hj10 hj2)
+    have he := eq_of_eqA (rep_certStrong hj10) hw ((Certificates.certificate2292.2.2.1) j hj10 hj2)
     rw [he]
     unfold schreierWordValue
     congr 1
@@ -72,7 +73,7 @@ theorem certChain_eqns :
     obtain ⟨j, rfl⟩ := (schreier_vector_mem_toList_iff_get certChain.strong s).1 hstrong
     rw [certChain_strong_get] at hfix
     have hj : (j : ℕ) < 10 := j.2
-    have hidx := certChain_check.2.2.2.1 6 le_rfl
+    have hidx := Certificates.certificate2292.2.2.2.1 6 le_rfl
     have hnot : (j : ℕ) ∉ levelIdx certStrongArrs certBaseNat.toArray 6 := by
       rw [hidx]; simp [certLevelIdx]
     apply hnot
@@ -110,12 +111,12 @@ theorem rep_certLetters
   rw [certLetters_get hl, pairG]
   have hj : l / 2 < 10 := by omega
   have hsz : (certStrongArrs[l / 2]!).size = 22880 := by
-    rw [certStrongArrs_get hj]; exact certArr_size (by omega)
+    rw [CertificateChecks.KernelSpor.OddCore.strong_get hj]; exact certArr_size (by omega)
   split_ifs
   · exact th_rep_of_rep (rep_certStrong hj) hsz fun x hx =>
-      (certChain_check.2.2.2.2.2.1 _ hj x hx).1
-  · exact th_rep_of_rep (rep_certStrongInv hj) (certChain_check.2.2.2.2.2.2 _ hj)
-      fun x hx => (certChain_check.2.2.2.2.2.1 _ hj x hx).2
+      (Certificates.certificate2292.2.2.2.2.2.1 _ hj x hx).1
+  · exact th_rep_of_rep (rep_certStrongInv hj) (Certificates.certificate2292.2.2.2.2.2.2 _ hj)
+      fun x hx => (Certificates.certificate2292.2.2.2.2.2.1 _ hj x hx).2
 
 theorem rep_certLevelLetters {i l : ℕ} (hl : l ∈ certLevelLetters i) :
     CFSG.Sporadic.Th.Rep 22880 certLetters[l]! (pairG suzS l) := by
@@ -136,7 +137,7 @@ theorem certLetters_le
     refine ⟨?_, fun b hb => ?_⟩
     · rw [← certChain_strong_get ⟨j, hj10⟩]
       exact schreier_vector_get_mem_toList _ _
-    · have hidx := certChain_check.2.2.2.1 i (by omega)
+    · have hidx := Certificates.certificate2292.2.2.2.1 i (by omega)
       have hjm : j ∈ levelIdx certStrongArrs certBaseNat.toArray i := by rw [hidx]; exact hj
       rw [levelIdx, List.mem_filter, fixesFirst, allLt_iff] at hjm
       rw [certChain_base_toList] at hb
@@ -184,7 +185,7 @@ theorem certChain_orbit_card_ge
     (i : Fin certChain.baseCount) :
     certOrbitSizes.getD i 0 ≤ Nat.card (certChain.orbitPoints i) := by
   have hi : (i : ℕ) < 6 := lt_of_lt_of_eq i.2 certChain_baseCount
-  obtain ⟨T, hT, hsz⟩ := certChain_check.2.2.2.2.1 i hi
+  obtain ⟨T, hT, hsz⟩ := Certificates.certificate2292.2.2.2.2.1 i hi
   obtain ⟨hr, hle⟩ := orbPathOK_card_le (lG := pairG suzS) (fun l hl => rep_certLevelLetters hl) hT
   rw [← hsz]
   refine le_trans hle ?_

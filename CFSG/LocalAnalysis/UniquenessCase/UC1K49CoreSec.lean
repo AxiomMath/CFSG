@@ -39,7 +39,7 @@ private theorem exists_chief_step49 {H Q : Subgroup G} (hQ : IsPGroup 2 Q)
   have hΦQ : Φ ≤ Q := Subgroup.map_subtype_le _
   have hΦH : H ≤ Subgroup.normalizer (Φ : Set G) := fun h hh => by
     rw [hΦdef]
-    exact CFSG.RankThree.GF2n.mem_normalizer_map_subtype_of_characteristic (hQH hh) (frattini Q)
+    exact Monster.Existence.StdOdd.mem_normalizer_map_characteristic (hQH hh) (frattini Q)
   have hΦne : Φ ≠ Q := fun hΦQ' =>
     frattini_map_subtype_ne_of_ne_bot Q hne (hΦdef.symm.trans hΦQ')
   obtain ⟨M, hΦM, hmax⟩ := Finite.exists_le_maximal

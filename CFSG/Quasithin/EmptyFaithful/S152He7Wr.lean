@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152He6CaseB
 public import CFSG.Quasithin.EmptyFaithful.S152He5Defs
 public import CFSG.Quasithin.Background.I4Recognition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -14,19 +17,6 @@ open scoped commutatorElement
 section Prod
 
 variable {Ω : Type*} [Group Ω]
-
-theorem eq_of_mul_eq_mul {A A' : Subgroup Ω} (hinf : A ⊓ A' = ⊥) {a a₁ b b₁ : Ω} (ha : a ∈ A)
-    (ha₁ : a₁ ∈ A) (hb : b ∈ A') (hb₁ : b₁ ∈ A') (h : a * b = a₁ * b₁) : a = a₁ ∧ b = b₁ := by
-  have h1 : a₁⁻¹ * a = b₁ * b⁻¹ := by
-    calc a₁⁻¹ * a = a₁⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a₁⁻¹ * (a₁ * b₁) * b⁻¹ := by rw [h]
-      _ = b₁ * b⁻¹ := by group
-  have hmem : a₁⁻¹ * a ∈ A ⊓ A' :=
-    ⟨A.mul_mem (A.inv_mem ha₁) ha, by rw [h1]; exact A'.mul_mem hb₁ (A'.inv_mem hb)⟩
-  rw [hinf, Subgroup.mem_bot] at hmem
-  refine ⟨(inv_mul_eq_one.1 hmem).symm, ?_⟩
-  rw [hmem] at h1
-  exact (mul_inv_eq_one.1 h1.symm).symm
 
 end Prod
 
@@ -120,7 +110,7 @@ theorem wreath_of_noOuter (P : PairData W) {Tb : Subgroup (MulAut W)} {τ : MulA
       have hc1 : l'⁻¹ * c = 1 := by
         refine hcentK _ (P.Xb.mul_mem (P.Xb.inv_mem hl'X) hc) ?_
         intro k hk
-        obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_commute P.comm hk
+        obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm P.comm hk
         have h_cx : c * x = x * c := hcA x hx
         have h_cy : c * y = l' * y * l'⁻¹ * c := by
           have := hl'c y hy

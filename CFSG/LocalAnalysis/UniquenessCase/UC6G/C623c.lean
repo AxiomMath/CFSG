@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C623Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.S27
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C623a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C623b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Quasithin.Background.BlueprintB2Frattini
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,8 +37,8 @@ theorem c623_of_kernels (hr3 : m.r = 3) (h69 : R6_9 Dat) (h620 : m.C620)
   have hZgA : CFSG.conjugate m.Z g ≤ m.A := by
     intro x hx
     have hxR := hg hx
-    have hxz : g * x * g⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hx
-    have hpow : (g * x * g⁻¹) ^ m.r = 1 := (isElemAbelian_of_card_prime m.hr m.card_Z).2 _ hxz
+    have hxz : g * x * g⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
+    have hpow : (g * x * g⁻¹) ^ m.r = 1 := (PartTwo.s16h_isElemAbelian_of_card_eq_prime m.hr m.card_Z).2 _ hxz
     have hx1 : x ^ m.r = 1 := by
       have h1 : (MulAut.conj g) (x ^ m.r) = 1 := by
         rw [map_pow, MulAut.conj_apply]
@@ -47,14 +50,14 @@ theorem c623_of_kernels (hr3 : m.r = 3) (h69 : R6_9 Dat) (h620 : m.C620)
   have hZg' : ∀ z ∈ m.Z, ∀ x ∈ m.R, x * (g⁻¹ * z * g) = (g⁻¹ * z * g) * x := by
     intro z hz x hx
     have hmem : g⁻¹ * z * g ∈ CFSG.conjugate m.Z g := by
-      rw [mem_conjugate_iff_uc6]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       have e : g * (g⁻¹ * z * g) * g⁻¹ = z := by group
       rw [e]
       exact hz
     exact (hsix.1 _ (hZgA hmem) x hx).symm
   obtain ⟨n, hnR, hn⟩ := exists_mem_normalizer_conj_eq hRsyl hZ' hZg'
   have hnA : n ∈ normalizer (m.A : Set G) := by
-    refine mem_normalizer_of_forward_uc6 fun a ha => ?_
+    refine mem_normalizer_of_forall fun a ha => ?_
     have haR : a ∈ m.R := m.A_le_R ha
     have hnaR : n * a * n⁻¹ ∈ m.R := (mem_normalizer_iff.1 hnR a).1 haR
     have hpow : (n * a * n⁻¹) ^ m.r = 1 := by
@@ -69,13 +72,13 @@ theorem c623_of_kernels (hr3 : m.r = 3) (h69 : R6_9 Dat) (h620 : m.C620)
       Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
     refine Subgroup.eq_of_le_of_card_ge ?_ hcardc.ge
     intro x hx
-    have hxz : g * x * g⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hx
+    have hxz : g * x * g⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
     have h1 := hn _ hxz
     have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
     rw [e] at h1
     rw [← h1]
     exact (mem_normalizer_iff''.1 hnZ _).1 hxz
-  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2
+  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2
   have hZP : m.Z ⊓ (m.A ⊓ m.L) = ⊥ := by
     refine le_bot_iff.1 ?_
     rw [← hZL]
@@ -94,7 +97,7 @@ theorem c623_of_kernels (hr3 : m.r = 3) (h69 : R6_9 Dat) (h620 : m.C620)
     exact hd.mul_left _
   have hNP : m.L ⊓ normalizer (m.A : Set G) ≤ normalizer ((m.A ⊓ m.L : Subgroup G) : Set G) := by
     intro n' hn'
-    refine mem_normalizer_of_forward_uc6 fun p hp => ?_
+    refine mem_normalizer_of_forall fun p hp => ?_
     exact ⟨(mem_normalizer_iff.1 hn'.2 p).1 hp.1,
       m.L.mul_mem (m.L.mul_mem hn'.1 hp.2) (m.L.inv_mem hn'.1)⟩
   have hA : IsElemAbelian 3 m.A := by

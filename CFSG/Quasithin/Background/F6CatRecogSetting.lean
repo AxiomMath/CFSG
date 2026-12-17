@@ -49,7 +49,7 @@ theorem card_sylow_eq_mul_index (N : Subgroup D) [N.Normal] {n : ℕ} (hN : N.in
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv.symm
   have h2 : Nat.card D = Nat.card ↥N * 2 ^ n := by rw [← hN, Subgroup.card_mul_index]
   rw [Sylow.card_eq_multiplicity, h1, h2, Nat.factorization_mul Nat.card_pos.ne'
-    (by positivity), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+    (by positivity), add_apply, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, pow_add]
 
 theorem exists_sylow_quotient_of_setting (hS : F618RecogSetting D) (S : Sylow 2 D) :
@@ -81,7 +81,7 @@ theorem isHatAlt_of_setting (hS : F618RecogSetting D) (hL : twoResidual (⊤ : S
     (e : TwoResidualQuot D ≃* ↥(alternatingGroup (Fin n))) : IsHatAlt n D := by
   let ε : D ≃* ↥(twoResidual (⊤ : Subgroup D)) :=
     Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hL.symm)
-  have hq := CFSG.Wreathed.LocalOddCorePerfectNormalizer.quasisimple_of_equiv ε hS.quasisimple
+  have hq := IsQuasisimple.of_mulEquiv ε hS.quasisimple
   refine ⟨⟨Group.isPerfect_def.mp hq.1, hq.2.1⟩, ?_, ?_⟩
   · rw [← hZ, ← Subgroup.map_center_eq ε]
     exact Nat.card_congr ((Subgroup.center D).equivMapOfInjective _ ε.injective).toEquiv

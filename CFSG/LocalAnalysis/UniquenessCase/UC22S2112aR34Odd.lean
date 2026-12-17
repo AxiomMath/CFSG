@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22i
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212Center
 import CFSG.Mathlib.Arithmetic.TwoPowSubOnePrimes
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -30,10 +32,10 @@ theorem uc22s2112r34_exists_prime_seven_le {n : ℕ} (hn3 : 3 ≤ n) (hn4 : n �
         exact ⟨17, by norm_num, by norm_num, by norm_num⟩
       · obtain ⟨r, hr, hr7, hrd⟩ := ih m (by omega) (by omega) hm4
         exact ⟨r, hr, hr7, hrd.trans hdvd⟩
-    · obtain ⟨r, hr, hr5, hrd⟩ := CFSG.exists_prime_five_le_dvd_two_pow_sub_one hn3
+    · obtain ⟨r, hr, hr5, hrd⟩ := uc22p22c_exists_prime_ge_five hn3
       refine ⟨r, hr, ?_, hrd⟩
       rcases (by omega : r = 5 ∨ r = 6 ∨ 7 ≤ r) with rfl | rfl | h
-      · exact absurd hrd (uc22p20v_not_five_dvd_sub_one hodd)
+      · exact absurd hrd (five_not_dvd_two_pow_sub_one hodd)
       · exact absurd hr (by norm_num)
       · exact h
 

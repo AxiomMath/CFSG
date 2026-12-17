@@ -46,8 +46,8 @@ private theorem suzuki_prime_faithful_odd (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ 
     (hcomm : g * szFieldAut a F σ = szFieldAut a F σ * g)
     (hfix : ∀ u ∈ (szFieldAut a F σ).toMonoidHom.eqLocus (MonoidHom.id _), g u = u) : False := by
   have hinj : Function.Injective (MulAut.conj : suzukiGroup a F →* MulAut (suzukiGroup a F)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hF)
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hF)
   have hp2 : p ≠ 2 := by omega
   set δ := szFieldAut a F σ with hδ
   by_cases hin : ∃ c : suzukiGroup a F, MulAut.conj c = g
@@ -135,16 +135,16 @@ theorem isLocallyBalancedAbs_two_suzukiGroup_odd
   have hp2 : p ≠ 2 := by omega
   have : Fact p.Prime := ⟨hp⟩
   have hinj : Function.Injective (MulAut.conj : suzukiGroup a F →* MulAut (suzukiGroup a F)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hF)
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hF)
   refine isLocallyBalancedAbs_two_of_planes_and_fields hp hinj ?_ ?_
   · intro E hEin hE hEc H hH
     exact (suzuki_no_inner_plane ha hF hp hp2 hE hEc hEin).elim
   · intro D hD hDc hDin
-    have hDe := CFSG.LieType.SeitzGeneration.isElementaryAbelian_of_isElemAbelian hD
+    have hDe := IsElemAbelian.isElementaryAbelian hD
     obtain ⟨g, hg1, hgD⟩ := CFSG.RankThree.PartOne.SEITZ2.exists_conj_mem_of_plane_suzuki hp ha hF D
       hDc
-    obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+    obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     have hx1 : x ≠ 1 := fun h => hxin (by rw [h]; exact one_mem _)
     have hxp : x ^ p = 1 := hD.2 x hxD
     have hxord : orderOf x = p := orderOf_eq_prime hxp hx1
@@ -182,7 +182,7 @@ theorem isLocallyBalancedAbs_two_suzukiGroup_odd
       have hle : p ≤ 20 := Nat.le_of_dvd (by norm_num) hJdvd
       interval_cases p <;> omega
     obtain ⟨-, hnt, hsimple⟩ := CFSG.LieType.Ree.suzuki_simple hb1 hkc
-    have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot hb1 hkc
+    have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot hb1 hkc
     have : IsSimpleGroup ↥((szFieldAut a F σ).toMonoidHom.eqLocus (MonoidHom.id _)) :=
       eH.isSimpleGroup
     have hJq : CFSG.IsQuasisimple ((szFieldAut a F σ).toMonoidHom.eqLocus (MonoidHom.id _)) :=
@@ -231,8 +231,8 @@ private theorem coreFreeAt_five_suzuki_outer {F : Type} [Field F]
   have hF' : Nat.card F = 2 ^ (2 * 2 + 1) := by rw [hF]
   have hinj : Function.Injective
       (MulAut.conj : suzukiGroup 2 F →* MulAut (suzukiGroup 2 F)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hF')
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hF')
   obtain ⟨σ, h, b, k, _, _, hσp, hbp, hkc, hconj, ⟨eH⟩⟩ :=
     CFSG.RankThree.PartOne.KE.suzukiPrimeFieldCosetDescent 2 ha F hF' 5 (by norm_num)
       (by norm_num) x hxord (fun ⟨y, hy⟩ => hxin ⟨y, hy⟩)
@@ -296,12 +296,12 @@ theorem isLocallyBalancedAbs_two_suzukiGroup_thirtyTwo
   have hF' : Nat.card F = 2 ^ (2 * 2 + 1) := by rw [hF]
   have hinj : Function.Injective
       (MulAut.conj : suzukiGroup 2 F →* MulAut (suzukiGroup 2 F)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hF')
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hF')
   intro D hD hDc H hH _
   by_cases hDin : D ≤ innerAut (suzukiGroup 2 F)
   · exact (suzuki_no_inner_plane ha hF' hp (by norm_num) hD hDc hDin).elim
-  · obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  · obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     have hx1 : x ≠ 1 := fun h => hxin (by rw [h]; exact one_mem _)
     have hxp : x ^ 5 = 1 := hD.2 x hxD
     have hxord : orderOf x = 5 := orderOf_eq_prime hxp hx1

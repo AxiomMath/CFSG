@@ -30,7 +30,7 @@ theorem exists_noncomm {a : GLV V} (ha1 : a ≠ 1)
     rintro h hh _ ⟨v, rfl⟩
     refine ⟨h v, ?_⟩
     have := congrArg (fun g : GLV V => g v) (hcon h hh)
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub]
     have h2 : a (h v) = h (a v) := this
     rw [h2]
   have hR0 : R ≠ ⊥ := by
@@ -80,7 +80,7 @@ theorem le_normalClosure_zpowers {a : GLV V} (ha : a ∈ X)
     (hcomm : ∃ h ∈ normalClosure Γ L, a * h ≠ h * a) :
     normalClosure Γ L ≤ normalClosure Γ (Subgroup.zpowers a) := by
   have haΓ : Subgroup.zpowers a ≤ Γ := (Subgroup.zpowers_le).2 (hyp.X_le ha)
-  have hKΓ : normalClosure Γ (Subgroup.zpowers a) ≤ Γ := normalClosure_le haΓ
+  have hKΓ : normalClosure Γ (Subgroup.zpowers a) ≤ Γ := CGT.Foote82.BridgeG.normalClosure_le haΓ
   have hKnorm := normalClosure_normal Γ (Subgroup.zpowers a)
   have haK : a ∈ normalClosure Γ (Subgroup.zpowers a) :=
     Subgroup.subset_closure ⟨1, Γ.one_mem, a, Subgroup.mem_zpowers a, by simp⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.C2E6FieldExtensionFirst
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -15,20 +17,12 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.LowTwoRank Matrix
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem bar_algebraMap (x : ZMod 2) : bar (algebraMap (ZMod 2) K x) = algebraMap (ZMod 2) K x := by
-  revert x
-  decide
-
 theorem algebraMap_t0_of_bar_eq {a : K} (h : bar a = a) : algebraMap (ZMod 2) K (t0 a) = a := by
   revert a
   decide
 
 theorem eq_one_of_bar_eq_of_ne_zero {a : K} (h : bar a = a) (h0 : a ≠ 0) : a = 1 := by
   revert a
-  decide
-
-theorem eq_one_of_ne_zero_zmod {x : ZMod 2} (h : x ≠ 0) : x = 1 := by
-  revert x
   decide
 
 @[expose] def spIdx : Fin 3 ⊕ Fin 3 ≃ Fin 6 where
@@ -53,7 +47,7 @@ theorem liftMat_transpose (M : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 
 theorem liftMat_map_bar (M : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)) :
     (liftMat M).map bar = liftMat M := by
   ext a b
-  exact bar_algebraMap _
+  exact C2E6Overlap.bar_coe _
 
 theorem liftMat_J : liftMat (fromBlocks 0 1 (-1) 0) = J6 := by
   decide
@@ -71,7 +65,7 @@ theorem det_liftMat (M : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)) :
 
 theorem det_eq_one_of_GL (M : GL (Fin 3 ⊕ Fin 3) (ZMod 2)) :
     (M : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)).det = 1 :=
-  eq_one_of_ne_zero_zmod (Matrix.isUnits_det_units M).ne_zero
+  zmod_two_eq_one (Matrix.isUnits_det_units M).ne_zero
 
 @[expose] def spSL (M : GL (Fin 3 ⊕ Fin 3) (ZMod 2)) : SpecialLinearGroup (Fin 6) K :=
   ⟨liftMat M, by rw [det_liftMat, det_eq_one_of_GL, map_one]⟩

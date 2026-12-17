@@ -6,6 +6,13 @@ public import CFSG.Quasithin.Background.HB56Three
 public import CFSG.Quasithin.Background.HSL2InvFix
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.EmptyFaithful.SzN17Ctx
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,37 +23,6 @@ open CFSG.Open CFSG.Quasithin.E3 CFSG.Quasithin.H CFSG.Quasithin.H.S77
 open scoped IsMulCommutative Matrix commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem isSolvable_sup_of_le_normalizer {A B : Subgroup G} (hA : Group.IsSolvable ↥A)
-    (hB : Group.IsSolvable ↥B) (hBA : B ≤ Subgroup.normalizer (A : Set G)) :
-    Group.IsSolvable ↥(A ⊔ B) := by
-  have hAK : A ≤ A ⊔ B := le_sup_left
-  have hn : (A.subgroupOf (A ⊔ B)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).2 (sup_le Subgroup.le_normalizer hBA)
-  set f : ↥B →* ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B) :=
-    (QuotientGroup.mk' _).comp (Subgroup.inclusion le_sup_right) with hf
-  have hfs : Function.Surjective f := by
-    intro q
-    obtain ⟨⟨k, hk⟩, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, ha, b, hb, rfl⟩ := (SzN17.mem_sup_iff_of_right_le_normalizer hBA).1 hk
-    refine ⟨⟨b, hb⟩, ?_⟩
-    change (QuotientGroup.mk' _ (Subgroup.inclusion le_sup_right ⟨b, hb⟩) :
-      ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B)) = QuotientGroup.mk ⟨a * b, hk⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    show (((Subgroup.inclusion le_sup_right ⟨b, hb⟩)⁻¹ * ⟨a * b, hk⟩ : ↥(A ⊔ B)) : G) ∈ A
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion]
-    have hb' : b⁻¹ ∈ Subgroup.normalizer (A : Set G) := Subgroup.inv_mem _ (hBA hb)
-    have := (Subgroup.mem_normalizer_iff.mp hb' a).mp ha
-    simpa [mul_assoc] using this
-  have : Group.IsSolvable (↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B)) :=
-    Group.isSolvable_of_surjective hfs
-  have : Group.IsSolvable ↥(A.subgroupOf (A ⊔ B)) :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hAK).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hAK).injective
-  exact Group.isSolvable_of_ker_le_range (A.subgroupOf (A ⊔ B)).subtype
-    (QuotientGroup.mk' (A.subgroupOf (A ⊔ B)))
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 omit [Finite G] in
 theorem conj_mem_oTwoUpper_of_normalizer {X : Subgroup G} {g y : G}
@@ -78,11 +54,6 @@ theorem le_normalizer_oTwoUpper {X Y : Subgroup G} (hY : Y ≤ Subgroup.normaliz
   refine ⟨conj_mem_oTwoUpper_of_normalizer (hY hg), fun h => ?_⟩
   have := conj_mem_oTwoUpper_of_normalizer (Subgroup.inv_mem _ (hY hg)) h
   simpa [mul_assoc] using this
-
-theorem isSolvable_of_isPGroup {X : Subgroup G} (hX : IsPGroup 2 ↥X) : Group.IsSolvable ↥X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hX.isNilpotent
-  infer_instance
 
 section Odd
 
@@ -276,11 +247,6 @@ theorem exists_three_of_card_six {L : Subgroup Ω} (hL : Nat.card L = 6) :
 
 end Odd
 
-omit [Finite G] in
-theorem autOn_sup {U A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (U : Set G))
-    (hB : B ≤ Subgroup.normalizer (U : Set G)) : autOn (A ⊔ B) U = autOn A U ⊔ autOn B U :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hA hB
-
 namespace Setup
 
 variable (S : Setup T L I)
@@ -328,7 +294,7 @@ theorem isSolvable_L_inf_centralizer_V0 (hc : S.Coord θ e) :
   have hle : L ⊓ Subgroup.centralizer (fsuV T I : Set G) ≤ X :=
     inf_le_inf_left _ (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_left))
   have := isSolvable_L_inf_centralizer hc
-  have : Group.IsSolvable (GL (Fin 2) (ZMod 2)) := S153L.comp_solvable_of_card_six card_GL2
+  have : Group.IsSolvable (GL (Fin 2) (ZMod 2)) := S153L.comp_solvable_of_card_six natCard_GL_two
   refine Group.isSolvable_of_ker_le_range (Subgroup.inclusion hle) χ ?_
   intro x hx
   obtain ⟨g, hg1, hgd, hg⟩ := exists_stab0 hc (hXM x.2) x.2.2
@@ -360,8 +326,8 @@ theorem isSolvable_LT : Group.IsSolvable ↥(oTwoUpper (L ⊓ Subgroup.centraliz
   have hL₀ : Group.IsSolvable ↥(oTwoUpper (L ⊓ Subgroup.centralizer (Vp : Set G))) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective (oTwoUpper_le _))
   have hT₀ : Group.IsSolvable ↥(T ⊓ Subgroup.centralizer (Vp : Set G)) :=
-    isSolvable_of_isPGroup C.conf.sylG.2.1
-  refine isSolvable_sup_of_le_normalizer hL₀ hT₀ (le_normalizer_oTwoUpper ?_)
+    isSolvable_of_isPGroup_two C.conf.sylG.2.1
+  refine isSolvable_sup_of_normalizes' hL₀ hT₀ (le_normalizer_oTwoUpper ?_)
   intro t ht
   rw [Subgroup.mem_normalizer_iff]
   intro y
@@ -417,12 +383,12 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
   have hR : IsSylowTwoOf R (thompsonJ H) :=
     RankOneRecog.isSylowTwoOf_inf_of_subnormal C.conf.sylH hJH hJn.isSubnormal
   have hP : IsSylowTwoOf (autOn R U) (autOn (thompsonJ H) U) :=
-    CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hR (hJH.trans hHU)
+    AutOn.isSylowTwoOf_autOn hR (hJH.trans hHU)
   have hPM : autOn R U ≤ autOn (fsuM T L ⊓ H) U := InternalSec.autOn_le_autOn_of_le
     (le_inf (inf_le_left.trans (inf_le_left.trans S.T_le_fsuM)) (inf_le_right.trans hJH))
   by_contra hall
   push Not at hall
-  have hSQJ : SQTKGroup ↥(thompsonJ H) := B5.sqtk_of_le hSQ hJH
+  have hSQJ : SQTKGroup ↥(thompsonJ H) := InternalSec.sqtkGroup_mono hSQ hJH
   have hspan : cCompSpan (thompsonJ H) = perfectCore (thompsonJ H) :=
     cCompSpan_eq_perfectCore_of_subgroup _ (h39 _ (SQTKHyp.of_sqtkGroup ↥(thompsonJ H) hSQJ)).1
   have hcoreM : perfectCore (thompsonJ H) ≤ fsuM T L ⊓ H := by
@@ -443,7 +409,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
       rw [Subgroup.map_subgroupOf_eq_of_le (hJH.trans hHU)] at h1
       rw [← h1]
       exact ⟨x, hx, rfl⟩
-    exact CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨x, hcoreM hxJ, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨x, hcoreM hxJ, rfl⟩
   rcases B56N3.digest3_of_b56 hP hffJ hcases with hdec | ⟨Z₁, Z₂, hD⟩
   · exact hJsM (hdec.trans (sup_le hcoreJs hPM))
   set Js := autOn (thompsonJ H) U with hJsdef
@@ -523,8 +489,8 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
         _ = b * a := by rw [hcomm, one_mul]
   have hZab : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := S153L.comp_exists_mul hc12 ha
-    obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := S153L.comp_exists_mul hc12 hb
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 ha
+    obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 hb
     have e1 := hcyc Z₁ hD.normal₁ a₁ ha₁ b₁ hb₁
     have e2 := hcyc Z₂ hD.normal₂ a₂ ha₂ b₂ hb₂
     have e3 := hc12 a₁ ha₁ b₂ hb₂
@@ -557,7 +523,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
       refine (mem_X _ hgx).2 ?_
       have h1 := (mem_X x (hXH hx)).1 hx
       have h2 := hZn (conjAct U ⟨g, hHU hg⟩)
-        (CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, hg, rfl⟩) _ h1
+        (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, hg, rfl⟩) _ h1
       have e : conjAct U ⟨g * x * g⁻¹, hHU hgx⟩ =
           conjAct U ⟨g, hHU hg⟩ * conjAct U ⟨x, hHU (hXH hx)⟩ * (conjAct U ⟨g, hHU hg⟩)⁻¹ := by
         rw [← map_inv, ← map_mul, ← map_mul]
@@ -570,13 +536,13 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
     simpa [mul_assoc] using this
   have hZX : Z ≤ autOn X U := by
     intro z hz
-    obtain ⟨⟨g, hgN⟩, hgH, hgz⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.1 (hJsH (hZJ hz))
-    refine CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨g, hgN⟩, (mem_X g hgH).2 ?_, hgz⟩
+    obtain ⟨⟨g, hgN⟩, hgH, hgz⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hJsH (hZJ hz))
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨g, hgN⟩, (mem_X g hgH).2 ?_, hgz⟩
     rw [← hgz] at hz
     exact hz
   have hXZ : autOn X U ≤ Z := by
     intro φ hφ
-    obtain ⟨⟨g, hgN⟩, hgX, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.1 hφ
+    obtain ⟨⟨g, hgN⟩, hgX, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
     exact (mem_X g (hXH hgX)).1 hgX
   have hXM : ¬ X ≤ fsuM T L := fun h =>
     hZM (hZX.trans (InternalSec.autOn_le_autOn_of_le (le_inf h hXH)))
@@ -586,7 +552,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
     have := C.isSolvable_LT
     have h1 : Hs = autOn X U ⊔ autOn (oTwoUpper (L ⊓ Subgroup.centralizer (Vp : Set G)) ⊔ Tp) U :=
       by
-        have e := autOn_sup (U := U) (hXH.trans hHU) (C.conf.hLH.trans hHU)
+        have e := S127.Mod.autOn_sup (V := U) (hXH.trans hHU) (C.conf.hLH.trans hHU)
         rw [hHX] at e
         exact e
     have hXs : Group.IsSolvable ↥(autOn X U) :=
@@ -606,7 +572,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
         ((autOn (oTwoUpper (L ⊓ Subgroup.centralizer (Vp : Set G)) ⊔ Tp) U).inv_mem hg) _ hy
       simpa [mul_assoc] using this
     rw [h1]
-    exact isSolvable_sup_of_le_normalizer hXs hLTs hnorm
+    exact isSolvable_sup_of_normalizes' hXs hLTs hnorm
   obtain ⟨hU', -, hcase, -⟩ := B2_16_of_quot hF hsolv C.conf.sylH rfl
   rcases hcase with ⟨hJT, -⟩ |
     ⟨hJT, Ifac, hsylJ, hJsup, hIcomm, hIind, hInat, hfixsup, -, -, hIperm⟩
@@ -615,7 +581,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
     exact fun x hx => C.inf_centralizer_U_le ⟨hJH hx, h1 hx⟩
   have hθH : θ ∈ H := C.conf.th_mem_H
   set tθ : MulAut ↥U := conjAct U ⟨θ, hHU hθH⟩ with htθ
-  have htθHs : tθ ∈ Hs := CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, hθH, rfl⟩
+  have htθHs : tθ ∈ Hs := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, hθH, rfl⟩
   have hn : Odd (orderOf θ) := hc.odd
   have htθn : tθ ^ orderOf θ = 1 := by
     rw [htθ, ← map_pow]
@@ -633,7 +599,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
       exact ⟨q, hq, rfl⟩
   have hfixZ : ∀ z ∈ Z, tθ * z * tθ⁻¹ = z := by
     intro z hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := S153L.comp_exists_mul hc12 hz
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 hz
     have e1 := hfixZi Z₁ hD.normal₁ a ha
     have e2 := hfixZi Z₂ hD.normal₂ b hb
     calc tθ * (a * b) * tθ⁻¹ = (tθ * a * tθ⁻¹) * (tθ * b * tθ⁻¹) := by group
@@ -669,7 +635,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
       SzN17.IsNormalThree JsI N ∧ (N.subgroupOf Lf).index = 2 := by
     intro Lf hL
     obtain ⟨N, hNL, hN3, hNidx⟩ :=
-      exists_three_of_card_six (SL2Nat.card_of_actsAsNaturalL2 (hInat Lf hL)).1
+      exists_three_of_card_six (S1417.card_of_actsAsNaturalL2 (hInat Lf hL)).1
     refine ⟨N, hNL, ⟨hNL.trans (hLJ Lf hL), fun g hg q hq => ?_, hN3⟩, hNidx⟩
     have hgq : g * q * g⁻¹ ∈ Lf := hJsNL Lf hL g hg q (hNL hq)
     refine SzN17.mem_of_cube_of_index_two hNidx hgq ?_
@@ -717,7 +683,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
       have h := S.hQ
       rwa [S.fsuL0_eq] at h
     have hJQ : thompsonJ (pCoreOf 2 (L ⊔ T)) = thompsonJ T :=
-      B6.thompsonJ_eq_of_le (by rw [hQ]; exact le_inf (thompsonJ_le_self T) S.hJ)
+      GammaExtra.thompsonJ_eq_of_le (by rw [hQ]; exact le_inf (thompsonJ_le_self T) S.hJ)
         (by rw [hQ]; exact inf_le_left)
     have h1 : θ ∈ Subgroup.normalizer ((pCoreOf 2 (L ⊔ T) : Subgroup G) : Set G) :=
       le_normalizer_pCoreOf 2 (L ⊔ T) (le_sup_left (a := L) hc.mem)
@@ -730,7 +696,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
       (convI_mem_autI hU' (Subgroup.mem_zpowers θ) (hHU hθH))
   have hfixL : ∀ Lf ∈ Ifac, ∀ v ∈ commV Lf, tI v = v := by
     intro Lf hL
-    obtain ⟨hL6, hL4⟩ := SL2Nat.card_of_actsAsNaturalL2 (hInat Lf hL)
+    obtain ⟨hL6, hL4⟩ := S1417.card_of_actsAsNaturalL2 (hInat Lf hL)
     have hLinv : ∀ x ∈ Lf, ∀ u ∈ commV Lf, x u ∈ commV Lf := by
       intro x hx u hu
       have hxHs : x ∈ HsI := hJsHI (hLJ Lf hL hx)
@@ -880,7 +846,7 @@ theorem exists_cComp_not_le (h3108 : Stmt3_2_10_eight) (h56 : AsB56) (h39 : A39F
       have h2 : ((convI hU' ⟨x, hxN⟩ u' * u'⁻¹ : IntMod U hU')).val = x * u * x⁻¹ * u⁻¹ := by
         rw [IntMod.val_mul, IntMod.val_inv, convI_apply_val]
         rfl
-      have h3 := pow_apply_eq_self (hfixW _ h1) k
+      have h3 := F112Crit.autPow_apply_eq (hfixW _ h1) k
       have h4 : ((tI ^ k) (convI hU' ⟨x, hxN⟩ u' * u'⁻¹)).val =
           θ ^ k * (convI hU' ⟨x, hxN⟩ u' * u'⁻¹).val * (θ ^ k)⁻¹ := by
         have e : tI ^ k = convI hU' ⟨θ ^ k, hθkN⟩ := by

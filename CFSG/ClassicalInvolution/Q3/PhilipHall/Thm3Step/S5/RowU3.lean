@@ -2,6 +2,12 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowU3Model
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1PF
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -20,53 +26,6 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_central_mul_left {q : G} (hq : q ∈ Subgroup.center G) (a b : G) :
-    ⁅q * a, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : q⁻¹ * b⁻¹ = b⁻¹ * q⁻¹ :=
-    (Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hq) b⁻¹).symm
-  have h2 : q * (a * b * a⁻¹ * b⁻¹) = a * b * a⁻¹ * b⁻¹ * q :=
-    (Subgroup.mem_center_iff.mp hq _).symm
-  calc q * a * b * (q * a)⁻¹ * b⁻¹ = q * a * b * a⁻¹ * (q⁻¹ * b⁻¹) := by group
-    _ = q * a * b * a⁻¹ * (b⁻¹ * q⁻¹) := by rw [h1]
-    _ = q * (a * b * a⁻¹ * b⁻¹) * q⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ * q * q⁻¹ := by rw [h2]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_central_mul_right {q : G} (hq : q ∈ Subgroup.center G) (a b : G) :
-    ⁅a, q * b⁆ = ⁅a, b⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_central_mul_left hq, commutatorElement_inv]
-
-theorem commutator_sup_le_of_le_center {D Q : Subgroup G} (hQc : Q ≤ Subgroup.center G) :
-    ⁅D ⊔ Q, D ⊔ Q⁆ ≤ ⁅D, D⁆ := by
-  have : Q.Normal := Subgroup.normal_of_le_center hQc
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [sup_comm, Subgroup.mem_sup_of_normal_left] at ha hb
-  obtain ⟨q, hq, d, hd, rfl⟩ := ha
-  obtain ⟨q', hq', d', hd', rfl⟩ := hb
-  rw [commutatorElement_central_mul_left (hQc hq), commutatorElement_central_mul_right (hQc hq')]
-  exact Subgroup.commutator_mem_commutator hd hd'
-
-theorem commutator_le_of_index_two {N : Subgroup G} (hidx : N.index = 2) : commutator G ≤ N := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  have hm := @Subgroup.mul_mem_iff_of_index_two _ _ N hidx
-  rw [commutatorElement_def, hm, hm, hm, Subgroup.inv_mem_iff, Subgroup.inv_mem_iff]
-  tauto
-
-theorem commutator_eq_top_of_simple {N : Type*} [Group N] (hs : IsSimpleGroup N)
-    (hab : ∃ a b : N, a * b ≠ b * a) : commutator N = ⊤ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator N) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hab
-    apply hab
-    have h1 : ⁅a, b⁆ ∈ commutator N :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    exact h1
-  · exact h
-
 theorem map_commutator_of_surjective {H : Type*} [Group H] (f : G →* H)
     (hf : Function.Surjective f) : (commutator G).map f = commutator H := by
   rw [commutator_def, commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective f hf]
@@ -77,16 +36,6 @@ theorem commute_pow_mul_center (x : G) (e f : ℕ) {z z' : G} (hz : z ∈ Subgro
     (Commute.pow_pow_self x e f).mul_right (Subgroup.mem_center_iff.mp hz' (x ^ e))
   have h2 : Commute z (x ^ f * z') := (Subgroup.mem_center_iff.mp hz (x ^ f * z')).symm
   exact h1.mul_left h2
-
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {w x : G} (hw : w * w = 1)
-    (hx : x ∈ Subgroup.zpowers w) : x = 1 ∨ x = w := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hw2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hw
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, hw2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, hw2, one_zpow, one_mul, zpow_one]
 
 theorem conj_mem_iff_of_normal {H : Subgroup G} [hH : H.Normal] (g y : G) :
     g⁻¹ * y * g ∈ H ↔ y ∈ H :=
@@ -118,7 +67,7 @@ theorem S5Hyp.commutator_inf_eq_bot_of_u33
   have hNperf : ⁅N, N⁆ = N :=
     Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr (commutator_eq_top_of_simple hs ⟨a, b, hab⟩))
   have hX' : commutator X = N := by
-    refine le_antisymm (commutator_le_of_index_two hidx) ?_
+    refine le_antisymm (Wreathed.BrauerWong.commutator_le_of_index_two hidx) ?_
     rw [commutator_def]
     calc N = ⁅N, N⁆ := hNperf.symm
       _ ≤ ⁅⊤, ⊤⁆ := Subgroup.commutator_mono le_top le_top
@@ -131,7 +80,7 @@ theorem S5Hyp.commutator_inf_eq_bot_of_u33
     refine le_antisymm (Subgroup.commutator_le_self D) ?_
     calc D = ⁅commutator G, commutator G⁆ := hDdef
       _ ≤ ⁅D ⊔ Q, D ⊔ Q⁆ := Subgroup.commutator_mono hG'D hG'D
-      _ ≤ ⁅D, D⁆ := commutator_sup_le_of_le_center h.le_center
+      _ ≤ ⁅D, D⁆ := EvenSmallLie.TwoE6.commutator_sup_le_of_le_center h.le_center
   have : Group.IsPerfect ↥D := Subgroup.isPerfect_iff.mpr hDD
   have hDN : ∀ d : ↥D, (ρ.comp D.subtype) d ∈ N := fun d => by
     rw [← hD]
@@ -230,7 +179,7 @@ theorem S5Hyp.false_of_rowU3
   have hdisj := h.commutator_inf_eq_bot_of_u33 hρ hker hidx hL
   have := u33P_normal
   have hG'N : ∀ g ∈ commutator G, ρ g ∈ N := fun g hg =>
-    commutator_le_of_index_two hidx (map_commutator_of_surjective ρ hρ ▸
+    Wreathed.BrauerWong.commutator_le_of_index_two hidx (map_commutator_of_surjective ρ hρ ▸
       Subgroup.mem_map_of_mem ρ hg)
   have hconjP : ∀ (g : ↥U33.QA.originalSubgroup) (a : X), g⁻¹ * θ a * g ∈ u33P ↔ a ∈ N :=
     fun g a => (conj_mem_iff_of_normal g (θ a)).trans (hθ a)
@@ -363,7 +312,7 @@ theorem S5Hyp.false_of_rowU3
     have h1 : Group.Abelianization.of q ∈ Subgroup.zpowers (Group.Abelianization.of j₀) := hQU hq
     have hsq : Group.Abelianization.of j₀ * Group.Abelianization.of j₀ = 1 := by
       rw [← map_mul, ← sq, ← hij₀.2.2.1, map_pow, hab1 i₀ hi₀c, one_pow]
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsq h1 with h2 | h2
+    rcases mem_zpowers_involution hsq h1 with h2 | h2
     · rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
       exact h2
     · exfalso

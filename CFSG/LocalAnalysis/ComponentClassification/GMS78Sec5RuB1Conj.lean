@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1CentA
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,7 +47,7 @@ theorem mem_normalizer_of_map_gmsA_le_centralizer
   have h2 := hM.le_oddCoreIn_of_le_centralizer_gmsA hS h34 hR₂ h4
     (by rw [card_map_of_injective (MulAut.conj g⁻¹).injective]
         exact AS76b.odd_card_oddCoreIn _) hle
-  simpa using inv_mem (AS76b.mem_normalizer_of_map_conj_le h2)
+  simpa using inv_mem (mem_normalizer_of_map_le h2)
 
 end SzMinCounter
 

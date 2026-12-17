@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.WielandtProductTools
 public import CFSG.CharacterTheory.Burnside.CharacterObstruction
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -213,7 +214,7 @@ theorem not_dvd_right {p : ℕ} (hp : p.Prime) (hpA : p ∣ Nat.card A) : ¬ p �
 theorem card_sylowOf {p : ℕ} [hp : Fact p.Prime] (hpA : p ∣ Nat.card A) :
     Nat.card (sylowOf A p) = p ^ (Nat.card G).factorization p := by
   rw [WielandtProduct.card_sylowOf, h.card_eq,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (h.not_dvd_right hp.out hpA), add_zero]
 
 noncomputable def sylow {p : ℕ} [Fact p.Prime] (hpA : p ∣ Nat.card A) : Sylow p G :=

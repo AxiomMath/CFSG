@@ -7,6 +7,9 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.RankThree.PartOne.S11c.Sec66TFamily
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -20,23 +23,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (spLinearAutGroup spSe
   fieldAut)
 open CFSG.RankThree.CASymplecticSubfield (subfieldFixedGroup)
 open CFSG.ComponentClassification.UnbalancedCatalog (descentField)
-
-theorem sl2_center_trivial {K : Type} [Field K] [CharP K 2] {g : SL(2, K)}
-    (hg : g ∈ Subgroup.center SL(2, K)) : g = 1 := by
-  obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hg
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h1 : (r + 1) ^ 2 = 0 := by
-    have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-    calc (r + 1) ^ 2 = r ^ 2 + 2 * r + 1 := by ring
-      _ = 1 + 0 + 1 := by rw [hr2, h2, zero_mul]
-      _ = 0 := by rw [add_zero]; exact CharTwo.add_self_eq_zero (1 : K)
-  have hr1 : r = 1 := by
-    have := (pow_eq_zero_iff (two_ne_zero)).mp h1
-    exact CharTwo.add_eq_zero.mp this
-  ext i j
-  have := congrFun (congrFun hrg i) j
-  rw [hr1] at this
-  simpa [Matrix.scalar_apply, Matrix.one_apply] using this.symm
 
 theorem two_le_localRank_of_commuting_SL2 {X : Type} [Group X] [Finite X] {K : Type} [Field K]
     [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hpK : p ∣ Nat.card SL(2, K))
@@ -68,7 +54,7 @@ theorem two_le_localRank_of_commuting_SL2 {X : Type} [Group X] [Finite X] {K : T
       apply hφ₀
       rw [map_mul, map_mul, hgi]
       exact hcomm B g
-    have h1 := sl2_center_trivial hcen
+    have h1 := eq_one_of_mem_center_sl2 hcen
     rw [h1, map_one] at hgi
     have : x₁ = 1 := hgi.symm
     rw [this, orderOf_one] at hx₁ord
@@ -162,12 +148,6 @@ theorem dvd_two_pow_add_one_of_mul {p f₀ : ℕ} (hp : p.Prime) (h : p ∣ 2 ^ 
   push_cast
   exact h3
 
-theorem not_dvd_two_pow_prime_sub_one {p : ℕ} (hp : p.Prime) : ¬ p ∣ 2 ^ p - 1 := by
-  intro h
-  have h1 := dvd_two_pow_sub_one_of_mul (f₀ := 1) hp (by rwa [mul_one])
-  simp at h1
-  exact hp.one_lt.ne' h1
-
 theorem psp_aut_false {T : Type} [Group T] [Finite T] {p n f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hC : StatedClassicalModel T .PSp n 2 f)
     (hnd : ∀ f₀ : ℕ, f = p * f₀ → ¬ (n = 2 ∧ 2 ^ f₀ = 2))
@@ -247,7 +227,7 @@ theorem kf122Row7_holds : KF122Row 7 := by
       exact Nat.pow_right_injective (le_refl 2) this
     subst h1
     rw [hf, mul_one] at hpq
-    exact not_dvd_two_pow_prime_sub_one hp hpq
+    exact not_dvd_two_pow_sub_one hp hpq
   · intro f₀ k _ _ _ hf hk
     have hpk : p ∣ 2 ^ f₀ - 1 := dvd_two_pow_sub_one_of_mul hp (hf ▸ hpq)
     refine KFU.le_localRank_statedSp_torus (K := k) hp (by omega) ?_ (by norm_num)

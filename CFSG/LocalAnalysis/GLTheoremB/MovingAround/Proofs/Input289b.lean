@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -435,7 +438,7 @@ omit [Finite F] in
 theorem exists_sigma (hF : Nat.card F = 64) : ∃ σ : F ≃+* F, ∀ x, σ x = x ^ 8 := by
   obtain ⟨φ, hφ, -⟩ := finite_field_automorphism_fixed_field_cardinality (p := 2) (n := 6)
     Nat.prime_two (by norm_num) (by rw [hF]; norm_num)
-  exact ⟨φ ^ 3, fun x => by rw [pow_apply_of_frobenius hφ]; norm_num⟩
+  exact ⟨φ ^ 3, fun x => by rw [frob_pow_apply hφ]; norm_num⟩
 
 theorem exists_cube_root (hF : Nat.card F = 64) : ∃ ω : F, ω ^ 2 + ω + 1 = 0 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -450,16 +453,6 @@ theorem exists_cube_root (hF : Nat.card F = 64) : ∃ ω : F, ω ^ 2 + ω + 1 = 
   refine ⟨u, ?_⟩
   have : ((u : F) - 1) * ((u : F) ^ 2 + u + 1) = 0 := by linear_combination h3
   exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 h1)
-
-theorem exists_seventh_root (hF : Nat.card F = 64) : ∃ l : F, l ^ 7 = 1 ∧ l ≠ 1 := by
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have h : 7 ∣ Nat.card Fˣ := by rw [Nat.card_units, hF]; norm_num
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 7 h
-  refine ⟨(u : F), ?_, fun h1 => ?_⟩
-  · rw [← Units.val_pow_eq_pow_val, ← hu, pow_orderOf_eq_one, Units.val_one]
-  · have : u = 1 := Units.ext h1
-    rw [this, orderOf_one] at hu
-    omega
 
 variable {σ : F ≃+* F}
 
@@ -540,13 +533,6 @@ section Lifts
 
 variable {F : Type} [Field F]
 
-theorem pow_three_of_mem_scalars {s : SpecialLinearGroup (Fin 3) F} (hs : s ∈ scalars 3 F) :
-    s ^ 3 = 1 := by
-  obtain ⟨c, hc, hsc⟩ := mem_scalars.1 hs
-  apply Subtype.ext
-  change (s : Matrix (Fin 3) (Fin 3) F) ^ 3 = 1
-  rw [hsc, ← map_pow, ← Units.val_pow_eq_pow_val, hc, Units.val_one, map_one]
-
 theorem mem_center_of_mem_scalars {s : SpecialLinearGroup (Fin 3) F} (hs : s ∈ scalars 3 F) :
     s ∈ Subgroup.center (SpecialLinearGroup (Fin 3) F) := scalars_le_center 3 F hs
 
@@ -554,7 +540,7 @@ theorem mul_pow_three_of_mem_scalars (g : SpecialLinearGroup (Fin 3) F)
     {s : SpecialLinearGroup (Fin 3) F} (hs : s ∈ scalars 3 F) : (g * s) ^ 3 = g ^ 3 := by
   have hc := Subgroup.mem_center_iff.1 (mem_center_of_mem_scalars hs)
   have hcomm : Commute g s := hc g
-  rw [hcomm.mul_pow, pow_three_of_mem_scalars hs, mul_one]
+  rw [hcomm.mul_pow, GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hs, mul_one]
 
 theorem pow_three_eq_of_proj_eq {g h : SpecialLinearGroup (Fin 3) F}
     (hgh : proj 3 F g = proj 3 F h) : g ^ 3 = h ^ 3 := by
@@ -580,7 +566,7 @@ theorem pow_three_eq_one_of_conj (hD3 : ∀ d ∈ D, d ^ 3 = 1)
     {g : SpecialLinearGroup (Fin 3) F} (hg : proj 3 F g ∈ D) : g ^ 3 = 1 := by
   have hg3 : g ^ 3 ∈ scalars 3 F := pow_three_mem_scalars (hD3 _ hg)
   by_cases h1 : proj 3 F g = 1
-  · exact pow_three_of_mem_scalars (proj_eq_one_iff.1 h1)
+  · exact GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three (proj_eq_one_iff.1 h1)
   · have hsq : proj 3 F g ^ 2 ∈ D := D.pow_mem hg 2
     have hsq1 : proj 3 F g ^ 2 ≠ 1 := by
       intro h
@@ -710,11 +696,6 @@ theorem eq_diagonal_of_commute {θ ζ : F} (hθ : θ ≠ 0) (hζ : ζ ^ 2 + ζ +
   intro i j hij
   exact (mul_eq_zero.1 (hd i j)).resolve_right (hdist i j hij)
 
-theorem eq_of_sq_eq {x y : F} (h : x ^ 2 = y ^ 2) : x = y := by
-  have hsq : (x - y) ^ 2 = x ^ 2 - y ^ 2 := sub_pow_char x y
-  rw [h, sub_self] at hsq
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 hsq)
-
 theorem eq_one_of_commute_heis {a b : SpecialLinearGroup (Fin 3) F} (ha : a ^ 3 = 1)
     (hb : b ^ 3 = 1) (hab : a * b * a⁻¹ * b⁻¹ ∈ scalars 3 F) (hne : a * b ≠ b * a)
     {t : projectiveSL 3 F} (ht : t * t = 1) (hta : t * proj 3 F a = proj 3 F a * t) : t = 1 := by
@@ -768,7 +749,7 @@ theorem eq_one_of_commute_heis {a b : SpecialLinearGroup (Fin 3) F} (ha : a ^ 3 
     have : a * (s * s) = a * 1 := by rw [mul_one, ← mul_assoc]; exact e1
     exact mul_left_cancel this
   have hs1 : s = 1 := by
-    have h3 := pow_three_of_mem_scalars hTa
+    have h3 := GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hTa
     calc s = s ^ 3 * (s * s)⁻¹ := by group
       _ = 1 := by rw [h3, hs2]; group
   have hTA : T * a = a * T := by
@@ -810,8 +791,8 @@ theorem eq_one_of_commute_heis {a b : SpecialLinearGroup (Fin 3) F} (ha : a ^ 3 
     fin_cases i <;> simp [hdiag 0 1 (by decide), hdiag 0 2 (by decide), hdiag 1 0 (by decide),
       hdiag 1 2 (by decide), hdiag 2 0 (by decide), hdiag 2 1 (by decide)] at this ⊢ <;>
       linear_combination this
-  have h01 : M 0 0 = M 1 1 := eq_of_sq_eq ((hsqi 0).trans (hsqi 1).symm)
-  have h02 : M 0 0 = M 2 2 := eq_of_sq_eq ((hsqi 0).trans (hsqi 2).symm)
+  have h01 : M 0 0 = M 1 1 := eq_of_sq_eq_sq ((hsqi 0).trans (hsqi 1).symm)
+  have h02 : M 0 0 = M 2 2 := eq_of_sq_eq_sq ((hsqi 0).trans (hsqi 2).symm)
   set m := M 0 0 with hm
   have hMs : M = m • (1 : Matrix (Fin 3) (Fin 3) F) := by
     ext i j
@@ -952,7 +933,7 @@ theorem pow_three_eq_one_of_fix (hF : Nat.card F = 64) {σ : F ≃+* F} {c : F} 
     obtain ⟨k, hk⟩ := hmem
     refine ⟨k % 6, Nat.mod_lt _ (by omega), ?_⟩
     rw [← hk, ← hord, pow_mod_orderOf]
-  rw [pow_apply_of_frobenius hφ] at h
+  rw [frob_pow_apply hφ] at h
   have hc0 : c ≠ 0 := by rintro rfl; simp at hc3
   have hc2 : c ^ 2 ≠ c := fun h2 => hc1 (by
     have : c * (c - 1) = 0 := by linear_combination h2
@@ -1143,12 +1124,6 @@ section Aut2
 variable {D : Subgroup (projectiveSL 3 F)} {X : Subgroup (MulAut (projectiveSL 3 F))}
 
 omit [Finite F] [CharP F 2] in
-theorem mul_conj_mul_inv (α : MulAut (projectiveSL 3 F)) (y : projectiveSL 3 F) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv]
-
-omit [Finite F] [CharP F 2] in
 theorem apply_eq_of_mem (hinn : ∀ p : projectiveSL 3 F, MulAut.conj p ∈ X → p = 1)
     (hDX : ∀ d ∈ D, MulAut.conj d ∈ Subgroup.normalizer (X : Set (MulAut (projectiveSL 3 F))))
     {x : MulAut (projectiveSL 3 F)} (hx : x ∈ X) {e : projectiveSL 3 F} (he : e ∈ D) :
@@ -1156,23 +1131,12 @@ theorem apply_eq_of_mem (hinn : ∀ p : projectiveSL 3 F, MulAut.conj p ∈ X �
   have hw : MulAut.conj e * x * (MulAut.conj e)⁻¹ * x⁻¹ ∈ X :=
     mul_mem ((Subgroup.mem_normalizer_iff.mp (hDX e he) x).mp hx) (inv_mem hx)
   have hw' : MulAut.conj e * x * (MulAut.conj e)⁻¹ * x⁻¹ = MulAut.conj (e * x e⁻¹) := by
-    rw [map_mul, ← mul_conj_mul_inv, map_inv]
+    rw [map_mul, ← UniquenessCase.UC22.L3Lin.mul_conj_mul_inv_Y, map_inv]
     group
   rw [hw'] at hw
   have h1 := hinn _ hw
   rw [mul_eq_one_iff_eq_inv, map_inv, inv_inv] at h1
   exact h1.symm
-
-omit [Finite F] [CharP F 2] in
-theorem exists_pow_conjAut_fieldAut (A : GL (Fin 3) F) (σ : F ≃+* F) (n : ℕ) :
-    ∃ B : GL (Fin 3) F, (conjAut 3 F A * fieldAut 3 F σ) ^ n =
-      conjAut 3 F B * fieldAut 3 F (σ ^ n) := by
-  induction n with
-  | zero => exact ⟨1, by simp⟩
-  | succ n ih =>
-    obtain ⟨B, hB⟩ := ih
-    refine ⟨B * Matrix.GeneralLinearGroup.map ((σ ^ n : F ≃+* F) : F →+* F) A, ?_⟩
-    rw [pow_succ, hB, conjAut_mul_fieldAut_mul, pow_succ]
 
 variable (hinn : ∀ p : projectiveSL 3 F, MulAut.conj p ∈ X → p = 1) (hX : IsPGroup 2 X)
   {a b : SpecialLinearGroup (Fin 3) F} {c : Fˣ} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1)
@@ -1200,7 +1164,7 @@ theorem eq_one_of_conjAut_fieldAut (hF : Nat.card F = 64) {x : MulAut (projectiv
   have hσ3 := pow_three_eq_one_of_fix hF hc3' hc1' hσc
   obtain ⟨k, hk⟩ := hX ⟨x, hx⟩
   have hxk : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  obtain ⟨B, hB⟩ := exists_pow_conjAut_fieldAut A σ (2 ^ k)
+  obtain ⟨B, hB⟩ := CGT.PushingUpLit.SolKNA.R4.TwinSocF4.L3.pow_conj_field A σ (2 ^ k)
   rw [← hxA, hxk] at hB
   have hσk := (eq_one_of_conjAut_mul_fieldAut_eq_one (le_refl 3) B (σ ^ 2 ^ k) hB.symm).1
   have hσ1 : σ = 1 := by

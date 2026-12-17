@@ -35,7 +35,7 @@ theorem HasTorusSL2.eq_one_of_central [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.car
     (hc : ∀ g ∈ rankOne D.rootGroup i, z * g = g * z) : z = 1 := by
   obtain ⟨φ, hinj, hU, hL, hrange, -⟩ := h
   obtain ⟨a, rfl⟩ := hrange hz
-  have hS := sl2_isSimpleGroup (k := F) h4
+  have hS := Quasithin.H.Om4.sl2_isSimple (K := F) h4
   have hcl : Subgroup.closure (Set.range (sl2Upper (k := F)) ∪ Set.range sl2Lower) ≤
       Subgroup.centralizer ({a} : Set (Matrix.SpecialLinearGroup (Fin 2) F)) := by
     rw [Subgroup.closure_le]

@@ -9,11 +9,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalOut
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LocalAnalysis.ComponentClassification.AS81AffinePlane
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.Monster.Code.Weights
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -35,11 +35,6 @@ namespace G2
 variable {K : Type} [Field K] [CharP K 2]
 
 local notation "X" => pinnedX Tag.G2 K
-
-theorem conj_conj {M : Type*} [Group M] {l₁ l₂ v v' v'' : M} (h₂ : l₂ * v * l₂⁻¹ = v')
-    (h₁ : l₁ * v' * l₁⁻¹ = v'') : (l₁ * l₂) * v * (l₁ * l₂)⁻¹ = v'' := by
-  rw [← h₁, ← h₂]
-  group
 
 theorem exists_conj_eq_g2N_c
     {y z : K} (h : y ≠ 0 ∨ z ≠ 0) :
@@ -72,7 +67,7 @@ theorem exists_conj_eq_g2N_c
     mul_mem hl (mul_mem (weylElt_mem_g2RankOne g2ia 1) ?_), ?_⟩
   · rw [← xUnit_g2ia]
     exact xUnit_mem_g2RankOne g2ia _
-  · exact conj_conj (conj_conj e1 e2) hl1
+  · exact famKernel_conj_mul_conj (famKernel_conj_mul_conj e1 e2) hl1
 
 theorem exists_conj_eq_of_mem_g2BCGroup
     {w w' : ModGL .G2 K} (hw : w ∈ g2BCGroup K) (hw' : w' ∈ g2BCGroup K) (h1 : w ≠ 1)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3NFAux
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -32,11 +33,6 @@ theorem isDiag_map_gl (σ : K ≃+* K) {x : GL (Fin 3) K}
   {y | ∃ (x : GL (Fin 3) K) (σ : K ≃+* K) (ε : ℕ),
     ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag ∧ ε ≤ 1 ∧
       y = LinearFlag.conjAut 3 K x * LinearFlag.fieldAut 3 K σ * LinearFlag.dualAut 3 K ^ ε}
-
-theorem isDiag_mul' {A B : Matrix (Fin 3) (Fin 3) K} (hA : A.IsDiag) (hB : B.IsDiag) :
-    (A * B).IsDiag := by
-  rw [← hA.diagonal_diag, ← hB.diagonal_diag, diagonal_mul_diagonal]
-  exact isDiag_diagonal _
 
 theorem mul_mem_frameSet {y₁ y₂ : MulAut (LinearFlag.projectiveSL 3 K)} (h₁ : y₁ ∈ frameSet)
     (h₂ : y₂ ∈ frameSet) : y₁ * y₂ ∈ frameSet := by

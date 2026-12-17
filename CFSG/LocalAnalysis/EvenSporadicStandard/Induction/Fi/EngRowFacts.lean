@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.RowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.EngSingle
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Final
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -47,7 +50,7 @@ theorem noLink5bOut_of_types {S Up Lo : List TauCeti.SporadicName}
   have hQL : InL Q := ⟨T, hT, hdata.T_two, hdata.L_comp⟩
   have hQq := hdata.L_comp.isQuasisimple
   have hPq := hdata.K_comp.isQuasisimple
-  have hQne : Q ≠ N := inL_ne_of_fStarSimple' hN hQL
+  have hQne : Q ≠ N := Hyp.inL_ne_of_fStarSimple hN hQL
   rcases List.mem_append.1 hs' with hS | hU
   · have hSa : s' ∈ S ++ Up ++ Lo := List.mem_append_left _ (List.mem_append_left _ hS)
     rcases hfi s' hS with hFi | hFi | ⟨rfl, hmax, h24⟩
@@ -84,7 +87,7 @@ theorem fiHyp31_core {IsK : GroupClass} {S Up Lo : List TauCeti.SporadicName}
   obtain ⟨U, R, rr, hkn⟩ := rf.reach
   have hjunc : JunctionStmtAt H := Junction.sol78JunctionAt_of_cor23SSec (lit.cor23.sec ih.uHered)
   have rc : ReachFacts IsK S Up Lo R := { rr with evenOut := rf.evenOut }
-  have hL₀ : InL L := inL_of_solStd hL
+  have hL₀ : InL L := SolStd.inL hL
   have hnotN : ¬ R ↥N := by
     intro hR
     obtain ⟨s, hs, hcovL⟩ := hcov
@@ -112,7 +115,7 @@ theorem fiHyp31_core {IsK : GroupClass} {S Up Lo : List TauCeti.SporadicName}
     have hrank : 3 ≤ CFSG.pRank 2 ↥L₁ :=
       (hrow.quasi_L ↥L₁ ⟨s', hs', hcov₁⟩).2.2
     have hstd : StdBare L₁ := stdBare_of_maximal (lit.thm22 H ih.uHered) hkp hN hidx hmax hrank
-    have hsol : SolStd L₁ := solStd_of_inL_of_stdBare hL₁ hstd
+    have hsol : SolStd L₁ := InL.solStd hL₁ hstd
     exact ⟨hsol, cyclic_sylow_of_lit lit.toSol78LitCore lx.oddLie hN hidx hkp hsol
       (rf.inRows s' hs') hcov₁⟩
   refine ⟨⟨hN, hidx, ?_, ?_, ?_, ?_⟩, ⟨?_⟩⟩

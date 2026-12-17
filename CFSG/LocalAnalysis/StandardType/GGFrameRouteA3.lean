@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.ProductLocalRank
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreInternal
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreDeltaTransfer
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreAbsorption
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -167,7 +168,7 @@ theorem twoLocalPrimeRank_centralizer_eq_of_local {G : Type} [Group G] [Finite G
   have hrankCombined : @CFSG.Open.pRank 3 ↥C _ _ Combined = 1 + r :=
     elementary_pRank_card (Ambient := ↥C) (by norm_num : 1 < 3) Combined hComb_elem hComb_card
   have h1 : r + 1 ≤ @CFSG.Open.pRank 3 ↥C _ _ (Subgroup.normalizer (UC : Set ↥C)) := by
-    have hmono := pRank_mono (Ambient := ↥C) (by norm_num : 1 < 3) hCombinedLe
+    have hmono := GH74.Uniqueness.SU.SU1.pRank_mono (G := ↥C) (by norm_num : 1 < 3) hCombinedLe
     rw [hrankCombined] at hmono
     omega
   have hc : r + 1 ≤ twoLocalPrimeRank 3 ↥C := by

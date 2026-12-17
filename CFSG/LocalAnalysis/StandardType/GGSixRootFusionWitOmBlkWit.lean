@@ -56,11 +56,6 @@ section Model
 
 variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
-theorem matrixLinearIso_apply (X : GL (Fin d) K) (v : Fin d → K) :
-    matrixLinearIso X v = glin X v := by
-  rw [glin_apply]
-  rfl
-
 theorem mem_orthDerived_iff {X : GL (Fin d) K} :
     matrixLinearIso X ∈ CFSG.RankThree.Classical2.orthDerived Q ↔ X ∈ matrixDerived Q := by
   rw [← CFSG.RankThree.PartOne.KCOrthComm.map_matrixDerived Q]

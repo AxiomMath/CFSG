@@ -138,7 +138,7 @@ theorem mem_innAut_of_mem_conjugate_Q (hD : Foote5AutData 𝕊 Lin) (hQ4 : Nat.c
   have hvR : v ∉ S ⊓ L := fun h1 => hinn (by
     rw [actG_of_mem_self ε (mem_inf.mp h1).2]
     exact ⟨_, rfl⟩)
-  have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [card_conjugate_eq_card, hQ4]
+  have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hQ4]
   have hQssq : ∀ c ∈ conjugate Q s, c * c = 1 := fun c hc => conjugate_sq_eq_one hQsq hc
   have hcomm : ∀ r ∈ S ⊓ L, v * r * v⁻¹ * r⁻¹ = 1 ∨ v * r * v⁻¹ * r⁻¹ = t := by
     intro r hr

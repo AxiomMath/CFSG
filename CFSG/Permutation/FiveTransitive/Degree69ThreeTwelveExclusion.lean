@@ -86,9 +86,9 @@ theorem not_fixed_twelve
   change Nat.card (Function.fixedPoints z.val.val) ≡
     Nat.card {x : fixedPoints Q X // z.val.val x.val = x.val} [MOD 3] at hcong
   rw [Nat.card_congr E] at hcong
-  have hglobalfixed : Nat.card (Function.fixedPoints z.val.val) = 69 - z.val.val.support.card := by
+  have hglobalfixed : Nat.card (Function.fixedPoints z.val.val) = 69 - z.val.val.supportFinset.card := by
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,z.val.val.sum_cycleType,hcard]
-  have hlocalfixed : Nat.card (Function.fixedPoints (rho z)) = 12 - (rho z).support.card := by
+  have hlocalfixed : Nat.card (Function.fixedPoints (rho z)) = 12 - (rho z).supportFinset.card := by
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,(rho z).sum_cycleType,hFfin]
   change Nat.card (Function.fixedPoints z.val.val) % 3 = Nat.card (Function.fixedPoints (rho z)) % 3 at hcong
   rw [hglobalfixed,hlocalfixed] at hcong
@@ -100,9 +100,9 @@ theorem not_fixed_twelve
   rw [hu,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hzglobal] at hsumG
   have hsumF := (rho z).sum_cycleType
   rw [hv,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hzlocal] at hsumF
-  have hleG := Finset.card_le_univ z.val.val.support
+  have hleG := Finset.card_le_univ z.val.val.supportFinset
   rw [hcard] at hleG
-  have hleF := Finset.card_le_univ (rho z).support
+  have hleF := Finset.card_le_univ (rho z).supportFinset
   rw [hFfin] at hleF
   have hfixed3 := Degree69LargePrimeElevenFixed.eleven_fixed_card_eq_three
     P hcard h5 hnotAlt hseven z.val ((Subgroup.orderOf_coe z.val).symm.trans hzglobal)

@@ -102,7 +102,7 @@ theorem eq_of_swap (hs : Std8 p f Ω K J S R T W z t)
   have h8R := hΩ.eight_le_of_mem_RSet hp hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hp hTΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
-  have hzRu : IsUniqueInvolution R z := uniqueInvolution_restrict hs.hz hRK hzR
+  have hzRu : IsUniqueInvolution R z := AscL62.isUniqueInvolution_of_le hs.hz hRK hzR
   have haa : z * t * (z * t) = 1 := T8.mul_self_zt hp hΩ hs.hz hs.hJ hs.ht
   have haS : ∀ s ∈ (S : Subgroup G), s * (z * t) = (z * t) * s := fun s hs' => by
     have := conj_zt_of_mem_sylow hs hX hs'
@@ -246,3 +246,19 @@ end Cert
 end T8R
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.T8R.Loc
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77.T8R
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Q : Subgroup G}
+
+public theorem eq_of_conj_mul_inv_mem_odd {P : Subgroup G} (hP : IsPGroup 2 ↥P) {u v : G} (hu : u ∈ P)
+    (hv : v ∈ P) (hQ : Odd (Nat.card ↥Q)) (n : G) (h : n⁻¹ * (u * v⁻¹) * n ∈ Q) : u = v :=
+  eq_of_mul_inv_mem_odd hP hu hv (N := conjSub n Q) (by rw [NDB.NDBG.card_conjSub]; exact hQ)
+    (mem_conjSub_iff.mpr h)
+
+end CFSG.ClassicalInvolution.Asc77.T8R.Loc

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.Orbit
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.Centralize
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.Zsig
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.FieldFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,18 +17,11 @@ open Subgroup CFSG.Open
 @[expose] def ConjLines {G : Type} [Group G] (W : Subgroup G) (x : G) : Set (Subgroup G) :=
   {L | L ≤ W ∧ ∃ g : G, L = (zpowers x).map (MulAut.conj g).toMonoidHom}
 
-theorem map_conj_map_conj {G : Type} [Group G] (L : Subgroup G) (m g : G) :
-    (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj m).toMonoidHom =
-      L.map (MulAut.conj (m * g)).toMonoidHom := by
-  have hcomp : (MulAut.conj m).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      (MulAut.conj (m * g)).toMonoidHom := MonoidHom.ext fun z => by simp [mul_assoc]
-  rw [Subgroup.map_map, hcomp]
-
 theorem conjLines_closed {G : Type} [Group G] {W : Subgroup G} {x m : G}
     (hm : m ∈ normalizer (W : Set G)) {L : Subgroup G} (hL : L ∈ ConjLines W x) :
     L.map (MulAut.conj m).toMonoidHom ∈ ConjLines W x := by
   obtain ⟨hLW, g, rfl⟩ := hL
-  refine ⟨?_, m * g, map_conj_map_conj _ m g⟩
+  refine ⟨?_, m * g, UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul _ m g⟩
   rintro _ ⟨a, haL, rfl⟩
   exact (Subgroup.mem_normalizer_iff.mp hm a).mp (hLW haL)
 
@@ -46,7 +41,7 @@ theorem conjLines_trans {L : Subgroup G} (hL : L ∈ ConjLines W x) :
     exact Subgroup.mem_map.mpr ⟨x, mem_zpowers x, by simp⟩
   obtain ⟨m, hm, hmx⟩ := h.trans g hg
   refine ⟨m, hm, ?_⟩
-  rw [map_conj_zpowers', map_conj_zpowers', hmx]
+  rw [a10yK_map_conj_zpowers, a10yK_map_conj_zpowers, hmx]
 
 omit [Finite G] in
 theorem zpowers_mem_conjLines : zpowers x ∈ ConjLines W x :=
@@ -133,7 +128,7 @@ theorem not_conjLine_A_of_odd [hp : Fact p.Prime] [CharP F p] [Finite F] (hp2 : 
     ext L
     constructor
     · rintro ⟨hLW, g, hg⟩
-      have hLy : L = zpowers (g * x * g⁻¹) := by rw [hg, map_conj_zpowers']
+      have hLy : L = zpowers (g * x * g⁻¹) := by rw [hg, a10yK_map_conj_zpowers]
       have hyL : g * x * g⁻¹ ∈ L := by rw [hLy]; exact mem_zpowers _
       have hyW : g * x * g⁻¹ ∈ W := hLW hyL
       have hyc : ConjLine x (g * x * g⁻¹) := ⟨g, hLy.symm.trans hg⟩

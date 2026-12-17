@@ -18,12 +18,9 @@ namespace CFSG.RankThree.PartTwo.Census
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
-theorem fi22W4_check : W4Data.check (ops3 77) fi22W4 = true :=
-  Certificates.certificate8156
-
 theorem four_le_localRank_three_Fi22 :
     4 ≤ CFSG.Assembly.RankThreeEven.localRank 3 NativeSporadic.Fi22 :=
-  OpsSpec.four_le_localRank_three_of_w4Check (spec3 77) fi22W4 fi22W4_check rfl
+  OpsSpec.four_le_localRank_three_of_w4Check (spec3 77) fi22W4 Certificates.certificate8156 rfl
 
 theorem excluded433_Fi22 :
     Excluded433 (.sporadic .Fi22) :=

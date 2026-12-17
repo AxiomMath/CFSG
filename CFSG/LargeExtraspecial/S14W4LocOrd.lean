@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S12Main
 public import CFSG.LargeExtraspecial.S14W4LocNine
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -12,23 +13,14 @@ namespace CFSG.LargeExtraspecial.S14.W4Loc
 
 open Subgroup Module QuadraticMap CFSG.Open CFSG.RankThree.OrthogonalInvolutions
 
-theorem false_of_two_pow_dvd {K : Type*} [Group K] [Finite K]
-    (hP : ∀ P : Subgroup K, IsPGroup 2 P → Nat.card P ≤ 2 ^ 7) (hdvd : 2 ^ 8 ∣ Nat.card K) :
-    False := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP8⟩ := Sylow.exists_subgroup_card_pow_prime 2 hdvd
-  have h := hP P (IsPGroup.of_card hP8)
-  rw [hP8] at h
-  norm_num at h
-
 variable {X : Type} [Group X] [Finite X] (T : Setting X)
 
 theorem two_pow_dvd_card_spIsometries {b : LinearMap.BilinForm (ZMod 2) (Fin 6 → ZMod 2)}
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) :
     2 ^ 8 ∣ Nat.card (s12SpIsometries b) := by
-  have he : s12SpIsometries b = LinearMap.BilinForm.isometryGroup b := by
+  have he : s12SpIsometries b = LinearMap.isometryGroup b := by
     ext g
-    exact LinearMap.BilinForm.mem_isometryGroup_iff.symm
+    exact LinearMap.mem_isometryGroup_iff.symm
   have hnd' : b.Nondegenerate :=
     (LinearMap.IsAlt.isRefl halt).nondegenerate_iff_separatingLeft.mpr hnd
   have hcard := CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup 3 b
@@ -50,7 +42,7 @@ theorem two_pow_dvd_of_omegaPlusEight (hT : T.S12OmegaPlusEight) : 2 ^ 8 ∣ Nat
   have h2 := S12DW.card_orthogonalGroup_eq hq
   have hc := S12DW.natCard_eq_four_pow (V := T.Qt) hfin
   have h3 := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic T.q
-    (S12DW.polar_eq_zero_imp hq) hc
+    (polar_eq_zero_imp hq) hc
   have h4 := S12DW.ncard_eq_zero_eq T.q
   have hP : 2 ^ (4 ^ 2) * ∏ j ∈ Finset.Icc 1 4, (2 ^ (2 * j) - 1) = 47377612800 := by decide
   rw [hP, h2] at h1

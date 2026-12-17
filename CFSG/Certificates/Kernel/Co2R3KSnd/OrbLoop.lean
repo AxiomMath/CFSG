@@ -3,6 +3,10 @@ module
 public import Certificates.Data.CFSGNative.Co2Rank3.Orbits
 public import CFSG.Certificates.Kernel.Fi22LH.Loops
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Array.Set
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Omega.Constraint
 
 public section
 
@@ -64,33 +68,8 @@ private theorem orbitSearch_eq_loop (n : Nat) (gens : Array (Array Nat)) :
   rfl
 
 
-private theorem getSet {xs : Array Nat} {i j : Nat} (_hi : i < xs.size) (hj : j < xs.size)
-    (v : Nat) : (xs.set! i v)[j]! = if i = j then v else xs[j]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos _ j (by rw [Array.size_setIfInBounds]; exact hj)]
-  by_cases e : i = j
-  · subst e
-    rw [ite_eq_left rfl, Array.getElem_setIfInBounds_self]
-  · rw [ite_eq_right e, Array.getElem_setIfInBounds_ne hj e, getElem!_pos xs j hj]
-
-private theorem sizeSet (xs : Array Nat) (i v : Nat) : (xs.set! i v).size = xs.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-
-private theorem getPushLt (xs : Array Nat) (x : Nat) {i : Nat} (h : i < xs.size) :
-    (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by rw [Array.size_push]; omega), getElem!_pos xs i h,
-    Array.getElem_push_lt h]
-
-private theorem getPushEq (xs : Array Nat) (x : Nat) : (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by rw [Array.size_push]; omega), Array.getElem_push_eq]
-
 private theorem getReplicate {n z v : Nat} (hz : z < n) : (Array.replicate n v)[z]! = v := by
   rw [getElem!_pos _ z (by rw [Array.size_replicate]; exact hz), Array.getElem_replicate]
-
-private theorem lstep_yield {β : Type} {I Q : β → Prop} {b : β} (h : I b) :
-    LStep I Q (pure (ForInStep.yield b) : Id (ForInStep β)) := h
-
-private theorem lstep_done {β : Type} {I Q : β → Prop} {b : β} (h : Q b) :
-    LStep I Q (pure (ForInStep.done b) : Id (ForInStep β)) := h
 
 section
 
@@ -126,16 +105,6 @@ private theorem eq_of_key (hF : Facts n m T L D P V pts pos) {i j : Nat} (hi : i
   · exact absurd h (Nat.ne_of_lt (key_mono hF h' hj))
   · exact h'
   · exact absurd h.symm (Nat.ne_of_lt (key_mono hF h' hi))
-
-private theorem slot_eq {a b c d M : Nat} (hc : c < M) (hd : d < M) (h : a * M + c = b * M + d) :
-    a = b ∧ c = d := by
-  have h1 : (a * M + c) % M = c := by
-    rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hc]
-  have h2 : (b * M + d) % M = d := by
-    rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hd]
-  have e2 : c = d := by rw [← h1, h, h2]
-  subst e2
-  exact ⟨Nat.eq_of_mul_eq_mul_right (by omega) (Nat.add_right_cancel h), rfl⟩
 
 private theorem key_root {y : Nat} (h : D y = 1) : key m D P V pos y = pos y * (m + 1) := by
   unfold key
@@ -199,8 +168,8 @@ private theorem ent_set (hF : Facts n m T L D P V pts pos) {c d y v : Nat} {f : 
     {xs : Array Nat} (h : Ent n pos c f d xs) (hy : y < n) (hc : pos y = c) (hv : v = f y) :
     Ent n pos (c + 1) f d (xs.set! y v) := by
   obtain ⟨hs, he⟩ := h
-  refine ⟨by rw [sizeSet, hs], fun z hz => ?_⟩
-  rw [getSet (by rw [hs]; exact hy) (by rw [hs]; exact hz)]
+  refine ⟨by rw [size_set!', hs], fun z hz => ?_⟩
+  rw [osGetSet (by rw [hs]; exact hy) (by rw [hs]; exact hz)]
   by_cases e : y = z
   · subst e
     rw [ite_eq_left rfl, ite_eq_left (by omega), hv]
@@ -318,7 +287,7 @@ private theorem kStep (hF : Facts n m T L D P V pts pos) {gens : Array (Array Na
     · intro j hj
       dsimp only
       rcases Nat.lt_or_ge j (c - s) with hj' | hj'
-      · rw [getPushLt _ _ (by rw [hqs]; exact hj'), hqe j hj']
+      · rw [get_push _ _ (by rw [hqs]; exact hj'), hqe j hj']
       · have ej : j = t.2.2.2.2.size := by rw [hqs]; omega
         rw [ej, getPushEq, hqs, Nat.add_sub_cancel' (by omega : s ≤ c), ← hposy, hpty]
     · intro j h1 h2

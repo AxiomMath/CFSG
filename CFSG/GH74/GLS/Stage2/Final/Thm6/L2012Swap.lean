@@ -209,7 +209,7 @@ theorem swap_exists
     rw [Subgroup.mem_map]
     simp only [Subgroup.mem_subgroupOf]
   have hAodd : ∀ a ∈ OddCore z, Odd (orderOf a) := fun a ha =>
-    L20.odd_orderOf_of_mem_pPrimeCoreOf (F := Cen z) ha
+    LU.Local.odd_orderOf_pPrimeCoreOf (X := Cen z) ha
   have hBodd : Odd (Nat.card ↥(barOf z Bg)) := by
     have h1 : Nat.card ↥(barOf z Bg) ∣ Nat.card ↥(Bg.subgroupOf (Cen z)) :=
       Subgroup.card_map_dvd _ _

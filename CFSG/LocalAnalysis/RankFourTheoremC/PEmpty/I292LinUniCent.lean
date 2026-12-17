@@ -79,7 +79,7 @@ theorem layer_eq {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} (hL : IsCompon
 theorem pCore_le_centralizer {p : ℕ} [Fact p.Prime] {Y : Type} [Group Y] [Finite Y]
     {L : Subgroup Y} (hL : IsComponentOf L ⊤) : CFSG.pCore p Y ≤ centralizer (L : Set Y) := by
   have hsub : IsSubnormal (CFSG.pCore p Y) ⊤ :=
-    ComponentClassification.Components.chain_of_mathlib_subnormal
+    IsSubnormal.of_mathlib
       (inferInstance : (CFSG.pCore p Y).Normal).isSubnormal
   have : Group.IsNilpotent ↥(CFSG.pCore p Y) :=
     (CFSG.pCore_isPGroup (G := Y) (p := p)).isNilpotent
@@ -100,12 +100,12 @@ theorem centralizer_isPGroup {p : ℕ} [hp : Fact p.Prime] {Y : Type} [Group Y] 
     (hcyc : IsCyclic ↥(CFSG.pCore p Y)) (hΩ : ∀ g ∈ CFSG.pCore p Y, g ^ p = 1 → g ∈ L) :
     IsPGroup p (centralizer (L : Set Y)) := by
   have : (CFSG.pCore p Y).Normal := CFSG.pCore_normal
-  have hLn : L.Normal := normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   set C := centralizer (L : Set Y) with hC
   have hF : CFSG.generalizedFitting Y = CFSG.pCore p Y ⊔ L := by
     rw [CFSG.generalizedFitting.eq_sup, CFSG.Fitting_eq_pcore Y p hcore, layer_eq hL hLu]
   have hbound : centralizer (((CFSG.pCore p Y ⊔ L : Subgroup Y)) : Set Y) ≤ CFSG.pCore p Y := by
-    have := CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup (G := Y)
+    have := Quasithin.G8.centralizer_generalizedFitting_le_fitting (H := Y)
     rwa [hF, CFSG.Fitting_eq_pcore Y p hcore] at this
   have hAc : ∀ a b : CFSG.pCore p Y, a * b = b * a := by
     have := hcyc
@@ -164,7 +164,7 @@ theorem centralizer_eq_pCore {p : ℕ} [hp : Fact p.Prime] {Y : Type} [Group Y] 
     (hLu : ∀ K : Subgroup Y, IsComponentOf K ⊤ → K = L)
     (hcyc : IsCyclic ↥(CFSG.pCore p Y)) (hΩ : ∀ g ∈ CFSG.pCore p Y, g ^ p = 1 → g ∈ L) :
     centralizer (L : Set Y) = CFSG.pCore p Y := by
-  have hLn : L.Normal := normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have hCn : (centralizer (L : Set Y)).Normal := inferInstance
   refine le_antisymm (le_sSup ⟨hCn, centralizer_isPGroup hcore hL hLu hcyc hΩ⟩)
     (pCore_le_centralizer hL)

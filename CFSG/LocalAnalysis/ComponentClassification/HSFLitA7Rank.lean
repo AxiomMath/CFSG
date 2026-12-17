@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAction
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitGen
+import CFSG.Mathlib.GroupTheory.Coprod.Basic
 
 public section
 

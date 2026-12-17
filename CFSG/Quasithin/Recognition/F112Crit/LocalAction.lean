@@ -320,13 +320,6 @@ theorem smul_mem_nbrs {γ : CosetGeom G₀ G₁ G₂} (hγ : γ ∈ nbrs δ) {g 
   have := (CosetGeom.smul_adj g).mpr (show (graph G₀ G₁ G₂).Adj δ γ from hγ)
   rwa [hδ] at this
 
-theorem card_conjSub_eq (g : G) (H : Subgroup G) : Nat.card (conjSub g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem relIndex_conjSub_eq (g : G) (H K : Subgroup G) :
-    (conjSub g H).relIndex (conjSub g K) = H.relIndex K :=
-  Subgroup.relIndex_map_map_of_injective H K (MulAut.conj g).injective
-
 theorem smul (g : ↥G₀) (h : IsLocalReg δ p X) : IsLocalReg (g • δ) p (conjSub (g : G) X) where
   prime := h.prime
   ne_two := h.ne_two
@@ -340,7 +333,7 @@ theorem smul (g : ↥G₀) (h : IsLocalReg δ p X) : IsLocalReg (g • δ) p (co
     rw [CosetGeom.stab_smul]
     exact conjSub_le_normalizer h.normal
   relIndex_eq := by
-    rw [CosetGeom.ballStab_smul, relIndex_conjSub_eq]
+    rw [CosetGeom.ballStab_smul, F6.GoldAmLab6.relIndex_conjSub_eq]
     exact h.relIndex_eq
   inf_le := by
     intro γ hγ

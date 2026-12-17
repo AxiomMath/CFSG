@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5S136c
 public import CFSG.Quasithin.Background.C126Split
 public import CFSG.Quasithin.H13.A6S13813d
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.Quasithin.H13.A6
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open CFSG.Quasithin.F7
-
-theorem mem_oTwoRes_of_odd {G : Type} [Group G] {X : Subgroup G} {x : G} (hx : x ∈ X) {m : ℕ}
-    (hm : Odd m) (hxm : x ^ m = 1) : x ∈ oTwoRes X :=
-  Subgroup.subset_closure ⟨hx, m, hm, hxm⟩
 
 namespace Setting4
 
@@ -46,7 +43,7 @@ theorem isTwoThreeGroup_oTwoRes_solvRad (h139 : Stmt13_3_9) (h1334 : Stmt13_3_4)
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_solvRad H)
   have hRM : R ≤ M := by
     have hsol : Group.IsSolvable ↥(R ⊔ (S.L1 ⊔ T)) :=
-      C126.isSolvable_sup_of_le_normalizer' (hLT.trans hHR) (solvRad_isSolvable H)
+      RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer (hLT.trans hHR) (solvRad_isSolvable H)
         (S.isSolvable_L1T h1334 hS)
     have hle : R ⊔ (S.L1 ⊔ T) ≤ S.G1 := sup_le ((solvRad_le H).trans hH.2.1) (hLT.trans hH.2.1)
     exact le_sup_left.trans (h13 G T L V S hS _ le_sup_right hle hsol)

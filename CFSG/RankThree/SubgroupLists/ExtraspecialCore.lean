@@ -6,6 +6,11 @@ public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.theorem_1_11
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -20,34 +25,6 @@ section ClassTwo
 variable (hclass : commutator R ≤ Subgroup.center R)
 include hclass
 
-theorem commutatorElement_mem_center (a b : R) : ⁅a, b⁆ ∈ Subgroup.center R :=
-  hclass (Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b))
-
-theorem commutatorElement_mul_right (a b c : R) : ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  have hz := Subgroup.mem_center_iff.mp (commutatorElement_mem_center hclass a c)
-  have key : ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [key, hz b, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_left (a b c : R) : ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  have hw := Subgroup.mem_center_iff.mp (commutatorElement_mem_center hclass b c)
-  have key : ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-    simp only [commutatorElement_def]
-    group
-  rw [key, hw a, mul_inv_cancel_right]
-  exact (hw _).symm
-
-theorem commutatorElement_pow_left (a c : R) (k : ℕ) : ⁅a ^ k, c⁆ = ⁅a, c⁆ ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, commutatorElement_mul_left hclass, ih, pow_succ]
-
-theorem commutatorElement_pow_right (a c : R) (k : ℕ) : ⁅a, c ^ k⁆ = ⁅a, c⁆ ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, commutatorElement_mul_right hclass, ih, pow_succ]
-
 theorem mul_pow_eq_class_two (x y : R) (k : ℕ) :
     (x * y) ^ k = x ^ k * y ^ k * ⁅y, x⁆ ^ (∑ i ∈ Finset.range k, i) := by
   induction k with
@@ -56,9 +33,9 @@ theorem mul_pow_eq_class_two (x y : R) (k : ℕ) :
     set c := ⁅y, x⁆ with hcdef
     have hcen : ∀ m : ℕ, ∀ g : R, g * c ^ m = c ^ m * g := fun m =>
       Subgroup.mem_center_iff.mp
-        (Subgroup.pow_mem _ (commutatorElement_mem_center hclass y x) m)
+        (Subgroup.pow_mem _ (central_of_class hclass y x) m)
     have hyx : y ^ k * x = c ^ k * (x * y ^ k) := by
-      rw [hcdef, ← commutatorElement_pow_left hclass, commutatorElement_def]
+      rw [hcdef, ← class_two_commutator_pow_left hclass, commutatorElement_def]
       group
     rw [pow_succ (x * y), ih, Finset.sum_range_succ, pow_add c]
     set T := ∑ i ∈ Finset.range k, i
@@ -79,48 +56,11 @@ section Core
 variable [Finite R] {n : ℕ} [hn : Fact n.Prime]
 
 omit [Finite R] in
-theorem mul_pow_prime_eq (hn2 : n ≠ 2) (hclass : commutator R ≤ Subgroup.center R)
-    (hpow : ∀ x : R, x ^ n ∈ Subgroup.center R) (x y : R) : (x * y) ^ n = x ^ n * y ^ n := by
-  rw [mul_pow_eq_class_two hclass, Finset.sum_range_id]
-  have hodd : Odd n := hn.out.odd_of_ne_two hn2
-  obtain ⟨m, hm⟩ := hodd
-  have hsum : n * (n - 1) / 2 = n * m := by
-    rw [hm]
-    have : (2 * m + 1) * (2 * m + 1 - 1) = 2 * ((2 * m + 1) * m) := by
-      rw [Nat.add_sub_cancel]
-      ring
-    rw [this, Nat.mul_div_cancel_left _ two_pos]
-  have hc : ⁅y, x⁆ ^ n = 1 := by
-    rw [← commutatorElement_pow_left hclass, commutatorElement_eq_one_iff_mul_comm]
-    exact Subgroup.mem_center_iff.mp (hpow y) x |>.symm
-  rw [hsum, pow_mul, hc, one_pow, mul_one]
-
-omit [Finite R] in
 @[expose] noncomputable def powHom (hn2 : n ≠ 2) (hclass : commutator R ≤ Subgroup.center R)
     (hpow : ∀ x : R, x ^ n ∈ Subgroup.center R) : R →* R where
   toFun x := x ^ n
   map_one' := one_pow n
-  map_mul' := mul_pow_prime_eq hn2 hclass hpow
-
-theorem card_le_of_pow_eq_one_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C]
-    (hC : ∀ c : C, c ^ n = 1) : Nat.card C ≤ n := by
-  have := Fintype.ofFinite C
-  rw [← IsCyclic.exponent_eq_card]
-  exact Nat.le_of_dvd hn.out.pos (Monoid.exponent_dvd_of_forall_pow_eq_one hC)
-
-omit [Finite R] in
-theorem card_eq_card_map_mul_card_inf_ker {G : Type*} [Group G] (φ : R →* G) (H : Subgroup R) :
-    Nat.card H = Nat.card (H.map φ) * Nat.card (H ⊓ φ.ker : Subgroup R) := by
-  let ψ : H →* G := φ.comp H.subtype
-  have hrange : ψ.range = H.map φ := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ψ.ker = Nat.card (H ⊓ φ.ker : Subgroup R) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨((x : H) : R), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker]
+  map_mul' := classTwo_pthPower_hom hn2 hclass hpow
 
 theorem exists_extraspecial_omega (hn2 : n ≠ 2) (hR : IsPGroup n R)
     (hnc : ¬ IsMulCommutative R) (B : Subgroup R) (hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a)
@@ -171,11 +111,11 @@ theorem exists_extraspecial_omega (hn2 : n ≠ 2) (hR : IsPGroup n R)
     exact this
   have hx₀n : x₀ ^ n ∈ B := hBi ▸ Subgroup.pow_index_mem B x₀
   let f : B →* Z :=
-    { toFun := fun b => ⟨⁅x₀, (b : R)⁆, commutatorElement_mem_center hclass _ _⟩
+    { toFun := fun b => ⟨⁅x₀, (b : R)⁆, central_of_class hclass _ _⟩
       map_one' := Subtype.ext (by simp)
       map_mul' := fun a b => Subtype.ext (by
         simp only [Subgroup.coe_mul]
-        exact commutatorElement_mul_right hclass _ _ _) }
+        exact commutatorElement_mul_right_of_commutator_le_center_local hclass _ _ _) }
   have hfker : ∀ b : B, f b = 1 ↔ (b : R) ∈ Z := by
     intro b
     constructor
@@ -192,11 +132,11 @@ theorem exists_extraspecial_omega (hn2 : n ≠ 2) (hR : IsPGroup n R)
     intro b
     apply Subtype.ext
     show ⁅x₀, (b : R)⁆ ^ n = 1
-    rw [← commutatorElement_pow_left hclass, commutatorElement_eq_one_iff_mul_comm]
+    rw [← class_two_commutator_pow_left hclass, commutatorElement_eq_one_iff_mul_comm]
     exact hBc _ hx₀n _ b.2
   have hrange : Nat.card f.range ≤ n := by
     have : IsCyclic f.range := Subgroup.isCyclic _
-    refine card_le_of_pow_eq_one_of_isCyclic fun c => ?_
+    refine Quasithin.A1c.card_le_of_isCyclic_exponent fun c => ?_
     obtain ⟨_, b, rfl⟩ := c
     exact Subtype.ext (hfpow b)
   have hkerf : f.ker = Z.subgroupOf B := by
@@ -279,7 +219,7 @@ theorem exists_extraspecial_omega (hn2 : n ≠ 2) (hR : IsPGroup n R)
       have e := Subgroup.subgroupOfEquivOfLe hle
       have : IsCyclic ((H ⊓ Z).subgroupOf Z) := Subgroup.isCyclic _
       have : IsCyclic (H ⊓ Z : Subgroup R) := isCyclic_of_surjective e.toMonoidHom e.surjective
-      exact card_le_of_pow_eq_one_of_isCyclic fun w =>
+      exact Quasithin.A1c.card_le_of_isCyclic_exponent fun w =>
         Subtype.ext (by rw [SubgroupClass.coe_pow, (hHmem _).mp w.2.1, OneMemClass.coe_one])
     · have hZnt : Nontrivial Z := hR.center_nontrivial
       have hZp : IsPGroup n Z := hR.to_subgroup Z
@@ -329,7 +269,7 @@ theorem exists_extraspecial_omega (hn2 : n ≠ 2) (hR : IsPGroup n R)
       intro a ha b hb
       exact congrArg Subtype.val (hcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
     have hHcyc := hΩ H hHmem hHab
-    have hHle : Nat.card H ≤ n := card_le_of_pow_eq_one_of_isCyclic fun h =>
+    have hHle : Nat.card H ≤ n := Quasithin.A1c.card_le_of_isCyclic_exponent fun h =>
       Subtype.ext (by rw [SubgroupClass.coe_pow, (hHmem _).mp h.2, OneMemClass.coe_one])
     have hle : n ^ 2 * Nat.card Z ≤ n * Nat.card Z := by
       rw [← hRcard, hRPcard, mul_comm n]
@@ -379,3 +319,44 @@ theorem exists_extraspecial_omega (hn2 : n ≠ 2) (hR : IsPGroup n R)
 end Core
 
 end CFSG.RankThree.SubgroupLists
+
+end
+
+namespace CFSG.LocalAnalysis.GorensteinLyons.LinearUnitaryOuter
+open CFSG
+open Subgroup
+
+public theorem card_le_four_of_closure_pair {Q : Type*} [Group Q] [Finite Q]
+    (hQ : ∀ x y : Q, x * y = y * x) {a b : Q} (hab : closure ({a, b} : Set Q) = ⊤)
+    {B : Subgroup Q} (hB : ∀ x ∈ B, x * x = 1) : Nat.card B ≤ 4 := by
+  set C := zpowers a with hC
+  have hCn : C.Normal := ⟨fun x hx g => by rw [hQ g x, mul_inv_cancel_right]; exact hx⟩
+  set π := QuotientGroup.mk' C with hπ
+  have : IsCyclic (Q ⧸ C) := by
+    have hle : closure ({a, b} : Set Q) ≤ (zpowers (π b)).comap π := by
+      rw [closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
+      refine ⟨?_, mem_zpowers _⟩
+      change π a ∈ zpowers (π b)
+      have ha : π a = 1 := (QuotientGroup.eq_one_iff a).mpr (mem_zpowers a)
+      rw [ha]
+      exact one_mem _
+    refine ⟨⟨π b, fun z => ?_⟩⟩
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective C z
+    exact mem_zpowers_iff.mp (hle (hab ▸ mem_top x))
+  have hsplit := RankThree.SubgroupLists.card_eq_card_map_mul_card_inf_ker π B
+  rw [QuotientGroup.ker_mk'] at hsplit
+  have h1 : Nat.card ↥(B.map π) ≤ 2 := by
+    refine ComponentClassification.GrSLit.L34Sec5S.card_le_two_of_isCyclic_of_sq fun y hy => ?_
+    obtain ⟨x, hx, rfl⟩ := hy
+    rw [← map_mul, hB x hx, map_one]
+  have h2 : Nat.card ↥(B ⊓ C) ≤ 2 := by
+    have hle : B ⊓ C ≤ C := inf_le_right
+    rw [← Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv]
+    refine ComponentClassification.GrSLit.L34Sec5S.card_le_two_of_isCyclic_of_sq fun y hy => Subtype.ext ?_
+    rw [mem_subgroupOf] at hy
+    simpa using hB y (Subgroup.mem_inf.mp hy).1
+  rw [hsplit]
+  calc Nat.card ↥(B.map π) * Nat.card ↥(B ⊓ C) ≤ 2 * 2 := Nat.mul_le_mul h1 h2
+    _ = 4 := rfl
+
+end CFSG.LocalAnalysis.GorensteinLyons.LinearUnitaryOuter

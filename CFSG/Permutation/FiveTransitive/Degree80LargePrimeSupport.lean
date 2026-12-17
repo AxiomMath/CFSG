@@ -55,7 +55,7 @@ theorem support_le_fixed
     (Q : Subgroup P) (hQ : IsPGroup p Q)
     (hgap : 80 < p * q + Nat.card (fixedPoints Q X))
     (z : Subgroup.normalizer (Q : Set P)) (hz : z ^ q = 1) :
-    z.val.val.support.card ≤ Nat.card (fixedPoints Q X) := by
+    z.val.val.supportFinset.card ≤ Nat.card (fixedPoints Q X) := by
   classical
   have hn : Nat.card X < p ^ 2 := by
     rw [Nat.card_eq_fintype_card,hcard]
@@ -75,10 +75,10 @@ theorem support_le_fixed
     have horbit : z.val • x ∈ orbit Q x := Quotient.exact he
     exact Degree72LargePrimeOrbitRigidity.fixes_preserved_orbit p q hp hq hpq hqpred
       Q hQ z.val z.property (congrArg Subtype.val hz) x ho.le horbit x (mem_orbit_self x)
-  have hsub : (z.val.val.support : Set X) ⊆ fixedPoints Q X := by
+  have hsub : (z.val.val.supportFinset : Set X) ⊆ fixedPoints Q X := by
     intro x hx
     by_contra hn
-    exact (Equiv.Perm.mem_support.mp hx) (hfix x hn)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (hfix x hn)
   have hh := Set.ncard_le_ncard hsub
   rw [Set.ncard_coe_finset,← Nat.card_coe_set_eq] at hh
   exact hh

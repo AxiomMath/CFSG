@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.Asc75.Swap
 public import CFSG.GH74.Uniqueness.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,7 +41,7 @@ theorem zInvSet_ne_one {y : G} (hy : y ∈ zInvSet A₁ A₂) : y ≠ 1 := by
     _ = 1 := by rw [e]; group
 
 theorem zInvSet_orderOf {y : G} (hy : y ∈ zInvSet A₁ A₂) : orderOf y = 2 :=
-  orderOf_eq_two_of_mul_self_eq_one (zInvSet_mul_self hy) (zInvSet_ne_one hy)
+  orderOf_eq_two' (zInvSet_mul_self hy) (zInvSet_ne_one hy)
 
 theorem isInvariantInvolutionSet_zInvSet :
     CFSG.GH74.Uniqueness.IsInvariantInvolutionSet (zInvSet A₁ A₂) :=
@@ -73,9 +75,9 @@ theorem exists_involution_pair {A : Subgroup G} (h : 1 < CFSG.Open.pRank 2 A) :
   have hnle : ¬ E ≤ Subgroup.zpowers (a' : G) := by
     intro hle
     have h1 := Subgroup.card_le_of_le hle
-    rw [Nat.card_zpowers, orderOf_eq_two_of_mul_self_eq_one (hsq _ haE) ha1] at h1
+    rw [Nat.card_zpowers, orderOf_eq_two' (hsq _ haE) ha1] at h1
     omega
-  obtain ⟨b, hbE, hbz⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨b, hbE, hbz⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hb1 : b ≠ 1 := fun e => hbz (by rw [e]; exact Subgroup.one_mem _)
   have hab : (a' : G) ≠ b := fun e => hbz (by rw [← e]; exact Subgroup.mem_zpowers _)
   exact ⟨a', hEA haE, b, hEA hbE, ha1, hb1, hab, hsq _ haE, hsq _ hbE, hcomm _ haE _ hbE⟩
@@ -95,60 +97,6 @@ theorem le_twoRank_of_elemAbelian_le {L E : Subgroup G} (hEL : E ≤ L)
 
 end Rank
 
-theorem isPGroup_closure_commuting_involutions {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) : IsPGroup 2 (Subgroup.closure ({x, y} : Set G)) := by
-  have hgen : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.centralizer ({x, y} : Set G) := by
-    refine (Subgroup.closure_le _).2 ?_
-    intro c hc
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro d hd
-    rcases hd with rfl | hd
-    · rcases hc with rfl | hc
-      · rfl
-      · rw [Set.mem_singleton_iff] at hc
-        rw [hc]; exact hxy
-    · rw [Set.mem_singleton_iff] at hd
-      subst hd
-      rcases hc with rfl | hc
-      · exact hxy.symm
-      · rw [Set.mem_singleton_iff] at hc
-        rw [hc]
-  have hcomm : ∀ a ∈ Subgroup.closure ({x, y} : Set G), ∀ b ∈ Subgroup.closure ({x, y} : Set G),
-      a * b = b * a := by
-    intro a ha b hb
-    have ha' := Subgroup.mem_centralizer_iff.1 (hgen ha)
-    have hle : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.centralizer ({a} : Set G) := by
-      refine (Subgroup.closure_le _).2 ?_
-      intro c hc
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro d hd
-      rw [Set.mem_singleton_iff] at hd
-      subst hd
-      exact (ha' c hc).symm
-    exact Subgroup.mem_centralizer_iff.1 (hle hb) a (Set.mem_singleton a)
-  have hsq : ∀ w ∈ Subgroup.closure ({x, y} : Set G), w * w = 1 := by
-    intro w hw
-    induction hw using Subgroup.closure_induction with
-    | mem c hc =>
-      rcases hc with rfl | hc
-      · exact hx
-      · rw [Set.mem_singleton_iff] at hc
-        rw [hc]; exact hy
-    | one => simp
-    | mul a b ha hb iha ihb =>
-      have := hcomm a ha b hb
-      calc a * b * (a * b) = a * (b * a) * b := by group
-        _ = a * (a * b) * b := by rw [this]
-        _ = (a * a) * (b * b) := by group
-        _ = 1 := by rw [iha, ihb]; simp
-    | inv a ha iha =>
-      calc a⁻¹ * a⁻¹ = (a * a)⁻¹ := by group
-        _ = 1 := by rw [iha]; simp
-  intro w
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simpa [pow_one, sq] using hsq w.1 w.2
-
 section Product
 
 variable [Finite G] {S A₁ A₂ H : Subgroup G}
@@ -156,7 +104,7 @@ variable [Finite G] {S A₁ A₂ H : Subgroup G}
 theorem Hyp.exists_conj_pair_mem (h : Hyp S A₁ A₂ H) {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (hxy : x * y = y * x) : ∃ k : G, k⁻¹ * x * k ∈ S ∧ k⁻¹ * y * k ∈ S := by
   obtain ⟨k, -, hk⟩ := exists_conj_mem_sylow (⊤ : Subgroup G) h.sylowG le_top
-    (Subgroup.closure ({x, y} : Set G)) le_top (isPGroup_closure_commuting_involutions hx hy hxy)
+    (Subgroup.closure ({x, y} : Set G)) le_top (isPGroup_two_closure_pair hx hy hxy)
   exact ⟨k, hk x (Subgroup.subset_closure (by simp)), hk y (Subgroup.subset_closure (by simp))⟩
 
 theorem Hyp.mem_uSet_of_mem_zInvSet (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂ = ⊥) {y : G}

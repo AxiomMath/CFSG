@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.HeisTorusU87Arith
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Orbit
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.JointIsolatorPart1
+import CFSG.Mathlib.Logic.Relation
 
 @[expose] public section
 
@@ -47,7 +48,7 @@ theorem exists_componentRoots_eq_of_kernelRoots_inter_component
         (u : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (v : Fin τ.rank → ℤ)) ≠ 0)
         ⟨γ, hγ⟩ ⟨x, hx⟩ := by
       have := kerRel_symm χ
-      rw [← Relation.EqvGen.eqvGen_eq_reflTransGen]
+      rw [← Relation.eqvGen_eq_reflTransGen]
       exact Quotient.exact hclass.symm
     have hpathχ_vec : Relation.ReflTransGen (KerAdjV χ) γ x :=
       reflTransGen_kerAdjV_of_reflTransGen χ hpathχ_sub
@@ -75,7 +76,7 @@ theorem exists_componentRoots_eq_of_kernelRoots_inter_component
     have hpath_sub'' : Relation.ReflTransGen (fun u v : kernelRoots χ'' =>
         (u : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (v : Fin τ.rank → ℤ)) ≠ 0)
         ⟨γ, hγ''⟩ ⟨x, hx''⟩ :=
-      reflTransGen_map (fun p : {a : Fin τ.rank → ℤ // a ∈ kernelRoots χ''} =>
+      rtg_map_of (fun p : {a : Fin τ.rank → ℤ // a ∈ kernelRoots χ''} =>
           (⟨p.1, p.2⟩ : kernelRoots χ''))
         (fun p q hpq => by rw [dotProduct_mulVec_eq_iform]; exact hpq.2.2) hpathS
     exact (Quotient.sound (eqvGen_of_reflTransGen hpath_sub'')).symm

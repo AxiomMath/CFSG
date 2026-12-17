@@ -49,7 +49,6 @@ import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KE.StabGeneral
 import CFSG.RankThree.PartOne.N143.Weyl613Defs
 import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -58,10 +57,7 @@ import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-import Certificates.Certificate1
-import Certificates.Certificate2
 
 public section
 
@@ -121,11 +117,11 @@ private theorem exists_common_diag {Ω : Type} [Field Ω] [IsAlgClosed Ω] (h3 :
   exact (mul_eq_zero.1 h).resolve_left (hl0 x)
 
 
-private theorem frame_conj_scalar {Ω : Type} [Field Ω] {ψ : SL(6, Ω) →* ModGL Tag.E6 Ω}
+public theorem frame_conj_scalar {Ω : Type} [Field Ω] {ψ : SL(6, Ω) →* ModGL Tag.E6 Ω}
     {σ' : Fin 6 → Fin 6 → Fin Tag.E6.rank → ℤ} (hψ : IsSLFrame ψ σ') (M : GL (Fin 6) Ω)
     (h : ∀ Y, ψ (conjSLn M Y) = ψ Y) : ∃ c : Ω, (M : Matrix (Fin 6) (Fin 6) Ω) = c • 1 := by
   have : Group.IsPerfect SL(6, Ω) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have hid : conjSLn M = MonoidHom.id SL(6, Ω) :=
     CFSG.LieType.Steinberg.eq_of_comp_eq_of_isPerfect
       (KSGen.frame_ker_le_center (by norm_num) hψ) (MonoidHom.ext fun Y => h Y)
@@ -149,7 +145,7 @@ private theorem torus_acts_diag {Ω : Type} [Field Ω] {ψ : SL(6, Ω) →* ModG
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
   exact ⟨_, fun Y => (hψ.torus 0 b Y).trans (congrArg ψ (KSGen.conjDiagn_eq_conjSLn _ Y))⟩
 
-private theorem torus_le_normalizer {Ω : Type} [Field Ω] {ψ : SL(6, Ω) →* ModGL Tag.E6 Ω}
+public theorem torus_le_normalizer {Ω : Type} [Field Ω] {ψ : SL(6, Ω) →* ModGL Tag.E6 Ω}
     {σ' : Fin 6 → Fin 6 → Fin Tag.E6.rank → ℤ} (hψ : IsSLFrame ψ σ') :
     torusGroup Tag.E6 Ω ≤ Subgroup.normalizer (ψ.range : Set (ModGL Tag.E6 Ω)) := by
   have hc : ∀ t ∈ torusGroup Tag.E6 Ω, ∀ r ∈ ψ.range, t * r * t⁻¹ ∈ ψ.range := by
@@ -175,10 +171,10 @@ private theorem mem_torus_of_acts_diag {Ω : Type} [Field Ω] {ψ : SL(6, Ω) �
   obtain ⟨e, he⟩ := torus_acts_diag hψ (inv_mem ht)
   obtain ⟨c, hc⟩ := frame_conj_scalar hψ
     (diagGLn e * Δ * (Matrix.SpecialLinearGroup.toGL z)⁻¹) fun W => by
-      rw [KSGen.conjSLn_mul_apply, KSGen.conjSLn_mul_apply, ← he, ← hxΔ]
+      rw [RankThree.Classical2.conjSLn_mul, RankThree.Classical2.conjSLn_mul, ← he, ← hxΔ]
       have h1 : ψ z * ψ (conjSLn (Matrix.SpecialLinearGroup.toGL z)⁻¹ W) * (ψ z)⁻¹ = ψ W := by
-        rw [← map_inv ψ, ← map_mul ψ, ← map_mul ψ, ← KSGen.conjSLn_toGL_apply,
-          ← KSGen.conjSLn_mul_apply, mul_inv_cancel, KSGen.conjSLn_one_apply]
+        rw [← map_inv ψ, ← map_mul ψ, ← map_mul ψ, ← RankThree.Classical2.conjSLn_toGL,
+          ← RankThree.Classical2.conjSLn_mul, mul_inv_cancel, RankThree.Classical2.conjSLn_one]
       rw [← h1]
       group
   have h2 : (diagGLn e : Matrix (Fin 6) (Fin 6) Ω) * Δ = c • (z : Matrix (Fin 6) (Fin 6) Ω) := by
@@ -207,7 +203,7 @@ theorem e6AdToral_of_frame_commute {Ω : Type} [Field Ω] [IsAlgClosed Ω]
   obtain ⟨-, hX3⟩ := hX
   have hcube : ∀ x ∈ X, ∃ μ : Ω, ((B x ^ 3 : GL (Fin 6) Ω) : Matrix (Fin 6) (Fin 6) Ω) = μ • 1 :=
     fun x hx => frame_conj_scalar hψ _ fun Y => by
-      rw [pow_three, KSGen.conjSLn_mul_apply, KSGen.conjSLn_mul_apply, ← hB x hx, ← hB x hx,
+      rw [pow_three, RankThree.Classical2.conjSLn_mul, RankThree.Classical2.conjSLn_mul, ← hB x hx, ← hB x hx,
         ← hB x hx]
       have hx3 : x * x * x = 1 := by rw [← pow_three']; exact hX3 x hx
       calc x * (x * (x * ψ Y * x⁻¹) * x⁻¹) * x⁻¹ = x * x * x * ψ Y * (x * x * x)⁻¹ := by
@@ -224,9 +220,9 @@ theorem e6AdToral_of_frame_commute {Ω : Type} [Field Ω] [IsAlgClosed Ω]
   · rw [Units.val_mul, Units.val_mul, ← map_inv Matrix.SpecialLinearGroup.toGL S,
       Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
     exact hS ⟨x, hx⟩ i j hij
-  · rw [KSGen.conjSLn_mul_apply, KSGen.conjSLn_mul_apply,
-      ← map_inv Matrix.SpecialLinearGroup.toGL S, KSGen.conjSLn_toGL_apply,
-      KSGen.conjSLn_toGL_apply, map_mul ψ, map_mul ψ, ← hB x hx]
+  · rw [RankThree.Classical2.conjSLn_mul, RankThree.Classical2.conjSLn_mul,
+      ← map_inv Matrix.SpecialLinearGroup.toGL S, RankThree.Classical2.conjSLn_toGL,
+      RankThree.Classical2.conjSLn_toGL, map_mul ψ, map_mul ψ, ← hB x hx]
     simp only [map_mul, map_inv, inv_inv, mul_inv_rev]
     group
 

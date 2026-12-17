@@ -13,14 +13,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.RankThree.PartOne.Stro
 open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.CTP.Fus CFSG.SectionRank
 open CFSG.SectionRank.Native CFSG.Blueprint
 
-theorem mcl_beta_fus3_check :
-    fusCheck (ops3 21) NativeSporadic.McLSeed1 NativeSporadic.McLSeed2
-      betaMcLP3N betaMcLP3Prog betaMcLP3 = true :=
-  Certificates.certificate9471
-
 theorem fusionGenerationOf_McL_three :
     FusionGenerationOf NativeSporadic.McL 3 :=
-  fusionGenerationOf_of_check (spec3 21) (D := betaMcLP3) Nat.prime_three mcl_beta_fus3_check
+  fusionGenerationOf_of_check (spec3 21) (D := betaMcLP3) Nat.prime_three Certificates.certificate9471
 
 theorem sporadicBetaData_McL :
     SporadicBetaData (NativeSporadic.Carrier .McL) := by

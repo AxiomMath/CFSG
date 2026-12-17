@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -49,8 +50,8 @@ theorem min_invariant_four [Finite G] {E H : Subgroup G} (hE : IsElemAbelian 3 E
   have hfpf := min_invariant_fpf hE hnorm hmin hb hbc
   have h3b : b ^ 3 = 1 := hE.2 b hb
   have h3b' : b * b * b = 1 := by rw [← pow_three']; exact h3b
-  have hx1H : b * x * b⁻¹ ∈ H := conj_mem_of_normalizer (hnorm hb) hx
-  have hx2H : b * (b * x * b⁻¹) * b⁻¹ ∈ H := conj_mem_of_normalizer (hnorm hb) hx1H
+  have hx1H : b * x * b⁻¹ ∈ H := conj_mem_of_norm (hnorm hb) hx
+  have hx2H : b * (b * x * b⁻¹) * b⁻¹ ∈ H := conj_mem_of_norm (hnorm hb) hx1H
   have hne1 : b * x * b⁻¹ ≠ x := fun h =>
     hx1 (hfpf x hx (by calc b * x = b * x * b⁻¹ * b := by group
                           _ = x * b := by rw [h]))
@@ -85,7 +86,7 @@ theorem min_invariant_four [Finite G] {E H : Subgroup G} (hE : IsElemAbelian 3 E
   have hWx1 : b * x * b⁻¹ ∈ W := Or.inr (Or.inr (Or.inl rfl))
   have hWx2 : x * (b * x * b⁻¹) ∈ W := Or.inr (Or.inr (Or.inr rfl))
   have hWnorm : E ≤ Subgroup.normalizer (W : Set G) := by
-    refine le_normalizer_of_forward E W fun e he w hw => ?_
+    refine CFSG.le_normalizer_of_forward E W fun e he w hw => ?_
     have hbx : b⁻¹ * x * b = x * (b * x * b⁻¹) := by
       calc b⁻¹ * x * b = b⁻¹ * (b * (x * (b * x * b⁻¹)) * b⁻¹) * b := by rw [hx3]
         _ = x * (b * x * b⁻¹) := by group
@@ -114,7 +115,7 @@ theorem min_invariant_card [Finite G] {E H : Subgroup G} (hE : IsElemAbelian 3 E
     (hx1 : x ≠ 1) :
     Nat.card E = 3 * Nat.card (E ⊓ Subgroup.centralizer (H : Set G) : Subgroup G) := by
   obtain ⟨h1, h2, h3, h4, hH⟩ := min_invariant_four hE hnorm hmin hex hb hbc hx hx1
-  have hx1H : b * x * b⁻¹ ∈ H := conj_mem_of_normalizer (hnorm hb) hx
+  have hx1H : b * x * b⁻¹ ∈ H := conj_mem_of_norm (hnorm hb) hx
   have hbx : b⁻¹ * x * b = x * (b * x * b⁻¹) := by
     calc b⁻¹ * x * b = b⁻¹ * (b * (x * (b * x * b⁻¹)) * b⁻¹) * b := by rw [h4]
       _ = x * (b * x * b⁻¹) := by group
@@ -130,7 +131,7 @@ theorem min_invariant_card [Finite G] {E H : Subgroup G} (hE : IsElemAbelian 3 E
     constructor
     · intro hfix
       refine ⟨e.2, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
-      have hbe : (e : G) * b = b * (e : G) := comm_of_elemAbelian hE e.2 hb
+      have hbe : (e : G) * b = b * (e : G) := StandardType.a8nr_comm_of_mem hE e.2 hb
       have hfix1 : (e : G) * (b * x * b⁻¹) * (e : G)⁻¹ = b * x * b⁻¹ := by
         calc (e : G) * (b * x * b⁻¹) * (e : G)⁻¹
             = (e * b) * x * (e * b)⁻¹ * 1 := by group

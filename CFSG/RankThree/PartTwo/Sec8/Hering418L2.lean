@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering418Engine
 public import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutGen
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -71,7 +72,7 @@ theorem card_le_nine_of_mulAut_PSL2 (h3 : ringChar K ≠ 3) (h4 : 4 ≤ Nat.card
       (psl2FieldAut K).rangeRestrict_surjective
   have hCN : C ≤ Subgroup.normalizer (N : Set (MulAut (PSL2 K))) := by
     rintro _ ⟨σ, rfl⟩
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨g, rfl⟩ := hx
     exact ⟨_, (KFacts.psl2FieldAut_mul_pglAction_mul_inv σ g).symm⟩
   have hBNC : ∀ b ∈ B, ∃ n ∈ N, ∃ c ∈ C, b = n * c := by

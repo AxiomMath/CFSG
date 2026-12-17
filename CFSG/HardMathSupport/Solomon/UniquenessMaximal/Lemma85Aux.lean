@@ -13,21 +13,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G]
 
-theorem card_sup_mul_card_inf' {A N : Subgroup G} (hAN : A ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (A ⊔ N : Subgroup G) * Nat.card (A ⊓ N : Subgroup G) = Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 theorem twoMod_iff [Finite G] {Y W : Subgroup G} (hYW : Y ≤ W)
     (hW : W ≤ Subgroup.normalizer (Y : Set G)) :
     (∃ n : ℕ, Nat.card W = Nat.card Y * 2 ^ n) ↔ ∀ w ∈ W, ∃ n : ℕ, w ^ 2 ^ n ∈ Y := by
@@ -176,17 +161,6 @@ theorem normalizer_le_oTwoPrimeTwo [Finite G] {M : Subgroup G}
     rw [conj_pow]
     simpa [mul_assoc] using this
 
-theorem le_glaPPrimeCoreOf_of_normalizes {p : ℕ} (hp : p.Prime) {M W : Subgroup G}
-    (hWM : W ≤ M) (hW : M ≤ Subgroup.normalizer (W : Set G)) (hcop : ¬ p ∣ Nat.card W) :
-    W ≤ GLAPPrimeCoreOf p M := by
-  have hN : (W.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hWM).2 hW
-  have hc : Nat.card (W.subgroupOf M) = Nat.card W :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWM).toEquiv
-  have hle : W.subgroupOf M ≤ GLAPPrimeCore p ↥M :=
-    le_sSup ⟨hN, by rw [hc]; exact (Nat.Prime.coprime_iff_not_dvd hp).2 hcop⟩
-  calc W = (W.subgroupOf M).map M.subtype := (Subgroup.map_subgroupOf_eq_of_le hWM).symm
-    _ ≤ GLAPPrimeCoreOf p M := Subgroup.map_mono hle
-
 theorem exists_card_oTwoPrimeTwo [Finite G] :
     ∃ a : ℕ, Nat.card (oTwoPrimeTwo X) = Nat.card (GLAPPrimeCoreOf 2 X) * 2 ^ a := by
   have hYR := glaPPrimeCoreOf_le_oTwoPrimeTwo X
@@ -284,7 +258,7 @@ theorem oTwoPrimeTwo_eq_sup {X Q : Subgroup G} (hQR : Q ≤ oTwoPrimeTwo X) (hQ2
     simp [Nat.factorization_eq_zero_of_not_dvd hYodd, Nat.Prime.factorization_self Nat.prime_two]
   have hYN : oTwoPrimeTwo X ≤ Subgroup.normalizer (GLAPPrimeCoreOf 2 X : Set G) :=
     (oTwoPrimeTwo_le X).trans (le_normalizer_glaPPrimeCoreOf 2 X)
-  have hprod := card_sup_mul_card_inf' (A := Q) (N := GLAPPrimeCoreOf 2 X) (hQR.trans hYN)
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := Q) (N := GLAPPrimeCoreOf 2 X) (hQR.trans hYN)
   have hinf : Q ⊓ GLAPPrimeCoreOf 2 X = ⊥ := by
     apply Subgroup.eq_bot_of_card_eq
     have h1 : Nat.card (Q ⊓ GLAPPrimeCoreOf 2 X : Subgroup G) ∣ 2 ^ a :=
@@ -334,7 +308,7 @@ theorem le_oTwoPrimeTwo_of_frattini {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M�
   obtain ⟨c, hc⟩ := hZ2.exists_card_eq
   have hZX : Z ≤ X := by
     have hN := le_normalizer_sup_of_frattini hRM hMR hQR hQ2 hmax hRX hMX hZN
-    have hcard := card_sup_mul_card_inf' (A := Z) (N := X) (hZM.trans hMX)
+    have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := Z) (N := X) (hZM.trans hMX)
     have hnd : ¬ p ∣ Nat.card (X ⊔ Z : Subgroup G) := by
       intro hd
       rw [sup_comm] at hd
@@ -345,7 +319,7 @@ theorem le_oTwoPrimeTwo_of_frattini {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M�
         exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
       · exact not_dvd_card_glaPPrimeCoreOf hp M₀ h
     exact le_sup_right.trans
-      (le_glaPPrimeCoreOf_of_normalizes hp (sup_le hXM hZM) hN hnd)
+      (LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf hp (sup_le hXM hZM) hN hnd)
   have hN2 := le_normalizer_sup_of_frattini hRM hMR hQR hQ2 hmax le_rfl hMR hZN
   have hW : (oTwoPrimeTwo X ⊔ Z) ≤ oTwoPrimeTwo X := by
     have hWX : oTwoPrimeTwo X ⊔ Z ≤ X := sup_le hRX hZX
@@ -357,7 +331,7 @@ theorem le_oTwoPrimeTwo_of_frattini {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M�
       hWX.trans (le_normalizer_glaPPrimeCoreOf 2 X)
     refine le_oTwoPrimeTwo_of_pow hWX hXW ((twoMod_iff hYW hWY).1 ?_)
     obtain ⟨a, ha⟩ := exists_card_oTwoPrimeTwo (X := X)
-    have hcard := card_sup_mul_card_inf' (A := Z) (N := oTwoPrimeTwo X) (hZM.trans hMR)
+    have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := Z) (N := oTwoPrimeTwo X) (hZM.trans hMR)
     rw [sup_comm, hc, ha] at hcard
     have hd : Nat.card (Z ⊓ oTwoPrimeTwo X : Subgroup G) ∣ 2 ^ c :=
       hc ▸ Subgroup.card_dvd_of_le inf_le_left

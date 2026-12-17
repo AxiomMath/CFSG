@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res4ProofMinusL4Tools
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofU4
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -78,18 +80,10 @@ theorem transpose_dMat : (dMat : Matrix (Fin 2) (Fin 2) K)ᵀ = dMat := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [dMat]
 
-theorem det_map_two (M : Matrix (Fin 2) (Fin 2) K) : (M.map σ).det = σ M.det := by
-  simp [Matrix.det_fin_two]
-
 theorem map_mul_equiv {n : Type} [Fintype n] (M N : Matrix n n K) :
     (M * N).map σ = M.map σ * N.map σ := by
   ext i j
   simp [Matrix.mul_apply, map_sum]
-
-theorem map_map_of_invol (hσ : ∀ c, σ (σ c) = c) (M : Matrix (Fin 2) (Fin 2) K) :
-    (M.map σ).map σ = M := by
-  ext i j
-  simp [hσ]
 
 theorem map_eq_of_cstar_jMat {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.det = 1)
     (h : cstar σ M * jMat * M = jMat) : M.map σ = M := by
@@ -247,7 +241,7 @@ theorem cstar_zMat_formQ (hσ : ∀ c, σ (σ c) = c) {PR PiR : Matrix (Fin 2) (
     rw [Matrix.mul_smul, ← Matrix.mul_assoc, cstar, transpose_mul_jMat_mul, det_map_two,
       Matrix.smul_mul, jMat_mul_dMat, smul_smul, ← map_mul, mul_comm, hdet, map_one, one_smul]
   have hc : cstar σ (PR.map σ * dMat) = dMat * PRᵀ := by
-    rw [cstar_mul, cstar, cstar, map_dMat, transpose_dMat, map_map_of_invol σ hσ]
+    rw [cstar_mul, cstar, cstar, map_dMat, transpose_dMat, map_map_eq σ hσ]
   have e2 : σ (σ PiR.det) • cstar σ (PR.map σ * dMat) * -jMat * PR = jTwo := by
     rw [hσ, hc]
     simp only [Matrix.smul_mul, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]

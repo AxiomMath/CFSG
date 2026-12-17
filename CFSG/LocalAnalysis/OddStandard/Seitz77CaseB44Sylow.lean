@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.Seitz77CaseB45Basic
 
 public section
 
@@ -16,23 +17,6 @@ section Uniq
 variable {G : Type} [Group G] [Finite G] {A R : Subgroup G} {t : G} {c : CaseB A R t}
   {M₁ M₂ : Subgroup G}
 
-theorem isSylowOf_cs' {P K : Subgroup G} (h : IsSylowOf 2 P K) (g : G) :
-    IsSylowOf 2 (cs g P) (cs g K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hle, hP, hdvd⟩ := h
-  refine ⟨cs_mono g hle, hP.map (MulAut.conj g).toMonoidHom, ?_⟩
-  have h1 := Subgroup.relIndex_mul_card P K
-  have h2 := Subgroup.relIndex_mul_card (cs g P) (cs g K)
-  rw [inf_eq_left.mpr hle] at h1
-  rw [inf_eq_left.mpr (cs_mono g hle), nat_card_cs, nat_card_cs] at h2
-  have h3 : (cs g P).relIndex (cs g K) = P.relIndex K := by
-    have hpos : 0 < Nat.card P := Nat.card_pos
-    apply Nat.eq_of_mul_eq_mul_right hpos
-    rw [h2, h1]
-  rw [h3]
-  exact hdvd
-
 theorem CaseB.Factors.mem_sylow_of_mul_mem (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentral)
     {S'' : Subgroup G} (hS'' : IsSylowOf 2 S'' c.Ninf) {a b : G} (ha : a ∈ M₁) (hb : b ∈ M₂)
     (ha2 : ∃ n, orderOf a = 2 ^ n) (hab : a * b ∈ S'') : a ∈ S'' ∧ b ∈ S'' := by
@@ -43,7 +27,7 @@ theorem CaseB.Factors.mem_sylow_of_mul_mem (F : c.Factors M₁ M₂) (hZ : c.Odd
   have hSn : IsSylowOf 2 S'' (M₁ ⊔ M₂) := F.ninf_eq ▸ hS''
   have hsup : S'' = (S'' ⊓ M₁) ⊔ (S'' ⊓ M₂) := hO.sylow_eq_sup hSn
   have hab' : a * b ∈ (S'' ⊓ M₁) ⊔ (S'' ⊓ M₂) := hsup ▸ hab
-  obtain ⟨s₁, hs₁, s₂, hs₂, hss⟩ := mem_sup_of_forall_comm (O := S'' ⊓ M₁) (E := S'' ⊓ M₂)
+  obtain ⟨s₁, hs₁, s₂, hs₂, hss⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := S'' ⊓ M₁) (C := S'' ⊓ M₂)
     (fun x hx y hy => hcomm x hx.2 y hy.2) hab'
   have hz : s₁⁻¹ * a = s₂ * b⁻¹ := by
     calc s₁⁻¹ * a = s₁⁻¹ * (a * b) * b⁻¹ := by group
@@ -128,8 +112,8 @@ theorem CommonSylow.odd_centralizer :
     intro w hw
     exact hxc w (CS.S_le_G₀ (CS.W₁_le_S hw))
   rw [← CS.F₁.W_eq] at hxW
-  obtain ⟨f₁, hf₁, f₂, hf₂, hxf⟩ := mem_sup_of_forall_comm (O := c₁.W ⊓ M₁) (E := c₁.W ⊓ M₂)
-    (fun a ha b hb => comm_of_isElemAbelian_two c₁.W_elem ha.1 hb.1) hxW
+  obtain ⟨f₁, hf₁, f₂, hf₂, hxf⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := c₁.W ⊓ M₁) (C := c₁.W ⊓ M₂)
+    (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm c₁.W_elem ha.1 hb.1) hxW
   have h1 : f₁ = 1 := by
     refine CS.F₁.cent_F₁ hf₁ fun m hm => ?_
     have hm2 : m * f₂ = f₂ * m := mem_centralizer_iff.mp (CS.F₁.W₂_cent hf₂) m hm
@@ -200,7 +184,7 @@ theorem CommonSylow.P_le (hR : Radicals d.V V₁ V₂) (hZ₁ : c₁.OddCoreCent
     have hpE : p ∈ normalizer ((V₁ ⊔ zpowers d.t : Subgroup G) : Set G) := by
       refine Subgroup.mem_normalizer_fintype fun y hy => ?_
       have hy' : y ∈ V₁ ⊔ zpowers d.t := hy
-      obtain ⟨v, hv, s, hs, rfl⟩ := mem_sup_of_forall_comm (O := V₁) (E := zpowers d.t)
+      obtain ⟨v, hv, s, hs, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := V₁) (C := zpowers d.t)
         (fun v hv s hs => by
           obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
           exact (Commute.zpow_right (show Commute v d.t from d.V_comm_t (hR.le₁ hv)) n).eq) hy'
@@ -214,11 +198,11 @@ theorem CommonSylow.P_le (hR : Radicals d.V V₁ V₂) (hZ₁ : c₁.OddCoreCent
       have e : p * (v * s) * p⁻¹ = (p * v * p⁻¹) * (p * s * p⁻¹) := by group
       show p * (v * s) * p⁻¹ ∈ V₁ ⊔ zpowers d.t
       rw [e, hps]
-      exact mul_mem (mem_sup_left hpv) (mem_sup_right hs)
+      exact mul_mem (Subgroup.mem_sup_left hpv) (Subgroup.mem_sup_right hs)
     have hpN : p ∈ c₁.N := c₁.normalizer_E_le_N hpE
     have hN := cs_Ninf_eq (c := c₁) hpN
     have hSyl : IsSylowOf 2 (cs p S) c₁.Ninf := by
-      have := isSylowOf_cs' CS.syl.S₀_sylow p
+      have := CaseB45.isSylowOf_cs CS.syl.S₀_sylow p
       rwa [hN] at this
     exact CS.F₁.sylow_unique hZ₁ CS.syl.S₀_sylow hSyl CS.S_eq CS.A₁_le_M₁ CS.B₁_le_M₂
       CS.syl.swap₁ CS.syl.swap₂ ht2 hVS
@@ -232,7 +216,7 @@ theorem CommonSylow.P_le (hR : Radicals d.V V₁ V₂) (hZ₁ : c₁.OddCoreCent
         intro z hz
         rw [mem_cs] at hy
         rw [← h1, SetLike.mem_coe, mem_cs] at hz
-        have := comm_of_isElemAbelian_two c₁.W_elem (hVW hz) hy
+        have := LocalAnalysis.RankThreeTheoremC.parity_comm c₁.W_elem (hVW hz) hy
         calc z * y = p * ((p⁻¹ * z * p) * (p⁻¹ * y * p)) * p⁻¹ := by group
           _ = p * ((p⁻¹ * y * p) * (p⁻¹ * z * p)) * p⁻¹ := by rw [this]
           _ = y * z := by group
@@ -289,7 +273,7 @@ theorem CommonSylow.P_le (hR : Radicals d.V V₁ V₂) (hZ₁ : c₁.OddCoreCent
         perfectResidualOf (normalizer (c₂.W : Set G))
       rw [← perfectResidualOf_cs, cs_normalizer, hWD]
     have hSyl : IsSylowOf 2 (cs p S) c₂.Ninf := by
-      have := isSylowOf_cs' CS.syl.S₀_sylow p
+      have := CaseB45.isSylowOf_cs CS.syl.S₀_sylow p
       rwa [hN] at this
     exact CS.F₂.sylow_unique hZ₂ CS.S_sylow₂ hSyl CS.S_eq CS.A₁_le_N₁ CS.B₁_le_N₂
       CS.swapPair.swap₁ CS.swapPair.swap₂ ht2 hVS

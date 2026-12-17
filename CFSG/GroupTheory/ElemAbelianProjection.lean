@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.ElemAbelianRank
 public import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
 public import CFSG.HardMathSupport.Timmesfeld.Proving.PRankQuotient
 public import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

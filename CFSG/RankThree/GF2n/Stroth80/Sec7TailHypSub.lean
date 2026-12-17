@@ -80,13 +80,13 @@ theorem step7HypSub_of_parts (h34 : Stroth34Statement) (h311a : Stroth311aStatem
       have h1 : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨u, hZ0H0 hu⟩ ∈ A :=
         hVA (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu))
       rw [← hbarA] at h1
-      exact (mk_mem_bar_iff_sec4 hQA' _).mp h1
+      exact (mk_mem_bar_iff hQA' _).mp h1
     have hA'N : A' ≤ hc.CN t := by
       intro u hu
       have h1 : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨u, hA'H0 hu⟩ ∈
           bar (H0 M Z) Q (hc.CN t) :=
         hAN (hbarA ▸ Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu))
-      exact (mk_mem_bar_iff_sec4 hQCN _).mp h1
+      exact (mk_mem_bar_iff hQCN _).mp h1
     have hA'ne : A' ≠ hc.CN t := fun h => hANe (by rw [← hbarA, h])
     have hRinv : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r A' = A' := by
       intro r hr
@@ -95,8 +95,8 @@ theorem step7HypSub_of_parts (h34 : Stroth34Statement) (h311a : Stroth311aStatem
       have h1 := mk_mem_normalizer_bar_of_normalizer (M := H0 M Z) hQZ0 ⟨r, hrH0⟩ hrZ0
       have h2 := hAinv _ (mem_NormIn.mpr ⟨Subgroup.mem_top _, h1⟩)
       rw [← hbarA] at h2
-      exact conjSubgroup_eq_self_iff.mpr
-        (mem_normalizer_of_mk_mem_normalizer_bar (M := H0 M Z) hQA' hA'H0 ⟨r, hrH0⟩ h2)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
+        (mem_normalizer_of_mk_mem_normalizer (M := H0 M Z) hQA' hA'H0 ⟨r, hrH0⟩ h2)
     have hab := hInv A' hZ0A hA'N hRinv hA'ne
     obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.mp (hbarA ▸ hx)
     obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp (hbarA ▸ hy)
@@ -127,5 +127,25 @@ theorem step7HypSub_of_parts (h34 : Stroth34Statement) (h311a : Stroth311aStatem
   rw [comap_embBar_bar hH0M hQH hCNH0] at hfit1
   have hfit2 := pCore_normalizer_eq hconf'
   exact hyp79_of_tiConfig hconf' hq4 hsq hne hgen (hfit1.trans hfit2.symm)
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+omit [Finite G] in
+public theorem invAbelian_of_irred (hc : Ctx M Q Z B) {t : G} {Z0 : Subgroup G}
+    (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q)
+    (hirr : IsIrredModule (Rt M (LB M Q B) t) (hc.CN t) Z0) : InvAbelian hc t Z0 := by
+  intro A hZA hAN hRA hAne x hx y hy
+  rcases hirr.2.2.2 A hZA hAN hRA with h | h
+  · rw [h] at hx hy
+    exact hZ0.comm_mem hx (hZ0.le hy)
+  · exact absurd h hAne
 
 end CFSG.RankThree.GF2n.Stroth80

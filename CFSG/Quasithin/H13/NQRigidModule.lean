@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQSetupNaturalModule
 public import CFSG.Quasithin.H13.NQSetupDeletedModule
 public import CFSG.Quasithin.H13.NQRigidWitness
 public import CFSG.Quasithin.H13.NQSetupPrimePlane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -158,7 +159,7 @@ theorem isFrattiniIrreducible_inf_centralizer
   have : Fact p.Prime := ⟨hp⟩
   have hLN : L ≤ normalizer (X : Set G) := by
     refine le_normalizer.trans ?_
-    exact NQSetup.normalizer_le_normalizer_of_characteristic hXL hXchar
+    exact normalizer_le_normalizer_of_characteristic hXL hXchar
   have hpow : ∀ w : X ⧸ CFSG.pCore 2 X, w ^ p = 1 := fun w => by
     rw [← hexp]
     exact Monoid.pow_exponent_eq_one w

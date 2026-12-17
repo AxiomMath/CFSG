@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Hat
 public import CFSG.GH74.GLS.TwoThin.PumpData
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -162,7 +163,7 @@ theorem centralizer_ne_top {t : G} (hs : IsSimpleGroup G) (hn : ∃ a b : G, a *
     exact ((mem_centralizer_iff.mp this) t (Set.mem_singleton t)).symm
   rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with h1 | h1
   · rw [h1, mem_bot] at hz
-    exact ne_one_of_orderOf_eq_two ht hz
+    exact fendel_ne_one ht hz
   · obtain ⟨a, b, hab⟩ := hn
     apply hab
     have : a ∈ center G := by rw [h1]; exact mem_top a
@@ -181,7 +182,7 @@ theorem isKGroupNative_hat (hG : IsKProperSimple G) {t : G} (ht : orderOf t = 2)
 theorem pRank_hat (K : Subgroup G) : pRank 2 (Hat K) = pRank 2 ↥K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN : ¬ 2 ∣ Nat.card (pPrimeCore 2 ↥K) := by
-    have := TwoThin.odd_card_pPrimeCore ↥K
+    have := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K
     exact fun h => (Nat.not_even_iff_odd.mpr this) (even_iff_two_dvd.mpr h)
   rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top]
   exact SectionRank.pRank_quotient_eq (pPrimeCore 2 ↥K) hN
@@ -203,8 +204,32 @@ theorem inducesFAut_of_mem_cSec (hG : IsKProperSimple G) {t : G} (ht : orderOf t
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (TwoThin.isQuasisimple_hat hK)
   have hc : pPrimeCore 2 ↥(fixedSubgroup (Hat K) (1 : MulAut (Hat K))) = ⊥ := by
     have h2 := pPrimeCore_map_iso 2 e
-    rw [pPrimeCore_quotient_eq_bot K] at h2
+    rw [Uniqueness.pPrimeCore_quotient_pPrimeCore K] at h2
     exact Subgroup.map_injective e.injective (h2.trans (Subgroup.map_bot _).symm)
   exact isPComponent_top hq hc
 
 end CFSG.GH74.GLS.Stage1.Thm2.Recip
+
+end
+
+namespace CFSG.GH74.GLS.C3.Layer1.PumpH1
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage1.Thm2.Recip
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pumpUp_self {x : G} {K : Subgroup G} (hK : IsPCompIn 2 (centralizer ({x} : Set G)) K) :
+    pumpUp 2 K x = K := by
+  unfold pumpUp
+  rw [inf_eq_left.2 hK.1, pLayerOf_self hK]
+  have hn := pLayerOf_le_normalizer hK
+  apply le_antisymm
+  · refine iSup₂_le fun g hg => ?_
+    have := Subgroup.mem_normalizer_iff_map_conj_eq.1 (hn hg)
+    exact this.le
+  · refine le_iSup₂_of_le (1 : G) (Subgroup.one_mem _) ?_
+    intro k hk
+    exact ⟨k, hk, by simp⟩
+
+end CFSG.GH74.GLS.C3.Layer1.PumpH1

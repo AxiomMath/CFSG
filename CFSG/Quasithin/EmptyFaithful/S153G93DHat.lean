@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153G93DCases
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.Quasithin
 namespace S153G93D
 
 namespace Hat
-
-theorem exists_central_ne_one {X : Type} [Group X] (h : Nat.card (Subgroup.center X) = 3) :
-    ∃ c ∈ Subgroup.center X, c ≠ 1 := by
-  by_contra hne
-  have hbot : Subgroup.center X = ⊥ := (Subgroup.eq_bot_iff_forall _).2 fun c hc => by
-    by_contra hc1
-    exact hne ⟨c, hc, hc1⟩
-  rw [hbot, Subgroup.card_bot] at h
-  exact absurd h (by norm_num)
 
 theorem exists_mulVec_ne {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
     {A : Matrix ι ι F} (hA : A ≠ 1) : ∃ v : ι → F, A.mulVec v ≠ v := by

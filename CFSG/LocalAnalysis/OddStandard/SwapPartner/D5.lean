@@ -11,12 +11,6 @@ open Subgroup Equiv Equiv.Perm CFSG.OddStandard.AltStdSec.SwapPattern
 
 variable {G : Type} [Group G] {z : G} {ι : Perm (Fin 10) →* G} {g : G}
 
-private theorem centData_ne_one (hC : CentData z ι) : z ≠ 1 := by
-  intro h
-  have h2 : orderOf z = 1 := by rw [h, orderOf_one]
-  rw [hC.order] at h2
-  exact absurd h2 (by norm_num)
-
 private theorem Egrp_le_Dgrp (_hC : CentData z ι) (hg : GElt z ι g) :
     Egrp z ι ≤ Dgrp z g := by
   apply sup_le
@@ -27,7 +21,7 @@ private theorem Egrp_le_Dgrp (_hC : CentData z ι) (hg : GElt z ι g) :
     exact (Dgrp z g).mul_mem ((Dgrp z g).mul_mem (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))) ((Dgrp z g).inv_mem (Subgroup.subset_closure (by simp)))
 
-private theorem eq_z_or_eq_x1_of_mem_Egrp_of_isConj (hC : CentData z ι)
+public theorem eq_z_or_eq_x1_of_mem_Egrp_of_isConj (hC : CentData z ι)
     (hP2 : ¬ IsConj z (z * ι τ₀)) {w : G} (hw : w ∈ Egrp z ι) (hc : IsConj z w) :
     w = z ∨ w = ι τ₀ := by
   obtain ⟨i, j, rfl⟩ := (mem_Egrp_iff hC).1 hw
@@ -184,7 +178,7 @@ theorem Dgrp_le_Yhat (hC : CentData z ι) (hg : GElt z ι g) :
   rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with hx | hx
   · rw [hx]
-    exact ⟨Egrp_le_centralizer_Agrp hC (Subgroup.mem_sup_left (Subgroup.mem_zpowers z)),
+    exact ⟨lGC_Egrp_le_centralizer_Agrp hC (Subgroup.mem_sup_left (Subgroup.mem_zpowers z)),
       z_mem_centralizer_x₂ hC⟩
   · rw [hx]
     exact ⟨hg.mem_centralizer_Agrp, mem_centralizer_singleton_iff.2 (hg.comm_x₂ hC)⟩
@@ -238,7 +232,7 @@ theorem Dgrp_eq_of_isPGroup [Finite G] (hC : CentData z ι) (hP2 : ¬ IsConj z (
   have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent
   have hlt : (Dgrp z g).subgroupOf P < normalizer ((Dgrp z g).subgroupOf P) :=
     hnc _ (lt_top_iff_ne_top.2 hDne)
-  obtain ⟨-, x, hxN, hxD⟩ := IsConcreteLE.lt_iff_le_and_exists.1 hlt
+  obtain ⟨-, x, hxN, hxD⟩ := lt_iff_le_and_exists_mem_notMem.1 hlt
   have hxNG : (x : G) ∈ normalizer ((Dgrp z g : Subgroup G) : Set G) := by
     have h2 : x ∈ (normalizer ((Dgrp z g : Subgroup G) : Set G)).subgroupOf P := by
       rw [Subgroup.subgroupOf_normalizer_eq hDP]

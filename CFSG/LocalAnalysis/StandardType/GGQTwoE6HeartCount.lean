@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.E6Heart
 public import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -44,20 +45,6 @@ private def ggE6c_subtypeEquivFin (n : ℕ) (p : ℕ → Bool) :
   invFun t := ⟨⟨t.1, t.2.1⟩, t.2.2⟩
   left_inv t := by simp
   right_inv t := by simp
-
-private lemma ggE6c_length_filter_range (n : ℕ) (p : ℕ → Bool) :
-    ((List.range n).filter p).length = Nat.card {t : Fin n // p t = true} := by
-  rw [Nat.card_congr (ggE6c_subtypeEquivFin n p)]
-  rw [← List.toFinset_card_of_nodup ((List.nodup_range (n := n)).filter p)]
-  rw [List.toFinset_filter]
-  have hfr : (List.range n).toFinset = Finset.range n := by
-    ext x
-    simp only [List.mem_toFinset, List.mem_range, Finset.mem_range]
-  rw [hfr]
-  have hcard : Nat.card {t : ℕ // t < n ∧ p t = true} =
-      Finset.card ((Finset.range n).filter (fun t => p t)) :=
-    Nat.subtype_card _ (by intro x; simp)
-  rw [hcard]
 
 private lemma ggE6c_card_subtype_congr {n : ℕ} {P Q : Fin n → Prop} (h : ∀ t, P t ↔ Q t) :
     Nat.card {t : Fin n // P t} = Nat.card {t : Fin n // Q t} :=

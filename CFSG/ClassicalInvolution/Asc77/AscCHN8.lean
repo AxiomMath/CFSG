@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7Y1
 public import CFSG.ClassicalInvolution.Asc77.AscT7Z1
 public import CFSG.ClassicalInvolution.Asc77.AscT7Z5
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDDischarge
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -112,7 +113,7 @@ theorem eSide3 [IsSimpleGroup G] (hq3 : p ^ f % 4 = 3) (hs : Hyp23Setting p f Ω
       have := congrArg Prod.fst h
       simp at this⟩
   have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 :=
-    ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq
+    card_K hq
   have hF4 : 4 ≤ Nat.card (GaloisField p f) := by
     rw [GaloisField.card p f hf0]
     omega
@@ -165,7 +166,7 @@ theorem eSide3 [IsSimpleGroup G] (hq3 : p ^ f % 4 = 3) (hs : Hyp23Setting p f Ω
     rw [MulEquiv.apply_symm_apply] at h2'
     exact h2'
   have hker : ψ₁.ker ≤ Subgroup.center (Su (GaloisField p (2 * f)) p f 4) :=
-    ker_comp_mulEquiv_le_center hker₀ (MulAut.conj g₁)
+    Phan.ker_comp_mulEquiv_le_center hker₀ (MulAut.conj g₁)
   have hrange : ψ₁.range = exactLayer Ω e := by
     rw [T7Z.exactLayer_eq_omegaGen, ← P.range_eq]
     ext y

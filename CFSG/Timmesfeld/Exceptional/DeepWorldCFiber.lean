@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Exceptional.DeepWorldCBasic
 public import CFSG.Timmesfeld.Bridge.RootStructTwoLocalCount
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,23 +28,7 @@ theorem ncard_range_le_index {A β : Type*} [Group A] [Finite A] (K : Subgroup A
   rw [hrange, Subgroup.index, ← Set.image_univ]
   exact (Set.ncard_image_le (Set.toFinite _)).trans (Set.ncard_univ _).le
 
-theorem two_mul_card_le_of_lt' {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hle : H ≤ K) (hne : H ≠ K) : 2 * Nat.card H ≤ Nat.card K :=
-  Bridge.two_mul_card_le_of_lt hle hne
-
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem conj_eq_of_pow_three {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (h : (a * b) ^ 3 = 1) : (a * b) * a * (a * b)⁻¹ = b := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h' : a * (b * (a * (b * (a * b)))) = 1 := by
-    rw [← h]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  calc (a * b) * a * (a * b)⁻¹ = a * (b * (a * (b * a))) := by
-        simp only [mul_inv_rev, hai, hbi, mul_assoc]
-    _ = a * (b * (a * (b * (a * b)))) * b := by simp only [mul_assoc, hb, mul_one]
-    _ = b := by rw [h', one_mul]
 
 theorem conj_eq_of_pow_five {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (h : (a * b) ^ 5 = 1) : (a * b) ^ 2 * a * ((a * b) ^ 2)⁻¹ = b := by
@@ -110,7 +96,7 @@ theorem mem_lineOrbit_of_mem_lines {p c : G} {x : Fin 2 → G} (hcfg : LineConfi
       (Subgroup.pow_mem _ (Subgroup.mul_mem _ hp hc) 2)
   · rw [show c * x i * (p * c) ^ 2 * p * (c * x i * (p * c) ^ 2)⁻¹ =
       (c * x i) * ((p * c) ^ 2 * p * ((p * c) ^ 2)⁻¹) * (c * x i)⁻¹ by group, hpc]
-    exact conj_eq_of_pow_three hcfg.c_sq (hcfg.x_sq i) (hcfg.cx_pow i)
+    exact conj_eq_of_cube hcfg.c_sq (hcfg.x_sq i) (hcfg.cx_pow i)
   · exact Subgroup.mul_mem _ (Subgroup.pow_mem _ (Subgroup.mul_mem _ hc
       (Subgroup.mul_mem _ hp hx)) 2) (Subgroup.pow_mem _ (Subgroup.mul_mem _ hp hc) 2)
   · rw [show (c * (p * x i)) ^ 2 * (p * c) ^ 2 * p * ((c * (p * x i)) ^ 2 * (p * c) ^ 2)⁻¹ =
@@ -188,7 +174,7 @@ theorem le_card_closure [Finite G] {p c : G} {x : Fin 2 → G} (hcfg : LineConfi
         hcfg.x_sq 0]
     exact hp1 (hx01.symm.trans h1)
   have hlt : Subgroup.zpowers g₁₂ ≠ K₀ := fun h => hx0 (h ▸ hx0K)
-  have h24 := two_mul_card_le_of_lt' ((Subgroup.zpowers_le).2 hg₁₂) hlt
+  have h24 := two_mul_card_le_of_le_of_ne ((Subgroup.zpowers_le).2 hg₁₂) hlt
   rw [Nat.card_zpowers, ho12] at h24
   exact h24
 

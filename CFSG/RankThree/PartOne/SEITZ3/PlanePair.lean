@@ -44,12 +44,6 @@ theorem pairHom_injective {A B : Subgroup G} (hAB : A ⊓ B = ⊥)
     exact h1
   exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
 
-theorem card_sup_pair {A B : Subgroup G} (hAB : A ⊓ B = ⊥)
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  rw [← pairHom_range A B h,
-    ← Nat.card_congr (MonoidHom.ofInjective (pairHom_injective hAB h)).toEquiv, Nat.card_prod]
-
 theorem closure_cenGen_eq_top_of_pair_coatoms [Finite G] [IsSimpleGroup G] {p e : ℕ}
     [Fact p.Prime] (A B : Subgroup G) (hAB : A ⊓ B = ⊥)
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hpA : p ∣ Nat.card A) (hpB : p ∣ Nat.card B)

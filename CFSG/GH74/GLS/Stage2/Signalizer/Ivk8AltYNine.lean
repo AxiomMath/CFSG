@@ -139,10 +139,10 @@ theorem nine_trivial {P W : Subgroup (Perm (Fin 9))} (hPA : P ≤ alternatingGro
       simpa [mul_assoc] using this
     rw [h2, orderOf_one] at hgord
     omega
-  have hsupp : g.support.card = 9 := by
-    have : g.support = Finset.univ := by
+  have hsupp : g.supportFinset.card = 9 := by
+    have : g.supportFinset = Finset.univ := by
       ext x
-      simp [Perm.mem_support, hgfree x]
+      simp [Perm.mem_supportFinset_iff, hgfree x]
     rw [this]
     simp
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order (σ := g) (by rw [hgord]; exact Nat.prime_three)

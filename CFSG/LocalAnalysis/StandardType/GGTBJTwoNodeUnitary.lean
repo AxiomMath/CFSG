@@ -473,7 +473,7 @@ theorem exists_block_of_diagonal_unitary_component
       infer_instance
     have hJqNat : CFSG.IsQuasisimple ↥J :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hL.2.2
-    exact (not_isSolvable_of_isQuasisimple hJqNat hJsol).elim
+    exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hJqNat hJsol).elim
   refine ⟨UFusion.uClass ψ P C a, ?_, hS2⟩
   rw [hEq, UFusion.uFrameBlock_eq_map_blockSU hF hQ, hggframe]
 
@@ -546,7 +546,7 @@ theorem card_eq_of_blockSU_label
     have hsol : Group.IsSolvable ↥B := by
       rw [hB]
       exact WitSU.isSolvable_map_blockSU_two_one hKd ψ (by omega : 1 ≤ S.card) hScard
-    exact (not_isSolvable_of_isQuasisimple hBqNat hsol).elim
+    exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hBqNat hsol).elim
   by_cases hcard2 : S.card = 2
   · have hf2 : 2 ≤ f := by
       by_contra h
@@ -584,7 +584,7 @@ theorem card_eq_of_blockSU_label
       have hsc : S.card - 1 + 1 = S.card := Nat.sub_add_cancel (by omega)
       exact CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.ggHasLabel_twA hF (hsc.symm ▸ e)
     have hΛB : LargeEvenInLambda2 ⟨.twA, S.card - 1, f⟩ :=
-      CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA hf1
+      ggTUClA_lambda2_twA hf1
         (by omega) (by
           intro hb
           by_contra hf2
@@ -679,7 +679,7 @@ theorem GGResHyp.not_unitaryModel_J_degree_three_A3
   have hker : ψ.ker ≤ Subgroup.center K0 := by
     intro g hg
     obtain ⟨c, hc⟩ := hM.ker g hg
-    exact SmallU.mem_center_of_scalar hc
+    exact ggQTUf_scalar_mem_center hc
   let e := CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hKq hM.surj hker
   obtain ⟨E, hEelem, hEcard⟩ := GGResHyp.exists_coroot_quotient_of_A3 hH hD
   let E₁ : Subgroup (K0 ⧸ Subgroup.center K0) := E.map e.symm.toMonoidHom
@@ -700,7 +700,7 @@ theorem GGResHyp.not_unitaryModel_J_degree_three_A3
   have hconj_inj : Function.Injective
       (MulAut.conj : unitaryPSU hM.field 3 →*
         MulAut (unitaryPSU hM.field 3)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   let B : Subgroup (MulAut (unitaryPSU hM.field 3)) :=
     E₂.map (MulAut.conj : unitaryPSU hM.field 3 →*
       MulAut (unitaryPSU hM.field 3))
@@ -792,7 +792,7 @@ theorem GGResHyp.exists_twA3_label_of_unitaryModel_L
       omega)
     simpa [hm1] using h
   refine ⟨⟨.twA, 3, f⟩, ?_, ?_, hJlab⟩
-  · exact CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA
+  · exact ggTUClA_lambda2_twA
       hΛ.1 (by omega) (by omega)
   · unfold ggResLineJLabel
     exact Or.inr ⟨Or.inl rfl, rfl, hpq⟩

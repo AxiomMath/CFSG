@@ -41,8 +41,8 @@ theorem b53Hyp_ffJ_range {Y : Type} [Group Y] [Finite Y] (hS : SQTKGroup Y) (φ 
     refine ⟨⟨y, show φ y ∈ J by rw [hy]; exact hj⟩, ?_⟩
     apply Subtype.ext
     exact hy
-  exact ⟨hQ, (ffJ_ffJ _).symm, ↥H, inferInstance, inferInstance, f.ker, inferInstance,
-    sqtkGroup_subgroup hS H, ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
+  exact ⟨hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm, ↥H, inferInstance, inferInstance, f.ker, inferInstance,
+    SBd19F.sqtkGroup_subgroup hS H, ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
 
 theorem b56Cases_two [Finite V] {J K K' : Subgroup (MulAut V)} (hKJ : K ≤ J) (hK'J : K' ≤ J)
     (hn : ∀ x ∈ J, ∀ k ∈ K, x * k * x⁻¹ ∈ K) (hn' : ∀ x ∈ J, ∀ k ∈ K', x * k * x⁻¹ ∈ K')
@@ -51,7 +51,7 @@ theorem b56Cases_two [Finite V] {J K K' : Subgroup (MulAut V)} (hKJ : K ≤ J) (
     (hcases : B56Case1 J ∨ B56Case2 J ∨ B56Case3 J ∨ B56Case4 J ∨ B56Case5 J) :
     (quasithinGenFitting J = K ∧ K' = K) ∨ commV K ⊓ commV K' ≤ fixV J := by
   have htop : ∀ {X : Subgroup (MulAut V)}, K ≤ X → K' ≤ X → commV X = ⊤ := fun h h' =>
-    top_le_iff.1 (by rw [← hcomm]; exact sup_le (commV_le_commV h) (commV_le_commV h'))
+    top_le_iff.1 (by rw [← hcomm]; exact sup_le (GroupTheory.commV_mono_g7m h) (GroupTheory.commV_mono_g7m h'))
   rcases hcases with h1 | ⟨⟨e⟩, -⟩ |
       ⟨G₁, G₂, hsup, -, hc, -, -, W₁, W₂, -, -, -, -, -, hWinf, hp₁, hp₂⟩ |
       ⟨G₁, G₂, t, hJt, -, hc, -, hc₂, -, -, ⟨-, hV12⟩, -, hcV₂, ht₁, ht₂, -⟩ |
@@ -70,12 +70,12 @@ theorem b56Cases_two [Finite V] {J K K' : Subgroup (MulAut V)} (hKJ : K ≤ J) (
       exact not_b56Piece_self hp₂
     · right
       rw [← hWinf]
-      exact inf_le_inf ((commV_le_commV h).trans (commV_le_of_b56Piece hp₁))
-        ((commV_le_commV h').trans (commV_le_of_b56Piece hp₂))
+      exact inf_le_inf ((GroupTheory.commV_mono_g7m h).trans (commV_le_of_b56Piece hp₁))
+        ((GroupTheory.commV_mono_g7m h').trans (commV_le_of_b56Piece hp₂))
     · right
       rw [← hWinf, inf_comm W₁]
-      exact inf_le_inf ((commV_le_commV h).trans (commV_le_of_b56Piece hp₂))
-        ((commV_le_commV h').trans (commV_le_of_b56Piece hp₁))
+      exact inf_le_inf ((GroupTheory.commV_mono_g7m h).trans (commV_le_of_b56Piece hp₂))
+        ((GroupTheory.commV_mono_g7m h').trans (commV_le_of_b56Piece hp₁))
     · exfalso
       have hW₂ : W₂ = ⊤ := top_le_iff.1 ((htop h h').symm.le.trans (commV_le_of_b56Piece hp₂))
       rw [hW₂, inf_top_eq] at hWinf
@@ -97,38 +97,6 @@ theorem b56Cases_two [Finite V] {J K K' : Subgroup (MulAut V)} (hKJ : K ≤ J) (
 section Comm
 
 variable {Ω : Type} [Group Ω]
-
-theorem commutator_eq_of_not_le_centralizer {K B : Subgroup Ω} (hK : CFSG.IsQuasisimple ↥K)
-    (hBK : B ≤ Subgroup.normalizer (K : Set Ω)) (hne : ¬ B ≤ Subgroup.centralizer (K : Set Ω)) :
-    ⁅K, B⁆ = K := by
-  have hle : ⁅K, B⁆ ≤ K := Subgroup.le_normalizer_iff_commutator_le_left.mp hBK
-  have hnorm : ((⁅K, B⁆ : Subgroup Ω).subgroupOf K).Normal := by
-    refine ⟨fun x hx k => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left K B k.2) _).mp hx
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-      (B1Red.isQuasisimple_to_open hK) ((⁅K, B⁆ : Subgroup Ω).subgroupOf K) with hc | htop
-  · exfalso
-    apply hne
-    have hZ : ⁅⁅K, B⁆, K⁆ = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro k hk
-      have h1 := Subgroup.mem_center_iff.mp (hc (show (⟨x, hle hx⟩ : ↥K) ∈
-        (⁅K, B⁆ : Subgroup Ω).subgroupOf K from hx)) ⟨k, hk⟩
-      exact congrArg Subtype.val h1
-    have hZ' : ⁅⁅B, K⁆, K⁆ = ⊥ := by rw [Subgroup.commutator_comm B K]; exact hZ
-    have h3 : ⁅⁅K, K⁆, B⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate hZ hZ'
-    have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hK.1
-    rw [hperf, Subgroup.commutator_eq_bot_iff_le_centralizer] at h3
-    intro b hb
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    exact (Subgroup.mem_centralizer_iff.mp (h3 hk) b hb).symm
-  · refine le_antisymm hle fun k hk => ?_
-    have : (⟨k, hk⟩ : ↥K) ∈ (⁅K, B⁆ : Subgroup Ω).subgroupOf K := htop ▸ Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.mp this
 
 end Comm
 
@@ -160,18 +128,6 @@ theorem eq_bot_of_commV_le_fixV {K : Subgroup (MulAut V)} (hK : Group.IsPerfect 
   have h2 : ψ ⟨g, hg⟩ = 1 := h1 (Subgroup.mem_top _)
   exact mul_inv_eq_one.1 h2
 
-theorem apply_mem_commV {K : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : g ∈ Subgroup.normalizer (K : Set (MulAut V))) {u : V} (hu : u ∈ commV K) :
-    g u ∈ commV K :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hg hu
-
-theorem ne_bot_of_isQuasisimple {K : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimple ↥K) :
-    K ≠ ⊥ := by
-  rintro rfl
-  exact not_commute_of_isQuasisimple hK fun a ha b hb => by
-    rw [Subgroup.mem_bot] at ha hb
-    rw [ha, hb]
-
 theorem commSub_commV_ne_bot {K B : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimple ↥K)
     (hKB : ⁅K, B⁆ = K) :
     commSub (commV K) B ≠ ⊥ := by
@@ -181,12 +137,12 @@ theorem commSub_commV_ne_bot {K B : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimpl
     rw [Subgroup.commutator_le]
     intro k hk b hb u hu
     have h1 : b⁻¹ u = u := hfix hu b⁻¹ (B.inv_mem hb)
-    have h2 : k⁻¹ u ∈ commV K := apply_mem_commV (Subgroup.le_normalizer (K.inv_mem hk)) hu
+    have h2 : k⁻¹ u ∈ commV K := LRed4.commV_invariant_of_normalizer (Subgroup.le_normalizer (K.inv_mem hk)) hu
     have h3 : b (k⁻¹ u) = k⁻¹ u := hfix h2 b hb
     show (k * b * k⁻¹ * b⁻¹) u = u
     simp only [MulAut.mul_apply, h1, h3, MulAut.apply_inv_self]
   rw [hKB] at hle
-  exact ne_bot_of_isQuasisimple hK
+  exact C116Three.case3_ne_bot_of_qs hK
     (eq_bot_of_commV_le_fixV hK.1 fun u hu k hk => hle hk u hu)
 
 theorem not_commV_le_fixV {K B : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimple ↥K)
@@ -212,7 +168,7 @@ theorem not_commV_le_fixV {K B : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimple �
     rw [commV, Subgroup.closure_le]
     rintro _ ⟨k, hk, v, rfl⟩
     exact (hle hk).2 v trivial
-  exact ne_bot_of_isQuasisimple hK (eq_bot_of_commV_le_fixV hK.1 hKV)
+  exact C116Three.case3_ne_bot_of_qs hK (eq_bot_of_commV_le_fixV hK.1 hKV)
 
 theorem le_of_fpf [Finite V] {c : MulAut V} {W M : Subgroup V} (hW : Nat.card W = 4)
     (hcW : ∀ w ∈ W, c w ∈ W) (hfix : ∀ w ∈ W, c w = w → w = 1) (hcM : ∀ m ∈ M, c m ∈ M)

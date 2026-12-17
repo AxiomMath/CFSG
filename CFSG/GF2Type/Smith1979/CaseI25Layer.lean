@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S5Five
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,31 +15,12 @@ open Subgroup CFSG.Open CFSG.LargeExtraspecial CFSG.ComponentClassification
 open CFSG.Assembly (InCatalog KProper)
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
-theorem commutator_eq_bot_of_perfect_of_cyclic {M : Type*} [Group M] {P N : Subgroup M}
-    [N.Normal] [IsCyclic N] (hP : ⁅P, P⁆ = P) : ⁅P, N⁆ = ⊥ := by
-  have hperf : Group.IsPerfect P := Subgroup.isPerfect_iff.mpr hP
-  let φ : P →* MulAut N := (MulAut.conjNormal (H := N)).comp P.subtype
-  let ψ : P →* (ZMod (Nat.card N))ˣ := (IsCyclic.mulAutMulEquiv N).toMonoidHom.comp φ
-  have hker : (⊤ : Subgroup P) ≤ ψ.ker := by
-    rw [← hperf.commutator_eq_top]
-    exact Group.Abelianization.commutator_le_ker ψ
-  rw [commutator_eq_bot_iff_le_centralizer]
-  intro g hg
-  rw [mem_centralizer_iff]
-  intro n hn
-  have h1 : ψ ⟨g, hg⟩ = 1 := hker (mem_top _)
-  have h2 : φ ⟨g, hg⟩ = 1 := (IsCyclic.mulAutMulEquiv N).injective (by simpa [ψ] using h1)
-  have h3 := congrArg (fun a : MulAut N => ((a ⟨n, hn⟩ : N) : M)) h2
-  simp only [φ, MonoidHom.comp_apply, coe_subtype, MulAut.conjNormal_apply, MulAut.one_apply] at h3
-  calc n * g = (g * n * g⁻¹) * g := by rw [h3]
-    _ = g * n := by group
-
 theorem eq_layer_of_isComponentOf {H : Type*} [Group H] [Finite H]
     (hq : CFSG.Open.IsQuasisimple (timmesfeldLayer H)) {A : Subgroup H}
     (hA : IsComponentOf A ⊤) : A = timmesfeldLayer H := by
   have hAE : A ≤ timmesfeldLayer H := Layer.component_le hA
   have hnorm : (A.subgroupOf (timmesfeldLayer H)).Normal := Layer.normal_component hA
-  rcases Quasisimple.normal_le_center_or_eq_top hq (A.subgroupOf (timmesfeldLayer H)) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (A.subgroupOf (timmesfeldLayer H)) with
     hc | htop
   · exfalso
     obtain ⟨a, b, hab⟩ := Helpers.quasisimple_central_quotient_nonabelian A hA.2.2
@@ -126,11 +108,11 @@ theorem perfect_le_layer_of_inCatalog (hS : SchreierFor InCatalog)
     {P : Subgroup S.Mbar} (hperf : ⁅P, P⁆ = P) : P ≤ timmesfeldLayer S.Mbar := by
   have : Group.IsPerfect P := Subgroup.isPerfect_iff.mpr hperf
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : (timmesfeldOddCore S.Mbar).Normal := S5.timmesfeldOddCore_normal S.Mbar
+  have : (timmesfeldOddCore S.Mbar).Normal := W4O83.normal_timmesfeldOddCore S.Mbar
   have : IsCyclic (timmesfeldOddCore S.Mbar) := isCyclic_of_card_dvd_prime hodd
   have hFit : ⁅P, Fitting.subgroup S.Mbar⁆ = ⊥ :=
     eq_bot_iff.mpr ((commutator_mono le_rfl (S5.fitting_le_oddCore S)).trans
-      (commutator_eq_bot_of_perfect_of_cyclic hperf).le)
+      (perfect_commutator_cyclic_normal hperf).le)
   have hnormal : (timmesfeldLayer S.Mbar).Normal := Layer.normal S.Mbar
   refine GeneralizedFitting.perfect_normalizer_enters_layer P hFit (fun A hA => ?_)
     (fun A hA => ?_)

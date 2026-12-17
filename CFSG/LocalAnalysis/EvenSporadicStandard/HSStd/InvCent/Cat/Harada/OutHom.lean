@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.AutBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.SmallGroups
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -62,18 +64,9 @@ theorem commutator_commutator_le_of_card_outer_dvd_twelve [Finite G] {S : Subgro
   have : Finite (outerHom S).range := inferInstance
   exact derivedSeries_le_of_outer hcent 2 (derivedSeries_two_eq_bot_of_card_dvd_twelve hd)
 
-theorem commutator_self_eq {S : Subgroup G} (hperf : Group.IsPerfect ↥S) : ⁅S, S⁆ = S := by
-  rw [← Subgroup.map_subtype_commutator, hperf.commutator_eq_top, Subgroup.map_top,
-    Subgroup.range_subtype]
-
-theorem le_commutator_of_perfect {S : Subgroup G} (hperf : Group.IsPerfect ↥S) :
-    S ≤ commutator G := by
-  rw [← commutator_self_eq hperf, _root_.commutator_def]
-  exact Subgroup.commutator_mono le_top le_top
-
 theorem le_commutator_commutator_of_perfect {S : Subgroup G} (hperf : Group.IsPerfect ↥S) :
     S ≤ ⁅commutator G, commutator G⁆ := by
-  rw [← commutator_self_eq hperf]
-  exact Subgroup.commutator_mono (le_commutator_of_perfect hperf) (le_commutator_of_perfect hperf)
+  rw [← RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hperf]
+  exact Subgroup.commutator_mono (le_commutator_of_isPerfect hperf) (le_commutator_of_isPerfect hperf)
 
 end CFSG.EvenSporadicStandard.HSStd.InvCent.Harada

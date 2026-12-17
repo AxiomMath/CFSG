@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Defs
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res7ProofG2
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -42,14 +43,6 @@ theorem g2Row_four_le_pow_of_three_le {p f : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
   · exact hp.one_lt.ne' h1
   · exact hp3 h1
 
-theorem g2Row_five_le_of_prime_ne_two_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
-    5 ≤ p := by
-  have h2 := hp.two_le
-  by_contra h
-  have h4 : p = 4 := by omega
-  subst h4
-  exact absurd hp (by decide)
-
 section Real
 
 
@@ -59,7 +52,7 @@ theorem real3_adjointGroup_G2 {K : Type} [Field K] [Finite K] (hchar : ringChar 
   by_cases hx1 : x = 1
   · exact ⟨1, by simp [hx1]⟩
   obtain ⟨g, hg⟩ := Sec11.KS11Lie7Proof.g2ThreeConjSL2_holds K hchar h4 x hx hx1
-  have h3 : (3 : K) ≠ 0 := Res424Seven.three_ne_zero_of_ringChar hchar
+  have h3 : (3 : K) ≠ 0 := three_ne_zero_of_ringChar hchar
   have hc3 : (g * x * g⁻¹) ^ 3 = 1 := by rw [conj_pow, hx, mul_one, mul_inv_cancel]
   have hc1 : g * x * g⁻¹ ≠ 1 := fun h => hx1 (by simpa using h)
   rcases hg with hS | hM
@@ -102,7 +95,7 @@ theorem noCover3_of_chevalleyExceptionalModel_G2 {S : Type} [Group S] {p f : ℕ
   · have hp : p.Prime := h.1.1
     have hf : f ≠ 0 := by have := h.1.2.1; omega
     have h5 : 5 ≤ p ^ f :=
-      (g2Row_five_le_of_prime_ne_two_three hp hp2 hp3).trans (Nat.le_self_pow hf p)
+      (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3).trans (Nat.le_self_pow hf p)
     exact GH74.GLS.Stage2.Signalizer.Odd87.g2_center_eq_bot hq
       (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) h5
 

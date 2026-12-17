@@ -39,15 +39,6 @@ theorem OddCommG.of_pPrimeCore_eq_bot {C : Type*} [Group C] (h : pPrimeCore 2 C 
   rw [h, Subgroup.mem_bot] at hw
   rw [hw]; simp
 
-theorem pPrimeCore_eq_bot_of_simple {C : Type*} [Group C] [Finite C] (hs : IsSimpleGroup C)
-    (heven : 2 ∣ Nat.card C) : pPrimeCore 2 C = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (pPrimeCore 2 C) with h | h
-  · exact h
-  · exfalso
-    have hodd : Odd (Nat.card (pPrimeCore 2 C)) := Nat.coprime_two_left.1 pPrimeCore_coprime_card
-    rw [h, Subgroup.card_top] at hodd
-    exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 heven)
-
 theorem OddCommG.dihedral (k : ℕ) [NeZero k] : OddCommG (DihedralGroup k) := by
   apply OddCommG.of_odd_comm
   intro a b ha hb
@@ -86,7 +77,7 @@ theorem OddCommG.of_card_eq_24 {C : Type} [Group C] [Finite C] (h : Nat.card C =
     intro x _
     rw [Subgroup.normalizer_eq_top]
     trivial
-  have hprod := Th2.HY.card_sup_mul_card_inf_of_le_normalizer hSN
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hSN
   rw [hScard, hO3] at hprod
   have hinfdvd : Nat.card ↥(S ⊓ O) ∣ 3 := by
     rw [← hScard]; exact Subgroup.card_dvd_of_le inf_le_left
@@ -113,41 +104,6 @@ theorem OddCommG.of_card_eq_24 {C : Type} [Group C] [Finite C] (h : Nat.card C =
   rw [hs', hw']
   rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← zpow_add, ← zpow_add, add_comm]
 
-theorem pPrimeCore_perm5_eq_bot : pPrimeCore 2 (Equiv.Perm (Fin 5)) = ⊥ := by
-  classical
-  set N : Subgroup (Equiv.Perm (Fin 5)) := pPrimeCore 2 (Equiv.Perm (Fin 5)) with hN
-  have hNodd : Odd (Nat.card N) := Nat.coprime_two_left.1 pPrimeCore_coprime_card
-  have hsimple : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hNA : N.subgroupOf (alternatingGroup (Fin 5)) = ⊥ := by
-    rcases hsimple.eq_bot_or_eq_top_of_normal (N.subgroupOf (alternatingGroup (Fin 5))) with h | h
-    · exact h
-    · exfalso
-      have hle : alternatingGroup (Fin 5) ≤ N := by
-        intro a ha
-        have : (⟨a, ha⟩ : ↥(alternatingGroup (Fin 5))) ∈ N.subgroupOf (alternatingGroup (Fin 5)) := by
-          rw [h]; trivial
-        exact this
-      have hdvd : Nat.card (alternatingGroup (Fin 5)) ∣ Nat.card N := Subgroup.card_dvd_of_le hle
-      rw [nat_card_alternatingGroup] at hdvd
-      have : 2 ∣ Nat.card N := by
-        refine dvd_trans ?_ hdvd
-        norm_num [Nat.card_eq_fintype_card, Fintype.card_fin, Nat.factorial]
-      exact (Nat.not_even_iff_odd.2 hNodd) (even_iff_two_dvd.2 this)
-  refine (Subgroup.eq_bot_iff_forall N).2 fun n hn => ?_
-  have hn2 : n ^ 2 ∈ N := N.pow_mem hn 2
-  have hsign : Equiv.Perm.sign (n ^ 2) = 1 := by rw [map_pow]; exact Int.units_sq _
-  have hmem : (⟨n ^ 2, Equiv.Perm.mem_alternatingGroup.2 hsign⟩ : ↥(alternatingGroup (Fin 5))) ∈
-      N.subgroupOf (alternatingGroup (Fin 5)) := hn2
-  rw [hNA, Subgroup.mem_bot] at hmem
-  have hsq : n ^ 2 = 1 := congrArg Subtype.val hmem
-  have hord : orderOf n ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
-  have hodd : Odd (orderOf n) := Odd.of_dvd_nat hNodd (Subgroup.orderOf_dvd_natCard N hn)
-  have h1 : orderOf n = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hord with h | h
-    · exact h
-    · rw [h] at hodd; exact absurd hodd (by decide)
-  exact orderOf_eq_one_iff.1 h1
-
 end GroupLevel
 
 section A7Case
@@ -166,7 +122,7 @@ theorem oddComm_of_oddCommG {K : Type} [Group K] [Finite K] {H : Subgroup K} (h 
 
 theorem oddCommG_fixed_one {K : Type} [Group K] [Finite K] (hs : IsSimpleGroup K)
     (heven : 2 ∣ Nat.card K) : OddCommG ↥(fixedSubgroup K (1 : MulAut K)) := by
-  have hOK : OddCommG K := OddCommG.of_pPrimeCore_eq_bot (pPrimeCore_eq_bot_of_simple hs heven)
+  have hOK : OddCommG K := OddCommG.of_pPrimeCore_eq_bot (ComponentClassification.HarrisLit.L415.pPrimeCore_eq_bot_of_simple_even hs heven)
   have htop : fixedSubgroup K (1 : MulAut K) = ⊤ := by
     ext k
     simp [fixedSubgroup]
@@ -231,7 +187,7 @@ theorem oddCommG_fixed_A7 {K : Type} [Group K] [Finite K] (e : K ≃* alternatin
   rcases IVK.A7.involution_cycleType σ hσ2 hσ1 with h2 | h22 | h222
   · have hf : σ.IsSwap := Equiv.Perm.isSwap_iff_cycleType.mpr h2
     obtain ⟨e5⟩ := IVK.A7.centralizer_A7_swap_equiv hf
-    exact OddCommG.of_mulEquiv e5.symm (OddCommG.of_pPrimeCore_eq_bot pPrimeCore_perm5_eq_bot)
+    exact OddCommG.of_mulEquiv e5.symm (OddCommG.of_pPrimeCore_eq_bot CFSG.GH74.GLS.C3.Layer1.Thm1.perm5_pPrimeCore_eq_bot)
   · exact OddCommG.of_card_eq_24 (IVK.A7.card_centralizer_A7_two_two h22 hσ2 hσ1)
   · exact OddCommG.of_card_eq_24 (IVK.A7.card_centralizer_A7_two_two_two h222 hσ2 hσ1)
 
@@ -264,7 +220,7 @@ theorem exists_dihedral_fixed (hF : L2Field F) (e : K ≃* L2 F) (x : MulAut K)
     obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F - ε :=
       ⟨(Nat.card F - ε).toNat, Int.toNat_of_nonneg (by omega)⟩
     obtain ⟨k, hkd, hk2, ⟨ψ⟩⟩ := (ivk_1_3a F hF K e ε hε1 hε d hd u hu2).2.1
-    exact ⟨k, hk2, ⟨(MulEquiv.subgroupCongr (Proofs2.Lemma118.fixedSubgroup_conj u)).trans ψ⟩⟩
+    exact ⟨k, hk2, ⟨(MulEquiv.subgroupCongr (Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer u)).trans ψ⟩⟩
   · obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F + ε :=
       ⟨(Nat.card F + ε).toNat, Int.toNat_of_nonneg (by omega)⟩
     obtain ⟨k, hkd, hk2, ⟨ψ⟩⟩ := (ivk_1_3b F hF K e ε hε1 hε d hd x hx hin hx2).2.1
@@ -307,7 +263,7 @@ theorem pPrimeCoreOf_fixed_outer_eq_bot
     exact hne ((Subgroup.map_eq_bot_iff_of_injective _ (a⁻¹ : MulAut K).injective).1 hX)
   have hXodd : Odd (Nat.card X) := by
     rw [Subgroup.card_map_of_injective (a⁻¹ : MulAut K).injective]
-    exact TwoThin.card_pPrimeCoreOf_odd H
+    exact Stage2.Signalizer.L52Two.odd_card_O H
   obtain ⟨c, hc, x, hx, hcx⟩ := Proofs2.ivk_1_4e F hF K e σ X hXne hXodd
   rw [← hmap] at hc
   obtain ⟨c₁, hc₁, rfl⟩ := hc

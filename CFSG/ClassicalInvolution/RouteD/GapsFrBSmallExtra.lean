@@ -98,7 +98,7 @@ theorem exists_dnodes_extra_leaf_odd_ge5 {m : ℕ} (hm : 5 ≤ m) (c : TCtx p f 
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   have hKL := IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : ModelAdj (Subgroup.center (modelUniv .POmegaOdd m p f Fact.out).K) RK Rβ :=
@@ -222,7 +222,7 @@ theorem exists_dnodes_extra_leaf_odd_ge5 {m : ℕ} (hm : 5 ≤ m) (c : TCtx p f 
       (Or.inl ⟨by show m - 3 + 1 = m - 2; omega, by show m - 2 + 1 < m; omega⟩)
   have hW₂ : LinearBlockStandardPair (GaloisField p f) _
       (conjSub s' (dNode hm3 F₀ x₀ ⟨m - 3, by omega⟩)) R₁ :=
-    CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ s'
+    StandardType.ggLinearBlockPair_map_conj hW₁ s'
   rw [hconjT ⟨m - 3, by omega⟩ (by show m - 3 + 2 < m; omega)] at hW₂
   have hN₁adj : ∃ W, LinearBlockStandardPair (GaloisField p f) W (nd.J ⟨m - 3, by omega⟩) N₁ :=
     cx.stdPair_of_fund (hj ⟨m - 3, by omega⟩).1 hN₁x hW₂ (hj ⟨m - 3, by omega⟩).2.2.2 hN₁R
@@ -233,14 +233,14 @@ theorem exists_dnodes_extra_leaf_odd_ge5 {m : ℕ} (hm : 5 ≤ m) (c : TCtx p f 
     have hloc : locImg Ω xM N₁ = locImg Ω xM (j ⟨m - 2, by omega⟩) := by
       rw [show N₁ = j ⟨m - 2, by omega⟩ from e]
     rw [hN₁R, (hj ⟨m - 2, by omega⟩).2.2.2] at hloc
-    exact hR₁b (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect cx.d.ψ
+    exact hR₁b (StandardType.TableCRes.tcPerfect_eq_of_map_eq cx.d.ψ
       cx.d.ker_le (hperf _ hR₁) (hperf _ (hRfund bn)) hloc)
   have hN₁1 : N₁ ≠ nd.J ⟨m - 1, by omega⟩ := by
     intro e
     have hloc : locImg Ω xM N₁ = locImg Ω xM (j ⟨m - 1, by omega⟩) := by
       rw [show N₁ = j ⟨m - 1, by omega⟩ from e]
     rw [hN₁R, (hj ⟨m - 1, by omega⟩).2.2.2] at hloc
-    exact hR₁f (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect cx.d.ψ
+    exact hR₁f (StandardType.TableCRes.tcPerfect_eq_of_map_eq cx.d.ψ
       cx.d.ker_le (hperf _ hR₁) (hperf _ (hRfund fn)) hloc)
   refine ⟨nd, ?_, ?_, N₁, hN₁Ω, hN₁K, hN₁β, hN₁Mc, hN₁c, hN₁adj, hN₁2, hN₁1⟩
   · exact cx.eq_of_locImg_eq (hj a0).1 hKx (by rw [(hj a0).2.2.2, hR0, hKR])

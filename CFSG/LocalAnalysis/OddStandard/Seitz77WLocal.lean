@@ -113,7 +113,7 @@ theorem sq_eq_one_of_char [V.Normal] {W : Subgroup Q} (hindex : W.index = 2)
     simpa using congrArg (fun φ : MulAut Q => φ x) this
   refine Lift4.no_commuting_lifts_mul hcardW δ hδsurj h2 a b ?_ ?_ ?_ ?_ ?_
   · exact fun x => Subtype.ext (hAA 1 WFacts.one_add_one x)
-  · exact fun x => Subtype.ext (hAA F4.ω WFacts.omega_add_omega x)
+  · exact fun x => Subtype.ext (hAA F4.ω ComponentClassification.PSL3Four.omega_add_self x)
   · exact fun x => Subtype.ext (hAB x)
   · exact fun x => (c.acts_up 1).delta_apply x
   · exact fun x => (c.acts_up F4.ω).delta_apply x

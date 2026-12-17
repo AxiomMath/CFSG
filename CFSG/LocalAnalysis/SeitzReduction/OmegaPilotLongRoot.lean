@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAutU
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -118,7 +122,7 @@ theorem isLongRoot_of_commute_rootSylow [Finite K] [CharP K 2]
   have hγ : γ = 1 := by
     apply eq_one_of_mul_self_eq_one
     have h1 := map_of_mem hZO (P₂.e + P₂.f)
-    rw [hZ', map_smul_eq_sq, map_of_mem (eichler_mem_orthogonalGroup Q P₁.e x₀),
+    rw [hZ', ClassicalGroups.Orthogonal.map_smul_eq_sq, map_of_mem (eichler_mem_orthogonalGroup Q P₁.e x₀),
       QuadraticMap.map_add Q, P₂.Q_e, P₂.Q_f, P₂.polar_ef] at h1
     linear_combination h1
   have hZE : ∀ x, (Z : (Fin d → K) ≃ₗ[K] (Fin d → K)) x = eichler Q P₁.e x₀ x := fun x => by
@@ -144,7 +148,7 @@ theorem isLongRoot_of_commute_rootSylow [Finite K] [CharP K 2]
       rfl
     rw [hZ1, map_one]
   have he₂f₁ : polar Q P₂.e P₁.f = 0 := by rw [polar_comm]; exact h₁₂.fe
-  refine ⟨P₁.e, c • P₂.e, P₁.Q_e, by rw [map_smul_eq_sq, P₂.Q_e, mul_zero],
+  refine ⟨P₁.e, c • P₂.e, P₁.Q_e, by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, P₂.Q_e, mul_zero],
     by rw [polar_smul_right_eq, h₁₂.ee, mul_zero], ?_, Z, ?_, rfl⟩
   · rw [LinearIndependent.pair_iff]
     intro s t hst
@@ -165,7 +169,7 @@ theorem isLongRoot_of_commute_sylow [Finite K] [CharP K 2] (hQ : (polarBilin Q).
     (U : Sylow 2 (matrixProjectiveDerived Q)) {z : matrixProjectiveDerived Q} (hz1 : z ≠ 1)
     (hz : ∀ u ∈ (U : Subgroup (matrixProjectiveDerived Q)), u * z = z * u) : IsLongRoot Q z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_conj_mem_sylow (isPGroup_rootSylowBar (Q := Q) P₁.e P₂.e) U
+  obtain ⟨x, hx⟩ := exists_conj_mem_sylow_of_isPGroup (isPGroup_rootSylowBar (Q := Q) P₁.e P₂.e) U
   have h := isLongRoot_of_commute_rootSylow hQ h₁₂ h₁₃ h₂₃ (z := x⁻¹ * z * x)
     (fun h0 => hz1 (by
       have e : z = x * (x⁻¹ * z * x) * x⁻¹ := by group
@@ -265,7 +269,7 @@ theorem exists_isLongRoot_mem_pairPerpOf {d : ℕ} {Q : QuadraticForm K (Fin d �
 omit [CharP K 2] in
 theorem exists_isLongRoot_mem_pairPerp {n : ℕ} (hn : 3 ≤ n) (k : Fin n) :
     ∃ z ∈ pairPerp (K := K) k, IsLongRoot (coordinateQuadPlus n K) z := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne hn k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct hn k
   exact exists_isLongRoot_mem_pairPerpOf (regular_coordinateQuadPlus n K hn).1
     (isHypCoord_coordinateQuadPlus k) (isHypCoord_coordinateQuadPlus i)
     (isHypCoord_coordinateQuadPlus j) (pairDisjoint_plus hik.symm) (pairDisjoint_plus hjk.symm)
@@ -276,17 +280,11 @@ theorem exists_isLongRoot_mem_minusPairPerp {n : ℕ} (hn : 4 ≤ n) {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (k : Fin (n - 1)) :
     ∃ z ∈ minusPairPerp (K := K) (one_le_of_four_le hn) b c k,
       IsLongRoot (coordinateQuadMinus n K (one_le_of_four_le hn) b c) z := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne (by omega : 3 ≤ n - 1) k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct (by omega : 3 ≤ n - 1) k
   exact exists_isLongRoot_mem_pairPerpOf (regular_coordinateQuadMinus n K b c hn hirr).1
     (isHypCoord_coordinateQuadMinus _ b c k) (isHypCoord_coordinateQuadMinus _ b c i)
     (isHypCoord_coordinateQuadMinus _ b c j) (pairDisjoint_minus _ hik.symm)
     (pairDisjoint_minus _ hjk.symm) (pairDisjoint_minus _ hij)
-
-theorem isConj_of_isConj_map {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {z z' : X}
-    (h : IsConj (e z) (e z')) : IsConj z z' := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  refine isConj_iff.mpr ⟨e.symm c, e.injective ?_⟩
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, hc]
 
 theorem exists_sylow_commute_map {X Y : Type*} [Group X] [Group Y] [Finite Y] (e : X ≃* Y)
     (U : Sylow 2 X) {z : X} (hz : ∀ u ∈ (U : Subgroup X), u * z = z * u) :
@@ -318,14 +316,14 @@ omit [CharP K 2] in
 theorem isConj_of_isLongRoot_plus_of_mulEquiv {X : Type*} [Group X] {n : ℕ}
     (e : X ≃* matrixProjectiveDerived (coordinateQuadPlus n K)) (hn : 3 ≤ n) {z z' : X}
     (hz : IsLongRoot _ (e z)) (hz' : IsLongRoot _ (e z')) : IsConj z z' :=
-  isConj_of_isConj_map e (isConj_of_isLongRoot_plus hn hz hz')
+  isConj_of_equiv e (isConj_of_isLongRoot_plus hn hz hz')
 
 omit [CharP K 2] in
 theorem isConj_of_isLongRoot_minus_of_mulEquiv {X : Type*} [Group X] {n : ℕ} (hn : 4 ≤ n)
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (e : X ≃* matrixProjectiveDerived (coordinateQuadMinus n K (by omega) b c)) {z z' : X}
     (hz : IsLongRoot _ (e z)) (hz' : IsLongRoot _ (e z')) : IsConj z z' :=
-  isConj_of_isConj_map e (isConj_of_isLongRoot_minus hn hirr hz hz')
+  isConj_of_equiv e (isConj_of_isLongRoot_minus hn hirr hz hz')
 
 end Coordinates
 

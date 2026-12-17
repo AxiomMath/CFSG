@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6LAmbient
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,9 +15,9 @@ theorem kd264X2E6Row_of_localP (hL : X2E6LocalP (fun G => Nat.card G = 9))
   obtain ⟨hW1, hW2⟩ := hW
   intro d _ q _ _ _ hd hq A hA hm
   have hp3 : Nat.Prime 3 := by norm_num
-  obtain ⟨Q, hAQ⟩ := IsPGroup.exists_le_sylow (isPGroup_of_isElemAbelian hA)
+  obtain ⟨Q, hAQ⟩ := IsPGroup.exists_le_sylow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA)
   obtain ⟨V, φ, ρ, _, _, hequi, hker, hrange, hcrit⟩ := hL d q hd hq Q
-  obtain ⟨m, hmA⟩ := exists_card_eq_pow_of_isElemAbelian hp3 hA
+  obtain ⟨m, hmA⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp3 hA
   have hpm : CFSG.Open.pRank 3 A = m := pRank_eq_of_card_eq hp3 hA hmA
   have hm5 : 5 ≤ m := by rw [hpm] at hm; exact hm
   have hAqc : Nat.card (A.subgroupOf (Q : Subgroup _)) = 3 ^ m := by
@@ -26,7 +27,7 @@ theorem kd264X2E6Row_of_localP (hL : X2E6LocalP (fun G => Nat.card G = 9))
     intro y z
     apply Subtype.ext
     apply Subtype.ext
-    exact isElemAbelian_commute hA (Subgroup.mem_subgroupOf.1 y.2)
+    exact RankThreeUC.S15.tiPair_comm hA (Subgroup.mem_subgroupOf.1 y.2)
       (Subgroup.mem_subgroupOf.1 z.2)
   have hcube : ∀ y : A.subgroupOf (Q : Subgroup _), y ^ 3 = 1 := by
     intro y
@@ -46,7 +47,7 @@ theorem kd264X2E6Row_of_localP (hL : X2E6LocalP (fun G => Nat.card G = 9))
     · obtain ⟨y, rfl⟩ := MonoidHom.mem_range.1 hx
       show fA y ^ 3 = 1
       rw [← map_pow, hcube y, map_one]
-  obtain ⟨r, hrR⟩ := exists_card_eq_pow_of_isElemAbelian hp3 hRab
+  obtain ⟨r, hrR⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp3 hRab
   have hdiv := Subgroup.card_ker_mul_card_range fA
   rw [hAqc, hrR] at hdiv
   have hrm : r ≤ m := by
@@ -94,7 +95,7 @@ theorem kd264X2E6Row_of_localP (hL : X2E6LocalP (fun G => Nat.card G = 9))
     have hcommut : (y.1 : MulAut (TauCeti.CFSGIndex.lie d).Group) * ((g2 x : V) : MulAut (TauCeti.CFSGIndex.lie d).Group) *
         ((y.1 : MulAut (TauCeti.CFSGIndex.lie d).Group))⁻¹ = ((g2 x : V) : MulAut (TauCeti.CFSGIndex.lie d).Group) := by
       rw [mul_inv_eq_iff_eq_mul]
-      exact isElemAbelian_commute hA hy (hgxA x)
+      exact RankThreeUC.S15.tiPair_comm hA hy (hgxA x)
     have key := hequi y.1 (g2 x) (g2 x) hcommut
     show Matrix.mulVec (ρ y.1 : Matrix (Fin 6) (Fin 6) (ZMod 3)) a = a
     calc Matrix.mulVec (ρ y.1 : Matrix (Fin 6) (Fin 6) (ZMod 3)) a
@@ -154,7 +155,7 @@ theorem kd264X2E6Row_of_localP (hL : X2E6LocalP (fun G => Nat.card G = 9))
       rintro z hz
       obtain ⟨v, _, rfl⟩ := Subgroup.mem_map.1 hz
       exact v.2
-    have hF'ab := isElemAbelian_mono (isElemAbelian_of_mulEquiv V φ) hF'V
+    have hF'ab := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le (isElemAbelian_of_mulEquiv V φ) hF'V
     have hinj1 : Function.Injective V.subtype := Subtype.val_injective
     have hcardF' : Nat.card ↥((G.map φ.symm.toMonoidHom).map V.subtype) = 9 := by
       rw [Subgroup.card_map_of_injective hinj1, Subgroup.card_map_of_injective φ.symm.injective,

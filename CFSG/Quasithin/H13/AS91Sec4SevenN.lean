@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec4Six
 public import CFSG.Quasithin.H13.AS91Sec4SevenModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,28 +19,6 @@ open CFSG.GF2Type.Smith1979.IdxFour
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {H N : Subgroup G}
-    (hHN : H ≤ normalizer (N : Set G)) :
-    Nat.card (H ⊔ N : Subgroup G) * Nat.card (H ⊓ N : Subgroup G) = Nat.card H * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N))
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf H)
-  rw [← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv] at h1
-  rw [card_subgroupOf_eq H N] at h2
-  rw [h1, h2]
-  ring
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {N H : Subgroup G} (hHN : H ≤ normalizer (N : Set G)) {x : G}
-    (hx : x ∈ N ⊔ H) : ∃ n ∈ N, ∃ y ∈ H, n * y = x := by
-  have hx' : x ∈ ((N ⊔ H : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left N H hHN, Set.mem_mul] at hx'
-  exact hx'
 
 namespace Data41
 
@@ -74,7 +54,7 @@ theorem card_of_image {X : Subgroup G} {Y : Subgroup (V12 ≃ₗ[ZMod 2] V12)} (
       rw [(h.setting.ρ_eq_one_iff _).mpr (D.E1_le_QG hx), map_one]
   have h1 := Subgroup.card_mul_index f.ker
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, hker,
-    card_subgroupOf_eq, inf_of_le_right hE1X, D.card_E1] at h1
+    card_subgroupOf_eq_inf, inf_of_le_right hE1X, D.card_E1] at h1
   exact h1.symm
 
 end Image
@@ -184,7 +164,7 @@ theorem E_le_normalizer_R : D.E ≤ normalizer (D.Bgrp g₁ s₀ : Set G) := fun
     (centralizer_le_normalizer _ (D.E_le_S hOut hTw hg₁ hs₀ he)) hb
 
 theorem card_R_sup_E : Nat.card (D.Bgrp g₁ s₀ ⊔ D.E : Subgroup G) = 2 ^ 17 := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (D.E_le_normalizer_R hOut hTw hg₁ hs₀)
+  have h1 := nfCard_sup_mul_card_inf (D.E_le_normalizer_R hOut hTw hg₁ hs₀)
   rw [D.card_E_inf_R hOut hTw hg₁ hs₀, D.card_E hOut hTw, D.card_Bgrp hOut hTw hg₁ hs₀,
     sup_comm] at h1
   have h2 : Nat.card (D.Bgrp g₁ s₀ ⊔ D.E : Subgroup G) * 2 ^ 9 = 2 ^ 17 * 2 ^ 9 := by
@@ -237,7 +217,7 @@ theorem exists_mul_of_mem_G12 (hHat : HatM22SmallModules) {g : G}
     mem_normalizer_fintype fun _ hk => conj_mem_Kgrp (h := h) (centralizer_le_normalizer _ hs) hk
   have hgN := hg.1
   rw [(D.K_facts hOut hTw hg₁ hs₀).1] at hgN
-  obtain ⟨k, hk, s, hs, rfl⟩ := exists_mul_of_mem_sup hSK hgN
+  obtain ⟨k, hk, s, hs, rfl⟩ := sixK_mem_sup_factor hSK hgN
   refine ⟨k, hk, s, ⟨hs, ?_⟩, rfl⟩
   have hsE : s ∈ normalizer (D.E : Set G) := by
     simpa using mul_mem (inv_mem (D.K_le_normalizer_E hOut hTw hg₁ hs₀ hHat hk)) hg.2
@@ -249,7 +229,7 @@ theorem G12_eq_sup (hHat : HatM22SmallModules) :
   apply le_antisymm
   · intro g hg
     obtain ⟨k, hk, s, hs, rfl⟩ := D.exists_mul_of_mem_G12 hOut hTw hg₁ hs₀ hHat hg
-    exact mul_mem (mem_sup_left hk) (mem_sup_right hs)
+    exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hs)
   · refine sup_le (le_inf (D.Kgrp_le_normalizer hOut hTw hg₁ hs₀)
       (D.K_le_normalizer_E hOut hTw hg₁ hs₀ hHat)) ?_
     exact le_inf (inf_le_left.trans (centralizer_le_normalizer _)) fun g hg =>
@@ -268,14 +248,14 @@ theorem relIndex_G12 (hHat : HatM22SmallModules) :
     le_antisymm (by rw [← hR]; exact inf_le_inf_right _ inf_le_left)
       (le_inf (le_inf (D.Bgrp_le_centralizer) D.Bgrp_le_G13)
         (D.Bgrp_le_Kgrp hOut hTw hg₁ hs₀))
-  have c1 := card_sup_mul_card_inf_of_le_normalizer hSK
+  have c1 := nfCard_sup_mul_card_inf hSK
   rw [sup_comm, ← (D.K_facts hOut hTw hg₁ hs₀).1, hR] at c1
-  have c2 := card_sup_mul_card_inf_of_le_normalizer
+  have c2 := nfCard_sup_mul_card_inf
     (inf_le_left.trans hSK : centralizer (Zinf (h := h) g₁ s₀ : Set G) ⊓ D.G13 ≤ _)
   rw [sup_comm, ← D.G12_eq_sup hOut hTw hg₁ hs₀ hHat, hR'] at c2
   have c3 := Subgroup.card_mul_index
     (D.G13.subgroupOf (centralizer (Zinf (h := h) g₁ s₀ : Set G)))
-  rw [D.index_G13_S hOut hTw hg₁ hs₀, card_subgroupOf_eq] at c3
+  rw [D.index_G13_S hOut hTw hg₁ hs₀, card_subgroupOf_eq_inf] at c3
   have hc := Subgroup.relIndex_mul_card
     (normalizer (Zinf (h := h) g₁ s₀ : Set G) ⊓ normalizer (D.E : Set G))
     (normalizer (Zinf (h := h) g₁ s₀ : Set G))

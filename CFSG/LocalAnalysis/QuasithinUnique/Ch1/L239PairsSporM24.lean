@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporM24Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporGoodE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Certificates.Kernel.LocalQTPairsHSound
 
 public section
 
@@ -38,20 +40,20 @@ theorem evalW_mem {G : Type*} [Group G] (H : Subgroup G) (S : List G) (hS : ∀ 
 theorem m24_localPair :
     LocalPair X24 := by
   classical
-  obtain ⟨hs0len, hs0sort, hs01, hs0gen, hs0pow⟩ := s0_facts
-  obtain ⟨hA1len, hZ2len, hA2len, ha2gen, ha2cl⟩ := a_facts
-  obtain ⟨hK1len, hK1sort, hK1z, hK1nrm, hz1, hA1two, hzA1⟩ := k1_facts
-  obtain ⟨hcr, hclen, hclsort⟩ := class_facts
-  obtain ⟨htr, htrlen, htrsort⟩ := trio_facts
-  obtain ⟨hT0len, hT0sort, hT0fix, hT0N⟩ := t0_facts
-  obtain ⟨hK2len, hK2sort, hK2nrm⟩ := k2_facts
-  obtain ⟨hQ1len, hQ1sort, hQ1K, hQ11, hQ1mul, hQ1nrm, hQ1pow, hQ1cent, hQ1A3, hQ1r⟩ := q1_facts
-  obtain ⟨hQ2sort, hQ2K, hQ21, hQ2mul, hQ2nrm, hQ2pow, hQ2cent, hQ2A3, hQ2r⟩ := q2_facts
-  obtain ⟨hgenmem, hwA, hwB⟩ := gen_facts
-  have hsub0 := closureListH_subset tabX tabX_eq hkey s0gen 40
+  obtain ⟨hs0len, hs0sort, hs01, hs0gen, hs0pow⟩ := KD.LQT.C4094.s0_facts
+  obtain ⟨hA1len, hZ2len, hA2len, ha2gen, ha2cl⟩ := KD.LQT.C4094.a_facts
+  obtain ⟨hK1len, hK1sort, hK1z, hK1nrm, hz1, hA1two, hzA1⟩ := KD.LQT.C4094.k1_facts
+  obtain ⟨hcr, hclen, hclsort⟩ := KD.LQT.C4094.class_facts
+  obtain ⟨htr, htrlen, htrsort⟩ := KD.LQT.C4094.trio_facts
+  obtain ⟨hT0len, hT0sort, hT0fix, hT0N⟩ := KD.LQT.C4094.t0_facts
+  obtain ⟨hK2len, hK2sort, hK2nrm⟩ := KD.LQT.C4094.k2_facts
+  obtain ⟨hQ1len, hQ1sort, hQ1K, hQ11, hQ1mul, hQ1nrm, hQ1pow, hQ1cent, hQ1A3, hQ1r⟩ := KD.LQT.C4094.q1_facts
+  obtain ⟨hQ2sort, hQ2K, hQ21, hQ2mul, hQ2nrm, hQ2pow, hQ2cent, hQ2A3, hQ2r⟩ := KD.LQT.C4094.q2_facts
+  obtain ⟨hgenmem, hwA, hwB⟩ := KD.LQT.C4094.gen_facts
+  have hsub0 := closureListH_subset tabX KD.LQT.C4094.tabX_eq' hkey s0gen 40
   have hS0nd : S0X.Nodup := nodup_of_strictAsc enc S0X hs0sort
   have hS0gen' : ∀ x ∈ S0X, ∀ g ∈ s0gen, x * g ∈ S0X := fun x hx g hg =>
-    (mem_map_enc enc_injective).1 (hs0gen x hx g hg)
+    (mem_map_enc KC.LQT.PH.enc_injective').1 (hs0gen x hx g hg)
   set S₀ : Subgroup X24 := Subgroup.closure {g | g ∈ s0gen} with hS₀def
   have hS₀ : ∀ x, x ∈ S₀ ↔ x ∈ S0X := subgroupOfGens_exists s0gen S0X hsub0 hs01 hS0gen'
   have hS₀card : Nat.card ↥S₀ = 1024 := by rw [card_of_list hS0nd hS₀, hs0len]
@@ -76,7 +78,7 @@ theorem m24_localPair :
     · intro h
       have hcomm : ∀ g ∈ s0gen, y * g = g * y := fun g hg => by
         have := h g hg
-        exact (enc_injective this).symm
+        exact (KC.LQT.PH.enc_injective' this).symm
       have hle : S₀ ≤ Subgroup.centralizer {y} := by
         rw [hS₀def, Subgroup.closure_le]
         intro g hg
@@ -105,7 +107,7 @@ theorem m24_localPair :
       · intro s hs
         have := List.all_eq_true.1 hall s hs
         obtain ⟨c, hc, hce⟩ := List.mem_map.1 (List.contains_iff_mem.1 this)
-        rw [(hA₁ _), ← enc_injective hce]
+        rw [(hA₁ _), ← KC.LQT.PH.enc_injective' hce]
         exact hc
   have hA₂ : ∀ y, y ∈ canonC2 S₀ ↔ y ∈ A2X := by
     intro y
@@ -119,9 +121,9 @@ theorem m24_localPair :
       rw [this]
     · intro h w hwS hwz
       have hw : w ∈ Z2X := (hZ₂ w).1 ⟨hwS, hwz⟩
-      exact enc_injective (h w hw)
+      exact KC.LQT.PH.enc_injective' (h w hw)
   have hnodupK1 : K1X.Nodup := nodup_of_strictAsc enc K1X hK1sort
-  have hzA : zX ∈ A1X := (mem_map_enc enc_injective).1 hzA1
+  have hzA : zX ∈ A1X := (mem_map_enc KC.LQT.PH.enc_injective').1 hzA1
   have hK₁ : ∀ x, x ∈ Subgroup.normalizer (canonZ S₀ : Set X24) ↔ x ∈ K1X := by
     intro x
     rw [mem_normalizer_of_lists (canonZ S₀) A1X hA₁ x]
@@ -132,20 +134,20 @@ theorem m24_localPair :
         rcases hA1two _ h1 with h2 | h2
         · exfalso
           apply hz1
-          have h3 : x * zX * x⁻¹ = 1 := enc_injective h2
+          have h3 : x * zX * x⁻¹ = 1 := KC.LQT.PH.enc_injective' h2
           calc zX = x⁻¹ * (x * zX * x⁻¹) * x := by group
             _ = 1 := by rw [h3]; group
-        · exact enc_injective h2
+        · exact KC.LQT.PH.enc_injective' h2
       have hcard : Nat.card ↥{y : X24 | y * zX * y⁻¹ = zX} ≤ K1X.length := by
         have h := card_centralizer_mul_le hcr (nodup_of_strictAsc enc classRes.1 hclsort)
         rw [hclen, hXcard] at h
         rw [hK1len]
         exact arith_class _ h
       exact mem_list_of_card_le {y : X24 | y * zX * y⁻¹ = zX} K1X hnodupK1
-        (fun y hy => enc_injective (hK1z y hy)) hcard x hx
+        (fun y hy => KC.LQT.PH.enc_injective' (hK1z y hy)) hcard x hx
     · intro h a ha
       have := hK1nrm x h a ha
-      exact ⟨(mem_map_enc enc_injective).1 this.1, (mem_map_enc enc_injective).1 this.2⟩
+      exact ⟨(mem_map_enc KC.LQT.PH.enc_injective').1 this.1, (mem_map_enc KC.LQT.PH.enc_injective').1 this.2⟩
   have hnodupT0 : T0X.Nodup := nodup_of_strictAsc enc T0X hT0sort
   have hnodupK2 : K2X.Nodup := nodup_of_strictAsc enc K2X hK2sort
   have horb : ∀ i j, j ∈ orbL A2X i ↔ ∃ a ∈ canonC2 S₀, a • i = j := by
@@ -174,10 +176,10 @@ theorem m24_localPair :
     exact mem_list_of_card_le (↑(MulAction.stabilizer X24 trio) : Set X24) T0X hnodupT0
       (fun y hy => MulAction.mem_stabilizer_iff.2 (hT0fix y hy)) hcard x
       (MulAction.mem_stabilizer_iff.2 hfix)
-  have hgens₂ : ∀ a ∈ a2gen, a ∈ A2X := fun a ha => (mem_map_enc enc_injective).1 (ha2gen a ha)
+  have hgens₂ : ∀ a ∈ a2gen, a ∈ A2X := fun a ha => (mem_map_enc KC.LQT.PH.enc_injective').1 (ha2gen a ha)
   have hcl₂ : ∀ y ∈ A2X, y ∈ Subgroup.closure {x | x ∈ a2gen} := fun y hy =>
-    closureListH_subset tabX tabX_eq hkey a2gen 40 y ((mem_map_enc enc_injective).1 (ha2cl y hy))
-  have hnt := mem_normalizer_of_gens enc enc_injective (canonC2 S₀) A2X a2gen hA₂ hgens₂ hcl₂
+    closureListH_subset tabX KD.LQT.C4094.tabX_eq' hkey a2gen 40 y ((mem_map_enc KC.LQT.PH.enc_injective').1 (ha2cl y hy))
+  have hnt := mem_normalizer_of_gens enc KC.LQT.PH.enc_injective' (canonC2 S₀) A2X a2gen hA₂ hgens₂ hcl₂
   have hsub₂ : ∀ x ∈ K2X, x ∈ Subgroup.normalizer (canonC2 S₀ : Set X24) := fun x hx =>
     (hnt x).2 (hK2nrm x hx)
   have hK₂ : ∀ x, x ∈ Subgroup.normalizer (canonC2 S₀ : Set X24) ↔ x ∈ K2X := by
@@ -194,18 +196,18 @@ theorem m24_localPair :
       (↑(Subgroup.normalizer (canonC2 S₀ : Set X24)) : Set X24) K2X hnodupK2 hsub₂ hcard x hx,
       fun hx => hsub₂ x hx⟩
   have hgood₁ : GoodLocal (Subgroup.normalizer (canonZ S₀ : Set X24)) := by
-    refine goodLocal_of_gens enc enc_injective _ K1X hK₁ hnodupK1 k1gen
-      (fun x hx => closureListH_subset tabX tabX_eq hkey k1gen 60 x hx) Q1X
+    refine goodLocal_of_gens enc KC.LQT.PH.enc_injective' _ K1X hK₁ hnodupK1 k1gen
+      (fun x hx => closureListH_subset tabX KD.LQT.C4094.tabX_eq' hkey k1gen 60 x hx) Q1X
       (nodup_of_strictAsc enc Q1X hQ1sort)
-      (fun q hq => (mem_map_enc enc_injective).1 (hQ1K q hq)) hQ11 hQ1mul hQ1nrm hQ1pow hQ1cent
+      (fun q hq => (mem_map_enc KC.LQT.PH.enc_injective').1 (hQ1K q hq)) hQ11 hQ1mul hQ1nrm hQ1pow hQ1cent
       hQ1A3 ?_
     rw [hQ1r]
     exact fun n hn => not_dvd_chi0_168 n hn
   have hgood₂ : GoodLocal (Subgroup.normalizer (canonC2 S₀ : Set X24)) := by
-    refine goodLocal_of_gens enc enc_injective _ K2X hK₂ hnodupK2 k2gen
-      (fun x hx => closureListH_subset tabX tabX_eq hkey k2gen 60 x hx) A2X
+    refine goodLocal_of_gens enc KC.LQT.PH.enc_injective' _ K2X hK₂ hnodupK2 k2gen
+      (fun x hx => closureListH_subset tabX KD.LQT.C4094.tabX_eq' hkey k2gen 60 x hx) A2X
       (nodup_of_strictAsc enc A2X hQ2sort)
-      (fun q hq => (mem_map_enc enc_injective).1 (hQ2K q hq)) hQ21 hQ2mul hQ2nrm hQ2pow hQ2cent
+      (fun q hq => (mem_map_enc KC.LQT.PH.enc_injective').1 (hQ2K q hq)) hQ21 hQ2mul hQ2nrm hQ2pow hQ2cent
       hQ2A3 ?_
     rw [hQ2r]
     exact not_dvd_chi0_of_lt (by norm_num) (by norm_num)

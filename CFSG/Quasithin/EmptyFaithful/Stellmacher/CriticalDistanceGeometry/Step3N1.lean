@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Step3Chain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -73,7 +74,7 @@ theorem comm_Zv_Zv_nbrs (P : CritPath α β α') {μ μ' : Geo H M} (hμ : μ �
   have hb := C.hb6
   by_cases hbot : ⁅Zv μ, Zv μ'⁆ = ⊥
   · rw [hbot]; exact bot_le
-  have hvμ : vtype μ = true := vtype_true_of_mem_nbrs_false hμ C.vtype_beta
+  have hvμ : vtype μ = true := tabE_vtype_of_adj_false hμ C.vtype_beta
   have hgen := C.hA.amalgam.gen
   have h1 : dist β μ = 1 := dist_eq_one_iff_adj.mpr hμ
   have h2 : dist P.γ μ' = 1 := dist_eq_one_iff_adj.mpr hμ'
@@ -87,7 +88,7 @@ theorem comm_Zv_Zv_nbrs (P : CritPath α β α') {μ μ' : Geo H M} (hμ : μ �
     by_contra hlt
     exact hn (Zv_le_Qv_of_dist_lt_bMin (by omega))
   have hd : dist μ μ' = bMin H M := by omega
-  exact (C.crit_comm_eq_Zv_first hvμ hd hbot (ξ := β) (mem_nbrs_comm hμ) (by omega)).le
+  exact (C.crit_comm_eq_Zv_first hvμ hd hbot (ξ := β) (S42B1.nbrs_symm hμ) (by omega)).le
 
 theorem comm_Vn_Vn_beta_γ (P : CritPath α β α') : ⁅Vn β, Vn P.γ⁆ ≤ Zv β := by
   have hQ : Vn β ≤ stab β := (Vn_le_Qv' C.hb2 β).trans (pCoreOf_le 2 _)
@@ -140,10 +141,10 @@ theorem exists_swap_nbr (P : CritPath α β α') {l l₂ : Geo H M} (hl : l ∈ 
   have hb := C.hb6
   by_cases hll : l = l₂
   · exact ⟨1, one_mem _, by simp [hll]⟩
-  have hγ : P.γ ∈ nbrs α' := mem_nbrs_comm (P.γ_adj (by omega))
-  obtain ⟨x, hx, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp C.hc.not_le
+  have hγ : P.γ ∈ nbrs α' := S42B1.nbrs_symm (P.γ_adj (by omega))
+  obtain ⟨x, hx, hxQ⟩ := not_le_iff_exists_mem_notMem.mp C.hc.not_le
   obtain ⟨-, hxα'⟩ := Zv_le_stab_pair C.hA C.hc C.hcomm
-  have hxγ : x ∈ stab P.γ := Zv_le_stab_of_dist_le_bMin C.hA
+  have hxγ : x ∈ stab P.γ := Zv_le_stab_of_dist_le' C.hA
     (by rw [P.dist_start_γ (by omega)]; omega) hx
   let g : ↥(H ⊔ M) := ⟨x, stab_le α' (hxα' hx)⟩
   have hgγ : g • P.γ = P.γ := smul_eq_of_mem_stab hxγ
@@ -155,7 +156,7 @@ theorem exists_swap_nbr (P : CritPath α β α') {l l₂ : Geo H M} (hl : l ∈ 
   have hneγ : g • l ≠ P.γ := by
     intro h
     exact hlγ (smul_left_cancel g (h.trans hgγ.symm))
-  have hn := eq_of_three_mem_nbrs C.hA C.vtype_alpha' (Ne.symm hlγ) (Ne.symm hl₂γ) hll hγ hl hl₂
+  have hn := F53B3.eq_of_three_nbrs C.hA C.vtype_alpha' (Ne.symm hlγ) (Ne.symm hl₂γ) hll hγ hl hl₂
   rw [hn] at hgl
   rcases hgl with h | h | h
   · exact absurd h hneγ
@@ -165,7 +166,7 @@ theorem exists_swap_nbr (P : CritPath α β α') {l l₂ : Geo H M} (hl : l ∈ 
 theorem Wv_alpha'_eq {γ l l₂ : Geo H M} (hγ : γ ∈ nbrs α') (hl : l ∈ nbrs α')
     (hl₂ : l₂ ∈ nbrs α') (hγl : γ ≠ l) (hγl₂ : γ ≠ l₂) (hll₂ : l ≠ l₂) :
     Wv α' = Vn γ ⊔ Vn l ⊔ Vn l₂ := by
-  have hn := eq_of_three_mem_nbrs C.hA C.vtype_alpha' hγl hγl₂ hll₂ hγ hl hl₂
+  have hn := F53B3.eq_of_three_nbrs C.hA C.vtype_alpha' hγl hγl₂ hll₂ hγ hl hl₂
   apply le_antisymm
   · rw [C.Wv_eq_iSup_Vn C.vtype_alpha']
     refine iSup_le fun ℓ => ?_
@@ -175,7 +176,7 @@ theorem Wv_alpha'_eq {γ l l₂ : Geo H M} (hγ : γ ∈ nbrs α') (hl : l ∈ n
     have hl'n : l' ∈ nbrs α' := dist_eq_one_iff_adj.mp hdl'
     have hle : Vn ℓ ≤ Vn l' := by
       rw [C.Vn_eq_Zv hvℓ]
-      exact Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm (show l' ∈ nbrs ℓ from hl'))
+      exact Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm (show l' ∈ nbrs ℓ from hl'))
     refine hle.trans ?_
     rw [hn] at hl'n
     rcases hl'n with rfl | rfl | rfl
@@ -188,7 +189,7 @@ theorem Wv_alpha'_eq {γ l l₂ : Geo H M} (hγ : γ ∈ nbrs α') (hl : l ∈ n
 theorem img_Vn_eq_img_Wv (P : CritPath α β α') (V : VhatData β) {l : Geo H M}
     (hl : l ∈ nbrs α') (hlγ : l ≠ P.γ) : V.img (Vn l) = V.img (Wv α') := by
   have hb := C.hb6
-  have hγ : P.γ ∈ nbrs α' := mem_nbrs_comm (P.γ_adj (by omega))
+  have hγ : P.γ ∈ nbrs α' := S42B1.nbrs_symm (P.γ_adj (by omega))
   obtain ⟨l₂, hl₂, hl₂γ, hl₂l⟩ := exists_third_mem_nbrs C.hA C.vtype_alpha' (Ne.symm hlγ)
   rw [C.Wv_alpha'_eq hγ hl hl₂ (Ne.symm hlγ) (Ne.symm hl₂γ) (Ne.symm hl₂l)]
   have hVγ : Vn P.γ ≤ stab β := (C.Vn_γ_le_Qv_beta P).trans (pCoreOf_le 2 _)
@@ -222,17 +223,17 @@ theorem comm_inter_le (P : CritPath α β α') {l : Geo H M} (hl : l ∈ nbrs α
 theorem comm_Zv_alpha_comm_inter (P : CritPath α β α') {l : Geo H M} (hl : l ∈ nbrs α')
     (hlγ : l ≠ P.γ) : ⁅Zv α, ⁅Vn β ⊓ Qv α', Vn l⁆⁆ = ⊥ := by
   have hH := (C.comm_inter_le P hl hlγ).trans (inf_le_left.trans inf_le_left)
-  have hZ : Zv α ≤ Vn β := Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm C.hc.adj)
+  have hZ : Zv α ≤ Vn β := Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm C.hc.adj)
   rw [eq_bot_iff, Subgroup.commutator_le]
   intro a ha h hh
-  have hc := isMulCommutative_subgroup_iff.mp (C.isElemAbelian_Vn' β).1 a (hZ ha) h (hH hh)
+  have hc := wsup_isMulCommutative_iff.mp (C.isElemAbelian_Vn' β).1 a (hZ ha) h (hH hh)
   rw [Subgroup.mem_bot, commutatorElement_def, hc]
   simp
 
 theorem comm_comm_inter_Qv_le (P : CritPath α β α') {l : Geo H M} (hl : l ∈ nbrs α')
     (hlγ : l ≠ P.γ) : ⁅⁅Vn β ⊓ Qv α', Vn l⁆, Qv l⁆ ≤ Zv l ∧ Zv l ≤ Zv α' := by
   have hH := (C.comm_inter_le P hl hlγ).trans (inf_le_left.trans inf_le_right)
-  have hvl := vtype_false_of_mem_nbrs_true hl C.vtype_alpha'
+  have hvl := F53B3.vtype_nbr_of_true hl C.vtype_alpha'
   refine ⟨?_, C.Zv_le_Zv_of_mem_nbrs C.vtype_alpha' hl⟩
   rw [← C.comm_Vn_Qv_eq hvl]
   exact Subgroup.commutator_mono hH le_rfl

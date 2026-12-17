@@ -327,16 +327,16 @@ theorem frameTorusHom_W [Finite K] (hK : Nat.card K = 64) (σ : K ≃+* K)
         (frameLang (ζu : K) hζ) := by
       rw [frameLang]
       have h0 := commute_torusAB_frame σ.toRingHom hu hv 0 (by
-        rw [← range_rootSL2_of_isRoot (isRoot_frameRoot 0)]
+        rw [← ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_frameRoot 0)]
         exact ⟨frameLangSL2 (ζu : K) hζ, rfl⟩)
       have h1' := commute_torusAB_frame σ.toRingHom hu hv 1 (by
-        rw [← range_rootSL2_of_isRoot (isRoot_frameRoot 1)]
+        rw [← ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_frameRoot 1)]
         exact ⟨frameLangSL2 (ζu : K) hζ, rfl⟩)
       have h2' := commute_torusAB_frame σ.toRingHom hu hv 2 (by
-        rw [← range_rootSL2_of_isRoot (isRoot_frameRoot 2)]
+        rw [← ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_frameRoot 2)]
         exact ⟨frameLangSL2 (ζu : K) hζ, rfl⟩)
       have h3' := commute_torusAB_frame σ.toRingHom hu hv 3 (by
-        rw [← range_rootSL2_of_isRoot (isRoot_frameRoot 3)]
+        rw [← ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_frameRoot 3)]
         exact ⟨frameLangSL2 (ζu : K) hζ, rfl⟩)
       exact ((h0.mul_right h1').mul_right h2').mul_right h3'
     rw [← hcomm.eq]

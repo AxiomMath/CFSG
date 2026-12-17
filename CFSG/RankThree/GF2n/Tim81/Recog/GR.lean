@@ -117,14 +117,14 @@ private theorem center_map_le_V
     have h := conjSubgroup_iSup_eq_of_mapsTo (Γ := Γ) (g := m)
       (fun B hB => hMΓ m hm B hB)
     rw [← hL] at h
-    exact conjSubgroup_eq_self_iff.mp h
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h
   have hZnormalM : M ≤ Subgroup.normalizer (Z : Set G) := by
     intro m hm
     have hmL : conjSubgroup m L = L := by
       have h := conjSubgroup_iSup_eq_of_mapsTo (Γ := Γ) (g := m)
         (fun B hB => hMΓ m hm B hB)
       rwa [← hL] at h
-    apply conjSubgroup_eq_self_iff.mp
+    apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
     rw [hZeq, conjSubgroup_inf, ← centralizer_conjSubgroup_eq, hmL]
   have hVV : Commuting V V := fun a ha b hb =>
     (commute_iff_eq a b).mpr
@@ -722,19 +722,19 @@ private theorem noSpecial_restrict
       (commuting_iff_commutator_eq_bot.mp (hRoot.commuting_self hA'R))
   have hcommΓ : ⁅A₀, B₀⁆ ∈ Γ := by
     have hmem := CFSG.Timmesfeld.Transvection.SubgroupForm.map_subtype_mem hspec.1
-    rwa [CFSG.Timmesfeld.ARS.Restrict.commutator_subgroupOf hA₀L hB₀L,
+    rwa [rcs_commutator_subgroupOf hA₀L hB₀L,
       Subgroup.map_subgroupOf_eq_of_le
         (Subgroup.commutator_le_of_le hA₀L hB₀L)] at hmem
   have hcommA : Commuting ⁅A₀, B₀⁆ A₀ := by
     have h := hspec.2.1
-    rw [CFSG.Timmesfeld.ARS.Restrict.commutator_subgroupOf hA₀L hB₀L,
+    rw [rcs_commutator_subgroupOf hA₀L hB₀L,
       CFSG.Timmesfeld.ARS.Restrict.commuting_subgroupOf_iff,
       inf_of_le_left (Subgroup.commutator_le_of_le hA₀L hB₀L),
       inf_of_le_left hA₀L] at h
     exact h
   have hcommB : Commuting ⁅A₀, B₀⁆ B₀ := by
     have h := hspec.2.2
-    rw [CFSG.Timmesfeld.ARS.Restrict.commutator_subgroupOf hA₀L hB₀L,
+    rw [rcs_commutator_subgroupOf hA₀L hB₀L,
       CFSG.Timmesfeld.ARS.Restrict.commuting_subgroupOf_iff,
       inf_of_le_left (Subgroup.commutator_le_of_le hA₀L hB₀L),
       inf_of_le_left hB₀L] at h
@@ -742,7 +742,7 @@ private theorem noSpecial_restrict
   rcases hpair A₀ hA₀Γ B₀ hB₀Γ hA₀B₀ with hc | hL2
   · have hbot : ⁅A₀, B₀⁆ = ⊥ := hc
     have hsub : ⁅A₀.subgroupOf L, B₀.subgroupOf L⁆ = ⊥ := by
-      rw [CFSG.Timmesfeld.ARS.Restrict.commutator_subgroupOf hA₀L hB₀L, hbot]
+      rw [rcs_commutator_subgroupOf hA₀L hB₀L, hbot]
       simp
     exact hRoot.ne_bot _ hspec.1 hsub
   · exact hL2.not_special Γ ⟨hcommΓ, hcommA, hcommB⟩
@@ -785,7 +785,7 @@ private theorem small_restrict
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBL).toEquiv
   have hcardV : Nat.card B = Nat.card V := by
     rw [hBg]
-    exact card_conjSubgroup g V
+    exact Stroth80.natCard_conjSubgroup g V
   have h2 : Nat.card (B.subgroupOf L) = 2 := hA2
   omega
 
@@ -986,12 +986,12 @@ private theorem V_le_generalizedFitting
   obtain ⟨U', hU'sig, hL2⟩ := h60.1 U hUsig
   have hU4 : 4 ≤ Nat.card U := by
     obtain ⟨g, rfl, -⟩ := hUsig
-    rw [card_conjSubgroup g V]
+    rw [Stroth80.natCard_conjSubgroup g V]
     exact h4
   have hUinfF : U ⊓ generalizedFitting G ≠ ⊥ := by
     obtain ⟨g, hUg, -⟩ := hUsig
     have hconjF : conjSubgroup g (generalizedFitting G) = generalizedFitting G := by
-      apply conjSubgroup_eq_self_iff.mpr
+      apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
       rw [Subgroup.normalizer_eq_top_iff.mpr hFnormal]
       exact Subgroup.mem_top g
     have hconj : conjSubgroup g (V ⊓ generalizedFitting G) ≠ ⊥ := by

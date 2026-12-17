@@ -80,7 +80,7 @@ theorem card_conjPairsProdEq (x y z : G) :
     rw [hcoe, coeff_classSum_mul_classSum]
   rw [coe_eq_sum_centralScalar_smul_centralIdempotent w] at h1
   rw [← h1, MonoidAlgebra.coeff_sum]
-  simp only [Finsupp.finsetSum_apply]
+  simp only [sum_apply]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun χ _ => ?_
   have hne : (χ : G → ℂ) 1 ≠ 0 := irrChar_one_ne_zero χ.2

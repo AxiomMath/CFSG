@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighD4Three2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -151,7 +155,7 @@ theorem exists_sylow_frameD_gamma_of_ext {K : Type} [Field K] [Finite K]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Q, ω, c₀, hQ, hω, -, hQc, hc₀⟩ := exists_twist_data hq hcard hσ
   have h1 : (1 : K₂ˣ) ^ 3 = 1 := one_pow 3
-  have hK₂ : Nat.card K₂ % 3 = 1 := by rw [hcard]; exact sq_mod_three hq
+  have hK₂ : Nat.card K₂ % 3 = 1 := by rw [hcard]; exact CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.sq_mod_three hq
   have hK₂4 : 4 ≤ Nat.card K₂ := by rw [hcard]; nlinarith
   obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_three_pow (K := K₂)
   set e := (Nat.card K₂ - 1).factorization 3 with he
@@ -222,7 +226,7 @@ theorem exists_sylow_frameD_gamma_of_ext {K : Type} [Field K] [Finite K]
       (by rw [pow_one]; exact hπ3)
   set P' := T3fix (ω := 1) (K := K₂) μ ⊔ Subgroup.zpowers (r * yP h1) with hP'
   have hcardP' : Nat.card P' = Nat.card (T3fix (ω := 1) (K := K₂) μ) * 3 := by
-    rw [hP', card_sup_of_le_normalizer
+    rw [hP', LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot
       ((Subgroup.zpowers_le).2 (mul_yP_mem_normalizer_T3fix h1 μ hr))
       (inf_zpowers_eq_bot_of_pow_three hπ3 hπnd), Nat.card_zpowers, hπord]
   have hP'ge : 3 * Nat.card μ ^ 2 ≤ Nat.card P' := by

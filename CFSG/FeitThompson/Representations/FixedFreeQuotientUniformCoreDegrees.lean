@@ -9,6 +9,8 @@ import CFSG.FeitThompson.Representations.CoprimeInvariantCharacterInduction
 import CFSG.FeitThompson.Representations.TensorAndDualCharacters
 import CFSG.FeitThompson.Representations.ProperNormalLayerDegreeIndexMember
 import CFSG.FeitThompson.Representations.NormalInductionPreservesKernelSubgroup
+import CFSG.Shared.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
+import CFSG.Shared.Mathlib.GroupTheory.Index_2
 
 public section
 
@@ -24,19 +26,6 @@ open NormalInduction (conjClassFun conjClassFun_apply)
 open scoped ComplexOrder
 
 variable {K : Type*} [Group K]
-
-theorem exists_monoidHom_units_of_apply_one_eq_one {X : Type*} [Group X]
-    {θ : X → ℂ} (hθ : θ ∈ Irr X) (h1 : θ 1 = 1) : ∃ ν : X →* ℂˣ, (fun g => (ν g : ℂ)) = θ := by
-  obtain ⟨W, hW, rfl⟩ := mem_Irr.1 hθ
-  have hfr : finrank ℂ W.V = 1 := by
-    have h := W.char_one
-    rw [h1] at h
-    exact_mod_cast h.symm
-  obtain ⟨χ, hχ⟩ := Representation.exists_monoidHom_units_of_finrank_eq_one W.ρ hfr
-  refine ⟨χ, funext fun g => ?_⟩
-  have hg : W.ρ g = (χ g : ℂ) • LinearMap.id := by ext v; simpa using hχ g v
-  rw [FDRep.character, hg]
-  simp [hfr]
 
 @[expose]
 def inclHom {E D : Subgroup K} (hED : E ≤ D) : E →* D where
@@ -211,7 +200,7 @@ theorem inertiaGroup_eq_self [Finite K] {E : Subgroup K} [E.Normal] [IsMulCommut
     {D : Subgroup K} [D.Normal] (hED : E ≤ D) {ξ : D → ℂ} (hξ : ξ ∈ Irr D) (hξ1 : ξ 1 = 1)
     (hEker : ¬ ((E.subgroupOf D : Subgroup D) : Set D) ⊆ charValueKernel ξ)
     (hfree : ∀ g : K, g ∉ D → E ⊓ centralizer {g} = ⊥) : inertiaGroup D ξ = D := by
-  obtain ⟨ν, hν⟩ := exists_monoidHom_units_of_apply_one_eq_one hξ hξ1
+  obtain ⟨ν, hν⟩ := FrobeniusQuotientLayer.exists_monoidHom_units_coe_eq hξ hξ1
   refine le_antisymm ?_ (le_inertiaGroup D (Irr_subset_classFun hξ))
   intro g hg
   by_contra hgD
@@ -331,7 +320,7 @@ theorem apply_one_eq_relIndex [Finite K] [E.Normal] [IsMulCommutative E]
   have hEC : E ⊓ C = ⊥ :=
     disjoint_iff.1 (Subgroup.disjoint_of_coprime_natCard
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hCU) hcop))
-  rw [hθeq, indClassFun_one_eq_index _ hξ1, index_sup_eq_relIndex hEU hCU hEC]
+  rw [hθeq, SolvableNormalLayer.indClassFun_one_eq_index _ hξ1, index_sup_eq_relIndex hEU hCU hEC]
 
 end FixedFreeCoreDegree
 

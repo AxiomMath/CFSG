@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.CentralExtension.InvariantComplement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -43,8 +46,8 @@ theorem extraspecial_scalar_central_extension_unique_complement {p : ℕ} [hp : 
     have hy : (y ^ k)⁻¹ * α y ∈ center U :=
       hW (by rw [mem_comap, map_mul, map_inv, map_pow]; exact hr y)
     rw [map_commutatorElement, ← mul_inv_cancel_left (x ^ k) (α x),
-      ← mul_inv_cancel_left (y ^ k) (α y), commutatorElement_mul_center_left hx,
-      commutatorElement_mul_center_right hy, commutatorElement_pow_pow_of_mem_center (hUW x y)]
+      ← mul_inv_cancel_left (y ^ k) (α y), StandardType.TwoLocalAt.commutatorElement_mul_center_left hx,
+      StandardType.TwoLocalAt.commutatorElement_mul_center_right hy, commutatorElement_pow_pow_of_mem_center (hUW x y)]
   have hU' : ∀ g ∈ commutator U, g ∈ center U ∧ g ^ p = 1 ∧ α g = g ^ (k * k) := by
     intro g hg
     simp only [_root_.commutator_def, commutator_def] at hg

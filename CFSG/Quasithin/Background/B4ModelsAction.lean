@@ -80,20 +80,6 @@ theorem permAct_mul_act (n : ℕ) (σ τ : Equiv.Perm (Fin n)) (x : G6.PermMod n
   rw [map_mul]
   rfl
 
-theorem permAct_allOnes (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    G6.permAct n σ (G6.allOnes n) = G6.allOnes n := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp [G6.permAct_apply, G6.allOnes]
-
-theorem permAct_mem_ker (n : ℕ) (σ : Equiv.Perm (Fin n)) {m : G6.PermMod n}
-    (hm : m ∈ Subgroup.zpowers (G6.allOnes n) ⊓ G6.coreMod n) :
-    G6.permAct n σ m ∈ Subgroup.zpowers (G6.allOnes n) ⊓ G6.coreMod n := by
-  obtain ⟨hz, hcore⟩ := hm
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
-  refine ⟨Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩, G6.permAct_mem_coreMod σ hcore⟩
-  rw [← hk, map_zpow, permAct_allOnes]
-
 theorem FFModel.symDn_isActionModel (n : ℕ) : (FFModel.symDn n).IsActionModel where
   act_mul σ x y := map_mul (G6.permAct n σ) x y
   act_one x := permAct_one_act n x
@@ -147,11 +133,11 @@ theorem extSqAct_mul (g : ↥(StatedSL d K)) (x y : Multiplicative (⋀[K]^2 (Fi
   simp [extSqAct]
 
 theorem extSqAct_one (x : Multiplicative (⋀[K]^2 (Fin d → K))) : extSqAct K d 1 x = x := by
-  simp [extSqAct, Matrix.toLin'_one, exteriorPower.map_id]
+  simp [extSqAct, Matrix.toLin'_apply', Matrix.mulVecLin_one, exteriorPower.map_id]
 
 theorem extSqAct_mul_act (g h : ↥(StatedSL d K)) (x : Multiplicative (⋀[K]^2 (Fin d → K))) :
     extSqAct K d (g * h) x = extSqAct K d g (extSqAct K d h x) := by
-  simp [extSqAct, Matrix.toLin'_mul, exteriorPower.map_comp]
+  simp [extSqAct, Matrix.toLin'_apply', Matrix.mulVecLin_mul, exteriorPower.map_comp]
 
 theorem FFModel.extSq_isActionModel : (FFModel.extSq K d).IsActionModel :=
   FFModel.isActionModel_of_top_bot _ rfl rfl (extSqAct_mul K d) (extSqAct_one K d)
@@ -256,23 +242,6 @@ theorem zornMul_one_right (y : quasithinZorn K) : quasithinZornMul y zornOne = y
   obtain ⟨r, u, v, s⟩ := y
   simp [quasithinZornMul, zornOne, quasithinCross]
   refine ⟨?_, ?_⟩ <;> funext i <;> fin_cases i <;> simp
-
-theorem quasithinCross_self (u : Fin 3 → K) : quasithinCross u u = 0 := by
-  funext i
-  fin_cases i <;> simp [quasithinCross] <;> ring
-
-theorem zornMul_self (x : quasithinZorn K) :
-    quasithinZornMul x x = (x.1 * x.1 + ∑ i, x.2.1 i * x.2.2.1 i, (x.1 + x.2.2.2) • x.2.1,
-      (x.1 + x.2.2.2) • x.2.2.1, x.2.2.2 * x.2.2.2 + ∑ i, x.2.2.1 i * x.2.1 i) := by
-  obtain ⟨r, u, v, s⟩ := x
-  simp only [quasithinZornMul, quasithinCross_self]
-  refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl))
-  · funext i
-    simp only [Pi.smul_apply, Pi.zero_apply, smul_eq_mul]
-    ring
-  · funext i
-    simp only [Pi.smul_apply, Pi.zero_apply, smul_eq_mul]
-    ring
 
 @[expose] def IsZornAuto (g : quasithinZorn K ≃ₗ[K] quasithinZorn K) : Prop :=
   ∀ x y, g (quasithinZornMul x y) = quasithinZornMul (g x) (g y)
@@ -596,12 +565,6 @@ end Golay
 
 section Satisfiable
 
-private theorem commutator_le_self_aux {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem h₁ h₂) (H.inv_mem h₁)) (H.inv_mem h₂)
-
 theorem exists_alternatingNatural (n : ℕ) :
     ∃ (V : Type) (_ : CommGroup V) (H : Subgroup (MulAut V)), AlternatingNatural H ⊤ ⊥ n :=
   ⟨_, inferInstance, _, (FFModel.altDn_isActionModel n).realizesMod_range⟩
@@ -624,7 +587,7 @@ theorem exists_g2NaturalDerived (a : ℕ) (ha : a ≠ 0) :
     ∃ (V : Type) (_ : CommGroup V) (H : Subgroup (MulAut V)), G2NaturalDerived H ⊤ ⊥ a :=
   ⟨_, inferInstance, _, GaloisField 2 a, inferInstance, inferInstance, GaloisField.card 2 a ha,
     (FFModel.zornQ_isActionModel ⁅quasithinG2 (GaloisField 2 a), quasithinG2 (GaloisField 2 a)⁆
-      (commutator_le_self_aux _)).realizesMod_range⟩
+      (Subgroup.commutator_le_self _)).realizesMod_range⟩
 
 theorem exists_slExteriorTwo (d : ℕ) :
     ∃ (V : Type) (_ : CommGroup V) (H : Subgroup (MulAut V)), SLExteriorTwo H ⊤ ⊥ d :=

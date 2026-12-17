@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases1
 public import CFSG.Quasithin.EmptyFaithful.Insp9Psl
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -30,9 +34,9 @@ theorem eq_one_of_two_pow_of_orderOf_dvd_three {G : Type*} [Group G] {x : G}
   exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
 
 theorem Data.N_eq_top_of_hat (h : Data D₁ D₂ J N) {n : ℕ} (hH : F6.IsHatAlt n D) : N = ⊤ := by
-  have hq : CFSG.IsQuasisimple D := isQuasisimple_of_open hH.1
+  have hq : CFSG.IsQuasisimple D := ClassicalInvolution.ModelFacts.native_isQuasisimple hH.1
   have := h.normal
-  rcases qs_normal_le_center_or_top hq N with hc | hN
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq N with hc | hN
   · exfalso
     obtain ⟨x, hx⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h.J_ne_bot
     apply hx
@@ -49,37 +53,16 @@ theorem Data.N_eq_top_of_hat (h : Data D₁ D₂ J N) {n : ℕ} (hH : F6.IsHatAl
     exact Subtype.ext (eq_one_of_two_pow_of_orderOf_dvd_three ⟨k, hk'⟩ h3')
   · exact hN
 
-theorem map_center_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff] at hx
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    have := hx g'
-    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass]
-    rw [← map_mul, ← map_mul, this]
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-    intro g
-    have := hy (e g)
-    apply e.injective
-    simpa using this
-
 theorem isHatAlt_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n : ℕ}
     (h : F6.IsHatAlt n X) : F6.IsHatAlt n Y := by
   obtain ⟨hq, hc, ⟨f⟩⟩ := h
   have hq' : CFSG.Open.IsQuasisimple Y :=
-    open_of_isQuasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv e (isQuasisimple_of_open hq))
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LocalCores.isQuasisimple_of_mulEquiv e (ClassicalInvolution.ModelFacts.native_isQuasisimple hq))
   refine ⟨hq', ?_, ?_⟩
   · rw [← hc]
-    rw [← map_center_mulEquiv e, Subgroup.card_map_of_injective e.injective]
+    rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective]
   · exact ⟨(QuotientGroup.congr (Subgroup.center Y) (Subgroup.center X) e.symm
-      (map_center_mulEquiv e.symm)).trans f⟩
+      (center_map_mulEquiv e.symm)).trans f⟩
 
 noncomputable def topEquivOfEq (hN : N = ⊤) : ↥N ≃* D :=
   (MulEquiv.subgroupCongr hN).trans Subgroup.topEquiv
@@ -104,14 +87,14 @@ theorem card_hatAlt {n : ℕ} (hH : F6.IsHatAlt n D) (hn : 2 ≤ n) :
     Nat.card D = 3 * (n.factorial / 2) := by
   obtain ⟨-, hc, ⟨f⟩⟩ := hH
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center D)
-  rw [Nat.card_congr f.toEquiv, hc, card_alternatingGroup1527d n hn] at h1
+  rw [Nat.card_congr f.toEquiv, hc, Vol2.Ch10.SecA.card_alt n hn] at h1
   omega
 
 theorem case7hat_false (h : Data D₁ D₂ J N) (hH : F6.IsHatAlt 7 D) (hs : B56Setting D N)
     (hT : Nat.card ↥(D₁ ⊓ D₂) = 8) : False := by
   have hN := h.N_eq_top_of_hat hH
   have hq : CFSG.IsQuasisimple ↥N := by
-    have := isQuasisimple_of_open hH.1
+    have := ClassicalInvolution.ModelFacts.native_isQuasisimple hH.1
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (topEquivOfEq hN).symm this
   have hql := hs.ql_of_quasisimple hq
   have hcard : Nat.card ↥N = 7560 := by

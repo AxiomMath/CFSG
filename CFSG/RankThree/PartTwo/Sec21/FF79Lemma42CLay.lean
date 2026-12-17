@@ -14,12 +14,12 @@ variable {G : Type} [Group G] [Finite G]
 private theorem isSubnormal_map_iff {A B : Type*} [Group A] [Group B] (f : A ≃* B)
     (S : Subgroup A) : (S.map f.toMonoidHom).IsSubnormal ↔ S.IsSubnormal :=
   ⟨fun h => by
-    simpa only [CFSG.LocalCores.map_map_symm] using
+    simpa only [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] using
       Subgroup.IsSubnormal.map (f := f.symm.toMonoidHom) f.symm.surjective h,
    fun h => Subgroup.IsSubnormal.map (f := f.toMonoidHom) f.surjective h⟩
 
 omit [Finite G] in
-private theorem subnormal_subgroupOf_iff {K C Y : Subgroup G} (hCY : C ≤ Y) :
+public theorem subnormal_subgroupOf_iff {K C Y : Subgroup G} (hCY : C ≤ Y) :
     ((K.subgroupOf Y).subgroupOf (C.subgroupOf Y)).IsSubnormal ↔
       (K.subgroupOf C).IsSubnormal := by
   let φ : ↥(C.subgroupOf Y) ≃* ↥C := Subgroup.subgroupOfEquivOfLe hCY

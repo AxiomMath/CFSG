@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.L32AL2Ie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -86,7 +90,7 @@ include hinf hc h₁ h₂
 omit h₂ in
 theorem mem_or_mem_of_conj {k : Ω} (hk : k ∈ G₁ ⊔ G₂) (hk3 : k ^ 3 = 1)
     (hP : ∀ j ∈ G₁ ⊔ G₂, j * k * j⁻¹ = k ∨ j * k * j⁻¹ = k⁻¹) : k ∈ G₁ ∨ k ∈ G₂ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_comm hc hk
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hk
   obtain ⟨ha3, hb3⟩ := pow_eq_one_and_of_mul hinf hc ha hb hk3
   by_cases ha1 : a = 1
   · right
@@ -127,7 +131,7 @@ omit hinf h₂ in
 theorem conj_cases_of_mem {r : Ω} (hr : r ∈ G₁) (hr3 : r ^ 3 = 1) :
     ∀ j ∈ G₁ ⊔ G₂, j * r * j⁻¹ = r ∨ j * r * j⁻¹ = r⁻¹ := by
   intro j hj
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_comm hc hj
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hj
   have e : a * b * r * (a * b)⁻¹ = a * r * a⁻¹ := by
     rw [mul_inv_rev, mul_assoc a b r, ← hc r hr b hb]
     group
@@ -147,10 +151,6 @@ theorem conj_cases_of_mem {r : Ω} (hr : r ∈ G₁) (hr3 : r ^ 3 = 1) :
       calc r = a⁻¹ * (a * r * a⁻¹) * a := by group
         _ = 1 := by rw [h]; group)
     exact h₁.three r hr _ (mul_mem (mul_mem ha hr) (inv_mem ha)) hr3 hr1 hc3 hc1
-
-omit hc h₁ h₂ in
-theorem eq_one_of_mem_mem {a : Ω} (h1 : a ∈ G₁) (h2 : a ∈ G₂) : a = 1 :=
-  eq_one_of_mem_of_inf_eq_bot hinf h1 h2
 
 theorem conj_mem_of_pow_three {u : Ω}
     (huN : u ∈ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup Ω) : Set Ω)) (hu3 : u ^ 3 = 1) {r : Ω}
@@ -235,14 +235,14 @@ theorem mem_normalizer_of_s3s3 (hinf : G₁ ⊓ G₂ = ⊥) (hc : ∀ a ∈ G₁
     rw [sup_comm]; exact huN
   have hu2N : u⁻¹ ∈ Subgroup.normalizer ((G₂ ⊔ G₁ : Subgroup Ω) : Set Ω) := inv_mem huN'
   have hu2_3 : u⁻¹ ^ 3 = 1 := by rw [inv_pow, hu3, inv_one]
-  refine mem_normalizer_of_forall_conj_mem fun g hg => ?_
+  refine mem_normalizer_of_forall fun g hg => ?_
   rcases h₁.orders g hg with rfl | hg2 | hg3
   · rw [mul_one, mul_inv_cancel]
     exact one_mem _
   ·
     have hJ : u * g * u⁻¹ ∈ G₁ ⊔ G₂ :=
       (Subgroup.mem_normalizer_iff.mp huN _).mp (Subgroup.mem_sup_left hg)
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_comm hc hJ
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hJ
     obtain ⟨a3, ha3, ha33, ha31⟩ := h₂.elt
     have hpre : u⁻¹ * a3 * u⁻¹⁻¹ ∈ G₂ :=
       conj_mem_of_pow_three hinf' hc' h₂ h₁ hu2N hu2_3 ha3 ha33

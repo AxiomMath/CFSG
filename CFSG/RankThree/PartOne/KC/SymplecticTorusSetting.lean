@@ -348,16 +348,13 @@ theorem spCenterUnits_le_centralizer (x : StatedSp r K) :
   obtain ⟨hz, -⟩ := hA
   exact (mem_commutant _).mp hz
 
-theorem spLinearAutGroup_eq_range : spLinearAutGroup r K = (conjAut r K).range := by
-  rw [spLinearAutGroup, ← MonoidHom.coe_range, Subgroup.closure_eq]
-
 theorem spDescent (D : SpData ℓ f r p K x) :
     (conjAut r K).range.Normal ∧
     (∀ α β : MulAut (StatedProj (StatedSp r K)), α * β * α⁻¹ * β⁻¹ ∈ (conjAut r K).range) ∧
     (spSemilinearAutGroup r K).index ∣ 2 := by
   obtain ⟨-, -, -, -, -, hDnorm, hcomm, hindex, -⟩ :=
     SteinbergBY.symplectic_prime_semilinear_field_descent D.prime_ell D.one_le_f D.two_le_r D.card
-  rw [← spLinearAutGroup_eq_range]
+  rw [← SymplecticHigher.spLinearAutGroup_eq_range]
   exact ⟨hDnorm, hcomm, hindex⟩
 
 theorem exists_unique_lift {ℓ f r p : ℕ} {K : Type} [Field K] (hℓ : ℓ.Prime) (hf : 1 ≤ f)
@@ -431,7 +428,7 @@ theorem spProjSetting [NeZero r] (D : SpData ℓ f r p K x)
     have := commute_of_mem_centerSim (x := spLin r K x) ⟨hz, hc⟩ hm'
     exact gspLin_injective (by rw [map_mul, map_mul]; exact this.eq)
   · intro A hA
-    obtain ⟨c, hc⟩ := (conjAut_eq_one_iff D.one_le_r A).mp hA
+    obtain ⟨c, hc⟩ := (ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff D.one_le_r A).mp hA
     refine smul_mem_centerSim (x := spLin r K x) (c : K) fun v => ?_
     rw [gspLin_apply, hc]
     ext i

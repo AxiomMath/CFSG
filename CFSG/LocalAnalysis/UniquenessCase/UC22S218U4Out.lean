@@ -8,20 +8,14 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218Aut
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.Open Subgroup
-
-theorem uc22s218_conj_injective {S : Type*} [Group S]
-    (hZ : ∀ s : S, (∀ t, t * s = s * t) → s = 1) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  refine (injective_iff_map_eq_one _).2 fun s hs => hZ s fun t => ?_
-  have h := congrArg (fun φ : MulAut S => φ t) hs
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  exact (mul_inv_eq_iff_eq_mul.1 h).symm
 
 theorem uc22s218_isElemAbelian_comap_conj {S : Type*} [Group S]
     (hZ : ∀ s : S, (∀ t, t * s = s * t) → s = 1) {p : ℕ} {V : Subgroup (MulAut S)}
@@ -101,7 +95,7 @@ theorem uc22s218_u4_outer_pair_model (h : UnitaryFieldData 2 n K) [Finite K] {p 
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨τ, hτfield, hτker, hτinn, hτlang⟩ := uc22s218_u4_aut_structure h
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hinj := uc22s218_conj_injective hZ
   obtain ⟨f₀, hf₀V, hτf₀⟩ : ∃ f ∈ V, τ f ≠ 1 := by
     by_contra hcon

@@ -52,7 +52,7 @@ theorem sylow_nonabelian [Finite G] (h : TightDatum R S t) (Q : Sylow 2 R) :
 
 theorem thmIHyp [Finite G] (h : TightDatum R S t) : Hat2A7R.ThmIHyp R t := by
   have hCR := h.le_normalizer
-  refine ⟨h.order, h.mem_right, isSubnormal_of_normal_subgroupOf h.cent h.normal, ?_, ?_, ?_, ?_⟩
+  refine ⟨h.order, h.mem_right, Quasithin.A3.subnormal_of_normal h.cent h.normal, ?_, ?_, ?_, ?_⟩
   · intro w hw hw2
     exact h.eq_of_orderOf_eq_two hw hw2
   · exact h.sylow_nonabelian
@@ -84,6 +84,6 @@ theorem isSubnormal_of_inf_centralizer {G : Type*} [Group G] {C E J : Subgroup G
     rw [heq]
     have := hEn
     infer_instance
-  exact isSubnormal_trans hJ (IsSubnormal.step hle hn (IsSubnormal.refl C))
+  exact IsSubnormal.trans hJ (IsSubnormal.step hle hn (IsSubnormal.refl C))
 
 end CFSG.ClassicalInvolution.Q3

@@ -17,26 +17,6 @@ private noncomputable abbrev rckSUb_mk (k : ℕ) :
     SUG k →* SUG k ⧸ Subgroup.center (SUG k) :=
   QuotientGroup.mk' (Subgroup.center (SUG k))
 
-private lemma rckSUb_add_self (a : ZMod 2) : a + a = 0 := by
-  rw [CharTwo.add_self_eq_zero]
-
-private lemma rckSUb_suR_sq (hk : 4 ≤ k) : suR hk ^ 2 = 1 := by
-  rw [suR, sq, suZ_add]
-  have hv : (![0, 1, 0, 0] : Fin 4 → ZMod 2) + ![0, 1, 0, 0] = 0 := by
-    funext i
-    fin_cases i <;> decide +kernel
-  rw [hv, suZ_zero]
-
-private lemma rckSUb_suZ_inv (hk : 4 ≤ k) (v : Fin 4 → ZMod 2) :
-    (suZ hk v)⁻¹ = suZ hk v := by
-  have h2 : suZ hk v * suZ hk v = 1 := by
-    rw [suZ_add]
-    have hv : v + v = 0 := by
-      funext i
-      exact rckSUb_add_self (v i)
-    rw [hv, suZ_zero]
-  exact inv_eq_of_mul_eq_one_right h2
-
 private lemma rckSUb_center_eq_one_of_sq_eq_one (_hk : 4 ≤ k) {x : SUG k}
     (hx : x ∈ Subgroup.center (SUG k)) (hx2 : x ^ 2 = 1) : x = 1 := by
   have hodd : Odd (orderOf x) := odd_orderOf_of_mem_center_SU SUσ hx
@@ -50,7 +30,7 @@ private lemma rckSUb_suZ_eq_zero_of_mem_center (hk : 4 ≤ k) (v : Fin 4 → ZMo
     rw [sq, suZ_add]
     have hv2 : v + v = 0 := by
       funext i
-      exact rckSUb_add_self (v i)
+      exact two_add_self (v i)
     rw [hv2, suZ_zero]
   have h1 : suZ hk v = 1 := rckSUb_center_eq_one_of_sq_eq_one hk hv hsq
   exact suZ_injective hk (by rw [h1, suZ_zero])
@@ -62,7 +42,7 @@ private lemma rckSUb_mk_suZ_injective (hk : 4 ≤ k) {v w : Fin 4 → ZMod 2}
       rw [map_mul, map_inv, h, mul_inv_cancel]
     exact (QuotientGroup.eq_one_iff (N := Subgroup.center (SUG k)) _).mp h1
   have heq : suZ hk v * (suZ hk w)⁻¹ = suZ hk (v + w) := by
-    rw [rckSUb_suZ_inv hk w, suZ_add]
+    rw [RCKC1.rckSU_suZ_inv hk w, suZ_add]
   have hsum : v + w = 0 := rckSUb_suZ_eq_zero_of_mem_center hk (v + w) (heq ▸ hmem)
   funext i
   have hi : v i + w i = 0 := by
@@ -76,12 +56,6 @@ private lemma rckSUb_mk_mem_zpowers_of_suZ_mem (hk : 4 ≤ k) {w : Fin 4 → ZMo
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp h
   refine Subgroup.mem_zpowers_iff.mpr ⟨n, ?_⟩
   rw [← map_zpow, hn]
-
-private lemma rckSUb_mulVec_inv_mulVec (g : GL (Fin 4) (ZMod 2)) (u : Fin 4 → ZMod 2) :
-    (g : Matrix (Fin 4) (Fin 4) (ZMod 2)).mulVec
-        (((g⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)).mulVec u) = u := by
-  rw [Matrix.mulVec_mulVec, ← GeneralLinearGroup.coe_mul, mul_inv_cancel,
-    GeneralLinearGroup.coe_one, Matrix.one_mulVec]
 
 private lemma rckSUb_mulAut_inv_apply {G : Type*} [Group G] (γ : MulAut G) (x : G) :
     γ (γ⁻¹ x) = x := by
@@ -136,7 +110,7 @@ private lemma rckSUb_rep_exists (hk : 4 ≤ k)
       rw [← Matrix.map_mul]
       have hr2 : ((suR hk : GL (Fin k) SUF) : Matrix (Fin k) (Fin k) SUF) *
           ((suR hk : GL (Fin k) SUF) : Matrix (Fin k) (Fin k) SUF) = 1 := by
-        rw [← GeneralLinearGroup.coe_mul, ← Subgroup.coe_mul, ← sq, rckSUb_suR_sq hk,
+        rw [← GeneralLinearGroup.coe_mul, ← Subgroup.coe_mul, ← sq, RCKC1.rckSU_suR_sq hk,
           Subgroup.coe_one, Units.val_one]
       rw [hr2]
       ext i j
@@ -187,7 +161,7 @@ private lemma rckSUb_rep_exists (hk : 4 ≤ k)
     have h1b : ((g' * (suR hk)⁻¹) * suR hk) ^ 2 =
         (g' * (suR hk)⁻¹) ^ 2 * (suR hk) ^ 2 := hcomm.mul_pow 2
     have h1c : (g' * (suR hk)⁻¹) ^ 2 * (suR hk) ^ 2 = (g' * (suR hk)⁻¹) ^ 2 :=
-      (congrArg (fun t => (g' * (suR hk)⁻¹) ^ 2 * t) (rckSUb_suR_sq hk)).trans (mul_one _)
+      (congrArg (fun t => (g' * (suR hk)⁻¹) ^ 2 * t) (RCKC1.rckSU_suR_sq hk)).trans (mul_one _)
     have hzsq : (g' * (suR hk)⁻¹) ^ 2 = 1 :=
       ((h1.trans h1b).trans h1c).symm.trans hg'sq
     have hz1 : g' * (suR hk)⁻¹ = 1 := rckSUb_center_eq_one_of_sq_eq_one hk hz hzsq
@@ -224,7 +198,7 @@ private lemma rckSUb_conj_rep (hk : 4 ≤ k) (c : SUG k) (g : GL (Fin 4) (ZMod 2
   let w : Fin 4 → ZMod 2 :=
     ((g⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)).mulVec u
   have hgw : (g : Matrix (Fin 4) (Fin 4) (ZMod 2)).mulVec w = u :=
-    rckSUb_mulVec_inv_mulVec g u
+    GL_mulVec_inv g u
   have hγinv : (MulAut.conj (rckSUb_mk k c))⁻¹ (rckSUb_mk k (suZ hk u)) =
       rckSUb_mk k (suZ hk w) := by
     apply (MulAut.conj (rckSUb_mk k c)).injective
@@ -266,7 +240,7 @@ theorem rckSU_K1Data (hk : 4 ≤ k) :
   · intro h
     have hmem : suR hk ∈ Subgroup.center (SUG k) :=
       (QuotientGroup.eq_one_iff (N := Subgroup.center (SUG k)) (suR hk)).mp h
-    exact suR_ne_one hk (rckSUb_center_eq_one_of_sq_eq_one hk hmem (rckSUb_suR_sq hk))
+    exact suR_ne_one hk (rckSUb_center_eq_one_of_sq_eq_one hk hmem (RCKC1.rckSU_suR_sq hk))
   · exact (isElemAbelian_suV hk).map (rckSUb_mk k)
   · have hinj : Function.Injective (fun x : ↥(suV hk) => rckSUb_mk k (x : SUG k)) := by
       intro x y hxy
@@ -375,7 +349,7 @@ theorem rckSU_K1Data (hk : 4 ≤ k) :
         have hw : (g : Matrix (Fin 4) (Fin 4) (ZMod 2)).mulVec
             (((g⁻¹ : GL (Fin 4) (ZMod 2)) :
               Matrix (Fin 4) (Fin 4) (ZMod 2)).mulVec u) = u :=
-          rckSUb_mulVec_inv_mulVec g u
+          GL_mulVec_inv g u
         have h := hcZ (((g⁻¹ : GL (Fin 4) (ZMod 2)) :
           Matrix (Fin 4) (Fin 4) (ZMod 2)).mulVec u)
         rw [hw] at h
@@ -435,14 +409,14 @@ theorem rckSU_K1Data (hk : 4 ≤ k) :
           (((Ψ φY : GL (Fin 4) (ZMod 2)) :
             Matrix (Fin 4) (Fin 4) (ZMod 2)).mulVec u')) from
       (Classical.choose_spec (rep_exists' φY)).1 u']
-    rw [← map_inv, ← map_mul, rckSUb_suZ_inv hk u', suZ_add]
+    rw [← map_inv, ← map_mul, RCKC1.rckSU_suZ_inv hk u', suZ_add]
     refine rckSUb_mk_mem_zpowers_of_suZ_mem hk ?_
     have hψ : Ψ φY = 1 ∨ Ψ φY = s5tau := hs5 (Ψ φY) ⟨φY, rfl⟩
     rcases hψ with hψ1 | hψtau
     · rw [hψ1, GeneralLinearGroup.coe_one, Matrix.one_mulVec]
       have hu'2 : u' + u' = 0 := by
         funext i
-        exact rckSUb_add_self (u' i)
+        exact two_add_self (u' i)
       rw [hu'2, suZ_zero]
       exact Subgroup.one_mem _
     · rw [hψtau]

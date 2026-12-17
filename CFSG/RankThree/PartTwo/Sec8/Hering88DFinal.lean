@@ -28,7 +28,7 @@ theorem kF88StepDCaseThreeOdd_holds
           Sec4.k419AutThreeInnerG2_holds Sec4.k419AutThreeOuterG2_holds
           Sec4.k419AutThreeInnerF4_holds Sec4.k419AutThreeOuterF4_holds
           Sec4.k419AutThreeInnerTits_holds Sec4.k419AutThreeInnerU33_holds)
-    Hering88C.kF89JCentType419_holds Hering88C.inputs47ClassesD4_holds
+    Hering88C.kF89JCentType419_holds Sec4.inputs47ClassesD4_holds
 
 theorem kF88StepDCaseFourOdd_holds
     (h45 : Sec4.Item4_5) (h84 : Pair84A) (hF : KF84Field) : KF88StepDCaseFourOdd :=
@@ -36,7 +36,7 @@ theorem kF88StepDCaseFourOdd_holds
       Sec4.k419AutThreeInnerSp4_holds Sec4.k419AutThreeOuterSp4_holds Sec4.k419AutThreeInnerG2_holds
       Sec4.k419AutThreeOuterG2_holds Sec4.k419AutThreeInnerF4_holds Sec4.k419AutThreeOuterF4_holds
       Sec4.k419AutThreeInnerTits_holds Sec4.k419AutThreeInnerU33_holds)
-    Hering88C.kF89JCentType419_holds Hering88C.inputs47ClassesD4_holds
+    Hering88C.kF89JCentType419_holds Sec4.inputs47ClassesD4_holds
 
 theorem kF88Step_of_case1ShapesD83
     (h45 : Sec4.Item4_5) (h84 : Pair84A) (h83 : Item83) (hF : KF84Field)
@@ -48,7 +48,7 @@ theorem kF88Step_of_case1ShapesD83
             Sec4.k419AutThreeInnerG2_holds Sec4.k419AutThreeOuterG2_holds
             Sec4.k419AutThreeInnerF4_holds Sec4.k419AutThreeOuterF4_holds
             Sec4.k419AutThreeInnerTits_holds Sec4.k419AutThreeInnerU33_holds) Hering88C.kF89JCentType419_holds
-        (kF88Case1Inner_of_shapes Hering88C.inputs47ClassesD4_holds hF hA h1))
+        (kF88Case1Inner_of_shapes Sec4.inputs47ClassesD4_holds hF hA h1))
       (Hering88C.kF88StepDCaseTwo_holds h45 h84 hF).odd (kF88StepDCaseThreeOdd_holds h45 h84 hF)
       (kF88StepDCaseFourOdd_holds h45 h84 hF)
       (Hering88C.kF88StepDCaseFive_holds h45 h84 hF).odd) hL hF

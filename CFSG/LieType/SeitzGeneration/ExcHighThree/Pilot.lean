@@ -84,7 +84,7 @@ theorem f4RegularPure_two_of_pure
   intro K _ _ hres hK3
   have hnd : ¬ 3 ∣ Nat.card K := by omega
   obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag K TwClass.f4Six.w
-    (TwClass.w_theta TwClass.f4Six)
+    (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.f4Six)
   obtain ⟨ω, hω⟩ := exists_cube_root_langLevi K hnd D₁
   obtain ⟨z, hzbc, -, -, X, hX⟩ := f4TwistedFrame_of K hres hK3 D₁ ω hω
   exact ⟨z, ⟨X, hX⟩, fun E₀ hexp hcard D hreg e he he1 =>

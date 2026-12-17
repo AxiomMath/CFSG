@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGWAutCommon
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomial
 public import CFSG.LocalAnalysis.StandardType.GGRCSignedClass
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -23,17 +27,13 @@ theorem ggWAut_imprim_frame [Module.Finite (ZMod 3) V] {n : ℕ} (hn : Module.fi
     ∃ f : Module.Basis (Fin n) (ZMod 3) V, ∀ g ∈ R, GGMonomialIn f g :=
   ggRC_monomial_of_imprimitive (p := 3) hn R habs hgen himp
 
-private lemma ggWAutN_zmod3_trichotomy (x : ZMod 3) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  revert x
-  decide
-
 private lemma ggWAutN_monomial_pm1 {n : ℕ} (b : Fin n → V) (g : V ≃ₗ[ZMod 3] V) :
     GGMonomialIn b g ↔ ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod 3),
       (∀ i, c i = 1 ∨ c i = -1) ∧ ∀ i, g (b i) = c i • b (σ i) := by
   constructor
   · rintro ⟨σ, ε, hne, hε⟩
     refine ⟨σ, ε, fun i => ?_, hε⟩
-    rcases ggWAutN_zmod3_trichotomy (ε i) with h | h | h
+    rcases zmod_three_cases (ε i) with h | h | h
     · exact absurd h (hne i)
     · exact Or.inl h
     · exact Or.inr h
@@ -47,7 +47,7 @@ private lemma ggWAutN_even_pm1 {n : ℕ} (b : Fin n → V) (g : V ≃ₗ[ZMod 3]
   constructor
   · rintro ⟨σ, ε, hne, hprod, hε⟩
     refine ⟨σ, ε, fun i => ?_, hprod, hε⟩
-    rcases ggWAutN_zmod3_trichotomy (ε i) with h | h | h
+    rcases zmod_three_cases (ε i) with h | h | h
     · exact absurd h (hne i)
     · exact Or.inl h
     · exact Or.inr h
@@ -69,31 +69,6 @@ theorem ggWAut_monomial_type {n : ℕ} (hn : 5 ≤ n) (f : Module.Basis (Fin n) 
 private lemma ggWAutN_repr_basis {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V) (i : Fin n) :
     f.repr (f i) = Finsupp.single i (1 : ZMod 3) :=
   Module.Basis.repr_self f i
-
-private lemma ggWAutN_equivFun_basis {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V) (i : Fin n) :
-    f.equivFun (f i) = Pi.single i (1 : ZMod 3) := by
-  rw [Module.Basis.equivFun_apply, ggWAutN_repr_basis, Finsupp.single_eq_pi_single]
-
-private lemma ggWAutN_mono_unique {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V)
-    {g : V ≃ₗ[ZMod 3] V} {σ σ' : Equiv.Perm (Fin n)} {ε ε' : Fin n → ZMod 3}
-    (hε : ∀ i, ε i ≠ 0) (_hε' : ∀ i, ε' i ≠ 0)
-    (h : ∀ i, g (f i) = ε i • f (σ i)) (h' : ∀ i, g (f i) = ε' i • f (σ' i)) :
-    σ = σ' ∧ ε = ε' := by
-  have key : ∀ i, σ i = σ' i ∧ ε i = ε' i := by
-    intro i
-    have h1 : f.equivFun (g (f i)) = ε i • Pi.single (σ i) (1 : ZMod 3) := by
-      rw [h i, map_smul, ggWAutN_equivFun_basis]
-    have h2 : f.equivFun (g (f i)) = ε' i • Pi.single (σ' i) (1 : ZMod 3) := by
-      rw [h' i, map_smul, ggWAutN_equivFun_basis]
-    have hc := congrArg (fun x : Fin n → ZMod 3 => x (σ i)) (h1.symm.trans h2)
-    have hc' : ε i = ε' i * (Pi.single (σ' i) (1 : ZMod 3) : Fin n → ZMod 3) (σ i) := by
-      simpa [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul] using hc
-    by_cases hs : σ' i = σ i
-    · rw [hs, Pi.single_eq_same, mul_one] at hc'
-      exact ⟨hs.symm, hc'⟩
-    · rw [Pi.single_eq_of_ne (Ne.symm hs), mul_zero] at hc'
-      exact absurd hc' (hε i)
-  exact ⟨Equiv.Perm.ext (fun i => (key i).1), funext (fun i => (key i).2)⟩
 
 private noncomputable def ggWAutN_monoPerm {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V)
     (g : V ≃ₗ[ZMod 3] V) (hg : GGMonomialIn f g) : Equiv.Perm (Fin n) :=
@@ -123,13 +98,6 @@ private lemma ggWAutN_mono_of_htype {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3)
   · exact (h g).mp hg
   · obtain ⟨σ, ε, hε, -, hact⟩ := (h g).mp hg
     exact ⟨σ, ε, hε, hact⟩
-
-private lemma ggWAutN_zmod3_mul_self_all : ∀ x : ZMod 3, x ≠ 0 → x * x = 1 := by decide
-
-private lemma ggWAutN_zmod3_one_or_neg_one_all : ∀ x : ZMod 3, x ≠ 0 → x = 1 ∨ x = -1 := by
-  decide
-
-private lemma ggWAutN_zmod3_neg_one_ne_one : (-1 : ZMod 3) ≠ 1 := by decide
 
 private noncomputable def ggWAutN_signChange {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V)
     (i : Fin n) : V ≃ₗ[ZMod 3] V :=
@@ -266,7 +234,7 @@ private noncomputable def ggWAutN_phi {n : ℕ} (f : Module.Basis (Fin n) (ZMod 
   map_one' := by
     have hspec := ggWAutN_monoPerm_spec f ((1 : R) : V ≃ₗ[ZMod 3] V)
       (ggWAutN_mono_of_htype f R htype (1 : R) (1 : R).property)
-    have huniq := ggWAutN_mono_unique f
+    have huniq := ggQ2s08k4_mono_data_eq f
       (ggWAutN_monoEps_ne f _ _)
       (fun _ => one_ne_zero) hspec
       (fun i => by
@@ -297,7 +265,7 @@ private noncomputable def ggWAutN_phi {n : ℕ} (f : Module.Basis (Fin n) (ZMod 
         hx (ggWAutN_monoPerm f (y : V ≃ₗ[ZMod 3] V)
           (ggWAutN_mono_of_htype f R htype y y.property) i)]
       rw [smul_smul, Equiv.Perm.mul_apply]
-    have huniq := ggWAutN_mono_unique f
+    have huniq := ggQ2s08k4_mono_data_eq f
       (ggWAutN_monoEps_ne f ((x * y : R) : V ≃ₗ[ZMod 3] V)
         (ggWAutN_mono_of_htype f R htype (x * y) (x * y).property))
       (fun i => mul_ne_zero
@@ -315,7 +283,7 @@ private lemma ggWAutN_phi_surjective {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3
     Function.Surjective (ggWAutN_phi f R htype) := by
   intro τ
   refine ⟨⟨ggWAutN_permMap f τ, ggWAutN_permMap_mem_R f R htype τ⟩, ?_⟩
-  have h := ggWAutN_mono_unique f
+  have h := ggQ2s08k4_mono_data_eq f
     (ggWAutN_monoEps_ne f (ggWAutN_permMap f τ)
       (ggWAutN_mono_of_htype f R htype (ggWAutN_permMap f τ)
         (ggWAutN_permMap_mem_R f R htype τ)))
@@ -439,7 +407,7 @@ private lemma ggWAutN_Delta_sq {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V)
   have hbasis : ∀ i, (x * x) (f i) = f i := by
     intro i
     rw [mul_apply_eq_comp, hact i, map_smul, hact i, smul_smul,
-      ggWAutN_zmod3_mul_self_all (ε i) (hε i), one_smul]
+      zmod3_sq_eq_one (ε i) (hε i), one_smul]
   apply LinearEquiv.ext
   intro v
   have hmap : (x * x : V →ₗ[ZMod 3] V) = 1 := by
@@ -473,7 +441,7 @@ private lemma ggWAutN_twoSign_mem_Delta {n : ℕ} (f : Module.Basis (Fin n) (ZMo
   rw [Subgroup.mem_map]
   refine ⟨⟨ggWAutN_diagMap f (ggWAutN_twoSign a k) (ggWAutN_twoSign_ne a k), hR⟩, ?_, rfl⟩
   rw [MonoidHom.mem_ker]
-  have h := ggWAutN_mono_unique f
+  have h := ggQ2s08k4_mono_data_eq f
     (ggWAutN_monoEps_ne f _ (ggWAutN_mono_of_htype f R htype _ hR))
     (ggWAutN_twoSign_ne a k)
     (ggWAutN_monoPerm_spec f _ (ggWAutN_mono_of_htype f R htype _ hR))
@@ -550,7 +518,7 @@ private lemma ggWAutN_support_subsingleton {n : ℕ} (hn : 3 ≤ n) {x : Fin n �
       have h1 := congrArg (fun t => t * (x q)⁻¹) h1
       rw [mul_assoc, mul_inv_cancel₀ hq, mul_one] at h1
       exact h1.symm
-    exact absurd (hcp.symm.trans hcq) ggWAutN_zmod3_neg_one_ne_one
+    exact absurd (hcp.symm.trans hcq) neg_one_ne_one_zmod_three
   by_cases hsome : ∃ j, x j ≠ 0
   · obtain ⟨j, hj⟩ := hsome
     refine ⟨j, ?_⟩
@@ -699,9 +667,9 @@ theorem ggWAut_monomial_normalizer {n : ℕ} (hn : 5 ≤ n) (f : Module.Basis (F
     rw [map_zero, map_sub, map_smul, map_smul, ggWAutN_repr_basis,
       ggWAutN_repr_basis] at hrepr
     have hc := congrArg (fun y : Fin n →₀ ZMod 3 => y i) hrepr
-    simp only [Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.single_eq_same,
+    simp only [sub_apply, _root_.smul_apply, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne hii, smul_eq_mul, mul_one, mul_zero, sub_zero,
-      Finsupp.zero_apply] at hc
+      zero_apply] at hc
     exact (hεne i') hc
   have hσbij : Function.Bijective σ :=
     ⟨hσinj, Finite.injective_iff_surjective.mp hσinj⟩
@@ -719,7 +687,7 @@ theorem ggWAut_monomial_mem {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V)
     · exfalso
       have hne : ∏ i, ε i ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun i _ => hε i)
       have hneg : ∏ i, ε i = -1 := by
-        rcases ggWAutN_zmod3_one_or_neg_one_all _ hne with h | h
+        rcases omm_sign_eq _ hne with h | h
         · exact absurd h hprod
         · exact h
       have hn : 0 < n := by
@@ -765,11 +733,11 @@ theorem ggWAut_monomial_mem {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V)
         rwa [← hR] at this
       have hnotEven : ¬ GGMonomialEvenIn f s := by
         rintro ⟨τ, δ, hδ, hδprod, hδact⟩
-        have huniq := ggWAutN_mono_unique f hδ hεs hδact hs_apply
+        have huniq := ggQ2s08k4_mono_data_eq f hδ hεs hδact hs_apply
         have hprodδ : ∏ i, δ i = -1 := by
           rw [huniq.2, ggWAutN_signChange_prod f i0]
         rw [hδprod] at hprodδ
-        exact absurd hprodδ (Ne.symm ggWAutN_zmod3_neg_one_ne_one)
+        exact absurd hprodδ (Ne.symm neg_one_ne_one_zmod_three)
       exact hnotEven ((hD s).mp hsR)
 
 end Imprim

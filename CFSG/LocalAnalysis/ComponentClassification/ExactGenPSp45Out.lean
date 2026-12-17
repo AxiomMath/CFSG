@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentationOdd
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -78,21 +79,6 @@ theorem card_outer_dvd_two [Finite K] (hodd : ringChar K ≠ 2) (hσ : ∀ σ : 
     exact Nat.gcd_dvd_right _ _
   rw [h1]
   exact h2.trans (h3.trans h4)
-
-private theorem ringChar_ne_two_of_card_five [Finite K] (hK : Nat.card K = 5) :
-    ringChar K ≠ 2 := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  have h5 : (5 : K) = 0 := by
-    have h := FiniteField.cast_card_eq_zero K
-    rw [Fintype.card_eq_nat_card, hK] at h
-    exact_mod_cast h
-  have h2 : (2 : K) = 0 := by
-    have := ringChar.Nat.cast_ringChar (R := K)
-    rw [h] at this
-    exact_mod_cast this
-  have h1 : (1 : K) = 0 := by linear_combination h5 - 2 * h2
-  exact one_ne_zero h1
 
 private theorem ringAut_eq_one_of_card_five (hK : Nat.card K = 5) (σ : K ≃+* K) : σ = 1 := by
   obtain ⟨-, -, -, -, hcard, -⟩ :=

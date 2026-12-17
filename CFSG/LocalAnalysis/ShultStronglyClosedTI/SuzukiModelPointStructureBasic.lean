@@ -4,6 +4,7 @@ public import CFSG.LieType.Ree.SuzukiOvoidAction
 public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.CharacterTheory.TwoRankLowerBound.Helpers
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -38,17 +39,12 @@ theorem suzukiSElt_smul_suzukiLine_zero
     suzukiSElt a K u v • suzukiLine a K 0 0 = suzukiLine a K u v := by
   rw [suzukiSElt_smul_suzukiLine hK, add_zero, add_zero, mul_zero, add_zero]
 
-theorem suzukiDElt_smul_suzukiLine_zero
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) (l : Kˣ) :
-    suzukiDElt a K l • suzukiLine a K 0 0 = suzukiLine a K 0 0 := by
-  rw [(suzuki_ovoid_torus_action a hK l 0 0).2, mul_zero, mul_zero]
-
 theorem suzukiT_le_stabilizer_suzukiLine
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     suzukiT a K ≤ MulAction.stabilizer (suzukiGroup a K) (suzukiLine a K 0 0) :=
   (Subgroup.closure_le _).2 (by
     rintro _ ⟨l, rfl⟩
-    exact suzukiDElt_smul_suzukiLine_zero hK l)
+    exact LieType.Ree.suzukiDElt_smul_suzukiLine_zero hK l)
 
 theorem suzuki_two_point_stabilizer
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
@@ -60,7 +56,7 @@ theorem suzuki_two_point_stabilizer
   obtain ⟨hα, hβ⟩ := Subgroup.mem_inf.1 hg
   rw [hB] at hα
   obtain ⟨u, v, l, rfl⟩ := (mem_suzukiB_iff hK).1 hα
-  rw [MulAction.mem_stabilizer_iff, mul_smul, suzukiDElt_smul_suzukiLine_zero hK,
+  rw [MulAction.mem_stabilizer_iff, mul_smul, LieType.Ree.suzukiDElt_smul_suzukiLine_zero hK,
     suzukiSElt_smul_suzukiLine_zero hK, suzukiLine_eq_iff] at hβ
   obtain ⟨rfl, rfl⟩ := hβ
   rw [suzukiSElt_zero_zero hK, one_mul]
@@ -74,9 +70,6 @@ theorem index_suzukiU (hK : Nat.card K = 2 ^ (2 * a + 1)) :
   rw [h]
   ring
 
-theorem odd_two_pow_sub_one (n : ℕ) (hn : n ≠ 0) : Odd (2 ^ n - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, hn⟩) odd_one
-
 theorem exists_sylow_eq_suzukiU (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ∃ P : Sylow 2 (suzukiGroup a K), (P : Subgroup (suzukiGroup a K)) = suzukiU a K := by
   have hp : IsPGroup 2 (suzukiU a K) := IsPGroup.of_card (n := 2 * (2 * a + 1)) (by
@@ -85,7 +78,7 @@ theorem exists_sylow_eq_suzukiU (hK : Nat.card K = 2 ^ (2 * a + 1)) :
   have hidx : ¬2 ∣ (suzukiU a K).index := by
     rw [index_suzukiU hK, Nat.Prime.dvd_mul Nat.prime_two, not_or, ← even_iff_two_dvd,
       ← even_iff_two_dvd, Nat.not_even_iff_odd, Nat.not_even_iff_odd]
-    exact ⟨odd_two_pow_sub_one _ (by omega),
+    exact ⟨binary_parameter_predecessor_odd _ (by omega),
       (Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, by omega⟩, two_ne_zero⟩).add_one⟩
   exact ⟨hp.toSylow hidx, IsPGroup.toSylow_coe hp hidx⟩
 
@@ -240,7 +233,7 @@ theorem fusionStronglyEmbedded_suzukiB
       ← Subgroup.map_inf_eq _ _ _ hinj, suzuki_two_point_stabilizer hK,
       Subgroup.card_map_of_injective hinj,
       (suzuki_borel_structure hK).2.2.1]
-    exact odd_two_pow_sub_one _ (by omega)
+    exact binary_parameter_predecessor_odd _ (by omega)
 
 theorem isElemAbelian_suzukiZ0 (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     CFSG.Open.IsElemAbelian 2 (suzukiZ0 a K) := by

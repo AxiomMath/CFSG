@@ -1,6 +1,8 @@
 module
 
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -14,15 +16,9 @@ section Polar
 
 variable (Q : QuadraticForm K V)
 
-theorem polar_self_eq_two_mul (x : V) : polar Q x x = 2 * Q x := by
-  rw [polar_self, nsmul_eq_mul, Nat.cast_ofNat]
-
 variable {Q} in
 theorem polar_self_eq_zero {x : V} (hx : Q x = 0) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul, hx, mul_zero]
-
-theorem map_smul_eq_sq (c : K) (x : V) : Q (c • x) = c ^ 2 * Q x := by
-  rw [QuadraticMap.map_smul, smul_eq_mul, pow_two]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hx, mul_zero]
 
 theorem polar_smul_left_eq (c : K) (x y : V) : polar Q (c • x) y = c * polar Q x y := by
   rw [polar_smul_left, smul_eq_mul]
@@ -171,3 +167,239 @@ end HypPair
 end HypPair
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.NonClassical
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem hypPair_ext {P P' : HypPair Q} (h1 : P.e = P'.e) (h2 : P.f = P'.f) : P = P' := by
+  obtain ⟨e, f, a, b, c⟩ := P
+  obtain ⟨e', f', a', b', c'⟩ := P'
+  simp only at h1 h2
+  subst h1 h2
+  rfl
+
+end CFSG.ClassicalInvolution.RouteD.NonClassical
+
+namespace CFSG.StandardType.ClassicalBlocks
+
+public lemma ggJS1_mem_adjoin_comm {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+    {S : Set (GL ι K)} {g : Matrix ι ι K}
+    (hg : ∀ s ∈ S, (s : Matrix ι ι K) * g = g * (s : Matrix ι ι K))
+    {ε : Matrix ι ι K} (hε : ε ∈ Algebra.adjoin K (Units.val '' S)) :
+    g * ε = ε * g := by
+  have hAle : Algebra.adjoin K (Units.val '' S) ≤
+      Subalgebra.centralizer K ({g} : Set (Matrix ι ι K)) := by
+    refine Algebra.adjoin_le ?_
+    rintro y ⟨s, hs, rfl⟩
+    change (s : Matrix ι ι K) ∈ Subalgebra.centralizer K ({g} : Set (Matrix ι ι K))
+    rw [Subalgebra.mem_centralizer_iff]
+    intro z hz
+    rw [Set.mem_singleton_iff] at hz
+    subst hz
+    exact (hg s hs).symm
+  exact (Subalgebra.mem_centralizer_iff K).mp (hAle hε) g (Set.mem_singleton g)
+
+end CFSG.StandardType.ClassicalBlocks
+
+namespace CFSG
+
+public lemma rck_inv_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+    (m : GL ι F) {ε : Matrix ι ι F}
+    (hm : (m : Matrix ι ι F) * ε = ε * (m : Matrix ι ι F)) :
+    (((m⁻¹ : GL ι F)) : Matrix ι ι F) * ε = ε * (((m⁻¹ : GL ι F)) : Matrix ι ι F) := by
+  have hmm : (m : Matrix ι ι F) * (((m⁻¹ : GL ι F)) : Matrix ι ι F) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hm'm : (((m⁻¹ : GL ι F)) : Matrix ι ι F) * (m : Matrix ι ι F) = 1 := by
+    rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
+  calc (((m⁻¹ : GL ι F)) : Matrix ι ι F) * ε
+      = (((m⁻¹ : GL ι F)) : Matrix ι ι F) * ε *
+          ((m : Matrix ι ι F) * (((m⁻¹ : GL ι F)) : Matrix ι ι F)) := by
+        rw [hmm, Matrix.mul_one]
+    _ = (((m⁻¹ : GL ι F)) : Matrix ι ι F) * (ε * (m : Matrix ι ι F)) *
+          (((m⁻¹ : GL ι F)) : Matrix ι ι F) := by simp only [Matrix.mul_assoc]
+    _ = (((m⁻¹ : GL ι F)) : Matrix ι ι F) * ((m : Matrix ι ι F) * ε) *
+          (((m⁻¹ : GL ι F)) : Matrix ι ι F) := by rw [← hm]
+    _ = ε * (((m⁻¹ : GL ι F)) : Matrix ι ι F) := by
+        rw [← Matrix.mul_assoc (((m⁻¹ : GL ι F)) : Matrix ι ι F)
+              (m : Matrix ι ι F) ε, hm'm, Matrix.one_mul]
+
+end CFSG
+
+namespace CFSG.ClassicalInvolution.RouteD
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+open scoped MatrixGroups
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem hypOrth_symm {P P' : HypPair Q} (h : P.Orth P') : P'.Orth P :=
+  ⟨by rw [polar_comm]; exact h.ee, by rw [polar_comm]; exact h.fe,
+    by rw [polar_comm]; exact h.ef, by rw [polar_comm]; exact h.ff⟩
+
+end CFSG.ClassicalInvolution.RouteD
+
+namespace CFSG.ClassicalGroups.Orthogonal
+open Module
+open QuadraticMap
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem _root_.CFSG.SeitzReduction.SymplecticPilot.omegaInv_exists_polar_eq_one (hQ : (polarBilin Q).Nondegenerate) {x : V} (hx : x ≠ 0) :
+    ∃ v, polar Q v x = 1 := by
+  obtain ⟨v, hv⟩ := exists_polar_ne_zero hQ hx
+  have hv' : polar Q v x ≠ 0 := by rwa [polar_comm]
+  exact ⟨(polar Q v x)⁻¹ • v, by rw [polar_smul_left_eq, inv_mul_cancel₀ hv']⟩
+
+end CFSG.ClassicalGroups.Orthogonal
+
+namespace CFSG
+open scoped commutatorElement MatrixGroups
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem vecMulVec_mulVec_basis {ι : Type} [Fintype ι] (u w x : ι → K) :
+    vecMulVec u w *ᵥ x = (w ⬝ᵥ x) • u := by
+  ext i
+  simp only [mulVec, dotProduct, vecMulVec_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  ring
+
+end CFSG
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.OrthQ8
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} {S : Type} [Group S]
+
+omit [Group S] in
+public theorem _root_.CFSG.RankThree.PartOne.CTP.exists_anisotropic_of_nondegenerate (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V] :
+    ∃ v : V, Q v ≠ 0 := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨v, hv⟩ := exists_ne (0 : V)
+  obtain ⟨w, hw⟩ := exists_polar_ne_zero hQ hv
+  apply hw
+  show Q (v + w) - Q v - Q w = 0
+  rw [hcon, hcon, hcon, sub_zero, sub_zero]
+
+end CFSG.ClassicalInvolution.Q3.TL4.OrthQ8
+
+namespace CFSG.StandardType.LieKnownR2.POmega.Radical
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+open scoped commutatorElement
+
+public theorem o2_linearIndependent_apply {K V : Type} [Field K] [AddCommGroup V]
+    [Module K V] {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') :
+    LinearIndependent K ![P.e, P'.e] := by
+  rw [LinearIndependent.pair_iff]
+  intro s t hst
+  have h1 := congrArg (polar Q P.f) hst
+  have h2 := congrArg (polar Q P'.f) hst
+  simp only [polar_add_right, polar_smul_right_eq, P.polar_fe, h.fe, polar_comm Q P'.f P.e,
+    h.ef, P'.polar_fe, polar_zero_right] at h1 h2
+  exact ⟨by linear_combination h1, by linear_combination h2⟩
+
+end CFSG.StandardType.LieKnownR2.POmega.Radical
+
+namespace CFSG.LieType.SeitzGeneration.RootPairOrth
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem polar_plane {c₁ c₂ : V} (h1 : Q c₁ = 0) (h2 : Q c₂ = 0) (h12 : polar Q c₁ c₂ = 0)
+    (a b a' b' : K) : polar Q (a • c₁ + b • c₂) (a' • c₁ + b' • c₂) = 0 := by
+  have h21 : polar Q c₂ c₁ = 0 := by rw [polar_comm, h12]
+  simp only [polar_add_left, polar_add_right, polar_smul_left_eq, polar_smul_right_eq,
+    polar_self_eq_zero h1, polar_self_eq_zero h2, h12, h21]
+  ring
+
+end CFSG.LieType.SeitzGeneration.RootPairOrth
+
+namespace CFSG.LieType.SeitzGeneration.RootPairOrth
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem Q_plane {c₁ c₂ : V} (h1 : Q c₁ = 0) (h2 : Q c₂ = 0) (h12 : polar Q c₁ c₂ = 0) (a b : K) :
+    Q (a • c₁ + b • c₂) = 0 := by
+  rw [QuadraticMap.map_add Q (a • c₁) (b • c₂), map_smul_eq_sq, map_smul_eq_sq, h1, h2,
+    polar_smul_left_eq, polar_smul_right_eq, h12]
+  ring
+
+end CFSG.LieType.SeitzGeneration.RootPairOrth
+
+namespace CFSG.RankThree.GF2n.Stroth80
+variable {K : Type*} {E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
+
+omit [FiniteDimensional K E] in
+public theorem _root_.CFSG.ClassicalGroups.Orthogonal.FramedPlanes.orthogonal_sup_eq_inf (B : LinearMap.BilinForm K E) (U W : Submodule K E) :
+    B.orthogonal (U ⊔ W) = B.orthogonal U ⊓ B.orthogonal W := by
+  ext x
+  simp only [LinearMap.BilinForm.mem_orthogonal_iff, Submodule.mem_inf]
+  constructor
+  · intro h
+    exact ⟨fun u hu => h u (Submodule.mem_sup_left hu), fun w hw => h w (Submodule.mem_sup_right hw)⟩
+  · rintro ⟨hU, hW⟩ n hn
+    obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hn
+    rw [map_add, LinearMap.add_apply, hU u hu, hW w hw, add_zero]
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+open scoped MatrixGroups
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} [FiniteDimensional K V]
+
+omit [FiniteDimensional K V] in
+public theorem orth_of_mem {U U' : Submodule K V} (horth : ∀ x ∈ U, ∀ y ∈ U', polar Q x y = 0)
+    {P P' : HypPair Q} (he : P.e ∈ U) (hf : P.f ∈ U) (he' : P'.e ∈ U') (hf' : P'.f ∈ U') :
+    P.Orth P' :=
+  ⟨horth _ he _ he', horth _ he _ hf', horth _ hf _ he', horth _ hf _ hf'⟩
+
+end CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
+
+namespace CFSG
+
+public lemma tck_factor {A K E : Type*} [Ring A] [Ring K] [Ring E] (π : A →+* K)
+    (hπ : Function.Surjective π) (ρ : A →+* E) (hker : ∀ a, π a = 0 → ρ a = 0) :
+    ∃ φ : K →+* E, ∀ a, φ (π a) = ρ a :=
+  ⟨RingHom.liftOfSurjective π hπ ⟨ρ, fun a ha => hker a ha⟩, fun a =>
+    RingHom.liftOfSurjective_comp_apply π hπ ⟨ρ, fun a ha => hker a ha⟩ a⟩
+
+end CFSG
+
+namespace CFSG.ClassicalGroups.Orthogonal
+open Module
+open QuadraticMap
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem axis_map_eq_zero {P R : HypPair Q} (h : P.Orth R) {x : V}
+    (hx : x ∈ Submodule.span K {P.e, R.e}) : Q x = 0 := by
+  obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hx
+  rw [QuadraticMap.map_add Q, QuadraticMap.map_smul, QuadraticMap.map_smul, P.Q_e, R.Q_e,
+    polar_smul_left, polar_smul_right, h.ee]
+  simp
+
+end CFSG.ClassicalGroups.Orthogonal
+
+namespace CFSG
+
+public theorem _root_.CFSG.GroupTheory.WeirSylow.finrank_quadPlus_space {K : Type} [Field K] (ℓ : ℕ) :
+    Module.finrank K (Fin ℓ ⊕ Fin ℓ → K) = 2 * ℓ := by
+  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
+  ring
+
+end CFSG
+
+namespace CFSG.StandardType.OmNonsplit
+
+public theorem zpow_apply_eq_self {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+    {a : V ≃ₗ[K] V} {v : V} (h : a v = v) (k : ℤ) : (a ^ k) v = v := by
+  have hs : a ∈ MulAction.stabilizer (V ≃ₗ[K] V) v := h
+  exact Subgroup.zpow_mem _ hs k
+
+end CFSG.StandardType.OmNonsplit

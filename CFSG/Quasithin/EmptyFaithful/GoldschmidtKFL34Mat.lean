@@ -33,47 +33,6 @@ theorem mem_linearAutGroup_of_pow_three (hk : Nat.card k = 4) {α : MulAut (proj
   rw [hσ] at hdvd
   omega
 
-theorem comm_of_conjAut_fixes [CharP k 2] {B : GL (Fin 3) k} {A : SpecialLinearGroup (Fin 3) k}
-    (hA : A ∈ unitriangular 3 k) (h : conjAut 3 k B (proj 3 k A) = proj 3 k A) :
-    (B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k) =
-      (A : Matrix (Fin 3) (Fin 3) k) * (B : Matrix (Fin 3) (Fin 3) k) := by
-  rw [conjAut_proj, proj_eq_proj_iff] at h
-  obtain ⟨c, -, hc⟩ := mem_scalars.mp h
-  set S := CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 k B A
-    with hSdef
-  have hmul : ((S * (S⁻¹ * A) : SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) =
-      (S : Matrix (Fin 3) (Fin 3) k) *
-        ((S⁻¹ * A : SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) :=
-    Matrix.SpecialLinearGroup.coe_mul _ _
-  have hA' : (A : Matrix (Fin 3) (Fin 3) k) =
-      (S : Matrix (Fin 3) (Fin 3) k) * Matrix.scalar (Fin 3) (c : k) :=
-    calc (A : Matrix (Fin 3) (Fin 3) k)
-        = ((S * (S⁻¹ * A) : SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) := by
-          rw [mul_inv_cancel_left]
-      _ = (S : Matrix (Fin 3) (Fin 3) k) * Matrix.scalar (Fin 3) (c : k) := by rw [hmul, hc]
-  rw [hSdef, coe_slConjugation, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
-    Matrix.mul_smul, mul_one] at hA'
-  have htr := congrArg Matrix.trace hA'
-  have hcyc : Matrix.trace ((B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k) *
-      ((B⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k)) =
-      Matrix.trace (A : Matrix (Fin 3) (Fin 3) k) := by
-    rw [Matrix.trace_mul_comm, ← mul_assoc, Units.inv_mul, one_mul]
-  rw [Matrix.trace_smul, hcyc] at htr
-  obtain ⟨-, hdiag⟩ := hA
-  have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  have htrA : Matrix.trace (A : Matrix (Fin 3) (Fin 3) k) = 1 := by
-    rw [Matrix.trace_fin_three, hdiag 0, hdiag 1, hdiag 2]
-    linear_combination h2
-  rw [htrA] at htr
-  have hc1 : (c : k) = 1 := by simpa using htr.symm
-  rw [hc1, one_smul] at hA'
-  calc (B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k)
-      = ((B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k) *
-        ((B⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k)) * (B : Matrix (Fin 3) (Fin 3) k) := by
-        rw [mul_assoc ((B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k)),
-          Units.inv_mul, mul_one]
-    _ = (A : Matrix (Fin 3) (Fin 3) k) * (B : Matrix (Fin 3) (Fin 3) k) := by rw [← hA']
-
 theorem eq_scalar_of_comm [CharP k 2] {C A : Matrix (Fin 3) (Fin 3) k}
     (h10 : A 1 0 = 0) (h21 : A 2 1 = 0)
     (h00 : A 0 0 = 1) (h11 : A 1 1 = 1) (h22 : A 2 2 = 1)
@@ -137,7 +96,7 @@ theorem eq_one_of_fixes (hk : Nat.card k = 4) {α : MulAut (projectiveSL 3 k)} (
   have hAm := comm_of_conjAut_fixes (B := B) hA (by rw [hB]; exact hfix)
   have hB3 : ∃ u : kˣ, B ^ 3 = GeneralLinearGroup.scalar (Fin 3) u := by
     have : conjAut 3 k (B ^ 3) = 1 := by rw [map_pow, hB, hα3]
-    exact (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).mp this
+    exact (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).mp this
   obtain ⟨u, hu⟩ := hB3
   have hC3 : (B : Matrix (Fin 3) (Fin 3) k) * B * B = Matrix.scalar (Fin 3) (u : k) := by
     have := congrArg (fun g : GL (Fin 3) k => (g : Matrix (Fin 3) (Fin 3) k)) hu

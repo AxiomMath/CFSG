@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.CentralBinarySubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem fixedSpace_map_conj {A : Type} [Group A] {q : ℕ} {W : Type} [AddCommGr
 
 theorem conjOnP_mem_Bstar (hc : BinaryActionRankCounterexample G p P T B e ρ) (b : B) :
     conjOnP P hc.faithfulBinaryIrreducibleAction.normal b.val ∈ Bstar P B :=
-  Subgroup.mem_map.mpr ⟨⟨b.val, mem_normalizer hc.faithfulBinaryIrreducibleAction.normal b.val⟩,
+  Subgroup.mem_map.mpr ⟨⟨b.val, normalizer_of_normal hc.faithfulBinaryIrreducibleAction.normal b.val⟩,
     Subgroup.mem_subgroupOf.mpr b.2, rfl⟩
 
 theorem conjugate_hyperplane (hc : BinaryActionRankCounterexample G p P T B e ρ) (he : Odd e)

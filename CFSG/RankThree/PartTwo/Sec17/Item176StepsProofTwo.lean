@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,7 +68,7 @@ theorem card_closure_pair {x y : G} (hx : orderOf x = 3) (hy : orderOf y = 3)
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_zpow (show Commute x y from hxy) i j).eq
   obtain ⟨hcard, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm
-  rw [inf_zpowers_eq_bot hy hyx, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
+  rw [inf_zpowers_eq_bot_of_not_mem' hy hyx, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
     hx, hy] at hcard
   rw [hcl, hcard]
 

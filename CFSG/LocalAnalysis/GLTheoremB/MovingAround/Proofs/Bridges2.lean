@@ -22,7 +22,7 @@ theorem lemma133_comp_holds : Sec13g.Lemma133_compStatement := by
   intro G _ _ m p B M E A D T h L hL
   have hp : p.Prime := h.standing.prime
   obtain ⟨g, hg, L0, hL0, rfl⟩ := Lemma137b.istar_component' hp hL
-  exact glaPComponent_conj_mem hL0.1 hg
+  exact Inputs1115.glaPComponent_conj_of_mem hL0.1 hg
 
 end Bridges2
 

@@ -257,7 +257,7 @@ theorem mem_pCoreOf_sup_of_centralizes {H K T : Subgroup G} (hH : H = K ⊔ T)
     rw [e]
     exact h1
   have hHC : H ≤ Subgroup.normalizer (C : Set G) := fun h hh =>
-    B6.mem_normalizer_of_forall_mem (fun c hc => hconj h hh c hc)
+    r5e_mem_normalizer_of_conj (fun c hc => hconj h hh c hc)
       (fun c hc => by simpa using hconj h⁻¹ (H.inv_mem hh) c hc)
   have hCK : ∀ c ∈ C, c ∈ K → c ∈ pCoreOf 2 K := fun c hc hcK =>
     mem_pCoreOf_of_centralizes hKL hcK hc.2.2
@@ -351,7 +351,7 @@ theorem commutator_mem_of_fix {K P : Subgroup G} (hKL : IsPSL 3 2 2 (O2Q K))
   have hαk : ∀ k : ↥K, α (k : O2Q K) = ((φ k : ↥K) : O2Q K) := fun k => rfl
   have hfix : ∀ k : ↥K, α (k : O2Q K) = k ↔ v * k * v⁻¹ * (k : G)⁻¹ ∈ pCoreOf 2 K := by
     intro k
-    rw [hαk, QuotientGroup.eq_iff_div_mem, ← mem_pCoreOf_iff_pCore, div_eq_mul_inv,
+    rw [hαk, QuotientGroup.eq_iff_div_mem, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, div_eq_mul_inv,
       Subgroup.coe_mul, Subgroup.coe_inv, hφk]
   have hα2 : α * α = 1 := by
     ext x
@@ -380,7 +380,7 @@ theorem commutator_mem_of_fix {K P : Subgroup G} (hKL : IsPSL 3 2 2 (O2Q K))
         simpa using (orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq hb)))
       rw [this, QuotientGroup.mk_one]
     refine orderOf_eq_prime hpow fun h1 => ?_
-    rw [QuotientGroup.eq_one_iff, ← mem_pCoreOf_iff_pCore] at h1
+    rw [QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h1
     obtain ⟨j, hj⟩ := (pCoreOf_isPGroup 2 K) ⟨b, h1⟩
     have hj' : b ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
     have hdvd : orderOf b ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj'

@@ -121,7 +121,7 @@ theorem not_Vn_four_le (h : GoldHyp3 A B z V) (hBR : ¬ Vn V 2 (p 0) ≤ ballSta
     fun hw => ⟨ballStab_le_stab_of_dist_le (n := 1) (dist_eq_one_iff_adj.mpr hadj.symm).le hw,
       ballStab_le_stab 1 _ hw⟩
   obtain ⟨u, huV, huT, huQ⟩ := c.exists_u h
-  obtain ⟨g₀, hg₀W, hg₀Q⟩ := IsConcreteLE.not_le_iff_exists.1 hBR
+  obtain ⟨g₀, hg₀W, hg₀Q⟩ := not_le_iff_exists_mem_notMem.1 hBR
   have hg₀T := hQT (c.Vn_two_le hg₀W)
   have hZa : Zv z (p (m - 1)) ≤ Vn V 2 (p 0) := by
     rw [← c.twin h hBR]
@@ -146,7 +146,7 @@ theorem Vv_le_Vn_four (h : GoldHyp3 A B z V) (hBR : ¬ Vn V 2 (p 0) ≤ ballStab
     c.adj_pred (i := m) (by omega) (by omega)
   have hadj2 : (graph (A ⊔ B) A B).Adj (p (m - 2)) (p (m - 1)) :=
     c.adj' (i := m - 2) (j := m - 1) (by omega) (by omega)
-  obtain ⟨g₁, hg₁A, hg₁Q⟩ := IsConcreteLE.not_le_iff_exists.1 (c.not_Vn_four_le h hBR)
+  obtain ⟨g₁, hg₁A, hg₁Q⟩ := not_le_iff_exists_mem_notMem.1 (c.not_Vn_four_le h hBR)
   have hg₁2 : g₁ ∈ ballStab 1 (p (m - 2)) := hA2 hg₁A
   have hg₁s2 : g₁ ∈ stab (p (m - 2)) := ballStab_le_stab 1 _ hg₁2
   have hg₁s1 : g₁ ∈ stab (p (m - 1)) :=
@@ -279,8 +279,8 @@ theorem false_of_BR_large (h : GoldHyp3 A B z V) (hBR : ¬ Vn V 2 (p 0) ≤ ball
     ⟨ballStab_le_stab_of_dist_le (n := 1) (dist_eq_one_iff_adj.mpr hadj2.symm).le hw,
       ballStab_le_stab 1 _ hw⟩
   obtain ⟨u, huV, huT, huQ⟩ := c.exists_u h
-  obtain ⟨g₀, hg₀W, hg₀Q⟩ := IsConcreteLE.not_le_iff_exists.1 hBR
-  obtain ⟨g₁, hg₁A, hg₁Q⟩ := IsConcreteLE.not_le_iff_exists.1 (c.not_Vn_four_le h hBR)
+  obtain ⟨g₀, hg₀W, hg₀Q⟩ := not_le_iff_exists_mem_notMem.1 hBR
+  obtain ⟨g₁, hg₁A, hg₁Q⟩ := not_le_iff_exists_mem_notMem.1 (c.not_Vn_four_le h hBR)
   have hg₀T := hQT (c.Vn_two_le hg₀W)
   have hg₁T := hQT2 (hA2 hg₁A)
   have hZa : Zv z (p (m - 1)) ≤ Vn V 4 (p 0) := by

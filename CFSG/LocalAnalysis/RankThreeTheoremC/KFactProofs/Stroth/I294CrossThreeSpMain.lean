@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeSpConj
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeProj
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeModelDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,15 +16,6 @@ namespace Sp6
 section Main
 
 variable {K : Type} [Field K]
-
-theorem three_ne_zero_of_not_dvd_card [Finite K] (h : ¬ 3 ∣ Nat.card K) : (3 : K) ≠ 0 := by
-  intro h0
-  have : Fintype K := Fintype.ofFinite K
-  have h3 : ((3 : ℕ) : K) = 0 := by exact_mod_cast h0
-  have : CharP K 3 := (CharP.charP_iff_prime_eq_zero Nat.prime_three).mpr h3
-  obtain ⟨m, -, hm⟩ := FiniteField.card K 3
-  rw [← Nat.card_eq_fintype_card] at hm
-  exact h (hm ▸ dvd_pow_self 3 m.pos.ne')
 
 @[expose] def cycThree (K : Type) [Field K] : Matrix.SpecialLinearGroup (Fin 2) K :=
   ⟨!![0, -1; 1, -1], by simp [Matrix.det_fin_two_of]⟩
@@ -144,7 +136,7 @@ end Sp6
 
 theorem i294CrossModelPSp6_holds : I294CrossModelPSp6 := by
   intro K _ _ hK x hx
-  have h3 : (3 : K) ≠ 0 := Sp6.three_ne_zero_of_not_dvd_card hK
+  have h3 : (3 : K) ≠ 0 := three_ne_zero_of_not_dvd_card hK
   have hx3 : x ^ 3 = 1 := by
     have h := pow_orderOf_eq_one x
     rwa [hx] at h

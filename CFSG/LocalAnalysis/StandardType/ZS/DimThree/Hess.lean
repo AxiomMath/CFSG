@@ -87,7 +87,7 @@ private lemma translate_eigenspace_le_of_conj_mul_eq_scalar_zh {x g : GL (Fin 3)
   rw [CFSG.RankThree.SubgroupLists.mem_translate] at hu
   obtain ⟨v, hv, rfl⟩ := hu
   rw [Module.End.mem_eigenspace_iff] at hv ⊢
-  rw [Matrix.toLin'_apply] at hv ⊢
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv ⊢
   have hxg := mul_eq_smul_mul_inv_zh hd
   have hxinv := inv_mulVec_eq_inv_smul_zh hv
   calc (x : Matrix (Fin 3) (Fin 3) (ZMod p)) *ᵥ

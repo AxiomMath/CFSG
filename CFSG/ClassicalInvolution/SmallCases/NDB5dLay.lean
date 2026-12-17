@@ -52,6 +52,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -138,7 +139,7 @@ theorem weak_closure_of_vertexLayer_core {K : Subgroup G} {z : G} (hS : SettingC
     exact absurd h2 (by decide)
   have hi₀ : C₁.D.tag i₀ = .PSL ∧ C₁.D.rank i₀ = 2 := by
     obtain ⟨j, hj, -⟩ := C₁.exists_A1_of_K
-    rcases eq_or_eq_of_card_two VL.card VL.ne j with rfl | rfl
+    rcases eq_cases_of_card_two VL.card VL.ne j with rfl | rfl
     · exact hj
     · exact absurd hj hi₁
   have hz₁ : z₁ = t₁ * t₁ := hax.sq₁.symm

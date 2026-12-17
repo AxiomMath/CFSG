@@ -8,6 +8,8 @@ public import CFSG.LieType.Chevalley.ParabolicRadicalNormalizer
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.LieType.Chevalley.BruhatDecomposition
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -31,23 +33,10 @@ theorem eq_of_inf_normalizer_le [Finite G] {p : ℕ} [Fact p.Prime] {Q R : Subgr
     have : (⟨x, hx⟩ : Q) ∈ R.subgroupOf Q := htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this
   have : Group.IsNilpotent Q := hQ.isNilpotent
-  obtain ⟨x, hxN, hxR⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxR⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (R.subgroupOf Q) hlt)
   rw [← Subgroup.subgroupOf_normalizer_eq hRQ, Subgroup.mem_subgroupOf] at hxN
   exact hxR (Subgroup.mem_subgroupOf.mpr (hN (Subgroup.mem_inf.mpr ⟨x.2, hxN⟩)))
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hA x, hB x]
-
-theorem map_conj_le_of_le {P A : Subgroup G} {g : G} (hg : g ∈ P) (hA : A ≤ P) :
-    A.map (MulAut.conj g).toMonoidHom ≤ P := by
-  rintro _ ⟨a, ha, rfl⟩
-  exact mul_mem (mul_mem hg (hA ha)) (inv_mem hg)
 
 end General
 
@@ -58,12 +47,8 @@ theorem rootSubgroup_le_parabolicSubgroup_of_neg {J : Set (Fin τ.rank)} {β : F
   obtain ⟨w, hw, j, hj, hwj⟩ := exists_mem_parabolicWeylGroup_smul _ (-β) rfl hβ
   have hβw : β = w • (-Pi.single j 1 : Fin τ.rank → ℤ) := by rw [smul_neg, hwj, neg_neg]
   rw [hβw, ← (canonical_weyl_root_transport τ K).2.1 w _ (isRoot_neg_single τ j)]
-  exact map_conj_le_of_le (canonicalRep_mem_parabolicSubgroup hw)
+  exact conjSub_le_of_mem (canonicalRep_mem_parabolicSubgroup hw)
     ((rootSubgroup_neg_single_le_parabolicLevi hj).trans (parabolicLevi_le_parabolicSubgroup J))
-
-theorem rootSubgroup_le_posUnipotent {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
-    (hpos : 0 < height α) : rootSubgroup τ K α ≤ posUnipotent τ K :=
-  le_biSup (rootSubgroup τ K) (show α ∈ {α | IsRoot τ α ∧ 0 < height α} from ⟨hα, hpos⟩)
 
 theorem exists_mul_of_mem_posUnipotent (J : Set (Fin τ.rank)) {x : ModGL τ K}
     (hx : x ∈ posUnipotent τ K) :
@@ -210,7 +195,7 @@ theorem exists_eq_map_conj_parabolicRadical_prime [Finite K] (r : ℕ) [Fact r.P
     obtain ⟨hxC, hxN⟩ := Subgroup.mem_inf.mp hx
     have hgx : g * x * g⁻¹ ∈ Subgroup.normalizer (R : Set (ModGL τ K)) := by
       have h1 : R = R'.map (MulAut.conj g).toMonoidHom := by
-        rw [hR'def, ← GGTwoSig.map_conj_mul, mul_inv_cancel, GGTwoSig.map_conj_one]
+        rw [hR'def, ← map_conj_mul_eq, mul_inv_cancel, map_conj_one']
       rw [h1, ← GGTwoSig.map_conj_normalizer]
       exact ⟨x, hxN, rfl⟩
     have := hN _ (mul_mem (mul_mem hg hxC) (inv_mem hg)) hgx
@@ -219,7 +204,7 @@ theorem exists_eq_map_conj_parabolicRadical_prime [Finite K] (r : ℕ) [Fact r.P
     refine eq_of_inf_normalizer_le (hfin r).2.1 hR'Q ?_
     have hle : parabolicRadical τ K J ⊓ (C ⊓ Subgroup.normalizer (R' : Set (ModGL τ K))) ≤
         pCoreOf r (C ⊓ Subgroup.normalizer (R' : Set (ModGL τ K))) :=
-      le_pCoreOf_of_le_normalizer r inf_le_right (fun x hx => mem_normalizer_inf
+      le_pCoreOf_of_le_normalizer r inf_le_right (fun x hx => mem_normalizer_inf_of_mem
         (parabolicSubgroup_le_normalizer_parabolicRadical J (hN' hx))
         (Subgroup.le_normalizer hx)) ((hfin r).2.1.to_le inf_le_left)
     have hR'eq : pCoreOf r (C ⊓ Subgroup.normalizer (R' : Set (ModGL τ K))) = R' := hR'rad
@@ -230,7 +215,7 @@ theorem exists_eq_map_conj_parabolicRadical_prime [Finite K] (r : ℕ) [Fact r.P
       ⟨(parabolicSubgroup_le_adjointGroup τ K J) (parabolicRadical_le_posUnipotent J hxQ |>
         posUnipotent_le_parabolicSubgroup J), hxN⟩⟩)
   refine ⟨g, hg, J, ?_⟩
-  rw [← hRQ, hR'def, ← GGTwoSig.map_conj_mul, mul_inv_cancel, GGTwoSig.map_conj_one]
+  rw [← hRQ, hR'def, ← map_conj_mul_eq, mul_inv_cancel, map_conj_one']
 
 theorem exists_eq_map_conj_parabolicRadical [Finite K] [CharP K 2] {R : Subgroup (ModGL τ K)}
     (hR : R ≠ ⊥) (hRad : GGRadicalTwo (adjointGroup τ K) R) :

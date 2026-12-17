@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTR9DecSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRadL33Inputs
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -92,21 +94,21 @@ theorem s4056k (M : ListModel S3 R9) (hm : M.mul = rmul) (h1 : M.one = rone) (_h
     simp [O, hm, h1, lpow_eq]
   rw [hm, h1]
   generalize hE : M.elems = E at hL hn hinv hI hO ⊢
-  simp only [c4056, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hk
+  simp only [c4056, CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hk
   obtain ⟨k1, k2, -, -, k5, -, k7, k8, k9, k10, k11, k12, k13, k14, k15⟩ := hk
   obtain ⟨τ, rfl, hτ⟩ := exists_of_slOK k7
   have hr : ∀ z ∈ E, sl4056 G R WO CI (codeR τ) WT S0 C0 (codeR z) = true :=
     fun z h => allSLc_sound hs z ((hL z).1 h)
-  simp only [sl4056, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hr
-  simp only [P.orB_iff, P.andB_iff, P.notB_iff, P.impB_iff, P.beq_iff, P.anyL_iff, P.allN_iff,
-    S.memL_iff, S.lenL_eq, mulK_dec, pwK_dec, pwB351, commK_dec, invoK_dec, dec_codeR, oneK_eq,
+  simp only [sl4056, CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hr
+  simp only [P.orB_iff, P.andB_iff, P.notB_iff, P.impB_iff, beq_eq_true, P.anyL_iff, P.allN_iff,
+    S.memL_iff, Misc.M12Hyp.lenL_eq, mulK_dec, pwK_dec, pwB351, commK_dec, invoK_dec, dec_codeR, oneK_eq,
     codeR_eq_iff, ne_eq] at hr
   have hconjI : ∀ t ∈ E, t ≠ rone → rmul t t = rone →
       ∃ g, rdet g = 1 ∧ cjw g (adj g) τ = t := by
     intro t ht ht1 ht2
     obtain ⟨w, hw, hwt⟩ := (hr t ht).2.2.2.1 ⟨ht1, ht2⟩
     have h8 := (P.allL_iff _ _).1 k8 w hw
-    rw [P.andB_iff, P.beq_iff, conjK_dec, dec_codeR, hwt, codeR_eq_iff] at h8
+    rw [P.andB_iff, beq_eq_true, conjK_dec, dec_codeR, hwt, codeR_eq_iff] at h8
     obtain ⟨-, hgd⟩ := codeR_dec_of_slOK h8.1
     exact ⟨_, hgd, h8.2⟩
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -121,7 +123,7 @@ theorem s4056k (M : ListModel S3 R9) (hm : M.mul = rmul) (h1 : M.one = rone) (_h
     rw [lpow_eq] at hxp
     obtain ⟨w, hw, hwx⟩ := (hr x hx).2.1 ⟨hx1, hxp⟩
     have h2 := (P.allL_iff _ _).1 k2 w hw
-    rw [P.andB_iff, P.beq_iff, conjK_dec, hwx, codeR_eq_iff] at h2
+    rw [P.andB_iff, beq_eq_true, conjK_dec, hwx, codeR_eq_iff] at h2
     obtain ⟨hsl, hcx⟩ := h2
     obtain ⟨-, hg⟩ := codeR_dec_of_slOK hsl
     set g := dec (Nat.land (snd20 w) 1048575)
@@ -177,7 +179,7 @@ theorem s4056k (M : ListModel S3 R9) (hm : M.mul = rmul) (h1 : M.one = rone) (_h
     have hS0 : ∀ y ∈ S0, codeR (dec y) = y ∧ rdet (dec y) = 1 ∧ rmul (dec y) (dec y) = τ := by
       intro y hy
       have h9 := (P.allL_iff _ _).1 k9 y hy
-      rw [P.andB_iff, P.beq_iff, mulK_dec, codeR_eq_iff] at h9
+      rw [P.andB_iff, beq_eq_true, mulK_dec, codeR_eq_iff] at h9
       obtain ⟨h9a, h9b⟩ := codeR_dec_of_slOK h9.1
       exact ⟨h9a, h9b, h9.2⟩
     have hFS : ∀ y ∈ S0, cjw g (adj g) (dec y) ∈ E.filter fun y => decide (rmul y y = t) := by
@@ -189,7 +191,7 @@ theorem s4056k (M : ListModel S3 R9) (hm : M.mul = rmul) (h1 : M.one = rone) (_h
       have := (distinctL_iff _).1 k11
       exact (List.nodup_cons.1 (List.nodup_cons.1 this).2).2
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [P.notB_iff, P.beq_iff, S.lenL_eq] at k10
+    · rw [P.notB_iff, beq_eq_true, Misc.M12Hyp.lenL_eq] at k10
       obtain ⟨y0, hy0⟩ := List.exists_mem_of_length_pos (Nat.pos_of_ne_zero k10)
       exact List.ne_nil_of_mem (hFS y0 hy0)
     · intro y hy y' hy'
@@ -198,7 +200,7 @@ theorem s4056k (M : ListModel S3 R9) (hm : M.mul = rmul) (h1 : M.one = rone) (_h
         (hr _ (hBE y hyE)).2.2.2.2.1 (by rw [← B_mul hg, hyt, hBt])
       have h13 := (P.allL_iff _ _).1 ((P.allL_iff _ _).1 k13 _ (hz y hy.1 hy.2)) _
         (hz y' hy'.1 hy'.2)
-      simp only [P.letB_eq, P.orB_iff, P.beq_iff, mulK_dec, dec_codeR, oneK_eq,
+      simp only [Misc.E6Std.letB_eq', P.orB_iff, beq_eq_true, mulK_dec, dec_codeR, oneK_eq,
         codeR_eq_iff] at h13
       rw [← B_mul hg, ← B_mul hg, B_eq_one hg, ← hBt] at h13
       rcases h13 with h | h | h
@@ -212,7 +214,7 @@ theorem s4056k (M : ListModel S3 R9) (hm : M.mul = rmul) (h1 : M.one = rone) (_h
       · simp only [List.mem_filter, decide_eq_true_iff, not_and]
         intro _ h
         exact ht1 (by rw [← h, ht2])
-    · rw [S.lenL_eq] at k12
+    · rw [Misc.M12Hyp.lenL_eq] at k12
       have k12' : 3 ≤ S0.length := Nat.le_of_ble_eq_true k12
       have hnd : (S0.map fun y => cjw g (adj g) (dec y)).Nodup := by
         refine hS0nd.map_on fun a ha b hb hab => ?_
@@ -238,7 +240,7 @@ theorem s4056k (M : ListModel S3 R9) (hm : M.mul = rmul) (h1 : M.one = rone) (_h
     have hcc : cjw g (adj g) c' = c := F_B hg c
     have hm0 := (hr c' hc'E).2.2.2.2.2 (by rw [← hBt, B_comm hg]; exact hct)
     have h15 := (P.allL_iff _ _).1 k15 _ hm0
-    simp only [P.orB_iff, P.beq_iff, P.anyL_iff, P.notB_iff, mulK_dec, transK_cofK_dec, pwB16,
+    simp only [P.orB_iff, beq_eq_true, P.anyL_iff, P.notB_iff, mulK_dec, transK_cofK_dec, pwB16,
       dec_codeR, oneK_eq, codeR_eq_iff] at h15
     rcases h15 with (h | h | h) | ⟨w, hw, h⟩
     · left; left

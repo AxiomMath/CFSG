@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBDescent
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4FixQS
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBStated
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -76,7 +77,7 @@ theorem fixOf_conjSp_fieldSp [Finite K] (hodd : Odd (Nat.card K)) (A : gsp 2 K)
         Nat.card (CatalogueBLinearTwoDescent.fixedSubfield K σ) ^ 4 *
           ((Nat.card (CatalogueBLinearTwoDescent.fixedSubfield K σ) ^ 2 - 1) *
             (Nat.card (CatalogueBLinearTwoDescent.fixedSubfield K σ) ^ 4 - 1)) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   set μ := multiplierUnit A with hμdef
   have hμ := multiplierUnit_spec A
   have hdim : 0 < Module.finrank K (Fin 2 ⊕ Fin 2 → K) := by rw [finrank_standard]; norm_num
@@ -101,3 +102,44 @@ theorem fixOf_conjSp_fieldSp [Finite K] (hodd : Odd (Nat.card K)) (A : gsp 2 K)
   simp [Finset.prod_Icc_succ_top]
 
 end CFSG.ComponentClassification.CatFactsSp4
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Cat7E6
+open CFSG
+open Subgroup
+open CFSG.ABGLocalTools
+open CatFactsSp4
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open SymplecticHigher
+open SymplecticFlag
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem commutator_fix_eq_map (θ : MulAut (StatedSp 2 K))
+    {α : MulAut (StatedProj (StatedSp 2 K))} (hθα : ∀ g, α (proj 2 K g) = proj 2 K (θ g))
+    (hperf : Group.IsPerfect (fixOf θ)) :
+    ⁅fixOf α, fixOf α⁆ = (fixOf θ).map (proj 2 K) := by
+  have hfix : ∀ x ∈ fixOf α, ∃ g, proj 2 K g = x ∧ θ g * g⁻¹ ∈ spScalars 2 K := by
+    intro x hx
+    obtain ⟨g, rfl⟩ := proj_surjective x
+    refine ⟨g, rfl, ?_⟩
+    rw [← ker_proj, MonoidHom.mem_ker, map_mul, map_inv, ← hθα, mem_fixOf.mp hx, mul_inv_cancel]
+  apply le_antisymm
+  · rw [commutator_le]
+    intro x hx y hy
+    obtain ⟨g, rfl, hg⟩ := hfix x hx
+    obtain ⟨h, rfl, hh⟩ := hfix y hy
+    refine ⟨⁅g, h⁆, ?_, map_commutatorElement _ _ _⟩
+    exact fix_commutator (fun z hz => mem_center_of_mem_spScalars hz) θ.toMonoidHom hg hh
+  · have hc : ⁅fixOf θ, fixOf θ⁆ = fixOf θ := by
+      have h := congrArg (Subgroup.map (fixOf θ).subtype) hperf.commutator_eq_top
+      rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
+        Subgroup.range_subtype] at h
+      exact h
+    rw [← hc, Subgroup.map_commutator]
+    exact commutator_mono (map_fixOf_le θ hθα) (map_fixOf_le θ hθα)
+
+end CFSG.ComponentClassification.GSThmB.Cat7E6

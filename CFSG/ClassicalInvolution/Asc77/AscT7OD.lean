@@ -67,16 +67,6 @@ section Frame
 
 variable (fr : Frame Q)
 
-theorem splitInv_frame (hQ : (polarBilin Q).Nondegenerate) :
-    SplitInv Q fr.span fr.perp (fr.La (-1)) where
-  ndS := polarNondegOn_of_isCompl hQ (Frame.isCompl_span_perp fr)
-    (fun x hx y hy => polar_perp_of_mem_span fr hx hy)
-  ndT := polarNondegOn_perp hQ fr
-  orth := fun x hx y hy => polar_perp_of_mem_span fr hx hy
-  top := by rw [(Frame.isCompl_span_perp fr).sup_eq_top]
-  negS := fun x hx => La_neg_one_of_mem_span fr hx
-  fixT := fun x hx => La_neg_one_of_mem_perp fr hx
-
 theorem span_ne_bot [FiniteDimensional F V] : fr.span ≠ ⊥ := by
   intro h
   have := finrank_span_eq_four fr

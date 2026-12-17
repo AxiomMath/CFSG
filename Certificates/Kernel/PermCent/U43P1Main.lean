@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.PermCent.U43P1Cf
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1UBridge
 public import Certificates.Kernel.PermCent.U43P1BindT
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -197,7 +198,7 @@ theorem hmem_of {c : ℕ} {L C : Subgroup (Equiv.Perm (Fin 820))} {LT CT : ℕ �
   have e := Nat.eq_of_beq_eq_true hb
   obtain ⟨y, hy, hpy⟩ := D.hCpts j (List.mem_range.1 hj)
   rw [e] at hpy
-  rw [prep_eq hp hpy]
+  rw [Suz27216.suzPrep_eq hp hpy]
   rw [D.hCeq] at hy
   exact (mem_inf.mp hy).1
 

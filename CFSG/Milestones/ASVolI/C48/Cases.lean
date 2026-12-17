@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.C48.Two
 public import CFSG.Quasithin.Background.C48SporS
 public import CFSG.Milestones.ASVolI.A1
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,7 +49,7 @@ theorem burnsideC48_of_c41Case1 {H R M L V K : Subgroup G}
   · left
     obtain ⟨-, α, hα⟩ := hblk
     have hAlt := (exists_isAltBlockTypeWith_iff_isAltNaturalSection L 5
-      (C48.le_normalizer_blockU L)).mp ⟨α, hα⟩
+      (C1GN.le_normalizer_blockU' L)).mp ⟨α, hα⟩
     rw [← hV, ← hN] at hAlt
     have hZ : blockZ L = V ⊓ Subgroup.centralizer (L : Set G) := by
       unfold blockZ
@@ -63,7 +65,7 @@ theorem burnsideC48_of_c41Case1 {H R M L V K : Subgroup G}
 
 theorem burnsideC48_le_normalizer_V {H R M L V : Subgroup G} (h : HypC28 H R M L V) :
     L ≤ Subgroup.normalizer (V : Set G) := by
-  have h0 := A3.sup_le_normalizer_commutator V (CFSG.Quasithin.conjClosure L M)
+  have h0 := ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized V (CFSG.Quasithin.conjClosure L M)
   rw [h.V_comm] at h0
   exact (CFSG.Quasithin.le_conjClosure L M).trans (le_sup_right.trans h0)
 
@@ -92,7 +94,7 @@ theorem burnsideC48_c48Case1_of_c41Case2 {H R M L V K : Subgroup G} (h : HypC28 
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
     rw [Subgroup.map_sup, hA, hB]
   have hLVZ : L ≤ Subgroup.normalizer ((V ⊔ blockZ K : Subgroup G) : Set G) := fun l hl =>
-    hsupN (hLV hl) (C48.le_normalizer_of_le_centralizer hLZ hl)
+    hsupN (hLV hl) (le_normalizer_of_le_centralizer_ch615 hLZ hl)
   have hRV := C48.le_centralizer_V h
   have hO : pCoreOf 2 L ≤ Subgroup.centralizer ((V ⊔ blockZ K : Subgroup G) : Set G) := by
     have h0 := C48.pCoreOf_conjClosure_le h
@@ -118,7 +120,7 @@ theorem burnsideC48_c48Case1_of_c41Case2 {H R M L V K : Subgroup G} (h : HypC28 
     (perfect_of_mem_cComp h.comp) (n := 2) (by rw [Nat.card_eq_fintype_card, hF]; norm_num)
     hpsl hO hnt
   have hVZn : V ≤ Subgroup.normalizer (blockZ K : Set G) :=
-    C48.le_normalizer_of_le_centralizer fun x hx => Subgroup.mem_centralizer_iff.mpr fun z hz =>
+    le_normalizer_of_le_centralizer_ch615 fun x hx => Subgroup.mem_centralizer_iff.mpr fun z hz =>
       (Subgroup.mem_centralizer_iff.mp hz.2 x (hVK hx)).symm
   have hNS' := C48.isNaturalSection_of_sup hNS hLV hVZn
   have hZL : blockZ K ≤ Subgroup.centralizer (L : Set G) := Subgroup.le_centralizer_iff.mp hLZ
@@ -178,7 +180,7 @@ theorem burnsideC48_not_isC134Case_two {H K R : Subgroup G} (hK : CFSG.Open.IsCo
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hKP g.2) _).mp hx.1, ?_⟩
     exact K.mul_mem (K.mul_mem g.2 hx.2) (K.inv_mem g.2)
-  rcases CFSG.ASVolI.A129Aux.normal_eq_top_or_le_center hK.2.2 hN with htop | hcen
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hK.2.2 hN with htop | hcen
   ·
     have hKle : K ≤ P := by
       intro k hk
@@ -186,7 +188,7 @@ theorem burnsideC48_not_isC134Case_two {H K R : Subgroup G} (hK : CFSG.Open.IsCo
       exact (Subgroup.mem_subgroupOf.mp this).1
     have hKp : IsPGroup 2 ↥K := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (K ⊔ R)).to_le hKle
     have hbot : (⊥ : Subgroup ↥K) = ⊤ :=
-      C48.eq_top_of_isPGroup_quotient (C48Spor.commutator_eq_of_isComponentOf hK) ⊥
+      noTwoQuotient_of_perfect (C48Spor.commutator_eq_of_isComponentOf hK) ⊥
         (hKp.of_equiv QuotientGroup.quotientBot.symm)
     have hsub : Subsingleton ↥K := by
       refine ⟨fun a b => ?_⟩

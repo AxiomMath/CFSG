@@ -21,9 +21,9 @@ theorem det_eq_one_of_mul_self_eq_neg_one (hF : Nat.card F = 3)
   have : Fact (Nat.card F = 3) := ⟨hF⟩
   let a : (Fin 4 → F) ≃ₗ[F] (Fin 4 → F) := LinearEquiv.ofLinearMap (Matrix.toLin' A)
     (Matrix.toLin' (-A))
-    (by rw [← Matrix.toLin'_mul, Matrix.mul_neg, hA, neg_neg, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, Matrix.neg_mul, hA, neg_neg, Matrix.toLin'_one])
-  have happ : ∀ v, a v = A *ᵥ v := fun v => Matrix.toLin'_apply A v
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, Matrix.mul_neg, hA, neg_neg, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, Matrix.neg_mul, hA, neg_neg, Matrix.mulVecLin_one])
+  have happ : ∀ v, a v = A *ᵥ v := fun v => Matrix.mulVecLin_apply A v
   have ha : ∀ v, a (a v) = -v := fun v => by
     rw [happ, happ, mulVec_mulVec, hA, neg_mulVec, one_mulVec]
   let _ : Module (GaussField F) (Fin 4 → F) := gaussModule a ha
@@ -44,13 +44,13 @@ theorem det_eq_one_of_mul_self_eq_neg_one (hF : Nat.card F = 3)
     omega
   set f : (Fin 4 → F) →ₗ[GaussField F] (Fin 4 → F) :=
     (QuadraticAlgebra.omega : GaussField F) • LinearMap.id with hf
-  have hres : f.restrictScalars F = Matrix.toLin' A := by
+  have hres : f.restrictScalars F = A.mulVecLin := by
     refine LinearMap.ext fun v => ?_
     rw [LinearMap.restrictScalars_apply, hf, LinearMap.smul_apply, LinearMap.id_apply, hω,
-      happ, Matrix.toLin'_apply]
+      happ, Matrix.mulVecLin_apply]
   have hω2 : (QuadraticAlgebra.omega : GaussField F) ^ 2 = algebraMap F (GaussField F) (-1) := by
     ext <;> simp [sq, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
-  rw [← LinearMap.det_toLin', ← hres, LinearMap.det_restrictScalars, hf, LinearMap.det_smul,
+  rw [← Matrix.det_mulVecLin, ← hres, LinearMap.det_restrictScalars, hf, LinearMap.det_smul,
     LinearMap.det_id, mul_one, hfr, hω2, Algebra.norm_algebraMap, QuadraticAlgebra.finrank_eq_two]
   norm_num
 

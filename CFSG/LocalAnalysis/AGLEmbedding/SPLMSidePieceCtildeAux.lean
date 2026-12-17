@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReducedQuotient
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamiliesAux
 import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
 import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -25,11 +28,6 @@ theorem map_inf_centralizer_eq_centerOf {X : Type*} [Group X] {K : Subgroup X}
   · rintro ⟨⟨y, hyT, rfl⟩, hxC⟩
     refine ⟨y, ⟨hyT, Subgroup.mem_centralizer_iff.mpr fun t htT => ?_⟩, rfl⟩
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC _ ⟨t, htT, rfl⟩)
-
-theorem coe_mem_normalizer_map_of_mem {X : Type*} [Group X] {K : Subgroup X} {T : Subgroup K}
-    {b : K} (hb : b ∈ Subgroup.normalizer (T : Set K)) :
-    (b : X) ∈ Subgroup.normalizer ((T.map K.subtype : Subgroup X) : Set X) :=
-  Subgroup.le_normalizer_map K.subtype ⟨b, hb, rfl⟩
 
 variable {p : ℕ} {X : Type} [Group X] [Finite X] {R : Sylow p X} {X₀ : Subgroup X}
 
@@ -90,7 +88,7 @@ theorem mem_normalizer_of_mem_inf_coatom {K : Subgroup X} {T : Subgroup K}
     (hKX₀ : ¬ K ≤ X₀) {x : X} (hxK : x ∈ K) (hxX₀ : x ∈ X₀) :
     x ∈ Subgroup.normalizer (((R : Subgroup X) ⊓ K : Subgroup X) : Set X) := by
   have hBY : Subgroup.normalizer (T : Set K) ≤ X₀.subgroupOf K := fun b hb =>
-    Subgroup.mem_subgroupOf.mpr (hN ⟨b.2, hT ▸ coe_mem_normalizer_map_of_mem hb⟩)
+    Subgroup.mem_subgroupOf.mpr (hN ⟨b.2, hT ▸ CFSG.coe_mem_normalizer_map hb⟩)
   have hY : X₀.subgroupOf K = Subgroup.normalizer (T : Set K) := by
     by_contra hne
     refine hKX₀ fun y hy => ?_
@@ -98,7 +96,7 @@ theorem mem_normalizer_of_mem_inf_coatom {K : Subgroup X} {T : Subgroup K}
     exact Subgroup.mem_subgroupOf.mp (htop ▸ Subgroup.mem_top (⟨y, hy⟩ : K))
   have hmem : (⟨x, hxK⟩ : K) ∈ Subgroup.normalizer (T : Set K) :=
     hY ▸ Subgroup.mem_subgroupOf.mpr hxX₀
-  exact hT ▸ coe_mem_normalizer_map_of_mem hmem
+  exact hT ▸ CFSG.coe_mem_normalizer_map hmem
 
 omit [Finite X] in
 theorem conj_mem_inf_of_coatom {K : Subgroup X} (hKn : K.Normal) {T : Sylow p K}
@@ -181,7 +179,7 @@ theorem isSolvable_of_conj_mem [Fact p.Prime] {K : Subgroup X} (hKn : K.Normal)
   have hker : IsPGroup p φ.ker := by
     intro y
     have hyC : ((y : X₀) : X) ∈ Subgroup.centralizer (K : Set X) := by
-      rw [← ker_conjNormal_eq_centralizer]
+      rw [← ker_conjNormal]
       exact MonoidHom.mem_ker.mpr (MonoidHom.mem_ker.mp y.2)
     obtain ⟨k, hk⟩ := hC ⟨_, hyC⟩
     refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec13.K135SFCritical
 public import CFSG.RankThree.PartTwo.Sec13.K135SFLift
 public import CFSG.RankThree.PartTwo.Sec13.K135SFHH
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -47,7 +49,7 @@ theorem sf2_holds : SF2Statement := by
     Group.isSolvable_of_surjective (MonoidHom.subgroupMap_surjective q R)
   set Q : Subgroup (M ⧸ N₀) := (CFSG.pCore 3 R₁).map R₁.subtype with hQdef
   have hQchar : (CFSG.pCore 3 R₁).Characteristic := CFSG.BaerSuzuki.Helpers.pCore_characteristic 3
-  have hQn : Q.Normal := normal_map_of_characteristic R₁ (CFSG.pCore 3 R₁)
+  have hQn : Q.Normal := normal_map_subtype_of_characteristic R₁ (CFSG.pCore 3 R₁)
   have hQp : IsPGroup 3 Q := (CFSG.BaerSuzuki.Helpers.pCore_isPGroup (G := R₁) 3).map R₁.subtype
   have hQR : Q ≤ R₁ := Subgroup.map_subtype_le _
   set Xb : Subgroup (M ⧸ N₀) := X.map q with hXbdef

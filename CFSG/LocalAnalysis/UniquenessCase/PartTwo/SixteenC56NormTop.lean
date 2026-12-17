@@ -14,14 +14,8 @@ namespace OmegaModel
 variable {W : Type} [CommGroup W] (S : OmegaModel W)
 
 include S in
-private theorem mul_self_eq_one' (w : W) : w * w = 1 := by
-  apply S.vec_injective
-  rw [S.vec_mul, S.vec_one]
-  exact CharTwo.add_self_eq_zero (S.vec w)
-
-include S in
-private theorem inv_eq_self' (w : W) : w⁻¹ = w :=
-  inv_eq_of_mul_eq_one_right (mul_self_eq_one' S w)
+public theorem inv_eq_self' (w : W) : w⁻¹ = w :=
+  inv_eq_of_mul_eq_one_right (r36_mul_self_eq_one S w)
 
 private theorem exists_ne_zero_ne_one (K : Type*) [Field K] [Finite K] [CharP K 2]
     (h : 4 ≤ Nat.card K) : ∃ a : K, a ≠ 0 ∧ a ≠ 1 := by
@@ -41,14 +35,14 @@ private theorem Q_ofVec_single (i : OmI) :
   rcases i with i | i <;> fin_cases i <;>
     simp [Q, StatedQuadPlus, S.vec_ofVec]
 
-private theorem vec_prod (s : Finset OmI) (f : OmI → W) :
+public theorem vec_prod (s : Finset OmI) (f : OmI → W) :
     S.vec (∏ i ∈ s, f i) = ∑ i ∈ s, S.vec (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp [S.vec_one]
   | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, S.vec_mul, ih]
 
-private theorem ofVec_eq_prod (v : OmI → S.K) :
+public theorem ofVec_eq_prod (v : OmI → S.K) :
     S.ofVec v = ∏ i, S.smul (v i) (S.ofVec (Pi.single i 1)) := by
   apply S.vec_injective
   rw [S.vec_ofVec, vec_prod S]

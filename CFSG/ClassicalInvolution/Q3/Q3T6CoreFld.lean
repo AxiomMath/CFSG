@@ -126,11 +126,11 @@ theorem natCard_sylow_eq_eight (e : K ⧸ classicalInvolutionOddCore K ≃* SL(2
     obtain ⟨k, hk⟩ := hodd
     omega
   rw [natCard_eq_pow_of_isSylow2In hR, hK,
-    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd h2]
   have : (24 : ℕ).factorization 2 = 3 := by
     rw [show (24 : ℕ) = 2 ^ 3 * 3 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization Nat.prime_three]
     simp
   rw [this]

@@ -73,7 +73,7 @@ theorem sylow_torsion_fixed_statedSp_three
     apply CFSG.HardMathSupport.Timmesfeld.LinearRank.not_dvd_index_of_card_eq hr
     rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.factorization_card_statedSp_three
       hr (by omega) (by omega) hrqK, hS₀card, Nat.factorization_pow,
-      Finsupp.smul_apply, smul_eq_mul, hr.factorization_self, mul_one]
+      smul_apply, smul_eq_mul, hr.factorization_self, mul_one]
   have hS₀c : ∀ s ∈ S₀, ∀ t ∈ S₀, s * t = t * s := by
     rintro _ ⟨s, -, rfl⟩ _ ⟨t, -, rfl⟩
     rw [← map_mul, ← map_mul, mul_comm]

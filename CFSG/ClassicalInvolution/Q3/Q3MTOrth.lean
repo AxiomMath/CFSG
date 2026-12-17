@@ -52,7 +52,7 @@ theorem modelLayerEq_pOmegaOdd3 :
   unfold ModelFund
   generalize Generic.modelUniv .POmegaOdd 3 3 1 Fact.out = M at hM ⊢
   subst hM
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim : Module.finrank (GaloisField 3 1) (Fin 3 ⊕ Fin 3 ⊕ Unit → GaloisField 3 1) = 7 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
@@ -75,7 +75,7 @@ theorem modelLayerEq_pOmegaMinus3 :
   unfold ModelFund
   generalize Generic.modelUniv .POmegaMinus 4 3 1 Fact.out = M at hM ⊢
   subst hM
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have S := spinCtx3_mono (spinCtx3_pOmegaMinus hadm (by norm_num))
     (fundamentalSubgroups_subset_longest (t := .POmegaMinus) (by decide) (by decide) _)
   refine layer_eq_of_ctx3 S (fun L hL L₁ hL₁ L₂ hL₂ c1 c2 =>
@@ -115,7 +115,7 @@ theorem exists_unitaryPair_odd3 :
   unfold ModelFund
   generalize Generic.modelUniv .POmegaOdd 3 3 1 Fact.out = M at hM ⊢
   subst hM
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have S := spinCtx3_mono (spinCtx3_pOmegaOdd hadm (by norm_num))
     (fundamentalSubgroups_subset_longest (t := .POmegaOdd) (by decide) (by decide) _)
   obtain ⟨fr₁, fr₂, hpair⟩ := OrthHub.exists_unitaryPair (K := GaloisField 3 1)
@@ -163,7 +163,7 @@ theorem exists_unitaryPair_plus3 :
   unfold ModelFund
   generalize Generic.modelUniv .POmegaPlus 4 3 1 Fact.out = L at h ⊢
   subst h
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have S := spinCtx3_mono (spinCtx3_pOmegaPlus (p := 3) (n := 4) (e := 1) hn (by norm_num))
     (fundamentalSubgroups_subset_longest (t := .POmegaPlus) (by decide) (by decide) _)
   obtain ⟨fr₁, fr₂, hpair⟩ := OrthHub.exists_unitaryPair (K := GaloisField 3 1)

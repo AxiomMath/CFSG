@@ -8,6 +8,13 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma12k
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAut
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -45,7 +52,7 @@ theorem comm_mem_innAut (hF : L2Field F) (a b : MulAut K) : a * b * a⁻¹ * b�
 
 omit [Finite K] in
 theorem fieldProj_conj (d x : MulAut K) : fieldProj e (d * x * d⁻¹) = fieldProj e x := by
-  rw [map_mul, map_mul, map_inv, ringEquiv_mul_comm (fieldProj e d) (fieldProj e x), mul_inv_cancel_right]
+  rw [map_mul, map_mul, map_inv, LocalAnalysis.GLTheoremA.commute_ringEquiv (fieldProj e d) (fieldProj e x), mul_inv_cancel_right]
 
 omit [Finite K] in
 theorem exists_conj_fieldAut (u : MulAut K) (hu : orderOf u = 2) (hud : u ∉ innDiagSub e) :
@@ -61,10 +68,6 @@ theorem exists_conj_fieldAut (u : MulAut K) (hu : orderOf u = 2) (hud : u ∉ in
   rw [map_mul, map_mul, map_inv, thetaAut_innDiagHom, thetaAut_fieldAutHom, fieldProj_apply]
   exact hC
 
-
-theorem isElementaryAbelian_two {G : Type*} [Group G] (B : Subgroup G)
-    (hc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hs : ∀ x ∈ B, x * x = 1) :
-    IsElementaryAbelian 2 ↥B := CFSG.IsElementaryAbelian.two_of_forall_mul_self hc hs
 
 theorem isElementaryAbelian_two_data {G : Type*} [Group G] (A : Subgroup G)
     (hA : IsElementaryAbelian 2 ↥A) :
@@ -100,7 +103,7 @@ theorem card_inf_innDiag_eq_four (hF : L2Field F) (A : Subgroup (MulAut K))
       (fun x hx y hy => hcomm x hx.1 y hy.1) (fun x hx => hsq x hx.1)
     omega
   have hrange : Nat.card φ.range ≤ 2 := by
-    have := ringAut_isCyclic F
+    have := isCyclic_ringEquiv F
     have : IsCyclic φ.range := Subgroup.isCyclic _
     have h1 : Monoid.exponent φ.range ∣ 2 := by
       rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]
@@ -135,27 +138,11 @@ theorem exists_involution_outside (hF : L2Field F) (A : Subgroup (MulAut K))
   exact ⟨y, hyA, hyD, orderOf_eq_prime (by rw [pow_two]; exact hsq y hyA) hy1⟩
 
 
-theorem mem_map_conj {G : Type*} [Group G] (A : Subgroup G) (c x : G) :
-    x ∈ A.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h1 : c⁻¹ * (c * a * c⁻¹) * c = a := by group
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [h1]; exact ha
-  · intro h
-    refine ⟨c⁻¹ * x * c, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem card_map_conj {G : Type*} [Group G] (A : Subgroup G) (c : G) :
-    Nat.card ↥(A.map (MulAut.conj c).toMonoidHom) = Nat.card ↥A :=
-  Subgroup.card_map_of_injective (MulAut.conj c).injective
-
 theorem isElementaryAbelian_map_conj {G : Type*} [Group G] (A : Subgroup G)
     (hA : IsElementaryAbelian 2 ↥A) (c : G) :
     IsElementaryAbelian 2 ↥(A.map (MulAut.conj c).toMonoidHom) := by
   obtain ⟨hcomm, hsq⟩ := isElementaryAbelian_two_data A hA
-  apply isElementaryAbelian_two
+  apply C3.Layer2.L5.isElementaryAbelian_of_comm_sq
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have := hcomm a ha b hb
@@ -244,7 +231,7 @@ theorem E8_conj_to_E0 (hF : L2Field F) (N : L2Notation e)
   have hA'c : Nat.card ↥A' = 8 := by rw [hA', card_map_conj]; exact hc
   obtain ⟨hcomm', hsq'⟩ := isElementaryAbelian_two_data A' hA'ea
   have hf : fieldAutHom e σ ∈ A' := by
-    rw [hA', mem_map_conj]
+    rw [hA', ffTorus_mem_map_conj_iff]
     have : a⁻¹⁻¹ * fieldAutHom e σ * a⁻¹ = u := by rw [← hconj]; group
     rw [this]; exact huA
   have hfσ : fieldProj e (fieldAutHom e σ) = σ := fieldProj_fieldAutHom e σ
@@ -278,7 +265,7 @@ theorem E8_conj_to_E0 (hF : L2Field F) (N : L2Notation e)
     have := comm_mem_innAut e hF (fieldAutHom e σ)⁻¹ c
     simpa using this
   have hVfour : IsFourSubgroup (A' ⊓ innDiagSub e) :=
-    ⟨isElementaryAbelian_two _ (fun x hx y hy => hcomm' x hx.1 y hy.1) (fun x hx => hsq' x hx.1), hV4⟩
+    ⟨C3.Layer2.L5.isElementaryAbelian_of_comm_sq _ (fun x hx y hy => hcomm' x hx.1 y hy.1) (fun x hx => hsq' x hx.1), hV4⟩
   obtain ⟨g, hgD, hgV⟩ := exists_conj_fourSubgroups_diag e hF N hVinn hUinn hVfour hU4
   have hUA'' : U ≤ A'.map (MulAut.conj g).toMonoidHom := by
     rw [← hgV]
@@ -302,7 +289,7 @@ theorem E8_conj_to_E0 (hF : L2Field F) (N : L2Notation e)
     have : φ ∈ centralizer (U : Set (MulAut K)) := by
       rw [hUC]; exact Subgroup.mem_sup_right hφ
     exact (Subgroup.mem_centralizer_iff.1 this) w hw
-  obtain ⟨w, hwU, φ, hφ, hfw⟩ := (mem_sup_of_commute hFU).1 hf''C
+  obtain ⟨w, hwU, φ, hφ, hfw⟩ := (reduce_mem_sup_of_commute hFU).1 hf''C
   obtain ⟨τ, rfl⟩ := hφ
   have hστ : τ = σ := by
     have h1 := congrArg (fieldProj e) hfw
@@ -340,7 +327,7 @@ theorem E8_conj_to_E0 (hF : L2Field F) (N : L2Notation e)
   refine ⟨g * a⁻¹, (innDiagSub e).mul_mem hgD ((innDiagSub e).inv_mem haD), ?_⟩
   rw [hE₀]
   ext x
-  rw [mem_map_conj, mem_map_conj A' g x, hA', mem_map_conj]
+  rw [ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff A' g x, hA', ffTorus_mem_map_conj_iff]
   have h5 : (g * a⁻¹)⁻¹ * x * (g * a⁻¹) = a⁻¹⁻¹ * (g⁻¹ * x * g) * a⁻¹ := by group
   rw [h5]
 
@@ -350,28 +337,23 @@ theorem isElementaryAbelian_sup_of_commute {G : Type*} [Group G] {A B : Subgroup
     (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsElementaryAbelian 2 ↥(A ⊔ B) := by
   obtain ⟨hAc, hAs⟩ := isElementaryAbelian_two_data A hA
   obtain ⟨hBc, hBs⟩ := isElementaryAbelian_two_data B hB
-  apply isElementaryAbelian_two
+  apply C3.Layer2.L5.isElementaryAbelian_of_comm_sq
   · intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute h).1 hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_of_commute h).1 hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := (reduce_mem_sup_of_commute h).1 hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := (reduce_mem_sup_of_commute h).1 hy
     have c1 : Commute a a' := hAc a ha a' ha'
     have c2 : Commute a b' := h a ha b' hb'
     have c3 : Commute b a' := (h a' ha' b hb).symm
     have c4 : Commute b b' := hBc b hb b' hb'
     exact (Commute.mul_left (c1.mul_right c2) (c3.mul_right c4)).eq
   · intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute h).1 hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (reduce_mem_sup_of_commute h).1 hx
     have hab : Commute b a := (h a ha b hb).symm
     rw [hab.mul_mul_mul_comm a b, hAs a ha, hBs b hb, one_mul]
 
 theorem isElementaryAbelian_map {G H : Type*} [Group G] [Group H] (φ : G →* H) (A : Subgroup G)
     (hA : IsElementaryAbelian 2 ↥A) : IsElementaryAbelian 2 ↥(A.map φ) :=
   CFSG.IsElementaryAbelian.subgroup_map hA _
-
-theorem mulAut_conj_conj {K : Type*} [Group K] (α : MulAut K) (k : K) :
-    α * MulAut.conj k * α⁻¹ = MulAut.conj (α k) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply]
 
 theorem card_le_four_of_dihedralSylow {G : Type*} [Group G] [Finite G] (hG : HasDihedralSylowTwo G)
     (E : Subgroup G) (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hsq : ∀ x ∈ E, x * x = 1) :
@@ -455,7 +437,7 @@ theorem exists_E8_of_involution_outside (hF : L2Field F) (u : MulAut K) (hu : or
         ((eF.symm y : fixedSubgroup K (fieldAutHom e σ)) : K) := (eF.symm y).2
     show fieldAutHom e σ * MulAut.conj ((eF.symm y : fixedSubgroup K (fieldAutHom e σ)) : K) *
       (fieldAutHom e σ)⁻¹ = MulAut.conj ((eF.symm y : fixedSubgroup K (fieldAutHom e σ)) : K)
-    rw [mulAut_conj_conj, hk]
+    rw [Fischer.mul_conj_mul_inv, hk]
   set W : Subgroup (MulAut K) := V₀.map ι with hW
   have hWea : IsElementaryAbelian 2 ↥W := isElementaryAbelian_map ι V₀ hV₀ea
   have hWcard : Nat.card ↥W = 4 := by
@@ -486,7 +468,7 @@ theorem exists_E8_of_involution_outside (hF : L2Field F) (u : MulAut K) (hu : or
       _ = a * (fieldAutHom e σ * w) * a⁻¹ := by rw [hf]
       _ = a * fieldAutHom e σ * a⁻¹ * (a * w * a⁻¹) := by group
   have hzea : IsElementaryAbelian 2 ↥(Subgroup.zpowers u) := by
-    apply isElementaryAbelian_two
+    apply C3.Layer2.L5.isElementaryAbelian_of_comm_sq
     · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
       exact (Commute.zpow_zpow_self u i j).eq
     · rintro _ ⟨i, rfl⟩

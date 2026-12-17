@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.CTP.SpinMinusEven
 public import CFSG.RankThree.PartOne.CTP.SpinCenterEven
 public import CFSG.RankThree.PartOne.CTP.SU4EvenGen
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCPairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -24,8 +25,8 @@ variable {X : Type} [Group X]
 theorem kOmega_linearBlockStandardPair_of_theta {K : Type} [Field K] (θ : SL(3, K) →* X)
     (hθ : θ.ker ≤ center SL(3, K)) :
     LinearBlockStandardPair K θ.range ((B12 K).map θ) ((B23 K).map θ) :=
-  ⟨θ, 1, rfl, hθ, Or.inl ⟨by rw [OmegaPilot.map_conj_one_inv_eq'],
-    by rw [OmegaPilot.map_conj_one_inv_eq']⟩⟩
+  ⟨θ, 1, rfl, hθ, Or.inl ⟨by rw [conjg_one],
+    by rw [conjg_one]⟩⟩
 
 theorem kOmega_range_theta_eq_sup {K : Type} [Field K] (θ : SL(3, K) →* X) :
     θ.range = (B12 K).map θ ⊔ (B23 K).map θ := by
@@ -170,7 +171,7 @@ theorem sp2mKindType_omegaMinus_of_pieces [CharP K 2] {f : ℕ} (hm : 2 ≤ m)
   have hZ : center G₀ = ⊥ := by
     rw [hcen, CFSG.RankThree.PartOne.CTP.center_spinGroup_quadMinus_eq_bot (by omega) hirr,
       Subgroup.map_bot]
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
 
 end Minus

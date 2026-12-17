@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75P.SylowSplit
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LieType.SeitzGeneration.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,16 +14,7 @@ open scoped Pointwise
 
 variable {C : Type*} [Group C]
 
-theorem isElemAbelian_sup_of_commute {p : ℕ} {A B : Subgroup C} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian p (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hcomm
-
 variable {p : ℕ} {τ : MulAut C} {A : Subgroup C}
-
-theorem commute_conj_of_fixed {a : C} (ha : τ a = a) :
-    τ * MulAut.conj a = MulAut.conj a * τ := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, ha]
 
 theorem isElemAbelian_cube (hτp : τ ^ p = 1) (hA : IsElemAbelian p A)
     (hfix : ∀ a ∈ A, τ a = a) :
@@ -36,11 +28,11 @@ theorem isElemAbelian_cube (hτp : τ ^ p = 1) (hA : IsElemAbelian p A)
       rw [← hm, ← hn, ← zpow_add, ← zpow_add, add_comm]
     · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hτp, one_zpow]
-  refine isElemAbelian_sup_of_commute hZ
+  refine IsElemAbelian.sup_of_commute hZ
     (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hA _) ?_
   rintro x hx _ ⟨a, ha, rfl⟩
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  exact (Commute.zpow_left (commute_conj_of_fixed (hfix a ha) : Commute τ _) m).eq
+  exact (Commute.zpow_left (mul_conj_eq_of_apply (hfix a ha) : Commute τ _) m).eq
 
 theorem card_cube (hp : p.Prime) (hinj : Function.Injective (MulAut.conj : C →* MulAut C))
     (hτp : τ ^ p = 1) (hτ : τ ∉ (MulAut.conj : C →* MulAut C).range) (hAc : Nat.card A = p ^ 2)
@@ -74,7 +66,7 @@ theorem card_cube (hp : p.Prime) (hinj : Function.Injective (MulAut.conj : C →
   · ring
   · rintro x hx _ ⟨a, ha, rfl⟩
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    exact (Commute.zpow_left (commute_conj_of_fixed (hfix a ha) : Commute τ _) m).eq
+    exact (Commute.zpow_left (mul_conj_eq_of_apply (hfix a ha) : Commute τ _) m).eq
 
 theorem card_le_of_rankLE2 {G : Type*} [Group G] {H F : Subgroup G} (h : RankLE2 p H)
     (hF : IsElemAbelian p F) (hle : F ≤ H) : Nat.card F ≤ p ^ 2 := by

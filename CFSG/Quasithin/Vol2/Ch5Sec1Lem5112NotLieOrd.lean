@@ -116,12 +116,6 @@ theorem excl_Ru : Excl 145926144000 :=
       decide)
     (fun _ _ _ h => by omega) (by decide)
 
-theorem eleven_le_of_cong {p : ℕ} (hp : p.Prime) (h5 : p ^ 2 % 5 = 1)
-    (h8 : p % 8 = 3 ∨ p % 8 = 5) : 11 ≤ p := by
-  by_contra hlt
-  push Not at hlt
-  interval_cases p <;> simp_all (config := { decide := true })
-
 theorem psl2_two_part {p : ℕ} (h8 : p % 8 = 3 ∨ p % 8 = 5) :
     ∃ r, Odd r ∧ p * (p ^ 2 - 1) / 2 = 2 ^ 2 * r := by
   rcases h8 with h | h

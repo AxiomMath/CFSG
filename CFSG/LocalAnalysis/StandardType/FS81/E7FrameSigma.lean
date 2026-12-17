@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.E7FrameK0
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainRecOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -95,10 +98,6 @@ theorem map_conj_tr_of_conjAut (ψ : ↥L7 ≃* ↥K) {H X Y : Subgroup (ModGL .
     rw [← h]
     have hxy' : ((conjAut ψ hH g hg x' : ↥H) : ModGL .E7 (ZMod 2)) = y := congrArg Subtype.val hxy
     exact congrArg (fun w : ↥L7 => ((ψ w : ↥K) : G)) (Subtype.ext hxy')
-
-theorem map_conj_eq_of_forall_commute {X : Subgroup G} {g : G} (h : ∀ x ∈ X, g * x = x * g) :
-    X.map (MulAut.conj g).toMonoidHom = X :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (mem_normalizer_of_forall_commute h)
 
 section Native
 
@@ -306,7 +305,7 @@ theorem exists_sigma_mul_of_conj (hH : E7NatHigh) (hC : E7NatCent) (hP : E7NatPs
   have hmMM : (tr ψ M0).map (MulAut.conj m).toMonoidHom = tr ψ M0 :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hmM)
   have hσM : (tr ψ M0).map (MulAut.conj σ).toMonoidHom = tr ψ M0 := by
-    rw [← map_conj_map_conj, hmMM, hnM]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hmMM, hnM]
   have hcσ : conjAut ψ (inf_le_left : M0 ≤ L7) σ hσM = ψFS := by
     have hψFS' : ψFS = conjAut ψ (inf_le_left : M0 ≤ L7) n hnM * MulAut.conj m₁ := by
       rw [← hm₁, mul_inv_cancel_left]
@@ -345,8 +344,8 @@ theorem exists_sigma_mul_of_conj (hH : E7NatHigh) (hC : E7NatCent) (hP : E7NatPs
     (hJM 3 (by decide) (by decide)) h5, himg (hJM 6 (by decide) (by decide)) hH.2.2.2.2.2.1 h6,
     himg hH.2.2.2.2.2.1 hH.2.2.2.2.2.2 hmu, himg hH.2.2.2.2.2.2 (hJM 1 (by decide) (by decide))
     hlam⟩
-  · rw [← map_conj_map_conj, hmJ]
-  · rw [← map_conj_map_conj, hmK₀, hn2]
+  · rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hmJ]
+  · rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hmK₀, hn2]
 
 omit [Finite G] in
 theorem exists_sigma_of_conj (hH : E7NatHigh) (hC : E7NatCent) (hP : E7NatPsi)
@@ -400,7 +399,7 @@ theorem exists_sigma (hstd : StdAssumptions b₀ K E Row.E7) {B : Basis3 G 8}
   have hK₀ := K0_le_centralizer hstd hB hF hH hC ψ hz hψz hOut hNK hnE hn1 hn0
   have h00 : (Subgroup.zpowers b₀).map (MulAut.conj (n * n)).toMonoidHom =
       Subgroup.zpowers b₀ := by
-    rw [← map_conj_map_conj, zpowers_map_conj, hn0, zpowers_map_conj, hn1]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, zpowers_map_conj, hn0, zpowers_map_conj, hn1]
   have hn2 := map_conj_map_conj_tr_jn0 hC ψ
     (hNK (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h00)) hnM
   exact exists_sigma_of_conj hH hC hP ψ hnM hφn hK₀ hn2

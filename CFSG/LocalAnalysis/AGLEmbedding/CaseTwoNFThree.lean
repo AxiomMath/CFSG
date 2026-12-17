@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeUnique
 import CFSG.LocalAnalysis.AGLEmbedding.Sp48OrbitOne
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFBar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeKFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -61,7 +63,7 @@ theorem D1PhaseThree.false_of_kline_three (h : D1PhaseThree p P M H R)
     h.not_mem_centralizer_block hp hp2 hzM hz hCz hL
   have hzN : ∀ L : Subgroup G, IsWeakSBlock M S L →
       zb ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun L hL =>
-    mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hz hz3
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hz hz3
       hCz hL)
   have hfix : ∀ L : Subgroup G, ∀ l ∈ barM M L, zb * l * zb⁻¹ = l →
       l ∈ blockPL M S L := fun L l hl hl' =>
@@ -211,7 +213,7 @@ theorem D1PhaseThree.false_of_kline_three (h : D1PhaseThree p P M H R)
       intro y
       have hxC : x ∈ Subgroup.normalizer (Subgroup.centralizer
           (barM M L₁ : Set (↥M ⧸ CFSG.pCore 2 ↥M)) : Set _) :=
-        mem_normalizer_centralizer (hXN hx)
+        mem_normalizer_centralizer_of_mem (hXN hx)
       constructor
       · rintro ⟨hyX, hyC⟩
         exact ⟨X.mul_mem (X.mul_mem hx hyX) (X.inv_mem hx),

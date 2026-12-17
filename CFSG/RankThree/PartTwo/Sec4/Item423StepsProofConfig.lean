@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofInnerBack
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec4.Item462ProofUL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,7 +37,7 @@ theorem comm (h : Config423 G A L a) : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x :
   congrArg Subtype.val (h.isElemAbelian.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 theorem isPGroup (h : Config423 G A L a) : IsPGroup 3 A :=
-  Sec5.isPGroup_of_isElemAbelian h.isElemAbelian
+  LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.isElemAbelian
 
 theorem a_mem (h : Config423 G A L a) : a ∈ A := by
   have ha : a ∈ (Subgroup.zpowers a : Set G) := Subgroup.mem_zpowers a
@@ -88,7 +90,7 @@ theorem isElemAbelian_inf_subgroupOf (h : Config423 G A L a) :
 
 theorem isElemAbelian_imageModTheta_inf (h : Config423 G A L a) :
     CFSG.Assembly.IsElemAbelian 3 (Sec8.imageModTheta L (A ⊓ L)) :=
-  isElemAbelian_map _ h.isElemAbelian_inf_subgroupOf
+  LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ h.isElemAbelian_inf_subgroupOf
 
 theorem card_imageModTheta_inf (h : Config423 G A L a) :
     Nat.card (Sec8.imageModTheta L (A ⊓ L)) = Nat.card (A ⊓ L : Subgroup G) := by
@@ -121,7 +123,7 @@ theorem maximal_imageModTheta_inf (h : Config423 G A L a) {c₀ d : G}
   refine ⟨h.isElemAbelian_imageModTheta_inf, fun B hB hDB => ?_⟩
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 L) with hπ
   obtain ⟨F₃, hDF, hF₃, hF₃B⟩ := exists_pGroup_cover h.isPGroup_inf_subgroupOf
-    (Sec5.isPGroup_of_isElemAbelian hB) hDB
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB) hDB
   have hinj := injOn_mk_of_isPGroup Nat.prime_three hF₃
   have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -218,7 +220,7 @@ theorem nonempty_autIn_equiv (h : Config423 G A L a) {c₀ d : G}
         Subtype.ext hxe
       have he1 : Db.normalizerMonoidHom ⟨e, heN⟩ = 1 := by
         ext y
-        rw [normalizerMonoidHom_apply_coe, MulAut.one_apply]
+        rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
         have hc := congrArg Subtype.val
           (h.isElemAbelian_imageModTheta_inf.1.is_comm.comm ⟨e, he⟩ y)
         simp only [Subgroup.coe_mul] at hc
@@ -274,7 +276,7 @@ theorem nonempty_autIn_equiv (h : Config423 G A L a) {c₀ d : G}
       ext y
       show (g : G) * y * (g : G)⁻¹ = y
       rw [← hcomm y y.2, mul_inv_cancel_right]
-  obtain ⟨e⟩ := nonempty_range_mulEquiv_of_ker_eq Φ' Φ hk
+  obtain ⟨e⟩ := OddStandard.Seitz77.rangeEquiv_of_ker_eq Φ' Φ hk
   exact ⟨(MulEquiv.subgroupCongr hr'.symm).trans (e.trans (MulEquiv.subgroupCongr hr))⟩
 
 theorem nonempty_thetaImage_equiv (h : Config423 G A L a)
@@ -394,20 +396,6 @@ theorem nonempty_thetaImage_equiv (h : Config423 G A L a)
   exact ⟨(MulEquiv.subgroupCongr hFr.symm).trans ((MonoidHom.ofInjective hFinj).symm.trans
     ((MulEquiv.prodCongr (MulEquiv.refl _) eZ).trans (MulEquiv.prodComm)))⟩
 
-omit [Finite G] in
-theorem card_map_mul_card_inf_ker {H K : Type*} [Group H] [Group K] [Finite H] (f : H →* K)
-    (P : Subgroup H) : Nat.card (P.map f) * Nat.card (P ⊓ f.ker : Subgroup H) = Nat.card P := by
-  set g := f.comp P.subtype with hg
-  have h1 : g.range = P.map f := by rw [hg, MonoidHom.range_comp, Subgroup.range_subtype]
-  have h2 : Nat.card g.ker = Nat.card (P ⊓ f.ker : Subgroup H) := by
-    have e : g.ker.map P.subtype = P ⊓ f.ker := by
-      rw [hg, ← MonoidHom.comap_ker, Subgroup.map_comap_eq, Subgroup.range_subtype]
-    rw [← e, Subgroup.card_map_of_injective P.subtype_injective]
-  have h3 := Subgroup.card_mul_index g.ker
-  rw [Subgroup.index_ker, h1] at h3
-  rw [← h2, mul_comm]
-  exact h3
-
 theorem of_card (h45 : Item4_5) (hS4 : SectionFourHyp G)
     (hmax : Maximal (fun B : Subgroup G => CFSG.Assembly.IsElemAbelian 3 B) A)
     (h27 : Nat.card A = 27) (haA : a ∈ A) (haZ : a ∈ Subgroup.center G) (ha1 : a ≠ 1)
@@ -415,7 +403,7 @@ theorem of_card (h45 : Item4_5) (hS4 : SectionFourHyp G)
     Config423 G A L a := by
   have hAe : CFSG.Assembly.IsElemAbelian 3 A := hmax.1
   have ha3 : orderOf a = 3 := orderOf_eq_prime (hAe.2 a haA) ha1
-  have hAp : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hAe
+  have hAp : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
     h45 G hS4 A hAp (Or.inr ⟨hAe, 3, le_rfl, by rw [h27]; norm_num⟩) L hL
   have haC : a ∈ thetaQuotCentralizer L := by
@@ -430,7 +418,7 @@ theorem of_card (h45 : Item4_5) (hS4 : SectionFourHyp G)
     (thetaQuotMulAut L).comp L.normalizerMonoidHom with hψ
   have hA' : autThetaQuot A L = (A.subgroupOf N).map ψ := by
     rw [autThetaQuot, autIn, Subgroup.map_map, inf_of_le_left hAN]
-  have hk := card_map_mul_card_inf_ker ψ (A.subgroupOf N)
+  have hk := l2cr_su5t_card_map_mul_card_inf_ker ψ (A.subgroupOf N)
   rw [← hA', h9, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAN).toEquiv, h27] at hk
   have hmap : (A.subgroupOf N ⊓ ψ.ker).map N.subtype = A ⊓ thetaQuotCentralizer L := by
     rw [Subgroup.map_inf_eq _ _ N.subtype N.subtype_injective, Subgroup.subgroupOf_map_subtype,

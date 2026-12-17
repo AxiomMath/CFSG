@@ -157,32 +157,10 @@ theorem exists_map_conj_eq_sylowT {B : Subgroup GL32} (hB2 : IsPGroup 2 B)
   rw [hBP, ← hU, ← hg]
   rfl
 
-theorem isPerfect_of_simple_noncomm {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hQ : ∃ a b : Q, a * b ≠ b * a) : Group.IsPerfect Q := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hQ
-    apply hab
-    have hc : ⁅a, b⁆ ∈ commutator Q :=
-      Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot] at hc
-    exact commutatorElement_eq_one_iff_mul_comm.mp hc
-  · exact h
-
 theorem GL32_noncomm : ∃ a b : GL32, a * b ≠ b * a := by
   refine ⟨transvecGL 0 1 (by decide), transvecGL 1 0 (by decide), fun h => ?_⟩
   have h1 := congrArg Units.val h
   rw [Units.val_mul, Units.val_mul, transvecGL_val, transvecGL_val] at h1
-  revert h1
-  decide
-
-theorem alternatingGroup_five_noncomm :
-    ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 0 2, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    ⟨Equiv.swap 0 1 * Equiv.swap 0 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    fun h => ?_⟩
-  have h1 := congrArg Subtype.val h
   revert h1
   decide
 

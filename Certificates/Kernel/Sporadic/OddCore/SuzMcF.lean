@@ -5,6 +5,9 @@ public import Certificates.Kernel.Sporadic.OddCore.SuzRTF
 public import Certificates.Kernel.Sporadic.OddCore.SuzC1EV
 public import Certificates.Kernel.Sporadic.L2.G5
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_4
 
 public section
 
@@ -26,22 +29,13 @@ local notation "cn" => canonK 1782 11 (mask 11) (1782 * 11)
 local notation "ie" => invEqK 1782 11 (mask 11) (1782 * 11)
 local notation "Idn" => pidn 1782 11
 
-theorem getD_lt {α : Type} {l : List α} {i : Nat} (d : α) (hi : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
-
-theorem getD_mem {α : Type} {l : List α} {i : Nat} (d : α) (hi : i < l.length) :
-    l.getD i d ∈ l := by
-  rw [getD_lt d hi]
-  exact List.getElem_mem hi
-
 theorem all_of_get {α : Type} {l : List α} (d : α) {f : α → Bool}
     (h : ∀ i < l.length, f (l.getD i d) = true) : l.all f = true := by
   rw [List.all_eq_true]
   intro x hx
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
   have := h i hi
-  rwa [getD_lt d hi] at this
+  rwa [CFSG.KC.Mtx.getD_of_lt d hi] at this
 
 theorem wget_eq (D : List (List Nat)) (i : Nat) : SuzMcK.wget D i = D.getD i [] := by
   induction D generalizing i with
@@ -59,14 +53,6 @@ theorem pget_eq (D : List (List Nat × List Nat)) (i : Nat) : SuzMcK.pget D i = 
     | zero => rfl
     | succ i => exact ih i
 
-theorem blk {b len : Nat} {f : Nat → Bool} (h : allBlk b f len = true) {i : Nat} (h1 : b ≤ i)
-    (h2 : i < b + len) : f i = true := by
-  have h' := allBlk_spec h (i - b) (by omega)
-  have e : Nat.add b (i - b) = i := by
-    change b + (i - b) = i
-    omega
-  rwa [e] at h'
-
 theorem or_of_all {α : Type} {l : List α} {f : α → Bool} {x : α} (hx : x ∈ l)
     (h : f x = false) (b : Bool) : (!l.all f || b) = true := by
   have : l.all f = false := by
@@ -83,28 +69,16 @@ theorem or_of_any {α : Type} {l : List α} {f : α → Bool} {x : α} (hx : x �
 theorem or_true_of {b : Bool} (h : b = true) (a : Bool) : (a || b) = true := by
   rw [h, Bool.or_true]
 
-theorem p_eq {a : Array Nat} {A B : Nat} (ha : P a A) (h : Nat.beq B A = true) : P a B := by
-  rw [Nat.eq_of_beq_eq_true h]
-  exact ha
-
 theorem p_eq' {a : Array Nat} {A B : Nat} (ha : P a A) (h : Nat.beq A B = true) : P a B := by
   rw [← Nat.eq_of_beq_eq_true h]
   exact ha
 
-theorem eqA_false {t u : Array Nat} {x : Nat} (hx : x < 1782) (h : t[x]! ≠ u[x]!) :
-    eqA 1782 t u = false := by
-  rw [Bool.eq_false_iff]
-  intro he
-  have := (CFSG.Monster.B.Co2.allLt_iff.1 he) x hx
-  rw [beq_iff_eq] at this
-  exact h this
-
 theorem comm_false {T G x : Nat} (hT : cn T = true) (hG : cn G = true) (hx : x < 1782)
     (h : SuzRKZ.movK T G x = true) : commA (unpack 1782 11 T) (unpack 1782 11 G) = false := by
   unfold commA
-  refine eqA_false hx ?_
-  rw [CFSG.Monster.B.Co2.compA_get hx, CFSG.Monster.B.Co2.compA_get hx,
-    unpack_get hx, unpack_get hx, unpack_get (canon_lt hG hx), unpack_get (canon_lt hT hx)]
+  refine CertificateChecks.KernelSpor.SuzRKZF.eqA_false hx ?_
+  rw [OddCore.compA_get hx, OddCore.compA_get hx,
+    S2307.upk_get hx, S2307.upk_get hx, S2307.upk_get (canon_lt hG hx), S2307.upk_get (canon_lt hT hx)]
   unfold SuzRKZ.movK at h
   intro e
   rw [e, Nat.beq_refl] at h
@@ -127,41 +101,41 @@ theorem bnd : Nat.beq (SuzMcG 0) (SuzTwG 0) = true ∧ Nat.beq (SuzMcG 1) (SuzTw
 theorem tw_inv {a : Array Nat} {i : Nat} (hi : i < 8) (ha : P a (SuzTwG i)) :
     P (invCand 1782 a) (SuzTwGI i) := (SuzTwCF.p_inv hi ha.1).1
 
-theorem pS : P sA (SuzMcK.S) := p_eq (L2G.eltP (k := 12) (by norm_num)).1 bnd.2.2.2.2.2.1
+theorem pS : P sA (SuzMcK.S) := CertificateChecks.KernelSpor.SuzMGF.p_eq (L2G.eltP (k := 12) (by norm_num)).1 bnd.2.2.2.2.2.1
 
 theorem pSI : P (invCand 1782 sA) (SuzMcK.SI) :=
-  p_eq (L2G.eltP (k := 12) (by norm_num)).2.1 bnd.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelSpor.SuzMGF.p_eq (L2G.eltP (k := 12) (by norm_num)).2.1 bnd.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem pTau : P tauA (SuzMcK.TAU) := p_eq SuzMGF.pTauM bnd.2.2.2.2.2.2.1
+theorem pTau : P tauA (SuzMcK.TAU) := CertificateChecks.KernelSpor.SuzMGF.p_eq SuzMGF.pTauM bnd.2.2.2.2.2.2.1
 
 theorem pTauI : P (invCand 1782 tauA) (SuzMcGI 6) :=
-  p_eq (SuzMGF.pGI_of (by norm_num) SuzMGF.pTauM).1 bnd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelSpor.SuzMGF.p_eq (SuzMGF.pGI_of (by norm_num) SuzMGF.pTauM).1 bnd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem pG : ∀ i < 8, P mcGens[i]! (SuzMcG i) := by
   intro i hi
   interval_cases i <;>
     simp only [mcGens, List.getElem!_toArray, List.getElem!_cons_zero, List.getElem!_cons_succ]
-  · exact p_eq SuzTwCF.pH1 bnd.1
-  · exact p_eq SuzTwCF.pH2 bnd.2.1
-  · exact p_eq SuzTwCF.pRho bnd.2.2.1
-  · exact p_eq SuzTwCF.pA bnd.2.2.2.1
-  · exact p_eq SuzTwCF.pB bnd.2.2.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq SuzTwCF.pH1 bnd.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq SuzTwCF.pH2 bnd.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq SuzTwCF.pRho bnd.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq SuzTwCF.pA bnd.2.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq SuzTwCF.pB bnd.2.2.2.2.1
   · exact pS
   · exact pTau
-  · exact p_eq SuzTwCF.pW0 bnd.2.2.2.2.2.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq SuzTwCF.pW0 bnd.2.2.2.2.2.2.2.1
 
 theorem pGI : ∀ i < 8, P (invCand 1782 mcGens[i]!) (SuzMcGI i) := by
   intro i hi
   interval_cases i <;>
     simp only [mcGens, List.getElem!_toArray, List.getElem!_cons_zero, List.getElem!_cons_succ]
-  · exact p_eq (tw_inv (by norm_num) SuzTwCF.pH1) bnd.2.2.2.2.2.2.2.2.1
-  · exact p_eq (tw_inv (by norm_num) SuzTwCF.pH2) bnd.2.2.2.2.2.2.2.2.2.1
-  · exact p_eq (tw_inv (by norm_num) SuzTwCF.pRho) bnd.2.2.2.2.2.2.2.2.2.2.1
-  · exact p_eq (tw_inv (by norm_num) SuzTwCF.pA) bnd.2.2.2.2.2.2.2.2.2.2.2.1
-  · exact p_eq (tw_inv (by norm_num) SuzTwCF.pB) bnd.2.2.2.2.2.2.2.2.2.2.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq (tw_inv (by norm_num) SuzTwCF.pH1) bnd.2.2.2.2.2.2.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq (tw_inv (by norm_num) SuzTwCF.pH2) bnd.2.2.2.2.2.2.2.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq (tw_inv (by norm_num) SuzTwCF.pRho) bnd.2.2.2.2.2.2.2.2.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq (tw_inv (by norm_num) SuzTwCF.pA) bnd.2.2.2.2.2.2.2.2.2.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq (tw_inv (by norm_num) SuzTwCF.pB) bnd.2.2.2.2.2.2.2.2.2.2.2.2.1
   · exact pSI
   · exact pTauI
-  · exact p_eq (tw_inv (by norm_num) SuzTwCF.pW0) bnd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq (tw_inv (by norm_num) SuzTwCF.pW0) bnd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 theorem word_P : ∀ w : List Nat, (∀ c ∈ w, c < 16) → P (mcWordA w) (SuzMcK.wK w) := by
   intro w
@@ -208,11 +182,11 @@ theorem pinParts : Nat.beq SuzMcK.W1 (pc SuzMcK.RHO (pc SuzMcK.W0 (SuzTwGI 2))) 
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
 
-theorem pW1 : P w1A SuzMcK.W1 := p_eq SuzTwCF.pW1 pinParts.1
+theorem pW1 : P w1A SuzMcK.W1 := CertificateChecks.KernelSpor.SuzMGF.p_eq SuzTwCF.pW1 pinParts.1
 
 theorem pW2 : P w2A SuzMcK.W2 := by
   unfold w2A
-  exact p_eq (p_comp pW0 pW1) pinParts.2.1
+  exact CertificateChecks.KernelSpor.SuzMGF.p_eq (p_comp pW0 pW1) pinParts.2.1
 
 theorem pC {k : Nat} (hk : k = 0 ∨ k = 2) : P (cA k) (SuzMcK.C k) := by
   rcases hk with rfl | rfl
@@ -239,8 +213,8 @@ theorem pE {k : Nat} (hk : k = 0 ∨ k = 2) : P (eA k) (SuzMcE k) := by
     unfold eA
     exact p_comp (pCI hk) (p_comp pS (pCP hk))
   rcases hk with rfl | rfl
-  · exact p_eq h pinParts.2.2.1
-  · exact p_eq h pinParts.2.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq h pinParts.2.2.1
+  · exact CertificateChecks.KernelSpor.SuzMGF.p_eq h pinParts.2.2.2.1
 
 theorem pEI {k : Nat} (hk : k = 0 ∨ k = 2) : P (invCand 1782 (eA k)) (SuzMcEI k) := by
   rcases hk with rfl | rfl
@@ -251,13 +225,10 @@ theorem pWA : P wA (pc SuzMcK.T1 SuzMcK.P1) := p_comp pT1 pP1
 
 theorem codesX : ∀ c ∈ xW, c < 16 := by decide +kernel
 
-theorem pX : P (mcWordA xW) SuzMcK.X := p_eq (word_P xW codesX) pinParts.2.2.2.2.2.2.2.2.1
+theorem pX : P (mcWordA xW) SuzMcK.X := CertificateChecks.KernelSpor.SuzMGF.p_eq (word_P xW codesX) pinParts.2.2.2.2.2.2.2.2.1
 
 theorem pXI : P (invCand 1782 (mcWordA xW)) SuzMcK.XI :=
   (SuzMGF.p_invR pX pinParts.2.2.2.2.2.2.2.2.2.1 pinParts.2.2.2.2.2.2.2.2.2.2).1
-
-theorem conj_P {g a : Array Nat} {G GI A : Nat} (hg : P g G) (hgi : P (invCand 1782 g) GI)
-    (ha : P a A) : P (conjA g a) (pc G (pc A GI)) := p_comp hg (p_comp ha hgi)
 
 theorem conjInv_P {g a : Array Nat} {G GI A : Nat} (hg : P g G) (hgi : P (invCand 1782 g) GI)
     (ha : P a A) : P (conjInvA g a) (pc GI (pc A G)) := p_comp hgi (p_comp ha hg)
@@ -269,7 +240,7 @@ theorem inR0_P {x : Array Nat} {X : Nat} (hx : P x X) : inR0 x = SuzMcK.inR0K X 
 theorem normR0_P {g : Array Nat} {G GI : Nat} (hg : P g G) (hgi : P (invCand 1782 g) GI) :
     normR0 g = SuzMcK.nR0K G GI := by
   unfold normR0 SuzMcK.nR0K
-  rw [inR0_P (conj_P hg hgi pW0), inR0_P (conj_P hg hgi pW1)]
+  rw [inR0_P (CertificateChecks.KernelSpor.SuzRTF.conj_P hg hgi pW0), inR0_P (CertificateChecks.KernelSpor.SuzRTF.conj_P hg hgi pW1)]
 
 theorem permElt {k : Nat} (hk : k < 21) : permOK (CFSG.Sporadic.SuzRecog.LevelTwo.eltPin k).1 =
     true := by
@@ -327,15 +298,15 @@ theorem idWords {ws : List (List Nat)} (hc : ∀ w ∈ ws, ∀ c ∈ w, c < 16)
   refine all_of_get [] fun i hi => ?_
   have h' := h i hi
   rw [wget_eq] at h'
-  rw [eqA_P (word_P _ (hc _ (getD_mem [] hi))) pidn_P]
+  rw [eqA_P (word_P _ (hc _ (CFSG.KD.GL33K.getD_mem' [] hi))) pidn_P]
   exact h'
 
 theorem relsH1_ok : ∀ i < relsH1.length, SuzMcK.rH1 i = true := by
   intro i hi
   have hl : relsH1.length = 7 := rfl
   rcases (by omega : i < 3 ∨ (3 ≤ i ∧ i < 6) ∨ i = 6) with h | h | h
-  · exact blk SuzMcK.kH1a (by omega) (by omega)
-  · exact blk SuzMcK.kH1b (by omega) (by omega)
+  · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get SuzMcK.kH1a (by omega) (by omega)
+  · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get SuzMcK.kH1b (by omega) (by omega)
   · subst h
     have := SuzMcK.kH1c
     rw [Bool.and_eq_true] at this
@@ -345,8 +316,8 @@ theorem relsH2_ok : ∀ i < relsH2.length, SuzMcK.rH2 i = true := by
   intro i hi
   have hl : relsH2.length = 8 := rfl
   rcases (by omega : i < 5 ∨ (5 ≤ i ∧ i < 8)) with h | h
-  · exact blk SuzMcK.kH2a (by omega) (by omega)
-  · exact blk SuzMcK.kH2b (by omega) (by omega)
+  · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get SuzMcK.kH2a (by omega) (by omega)
+  · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get SuzMcK.kH2b (by omega) (by omega)
 
 theorem relsA_ok : ∀ i < relsA.length, SuzMcK.rA i = true := by
   intro i hi
@@ -375,19 +346,19 @@ theorem rels : mcRelsOK = true := by
       unfold SuzMcK.rH2 at h
       exact h
   · refine all_of_get ([], []) fun i hi => ?_
-    have hc := codesA _ (getD_mem ([], []) hi)
+    have hc := codesA _ (CFSG.KD.GL33K.getD_mem' ([], []) hi)
     have h := relsA_ok i hi
     unfold SuzMcK.rA at h
     rw [pget_eq] at h
     rw [eqA_P (word_P _ hc.1) (word_P _ hc.2)]
     exact h
   · refine all_of_get ([], []) fun i hi => ?_
-    have hc := codesE _ (getD_mem ([], []) hi)
+    have hc := codesE _ (CFSG.KD.GL33K.getD_mem' ([], []) hi)
     have h := edge_ok i hi
     unfold SuzMcK.rE at h
     rw [strictB_eq, pget_eq] at h
     have hu := word_P _ hc.1
-    rw [commA_P hu pP1, eqA_P (word_P _ hc.2) (conj_P pS pSI hu)]
+    rw [commA_P hu pP1, eqA_P (word_P _ hc.2) (CertificateChecks.KernelSpor.SuzRTF.conj_P pS pSI hu)]
     unfold SuzMcK.cmK at h
     exact h
   · have h := SuzMcK.kH1c
@@ -417,12 +388,12 @@ theorem pinD_of {dw : List (List Nat)} {k : Nat} (hc : ∀ w ∈ dw, ∀ c ∈ w
   intro i hi
   have h : SuzMcK.pinD dw k i = true := by
     rcases (by omega : i < 6 ∨ (6 ≤ i ∧ i < 11) ∨ (11 ≤ i ∧ i < 16)) with h | h | h
-    · exact blk ha (by omega) (by omega)
-    · exact blk hb (by omega) (by omega)
-    · exact blk hc' (by omega) (by omega)
+    · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get ha (by omega) (by omega)
+    · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get hb (by omega) (by omega)
+    · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get hc' (by omega) (by omega)
   unfold SuzMcK.pinD at h
   rw [wget_eq] at h
-  exact p_eq' (word_P _ (hc _ (getD_mem [] (by omega)))) h
+  exact p_eq' (word_P _ (hc _ (CFSG.KD.GL33K.getD_mem' [] (by omega)))) h
 
 theorem pD0 : ∀ i < 16, P (mcWordA (deltaW0.getD i [])) (SuzMcK.D 0 i) :=
   pinD_of codesD0 rfl SuzMcK.kD0a SuzMcK.kD0b SuzMcK.kD0c
@@ -463,10 +434,10 @@ theorem cells : mcCellsOK = true := by
     rw [eqA_P (word_P _ c.2.2.2.2.2.2.2) SuzRTF.pKB]
     exact g2
   have d3 : eqA 1782 (conjA sA t1A) p1A = true := by
-    rw [eqA_P (conj_P pS pSI pT1) pP1]
+    rw [eqA_P (CertificateChecks.KernelSpor.SuzRTF.conj_P pS pSI pT1) pP1]
     exact g3
   have d4 : eqA 1782 (conjA sA p1A) t1A = true := by
-    rw [eqA_P (conj_P pS pSI pP1) pT1]
+    rw [eqA_P (CertificateChecks.KernelSpor.SuzRTF.conj_P pS pSI pP1) pT1]
     exact g4
   unfold mcCellsOK
   simp only [List.all_cons, List.all_nil, Bool.and_true, a1, a2, a3, a4, b1, b2, b3, b4, a0, b0,
@@ -482,8 +453,8 @@ theorem pinM_of {bw : List (List Nat)} {k : Nat} (hk : k = 0 ∨ k = 2)
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   rw [wget_eq] at h1
-  have pm := p_eq' (word_P _ (hc _ (getD_mem [] hj))) h1
-  have py := p_eq (conjInv_P (pCP hk) (pCPI hk) pm) h2
+  have pm := p_eq' (word_P _ (hc _ (CFSG.KD.GL33K.getD_mem' [] hj))) h1
+  have py := CertificateChecks.KernelSpor.SuzMGF.p_eq (conjInv_P (pCP hk) (pCPI hk) pm) h2
   exact ⟨pm, py, (SuzMGF.p_invR py h3 h4).1⟩
 
 theorem bound_of {k nk : Nat} (hk : k = 0 ∨ k = 2) {bw dw : List (List Nat)}
@@ -511,8 +482,8 @@ theorem bound_of {k nk : Nat} (hk : k = 0 ∨ k = 2) {bw dw : List (List Nat)}
     have h := hchk j hj
     unfold SuzMcK.chkM SuzMcK.cmK at h
     simp only [Function.comp_apply]
-    rw [commA_P p1 pP1, normR0_P p2 p3, commA_P (conj_P (pE hk) (pEI hk) p2) pT1,
-      commA_P (conj_P pS pSI p1) pT1]
+    rw [commA_P p1 pP1, normR0_P p2 p3, commA_P (CertificateChecks.KernelSpor.SuzRTF.conj_P (pE hk) (pEI hk) p2) pT1,
+      commA_P (CertificateChecks.KernelSpor.SuzRTF.conj_P pS pSI p1) pT1]
     unfold SuzMcK.nR0K
     simp only [Bool.and_eq_true] at h ⊢
     exact ⟨⟨⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2⟩, h.1.2⟩, h.2⟩
@@ -532,7 +503,7 @@ theorem bound_of {k nk : Nat} (hk : k = 0 ∨ k = 2) {bw dw : List (List Nat)}
       have p1 := (pm _ hj').1
       have hf := comm_false (SuzRKZF.canT hi) p1.2 hx' h
       rw [← p1.1] at hf
-      exact or_of_all (List.mem_map_of_mem (getD_mem (i := Nat.mod (Nat.div w 2) 8) []
+      exact or_of_all (List.mem_map_of_mem (CFSG.KD.GL33K.getD_mem' (i := Nat.mod (Nat.div w 2) 8) []
         (by omega))) hf _
     · simp only [hw] at h
       obtain ⟨hd16, h⟩ := (bAnd_iff _ _).1 h
@@ -542,15 +513,15 @@ theorem bound_of {k nk : Nat} (hk : k = 0 ∨ k = 2) {bw dw : List (List Nat)}
           true := by
         rw [(pd _ hd').1, e]
         exact SuzRKF.eqA_self _
-      exact or_of_any (List.mem_map_of_mem (getD_mem (i := Nat.div w 2) [] (by omega))) hq _
+      exact or_of_any (List.mem_map_of_mem (CFSG.KD.GL33K.getD_mem' (i := Nat.div w 2) [] (by omega))) hq _
 
 theorem chk_of {k nk : Nat} (ha : allBlk 0 (SuzMcK.chkM k) 3 = true)
     (hb : allBlk 3 (SuzMcK.chkM k) (nk - 3) = true) (hnk : 3 ≤ nk) :
     ∀ j < nk, SuzMcK.chkM k j = true := by
   intro j hj
   rcases (by omega : j < 3 ∨ 3 ≤ j) with h | h
-  · exact blk ha (by omega) (by omega)
-  · exact blk hb h (by omega)
+  · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get ha (by omega) (by omega)
+  · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get hb h (by omega)
 
 theorem pinM_all {bw : List (List Nat)} {k nk : Nat} (hk : k = 0 ∨ k = 2)
     (hc : ∀ w ∈ bw, ∀ c ∈ w, c < 16) (hl : bw.length = nk) (hnk : 3 ≤ nk)
@@ -561,8 +532,8 @@ theorem pinM_all {bw : List (List Nat)} {k nk : Nat} (hk : k = 0 ∨ k = 2)
   intro j hj
   refine pinM_of hk hc (by omega) ?_
   rcases (by omega : j < 3 ∨ 3 ≤ j) with h | h
-  · exact blk ha (by omega) (by omega)
-  · exact blk hb h (by omega)
+  · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get ha (by omega) (by omega)
+  · exact CertificateChecks.KernelSpor.Q3AG.allBlk_get hb h (by omega)
 
 theorem bound0 : mcBoundOK 0 = true := by
   have hm := SuzMcK.kM1
@@ -588,7 +559,7 @@ theorem vc_all : ∀ p < 520, SuzMcK.vcK p = true := by
       SuzMcK.kVC12, SuzMcK.kVC13, SuzMcK.kVC14, SuzMcK.kVC15, SuzMcK.kVC16, SuzMcK.kVC17,
       SuzMcK.kVC18, SuzMcK.kVC19, SuzMcK.kVC20, SuzMcK.kVC21, SuzMcK.kVC22, SuzMcK.kVC23,
       SuzMcK.kVC24, SuzMcK.kVC25]
-  exact blk (hs (p / 20) (by omega)) (by omega) (by omega)
+  exact CertificateChecks.KernelSpor.Q3AG.allBlk_get (hs (p / 20) (by omega)) (by omega) (by omega)
 
 theorem v0_ok {v : Nat} (hv : v < 512) :
     (!commA C1Model.v0Enum.tabs[v]! w1A || commA C1Model.v0Enum.tabs[v]! (mcWordA xW)) = true := by
@@ -626,8 +597,8 @@ theorem bad_of (k n : Nat) (hk : k = 0 ∨ k = 2) {u : Array Nat} {U : Nat} (hu 
         (compA 1782 (mcWordA ((deltaW k).getD n [])) (conjA (cpA k) (mcWordA xW)))) u = true ∧
       commA (conjA (cA k) (mcWordA xW)) p1A = true ∧
       commA (conjInvA sA (conjA (cA k) (mcWordA xW))) t1A = true := by
-  have pa := conj_P (pC hk) (pCI hk) pX
-  have pb := conj_P (pCP hk) (pCPI hk) pX
+  have pa := CertificateChecks.KernelSpor.SuzRTF.conj_P (pC hk) (pCI hk) pX
+  have pb := CertificateChecks.KernelSpor.SuzRTF.conj_P (pCP hk) (pCPI hk) pX
   have pa' := conjInv_P pS pSI pa
   rw [eqA_P (p_comp pa' (p_comp pd pb)) hu, commA_P pa pP1, commA_P pa' pT1]
   unfold SuzMcK.cmK at h
@@ -664,7 +635,7 @@ theorem remark : mcRemarkOK = true := by
     rw [commA_P pX pW1]
     exact r2
   have q3 : eqA 1782 (conjA (mcWordA xW) tauA) (compA 1782 tauA t1A) = true := by
-    rw [eqA_P (conj_P pX pXI pTau) (p_comp pTau pT1)]
+    rw [eqA_P (CertificateChecks.KernelSpor.SuzRTF.conj_P pX pXI pTau) (p_comp pTau pT1)]
     exact r3
   have q4 : eqA 1782 (compA 1782 (mcWordA xW) (mcWordA xW)) (idA 1782) = true := by
     rw [eqA_P (p_comp pX pX) pidn_P]

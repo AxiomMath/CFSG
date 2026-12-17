@@ -178,9 +178,6 @@ theorem not_two_pow_eq :
     have := Nat.mod_lt j (by norm_num : 0 < 8)
     interval_cases j % 8 <;> decide
 
-theorem sub_one_dvd_pow_sub_one (p e : ℕ) : p - 1 ∣ p ^ e - 1 := by
-  simpa using Nat.sub_dvd_pow_sub_pow p 1 e
-
 theorem two_mul_sub_one_dvd_pow_sub_one {p e : ℕ} (hp : Odd p) (he : Even e) :
     2 * (p - 1) ∣ p ^ e - 1 := by
   have h2e : 2 ∣ e := even_iff_two_dvd.1 he
@@ -441,7 +438,7 @@ private theorem field_bracket_eq {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (_hf
     rw [h2f]
     exact Nat.sq_sub_sq (p ^ f) 1
   have hs : ((p ^ f - 1) / (p - 1)) * (p - 1) = p ^ f - 1 :=
-    Nat.div_mul_cancel (sub_one_dvd_pow_sub_one p f)
+    Nat.div_mul_cancel (Nat.sub_one_dvd_pow_sub_one p f)
   obtain ⟨t, ht⟩ : ∃ t, p ^ f + 1 = 2 * t := by
     obtain ⟨k, hk⟩ := hrodd
     exact ⟨k + 1, by omega⟩

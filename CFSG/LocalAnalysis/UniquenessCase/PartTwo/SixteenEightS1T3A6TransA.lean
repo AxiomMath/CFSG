@@ -69,13 +69,6 @@ theorem s16t3_card_ne_of_isSpn {n : ℕ} (h : IsSpn X n 1) : Nat.card X ≠ 360 
   rw [Nat.card_congr e.toEquiv]
   exact s16t3_card_statedSp_ne K (n / 2) hK2
 
-theorem s16t3_card_of_isAlt_six (h : UC22.IsAlt X 6) : Nat.card X = 360 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  have : Nontrivial (Fin 6) := Fin.nontrivial_iff_two_le.mpr (by norm_num)
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
 theorem s16t3_eq_six_of_isAlt_card {n : ℕ} (h : UC22.IsAlt X n) (hc : Nat.card X = 360) :
     n = 6 := by
   obtain ⟨e⟩ := h

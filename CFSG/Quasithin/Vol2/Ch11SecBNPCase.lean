@@ -3,33 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBNPE22Cases
 public import CFSG.Quasithin.Vol2.Ch11SecBNPStar
 public import CFSG.Quasithin.Background.A3Structure36ABasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecB
 
 open CFSG.Open
-
-theorem isSubnormal_of_open {G : Type} [Group G] {A B : Subgroup G}
-    (hAB : CFSG.Open.IsSubnormal A B) (hB : B.IsSubnormal) : A.IsSubnormal :=
-  hAB.mathlib hB
-
-theorem nonabelian_of_perfect_surjective {A B : Type} [Group A] [Group B] [Group.IsPerfect A]
-    [Nontrivial B] (f : A →* B) (hf : Function.Surjective f) : ∃ a b : B, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hker : commutator A ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv,
-      h (f a) (f b)]
-    group
-  rw [Group.IsPerfect.commutator_eq_top] at hker
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne B
-  obtain ⟨a, rfl⟩ := hf x
-  obtain ⟨b, rfl⟩ := hf y
-  apply hxy
-  rw [hker (Subgroup.mem_top a), hker (Subgroup.mem_top b)]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -56,7 +36,7 @@ theorem nParam_le_one_of_e22 (h1111 : ASInputs.AS_E_1_11) (h1114 : ASInputs.AS_E
     have h1 := A4.subnormal_comap H.subtype hKc.2.2.1
     have h2 : H.comap H.subtype = ⊤ := Subgroup.subgroupOf_self H
     rw [h2] at h1
-    exact (isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
+    exact (LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
   set Ts : Subgroup (E2.StarQuot M H) := (T.subgroupOf H).map π with hTsdef
   have hTs : IsPGroup 2 ↥Ts := (hT2.of_equiv (Subgroup.subgroupOfEquivOfLe hTH).symm).map π
   have hKT : Ks ⊔ Ts = ⊤ := by
@@ -101,10 +81,10 @@ theorem nParam_le_one_of_e22 (h1111 : ASInputs.AS_E_1_11) (h1114 : ASInputs.AS_E
     secAll_of_surjective hP f.rangeRestrict f.rangeRestrict_surjective hker hsecY'
   have hE : ASInputs.E111Hyp ↥Y 1 := by
     intro H₁ K₁ _ _ hsn hsimple hnab B hB hBI
-    have hsn' : H₁.IsSubnormal := isSubnormal_of_open hsn Subgroup.IsSubnormal.top
+    have hsn' : H₁.IsSubnormal := LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open hsn Subgroup.IsSubnormal.top
     obtain ⟨e⟩ := hsecY H₁ (K₁.subgroupOf H₁) hsn' hsimple hnab
     have hSQX : SQTKGroup (↥H₁ ⧸ K₁.subgroupOf H₁) :=
-      sqtkGroup_of_mulEquiv e (sqtkGroup_subgroup hSQs Ks)
+      B5.sqtk_of_mulEquiv e (SBd19F.sqtkGroup_subgroup hSQs Ks)
     have := nParam_sup_le_one (e114TypeOne_of_e114 h1114) hnab hSQX (TypeOne.of_mulEquiv e hTy)
       hB hBI
     simpa using this

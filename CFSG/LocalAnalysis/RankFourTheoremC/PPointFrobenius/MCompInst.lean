@@ -132,7 +132,7 @@ theorem fr_MComp [Fact p.Prime] (hK : FrobKFacts) (hG : FrobGlobal G) (hl : Frob
       exists_perfect_le_map_eq _ (hJ.trans (centralizer_mk_le_map hp hxo)) hJp
     have hAS : A.map M.subtype ≤ M ⊓ normalizer ((layerOf x : Subgroup G) : Set G) := by
       rintro _ ⟨a, ha, rfl⟩
-      exact ⟨a.2, fr_layer_normal_in_centralizer x (mem_centralizer_singleton_iff.mpr
+      exact ⟨a.2, centralizer_le_normalizer_layerOf x (mem_centralizer_singleton_iff.mpr
         (congrArg Subtype.val (mem_centralizer_singleton_iff.mp (hAC ha))))⟩
     have := fr_solvable_inf_normalizer hG hl
     have : Group.IsSolvable (A.map M.subtype) := Group.isSolvable_of_isSolvable_injective

@@ -5,7 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBK2E
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBK2F
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBK2H
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBK2Z
-public import Certificates.Certificate441793
+import Certificates.Kernel.FzUT.BUAssembly
 
 public section
 
@@ -30,7 +30,7 @@ theorem fzb_classify {G : Type} [Group G] [Finite G]
   have hNs : FzbNorm P s := hN s hR.s_mem
   have hNy : FzbNorm P lam := hN lam hR.lam_mem
   obtain ⟨hw, c, g, hg, hgq, hgs, hgy, hrep⟩ :=
-    fzb_classSpec_extract (Certificates.certificate441793) (C.tab_isAut hρ)
+    fzb_classSpec_extract (KC.FzUT.fzbClassSpec) (C.tab_isAut hρ)
       (C.tab_isAut hNq) (C.tab_isAut hNs) (C.tab_isAut hNy) hrho hQ hSc hinv hyq hys
   simp only [repOK, Bool.and_eq_true, and_assoc] at hrep
   obtain ⟨hAq, hAs, hAy, h4, h2, hs2', hsq', -, -, -⟩ := hrep

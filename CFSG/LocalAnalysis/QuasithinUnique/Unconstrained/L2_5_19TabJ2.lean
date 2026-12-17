@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicJ2
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternal
 public import CFSG.LocalAnalysis.ComponentClassification.M12J2CoverDisplacement
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -194,7 +199,7 @@ theorem j2NoL34Component :
     apply Subtype.ext
     exact congrArg (Subtype.val : ↥X → G) (hz (Subgroup.inclusion hYX y'))
   have hdvd1 := card_center_quot_dvd_range ψ hker_le
-  have h20160 : Nat.card (↥Y ⧸ Subgroup.center ↥Y) = 20160 := card_of_psl_three_four hL34
+  have h20160 : Nat.card (↥Y ⧸ Subgroup.center ↥Y) = 20160 := StatedAPI.card_of_statedClassicalModel_psl_three_four hL34
   have hdvd2 : Nat.card ψ.range ∣ Nat.card (fixSub (quotAct (quotProj e') hπ hker hi)) :=
     Subgroup.card_dvd_of_le hψfix
   have hdvd : 20160 ∣ Nat.card (fixSub (quotAct (quotProj e') hπ hker hi)) := by
@@ -232,7 +237,7 @@ theorem tabConj_patB
     rwa [hw2] at this
   have hKXt : K ≤ X ⊓ Subgroup.centralizer ({t} : Set G) := by
     rw [hK]
-    exact perfectResidualOf_le _
+    exact OddStandard.Seitz77.prOf_le _
   have huX : u ∈ X := (hKXt huK).1
   have hut : u * t = t * u := Subgroup.mem_centralizer_singleton_iff.mp (hKXt huK).2
   obtain ⟨uX, huXeq⟩ : ∃ uX : X, (uX : G) = u := ⟨⟨u, huX⟩, rfl⟩
@@ -343,12 +348,12 @@ theorem tabJ2Cover_of_isPGroup
     exact hcard
   have hic' : i ∈ Subgroup.centralizer (X : Set G) := Subgroup.mem_centralizer_iff.mpr hic
   have hti : t * i = i * t := by
-    have hc := conj_mem_center htN (show i ∈ X ⊓ Subgroup.centralizer (X : Set G) from ⟨hiX, hic'⟩)
+    have hc := conj_mem_center_of_normalizer htN (show i ∈ X ⊓ Subgroup.centralizer (X : Set G) from ⟨hiX, hic'⟩)
     have hz : (⟨t * i * t⁻¹, hc.1⟩ : ↥X) ∈ Subgroup.center ↥X :=
       Subgroup.mem_center_iff.mpr fun g =>
         Subtype.ext (Subgroup.mem_centralizer_iff.mp hc.2 g g.2)
     rw [hZeq] at hz
-    rcases mem_zpowers_involution hi'sq hz with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hi'sq hz with h | h
     · exact absurd (by
         have := congrArg Subtype.val h
         simpa using this) hi1

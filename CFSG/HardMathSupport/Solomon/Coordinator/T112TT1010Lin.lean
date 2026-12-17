@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.HardMathSupport.Timmesfeld.LinearRank.ProjRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane CFSG.Assembly.LowTwoRank
   CFSG.RankThree.PartOne.OutStructure
-
-theorem cube_mod_nine (c : ℕ) : c ^ 3 % 9 = 0 ∨ c ^ 3 % 9 = 1 ∨ c ^ 3 % 9 = 8 := by
-  rw [Nat.pow_mod]
-  have h := Nat.mod_lt c (show 0 < 9 by norm_num)
-  interval_cases (c % 9) <;> simp
 
 theorem not_three_dvd_degree {F : Type} [Field F] [Finite F] {p n : ℕ}
     (hF : Nat.card F % 9 = 4 ∨ Nat.card F % 9 = 7) (hn : Nat.card F = p ^ n) : ¬ 3 ∣ n := by
@@ -26,16 +22,6 @@ theorem not_three_dvd_degree {F : Type} [Field F] [Finite F] {p n : ℕ}
 section Main
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem conj_pow_three (B : GL (Fin 3) F) (τ : F ≃+* F) :
-    ∃ C : GL (Fin 3) F, (conjAut 3 F B * fieldAut 3 F τ) ^ 3 = conjAut 3 F C * fieldAut 3 F (τ ^ 3) := by
-  refine ⟨B * GeneralLinearGroup.map (τ : F →+* F) B *
-    GeneralLinearGroup.map ((τ * τ : F ≃+* F) : F →+* F) B, ?_⟩
-  have h2 := conjAut_mul_fieldAut_mul B B τ τ
-  have h3 := conjAut_mul_fieldAut_mul (B * GeneralLinearGroup.map (τ : F →+* F) B) B (τ * τ) τ
-  rw [pow_succ, pow_two, h2, h3]
-  congr 2
 
 theorem le_linearAutGroup_of_elemAbelian {p n : ℕ} (hn : Nat.card F = p ^ n) (hp : p.Prime)
     (h3n : ¬ 3 ∣ n) (H : Subgroup (MulAut (projectiveSL 3 F))) (hH : ∀ α ∈ H, α ^ 3 = 1) :
@@ -101,7 +87,7 @@ theorem pRank_mulAut_projectiveSL_le_two
       (A : GL (Fin 3) F) ∈ Subgroup.center (GL (Fin 3) F) := by
     intro A
     rw [mem_center_iff]
-    exact conjAut_eq_one_iff le_rfl _
+    exact GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _
   have hHρ : H ≤ ρ.range := by
     intro α hα
     obtain ⟨A, hA⟩ := mem_linearAutGroup_iff.1 (hHD hα)

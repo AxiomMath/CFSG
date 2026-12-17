@@ -124,8 +124,8 @@ theorem G24Vertex1.exists_a_b_of_model [Finite G]
       (∀ ha : a ∈ L1, glMat (M.F.M ⟨a, ha⟩) = aO) ∧
       (∀ hb : b ∈ L1, glMat (M.F.M ⟨b, hb⟩) = bO) ∧
       a ^ 2 = 1 ∧ b ^ 3 = 1 ∧ (a * b) ^ 5 = 1 := by
-  have haO : aO ∈ Certificates.A5GL42.HO := a5Facts.gens.2.2.1
-  have hbO : bO ∈ Certificates.A5GL42.HO := a5Facts.gens.2.2.2
+  have haO : aO ∈ Certificates.A5GL42.HO := Certificates.certificate320030.gens.2.2.1
+  have hbO : bO ∈ Certificates.A5GL42.HO := Certificates.certificate320030.gens.2.2.2
   obtain ⟨a, haL, haA, hMa⟩ := exists_preimage_model hF hD hdec haO
   obtain ⟨b, hbL, hbA, hMb⟩ := exists_preimage_model hF hD hdec hbO
   have ha2 : a ^ 2 = 1 := by
@@ -251,7 +251,7 @@ theorem G24Vertex1.inter_conj_eq_center [Finite G]
   have hLX : L1 ≤ Subgroup.normalizer ((E ⊓ E') : Set G) := fun l hl =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hL1E hl, hL1E' hl⟩
   have hpre := a5pre_of_orth hF h1 hD hZE hEQ hrel hL1E hntriv
-  rcases A5Model.eq_or_eq_of_normalizes a5Facts a5Facts.groupO hpre M hZX inf_le_left hLX
+  rcases A5Model.eq_or_eq_of_normalizes Certificates.certificate320030 Certificates.certificate320030.groupO hpre M hZX inf_le_left hLX
     with h | h
   · exact h
   · exfalso

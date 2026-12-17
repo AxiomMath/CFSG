@@ -30,7 +30,7 @@ theorem weylElement_sq_mem_center_sp (F : Type) [Field F] :
       have h : ∑ j, (rootDatum 2 F).cartan spS j * γ j =
           ∑ j, (rootDatum 2 F).cartan spS j * (pair (spS (F := F)) spL (coords γ)) j := by
         rw [sp_pair_coords γ]
-      rw [h, pairing_pair, (rootDatum 2 F).isFiniteType.apply_self, sp_cartan_01]
+      rw [h, pairing_pair, (rootDatum 2 F).isFiniteType.isGeneralizedCartan.diag, sp_cartan_01]
       exact ⟨(coords γ).1 - (coords γ).2, by ring⟩
     have hc := weylElement_sq_commute hE' (k := spS (F := F)) hγ heven c
     rw [Subgroup.mem_centralizer_iff]
@@ -70,8 +70,8 @@ theorem sp4Hom_injective_of_isQuasisimple (hq : IsQuasisimple (StatedSp 2 F)) (h
     intro h
     have h1 : wS (1 : Fˣ) * wS (1 : Fˣ) = (1 : SL(2, F)) := hψ (by rw [h, map_one])
     have h3 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h1
-    simp only [Matrix.SpecialLinearGroup.coe_mul, wS, Steinberg.coe_sl2Upper,
-      Steinberg.coe_sl2Lower, Matrix.mul_fin_two] at h3
+    simp only [Matrix.SpecialLinearGroup.coe_mul, wS, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe,
+      CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_fin_two] at h3
     apply h2
     simp at h3
     linear_combination -h3

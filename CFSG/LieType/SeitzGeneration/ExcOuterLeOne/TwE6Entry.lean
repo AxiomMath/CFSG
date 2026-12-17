@@ -480,7 +480,7 @@ private theorem alperinE6_string :
   decide +kernel
 
 omit [Finite K] in
-private theorem alperinEndHomXE6 (i : Fin Tag.E6.rank) (c : K) :
+public theorem alperinEndHomXE6 (i : Fin Tag.E6.rank) (c : K) :
     endHom K (xE6 (Pi.single i 1) c) = xOp Tag.E6 K i c := by
   show endHom K (xPar (rootOperatorFamily Tag.E6) (Pi.single i 1) c) = _
   rw [xPar_simple, endHom_eltElement, (rootOperatorFamily Tag.E6).elt_simple]
@@ -614,7 +614,7 @@ private theorem alperinCoordOr_rootVec (β δ : Fin Tag.E6.rank → ℤ) :
   · rw [CFSG.Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (R := K) hβ]
     by_cases hδ : IsRoot Tag.E6 δ
     · rw [alperinCoordOr_of_isRoot hδ]
-      simp [Finsupp.single_apply, rootLabel, hβ]
+      simp [Finsupp.single_apply, rootLabel, hβ, eq_comm]
     · rw [alperinCoordOr_of_not hδ]
       have hne : β ≠ δ := fun h => hδ (h ▸ hβ)
       simp [hne]
@@ -762,12 +762,6 @@ theorem twE6_rootVec_mem_span (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank �
   · exact transfer (twE6_weylMove_nonfixed hR' hβ₁nf hfix) hβ₁ hβ hβ₁S
 
 omit [Finite K] in
-private theorem twE6Root_endHom_xE6 (i : Fin Tag.E6.rank) (c : K) :
-    endHom K (xE6 (Pi.single i 1) c) = xOp Tag.E6 K i c := by
-  show endHom K (xPar (rootOperatorFamily Tag.E6) (Pi.single i 1) c) = _
-  rw [xPar_simple, endHom_eltElement, (rootOperatorFamily Tag.E6).elt_simple]
-
-omit [Finite K] in
 private theorem twE6Root_xOp_fix {a : Fin Tag.E6.rank} {β : Fin Tag.E6.rank → ℤ}
     (hβ : IsRoot Tag.E6 β) (h1 : β ≠ Pi.single a 1) (h2 : β ≠ -Pi.single a 1)
     (hn : ¬ IsRoot Tag.E6 (β + Pi.single a 1)) (c : K) :
@@ -791,7 +785,7 @@ omit [Finite K] in
 private theorem twE6Root_act_fixed (j : Fin Tag.E6.rank) :
     endHom K (xE6 (Pi.single j 1) 1) (rootVec Tag.E6 K (-Pi.single j 1)) =
       rootVec Tag.E6 K (-Pi.single j 1) + hVec Tag.E6 K j + rootVec Tag.E6 K (Pi.single j 1) := by
-  rw [twE6Root_endHom_xE6, CFSG.Blueprint.Chevalley.xOp_apply_rootVec_neg_single]
+  rw [alperinEndHomXE6, CFSG.Blueprint.Chevalley.xOp_apply_rootVec_neg_single]
   simp only [one_smul, one_pow]
 
 omit [Finite K] in
@@ -806,7 +800,7 @@ private theorem twE6Root_act_inner (a b : Fin Tag.E6.rank) (d : K) (hd : d = 1)
     endHom K (xE6 (Pi.single a 1) 1 * xE6 (Pi.single b 1) d) (rootVec Tag.E6 K (-Pi.single b 1)) =
       rootVec Tag.E6 K (-Pi.single b 1) + hVec Tag.E6 K b + rootVec Tag.E6 K (Pi.single b 1) := by
   subst hd
-  rw [map_mul, mul_apply_eq_comp, twE6Root_endHom_xE6, twE6Root_endHom_xE6,
+  rw [map_mul, mul_apply_eq_comp, alperinEndHomXE6, alperinEndHomXE6,
     CFSG.Blueprint.Chevalley.xOp_apply_rootVec_neg_single]
   simp only [one_smul, one_pow, map_add]
   rw [twE6Root_xOp_fix (isRoot_neg_single Tag.E6 b) n1 n2 n3 1, twE6Root_hVec_fix a b hc 1,
@@ -820,7 +814,7 @@ private theorem twE6Root_act_outer (a b : Fin Tag.E6.rank) (d : K) (hd : d = 1)
     endHom K (xE6 (Pi.single a 1) 1 * xE6 (Pi.single b 1) d) (rootVec Tag.E6 K (-Pi.single a 1)) =
       rootVec Tag.E6 K (-Pi.single a 1) + hVec Tag.E6 K a + rootVec Tag.E6 K (Pi.single a 1) := by
   subst hd
-  rw [map_mul, mul_apply_eq_comp, twE6Root_endHom_xE6, twE6Root_endHom_xE6,
+  rw [map_mul, mul_apply_eq_comp, alperinEndHomXE6, alperinEndHomXE6,
     twE6Root_xOp_fix (isRoot_neg_single Tag.E6 a) n1 n2 n3 1,
     CFSG.Blueprint.Chevalley.xOp_apply_rootVec_neg_single]
   simp only [one_smul, one_pow]
@@ -920,7 +914,7 @@ theorem twE6_span_orbit_eq_top (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank 
   rcases b with i | ⟨β, hβ⟩
   · exact twE6_hVec_mem_span hR' W hRinv hroots i
   · have := hroots β hβ
-    rwa [rootVec_of_isRoot' hβ] at this
+    rwa [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ] at this
 
 omit [Finite K] in
 private theorem twE6_coordOr_eq_of_isRoot (z : RootModule Tag.E6 K) {δ : Fin Tag.E6.rank → ℤ}
@@ -1007,12 +1001,6 @@ theorem twE6_vanish_roots (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → �
   · exact transfer hβ hδ0 (twE6_weylMove_nonfixed hR' hβf hδ0nf) hδ0P z hz
 
 omit [Finite K] in
-private theorem twE6_rootless_bridge (i : Fin Tag.E6.rank) (c : K) :
-    endHom K (xE6 (Pi.single i 1) c) = xOp Tag.E6 K i c := by
-  show endHom K (xPar (rootOperatorFamily Tag.E6) (Pi.single i 1) c) = _
-  rw [xPar_simple, endHom_eltElement, (rootOperatorFamily Tag.E6).elt_simple]
-
-omit [Finite K] in
 private theorem twE6_rootless_rootVec_apply {β γ : Fin Tag.E6.rank → ℤ}
     (hγ : IsRoot Tag.E6 γ) :
     rootVec Tag.E6 K β (rootLabel hγ) = if β = γ then 1 else 0 := by
@@ -1021,9 +1009,9 @@ private theorem twE6_rootless_rootVec_apply {β γ : Fin Tag.E6.rank → ℤ}
     by_cases h : β = γ
     · subst h
       simp [rootLabel]
-    · have h' : ¬ ((Sum.inr ⟨β, hβ⟩ : Label Tag.E6) = rootLabel hγ) := fun e => h (by
+    · have h' : ¬ (rootLabel hγ = (Sum.inr ⟨β, hβ⟩ : Label Tag.E6)) := fun e => h (by
         simp only [rootLabel, Sum.inr.injEq, Subtype.mk.injEq] at e
-        exact e)
+        exact e.symm)
       rw [ite_eq_right h', ite_eq_right h]
   · have hne : β ≠ γ := fun e => hβ (by rw [e]; exact hγ)
     have hr : rootVec Tag.E6 K β = 0 := by
@@ -1131,7 +1119,7 @@ private theorem twE6_rootless_pair (Z : Submodule K (RootModule Tag.E6 K))
     exact Z.sub_mem hw hz
   have e1 := hroots _ hX (Pi.single i 1) (isRoot_single Tag.E6 i)
   have e2 := hroots _ hX (Pi.single j 1) (isRoot_single Tag.E6 j)
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
+  simp only [add_apply, smul_apply, smul_eq_mul,
     twE6_rootless_rootVec_apply (isRoot_single Tag.E6 i),
     twE6_rootless_rootVec_apply (isRoot_single Tag.E6 j),
     ↓reduceIte, h1, h1.symm, h3, h4, mul_one, mul_zero, add_zero,
@@ -1156,7 +1144,7 @@ private theorem twE6_rootless_fixed (Z : Submodule K (RootModule Tag.E6 K))
     rw [← hd]
     exact Z.sub_mem hw hz
   have e := hroots _ hX (Pi.single i 1) (isRoot_single Tag.E6 i)
-  simp only [Finsupp.smul_apply, smul_eq_mul,
+  simp only [smul_apply, smul_eq_mul,
     twE6_rootless_rootVec_apply (isRoot_single Tag.E6 i),
     ↓reduceIte, mul_one, one_mul] at e
   exact e
@@ -1173,17 +1161,17 @@ theorem twE6_fixed_of_rootless {R' : Subgroup ↥(adjointGroup Tag.E6 K)} (hR' :
     intro i hi
     apply twE6_rootless_fixed Z hroots hz
     have h := hstab _ hi z hz
-    rwa [twE6_rootless_bridge] at h
+    rwa [alperinEndHomXE6] at h
   have hL1 := hfixed (1 : Fin 6) (hR'.fixedX 1 (by decide) 1 (map_one σ) (map_one η))
   have hL3 := hfixed (3 : Fin 6) (hR'.fixedX 3 (by decide) 1 (map_one σ) (map_one η))
   have e0 : endHom K (xE6 (Pi.single (0 : Fin 6) 1) 1) = xOp Tag.E6 K (0 : Fin 6) 1 :=
-    twE6_rootless_bridge (0 : Fin 6) 1
+    alperinEndHomXE6 (0 : Fin 6) 1
   have e5 : endHom K (xE6 (Pi.single (5 : Fin 6) 1) 1) = xOp Tag.E6 K (5 : Fin 6) 1 :=
-    twE6_rootless_bridge (5 : Fin 6) 1
+    alperinEndHomXE6 (5 : Fin 6) 1
   have e2 : endHom K (xE6 (Pi.single (2 : Fin 6) 1) 1) = xOp Tag.E6 K (2 : Fin 6) 1 :=
-    twE6_rootless_bridge (2 : Fin 6) 1
+    alperinEndHomXE6 (2 : Fin 6) 1
   have e4 : endHom K (xE6 (Pi.single (4 : Fin 6) 1) 1) = xOp Tag.E6 K (4 : Fin 6) 1 :=
-    twE6_rootless_bridge (4 : Fin 6) 1
+    alperinEndHomXE6 (4 : Fin 6) 1
   have hr05 : xE6 (Pi.single (0 : Fin 6) 1) 1 * xE6 (Pi.single (5 : Fin 6) 1) 1 ∈ R' := by
     have h := hR'.orbX (0, 5) (by decide) 1 (map_one η)
     rwa [map_one σ] at h
@@ -1352,7 +1340,7 @@ theorem eq_one_of_sub_mem_fixed (hK : 4 ≤ Nat.card K) {θ : Fin Tag.E6.rank �
     have h2 := twE6_E3_fixed_zero hK (hZ _ h1) hθ.1
     apply xPar_apply_neg_root_coord hθ.1 (K := K)
     have hv : (rootVec Tag.E6 K (-θ)) (rootLabel hθ.1) = 0 := by
-      rw [rootVec_of_isRoot' (isRoot_neg_iff.2 hθ.1)]
+      rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_neg_iff.2 hθ.1)]
       have hne : (rootLabel hθ.1 : Label Tag.E6) ≠ negLabel hθ.1 := by
         intro hh
         have hh' : θ = -θ := by simpa using hh
@@ -1392,11 +1380,11 @@ theorem mem_twR_of_entries (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → 
     rw [hZ, mem_vanishSub]
     intro x hx
     obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.1 hx
-    have hv : rootVec Tag.E6 K θ = Finsupp.single (rootLabel hθ.1) 1 := rootVec_of_isRoot' hθ.1
+    have hv : rootVec Tag.E6 K θ = Finsupp.single (rootLabel hθ.1) 1 := Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hθ.1
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply] at h1 ⊢
+    simp only [LinearMap.sub_apply, map_sub, sub_apply] at h1 ⊢
     rw [sub_eq_zero]
     simp only [← mul_apply_eq_comp, ← map_mul, mul_assoc] at h1 ⊢
     exact h1

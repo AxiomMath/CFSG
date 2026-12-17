@@ -4,6 +4,12 @@ public import CFSG.ClassicalInvolution.Q3.Sec13EndAE8B
 public import CFSG.ClassicalInvolution.Q3.Sec13EndAE8G
 public import CFSG.ClassicalInvolution.Q3.Sec13EndPolar8
 public import CFSG.ClassicalInvolution.Q3.Sec13End18C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,12 +41,6 @@ theorem ae8c_e2_wr4_Kstar : ∀ w : Fin 4 → ZMod 2, ∀ a ∈ AE.kStarList,
       AE.Wr.ofVec (fun j => w j + w (a.perm.symm j)) * a ∈ AE.kList) := by
   decide +kernel
 
-theorem ae8c_e2_ofVec_inv {n : ℕ} (v : Fin n → ZMod 2) :
-    (AE.Wr.ofVec v)⁻¹ = AE.Wr.ofVec v := by
-  refine AE.Wr.ext (funext fun i => ?_) ?_
-  · rfl
-  · rw [AE.Wr.inv_perm]; rfl
-
 theorem ae8c_e2_ofVec_mul_vec {n : ℕ} (v : Fin n → ZMod 2) (X : AE.Wr n) :
     (AE.Wr.ofVec v * X).vec = fun x => v x + X.vec x := rfl
 
@@ -58,7 +58,7 @@ theorem ae8c_e2_mul_ofVec_perm {n : ℕ} (v : Fin n → ZMod 2) (X : AE.Wr n) :
 theorem ae8c_e2_conj_embed {n : ℕ} (ι : Fin 4 ↪ Fin n) (v : Fin n → ZMod 2) (a : AE.Wr 4) :
     AE.Wr.ofVec v * AE.embed ι a * (AE.Wr.ofVec v)⁻¹ =
       AE.embed ι (AE.Wr.ofVec (fun j => v (ι j) + v (ι (a.perm.symm j))) * a) := by
-  rw [ae8c_e2_ofVec_inv]
+  rw [CFSG.ClassicalInvolution.Q3.AE.ofVec_inv]
   refine AE.Wr.ext (funext fun x => ?_) ?_
   · rw [ae8c_e2_mul_ofVec_vec, ae8c_e2_ofVec_mul_perm, ae8c_e2_ofVec_mul_vec, AE.embed_vec,
       AE.embed_vec, ae8c_e2_ofVec_mul_vec, AE.embed_perm]
@@ -68,7 +68,7 @@ theorem ae8c_e2_conj_embed {n : ℕ} (ι : Fin 4 ↪ Fin n) (v : Fin n → ZMod 
       simp only [AE.embedVec_apply, AE.embedPerm_symm_apply]
       ring
     · rw [AE.embedPerm_symm_of_not_mem ι _ hx, AE.embedVec_of_not_mem ι _ hx,
-        AE.embedVec_of_not_mem ι _ hx, add_zero, AE.Wr.zmod_two_add_self]
+        AE.embedVec_of_not_mem ι _ hx, add_zero, zmod2_add_self]
   · rw [ae8c_e2_mul_ofVec_perm, ae8c_e2_ofVec_mul_perm, AE.embed_perm, AE.embed_perm,
       AE.Wr.mul_perm]
     show AE.embedPerm ι a.perm = AE.embedPerm ι (1 * a.perm)
@@ -172,25 +172,9 @@ theorem ae8c_conj_zGroup (hΩ : ConjInvariant Ω) (g : G) {x : G} (hx : x ∈ zG
     rw [e]
     exact (zGroup Ω).inv_mem ha
 
-omit [Finite G] in
-theorem ae8c_mem_zGroup {L : Subgroup G} {z : G} (hL : L ∈ Ω) (hz : IsUniqueInvolution L z) :
-    z ∈ zGroup Ω :=
-  Subgroup.subset_closure ⟨L, hL, hz⟩
-
 theorem ae8c_central (H : End18.Hyp Ω) {L : Subgroup G} (hL : L ∈ Ω) {z : G}
     (hz : IsUniqueInvolution L z) : ∀ _m ∈ L, _m * z = z * _m :=
   fun _m hm => H.endHyp.commute_z_of_le H.perp9 hL hz (H.endHyp.thmD.two L hL) le_rfl hm
-
-omit [Finite G] in
-theorem ae8c_zpowers_invol {z g : G} (hz : z * z = 1) (hg : g ∈ Subgroup.zpowers z) :
-    g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hz]
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, hz2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, hz2, one_zpow, one_mul]
 
 theorem ae8c_eq_indicator (v : Fin 6 → ZMod 2) :
     v = fun i => if i ∈ Finset.univ.filter (fun j => v j ≠ 0) then 1 else 0 := by
@@ -308,26 +292,6 @@ section FrameCert
 
 
 omit [Finite G] in
-theorem ae8i_mem_normalizer_of_comm {R : Subgroup G} {v : G}
-    (h : ∀ r ∈ R, v * r = r * v) : v ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hv : ∀ r ∈ R, v * r * v⁻¹ = r := fun r hr => by
-    rw [h r hr, mul_assoc, mul_inv_cancel, mul_one]
-  have hv' : ∀ r ∈ R, v⁻¹ * r * v = r := fun r hr => by
-    rw [mul_assoc, ← h r hr, inv_mul_cancel_left]
-  constructor
-  · intro hx
-    rw [hv x hx]
-    exact hx
-  · intro hx
-    have e2 : x = v * x * v⁻¹ := by
-      calc x = v⁻¹ * (v * x * v⁻¹) * v := by group
-        _ = v * x * v⁻¹ := hv' _ hx
-    rw [e2]
-    exact hx
-
-omit [Finite G] in
 theorem ae8i_zSet_conj (hΩ : ConjInvariant Ω) (g x : G) (hx : x ∈ zSet Ω) :
     g * x * g⁻¹ ∈ zSet Ω := by
   obtain ⟨K, hK, hKx⟩ := hx
@@ -378,7 +342,7 @@ theorem perp_iff (_H : End18.Hyp Ω) (hu : SectFrame Ω u)
     exact ⟨R, hR, by rw [← hKz.eq hKp]; exact hRz⟩
   · rintro ⟨R, hR, hRp⟩
     have hN : u ∈ Subgroup.normalizer (R : Set G) :=
-      ae8i_mem_normalizer_of_comm (fun r hr => (Subgroup.mem_centralizer_singleton_iff.mp
+      normalizer_of_commute (fun r hr => (Subgroup.mem_centralizer_singleton_iff.mp
         (hR.2 hr)).symm)
     exact (hbf.spec R hR.1 p hRp ⟨u, hu.mem⟩).mpr hN
 
@@ -399,7 +363,7 @@ theorem exists_conj_mul (H : End18.Hyp Ω) (hu : SectFrame Ω u) {L : Subgroup G
     rw [← hLz.eq ha]
     exact hL'z
   have huL : u ∈ Subgroup.normalizer (L : Set G) :=
-    ae8i_mem_normalizer_of_comm (fun r hr => (Subgroup.mem_centralizer_singleton_iff.mp
+    normalizer_of_commute (fun r hr => (Subgroup.mem_centralizer_singleton_iff.mp
       (hL.2 hr)).symm)
   have huL' : u ∈ Subgroup.normalizer (L' : Set G) := by
     have hz0 := H.zGroup_inf_normalizer_eq hL.1 hL'V
@@ -410,7 +374,7 @@ theorem exists_conj_mul (H : End18.Hyp Ω) (hu : SectFrame Ω u) {L : Subgroup G
     by_contra hcon
     push Not at hcon
     exact hL'P ⟨hL'Ω, fun t ht => Subgroup.mem_centralizer_singleton_iff.mpr (hcon t ht)⟩
-  have hN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant H.endHyp.thmD.hyp.conjInvariant
+  have hN : (zGroup Ω).Normal := deb_zGroup_normal_of H.endHyp.thmD.hyp.conjInvariant
   have ha_mem : a ∈ zGroup Ω := Subgroup.subset_closure ⟨L, hL.1, ha⟩
   have hcD : t * u * t⁻¹ * u⁻¹ ∈ zGroup Ω :=
     mul_mem (hN.conj_mem u hu.mem t) (inv_mem hu.mem)
@@ -447,7 +411,7 @@ theorem card_nbr_eq (H : End18.Hyp Ω) {bf : zGroup Ω → zGroup Ω → ZMod 2}
   obtain ⟨Kq, hKq, hqK⟩ := hq
   obtain ⟨g, hg⟩ := H.endHyp.thmD.trans Kp hKp Kq hKq
   have hΩ := H.endHyp.thmD.hyp.conjInvariant
-  have hN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant hΩ
+  have hN : (zGroup Ω).Normal := deb_zGroup_normal_of hΩ
   let f : zGroup Ω → zGroup Ω := fun r => ⟨g * r.1 * g⁻¹, hN.conj_mem r.1 r.2 g⟩
   have hf1 : ∀ r : zGroup Ω, (f r).1 = g * r.1 * g⁻¹ := fun r => rfl
   have hinj : Function.Injective f := by
@@ -491,136 +455,6 @@ theorem card_nbr_eq (H : End18.Hyp Ω) {bf : zGroup Ω → zGroup Ω → ZMod 2}
     exact ⟨r, hr⟩
   rw [← hpre, Set.ncard_preimage_of_injective_subset_range hinj hsub]
 
-omit [Finite G] in
-theorem ae8i_q8_rel {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) :
-    z * i = i * z ∧ z * j = j * z ∧ j * (z * i) = i * j ∧ i⁻¹ * j * i * j⁻¹ = z ∧
-      j⁻¹ * i * j * i⁻¹ = z := by
-  have hzi : z * i = i * z := by
-    rw [← hQ.sq_i]
-    group
-  have hzj : z * j = j * z := by
-    rw [← hQ.sq_j]
-    group
-  have h2 : j * (z * i) = i * j := by
-    calc j * (z * i) = j * z * i := by group
-      _ = j * (j * j) * i := by rw [hQ.sq_j]
-      _ = (j * j) * (j * i) := by group
-      _ = z * (z * (i * j)) := by rw [hQ.sq_j, hQ.comm]
-      _ = (z * z) * (i * j) := by group
-      _ = i * j := by rw [hQ.inv.sq, one_mul]
-  have hzi' : i⁻¹ * z * i = z := by
-    rw [← hQ.sq_i]
-    group
-  have h3 : i⁻¹ * j * i * j⁻¹ = z := by
-    calc i⁻¹ * j * i * j⁻¹ = i⁻¹ * (j * i) * j⁻¹ := by group
-      _ = i⁻¹ * (z * (i * j)) * j⁻¹ := by rw [hQ.comm]
-      _ = (i⁻¹ * z * i) * j * j⁻¹ := by group
-      _ = z := by rw [hzi']; group
-  have h4 : j⁻¹ * i * j * i⁻¹ = z := by
-    calc j⁻¹ * i * j * i⁻¹ = j⁻¹ * (i * j) * i⁻¹ := by group
-      _ = j⁻¹ * (j * (z * i)) * i⁻¹ := by rw [h2]
-      _ = z := by group
-  exact ⟨hzi, hzj, h2, h3, h4⟩
-
-omit [Finite G] in
-theorem ae8i_q8_center {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) {x : G}
-    (hx : x ∈ K) (hc : ∀ y ∈ K, y * x = x * y) : x = 1 ∨ x = z := by
-  obtain ⟨hzi, -, h2, -, -⟩ := ae8i_q8_rel hQ
-  have hzz := hQ.inv.sq
-  have hnot : ∀ w : G, z * w = w → False := fun w hw =>
-    hQ.inv.ne_one (mul_right_cancel (hw.trans (one_mul w).symm))
-  have e3 : i * (i * j) = z * j := by
-    rw [← mul_assoc, hQ.sq_i]
-  have h5 : i * j * i = j := by
-    calc i * j * i = i * (j * i) := by group
-      _ = i * (z * (i * j)) := by rw [hQ.comm]
-      _ = z * (i * (i * j)) := by rw [← mul_assoc, ← hzi, mul_assoc]
-      _ = z * (z * j) := by rw [e3]
-      _ = j := by rw [← mul_assoc, hzz, one_mul]
-  have e4 : i * (z * (i * j)) = z * (z * j) := by
-    rw [← mul_assoc, ← hzi, mul_assoc, e3]
-  have e5 : z * (i * j) * i = z * j := by
-    rw [mul_assoc, h5]
-  have e6a : i * (z * j) = z * (i * j) := by
-    rw [← mul_assoc i z j, ← hzi, mul_assoc z i j]
-  have e6b : z * j * i = i * j := by
-    rw [mul_assoc z j i, hQ.comm, ← mul_assoc z z (i * j), hzz, one_mul]
-  rcases hQ.nf x hx with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
-  · exact Or.inl h1
-  · exact Or.inr h1
-  · exfalso
-    have h6 := hc j hQ.mem_j
-    rw [h1, hQ.comm] at h6
-    exact hnot _ h6
-  · exfalso
-    have h6 := hc j hQ.mem_j
-    rw [h1, h2, mul_assoc z i j] at h6
-    exact hnot _ h6.symm
-  · exfalso
-    have h6 := hc i hQ.mem_i
-    rw [h1, hQ.comm] at h6
-    exact hnot _ h6.symm
-  · exfalso
-    have h6 := hc i hQ.mem_i
-    rw [h1, e6a, e6b] at h6
-    exact hnot _ h6
-  · exfalso
-    have h6 := hc i hQ.mem_i
-    rw [h1, h5, e3] at h6
-    exact hnot _ h6
-  · exfalso
-    have h6 := hc i hQ.mem_i
-    rw [h1, e4, e5] at h6
-    have h7 : z * j = j := by
-      calc z * j = z * (z * j) := h6.symm
-        _ = (z * z) * j := by group
-        _ = j := by rw [hzz, one_mul]
-    exact hnot _ h7
-
-omit [Finite G] in
-theorem ae8i_sup_decomp {K K' : Subgroup G} (hc : Commutes K K') {x : G}
-    (hx : x ∈ K ⊔ K') : ∃ k ∈ K, ∃ k' ∈ K', x = k * k' := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ k ∈ K, ∃ k' ∈ K', x = k * k'}
-      mul_mem' := by
-        rintro _ _ ⟨k₁, hk₁, k₁', hk₁', rfl⟩ ⟨k₂, hk₂, k₂', hk₂', rfl⟩
-        refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, k₁' * k₂', K'.mul_mem hk₁' hk₂', ?_⟩
-        have e := hc k₂ hk₂ k₁' hk₁'
-        calc k₁ * k₁' * (k₂ * k₂') = k₁ * (k₁' * k₂) * k₂' := by group
-          _ = k₁ * (k₂ * k₁') * k₂' := by rw [← e]
-          _ = k₁ * k₂ * (k₁' * k₂') := by group
-      one_mem' := ⟨1, K.one_mem, 1, K'.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨k, hk, k', hk', rfl⟩
-        refine ⟨k⁻¹, K.inv_mem hk, k'⁻¹, K'.inv_mem hk', ?_⟩
-        have e := hc k hk k' hk'
-        calc (k * k')⁻¹ = k'⁻¹ * k⁻¹ := by group
-          _ = k⁻¹ * k'⁻¹ := by
-            have e' : (k' * k)⁻¹ = (k * k')⁻¹ := by rw [e]
-            rw [mul_inv_rev, mul_inv_rev] at e'
-            exact e'.symm }
-  have hle : K ⊔ K' ≤ P := by
-    refine sup_le (fun k hk => ⟨k, hk, 1, K'.one_mem, by simp⟩)
-      (fun k' hk' => ⟨1, K.one_mem, k', hk', by simp⟩)
-  exact hle hx
-
-omit [Finite G] in
-theorem ae8i_z_central {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z) {m : G}
-    (hm : m ∈ K) : z * m = m * z := by
-  have hc : m * z * m⁻¹ = z := by
-    have hmem : m * z * m⁻¹ ∈ K := K.mul_mem (K.mul_mem hm hz.mem) (K.inv_mem hm)
-    have hsq : m * z * m⁻¹ * (m * z * m⁻¹) = 1 := by
-      calc m * z * m⁻¹ * (m * z * m⁻¹) = m * (z * z) * m⁻¹ := by group
-        _ = 1 := by rw [hz.sq, mul_one, mul_inv_cancel]
-    rcases hz.unique _ hmem hsq with h | h
-    · exfalso
-      apply hz.ne_one
-      calc z = m⁻¹ * (m * z * m⁻¹) * m := by group
-        _ = 1 := by rw [h]; group
-    · exact h
-  calc z * m = m * z * m⁻¹ * m := by rw [hc]
-    _ = m * z := by group
-
 theorem ae8i_D0_centralizer (H : End18.Hyp Ω) {K K' : Subgroup G} {z i j : G} (hK : K ∈ Ω)
     (hQ : Q8Data K z i j) (hK' : K' ∈ twinSet Ω K) (hne : K' ≠ K) {d : G}
     (hd : d ∈ zGroup Ω ⊓ (K ⊔ K')) (hdK : ∀ m ∈ K, d * m = m * d) :
@@ -633,7 +467,7 @@ theorem ae8i_D0_centralizer (H : End18.Hyp Ω) {K K' : Subgroup G} {z i j : G} (
     rw [hQ.inv.eq hKz']
     exact hK'z'
   have hdD := hd.1
-  obtain ⟨k, hk, k', hk', rfl⟩ := ae8i_sup_decomp hcomm hd.2
+  obtain ⟨k, hk, k', hk', rfl⟩ := Asc77.exists_mul_of_mem_sup_of_commutes hcomm hd.2
   have hkc : ∀ m ∈ K, k * m = m * k := by
     intro m hm
     have h1 := hdK m hm
@@ -645,7 +479,7 @@ theorem ae8i_D0_centralizer (H : End18.Hyp Ω) {K K' : Subgroup G} {z i j : G} (
         _ = m * k * k' := by group
     exact mul_right_cancel h3
   have hk1 : k ∈ Subgroup.zpowers z := by
-    rcases ae8i_q8_center hQ hk (fun y hy => (hkc y hy).symm) with h | h
+    rcases EndHyp.e15d2_center hQ hk (fun y hy => (hkc y hy).symm) with h | h
     · rw [h]
       exact Subgroup.one_mem _
     · rw [h]
@@ -666,11 +500,11 @@ theorem ae8i_claimF (H : End18.Hyp Ω) {K K' : Subgroup G} {z i j : G} (hK : K �
     (hyc : ∀ m ∈ K, y * m * y⁻¹ = m) {d : G} (hd : d ∈ zGroup Ω ⊓ (K ⊔ K')) :
     y * d * y⁻¹ * d⁻¹ ∈ Subgroup.zpowers z := by
   have hcomm : Commutes K K' := (H.sup_twin hQ.inv ⟨hK, z, hQ.inv, hQ.inv⟩ hK' hne.symm).1
-  have hN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant H.endHyp.thmD.hyp.conjInvariant
+  have hN : (zGroup Ω).Normal := deb_zGroup_normal_of H.endHyp.thmD.hyp.conjInvariant
   have hzD : z ∈ zGroup Ω := Subgroup.subset_closure ⟨K, hK, hQ.inv⟩
   have hdD := hd.1
   have hdS := hd.2
-  obtain ⟨k₁, hk₁, k₁', hk₁', hk₁eq⟩ := ae8i_sup_decomp hcomm hdS
+  obtain ⟨k₁, hk₁, k₁', hk₁', hk₁eq⟩ := Asc77.exists_mul_of_mem_sup_of_commutes hcomm hdS
   have hcS : y * d * y⁻¹ ∈ K ⊔ K' := by
     rw [hk₁eq]
     have h1 : y * (k₁ * k₁') * y⁻¹ = (y * k₁ * y⁻¹) * (y * k₁' * y⁻¹) := by group
@@ -748,7 +582,7 @@ theorem ae8i_claimG (H : End18.Hyp Ω) {K₃ K₄ : Subgroup G} {z i j : G} (hK�
     rw [hQ.inv.eq hK₃z']
     exact hK₄z'
   have hdD := hd.1
-  obtain ⟨k₃, hk₃, k₄, hk₄, hdeq⟩ := ae8i_sup_decomp hcomm hd.2
+  obtain ⟨k₃, hk₃, k₄, hk₄, hdeq⟩ := Asc77.exists_mul_of_mem_sup_of_commutes hcomm hd.2
   have hzK₄ : Subgroup.zpowers z ≤ K₄ := Subgroup.zpowers_le.mpr hz₄.mem
   have hk₃z : k₃ ∉ Subgroup.zpowers z := by
     intro h
@@ -770,10 +604,10 @@ theorem ae8i_claimG (H : End18.Hyp Ω) {K₃ K₄ : Subgroup G} {z i j : G} (hK�
     exact K₃.mul_mem (K₃.mul_mem hk₃ hx) (K₃.inv_mem hk₃)
   have hwK : ∀ x ∈ K₃, (y * d * y⁻¹ * d⁻¹) * x = x * (y * d * y⁻¹ * d⁻¹) := by
     intro x hx
-    rcases ae8c_zpowers_invol hQ.inv.sq hw with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hQ.inv.sq hw with h | h
     · rw [h, one_mul, mul_one]
     · rw [h]
-      exact ae8i_z_central hQ.inv hx
+      exact G2D4Models.isUniqueInvolution_central hQ.inv hx
   have hstar : ∀ m ∈ K₃, (y * k₃ * y⁻¹) * m * (y * k₃ * y⁻¹)⁻¹ = k₃ * m * k₃⁻¹ := by
     intro m hm
     have hy' : y⁻¹ ∈ Subgroup.normalizer (K₃ : Set G) := inv_mem hy₃
@@ -803,7 +637,7 @@ theorem ae8i_claimG (H : End18.Hyp Ω) {K₃ K₄ : Subgroup G} {z i j : G} (hK�
       _ = k₃⁻¹ * ((y * k₃ * y⁻¹) * m * (y * k₃ * y⁻¹)⁻¹) * (y * k₃ * y⁻¹) := by
         rw [hstar m hm]
       _ = (k₃⁻¹ * (y * k₃ * y⁻¹)) * m := by group
-  have hcen := ae8i_q8_center hQ hhK₃ (fun m hm => hhc m hm)
+  have hcen := EndHyp.e15d2_center hQ hhK₃ (fun m hm => hhc m hm)
   have hfix : y * k₃ * y⁻¹ = k₃ ∨ y * k₃ * y⁻¹ = k₃ * z := by
     have hsplit : y * k₃ * y⁻¹ = k₃ * (k₃⁻¹ * (y * k₃ * y⁻¹)) := by group
     rcases hcen with h | h
@@ -952,7 +786,7 @@ theorem ae8i_six_dvd_main (H : End18.Hyp Ω) (hu : SectFrame Ω u) (c : Chart Ω
     (s : G) (hs : s ∈ zGroup Ω) (hsK : conjSub s K ≠ K) (huK : u ∈ K ⊔ conjSub s K) :
     6 ∣ {r : zGroup Ω | r ∈ zPoints Ω ∧ r ≠ p₀ ∧ bf p₀ r = 0}.ncard := by
   classical
-  have hNz : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant H.endHyp.thmD.hyp.conjInvariant
+  have hNz : (zGroup Ω).Normal := deb_zGroup_normal_of H.endHyp.thmD.hyp.conjInvariant
   have hz₀D : p₀.1 ∈ zGroup Ω := p₀.2
   have hKT : K ∈ twinSet Ω K := ⟨hK, p₀.1, hz₀, hz₀⟩
   have hK'T : conjSub s K ∈ twinSet Ω K := H.conjSub_mem_twinSet hK hs
@@ -984,7 +818,7 @@ theorem ae8i_six_dvd_main (H : End18.Hyp Ω) (hu : SectFrame Ω u) (c : Chart Ω
   have hK₄K₁ : Commutes K₄ K := (H.sup_twin hz₀ hK₄T hKT hK₃sK).1
   have hK₄K₂ : Commutes K₄ (conjSub s K) := (H.sup_twin hz₀ hK₄T hK'T hK₃sK').1
   have hK₃K₄ : Commutes K₃ K₄ := (H.sup_twin hz₀ hK₃T hK₄T hK₃s.symm).1
-  obtain ⟨k₀, hk₀, k₀', hk₀', hku⟩ := ae8i_sup_decomp hcommKK' huK
+  obtain ⟨k₀, hk₀, k₀', hk₀', hku⟩ := Asc77.exists_mul_of_mem_sup_of_commutes hcommKK' huK
   have hcomm_u : ∀ M : Subgroup G, Commutes M K → Commutes M (conjSub s K) →
       ∀ x ∈ M, x * u = u * x := by
     intro M hMK hMK' x hx
@@ -1078,7 +912,7 @@ theorem ae8i_six_dvd_main (H : End18.Hyp Ω) (hu : SectFrame Ω u) (c : Chart Ω
       exact (conjSub s K).mul_mem ((Subgroup.zpowers_le.mpr hz'K.mem) hmem) hk₀'
     have hupC : u ∈ conjSub s K ⊓ pCore 2 G := ⟨hu', H.endHyp.zGroup_le_pCore hu.mem⟩
     rw [H.inf_pCore hK'Ω hz'K] at hupC
-    rcases ae8c_zpowers_invol hQ0.inv.sq hupC with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hQ0.inv.sq hupC with h1 | h1
     · exact hu.ne_one h1
     · exact ae8c_not_mem_Z H c ⟨K, hK, by rw [h1]; exact hz₀⟩
   have hyk₀ : y.1 * k₀ * y.1⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hyK k₀).mp hk₀
@@ -1104,7 +938,7 @@ theorem ae8i_six_dvd_main (H : End18.Hyp Ω) (hu : SectFrame Ω u) (c : Chart Ω
     exact (conjSub s K).mul_mem hk₀' ((conjSub s K).inv_mem hyk₀')
   rw [hinfKK'] at hm_mem
   have hfixk : y.1 * k₀ * y.1⁻¹ = k₀ ∨ y.1 * k₀ * y.1⁻¹ = k₀ * p₀.1 := by
-    rcases ae8c_zpowers_invol hQ0.inv.sq hm_mem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hQ0.inv.sq hm_mem with h1 | h1
     · left
       calc y.1 * k₀ * y.1⁻¹ = k₀ * (k₀⁻¹ * (y.1 * k₀ * y.1⁻¹)) := by group
         _ = k₀ := by rw [h1, mul_one]
@@ -1142,10 +976,10 @@ theorem ae8i_six_dvd_main (H : End18.Hyp Ω) (hu : SectFrame Ω u) (c : Chart Ω
     have hrspan : r.1 ∈ zGroup Ω ⊓ pSpan (twinSet Ω K) :=
       ⟨r.2, H.eGroup_le_span hK ((H.mem_eGroup_iff_normalizes hK hJ hJr).mpr hrK)⟩
     rw [hspan] at hrspan
-    obtain ⟨d, hd, d', hd', hdd⟩ := ae8i_sup_decomp hcomD hrspan
+    obtain ⟨d, hd, d', hd', hdd⟩ := Asc77.exists_mul_of_mem_sup_of_commutes hcomD hrspan
     have hr1 : r.1 ∉ Subgroup.zpowers p₀.1 := by
       intro h
-      rcases ae8c_zpowers_invol hQ0.inv.sq h with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hQ0.inv.sq h with h1 | h1
       · exact hJr.ne_one h1
       · exact hrne (Subtype.ext h1)
     have hzD₃ : Subgroup.zpowers p₀.1 ≤ zGroup Ω ⊓ (K₃ ⊔ K₄) :=
@@ -1278,7 +1112,7 @@ theorem card_perp_mul (H : End18.Hyp Ω) (hu : SectFrame Ω u) (c : Chart Ω u)
   classical
   obtain ⟨g, hg⟩ := exists_conj_mul H hu hL hx
   have hΩ := H.endHyp.thmD.hyp.conjInvariant
-  have hN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant hΩ
+  have hN : (zGroup Ω).Normal := deb_zGroup_normal_of hΩ
   have hpre : (fun r : zGroup Ω => (⟨g * r.1 * g⁻¹, hN.conj_mem r.1 r.2 g⟩ : zGroup Ω)) ⁻¹'
       {p : zGroup Ω | p ∈ zPoints Ω ∧ bf (⟨u, hu.mem⟩ * x) p = 0} =
       {r : zGroup Ω | r ∈ zPoints Ω ∧ bf ⟨u, hu.mem⟩ r = 0} := by
@@ -1471,14 +1305,6 @@ theorem ae8i_basis_decide : ∀ v : Fin 6 → ZMod 2, (∑ i, v i = 0) →
         s4 • Chart.ae8b2_ind {0, 2, 3, 4} := by
   decide +kernel
 
-theorem ae8i_zmod2_eq : ∀ a b : ZMod 2, (a = 0 ↔ b = 0) → a = b := by decide
-
-theorem ae8i_zmod2_self : ∀ a : ZMod 2, a = a + a → a = 0 := by decide
-
-theorem ae8i_zmod2_ne_zero : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by decide
-
-theorem ae8i_zmod2_cases : ∀ s : ZMod 2, s = 0 ∨ s = 1 := by decide
-
 theorem ae8i_dot6_ind (v : Fin 6 → ZMod 2) (α : Finset (Fin 6)) :
     Polar.dot6 v (Chart.ae8b2_ind α) =
       ((Finset.univ.filter fun i => i ∈ α ∧ v i ≠ 0).card : ZMod 2) := by
@@ -1490,7 +1316,7 @@ theorem ae8i_dot6_ind (v : Fin 6 → ZMod 2) (α : Finset (Fin 6)) :
   by_cases hi : i ∈ α
   · by_cases hv : v i = 0
     · simp [hi, hv]
-    · simp [hi, ae8i_zmod2_ne_zero (v i) hv]
+    · simp [hi, zmod2_eq_one (v i) hv]
   · simp [hi]
 
 theorem ae8i_dot6_add (a b c : Fin 6 → ZMod 2) :
@@ -1563,7 +1389,7 @@ theorem ae8i_bf_eq_dot (c : Chart Ω u) (H : End18.Hyp Ω) {bf : zGroup Ω → z
     bf x w = Polar.dot6 (c.ψ ⟨x.1, hxA⟩ : AE.Wr 6).vec (Chart.ae8b2_ind α) := by
   have h1 := ae8i_normalizer_iff c H hL hlab hxA hperm
   rw [ae8i_dot6_ind]
-  apply ae8i_zmod2_eq
+  apply eq_of_eq_zero_iff
   rw [hbf.spec L hL.1 w hw x, h1, ZMod.natCast_eq_zero_iff_even]
 
 theorem ae8i_point_of_wt4 (c : Chart Ω u) (H : End18.Hyp Ω) (x : zGroup Ω)
@@ -1664,7 +1490,7 @@ theorem ae8i_forall_A (H : End18.Hyp Ω) (c : Chart Ω u) (Q : ↥(ae8iA Ω u) �
   have hfac : ∀ (s : ZMod 2) (w : ↥(ae8iA Ω u)), Q w →
       ∃ f : ↥(ae8iA Ω u), ae8iVec c f = s • ae8iVec c w ∧ Q f := by
     intro s w hw
-    rcases ae8i_zmod2_cases s with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl
     · exact ⟨1, by rw [ae8iVec_one c, zero_smul], hQ1⟩
     · exact ⟨w, by rw [one_smul], hw⟩
   obtain ⟨f0, hf0v, hf0Q⟩ := hfac s0 w0 hQ0
@@ -1747,7 +1573,7 @@ theorem exists_cfg9 [Fact (EndHyp Ω)] [Fact (Perp9 Ω)] (H : End18.Hyp Ω) (hu 
       rw [ae8iVec_one c, ae8i_dot6_zero]
       have h1 := hbf.mul_right (x : zGroup Ω) 1 1
       rw [mul_one] at h1
-      exact ae8i_zmod2_self _ h1
+      exact zmod2_self _ h1
     · intro p q hp hq
       have hp' : bf (x : zGroup Ω) (p : zGroup Ω) = Polar.dot6 (ae8iVec c x) (ae8iVec c p) := hp
       have hq' : bf (x : zGroup Ω) (q : zGroup Ω) = Polar.dot6 (ae8iVec c x) (ae8iVec c q) := hq
@@ -1867,7 +1693,7 @@ theorem zGroup_inf_centralizer_eq (H : End18.Hyp Ω) (hu : SectFrame Ω u) :
     have hx : ∀ L ∈ Generic.centMembers Ω u,
         (⟨d, hdD⟩ : zGroup Ω).1 ∈ Subgroup.normalizer (L : Set G) := by
       intro L hL
-      apply ae8i_mem_normalizer_of_comm
+      apply normalizer_of_commute
       intro r hr
       exact ((Subgroup.mem_centralizer_iff.mp hdC) r (le_pSpan hL hr)).symm
     have hperp : ∀ y : ↥(ae8iA Ω u), bf ⟨d, hdD⟩ (y : zGroup Ω) = 0 := by
@@ -1876,7 +1702,7 @@ theorem zGroup_inf_centralizer_eq (H : End18.Hyp Ω) (hu : SectFrame Ω u) :
       · show bf ⟨d, hdD⟩ 1 = 0
         have h1 := hbf.mul_right (⟨d, hdD⟩ : zGroup Ω) 1 1
         rw [mul_one] at h1
-        exact ae8i_zmod2_self _ h1
+        exact zmod2_self _ h1
       · intro p q hp hq
         have hp' : bf ⟨d, hdD⟩ (p : zGroup Ω) = 0 := hp
         have hq' : bf ⟨d, hdD⟩ (q : zGroup Ω) = 0 := hq
@@ -1905,7 +1731,7 @@ theorem zGroup_inf_centralizer_eq (H : End18.Hyp Ω) (hu : SectFrame Ω u) :
 theorem card_zGroup_eq_64 (H : End18.Hyp Ω) : Nat.card ↥(zGroup Ω) = 64 := by
   obtain ⟨u₀, hu₀⟩ := exists_sectFrame H
   obtain ⟨c⟩ := exists_chart H hu₀.toSectData
-  obtain ⟨θ, hθv, hθc⟩ := exists_vecAct c H
+  obtain ⟨θ, hθv, hθc⟩ := ae8b2_exists_theta c H
   have hC : ∀ d ∈ zGroup Ω,
       d ∈ Subgroup.centralizer ((pSpan (Generic.centMembers Ω u₀) : Subgroup G) : Set G) →
         d ∈ Subgroup.zpowers u₀ := fun d hd hcd => by

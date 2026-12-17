@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec17.Item171ProofKFact
 import CFSG.RankThree.PartTwo.Sec15.HypS
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,7 +50,7 @@ theorem mem_scriptQ_of_commutator_eq_bot {A : Subgroup G} {c : G} {L Y₀ : Subg
         ((centralizer_c_le_M h).trans hMV)
     have hle : V ⊓ Subgroup.centralizer (B : Set G) ≤
         pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) :=
-      le_pPrimeCoreOf inf_le_right (Late.le_normalizer_inf hCB Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCB Subgroup.le_normalizer)
         (hcopV inf_le_left)
     exact hle.trans (le_sup_left.trans le_sup_left)
   ·
@@ -74,7 +77,7 @@ theorem mem_scriptQ_of_commutator_eq_bot {A : Subgroup G} {c : G} {L Y₀ : Subg
             (Subgroup.mem_centralizer_iff.mp hv.2 b hb)
       exact Subgroup.mem_centralizer_singleton_iff.mp (hAv ha)
     have hle : V ⊓ Subgroup.centralizer (A : Set G) ≤ xA A :=
-      le_pPrimeCoreOf inf_le_right (Late.le_normalizer_inf hCA Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCA Subgroup.le_normalizer)
         (hcopV inf_le_left)
     exact hVBA.trans (hle.trans (le_sup_right.trans le_sup_left))
 
@@ -200,10 +203,10 @@ theorem step1712LV_of (h310 : Sec6.Item3_10) (h9 : CardInfNineS17) : Step1712LV 
   have hYV : Y₀ ≤ Subgroup.normalizer (V : Set G) := Subgroup.le_normalizer.trans hMV
   have hYC : Y₀ ≤ Subgroup.normalizer
       ((Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := fun y hy =>
-    Sec14.mem_normalizer_of_map_conj_eq (by
-      rw [map_conj_centralizer, Late.map_conj_eq_of_mem_normalizer (hYV hy)])
+    mem_normalizer_of_map_conj_eq_self (by
+      rw [burnsideMag568_map_conj_centralizer, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hYV hy)])
   have hYN : Y₀ ≤ Subgroup.normalizer (N : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer hYC
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hYC
   have hY4 := h.mem_y0Star.prop.1
   have hsup : Y₀ ≤ N ⊔ CFSG.Open.pCoreOf 2 Y₀ := by
     have hq : CFSG.IsQuasisimple (↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀) := hY4.2.2.2
@@ -234,10 +237,10 @@ theorem step1712LV_of (h310 : Sec6.Item3_10) (h9 : CardInfNineS17) : Step1712LV 
         have h2 : Subgroup.inclusion hLY ⟨f, hfAL.2⟩ ∈ CFSG.pCore 2 ↥Y₀ := by
           rw [← QuotientGroup.eq_one_iff]
           exact h1
-        exact (Step163Alt.mem_pCore_two_iff _).mp h2
+        exact (Quasithin.szN4_mem_pCore_iff _).mp h2
       obtain ⟨b, hb⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₀ ⟨f, hfK⟩
       have hb' : f ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
-      exact hf1' (Step163Alt.eq_one_of_two_three (n := 1) hb'
+      exact hf1' (Quasithin.He9.WrH.eq_one_of_pow_two_three (k := 1) hb'
         (by rw [pow_one]; exact pow_three_of_std h hfAL.1))
     · intro y hy
       have hmem : π ⟨y, hy⟩ ∈ N₀.map π := htop ▸ Subgroup.mem_top _
@@ -248,7 +251,7 @@ theorem step1712LV_of (h310 : Sec6.Item3_10) (h9 : CardInfNineS17) : Step1712LV 
       have e : y = (n : G) * ((n⁻¹ * ⟨y, hy⟩ : ↥Y₀) : G) := by simp
       rw [e]
       exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mp hn)
-        ((Step163Alt.mem_pCore_two_iff _).mp hk)
+        ((Quasithin.szN4_mem_pCore_iff _).mp hk)
   have hYle : Y₀ ≤ N := Proof1712.le_of_le_sup_pCoreOf hY4.2.1 hYN hsup
   have hcL : c ∉ L := h.toSec15R.hypS.2.2 c h.zpowers_mem_omegaA L h.mem_lA
   have hcC : Subgroup.zpowers c ≤ Subgroup.centralizer (V : Set G) := by
@@ -311,10 +314,10 @@ theorem step1712Faith_of (hLV : Step1712LV) (h9 : CardInfNineS17) : Step1712Fait
     (h.le_y0.trans Subgroup.le_normalizer).trans hMV
   have hLC : L ≤ Subgroup.normalizer
       ((Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := fun l hl =>
-    Sec14.mem_normalizer_of_map_conj_eq (by
-      rw [map_conj_centralizer, Late.map_conj_eq_of_mem_normalizer (hLV' hl)])
+    mem_normalizer_of_map_conj_eq_self (by
+      rw [burnsideMag568_map_conj_centralizer, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hLV' hl)])
   have hN := Proof1712.eq_of_normal_of_mem hD hcL (N := L ⊓ Subgroup.centralizer (V : Set G))
-    inf_le_left (Late.le_normalizer_inf Subgroup.le_normalizer hLC) hf.1 ⟨hf.2, hfC⟩ hf1
+    inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hLC) hf.1 ⟨hf.2, hfC⟩ hf1
   apply hLV G A c L Y₀ h V hV hVc
   rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer, ← hN]
   exact inf_le_right
@@ -342,7 +345,7 @@ theorem step1712Main_of (hF : Step1712Faith) (hD : Step1712Delta) : Step1712Main
   · exact Or.inl hR
   have ha1 : a ≠ 1 := fun h1 => hac (h1 ▸ Subgroup.one_mem _)
   have hΔ3 : delta A (lB A) (Subgroup.centralizer ({a} : Set G)) ∈ scriptY3 A (lB A) := by
-    refine ⟨⟨⟨fun htop => Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp ha1
+    refine ⟨⟨⟨fun htop => Proof1711.centralizer_ne_top h.toTheoremFourHyp ha1
       (top_le_iff.mp (htop ▸ delta_le _)), le_normalizer_sSup fun Q hQ => hQ.1.1.2.2⟩, hO2⟩,
       (delta_delta _).symm⟩
   refine Or.inr ⟨a, ha, ha1, hΔ3, ?_⟩
@@ -350,15 +353,15 @@ theorem step1712Main_of (hF : Step1712Faith) (hD : Step1712Delta) : Step1712Main
   have hA : IsE27 A := isE27_of_std h
   have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
     (Subgroup.le_normalizer.trans h.normalizer_le).trans hMV
-  have hVQ := Proof1712.mem_scriptQ_of_commutator_eq_bot h (Sec5.isPGroup_of_isElemAbelian hVab)
+  have hVQ := Proof1712.mem_scriptQ_of_commutator_eq_bot h (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab)
     hMV hVc
   have hAa : A ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) := fun b hb =>
-    centralizer_singleton_le_normalizer_zpowers a (Subgroup.mem_centralizer_singleton_iff.mpr
+    ggCentralizer_le_normalizer_zpowers a (Subgroup.mem_centralizer_singleton_iff.mpr
       (h.toSec13Data.commute hb ha))
   have hVaV : ⁅V, Subgroup.zpowers a⁆ ≤ V :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (Subgroup.zpowers_le.mpr (hAV ha))
   obtain ⟨U, hU, hUW, hUa⟩ := Proof1712.exists_fourGroupsMinus_le_of_le_commutator hA ha hVab
-    hAV (le_normalizer_commutator hAV hAa) le_rfl (hF G A c L Y₀ h V hV hVc a ha hac)
+    hAV (le_normalizer_commutator_of hAV hAa) le_rfl (hF G A c L Y₀ h V hV hVc a ha hac)
   exact ⟨U, hU.1, hUa, mem_scriptQ_of_le hVQ (hUW.trans hVaV) hU.1.1.2.2, hUW.trans hVaV⟩
 
 theorem step1712Main_of_items

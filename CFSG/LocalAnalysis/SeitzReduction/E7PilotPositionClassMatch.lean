@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassUF3Core
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionOrder
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassVF3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +41,7 @@ variable {K : Type} [Field K]
 theorem pow_le_card_radicalV [Finite K] : Nat.card K ^ 42 ≤ Nat.card (radicalV K) := by
   have hQC : parabolicRadical .E7 K vNodes ≤ adjointGroup .E7 K :=
     (parabolicRadical_le_posUnipotent _).trans posUnipotent_le_adjointGroup
-  rw [radicalV, card_map_of_injective (MulAut.conj _).injective, card_subgroupOf_of_le hQC,
+  rw [radicalV, card_map_of_injective (MulAut.conj _).injective, natCard_subgroupOf_eq_natCard_of_le hQC,
     card_parabolicRadical]
   exact Nat.pow_le_pow_right Nat.card_pos fortytwo_le_ncard_parabolicRadicalRoots_vNodes
 
@@ -88,7 +89,7 @@ theorem false_of_mulEquiv_f4_of_le_normalizer_radicalV [Finite K] [CharP K 2]
   have hSQp : IsPGroup 2 (S ⊔ Q : Subgroup (adjointGroup .E7 K)) :=
     hSp.to_sup_of_normal_right' hQp (hSH.trans hHN)
   have hle := natCard_le_of_isPGroup_E7 hSQp
-  have hge := card_mul_card_le_card_sup_of_inf_eq_bot hSQ
+  have hge := card_mul_card_le_card_sup hSQ
   have hQcard := pow_le_card_radicalV (K := K)
   have hq : 1 < Nat.card K := Finite.one_lt_card
   have h66 : Nat.card K ^ 66 ≤ Nat.card K ^ 63 :=

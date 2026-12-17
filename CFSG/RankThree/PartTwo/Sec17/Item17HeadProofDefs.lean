@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Solvable
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -125,18 +127,18 @@ theorem map_conj_delta {g : G} (hg : g ∈ Subgroup.normalizer (A : Set G)) (Y :
       delta A (lB A) (Y.map (MulAut.conj g).toMonoidHom) := by
   refine le_antisymm (map_conj_delta_le hg Y) ?_
   have h := map_conj_delta_le (inv_mem hg) (Y.map (MulAut.conj g).toMonoidHom)
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h
+  rw [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at h
   have h' := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h
-  rwa [map_conj_map_conj, mul_inv_cancel, map_conj_one] at h'
+  rwa [map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one] at h'
 
 omit [Finite G] in
 theorem map_conj_mem_scriptY {g : G} (hg : g ∈ Subgroup.normalizer (A : Set G))
     {Y : Subgroup G} (hY : Y ∈ scriptY A) : Y.map (MulAut.conj g).toMonoidHom ∈ scriptY A := by
   refine ⟨fun htop => hY.1 ?_, ?_⟩
   · have h := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) htop
-    rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one,
+    rwa [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one,
       Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹).surjective] at h
-  · calc A = A.map (MulAut.conj g).toMonoidHom := (Late.map_conj_eq_of_mem_normalizer hg).symm
+  · calc A = A.map (MulAut.conj g).toMonoidHom := (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg).symm
       _ ≤ (Subgroup.normalizer (Y : Set G)).map (MulAut.conj g).toMonoidHom :=
           Subgroup.map_mono hY.2
       _ = _ := Subgroup.map_equiv_normalizer_eq Y (MulAut.conj g)
@@ -181,13 +183,13 @@ theorem map_conj_mem_scriptQPiStar {g : G} (hg : g ∈ Subgroup.normalizer (A : 
       scriptQPiStar A (lB A) (Y.map (MulAut.conj g).toMonoidHom) π := by
   refine ⟨map_conj_mem_scriptQPi hg hQ.prop, fun R hR hle => ?_⟩
   have hR' := map_conj_mem_scriptQPi (inv_mem hg) hR
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one] at hR'
+  rw [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at hR'
   have hQR : Q ≤ R.map (MulAut.conj g⁻¹).toMonoidHom := by
     have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle
-    rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one] at this
+    rwa [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at this
   have hRQ := hQ.2 hR' hQR
   have := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hRQ
-  rwa [map_conj_map_conj, mul_inv_cancel, map_conj_one] at this
+  rwa [map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one] at this
 
 end Conj
 
@@ -209,28 +211,12 @@ theorem le_of_forall_prime {Q K : Subgroup G}
   have heq := Subgroup.eq_of_le_of_card_ge (inf_le_left : Q ⊓ K ≤ Q) hle
   exact heq ▸ inf_le_right
 
-theorem exists_invariant_sylow {A Q : Subgroup G} (hA : IsPGroup 3 A)
-    (hQ : ¬ 3 ∣ Nat.card Q) (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) {r : ℕ} (hr : r.Prime) :
-    ∃ R : Subgroup G, R ≤ Q ∧ IsPGroup r R ∧ A ≤ Subgroup.normalizer (R : Set G) ∧
-      Nat.card R = r ^ (Nat.card Q).factorization r := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨S, hS⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 3 r
-    hA hQ (Q.normalizerMonoidHom.comp (Subgroup.inclusion hAQ))
-  refine ⟨(S : Subgroup Q).map Q.subtype, Subgroup.map_subtype_le _, S.isPGroup.map _,
-    fun a ha => ?_, ?_⟩
-  · rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    conv_rhs => rw [← hS ⟨a, ha⟩]
-    rw [Subgroup.map_map, Subgroup.map_map]
-    rfl
-  · rw [Subgroup.card_map_of_injective Q.subtype_injective, Sylow.card_eq_multiplicity]
-
 theorem le_of_forall_invariant_pGroup {A Q K : Subgroup G} (hA : IsPGroup 3 A)
     (hQ : ¬ 3 ∣ Nat.card Q) (hAQ : A ≤ Subgroup.normalizer (Q : Set G))
     (h : ∀ r : ℕ, r.Prime → ∀ R : Subgroup G, R ≤ Q → IsPGroup r R →
       A ≤ Subgroup.normalizer (R : Set G) → R ≤ K) : Q ≤ K := by
   refine le_of_forall_prime fun r hr => ?_
-  obtain ⟨R, hRQ, hRr, hAR, hcard⟩ := exists_invariant_sylow hA hQ hAQ hr
+  obtain ⟨R, hRQ, hRr, hAR, hcard⟩ := Ronan1422IQB.exists_invariant_sylow_of_three hA hQ hAQ hr
   exact ⟨R, le_inf hRQ (h r hr R hRQ hRr hAR), hcard⟩
 
 theorem le_of_commutator_le {p : ℕ} (hp : p.Prime) {B R K : Subgroup G} (hB : IsPGroup p B)
@@ -459,10 +445,6 @@ theorem pow_three_of_std (h : Sec17Std G A c L Y₀) {a : G} (ha : a ∈ A) : a 
 theorem centralizer_le_M (h : Sec17Std G A c L Y₀) :
     Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer (Y₀ : Set G) :=
   (Subgroup.centralizer_le_normalizer _).trans h.normalizer_le
-
-theorem centralizer_c_le_M (h : Sec17Std G A c L Y₀) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Y₀ : Set G) :=
-  (centralizer_singleton_le_normalizer_zpowers c).trans h.normalizer_c_le
 
 theorem le_M_of_mem_scriptQPi_two (h : Sec17Std G A c L Y₀) {R : Subgroup G}
     (hR : R ∈ scriptQPi A (lB A) ⊤ (piOf 2)) : R ≤ Subgroup.normalizer (Y₀ : Set G) := by

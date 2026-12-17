@@ -72,10 +72,6 @@ theorem false_of_allTraces (h2 : (2 : K) ≠ 0) {M : Subgroup (StatedProj (State
   · exact ht1 (mul_left_cancel₀ h2 h)
   · exact ht2 (mul_left_cancel₀ h2 (by rw [h]; ring))
 
-theorem trace_kron_one (k : Matrix (Fin 2) (Fin 2) K) : trace (kron k 1) = 2 * trace k := by
-  simp [kron, trace, Fintype.sum_sum_type, Fin.sum_univ_two]
-  ring
-
 @[expose] def slOfTrace (t : K) : Matrix.SpecialLinearGroup (Fin 2) K :=
   ⟨(!![t, -1; 1, 0] : Matrix (Fin 2) (Fin 2) K), by simp [Matrix.det_fin_two]⟩
 
@@ -85,11 +81,11 @@ theorem trace_slOfTrace (t : K) :
 
 theorem allTraces_Lsub : AllTraces (Lsub K) := fun t =>
   ⟨diagSL K (slOfTrace t), ⟨_, ⟨slOfTrace t, rfl⟩, rfl⟩, by
-    rw [coe_diagSL, trace_kron_one, trace_slOfTrace]⟩
+    rw [coe_diagSL, ClassicalInvolution.Q3.TA3.Q5Sp4.trace_kron_one, trace_slOfTrace]⟩
 
 theorem allTraces_JI {a : K} (ha : a ≠ 0) : AllTraces (JI ha) := fun t =>
   ⟨gI ha (slOfTrace t), ⟨_, ⟨slOfTrace t, rfl⟩, rfl⟩, by
-    rw [coe_gI, trace_mul_cycle, bAinv_mul_bA ha, Matrix.one_mul, trace_kron_one,
+    rw [coe_gI, trace_mul_cycle, bAinv_mul_bA ha, Matrix.one_mul, ClassicalInvolution.Q3.TA3.Q5Sp4.trace_kron_one,
       trace_slOfTrace]⟩
 
 theorem allTraces_map [Finite K] (hodd : ringChar K ≠ 2) {M : Subgroup (StatedProj (StatedSp 2 K))}

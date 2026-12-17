@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D1
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Classes_2
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -15,35 +20,6 @@ open scoped commutatorElement
 namespace S3Sec29D2
 
 variable {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J : Subgroup G}
-
-theorem exists_E (h : Ctx29w G x K A B Q y b D J) :
-    ∃ E : Subgroup G, E ≤ K ∧ A = E ⊔ zpowers x ∧ x ∉ E ∧ CFSG.IsElementaryAbelian 2 ↥E ∧
-      Nat.card ↥E = 4 ∧ y ∈ E := by
-  have hx : orderOf x = 2 := h.circ.1.1.1.1
-  have hK : IsPCompIn 2 (centralizer ({x} : Set G)) K := h.circ.1.1.1.2.2
-  have hZ := B1.PilotS3.center_trivial_of_shape3 hK h.shape.qShape3
-  obtain ⟨E, hEK, hAE, hxE, hEel, hE4⟩ := S3Theta52.exists_E_of_src h.src hZ
-  have hxK : x ∉ K := B1.PilotS5.not_mem_of_center_trivial hx hK.1 hZ
-  refine ⟨E, hEK, hAE, hxE, hEel, hE4, ?_⟩
-  obtain ⟨hyA, hyK⟩ := Subgroup.mem_inf.1 h.y_mem
-  have hc : ∀ e ∈ E, ∀ k ∈ zpowers x, e * k = k * e := by
-    intro e he k hk
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-    exact (Commute.zpow_right (show Commute e x from
-      Subgroup.mem_centralizer_singleton_iff.1 (hK.1 (hEK he))) n).eq
-  rw [hAE] at hyA
-  obtain ⟨e, he, k, hk, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hc hyA
-  have hkK : k ∈ K := by
-    have := K.mul_mem (K.inv_mem (hEK he)) hyK
-    simpa using this
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have hmod : x ^ (n % 2) = x ^ n := by
-    have := zpow_mod_orderOf x n
-    rwa [hx, Nat.cast_ofNat] at this
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · rw [← hmod, h0, zpow_zero, mul_one]
-    exact he
-  · exact absurd (by rw [← hmod, h1, zpow_one] at hkK; exact hkK) hxK
 
 theorem B_decomp (h : Ctx29w G x K A B Q y b D J) {E : Subgroup G}
     (hE : E ≤ K ∧ A = E ⊔ zpowers x ∧ CFSG.IsElementaryAbelian 2 ↥E ∧ Nat.card ↥E = 4) :
@@ -77,15 +53,10 @@ theorem B_decomp (h : Ctx29w G x K A B Q y b D J) {E : Subgroup G}
     rw [h2, h.rankB]
     norm_num
   have hcard : Nat.card ↥(B ⊓ cSec K) = 4 := by
-    have h1 := S3Theta52.card_sup_of_commute hcomm hEB0
+    have h1 := card_sup_eq_mul hcomm hEB0
     rw [← hBsup, hBcard, hE4] at h1
     omega
   exact ⟨hxB0, hBsup, hEB0, hBcard, hcard⟩
-
-theorem J_comp (h : Ctx29w G x K A B Q y y D J) : IsPCompIn 2 (centralizer ({y} : Set G)) J := by
-  rcases h.obs with h1 | ⟨-, h2, -⟩
-  · exact h1.comp
-  · exact h2.comp
 
 theorem B_comm (h : Ctx29w G x K A B Q y b D J) : ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := by
   obtain ⟨-, -, -, hBel, -⟩ := h.ext
@@ -103,18 +74,18 @@ theorem B_sq (h : Ctx29w G x K A B Q y b D J) : ∀ c ∈ B, c * c = 1 := by
   exact hsq
 
 theorem y_mem_cSec_J (h : Ctx29w G x K A B Q y y D J) : y ∈ cSec J :=
-  S3Ctx29.mem_cSec_of_le_centralizer (J_comp h).1
+  S3Ctx29.mem_cSec_of_le_centralizer (S3Sec29Cw.J_comp h).1
 
 theorem obs52_of_sl2 (h : Ctx29w G x K A B Q y y D J) (hsl : HasSL2Model (↥J ⧸ pPrimeCore 2 ↥J) Odd) :
     Obs52 B y D J := by
   rcases h.obs with h1 | ⟨-, -, -, hA7, -⟩
   · exact h1
-  · exact absurd (S3Sec29A1.center_kBar_eq_bot (J_comp h) (Or.inl hA7))
+  · exact absurd (S3Sec29A1.center_kBar_eq_bot (S3Sec29Cw.J_comp h) (Or.inl hA7))
       (S3Sec29D.center_ne_bot_of_sl2 hsl)
 
 theorem card_cSec_le_two (h : Ctx29w G x K A B Q y y D J) (hO : Obs52 B y D J) :
     Nat.card ↥(B ⊓ cSec J) ≤ 2 := by
-  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := exists_E h
+  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := Ctx29w.exists_E h
   obtain ⟨-, -, -, hB16, -⟩ := B_decomp h ⟨hEK, hAE, hEel, hE4⟩
   have := S3Sec29A.obs52_quot h.ext.2.2.2.1 hB16 hO
   rw [hB16] at this
@@ -138,7 +109,7 @@ theorem eight_le_card_normalizer (h : Ctx29w G x K A B Q y y D J) (hO : Obs52 B 
     obtain ⟨hdD, hdy⟩ := Subgroup.mem_inf.1 hd
     by_contra hne
     exact hO.D_faith d hdD hne ((Subgroup.zpowers_le.2 hyJ) hdy)
-  have hcard := S3Theta52.card_sup_of_commute hc hi
+  have hcard := card_sup_eq_mul hc hi
   have hle : D ⊔ zpowers y ≤ B ⊓ normalizer (J : Set G) := by
     refine sup_le (le_inf hDB hO.D_norm) ?_
     rw [Subgroup.zpowers_le]
@@ -149,7 +120,7 @@ theorem eight_le_card_normalizer (h : Ctx29w G x K A B Q y y D J) (hO : Obs52 B 
 
 theorem exists_B0_mem_normalizer (h : Ctx29w G x K A B Q y y D J) (hO : Obs52 B y D J) :
     ∃ hh ∈ B ⊓ cSec K, hh ≠ 1 ∧ hh ∈ normalizer (J : Set G) := by
-  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := exists_E h
+  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := Ctx29w.exists_E h
   obtain ⟨-, -, -, hB16, hB04⟩ := B_decomp h ⟨hEK, hAE, hEel, hE4⟩
   have h8 := eight_le_card_normalizer h hO
   have hm := S3Sec29A.card_mul_le_card_inf_mul (inf_le_left : B ⊓ cSec K ≤ B)

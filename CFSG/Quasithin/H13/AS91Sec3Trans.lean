@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec3Lists
 public import CFSG.Quasithin.H13.AS91Sec3Perms
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -10,12 +11,6 @@ open scoped Pointwise
 namespace CFSG.Quasithin.H13.AS91.M24G
 
 open CFSG.ASVolI.ChH
-
-theorem getD_map_of_lt {α β : Type} (f : α → β) (l : List α) (d : α) (e : β) {j : ℕ}
-    (hj : j < l.length) : (l.map f).getD j e = f (l.getD j d) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map,
-    List.getElem?_eq_getElem hj]
-  rfl
 
 theorem treeOK_get {α : Type} [Inhabited α] {l : Array α} {par gen : Array ℕ}
     {steps : List (α → α)} {idx : α → ℕ} (h : Native.treeOK l par gen steps idx = true) {p : ℕ}
@@ -55,7 +50,7 @@ theorem trioFin_step {p : ℕ} (hp : p < 3795) (hp0 : p ≠ 0) :
   generalize (Native.trioData ()).2.1[p]! = i at hpar hidx
   generalize (Native.trioData ()).2.2[p]! = j at hgen hidx
   have hj : j < 3 := by simpa [Native.genTabs] using hgen
-  rw [getD_map_of_lt _ _ #[] id (by simpa [Native.genTabs] using hj)] at hidx
+  rw [getD_mapT _ _ #[] id (by simpa [Native.genTabs] using hj)] at hidx
   have h3 : Native.trioIdx (Native.imgTrio (Native.genTabs.getD j #[]) (Native.trioList ())[i]!) <
       3795 := hidx ▸ hp
   refine ⟨⟨j, hj⟩, i, hpar, ?_⟩
@@ -71,7 +66,7 @@ theorem sextFin_step {q : ℕ} (hq : q < 1771) (hq0 : q ≠ 0) :
   generalize (Native.sextData ()).2.1[q]! = i at hpar hidx
   generalize (Native.sextData ()).2.2[q]! = j at hgen hidx
   have hj : j < 3 := by simpa [Native.genTabs] using hgen
-  rw [getD_map_of_lt _ _ #[] id (by simpa [Native.genTabs] using hj)] at hidx
+  rw [getD_mapT _ _ #[] id (by simpa [Native.genTabs] using hj)] at hidx
   have h3 : Native.sextIdx (Native.imgSext (Native.genTabs.getD j #[]) (Native.sextList ())[i]!) <
       1771 := hidx ▸ hq
   refine ⟨⟨j, hj⟩, i, hpar, ?_⟩

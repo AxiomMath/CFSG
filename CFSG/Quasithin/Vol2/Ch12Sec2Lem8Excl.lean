@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8L34
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -18,9 +20,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Open
 @[expose] def slOrd (q : ℕ) : ℕ := q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1))
 
 @[expose] def suOrd (q : ℕ) : ℕ := q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1))
-
-theorem prod_Icc_two_three (f : ℕ → ℕ) : ∏ j ∈ Finset.Icc 2 3, f j = f 2 * f 3 := by
-  rw [show Finset.Icc 2 3 = {2, 3} by rfl, Finset.prod_pair (by norm_num)]
 
 @[expose] def ListOrd (N : ℕ) : Prop :=
   N = 20160 ∨ N = 9999360 ∨ N = 6048 ∨ N = 360 ∨ N = 2520 ∨ N = 1080 ∨ N = 7560
@@ -38,10 +37,6 @@ theorem big_bound {q : ℕ} (hq : 9 ≤ q) :
 theorem big_bound' {q : ℕ} (hq : 9 ≤ q) :
     729 * (80 * 728) ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) :=
   (big_bound hq).trans (Nat.mul_le_mul le_rfl (Nat.mul_le_mul le_rfl (by omega)))
-
-theorem gcd_three_le (n : ℕ) : Nat.gcd 3 n ≤ 3 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left 3 n)
-
-theorem gcd_three_pos (n : ℕ) : 0 < Nat.gcd 3 n := Nat.gcd_pos_of_pos_left n (by norm_num)
 
 theorem pslOrd_listOrd {q : ℕ} (hq : 2 ≤ q) (hN : ListOrd (pslOrd q)) : q = 4 := by
   by_cases h9 : 9 ≤ q
@@ -81,9 +76,6 @@ theorem suOrd_listOrd {q : ℕ} (hq : 2 ≤ q) (hN : ListOrd (suOrd q)) : q = 3 
     omega
   · interval_cases q <;> simp [suOrd, ListOrd] at hN ⊢
 
-theorem two_le_card_field (K : Type) [Field K] [Finite K] : 2 ≤ Nat.card K :=
-  Finite.one_lt_card_iff_nontrivial.mpr inferInstance
-
 theorem card_of_isPSLEps3q {X : Type} [Group X] {s : Bool} {q : ℕ} (h : IsPSLEps3q s q X) :
     2 ≤ q ∧ Nat.card X = cond s (pslOrd q) (psuOrd q) := by
   obtain ⟨p, e, hp, he, rfl, hX⟩ := h
@@ -121,7 +113,7 @@ theorem card_of_isSLEps3 {X : Type} [Group X] {s : Bool} {q : ℕ} (h : IsSLEps3
   cases s with
   | true =>
     obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := h
-    refine ⟨hK ▸ two_le_card_field K, ?_⟩
+    refine ⟨hK ▸ HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux.card_ge_two K, ?_⟩
     rw [Bool.cond_true, Nat.card_congr φ.toEquiv,
       ← Nat.card_congr (specialLinearGroupEquivStatedSL 3 K).toEquiv,
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), hK,
@@ -138,7 +130,7 @@ theorem card_of_isSLEps3 {X : Type} [Group X] {s : Bool} {q : ℕ} (h : IsSLEps3
       exact dvd_pow_self q (by norm_num)
     obtain ⟨m, -, rfl⟩ := (Nat.dvd_prime_pow hp).mp hqdvd
     have hq2 : 2 ≤ p ^ m := by
-      have h4 := two_le_card_field K
+      have h4 := HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux.card_ge_two K
       rw [hK] at h4
       by_contra hlt
       have : p ^ m ≤ 1 := by omega

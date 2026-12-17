@@ -17,16 +17,6 @@ open scoped Matrix MatrixGroups
 
 variable {F : Type} [Field F] {X : Type} [Group X]
 
-theorem commute_of_sq_commute {d w : X} (hodd : Odd (orderOf d)) (h : d * d * w = w * (d * d)) :
-    d * w = w * d := by
-  obtain ⟨k, hk⟩ := hodd
-  have h1 : d ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one d
-  have h2 : (d * d) ^ (k + 1) = d := by
-    rw [← sq, ← pow_mul, show 2 * (k + 1) = 2 * k + 1 + 1 by omega, pow_succ, h1, one_mul]
-  have hc : Commute ((d * d) ^ (k + 1)) w := Commute.pow_left h (k + 1)
-  rw [h2] at hc
-  exact hc
-
 theorem reflM_mul_self (p r : F) :
     reflM p r * reflM p r = (p ^ 2 + r ^ 2) • (1 : Matrix (Fin 2) (Fin 2) F) := by
   ext i j
@@ -46,7 +36,7 @@ theorem iLemma_std [Finite F] [Finite X] (hodd : ringChar F ≠ 2) (h4 : 4 ≤ N
   classical
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hodd
   have hsub : CFSG.Open.IsSubnormal ψ.range ⊤ :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   have hcomm : ∀ s ∈ (Δsl (F := F)).range, d * ψ s = ψ s * d := by
     intro s hs
     have hQ := isComponentOf_range_Δsl h2 h4
@@ -85,7 +75,7 @@ theorem iLemma_std [Finite F] [Finite X] (hodd : ringChar F ≠ 2) (h4 : 4 ≤ N
     exact hμ
   have hPP := transpose_mul_eq hsim
   have e1 : ∀ z, d * ψ z * d⁻¹ = ψ (conjSp 2 F A z) := fun z => by
-    rw [hAσ z, fieldSp_eq_self hσ]
+    rw [hAσ z, Asc77.C5O.M.fieldSp_of_forall_eq hσ]
   rcases classify_orthogonal μ.ne_zero hPP with ⟨p, r, hB⟩ | ⟨p, r, hB, hpr⟩
   · intro s hs y
     have hAmat : simMat A = p • 1 + r • mat 2 F xSw := by
@@ -124,7 +114,7 @@ theorem iLemma_std [Finite F] [Finite X] (hodd : ringChar F ≠ 2) (h4 : 4 ≤ N
           _ = ψ y := by rw [hinv]
       rwa [mul_inv_eq_iff_eq_mul] at e
     have hd1 : ∀ y, d * ψ y = ψ y * d := fun y =>
-      commute_of_sq_commute (odd_orderOf_of_mem_involutionOddCore hd) (hd2 y)
+      Q3.Sec13.EndHyp.e15c_commute_of_sq (odd_orderOf_of_mem_involutionOddCore hd) (hd2 y)
     obtain ⟨Y, hY1, hY2⟩ := exists_moved_of_reflection h2 μ.ne_zero hpr
     have hψY : ψ (conjSp 2 F A Y) = ψ Y := by
       rw [← e1 Y, mul_inv_eq_iff_eq_mul]

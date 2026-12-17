@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 public import CFSG.Quasithin.Vol2.Ch11SecB35
 public import CFSG.Quasithin.Background.E6Hyp
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -13,16 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin.Vol2.Ch11.SecA
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_twoPrimeResidual_of_pow {H : Subgroup G} {x : G} (hx : x ∈ H) {k : ℕ}
-    (hk : x ^ 2 ^ k = 1) : x ∈ twoPrimeResidual H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 ↥(Subgroup.zpowers x) := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-    exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  have hle : Subgroup.zpowers x ≤ H := Subgroup.zpowers_le.mpr hx
-  refine Subgroup.mem_iInf.mpr fun N => Subgroup.mem_iInf.mpr fun hN => ?_
-  exact B6.le_of_isPGroup_of_odd_relIndex hle hP hN.1 hN.2.1 hN.2.2 (Subgroup.mem_zpowers x)
 
 end General
 

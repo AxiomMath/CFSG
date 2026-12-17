@@ -61,3 +61,20 @@ structure UIso where
 end Cfg
 
 end CFSG.RankThree.PartTwo.Sec19.SolEven
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.SolEven.Cfg
+open CFSG
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {X : Subgroup G} {n : ℕ} (C : Cfg G M X n)
+
+include C in
+public theorem even_n : Even n := by
+  rcases C.S.n_mem with h | h | h
+  · exact ⟨3, by omega⟩
+  · exact ⟨4, by omega⟩
+  · exact ⟨5, by omega⟩
+
+end CFSG.RankThree.PartTwo.Sec19.SolEven.Cfg

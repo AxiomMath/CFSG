@@ -20,75 +20,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial CFSG.LieType.Chevalley.E6GraphLevi
   CFSG.LieType.SeitzGeneration.ExcHigh.TwSU6
 
-private theorem mem_largeEvenGUSet_of_mem_largeEvenSUGroup {K : Type} [Field K] [CharP K 2]
-    {d n : ℕ} {g : GL (Fin d) K} (hg : g ∈ LargeEvenSUGroup (Fin d) K (2 ^ n)) :
-    g ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := by
-  have hmap : ∀ M : Matrix (Fin d) (Fin d) K,
-      M.map (fun x => x ^ 2 ^ n) = M.map (iterateFrobenius K 2 n) := by
-    intro M
-    ext i j
-    rw [Matrix.map_apply, Matrix.map_apply, iterateFrobenius_def]
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨_, hid⟩ := hx
-    refine ⟨1, one_ne_zero, one_pow _, ?_⟩
-    rw [one_smul]
-    exact hid
-  | one =>
-    refine ⟨1, one_ne_zero, one_pow _, ?_⟩
-    simp
-  | mul x y _ _ hx hy =>
-    obtain ⟨μx, hμx0, hμx1, hμx⟩ := hx
-    obtain ⟨μy, hμy0, hμy1, hμy⟩ := hy
-    refine ⟨μx * μy, mul_ne_zero hμx0 hμy0, by rw [mul_pow, hμx1, hμy1], ?_⟩
-    rw [hmap] at hμx hμy ⊢
-    simp only [Units.val_mul]
-    rw [Matrix.map_mul, Matrix.transpose_mul]
-    calc (Matrix.map (y : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
-          (Matrix.map (x : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
-          ((x : Matrix (Fin d) (Fin d) K) * (y : Matrix (Fin d) (Fin d) K))
-        = (Matrix.map (y : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
-          ((Matrix.map (x : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
-            (x : Matrix (Fin d) (Fin d) K)) * (y : Matrix (Fin d) (Fin d) K) := by
-          simp only [Matrix.mul_assoc]
-      _ = (μx * μy) • (1 : Matrix (Fin d) (Fin d) K) := by
-          rw [hμx, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hμy, smul_smul]
-  | inv x _ hx =>
-    obtain ⟨μ, hμ0, hμ1, hX⟩ := hx
-    rw [hmap] at hX
-    have hXZ : (x : Matrix (Fin d) (Fin d) K) *
-        ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = 1 := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    have hXfZf : Matrix.map (x : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n) *
-        Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-          (iterateFrobenius K 2 n) = 1 := by
-      rw [← Matrix.map_mul, hXZ, Matrix.map_one _ (map_zero _) (map_one _)]
-    have h1 : (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-        (iterateFrobenius K 2 n)).transpose * (Matrix.map (x : Matrix (Fin d) (Fin d) K)
-        (iterateFrobenius K 2 n)).transpose = 1 := by
-      rw [← Matrix.transpose_mul, hXfZf, Matrix.transpose_one]
-    have h2 : μ • (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-        (iterateFrobenius K 2 n)).transpose = (x : Matrix (Fin d) (Fin d) K) := by
-      calc μ • (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose
-          = (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose * (μ • (1 : Matrix (Fin d) (Fin d) K)) := by
-            rw [Matrix.mul_smul, Matrix.mul_one]
-        _ = (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose * ((Matrix.map (x : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose * (x : Matrix (Fin d) (Fin d) K)) := by rw [hX]
-        _ = ((Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose * (Matrix.map (x : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose) * (x : Matrix (Fin d) (Fin d) K) := by
-            rw [Matrix.mul_assoc]
-        _ = (x : Matrix (Fin d) (Fin d) K) := by rw [h1, Matrix.one_mul]
-    have h3 : (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-        (iterateFrobenius K 2 n)).transpose = μ⁻¹ • (x : Matrix (Fin d) (Fin d) K) := by
-      rw [← h2, smul_smul, inv_mul_cancel₀ hμ0, one_smul]
-    refine ⟨μ⁻¹, inv_ne_zero hμ0, by rw [inv_pow, hμ1], ?_⟩
-    rw [hmap]
-    rw [h3, Matrix.smul_mul, hXZ]
-
 private theorem unitarySLEquivStated_mk_eq_one_iff {K : Type} [Field K] [Finite K] [CharP K 2]
     {n : ℕ} (hK : Nat.card K = (2 ^ n) ^ 2) (σ : K →+* K)
     (hσ : ∀ c, σ c = c ^ 2 ^ n) (B : unitarySL σ) :
@@ -111,13 +42,13 @@ private theorem unitarySLEquivStated_mk_eq_one_iff {K : Type} [Field K] [Finite 
       rw [hZ]
       exact h2
     have h4 : e B ∈ (Subgroup.center (unitarySL σ)).map e.toMonoidHom := by
-      rw [CFSG.LieType.Universal.Unitary.map_center_mulEquiv e]
+      rw [ComponentClassification.OuterAutomorphisms.center_map_equiv e]
       exact h3
     obtain ⟨B', hB', hBB'⟩ := Subgroup.mem_map.1 h4
     rwa [← e.injective hBB']
   · intro hB
     have h3 : e B ∈ Subgroup.center (StatedSU 6 (2 ^ n) K) := by
-      rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv e]
+      rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e]
       exact ⟨B, hB, rfl⟩
     have h2 : e B ∈ (LargeEvenScalars (Fin 6) K).subgroupOf (StatedSU 6 (2 ^ n) K) := by
       rw [hZ] at h3
@@ -234,7 +165,7 @@ private theorem a5Core_gu {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
   let A : GL (Fin 6) K := (D.e B : ↥(StatedSU 6 (2 ^ n) K))
   let AH : ↥(StatedSU 6 (2 ^ n) K) := ⟨A, (D.e B).2⟩
   have hAgu : A ∈ LargeEvenGUSet (Fin 6) K (2 ^ n) :=
-    mem_largeEvenGUSet_of_mem_largeEvenSUGroup AH.2
+    su_mem_gu AH.2
   have hφA : D.φ B = LargeEvenProjMk (StatedSU 6 (2 ^ n) K) AH := by
     rw [D.hφ_apply B]
   refine ⟨A, hAgu, ?_⟩

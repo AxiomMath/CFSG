@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeKey
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplit
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -94,10 +95,6 @@ theorem card_range_modelHomE7 : Nat.card modelHomE7.range = 81 :=
   card_range_modelHom isModel_E7 modelHomE7_injective
 
 local instance tableBExcThreeFactE7 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
-theorem cartan_symm_E7 : ∀ i j : Fin Tag.E7.rank, Tag.E7.cartan i j = Tag.E7.cartan j i := by
-  have h : ∀ i j : Fin 7, decide (Tag.cartanE 7 i j = Tag.cartanE 7 j i) = true := by decide
-  exact fun i j => of_decide_eq_true (h i j)
 
 @[expose] def nfWordE7 (a b c : ℕ) : List (Fin Tag.E7.rank) :=
   (List.replicate a wordE7G0).flatten ++ (List.replicate b wordE7G1).flatten ++

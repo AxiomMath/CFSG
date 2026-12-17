@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.Insp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.InvolutionCentralizers
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.OutSmallSporadic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.CenterFree
+import CFSG.Shared.Sporadic.Mathieu.M22
 
 public section
 
@@ -17,7 +18,7 @@ theorem inspectionArm_m22 :
   intro Y _ _ N hN hC hQ P _ _ _ _ hw
   have := hN
   exfalso
-  have hZ : center ↥N = ⊥ := center_eq_bot_of_isSporadic_m22 hQ
+  have hZ : center ↥N = ⊥ := M22Std.center_eq_bot_of_isSporadic hQ
   have hidx : N.index ≤ 2 :=
     index_le_of_card_mulAut_le hC hZ (card_mulAut_le_of_isSporadic_m22 hQ)
   obtain ⟨w, hw2, H, A, hH, _, _, _, hAH, hAN, hA, _, _, _⟩ :=
@@ -48,7 +49,7 @@ theorem inspectionArm_m23 :
   intro Y _ _ N hN hC hQ P _ _ _ _ hw
   have := hN
   exfalso
-  have hZ : center ↥N = ⊥ := center_eq_bot_of_isSporadic_m23 hQ
+  have hZ : center ↥N = ⊥ := M23Std.center_eq_bot_of_isSporadic_M23 hQ
   have hidx : N.index ≤ 1 :=
     index_le_of_card_mulAut_le hC hZ (card_mulAut_le_of_isSporadic_m23 hQ)
   obtain ⟨w, hw2, H, A, hH, _, _, _, hAH, hAN, hA, _, _, _⟩ :=

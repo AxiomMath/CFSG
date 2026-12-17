@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSmallReeTorus
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
 public import CFSG.Walter.Ree.Model.Fusion
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -54,8 +57,8 @@ theorem oddReeInvolutionSLForm_holds
   have hCmap : (Γ ⊓ centralizer {(t₀ : ModGL ReeTag.G2.tag K)}).map
       (MulAut.conj g).toMonoidHom = C := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
-      LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgΓ),
-      LocalAnalysis.ComponentInitial.map_centralizer_singleton, MulAut.conj_apply, hgt]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hgΓ),
+      map_centralizer_singleton_apply, MulAut.conj_apply, hgt]
     rfl
   have hΓmap : (centralizer ({t₀} : Set Γ)).map Γ.subtype =
       Γ ⊓ centralizer {(t₀ : ModGL ReeTag.G2.tag K)} := by
@@ -65,7 +68,7 @@ theorem oddReeInvolutionSLForm_holds
   set H := centralizer ({t} : Set J) with hHdef
   let Θ : H ≃* C :=
     ((H.equivMapOfInjective E.toMonoidHom E.injective).trans (MulEquiv.subgroupCongr
-      (LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv E t))).trans
+      (Walter.map_centralizer_singleton_mulEquiv E t))).trans
       ((((centralizer ({t₀} : Set Γ)).equivMapOfInjective Γ.subtype
         Γ.subtype_injective).trans (MulEquiv.subgroupCongr hΓmap)).trans
           (((Γ ⊓ centralizer {(t₀ : ModGL ReeTag.G2.tag K)}).equivMapOfInjective
@@ -116,7 +119,7 @@ theorem oddReeInvolutionSLForm_holds
     obtain ⟨x, y, hxy⟩ := CatalogueBSmallRee.projectiveSpecialLinear_two_nonabelian K hK2 hK3
     exact ⟨e x, e y, fun h' => hxy (e.injective (by rw [map_mul, map_mul, h']))⟩
   have hqs : IsQuasisimple ψ.range :=
-    LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hnab
+    LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab
   set R' := (R.subgroupOf H).map Θ.toMonoidHom with hR'def
   have hR'c : IsPComponent 2 R' :=
     LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 Θ hRc
@@ -124,7 +127,7 @@ theorem oddReeInvolutionSLForm_holds
     have hperf := CatalogueBAlternating.pComponent_perfect hR'c
     intro y hy
     have hf := MonoidHom.range_eq_bot_iff.1
-      (LieType.Chevalley.OddToralOrdinary.range_eq_bot_of_commutator_eq_top
+      (range_eq_bot_of_perfect
         (Group.isPerfect_def.mp hperf) ((QuotientGroup.mk' N).comp R'.subtype))
     have hy' : (QuotientGroup.mk' N) y = 1 := DFunLike.congr_fun hf ⟨y, hy⟩
     exact (QuotientGroup.eq_one_iff y).1 hy'

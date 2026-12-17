@@ -17,7 +17,7 @@ structure SLDiagram (A : Matrix (Fin n) (Fin n) ℤ) : Prop where
 
 theorem SLDiagram.of_isFiniteType (h : TauCeti.IsFiniteType A)
     (hsl : ∀ i j, i ≠ j → A i j = 0 ∨ A i j = -1) : SLDiagram A :=
-  ⟨fun _ _ hij => h.apply_eq_zero_symm hij, hsl, fun _ _ _ hij hik hjk hj hk =>
+  ⟨fun _ _ hij => (h.isGeneralizedCartan.zero_comm _ _).mp hij, hsl, fun _ _ _ hij hik hjk hj hk =>
     h.apply_eq_zero_of_apply_ne_zero hij hik hjk hj hk⟩
 
 private lemma plh_symm_ne (hA : SLDiagram A) (i j : Fin n) : A i j ≠ 0 ↔ A j i ≠ 0 :=

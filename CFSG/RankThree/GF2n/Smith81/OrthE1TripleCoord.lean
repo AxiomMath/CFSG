@@ -46,13 +46,6 @@ theorem tensor3Act1_smul (A : Matrix (Fin 2) (Fin 2) K) (r : K) (T : Tensor3 K) 
   funext a b c
   simp [tensor3Act1, mul_left_comm, mul_add]
 
-theorem tensor3Act1_mul (A B : Matrix (Fin 2) (Fin 2) K) (T : Tensor3 K) :
-    tensor3Act1 (A * B) T = tensor3Act1 A (tensor3Act1 B T) := by
-  funext a b c
-  simp only [tensor3Act1, Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-
 theorem tensor3Act1_one (T : Tensor3 K) : tensor3Act1 (1 : Matrix (Fin 2) (Fin 2) K) T = T := by
   funext a b c
   simp [tensor3Act1, Matrix.one_apply]
@@ -66,13 +59,6 @@ theorem tensor3Act2_smul (A : Matrix (Fin 2) (Fin 2) K) (r : K) (T : Tensor3 K) 
     tensor3Act2 A (r • T) = r • tensor3Act2 A T := by
   funext a b c
   simp [tensor3Act2, mul_left_comm, mul_add]
-
-theorem tensor3Act2_mul (A B : Matrix (Fin 2) (Fin 2) K) (T : Tensor3 K) :
-    tensor3Act2 (A * B) T = tensor3Act2 A (tensor3Act2 B T) := by
-  funext a b c
-  simp only [tensor3Act2, Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 theorem tensor3Act2_one (T : Tensor3 K) : tensor3Act2 (1 : Matrix (Fin 2) (Fin 2) K) T = T := by
   funext a b c

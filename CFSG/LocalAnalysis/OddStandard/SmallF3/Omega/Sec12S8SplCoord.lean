@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8SplFin
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12InputsS8
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,15 +12,10 @@ open Subgroup
 
 variable {P : Type} [Group P] {V1 : Subgroup P} {φ : (Fin 5 → ZMod 2) → P}
 
-theorem Sec128Coord.map_zero' (h : Sec128Coord V1 φ) : φ 0 = 1 := by
-  have h1 := h.mul 0 0 s8_isEvenVec_zero s8_isEvenVec_zero
-  rw [add_zero] at h1
-  exact left_eq_mul.mp h1
-
 theorem Sec128Coord.mul_self' (h : Sec128Coord V1 φ) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) :
     φ v * φ v = 1 := by
   have h1 := h.mul v v hv hv
-  rw [s8_add_self, h.map_zero'] at h1
+  rw [pact_add_self, h.map_zero'] at h1
   exact h1.symm
 
 theorem Sec128Coord.inv_eq' (h : Sec128Coord V1 φ) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) :
@@ -31,7 +27,7 @@ theorem Sec128Coord.eq_of_eq' (h : Sec128Coord V1 φ) {v w : Fin 5 → ZMod 2} (
   have h1 : φ (v + w) = 1 := by
     rw [h.mul v w hv hw, hvw]
     exact h.mul_self' hw
-  have h2 := h.inj (v + w) (s8_isEvenVec_add hv hw) h1
+  have h2 := h.inj (v + w) (kl_even_add hv hw) h1
   funext i
   have h3 := congrFun h2 i
   simp only [Pi.add_apply, Pi.zero_apply] at h3

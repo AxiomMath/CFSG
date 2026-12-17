@@ -112,22 +112,6 @@ theorem relIndex_extremal {G : Type*} [Group G] [Finite G] {x y g : G} {S T : Su
   have hpos : 0 < Nat.card ↥T := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hpos (e1.trans e2.symm)
 
-theorem pigeon_of_relIndex_two {G : Type*} [Group G] {S H : Subgroup G}
-    (h2 : H.relIndex S = 2) {d₁ d₂ : G} (h1 : d₁ ∈ S) (h2' : d₂ ∈ S) :
-    d₁ ∈ H ∨ d₂ ∈ H ∨ d₁⁻¹ * d₂ ∈ H := by
-  have hidx : (H.subgroupOf S).index = 2 := h2
-  by_cases hd1 : d₁ ∈ H
-  · exact Or.inl hd1
-  by_cases hd2 : d₂ ∈ H
-  · exact Or.inr (Or.inl hd2)
-  right; right
-  have hn1 : (⟨d₁, h1⟩ : S) ∉ H.subgroupOf S := hd1
-  have hn2 : (⟨d₂, h2'⟩ : S) ∉ H.subgroupOf S := hd2
-  have hn1' : (⟨d₁, h1⟩ : S)⁻¹ ∉ H.subgroupOf S := fun h => hn1 ((H.subgroupOf S).inv_mem_iff.1 h)
-  have := (Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨d₁, h1⟩ : S)⁻¹)
-    (b := ⟨d₂, h2'⟩)).2 (iff_of_false hn1' hn2)
-  exact this
-
 theorem four_le_orderOf {G : Type*} [Group G] {S : Subgroup G} (hS : IsPGroup 2 ↥S) {v : G}
     (hv : v ∈ S) (h1 : v ≠ 1) (h2 : v * v ≠ 1) : 4 ≤ orderOf v := by
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hS) ⟨v, hv⟩

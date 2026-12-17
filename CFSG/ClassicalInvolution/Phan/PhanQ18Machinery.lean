@@ -24,27 +24,12 @@ variable {V : Type*} {G : SimpleGraph V}
     CycleHomotopic (triWalks G)
       (.cons hab (.cons hbc (.cons hcd (.cons hda .nil))) : G.Walk a a) .nil
 
-theorem cycleHomotopic_mono {E₁ E₂ : ∀ x : V, Set (G.Walk x x)}
-    (h : ∀ (x : V) (c : G.Walk x x), c ∈ E₁ x → CycleHomotopic E₂ c .nil) {u v : V}
-    {p q : G.Walk u v} (hpq : CycleHomotopic E₁ p q) : CycleHomotopic E₂ p q := by
-  refine CycleHomotopic.induction (R := fun a b => CycleHomotopic E₂ a b) hpq ?_ ?_ ?_ ?_
-  · intro a b hab
-    cases hab with
-    | backtrack p q h' => exact cycleHomotopic_backtrack E₂ p q h'
-    | elem p q c hc => exact cycleHomotopic_insert_null E₂ p q (h _ c hc)
-  · intro a
-    exact CycleHomotopic.refl a
-  · intro a b hab
-    exact hab.symm
-  · intro a b c hab hbc
-    exact hab.trans hbc
-
 theorem cycleHomotopic_quad_of_quadNull (E : ∀ x : V, Set (G.Walk x x)) (hq : QuadNull G)
     (h3 : ∀ {u : V} (p : G.Walk u u), p.length = 3 → CycleHomotopic E p .nil) {u : V}
     (p : G.Walk u u) (hp : p.length = 4) : CycleHomotopic E p .nil := by
   match u, p, hp with
   | _, .cons h₁ (.cons h₂ (.cons h₃ (.cons h₄ .nil))), _ =>
-    exact cycleHomotopic_mono (fun x c hc => h3 c hc) (hq _ _ _ _ h₁ h₂ h₃ h₄)
+    exact PhanB3.S.cycleHomotopic_mono (fun x c hc => h3 c hc) (hq _ _ _ _ h₁ h₂ h₃ h₄)
 
 variable (E : ∀ x : V, Set (G.Walk x x))
 

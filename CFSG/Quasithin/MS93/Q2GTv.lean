@@ -28,7 +28,7 @@ theorem comm_mul_left {g : G} (hg : g ∈ M) {u v : G} (hu : u ∈ Uq M T L) (hv
   have hy : g * v⁻¹ * g⁻¹ ∈ Uq M T L :=
     (Subgroup.mem_normalizer_iff.1 (le_normalizer_Uq h.le_normalizer hg) _).1 (inv_mem hv)
   have hU : ∀ {x y : G}, x ∈ Uq M T L → y ∈ Uq M T L → x * y = y * x := fun hx hy =>
-    S5Q2.mul_comm_of_mem_Xq (h.Uq_le_Xq hx) (h.Uq_le_Xq hy)
+    S33.xq_comm (h.Uq_le_Xq hx) (h.Uq_le_Xq hy)
   have h1 := hU hy hx
   have h2 := hU hv hx
   simp only [commutatorElement_def]
@@ -116,8 +116,8 @@ theorem comm_mem_of_mem_qLine (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
   obtain ⟨m', hm'⟩ := hd.2.2.1 (MSP.transv x' 1)
   have ht : MSP.transv x 1 ∈ MSP.qLine l := MSP.transv_mem_qLine hl hxl 1
   have ht' : MSP.transv x' 1 ∈ MSP.qLine l := MSP.transv_mem_qLine hl hx'l 1
-  have htc : MSP.transv x 1 ∉ commutator (MSP.Sp4 F) := transv_one_not_mem_commutator hK hx0
-  have ht'c : MSP.transv x' 1 ∉ commutator (MSP.Sp4 F) := transv_one_not_mem_commutator hK hx'0
+  have htc : MSP.transv x 1 ∉ commutator (MSP.Sp4 F) := S5.transv_one_not_mem hK hx0
+  have ht'c : MSP.transv x' 1 ∉ commutator (MSP.Sp4 F) := S5.transv_one_not_mem hK hx'0
   have hfix : ∀ (g : ↥M) (z : MSP.V4 F), z ≠ 0 → a g = MSP.transv z 1 → ∀ v : ↥(Uq M T L),
       MSP.form F z (nv.vec v) = 0 → ⁅(v : G), (g : G)⁆ = 1 := by
     intro g z hz hg v hv

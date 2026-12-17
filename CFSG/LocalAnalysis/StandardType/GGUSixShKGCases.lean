@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixShSub
 import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGFrameCase
 import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGHeisCase
 import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGFieldType
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -146,16 +147,6 @@ theorem ggUSixSh_perLineSh_of_heisTriple {K : Type} [Field K] [Finite K] {n : �
           UnitSixThreeKG.shapeBad_of_central_pow hKd hpq hxu hzu hx3 hz3 hζ hxy hxz hyz hzs hk hk0,
           rfl⟩, hc⟩
 
-private lemma ggUSixShCaseAux_zpow_mul_mono {K : Type} [Field K] {X Y Z : GL (Fin 6) K}
-    (hXZ : X * Z = Z * X) (hYZ : Y * Z = Z * Y) (r i j k : ℕ) :
-    Z ^ r * (X ^ i * Y ^ j * Z ^ k) = (X ^ i * Y ^ j * Z ^ k) * Z ^ r := by
-  have hZX : Commute Z X := hXZ.symm
-  have hZY : Commute Z Y := hYZ.symm
-  have hZZ : Commute Z Z := Commute.refl Z
-  have h := ((hZX.pow_right i).pow_left r).mul_right
-    (((hZY.pow_right j).pow_left r).mul_right ((hZZ.pow_right k).pow_left r))
-  simpa only [mul_assoc] using h.eq
-
 theorem ggUSixSh_perLineSh_of_fieldTriple {K : Type} [Field K] [Finite K] {n : ℕ}
     (hKd : UnitaryFieldData 2 n K) (hpq : 3 ∣ 2 ^ n + 1)
     (hperfSU : commutator (unitarySU 2 n K 6) = ⊤)
@@ -239,7 +230,7 @@ theorem ggUSixSh_perLineSh_of_fieldTriple {K : Type} [Field K] [Finite K] {n : �
           (w : GL (Fin 6) K)⁻¹ * (X ^ i * Y ^ j * Z ^ k)⁻¹) =
           (w : GL (Fin 6) K) * (X ^ i * Y ^ j * Z ^ k) * (w : GL (Fin 6) K)⁻¹ *
             (X ^ i * Y ^ j * Z ^ k)⁻¹ by group, h5]
-      rw [← ggUSixShCaseAux_zpow_mul_mono hXZ hYZ j i j k]
+      rw [← zpow_mul_mono hXZ hYZ j i j k]
       group
     have hpow : (φ (w * (LineU.conjN (X ^ i * Y ^ j * Z ^ k) hM w)⁻¹)) ^ 3 = 1 := by
       rw [hconj, ← map_pow]
@@ -264,7 +255,7 @@ theorem ggUSixSh_perLineSh_of_fieldTriple {K : Type} [Field K] [Finite K] {n : �
       congr 1
       apply Subtype.ext
       rw [LineU.coe_conjN]
-      rw [← ggUSixShCaseAux_zpow_mul_mono hXZ hYZ j i' j' k']
+      rw [← zpow_mul_mono hXZ hYZ j i' j' k']
       group
   intro a₀ ha₀ hne
   obtain ⟨i, j, k, hM, hi, hj, hk, hx⟩ := monoData a₀ ha₀
@@ -401,7 +392,7 @@ theorem ggUSixSh_perLineSh_of_fieldTriple {K : Type} [Field K] [Finite K] {n : �
       obtain ⟨s, rfl⟩ := hφs l
       rw [hMm_eq, show (MulAut.conj n₀ * a₀ * (MulAut.conj n₀)⁻¹) =
         a₀ ^ mm from hcm.symm]
-      exact TypeA.induced_pow ψ hx mm (φ s)
+      exact induced_pow ψ hx mm (φ s)
     have hEqZ : TableB.projConj (unitarySU 2 n K 6)
           ⟨(X ^ i * Y ^ j * Z ^ k) * Z ^ j, hMZ⟩ =
         TableB.projConj (unitarySU 2 n K 6)

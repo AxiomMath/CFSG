@@ -5,6 +5,7 @@ public import Certificates.Kernel.SporSch.Co1.FullK
 public import Certificates.Kernel.SporSch.Co1.OrbX2
 public import CFSG.Certificates.Kernel.SporSch.Co1FullSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -20,7 +21,7 @@ local notation "Mt" g => ((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2))
 
 theorem pts_ptK {i : Nat} (hi : i < 98280) : (Native.fullOrb 2).pts[i]! = ptK F2.T i := by
   rw [full2]
-  exact (vorbK_sound F2.hr (by decide) (by decide) (by decide) F2.hc0 F2.hcN F2.hb F2.hp).2.2.1 i hi
+  exact (CFSG.KS.SporSch.VOrb.vorbK_sound_proved F2.hr (by decide) (by decide) (by decide) F2.hc0 F2.hcN F2.hb F2.hp).2.2.1 i hi
 
 theorem X_inv {g : GL24} (hg : g ∈ GA) {x : Vec24} (hx : x ∈ XS) :
     (Mt g) *ᵥ x ∈ XS := by
@@ -73,11 +74,6 @@ theorem q_zero : q 0 = 0 := by simp [q, qForm]
 
 theorem q_val (c : Nat) : q (toVecD 24 c) = ((quadK QA QU c : ℕ) : ZMod 2) := quadK_sound _ _ _
 
-theorem zmod2 (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 theorem single_eq (i : Fin 24) : toVecD 24 (Nat.shiftLeft 1 i) = Pi.single i 1 := by
   funext j
   rw [toVecD_apply, show Nat.shiftLeft 1 i.val = 2 ^ i.val from Nat.one_shiftLeft _,
@@ -104,7 +100,7 @@ theorem form_inv {M : Matrix (Fin 24) (Fin 24) (ZMod 2)} (hB : Mᵀ * Bm * M = B
     ring)
   have hs : ∀ i (c : ZMod 2), D (Pi.single i c) = 0 := by
     intro i c
-    rcases zmod2 c with rfl | rfl
+    rcases CFSG.zmod2_cases c with rfl | rfl
     · rw [Pi.single_zero, map_zero]
     · change q (M *ᵥ Pi.single i 1) - q (Pi.single i 1) = 0
       rw [he i, sub_self]
@@ -158,11 +154,6 @@ theorem q_GA {g : GL24} (hg : g ∈ GA) (v : Vec24) :
 theorem q_orbit {v w : Vec24} (h : w ∈ kOrbit GA v) : q w = q v := by
   obtain ⟨g, hg, rfl⟩ := h
   exact q_GA hg v
-
-theorem add_self (x : Vec24) : x + x = 0 := by
-  funext i
-  have : ∀ c : ZMod 2, c + c = 0 := by decide
-  exact this (x i)
 
 theorem inv_left (g : GL24) (x : Vec24) : (Mt g⁻¹) *ᵥ ((Mt g) *ᵥ x) = x := by
   rw [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec]
@@ -321,8 +312,6 @@ theorem q_X {x : Vec24} (hx : x ∈ XS) : q x = 0 := by
   rw [q_orbit h, stabVecOf, hz, q_val, Nat.eq_of_beq_eq_true kqz]
   rfl
 
-theorem q_one_ne : (1 : ZMod 2) ≠ 0 := by decide
-
 theorem q_Gw {x : Vec24} (hx : x ∈ Gw) : q x = 1 := by
   rw [q_orbit hx, q_val, Nat.eq_of_beq_eq_true kqw]
   rfl
@@ -332,10 +321,10 @@ theorem q_Gu {x : Vec24} (hx : x ∈ Gu) : q x = 0 := by
   rfl
 
 theorem w_notin_X : toVecD 24 16120435 ∉ XS := fun h =>
-  q_one_ne ((q_Gw (mem_kOrbit_self _ _)).symm.trans (q_X h))
+  CFSG.q_one_ne ((q_Gw (mem_kOrbit_self _ _)).symm.trans (q_X h))
 
 theorem w_notin_Gu : toVecD 24 16120435 ∉ Gu := fun h =>
-  q_one_ne ((q_Gw (mem_kOrbit_self _ _)).symm.trans (q_Gu h))
+  CFSG.q_one_ne ((q_Gw (mem_kOrbit_self _ _)).symm.trans (q_Gu h))
 
 theorem u_notin_X : toVecD 24 10876918 ∉ XS := fun h =>
   absurd ((memX (by decide)).mp h) (by rw [mu]; decide)
@@ -376,7 +365,7 @@ theorem fullOK_two : Native.fullOK 2 = true := by
   unfold Native.fullOK Native.fullOKOf
   rw [Bool.and_eq_true]
   refine ⟨enum2, ?_⟩
-  rw [CFSG.Sporadic.Th.allIn_eq_true]
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro i _ hi
   have hX : toVecD 24 ((Native.fullOrb 2).pts[i]!) ∈ XS := by
     rw [X_eq]

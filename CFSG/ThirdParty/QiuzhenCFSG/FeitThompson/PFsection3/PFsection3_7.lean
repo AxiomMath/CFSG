@@ -52,30 +52,6 @@ additive shape on every rectangle.
     ∀ i j, a i j = a i j0 + a i0 j - a i0 j0
 
 
-private theorem omega_left_kernel_value_pf37
-    {G : Type u} [Group G] [Finite G]
-    {W1 W2 W : Subgroup G}
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    {i0 : I} {j0 : J}
-    {ω : I → J → Section1.ClassFunction W}
-    (hω : notation_3_3_statement W1 W2 W I J i0 j0 ω)
-    (i : I) {x : W} (hx : (x : G) ∈ W2) :
-    ω i j0 x = 1 := by
-  have hker := hω.left_kernel i ⟨x, hx⟩
-  simpa [hω.degree_one i j0] using hker
-
-private theorem omega_right_kernel_value_pf37
-    {G : Type u} [Group G] [Finite G]
-    {W1 W2 W : Subgroup G}
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    {i0 : I} {j0 : J}
-    {ω : I → J → Section1.ClassFunction W}
-    (hω : notation_3_3_statement W1 W2 W I J i0 j0 ω)
-    (j : J) {x : W} (hx : (x : G) ∈ W1) :
-    ω i0 j x = 1 := by
-  have hker := hω.right_kernel j ⟨x, hx⟩
-  simpa [hω.degree_one i0 j] using hker
-
 @[expose] public def omegaRectangle
     {G : Type u} [Group G] (W : Subgroup G)
     {I J : Type*}
@@ -103,8 +79,8 @@ public theorem omegaRectangle_CFOn_cyclicTISet
       by_contra hnot
       exact hx ⟨hxW, hnot⟩
     rcases hx_union with hx1 | hx2
-    · have hj : ω i0 j x = 1 := omega_right_kernel_value_pf37 hω j hx1
-      have hj' : ω i0 j' x = 1 := omega_right_kernel_value_pf37 hω j' hx1
+    · have hj : ω i0 j x = 1 := omega_right_kernel_value hω j hx1
+      have hj' : ω i0 j' x = 1 := omega_right_kernel_value hω j' hx1
       calc
         omegaRectangle W ω i i' j j' x =
             ω i j x + ω i' j' x - ω i j' x - ω i' j x := by
@@ -114,8 +90,8 @@ public theorem omegaRectangle_CFOn_cyclicTISet
                 hω.product i j' x, hω.product i' j x, hj, hj']
               ring
         _ = 0 := by ring
-    · have hi : ω i j0 x = 1 := omega_left_kernel_value_pf37 hω i hx2
-      have hi' : ω i' j0 x = 1 := omega_left_kernel_value_pf37 hω i' hx2
+    · have hi : ω i j0 x = 1 := omega_left_kernel_value hω i hx2
+      have hi' : ω i' j0 x = 1 := omega_left_kernel_value hω i' hx2
       calc
         omegaRectangle W ω i i' j j' x =
             ω i j x + ω i' j' x - ω i j' x - ω i' j x := by
@@ -125,14 +101,6 @@ public theorem omegaRectangle_CFOn_cyclicTISet
                 hω.product i j' x, hω.product i' j x, hi, hi']
               ring
         _ = 0 := by ring
-
-private theorem conjugateIn_symm_pf37 {G : Type u} [Group G] {a b : G}
-    (h : Section2.conjugateIn a b) :
-    Section2.conjugateIn b a := by
-  rcases h with ⟨x, hx⟩
-  refine ⟨x⁻¹, ?_⟩
-  rw [← hx]
-  simp [Section2.conjBy, mul_assoc]
 
 public theorem inducedCF_eq_zero_of_not_mem_conjugateSet_of_CFOn
     {G : Type u} [Group G] [Finite G]
@@ -154,7 +122,7 @@ public theorem inducedCF_eq_zero_of_not_mem_conjugateSet_of_CFOn
         intro hxA'
         apply hg
         refine ⟨x * g * x⁻¹, hxA', ?_⟩
-        refine conjugateIn_symm_pf37 ?_
+        refine Section2.conjugateIn_symm ?_
         exact ⟨x, rfl⟩
       have hnotA : ((⟨x * g * x⁻¹, hxW⟩ : W) : G) ∉ A := by
         intro hmem
@@ -174,29 +142,6 @@ private theorem vanishesOn_conjugateSet_of_class
   rcases hg with ⟨a, ha, x, hx⟩
   rw [← hx]
   simpa [Section2.conjBy] using (hclass x a).trans (hvanish a ha)
-
-private theorem scalarProduct_add_right_pf37
-    {H : Type*} [Finite H] (φ ψ η : Section1.ClassFunction H) :
-    Section1.scalarProduct H φ (ψ + η) =
-      Section1.scalarProduct H φ ψ + Section1.scalarProduct H φ η := by
-  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
-
-private theorem scalarProduct_sub_right_pf37
-    {H : Type*} [Finite H] (φ ψ η : Section1.ClassFunction H) :
-    Section1.scalarProduct H φ (ψ - η) =
-      Section1.scalarProduct H φ ψ - Section1.scalarProduct H φ η := by
-  calc
-    Section1.scalarProduct H φ (ψ - η) =
-        Section1.scalarProduct H φ (ψ + (-1 : ℂ) • η) := by
-          congr 1
-          ext x
-          simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct H φ ψ +
-          Section1.scalarProduct H φ ((-1 : ℂ) • η) := by
-          rw [scalarProduct_add_right_pf37]
-    _ = Section1.scalarProduct H φ ψ - Section1.scalarProduct H φ η := by
-          rw [Section1.scalarProduct_smul_right]
-          simp [sub_eq_add_neg]
 
 private theorem scalarProduct_eq_zero_of_left_vanishes_right_supported
     {G : Type u} [Group G] [Finite G]
@@ -270,8 +215,8 @@ private theorem sigma_rectangle_inner_eq_coeff_rectangle
                 if p = q then 1 else 0 := by
             intro q
             exact isOrthonormalDoubleFamily_apply hω.orthonormal p q
-          rw [omegaRectangle, scalarProduct_sub_right_pf37,
-            scalarProduct_sub_right_pf37, scalarProduct_add_right_pf37,
+          rw [omegaRectangle, Section5.scalarProduct_sub_right_pf53,
+            Section5.scalarProduct_sub_right_pf53, sp_add_right,
             hsp (i, j), hsp (i', j'), hsp (i, j'), hsp (i', j)]
     _ = a i j + a i' j' - a i j' - a i' j := by
           simp [Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_add, mul_sub]
@@ -437,5 +382,146 @@ public theorem proposition_3_7
       (W1 := W1) (W2 := W2) (W := W) (I := I) (J := J)
       (i0 := i0) (j0 := j0) (ω := ω) (σ := σ) (ψ := ψ) (β := β)
       (a := a) h36 i j
+
+end CFSG.Section3
+
+end
+
+namespace CFSG.Section2
+universe u
+
+public theorem proposition_2_11 {G : Type u} [Group G] [Finite G]
+    (A A1 : Set G) (L : Subgroup G) [Finite L] (H : G → Subgroup G) :
+    proposition_2_11_statement A A1 L H := by
+  have hstmt :
+      A1 ⊆ A →
+        L ≤ setNormalizer A1 →
+          Hypothesis2 A L H →
+            Hypothesis2 A1 L H ∧
+              ∀ (hAL : ∀ a ∈ A, a ∈ L) (hA1L : ∀ a ∈ A1, a ∈ L),
+                ∀ α : Section1.ClassFunction L,
+                  CFOn L A1 α →
+                    dadeTransform H hAL α = dadeTransform H hA1L α := by
+    intro hsub hnorm h
+    let hA1 : Hypothesis2 A1 L H := hypothesis2_of_subset h hsub hnorm
+    refine ⟨hA1, ?_⟩
+    intro hAL hA1L α hα
+    have hαA : CFOn L A α := by
+      refine ⟨hα.1, ?_⟩
+      intro l hlA
+      exact hα.2 l (by
+        intro hlA1
+        exact hlA (hsub hlA1))
+    ext g
+    by_cases hgA1 : g ∈ dadeSupport A1 H
+    · rcases hgA1 with ⟨a, ha1, h₀, hh₀, hconj⟩
+      have ha : a ∈ A := hsub ha1
+      have hleft :
+          dadeTransform H hAL α g = α ⟨a, hAL a ha⟩ :=
+        ((definition_2_5 A L H h hAL α hαA).1)
+          (g := g) (a := a) (h' := h₀) ha hh₀ hconj
+      have hright :
+          dadeTransform H hA1L α g = α ⟨a, hA1L a ha1⟩ :=
+        ((definition_2_5 A1 L H hA1 hA1L α hα).1)
+          (g := g) (a := a) (h' := h₀) ha1 hh₀ hconj
+      have hsubeq : (⟨a, hAL a ha⟩ : L) = ⟨a, hA1L a ha1⟩ := by
+        ext
+        rfl
+      have hright' :
+          dadeTransform H hA1L α g = α ⟨a, hAL a ha⟩ := by
+        simpa [← hsubeq] using hright
+      exact hleft.trans hright'.symm
+    · have hright : dadeTransform H hA1L α g = 0 :=
+        (definition_2_5 A1 L H hA1 hA1L α hα).2 g hgA1
+      by_cases hgA : g ∈ dadeSupport A H
+      · rcases hgA with ⟨a, ha, h₀, hh₀, hconj⟩
+        have ha1not : a ∉ A1 := by
+          intro ha1
+          exact hgA1 ⟨a, ha1, h₀, hh₀, hconj⟩
+        have hleft :
+            dadeTransform H hAL α g = α ⟨a, hAL a ha⟩ :=
+          ((definition_2_5 A L H h hAL α hαA).1)
+            (g := g) (a := a) (h' := h₀) ha hh₀ hconj
+        have hzero : α ⟨a, hAL a ha⟩ = 0 :=
+          hα.2 ⟨a, hAL a ha⟩ ha1not
+        rw [hleft, hzero, hright]
+      · have hleft : dadeTransform H hAL α g = 0 :=
+          (definition_2_5 A L H h hAL α hαA).2 g hgA
+        rw [hleft, hright]
+  simpa [proposition_2_11_statement] using hstmt
+
+end CFSG.Section2
+
+namespace CFSG.Section2
+universe u
+
+public theorem proposition_2_7 {G : Type u} [Group G] [Finite G]
+    (A : Set G) (L : Subgroup G) [Finite L] (H : G → Subgroup G)
+    (h : Hypothesis2 A L H) (hAL : ∀ a ∈ A, a ∈ L) :
+    proposition_2_7_statement A L H h hAL := by
+  have hstmt :
+      ∀ (α : Section1.ClassFunction L) (χ : Section1.ClassFunction G),
+        CFOn L A α →
+          Section1.IsClassFunction χ →
+            ∀ ψ : Section1.ClassFunction L,
+              Section1.IsClassFunction ψ →
+                (∀ ⦃a : G⦄, (ha : a ∈ A) →
+                  ψ ⟨a, hAL a ha⟩ = dadeAveragingFunction L H χ ⟨a, hAL a ha⟩) →
+                  Section1.scalarProduct G (dadeTransform H hAL α) χ =
+                    Section1.scalarProduct L α ψ ∧
+                  (constantOnDadeCosets A H χ →
+                    Section1.scalarProduct G (dadeTransform H hAL α) χ =
+                      Section1.scalarProduct L α (Section1.subgroupRestriction L χ)) := by
+    intro α χ hα hχclass ψ _hψclass hψ
+    constructor
+    · calc
+        Section1.scalarProduct G (dadeTransform H hAL α) χ =
+            Section1.scalarProduct L α (dadeAveragingFunction L H χ) := by
+          exact theorem_2_6_inner_product_core A L H h hAL α χ hα hχclass
+        _ = Section1.scalarProduct L α ψ := by
+          exact scalarProduct_right_congr_on_left_support
+            (A := {l : L | (l : G) ∈ A}) (φ := α)
+            (ψ := dadeAveragingFunction L H χ) (χ := ψ)
+            (by
+              intro l hlA
+              exact hα.2 l hlA)
+            (by
+              intro l hlA
+              have hsub : (⟨(l : G), hAL (l : G) hlA⟩ : L) = l := by
+                ext
+                rfl
+              simpa [hsub] using (hψ (a := (l : G)) hlA).symm)
+    · intro hχ
+      exact theorem_2_6_inner_product_restrict_core A L H h hAL α χ hα hχclass hχ
+  simpa [proposition_2_7_statement] using hstmt
+
+end CFSG.Section2
+
+namespace CFSG.Section3
+universe u
+
+public theorem isVirtualCharacter_finset_sum_pf39
+    {G : Type u} [Group G] {ι : Type*} [Fintype ι]
+    (s : Finset ι) (χ : ι → G → ℂ)
+    (hχ : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (χ i)) :
+    Theory.Character.IsVirtualCharacter (fun g => ∑ i ∈ s, χ i g) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+      refine ⟨0, (fun i : Fin 0 => nomatch i), (fun i : Fin 0 => nomatch i),
+        (fun i : Fin 0 => nomatch i), ?_⟩
+      ext g
+      simp [Theory.Character.virtualCharacterOfRepresentations]
+  | @insert i s hi hs =>
+      have htail :
+          Theory.Character.IsVirtualCharacter (fun g => ∑ j ∈ s, χ j g) := by
+        exact hs (by
+          intro j hj
+          exact hχ j (by simp [hj]))
+      have hheadTail :=
+        Section2.isVirtualCharacter_add (hχ i (by simp)) htail
+      convert hheadTail using 1
+      ext g
+      simp [hi]
 
 end CFSG.Section3

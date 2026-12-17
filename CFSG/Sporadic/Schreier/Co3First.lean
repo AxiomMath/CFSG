@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Schreier.Co3FirstCheck
 public import CFSG.Sporadic.Schreier.Co3Sp6
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectCentralQuotientOuter
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Init.Data.Array.Basic
 
 public noncomputable section
 
@@ -57,7 +60,7 @@ theorem co3IzLab_kappa
     subst L ρ
     simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
       MulAut.conj_apply, Equiv.Perm.mul_apply]
-    rw [Equiv.Perm.coe_inv, Equiv.symm_apply_apply, co3_permCongrHom_apply,
+    rw [Equiv.Perm.coe_inv, Equiv.symm_apply_apply, permCongrHom_apply_apply,
       Equiv.symm_apply_apply, get_restrictHom]
   exact generic co3Iz co3M co3M_preserves co3Iz_nodup
     (finCongr co3Iz_length) co3Csp co3IzLab co3Kappa rfl rfl m k
@@ -116,7 +119,7 @@ theorem co3M36Arrs_size : co3M36Arrs.size = 16 := co3Field36_size' 1 rfl
 theorem co3M36Arrs_inv : ∀ j < co3M36Arrs.size,
     isInvA 36 co3M36Arrs[j]! (rawInvs 36 co3M36Arrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   exact isInvA_co3Field36 (f := 1) (by norm_num) hj
 
 theorem co3M36Arrays :
@@ -158,7 +161,7 @@ theorem rep_co3KappaGens :
     Rep 36 co3KappaGens[k]! (if h : k < 7 then co3Kappa (co3MGenElt ⟨k, h⟩) else 1) := by
   intro k hk
   rw [co3KappaGens_size] at hk
-  rw [dite_eq_left hk, co3KappaGens, co3_getElem!_ofFn _ hk]
+  rw [dite_eq_left hk, co3KappaGens, getElem!_ofFn_lt _ hk]
   exact rep_kappa (rep_co3MArr (by show k < 14; omega))
 
 theorem rep_co3M36Gens : ∀ j < (co3M36Arrs.extract 0 6).size,
@@ -271,7 +274,7 @@ theorem co3MCommArrs_size : co3MCommArrs.size = 8 := co3Field276_size' 8 rfl
 theorem co3MCommArrs_inv : ∀ j < co3MCommArrs.size,
     isInvA 276 co3MCommArrs[j]! (rawInvs 276 co3MCommArrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   exact isInvA_co3Field276 (f := 8) (by norm_num) hj
 
 theorem co3MCommArrays :

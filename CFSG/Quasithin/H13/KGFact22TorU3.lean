@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.KGFact22TorSz
 public import CFSG.StronglyEmbedded.BenderUnitaryBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -374,7 +375,7 @@ theorem torusOut_psu3 {f : ℕ} (hf : 2 ≤ f) (hJ : J.form = !![0, 0, 1; 0, 1, 
   · rintro _ ⟨k, -, rfl⟩
     exact hDN (huD k)
   · exact hNR.trans (sup_le le_sup_right (hDY.trans le_sup_left))
-  · rw [card_map_of_injOn (uP hJ) hinj, card_fixU, hfixed]
+  · rw [card_map_of_ker (uP hJ) hinj, card_fixU, hfixed]
   · rintro _ ⟨a, -, rfl⟩ _ ⟨b, -, rfl⟩
     rw [← map_mul, ← map_mul, mul_comm]
   · intro hw

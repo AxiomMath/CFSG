@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Iso
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -74,11 +75,6 @@ theorem finrank_range_sum_of_orth [FiniteDimensional K V] (s : Finset ι)
 
 end Rank
 
-theorem two_smul_eq_zero (K : Type*) [Field K] [CharP K 2] {V : Type*} [AddCommGroup V]
-    [Module K V] (v : V) : v + v = 0 := by
-  rw [← two_nsmul]
-  exact two_nsmul_eq_zero' (K := K) v
-
 section Iso
 
 variable {K : Type*} [Field K] [CharP K 2] {V : Type*} [AddCommGroup V] [Module K V]
@@ -87,28 +83,28 @@ variable {K : Type*} [Field K] [CharP K 2] {V : Type*} [AddCommGroup V] [Module 
 theorem isoP_isoP {φ : Z3} (hφ : φ ∈ Rset) (v : V) : isoP ρ φ (isoP ρ φ v) = isoP ρ φ v := by
   simp only [isoP, LinearMap.add_apply, map_add, eN_eN ρ hφ, eN_e0 ρ φ hφ, e0_eN ρ φ hφ, e0_e0]
   rw [show eN ρ φ v + e0 ρ v + (e0 ρ v + e0 ρ v) = eN ρ φ v + e0 ρ v by
-    rw [two_smul_eq_zero K, add_zero]]
+    rw [add_self_eq_zero_mod K, add_zero]]
 
 theorem e0_isoP {φ : Z3} (hφ : φ ∈ Rset) (v : V) : e0 ρ (isoP ρ φ v) = 0 := by
   simp only [isoP, LinearMap.add_apply, map_add, e0_eN ρ φ hφ, e0_e0]
-  exact two_smul_eq_zero K _
+  exact add_self_eq_zero_mod K _
 
 theorem isoP_e0 {φ : Z3} (hφ : φ ∈ Rset) (v : V) : isoP ρ φ (e0 ρ v) = 0 := by
   simp only [isoP, LinearMap.add_apply, eN_e0 ρ φ hφ, e0_e0]
-  exact two_smul_eq_zero K _
+  exact add_self_eq_zero_mod K _
 
 theorem isoP_isoP_of_ne {φ ψ : Z3} (hφ : φ ∈ Rset) (hψ : ψ ∈ Rset) (hne : φ ≠ ψ) (v : V) :
     isoP ρ φ (isoP ρ ψ v) = 0 := by
   simp only [isoP, LinearMap.add_apply, map_add, eN_eN_of_ne ρ hφ hψ hne, eN_e0 ρ φ hφ,
     e0_eN ρ ψ hψ, e0_e0]
-  rw [two_smul_eq_zero K]
+  rw [add_self_eq_zero_mod K]
 
 theorem e0_add_sum_isoP (v : V) : e0 ρ v + ∑ φ ∈ Rset, isoP ρ φ v = v := by
   have h1 := sum_eN (K := K) ρ v
   simp only [isoP, LinearMap.add_apply, Finset.sum_add_distrib, Finset.sum_const]
   rw [h1]
   have h13 : Rset.card = 13 := by decide
-  rw [h13, odd_smul (K := K) (by decide), add_comm, add_assoc, two_smul_eq_zero K,
+  rw [h13, odd_smul (K := K) (by decide), add_comm, add_assoc, add_self_eq_zero_mod K,
     add_zero]
 
 theorem eCyc_isoP (φ x : Z3) (v : V) :
@@ -121,7 +117,7 @@ theorem eCyc_isoP (φ x : Z3) (v : V) :
     simp only [isoP, LinearMap.add_apply, map_add]
     rw [eN_mem_fixOf ρ φ v y (by simpa [dot_comm] using hx), act_e0]
   · simp only [isoP, LinearMap.add_apply, map_add, eCyc_eN_of_ne ρ hx, he0]
-    exact two_smul_eq_zero K _
+    exact add_self_eq_zero_mod K _
 
 theorem eCyc_eq_sum_isoP (x : Z3) (v : V) :
     eCyc ρ x v = e0 ρ v + ∑ φ ∈ Rset.filter (fun φ => dot φ x = 0), isoP ρ φ v := by
@@ -184,7 +180,7 @@ theorem finrank_fixOf_N_eq {φ : Z3} (hφ : φ ∈ Rset) :
   have h' : eN ρ φ = e0 ρ + isoP ρ φ := by
     ext v
     rw [isoP, LinearMap.add_apply, LinearMap.add_apply, add_comm (eN ρ φ v), ← add_assoc,
-      two_smul_eq_zero K, zero_add]
+      add_self_eq_zero_mod K, zero_add]
   rw [h']
 
 end Iso

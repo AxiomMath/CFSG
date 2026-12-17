@@ -81,7 +81,7 @@ end Cfg55
 
 theorem Emb55Data.Y_le (d : Emb55Data V G T Y H Q) : Y ≤ Q := by
   by_contra hYQ
-  obtain ⟨y, hy, hyQ⟩ := IsConcreteLE.not_le_iff_exists.mp hYQ
+  obtain ⟨y, hy, hyQ⟩ := not_le_iff_exists_mem_notMem.mp hYQ
   have hy1 : y ≠ 1 := fun e => hyQ (e ▸ Q.one_mem)
   obtain ⟨D, a, k⟩ := d.exists_cfg hy hy1 hyQ
   set C : Subgroup (MulAut V) := H ⊓ Subgroup.centralizer (T : Set (MulAut V)) with hC

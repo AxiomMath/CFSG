@@ -251,25 +251,9 @@ theorem lemmaNat_sz {a : ℕ} {K : Type} [Field K] [Finite K]
   rw [hπzero, add_zero] at hcN
   exact hcN
 
-private theorem wElt_conj_torusElt {F : Type} [Field F] [CharP F 2] (a : Fˣ) :
-    (wElt : Matrix.SpecialLinearGroup (Fin 2) F) * torusElt a * wElt = torusElt a⁻¹ := by
-  apply sl2_ext
-  all_goals
-    sl2_simp
-    try rw [CharTwo.neg_eq]
-    simp [inv_inv]
-
-private theorem wElt_mul_self {F : Type} [Field F] [CharP F 2] :
-    (wElt : Matrix.SpecialLinearGroup (Fin 2) F) * wElt = 1 := by
-  apply sl2_ext
-  all_goals
-    sl2_simp
-    try rw [CharTwo.neg_eq]
-    simp
-
 private theorem torusElt_mul_wElt {F : Type} [Field F] [CharP F 2] (m : Fˣ) :
     (torusElt m : Matrix.SpecialLinearGroup (Fin 2) F) * wElt = wElt * torusElt m⁻¹ := by
-  have h := wElt_conj_torusElt m
+  have h := RankThree.GF2n.Smith81.SL2Torus.wElt_conj_torusElt' m
   calc torusElt m * wElt
       = (wElt * wElt) * torusElt m * wElt := by rw [wElt_mul_self]; group
     _ = wElt * (wElt * torusElt m * wElt) := by group

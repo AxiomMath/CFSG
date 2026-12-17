@@ -43,7 +43,7 @@ theorem ree_weyl_witnesses
   · rw [CoxeterSystem.wordProd_append]
     exact mul_mem (reeOrbitWord_mem F4 ree4I1) (reeOrbitWord_mem F4 ree4I0)
   all_goals
-    rw [CFSG.LieType.Chevalley.wordProd_smul]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact List.ofFn_injective (by decide +kernel)
 
 theorem canonicalRep_conj_pair

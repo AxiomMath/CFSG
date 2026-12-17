@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c13Def
 public import CFSG.Quasithin.EmptyFaithful.R3c12Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,17 +12,6 @@ section Gen
 
 variable {X : Type} [Group X]
 
-theorem klein_comm {V : Subgroup X} (hV2 : ∀ v ∈ V, v * v = 1) :
-    ∀ u ∈ V, ∀ v ∈ V, u * v = v * u := by
-  intro u hu v hv
-  have h1 : u * v * (u * v) = 1 := hV2 _ (V.mul_mem hu hv)
-  have hu' : u⁻¹ = u := inv_eq_of_mul_eq_one_right (hV2 u hu)
-  have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hV2 v hv)
-  have hinv : (u * v)⁻¹ = u * v := inv_eq_of_mul_eq_one_right h1
-  calc u * v = (u * v)⁻¹ := hinv.symm
-    _ = v⁻¹ * u⁻¹ := mul_inv_rev _ _
-    _ = v * u := by rw [hu', hv']
-
 theorem kleinSelfCent_core (a₀ : X) (cands : List X)
     (hcands : ∀ y : X, y * y = 1 → y ≠ 1 → y ≠ a₀ → y * a₀ = a₀ * y → y ∈ cands)
     (hcent : ∀ u ∈ cands, ∀ g : X, g * a₀ = a₀ * g → g * u = u * g →
@@ -29,7 +19,7 @@ theorem kleinSelfCent_core (a₀ : X) (cands : List X)
     {V : Subgroup X} (ha₀ : a₀ ∈ V) (ha01 : a₀ ≠ 1) (hV4 : Nat.card V = 4)
     (hV2 : ∀ v ∈ V, v * v = 1) {g : X} (hg : ∀ v ∈ V, g * v = v * g) : g ∈ V := by
   obtain ⟨u, huV, hu1, hua, -⟩ := R3c12.klein_elems hV4 hV2 ha₀ ha01
-  have huc : u * a₀ = a₀ * u := klein_comm hV2 u huV a₀ ha₀
+  have huc : u * a₀ = a₀ * u := abelian_of_sq hV2 u huV a₀ ha₀
   have hu := hcands u (hV2 u huV) hu1 hua huc
   rcases hcent u hu g (hg a₀ ha₀) (hg u huV) with h | h | h | h
   · rw [h]

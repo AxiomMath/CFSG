@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D1
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29I1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -32,12 +34,6 @@ theorem eq_of_barMk_eq {u s t : G} {T : Subgroup G} (hT : IsPGroup 2 ↥T) (hs :
   exact mul_inv_eq_one.1 (congrArg Subtype.val h3)
 
 omit [Finite G] in
-theorem perfect_subgroupOf {X : Type*} [Group X] {H K : Subgroup X} (hHK : H ≤ K)
-    (hH : ⁅H, H⁆ = H) : ⁅H.subgroupOf K, H.subgroupOf K⁆ = H.subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hHK, hH]
-
-omit [Finite G] in
 theorem invol_eq_of_le_sl2 {X : Type*} {F : Type} [Group X] [Field F] (h2 : (2 : F) ≠ 0)
     {S W : Subgroup X} (e : ↥S ≃* SL(2, F)) {z : X}
     (hcomm : ∀ a ∈ centralizer ({z} : Set X), ∀ b ∈ centralizer ({z} : Set X), ⁅a, b⁆ ∈ S)
@@ -49,7 +45,7 @@ theorem invol_eq_of_le_sl2 {X : Type*} {F : Type} [Group X] [Field F] (h2 : (2 :
   have key : ∀ c (hc : c ∈ W), c * c = 1 → c ≠ 1 → e ⟨c, hWS hc⟩ = -1 := by
     intro c hc hc2 hc1
     have hsq : (⟨c, hWS hc⟩ : ↥S) * ⟨c, hWS hc⟩ = 1 := Subtype.ext hc2
-    rcases S3Sec29D1.sl2_invol h2 (e ⟨c, hWS hc⟩) (by rw [← map_mul, hsq, map_one]) with h | h
+    rcases sl2_invol h2 (e ⟨c, hWS hc⟩) (by rw [← map_mul, hsq, map_one]) with h | h
     · exfalso
       apply hc1
       have h1 : (⟨c, hWS hc⟩ : ↥S) = 1 := e.injective (h.trans (map_one e).symm)

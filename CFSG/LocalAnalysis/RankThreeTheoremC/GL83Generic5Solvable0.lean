@@ -106,7 +106,7 @@ theorem gen5_isSolvable (hG : Gen5Global G) (hl : Gen5Local G p P M x)
   have : Fact p.Prime := ⟨gen5_prime hl⟩
   have hPM : (P : Subgroup G) ≤ M := (sylow_le_of_isCoreMaxLocal hG.setting hl.sigma hl.core).1
   have hO' : Group.IsSolvable (primeComplementCore (G := M) p) := by
-    rw [rankThreePrimeCore_eq_map_primeComplementCore] at hO
+    rw [stepA_primeCore_eq_map] at hO
     exact Group.isSolvable_of_isSolvable_injective
       (f := ((primeComplementCore (G := M) p).equivMapOfInjective M.subtype
         M.subtype_injective).toMonoidHom) (MulEquiv.injective _)

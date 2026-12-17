@@ -14,10 +14,6 @@ section LinearAlgebra
 
 variable {F : Type} [Field F]
 
-private lemma spForm_swap {r : ℕ} (x y : Fin r ⊕ Fin r → F) :
-    spForm r F y x = -spForm r F x y := by
-  rw [← spForm_isAlt.neg_eq]
-
 private lemma spForm_sub_smul {r : ℕ} {u a b : Fin r ⊕ Fin r → F} {s t : F} :
     spForm r F u (s • a - t • b) =
       s * spForm r F u a - t * spForm r F u b := by

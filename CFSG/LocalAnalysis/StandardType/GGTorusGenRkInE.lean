@@ -11,29 +11,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.StandardType.LineU
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem conjN_eq_self_of_diag {d n : ℕ} {K : Type} [Field K]
-    (D : GL (Fin d) K)
-    (hD : D ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K)))
-    {t v : Fin d → K}
-    (hDt : (D : Matrix (Fin d) (Fin d) K) = diagonal t)
-    (s : ↥(unitarySU 2 n K d))
-    (hs : ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) :
-    conjN D hD s = s := by
-  refine Subtype.ext ?_
-  rw [coe_conjN]
-  have hcomm : D * (s : GL (Fin d) K) = (s : GL (Fin d) K) * D := by
-    refine Units.ext ?_
-    simp only [Units.val_mul]
-    rw [hDt, hs]
-    exact Matrix.commute_diagonal t v
-  rw [hcomm]
-  group
-
-private theorem normalizerMonoidHom_apply_coe {G : Type*} [Group G] (L : Subgroup G)
-    (g : Subgroup.normalizer (L : Set G)) (l : L) :
-    ((L.normalizerMonoidHom g l : L) : G) = (g : G) * (l : G) * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe L g l
-
 theorem map_diag_pTorsion_mem_E
     {d n p : ℕ} {K : Type} [Field K]
     {M : Type} [Group M] [Finite M] {L' E : Subgroup M}
@@ -52,8 +29,8 @@ theorem map_diag_pTorsion_mem_E
     intro e he
     obtain ⟨t, D, hD, hDt, hact⟩ := hdiag ⟨e, he⟩
     have hconj := hact s
-    rw [conjN_eq_self_of_diag D hD hDt s hv] at hconj
-    have hcoe := normalizerMonoidHom_apply_coe L' ⟨e, hE he⟩ (φ s)
+    rw [GGQ2CentPort.conjN_eq_self_of_diag D hD hDt s hv] at hconj
+    have hcoe := nmh_coe L' ⟨e, hE he⟩ (φ s)
     have h1 : e * ((φ s : L') : M) * e⁻¹ = ((φ s : L') : M) := by
       rw [← hcoe, hconj]
     calc e * ((φ s : L') : M) = (e * ((φ s : L') : M) * e⁻¹) * e := by group

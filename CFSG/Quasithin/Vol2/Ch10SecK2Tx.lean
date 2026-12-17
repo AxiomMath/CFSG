@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tw
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tu
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -11,20 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique Ch11.SecA
 open scoped IsMulCommutative commutatorElement
 
 variable {Γ : Type} [Group Γ]
-
-theorem sup_mem_normalizer {A B : Subgroup Γ} {g : Γ}
-    (hA : g ∈ Subgroup.normalizer (A : Set Γ)) (hB : g ∈ Subgroup.normalizer (B : Set Γ)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem mem_normalizer_of_conj_mem [Finite Γ] {X : Subgroup Γ} {g : Γ}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ Subgroup.normalizer (X : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · exact (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
 
 theorem not_le_centralizer_of_validX {J L R W X : Subgroup Γ} {q : ℕ} (hLJ : L ≤ J)
     (hX : ValidX J L R W q X) (hne : X ≠ ⊥) : ¬ J ≤ Subgroup.centralizer (W : Set Γ) := by
@@ -51,8 +42,8 @@ theorem conj_decomp (hJ₁ : J ≤ Subgroup.normalizer (W₁ : Set Γ))
       (ι (conjAct W₁ ⟨x, hJ₁ hx⟩ (ι.symm (p₂ u))) : ↥W₂) := by
   have e : conjAct W₁ ⟨x, hJ₁ hx⟩ (ι.symm (p₂ u)) = ⟨x * (ι.symm (p₂ u) : Γ) * x⁻¹,
       (Subgroup.mem_normalizer_iff.mp (hJ₁ hx) _).mp (ι.symm (p₂ u)).2⟩ :=
-    Subtype.ext (Setup.coe_conjAct_apply _ _)
-  rw [e, hι x hx, MulEquiv.apply_symm_apply, Setup.coe_conjAct_apply]
+    Subtype.ext (F95gens_conjAct_apply _ _)
+  rw [e, hι x hx, MulEquiv.apply_symm_apply, F95gens_conjAct_apply]
   conv_lhs => rw [← hdec u]
   group
 
@@ -117,7 +108,7 @@ theorem graph_case_bot {ι : ↥W₁ ≃* ↥W₂} {ℓ : Subgroup ↥W₁} {t :
         MulAut.inv_apply_self] at h
       exact h)
     (fun s hs a ha => by
-      obtain ⟨l', hl'L, rfl⟩ := Setup.mem_autOn_iff.mp hs
+      obtain ⟨l', hl'L, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hs
       obtain ⟨u, hu, rfl⟩ := hA' a ha
       have hl' : l' = ⟨(l' : Γ), hJ₁ (hLJ hl'L)⟩ := Subtype.ext rfl
       rw [hl', hp₁' (hLJ hl'L) u, hθ u hu, hp₂' (hLJ hl'L) u, hθ _ ((Subgroup.mem_normalizer_iff.mp
@@ -157,7 +148,7 @@ theorem conj_mem_of_graph (h12 : W₁ ⊓ W₂ = ⊥) (hJ₁ : J ≤ Subgroup.no
     (Subgroup.mem_normalizer_iff.mp (hJU hx) u).mp u.2
   have hp₁' : ∀ {x : Γ} (hx : x ∈ J) (u : ↥U),
       conjAct W₁ ⟨x, hJ₁ hx⟩ (p₁ u) = p₁ ⟨x * u * x⁻¹, hgU hx u⟩ := fun hx u =>
-    Subtype.ext (by rw [Setup.coe_conjAct_apply, hp₁ _ hx u])
+    Subtype.ext (by rw [F95gens_conjAct_apply, hp₁ _ hx u])
   have hp₂' : ∀ {x : Γ} (hx : x ∈ J) (u : ↥U),
       conjAct W₁ ⟨x, hJ₁ hx⟩ (ι.symm (p₂ u)) = ι.symm (p₂ ⟨x * u * x⁻¹, hgU hx u⟩) := by
     intro x hx u
@@ -166,14 +157,14 @@ theorem conj_mem_of_graph (h12 : W₁ ⊓ W₂ = ⊥) (hJ₁ : J ≤ Subgroup.no
     apply Subtype.ext
     have e : conjAct W₁ ⟨x, hJ₁ hx⟩ (ι.symm (p₂ u)) = ⟨x * (ι.symm (p₂ u) : Γ) * x⁻¹,
         (Subgroup.mem_normalizer_iff.mp (hJ₁ hx) _).mp (ι.symm (p₂ u)).2⟩ :=
-      Subtype.ext (Setup.coe_conjAct_apply _ _)
+      Subtype.ext (F95gens_conjAct_apply _ _)
     rw [e, hι x hx, MulEquiv.apply_symm_apply, hp₂ _ hx u]
   have hconj : ∀ u : ↥U, g * (u : Γ) * g⁻¹ =
       ((t (p₁ u) : ↥W₁) : Γ) * (ι (t (ι.symm (p₂ u))) : ↥W₂) := fun u => by
     rw [hp₁' hgJ u, hp₂' hgJ u, MulEquiv.apply_symm_apply, hdec]
   set K : Subgroup ↥W₁ := (V₁.subgroupOf W₂).comap ι.toMonoidHom with hK
   have hp₂W : ∀ u : ↥U, (u : Γ) ∈ W₂ → ((p₂ u : ↥W₂) : Γ) = u := fun u hu =>
-    (eq_of_mul_eq h12 (p₁ u).2 W₁.one_mem (p₂ u).2 hu ((hdec u).trans (one_mul _).symm)).2
+    (CFSG.eq_of_mul_eq_of_inf_eq_bot h12 (p₁ u).2 W₁.one_mem (p₂ u).2 hu ((hdec u).trans (one_mul _).symm)).2
   have hKℓ : K ≤ ℓ := by
     intro w hw
     have h3 : p₂ ⟨(ι w : Γ), hW₂U (ι w).2⟩ = ι w := Subtype.ext (hp₂W _ (ι w).2)
@@ -181,11 +172,11 @@ theorem conj_mem_of_graph (h12 : W₁ ⊓ W₂ = ⊥) (hJ₁ : J ≤ Subgroup.no
     rwa [h3, MulEquiv.symm_apply_apply] at this
   have hKinv : ∀ s ∈ autOn L W₁, ∀ x ∈ K, s x ∈ K := by
     intro s hs x hx
-    obtain ⟨l', hl'L, rfl⟩ := Setup.mem_autOn_iff.mp hs
+    obtain ⟨l', hl'L, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hs
     show ((ι (conjAct W₁ l' x) : ↥W₂) : Γ) ∈ V₁
     have e : conjAct W₁ l' x = ⟨(l' : Γ) * x * (l' : Γ)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (hJ₁ (hLJ hl'L)) x).mp x.2⟩ :=
-      Subtype.ext (Setup.coe_conjAct_apply _ x)
+      Subtype.ext (F95gens_conjAct_apply _ x)
     rw [e, hι _ (hLJ hl'L) x]
     exact (Subgroup.mem_normalizer_iff.mp (hLV₁ hl'L) _).mp hx
   rcases hirr K hKℓ hKinv with hK0 | hKℓ'
@@ -229,9 +220,9 @@ theorem torus_two_copies {R J L V₁ V W₁ W₂ : Subgroup Γ} {n m : ℕ} (hV 
   by_cases hV₁₂ : V₁ ≤ W₂
   · exact torus_of_natural hV hC h₂ hJ₂ hV₁₂ hD₂
   have hUV : W₁ ⊔ W₂ ≤ V := sup_le h₁ h₂
-  have : IsMulCommutative ↥(W₁ ⊔ W₂) := Ch11.SecC.B51.isMulCommutative_of_le hUV
+  have : IsMulCommutative ↥(W₁ ⊔ W₂) := isMulCommutative_of_le' hUV
   have hJU : J ≤ Subgroup.normalizer ((W₁ ⊔ W₂ : Subgroup Γ) : Set Γ) := fun g hg =>
-    sup_mem_normalizer (hJ₁ hg) (hJ₂ hg)
+    mem_normalizer_sup_of_mem (hJ₁ hg) (hJ₂ hg)
   have h21 : W₂ ⊓ W₁ = ⊥ := by rw [inf_comm]; exact h12
   have hU₂ : W₁ ⊔ W₂ ≤ W₂ ⊔ W₁ := (sup_comm W₁ W₂).le
   set p₁ := proj h₁ h₂ le_rfl h12 with hp₁def
@@ -241,7 +232,7 @@ theorem torus_two_copies {R J L V₁ V W₁ W₂ : Subgroup Γ} {n m : ℕ} (hV 
     obtain ⟨b, hb, hu⟩ := projFun_spec h₁ h₂ le_rfl u
     have hcomm : b * ((projFun h₁ h₂ le_rfl u : ↥W₁) : Γ) =
         (projFun h₁ h₂ le_rfl u : ↥W₁) * b :=
-      mul_comm_of_mem (V := V) inferInstance (h₂ hb) (h₁ (projFun h₁ h₂ le_rfl u).2)
+      v_comm (H := V) inferInstance (h₂ hb) (h₁ (projFun h₁ h₂ le_rfl u).2)
     have hp : ((p₂ u : ↥W₂) : Γ) = b := proj_eq (h₁ := h₂) (h₂ := h₁) (hU := hU₂) h21 hb
       (projFun h₁ h₂ le_rfl u).2 (hcomm.trans hu)
     rw [hp]
@@ -337,10 +328,10 @@ theorem torus_two_copies {R J L V₁ V W₁ W₂ : Subgroup Γ} {n m : ℕ} (hV 
   have hB : ∀ u : ↥(W₁ ⊔ W₂), (u : Γ) ∈ V₁ → ι.symm (p₂ u) ∈ ℓ := fun u hu => by
     rw [← hB₁ℓ]
     exact ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-  obtain ⟨⟨y, hyN⟩, hyJ, rfl⟩ := Setup.mem_autOn_iff.mp htJ
+  obtain ⟨⟨y, hyN⟩, hyJ, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp htJ
   have hconjV := conj_mem_of_graph (hJU := hJU) h12 hJ₁ hC.hLJ hVU.nL hV₁U le_sup_right hdec hp₁
     hp₂ ι hι hA hA' hB hsℓ hirr' he' (g := y) hyJ ht1 ht3
-  refine ⟨y, ⟨hyJ, mem_normalizer_of_conj_mem hconjV⟩, fun hc => ?_, fun l hl => ?_, ?_⟩
+  refine ⟨y, ⟨hyJ, mem_normalizer_of_forall_conj_mem hconjV⟩, fun hc => ?_, fun l hl => ?_, ?_⟩
   ·
     obtain ⟨u₀, hu₀, rfl⟩ := hA' w₀ hw₀
     apply htw₀
@@ -349,7 +340,7 @@ theorem torus_two_copies {R J L V₁ V W₁ W₂ : Subgroup Γ} {n m : ℕ} (hV 
     have h2 : (⟨y * (u₀ : Γ) * y⁻¹, (Subgroup.mem_normalizer_iff.mp (hJU hyJ) u₀).mp u₀.2⟩ :
         ↥(W₁ ⊔ W₂)) = u₀ := Subtype.ext h1
     apply Subtype.ext
-    rw [Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     have h3 := hp₁ y hyJ u₀
     rw [h2] at h3
     exact h3.symm

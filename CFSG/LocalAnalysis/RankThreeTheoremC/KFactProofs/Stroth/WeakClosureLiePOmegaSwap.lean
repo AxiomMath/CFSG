@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.GroupTheory.WeirSylow.OrthogonalTori
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -102,10 +105,6 @@ private theorem swap_mul_mem_commutator_of_conj {G : Type} [Group G] {S h m : G}
   rw [key]
   exact Subgroup.commutator_mem_commutator (Subgroup.mem_top S) (Subgroup.mem_top h)
 
-private theorem swap_conj_factor {G : Type} [Group G] (S m T : G) :
-    S * m * T * (S * m)⁻¹ = S * (m * T * m⁻¹) * S⁻¹ := by
-  simp only [mul_inv_rev, mul_assoc]
-
 private theorem swap_sub_comm_charTwo [CharP K 2] {W : Type} [AddCommGroup W] [Module K W]
     (a b : W) : a - b = b - a := by
   rw [CFSG.RankThree.OrthogonalInvolutions.sub_eq_add_vec K,
@@ -117,7 +116,7 @@ theorem swap_mul_negIsom_mem_commutator (hK : (2 : K) ≠ 0) [Finite K] {S₀ : 
       commutator (FormSpace.pi fun _ : Fin 2 => S₀).isom := by
   obtain ⟨Q₀, hQF, hnd⟩ := id hS₀
   have hQ'nd : (polarBilin ((2 : K)⁻¹ • Q₀)).Nondegenerate := by
-    refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => ?_
+    refine nondegenerate_polarBilin fun v hv => ?_
     refine hnd.1 v fun w => ?_
     rw [polarBilin_apply_apply]
     have h := hv w
@@ -225,6 +224,6 @@ theorem swap_mul_negIsom_conj {S₀ : FormSpace K K} (hS₀ : IsQuadSpace S₀) 
       piDiagIsom S₀ 2 (fun i => ρ ((c ∘ ⇑(Equiv.swap (0 : Fin 2) 1)) i)) := by
     rw [piPermIsom_conj, Equiv.swap_inv]
     rfl
-  rw [swap_conj_factor, hmT, hST]
+  rw [fzb_conj_mul, hmT, hST]
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure

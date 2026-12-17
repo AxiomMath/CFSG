@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSourceLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public noncomputable section
 
@@ -31,15 +33,6 @@ theorem quaternion_central_mem_zpowers {y : QuaternionGroup 2} (hy : y ≠ 1) :
     change QuaternionGroup.xa i ^ (2 : ℤ) = _
     rw [zpow_two, ← sq, QuaternionGroup.xa_sq]
     rfl
-
-theorem injective_of_quaternion {G : Type*} [Group G] (q : QuaternionGroup 2 →* G)
-    (hq : q (QuaternionGroup.a 2) ≠ 1) : Function.Injective q := by
-  rw [injective_iff_map_eq_one]
-  intro y hy
-  by_contra hy1
-  obtain ⟨k, hk⟩ := quaternion_central_mem_zpowers hy1
-  apply hq
-  rw [← hk, map_zpow, hy, one_zpow]
 
 open CFSG.RankThree.Classical.SteinbergBY in
 theorem not_psl_two_odd_of_quaternion {X : Type} [Group X] (q : QuaternionGroup 2 →* X)
@@ -75,7 +68,7 @@ theorem not_small_source_of_cover_quaternion [Group.IsPerfect H] (σ : H →* L)
       ¬ StatedClassicalModel (L ⧸ center L) .PSL 3 2 2 := by
   set τ : H →* L ⧸ center L := (QuotientGroup.mk' (center L)).comp σ with hτ
   have hτq : Function.Injective (τ.comp q) := by
-    refine injective_of_quaternion _ fun h => hq ?_
+    refine CatLeafProof.injective_of_quaternion_a_two _ fun h => hq ?_
     refine mem_center_of_map_mem_center σ hσ ?_
     rw [MonoidHom.comp_apply, hτ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at h

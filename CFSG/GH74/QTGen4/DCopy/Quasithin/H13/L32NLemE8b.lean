@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLemE8b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLemE8a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneHat
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_ctx8_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h1222
   obtain ⟨y', hy'H, hy'N, hy'c⟩ := (mem_img8 D e₀).mp (by rw [himgH]; exact hcs)
   have hce : ∀ x : D.V, ((y⁻¹ : GL (Fin 8) (ZMod 2)) : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec
       (e₀ x) = e₀ (D.ρ ⟨y', hy'N⟩ x) := fun x => by rw [← hy'c, matOf_mulVec]
-  have hs := h.setting1282One_F4 (stmt13_3_2_two_of_stmt13_3_2_F4 h1332)
+  have hs := h.setting1282One_F4 (stmt13_3_2_two_of_F4 h1332)
     (stmtL32NModule_of_inputs_F4 h1332 h1334) hV₂
   have hhat := h12811h G T L V 3 (fsuV1 T V) V₂ hs g hgP hgH a ha haV D
   refine ⟨a, e₀.trans (linOf y⁻¹),
@@ -116,7 +117,7 @@ theorem false_F4 : False := by
       have h16 : 2 ^ k = 16 := by rw [← hkK, hKeq, card_Z8]
       interval_cases k <;> simp_all
     have h16 := card_le_of_eSpan8 _ (C.mem_hatE_F4 (N8_le_Z8.trans hKeq.symm.le))
-    rw [card_map_hat e, hcardE] at h16
+    rw [L14410.card_map_hat e, hcardE] at h16
     have : Module.finrank (ZMod 2) ↥(D.hat (l32nE T V V₂ g)) = 3 := by omega
     rw [this] at h16
     norm_num at h16
@@ -143,7 +144,7 @@ theorem false_F4 : False := by
       exact Subgroup.mem_map_of_mem _ hx
     refine not_transv hxK fun c hc => ?_
     obtain ⟨y, hyE, hye⟩ := Submodule.mem_map.mp (eSpan8_mem _ hW c hc)
-    rw [LinearEquiv.coe_coe] at hye
+    rw [LinearEquiv.coe_toLinearMap] at hye
     rw [← hye, matOf_mulVec, hxw y hyE, map_add, map_smul, C.ePiA, fC_apply]
 
 end Ctx8_F4

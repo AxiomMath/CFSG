@@ -15,17 +15,17 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12d
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.B1Restrict
 import CFSG.Quasithin.Background.B4Statement
 import CFSG.Quasithin.Background.F6GoldschmidtList
 import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -119,7 +119,7 @@ theorem exists_twoSub_normalized_of_component {p : ℕ}
     intro a
     have hnorm : Subgroup.map (MulAut.conj (a : G)).toMonoidHom C = C :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (hAC a.2)
-    have hmap := isComponentOf_map_of_injective (MulAut.conj (a : G)).toMonoidHom
+    have hmap := E6ThreeModel.isComponentOf_map_of_injective (MulAut.conj (a : G)).toMonoidHom
       (MulAut.conj (a : G)).injective hQ
     rw [hnorm] at hmap
     simpa only [Qa] using hmap
@@ -316,7 +316,7 @@ theorem excTwE6_component_unique {B Bs : Subgroup G} {x : G} {L D J : Subgroup G
   let Q' : Subgroup G := Q.map G₀.subtype
   have hQ'leG0 : Q' ≤ G₀ := Subgroup.map_subtype_le _
   have hQ'comp : IsComponentOf Q' C := by
-    have hmap := isComponentOf_map_of_injective G₀.subtype G₀.subtype_injective hQ
+    have hmap := E6ThreeModel.isComponentOf_map_of_injective G₀.subtype G₀.subtype_injective hQ
     rw [hCeq] at hmap
     simpa only [Q'] using hmap
   have hL'comp : IsComponentOf L C :=

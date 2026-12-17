@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.InputLPermCentreAux
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,42 +26,42 @@ theorem eq_one_or_eq_of_forall_commute {π : Perm (Fin 12)} (hπ : π * π = 1)
           (commute_of_fixes_moved hgmoved)⟩) hx
   have hfixed : (Finset.univ.filter (fun w : Fin 12 => π w = w)).card = 8 :=
     (Fintype.card_subtype (fun w : Fin 12 => π w = w)).symm.trans hf
-  have hsupp : π.support.card = 4 := by
-    have hcompl : (π.support)ᶜ = Finset.univ.filter (fun w : Fin 12 => π w = w) := by
+  have hsupp : π.supportFinset.card = 4 := by
+    have hcompl : (π.supportFinset)ᶜ = Finset.univ.filter (fun w : Fin 12 => π w = w) := by
       ext w
-      simp [Equiv.Perm.mem_support]
-    have hcard : (π.support)ᶜ.card = Fintype.card (Fin 12) - π.support.card :=
+      simp [Equiv.Perm.mem_supportFinset_iff]
+    have hcard : (π.supportFinset)ᶜ.card = Fintype.card (Fin 12) - π.supportFinset.card :=
       Finset.card_compl _
     rw [hcompl, hfixed, Fintype.card_fin] at hcard
     omega
-  obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < π.support.card)
-  have hπa : π a ≠ a := Equiv.Perm.mem_support.mp ha
+  obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < π.supportFinset.card)
+  have hπa : π a ≠ a := Equiv.Perm.mem_supportFinset_iff.mp ha
   set a' : Fin 12 := π a with ha'def
   have hπa' : π a' = a := by rw [ha'def]; exact perm_mul_self_apply hπ a
-  have ha' : a' ∈ π.support := by
-    rw [Equiv.Perm.mem_support, hπa']
+  have ha' : a' ∈ π.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, hπa']
     exact fun h => hπa h.symm
-  have hsub_pair : ({a, a'} : Finset (Fin 12)) ⊆ π.support := by
+  have hsub_pair : ({a, a'} : Finset (Fin 12)) ⊆ π.supportFinset := by
     intro w hw
     simp only [Finset.mem_insert, Finset.mem_singleton] at hw
     rcases hw with rfl | rfl
     · exact ha
     · exact ha'
-  have hcard_comp : (π.support \ {a, a'}).card = 2 := by
+  have hcard_comp : (π.supportFinset \ {a, a'}).card = 2 := by
     have h2 := Finset.card_sdiff_of_subset hsub_pair
     rw [Finset.card_pair (fun h => hπa h.symm), hsupp] at h2
     simpa using h2
   obtain ⟨b, hbcomp⟩ := Finset.card_pos.mp (by rw [hcard_comp]; norm_num :
-    0 < (π.support \ {a, a'}).card)
-  have hbS : b ∈ π.support := (Finset.mem_sdiff.mp hbcomp).1
+    0 < (π.supportFinset \ {a, a'}).card)
+  have hbS : b ∈ π.supportFinset := (Finset.mem_sdiff.mp hbcomp).1
   have hbne : b ∉ ({a, a'} : Finset (Fin 12)) := (Finset.mem_sdiff.mp hbcomp).2
   have hb_ne_a : b ≠ a := fun h => hbne (by simp [h])
   have hb_ne_a' : b ≠ a' := fun h => hbne (by simp [h])
-  have hπb : π b ≠ b := Equiv.Perm.mem_support.mp hbS
+  have hπb : π b ≠ b := Equiv.Perm.mem_supportFinset_iff.mp hbS
   set b' : Fin 12 := π b with hb'def
   have hπb' : π b' = b := by rw [hb'def]; exact perm_mul_self_apply hπ b
-  have hb'S : b' ∈ π.support := by
-    rw [Equiv.Perm.mem_support, hπb']
+  have hb'S : b' ∈ π.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, hπb']
     exact fun h => hπb h.symm
   have haa' : a ≠ a' := fun h => hπa h.symm
   have hab : a ≠ b := hb_ne_a.symm
@@ -78,7 +79,7 @@ theorem eq_one_or_eq_of_forall_commute {π : Perm (Fin 12)} (hπ : π * π = 1)
   have hbb' : b ≠ b' := fun h => hπb (h.trans hb'def).symm
   have hπa'_ne : π a' ≠ a' := by rw [hπa']; exact haa'
   have hπb'_ne : π b' ≠ b' := by rw [hπb']; exact hbb'
-  have hSsub : ({a, a', b, b'} : Finset (Fin 12)) ⊆ π.support := by
+  have hSsub : ({a, a', b, b'} : Finset (Fin 12)) ⊆ π.supportFinset := by
     intro w hw
     simp only [Finset.mem_insert, Finset.mem_singleton] at hw
     rcases hw with rfl | rfl | rfl | rfl
@@ -88,13 +89,13 @@ theorem eq_one_or_eq_of_forall_commute {π : Perm (Fin 12)} (hπ : π * π = 1)
     · exact hb'S
   have hcard4 : ({a, a', b, b'} : Finset (Fin 12)).card = 4 :=
     Finset.card_eq_four.mpr ⟨a, a', b, b', haa', hab, hab', ha'b, ha'b', hbb', rfl⟩
-  have hS_eq : π.support = ({a, a', b, b'} : Finset (Fin 12)) :=
+  have hS_eq : π.supportFinset = ({a, a', b, b'} : Finset (Fin 12)) :=
     (Finset.eq_of_subset_of_card_le hSsub (by rw [hcard4, hsupp])).symm
   have hcover : ∀ w : Fin 12, π w = w ∨ w = a ∨ w = a' ∨ w = b ∨ w = b' := by
     intro w
     by_cases hw : π w = w
     · exact Or.inl hw
-    · have hwS : w ∈ π.support := Equiv.Perm.mem_support.mpr hw
+    · have hwS : w ∈ π.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hw
       have : w ∈ ({a, a', b, b'} : Finset (Fin 12)) := by
         rw [← hS_eq]
         exact hwS
@@ -143,8 +144,8 @@ theorem eq_one_or_eq_of_forall_commute {π : Perm (Fin 12)} (hπ : π * π = 1)
     rw [Equiv.swap_apply_of_ne_of_ne haa' hab', Equiv.swap_apply_left]
   have hgab_a' : swap a b (swap a' b' a') = b' := by
     rw [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hab'.symm hbb'.symm]
-  have hca_supp : c a ∈ π.support := by
-    rw [Equiv.Perm.mem_support]
+  have hca_supp : c a ∈ π.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     intro h
     have h1 : c (c a) = c a := hcfix (c a) h
     have h2 : c a = a := c.injective h1
@@ -171,8 +172,8 @@ theorem eq_one_or_eq_of_forall_commute {π : Perm (Fin 12)} (hπ : π * π = 1)
       simp only [Equiv.Perm.mul_apply] at hcomm
       rw [h, hga_a, hga_b'] at hcomm
       exact haa' (c.injective (h.trans hcomm))
-  have hcb_supp : c b ∈ π.support := by
-    rw [Equiv.Perm.mem_support]
+  have hcb_supp : c b ∈ π.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     intro h
     have h1 : c (c b) = c b := hcfix (c b) h
     have h2 : c b = b := c.injective h1

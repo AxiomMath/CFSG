@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.Delta
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.Descend
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -132,22 +133,6 @@ theorem E3Facts.commutator_mem_W (h3 : E3Facts A z W) {v w : W} :
     ⁅(v : G), (w : G)⁆ ∈ A := by
   simpa [commutatorElement_def] using h3.commutator_mem (v : G) v.2 (w : G) w.2
 
-omit [Finite G] in
-private theorem commutator_left_of_commute (s t ω : G) (h : ω * t = t * ω) :
-    ⁅s * ω, t⁆ = ⁅s, t⁆ := by
-  have h' : ω * t * ω⁻¹ = t := by rw [h, mul_inv_cancel_right]
-  calc
-    ⁅s * ω, t⁆ = s * (ω * t * ω⁻¹) * s⁻¹ * t⁻¹ := by
-      rw [commutatorElement_def]
-      group
-    _ = ⁅s, t⁆ := by rw [h', commutatorElement_def]
-
-omit [Finite G] in
-private theorem commutator_right_of_commute (s t ω : G) (h : ω * s = s * ω) :
-    ⁅s, t * ω⁆ = ⁅s, t⁆ := by
-  rw [← commutatorElement_inv (t * ω) s, commutator_left_of_commute t s ω h,
-    commutatorElement_inv]
-
 private theorem wedge_commutator_mul_left (h : Hyp G L A T z t) (h3 : E3Facts A z W)
     {v v' u : W} :
     ⁅((v * v' : W) : G), (u : G)⁆ = ⁅(v : G), (u : G)⁆ * ⁅(v' : G), (u : G)⁆ := by
@@ -189,7 +174,7 @@ private theorem wedge_commutator_eq_of_delta_eq_left (h : Hyp G L A T z t) (h2 :
     group
   calc
     ⁅(c' : G), (u : G)⁆ = ⁅(c : G) * (((c⁻¹ * c' : W) : G)), (u : G)⁆ := by rw [hc'eq]
-    _ = ⁅(c : G), (u : G)⁆ := commutator_left_of_commute (c : G) (u : G) _ hdu
+    _ = ⁅(c : G), (u : G)⁆ := ed_comm_left (c : G) (u : G) _ hdu
 
 private theorem wedge_commutator_eq_of_delta_eq_right (h : Hyp G L A T z t) (h2 : E2Facts L A z)
     (h3 : E3Facts A z W) {c u u' : W}
@@ -207,7 +192,7 @@ private theorem wedge_commutator_eq_of_delta_eq_right (h : Hyp G L A T z t) (h2 
     group
   calc
     ⁅(c : G), (u' : G)⁆ = ⁅(c : G), (u : G) * (((u⁻¹ * u' : W) : G))⁆ := by rw [hu'eq]
-    _ = ⁅(c : G), (u : G)⁆ := commutator_right_of_commute (c : G) (u : G) _ hdc
+    _ = ⁅(c : G), (u : G)⁆ := ed_comm_right (c : G) (u : G) _ hdc
 
 private noncomputable def wedgeForm (h : Hyp G L A T z t) (h2 : E2Facts L A z)
     (h3 : E3Facts A z W) (a b : A) : A :=

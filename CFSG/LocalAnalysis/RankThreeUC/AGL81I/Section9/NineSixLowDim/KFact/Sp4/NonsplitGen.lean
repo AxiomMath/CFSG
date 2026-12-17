@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineSixLowDim.KFact.Sp4.Defs
 public import CFSG.RankThree.SubgroupLists.SymplecticTransvections
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,12 +18,6 @@ variable {F : Type} [Field F]
 @[simp] private theorem spIdx_inl (i : Fin 2) : spIdx (.inl i) = (i, 0) := rfl
 
 @[simp] private theorem spIdx_inr (i : Fin 2) : spIdx (.inr i) = (i, 1) := rfl
-
-private theorem spPairMatrix_mul (s t s' t' : Matrix (Fin 2) (Fin 2) F) :
-    spPairMatrix s t * spPairMatrix s' t' = spPairMatrix (s * s') (t * t') := by
-  ext x y
-  rcases x with i | i <;> rcases y with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [spPairMatrix, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
 
 private theorem eq_one_of_spPairMatrix_eq_one {s t : Matrix (Fin 2) (Fin 2) F}
     (h : spPairMatrix s t = 1) : s = 1 ∧ t = 1 := by
@@ -275,23 +271,6 @@ section ZModQ
 
 variable {q : ℕ} [Fact q.Prime]
 
-private theorem two_ne_zero_zmod (hq2 : q ≠ 2) : (2 : ZMod q) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1
-    ((ZMod.natCast_eq_zero_iff 2 q).1 h'))
-
-private theorem exists_sq_sub_mul_sq {K : Type} [Field K] [Fintype K]
-    (hK : Fintype.card K % 2 = 1) {D : K} (hD : D ≠ 0) : ∃ α β : K, α ^ 2 - D * β ^ 2 = -1 := by
-  open Polynomial in
-  obtain ⟨a, b, h⟩ := FiniteField.exists_root_sum_quadratic (f := X ^ 2 + C 1)
-    (g := C (-D) * X ^ 2) (degree_X_pow_add_C two_pos _) (degree_C_mul_X_pow 2 (neg_ne_zero.2 hD))
-    hK
-  refine ⟨a, b, ?_⟩
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C,
-    Polynomial.eval_X] at h
-  linear_combination h
-
 private theorem spTrans_pow_q (v : Fin 2 ⊕ Fin 2 → ZMod q) (c : ZMod q) : spTrans v c ^ q = 1 := by
   rw [spTrans_npow, ZMod.natCast_self, zero_mul, spTrans_zero]
 
@@ -372,7 +351,7 @@ private theorem exists_unipotent_mixed (hq2 : q ≠ 2) {p : ℕ} (hp : p.Prime) 
   have hK : Fintype.card (ZMod q) % 2 = 1 := by
     rw [ZMod.card]
     exact (Nat.Prime.eq_two_or_odd Fact.out).resolve_left hq2
-  obtain ⟨α, β, hn⟩ := exists_sq_sub_mul_sq hK hΔ
+  obtain ⟨α, β, hn⟩ := exists_norm_neg_one hK hΔ
   have hN := nMat_mul_self hn
   obtain ⟨R, hR⟩ := exists_gl_one_add hN
   have hRq : R ^ q = 1 := Units.ext (by
@@ -380,7 +359,7 @@ private theorem exists_unipotent_mixed (hq2 : q ≠ 2) {p : ℕ} (hp : p.Prime) 
       Units.val_one])
   have hcomm : g * R = R * g := Units.ext (by
     rw [Units.val_mul, Units.val_mul, hg, hR, mul_add, add_mul, mul_one, one_mul, nMat_comm])
-  obtain ⟨j, hj, h0, h1⟩ := exists_mixed_col (two_ne_zero_zmod hq2) hΔ hn
+  obtain ⟨j, hj, h0, h1⟩ := exists_mixed_col (two_ne_zero_of_ne_two hq2) hΔ hn
   refine ⟨R, ⟨one_add_mem_sp hR (nMat_lie _ _ _) hN, not_dvd_orderOf_of_pow_q hp hpq hRq, g, hgE,
     hg1, hcomm⟩, j, hj, ?_, ?_⟩ <;> rw [hR] <;> assumption
 
@@ -415,7 +394,7 @@ theorem closure_fixSetSp_of_spPair {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {p :
       (fun h => hs1 (eq_one_of_spPairMatrix_eq_one (by rw [← hg₀, h, Units.val_one])).1)
       (spPair_mem hg₀ hdet det_one) (by rw [hg₀]; exact spPairMatrix_one_right_mulVec _ h1 h2) c)
   have hg : ((g₀ * g₁ : GL _ (ZMod q)) : Matrix _ _ (ZMod q)) = spPairMatrix s s := by
-    rw [Units.val_mul, hg₀, hg₁, spPairMatrix_mul, mul_one, one_mul]
+    rw [Units.val_mul, hg₀, hg₁, spPair_mul, mul_one, one_mul]
   obtain ⟨R, hRE, j, hj, hr₀, hr₁⟩ := exists_unipotent_mixed hq2 hp hpq (E.mul_mem hg₀E hg₁E)
     (fun h => hs1 (eq_one_of_spPairMatrix_eq_one (by rw [← hg, h, Units.val_one])).1) hg
     (nDisc_ne_zero hp hp2 hpq hdet hord)

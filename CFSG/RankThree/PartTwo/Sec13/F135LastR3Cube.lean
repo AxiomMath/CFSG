@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR4Cube
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR2Plane
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -53,7 +56,7 @@ theorem r3_elem3 {N : Type} [Group N] [Finite N] {p : ℕ} (hp : p.Prime) {Y J�
   have hc01 : ∀ h ∈ Subgroup.zpowers w₀, ∀ k ∈ Subgroup.zpowers w₁, h * k = k * h :=
     fun h hh k hk => hcomm h (hW0 hh) k (hW1 hk)
   have hcardW : Nat.card (Subgroup.zpowers w₀ ⊔ Subgroup.zpowers w₁ : Subgroup N) = p ^ 2 := by
-    rw [r4d_card_sup hc01 hzinf, Nat.card_zpowers, Nat.card_zpowers, ho₀, ho₁, pow_two]
+    rw [reduce_card_sup hc01 hzinf, Nat.card_zpowers, Nat.card_zpowers, ho₀, ho₁, pow_two]
   have hE0 : CFSG.Open.IsElemAbelian p (Subgroup.zpowers w₀) := ⟨inferInstance, hzp w₀ ho₀⟩
   have hE1 : CFSG.Open.IsElemAbelian p (Subgroup.zpowers w₁) := ⟨inferInstance, hzp w₁ ho₁⟩
   have hWel : CFSG.Open.IsElemAbelian p (Subgroup.zpowers w₀ ⊔ Subgroup.zpowers w₁) :=
@@ -70,7 +73,7 @@ theorem r3_elem3 {N : Type} [Group N] [Finite N] {p : ℕ} (hp : p.Prime) {Y J�
     rw [Subgroup.eq_bot_iff_forall]
     intro g hg
     obtain ⟨hgY, hgW⟩ := Subgroup.mem_inf.1 hg
-    obtain ⟨h, hh, k, hk, hhk⟩ := r2a_mem_sup hc01 hgW
+    obtain ⟨h, hh, k, hk, hhk⟩ := mem_sup_of_comm hc01 hgW
     have hgc : ∀ j : N, j * g = g * j := Subgroup.mem_center_iff.1 (hYc hgY)
     have hjh : ∀ j ∈ J₀, j * h = h * j := by
       intro j hj
@@ -90,7 +93,7 @@ theorem r3_elem3 {N : Type} [Group N] [Finite N] {p : ℕ} (hp : p.Prime) {Y J�
     exact hcen J₁ hm₁ g (hW1 hgz) (fun j _ => (hgc j).symm) (hzp w₁ ho₁ g hgz)
   have hcardF : Nat.card (Y ⊔ (Subgroup.zpowers w₀ ⊔ Subgroup.zpowers w₁) : Subgroup N) =
       p * p ^ 2 := by
-    rw [r4d_card_sup hYcomm hYW, hY, hcardW]
+    rw [reduce_card_sup hYcomm hYW, hY, hcardW]
   have hFel : CFSG.Open.IsElemAbelian p (Y ⊔ (Subgroup.zpowers w₀ ⊔ Subgroup.zpowers w₁)) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hYel hWel hYcomm
   refine ⟨Y ⊔ (Subgroup.zpowers w₀ ⊔ Subgroup.zpowers w₁), hFel, ?_, (sup_assoc _ _ _).symm⟩

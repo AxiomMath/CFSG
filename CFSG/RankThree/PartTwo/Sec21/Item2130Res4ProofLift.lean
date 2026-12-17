@@ -13,6 +13,9 @@ public import CFSG.Assembly.OrderReductions.InvariantSylow
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res2ProofLocal
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -24,16 +27,6 @@ open CFSG.Assembly.RankThreeEven (projSU)
 open scoped commutatorElement
 
 namespace Item2130Res4Proof
-
-theorem eq_one_of_pow_three_of_mem {X : Type*} [Group X] [Finite X] {N : Subgroup X}
-    (hN3 : ¬ 3 ∣ Nat.card N) {g : X} (hg : g ∈ N) (hg3 : g ^ 3 = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one hg3
-  have h2 : orderOf g ∣ Nat.card N := by
-    rw [← Subgroup.orderOf_mk g hg]
-    exact orderOf_dvd_natCard _
-  rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exact absurd (h ▸ h2) hN3
 
 end Item2130Res4Proof
 
@@ -61,7 +54,7 @@ theorem item2130ThreeIPlus_holds :
     rw [h81] at h
     norm_num at h ⊢
     omega
-  have hBe : IsElemAbelian 3 (A ⊓ L : Subgroup G) := Sec4.isElemAbelian_of_le hAe0 inf_le_left
+  have hBe : IsElemAbelian 3 (A ⊓ L : Subgroup G) := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAe0 inf_le_left
   have hBbar := Item211Res3Proof.isE27_image hBe hB27 (inf_le_right : A ⊓ L ≤ L)
   have : Finite (projSU 4 2 n) := Finite.of_equiv _ φ.toEquiv
   obtain ⟨x', hU4⟩ := ku4OrderThreeSU3Plus_holds n hn hno _ (hBbar.map φ)
@@ -159,7 +152,7 @@ theorem item2130ThreeIPlus_holds :
   set I := I₀.map L.subtype with hIdef
   let eI : I₀ ≃* I := I₀.equivMapOfInjective L.subtype L.subtype_injective
   let eIbar : lBar I ≃* R := (Sec14.quotThetaEquiv eI).symm.trans eI₀
-  have hISL : Sec4.IsSLThreePiAt (lBar I) (2 ^ n) := Sec9.isSLThreePiAt_of_mulEquiv eIbar.symm hRSL
+  have hISL : Sec4.IsSLThreePiAt (lBar I) (2 ^ n) := Sec12.isSLThreePiAt_congr eIbar.symm hRSL
   have hIZ : Nat.card (Subgroup.center (lBar I)) = 3 := by
     rw [Nat.card_congr (Subgroup.centerCongr eIbar).toEquiv, hRZ]
   have hIL : I ≤ L := Subgroup.map_subtype_le _
@@ -305,7 +298,7 @@ theorem item2130ThreeIPlus_holds :
       have hbk : b ^ k ∈ A := A.zpow_mem hbA k
       have hm : (b ^ k)⁻¹ * d ∈ A := A.mul_mem (A.inv_mem hbk) hdA
       simpa using hAe0.2 _ hm
-    have h1 := eq_one_of_pow_three_of_mem hN3 hzN hz3
+    have h1 := eq_one_of_pow_three_of_not_dvd hN3 hzN hz3
     have hzd : z = δ := inv_mul_eq_one.mp h1
     have hdz : (δ : G) = d := rfl
     rw [← hdz, ← hzd]
@@ -326,13 +319,13 @@ theorem item2130ThreeIPlus_holds :
       (Subgroup.le_normalizer hδCL)
   have hBN : A ⊓ L ≤ Subgroup.normalizer (I : Set G) := by
     intro d hd
-    apply GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     have hsq : (MulAut.conj d).toMonoidHom.comp L.subtype =
         L.subtype.comp (MulAut.conj (⟨d, hd.2⟩ : L)).toMonoidHom := by
       ext g
       rfl
     rw [hIdef, Subgroup.map_map, hsq, ← Subgroup.map_map,
-      GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hBI₀ ⟨d, hd.2⟩ hd)]
+      map_conj_eq_of_mem_normalizer' (hBI₀ ⟨d, hd.2⟩ hd)]
   have hξI₀ : ξ ∈ Subgroup.normalizer (I₀ : Set L) := hBI₀ ξ hξB'
   set J₀ := I₀ ⊓ Ubar.comap Φ with hJ₀
   have hξJ : ξ ∈ Subgroup.normalizer (J₀ : Set L) := by
@@ -371,7 +364,7 @@ theorem item2130ThreeIPlus_holds :
   have hzle : Subgroup.zpowers ξ ≤ Subgroup.normalizer (J₀ : Set L) :=
     Subgroup.zpowers_le.mpr hξJ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 3 2
+  obtain ⟨S, hS⟩ := exists_invariant 3 2
     hzp3 hJ3 (J₀.normalizerMonoidHom.comp (Subgroup.inclusion hzle))
   set U' : Subgroup G := ((S : Subgroup J₀).map J₀.subtype).map L.subtype with hU'
   have hU'I : U' ≤ I := by
@@ -379,7 +372,7 @@ theorem item2130ThreeIPlus_holds :
     exact Subgroup.map_mono ((Subgroup.map_subtype_le _).trans inf_le_left)
   have hU'2 : IsPGroup 2 U' := (S.isPGroup.map _).map _
   have hξU' : (ξ : G) ∈ Subgroup.normalizer (U' : Set G) := by
-    apply GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     have hS1 := hS ⟨ξ, Subgroup.mem_zpowers ξ⟩
     have hcomm : ((MulAut.conj (ξ : G)).toMonoidHom.comp L.subtype).comp J₀.subtype =
         (L.subtype.comp J₀.subtype).comp

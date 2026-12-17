@@ -3,6 +3,8 @@ module
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import Mathlib.Data.Set.Finite.Range
 public import Mathlib.SetTheory.Cardinal.NatCard
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -11,20 +13,6 @@ namespace CFSG.RankThree.PartOne.NF7J
 section Count
 
 variable {M : Type*} [Group M]
-
-theorem pow_mod3 {z : M} (hz : z ^ 3 = 1) (n : ℕ) : z ^ n = z ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hz, one_pow, mul_one]
-
-theorem comm3 {x1 x2 x3 y1 y2 y3 : M} (h21 : Commute x2 y1) (h31 : Commute x3 y1)
-    (h32 : Commute x3 y2) :
-    x1 * x2 * x3 * (y1 * y2 * y3) = (x1 * y1) * (x2 * y2) * (x3 * y3) := by
-  calc x1 * x2 * x3 * (y1 * y2 * y3) = x1 * x2 * (x3 * y1) * y2 * y3 := by simp only [mul_assoc]
-    _ = x1 * x2 * (y1 * x3) * y2 * y3 := by rw [h31.eq]
-    _ = x1 * (x2 * y1) * x3 * y2 * y3 := by simp only [mul_assoc]
-    _ = x1 * (y1 * x2) * x3 * y2 * y3 := by rw [h21.eq]
-    _ = x1 * y1 * x2 * (x3 * y2) * y3 := by simp only [mul_assoc]
-    _ = x1 * y1 * x2 * (y2 * x3) * y3 := by rw [h32.eq]
-    _ = (x1 * y1) * (x2 * y2) * (x3 * y3) := by simp only [mul_assoc]
 
 theorem mem_range_of_closure (z₁ z₂ z₃ : M) (h12 : Commute z₁ z₂) (h13 : Commute z₁ z₃)
     (h23 : Commute z₂ z₃) (hz1 : z₁ ^ 3 = 1) (hz2 : z₂ ^ 3 = 1) (hz3 : z₃ ^ 3 = 1)
@@ -44,13 +32,13 @@ theorem mem_range_of_closure (z₁ z₂ z₃ : M) (h12 : Commute z₁ z₂) (h13
       obtain ⟨a, b, c, rfl⟩ := hx
       obtain ⟨a', b', c', rfl⟩ := hy
       refine ⟨a + a', b + b', c + c', ?_⟩
-      rw [comm3 (h12.symm.pow_pow b a') (h13.symm.pow_pow c a') (h23.symm.pow_pow c b'),
+      rw [prod_three_mul (h12.symm.pow_pow b a') (h13.symm.pow_pow c a') (h23.symm.pow_pow c b'),
         ← pow_add, ← pow_add, ← pow_add]
     | inv x _ hx =>
       obtain ⟨a, b, c, rfl⟩ := hx
       refine ⟨2 * a, 2 * b, 2 * c, ?_⟩
       apply inv_eq_of_mul_eq_one_right
-      rw [comm3 (h12.symm.pow_pow b (2 * a)) (h13.symm.pow_pow c (2 * a))
+      rw [prod_three_mul (h12.symm.pow_pow b (2 * a)) (h13.symm.pow_pow c (2 * a))
         (h23.symm.pow_pow c (2 * b)), ← pow_add, ← pow_add, ← pow_add]
       have e1 : a + 2 * a = 3 * a := by omega
       have e2 : b + 2 * b = 3 * b := by omega
@@ -61,7 +49,7 @@ theorem mem_range_of_closure (z₁ z₂ z₃ : M) (h12 : Commute z₁ z₂) (h13
   refine ⟨(Fin.mk (a % 3) (Nat.mod_lt _ (by decide)), Fin.mk (b % 3) (Nat.mod_lt _ (by decide)),
     Fin.mk (c % 3) (Nat.mod_lt _ (by decide))), ?_⟩
   show z₁ ^ (a % 3) * z₂ ^ (b % 3) * z₃ ^ (c % 3) = _
-  rw [← pow_mod3 hz1, ← pow_mod3 hz2, ← pow_mod3 hz3]
+  rw [← pow_mod_three hz1, ← pow_mod_three hz2, ← pow_mod_three hz3]
 
 theorem sq_mem_aux {s u : M} (hu : u ^ 3 = 1) (h : u ^ 2 ∈ Subgroup.zpowers s) :
     u ∈ Subgroup.zpowers s := by

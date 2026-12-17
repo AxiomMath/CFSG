@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKGGE6ULang
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKGGE6Fix
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKGGE6Gen
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -49,7 +52,7 @@ theorem kgConcl_C6 {F : Type} [Field F] [Finite F] [CharP F 2] (p : ℕ) : KGCon
   obtain ⟨Θ, hΘ⟩ := exists_fieldGraphCoordinate_E6 F
   have hΘ' : IsCoord Θ := hΘ
   have hcomm : ∀ a b : F ≃+* F, a * b = b * a :=
-    CFSG.RankThree.PartOne.OutStructure.ringAut_comm F
+    ringAut_comm F
   have hcyc : IsCyclic (F ≃+* F) :=
     (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_two F hn).2
   have hQ : ∀ a b : (F ≃+* F) × Multiplicative (ZMod 2), a * b = b * a := fun a b =>
@@ -57,7 +60,7 @@ theorem kgConcl_C6 {F : Type} [Field F] [Finite F] [CharP F 2] (p : ℕ) : KGCon
   have hSker : S ⊓ Θ.ker = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxS, hxk⟩
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_mem hS2 hxS
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hS2 hxS
     have hinn := e6_inner_of_ker hn Θ hΘ (MonoidHom.mem_ker.mp hxk) hk
     have hx : x ∈ S ⊓ (MulAut.conj : C6 F →* MulAut (C6 F)).range := ⟨hxS, hinn⟩
     rw [hSI] at hx

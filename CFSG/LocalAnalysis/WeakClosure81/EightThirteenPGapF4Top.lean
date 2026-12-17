@@ -55,7 +55,7 @@ theorem choiceOfKOn_of_top (Sh : ShapePred)
       change ¬ 2 ∣ ((S.subgroupOf L).map φ).index
       rw [Subgroup.index_map_eq (H := S.subgroupOf L) hφ.surjective hker]
       exact hS.not_dvd_relIndex
-  have hAbarSbar : barSub L φ A ≤ barSub L φ S := wcgapt_barSub_mono hAS
+  have hAbarSbar : barSub L φ A ≤ barSub L φ S := wc813pbd_barSub_mono hAS
   have hAbar_e : IsElemAbelian 2 (barSub L φ A) := isElemAbelian_barSub hAe φ
   have hAbar4 : Nat.card (barSub L φ A) = 4 := by
     rw [card_barSub_eq_relIndex_of_isBarMap (K := L) (N := (⊥ : Subgroup Y)) (A := A)
@@ -201,7 +201,7 @@ theorem choiceOfKOn_of_top (Sh : ShapePred)
     intro hA'
     apply hnot
     have h1 : barSub L φ A ≤ barSub L φ (oTwoMod (⊥ : Subgroup Y) (barPre L φ Kbar)) :=
-      wcgapt_barSub_mono hA'
+      wc813pbd_barSub_mono hA'
     rw [oTwoMod_barPre hφ bot_le Kbar,
       barSub_barPre hφ (oTwoMod (⊥ : Subgroup M) Kbar)] at h1
     exact h1
@@ -249,7 +249,7 @@ theorem choiceOfKOn_of_top (Sh : ShapePred)
       exact Subgroup.mem_inf.mpr ⟨hgS, mem_barPre.mpr ⟨hgL, hgKbar⟩⟩
   have hsylK : IsSylowIn 2 (S ⊓ barPre L φ Kbar) (barPre L φ Kbar) := by
     rw [hEqS]
-    refine ⟨wcgapt_barPre_mono inf_le_right, ?_, ?_⟩
+    refine ⟨wc813pbd_barPre_mono inf_le_right, ?_, ?_⟩
     · exact (hsyl.isPGroup.comap_of_injective φ e.injective).map L.subtype
     · rw [wcgapt_relIndex_barPre' hφ]
       exact hsyl.not_dvd_relIndex

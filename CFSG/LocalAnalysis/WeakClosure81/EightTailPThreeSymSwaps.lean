@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 import CFSG.LocalAnalysis.WeakClosure81.ThreeOneMatching
 import CFSG.LocalAnalysis.WeakClosure81.ThreeOneElems
+import CFSG.Mathlib.Data.Fintype.Defs
 
 public section
 
@@ -11,24 +12,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open Equiv Equiv.Perm
 
 open scoped Pointwise
-
-private lemma wc85sw_swap_eq_iff_pair {α : Type*} [DecidableEq α] [Fintype α] {x y z t : α}
-    (hxy : x ≠ y) (hzt : z ≠ t) :
-    Equiv.swap x y = Equiv.swap z t ↔ ({x, y} : Set α) = {z, t} := by
-  constructor
-  · intro h
-    have h' := congrArg Equiv.Perm.support h
-    rw [Equiv.Perm.support_swap hxy, Equiv.Perm.support_swap hzt] at h'
-    rw [← Finset.coe_pair, ← Finset.coe_pair, h']
-  · intro h
-    have hx : x ∈ ({z, t} : Set α) := h ▸ Set.mem_insert x {y}
-    have hy : y ∈ ({z, t} : Set α) := h ▸ Set.mem_insert_of_mem x (Set.mem_singleton y)
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact absurd rfl hxy
-    · rfl
-    · exact Equiv.swap_comm _ _
-    · exact absurd rfl hxy
 
 private theorem wc85sw_centralizer_swap_eq_stabilizer {m : ℕ} {a b : Fin m} (hab : a ≠ b) :
     Subgroup.centralizer ({Equiv.swap a b} : Set (Perm (Fin m))) =
@@ -45,7 +28,7 @@ private theorem wc85sw_centralizer_swap_eq_stabilizer {m : ℕ} {a b : Fin m} (h
     · intro h
       calc g * swap a b = g * swap a b * g⁻¹ * g := by rw [inv_mul_cancel_right]
         _ = swap a b * g := by rw [h]
-  rw [hconj, wc85sw_swap_eq_iff_pair (g.injective.ne hab) hab]
+  rw [hconj, swap_eq_swap_iff_pair (g.injective.ne hab) hab]
 
 theorem isCoatom_centralizer_swap {m : ℕ} (hm : 5 ≤ m) {a b : Fin m} (hab : a ≠ b) :
     IsCoatom (Subgroup.centralizer ({Equiv.swap a b} : Set (Perm (Fin m)))) := by

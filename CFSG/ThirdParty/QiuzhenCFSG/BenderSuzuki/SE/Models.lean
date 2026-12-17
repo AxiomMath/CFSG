@@ -326,3 +326,10 @@ public theorem isPerfect
 
 end IsSimpleBenderGroupAtExponent
 end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.Walter.Suzuki
+open scoped MatrixGroups
+
+end CFSG.Walter.Suzuki

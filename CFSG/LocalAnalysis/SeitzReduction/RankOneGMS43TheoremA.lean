@@ -45,9 +45,9 @@ theorem relIndex_le_of_relIndex_eq_two (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧
     rw [← map_mul, heq1]
     exact hY _ (mem_subgroupOf.mp ha)
   set Vb := ((U₁ ⊔ T).subgroupOf S).map π with hVb
-  have htS : t ∈ S := hES (mem_sup_right h.mem_T)
+  have htS : t ∈ S := hES (Subgroup.mem_sup_right h.mem_T)
   set j := π ⟨t, htS⟩ with hj
-  have hjV : j ∈ Vb := ⟨⟨t, htS⟩, mem_subgroupOf.mpr (mem_sup_right h.mem_T), rfl⟩
+  have hjV : j ∈ Vb := ⟨⟨t, htS⟩, mem_subgroupOf.mpr (Subgroup.mem_sup_right h.mem_T), rfl⟩
   have hV2 : ∀ v ∈ Vb, v * v = 1 :=
     hsq _ fun w hw => h.mul_self_mem_of_relIndex_eq_two hTV hx hw
   have hV4 : Nat.card Vb = 4 := by
@@ -78,7 +78,7 @@ theorem relIndex_le_of_relIndex_eq_two (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧
     have h1 := (heq b a).mp hab
     have haS₀ : (a : G) ∈ U₁ ⊔ T := by
       rw [show (a : G) = b * ((b : G)⁻¹ * a) by group]
-      exact mul_mem (mem_subgroupOf.mp hb) (mem_sup_left h1)
+      exact mul_mem (mem_subgroupOf.mp hb) (Subgroup.mem_sup_left h1)
     exact hXE (mem_inf.mpr ⟨mem_subgroupOf.mp ha, haS₀⟩)
 
 theorem false_of_relIndex_le_two (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧ x ∉ U₁ ⊔ zpowers t)
@@ -93,7 +93,7 @@ theorem false_of_relIndex_le_two (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧ x ∉
   obtain ⟨h4, h2'⟩ := h.relIndex_le_of_relIndex_eq_two hx h2 hsyl.isPGroup hsyl.le hES hUS hX2
   have h8 := h.eight_le
   by_cases hX0 : rightConjugate U g ⊓ (U₁ ⊔ T) ≤ U₁
-  · obtain ⟨w, hwX, hwE⟩ := IsConcreteLE.not_le_iff_exists.mp hUE
+  · obtain ⟨w, hwX, hwE⟩ := not_le_iff_exists_mem_notMem.mp hUE
     have hw0 : w ∉ U₁ ⊔ T := fun hw0 => hwE (hX0 (mem_inf.mpr ⟨hwX, hw0⟩))
     have hC := h.card_inf_centralizer_sq_le_of_not_mem hsyl.isPGroup hsyl.le hES (hUS hwX) hw0
     refine ⟨w, hwX, lt_card_commutator_of_mul_lt h.comm (hsyl.le (hUS hwX)) ?_⟩
@@ -115,7 +115,7 @@ theorem false_of_relIndex_le_two (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧ x ∉
     have hq3 : 0 < q ^ 3 := by positivity
     have := Nat.le_of_mul_le_mul_left h5 hq3
     omega
-  · obtain ⟨w, hw, hwE⟩ := IsConcreteLE.not_le_iff_exists.mp hX0
+  · obtain ⟨w, hw, hwE⟩ := not_le_iff_exists_mem_notMem.mp hX0
     obtain ⟨hwX, hw0⟩ := mem_inf.mp hw
     have hC := h.card_inf_centralizer_le hw0 hwE
     refine ⟨w, hwX, lt_card_commutator_of_mul_lt h.comm (hsyl.le (hUS hwX)) ?_⟩

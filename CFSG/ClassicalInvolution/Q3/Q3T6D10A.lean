@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6D8A
 public import CFSG.ClassicalInvolution.Q3.Q3T6D9C
 import CFSG.ClassicalInvolution.Asc77.AscT3CLate10AEng
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ClassicalInvolution.Q3.Q3T6DHexMain
 
 public section
 
@@ -82,23 +84,6 @@ theorem Std20Three.late_W_four_mem (d : Std20Three K K' J S R R' W V z t) {ξ : 
   · right
     exact (h ▸ Subgroup.zpowers_le.mpr hb₂L : Subgroup.zpowers ξ ≤ conjSub m K')
       (Subgroup.mem_zpowers ξ)
-
-private theorem Std20Three.late_toG (d : Std20Three K K' J S R R' W V z t) :
-    Std20G K K' J S R R' W V z t :=
-  { toStd20F :=
-      { d with
-        hyp := d.late_hΩ
-        late_ne_inv := d.late_ne_inv
-        late_mnorm := mem_normalizer_of_mem_omegaStarNbr d.late_hΩ d.viol.star d.viol.hzJ
-        late_card2 := fun hU hK hR =>
-          Q3T6.Gen612.natCard_eq_two_mul_of_mem_USet d.late_hΩ hU hK hR }
-    late_hWc := d.late_hWc
-    late_t_mem_W := d.late_t_mem_W
-    late_z_mem_W := d.late_z_mem_W
-    late_hW := d.late_hW
-    late_JW := d.late_JW
-    late_exists_swap := d.late_exists_swap
-    late_swap_data := fun hu huK => d.late_swap_data hu huK }
 
 theorem Std20Three.late_swap_not_N_member (d : Std20Three K K' J S R R' W V z t) {σ m a₀ : G}
     (hσ : σ ∈ (S : Subgroup G)) (hσK : conjSub σ K = K') (hσa : σ * a₀ * σ⁻¹ = a₀)

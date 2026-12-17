@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerHyp
 public import CFSG.ClassicalInvolution.Asc77.AscT3SConfEng
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -49,14 +50,14 @@ theorem closure_three_cases {z t a c : G} (hz : z * z = 1) (ht : t * t = 1) (ha 
     have : Commute v a := Subgroup.mem_centralizer_singleton_iff.mp (hle hv)
     exact (this.zpow_right i).eq
   rw [hcl] at hc
-  obtain ⟨y, hy, w, hw, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm hc
-  rcases eq_one_or_eq_of_mem_zpowers ha hw with h1 | h1
+  obtain ⟨y, hy, w, hw, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm hc
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha hw with h1 | h1
   · left
     rw [h1, mul_one]
-    exact closure_pair_cases hz ht hzt hy
+    exact TypeCSetup.mem_closure_pair hz ht hzt hy
   · right
     rw [h1]
-    rcases closure_pair_cases hz ht hzt hy with h2 | h2 | h2 | h2
+    rcases TypeCSetup.mem_closure_pair hz ht hzt hy with h2 | h2 | h2 | h2
     · left; rw [h2, one_mul]
     · right; left; rw [h2]
     · right; right; left; rw [h2]

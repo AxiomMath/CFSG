@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Degen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,7 +88,7 @@ theorem commute_of_conj_mem_rootSet_of_centralizes (h : Hyp G D) (hc : RootClosu
       calc a' * (g * x' * g⁻¹) = (a' * g) * x' * g⁻¹ := by group
         _ = (g * a') * x' * g⁻¹ := by rw [(hga a' ha').eq]
         _ = g * (a' * x') * g⁻¹ := by group
-    rw [e, orderOf_conj_eq]
+    rw [e, Monster.GMS.orderOf_conj_aux]
     exact h3a
   have heq := eq_of_orderOf_mul_eq_three hclass hD hc ha'.1 hx hx'g hx' ha'x h3g h3a
   calc g * x' = g * x' * g⁻¹ * g := by group

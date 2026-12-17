@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreMultiplicity
 public import CFSG.GroupTheory.PCore.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,32 +15,10 @@ namespace CFSG.Sporadic.Co1Schreier.OddGen
 
 open scoped commutatorElement
 
-theorem card_dvd_ncard_of_free {G α : Type*} [Group G] [MulAction G α] [Finite G] {S : Set α}
-    (hfin : S.Finite) (hS : ∀ g : G, ∀ a ∈ S, g • a ∈ S)
-    (hfree : ∀ g : G, ∀ a ∈ S, g • a = a → g = 1) : Nat.card G ∣ S.ncard := by
-  classical
-  let act : MulAction G S :=
-    { smul := fun g a => ⟨g • (a : α), hS g a a.2⟩
-      one_smul := fun a => Subtype.ext (one_smul G (a : α))
-      mul_smul := fun g h a => Subtype.ext (mul_smul g h (a : α)) }
-  have : Finite S := hfin.to_subtype
-  let _ : Fintype (MulAction.orbitRel.Quotient G S) := Fintype.ofFinite _
-  have hstab : ∀ a : S, MulAction.stabilizer G a = ⊥ := fun a => by
-    rw [eq_bot_iff]
-    intro g hg
-    rw [MulAction.mem_stabilizer_iff] at hg
-    exact (Subgroup.mem_bot).mpr (hfree g a a.2 (congrArg Subtype.val hg))
-  have horb : ∀ a : S, Nat.card (MulAction.orbit G a) = Nat.card G := fun a => by
-    rw [Nat.card_congr (MulAction.orbitEquivQuotientStabilizer G a), hstab a,
-      ← Subgroup.index, Subgroup.index_bot]
-  rw [← Nat.card_coe_set_eq, Nat.card_congr (MulAction.selfEquivSigmaOrbits G S),
-    Nat.card_sigma]
-  exact Finset.dvd_sum fun ω _ => (horb _).symm ▸ dvd_rfl
-
 theorem card_sylow_of_card_eq_mul {G : Type*} [Group G] [Finite G] {p q r : ℕ} (hp : p.Prime)
     (hq : q.Prime) (hpq : p ≠ q) (hG : Nat.card G = p * q) (hr : r = p ∨ r = q) [Fact r.Prime]
     (P : Sylow r G) : Nat.card P = r := by
-  rw [P.card_eq_multiplicity, hG, Nat.factorization_mul hp.ne_zero hq.ne_zero, Finsupp.add_apply,
+  rw [P.card_eq_multiplicity, hG, Nat.factorization_mul hp.ne_zero hq.ne_zero, add_apply,
     hp.factorization, hq.factorization]
   rcases hr with rfl | rfl
   · rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne hpq, add_zero, pow_one]
@@ -207,22 +187,6 @@ theorem commute_of_cyclic {C : Type*} [Group C] {M : Subgroup C} [Finite M] [IsC
   calc s * (g : C) ^ j = s * (g : C) ^ j * s⁻¹ * s := by group
     _ = (g : C) ^ j * s := by rw [this]
 
-theorem le_ker_of_perfect {G A : Type*} [Group G] [Group A] [Group.IsSolvable A] (φ : G →* A)
-    {J : Subgroup G} (hJ : ⁅J, J⁆ = J) : J ≤ φ.ker := by
-  have hle : ∀ n, J ≤ Subgroup.derivedSeries G n := by
-    intro n
-    induction n with
-    | zero => exact le_top
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ← hJ]
-      exact Subgroup.commutator_mono ih ih
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := A)
-  intro x hx
-  have h1 : φ x ∈ Subgroup.derivedSeries A n :=
-    Subgroup.map_derivedSeries_le_derivedSeries φ n (Subgroup.mem_map_of_mem φ (hle n hx))
-  rw [hn, Subgroup.mem_bot] at h1
-  exact h1
-
 theorem perfect_closure_pair {G : Type*} [Group G] {x y a b c d a' b' c' d' : G}
     (hmem : ∀ g ∈ [a, b, c, d, a', b', c', d'], g ∈ Subgroup.closure ({x, y} : Set G))
     (hx : x = ⁅a, b⁆ * ⁅c, d⁆) (hy : y = ⁅a', b'⁆ * ⁅c', d'⁆) :
@@ -251,15 +215,9 @@ theorem perfect_closure_pair {G : Type*} [Group G] {x y a b c d a' b' c' d' : G}
     · rw [Set.mem_singleton_iff.mp hg]
       exact hyJ
 
-theorem comm_inv_of_comm {G : Type*} [Group G] {c s : G} (h : c * s = s * c) :
-    c⁻¹ * s = s * c⁻¹ := by
-  calc c⁻¹ * s = c⁻¹ * (s * c) * c⁻¹ := by group
-    _ = c⁻¹ * (c * s) * c⁻¹ := by rw [h]
-    _ = s * c⁻¹ := by group
-
 theorem conj_comm_of_comm {G : Type*} [Group G] {t q s : G} (hts : t * s = s * t)
     (hqs : q * s = s * q) : t⁻¹ * q * t⁻¹⁻¹ * s = s * (t⁻¹ * q * t⁻¹⁻¹) := by
-  have hti := comm_inv_of_comm hts
+  have hti := inv_comm_of hts
   calc t⁻¹ * q * t⁻¹⁻¹ * s = t⁻¹ * q * (t * s) := by group
     _ = t⁻¹ * q * (s * t) := by rw [hts]
     _ = t⁻¹ * (q * s) * t := by group
@@ -272,13 +230,6 @@ theorem eq_one_of_conj_eq_one {G : Type*} [Group G] {t q : G} (h : t⁻¹ * q * 
     q = 1 := by
   calc q = t * (t⁻¹ * q * t⁻¹⁻¹) * t⁻¹ := by group
     _ = 1 := by rw [h]; group
-
-theorem eq_of_conj_eq {G : Type*} [Group G] {g q : G} (h : g * q * g⁻¹ = q) : q * g = g * q := by
-  calc q * g = g * q * g⁻¹ * g := by rw [h]
-    _ = g * q := by group
-
-theorem conj_conj_inv {G : Type*} [Group G] (c h : G) : c⁻¹ * (c * h * c⁻¹) * c⁻¹⁻¹ = h := by
-  group
 
 theorem prime_dvd_4095 {p : ℕ} (hp : p.Prime) (h : p ∣ 4095) : p ∈ [3, 5, 7, 13] := by
   have h' : p ∣ 3 * (3 * (5 * (7 * 13))) := by norm_num; exact h
@@ -445,10 +396,6 @@ theorem CentOddFreeIn.map_equiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* 
       simpa only [map_mul, map_inv] using hnorm (e c) trivial hc' (e q) hq)
     (by rw [Subgroup.card_map_of_injective e.symm.injective]; exact hodd)
   exact (Subgroup.map_eq_bot_iff_of_injective Q e.symm.injective).mp h1
-
-theorem card_map_mulAut_conj {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem CentOddFreeIn.conj {K : Type*} [Group K] {t : K} (h : CentOddFreeIn (⊤ : Subgroup K) t)
     (g : K) : CentOddFreeIn (⊤ : Subgroup K) (g * t * g⁻¹) :=

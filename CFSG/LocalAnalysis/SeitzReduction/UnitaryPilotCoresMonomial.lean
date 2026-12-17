@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCores
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -136,7 +138,7 @@ theorem exists_conjugate_pieceCore (ρ : Equiv.Perm (Fin n)) :
 
 theorem exists_neighbourCore_eq_map_conj {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
     ∃ w ∈ L, neighbourCore e hcd = (neighbourCore e hab).map (MulAut.conj w).toMonoidHom := by
-  obtain ⟨ρ, hρa, hρb⟩ := LinearPilot.exists_perm_apply_eq_apply_eq hab hcd
+  obtain ⟨ρ, hρa, hρb⟩ := exists_perm_pair hab hcd
   obtain ⟨w, hw, -, hN⟩ := exists_pieceCore_map_conj h e ρ
   refine ⟨w, hw, ?_⟩
   have h1 := hN a b hab

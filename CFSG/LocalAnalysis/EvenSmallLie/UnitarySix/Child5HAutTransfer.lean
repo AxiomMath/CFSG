@@ -158,7 +158,7 @@ theorem mem_toG_sup_iff (hΘ : ThetaSpec t e Θ) {X : Subgroup (Equiv.Perm (Fin 
     have h4 : (x : G) = (l : G) * ((l⁻¹ * x : centralizer ({t} : Set G)) : G) := by
       rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
     rw [h4]
-    exact mul_mem (mem_sup_left (iotaG_mem_toG.mpr hx)) (mem_sup_right h3)
+    exact mul_mem (Subgroup.mem_sup_left (iotaG_mem_toG.mpr hx)) (Subgroup.mem_sup_right h3)
 
 theorem mem_L_sup_iff (hΘ : ThetaSpec t e Θ) (x : centralizer ({t} : Set G)) :
     (x : G) ∈ L ⊔ zpowers t ↔ Θ x ∈ T46 := by
@@ -175,7 +175,7 @@ theorem toG_sup_inf_L (hΘ : ThetaSpec t e Θ) {X : Subgroup (Equiv.Perm (Fin 69
     rw [hΘ.apply_iotaG] at h
     exact iotaG_mem_toG.mpr h
   · intro hw
-    exact ⟨mem_sup_left hw, toG_le_L X hw⟩
+    exact ⟨Subgroup.mem_sup_left hw, toG_le_L X hw⟩
 
 theorem mem_normalizer_toG_sup_iff (hΘ : ThetaSpec t e Θ) {X : Subgroup (Equiv.Perm (Fin 693))}
     (hX : X ≤ T46) (x : centralizer ({t} : Set G)) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3L4
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -262,7 +263,7 @@ theorem concC_of_twistedA3
           hq4 Nat.prime_three hg hD ha3
         apply hβout (ε.symm x)
         apply (MulAut.congr ε).injective
-        rw [congr_conj, MulEquiv.apply_symm_apply, hx]
+        rw [congr_conj_eq, MulEquiv.apply_symm_apply, hx]
       · exact h1
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
       CFSG.RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent

@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.Subgroup.Simple
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.GroupTheory.Subgroup.Centralizer
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,32 +18,6 @@ structure ThreeFactors (A : Fin 3 → Subgroup Γ) (E : Subgroup Γ) : Prop wher
   nonab : ∀ i, ∃ x ∈ A i, ∃ y ∈ A i, x * y ≠ y * x
   comm : ∀ i j, i ≠ j → ∀ x ∈ A i, ∀ y ∈ A j, x * y = y * x
   gen : ∀ e ∈ E, ∃ a₀ ∈ A 0, ∃ a₁ ∈ A 1, ∃ a₂ ∈ A 2, e = a₀ * a₁ * a₂
-
-theorem eq_one_of_mem_of_commute_of_isSimpleGroup {S : Subgroup Γ} (hS : IsSimpleGroup S)
-    (hn : ∃ x ∈ S, ∃ y ∈ S, x * y ≠ y * x) {a : Γ} (ha : a ∈ S)
-    (hc : ∀ y ∈ S, y * a = a * y) : a = 1 := by
-  have hz : (⟨a, ha⟩ : S) ∈ Subgroup.center S :=
-    Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hc g g.2)
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center S) with h | h
-  · rw [h, Subgroup.mem_bot] at hz
-    exact congrArg Subtype.val hz
-  · obtain ⟨x, hx, y, hy, hxy⟩ := hn
-    refine absurd ?_ hxy
-    have := Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top (⟨y, hy⟩ : S)) ⟨x, hx⟩
-    exact congrArg Subtype.val this
-
-theorem eq_bot_or_eq_of_isSimpleGroup_of_normalized {A B : Subgroup Γ} (hAB : A ≤ B)
-    (hB : IsSimpleGroup B) (hn : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A) : A = ⊥ ∨ A = B := by
-  have hN : (A.subgroupOf B).Normal :=
-    ⟨fun x hx g => Subgroup.mem_subgroupOf.mpr (by
-      simpa using hn g g.2 x (Subgroup.mem_subgroupOf.mp hx))⟩
-  rcases Subgroup.Normal.eq_bot_or_eq_top (A.subgroupOf B) with h | h
-  · left
-    rw [Subgroup.subgroupOf_eq_bot] at h
-    exact eq_bot_iff.mpr fun a ha =>
-      Subgroup.mem_bot.mpr (Subgroup.disjoint_def.mp h ha (hAB ha))
-  · right
-    exact le_antisymm hAB (Subgroup.subgroupOf_eq_top.mp h)
 
 namespace ThreeFactors
 
@@ -84,7 +59,7 @@ theorem eq_one (h : ThreeFactors A E) {z : Γ} (hz : z ∈ E)
     fun i j hji a ha =>
       Subgroup.mem_centralizer_iff.mpr fun s hs => h.comm i j (Ne.symm hji) s hs a ha
   have key : ∀ i, ∀ a ∈ A i, a ∈ Subgroup.centralizer (A i : Set Γ) → a = 1 :=
-    fun i a ha hca => eq_one_of_mem_of_commute_of_isSimpleGroup (h.simple i) (h.nonab i) ha
+    fun i a ha hca => eq_one_of_commute_of_simple (h.simple i) (h.nonab i) ha
       fun y hy => Subgroup.mem_centralizer_iff.mp hca y hy
   have h0 : a₀ = 1 := by
     refine key 0 a₀ ha₀ ?_
@@ -113,14 +88,14 @@ theorem exists_eq_of_normal (h : ThreeFactors A E) {K : Subgroup Γ} (hKE : K �
   push Not at hne
   have hbot : ∀ j, K ⊓ A j = ⊥ := by
     intro j
-    rcases eq_bot_or_eq_of_isSimpleGroup_of_normalized (inf_le_right : K ⊓ A j ≤ A j)
+    rcases eq_bot_or_eq_of_isSimpleGroup (inf_le_right : K ⊓ A j ≤ A j)
         (h.simple j) (fun b hb a ha => Subgroup.mem_inf.mpr
           ⟨hKn b (h.le j hb) a (Subgroup.mem_inf.mp ha).1,
             mul_mem (mul_mem hb (Subgroup.mem_inf.mp ha).2) (inv_mem hb)⟩) with h1 | h1
     · exact h1
     · exfalso
       have hAK : A j ≤ K := inf_eq_right.mp h1
-      rcases eq_bot_or_eq_of_isSimpleGroup_of_normalized hAK hK
+      rcases eq_bot_or_eq_of_isSimpleGroup hAK hK
           (fun b hb a ha => h.conj_mem j (hKE hb) ha) with h2 | h2
       · obtain ⟨x, hx, y, hy, hxy⟩ := h.nonab j
         rw [h2, Subgroup.mem_bot] at hx hy

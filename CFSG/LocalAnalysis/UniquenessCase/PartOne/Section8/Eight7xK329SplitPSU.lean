@@ -10,6 +10,10 @@ import CFSG.LieType.SemisimpleCentralizers.OrderThree.Projectors
 public import CFSG.LieType.SemisimpleCentralizers.HeldUCDKBlock
 public import CFSG.LieType.SemisimpleCentralizers.HeldUnitaryComponents
 import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -20,11 +24,6 @@ open CFSG.Open (StatedLieAdmissible StatedSU)
 open CFSG.Open (StatedScalars StatedSL)
 open CFSG.LieType.SemisimpleCentralizers
 
-
-private theorem k329u3c_map_commutator_top {Γ Γ' : Type} [Group Γ] [Group Γ'] (e : Γ ≃* Γ') :
-    (commutator Γ).map e.toMonoidHom = commutator Γ' := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
 
 private theorem k329u3c_commutator_GL {d : ℕ} (M : Type) [Field M] [Finite M]
     (hd : 2 ≤ d) (hM4 : 4 ≤ Nat.card M) :
@@ -86,7 +85,7 @@ private theorem k329u3c_block {Γ : Type} [Group Γ]
     by_cases ha : 2 ≤ a
     · right
       have hmap : (commutator Γ).map ε.toMonoidHom = commutator ↥(Held.heldGU a M τ hτ) :=
-        k329u3c_map_commutator_top ε
+        commutator_map_equiv ε
       have hmap2 := k329u3c_commutator_heldGU_map τ hτ hτQ' hK hf ha
       have hcomp : (commutator Γ).map
           ((Held.heldGU a M τ hτ).subtype.comp ε.toMonoidHom) =
@@ -110,15 +109,15 @@ private theorem k329u3c_block {Γ : Type} [Group Γ]
             (CFSG.ComponentClassification.RankTwoClassical.isQuasisimple_statedSU_of_two_le
               hK hf ha))
       obtain ⟨hiso'⟩ := hiso
-      exact k329_isQuasisimple_of_mulEquiv hiso'.symm hq
+      exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv hiso'.symm hq
     · left
       have ha1 : a ≤ 1 := by omega
       have : IsMulCommutative Γ := IsMulCommutative.of_comm (M := Γ) fun x y =>
         ε.injective (by
           rw [map_mul, map_mul]
           exact Subtype.ext
-            (CFSG.LieType.SemisimpleCentralizers.OrderThree.mul_comm_GL_fin_of_le_one
-              (F := M) ha1
+            (mul_comm_GL_of_le_one
+              (M := M) ha1
               ((ε x : ↥(Held.heldGU a M τ hτ)) : GL (Fin a) M)
               ((ε y : ↥(Held.heldGU a M τ hτ)) : GL (Fin a) M)))
       exact commutator_eq_bot Γ
@@ -136,11 +135,11 @@ private theorem k329u3c_block {Γ : Type} [Group Γ]
       rw [hcard]
       have h2e : 2 ≤ 2 * e := by omega
       calc 4 ≤ ((2 : ℕ) ^ 3) ^ 2 := by norm_num
-        _ ≤ ((2 : ℕ) ^ 3) ^ (2 * e) := pow_le_pow_right' (by norm_num) h2e
+        _ ≤ ((2 : ℕ) ^ 3) ^ (2 * e) := pow_le_pow_right (by norm_num) h2e
     by_cases hb : 2 ≤ b
     · right
       have hmap : (commutator Γ).map ε.toMonoidHom = commutator (GL (Fin b) M) :=
-        k329u3c_map_commutator_top ε
+        commutator_map_equiv ε
       have hcomp : (commutator Γ).map ε.toMonoidHom = StatedSL b M := by
         rw [hmap, k329u3c_commutator_GL M hb hM4]
       have hiso : Nonempty (↥(commutator Γ) ≃* ↥(StatedSL b M)) :=
@@ -149,44 +148,18 @@ private theorem k329u3c_block {Γ : Type} [Group Γ]
       have hq : CFSG.Open.IsQuasisimple ↥(StatedSL b M) :=
         Held.hct_isQuasisimple_statedSL M hb (Or.inr (by omega)) (Or.inr (by omega))
       obtain ⟨hiso'⟩ := hiso
-      exact k329_isQuasisimple_of_mulEquiv hiso'.symm hq
+      exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv hiso'.symm hq
     · left
       have hb1 : b ≤ 1 := by omega
       have : IsMulCommutative Γ := IsMulCommutative.of_comm (M := Γ) fun x y =>
         ε.injective (by
           rw [map_mul, map_mul]
-          exact CFSG.LieType.SemisimpleCentralizers.OrderThree.mul_comm_GL_fin_of_le_one
-            (F := M) hb1 (ε x) (ε y))
+          exact mul_comm_GL_of_le_one
+            (M := M) hb1 (ε x) (ε y))
       exact commutator_eq_bot Γ
 
 
 
-
-private theorem k329u3c_pi_eq_iSup {ι : Type} [Fintype ι] [DecidableEq ι] {M : ι → Type}
-    [∀ i, Group (M i)] (S : (i : ι) → Subgroup (M i)) :
-    Subgroup.pi Set.univ S = ⨆ i, (S i).map (MonoidHom.mulSingle M i) := by
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.pi_le_iff]
-    intro i
-    exact le_iSup (fun i => (S i).map (MonoidHom.mulSingle M i)) i
-  · refine iSup_le fun i => ?_
-    intro x hx
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [Subgroup.mem_pi]
-    intro j _
-    rw [MonoidHom.mulSingle_apply]
-    by_cases h : j = i
-    · subst h; simpa using ha
-    · rw [Pi.mulSingle_eq_of_ne h]; exact Subgroup.one_mem _
-
-private theorem k329u3c_mem_centralizer_subtype {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) (x a : G) :
-    a ∈ Subgroup.centralizer ({x} : Set G) ↔
-      f a ∈ Subgroup.centralizer ({(f x)} : Set H) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h; exact h.map f
-  · intro h; exact hf (by rw [map_mul, map_mul, h])
 
 private theorem k329u3c_iSup_subtype_eq {M : Type} [Group M] {r : ℕ} (p : Fin r → Prop)
     [DecidablePred p] (S : Fin r → Subgroup M) (htriv : ∀ i, ¬ p i → S i = ⊥) :
@@ -205,7 +178,7 @@ private theorem k329u3c_map_commutator_top_le {K : Type} [Field K] {n r : ℕ}
       ⨆ k, ((commutator (H k)).map (MonoidHom.mulSingle H k)).map θ := by
   have hpi : (⊤ : Subgroup (∀ k, H k)) = Subgroup.pi Set.univ (fun _ => ⊤) := by
     ext w; simp [Subgroup.mem_pi]
-  rw [hpi, Subgroup.commutator_pi_pi_of_finite, k329u3c_pi_eq_iSup, Subgroup.map_iSup]
+  rw [hpi, Subgroup.commutator_pi_pi_of_finite, k329pc_pi_eq_iSup, Subgroup.map_iSup]
   refine iSup_le fun k => le_iSup (fun j => ((commutator (H j)).map
     (MonoidHom.mulSingle H j)).map θ) k
 
@@ -252,7 +225,7 @@ private theorem k329u3c_factor_quasisimple {K : Type} [Field K] {n r : ℕ}
       ↥(commutator (H k)) :=
     (Subgroup.equivMapOfInjective (commutator (H k))
       (MonoidHom.mulSingle H k) hms).symm
-  exact k329_isQuasisimple_of_mulEquiv ((e1.trans e2).trans e3).symm hq
+  exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv ((e1.trans e2).trans e3).symm hq
 
 private theorem k329u3c_factors_commute {K : Type} [Field K] {n r : ℕ}
     {H : Fin r → Type} [∀ k, Group (H k)]
@@ -306,7 +279,7 @@ private theorem k329u3c_centralizer_commutator_le_iSup {K : Type} [Field K] {n r
         have hcSU : (c : GL (Fin n) K) ∈ Held.heldSU n K τ hτ := by
           rw [hSUeq]; exact c.2
         exact (Subgroup.mem_inf.mp hcSU).1
-      exact Subgroup.mem_inf.mpr ⟨(k329u3c_mem_centralizer_subtype
+      exact Subgroup.mem_inf.mpr ⟨(k329pc_mem_centralizer_subtype
           (Subgroup.subtype (StatedSU n (2 ^ 3) K))
           (Subgroup.subtype_injective (StatedSU n (2 ^ 3) K)) x c).mp hc, hcGU⟩
     · intro hg
@@ -314,7 +287,7 @@ private theorem k329u3c_centralizer_commutator_le_iSup {K : Type} [Field K] {n r
       obtain ⟨hgH, hgrange⟩ := hg
       rw [hθrange] at hgrange
       refine Subgroup.mem_map.mpr ⟨⟨g, hgH⟩, ?_, rfl⟩
-      exact (k329u3c_mem_centralizer_subtype (Subgroup.subtype (StatedSU n (2 ^ 3) K))
+      exact (k329pc_mem_centralizer_subtype (Subgroup.subtype (StatedSU n (2 ^ 3) K))
         (Subgroup.subtype_injective (StatedSU n (2 ^ 3) K)) x ⟨g, hgH⟩).mpr hgrange.1
   have key : (⁅Subgroup.centralizer ({x} : Set ↥(StatedSU n (2 ^ 3) K)),
       Subgroup.centralizer ({x} : Set ↥(StatedSU n (2 ^ 3) K))⁆).map
@@ -375,7 +348,7 @@ private theorem k329u3f_blockSub_data {Γ : Type} [Group Γ] {Q : ℕ}
       rw [Subgroup.mem_comap, map_commutatorElement]
       exact commutatorElement_mem_heldSU (ε x).2 (ε y).2
     · exact triv_comap f hf _ hle (fun X hX => hSU a (Q ^ d) M τ hτ hcard hτQ X hX)
-    · obtain ⟨eS⟩ := comap_equiv_of_injective_le_range f hf _ hle
+    · obtain ⟨eS⟩ := nonempty_comap_mulEquiv f hf _ hle
       exact ⟨eS⟩
   · let f : Γ →* GL (Fin b) M := ε.toMonoidHom
     have hf : Function.Injective f := ε.injective
@@ -388,7 +361,7 @@ private theorem k329u3f_blockSub_data {Γ : Type} [Group Γ] {Q : ℕ}
       rw [Subgroup.mem_comap, map_commutatorElement]
       exact commutatorElement_mem_statedSL _ _
     · exact triv_comap f hf _ hle (fun X hX => hSL b M X hX)
-    · obtain ⟨eS⟩ := comap_equiv_of_injective_le_range f hf _ hle
+    · obtain ⟨eS⟩ := nonempty_comap_mulEquiv f hf _ hle
       exact ⟨eS⟩
 
 private theorem k329u3f_component_data {Q n : ℕ} {L : Type} [Field L] [Finite L]
@@ -548,7 +521,7 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
   let CC : Subgroup (GL (Fin n) K) :=
     Subgroup.centralizer ({s} : Set (GL (Fin n) K)) ⊓ heldGU n K τ hτ
   have hQ'q : CFSG.Open.IsQuasisimple ↥Q' :=
-    k329_isQuasisimple_of_mulEquiv
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
       (Subgroup.equivMapOfInjective Q (StatedSU n (r ^ e) K).subtype
         (Subgroup.subtype_injective _)) hQq
   have hQ'comp : IsComponentOf Q' CC := by
@@ -581,8 +554,8 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
       rw [hD'eq2, Subgroup.inf_subgroupOf_left]
       infer_instance
     have hQ'compD' : IsComponentOf Q' D' := by
-      have := isComponentOf_map_of_injective (StatedSU n (r ^ e) K).subtype
-        (Subgroup.subtype_injective _) (L := Q) (K := D) hQcompD
+      have := StandardType.TableCRes.isComponentOf_map_injective (StatedSU n (r ^ e) K).subtype
+        (Subgroup.subtype_injective _) (H := Q) (K := D) hQcompD
       simpa [Q', D'] using this
     exact ⟨hQ'compD'.1.trans hD'leC,
       IsSubnormal.trans hQ'compD'.2.1 (IsSubnormal.step hD'leC hD'normC (IsSubnormal.refl CC)),
@@ -600,7 +573,7 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
     have hMcard' : Nat.card M = (r ^ (e * d)) ^ 2 := by
       rw [hMcard]; congr 1; rw [← pow_mul]
     have hSUq : CFSG.Open.IsQuasisimple ↥(heldSU a M τ' hτ') :=
-      k329_isQuasisimple_of_mulEquiv eJ hQ'q
+      GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eJ hQ'q
     have : Fact r.Prime := ⟨hadm.1⟩
     have : Fintype M := Fintype.ofFinite M
     have : CharP M r := charP_of_card_eq_prime_pow (p := r) (f := 2 * (e * d))
@@ -624,7 +597,7 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
       have hFcard : Nat.card F = r ^ (e * d) :=
         CFSG.LieType.Steinberg.card_fixedSubfield hMcard'
       have hSLq : CFSG.Open.IsQuasisimple ↥(StatedSL 2 F) :=
-        k329_isQuasisimple_of_mulEquiv eQSL hQ'q
+        GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eQSL hQ'q
       have hF4 : 4 ≤ Nat.card F := by
         by_contra hlt
         push Not at hlt
@@ -633,7 +606,7 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
         rcases h2 with h2 | h2
         · have hc := CFSG.Open.StatedAPI.card_statedSL_two F
           have hs2 : Group.IsSolvable ↥(StatedSL 2 F) :=
-            hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1) (b := 1)
+            SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
               Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc, h2]; norm_num)
           have : Nontrivial (↥(StatedSL 2 F) ⧸ Subgroup.center ↥(StatedSL 2 F)) :=
             hSLq.2.toNontrivial
@@ -643,7 +616,7 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
           exact Group.IsPerfect.not_isSolvable (G := ↥(StatedSL 2 F)) hs2
         · have hc := CFSG.Open.StatedAPI.card_statedSL_two F
           have hs2 : Group.IsSolvable ↥(StatedSL 2 F) :=
-            hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 1)
+            SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1)
               Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc, h2]; norm_num)
           have : Nontrivial (↥(StatedSL 2 F) ⧸ Subgroup.center ↥(StatedSL 2 F)) :=
             hSLq.2.toNontrivial
@@ -694,7 +667,7 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
         have hc : Nat.card (StatedSU 3 (2 ^ 1) M) = 216 := by
           rw [CFSG.RankThree.PartTwo.Sec8.Item87Proof.card_statedSU_three_two hM4]; norm_num
         have hs2 : Group.IsSolvable ↥(StatedSU 3 (2 ^ 1) M) :=
-          hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 3)
+          SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 3)
             Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc]; norm_num)
         have hs3 : Group.IsSolvable ↥(StatedSU a (r ^ (e * d)) M) := by
           subst ha'
@@ -736,7 +709,7 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
     let : Finite M := hMfin
     have he1 : 1 ≤ e := hadm.2.1
     have hSLq : CFSG.Open.IsQuasisimple ↥(StatedSL b M) :=
-      k329_isQuasisimple_of_mulEquiv eJ hQ'q
+      GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eJ hQ'q
     have hMcard' : Nat.card M = r ^ (2 * e * e') := by
       rw [hMcard, show 2 * e * e' = e * (2 * e') by ring, ← pow_mul]
     have he' : 1 ≤ e' := by
@@ -750,7 +723,7 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
       have hM2 : Nat.card M = 2 := congrArg Prod.snd h
       have hc := CFSG.Open.StatedAPI.card_statedSL_two M
       have hs2 : Group.IsSolvable ↥(StatedSL 2 M) :=
-        hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1) (b := 1)
+        SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc, hM2]; norm_num)
       have hb' : Group.IsSolvable ↥(StatedSL b M) := by
         rw [hb]; exact hs2
@@ -766,7 +739,7 @@ private theorem k329u3f_reduction (n r e : ℕ) (hadm : StatedLieAdmissible .PSU
       have hM3 : Nat.card M = 3 := congrArg Prod.snd h
       have hc := CFSG.Open.StatedAPI.card_statedSL_two M
       have hs2 : Group.IsSolvable ↥(StatedSL 2 M) :=
-        hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 1)
+        SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc, hM3]; norm_num)
       have hb' : Group.IsSolvable ↥(StatedSL b M) := by
         rw [hb]; exact hs2
@@ -917,14 +890,14 @@ private theorem k329q2_det_of_full {L : Type} [Field L] [Finite L] {n m : ℕ}
       ← AdjoinRoot.mk_X (f := g.1), coe_smul_mk]
   let e : ↥(Vf s bb F g.1) ≃ₗ[L] (Fin n → L) :=
     (LinearEquiv.ofEq (Vf s bb F g.1) ⊤ hfull).trans Submodule.topEquiv
-  have hconj : Matrix.toLin' s = e.toLinearMap ∘ₗ opV s bb F g.1 X ∘ₗ e.symm.toLinearMap := by
+  have hconj : Matrix.mulVecLin s = e.toLinearMap ∘ₗ opV s bb F g.1 X ∘ₗ e.symm.toLinearMap := by
     apply LinearMap.ext
     intro v
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
-    change Matrix.toLin' s v = (opV s bb F g.1 X (e.symm v) : Fin n → L)
-    rw [coe_opV, Polynomial.aeval_X, Matrix.toLin'_apply]
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
+    change Matrix.mulVecLin s v = (opV s bb F g.1 X (e.symm v) : Fin n → L)
+    rw [coe_opV, Polynomial.aeval_X, Matrix.mulVecLin_apply]
     congr 1
-  rw [← LinearMap.det_toLin', hconj, LinearMap.det_conj, hop, LinearMap.det_restrictScalars,
+  rw [← Matrix.det_mulVecLin, hconj, LinearMap.det_conj, hop, LinearMap.det_restrictScalars,
     Algebra.lsmul_eq_smul_one, LinearMap.det_smul]
   simp only [map_pow, map_one, mul_one]
   rfl
@@ -999,7 +972,7 @@ private theorem k329q2_blockSub_selfDual {L : Type} [Field L] [Finite L] {n m Q 
       (SUComponentsTrivial_holds a (Q ^ g.1.natDegree) (AdjoinRoot g.1) ρE hρE hcard' hτQ')
   · intro hmin
     exact k329q2_det_of_full H g (k329q2_full_of_minpoly H g hmin)
-  · exact comap_equiv_of_injective_le_range w' hw'inj _ hle
+  · exact nonempty_comap_mulEquiv w' hw'inj _ hle
 
 private theorem k329q2_blockSub_isRep {L : Type} [Field L] [Finite L] {n m : ℕ}
     {τ : L ≃+* L} {s : Matrix (Fin n) (Fin n) L} {F : Finset L[X]} {aa bb : L[X] → L[X]}
@@ -1033,7 +1006,7 @@ private theorem k329q2_blockSub_isRep {L : Type} [Field L] [Finite L] {n m : ℕ
     exact commutatorElement_mem_statedSL (w x) (w y)
   · exact triv_comap w.toMonoidHom w.injective _ hle
       (SLComponentsTrivial_holds b (AdjoinRoot g.1))
-  · exact comap_equiv_of_injective_le_range w.toMonoidHom w.injective _ hle
+  · exact nonempty_comap_mulEquiv w.toMonoidHom w.injective _ hle
 
 private theorem k329q2_bl_finite {L : Type} [Field L] [Finite L] {n m : ℕ}
     {τ : L ≃+* L} {s : Matrix (Fin n) (Fin n) L} {F : Finset L[X]} {aa bb : L[X] → L[X]}
@@ -1098,7 +1071,7 @@ private theorem k329q2_component_factor_data {Q n : ℕ} {L : Type} [Field L] [F
     exact hJ
   let J' : Subgroup ((k : Fin r) → Wf k) := (J.subgroupOf CC).map hiso.toMonoidHom
   have hJ'top : IsComponentOf J' ⊤ := by
-    have h := isComponentOf_map_of_injective hiso.toMonoidHom hiso.injective hJsub
+    have h := StandardType.TableCRes.isComponentOf_map_injective hiso.toMonoidHom hiso.injective hJsub
     rwa [Subgroup.map_top_of_surjective _ hiso.surjective] at h
   have hS_ex : ∀ k : Fin r, ∃ S : Subgroup (Wf k),
       (∀ x y : Wf k, ⁅x, y⁆ ∈ S) ∧
@@ -1211,7 +1184,7 @@ private theorem k329q2_order {L : Type} [Field L] [Finite L] {n : ℕ}
     have hFcard : Nat.card F = 2 ^ f.natDegree :=
       CFSG.LieType.Steinberg.card_fixedSubfield hcardM
     have hSLq : CFSG.Open.IsQuasisimple ↥(StatedSL 2 F) :=
-      k329_isQuasisimple_of_mulEquiv eQSL hJq
+      GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eQSL hJq
     have hF4 : 4 ≤ Nat.card F := by
       by_contra hlt
       push Not at hlt
@@ -1220,7 +1193,7 @@ private theorem k329q2_order {L : Type} [Field L] [Finite L] {n : ℕ}
       rcases h2 with h2 | h2
       · have hc := CFSG.Open.StatedAPI.card_statedSL_two F
         have hs2 : Group.IsSolvable ↥(StatedSL 2 F) :=
-          hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1) (b := 1)
+          SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
             Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc, h2]; norm_num)
         have : Nontrivial (↥(StatedSL 2 F) ⧸ Subgroup.center ↥(StatedSL 2 F)) :=
           hSLq.2.toNontrivial
@@ -1230,7 +1203,7 @@ private theorem k329q2_order {L : Type} [Field L] [Finite L] {n : ℕ}
         exact Group.IsPerfect.not_isSolvable (G := ↥(StatedSL 2 F)) hs2
       · have hc := CFSG.Open.StatedAPI.card_statedSL_two F
         have hs2 : Group.IsSolvable ↥(StatedSL 2 F) :=
-          hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 1)
+          SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1)
             Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc, h2]; norm_num)
         have : Nontrivial (↥(StatedSL 2 F) ⧸ Subgroup.center ↥(StatedSL 2 F)) :=
           hSLq.2.toNontrivial
@@ -1254,7 +1227,7 @@ private theorem k329q2_order {L : Type} [Field L] [Finite L] {n : ℕ}
     exact ⟨rfl, hdeg⟩
   · have ha3 : 3 ≤ a := by omega
     have hSUq : CFSG.Open.IsQuasisimple ↥(heldSU a (AdjoinRoot f) ρE hρE) :=
-      k329_isQuasisimple_of_mulEquiv eJ hJq
+      GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eJ hJq
     have hSUeq' : heldSU a (AdjoinRoot f) ρE hρE =
         StatedSU a (2 ^ f.natDegree) (AdjoinRoot f) :=
       hct_heldSU_eq_statedSU hτ'Q
@@ -1266,7 +1239,7 @@ private theorem k329q2_order {L : Type} [Field L] [Finite L] {n : ℕ}
       have hc : Nat.card (StatedSU 3 (2 ^ 1) (AdjoinRoot f)) = 216 := by
         rw [CFSG.RankThree.PartTwo.Sec8.Item87Proof.card_statedSU_three_two hM4]; norm_num
       have hs2 : Group.IsSolvable ↥(StatedSU 3 (2 ^ 1) (AdjoinRoot f)) :=
-        hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 3)
+        SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 3)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc]; norm_num)
       have hs3 : Group.IsSolvable ↥(StatedSU a (2 ^ f.natDegree) (AdjoinRoot f)) := by
         subst ha'; rw [hq]; simpa using hs2
@@ -1362,7 +1335,7 @@ private theorem k329u3f_q_two (n r e : ℕ) (hadm : StatedLieAdmissible .PSU n r
   let CC : Subgroup (GL (Fin n) K) :=
     Subgroup.centralizer ({s} : Set (GL (Fin n) K)) ⊓ heldGU n K τ hτ
   have hQ'q : CFSG.Open.IsQuasisimple ↥Q' :=
-    k329_isQuasisimple_of_mulEquiv
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
       (Subgroup.equivMapOfInjective Q (StatedSU n (2 ^ 1) K).subtype
         (Subgroup.subtype_injective _)) hQq
   have hQ'comp : IsComponentOf Q' CC := by
@@ -1395,8 +1368,8 @@ private theorem k329u3f_q_two (n r e : ℕ) (hadm : StatedLieAdmissible .PSU n r
       rw [hD'eq2, Subgroup.inf_subgroupOf_left]
       infer_instance
     have hQ'compD' : IsComponentOf Q' D' := by
-      have := isComponentOf_map_of_injective (StatedSU n (2 ^ 1) K).subtype
-        (Subgroup.subtype_injective _) (L := Q) (K := D) hQcompD
+      have := StandardType.TableCRes.isComponentOf_map_injective (StatedSU n (2 ^ 1) K).subtype
+        (Subgroup.subtype_injective _) (H := Q) (K := D) hQcompD
       simpa [Q', D'] using this
     exact ⟨hQ'compD'.1.trans hD'leC,
       IsSubnormal.trans hQ'compD'.2.1 (IsSubnormal.step hD'leC hD'normC (IsSubnormal.refl CC)),
@@ -1456,7 +1429,7 @@ private theorem k329u3f_q_two (n r e : ℕ) (hadm : StatedLieAdmissible .PSU n r
     exact hirr.not_isRoot_of_natDegree_ne_one (by rw [hdegf]; norm_num) hroot
   · have hfn : 1 ≤ f.natDegree := (Fact.out : Irreducible f).natDegree_pos
     have hSLq : CFSG.Open.IsQuasisimple ↥(StatedSL b (AdjoinRoot f)) :=
-      k329_isQuasisimple_of_mulEquiv eJ hQ'q
+      GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eJ hQ'q
     have hcard_f : Nat.card (AdjoinRoot f) = 2 ^ (2 * f.natDegree) := by
       rw [k329q2_card_adjoinRoot (Q := 2) hK hmonf, ← pow_mul, mul_comm]
     have hnot22 : (b, Nat.card (AdjoinRoot f)) ≠ (2, 2) := by
@@ -1465,7 +1438,7 @@ private theorem k329u3f_q_two (n r e : ℕ) (hadm : StatedLieAdmissible .PSU n r
       have hM2 : Nat.card (AdjoinRoot f) = 2 := congrArg Prod.snd h
       have hc' := CFSG.Open.StatedAPI.card_statedSL_two (AdjoinRoot f)
       have hs2 : Group.IsSolvable ↥(StatedSL 2 (AdjoinRoot f)) :=
-        hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1) (b := 1)
+        SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc', hM2]; norm_num)
       have hb' : Group.IsSolvable ↥(StatedSL b (AdjoinRoot f)) := by rw [hb]; exact hs2
       have : Nontrivial (↥(StatedSL b (AdjoinRoot f)) ⧸
@@ -1481,7 +1454,7 @@ private theorem k329u3f_q_two (n r e : ℕ) (hadm : StatedLieAdmissible .PSU n r
       have hM3 : Nat.card (AdjoinRoot f) = 3 := congrArg Prod.snd h
       have hc' := CFSG.Open.StatedAPI.card_statedSL_two (AdjoinRoot f)
       have hs2 : Group.IsSolvable ↥(StatedSL 2 (AdjoinRoot f)) :=
-        hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 1)
+        SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc', hM3]; norm_num)
       have hb' : Group.IsSolvable ↥(StatedSL b (AdjoinRoot f)) := by rw [hb]; exact hs2
       have : Nontrivial (↥(StatedSL b (AdjoinRoot f)) ⧸
@@ -1632,7 +1605,7 @@ theorem k329_S3c_PSU (n : ℕ) (hadm : StatedLieAdmissible .PSU n 2 3) (K : Type
     intro i
     refine k329_perfect_le_res ?_ ?_
     · intro a ha
-      refine (k329u3c_mem_centralizer_subtype (Subgroup.subtype (StatedSU n (2 ^ 3) K))
+      refine (k329pc_mem_centralizer_subtype (Subgroup.subtype (StatedSU n (2 ^ 3) K))
         (Subgroup.subtype_injective (StatedSU n (2 ^ 3) K)) x a).mpr ?_
       rw [Subgroup.mem_centralizer_singleton_iff]
       have ha' : (a : GL (Fin n) K) ∈ (T i.val).map θ := Subgroup.mem_subgroupOf.mp ha
@@ -1691,7 +1664,7 @@ private theorem k329u4_order {n : ℕ} {K : Type} [Field K] [Finite K]
     rw [h, ← hc, ← map_pow, h9, map_one]
   have hdvd : orderOf s ∣ 27 := orderOf_dvd_of_pow_eq_one hs27
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 6)
+  have hchar : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 6)
     (by rw [hK]; norm_num)
   have : CharP K 2 := hchar
   intro h0
@@ -1720,11 +1693,6 @@ private theorem k329u4_perfect_subgroup_commutator {G : Type} [Group G] {S T : S
       Subgroup.range_subtype, hST]
   rw [Subgroup.map_commutator, hc, hTT]
 
-private theorem k329u4_map_commutator {G G' : Type} [Group G] [Group G'] (f : G ≃* G') :
-    (commutator G).map f.toMonoidHom = commutator G' := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator]
-  simp [Subgroup.map_top_of_surjective, f.surjective]
-
 private theorem k329u4_commutator_GL_eq_statedSL {b : ℕ} {M : Type} [Field M] [Finite M]
     (hb : 2 ≤ b) (h4 : 4 ≤ Nat.card M) :
     commutator (GL (Fin b) M) = CFSG.Open.StatedSL b M := by
@@ -1748,7 +1716,7 @@ private theorem k329u4_heldSU_perfect {a d : ℕ} {M : Type} [Field M] [Finite M
     congr 1
     rw [← pow_mul]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP M 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 2 * (3 * d))
+  have : CharP M 2 := SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 2 * (3 * d))
     (by rw [hcard', ← pow_mul]; congr 1; ring)
   have hf : 2 ≤ 3 * d := by obtain ⟨k, hk⟩ := hodd; omega
   rw [hct_heldSU_eq_statedSU hτQ, ← pow_mul]
@@ -1834,7 +1802,7 @@ private theorem k329u4_commutator_perfect {Γ : Type} [Group Γ]
       have hTT := Subgroup.isPerfect_iff.1 (k329u4_heldSU_perfect (hτ := hτ) hodd hτQ hcard ha)
       have hΓ' := k329u4_perfect_subgroup_commutator hST hTT
       apply Subgroup.map_injective (f := ε.toMonoidHom) (fun x y h => ε.injective h)
-      rw [Subgroup.map_commutator, k329u4_map_commutator ε, hΓ']
+      rw [Subgroup.map_commutator, commutator_map_equiv ε, hΓ']
     · have hab : ∀ x y : ↥(heldGU a M τ hτ), x * y = y * x := fun x y =>
         Subtype.ext (mul_comm_GL_of_le_one (show a ≤ 1 by omega) (x : GL (Fin a) M)
           (y : GL (Fin a) M))
@@ -1846,7 +1814,7 @@ private theorem k329u4_commutator_perfect {Γ : Type} [Group Γ]
         exact hab y x
       have hΓbot : commutator Γ = ⊥ := by
         apply Subgroup.map_injective (f := ε.toMonoidHom) (fun x y h => ε.injective h)
-        rw [k329u4_map_commutator ε, hΓ'bot, Subgroup.map_bot]
+        rw [commutator_map_equiv ε, hΓ'bot, Subgroup.map_bot]
       rw [hΓbot]
       simp
   · let : Field M := hMF
@@ -1859,7 +1827,7 @@ private theorem k329u4_commutator_perfect {Γ : Type} [Group Γ]
       have hperf : Group.IsPerfect ↥(CFSG.Open.StatedSL b M) :=
         hct_isPerfect_statedSL M hb (Or.inr (by omega)) (Or.inr (by omega))
       apply Subgroup.map_injective (f := ε.toMonoidHom) (fun x y h => ε.injective h)
-      rw [Subgroup.map_commutator, k329u4_map_commutator ε, hcommGL,
+      rw [Subgroup.map_commutator, commutator_map_equiv ε, hcommGL,
         Subgroup.isPerfect_iff.1 hperf]
     · have hab : ∀ x y : GL (Fin b) M, x * y = y * x := fun x y =>
         mul_comm_GL_of_le_one (show b ≤ 1 by omega) x y
@@ -1870,7 +1838,7 @@ private theorem k329u4_commutator_perfect {Γ : Type} [Group Γ]
         intro y _
         exact hab y x
       apply Subgroup.map_injective (f := ε.toMonoidHom) (fun x y h => ε.injective h)
-      rw [Subgroup.map_commutator, k329u4_map_commutator ε, hbot]
+      rw [Subgroup.map_commutator, commutator_map_equiv ε, hbot]
       simp
 
 private theorem k329u4_block_comm_of_comm_commutator {Γ : Type} [Group Γ]
@@ -1894,7 +1862,7 @@ private theorem k329u4_block_comm_of_comm_commutator {Γ : Type} [Group Γ]
         apply Subgroup.map_injective (f := S.subtype) S.subtype_injective
         rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hTS, hc]
       have hcommEq : (commutator Γ).map ε.toMonoidHom = T.subgroupOf S := by
-        rw [k329u4_map_commutator ε, hsub]
+        rw [commutator_map_equiv ε, hsub]
       have hsc : ∀ c : Γ, (∀ x ∈ commutator Γ, c * x = x * c) →
           ∃ lam : M,
             ((ε c : GL (Fin a) M) : Matrix (Fin a) (Fin a) M) = Matrix.scalar (Fin a) lam := by
@@ -1933,7 +1901,7 @@ private theorem k329u4_block_comm_of_comm_commutator {Γ : Type} [Group Γ]
       have hcommGL : commutator (GL (Fin b) M) = CFSG.Open.StatedSL b M :=
         k329u4_commutator_GL_eq_statedSL hb h4
       have hcommEq : (commutator Γ).map ε.toMonoidHom = CFSG.Open.StatedSL b M := by
-        rw [k329u4_map_commutator ε, hcommGL]
+        rw [commutator_map_equiv ε, hcommGL]
       have hsc : ∀ c : Γ, (∀ x ∈ commutator Γ, c * x = x * c) →
           ∃ lam : M,
             ((ε c : GL (Fin b) M) : Matrix (Fin b) (Fin b) M) = Matrix.scalar (Fin b) lam := by

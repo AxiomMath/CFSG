@@ -19,6 +19,8 @@ public import CFSG.RankThree.Asc83Table.Ru
 public import CFSG.RankThree.Asc83Table.J4
 public import CFSG.RankThree.Asc83Table.E27
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -32,9 +34,9 @@ namespace Item223CensusProof
 
 theorem census223Fact_of_not_dvd {S : Type} [Group S] [Finite S] (h : ¬ 3 ^ 3 ∣ Nat.card S) :
     Census223Fact S := by
-  refine Or.inl (pRank_le_two_of_card_le_nine fun F hF => ?_)
+  refine Or.inl (Sec4.vacPRank_le_two_of_card_le fun F hF => ?_)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec4.isPGroup_of_isElemAbelian hF)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF)
   have hdvd : Nat.card F ∣ Nat.card S :=
     (Subgroup.card_subgroup_dvd_card F).trans (Subgroup.index_dvd_card _)
   rw [hk] at hdvd ⊢
@@ -67,9 +69,9 @@ theorem census223Fact_of_card_dvd {S : Type} [Group S] [Finite S] {N b : ℕ}
 theorem census223Fact_of_isExtOf_not_dvd {Y S : Type} [Group Y] [Finite Y] [Group S]
     [Group.IsPerfect S] (h : Sec4.IsExtOf Y S (Multiplicative (ZMod 3)))
     (hS : ¬ 3 ^ 3 ∣ Nat.card S) : Census223Fact Y := by
-  refine Or.inl (pRank_le_two_of_card_le_nine fun F hF => ?_)
+  refine Or.inl (Sec4.vacPRank_le_two_of_card_le fun F hF => ?_)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec4.isPGroup_of_isElemAbelian hF)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF)
   have hdvd : Nat.card F ∣ Nat.card S :=
     (Subgroup.card_subgroup_dvd_card F).trans (card_quotient_center_dvd_of_isExtOf h)
   rw [hk] at hdvd ⊢
@@ -103,11 +105,11 @@ theorem census223Fact_of_simple_pRank {S : Type} [Group S] [IsSimpleGroup S]
 theorem pRank_le_two_of_extraspecial {S : Type} [Group S] [Finite S]
     (hP : ∀ P : Sylow 3 S, IsExtraspecialPGroup 3 (P : Subgroup S) ∧
       Nat.card (P : Subgroup S) = 27) : CFSG.pRank 3 S ≤ 2 := by
-  refine pRank_le_two_of_card_le_nine fun F hF => ?_
+  refine Sec4.vacPRank_le_two_of_card_le fun F hF => ?_
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hFP⟩ := (Sec4.isPGroup_of_isElemAbelian hF).exists_le_sylow
+  obtain ⟨P, hFP⟩ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF).exists_le_sylow
   obtain ⟨hext, h27⟩ := hP P
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec4.isPGroup_of_isElemAbelian hF)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF)
   have hdvd : Nat.card F ∣ 27 := h27 ▸ Subgroup.card_dvd_of_le hFP
   rw [hk] at hdvd ⊢
   have hk3 : k ≤ 3 := by
@@ -229,7 +231,7 @@ theorem census223Sporadic_of
       have hs : IsSimpleGroup (NativeSporadic.Carrier .M22) :=
         CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
       have : Group.IsPerfect (NativeSporadic.Carrier .M22) := by
-        refine isPerfect_of_isSimpleGroup ?_
+        refine Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ?_
         by_contra hc
         push Not at hc
         have : IsMulCommutative (NativeSporadic.Carrier .M22) := ⟨⟨hc⟩⟩

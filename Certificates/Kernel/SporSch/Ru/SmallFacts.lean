@@ -3,10 +3,11 @@ module
 
 public import Certificates.Kernel.SporSch.Ru.SmallChains
 public import Certificates.Kernel.SporSch.Ru.C2253P
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.BfsPinUnpack
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -174,8 +175,6 @@ theorem resK_eq {i : Nat} (hi : i < 8) :
   rw [RuCe.kg_eq hi]
   exact RuCe.resF_eq (RuCe.kok_spec hi).2 (RuCe.RKj.all i hi)
 
-theorem le_of {a b : Nat} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
-
 theorem facts : (ruChainOK 1920 (ruField1920 0) 2 7 ruCFaithfulBase ruCFaithfulDerivations = true ∧
       rawOrbitSizes 1920 (ruField1920 0) (ruBaseArr 1920 ruCFaithfulBase) = [1920, 128])
     ∧ (ruChainOK 80 ruField80 2 8 ruCQuotient80Base ruCQuotient80Derivations = true ∧
@@ -222,23 +221,23 @@ theorem facts : (ruChainOK 1920 (ruField1920 0) 2 7 ruCFaithfulBase ruCFaithfulD
     rw [rawOrbitSizesK_sound bindsQ pQ RuQS.hl]
     simp [List.range_succ, Nat.eq_of_beq_eq_true cQ0, Nat.eq_of_beq_eq_true cQ1,
       Nat.eq_of_beq_eq_true cQ2, Nat.eq_of_beq_eq_true cQ3]
-  refine ⟨⟨rawChainK_sound (NS := RuFS.NS) bindsF RuFS.head RuFS.hl (le_of (by quickRfl)) RuFS.hs,
+  refine ⟨⟨rawChainK_sound (NS := RuFS.NS) bindsF RuFS.head RuFS.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuFS.hs,
       o2 bindsF pF RuFS.hl cF⟩,
-    ⟨rawChainK_sound (NS := RuQS.NS) bindsQ RuQS.head RuQS.hl (le_of (by quickRfl)) RuQS.hs, oQ⟩,
-    ⟨rawChainK_sound (NS := RuSS2.NS) bindsS RuSS2.head RuSS2.hl (le_of (by quickRfl)) RuSS2.hs,
+    ⟨rawChainK_sound (NS := RuQS.NS) bindsQ RuQS.head RuQS.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuQS.hs, oQ⟩,
+    ⟨rawChainK_sound (NS := RuSS2.NS) bindsS RuSS2.head RuSS2.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuSS2.hs,
       o2 bindsS pS RuSS2.hl cS, fun i hi => ?_, fun i hi => ?_⟩,
-    ⟨rawChainK_sound (NS := RuKS.NS) bindsK RuKS.head RuKS.hl (le_of (by quickRfl)) RuKS.hs,
+    ⟨rawChainK_sound (NS := RuKS.NS) bindsK RuKS.head RuKS.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuKS.hs,
       o2 bindsK pK RuKS.hl cK,
       siftK_soundR bindsK pK RuKS.hl zf_eq' (Nat.eq_of_beq_eq_true zHi) zRange zK⟩,
-    ⟨rawChainK_sound (NS := RuJS2.NS) bindsJ RuJS2.head RuJS2.hl (le_of (by quickRfl)) RuJS2.hs,
+    ⟨rawChainK_sound (NS := RuJS2.NS) bindsJ RuJS2.head RuJS2.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuJS2.hs,
       o2 bindsJ pJ RuJS2.hl cJ,
       siftK_soundR bindsJ pJ RuJS2.hl zf_eq' (Nat.eq_of_beq_eq_true zHi) zRange zJ⟩,
-    ⟨rawChainK_sound (NS := RuRS2.NS) bindsR RuRS2.head RuRS2.hl (le_of (by quickRfl)) RuRS2.hs,
+    ⟨rawChainK_sound (NS := RuRS2.NS) bindsR RuRS2.head RuRS2.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuRS2.hs,
       o2 bindsR pR RuRS2.hl cR,
       siftK_soundR bindsR pR RuRS2.hl zf_eq' (Nat.eq_of_beq_eq_true zHi) zRange zR⟩,
-    ⟨rawChainK_sound (NS := RuBC.NS) bindsBC RuBC.head RuBC.hl (le_of (by quickRfl)) RuBC.hs,
+    ⟨rawChainK_sound (NS := RuBC.NS) bindsBC RuBC.head RuBC.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuBC.hs,
       o3 bindsBC pBC RuBC.hl cBC,
-      rawChainK_sound (NS := RuBN.NS) bindsBN RuBN.head RuBN.hl (le_of (by quickRfl)) RuBN.hs,
+      rawChainK_sound (NS := RuBN.NS) bindsBN RuBN.head RuBN.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuBN.hs,
       o3 bindsBN pBN RuBN.hl cBN⟩⟩
   · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec hSJ i hi)
     exact siftK_soundR bindsS pS RuSS2.hl (resJ_eq hi) (Nat.eq_of_beq_eq_true h1)

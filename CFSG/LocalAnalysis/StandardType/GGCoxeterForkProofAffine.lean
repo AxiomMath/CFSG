@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterForkProofTypeA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem ggFalse_of_opposite_roots (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs)
     (hl₂ : ∀ z, ggLin (p := p) ι ψ₂ z = z - f₂ z • x₂) (hf : f₁ + f₂ = 0) (hx : x₁ + x₂ ≠ 0) :
     False := by
   have hf1 : f₁ = -f₂ := eq_neg_of_add_eq_zero_left hf
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   have hf₂x₁ : f₂ x₁ = -2 := by
     rw [← hfx₁, hf1, LinearMap.neg_apply, neg_neg]
   refine hNT (ψ₁ * ψ₂) (mul_mem_ggInduced h₁ h₂)

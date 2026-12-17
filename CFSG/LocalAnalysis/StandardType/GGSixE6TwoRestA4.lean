@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestA4Elts
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestCentD
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -25,37 +27,11 @@ private theorem e6a4_cOmegaE_mem_lE
   rw [cOmegaE]
   exact mul_mem (e6a4_xr_a5Root_mem_lE h01) (e6a4_xr_a5Root_mem_lE h01.symm)
 
-private theorem e6a4_wOmegaE_mem_lE :
-    wOmegaE ∈ lE := by
-  rw [wOmegaE]
-  exact mul_mem (mul_mem (e6a4_cOmegaE_mem_lE 0) (e6a4_cOmegaE_mem_lE 1))
-    (e6a4_cOmegaE_mem_lE 2)
-
 private theorem e6a4_commute_zE_wOmegaE :
     Commute zE wOmegaE := by
   have hmem : zE ∈ Subgroup.centralizer (lE : Set EC) :=
     centralizer_zE.2.2 (Subgroup.mem_zpowers zE)
-  exact (Subgroup.mem_centralizer_iff.mp hmem wOmegaE e6a4_wOmegaE_mem_lE).symm
-
-private theorem e6a4_exists_mul_of_mem_sup {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {g : G} (hg : g ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = g := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ h ∈ H, ∃ k ∈ K, h * k = g}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by rw [one_mul]⟩
-      mul_mem' := by
-        rintro _ _ ⟨h1, h1H, k1, k1K, rfl⟩ ⟨h2, h2H, k2, k2K, rfl⟩
-        refine ⟨h1 * h2, H.mul_mem h1H h2H, k1 * k2, K.mul_mem k1K k2K, ?_⟩
-        rw [show (h1 * k1) * (h2 * k2) = h1 * (k1 * h2) * k2 by group,
-          ← hcomm h2 h2H k1 k1K,
-          show h1 * (h2 * k1) * k2 = (h1 * h2) * (k1 * k2) by group]
-      inv_mem' := by
-        rintro _ ⟨h, hH, k, kK, rfl⟩
-        exact ⟨h⁻¹, H.inv_mem hH, k⁻¹, K.inv_mem kK, by
-          rw [mul_inv_rev, (hcomm h⁻¹ (H.inv_mem hH) k⁻¹ (K.inv_mem kK)).symm]⟩ }
-  have hHS : H ≤ S := fun h hh => ⟨h, hh, 1, K.one_mem, by rw [mul_one]⟩
-  have hKS : K ≤ S := fun k hk => ⟨1, H.one_mem, k, hk, by rw [one_mul]⟩
-  exact (sup_le hHS hKS) hg
+  exact (Subgroup.mem_centralizer_iff.mp hmem wOmegaE e6cd_wOmegaE_mem_lE).symm
 
 private theorem e6a4_zpow_normal_form
     (g : EC) (hg : g ∈ dE) :
@@ -73,7 +49,7 @@ private theorem e6a4_zpow_normal_form
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact Commute.zpow_zpow e6a4_commute_zE_wOmegaE m n
-  obtain ⟨a, ha, b, hb, hab⟩ := e6a4_exists_mul_of_mem_sup hcomm (hle hg)
+  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hcomm (hle hg)
   obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp ha
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hb
   exact ⟨i, j, by rw [← hab, ← hi, ← hj]⟩

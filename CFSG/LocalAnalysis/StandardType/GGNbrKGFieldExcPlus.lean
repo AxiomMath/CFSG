@@ -60,28 +60,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggNbrKGFieldExcPlus_of_plainRows {p r : ℕ} {lab lab₀ : LargeEvenLabel}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hr : 3 ≤ r) (hlab : LargeEvenInLambda2 lab)
-    (hno_triD4 : ¬ (lab.tag = .triD4 ∧ p = 3))
-    (hR : LargeEvenLabelAll lab (GGNbrWeylRowPlain p r))
-    (hR₀ : LargeEvenLabelAll lab₀ (GGNbrWeylRowPlain p r))
-    (hcyc : LargeEvenLabelAll lab (GGRawFieldCycW p))
-    (hconj : GGRawFieldConjInputExc) (hcen : GGRawFieldCentralInput) (hinn : GGRawInnFieldInput)
-    (hstd : LargeEvenLabelAll lab (GGRawFieldFixStd p lab₀)) :
-    LargeEvenLabelAll lab fun R _ I F => IsSimpleGroup R → (∃ a b : R, a * b ≠ b * a) →
-      GGTorusLiftFix p r R I F ∧ GGTorusNoLineFieldComp p r R I F := by
-  have hRK : LargeEvenLabelAll lab (GGNbrWeylRowKnown p r) :=
-    hR.mono fun _ _ _ _ ⟨hi, hl, hn⟩ =>
-      ⟨hi, hl, fun hs hna => ggTorusNoLineComp_of_ggTorusNoLine (hn hs hna)⟩
-  have hFx : LargeEvenLabelAll lab (GGRawFieldFix p lab₀) :=
-    (largeEvenLabelAll_and hcyc
-      (largeEvenLabelAll_and (hconj p hp hp2 lab hlab hno_triD4)
-        (largeEvenLabelAll_and (hcen lab hlab)
-          (largeEvenLabelAll_and (hinn p hp hp2 lab hlab) hstd)))).mono
-      fun _ _ _ _ ⟨hcy, hc, hce, hi, hst⟩ hs hna =>
-        ggRawFieldFix_of_std hc (ggRawFieldNorm_of_central hce hi hs hna) hcy hst hs hna
-  exact largeEvenLabelAll_fieldFix hp hr hRK hR₀ hcyc hFx
-
 theorem ggNbrKGFieldE7_of_scWeylIrred
     (hpc : GGRawPCyclicOn GGNotD4Three) (hconj : GGRawFieldConjInputExc)
     (hcen : GGRawFieldCentralInput) (hinn : GGRawInnFieldInput)

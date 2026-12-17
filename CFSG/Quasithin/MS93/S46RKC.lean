@@ -6,6 +6,7 @@ public import CFSG.Quasithin.MS93.S46I4612K
 public import CFSG.Quasithin.MS93.S46KCTwo
 public import CFSG.Quasithin.MS93.S46I4612
 public import CFSG.Quasithin.MS93.S46KCFGrp
+import CFSG.Mathlib.LinearAlgebra.CrossProduct
 
 public section
 
@@ -55,24 +56,6 @@ theorem exists_sl3_rows_cross {r r' : Fin 3 → F} (h : crossProduct r r' ≠ 0)
   refine ⟨A, rfl, rfl, ?_⟩
   rw [← hAv, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
     Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
-theorem exists_smul_eq_of_cross_eq_zero {r r' : Fin 3 → F} (hr : r ≠ 0)
-    (h : crossProduct r r' = 0) : ∃ a : F, r' = a • r := by
-  have hli : ¬ LinearIndependent F ![r, r'] := fun hli =>
-    (crossProduct_ne_zero_iff_linearIndependent.mpr hli) h
-  rw [LinearIndependent.pair_iff] at hli
-  push Not at hli
-  obtain ⟨s, t, hst, hne⟩ := hli
-  have ht : t ≠ 0 := by
-    intro ht0
-    rw [ht0, zero_smul, add_zero] at hst
-    rcases smul_eq_zero.mp hst with hs | hr0
-    · exact hne hs ht0
-    · exact hr hr0
-  refine ⟨-(t⁻¹ * s), ?_⟩
-  have h1 : t • r' = -(s • r) := eq_neg_of_add_eq_zero_right hst
-  calc r' = t⁻¹ • (t • r') := by rw [smul_smul, inv_mul_cancel₀ ht, one_smul]
-    _ = -(t⁻¹ * s) • r := by rw [h1, smul_neg, smul_smul, neg_smul]
 
 theorem pencil_sum_eq_zero :
     ((List.finRange 6).map fun i => if pencil i then lv i else 0).sum = 0 := by
@@ -194,7 +177,7 @@ theorem natVecG_zprod_sq (d : X3Data c α β γ ψ)
       rw [zprod_cons, bsumF_cons]
       have haU : ⁅w i (s i), w j t⁆ ∈ Uloc c.pu.le L α :=
         hVU (Subgroup.commutator_mem_commutator (hwV i (s i)) (hwV j t))
-      rw [commutator_mul_of_commute (hUQ _ ihU _ (d.lh.vq (hwV i (s i))))]
+      rw [CFSG.Quasithin.MS93.S46.KC2.commutator_mul_of_commute (hUQ _ ihU _ (d.lh.vq (hwV i (s i))))]
       refine ⟨(Uloc c.pu.le L α).mul_mem ihU haU, ?_⟩
       rw [natVecG_mul d.lh.nat ihU haU, ihv, hwc, smul_add, smul_smul, add_comm]
       congr 2
@@ -407,7 +390,7 @@ theorem zm_smul_le_qv_of_row21_cfg (h464 : I464) (h465 : I465) (h466a : I466a) (
       exact C.mul_mem hx h1
     have hxtZ := d.commutator_qv_le hCV hCQ (Subgroup.commutator_mem_commutator hx ht)
     obtain ⟨z, hz, a, ha, hza⟩ := exists_mul_eq_of_mem_sup_of_conj
-      (A := ZM (puAmalgam c.pu.le) γ) (B := ZM (puAmalgam c.pu.le) α)
+      (S := ZM (puAmalgam c.pu.le) γ) (T := ZM (puAmalgam c.pu.le) α)
       (fun b hb a ha => (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_zm _ γ
         (d.qβKγ (d.qαβ (d.lh.zv.trans d.lh.vq hb)))) a).mp ha) hxtZ
     have haB : a ∈ Bloc c.pu.le L α := zm_le_bloc c.pu hb d.mα ha

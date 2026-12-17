@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutDihedral
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSVPairs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,12 +16,6 @@ open Subgroup Cover CFSG.EvenSporadicStandard.Solomon78
 section
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem fi24out_twoAdic_subgroupOf_eq {L S : Subgroup H} (hSL : S ≤ L) :
-    twoAdic (S.subgroupOf L) = twoAdic S := by
-  unfold twoAdic
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSL).toEquiv]
 
 end
 
@@ -152,12 +147,12 @@ theorem vPairs_nonempty : (vPairs L K u).Nonempty := by
         exact ⟨hx1, Subtype.ext hx2⟩
       · rintro ⟨hx1, hx2⟩
         exact ⟨hx1, congrArg (fun y : ↥L => (y : H)) hx2⟩
-    rw [← fi24out_twoAdic_subgroupOf_eq hS, e1, ← twoAdic_bar hodd, hbarC, hm3, ← D.bar_eq,
-      twoAdic_bar hodd, fi24out_twoAdic_subgroupOf_eq D.K_le]
+    rw [← twoAdic_subgroupOf hS, e1, ← twoAdic_bar hodd, hbarC, hm3, ← D.bar_eq,
+      twoAdic_bar hodd, twoAdic_subgroupOf D.K_le]
   have hvmax : w ∈ vMaximal K u := by
     refine ⟨⟨Subgroup.mem_sup_left hwK, fun hc => ?_, orderOf_eq_prime (by rwa [pow_two]) hw1⟩,
       fun v' _ => ?_⟩
-    · obtain ⟨-, hcomm⟩ := mem_center_map_iff.1 hc
+    · obtain ⟨-, hcomm⟩ := mem_map_center_iff_ch615.1 hc
       have hcen : (⟨mb, hmbfix⟩ : ↥(fixSubgroup ν)) ∈ center ↥(fixSubgroup ν) := by
         rw [Subgroup.mem_center_iff]
         rintro ⟨y, hy⟩

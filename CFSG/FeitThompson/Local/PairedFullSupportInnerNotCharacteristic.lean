@@ -11,6 +11,7 @@ import CFSG.FeitThompson.OddOrder.MobiusNormIteration
 public import CFSG.FeitThompson.OddOrder.AppendixCPrimeComparison
 import CFSG.FeitThompson.OddOrder.AffineFieldCentralizers
 import CFSG.FeitThompson.Foundations.IrreducibleCubicSplitsCubicField
+import CFSG.Shared.FeitThompson.Statements.FittingOverlapKappaStatements
 
 namespace CFSG.FeitThompson
 

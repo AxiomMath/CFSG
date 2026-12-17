@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec92SplitU
 public import CFSG.RankThree.GF2n.Stroth80.Sec97FivePoint
 import CFSG.RankThree.GF2n.Stroth80.HeringSec91CentreX
 public import CFSG.RankThree.GF2n.Stroth80.Sec9NComm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -31,8 +34,8 @@ theorem mem_centre_of_comm_Wt (h34 : Stroth34Statement) (h311a : Stroth311aState
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) :=
-    sec7ctr_Vt_le_Wt h34 hc hs5
-  have hZW : Z ≤ Wt Q (Vt M (LB M Q B) B Z t) := sec39_Z_le_Vt.trans hVW
+    HS6.Vt_le_Wt h34 hc hs5
+  have hZW : Z ≤ Wt Q (Vt M (LB M Q B) B Z t) := aux_Z_le_Vt.trans hVW
   obtain ⟨U, hU⟩ := hc.exists_submodule_inf_QB hs5.width hcard.2.2.2 h
   set Y : Subgroup G := QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t) with hY
   have hZY : Z ≤ Y := le_inf hZQB hZW
@@ -187,7 +190,7 @@ theorem exists_centralizing (h34 : Stroth34Statement) (h311a : Stroth311aStateme
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨s₀, hs₀⟩ := exists_prime_orderOf_dvd_card' 3 h3
   obtain ⟨g₁, hg₁⟩ := hψs (1, s₀)
-  obtain ⟨a₁, ha₁⟩ := exists_odd_pow g₁
+  obtain ⟨a₁, ha₁⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd g₁
   set h := g₁ ^ (2 ^ a₁) with hhdef
   have hψh : ψ h = (1, s₀ ^ (2 ^ a₁)) := by rw [hhdef, map_pow, hg₁]; simp
   have hs₀ne : s₀ ^ (2 ^ a₁) ≠ 1 := by

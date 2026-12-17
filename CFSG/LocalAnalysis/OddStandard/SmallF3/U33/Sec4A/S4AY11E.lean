@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AS3Rec
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Lemma38
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AY11B
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,32 +14,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 section Abstract
-
-theorem m11_card_mul_le_sup {G : Type} [Group G] [Finite G] {A B : Subgroup G}
-    (h : A ⊓ B = ⊥) : Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) := by
-  let Φ : ↥A × ↥B → ↥(A ⊔ B) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2)
-      (Subgroup.mem_sup_right p.2.2)⟩
-  have hΦ : Function.Injective Φ := by
-    rintro ⟨a₁, b₁⟩ ⟨a₂, b₂⟩ hEq
-    have hEq' : (a₁ : G) * (b₁ : G) = (a₂ : G) * (b₂ : G) := congrArg Subtype.val hEq
-    have hu : (a₂ : G)⁻¹ * (a₁ : G) = (b₂ : G) * (b₁ : G)⁻¹ := by
-      calc (a₂ : G)⁻¹ * (a₁ : G)
-          = (a₂ : G)⁻¹ * ((a₁ : G) * (b₁ : G)) * (b₁ : G)⁻¹ := by group
-        _ = (a₂ : G)⁻¹ * ((a₂ : G) * (b₂ : G)) * (b₁ : G)⁻¹ := by rw [hEq']
-        _ = (b₂ : G) * (b₁ : G)⁻¹ := by group
-    have hmem : (a₂ : G)⁻¹ * (a₁ : G) ∈ A ⊓ B := by
-      refine Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ a₂.2) a₁.2, ?_⟩
-      rw [hu]
-      exact Subgroup.mul_mem _ b₂.2 (Subgroup.inv_mem _ b₁.2)
-    rw [h, Subgroup.mem_bot] at hmem
-    have e1 : (a₁ : G) = (a₂ : G) := (inv_mul_eq_one.mp hmem).symm
-    have e2 : (b₁ : G) = (b₂ : G) := by
-      rw [hmem] at hu
-      exact (mul_inv_eq_one.mp hu.symm).symm
-    exact Prod.ext (Subtype.ext e1) (Subtype.ext e2)
-  have := Nat.card_le_card_of_injective Φ hΦ
-  rwa [Nat.card_prod] at this
 
 theorem m11_closure_stab {Y : Type} [Group Y] [Finite Y] (W : Subgroup Y)
     {S : Set (MulAut Y)} (hS : ∀ g ∈ S, ∀ w ∈ W, g w ∈ W) :
@@ -148,7 +123,7 @@ theorem m11_exists_complement (Y F₂ : Subgroup G) (hY16 : Nat.card Y = 16)
     · rw [hg]
       exact Subgroup.le_normalizer (Subgroup.mem_zpowers a)
     · rw [hg]
-      apply mem_normalizer_of_conj_mem
+      apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
       intro w hw
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
       rw [← conj_zpow, hba]
@@ -273,14 +248,14 @@ theorem m11_exists_F (h : L41GPh10 t L S x₁ x₂ lam rho) :
   have hBF : baseGrp x₁ x₂ ⊔ F' = l41R t x₁ x₂ rho := by
     have hle : baseGrp x₁ x₂ ⊔ F' ≤ l41R t x₁ x₂ rho := sup_le (n4_base_le_R h.toL41GPh3) hF'R
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    have hc := m11_card_mul_le_sup hBinf
+    have hc := sa_card_mul_le_sup hBinf
     rw [m13_card_B h.toCtx0, hF'card] at hc
     rw [h.rfacts.card_R]
     omega
   have hYF : l41Y t x₁ x₂ rho = fourGrp x₁ x₂ ⊔ F' := by
     have hle : fourGrp x₁ x₂ ⊔ F' ≤ l41Y t x₁ x₂ rho := sup_le (m11_fourGrp_le_Y h) hF'Y
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-    have hc := m11_card_mul_le_sup hF'inf
+    have hc := sa_card_mul_le_sup hF'inf
     rw [n4_card_four h.toCtx0, hF'card] at hc
     rw [m11_card_Y h]
     omega
@@ -297,9 +272,9 @@ theorem m11_exists_F (h : L41GPh10 t L S x₁ x₂ lam rho) :
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
       rcases hg with hg | hg
       · rw [hg]
-        exact mem_normalizer_of_conj_mem hF'ρ
+        exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem hF'ρ
       · rw [hg]
-        exact mem_normalizer_of_conj_mem hF'τ
+        exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem hF'τ
     intro g hg f hf
     exact (Subgroup.mem_normalizer_iff.mp (hle hg) f).mp hf
   exact ⟨F', hF'R, hF'el, hF'card, hBinf, hBF, hF'cl, hYF⟩

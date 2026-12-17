@@ -65,7 +65,7 @@ theorem isSubnormal_of_lt (h5d3 : PartOne.Section8.Lemma5d3_890) (hK318 : UCK.K3
     obtain ⟨P, rfl⟩ := hR
     exact map_subtype_le _
   have hRM : R ≤ M := hRC.trans (UC410.centOverO2_le M L)
-  have hRL : R ≤ normalizer (L : Set G) := hRC.trans (UC410.centOverO2_le_normalizer M L)
+  have hRL : R ≤ normalizer (L : Set G) := hRC.trans (FourteenEight.centOverO2_le_normalizer M L)
   have hQR : CFSG.Open.pCoreOf 2 H ≤ R := UC410.pCoreOf_le_of_isSylowOf hMH hL hR hNR
   have hQM : CFSG.Open.pCoreOf 2 H ≤ M := hQR.trans hRM
   have hLH : L ≤ H := hL.1.le.trans hMH
@@ -87,7 +87,7 @@ theorem isSubnormal_of_lt (h5d3 : PartOne.Section8.Lemma5d3_890) (hK318 : UCK.K3
     refine le_inf ?_ (hA A hAL hp hp2)
     exact (le_inf (hA A hAL hp hp2) inf_le_right).trans
       (UC410.inf_normalizer_le_normalizer hL hSz hAL hp hp2)
-  have hn := PartOne.Section8.r890_odd_three_le_of_isSz hSz
+  have hn := s13_odd_three_le_of_isSz hSz
   have hpX := fun (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) => UC410.pRank_top_quotient_le heM hp hp2
   have hLsp := UC410.commutator_map_self hLH hL.2.1
   have hSzs := UC410.isSz_bar2_map hLH hSz

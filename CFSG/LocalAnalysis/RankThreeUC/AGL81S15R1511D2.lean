@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511D
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K89Sp
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding CFSG.O
 theorem exists_sylow_of_K89Sp_aux1 {X Y : Type} [Group X] [Group Y] {A : Subgroup X}
     {B : Subgroup Y} (f : A ≃* B) (h : IsLThreeTwoPow (↥B ⧸ CFSG.pCore 2 ↥B)) :
     IsLThreeTwoPow (↥A ⧸ CFSG.pCore 2 ↥A) :=
-  isLThreeTwoPow_of_mulEquiv_aux1
+  R1511C.isLThreeTwoPow_of_equiv
     (QuotientGroup.congr (CFSG.pCore 2 ↥A) (CFSG.pCore 2 ↥B) f (CFSG.pCore_map_iso 2 f)) h
 
 theorem exists_sylow_of_K89Sp (hK : K89Sp) {G : Type} [Group G] [Finite G] {M H : Subgroup G}

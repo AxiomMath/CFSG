@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.AutJ2Vtx.ChainFacts
 public import Certificates.Kernel.AutJ2Vtx.NormChk
 public import CFSG.Certificates.Kernel.SporSch.ChainKCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -14,31 +16,6 @@ open CFSG.Quasithin.F112R.St84.AutJ2Model CFSG.ComponentClassification.J2Cover
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.Th.Native
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch.MOC CFSG.Certificates
 open CFSG.Sporadic.Schreier CFSG.Monster.B.Mathieu CertificateChecks.KernelAJV CFSG.KS.MulH
-
-theorem le_normalizer_of_conj {G : Type*} [Group G] {S T : Set G} [Finite (Subgroup.closure T)]
-    (h : ∀ c ∈ S, ∀ q ∈ T, c * q * c⁻¹ ∈ Subgroup.closure T) :
-    Subgroup.closure S ≤ Subgroup.normalizer (Subgroup.closure T : Set G) := by
-  refine (Subgroup.closure_le _).2 fun c hc => ?_
-  set K := Subgroup.closure T
-  have hle : K.map (MulAut.conj c).toMonoidHom ≤ K := by
-    rw [MonoidHom.map_closure]
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨q, hq, rfl⟩
-    exact h c hc q hq
-  have hinj : Function.Injective (MulAut.conj c).toMonoidHom := (MulAut.conj c).injective
-  have heq : K.map (MulAut.conj c).toMonoidHom = K :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective hinj])
-  rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← heq]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, e⟩ := hx
-    have : y = x := hinj e
-    rwa [← this]
 
 theorem img_inv_tt {k : Nat} (hk : k < 22) :
     imageList (tp 315 (tt k))⁻¹ = (unpack 315 9 (AJI k)).toList := by
@@ -53,7 +30,7 @@ theorem img_cj {c q : Nat} (hc : c < 22) (hq : q < 22) :
     imageList (tp 315 (tt c) * tp 315 (tt q) * (tp 315 (tt c))⁻¹) =
       (unpack 315 9 (cjK c q)).toList := by
   have hn : (315 : Nat) < 2 ^ 32 := by norm_num
-  exact CFSG.KC.KGC31P.imageList_of_prep (CFSG.KS.Raw.Orb.prep_pcomp hn (CFSG.KS.Raw.Orb.prep_pcomp hn
+  exact SporSch.MOC.imageList_of_prep (CFSG.KS.Raw.Orb.prep_pcomp hn (CFSG.KS.Raw.Orb.prep_pcomp hn
     (prep_of_imageList (img_tt hc)) (prep_of_imageList (img_tt hq)))
     (prep_of_imageList (img_inv_tt hc)))
 
@@ -93,13 +70,13 @@ theorem norm_W : genOf 315 ([0, 1, 2, 6].map tt) ≤
     Subgroup.normalizer (genOf 315 ([8, 9, 10, 11].map tt) : Set (Equiv.Perm (Fin 315))) := by
   rw [genOf_eq, genOf_eq]
   have := finite_genOf [8, 9, 10, 11]
-  exact le_normalizer_of_conj (conj_mem (by decide) (by decide) (by decide) chQ2 kNmW)
+  exact CFSG.pa450010_le_normalizer (conj_mem (by decide) (by decide) (by decide) chQ2 kNmW)
 
 theorem norm_X1 : genOf 315 ([0, 1, 2, 7].map tt) ≤
     Subgroup.normalizer (genOf 315 ([14, 15, 16, 17].map tt) : Set (Equiv.Perm (Fin 315))) := by
   rw [genOf_eq, genOf_eq]
   have := finite_genOf [14, 15, 16, 17]
-  exact le_normalizer_of_conj (conj_mem (by decide) (by decide) (by decide) chQ1 kNmX1)
+  exact CFSG.pa450010_le_normalizer (conj_mem (by decide) (by decide) (by decide) chQ1 kNmX1)
 
 end CertificateChecks.KernelAJC
 

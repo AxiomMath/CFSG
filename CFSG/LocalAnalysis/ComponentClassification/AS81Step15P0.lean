@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Kernel
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -84,7 +85,7 @@ theorem exists_translationSubgroup (hD : PointsData R E H) (hT : TranslationData
     intro m p hp
     obtain ⟨s, hs, c, hc, rfl⟩ := hmemP p hp
     have hS' : IsSylowOf 2 (rightConjugate S m⁻¹) Ñ := by
-      have h := AschbacherTheorem3.isSylowOf_rightConjugate hS m⁻¹
+      have h := RankTwoSporadic.J2End.isSylowOf_conj hS m⁻¹
       rwa [(rightConjugate_eq_self_iff Ñ m⁻¹).mpr (hÑn m⁻¹)] at h
     obtain ⟨w, hwÑ, hw⟩ := IsSylowOf.exists_mem_conj hS hS'
     have hms : m * s * m⁻¹ ∈ rightConjugate S m⁻¹ := by
@@ -106,7 +107,7 @@ theorem exists_translationSubgroup (hD : PointsData R E H) (hT : TranslationData
     have hmc : m * c * m⁻¹ ∈ C := hCn.conj_mem c hc m
     have e2 : m * (s * c) * m⁻¹ = (m * s * m⁻¹) * (m * c * m⁻¹) := by group
     rw [e2, heq]
-    refine P₀'.mul_mem (P₀'.mul_mem (mem_sup_left ?_) (mem_sup_right ?_)) (mem_sup_right hmc)
+    refine P₀'.mul_mem (P₀'.mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ?_)) (Subgroup.mem_sup_right hmc)
     · exact S.mul_mem (S.mul_mem hs₀ hs') (S.inv_mem hs₀)
     · exact hCn.conj_mem _ hD' s₀
   have hP₀T : P₀'.map ρ = T := by
@@ -126,7 +127,7 @@ theorem exists_translationSubgroup (hD : PointsData R E H) (hT : TranslationData
   have hP₀N : P₀ ≤ N := map_subtype_le _
   have hCN : centralizer (E : Set G) ≤ N := centralizer_le_normalizer _
   have hCP : centralizer (E : Set G) ≤ P₀ := fun c hc =>
-    ⟨⟨c, hCN hc⟩, mem_sup_right (show (⟨c, hCN hc⟩ : ↥N) ∈ C from hc), rfl⟩
+    ⟨⟨c, hCN hc⟩, Subgroup.mem_sup_right (show (⟨c, hCN hc⟩ : ↥N) ∈ C from hc), rfl⟩
   set p₀ : ↥(pointsIn R E) := ⟨R, hD.self_mem⟩ with hp₀
   refine ⟨P₀, hP₀N, fun n hn => ?_, hCP, ?_, ?_, ?_, ?_⟩
   ·
@@ -166,7 +167,7 @@ theorem exists_translationSubgroup (hD : PointsData R E H) (hT : TranslationData
     intro Q hQ
     obtain ⟨t, ht, htp⟩ := hT.trans p₀ ⟨Q, hQ⟩
     obtain ⟨s, hs, hst⟩ := hST ht
-    refine ⟨((s⁻¹ : ↥N) : G), ⟨s⁻¹, P₀'.inv_mem (mem_sup_left hs), rfl⟩, ?_⟩
+    refine ⟨((s⁻¹ : ↥N) : G), ⟨s⁻¹, P₀'.inv_mem (Subgroup.mem_sup_left hs), rfl⟩, ?_⟩
     have h := congrArg (fun q : ↥(pointsIn R E) => (q : Subgroup G)) htp
     simp only at h
     rw [← hst, coe_pointsAction_apply] at h

@@ -5,6 +5,9 @@ public import Certificates.Kernel.Sporadic.Fi22.F1Outer
 public import CFSG.Certificates.Kernel.Fi22Five8124Sound
 public import CFSG.Certificates.Kernel.B3S3KSound
 public import CFSG.RankThree.Native.Fi22FiveDefs
+import Certificates.Kernel.Sporadic.Fi22.WordKit
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.F1OuterT
 
 public section
 
@@ -20,24 +23,20 @@ open scoped commutatorElement
 
 @[expose] noncomputable def pe (p : ℕ) : Equiv.Perm (Fin 3510) := permOfArr 3510 (unpack 3510 12 p)
 
-theorem hsz : szOK 3510 12 = true := by decide +kernel
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem rep_pe {p : ℕ} (hp : PP 3510 12 p) : Rep 3510 (unpack 3510 12 p) (pe p) :=
   rep_of_validA (CFSG.KC.B3S3K.validA_of (CFSG.KC.Misc.ArrEnum.permB_of_pp hp))
 
 theorem PP_of_isP {p : ℕ} (h : isP p = true) : PP 3510 12 p := by
   unfold isP at h
   rw [Bool.and_eq_true] at h
-  exact PP_of_permOK hsz h.2
+  exact PP_of_permOK KernelFi22Twist.szTX h.2
 
 theorem PP_c {p q : ℕ} (hp : PP 3510 12 p) (hq : PP 3510 12 q) : PP 3510 12 (Fi22X.c p q) :=
   hp.mul hq
 
 theorem PP_inv {p : ℕ} (hp : PP 3510 12 p) : PP 3510 12 (Fi22X.inv p) := hp.inv
 
-theorem PP_id : PP 3510 12 idP := PP.id hsz
+theorem PP_id : PP 3510 12 idP := PP.id KernelFi22Twist.szTX
 
 theorem pe_c {p q : ℕ} (hp : PP 3510 12 p) (hq : PP 3510 12 q) :
     pe (Fi22X.c p q) = pe p * pe q := by
@@ -52,7 +51,7 @@ theorem pe_inv {p : ℕ} (hp : PP 3510 12 p) : pe (Fi22X.inv p) = (pe p)⁻¹ :=
 
 theorem pe_id : pe idP = 1 := by
   have h : Rep 3510 (unpack 3510 12 idP) 1 := by
-    rw [idP, ← idA_eq hsz]
+    rw [idP, ← idA_eq KernelFi22Twist.szTX]
     exact rep_idA
   exact permOfArr_eq_of_rep h
 
@@ -73,16 +72,12 @@ theorem pe_pw {p : ℕ} (hp : PP 3510 12 p) (k : ℕ) : pe (pwK p k) = pe p ^ k 
     rw [pe_c hp (PP_pw hp k), ih, pow_succ']
 
 theorem pe_apply {p : ℕ} (hp : PP 3510 12 p) (x : Fin 3510) : ((pe p x : Fin 3510) : ℕ) = ev p x := by
-  rw [← rep_pe hp x, unpack_getElem!, ite_eq_left x.2]
+  rw [← rep_pe hp x, WordF.getElem!_unpack, ite_eq_left x.2]
   rfl
 
 theorem mem_P {p : ℕ}
     (hp : PP 3510 12 p) : pe p ∈ fi22P ↔ Fi22X.siftP p = true := by
   rw [← fi22InP_iff (rep_pe hp), Fi22LabA.fi22InP_eq rfl hp.1]
-
-theorem allN_spec' {m : ℕ} {f : ℕ → Bool} (h : allN m f = true) {i : ℕ} (hi : i < m) :
-    f i = true :=
-  Orb.allN_iff.1 h i hi
 
 theorem memE_spec {x : ℕ} (h : memE x = true) : ∃ i < 60, Fv8124E.T i = x := by
   unfold memE at h
@@ -102,13 +97,13 @@ theorem fiveArr_eq {k : ℕ} (hk : k < 8) : fi22FiveArr k = unpack 3510 12 (Fv81
   exact h
 
 theorem aArr_eq : fi22FiveAArr = unpack 3510 12 A :=
-  Fi22F1O.arr3510_eq (by norm_num)
+  Fi22C3151.arr_eq (by norm_num)
 
 theorem okQ' : isP Q1 = true ∧ isP Q2 = true ∧ Nat.beq (Fi22X.c Q1 Q2) (Fi22X.c Q2 Q1) = true ∧
     Nat.beq (pwK Q1 5) idP = true ∧ Nat.beq (pwK Q2 5) idP = true ∧ Nat.beq Q1 idP = false ∧
     allN 5 (fun e => !(Nat.beq Q2 (pwK Q1 e))) = true := by
   have h := okQ
-  simp only [strictB_eq, chkQ, Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp only [CFSG.KS.PF.strictB_eqP, chkQ, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
@@ -116,7 +111,7 @@ theorem okW' : isP W = true ∧ Nat.beq (Fi22X.c W W) idP = true ∧ Nat.beq W i
     Fi22X.siftP W = false ∧ Fi22X.cn (Fi22X.c Fi22X.GO W) = true ∧
     Fi22X.siftP (Fi22X.c Fi22X.GO W) = true := by
   have h := okW
-  simp only [strictB_eq, chkW, Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp only [CFSG.KS.PF.strictB_eqP, chkW, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
@@ -124,8 +119,8 @@ theorem okH' {j : ℕ} (hj : j < 5) : isP (H (j + 1)) = true ∧ Fi22X.siftP (H 
     Nat.beq (Fi22X.c (H (j + 1)) (lineK Q1 Q2 (j + 1))) (Fi22X.c Q1 (H (j + 1))) = true ∧
     Nat.beq (Fi22X.c (H (j + 1)) W) (Fi22X.c W (H (j + 1))) = true := by
   have h := okH
-  simp only [strictB_eq] at h
-  have h' := allN_spec' h hj
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  have h' := Q3AG.allN_get h hj
   simp only [chkH, Bool.and_eq_true] at h'
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h'
   exact ⟨h1, h2, h3, h4⟩
@@ -148,7 +143,7 @@ theorem ok0' : isP A = true ∧ Fi22X.siftP Q1 = true ∧ Fi22X.siftP Q2 = true 
     memE (Fi22X.c Q2 (Fi22X.c D1 (Fi22X.inv Q2))) = true ∧
     Nat.beq (Fi22X.c D1 Q2) (Fi22X.c Q2 D1) = false := by
   have h := ok0
-  simp only [strictB_eq, chk0, Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp only [CFSG.KS.PF.strictB_eqP, chk0, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, -⟩, h11⟩, h12⟩, h13⟩,
     h14⟩, h15⟩, h16⟩, h17⟩, h18⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h11, h12, h13, h14, h15, h16, h17, h18⟩
@@ -161,7 +156,7 @@ theorem okD' : (allN 60 fun i => orbRow (fi22FiveOrbits[0]!) (Fv8124E.T i)) = tr
         difAt (fun p => ev A (ev (Fv8124E.T i) (ev Q2 p)))
           (fun p => ev Q2 (ev A (ev (Fv8124E.T i) p)))) = true := by
   have h := okD
-  simp only [strictB_eq, chkD, Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, chkD, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, h2, h3⟩
 
@@ -275,7 +270,7 @@ theorem memE_of {i y : ℕ} (hi : i < 60) (h : Fv8124E.T i = y) : memE y = true 
   rw [Bool.not_eq_true']
   cases e : allN 60 (fun i => !(Nat.beq (Fv8124E.T i) y))
   · rfl
-  · have := allN_spec' e hi
+  · have := Q3AG.allN_get e hi
     rw [h, Nat.beq_refl] at this
     exact Bool.noConfusion this
 
@@ -305,7 +300,7 @@ theorem simple_D0 : IsSimpleGroup D0 := by
   apply isSimpleGroup_of_faithful_five O0 card_O0 _ _ card_D0
   · intro g hg p hp
     obtain ⟨i, hi, rfl⟩ := mem_D0.1 hg
-    have h := allN_spec' horb hi
+    have h := Q3AG.allN_get horb hi
     unfold orbRow at h
     simp only [Bool.and_eq_true, List.all_eq_true] at h
     rw [mem_O0] at hp ⊢
@@ -314,7 +309,7 @@ theorem simple_D0 : IsSimpleGroup D0 := by
     rwa [pe_apply (pT i hi)]
   · intro g hg hfix
     obtain ⟨i, hi, rfl⟩ := mem_D0.1 hg
-    have h := allN_spec' horb hi
+    have h := Q3AG.allN_get horb hi
     unfold orbRow at h
     simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
     rcases h.2 with h2 | h2
@@ -335,7 +330,7 @@ theorem simple_D0 : IsSimpleGroup D0 := by
 theorem get_ev {p : ℕ} (hp : PP 3510 12 p) {x : ℕ} (hx : x < 3510) :
     (unpack 3510 12 p)[x]! = ev p x ∧ ev p x < 3510 := by
   have h1 : (unpack 3510 12 p)[x]! = ev p x := by
-    rw [unpack_getElem!, ite_eq_left hx]
+    rw [WordF.getElem!_unpack, ite_eq_left hx]
     rfl
   exact ⟨h1, h1 ▸ (rep_pe hp).lt hx⟩
 
@@ -345,7 +340,7 @@ theorem get3 {p q r : ℕ} (hp : PP 3510 12 p) (hq : PP 3510 12 q) (hr : PP 3510
       ev p (ev q (ev r x)) := by
   obtain ⟨r1, r2⟩ := get_ev hr hx
   obtain ⟨q1, q2⟩ := get_ev hq r2
-  rw [compA_get hx, r1, compA_get r2, q1, (get_ev hp q2).1]
+  rw [OddCore.compA_get hx, r1, OddCore.compA_get r2, q1, (get_ev hp q2).1]
 
 theorem get3' {p q r : ℕ} (hp : PP 3510 12 p) (hq : PP 3510 12 q) (hr : PP 3510 12 r) {x : ℕ}
     (hx : x < 3510) :
@@ -353,7 +348,7 @@ theorem get3' {p q r : ℕ} (hp : PP 3510 12 p) (hq : PP 3510 12 q) (hr : PP 351
       ev r (ev p (ev q x)) := by
   obtain ⟨q1, q2⟩ := get_ev hq hx
   obtain ⟨p1, p2⟩ := get_ev hp q2
-  rw [compA_get hx, compA_get hx, q1, p1, (get_ev hr p2).1]
+  rw [OddCore.compA_get hx, OddCore.compA_get hx, q1, p1, (get_ev hr p2).1]
 
 theorem key_lt : ∀ p ∈ fi22FiveKeyPts, p < 3510 := by decide
 
@@ -473,12 +468,12 @@ theorem recHyp0 :
     have e1 : pe (Fi22X.c A (pwK (Fi22X.inv Q1) e)) = pe A * (pe Q1)⁻¹ ^ e := by
       rw [pe_c pA (PP_pw (PP_inv pQ1) e), pe_pw (PP_inv pQ1), pe_inv pQ1]
     rw [← e1] at hT
-    have h := allN_spec' hnD he
+    have h := Q3AG.allN_get hnD he
     rw [memE_of hi ((pe_eq_iff (pT i hi) hp).1 hT |> Nat.eq_of_beq_eq_true)] at h
     exact Bool.noConfusion h
   · intro t ht
     obtain ⟨i, hi, rfl⟩ := mem_D0.1 ht
-    have h := allN_spec' hcent hi
+    have h := Q3AG.allN_get hcent hi
     rw [Bool.or_eq_true] at h
     rcases h with h | h
     · left
@@ -585,7 +580,7 @@ theorem validH {j : ℕ} (hj : j < 6) : validA 3510 (fi22FiveHArr j) = true := b
   rcases Nat.eq_zero_or_pos j with rfl | h0
   · have e : fi22FiveHArr 0 = unpack 3510 12 idP := by
       unfold fi22FiveHArr
-      rw [ite_eq_left rfl, idP, ← idA_eq hsz]
+      rw [ite_eq_left rfl, idP, ← idA_eq KernelFi22Twist.szTX]
     rw [e]
     exact CFSG.KC.B3S3K.validA_of (CFSG.KC.Misc.ArrEnum.permB_of_pp PP_id)
   · rw [(hArr_facts h0 hj).1]
@@ -702,7 +697,7 @@ theorem facts :
         rw [← pe_pw pQ2, ← pe_id]
         exact (pe_eq_iff (PP_pw pQ2 5) PP_id).2 hQ25)
       (comm_of pQ1 pQ2 hQc) H0.x1 (fun e he h => by
-        have := allN_spec' hQn he
+        have := Q3AG.allN_get hQn he
         rw [← pe_pw pQ1] at h
         rw [(pe_eq_iff pQ2 (PP_pw pQ1 e)).1 h] at this
         exact Bool.noConfusion this)
@@ -752,7 +747,7 @@ theorem facts :
   refine ⟨⟨hQP, hEl, hcQ, ?_⟩, ?_, ⟨?_, ?_, ?_⟩, fun i => ?_⟩
   · have hfac : (Nat.card fi22P).factorization 5 = 2 := by
       rw [card_fi22P, show (64561751654400 : ℕ) = 5 ^ 2 * 2582470066176 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     have hc : Nat.card (fi22FiveQ.subgroupOf fi22P) = 5 ^ (Nat.card fi22P).factorization 5 := by
@@ -782,3 +777,20 @@ theorem facts :
     exact hF
 
 end CertificateChecks.KernelSpor.Fv8124
+
+end
+
+namespace CertificateChecks.KernelSpor.Cent17336
+open CFSG.KS
+open CFSG.KS.Raw
+open CertificateChecks.KernelSpor
+open CertificateChecks.KernelSpor.Fv8124
+open CFSG.Monster.B.Fischer
+open CFSG.Monster.B.Co2
+set_option maxRecDepth 400000
+
+public theorem gen_pe {k : ℕ} (hk : k < 2) : fi22GenPerm k = pe (Fi22CGT.F k) := by
+  unfold fi22GenPerm pe
+  rw [Fi22G.gen_eq hk]
+
+end CertificateChecks.KernelSpor.Cent17336

@@ -127,7 +127,7 @@ theorem i165On_famD_of_engine (hE : Om165Engine) (hR : OmHypRankLower) :
         rw [hm]
         simp
       refine Or.inr ⟨hm2, ℓ, ?_, ⟨m, hm⟩, h5, ?_⟩
-      · exact CFSG.GroupTheory.WeirSylow.finrank_quadPlus_space (K := F) (m := ℓ)
+      · exact CFSG.GroupTheory.WeirSylow.finrank_quadPlus_space (K := F) (ℓ := ℓ)
       · have hpdvd : p ∣ Nat.card F + 1 := by
           rw [hcard]
           exact (rk2Ord_eq_two_iff hp hp2).1 hm2

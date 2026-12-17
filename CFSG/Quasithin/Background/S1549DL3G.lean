@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.S1549DGen
 public import CFSG.Quasithin.Background.S1549DL3F
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.Quasithin
 namespace S1549D
 
 open CFSG.QuasithinUnique
-
-theorem vec_sq (v : Multiplicative L3.Vec) : v ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  have : (Multiplicative.toAdd v i) + Multiplicative.toAdd v i = 0 := by
-    generalize Multiplicative.toAdd v i = a
-    revert a
-    decide
-  simpa [pow_two] using this
 
 @[expose] def fixΓ (A' : Subgroup L3.Γ) : Subgroup (Multiplicative L3.Vec) where
   carrier := {c | ∀ γ ∈ A', L3.act γ (Multiplicative.toAdd c) = Multiplicative.toAdd c}

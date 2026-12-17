@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4LayAct
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4VtxFacts
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4L2VLay
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Layer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -111,7 +112,7 @@ theorem vertexEdgelessExclR_of_inputs2 {r n : ℕ} (hList : SmallListR) (hO : No
   classical
   have vf := vtxFacts hr h h2 hW hnc hK' hne D
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
-  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hm₀ : Even D.m := twoFrame_m_even hr h hW D
   have hvW : vertex D ∈ W := vertex_mem_W D hc hm₀
   have hz : IsUniqueInvolution (tightCore R) t := D.hzK
@@ -124,7 +125,7 @@ theorem vertexEdgelessExclR_of_inputs2 {r n : ℕ} (hList : SmallListR) (hO : No
       Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
     have h2' : Nat.card ↥(secH K' (vertex D)) ≤
         Nat.card ↥(Subgroup.centralizer ({vertex D} : Set Y)) := Subgroup.card_le_card_group _
-    have h3 := PhilipHall.Frame.TwinEdge.card_centralizer_lt_of_center hZ vf.ne
+    have h3 := card_centralizer_lt_of_center hZ vf.ne
     rw [← h.core.card]
     omega
   have hm4 : 4 * D.m = 2 ^ (r - 1) := frame_x₁_order hr h hW D

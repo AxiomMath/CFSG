@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinExc
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSuzukiSocle
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrLargeReeTitsSocle
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIReeSocle
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,21 +28,21 @@ theorem hinFor_suzuki :
     HinFor fun Y _ => ∃ ℓ f : ℕ, Blueprint.SuzukiModel Y ℓ f := by
   intro Y _ _ _ ⟨ℓ, f, hY⟩ hnab p m hp hp2 hm h16 _ τ hτ hL
   exfalso
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, hWs, hWnab, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   exact UnbalancedCorr.faithful_suzuki_socle_involution_component_exclusion hWs hWnab hWC hτ
     (hLW τ) (isComponentOf_map_conj_layer hZ hL) ℓ f
-    (SectionRank.suzukiModel_of_mulEquiv eW.symm hY)
+    (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv eW.symm hY)
 
 theorem hinFor_largeReeTits :
     HinFor fun Y _ => ∃ (t : Assembly.LowTwoRank.StatedLieTag) (ℓ f : ℕ),
       (t = .twistedF4 ∨ t = .Tits) ∧ Blueprint.ReeTitsModel Y t ℓ f := by
   intro Y _ _ _ ⟨t, ℓ, f, ht, hY⟩ hnab p m hp hp2 hm h16 _ τ hτ hL
   exfalso
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, -, hWs, hWnab, -, -⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨-, hno, -⟩ :=
     UnbalancedCorr.simple_generalized_fitting_large_Ree_Tits_involution_centralizers_component_free
       rfl hWs hWnab hτ ht (SectionRank.reeTitsModel_of_mulEquiv eW.symm hY)
@@ -49,9 +52,9 @@ theorem hinFor_smallRee :
     HinFor fun Y _ => ∃ ℓ f : ℕ, Blueprint.ReeTitsModel Y .twistedG2 ℓ f := by
   intro Y _ _ _ ⟨ℓ, f, hY⟩ hnab p m hp hp2 hm h16 _ τ hτ hL
   exfalso
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, hWs, hWnab, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨-, -, hℓ, ⟨a, ha, hfa⟩, hiso⟩ := LieType.Ree.small_Ree_model_Schreier Y ℓ f hY
   subst hℓ
   obtain ⟨-, a', hfa', K, _, _, hK, ⟨e'⟩⟩ := hY

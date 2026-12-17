@@ -53,6 +53,14 @@ public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
 import CFSG.FeitThompson.Local.CoprimeSolvableCommutatorDecomposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -75,10 +83,10 @@ theorem inf_centralizer_sup_commutator_eq_of_coprime [Finite G] {P X : Subgroup 
   set N : Subgroup G := normalizer (P : Set G) with hNdef
   have hPN : P ≤ N := Subgroup.le_normalizer
   have hCN : P ⊓ centralizer (X : Set G) ≤ N := inf_le_left.trans hPN
-  have hPXP : (⁅P, X⁆ : Subgroup G) ≤ P := commutator_le_left_of_le_normalizer hXN
+  have hPXP : (⁅P, X⁆ : Subgroup G) ≤ P := comm_le_of_le_normalizer hXN
   have hPXN : (⁅P, X⁆ : Subgroup G) ≤ N := hPXP.trans hPN
   have hPnorm : (P.subgroupOf N).Normal :=
-    _root_.CFSG.FeitThompson.normal_subgroupOf_of_le_normalizer hPN le_rfl
+    resX_normal hPN le_rfl
   have hPab' : IsMulCommutative ↥(P.subgroupOf N) :=
     isMulCommutative_subgroupOf_of_isMulCommutative hPab
   have hcop' : (Nat.card ↥(X.subgroupOf N)).Coprime (Nat.card ↥(P.subgroupOf N)) := by
@@ -90,7 +98,7 @@ theorem inf_centralizer_sup_commutator_eq_of_coprime [Finite G] {P X : Subgroup 
     rw [← CFSG.FeitThompson.centralizerWithin_eq P X]
     exact centralizerWithin_subgroupOf_eq hXN
   have hcomm : (⁅P, X⁆ : Subgroup G).subgroupOf N = ⁅P.subgroupOf N, X.subgroupOf N⁆ :=
-    (commutator_subgroupOf hPN hXN).symm
+    (rcs_commutator_subgroupOf hPN hXN).symm
   have h1 := sup_inf_centralizer_commutator_eq (P.subgroupOf N) (X.subgroupOf N) hPab' hcop'
   have h2 := inf_centralizer_inf_commutator_eq_bot (P.subgroupOf N) (X.subgroupOf N) hPab' hcop'
   rw [← hcw, ← hcomm] at h1 h2
@@ -108,11 +116,6 @@ theorem subgroupOf_lt_subgroupOf {A B C : Subgroup G} (hAB : A ≤ B) (hBC : B �
   have h1 := congrArg (fun S : Subgroup ↥C => S.map C.subtype) h
   simpa [Subgroup.map_subgroupOf_eq_of_le (hAB.trans hBC),
     Subgroup.map_subgroupOf_eq_of_le hBC] using h1
-
-theorem isCyclic_subgroupOf_of_isCyclic {A B : Subgroup G} (hAB : A ≤ B) (h : IsCyclic ↥A) :
-    IsCyclic ↥(A.subgroupOf B) :=
-  isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hAB).symm.toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe hAB).symm.surjective
 
 theorem inf_centralizer_conj_smul {S X : Subgroup G} {c : G}
     (hc : c ∈ normalizer (S : Set G)) :
@@ -133,7 +136,7 @@ theorem exists_mem_conj_smul_le_of_isHallPiSubgroupOf [Finite G] {π : Set ℕ} 
     obtain ⟨hrp, hrq, -⟩ := hr
     rw [(Nat.prime_dvd_prime_iff_eq hrp hq).1 hrq]
     exact hqπ
-  obtain ⟨H, hH, hX₀H⟩ := exists_isHallPiSubgroupOf_ge_of_isPiSubgroup hsolv hX₀E hπ
+  obtain ⟨H, hH, hX₀H⟩ := exists_isHallPiSubgroupOf_ge hsolv hX₀E hπ
   obtain ⟨c, hcE, hconj⟩ := exists_mem_conj_smul_eq_of_isHallPiSubgroupOf hsolv hH hE₁
   exact ⟨c, hcE, hconj ▸ Set.smul_set_mono hX₀H⟩
 
@@ -142,7 +145,7 @@ theorem dvd_relIndex_of_isPGroup_of_not_le [Finite G] {q : ℕ}
     (hQX : Q ≤ X) (hQq : IsPGroup q ↥Q) (hQN : ¬ Q ≤ N) : q ∣ N.relIndex X := by
   have hqf := Fact.mk hq
   have hnorm : (N.subgroupOf X).Normal :=
-    _root_.CFSG.FeitThompson.normal_subgroupOf_of_le_normalizer hNX hXN
+    resX_normal hNX hXN
   have hnorm' := hnorm
   set f := QuotientGroup.mk' (N.subgroupOf X) with hf
   have him : (Q.subgroupOf X).map f ≠ ⊥ := by
@@ -164,25 +167,13 @@ theorem dvd_relIndex_of_isPGroup_of_not_le [Finite G] {q : ℕ}
     (hk ▸ dvd_pow_self q hk0).trans (Subgroup.card_subgroup_dvd_card _)
   rwa [Subgroup.relIndex, Subgroup.index_eq_card]
 
-theorem eq_of_isPGroup_of_le_of_natCard_eq [Finite G] {q : ℕ} (hq : q.Prime)
-    {E S T : Subgroup G} (hS : Nat.card ↥S = q ^ (Nat.card ↥E).factorization q)
-    (hST : S ≤ T) (hTE : T ≤ E) (hTq : IsPGroup q ↥T) : T = S := by
-  have hqf := Fact.mk hq
-  obtain ⟨m, hm⟩ := hTq.exists_card_eq
-  have hdvd : q ^ m ∣ Nat.card ↥E := hm ▸ Subgroup.card_dvd_of_le hTE
-  have hle : m ≤ (Nat.card ↥E).factorization q :=
-    (Nat.Prime.pow_dvd_iff_le_factorization hq Nat.card_pos.ne').1 hdvd
-  refine (Subgroup.eq_of_le_of_card_ge hST ?_).symm
-  rw [hS, hm]
-  exact Nat.pow_le_pow_right hq.pos hle
-
 theorem elementaryAbelianPRank_le_one_of_isCyclic_sylow [Finite G] {q : ℕ}
     (hq : q.Prime) (hqodd : Odd q) {N Q : Subgroup G} (hQN : Q ≤ N)
     (hQcard : Nat.card ↥Q = q ^ (Nat.card ↥N).factorization q) (hQcyc : IsCyclic ↥Q) :
     elementaryAbelianPRank q ↥N ≤ 1 := by
   have hqf := Fact.mk hq
   have hSyl : Nat.card ↥(Q.subgroupOf N) = q ^ (Nat.card ↥N).factorization q := by
-    rw [natCard_subgroupOf_of_le hQN, hQcard]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hQN, hQcard]
   refine (isCyclic_sylow_iff_elementaryAbelianPRank_le_one hq hqodd
     (Sylow.ofCard (Q.subgroupOf N) hSyl)).1 ?_
   rw [Sylow.coe_ofCard]
@@ -194,7 +185,7 @@ theorem le_of_isPGroup_of_isHallPiOf_compl [Finite G] {q : ℕ} (hq : q.Prime)
     (hDE : D ≤ E) (hDq : IsPGroup q ↥D) (hqκ : q ∉ kappaPrimes M) : D ≤ U := by
   have hqf := Fact.mk hq
   refine le_of_isHallPiSubgroup_subgroupOf hU.1
-    (_root_.CFSG.FeitThompson.normal_subgroupOf_of_le_normalizer hU.1 hUnorm)
+    (resX_normal hU.1 hUnorm)
     (isHallPiSubgroup_subgroupOf_of_isHallPiOf_compl hU) hDE ?_
   rw [CFSG.FeitThompson.isPiSubgroup_iff]
   intro r hr
@@ -290,7 +281,7 @@ theorem isCyclic_quotient_ker_conjAction [Finite G] {p q : ℕ} {P Q : Subgroup 
       rw [hXcard, hk]
       exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hq hp).2 hqp)
     have hCeq : P ⊓ centralizer ((zpowers (y : G) : Subgroup G) : Set G)
-        = P ⊓ centralizer ({(y : G)} : Set G) := by rw [centralizer_coe_zpowers]
+        = P ⊓ centralizer ({(y : G)} : Set G) := by rw [centralizer_zpowers_om]
     rcases hno _ hXN hcop with hb | ht
     · rw [hCeq] at hb
       simpa using autFixedSubgroup_conjAction_eq_bot hQN hb
@@ -398,7 +389,7 @@ theorem mem_tau1Primes_of_not_le_centralizer_plane
     hAM hplane hsd hAE hE₁ hE₂ hE₃ hout hin
   have hCE : E ⊓ centralizer (A : Set G) ≤ E := inf_le_left
   have hEnorm : E ≤ normalizer ((E ⊓ centralizer (A : Set G) : Subgroup G) : Set G) :=
-    _root_.CFSG.FeitThompson.le_normalizer_of_normal_subgroupOf hCE hCEAnorm
+    le_normalizer_of_subgroupOf_normal hCE hCEAnorm
   have hQ₁notle : ¬ Q₁ ≤ E ⊓ centralizer (A : Set G) := fun h => hQ₁A (h.trans inf_le_right)
   have hdvd : q ∣ (E ⊓ centralizer (A : Set G)).relIndex E :=
     dvd_relIndex_of_isPGroup_of_not_le hq hCE hEnorm hQ₁E hQ₁q hQ₁notle
@@ -573,7 +564,7 @@ theorem exists_coprime_le_normalizer_inf_centralizer_lt
   have hX₀E : (zpowers x : Subgroup G) ≤ E := (zpowers_le.2 hxQ₁).trans hQ₁E
   have hX₀reg : CFSG.FeitThompson.centralizerWithin (sigmaCore M)
       (zpowers x) = ⊥ := by
-    rw [CFSG.FeitThompson.centralizerWithin, centralizer_coe_zpowers]
+    rw [CFSG.FeitThompson.centralizerWithin, centralizer_zpowers_om]
     exact hxreg
   have hqcard : q ∣ Nat.card ↥(E ⊓ centralizer (A : Set G)) :=
     dvd_natCard_inf_centralizer_of_regular_line h₁ h₂ h₅ h₆ h₇ h₈ hGfbg haas hdec hsetup.le_E_A
@@ -640,7 +631,7 @@ theorem FNI_abelian_normal_hall_noncentral_action_split
   obtain ⟨hn₀, hn₁⟩ :=
     FBG_abelian_ambient_normalizer_fixed_displacement h₁ h₅ h₆ h₇ G hGfbg M p A E P haas X hXN
   have hP₀P : P ⊓ centralizer (X : Set G) ≤ P := inf_le_left
-  have hP₁P : (⁅P, X⁆ : Subgroup G) ≤ P := commutator_le_left_of_le_normalizer hXN
+  have hP₁P : (⁅P, X⁆ : Subgroup G) ≤ P := comm_le_of_le_normalizer hXN
   have hP₀N : P ⊓ centralizer (X : Set G) ≤ normalizer (P : Set G) :=
     hP₀P.trans Subgroup.le_normalizer
   have hP₁N : (⁅P, X⁆ : Subgroup G) ≤ normalizer (P : Set G) :=
@@ -650,9 +641,9 @@ theorem FNI_abelian_normal_hall_noncentral_action_split
     rw [hb, sup_bot_eq] at hsup
     exact hP₀ne' hsup
   refine ⟨P ⊓ centralizer (X : Set G), ⁅P, X⁆, hP₀ne, hP₁ne, hP₀P, hP₁P, ?_, ?_, hsup, hinf⟩
-  · exact _root_.CFSG.FeitThompson.le_normalizer_of_normal_subgroupOf hP₀N
+  · exact le_normalizer_of_subgroupOf_normal hP₀N
       (by rw [← CFSG.FeitThompson.centralizerWithin_eq P X] at hP₀N ⊢; exact hn₀)
-  · exact _root_.CFSG.FeitThompson.le_normalizer_of_normal_subgroupOf hP₁N hn₁
+  · exact le_normalizer_of_subgroupOf_normal hP₁N hn₁
 
 end
 

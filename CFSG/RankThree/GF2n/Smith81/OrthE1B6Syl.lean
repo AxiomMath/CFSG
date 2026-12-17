@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B7bHeart
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B6Grp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -35,7 +39,7 @@ theorem b6s_inter_trivial (hq : 4 ≤ Nat.card K) {i j : Fin 3} (hij : i ≠ j) 
     cubeF 3 K i ⊓ cubeF 3 K j = ⊥ := by
   have hF := threeFactors hq (K := K)
   refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
-  exact eq_one_of_mem_of_commute_of_isSimpleGroup (hF.simple i) (hF.nonab i)
+  exact eq_one_of_commute_of_simple (hF.simple i) (hF.nonab i)
     (Subgroup.mem_inf.mp hx).1
     (fun y hy => hF.comm i j hij y hy x (Subgroup.mem_inf.mp hx).2)
 
@@ -151,12 +155,6 @@ section Normalizer
 
 variable {G : Type*} [Group G]
 
-theorem b6s_inv_conj_mem {U : Subgroup G} {t : G} (ht : t ∈ Subgroup.normalizer (U : Set G))
-    {x : G} (hx : x ∈ U) : t⁻¹ * x * t ∈ U := by
-  have h := (Subgroup.mem_normalizer_iff.mp ht (t⁻¹ * x * t)).mpr
-  have e : t * (t⁻¹ * x * t) * t⁻¹ = x := by group
-  exact h (by rw [e]; exact hx)
-
 end Normalizer
 
 section Cube
@@ -193,7 +191,7 @@ theorem b6s_main_hom (hq : 4 ≤ Nat.card K) (S : Subgroup (Cube 3 K ≃ₗ[K] C
       have := hφ (s ^ k) i x
       rwa [hφt] at this
     · intro x hx
-      exact b6s_inv_conj_mem (hSn _ (s ^ k).2).1 hx
+      exact Quasithin.Asc94.conj_mem_of_normalizer (hSn _ (s ^ k).2).1 hx
     · rw [hcoe]
       exact hk2
   · refine b6s_perm_unique hq (hφ s) ?_
@@ -262,7 +260,7 @@ theorem b6s_centralizer_lt (hq : 4 ≤ Nat.card K) {S : Subgroup (Cube 3 K ≃�
     have h2 := (Subgroup.mem_inf.mp hc).1
     rw [b6s_comm_cubeU h1 h2, mul_assoc, mul_inv_cancel, mul_one]
     exact hc
-  have hprod := b7b_card_sup_mul_card_inf hTN
+  have hprod := card_sup_mul_card_inf_of_normalizes hTN
   rw [hTC, Subgroup.card_bot, mul_one] at hprod
   have hle : Nat.card ↥((cubeU 3 K ⊓ cubeF 3 K a) ⊔
       (cubeU 3 K ⊓ Subgroup.centralizer ({s} : Set (Cube 3 K ≃ₗ[K] Cube 3 K)))) ≤

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8B16B
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -109,7 +110,7 @@ theorem layerQuotHom_ker {Y : Subgroup G} {c : G} (hYC : Y ≤ Subgroup.centrali
     have h2 : (y : G) ∈ oddCoreOf (Subgroup.centralizer ({c} : Set G)) :=
       mem_oddCoreOf_iff.mpr ⟨hYC y.2, h1⟩
     have hN : oddCoreOf (Subgroup.centralizer ({c} : Set G)) ⊓ Y ≤ oddCoreOf Y := by
-      refine T8V.le_oddCoreOf_of_normal_odd' inf_le_right ?_
+      refine AschTight.S1911.le_oddCoreOf_of_le_of_odd inf_le_right ?_
         (Odd.of_dvd_nat (oddCoreOf_odd_natCard _) (Subgroup.card_dvd_of_le inf_le_left))
       intro g hg
       rw [mem_normalizer_iff_conjSub_eq]
@@ -159,7 +160,7 @@ theorem isComponent_modOdd_layer {Y : Subgroup G} {c : G}
   classical
   set C := Subgroup.centralizer ({c} : Set G) with hC
   have hq' : CFSG.IsQuasisimple ↥(modOdd c Y) :=
-    CFSG.ClassicalInvolution.Asc77.AscFusion.isQuasisimple_of_mulEquiv
+    IsQuasisimple.of_mulEquiv
       (layerQuotEquiv hYC hCY).symm hq
   have hnorm : (modOdd c Y).Normal := by
     refine ⟨fun x hx g => ?_⟩
@@ -196,7 +197,7 @@ theorem hyp51At_of_layer {Y : Subgroup G} {c w : G} {B : Subgroup G}
     by_contra hne
     obtain ⟨y, hyL, hy⟩ := hm _ (oddQuotMk_mem_modOdd hwB hwC)
       (Lemma52Proof.oddQuotMk_not_mem_zpowers hB hcB hc1 hwB hw1 hwc hwC)
-    exact hy (Q3.commute_of_ne_isComponent hQ hL (Ne.symm hne) hzQ hyL)
+    exact hy (LocalAnalysis.GLTheoremA.commute_of_comp_ne hQ hL (Ne.symm hne) hzQ hyL)
   refine ⟨fun L L' hL hL' hm hm' => (hQeq L hL hm).trans (hQeq L' hL' hm').symm,
     fun L hL hm => ?_⟩
   have hLQ := hQeq L hL hm
@@ -207,7 +208,7 @@ theorem hyp51At_of_layer {Y : Subgroup G} {c w : G} {B : Subgroup G}
     obtain ⟨n, hn, rfl⟩ := hx
     have hn' : (n : OddQuot c) ∈ modOdd c B := Subgroup.mem_subgroupOf.mp hn
     obtain ⟨b, hb, hbn⟩ := hn'
-    have hbb : b * b = 1 := Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hB hb)
+    have hbb : b * b = 1 := Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hb)
     have hnn : n * n = 1 := by
       apply Subtype.ext
       show (n : OddQuot c) * (n : OddQuot c) = 1
@@ -237,21 +238,6 @@ theorem hyp51At_of_layer {Y : Subgroup G} {c w : G} {B : Subgroup G}
     rw [map_mul, map_mul, hmk]
     exact Subtype.ext (hfix (e g)).symm
   exact alphaOf_inducedImage_eq_bot_of_on (modOdd c Y) (modOdd c B) P hrow h2 hne hP
-
-theorem autOddFreeOn_of_mulEquiv {X X' : Type} [Group X] [Finite X] [Group X'] [Finite X']
-    (e : X ≃* X') (P : MulAut X → Prop) (h : AutOddFreeOn X P) :
-    AutOddFreeOn X' (fun f' => P ((MulAut.congr e).symm f')) := by
-  intro 𝒳' hinn' f' hP' hf'
-  set φ : MulAut X ≃* MulAut X' := MulAut.congr e with hφ
-  set 𝒳 : Subgroup (MulAut X) := 𝒳'.map φ.symm.toMonoidHom with h𝒳
-  have hinn : innSubgroup X ≤ 𝒳 := by
-    rintro _ ⟨x, rfl⟩
-    refine ⟨φ (MulAut.conj x), hinn' ⟨e x, ?_⟩, by simp⟩
-    ext y
-    simp [hφ, MulAut.congr_apply, MulAut.conj_apply]
-  let ε : ↥𝒳' ≃* ↥𝒳 := φ.symm.subgroupMap 𝒳'
-  have hf : orderOf (ε f') = 2 := by rw [MulEquiv.orderOf_eq]; exact hf'
-  exact oddCoreIn_centralizer_eq_bot_of_mulEquiv ε f' (h 𝒳 hinn (ε f') hP' hf)
 
 end Glue
 

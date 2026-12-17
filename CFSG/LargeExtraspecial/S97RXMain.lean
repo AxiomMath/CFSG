@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.S4TwoH
 public import CFSG.LargeExtraspecial.S4TwoPSL
 public import CFSG.LargeExtraspecial.S4TwoD
 public import CFSG.LargeExtraspecial.S97RForm2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -105,7 +106,7 @@ theorem not_badPair (hS : SimpleCaseStmt) (h215 : Lemma215Stmt) (hI : ListWCIden
       have hc : orderOf (eA.symm c₀) = 5 := by rw [MulEquiv.orderOf_eq]; exact hc₀
       exact P.false_of_four hE hodd (by simpa using hT)
         (P.four_le_finrank_of_orderOf_five hE hodd hsimp hc) htr
-    · obtain ⟨e⟩ := nonempty_mulEquiv_psl_of_alternating_eight eA
+    · obtain ⟨e⟩ := GH74.Exceptional.nonempty_mulEquiv_statedProj_of_alternating_eight eA
       exact B.false_of_meet hmax hodd
         (meet_of_psl hstd' (n := 4) (f := 1) (by norm_num) (by simp) e)
     ·

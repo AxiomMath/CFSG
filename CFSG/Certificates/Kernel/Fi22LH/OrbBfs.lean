@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Fi22LH.Loops
 import CFSG.Certificates.Kernel.Fi22LH.TreeSpec
 import CFSG.F3.ConjBFS
 import CFSG.Certificates.Kernel.Fi22LH.Prim
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -83,7 +85,7 @@ theorem lhOrbitBFS_eq_of {alpha beta : Table} {S0 : Bits} {limit N : Nat} {sets 
         Array.ofFn (n := N) fun k => fb k.val, Array.ofFn (n := N) fun k => fp k.val,
         Array.ofFn (n := N) fun k => fl k.val,
         (List.range N).foldl (fun t k => t.insert (sets k) k) ∅⟩ := by
-  simp only [bfsOrderOK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hbfs
+  simp only [bfsOrderOK, KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hbfs
   obtain ⟨hp0, hl0, hfold⟩ := hbfs
   have hCN : cnt fa fb fp fl N = N := by
     rw [foldUp_eq] at hfold

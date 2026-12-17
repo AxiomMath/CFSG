@@ -7,6 +7,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1618k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Y1367b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Y1367c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,9 +50,9 @@ theorem exists_mem_normalizer_baum_F4 (h1222 : Stmt12_2_2_F4)
   have hK₀N : K₀ ≤ Subgroup.normalizer (V' : Set G) := le_sup_left.trans hHN
   have hTN : S.Tv ≤ Subgroup.normalizer (V' : Set G) := le_sup_right.trans hHN
 
-  have hcharF : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow (f := 2) (by rw [hF4]; norm_num)
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hF4]; norm_num)
   set Q₁ := autOn (S.Tv ⊓ K₀) W with hQ₁
-  have hQ₁syl : IsSylowTwoOf Q₁ (S.plus K) := hK₀im ▸ Setup.isSylowTwoOf_autOn hS₀ hK₀W
+  have hQ₁syl : IsSylowTwoOf Q₁ (S.plus K) := hK₀im ▸ AutOn.isSylowTwoOf_autOn hS₀ hK₀W
   set π : ↥(StSL 2 F) →* ↥(S.plus K) := e.symm.toMonoidHom with hπ
   obtain ⟨s, -, hsT⟩ := exists_conj_unitriangular (π := π) e.symm.injective e.symm.surjective
     hQ₁syl
@@ -64,12 +65,12 @@ theorem exists_mem_normalizer_baum_F4 (h1222 : Stmt12_2_2_F4)
     omega
   set xp : MulAut ↥W := ((π (slOf (s * tor μ * s⁻¹)) : ↥(S.plus K)) : MulAut ↥W) with hxp
   have hxpK : xp ∈ autOn K₀ W := hK₀im ▸ (π (slOf (s * tor μ * s⁻¹))).2
-  obtain ⟨⟨x, hxN⟩, hxK₀, hxe⟩ := Setup.mem_autOn_iff.1 hxpK
+  obtain ⟨⟨x, hxN⟩, hxK₀, hxe⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hxpK
   have hxpN : xp ∈ Subgroup.normalizer ((Q₁ : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) := hsT μ
 
   have hcharF' := hcharF
   have hsimp : IsSimpleGroup ↥(S.plus K) :=
-    @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo hF4.ge) e
+    @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 hF4.ge) e
   have hnsolv : ¬ Group.IsSolvable ↥(S.plus K) := fun hs => by
     have : Group.IsSolvable ↥(StSL 2 F) :=
       Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
@@ -133,8 +134,8 @@ theorem exists_mem_normalizer_baum_F4 (h1222 : Stmt12_2_2_F4)
           ⟨y, hyN⟩ * ⟨s₀, hs₀N⟩ * ⟨y, hyN⟩⁻¹ := rfl
       rw [e1, map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp hyQ _).mp
-        (Setup.mem_autOn_iff.2 ⟨⟨s₀, hs₀N⟩, hs₀, rfl⟩)
-    obtain ⟨⟨s₁, hs₁N⟩, hs₁, hs₁e⟩ := Setup.mem_autOn_iff.1 hq
+        (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨s₀, hs₀N⟩, hs₀, rfl⟩)
+    obtain ⟨⟨s₁, hs₁N⟩, hs₁, hs₁e⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hq
     have hc : y * s₀ * y⁻¹ * s₁⁻¹ ∈ Subgroup.centralizer ((W : Subgroup G) : Set G) := by
       have h1 : conjAct W (⟨y * s₀ * y⁻¹, hmN⟩ * (⟨s₁, hs₁N⟩ :
           ↥(Subgroup.normalizer ((W : Subgroup G) : Set G)))⁻¹) = 1 := by
@@ -154,7 +155,7 @@ theorem exists_mem_normalizer_baum_F4 (h1222 : Stmt12_2_2_F4)
     have hbT : b ∈ S.Tv := C1GN.baum_le S.Tv hb
     have hbN := hTN hbT
     obtain ⟨⟨s, hsN⟩, hs, hse⟩ :=
-      Setup.mem_autOn_iff.1 (hbaum (Setup.mem_autOn_iff.2 ⟨⟨b, hbN⟩, hb, rfl⟩))
+      CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hbaum (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨b, hbN⟩, hb, rfl⟩))
     set c := b * s⁻¹ with hc
     have hcV : c ∈ Subgroup.centralizer (V' : Set G) := by
       have h1 : conjAct V' ((⟨b, hbN⟩ : ↥(Subgroup.normalizer (V' : Set G))) *

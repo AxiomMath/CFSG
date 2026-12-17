@@ -214,7 +214,7 @@ theorem twoSubgroupsFourGenerated_of_le_MGrp [CoreLike G] {K K' W : Subgroup G}
     (hSM : (S : Subgroup G) ≤ MGrp Ω W) : TwoSubgroupsFourGenerated G := by
   intro P hP
   obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow Q S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow Q S
   have hle : conjSub g P ≤ (S : Subgroup G) := hg ▸ conjSub_mono hPQ
   have h4 := GenLE.conj (genLE_four_of_le_MGrp hs hd h8 hSM hle) g⁻¹
   have hP' : (conjSub g P).map (MulAut.conj g⁻¹).toMonoidHom = P := conjSub_inv_conjSub g P

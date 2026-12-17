@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.H156V9
 public import CFSG.Quasithin.Background.H156Irr
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,9 +51,6 @@ theorem aut_mul_apply {V : Type*} [CommGroup V] (g h : MulAut V) (x : V) :
     (g * h : MulAut V) x = g (h x) := rfl
 
 theorem aut_one_apply {V : Type*} [CommGroup V] (x : V) : (1 : MulAut V) x = x := rfl
-
-theorem aut_apply_inv {V : Type*} [CommGroup V] (g : MulAut V) (x : V) : g (g⁻¹ x) = x :=
-  MulAut.apply_inv_self V g x
 
 theorem tensAut_inv_apply {a : GL (Fin 3) (ZMod 2)} {c : GL (Fin 2) (ZMod 2)} {X X' : Mat32}
     (h : tensAut a c X = X') : tensAut a⁻¹ c⁻¹ X' = X := by
@@ -180,18 +178,22 @@ theorem mem_stabSub_V9 {g : MulAut W11} {cols : List ℕ} (hg : ActsBy g cols)
 @[expose] def cT2 : GL (Fin 2) (ZMod 2) :=
   mkGL 2 [2, 1] [2, 1] (by decide +kernel) (by decide +kernel)
 
+set_option maxRecDepth 100000 in
 theorem psiSpec_gA : PsiSpec gA aA cA :=
   psiSpec_of_cols actsBy_gA (by decide) (by decide) _ _ _ _ (by decide +kernel)
     (by decide +kernel) (by decide +kernel)
 
+set_option maxRecDepth 100000 in
 theorem psiSpec_gB : PsiSpec gB aB cB :=
   psiSpec_of_cols actsBy_gB (by decide) (by decide) _ _ _ _ (by decide +kernel)
     (by decide +kernel) (by decide +kernel)
 
+set_option maxRecDepth 100000 in
 theorem psiSpec_gT3 : PsiSpec gT3 aT3 cT3 :=
   psiSpec_of_cols actsBy_gT3 (by decide) (by decide) _ _ _ _ (by decide +kernel)
     (by decide +kernel) (by decide +kernel)
 
+set_option maxRecDepth 100000 in
 theorem psiSpec_gT2 : PsiSpec gT2 aT2 cT2 :=
   psiSpec_of_cols actsBy_gT2 (by decide) (by decide) _ _ _ _ (by decide +kernel)
     (by decide +kernel) (by decide +kernel)

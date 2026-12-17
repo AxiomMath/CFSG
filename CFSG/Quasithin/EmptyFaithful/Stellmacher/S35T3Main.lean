@@ -27,7 +27,7 @@ theorem step3 (hS : Sit H M S) (hII : CaseII H M) (h21 : S35.II.Step21 H M)
   have hCQ : ¬ Cen β K hKn ≤ pCoreOf 2 (stab β) := fun h => hxQ (h hC)
   obtain ⟨l₀, hl₀⟩ := exists_adj β
   have hl₀ : l₀ ∈ nbrs β := hl₀
-  have hl₀S : vtype l₀ = true := Std.vtype_nbr_S5 hβ hl₀
+  have hl₀S : vtype l₀ = true := S34.cii_vtype_true hβ hl₀
   obtain ⟨δ₀, δ₁, hδ₀, -, hδ₀β, -, -⟩ :=
     Std.exists_two_others hS hl₀S (Std.mem_nbrs_symm.mp hl₀)
   obtain ⟨δ'', -, hδ''β, hδ''δ, hall⟩ :=
@@ -55,7 +55,7 @@ theorem step3 (hS : Sit H M S) (hII : CaseII H M) (h21 : S35.II.Step21 H M)
       intro l hl
       obtain ⟨c, hcC, hcl⟩ := exists_smul_eq_of_normal_not_le hS.glob.amalg hl₀ hl
         (C := Cen β K hKn) (fun g hg => hg.1) (Cen_normal β K hKn) hCQ
-      have hlS := Std.vtype_nbr_S5 hβ hl
+      have hlS := S34.cii_vtype_true hβ hl
       have hu : c • δ₀ ∈ nbrs l := by
         have := (Std.smul_mem_nbrs_iff' c).mpr hδ₀
         rwa [hcl] at this

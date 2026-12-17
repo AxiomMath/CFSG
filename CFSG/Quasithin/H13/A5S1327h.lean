@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.A5S1327g
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,28 +22,10 @@ section Commuting
 
 variable {D : Type*} [Group D] {K Zc : Subgroup D}
 
-theorem exists_mul_of_mem_sup_comm (hcomm : ∀ k ∈ K, ∀ z ∈ Zc, k * z = z * k) {x : D}
-    (hx : x ∈ K ⊔ Zc) : ∃ k ∈ K, ∃ z ∈ Zc, x = k * z := by
-  have hZN : Zc ≤ Subgroup.normalizer (K : Set D) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer (K : Set D))
-    intro z hz
-    exact Subgroup.mem_centralizer_iff.mpr fun k hk => hcomm k hk z hz
-  have hx' : x ∈ ((K ⊔ Zc : Subgroup D) : Set D) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left K Zc hZN] at hx'
-  obtain ⟨k, hk, z, hz, rfl⟩ := hx'
-  exact ⟨k, hk, z, hz, rfl⟩
-
-theorem sup_le_normalizer_of_comm (hcomm : ∀ k ∈ K, ∀ z ∈ Zc, k * z = z * k) :
-    K ⊔ Zc ≤ Subgroup.normalizer (K : Set D) := by
-  refine sup_le Subgroup.le_normalizer ?_
-  refine le_trans ?_ (Subgroup.centralizer_le_normalizer (K : Set D))
-  intro z hz
-  exact Subgroup.mem_centralizer_iff.mpr fun k hk => hcomm k hk z hz
-
 theorem mem_of_mem_sup_of_two_pow [Finite D] (hcomm : ∀ k ∈ K, ∀ z ∈ Zc, k * z = z * k)
     (hZc : Nat.card ↥Zc = 3) (hKZ : K ⊓ Zc = ⊥) {x : D} (hx : x ∈ K ⊔ Zc) {n : ℕ}
     (hxn : x ^ 2 ^ n = 1) : x ∈ K := by
-  obtain ⟨k, hk, z, hz, rfl⟩ := exists_mul_of_mem_sup_comm hcomm hx
+  obtain ⟨k, hk, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   have hc : Commute k z := hcomm k hk z hz
   rw [hc.mul_pow] at hxn
   have hzK : z ^ 2 ^ n ∈ K := by
@@ -173,7 +159,7 @@ theorem normal_K {H : Subgroup G} (hTH : T ≤ H)
     K.Normal := by
   set π := QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(S.H0 H)) with hπ
   have hTI : T ≤ S.H0 H := hTH.trans le_sup_right
-  have hKN : K ⊔ Zc ≤ Subgroup.normalizer (K : Set _) := sup_le_normalizer_of_comm hc.comm
+  have hKN : K ⊔ Zc ≤ Subgroup.normalizer (K : Set _) := sup_le_normalizer_of_commute hc.comm
   have hle : S.H0 H ≤ ((Subgroup.normalizer (K : Set (↥(S.H0 H) ⧸
       CFSG.pPrimeCore 3 ↥(S.H0 H)))).comap π).map (S.H0 H).subtype := by
     refine (le_of_eq (eq_oTwoUpper_sup_of_isSylowTwoOf'
@@ -297,14 +283,14 @@ theorem exists_R1_not_comm (h331 : Stmt3_3_1)
   push Not at hall
   by_cases hPR : pCoreOf 2 H ⊓ oTwoUpper H ≤ S.R1
   · exact S.false_of_P_le_R1 h331 h311 hH hHZ hsolv hS3 hPR
-  obtain ⟨p, hpP, hpR⟩ := IsConcreteLE.not_le_iff_exists.1 hPR
+  obtain ⟨p, hpP, hpR⟩ := not_le_iff_exists_mem_notMem.1 hPR
   have hpT : p ∈ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTH) hpP.1
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTH) hpP.1
   have hpZ : ∀ z ∈ Zc, π ⟨p, hTI hpT⟩ * z * (π ⟨p, hTI hpT⟩)⁻¹ = z := by
     have hmem : π ⟨p, hTI hpT⟩ ∈ K ⊔ Zc := by
       rw [hc.sup_eq]
       exact S.map_oTwoUpper_le hpP.2
-    obtain ⟨k, hk, z', hz', he⟩ := exists_mul_of_mem_sup_comm hc.comm hmem
+    obtain ⟨k, hk, z', hz', he⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hmem
     intro z hz
     rw [he]
     have h1 : k * z = z * k := hc.comm k hk z hz
@@ -408,7 +394,7 @@ theorem map_L1_le_K {H : Subgroup G} (hTH : T ≤ H)
   have hlmem : π ⟨l, hlI⟩ ∈ K ⊔ Zc := by
     rw [hc.sup_eq]
     exact S.map_L1_le hl
-  obtain ⟨k, hk, z, hz, hkz⟩ := exists_mul_of_mem_sup_comm hc.comm hlmem
+  obtain ⟨k, hk, z, hz, hkz⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hlmem
   rw [hkz] at hconj ⊢
   have hk1 : π r * k * (π r)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hrNK k).mp hk
   have hz1 : π r * z * (π r)⁻¹ ∈ Zc := (Subgroup.mem_normalizer_iff.mp hrNZ z).mp hz

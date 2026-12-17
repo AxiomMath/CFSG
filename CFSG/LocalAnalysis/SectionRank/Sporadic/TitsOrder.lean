@@ -39,6 +39,7 @@ public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -50,9 +51,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.Root
   CFSG.Perm.Native
 open CFSG.Sporadic.Th.Native (ap invT invOK idT Table allIn wordT)
 
-theorem tits_chain_check : titsChainCheck = true :=
-  Certificates.certificate8033
-
 theorem titsChainCheck_parts :
     orbitOK nPts orbitPts genCols genTables = true ∧ genCols.size = 4 ∧
       (∀ s < 4, invOK nPts genTables[s]! (invT nPts genTables[s]!) = true) ∧
@@ -61,12 +59,12 @@ theorem titsChainCheck_parts :
       orbitSizes chainTreesT = [1755, 1024, 5, 4] ∧
       spanOK checkVecs (spanMasks checkVecs) = true ∧
       ∀ s : ℕ, s < 4 → chainWords[s]! = [(s : ℤ) + 1] := by
-  have h := tits_chain_check
+  have h := Certificates.certificate8033
   simp only [titsChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
-  refine ⟨h1, h2, fun s hs => (allIn_eq_true.1 h3) s (Nat.zero_le _) hs, h4, h5, h6, h7,
+  refine ⟨h1, h2, fun s hs => (KS.PK.mth_allIn_iff.1 h3) s (Nat.zero_le _) hs, h4, h5, h6, h7,
     fun s hs => ?_⟩
-  have := (allIn_eq_true.1 h8) s (Nat.zero_le _) hs
+  have := (KS.PK.mth_allIn_iff.1 h8) s (Nat.zero_le _) hs
   simpa using this
 
 theorem orbitOK_parts : orbitPts.size = nPts ∧ genTables.size = 4 ∧
@@ -77,9 +75,9 @@ theorem orbitOK_parts : orbitPts.size = nPts ∧ genTables.size = 4 ∧
   simp only [orbitOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨h1, h2.trans hc, fun i hi => ?_, fun i hi => ?_, fun s hs i hi => ?_⟩
-  · simpa using (allIn_eq_true.1 h3) i (Nat.zero_le _) hi
-  · simpa using (allIn_eq_true.1 h4) i (Nat.zero_le _) (by omega)
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 h5) s (Nat.zero_le _) (by rw [hc]; exact hs)))
+  · simpa using (KS.PK.mth_allIn_iff.1 h3) i (Nat.zero_le _) hi
+  · simpa using (KS.PK.mth_allIn_iff.1 h4) i (Nat.zero_le _) (by omega)
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h5) s (Nat.zero_le _) (by rw [hc]; exact hs)))
       i (Nat.zero_le _) hi
     simpa using this
 
@@ -116,11 +114,6 @@ theorem toEnd_pack_bitVec
   refine Finset.sum_congr rfl fun p hp => ?_
   rw [map_smul, toEnd_pack_posVec K L (Finset.mem_range.1 hp)]
 
-theorem posCoord_bitVec
-    {p : ℕ} (hp : p < 52) (m : ℕ) :
-    posCoord ReeTag.F4.tag K p (bitVec K m) = bitK K (m.testBit p) := by
-  rw [bitVec_eq_sum, posCoord_sum_smul_posVec hp]
-
 theorem bitVec_injective
     {a b : ℕ} (ha : a < 2 ^ 52) (hb : b < 2 ^ 52)
     (h : bitVec K a = bitVec K b) : a = b := by
@@ -128,7 +121,7 @@ theorem bitVec_injective
   intro p
   by_cases hp : p < 52
   · have := congrArg (posCoord ReeTag.F4.tag K p) h
-    rw [posCoord_bitVec hp, posCoord_bitVec hp] at this
+    rw [KC.F4Rank.posCoord_bitVec hp, KC.F4Rank.posCoord_bitVec hp] at this
     exact bitK_injective this
   · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num)
       (by omega))), Nat.testBit_lt_two_pow (lt_of_lt_of_le hb (Nat.pow_le_pow_right
@@ -228,19 +221,6 @@ theorem genG_smul_P
 
 variable (K) in
 noncomputable abbrev ptSet : Set (RootModule ReeTag.F4.tag K) := P K '' Set.Iio nPts
-
-theorem inv_smul_mem_of_finite {G Y : Type*} [Group G] [MulAction G Y] {g : G} {S : Set Y}
-    (hS : S.Finite) (h : ∀ y ∈ S, g • y ∈ S) : ∀ y ∈ S, g⁻¹ • y ∈ S := by
-  have hsub : (fun y => g • y) '' S ⊆ S := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have himg : (fun y => g • y) '' S = S := by
-    apply Set.eq_of_subset_of_ncard_le hsub _ hS
-    rw [Set.ncard_image_of_injective _ (MulAction.injective g)]
-  intro y hy
-  rw [← himg] at hy
-  obtain ⟨z, hz, rfl⟩ := hy
-  simpa using hz
 
 theorem genG_smul_mem
     {s : ℕ} (hs : s < 4) : ∀ v ∈ ptSet K, genG K s • v ∈ ptSet K := by
@@ -391,7 +371,7 @@ theorem sep
   have hbasis : ∀ c < 52, g • posVec ReeTag.F4.tag K c = posVec ReeTag.F4.tag K c := by
     intro c hc
     have h1 : xorSel (fun t => checkVecs[t]!) (spanMasks checkVecs)[c]! checkVecs.size = 2 ^ c := by
-      have := (allIn_eq_true.1 hspan) c (Nat.zero_le _) hc
+      have := (KS.PK.mth_allIn_iff.1 hspan) c (Nat.zero_le _) hc
       simpa using this
     have := hsum (spanMasks checkVecs)[c]! checkVecs.size le_rfl
     rwa [h1, bitVec_two_pow hc] at this

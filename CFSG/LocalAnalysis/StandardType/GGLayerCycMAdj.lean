@@ -27,7 +27,7 @@ theorem ggLayerLieTwo_adjointGroup_of_recipe {τ : Tag} {n p : ℕ}
   have hQ : LargeEvenRecipeChevalley τ.cartan (2 ^ n) false
       (fun R _ I _ => Nonempty (R ≃* adjointGroup τ K) ∧ ∀ r : R, MulAut.conj r ∈ I) :=
     ⟨K, inferInstance, inferInstance, hK, ⟨TableBExc.recipeEquiv τ K⟩,
-      fun r => conj_mem_largeEvenChevIDImage _ _ _ r⟩
+      fun r => LocalAnalysis.GLTheoremA.Y10GTri.tri_inn_mem_idImage _ _ _ r⟩
   obtain ⟨K', i1, i2, hK', ⟨⟨e⟩, hinn⟩, hP⟩ := hall _ hQ
   have hφ : ∀ l : adjointGroup τ K, e.symm.toMonoidHom (MulAut.conj h l) =
       MulAut.conj (e.symm h) (e.symm.toMonoidHom l) := fun l => by

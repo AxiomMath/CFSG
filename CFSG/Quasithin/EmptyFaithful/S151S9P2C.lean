@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151S9P2B
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -207,11 +208,6 @@ theorem charTwo_liftK [Finite G] {L S : Subgroup G} {H : Type} [Group H] [Finite
   have hcomm : (y : G) * x = x * y := Subgroup.mem_centralizer_iff.mp hxC (y : G) hyR
   have h1 : (⟨x, hxL⟩ : ↥L) * y = y * ⟨x, hxL⟩ := Subtype.ext hcomm.symm
   rw [← map_mul, ← map_mul, h1]
-
-theorem pCore_eq_subgroupOf_pCoreOf (K : Subgroup G) :
-    CFSG.pCore 2 ↥K = (pCoreOf 2 K).subgroupOf K := by
-  have h1 : CFSG.Open.pCore 2 ↥K = CFSG.pCore 2 ↥K := rfl
-  exact (Subgroup.comap_map_eq_self_of_injective K.subtype_injective _).symm
 
 theorem isModO2Surj_liftK [Finite G] {L S : Subgroup G} {H : Type} [Group H] [Finite H]
     {π : ↥L →* H} {P Kb Rb : Subgroup H} {e : ℕ} (c : LiftCtx L S π P Kb Rb e) :

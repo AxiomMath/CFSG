@@ -25,7 +25,7 @@ theorem exists_second_case_of_mQuot_eq_one {H A : Subgroup G}
             conjSubgroup (A ⊓ pCoreOf 2 (A ⊔ conjSubgroup A h)) h,
           x * b = b * x → b = 1 := by
   classical
-  have hA2 : IsPGroup 2 A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   obtain ⟨h, hh, hX⟩ := exists_not_isPGroup_sup_conj_of_not_le_pCore hAH hA2 hAO
   have hO : InCalO 1 (normalizer (A : Set G)) ⊥ A h :=
     inCalO_of_conj_inf_pCoreOf_le hAel (le_of_eq hk) hfb hh hX

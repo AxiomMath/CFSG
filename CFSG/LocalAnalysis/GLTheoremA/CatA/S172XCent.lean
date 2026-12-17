@@ -69,8 +69,8 @@ theorem commutator_mem_csIn {D : Subgroup Ω} (hDB : D ≤ B) {a c : ↥S}
       ⟨_, hza, by group⟩
     obtain ⟨zc, hzc', ec⟩ : ∃ z ∈ Subgroup.center ↥S, M.conjHom ⟨d, hDB hd⟩ c = z * c :=
       ⟨_, hzc, by group⟩
-    rw [ea, ec, CFSG.LocalAnalysis.GLTheoremA.I142N.comm_central_mul_left hza',
-      CFSG.LocalAnalysis.GLTheoremA.I142N.comm_central_mul_right hzc']
+    rw [ea, ec, StandardType.LinearFieldFix.commutator_mul_central_left hza',
+      StandardType.LinearFieldFix.commutator_mul_central_right hzc']
   have h2 := congrArg Subtype.val hconj
   rw [coe_conjHom] at h2
   exact mul_inv_eq_iff_eq_mul.1 h2

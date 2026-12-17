@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W18Asch66
 public import CFSG.LocalAnalysis.WeakClosure81.W18KernPack
 public import CFSG.LocalAnalysis.WeakClosure81.W18T189FourFacts
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -19,33 +21,6 @@ open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Quasithin C
 open scoped Pointwise commutatorElement MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem pgls_isPerfect_of_isSimpleGroup {X : Type} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Group.IsPerfect X := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have h1 : ⁅a, b⁆ ∈ commutator X :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at h1
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 h1)
-  · exact h
-
-private theorem pgls_center_eq_bot_of_isSimpleGroup {X : Type} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
-
-private theorem pgls_isQuasisimple_of_isSimpleGroup {X : Type} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  refine ⟨(pgls_isPerfect_of_isSimpleGroup hnab).commutator_eq_top, ?_⟩
-  have hcenter := pgls_center_eq_bot_of_isSimpleGroup hnab
-  exact MulEquiv.isSimpleGroup
-    ((QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot)
 
 private theorem pgls_genFittingFStar_map {Q Y : Type*} [Group Q] [Group Y] (e : Q ≃* Y) :
     (genFittingFStar Q).map e.toMonoidHom = genFittingFStar Y := by
@@ -108,7 +83,7 @@ theorem hyp66Shape_of_quotEquiv {H : Subgroup G} (hH : Shape185 H) {Y : Type} [G
         Or.inr (Or.inl ⟨p, f, hp, hp5, Or.inl ⟨h3, h4, hPX⟩⟩)
       have : IsSimpleGroup X := hSocle.isSimpleGroup
       have hnab : ∃ a b : X, a * b ≠ b * a := hSocle.exists_not_commute
-      have hq : CFSG.Open.IsQuasisimple X := pgls_isQuasisimple_of_isSimpleGroup hnab
+      have hq : CFSG.Open.IsQuasisimple X := UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
       have hqY : CFSG.Open.IsQuasisimple ↥(genFittingFStar Y) :=
         CFSG.Open.IsQuasisimple.of_mulEquiv (eF'.symm.trans eF) hq
       have : IsSimpleGroup ↥(genFittingFStar Y) :=
@@ -119,7 +94,7 @@ theorem hyp66Shape_of_quotEquiv {H : Subgroup G} (hH : Shape185 H) {Y : Type} [G
         have := congrArg (eF'.symm.trans eF) h
         simpa using this
       have hcenterY : Subgroup.center ↥(genFittingFStar Y) = ⊥ :=
-        pgls_center_eq_bot_of_isSimpleGroup hnabY
+        center_eq_bot_of_nonabelian hnabY
       have h3lt : 3 < p ^ f := by
         have hf1 : 1 ≤ f := hPX.admissible.2.1
         have hpf : 5 ≤ p ^ f :=
@@ -143,7 +118,7 @@ theorem hyp66Shape_of_quotEquiv {H : Subgroup G} (hH : Shape185 H) {Y : Type} [G
         Or.inr (Or.inl ⟨p, f, hp, hp5, Or.inr ⟨h3, h4, hPX⟩⟩)
       have : IsSimpleGroup X := hSocle.isSimpleGroup
       have hnab : ∃ a b : X, a * b ≠ b * a := hSocle.exists_not_commute
-      have hq : CFSG.Open.IsQuasisimple X := pgls_isQuasisimple_of_isSimpleGroup hnab
+      have hq : CFSG.Open.IsQuasisimple X := UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
       have hqY : CFSG.Open.IsQuasisimple ↥(genFittingFStar Y) :=
         CFSG.Open.IsQuasisimple.of_mulEquiv (eF'.symm.trans eF) hq
       have : IsSimpleGroup ↥(genFittingFStar Y) :=
@@ -154,7 +129,7 @@ theorem hyp66Shape_of_quotEquiv {H : Subgroup G} (hH : Shape185 H) {Y : Type} [G
         have := congrArg (eF'.symm.trans eF) h
         simpa using this
       have hcenterY : Subgroup.center ↥(genFittingFStar Y) = ⊥ :=
-        pgls_center_eq_bot_of_isSimpleGroup hnabY
+        center_eq_bot_of_nonabelian hnabY
       have h3lt : 3 < p ^ f := by
         have hf1 : 1 ≤ f := hPX.admissible.2.1
         have hpf : 5 ≤ p ^ f :=

@@ -62,7 +62,7 @@ theorem map_subtype_levi
     (N : E7Neighbour) :
     (N.levi K).map (adjointGroup .E7 K).subtype = rootSpan .E7 K (orthRoots N.root) := by
   rw [E7Neighbour.levi, subgroupOf_map_subtype,
-    inf_of_le_left (EPilot.rootSpan_le_adjointGroup' _)]
+    inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)]
 
 theorem mem_levi_of_coe_mem
     {N : E7Neighbour} {g : adjointGroup .E7 K}

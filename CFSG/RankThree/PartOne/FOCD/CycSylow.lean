@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.FOCD.ClassicalOuter
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -51,7 +52,7 @@ theorem innerComp_of_not_sq_dvd {p : ℕ} {T : Type} [Group T] [Finite T] [IsSim
   intro _ b y hbp hyp hby E hE
   by_cases hb1 : b = 1
   · subst hb1
-    rw [centralizer_one_eq_top] at hE
+    rw [StandardType.ExcNonsplit.centralizer_one_eq_top] at hE
     have hs : IsSimpleGroup ↥(⊤ : Subgroup T) := Subgroup.topEquiv.isSimpleGroup
     have hEtop : E = ⊤ := @eq_of_isComponentOf_simple T _ ⊤ E hs hE
     rw [hEtop]
@@ -66,7 +67,7 @@ theorem innerComp_of_not_sq_dvd {p : ℕ} {T : Type} [Group T] [Finite T] [IsSim
 theorem fieldInnerT_of_not_sq_dvd {p : ℕ} {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     (hnab : ∃ a b : T, a * b ≠ b * a) (hp : p.Prime) (hT : ¬ p ^ 2 ∣ Nat.card T)
     (hout : ¬ p ∣ Nat.card (Outer T)) : FieldInnerT p T :=
-  fieldInnerT_of_comp (center_eq_bot_of_nonab ‹IsSimpleGroup T› hnab)
+  fieldInnerT_of_comp (center_eq_bot_of_simple' ‹IsSimpleGroup T› hnab)
     (innerComp_of_not_sq_dvd hp hT) (outerComp_of_not_dvd_outer hp (dvd_refl _) hout)
 
 end CFSG.RankThree.PartOne.FOCD

@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.ReflExt.DepK
 public import Certificates.Data.CFSGNative.DepFrame.Check
 public import CFSG.Certificates.Kernel.ReflExt.NineKSound
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -35,7 +38,7 @@ theorem chkD_common {k : Nat} {sm : List Nat} {clo : List (Nat × Nat × Nat × 
   simp only [Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨_hp, -⟩, _hD⟩, -⟩, hG⟩, hclo⟩, hkind⟩ := h
   have hfact : Fact P.p.Prime := ⟨by rw [_hp]; norm_num⟩
-  rw [gensK_eqW _hp] at hG hclo hkind
+  rw [RXK.Snd.gensK_eq _hp] at hG hclo hkind
   obtain ⟨hWF, hwf⟩ := WF_of_gens _hp _hD hG
   have hclo' : cloK (Nat.mul 3 (ones P.D)) (Nat.mul 16 (Nat.sub P.D 1)) P.gens.length
       (P.gens.map (packR P)) (P.gens.map (packR P) ++ clo.map ent) clo P.gens.length 0
@@ -58,12 +61,12 @@ theorem chkD_common {k : Nat} {sm : List Nat} {clo : List (Nat × Nat × Nat × 
 
 theorem e6E_eq (i j : Nat) : e6E i j = e6Edge i j := by
   unfold e6E e6Edge
-  simp only [nbeqW]
+  simp only [nbeq_eq]
 
 theorem pair_cond6 (i j a b : Nat)
     (h : (bif e6E i j then Nat.beq (Nat.mod (Nat.mul a b) 3) 1 else Nat.beq a 0 && Nat.beq b 0)
       = true) : (if e6Edge i j then (a * b) % 3 == 1 else a == 0 && b == 0) = true := by
-  rw [e6E_eq, nbeqW, nbeqW, nbeqW] at h
+  rw [e6E_eq, nbeq_eq, nbeq_eq, nbeq_eq] at h
   cases hx : e6Edge i j
   · rw [hx] at h
     exact h
@@ -94,7 +97,7 @@ theorem weyl6_verify {r : WitK.Rec} (h : chkPtD P r = true) :
     simp only [xs, List.map_map]
     apply List.map_congr_left
     intro i hi
-    rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hsig i hi), List.getElem_map,
+    rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hsig i hi), List.getElem_map,
       Function.comp_apply, Function.comp_apply, List.getD_eq_getElem _ _ (hsig i hi)]
   rw [hSK] at k4 k5 k7
   set Sv := xs.map (·.1) with hSv
@@ -131,7 +134,7 @@ theorem weyl6_verify {r : WitK.Rec} (h : chkPtD P r = true) :
     have hsx := sig_vecs (hxs x hx)
     have h2 := List.all_eq_true.mp k4 (packR P x.1)
       (List.mem_map.mpr ⟨x.1, List.mem_map.mpr ⟨x, hx, rfl⟩, rfl⟩)
-    rw [Nat.beq_eq, packR3 hp, dotKW_pk hp hD] at h2
+    rw [Nat.beq_eq, RXK.Snd.packR3 hp, dotKW_pk hp hD] at h2
     rw [beq_iff_eq, Function.comp_apply, dotv_congr hsx.2 hsx.1, h2, hp]
   · rw [List.all_eq_true]
     intro i hi
@@ -160,17 +163,17 @@ theorem weyl6_verify {r : WitK.Rec} (h : chkPtD P r = true) :
       have hnK : ∀ l (hl : l < Sv.length), nthK (0, 0) (Sv.map (packR P)) l =
           packR P (Sv.getD l ⟨[], []⟩) := by
         intro l hl
-        rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
+        rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
           List.getD_eq_getElem _ _ hl]
       have ha : dotK (Nat.mul 16 (Nat.sub P.D 1)) (nthK (0, 0) (Sv.map (packR P)) i).2
           (nthK (0, 0) (Sv.map (packR P)) j).1 =
           P.dotv (P.sigmaVecs xs[i].2.1 xs[i].2.2).2 (P.sigmaVecs xs[j].2.1 xs[j].2.2).1 := by
-        rw [hnK i hiS, hnK j hjS, packR3 hp, packR3 hp, dotKW_pk hp hD,
+        rw [hnK i hiS, hnK j hjS, RXK.Snd.packR3 hp, RXK.Snd.packR3 hp, dotKW_pk hp hD,
           dotv_congr (hgetx i (by omega)).2 (hgetx j (by omega)).1]
       have hb : dotK (Nat.mul 16 (Nat.sub P.D 1)) (nthK (0, 0) (Sv.map (packR P)) j).2
           (nthK (0, 0) (Sv.map (packR P)) i).1 =
           P.dotv (P.sigmaVecs xs[j].2.1 xs[j].2.2).2 (P.sigmaVecs xs[i].2.1 xs[i].2.2).1 := by
-        rw [hnK i hiS, hnK j hjS, packR3 hp, packR3 hp, dotKW_pk hp hD,
+        rw [hnK i hiS, hnK j hjS, RXK.Snd.packR3 hp, RXK.Snd.packR3 hp, dotKW_pk hp hD,
           dotv_congr (hgetx j (by omega)).2 (hgetx i (by omega)).1]
       unfold pairOK6 at k
       rw [ha, hb] at k
@@ -197,7 +200,7 @@ theorem weyl6_verify {r : WitK.Rec} (h : chkPtD P r = true) :
     refine ⟨hw', fun j hj => ?_⟩
     rw [List.mem_range] at hj
     have hej := exprCols_spec _ _ _ w _ P.D he j hj
-    rw [shiftLeft_unit P hj, wordK_spec hp hD Sv w (fun l hl => hSvl ▸ hw' l hl), packR3 hp,
+    rw [shiftLeft_unit P hj, wordK_spec hp hD Sv w (fun l hl => hSvl ▸ hw' l hl), RXK.Snd.packR3 hp,
       appKW_pk hp hD] at hej
     have hv := vec_of_vecEq P ((pk_inj hp _ _).mp hej)
     apply vecEq_of_vec
@@ -263,19 +266,19 @@ theorem partD_verify (P : Pt) (B : Nat) (d : FDN) (h : ∀ i < 21, partD P B d i
   have h20 := h 20 (by norm_num)
   unfold partN at h0 h9 h14
   unfold partD at h15 h20
-  simp only [Nat.beq_refl, _root_.Bool.cond_true, beqF (by norm_num : (9 : Nat) ≠ 0),
-    beqF (by norm_num : (14 : Nat) ≠ 0), beqF (by norm_num : (14 : Nat) ≠ 9),
-    bltF (by norm_num : ¬ (9 : Nat) < 9), bltF (by norm_num : ¬ (14 : Nat) < 9),
-    bltF (by norm_num : ¬ (14 : Nat) < 14), Bool.cond_false] at h0 h9 h14
-  simp only [Nat.beq_refl, _root_.Bool.cond_true, bltF (by norm_num : ¬ (15 : Nat) < 15),
-    bltF (by norm_num : ¬ (20 : Nat) < 15), beqF (by norm_num : (20 : Nat) ≠ 15),
-    bltF (by norm_num : ¬ (20 : Nat) < 20), Bool.cond_false, Bool.true_and] at h15 h20
+  simp only [Nat.beq_refl, _root_.Bool.cond_true, nbeqF (by norm_num : (9 : Nat) ≠ 0),
+    nbeqF (by norm_num : (14 : Nat) ≠ 0), nbeqF (by norm_num : (14 : Nat) ≠ 9),
+    blt_false (by norm_num : ¬ (9 : Nat) < 9), blt_false (by norm_num : ¬ (14 : Nat) < 9),
+    blt_false (by norm_num : ¬ (14 : Nat) < 14), Bool.cond_false] at h0 h9 h14
+  simp only [Nat.beq_refl, _root_.Bool.cond_true, blt_false (by norm_num : ¬ (15 : Nat) < 15),
+    blt_false (by norm_num : ¬ (20 : Nat) < 15), nbeqF (by norm_num : (20 : Nat) ≠ 15),
+    blt_false (by norm_num : ¬ (20 : Nat) < 20), Bool.cond_false, Bool.true_and] at h15 h20
   have hmsk : ∀ k < 8, mskB (ptF P) P.D (cloE (gensK P) rows)
       (slc (Nat.succ (Nat.div bk.length 8)) k bk) = true := by
     intro k hk
     have := hN (k + 1) (by omega)
     unfold partN at this
-    simp only [beqF (by omega : k + 1 ≠ 0), Bool.cond_false,
+    simp only [nbeqF (by omega : k + 1 ≠ 0), Bool.cond_false,
       Nat.blt_eq.mpr (by omega : k + 1 < 9), _root_.Bool.cond_true] at this
     exact this
   have htg : ∀ k < 4, all2 (tagN (ptF P) P.D (gensK P).length (Nat.add (gensK P).length rows.length)
@@ -285,15 +288,15 @@ theorem partD_verify (P : Pt) (B : Nat) (d : FDN) (h : ∀ i < 21, partD P B d i
     intro k hk
     have := hN (k + 10) (by omega)
     unfold partN at this
-    simp only [beqF (by omega : k + 10 ≠ 0), beqF (by omega : k + 10 ≠ 9), Bool.cond_false,
-      bltF (by omega : ¬ k + 10 < 9), Nat.blt_eq.mpr (by omega : k + 10 < 14), _root_.Bool.cond_true] at this
+    simp only [nbeqF (by omega : k + 10 ≠ 0), nbeqF (by omega : k + 10 ≠ 9), Bool.cond_false,
+      blt_false (by omega : ¬ k + 10 < 9), Nat.blt_eq.mpr (by omega : k + 10 < 14), _root_.Bool.cond_true] at this
     exact this
   have hs2 : ∀ r < 4, allI (fun j rp => bne (Nat.beq (Nat.mod j 4) r) true || !(needs2D rp) ||
       s2N P (ptF P) (gensK P) (pk P.D P.x) cd rp) R1 0 = true := by
     intro r hr
     have := h (r + 16) (by omega)
     unfold partD at this
-    simp only [bltF (by omega : ¬ r + 16 < 15), beqF (by omega : r + 16 ≠ 15), Bool.cond_false,
+    simp only [blt_false (by omega : ¬ r + 16 < 15), nbeqF (by omega : r + 16 ≠ 15), Bool.cond_false,
       Nat.blt_eq.mpr (by omega : r + 16 < 20), _root_.Bool.cond_true] at this
     exact this
   change (Nat.beq P.p 3 && Nat.ble 1 P.D && Nat.ble P.D 9 && allK (reflOK (fdB 3 P.D)) (gensK P) &&
@@ -410,13 +413,13 @@ theorem partD_verify (P : Pt) (B : Nat) (d : FDN) (h : ∀ i < 21, partD P B d i
       exact absurd h2 (by decide)
     · rw [e] at h3
       exact h3
-    · rw [beqF e, Bool.cond_false, Bool.and_eq_true, Nat.beq_eq] at h3
+    · rw [nbeqF e, Bool.cond_false, Bool.and_eq_true, Nat.beq_eq] at h3
       obtain ⟨hk1, h3⟩ := h3
       refine ⟨hk1, fun e3 => ?_, fun e3 => ?_⟩
       · have e3' : Nat.beq rp.2.2.1.1 3 = true := by rw [e3]; rfl
         rw [e3', _root_.Bool.cond_true] at h3
         exact h3
-      · rw [beqF e3, Bool.cond_false, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.beq_eq] at h3
+      · rw [nbeqF e3, Bool.cond_false, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.beq_eq] at h3
         exact h3
   have hv0 : vFixN P = true := by
     unfold vFixN
@@ -513,7 +516,7 @@ theorem partD_verify (P : Pt) (B : Nat) (d : FDN) (h : ∀ i < 21, partD P B d i
     rcases tagN_cases ht with ⟨j', e1, -⟩ | ⟨j', u', e1, -, hj, hu, heq⟩ | ⟨j', u', e1, -⟩
     · exact absurd (List.cons.inj e1).1 (by decide)
     · obtain ⟨rfl, rfl⟩ := List.cons.inj (List.cons.inj e1).2
-      rw [nthK_eq', List.getD_eq_getElem _ _ hj] at heq
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hj] at heq
       obtain ⟨hca, hreal⟩ := hcanR i hi u _ hu heq
       have hget : T.reps0[j]? = some (mk0 P B R0[j]) := by
         change ((fillL (cn P.D) R0).map (mk0 P B))[j]? = _
@@ -552,7 +555,7 @@ theorem partD_verify (P : Pt) (B : Nat) (d : FDN) (h : ∀ i < 21, partD P B d i
     · exact absurd (List.cons.inj e1).1 (by decide)
     · exact absurd (List.cons.inj e1).1 (by decide)
     · obtain ⟨rfl, rfl⟩ := List.cons.inj (List.cons.inj e1).2
-      rw [nthK_eq', List.getD_eq_getElem _ _ hj] at heq
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hj] at heq
       obtain ⟨hca, hreal⟩ := hcanR i hi u _ hu heq
       have hget : T.reps[j]? = some (mk1D P cd R1[j]) := by
         change ((fillL (cn P.D) R1).map (mk1D P cd))[j]? = _
@@ -638,7 +641,7 @@ theorem partD_verify (P : Pt) (B : Nat) (d : FDN) (h : ∀ i < 21, partD P B d i
       rcases tag2N_cases ht2 with h' | h' | ⟨-, hk, hw, heq⟩ | h'
       all_goals try exact absurd h'.1 (by norm_num)
       obtain ⟨hpe, hde⟩ := hcdE cd[i] (List.getElem_mem hi)
-      rw [nthK_eq', List.getD_eq_getElem _ _ hk] at heq
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hk] at heq
       have hw' := Snd.ltAll_spec _ w hw
       have hpe1 : packR P1 (decR P1.D cd[i]) = cd[i] := hpe
       rw [← hpe1, Snd.cw_pack hL1 _ _ (gens_nth P1) w hw'] at heq
@@ -695,7 +698,7 @@ theorem partD_verify (P : Pt) (B : Nat) (d : FDN) (h : ∀ i < 21, partD P B d i
         have hpr : packR P1 Dl2[k].1 = packR P (decR P.D (packR P1 Dl2[k].1)) :=
           (Snd.packR_decR hp (Snd.canP_packR (P := P1) hp _)).symm
         rw [hpr] at has
-        simp only [Snd.packR3 hp, dotK_pk hp hD, Snd.nbeq] at has
+        simp only [Snd.packR3 hp, dotK_pk hp hD, nbeq_eq] at has
         refine Or.inl (Or.inr ⟨(Snd.rt P1 Dl2[k]).r, List.mem_map.mpr ⟨_,
           List.mem_flatMap.mpr ⟨Dl2[k], List.getElem_mem hk, by simp [hP1]⟩, rfl⟩, ?_⟩)
         exact has
@@ -766,7 +769,7 @@ theorem partD_verify (P : Pt) (B : Nat) (d : FDN) (h : ∀ i < 21, partD P B d i
     · exact absurd (List.cons.inj e1).1 (by decide)
     · exact absurd (List.cons.inj e1).1 (by decide)
     · obtain ⟨rfl, rfl⟩ := List.cons.inj (List.cons.inj e1).2
-      rw [nthK_eq', List.getD_eq_getElem _ _ hj] at heq
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hj] at heq
       obtain ⟨hca, -⟩ := hcanR i hi u _ hu heq
       have hget : T.reps[j]? = some (mk1D P cd R1[j]) := by
         change ((fillL (cn P.D) R1).map (mk1D P cd))[j]? = _
@@ -774,7 +777,7 @@ theorem partD_verify (P : Pt) (B : Nat) (d : FDN) (h : ∀ i < 21, partD P B d i
         rfl
       have hc' : (bne (Nat.beq 2 2) true || bne (Nat.beq (nthK r10 R1 j).2.1 0) true ||
           eqPM (fdB 3 P.D) P.D cd[i] (nthK r10 R1 j).1) = true := hc
-      rw [nthK_eq', List.getD_eq_getElem _ _ hj] at hc'
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hj] at hc'
       unfold centEntryOK
       rw [hget]
       by_cases hz : R1[j].2.1 = 0

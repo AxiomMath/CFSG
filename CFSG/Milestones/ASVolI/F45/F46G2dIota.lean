@@ -18,23 +18,13 @@ section Q
 
 variable {E : Type} [Group E] {M₁ M₂ : Subgroup E}
 
-theorem burnsideF46_g2d_Qx_le_stv {Y : Type} [Group Y] (c : Cpl M₁ M₂ Y) (p : ℕ)
-    (Gp : Subgroup E) : Qx p Gp c ≤ stv c c.xv := by
-  rw [stv_xv_eq_range]
-  exact Subgroup.map_le_range _ _
-
-theorem burnsideF46_g2d_Ql_le_stv {Y : Type} [Group Y] (c : Cpl M₁ M₂ Y) (p : ℕ)
-    (Gp : Subgroup E) : Ql p Gp c ≤ stv c c.lv := by
-  rw [burnsideF46_g2d_stv_lv_eq_map]
-  exact Subgroup.map_mono le_top
-
 theorem burnsideF46_g2d_Qu_xv {Y : Type} [Group Y] (c : Cpl M₁ M₂ Y) (p : ℕ) {Gp : Subgroup E}
     (hN : Gp.Normal) : Qu p Gp c c.xv = Qx p Gp c :=
-  Qvert_baseVert (burnsideF4b_QNormalized p hN c) false
+  Qvert_baseVert (burnsideF4k_QNormalized p hN c) false
 
 theorem burnsideF46_g2d_Qu_lv {Y : Type} [Group Y] (c : Cpl M₁ M₂ Y) (p : ℕ) {Gp : Subgroup E}
     (hN : Gp.Normal) : Qu p Gp c c.lv = Ql p Gp c :=
-  Qvert_baseVert (burnsideF4b_QNormalized p hN c) true
+  Qvert_baseVert (burnsideF4k_QNormalized p hN c) true
 
 end Q
 
@@ -73,7 +63,7 @@ theorem burnsideF46_g2d_iota_line_compl (hyp : HypF_4_4 .G2d 2 1 ⊤ M₁ M₂) 
   have hfix := (burnsideF46_g2d_Q_fix hyp (incl M₁ M₂)).2
   have hq1 : (incl M₁ M₂).graph.Adj (incl M₁ M₂).lv (q 1) := burnsideF45_adj_first (by norm_num) hq
   have hle : Ql 2 ⊤ (incl M₁ M₂) ≤ stv (incl M₁ M₂) (incl M₁ M₂).lv ⊓ stv (incl M₁ M₂) (q 1) :=
-    le_inf (burnsideF46_g2d_Ql_le_stv _ 2 ⊤) (hfix _ hq1)
+    le_inf (burnsideF46_Ql_le_stv _ 2 ⊤) (hfix _ hq1)
   have h2 := hc.inf_left hle inf_le_left
   have e : (q.stabPath : Subgroup (incl M₁ M₂).G0) =
       (stv (incl M₁ M₂) (incl M₁ M₂).lv ⊓ stv (incl M₁ M₂) (q 6)) ⊓
@@ -141,7 +131,7 @@ theorem burnsideF46_g2d_iota_relIndex (hyp : HypF_4_4 .G2d 2 1 ⊤ M₁ M₂)
   have hB := burnsideF46_g2d_iota_edge_pGroup hyp hw
   have hoP : oPPrime 2 (stv (incl M₁ M₂) (incl M₁ M₂).xv ⊓ stv (incl M₁ M₂) w) =
       stv (incl M₁ M₂) (incl M₁ M₂).xv ⊓ stv (incl M₁ M₂) w :=
-    le_antisymm (burnsideF45_g2d_oPPrime_le _) (burnsideF45_g2d_le_oPPrime hB)
+    le_antisymm (burnsideF4d_oPPrime_le _) (burnsideF45_g2d_le_oPPrime hB)
   rw [hoP] at htr hker
   have hthick := burnsideF45_q_G2d hyp rfl
   have hval := burnsideF4a_hval (incl_faithful M₁ M₂) (by rw [hthick.1]) (by rw [hthick.2])
@@ -149,7 +139,7 @@ theorem burnsideF46_g2d_iota_relIndex (hyp : HypF_4_4 .G2d 2 1 ⊤ M₁ M₂)
   have hcard2 : Nat.card ↥(CosetGeom.nbrs (incl M₁ M₂).xv \ {w}) = 2 := by
     rw [hcard]
     exact hthick.1
-  exact burnsideF46_g2d_relIndex_of (burnsideF46_g2d_Qx_le_stv _ 2 ⊤)
+  exact burnsideF46_g2d_relIndex_of (burnsideF46_Qx_le_stv _ 2 ⊤)
     (burnsideF46_g2d_Q_fix hyp (incl M₁ M₂)).1 hw htr hker hcard2 ⟨hw', hw'w⟩
 
 end Iota
@@ -181,9 +171,9 @@ theorem burnsideF46_g2d_data (hyp : HypF_4_4 .G2d 2 1 ⊤ M₁ M₂) {Y : Type} 
       qTwo := hthick.2
       transX := pathTrans_xv_transfer β hβ (incl M₁ M₂) hι 6 h8.1
       transL := pathTrans_lv_transfer β hβ (incl M₁ M₂) hι 5 h8.2.1
-      qn := burnsideF4b_QNormalized 2 inferInstance β
-      qx_le := burnsideF46_g2d_Qx_le_stv β 2 ⊤
-      ql_le := burnsideF46_g2d_Ql_le_stv β 2 ⊤
+      qn := burnsideF4k_QNormalized 2 inferInstance β
+      qx_le := burnsideF46_Qx_le_stv β 2 ⊤
+      ql_le := burnsideF46_Ql_le_stv β 2 ⊤
       fix_x := hfix.1
       fix_l := hfix.2
       compl_l := fun q hq => burnsideF4b_transfer_l hβ hι (by norm_num) _

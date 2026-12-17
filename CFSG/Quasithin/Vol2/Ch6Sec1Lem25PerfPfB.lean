@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25PerfInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2b
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -79,12 +80,6 @@ theorem benderLevi_of_leviData {S : Type} [Group S] [Finite S] {P : Subgroup S}
       have := hk.isNilpotent
       infer_instance, n, isBenderOf_sl2 hK hn⟩
 
-theorem dInf_eq_perfectCore' {S : Type} [Group S] [Finite S] (M : Subgroup S) :
-    dInf M = perfectCore M :=
-  le_antisymm
-    (le_perfectCore_of_perfect (dInf_le M) (Subgroup.isPerfect_iff.mp (dInf_isPerfect M)))
-    (le_dInf_of_perfect (Subgroup.isPerfect_iff.mpr (perfectCore_perfect M)) (perfectCore_le M))
-
 theorem liePerf_of_residual {S : Type} [Group S] [Finite S] {U : Subgroup S}
     {P : Fin 2 → Subgroup S} (hP : ResidualOvergroupsAt S U P) (hL : ∀ j, BenderLevi (P j))
     {X : Subgroup S} (hUX : U ≤ X) (hX : X ≠ ⊤) {Y : Subgroup S} (hYX : Y ≤ X)
@@ -98,7 +93,7 @@ theorem liePerf_of_residual {S : Type} [Group S] [Finite S] {U : Subgroup S}
     hYns (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hYX))
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 X hUX hX hXns
   have hD : perfectCore X = perfectCore (P j) := by
-    rw [← dInf_eq_perfectCore', ← dInf_eq_perfectCore', hd]
+    rw [← A5.Kc3G2.dInf_eq_perfectCore', ← A5.Kc3G2.dInf_eq_perfectCore', hd]
   have hYD : Y ≤ perfectCore (P j) := hD ▸ le_perfectCore_of_perfect hYX hperf
   rcases hL j with h0 | ⟨B, _, _, g, hg, hk, m, hm⟩
   · exact absurd (le_bot_iff.1 (h0 ▸ hYD)) hY

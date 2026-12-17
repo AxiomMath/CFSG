@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Local.P34S5Bal
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrNormalClosure
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -17,23 +19,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 section Aux
-
-omit [Finite G] in
-theorem mem_sup_zpowers_invol {z u y : G} (hz : z * z = 1) (hu : u * u = 1) (hzu : z * u = u * z)
-    (hy : y ∈ zpowers z ⊔ zpowers u) : y = 1 ∨ y = z ∨ y = u ∨ y = z * u := by
-  have hone : ∀ {c : G}, c * c = 1 → ∀ a ∈ zpowers c, a = 1 ∨ a = c := by
-    intro c hc a ha
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    have h2 : c ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hc
-    rw [zpow_eq_zpow_emod k h2]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left; rw [h, zpow_zero]
-    · right; rw [h, zpow_one]
-  have hcomm : ∀ a ∈ zpowers z, ∀ b ∈ zpowers u, a * b = b * a := by
-    rintro a ⟨i, rfl⟩ b ⟨j, rfl⟩
-    exact (Commute.zpow_zpow (hzu : Commute z u) i j).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_comm hcomm).1 hy
-  rcases hone hz a ha with rfl | rfl <;> rcases hone hu b hb with rfl | rfl <;> simp
 
 omit [Finite G] in
 theorem card_of_isDihedralTwoGroup {D : Subgroup G} {n : ℕ} (h : IVK.IsDihedralTwoGroup ↥D n) :
@@ -74,9 +59,6 @@ theorem center_map_of_cj_eq {c : G} {H K : Subgroup G} (h : cj c H = K) :
     (center ↥K).map K.subtype = cj c ((center ↥H).map H.subtype) := by
   subst h
   exact center_map_cj c H
-
-omit [Finite G] in
-theorem pLayerOf_le_P27 (p : ℕ) (H : Subgroup G) : pLayerOf p H ≤ H := sSup_le fun _ hL => hL.1
 
 omit [Finite G] in
 theorem pLayerOf_two_perfect_P27 (H : Subgroup G) :
@@ -453,7 +435,7 @@ theorem l4_out {z t u x : G} {S US : Subgroup G} {a q : ℕ} {Z X : Set G}
       index := by rw [Subgroup.relIndex_eq_one.2 hTle]; norm_num
       D₁_normal := by
         intro s hs d hd
-        obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := (mem_sup_of_comm hcomm).1 (hTle hs)
+        obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 (hTle hs)
         have hbd : b₁ * d = d * b₁ := (hcomm d hd b₁ hb₁).symm
         have e : a₁ * b₁ * d * (a₁ * b₁)⁻¹ = a₁ * d * a₁⁻¹ := by
           calc a₁ * b₁ * d * (a₁ * b₁)⁻¹ = a₁ * (b₁ * d) * b₁⁻¹ * a₁⁻¹ := by group

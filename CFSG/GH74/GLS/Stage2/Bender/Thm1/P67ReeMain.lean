@@ -8,6 +8,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FRee
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Mult
 public import CFSG.RankThree.Chevalley.SteinbergCFSmallReeComponentCores
 public import CFSG.LieType.Steinberg.CentralExt.SmallReeMultiplier
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Ree.SmallReeOuterThreeKernel
 
 public section
 
@@ -47,12 +49,6 @@ theorem ree_false_of_rp (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a + 1))
   exact false_of_rp_data ree_holds hcen (ree_pCharData ha hK) (fun x _ => Subgroup.mem_top _)
     le_top le_top h2 h3 ⟨v, hvV, hv1, hvinn⟩
 
-theorem reeGammaFieldAut_uIn (hK : Nat.card K = 3 ^ (2 * a + 1)) (σ : K ≃+* K) (t b c : K) :
-    ReeTag.G2.reeGammaFieldAut K a σ (uIn hK t b c) = uIn hK (σ t) (σ b) (σ c) := by
-  apply Subtype.ext
-  rw [ReeTag.coe_reeGammaFieldAut, uIn_val, uIn_val]
-  exact entrywise_smallReeCoord σ.toRingHom t b c
-
 theorem reeGammaFieldAut_longestIn (σ : K ≃+* K) {w₀ : WeylGroup ReeTag.G2.tag}
     (hw₀ : ∀ w, (coxeterSystem ReeTag.G2.tag).length w ≤
       (coxeterSystem ReeTag.G2.tag).length w₀) :
@@ -73,7 +69,7 @@ theorem ree_false_of_large (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a + 1)) {r
   have : Fact r.Prime := ⟨hr⟩
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.G2.reeGamma K a →* MulAut (ReeTag.G2.reeGamma K a)) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   by_cases hVinn : ∀ v ∈ V, v ∈
       (MulAut.conj : ReeTag.G2.reeGamma K a →* MulAut (ReeTag.G2.reeGamma K a)).range
   ·
@@ -123,7 +119,7 @@ theorem ree_false_of_large (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a + 1)) {r
       have h1 : δ * ζ * δ⁻¹ = 1 := by
         refine ree_aut_trivial_of_fix_subfield hK ha hrf hkc hw₀ (fun t ht => ?_)
           (hfixσ _ (reeGammaFieldAut_longestIn σ hw₀)) (by rw [hord]; exact hζcop)
-        exact hfixσ _ (by rw [reeGammaFieldAut_uIn hK, ht, map_zero])
+        exact hfixσ _ (by rw [OddStandard.GH71.S55.ree_fieldAut_uIn hK, ht, map_zero])
       have h2 : ζ = δ⁻¹ * (δ * ζ * δ⁻¹) * δ := by group
       rw [h2, h1]
       group
@@ -131,7 +127,7 @@ theorem ree_false_of_large (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a + 1)) {r
 end ReeMain
 
 theorem cf67CoreFull_Ree (Y : Type) [Group Y] [Finite Y] (hY : FRee Y) : CF67CoreFull Y := by
-  obtain ⟨f, hRee⟩ := reeTitsModel_of_FRee hY
+  obtain ⟨f, hRee⟩ := Signalizer.Ivk8.kn_ree_model hY
   obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ :=
     CFSG.RankThree.Chevalley.exists_mulEquiv_reeGamma_G2_of_reeTitsModel hRee
   refine CF67CoreFull.of_mulEquiv e ?_
@@ -148,7 +144,7 @@ theorem cf67CoreFull_Ree (Y : Type) [Group Y] [Finite Y] (hY : FRee Y) : CF67Cor
 
 theorem ree_card_center_eq_one {J : Type} [Group J] [Finite J] (hJ : CFSG.IsQuasisimple J)
     (hY : FRee (J ⧸ Subgroup.center J)) : Nat.card (Subgroup.center J) = 1 := by
-  obtain ⟨f, hRee⟩ := reeTitsModel_of_FRee hY
+  obtain ⟨f, hRee⟩ := Signalizer.Ivk8.kn_ree_model hY
   obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ :=
     CFSG.RankThree.Chevalley.exists_mulEquiv_reeGamma_G2_of_reeTitsModel hRee
   have hZ : Subgroup.center (ReeTag.G2.reeGamma K a) = ⊥ := ReeTag.center_reeGamma_G2_eq_bot hK

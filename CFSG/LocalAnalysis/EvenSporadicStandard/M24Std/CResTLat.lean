@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResTBasic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.EvenSporadicStandard.M24Std
 
 open Subgroup Equiv Equiv.Perm
 open scoped commutatorElement
-
-set_option maxRecDepth 100000 in
-theorem centralizer_alt_six (g : Perm (Fin 6)) (h : ∀ a ∈ alternatingGroup (Fin 6), g * a = a * g) :
-    g = 1 := by
-  have key : ∀ g : Equiv.Perm (Fin 6), g * (c[0, 1, 2] : Perm (Fin 6)) = c[0, 1, 2] * g →
-      g * (c[0, 1, 3] : Perm (Fin 6)) = c[0, 1, 3] * g →
-      g * (c[0, 4, 5] : Perm (Fin 6)) = c[0, 4, 5] * g → g = 1 := by
-    decide
-  apply key g
-  · exact h _ (by rw [mem_alternatingGroup]; decide)
-  · exact h _ (by rw [mem_alternatingGroup]; decide)
-  · exact h _ (by rw [mem_alternatingGroup]; decide)
 
 variable {Y : Type} [Group Y]
 

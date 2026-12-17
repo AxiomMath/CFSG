@@ -28,7 +28,7 @@ theorem elemV (c : BL.Ctx z 2 Z A T) (hti : HSTI z)
 
 theorem sq_mem_ET (c : BL.Ctx z 2 Z A T) {g b : G} (hgT : conjugate Z g ≤ (T : Subgroup G))
     (hb : b ∈ conjugate Z g) : b * b ∈ ET (T : Subgroup G) z := by
-  have hx : g * b * g⁻¹ ∈ Z := Width.mem_conjugate_iff.mp hb
+  have hx : g * b * g⁻¹ ∈ Z := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb
   have hbb : b * b = g⁻¹ * (g * b * g⁻¹) ^ 2 * g := by rw [pow_two]; group
   rcases Width.sq_F c.hD c.hz (c.Z_le_F hx) with h | h
   · rw [hbb, h, mul_one, inv_mul_cancel]

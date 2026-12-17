@@ -50,7 +50,7 @@ theorem fixV_comm_eq_UT
     hMB24Greedy e hXR (isElemAbelian2_iff.2 hXe) hX
   have hact := chainAct24 e g
   have hlen : l.length = 6 := by
-    have h := card_of_chainSub hchain (chainAut24_injective e g) hind
+    have h := ASVolI.AppH.chain_card hchain (chainAut24_injective e g) hind
     rw [hX] at h
     exact (Nat.pow_right_injective le_rfl h).symm
   have hfm : (fixMasks 11 act24s2 l).length = 8 := by

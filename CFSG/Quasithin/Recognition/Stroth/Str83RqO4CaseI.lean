@@ -11,6 +11,7 @@ import CFSG.GroupTheory.CommutatorCentralizerIn
 import CFSG.GroupTheory.CoprimeActionSupport.CoprimeSeries
 import CFSG.GroupTheory.HuppertProduct.Quotient
 import CFSG.GroupTheory.PGroup.FixedCommutatorNormalizer
+import CFSG.Shared.Quasithin.Recognition.Stroth.BenderH7
 
 public section
 
@@ -23,11 +24,6 @@ open CFSG.GroupTheory.CoprimeActionSupport
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_map_conj_iff {H : Subgroup G} {g y : G} :
-    y ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 omit [Finite G] in
 private theorem mem_iff_mem_conj_inv {H : Subgroup G} {g y : G}

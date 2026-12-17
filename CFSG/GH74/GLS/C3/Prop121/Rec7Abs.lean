@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Prop121.CentralQuot
 public import CFSG.GH74.GLS.C3.Prop121.Alt8Coset
 public import CFSG.GH74.GLS.C3.Layer3.A8Cover
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -41,12 +44,6 @@ theorem hom_alt7_trivial {N : Subgroup M} (hN : ∀ a ∈ N, ∀ b ∈ N, a * b 
   · intro k
     have : k ∈ δ.ker := by rw [h]; exact Subgroup.mem_top _
     exact MonoidHom.mem_ker.1 this
-
-theorem card_mulAut_alt7 : Nat.card (MulAut (alternatingGroup (Fin 7))) = 5040 := by
-  have hbij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 7
-    (by norm_num) (by norm_num)
-  rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_perm]
-  simp [Nat.factorial]
 
 variable [Finite M]
 
@@ -103,7 +100,7 @@ theorem not_normal_alt7 {t₀ : M} (hc : ∀ m : M, m * t₀ = t₀ * m)
   have hle : Nat.card (M ⧸ zpowers t₀) ≤ Nat.card (MulAut ↥H) :=
     Nat.card_le_card_of_injective φ hφ
   have h5 : Nat.card (MulAut ↥H) = 5040 := by
-    rw [Nat.card_congr (MulAut.congr eH).toEquiv, card_mulAut_alt7]
+    rw [Nat.card_congr (MulAut.congr eH).toEquiv, EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven]
   omega
 
 theorem exists_hom_alt8 {t₀ : M} (hc : ∀ m : M, m * t₀ = t₀ * m) (ht₃ : t₀ ^ 3 = 1) (ht₁ : t₀ ≠ 1)
@@ -113,7 +110,7 @@ theorem exists_hom_alt8 {t₀ : M} (hc : ∀ m : M, m * t₀ = t₀ * m) (ht₃ 
     ∃ η : M →* alternatingGroup (Fin 8), Function.Surjective η ∧ η.ker = zpowers t₀ := by
   classical
   have hNn : (zpowers t₀).Normal := zpowers_normal_of_central hc
-  have hN3 : Nat.card ↥(zpowers t₀) = 3 := card_zpowers_three ht₃ ht₁
+  have hN3 : Nat.card ↥(zpowers t₀) = 3 := card_zpowers_of_cube_one ht₃ ht₁
   have hXcard : Nat.card (M ⧸ zpowers t₀) = 20160 := by
     have h1 := (zpowers t₀).card_mul_index
     rw [hN3, hcard, Subgroup.index_eq_card] at h1
@@ -148,7 +145,7 @@ theorem exists_complement_alt8 {t₀ : M} (hc : ∀ m : M, m * t₀ = t₀ * m) 
     exact ((show Commute m' t₀ from hc m').zpow_right i).eq
   have hk3 : IsPGroup 3 ↥η.ker := by
     rw [hker]
-    exact IsPGroup.of_card (n := 1) (by rw [card_zpowers_three ht₃ ht₁]; norm_num)
+    exact IsPGroup.of_card (n := 1) (by rw [card_zpowers_of_cube_one ht₃ ht₁]; norm_num)
   obtain ⟨L₀, hL0inf, hL0sup, hL0⟩ :=
     CFSG.GH74.GLS.Layer3.exists_complement_of_central_three_alt8 η hsurj hkerc hk3
   rw [hker] at hL0inf hL0sup

@@ -7,8 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Hexads
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count
 public import CFSG.Sporadic.Schreier.M22Data
 public meta import CFSG.Sporadic.Schreier.M22Data
-public import Certificates.Certificate2035
 public import Certificates.Data.CFSGNative.Mathieu.M22
+import Certificates.Kernel.LocalComp.M22Triples
 
 public section
 
@@ -16,18 +16,11 @@ namespace CFSG.ComponentClassification.WittDesign
 
 open MulAction CFSG.Sporadic.Mathieu
 
-theorem count_stabilizer_triple : m22Count (fun g => g 0 = 0 ∧ g 1 = 1 ∧ g 2 = 2) = 48 :=
-  Certificates.certificate2035
-
-theorem card_stabilizer_baseTriple : Nat.card (stabilizer M22 baseTriple) = 48 := by
-  rw [← count_stabilizer_triple, ← card_m22_subtype]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_stabilizer_baseTriple_iff)
-
 theorem isMultiplyPretransitive_M22 : IsMultiplyPretransitive M22 (Fin 22) 3 := by
   refine (isPretransitive_iff_orbit_eq_univ baseTriple).2 ?_
   have hcard : Nat.card (orbit M22 baseTriple) = 9240 := by
     have h := card_orbit_mul_card_stabilizer baseTriple
-    rw [card_stabilizer_baseTriple, show (443520 : ℕ) = 9240 * 48 by norm_num] at h
+    rw [CertificateChecks.KernelLC.card_stabilizer_baseTriple', show (443520 : ℕ) = 9240 * 48 by norm_num] at h
     exact Nat.eq_of_mul_eq_mul_right (by norm_num) h
   have huniv : Nat.card (Fin 3 ↪ Fin 22) = 9240 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_embedding_eq]

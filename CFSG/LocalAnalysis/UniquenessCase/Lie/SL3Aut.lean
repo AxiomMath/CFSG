@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Shared
 public import CFSG.Quasithin.Vol2.KGFactSL3
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -211,7 +212,7 @@ theorem uc22pwI3_key [Finite K] [CharP K 2] (ν : MulAut (SpecialLinearGroup (Fi
     (hν : ∀ s, s ∈ unitriangular 3 K ↔ ν s ∈ unitriangular 3 K) :
     ∃ i : ℕ, ∀ a : Kˣ, ν (uc22pwI3dSL K a) * (uc22pwI3dSL K (a ^ 2 ^ i))⁻¹ ∈ unitriangular 3 K := by
   obtain ⟨A, φ, ε, hε, hνeq⟩ := CFSG.Quasithin.H13.Ch4.KGSL3.exists_standard ν
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow φ
+  obtain ⟨i, hi⟩ := exists_frob_pow φ
   refine ⟨i, fun a => ?_⟩
   have hpre : ∀ u₁ ∈ unitriangular 3 K, ν.symm u₁ ∈ unitriangular 3 K ∧ ν (ν.symm u₁) = u₁ := by
     intro u₁ hu₁
@@ -339,7 +340,7 @@ theorem uc22pwI3_upper_sup_Jsl [CharP K 2] :
   obtain ⟨hAeq, -⟩ := borel_overgroups A hBA
   have hcuts : borelOvergroupCuts A = ∅ := by
     by_contra hne
-    obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.mp hne
     have hwA : uc22pwI3Jsl K ∈ A := Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
     rw [hAeq] at hwA
     have hw' := (mem_flagStabilizer.mp hwA) i hi
@@ -363,14 +364,6 @@ theorem uc22pwI3_center_scalar {z : SpecialLinearGroup (Fin 3) K}
     rw [scalars_eq_center]
     exact hz
   exact this
-
-theorem uc22pwI3_center_pow_three {z : SpecialLinearGroup (Fin 3) K}
-    (hz : z ∈ Subgroup.center (SpecialLinearGroup (Fin 3) K)) : z ^ 3 = 1 := by
-  obtain ⟨c, hc, hzc⟩ := uc22pwI3_center_scalar hz
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  rw [Matrix.SpecialLinearGroup.coe_pow, hzc, ← map_pow, ← Units.val_pow_eq_pow_val, hc]
-  simp
 
 theorem uc22pwI3_dSL_eq_one_of_mul_center {c : Kˣ} {u z : SpecialLinearGroup (Fin 3) K}
     (hu : u ∈ unitriangular 3 K) (hz : z ∈ Subgroup.center (SpecialLinearGroup (Fin 3) K))

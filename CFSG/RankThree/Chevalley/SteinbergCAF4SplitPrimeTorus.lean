@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergCAG2ToralPrimePlane
 public import CFSG.RankThree.Chevalley.SteinbergCEF4LatticeTools
 public import CFSG.LieType.Chevalley.GraphFixedParabolicSelfCentralizing
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -125,14 +127,6 @@ theorem rootDiagUnit_pow_val_add {τ : Tag} {p : ℕ} [NeZero p] {ζ : kˣ} (hζ
   rw [hζ] at h
   rw [Pi.mul_apply, ← pow_add, ZMod.val_add, h]
 
-theorem eq_of_pow_val_eq_pow_val {p : ℕ} [NeZero p] {ζ : kˣ} (hζ : orderOf ζ = p)
-    {m n : ZMod p} (h : ζ ^ m.val = ζ ^ n.val) : m = n := by
-  refine ZMod.val_injective p (pow_injOn_Iio_orderOf ?_ ?_ h)
-  · rw [Set.mem_Iio, hζ]
-    exact ZMod.val_lt m
-  · rw [Set.mem_Iio, hζ]
-    exact ZMod.val_lt n
-
 theorem exists_pow_val_eq_of_pow_eq_one {p : ℕ} [NeZero p] {ζ : kˣ} (hζ : orderOf ζ = p)
     {b : kˣ} (hb : b ^ p = 1) : ∃ m : ZMod p, ζ ^ m.val = b := by
   have hprim : IsPrimitiveRoot ζ p := hζ ▸ IsPrimitiveRoot.orderOf ζ
@@ -243,7 +237,7 @@ theorem F4_bijOn_rootDiagUnit_pow_val [NeZero p] {ζ : kˣ} (hζ : orderOf ζ = 
       Set.univ {h : ModGL .F4 k | h ∈ torusGroup .F4 k ∧ h ^ p = 1} := by
   refine ⟨fun x _ => F4_rootDiagUnit_pow_val_mem hζ x, fun x _ y _ hxy => ?_, fun h hh => ?_⟩
   · funext i
-    exact eq_of_pow_val_eq_pow_val hζ (congrFun (rootDiagUnit_injective hxy) i)
+    exact eq_of_pow_val_eq hζ (congrFun (rootDiagUnit_injective hxy) i)
   · obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh.1
     have hap' : rootDiagUnit .F4 (a ^ p) = rootDiagUnit .F4 1 := by
       rw [← rootDiagUnit_pow, hh.2, rootDiagUnit_one]
@@ -328,7 +322,7 @@ theorem F4_adjointGroup_inf_centralizer_torusPow
         {α : Fin Tag.F4.rank → ℤ | IsRoot .F4 α ∧ 0 < height α}) (fun α hα => hα.2) hu)
       (A := Set.range fun i => Pi.mulSingle i ζ) (fun α hα _ => ?_) ?_
     · obtain ⟨i, hi⟩ := F4_exists_rootChar_mulSingle_ne_one (p := p)
-        (by have := five_le_of_prime_of_three_lt hp hp3; omega) hζ hα
+        (by have := five_le_of_prime hp hp3; omega) hζ hα
       exact ⟨_, ⟨i, rfl⟩, hi⟩
     · rintro _ ⟨i, rfl⟩
       have hd := (mem_toralCentralizer.1 (hX i)).2
@@ -404,7 +398,7 @@ theorem F4_centralizer_eq_torusGroup_of_regular
   have hwx : w ∈ charStabilizer x := fun v => by
     have h1 := hw v
     rw [hax, hax] at h1
-    exact eq_of_pow_val_eq_pow_val hζ h1
+    exact eq_of_pow_val_eq hζ h1
   have hkerx : charRootKernel x = ∅ := Set.eq_empty_of_forall_notMem fun α hα =>
     hreg α hα.1 (by rw [hax, hα.2, ZMod.val_zero, pow_zero])
   rw [charStabilizer_eq_closure hp3 x, hkerx] at hwx

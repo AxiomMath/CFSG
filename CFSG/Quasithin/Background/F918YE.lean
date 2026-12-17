@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.D2Decomp
 public import CFSG.Quasithin.Background.A1cA131
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,22 +12,13 @@ namespace CFSG.Quasithin
 open CFSG.Assembly.LowTwoRank CFSG.LieType.BorelTits
 open Matrix (SpecialLinearGroup)
 
-private theorem ye_eq_one_of_eq_inv {G : Type*} [Group G] {x : G} (h3 : x ^ 3 = 1)
-    (h : x = x⁻¹) : x = 1 := by
-  have h2 : x * x = 1 := by
-    nth_rewrite 2 [h]
-    exact mul_inv_cancel x
-  calc x = x * (x * x) := by rw [h2, mul_one]
-    _ = x ^ 3 := (pow_three x).symm
-    _ = 1 := h3
-
 private theorem ye_cyclic_three {H : Type*} [Group H] [Finite H] [IsCyclic H] {x y : H}
     (hx : x ^ 3 = 1) (hx1 : x ≠ 1) (hy : y ^ 3 = 1) (hy1 : y ≠ 1) : y = x ∨ y = x⁻¹ := by
   classical
   have := Fintype.ofFinite H
   by_contra hne
   push Not at hne
-  have hx2 : x ≠ x⁻¹ := fun h => hx1 (ye_eq_one_of_eq_inv hx h)
+  have hx2 : x ≠ x⁻¹ := fun h => hx1 (eq_one_of_eq_inv_of_pow_three hx h)
   have hsub : ({1, x, x⁻¹, y} : Finset H) ⊆ Finset.univ.filter (fun a : H => a ^ 3 = 1) := by
     intro a ha
     simp only [Finset.mem_insert, Finset.mem_singleton] at ha
@@ -89,13 +81,6 @@ private theorem ye_exists_N {M : Type*} [Group M] {A B c T : M} (hA3 : A ^ 3 = 1
     intro x hx
     have := hle hx
     simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hTinv] using this
-
-private theorem ye_commute_of_conj {G : Type*} [Group G] {T x : G} (hT2 : T * T = 1)
-    (h : T * x * T = x) : Commute T x := by
-  show T * x = x * T
-  calc T * x = T * x * (T * T) := by rw [hT2, mul_one]
-    _ = T * x * T * T := (mul_assoc _ _ _).symm
-    _ = x * T := by rw [h]
 
 private theorem ye_zpowers_le_normalizer {M : Type*} [Group M] {N : Subgroup M} {T : M}
     (hT2 : T * T = 1) (hTN : ∀ x ∈ N, T * x * T ∈ N) :
@@ -179,7 +164,7 @@ private theorem ye_core {S : Type} {M : Type*} [Group S] [Finite S] [Group M] [F
           _ = ν * A⁻¹ * T := (mul_assoc _ _ _).symm
       have h2 : A * ν = ν * A⁻¹ := mul_right_cancel h1
       have h3 : ν * A = ν * A⁻¹ := by rw [← h2]; exact (hNcomm A hNA ν hν).symm
-      exact hA1 (ye_eq_one_of_eq_inv hA3 (mul_left_cancel h3))
+      exact hA1 (eq_one_of_eq_inv_of_pow_three hA3 (mul_left_cancel h3))
   have hT'2 : T' * T' = 1 := Subtype.ext hT2
   have hT'1 : T' ≠ 1 := fun h => hT1 (congrArg Subtype.val h)
   have hTbarp : IsPGroup 2 ↥(Subgroup.zpowers T') := by

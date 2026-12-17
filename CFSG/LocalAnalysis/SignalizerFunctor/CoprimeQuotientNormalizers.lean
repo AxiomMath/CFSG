@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.LocalSylowIntersections
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalPrimeSupplements
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

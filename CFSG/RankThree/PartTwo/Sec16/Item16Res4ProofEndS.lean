@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec16.Item1621StepsProofEnd
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ThompsonPQ
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.RankThree.PartTwo.Sec16.Item16TailEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,12 +64,12 @@ theorem step1623EndS_of (hRep : Step1623EndRep) : Step1623EndS := by
   have hAR : A ≤ Subgroup.normalizer (R : Set G) := hRmin.prop.1.1.1.1.2.2
   have hAC : A ≤ Subgroup.normalizer
       ((Subgroup.centralizer (R : Set G) : Subgroup G) : Set G) :=
-    hAR.trans (Proof169.normalizer_le_normalizer_centralizer R)
+    hAR.trans (normalizer_le_normalizer_CE R)
   have hBco : Nat.Coprime 2 (Nat.card (A ⊓ Subgroup.centralizer (R : Set G) : Subgroup G)) := by
     rw [hB9]
     norm_num
   refine ⟨b, hbB, hb1, S ⊓ Subgroup.centralizer (R : Set G), inf_le_left.trans hSb, inf_le_right,
-    hS2.to_le inf_le_left, Proof169.le_normalizer_inf hAS hAC, ?_⟩
+    hS2.to_le inf_le_left, le_normalizer_inf' hAS hAC, ?_⟩
   exact inf_centralizer_commutator_ne_bot hR2 hS2 hBco hRS
     ((inf_le_left : A ⊓ Subgroup.centralizer (R : Set G) ≤ A).trans hAS) inf_le_right hSB
 

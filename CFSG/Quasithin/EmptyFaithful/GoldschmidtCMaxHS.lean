@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHS
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKDA6
+import Certificates.Kernel.LocalQT.Base.C4140
 
 public section
 
@@ -21,11 +22,11 @@ namespace GoldCMaxA
 theorem hs_sylow_data :
     ∃ S : Subgroup (J hsData), Nat.card S = 2 ^ 9 ∧
       ∃ z : J hsData, orderOf z = 2 ∧ centerOf S = Subgroup.zpowers z := by
-  have hc := cmax_center_of_baseCertS (n := hsData.n) hsB (base_lt hs_facts)
-    (base_property hs_facts) (a hsData) (b hsData) hsProg hs_valid hsQp 164 202 206 204 208
+  have hc := cmax_center_of_baseCertS (n := hsData.n) hsB (base_lt CFSG.Sporadic.HS.hsFacts)
+    (base_property CFSG.Sporadic.HS.hsFacts) (a hsData) (b hsData) hsProg KD.LQT.C4140.valid hsQp 164 202 206 204 208
     hsEnum.1 hsEnum.2.1 hsEnum.2.2 9 hs_cert'
   have hcard := (CFSG.QuasithinUnique.Ch1.SporLat.sGens_of_baseCertS (n := hsData.n) hsB
-    (base_lt hs_facts) (base_property hs_facts) (a hsData) (b hsData) hsProg hs_valid hsQp 164 202
+    (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts) (a hsData) (b hsData) hsProg KD.LQT.C4140.valid hsQp 164 202
     206 204 208 hsEnum.1 hsEnum.2.1 hsEnum.2.2 9 hs_cert').2
   exact ⟨_, hcard, _, cmax_center_eq_zpowers (IsPGroup.of_card hcard)
     (Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)) hc⟩

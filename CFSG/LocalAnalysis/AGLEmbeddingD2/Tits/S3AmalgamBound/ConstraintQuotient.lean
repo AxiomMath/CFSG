@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.HasPrimeConstraintBridge
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFPreimage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,27 +12,6 @@ namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
 open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem card_comap_of_surjective [Finite X] (f : X →* Y) (hf : Function.Surjective f)
-    (L : Subgroup Y) : Nat.card (L.comap f) = Nat.card f.ker * Nat.card L := by
-  have h := Subgroup.card_ker_mul_card_range (f.domRestrict (L.comap f))
-  have hker : (f.domRestrict (L.comap f)).ker = f.ker.subgroupOf (L.comap f) := by
-    ext x
-    simp [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-  have hrange : (f.domRestrict (L.comap f)).range = L := by
-    ext φ
-    rw [MonoidHom.mem_range]
-    constructor
-    · rintro ⟨y, rfl⟩
-      exact y.2
-    · intro hφ
-      obtain ⟨y, rfl⟩ := hf φ
-      exact ⟨⟨y, hφ⟩, rfl⟩
-  have hle : f.ker ≤ L.comap f := fun x hx => by
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.1 hx]
-    exact L.one_mem
-  rw [hker, hrange, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at h
-  rw [← h]
 
 theorem primeComplementCore_eq_comap [Finite X] {p : ℕ} (f : X →* Y)
     (hf : Function.Surjective f) (hker : p.Coprime (Nat.card f.ker)) :

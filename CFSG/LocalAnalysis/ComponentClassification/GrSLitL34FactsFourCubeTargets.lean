@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsFourCubePres
 public import CFSG.RankThree.Native.HSMcLFiveCentralizers
 public import CFSG.Sporadic.Schreier.ONSylowCenter
-public import Certificates.Certificate22218
+import Certificates.Kernel.HS100.CubeFacts
+public import Certificates.Data.GrSLitL34FactsFourCubeWit
 
 public section
 
@@ -17,7 +18,7 @@ structure WitParts : Prop where
   on : onWitOK = true
 
 theorem witParts : WitParts := by
-  have h := Certificates.certificate22218
+  have h := CertificateChecks.KernelHS100.fourCube
   simp only [fourCubeWitOK, Bool.and_eq_true] at h
   exact ⟨h.1, h.2⟩
 

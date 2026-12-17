@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedAltSevenCover
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,23 +12,6 @@ namespace CFSG.LocalAnalysis
 namespace AltEvenCenter
 
 open Subgroup
-
-theorem eq_one_of_isPerfect {A B : Type*} [Group A] [Group B] [Group.IsPerfect A]
-    (hB : ∀ x y : B, x * y = y * x) (f : A →* B) (a : A) : f a = 1 := by
-  have h : commutator A ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hB _ _
-  rw [Group.IsPerfect.commutator_eq_top] at h
-  exact h (mem_top a)
-
-theorem surjective_comp_commutator_subtype {F B : Type*} [Group F] [Group B] [Group.IsPerfect B]
-    (p : F →* B) (hp : Function.Surjective p) :
-    Function.Surjective (p.comp (commutator F).subtype) := by
-  rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, range_subtype, commutator_def,
-    Subgroup.map_commutator, ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr hp,
-    ← commutator_def, Group.IsPerfect.commutator_eq_top]
 
 theorem existsUnique_mulEquiv_of_central_double_covers {n : ℕ} (hn : 5 ≤ n)
     {A E : Type*} [Group A] [Group E] [Finite A] [Finite E] [Group.IsPerfect A]
@@ -158,7 +142,7 @@ theorem existsUnique_mulEquiv_of_central_double_covers {n : ℕ} (hn : 5 ≤ n)
   apply MulEquiv.ext
   intro a
   have h0 : d a = 1 :=
-    eq_one_of_isPerfect (fun x y => Subtype.ext (mem_center_iff.mp y.2 x)) d a
+    hom_eq_one_of_perfect_of_comm (fun x y => Subtype.ext (mem_center_iff.mp y.2 x)) d a
   have h1 : η a * (η₀ a)⁻¹ = 1 := congrArg Subtype.val h0
   exact mul_inv_eq_one.mp h1
 
@@ -279,7 +263,7 @@ theorem mem_pPrimeCore_iff (hQ : CFSG.IsQuasisimple Q) (hZ : Even (Nat.card (cen
   have hOodd : Odd (Nat.card (CFSG.pPrimeCore 2 Q)) :=
     Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
   have hOZ : CFSG.pPrimeCore 2 Q ≤ center Q := by
-    rcases ComponentInitial.quasisimple_normal_subgroups hQ CFSG.pPrimeCore_normal with h | h
+    rcases LocalCores.quasisimple_normal_subgroups hQ CFSG.pPrimeCore_normal with h | h
     · exfalso
       rw [h, card_top] at hOodd
       have h2 : 2 ∣ Nat.card Q := (even_iff_two_dvd.mp hZ).trans (card_subgroup_dvd_card _)
@@ -406,8 +390,8 @@ theorem exists_two_involutions (h4 : 4 ≤ n) :
     · apply Subtype.ext
       change (swap x y * swap z w) ^ 2 = 1
       have hcomm : Commute (swap x y) (swap z w) :=
-        (Equiv.Perm.disjoint_iff_disjoint_support.mpr (by
-          rw [support_swap hxy, support_swap hzw]
+        (Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr (by
+          rw [supportFinset_swap hxy, supportFinset_swap hzw]
           simp [Finset.disjoint_iff_ne, hxz, hxw, hyz, hyw])).commute
       rw [hcomm.mul_pow, sq, sq, swap_mul_self, swap_mul_self, one_mul]
     · intro h
@@ -486,17 +470,6 @@ theorem altCoverE_isPerfect
   exact sup_le le_rfl ((zpowers_le).mpr hzc)
 
 end Cover
-
-theorem factorization_two_eq {m u a : ℕ} (hm : Odd m) (hu : Odd u) :
-    (m * (2 ^ a * u)).factorization 2 = a := by
-  have hm0 : m ≠ 0 := hm.pos.ne'
-  have hu0 : u ≠ 0 := hu.pos.ne'
-  have hm2 : ¬ 2 ∣ m := fun h => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h)
-  have hu2 : ¬ 2 ∣ u := fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h)
-  rw [Nat.factorization_mul hm0 (by positivity), Nat.factorization_mul (by positivity) hu0,
-    Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hm2,
-    Nat.factorization_eq_zero_of_not_dvd hu2, Nat.factorization_pow, Finsupp.smul_apply,
-    Nat.prime_two.factorization_self, smul_eq_mul, mul_one, zero_add, add_zero]
 
 theorem structure_of_double_cover {n : ℕ} (h5 : 5 ≤ n) (h7 : n ≤ 7) {Q E : Type*} [Group Q]
     [Finite Q] [Group E] [Finite E] [Group.IsPerfect E] (hQ : CFSG.IsQuasisimple Q)

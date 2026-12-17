@@ -2,6 +2,7 @@ module
 
 import CFSG.LieType.HighestRoot.SL2Outer
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -134,38 +135,17 @@ theorem commute_commutator_of_central {y₁ y₂ τ : H}
         (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) := by group
     _ = τ * (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) := by rw [key]
 
-theorem conj_eq_one_iff_mem_center {g : H} : MulAut.conj g = 1 ↔ g ∈ Subgroup.center H := by
-  constructor
-  · intro h
-    refine Subgroup.mem_center_iff.mpr fun x => ?_
-    have := DFunLike.congr_fun h x
-    rw [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [this]
-      _ = g * x := by group
-  · intro h
-    ext x
-    rw [MulAut.conj_apply, MulAut.one_apply, ← Subgroup.mem_center_iff.mp h x]
-    group
-
 end Group
 
 section Aut
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem two_ne_zero_of_odd (hF : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply Ring.two_ne_zero
-  intro h
-  have h0 := FiniteField.even_card_iff_char_two.mp h
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff] at hF
-  omega
-
 theorem derived_map_eq_one (hF : Odd (Nat.card F)) {τ : SL(2, F)}
     (hτ : ((τ * τ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -1) {Q : Type*} [Group Q]
     (ρ : Q →* MulAut SL(2, F)) (hc : ∀ q, ρ q * MulAut.conj τ = MulAut.conj τ * ρ q) :
     ∀ q ∈ Subgroup.derivedSeries Q 3, ρ q = 1 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hF
   have hmap : ∀ n, (Subgroup.derivedSeries Q n).map ρ =
       Nat.rec (motive := fun _ => Subgroup (MulAut SL(2, F))) ρ.range
         (fun _ H => ⁅H, H⁆) n := by

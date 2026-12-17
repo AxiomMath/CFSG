@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
 public import CFSG.LocalAnalysis.ComponentInitial.IsotypicRepeatedPrimes
 public import CFSG.Sporadic.Schreier.RuAutInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -75,7 +77,7 @@ theorem commuting_block_ru_overgroup_exclusion
   obtain ⟨hπt, hcompK⟩ := hloc K₁ hK₁ K₂ hK₂ hne t htK ht2
   set v := QuotientGroup.mk' (center L) t
   have hcent : (centralizer ({v} : Set (L ⧸ center L))).map φ = ruP ⊓ centralizer {φ v} := by
-    rw [← Subgroup.map_map, map_centralizer_singleton_mulEquiv, map_subtype_centralizer_singleton]
+    rw [← Subgroup.map_map, Walter.map_centralizer_singleton_mulEquiv, map_subtype_centralizer]
     rfl
   have hB := isComponentOf_map_of_injective hcompK φ hφ
   rw [hcent] at hB
@@ -95,7 +97,7 @@ theorem commuting_block_ru_overgroup_exclusion
     have h := card_quotient_center_sq_dvd (hcomm K₁ hK₁ K₂ hK₂ hne).2
       (bot_le : (⊥ : Subgroup (L ⧸ center L)) ≤ center (L ⧸ center L)) hS₂.symm
     rw [Nat.card_congr QuotientGroup.quotientBot.toEquiv, Nat.card_congr f.toEquiv,
-      card_ruP'] at h
+      card_ruP] at h
     exact h
   have h7 : ¬ 7 ∣ S := fun h7 => by
     have := (pow_dvd_pow_of_dvd h7 2).trans hsq

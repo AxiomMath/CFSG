@@ -2,6 +2,7 @@ module
 
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.EmptyFaithful.SBd14Mid
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -43,7 +44,7 @@ theorem RestHyp.pCoreOf_eq_V₁_of_psl (r : RestHyp T Mc M V₁ V₂ Yp I L t) (
     have h1 : f x = 1 ↔ (⟨(x : G), hLH x.2⟩ : ↥Hv) ∈ CFSG.pCore 2 ↥Hv := by
       simp only [f, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact Iff.rfl
-    rw [h1, S153D.mem_pCore_iff]
+    rw [h1, szN4_mem_pCore_iff]
   have hcardL : Nat.card ↥L = 4 * 20160 := by
     have h1 := (Subgroup.center ↥L).card_eq_card_quotient_mul_card_subgroup
     rw [card_of_isPSL_three_four r.hn2, r.card_center_L h113] at h1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotWeakCT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -184,7 +185,7 @@ theorem plusNode_fork_le_centralizer (hm : 2 ≤ m) (C : PlusFieldCover e ι 0)
     rw [mem_preimagePlanes, mem_plusNodeFlip]
     simp only [Fin.succAbove_zero, Fin.val_succ, Finset.notMem_empty, iff_false]
     omega
-  rw [hPi, flipGL_empty, map_conj_one_eq] at hU
+  rw [hPi, flipGL_empty, map_conj_one'] at hU
   set B := preimagePlanes 0 (plusNodeSet (m + 1) i) with hBdef
   have hB : B.card = 2 := by rw [hBdef, card_preimagePlanes hki, hcard]
   have hBj : preimagePlanes 0 (plusNodeSet (m + 1) j) = B := by rw [hBdef, hsetEq]

@@ -82,7 +82,7 @@ theorem puTargetG4_of_c2 (hL4m : TA7.RefinePuL4) (hG2 : TA7.RefinePuG2)
       (Thm2AssemblyC2.ghList_of_simple hs h1 hF hsimple) with h5 | h4 | h3 | hg
   · exact Or.inl h5
   · exact Or.inr (Or.inl
-      (hL4m (Mbar M) (barIn M H) _ (barIn M K) hSh (sectionalTwoRankLE_Mbar hs) h4))
+      (hL4m (Mbar M) (barIn M H) _ (barIn M K) hSh (SD2.SDCheap.sectionalTwoRankLE_Mbar hs) h4))
   · exact Or.inr (Or.inr (Or.inl h3))
   · exact Or.inr (Or.inr (Or.inr (hG2 (Mbar M) (barIn M H) _ (barIn M K) hSh hg)))
 

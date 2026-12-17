@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.Existence.ELevelDef
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -21,30 +22,13 @@ private theorem rhoGriess_pow (q : Q) (n : ℕ) : rhoGriess (q ^ n) = rhoGriess 
   | zero => rw [pow_zero, pow_zero, rhoGriess_one]
   | succ n ih => rw [pow_succ q n, rhoGriess_mul, ih, pow_succ' (rhoGriess q) n]
 
-private theorem rhoGriess_comm {q q' : Q} (h : q * q' = q' * q) :
+public theorem rhoGriess_comm {q q' : Q} (h : q * q' = q' * q) :
     rhoGriess q * rhoGriess q' = rhoGriess q' * rhoGriess q := by
   rw [← rhoGriess_mul, ← rhoGriess_mul, h]
-
-private theorem rhoGriess_rOneTwo : rhoGriess rOneTwo = tGriess * uGriess := by
-  rw [← rTwo_mul_rStar, rhoGriess_mul, rhoGriess_rStar, rhoGriess_rTwo]
 
 private theorem xGriess_inv_mul_rhoGriess (q : Q) :
     xGriess⁻¹ * rhoGriess q = rhoGriess (q * zQ) := by
   rw [inv_eq_of_mul_eq_one_right xGriess_mul_self, rhoGriess_mul, rhoGriess_zQ]
-
-private theorem rhoGriess_mem_FE_iff {q : Q} :
-    rhoGriess q ∈ FE ↔ q = 1 ∨ q = rStar ∨ q = rTwo ∨ q = rOneTwo := by
-  constructor
-  · rintro (h | h | h | h)
-    · exact .inl (rhoGriess_injective (h.trans rhoGriess_one.symm))
-    · exact .inr (.inl (rhoGriess_injective (h.trans rhoGriess_rStar.symm)))
-    · exact .inr (.inr (.inl (rhoGriess_injective (h.trans rhoGriess_rTwo.symm))))
-    · exact .inr (.inr (.inr (rhoGriess_injective (h.trans rhoGriess_rOneTwo.symm))))
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact .inl rhoGriess_one
-    · exact .inr (.inl rhoGriess_rStar)
-    · exact .inr (.inr (.inl rhoGriess_rTwo))
-    · exact .inr (.inr (.inr rhoGriess_rOneTwo))
 
 private theorem coordOf_rTwo : coordOf rTwo = (0, deltaPair 0 2) := coordOf_DQ _
 
@@ -79,7 +63,7 @@ private theorem rhoGriess_zQ_not_mem_FE : rhoGriess zQ ∉ FE := by
   intro h
   have hz : coordOf zQ = 0 :=
     (congrArg coordOf (mul_one zQ).symm).trans
-      ((coordOf_zQ_mul 1).trans CFSG.Monster.B.coordOf_one')
+      ((coordOf_zQ_mul 1).trans CFSG.Monster.Parity.coordOf_one')
   obtain ⟨h1, h2, h3⟩ := deltaPair_ne_zero
   rcases rhoGriess_mem_FE_iff.1 h with h' | h' | h' | h'
   · have := orderOf_zQ
@@ -139,7 +123,7 @@ private theorem exists_conjQ_of_mem_centralizer_x {h : MGriess}
     ∃ p : Pvis, ∀ q : Q, h * rhoGriess q * h⁻¹ = rhoGriess (conjQ p q) := by
   obtain ⟨p, hp⟩ := mem_Gvis.1 (mem_Gvis_of_mem_cent_xGriess hx)
   refine ⟨p, fun q => Subtype.ext ?_⟩
-  have := CFSG.Monster.B.Short.thetaEquiv_conj_rhoEquiv p q
+  have := Visible.thetaEquiv_conj_rhoEquiv p q
   rw [hp] at this
   exact this
 
@@ -160,12 +144,6 @@ theorem RE_normalized :
     exact hcF _ (mem_FE.2 (.inr (.inr (.inl rfl)))))
   rw [hconj]
   exact rhoGriess_mem_RE (conjQ_mem_RQ p h1 h2 hq)
-
-private theorem zmod2_cases' : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
-private theorem phi0_coordOf_rOneTwo :
-    phi0 (coordOf rOneTwo) = phi0 (coordOf rStar) + phi0 (coordOf rTwo) := by
-  rw [← rStar_mul_rTwo, phi0_coordOf_mul]
 
 private theorem eq_or_eq_mul_zQ {q c : Q} (h : phi0 (coordOf q) = phi0 (coordOf c)) :
     q = c ∨ q = c * zQ := by
@@ -220,27 +198,17 @@ private theorem comm_of_commutator_mem_FE {q q' : Q}
       exact h
   exact (Commute.inv_inv_iff.1 (commutatorElement_eq_one_iff_mul_comm.1 h4)).eq.symm
 
-private theorem mem_span_pair_zmod_two {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
-    {x y z : M} (h : z ∈ Submodule.span (ZMod 2) {x, y}) :
-    z = 0 ∨ z = x ∨ z = y ∨ z = x + y := by
-  obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.1 h
-  rcases zmod2_cases' a with rfl | rfl <;> rcases zmod2_cases' b with rfl | rfl
-  · exact .inl (by simp)
-  · exact .inr (.inr (.inl (by simp)))
-  · exact .inr (.inl (by simp))
-  · exact .inr (.inr (.inr (by simp)))
-
 private theorem exists_rho_mem_FE_of_mem_span {q : Q}
     (h : phi0 (coordOf q) ∈
       Submodule.span (ZMod 2) {phi0 (coordOf rStar), phi0 (coordOf rTwo)}) :
     ∃ c : Q, rhoGriess c ∈ FE ∧ phi0 (coordOf q) = phi0 (coordOf c) := by
-  rcases mem_span_pair_zmod_two h with h | h | h | h
+  rcases mem_span_pair_cases h with h | h | h | h
   · exact ⟨1, rhoGriess_mem_FE_iff.2 (.inl rfl),
-      h.trans (by rw [CFSG.Monster.B.coordOf_one', map_zero])⟩
+      h.trans (by rw [CFSG.Monster.Parity.coordOf_one', map_zero])⟩
   · exact ⟨rStar, rhoGriess_mem_FE_iff.2 (.inr (.inl rfl)), h⟩
   · exact ⟨rTwo, rhoGriess_mem_FE_iff.2 (.inr (.inr (.inl rfl))), h⟩
   · exact ⟨rOneTwo, rhoGriess_mem_FE_iff.2 (.inr (.inr (.inr rfl))),
-      h.trans phi0_coordOf_rOneTwo.symm⟩
+      h.trans CFSG.Monster.Existence.phi0_coordOf_rOneTwo.symm⟩
 
 theorem RE_hZR : ∀ r ∈ RE, (∀ r' ∈ RE, r * r' * r⁻¹ * r'⁻¹ ∈ FE) →
     r ∈ FE ∨ xGriess⁻¹ * r ∈ FE := by
@@ -263,7 +231,7 @@ theorem RE_hinv : ∃ r ∈ RE, r * r ∈ FE ∧ r ∉ FE ∧ xGriess⁻¹ * r �
     intro q hq hF
     have hq' : coordOf q = (0, deltaPair 3 4) := hq.trans (coordOf_DQ _)
     rcases hF with rfl | rfl | rfl | rfl
-    · exact h0 (congrArg Prod.snd ((CFSG.Monster.B.coordOf_one').symm.trans hq')).symm
+    · exact h0 (congrArg Prod.snd ((CFSG.Monster.Parity.coordOf_one').symm.trans hq')).symm
     · rw [coordOf_rStar] at hq'
       exact h1 (congrArg Prod.snd hq').symm
     · rw [coordOf_rTwo] at hq'

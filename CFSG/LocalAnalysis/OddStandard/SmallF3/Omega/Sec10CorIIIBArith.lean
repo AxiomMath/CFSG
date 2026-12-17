@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
 open CFSG.ComponentClassification.CatLeaf
 
-private lemma one_le_mul_sub_one_div_two {n : ℕ} (hn : 2 ≤ n) : 1 ≤ n * (n - 1) / 2 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]
-  calc 1 * 2 = 2 * 1 := by norm_num
-    _ ≤ n * (n - 1) := Nat.mul_le_mul hn (by omega)
-
 private lemma one_le_sq {n : ℕ} (hn : 2 ≤ n) : 1 ≤ n ^ 2 := by
   calc 1 ≤ 2 ^ 2 := by norm_num
     _ ≤ n ^ 2 := Nat.pow_le_pow_left hn 2
@@ -22,10 +18,6 @@ private lemma one_le_sq {n : ℕ} (hn : 2 ≤ n) : 1 ≤ n ^ 2 := by
 private lemma one_le_mul_sub_one {n : ℕ} (hn : 3 ≤ n) : 1 ≤ n * (n - 1) := by
   calc 1 ≤ 3 * (3 - 1) := by norm_num
     _ ≤ n * (n - 1) := Nat.mul_le_mul hn (by omega)
-
-private lemma c3b_self_le_mul {N f : ℕ} (hf : 1 ≤ f) : N ≤ N * f := by
-  calc N = N * 1 := (mul_one N).symm
-    _ ≤ N * f := Nat.mul_le_mul (le_refl N) hf
 
 theorem c3b_prime_eq_of_dvd {p a b c d e g : ℕ} (hp : p.Prime)
     (h : p ∣ 2 ^ a * 3 ^ b * 5 ^ c * 7 ^ d * 13 ^ e * 41 ^ g) :
@@ -65,7 +57,7 @@ theorem c3b_eq_psl_two_of_exponent_le_two {τ : StatedLieTag} {n p f : ℕ}
       have hN : 3 ≤ n * (n - 1) / 2 := by
         rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]
         exact Nat.mul_le_mul h3 (show 2 ≤ n - 1 by omega)
-      have hNf := c3b_self_le_mul (N := n * (n - 1) / 2) hf
+      have hNf := le_mul_right_of_one_le (N := n * (n - 1) / 2) hf
       omega
     refine ⟨rfl, hn2, ?_⟩
     rw [hn2] at h
@@ -77,14 +69,14 @@ theorem c3b_eq_psl_two_of_exponent_le_two {τ : StatedLieTag} {n p f : ℕ}
       have h3 : 3 ≤ n := hτ.1
       rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]
       exact Nat.mul_le_mul h3 (show 2 ≤ n - 1 by omega)
-    have hNf := c3b_self_le_mul (N := n * (n - 1) / 2) hf
+    have hNf := le_mul_right_of_one_le (N := n * (n - 1) / 2) hf
     omega
   ·
     exfalso
     have hN : 3 ≤ n ^ 2 := by
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ n ^ 2 := Nat.pow_le_pow_left hτ.1 2
-    have hNf := c3b_self_le_mul (N := n ^ 2) hf
+    have hNf := le_mul_right_of_one_le (N := n ^ 2) hf
     omega
   ·
     exfalso
@@ -92,21 +84,21 @@ theorem c3b_eq_psl_two_of_exponent_le_two {τ : StatedLieTag} {n p f : ℕ}
     have hN : 3 ≤ n ^ 2 := by
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ n ^ 2 := Nat.pow_le_pow_left hn2 2
-    have hNf := c3b_self_le_mul (N := n ^ 2) hf
+    have hNf := le_mul_right_of_one_le (N := n ^ 2) hf
     omega
   ·
     exfalso
     have hN : 3 ≤ n * (n - 1) := by
       calc 3 ≤ 4 * (4 - 1) := by norm_num
         _ ≤ n * (n - 1) := Nat.mul_le_mul hτ (show 3 ≤ n - 1 by omega)
-    have hNf := c3b_self_le_mul (N := n * (n - 1)) hf
+    have hNf := le_mul_right_of_one_le (N := n * (n - 1)) hf
     omega
   ·
     exfalso
     have hN : 3 ≤ n * (n - 1) := by
       calc 3 ≤ 4 * (4 - 1) := by norm_num
         _ ≤ n * (n - 1) := Nat.mul_le_mul hτ (show 3 ≤ n - 1 by omega)
-    have hNf := c3b_self_le_mul (N := n * (n - 1)) hf
+    have hNf := le_mul_right_of_one_le (N := n * (n - 1)) hf
     omega
   · exfalso; omega
   · exfalso; omega
@@ -124,8 +116,8 @@ theorem c3b_one_le_lieSylowExponent {τ : StatedLieTag} {n p f : ℕ}
     (hadm : StatedLieAdmissible τ n p f) : 1 ≤ lieSylowExponent τ n := by
   obtain ⟨hp, hf, hτ⟩ := hadm
   cases τ <;> dsimp only [StatedLieAdmissible] at hτ <;> simp only [lieSylowExponent]
-  · exact one_le_mul_sub_one_div_two hτ.1
-  · exact one_le_mul_sub_one_div_two (by omega)
+  · exact one_le_choose_two hτ.1
+  · exact one_le_choose_two (by omega)
   · exact one_le_sq hτ.1
   · exact one_le_sq (by omega)
   · exact one_le_mul_sub_one (by omega)

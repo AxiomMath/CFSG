@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Diag
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma33Proof
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop122
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -46,7 +47,7 @@ theorem ky_comm_of_centMod (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) 
     intro M' hM'
     obtain ⟨e, he, rfl⟩ := hC4 M hM𝒞 M' hM'
     have hbx : b ∈ Subgroup.centralizer ({x} : Set G) :=
-      Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute h.tri.bmax.1 hb h.tri.mem)
+      Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm h.tri.bmax.1 hb h.tri.mem)
     have hez : e ∈ Subgroup.normalizer ((Subgroup.zpowers b : Subgroup G) : Set G) := by
       refine Subgroup.centralizer_le_normalizer _ ?_
       rw [S3.centralizer_zpowers b, Subgroup.mem_centralizer_singleton_iff]
@@ -66,7 +67,7 @@ theorem mem_zpowers_y (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y : 
     {b : G} (hb : b ∈ B) (hbM : CentMod p M b) : b ∈ Subgroup.zpowers y := by
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
-  have hKKy : K ≤ Ky p K y := le_closureIn_self K _
+  have hKKy : K ≤ Ky p K y := T173S.le_closureIn_self K _
   have hcomm := ky_comm_of_centMod h hin hy hyx hM hMK hb hbM
   have hbK : b ∈ centModSubgroup p K := by
     refine ⟨B_norm_K h hb, fun k hk => ?_⟩
@@ -76,7 +77,7 @@ theorem mem_zpowers_y (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y : 
       have e : ⁅k, b⁆ = k * (b * k⁻¹ * b⁻¹) := by simp only [commutatorElement_def]; group
       rw [e]
       exact K.mul_mem hk ((Subgroup.mem_normalizer_iff.1 (B_norm_K h hb) k⁻¹).1 (K.inv_mem hk))
-    exact inf_primeCore_le hp hKKy ⟨h2, h1⟩
+    exact HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hKKy ⟨h2, h1⟩
   have hbD : b ∈ D := by
     rw [← centMod_inf_eq h hin]
     exact ⟨hb, hbK⟩
@@ -86,7 +87,7 @@ theorem mem_zpowers_y (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y : 
     intro w hw
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
-    have hxy : Commute x y := (isElemAbelian_commute h.elem h.xD hy)
+    have hxy : Commute x y := (RankThreeUC.S15.tiPair_comm h.elem h.xD hy)
     exact (Commute.zpow_zpow hxy i j).eq.symm
   have hbD' : b ∈ (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) := by
     rw [← h.D_eq_sup hy hyx]
@@ -99,7 +100,7 @@ theorem mem_zpowers_y (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y : 
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
     have hmy : Commute w y := Subgroup.mem_centralizer_singleton_iff.1 (hM.1 hw)
     exact (hmy.zpow_right n).eq
-  have hvM : v ∈ centModSubgroup p M := centMod_iff.1 (centMod_of_mem_centralizer hvc)
+  have hvM : v ∈ centModSubgroup p M := centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hvc)
   have hbMs : u * v ∈ centModSubgroup p M := centMod_iff.1 hbM
   have huM : u ∈ centModSubgroup p M := by
     have := mul_mem hbMs (inv_mem hvM)
@@ -128,7 +129,7 @@ theorem nbr_of_not_centMod (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) 
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       have hmy : Commute m y := Subgroup.mem_centralizer_singleton_iff.1 (hM.1 hm)
       exact hmy.zpow_right n
-    have hcm := centMod_of_mem_centralizer (p := p) hbc
+    have hcm := Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (p := p) hbc
     exact ⟨hbB, hcm.1, hcm.2⟩
 
 theorem noNbr_centMod (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) (hnn : NoNbr12 p B x L D K) {y : G}
@@ -158,10 +159,10 @@ theorem Ky_single (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) (hnn : No
   have hne : 𝒞.Nonempty := by
     by_contra hemp
     rw [Set.not_nonempty_iff_eq_empty] at hemp
-    have hKy : K ≤ Ky p K y := le_closureIn_self K _
+    have hKy : K ≤ Ky p K y := T173S.le_closureIn_self K _
     rw [← hC2, hemp] at hKy
     simp at hKy
-    have := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial h.K_qs
+    have := ComponentClassification.Quasisimple.nontrivial h.K_qs
     exact (Subgroup.nontrivial_iff_ne_bot K).1 this hKy
   obtain ⟨M, hM𝒞⟩ := hne
   have hMK : M ≤ Ky p K y := by
@@ -215,7 +216,7 @@ theorem diag_pcomp_le_K (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y 
   have hp := h.prime
   have hxy : x ∈ Subgroup.centralizer ({y} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute h.elem h.xD hy
+    exact RankThreeUC.S15.tiPair_comm h.elem h.xD hy
   have hS := conjFam_comp hM hxy
   have hJL : closureIn M (Subgroup.zpowers x) ≤ GLAPLayer p (Subgroup.centralizer ({y} : Set G)) := by
     rw [closureIn_zpowers_eq_iSup]
@@ -225,7 +226,7 @@ theorem diag_pcomp_le_K (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y 
       (GLAPLayer p (Subgroup.centralizer ({y} : Set G)) ⊓ Subgroup.centralizer ({x} : Set G)) :=
     IsSubnormal.step (inf_le_inf_right _ hJL)
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_inf_right _ hJL)).2
-        fun g hg => mem_normalizer_inf' (hnorm hg.1) (Subgroup.le_normalizer hg.2))
+        fun g hg => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hnorm hg.1) (Subgroup.le_normalizer hg.2))
       (IsSubnormal.refl _)
   have hPc := glaPComponent_of_isSubnormal' hp hsub hP
   have hPle : P ≤ GLAPLayer p (GLAPLayer p (Subgroup.centralizer ({y} : Set G)) ⊓ Subgroup.centralizer ({x} : Set G)) :=
@@ -235,7 +236,7 @@ theorem diag_pcomp_le_K (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y 
   have hcomm : ∀ d ∈ Subgroup.zpowers y, ∀ e ∈ Subgroup.zpowers x, d * e = e * d := fun d hd e he => by
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-    exact (Commute.zpow_zpow (isElemAbelian_commute h.elem hy h.xD) i j).eq
+    exact (Commute.zpow_zpow (RankThreeUC.S15.tiPair_comm h.elem hy h.xD) i j).eq
   have hbal := hin.bal hp h.ctx.ctx.ctx.kProper (Subgroup.zpowers y) (Subgroup.zpowers x) hyp hxp hcomm
   rw [S3.centralizer_zpowers y, S3.centralizer_zpowers x] at hbal
   rw [hbal, inf_comm, ← h.cs_eq hy hyx, std_layer h hin] at hPle
@@ -250,7 +251,7 @@ theorem diag_not_in_Ky (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y :
   have hp := h.prime
   have hxy : x ∈ Subgroup.centralizer ({y} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute h.elem h.xD hy
+    exact RankThreeUC.S15.tiPair_comm h.elem h.xD hy
   have hS := conjFam_comp hM hxy
   obtain ⟨𝒞, hC1, hC2, -, -⟩ := ky_family h hin hy hyx
   have hxKy : x ∈ Subgroup.normalizer (Ky p K y : Set G) := ky_norm h hy h.tri.mem
@@ -284,8 +285,8 @@ theorem diag_not_in_Ky (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y :
   have hJL : closureIn M (Subgroup.zpowers x) ≤ Subgroup.centralizer ({y} : Set G) := by
     rw [closureIn_zpowers_eq_iSup]
     exact iSup₂_le fun M' hM' => (hS M' hM').1
-  have hPO' : P ≤ GLAPPrimeCoreOf p P := fun z hz => inf_primeCore_le hp (hPJ.trans hJL) ⟨hz, hPO hz⟩
-  apply glaPPrimeCore_ne_top_of_glaPComponent hP
+  have hPO' : P ≤ GLAPPrimeCoreOf p P := fun z hz => HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp (hPJ.trans hJL) ⟨hz, hPO hz⟩
+  apply S10.bridge_O_ne_top hP
   rw [eq_top_iff]
   intro u _
   obtain ⟨v, hv, hvu⟩ := Subgroup.mem_map.1 (hPO' u.2)
@@ -300,9 +301,9 @@ theorem x_norm_comps (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) (hnn :
   · by_contra hxM
     have hxy : x ∈ Subgroup.centralizer ({y} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact isElemAbelian_commute h.elem h.xD hy
+      exact RankThreeUC.S15.tiPair_comm h.elem h.xD hy
     obtain ⟨P, hP⟩ := diag_pcomp_exists (x := x) h.prime hM hxy (h.elem.2 x h.xD) hxM
-    exact diag_not_in_Ky h hin hy hyx hM hMK hP ((diag_pcomp_le_K h hin hy hyx hM hP).trans (le_closureIn_self K _))
+    exact diag_not_in_Ky h hin hy hyx hM hMK hP ((diag_pcomp_le_K h hin hy hyx hM hP).trans (T173S.le_closureIn_self K _))
 
 end S12
 

@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowSL4
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowSL8
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowL3
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
@@ -9,6 +8,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5JP
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5ThinOne
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowSL8A
 
 public section
 
@@ -61,8 +61,8 @@ theorem s16h_H5_dispatch_two
       · exact Or.inr (by simpa [hq3] using s16h_H5_row_SL2_four_fix hc hr hZ2)
       · exact Or.inl (s16h_H5_row_SL2_four_one hc hr hq hq2 hq3)
     · by_cases hq37 : q = 3 ∨ q = 7
-      · exact Or.inr (s16h_H5_row_SL2_eight_fix hc hr hZ2 hq37)
-      · exact Or.inl (s16h_H5_row_SL2_eight_one hc hr hq hq2
+      · exact Or.inr (s16h_H5_row_SL2_eight_fix_aux hc hr hZ2 hq37)
+      · exact Or.inl (s16h_H5_row_SL2_eight_one_aux hc hr hq hq2
           (fun h => hq37 (Or.inl h)) (fun h => hq37 (Or.inr h)))
     · exact (hO42 hr).elim
     · exact (hO43 hr).elim

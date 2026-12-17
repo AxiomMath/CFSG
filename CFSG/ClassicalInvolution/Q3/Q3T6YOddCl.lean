@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Basic
 public import CFSG.ClassicalInvolution.Generic.SL2Anticommute
 public import CFSG.ClassicalInvolution.Q3.Q3T6BAutCO
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +42,7 @@ theorem oddClosure_normalized {L : Subgroup F} {n : F} (hn : n ∈ Subgroup.norm
       show m * g * m⁻¹ ∈ oddClosure L
       refine mem_oddClosure_of_odd ?_ ?_
       · exact (Subgroup.mem_normalizer_iff.mp hm g).mp hg.1
-      · rw [orderOf_conj_eq]
+      · rw [Monster.GMS.orderOf_conj_aux]
         exact hg.2
     exact hcl ha
   rw [Subgroup.mem_normalizer_iff]

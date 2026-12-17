@@ -201,3 +201,185 @@ abbrev k8 : Perm (ZMod 8) := aff8 u5 0
 abbrev d8 : Perm (ZMod 8) := aff8 (-1) 1
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.L2KD
+
+public theorem d8_sq : d8 ^ 2 = 1 := by decide
+
+end CFSG.ComponentClassification.HSFLit.L2KD
+
+namespace CFSG.ComponentClassification.HSFLit.L2KD
+
+public theorem d8_k8 : d8 * k8 * d8⁻¹ = z8 * k8 := by decide
+
+end CFSG.ComponentClassification.HSFLit.L2KD
+
+namespace CFSG.ComponentClassification.HSDihedral.H8
+open CFSG
+open Subgroup
+open Equiv
+open CFSG.ComponentClassification.HSFLit
+
+public theorem z8_memR : z8 ∈ R8 := by decide
+
+end CFSG.ComponentClassification.HSDihedral.H8
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab
+
+public theorem refl_inv_transl : ∀ e b : ZMod 8,
+    aff8 (-1) e * aff8 1 b * (aff8 (-1) e)⁻¹ = (aff8 1 b)⁻¹ := by decide
+
+end CFSG.ComponentClassification.HSFLit.KD8ab
+
+namespace CFSG.ComponentClassification.HSFLit.KD7
+
+public theorem aff8_sq_z8 : ∀ b : ZMod 8, (b = 2 ∨ b = 6) → aff8 1 b ^ 2 = z8 := by decide
+
+end CFSG.ComponentClassification.HSFLit.KD7
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab
+
+public theorem conj_k8 : ∀ (u : (ZMod 8)ˣ) (b : ZMod 8),
+    aff8 u b * k8 * (aff8 u b)⁻¹ * k8⁻¹ = 1 ∨ aff8 u b * k8 * (aff8 u b)⁻¹ * k8⁻¹ = z8 := by
+  decide
+
+end CFSG.ComponentClassification.HSFLit.KD8ab
+
+namespace CFSG.ComponentClassification.HSFLit.KD46
+
+public theorem word_ψ_inj : ∀ i l i' l' : Fin 2,
+    z8 ^ (i : ℕ) * k8 ^ (l : ℕ) = z8 ^ (i' : ℕ) * k8 ^ (l' : ℕ) → i = i' ∧ l = l' := by decide
+
+end CFSG.ComponentClassification.HSFLit.KD46
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab
+
+public theorem central_H8 : ∀ (u : (ZMod 8)ˣ) (b : ZMod 8), ∀ b₁ ∈ [(2 : ZMod 8), 6],
+    ∀ e ∈ [(0 : ZMod 8), 2, 4, 6],
+    (aff8 u b * aff8 1 b₁ = aff8 1 b₁ * aff8 u b ∧ aff8 u b * aff8 (-1) e = aff8 (-1) e * aff8 u b ∧
+      aff8 u b * k8 = k8 * aff8 u b ∧ aff8 u b * d8 = d8 * aff8 u b) →
+    aff8 u b = 1 ∨ aff8 u b = z8 := by decide
+
+end CFSG.ComponentClassification.HSFLit.KD8ab
+
+namespace CFSG.ComponentClassification.HSFLit.L2K
+open CFSG
+open Subgroup
+open Equiv
+
+public theorem comm_mem_R8 {σ τ : Perm (ZMod 8)} (hσ : σ ∈ R8) (hτ : τ ∈ R8) :
+    σ * τ * σ⁻¹ * τ⁻¹ = 1 ∨ σ * τ * σ⁻¹ * τ⁻¹ = z8 := by
+  obtain ⟨u, c, hu, rfl⟩ := hσ
+  obtain ⟨u', c', hu', rfl⟩ := hτ
+  rw [aff8_inv, aff8_inv, aff8_mul, aff8_mul, aff8_mul, ← aff8_one]
+  rcases hu with rfl | rfl <;> rcases hu' with rfl | rfl <;> revert c c' <;> decide
+
+end CFSG.ComponentClassification.HSFLit.L2K
+
+namespace CFSG.ComponentClassification.HSFLit.L2K
+
+public theorem x8_sq : x8 ^ 2 = z8 := by rw [pow_two, aff8_mul]; rfl
+
+end CFSG.ComponentClassification.HSFLit.L2K
+
+namespace CFSG.ComponentClassification.HSDihedral.H8
+open CFSG
+open Subgroup
+open Equiv
+open CFSG.ComponentClassification.HSFLit
+
+public theorem x8_memR : x8 ∈ R8 := by decide
+
+end CFSG.ComponentClassification.HSDihedral.H8
+
+namespace CFSG.ComponentClassification.HSFLit.L2K
+
+public theorem k8_not_mem_R8 : k8 ∉ R8 := by decide
+
+end CFSG.ComponentClassification.HSFLit.L2K
+
+namespace CFSG.ComponentClassification.HSDihedral.H8
+open CFSG
+open Subgroup
+open Equiv
+open CFSG.ComponentClassification.HSFLit
+
+public theorem y8_memR : y8 ∈ R8 := by decide
+
+end CFSG.ComponentClassification.HSDihedral.H8
+
+namespace CFSG.ComponentClassification.HSFLit.L2K
+
+public theorem y8_x8_y8 : y8 * x8 * y8⁻¹ = x8⁻¹ := by
+  rw [aff8_inv, aff8_inv, aff8_mul, aff8_mul]
+  decide
+
+end CFSG.ComponentClassification.HSFLit.L2K
+
+namespace CFSG.ComponentClassification.HSFLit.L2K
+
+public theorem z8_ne_one : z8 ≠ 1 := by decide
+
+end CFSG.ComponentClassification.HSFLit.L2K
+
+namespace CFSG.ComponentClassification.HSFLit
+
+public theorem z8_comm_aff8 : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, aff8 u b * z8 = z8 * aff8 u b := by decide
+
+end CFSG.ComponentClassification.HSFLit
+
+namespace CFSG.ComponentClassification.HSFLit.L2K
+
+public theorem k8_sq : k8 ^ 2 = 1 := by
+  rw [pow_two, aff8_mul, ← aff8_one]
+  decide
+
+end CFSG.ComponentClassification.HSFLit.L2K
+
+namespace CFSG.ComponentClassification.HSFLit.L2K
+open CFSG
+open Subgroup
+open Equiv
+
+public theorem k8_comm_of_mem_R8 {σ : Perm (ZMod 8)} (hσ : σ ∈ R8) : k8 * σ = σ * k8 := by
+  obtain ⟨u, c, hu, rfl⟩ := hσ
+  rw [aff8_mul, aff8_mul, mul_comm u5 u]
+  congr 1
+  rcases hu with rfl | rfl <;> revert c <;> decide
+
+end CFSG.ComponentClassification.HSFLit.L2K
+
+namespace CFSG.ComponentClassification.HSFLit.L2K
+
+public theorem y8_sq : y8 ^ 2 = 1 := by rw [pow_two, aff8_mul, ← aff8_one]; rfl
+
+end CFSG.ComponentClassification.HSFLit.L2K
+
+namespace CFSG.ComponentClassification.HSFLit.KD7
+
+public theorem d8_inv : d8⁻¹ = d8 := by decide
+
+end CFSG.ComponentClassification.HSFLit.KD7
+
+namespace CFSG.ComponentClassification.HSFLit.KD7
+
+public theorem aff8_neg_sq : ∀ c : ZMod 8, aff8 (-1) (2 * c) ^ 2 = 1 := by decide
+
+end CFSG.ComponentClassification.HSFLit.KD7
+
+namespace CFSG.ComponentClassification.HSFLit.KD7
+
+public theorem aff8_sq_ne_one : ∀ c : ZMod 8, aff8 1 (2 * c) ^ 2 ≠ 1 → 2 * c = 2 ∨ 2 * c = 6 := by
+  decide
+
+end CFSG.ComponentClassification.HSFLit.KD7
+
+namespace CFSG.ComponentClassification.HSFLit.L2K
+
+public theorem x8_pow_four : x8 ^ 4 = 1 := by
+  rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, x8_sq, pow_two, aff8_mul, ← aff8_one]
+  rfl
+
+end CFSG.ComponentClassification.HSFLit.L2K

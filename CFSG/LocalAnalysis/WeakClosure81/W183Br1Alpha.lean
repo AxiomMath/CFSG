@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2Defs
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br1AlphaLift
 import CFSG.LocalAnalysis.WeakClosure81.W183Br1AlphaAux1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -47,25 +48,6 @@ abbrev alphaL (Y L : Subgroup (LGL 2 V)) : Subgroup (alphaQuot Y L) :=
 
 variable {Y T L₁ L₂ A : Subgroup (LGL 2 V)}
 
-private theorem w183_inf_centralizer_self_eq_bot {G : Type*} [Group G] {L : Subgroup G}
-    (hsimple : IsSimpleGroup ↥L) (hnonab : ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a) :
-    L ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
-  have hnc : ¬ IsMulCommutative ↥L := by
-    intro hc
-    obtain ⟨a, ha, b, hb, hab⟩ := hnonab
-    exact hab (congrArg Subtype.val (isMulCommutative_iff.mp hc ⟨a, ha⟩ ⟨b, hb⟩))
-  have hZ : Subgroup.center ↥L = ⊥ :=
-    TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnc
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.mp hx
-  have hxZ : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (by simpa using hxC g.1 g.2)
-  rw [hZ, Subgroup.mem_bot] at hxZ
-  exact congrArg Subtype.val hxZ
-
 omit [Finite V] in
 private theorem w183_cj_eq_components (htwo : Br2TwoComp Y T L₁ L₂) {x : LGL 2 V}
     (hx : x ∈ alphaX Y L₁) : cj x L₁ = L₁ ∧ cj x L₂ = L₂ := by
@@ -86,17 +68,6 @@ private theorem w183_inf_centralizer_L2_le_normalizer (htwo : Br2TwoComp Y T L�
     exact h.1
   · exact absurd (h.2.symm.trans ((Subgroup.mem_normalizer_iff_map_conj_eq (H := L₂) (g := y)).mp
       (Subgroup.centralizer_le_normalizer (L₂ : Set (LGL 2 V)) hy.2))) htwo.ne
-
-private theorem w183_conj_mem_centralizer {G : Type*} [Group G] {L : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hc : c ∈ Subgroup.centralizer (L : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro l hl
-  have hl' : g⁻¹ * l * g ∈ L := ((Subgroup.mem_normalizer_iff''.mp hg) l).mp hl
-  calc l * (g * c * g⁻¹)
-      = g * ((g⁻¹ * l * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * l * g)) * g⁻¹ := by rw [hc (g⁻¹ * l * g) hl']
-    _ = (g * c * g⁻¹) * l := by group
 
 private noncomputable def w183_equivMapOfInjOn {G G' : Type*} [Group G] [Group G']
     (f : G →* G') {H : Subgroup G}
@@ -172,7 +143,7 @@ theorem w183_alpha_normal_cent (htwo : Br2TwoComp Y T L₁ L₂) :
           Subgroup.centralizer (L₁ : Set (LGL 2 V)) := (Subgroup.mem_inf.mp hd).2
       have hbot : (xX * ⟨l, hL₁X hl⟩ * xX⁻¹ * ⟨l, hL₁X hl⟩⁻¹).1 ∈
           L₁ ⊓ Subgroup.centralizer (L₁ : Set (LGL 2 V)) := ⟨hdL, hdC⟩
-      rw [w183_inf_centralizer_self_eq_bot htwo.simple₁ htwo.nonab₁, Subgroup.mem_bot] at hbot
+      rw [fstar_inf_centralizer htwo.simple₁ htwo.nonab₁, Subgroup.mem_bot] at hbot
       have hxl : xX.1 * l * xX.1⁻¹ = l := mul_inv_eq_one.mp hbot
       have hcommx : xX.1 * l = l * xX.1 := by
         calc xX.1 * l = (xX.1 * l * xX.1⁻¹) * xX.1 := by group
@@ -186,7 +157,7 @@ theorem w183_alpha_shape (htwo : Br2TwoComp Y T L₁ L₂) :
     Nonempty (↥L₁ ≃* ↥(alphaL Y L₁)) := by
   have hL₁X : L₁ ≤ alphaX Y L₁ := le_inf htwo.le₁ L₁.le_normalizer
   have hinj := w183_mk_inj_of_inf_bot hL₁X
-    (w183_inf_centralizer_self_eq_bot htwo.simple₁ htwo.nonab₁)
+    (fstar_inf_centralizer htwo.simple₁ htwo.nonab₁)
   exact ⟨(Subgroup.subgroupOfEquivOfLe hL₁X).symm.trans
     (w183_equivMapOfInjOn (alphaMk Y L₁) hinj)⟩
 
@@ -229,7 +200,7 @@ theorem w183_alpha_ti (htwo : Br2TwoComp Y T L₁ L₂) (hA : A ≤ Y)
       (w183_cj_eq_components htwo xX.2).2
   have hdC₂ : (xX * tX * xX⁻¹ * tX⁻¹).1 ∈ Subgroup.centralizer (L₂ : Set (LGL 2 V)) :=
     (Subgroup.centralizer (L₂ : Set (LGL 2 V))).mul_mem
-      (w183_conj_mem_centralizer hxN₂ (hC₂ ht0A))
+      (conj_mem_centralizer_of_mem_normalizer hxN₂ (hC₂ ht0A))
       ((Subgroup.centralizer (L₂ : Set (LGL 2 V))).inv_mem (hC₂ ht0A))
   have hd_one : (xX * tX * xX⁻¹ * tX⁻¹).1 = 1 :=
     htwo.cent _ hdY
@@ -259,7 +230,7 @@ theorem w183_alpha_dynkin [Finite (alphaQuot Y L₁)] (htwo : Br2TwoComp Y T L�
   have hL₁X : L₁ ≤ alphaX Y L₁ := le_inf htwo.le₁ L₁.le_normalizer
   have hτX : τ ∈ alphaX Y L₁ := ⟨hτY, hτ.1⟩
   have hinj := w183_mk_inj_of_inf_bot hL₁X
-    (w183_inf_centralizer_self_eq_bot htwo.simple₁ htwo.nonab₁)
+    (fstar_inf_centralizer htwo.simple₁ htwo.nonab₁)
   exact ⟨alphaMk Y L₁ ⟨τ, hτX⟩,
     w183_actsOnDynkin_map (alphaMk Y L₁) hinj (w183_dynkin_subgroupOf hL₁X hτX hτ)⟩
 

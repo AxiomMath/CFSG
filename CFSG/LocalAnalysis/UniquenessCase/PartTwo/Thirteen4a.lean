@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Bridge13
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,14 +37,6 @@ theorem s13_exists_conj_into_M (D : Data G) {X : Subgroup G} (hXM : X ≤ D.M)
     exact hm
 
 omit [Finite G] in
-theorem s13_normalizer_map_conj_le {X M : Subgroup G} (g : G)
-    (h : Subgroup.normalizer (X : Set G) ≤ M) :
-    Subgroup.normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ≤
-      M.map (MulAut.conj g).toMonoidHom := by
-  rw [← Subgroup.map_equiv_normalizer_eq X (MulAut.conj g)]
-  exact Subgroup.map_mono h
-
-omit [Finite G] in
 theorem s13_not_dvd_card_cent {M Y : Subgroup G} {q : ℕ} (hse : IsStronglyPEmbedded q M)
     {g : G} (hg : g ∉ M)
     (hN : Subgroup.normalizer (Y : Set G) ≤ M.map (MulAut.conj g).toMonoidHom) :
@@ -68,18 +61,13 @@ theorem s13_dvd_card_cent_self {M Y : Subgroup G} {r : ℕ} (hr : r.Prime) (hYM 
   rwa [hY] at hdvd
 
 omit [Finite G] in
-theorem s13_card_map_conj (X : Subgroup G) (g : G) :
-    Nat.card ↥(X.map (MulAut.conj g).toMonoidHom) = Nat.card X := by
-  exact Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-
-omit [Finite G] in
 theorem s13_barImage_le_sup_centralizer {M Y K : Subgroup G} (hKM : K ≤ M)
     (h : Y ≤ K ⊔ cMStar M K) :
     barImage M Y ≤ barImage M K ⊔ Subgroup.centralizer (barImage M K : Set (Bar2 M)) := by
   have hc : cMStar M K ≤ M := s13_barPreimage_le M (Subgroup.centralizer (barImage M K))
   have hsup : barImage M (K ⊔ cMStar M K) =
       barImage M K ⊔ Subgroup.centralizer (barImage M K : Set (Bar2 M)) := by
-    rw [s13_barImage_sup hKM hc, s13_barImage_cMStar]
+    rw [UC22.u4x_barImage_sup hKM hc, s13_barImage_cMStar]
   exact (Subgroup.map_mono (Subgroup.subgroupOf_mono M h)).trans (le_of_eq hsup)
 
 theorem s13_r_dvd_card_bar (D : Data G) {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -109,7 +97,7 @@ theorem s13_r_dvd_card_bar (D : Data G) {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     by_contra hyc
     exact hnr (s13_prime_dvd_card_of_mem_sup_centralizer (barImage D.M K)
       (hin' hy) hyc hr (hpow y hy))
-  obtain ⟨s, hsK, hs⟩ := s13_exists_element_of_dvd (barImage D.M K) hp hpK
+  obtain ⟨s, hsK, hs⟩ := f2_exists_elt (barImage D.M K) hp hpK
   have hcent_s : barImage D.M Y ≤ Subgroup.centralizer ({s} : Set (Bar2 D.M)) :=
     hcentY.trans (Subgroup.centralizer_le (by
       intro t ht
@@ -140,7 +128,7 @@ theorem s13_hcomp (D : Data G) (hS : Setting13 D) {p r : ℕ} (hp : p.Prime) (hp
     ∀ J : Subgroup (Bar2 D.M), CFSG.IsComponent J → p ∣ Nat.card J →
       CFSG.Open.pRank p J ≤ CFSG.Open.pRank r J := by
   intro J hJ hpJ
-  obtain ⟨K, hK, rfl⟩ := s13_exists_calC_of_component D.M hJ
+  obtain ⟨K, hK, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
   have hKM : K ≤ D.M := s13_le_of_mem_calC hK
   have hthin : Thin13 K := s13_thin_of_not_unitary D hS hK (hnu K hK)
   have h1 : CFSG.Open.pRank p (barImage D.M K) ≤ 1 :=

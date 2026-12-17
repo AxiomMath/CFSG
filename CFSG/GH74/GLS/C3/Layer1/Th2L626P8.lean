@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.C3.Layer1.St1P41L42
 public import CFSG.GH74.GLS.C3.Layer1.Th2V2Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -33,7 +34,7 @@ theorem Cfg626.exists_of_max (hmax : IsEStarUnbalMax t u J)
   have hB2 : IsPGroup 2 ↥B := by
     have := hB.2.1
     exact CFSG.IsElementaryAbelian.isPGroup 2 ↥B
-  obtain ⟨T, hT, hBT⟩ := C3.Layer1.Iv251.exists_isSylowOf_ge hBC hB2
+  obtain ⟨T, hT, hBT⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' hBC hB2
   exact ⟨B, T, hmax, hB, htB, huB, hT, hBT, hN⟩
 
 theorem Cfg626.sylow_Q (cfg : Cfg626 t u J B T) : IsSylowOf 2 (T ⊓ CxK t J) (CxK t J) := by
@@ -43,11 +44,11 @@ theorem Cfg626.sylow_Q (cfg : Cfg626 t u J B T) : IsSylowOf 2 (T ⊓ CxK t J) (C
 
 theorem Cfg626.T_le_normalizer_Q (cfg : Cfg626 t u J B T) :
     T ≤ normalizer ((T ⊓ CxK t J : Subgroup G) : Set G) := fun c hc =>
-  TwoThin.mem_normalizer_inf (Subgroup.le_normalizer hc)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hc)
     (C3.Layer1.PumpL42.mem_normalizer_CxK ⟨cfg.hT.le hc, cfg.hN c (cfg.hT.le hc)⟩)
 
 theorem Cfg626.t_mem_Q (cfg : Cfg626 t u J B T) : t ∈ T ⊓ CxK t J :=
-  ⟨cfg.hBT cfg.htB, C3.Layer1.Iv251.self_mem_CxK cfg.hmax.1.1.1.2.1⟩
+  ⟨cfg.hBT cfg.htB, Generic.BProg.mem_CxK_self cfg.hmax.1.1.1.2.1⟩
 
 theorem Cfg626.B_comm (cfg : Cfg626 t u J B T) : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a :=
   (C3.Layer1.Back.forall_of_isElementaryAbelian cfg.hB.2.1).1

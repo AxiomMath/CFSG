@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7BAbsF
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B2d
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B3b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -30,7 +32,7 @@ theorem y7b_R_inf_M7 (c : Ctx7 G L) (hb : B6Std c) : c.s.R ⊓ M7 c.s = c.s.fr.B
 
 theorem y7b_card_R6 (c : Ctx7 G L) (hb : B5Std c) :
     Nat.card ↥(c.s.R ⊔ M6 c.e) = 2 ^ 12 := by
-  have h := card_sup_mul_card_inf_of_le_normalizer (H := c.s.R) (K := M6 c.e)
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := c.s.R) (N := M6 c.e)
     (y7b_R_le_NM6 c hb)
   rw [y7b_R_inf_M6 c hb, y56_card_A hb.hH, y7b_card_R hb.hH, y7b_card_M6 c hb] at h
   norm_num at h ⊢
@@ -38,7 +40,7 @@ theorem y7b_card_R6 (c : Ctx7 G L) (hb : B5Std c) :
 
 theorem y7b_card_R7 (c : Ctx7 G L) (hb : B6Std c) :
     Nat.card ↥(c.s.R ⊔ M7 c.s) = 2 ^ 12 := by
-  have h := card_sup_mul_card_inf_of_le_normalizer (H := c.s.R) (K := M7 c.s)
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := c.s.R) (N := M7 c.s)
     (y7b_R_le_NM7 hb.hH)
   rw [y7b_R_inf_M7 c hb, y54_card_B hb.hH, y7b_card_R hb.hH, y7b_card_M7 c hb] at h
   norm_num at h ⊢
@@ -53,9 +55,9 @@ theorem y7b_M6_le_NR5 (c : Ctx7 G L) (hb : B6Std c) :
     rw [y7b_card_R6 c hb.toB5Std, y7b_card_R5 c hb]
     norm_num
   have hrel : (R5 c.e).relIndex (c.s.R ⊔ M6 c.e) = 2 :=
-    relIndex_eq_of_card_eq_mul hR5 hcard
+    relIndex_eq_of_card hR5 hcard
   exact (le_sup_right : M6 c.e ≤ c.s.R ⊔ M6 c.e).trans
-    (le_normalizer_of_relIndex_two hR5 hrel)
+    (le_normalizer_of_relIndex_two_aux hR5 hrel)
 
 theorem y7b_M7_le_NR5 (c : Ctx7 G L) (hb : B6Std c) :
     M7 c.s ≤ normalizer (R5 c.e : Set G) := by
@@ -66,9 +68,9 @@ theorem y7b_M7_le_NR5 (c : Ctx7 G L) (hb : B6Std c) :
     rw [y7b_card_R7 c hb, y7b_card_R5 c hb]
     norm_num
   have hrel : (R5 c.e).relIndex (c.s.R ⊔ M7 c.s) = 2 :=
-    relIndex_eq_of_card_eq_mul hR5 hcard
+    relIndex_eq_of_card hR5 hcard
   exact (le_sup_right : M7 c.s ≤ c.s.R ⊔ M7 c.s).trans
-    (le_normalizer_of_relIndex_two hR5 hrel)
+    (le_normalizer_of_relIndex_two_aux hR5 hrel)
 
 theorem y7b_R_le_X76 (c : Ctx7 G L) (hb : B5Std c) : c.s.R ≤ X76 c.e := by
   unfold X76
@@ -84,14 +86,14 @@ theorem y7b_M6_le_X76 (c : Ctx7 G L) (hb : B6Std c) : M6 c.e ≤ X76 c.e := by
   refine le_inf (le_inf (le_inf ?_ ?_) ?_) ?_
   · exact y7b_M6_le_NR5 c hb
   · intro m hm
-    exact mem_normalizer_of_forall_conj_mem fun x hx =>
+    exact mem_normalizer_of_forall fun x hx =>
       y7b_M6_norm_M5 c hb.toB5Std m hm x hx
   · intro m hm
-    exact mem_normalizer_of_forall_conj_mem fun x hx =>
+    exact mem_normalizer_of_forall fun x hx =>
       y7b_norm_of_V1_le c hb.toB5Std (N := V1 c.e) le_rfl
         ((y7b_V1_le_M5 c hb.toB5Std).trans (y7b_M5_le_M6 c hb.toB5Std)) m hm x hx
   · intro m hm
-    exact mem_normalizer_of_forall_conj_mem fun x hx =>
+    exact mem_normalizer_of_forall fun x hx =>
       y7b_M6_norm_V2 c hb.toB5Std m hm x hx
 
 theorem y7b_M7_le_X76 (c : Ctx7 G L) (hb : B6Std c) : M7 c.s ≤ X76 c.e := by

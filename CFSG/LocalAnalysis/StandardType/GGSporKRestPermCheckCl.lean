@@ -12,69 +12,6 @@ namespace CFSG.StandardType.SporadicShape.PermCover
 open Equiv
 
 
-private theorem ggSporKRestCl_eval_mem {n : ℕ} (a b : Perm (Fin n)) (H : Subgroup (Perm (Fin n)))
-    (ha : a ∈ H) (hb : b ∈ H) (w : List ℤ) :
-    sporKRestEval [a, b] w ∈ H := by
-  apply sporKRestEval_mem
-  intro g hg
-  rcases List.mem_cons.mp hg with rfl | hg
-  · exact ha
-  · rw [List.mem_singleton] at hg
-    rw [hg]
-    exact hb
-
-private theorem ggSporKRestCl_sg_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
-    (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) :
-    ∀ g ∈ sg a b d, g ∈ H := by
-  intro g hg
-  simp only [sg, List.mem_map] at hg
-  obtain ⟨w, _, rfl⟩ := hg
-  exact ggSporKRestCl_eval_mem a b H ha hb (sporKRestParse w)
-
-private theorem ggSporKRestCl_tab_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
-    (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) :
-    ∀ t ∈ tab a b d, t ∈ H := by
-  intro t ht
-  simp only [tab, List.mem_map] at ht
-  obtain ⟨w, _, rfl⟩ := ht
-  exact sporKRestEval_mem (sg a b d) (sporKRestParse w) H (ggSporKRestCl_sg_mem a b d H ha hb)
-
-private theorem ggSporKRestCl_tab_getD_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
-    (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) (i : ℕ) :
-    (tab a b d).getD i 1 ∈ H := by
-  by_cases hi : i < (tab a b d).length
-  · rw [List.getD_eq_getElem _ _ hi]
-    exact ggSporKRestCl_tab_mem a b d H ha hb _ (List.getElem_mem hi)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact H.one_mem
-
-private theorem ggSporKRestCl_rep_mem {n : ℕ} (a b : Perm (Fin n))
-    (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) (c : ClassData) :
-    rep a b c ∈ H :=
-  ggSporKRestCl_eval_mem a b H ha hb (sporKRestParse c.x)
-
-private theorem ggSporKRestCl_letters_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
-    (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) (c : ClassData) :
-    ∀ g ∈ letters a b d c, g ∈ H := by
-  intro g hg
-  rw [letters, List.mem_append] at hg
-  rcases hg with hg | hg
-  · exact ggSporKRestCl_sg_mem a b d H ha hb g hg
-  · rw [List.mem_flatMap] at hg
-    obtain ⟨e, _, hg⟩ := hg
-    rw [List.mem_map] at hg
-    obtain ⟨w, _, rfl⟩ := hg
-    exact ggSporKRestCl_eval_mem a b H ha hb (sporKRestParse w)
-
-private theorem ggSporKRestCl_tabK {n : ℕ} (a b : Perm (Fin n)) (d : Data) :
-    tabK (sg a b d) d = tab a b d := rfl
-
-private theorem ggSporKRestCl_lettersK {n : ℕ} (a b : Perm (Fin n)) (d : Data) (c : ClassData) :
-    lettersK (sg a b d) a b c = letters a b d c := by
-  have h1 : lettersK (sg a b d) a b c = lettersMat a b d c := by
-    simp only [lettersMat, lettersK, sgMat_eq]
-  rw [h1, lettersMat_eq]
-
 theorem checkClMatK_sound {n : ℕ} {B : List ℕ} {a b : Perm (Fin n)} {pOrder : ℕ} {d : Data}
     (hB : IsBase B (Subgroup.closure ({a, b} : Set (Perm (Fin n)))))
     (h : checkClMatK B a b pOrder d = true) : specCl a b pOrder d := by
@@ -84,14 +21,14 @@ theorem checkClMatK_sound {n : ℕ} {B : List ℕ} {a b : Perm (Fin n)} {pOrder 
   unfold checkClMatK at h
   dsimp only at h
   simp only [mat_eq] at h
-  rw [sgMat_eq, ggSporKRestCl_tabK] at h
-  simp only [tableOkK, classesOkK, ggSporKRestCl_lettersK, repMat_eq, keyEq,
+  rw [sgMat_eq, ggSporKRestKey_tabK] at h
+  simp only [tableOkK, classesOkK, ggSporKRestKey_lettersK, repMat_eq, keyEq,
     Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, _root_.List.contains_iff_mem] at h
   obtain ⟨⟨⟨⟨⟨hlen, hnodup_keys⟩, _hkey0⟩, hmem1⟩, hcl⟩, hclasses⟩ := h
   unfold specCl
   refine ⟨hlen, List.Nodup.of_map (keyOf B) hnodup_keys, ?_, ?_, ?_⟩
   · obtain ⟨t, ht, hkey⟩ := List.mem_map.mp hmem1
-    have ht1 : t = 1 := eq_of_keyOf_eq hB (ggSporKRestCl_tab_mem a b d H ha hb t ht) H.one_mem hkey
+    have ht1 : t = 1 := eq_of_keyOf_eq hB (ggSporKRestKey_tab_mem a b d H ha hb t ht) H.one_mem hkey
     rw [ht1] at ht
     exact ht
   · intro t ht g hg
@@ -99,17 +36,17 @@ theorem checkClMatK_sound {n : ℕ} {B : List ℕ} {a b : Perm (Fin n)} {pOrder 
     constructor
     · obtain ⟨t', ht', hkey⟩ := List.mem_map.mp h1
       have hmem : t * g ∈ H :=
-        H.mul_mem (ggSporKRestCl_tab_mem a b d H ha hb t ht) (ggSporKRestCl_sg_mem a b d H ha hb g hg)
+        H.mul_mem (ggSporKRestKey_tab_mem a b d H ha hb t ht) (ggSporKRestKey_sg_mem a b d H ha hb g hg)
       have heq : t' = t * g :=
-        eq_of_keyOf_eq hB (ggSporKRestCl_tab_mem a b d H ha hb t' ht') hmem hkey
+        eq_of_keyOf_eq hB (ggSporKRestKey_tab_mem a b d H ha hb t' ht') hmem hkey
       rw [heq] at ht'
       exact ht'
     · obtain ⟨t', ht', hkey⟩ := List.mem_map.mp h2
       have hmem : t * g⁻¹ ∈ H :=
-        H.mul_mem (ggSporKRestCl_tab_mem a b d H ha hb t ht)
-          (H.inv_mem (ggSporKRestCl_sg_mem a b d H ha hb g hg))
+        H.mul_mem (ggSporKRestKey_tab_mem a b d H ha hb t ht)
+          (H.inv_mem (ggSporKRestKey_sg_mem a b d H ha hb g hg))
       have heq : t' = t * g⁻¹ :=
-        eq_of_keyOf_eq hB (ggSporKRestCl_tab_mem a b d H ha hb t' ht') hmem hkey
+        eq_of_keyOf_eq hB (ggSporKRestKey_tab_mem a b d H ha hb t' ht') hmem hkey
       rw [heq] at ht'
       exact ht'
   · intro c hc
@@ -120,23 +57,23 @@ theorem checkClMatK_sound {n : ℕ} {B : List ℕ} {a b : Perm (Fin n)} {pOrder 
       refine ⟨hidx, ?_, ?_⟩
       · have hL : (sporKRestEval [a, b] (sporKRestParse e.h))⁻¹ * rep a b c *
             sporKRestEval [a, b] (sporKRestParse e.h) ∈ H :=
-          H.mul_mem (H.mul_mem (H.inv_mem (ggSporKRestCl_eval_mem a b H ha hb (sporKRestParse e.h)))
-            (ggSporKRestCl_rep_mem a b H ha hb c))
-            (ggSporKRestCl_eval_mem a b H ha hb (sporKRestParse e.h))
-        exact eq_of_keyOf_eq hB hL (ggSporKRestCl_tab_getD_mem a b d H ha hb e.idx) hkey
+          H.mul_mem (H.mul_mem (H.inv_mem (ggSporKRestKey_eval_mem a b H ha hb (sporKRestParse e.h)))
+            (ggSporKRestKey_rep_mem a b H ha hb c))
+            (ggSporKRestKey_eval_mem a b H ha hb (sporKRestParse e.h))
+        exact eq_of_keyOf_eq hB hL (ggSporKRestKey_tab_getD_mem a b d H ha hb e.idx) hkey
       · intro zw hzw
         have hL : sporKRestEval [a, b] (sporKRestParse zw) * (tab a b d).getD e.idx 1 ∈ H :=
-          H.mul_mem (ggSporKRestCl_eval_mem a b H ha hb (sporKRestParse zw))
-            (ggSporKRestCl_tab_getD_mem a b d H ha hb e.idx)
-        exact eq_of_keyOf_eq hB hL (H.mul_mem (ggSporKRestCl_tab_getD_mem a b d H ha hb e.idx)
-          (ggSporKRestCl_eval_mem a b H ha hb (sporKRestParse zw))) (hzs zw hzw)
+          H.mul_mem (ggSporKRestKey_eval_mem a b H ha hb (sporKRestParse zw))
+            (ggSporKRestKey_tab_getD_mem a b d H ha hb e.idx)
+        exact eq_of_keyOf_eq hB hL (H.mul_mem (ggSporKRestKey_tab_getD_mem a b d H ha hb e.idx)
+          (ggSporKRestKey_eval_mem a b H ha hb (sporKRestParse zw))) (hzs zw hzw)
     · have hL : sporKRestEval (letters a b d c) (sporKRestParse c.wa) ∈ H :=
         sporKRestEval_mem (letters a b d c) (sporKRestParse c.wa) H
-          (ggSporKRestCl_letters_mem a b d H ha hb c)
+          (ggSporKRestKey_letters_mem a b d H ha hb c)
       exact eq_of_keyOf_eq hB hL ha hwa
     · have hL : sporKRestEval (letters a b d c) (sporKRestParse c.wb) ∈ H :=
         sporKRestEval_mem (letters a b d c) (sporKRestParse c.wb) H
-          (ggSporKRestCl_letters_mem a b d H ha hb c)
+          (ggSporKRestKey_letters_mem a b d H ha hb c)
       exact eq_of_keyOf_eq hB hL hb hwb
 
 end CFSG.StandardType.SporadicShape.PermCover

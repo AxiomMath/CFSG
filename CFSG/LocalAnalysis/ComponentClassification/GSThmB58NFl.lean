@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bRows
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma513
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -42,7 +43,7 @@ theorem row515_or_row516Inner_of_T_ne {X : Type} [Group X] [Finite X] [IsSimpleG
     rcases hn with rfl | rfl | rfl
     · obtain ⟨e9⟩ := hK
       have hZK : center (OddBar h.K) = ⊥ :=
-        center_eq_bot_of_mulEquiv e9.symm (alternatingGroup.center_eq_bot (by simp))
+        center_eq_bot_congr e9.symm (alternatingGroup.center_eq_bot (by simp))
       exact absurd (Or.inl ⟨(QuotientGroup.quotientMulEquivOfEq
         (fusionZStar_eq_of_center_eq_bot hZK)).trans e9⟩) hsol
     · exact Or.inl ⟨hJ, hKa, hK⟩

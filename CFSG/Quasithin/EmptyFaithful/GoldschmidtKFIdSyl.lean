@@ -46,13 +46,6 @@ theorem pCore_eq_bot_of_isSimpleGroup {Q : Type*} [Group Q] [Finite Q] [IsSimple
     have hbc : b ∈ Subgroup.center Q := hc ▸ Subgroup.mem_top b
     exact hab (Subgroup.mem_center_iff.mp hbc a)
 
-theorem isSubnormal_eq_bot_or_top {S : Type*} [Group S] [IsSimpleGroup S] {H K : Subgroup S}
-    (h : IsSubnormal H K) (hK : K = ⊥ ∨ K = ⊤) : H = ⊥ ∨ H = ⊤ :=
-  by
-    rcases hK with rfl | rfl
-    · exact Or.inl (le_bot_iff.1 h.le)
-    · exact h.eq_bot_or_top
-
 theorem false_of_fixedSub_one {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hQ : ∃ Q : Sylow 3 S, ¬ IsCyclic ↥(Q : Subgroup S)) {K : Subgroup S}
     (hK : IsSubnormal K (SBd18.fixedSub (1 : MulAut S))) (hL32 : IsPSL 3 2 1 ↥K) : False := by
@@ -61,7 +54,7 @@ theorem false_of_fixedSub_one {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     simp [SBd18.mem_fixedSub]
   rw [hfix] at hK
   have hcard : Nat.card ↥K = 168 := SBc11.card_of_isPSL_three_two hL32
-  rcases isSubnormal_eq_bot_or_top hK (Or.inr rfl) with h | h
+  rcases QuasithinUnique.Vol2Native.L239.isSubnormal_of_simple hK (Or.inr rfl) with h | h
   · rw [h, Subgroup.card_bot] at hcard
     omega
   · rw [h, Subgroup.card_top] at hcard

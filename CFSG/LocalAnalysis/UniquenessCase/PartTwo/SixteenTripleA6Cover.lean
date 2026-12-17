@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKSchur
 public import CFSG.Quasithin.Background.FFC8A
 public import CFSG.Quasithin.Background.SmithB42HatA6Model
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitHatA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -52,7 +54,7 @@ theorem bijective_of_surjective_isHat_a6_of_quasisimple_odd_center
   ·
     obtain ⟨e⟩ := hA6
     have hc360 : Nat.card C = 360 := by
-      rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.H13.Orbit.card_alt6_eq]
+      rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     have hle := Nat.card_le_card_of_surjective f hf
     omega
   ·

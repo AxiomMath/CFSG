@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen4
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,11 +49,6 @@ theorem card_le_of_dvd {H : Type*} [Group H] [Finite H] (hH : IsPGroup 2 H) {n m
   rw [hk] at hn ⊢
   exact Nat.pow_le_pow_right (by norm_num) (not_lt.1 fun h => hm ((Nat.pow_dvd_pow 2 h).trans hn))
 
-theorem card_le_sixteen {B : Subgroup (Perm (Fin 6))} (hB : IsPGroup 2 B) : Nat.card B ≤ 16 := by
-  have h := Subgroup.card_subgroup_dvd_card B
-  rw [Nat.card_perm, Nat.card_fin] at h
-  exact card_le_of_dvd hB (m := 4) h (by decide)
-
 theorem card_le_eight {B : Subgroup (Perm (Fin 6))} (hB : IsPGroup 2 B)
     (hBA : B ≤ alternatingGroup (Fin 6)) : Nat.card B ≤ 8 := by
   have h := Subgroup.card_dvd_of_le hBA
@@ -71,13 +68,13 @@ theorem relIndex_sqSub_le_eight {B : Subgroup (Perm (Fin 6))} (hB : IsPGroup 2 B
   by_cases h1 : Q16.sqSub B ⊓ B = ⊥
   · rw [h1, Subgroup.card_bot, mul_one] at h
     rw [h]
-    exact CFSG.EvenSporadicStandard.M24Std.card_elemAb_perm_six_le B fun b hb =>
+    exact card_elemAb_perm_six_le B fun b hb =>
       mul_self_eq_one_of_inf_eq_bot h1 hb
   · have h2 := (Subgroup.one_lt_card_iff_ne_bot _).2 h1
     have h3 : (Q16.sqSub B).relIndex B * 2 ≤ 16 :=
       calc (Q16.sqSub B).relIndex B * 2
           ≤ (Q16.sqSub B).relIndex B * Nat.card ↥(Q16.sqSub B ⊓ B) := Nat.mul_le_mul_left _ h2
-        _ ≤ 16 := (le_of_eq h).trans (card_le_sixteen hB)
+        _ ≤ 16 := (le_of_eq h).trans (card_le_of_perm_six hB)
     omega
 
 theorem relIndex_sqSub_le_four {B : Subgroup (Perm (Fin 6))} (hB : IsPGroup 2 B)

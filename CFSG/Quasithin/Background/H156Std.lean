@@ -86,7 +86,8 @@ theorem matBitsM_eq_zero : ∀ y < 64, matBitsM y = 0 → y = 0 := by decide +ke
 theorem beta6_ker_V9 {x : W11} (hx : x ∈ V9) : beta6 x = 1 ↔ x ∈ UT := by
   obtain ⟨m, hm, rfl⟩ := toW_surj 11 x
   have hm0 : actM c2 m = 0 := (mem_V9_iff m).1 hx
-  have key : ∀ m < 2 ^ 11, actM c2 m = 0 → (actM c6 m = 0 ↔ m ∈ uTMasks) := by decide +kernel
+  have key : ∀ m < 2 ^ 11, actM c2 m = 0 → (actM c6 m = 0 ↔ m ∈ uTMasks) := by
+    set_option maxRecDepth 100000 in decide +kernel
   rw [beta6_toW, toW_mem_UT_iff hm, ← key m hm hm0]
   constructor
   · intro h

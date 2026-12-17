@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGMaxRankWeyl
 public import CFSG.LocalAnalysis.StandardType.GGMaxRankChainAux
 public import CFSG.LocalAnalysis.StandardType.GGCoxReflConv
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -11,20 +13,6 @@ namespace CFSG.StandardType
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.Assembly
 open CFSG.LieType.RootSystem
 
-
-private lemma l6m7_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
-
-private lemma l6m7_isWeylMatrix_E8 : GGIsWeylMatrix CoxeterMatrix.E₈ :=
-  Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, l6m7_reindex_refl _⟩)))
-
-private lemma l6m7_le_three_E8 (i j : Fin 8) (hij : i ≠ j) :
-    (CoxeterMatrix.E₈).M i j ≤ 3 := by
-  fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₈]
 
 private lemma l6m7_M_three_iff_adj (i j : Fin 8) (hij : i ≠ j) :
     (CoxeterMatrix.A 8).M i j = 3 ↔ (i.val + 1 = j.val ∨ j.val + 1 = i.val) := by
@@ -41,9 +29,6 @@ private lemma l6m7_cartanA_eq_neg_one_of_M_three (i j : Fin 8) (hij : i ≠ j)
 private lemma l6m7_cartanA_eq_zero_of_M_two (i j : Fin 8) (hij : i ≠ j)
     (hm : (CoxeterMatrix.A 8).M i j = 2) : CartanMatrix.A 8 i j = 0 := by
   fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.A, CartanMatrix.A]
-
-private lemma l6m7_cartanA_self (i : Fin 8) : CartanMatrix.A 8 i i = 2 := by
-  simp [CartanMatrix.A]
 
 private theorem l6m7_ggE8Equiv_inv (w : CoxeterMatrix.E₈.Group) :
     ggE8Equiv w⁻¹ = (ggE8Equiv w)⁻¹ := by
@@ -80,9 +65,9 @@ theorem ggMaxRank_chainRoots
   have hrA : ∀ i, r i ∈ ggAutomizer X Bs := fun i =>
     hJX (eJ ((CoxeterMatrix.A 8).simple i)).2
   have hpres : GGCoxeterPres p (ggAutomizer X Bs) CoxeterMatrix.E₈ f :=
-    ⟨l6m7_isWeylMatrix_E8, hrefl⟩
+    ⟨ggQ2xE8_isWeyl, hrefl⟩
   have hmem : ∀ i, r i ∈ ggCoxRefl CoxeterMatrix.E₈ f := fun i =>
-    ggCoxRefl_of_isReflection hp hp2 hBs hpres l6m7_le_three_E8 hnt (hrA i) (heJ i)
+    ggCoxRefl_of_isReflection hp hp2 hBs hpres le_three_E8 hnt (hrA i) (heJ i)
   choose w k hwk using hmem
   let kk : Fin 8 → Fin Tag.E8.rank := fun i => (k i : Fin Tag.E8.rank)
   let β : Fin 8 → (Fin Tag.E8.rank → ℤ) := fun i =>
@@ -114,7 +99,7 @@ theorem ggMaxRank_chainRoots
         iform (τ := .E8) (Pi.single (kk i) 1) (Pi.single (kk i) 1) := by
       rw [show β i = ggE8Equiv (w i) • (Pi.single (kk i) 1) by rw [smul_def]]
       exact l6m7_iform_smul (ggE8Equiv (w i)) _ _
-    rw [h1, iform_single_single, l6m7_symmetrizer_E8 (kk i), mul_one]
+    rw [h1, iform_single_single, MaxRankE8Weyl.e8_symmetrizer_self (kk i), mul_one]
   have hβroot : ∀ i, IsRoot .E8 (β i) := by
     intro i
     rw [show β i = ggE8Equiv (w i) • (Pi.single (kk i) 1) by rw [smul_def]]
@@ -301,7 +286,7 @@ theorem ggMaxRank_chainRoots
     by_cases hij : i = j
     · subst hij
       rw [iform_smul_left, iform_smul_right, ← mul_assoc, hεsq i, one_mul, hβnorm i]
-      exact (l6m7_cartanA_self i).symm
+      exact (ggResII_diag_A8 i).symm
     · rcases l6m7_M_two_or_three i j hij with hm | hm
       · rw [iform_smul_left, iform_smul_right, hpair2 i j hij hm,
           l6m7_cartanA_eq_zero_of_M_two i j hij hm]

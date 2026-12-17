@@ -63,7 +63,7 @@ theorem exists_sylow_eq_of_normalizer {Γ : Type*} [Group Γ] [Finite Γ] (p : �
     have : (⟨x, hx⟩ : (T : Subgroup Γ)) ∈ S.subgroupOf T := htop ▸ Subgroup.mem_top _
     exact this
   obtain ⟨s, hsN, hsS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hsS' : (s : Γ) ∉ S := hsS
   have hsNG : (s : Γ) ∈ Subgroup.normalizer (S : Set Γ) := by
     rw [Subgroup.mem_normalizer_iff]

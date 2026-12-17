@@ -2,22 +2,13 @@ module
 
 public import Certificates.Data.Kernel.SporSch.HS7208K
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KS.HS7208
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch
-
-theorem bIf_then {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem bIf_other {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = false) : e = true := by
-  subst hc
-  exact h
 
 theorem memN_iff (i : Nat) : ∀ l : List Nat, memN i l = true ↔ i ∈ l
   | [] => by simp [memN]
@@ -58,7 +49,7 @@ theorem ordK_lt {n : Nat} {K : Nat → Nat} (h : ∀ i < n, ordK n K i = true) :
       have h1 : bIf(Nat.blt (Nat.succ j) n, Nat.blt (K j) (K (Nat.succ j)), true) = true :=
         h j (by omega)
       have e : Nat.blt (Nat.succ j) n = true := Nat.blt_eq.mpr hj
-      exact Nat.blt_eq.mp (bIf_then h1 e)
+      exact Nat.blt_eq.mp (bIf_of h1 e)
     rcases Nat.lt_succ_iff_lt_or_eq.1 hij with hij | rfl
     · exact lt_trans (ih hij (by omega)) hs
     · exact hs

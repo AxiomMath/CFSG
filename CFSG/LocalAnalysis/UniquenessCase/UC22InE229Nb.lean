@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -24,7 +25,7 @@ theorem uc22ine229_dvd_card_of_isSz {X : Type} [Group X] {n : ℕ} (h : IsSz X n
   obtain ⟨a, ha, rfl, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 h
   rw [Nat.card_congr (e.trans (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a)).toEquiv,
-    CFSG.SectionRank.card_suzukiMatrixGroup a ha]
+    BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha]
   exact dvd_mul_left _ _
 
 theorem uc22ine229_exists_sub {L : Subgroup G} {n : ℕ} (hLS : IsL2 (Bar2 L) n ∨ IsSz (Bar2 L) n)

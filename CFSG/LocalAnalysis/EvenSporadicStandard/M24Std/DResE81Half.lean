@@ -71,7 +71,7 @@ theorem e81Data_of_half
     rw [hs.order_z] at this
     simpa [sq] using this
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
-  have hzV : z ∈ egM B z := Subgroup.le_normalizer (mem_sup_right (mem_zpowers z))
+  have hzV : z ∈ egM B z := Subgroup.le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
   have hXD : liftSub δ B ≤ D := by
     intro x hx
     obtain ⟨a, haB, rfl⟩ := mem_liftSub.1 hx
@@ -102,11 +102,11 @@ theorem e81Data_of_half
         · show (a : G) * b * (a : G)⁻¹ ∈ B ⊔ zpowers z
           rw [hcentr b hb]
           rw [mul_inv_cancel_right]
-          exact mem_sup_left hb
+          exact Subgroup.mem_sup_left hb
         · rw [zpowers_le]
           show (a : G) * z * (a : G)⁻¹ ∈ B ⊔ zpowers z
           rw [hxz]
-          exact mul_mem (mem_sup_left haB) (mem_sup_right (mem_zpowers z))
+          exact mul_mem (Subgroup.mem_sup_left haB) (Subgroup.mem_sup_right (mem_zpowers z))
       exact this hv
     have hxM : (a : G) ∈ egM B z := by
       show (a : G) ∈ normalizer ((B ⊔ zpowers z : Subgroup G) : Set G)
@@ -171,8 +171,8 @@ theorem e81Data_of_half
     have hsB : s ∈ normalizer (B : Set G) := (hTN s hs).2
     have : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj s).toMonoidHom := by
       refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · exact mem_sup_left ((mem_normalizer_iff.1 hsA a).1 ha)
-      · exact mem_sup_right ((mem_normalizer_iff.1 hsB b).1 hb)
+      · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hsA a).1 ha)
+      · exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 hsB b).1 hb)
     exact this hs'
   refine ⟨liftSub δ B, liftSub δ (A ⊔ B), liftSub δ T, ?_⟩
   exact
@@ -205,7 +205,7 @@ theorem e81Data_of_half
         obtain ⟨a, ha, rfl⟩ := mem_liftSub.1 hτ
         have ha1 : δ a ≠ 1 := fun h => hτ1 (by rw [hδinj (h.trans (map_one δ).symm)]; rfl)
         obtain ⟨y, hyA, hy⟩ := hTfaith (δ a) ha ha1
-        obtain ⟨c, hcy, hcQ⟩ := exists_mem_liftSub hABle (mem_sup_left hyA)
+        obtain ⟨c, hcy, hcQ⟩ := exists_mem_liftSub hABle (Subgroup.mem_sup_left hyA)
         refine ⟨c, hcQ, fun hmem => hy ?_⟩
         obtain ⟨e, he, hee⟩ := mem_liftSub.1 hmem
         have hee' : e = a * c * a⁻¹ * c⁻¹ := Subtype.ext hee

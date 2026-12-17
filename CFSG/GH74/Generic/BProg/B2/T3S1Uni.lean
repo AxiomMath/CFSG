@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B2.T3S1Lin
 public import CFSG.GH74.Generic.S1.UniGraphA
 public import CFSG.GH74.Generic.S1.UniClassify
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrame
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -59,7 +62,7 @@ theorem fix_of_conj_gen {F : Type} [Field F] {S : Subgroup (GL (Fin 4) F)} {α :
   intro k hk
   obtain ⟨s, ⟨ε, -, hs⟩, hsk⟩ := hk
   have hsk' : (k : GL (Fin 4) F) = P * s * P⁻¹ := hsk.symm
-  have hc : (P⁻¹ * ρ * P) * s = s * (P⁻¹ * ρ * P) := comm_of_diag hP hs
+  have hc : (P⁻¹ * ρ * P) * s = s * (P⁻¹ * ρ * P) := mul_comm_of_diag hP hs
   apply Subtype.ext
   rw [hα, hsk']
   calc ρ * (P * s * P⁻¹) * ρ⁻¹ = P * ((P⁻¹ * ρ * P) * s) * (P⁻¹ * ρ * P)⁻¹ * P⁻¹ := by group
@@ -74,20 +77,15 @@ theorem unitary_mul' (h : UnitaryFieldData p f F) {A B : Matrix (Fin 4) (Fin 4) 
     (hA : cT h A * A = 1) (hB : cT h B * B = 1) : cT h (A * B) * (A * B) = 1 := by
   rw [cT_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (cT h A), hA, Matrix.one_mul, hB]
 
-theorem coe_inv_of_unitary (h : UnitaryFieldData p f F) {P : GL (Fin 4) F}
-    (hP : cT h (P : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F) = 1) :
-    ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = cT h (P : Matrix (Fin 4) (Fin 4) F) :=
-  Units.inv_eq_of_mul_eq_one_left hP
-
 theorem unitary_inv (h : UnitaryFieldData p f F) {P : GL (Fin 4) F}
     (hP : cT h (P : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F) = 1) :
     cT h ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) *
       ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [coe_inv_of_unitary h hP, cT_cT]
+  rw [S1.Uni.inv_val_of_unitary h hP, cT_cT]
   exact mul_eq_one_comm.1 hP
 
 theorem bar_sign (h : UnitaryFieldData p f F) {a : F} (ha : a * a = 1) : h.bar a = a := by
-  rcases eq_one_or_neg_one_of_mul_self ha with rfl | rfl
+  rcases sign_cases ha with rfl | rfl
   · exact map_one _
   · rw [map_neg, map_one]
 
@@ -109,7 +107,7 @@ theorem conj_mem_su (h : UnitaryFieldData p f F) (P : GL (Fin 4) F)
     ∀ d ∈ signDiag4 F, P * d * P⁻¹ ∈ (StatedSU 4 (p ^ f) F).subtype.range := by
   intro d hd
   refine ⟨⟨P * d * P⁻¹, (mem_su_iff h _).2 ⟨?_, ?_⟩⟩, rfl⟩
-  · rw [Lin.det_conj, det_of_mem_signDiag4 hd]
+  · rw [nbfus_det_conj, det_of_mem_signDiag4 hd]
   · rw [Units.val_mul, Units.val_mul]
     exact unitary_mul' h (unitary_mul' h hP (unitary_of_mem_signDiag4 h hd)) (unitary_inv h hP)
 
@@ -198,7 +196,7 @@ theorem frame_uni (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (E : Subgroup ↥
 theorem conj_uni (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (E E' : Subgroup ↥(StatedSU 4 (p ^ f) F))
     (hE : IsE8 E) (hE' : IsE8 E') :
     ∃ k : ↥(StatedSU 4 (p ^ f) F), E' = E.map (MulAut.conj k).toMonoidHom := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : F) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨P, hPU, hP⟩ := frame_uni h hp2 E hE
   obtain ⟨P', hPU', hP'⟩ := frame_uni h hp2 E' hE'
   have hdP : (P : Matrix (Fin 4) (Fin 4) F).det ≠ 0 := (Matrix.isUnits_det_units P).ne_zero
@@ -251,7 +249,7 @@ theorem conj_uni (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (E E' : Subgroup �
 theorem invol_uni (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (t : ↥(StatedSU 4 (p ^ f) F))
     (ht : t * t = 1) : ∃ E : Subgroup ↥(StatedSU 4 (p ^ f) F), IsE8 E ∧ t ∈ E := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : F) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set W : Subgroup (GL (Fin 4) F) := zpowers (t : GL (Fin 4) F) with hW
   have htt : (t : GL (Fin 4) F) * t = 1 := congrArg Subtype.val ht
   have hcomm : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := by
@@ -303,7 +301,7 @@ theorem diag_normalize (h : UnitaryFieldData p f F) (hp2 : p ≠ 2)
   obtain ⟨l, hl0, hlc⟩ := exists_sq_eq_of_norm_eq_one h hp2 hcN
   have hlN : h.norm l = 1 ∨ h.norm l = -1 := by
     have h1 : h.norm l * h.norm l = 1 := by
-      rw [← norm_mul_eq', ← pow_two, hlc, hcN]
+      rw [← ClassicalGroups.UnitaryFlag.norm_mul_eq, ← pow_two, hlc, hcN]
     exact mul_self_eq_one_iff.mp h1
   set Bm : Matrix (Fin 4) (Fin 4) F := l⁻¹ • Ar with hBm
   have hBB : Bm * Bm = 1 := by
@@ -446,7 +444,7 @@ theorem fix_graph_sym (h : UnitaryFieldData p f F) {α : MulAut ↥(StatedSU 4 (
   obtain ⟨ε, ⟨hε, -⟩, hs⟩ := hsD
   have hsk' : (k : GL (Fin 4) F) = U * s * U⁻¹ := hsk.symm
   set Um : Matrix (Fin 4) (Fin 4) F := (U : Matrix (Fin 4) (Fin 4) F) with hUm
-  have hUi : ((U⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = cT h Um := coe_inv_of_unitary h hU
+  have hUi : ((U⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = cT h Um := S1.Uni.inv_val_of_unitary h hU
   have hUiU : ((U⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * Um = 1 := by
     rw [hUm, ← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hTU : Umᵀ * Um.map h.bar = 1 := by
@@ -499,8 +497,8 @@ theorem dich_uni (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (hq4 : p ^ f % 4 =
   have hfin : Finite F := h.finite
   have : Fact p.Prime := ⟨h.prime⟩
   have hF : Nat.card F = (p ^ f) ^ 2 := h.card_eq_sq
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd h hp2
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  have h2 : (2 : F) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
+  have hF2 : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   have hneg1 : xGL F ≠ 1 := by
     intro h1
     have h' := congrArg (fun g : GL (Fin 4) F => (g : Matrix (Fin 4) (Fin 4) F) 0 0) h1
@@ -522,7 +520,7 @@ theorem dich_uni (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (hq4 : p ^ f % 4 =
     obtain ⟨c, hc0, hAA⟩ := hid rfl
     have hαA' : ∀ k : ↥(StatedSU 4 (p ^ f) F),
         ((α k : ↥(StatedSU 4 (p ^ f) F)) : GL (Fin 4) F) = A * (k : GL (Fin 4) F) * A⁻¹ :=
-      fun k => by rw [hαA k, glAut_refl_apply]
+      fun k => by rw [hαA k, ComponentClassification.CatFactsL4U4.DiagU.glAut_refl]
     obtain ⟨Bm, hBB, hBu, hαB⟩ := diag_normalize h hp2 α hAu' hαA' hc0 hAA
     rcases hBu with hBu | hBu
     ·
@@ -602,7 +600,7 @@ theorem dich_uni (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (hq4 : p ^ f % 4 =
         have hq3 : 3 ≤ p ^ f := le_trans h3 (Nat.le_self_pow (by have := h.one_le; omega) p)
         omega
       have hK2 : ringChar h.fixedField ≠ 2 := by
-        apply ringChar_ne_two_of_two_ne_zero
+        apply LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two
         intro h0
         apply h2
         have := congrArg h.fixedField.subtype h0

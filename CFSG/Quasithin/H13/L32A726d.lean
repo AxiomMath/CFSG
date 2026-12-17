@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A726c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,31 +43,18 @@ theorem inf_zpowers_eq_bot_726 {E : Subgroup G} {c : G} {p : ℕ} (hp : p.Prime)
       exact Subgroup.mem_zpowers c
     exact hcE hmem.1
 
-omit [Finite G] in
-theorem commute_of_mem_zpowers_726 {c a b : G} (ha : a ∈ Subgroup.zpowers c)
-    (hb : b ∈ Subgroup.zpowers c) : a * b = b * a := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact (Commute.zpow_zpow_self c i j).eq
-
-omit [Finite G] in
-theorem commute_zpowers_726 {c c' a : G} (hcc : c * c' = c' * c)
-    (ha : a ∈ Subgroup.zpowers c') : c * a = a * c := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  exact ((Commute.zpow_right (show Commute c c' from hcc) i)).eq
-
 theorem le_pRank_of_commute_726 {X E : Subgroup G} (hEX : E ≤ X) (hE : IsElemAbelian 3 E)
     {k : ℕ} (hEk : Nat.card E = 3 ^ k) {c : G} (hcX : c ∈ X) (hc3 : orderOf c = 3)
     (hcE : c ∉ E) (hcomm : ∀ e ∈ E, c * e = e * c) : k + 1 ≤ CFSG.Open.pRank 3 X := by
   have comm : ∀ (a : ↥E) (b : ↥(Subgroup.zpowers c)),
       Commute (E.subtype a) ((Subgroup.zpowers c).subtype b) := fun a b =>
-    commute_zpowers_726 (hcomm a a.2).symm b.2
+    conclC_comm_zpowers (hcomm a a.2).symm b.2
   have hinf := inf_zpowers_eq_bot_726 Nat.prime_three hc3 hcE
   have hEc := hE.1
   refine CFSG.SectionRank.le_pRank_of_injective (p := 3) (by norm_num) (fun a b => ?_)
     (fun a => ?_) ?_ _ (injective_noncommCoprod_726 comm hinf) ?_
   · refine Prod.ext (mul_comm' a.1 b.1) (Subtype.ext ?_)
-    exact commute_of_mem_zpowers_726 a.2.2 b.2.2
+    exact OddStandard.SmallF3.Omega.sec4F_commute_mem_zpowers a.2.2 b.2.2
   · refine Prod.ext (Subtype.ext (hE.2 _ a.1.2)) (Subtype.ext ?_)
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp a.2.2
     show ((a.2 : G)) ^ 3 = 1
@@ -119,8 +108,8 @@ theorem isElemAbelian_sup_726 {x y : G} (hxy : x * y = y * x) (hx3 : orderOf x =
     rw [← hu, ← hv, ← map_mul, ← map_mul]
     congr 1
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-    · exact commute_of_mem_zpowers_726 u.1.2 v.1.2
-    · exact commute_of_mem_zpowers_726 u.2.2 v.2.2
+    · exact OddStandard.SmallF3.Omega.sec4F_commute_mem_zpowers u.1.2 v.1.2
+    · exact OddStandard.SmallF3.Omega.sec4F_commute_mem_zpowers u.2.2 v.2.2
   · obtain ⟨u, rfl⟩ := MonoidHom.mem_range.mp hz
     rw [← map_pow]
     have h1 : u ^ 3 = 1 := by
@@ -216,13 +205,13 @@ theorem iLemma_726 {G0 Y E₁ E₂ I : Subgroup G} {x : G} (hr : CFSG.Open.pRank
   obtain ⟨c, hcc', hc3⟩ := exists_pow_orderOf_three_726 hWp hc'N.1 hc'1
   have hcN : c ∈ W ⊓ I := (Subgroup.zpowers_le.mpr hc'N) hcc'
   have hcc : ∀ w ∈ W, c * w = w * c := fun w hw =>
-    (commute_zpowers_726 (hc'c w hw).symm hcc').symm
+    (conclC_comm_zpowers (hc'c w hw).symm hcc').symm
   have hcx := key c hcN.1 hcc hc3
   have hxc : x ∈ Subgroup.zpowers c := by
     rw [hcx]
     exact Subgroup.mem_zpowers x
   refine ⟨W, hWsyl, hYW, hNsyl, (Subgroup.zpowers_le.mpr hcN) hxc, fun w hw => ?_⟩
-  exact (commute_zpowers_726 (hcc w hw).symm hxc).symm
+  exact (conclC_comm_zpowers (hcc w hw).symm hxc).symm
 
 structure XData726 (K L₁ : Subgroup G) (x : G) (Y E₁ E₂ : Subgroup G) : Prop where
   x_mem : x ∈ L₁
@@ -251,8 +240,8 @@ theorem relIndex_l1_726 (hc : Ctx726 G T L V H D) :
     rw [← commutator_sup_pCoreOf_eq_o2z_726 hP]
     exact le_sup_right
   have hZ3 : ∀ z ∈ o2z (oTwoUpper H), z ^ 3 ∈ pCoreOf 2 (oTwoUpper H) := fun z hz =>
-    pow_three_mem_K hc.three z (o2z_le _ hz)
-  have h := relIndex_oTwoUpper_eq hQZ (o2z_le _) hZ3
+    pow_three_mem_K hc.three z (R727.o2z_le _ hz)
+  have h := relIndex_oTwoUpper_eq hQZ (R727.o2z_le _) hZ3
   rw [relIndex_o2z hP, ← hc.l1_eq] at h
   exact h
 
@@ -293,10 +282,6 @@ theorem pow_three_eq_one_726 (hc : Ctx726 G T L V H D) {Y : Subgroup G}
   rw [hbot, Subgroup.mem_bot] at h
   exact h
 
-omit [Finite G] in
-theorem orderOf_eq_three_726 {y : G} (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) : orderOf y = 3 :=
-  orderOf_eq_prime hy3 hy1
-
 theorem exists_xData_726 (hc : Ctx726 G T L V H D) :
     ∃ (x : G) (Y E₁ E₂ : Subgroup G), XData726 (oTwoUpper H) (L32A.l1 T L V) x Y E₁ E₂ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -329,7 +314,7 @@ theorem exists_xData_726 (hc : Ctx726 G T L V H D) :
     omega
   have hy₁1 : y₁ ≠ 1 := fun h => hy₁x (h ▸ Subgroup.one_mem _)
   obtain ⟨he₁, hc₁⟩ := isElemAbelian_sup_726 (hxc y₁ hy₁Y) hx3
-    (orderOf_eq_three_726 (hpow y₁ hy₁Y) hy₁1) hy₁x
+    (orderOf_eq_three_of_ne_one (hpow y₁ hy₁Y) hy₁1) hy₁x
   set E₁ := Subgroup.zpowers x ⊔ Subgroup.zpowers y₁ with hE₁def
   have hE₁Y : E₁ ≤ Y := sup_le hzx (Subgroup.zpowers_le.mpr hy₁Y)
   obtain ⟨y₂, hy₂Y, hy₂E⟩ : ∃ y₂ ∈ Y, y₂ ∉ E₁ := by
@@ -341,7 +326,7 @@ theorem exists_xData_726 (hc : Ctx726 G T L V H D) :
   have hy₂x : y₂ ∉ Subgroup.zpowers x := fun h => hy₂E (le_sup_left (a := Subgroup.zpowers x) h)
   have hy₂1 : y₂ ≠ 1 := fun h => hy₂x (h ▸ Subgroup.one_mem _)
   obtain ⟨he₂, hc₂⟩ := isElemAbelian_sup_726 (hxc y₂ hy₂Y) hx3
-    (orderOf_eq_three_726 (hpow y₂ hy₂Y) hy₂1) hy₂x
+    (orderOf_eq_three_of_ne_one (hpow y₂ hy₂Y) hy₂1) hy₂x
   set E₂ := Subgroup.zpowers x ⊔ Subgroup.zpowers y₂ with hE₂def
   have hE₂Y : E₂ ≤ Y := sup_le hzx (Subgroup.zpowers_le.mpr hy₂Y)
   have hinf : E₁ ⊓ E₂ ≤ Subgroup.zpowers x := by
@@ -393,9 +378,9 @@ theorem l1_le_conjClosure_726 (hc : Ctx726 G T L V H D) {x : G} (hxL : x ∈ L32
       exact le_antisymm hle (Subgroup.relIndex_eq_one.mp h1)
   have hl1 : oTwoUpper (L32A.l1 T L V) = L32A.l1 T L V := by
     rw [hc.l1_eq]
-    exact A4.oTwoUpper_oTwoUpper _
+    exact Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _
   rw [← hl1]
-  refine oTwoUpper_le_of_pow_mem fun g hg => E1.exists_pow_mem_of_mem_sup
+  refine oTwoUpper_le_of_pow_mem fun g hg => RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup
     (pCoreOf_isPGroup 2 (L32A.l1 T L V)) (le_normalizer_conjClosure _ _) ?_
   rw [← hxP] at hg
   exact sup_le_sup_right (le_conjClosure _ _) P hg

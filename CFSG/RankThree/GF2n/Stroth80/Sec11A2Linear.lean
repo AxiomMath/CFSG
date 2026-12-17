@@ -28,7 +28,7 @@ theorem exists_a2_linear_of_IsA2
   obtain ⟨φ, hφπ, hφker, hφQ⟩ := exists_actionHom_H0 hc.hyp hD
   have haH : a ∈ H0 M Z := Gl37.LB_le_H0 hc haLB
   have haM : a ∈ M := hc.LB_le_M haLB
-  obtain ⟨ha, ha'⟩ := Gl37.conj_mem_Q hc haM
+  obtain ⟨ha, ha'⟩ := Ctx.conj_mem_Q_of_mem_M hc haM
   set T : M₀.E ≃ₗ[K] M₀.E := φ ⟨a, haH⟩ with hT
   have hTπ : ∀ x ∈ Q, M₀.π (a * x * a⁻¹) = T (M₀.π x) := fun x hx => hφπ ⟨a, haH⟩ x hx
   have hQf : ∀ e, M₀.Qf (T e) = M₀.Qf e := fun e => hφQ ⟨a, haH⟩ e

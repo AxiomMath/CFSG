@@ -1,17 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.KSeven.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Seven
 
 open Subgroup
-
-private lemma ksgen_mul_conj_mul_inv {J : Type*} [Group J] (φ : MulAut J) (g : J) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 private lemma ksgen_mem_fixedBy_of_map_conj_eq {J : Type*} [Group J]
     {W : Subgroup (MulAut J)} (hW : IsPGroup 7 W)
@@ -43,7 +40,7 @@ private lemma ksgen_mem_fixedBy_of_map_conj_eq {J : Type*} [Group J]
   have hβeq : (c⁻¹ * w * c) * w⁻¹ = MulAut.conj (n⁻¹ * w n) := by
     have h1 : w * c * w⁻¹ = MulAut.conj (w n) := by
       rw [hc]
-      exact ksgen_mul_conj_mul_inv w n
+      exact Fischer.mul_conj_mul_inv w n
     calc (c⁻¹ * w * c) * w⁻¹ = c⁻¹ * (w * c * w⁻¹) := by group
       _ = c⁻¹ * MulAut.conj (w n) := by rw [h1]
       _ = MulAut.conj (n⁻¹ * w n) := by
@@ -91,7 +88,7 @@ theorem normalizer_sup_fixedBy_eq_top {J : Type} [Group J] [Finite J]
   have hcard' : Nat.card F < Nat.card N := by simpa [hF, hN] using hcard
   have hle : ¬ N ≤ F := fun h =>
     absurd (Subgroup.card_le_of_le h) (not_le.mpr hcard')
-  obtain ⟨n, hnN, hnF⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨n, hnN, hnF⟩ := not_le_iff_exists_mem_notMem.mp hle
   have hmapne : F.map (MulAut.conj n).toMonoidHom ≠ F := by
     intro heq
     have heq' : (fixedBy W).map (MulAut.conj n).toMonoidHom = fixedBy W := by

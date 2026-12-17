@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Definitions.TISubsetWithItsExactNormalizer
 public import CFSG.FeitThompson.Definitions.NormalInducedCharacterFamily
 public import CFSG.FeitThompson.Definitions.PowerOperationOnClassFunctions
 import CFSG.FeitThompson.Representations.TISetDadeData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -85,10 +86,6 @@ private theorem indClassFun_eq_sum_extZero [Fintype G] (f : L → ℂ) (g : G) :
   by_cases hz : t⁻¹ * g * t ∈ L
   · rw [dite_eq_left hz, extZero_of_mem f hz]
   · rw [dite_eq_right hz, extZero_of_notMem f hz]
-
-private theorem card_filter_mem [Fintype G] (L : Subgroup G) [DecidablePred (· ∈ L)] :
-    (Finset.univ.filter (· ∈ L)).card = Nat.card L := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 theorem tiDadeMap_eq_indClassFun [Fintype G] (h : IsTIWithNormalizer A L) (hf : IsClassFun f)
     (hf0 : ∀ x : L, (x : G) ∉ A → f x = 0) :

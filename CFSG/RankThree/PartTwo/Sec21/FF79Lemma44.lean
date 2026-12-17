@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec4Defs
 import CFSG.LocalAnalysis.ComponentClassification.Sol78Maximal
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 import CFSG.Sporadic.Recognition.LyonsAS44Frattini
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,17 +16,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem op2_le_cen (t : G) : Op 2 (Cen t) ≤ Cen t := Subgroup.map_subtype_le _
-
-theorem op2_conj_mem {t c y : G} (hc : c ∈ Cen t) (hy : y ∈ Op 2 (Cen t)) :
-    c * y * c⁻¹ ∈ Op 2 (Cen t) := by
-  obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
-  refine Subgroup.mem_map.mpr ⟨⟨c, hc⟩ * y' * ⟨c, hc⟩⁻¹, ?_, by simp⟩
-  exact (inferInstance : (CFSG.pCore 2 ↥(Cen t)).Normal).conj_mem y' hy' ⟨c, hc⟩
-
-theorem op2_isPGroup (t : G) : IsPGroup 2 ↥(Op 2 (Cen t)) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥(Cen t))).map (Cen t).subtype
-
 theorem cen_mul_zpowers {t g : G} (hg : g ∈ Cen t) {c : G} (hc : c ∈ Subgroup.zpowers t) :
     g * c = c * g := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
@@ -33,32 +24,6 @@ theorem cen_mul_zpowers {t g : G} (hg : g ∈ Cen t) {c : G} (hc : c ∈ Subgrou
 theorem conj_fix_zpowers {t j : G} (hj : j ∈ Cen t) {c : G} (hc : c ∈ Subgroup.zpowers t) :
     j * c * j⁻¹ = c := by
   rw [cen_mul_zpowers hj hc]; group
-
-theorem sq_eq_one_of_mem_zpowers {t : G} (ht2 : t ^ 2 = 1) {c : G}
-    (hc : c ∈ Subgroup.zpowers t) : c ^ 2 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht2, one_zpow]
-
-theorem self_mem_op2 {t : G} (ht : orderOf t = 2) : t ∈ Op 2 (Cen t) := by
-  have htC : t ∈ Cen t := Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
-  have hKn : ((Subgroup.zpowers t).subgroupOf (Cen t)).Normal := by
-    refine ⟨fun a ha g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [conj_fix_zpowers g.2 ha]
-    exact ha
-  have hKp : IsPGroup 2 ↥((Subgroup.zpowers t).subgroupOf (Cen t)) := by
-    intro g
-    refine ⟨1, ?_⟩
-    rw [pow_one]
-    apply Subtype.ext; apply Subtype.ext
-    exact sq_eq_one_of_mem_zpowers ht2 (Subgroup.mem_subgroupOf.mp g.2)
-  have hle : (Subgroup.zpowers t).subgroupOf (Cen t) ≤ CFSG.pCore 2 ↥(Cen t) := by
-    unfold CFSG.pCore
-    exact le_sSup ⟨hKn, hKp⟩
-  exact Subgroup.mem_map.mpr ⟨⟨t, htC⟩, hle (Subgroup.mem_subgroupOf.mpr
-    (Subgroup.mem_zpowers t)), rfl⟩
 
 theorem mem_op2_of_centralizes {t : G} (hchar : IsCharacteristicPType G 2) (ht : orderOf t = 2)
     {c : G} (hc : c ∈ Cen t) (hcT : ∀ y ∈ Op 2 (Cen t), c * y = y * c) :
@@ -169,9 +134,6 @@ private def commSub (t y : G) : Subgroup G where
     rw [e]
     exact he'
 
-theorem pow_pow_eq_self {a : G} (h : a ^ 3 = 1) : (a ^ 2) ^ 2 = a := by
-  rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, h, one_mul]
-
 theorem rep_closure_pair {b₁ b₂ : G} (h3 : b₁ ^ 3 = 1) (h3' : b₂ ^ 3 = 1)
     (hc : b₁ * b₂ = b₂ * b₁) :
     ∀ x ∈ Subgroup.closure ({b₁, b₂} : Set G), ∃ i j : ℕ, x = b₁ ^ i * b₂ ^ j := by
@@ -201,26 +163,6 @@ theorem rep_closure_pair {b₁ b₂ : G} (h3 : b₁ ^ 3 = 1) (h3' : b₂ ^ 3 = 1
       rw [← pow_add, show j + 2 * j = 3 * j by ring, pow_mul, h3', one_pow])
     rw [mul_inv_rev, e1, e2]
     exact ((Commute.pow_pow (show Commute b₁ b₂ from hc) (2 * i) (2 * j)).eq).symm
-
-theorem card_closure_pair_le [Finite G] {b₁ b₂ : G} (h3 : b₁ ^ 3 = 1) (h3' : b₂ ^ 3 = 1)
-    (hc : b₁ * b₂ = b₂ * b₁) : Nat.card (Subgroup.closure ({b₁, b₂} : Set G)) ≤ 9 := by
-  classical
-  have hsub : (Subgroup.closure ({b₁, b₂} : Set G) : Set G) ⊆
-      ((Finset.univ : Finset (Fin 3 × Fin 3)).image
-        fun p => b₁ ^ (p.1 : ℕ) * b₂ ^ (p.2 : ℕ) : Finset G) := by
-    intro x hx
-    obtain ⟨i, j, rfl⟩ := rep_closure_pair h3 h3' hc x hx
-    simp only [Finset.coe_image, Finset.coe_univ, Set.image_univ, Set.mem_range]
-    refine ⟨(⟨i % 3, Nat.mod_lt _ (by norm_num)⟩, ⟨j % 3, Nat.mod_lt _ (by norm_num)⟩), ?_⟩
-    simp only
-    rw [← pow_eq_pow_mod i h3, ← pow_eq_pow_mod j h3']
-  calc Nat.card (Subgroup.closure ({b₁, b₂} : Set G))
-      = (Subgroup.closure ({b₁, b₂} : Set G) : Set G).ncard := Nat.card_coe_set_eq _
-    _ ≤ ((Finset.univ : Finset (Fin 3 × Fin 3)).image
-        fun p => b₁ ^ (p.1 : ℕ) * b₂ ^ (p.2 : ℕ) : Finset G).card := by
-      rw [← Set.ncard_coe_finset]
-      exact Set.ncard_le_ncard hsub (Finset.finite_toSet _)
-    _ ≤ 9 := Finset.card_image_le.trans (by simp)
 
 theorem sec4_facts [Finite G] {b : G} {J B : Subgroup G} {b₁ b₂ : G}
     (h4 : FF79Sec4 b J B b₁ b₂) :
@@ -518,9 +460,9 @@ theorem ff79_4_4X_of (h16 : FF79_1_6) (hJ5 : FF79_JL5) (hJ : FF79_4_4J) (hβ : F
     exact ⟨h1, h2⟩
   have hgen : ∀ W : Subgroup G, (∀ z ∈ Op 2 (Cen t),
       (z * b₁ = b₁ * z ∨ z * b₂ = b₂ * z) → z ∈ W) → Op 2 (Cen t) ≤ W := fun W hW =>
-    gen_by_cent (op2_isPGroup t) hb13 hb23 hcomm hcardA hA3 hAn hP W hW
-  exact extraspecial_aux h16 ht hJL hJC hβJ hβo (op2_le_cen t)
-    (fun c hc y hy => op2_conj_mem hc hy) (op2_isPGroup t) (self_mem_op2 ht)
+    gen_by_cent (FF81.op_two_isPGroup t) hb13 hb23 hcomm hcardA hA3 hAn hP W hW
+  exact extraspecial_aux h16 ht hJL hJC hβJ hβo (FF81.op_two_le t)
+    (fun c hc y hy => op2_conj_mem hc hy) (FF81.op_two_isPGroup t) (FF81.mem_op_two_self ht)
     (fun c hc h => mem_op2_of_centralizes h4.char2 ht hc h) hgen hβ'
     (hZ G b J B b₁ b₂ h4 t hI) (hb G b J B b₁ b₂ h4 t hI)
 

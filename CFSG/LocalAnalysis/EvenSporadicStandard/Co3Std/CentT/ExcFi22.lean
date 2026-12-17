@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.ExcQuot
 public import CFSG.Sporadic.FischerOddCore.Fi22GenFitting
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi22
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ theorem card_fi22P_inf_centralizer_z :
     Nat.card ↥(fi22P ⊓ Subgroup.centralizer ({fi22OuterZ} : Set (Equiv.Perm (Fin 3510)))) =
       18393661440 := by
   rw [Nat.card_congr fi22CPzEquiv.toEquiv,
-    ← CFSG.Sporadic.FischerOddCore.card_centralizer_of_isConj isConj_fi22OuterZP_fi22Ya,
+    ← fi_card_centralizer_of_isConj isConj_fi22OuterZP_fi22Ya,
     card_centralizer_fi22Ya]
 
 theorem card_fi22P_inf_centralizer_ext {k : ℕ} (hk : k < 6) :
@@ -55,7 +56,7 @@ theorem fi22_involution_card_inf_centralizer {τ : Equiv.Perm (Fin 3510)} (hτ :
     exact Nat.card_congr e.toEquiv
 
 theorem excQuot_fi22P : ExcQuot fi22P where
-  center_eq_bot := center_fi22P
+  center_eq_bot := HypOne.Fi22.center_fi22P
   card_mulAut_dvd := by
     rw [← Nat.card_congr fi22RAut.toEquiv, card_fi22R, card_fi22P]
     norm_num
@@ -94,7 +95,7 @@ theorem excQuot_fi22P : ExcQuot fi22P where
     have ho : orderOf (q : Equiv.Perm (Fin 3510)) = 2 :=
       orderOf_eq_prime (by rw [sq]; exact hτ2) hτ1
     obtain ⟨k, hk, hk3, hcard⟩ := fi22_involution_card_inf_centralizer (fi22P_le_R hτP) ho
-    rw [card_centralizer_subtype_eq_card_inf fi22P q, hcard,
+    rw [card_centralizer_subgroup fi22P q, hcard,
       card_fi22P_inf_centralizer_ext hk]
     have hk3' := hk3 hτP
     interval_cases k <;> norm_num

@@ -14,7 +14,6 @@ public import CFSG.CGT.Timmesfeld75.Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
@@ -39,8 +38,8 @@ public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.RankThree.PartOne.CTP.StdSub
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
 public import CFSG.RankThree.PartTwo.Sec4.E27.Core
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -57,14 +56,9 @@ set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem conj_injective_D4 :
-    Function.Injective (MulAut.conj : ↥(adjointGroup Tag.D4 K) →*
-      MulAut ↥(adjointGroup Tag.D4 K)) :=
-  OuterFourSeitz.conj_injective_adjointD4
-
 theorem apply_eq_of_comm_conj {α : MulAut ↥(adjointGroup Tag.D4 K)}
     {x : ↥(adjointGroup Tag.D4 K)} (h : α * MulAut.conj x = MulAut.conj x * α) : α x = x := by
-  apply conj_injective_D4
+  apply Parrott.D4Graph.conj_injective_D4
   have h2 : α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
     ext y
     simp [MulAut.mul_apply, MulAut.conj_apply]
@@ -203,7 +197,7 @@ theorem fixedSubgroup_le_seitzHyperGamma_of_planes {E : Subgroup (MulAut S)}
   classical
   have hc27 : Nat.card E = 27 := hcard.trans (by norm_num)
   have hc : ∀ e ∈ E, e * β = β * e := fun e he =>
-    CFSG.RankThree.PartTwo.Sec4.E27.comm_of_isElemAbelian hE he hβE
+    StandardType.a8nr_comm_of_mem hE he hβE
   set ρ := restrictFixedHom hc with hρ
   have hzp : ∀ e ∈ Subgroup.zpowers β, ∀ u ∈ fixedSubgroup β, e u = u := by
     intro e he u hu
@@ -251,7 +245,7 @@ theorem fixedSubgroup_le_seitzHyperGamma_of_planes {E : Subgroup (MulAut S)}
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hea, ← heb, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (CFSG.RankThree.PartTwo.Sec4.E27.comm_of_isElemAbelian hE ea.2 eb.2)
+      exact Subtype.ext (StandardType.a8nr_comm_of_mem hE ea.2 eb.2)
     · obtain ⟨e, rfl⟩ := hx
       rw [← map_pow]
       have h1 : e ^ 3 = 1 := Subtype.ext (hE.2 _ e.2)
@@ -350,8 +344,8 @@ section Cubes
 set_option linter.unusedSectionVars false
 
 open CFSG.LieType.SeitzGeneration.ExcOuterLeOne
-open CFSG.HardMathSupport.Lang.E6Descent (d4Graph_zero exists_frobenius_of_cube
-  cube_normal_form_sigma_cube mem_inner_of_normal_form_one)
+open CFSG.HardMathSupport.Lang.E6Descent (exists_frobenius_of_cube cube_normal_form_sigma_cube
+  mem_inner_of_normal_form_one)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 
 variable {K : Type} [Field K] [Finite K]
@@ -519,7 +513,7 @@ theorem nonempty_fixed_d4Twist_equiv_triality {ℓ e : ℕ} (hℓ : ℓ.Prime) (
   have : CharP Ω ℓ := charP_of_injective_algebraMap (algebraMap K Ω).injective ℓ
   obtain ⟨-, -, hHC, -, -⟩ := triality_both_field_orientations_simple_full_ambient_fixed_group
     ℓ e hℓ he K hK Ω 1 (Or.inl rfl) T.toRingHom
-    (fun c => by rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hT, pow_one])
+    (fun c => by rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hT, pow_one])
     (iterateFrobenius Ω ℓ e) (fun c => by rw [iterateFrobenius_def])
   obtain ⟨φ⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.catEquiv_trialityD4_of_field
     ⟨ℓ, e, hℓ, he⟩ (trialityIndex ⟨ℓ, e, hℓ, he⟩).2 K (by rw [hK, TauCeti.PrimePower.card_def]) T
@@ -570,7 +564,7 @@ theorem seitzHyperGamma_eq_top_of_field (hS2 : CFSG.AGLEmbeddingD2.KFactSeitzRan
   obtain ⟨g, a, σ, ε, -, hσ3, ⟨hε0, hσ1⟩, hα⟩ := hαT
   subst hε0
   have hNF : HasNF α 0 σ := ⟨g, a, hα⟩
-  rw [d4Graph_zero, mul_one] at hα
+  rw [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hα
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)
   have : Fact (ringChar K).Prime := ⟨hℓ⟩
@@ -606,7 +600,7 @@ theorem seitzHyperGamma_eq_top_of_field (hS2 : CFSG.AGLEmbeddingD2.KFactSeitzRan
   have hα'E : α * MulAut.conj k ∈ E := mul_mem hαE hkE
   obtain ⟨g₂, a₂, hα'⟩ : HasNF (α * MulAut.conj k) 0 σ := by
     simpa only [add_zero, mul_one] using hNF.mul (hasNF_conj k)
-  rw [d4Graph_zero, mul_one] at hα'
+  rw [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hα'
   obtain ⟨ψb, -, hFb⟩ := exists_conj_fixedSubgroup_D4_field hK hK4 he0 hef T σ hT hT3 hσT L g₂ a₂
     _ hα' (hE.2 _ hα'E)
   obtain ⟨φ₀⟩ := nonempty_subfieldGroup_equiv_d4 hℓ he0 T hT3 hq0
@@ -619,7 +613,7 @@ theorem seitzHyperGamma_eq_top_of_field (hS2 : CFSG.AGLEmbeddingD2.KFactSeitzRan
   have hHa := fixed_le_of_conj_cat hS2 hE hc hne _ hpd hexc φ₀ hFa hαE
   have hHb := fixed_le_of_conj_cat hS2 hE hc hne _ hpd hexc φ₀ hFb hα'E
   have hdeg : entryDegreeBound Tag.D4 = 2 := by simp [entryDegreeBound]
-  have hι1 : MulAut.conj k ≠ 1 := fun h => hk1 (conj_injective_D4 (by rw [h, map_one]))
+  have hι1 : MulAut.conj k ≠ 1 := fun h => hk1 (Parrott.D4Graph.conj_injective_D4 (by rw [h, map_one]))
   have hιN : MulAut.conj k ∈ matrixInner Tag.D4 K L := by
     have h := conj_mul_rootDiagAut_mem_matrixInner L k 1
     rwa [show rootDiagAut Tag.D4 K 1 = 1 from map_one (rootDiagAutHom Tag.D4 K), mul_one] at h
@@ -687,7 +681,7 @@ theorem seitzHyperGamma_eq_top_of_graphField (hS2 : CFSG.AGLEmbeddingD2.KFactSei
   have hne := fixedSubgroup_d4Twist_ne_top (d4GfTwist T σ ε)
   have hHa := fixed_le_of_conj_cat hS2 hE hc hne _ hpd hexc φ₀ hFa hβE
   have hHb := fixed_le_of_conj_cat hS2 hE hc hne _ hpd hexc φ₀ hFb hβ'E
-  have hι1 : MulAut.conj k ≠ 1 := fun h => hk1 (conj_injective_D4 (by rw [h, map_one]))
+  have hι1 : MulAut.conj k ≠ 1 := fun h => hk1 (Parrott.D4Graph.conj_injective_D4 (by rw [h, map_one]))
   refine OuterFourSeitz.eq_top_of_fixed_escape (N := inner ↥(adjointGroup Tag.D4 K))
     (D4TwistedSubfieldMaximal_of_entry D4TwF2Entry.D4TwF2EntryProp_holds K hK3 _
       (OuterFourSeitz.orderOf_d4GfTwist hT3 hT1 σ ε)) ?_ hι1 ⟨k, rfl⟩ hFa hFb hHa hHb

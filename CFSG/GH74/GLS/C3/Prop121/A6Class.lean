@@ -12,16 +12,13 @@ public meta import Mathlib.Logic.Equiv.Option
 public meta import Mathlib.Data.List.FinRange
 public import CFSG.GH74.GLS.C3.Prop121.A6ClassInputs
 public meta import CFSG.GH74.GLS.C3.Prop121.A6ClassInputs
-public import Certificates.Certificate5075
+import Certificates.Kernel.Direct.C5075
 
 public section
 
 namespace CFSG.GH74.GLS.C3.Prop121
 
 open Equiv Perm
-
-theorem okInvConj_true : okInvConj = true :=
-  Certificates.certificate5075
 
 theorem isConj_of_involutions_alt_six
     (a b : alternatingGroup (Fin 6)) (ha : orderOf a = 2)
@@ -37,7 +34,7 @@ theorem isConj_of_involutions_alt_six
       have : c = 1 := Subtype.ext h1
       rw [this, orderOf_one] at hc
       omega
-  have h1 := List.all_eq_true.1 (List.all_eq_true.1 okInvConj_true (a : Perm (Fin 6))
+  have h1 := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelDirect.C5075.okInvConj_true_0 (a : Perm (Fin 6))
     (mem_inv6.2 (hsq a ha))) (b : Perm (Fin 6)) (mem_inv6.2 (hsq b hb))
   obtain ⟨π, hπ, hπab⟩ := List.any_eq_true.1 h1
   have hπs : sign π = 1 := mem_even6.1 hπ

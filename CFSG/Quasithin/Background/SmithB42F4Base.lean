@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.LargeReeInvolutionFusion
 public import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -105,7 +106,7 @@ theorem isTConj_of_coord_nine_ne (hK : Nat.card K = 2 ^ (2 * m + 1)) {g i j k l 
   have hvΓ := reeFixedPosUnipotent_le_reeGamma' (sylowV_mem (a := m) hK 0 0 0 0 0 0 g 0 i j k l)
   have hE : weylTwo K * sylowV m K 0 0 0 0 0 0 g 0 i j k l * (weylTwo K)⁻¹ =
       sylowD m K 0 g * sylowH m K 0 i * sylowA m K j * sylowL m K k * sylowK m K l := by
-    rw [sylowV_eq_blocks_of_e, weyl_conj_mul, weyl_conj_mul, weyl_conj_mul, weyl_conj_mul,
+    rw [sylowV_eq_blocks_of_e, aux_conj_mul, aux_conj_mul, aux_conj_mul, aux_conj_mul,
       weylTwo_conj_sylowF, weylTwo_conj_sylowH, weylTwo_conj_sylowJ, weylTwo_conj_sylowK,
       weylTwo_conj_sylowL]
   obtain ⟨-, ⟨hD1, -⟩, -, ⟨hH1, -⟩, -, ⟨hK1, -⟩, ⟨hL1, -⟩⟩ := blocks_mem (m := m) hK 0 g 0 i 0 l k
@@ -119,7 +120,7 @@ theorem isTConj_of_coord_nine_ne (hK : Nat.card K = 2 ^ (2 * m + 1)) {g i j k l 
       (hU hK1))
   refine IsTConj.of_conj weylTwo_mem ?_
   rw [hE]
-  refine conj_tOne_of_eq_sylowA_mul hK hEU (by rw [← hE]; exact conj_sq_eq_one hsq) hj
+  refine conj_tOne_of_eq_sylowA_mul hK hEU (by rw [← hE]; exact ct_rt_conj_pow_two hsq) hj
     (w := (sylowA m K j)⁻¹ * (sylowD m K 0 g * sylowH m K 0 i) * sylowA m K j *
       (sylowL m K k * sylowK m K l)) (mul_mem ?_ (mul_mem hL1 hK1)) (by group)
   have := (Subgroup.mem_normalizer_iff.1 (reeFixedPosUnipotent_le_normalizer
@@ -156,7 +157,7 @@ theorem isTConj_sylowH_mul_sylowL (hK : Nat.card K = 2 ^ (2 * m + 1)) {i l : K} 
     (Subgroup.mem_inf.1 (complement_le_U _ (sylowA_mem_complement_one hK l))).1)
   refine IsTConj.of_conj hwΓ ?_
   rw [hE]
-  refine conj_tOne_of_eq_sylowA_mul hK hEU (by rw [← hE]; exact conj_sq_eq_one hsq) hl
+  refine conj_tOne_of_eq_sylowA_mul hK hEU (by rw [← hE]; exact ct_rt_conj_pow_two hsq) hl
     (w := (sylowA m K l)⁻¹ * sylowD m K 0 i * sylowA m K l) ?_ (by group)
   have := (Subgroup.mem_normalizer_iff.1 (reeFixedPosUnipotent_le_normalizer
     ⟨0, by decide⟩ (inv_mem (reeFixedOrbitUnipotent_le _ (sylowA_mem_U1 hK l)))) _).1 hD1
@@ -233,14 +234,6 @@ theorem sylowB_zero_mul (hK : Nat.card K = 2 ^ (2 * m + 1)) (c c' : K) :
   rw [add_zero, largeReeSigma_zero, zero_mul, add_zero] at h
   rw [sylowB_eq_largeReeCoord, sylowB_eq_largeReeCoord, sylowB_eq_largeReeCoord]
   exact h
-
-omit [Finite K] [CharP K F4.prime] in
-theorem sylowH_zero_zero : sylowH m K 0 (0 : K) = 1 := by
-  simp [sylowH, sylowX, largeReeSigma_zero, pinnedX_zero]
-
-omit [Finite K] [CharP K F4.prime] in
-theorem sylowL_zero : sylowL m K (0 : K) = 1 := by
-  simp [sylowL, sylowX, largeReeSigma_zero, pinnedX_zero]
 
 omit [Finite K] [CharP K F4.prime] in
 theorem sylowVec_zero : sylowVec m K 0 = 1 := by
@@ -383,7 +376,7 @@ theorem exists_conj_sylowA_one (hK : Nat.card K = 2 ^ (2 * m + 1)) {x : Fin 12 �
   have hy0 := coord_zero_eq hK hw' e
   rw [hσs, inv_mul_cancel₀ hx] at hy0
   have hyS : sylowVec m K y ∈ sylowVec m K '' {x | x 0 = 1 ∧ sylowVec m K x ^ 2 = 1} :=
-    ⟨y, ⟨hy0, by rw [hy]; exact conj_sq_eq_one hsq⟩, rfl⟩
+    ⟨y, ⟨hy0, by rw [hy]; exact ct_rt_conj_pow_two hsq⟩, rfl⟩
   rw [← uClass_sylowA_one_eq hK] at hyS
   obtain ⟨u, hu, hu'⟩ := hyS
   refine ⟨u⁻¹ * T, mul_mem (inv_mem (reeFixedPosUnipotent_le_reeGamma' hu))

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14620D
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.Quasithin.EmptyFaithful.S14620EK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.EmptyFaithful.S14117Star
 
 public section
 
@@ -82,10 +85,6 @@ private theorem isSolvable_f7b : Group.IsSolvable ↥f7b := by
   exact CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
     (by rw [Nat.card_eq_fintype_card, card_f7b]; norm_num [Nat.primeFactors])
 
-private theorem isSolvable_of_le' {G : Type*} [Group G] {A B : Subgroup G} (h : A ≤ B)
-    (hB : Group.IsSolvable ↥B) : Group.IsSolvable ↥A :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion h) (Subgroup.inclusion_injective h)
-
 private theorem card_perm7 : Nat.card P7 = 5040 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_perm]
   norm_num
@@ -104,7 +103,7 @@ private theorem isSylowTwoOf_f7ab : IsSylowTwoOf (f7a ⊓ f7b) ⊤ := by
 private theorem coatom_f7a_alt : IsCoatom (f7a.subgroupOf (alternatingGroup (Fin 7))) := by
   have h := alternatingGroup.isCoatom_stabilizer (α := Fin 7)
     (s := (({4, 5, 6} : Finset (Fin 7)) : Set (Fin 7))) (by simp) (by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hc
       have := congrArg Set.ncard hc
       have h2 := Set.ncard_add_ncard_compl (({4, 5, 6} : Finset (Fin 7)) : Set (Fin 7))
@@ -153,7 +152,7 @@ private theorem exists_overgroups_perm7 {Y' T'' : Subgroup P7} (hY : alternating
       exact Subgroup.index_eq_one.mp h
     · left
       exact Equiv.Perm.eq_alternatingGroup_of_index_eq_two h
-  obtain ⟨S, hS, hTS⟩ := A4.exists_isSylowTwoOf_ge (le_top : T'' ≤ ⊤) hT2
+  obtain ⟨S, hS, hTS⟩ := Loc442Q.exists_sylowTwo_ge (le_top : T'' ≤ ⊤) hT2
   obtain ⟨g, -, hg⟩ := A4.exists_conj_of_isSylowTwoOf isSylowTwoOf_f7ab hS
   have hTc : T'' ≤ conjSub g (f7a ⊓ f7b) := fun x hx => mem_conjSub.mpr ((hg x).mp (hTS hx))
   have hTa : T'' ≤ conjSub g f7a := hTc.trans (conjSub_mono g inf_le_left)
@@ -162,8 +161,8 @@ private theorem exists_overgroups_perm7 {Y' T'' : Subgroup P7} (hY : alternating
   have hsb : Group.IsSolvable ↥(conjSub g f7b) := isSolvable_conjSub g f7b isSolvable_f7b
   rcases hdich with rfl | rfl
   · refine ⟨conjSub g f7a ⊓ alternatingGroup (Fin 7), conjSub g f7b ⊓ alternatingGroup (Fin 7),
-      le_inf hTa hT, le_inf hTb hT, inf_le_right, inf_le_right, isSolvable_of_le' inf_le_left hsa,
-      isSolvable_of_le' inf_le_left hsb, ?_⟩
+      le_inf hTa hT, le_inf hTb hT, inf_le_right, inf_le_right, isSolvable_of_le_of_isSolvable inf_le_left hsa,
+      isSolvable_of_le_of_isSolvable inf_le_left hsb, ?_⟩
     have h1 : conjSub g f7a ⊓ alternatingGroup (Fin 7) = conjSub g (f7a ⊓ alternatingGroup (Fin 7)) := by
       rw [conjSub_inf, alt_conjSub]
     have h2 : conjSub g f7b ⊓ alternatingGroup (Fin 7) = conjSub g (f7b ⊓ alternatingGroup (Fin 7)) := by
@@ -220,19 +219,6 @@ end Embed
 
 section Alt7
 
-private theorem trivial_centre_of_mulEquiv {Y : Type*} [Group Y] {L : Subgroup Y} {M : Type*} [Group M]
-    (e : ↥L ≃* M) (hM : ∀ x : M, (∀ y, y * x = x * y) → x = 1) :
-    ∀ x ∈ L, (∀ y ∈ L, y * x = x * y) → x = 1 := by
-  intro x hx hc
-  have h1 : e ⟨x, hx⟩ = 1 := by
-    refine hM _ fun y => ?_
-    have hy := hc (e.symm y : ↥L) (e.symm y).2
-    have h2 : (e.symm y) * (⟨x, hx⟩ : ↥L) = (⟨x, hx⟩ : ↥L) * (e.symm y) := Subtype.ext hy
-    have h3 := congrArg e h2
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h3
-  have : (⟨x, hx⟩ : ↥L) = 1 := e.injective (by rw [h1, map_one])
-  exact congrArg Subtype.val this
-
 private theorem alt7_center_trivial :
     ∀ x : alternatingGroup (Fin 7), (∀ y, y * x = x * y) → x = 1 := by
   intro x hx
@@ -271,7 +257,7 @@ theorem input14620A7 : Input14620A7 := by
   set X : Subgroup G := K ⊔ T with hXdef
   have hKX : K ≤ X := le_sup_left
   have hTX : T ≤ X := le_sup_right
-  have hQT : pCoreOf 2 X ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hQT : pCoreOf 2 X ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hXK : X ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hTK
   have hKnorm : (K.subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hXK
@@ -288,7 +274,7 @@ theorem input14620A7 : Input14620A7 := by
   let e : ↥Kh ≃* alternatingGroup (Fin 7) := (eI.symm.trans (kbarEquiv K).symm).trans eA
   have hKz : ∀ x ∈ Kh, (∀ y ∈ Kh, y * x = x * y) → x = 1 :=
     trivial_centre_of_mulEquiv e alt7_center_trivial
-  have hTh2 : IsPGroup 2 ↥Th := isPGroup_imageOTwoQuot' hsyl.2.1
+  have hTh2 : IsPGroup 2 ↥Th := isPGroup_imageOTwoQuot hsyl.2.1
   have hC : ∀ y : OTwoQuot X, (∀ k ∈ Kh, y * k = k * y) → y = 1 := by
     set C : Subgroup (OTwoQuot X) := Subgroup.centralizer (Kh : Set (OTwoQuot X)) with hCdef
     have hmemC : ∀ c, c ∈ C ↔ ∀ k ∈ Kh, k * c = c * k := fun c => Subgroup.mem_centralizer_iff

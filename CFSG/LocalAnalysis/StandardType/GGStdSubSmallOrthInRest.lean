@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthInMinus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -190,18 +191,6 @@ theorem exists_ambient_minus {K : Type} [Field K] [CharP K 2] {m : ℕ} (b c : K
   · intro hx
     exact ⟨e ⟨x, hx⟩, by simp⟩
 
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 :=
-  CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hn hK
-
-theorem one_le_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with h0 | h0
-  · have : 1 < Nat.card K := Finite.one_lt_card
-    rw [hK, h0, pow_zero] at this
-    omega
-  · exact h0
-
 @[expose] def PlusTwoEndInput : Prop :=
   ∀ (K : Type) [Field K] [Finite K] (m : ℕ), Nat.card K = 2 → 4 ≤ m →
     ∀ (A D : Subgroup (GL (Fin m ⊕ Fin m) K)) (a : GL (Fin m ⊕ Fin m) K),
@@ -211,7 +200,7 @@ theorem one_le_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card 
 
 theorem plusTwoInput_of_endInput (h : PlusTwoEndInput) : PlusTwoInput := by
   intro K _ _ m hK hm
-  have : CharP K 2 := charP_two_of_card (n := 1) le_rfl (by rw [hK, pow_one])
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 1) le_rfl (by rw [hK, pow_one])
   obtain ⟨f, hf, hr⟩ := exists_ambient_plus (K := K) (m := m) (by omega)
   exact eltNormSmall_of_ambient_two _ f hf hr fun A D a hE hA _ hU => h K m hK hm A D a hE hA hU
 
@@ -250,7 +239,7 @@ theorem plusTwoInput_of_vacuous_four (hv : PlusTwoVacuousInput) (h4 : PlusTwoFou
 
 theorem minusUnitInput_of_endInput (h : MinusUnitEndInput) : MinusUnitInput := by
   intro K _ _ n m p b c hK hm hp hpn hirr hnot
-  have : CharP K 2 := charP_two_of_card (one_le_of_card hK) hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (one_le_of_card_field hK) hK
   obtain ⟨f, hf, hr⟩ := exists_ambient_minus (K := K) (m := m) b c
   exact eltNormSmall_of_ambient_two _ f hf hr fun A D a hE hA _ hU =>
     h K n m p b c hK hm hp hpn hirr hnot A D a hE hA hU
@@ -276,7 +265,7 @@ theorem minusUnitEndInput_of_vacuous_three (hv : MinusUnitVacuousInput)
   · exact Or.inl (hv K n m p b c hK h4 hp hpn hirr A D a hE hr hU)
   · obtain rfl : m = 3 := by omega
     have hn : n = 1 := by
-      have := one_le_of_card hK
+      have := one_le_of_card_field hK
       by_contra hne
       exact hnot ⟨rfl, by omega⟩
     subst hn
@@ -299,7 +288,7 @@ theorem minusUnitInput_of_vacuous_three (hv : MinusUnitVacuousInput) (h3 : Minus
 
 theorem twDFourInput_of_endInput (h : TwDFourEndInput) : TwDFourInput := by
   intro K _ _ n p b c hK hn hp hpn hirr
-  have : CharP K 2 := charP_two_of_card (one_le_of_card hK) hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (one_le_of_card_field hK) hK
   obtain ⟨f, hf, hr⟩ := exists_ambient_minus (K := K) (m := 3) b c
   exact eltInnerSmall_of_ambient _ f hf hr fun A D a hE hA _ =>
     h K n p b c hK hn hp hpn hirr A D a hE hA

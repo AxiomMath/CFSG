@@ -27,11 +27,11 @@ private theorem omSevenB_map_fixV_inf_commSub {z w g h : MulAut W}
     obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hy
     rw [Subgroup.mem_inf] at hv ⊢
     refine ⟨?_, apply_mem_commSub_of_commute hwz hv.2⟩
-    rw [mem_fixV_zpowers_iff]
+    rw [Quasithin.mem_fixV_zpowers_iff_apply]
     calc h (w v) = (w * g * w⁻¹) (w v) := by rw [hconj]
       _ = w (g (w⁻¹ (w v))) := by rw [MulAut.mul_apply, MulAut.mul_apply]
       _ = w (g v) := by rw [MulAut.inv_apply_self]
-      _ = w v := by rw [mem_fixV_zpowers_iff.mp hv.1]
+      _ = w v := by rw [Quasithin.mem_fixV_zpowers_iff_apply.mp hv.1]
   · intro y hy
     rw [Subgroup.mem_inf] at hy
     rw [Subgroup.mem_map]
@@ -40,7 +40,7 @@ private theorem omSevenB_map_fixV_inf_commSub {z w g h : MulAut W}
       exact MulEquiv.apply_symm_apply w y⟩
     rw [Subgroup.mem_inf]
     refine ⟨?_, ?_⟩
-    · rw [mem_fixV_zpowers_iff]
+    · rw [Quasithin.mem_fixV_zpowers_iff_apply]
       have hg_eq : g = w⁻¹ * h * w := by
         rw [← hconj]
         group
@@ -48,7 +48,7 @@ private theorem omSevenB_map_fixV_inf_commSub {z w g h : MulAut W}
       rw [show w (w⁻¹ y) = y by
         rw [MulAut.inv_apply]
         exact MulEquiv.apply_symm_apply w y]
-      rw [mem_fixV_zpowers_iff.mp hy.1]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply.mp hy.1]
     · exact apply_mem_commSub_of_commute (omSevenB_inv_commute hwz) hy.2
 
 theorem rk_commSub_le_three_mul_of_conjLift (hW : ∀ w : W, w ^ 2 = 1) {z a c u : MulAut W}
@@ -83,7 +83,7 @@ theorem rk_commSub_le_three_mul_of_conjLift (hW : ∀ w : W, w ^ 2 = 1) {z a c u
   have hFmem : ∀ i (v : W), v ∈ F i ↔ v ∈ U ∧ (g i) v = v := by
     intro i v
     change v ∈ fixV (zpowers (g i)) ⊓ U ↔ v ∈ U ∧ (g i) v = v
-    rw [Subgroup.mem_inf, mem_fixV_zpowers_iff]
+    rw [Subgroup.mem_inf, Quasithin.mem_fixV_zpowers_iff_apply]
     exact and_comm
   have hgU : ∀ i, ∀ w ∈ U, (g i) w ∈ U := by
     intro i w hw
@@ -197,7 +197,7 @@ theorem rk_commSub_le_three_mul_of_conjLift (hW : ∀ w : W, w ^ 2 = 1) {z a c u
         exact h4
       exact h2.symm
     have hvbot : v ∈ fixV (zpowers z) ⊓ commSub ⊤ (zpowers z) :=
-      ⟨mem_fixV_zpowers_iff.mpr hzeq, hu1⟩
+      ⟨Quasithin.mem_fixV_zpowers_iff_apply.mpr hzeq, hu1⟩
     rw [fixV_inf_commSub_zpowers_eq_bot hW hz3, Subgroup.mem_bot] at hvbot
     exact hvbot
   have hker : F 1 ⊓ (commHom u).ker = ⊥ := by
@@ -205,7 +205,7 @@ theorem rk_commSub_le_three_mul_of_conjLift (hW : ∀ w : W, w ^ 2 = 1) {z a c u
     intro v hv
     rw [Subgroup.mem_inf] at hv
     obtain ⟨hv1, hvu⟩ := hv
-    have hu : u v = v := mem_fixV_zpowers_iff.mp hvu
+    have hu : u v = v := Quasithin.mem_fixV_zpowers_iff_apply.mp hvu
     have hv2 : v ∈ F 2 := by
       have hmem : u v ∈ (F 1).map (u : W →* W) :=
         Subgroup.mem_map_of_mem (u : W →* W) hv1

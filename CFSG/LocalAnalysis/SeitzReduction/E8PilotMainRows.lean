@@ -105,7 +105,7 @@ theorem exists_mul_ne_mul_of_mulEquiv_adjointGroup_E8 {H : Type*} [Group H] {K :
   exact h ⟨e.symm a, e.symm b, fun h' => hab (e.symm.injective (by rw [map_mul, map_mul, h']))⟩
 
 theorem isSimpleGroup_adjointGroup_E8 (K : Type) [Field K] : IsSimpleGroup (adjointGroup .E8 K) :=
-  isSimpleGroup_of_isQuasisimple_of_center_eq_bot (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K)
+  Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K)
     (center_adjointGroup_eq_bot_field .E8 K)
 
 @[expose] def E8SwapRowCTInput : Prop :=

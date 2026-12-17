@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Z6b
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Idx2
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24L3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -47,7 +48,7 @@ theorem isExt_Z6 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
     (hY : B ⊔ (m24CtxE hM24Lat).S = Z6) :
     IsExt ↥B (fun V _ => IsE2 6 V) (fun Y _ => IsPSL 3 2 1 Y) := by
-  have := Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   let f : ↥Z6 →* Equiv.Perm (Fin 7) := rho6
   obtain ⟨e⟩ := sl3_quotient_of_range f rho6_le_range (rho6_card hM24Lat).1.ge
   let σ : ↥Z6 →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=

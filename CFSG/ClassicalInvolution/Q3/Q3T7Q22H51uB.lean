@@ -28,7 +28,7 @@ theorem model_fund_noncentral3 {c : CompData}
     (hall : ∀ y ∈ ψ.range, ψ r * y = y * ψ r) : r = 1 := by
   obtain ⟨t, n, ht, hadm, rfl⟩ := hc
   exact CFSG.ClassicalInvolution.ModelFacts.fundNoncentral_generic 3 t n 1 ht hadm
-    (Q3W.not_psl_two_of_admissible3 hadm) R hR r hr (fun y => by
+    (CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm) R hR r hr (fun y => by
       apply hker
       rw [MonoidHom.mem_ker]
       simp only [map_mul, map_inv]
@@ -43,7 +43,7 @@ theorem model_fund_eq_one3 {c : CompData}
   obtain ⟨t, n, ht, hadm, rfl⟩ := hc
   have hrc : r ∈ Subgroup.center _ := hker (MonoidHom.mem_ker.mpr h1)
   exact CFSG.ClassicalInvolution.ModelFacts.fundNoncentral_generic 3 t n 1 ht hadm
-    (Q3W.not_psl_two_of_admissible3 hadm) R hR r hr (fun y => by
+    (CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm) R hR r hr (fun y => by
       have h2 : r * y * r⁻¹ * y⁻¹ = 1 := by
         rw [← Subgroup.mem_center_iff.mp hrc y]
         group
@@ -70,7 +70,7 @@ theorem model_fund_commutes3 {c : CompData}
     exact h _ (Subgroup.mem_map_of_mem ψ ha) _ (Subgroup.mem_map_of_mem ψ hb)
   · have hG2 : t ≠ .G2 := fun e => hex (Or.inl e)
     have hD4 : t ≠ .trialityD4 := fun e => hex (Or.inr e)
-    have hpc := Q3W.powCop3_of_kind3 hc ht hadm hG2 hD4
+    have hpc := Q3W.EX.powCop3_of_kind hc ht hadm hG2 hD4
     have hcop : ∀ w ∈ ψ.ker, ¬ 3 ∣ orderOf w := fun w hw => hpc.cop w (hker hw)
     have key := Q3W.commutes_of_map_commute_exponent3 ψ hker hcop (A := R') (L := R)
       (hpc.pow3 R hR) (fun a ha l hl =>

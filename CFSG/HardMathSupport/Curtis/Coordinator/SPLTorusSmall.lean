@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusInner
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrSmall
 import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicProof
 import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinModelAut
 
 public section
 
@@ -44,9 +47,9 @@ theorem not_pow_four_dvd_12096 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^
 theorem false_of_psu_three_three_family {S : Type} [Group S] [Finite S]
     (hnab : ∃ a b : S, a * b ≠ b * a) [IsSimpleGroup S] (h : StatedClassicalModel S .PSU 3 3 1)
     {p r : ℕ} {E : Subgroup (MulAut S)} {ζ γ : MulAut S} (hd : SPLAutData p r S E ζ γ) : False := by
-  have hinj := conj_injective_of_center_eq_bot'
-    (CFSG.LocalAnalysis.RankThreeTheoremC.center_eq_bot_of_simple hnab)
-  obtain ⟨K, _, hU3, hq, hn3, ⟨e⟩⟩ := CFSG.AGLEmbedding.ParabAutIrr.exists_equiv_primeFormP_gen h
+  have hinj := conj_injective_of_center_bot
+    (center_eq_bot_of_nonabelian hnab)
+  obtain ⟨K, _, hU3, hq, hn3, ⟨e⟩⟩ := Timmesfeld.Tables.T1b.exists_mulEquiv_primeFormP h
   obtain ⟨⟨eP⟩, -, -, hOutT, -⟩ := unitary_full_diagonal_outer_order hU3 hn3 hq
   have hOut : Nat.card (Outer S) = 2 := by
     obtain ⟨⟨e', -⟩, -⟩ := (CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism e)
@@ -64,8 +67,8 @@ theorem false_of_psu_three_three_family {S : Type} [Group S] [Finite S]
 theorem false_of_psl_seven_family {S : Type} [Group S] [Finite S]
     (hnab : ∃ a b : S, a * b ≠ b * a) [IsSimpleGroup S] (h : StatedClassicalModel S .PSL 2 7 1)
     {p r : ℕ} {E : Subgroup (MulAut S)} {ζ γ : MulAut S} (hd : SPLAutData p r S E ζ γ) : False := by
-  have hinj := conj_injective_of_center_eq_bot'
-    (CFSG.LocalAnalysis.RankThreeTheoremC.center_eq_bot_of_simple hnab)
+  have hinj := conj_injective_of_center_bot
+    (center_eq_bot_of_nonabelian hnab)
   obtain ⟨-, F, hF, hFfin, hcard, ⟨e⟩⟩ := h
   have hdvd := (linear_two_outer_order_divisor (p := 7) (f := 1) (by norm_num) F
     (by simpa using hcard)).2 S ⟨e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F).symm⟩

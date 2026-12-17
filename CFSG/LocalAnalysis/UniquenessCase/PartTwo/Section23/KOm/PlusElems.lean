@@ -15,15 +15,11 @@ local notation "ιP" => Fin 2 ⊕ Fin 2
 
 variable {K : Type} [Field K]
 
-private lemma quadPlus_coord (v : ιP → K) :
-    StatedQuadPlus 2 K v = v (Sum.inl 0) * v (Sum.inr 0) + v (Sum.inl 1) * v (Sum.inr 1) := by
-  simp [StatedQuadPlus, Fin.sum_univ_two]
-
 private lemma quadPlus_diagonal_mulVec (f v : ιP → K)
     (h0 : f (Sum.inl 0) * f (Sum.inr 0) = 1)
     (h1 : f (Sum.inl 1) * f (Sum.inr 1) = 1) :
     StatedQuadPlus 2 K (Matrix.diagonal f *ᵥ v) = StatedQuadPlus 2 K v := by
-  rw [quadPlus_coord, quadPlus_coord]
+  rw [RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq]
   simp only [Matrix.mulVec_diagonal]
   rw [show f (Sum.inl 0) * v (Sum.inl 0) * (f (Sum.inr 0) * v (Sum.inr 0)) =
       f (Sum.inl 0) * f (Sum.inr 0) * (v (Sum.inl 0) * v (Sum.inr 0)) by ring,
@@ -50,7 +46,7 @@ private def sgP : Equiv.Perm ιP :=
 private lemma s0GL_mem :
     TauCeti.permutationGL (k := K) s0P ∈ CFSG.MatrixModel.isometryCore (StatedQuadPlus 2 K) := by
   refine mem_isometryCore_of _ fun v => ?_
-  rw [permutationGL_mulVec, quadPlus_coord, quadPlus_coord]
+  rw [permutationGL_mulVec, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq]
   have e0 : s0P⁻¹ (Sum.inl 0) = Sum.inr 0 := by decide
   have e1 : s0P⁻¹ (Sum.inr 0) = Sum.inl 0 := by decide
   have e2 : s0P⁻¹ (Sum.inl 1) = Sum.inl 1 := by decide
@@ -61,7 +57,7 @@ private lemma s0GL_mem :
 private lemma s1GL_mem :
     TauCeti.permutationGL (k := K) s1P ∈ CFSG.MatrixModel.isometryCore (StatedQuadPlus 2 K) := by
   refine mem_isometryCore_of _ fun v => ?_
-  rw [permutationGL_mulVec, quadPlus_coord, quadPlus_coord]
+  rw [permutationGL_mulVec, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq]
   have e0 : s1P⁻¹ (Sum.inl 0) = Sum.inl 0 := by decide
   have e1 : s1P⁻¹ (Sum.inr 0) = Sum.inr 0 := by decide
   have e2 : s1P⁻¹ (Sum.inl 1) = Sum.inr 1 := by decide
@@ -72,7 +68,7 @@ private lemma s1GL_mem :
 private lemma sgGL_mem :
     TauCeti.permutationGL (k := K) sgP ∈ CFSG.MatrixModel.isometryCore (StatedQuadPlus 2 K) := by
   refine mem_isometryCore_of _ fun v => ?_
-  rw [permutationGL_mulVec, quadPlus_coord, quadPlus_coord]
+  rw [permutationGL_mulVec, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq]
   have e0 : sgP⁻¹ (Sum.inl 0) = Sum.inl 1 := by decide
   have e1 : sgP⁻¹ (Sum.inr 0) = Sum.inr 1 := by decide
   have e2 : sgP⁻¹ (Sum.inl 1) = Sum.inl 0 := by decide
@@ -83,13 +79,13 @@ private lemma sgGL_mem :
 private def dgVec (α β : Kˣ) : ιP → Kˣ :=
   Sum.elim ![α, β] ![α⁻¹, β⁻¹]
 
-private noncomputable def dg (α β : Kˣ) : GL ιP K := TauCeti.diagGL (dgVec α β)
+private noncomputable def dg (α β : Kˣ) : GL ιP K := Matrix.GeneralLinearGroup.diagonal (dgVec α β)
 
 private noncomputable def dgHom : Kˣ × Kˣ →* GL ιP K where
   toFun p := dg p.1 p.2
   map_one' := by
     simp only [dg]
-    change TauCeti.diagGL (dgVec (1 : Kˣ) (1 : Kˣ)) = 1
+    change Matrix.GeneralLinearGroup.diagonal (dgVec (1 : Kˣ) (1 : Kˣ)) = 1
     have h : dgVec (1 : Kˣ) 1 = 1 := by
       funext i
       rcases i with i | i <;> fin_cases i <;> simp [dgVec]
@@ -116,7 +112,7 @@ private lemma dg_mem_isometryCore (α β : Kˣ) :
   refine mem_isometryCore_of _ fun v => ?_
   have hmat : (dg α β : Matrix ιP ιP K) =
       Matrix.diagonal (fun i => (dgVec α β i : K)) :=
-    TauCeti.diagGL_coe (dgVec α β)
+    Matrix.GeneralLinearGroup.coe_diagonal_apply (dgVec α β)
   rw [hmat]
   exact quadPlus_diagonal_mulVec _ v (by simp [dgVec]) (by simp [dgVec])
 
@@ -149,11 +145,11 @@ private lemma conj_permutationGL_dg (π : Equiv.Perm ιP) (α β : Kˣ)
     (TauCeti.permutationGL_coe π) (dgVec α β)
   rw [hπ] at h
   calc TauCeti.permutationGL (k := K) π * dg α β * (TauCeti.permutationGL (k := K) π)⁻¹
-      = TauCeti.permutationGL (k := K) π * TauCeti.diagGL (dgVec α β) *
+      = TauCeti.permutationGL (k := K) π * Matrix.GeneralLinearGroup.diagonal (dgVec α β) *
           (TauCeti.permutationGL (k := K) π)⁻¹ := by simp only [dg]
-    _ = TauCeti.diagGL (dgVec α⁻¹ β⁻¹) * TauCeti.permutationGL (k := K) π *
+    _ = Matrix.GeneralLinearGroup.diagonal (dgVec α⁻¹ β⁻¹) * TauCeti.permutationGL (k := K) π *
           (TauCeti.permutationGL (k := K) π)⁻¹ := by rw [h]
-    _ = TauCeti.diagGL (dgVec α⁻¹ β⁻¹) := by rw [mul_assoc, mul_inv_cancel, mul_one]
+    _ = Matrix.GeneralLinearGroup.diagonal (dgVec α⁻¹ β⁻¹) := by rw [mul_assoc, mul_inv_cancel, mul_one]
     _ = (dg α β)⁻¹ := by
         simp only [dg]
         exact map_inv dgHom (α, β)
@@ -203,7 +199,7 @@ private lemma dg_mulVec_e1 (α β : Kˣ) :
     (dg α β : Matrix ιP ιP K) *ᵥ KTabC.e1P K = (α : K) • KTabC.e1P K := by
   have hmat : (dg α β : Matrix ιP ιP K) =
       Matrix.diagonal (fun i => (dgVec α β i : K)) :=
-    TauCeti.diagGL_coe (dgVec α β)
+    Matrix.GeneralLinearGroup.coe_diagonal_apply (dgVec α β)
   rw [hmat]
   funext i
   rw [Matrix.mulVec_diagonal]
@@ -274,7 +270,7 @@ theorem exists_torus_weyl [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) :
   have ha_ne : dg 1 lam ≠ 1 := by
     intro h
     have hd : dgVec (1 : Kˣ) lam = dgVec (1 : Kˣ) 1 := by
-      apply TauCeti.diagGL_injective
+      apply Matrix.GeneralLinearGroup.diagonal_injective
       change dg 1 lam = dg 1 1
       rw [h, dg_one]
     have hval : lam = 1 := by
@@ -285,7 +281,7 @@ theorem exists_torus_weyl [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) :
   have hb_ne : dg lam 1 ≠ 1 := by
     intro h
     have hd : dgVec lam 1 = dgVec (1 : Kˣ) 1 := by
-      apply TauCeti.diagGL_injective
+      apply Matrix.GeneralLinearGroup.diagonal_injective
       change dg lam 1 = dg 1 1
       rw [h, dg_one]
     have hval : lam = 1 := by

@@ -4,6 +4,9 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMin
 import CFSG.LocalAnalysis.GLTheoremB.I2810.AltDegree
 import CFSG.CGT.Foote82.T66.Overgroup
 public import CFSG.CGT.Foote82.T66.CaseIIRefl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMinusFacts
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -52,29 +55,16 @@ private theorem cdim6_eq_toLinEquiv (g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)
         Module.End (ZMod 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2 → ZMod 2)) - 1) := by
     refine LinearMap.ext fun x => ?_
     rw [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-      one_apply_eq_self, LinearEquiv.coe_coe,
+      one_apply_eq_self, LinearEquiv.coe_toLinearMap,
       CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply]
   show Module.finrank (ZMod 2) ↥(LinearMap.range (Matrix.mulVecLin
     ((g : Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) - 1))) = _
   rw [e]
 
-private theorem coe_quadMinus₆ :
-    ⇑(CFSG.LieType.Universal.Spin.quadMinus (2 + 1) (ZMod 2) (1 : ZMod 2) 1) =
-      CFSG.Open.StatedQuadMinus (2 + 1) (ZMod 2) 1 1 :=
-  CFSG.LieType.Universal.Spin.coe_quadMinus (2 + 1) (ZMod 2) 1 1
-
 private theorem nondeg₆ : (QuadraticMap.polarBilin
     (CFSG.LieType.Universal.Spin.quadMinus (2 + 1) (ZMod 2) (1 : ZMod 2) 1)).Nondegenerate :=
   CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite (2 + 1) (ZMod 2)
-    CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.irreducible_one_one
-
-private theorem mem_O_iff {g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)} :
-    g ∈ orthogonalMinus 2 (ZMod 2) 1 1 ↔
-      CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2) g ∈
-        TauCeti.QuadraticMap.orthogonalGroup
-          (CFSG.LieType.Universal.Spin.quadMinus (2 + 1) (ZMod 2) (1 : ZMod 2) 1) := by
-  have := CFSG.ClassicalGroups.Orthogonal.closure_isometries_eq_comap coe_quadMinus₆
-  exact SetLike.ext_iff.1 this g
+    omHirrZ
 
 theorem mem_omega_iff_even {g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
     (hg : g ∈ orthogonalMinus 2 (ZMod 2) 1 1) :
@@ -89,7 +79,7 @@ theorem mem_omega_iff_even {g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
         (CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 2 ⊕ Fin 2 ⊕ Fin 2)
           (ZMod 2)).toMonoidHom := by
     rw [CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.omegaMinusTwo_eq_statedOmega,
-      CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap coe_quadMinus₆]
+      CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap BranchB.coe_quadMinus₆]
   rw [hΩ, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom,
     mem_commutator_iff_even nondeg₆ h6 (mem_O_iff.1 hg), cdim6_eq_toLinEquiv]
 
@@ -125,23 +115,8 @@ theorem isSimpleGroup_omega : IsSimpleGroup ↥(omegaMinusTwo 2) ∧
   obtain ⟨hs, hc, hna⟩ :=
     CFSG.ComponentClassification.RankTwoClassical.isSimpleGroup_statedOmega_quadMinus_small
       (K := ZMod 2) (n := 2 + 1) (Or.inr rfl)
-      CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.irreducible_one_one
+      omHirrZ
   exact ⟨hs, hc, hna⟩
-
-theorem card_omega : Nat.card ↥(omegaMinusTwo 2) = 25920 :=
-  CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.AltDegree.card_omegaMinusSix.2
-
-theorem isQuasisimple_omega : CFSG.Open.IsQuasisimple ↥(omegaMinusTwo 2) := by
-  obtain ⟨hs, hc, hna⟩ := isSimpleGroup_omega
-  refine ⟨hc, ?_⟩
-  have hZ : Subgroup.center ↥(omegaMinusTwo 2) = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥(omegaMinusTwo 2)) with
-      h0 | h0
-    · exact h0
-    · exact absurd (fun x y => Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top y) x) hna
-  have e : ↥(omegaMinusTwo 2) ⧸ Subgroup.center ↥(omegaMinusTwo 2) ≃* ↥(omegaMinusTwo 2) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact e.isSimpleGroup
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {G L : Subgroup (GLV V)} {z : GLV V} {v : V} {H₁ : Subgroup (GLV V)}
@@ -185,7 +160,7 @@ theorem isSimpleGroup_H : IsSimpleGroup ↥(HH G L v) := by
   exact c.phi.isSimpleGroup
 
 theorem card_H : Nat.card ↥(HH G L v) = 25920 := by
-  rw [Nat.card_congr c.phi.toEquiv, card_omega]
+  rw [Nat.card_congr c.phi.toEquiv, MC2.card_omegaMinusTwo_two]
 
 theorem card_H₁ : Nat.card ↥H₁ = 51840 := by
   have h := ((HH G L v).subgroupOf H₁).card_mul_index
@@ -195,10 +170,10 @@ theorem card_H₁ : Nat.card ↥H₁ = 51840 := by
   omega
 
 theorem isQuasisimple_H : CFSG.Open.IsQuasisimple ↥(HH G L v) :=
-  CFSG.Open.IsQuasisimple.of_mulEquiv c.phi isQuasisimple_omega
+  CFSG.Open.IsQuasisimple.of_mulEquiv c.phi BranchB.isQuasisimple_omegaMinusTwo_two
 
 theorem H_perfect : ⁅HH G L v, HH G L v⁆ = HH G L v :=
-  commutator_eq_self_of_isQuasisimple c.isQuasisimple_H
+  AGLEmbedding.commutator_eq_self_of_open_isQuasisimple c.isQuasisimple_H
 
 end Ctx
 

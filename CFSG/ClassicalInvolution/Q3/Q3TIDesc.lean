@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TIRed
 public import CFSG.ClassicalInvolution.Q3.M11Kernel
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -34,7 +35,7 @@ theorem le_sup_centralizer_of_centralizer_ne_bot {Y : Type} [Group Y] [Finite Y]
     nlinarith
   have hLie := hBelow (Y ⧸ D) hcard _ hΛ
   have hTO : T.map π ⊓ classicalInvolutionOddCore (Y ⧸ D) = ⊥ := by rw [hO', inf_bot_eq]
-  have h := le_sup_centralizer_of_lieSystemMod3 m11Facts hLie (Q3B.mem_conjClass_self _) hT' hTO
+  have h := le_sup_centralizer_of_lieSystemMod3 MilestoneAssembly.m11Facts hLie (Q3B.mem_conjClass_self _) hT' hTO
   rw [hC', sup_bot_eq] at h
   intro l hl
   obtain ⟨t, ht, htl⟩ := h (Subgroup.mem_map_of_mem π hl)

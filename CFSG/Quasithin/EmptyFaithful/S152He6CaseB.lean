@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He6Core
 public import CFSG.Quasithin.EmptyFaithful.S152He3Chief
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -94,7 +97,7 @@ variable {W : Type} [CommGroup W] [Finite W] (P : PairData W)
 omit [Finite W] in
 theorem central_eq_one {k : MulAut W} (hk : k ∈ P.A ⊔ P.A')
     (hc : ∀ k' ∈ P.A ⊔ P.A', k * k' = k' * k) : k = 1 := by
-  obtain ⟨a, ha, a', ha', rfl⟩ := mem_sup_of_commute P.comm hk
+  obtain ⟨a, ha, a', ha', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm P.comm hk
   have hA : a = 1 := by
     refine eq_one_of_central P.simpA P.perfA ha fun x hx => ?_
     have h1 := hc x (Subgroup.mem_sup_left hx)
@@ -122,7 +125,7 @@ theorem central_eq_one {k : MulAut W} (hk : k ∈ P.A ⊔ P.A')
 omit [Finite W] in
 theorem sup_normal {x : MulAut W} (hx : x ∈ P.Xb) {k : MulAut W} (hk : k ∈ P.A ⊔ P.A') :
     x * k * x⁻¹ ∈ P.A ⊔ P.A' := by
-  obtain ⟨a, ha, a', ha', rfl⟩ := mem_sup_of_commute P.comm hk
+  obtain ⟨a, ha, a', ha', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm P.comm hk
   have e : x * (a * a') * x⁻¹ = (x * a * x⁻¹) * (x * a' * x⁻¹) := by group
   rw [e]
   rcases P.norm x hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -355,7 +358,7 @@ theorem caseB_mem (hAut : AutL2SylowInner) {Tb : Subgroup (MulAut W)} {τ : MulA
     P.sup_normal hx hk
   have hcom : ∀ k ∈ P.A ⊔ P.A', (u⁻¹ * z) * k = k * (u⁻¹ * z) := by
     intro k hk
-    obtain ⟨a, ha, a'', ha'', rfl⟩ := mem_sup_of_commute P.comm hk
+    obtain ⟨a, ha, a'', ha'', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm P.comm hk
     have h1 := hcomm_gen a (hzuA a ha)
     have h2 := hcomm_gen a'' (hzuA' a'' ha'')
     calc (u⁻¹ * z) * (a * a'') = ((u⁻¹ * z) * a) * a'' := by group
@@ -377,32 +380,6 @@ theorem caseB_mem (hAut : AutL2SylowInner) {Tb : Subgroup (MulAut W)} {τ : MulA
 
 end PairData
 
-theorem exists_central_of_normal {Ω : Type*} [Group Ω] [Finite Ω] {Tb Vb : Subgroup Ω}
-    (hT2 : IsPGroup 2 Tb) (hVT : Vb ≤ Tb) (hVn : ∀ s ∈ Tb, ∀ v ∈ Vb, s * v * s⁻¹ ∈ Vb)
-    (hne : Vb ≠ ⊥) : ∃ v ∈ Vb, v ≠ 1 ∧ ∀ s ∈ Tb, s * v = v * s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hfact : Fact (IsPGroup 2 ↥Tb) := ⟨hT2⟩
-  have hnorm : (Vb.subgroupOf Tb).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff hVT]
-    exact fun h g hh hg => hVn g hg h hh
-  have hnt : Nontrivial ↥(Vb.subgroupOf Tb) := by
-    obtain ⟨x, hx, hx1⟩ := (Subgroup.bot_or_exists_ne_one Vb).resolve_left hne
-    refine ⟨⟨1, Subgroup.one_mem _⟩, ⟨⟨x, hVT hx⟩, hx⟩, ?_⟩
-    intro h
-    apply hx1
-    have := congrArg (fun y : ↥(Vb.subgroupOf Tb) => ((y : ↥Tb) : Ω)) h
-    simpa using this.symm
-  obtain ⟨x, hx1, hxc⟩ := CFSG.exists_nontrivial_center_mem_normal (N := Vb.subgroupOf Tb) (p := 2)
-  refine ⟨(((x : ↥Tb)) : Ω), x.2, ?_, ?_⟩
-  · intro h
-    apply hx1
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa using h
-  · intro s hs
-    have := Subgroup.mem_center_iff.1 hxc ⟨s, hs⟩
-    exact congrArg Subtype.val this
-
 namespace PairData
 
 variable {W : Type} [CommGroup W] [Finite W] (P : PairData W)
@@ -420,7 +397,7 @@ theorem trans_false (hAut : AutL2SylowInner) (hfam : FamPSL ↥P.A)
     (hVT : Vb ≤ Tb) (hVn : ∀ s ∈ Tb, ∀ v ∈ Vb, s * v * s⁻¹ ∈ Vb) (hVne : Vb ≠ ⊥)
     (hz : ∀ v ∈ Vb, Nat.card (cmt v ⊤) ≤ 2) : False := by
   by_cases hK : Vb ⊓ (P.A ⊔ P.A') = ⊥
-  · obtain ⟨v, hvV, hv1, hvc⟩ := exists_central_of_normal hT2 hVT hVn hVne
+  · obtain ⟨v, hvV, hv1, hvc⟩ := exists_mem_inf_center hT2 hVT hVn hVne
     have hvK := P.caseB_mem hAut hAX hA'X hTX hT2 hconj2 hXKT hO2 hτ hτA hfam (hVT hvV) hvc
     have : v ∈ Vb ⊓ (P.A ⊔ P.A') := ⟨hvV, hvK⟩
     rw [hK, Subgroup.mem_bot] at this
@@ -446,7 +423,7 @@ theorem shape_false (hAut : AutL2SylowInner) (hfam : FamPSLne7 ↥P.A) (hfam' : 
     (hVT : Vb ≤ Tb) (hVn : ∀ s ∈ Tb, ∀ v ∈ Vb, s * v * s⁻¹ ∈ Vb) (hVne : Vb ≠ ⊥)
     (hz : ∀ v ∈ Vb, Nat.card (cmt v ⊤) ≤ 4) : False := by
   by_cases hK : Vb ⊓ (P.A ⊔ P.A') = ⊥
-  · obtain ⟨v, hvV, hv1, hvc⟩ := exists_central_of_normal hT2 hVT hVn hVne
+  · obtain ⟨v, hvV, hv1, hvc⟩ := exists_mem_inf_center hT2 hVT hVn hVne
     have hvK := P.caseB_mem hAut hAX hA'X hTX hT2 hconj2 hXKT hO2 hτ hτA (famPSL_of_ne7 hfam)
       (hVT hvV) hvc
     have : v ∈ Vb ⊓ (P.A ⊔ P.A') := ⟨hvV, hvK⟩

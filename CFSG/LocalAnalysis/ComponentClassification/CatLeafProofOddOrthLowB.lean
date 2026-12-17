@@ -88,7 +88,7 @@ theorem orthogonal_nonsplit_six_component_oddLieCentralQuotient {K W : Type} [Fi
   let eTot := E.trans ((QuotientGroup.congr _ _ eSU (Subgroup.map_center_eq eSU)).trans
     (QuotientGroup.quotientMulEquivOfEq hZ))
   have hadm : StatedLieAdmissible .PSU 4 p e := ⟨hp, he, by norm_num, hnq⟩
-  exact ⟨.PSU, 4, e, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨.PSU, 4, e, hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, ⟨hadm, extension (δ : K), inferInstance, inferInstance, hF,
       ⟨MulEquiv.refl _⟩⟩⟩)⟩
 

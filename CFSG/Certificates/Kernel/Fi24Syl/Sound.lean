@@ -21,6 +21,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -31,12 +33,12 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicRank (FactsN o3SetN fixSetN matSetN
 
 private theorem strictN_add {st y : ℕ} {k0 k1 : ℕ → ℕ} (h : ∀ N, k0 N = st + k1 N) :
     strictN y k0 = st + strictN y k1 := by
-  rw [strictN_eq, strictN_eq]
+  rw [Ord.strictN_eqO, Ord.strictN_eqO]
   exact h y
 
 private theorem strictN_congr {y : ℕ} {k f : ℕ → ℕ} (h : ∀ N, k N = f N) :
     strictN y k = f y := by
-  rw [strictN_eq]
+  rw [Ord.strictN_eqO]
   exact h y
 
 theorem stepK_add (AV La Ha L31 CMa TL T31 T32 T63 R1 M st : ℕ) :
@@ -76,7 +78,7 @@ local notation "stepVC" => stepV (sumBelow 2187 35 vecRow) (rep1 6 15309)
 
 theorem chunkK_eq (Ps : List (List ℕ)) (R : ℕ) : chunkK Ps R = enumK stepC Ps R 0 := by
   unfold chunkK
-  simp only [strictN_eq]
+  simp only [Ord.strictN_eqO]
 
 def O3 (M : ℕ) : Prop := mat7 M ≠ 1 ∧ mat7 M ^ 3 = 1
 
@@ -296,32 +298,16 @@ private theorem tot_eq (T : ℕ → ℕ) : ((lall T).map val).sum =
     pk_congr fun r _ => by rw [List.sum_map_add, List.sum_map_mul_right]
   rw [e]
 
-private theorem andB_tt {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-private theorem ble_t {a b : ℕ} (h : a ≤ b) : Nat.ble a b = true := by
-  rw [Nat.ble_eq]
-  exact h
-
-private theorem ble_f {a b : ℕ} (h : ¬ a ≤ b) : Nat.ble a b = false := by
-  cases e : Nat.ble a b with
-  | false => rfl
-  | true =>
-    rw [Nat.ble_eq] at e
-    exact absurd e h
-
 theorem concl_parts {tot : ℕ} (h : concl tot = true) :
     Nat.land (Nat.shiftRight tot 91812) 0x1fffff < 6560 ∧ Nat.shiftRight tot 91854 = 0 ∧
       cntRows tot 0 2186 ≤ 26 ∧ cntRows tot 0 728 ≤ 80 ∧ cntRows tot 21 242 ≤ 242 := by
   unfold concl at h
-  obtain ⟨h1, h⟩ := andB_tt h
-  obtain ⟨h2, h⟩ := andB_tt h
-  obtain ⟨h3, h⟩ := andB_tt h
-  obtain ⟨h4, h5⟩ := andB_tt h
+  obtain ⟨h1, h⟩ := Ord.andB_true h
+  obtain ⟨h2, h⟩ := Ord.andB_true h
+  obtain ⟨h3, h⟩ := Ord.andB_true h
+  obtain ⟨h4, h5⟩ := Ord.andB_true h
   exact ⟨Eq.mp Nat.blt_eq h1, Nat.eq_of_beq_eq_true h2, Eq.mp Nat.ble_eq h3, Eq.mp Nat.ble_eq h4,
     Eq.mp Nat.ble_eq h5⟩
-
-private theorem shr2 (a b : ℕ) : Nat.shiftRight a b = a / 2 ^ b := Nat.shiftRight_eq_div_pow a b
 
 private theorem decode {A B : ℕ → ℕ} {P tot : ℕ} (hA : ∀ r, A r < 2 ^ 21) (hB : ∀ r, B r < 2 ^ 21)
     (h : tot = pk 42 2187 (fun r => A r + B r * 2 ^ 21) + P * 2 ^ 91854) :
@@ -339,7 +325,7 @@ private theorem decode {A B : ℕ → ℕ} {P tot : ℕ} (hA : ∀ r, A r < 2 ^ 
   rw [e1] at hlt
   have hK : 0 < (2 : ℕ) ^ 91854 := by positivity
   refine ⟨?_, fun hP r hr => ?_⟩
-  · rw [h, shr2, Nat.add_mul_div_right _ _ hK, Nat.div_eq_of_lt hlt, Nat.zero_add]
+  · rw [h, sh_div, Nat.add_mul_div_right _ _ hK, Nat.div_eq_of_lt hlt, Nat.zero_add]
   rw [hP, Nat.zero_mul, Nat.add_zero] at h
   have hl := lane_pk (w := 42) (n := 2187) hF hr
   unfold lane at hl
@@ -348,7 +334,7 @@ private theorem decode {A B : ℕ → ℕ} {P tot : ℕ} (hA : ∀ r, A r < 2 ^ 
   have e0 : Nat.add (Nat.mul 42 r) 0 = 42 * r := rfl
   have e21 : Nat.add (Nat.mul 42 r) 21 = 42 * r + 21 := rfl
   rw [← h] at hl
-  rw [land', land', em, Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod, shr2, shr2,
+  rw [land', land', em, Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod, sh_div, sh_div,
     e0, e21]
   constructor
   · rw [← Nat.mod_mod_of_dvd _ (pow_dvd_pow 2 (by norm_num : 21 ≤ 42)), hl,
@@ -364,8 +350,8 @@ theorem cnt_eq {tot o t : ℕ} {C : ℕ → ℕ}
   refine Finset.sum_congr rfl fun r hr => ?_
   rw [hC r (Finset.mem_range.1 hr)]
   by_cases h : t ≤ C r
-  · rw [ite_eq_left h, ble_t h]
-  · rw [ite_eq_right h, ble_f h]
+  · rw [ite_eq_left h, ble_true h]
+  · rw [ite_eq_right h, ble_ne h]
 
 private theorem digits_sum : ∀ (k n : ℕ), n < 3 ^ k →
     n = ∑ j ∈ Finset.range k, n / 3 ^ j % 3 * 3 ^ j

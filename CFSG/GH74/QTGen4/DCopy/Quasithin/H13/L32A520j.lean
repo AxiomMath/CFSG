@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A520j
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A520i
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

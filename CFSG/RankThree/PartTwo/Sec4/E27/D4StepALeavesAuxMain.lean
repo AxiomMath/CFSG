@@ -7,6 +7,10 @@ public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL3
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepAPlane
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorus2
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4Classify
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,24 +40,6 @@ theorem layer_center_facts (P : D4Par n X σ) (hn : 2 ≤ n) {x : C0 σ} (hx : I
         w * d = d * w) → w ∈ Subgroup.zpowers x) :=
   ⟨layer_centralizer_abelian P hn hx, layer_centralizer_three_part P hn hx,
     fun w hw hc => (classX_layer σ P hn hx).2 w hw (layer_center_cube P hn hx w hw hc) hc⟩
-
-theorem two_pow_mod_three_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem layer_conj_mem {K : Type*} [Group K] (C : Subgroup K) {g d : K} (hg : g ∈ C)
-    (hd : d ∈ ⁅C, C⁆) : g * d * g⁻¹ ∈ ⁅C, C⁆ := by
-  have hle : ⁅C, C⁆ ≤ (⁅C, C⁆).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap]
-    show (MulAut.conj g) ⁅a, b⁆ ∈ ⁅C, C⁆
-    rw [map_commutatorElement]
-    exact Subgroup.commutator_mem_commutator
-      (C.mul_mem (C.mul_mem hg ha) (C.inv_mem hg)) (C.mul_mem (C.mul_mem hg hb) (C.inv_mem hg))
-  have := hle hd
-  rwa [Subgroup.mem_comap] at this
 
 theorem shape_of_mem_E (P : D4Par n X σ) {E : Subgroup (MulAut (C0 σ))} (hE : IsElemAbelian 3 E) :
     ∀ y ∈ E, ∃ (g : C0 σ) (j : ℕ), y = MulAut.conj g * tauAut σ ^ j := by
@@ -151,10 +137,6 @@ theorem layer_le_closure_fixed_A0 (hgold : CFSG.Goldschmidt.TopStatement) (P : D
     rw [MulEquiv.apply_symm_apply] at h2
     rw [h1, h2]
 
-theorem congr_conj_conj {K : Type*} [Group K] (h y : K) :
-    (MulAut.congr (MulAut.conj h)) (MulAut.conj y) = MulAut.conj (h * y * h⁻¹) := by
-  rw [congr_apply_eq, map_mul, map_mul, map_inv, ← MulAut.conj_apply]
-
 omit [Finite X] in
 theorem layer_map_conj (σ : X ≃+* X) (h x : C0 σ) :
     (layerSub σ (h * x * h⁻¹)).map (MulAut.conj h⁻¹).toMonoidHom = layerSub σ x := by
@@ -213,7 +195,7 @@ theorem layer_le_closure_fixed_aux (hgold : CFSG.Goldschmidt.TopStatement) (P : 
     constructor
     · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
       have : (MulAut.congr (MulAut.conj h⁻¹)) ((MulAut.congr φ) y) = y := by
-        rw [hφ, congr_apply_eq, congr_apply_eq]
+        rw [hφ, mulAut_congr_eq, mulAut_congr_eq]
         simp [map_inv]
         group
       show (MulAut.congr (MulAut.conj h⁻¹)) ((MulAut.congr φ) y) ∈ E
@@ -222,7 +204,7 @@ theorem layer_le_closure_fixed_aux (hgold : CFSG.Goldschmidt.TopStatement) (P : 
     · intro hz
       refine ⟨(MulAut.congr φ) z, ⟨z, hz, rfl⟩, ?_⟩
       show (MulAut.congr (MulAut.conj h⁻¹)) ((MulAut.congr φ) z) = z
-      rw [hφ, congr_apply_eq, congr_apply_eq]
+      rw [hφ, mulAut_congr_eq, mulAut_congr_eq]
       simp [map_inv]
       group
   have hc : (MulAut.congr (MulAut.conj h⁻¹)) (MulAut.conj (h * x * h⁻¹)) = MulAut.conj x := by

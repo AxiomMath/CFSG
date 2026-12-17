@@ -91,3 +91,9 @@ end CFSG.KC.Th.Hsw
 end
 
 #kc_select CFSG.KC.Th.Hsw sel R 39
+
+namespace CFSG.KC.Th.Spec
+
+public theorem srSel : ∀ k < 39, Hsw.sel k = Hsw.list.getD k 0 := by decide +kernel
+
+end CFSG.KC.Th.Spec

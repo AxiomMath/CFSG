@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TightEnd
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TClique
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_mem_sylow_orderOf_eight {K : Subgroup F} {z : F} (hK : IsClassica
   have h2 : IsPGroup 2 (Subgroup.zpowers (x : F)) :=
     IsPGroup.of_card (n := 3) (by rw [Nat.card_zpowers, hxo]; norm_num)
   obtain ⟨g, hg⟩ := exists_conj_mem_sylow T h2
-  exact ⟨g * (x : F) * g⁻¹, hg, by rw [orderOf_conj_eq, hxo]⟩
+  exact ⟨g * (x : F) * g⁻¹, hg, by rw [Monster.GMS.orderOf_conj_aux, hxo]⟩
 
 end Sylow
 

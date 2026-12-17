@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusUntw
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -9,17 +11,6 @@ namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.KE
   CFSG.LieType.SeitzGeneration Polynomial
 open scoped Matrix
-
-private theorem exists_char_dvd_gen (K : Type) [Field K] [Finite K] (L : Type) [Field L]
-    [Algebra K L] : ∃ ℓ : ℕ, ℓ.Prime ∧ CharP L ℓ ∧ ℓ ∣ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, hℓ, hf⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hℓ⟩
-  have hq : Nat.card K = ringChar K ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hf
-  have : CharP K (ringChar K) := ringChar.charP K
-  refine ⟨ringChar K, hℓ, charP_of_injective_algebraMap (algebraMap K L).injective _, ?_⟩
-  rw [hq]
-  exact dvd_pow_self _ f.ne_zero
 
 section Torus
 
@@ -49,7 +40,7 @@ theorem isMulCommutative_twistedTorusOf_gen :
     IsMulCommutative (twistedTorusOf (canonicalRep (coxeterSystem τ) L w)
       (Units.map (entrywiseHom Fr))) := by
   rw [twistedTorusOf_eq_map_fixedCharTuples Fr w hM]
-  exact isMulCommutative_map _ inferInstance
+  exact isMulCommutative_map_of_hom _ inferInstance
 
 end Torus
 
@@ -66,7 +57,7 @@ theorem card_twistedTorusOf_gen (hFr : ∀ c, Fr c = c ^ Nat.card K) {e : ℕ} (
     Nat.card (twistedTorusOf (canonicalRep (coxeterSystem τ) L w)
       (Units.map (entrywiseHom Fr))) = (M.charpoly.eval (Nat.card K : ℤ)).natAbs := by
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
-  obtain ⟨ℓ, hℓ, hcharL, hℓq⟩ := exists_char_dvd_gen K L
+  obtain ⟨ℓ, hℓ, hcharL, hℓq⟩ := exists_char_dvd_card K L
   have hcop := CFSG.LieType.SeitzGeneration.not_dvd_natAbs_det_sub hℓ hℓq M he0 hpow
   have hBne : (M - (Nat.card K : ℤ) • (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ)).det ≠ 0 :=
     fun h => hcop (by rw [h]; exact dvd_zero _)
@@ -80,7 +71,7 @@ theorem finite_twistedTorusOf_gen (hFr : ∀ c, Fr c = c ^ Nat.card K) {e : ℕ}
     (hpow : M ^ e = 1) :
     Finite (twistedTorusOf (canonicalRep (coxeterSystem τ) L w) (Units.map (entrywiseHom Fr))) := by
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
-  obtain ⟨ℓ, hℓ, hcharL, hℓq⟩ := exists_char_dvd_gen K L
+  obtain ⟨ℓ, hℓ, hcharL, hℓq⟩ := exists_char_dvd_card K L
   have hcop := CFSG.LieType.SeitzGeneration.not_dvd_natAbs_det_sub hℓ hℓq M he0 hpow
   refine Nat.finite_of_card_ne_zero (fun h0 => ?_)
   rw [card_twistedTorusOf_gen Fr w hM hFr he0 hpow,

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TwelveCommon
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TwelveGomi
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.EvenBN.U5.CaseBBasic
 
 public noncomputable section
 
@@ -25,7 +27,7 @@ theorem sec312_Kc_le_D_sup_X (hp : d.CaseHyp) (k : d.Know10) {X Y : Subgroup G}
     (hYX : Y ≤ centralizer (X : Set G)) : d.Kc X ≤ d.D ⊔ X := by
   have hXL : X ≤ d.L₁ := hXM.trans (sec312_M₁_le_L₁ k)
   have hYN : ∀ g ∈ Y, g ∈ normalizer ((d.D ⊔ X : Subgroup G) : Set G) := fun g hg =>
-    Common.mem_normalizer_sup (sec312_L₁_le_N_D hp ((sec312_M₁_le_L₁ k) (hYM hg)))
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (sec312_L₁_le_N_D hp ((sec312_M₁_le_L₁ k) (hYM hg)))
       ((centralizer_le_normalizer _) (mem_centralizer_iff.2 fun x hx =>
         mem_centralizer_iff.1 (hYX hg) x hx))
   have hLN : d.L₁ ≤ normalizer ((d.D ⊔ X : Subgroup G) : Set G) := by
@@ -83,17 +85,17 @@ theorem sec312B_of_hyp (hp : d.CaseHyp) (k : d.Know11) (ha : d.Sec312A) : d.Sec3
   have hKtL : (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom ≤ d.L₁ :=
     calc (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom
         ≤ d.L₁.map (MulAut.conj d.t).toMonoidHom := Subgroup.map_mono hKL
-      _ = d.L₁ := map_conj_eq_of_mem_normalizer hp.hyp.t_mem_normalizer_L₁
+      _ = d.L₁ := map_conj_eq_of_mem_normalizer' hp.hyp.t_mem_normalizer_L₁
   have hFK : d.F ⊔ d.Kc (Common.prodFactorOne ψ) ≤ normalizer (d.F : Set G) :=
     sup_le le_normalizer (hKL.trans hL₁N)
   have hFKt : d.F ⊔ (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom ≤
       normalizer (d.F : Set G) := sup_le le_normalizer (hKtL.trans hL₁N)
   have hLFK : d.L₁ ≤ normalizer ((d.F ⊔ d.Kc (Common.prodFactorOne ψ) : Subgroup G) : Set G) :=
-    fun g hg => Common.mem_normalizer_sup (hL₁N hg)
+    fun g hg => BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hL₁N hg)
       (le_normalizer_normalClosureIn d.L₁ (Common.prodFactorOne ψ) hg)
   have hLFKt : d.L₁ ≤ normalizer
       ((d.F ⊔ (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom : Subgroup G) :
-        Set G) := fun g hg => Common.mem_normalizer_sup (hL₁N hg)
+        Set G) := fun g hg => BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hL₁N hg)
     (Sec312.le_normalizer_map_conj hp.hyp.t_mem_normalizer_L₁
       (le_normalizer_normalClosureIn d.L₁ (Common.prodFactorOne ψ)) hg)
   set K₁ : Subgroup (Bar d.F) := bar d.F (d.F ⊔ d.Kc (Common.prodFactorOne ψ)) with hK₁
@@ -101,13 +103,13 @@ theorem sec312B_of_hyp (hp : d.CaseHyp) (k : d.Know11) (ha : d.Sec312A) : d.Sec3
     (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom) with hK₂
   have e1 : d.F ⊔ (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom =
       (d.F ⊔ d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom := by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer ht]
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' ht]
   have hτ : K₁.map (MulAut.conj (proj d.F ⟨d.t, ht⟩)).toMonoidHom = K₂ := by
     rw [hK₁, hK₂, e1, Sec312.bar_map_conj ht]
   have hKsup : K₁ ⊔ K₂ = bar d.F d.L₁ := by
-    rw [hK₁, hK₂, ← Sec312.bar_sup hFK hFKt, hA.1]
+    rw [hK₁, hK₂, ← TrialityD4.ProductCase.ProductN2Aux.bar_sup hFK hFKt, hA.1]
   have hKinf : K₁ ⊓ K₂ = ⊥ := by
-    rw [hK₁, hK₂, ← Sec312.bar_inf le_sup_left le_sup_left, hA.2, Sec312.bar_self]
+    rw [hK₁, hK₂, ← TrialityD4.ProductCase.ProductN1HatAux.bar_inf le_sup_left le_sup_left, hA.2, Sec312.bar_self]
   have hK₁L : K₁ ≤ bar d.F d.L₁ := bar_mono (sup_le (hFD.trans d.D_le_L₁) hKL)
   have hK₂L : K₂ ≤ bar d.F d.L₁ := bar_mono (sup_le (hFD.trans d.D_le_L₁) hKtL)
   have hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a :=
@@ -115,11 +117,11 @@ theorem sec312B_of_hyp (hp : d.CaseHyp) (k : d.Know11) (ha : d.Sec312A) : d.Sec3
       (bar_le_normalizer_bar le_sup_left hLFK) (bar_le_normalizer_bar le_sup_left hLFKt) hKinf
   have hVK : bar d.F d.D ≤ K₁ ⊔ K₂ := hKsup ▸ bar_mono d.D_le_L₁
   have hK₁V : K₁ ≤ bar d.F d.D ⊔ bar d.F (Common.prodFactorOne ψ) := by
-    rw [← Sec312.bar_sup hDN hXN]
+    rw [← TrialityD4.ProductCase.ProductN2Aux.bar_sup hDN hXN]
     exact bar_mono (sup_le (hFD.trans le_sup_left)
       (sec312_Kc_le_D_sup_X hp k10 hXM hYM hXYsup hYX))
   have hVt : (bar d.F d.D).map (MulAut.conj (proj d.F ⟨d.t, ht⟩)).toMonoidHom = bar d.F d.D := by
-    rw [← Sec312.bar_map_conj ht, map_conj_eq_of_mem_normalizer hp.hyp.t_mem_normalizer_D]
+    rw [← Sec312.bar_map_conj ht, map_conj_eq_of_mem_normalizer' hp.hyp.t_mem_normalizer_D]
   have hK₂V : K₂ ≤ bar d.F d.D ⊔ bar d.F (Common.prodFactorTwo ψ) := by
     rw [← hτ]
     calc K₁.map (MulAut.conj (proj d.F ⟨d.t, ht⟩)).toMonoidHom
@@ -143,7 +145,7 @@ theorem sec312B_of_hyp (hp : d.CaseHyp) (k : d.Know11) (ha : d.Sec312A) : d.Sec3
       Common.prodFactorOne_inf_prodFactorTwo ψ, hbot]
   have hbarM : bar d.F (Common.prodFactorOne ψ) ⊔ bar d.F (Common.prodFactorTwo ψ) =
       bar d.F d.M₁ := by
-    rw [← Sec312.bar_sup hXN hYN, hXYsup]
+    rw [← TrialityD4.ProductCase.ProductN2Aux.bar_sup hXN hYN, hXYsup]
   have hVM : bar d.F d.D ⊓ (bar d.F (Common.prodFactorOne ψ) ⊔
       bar d.F (Common.prodFactorTwo ψ)) = ⊥ := by
     rw [hbarM]
@@ -155,7 +157,7 @@ theorem sec312B_of_hyp (hp : d.CaseHyp) (k : d.Know11) (ha : d.Sec312A) : d.Sec3
   refine Sec312.isNaturalSection_of_bar (A := d.F) (X' := Common.prodFactorOne ψ)
     (A' := (d.F ⊔ d.Kc (Common.prodFactorOne ψ)) ⊓ d.D) (le_inf le_sup_left hFD)
     (inf_le_right.trans hDN) hXN (Common.prodFactorOneEquiv ψ) θb hθ.map_add hθ.injective ?_ ?_
-  · rw [Sec312.bar_inf le_sup_left hFD]
+  · rw [TrialityD4.ProductCase.ProductN1HatAux.bar_inf le_sup_left hFD]
     exact hrange
   · intro x v
     have h1 := hθ.map_mulVec (Sec312.barEquiv hXN hXF x) v

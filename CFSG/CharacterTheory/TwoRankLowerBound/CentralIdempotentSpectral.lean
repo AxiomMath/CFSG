@@ -236,3 +236,22 @@ theorem central_idempotent_eq_character_subset {G : Type*} [Group G] [Fintype G]
       simp [hotherMember, hsupportMember] at hlabel ⊢
 
 end CFSG.TwoRankLowerBound.Helpers
+
+end
+
+namespace CFSG.LyonsUnitaryFour
+open CFSG.TwoRankLowerBound.Helpers
+variable {G : Type*} [Group G] [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
+
+open scoped Classical in
+public theorem centralCharacterScalar_eq_sum (z : MonoidAlgebra ℂ G) (a : basis.index) :
+    centralCharacterScalar basis z a =
+      (∑ x : G, z.coeff x * (basis.representation a).character x) /
+        (basis.representation a).character 1 := by
+  unfold centralCharacterScalar characterPairing
+  have hG : (Nat.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+  rw [mul_inv_cancel_left₀ hG]
+  congr 1
+  exact Equiv.sum_comp (Equiv.inv G) (fun x => z.coeff x * (basis.representation a).character x)
+
+end CFSG.LyonsUnitaryFour

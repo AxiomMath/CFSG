@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.CenterUThree
 public import CFSG.LocalAnalysis.EvenBN.U4.LayersTwo
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,7 +15,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_inf card_sup_mul_card_inf_eq)
 
 noncomputable abbrev miyamotoD0G {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     {G : Type} [Group G] (L : Subgroup G) (η : L ≃* gramSU h (miyamotoJ4 K)) : Subgroup G :=
@@ -142,7 +146,7 @@ theorem E_r1_le_normalizer_F (hS : Setting h L η t Q T) :
 theorem F1_eq_F_sup_E_r1 (hS : Setting h L η t Q T) :
     miyamotoF1G h L η t = miyamotoFG h L η t Q ⊔
       (miyamotoEG h L η Q).map (MulAut.conj (miyamotoR1G h L η)⁻¹).toMonoidHom := by
-  have h1 := card_sup_mul_card_inf_eq hS.E_r1_le_normalizer_F
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hS.E_r1_le_normalizer_F
   rw [inf_comm, hS.E_r1_inf_F, card_bot, mul_one, hS.card_F,
     card_map_of_injective (MulAut.conj (miyamotoR1G h L η)⁻¹).injective, hS.card_E] at h1
   refine (Subgroup.eq_of_le_of_card_ge (sup_le hS.F_le_F1 hS.E_r1_le_F1) ?_).symm
@@ -166,7 +170,7 @@ theorem commutator_mem_F_of_mem_DG (hS : Setting h L η t Q T) {d x : G}
       _ = r⁻¹ * (r⁻¹ * D * r) * r := by group
       _ = r⁻¹ * D⁻¹ * r := by rw [hrd]
   rw [hS.F1_eq_F_sup_E_r1] at hx
-  obtain ⟨y, hy, e', he', rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hS.E_r1_le_normalizer_F hx
+  obtain ⟨y, hy, e', he', rfl⟩ := exists_mul_of_sup hS.E_r1_le_normalizer_F hx
   obtain ⟨e, he, rfl⟩ := he'
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
   have h1 : e * D = D * e := mem_centralizer_iff.1 hdE e he
@@ -251,7 +255,7 @@ theorem normalizer_RG_le_normalizer_F1 (hS : Setting h L η t Q T) :
     normalizer (miyamotoRG h L η t Q : Set G) ≤ normalizer (miyamotoF1G h L η t : Set G) := by
   rw [← hS.RG_inf_centralizer_F]
   intro n hn
-  exact mem_normalizer_inf hn (mem_normalizer_centralizer (hS.normalizer_RG_le_normalizer_F hn))
+  exact mem_normalizer_inf_of_mem hn (mem_normalizer_centralizer_of_mem (hS.normalizer_RG_le_normalizer_F hn))
 
 theorem M2G_le_centralizer_E (hS : Setting h L η t Q T) :
     miyamotoM2G h L η t Q ≤ centralizer (miyamotoEG h L η Q : Set G) := by
@@ -262,7 +266,7 @@ theorem M2G_le_centralizer_E (hS : Setting h L η t Q T) :
     rw [mem_subgroupOf] at hn ⊢
     have hg : (g : G) ∈ normalizer (miyamotoEG h L η Q : Set G) :=
       hS.normalizer_F2_le_normalizer_E (mem_inf.1 g.2).1
-    have := mem_normalizer_centralizer hg
+    have := mem_normalizer_centralizer_of_mem hg
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact (mem_normalizer_iff.1 this n).1 hn
   have hle : (((miyamotoN2G h L η).subgroupOf H : Subgroup H) : Set H) ⊆ C.subgroupOf H :=
@@ -278,7 +282,7 @@ theorem R1G_not_mem_centralizer_ZG (hS : Setting h L η t Q T) :
     refine eq_bot_iff.2 fun z hz => ?_
     rw [← hS.E_r1_inf_F]
     refine mem_inf.2 ⟨?_, hS.E_le_F (hS.ZP_le_E hz)⟩
-    rw [mem_map_conj_inv_iff]
+    rw [mem_conjMap]
     have hc : z * miyamotoR1G h L η = miyamotoR1G h L η * z := mem_centralizer_iff.1 hr z hz
     rw [← hc, mul_inv_cancel_right]
     exact hS.ZP_le_E hz

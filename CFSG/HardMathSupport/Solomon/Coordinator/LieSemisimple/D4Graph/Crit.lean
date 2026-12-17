@@ -1,20 +1,13 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 
 attribute [local instance] CFSG.LocalCores.layer_characteristic
-
-theorem genFittingLayer_eq_layer' (G : Type*) [Group G] :
-    CFSG.Open.genFittingLayer G = CFSG.layer G := by
-  rw [CFSG.Open.genFittingLayer.eq_sSup, CFSG.layer.eq_sSup]
-  congr 1
-  ext L
-  exact (CFSG.isComponent_iff_open L).symm
 
 theorem subsingleton_of_noAbel_of_layer_eq_bot {C : Type} [Group C] [Finite C]
     (hA : ∀ N : Subgroup C, N.Normal → (∀ x ∈ N, ∀ y ∈ N, x * y = y * x) → N = ⊥)
@@ -50,10 +43,10 @@ theorem subsingleton_of_noAbel_of_layer_eq_bot {C : Type} [Group C] [Finite C]
     rw [hZ, Subgroup.mem_bot] at hmem
     exact hmem
   have hstar : CFSG.Open.genFittingFStar C = ⊥ := by
-    rw [CFSG.Open.genFittingFStar.eq_sup, genFittingLayer_eq_layer', hL]
+    rw [CFSG.Open.genFittingFStar.eq_sup, Adapters.genFittingLayer_eq_foundations, hL]
     show CFSG.fittingSubgroup C ⊔ ⊥ = ⊥
     rw [hF, sup_bot_eq]
-  have hc := CFSG.Open.Thm.generalized_fitting_self_centralizing C
+  have hc := Adapters.generalized_fitting_self_centralizing C
   rw [hstar] at hc
   rw [eq_bot_iff]
   intro x _

@@ -14,9 +14,6 @@ variable {n : Nat} [Small n]
 theorem eq_one_ev (g : CV n) : decide (ev g = 1) = decide (g = 1) := by
   rw [one_eq_ev, decide_ev_eq]
 
-theorem powOneC_eq' (g : CV n) (k : Nat) : decide (g ^ k = 1) = powOneC g k :=
-  (powOneC_eq g k).symm
-
 theorem evalW_ev (a b : CV n) (w : List Bool) : evalW (ev a) (ev b) w = ev (evalW a b w) :=
   (map_evalW (evHom n) a b w).symm
 
@@ -32,11 +29,6 @@ theorem mem_pow3_ev (z x y : CV n) :
   rw [h]
   exact decide_mem_map_ev _ z
 
-theorem map_cOf_ev (L : List (Equiv.Perm (Fin n))) : (L.map cOf).map ev = L := by
-  rw [List.map_map]
-  conv_rhs => rw [← List.map_id L]
-  exact List.map_congr_left fun σ _ => ev_cOf σ
-
 theorem prod_map {α β γ δ : Type*} (f : α → γ) (g : β → δ) (A : List α) (B : List β) :
     (A.map f) ×ˢ (B.map g) = (A ×ˢ B).map (Prod.map f g) := by
   induction A with
@@ -48,7 +40,7 @@ theorem prod_map {α β γ δ : Type*} (f : α → γ) (g : β → δ) (A : List
 
 theorem orderIs_C (g : CV n) (m : Nat) : orderIs (ev g) m = orderIsC g m := by
   unfold orderIs orderIsC
-  simp only [ev_pow', eq_one_ev, powOneC_eq']
+  simp only [ev_pow', eq_one_ev, pow_fast]
 
 theorem pairInvB_C (ws : List (List Bool × ℕ)) (a b : CV n) :
     pairInvB ws (ev a) (ev b) = pairInvC ws a b := by
@@ -75,7 +67,7 @@ theorem pairCount_C (QP : RawSchreierDatum n) (oa ob : ℕ) (ws : List (List Boo
 theorem inner3_C (LA : List (CV n)) (QP : RawSchreierDatum n) :
     inner3check (LA.map ev) QP = inner3C LA QP := by
   unfold inner3check inner3C
-  simp only [List.all_map, Function.comp_def, ev_pow', eq_one_ev, powOneC_eq', sift_ev]
+  simp only [List.all_map, Function.comp_def, ev_pow', eq_one_ev, pow_fast, sift_ev]
 
 theorem cent_C (L : List (CV n)) (τ : CV n) :
     (L.map ev).filter (fun g => decide (g * ev τ = ev τ * g)) = (centL L τ).map ev := by
@@ -86,17 +78,17 @@ theorem cent_C (L : List (CV n)) (τ : CV n) :
 theorem e9at_C (C : List (CV n)) : e9at (C.map ev) = e9atC C := by
   unfold e9at e9atC
   simp only [List.all_map, Function.comp_def, ne_eq, decide_not, ev_mul', ev_pow', eq_one_ev,
-    decide_ev_eq, powOneC_eq', comm_fast]
+    decide_ev_eq, pow_fast, comm_fast]
 
 theorem e9free_C (L : List (CV n)) : e9free (L.map ev) = e9freeC L := by
   unfold e9free e9freeC
-  simp only [List.all_map, Function.comp_def, ne_eq, decide_not, ev_pow', eq_one_ev, powOneC_eq',
+  simp only [List.all_map, Function.comp_def, ne_eq, decide_not, ev_pow', eq_one_ev, pow_fast,
     cent_C, e9at_C]
 
 theorem e9all_C (L : List (CV n)) : e9all (L.map ev) = e9allC L := by
   unfold e9all e9allC
   simp only [List.filter_map, List.all_map, Function.comp_def, ne_eq, Bool.decide_and, decide_not,
-    ev_mul', ev_pow', eq_one_ev, decide_ev_eq, powOneC_eq', comm_fast]
+    ev_mul', ev_pow', eq_one_ev, decide_ev_eq, pow_fast, comm_fast]
 
 theorem e27at_C (X : CV n) (C : List (CV n)) : e27at (ev X) (C.map ev) = e27atC X C := by
   unfold e27at e27atC
@@ -106,7 +98,7 @@ theorem e27at_C (X : CV n) (C : List (CV n)) : e27at (ev X) (C.map ev) = e27atC 
 theorem e27free_C (L : List (CV n)) : e27free (L.map ev) = e27freeC L := by
   unfold e27free e27freeC
   simp only [List.all_map, List.filter_map, Function.comp_def, ne_eq, Bool.decide_and, decide_not,
-    ev_mul', ev_pow', eq_one_ev, decide_ev_eq, powOneC_eq', comm_fast, e27at_C]
+    ev_mul', ev_pow', eq_one_ev, decide_ev_eq, pow_fast, comm_fast, e27at_C]
 
 theorem e27freeF_eq (L : List (CV n)) : e27freeC L = e27freeF L := by
   unfold e27freeC e27freeF e27at3
@@ -150,7 +142,7 @@ theorem orderIsC_conj (g x : CV n) (m : Nat) : orderIsC (g * x * g⁻¹) m = ord
   have h : ∀ y : CV n, g * y * g⁻¹ = 1 ↔ y = 1 := fun y =>
     ⟨fun h => by simpa [mul_assoc] using congrArg (fun z => g⁻¹ * z * g) h, fun h => by simp [h]⟩
   unfold orderIsC
-  simp only [← powOneC_eq', conj_pow, h]
+  simp only [← pow_fast, conj_pow, h]
 
 theorem pairInvC_conj (ws : List (List Bool × ℕ)) (g a b : CV n) :
     pairInvC ws (g * a * g⁻¹) (g * b * g⁻¹) = pairInvC ws a b := by
@@ -227,11 +219,11 @@ theorem pairCount_conj (Q : RawSchreierDatum n) (hQ : ValidSchreier Q) (oa ob : 
 theorem cent3at_C (x : CV n) (C : List (CV n)) : cent3at (ev x) (C.map ev) = cent3atC x C := by
   unfold cent3at cent3atC
   simp only [List.all_map, Function.comp_def, ev_mul', ev_pow', eq_one_ev, decide_ev_eq,
-    powOneC_eq', comm_fast, mem3_ev, mem_pow3_ev]
+    pow_fast, comm_fast, mem3_ev, mem_pow3_ev]
 
 theorem cent3_C (L : List (CV n)) : cent3check (L.map ev) = cent3C L := by
   unfold cent3check cent3C
-  simp only [List.all_map, Function.comp_def, ne_eq, decide_not, ev_pow', eq_one_ev, powOneC_eq',
+  simp only [List.all_map, Function.comp_def, ne_eq, decide_not, ev_pow', eq_one_ev, pow_fast,
     cent_C, cent3at_C]
 
 theorem pf_le_two (p q a b : ℕ) (hp : p.Prime) (hq : q.Prime) :
@@ -251,7 +243,7 @@ theorem solv_C (LA LP : List (CV n)) (goods : List ℕ) (h : solvC LA LP goods =
     (hg : ∀ c ∈ goods, c.primeFactors.card ≤ 2) : solvCheck (LA.map ev) (LP.map ev) = true := by
   unfold solvCheck
   unfold solvC at h
-  simp only [List.all_map, Function.comp_def, ne_eq, decide_not, ev_pow', eq_one_ev, powOneC_eq',
+  simp only [List.all_map, Function.comp_def, ne_eq, decide_not, ev_pow', eq_one_ev, pow_fast,
     cent_C, List.length_map]
   rw [List.all_eq_true] at h ⊢
   intro τ hτ

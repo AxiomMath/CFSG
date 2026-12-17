@@ -13,8 +13,8 @@ open CFSG.Open
 theorem exists_e9_of_isSporadic_M22 {X : Type} [Group X] (h : CFSG.Quasithin.IsSporadic .M22 X) :
     ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   obtain ⟨e⟩ := h
-  exact CFSG.RankThree.PartTwo.Sec15.exists_e9_of_mulEquiv e
-    (CFSG.RankThree.PartTwo.Sec15.exists_e9_of_e9Basis CFSG.RankThree.Asc83Table.M22.E)
+  exact RankThree.PartTwo.Sec15.Sylow155R1.res1Cent_exists_e9_of_mulEquiv e
+    (S126C.exists_elemAbelian_nine_of_e9Basis CFSG.RankThree.Asc83Table.M22.E)
 
 theorem exists_e9_of_quotient {Q : Type} [Group Q] [Finite Q] (N : Subgroup Q) [N.Normal]
     (E0 : Subgroup (Q ⧸ N)) (hE0 : IsElemAbelian 3 E0) (hE0c : Nat.card E0 = 9) :

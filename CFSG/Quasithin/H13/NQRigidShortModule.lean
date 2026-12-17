@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorBinary
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftAlt
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_moduleEquiv {W₀ : Type} [CommGroup W₀] [Finite W₀] [Nontriv
     obtain ⟨x, hx⟩ := exists_ne (1 : W₀)
     exact ⟨⟨c x, 0, fun h => hx ((hc_one x).mp h)⟩⟩
   refine ⟨W, inferInstance, inferInstance, inferInstance, hWnt, Ψ, ?_, ?_, ?_, ?_⟩
-  · rw [CFSG.QuasithinUnique.Setup.Lift.isIrreducible_iff_invariant]
+  · rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
     refine ⟨hWnt, fun U hU => ?_⟩
     set U₀ : Subgroup W₀ :=
       { carrier := {x | c x ∈ U}

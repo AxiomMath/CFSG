@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 section Kernel
 
 variable {H P : Type*} [Group H] [Group P]
-
-theorem card_eq_card_map_mul_card_ker_of_ker_le (φ : H →* P) {S : Subgroup H} (hS : φ.ker ≤ S) :
-    Nat.card S = Nat.card (S.map φ) * Nat.card φ.ker := by
-  have h1 := Subgroup.card_mul_index (φ.domRestrict S).ker
-  rw [Subgroup.index_ker, MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict] at h1
-  rw [← h1, mul_comm, Nat.card_congr (subgroupOfEquivOfLe hS).toEquiv]
 
 theorem range_inf_stabilizer_eq_map {X : Type*} [MulAction H X] (x : X) :
     (MulAction.toPermHom H X).range ⊓ MulAction.stabilizer (Equiv.Perm X) x =

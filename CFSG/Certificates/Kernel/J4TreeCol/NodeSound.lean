@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.J4TreeNode.Sound
 public import CFSG.Milestones.ASVolI.C31.J4NP.VerdictColNode
 public import CFSG.Milestones.ASVolI.C31.J4NP.Is2AGlue
 public import CFSG.Milestones.ASVolI.C31.J4NP.VerdictColGen
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.J4Tree.Aff7860
 
 public section
 
@@ -73,15 +76,9 @@ theorem qC_lt (D : CRec) (n i j : ℕ) : qC D n i j < 128 := by
   · exact fld_lt _ 7 _
   · exact fld_lt _ 7 _
 
-theorem rec_sum (f : ℕ → ℕ) : ∀ k : ℕ,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun j acc => acc + f j) k = ∑ j ∈ Finset.range k, f j
-  | 0 => rfl
-  | k + 1 => by
-    rw [Finset.sum_range_succ, ← rec_sum f k]
-
 theorem sigC_eq (D : CRec) (n i : ℕ) :
     sigC D n i = ∑ j ∈ Finset.range n, 2 ^ (10 * (113 * labC D j + qC D n i j)) :=
-  rec_sum _ n
+  natRec_sum _ n
 
 theorem sum_eq_of_counts (n : ℕ) (F : ℕ → ℕ → ℕ) (L Q Q' : ℕ → ℕ) (hL : ∀ j, L j < 4)
     (hQ : ∀ j, Q j < 128) (hQ' : ∀ j, Q' j < 128)
@@ -244,7 +241,7 @@ theorem pk_uJ {j : ℕ} (hj : j < 11) : PK (uJ j) (UK.getD j oneK) := by
   rw [burnsideJ4NP_encJ_of_mem hm]
   have e : burnsideJ4NP_enc ⟨uJ j, hm⟩ = codeOfWord (uWord j) := burnsideJ4NP_enc_wordProd hl
   rw [e, burnsideJ4NP_uCode_eq hj]
-  exact rc_get u_wf j
+  exact rc_get CertificateChecks.KernelJ4Tree.u_wf j
 
 theorem pk_kJ {i : ℕ} (hi : i < 4) : PK (kJ i) (KK.getD i oneK) := by
   have hl := kJ_letters hi
@@ -254,7 +251,7 @@ theorem pk_kJ {i : ℕ} (hi : i < 4) : PK (kJ i) (KK.getD i oneK) := by
   have e : burnsideJ4NP_enc ⟨kJ i, hm⟩ = codeOfWord (kWords.getD i []) :=
     burnsideJ4NP_enc_wordProd hl
   rw [e, burnsideJ4NP_kCode_eq hi]
-  exact rc_get k_wf i
+  exact rc_get CertificateChecks.KernelJ4Tree.k_wf i
 
 end Codes
 
@@ -321,7 +318,7 @@ theorem seqJ_isJ {R : List ℕ} (hR : ∀ t, IsJ (getN G.one R t)) (nr : ℕ) :
     unfold seqJ
     split_ifs
     · exact h
-    · rw [strictN_eq]
+    · rw [KS.Ord.strictN_eqO]
       obtain ⟨g, hg⟩ := h
       obtain ⟨s, hs⟩ := symJ_isJ hG hR nr (sq % 65536)
       exact seqJ_isJ hR nr f _ _ ⟨_, prc_mul hG hg hs⟩
@@ -415,7 +412,7 @@ theorem colNode_sound {G : Mats} {T : Tabs} {D : CRec} (hG : MatsOK G) (hT : tab
     have h1 : eta bv r (i ^^^ j) = 1 := by rw [eta_xor hE le_rfl, e, eta_sq hE]
     have h2 := hlab' _ hx
     rw [h1, hlab1] at h2
-    exact burnsideJ4NP_col_eq_of_xor_eq_zero (h2.2.1 h2.1.symm)
+    exact Nat.eq_of_xor_eq_zero (h2.2.1 h2.1.symm)
   obtain ⟨q, hqc, hqn⟩ : ∃ q : J → J → ℕ, (∀ g x w : J, q (g * x * g⁻¹) (g * w * g⁻¹) = q x w) ∧
       ∀ i < 2 ^ r, ∀ j < 2 ^ r, q (eta bv r i) (eta bv r j) = qC D (2 ^ r) i j := by
     by_cases hm0 : D.mode = 0
@@ -515,7 +512,7 @@ theorem colNode_sound {G : Mats} {T : Tabs} {D : CRec} (hG : MatsOK G) (hT : tab
       rw [MonoidHom.map_closure, Subgroup.closure_le]
       rintro _ ⟨s, hs, rfl⟩
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      apply burnsideJ4NP_colMem_normalizer_closure
+      apply mem_normalizer_closure
       rintro _ ⟨o, ho, rfl⟩
       obtain ⟨mask, e⟩ := hg s hs o ho
       rw [e]
@@ -579,10 +576,10 @@ theorem colNode_sound {G : Mats} {T : Tabs} {D : CRec} (hG : MatsOK G) (hT : tab
         hPl hml (by
           refine List.all_eq_true.2 fun p hp => ?_
           have h1 := List.all_eq_true.1 hk p hp
-          rw [strictB_eq] at h1
-          simp only [strictB_eq]
+          rw [J4NPV.vj_strictB_eq] at h1
+          simp only [J4NPV.vj_strictB_eq]
           exact h1) t ht o ho
-      rw [strictB_eq, Bool.and_eq_true] at hm
+      rw [J4NPV.vj_strictB_eq, Bool.and_eq_true] at hm
       obtain ⟨hlt, hb⟩ := hm
       have hlt' : _ < 2 ^ r := Eq.mp Nat.blt_eq hlt
       have hon := ((hoL o).1 ho).1

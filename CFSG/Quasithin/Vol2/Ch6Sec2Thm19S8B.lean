@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsTwelveD
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem17C
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem18A
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem18B
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,17 +16,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem twelve_three_of_eq_ch619 {V V₁ L T : Subgroup G} (S : L128A.Setting V V₁ L T) {g : G}
-    (hg : L128A.Good V₁ L g) {U : Subgroup G} (hU : L128A.uA V V₁ = U) (D : HatModelU U)
-    (hU4 : 4 < (centerOf U).relIndex U) {a : G} (haV : a ∈ V) (haZ : a ∉ V₁) :
-    G111Hyp D.B (D.img (Subgroup.normalizer (V₁ : Set G))) (D.π a)
-        (D.hat (U ⊓ Subgroup.centralizer (V : Set G) ⊓
-          rconj (U ⊓ Subgroup.centralizer (V : Set G)) g))
-        (D.img (rconj (U ⊓ Subgroup.centralizer (V : Set G)) g))
-        (D.img (rconj (centerOf U) g)) := by
-  subst hU
-  exact S.twelve_three hg D hU4 haV haZ
 
 variable {T M L V : Subgroup G}
 
@@ -65,7 +55,7 @@ theorem g111_ch619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
     have : a ∈ V ⊓ centerOf (uCh611 T L V) := ⟨haS.1, haZU⟩
     rw [h.inf_centerOf_eq_ch616 h331 h432 h512 h614 h615 h626 h6210 h6211 h6212 hlt] at this
     exact haZ this
-  have key := twelve_three_of_eq_ch619 S hg hU (realHat_ch618 hR)
+  have key := L128A.g111_of_eq S hg hU (realHat_ch618 hR)
     (h.four_lt_ch618 h331 h432 h512 h614 h615 h626 h6210 h6211 h6212 hlt) haS haZ
   have hW' : uCh611 T L V ⊓ Subgroup.centralizer (ch6ZS T L V : Set G) =
       L128A.wA (ch6ZS T L V) (zCh611 T) := (h.wA_eq_ch617 h331 h432 h512 h614 h615).symm
@@ -227,7 +217,7 @@ theorem exists_comm_eq_ch619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5
       calc (γ a₁ - a₁) + (γ b₁ - b₁) = (γ a₁ + γ b₁) - (a₁ + b₁) := by abel
         _ = 0 := by rw [h4]; exact sub_self _
     exact (eq_neg_of_add_eq_zero_left huw).trans
-      (neg_eq_of_add_eq_zero_right (SzN28.add_self_zmod_two _))
+      (neg_eq_of_add_eq_zero_right (f2_add_self _))
   obtain ⟨w, hw⟩ := hR.1 (Multiplicative.ofAdd x)
   have hwx : Multiplicative.toAdd (β w) = x := by rw [hw, toAdd_ofAdd]
   have hwa : (w : G) * a * (w : G)⁻¹ * a⁻¹ = 1 := by

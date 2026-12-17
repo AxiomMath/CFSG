@@ -37,14 +37,6 @@ theorem card_map_of_isSylowTwoOf {X Y : Type*} [Group X] [Group Y] [Finite X] [F
   rw [← hS₁eq, Subgroup.card_map_of_injective (L.map f).subtype_injective]
   exact hS₁
 
-theorem exists_ne_comm_of_isQuasisimple {Q : Type*} [Group Q] (hQ : Open.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ :=
-    ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
-
 variable {G : Type} [Group G] [Finite G] {P : Sylow 3 G} {M H R : Subgroup G}
   {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
   {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)}

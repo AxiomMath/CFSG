@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecD211A
 public import CFSG.Quasithin.Vol2.Ch10SecD211F
 public import CFSG.Quasithin.Vol2.Ch10SecDXI2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -28,18 +29,13 @@ theorem L3.exists_fix_move : ∀ c w : CFSG.Quasithin.L3.Vec, c ≠ 0 → w ≠ 
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
-omit [Finite G] in
-theorem mul_comm_of_conj_eq {x v : G} (h : x * v * x⁻¹ = v) : x * v = v * x := by
-  calc x * v = x * v * x⁻¹ * x := by group
-    _ = v * x := by rw [h]
-
 theorem mem_P_of_mem_L (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h : Hyp10 G T L I) {t v₁ v₂ : G} (hd : IsData10_2_11 T L I t v₁ v₂) {a : G} (ha : a ∈ L)
     (hav : a * v₁ = v₁ * a) :
     a ∈ (fsuL0 T L ⊔ T) ⊓ Subgroup.centralizer ({v₁ * v₂} : Set G) := by
   obtain ⟨ht, htn, -, -, hv2, -⟩ := hd
   have hav2 : a * v₂ = v₂ * a :=
-    (Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hv2.1)) a ha
+    (Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hv2.1)) a ha
   refine ⟨Subgroup.mem_sup_left (SecA.le_fsuL0 T L ha),
     Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
   rw [commute_iff_eq, ← mul_assoc, hav, mul_assoc, hav2, mul_assoc]
@@ -118,7 +114,7 @@ theorem exists_conj_ne (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38For
   have hcv1 : c * v₁ * c⁻¹ ∈ fsuUL T L I := (Subgroup.mem_normalizer_iff.mp hcN v₁).mp hv1.1
   have hcv : c * v₁ * c⁻¹ = v₁ := congrArg Subtype.val (coord_injective D
     (show coord D ⟨_, hcv1⟩ = coord D ⟨v₁, hv1.1⟩ by rw [coord_conj D hcN hcσ hv1.1 hcv1, hσc]))
-  have hcK : c ∈ K := hPK (mem_P_of_mem_L h37 h38 h hd hcL (mul_comm_of_conj_eq hcv))
+  have hcK : c ∈ K := hPK (mem_P_of_mem_L h37 h38 h hd hcL (comm_of_conj' hcv))
   have hLN := (fsuL0_le_normalizer_L h37 h38 h ht htn).1
   refine ⟨l * c * l⁻¹, K.mul_mem (K.mul_mem hlK hcK) (K.inv_mem hlK),
     (Subgroup.mem_normalizer_iff.mp (hLN hlL0) c).mp hcL, fun h1 => hσw ?_⟩
@@ -148,7 +144,7 @@ theorem L_le_of_mem_ne (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38For
       _ = 1 := by rw [h1]; group)
   intro a haL
   by_cases hav : a * v₁ * a⁻¹ = v₁
-  · exact hPK (mem_P_of_mem_L h37 h38 h hd haL (mul_comm_of_conj_eq hav))
+  · exact hPK (mem_P_of_mem_L h37 h38 h hd haL (comm_of_conj' hav))
   obtain ⟨σ, hσc, hσe⟩ := L3.exists_fix_map _ hc0 _ _
     (by rw [← coord_one' D]; exact coord_ne D (hconj1 g hgL) _ (hne1 g hgL))
     (by rw [← coord_one' D]; exact coord_ne D (hconj1 a haL) _ (hne1 a haL))
@@ -168,8 +164,8 @@ theorem L_le_of_mem_ne (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38For
       _ = (b * g)⁻¹ * (b * (g * v₁ * g⁻¹) * b⁻¹) * (b * g) := by rw [hbg]
       _ = v₁ := by group
   have hm := hPK (mem_P_of_mem_L h37 h38 h hd (L.mul_mem (L.inv_mem (L.mul_mem hbL hgL)) haL)
-    (mul_comm_of_conj_eq hfix))
-  have hbK := hPK (mem_P_of_mem_L h37 h38 h hd hbL (mul_comm_of_conj_eq hbv))
+    (comm_of_conj' hfix))
+  have hbK := hPK (mem_P_of_mem_L h37 h38 h hd hbL (comm_of_conj' hbv))
   rw [show a = b * g * ((b * g)⁻¹ * a) by group]
   exact K.mul_mem (K.mul_mem hbK hgK) hm
 

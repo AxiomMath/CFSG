@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinModel
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -52,10 +53,6 @@ theorem blkAt_pow_of_blockPat {a m : ℕ} (h : a + m ≤ n) (ha : a = 0 ∨ a �
   | succ j ih =>
     rw [pow_succ, pow_succ, blkAt_mul_of_blockPat h ha hb (blockPat_pow hM j) hM, ih]
 
-theorem val_glMap_eq_map (σ : K →+* K) (A : GL (Fin n) K) :
-    ((GeneralLinearGroup.map σ A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      (A : Matrix (Fin n) (Fin n) K).map σ := rfl
-
 theorem blkAt_conj_field {C' A : GL (Fin n) K} {σ : K ≃+* K} {k : ℕ}
     (hσ : ∀ a, σ a = a ^ 2 ^ k)
     (hC : BlockPat I (C' : Matrix (Fin n) (Fin n) K))
@@ -81,12 +78,12 @@ theorem blkAt_conj_field {C' A : GL (Fin n) K} {σ : K ≃+* K} {k : ℕ}
     rw [← blkAt_mul_of_blockPat hle hstart hend hC hC', Units.mul_inv, blkAt_one]
   have hAσ : BlockPat I ((GeneralLinearGroup.map (σ : K →+* K) A : GL (Fin n) K) :
       Matrix (Fin n) (Fin n) K) := by
-    rw [val_glMap_eq_map]
+    rw [coe_map_GL]
     exact hA.map _
   have hAσblk : blkAt a (linBlockLen n I a) hle
       ((GeneralLinearGroup.map (σ : K →+* K) A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
         σ r • 1 := by
-    rw [val_glMap_eq_map, blkAt_map, hr]
+    rw [coe_map_GL, blkAt_map, hr]
     ext i j
     simp only [Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply]
     split_ifs <;> simp
@@ -154,7 +151,7 @@ theorem exists_pow_two_eq_one_conj_field [Finite K] [CharP K 2] (hn : 1 ≤ n)
     simp only [map_mul, map_inv, map_pow, inv_pow]
   have hDpat : BlockPat I ((C' * GeneralLinearGroup.map (σ : K →+* K) A * C'⁻¹ * (A⁻¹) ^ 2 ^ k :
       GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-    simp only [Units.val_mul, Units.val_pow_eq_pow_val, val_glMap_eq_map]
+    simp only [Units.val_mul, Units.val_pow_eq_pow_val, CFSG.coe_map_GL]
     exact ((hC.mul (hA.map _)).mul hC').mul (blockPat_pow hA' _)
   obtain ⟨j, hj⟩ := exists_pow_two_eq_one_of_blocks hn hDpat (det_conj_field hσ)
     (blkAt_conj_field hσ hC hC' hA hA' hsc)

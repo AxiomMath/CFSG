@@ -35,7 +35,7 @@ theorem rankOneShortHom_pos {x : SU σ m} (hx : x ∈ rootGroup σ hσ m (Pi.sin
     (hc : suElt σ hσ (Sum.inl i) (Sum.inr ⟨i.val + 1, hk⟩) c = x) :
     rankOneShortHom hk ⟨x, Subgroup.mem_sup_left hx⟩ = sl2Upper c := by
   apply Subtype.ext
-  rw [coe_rankOneShortHom, toBlock_of_mem_pos hk hx, coe_sl2Upper, ← hc]
+  rw [coe_rankOneShortHom, toBlock_of_mem_pos hk hx, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, ← hc]
   congr
   exact mat_suElt_apply hσ (idx_short hk) c
 
@@ -44,7 +44,7 @@ theorem rankOneShortHom_neg {y : SU σ m} (hy : y ∈ rootGroup σ hσ m (-Pi.si
     (hc : suElt σ hσ (Sum.inl ⟨i.val + 1, hk⟩) (Sum.inr i) c = y) :
     rankOneShortHom hk ⟨y, Subgroup.mem_sup_right hy⟩ = sl2Lower c := by
   apply Subtype.ext
-  rw [coe_rankOneShortHom, toBlock_of_mem_neg hk hy, coe_sl2Lower, ← hc]
+  rw [coe_rankOneShortHom, toBlock_of_mem_neg hk hy, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, ← hc]
   congr
   exact mat_suElt_apply hσ (idx_short' hk) c
 
@@ -146,7 +146,7 @@ theorem SURelations.extendsToHom_long (hm : 4 ≤ m) (htr : ∀ c, σ c = c → 
     · change mat σ 2 (rankOneLastEvenHom σ hσ he hk (Θ₀ (sl2Upper c))) =
         ((SpecialLinearGroup.map (sigmaFixedField σ).subtype (sl2Upper c) :
           SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
-      rw [mat_rankOneLastEvenHom, hΘ₀x, SpecialLinearGroup.map_apply_coe, coe_sl2Upper]
+      rw [mat_rankOneLastEvenHom, hΘ₀x, SpecialLinearGroup.map_apply_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
       change SUExtras.toBlock _ _ (mat σ m (suLong σ (Sum.inl i) c)) = _
       rw [mat_suLong _ (add_map_eq_zero_iff.2 (mem_sigmaFixedField.1 c.2))]
       ext a b
@@ -154,7 +154,7 @@ theorem SURelations.extendsToHom_long (hm : 4 ≤ m) (htr : ∀ c, σ c = c → 
     · change mat σ 2 (rankOneLastEvenHom σ hσ he hk (Θ₀ (sl2Lower c))) =
         ((SpecialLinearGroup.map (sigmaFixedField σ).subtype (sl2Lower c) :
           SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
-      rw [mat_rankOneLastEvenHom, hΘ₀y, SpecialLinearGroup.map_apply_coe, coe_sl2Lower]
+      rw [mat_rankOneLastEvenHom, hΘ₀y, SpecialLinearGroup.map_apply_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
       change SUExtras.toBlock _ _ (mat σ m (suLong σ (Sum.inr i) c)) = _
       rw [mat_suLong _ (add_map_eq_zero_iff.2 (mem_sigmaFixedField.1 c.2))]
       ext a b

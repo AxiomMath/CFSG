@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsU
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaModelMinus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -244,18 +245,6 @@ theorem recSuzuki_closed {a : ℕ} (Q : LargeEvenRawCont) (h : LargeEvenRecipeSu
   exact ⟨K, hF, hfin, hK, ⟨hQ, fun f hf n _ =>
     matField_pow_closed _ (fun σ g hg => sz_map_mem σ g hg) _ f hf n⟩⟩
 
-theorem charP_two_of_card_two_pow {K : Type} [Field K] [Finite K] {j : ℕ}
-    (hK : Nat.card K = 2 ^ j) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hchar, n, hp, hcard⟩ := FiniteField.card' K
-  rw [← Nat.card_eq_fintype_card, hK] at hcard
-  have hdvd : p ∣ 2 ^ j := by
-    rw [hcard]
-    exact dvd_pow_self p n.pos.ne'
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  exact hchar
-
 theorem phiQ_pow_closed {n : ℕ} (hn4 : 4 ≤ n) {K : Type} [Field K] [Finite K] [CharP K 2]
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     {f : MulAut (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (n - 1) b c)))}
@@ -277,7 +266,7 @@ theorem recOmegaMinus_closed {n j : ℕ} (hn4 : 4 ≤ n) (Q : LargeEvenRawCont)
     (h : LargeEvenRecipeOmegaMinus (n - 1) (2 ^ j) Q) :
     LargeEvenRecipeOmegaMinus (n - 1) (2 ^ j) (ClosedCont Q) := by
   obtain ⟨K, hF, hfin, hK, b, c, hirr, hQ⟩ := h
-  have : CharP K 2 := charP_two_of_card_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact ⟨K, hF, hfin, hK, b, c, hirr, ⟨hQ, fun f hf N _ => phiQ_pow_closed hn4 hirr hf N⟩⟩
 
 section Chev
@@ -307,7 +296,7 @@ theorem trS_smul (σ : K ≃+* K) (c : K) (v : LargeEvenChevModule A K) :
     trS A K σ (c • v) = σ c • trS A K σ v := by
   rw [trS_apply, trS_apply]
   ext x
-  simp [Finsupp.mapRange_apply, Finsupp.smul_apply, smul_eq_mul, map_mul]
+  simp [Finsupp.mapRange_apply, smul_apply, smul_eq_mul, map_mul]
 
 theorem trS_rootVec (σ : K ≃+* K) (β : Fin r → ℤ) :
     trS A K σ (LargeEvenRootVec A K β) = LargeEvenRootVec A K β := by
@@ -325,7 +314,7 @@ theorem trS_hVec (σ : K ≃+* K) (j : Fin r) :
 theorem mapRange_smul_ring (σ : K ≃+* K) (c : K) (v : LargeEvenChevModule A K) :
     Finsupp.mapRange σ (map_zero σ) (c • v) = σ c • Finsupp.mapRange σ (map_zero σ) v := by
   ext x
-  simp [Finsupp.mapRange_apply, Finsupp.smul_apply, smul_eq_mul, map_mul]
+  simp [Finsupp.mapRange_apply, smul_apply, smul_eq_mul, map_mul]
 
 theorem entrywise_mapRange (σ : K ≃+* K) (g : Module.End K (LargeEvenChevModule A K))
     (v : LargeEvenChevModule A K) :

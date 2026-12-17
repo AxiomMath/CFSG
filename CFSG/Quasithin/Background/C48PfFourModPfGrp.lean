@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL4L5
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -70,21 +71,6 @@ theorem blockForm_of_mem (hn5 : n ≤ 5) {I : Set ℕ} {a m : ℕ} (h : a + m �
     · have h1 := blkAt_eq_one_of_small hK (a := a + m) (m := n - (a + m)) (by omega) (Or.inr hb)
         (Or.inl (by omega)) (by omega) (perfectCore_le _) hperf ⟨x, hx⟩
       exact entry_of_blkAt_eq_one _ h1 i j hi (by omega) hj (by omega)
-
-theorem transvection_mem_unitriangular {k l : Fin n} (hkl : k < l) :
-    SpecialLinearGroup.transvection (ne_of_lt hkl) (1 : ZMod 2) ∈ unitriangular n (ZMod 2) := by
-  rw [mem_unitriangular, CFSG.LinearGroups.coe_transvection]
-  refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · have hn : ¬ (k = i ∧ l = j) := by
-      rintro ⟨rfl, rfl⟩
-      exact absurd (hij.trans hkl) (lt_irrefl _)
-    simp only [Matrix.add_apply, Matrix.one_apply_ne (ne_of_gt hij), Matrix.single_apply, hn,
-      zero_add, ite_false]
-  · have hn : ¬ (k = i ∧ l = i) := by
-      rintro ⟨rfl, e⟩
-      exact absurd e.symm (ne_of_lt hkl)
-    simp only [Matrix.add_apply, Matrix.one_apply_eq, Matrix.single_apply, hn, ite_false,
-      add_zero]
 
 theorem liftT_mem_perfectCore {I : Set ℕ} {a m : ℕ} (h : a + m ≤ n) (hm3 : 3 ≤ m)
     (hno : ∀ c ∈ I, ¬ (a < c ∧ c < a + m)) {i j : Fin m} (hij : i ≠ j) :
@@ -173,7 +159,7 @@ theorem transvection_mem_perfectCore {I : Set ℕ} {a m : ℕ} (h : a + m ≤ n)
         (SpecialLinearGroup.transvection hjl (1 : ZMod 2))⁻¹ ∈
           perfectCore (flagStabilizer n (ZMod 2) I) := by
       refine Subgroup.mul_mem _ (conj_mem_perfectCore (hUQ
-        (transvection_mem_unitriangular hkj)) ?_) (Subgroup.inv_mem _ ?_)
+        (SLnTwo.transvection_mem_unitriangular hkj)) ?_) (Subgroup.inv_mem _ ?_)
       · rw [← hljT]
         exact liftT_mem_perfectCore h hm3 hno hj'
       · rw [← hljT]
@@ -218,7 +204,7 @@ theorem transvection_mem_perfectCore {I : Set ℕ} {a m : ℕ} (h : a + m ≤ n)
           (SpecialLinearGroup.transvection hkj (1 : ZMod 2))⁻¹ *
           (SpecialLinearGroup.transvection (ne_of_lt hjl) (1 : ZMod 2))⁻¹) ∈
           perfectCore (flagStabilizer n (ZMod 2) I) :=
-      Subgroup.mul_mem _ hx (conj_mem_perfectCore (hUQ (transvection_mem_unitriangular hjl))
+      Subgroup.mul_mem _ hx (conj_mem_perfectCore (hUQ (SLnTwo.transvection_mem_unitriangular hjl))
         (Subgroup.inv_mem _ hx))
     rw [commutatorElement_def] at hcomm
     rw [← hcomm, mul_assoc, mul_assoc, ← mul_assoc _ _ (SpecialLinearGroup.transvection
@@ -253,15 +239,6 @@ theorem subsingleton_of_perfect_of_isPGroup {X : Type*} [Group X] [Finite X]
   by_contra h
   have : Nontrivial X := not_subsingleton_iff_nontrivial.mp h
   exact Group.IsPerfect.not_isNilpotent X inferInstance
-
-theorem eq_bot_of_perfect_of_isPGroup {X : Type*} [Group X] [Finite X] {R : Subgroup X}
-    (hR : ⁅R, R⁆ = R) (hp : IsPGroup 2 R) : R = ⊥ := by
-  have : Group.IsPerfect ↥R := Subgroup.isPerfect_iff.mpr hR
-  have := subsingleton_of_perfect_of_isPGroup hp
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : (⟨x, hx⟩ : ↥R) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val h1
 
 theorem eq_perfectCore_of_normal (hn5 : n ≤ 5) (hn1 : 1 ≤ n) {I : Set ℕ} {a m : ℕ}
     (h : a + m ≤ n) (hm3 : 3 ≤ m) (ha : a = 0 ∨ a ∈ I) (hb : a + m = n ∨ a + m ∈ I)
@@ -396,8 +373,8 @@ theorem exists_config {K P P₀ : Subgroup G} {n m : ℕ} (hn4 : 4 ≤ n) (hn5 :
       exact hS.2.2 (h2.trans (Subgroup.index_map_dvd _ hψs))
   obtain ⟨Pu, hPu⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := n) (by omega)
   have hUsyl : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular n (ZMod 2)) ⊤ :=
-    hPu ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Pu
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hUsyl hS'syl
+    hPu ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow Pu
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hUsyl hS'syl
   set θ₀ : ↥K →* SpecialLinearGroup (Fin n) (ZMod 2) :=
     (MulAut.conj g⁻¹).toMonoidHom.comp ψ with hθ₀def
   have hθ₀ : ∀ k, θ₀ k = g⁻¹ * ψ k * g := fun k => by

@@ -60,12 +60,6 @@ theorem mem_normalizer_block_of_conj_mem (hC : HypothesisC D) {β : Set G}
   exact Set.disjoint_left.mp (hblock.disjoint_conj hg) hgv ⟨v, hv, rfl⟩
 
 omit [Finite G] in
-theorem commute_of_mem_alpha_of_mem_DalphaStar (hC : HypothesisC D) {a e : G}
-    (ha : a ∈ hC.alpha) (he : e ∈ DalphaStar D hC.alpha) : Commute a e := by
-  obtain ⟨γ, hγ, heγ⟩ := he
-  exact (mem_Dalpha_iff.mp hγ).2.2.2 a ha e heγ
-
-omit [Finite G] in
 theorem Halpha_le_centralizer_of_forall_commute (hC : HypothesisC D) {y : G}
     (hy : ∀ e ∈ DalphaStar D hC.alpha, Commute e y) :
     Halpha D hC.alpha ≤ Subgroup.centralizer ({y} : Set G) := by
@@ -203,10 +197,10 @@ theorem mem_sylow_of_mem_sup_center {K : Type} [Group K] [Finite K]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hle : (T : Subgroup K) ⊔ Subgroup.center K ≤ (T : Subgroup K) ⊔ CFSG.oddCore K :=
     sup_le le_sup_left (center_le_pCore_sup_oddCore.trans
-      (sup_le ((CFSG.fitting_pCore_le_sylow T).trans le_sup_left) le_sup_right))
+      (sup_le ((BenderSuzuki.External.hkt_pCore_le_sylow T).trans le_sup_left) le_sup_right))
   obtain ⟨t, ht, o, ho, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (hle hw)
   have hoc : ∀ x : K, o * x = x * o := fun x => Subgroup.mem_center_iff.mp (hOZ ho) x |>.symm
-  have hodd : Odd (Nat.card (CFSG.oddCore K)) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hodd : Odd (Nat.card (CFSG.oddCore K)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hTO : (T : Subgroup K) ⊓ CFSG.oddCore K = ⊥ := by
     refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
     obtain ⟨n, hn⟩ := T.isPGroup.exists_card_eq

@@ -6,6 +6,8 @@ public import CFSG.Sporadic.Schreier.M23Base
 public import CFSG.Sporadic.Schreier.M23Check
 public import CFSG.Sporadic.Schreier.Outer
 public import CFSG.Sporadic.Mathieu.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
 
 public section
 
@@ -24,8 +26,8 @@ theorem at_m23_image_pair_count :
         orderOf p.2 = 4 ∧ orderOf (p.1 * p.2) = 23 ∧
         orderOf (p.1 * p.2 * p.1⁻¹ * p.2⁻¹) = 6} = 20401920 := by
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨ha, hb, hab⟩ := m23_word_orders
-  obtain ⟨hc2, hc4, hcl, htot⟩ := m23_counts
+  obtain ⟨ha, hb, hab⟩ := CertificateChecks.KernelSporSch.M23OC.wordOrders
+  obtain ⟨hc2, hc4, hcl, htot⟩ := CertificateChecks.KernelSporSch.M23OC.counts
   have ha' : orderOf m23PermA = 2 := (ordTest_iff perm_faithful (rep_toTable (by norm_num) _)
     (by norm_num)).1 ha
   have hb' : orderOf m23PermB = 4 := (ordTest_iff perm_faithful (rep_toTable (by norm_num) _)
@@ -56,7 +58,7 @@ theorem at_m23_schreier :
     Nat.card (Outer NativeSporadic.M23) ≤ 2 ∧ IsMulCommutative (Outer NativeSporadic.M23) ∧
       Group.IsSolvable (Outer NativeSporadic.M23) := by
   obtain ⟨ha, hb, hab, hc, -, -, hT⟩ := at_m23_image_pair_count
-  exact outer_schreier_of_counts fam_m23_simplicity.2.2 (closure_pair_eq_top m23_eq_closure _ _)
+  exact outer_schreier_of_counts fam_m23_simplicity.2.2 (closure_pair_top m23_eq_closure _ _)
     ha hb hab hc (by norm_num) m23_card (by norm_num) hT (by norm_num) (by norm_num)
 
 end CFSG.Sporadic.Schreier

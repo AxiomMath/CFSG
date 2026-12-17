@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec5.Items52
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -168,7 +171,7 @@ theorem commutator_le_pPrimeCoreOf_of_ne {Y J J' : Subgroup G} (hJ : J ∈ theta
   obtain ⟨K₁, hK₁, rfl⟩ := hJ
   obtain ⟨K₂, hK₂, rfl⟩ := hJ'
   have hne' : K₁ ≠ K₂ := fun h => hne (by rw [h])
-  refine le_trans ?_ (inSubgroup_theta_le_pPrimeCoreOf Y)
+  refine le_trans ?_ (Ronan148B.PS.inSubgroup_theta_le Y)
   rw [← Subgroup.map_commutator]
   exact Subgroup.map_mono (Sec6.commutator_le_theta_of_ne hK₁ hK₂ hne')
 
@@ -188,25 +191,6 @@ theorem exists_ne_one_mem_inf148 {A J : Subgroup G} {e : G} (he3 : e ^ 3 = 1)
 
 variable {A Y : Subgroup G} [(ker148 A Y).Normal]
 
-omit [Finite G] in
-theorem img148_deltaZero_le {LB : Subgroup G → Subgroup G}
-    {T : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y)}
-    (h : ∀ Q ∈ collectionIn (scriptQZero A LB) Y, img148 A Y Q ≤ T) :
-    img148 A Y (deltaZero A LB Y) ≤ T := by
-  set T' : Subgroup G := (T.comap (QuotientGroup.mk' (ker148 A Y))).map (Y ⊔ A).subtype
-    with hT'
-  have hle : deltaZero A LB Y ≤ T' := by
-    refine sSup_le fun Q hQ => ?_
-    intro g hg
-    have hgM : g ∈ Y ⊔ A := Subgroup.mem_sup_left (hQ.2 hg)
-    exact ⟨⟨g, hgM⟩, h Q hQ (mem_img148_iff.mpr ⟨g, hgM, hg, rfl⟩), rfl⟩
-  intro x hx
-  obtain ⟨g, hgM, hgD, rfl⟩ := mem_img148_iff.mp hx
-  obtain ⟨m, hm, hmg⟩ := hle hgD
-  have : m = ⟨g, hgM⟩ := Subtype.ext hmg
-  rw [← this]
-  exact hm
-
 theorem eq_one_of_mem_centralizer_of_pow_three (hAF : A ∈ partTwoF G)
     (hAY : A ≤ Subgroup.normalizer (Y : Set G)) {e : G} (he : e ∈ A) {K J : Subgroup G}
     (hKJ : K ≤ J) (hJY : J ≤ Y) (hAJ : A ≤ Subgroup.normalizer (J : Set G))
@@ -222,18 +206,18 @@ theorem eq_one_of_mem_centralizer_of_pow_three (hAF : A ∈ partTwoF G)
     Subgroup.centralizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) ⊓ img148 A Y Y with hC₀
   have hA3 : ∀ a ∈ A, a ^ 3 = 1 := hAF.1.2
   have hAp : IsPGroup 3 ↥(img148 A Y A) := by
-    refine isPGroup_three_of_pow148 fun b hb => ?_
+    refine isPGroup_three_of_pow_three fun b hb => ?_
     obtain ⟨a, ha, haA, rfl⟩ := mem_img148_iff.mp hb
     rw [← map_pow]
     have : (⟨a, ha⟩ : ↥(Y ⊔ A)) ^ 3 = 1 := Subtype.ext (by simpa using hA3 a haA)
     rw [this, map_one]
   have hAN : img148 A Y A ≤ Subgroup.normalizer (C₀ : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
     le_trans (le_inf ((img148_le_normalizer hAJ).trans
-      (Sec5.normalizer_le_normalizer_centralizer _)) (img148_le_normalizer hAY))
+      (normalizer_le_centralizer_normalizer _)) (img148_le_normalizer hAY))
       Subgroup.inf_normalizer_le_normalizer_inf
   have hz3' : orderOf z = 3 := orderOf_eq_prime hz3 hz1
   have h3C : 3 ∣ Nat.card C₀ := hz3' ▸ Subgroup.orderOf_dvd_natCard C₀ ⟨hzC, hzY⟩
-  have hmod := Sec6.card_inf_centralizer_modEq hAp hAN
+  have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hAp hAN
   have h3D : 3 ∣ Nat.card
       ↥(C₀ ⊓ Subgroup.centralizer (img148 A Y A : Set (↥(Y ⊔ A) ⧸ ker148 A Y))) :=
     Nat.modEq_zero_iff_dvd.mp (hmod.trans (Nat.modEq_zero_iff_dvd.mpr h3C))
@@ -320,7 +304,7 @@ theorem le_normalizer_of_not_mem_centralizer148 (hAF : A ∈ partTwoF G)
   have hz1 := eq_one_of_mem_centralizer_of_pow_three hAF hAY he hKJ hJY hAJ hsec hecent hzC hzY
     hz3
   rw [hz, mk'_ker148_eq_one_iff] at hz1
-  have h1 : y * b * y⁻¹ = 1 := eq_one_of_pow_three_pow_eq_one148
+  have h1 : y * b * y⁻¹ = 1 := eq_one_of_pow_three_pow
     (coprime_card_pPrimeCoreOf 3 Y) hz1 (k := 1) (by
       rw [pow_one, ← MulAut.conj_apply, ← map_pow, hb3, map_one])
   apply hb1
@@ -344,7 +328,7 @@ theorem eq_one_of_mem_centralizer_img148 (hAF : A ∈ partTwoF G)
     with hP
   have hYN : img148 A Y Y ≤ Subgroup.normalizer (C₀ : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
     le_trans (le_inf ((img148_le_normalizer hYJ).trans
-      (Sec5.normalizer_le_normalizer_centralizer _))
+      (normalizer_le_centralizer_normalizer _))
       (img148_le_normalizer Subgroup.le_normalizer)) Subgroup.inf_normalizer_le_normalizer_inf
   have hPY : P ≤ Y := inf_le_right
   have key : ∀ y ∈ Y, ∀ g ∈ P, y * g * y⁻¹ ∈ P := by
@@ -379,7 +363,7 @@ theorem eq_one_of_mem_centralizer_img148 (hAF : A ∈ partTwoF G)
     have h1 := eq_one_of_mem_centralizer_of_pow_three hAF hAY he hKJ hJY hAJ hsec hecent hm.1
       hm.2 hmα3
     rw [mk'_ker148_eq_one_iff] at h1
-    have h2 : (m : G) = 1 := eq_one_of_pow_three_pow_eq_one148
+    have h2 : (m : G) = 1 := eq_one_of_pow_three_pow
       (coprime_card_pPrimeCoreOf 3 Y) h1 (k := 1) (by
         rw [pow_one, ← Subgroup.coe_pow, hm3, Subgroup.coe_one])
     have h3' : (g : G) = 1 := hmg' ▸ h2
@@ -443,7 +427,7 @@ theorem step148RankImgLe_of (hEq : Step148RankImgLeEq) : Step148RankImgLe := by
       exists_ne_one_mem_inf148 (hA3 e he) hstd.toSec13Data.card_eq hA
     have hYJ :=
       le_normalizer_of_not_mem_centralizer148 hAF hAY he hJ hKJ hAJ hkt.1 hecent hbA hbJ hb1
-    refine img148_deltaZero_le fun R hR => ?_
+    refine HJRes2.img148_deltaZero_le_of fun R hR => ?_
     have hRM : R ≤ Y ⊔ A := hR.2.trans le_sup_left
     have hReq : img148 A Y R = ⁅img148 A Y R, img148 A Y A⁆ := by
       conv_lhs => rw [hR.1.2]
@@ -479,7 +463,7 @@ theorem step148RankImgLe_of (hEq : Step148RankImgLeEq) : Step148RankImgLe := by
       exists_ne_one_mem_inf148 (hA3 e he) hstd.toSec13Data.card_eq hA
     have hYJ :=
       le_normalizer_of_not_mem_centralizer148 hAF hAY he hJ hKJ hAJ hkt.1 hecent hbA hbJ hb1
-    refine img148_deltaZero_le fun R hR => ?_
+    refine HJRes2.img148_deltaZero_le_of fun R hR => ?_
     have hRM : R ≤ Y ⊔ A := hR.2.trans le_sup_left
     have hRT : img148 A Y R ≤ ⁅img148 A Y R, img148 A Y A⁆ := by
       conv_lhs => rw [hR.1.2]

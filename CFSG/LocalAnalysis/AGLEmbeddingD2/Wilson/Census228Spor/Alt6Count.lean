@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.A6Sylow
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofThreeFive
 public import CFSG.LargeExtraspecial.AS35WDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -90,7 +94,7 @@ theorem card_inf_normalizer_mul_le_of_alt6 {X : Type*} [Group X] [Finite X] {C :
   rw [card_normalizer_zpowers_subgroupOf hk] at h2
   let ι' : alternatingGroup (Fin 6) →* C := ι.codRestrict C hιC
   have hι' : Function.Injective ι' := fun a b h => hι (congrArg Subtype.val h)
-  have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := card_alt_six'
+  have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have h360 : (360 : ℕ).factorization 5 = 1 := by
     rw [Nat.factorization_def _ (by norm_num : Nat.Prime 5)]
     exact multiplicity_eq_of_dvd_of_not_dvd (k := 1) (by norm_num) (by norm_num)
@@ -110,20 +114,6 @@ theorem card_inf_normalizer_mul_le_of_alt6 {X : Type*} [Group X] [Finite X] {C :
   calc 36 * N ≤ ((Subgroup.normalizer ((Subgroup.zpowers k' : Subgroup C) : Set C)).index) * N :=
         Nat.mul_le_mul_right _ h36
     _ = Nat.card C := by rw [mul_comm]; exact h2
-
-theorem mem_zpowers_conj_iff {X : Type*} [Group X] (g k h : X) :
-    h ∈ Subgroup.zpowers (g * k * g⁻¹) ↔ g⁻¹ * h * g ∈ Subgroup.zpowers k := by
-  constructor
-  · rintro ⟨n, rfl⟩
-    refine ⟨n, ?_⟩
-    simp only [conj_zpow]
-    group
-  · rintro ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    have hn' : k ^ n = g⁻¹ * h * g := hn
-    show (g * k * g⁻¹) ^ n = h
-    rw [conj_zpow, hn']
-    group
 
 theorem card_conj_data {X : Type*} [Group X] (g x k : X) :
     Nat.card (Subgroup.centralizer ({g * x * g⁻¹} : Set X) ⊓
@@ -331,7 +321,7 @@ theorem threeFiveData228_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃
   have h1 := h x' k' hx3 hk5 hcomm
   have hC : Subgroup.centralizer ({x} : Set T) =
       (Subgroup.centralizer ({x'} : Set S)).map e.toMonoidHom := by
-    rw [hxe]; exact CFSG.LargeExtraspecial.AS35W.centralizer_map e x'
+    rw [hxe]; exact centralizer_map e x'
   have hN : Subgroup.normalizer ((Subgroup.zpowers k : Subgroup T) : Set T) =
       (Subgroup.normalizer ((Subgroup.zpowers k' : Subgroup S) : Set S)).map e.toMonoidHom := by
     rw [Subgroup.map_normalizer_eq_of_bijective _ e.bijective, hke, MonoidHom.map_zpowers]

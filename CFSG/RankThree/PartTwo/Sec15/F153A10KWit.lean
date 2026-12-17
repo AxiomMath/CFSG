@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.F153A10KDefs
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_sup_zpowers_eq_25 {G : Type*} [Group G] {x y : G} (hxy : x * y = y 
     intro h hh
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact (Commute.zpow_left (show Commute x y from hxy) k).eq
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hC.trans (Subgroup.centralizer_le_normalizer _))
   have hx5' : Nat.card (Subgroup.zpowers x) = 5 := by rw [Nat.card_zpowers, hx5]
   have hy5' : Nat.card (Subgroup.zpowers y) = 5 := by rw [Nat.card_zpowers, hy5]
@@ -64,10 +66,6 @@ private theorem a10k_twentyfive_dvd_of_pair {G : Type*} [Group G] {K : Subgroup 
   have h := Subgroup.card_dvd_of_le hsup
   rwa [card_sup_zpowers_eq_25 hcomm hc₁ hc₁1 hc₂ hyx] at h
 
-private theorem a10k_conj_mem_map {G : Type*} [Group G] {E : Subgroup G} {g x : G}
-    (hx : x ∈ E) : g * x * g⁻¹ ∈ E.map (MulAut.conj g).toMonoidHom :=
-  Subgroup.mem_map_of_mem _ hx
-
 theorem gZero_mem : gZero ∈ alternatingGroup (Fin 10) := by
   rw [Perm.mem_alternatingGroup]; decide +kernel
 
@@ -92,14 +90,14 @@ theorem hB_mem : hB ∈ alternatingGroup (Fin 10) := by
 theorem five_dvd_of_tZero_mem {E : Subgroup (Perm (Fin 10))} (h : tZero ∈ E) :
     5 ∣ Nat.card ↥(E ⊔ E.map (MulAut.conj gZero).toMonoidHom) := by
   refine a10k_five_dvd_of_pow_five (c := tZero * (gZero * tZero * gZero⁻¹))
-    (mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (a10k_conj_mem_map h))) ?_ ?_
+    (mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (conj_mem_map h))) ?_ ?_
   · decide +kernel
   · decide +kernel
 
 theorem five_dvd_of_tOne_mem {E : Subgroup (Perm (Fin 10))} (h : tOne ∈ E) :
     5 ∣ Nat.card ↥(E ⊔ E.map (MulAut.conj gOne).toMonoidHom) := by
   refine a10k_five_dvd_of_pow_five (c := tOne * (gOne * tOne * gOne⁻¹))
-    (mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (a10k_conj_mem_map h))) ?_ ?_
+    (mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (conj_mem_map h))) ?_ ?_
   · decide +kernel
   · decide +kernel
 
@@ -111,10 +109,10 @@ theorem twentyfive_dvd_of_tOne_mem {E : Subgroup (Perm (Fin 10))} (h : tOne ∈ 
     Subgroup.mem_sup_left (Subgroup.mem_sup_left h)
   have hu2 : gOne * tOne * gOne⁻¹ ∈ E ⊔ E.map (MulAut.conj gOne).toMonoidHom ⊔
       E.map (MulAut.conj hOne).toMonoidHom :=
-    Subgroup.mem_sup_left (Subgroup.mem_sup_right (a10k_conj_mem_map h))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (conj_mem_map h))
   have hu3 : hOne * tOne * hOne⁻¹ ∈ E ⊔ E.map (MulAut.conj gOne).toMonoidHom ⊔
       E.map (MulAut.conj hOne).toMonoidHom :=
-    Subgroup.mem_sup_right (a10k_conj_mem_map h)
+    Subgroup.mem_sup_right (conj_mem_map h)
   refine a10k_twentyfive_dvd_of_pair
     (c₁ := tOne * (gOne * tOne * gOne⁻¹) * (tOne * (hOne * tOne * hOne⁻¹))⁻¹)
     (c₂ := tOne * (hOne * tOne * hOne⁻¹))
@@ -136,13 +134,13 @@ theorem twentyfive_dvd_of_A_mem {E : Subgroup (Perm (Fin 10))} (h₁ : tZero ∈
     Subgroup.mem_sup_left (Subgroup.mem_sup_left h₂)
   have hd : gA * taA * gA⁻¹ ∈ E ⊔ E.map (MulAut.conj gA).toMonoidHom ⊔
       E.map (MulAut.conj hA).toMonoidHom :=
-    Subgroup.mem_sup_left (Subgroup.mem_sup_right (a10k_conj_mem_map h₂))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (conj_mem_map h₂))
   have he : hA * tZero * hA⁻¹ ∈ E ⊔ E.map (MulAut.conj gA).toMonoidHom ⊔
       E.map (MulAut.conj hA).toMonoidHom :=
-    Subgroup.mem_sup_right (a10k_conj_mem_map h₁)
+    Subgroup.mem_sup_right (conj_mem_map h₁)
   have hf : hA * taA * hA⁻¹ ∈ E ⊔ E.map (MulAut.conj gA).toMonoidHom ⊔
       E.map (MulAut.conj hA).toMonoidHom :=
-    Subgroup.mem_sup_right (a10k_conj_mem_map h₂)
+    Subgroup.mem_sup_right (conj_mem_map h₂)
   refine a10k_twentyfive_dvd_of_pair
     (c₁ := gA * taA * gA⁻¹ * (hA * tZero * hA⁻¹) * (gA * taA * gA⁻¹) * (hA * taA * hA⁻¹))
     (c₂ := tZero * (gA * taA * gA⁻¹) * taA * (gA * taA * gA⁻¹))
@@ -165,16 +163,16 @@ theorem twentyfive_dvd_of_B_mem {E : Subgroup (Perm (Fin 10))} (h₁ : tZero ∈
     Subgroup.mem_sup_left (Subgroup.mem_sup_left h₂)
   have hc : gB * tZero * gB⁻¹ ∈ E ⊔ E.map (MulAut.conj gB).toMonoidHom ⊔
       E.map (MulAut.conj hB).toMonoidHom :=
-    Subgroup.mem_sup_left (Subgroup.mem_sup_right (a10k_conj_mem_map h₁))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (conj_mem_map h₁))
   have hd : gB * tbB * gB⁻¹ ∈ E ⊔ E.map (MulAut.conj gB).toMonoidHom ⊔
       E.map (MulAut.conj hB).toMonoidHom :=
-    Subgroup.mem_sup_left (Subgroup.mem_sup_right (a10k_conj_mem_map h₂))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (conj_mem_map h₂))
   have he : hB * tZero * hB⁻¹ ∈ E ⊔ E.map (MulAut.conj gB).toMonoidHom ⊔
       E.map (MulAut.conj hB).toMonoidHom :=
-    Subgroup.mem_sup_right (a10k_conj_mem_map h₁)
+    Subgroup.mem_sup_right (conj_mem_map h₁)
   have hf : hB * tbB * hB⁻¹ ∈ E ⊔ E.map (MulAut.conj gB).toMonoidHom ⊔
       E.map (MulAut.conj hB).toMonoidHom :=
-    Subgroup.mem_sup_right (a10k_conj_mem_map h₂)
+    Subgroup.mem_sup_right (conj_mem_map h₂)
   refine a10k_twentyfive_dvd_of_pair
     (c₁ := tbB * (gB * tZero * gB⁻¹) * (hB * tbB * hB⁻¹) * (gB * tZero * gB⁻¹))
     (c₂ := tZero * (gB * tZero * gB⁻¹) * (gB * tbB * gB⁻¹) * (hB * tZero * hB⁻¹))

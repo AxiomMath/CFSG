@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.E2TwoProofAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -143,12 +145,12 @@ theorem xOne_le_M [Finite Y] (hF : Factor T M L) : xOne M L ≤ M := by
       rintro _ ⟨x, rfl⟩
       have hxW : (x : Y) ∈ W := by rw [hWtop]; trivial
       obtain ⟨w, hw, s, hs, hws⟩ :=
-        exists_mul_of_mem_sup_of_le_normalizer (h2.le_normalizer_xOne hF) hxW
+        linodd_mem_sup_decomp (h2.le_normalizer_xOne hF) hxW
       have hcomm : ∀ a ∈ xOne M L, ∀ b ∈ conjSub t (xOne M L), a * b = b * a := by
         intro a ha b hb
         have hb' : b ∈ conjSub t L := (conjSub t).monotone xOne_le' hb
         exact Subgroup.mem_centralizer_iff.mp (h2.centralizes_conj hb') a (xOne_le' ha)
-      obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hw
+      obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := mem_sup_of_comm hcomm hw
       have hx₂L : x₂ ∈ conjSub t L := (conjSub t).monotone xOne_le' hx₂
       have hx₁N : x₁ ∈ Subgroup.normalizer (L : Set Y) := hx₁.1.1
       have hx₂N : x₂ ∈ Subgroup.normalizer (L : Set Y) :=
@@ -163,7 +165,7 @@ theorem xOne_le_M [Finite Y] (hF : Factor T M L) : xOne M L ≤ M := by
       exact mul_mem hx₁.1.2 (indAut_mem_autOn (hF.minPar.le hs) hsN)
     have hmp := hF.minParabolic_autOn
     have hle : autOn ⊤ L ≤ autOn M L :=
-      hF.autOn_top_le_sup.trans (sup_le hInn (autOn_le_autOn_of_le hF.minPar.le))
+      hF.autOn_top_le_sup.trans (sup_le hInn (AutOn.autOn_mono hF.minPar.le))
     exact hmp.maximal.1.not_ge hle
   · have hWM : W ≤ M := hF.minPar.le_of_lt hTW (lt_top_iff_ne_top.mpr hWtop)
     exact (le_sup_left.trans le_sup_left).trans hWM
@@ -189,7 +191,7 @@ theorem M_eq [Finite Y] (hF : Factor T M L) : M = (M ⊓ L) ⊔ conjSub t (M ⊓
     rw [h2.gen] at ho
     have hcomm : ∀ a ∈ L, ∀ b ∈ conjSub t L, a * b = b * a := fun a ha b hb =>
       Subgroup.mem_centralizer_iff.mp (h2.centralizes_conj hb) a ha
-    obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm ho
+    obtain ⟨l, hl, c, hc, rfl⟩ := mem_sup_of_comm hcomm ho
     have hlN : l ∈ Subgroup.normalizer (L : Set Y) := Subgroup.le_normalizer hl
     have hcN : c ∈ Subgroup.normalizer (L : Set Y) := h2.le_normalizer_L (Subgroup.mem_sup_right hc)
     have hlx : l ∈ xOne M L := by

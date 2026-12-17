@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineClassicalLabel
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineSmallLabel
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyQSplit
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLDType
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -42,28 +43,29 @@ theorem coxeterMatrixA_noFour {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
 
 private lemma cartanD_apply_chain {N : ℕ} (i j : Fin N) (hne : i ≠ j)
     (h1 : (j : ℕ) = (i : ℕ) + 1) (h2 : (j : ℕ) + 2 < N) :
-    CartanMatrix.D N i j = -1 := by
-  simp only [CartanMatrix.D, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_right (by omega), ite_eq_left ⟨h1.symm, h2⟩]
+    (CartanMatrix.D N).submatrix Fin.rev Fin.rev i j = -1 := by
+  simp only [D_apply']
+  rw [ite_eq_right (fun h => hne (Fin.ext h)), ite_eq_right (by omega), ite_eq_left ⟨h1.symm, h2⟩]
 
 private lemma cartanD_apply_fork_left {N : ℕ} (i j : Fin N) (hne : i ≠ j)
     (h1 : (i : ℕ) + 3 = N) (h2 : (j : ℕ) + 2 = N) :
-    CartanMatrix.D N i j = -1 := by
-  simp only [CartanMatrix.D, Matrix.of_apply]
+    (CartanMatrix.D N).submatrix Fin.rev Fin.rev i j = -1 := by
+  simp only [D_apply']
   have hnot3 : ¬ ((i : ℕ) + 1 = (j : ℕ) ∧ (j : ℕ) + 2 < N) := by
     rintro ⟨hij, hj2⟩
     omega
   have hnot4 : ¬ ((j : ℕ) + 1 = (i : ℕ) ∧ (i : ℕ) + 2 < N) := by
     rintro ⟨hji, hi2⟩
     omega
-  rw [ite_eq_right hne, ite_eq_right (by omega), ite_eq_right hnot3, ite_eq_right hnot4,
+  rw [ite_eq_right (fun h => hne (Fin.ext h)), ite_eq_right (by omega), ite_eq_right hnot3,
+    ite_eq_right hnot4,
     ite_eq_left ⟨h1, Or.inl h2⟩]
 
 private lemma cartanD_apply_fork_right {N : ℕ} (i j : Fin N) (hne : i ≠ j)
     (hlt : N < (i : ℕ) + 3) (h1 : (j : ℕ) + 3 = N)
     (h2 : (i : ℕ) + 2 = N ∨ (i : ℕ) + 1 = N) :
-    CartanMatrix.D N i j = -1 := by
-  simp only [CartanMatrix.D, Matrix.of_apply]
+    (CartanMatrix.D N).submatrix Fin.rev Fin.rev i j = -1 := by
+  simp only [D_apply']
   have hnot3 : ¬ ((i : ℕ) + 1 = (j : ℕ) ∧ (j : ℕ) + 2 < N) := by
     rintro ⟨hij, -⟩
     omega
@@ -73,7 +75,8 @@ private lemma cartanD_apply_fork_right {N : ℕ} (i j : Fin N) (hne : i ≠ j)
   have hnot5 : ¬ ((i : ℕ) + 3 = N ∧ ((j : ℕ) + 2 = N ∨ (j : ℕ) + 1 = N)) := by
     rintro ⟨h, -⟩
     omega
-  rw [ite_eq_right hne, ite_eq_right (by omega), ite_eq_right hnot3, ite_eq_right hnot4, ite_eq_right hnot5,
+  rw [ite_eq_right (fun h => hne (Fin.ext h)), ite_eq_right (by omega), ite_eq_right hnot3,
+    ite_eq_right hnot4, ite_eq_right hnot5,
     ite_eq_left ⟨h1, h2⟩]
 
 theorem ggCoxeterMatrixD_noFour {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
@@ -85,9 +88,10 @@ theorem ggCoxeterMatrixD_noFour {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
         simpa using congrArg Fin.val he
       omega
     refine ⟨⟨i.val + 1, by omega⟩, ?_⟩
-    have hD : CartanMatrix.D N i ⟨i.val + 1, by omega⟩ = -1 :=
+    have hD : (CartanMatrix.D N).submatrix Fin.rev Fin.rev i ⟨i.val + 1, by omega⟩ = -1 :=
       cartanD_apply_chain i ⟨i.val + 1, by omega⟩ hne rfl (by omega)
-    rw [ggCoxeterMatrixD_apply, ite_eq_right hne, ite_eq_right (by rw [hD]; norm_num)]
+    rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev,
+      ite_eq_right hne, ite_eq_right (by rw [hD]; norm_num)]
     norm_num
   · by_cases h2 : (i : ℕ) + 3 = N
     · have hne : i ≠ ⟨N - 2, by omega⟩ := by
@@ -96,10 +100,11 @@ theorem ggCoxeterMatrixD_noFour {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
           simpa using congrArg Fin.val he
         omega
       refine ⟨⟨N - 2, by omega⟩, ?_⟩
-      have hD : CartanMatrix.D N i ⟨N - 2, by omega⟩ = -1 :=
+      have hD : (CartanMatrix.D N).submatrix Fin.rev Fin.rev i ⟨N - 2, by omega⟩ = -1 :=
         cartanD_apply_fork_left i ⟨N - 2, by omega⟩ hne (by omega)
           (by show N - 2 + 2 = N; omega)
-      rw [ggCoxeterMatrixD_apply, ite_eq_right hne, ite_eq_right (by rw [hD]; norm_num)]
+      rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev,
+      ite_eq_right hne, ite_eq_right (by rw [hD]; norm_num)]
       norm_num
     · have hlt : N < (i : ℕ) + 3 := by omega
       have hne : i ≠ ⟨N - 3, by omega⟩ := by
@@ -112,10 +117,11 @@ theorem ggCoxeterMatrixD_noFour {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
         · exact Or.inl hi
         · exact Or.inr (by omega)
       refine ⟨⟨N - 3, by omega⟩, ?_⟩
-      have hD : CartanMatrix.D N i ⟨N - 3, by omega⟩ = -1 :=
+      have hD : (CartanMatrix.D N).submatrix Fin.rev Fin.rev i ⟨N - 3, by omega⟩ = -1 :=
         cartanD_apply_fork_right i ⟨N - 3, by omega⟩ hne hlt
           (by show N - 3 + 3 = N; omega) h2'
-      rw [ggCoxeterMatrixD_apply, ite_eq_right hne, ite_eq_right (by rw [hD]; norm_num)]
+      rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev,
+      ite_eq_right hne, ite_eq_right (by rw [hD]; norm_num)]
       norm_num
 
 theorem coxeterMatrixE₆_noFour : ∀ i : Fin 6, ∃ j, ¬ CoxeterMatrix.E₆ i j ∣ 4 := by
@@ -185,7 +191,8 @@ theorem ggTBTorRowNoFour_of_D_even {lab : LargeEvenLabel} (hn : lab.n = 1)
     (ht : lab.tag = .D) (he : Even lab.rank) (hr4 : 4 ≤ lab.rank) :
     GGTBTorRowNoFour 3 lab := by
   have hdvd : 3 ∣ 2 ^ lab.n + 1 := by rw [hn]; norm_num
-  refine ⟨lab.rank - ggTorEnn 3 lab, ggTorMpm 3 lab, lab.rank, CartanMatrix.D lab.rank,
+  refine ⟨lab.rank - ggTorEnn 3 lab, ggTorMpm 3 lab, lab.rank, (CartanMatrix.D lab.rank).submatrix
+      Fin.rev Fin.rev,
     ggCoxeterMatrixD lab.rank,
     GGTBTorRowAt.d (p := 3) (lab := lab) (Or.inl ⟨ht, Or.inr ⟨hdvd, he⟩⟩), ?_⟩
   intro i
@@ -195,7 +202,8 @@ theorem ggTBTorRowNoFour_of_twD_odd {lab : LargeEvenLabel} (hn : lab.n = 1)
     (ht : lab.tag = .twD) (ho : Odd lab.rank) (hr3 : 3 ≤ lab.rank) :
     GGTBTorRowNoFour 3 lab := by
   have hdvd : 3 ∣ 2 ^ lab.n + 1 := by rw [hn]; norm_num
-  refine ⟨lab.rank - ggTorEnn 3 lab, ggTorMpm 3 lab, lab.rank, CartanMatrix.D lab.rank,
+  refine ⟨lab.rank - ggTorEnn 3 lab, ggTorMpm 3 lab, lab.rank, (CartanMatrix.D lab.rank).submatrix
+      Fin.rev Fin.rev,
     ggCoxeterMatrixD lab.rank,
     GGTBTorRowAt.d (p := 3) (lab := lab) (Or.inr ⟨ht, hdvd, ho⟩), ?_⟩
   intro i

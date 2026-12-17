@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.IndexTwo
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.NativeFacts
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.InvolutionsN1
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -69,7 +71,7 @@ theorem e6fix_mul_self_eq_one {y : ↥Eam} (h : e6fix_rho y * e6fix_rho y = 1) :
   have h1 : e6fix_rho (y * y) = 1 := by
     rw [map_mul]
     exact h
-  rcases eq_one_or_eq_of_mem_zpowers_mul_self bFix_cE'_mul_cE'
+  rcases mem_zpowers_involution bFix_cE'_mul_cE'
     (e6fix_mem_zpowers_of_rho_eq_one h1) with h3 | h3
   · exact h3
   · exact absurd h3 (mul_self_ne_cE' y)

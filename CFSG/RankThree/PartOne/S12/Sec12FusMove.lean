@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.S12.Sec125Moved
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Commutator.Core
 import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -81,7 +83,7 @@ theorem not_le_theta_of_isQuasisimple [Finite G] {p : ℕ} (hp : p.Prime) {I K :
   have hsol : Group.IsSolvable ↥K :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKθ)
       (Subgroup.inclusion_injective hKθ)
-  have : Nontrivial ↥K := (Subgroup.nontrivial_iff_ne_bot K).2 (Sec125.ne_bot_of_isQuasisimple hK)
+  have : Nontrivial ↥K := (Subgroup.nontrivial_iff_ne_bot K).2 (Quasithin.S152V.ne_bot_of_quasisimple hK)
   have := hK.1
   exact Group.IsPerfect.not_isSolvable ↥K hsol
 
@@ -124,7 +126,7 @@ theorem commutator_eq_or_trivial [Finite G] {p : ℕ} (hp : p.Prime) {b : G} {I 
   have hRq : ((⁅I, Subgroup.zpowers a⁆.subgroupOf I).map
       (QuotientGroup.mk' (aschbacherSolvableCore p ↥I))).Normal :=
     hnorm.map _ (QuotientGroup.mk'_surjective _)
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hRq with htop | hcen
+  rcases LocalCores.quasisimple_normal_subgroups hq hRq with htop | hcen
   · left
     refine le_antisymm hle ?_
     have hR'top : ⁅I, Subgroup.zpowers a⁆.subgroupOf I = ⊤ := by
@@ -167,7 +169,7 @@ theorem commutator_eq_or_trivial [Finite G] {p : ℕ} (hp : p.Prime) {b : G} {I 
   · right
     have : Group.IsPerfect (↥I ⧸ aschbacherSolvableCore p ↥I) := hq.1
     have hα : thetaQuotientConj p I ⟨a, ha⟩ = 1 := by
-      refine CFSG.ComponentClassification.CentralCover.eq_one_of_forall_inv_mul_mem_center _ ?_
+      refine PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central _ ?_
       intro q
       induction q using QuotientGroup.induction_on with
       | H k =>
@@ -206,7 +208,7 @@ theorem node1213Move_of_inputs : Node1213Move := by
     obtain ⟨L', -, hL'⟩ := h.L_mem.2
     rw [← hL']
     exact Subgroup.map_subtype_le _
-  have hKne : K ≠ ⊥ := Sec125.ne_bot_of_isQuasisimple hL.K_qs
+  have hKne : K ≠ ⊥ := Quasithin.S152V.ne_bot_of_quasisimple hL.K_qs
   obtain ⟨d, hdAK, hd1⟩ : ∃ d ∈ A ⊓ K, d ≠ 1 := by
     have hne : A ⊓ K ≠ ⊥ := by
       intro hbot

@@ -73,7 +73,7 @@ open CFSG.Assembly.RankThreeEven (projSp)
 def typeBGroupEquivProjSp (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.B r q).Valid)
     (hp : q.p = 2) (hr : 3 ≤ r) [Fact q.p.Prime] :
     ValidLieTypeIndex.Group ⟨.B r q, hv⟩ ≃* projSp r (GaloisField q.p q.exponent) :=
-  haveI := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B r q, hv⟩
+  haveI := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B r q, hv⟩
   let φ : ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) ≃+* GaloisField q.p q.exponent :=
     CFSG.ClassicalModels.finiteFieldEquivGaloisField _ q.p q.exponent q.exponent_pos (by
       rw [ValidLieTypeIndex.card_fixedField, ValidLieTypeIndex.fieldOrder_eq_characteristic_pow,
@@ -116,7 +116,7 @@ theorem statedClassicalModel_typeB_even (r : ℕ) (q : PrimePower) (hv : (LieTyp
     StatedClassicalModel G .PSp r q.p q.exponent := by
   refine ⟨⟨q.prime_p, q.exponent_pos, by omega, ?_⟩,
     ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩), inferInstance,
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, ?_,
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, ?_,
     ⟨e.trans (Carrier.SpinB.typeBGroupEquivStatedProj r q hv hp hr)⟩⟩
   · intro h
     simp only [Prod.mk.injEq] at h

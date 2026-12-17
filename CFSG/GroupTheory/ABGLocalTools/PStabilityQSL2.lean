@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,15 +16,10 @@ variable {F : Type*} [Field F]
 
 local notation "SL2" => Matrix.SpecialLinearGroup (Fin 2) F
 
-theorem det_eq (A : SL2) : A 0 0 * A 1 1 - A 0 1 * A 1 0 = 1 := by
-  have := A.2
-  rw [Matrix.det_fin_two] at this
-  exact this
-
 theorem sq_eq (A : SL2) :
     ((A ^ 2 : SL2) : Matrix (Fin 2) (Fin 2) F) =
       Matrix.trace (A : Matrix (Fin 2) (Fin 2) F) • (A : Matrix (Fin 2) (Fin 2) F) - 1 := by
-  have hdet := det_eq A
+  have hdet := entries_det A
   rw [Matrix.SpecialLinearGroup.coe_pow]
   rw [Matrix.eta_fin_two (A : Matrix (Fin 2) (Fin 2) F)]
   ext i j
@@ -30,15 +27,10 @@ theorem sq_eq (A : SL2) :
     simp [sq, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;>
     first | ring1 | linear_combination (-1 : F) * hdet
 
-theorem mul_self_eq (A : SL2) :
-    (A : Matrix (Fin 2) (Fin 2) F) * A =
-      Matrix.trace (A : Matrix (Fin 2) (Fin 2) F) • (A : Matrix (Fin 2) (Fin 2) F) - 1 := by
-  rw [← sq_eq, Matrix.SpecialLinearGroup.coe_pow, sq]
-
 theorem pow_eq_one_of_root {A : SL2} {μ : F}
     (hμ : μ ^ 2 - Matrix.trace (A : Matrix (Fin 2) (Fin 2) F) * μ + 1 = 0) {n : ℕ}
     (hn : A ^ n = 1) : μ ^ n = 1 := by
-  have hdet := det_eq A
+  have hdet := entries_det A
   set M : Matrix (Fin 2) (Fin 2) F := (A : Matrix (Fin 2) (Fin 2) F) - μ • 1 with hM
   have hMdet : M.det = 0 := by
     rw [hM, Matrix.det_fin_two]
@@ -72,25 +64,13 @@ theorem coe_uT (t : F) : ((uT t : SL2) : Matrix (Fin 2) (Fin 2) F) = !![1, t; 0,
 theorem trace_comm_uT (A : SL2) (t : F) :
     Matrix.trace ((A * uT t * A⁻¹ * (uT t)⁻¹ : SL2) : Matrix (Fin 2) (Fin 2) F) =
       2 + (A 1 0) ^ 2 * t ^ 2 := by
-  have hdet := det_eq A
+  have hdet := entries_det A
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
     Matrix.SpecialLinearGroup.coe_inv, coe_uT, Matrix.adjugate_fin_two, Matrix.adjugate_fin_two]
   rw [Matrix.eta_fin_two (A : Matrix (Fin 2) (Fin 2) F)]
   simp [Matrix.trace_fin_two]
   linear_combination 2 * hdet
-
-theorem trace_mul_add_trace_mul_inv (A B : SL2) :
-    Matrix.trace ((A * B : SL2) : Matrix (Fin 2) (Fin 2) F) +
-      Matrix.trace ((A * B⁻¹ : SL2) : Matrix (Fin 2) (Fin 2) F) =
-      Matrix.trace (A : Matrix (Fin 2) (Fin 2) F) *
-        Matrix.trace (B : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-  rw [Matrix.eta_fin_two (A : Matrix (Fin 2) (Fin 2) F),
-    Matrix.eta_fin_two (B : Matrix (Fin 2) (Fin 2) F)]
-  simp [Matrix.trace_fin_two]
-  ring
 
 theorem trace_conj (A u : SL2) :
     Matrix.trace ((u * A * u⁻¹ : SL2) : Matrix (Fin 2) (Fin 2) F) =
@@ -175,7 +155,7 @@ theorem pow_succ_eq (A : SL2) (n : ℕ) :
   | zero => simp [U]
   | succ n ih =>
     rw [pow_succ, Matrix.SpecialLinearGroup.coe_mul, ih, sub_mul, smul_mul_assoc,
-      smul_mul_assoc, Matrix.one_mul, mul_self_eq]
+      smul_mul_assoc, Matrix.one_mul, sl2_sq_eq]
     simp only [U]
     rw [smul_sub, smul_smul, sub_smul, mul_comm (U (n + 1) τ) τ]
     abel
@@ -192,7 +172,7 @@ theorem U_of_pow_succ_eq_one {A : SL2} {n : ℕ} (hA : A ^ (n + 1) = 1)
     (hm2 : Matrix.trace (A : Matrix (Fin 2) (Fin 2) F) ≠ -2) :
     U (n + 1) (Matrix.trace (A : Matrix (Fin 2) (Fin 2) F)) = 0 ∧
       U n (Matrix.trace (A : Matrix (Fin 2) (Fin 2) F)) = -1 := by
-  have hdet := det_eq A
+  have hdet := entries_det A
   have h := pow_succ_eq A n
   rw [hA, Matrix.SpecialLinearGroup.coe_one, eq_sub_iff_add_eq] at h
   set τ := Matrix.trace (A : Matrix (Fin 2) (Fin 2) F) with hτ

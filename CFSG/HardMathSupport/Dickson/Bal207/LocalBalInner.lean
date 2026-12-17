@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.SzNorm
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeCore
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeLayer
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwoF
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -115,14 +117,6 @@ end Generic
 
 section Suzuki
 
-theorem card_of_suzukiModel_two_five {S : Type} [Group S]
-    (hM : CFSG.Blueprint.SuzukiModel S 2 5) : Nat.card S = 32537600 := by
-  obtain ⟨-, a, -, F, _, _, hf, hF, ⟨e'⟩⟩ := hM
-  have ha : a = 2 := by omega
-  subst ha
-  rw [Nat.card_congr e'.toEquiv, CFSG.LieType.Ree.suzuki_order hF]
-  norm_num
-
 theorem isLocallyBalancedAbs_five_one_of_suzukiModel
     (S : Type) [Group S]
     (hM : CFSG.Blueprint.SuzukiModel S 2 5) : IsLocallyBalancedAbs 5 1 S := by
@@ -130,13 +124,13 @@ theorem isLocallyBalancedAbs_five_one_of_suzukiModel
   have hp : (5 : ℕ).Prime := by norm_num
   have : Finite S := CFSG.LieType.Simplicity.fam_suzuki_finiteness S 2 5 hM
   have : IsSimpleGroup S := (CFSG.LieType.Simplicity.fam_2b2_simplicity S 2 5 hM).2
-  have hcard : Nat.card S = 32537600 := card_of_suzukiModel_two_five hM
+  have hcard : Nat.card S = 32537600 := LocalAnalysis.GLTheoremA.S265.s265e_fin_card_sz32 hM
   have hZ : Subgroup.center S = ⊥ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := S) 2 (by rw [hcard]; norm_num)
     exact center_eq_bot_of_involution ht (by rw [hcard]; norm_num)
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hZc : Nat.Coprime 5 (Nat.card (Subgroup.center S)) := by
     rw [hZ, Subgroup.card_bot]
     norm_num
@@ -183,7 +177,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 theorem isLocallyBalancedAbs_three_one_adjointF4_two (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = 2) : IsLocallyBalancedAbs 3 1 ↥(adjointGroup Tag.F4 K) := by
-  have : CharP K 2 := SmallQ3.charP_two_of_card_two hK
+  have : CharP K 2 := charP_two_of_card_two hK
   have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := inferInstanceAs (CharP K 2)
   obtain ⟨-, -, ⟨Θ, -, -, hΘker⟩, -⟩ :=
     even_F4_exact_automorphism_normal_form (f := 1) le_rfl K (by rw [hK]; norm_num)

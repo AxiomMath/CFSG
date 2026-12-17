@@ -79,8 +79,8 @@ theorem isComponentOf_map_centralizer {ψ : K →* X} (hker : ψ.ker ≤ Subgrou
     exact e3
   obtain ⟨hQle, hQsub, hQq⟩ := hQ
   have hsubC : IsSubnormal Q₀ C' :=
-    isSubnormal_trans hQsub (isSubnormal_of_normal_subgroupOf hfixC hnormal)
-  have hmapsub := Components.chain_map Ψ hsubC
+    IsSubnormal.trans hQsub (Quasithin.A3.subnormal_of_normal hfixC hnormal)
+  have hmapsub := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map Ψ hsubC
   have hW : C'.map Ψ = Ψ.range ⊓ Subgroup.centralizer ({e} : Set X) := by
     rw [hC', Subgroup.map_comap_eq, inf_comm]
   refine ⟨?_, ?_, ?_⟩
@@ -156,3 +156,15 @@ theorem actsAs_automorphism_of_diagonal {D : UniversalRootDatum K} {k : Type*} [
 end Transport
 
 end CFSG.ClassicalInvolution.Balance
+
+end
+
+namespace CFSG.ClassicalInvolution.Balance.StrongBalance.Sp
+
+public theorem fixedGroup_conj_eq {G : Type*} [Group G] (x : G) :
+    fixedGroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set G) := by
+  ext y
+  rw [mem_fixedGroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
+    mul_inv_eq_iff_eq_mul, commute_iff_eq, eq_comm]
+
+end CFSG.ClassicalInvolution.Balance.StrongBalance.Sp

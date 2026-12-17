@@ -101,7 +101,6 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.OrthMinus
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.FieldCube.UnitaryStd
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6
 public import CFSG.Holt.Centralizer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S3cMain
 public import CFSG.LargeExtraspecial.S3cOddCore
 public import CFSG.LargeExtraspecial.S3cSix
@@ -128,7 +127,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SpModel
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Map
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Step
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
@@ -144,19 +142,14 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.D14Normal
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E3Gen
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
@@ -181,22 +174,13 @@ public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.SEITZ4.SpPair
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
 public import Certificates.Certificate19954
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
@@ -211,6 +195,15 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate5007
 public import Certificates.Certificate9124
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 

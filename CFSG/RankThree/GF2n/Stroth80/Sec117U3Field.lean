@@ -52,7 +52,7 @@ theorem width_eq_three_and_card_Z_of_psu3 [Finite G]
       rw [← ha]
       exact hc.hyp.q4
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h4
-  have hx := CFSG.ClassicalGroups.Unitary.two_le_exponent_of_lieModel_psu3 h
+  have hx := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
   have hdvd := hc.dvd_of_card_Z_eq_two_pow_of_psu3 hw ha2 h ha
   have hxa : x ≤ a := Nat.le_of_dvd (by omega) hdvd
   have hkey : a * (n - 1) ≤ x + 1 + a := by
@@ -100,7 +100,7 @@ private theorem bar_LB_inf_centralizer_ne_bot_of_psu3 [Finite G]
     Nat.card_congr (Equiv.ofInjective f hinj)
   have hge := hc.card_bar_LB_ge_two hw hn
   rw [hZ, hcard] at hge
-  have hx := CFSG.ClassicalGroups.Unitary.two_le_exponent_of_lieModel_psu3 h
+  have hx := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
   have h1 : (2 ^ x) ^ 2 ≤ 2 ^ (x + 1) := hge.trans hle
   rw [← pow_mul] at h1
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h1

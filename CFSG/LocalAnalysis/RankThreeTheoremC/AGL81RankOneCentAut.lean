@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentStepFourTwo
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,30 +17,12 @@ variable {K : Type} [Group K]
 theorem conj_range_normal : (MulAut.conj : K →* MulAut K).range.Normal := by
   refine ⟨?_⟩
   rintro _ ⟨k, rfl⟩ σ
-  exact ⟨σ k, mulAut_conj_apply_eq σ k⟩
-
-theorem conj_injective_of_center (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) :=
-  RankOneSylow.conj_injective fun k hk => by
-    have : k ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr fun k' => (hk k').symm
-    rw [hZ] at this
-    exact Subgroup.mem_bot.mp this
-
-theorem centralizer_conj_range_eq_bot (hZ : Subgroup.center K = ⊥) :
-    Subgroup.centralizer ((MulAut.conj : K →* MulAut K).range : Set (MulAut K)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro σ hσ
-  rw [Subgroup.mem_bot]
-  ext k
-  have h := Subgroup.mem_centralizer_iff.mp hσ (MulAut.conj k) ⟨k, rfl⟩
-  have h2 : MulAut.conj (σ k) = MulAut.conj k := by
-    rw [mulAut_conj_apply_eq, ← h, mul_inv_cancel_right]
-  simpa using conj_injective_of_center hZ h2
+  exact ⟨σ k, StandardType.conj_apply_mulAut σ k⟩
 
 theorem stepThreeGroup_conj_range {p : ℕ} (hZ : Subgroup.center K = ⊥)
     (h : StepThreeGroup p K) : StepThreeGroup p ↥(MulAut.conj : K →* MulAut K).range := by
   obtain ⟨i, hi, ⟨e⟩⟩ := h
-  exact ⟨i, hi, ⟨(MonoidHom.ofInjective (conj_injective_of_center hZ)).symm.trans e⟩⟩
+  exact ⟨i, hi, ⟨(MonoidHom.ofInjective (conj_inj_of_center_bot hZ)).symm.trans e⟩⟩
 
 theorem isSylowOf_map_range {p : ℕ} [Fact p.Prime] [Finite K] {A : Type} [Group A] [Finite A]
     (f : K →* A) (hf : Function.Injective f) (T : Sylow p K) :
@@ -88,7 +71,7 @@ theorem exists_sylow_act (hZ : Subgroup.center ↥K = ⊥) {B : Subgroup G}
   set B₁ := B ⊓ Kp with hB₁
   set Kc : Subgroup C := K.comap (QuotientGroup.mk' O) with hKc
   set ψ : ↥K →* MulAut ↥K := MulAut.conj with hψ
-  have hψi : Function.Injective ψ := conj_injective_of_center hZ
+  have hψi : Function.Injective ψ := conj_inj_of_center_bot hZ
   have hKpC : Kp ≤ C := Subgroup.map_subtype_le _
   have hKpc : Kp.subgroupOf C = Kc := Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
   set f : ↥Kc →* ↥K := (QuotientGroup.mk' O).subgroupComap K with hf
@@ -125,7 +108,7 @@ theorem isSylowOf_act (hZ : Subgroup.center ↥K = ⊥) {B : Subgroup G}
       (MulAut.conj : ↥K →* MulAut ↥K).range := by
   obtain ⟨T, hT⟩ := exists_sylow_act hZ hBC
   rw [hT]
-  exact isSylowOf_map_range _ (conj_injective_of_center hZ) T
+  exact isSylowOf_map_range _ (conj_inj_of_center_bot hZ) T
 
 end Generic
 

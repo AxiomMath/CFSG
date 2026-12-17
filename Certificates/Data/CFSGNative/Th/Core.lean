@@ -193,3 +193,13 @@ deriving Inhabited, DecidableEq
   return b
 
 end CFSG.Sporadic.Th.Native
+
+end
+
+namespace CFSG.KS.TBfs
+
+end CFSG.KS.TBfs
+
+namespace CFSG.KS.PK
+
+end CFSG.KS.PK

@@ -1,48 +1,15 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Item148OneRepair
 
 variable {M : Type*} [Group M]
-
-theorem mem_zpowers_pow_three148 {u v : M} (hu3 : u ^ 3 = 1) (hv : v ∈ Subgroup.zpowers u) :
-    v = 1 ∨ v = u ∨ v = u ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  have h3 : u ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact hu3
-  rw [zpow_eq_zpow_emod k h3]
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with h | h | h <;> rw [h]
-  · left; exact zpow_zero u
-  · right; left; exact zpow_one u
-  · right; right; exact zpow_ofNat u 2
-
-theorem zpow_pow_three148 {x : M} (hx : x ^ 3 = 1) (k : ℤ) : (x ^ k) ^ 3 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem mem_zpowers_of_mem_zpowers148 {u v : M} (hu3 : u ^ 3 = 1) (hv : v ∈ Subgroup.zpowers u)
-    (hv1 : v ≠ 1) : u ∈ Subgroup.zpowers v := by
-  rcases mem_zpowers_pow_three148 hu3 hv with rfl | rfl | rfl
-  · exact absurd rfl hv1
-  · exact Subgroup.mem_zpowers _
-  · have h : u = (u ^ 2) ^ 2 := by
-      rw [← pow_mul]
-      calc u = u ^ 3 * u := by rw [hu3, one_mul]
-        _ = u ^ (2 * 2) := by rw [← pow_succ]
-    have h2 : (u ^ 2) ^ 2 ∈ Subgroup.zpowers (u ^ 2) :=
-      Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 2
-    rwa [← h] at h2
-
-theorem isPGroup_zpowers148 {x : M} (hx : x ^ 3 = 1) : IsPGroup 3 (Subgroup.zpowers x) := by
-  rintro ⟨g, hg⟩
-  refine ⟨1, ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  apply Subtype.ext
-  change (x ^ k) ^ 3 ^ 1 = 1
-  rw [pow_one]
-  exact zpow_pow_three148 hx k
 
 theorem exists_commute_pow_three_not_mem148 [Finite M] {s t : M} (hs : s ≠ 1)
     (hs3 : s ^ 3 = 1) (ht3 : t ^ 3 = 1) (hst : s * t = t * s) (ht : t ∉ Subgroup.zpowers s)
@@ -59,7 +26,7 @@ theorem exists_commute_pow_three_not_mem148 [Finite M] {s t : M} (hs : s ≠ 1)
     rw [Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot] at h
     exact ht (h ▸ Subgroup.one_mem _)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨T, hT⟩ := (isPGroup_zpowers148 hu3).exists_le_sylow
+  obtain ⟨T, hT⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hu3).exists_le_sylow
   have huT : u ∈ (T : Subgroup M) := hT (Subgroup.mem_zpowers u)
   have hcomm : ∀ w ∈ (T : Subgroup M), u * w = w * u := by
     have hTp : IsPGroup 3 (T : Subgroup M) := T.isPGroup
@@ -94,12 +61,12 @@ theorem exists_commute_pow_three_not_mem148 [Finite M] {s t : M} (hs : s ≠ 1)
       simp only [Subgroup.coe_mul] at h2
       exact h2.symm
     have hyu : y' ∈ Subgroup.zpowers u := hcon' y' (hyw u huT).symm hy3
-    have huy : u ∈ Subgroup.zpowers y' := mem_zpowers_of_mem_zpowers148 hu3 hyu hy1
+    have huy : u ∈ Subgroup.zpowers y' := mem_zpowers_of_mem_zpowers_of_ne_one hu3 hyu hy1
     intro w hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp huy
     exact ((Commute.zpow_left (hyw w hw : Commute y' w)) k).eq
   have hE : IsPGroup 3 (Subgroup.zpowers s ⊔ Subgroup.zpowers t : Subgroup M) := by
-    refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers148 hs3) (isPGroup_zpowers148 ht3) ?_
+    refine IsPGroup.to_sup_of_normal_right' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hs3) (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ht3) ?_
     rw [Subgroup.zpowers_le]
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -143,7 +110,7 @@ theorem exists_commute_pow_three_not_mem148 [Finite M] {s t : M} (hs : s ≠ 1)
     apply hs
     calc s = g * (g⁻¹ * s * g) * g⁻¹ := by group
       _ = 1 := by rw [h1]; group
-  have hus' : u ∈ Subgroup.zpowers (g⁻¹ * s * g) := mem_zpowers_of_mem_zpowers148 hu3 hs'u hs'1
+  have hus' : u ∈ Subgroup.zpowers (g⁻¹ * s * g) := mem_zpowers_of_mem_zpowers_of_ne_one hu3 hs'u hs'1
   have ht's' : g⁻¹ * t * g ∈ Subgroup.zpowers (g⁻¹ * s * g) :=
     (Subgroup.zpowers_le.mpr hus') ht'u
   apply ht

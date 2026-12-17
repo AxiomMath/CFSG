@@ -7,6 +7,7 @@ public import CFSG.Open.GeneralizedFittingSelfCentralizingMilestoneDefs
 import CFSG.ClassicalInvolution.Basic
 import CFSG.ClassicalInvolution.OrderForm
 import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +54,7 @@ theorem quaternion_standard_recognition (hCIT : ClassicalInvolutionTheoremModels
   have ht2 : orderOf (t : G) = 2 := by rwa [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
   have hST : ∀ s ∈ S, (s : G) ∈ centralizer ({(t : G)} : Set G) := fun s hs => by
     have hc : (⟨s, hs⟩ : S) * u * (⟨s, hs⟩ : S)⁻¹ = u :=
-      hu _ (by rw [CFSG.ClassicalInvolution.orderOf_conj_eq, hu2])
+      hu _ (by rw [Monster.GMS.orderOf_conj_aux, hu2])
     have hc' : s * t * s⁻¹ = t := congrArg Subtype.val hc
     exact mem_centralizer_singleton_iff.2 (congrArg Subtype.val (mul_inv_eq_iff_eq_mul.1 hc'))
   set R : Subgroup G := centralizer (L : Set G) ⊓ centralizer ({(t : G)} : Set G) with hR
@@ -69,7 +70,7 @@ theorem quaternion_standard_recognition (hCIT : ClassicalInvolutionTheoremModels
   have htR : (t : G) ∈ R := ⟨t.2, mem_centralizer_singleton_iff.2 rfl⟩
   have hRC : R ≤ centralizer ({(t : G)} : Set G) := inf_le_right
   have hsub : CFSG.Open.IsSubnormal R (centralizer ({(t : G)} : Set G)) :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hRC hRn
+    Quasithin.A3.subnormal_of_normal hRC hRn
   have hTE : classicalInvolutionTightlyEmbedded R :=
     (CFSG.ClassicalInvolution.tightlyEmbedded_iff_centralizer_le_normalizer htR ht2 hRC SR
       ⟨n, hn, ⟨eR⟩⟩).2 ((normal_subgroupOf_iff_le_normalizer hRC).1 hRn)
@@ -86,3 +87,18 @@ theorem quaternion_standard_recognition (hCIT : ClassicalInvolutionTheoremModels
   · exact .inr (.inr ((CFSG.ClassicalInvolution.isSporadic_congr eF).1 h))
 
 end CFSG.ComponentClassification.StandardRecognition
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+public theorem genFittingFStar_eq_top_of_isQuasisimple {M : Type} [Group M]
+    (hM : CFSG.Open.IsQuasisimple M) : CFSG.Open.genFittingFStar M = ⊤ := by
+  have hcomp : CFSG.Open.IsComponentOf (⊤ : Subgroup M) ⊤ :=
+    ⟨le_top, CFSG.Open.IsSubnormal.refl ⊤, hM.of_mulEquiv Subgroup.topEquiv⟩
+  have hlayer : CFSG.Open.genFittingLayer M = ⊤ := by
+    rw [CFSG.Open.genFittingLayer.eq_sSup]
+    exact eq_top_iff.mpr (le_sSup hcomp)
+  rw [CFSG.Open.genFittingFStar.eq_sup, hlayer, sup_top_eq]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

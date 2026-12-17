@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Retract
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.ClassicalInvolution.ModelFacts.OddCover
 open scoped commutatorElement Pointwise
 
 variable {E : Type*} [Group E]
-
-theorem mem_sup_iff_of_normalizes {Q A : Subgroup E} (hAQ : ∀ a ∈ A, ∀ q ∈ Q, a * q * a⁻¹ ∈ Q)
-    {g : E} : g ∈ Q ⊔ A ↔ ∃ q ∈ Q, ∃ a ∈ A, g = q * a := by
-  have hnorm : A ≤ Subgroup.normalizer (Q : Set E) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro q
-    refine ⟨fun hq => hAQ a ha q hq, fun hq => ?_⟩
-    have := hAQ a⁻¹ (A.inv_mem ha) _ hq
-    rwa [inv_inv, show a⁻¹ * (a * q * a⁻¹) * a = q by group] at this
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left Q A hnorm
-  have : g ∈ ((Q ⊔ A : Subgroup E) : Set E) ↔ g ∈ (Q : Set E) * (A : Set E) := by rw [h]
-  constructor
-  · intro hg
-    obtain ⟨q, hq, a, ha, rfl⟩ := this.1 hg
-    exact ⟨q, hq, a, ha, rfl⟩
-  · rintro ⟨q, hq, a, ha, rfl⟩
-    exact this.2 ⟨q, hq, a, ha, rfl⟩
 
 theorem commutator_sup_inf_eq_bot_of_sieg {C Q A : Subgroup E}
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hAQ : ∀ a ∈ A, ∀ q ∈ Q, a * q * a⁻¹ ∈ Q) {κ : E → E}

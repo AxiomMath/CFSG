@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.FLcLn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,8 +18,8 @@ theorem card_sup_eq_three_mul {Lm B Y : Subgroup F} (hB : IsSylowTwoOf B Lm) (hY
     Nat.card ↥(Y ⊔ B) = 3 * Nat.card ↥B := by
   obtain ⟨a, ha⟩ := hY
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hBn : B ≤ Subgroup.normalizer (Y : Set F) := le_normalizer_of_conj_mem' hBY
-  have h1 : Y.relIndex (B ⊔ Y) = Y.relIndex B := A4.relIndex_sup_eq_of_le_normalizer' hBn
+  have hBn : B ≤ Subgroup.normalizer (Y : Set F) := CFSG.le_normalizer_of_conj hBY
+  have h1 : Y.relIndex (B ⊔ Y) = Y.relIndex B := relIndex_sup_of_le_normalizer_ctl hBn
   have h2 : Y.relIndex (B ⊔ Y) * Nat.card ↥(Y ⊓ (B ⊔ Y)) = Nat.card ↥(B ⊔ Y) :=
     Subgroup.relIndex_mul_card _ _
   rw [inf_eq_left.mpr (le_sup_right : Y ≤ B ⊔ Y), h1, ha] at h2
@@ -76,7 +79,7 @@ theorem core5 {Lm B W Y₁ Y₂ : Subgroup F} (e : ↥Lm ≃* SLt 5) (hB : IsSyl
       P₁ ⊔ P₂ = Lm := by
   obtain ⟨D⟩ := exists_borelIso (n := 5) (by norm_num) hB e
   have hBL : B ≤ Lm := hB.1
-  have hWN : W ≤ Subgroup.normalizer (Lm : Set F) := le_normalizer_of_conj_mem hWL
+  have hWN : W ≤ Subgroup.normalizer (Lm : Set F) := CFSG.le_normalizer_of_conj hWL
   have key : ∀ Y : Subgroup F, Y ≤ Lm → (∀ w ∈ W, ∀ y ∈ Y, w * y * w⁻¹ ∈ Y) →
       (∃ a, Nat.card Y = 2 ^ a * 3) →
       ∃ Q : Subgroup F, B ≤ Q ∧ Q ≤ Lm ∧ Y ≤ Q ∧ (∀ w ∈ W, ∀ q ∈ Q, w * q * w⁻¹ ∈ Q) ∧
@@ -158,7 +161,7 @@ theorem core5 {Lm B W Y₁ Y₂ : Subgroup F} (e : ↥Lm ≃* SLt 5) (hB : IsSyl
     (D.cutsOf_le_iff hBL hBQ hQL hBP).2 (by rw [hPk]; exact Set.singleton_subset_iff.2 hk)
   have hne : ∀ (P : Subgroup F) (k : ℕ), D.cutsOf P = {k} → P ≠ Lm := fun P k hP h => by
     rw [h, D.cutsOf_L] at hP
-    exact Set.singleton_ne_empty k hP.symm
+    exact (Set.singleton_nonempty k).ne_empty hP.symm
   refine ⟨P₁, P₂, ⟨hBP₁, hP₁L, hne P₁ k₁ hP₁c, ?_, ?_, hinvar P₁ hBP₁ hP₁L⟩,
     ⟨hBP₂, hP₂L, hne P₂ k₂ hP₂c, ?_, ?_, hinvar P₂ hBP₂ hP₂L⟩, ?_⟩
   · exact hY₁Q₁.trans (hQP Q₁ P₁ k₁ hBQ₁ hQ₁L hBP₁ hP₁c (hin₁ k₁ hk₁ hk₁a₁))

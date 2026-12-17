@@ -25,15 +25,6 @@ theorem exists_eq_map_parJ_of_le (h : BorelQuotient D n H π M) {Q : Subgroup Y}
     Subgroup.map_comap_eq_self_of_surjective h.surj]
 
 omit [Finite Y] in
-theorem exists_sylow_eq_map_posUnipotent (h : BorelQuotient D n H π M) :
-    ∃ U₀ : Sylow 2 Y, (U₀ : Subgroup Y) = (posUnipotent D).map π := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hU2 : IsPGroup 2 (posUnipotent D) := isPGroup_iSup_pos h.extras h.pGroup
-  have hidx : ¬ 2 ∣ ((posUnipotent D).map π).index := fun hd =>
-    h.not_dvd_index (hd.trans (Subgroup.index_map_dvd _ h.surj))
-  exact ⟨(hU2.map π).toSylow hidx, by rw [IsPGroup.toSylow_coe]⟩
-
-omit [Finite Y] in
 theorem nodePerm_pow_eq_one (h : BorelQuotient D n H π M) {θ : MulAut Y}
     (hθ : ((posUnipotent D).map π).map θ.toMonoidHom = (posUnipotent D).map π) {m : ℕ}
     (hm : θ ^ m ∈ inner Y) : Nodes.nodePerm h θ hθ ^ m = 1 := by
@@ -78,7 +69,7 @@ theorem nodePerm_pow_eq_one (h : BorelQuotient D n H π M) {θ : MulAut Y}
 theorem parabolicClassFixed_of_borelQuotient [IsSimpleGroup Y] (h : BorelQuotient D n H π M) :
     ParabolicClassFixed Y := by
   by_cases hnc : ∃ a b : Y, a * b ≠ b * a
-  · obtain ⟨U₀, hU₀⟩ := exists_sylow_eq_map_posUnipotent h
+  · obtain ⟨U₀, hU₀⟩ := RankThreeUC.S15.K518H.exists_sylow_map_posUnipotent h
     have hN : Subgroup.normalizer ((U₀ : Subgroup Y) : Set Y) = (borel D H).map π := by
       rw [hU₀]
       exact h.normalizer_map_posUnipotent

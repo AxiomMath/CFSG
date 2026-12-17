@@ -19,7 +19,7 @@ theorem rangeOK_sound {n N : Nat} (hn : n ≤ 2 ^ 17) (hv : StagesValid 17 N)
     rw [List.mem_singleton.1 hM]
     exact hv
   rw [CFSG.KC.LyBase.testBit_netsApply17 hv' (ones n) (by omega),
-    KDense.SortAux.testBit_ones, KDense.SortAux.testBit_ones] at e
+    KDense.InitAux.testBit_ones', KDense.InitAux.testBit_ones'] at e
   have e' : compN 17 [N] p = benesPerm 17 N p := rfl
   rw [e'] at e
   exact of_decide_eq_true (e.trans (decide_eq_true hp))

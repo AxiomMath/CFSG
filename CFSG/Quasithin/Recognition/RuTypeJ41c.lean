@@ -107,7 +107,7 @@ theorem card_Q5 : Nat.card (M.Q5 hbH) = 2 ^ 9 := by
   have h := QuotientGroup.card_preimage_mk M.UQ (M.Q5bar ⟨b, hbH⟩ : Set M.Qbar)
   rw [hpre] at h
   have h1 : Nat.card (M.Q5bar ⟨b, hbH⟩ : Set M.Qbar) = 16 := card_Q5bar hbH hb5
-  rw [h1, card_subgroupOf_of_le M.U_le_Q, M.toRuData.card_U] at h
+  rw [h1, GH74.GLS.TwoThin.card_subgroupOf_eq M.U_le_Q, M.toRuData.card_U] at h
   have h2 : Nat.card (((M.Q5bar ⟨b, hbH⟩).comap (QuotientGroup.mk' M.UQ)) : Set (ruQ M.T)) =
       Nat.card ((M.Q5bar ⟨b, hbH⟩).comap (QuotientGroup.mk' M.UQ)) := rfl
   rw [h2] at h

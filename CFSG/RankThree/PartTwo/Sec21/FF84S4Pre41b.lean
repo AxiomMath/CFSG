@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre41a
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreJ
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreFr
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

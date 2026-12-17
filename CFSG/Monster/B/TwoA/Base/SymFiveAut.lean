@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -13,7 +14,7 @@ open Equiv
 @[expose] def sym5c : Perm (Fin 5) := finRotate 5
 
 theorem closure_sym5 : Subgroup.closure ({sym5c, sym5s} : Set (Perm (Fin 5))) = ⊤ :=
-  Equiv.Perm.closure_prime_cycle_swap (by decide) isCycle_finRotate support_finRotate
+  Equiv.Perm.closure_prime_cycle_swap (by decide) isCycle_finRotate supportFinset_finRotate
     ⟨0, 1, by decide, rfl⟩
 
 @[expose] def GoodPair (t d : Perm (Fin 5)) : Prop :=

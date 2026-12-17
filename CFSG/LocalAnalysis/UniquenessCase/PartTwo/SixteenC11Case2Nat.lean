@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case2NatA
 public import CFSG.Quasithin.Background.RealizesFaithful
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin Subgroup
-
-private lemma s16c11_case2nat_inv_mul_mem_iff {A : Type*} [CommGroup A] {K : Subgroup A} {a b : A} :
-    a⁻¹ * b ∈ K ↔ a * b⁻¹ ∈ K := by
-  have h : a * b⁻¹ = (a⁻¹ * b)⁻¹ := by
-    rw [mul_inv_rev]
-    simp only [inv_inv]
-    exact mul_comm a b⁻¹
-  rw [h]
-  exact K.inv_mem_iff.symm
 
 @[expose] def S16C11ModelRF3 (D : FFModel) : Prop :=
   ∃ T X : Subgroup D.Gam, T ≤ X ∧ IsPGroup 2 ↥T ∧ ¬ 2 ∣ T.index ∧ T.relIndex X = 3 ∧
@@ -51,7 +43,7 @@ theorem s16c11_rf3_of_modelRF3 {W : Type} [CommGroup W] [Finite W] {D : FFModel}
     have hu' : ((π t : ↥L₀) : MulAut W) (u : W) ∈ J := hHU (π t) (u : W) u.2
     have hact : D.act t (y : D.Amb) ∈ D.sec := hsec t y hy
     have hker' : (D.act t (y : D.Amb))⁻¹ * y ∈ D.ker :=
-      s16c11_case2nat_inv_mul_mem_iff.2 (hfixT t ht)
+      s16c11_v1_inv_mul_mem_iff.2 (hfixT t ht)
     have hmk : (QuotientGroup.mk (⟨D.act t (y : D.Amb), hact⟩ : ↥D.sec) :
         ↥D.sec ⧸ D.ker.subgroupOf D.sec) = QuotientGroup.mk (⟨y, hy⟩ : ↥D.sec) := by
       rw [QuotientGroup.eq]
@@ -75,7 +67,7 @@ theorem s16c11_rf3_of_modelRF3 {W : Type} [CommGroup W] [Finite W] {D : FFModel}
     have hker' : (D.act g₀ (y : D.Amb))⁻¹ * y ∈ D.ker := by
       have h := Subgroup.mem_subgroupOf.1 (QuotientGroup.eq.1 hmk)
       simpa using h
-    exact hg₀ (s16c11_case2nat_inv_mul_mem_iff.1 hker')
+    exact hg₀ (s16c11_v1_inv_mul_mem_iff.1 hker')
   have : Finite (MulAut W) :=
     Finite.of_injective (fun e : MulAut W => (e : W → W))
       (fun e₁ e₂ h => MulEquiv.ext (congrFun h))

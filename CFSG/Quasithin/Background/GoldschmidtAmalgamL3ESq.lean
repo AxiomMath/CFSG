@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3EF3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -63,8 +66,8 @@ theorem le_zpowers_of_normal (c : Ctx A B z V) {N : Subgroup D} (hNV : N ≤ V)
       rw [this]
       exact V.mul_mem c.z_mem_V (hNV (hN x hxB n hn))
   have heq : conjSub x V = V :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
-  exact hxN (mem_normalizer_of_conjSub_eq heq)
+    Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
+  exact hxN (SBc13.mem_normalizer_of_conjSub_eq_self heq)
 
 theorem centerQ_le_K (c : Ctx A B z V) {ζ : D} (hζ : ζ ∈ centerOf (pCoreOf 2 A)) :
     ζ ∈ Ksub A B :=
@@ -73,8 +76,8 @@ theorem centerQ_le_K (c : Ctx A B z V) {ζ : D} (hζ : ζ ∈ centerOf (pCoreOf 
 omit [Finite D] in
 theorem centerQ_conj (_c : Ctx A B z V) {x ζ : D} (hx : x ∈ A)
     (hζ : ζ ∈ centerOf (pCoreOf 2 A)) : x * ζ * x⁻¹ ∈ centerOf (pCoreOf 2 A) := by
-  refine ⟨pCoreOf_conj_mem hx hζ.1, Subgroup.mem_centralizer_iff.mpr fun p hp => ?_⟩
-  have hp' : x⁻¹ * p * x⁻¹⁻¹ ∈ pCoreOf 2 A := pCoreOf_conj_mem (A.inv_mem hx) hp
+  refine ⟨EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hx hζ.1, Subgroup.mem_centralizer_iff.mpr fun p hp => ?_⟩
+  have hp' : x⁻¹ * p * x⁻¹⁻¹ ∈ pCoreOf 2 A := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (A.inv_mem hx) hp
   have h := Subgroup.mem_centralizer_iff.mp hζ.2 _ hp'
   calc p * (x * ζ * x⁻¹) = x * ((x⁻¹ * p * x⁻¹⁻¹) * ζ) * x⁻¹ := by group
     _ = x * (ζ * (x⁻¹ * p * x⁻¹⁻¹)) * x⁻¹ := by rw [h]
@@ -145,12 +148,12 @@ theorem sq_eq_one {ζ : D} (hζ : ζ ∈ centerOf (pCoreOf 2 A)) (h : ζ * ζ �
   have h3 := g.sq_mem_zpowers hζ' h2
   rw [e] at h3
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-  rcases zpow_eq_one_or_self c.hyp.natural.z_sq k with h4 | h4
+  rcases zpow_sq_eq c.hyp.natural.z_sq k with h4 | h4
   · rw [← hk]; exact h4
   · exfalso
     rw [← hk, h4] at h3
     obtain ⟨k', hk'⟩ := Subgroup.mem_zpowers_iff.mp h3
-    rcases zpow_eq_one_or_self c.hyp.natural.z_sq k' with h5 | h5
+    rcases zpow_sq_eq c.hyp.natural.z_sq k' with h5 | h5
     · rw [h5] at hk'; exact g.z₁_ne_one hk'.symm
     · rw [h5] at hk'; exact g.z₁_ne_z hk'.symm
 

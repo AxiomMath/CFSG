@@ -339,19 +339,6 @@ private theorem qTwoSixGen_card_le {K : Type} [Field K] [Finite K] [CharP K 2] (
     (⟨l.get i, hmem (l.get i) (List.get_mem l i)⟩ : H)) hinj
   rwa [Nat.card_fin, hl, List.length_map, qTwoSixGen_pattern_length] at hle
 
-private theorem qTwoSixGen_card_Su_three {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 4) :
-    Nat.card (Su K 2 1 3) = 216 := by
-  have hF : Nat.card K = (2 ^ 1) ^ 2 := by rw [hK]; norm_num
-  have hdata := CFSG.RankThree.PartOne.KFU.unitaryFieldData_two (K := K) (f := 1) hF (by norm_num)
-  have hsu : Su K 2 1 3 = ↥(CFSG.Open.StatedSU 3 (2 ^ 1) K) := by
-    dsimp only [Su]
-    rw [CFSG.LieType.Universal.Unitary.SUid_eq_statedSU (F := K) (p := 2) (f := 1) hF 3]
-  rw [hsu]
-  have hval : (Nat.card ↥(CFSG.Open.StatedSU 3 (2 ^ 1) K) : ℤ) = 216 := by
-    rw [CFSG.RankThree.PartOne.KFU.card_statedSU_eq (K := K) (f := 1) hdata (n := 3) (by norm_num)]
-    decide
-  exact_mod_cast hval
-
 theorem qTwoSixGen_card_coordBlock {K : Type} [Field K] [Finite K] [CharP K 2] (_hK : Nat.card K = 4) {J : Finset (Fin 6)} :
     Nat.card (coordBlockSU K 2 1 J) = Nat.card (Su K 2 1 J.card) := by
   have e := MonoidHom.ofInjective (blockSUOn_injective (K := K) (p := 2) (f := 1) J)
@@ -422,7 +409,7 @@ private theorem qTwoSixGen_closure_eq_block {K : Type} [Field K] [Finite K] [Cha
     · exact ha
     · exact hb
   have hcardblock : Nat.card (coordBlockSU K 2 1 J) = 216 := by
-    rw [qTwoSixGen_card_coordBlock hK, hJ, qTwoSixGen_card_Su_three hK]
+    rw [qTwoSixGen_card_coordBlock hK, hJ, qTwoS34_card_Su_three hK]
   have hge := qTwoSixGen_card_le hK a b hnodup
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcardblock]; exact hge)
 

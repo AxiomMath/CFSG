@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.NormalForm
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -80,13 +81,6 @@ theorem inf_centralizer_eq_of_isMulCommutative {S : Subgroup Q} (hS : IsMulCommu
   have huc : u * c = c * u := setLike_mul_comm (s := S) huS hc
   rw [← mul_assoc u c t, huc, mul_assoc c u t, mul_assoc c t u]
   exact mul_right_inj c
-
-theorem index_zpowers_r_one (n : ℕ) [NeZero n] :
-    (zpowers (DihedralGroup.r (1 : ZMod n))).index = 2 := by
-  have h1 := Subgroup.card_mul_index (zpowers (DihedralGroup.r (1 : ZMod n)))
-  rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one, DihedralGroup.nat_card] at h1
-  have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  exact Nat.eq_of_mul_eq_mul_left hn (by rw [h1, mul_comm])
 
 omit [Finite Q] in
 theorem exists_cyclic_index_two_of_equiv {G : Type*} [Group G] (e : Q ≃* G) (g : G)

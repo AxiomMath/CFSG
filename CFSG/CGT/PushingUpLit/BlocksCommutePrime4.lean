@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BlocksCommutePrime3
 public import CFSG.CGT.PushingUpLit.BlocksCommutePrime2
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.CGT.PushingUpLit.Defs_2
 
 public section
 
@@ -19,15 +21,6 @@ theorem comm_aux_left {a b x : G} (hb : b * x = x * b) : ⁅a * b⁻¹, x⁆ = �
     _ = a * (x * b⁻¹) * b * a⁻¹ * x⁻¹ := by rw [h]
     _ = a * x * a⁻¹ * x⁻¹ := by group
 
-theorem comm_aux_right {a b x : G} (ha : a * x = x * a) (hac : a * ⁅b, x⁆ = ⁅b, x⁆ * a) :
-    ⁅a * b, x⁆ = ⁅b, x⁆ := by
-  have e : ⁅a * b, x⁆ = a * ⁅b, x⁆ * a⁻¹ * ⁅a, x⁆ := by
-    simp only [commutatorElement_def]
-    group
-  have h1 : ⁅a, x⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 ha
-  rw [e, h1, mul_one, hac]
-  group
-
 theorem comm_aux_both {a b x : G} (ha : a * x = x * a) (hb : b * x = x * b) : ⁅a * b⁻¹, x⁆ = 1 := by
   rw [comm_aux_left hb]
   exact commutatorElement_eq_one_iff_mul_comm.2 ha
@@ -39,7 +32,7 @@ theorem commutator_pCore_mem_blockU {Y : Subgroup G} (hY : IsBlockOf Y) {q : G}
   commutator_mem_blockU hY (fun _ hl => commutator_mem_oTwoIn hY hq hl)
 
 theorem blockU_le_pCore {X : Subgroup G} (hX : IsBlockOf X) : blockU X ≤ pCore 2 G :=
-  (blockU_le_oTwoIn X).trans (oTwoIn_le_pCore hX.1)
+  (blockU_le_oTwoIn X).trans (ThreeFromEight.oTwoIn_le_pCore_of_isSubnormal hX.1)
 
 theorem normalizes_of_prime {X Y : Subgroup G} (hX : IsBlockOf X) (hY : IsBlockOf Y) {p : ℕ}
     (hprime : p.Prime) (hXp : Nat.card (↥X ⧸ pCore 2 ↥X) = p)

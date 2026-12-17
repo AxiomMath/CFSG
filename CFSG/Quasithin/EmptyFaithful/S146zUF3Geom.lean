@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zUF3Triv
 public import CFSG.Quasithin.EmptyFaithful.S146zUEPkg
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -18,15 +20,6 @@ section Dict
 
 variable {G : Type} [Group G]
 
-theorem card_tildeOf_relIndex {V₁ X : Subgroup G} (hV₁X : V₁ ≤ X)
-    (hXN : X ≤ Subgroup.normalizer (V₁ : Set G)) :
-    Nat.card ↥(tildeOf V₁ X) = V₁.relIndex X := by
-  have h1 := relIndex_secImg (A := Subgroup.normalizer (V₁ : Set G)) (B := V₁) (T := V₁)
-    (H := X) le_rfl hV₁X hXN
-  have h2 : secImg (Subgroup.normalizer (V₁ : Set G)) V₁ V₁ = ⊥ := tildeOf_eq_bot_of_le le_rfl
-  rw [h2, Subgroup.relIndex_bot_left] at h1
-  exact h1
-
 theorem card_subM_relIndex {V₁ IH J : Subgroup G} (hV₁J : V₁ ≤ J) (hJI : J ≤ IH)
     (hIHN : IH ≤ Subgroup.normalizer (V₁ : Set G)) :
     Nat.card ↥(subM V₁ IH J) = V₁.relIndex J := by
@@ -38,15 +31,6 @@ theorem card_subM_relIndex {V₁ IH J : Subgroup G} (hV₁J : V₁ ≤ J) (hJI :
 theorem tildeHom_mem_subM_iff {V₁ IH J : Subgroup G} (hIHN : IH ≤ Subgroup.normalizer (V₁ : Set G))
     (hV₁J : V₁ ≤ J) (u : ↥IH) : tildeHom hIHN u ∈ subM V₁ IH J ↔ (u : G) ∈ J :=
   modMk_mem_subM_iff hIHN hV₁J u.2
-
-theorem commutator_le_of_le_normalizer' {U P : Subgroup G}
-    (hPU : P ≤ Subgroup.normalizer (U : Set G)) : ⁅U, P⁆ ≤ U := by
-  rw [Subgroup.commutator_le]
-  intro u hu p hp
-  have hu' : p * u⁻¹ * p⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp (hPU hp) u⁻¹).mp (U.inv_mem hu)
-  have : ⁅u, p⁆ = u * (p * u⁻¹ * p⁻¹) := by simp only [commutatorElement_def]; group
-  rw [this]
-  exact U.mul_mem hu hu'
 
 section Mod
 
@@ -115,7 +99,7 @@ theorem offender_of_data (h : HypF91 T V L V₁ Vp H) (hV₁N : H ≤ Subgroup.n
   have hUH : conjClosure Vp H ≤ H := hUQ.trans (pCoreOf_le 2 H)
   have hUV₁ : conjClosure Vp H ≤ Subgroup.normalizer (V₁ : Set G) := hUH.trans hV₁N
   have hUp : IsPGroup 2 (conjClosure Vp H) := h.isPGroup_conjClosure
-  have hAp : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAel
+  have hAp : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   have hn := HypF91.tilde_le_normalizer (V₁ := V₁) (Vp := Vp) hAH
   have hBt : IsElemAbelian 2 (tildeOf V₁ A) := isElemAbelian_secImg hAel
   have hmap := autOn_tilde_eq_map_actH hV₁N hUN hAH
@@ -243,7 +227,7 @@ theorem hNT_of_nt (S : Setting146 G T M)
   have hZU := Z_le_uOfL22 T M
   have hUZ := uOfL22_le_normalizer_Z S
   have hJU : ⁅uOfL22 T M, Subgroup.zpowers b⁆ ⊔ quasithinOmegaOneCenter T ≤ uOfL22 T M :=
-    sup_le (commutator_le_of_le_normalizer' (Subgroup.zpowers_le.mpr (hUN hb))) hZU
+    sup_le (commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr (hUN hb))) hZU
   have hx1 : actH hZN hUN ⟨b, hb⟩ ≠ 1 := fun h =>
     hbQ ((actH_Z_U_eq_one_iff S hZN hUN ⟨b, hb⟩).mp h)
   have h4 := hnt _ ⟨⟨b, hb⟩, rfl⟩ hx1
@@ -253,7 +237,7 @@ theorem hNT_of_nt (S : Setting146 G T M)
     ⁅uOfL22 T M, Subgroup.zpowers b⁆ ⊔ quasithinOmegaOneCenter T) hJU hUZ
   have h5 := h4.trans ((Subgroup.card_le_of_le hle).trans hcard.le)
   have hJp : IsPGroup 2 ↥(⁅uOfL22 T M, Subgroup.zpowers b⁆ ⊔ quasithinOmegaOneCenter T) :=
-    (B2F.isPGroup_of_isElemAbelian (isElemAbelian_uOfL22 S)).to_le hJU
+    (G92.isPGroup_two_of_elem (isElemAbelian_uOfL22 S)).to_le hJU
   rw [HypF98.relIndex_eq_two_pow_mIdx hJp] at h5
   by_contra hlt
   have h6 : mIdx (⁅uOfL22 T M, Subgroup.zpowers b⁆ ⊔ quasithinOmegaOneCenter T)
@@ -280,7 +264,7 @@ theorem hgeom_of_pkg (S : Setting146 G T M)
   have : Fact (IsElemAbelian 2
       (tildeOf (quasithinOmegaOneCenter T) (conjClosure (VZ T M) (mcOf T)))) :=
     ⟨(Fact.out : IsElemAbelian 2 (tildeOf (quasithinOmegaOneCenter T) (uOfL22 T M)))⟩
-  exact offender_of_data (hypF91_mcOf S) hZN hUN P.le_mcOf P.isElemAbelian P.not_le_pCoreOf
+  exact offender_of_data (UA.hypG S) hZN hUN P.le_mcOf P.isElemAbelian P.not_le_pCoreOf
     P.rank_le P.card_A₁ P.D_le P.Z_le_D P.commutator_D_le P.eq_case
 
 theorem hgeom_of_UE (S : Setting146 G T M)

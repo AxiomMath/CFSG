@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeReduceCases
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsPLType
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsSpTwo
 import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Cases
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,8 +18,7 @@ namespace CFSG.HardMathSupport.Curtis.Coordinator.PLType
 
 open CFSG.AGLEmbedding (Asc81bHyp IsWeakSBlock NineThreeThree barM blockPL kFactSpTwoSimple_holds
   kFactSpTwoPerfect_of_simple nonempty_quotient_pCore_mulEquiv_of_bot)
-open CFSG.Quasithin.H13.Lem8 (center_eq_bot_of_mulEquiv center_alternatingGroup_eq_bot
-  card_alternatingGroup_fin)
+open CFSG.Quasithin.H13.Lem8 (center_alternatingGroup_eq_bot)
 
 theorem eq_of_mul_pred_eq {k m : ℕ} (hm : 2 ≤ m) (h : k * (k - 1) = m * (m - 1)) : k = m := by
   obtain ⟨a, rfl⟩ : ∃ a, m = a + 2 := ⟨m - 2, by omega⟩
@@ -27,13 +30,6 @@ theorem eq_of_mul_pred_eq {k m : ℕ} (hm : 2 ≤ m) (h : k * (k - 1) = m * (m -
     rcases Nat.lt_or_gt_of_ne (show j + 2 ≠ a + 2 by omega) with hlt | hgt
     · nlinarith
     · nlinarith
-
-theorem mul_pred_ne_three {k : ℕ} (h : k * (k - 1) = 3) : False := by
-  have hk : k < 4 := by
-    by_contra hk
-    have : 4 * 3 ≤ k * (k - 1) := Nat.mul_le_mul (by omega) (by omega)
-    omega
-  interval_cases k <;> simp at h
 
 theorem pCore_two_eq_bot_of_simple_of_perfect {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
     (hperf : commutator Q = ⊤) : CFSG.pCore 2 Q = ⊥ := by
@@ -117,7 +113,7 @@ theorem conj_alt_five (hA : AltTypeExcl) (hS : SpSmall) (hsh : BlockShape X P)
     (e : X ≃* alternatingGroup (Fin 5)) : Nonempty (P ≃* Equiv.Perm (Fin 3)) := by
   rcases conj_alt hA hsh (n := 5) le_rfl e with ⟨h, -⟩ | ⟨k, hk, ⟨eP⟩⟩ | ⟨eP⟩
   · omega
-  · rw [card_alternatingGroup_fin (by norm_num)] at hk
+  · rw [card_altGroup (by norm_num)] at hk
     have h60 : (Nat.factorial 5 / 2).factorization 2 = 2 := by decide +kernel
     rw [h60] at hk
     obtain rfl : k = 2 := eq_of_mul_pred_eq (m := 2) (by norm_num) hk.symm
@@ -129,7 +125,7 @@ theorem conj_alt_six (hA : AltTypeExcl) (hsh : BlockShape X P)
     (e : X ≃* alternatingGroup (Fin 6)) : Nonempty (P ≃* Equiv.Perm (Fin 4)) := by
   rcases conj_alt hA hsh (n := 6) (by norm_num) e with ⟨-, h⟩ | ⟨k, hk, -⟩ | eP
   · exact h
-  · rw [card_alternatingGroup_fin (by norm_num)] at hk
+  · rw [card_altGroup (by norm_num)] at hk
     have h360 : (Nat.factorial 6 / 2).factorization 2 = 3 := by decide +kernel
     rw [h360] at hk
     exact (mul_pred_ne_three hk.symm).elim
@@ -139,7 +135,7 @@ theorem conj_alt_eight (hA : AltTypeExcl) (hS : SpSmall) (hsh : BlockShape X P)
     (e : X ≃* alternatingGroup (Fin 8)) : Nonempty (P ≃* Equiv.Perm (Fin 6)) := by
   rcases conj_alt hA hsh (n := 8) (by norm_num) e with ⟨h, -⟩ | ⟨k, hk, ⟨eP⟩⟩ | ⟨eP⟩
   · omega
-  · rw [card_alternatingGroup_fin (by norm_num)] at hk
+  · rw [card_altGroup (by norm_num)] at hk
     have h20160 : (Nat.factorial 8 / 2).factorization 2 = 6 := by decide +kernel
     rw [h20160] at hk
     obtain rfl : k = 3 := eq_of_mul_pred_eq (m := 3) (by norm_num) hk.symm
@@ -167,20 +163,20 @@ theorem citedBlockTransvectionPLType_of_cells
         rw [hd] at h
         exact (TauCeti.LieTypeIndex.inStandardRange_iff _).1
           ((TauCeti.LieTypeIndex.valid_iff _).1 h).1
-    have hZ := center_eq_bot_of_mulEquiv e (hT.1 m d hd).1
+    have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e (hT.1 m d hd).1
     exact conj_orth hT hA hB (block_shape hO hSym hSp h2 hK hAs hL h3 hZ) hd hm e
   · intro d hd he
     obtain ⟨e⟩ := he
-    have hZ := center_eq_bot_of_mulEquiv e (hT.2 d hd).1
+    have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e (hT.2 d hd).1
     exact conj_unitary hT hA hS (block_shape hO hSym hSp h2 hK hAs hL h3 hZ) hd e
   · rintro ⟨e⟩
-    have hZ := center_eq_bot_of_mulEquiv e (center_alternatingGroup_eq_bot (n := 5) le_rfl)
+    have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e (center_alternatingGroup_eq_bot (n := 5) le_rfl)
     exact conj_alt_five hA hS (block_shape hO hSym hSp h2 hK hAs hL h3 hZ) e
   · rintro ⟨e⟩
-    have hZ := center_eq_bot_of_mulEquiv e (center_alternatingGroup_eq_bot (n := 6) (by norm_num))
+    have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e (center_alternatingGroup_eq_bot (n := 6) (by norm_num))
     exact conj_alt_six hA (block_shape hO hSym hSp h2 hK hAs hL h3 hZ) e
   · rintro ⟨e⟩
-    have hZ := center_eq_bot_of_mulEquiv e (center_alternatingGroup_eq_bot (n := 8) (by norm_num))
+    have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e (center_alternatingGroup_eq_bot (n := 8) (by norm_num))
     exact conj_alt_eight hA hS (block_shape hO hSym hSp h2 hK hAs hL h3 hZ) e
 
 end CFSG.HardMathSupport.Curtis.Coordinator.PLType

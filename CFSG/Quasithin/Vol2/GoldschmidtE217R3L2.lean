@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MOS11
 public import CFSG.Quasithin.Vol2.GoldschmidtE217L2Dih
 public import CFSG.Quasithin.Vol2.GoldschmidtE217Klein
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -38,13 +42,13 @@ theorem exists_central_involution {K T M : Subgroup X} (hX : E2P.ASHyp K T M)
       exact this.1
     have : (⊤ : Subgroup X) ≤ M := hX.sup ▸ sup_le hKM hTM
     exact lt_irrefl _ (lt_of_lt_of_le hMtop this)
-  obtain ⟨z, hzP, hz2, hzc⟩ := exists_involution_mem_center_of_normal hX.minPar.isSylow.2.1
+  obtain ⟨z, hzP, hz2, hzc⟩ := exists_involution_normal_center hX.minPar.isSylow.2.1
     (inf_le_left : T ⊓ K ≤ T) (fun t ht y hy => ⟨T.mul_mem (T.mul_mem ht hy.1) (T.inv_mem ht),
       by
         have := hX.normal.conj_mem y hy.2 t
         simpa using this⟩) hP
   refine ⟨z, hzP, hz2, fun m hm => ?_⟩
-  obtain ⟨k, hk, t, ht, rfl⟩ := E2P.exists_mul_of_mem_sup_of_le_normalizer'
+  obtain ⟨k, hk, t, ht, rfl⟩ := sixK_mem_sup_factor
     (fun y _ => (Subgroup.normalizer_eq_top_iff.mpr hX.normal).symm ▸ Subgroup.mem_top y)
     (show m ∈ K ⊔ T from hX.sup ▸ Subgroup.mem_top m)
   have hkM : k ∈ M := by
@@ -90,7 +94,7 @@ theorem eq_central_involution_of_asHyp (h12 : IVK_1_2_general) (h13a : IVK_1_3a)
     commute_closure hv2 hz2' hvz (hvM m hm) (hzM m hm) x hx
   have hsq : ∀ x ∈ V1, x * x = 1 := by
     intro x hx
-    rcases klein_closure hv2 hz2' hvz x hx with h | h | h | h <;> rw [h]
+    rcases RankThree.PartTwo.Sec21.Hering214.klein_closure hv2 hz2' hvz x hx with h | h | h | h <;> rw [h]
     · simp
     · exact hv2
     · exact hz2'

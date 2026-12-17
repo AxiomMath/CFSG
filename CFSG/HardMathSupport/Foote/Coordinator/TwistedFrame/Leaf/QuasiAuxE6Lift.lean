@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.QuasiAuxE
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.QuasiAuxFin
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.QuasiAuxE6Main
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardParabolic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LieType.Chevalley.GraphFixedF4GroupDescent
 
 public noncomputable section
 
@@ -89,23 +91,6 @@ theorem mem_center_of_twoA2Mul_eq_one {L : Type} [Field L] {s : SL(3, L) × SL(3
   rintro ⟨X, Y⟩
   exact Prod.ext (Subgroup.mem_center_iff.1 hA' X) (Subgroup.mem_center_iff.1 hB' Y)
 
-theorem hom_eq_of_perfect {S T : Type*} [Group S] [Group T] (hS : Group.IsPerfect S)
-    (u v : S →* T) (h : ∀ s, u s * (v s)⁻¹ ∈ Subgroup.center T) : u = v := by
-  have hrel : ∀ s, u s = v s * (u s * (v s)⁻¹) := fun s => by
-    have := Subgroup.mem_center_iff.1 (h s) (v s)
-    calc u s = (u s * (v s)⁻¹) * v s := by group
-      _ = v s * (u s * (v s)⁻¹) := this.symm
-  have hcomm : ∀ s t : S, u ⁅s, t⁆ = v ⁅s, t⁆ := by
-    intro s t
-    rw [map_commutatorElement, map_commutatorElement, hrel s, hrel t,
-      CFSG.RankThree.Classical.SteinbergBY.commutatorElement_mul_center _ _ (h s) (h t)]
-  have hE : commutator S ≤ MonoidHom.eqLocus u v := by
-    rw [commutator_def]
-    exact Subgroup.commutator_le.2 fun p _ q _ => hcomm p q
-  rw [hS.commutator_eq_top] at hE
-  ext s
-  exact hE (Subgroup.mem_top s)
-
 theorem hom_eq_of_perfect_prod {A T : Type*} [Group A] [Group T] (hA : Group.IsPerfect A)
     (u v : A × A →* T) (h : ∀ s, u s * (v s)⁻¹ ∈ Subgroup.center T) : u = v := by
   have h1 : u.comp (MonoidHom.inl A A) = v.comp (MonoidHom.inl A A) :=
@@ -142,7 +127,7 @@ theorem bc_entrywise {M L : Type} [Field M] [Field L] (ι : M →+* L) (Fr : L �
     (σM : M →+* M) (h : ι.comp σM = Fr.comp ι) (x : ModGL Tag.E6 M) :
     baseChangeGL ι (Units.map (entrywiseHom σM) x) =
       Units.map (entrywiseHom Fr) (baseChangeGL ι x) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+  rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h]
 
 theorem sigmaL_compat {M L : Type} [Field M] [Finite M] [Field L] (ι : M →+* L)
@@ -162,7 +147,7 @@ theorem sigmaL_compat {M L : Type} [Field M] [Finite M] [Field L] (ι : M →+* 
     rw [h1, baseS_apply, baseS_apply]
     rw [twoA2Mul_natural ι s, twoA2Mul_natural ι (sigmaHat σM s), twoA2Mul_sigmaHat,
       sigmaGL_apply]
-    rw [map_mul, map_mul, map_inv, CFSG.RankThree.Chevalley.baseChangeGL_canonicalRep ι wE6,
+    rw [map_mul, map_mul, map_inv, Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq ι wE6,
       bc_entrywise ι Fr σM hισ]
   have hcen : ∀ s : SL(3, M) × SL(3, M),
       ((sigmaL Fr a b).comp (baseS ι)) s * (((baseS ι).comp (sigmaHat σM)) s)⁻¹ ∈
@@ -191,7 +176,7 @@ theorem lift_core {K M L : Type} [Field K] [Finite K] [Field M] [Finite M] [Fiel
   have hlang : Units.map (entrywiseHom σM) g₀ = g₀ * canonicalRep (coxeterSystem Tag.E6) M wE6 := by
     apply baseChangeGL_injective ι
     rw [bc_entrywise ι Fr σM hισ, hg₀e, map_mul, hg₀e,
-      CFSG.RankThree.Chevalley.baseChangeGL_canonicalRep ι wE6]
+      Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq ι wE6]
     exact hlangL
   have hsM : twoA2Mul M (A₀, B₀) = g₀⁻¹ * baseChangeGL κ x₀ * g₀ := by
     apply baseChangeGL_injective ι

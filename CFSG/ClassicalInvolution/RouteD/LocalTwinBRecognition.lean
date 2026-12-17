@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinBModel
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalReduce
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -36,13 +37,13 @@ theorem exists_psi_of_chain_odd {n : ℕ} (hadm : StatedLieAdmissible .POmegaOdd
   have hUle : ∀ i, U i ≤ Gs := fun i => le_iSup U i
   obtain ⟨Ψ, -, hker, -, -, -, hnodes⟩ := weakCT_spinOdd hadm hF (hF ▸ hq)
     (X := ↥Gs) (fun i => (U i).subgroupOf Gs)
-    (CFSG.ClassicalInvolution.Generic.iSup_subgroupOf_self U)
+    (iSup_subgroupOf_self U)
     (fun i j hij a ha b hb => Subtype.ext (hcomm i j hij a.1
       (Subgroup.mem_subgroupOf.mp ha) b.1 (Subgroup.mem_subgroupOf.mp hb)))
     (fun i j hij hj => by
       obtain ⟨W, hW⟩ := hpair i j hij hj
       exact ⟨W.subgroupOf Gs, CFSG.ClassicalInvolution.Generic.linearBlockStandardPair_subgroupOf
-        ((linearBlockStandardPair_le_sup hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
+        ((linearBlockStandardPair_le_sup' hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
     (fun i j hi hj => by
       obtain ⟨W, hW⟩ := hsp i j hi hj
       exact ⟨W.subgroupOf Gs, symplecticBlockStandardPair_subgroupOf
@@ -71,7 +72,7 @@ theorem routeD_typeB_of_chain [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n :
     · exact h
   have hn3 : 3 ≤ n := by omega
   have hn3' : 3 ≤ n - 2 := by omega
-  have h2 : (2 : GaloisField p f) ≠ 0 := two_ne_zero_galoisField hp2
+  have h2 : (2 : GaloisField p f) ≠ 0 := Q3.two_ne_zero_of_ne_two hp2
   have hadm : StatedLieAdmissible .POmegaOdd n p f := ⟨hp.out, hf, hn3, hp2⟩
   have hadmY : StatedLieAdmissible .POmegaOdd (n - 2) p f := ⟨hp.out, hf, hn3', hp2⟩
   have hfund : CFSG.ClassicalInvolution.Generic.IsFundTag .POmegaOdd := trivial

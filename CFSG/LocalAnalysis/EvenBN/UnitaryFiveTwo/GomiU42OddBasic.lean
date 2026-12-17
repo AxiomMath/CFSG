@@ -47,7 +47,7 @@ theorem GomiU42Data.card_centralizer (h : GomiU42Data X J D E a) :
           _ = x * y * x⁻¹ := by group
       rw [this]
       exact hy
-  have hprod := GomiU42Setup.card_sup_mul_card_inf_of_le_normalizer' (zpowers a) J hJn
+  have hprod := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer (zpowers a) J hJn
   rw [h.sup_eq, h.inf_eq_bot, Subgroup.card_bot, mul_one, Nat.card_zpowers, h.orderOf_a,
     h.card_J] at hprod
   rw [hprod]
@@ -71,7 +71,7 @@ theorem GomiU42Data.two_pow_nine_dvd (h : GomiU42Data X J D E a) : 2 ^ 9 ∣ Nat
       apply h.not_mem_E
       rw [← hk, h1, zpow_one] at hxE
       exact hxE
-  have hprod := GomiU42Setup.card_sup_mul_card_inf_of_le_normalizer' E (zpowers a) hEn
+  have hprod := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer E (zpowers a) hEn
   rw [hinf, Subgroup.card_bot, mul_one, h.card_E, Nat.card_zpowers, h.orderOf_a] at hprod
   have hdvd := Subgroup.card_subgroup_dvd_card (E ⊔ zpowers a)
   rw [hprod] at hdvd

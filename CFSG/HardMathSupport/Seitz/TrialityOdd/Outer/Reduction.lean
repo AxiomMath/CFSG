@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcOuterTriality
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -63,7 +64,7 @@ theorem eq_one_of_central_fixed_fieldActor_gen {p : ℕ} (hℓ : ℓ.Prime) (hp 
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]

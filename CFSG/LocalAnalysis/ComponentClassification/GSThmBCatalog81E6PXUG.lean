@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXLG
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerUGraph
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -37,7 +38,7 @@ theorem compOrd_commutingUnitary {p f : ℕ} {E V : Type} [Field E] [AddCommGrou
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp2 h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
     have hQ' : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd
@@ -180,11 +181,11 @@ theorem compOrd_graph_psu {n : ℕ} (hn5 : n = 5) {K : Type} [Field K] {p f : �
   have h3 := (LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf h2.1).1 h2
   have hO := compOrd_commutingUnitary h hp2 (by rw [Module.finrank_fin_fun, hn5])
     (idForm_isSymm h n) (idForm_separatingLeft h n) τ₀ hτ₀ hτ₀B c hμ hQ _ h3
-  rw [card_centerQuotient_congr (L.equivMapOfInjective eF.toMonoidHom eF.injective),
-    Nat.card_congr eLM.toEquiv, card_centerQuotient_congr
+  rw [card_quotient_center_congr (L.equivMapOfInjective eF.toMonoidHom eF.injective),
+    Nat.card_congr eLM.toEquiv, card_quotient_center_congr
       ((M.equivMapOfInjective (fixedSubgroup ψ).subtype (subtype_injective _)).trans
         ((M.map (fixedSubgroup ψ).subtype).equivMapOfInjective φS hφS)),
-    ← card_centerQuotient_congr (Subgroup.subgroupOfEquivOfLe h2.1)]
+    ← card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe h2.1)]
   exact hO
 
 end P211X

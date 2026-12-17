@@ -51,7 +51,7 @@ theorem exists_commute_heN_eq {x : G} (hxN : x ∈ normalizer (K : Set G)) (hxx 
   have h2 : k⁻¹ * (x * k * x⁻¹) ∈ (pPrimeCore 2 ↥K).map K.subtype := by
     rw [← heL_eq_one_iff (e := e) (mul_mem (inv_mem hk) hm), heL_mul (inv_mem hk) hm,
       heL_inv hk, h1, inv_mul_cancel]
-  obtain ⟨o, ho, hxo⟩ := exists_commute_mul_mem (odd_card_map_pPrimeCore K) hxx h2
+  obtain ⟨o, ho, hxo⟩ := exists_commute_mul_mem (UnbalancedGS.odd_card_map_pPrimeCore_two K) hxx h2
   have hoK : o ∈ K := map_subtype_le _ ho
   refine ⟨k * o, mul_mem hk hoK, hxo.symm, ?_⟩
   rw [heN_eq_heL (mul_mem hk hoK), heL_mul hk hoK, (heL_eq_one_iff hoK).mpr ho, mul_one]
@@ -83,7 +83,7 @@ theorem mem_coreActionKernel_of_oddCore {x : G} (hxN : x ∈ normalizer (K : Set
     · rintro ⟨u, hu, rfl⟩
       exact ⟨heModelN e ⟨u, hUN hu⟩, ⟨⟨u, hUN hu⟩, hu, rfl⟩, by rw [heN_of_mem (hUN hu)]; rfl⟩
   have hUodd : Odd (Nat.card U) :=
-    (odd_card_map_pPrimeCore C).of_dvd_nat (card_dvd_of_le inf_le_left)
+    (UnbalancedGS.odd_card_map_pPrimeCore_two C).of_dvd_nat (card_dvd_of_le inf_le_left)
   have hRodd : Odd (Nat.card R) := by
     refine hUodd.of_dvd_nat ?_
     rw [hR, card_map_of_injective heAutGroup.subtype_injective,
@@ -145,7 +145,7 @@ theorem commutator_mem_oddIn {K M : Subgroup G} (hKM : K ≤ M)
     (hK : IsPComponent 2 (K.subgroupOf M)) {q : G} (hqM : q ∈ M) (hq : q ∈ coreActionKernel K)
     {j : G} (hj : j ∈ K ⊔ oddIn M) : j⁻¹ * q⁻¹ * j * q ∈ oddIn M := by
   have hON : M ≤ normalizer ((oddIn M : Subgroup G) : Set G) := le_normalizer_oddIn
-  have hKO : oddIn K ≤ oddIn M := Sol25.oddIn_le_of_isPComponent hKM hK
+  have hKO : oddIn K ≤ oddIn M := Sol78.map_pPrimeCore_le_of_isPComponent' hKM hK
   have hj' : j ∈ ((oddIn M : Subgroup G) : Set G) * (K : Set G) := by
     rw [← coe_mul_of_right_le_normalizer_left _ _ (hKM.trans hON), sup_comm]
     exact hj

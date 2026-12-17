@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.LemmaI
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,13 +24,13 @@ include C
 
 theorem Iv_le_stab {ν δ : Geo H M} (hδ : δ ∈ nbrs ν) (hvδ : vtype δ = false) :
     Iv ν ≤ stab ν := fun _ hx =>
-  (Qv_le_inf C.hA (mem_nbrs_comm hδ) (C.Vn_le_Qv_self hvδ (Iv_le_Vn hδ hx))).2
+  (Qv_le_inf C.hA (S42B1.nbrs_symm hδ) (C.Vn_le_Qv_self hvδ (Iv_le_Vn hδ hx))).2
 
 theorem comm_Iv_Qv_eq {ν : Geo H M} (hν : vtype ν = true) (h8 : Nat.card (Iv ν) = 8) :
     ⁅Iv ν, Qv ν⁆ = Zv ν := by
   obtain ⟨δ, hδ⟩ := exists_adj ν
   have hδn : δ ∈ nbrs ν := hδ
-  have hvδ := vtype_false_of_mem_nbrs_true hδn hν
+  have hvδ := F53B3.vtype_nbr_of_true hδn hν
   have hZI : Zv ν ≤ Iv ν := C.Zv_le_Iv
   have hrel : (Zv ν).relIndex (Iv ν) = 2 := by
     have h := Subgroup.relIndex_mul_card (H := Zv ν) (K := Iv ν)
@@ -58,7 +59,7 @@ theorem comm_Iv_Qv_eq {ν : Geo H M} (hν : vtype ν = true) (h8 : Nat.card (Iv 
             _ = q⁻¹ * (q * (q * y * q⁻¹) * q⁻¹) * q := by rw [h1]
             _ = q * y * q⁻¹ := by group
         exact hyZ (h2 ▸ h)
-      have := inv_mul_mem_of_relIndex_two hrel hy hqy hyZ hwZ
+      have := index_two_inv_mul_mem hrel hy hqy hyZ hwZ
       have e : y⁻¹ * q * y * q⁻¹ = y⁻¹ * (q * y * q⁻¹) := by group
       rw [e]
       exact this

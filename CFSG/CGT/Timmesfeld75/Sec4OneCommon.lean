@@ -35,7 +35,7 @@ theorem MaxPair.card_normIn_le (hP : MaxPair T T₁) {U V : Subgroup G}
     congr 1
     group
   have hne' : conjSubgroup (u⁻¹ * v) T ≠ T := fun h => hne (by rw [e, h])
-  rw [e, normIn_conj, card_conjSubgroup]
+  rw [e, normIn_conj, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   exact hP.maximal _ hne'
 
 theorem cfg_of_conj_conj (hT : IsWC T) {U V : Subgroup G} (hU : ∃ u : G, U = conjSubgroup u T)
@@ -98,14 +98,6 @@ theorem le_normalizer_of_conjSubgroup_le {K N : Subgroup G}
   have := h g⁻¹ (K.inv_mem hg)
   rwa [conjSubgroup_le_iff, inv_inv] at this
 
-theorem conjSubgroup_le_of_forall_mem {g : G} {H N : Subgroup G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ N) : conjSubgroup g H ≤ N := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact h x hx
-
-theorem isElemAbelian_of_le {p : ℕ} {A B : Subgroup G} (hB : IsElemAbelian p B) (hAB : A ≤ B) :
-    IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono hB hAB
-
 theorem isElemAbelian_sup_of_comm {A B : Subgroup G} (hA : IsElemAbelian 2 A)
     (hB : IsElemAbelian 2 B) (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
     IsElemAbelian 2 (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hc
@@ -131,7 +123,7 @@ theorem Sec4Hyp.mul_self_eq_one (h : Sec4Hyp T T₁ a T₂) : a * a = 1 := by
   obtain ⟨k, t, ht, -, hak⟩ := h.ha.1
   rw [hak]
   calc k⁻¹ * t * k * (k⁻¹ * t * k) = k⁻¹ * (t * t) * k := by group
-    _ = 1 := by rw [elemAbelian_mul_self h.pair.wc.1 ht]; group
+    _ = 1 := by rw [Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.pair.wc.1 ht]; group
 
 theorem Sec4Hyp.ne_one (h : Sec4Hyp T T₁ a T₂) : a ≠ 1 := by
   obtain ⟨k, t, ht, ht1, hak⟩ := h.ha.1

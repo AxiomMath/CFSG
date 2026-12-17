@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAutU
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParam
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 
 public section
 
@@ -116,18 +117,10 @@ theorem eq_one_of_mem_projRootU_of_commute {x : projectiveSL 3 k} (hx : x ∈ pr
   have hb : b = 0 := by linear_combination -h3
   rw [hb, unipU_zero, map_one]
 
-theorem fieldAut_three_proj_unipU (σ : k ≃+* k) (a b c : k) :
-    fieldAut 3 k σ (proj 3 k (unipU k a b c)) = proj 3 k (unipU k (σ a) (σ b) (σ c)) := by
-  rw [fieldAut_proj]
-  congr 1
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_unipU, SpecialLinearGroup.map_apply_coe]
-
 theorem fieldAut_mem_projRootU (σ : k ≃+* k) {x : projectiveSL 3 k} (hx : x ∈ projRootU k) :
     fieldAut 3 k σ x ∈ projRootU k := by
   obtain ⟨b, rfl⟩ := mem_projRootU.1 hx
-  rw [fieldAut_three_proj_unipU, map_zero]
+  rw [ComponentClassification.RankTwoL3Even.fieldAut_proj_unipU, map_zero]
   exact mem_projRootU.2 ⟨σ b, rfl⟩
 
 theorem coe_blockSLEquiv_transvection {n m : ℕ} {R : Type*} [Field R] (N : Finset (Fin n))

@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -48,13 +50,6 @@ open Subgroup
 section DAction
 
 variable {G : Type*} [Group G] {a c : G}
-
-theorem three_dvd_of_zpow_eq_one {x : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) {i : ℤ}
-    (h : x ^ i = 1) : (3 : ℤ) ∣ i := by
-  have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
-  have := orderOf_dvd_iff_zpow_eq_one.2 h
-  rw [hxo] at this
-  exact_mod_cast this
 
 theorem pow_mul_pow_eq_one (ha1 : a ≠ 1) (hc1 : c ≠ 1) (ha3 : a ^ 3 = 1) (hc3 : c ^ 3 = 1)
     (hnot : c ∉ Subgroup.zpowers a) {i j : ℤ} (h : c ^ i * a ^ j = 1) :
@@ -92,13 +87,6 @@ theorem pow_mul_pow_eq_one (ha1 : a ≠ 1) (hc1 : c ≠ 1) (ha3 : a ^ 3 = 1) (hc
   rw [hc, one_mul] at h
   exact ⟨hi, three_dvd_of_zpow_eq_one ha3 ha1 h⟩
 
-theorem pow_mod_three {g : G} (hg : g ^ 3 = 1) (n : ℕ) : g ^ (n % 3) = g ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hg, one_pow, mul_one]
-
-theorem pow_val_add {g : G} (hg : g ^ 3 = 1) (x y : ZMod 3) :
-    g ^ (x + y).val = g ^ x.val * g ^ y.val := by
-  rw [← pow_add, ZMod.val_add, pow_mod_three hg]
-
 @[expose] def kap (a c : G) (x : ZMod 3 × ZMod 3) : G := c ^ x.1.val * a ^ x.2.val
 
 variable (hca : c * a = a * c) (ha3 : a ^ 3 = 1) (hc3 : c ^ 3 = 1)
@@ -106,7 +94,7 @@ include hca ha3 hc3
 
 theorem kap_add (x y : ZMod 3 × ZMod 3) : kap a c (x + y) = kap a c x * kap a c y := by
   unfold kap
-  simp only [Prod.fst_add, Prod.snd_add, pow_val_add hc3, pow_val_add ha3]
+  simp only [Prod.fst_add, Prod.snd_add, pow_val_add_of_pow_three hc3, pow_val_add_of_pow_three ha3]
   have h : ∀ m n : ℕ, a ^ m * c ^ n = c ^ n * a ^ m := fun m n =>
     ((Commute.pow_pow (show Commute a c from hca.symm) m n).eq)
   calc c ^ x.1.val * c ^ y.1.val * (a ^ x.2.val * a ^ y.2.val)

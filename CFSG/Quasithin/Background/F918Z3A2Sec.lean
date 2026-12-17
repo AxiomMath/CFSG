@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918J2
 public import CFSG.Quasithin.Background.F918J3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,41 +16,23 @@ section Basic
 
 variable {V : Type} [CommGroup V] {D A : Subgroup (MulAut V)} {I : Subgroup V}
 
-theorem A_le_normalizer (hAD : ∀ a ∈ A, ∀ y ∈ D, a * y * a⁻¹ ∈ D) :
-    A ≤ Subgroup.normalizer (D : Set (MulAut V)) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => hAD a ha y hy, fun hy => ?_⟩
-  have h := hAD a⁻¹ (A.inv_mem ha) _ hy
-  simpa [mul_assoc] using h
-
 theorem sup_le_normalizer (hAD : ∀ a ∈ A, ∀ y ∈ D, a * y * a⁻¹ ∈ D) :
     D ⊔ A ≤ Subgroup.normalizer (D : Set (MulAut V)) :=
-  sup_le Subgroup.le_normalizer (A_le_normalizer hAD)
+  sup_le Subgroup.le_normalizer (S1549D.le_normalizer_of_conj hAD)
 
 theorem faithful (hsimp : IsSimpleGroup ↥D) (hID : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I)
     (hnt : ∃ y ∈ D, ∃ v ∈ I, y v ≠ v) : D ⊓ centSub I = ⊥ := by
-  refine inf_centSub_eq_bot_of_isSimpleGroup hsimp (le_stabSub_of_forall_mem hID) fun h => ?_
+  refine inf_centSub_eq_bot_of_isSimpleGroup hsimp (RonanD34.leStab_of_inv hID) fun h => ?_
   obtain ⟨y, hy, v, hv, hne⟩ := hnt
   exact hne (h hy v hv)
 
 theorem equiv (hsimp : IsSimpleGroup ↥D) (hID : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I)
     (hnt : ∃ y ∈ D, ∃ v ∈ I, y v ≠ v) : Nonempty (↥D ≃* ↥(autSub D I)) :=
-  ⟨autSubEquivOfFaithful (le_stabSub_of_forall_mem hID) (faithful hsimp hID hnt)⟩
+  ⟨autSubEquivOfFaithful (RonanD34.leStab_of_inv hID) (faithful hsimp hID hnt)⟩
 
 theorem normal (hAD : ∀ a ∈ A, ∀ y ∈ D, a * y * a⁻¹ ∈ D) :
     ∀ x ∈ autSub (D ⊔ A) I, ∀ k ∈ autSub D I, x * k * x⁻¹ ∈ autSub D I :=
   insp5a_sec_normal fun _ hg => sup_le_normalizer hAD hg.1
-
-theorem mem_normalizer_of_normal {G : Type*} [Group G] {X K : Subgroup G}
-    (h : ∀ x ∈ X, ∀ k ∈ K, x * k * x⁻¹ ∈ K) {x : G} (hx : x ∈ X) :
-    x ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => h x hx k hk, fun hk => ?_⟩
-  have h2 := h x⁻¹ (X.inv_mem hx) _ hk
-  simpa [mul_assoc] using h2
 
 theorem two (hID : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I) (hIA : ∀ a ∈ A, ∀ v ∈ I, a v ∈ I)
     (hAD : ∀ a ∈ A, ∀ y ∈ D, a * y * a⁻¹ ∈ D) (hA2 : IsPGroup 2 ↥A) :
@@ -57,10 +40,10 @@ theorem two (hID : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I) (hIA : ∀ a ∈ A, ∀ 
   intro x hx
   obtain ⟨g, hg, rfl⟩ := mem_autSub.mp hx
   have hg' : (g : MulAut V) ∈ ((D ⊔ A : Subgroup (MulAut V)) : Set (MulAut V)) := hg
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left D A (A_le_normalizer hAD)] at hg'
+  rw [Subgroup.coe_mul_of_right_le_normalizer_left D A (S1549D.le_normalizer_of_conj hAD)] at hg'
   obtain ⟨d, hd, a, ha, hda⟩ := hg'
-  have hdI : d ∈ stabSub I := le_stabSub_of_forall_mem hID hd
-  have haI : a ∈ stabSub I := le_stabSub_of_forall_mem hIA ha
+  have hdI : d ∈ stabSub I := RonanD34.leStab_of_inv hID hd
+  have haI : a ∈ stabSub I := RonanD34.leStab_of_inv hIA ha
   obtain ⟨e, he⟩ : ∃ e : ℕ, a ^ 2 ^ e = 1 := by
     obtain ⟨e, he⟩ := hA2 ⟨a, ha⟩
     exact ⟨e, by simpa using congrArg Subtype.val he⟩
@@ -70,10 +53,10 @@ theorem two (hID : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I) (hIA : ∀ a ∈ A, ∀ 
     rw [← map_pow, show (⟨a, haI⟩ : ↥(stabSub I)) ^ 2 ^ e = 1 from Subtype.ext (by simpa using he),
       map_one]
   have hσN : resHom I ⟨a, haI⟩ ∈ Subgroup.normalizer ((autSub D I : Subgroup (MulAut ↥I)) :
-      Set (MulAut ↥I)) := mem_normalizer_of_normal (normal hAD) hσX
+      Set (MulAut ↥I)) := d391nf_mem_normalizer (normal hAD) hσX
   have hκ : resHom I ⟨d, hdI⟩ ∈ autSub D I := mem_autSub.mpr ⟨⟨d, hdI⟩, hd, rfl⟩
   have hgda : g = ⟨d, hdI⟩ * ⟨a, haI⟩ := Subtype.ext hda.symm
-  obtain ⟨k', hk', hpow⟩ := insp5a_sec_mul_pow_mem hκ hσN (2 ^ e)
+  obtain ⟨k', hk', hpow⟩ := mul_pow_mem_of_normalizes hκ hσN (2 ^ e)
   refine ⟨e, ?_⟩
   rw [hgda, map_mul, hpow, hσe, mul_one]
   exact hk'
@@ -84,7 +67,7 @@ theorem commSub_eq (hID : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I)
   have hle : commSub I D ≤ I := commSub_le_of_invariant hID
   have hinv : ∀ y ∈ D, ∀ v ∈ commSub I D, y v ∈ commSub I D := by
     intro y hy v hv
-    exact (mem_stabSub_commSub (le_stabSub_of_forall_mem hID hy)
+    exact (d321h_stab_commSub (RonanD34.leStab_of_inv hID hy)
       (Subgroup.le_normalizer hy) v).2 hv
   rcases hImin _ hle hinv with h | h
   · exfalso
@@ -115,7 +98,7 @@ theorem irr (hID : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I)
     ∀ J : Subgroup ↥I, (⊥ : Subgroup ↥I) ≤ J → (∀ k ∈ autSub D I, ∀ w ∈ J, k w ∈ J) →
       J = ⊥ ∨ J = ⊤ := by
   intro J _ hJ
-  have hDs : D ≤ stabSub I := le_stabSub_of_forall_mem hID
+  have hDs : D ≤ stabSub I := RonanD34.leStab_of_inv hID
   have hinv : ∀ y ∈ D, ∀ v ∈ J.map I.subtype, y v ∈ J.map I.subtype := by
     rintro y hy _ ⟨w, hw, rfl⟩
     have hk : resHom I ⟨y, hDs hy⟩ ∈ autSub D I := mem_autSub.mpr ⟨⟨y, hDs hy⟩, hy, rfl⟩
@@ -147,7 +130,7 @@ theorem qsec (hsimp : IsSimpleGroup ↥D) (hnonab : ∃ a ∈ D, ∃ b ∈ D, a 
     (hImin : ∀ U ≤ I, (∀ y ∈ D, ∀ v ∈ U, y v ∈ U) → U = ⊥ ∨ U = I)
     (hIA : ∀ a ∈ A, ∀ v ∈ I, a v ∈ I) (hnt : ∃ y ∈ D, ∃ v ∈ I, y v ≠ v) :
     InternalSec.QSec (autSub (D ⊔ A) I) (autSub D I) ⊥ := by
-  have hDs : D ≤ stabSub I := le_stabSub_of_forall_mem hID
+  have hDs : D ≤ stabSub I := RonanD34.leStab_of_inv hID
   obtain ⟨e⟩ := equiv hsimp hID hnt
   have hnc : ∃ a b : ↥D, a * b ≠ b * a := by
     obtain ⟨a, ha, b, hb, hab⟩ := hnonab

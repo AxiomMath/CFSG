@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_embedding_gl8 {V : Type} [Group V] (hcomm : ∀ x y : V, x * y = 
     ∃ f : G →* GL (Fin 8) (ZMod 2), Function.Injective f := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite V := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (n := 8) hcomm
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (n := 8) hcomm
     (fun a => by rw [pow_two]; exact hsq a) (by rw [hcard]; norm_num)
   exact ⟨(CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp ρ,
     (CFSG.SectionRank.Ccomm.elemAutEquivGL e).injective.comp hρ⟩

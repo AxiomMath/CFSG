@@ -5,6 +5,8 @@ public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.Sporadic.SmallOddCore.J2CentralizerD
 public import Certificates.Certificate24600
 public import Certificates.Certificate24601
+import Certificates.Kernel.SporSch.Pair.J2Fib
+import Certificates.Kernel.Sporadic.OddCore.C24600F
 
 public section
 
@@ -15,26 +17,6 @@ open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Smal
 open CFSG.Sporadic.Schreier.PairNative CFSG.Certificates CFSG.Certificates.Native
 open CFSG.EvenSporadicStandard.Fin76b.Beta
 
-theorem sqW_iff {n : ℕ} {b : Array ℕ} {β : Equiv.Perm (Fin n)}
-    (hb : CFSG.Monster.B.Co2.Rep n b β) {w : List (Array ℕ)} {g : Equiv.Perm (Fin n)}
-    (hw : RepW n w g) : sqW n b w = true ↔ g * g = β := by
-  rw [sqW, CFSG.Monster.B.Co2.allLt_iff]
-  constructor
-  · intro h
-    ext x
-    have h1 := h x.val x.isLt
-    rw [beq_iff_eq, hw x, hb x] at h1
-    have h2 := hw (g x)
-    exact h2.symm.trans h1
-  · intro h i hi
-    rw [beq_iff_eq]
-    have h2 := hw ⟨i, hi⟩
-    have h3 := hw (g ⟨i, hi⟩)
-    have h4 := hb ⟨i, hi⟩
-    have h5 : g (g ⟨i, hi⟩) = β ⟨i, hi⟩ := by rw [← h]; rfl
-    rw [show evR w i = ((g ⟨i, hi⟩ : Fin n) : ℕ) from h2, h3, h5]
-    exact h4.symm
-
 theorem card_centralizer_beta :
     Nat.card ↥(j2P ⊓ centralizer ({tp 315 (j2BetaTbl 7)} : Set (Equiv.Perm (Fin 315)))) =
       1080 := by
@@ -44,7 +26,7 @@ theorem card_centralizer_beta :
       [tp 315 (j2BetaTbl 7)] :=
     List.Forall₂.cons (co2Rep_natArr_iff.2 (rep_tp hperm)) List.Forall₂.nil
   have hcount := card_eq_countW (f := commW 315 [natArr (j2BetaTbl 7)])
-    (Pr := fun g => ∀ d ∈ [tp 315 (j2BetaTbl 7)], g * d = d * g) j2ChainArrays (by norm_num)
+    (Pr := fun g => ∀ d ∈ [tp 315 (j2BetaTbl 7)], g * d = d * g) CertificateChecks.KernelSporSch.PJ2Fib.arrs (by norm_num)
     PairJ2.chain_check.1 j2_groups (fun w g hw _ => commW_iff hgs hw)
   have hcnt : countW (commW 315 [natArr (j2BetaTbl 7)]) PairJ2.blocks [] = 1080 :=
     Certificates.certificate24600.1
@@ -64,8 +46,8 @@ theorem not_square_rep17 :
   have hrep : CFSG.Monster.B.Co2.Rep 315 (natArr (j2CentTbl 17)) (tp 315 (j2CentTbl 17)) :=
     co2Rep_natArr_iff.2 (ctuc_j2_involution_centralizer_data.1 17 (by norm_num))
   have hcount := card_eq_countW (f := sqW 315 (natArr (j2CentTbl 17)))
-    (Pr := fun g => g * g = tp 315 (j2CentTbl 17)) j2ChainArrays (by norm_num)
-    PairJ2.chain_check.1 j2_groups (fun w g hw _ => sqW_iff hrep hw)
+    (Pr := fun g => g * g = tp 315 (j2CentTbl 17)) CertificateChecks.KernelSporSch.PJ2Fib.arrs (by norm_num)
+    PairJ2.chain_check.1 j2_groups (fun w g hw _ => CertificateChecks.KernelSpor.C24600.sqW_iff' hrep hw)
   have hcnt : countW (sqW 315 (natArr (j2CentTbl 17))) PairJ2.blocks [] = 0 :=
     Certificates.certificate24600.2
   rw [show blocksOf 315 (rawLevels 315 j2StrongArrs PairJ2.baseArr) PairJ2.groups =
@@ -94,7 +76,7 @@ theorem betaFor_j2P :
     card_centralizer_beta
   have hrep := ctuc_j2_involution_centralizer_data.1 31 (by norm_num)
   have htt : tp 315 (j2BetaTbl 8) = tp 315 (j2CentTbl 31) :=
-    (tblEq_iff_eq (rep_tp ht) hrep).1 heq
+    (KS.Tbl.tblEq_iff_eq (rep_tp ht) hrep).1 heq
   rw [← htt]
   exact ⟨htX, hbX, Subtype.ext hcomm, hβ⟩
 

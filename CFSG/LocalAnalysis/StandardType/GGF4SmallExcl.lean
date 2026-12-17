@@ -59,7 +59,7 @@ theorem ggSecFiveF4SmallExclusionInput_of_ff81b
     ⟨hKy, hPC.2.1, isQuasisimple_of_largeEvenMarking hmarkK⟩
   have hN := le_normalizer_of_isComponentOf_cyclic hcomp (fun S _ hSK hS3 => hcycK S hSK hS3)
     ⟨E, hEK, (haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩; IsPGroup.of_card hEcard),
-      not_isCyclic_of_isElemAbelian_three_pow hE hEcard (by norm_num)⟩
+      FrameRoute.fsEnds_not_isCyclic_of_card hE hEcard (by norm_num)⟩
   have hM := statedClassicalModel_of_markingA hmarkK hZ
   have hA2 : ∀ P : Sylow 3 ↥(Subgroup.centralizer (K : Set G)), IsCyclic P := fun P =>
     isCyclic_sylow_of_le_centralizer_of_forall hcycK le_rfl P

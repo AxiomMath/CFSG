@@ -25,10 +25,6 @@ private theorem w183finL34perm_e8N_length : e8N.length = 6 := by
   unfold e8N
   rw [List.length_map, w183finL34perm_e8Idx_length]
 
-private theorem w183finL34perm_e16N_length : e16N.length = 2 := by
-  unfold e16N
-  rw [List.length_map, w183finL34perm_e16Idx_length]
-
 private theorem w183finL34perm_coverN_length : coverN.length = 9 := by
   unfold coverN
   rw [List.length_map, w183finL34perm_coverW_length]
@@ -54,15 +50,6 @@ private theorem w183finL34perm_e8Idx_lt {m i : ℕ} (hm : m < 6)
   have h := List.all_eq_true.1 w183finL34perm_e8Idx_lt_all (e8Idx.getD m []) hmem
   exact of_decide_eq_true (List.all_eq_true.1 h i hi)
 
-private theorem w183finL34perm_e16Idx_lt {m i : ℕ} (hm : m < 2)
-    (hi : i ∈ e16Idx.getD m []) : i < 64 := by
-  have hlen : m < e16Idx.length := by rw [w183finL34perm_e16Idx_length]; exact hm
-  have hmem : e16Idx.getD m [] ∈ e16Idx := by
-    rw [List.getD_eq_getElem (l := e16Idx) (d := ([] : List ℕ)) (n := m) hlen]
-    exact List.getElem_mem hlen
-  have h := List.all_eq_true.1 w183finL34perm_e16Idx_lt_all (e16Idx.getD m []) hmem
-  exact of_decide_eq_true (List.all_eq_true.1 h i hi)
-
 private theorem w183finL34perm_e8Idx_getD_length {m : ℕ} (hm : m < 6) :
     (e8Idx.getD m []).length = 8 := by
   have hlen : m < e8Idx.length := by rw [w183finL34perm_e8Idx_length]; exact hm
@@ -70,19 +57,6 @@ private theorem w183finL34perm_e8Idx_getD_length {m : ℕ} (hm : m < 6) :
     rw [List.getD_eq_getElem (l := e8Idx) (d := ([] : List ℕ)) (n := m) hlen]
     exact List.getElem_mem hlen
   exact of_decide_eq_true (List.all_eq_true.1 w183finL34perm_e8Idx_len_all _ hmem)
-
-private theorem w183finL34perm_repN_eq {p : ℕ} {g h : Equiv.Perm (Fin 42)} (hg : RepN p g)
-    (hh : RepN p h) : g = h := by
-  ext i
-  have : (g i : ℕ) = (h i : ℕ) := by rw [← hg i, hh i]
-  exact this
-
-private theorem w183finL34perm_c1N_getD {k : ℕ} (hk : k < 64) :
-    c1N.getD k 0 = wN (c1W.getD k []) := by
-  have hkN : k < (c1W.map wN).length := by rw [List.length_map, c1W_length]; exact hk
-  rw [c1N, List.getD_eq_getElem (l := c1W.map wN) (d := 0) (n := k) hkN, List.getElem_map,
-    List.getD_eq_getElem (l := c1W) (d := ([] : List ℕ)) (n := k)
-      (by rw [c1W_length]; exact hk)]
 
 private theorem w183finL34perm_c1W_getD_mem {i : ℕ} (hi : i < 64) : c1W.getD i [] ∈ c1W := by
   rw [List.getD_eq_getElem (l := c1W) (d := ([] : List ℕ)) (n := i)
@@ -117,25 +91,9 @@ private theorem w183finL34perm_e8N_mem {m : ℕ} (hm : m < 6) : e8N.getD m [] �
   exact List.getElem_mem hlen
 
 private theorem w183finL34perm_e16N_mem {m : ℕ} (hm : m < 2) : e16N.getD m [] ∈ e16N := by
-  have hlen : m < e16N.length := by rw [w183finL34perm_e16N_length]; exact hm
+  have hlen : m < e16N.length := by rw [w183finL34_e16N_length]; exact hm
   rw [List.getD_eq_getElem (l := e16N) (d := ([] : List ℕ)) (n := m) hlen]
   exact List.getElem_mem hlen
-
-private theorem w183finL34perm_invI_getD_lt {i : ℕ} (hi : i < 27) : invI.getD i 0 < 64 := by
-  have hlen : i < invI.length := by rw [invI_length]; exact hi
-  rw [List.getD_eq_getElem (l := invI) (d := 0) (n := i) hlen]
-  exact List.mem_range.1 (List.mem_filter.1 (List.getElem_mem hlen)).1
-
-private theorem w183finL34perm_repN_invN {i : ℕ} (hi : i < 27) :
-    RepN (invN.getD i 0) (invP i) := by
-  have hlenI : i < invI.length := by rw [invI_length]; exact hi
-  have h1 : invN.getD i 0 = wN (c1W.getD (invI.getD i 0) []) := by
-    rw [invN, List.getD_eq_getElem (l := invI.map (fun k => c1N.getD k 0)) (d := 0) (n := i)
-        (by rw [List.length_map]; exact hlenI), List.getElem_map,
-      ← List.getD_eq_getElem (l := invI) (d := 0) (n := i) hlenI,
-      w183finL34perm_c1N_getD (w183finL34perm_invI_getD_lt hi)]
-  rw [h1]
-  exact repN_wN _
 
 private theorem w183finL34perm_coverN_getD {t : ℕ} (ht : t < 9) :
     coverN.getD t 0 = wN (coverW.getD t []) := by
@@ -196,8 +154,8 @@ private theorem w183finL34perm_e8Set_of_mem_e8N {m : ℕ} (hm : m < 6) {p : ℕ}
   obtain ⟨i, hi, hip⟩ := List.mem_map.1 hp
   have hi64 := w183finL34perm_e8Idx_lt hm hi
   refine ⟨i, hi, ?_⟩
-  rw [← hip, w183finL34perm_c1N_getD hi64] at hrep
-  exact w183finL34perm_repN_eq (repN_wN _) hrep
+  rw [← hip, w183finL34_c1N_getD hi64] at hrep
+  exact w183finL34_repN_eq (repN_wN _) hrep
 
 private theorem w183finL34perm_e8Set_exists_repN_of_mem_e8N {m : ℕ} (hm : m < 6) {p : ℕ}
     (hp : p ∈ e8N.getD m []) : ∃ x ∈ e8Set m, RepN p x := by
@@ -205,16 +163,16 @@ private theorem w183finL34perm_e8Set_exists_repN_of_mem_e8N {m : ℕ} (hm : m < 
   obtain ⟨i, hi, hip⟩ := List.mem_map.1 hp
   have hi64 := w183finL34perm_e8Idx_lt hm hi
   refine ⟨wordPerm (c1W.getD i []), ⟨i, hi, rfl⟩, ?_⟩
-  rw [← hip, w183finL34perm_c1N_getD hi64]
+  rw [← hip, w183finL34_c1N_getD hi64]
   exact repN_wN _
 
 private theorem w183finL34perm_e16Set_exists_repN_of_mem_e16N {m : ℕ} (hm : m < 2) {p : ℕ}
     (hp : p ∈ e16N.getD m []) : ∃ x ∈ e16Set m, RepN p x := by
   rw [w183finL34perm_e16N_getD hm] at hp
   obtain ⟨i, hi, hip⟩ := List.mem_map.1 hp
-  have hi64 := w183finL34perm_e16Idx_lt hm hi
+  have hi64 := w183finL34_e16Idx_lt hm hi
   refine ⟨wordPerm (c1W.getD i []), ⟨i, hi, rfl⟩, ?_⟩
-  rw [← hip, w183finL34perm_c1N_getD hi64]
+  rw [← hip, w183finL34_c1N_getD hi64]
   exact repN_wN _
 
 private theorem w183finL34perm_exists_repN_of_mem_e8Set {m : ℕ} (hm : m < 6)
@@ -224,7 +182,7 @@ private theorem w183finL34perm_exists_repN_of_mem_e8Set {m : ℕ} (hm : m < 6)
   have hi64 := w183finL34perm_e8Idx_lt hm hi
   refine ⟨c1N.getD i 0, ?_, ?_⟩
   · rw [w183finL34perm_e8N_getD hm]; exact List.mem_map.2 ⟨i, hi, rfl⟩
-  · rw [w183finL34perm_c1N_getD hi64]; exact repN_wN _
+  · rw [w183finL34_c1N_getD hi64]; exact repN_wN _
 
 private theorem w183finL34perm_e8Set_mul {m : ℕ} (hm : m < 6) {x y : Equiv.Perm (Fin 42)}
     (hx : x ∈ e8Set m) (hy : y ∈ e8Set m) : x * y ∈ e8Set m := by
@@ -263,11 +221,11 @@ private theorem w183finL34perm_e8Set_normal {m : ℕ} (hm : m < 6)
   obtain ⟨x', hx'mem, hx'rep⟩ := w183finL34perm_e8Set_exists_repN_of_mem_e8N hm hn'
   have hrep_u : RepN (wN w) (wordPerm w) := repN_wN w
   have hrep_n : RepN (c1N.getD i 0) (wordPerm (c1W.getD i [])) := by
-    rw [w183finL34perm_c1N_getD hi64]; exact repN_wN _
+    rw [w183finL34_c1N_getD hi64]; exact repN_wN _
   have heq : x' * wordPerm w = wordPerm w * wordPerm (c1W.getD i []) := by
     have h1 : RepN (compN n' (wN w)) (x' * wordPerm w) := hx'rep.comp hrep_u
     rw [hn'eq] at h1
-    exact w183finL34perm_repN_eq h1 (hrep_u.comp hrep_n)
+    exact w183finL34_repN_eq h1 (hrep_u.comp hrep_n)
   have hfin : wordPerm w * wordPerm (c1W.getD i []) * (wordPerm w)⁻¹ = x' := by
     rw [← heq]; group
   rw [hfin]
@@ -277,7 +235,7 @@ private theorem w183finL34perm_e16Set_normal {m : ℕ} (hm : m < 2)
     {h k : Equiv.Perm (Fin 42)} (hh : h ∈ C₁) (hk : k ∈ e16Set m) : h * k * h⁻¹ ∈ e16Set m := by
   obtain ⟨w, hw, rfl⟩ := mem_c1 hh
   obtain ⟨i, hi, rfl⟩ := hk
-  have hi64 := w183finL34perm_e16Idx_lt hm hi
+  have hi64 := w183finL34_e16Idx_lt hm hi
   have huN : wN w ∈ c1N := List.mem_map.2 ⟨w, hw, rfl⟩
   have hnN : c1N.getD i 0 ∈ e16N.getD m [] := by
     rw [w183finL34perm_e16N_getD hm]
@@ -291,11 +249,11 @@ private theorem w183finL34perm_e16Set_normal {m : ℕ} (hm : m < 2)
   obtain ⟨x', hx'mem, hx'rep⟩ := w183finL34perm_e16Set_exists_repN_of_mem_e16N hm hn'
   have hrep_u : RepN (wN w) (wordPerm w) := repN_wN w
   have hrep_n : RepN (c1N.getD i 0) (wordPerm (c1W.getD i [])) := by
-    rw [w183finL34perm_c1N_getD hi64]; exact repN_wN _
+    rw [w183finL34_c1N_getD hi64]; exact repN_wN _
   have heq : x' * wordPerm w = wordPerm w * wordPerm (c1W.getD i []) := by
     have h1 : RepN (compN n' (wN w)) (x' * wordPerm w) := hx'rep.comp hrep_u
     rw [hn'eq] at h1
-    exact w183finL34perm_repN_eq h1 (hrep_u.comp hrep_n)
+    exact w183finL34_repN_eq h1 (hrep_u.comp hrep_n)
   have hfin : wordPerm w * wordPerm (c1W.getD i []) * (wordPerm w)⁻¹ = x' := by
     rw [← heq]; group
   rw [hfin]
@@ -339,12 +297,12 @@ private theorem w183finL34perm_conj_invP_mem_e8Set {t m i : ℕ} (ht : t < 9) (h
   obtain ⟨x', hx'mem, hx'rep⟩ := w183finL34perm_e8Set_exists_repN_of_mem_e8N hm hn'
   have hg : RepN (coverN.getD t 0) (wordPerm (coverW.getD t [])) := by
     rw [w183finL34perm_coverN_getD ht]; exact repN_wN _
-  have hx : RepN (invN.getD i 0) (invP i) := w183finL34perm_repN_invN hi
+  have hx : RepN (invN.getD i 0) (invP i) := w183finL34_repN_invN hi
   have heq : x' * wordPerm (coverW.getD t []) = wordPerm (coverW.getD t []) * invP i := by
     have h1 : RepN (compN n' (coverN.getD t 0)) (x' * wordPerm (coverW.getD t [])) :=
       hx'rep.comp hg
     rw [hn'eq] at h1
-    exact w183finL34perm_repN_eq h1 (hg.comp hx)
+    exact w183finL34_repN_eq h1 (hg.comp hx)
   have hfin : wordPerm (coverW.getD t []) * invP i * (wordPerm (coverW.getD t []))⁻¹ = x' := by
     rw [← heq]; group
   rw [hfin]
@@ -489,7 +447,7 @@ theorem normalConjPerm_holds : NormalConjPerm := by
   have h8B : 8 ≤ Nat.card B := by
     rw [hBdef, Subgroup.card_map_of_injective (MulAut.conj k).injective]; exact h8
   obtain ⟨g, hgS, hgC, hgN⟩ := normalConj_C1 hk helB h8B
-  obtain ⟨h, hhS, hh⟩ := exists_conj_isSylowIn (P := C₁) (Q := P₀) isSylowIn_C1 hP0
+  obtain ⟨h, hhS, hh⟩ := GroupTheory.exists_mem_map_conj_eq_of_isSylowIn (T₁ := C₁) (T := P₀) isSylowIn_C1 hP0
   have hcomp : ((MulAut.conj h).toMonoidHom.comp (MulAut.conj g).toMonoidHom).comp
       (MulAut.conj k).toMonoidHom = (MulAut.conj (h * g * k)).toMonoidHom := by
     ext x
@@ -513,7 +471,7 @@ theorem normalConjPerm_holds : NormalConjPerm := by
 theorem dynkinMovesPerm_holds :
     DynkinMovesPerm := by
   intro P₀ hP0 A hAP0 hel h8 hP0norm τ hτR hτP0 hτdyn hτA
-  obtain ⟨k, hkS, hk⟩ := exists_conj_isSylowIn (P := C₁) (Q := P₀) isSylowIn_C1 hP0
+  obtain ⟨k, hkS, hk⟩ := GroupTheory.exists_mem_map_conj_eq_of_isSylowIn (T₁ := C₁) (T := P₀) isSylowIn_C1 hP0
   set A' : Subgroup (Equiv.Perm (Fin 42)) := conjSubgroup A k with hA'def
   have hk' : P₀ = conjSubgroup C₁ k⁻¹ := by rw [hk]; rfl
   have hA'C : A' ≤ C₁ := by

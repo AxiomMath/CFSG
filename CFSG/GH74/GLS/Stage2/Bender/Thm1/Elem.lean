@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der65
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -14,13 +19,9 @@ section Invol
 
 variable {G : Type} [Group G]
 
-theorem conj_conj_of_mul_self {z : G} (hz : z * z = 1) (x : G) : z * (z * x * z⁻¹) * z⁻¹ = x := by
-  calc z * (z * x * z⁻¹) * z⁻¹ = (z * z) * x * (z * z)⁻¹ := by group
-    _ = x := by rw [hz]; simp
-
 theorem conj_inv_elt {z : G} (hz : z * z = 1) (r : G) :
     z * (r⁻¹ * (z * r * z⁻¹)) * z⁻¹ = (r⁻¹ * (z * r * z⁻¹))⁻¹ := by
-  have hs := conj_conj_of_mul_self hz r
+  have hs := conj_conj_eq_of_mul_self hz r
   calc z * (r⁻¹ * (z * r * z⁻¹)) * z⁻¹
       = (z * r * z⁻¹)⁻¹ * (z * (z * r * z⁻¹) * z⁻¹) := by group
     _ = (z * r * z⁻¹)⁻¹ * r := by rw [hs]
@@ -39,35 +40,9 @@ theorem inv_conj_inv {z a : G} (h : z * a * z⁻¹ = a⁻¹) : z⁻¹ * a * z⁻
   calc z⁻¹ * a * z⁻¹⁻¹ = z⁻¹ * (z * a⁻¹ * z⁻¹) * z := by rw [← h2, inv_inv]
     _ = a⁻¹ := by group
 
-theorem mem_normalizer_zpowers_of_inv {z a : G} (h : z * a * z⁻¹ = a⁻¹) :
-    z ∈ normalizer ((zpowers a : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [inverts_zpowers h y hy]
-    exact (Subgroup.inv_mem_iff _).mpr hy
-  · intro hy
-    have h' := inverts_zpowers (inv_conj_inv h) (z * y * z⁻¹) hy
-    have h2 : z⁻¹ * (z * y * z⁻¹) * z⁻¹⁻¹ = y := by group
-    rw [h2] at h'
-    rw [h']
-    exact (Subgroup.inv_mem_iff _).mpr hy
-
-theorem mem_zpowers_cases {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) : g = 1 ∨ g = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  have hn : z ^ n = z ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2, zpow_add, zpow_mul, hz2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [hn, h, zpow_zero]
-  · right
-    rw [hn, h, zpow_one]
-
 theorem exists_inverted {z : G} (hz : z * z = 1) {A : Subgroup G}
     (hzA : z ∈ normalizer (A : Set G)) (hA : ¬ A ≤ Cen z) : ∃ a ∈ A, a ≠ 1 ∧ z * a * z⁻¹ = a⁻¹ := by
-  rw [IsConcreteLE.not_le_iff_exists] at hA
+  rw [not_le_iff_exists_mem_notMem] at hA
   obtain ⟨r, hrA, hrz⟩ := hA
   have hrz' : ¬ (z * r * z⁻¹ = r) := by
     intro h
@@ -105,7 +80,7 @@ theorem exists_sqrt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a : G} (ha : a ^ p
 theorem commutator_zpowers_eq_of_inverts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {z a : G}
     (ha : a ^ p = 1) (h : z * a * z⁻¹ = a⁻¹) : ⁅zpowers a, zpowers z⁆ = zpowers a := by
   apply le_antisymm
-  · exact commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_of_inv h))
+  · exact commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_of_inv h))
   · rw [Subgroup.zpowers_le]
     obtain ⟨m, hm⟩ := exists_two_pow hp hp2 ha
     have hcomm : ⁅a, z⁆ = a ^ 2 := by
@@ -119,10 +94,6 @@ theorem commutator_zpowers_eq_of_inverts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_zpowers a) (Subgroup.mem_zpowers z)
     have h2 := Subgroup.pow_mem _ h1 m
     rwa [hm] at h2
-
-theorem mul_self_eq_one_of_orderOf_two {z : G} (hz : orderOf z = 2) : z * z = 1 := by
-  rw [← pow_two, ← hz]
-  exact pow_orderOf_eq_one z
 
 theorem commutator_zpowers_eq_bot_iff {z : G} {A : Subgroup G} :
     ⁅A, zpowers z⁆ = ⊥ ↔ A ≤ Cen z := by
@@ -145,13 +116,9 @@ section Fin
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_forall {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ normalizer (H : Set G) :=
-  Subgroup.mem_normalizer_fintype h
-
 theorem le_normalizer_of_commutes {H K : Subgroup G} (h : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
     H ≤ normalizer (K : Set G) := fun x hx =>
-  mem_normalizer_of_forall fun y hy => by
+  mem_normalizer_of_forall_conj_mem fun y hy => by
     have : x * y * x⁻¹ = y := by rw [h x hx y hy]; group
     rw [this]
     exact hy
@@ -177,17 +144,6 @@ theorem ne_inv_of_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a : G} (ha1 : 
   have h1 : orderOf a ∣ Nat.gcd 2 p := Nat.dvd_gcd hd2 hdp
   rw [hcop.gcd_eq_one] at h1
   exact ha1 (orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1))
-
-theorem mem_normalizer_zpowers_of_comm {z v : G} (h : z * v = v * z) :
-    z ∈ normalizer ((zpowers v : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_forall fun x hx => ?_
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have : z * v ^ n * z⁻¹ = v ^ n := by
-    have hc : Commute z v := h
-    rw [(hc.zpow_right n).eq]
-    group
-  rw [this]
-  exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers v) n
 
 end Fin
 

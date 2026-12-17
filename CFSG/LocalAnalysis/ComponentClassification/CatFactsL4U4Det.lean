@@ -30,14 +30,14 @@ theorem det_eq_neg_pow_of_sq_nonsquare {n : ℕ} (hn : 2 ≤ n) (A : GL (Fin n) 
   dsimp only at hstr
   obtain ⟨-, -, hm, -, htower, hfin, hroot, -, -, -⟩ := hstr
   set r := AdjoinRoot.root (quadraticPolynomial l.val) with hr
-  have hlin : Matrix.toLin' (A : Matrix (Fin n) (Fin n) F) =
+  have hlin : (A : Matrix (Fin n) (Fin n) F).mulVecLin =
       ((r • LinearMap.id : (Fin n → F) →ₗ[extension l.val] (Fin n → F)).restrictScalars F) := by
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, LinearMap.restrictScalars_apply, LinearMap.smul_apply,
+    rw [Matrix.mulVecLin_apply, LinearMap.restrictScalars_apply, LinearMap.smul_apply,
       LinearMap.id_apply, hroot]
   have hfree : Module.Free F (extension l.val) :=
     (quadraticPolynomial_monic l.val).free_adjoinRoot
-  rw [← LinearMap.det_toLin', hlin, LinearMap.det_restrictScalars, LinearMap.det_smul,
+  rw [← Matrix.det_mulVecLin, hlin, LinearMap.det_restrictScalars, LinearMap.det_smul,
     LinearMap.det_id, mul_one, map_pow, norm_root_quadratic]
   congr 1
   omega

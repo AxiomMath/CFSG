@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec18.Transport
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec19.Statements
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
 
 public section
 
@@ -217,7 +219,7 @@ theorem step1917Z2W_of
   have hrank : CFSG.Open.pRank 3 (Q ⊔ L) ≤ 3 := by
     have h1 := CFSG.RankThreeEvenClassification.Helpers.pRank_mono 3 Nat.prime_three
       (sup_le (sup_le hEM hAM) hLM : Q ⊔ L ≤ M)
-    have h2 := Sec18.pRank_le_localRank_of_isTwoLocal Nat.prime_three hctx.mem_scriptM.1.1
+    have h2 := PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal Nat.prime_three hctx.mem_scriptM.1.1
     rw [hst.toTheoremFourHyp.localRank_three] at h2
     omega
   set Y := Q ⊔ L with hY
@@ -237,7 +239,7 @@ theorem step1917Z2W_of
     have h3 : 3 ≤ 3 ^ (Nat.card L).factorization 3 :=
       le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hpos)
     omega
-  obtain ⟨z, hzTL, hz1, hz3, hzT⟩ := Step1916Proof2.exists_mem_of_normal hTY.isPGroup inf_le_left
+  obtain ⟨z, hzTL, hz1, hz3, hzT⟩ := exists_mem_of_normal hTY.isPGroup inf_le_left
     (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer ht, hYN (hTY.le ht)⟩) hTL1
   have hC : ∀ X : Subgroup G, X ≤ T → X ≤ Subgroup.centralizer ({z} : Set G) := fun X hXT x hx =>

@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.SporSch.Co1Full
 public import CFSG.Certificates.Kernel.SporSch.Co1ActLemmas
 public import CFSG.Certificates.Kernel.SporSch.Co1BfsSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -70,20 +72,13 @@ theorem trM_sound (X : Nat) :
   simp only [i.isLt, ↓reduceDIte, Option.getD_some, toVecD_apply, trRow_testBit, j.isLt,
     decide_true, Bool.true_and, MatL.rowK_eq]
 
-private theorem rowV_xor (X Y i : Nat) :
-    MatL.rowV (X ^^^ Y) i = MatL.rowV X i ^^^ MatL.rowV Y i := by
-  apply Nat.eq_of_testBit_eq
-  intro b
-  simp only [MatL.rowV, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.testBit_xor]
-  cases decide (b < 24) <;> simp
-
 theorem xorM_sound (X Y : Nat) : rowsMatrix 24 (unpack 24 24 (Nat.xor X Y)) =
     rowsMatrix 24 (unpack 24 24 X) + rowsMatrix 24 (unpack 24 24 Y) := by
   ext i j
   rw [Matrix.add_apply, rowsMatrix_apply, rowsMatrix_apply, rowsMatrix_apply,
     MatL.unpack_getD _ _ i.isLt, MatL.unpack_getD _ _ i.isLt, MatL.unpack_getD _ _ i.isLt]
   change toVecD 24 (MatL.rowV (X ^^^ Y) i) j = _
-  rw [rowV_xor, toVecD_xor, Pi.add_apply]
+  rw [ElemL.rowV_xor, toVecD_xor, Pi.add_apply]
 
 private theorem castZ2 (n : Nat) : ((n : ℕ) : ZMod 2) = if n.testBit 0 then 1 else 0 := by
   rw [← ZMod.natCast_mod, Nat.testBit_zero]
@@ -106,7 +101,7 @@ private theorem xs_cast (f : Nat → Bool) (n : Nat) :
 private theorem dot_parK {r : Nat} (hr : r < 2 ^ 24) (s : Nat) :
     toVecD 24 r ⬝ᵥ toVecD 24 s = ((parK (Nat.land r s) : ℕ) : ZMod 2) := by
   have hp : (parK (Nat.land r s)).testBit 0 = Nat.beq (parK (Nat.land r s)) 1 := by
-    rw [ActL.parK_eq, ActL.and_one_beq, Nat.testBit_and]
+    rw [ActL.parK_eq, and_one_beq, Nat.testBit_and]
     simp
   rw [castZ2, hp, ActL.parK_and r s hr, xs_cast, dotProduct,
     ← Fin.sum_univ_eq_sum_range (fun j => if (r.testBit j && s.testBit j) then (1 : ZMod 2) else 0)]
@@ -128,7 +123,7 @@ theorem quadK_sound (a U v : Nat) :
     qForm (toVecD 24 a) (rowsMatrix 24 (unpack 24 24 U)) (toVecD 24 v) =
       ((quadK a U v : ℕ) : ZMod 2) := by
   unfold quadK qForm
-  rw [MatL.strictN_eq, ← toVecD_mask v, ← toVecD_mask a, actK_sound, dot_parK (mask_lt a),
+  rw [QMdlK.strictN_q, ← toVecD_mask v, ← toVecD_mask a, actK_sound, dot_parK (mask_lt a),
     dot_parK (mask_lt v), cast_xor]
 
 private theorem cnt_fold (P : Nat → Bool) (n lo : Nat) : ∀ (L c : Nat),
@@ -162,7 +157,7 @@ theorem cntSl_sound {T S C : Nat → Nat} {n w N NS L : Nat} (hL : n ≤ NS * L)
       unfold cntSl at h1
       have h2 := Nat.eq_of_beq_eq_true h1
       rw [Orb.foldUp_eq] at h2
-      simp only [MatL.strictN_eq, MatL.nIf_eq, Nat.add_eq, Nat.succ_eq_add_one] at h2
+      simp only [QMdlK.strictN_q, nIf_eq, Nat.add_eq, Nat.succ_eq_add_one] at h2
       rw [cnt_fold (fun k => memK T S n (Nat.xor (ptK T k) w))] at h2
       rw [Nat.succ_mul, Finset.sum_range_add, ← ih (by omega), ← h2]
   rw [Finset.card_filter, ← hcN, key NS le_rfl, ← Finset.sum_range_add_sum_Ico _ hL]

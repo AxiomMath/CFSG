@@ -11,18 +11,6 @@ open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin CFSG.GH74 CFSG.GH74.Gener
 
 namespace CFSG.GH74.GLS.C3.Layer1.Bk.B810
 
-theorem hasL2Model_gt_three' {K : Type} [Group K] (h : HasL2Model K Odd) :
-    HasL2Model K (fun q => Odd q ∧ 3 < q) := by
-  obtain ⟨p, f, hp, hf, hq, hL⟩ := h
-  refine ⟨p, f, hp, hf, ⟨hq, ?_⟩, hL⟩
-  rcases hL with ⟨-, hadm, F, hF, hFin, hcard, ⟨e⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · have h1 : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
-    have h2 : (2, p ^ f) ≠ (2, 3) := hadm.2.2.2.2
-    have h3 : p ^ f ≠ 3 := fun h => h2 (by rw [h])
-    have h4 : (p ^ f) % 2 = 1 := Nat.odd_iff.1 hq
-    omega
-  all_goals exact absurd h0 (by norm_num)
-
 theorem shape_of_center_ne_bot
     (hG : GenericKnownFacts) (hF : E2ComponentFacts) {X : Type} [Group X] [Finite X]
     (hgen : Gen4 X) {K : Subgroup X} (hcomp : InC2 ↥K ∨ InU2 ↥K) (hcen : center ↥K ≠ ⊥) :
@@ -35,7 +23,7 @@ theorem shape_of_center_ne_bot
   · exfalso
     obtain ⟨hq, hmod⟩ := hU
     rcases hmod with hL2 | hA7 | ⟨hL34, hel, -⟩
-    · exact hcen (center_eq_bot_of_isL2Model (isL2Model_of_hasL2Model (hasL2Model_gt_three' hL2)))
+    · exact hcen (center_eq_bot_of_isL2Model (isL2Model_of_hasL2Model (S1.Exo.nb_hasL2Model_gt_three hL2)))
     · exact hcen (center_eq_bot_of_isA7Model hA7)
     · have hexp : Monoid.exponent ↥(center ↥K) ≠ 4 := by
         intro h

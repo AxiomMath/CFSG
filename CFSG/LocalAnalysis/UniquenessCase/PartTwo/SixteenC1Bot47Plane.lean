@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Kernel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Std
 public import CFSG.LocalAnalysis.StronglyEmbedded.PSubgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -62,7 +64,7 @@ theorem s16c1_cent_conj_le {M V : Subgroup G} (hV : IsElemAbelian 2 V) (hV64 : N
       rw [hA'def]
       exact E3.conjSubgroup_mono_left h⁻¹ hAV
     rwa [E3.conjSubgroup_conj_inv] at h1
-  have hcard : Nat.card ↥A' = Nat.card ↥A := E3.card_conjSubgroup A h⁻¹
+  have hcard : Nat.card ↥A' = Nat.card ↥A := S153E.card_conjSubgroup153 A h⁻¹
   have hA' : 4 ≤ Nat.card ↥A' := by rw [hcard]; exact hA
   have hle : centralizer (A' : Set G) ≤ M := s16c1_cent_le_M hV hV64 hr hA'V hA'
   calc centralizer (A : Set G)
@@ -187,19 +189,6 @@ theorem s16c1_plane_mem_M (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
   rw [hdisj] at hle
   exact hRne (le_bot_iff.mp hle)
 
-omit [Finite G] in
-private theorem s16c1_eq_one_or_eq_of_mem_zpowers {a b : G} (ha : a ^ 2 = 1)
-    (hb : b ∈ Subgroup.zpowers a) : b = 1 ∨ b = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h2 : a ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact ha
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
 theorem s16c1_card_sup_zpowers {z w : G} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1) (hw2 : w ^ 2 = 1)
     (hzw : z * w = w * z) (hw : w ∉ Subgroup.zpowers z) :
     Nat.card ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers w) = 4 := by
@@ -210,7 +199,7 @@ theorem s16c1_card_sup_zpowers {z w : G} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1) (hw2 
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_zpow hzw m n).eq
-  have hprod := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute
+  have hprod := card_sup_mul_card_inf_of_comm
     (A := Subgroup.zpowers z) (B := Subgroup.zpowers w) hcomm
   have hcz : Nat.card ↥(Subgroup.zpowers z) = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hz2 hz1]
@@ -218,7 +207,7 @@ theorem s16c1_card_sup_zpowers {z w : G} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1) (hw2 
     rw [Nat.card_zpowers, orderOf_eq_prime hw2 hw1]
   have hinf : Subgroup.zpowers z ⊓ Subgroup.zpowers w = ⊥ := by
     refine eq_bot_iff.2 fun y hy => ?_
-    rcases s16c1_eq_one_or_eq_of_mem_zpowers hz2 hy.1 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hy.1 with h1 | h1
     · exact h1
     · exfalso
       have hzW : z ∈ Subgroup.zpowers w := h1 ▸ hy.2
@@ -235,7 +224,7 @@ theorem s16c1_core_bot (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = 
     ∀ h ∈ centralizer ({z} : Set G),
       ¬ uOne V z ⊓ conjSubgroup (uOne V z) h ≤ Subgroup.zpowers z → h ∈ D.M := by
   intro h hh hnot
-  rw [IsConcreteLE.not_le_iff_exists] at hnot
+  rw [not_le_iff_exists_mem_notMem] at hnot
   obtain ⟨w, hw, hwz⟩ := hnot
   have hwV : w ∈ V := (show uOne V z ≤ V from inf_le_left) hw.1
   have hz2 : z ^ 2 = 1 := hV.2 z hz

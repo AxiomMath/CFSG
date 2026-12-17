@@ -5,6 +5,9 @@ public import Certificates.Data.Kernel.P0Vis
 public import Mathlib.Algebra.Order.Ring.Nat
 public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Order.SuccPred.Nat
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -71,12 +74,6 @@ theorem par16_eq_pbT (x : ℕ) : par16 x = (pbT x 16).toNat := by
   rw [← h1, Nat.and_one_is_mod, Nat.testBit_zero]
   rcases Nat.mod_two_eq_zero_or_one (pf (pf (pf (pf x 8) 4) 2) 1) with h | h <;> simp [h]
 
-theorem beq_land_one (c : ℕ) : Nat.beq (Nat.land c 1) 1 = c.testBit 0 := by
-  rw [Nat.testBit_zero]
-  change Nat.beq (c &&& 1) 1 = _
-  rw [Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one c with h | h <;> rw [h] <;> rfl
-
 theorem notMem_xor {M' W : Finset ℕ} (hW : XorClosed W) (hidx : IdxTwo M' W) {a b : ℕ}
     (ha : a ∈ M') (hb : b ∈ M') :
     decide (a ^^^ b ∉ W) = (decide (a ∉ W) ^^ decide (b ∉ W)) := by
@@ -92,11 +89,6 @@ theorem notMem_xor {M' W : Finset ℕ} (hW : XorClosed W) (hidx : IdxTwo M' W) {
     simp [haW, hbW, this]
   · simp [haW, hbW, hidx a ha b hb haW hbW]
 
-theorem and_div_two (a b : ℕ) : (a &&& b) / 2 = (a / 2) &&& (b / 2) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [← Nat.testBit_succ, Nat.testBit_and, Nat.testBit_and, ← Nat.testBit_succ, ← Nat.testBit_succ]
-
 theorem lAct_notMem {M' W : Finset ℕ} (hM : XorClosed M') (hW : XorClosed W)
     (hidx : IdxTwo M' W) : ∀ g : List ℕ, (∀ x ∈ g, x ∈ M') → ∀ c,
       lAct g c ∈ M' ∧ decide (lAct g c ∉ W) = pbT (phiW W g &&& c) g.length
@@ -110,7 +102,7 @@ theorem lAct_notMem {M' W : Finset ℕ} (hM : XorClosed M') (hW : XorClosed W)
     have hx : x ∈ M' := hg x (List.mem_cons_self ..)
     have hdef : lAct (x :: g) c = (if c.testBit 0 then x else 0) ^^^ lAct g (Nat.shiftRight c 1) := by
       change Nat.xor (bif Nat.beq (Nat.land c 1) 1 then x else 0) (lAct g (Nat.shiftRight c 1)) = _
-      rw [beq_land_one]
+      rw [KS.ON.land_one_beq]
       cases c.testBit 0 <;> rfl
     have hu : (if c.testBit 0 then x else 0) ∈ M' := by
       split_ifs
@@ -131,7 +123,7 @@ theorem lAct_notMem {M' W : Finset ℕ} (hM : XorClosed M') (hW : XorClosed W)
       split_ifs <;> omega
     refine ⟨by rw [hdef]; exact hM.2 _ hu _ ht, ?_⟩
     rw [hdef, notMem_xor hW hidx hu ht, hχu, hχ, List.length_cons, pbT_succ_bot, Nat.testBit_and,
-      hφ0, and_div_two, hφ2, hsh, Bool.and_comm]
+      hφ0, land_div_two, hφ2, hsh, Bool.and_comm]
 
 theorem lAct_mem_of_par16 {M' W : Finset ℕ} (hM : XorClosed M') (hW : XorClosed W)
     (hidx : IdxTwo M' W) {g : List ℕ} (hg : ∀ x ∈ g, x ∈ M') (hlen : g.length ≤ 16) {c : ℕ}

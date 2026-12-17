@@ -36,13 +36,13 @@ variable {G' : Type} [Group G']
 theorem map_layerCent (φ : G ≃* G') (I B : Subgroup G) :
     (layerCent I B).map φ.toMonoidHom = layerCent (I.map φ.toMonoidHom) (B.map φ.toMonoidHom) := by
   rw [layerCent, layerCent, map_inSubgroup_layer, Subgroup.map_inf_eq _ _ _ φ.injective,
-    map_centralizer_mulEquiv, Subgroup.coe_map]
+    ggKGLe_map_centralizer, Subgroup.coe_map]
   rfl
 
 theorem map_centralizer_subgroup (φ : G ≃* G') (Y : Subgroup G) :
     (Subgroup.centralizer (Y : Set G)).map φ.toMonoidHom =
       Subgroup.centralizer ((Y.map φ.toMonoidHom : Subgroup G') : Set G') := by
-  rw [map_centralizer_mulEquiv, Subgroup.coe_map]
+  rw [ggKGLe_map_centralizer, Subgroup.coe_map]
   rfl
 
 theorem OrderThreeAt.map (φ : G ≃* G') {I A B : Subgroup G} (h : OrderThreeAt I A B) :
@@ -81,7 +81,7 @@ theorem map_inSubgroup_layer_of_injective {G' : Type} [Group G'] {f : G →* G'}
       ((CFSG.layer X).map (X.equivMapOfInjective f hf).toMonoidHom).map (X.map f).subtype := by
     rw [inSubgroup, Subgroup.map_map, Subgroup.map_map]
     rfl
-  rw [e1, layer_map_mulEquiv', inSubgroup]
+  rw [e1, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer, inSubgroup]
 
 theorem map_layerCent_subgroupOf {I B : Subgroup G} (hBI : B ≤ I) :
     (layerCent (⊤ : Subgroup I) (B.subgroupOf I)).map I.subtype = layerCent I B := by

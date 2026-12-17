@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Harada75Isom
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,8 +27,6 @@ instance : Inv Heis := ⟨fun a => ⟨a.w, a.k + beta a.w a.w⟩⟩
 @[simp] theorem inv_w (a : Heis) : (a⁻¹).w = a.w := rfl
 @[simp] theorem inv_k (a : Heis) : (a⁻¹).k = a.k + beta a.w a.w := rfl
 
-theorem two_eq_zero : (2 : ZMod 2) = 0 := by decide
-
 instance : Group Heis where
   mul_assoc a b c := by
     refine Heis.ext ?_ ?_
@@ -45,7 +44,7 @@ instance : Group Heis where
     refine Heis.ext ?_ ?_
     · simp only [mul_w, inv_w, one_w]
       exact CharTwo.add_self_eq_zero _
-    · simp only [mul_k, inv_k, inv_w, one_k, beta]; ring_nf; simp [two_eq_zero]
+    · simp only [mul_k, inv_k, inv_w, one_k, beta]; ring_nf; simp [zmod_two_two]
 
 instance : Fintype Heis :=
   Fintype.ofEquiv (W₀ × ZMod 2)

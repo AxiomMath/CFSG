@@ -29,7 +29,7 @@ structure EIH (r n : ℕ) : Prop where
   t4 : Thm4RTwinBelow r n
 
 theorem EIH.mono {r m n : ℕ} (h : m ≤ n) (H : EIH r n) : EIH r m :=
-  ⟨cit3Below_mono h H.cit, TL4.Induct.tightBelowR_mono h H.tbelow, H.twin.mono h, H.t4.mono h⟩
+  ⟨CFSG.ClassicalInvolution.Q3.CIT3Below.mono h H.cit, TL4.Induct.tightBelowR_mono h H.tbelow, H.twin.mono h, H.t4.mono h⟩
 
 structure EStand (r : ℕ) {G : Type} [Group G] [Finite G] (Ω : Set (Subgroup G)) (K : Subgroup G)
     (S : Sylow 2 G) (R W : Subgroup G) : Prop where

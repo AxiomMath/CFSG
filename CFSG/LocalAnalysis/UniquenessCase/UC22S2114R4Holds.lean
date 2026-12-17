@@ -27,20 +27,6 @@ open CFSG.ComponentClassification.CatLeaf (lieOrderDivisor)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.HardMathSupport.Lang.Coordinator (OuterFixedOrderBoundAt)
 
-private theorem two_pow_sub_one_dvd_two_pow_two_mul_sub_one (f : ℕ) :
-    2 ^ f - 1 ∣ 2 ^ (2 * f) - 1 := by
-  have h := Nat.pow_sub_pow_dvd_pow_sub_pow (x := 2) (y := 1) (Dvd.intro_left 2 rfl :
-    f ∣ 2 * f)
-  rwa [one_pow, one_pow] at h
-
-private theorem two_pow_add_one_dvd_two_pow_two_mul_sub_one (f : ℕ) :
-    2 ^ f + 1 ∣ 2 ^ (2 * f) - 1 := by
-  refine ⟨2 ^ f - 1, ?_⟩
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  rw [mul_comm 2 f, pow_mul]
-  zify [h1, Nat.one_le_pow 2 (2 ^ f) (by omega)]
-  ring
-
 private theorem not_dvd_gcd_of_le_four {r k c : ℕ} (hr5 : 5 ≤ r) (hk0 : 0 < k) (hk : k ≤ 4) :
     ¬ r ∣ Nat.gcd k c := by
   intro h

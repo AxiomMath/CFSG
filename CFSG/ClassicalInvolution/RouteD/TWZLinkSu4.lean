@@ -79,7 +79,7 @@ theorem ne_of_mem_range_su (hp2 : p ≠ 2) (hP1 : LocalOddCentral Ω {x})
   rintro rfl
   obtain ⟨j, hj, hKj⟩ := Λ.exists_other_of_self hp2 h5 hK hz
   have h2 : ∀ w ∈ locImg Ω x M, w ∈ Subgroup.center (locQuot Ω x) := fun w hw =>
-    range_inf_le_center Λ.D hj ⟨hKj hw, hMi hw⟩
+    Balance.Bootstrap.range_inf_range_le_center Λ.D hj ⟨hKj hw, hMi hw⟩
   have hc : Commutes (locImg Ω x M) (locImg Ω x M) := fun u hu v _ =>
     (Subgroup.mem_center_iff.mp (h2 u hu) v).symm
   exact not_commutes_self_of_isClassicalMember hz

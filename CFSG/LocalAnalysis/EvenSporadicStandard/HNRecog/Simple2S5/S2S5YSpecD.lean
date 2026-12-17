@@ -3,9 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5YSpecB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableKP
-public import Certificates.Certificate442202
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableKSpec
+import CFSG.Mathlib.Data.Nat.Init
+import Certificates.Kernel.HN1408.Y442202Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5YFactsK
 
 public section
 
@@ -69,7 +71,7 @@ section Cert
 
 theorem yFacts_of_cert (hP : Nat.card ↥P1408 = 177408000) : YFacts := by
   have hspec := invClasses_classSpec hP
-  have hK : YFactsK := Certificates.certificate442202
+  have hK : YFactsK := KD.HN1408.Y442202.yFactsK
   exact
     { z := centFacts_of_K hspec.1 rfl hK.z
       az := centFacts_of_K hspec.2.1 rfl hK.az

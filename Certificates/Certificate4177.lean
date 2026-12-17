@@ -2,8 +2,8 @@ module
 
 public import Certificates.Data.J4Loc.I5Native
 public import Certificates.Kernel.J4Loc.I5Asm
-public import Certificates.Certificate4008Base
 public import Certificates.Kernel.J4Loc.TrioAsm
+public import CFSG.Sporadic.J4.Local
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.SteinbergBQCyclicFiveSupport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public noncomputable section
 
@@ -46,7 +48,7 @@ theorem avgOp_apply_of_mem [Fintype H] (hodd : Odd (Fintype.card H)) {c : V}
   rw [hk, add_smul, mul_smul, one_smul]
   have h2 : (2 : ℕ) • c = 0 := by
     rw [two_nsmul]
-    exact CFSG.LinearAlgebra.zmod2_vec_add_self c
+    exact f2_add_self c
   rw [smul_comm, h2, smul_zero, zero_add]
 
 theorem avgOp_apply_eq_zero [Fintype H] {w : V} (hw : w ∈ commSpan H) : avgOp H w = 0 := by
@@ -63,7 +65,7 @@ theorem sub_avgOp_mem [Fintype H] (hodd : Odd (Fintype.card H)) (v : V) :
     rw [hk, add_smul, mul_smul, one_smul]
     have h2 : (2 : ℕ) • v = 0 := by
       rw [two_nsmul]
-      exact CFSG.LinearAlgebra.zmod2_vec_add_self v
+      exact f2_add_self v
     rw [smul_comm, h2, smul_zero, zero_add]
   rw [e]
   refine Submodule.sum_mem _ fun x _ => ?_
@@ -183,7 +185,7 @@ theorem exists_sub_eq_of_mem [Finite (LinearMap.GeneralLinearGroup (ZMod 2) V)] 
   have h3 : ∑ x : Q, (if x = 1 then w else 0) = w := by simp
   rw [htu, ← Finset.sum_sub_distrib, Finset.sum_congr rfl fun x _ => h2 x, Finset.sum_sub_distrib,
     hsum, h3, zero_sub]
-  exact neg_eq_of_add_eq_zero_left (CFSG.LinearAlgebra.zmod2_vec_add_self w)
+  exact neg_eq_of_add_eq_zero_left (f2_add_self w)
 
 theorem two_mul_finrank_inf_ker_eq [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) [IsElementaryAbelian p Q] {t : LinearMap.GeneralLinearGroup (ZMod 2) V}
@@ -193,7 +195,7 @@ theorem two_mul_finrank_inf_ker_eq [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fac
     2 * finrank (ZMod 2)
         (W ⊓ LinearMap.ker ((t : V →ₗ[ZMod 2] V) - 1) : Submodule (ZMod 2) V) =
       finrank (ZMod 2) W := by
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   set T : Module.End (ZMod 2) V := (t : V →ₗ[ZMod 2] V) - 1 with hT
   have hTW : ∀ w ∈ W, T w ∈ W := fun w hw => by
     rw [hT, LinearMap.sub_apply, one_apply_eq_self]
@@ -207,7 +209,7 @@ theorem two_mul_finrank_inf_ker_eq [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fac
       map_sub, htt]
     have e : v - (t : V →ₗ[ZMod 2] V) v - ((t : V →ₗ[ZMod 2] V) v - v) =
         (v + v) - ((t : V →ₗ[ZMod 2] V) v + (t : V →ₗ[ZMod 2] V) v) := by abel
-    rw [e, CFSG.LinearAlgebra.zmod2_vec_add_self, CFSG.LinearAlgebra.zmod2_vec_add_self, sub_self]
+    rw [e, f2_add_self, f2_add_self, sub_self]
   have hker : LinearMap.ker TW = LinearMap.range TW := by
     refine le_antisymm (fun w hw => ?_) ?_
     · have h0 : T w = 0 := congrArg Subtype.val hw

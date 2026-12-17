@@ -13,11 +13,9 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Defs
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.LinearUnitaryComps
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Derivation
@@ -59,12 +57,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
@@ -73,11 +68,7 @@ public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
 public import CFSG.RankThree.PartOne.KLCE.Sector
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
@@ -94,11 +85,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Certificate10
 public import Certificates.Certificate100
-public import Certificates.Certificate10050
 public import Certificates.Certificate101
 public import Certificates.Certificate102
 public import Certificates.Certificate103
@@ -114,13 +103,6 @@ public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3
 public import Certificates.Certificate3044
@@ -162,6 +144,21 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Ring.Int.Defs
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -187,22 +184,9 @@ theorem levTwoS3f4_ofFn_vec (n : ℕ) {v : List ℤ} (hv : v.length = n) :
     simp only [levTwoS3f4_vec, List.getElem_ofFn]
     exact List.getD_eq_getElem v 0 h2
 
-theorem levTwoS3f4_foldl_add_eq_sum : ∀ (l : List ℤ) (a : ℤ), l.foldl (· + ·) a = a + l.sum
-  | [], a => by simp
-  | b :: l, a => by
-      rw [List.foldl_cons, levTwoS3f4_foldl_add_eq_sum l (a + b), List.sum_cons]
-      ring
-
-theorem levTwoS3f4_zipWith_ofFn (n : ℕ) (F : ℤ → ℤ → ℤ) (f g : Fin n → ℤ) :
-    List.zipWith F (List.ofFn f) (List.ofFn g) = List.ofFn (fun i => F (f i) (g i)) := by
-  apply List.ext_getElem
-  · simp [List.length_zipWith]
-  · intro i h1 h2
-    rw [List.getElem_zipWith, List.getElem_ofFn, List.getElem_ofFn, List.getElem_ofFn]
-
 theorem levTwoS3f4_dotv_ofFn (n : ℕ) (f g : Fin n → ℤ) :
     levTwoS3f4_dotv (List.ofFn f) (List.ofFn g) = ∑ i, f i * g i := by
-  rw [levTwoS3f4_dotv, levTwoS3f4_zipWith_ofFn, levTwoS3f4_foldl_add_eq_sum, zero_add,
+  rw [levTwoS3f4_dotv, levTwoS3b_zipWith_ofFn, levTwoS3b_foldl_add_eq_sum, zero_add,
     List.sum_ofFn]
 
 theorem levTwoS3f4_symcart_eq :
@@ -246,7 +230,7 @@ theorem levTwoS3f4_reflv_ofFn (g v : Fin (Tag.rank Tag.F4) → ℤ) :
         v i - (2 * levTwoS3f4_ipf (List.ofFn g) (List.ofFn v) /
           levTwoS3f4_ipf (List.ofFn g) (List.ofFn g)) * g i) := by
   dsimp only [levTwoS3f4_reflv]
-  rw [levTwoS3f4_zipWith_ofFn]
+  rw [levTwoS3b_zipWith_ofFn]
 
 theorem levTwoS3f4_vec_reflv {g v : List ℤ}
     (hg : g.length = Tag.rank Tag.F4) (hv : v.length = Tag.rank Tag.F4) :

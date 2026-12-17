@@ -26,15 +26,6 @@ theorem qTwoPhanUniversalAt
   | base => exact qTwoPhanUniversalAt_five hK
   | succ n hn ih => exact qTwoPhanUniversalAt_succ hK hn ih
 
-private theorem bsc_rotSU_ne_one {F : Type} [Field F] (σ : F ≃+* F) :
-    rotSU σ ≠ (1 : CFSG.LieType.Universal.Unitary.SUid σ 2) := by
-  intro h
-  have h' : (0 : F) = 1 := by
-    simpa [rotSU, rotMat] using congrArg
-      (fun g : CFSG.LieType.Universal.Unitary.SUid σ 2 =>
-        (((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 0)) h
-  exact zero_ne_one h'
-
 private theorem bsc_isQuasisimple (hK : Nat.card K = 4) {n : ℕ} (hn : 4 ≤ n) :
     CFSG.IsQuasisimple (Su K 2 1 n) := by
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -44,7 +35,7 @@ private theorem bsc_isQuasisimple (hK : Nat.card K = 4) {n : ℕ} (hn : 4 ≤ n)
       intro hcon
       have h1 : n = 3 := (Prod.mk.inj hcon).1
       omega)).1
-  exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+  exact LocalCores.isQuasisimple_of_mulEquiv
     (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU
       (p := 2) (f := 1) hF n)).symm h
 
@@ -57,7 +48,7 @@ private theorem bsc_exists_ne_one {G : Type} [Group G] {n : ℕ} {H : Subgroup G
     (hn : 1 ≤ n) : ∃ k, ψ k ≠ 1 := by
   obtain ⟨e⟩ := hS.iso ⟨0, by omega⟩
   have hrot : rotSU (unitaryInvolution K 2 1) ≠ 1 :=
-    bsc_rotSU_ne_one (unitaryInvolution K 2 1)
+    ClassicalInvolution.PhanDn.QTwo.rotSU_ne_one (unitaryInvolution K 2 1)
   let x : G := (e (rotSU (unitaryInvolution K 2 1)) : G)
   have hne : x ≠ 1 := by
     intro he

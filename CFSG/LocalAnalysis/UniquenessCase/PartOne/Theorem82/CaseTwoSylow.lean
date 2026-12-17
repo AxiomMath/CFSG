@@ -11,6 +11,8 @@ import CFSG.GroupTheory.PRankCoprimeQuotient
 import CFSG.Quasithin.Vol2.Ch11SKFIto
 import CFSG.LieType.BorelTits.Basic
 import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -117,8 +119,6 @@ private theorem N_isPGroup : IsPGroup 2 d.N := CFSG.LieType.BorelTits.pCoreOf_is
 private theorem N_normal : d.M ≤ Subgroup.normalizer (d.N : Set G) :=
   CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 d.M
 
-private theorem Lf_le_M (i : Fin 3) : d.Lf i ≤ d.M := d.hLM i
-
 theorem Lf_le_L (i : Fin 3) : d.Lf i ≤ d.L := by
   rw [d.hL]
   fin_cases i
@@ -132,8 +132,8 @@ private theorem L_le_normalizer_Lf (i : Fin 3) : d.L ≤ Subgroup.normalizer (d.
 
 private theorem L_le_M : d.L ≤ d.M := by
   rw [d.hL]
-  exact sup_le (sup_le ((SylowThreeData.Lf_le_M d) 0) ((SylowThreeData.Lf_le_M d) 1))
-    ((SylowThreeData.Lf_le_M d) 2)
+  exact sup_le (sup_le ((hLM d) 0) ((hLM d) 1))
+    ((hLM d) 2)
 
 private theorem S_isPGroup : IsPGroup 3 d.S := d.hS.isPGroup
 
@@ -170,7 +170,7 @@ theorem H_ne_bot (i : Fin 3) : d.H i ≠ ⊥ := by
   have hpos : (Nat.card (d.Lf i)).factorization 3 ≠ 0 :=
     (Nat.Prime.factorization_pos_of_dvd Nat.prime_three (Nat.card_pos.ne')
       ((SylowThreeData.three_dvd_card_Lf d) i)).ne'
-  have hlt : 1 < 3 ^ (Nat.card (d.Lf i)).factorization 3 := one_lt_pow' (by norm_num) hpos
+  have hlt : 1 < 3 ^ (Nat.card (d.Lf i)).factorization 3 := one_lt_pow (by norm_num) hpos
   omega
 
 private theorem L_le_normalizer_inf_N :
@@ -412,7 +412,7 @@ private theorem three_part_L :
   have h1 : (Nat.card ↥(d.L)).factorization 3 = (Nat.card d.Q).factorization 3 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup d.Kbar,
       Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+      add_apply, Nat.factorization_eq_zero_of_not_dvd
         (SylowThreeData.three_not_dvd_Kbar d), add_zero]
   have h2 : (Nat.card ((↥(d.Lb 0) × ↥(d.Lb 1)) × ↥(d.Lb 2))).factorization 3
       = (Nat.card d.Q).factorization 3 := by
@@ -420,7 +420,7 @@ private theorem three_part_L :
       Nat.card_congr (QuotientGroup.quotientKerEquivRange d.mu).toEquiv,
       (SylowThreeData.mu_range_top d), Subgroup.card_top,
       Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+      add_apply, Nat.factorization_eq_zero_of_not_dvd
         (SylowThreeData.three_not_dvd_ker_mu d), add_zero]
   have h3 : (Nat.card ((↥(d.Lb 0) × ↥(d.Lb 1)) × ↥(d.Lb 2))).factorization 3
       = (Nat.card ↥(d.Lb 0)).factorization 3 + (Nat.card ↥(d.Lb 1)).factorization 3 +
@@ -430,14 +430,14 @@ private theorem three_part_L :
         (b := Nat.card ↥(d.Lb 2)) (mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')
         (Nat.card_pos.ne'),
       Nat.factorization_mul (a := Nat.card ↥(d.Lb 0)) (b := Nat.card ↥(d.Lb 1))
-        (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply, Finsupp.add_apply]
+        (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply, add_apply]
   have h4 : ∀ i : Fin 3,
       (Nat.card ↥(d.Lb i)).factorization 3 = (Nat.card (d.Lf i)).factorization 3 := by
     intro i
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (d.phi i).ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange (d.phi i)).toEquiv,
       Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+      add_apply, Nat.factorization_eq_zero_of_not_dvd
         ((SylowThreeData.three_not_dvd_ker_phi d) i),
       add_zero]
   rw [h1, ← h2, h3, h4 0, h4 1, h4 2]
@@ -812,8 +812,8 @@ theorem centralizes_A_of_isPGroup {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (i : 
       (Subgroup.mem_normalizer_iff.mp hxL y).mpr h.2⟩⟩
   have : (CFSG.omega₁ ↥(d.H i) (p := 3)).Characteristic := CFSG.omega₁_characteristic ↥(d.H i)
   have hxA : x ∈ Subgroup.normalizer (d.A i : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := d.H i) (K := CFSG.omega₁ ↥(d.H i) (p := 3)) hxH
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := d.H i) (K := CFSG.omega₁ ↥(d.H i) (p := 3)) hxH
   obtain ⟨k, hk⟩ := hx ⟨x, Subgroup.mem_zpowers x⟩
   have hxqk : x ^ (q ^ k) = 1 := by
     have h := congrArg Subtype.val hk

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20g
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 public import CFSG.Holt.General.NoRelevantBasic
 public import CFSG.GroupTheory.CoprimeCovering
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -74,7 +76,7 @@ theorem Ctx23L.exists_mem_B0_not_mem_centralizer_Z {D : Data G} {Ch : Choice2011
       have hsub := Nat.dvd_sub hplus hrdvd
       rwa [show (2 ^ m + 1) - (2 ^ m - 1) = 2 by
         have := Nat.one_le_two_pow (n := m); omega] at hsub
-    exact (CFSG.GroupTheory.SuzukiTwoGroup.odd_two_pow_sub_one (by omega)).not_two_dvd_nat
+    exact (odd_two_pow_sub_one' (by omega)).not_two_dvd_nat
       ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp htwo ▸ hrdvd)
 
 theorem mem_uniqueSet_of_isStronglyPEmbedded {M : Subgroup G} {q : ℕ} (hq : q.Prime)
@@ -109,7 +111,7 @@ theorem isSylowOf_map_piBarInf {D : Data G} {K : Subgroup G} (hK : K ∈ calC D.
       (((D.T ⊓ K).subgroupOf K).map (piBarInf K)) ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTK : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ K) K :=
-    uc22p2214_isSylowOf_inf (Q := G) D.sylowM hK.1
+    ABGLocalTools.IsSylowOf.inf_of_isSubnormal (G := G) D.sylowM hK.1
   have hTK' : CFSG.ABGLocalTools.IsSylowOf 2 ((D.T ⊓ K).subgroupOf K) ⊤ := by
     rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff K]
     rw [Subgroup.map_subgroupOf_eq_of_le hTK.le]
@@ -119,7 +121,7 @@ theorem isSylowOf_map_piBarInf {D : Data G} {K : Subgroup G} (hK : K ∈ calC D.
     simpa [piBarInf] using
       (QuotientGroup.mk'_surjective (Subgroup.center (BarInf K))).comp
         (QuotientGroup.mk'_surjective (CFSG.solvableRadical ↥K))
-  have hmap := CFSG.Holt.General.NoRelevant.isSylowOf_map hTK' (piBarInf K)
+  have hmap := ComponentClassification.RankTwoSporadic.IsSylowOf.map hTK' (piBarInf K)
   rwa [Subgroup.map_top_of_surjective _ hsurj] at hmap
 
 omit [Finite G] in
@@ -214,7 +216,7 @@ theorem exists_pow_orderOf_eq_of_coprime_map {H Q : Type} [Group H] [Finite H] [
   · have hdj : Nat.Coprime (orderOf (x ^ d)) j := hdord.symm ▸ hrj
     rw [pow_mul, hdj.orderOf_pow, hdord]
 
-private theorem exists_mul_mem_inf_centralizer_of_pCore {K : Subgroup G} {b x : G}
+public theorem exists_mul_mem_inf_centralizer_of_pCore {K : Subgroup G} {b x : G}
     (hbN : b ∈ Subgroup.normalizer (K : Set G)) (hbodd : Odd (orderOf b))
     (hxK : x ∈ K) (hfix : b * x * b⁻¹ * x⁻¹ ∈ CFSG.Open.pCoreOf 2 K) :
     ∃ y : ↥K, (y : G) ∈ Subgroup.centralizer ({b} : Set G) ∧
@@ -233,7 +235,7 @@ private theorem exists_mul_mem_inf_centralizer_of_pCore {K : Subgroup G} {b x : 
     infer_instance
   have hRnorm : R ≤ Subgroup.normalizer (N : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    exact (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 ↥K)) hbN
   have hN2 : IsPGroup 2 N := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K
   have : Group.IsNilpotent ↥N := hN2.isNilpotent
@@ -250,7 +252,7 @@ private theorem exists_mul_mem_inf_centralizer_of_pCore {K : Subgroup G} {b x : 
     CFSG.GroupTheory.exists_mul_mem_inf_centralizer_of_commutator_mem
       (X := K) (N := N) (R := R) hNX hNnormal hRnorm hsolv hcop hxK hxR
   have hncore : (⟨n, hNX hnN⟩ : ↥K) ∈ CFSG.pCore 2 ↥K :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) ⟨n, hNX hnN⟩).mp (by simpa [N] using hnN)
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) ⟨n, hNX hnN⟩).mp (by simpa [N] using hnN)
   let y0 : ↥K := ⟨x * n, (Subgroup.mem_inf.mp hyinf).1⟩
   refine ⟨y0, ?_, ?_⟩
   · rw [Subgroup.mem_centralizer_singleton_iff]

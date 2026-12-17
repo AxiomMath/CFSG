@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalCo1Tw
 public import CFSG.Sporadic.Co1Patterson.AmalgamIn
 public import CFSG.Sporadic.Co1Patterson.AmalgamInnerMain
 public import CFSG.Sporadic.Co1Patterson.AmalgamRigidEdge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,17 +15,6 @@ namespace CFSG.ComponentClassification.RankTwoExceptional.HoltFree
 
 open Subgroup CFSG.Sporadic.Co1Patterson
 open CFSG.LargeExtraspecial.S14 (PattersonCo1Hyp)
-
-theorem card_centralizer_apply {U V : Type*} [Group U] [Group V] (e : U ≃* V) (a : U) :
-    Nat.card (centralizer ({e a} : Set V)) = Nat.card (centralizer ({a} : Set U)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
-  simp only [mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  exact (commute_map_iff e.injective).symm
-
-theorem card_centralizer_subtype {X : Type*} [Group X] (Y : Subgroup X) (y : Y) :
-    Nat.card (centralizer ({y} : Set Y)) = Nat.card ↥(Y ⊓ centralizer ({(y : X)} : Set X)) := by
-  rw [← CFSG.Sporadic.Co1Patterson.map_centralizer_subtype,
-    card_map_of_injective Y.subtype_injective]
 
 theorem center_eq_bot_of_mulEquiv {Y : Type*} [Group Y]
     (e : Y ≃* Blueprint.NativeSporadic.Co1) : center Y = ⊥ := by
@@ -91,7 +81,7 @@ theorem exists_co1TwoCSetting (h : PattersonCo1Hyp X t) {Y : Subgroup X}
     exact mem_bot.mpr (congrArg Subtype.val hcZ)
   have hct : Nat.card (centralizer ({e ⟨t, htY⟩} : Set Blueprint.NativeSporadic.Co1)) =
       89181388800 := by
-    rw [card_centralizer_apply, card_centralizer_subtype, inf_of_le_right hCY,
+    rw [card_centralizer_equiv, card_centralizer_subgroup, inf_of_le_right hCY,
       card_centralizer h]
   obtain ⟨ψ, hψ⟩ : ∃ ψ : normalizer (Y : Set X) →* Blueprint.NativeSporadic.Co1,
       ∀ (u : X) (hu : u ∈ normalizer (Y : Set X)), ψ ⟨u, hu⟩ = e ⟨u, hN hu⟩ := by
@@ -140,7 +130,7 @@ theorem centralizer_le (h2C : Co1TwoCControl) (h : PattersonCo1Hyp X t) {Y : Sub
   have h2 : ∀ {v : X} (hv : v ∈ Y), orderOf v = 2 → orderOf (⟨v, hv⟩ : Y) = 2 :=
     fun hv hv2 => (Subgroup.orderOf_mk _ hv).trans hv2
   have hct : Nat.card (centralizer ({(⟨t, htY⟩ : Y)} : Set Y)) = 89181388800 := by
-    rw [card_centralizer_subtype, inf_of_le_right hCY, card_centralizer h]
+    rw [card_centralizer_subgroup, inf_of_le_right hCY, card_centralizer h]
   rcases hcls ⟨u, hu⟩ (h2 hu hu2) with hr | hr | hr
   · have hta : IsConj a ⟨t, htY⟩ := by
       rcases hcls ⟨t, htY⟩ (h2 htY h.orderOf_eq) with ht | ht | ht
@@ -157,10 +147,10 @@ theorem centralizer_le (h2C : Co1TwoCControl) (h : PattersonCo1Hyp X t) {Y : Sub
     rw [hyu] at hle
     exact hle.trans hN
   · refine h2B u hu hu2 ?_
-    rw [← card_centralizer_subtype Y ⟨u, hu⟩, ← Subgroup.card_centralizer_of_isConj hr, hCb]
+    rw [← card_centralizer_subgroup Y ⟨u, hu⟩, ← Subgroup.card_centralizer_of_isConj hr, hCb]
   · refine (h2C X Y ψ hS.act hZ hS.oddCent t htY h.orderOf_eq hS.central hS.unique u hu hu2
       ?_).trans hN
-    rw [hψ u hu, card_centralizer_apply, ← Subgroup.card_centralizer_of_isConj hr, hCc]
+    rw [hψ u hu, card_centralizer_equiv, ← Subgroup.card_centralizer_of_isConj hr, hCc]
 
 theorem eq_top_of_co1_le_holtFree (h2C : Co1TwoCControl) (h : PattersonCo1Hyp X t)
     {Y : Subgroup X} (e : Y ≃* Blueprint.NativeSporadic.Co1)

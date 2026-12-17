@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.SU3Torus
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.RankOne
 import CFSG.LocalAnalysis.UniquenessCase.Lie.SL2
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -15,17 +17,6 @@ theorem uc22pwsu3_odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1)
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   have := Nat.one_le_two_pow (n := k)
   exact ⟨2 ^ k - 1, by rw [pow_succ]; omega⟩
-
-theorem uc22pwsu3_odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  exact ⟨2 ^ k, by rw [pow_succ]; ring⟩
-
-theorem uc22pwsu3_coprime_two_pow {n : ℕ} (hn : 1 ≤ n) : Nat.Coprime (2 ^ n - 1) (2 ^ n + 1) := by
-  have h1 : 2 ^ n + 1 = (2 ^ n - 1) + 2 := by
-    have := Nat.one_le_two_pow (n := n)
-    omega
-  rw [h1, Nat.coprime_self_add_right]
-  exact (uc22pwsu3_odd_two_pow_sub_one hn).coprime_two_right
 
 theorem uc22pwsu3_sq_sub_one {n : ℕ} (_hn : 1 ≤ n) : (2 ^ n) ^ 2 - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
   obtain ⟨m, hm⟩ : ∃ m, 2 ^ n = m + 1 := ⟨2 ^ n - 1, by have := Nat.one_le_two_pow (n := n); omega⟩
@@ -41,7 +32,7 @@ theorem uc22pwsu3_frob_core {K : Type} [Field K] [Finite K] [CharP K 2] (ϑ : K 
     (h : ∀ c : Kˣ, ∃ d : K, ∀ x : K, ϑ ((c : K) * x) = d * ϑ x) :
     ∃ i : ℕ, ∀ c d : K, (∀ x : K, ϑ (c * x) = d * ϑ x) → d = c ^ 2 ^ i := by
   obtain ⟨a, σ', hσ'⟩ := uc22pwr1_semilinear ϑ h
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow σ'
+  obtain ⟨i, hi⟩ := exists_frob_pow σ'
   refine ⟨i, fun c d hd => ?_⟩
   have h1 := hd 1
   rw [mul_one] at h1
@@ -189,13 +180,6 @@ section Datum
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
 
-theorem uc22pwsu3_hnorm (hF : Nat.card F = (2 ^ n) ^ 2) :
-    ∀ x : F, unitaryInvolution F 2 n x = x → ∃ a, unitaryInvolution F 2 n a * a = x := by
-  intro x hx
-  rcases eq_or_ne x 0 with rfl | hx0
-  · exact ⟨0, by simp⟩
-  · exact CFSG.ClassicalGroups.Unitary.exists_norm_eq_of_fixed hF hx hx0
-
 theorem uc22pwsu3X_isPGroup (hF : Nat.card F = (2 ^ n) ^ 2) :
     IsPGroup 2 (uc22pwsu3X (unitaryInvolution_involutive hF)) :=
   IsPGroup.of_card (n := 3 * n) (by rw [card_rootGroup_three hF, ← pow_mul, mul_comm])
@@ -212,7 +196,7 @@ theorem uc22pwsu3X_index (hn : 1 ≤ n) (hF : Nat.card F = (2 ^ n) ^ 2) :
   have heven : Even ((2 ^ n) ^ 3) :=
     Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, by omega⟩, by norm_num⟩
   have hodd : Odd ((2 ^ n - 1) * (2 ^ n + 1) * ((2 ^ n) ^ 3 + 1)) :=
-    ((uc22pwsu3_odd_two_pow_sub_one hn).mul (uc22pwsu3_odd_two_pow_add_one hn)).mul heven.add_one
+    ((uc22pwsu3_odd_two_pow_sub_one hn).mul (odd_two_pow_add_one_of_pos hn)).mul heven.add_one
   intro hd
   exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hd)
 
@@ -232,7 +216,7 @@ theorem uc22pwr1_datum_su3 (hn : 1 ≤ n) (hF : Nat.card F = (2 ^ n) ^ 2) :
     uc22pwsu3_levelTorus_le_normalizer hσ, ?_, uc22pwsu3_levelWeyl_sq hσ hζ, ?_,
     uc22pwsu3_normalizer_sup_eq_top hσ hnorm htop hζ, ?_⟩
   · rw [hcard, uc22pwsu3_sq_sub_one hn]
-    exact (uc22pwsu3_odd_two_pow_sub_one hn).mul (uc22pwsu3_odd_two_pow_add_one hn)
+    exact (uc22pwsu3_odd_two_pow_sub_one hn).mul (odd_two_pow_add_one_of_pos hn)
   · intro p _ hpd
     rw [hcard, uc22pwsu3_sq_sub_one hn]
     exact hpd.mul_right _

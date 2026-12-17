@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NextBlock
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricTwoFlagQuadratic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -95,7 +100,7 @@ theorem eq_of_flagCoord [Finite X] {B P Q₀ Y I : Subgroup X} (κ : X → FlagW
       zero_mem' := ⟨1, one_mem _, hκ1⟩
       smul_mem' := by
         rintro c _ ⟨y, hy, rfl⟩
-        rcases zmod_two_eq_zero_or_eq_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · exact ⟨1, one_mem _, by rw [hκ1, zero_smul]⟩
         · exact ⟨y, hy, by rw [one_smul]⟩ }
   have hWmem : ∀ v, v ∈ W ↔ ∃ y ∈ Y, κ y = v := fun v => Iff.rfl
@@ -173,10 +178,6 @@ theorem eq_of_flagCoord [Finite X] {B P Q₀ Y I : Subgroup X} (κ : X → FlagW
     exact mul_mem hy (hQY hq)
   exact (Subgroup.eq_of_le_of_card_ge hPY (by rw [hYcard, hPcard])).symm
 
-theorem pow_val_add_of_sq {g : X} (hg : g ^ 2 = 1) (m n : ZMod 2) :
-    g ^ (m + n).val = g ^ m.val * g ^ n.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hg, pow_add]
-
 end Generic
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {b : BilinForm (ZMod 2) V}
@@ -235,7 +236,7 @@ theorem labJ_ptB₁ : labJ he φ (ptB₁ he hb φ hzC hz) = 0 := by
 
 theorem labJ_of_mem_zpowers {x : G} (hx : x ∈ zpowers (ptB₁ he hb φ hzC hz)) :
     labJ he φ x = 0 := by
-  rcases eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hx with rfl | rfl
+  rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hx with rfl | rfl
   · exact labJ_one he φ
   · exact labJ_ptB₁ he hb φ hzC hz
 
@@ -246,7 +247,7 @@ theorem mem_zpowers_of_labJ {x : G} (hx : x ∈ 𝒜₁ ⊓ 𝒜₂) (h : labJ h
   have hy : y = 0 := congrFun h 0
   have hy' : y' = 0 := congrFun h 1
   subst hy hy'
-  rcases zmod_two_eq_zero_or_eq_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · have h0 : jSym 0 0 0 = 0 := Subtype.ext (by
       ext i j
       fin_cases i <;> fin_cases j <;> rfl)
@@ -337,7 +338,7 @@ theorem commLab_of_comm {g h : G} (hgh : g * h = h * g) : commLab he φ g h = 0 
 
 theorem commLab_pow_left (g h : G) (n : ZMod 2) :
     commLab he φ (g ^ n.val) h = n • commLab he φ g h := by
-  rcases zmod_two_eq_zero_or_eq_one n with rfl | rfl
+  rcases zmod2_cases n with rfl | rfl
   · rw [ZMod.val_zero, pow_zero, zero_smul]
     exact commLab_of_comm he φ (by rw [one_mul, mul_one])
   · rw [ZMod.val_one, pow_one, one_smul]
@@ -384,7 +385,7 @@ theorem degree64_block_comm {C₁ D₂ C₂ K₀ P B : Subgroup G}
   classical
   have hzB : z ∈ B := by
     rw [hB]
-    exact mem_sup_left (mem_sup_left (mem_sup_left (mem_zpowers z)))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers z)))
   have hA₁B' : 𝒜₁ ≤ B := by
     rw [hB]
     exact le_sup_right.trans (le_sup_left.trans le_sup_left)
@@ -414,9 +415,9 @@ theorem degree64_block_comm {C₁ D₂ C₂ K₀ P B : Subgroup G}
   have hAL : 𝒜₁ ≤ L := pullSub_le φ _
   have hzL : ∀ x ∈ L, x * z = z * x := fun x hx => mul_comm_z hzC hx
   have hC₂c : ∀ x ∈ C₂, ∀ y ∈ C₂, x * y = y * x := fun x hx y hy =>
-    comm_of_sq_eq_one hC₂sq hx hy
+    ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hC₂sq hx hy
   have hA₁c : ∀ x ∈ 𝒜₁, ∀ y ∈ 𝒜₁, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_isElementaryAbelian (ptA_facts he hb hnd φ).2.1 hx hy
+    Sporadic.LySchreier.ea_comm (ptA_facts he hb hnd φ).2.1 hx hy
   have hJB : ∀ j ∈ 𝒜₁ ⊓ 𝒜₂, ∀ x ∈ B, j * x = x * j := by
     have hle : B ≤ centralizer ((𝒜₁ ⊓ 𝒜₂ : Subgroup G) : Set G) := by
       rw [hB]
@@ -436,7 +437,7 @@ theorem degree64_block_comm {C₁ D₂ C₂ K₀ P B : Subgroup G}
       have h1 := inv_mem h
       rwa [show (s⁻¹ * t⁻¹ * s * t)⁻¹ = t⁻¹ * s⁻¹ * t * s by group] at h1
   have hzpow : ∀ s ∈ zpowers z, ∀ x ∈ B, s⁻¹ * x⁻¹ * s * x ∈ 𝒜₁ ⊓ 𝒜₂ := fun s hs x hx => by
-    rcases eq_one_or_eq_of_mem_zpowers hz hs with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz hs with h | h
     · rw [h, show (1 : G)⁻¹ * x⁻¹ * 1 * x = 1 by group]
       exact one_mem _
     · rw [h, show z⁻¹ * x⁻¹ * z * x = z⁻¹ * (x⁻¹ * z * x) by group]
@@ -512,7 +513,7 @@ theorem degree64_next_unique [Finite G] {D₁ C₁ D₂ C₂ K₀ P B F₁ : Sub
   classical
   have hzB : z ∈ B := by
     rw [hB]
-    exact mem_sup_left (mem_sup_left (mem_sup_left (mem_zpowers z)))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers z)))
   have hA₁B' : 𝒜₁ ≤ B := by
     rw [hB]
     exact le_sup_right.trans (le_sup_left.trans le_sup_left)
@@ -547,9 +548,9 @@ theorem degree64_next_unique [Finite G] {D₁ C₁ D₂ C₂ K₀ P B F₁ : Sub
   have hA₂L : 𝒜₂ ≤ L := pullSub_le φ _
   have hzL : ∀ x ∈ L, x * z = z * x := fun x hx => mul_comm_z hzC hx
   have hC₂c : ∀ x ∈ C₂, ∀ y ∈ C₂, x * y = y * x := fun x hx y hy =>
-    comm_of_sq_eq_one hC₂sq hx hy
+    ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hC₂sq hx hy
   have hA₁c : ∀ x ∈ 𝒜₁, ∀ y ∈ 𝒜₁, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_isElementaryAbelian (ptA_facts he hb hnd φ).2.1 hx hy
+    Sporadic.LySchreier.ea_comm (ptA_facts he hb hnd φ).2.1 hx hy
   have hIJ : zpowers (ptB₁ he hb φ hzC hz) ≤ 𝒜₁ ⊓ 𝒜₂ := zpowers_ptB₁_le he hb φ hzC hz
   have hJK₀ : 𝒜₁ ⊓ 𝒜₂ ≤ K₀ := by
     rw [hK₀]
@@ -622,8 +623,8 @@ theorem degree64_next_unique [Finite G] {D₁ C₁ D₂ C₂ K₀ P B F₁ : Sub
     have hc1 : Commute (a₁ ^ y.val * a₂ ^ y'.val) (z ^ t₀.val) :=
       ((hza₁.pow_pow _ _).mul_left (hza₂.pow_pow _ _))
     have hc2 : Commute (a₂ ^ y'.val) (a₁ ^ y₀.val) := ha₁a₂.symm.pow_pow _ _
-    rw [pow_val_add_of_sq hz2, pow_val_add_of_sq (hsqA a₁ ha₁A),
-      pow_val_add_of_sq (hsqA a₂ ha₂A)]
+    rw [pow_val_add_two hz2, pow_val_add_two (hsqA a₁ ha₁A),
+      pow_val_add_two (hsqA a₂ ha₂A)]
     calc z ^ t.val * a₁ ^ y.val * a₂ ^ y'.val * (z ^ t₀.val * a₁ ^ y₀.val * a₂ ^ y₀'.val) =
         z ^ t.val * ((a₁ ^ y.val * a₂ ^ y'.val) * z ^ t₀.val) * a₁ ^ y₀.val * a₂ ^ y₀'.val := by
           simp only [mul_assoc]
@@ -638,7 +639,7 @@ theorem degree64_next_unique [Finite G] {D₁ C₁ D₂ C₂ K₀ P B F₁ : Sub
       (z ^ t.val * a₁ ^ y.val * a₂ ^ y'.val)⁻¹ = z ^ t.val * a₁ ^ y.val * a₂ ^ y'.val := by
     intro t y y'
     refine inv_eq_of_mul_eq_one_right ?_
-    rw [hs_mul, zmod_two_add_self_eq_zero, zmod_two_add_self_eq_zero, zmod_two_add_self_eq_zero,
+    rw [hs_mul, two_add_self, two_add_self, two_add_self,
       ZMod.val_zero, pow_zero, pow_zero, pow_zero, mul_one, mul_one]
   let T : Subgroup G :=
     { carrier := {x | ∃ t y y' : ZMod 2, ∃ p ∈ P, x = z ^ t.val * a₁ ^ y.val * a₂ ^ y'.val * p}
@@ -683,8 +684,8 @@ theorem degree64_next_unique [Finite G] {D₁ C₁ D₂ C₂ K₀ P B F₁ : Sub
       have hσn : σ n = 1 := by
         rw [hn, map_mul, map_mul, map_pow, map_pow, hyy, hσa₁', hσa₂']
         apply Units.ext
-        rcases zmod_two_eq_zero_or_eq_one y with rfl | rfl <;>
-          rcases zmod_two_eq_zero_or_eq_one y' with rfl | rfl <;>
+        rcases zmod2_cases y with rfl | rfl <;>
+          rcases zmod2_cases y' with rfl | rfl <;>
           simp only [Units.val_mul, Units.val_one, coe_t0Unit, ZMod.val_zero, ZMod.val_one,
             pow_zero, pow_one, mul_one] <;>
           decide

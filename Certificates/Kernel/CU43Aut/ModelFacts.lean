@@ -113,7 +113,7 @@ theorem eq_of_pk {p q : ℕ} {g h : Equiv.Perm (Fin 820)} (hp : Rep 820 (unpack 
 theorem range_of_rep {X : ℕ} {G : Equiv.Perm (Fin 820)} (hX : Rep 820 (unpack 820 10 X) G) :
     allN 820 (fun i => Nat.blt (pg 10 (mask 10) X i) 820) = true :=
   allN_of_forall fun i hi => by
-    rw [← unpack_get hi]
+    rw [← SporSch.unpack_getT hi]
     exact Nat.blt_eq.mpr (hX.lt hi)
 
 theorem mem_of_inPK {X : ℕ} {G : Equiv.Perm (Fin 820)} (hX : Rep 820 (unpack 820 10 X) G)
@@ -210,9 +210,9 @@ theorem norm_spec {u g : ℕ} (hu : u < 2) (hg : g < 2) :
   have hU := rep_T (i := u) (by omega)
   have hUi : Rep 820 (unpack 820 10 (CU43TI u)) (permOfArr 820 (unpack 820 10 (CU43T u)))⁻¹ := by
     rw [← (invEqK_sound (kIn_spec (i := u) (by omega))).1]
-    exact CFSG.KC.Misc.RuInv.P.rep_invCand hU
+    exact CFSG.KS.Raw.rep_invCand hU
   have hm := mem_of_inPK (rep_pc (rep_pc hU hS) hUi) (allN_spec (allN_spec kNorm u hu) g hg)
-  refine (inP_iff (rep_compA hU (rep_compA hS (CFSG.KC.Misc.RuInv.P.rep_invCand hU)))).2 ?_
+  refine (inP_iff (rep_compA hU (rep_compA hS (CFSG.KS.Raw.rep_invCand hU)))).2 ?_
   rwa [← mul_assoc]
 
 theorem normC : normCheck = true := by
@@ -255,7 +255,7 @@ theorem cosetC : cosetCheck = true := by
     have hne : m ≠ 0 := fun h => e (hm0 h)
     have heq : tP k * (tP k')⁻¹ = tP m := by
       rw [← hmk, ← tP_mul_eq hm hk', mul_inv_cancel_right]
-    have hr := rep_compA (rep_tA k) (CFSG.KC.Misc.RuInv.P.rep_invCand (rep_tA k'))
+    have hr := rep_compA (rep_tA k) (CFSG.KS.Raw.rep_invCand (rep_tA k'))
     cases hs : inP (compA 820 (tArr k) (invCand 820 (tArr k')))
     · rfl
     · exact absurd (heq ▸ (inP_iff hr).1 hs) (tP_not_mem hm hne)
@@ -274,7 +274,7 @@ theorem repC : repCheck = true := by
   rw [reps_T j hj, ec]
   refine ⟨(eqA_iff (rep_compA hR hR) rep_idA).2 (eq_of_pk (rep_pc hR hR) rep_pid h1), ?_⟩
   have hm := mem_of_inPK (rep_pc hR (rep_TKI hc)) h2
-  exact (inP_iff (rep_compA hR (CFSG.KC.Misc.RuInv.P.rep_invCand (rep_tA _)))).2 hm
+  exact (inP_iff (rep_compA hR (CFSG.KS.Raw.rep_invCand (rep_tA _)))).2 hm
 
 theorem facts26010 : (permCheck = true) ∧ (normCheck = true) ∧ (relCheck = true) ∧
     (cosetCheck = true) ∧ (multCheck = true) ∧ (repCheck = true) :=

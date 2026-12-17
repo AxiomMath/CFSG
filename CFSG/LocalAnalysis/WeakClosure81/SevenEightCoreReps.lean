@@ -137,7 +137,7 @@ theorem Hyp78.exists_normalizing_reps {V H E J L : Subgroup G} (h : Hyp78 V H E 
     have h2 : (a : Q)⁻¹ * φ ⟨u₁ a, hwH a⟩ = 1 := by rw [← hprod, hone]
     exact (inv_mul_eq_one.mp h2).symm
   have hww : ∀ a, u₁ a * u₁ a = 1 := fun a =>
-    elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.elemAbelian (hU'Ω a)) (hu₁U a)
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian (hU'Ω a)) (hu₁U a)
   have hwcomm : ∀ a b, a ≠ b → ∀ y ∈ ⁅Y, Subgroup.zpowers (u₁ b)⁆,
       ∀ z ∈ ⁅iSub V H E, Subgroup.zpowers (u₁ a)⁆, y * z = z * y := by
     intro a b hab y hy z hz

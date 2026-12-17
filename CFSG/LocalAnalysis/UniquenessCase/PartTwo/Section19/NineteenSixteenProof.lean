@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFact1916Cens
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res3ProofCensus194
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiPi3
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -14,7 +15,7 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open CFSG.RankThree.PartTwo.Sec19.Item19Res3Proof (barMEquiv map_starIm_barMEquiv starImEquiv
   pRank_barM_le false_of_alternating card_pCoreOf_eq isProperParabolic_map barM_inf_ne
-  isSylowTwoOf_inf_of_card twoCore_le_of_asc81bHyp isPGroup_of_asc81bHyp)
+  isSylowTwoOf_inf_of_card isPGroup_of_asc81bHyp)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -85,9 +86,9 @@ theorem p19_16_of_nineThreeTwo (h85 : CFSG.AGLEmbedding.Asc81bEightFive)
     rw [he]
     exact map_starIm_barMEquiv hK.le hinf _
   have hq : CFSG.IsQuasisimple ↥Kb :=
-    CFSG.RankThree.PartTwo.Sec19.Item194Proof.isQuasisimple_of_open hK.component.2.2
+    Quasithin.C126.c126_isQuasisimple_of_open hK.component.2.2
   have hO2 : CFSG.pCore 2 ↥Kb = ⊥ := by
-    rw [← CFSG.pCore_map_iso 2 e, CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot',
+    rw [← CFSG.pCore_map_iso 2 e, Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot,
       Subgroup.map_bot]
   have hrank : ∀ q : ℕ, q.Prime → q ≠ 2 → CFSG.Open.pRank q (⊤ : Subgroup ↥Kb) ≤ 3 := by
     intro q hq' hq2
@@ -115,7 +116,7 @@ theorem p19_16_of_nineThreeTwo (h85 : CFSG.AGLEmbedding.Asc81bEightFive)
       rw [hT'c]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT.1).toEquiv
     have hsyl := isSylowTwoOf_inf_of_card hK.toIsTwoPrimeComponent
-      (twoCore_le_of_asc81bHyp hhyp) (isPGroup_of_asc81bHyp hhyp) hT (by rw [← h1, heq, h2])
+      (AGLEmbedding.BlockCyc.twoCore_le_of_hyp hhyp) (isPGroup_of_asc81bHyp hhyp) hT (by rw [← h1, heq, h2])
     exact ctx19_14_not_inClassXBlock h h15
       (h85 G H S Dsub hX hhyp hK.toIsTwoPrimeComponent hsyl)
   have hlist := hC ↥Kb hq hO2 hcl hrank J T' hJne hNJ hcard

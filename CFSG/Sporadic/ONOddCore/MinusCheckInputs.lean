@@ -1,8 +1,8 @@
 
 module
+public import CFSG.Sporadic.Schreier.ONCheckChainInputs
+public meta import CFSG.Sporadic.Schreier.ONCheckChainInputs
 
-public import CFSG.Sporadic.Schreier.ONCheckChainBase
-public meta import CFSG.Sporadic.Schreier.ONCheckChainBase
 
 public section
 

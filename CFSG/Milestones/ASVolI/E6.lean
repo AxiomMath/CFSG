@@ -19,6 +19,13 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Basic
 public import CFSG.Quasithin.Background.E6Ten
 import CFSG.Quasithin.Background.RonanE611Main
 import CFSG.Quasithin.Background.RonanE68Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
+import CFSG.Shared.Sporadic.Schreier.TitsQTInner
 
 public section
 
@@ -205,7 +212,7 @@ theorem as_E_6_4 : E_6_4 := by
       have hNorm : M ⊓ Subgroup.centralizer (U : Set G) ≤ Subgroup.normalizer
           (((M ⊓ Subgroup.centralizer (U : Set G)) ⊓ Subgroup.centralizer (V : Set G) :
             Subgroup G) : Set G) :=
-        B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hXN)
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hXN)
       exact (iInf₂_le ((M ⊓ Subgroup.centralizer (U : Set G)) ⊓
         Subgroup.centralizer (V : Set G)) ⟨inf_le_left, hNorm, hnd⟩).trans
         (inf_le_inf_right _ inf_le_left)
@@ -267,19 +274,6 @@ theorem as_E_6_5 : E_6_5 := fun G _ _ T M V h U hU =>
     (∀ U ∈ E6.gammaE64 V M, U ⊓ (V ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ →
       CharTwo (Subgroup.centralizer (U : Set G)))
 
-private theorem shultE6_centralizer_singleton {G : Type} [Group G] (z : G) :
-    Subgroup.centralizer ({z} : Set G) =
-      Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hg x hx
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 (SetLike.mem_coe.1 hx)
-    exact (show Commute z g from hg z (Set.mem_singleton z)).zpow_left n
-  · intro hg x hx
-    rw [Set.mem_singleton_iff.1 hx]
-    exact hg z (SetLike.mem_coe.2 (Subgroup.mem_zpowers z))
-
 theorem as_E_6_6 : E_6_6 := by
   intro G _ _ T M V h
   refine ⟨fun U hU => ?_, fun A hAM hA _ => E6.e6_6_two h hAM hA, fun U hU z hz hz1 => ?_,
@@ -293,7 +287,7 @@ theorem as_E_6_6 : E_6_6 := by
     have hU2 : IsPGroup 2 U := h.isPGroup_V.to_le hUV
     have hzpV : Subgroup.zpowers z ≤ V := Subgroup.zpowers_le.2 hzV
     have hzp2 : IsPGroup 2 (Subgroup.zpowers z) := h.isPGroup_V.to_le hzpV
-    rw [shultE6_centralizer_singleton z]
+    rw [y10xA_centralizer_singleton_eq z]
     set Z := Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) with hZdef
     have hT2 : IsSylowTwoOf T ⊤ :=
       ⟨le_top, h.sylow.1, by rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]; exact h.sylow.2⟩
@@ -303,17 +297,17 @@ theorem as_E_6_6 : E_6_6 := by
         ⟨Subgroup.mem_zpowers z, h.le hzV, hzC⟩
       rw [h0, Subgroup.mem_bot] at hm
       exact hz1 hm
-    have hN := CT.charTwo_normalizer_of_inf_center h.qtke.2.1 hT2 hzp2 hZ'
+    have hN := QuasithinUnique.charTwo_normalizer_of_inf_center h.qtke.2.1 hT2 hzp2 hZ'
     have hZch : CharTwo Z := by
-      have hc := CT.CharTwo.inf_centralizer hN Subgroup.le_normalizer hzp2
+      have hc := CharTwo.inf_centralizer hN Subgroup.le_normalizer hzp2
       rwa [inf_eq_right.2 (Subgroup.centralizer_le_normalizer _)] at hc
     have hUZ : U ≤ Z := fun u hu => Subgroup.mem_centralizer_iff.2 fun x hx =>
-      B2F.isElemAbelian_comm h.isElemAbelian (hzpV (SetLike.mem_coe.1 hx)) (hUV hu)
+      LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian (hzpV (SetLike.mem_coe.1 hx)) (hUV hu)
     have hUC : U ≤ Subgroup.centralizer (U : Set G) := fun u hu =>
       Subgroup.mem_centralizer_iff.2 fun x hx =>
-        B2F.isElemAbelian_comm h.isElemAbelian (hUV hx) (hUV hu)
+        LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian (hUV hx) (hUV hu)
     have hKch : CharTwo (Subgroup.centralizer (U : Set G) ⊓ Z) := by
-      have hc := CT.CharTwo.inf_centralizer hZch hUZ hU2
+      have hc := CharTwo.inf_centralizer hZch hUZ hU2
       rw [inf_comm]
       exact hc
     refine ⟨hKch, ?_⟩
@@ -391,36 +385,13 @@ theorem as_E_6_6 : E_6_6 := by
 
 section ShultE67
 
-private theorem shultE67_mem_sup {G : Type} [Group G] {H K : Subgroup G}
-    (hHK : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {z : G} (hz : z ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, z = h * k := by
-  let P : Subgroup G :=
-    { carrier := {z | ∃ h ∈ H, ∃ k ∈ K, z = h * k}
-      mul_mem' := by
-        rintro _ _ ⟨h₁, h₁H, k₁, k₁K, rfl⟩ ⟨h₂, h₂H, k₂, k₂K, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem h₁H h₂H, k₁ * k₂, K.mul_mem k₁K k₂K, ?_⟩
-        calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-          _ = h₁ * (h₂ * k₁) * k₂ := by rw [← hHK h₂ h₂H k₁ k₁K]
-          _ = h₁ * h₂ * (k₁ * k₂) := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        rw [mul_inv_rev]
-        exact (hHK h⁻¹ (H.inv_mem hh) k⁻¹ (K.inv_mem hk)).symm }
-  have hHP : H ≤ P := fun h hh => ⟨h, hh, 1, K.one_mem, (mul_one h).symm⟩
-  have hKP : K ≤ P := fun k hk => ⟨1, H.one_mem, k, hk, (one_mul k).symm⟩
-  have hzP : z ∈ P := sup_le hHP hKP hz
-  obtain ⟨h, hh, k, hk, hzk⟩ := hzP
-  exact ⟨h, hh, k, hk, hzk⟩
-
 private theorem shultE67_absorb {G : Type} [Group G] {A H K : Subgroup G} (hHA : H ≤ A)
     (hHK : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
     (A : Set G) * ((H ⊔ K : Subgroup G) : Set G) = (A : Set G) * (K : Set G) := by
   ext z
   constructor
   · rintro ⟨a, ha, w, hw, rfl⟩
-    obtain ⟨h, hh, k, hk, rfl⟩ := shultE67_mem_sup hHK hw
+    obtain ⟨h, hh, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hHK hw
     exact ⟨a * h, A.mul_mem ha (hHA hh), k, hk, mul_assoc a h k⟩
   · rintro ⟨a, ha, k, hk, rfl⟩
     exact ⟨a, ha, k, Subgroup.mem_sup_right hk, rfl⟩
@@ -444,19 +415,6 @@ private theorem shultE67_mul_bot {G : Type} [Group G] (A : Subgroup G) :
     simpa using ha
   · intro hz
     exact ⟨z, hz, 1, Subgroup.one_mem (⊥ : Subgroup G), mul_one z⟩
-
-private theorem shultE67_iSup_fin_two {G : Type} [Group G] (L : Fin 2 → Subgroup G) :
-    (⨆ i, L i) = L 0 ⊔ L 1 := by
-  refine le_antisymm (iSup_le fun i => ?_) (sup_le (le_iSup L 0) (le_iSup L 1))
-  fin_cases i
-  · exact le_sup_left
-  · exact le_sup_right
-
-private theorem shultE67_comm_of_bot {G : Type} [Group G] {A B : Subgroup G}
-    (h : ⁅A, B⁆ = ⊥) : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
-  intro a ha b hb
-  have hc := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h ha
-  exact (Subgroup.mem_centralizer_iff.1 hc b hb).symm
 
 private theorem shultE67_prune {G : Type} [Group G] {K M : Subgroup G} {r : ℕ} (hr : r ≤ 2)
     {Lb : Fin r → Subgroup G} (hLK : ∀ i, Lb i ≤ K)
@@ -484,7 +442,7 @@ private theorem shultE67_prune {G : Type} [Group G] {K M : Subgroup G} {r : ℕ}
       exact h0
   · by_cases e : Lb 0 = Lb 1
     · have h1 : (⨆ i, Lb i : Subgroup G) = Lb 0 := by
-        rw [shultE67_iSup_fin_two, e, sup_idem]
+        rw [iSup_fin_two_eq, e, sup_idem]
       by_cases h0 : Lb 0 ≤ M
       · refine ⟨0, fun i => i.elim0, by norm_num, fun i => i.elim0, fun i => i.elim0, ?_⟩
         have hA : Lb 0 ≤ K ⊓ M := le_inf (hLK 0) h0
@@ -499,23 +457,23 @@ private theorem shultE67_prune {G : Type} [Group G] {K M : Subgroup G} {r : ℕ}
     · rcases em (Lb 0 ≤ M) with h0 | h0 <;> rcases em (Lb 1 ≤ M) with h1 | h1
       · refine ⟨0, fun i => i.elim0, by norm_num, fun i => i.elim0, fun i => i.elim0, ?_⟩
         have hA : Lb 0 ⊔ Lb 1 ≤ K ⊓ M := sup_le (le_inf (hLK 0) h0) (le_inf (hLK 1) h1)
-        rw [shultE67_iSup_fin_two, shultE67_mul_of_le hA] at hset
+        rw [iSup_fin_two_eq, shultE67_mul_of_le hA] at hset
         rw [iSup_of_empty, shultE67_mul_bot]
         exact hset
       · refine ⟨1, fun _ => Lb 1, by norm_num, fun _ => ⟨h1, 1, rfl⟩,
           fun i j hij => absurd (Subsingleton.elim i j) hij, ?_⟩
         have hA0 : Lb 0 ≤ K ⊓ M := le_inf (hLK 0) h0
         have hc01 : ∀ a ∈ Lb 0, ∀ b ∈ Lb 1, a * b = b * a :=
-          shultE67_comm_of_bot (hcomm 0 1 (by decide) e)
-        rw [shultE67_iSup_fin_two, shultE67_absorb hA0 hc01] at hset
+          mul_comm_of_commutator_bot (hcomm 0 1 (by decide) e)
+        rw [iSup_fin_two_eq, shultE67_absorb hA0 hc01] at hset
         rw [iSup_const]
         exact hset
       · refine ⟨1, fun _ => Lb 0, by norm_num, fun _ => ⟨h0, 0, rfl⟩,
           fun i j hij => absurd (Subsingleton.elim i j) hij, ?_⟩
         have hA1 : Lb 1 ≤ K ⊓ M := le_inf (hLK 1) h1
         have hc10 : ∀ a ∈ Lb 1, ∀ b ∈ Lb 0, a * b = b * a :=
-          shultE67_comm_of_bot (hcomm 1 0 (by decide) (Ne.symm e))
-        rw [shultE67_iSup_fin_two, sup_comm, shultE67_absorb hA1 hc10] at hset
+          mul_comm_of_commutator_bot (hcomm 1 0 (by decide) (Ne.symm e))
+        rw [iSup_fin_two_eq, sup_comm, shultE67_absorb hA1 hc10] at hset
         rw [iSup_const]
         exact hset
       · refine ⟨2, Lb, le_refl 2, fun i => ⟨by fin_cases i <;> assumption, i, rfl⟩, ?_, hset⟩
@@ -550,21 +508,6 @@ private theorem shultE67_rParam_one {G : Type} [Group G] [Finite G] {T M V L W :
   have h1 := E6.rParam_le_mQuot hWV hC
   rw [hm, Nat.cast_one] at h1
   exact le_antisymm h1 (E6.one_le_rParam h)
-
-private theorem shultE67_altcard {G : Type} [Group G] {L : Subgroup G} {m : ℕ}
-    (h : IsAltType L m) :
-    Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = Nat.card (alternatingGroup (Fin m)) := by
-  obtain ⟨α, hα, hker, -⟩ := h
-  rw [← hker]
-  exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hα).toEquiv
-
-private theorem shultE67_card_alt3 : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
-private theorem shultE67_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
 
 private theorem shultE67_normalizer_map {X Y : Type} [Group X] [Group Y] {f : X →* Y}
     (hf : Function.Surjective f) {S : Subgroup X} (hk : f.ker ≤ S) (g : X) :
@@ -676,7 +619,7 @@ private theorem shultE67A5V_card_normalizer :
 private theorem shultE67_index_odd (W : Subgroup (alternatingGroup (Fin 5)))
     (hW : Nat.card W = 4) : ¬ 2 ∣ W.index := by
   have h := Subgroup.card_mul_index W
-  rw [hW, shultE67_card_alt5] at h
+  rw [hW, card_alternatingGroup_fin_five] at h
   omega
 
 private def shultE67_sylow (W : Subgroup (alternatingGroup (Fin 5))) (hW : Nat.card W = 4) :
@@ -713,7 +656,7 @@ private theorem shultE67_alt5_index {X : Type} [Group X] [Finite X]
   have hP2 : IsPGroup 2 (S.map α) := hS2.map α
   have hPidx : (S.map α).index = S.index := Subgroup.index_map_eq S hα hk
   have h60 : Nat.card (S.map α) * (S.map α).index = 60 := by
-    rw [Subgroup.card_mul_index, shultE67_card_alt5]
+    rw [Subgroup.card_mul_index, card_alternatingGroup_fin_five]
   have hPodd : ¬ 2 ∣ (S.map α).index := by
     rw [hPidx]
     exact hSodd
@@ -743,7 +686,7 @@ private theorem shultE67_alt5_index {X : Type} [Group X] [Finite X]
   rw [hEq, Subgroup.index_comap_of_surjective _ hα]
   have hHm := Subgroup.card_mul_index (Subgroup.normalizer ((S.map α : Subgroup
     (alternatingGroup (Fin 5))) : Set (alternatingGroup (Fin 5))))
-  rw [hH12, shultE67_card_alt5] at hHm
+  rw [hH12, card_alternatingGroup_fin_five] at hHm
   omega
 
 private theorem shultE67_autI_isCyclic {G : Type} [Group G] {V X : Subgroup G}
@@ -760,11 +703,6 @@ private theorem shultE67_coprime (n k : ℕ) (hn : 1 ≤ n) :
   have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
   have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
   omega
-
-private theorem shultE67_isPGroup_zpowers {X : Type} [Group X] [Finite X] {g : X} {k : ℕ}
-    (hg : g ^ 2 ^ k = 1) : IsPGroup 2 (Subgroup.zpowers g) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hg)
-  exact (IsPGroup.iff_card).2 ⟨j, by rw [Nat.card_zpowers, hj]⟩
 
 private theorem shultE67_le_of_odd_index {X : Type} [Group X] [Finite X] {P S : Subgroup X}
     (hPodd : ¬ 2 ∣ P.index) (hS : IsPGroup 2 S) (hPS : P ≤ S) : S ≤ P := by
@@ -794,34 +732,11 @@ private theorem shultE67_mem_of_normalizes {X : Type} [Group X] [Finite X] {S R 
   have hle : S ⊔ R ≤ S := shultE67_le_of_odd_index hSodd hSR le_sup_left
   exact le_sup_right.trans hle
 
-private theorem shultE67_mem_normalizer_subgroupOf {G : Type} [Group G] {L S : Subgroup G}
-    (hSL : S ≤ L) (g : ↥L) :
-    g ∈ Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L) ↔
-      (g : G) ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hg s
-    by_cases hs : s ∈ L
-    · have := hg ⟨s, hs⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · constructor
-      · intro hsS
-        exact absurd (hSL hsS) hs
-      · intro hgs
-        exfalso
-        apply hs
-        have hgL : (g : G) * s * (g : G)⁻¹ ∈ L := hSL hgs
-        have h2 : s = (g : G)⁻¹ * ((g : G) * s * (g : G)⁻¹) * (g : G) := by group
-        rw [h2]
-        exact L.mul_mem (L.mul_mem (L.inv_mem g.2) hgL) g.2
-  · intro hg s
-    simpa [Subgroup.mem_subgroupOf] using hg (s : G)
-
 private theorem shultE67_subgroupOf_normalizer {G : Type} [Group G] {L M S : Subgroup G}
     (hSL : S ≤ L) (hEq : L ⊓ M = L ⊓ Subgroup.normalizer (S : Set G)) :
     M.subgroupOf L = Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
   ext g
-  rw [Subgroup.mem_subgroupOf, shultE67_mem_normalizer_subgroupOf hSL]
+  rw [Subgroup.mem_subgroupOf, kg7One_mem_normalizer_iff hSL]
   have h1 : (g : G) ∈ L ⊓ M ↔ (g : G) ∈ L ⊓ Subgroup.normalizer (S : Set G) := by
     rw [hEq]
   rw [Subgroup.mem_inf, Subgroup.mem_inf] at h1
@@ -844,12 +759,6 @@ private theorem shultE67_subgroupOf_eq_pCore {G : Type} [Group G] {L M : Subgrou
     have hx' : (x : G) ∈ pCoreOf 2 L := Subgroup.mem_map_of_mem L.subtype hx
     rw [← hLM] at hx'
     exact hx'.2
-
-private theorem shultE67_pCore_le {G : Type} [Group G] {L S : Subgroup G}
-    (hpc : pCoreOf 2 L ≤ S) : CFSG.pCore 2 ↥L ≤ S.subgroupOf L := by
-  intro x hx
-  rw [Subgroup.mem_subgroupOf]
-  exact hpc (Subgroup.mem_map_of_mem L.subtype hx)
 
 private theorem shultE67_borel_sylow {G : Type} [Group G] {L B : Subgroup G}
     (hBor : IsBorelOfBlock L B) (hne : ¬ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3) :
@@ -891,7 +800,7 @@ private theorem shultE67_card_eq {G : Type} [Group G] {V U W : Subgroup G}
       have hv : (v : G) ∈ U ⊔ W := by
         rw [hsup]
         exact v.2
-      obtain ⟨u, hu, w, hw, hvw⟩ := shultE67_mem_sup
+      obtain ⟨u, hu, w, hw, hvw⟩ := exists_mul_of_mem_sup_of_comm
         (fun a ha b hb => hcomm a (hUV ha) b (hWV hb)) hv
       refine ⟨⟨⟨w, hWV hw⟩, Subgroup.mem_subgroupOf.2 hw⟩, ?_⟩
       show QuotientGroup.mk' (U.subgroupOf V) (⟨w, hWV hw⟩ : ↥V) =
@@ -960,7 +869,7 @@ private theorem shultE67_block
   refine ⟨fun h3 => ?_, fun h5 => ?_, fun n hn hlin => ?_⟩
   ·
     have hc3 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3 := by
-      rw [shultE67_altcard h3, shultE67_card_alt3]
+      rw [shultE67_altcard h3, C58NS.MPB.card_alt_three]
     have hBor3 : L ⊓ (K ⊓ M) ≤ pCoreOf 2 L := by
       unfold IsBorelOfBlock at hBor
       rwa [ite_eq_left hc3] at hBor
@@ -979,7 +888,7 @@ private theorem shultE67_block
   ·
     obtain ⟨α5, hα5, hker5, -⟩ := id h5
     have hc5 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
-      rw [shultE67_altcard h5, shultE67_card_alt5]
+      rw [shultE67_altcard h5, card_alternatingGroup_fin_five]
     have hne3 : ¬ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3 := by
       rw [hc5]
       norm_num
@@ -1046,7 +955,7 @@ private theorem shultE67_block
     have hRN : (Q ⊓ L).subgroupOf L ≤
         Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
       intro r hr
-      rw [shultE67_mem_normalizer_subgroupOf hSL]
+      rw [kg7One_mem_normalizer_iff hSL]
       have hr' : (r : G) ∈ Q ⊓ L := Subgroup.mem_subgroupOf.1 hr
       have hrLM : (r : G) ∈ L ⊓ M := ⟨hr'.2, hQM hr'.1⟩
       rw [hEq] at hrLM
@@ -1065,14 +974,14 @@ private theorem shultE67_block
       have hcLM : c ∈ L ⊓ M := ⟨hcL, hcM⟩
       have hcN : (⟨c, hcL⟩ : ↥L) ∈
           Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
-        rw [shultE67_mem_normalizer_subgroupOf hSL]
+        rw [kg7One_mem_normalizer_iff hSL]
         rw [hEq] at hcLM
         exact hcLM.2
       have hzp : Subgroup.zpowers (⟨c, hcL⟩ : ↥L) ≤
           Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
         Subgroup.zpowers_le.2 hcN
       have hcpow : (⟨c, hcL⟩ : ↥L) ^ 2 ^ k' = 1 := Subtype.ext (by simpa using hk')
-      have hle := shultE67_mem_of_normalizes hS2 hSodd (shultE67_isPGroup_zpowers hcpow) hzp
+      have hle := shultE67_mem_of_normalizes hS2 hSodd (ksm_isPGroup_zpowers hcpow) hzp
       exact Subgroup.mem_subgroupOf.1 (hle (Subgroup.mem_zpowers _))
     obtain ⟨k, hk⟩ := hsub2 (x ^ (2 ^ n - 1)) (pow_mem hx _) ((hxj (2 ^ n - 1)).2 dvd_rfl)
     have hcop : Nat.Coprime (2 ^ n - 1) (2 ^ k) := shultE67_coprime n k (by omega)
@@ -1129,7 +1038,7 @@ private theorem shultE67_block
       exact V.mul_mem hv h1
     have hcardW : Nat.card (⁅V, Subgroup.zpowers (x ^ 2 ^ k)⁆ : Subgroup G) =
         (V ⊓ Subgroup.centralizer (L : Set G)).relIndex V :=
-      shultE67_card_eq (fun a ha b hb => B2F.isElemAbelian_comm h.isElemAbelian ha hb)
+      shultE67_card_eq (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb)
         inf_le_left hWV hdec1 hdec2
     have hmW : E3.mQuot (⁅V, Subgroup.zpowers (x ^ 2 ^ k)⁆ : Subgroup G) ⊥ = n := by
       have h1 : E3.mQuot (⁅V, Subgroup.zpowers (x ^ 2 ^ k)⁆ : Subgroup G) ⊥ =
@@ -1226,7 +1135,7 @@ theorem as_E_6_7
   have hcgs : cgsIn K (T ⊓ Subgroup.centralizer (V : Set G)) ≤ K ⊓ M := by
     refine le_inf (iSup_le fun C => iSup_le fun _ => iSup_le fun _ => iSup_le fun _ =>
       inf_le_left) ?_
-    exact (E6.cgsIn_mono hKU).trans ((E6.e6_5_two h hU).1.trans inf_le_right)
+    exact (AGLEmbedding.AscEightFour.cgsIn_mono hKU).trans ((E6.e6_5_two h hU).1.trans inf_le_right)
   have hO2 : pCoreOf 2 K ≠ ⊥ := by
     intro h0
     apply h.Q_ne_bot
@@ -1288,7 +1197,7 @@ theorem as_E_6_8
       (CFSG.QuasithinUnique.Ch1.sporadicResidualAutInner_of_rest
         (CFSG.QuasithinUnique.Ch1.sporadicRestAutInner_of_J4OutOdd
           CFSG.QuasithinUnique.Setup.X1.j4OuterOdd))
-  exact CFSG.Quasithin.RonanE68.e68P_of_inputs CFSG.QuasithinUnique.Ch1.lemma115_3_List_proved
+  exact CFSG.Quasithin.RonanE68.e68P_of_inputs QuasithinUnique.list115_proved
     hC129 CFSG.QuasithinUnique.parabolicPairs_proved hnot h121
     CFSG.Quasithin.E6.e68AltRank hInn hSpor
     CFSG.Quasithin.H13.KG68.sporadicSylowCenterCyclic_holds
@@ -1341,38 +1250,17 @@ theorem as_E_6_9 : E_6_9 := fun G _ _ T M V h U hU =>
 
 section ShultE610
 
-private theorem shultE610_mem_sup_normal {G : Type} [Group G] {H K : Subgroup G}
-    (hHK : ∀ h ∈ H, ∀ k ∈ K, h * k * h⁻¹ ∈ K) {z : G} (hz : z ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, z = h * k := by
-  let P : Subgroup G :=
-    { carrier := {z | ∃ h ∈ H, ∃ k ∈ K, z = h * k}
-      mul_mem' := by
-        rintro _ _ ⟨h₁, h₁H, k₁, k₁K, rfl⟩ ⟨h₂, h₂H, k₂, k₂K, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem h₁H h₂H, (h₂⁻¹ * k₁ * h₂⁻¹⁻¹) * k₂,
-          K.mul_mem (hHK h₂⁻¹ (H.inv_mem h₂H) k₁ k₁K) k₂K, ?_⟩
-        group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, h * k⁻¹ * h⁻¹, hHK h hh k⁻¹ (K.inv_mem hk), ?_⟩
-        group }
-  have hHP : H ≤ P := fun h hh => ⟨h, hh, 1, K.one_mem, (mul_one h).symm⟩
-  have hKP : K ≤ P := fun k hk => ⟨1, H.one_mem, k, hk, (one_mul k).symm⟩
-  have hzP : z ∈ P := sup_le hHP hKP hz
-  obtain ⟨h, hh, k, hk, hzk⟩ := hzP
-  exact ⟨h, hh, k, hk, hzk⟩
-
 private theorem shultE610_three_dvd_alt {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (h : IsAltType L 3 ∨ IsAltType L 5) : 3 ∣ Nat.card L := by
   have hcard := Subgroup.card_mul_index (CFSG.pCore 2 ↥L)
   rcases h with h3 | h5
   · have hidx : (CFSG.pCore 2 ↥L).index = Nat.card (alternatingGroup (Fin 3)) :=
       shultE67_altcard h3
-    rw [hidx, shultE67_card_alt3] at hcard
+    rw [hidx, C58NS.MPB.card_alt_three] at hcard
     exact Dvd.intro_left _ hcard
   · have hidx : (CFSG.pCore 2 ↥L).index = Nat.card (alternatingGroup (Fin 5)) :=
       shultE67_altcard h5
-    rw [hidx, shultE67_card_alt5] at hcard
+    rw [hidx, card_alternatingGroup_fin_five] at hcard
     rw [← hcard]
     exact dvd_mul_of_dvd_right (by norm_num) _
 
@@ -1382,7 +1270,7 @@ private theorem shultE610_pRank_le_two {G : Type} [Group G] [Finite G]
   have hloc : CFSG.Open.pRank 3 (Subgroup.normalizer (W : Set G)) ≤
       CFSG.Assembly.RankThreeEven.localRank 3 G :=
     CFSG.RankThree.Classical.pRank_le_localRank (by norm_num) ⟨W, hWne, hW2, rfl⟩
-  exact hloc.trans ((CFSG.SectionRank.QTK.localRank_le_evenRank Nat.prime_three (by norm_num)).trans
+  exact hloc.trans ((RankThree.PartTwo.Sec19.SimsC198.Transport.localRank_le_evenRank Nat.prime_three (by norm_num)).trans
     hq)
 
 private theorem shultE610_central_elt {Y : Type} [Group Y] [Finite Y] {Q N : Subgroup Y}
@@ -1465,8 +1353,8 @@ private theorem shultE610_rank_of_central {G : Type} [Group G] [Finite G] {W E :
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy3, one_zpow]
   have hAG : ∀ x ∈ E ⊔ Subgroup.zpowers y, ∀ z ∈ E ⊔ Subgroup.zpowers y, x * z = z * x := by
     intro x hx z hz
-    obtain ⟨h1, hh1, k1, hk1, rfl⟩ := shultE67_mem_sup hcomm' hx
-    obtain ⟨h2, hh2, k2, hk2, rfl⟩ := shultE67_mem_sup hcomm' hz
+    obtain ⟨h1, hh1, k1, hk1, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm' hx
+    obtain ⟨h2, hh2, k2, hk2, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm' hz
     have c12 : Commute h1 h2 :=
       congrArg Subtype.val (hE3.1.is_comm.comm (⟨h1, hh1⟩ : ↥E) ⟨h2, hh2⟩)
     have hk12 : Commute k1 k2 := by
@@ -1478,7 +1366,7 @@ private theorem shultE610_rank_of_central {G : Type} [Group G] [Finite G] {W E :
     exact (Commute.mul_left (Commute.mul_right c12 hh_k) (Commute.mul_right hk_h hk12)).eq
   have hA3 : ∀ x ∈ E ⊔ Subgroup.zpowers y, x ^ 3 = 1 := by
     intro x hx
-    obtain ⟨h1, hh1, k1, hk1, rfl⟩ := shultE67_mem_sup hcomm' hx
+    obtain ⟨h1, hh1, k1, hk1, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm' hx
     have hc : Commute h1 k1 := hcomm' h1 hh1 k1 hk1
     rw [hc.mul_pow, hE3.2 h1 hh1, hk3 k1 hk1, one_mul]
   set A : Subgroup G := E ⊔ Subgroup.zpowers y with hAdef
@@ -1547,7 +1435,7 @@ private theorem shultE610_three_le_pRank {G : Type} [Group G] [Finite G] {W E : 
       exact h1
   have hCn : (C.subgroupOf X).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hX_norm
   have hdecomp : ∀ x ∈ X, ∃ e ∈ E, ∃ c ∈ C, x = e * c := fun x hx =>
-    shultE610_mem_sup_normal hEC_n hx
+    exists_mul_of_mem_sup_of_normalizes hEC_n hx
   have hEs : Nat.card (E.subgroupOf X) = 9 := by
     rw [← hE9]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : E ≤ X)).toEquiv
@@ -1866,22 +1754,10 @@ end
           (Subgroup.centralizer (W : Set G)).subtype) ≠ ⊥ →
         ¬ Subgroup.centralizer (W : Set G) ≤ M)
 
-private theorem shultE6_gfEqPCore {G : Type} [Group G] [Finite G] {X : Subgroup G}
-    (h : CharTwo X) : CFSG.generalizedFitting ↥X = CFSG.pCore 2 ↥X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥X 2).mp ?_
-  intro x hx
-  have hx' : (x : G) ∈ X ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) := by
-    refine Subgroup.mem_inf.mpr ⟨x.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨r, hr, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx r hr)
-  obtain ⟨y, hy, hyx⟩ := h hx'
-  rwa [← Subtype.ext hyx]
-
 private theorem shultE6_oTwoUpperGfBot {G : Type} [Group G] [Finite G] {H : Subgroup G}
     (hH : CharTwo H) : oTwoUpper ((CFSG.generalizedFitting ↥H).map H.subtype) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [shultE6_gfEqPCore hH]
+  rw [AGLEmbeddingD2.Tits.MsidePrelim.generalizedFitting_eq_pCore_of_charTwo hH]
   refine le_antisymm (oTwoUpper_le_of_pow_mem fun x hx => ?_) bot_le
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H ⟨x, hx⟩
   exact ⟨k, Subgroup.mem_bot.2 (by simpa using congrArg Subtype.val hk)⟩
@@ -1926,7 +1802,7 @@ section
 theorem as_E_6_19
     : E_6_19 := by
   exact CFSG.Quasithin.E6.e619_of CFSG.Quasithin.H13.Frontier331.theorem311
-    CFSG.QuasithinUnique.Ch1.lemma115_3_List_proved as_E_6_18 CFSG.Quasithin.E6.e619Insp_holds
+    QuasithinUnique.list115_proved as_E_6_18 CFSG.Quasithin.E6.e619Insp_holds
 
 end
 
@@ -1957,7 +1833,7 @@ section
 theorem as_E_6_22
     : E_6_22 := by
   exact CFSG.Quasithin.E6.e622_of CFSG.Quasithin.H13.Frontier331.theorem311
-    CFSG.QuasithinUnique.Ch1.lemma115_3_List_proved as_E_6_18 as_E_6_21
+    QuasithinUnique.list115_proved as_E_6_18 as_E_6_21
     CFSG.Quasithin.E6.Spor.e68CentComp_holds
 
 end
@@ -1969,9 +1845,9 @@ section
 theorem as_E_6_23
     : E_6_23 := by
   have h311 := CFSG.Quasithin.H13.Frontier331.theorem311
-  have hlist := CFSG.QuasithinUnique.Ch1.lemma115_3_List_proved
+  have hlist := QuasithinUnique.list115_proved
   have hI31 := CFSG.Quasithin.VolI.as_I_3_1_three_of CFSG.QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved
-    CFSG.Quasithin.H13.A5.a38ForSQTKCat_holds
+    H13.A7.a38ForSQTKCat_holds
   have hC129 := CFSG.Quasithin.H13.VolI.asc129Statement_holds
   have h618 := CFSG.Quasithin.E6.e618Stmt_holds
   have h619 := CFSG.Quasithin.E6.e619_of h311 hlist h618 CFSG.Quasithin.E6.e619Insp_holds
@@ -1985,7 +1861,7 @@ theorem as_E_6_23
     CFSG.Quasithin.H13.KGE623A3.e623CentA3Comp_holds hA6
   have hA3 := CFSG.Quasithin.E6.e623A3Dichotomy_of_layer h311 hC129 h621 hLay
   exact CFSG.Quasithin.E6.e623_of_kg h311 h622 CFSG.Quasithin.H13.VolI.a36ForSQTK_holds
-    CFSG.QuasithinUnique.Vol2Native.a37ForSQTKCat_proved CFSG.Quasithin.H13.A5.a38ForSQTKCat_holds
+    CFSG.QuasithinUnique.Vol2Native.a37ForSQTKCat_proved H13.A7.a38ForSQTKCat_holds
     CFSG.QuasithinUnique.Vol2Native.a39ForSQTKCat_proved h621 CFSG.Quasithin.E6.E68Proof.e68Stmt_holds
     (CFSG.Quasithin.H13.KGE623.e623CentA5Block_of CFSG.Quasithin.H13.KGE623.sp44OrderThreeCent_holds)
     hC129 hA3
@@ -2038,7 +1914,7 @@ theorem as_E_6_26 : E_6_26 := by
     · exfalso
       have hVQ : V ≤ T ⊓ Subgroup.centralizer (V : Set G) :=
         le_inf hVT fun v hv => Subgroup.mem_centralizer_iff.2 fun w hw =>
-          B2F.isElemAbelian_comm hV hw hv
+          LocalAnalysis.RankThreeTheoremC.parity_comm hV hw hv
       have hVS : V ≤ S := hVQ.trans hQS
       have hC : ¬ Subgroup.centralizer ((⊥ : Subgroup G) : Set G) ≤
           Subgroup.normalizer (V : Set G) := fun hle =>
@@ -2090,7 +1966,7 @@ theorem as_E_6_27
   rw [CFSG.Quasithin.E6.mQuot_bot_eq_rk h.isElemAbelian] at h1
   have hVMU : V ≤ M ⊓ Subgroup.centralizer (U : Set G) :=
     le_inf (h.le.trans h.inM.2) fun v hv => Subgroup.mem_centralizer_iff.2 fun u hu =>
-      B2F.isElemAbelian_comm h.isElemAbelian (hUV hu) hv
+      LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian (hUV hu) hv
   have hcard := CFSG.Quasithin.VolI.E54.card_le_two_pow_pRank_of_le hVMU h.isElemAbelian
   have hrk : rk (IntMod V h.isElemAbelian) ≤
       CFSG.Open.pRank 2 (M ⊓ Subgroup.centralizer (U : Set G)) := by

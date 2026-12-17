@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S34Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -93,7 +94,7 @@ variable {V : Subgroup G} {F : Type} [Field F] {β : ↥V →* Multiplicative (F
 theorem crd_commutator {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
     {f : (Fin 3 → F) → (Fin 3 → F)} (hf : IsCoordAct β g f) (u : ↥V) (hc : ⁅(u : G), g⁆ ∈ V) :
     crd β ⟨⁅(u : G), g⁆, hc⟩ = crd β u - f (crd β u) := by
-  set w : ↥V := ⟨g * u * g⁻¹, conj_mem_of_mem_normalizer hg u⟩
+  set w : ↥V := ⟨g * u * g⁻¹, mem_normalizer_conj hg u⟩
   have he : (⟨⁅(u : G), g⁆, hc⟩ : ↥V) = u * w⁻¹ := by
     apply Subtype.ext
     simp only [w, commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
@@ -105,7 +106,7 @@ theorem crd_commutator {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
 theorem crd_commutator' {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
     {f : (Fin 3 → F) → (Fin 3 → F)} (hf : IsCoordAct β g f) (u : ↥V) (hc : ⁅g, (u : G)⁆ ∈ V) :
     crd β ⟨⁅g, (u : G)⁆, hc⟩ = f (crd β u) - crd β u := by
-  set w : ↥V := ⟨g * u * g⁻¹, conj_mem_of_mem_normalizer hg u⟩
+  set w : ↥V := ⟨g * u * g⁻¹, mem_normalizer_conj hg u⟩
   have he : (⟨⁅g, (u : G)⁆, hc⟩ : ↥V) = w * u⁻¹ := by
     apply Subtype.ext
     simp only [w, commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
@@ -138,7 +139,7 @@ theorem sub_mem_coordSub_commutator {K : Subgroup G}
   obtain ⟨u, rfl⟩ := exists_coord_eq hβ x
   have hc : ⁅k, (u : G)⁆ ∈ V := by
     rw [commutatorElement_def]
-    exact mul_mem (conj_mem_of_mem_normalizer (hK hk) u) (inv_mem u.2)
+    exact mul_mem (mem_normalizer_conj (hK hk) u) (inv_mem u.2)
   refine ⟨⟨_, hc⟩, ?_, crd_commutator' (hK hk) hf u hc⟩
   rw [Subgroup.commutator_comm]
   exact Subgroup.commutator_mem_commutator hk u.2
@@ -229,10 +230,6 @@ theorem card_subOf (P : AddSubgroup (Fin 3 → F))
     (hP : ∀ (c : F) (x : Fin 3 → F), x ∈ P → c • x ∈ P) :
     Nat.card (subOf P hP) = Nat.card P :=
   Nat.card_congr (Equiv.subtypeEquivRight fun _ => Iff.rfl)
-
-theorem card_submodule [Fintype F] (S : Submodule F (Fin 3 → F)) :
-    Nat.card S = Fintype.card F ^ Module.finrank F S := by
-  rw [Module.natCard_eq_pow_finrank (K := F) (V := ↥S), Nat.card_eq_fintype_card]
 
 theorem sub_mem_of_finrank_two [CharP F 2] {P : Submodule F (Fin 3 → F)}
     (hP : Module.finrank F P = 2) {f : (Fin 3 → F) →+ (Fin 3 → F)}

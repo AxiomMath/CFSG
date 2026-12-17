@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Item125Basic
 public import CFSG.RankThree.PartTwo.KFacts.KS12OrderNine
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -40,22 +41,6 @@ theorem thetaBarAct_of_mem {L : Subgroup G} {l : G} (hl : l ∈ L) :
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 L) yb
   rw [thetaBarAct_mk, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
   rfl
-
-omit [Finite G] in
-theorem mem_center_of_conj_eq_one {X : Type*} [Group X] {a : X} (h : MulAut.conj a = 1) :
-    a ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 := congrArg (fun σ : MulAut X => σ y) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * a = (a * y * a⁻¹) * a := by rw [h1]
-    _ = a * y := by group
-
-omit [Finite G] in
-theorem conj_eq_one_of_mem_center {X : Type*} [Group X] {a : X} (h : a ∈ Subgroup.center X) :
-    MulAut.conj a = 1 := by
-  ext y
-  rw [MulAut.conj_apply, MulAut.one_apply, ← Subgroup.mem_center_iff.mp h y, mul_inv_cancel_right]
 
 theorem exists_lift_fixed {L E : Subgroup G} (hE3 : IsPGroup 3 E)
     (hEN : E ≤ Subgroup.normalizer (L : Set G)) (yb : L ⧸ aschbacherSolvableCore 3 L)
@@ -116,7 +101,7 @@ theorem false_of_card_inf_L_eq_three (hK9 : KFacts.KS12OrderNine)
     rwa [Group.isPerfect_def] at h
   have hZ : Nat.card (Subgroup.center (L ⧸ N)) = 3 := by
     rcases hty with hSL | hA6 | hA7 | hM22
-    · exact card_center_eq_three_of_isSLThreePi hSL
+    · exact Sec13.card_center_of_isSLThreePi hSL
     · exact hA6.1
     · exact hA7.1
     · exact hM22.1
@@ -190,7 +175,7 @@ theorem false_of_card_inf_L_eq_three (hK9 : KFacts.KS12OrderNine)
     intro hxZ
     apply heC
     rw [mem_thetaQuotCentralizer_iff_thetaBarAct (hEN heE), hφe]
-    exact conj_eq_one_of_mem_center hxZ
+    exact LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hxZ
   have hx3Z : xb ^ 3 ∈ Subgroup.center (L ⧸ N) := by
     have h1 : (⟨e, hEN heE⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 :=
       Subtype.ext (by simpa using hexpE e heE)

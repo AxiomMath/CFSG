@@ -45,7 +45,7 @@ private lemma ct_tya_comm_of_polar_zero {V : Type} [AddCommGroup V] [Module (ZMo
   rw [hg (h w), hh (g w), hh w, hg w]
   simp [h0, QuadraticMap.polar_comm, sub_eq_add_neg,
     add_assoc, add_comm, add_left_comm]
-private lemma ct_tya_pair_linearIndependent {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+public lemma ct_tya_pair_linearIndependent {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (Q : QuadraticForm (ZMod 3) V) {u v : V} (hu : Q u ≠ 0) (hv : Q v ≠ 0)
     (hnot : ∀ c : ZMod 3, v ≠ c • u) : LinearIndependent (ZMod 3) ![u, v] := by
   rw [linearIndependent_fin2]

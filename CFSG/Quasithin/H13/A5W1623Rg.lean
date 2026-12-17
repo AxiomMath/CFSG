@@ -67,8 +67,8 @@ theorem pCoreOf_le_flagRadical :
   set Q₂ := flagStabilizer 4 (ZMod 2) {2} with hQ₂
   have hsyl : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular 4 (ZMod 2)) Q₂ :=
     CFSG.QuasithinUnique.isSylowTwoOf_of_le isSylowTwoOf_unitriangular_four
-      (unitriangular_le_flagStabilizer _)
-  have hOU : pCoreOf 2 Q₂ ≤ unitriangular 4 (ZMod 2) := pCoreOf_two_le_of_isSylowTwoOf hsyl
+      (KG1297.unitriangular_le_flag _)
+  have hOU : pCoreOf 2 Q₂ ≤ unitriangular 4 (ZMod 2) := F53Push.pCoreOf_le_of_sylow hsyl
   have hON := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Q₂
   have hO2 := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Q₂
   have hcomm : ∀ {u d : SpecialLinearGroup (Fin 4) (ZMod 2)}, u ∈ pCoreOf 2 Q₂ → d ∈ Q₂ →

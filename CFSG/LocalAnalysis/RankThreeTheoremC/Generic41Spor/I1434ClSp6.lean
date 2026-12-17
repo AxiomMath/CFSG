@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434ClSp6Aux
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.GH74.KGroups.FieldGF
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -19,8 +21,6 @@ namespace Sp6
 
 @[expose] def sMat : Matrix (Fin 2) (Fin 2) GF4 := !![0, 1; 1, 0]
 
-theorem card_gf4 : Fintype.card GF4 = 4 := by decide
-
 theorem tMat_det : tMat.det = 1 := by decide +kernel
 
 theorem sMat_det : sMat.det = 1 := by decide +kernel
@@ -36,7 +36,7 @@ theorem tMat_pow_eq_one : ∀ a : Fin 5, tMat ^ (a : ℕ) = 1 → a = 0 := by de
 variable {F : Type} [Field F]
 
 noncomputable def psi4 [Fintype F] (hF : Fintype.card F = 4) : GF4 ≃+* F :=
-  FiniteField.ringEquivOfCardEq (by rw [hF, card_gf4])
+  FiniteField.ringEquivOfCardEq (by rw [hF, RankThree.PartTwo.Sec8.HeringU38M.card_GF4_fintype])
 
 noncomputable def slOfGf4 [Fintype F] (hF : Fintype.card F = 4) (M : Matrix (Fin 2) (Fin 2) GF4)
     (h : M.det = 1) : Matrix.SpecialLinearGroup (Fin 2) F :=
@@ -136,7 +136,7 @@ omit [Fintype F] in
 theorem tor3_mul (g g' : Fin 3 → Matrix.SpecialLinearGroup (Fin 2) F) :
     tor3 g * tor3 g' = tor3 (fun j => g j * g' j) := by
   unfold tor3
-  rw [survivor_mul_comm_three (commute_lam_lam (by decide) _ _) (commute_lam_lam (by decide) _ _)
+  rw [prod_three_mul (commute_lam_lam (by decide) _ _) (commute_lam_lam (by decide) _ _)
     (commute_lam_lam (by decide) _ _)]
   simp only [map_mul]
 
@@ -339,7 +339,7 @@ theorem exactly_one_zero (hF : Fintype.card F = 4) {v : Fin 3 → ZMod 5}
     have hbot : LinearMap.ker (Matrix.toLin' (matG (torus hF v) - 1)) = ⊥ := by
       rw [LinearMap.ker_eq_bot']
       intro w hw
-      rw [Matrix.toLin'_apply] at hw
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw
       exact eq_zero_of_mulVec_torus hF v hv w hw
     rw [hbot, finrank_bot] at h
     omega
@@ -353,7 +353,7 @@ theorem factorization_card_statedSp (hF : Fintype.card F = 4) :
   have h5 : Nat.factorization (4 ^ 9 * (3 * 51 * 819)) 5 = 0 := by
     apply Nat.factorization_eq_zero_of_not_dvd
     norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, h5,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply, h5,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5)]
   simp
 
@@ -408,7 +408,7 @@ theorem conj_iota1 (hF : Fintype.card F = 4) (a b c : ZMod 5) :
     (tSL hF ^ a.val)).mul_inv_cancel
   have h2 := (commute_lam_lam (r := 3) (k := F) (i := 1) (j := 2) (by decide) (sSL hF)
     (tSL hF ^ c.val)).mul_inv_cancel
-  rw [torus3_eq, torus3_eq, survivor_conj_mul_three, h0, h2, conj_lam_self, sSL_conj_tSL_pow]
+  rw [torus3_eq, torus3_eq, conj_mul3, h0, h2, conj_lam_self, sSL_conj_tSL_pow]
 
 theorem conj_iota2 (hF : Fintype.card F = 4) (a b c : ZMod 5) :
     lam 2 (sSL hF) * torus3 hF a b c * (lam 2 (sSL hF))⁻¹ = torus3 hF a b (-c) := by
@@ -416,7 +416,7 @@ theorem conj_iota2 (hF : Fintype.card F = 4) (a b c : ZMod 5) :
     (tSL hF ^ a.val)).mul_inv_cancel
   have h1 := (commute_lam_lam (r := 3) (k := F) (i := 2) (j := 1) (by decide) (sSL hF)
     (tSL hF ^ b.val)).mul_inv_cancel
-  rw [torus3_eq, torus3_eq, survivor_conj_mul_three, h0, h1, conj_lam_self, sSL_conj_tSL_pow]
+  rw [torus3_eq, torus3_eq, conj_mul3, h0, h1, conj_lam_self, sSL_conj_tSL_pow]
 
 omit [Fintype F] in
 theorem conj_rho_lam_fst {i j : Fin 3} (hij : i ≠ j) (g : Matrix.SpecialLinearGroup (Fin 2) F) :
@@ -438,7 +438,7 @@ theorem conj_swap02 (hF : Fintype.card F = 4) (a b c : ZMod 5) :
     swap02 * torus3 hF a b c * swap02⁻¹ = torus3 hF c b a := by
   have h1 := (commute_rho_lam (r := 3) (k := F) (i := 0) (j := 2) (by decide) (l := 1)
     (by decide) (by decide) sl2W (tSL hF ^ b.val)).mul_inv_cancel
-  rw [torus3_eq, torus3_eq, swap02, survivor_conj_mul_three, conj_rho_lam_fst, h1, conj_rho_lam_snd]
+  rw [torus3_eq, torus3_eq, swap02, conj_mul3, conj_rho_lam_fst, h1, conj_rho_lam_snd]
   exact survivor_rev_three (commute_lam_lam (by decide) _ _) (commute_lam_lam (by decide) _ _)
     (commute_lam_lam (by decide) _ _)
 
@@ -446,7 +446,7 @@ theorem conj_swap12 (hF : Fintype.card F = 4) (a b c : ZMod 5) :
     swap12 * torus3 hF a b c * swap12⁻¹ = torus3 hF a c b := by
   have h0 := (commute_rho_lam (r := 3) (k := F) (i := 1) (j := 2) (by decide) (l := 0)
     (by decide) (by decide) sl2W (tSL hF ^ a.val)).mul_inv_cancel
-  rw [torus3_eq, torus3_eq, swap12, survivor_conj_mul_three, conj_rho_lam_fst, h0, conj_rho_lam_snd,
+  rw [torus3_eq, torus3_eq, swap12, conj_mul3, conj_rho_lam_fst, h0, conj_rho_lam_snd,
     mul_assoc, mul_assoc]
   rw [(commute_lam_lam (r := 3) (k := F) (i := 2) (j := 1) (by decide) _ _).eq]
 

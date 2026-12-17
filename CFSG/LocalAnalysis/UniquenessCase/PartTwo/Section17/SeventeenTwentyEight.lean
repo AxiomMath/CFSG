@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSevenA
 public import CFSG.LocalAnalysis.WeakClosure81.W19Struct
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -23,7 +24,7 @@ theorem gam_eq_gammaSet (i : ℕ) (X V : Subgroup G) (hV : IsElemAbelian 2 V) :
     refine ⟨hAX, g⁻¹, ?_, ?_⟩
     · simpa [conjSubgroup] using Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hUV
     · have hVg : IsPGroup 2 (conjSubgroup V g⁻¹) :=
-        (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV).map _
+        (G92.isPGroup_two_of_elem hV).map _
       have hAg : U.map (MulAut.conj g).toMonoidHom ≤ conjSubgroup V g⁻¹ := by
         simpa [conjSubgroup] using Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hUV
       have hcm := CFSG.Quasithin.E3.card_eq_two_pow_mul hVg hAg
@@ -48,7 +49,7 @@ theorem gam_eq_gammaSet (i : ℕ) (X V : Subgroup G) (hV : IsElemAbelian 2 V) :
       simpa [MulAut.conj_apply] using hain
     refine ⟨hAX, U, g⁻¹, hU, ?_, ?_⟩
     · have hVg : IsPGroup 2 (conjSubgroup V g) :=
-        (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV).map _
+        (G92.isPGroup_two_of_elem hV).map _
       have hcm := CFSG.Quasithin.E3.card_eq_two_pow_mul hVg hAg
       have hcardg : Nat.card (conjSubgroup V g) = Nat.card V := by
         rw [conjSubgroup, Subgroup.card_map_of_injective
@@ -94,7 +95,7 @@ theorem seventeen_twentyeight (D : Data G) (V₀ V : Subgroup G) (hV : Hyp125 D 
     · have hm4 : mBar D.M V₀ V c.hyp125.isElemAbelian = 4 := h2.2.2.1
       exact (c.hyp125.mBarGT_iff_lt_mBar 3).2 (by omega)
   have hk2 : D.k ≤ 2 := TwelveSeven.k_le_two D
-  have hVP : IsPGroup 2 V := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian c.hyp125.isElemAbelian
+  have hVP : IsPGroup 2 V := G92.isPGroup_two_of_elem c.hyp125.isElemAbelian
   have hd : Nat.card V = 2 ^ rk ↥V := CFSG.Quasithin.card_eq_two_pow_of_isPGroup hVP
   have hcard : 2 ^ 4 ≤ Nat.card V := CFSG.LocalAnalysis.WeakClosure81.mBarGT_card_le hm3
   have hrk4 : 4 ≤ rk ↥V := by

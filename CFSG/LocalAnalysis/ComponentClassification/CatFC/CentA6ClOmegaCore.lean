@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Witness
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOrthLow
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Lift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -69,7 +71,7 @@ theorem A6Hyp.omega_witness (hO : LieOrderFormulasInput) (h : A6Hyp σ D) {Y : T
     rw [h2] at hQ
     rw [h1, ← Subgroup.map_commutator, hQ]
   have hle : φ.range ≤ D := h.2.2 _ hperf
-  obtain ⟨E⟩ := nonempty_centerQuotient_equiv_range hY φ hφ
+  obtain ⟨E⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hY φ hφ
   have hR : Nat.card φ.range ∣ 360 := (Subgroup.card_dvd_of_le hle).trans (h.card_D ▸ dvd_rfl)
   have hdvd : Nat.card (Y ⧸ center Y) ∣ Nat.card φ.range := by
     rw [Nat.card_congr E.toEquiv]
@@ -95,7 +97,7 @@ theorem A6Hyp.omega_false_of_commuting (hO : LieOrderFormulasInput) (h : A6Hyp �
   obtain ⟨-, -, -, hr₁⟩ := h.omega_witness hO hY₁ φ₁ hφ₁ a₁ l₁
   obtain ⟨-, -, -, hr₂⟩ := h.omega_witness hO hY₂ φ₂ hφ₂ a₂ l₂
   obtain ⟨-, ⟨eD⟩, -⟩ := h
-  obtain ⟨a, b, hab⟩ := a6sq_nonab
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   apply hab
   have key : ∀ u v : ↥D, u * v = v * u := by
     intro u v
@@ -140,19 +142,11 @@ theorem omegaToFixed_eq_one_iff {Y : Type} [Group Y] (hY : commutator Y = ⊤)
   rw [MonoidHom.comp_apply, projChain_eq_one_iff]
   rfl
 
-theorem omega_exists_mul_ne {Y : Type} [Group Y] (hY : IsQuasisimple Y) :
-    ∃ x y : Y, x * y ≠ y * x := by
-  obtain ⟨-, -, a, b, hab⟩ := hY
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨x, y, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul]
-
 theorem omegaToFixed_ne_bot {Y : Type} [Group Y] (hY : IsQuasisimple Y)
     (φ : Y →* ↥(orthogonalOperatorCentralizer Q A.toLinearMap)) (hφ : Function.Injective φ) :
     (omegaToFixed Q A μ hsim (Group.isPerfect_def.mp hY.1) φ).range ≠ ⊥ := by
   intro hbot
-  obtain ⟨x, y, hxy⟩ := omega_exists_mul_ne hY
+  obtain ⟨x, y, hxy⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hY
   apply hxy
   have h2 : ∀ z, (φ z).val ∈ scalarSigns Q := fun z =>
     (omegaToFixed_eq_one_iff Q A μ hsim (Group.isPerfect_def.mp hY.1) φ z).mp (by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.CorN1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row18Common
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCM24Glue
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCRow4bGlue
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -62,7 +63,7 @@ theorem row14_false (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     B6.isSylowTwoOf_inf_normal hSb le_top (by rw [Subgroup.normalizer_eq_top (H := K)])
   obtain ⟨ω, -, hωN, hω3, hωq, hC⟩ :=
     Stellmacher.PU.L3YC.M24.row14_M24 hM24Lat hrow.2 hLbK hS₀ (inf_le_left.trans hSbL) hperfb hrow.1
-  have hQ := Stellmacher.PU.L3YC.Qbar_eq_pCore hLH le_sup_left (CD.L3YC.sup_le_normalizer hSL) hq
+  have hQ := Stellmacher.PU.L3YC.Qbar_eq_pCore hLH le_sup_left (sup_le_normalizer_L hSL) hq
     hperf h4 hC
   obtain ⟨b, hb, hbq⟩ := corN1 h113 h37 h38 c hq c12 hV hYY hSL ht'T ht'S hswap h4 hc₀ hc₀1 rfl hS
     (m := 1) (by simpa using hω3) hωN

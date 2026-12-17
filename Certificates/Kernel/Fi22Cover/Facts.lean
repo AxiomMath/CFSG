@@ -9,6 +9,9 @@ public import CFSG.RankThree.Native.PermEnumeration
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR3Core
 public import CFSG.HardMathSupport.Solomon.Coordinator.I24_7FiMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Certificates.Kernel.BenesSound
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,9 +41,6 @@ theorem prep_c {p q : Nat} {g h : Equiv.Perm (Fin 3510)} (hp : PRep 3510 12 p g)
 
 theorem prep_id : PRep 3510 12 idP 1 := prep_pidn (by norm_num) (by norm_num)
 
-theorem bAnd_split {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 theorem inT_spec {N : Nat} {T : Nat → Nat} {x : Nat} (h : inT N T x = true) :
     ∃ j < N, x = T j := by
   induction N with
@@ -62,18 +62,18 @@ theorem prepS {j : Nat} (hj : j < 20) : PRep 3510 12 (S j) (pp (S j)) ∧
 
 theorem siftS_spec {j : Nat} (hj : j < 3) :
     cn (S j) = true ∧ pk (S j) = true ∧ siftP (S j) = true := by
-  obtain ⟨h1, h2⟩ := bAnd_split (allN_spec siftS j hj)
-  exact ⟨h1, bAnd_split h2⟩
+  obtain ⟨h1, h2⟩ := CFSG.KC.Benes.andB_true (allN_spec siftS j hj)
+  exact ⟨h1, CFSG.KC.Benes.andB_true h2⟩
 
 theorem siftE_spec {k : Nat} (hk : k < 5) :
     cn (E5B.G k) = true ∧ pk (E5B.G k) = true ∧ siftP (E5B.G k) = true := by
-  obtain ⟨h1, h2⟩ := bAnd_split (allN_spec siftE k hk)
-  exact ⟨h1, bAnd_split h2⟩
+  obtain ⟨h1, h2⟩ := CFSG.KC.Benes.andB_true (allN_spec siftE k hk)
+  exact ⟨h1, CFSG.KC.Benes.andB_true h2⟩
 
 theorem siftQ_spec {k : Nat} (hk : k < 4) :
     cn (Q4B.G k) = true ∧ pk (Q4B.G k) = true ∧ siftP (Q4B.G k) = true := by
-  obtain ⟨h1, h2⟩ := bAnd_split (allN_spec siftQ k hk)
-  exact ⟨h1, bAnd_split h2⟩
+  obtain ⟨h1, h2⟩ := CFSG.KC.Benes.andB_true (allN_spec siftQ k hk)
+  exact ⟨h1, CFSG.KC.Benes.andB_true h2⟩
 
 theorem prep_inv {p : Nat} (h : pk p = true) : PRep 3510 12 (inv p) (pp p)⁻¹ :=
   (prep_pp (q := inv p) h).2
@@ -101,27 +101,20 @@ theorem gS_mem : ∀ j < 20, pp (S j) ∈ H3 := by
       interval_cases j <;> simp
     · have hd := allN_spec der (j - 3) (by omega)
       rw [Nat.add_eq, Nat.sub_add_cancel (by omega)] at hd
-      obtain ⟨hl, he⟩ := bAnd_split hd
+      obtain ⟨hl, he⟩ := CFSG.KC.Benes.andB_true hd
       rw [prep_eq (prepS hj).1 (by rw [Nat.eq_of_beq_eq_true he]; exact word_prep (by omega) hl)]
       refine (Subgroup.closure_le _).2 ?_ (Quiver.SchreierGraph.evalWord_mem_closure _ _)
       rintro _ ⟨h, rfl⟩
       exact ih h.val (by omega) (by omega)
 
 theorem gen_mem {k : Nat} (hk : k < 2) : fi22GenPerm k ∈ H3 := by
-  obtain ⟨hl, he⟩ := bAnd_split (allN_spec wa k hk)
+  obtain ⟨hl, he⟩ := CFSG.KC.Benes.andB_true (allN_spec wa k hk)
   have hr := rep_fi22Gen hk
   rw [Fi22G.gen_eq hk] at hr
   rw [prep_eq (prep_of_rep hr) (by rw [Nat.eq_of_beq_eq_true he]; exact word_prep le_rfl hl)]
   refine (Subgroup.closure_le _).2 ?_ (Quiver.SchreierGraph.evalWord_mem_closure _ _)
   rintro _ ⟨h, rfl⟩
   exact gS_mem h.val h.isLt
-
-theorem fi22P_eq' : fi22P = Subgroup.closure (Set.range fun k : Fin 2 => fi22GenPerm k) := by
-  rw [fi22P, RawSchreierDatum.originalSubgroup]
-  congr 1
-  ext g
-  change g ∈ (Vector.ofFn fun k : Fin 2 => fi22GenPerm k).toList ↔ _
-  rw [Vector.toList_ofFn, List.mem_ofFn, Set.mem_range]
 
 theorem gen_eq_P : H3 = fi22P := by
   refine le_antisymm ((Subgroup.closure_le _).2 ?_) ?_
@@ -130,7 +123,7 @@ theorem gen_eq_P : H3 = fi22P := by
     rcases hx with rfl | rfl | rfl
     exacts [mem_P' (siftS_spec (by norm_num)), mem_P' (siftS_spec (by norm_num)),
       mem_P' (siftS_spec (by norm_num))]
-  · rw [fi22P_eq', Subgroup.closure_le]
+  · rw [CFSG.Monster.B.Fischer.fi22P_eq, Subgroup.closure_le]
     rintro _ ⟨k, rfl⟩
     exact gen_mem k.isLt
 
@@ -167,7 +160,7 @@ theorem conj_mem {n ng N : Nat} {G T : Nat → Nat} {gn : Equiv.Perm (Fin 3510)}
     (hG : ∀ k < ng, PRep 3510 12 (G k) (gG k))
     (hT : ∀ j < N, ∀ x, PRep 3510 12 (T j) x → x ∈ K) (h : conjK n ng G N T = true) {k : Nat}
     (hk : k < ng) : gn * gG k * gn⁻¹ ∈ K ∧ gn⁻¹ * gG k * gn ∈ K := by
-  obtain ⟨h1, h2⟩ := bAnd_split (allN_spec h k hk)
+  obtain ⟨h1, h2⟩ := CFSG.KC.Benes.andB_true (allN_spec h k hk)
   obtain ⟨j1, hj1, e1⟩ := inT_spec h1
   obtain ⟨j2, hj2, e2⟩ := inT_spec h2
   refine ⟨hT j1 hj1 _ ?_, hT j2 hj2 _ ?_⟩
@@ -185,7 +178,7 @@ theorem normalizer_of {n ng N : Nat} {G T : Nat → Nat} {gn : Equiv.Perm (Fin 3
     gn ∈ Subgroup.normalizer
       ((Subgroup.closure ((fun k => pp (G k)) '' {k | k < ng}) :
         Subgroup (Equiv.Perm (Fin 3510))) : Set (Equiv.Perm (Fin 3510))) := by
-  refine fi_normalizer_closure (fun s hs => ?_) (fun s hs => ?_)
+  refine CFSG.mem_normalizer_closure_of_conj (fun s hs => ?_) (fun s hs => ?_)
   · obtain ⟨k, hk, rfl⟩ := hs
     exact (conj_mem hn hni hG hT h hk).1
   · obtain ⟨k, hk, rfl⟩ := hs
@@ -196,11 +189,11 @@ theorem elem_of {ng : Nat} {G : Nat → Nat} (hG : ∀ k < ng, PRep 3510 12 (G k
     IsElemAbelian 3 (Subgroup.closure ((fun k => pp (G k)) '' {k | k < ng})) := by
   refine fi_elemAbelian_closure ?_ ?_
   · rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
-    have h2 := allN_spec (bAnd_split (allN_spec h i hi)).2 j hj
+    have h2 := allN_spec (CFSG.KC.Benes.andB_true (allN_spec h i hi)).2 j hj
     exact prep_eq (prep_c (hG i hi) (hG j hj))
       (by rw [Nat.eq_of_beq_eq_true h2]; exact prep_c (hG j hj) (hG i hi))
   · rintro _ ⟨i, hi, rfl⟩
-    have h1 := (bAnd_split (allN_spec h i hi)).1
+    have h1 := (CFSG.KC.Benes.andB_true (allN_spec h i hi)).1
     rw [pow_three]
     exact prep_eq (prep_c (hG i hi) (prep_c (hG i hi) (hG i hi)))
       (by rw [Nat.eq_of_beq_eq_true h1]; exact prep_id)

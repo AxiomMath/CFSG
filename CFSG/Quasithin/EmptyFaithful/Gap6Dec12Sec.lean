@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.EmptyFaithful.S145Two
 public import CFSG.Quasithin.EmptyFaithful.S146A0
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,11 +35,6 @@ noncomputable def d3hom : DihedralGroup 3 →* Matrix.SpecialLinearGroup (Fin 2)
 theorem d3hom_injective : Function.Injective d3hom := by
   have : ∀ a b : DihedralGroup 3, d3toSL a = d3toSL b → a = b := by decide +kernel
   exact fun a b h => this a b h
-
-theorem d3hom_card :
-    Nat.card (DihedralGroup 3) = Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) := by
-  rw [DihedralGroup.nat_card, Nat.card_eq_fintype_card]
-  decide +kernel
 
 noncomputable def sl2EquivDihedral3 :
     Matrix.SpecialLinearGroup (Fin 2) (ZMod 2) ≃* DihedralGroup 3 :=
@@ -75,17 +74,17 @@ variable (hc : Dec12Ctx Z U H)
 
 include hc
 
-theorem comm_le : ⁅U, H⁆ ≤ U := S145.commutator_le_of_le_normalizer hc.hHU
+theorem comm_le : ⁅U, H⁆ ≤ U := commutator_le_left_of_le_normalizer hc.hHU
 
 theorem le_normalizer_K : H ≤ Subgroup.normalizer ((⁅U, H⁆ : Subgroup G) : Set G) :=
-  F9.le_normalizer_commutator_of_le hc.hHU Subgroup.le_normalizer
+  LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hc.hHU Subgroup.le_normalizer
 
 theorem K_le_N : ⁅U, H⁆ ≤ Subgroup.normalizer (Z : Set G) := hc.comm_le.trans hc.hUZ
 
 theorem helU : IsElemAbelian 2 (tildeOf Z U) := isElemAbelian_secImg hc.hUab
 
 theorem helK : IsElemAbelian 2 (tildeOf Z ⁅U, H⁆) :=
-  isElemAbelian_secImg (F7.isElemAbelian_mono hc.hUab hc.comm_le)
+  isElemAbelian_secImg (RankThree.PartTwo.Sec5.isElemAbelian_of_le hc.hUab hc.comm_le)
 
 theorem tilde_le_normalizer_U :
     tildeOf Z H ≤ Subgroup.normalizer (tildeOf Z U : Set (Sec Z)) :=

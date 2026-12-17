@@ -155,7 +155,7 @@ theorem qtwoDB19_coords_induces {Bs L : Subgroup G} {x : G} {m : ℕ}
           c (((ε σ : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) s) i0) = _
       rw [hlam i, hlam i0, hlog_div, hlog_mul, hlog_mul]
       ring
-    rw [h1, Pi.add_apply, qtwoDB19_dPerm_eval]
+    rw [h1, Pi.add_apply, p9uRMAP_dPerm_eval]
     change log (c s (σ.symm i)) - log (c s (σ.symm i0)) =
       log (c s (σ.symm i) / c s i0) + (log (c s i0) - log (c s (σ.symm i0)))
     rw [hlog_div]
@@ -200,7 +200,7 @@ theorem qtwoDB19_coords_induces {Bs L : Subgroup G} {x : G} {m : ℕ}
       have hu'u : u' = u₀ := by
         apply Subtype.ext
         rw [hu'mat]
-        rw [qtwoDB19_diag_const_comm (c s i0 * γ ^ k.val)]
+        rw [qTwoChartTwoThree_diag_const_comm (c s i0 * γ ^ k.val)]
         group
       rw [hu'u] at hu'ψ
       have hcomm2 : ψ u₀ * (s : G) = (s : G) * ψ u₀ := by

@@ -81,7 +81,7 @@ theorem exists_isZCompl {A : Subgroup X} [IsElementaryAbelian 2 A] {z : X} (hz :
       rw [hC.sup_eq_top]
       exact mem_top _
     obtain ⟨y, hy, c, hc, hyc⟩ := Subgroup.mem_sup.mp hmem
-    rcases (Setting.mem_zpowers_iff_of_mul_self (g := (⟨z, hz⟩ : A))
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq (g := (⟨z, hz⟩ : A))
       (Subtype.ext hz2)).mp hy with rfl | rfl
     · left
       refine ⟨c, hc, ?_⟩

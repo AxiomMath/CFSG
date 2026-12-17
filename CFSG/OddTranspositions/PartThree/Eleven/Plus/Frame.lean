@@ -5,6 +5,7 @@ public import CFSG.OddTranspositions.PartThree.Eleven.PlusFacts
 public import Certificates.Certificate1383004
 
 import Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Certificates.Kernel.PlusFrame.FrameFacts
 
 public section
 
@@ -23,36 +24,32 @@ private theorem frameCheck_parts (h : frameCheck () = true) :
   exact ⟨h.1.1.1.1.1.1.1.1, h.1.1.1.1.1.1.1.2, h.1.1.1.1.1.1.2, h.1.1.1.1.1.2, h.1.1.1.1.2,
     h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
-private theorem fc : frameCheck () = true := Certificates.certificate1383004
+private theorem t0Check_true : t0Check (t0Cert ()) = true := (frameCheck_parts CertificateChecks.KernelPlusFr.frame).1
 
-private theorem t0Check_true : t0Check (t0Cert ()) = true := (frameCheck_parts fc).1
-
-private theorem t0SubCheck_true : t0SubCheck (plusEnum ()) = true := (frameCheck_parts fc).2.1
+private theorem t0SubCheck_true : t0SubCheck (plusEnum ()) = true := (frameCheck_parts CertificateChecks.KernelPlusFr.frame).2.1
 
 private theorem frameMemCheck_true : frameMemCheck (t0Cert ()) = true :=
-  (frameCheck_parts fc).2.2.1
+  (frameCheck_parts CertificateChecks.KernelPlusFr.frame).2.2.1
 
-private theorem frameProdCheck_true : frameProdCheck () = true := (frameCheck_parts fc).2.2.2.1
+private theorem frameProdCheck_true : frameProdCheck () = true := (frameCheck_parts CertificateChecks.KernelPlusFr.frame).2.2.2.1
 
-private theorem cardCheck_true : cardCheck () = true := (frameCheck_parts fc).2.2.2.2.1
+private theorem cardCheck_true : cardCheck () = true := (frameCheck_parts CertificateChecks.KernelPlusFr.frame).2.2.2.2.1
 
 private theorem evenCheck_true : evenCheck (plusEnum ()) = true :=
-  (frameCheck_parts fc).2.2.2.2.2.1
+  (frameCheck_parts CertificateChecks.KernelPlusFr.frame).2.2.2.2.2.1
 
 private theorem alternatingCheck_true : alternatingCheck (plusEnum ()) = true :=
-  (frameCheck_parts fc).2.2.2.2.2.2.1
+  (frameCheck_parts CertificateChecks.KernelPlusFr.frame).2.2.2.2.2.2.1
 
-private theorem autCheck_true : autCheck () = true := (frameCheck_parts fc).2.2.2.2.2.2.2.1
+private theorem autCheck_true : autCheck () = true := (frameCheck_parts CertificateChecks.KernelPlusFr.frame).2.2.2.2.2.2.2.1
 
 private theorem derivValidCheck_true : derivValidCheck () = true :=
-  (frameCheck_parts fc).2.2.2.2.2.2.2.2
+  (frameCheck_parts CertificateChecks.KernelPlusFr.frame).2.2.2.2.2.2.2.2
 
 private theorem t0EnumOK_true : enumOK 60 t0Gens plusBase (t0Cert ()) = true := by
   have h := t0Check_true
   simp only [t0Check, Bool.and_eq_true] at h
   exact h.1
-
-private theorem plusBase_lt : ∀ p ∈ plusBase, p < 60 := by decide
 
 private def frameIdx (i : Fin 4) : Fin 60 :=
   ⟨frameArr[(i : ℕ)]!, by fin_cases i <;> decide⟩
@@ -77,11 +74,11 @@ private noncomputable def T0sub : Subgroup (Equiv.Perm (Fin 60)) :=
   Subgroup.closure (permsA 60 t0Gens)
 
 private theorem T0sub_card : Nat.card T0sub = 32 := by
-  have h := (frameCheck_parts (Certificates.certificate1383004)).1
+  have h := (frameCheck_parts (CertificateChecks.KernelPlusFr.frame)).1
   simp only [t0Check, Bool.and_eq_true] at h
   obtain ⟨hok, hsz⟩ := h
   obtain ⟨-, hcard, -⟩ := enumOK_spec (n := 60) (gs := t0Gens) (ps := plusBase)
-    (c := t0Cert ()) plusBase_lt hok
+    (c := t0Cert ()) CertificateChecks.KernelPlusF.keysOK hok
   unfold T0sub
   rw [hcard, beq_iff_eq.mp hsz]
 
@@ -106,7 +103,7 @@ private theorem T0sub_le : T0sub ≤ plusPerm := by
 private theorem factorization_7200_two : 2 ^ (7200).factorization 2 = 32 := by
   have h : (7200).factorization 2 = 5 := by
     have h2 : 7200 = 2 ^ 5 * 225 := by norm_num
-    rw [h2, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [h2, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 225)]
   rw [h]
@@ -272,13 +269,13 @@ private theorem mem_T0sub_iff (k : ℕ) (hk : k < 60) :
     have h := List.all_eq_true.mp frameMemCheck_true k (List.mem_range.mpr hk)
     simpa using (beq_iff_eq.mp h : (t0Cert ()).pts.toList.any (eqA 60 plusTable[k]!) = isFrame k)
   have hspec := enumOK_spec (n := 60) (gs := t0Gens) (ps := plusBase)
-    (c := t0Cert ()) plusBase_lt t0EnumOK_true
+    (c := t0Cert ()) CertificateChecks.KernelPlusF.keysOK t0EnumOK_true
   have hany : ((t0Cert ()).pts.toList.any (eqA 60 plusTable[k]!)) = true ↔
       plusRefl ⟨k, hk⟩ ∈ T0sub := by
     constructor
     · intro h
       exact enumOK_mem_of_any (n := 60) (gs := t0Gens) (ps := plusBase) (c := t0Cert ())
-        plusBase_lt t0EnumOK_true (rep_plusTable ⟨k, hk⟩) h
+        CertificateChecks.KernelPlusF.keysOK t0EnumOK_true (rep_plusTable ⟨k, hk⟩) h
     · intro hmem
       obtain ⟨i, hi, hik⟩ := (hspec.1 (plusRefl ⟨k, hk⟩)).1 hmem
       have hval := hspec.2.2 i hi
@@ -362,7 +359,7 @@ private theorem cardCheck_other (i : Fin 4) :
   rw [Bool.and_eq_true] at hcheck
   obtain ⟨hok, hsize⟩ := hcheck
   have hcard := (enumOK_spec (n := 60) (gs := otherRows i) (ps := plusBase)
-    (c := enumBfs 60 (otherRows i) plusBase 16) plusBase_lt hok).2.1
+    (c := enumBfs 60 (otherRows i) plusBase 16) CertificateChecks.KernelPlusF.keysOK hok).2.1
   rw [hcard, beq_iff_eq.mp hsize]
 
 private theorem frameR_card_closure :
@@ -459,6 +456,7 @@ private theorem deriveFun_spec (f : ℕ → ℕ) (a b : ℕ)
         have hspec := derivStep_spec hk60
         dsimp only at hspec
         rw [stepVal]
+        dsimp only
         split_ifs with hs
         · rw [ite_eq_left hs] at hspec
           exact initFun_eq_of_step f a b _ hfix h0 h1 hspec
@@ -475,7 +473,6 @@ private theorem deriveFun_spec (f : ℕ → ℕ) (a b : ℕ)
           have hDy : (deriveFun a b (initArr a b) k)[(derivSrc[k]! - 1) % 60]! =
               f ((derivSrc[k]! - 1) % 60) := by
             rw [← hyjy]; exact ih (by omega) jy hjy
-          dsimp only
           rw [hDx, hDy, ← beq_iff_eq.mp hxy]
           exact (hhom ⟨_, hx60'⟩ ⟨_, hy60'⟩).symm
       · have hjk' : j < k := by omega

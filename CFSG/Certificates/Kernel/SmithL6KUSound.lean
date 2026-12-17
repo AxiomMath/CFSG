@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.SmithL6KU
 public import CFSG.Certificates.Kernel.SmithL6KOSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -63,7 +65,7 @@ theorem uaWC_code {T : List Nat} (hT : ∀ k < 1953, T.getD k 0 = codeOf (tvPair
 theorem code_mem {T : List Nat} (hl : T.length = 1953)
     (hT : ∀ k < 1953, T.getD k 0 = codeOf (tvPair k)) {x : Nat} (hx : x < 1953) :
     codeOf (tvPair x) ∈ T := by
-  rw [← hT x hx, getD_of_lt (by rw [hl]; exact hx)]
+  rw [← hT x hx, KC.U6Three.getD_lt (by rw [hl]; exact hx)]
   exact List.getElem_mem _
 
 theorem uaRowsC_sound {T : List Nat} (hl : T.length = 1953)
@@ -98,7 +100,7 @@ theorem uaMoveC_sound {T : List Nat} (hl : T.length = 1953)
   obtain ⟨c, hc, hne⟩ := List.any_eq_true.mp h1
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hc
   have hi' : i < 1953 := by rw [hl] at hi; exact hi
-  rw [← getD_of_lt (d := 0) hi, hT i hi', (uaWC_code hT a hi').1, bne_iff_ne] at hne
+  rw [← KC.U6Three.getD_lt (a := 0) hi, hT i hi', (uaWC_code hT a hi').1, bne_iff_ne] at hne
   exact Or.inr ⟨i, hi', fun e => hne (by rw [e])⟩
 
 theorem uaCommC_sound {T P : List Nat} (hl : T.length = 1953)
@@ -111,7 +113,7 @@ theorem uaCommC_sound {T P : List Nat} (hl : T.length = 1953)
   rw [List.getElem_zipIdx] at hm
   have h1 := List.all_eq_true.mp h _ hm
   have ec : T[q]'(by rw [hl]; exact hq) = codeOf (tvPair q) := by
-    rw [← getD_of_lt (d := 0) (by rw [hl]; exact hq), hT q hq]
+    rw [← KC.U6Three.getD_lt (a := 0) (by rw [hl]; exact hq), hT q hq]
   dsimp only at h1
   rw [Nat.zero_add, ec, Bool.or_eq_true, Bool.not_eq_true', List.contains_iff_mem] at h1
   rcases h1 with h1 | h1

@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -117,7 +119,7 @@ theorem orderA_not_seven_cube {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow q)
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hGd : Nat.gcd (n + 1) (q - 1) ∣
       q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) :=
-    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one q)).trans
+    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans
       (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) hmem)) _
   have hmul : Nat.gcd (n + 1) (q - 1) * orderA n q =
       q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) := Nat.mul_div_cancel' hGd
@@ -141,7 +143,7 @@ theorem orderTwistedA_not_seven_cube {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hfac : q + 1 ∣ (fun i => if Even i then q ^ i - 1 else q ^ i + 1) 2 := by
     show q + 1 ∣ (if Even 2 then q ^ 2 - 1 else q ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one q (by omega)
+    simpa using l154_dvd_sq_sub_one q (by omega)
   have hGd : Nat.gcd (n + 1) (q + 1) ∣ q ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hfac).trans
@@ -251,7 +253,7 @@ theorem orderE6_not_seven_cube {q : ℕ} (hq : IsPrimePow q)
   have hGd : Nat.gcd 3 (q - 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) *
       (q ^ 6 - 1) * (q ^ 5 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 3 (q - 1) * orderE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) *
       (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -270,7 +272,7 @@ theorem orderTwistedE6_not_seven_cube {q : ℕ} (hq : IsPrimePow q)
   have hGd : Nat.gcd 3 (q + 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) *
       (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (add_one_dvd_sq_sub_one q (by omega))) _) _
+      (l154_dvd_sq_sub_one q (by omega))) _) _
   have hmul : Nat.gcd 3 (q + 1) * orderTwistedE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) *
       (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -289,7 +291,7 @@ theorem orderE7_not_seven_cube {q : ℕ} (hq : IsPrimePow q)
   have hGd : Nat.gcd 2 (q - 1) ∣ q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) *
       (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 2 (q - 1) * orderE7 q = q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) *
       (q ^ 12 - 1) * (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -432,7 +434,7 @@ theorem card_eq_of_isCatalogGroup_of_dvd (hb : LieOrderBridge) (hOrd : SporadicO
   | alternating n hn =>
     exfalso
     have hcard : Nat.card L = n.factorial / 2 :=
-      CFSG.LocalAnalysis.GLTheoremA.CatDistinct.card_alternating_of_iso hn e
+      card_alternating_of_iso hn e
     have h7f : 7 ^ 3 ∣ n.factorial / 2 := by
       rw [hcard] at h7
       exact h7

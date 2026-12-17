@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.KDense.SepTabs
 public import CFSG.Certificates.Kernel.KDense.Sound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.Monster.AxisCount CFSG.Monster.B.Rep4371
     Bool.rec (motive := fun _ => Nat × Nat) (acc, t)
       (Nat.lor acc (Nat.shiftLeft (bitN m t) k), Nat.add t (nat_lit 1))
       (Nat.beq (bitN w k) (nat_lit 1))) ih
-
-theorem bitN_toNat (x i : ℕ) : bitN x i = (x.testBit i).toNat := by
-  rw [Nat.toNat_testBit]
-  change (x >>> i) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
 
 theorem spST_spec (w m : ℕ) : ∀ n,
     (Nat.rec (motive := fun _ => Nat × Nat) (nat_lit 0, nat_lit 0) (spStep w m) n).2 =
@@ -40,7 +36,7 @@ theorem spST_spec (w m : ℕ) : ∀ n,
     unfold spStep
     dsimp only
     have hb : Nat.beq (bitN w n) (nat_lit 1) = w.testBit n := by
-      rw [bitN_toNat]
+      rw [Trace6091.bitN_eq]
       cases w.testBit n <;> rfl
     rw [hb, flt_succ]
     cases hw : w.testBit n
@@ -57,7 +53,7 @@ theorem spST_spec (w m : ℕ) : ∀ n,
     · dsimp only
       simp only [↓reduceIte, List.length_append, List.length_singleton]
       refine ⟨by rw [nadd, ih1], fun y => ?_⟩
-      rw [nlor, nshl, Nat.testBit_or, ih2 y, Nat.testBit_shiftLeft, bitN_toNat, ih1]
+      rw [nlor, nshl, Nat.testBit_or, ih2 y, Nat.testBit_shiftLeft, Trace6091.bitN_eq, ih1]
       by_cases hy : y = n
       · subst hy
         cases hm : m.testBit (flt (fun i => w.testBit i) y).length <;> simp [hw]
@@ -67,7 +63,7 @@ theorem spST_spec (w m : ℕ) : ∀ n,
           · left
             cases m.testBit (flt (fun i => w.testBit i) n).length
             · simp
-            · rw [Bool.toNat_true, InitAux.testBit_one]
+            · rw [Bool.toNat_true, testBit_one']
               simp only [decide_eq_false_iff_not]
               omega
           · exact Or.inr hge

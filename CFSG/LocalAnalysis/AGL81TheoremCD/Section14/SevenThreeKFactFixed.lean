@@ -6,6 +6,12 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLineSum
 import CFSG.RankThree.PartTwo.Sec8.Hering88NLinAlg
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Fin_2
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -138,29 +144,18 @@ private theorem eigen_conj_inv {g h : V ≃ₗ[K] V} (hgh : h * g * h⁻¹ = g�
     _ = ν⁻¹ • (g (ν • h v)) := by rw [map_smul]
     _ = ν⁻¹ • h v := by rw [h1]
 
-private lemma cube_root_add_sq_add_one {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
-    ω ^ 2 + ω + 1 = 0 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by
-    linear_combination hω3
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hω1)
-
-private lemma omega_ne_zero_of_pow_three {ω : K} (hω3 : ω ^ 3 = 1) : ω ≠ 0 := by
-  intro h0
-  rw [h0] at hω3
-  norm_num at hω3
-
 private lemma omega_sub_sq_ne_zero {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
     ω - ω ^ 2 ≠ 0 := by
   intro hzero
   have h' : ω * (1 - ω) = 0 := by
     rw [mul_sub, mul_one, ← pow_two, hzero]
   rcases mul_eq_zero.mp h' with h0 | h0
-  · exact omega_ne_zero_of_pow_three hω3 h0
+  · exact RankThree.PartTwo.Sec21.Item21Early3Proof.ne_zero_of_pow_three hω3 h0
   · exact hω1 (by linear_combination -h0)
 
 private lemma X_sub_C_mul_X_sub_C {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
     (X - C ω : K[X]) * (X - C (ω ^ 2)) = X ^ 2 + X + 1 := by
-  have hωsum := cube_root_add_sq_add_one hω3 hω1
+  have hωsum := RankThree.PartTwo.Sec21.Item21Early3Proof.sq_add_add_one_eq_zero hω3 hω1
   have hsum : ω + ω ^ 2 = -1 := by linear_combination hωsum
   have hprod : ω * ω ^ 2 = 1 := by
     rw [show ω * ω ^ 2 = ω ^ 3 by ring, hω3]
@@ -237,7 +232,7 @@ private lemma finrank_eigenspaces_eq {g h : V ≃ₗ[K] V} (hgh : h * g * h⁻¹
     {ω : K} (hω3 : ω ^ 3 = 1) :
     finrank K ↥(LinearMap.ker (g.toLinearMap - ω • 1)) =
       finrank K ↥(LinearMap.ker (g.toLinearMap - ω ^ 2 • 1)) := by
-  have hω0 := omega_ne_zero_of_pow_three hω3
+  have hω0 := RankThree.PartTwo.Sec21.Item21Early3Proof.ne_zero_of_pow_three hω3
   have hωinv : ω⁻¹ = ω ^ 2 := by
     refine inv_eq_of_mul_eq_one_right ?_
     rw [show ω * ω ^ 2 = ω ^ 3 by ring, hω3]
@@ -311,8 +306,8 @@ private lemma card_mod_three_eq_two [Finite K] (hK : (3 : K) ≠ 0)
   have h3q := three_not_dvd_card hK
   have hno3 : ¬ 3 ∣ Nat.card K - 1 := by
     intro h
-    obtain ⟨ζ, hζ⟩ := CFSG.LieType.SeitzGeneration.exists_primitiveRoot_of_dvd_card_sub_one
-      (F := K) Nat.prime_three h
+    obtain ⟨ζ, hζ⟩ := RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd
+      (K := K) Nat.prime_three h
     exact hζ.ne_one (by norm_num) (hno ζ hζ.pow_eq_one)
   have hlt : Nat.card K % 3 < 3 := Nat.mod_lt _ (by norm_num)
   have hne0 : Nat.card K % 3 ≠ 0 := fun h => h3q (Nat.dvd_iff_mod_eq_zero.mpr h)
@@ -380,10 +375,6 @@ private lemma card_ker_sq_add_modEq_one [Finite K] (hK : (3 : K) ≠ 0)
   rw [hfix1] at hcong
   rwa [Nat.card_eq_fintype_card]
 
-private lemma two_eq_neg_one_zmod_three : (2 : ZMod 3) = -1 := by decide
-
-private lemma neg_one_ne_one_zmod_three : (-1 : ZMod 3) ≠ 1 := by decide
-
 private theorem even_finrank_ker_sq_add_of_no_cube_root [Finite K]
     (hK : (3 : K) ≠ 0) (hno : ∀ ω : K, ω ^ 3 = 1 → ω = 1)
     {G : Module.End K V} (hG : G ^ 3 = 1) :
@@ -408,7 +399,7 @@ private theorem even_finrank_ker_sq_add_of_no_cube_root [Finite K]
     have h2 : (Nat.card K : ZMod 3) = (2 : ZMod 3) :=
       (ZMod.natCast_eq_natCast_iff (Nat.card K) 2 3).mpr (by simpa [Nat.ModEq] using hqmod)
     rw [h2]
-    exact two_eq_neg_one_zmod_three
+    exact pkF_two
   rw [hq2] at hz
   exact (neg_one_pow_eq_one_iff_even (R := ZMod 3) neg_one_ne_one_zmod_three).mp hz
 

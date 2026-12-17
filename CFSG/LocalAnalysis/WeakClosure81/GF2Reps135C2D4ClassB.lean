@@ -11,7 +11,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -44,7 +43,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Ctx
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Defs
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -62,6 +60,8 @@ public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Gen
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -91,6 +91,6 @@ theorem w135c2_trialityD4_classB (hW : ∀ w : W, w ^ 2 = 1) (hZL : Subgroup.cen
     12 * f ≤ E3.mQuot ⊤ (fixV (Subgroup.zpowers (x : MulAut W))) := by
   have hV : ∀ v : W, v * v = 1 := fun v => by rw [← pow_two]; exact hW v
   have h := CFSG.Quasithin.B45Tor.two_pow_le_index_classB hf hK σ hσ hV L hZL e hx
-  exact le_mQuot_of_two_pow_le_index hW (x : MulAut W) h
+  exact w135c2_le_mQuot_of_two_pow_le_index hW (x : MulAut W) h
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec3.Item38
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,23 +21,6 @@ theorem r3L1_isComponent_map_subtype {N : Type*} [Group N] (H : Subgroup N) [H.N
   ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (Subgroup.equivMapOfInjective K H.subtype H.subtype_injective) hK.1,
     Subgroup.IsSubnormal.trans' hK.2 (Subgroup.Normal.isSubnormal (inferInstance : H.Normal))⟩
-
-theorem r3L1_centralizer_layer_normal (N : Type*) [Group N] :
-    (Subgroup.centralizer (CFSG.layer N : Set N)).Normal := by
-  have hLchar : (CFSG.layer N).Characteristic := CFSG.LocalCores.layer_characteristic
-  have hLn : (CFSG.layer N).Normal := by
-    have := hLchar
-    infer_instance
-  refine ⟨fun x hx g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro l hl
-  have hl' : g⁻¹ * l * g ∈ CFSG.layer N := by
-    have h1 := hLn.conj_mem l hl g⁻¹
-    rwa [inv_inv] at h1
-  have key := hx (g⁻¹ * l * g) hl'
-  calc l * (g * x * g⁻¹) = g * ((g⁻¹ * l * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * l * g)) * g⁻¹ := by rw [key]
-    _ = g * x * g⁻¹ * l := by group
 
 theorem r3L1_no_component_of_le_centralizer {N : Type*} [Group N] (H : Subgroup N) [H.Normal]
     (hH : H ≤ Subgroup.centralizer (CFSG.layer N : Set N)) :
@@ -59,17 +45,6 @@ theorem r3L1_no_component_of_le_centralizer {N : Type*} [Group N] (H : Subgroup 
   have hnt : Nontrivial (K.map H.subtype) := CFSG.LocalCores.isQuasisimple_nontrivial hK'.1
   exact ((Subgroup.nontrivial_iff_ne_bot _).mp hnt) hbot
 
-theorem r3L1_pPrimeCore_eq_bot_of_normal {N : Type*} [Group N] [Finite N] {p : ℕ} [Fact p.Prime]
-    (hcore : CFSG.pPrimeCore p N = ⊥) (H : Subgroup N) [H.Normal] :
-    CFSG.pPrimeCore p H = ⊥ := by
-  have hcop : Nat.Coprime p (Nat.card ((CFSG.pPrimeCore p H).map H.subtype)) := by
-    rw [Subgroup.card_map_of_injective H.subtype_injective]
-    exact CFSG.pPrimeCore_coprime_card
-  have hle : (CFSG.pPrimeCore p H).map H.subtype ≤ CFSG.pPrimeCore p N :=
-    le_sSup (s := {K : Subgroup N | K.Normal ∧ Nat.Coprime p (Nat.card K)}) ⟨inferInstance, hcop⟩
-  rw [hcore, le_bot_iff] at hle
-  exact (Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective).mp hle
-
 theorem r3L1_isCharacteristicP_of_le_centralizer {N : Type*} [Group N] [Finite N] {p : ℕ}
     [Fact p.Prime] (hcore : CFSG.pPrimeCore p N = ⊥) (H : Subgroup N) [H.Normal]
     (hH : H ≤ Subgroup.centralizer (CFSG.layer N : Set N)) : CFSG.IsCharacteristicP p H := by
@@ -88,7 +63,7 @@ theorem r3_charP_centralizer_layer {N : Type} [Group N] [Finite N] {p : ℕ} (hp
   have hCle : C ≤ Subgroup.centralizer (CFSG.layer N : Set N) := hC.le
   have hCn : C.Normal := by
     rw [hC]
-    exact r3L1_centralizer_layer_normal N
+    exact LocalAnalysis.RankThreeTheoremC.normal_centralizer_layer N
   have hchar : CFSG.IsCharacteristicP p C :=
     r3L1_isCharacteristicP_of_le_centralizer hcore C hCle
   have hchar' : Subgroup.centralizer (CFSG.pCore p C : Set C) ≤ CFSG.pCore p C := hchar
@@ -119,19 +94,6 @@ theorem r3_charP_centralizer_layer {N : Type} [Group N] [Finite N] {p : ℕ} (hp
     exact Subgroup.mem_map_of_mem C.subtype hyP
 
 open scoped commutatorElement
-
-theorem r3L2a_mem_normalizer {N : Type} [Group N] {U : Subgroup N} {x : N} (hx : x ∈ U) :
-    x ∈ Subgroup.normalizer (U : Set N) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    exact U.mul_mem (U.mul_mem hx hn) (U.inv_mem hx)
-  · intro hn
-    have h2 := U.mul_mem (U.mul_mem (U.inv_mem hx) hn) hx
-    have e1 : x⁻¹ * (x * n * x⁻¹) * x = n := by group
-    rw [e1] at h2
-    exact h2
 
 theorem r3L2a_decomp {N : Type} [Group N] {f : N} {Ū : Subgroup N}
     (hfŪ : f ∈ Subgroup.normalizer (Ū : Set N)) {k : N}
@@ -166,21 +128,6 @@ theorem r3L2a_decomp {N : Type} [Group N] {f : N} {Ū : Subgroup N}
   obtain ⟨e, he, x, hx, hkex⟩ := hkT
   exact ⟨e, he, x, hx, hkex⟩
 
-theorem r3L2a_conj_cent {N : Type} [Group N] {Q : Subgroup N} {u g : N}
-    (hu : u ∈ Subgroup.normalizer (Q : Set N)) (hg : g ∈ Subgroup.centralizer (Q : Set N)) :
-    u * g * u⁻¹ ∈ Subgroup.centralizer (Q : Set N) := by
-  rw [Subgroup.mem_centralizer_iff] at hg ⊢
-  intro q hq
-  have hq' : u⁻¹ * q * u ∈ Q := by
-    refine (Subgroup.mem_set_normalizer_iff.mp hu (u⁻¹ * q * u)).mpr ?_
-    have e1 : u * (u⁻¹ * q * u) * u⁻¹ = q := by group
-    rw [e1]
-    exact hq
-  have h1 := hg (u⁻¹ * q * u) hq'
-  calc q * (u * g * u⁻¹) = u * ((u⁻¹ * q * u) * g) * u⁻¹ := by group
-    _ = u * (g * (u⁻¹ * q * u)) * u⁻¹ := by rw [h1]
-    _ = u * g * u⁻¹ * q := by group
-
 theorem r3_faithful_prod {N : Type} [Group N] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {f : N}
     (hf : f ^ p = 1) {Ū Q : Subgroup N} (hŪ2 : IsPGroup 2 Ū)
     (hfŪ : f ∈ Subgroup.normalizer (Ū : Set N)) (hfn : f ∉ Subgroup.centralizer (Ū : Set N))
@@ -202,14 +149,14 @@ theorem r3_faithful_prod {N : Type} [Group N] {p : ℕ} (hp : p.Prime) (hp2 : p 
     exact hbot x hx hkQ
   exfalso
   have hen : e ∈ Subgroup.normalizer (Ū : Set N) := Subgroup.zpowers_le.mpr hfŪ he
-  have hxn : x ∈ Subgroup.normalizer (Ū : Set N) := r3L2a_mem_normalizer hx
+  have hxn : x ∈ Subgroup.normalizer (Ū : Set N) := a_mem_norm_of_mem hx
   have hgn : e * x ∈ Subgroup.normalizer (Ū : Set N) := Subgroup.mul_mem _ hen hxn
   have hcomm : ∀ u ∈ Ū, (e * x) * u = u * (e * x) := by
     intro u hu
     have hc1 : (e * x) * u * (e * x)⁻¹ ∈ Ū := (Subgroup.mem_set_normalizer_iff.mp hgn u).mp hu
     have hc2 : (e * x) * u * (e * x)⁻¹ * u⁻¹ = (e * x) * (u * (e * x)⁻¹ * u⁻¹) := by group
     have hc3 : (e * x) * (u * (e * x)⁻¹ * u⁻¹) ∈ Subgroup.centralizer (Q : Set N) :=
-      Subgroup.mul_mem _ hkQ (r3L2a_conj_cent (hŪQ hu) (Subgroup.inv_mem _ hkQ))
+      Subgroup.mul_mem _ hkQ (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hŪQ hu) (Subgroup.inv_mem _ hkQ))
     have hc4 := hbot _ (Ū.mul_mem hc1 (Ū.inv_mem hu)) (by rw [hc2]; exact hc3)
     exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp hc4)
   have hR : ∀ w ∈ Ū, e * w * e⁻¹ = x⁻¹ * w * x := by
@@ -275,21 +222,6 @@ theorem r3_faithful_prod {N : Type} [Group N] {p : ℕ} (hp : p.Prime) (hp2 : p 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
-theorem r3L2_eq_bot_of_pgroup_inf {N : Type} [Group N] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {A Q : Subgroup N} (hA : IsPGroup 2 A) (hQ : IsPGroup p Q) : A ⊓ Q = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxA, hxQ⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, hk⟩ := hA ⟨x, hxA⟩
-  obtain ⟨m, hm⟩ := hQ ⟨x, hxQ⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hm' : x ^ p ^ m = 1 := by simpa using congrArg Subtype.val hm
-  have hcop : Nat.Coprime (2 ^ k) (p ^ m) :=
-    Nat.Coprime.pow k m ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
-  have h1 : x ^ Nat.gcd (2 ^ k) (p ^ m) = 1 := pow_gcd_eq_one.mpr ⟨hk', hm'⟩
-  rw [Nat.Coprime.gcd_eq_one hcop, pow_one] at h1
-  exact h1
-
 theorem r3L2_zpowers_inf_centralizer_eq_bot {N : Type} [Group N] [Finite N] {p : ℕ}
     (hp : p.Prime) {f : N} (hf : f ^ p = 1) (hf1 : f ≠ 1) {S : Subgroup N}
     (hfn : f ∉ Subgroup.centralizer (S : Set N)) :
@@ -323,7 +255,7 @@ theorem r3_exists_not_centralizing {N : Type} [Group N] [Finite N] {p : ℕ} (hp
   have hp2 : p ≠ 2 := by omega
   have hp3 : 3 < p := by omega
   have hfaith : Ū ⊓ Subgroup.centralizer (Q : Set N) = ⊥ := by
-    have hUQ : Ū ⊓ Q = ⊥ := r3L2_eq_bot_of_pgroup_inf hp hp2 hŪ2 hQp
+    have hUQ : Ū ⊓ Q = ⊥ := ggRCS_inf_eq_bot_of_two hp hp2 hŪ2 hQp
     rw [eq_bot_iff]
     rintro x ⟨hxŪ, hxC⟩
     have hxI : x ∈ Subgroup.centralizer (CFSG.layer N : Set N) ⊓
@@ -350,7 +282,7 @@ theorem r3_exists_not_centralizing {N : Type} [Group N] [Finite N] {p : ℕ} (hp
     exact Subgroup.one_mem _
   have hfN : f ∈ Subgroup.normalizer (Ū : Set N) := hBN hfB
   have hEp : CFSG.Assembly.IsElemAbelian p (Subgroup.zpowers f) :=
-    CFSG.Open.isElemAbelian_zpowers hf
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hf
   have hE1 : Subgroup.zpowers f ≠ ⊥ := by
     intro h
     apply hf1

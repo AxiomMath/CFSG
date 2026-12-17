@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.QThreeAssembly
 public import CFSG.CharacterTheory.BrauerLinearThree.TenCube
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

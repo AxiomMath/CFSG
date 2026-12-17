@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.FactsAtlas
 public import CFSG.Sporadic.Bridge.Fi22Surj
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.RankThree.PerfectCover.HopfCentralCoversLift
 
 public section
 
@@ -108,7 +109,7 @@ theorem fi22EvenCover_proved
   have h6 : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (Spor .Fi22)) = 6 := by
     rw [hSM.1 .Fi22]
     decide
-  obtain ⟨α, hαs, -⟩ := CFSG.GH74.Generic.exists_lift_of_odd_index fi23D_isQuasisimple.1 hYperf
+  obtain ⟨α, hαs, -⟩ := RankThree.PerfectCover.exists_lift_of_odd_index fi23D_isQuasisimple.1 hYperf
     p₀ hp₀s hp₀k.le p hps hpc hp2 3 (by decide) (by rw [h6, hp₀k, fi23D_card_center])
   have hJpos : 0 < Nat.card (Spor .Fi22) := by rw [hJcard]; norm_num
   have hXc : Nat.card X = Nat.card (Spor .Fi22) * Nat.card (center X) := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltPlusD.NMPoly
 public import CFSG.LieType.BorelTits.OrthogonalEichler
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Polynomial.Coeff
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -42,7 +46,7 @@ variable {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K 
 theorem NM_exists_u' (hT5 : T ^ 5 = 1) (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) {a : K}
     (ha : a ^ 2 + a + 1 = 0) {f : V} (hf0 : f ≠ 0) (hf : T (T f) = a • T f + f) :
     ∃ u' : V, T (T u') = a • T u' + u' ∧ Φ.polar.β f u' = 1 := by
-  have h2 : (2 : K[X]) = 0 := NM_two_eq_zero_poly
+  have h2 : (2 : K[X]) = 0 := poly_two
   have ha' : (C a) ^ 2 + C a + 1 = (0 : K[X]) := by
     rw [← C_pow, ← C_1, ← C_add, ← C_add, ha, C_0]
   set hP : K[X] := X ^ 2 + C a * X + 1 with hhP
@@ -58,7 +62,7 @@ theorem NM_exists_u' (hT5 : T ^ 5 = 1) (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) {a : K
     linear_combination (-1 : K[X]) * h2
   have hfh : aeval T hP f = 0 := by
     have : T (T f) + a • T f + f = 0 := by
-      linear_combination (norm := module) hf + NM_two_smul_zero (K := K) (a • T f + f)
+      linear_combination (norm := module) hf + NM_two_smul_zero (F := K) (a • T f + f)
     simpa [hhP, pow_two] using this
   set s : V := aeval T gP f with hs
   have hs1 : a • T s = f := by
@@ -113,7 +117,7 @@ theorem NM_fix_u (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) {a : K} (ha : a ^ 2 + a + 1 
     (hu : T (T u') = a • T u' + u') (hfu : Φ.polar.β f u' = 1) :
     ∃ u : V, Φ.Q u = 0 ∧ T (T u) = a • T u + u ∧ Φ.polar.β f u = 1 ∧
       Φ.polar.β u (T u) = 0 := by
-  have h2K : (2 : K) = 0 := NM_two_eq_zero
+  have h2K : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have ha0 : a ≠ 0 := by
     rintro rfl
     simp at ha
@@ -154,7 +158,7 @@ theorem NM_eichler_comm (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) {a : K} {u : V} (hQu 
   have hTT : Φ.polar.β (T u) (T v) = Φ.polar.β u v := Φ.polar_map_of_Q (g := T) hTQ u v
   simp only [QuadForm.eichler_apply, map_add, map_sub, map_smul, hQTu, zero_smul, sub_zero, hu,
     hrel, hTT]
-  linear_combination (norm := module) NM_two_smul_zero (K := K)
+  linear_combination (norm := module) NM_two_smul_zero (F := K)
     ((Φ.polar.β (T u) v - a * Φ.polar.β u v) • T u - Φ.polar.β u v • u)
 
 theorem NM_false_of_quadratic [Finite K] (hK : Nat.card K = 4) (hT5 : T ^ 5 = 1)
@@ -164,7 +168,7 @@ theorem NM_false_of_quadratic [Finite K] (hK : Nat.card K = 4) (hT5 : T ^ 5 = 1)
       (∀ v, Φ.eichler x y (T v) = T (Φ.eichler x y v)) → ∀ w ∈ W, Φ.eichler x y w ∈ W)
     {a : K} (ha : a ^ 2 + a + 1 = 0) {f : V} (hfW : f ∈ W) (hf0 : f ≠ 0)
     (hf : T (T f) = a • T f + f) : False := by
-  have h2K : (2 : K) = 0 := NM_two_eq_zero
+  have h2K : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   obtain ⟨u', hu', hfu'⟩ := NM_exists_u' Φ T hT5 hTQ ha hf0 hf
   have hQf := hWQ f hfW
   have hBff : Φ.polar.β f (T f) = 0 := NM_B_eq_zero_of_mem Φ hWQ hfW (hW f hfW)

@@ -4,6 +4,7 @@ public import Certificates.Kernel.SporSch.PairHe.Check2225
 public import Certificates.Kernel.SporSch.PairHe.OrbFns
 public import CFSG.Certificates.Kernel.SporSch.PairHeOrbSound
 public import CFSG.Certificates.Kernel.SporSch.PairHeOrbCount
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -95,7 +96,7 @@ theorem conj_eq (hO : ∀ g < 3, ∀ r < 8, PHeCn.orbB g r = true) (hop : PHeCn.
   have hrR := E_rep hvR
   have hA := blkAll (G := 3) (R := 8) (B := 64) hO (by norm_num) (by norm_num) (q := t / 17)
     (by omega)
-  rw [blt_true hj] at hA
+  rw [CFSG.blt_t hj] at hA
   have hIx : ∀ b ∈ PHeSn.bs, ∀ k < 17, heoIx 17 k fld(2636832, Nat.mul 5 b, mask 5) < 17 :=
     fun b hb k _ => by
       have h := heoIx_lt (L := 17) (t := 1) (k := k) (by norm_num)
@@ -107,7 +108,7 @@ theorem conj_eq (hO : ∀ g < 3, ∀ r < 8, PHeCn.orbB g r = true) (hop : PHeCn.
   have e : Nat.add (Nat.mul (t / 17) 17) (t % 17) = t := Nat.div_add_mod' t 17
   rw [e] at hs
   have hKS : PHeCn.KS t = PHeCl.KA (PHeO.SG t) := rfl
-  rw [hKS, hkA' _ hSG, keyL_keyElt (E_rep (hvA _ hSG)) hbs] at hs
+  rw [hKS, hkA' _ hSG, keyL_keyElt (E_rep (hvA _ hSG)) CFSG.Sporadic.Schreier.he_bs_lt] at hs
   have hg : RepF 8330 (fun b => powF PHeCn.zP (t % 17) (PHeSn.nfp (nfX 5 (PHeCn.XR (t / 17)))
       (powF PHeCn.ziP (t % 17) b))) (zE ^ (t % 17) * E (nfX 5 (PHeCn.XR (t / 17))) *
         ziE ^ (t % 17)) :=
@@ -116,21 +117,21 @@ theorem conj_eq (hO : ∀ g < 3, ∀ r < 8, PHeCn.orbB g r = true) (hop : PHeCn.
       (nfX 5 (PHeCn.XR (t / 17))) fld(PHeO.OP, Nat.mul 14 (heoIx 17 (t % 17)
         fld(2636832, Nat.mul 5 b, mask 5)), mask 14))) PHeSn.bs =
       keyElt 8330 PairHe.bs (zE ^ (t % 17) * E (nfX 5 (PHeCn.XR (t / 17))) * ziE ^ (t % 17)) := by
-    rw [← keyL_keyElt hg hbs]
+    rw [← keyL_keyElt hg CFSG.Sporadic.Schreier.he_bs_lt]
     refine keyL_congr' 8330 fun b hb => ?_
     rw [op2_pt hop2 hk (bs_lt hb), heoIx_one (op_mb hop (bs_lt hb))]
     rfl
   rw [hk2] at hs
   have hmem : zE ^ (t % 17) * E (nfX 5 (PHeCn.XR (t / 17))) * ziE ^ (t % 17) ∈ P3 :=
     P3.mul_mem (P3.mul_mem (P3.pow_mem zMem _) (E_mem hvR)) (P3.pow_mem ziMem _)
-  rw [keyElt_inj hH hbs (E_mem (hvA _ hSG)) hmem hs, ziE_eq, inv_pow]
+  rw [keyElt_inj hH CFSG.Sporadic.Schreier.he_bs_lt (E_mem (hvA _ hSG)) hmem hs, ziE_eq, inv_pow]
 
 theorem perm_facts (hP : ∀ g < 7, ∀ r < 7, PHeCn.permB g r = true) {t : Nat} (ht : t < PHeT.c) :
     PHeO.SG t < PHeT.c ∧ PHeO.TU (PHeO.SG t) = t := by
   have cSzA : PHeT.c = 24990 := Nat.eq_of_beq_eq_true PHeCl.cASz
   have h := blkAll (G := 7) (R := 7) (B := 512) hP (by norm_num) (by norm_num) (q := t)
     (by rw [cSzA] at ht; omega)
-  rw [blt_true ht] at h
+  rw [CFSG.blt_t ht] at h
   have h' : bAnd(Nat.blt (PHeO.SG t) PHeT.c, Nat.beq (PHeO.TU (PHeO.SG t)) t) = true := h
   rw [bAnd_iff] at h'
   exact ⟨by simpa [Nat.blt_eq] using h'.1, Nat.eq_of_beq_eq_true h'.2⟩
@@ -172,9 +173,9 @@ theorem orb_card (hO : ∀ g < 3, ∀ r < 8, PHeCn.orbB g r = true)
   have clA := card_class_filter (nB := 49) repW_hewA tAMem okA sizeA (cSzA ▸ hkA) (cSzA ▸ hndA)
     PHeCl.recA_all (by norm_num) card_clA
   have hIA : ∀ i < PHeT.c, E (nfX 5 (PHeCl.XA i)) * E (nfX 5 (PHeCl.XA i)) = 1 := fun i hi =>
-    class_inv repW_hewA tAMem tAOrd okA sizeA (cSzA ▸ hkA) PHeCl.recA_all (by norm_num)
+    class_inv repW_hewA tAMem CFSG.Sporadic.Schreier.orderOf_heGenPerm_zero okA sizeA (cSzA ▸ hkA) PHeCl.recA_all (by norm_num)
       (by rw [cSzA] at hi; exact hi)
-  rw [card_qr (by rw [Subgroup.orderOf_mk]; exact tAOrd) hj]
+  rw [card_qr (by rw [Subgroup.orderOf_mk]; exact CFSG.Sporadic.Schreier.orderOf_heGenPerm_zero) hj]
   refine (clA (fun p => TestG p (j : Equiv.Perm (Fin 8330)))).trans ?_
   have hc' : ∀ t < 24990, t < PHeT.c := fun t ht => by
     rw [cSzA]

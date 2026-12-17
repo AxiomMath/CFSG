@@ -44,12 +44,12 @@ theorem sep9437 : Sep 2187 chainS (chainBase.map Fin.val).toArray := by
 theorem words9437 : chainW = CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 13 dO73 :=
   wordsArr_eq (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-theorem chain9437 :
+public theorem chain9437 :
     rawChainOK 2187 (chainS.extract 0 2) chainS (chainBase.map Fin.val).toArray chainW 4 = true := by
   rw [words9437]
   exact rawChainTK_sound binds9437 O73.head O73.tl O73.hst sep9437 O73.hs (by norm_num)
 
-theorem orbits9437 :
+public theorem orbits9437 :
     (rawOrbitSizes 2187 chainS (chainBase.map Fin.val).toArray).prod = 4585351680 := by
   rw [rawOrbitSizesTK_sound binds9437 O73.head O73.tl]
   exact O73.orbProd

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -10,12 +14,6 @@ open scoped MatrixGroups
 open CFSG.GorensteinWalter
 
 universe u
-
-theorem factorization_two_two_mul_odd {m : ℕ} (hm : Odd m) : (2 * m).factorization 2 = 1 := by
-  rw [Nat.factorization_mul (by norm_num) (by rintro rfl; simp at hm),
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h))]
 
 theorem psl2_order_factorization_two_of_mod_eight {q : ℕ} (hq : q % 8 = 3 ∨ q % 8 = 5) :
     (q * (q ^ 2 - 1) / 2).factorization 2 = 2 := by
@@ -31,23 +29,6 @@ theorem psl2_order_factorization_two_of_mod_eight {q : ℕ} (hq : q % 8 = 3 ∨ 
     rw [psl2_order_two_factorization_split hqodd hq1 heven]
     have : (q - 1) / 2 = 2 * ((q - 1) / 4) := by omega
     rw [this, factorization_two_two_mul_odd (Nat.odd_iff.mpr (by omega))]
-
-theorem sq_mod_eight_of_odd {x : ℕ} (hx : Odd x) : x ^ 2 % 8 = 1 := by
-  obtain ⟨k, rfl⟩ := hx
-  have : (2 * k + 1) ^ 2 = 4 * (k * (k + 1)) + 1 := by ring
-  rw [this]
-  have h2 : 2 ∣ k * (k + 1) := (Nat.even_mul_succ_self k).two_dvd
-  obtain ⟨m, hm⟩ := h2
-  rw [hm]
-  omega
-
-theorem odd_of_pow_mod_eight {p f : ℕ} (hp : Odd p) (h8 : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5) :
-    Odd f := by
-  by_contra hf
-  obtain ⟨k, rfl⟩ := Nat.not_odd_iff_even.mp hf
-  have : p ^ (k + k) = (p ^ k) ^ 2 := by ring
-  rw [this, sq_mod_eight_of_odd hp.pow] at h8
-  omega
 
 theorem nonempty_sup_zpowers_mulEquiv_dihedralGroup {G : Type*} [Group G] [Finite G]
     (U : Subgroup G) [IsCyclic U] (w : G) (hwU : w ∉ U) (hw : w * w = 1)
@@ -159,23 +140,6 @@ theorem psl2_isConj_of_orderOf_eq_two (hK : Nat.card K = p ^ f) (hp : Odd p) (hf
     (isOddPrimePower_of_card hK hp hf) x y (hinv x hx) (hinv y hy)
   exact isConj_iff.mpr ⟨g, hg⟩
 
-omit [Finite K] [Fact p.Prime] in
-theorem centralizer_conj_eq_map {G : Type*} [Group G] (g s : G) :
-    Subgroup.centralizer ({g * s * g⁻¹} : Set G) =
-      (Subgroup.centralizer ({s} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc g⁻¹ * x * g * s = g⁻¹ * (x * (g * s * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * s * g⁻¹) * x) * g := by rw [h]
-      _ = s * (g⁻¹ * x * g) := by group
-  · intro h
-    calc x * (g * s * g⁻¹) = g * ((g⁻¹ * x * g) * s) * g⁻¹ := by group
-      _ = g * (s * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
-      _ = g * s * g⁻¹ * x := by group
-
 theorem psl2_centralizer_involution_of_torus (hK : Nat.card K = p ^ f) (hp : Odd p) (hf : 0 < f)
     (U : Subgroup PSL(2, K)) (w : PSL(2, K)) (hUc : IsCyclic U) (hwU : w ∉ U)
     (hw : w * w = 1) (hinv : ∀ x ∈ U, w * x * w⁻¹ = x⁻¹)
@@ -191,7 +155,7 @@ theorem psl2_centralizer_involution_of_torus (hK : Nat.card K = p ^ f) (hp : Odd
   obtain ⟨g, hg⟩ := isConj_iff.mp (psl2_isConj_of_orderOf_eq_two K hK hp hf hs' ht)
   have hCt : Subgroup.centralizer ({t} : Set PSL(2, K)) =
       (U ⊔ Subgroup.zpowers w).map (MulAut.conj g).toMonoidHom := by
-    rw [← hg, centralizer_conj_eq_map, hCs]
+    rw [← hg, Assembly.Dichotomy.centralizer_conj_eq, hCs]
   let e : Subgroup.centralizer ({t} : Set PSL(2, K)) ≃* ↥(U ⊔ Subgroup.zpowers w) :=
     (MulEquiv.subgroupCongr hCt).trans ((MulAut.conj g).subgroupMap _).symm
   obtain ⟨d⟩ := nonempty_sup_zpowers_mulEquiv_dihedralGroup U w hwU hw hinv
@@ -244,23 +208,6 @@ theorem psl2_centralizer_involution_dihedral (hK : Nat.card K = p ^ f) (hp : Odd
   · obtain ⟨hc, he⟩ := h3 hq
     exact ⟨(p ^ f + 1) / 2, by omega, Nat.even_iff.mpr (by omega), by omega, he⟩
 
-omit [Field K] [Finite K] [Fact p.Prime] in
-theorem card_center_dihedralGroup {n : ℕ} (hn : 4 ≤ n) (heven : Even n) :
-    Nat.card (Subgroup.center (DihedralGroup n)) = 2 := by
-  have : NeZero n := ⟨by omega⟩
-  rw [DihedralGroup.center_eq_closure_of_even_ne_two heven (by omega), Nat.card_zpowers]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply orderOf_eq_prime
-  · rw [DihedralGroup.r_pow, DihedralGroup.one_def]
-    congr 1
-    obtain ⟨m, rfl⟩ := heven
-    rw [show (m + m) / 2 = m by omega, ← Nat.cast_mul, show m * 2 = m + m by ring,
-      ZMod.natCast_self]
-  · rw [DihedralGroup.one_def, ne_eq, DihedralGroup.r.injEq, ZMod.natCast_eq_zero_iff]
-    intro h
-    have := Nat.le_of_dvd (by omega) h
-    omega
-
 theorem psl2_center_centralizer_involution (hK : Nat.card K = p ^ f) (hp : Odd p) (hf : 0 < f)
     (h7 : 7 ≤ p ^ f) {t : PSL(2, K)} (ht : orderOf t = 2) :
     (Subgroup.center (Subgroup.centralizer ({t} : Set PSL(2, K)))).map
@@ -268,7 +215,7 @@ theorem psl2_center_centralizer_involution (hK : Nat.card K = p ^ f) (hp : Odd p
   set C := Subgroup.centralizer ({t} : Set PSL(2, K)) with hC
   obtain ⟨n, hn4, hneven, -, ⟨e⟩⟩ := psl2_centralizer_involution_dihedral K hK hp hf h7 ht
   have hcenter : Nat.card (Subgroup.center C) = 2 :=
-    (Nat.card_congr (Subgroup.centerCongr e).toEquiv).trans (card_center_dihedralGroup hn4 hneven)
+    (Nat.card_congr (Subgroup.centerCongr e).toEquiv).trans (card_center_dihedral hn4 hneven)
   have htC : t ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have htZ : (⟨t, htC⟩ : C) ∈ Subgroup.center C := by
     rw [Subgroup.mem_center_iff]

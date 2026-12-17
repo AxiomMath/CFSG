@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootQuasisimple
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -210,28 +212,6 @@ theorem exc3_sup_orbitBorel_eq_top_of_not_le {M : Subgroup D.orbitGroup} (hM : M
   exact mul_mem (Subgroup.mem_sup_left hm'')
     (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.2 hb₀))
 
-omit [Fact p₀.Prime] in
-theorem exc3_commutator_mul_central {G : Type*} [Group G] {m₁ m₂ : G}
-    (h₁ : m₁ ∈ Subgroup.center G) (h₂ : m₂ ∈ Subgroup.center G) (b₁ b₂ : G) :
-    ⁅m₁ * b₁, m₂ * b₂⁆ = ⁅b₁, b₂⁆ := by
-  have c1 : ∀ x : G, m₁ * x = x * m₁ := fun x => (Subgroup.mem_center_iff.mp h₁ x).symm
-  have c2 : ∀ x : G, m₂ * x = x * m₂ := fun x => (Subgroup.mem_center_iff.mp h₂ x).symm
-  have c1' : ∀ x : G, m₁⁻¹ * x = x * m₁⁻¹ := fun x =>
-    (Subgroup.mem_center_iff.mp (inv_mem h₁) x).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc m₁ * b₁ * (m₂ * b₂) * (m₁ * b₁)⁻¹ * (m₂ * b₂)⁻¹
-      = m₁ * (b₁ * m₂ * b₂ * b₁⁻¹ * m₁⁻¹ * b₂⁻¹) * m₂⁻¹ := by group
-    _ = m₁ * (m₂ * (b₁ * b₂ * b₁⁻¹ * m₁⁻¹ * b₂⁻¹)) * m₂⁻¹ := by
-        rw [show b₁ * m₂ * b₂ * b₁⁻¹ * m₁⁻¹ * b₂⁻¹ = m₂ * (b₁ * b₂ * b₁⁻¹ * m₁⁻¹ * b₂⁻¹) by
-          rw [← c2 b₁]; group]
-    _ = m₁ * (b₁ * b₂ * b₁⁻¹ * m₁⁻¹ * b₂⁻¹) := by
-        rw [c2 (b₁ * b₂ * b₁⁻¹ * m₁⁻¹ * b₂⁻¹)]
-        group
-    _ = b₁ * b₂ * b₁⁻¹ * b₂⁻¹ := by
-        rw [show b₁ * b₂ * b₁⁻¹ * m₁⁻¹ * b₂⁻¹ = m₁⁻¹ * (b₁ * b₂ * b₁⁻¹ * b₂⁻¹) by
-          rw [← c1' (b₁ * b₂ * b₁⁻¹)]; group]
-        group
-
 theorem exc3_center_orbitGroup_le_torus (hperf : Group.IsPerfect D.orbitGroup) :
     ∀ z ∈ D.orbitGroup, (∀ g ∈ D.orbitGroup, g * z = z * g) → z ∈ torusGroup τ k := by
   intro z hz hzc
@@ -256,7 +236,7 @@ theorem exc3_center_orbitGroup_le_torus (hperf : Group.IsPerfect D.orbitGroup) :
       obtain ⟨m₁, hm₁, b₁, hb₁, rfl⟩ := ha
       obtain ⟨m₂, hm₂, b₂, hb₂, rfl⟩ := hb
       change ⁅m₁ * b₁, m₂ * b₂⁆ ∈ D.orbitBorel.subgroupOf D.orbitGroup
-      rw [exc3_commutator_mul_central hm₁ hm₂, commutatorElement_def]
+      rw [commutatorElement_mul_central' hm₁ hm₂, commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hb₁ hb₂) (inv_mem hb₁)) (inv_mem hb₂)
     have hall : D.orbitBorel.subgroupOf D.orbitGroup = ⊤ := by
       rw [Group.isPerfect_def.1 hperf] at hcomm

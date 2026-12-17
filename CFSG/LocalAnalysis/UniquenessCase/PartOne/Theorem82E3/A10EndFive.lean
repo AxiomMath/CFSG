@@ -327,7 +327,7 @@ theorem not_five_dvd_card {X : Type} [Group X] [Finite X] (h3' : CFSG.pPrimeCore
   let Q : Subgroup X := CFSG.pCore 3 X
   have hQcard : Nat.card Q = 27 := hO
   have hQnormal : Q.Normal := CFSG.pCore_normal
-  have hQleS : Q ≤ (S : Subgroup X) := CFSG.Glauberman.pCore_le_sylow S
+  have hQleS : Q ≤ (S : Subgroup X) := section9_pCore_le_sylow S
   let C : Subgroup X := Subgroup.centralizer (Q : Set X)
   have hCnormal : C.Normal := by
     have : Q.Normal := hQnormal

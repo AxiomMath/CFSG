@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBSharedCore
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -36,50 +39,6 @@ theorem card_sup_mul_card_inf_of_normal {X : Type*} [Group X] {A B : Subgroup X}
   rw [← h1, ← h2]
   ring
 
-theorem card_sup_mul_card_inf_of_le_normalizer {X : Type*} [Group X] {A B : Subgroup X}
-    (hB : B ≤ normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) =
-      Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set X)
-  have hAN : A ≤ N := le_normalizer
-  have hN : (A.subgroupOf N).Normal := normal_in_normalizer
-  have : (A.subgroupOf N).Normal := hN
-  have h := card_sup_mul_card_inf_of_normal (A := A.subgroupOf N) (B := B.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  exact h
-
-theorem mem_sup_of_le_normalizer {X : Type*} [Group X] {R E : Subgroup X}
-    (h : R ≤ normalizer (E : Set X)) {p : X} :
-    p ∈ R ⊔ E ↔ ∃ r ∈ R, ∃ e ∈ E, r * e = p := by
-  constructor
-  · intro hp
-    rw [sup_eq_closure] at hp
-    refine closure_induction ?_ ?_ ?_ ?_ hp
-    · rintro x (hx | hx)
-      · exact ⟨x, hx, 1, E.one_mem, by simp⟩
-      · exact ⟨1, R.one_mem, x, hx, by simp⟩
-    · exact ⟨1, R.one_mem, 1, E.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨r₁, hr₁, e₁, he₁, rfl⟩ ⟨r₂, hr₂, e₂, he₂, rfl⟩
-      have hconj : r₂⁻¹ * e₁ * r₂ ∈ E := by
-        simpa using (mem_normalizer_iff.mp (h (R.inv_mem hr₂)) e₁).mp he₁
-      exact ⟨r₁ * r₂, R.mul_mem hr₁ hr₂, (r₂⁻¹ * e₁ * r₂) * e₂,
-        E.mul_mem hconj he₂, by group⟩
-    · rintro _ _ ⟨r, hr, e, he, rfl⟩
-      have hconj : r * e⁻¹ * r⁻¹ ∈ E :=
-        (mem_normalizer_iff.mp (h hr) e⁻¹).mp (E.inv_mem he)
-      exact ⟨r⁻¹, R.inv_mem hr, r * e⁻¹ * r⁻¹, hconj, by simp [mul_assoc]⟩
-  · rintro ⟨r, hr, e, he, rfl⟩
-    exact mul_mem_sup hr he
-
 theorem le_of_normal_two_of_factorization {X : Type*} [Group X] [Finite X] {R H : Subgroup X}
     (hR : IsPGroup 2 R) (hRn : R.Normal)
     (hfac : (Nat.card H).factorization 2 = (Nat.card X).factorization 2) : R ≤ H := by
@@ -99,7 +58,7 @@ theorem le_of_normal_two_of_factorization {X : Type*} [Group X] [Finite X] {R H 
 theorem rpData (c : Core1 E t z) : RPData E t z := by
   have hfacHN : (Nat.card ↥(Nrm E ⊓ Jg t z)).factorization 2 = 20 := by
     rw [c.cocode.card_NV, show 2 ^ 20 * 3 * 5 = 2 ^ 20 * (3 * 5) by ring]
-    exact TwoB.factorization_two_pow_mul (by norm_num) (by norm_num)
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16c1_factorization_two_pow_mul (by norm_num) (by norm_num)
   have card_J : Nat.card ↥(Jg t z) = 2 ^ 20 * (3 ^ 4 * 5) := by
     have h := Subgroup.relIndex_mul_card (H := Kg t z) (K := Jg t z)
     rw [inf_eq_left.mpr (Kg_le_Jg t z), c.jr.relIndex_KJ, c.kdata.card_K] at h
@@ -107,7 +66,7 @@ theorem rpData (c : Core1 E t z) : RPData E t z := by
     ring
   have hfacJ : (Nat.card ↥(Jg t z)).factorization 2 = 20 := by
     rw [card_J]
-    exact TwoB.factorization_two_pow_mul (by norm_num) (by norm_num)
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16c1_factorization_two_pow_mul (by norm_num) (by norm_num)
   have hfac_sub : (Nat.card ↥((Nrm E ⊓ Jg t z).subgroupOf (Jg t z))).factorization 2 =
       (Nat.card ↥(Jg t z)).factorization 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : Nrm E ⊓ Jg t z ≤
@@ -154,7 +113,7 @@ theorem rpData (c : Core1 E t z) : RPData E t z := by
       exact (mem_normalizer_iff.mp g.2.1 (n : G)).mp hn
     have hp : IsPGroup 2 E := IsPGroup.of_card (n := 11) c.m24.card_E
     exact TwoB.le_O2In hVH hnormal hp
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (A := E) (B := Rg t z) hR_le_Nrm
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := E) (B := Rg t z) hR_le_Nrm
   have hprod' : Nat.card ↥(Rg t z ⊔ E) * Nat.card ↥(Rg t z ⊓ E) = 2 ^ 24 := by
     rw [sup_comm, inf_comm, c.m24.card_E, c.jr.card_R] at hprod
     rw [show (2 : ℕ) ^ 24 = 2 ^ 11 * 2 ^ 13 by norm_num]
@@ -193,7 +152,7 @@ theorem rpData (c : Core1 E t z) : RPData E t z := by
       card_RE := card_RE
       P_decomp := fun p hp => by
         rw [hP_eq] at hp
-        obtain ⟨r, hr, e, he, hre⟩ := (mem_sup_of_le_normalizer hR_le_Nrm).mp hp
+        obtain ⟨r, hr, e, he, hre⟩ := (ComponentClassification.UnbalancedGS.mem_sup_iff_exists_mul hR_le_Nrm).mp hp
         exact ⟨r, hr, e, he, hre.symm⟩ }
 
 end CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch

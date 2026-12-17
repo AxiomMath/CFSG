@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.FamilyTools
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.RankThree.PartOne.S11d.PlaneCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

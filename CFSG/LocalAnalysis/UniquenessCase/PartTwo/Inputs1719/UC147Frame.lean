@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22R8100BL2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.Walter.W67.Section6.Util
 import CFSG.LargeExtraspecial.S12Seven
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -124,7 +127,7 @@ theorem card_Bar2 (c : Ctx147 D L n r p A X B R) (i : Fin 2) :
 
 theorem center_eq_bot_Bar2 (c : Ctx147 D L n r p A X B R) (i : Fin 2) :
     Subgroup.center (Bar2 (L i)) = ⊥ :=
-  TorusQS.center_eq_bot_of_isL2 (c.isL2_Bar2 i)
+  UC22.uc22p22g_center_bot (c.isL2_Bar2 i)
 
 theorem card_R_inf_L (c : Ctx147 D L n r p A X B R) (i : Fin 2) :
     Nat.card ↥(R ⊓ L i) = 7 := by
@@ -144,9 +147,9 @@ theorem factorization_seven_L (c : Ctx147 D L n r p A X B R) (i : Fin 2) :
     exact Nat.factorization_eq_zero_of_not_dvd (by
       intro hd
       exact absurd (Nat.prime_seven.dvd_of_dvd_pow hd) (by norm_num))
-  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     c.card_Bar2 i, hzero, add_zero]
-  exact CFSG.GroupTheory.factorization_eq_one_of_dvd_of_not_sq_dvd Nat.prime_seven
+  exact factorization_eq_one_of Nat.prime_seven
     (by norm_num) (by norm_num) (by norm_num)
 
 theorem factorization_seven_inf (c : Ctx147 D L n r p A X B R) :
@@ -168,8 +171,8 @@ theorem factorization_seven_X (c : Ctx147 D L n r p A X B R) :
     (card_sup_mul_card_inf_of_le_normalizer (A := L 0) (C := L 1)
       (calC_le_normalizer_of_ne (hcal 0) (hcal 1) hne))
   rw [sup_comm, ← c.X_eq_sup,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     c.factorization_seven_L 0, c.factorization_seven_L 1, c.factorization_seven_inf] at hfac
   omega
 
@@ -550,7 +553,7 @@ theorem card_barImage_R_inf_L (c : Ctx147 D L n r p A X B R) (i : Fin 2) :
     rw [show (QuotientGroup.mk' (CFSG.pCore 2 ↥(L i))).ker = CFSG.pCore 2 ↥(L i) from
       QuotientGroup.ker_mk' _]
     exact disjoint_iff.mpr hbot
-  rw [barImage, UC6S846.card_map_of_disjoint_ker _ _ hdisj,
+  rw [barImage, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj,
     ← c.card_R_inf_L i]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (c.R_inf_L_sylow i).le).toEquiv
 
@@ -811,15 +814,6 @@ theorem le_of_inf_ne_bot_of_prime_card {H K : Subgroup G} {p : ℕ} (hp : p.Prim
   intro x hx
   have hx' : (⟨x, hx⟩ : ↥H) ∈ (H ⊓ K).subgroupOf H := by rw [htop]; exact Subgroup.mem_top _
   exact (Subgroup.mem_subgroupOf.mp hx').2
-
-omit [Finite G] in
-theorem orderOf_eq_seven_of_mem_of_ne_one {H : Subgroup G} (hcard : Nat.card H = 7) {x : G}
-    (hx : x ∈ H) (hx1 : x ≠ 1) : orderOf x = 7 := by
-  have hdvd : orderOf x ∣ Nat.card H := Subgroup.orderOf_dvd_natCard H hx
-  rw [hcard] at hdvd
-  rcases (Nat.dvd_prime Nat.prime_seven).mp hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) hx1
-  · exact h
 
 omit [Finite G] in
 theorem not_dvd_sub_one_of_intCast_ne_one {k : ℤ} (hk : (k : ZMod 7) ≠ 1) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.ThompsonCenterIntersection
 public import CFSG.LocalAnalysis.SignalizerFunctor.AbelianReplacementControl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

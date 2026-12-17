@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516CL4Grap
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphField
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphSymm
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphAlt
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

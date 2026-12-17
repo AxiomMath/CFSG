@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallS10
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -63,12 +64,6 @@ end A4
 
 section Ten
 
-theorem perm_inv_apply_self (f : Perm (Fin 10)) (x : Fin 10) : f⁻¹ (f x) = x :=
-  Perm.inv_eq_iff_eq.mpr rfl
-
-theorem perm_apply_inv_self (f : Perm (Fin 10)) (x : Fin 10) : f (f⁻¹ x) = x := by
-  rw [← Perm.mul_apply, mul_inv_cancel, Perm.one_apply]
-
 variable {τ : Perm (Fin 10)}
 
 theorem exists_ofSubtype_of_fix_compl (S : Finset (Fin 10)) {σ : Perm (Fin 10)}
@@ -90,12 +85,12 @@ theorem exists_ofSubtype_of_fix_compl (S : Finset (Fin 10)) {σ : Perm (Fin 10)}
   exact ⟨σ.subtypePerm h₁, Perm.ofSubtype_subtypePerm h₁ h₂, by
     convert Perm.sign_subtypePerm σ h₁ h₂⟩
 
-@[expose] def fourGroup (h4 : τ.support.card = 4) : Subgroup (Perm (Fin 10)) :=
-  (fourGroupOf (Γ := {x // x ∈ τ.support}) (by rw [Fintype.card_coe, h4])).map Perm.ofSubtype
+@[expose] def fourGroup (h4 : τ.supportFinset.card = 4) : Subgroup (Perm (Fin 10)) :=
+  (fourGroupOf (Γ := {x // x ∈ τ.supportFinset}) (by rw [Fintype.card_coe, h4])).map Perm.ofSubtype
 
-theorem mem_fourGroup (h4 : τ.support.card = 4) (σ : Perm (Fin 10)) :
+theorem mem_fourGroup (h4 : τ.supportFinset.card = 4) (σ : Perm (Fin 10)) :
     σ ∈ fourGroup h4 ↔
-      σ ∈ alternatingGroup (Fin 10) ∧ (∀ x ∉ τ.support, σ x = x) ∧ σ * σ = 1 := by
+      σ ∈ alternatingGroup (Fin 10) ∧ (∀ x ∉ τ.supportFinset, σ x = x) ∧ σ * σ = 1 := by
   constructor
   · rintro ⟨a, ⟨ha1, ha2⟩, rfl⟩
     refine ⟨?_, fun x hx => Perm.ofSubtype_apply_of_not_mem a hx, ?_⟩
@@ -103,22 +98,22 @@ theorem mem_fourGroup (h4 : τ.support.card = 4) (σ : Perm (Fin 10)) :
       exact ha1
     · rw [← map_mul, ha2, map_one]
   · rintro ⟨hA, hfix, h2⟩
-    obtain ⟨σ', hσ', hsign⟩ := exists_ofSubtype_of_fix_compl τ.support hfix
+    obtain ⟨σ', hσ', hsign⟩ := exists_ofSubtype_of_fix_compl τ.supportFinset hfix
     refine ⟨σ', ⟨?_, ?_⟩, hσ'⟩
     · rw [hsign]
       exact hA
     · apply Perm.ofSubtype_injective
       rw [map_mul, hσ', h2, map_one]
 
-theorem card_fourGroup (h4 : τ.support.card = 4) : Nat.card (fourGroup h4) = 4 := by
+theorem card_fourGroup (h4 : τ.supportFinset.card = 4) : Nat.card (fourGroup h4) = 4 := by
   rw [fourGroup, card_map_of_injective Perm.ofSubtype_injective, card_fourGroupOf]
 
-theorem mem_fourGroup_of_two_elt (h4 : τ.support.card = 4) {σ : Perm (Fin 10)}
-    (hA : σ ∈ alternatingGroup (Fin 10)) (hfix : ∀ x ∉ τ.support, σ x = x) {e : ℕ}
+theorem mem_fourGroup_of_two_elt (h4 : τ.supportFinset.card = 4) {σ : Perm (Fin 10)}
+    (hA : σ ∈ alternatingGroup (Fin 10)) (hfix : ∀ x ∉ τ.supportFinset, σ x = x) {e : ℕ}
     (he : σ ^ 2 ^ e = 1) : σ ∈ fourGroup h4 := by
   refine (mem_fourGroup h4 σ).2 ⟨hA, hfix, ?_⟩
-  obtain ⟨σ', hσ', hsign⟩ := exists_ofSubtype_of_fix_compl τ.support hfix
-  have hΓ : Fintype.card {x // x ∈ τ.support} = 4 := by rw [Fintype.card_coe, h4]
+  obtain ⟨σ', hσ', hsign⟩ := exists_ofSubtype_of_fix_compl τ.supportFinset hfix
+  have hΓ : Fintype.card {x // x ∈ τ.supportFinset} = 4 := by rw [Fintype.card_coe, h4]
   have hs1 : Perm.sign σ' = 1 := by rw [hsign]; exact hA
   rw [← hσ', ← map_mul]
   rcases sq_or_cube_of_alt4 hΓ hs1 with h2 | h3
@@ -134,9 +129,9 @@ theorem mem_fourGroup_of_two_elt (h4 : τ.support.card = 4) {σ : Perm (Fin 10)}
 variable {L : Subgroup (Perm (Fin 10))}
 
 theorem swap_mul_swap_mem
-    (hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x)
-    {x y z : Fin 10} (hxy : x ≠ y) (hyz : y ≠ z) (hx : x ∉ τ.support) (hy : y ∉ τ.support)
-    (hz : z ∉ τ.support) : swap x y * swap y z ∈ L := by
+    (hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x)
+    {x y z : Fin 10} (hxy : x ≠ y) (hyz : y ≠ z) (hx : x ∉ τ.supportFinset) (hy : y ∉ τ.supportFinset)
+    (hz : z ∉ τ.supportFinset) : swap x y * swap y z ∈ L := by
   refine (hL _).2 ⟨?_, fun w hw => ?_⟩
   · rw [Equiv.Perm.mem_alternatingGroup, map_mul, Perm.sign_swap hxy, Perm.sign_swap hyz]
     decide
@@ -146,19 +141,19 @@ theorem swap_mul_swap_mem
     rw [Perm.mul_apply, swap_apply_of_ne_of_ne h2 h3, swap_apply_of_ne_of_ne h1 h2]
 
 theorem mem_support_of_commute {c σ : Perm (Fin 10)} (h : c * σ = σ * c) {x : Fin 10}
-    (hx : x ∈ c.support) : σ x ∈ c.support := by
-  rw [Perm.mem_support] at hx ⊢
+    (hx : x ∈ c.supportFinset) : σ x ∈ c.supportFinset := by
+  rw [Perm.mem_supportFinset_iff] at hx ⊢
   intro h1
   apply hx
   apply σ.injective
   rw [← Perm.mul_apply, ← h, Perm.mul_apply, h1]
 
-theorem fix_of_commute_alt (hF : 4 ≤ τ.supportᶜ.card)
-    (hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x)
-    {σ : Perm (Fin 10)} (hσ : ∀ l ∈ L, l * σ = σ * l) : ∀ x ∉ τ.support, σ x = x := by
+theorem fix_of_commute_alt (hF : 4 ≤ τ.supportFinsetᶜ.card)
+    (hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x)
+    {σ : Perm (Fin 10)} (hσ : ∀ l ∈ L, l * σ = σ * l) : ∀ x ∉ τ.supportFinset, σ x = x := by
   intro x hx
-  have hxF : x ∈ τ.supportᶜ := Finset.mem_compl.2 hx
-  have hcard : 2 < (τ.supportᶜ.erase x).card := by
+  have hxF : x ∈ τ.supportFinsetᶜ := Finset.mem_compl.2 hx
+  have hcard : 2 < (τ.supportFinsetᶜ.erase x).card := by
     rw [Finset.card_erase_of_mem hxF]
     omega
   obtain ⟨y, z, w, hy, hz, hw, hyz, hyw, hzw⟩ := Finset.two_lt_card_iff.1 hcard
@@ -167,14 +162,14 @@ theorem fix_of_commute_alt (hF : 4 ≤ τ.supportᶜ.card)
   have hxz : x ≠ z := Ne.symm hz.1
   have hxw : x ≠ w := Ne.symm hw.1
   have h1 := mem_support_of_commute (hσ _ (swap_mul_swap_mem hL hxy hyz hx hy.2 hz.2))
-    (x := x) (by rw [Perm.support_swap_mul_swap (by simp [hxy, hxz, hyz])]; simp)
+    (x := x) (by rw [Perm.supportFinset_swap_mul_swap (by simp [hxy, hxz, hyz])]; simp)
   have h2 := mem_support_of_commute (hσ _ (swap_mul_swap_mem hL hxz hzw hx hz.2 hw.2))
-    (x := x) (by rw [Perm.support_swap_mul_swap (by simp [hxz, hxw, hzw])]; simp)
+    (x := x) (by rw [Perm.supportFinset_swap_mul_swap (by simp [hxz, hxw, hzw])]; simp)
   have h3 := mem_support_of_commute (hσ _ (swap_mul_swap_mem hL hxy hyw hx hy.2 hw.2))
-    (x := x) (by rw [Perm.support_swap_mul_swap (by simp [hxy, hxw, hyw])]; simp)
-  rw [Perm.support_swap_mul_swap (by simp [hxy, hxz, hyz])] at h1
-  rw [Perm.support_swap_mul_swap (by simp [hxz, hxw, hzw])] at h2
-  rw [Perm.support_swap_mul_swap (by simp [hxy, hxw, hyw])] at h3
+    (x := x) (by rw [Perm.supportFinset_swap_mul_swap (by simp [hxy, hxw, hyw])]; simp)
+  rw [Perm.supportFinset_swap_mul_swap (by simp [hxy, hxz, hyz])] at h1
+  rw [Perm.supportFinset_swap_mul_swap (by simp [hxz, hxw, hzw])] at h2
+  rw [Perm.supportFinset_swap_mul_swap (by simp [hxy, hxw, hyw])] at h3
   simp only [Finset.mem_insert, Finset.mem_singleton] at h1 h2 h3
   rcases h1 with h1 | h1 | h1
   · exact h1
@@ -183,38 +178,38 @@ theorem fix_of_commute_alt (hF : 4 ≤ τ.supportᶜ.card)
   · rcases h2 with h2 | h2 | h2 <;> rcases h3 with h3 | h3 | h3 <;>
       first | exact h2 | exact h3 | (exfalso; rw [h1] at h2 h3; tauto)
 
-theorem apply_not_mem_of_normalizer (hF : 3 ≤ τ.supportᶜ.card)
-    (hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x)
+theorem apply_not_mem_of_normalizer (hF : 3 ≤ τ.supportFinsetᶜ.card)
+    (hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x)
     {π : Perm (Fin 10)} (hπ : π ∈ normalizer (L : Set (Perm (Fin 10)))) {x : Fin 10}
-    (hx : x ∉ τ.support) : π x ∉ τ.support := by
+    (hx : x ∉ τ.supportFinset) : π x ∉ τ.supportFinset := by
   intro hπx
-  have hxF : x ∈ τ.supportᶜ := Finset.mem_compl.2 hx
-  have hcard : 1 < (τ.supportᶜ.erase x).card := by
+  have hxF : x ∈ τ.supportFinsetᶜ := Finset.mem_compl.2 hx
+  have hcard : 1 < (τ.supportFinsetᶜ.erase x).card := by
     rw [Finset.card_erase_of_mem hxF]
     omega
   obtain ⟨y, hy, z, hz, hyz⟩ := Finset.one_lt_card.1 hcard
   rw [Finset.mem_erase, Finset.mem_compl] at hy hz
   have hc := swap_mul_swap_mem hL (Ne.symm hy.1) hyz hx hy.2 hz.2
   have hc' := ((hL _).1 ((mem_normalizer_iff.1 hπ _).1 hc)).2 (π x) hπx
-  simp only [Perm.mul_apply, perm_inv_apply_self] at hc'
+  simp only [Perm.mul_apply, LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen.perm_inv_apply] at hc'
   have : swap x y (swap y z x) = y := by
     rw [swap_apply_of_ne_of_ne (Ne.symm hy.1) (Ne.symm hz.1), swap_apply_left]
   rw [this] at hc'
   exact hy.1 (π.injective hc')
 
-theorem conj_mem_fourGroup (h4 : τ.support.card = 4)
-    (hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x)
+theorem conj_mem_fourGroup (h4 : τ.supportFinset.card = 4)
+    (hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x)
     {π : Perm (Fin 10)} (hπ : π ∈ normalizer (L : Set (Perm (Fin 10)))) {σ : Perm (Fin 10)}
     (hσ : σ ∈ fourGroup h4) : π * σ * π⁻¹ ∈ fourGroup h4 := by
-  have hF : τ.supportᶜ.card = 6 := by rw [Finset.card_compl, Fintype.card_fin, h4]
+  have hF : τ.supportFinsetᶜ.card = 6 := by rw [Finset.card_compl, Fintype.card_fin, h4]
   obtain ⟨hA, hfix, h2⟩ := (mem_fourGroup h4 σ).1 hσ
   refine (mem_fourGroup h4 _).2 ⟨?_, fun x hx => ?_, ?_⟩
   · rw [Equiv.Perm.mem_alternatingGroup, map_mul, map_mul, map_inv,
       Equiv.Perm.mem_alternatingGroup.1 hA, mul_one, mul_inv_cancel]
   ·
-    have hinv : π⁻¹ x ∉ τ.support :=
+    have hinv : π⁻¹ x ∉ τ.supportFinset :=
       apply_not_mem_of_normalizer (by omega) hL (inv_mem hπ) hx
-    rw [Perm.mul_apply, Perm.mul_apply, hfix _ hinv, perm_apply_inv_self]
+    rw [Perm.mul_apply, Perm.mul_apply, hfix _ hinv, LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen.perm_apply_inv]
   · rw [show π * σ * π⁻¹ * (π * σ * π⁻¹) = π * (σ * σ) * π⁻¹ by group, h2, mul_one,
       mul_inv_cancel]
 

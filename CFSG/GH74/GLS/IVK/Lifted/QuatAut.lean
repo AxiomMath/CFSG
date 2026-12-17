@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -12,36 +14,6 @@ open QuaternionGroup
 section Coordinates
 
 variable {N : ℕ}
-
-theorem a_pow (k : ZMod (2 * N)) (m : ℕ) :
-    (a k : QuaternionGroup N) ^ m = a ((m : ZMod (2 * N)) * k) := by
-  induction m with
-  | zero => rw [pow_zero, one_def]; simp
-  | succ m ih =>
-    rw [pow_succ, ih, a_mul_a]
-    congr 1
-    push_cast
-    ring
-
-theorem a_inj {i j : ZMod (2 * N)} (h : (a i : QuaternionGroup N) = a j) : i = j := by
-  injection h
-
-theorem xa_inj {i j : ZMod (2 * N)} (h : (xa i : QuaternionGroup N) = xa j) : i = j := by
-  injection h
-
-theorem inv_a' (m : ZMod (2 * N)) : (a m : QuaternionGroup N)⁻¹ = a (-m) :=
-  inv_eq_of_mul_eq_one_right (by rw [a_mul_a, add_neg_cancel, a_zero])
-
-theorem two_mul_cast : ((N : ZMod (2 * N)) + N) = 0 := by
-  have : ((2 * N : ℕ) : ZMod (2 * N)) = 0 := ZMod.natCast_self _
-  push_cast at this
-  linear_combination this
-
-theorem inv_xa' (m : ZMod (2 * N)) : (xa m : QuaternionGroup N)⁻¹ = xa ((N : ZMod (2 * N)) + m) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [xa_mul_xa, one_def]
-  congr 1
-  linear_combination two_mul_cast (N := N)
 
 def kOf (α : MulAut (QuaternionGroup N)) : ZMod (2 * N) :=
   match α (a 1) with
@@ -86,7 +58,7 @@ theorem aut_a (hN : 3 ≤ N) (α : MulAut (QuaternionGroup N)) (i : ZMod (2 * N)
     α (a i) = a (kOf α * i) := by
   have h1 : (a i : QuaternionGroup N) = a 1 ^ i.val := by
     rw [a_one_pow, ZMod.natCast_zmod_val]
-  rw [h1, map_pow, aut_a_one hN, a_pow, ZMod.natCast_zmod_val]
+  rw [h1, map_pow, aut_a_one hN, a_pow_nat, ZMod.natCast_zmod_val]
   congr 1
   ring
 
@@ -115,7 +87,7 @@ theorem kOf_mul (hN : 3 ≤ N) (α β : MulAut (QuaternionGroup N)) :
     rw [MulAut.mul_apply, aut_a_one hN β, aut_a hN α]
   have h2 := aut_a_one hN (α * β)
   rw [h1] at h2
-  exact (a_inj h2).symm
+  exact (a.inj h2).symm
 
 theorem jOf_mul (hN : 3 ≤ N) (α β : MulAut (QuaternionGroup N)) :
     jOf (α * β) = jOf α + kOf α * jOf β := by
@@ -123,7 +95,7 @@ theorem jOf_mul (hN : 3 ≤ N) (α β : MulAut (QuaternionGroup N)) :
     rw [MulAut.mul_apply, aut_xa_zero hN β, aut_xa hN α]
   have h2 := aut_xa_zero hN (α * β)
   rw [h1] at h2
-  exact (xa_inj h2).symm
+  exact (xa.inj h2).symm
 
 end Coordinates
 
@@ -170,12 +142,12 @@ theorem parHom_eq_one_of_two_mul (hN : 3 ≤ N) {α : MulAut (QuaternionGroup N)
 theorem parHom_conj (hN : 3 ≤ N) (q : QuaternionGroup N) : parHom hN (MulAut.conj q) = 1 := by
   rcases q with m | m
   · have h : (MulAut.conj (a m : QuaternionGroup N)) (xa 0) = xa (0 - m + -m) := by
-      rw [MulAut.conj_apply, inv_a', a_mul_xa, xa_mul_a]
+      rw [MulAut.conj_apply, inv_a, a_mul_xa, xa_mul_a]
     apply parHom_eq_one_of_two_mul hN (i := -m)
     rw [jOf_eq_of h]
     ring
   · have h : (MulAut.conj (xa m : QuaternionGroup N)) (xa 0) = xa (m + m) := by
-      rw [MulAut.conj_apply, inv_xa', xa_mul_xa, a_mul_xa]
+      rw [MulAut.conj_apply, inv_xa, xa_mul_xa, a_mul_xa]
       congr 1
       ring
     exact parHom_eq_one_of_two_mul hN (jOf_eq_of h)
@@ -287,7 +259,7 @@ theorem no_fixed_of_parHom_ne_one (hN : 3 ≤ N)
     linear_combination h2
   rcases y with i | i
   · rw [aut_a hN α, hk, neg_one_mul] at hyα
-    have h2 := a_inj hyα
+    have h2 := a.inj hyα
     have h3 : (a i : QuaternionGroup N) ^ 2 = 1 := by
       rw [pow_two, a_mul_a, ← a_zero]
       congr 1
@@ -296,7 +268,7 @@ theorem no_fixed_of_parHom_ne_one (hN : 3 ≤ N)
     rw [hy4] at h4
     omega
   · rw [aut_xa hN α, hk] at hyα
-    have h2 := xa_inj hyα
+    have h2 := xa.inj hyα
     exact hp (parHom_eq_one_of_two_mul hN (i := i) (by linear_combination h2))
 
 end Criteria

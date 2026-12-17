@@ -4,6 +4,10 @@ import CFSG.LieType.BorelTits.Basic
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCShort
 import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,16 +18,6 @@ open scoped Bracket commutatorElement
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem s6_conj_mem {S : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (S : Set G))
-    {s : G} (hs : s ∈ S) : g * s * g⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.mp hg s).mp hs
-
-omit [Finite G] in
-private theorem s6_inv_conj_mem {S : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) {s : G} (hs : s ∈ S) : g⁻¹ * s * g ∈ S :=
-  (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-
-omit [Finite G] in
 private theorem s6_comm_conj {U V : Subgroup G} {g y : G}
     (hgV : g ∈ Subgroup.normalizer (V : Set G)) (hgU : ∀ u ∈ U, g⁻¹ * u * g ∈ U)
     (hy : ∀ u ∈ U, ⁅y, u⁆ ∈ V) : ∀ u ∈ U, ⁅g * y * g⁻¹, u⁆ ∈ V := by
@@ -31,7 +25,7 @@ private theorem s6_comm_conj {U V : Subgroup G} {g y : G}
   have e : ⁅g * y * g⁻¹, u⁆ = g * ⁅y, g⁻¹ * u * g⁆ * g⁻¹ := by
     simp only [commutatorElement_def]; group
   rw [e]
-  exact s6_conj_mem hgV (hy _ (hgU u hu))
+  exact conj_mem_of_norm hgV (hy _ (hgU u hu))
 
 omit [Finite G] in
 private theorem s6_comm_mul {U V : Subgroup G} {a b : G}
@@ -41,7 +35,7 @@ private theorem s6_comm_mul {U V : Subgroup G} {a b : G}
   have e : ⁅a * b, u⁆ = a * ⁅b, u⁆ * a⁻¹ * ⁅a, u⁆ := by
     simp only [commutatorElement_def]; group
   rw [e]
-  exact V.mul_mem (s6_conj_mem ha (hb u hu)) (ha' u hu)
+  exact V.mul_mem (conj_mem_of_norm ha (hb u hu)) (ha' u hu)
 
 omit [Finite G] in
 private theorem s6_comm_inv {U V : Subgroup G} {n : G}
@@ -51,18 +45,7 @@ private theorem s6_comm_inv {U V : Subgroup G} {n : G}
   have e : ⁅n⁻¹, u⁆ = n⁻¹ * (⁅n, u⁆)⁻¹ * n := by
     simp only [commutatorElement_def]; group
   rw [e]
-  exact s6_inv_conj_mem hn (V.inv_mem (hy u hu))
-
-omit [Finite G] in
-private theorem s6_conj_mem_centralizer {V : Subgroup G} {m n : G}
-    (hm : m ∈ Subgroup.normalizer (V : Set G)) (hn : n ∈ Subgroup.centralizer (V : Set G)) :
-    m * n * m⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hc := Subgroup.mem_centralizer_iff.mp hn _ (s6_inv_conj_mem hm hv)
-  have e1 : v * (m * n * m⁻¹) = m * ((m⁻¹ * v * m) * n) * m⁻¹ := by group
-  have e2 : m * n * m⁻¹ * v = m * (n * (m⁻¹ * v * m)) * m⁻¹ := by group
-  rw [e1, e2, hc]
+  exact Quasithin.Asc94.conj_mem_of_normalizer hn (V.inv_mem (hy u hu))
 
 private theorem s6_perfect_map {H Q : Type*} [Group H] [Group.IsPerfect H] [Group Q] [Finite Q]
     (hQ : IsPGroup 2 Q) (f : H →* Q) (h : H) : f h = 1 := by
@@ -84,9 +67,9 @@ private theorem s6_claimJ (hchar : CFSG.Assembly.IsCharTwoType G) {V : Subgroup 
   have hxM : x ∈ M := hNM hx
   have hM2 : CFSG.Assembly.IsTwoLocal M := ⟨V, hV1, hV2, rfl⟩
   have hMN : ∀ m ∈ M, ∀ n ∈ N, m * n * m⁻¹ ∈ N :=
-    fun m hm n hn => s6_conj_mem_centralizer hm hn
+    fun m hm n hn => conj_mem_centralizer_of_mem_normalizer hm hn
   have hOM : ∀ m ∈ M, ∀ o ∈ O, m * o * m⁻¹ ∈ O :=
-    fun m hm o ho => s6_conj_mem (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M hm) ho
+    fun m hm o ho => conj_mem_of_norm (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M hm) ho
   have hO2 : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
   have hOM' : O ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
   have hON : O ⊓ N ≤ U := by
@@ -202,8 +185,8 @@ private theorem s6_claimK (hchar : CFSG.Assembly.IsCharTwoType G) {V : Subgroup 
   have hUN : U ≤ N := CFSG.LieType.BorelTits.pCoreOf_le 2 N
   have hNM : N ≤ Subgroup.normalizer (V : Set G) := Subgroup.centralizer_le_normalizer _
   have hNU : N ≤ Subgroup.normalizer (U : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N
-  have hn1 : ∀ u ∈ U, n * u * n⁻¹ ∈ U := fun u hu => s6_conj_mem (hNU hn) hu
-  have hn2 : ∀ u ∈ U, n⁻¹ * u * n ∈ U := fun u hu => s6_inv_conj_mem (hNU hn) hu
+  have hn1 : ∀ u ∈ U, n * u * n⁻¹ ∈ U := fun u hu => conj_mem_of_norm (hNU hn) hu
+  have hn2 : ∀ u ∈ U, n⁻¹ * u * n ∈ U := fun u hu => Quasithin.Asc94.conj_mem_of_normalizer (hNU hn) hu
   have hpow : (s6_conjAut hn1 hn2) ^ r = 1 := s6_conjAut_pow_eq_one hn1 hn2 hnr
   have hVU2 : IsPGroup 2 ↥(V.subgroupOf U) := hU2.to_subgroup (V.subgroupOf U)
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card).mp hVU2
@@ -226,9 +209,9 @@ private theorem s6_claimK (hchar : CFSG.Assembly.IsCharTwoType G) {V : Subgroup 
     have e1 : (e : G)⁻¹ * (n * (e : G) * n⁻¹) = (e : G)⁻¹ * ⁅n, (e : G)⁆ * (e : G) := by
       simp only [commutatorElement_def]; group
     rw [e1]
-    exact s6_inv_conj_mem he hw
+    exact Quasithin.Asc94.conj_mem_of_normalizer he hw
   have hφ1 : s6_conjAut hn1 hn2 = 1 :=
-    CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement
+    eq_one_of_fixed_displacement
       (V.subgroupOf U) (s6_conjAut hn1 hn2) r hpow hcop hfixed hdisp
   have hcent : ∀ u ∈ U, n * u = u * n := by
     intro u hu
@@ -265,10 +248,10 @@ private theorem s6_kerSet_le (hchar : CFSG.Assembly.IsCharTwoType G) {V : Subgro
     rw [Subgroup.normal_subgroupOf_iff hKN]
     intro h k hh hk
     obtain ⟨hhN, hhU⟩ := s6_mem_kerSet.mp hh
-    refine s6_mem_kerSet.mpr ⟨s6_conj_mem_centralizer (Subgroup.centralizer_le_normalizer _ hk) hhN,
+    refine s6_mem_kerSet.mpr ⟨conj_mem_centralizer_of_mem_normalizer (Subgroup.centralizer_le_normalizer _ hk) hhN,
       ?_⟩
     exact s6_comm_conj (Subgroup.centralizer_le_normalizer _ hk)
-      (fun u hu => s6_inv_conj_mem (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N hk) hu) hhU
+      (fun u hu => Quasithin.Asc94.conj_mem_of_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N hk) hu) hhU
   have hp : IsPGroup 2 (s6_kerSet V) := by
     rw [IsPGroup.iff_card]
     refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd (Nat.card_pos.ne') ?_⟩
@@ -330,12 +313,12 @@ theorem step6_normalizes (hchar : CFSG.Assembly.IsCharTwoType G) {V X : Subgroup
   have hgXZ : ∀ x ∈ X, g * x * g⁻¹ ∈ Z := by
     intro x hx
     have hxM : x ∈ Subgroup.normalizer (V : Set G) := hXN hx
-    have hgU : ∀ u ∈ U, g⁻¹ * u * g ∈ U := fun u hu => s6_inv_conj_mem (hNU hg) hu
+    have hgU : ∀ u ∈ U, g⁻¹ * u * g ∈ U := fun u hu => Quasithin.Asc94.conj_mem_of_normalizer (hNU hg) hu
     have hb : ∀ u ∈ U, ⁅g * x * g⁻¹, u⁆ ∈ V := s6_comm_conj hgM hgU (hXP x hx)
     have hu : x⁻¹ * (g * x * g⁻¹) ∈ s6_kerSet V := by
       refine s6_mem_kerSet.mpr ⟨?_, ?_⟩
       · have h1 : x⁻¹ * g * x ∈ N := by
-          have := s6_conj_mem_centralizer (inv_mem hxM) hg
+          have := conj_mem_centralizer_of_mem_normalizer (inv_mem hxM) hg
           rwa [inv_inv] at this
         have e : x⁻¹ * (g * x * g⁻¹) = (x⁻¹ * g * x) * g⁻¹ := by group
         rw [e]

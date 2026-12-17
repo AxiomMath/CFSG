@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.G23F48.ConjOrb
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -12,22 +14,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw.Orb
 section Group
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : H → H := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.1 hf) ⟨_, hx⟩
-  have := congrArg Subtype.val hy
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact y.2
 
 theorem card_mul_le_of_conj {P K : Subgroup G} {N : ℕ} (g : Fin N → G) (hg : ∀ i, g i ∈ P)
     (hd : ∀ i j, (g i)⁻¹ * g j ∈ Subgroup.normalizer (K : Set G) → i = j) :
@@ -180,12 +166,6 @@ theorem conj_eq_iff {H : Type*} [Group H] {x c k : H} : x⁻¹ * c * x = k ↔ c
   · rintro rfl
     group
 
-theorem conj_conj {H : Type*} [Group H] (x k : H) : x⁻¹ * (x * k * x⁻¹) * x = k := by
-  group
-
-theorem conj_ne_one {H : Type*} [Group H] {x k : H} (h : k ≠ 1) : x * k * x⁻¹ ≠ 1 := fun e =>
-  h (by rw [← conj_conj x k, e, mul_one, inv_mul_cancel])
-
 @[expose] def conj3 (k₀ k₁ x : Equiv.Perm (Fin m)) : Finset (Equiv.Perm (Fin m)) :=
   {x * k₀ * x⁻¹, x * k₁ * x⁻¹, x * (k₀ * k₁) * x⁻¹}
 
@@ -212,9 +192,9 @@ theorem conj_distinct {om : Fin n → Fin m} (hom : Function.Injective om) (hn :
     simp only [conj3, Finset.mem_insert, Finset.mem_singleton]
     constructor
     · rintro (rfl | rfl | rfl)
-      · exact ⟨by rw [conj_conj]; exact hk₀, conj_ne_one h0⟩
-      · exact ⟨by rw [conj_conj]; exact hk₁, conj_ne_one h1⟩
-      · exact ⟨by rw [conj_conj]; exact K.mul_mem hk₀ hk₁, conj_ne_one h01⟩
+      · exact ⟨by rw [conj_id_one]; exact hk₀, LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one h0⟩
+      · exact ⟨by rw [conj_id_one]; exact hk₁, LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one h1⟩
+      · exact ⟨by rw [conj_id_one]; exact K.mul_mem hk₀ hk₁, LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one h01⟩
     · rintro ⟨hc, hc1⟩
       rcases hK _ hc with e | e | e | e
       · exact (hc1 (by rw [conj_eq_iff.1 e, mul_one, mul_inv_cancel])).elim

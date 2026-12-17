@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even20AB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.EmptyFaithful.SzF53BasE
 
 public section
 
@@ -16,7 +18,7 @@ omit [Finite G] in
 theorem comm_mem_Vst {δ : Geo H M} {g y : G} (hg : g ∈ stab δ) (hy : y ∈ Vst δ) :
     ⁅g, y⁆ ∈ Vst δ := by
   rw [commutatorElement_def]
-  exact (Vst δ).mul_mem ((Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vst δ hg) y).mp hy)
+  exact (Vst δ).mul_mem ((Subgroup.mem_normalizer_iff.mp (C18.stab_le_normalizer_Vst δ hg) y).mp hy)
     ((Vst δ).inv_mem hy)
 
 theorem comm_mem_of_relIndex_two (hA : F53Amalgam H M S) (hb : 3 ≤ bMin H M) {δ : Geo H M}
@@ -46,7 +48,7 @@ theorem relIndex_Qgrp_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
     (hb : 3 ≤ bMin H M) (hβ : β ∈ nbrs α) (h4 : Nat.card (Vn β) = 2 ^ 6) :
     (Qgrp α β).relIndex (Qv β) = 4 := by
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
-  have hαβ : α ∈ nbrs β := nbrs_symm hβ
+  have hαβ : α ∈ nbrs β := S42B1.nbrs_symm hβ
   obtain ⟨ν, l₃, h29⟩ := hs.exists_sit29 hA h26 hβv hαβ
   have hν : ν ∈ nbrs β := h29.n₂
   obtain ⟨a, ha, haY⟩ := exists_mem_A_not_mem_Yv hA h26 hs hβv hαβ
@@ -86,8 +88,8 @@ theorem relIndex_Qgrp_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
       hx (funext fun i => by fin_cases i <;> simp [hc.1, hc.2])
     have hwV : pw a (x 0) * pw b (x 1) ∈ Vst β := (Vst β).mul_mem (pw_mem haV _) (pw_mem hbV _)
     have hwY : pw a (x 0) * pw b (x 1) ∉ Yv β := by
-      rcases eq_zero_or_eq_one (x 0) with h0 | h0 <;>
-        rcases eq_zero_or_eq_one (x 1) with h1 | h1
+      rcases zmod2_cases (x 0) with h0 | h0 <;>
+        rcases zmod2_cases (x 1) with h1 | h1
       · exact absurd ⟨h0, h1⟩ hx01
       · rw [h0, h1, pw_zero, pw_one, one_mul]
         exact hbY
@@ -115,7 +117,7 @@ theorem relIndex_Qgrp_edge (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Si
     (hb : 3 ≤ bMin H M) (hβ : β ∈ nbrs α) (h4 : Nat.card (Vn β) = 2 ^ 6) :
     (Qgrp α β).relIndex (stab α ⊓ stab β) = 8 := by
   have hQE : Qv β ≤ stab α ⊓ stab β :=
-    le_inf (Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ)) (pCoreOf_le 2 _)
+    le_inf (Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ)) (pCoreOf_le 2 _)
   rw [← Subgroup.relIndex_mul_relIndex _ _ _ (Qgrp_le_Qv hA h26 hs hβ) hQE,
     relIndex_Qgrp_Qv hA h26 hs hb hβ h4, Sit43.relIndex_Qv_edge hA hs.vα hβ]
 

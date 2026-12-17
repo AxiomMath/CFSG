@@ -51,7 +51,7 @@ theorem s16c11_fr_P_eq_stabilizer (m : ℕ) :
 
 private theorem s16c11_fr_smul_Q (m : ℕ) (g : ↥(S16C11FrO m)) (v : S16C11FrVec m) :
     S16C11FrQ m (g • v) = S16C11FrQ m v :=
-  CFSG.ComponentClassification.CatFC.KGHS3.isometryCore_preserves (S16C11FrQ m) g.property v
+  RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.core_isometry_prop (S16C11FrQ m) g.property v
 
 private theorem s16c11_fr_smul_ne_zero (m : ℕ) (g : ↥(S16C11FrO m)) {v : S16C11FrVec m}
     (hv : v ≠ 0) : g • v ≠ 0 := by

@@ -75,9 +75,6 @@ lemma dotU_kvec_sU_all :
     ∀ (i : Fin 6) (u : U), dotU kvec (sU i u) = dotU kvec u := by
   decide +kernel
 
-lemma dotU_kvec_sU (i : Fin 6) (u : U) : dotU kvec (sU i u) = dotU kvec u :=
-  dotU_kvec_sU_all i u
-
 lemma dotU_smul_left (lam : F3) (a b : U) : dotU (lam • a) b = lam * dotU a b := by
   simp only [dotU, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -92,7 +89,7 @@ lemma rho_invariant_of_sixCoeff_kvec_any_last
   rw [show x = ofUT (ucoord x) (tcoord x) from (ofUT_ucoord_tcoord x).symm]
   rw [s_ofUT, rho_apply_ofUT, rho_apply_ofUT]
   have hk : dotU (sixCoeff rho) (sU i (ucoord x)) = dotU (sixCoeff rho) (ucoord x) := by
-    rw [hb, dotU_smul_left, dotU_smul_left, dotU_kvec_sU]
+    rw [hb, dotU_smul_left, dotU_smul_left, CFSG.StandardType.E6DependentDualSeven.Classification.dotU_kvec_sU_all]
   rw [hk]
 
 lemma rho_invariant_of_sixCoeff_kvec (rho : Module.Dual F3 W7) {lam : F3}

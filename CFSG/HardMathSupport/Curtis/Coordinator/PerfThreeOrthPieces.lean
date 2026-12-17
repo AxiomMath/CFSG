@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import CFSG.Quasithin.SteinbergBSBinaryCubeBound
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,18 +14,6 @@ open Module
 section Pieces
 
 variable {K : Type*} [Field K]
-
-theorem eq_zero_or_one_of_card_two [Finite K] (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  by_contra! h
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  exact h.2 ((hy c h.1).trans (hy 1 one_ne_zero).symm)
-
-theorem two_eq_zero_of_card_two [Finite K] (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have := card_nsmul_eq_zero (G := K) (x := 1)
-  rw [Nat.card_eq_fintype_card] at hK
-  rw [hK] at this
-  simpa using this
 
 variable {V : Type*} [AddCommGroup V] [Module K V]
 
@@ -134,7 +123,7 @@ theorem commutator_apply_sub_mem [Finite K] (hK : Nat.card K = 2) [FiniteDimensi
 theorem eq_one_of_chain [Finite K] (hK : Nat.card K = 2) {c : V ≃ₗ[K] V} {k : ℕ}
     (hc : c ^ 3 ^ k = 1) {U₁ U₂ : Submodule K V} (h2 : ∀ v, c v - v ∈ U₂)
     (h1 : ∀ u ∈ U₂, c u - u ∈ U₁) (h0 : ∀ u ∈ U₁, c u = u) : c = 1 := by
-  have h2K := two_eq_zero_of_card_two hK
+  have h2K := two_eq_zero_of_natCard_two hK
   have hadd : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul K x, h2K, zero_smul]
   set m : V →ₗ[K] V := (c : V →ₗ[K] V) - LinearMap.id with hm
   have hmv : ∀ v, m v = c v - v := fun v => rfl

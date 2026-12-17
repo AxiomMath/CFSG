@@ -30,7 +30,7 @@ theorem gnSetting_of_subgroup (hK : CFSG.Open.IsKProper G) {M T : Subgroup G} (h
     intro Y hYsub hY
     set Y' : Subgroup G := Y.map M.subtype with hY'
     have hs : IsSubnormal Y' M := by
-      have h := cfsg_isSubnormal_map M.subtype hYsub
+      have h := IsSubnormal.map M.subtype hYsub
       rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
     have hY'M : Y' ≤ M := by
       rintro _ ⟨y, -, rfl⟩

@@ -1,10 +1,13 @@
 module
 
-public import Certificates.Certificate10504
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatSeq
 public import CFSG.Certificates.Kernel.SporLatOmegaSound
 public import CFSG.Sporadic.Schreier.PairMcLOrder
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.McLDc2.Final
+public import Certificates.Data.Kernel.McLDc2.Defs
+public import Certificates.Data.Kernel.SporLatDc2Check
 
 public section
 
@@ -59,15 +62,9 @@ end Order
 section Facts
 
 
-theorem facts : CFSG.KC.SLD2.dc2Check C D = true ∧
-    (∀ l < 2, ∀ p < 275, (mclStrongArrs[l]!)[p]! = L (Nat.add 5 l) p) ∧
-    shapeOK = true ∧ letOK = true ∧ D.sep = [0, 1, 2, 3, 4] ∧ sbOK = true ∧
-    CFSG.KD.McLDc2.SB.C.flatten.length = 128 :=
-  Certificates.certificate10504
-
 theorem shape_parts : (∀ i < 2, ∀ l ∈ CFSG.KD.McLDc2.LT.hw.getD i [], l = 5 ∨ l = 6) ∧
     ∀ i < 3, ∀ l ∈ CFSG.KD.McLDc2.LT.sgw.getD i [], l = 4 ∨ l = 7 := by
-  have h := facts.2.2.1
+  have h := KD.McLDc2.facts.2.2.1
   unfold shapeOK at h
   simp only [Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -87,20 +84,20 @@ theorem let_parts : (∀ p < 275, L 4 p = wordF L (CFSG.KD.McLDc2.LT.hw.getD 0 [
     (∀ p < 275, L 7 p = wordF L (CFSG.KD.McLDc2.LT.hw.getD 1 []) p) ∧
     (∀ i < 3, ∀ p < 275, L i p = wordF L (CFSG.KD.McLDc2.LT.sgw.getD i []) p) ∧
     ∀ p < 275, L 3 (L 1 p) = p := by
-  have h := facts.2.2.2.1
+  have h := KD.McLDc2.facts.2.2.2.1
   unfold letOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h4, h7⟩, h0⟩, h1⟩, h2⟩, hi⟩ := h
   have wk : ∀ {l : ℕ} {w : List ℕ}, wOK l w = true → ∀ p < 275, L l p = wordF L w p :=
     fun {l w} hw p hp => by
       unfold wOK at hw
-      exact Nat.eq_of_beq_eq_true (CFSG.KC.SLOm.all_range hw p hp)
+      exact Nat.eq_of_beq_eq_true (CFSG.all_range hw p hp)
   refine ⟨wk h4, wk h7, fun i hi p hp => ?_, fun p hp => ?_⟩
   · interval_cases i
     · exact wk h0 p hp
     · exact wk h1 p hp
     · exact wk h2 p hp
-  · exact Nat.eq_of_beq_eq_true (CFSG.KC.SLOm.all_range hi p hp)
+  · exact Nat.eq_of_beq_eq_true (CFSG.all_range hi p hp)
 
 end Facts
 
@@ -117,8 +114,8 @@ theorem good_gen {l : ℕ} (hl : l < 2) {g : ↥mclP} (hg : (g : Equiv.Perm (Fin
     rw [Subgroup.smul_def, Equiv.Perm.smul_def, hg] at e
     exact e
   refine ⟨tabA_size g, fun p hp => ⟨?_, ?_⟩⟩
-  · rw [tabA_getD, ha p hp, ← hr p hp, facts.2.1 l hl p hp]
-  · rw [← facts.2.1 l hl p hp, hr p hp]
+  · rw [tabA_getD, ha p hp, ← hr p hp, KD.McLDc2.facts.2.1 l hl p hp]
+  · rw [← KD.McLDc2.facts.2.1 l hl p hp, hr p hp]
     exact Fin.isLt _
 
 theorem good_E0 {l : ℕ} (hl : l = 5 ∨ l = 6) : Good 275 (tab 275 (E0.getD l 1)).toArray (L l) := by
@@ -162,7 +159,7 @@ section Sylow
 
 
 theorem hsep : ∀ g : ↥mclP, (∀ p ∈ D.sep, act 275 g p = p) → g = 1 := by
-  rw [facts.2.2.2.2.1]
+  rw [KD.McLDc2.facts.2.2.2.2.1]
   exact sep0
 
 theorem card_S : Nat.card (Subgroup.closure {x | x ∈ els.take C.ns}) = 2 ^ C.k := by
@@ -177,8 +174,8 @@ theorem card_S : Nat.card (Subgroup.closure {x | x ∈ els.take C.ns}) = 2 ^ C.k
     · exact hL 3 (by decide)
   have hlen : (els.take C.ns).length = 4 := rfl
   have h := card_closure_of_omC (els.take C.ns) L hS (x0 := [0, 1, 2, 3, 4]) (by decide) sep0
-    (by rw [hlen]; exact facts.2.2.2.2.2.1)
-  rw [h, facts.2.2.2.2.2.2]
+    (by rw [hlen]; exact KD.McLDc2.facts.2.2.2.2.2.1)
+  rw [h, KD.McLDc2.facts.2.2.2.2.2.2]
   rfl
 
 end Sylow

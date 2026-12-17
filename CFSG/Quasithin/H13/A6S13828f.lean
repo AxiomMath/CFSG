@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Quasithin.Background.F6Amalgams
 public import CFSG.Quasithin.Background.F6SolvableQuotient
@@ -44,9 +43,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -78,14 +78,6 @@ theorem exists_pl_ne_zero {a : Fin 4 → ZMod 2} (ha : a ≠ 0) : ∃ b, pl a b 
   simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or] at hb
   exact ⟨b, (pl_ne_zero_iff a b).2 ⟨ha, hb.1, Ne.symm hb.2⟩⟩
 
-theorem GL_mulVec_inv (M : GL (Fin 4) (ZMod 2)) (v : Fin 4 → ZMod 2) :
-    (M : M4) *ᵥ ((M⁻¹ : GL (Fin 4) (ZMod 2)) : M4) *ᵥ v = v := by
-  rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
-
-theorem GL_inv_mulVec (M : GL (Fin 4) (ZMod 2)) (v : Fin 4 → ZMod 2) :
-    ((M⁻¹ : GL (Fin 4) (ZMod 2)) : M4) *ᵥ (M : M4) *ᵥ v = v := by
-  rw [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec]
-
 theorem wedge2_injective (M : GL (Fin 4) (ZMod 2)) :
     Function.Injective (wedge2 (M : Matrix (Fin 4) (Fin 4) (ZMod 2))).mulVec := by
   intro x y h
@@ -101,10 +93,6 @@ theorem wedge2_injective (M : GL (Fin 4) (ZMod 2)) :
   map_add' := pl_add_right a
 
 theorem plHom_apply (a x : Fin 4 → ZMod 2) : plHom a x = pl a x := rfl
-
-theorem neg_vec6 (ω : Fin 6 → ZMod 2) : -ω = ω := by
-  funext i
-  exact ZMod.neg_eq_self_mod_two (ω i)
 
 @[expose] def plS (a b : Fin 4 → ZMod 2) : AddSubgroup (Fin 6 → ZMod 2) where
   carrier := {ω | ∃ x y, pl a x + pl b y = ω}
@@ -295,7 +283,7 @@ theorem fix_mem_span {w₁ w₂ : Fin 4 → ZMod 2} (hw : pl w₁ w₂ ≠ 0) {M
     rw [e1]
     conv_lhs => rw [hu']
     rw [mulVec_add, mulVec_smul, mulVec_smul, hP0, hP1]
-  rcases zmodTwo_cases (u 0) with h0 | h0 <;> rcases zmodTwo_cases (u 1) with h1' | h1' <;>
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (u 0) with h0 | h0 <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (u 1) with h1' | h1' <;>
     simp [hv', h0, h1']
 
 namespace Setting4

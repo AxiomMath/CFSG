@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Smith1979.IdxFourIdentMonPlanes
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +56,7 @@ theorem mem_monLin_iff {g : G12} : g ∈ monLin ↔ ∃ (c : Fin 6 → ZMod 3) (
     g = diagE c * permE π := by
   constructor
   · rintro ⟨⟨c, π, ε, rfl⟩, hu⟩
-    rcases zmod2_cases ε with rfl | rfl
+    rcases CFSG.zmod2_cases ε with rfl | rfl
     · exact ⟨c, π, by rw [frobPow_zero, mul_one]⟩
     · exfalso
       rw [frobPow_one] at hu
@@ -91,10 +93,6 @@ namespace MonAux
 
 theorem nat_card_fun_zmod3 : Nat.card (Fin 6 → ZMod 3) = 3 ^ 6 := by
   rw [Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem nat_card_perm_fin6 : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
 
 @[expose] def sumZeroEquiv : {c : Fin 6 → ZMod 3 // ∑ i, c i = 0} ≃ (Fin 5 → ZMod 3) where
   toFun c := fun i => c.1 i.castSucc
@@ -136,7 +134,7 @@ theorem card_monLin : Nat.card monLin = 3 ^ 6 * 720 := by
     · obtain ⟨c, π, rfl⟩ := mem_monLin_iff.1 hg
       exact ⟨(c, π), rfl⟩
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_prod, nat_card_fun_zmod3,
-    nat_card_perm_fin6]
+    card_perm_six]
 
 theorem card_monGamma : Nat.card monGamma = 3 ^ 6 * 720 * 2 := by
   have hbij : Function.Bijective (fun a : (Fin 6 → ZMod 3) × Equiv.Perm (Fin 6) × ZMod 2 =>
@@ -145,13 +143,13 @@ theorem card_monGamma : Nat.card monGamma = 3 ^ 6 * 720 * 2 := by
     obtain ⟨h1, h2, h3⟩ := mon_inj (congrArg Subtype.val hab)
     exact Prod.ext h1 (Prod.ext h2 h3)
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_prod, Nat.card_prod,
-    nat_card_fun_zmod3, nat_card_perm_fin6, Nat.card_zmod, mul_assoc]
+    nat_card_fun_zmod3, card_perm_six, Nat.card_zmod, mul_assoc]
 
 theorem mul_mem_D5_of_mem_monGamma {g d : G12} (hg : g ∈ monGamma) (hd : d ∈ D5) :
     g * d * g⁻¹ ∈ D5 := by
   obtain ⟨c, π, ε, rfl⟩ := hg
   obtain ⟨c', hc', rfl⟩ := hd
-  rcases zmod2_cases ε with rfl | rfl
+  rcases CFSG.zmod2_cases ε with rfl | rfl
   · rw [frobPow_zero, mul_one, conj_mon_zero]
     refine ⟨fun i => c' (π.symm i), ?_, rfl⟩
     show (∑ i, c' (π.symm i)) = 0
@@ -230,11 +228,6 @@ theorem exists_planes_map {g : G12} (hg : g ∈ gammaU) (hinv : ∀ d ∈ D5, g�
 
 end MonAux
 
-theorem exists_diag_perm_of_planes {g : G12} (hg : g ∈ gammaU) {π : Equiv.Perm (Fin 6)}
-    (h : ∀ i, ∀ x ∈ plane i, g x ∈ plane (π i)) :
-    ∃ (c : Fin 6 → ZMod 3) (ε : ZMod 2), g = diagE c * permE π * frobE ^ ε.val :=
-  exists_diag_perm_aux hg h
-
 theorem mem_monGamma_of_normalizes_D5 {g : G12} (hg : g ∈ gammaU)
     (h : ∀ d ∈ D5, g * d * g⁻¹ ∈ D5) : g ∈ monGamma := by
   obtain ⟨f, hf⟩ := exists_planes_map hg (conj_inv_mem_D5 h)
@@ -254,7 +247,7 @@ theorem mem_monGamma_of_normalizes_D5 {g : G12} (hg : g ∈ gammaU)
     exact (eq_of_mem_plane_of_mem_plane (pairVec_mem_plane i _) h2
       (pairVec_ne_zero i (by decide))).symm
   let π : Equiv.Perm (Fin 6) := ⟨f, f', hleft, hright⟩
-  obtain ⟨c, ε, hgc⟩ := exists_diag_perm_of_planes hg (π := π) (fun i x hx => hf i x hx)
+  obtain ⟨c, ε, hgc⟩ := CFSG.GF2Type.Smith1979.IdxFour.MonAux.exists_diag_perm_aux hg (π := π) (fun i x hx => hf i x hx)
   exact ⟨c, π, ε, hgc⟩
 
 end CFSG.GF2Type.Smith1979.IdxFour

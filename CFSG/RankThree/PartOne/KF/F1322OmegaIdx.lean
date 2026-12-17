@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.BloomOmega
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

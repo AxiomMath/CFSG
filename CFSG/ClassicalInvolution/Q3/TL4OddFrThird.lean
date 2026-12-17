@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OddFrMem
 public import CFSG.ClassicalInvolution.Asc77.AscT8T1
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -62,7 +63,7 @@ theorem autOddFreeInner_range_of_nc (hD4 : D4OddAutInnerNC3) {X : Type} [Group X
           ψ.rangeRestrict_surjective hker'
       · exact Q3NM.autOddFreeInnerTag_of_not_D4 hD4' hT Nat.prime_three ht hadm _
           ψ.rangeRestrict ψ.rangeRestrict_surjective hker'
-  · obtain ⟨-, ⟨e⟩⟩ := range_m11 m11Facts rfl ψ hψ1
+  · obtain ⟨-, ⟨e⟩⟩ := range_m11 MilestoneAssembly.m11Facts rfl ψ hψ1
     exact Q3CH.autOddFreeInner_of_mulEquiv e.symm (autOddFreeInner_m11 m11OddAutInner3)
 
 end Rows

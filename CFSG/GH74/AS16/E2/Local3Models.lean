@@ -9,7 +9,6 @@ public meta import CFSG.GH74.KGroups.L33Tables
 public import Certificates.Certificate5000
 public import Certificates.Certificate5120
 public import Certificates.Certificate5121
-public import Certificates.Certificate5125
 public import Certificates.Certificate5126
 public meta import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
@@ -41,8 +40,6 @@ public meta import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public meta import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
-public meta import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public meta import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public meta import CFSG.Quasithin.Background.A3Structure36BCasesBase
@@ -67,8 +64,6 @@ public import CFSG.Quasithin.Background.A3Structure37Comm
 public meta import CFSG.Quasithin.Background.A3Structure37Comm
 public meta import CFSG.Quasithin.Background.A3Structure37Frattini
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
-public meta import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public meta import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
@@ -85,8 +80,6 @@ public meta import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
 public meta import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
-public meta import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public meta import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
@@ -103,22 +96,18 @@ public meta import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public meta import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Walter.J1
-public meta import CFSG.Walter.J1
-public import CFSG.Walter.J1Recog
-public meta import CFSG.Walter.J1Recog
 public import Certificates.Certificate3953
 public meta import Certificates.Certificate3953
 public import Certificates.Certificate5007
 public meta import Certificates.Certificate5007
-public import Certificates.Certificate5022
-public meta import Certificates.Certificate5022
 public import Certificates.Kernel.J4Count.FixCE
 public meta import Certificates.Kernel.J4Count.FixCE
-public meta import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
-public meta import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Sylow
+import Certificates.Kernel.Misc.KGroups.M11Valid
+public import CFSG.Walter.J1.Local
+public meta import CFSG.Walter.J1.Local
+public import Certificates.Data.CFSGNative.Filter.TitsElem
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -147,9 +136,9 @@ theorem local3Data_M11 :
     Local3Data ShapeM11 := by
   intro K _ _ hK
   obtain ⟨e⟩ := M11.equiv_of_sporadic hK
-  obtain ⟨htP, ht1, ht2, hex, hcent⟩ := local3Check_sound M11.Q M11.Q_ok m11_local3_ok
+  obtain ⟨htP, ht1, ht2, hex, hcent⟩ := local3Check_sound M11.Q CertificateChecks.KernelMisc.M11C.valid m11_local3_ok
   refine local3Table_of_model M11.Q.originalSubgroup e M11.t0 htP ht2 ht1 (M11.one_class e) hex
-    hcent ?_ (expCheck_sound M11.Q M11.Q_ok m11_exp_ok)
+    hcent ?_ (expCheck_sound M11.Q CertificateChecks.KernelMisc.M11C.valid m11_exp_ok)
   intro S
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hcard : Nat.card K = 3 ^ 2 * 880 := by rw [M11.card_K e]; norm_num

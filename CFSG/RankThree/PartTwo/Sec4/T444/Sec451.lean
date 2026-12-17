@@ -7,6 +7,8 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -113,18 +115,6 @@ section Core
 variable {H : Subgroup G}
 
 omit [Finite G] in
-theorem card_map_eq_of_inf_ker_eq_bot {X Y : Type*} [Group X] [Group Y] (φ : X →* Y)
-    {U : Subgroup X} (hU : U ⊓ φ.ker = ⊥) : Nat.card (U.map φ) = Nat.card U := by
-  refine (Nat.card_congr (Equiv.ofBijective (fun x : U => (⟨φ x, ⟨x, x.2, rfl⟩⟩ : U.map φ))
-    ⟨fun x y hxy => Subtype.ext ?_, fun ⟨_, ⟨x, hx, rfl⟩⟩ => ⟨⟨x, hx⟩, rfl⟩⟩)).symm
-  have hxy' : φ (x : X) = φ (y : X) := congrArg Subtype.val hxy
-  have hm : (x : X) * (y : X)⁻¹ ∈ U ⊓ φ.ker :=
-    ⟨U.mul_mem x.2 (U.inv_mem y.2), show φ ((x : X) * (y : X)⁻¹) = 1 by
-      rw [map_mul, map_inv, hxy', mul_inv_cancel]⟩
-  rw [hU, Subgroup.mem_bot, mul_inv_eq_one] at hm
-  exact hm
-
-omit [Finite G] in
 theorem isElemAbelian_subgroupOf {p : ℕ} {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian p A) :
     CFSG.Assembly.IsElemAbelian p (A.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hA H
 
@@ -139,7 +129,7 @@ theorem isE27_map_subgroupOf {A : Subgroup G} (hA : Late.IsE27 A) (hAH : A ≤ H
     exact inf_eq_bot_of_isPGroup_of_not_dvd Nat.prime_three hAp hθ3
   refine ⟨CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _
     (isElemAbelian_subgroupOf hA.1), ?_⟩
-  rw [card_map_eq_of_inf_ker_eq_bot _ hinf,
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot _ hinf,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv, hA.2]
 
 theorem gamma_map_subgroupOf_le {A M : Subgroup G} (hA : Late.IsE27 A) (hAH : A ≤ H)
@@ -235,12 +225,6 @@ theorem map_subgroupOf_mem_invariantPiSubgroups {A R : Subgroup G} (hR3 : ¬ 3 �
     have h := Subgroup.mem_normalizer_iff.mp (hAR (Subgroup.mem_subgroupOf.mp ha)) y
     simpa only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] using h
 
-theorem mem_of_pow_mem_of_coprime {X : Type*} [Group X] {L : Subgroup X} {x : X} {n : ℕ}
-    (hn : n.Coprime (orderOf x)) (hxn : x ^ n ∈ L) : x ∈ L := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hn
-  rw [← hm]
-  exact L.pow_mem hxn m
-
 omit [Finite G] in
 theorem mem_of_mem_sup_of_not_dvd {A L : Subgroup G} (hA : IsPGroup 3 A)
     (hAL : A ≤ Subgroup.normalizer (L : Set G)) {x : G} (hx : x ∈ A ⊔ L)
@@ -271,7 +255,7 @@ theorem mem_of_mem_sup_of_not_dvd {A L : Subgroup G} (hA : IsPGroup 3 A)
   have hxL : x ^ 3 ^ k ∈ L := by simpa [Subgroup.mem_subgroupOf] using hk
   have hcop : (3 ^ k).Coprime (orderOf x) :=
     Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hx3)
-  exact mem_of_pow_mem_of_coprime hcop hxL
+  exact mem_of_pow_mem_of_coprime_orderOf hcop hxL
 
 theorem IsZ3L34OrHeisSL34.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : IsZ3L34OrHeisSL34 X) : IsZ3L34OrHeisSL34 Y := by
@@ -284,7 +268,7 @@ theorem IsZ3L34OrHeisSL34.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X �
       simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hcomm u hu v hv]
     · obtain ⟨hx, hc, hexp⟩ := hU
       set e' := U.equivMapOfInjective e.toMonoidHom e.injective
-      exact ⟨PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv e' hx,
+      exact ⟨PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e' hx,
         by rw [← Nat.card_congr e'.toEquiv, hc], by rw [← Monoid.exponent_eq_of_mulEquiv e', hexp]⟩
     · exact ⟨(V.equivMapOfInjective _ e.injective).symm.trans eV⟩
     · rw [← Subgroup.map_inf_eq U V e.toMonoidHom e.injective,

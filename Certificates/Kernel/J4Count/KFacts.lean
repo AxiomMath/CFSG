@@ -24,10 +24,6 @@ theorem ρK_injective' : Function.Injective ρK := by
 theorem card_K' : Nat.card K = 244823040 := by
   rw [← counting'.2.2, ← Nat.card_congr (MonoidHom.ofInjective ρK_injective').toEquiv]
 
-theorem card_K_eq' : Nat.card K = 2 ^ 10 * 3 ^ 3 * 5 * 7 * 11 * 23 := by
-  rw [card_K']
-  norm_num
-
 theorem card_H_eq' : Nat.card H = 2 ^ 21 * 3 ^ 3 * 5 * 7 * 11 * 23 := by
   rw [card_H']
   norm_num
@@ -101,7 +97,7 @@ theorem card_Q3_sylow' : Nat.card Q3 = 3 ^ (Nat.card H).factorization 3 := by
   have h11 : Nat.Prime 11 := by norm_num
   have h23 : Nat.Prime 23 := by norm_num
   repeat rw [Nat.factorization_mul (by positivity) (by positivity)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
+  simp only [add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
     Nat.Prime.factorization h5, Nat.Prime.factorization h7, Nat.Prime.factorization h11,
     Nat.Prime.factorization h23, Finsupp.single_apply]
   norm_num
@@ -111,3 +107,25 @@ end Q3
 end CertificateChecks.KernelJ4Count
 
 end
+
+namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4Schreier
+open scoped Matrix
+
+public theorem factorization_H_eleven :
+    (Nat.card H).factorization 11 = 1 := by
+  have h2 : Nat.Prime 2 := Nat.prime_two
+  have h3 : Nat.Prime 3 := by norm_num
+  have h5 : Nat.Prime 5 := by norm_num
+  have h7 : Nat.Prime 7 := by norm_num
+  have h11 : Nat.Prime 11 := by norm_num
+  have h23 : Nat.Prime 23 := by norm_num
+  rw [CertificateChecks.KernelJ4Count.card_H_eq']
+  repeat rw [Nat.factorization_mul (by positivity) (by positivity)]
+  simp only [add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
+    Nat.Prime.factorization h5, Nat.Prime.factorization h7, Nat.Prime.factorization h11,
+    Nat.Prime.factorization h23, Finsupp.single_apply]
+  norm_num
+
+end CFSG.AGLEmbeddingD2.Wilson.NormalizerAction

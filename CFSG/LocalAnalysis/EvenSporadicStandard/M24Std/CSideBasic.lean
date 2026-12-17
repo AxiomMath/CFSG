@@ -86,7 +86,7 @@ theorem orderOf_zt : orderOf (zt h) = 2 := by
   · rw [zt, sq, ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
     refine mem_subgroupOf.2 ?_
     show z * z ∈ C
-    rw [Quad.z_mul_self h.hs]
+    rw [Octad.z_mul_self h.hs]
     exact one_mem _
   · rw [zt, Ne, QuotientGroup.eq_one_iff]
     exact fun hh => h.hC.z_not_mem (mem_subgroupOf.1 hh)
@@ -108,7 +108,7 @@ theorem centralizer_quot_eq : centralizer ({zt h} : Set (egQD C)) =
   have hzN := z_mem_normalizer_C h
   have hHN := egNL_le_normalizer_C h
   have hzi := Quad.z_inv h.hs
-  have hzz := Quad.z_mul_self h.hs
+  have hzz := Octad.z_mul_self h.hs
   refine le_antisymm ?_ (sup_le ?_ ?_)
   · intro x hx
     rw [mem_centralizer_singleton_iff] at hx
@@ -168,7 +168,7 @@ theorem centralizer_quot_eq : centralizer ({zt h} : Set (egQD C)) =
     obtain ⟨l, hlL, hm | hm⟩ := Quad.exists_mem_L h.hs hmz
     · have hlN : l ∈ normalizer (C : Set G) := hm ▸ hmN
       have hlH := mem_egNL_of h hlL hlN
-      refine mem_sup_left ⟨⟨l, hlH⟩, ?_⟩
+      refine Subgroup.mem_sup_left ⟨⟨l, hlH⟩, ?_⟩
       show (QuotientGroup.mk ⟨l, hHN hlH⟩ : egQD C) = QuotientGroup.mk ⟨n, hnN⟩
       refine QuotientGroup.eq.2 (mem_subgroupOf.2 ?_)
       show l⁻¹ * n ∈ C
@@ -194,7 +194,7 @@ theorem centralizer_quot_eq : centralizer ({zt h} : Set (egQD C)) =
         rw [e2]
         exact hnd
       rw [e]
-      exact mul_mem (mem_sup_left ⟨⟨l, hlH⟩, rfl⟩) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left ⟨⟨l, hlH⟩, rfl⟩) (Subgroup.mem_sup_right (mem_zpowers _))
   · rintro _ ⟨y, rfl⟩
     exact mem_centralizer_singleton_iff.2 (psi_comm h y)
   · rw [zpowers_le]

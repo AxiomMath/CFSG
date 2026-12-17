@@ -45,11 +45,7 @@ theorem center_check : ∀ c : Vec, c ≠ 0 → (invC c).Nonempty := by
   unfold invC act
   decide +kernel
 
-theorem vec_neg : ∀ v : Vec, -v = v := by decide
-
 theorem vec_sub : ∀ v w : Vec, v - w = v + w := by decide
-
-theorem vec_add_self : ∀ v : Vec, v + v = 0 := by decide
 
 theorem vec_swap : ∀ a b c d : Vec, a + b = c + d → a + c = b + d := by decide
 
@@ -97,7 +93,7 @@ theorem card_eq_eight (ρ : Γ →* MulAut A) (β : A →* Multiplicative Vec)
   have hbvinv : ∀ x, bv x⁻¹ = bv x := by
     intro x
     show Multiplicative.toAdd (β x⁻¹) = Multiplicative.toAdd (β x)
-    rw [map_inv, toAdd_inv, vec_neg]
+    rw [map_inv, toAdd_inv, H13.X3324.vec_neg]
   have hbvs : ∀ v : Vec, ∃ x, bv x = v := by
     intro v
     obtain ⟨x, hx⟩ := hβs (Multiplicative.ofAdd v)
@@ -117,7 +113,7 @@ theorem card_eq_eight (ρ : Γ →* MulAut A) (β : A →* Multiplicative Vec)
         inv_mem' := by
           intro a ha
           show act a₀ (Multiplicative.toAdd a⁻¹) = Multiplicative.toAdd a⁻¹
-          rw [toAdd_inv, vec_neg]
+          rw [toAdd_inv, H13.X3324.vec_neg]
           exact ha }
     have hEF : E ≤ F := by
       intro m hm
@@ -271,7 +267,7 @@ theorem card_eq_eight (ρ : Γ →* MulAut A) (β : A →* Multiplicative Vec)
     by_cases h2 : c₂ = 0
     · rw [h2, add_zero, hs0, mul_one]
     by_cases h12 : c₁ = c₂
-    · rw [← h12, vec_add_self, hs0, hsne c₁ h1, hY2 _ (hτc c₁ h1)]
+    · rw [← h12, Vol2.Ch10.SecC.vec_add_self', hs0, hsne c₁ h1, hY2 _ (hτc c₁ h1)]
     obtain ⟨τ₁, hτ₁, τ₂, hτ₂, hfs, v, hv, hv1, hv2⟩ := esa_check c₁ c₂ h1 h2 h12
     simp only [invC, Finset.mem_filter, Finset.mem_univ, true_and] at hτ₁ hτ₂
     have hτ₁i : τ₁ ∈ invs := mem_invs.mpr hτ₁.1

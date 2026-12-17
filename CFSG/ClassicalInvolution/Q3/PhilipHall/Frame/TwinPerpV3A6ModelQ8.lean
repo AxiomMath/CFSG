@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6ModelSmall
 public import Certificates.Certificate517504
+import CFSG.RankThree.PartTwo.Census.Criteria
 
 public section
 
@@ -50,7 +51,7 @@ theorem smallQ8_conj_z0 {a : AE6Om} {J : Subgroup AE6Om} (hJ : AE6SmallQ8 a J) :
   have hcore : ∀ t ∈ J, t ∈ pCoreOf 2 (Subgroup.centralizer ({a} : Set AE6Om)) :=
     fun t ht => hJ.2.2.1 ht
   obtain ⟨x, hx⟩ := exists_conj_le_of_odd_index index_sylow
-    (isPGroup_pCoreOf (Subgroup.centralizer ({a} : Set AE6Om)))
+    (Quasithin.H13.I1277.pcore_isPGroup (Subgroup.centralizer ({a} : Set AE6Om)))
   have haJ : a ∈ J := hJ.2.1.mem
   have ha1 := hx a (hcore a haJ)
   have hSc : (sQ ()).originalSubgroup = Subgroup.closure {g | g ∈ sGens ()} := by
@@ -80,7 +81,7 @@ theorem smallQ8_conj_z0 {a : AE6Om} {J : Subgroup AE6Om} (hJ : AE6SmallQ8 a J) :
       calc x * h * x⁻¹ * a = x * (h * (x⁻¹ * a * x)) * x⁻¹ := by group
         _ = x * ((x⁻¹ * a * x) * h) * x⁻¹ := by rw [hh]
         _ = a * (x * h * x⁻¹) := by group
-    have h2 := hx _ (conj_mem_pCoreOf (Subgroup.inv_mem _ hh') (hcore t ht))
+    have h2 := hx _ (Quasithin.H13.kzPCoreOfConj_kz3 (Subgroup.inv_mem _ hh') (hcore t ht))
     have h4 : x⁻¹ * ((x * h * x⁻¹)⁻¹ * t * (x * h * x⁻¹)⁻¹⁻¹) * x = h⁻¹ * (x⁻¹ * t * x) * h := by
       group
     rw [h4] at h2
@@ -103,7 +104,7 @@ theorem smallQ8_conj_z0 {a : AE6Om} {J : Subgroup AE6Om} (hJ : AE6SmallQ8 a J) :
   have hiji' : (x⁻¹ * i * x) * (x⁻¹ * j * x) * (x⁻¹ * i * x) = x⁻¹ * j * x := by
     calc (x⁻¹ * i * x) * (x⁻¹ * j * x) * (x⁻¹ * i * x) = x⁻¹ * (i * j * i) * x := by group
       _ = x⁻¹ * j * x := by rw [hiji]
-  rcases Certificates.certificate517504 _ hr ho _ (x⁻¹ * i * x).2 _ (x⁻¹ * j * x).2
+  rcases CertificateChecks.Batch517504.fact _ hr ho _ (x⁻¹ * i * x).2 _ (x⁻¹ * j * x).2
       (by rw [← Subgroup.coe_mul, hii']) (by rw [← Subgroup.coe_mul, hjj'])
       (by rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, hiji'])
       (fun h hh hc => by

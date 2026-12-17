@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CDModel
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -103,7 +104,7 @@ theorem asc82Fact58Swap_of (h36 : Asc82Lemma36) (h52a : Asc82Lemma52a) (hO : Asc
   subst hg
   have hOm : IsOm6Z2 L := h.toSec5Ctx.toSec5Setting.isOm6Z2
   have ht2 : orderOf t = 2 := h.involution
-  have hr2 : orderOf (g⁻¹ * t * g) = 2 := by rw [orderOf_conjugate_eq]; exact ht2
+  have hr2 : orderOf (g⁻¹ * t * g) = 2 := by rw [GF2Type.CenterFour.orderOf_conj_eq']; exact ht2
   have htB : t ∈ B := h.B_split.1
   have htL : t ∈ L := (Subgroup.mem_inf.mp (h.B_le htB)).1
   have hrt : t * (g⁻¹ * t * g) = g⁻¹ * t * g * t :=

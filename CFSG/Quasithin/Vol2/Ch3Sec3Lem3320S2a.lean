@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S1
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,15 +21,6 @@ open scoped commutatorElement
 namespace S3320
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem comm_of_sq {Q : Type*} [Group Q] {a b : Q} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h := inv_eq_of_mul_eq_one_right hab
-  rw [mul_inv_rev, ha', hb'] at h
-  exact h.symm
 
 omit [Finite G] in
 theorem conj_sq_of_pow {Q : Type*} [Group Q] {τ b : Q} {j : ℕ} (hb : b ^ 3 = 1)
@@ -77,7 +75,7 @@ theorem exists_x : ∃ x ∈ X, x ^ 3 = 1 ∧ x ∉ pCoreOf 2 (X ⊔ T) ∧
   have hxXT : x ∈ X ⊔ T := Subgroup.mem_sup_left hxX
   have hσ1 : ψ ⟨x, hxXT⟩ ≠ 1 := fun h1 => hxR (hψk _ h1)
   have hσs : Equiv.Perm.sign (ψ ⟨x, hxXT⟩) = 1 := sign_eq_one le_sup_left H.hXX ψ x hxX
-  have h3 : ψ ⟨x, hxXT⟩ ^ 3 = 1 := One3323.pow_three_of_sign _ hσs
+  have h3 : ψ ⟨x, hxXT⟩ ^ 3 = 1 := perm_three_alternating_cube _ hσs
   have hgen : ∀ σ : Equiv.Perm (Fin 3), Equiv.Perm.sign σ = 1 →
       ∃ j : ℕ, j < 3 ∧ σ = ψ ⟨x, hxXT⟩ ^ j := by
     have key : ∀ κ σ : Equiv.Perm (Fin 3), κ ≠ 1 → Equiv.Perm.sign κ = 1 →
@@ -152,7 +150,7 @@ theorem cube_mem (hB : IsB₀ X T D B₀) (habel : ⁅conjClosure X D, conjClosu
       one_mem' := ⟨Y.one_mem, by rw [one_pow]; exact B₀.one_mem⟩
       inv_mem' := fun {a} ⟨ha, ha3⟩ => ⟨Y.inv_mem ha, by rw [inv_pow]; exact B₀.inv_mem ha3⟩ }
   have hΩN : X ⊔ T ⊔ D ≤ Subgroup.normalizer (Ω₀ : Set G) :=
-    Main3324.le_normalizer_of_conj fun g hg y hy => ⟨(Subgroup.mem_normalizer_iff.mp
+    CFSG.le_normalizer_of_conj fun g hg y hy => ⟨(Subgroup.mem_normalizer_iff.mp
       (H.hBY hg) y).mp hy.1, by rw [conj_pow]; exact hconjB₀ hg hy.2⟩
   have hΩB : Ω₀ ≤ Subgroup.normalizer (B₀ : Set G) := fun y hy => hB.nor (hYB hy.1)
   obtain ⟨x, hxX, hx3, hxR, -⟩ := H.exists_x
@@ -161,11 +159,11 @@ theorem cube_mem (hB : IsB₀ X T D B₀) (habel : ⁅conjClosure X D, conjClosu
   have hlt : B₀ < B₀ ⊔ Ω₀ :=
     lt_of_le_of_ne le_sup_left fun h => hxB (h ▸ Subgroup.mem_sup_right hxΩ)
   have hNN : X ⊔ T ⊔ D ≤ Subgroup.normalizer ((B₀ ⊔ Ω₀ : Subgroup G) : Set G) := fun g hg =>
-    ChiefCount.mem_normalizer_sup (hB.nor hg) (hΩN hg)
+    mem_normalizer_sup' (hB.nor hg) (hΩN hg)
   have hYN := (H.X_le_of_normal hNN (hB.max _ hlt (sup_le hB.le fun y hy => hYB hy.1) hNN)).2
   have hY3 : ∀ y ∈ Y, y ^ 3 ∈ B₀ := by
     intro y hy
-    obtain ⟨b, hb, w, hw, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hΩB).mp (hYN hy)
+    obtain ⟨b, hb, w, hw, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hΩB).mp (hYN hy)
     have hbY : b ∈ Y := by
       have := Y.mul_mem hy (Y.inv_mem hw.1)
       rwa [mul_inv_cancel_right] at this
@@ -175,7 +173,7 @@ theorem cube_mem (hB : IsB₀ X T D B₀) (habel : ⁅conjClosure X D, conjClosu
   have hk' : r ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  exact Lem3328.mem_of_pow_odd (by decide : Odd 3) (hY3 r (le_conjClosure X D hrX)) (e := k)
+  exact mem_of_pow_odd (by decide : Odd 3) (hY3 r (le_conjClosure X D hrX)) (e := k)
     (by rw [hk']; exact B₀.one_mem)
 
 theorem sq_comm_mem (hB : IsB₀ X T D B₀) (habel : ⁅conjClosure X D, conjClosure X D⁆ ≤ B₀) :
@@ -278,7 +276,7 @@ theorem sq_comm_mem (hB : IsB₀ X T D B₀) (habel : ⁅conjClosure X D, conjCl
   have e1 : (⟨t * t', hTB (T.mul_mem ht ht')⟩ : ↥B) = ⟨t, hTB ht⟩ * ⟨t', hTB ht'⟩ := rfl
   rw [e1, map_mul] at h1
   have hc : π ⟨t, hTB ht⟩ * π ⟨t', hTB ht'⟩ = π ⟨t', hTB ht'⟩ * π ⟨t, hTB ht⟩ :=
-    comm_of_sq (hinv ht) (hinv ht') h1
+    comm_of_sq_eq_one (hinv ht) (hinv ht') h1
   have hc1 : π ⁅(⟨t, hTB ht⟩ : ↥B), ⟨t', hTB ht'⟩⁆ = 1 := by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact hc

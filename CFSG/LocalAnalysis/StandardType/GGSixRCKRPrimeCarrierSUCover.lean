@@ -25,6 +25,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LBIInput6_1Main
 import CFSG.LocalAnalysis.GLTheoremA.CatA.KD147cMat
 import CFSG.Models.Transport
 import CFSG.Quasithin.Vol2.Ch11SecBK10A
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,17 +37,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.LieType.AlgebraicGroups CFSG.RankThree.Classical2 Matrix
 open scoped Pointwise commutatorElement MatrixGroups
-
-private lemma cycFamily_norm_of_eq_one {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
-    (P : CycFamily F s) (hs : s = 1) (y : P.S 0) : P.norm y = y := by
-  subst hs
-  have hdiag : P.diag y = Pi.mulSingle 0 (P.iter 0 y) := by
-    funext k
-    obtain rfl : k = 0 := Subsingleton.elim k 0
-    rw [Pi.mulSingle_eq_same]
-    rfl
-  rw [CycFamily.norm, MonoidHom.comp_apply, hdiag, P.mu_mulSingle, P.coe_iter, ZMod.val_zero,
-    iterHom_zero]
 
 theorem exists_unitary_frame_cover
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
@@ -110,7 +100,7 @@ theorem exists_unitary_frame_cover
     exact Units.ne_zero _ (pinnedX_injective τ L _ h1)
   have hSLq : CFSG.IsQuasisimple SL(ν, L) := isQuasisimple_specialLinearGroup hν
   have hker : ψ.ker ≤ Subgroup.center SL(ν, L) := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hSLq ψ.ker with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hSLq ψ.ker with h | h
     · exact h
     · exact absurd h hkerne
   set P := outerOrbitFamily S hT i hs hmin with hP
@@ -187,7 +177,7 @@ theorem exists_unitary_frame_cover
         Commute w q := fun w hw q => (Subgroup.mem_center_iff.1 hw q).symm
     have hfixc : stdUnitary σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     refine ⟨⟨⁅X, X'⁆, (hCmem _).2 hfixc⟩, ?_⟩
     rw [hθ]
@@ -242,7 +232,7 @@ theorem exists_unitary_frame_cover
     exact outer_norm_mem_rationalComponent S hT i hs hmin hperf θ₀ hfix x
   have hrange : f.range = R := le_antisymm (hperf_le hCperf) hle
   refine ⟨σQ, hσQc, z, f, hzZ, hconj, fun hs1 c => ?_, hrange, hkerf, ?_⟩
-  · rw [hf c, cycFamily_norm_of_eq_one P hs1 (θ₀ c), hθ₀, hθ]
+  · rw [hf c, LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.cycFamily_norm_eq_self_of_eq_one P hs1 (θ₀ c), hθ₀, hθ]
   intro y hyZ hyF
   have huZ : z⁻¹ * y * z ∈ torusGroup τ L ⊔ rootSpan τ L (kernelRoots (rootCharHom a)) :=
     mul_mem (mul_mem (inv_mem hzZ) hyZ) hzZ
@@ -259,7 +249,7 @@ theorem exists_unitary_frame_cover
     rw [← conjSLn_mul, mul_inv_cancel, conjSLn_one] at h1
     rw [← h1]
     group
-  have hFs : iterHom S.D.step s y = y := iterHom_eq_self_of_fixed hyF s
+  have hFs : iterHom S.D.step s y = y := HardMathSupport.Dickson.Sec6.Up34Exc.iterHom_eq_self_of_fixed hyF s
   have hcomm : ∀ A : SL(ν, L),
       ψ (conjSLn (stdGL σQ M) (stdUnitary σQ.toRingHom A)) =
         ψ (conjSLn M (stdUnitary σQ.toRingHom A)) := by
@@ -278,7 +268,7 @@ theorem exists_unitary_frame_cover
     rw [hDm, conjSLn_mul, hMinv, hcomm, ← hM]
     group
   have hperfSL : Group.IsPerfect SL(ν, L) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hDtriv : ∀ B : SL(ν, L), conjSLn Dm B = B := by
     have hcentralD : ∀ B : SL(ν, L), B⁻¹ * conjSLn Dm B ∈ Subgroup.center SL(ν, L) := by
       intro B

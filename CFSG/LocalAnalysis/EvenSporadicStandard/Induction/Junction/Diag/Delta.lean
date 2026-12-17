@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Diag.Setup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.CentralCover
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -104,7 +107,7 @@ theorem DiagData.commute_W (h : DiagData T W W' M K s) (a : ↥(diagA M W')) {g 
 
 theorem DiagData.diagΔ_mem (h : DiagData T W W' M K s) (a : ↥(diagA M W')) :
     diagΔ h a ∈ centralizer ((W ⊔ T : Subgroup H) : Set H) := by
-  refine mem_centralizer_sup.2 ⟨mem_centralizer_iff.2 fun g hg => ?_, ?_⟩
+  refine n1_mem_centralizer_sup.2 ⟨mem_centralizer_iff.2 fun g hg => ?_, ?_⟩
   · exact h.commute_W a hg
   · exact (centralizer (T : Set H)).mul_mem (h.P₁_le_centralizer a.2.1)
       (h.P₂_le_centralizer (mem_diagP₂_conj a.2.1))
@@ -124,7 +127,7 @@ theorem DiagData.ker_le_center (h : DiagData T W W' M K s) :
 omit [Finite H] in
 theorem DiagData.mem_centralizer_W (h : DiagData T W W' M K s) {x : H} (hx : x ∈ K) :
     ∀ g ∈ W, g * x = x * g := fun g hg =>
-  mem_centralizer_iff.1 (mem_centralizer_sup.1 (h.isComp_K.1 hx)).1 g hg
+  mem_centralizer_iff.1 (n1_mem_centralizer_sup.1 (h.isComp_K.1 hx)).1 g hg
 
 theorem DiagData.decomp (h : DiagData T W W' M K s) {a b : H} (ha : a ∈ conjClosure M W')
     (hb : b ∈ diagP₂ M W' s) (hx : a * b ∈ K) :
@@ -195,10 +198,10 @@ theorem DiagData.K_le_range (h : DiagData T W W' M K s) : K ≤ (diagΔ h).range
               _ = ⁅a * (a⁻¹ * (u * a * u⁻¹)), a' * (a'⁻¹ * (u * a' * u⁻¹))⁆ := by
                   rw [← e1, ← e2]
               _ = ⁅a, a' * (a'⁻¹ * (u * a' * u⁻¹))⁆ := by
-                  refine commutatorElement_mul_of_commute (hP₁ _ hz1 _ (hle₁ _
+                  refine commutator_mul_left_of_commute (hP₁ _ hz1 _ (hle₁ _
                     ((conjClosure M W').mul_mem ha' hz2.1)))
               _ = ⁅a, a'⁆ := by
-                  refine commutatorElement_of_commute_mul (h.commute a ha _ hz2.2)
+                  refine comm_mul_of_commute (h.commute a ha _ hz2.2)
           calc u * ⁅a, a'⁆ = (u * ⁅a, a'⁆ * u⁻¹) * u := by group
             _ = ⁅a, a'⁆ * u := by rw [h3]
       refine ⟨⟨⁅a, a'⁆, hcom⟩, ?_⟩
@@ -212,10 +215,10 @@ theorem DiagData.K_le_range (h : DiagData T W W' M K s) : K ≤ (diagΔ h).range
         rw [(h.commute _ hs'.1 _ hc').symm, ← hbe']
       have hbb : ⁅b, b'⁆ = ⁅s * a * s⁻¹, s * a' * s⁻¹⁆ := by
         rw [hb2, hb2']
-        rw [commutatorElement_mul_of_commute (hP₁ _ hs _ (hle₂ _
+        rw [commutator_mul_left_of_commute (hP₁ _ hs _ (hle₂ _
           ((diagP₂ M W' s).mul_mem hc' hs'.2))),
-          commutatorElement_of_commute_mul (h.commute _ hs'.1 _ hc).symm]
-      rw [commutatorElement_mul_mul h.commute ha ha' hb hb', hbb]
+          comm_mul_of_commute (h.commute _ hs'.1 _ hc).symm]
+      rw [commutatorElement_mul_ch615 h.commute ha ha' hb hb', hbb]
       simp only [commutatorElement_def]
       group
 

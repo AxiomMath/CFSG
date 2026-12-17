@@ -5,6 +5,7 @@ import CFSG.LargeExtraspecial.S5Comp
 import CFSG.LocalAnalysis.GLTheoremA.PComp
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympHas
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -53,8 +54,8 @@ theorem normal_and_inner_of_map {X H : Type*} [Group X] [Finite X] [Group H] {C 
   have hnorm : ∀ x : X, C.map (MulAut.conj x).toMonoidHom = C := by
     intro x
     by_contra hne
-    have hC' := CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hC (Subgroup.mem_top x)
-    have hcomm := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hC hC' (Ne.symm hne)
+    have hC' := CGT.Foote82.BranchAAux.isComponentOf_conj hC (Subgroup.mem_top x)
+    have hcomm := LocalAnalysis.UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hC hC' (Ne.symm hne)
     obtain ⟨c, hc, hxc⟩ := hrange x
     have hmem : x * (c⁻¹ * b * c) * x⁻¹ ∈ C.map (MulAut.conj x).toMonoidHom :=
       ⟨c⁻¹ * b * c, C.mul_mem (C.mul_mem (C.inv_mem hc) hb) hc, rfl⟩
@@ -200,7 +201,7 @@ theorem isFiveComponent_normal_inner {Y : Type} [Group Y] [Finite Y] {L P : Subg
   have hΨmk : ∀ q, Ψ (φ q) = QuotientGroup.mk (R.rangeRestrict q) := hΨφ
   refine normal_and_inner_of_map hCc Ψ ?_ ?_
   ·
-    obtain ⟨a, b, hab⟩ := LeviBlock.exists_noncomm_centerQuotient hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
     obtain ⟨s₁, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨s₂, rfl⟩ := QuotientGroup.mk_surjective b
     obtain ⟨d₁, hd₁, hRd₁⟩ := hlift s₁ s₁.2

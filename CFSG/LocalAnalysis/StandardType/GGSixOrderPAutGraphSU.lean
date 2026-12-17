@@ -187,7 +187,7 @@ theorem modelDiagField_su (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) (hn : 4
     unitaryInvolution_involutive hF
   have hn3 : 3 ≤ n := by omega
   have hq : ¬(n = 3 ∧ 2 ^ f = 2) := fun h' => by omega
-  have h : UnitaryFieldData 2 f F := RootDetectSU.unitaryFieldData_two hF hf
+  have h : UnitaryFieldData 2 f F := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hF hf
   obtain ⟨C₀, hC₀⟩ : ∃ C₀ : GL (Fin n) F, (C₀ : Matrix (Fin n) (Fin n) F) = antidiag n :=
     ⟨⟨antidiag n, antidiag n, CFSG.LieType.Universal.Unitary.antidiag_mul_self n,
       CFSG.LieType.Universal.Unitary.antidiag_mul_self n⟩, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddEmb
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddNormalizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -18,13 +19,6 @@ variable (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2)
 include hp2 in
 theorem odd_prime_pow : Odd (p ^ f) :=
   ((Fact.out : p.Prime).eq_two_or_odd'.resolve_left hp2).pow
-
-omit [Finite F] in
-include hp2 in
-theorem two_ne_zero_of_char_ne_two : (2 : F) ≠ 0 := by
-  intro h2
-  have : p ∣ 2 := (CharP.cast_eq_zero_iff F p 2).1 (by exact_mod_cast h2)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).1 this)
 
 include hp2 in
 theorem mat3_zSU : mat3 (zSU hF) = Matrix.diagonal ![(-1 : F), 1, -1] := by
@@ -43,7 +37,7 @@ theorem offblock_of_commute_zSU {x : SU (unitaryInvolution F p f) 3} (hx : x * z
   have hm : mat3 x * mat3 (zSU hF) = mat3 (zSU hF) * mat3 x := by
     rw [← mat3_mul, ← mat3_mul, hx]
   rw [mat3_zSU hF hp2] at hm
-  have h2 := two_ne_zero_of_char_ne_two (F := F) hp2
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := F) hp2
   have key : ∀ i j : Fin 3, (![(-1 : F), 1, -1] j - ![(-1 : F), 1, -1] i) * mat3 x i j = 0 := by
     intro i j
     have := congrFun (congrFun hm i) j

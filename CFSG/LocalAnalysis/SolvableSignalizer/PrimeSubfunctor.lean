@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.SolvableSignalizer.Adapter
 import CFSG.LocalAnalysis.SolvableSignalizer.Compatible
 import CFSG.LocalAnalysis.SolvableSignalizer.Quotient
 public import CFSG.LocalAnalysis.SignalizerFunctor.PrimeSubfunctorRestriction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -17,11 +18,6 @@ variable {A G : Type*} [Group A] [Group G]
 private theorem primeSupported_of_le {π : Set ℕ} {H K : Subgroup G} (h : H ≤ K)
     (hK : primeSupported π (Nat.card K)) : primeSupported π (Nat.card H) :=
   fun q hq hqdvd => hK q hq (hqdvd.trans (Subgroup.card_dvd_of_le h))
-
-private theorem le_normalizer_inf {C H K : Subgroup G}
-    (hH : C ≤ Subgroup.normalizer (H : Set G)) (hK : C ≤ Subgroup.normalizer (K : Set G)) :
-    C ≤ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) :=
-  (le_inf hH hK).trans Subgroup.inf_normalizer_le_normalizer_inf
 
 private theorem map_subtype_le_normalizer_iff (H : Subgroup G) (C U : Subgroup H) :
     C.map H.subtype ≤ Subgroup.normalizer (U.map H.subtype : Set G) ↔
@@ -160,7 +156,7 @@ private theorem isInvariant_fixedSubgroup (α : A →* MulAut G) (b : A) :
 private theorem le_normalizer_fixedIn (d : Datum p α θ) {a : A} (ha : a ≠ 1)
     {H : Subgroup G} (hH : commonSignalizerWhole θ ≤ Subgroup.normalizer (H : Set G)) :
     commonSignalizerWhole θ ≤ Subgroup.normalizer (fixedIn α H a : Set G) :=
-  le_normalizer_inf hH ((((commonSignalizerWhole_le θ ha).trans (d.central a ha)).trans
+  le_normalizer_inf_of_le hH ((((commonSignalizerWhole_le θ ha).trans (d.central a ha)).trans
     (fixedSubgroup α a).le_normalizer))
 
 theorem Datum.primeSubfunctor (d : Datum p α θ)

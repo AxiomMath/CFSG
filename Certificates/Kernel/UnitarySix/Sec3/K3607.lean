@@ -4,6 +4,7 @@ public import Certificates.Kernel.UnitarySix.Sec3.K3607Chk
 public import Certificates.Kernel.UnitarySix.Sec3.K3606
 public import Certificates.Kernel.UnitarySix.Sec3.Chains3607
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -53,7 +54,7 @@ theorem a4Comm_eq {Y : ℕ} (hY : canonK 693 10 (mask 10) (693 * 10) Y = true) :
   have hl : chA4.gens.length = 4 := rfl
   rw [hl]
   unfold a4CommK
-  refine range_all_congr fun j hj => ?_
+  refine CFSG.all_range_congr fun j hj => ?_
   have hj' := PermK.canon (chA4_P j (hl ▸ hj))
   rw [comp_unpack hY hj', comp_unpack hj' hY, eq_unpack (canon_comp hY hj') (canon_comp hj' hY)]
 

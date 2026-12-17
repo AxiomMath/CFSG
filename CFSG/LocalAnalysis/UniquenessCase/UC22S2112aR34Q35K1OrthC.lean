@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35K1Lift
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35K1OrthO
 import CFSG.ClassicalGroups.Orthogonal.MatrixIsometry
 import TauCeti.LinearAlgebra.Matrix.Diagonal
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -15,15 +16,6 @@ open CFSG.Open
 private def uc22s2112r34q35_signK {K : Type} [Field K] (b : Bool) : K :=
   if b then -1 else 1
 
-private theorem uc22s2112r34q35_one_ne_neg_one {K : Type} [Field K] (h2 : (2 : K) ≠ 0) :
-    (1 : K) ≠ -1 := by
-  intro h
-  apply h2
-  have h1 : (1 : K) - -1 = 0 := sub_eq_zero.mpr h
-  have h2' : (1 : K) - -1 = 2 := by ring
-  rw [h2'] at h1
-  exact h1
-
 private noncomputable def uc22s2112r34q35_signFlag {K : Type} [Field K] (x : K) : Bool := by
   classical
   exact if x = -1 then true else false
@@ -33,7 +25,7 @@ private theorem uc22s2112r34q35_signFlag_signK {K : Type} [Field K] (h2 : (2 : K
   classical
   cases a
   · simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK,
-      uc22s2112r34q35_one_ne_neg_one h2]
+      one_ne_neg_one_of_two h2]
   · simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK]
 
 private theorem uc22s2112r34q35_two_ne_zero {K : Type} [Field K] [Finite K]
@@ -69,7 +61,7 @@ private theorem uc22s2112r34q35_diagonal_of_commute
           GL (Fin 4 ⊕ κ) K) : Matrix (Fin 4 ⊕ κ) (Fin 4 ⊕ κ) K) =
         Matrix.diagonal
           (fun x : Fin 4 ⊕ κ => if x ∈ ({i, j} : Finset (Fin 4 ⊕ κ)) then (-1 : K) else 1) := by
-      rw [CFSG.ClassicalGroups.Orthogonal.negCoordGL, TauCeti.diagGL_coe]
+      rw [CFSG.ClassicalGroups.Orthogonal.negCoordGL, Matrix.GeneralLinearGroup.coe_diagonal_apply]
       congr 1
       funext x
       by_cases hx : x ∈ ({i, j} : Finset (Fin 4 ⊕ κ))
@@ -95,12 +87,12 @@ private theorem uc22s2112r34q35_diagonal_of_commute
       by_cases hk : k ∈ ({i, j} : Finset (Fin 4 ⊕ κ))
       · have hl : l ∉ ({i, j} : Finset (Fin 4 ⊕ κ)) := hkiff.mp hk
         simp only [hk, hl, ite_true, ite_false]
-        exact fun h => uc22s2112r34q35_one_ne_neg_one h2 h.symm
+        exact fun h => one_ne_neg_one_of_two h2 h.symm
       · have hl : l ∈ ({i, j} : Finset (Fin 4 ⊕ κ)) := by
           by_contra hl
           exact hk (hkiff.mpr hl)
         simp only [hk, hl, ite_true, ite_false]
-        exact fun h => uc22s2112r34q35_one_ne_neg_one h2 h
+        exact fun h => one_ne_neg_one_of_two h2 h
     exact TauCeti.apply_eq_zero_of_commute_diagonal hcomm hne
 
 private theorem uc22s2112r34q35_pair_sep_seven :
@@ -331,7 +323,7 @@ private theorem uc22s2112r34q35_structure_seven {K : Type} [Field K] [Finite K]
     rcases hdval (.inl 0) with h | h
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK,
-        uc22s2112r34q35_one_ne_neg_one h2]
+        one_ne_neg_one_of_two h2]
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK]
   have hsb : uc22s2112r34q35_signK (uc22s2112r34q35_signFlag (d (.inr 0))) =
@@ -339,7 +331,7 @@ private theorem uc22s2112r34q35_structure_seven {K : Type} [Field K] [Finite K]
     rcases hdval (.inr 0) with h | h
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK,
-        uc22s2112r34q35_one_ne_neg_one h2]
+        one_ne_neg_one_of_two h2]
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK]
   refine ⟨uc22s2112r34q35_signFlag (d (.inl 0)),
@@ -465,7 +457,7 @@ private theorem uc22s2112r34q35_structure_eight {K : Type} [Field K] [Finite K]
     rcases hdval (.inl 0) with h | h
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK,
-        uc22s2112r34q35_one_ne_neg_one h2]
+        one_ne_neg_one_of_two h2]
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK]
   have hsb : uc22s2112r34q35_signK (uc22s2112r34q35_signFlag (d (.inr 0))) =
@@ -473,7 +465,7 @@ private theorem uc22s2112r34q35_structure_eight {K : Type} [Field K] [Finite K]
     rcases hdval (.inr 0) with h | h
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK,
-        uc22s2112r34q35_one_ne_neg_one h2]
+        one_ne_neg_one_of_two h2]
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK]
   have hsc : uc22s2112r34q35_signK (uc22s2112r34q35_signFlag (d (.inr 2))) =
@@ -481,7 +473,7 @@ private theorem uc22s2112r34q35_structure_eight {K : Type} [Field K] [Finite K]
     rcases hdval (.inr 2) with h | h
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK,
-        uc22s2112r34q35_one_ne_neg_one h2]
+        one_ne_neg_one_of_two h2]
     · rw [h]
       simp [uc22s2112r34q35_signFlag, uc22s2112r34q35_signK]
   refine ⟨uc22s2112r34q35_signFlag (d (.inl 0)),
@@ -503,7 +495,7 @@ private theorem uc22s2112r34q35_z1_coe {κ : Type} [Fintype κ] [DecidableEq κ]
     ((uc22s2112r34q35_z1 κ K : GL (Fin 4 ⊕ κ) K) :
         Matrix (Fin 4 ⊕ κ) (Fin 4 ⊕ κ) K) =
       Matrix.diagonal (Sum.elim (fun _ => (-1 : K)) (fun _ => 1)) := by
-  rw [uc22s2112r34q35_z1, TauCeti.diagGL_coe, Matrix.diagonal_eq_diagonal_iff]
+  rw [uc22s2112r34q35_z1, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_eq_diagonal_iff]
   intro l
   rcases l with i | j <;> simp
 
@@ -542,12 +534,12 @@ private theorem uc22s2112r34q35_fromBlocks_of_commute_z1 {κ : Type} [Fintype κ
       (h : Matrix (Fin 4 ⊕ κ) (Fin 4 ⊕ κ) K) (.inl i) (.inr j) = 0 := by
     intro i j
     refine TauCeti.apply_eq_zero_of_commute_diagonal hcomm' ?_
-    simpa using (uc22s2112r34q35_one_ne_neg_one h2).symm
+    simpa using (one_ne_neg_one_of_two h2).symm
   have h21 : ∀ (j : κ) (i : Fin 4),
       (h : Matrix (Fin 4 ⊕ κ) (Fin 4 ⊕ κ) K) (.inr j) (.inl i) = 0 := by
     intro j i
     refine TauCeti.apply_eq_zero_of_commute_diagonal hcomm' ?_
-    simpa using uc22s2112r34q35_one_ne_neg_one h2
+    simpa using one_ne_neg_one_of_two h2
   ext i j
   rcases i with i | i <;> rcases j with j | j
   · simp [Matrix.toBlocks₁₁]
@@ -821,7 +813,7 @@ theorem uc22s2112r34q35_eq_one_of_normalizes_T7 {K : Type} [Field K] [Finite K]
       have hentry : (-1 : K) = 1 := by
         simpa [Matrix.diagonal_apply_eq] using
           (congrFun (congrFun hmat (Sum.inl 0)) (Sum.inl 0))
-      exact uc22s2112r34q35_one_ne_neg_one h2 hentry.symm
+      exact one_ne_neg_one_of_two h2 hentry.symm
     · intro h1
       have hmat : ((uc22s2112r34q35_z1 (Fin 3) K : GL (Fin 4 ⊕ Fin 3) K) :
           Matrix (Fin 4 ⊕ Fin 3) (Fin 4 ⊕ Fin 3) K) = (-1 : GL (Fin 4 ⊕ Fin 3) K) := by
@@ -830,7 +822,7 @@ theorem uc22s2112r34q35_eq_one_of_normalizes_T7 {K : Type} [Field K] [Finite K]
       have hentry : (1 : K) = -1 := by
         simpa [Matrix.diagonal_apply_eq] using
           (congrFun (congrFun hmat (Sum.inr 0)) (Sum.inr 0))
-      exact uc22s2112r34q35_one_ne_neg_one h2 hentry
+      exact one_ne_neg_one_of_two h2 hentry
   have hz1comm : h * uc22s2112r34q35_z1 (Fin 3) K =
       uc22s2112r34q35_z1 (Fin 3) K * h := hcommC _ hz1C
   obtain ⟨A, B, hAB⟩ : ∃ A : Matrix (Fin 4) (Fin 4) K, ∃ B : Matrix (Fin 3) (Fin 3) K,
@@ -965,7 +957,7 @@ theorem uc22s2112r34q35_eq_one_of_normalizes_T8 {K : Type} [Field K] [Finite K]
       have hentry : (-1 : K) = 1 := by
         simpa [Matrix.diagonal_apply_eq] using
           (congrFun (congrFun hmat (Sum.inl 0)) (Sum.inl 0))
-      exact uc22s2112r34q35_one_ne_neg_one h2 hentry.symm
+      exact one_ne_neg_one_of_two h2 hentry.symm
     · intro h1
       have hmat : ((uc22s2112r34q35_z1 (Fin 4) K : GL (Fin 4 ⊕ Fin 4) K) :
           Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) = (-1 : GL (Fin 4 ⊕ Fin 4) K) := by
@@ -974,7 +966,7 @@ theorem uc22s2112r34q35_eq_one_of_normalizes_T8 {K : Type} [Field K] [Finite K]
       have hentry : (1 : K) = -1 := by
         simpa [Matrix.diagonal_apply_eq] using
           (congrFun (congrFun hmat (Sum.inr 0)) (Sum.inr 0))
-      exact uc22s2112r34q35_one_ne_neg_one h2 hentry
+      exact one_ne_neg_one_of_two h2 hentry
   have hz1comm : h * uc22s2112r34q35_z1 (Fin 4) K =
       uc22s2112r34q35_z1 (Fin 4) K * h := hcommC _ hz1C
   obtain ⟨A, B, hAB⟩ : ∃ A : Matrix (Fin 4) (Fin 4) K, ∃ B : Matrix (Fin 4) (Fin 4) K,

@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs58O
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Tools510
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Tools59
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL2Central
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.FeitThompson.Representations.TypeIMaximalDadeData
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -57,7 +61,7 @@ theorem l34Lemma58OrbitStep_of_inputs_ku
   have hkH : k ∈ centralizer ({t} : Set G) ⊓ centralizer ({u} : Set G) :=
     mem_inf.mpr ⟨(mem_inf.mp hk).2, hK₀u (mem_inf.mp hk).1⟩
   obtain ⟨c, hcH, hcS⟩ := exists_conj_mem_of_isSylowTwoIn hsyl hkH
-    (HSFLit.L34Inv.isPGroup_zpowers_of_mul_self hk2)
+    (isPGroup_zpowers_of_mul_self hk2)
   have hcu : c ∈ centralizer ({u} : Set G) := (mem_inf.mp hcH).2
   have hcL : c ∈ normalizer (L : Set G) := hCN (mem_inf.mp hcH).1
   obtain ⟨hK₁u, hK₁p⟩ := GSThmB.Six.isPComponent_conjugate hK₀u hK₀p c
@@ -66,15 +70,15 @@ theorem l34Lemma58OrbitStep_of_inputs_ku
   rw [hCc] at hK₁u hK₁p
   have hDc : conjugate (oddIn L ⊓ centralizer ({u} : Set G)) c =
       oddIn L ⊓ centralizer ({u} : Set G) := by
-    rw [GSThmB.conjugate_inf, hCc,
+    rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, hCc,
       conjugate_eq_of_mem_normalizer (normalizer_le_normalizer_oddIn L hcL)]
   have hK₁n : ¬ ⁅conjugate K₀ c, oddIn L ⊓ centralizer ({u} : Set G)⁆ ≤
       oddIn (conjugate K₀ c) := by
     rw [commutator_le_oddIn_conjugate_iff hDc]
     exact hK₀n
   have hz₀ : c⁻¹ * k * c ∈ S ⊓ conjugate K₀ c :=
-    mem_inf.mpr ⟨(mem_inf.mp hcS).1, conj_mem_conjugate (mem_inf.mp hk).1 c⟩
-  have hz₀2 : orderOf (c⁻¹ * k * c) = 2 := by rw [GSLit.orderOf_conj_inv, hko]
+    mem_inf.mpr ⟨(mem_inf.mp hcS).1, LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (mem_inf.mp hk).1 c⟩
+  have hz₀2 : orderOf (c⁻¹ * k * c) = 2 := by rw [FeitThompson.Proofs.orderOf_conj_eq, hko]
   set K₁ := conjugate K₀ c with hK₁def
   obtain ⟨htype₁, hyN₁⟩ := hcon K₁ hK₁u hK₁p hK₁n
   have hT₁ := gsUnbalancingTriple_of_not_le hSol hto hu2 htu hK₁u hK₁p hYD hK₁n
@@ -99,15 +103,15 @@ theorem l34Lemma58OrbitStep_of_inputs_ku
   have hCy : conjugate C y = C := conjugate_eq_of_mem_normalizer (le_normalizer hyC)
   rw [hCy] at hK₂u hK₂p
   set K₂ := conjugate K₁ y with hK₂
-  have hne : K₁ ≠ K₂ := fun h => hyN₁ (mem_normalizer_of_conjugate_eq h.symm)
+  have hne : K₁ ≠ K₂ := fun h => hyN₁ (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h.symm)
   obtain ⟨z₁, hz₁, hz₁2⟩ : ∃ z₁ ∈ S ⊓ K₁, orderOf z₁ = 2 := ⟨_, hz₀, hz₀2⟩
   have hz₁S : z₁ ∈ S := (mem_inf.mp hz₁).1
   have hz₁K : z₁ ∈ K₁ := (mem_inf.mp hz₁).2
-  have hzy : y⁻¹ * z₁ * y ∈ K₂ := conj_mem_conjugate hz₁K y
+  have hzy : y⁻¹ * z₁ * y ∈ K₂ := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hz₁K y
   have heΩ : z₁⁻¹ * y⁻¹ * z₁ * y ∈ omegaOne (S ⊓ coreActionKernel L) := hyc z₁ hz₁S
   have heK : z₁⁻¹ * y⁻¹ * z₁ * y ∈ K₁ ⊔ K₂ := by
     rw [show z₁⁻¹ * y⁻¹ * z₁ * y = z₁⁻¹ * (y⁻¹ * z₁ * y) by group]
-    exact mul_mem (mem_sup_left (inv_mem hz₁K)) (mem_sup_right hzy)
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hz₁K)) (Subgroup.mem_sup_right hzy)
   have hq₁ : IsQuasisimple (K₁ ⧸ pPrimeCore 2 K₁) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K₁ _ hK₁u).mp hK₁p).2.2
   have hz₁Z : z₁ ∉ zStarIn K₁ := by
@@ -139,7 +143,7 @@ theorem l34Lemma58OrbitStep_of_inputs_ku
       exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
     exact hoddL.of_dvd_nat h1
   have hDK : D ≤ K₁ ⊔ K₂ :=
-    le_of_conj_eq_inv heK (fun d hd => mem_normalizer_sup_of_normalizes (hDN (hYD hd))
+    le_of_conj_eq_inv heK (fun d hd => mem_normalizer_sup_of_mem (hDN (hYD hd))
       (hDN₂ (hYD hd))) (fun d hd => hinv d (mem_inf.mp hd).1) hoddD
   have hcomp : ∀ K₃ : Subgroup G, K₃ ≤ C → IsPComponent 2 (K₃.subgroupOf C) →
       ¬ ⁅K₃, D⁆ ≤ oddIn K₃ → K₃ = K₁ ∨ K₃ = K₂ := by
@@ -173,11 +177,11 @@ theorem l34Lemma58OrbitStep_of_inputs_ku
   have hsplit : ∀ c ∈ P, ∃ c₀ ∈ D₁, ∃ k : G, (k = 1 ∨ k = y) ∧ c = c₀ * k := by
     intro c hc
     rcases hPK c hc with h | h
-    · exact ⟨c, mem_inf.mpr ⟨hc, mem_normalizer_of_conjugate_eq h⟩, 1, Or.inl rfl,
+    · exact ⟨c, mem_inf.mpr ⟨hc, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h⟩, 1, Or.inl rfl,
         (mul_one c).symm⟩
     · refine ⟨c * y⁻¹, mem_inf.mpr ⟨mul_mem hc (inv_mem hyP),
-        mem_normalizer_of_conjugate_eq ?_⟩, y, Or.inr rfl, by group⟩
-      rw [← conjugate_conjugate'', h, hK₂, conjugate_conjugate'', mul_inv_cancel]
+        LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_⟩, y, Or.inr rfl, by group⟩
+      rw [← GF2Type.CenterFour.cj_conj_conj, h, hK₂, GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel]
       ext x
       simp [conjugate]
   have hyc' : ∀ c ∈ P, Commute y c := fun c hc =>

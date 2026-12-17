@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtU43EQSylow
 public import CFSG.CharacterTheory.Semidihedral.Local.QuaternionNormalForm
 public import CFSG.Quasithin.H13.GoldschmidtU43EQCoset
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -11,9 +13,6 @@ namespace CFSG.Quasithin.H13.U43
 open CFSG.Quasithin CFSG.Open CFSG.Quasithin.H13.A5.Orth CFSG.Quasithin.H13.A6
 
 variable {G : Type} [Group G]
-
-theorem u43_card_quaternion_two : Nat.card (QuaternionGroup 2) = 8 := by
-  simp [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 namespace JWSetup
 
@@ -66,12 +65,12 @@ theorem Yg_eq_closure (hAU : (S.A : G) ∈ Uz z) :
   obtain ⟨e⟩ := S.exists_quaternion_closure
   have hcard : Nat.card (Subgroup.closure
       ({((S.a₂ : ↥(Hz z)) : G), ((S.b₂ : ↥(Hz z)) : G)} : Set G)) = 8 := by
-    rw [Nat.card_congr e.toEquiv, u43_card_quaternion_two]
+    rw [Nat.card_congr e.toEquiv, card_quaternion_two]
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hcard]; exact S.card_Yg_le)).symm
 
 theorem card_Yg_eq (hAU : (S.A : G) ∈ Uz z) : Nat.card S.Yg = 8 := by
   obtain ⟨e⟩ := S.exists_quaternion_closure
-  rw [S.Yg_eq_closure hAU, Nat.card_congr e.toEquiv, u43_card_quaternion_two]
+  rw [S.Yg_eq_closure hAU, Nat.card_congr e.toEquiv, card_quaternion_two]
 
 theorem equiv_Yg (hAU : (S.A : G) ∈ Uz z) : Nonempty (↥S.Yg ≃* QuaternionGroup 2) := by
   obtain ⟨e⟩ := S.exists_quaternion_closure

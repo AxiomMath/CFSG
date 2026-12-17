@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153OfourFacts
 public import CFSG.Quasithin.EmptyFaithful.S1417NaturalMore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -19,15 +22,6 @@ theorem conj_mem_of_conjAut {L L' : Subgroup (MulAut W)} {α : MulAut W} (hα : 
     {l : MulAut W} (hl : l ∈ L) : α * l * α⁻¹ ∈ L' := by
   rw [← hα, B1.mem_conjAut]
   simpa [mul_assoc] using hl
-
-theorem conjAut_swap_of_not_mem_sup (h : OfourStruct X L₁ L₂ t₀) {α : MulAut W} (hαX : α ∈ X)
-    (hαN : α ∉ L₁ ⊔ L₂) : B1.conjAut α L₁ = L₂ ∧ B1.conjAut α L₂ = L₁ := by
-  rcases h.perm α hαX with ⟨h1, -⟩ | h12
-  · exfalso
-    apply hαN
-    refine (h.mem_sup_iff hαX).mpr fun u hu => ?_
-    exact OfourStruct.commV_apply_mem α L₁ L₁ h1 hu
-  · exact h12
 
 @[expose] noncomputable def deltaHom {α : MulAut W} (hconj : B1.conjAut α L₁ = L₂)
     (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) : ↥L₁ →* MulAut W where
@@ -53,7 +47,7 @@ theorem deltaHom_apply {α : MulAut W} (hconj : B1.conjAut α L₁ = L₂)
 theorem exists_eq_delta (h : OfourStruct X L₁ L₂ t₀) {α : MulAut W}
     (hconj : B1.conjAut α L₁ = L₂ ∧ B1.conjAut α L₂ = L₁) {y : MulAut W} (hy : y ∈ L₁ ⊔ L₂)
     (hyα : α * y = y * α) : ∃ l ∈ L₁, y = l * (α * l * α⁻¹) := by
-  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute h.comm hy
+  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := mem_sup_of_comm h.comm hy
   have h1 : α * l₁ * α⁻¹ ∈ L₂ := conj_mem_of_conjAut hconj.1 hl₁
   have h2 : α * l₂ * α⁻¹ ∈ L₁ := conj_mem_of_conjAut hconj.2 hl₂
   have e : α * (l₁ * l₂) * α⁻¹ = l₁ * l₂ := by
@@ -65,7 +59,7 @@ theorem exists_eq_delta (h : OfourStruct X L₁ L₂ t₀) {α : MulAut W}
     rw [← e]
     calc (α * l₂ * α⁻¹) * (α * l₁ * α⁻¹) = (α * l₁ * α⁻¹) * (α * l₂ * α⁻¹) := hc
       _ = α * (l₁ * l₂) * α⁻¹ := by group
-  obtain ⟨-, hb⟩ := S1417.eq_of_mul_eq_of_inf_eq_bot h.Linf h2 hl₁ h1 hl₂ e'
+  obtain ⟨-, hb⟩ := eq_of_mul_eq_mul h.Linf h2 hl₁ h1 hl₂ e'
   exact ⟨l₁, hl₁, by rw [hb]⟩
 
 
@@ -82,7 +76,7 @@ theorem centralizer_equiv (h : OfourStruct X L₁ L₂ t₀) {α : MulAut W} (h�
     (hαN : α ∉ L₁ ⊔ L₂) (hα2 : α * α = 1) :
     Nonempty (↥(Subgroup.centralizer ({α} : Set (MulAut W)) ⊓ X) ≃*
       Multiplicative (ZMod 2) × Equiv.Perm (Fin 3)) := by
-  have hconj := conjAut_swap_of_not_mem_sup h hαX hαN
+  have hconj := conjAut_eq_of_swap h hαX hαN
   have hα1 : α ≠ 1 := fun he => hαN (he ▸ (L₁ ⊔ L₂).one_mem)
   have hαinv : α⁻¹ = α := inv_eq_of_mul_eq_one_right hα2
   have hcomm := h.comm
@@ -315,7 +309,7 @@ theorem eq_one_of_mem_S_of_fix (h : OfourStruct X L₁ L₂ t₀) {q : W → ZMo
   have hmove₁ : s₁ x ≠ x := by
     intro he
     rw [hs₁x, hxe] at he
-    have := S1417.eq_of_mul_eq_of_inf_eq_bot h.inf hs₁x₁ hx₁ hx₂ hx₂ he
+    have := eq_of_mul_eq_mul h.inf hs₁x₁ hx₁ hx₂ hx₂ he
     rcases (hF.sylow.fix₁ x₁ hx₁).mp this.1 with h1 | h1
     · exact hx₁1 h1
     · exact hx₁a h1

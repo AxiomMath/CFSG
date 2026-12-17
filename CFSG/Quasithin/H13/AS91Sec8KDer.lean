@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.AS91Sec8FixOct
 public import CFSG.Quasithin.H13.AS91Sec5Todd
 public import CFSG.Quasithin.H13.AS91Sec8Perm3
 public import CFSG.Quasithin.H13.AS91Sec8FourPt
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -409,7 +410,7 @@ theorem K_le_preFixOct (hS : FixOctSym) : c.K ≤ ρ.preFixOct := by
         Matrix.GeneralLinearGroup (Fin 3) (ZMod 2) :=
       (QuotientGroup.quotientMulEquivOfEq hφ₀ker).symm.trans
         (QuotientGroup.quotientKerEquivOfSurjective φ₀ hφ₀surj)
-    have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact MulEquiv.isSimpleGroup e
   have : ψbar.ker.Normal := MonoidHom.normal_ker ψbar
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψbar.ker with hbot | htop

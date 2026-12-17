@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyFiveAction
 public import CFSG.Quasithin.Vol2.Ch11SecU1Mem4
 public import CFSG.LocalAnalysis.WeakClosure81.NineSixNine
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -99,7 +100,7 @@ theorem config17_26a_II_isE
   have hcardK : Nat.card ↥K = 604800 :=
     (Nat.card_congr eK.toEquiv).trans CFSG.Sporadic.J2.card_J2
   have hcenterK : Subgroup.center ↥K = ⊥ :=
-    CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_card_not_prime (W := ↥K) (by
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (Y := ↥K) (by
       rw [hcardK]
       norm_num)
   have hnab : ∃ a b : ↥K, a * b ≠ b * a := by
@@ -149,9 +150,9 @@ theorem config17_26a_II_center_ne_bot
     · exact h0.2.2.2.1
   have hV0el : IsElemAbelian 2 V₀ := c.hyp125.pairFacts.elemAbelian₀
   obtain ⟨hAT, g, hAg, hmq⟩ := hA
-  have hconjel : IsElemAbelian 2 (conjSubgroup V₀ g) := isElemAbelian_conjSubgroup' hV0el g
+  have hconjel : IsElemAbelian 2 (conjSubgroup V₀ g) := Quasithin.conjSubgroup_isElemAbelian hV0el g
   have hAeq : A = conjSubgroup V₀ g :=
-    (E3.mQuot_eq_zero_iff (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hconjel)
+    (E3.mQuot_eq_zero_iff (G92.isPGroup_two_of_elem hconjel)
       hAg).mp hmq
   subst hAeq
   have hATI : CFSG.CGT.Timmesfeld75.IsTI (conjSubgroup V₀ g) := isTI_conj hTI0 g

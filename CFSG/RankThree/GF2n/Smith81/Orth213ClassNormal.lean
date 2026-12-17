@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.Orth213ClassE
 public import CFSG.RankThree.GF2n.Smith81.Orth213ClassRoot
 public import CFSG.RankThree.GF2n.Smith81.Orth28CaseIBasic
 public import CFSG.RankThree.GF2n.Smith81.LinStmt
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,7 +19,7 @@ section LinAlg
 variable {K ι : Type} [Field K] [CharP K 2] (qU : QuadraticForm K (ι → K))
 
 theorem polar_self_of_charTwo (v : ι → K) : polar qU v v = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
 
 theorem polar_range_unip {u w : ι → K} (hqu : qU u = 0) (huw : polar qU u w = 0) (β : K)
     (v : ι → K) :

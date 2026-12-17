@@ -57,7 +57,7 @@ theorem conj_P_eq_mul {a : X} (ha : a ∈ S2) (haT : a ∉ T) (ha2 : a * a = 1) 
   have hinv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
   have hinv2 : a⁻¹ * a⁻¹ = 1 := by rw [hinv]; exact ha2
   have hc : a * p₀ * a⁻¹ ∈ T :=
-    (mem_normalizer_iff.mp (S2_le_normalizer_T F ha) p₀).mp (P_le_T F hp₀)
+    (mem_normalizer_iff.mp (S2_le_normalizer_T F ha) p₀).mp (Sec148.P_le_T F hp₀)
   obtain ⟨p', hp', u', hu', hpu⟩ := exists_mul_of_mem_T F hc
   have hsq1 : (a * p₀ * a⁻¹) * (a * p₀ * a⁻¹) = p₀ * p₀ := by
     have e : (a * p₀ * a⁻¹) * (a * p₀ * a⁻¹) = a * (p₀ * p₀) * a⁻¹ := by group
@@ -66,7 +66,7 @@ theorem conj_P_eq_mul {a : X} (ha : a ∈ S2) (haT : a ∉ T) (ha2 : a * a = 1) 
   have hsq : p₀ * p₀ = p' * p' := by
     rw [← mul_mul_self_PU F hp' hu', ← hpu, hsq1]
   have hm : p₀⁻¹ * p' ∈ Mo := F.P_sq_inj p₀ hp₀ p' hp' hsq
-  have hz : p₀⁻¹ * p' * u' ∈ Mo ⊔ U := mul_mem (mem_sup_left hm) (mem_sup_right hu')
+  have hz : p₀⁻¹ * p' * u' ∈ Mo ⊔ U := mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right hu')
   have hzeq : a * p₀ * a⁻¹ = p₀ * (p₀⁻¹ * p' * u') := by
     rw [hpu]
     group
@@ -95,7 +95,7 @@ theorem commutator_mem_Mo {a : X} (ha : a ∈ S2) (haT : a ∉ T) (ha2 : a * a =
   intro x hx
   obtain ⟨p₀, hp₀, u₀, hu₀, rfl⟩ := exists_mul_of_mem_T F hx
   obtain ⟨z, hz, hzeq⟩ := conj_P_eq_mul F h146 ha haT ha2 hp₀
-  have hz₂ := h146.quot_center a ha u₀ (mem_sup_right hu₀)
+  have hz₂ := h146.quot_center a ha u₀ (Subgroup.mem_sup_right hu₀)
   have e : a * (p₀ * u₀) * a⁻¹ * (p₀ * u₀)⁻¹ =
       p₀ * (z * (a * u₀ * a⁻¹ * u₀⁻¹)) * p₀⁻¹ := by
     calc a * (p₀ * u₀) * a⁻¹ * (p₀ * u₀)⁻¹

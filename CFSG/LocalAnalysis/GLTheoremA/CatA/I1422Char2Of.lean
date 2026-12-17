@@ -60,7 +60,7 @@ theorem i1422Char2_of_facts (hS1 : I1422Lie2Fact) (G : Type) [Group G] [Finite G
   intro X K J y _hX hK hyN hyp _hCM hJ hA hKr
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hJK : J ≤ K := hJ.1.trans inf_le_left
-  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hJt := glaPComponent_map_pQuotHom Nat.prime_three hyN hyp' hJ
   have hb3 : barAut 3 K ⟨y, hyN⟩ ^ 3 = 1 := by
     rw [← map_pow]

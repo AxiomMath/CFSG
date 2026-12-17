@@ -70,7 +70,7 @@ theorem set14ProducerA6_of_F4 (h1332 : Stmt13_3_2_F4)
     have hxL2 : x ∈ L ⊓ Subgroup.normalizer (S.V2 : Set G) := by
       have hT2 : T ⊓ L ≤ Subgroup.normalizer (L₁Of L S.V2 : Set G) :=
         inf_le_left.trans (A5.le_normalizer_oTwoRes_of_le_normalizer
-          (F7.le_normalizer_inf S.T_le_NL (S.T_le_normalizer_V2.trans Subgroup.le_normalizer)))
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf S.T_le_NL (S.T_le_normalizer_V2.trans Subgroup.le_normalizer)))
       have hc : ⁅L₁Of L S.V2, T ⊓ L⁆ ≤ L₁Of L S.V2 := by
         rw [Subgroup.commutator_le]
         intro h hh k hk

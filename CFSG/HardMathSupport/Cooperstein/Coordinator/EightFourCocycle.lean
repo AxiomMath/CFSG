@@ -14,14 +14,6 @@ open CFSG.AGLEmbedding (blockV)
 
 variable {G : Type} [Group G] {S L : Subgroup G} {N : ℕ}
 
-theorem commutator_blockV_le (S L : Subgroup G) : ⁅blockV S L, L⁆ ≤ blockV S L := by
-  rw [Subgroup.commutator_le]
-  intro v hv l hl
-  have hlV := (le_sup_left.trans (sup_le_normalizer_blockV S L)) hl
-  have h1 : l * v⁻¹ * l⁻¹ ∈ blockV S L := (Subgroup.mem_normalizer_iff.1 hlV _).1 (inv_mem hv)
-  have h2 := mul_mem hv h1
-  rwa [commutatorElement_def, mul_assoc, mul_assoc, ← mul_assoc l]
-
 theorem conj_mem_commutator_blockV {l : G} (hl : l ∈ L) {w : G} (hw : w ∈ ⁅blockV S L, L⁆) :
     l * w * l⁻¹ ∈ ⁅blockV S L, L⁆ := by
   have hlV := (le_sup_left.trans (sup_le_normalizer_blockV S L)) hl
@@ -77,7 +69,7 @@ theorem conj_eq_of_fix (hN : 7 ≤ N)
   have hcommV : ∀ a ∈ blockV S L, ∀ b ∈ blockV S L, a * b = b * a := by
     intro a ha b hb
     have h : IsMulCommutative ↥(blockV S L) :=
-      (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _).1
+      (Sec15.SimsBaumann.sbred_isElemAbelian _).1
     exact congrArg Subtype.val (h.is_comm.comm (⟨a, ha⟩ : ↥(blockV S L)) ⟨b, hb⟩)
   let D : ↥L → G := fun g => (g : G) * v * (g : G)⁻¹ * v⁻¹
   have hDW : ∀ g : ↥L, D g ∈ ⁅blockV S L, L⁆ := fun g => by
@@ -188,7 +180,7 @@ theorem conj_eq_of_fix (hN : 7 ≤ N)
     exact hcomm (htop ▸ Subgroup.mem_top a)
   obtain ⟨a, ha⟩ := (alternatingGroup.mem_range_ofSubtype_iff Δ ⟨θ (ι l), hLA l⟩).2 (by
     intro i hi
-    rw [Perm.mem_support] at hi
+    rw [Perm.mem_supportFinset_iff] at hi
     by_contra h
     exact hi (hl i h))
   have h1 : θ (ι (lift a)) = θ (ι l) := by

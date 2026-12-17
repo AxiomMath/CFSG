@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.J4.TStructSound
 public import Certificates.Data.Kernel.J4Pts
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -21,32 +24,13 @@ theorem brec_cases {P : ℕ → Prop} {a x : ℕ} {b : Bool} (h0 : P a) (h1 : b 
   · exact h0
   · exact h1 rfl
 
-theorem testBit_lor_one (BM i q : ℕ) :
-    (Nat.lor BM (Nat.shiftLeft 1 i)).testBit q = (BM.testBit q || decide (i = q)) := by
-  change (BM ||| 1 <<< i).testBit q = _
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-
-theorem testBit_of_land {BM p : ℕ} (h : 0 < Nat.land BM (Nat.shiftLeft 1 p)) : BM.testBit p = true := by
-  by_contra hn
-  have h0 : Nat.land BM (Nat.shiftLeft 1 p) = 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro j
-    change (BM &&& 1 <<< p).testBit j = (0 : ℕ).testBit j
-    rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow, Nat.zero_testBit]
-    by_cases hj : p = j
-    · subst hj
-      simpa using hn
-    · simp [hj]
-  rw [h0] at h
-  exact Nat.lt_irrefl 0 h
-
 theorem pts_letter {k : KD} (hS : kSetup k = true) {c : ℕ} (hc : ptsLet c = true) :
     ∃ u ∈ Khat k.LET, ((u : GLm) : Mat12) = toMat (letMat k.LET c) := by
   obtain ⟨-, h01, h23, h56, -⟩ := kSetup_parts hS
-  rcases orB_eq_true.1 hc with h | h
+  rcases Certificates.J4Chain.orB_iff.1 hc with h | h
   · rw [Nat.eq_of_beq_eq_true h]
     exact ⟨xh k.LET, Subgroup.subset_closure (by simp), val_lu h01⟩
-  rcases orB_eq_true.1 h with h | h
+  rcases Certificates.J4Chain.orB_iff.1 h with h | h
   · rw [Nat.eq_of_beq_eq_true h]
     exact ⟨yh k.LET, Subgroup.subset_closure (by simp), val_lu h23⟩
   · rw [Nat.eq_of_beq_eq_true h]
@@ -54,17 +38,17 @@ theorem pts_letter {k : KD} (hS : kSetup k = true) {c : ℕ} (hc : ptsLet c = tr
 
 theorem pts_step {k : KD} (o : Ok k) (e : ℕ) {BM : ℕ} (hI : PInv k BM) :
     PInv k (ptsStep k.PT k.LET k.NOM e BM) := by
-  simp only [ptsStep, R.strictN_eq]
+  simp only [ptsStep, KS.Ord.strictN_eqO]
   refine brec_cases (P := PInv k) hI (fun hb => ?_)
-  obtain ⟨hi, hb⟩ := andB_eq_true.1 hb
-  obtain ⟨hp, hb⟩ := andB_eq_true.1 hb
-  obtain ⟨hset, hb⟩ := andB_eq_true.1 hb
-  obtain ⟨hc, hpt⟩ := andB_eq_true.1 hb
+  obtain ⟨hi, hb⟩ := Certificates.J4Chain.andB_iff.1 hb
+  obtain ⟨hp, hb⟩ := Certificates.J4Chain.andB_iff.1 hb
+  obtain ⟨hset, hb⟩ := Certificates.J4Chain.andB_iff.1 hb
+  obtain ⟨hc, hpt⟩ := Certificates.J4Chain.andB_iff.1 hb
   rw [chkPtF_eq] at hpt
   have hi' := blt_eq_true.1 hi
   have hp' := blt_eq_true.1 hp
   intro q hq hbit
-  rw [testBit_lor_one] at hbit
+  rw [KC.PcReach.testBit_lor_shift] at hbit
   rcases Bool.or_eq_true_iff.1 hbit with hbit | hbit
   · exact hI q hq hbit
   have hqi := (decide_eq_true_iff.1 hbit).symm
@@ -74,7 +58,7 @@ theorem pts_step {k : KD} (o : Ok k) (e : ℕ) {BM : ℕ} (hI : PInv k BM) :
   have hP := (kPts_parts o.hP).1
   refine ⟨g * u, mul_mem hg hu, ?_⟩
   rw [actS.act_mul, hgP, act_eq, huM]
-  exact chkPt_image (andB_eq_true.1 (hP _ hp')).1 (andB_eq_true.1 (hP _ hi')).1 hpt
+  exact chkPt_image (Certificates.J4Chain.andB_iff.1 (hP _ hp')).1 (Certificates.J4Chain.andB_iff.1 (hP _ hi')).1 hpt
 
 theorem pts_run {k : KD} (o : Ok k) : ∀ (m C BM : ℕ), PInv k BM →
     PInv k (ptsRun k.PT k.LET k.NOM C m BM)
@@ -83,7 +67,7 @@ theorem pts_run {k : KD} (o : Ok k) : ∀ (m C BM : ℕ), PInv k BM →
     have key : ptsRun k.PT k.LET k.NOM C (m + 1) BM = strictN C (fun C' =>
         strictN (Nat.land C' 18446744073709551615) (fun e => strictN (ptsStep k.PT k.LET k.NOM e BM)
           (fun B => ptsRun k.PT k.LET k.NOM (Nat.shiftRight C' 64) m B))) := rfl
-    rw [key, R.strictN_eq, R.strictN_eq, R.strictN_eq]
+    rw [key, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact pts_run o m _ _ (pts_step o _ h)
 
 theorem pts_list {k : KD} (o : Ok k) : ∀ (l : List ℕ) (BM : ℕ), PInv k BM →
@@ -93,13 +77,13 @@ theorem pts_list {k : KD} (o : Ok k) : ∀ (l : List ℕ) (BM : ℕ), PInv k BM 
     have key : ptsL k.PT k.LET k.NOM (C :: l) BM =
         strictN (ptsRun k.PT k.LET k.NOM (Nat.shiftRight C 12) (Nat.land C 4095) BM)
           (ptsL k.PT k.LET k.NOM l) := rfl
-    rw [key, R.strictN_eq]
+    rw [key, KS.Ord.strictN_eqO]
     exact pts_list o l _ (pts_run o _ _ _ h)
 
 theorem kSetup_root {k : KD} (h : kSetup k = true) : k.PT k.i0 = k.TH := by
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  exact beq_eq_true.1 (andB_eq_true.1 h).1
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  exact beq_eq_true.1 (Certificates.J4Chain.andB_iff.1 h).1
 
 theorem pts_root {k : KD} (o : Ok k) : PInv k (Nat.shiftLeft 1 k.i0) := by
   intro q _ hq
@@ -125,11 +109,11 @@ theorem j4Pts_parts {k : KD} {PL : List ℕ} (h : j4Pts k PL = true) :
     chkInv k.PS1 k.PS1 = true ∧ row11 (letMat k.LET 2) = true ∧ row11 (letMat k.LET 5) = true ∧
     (∀ a, k.nH ≤ a → a < 2 ^ 16 → k.HT a = 0) ∧ (∀ w < 2 ^ 16, ptsWord k.RT k.WT k.INV w = true) ∧
     ptsL k.PT k.LET k.NOM PL (Nat.shiftLeft 1 k.i0) = fullOf k := by
-  obtain ⟨h1, h⟩ := andB_eq_true.1 h
-  obtain ⟨h2, h⟩ := andB_eq_true.1 h
-  obtain ⟨h3, h⟩ := andB_eq_true.1 h
-  obtain ⟨h4, h⟩ := andB_eq_true.1 h
-  obtain ⟨h5, h6⟩ := andB_eq_true.1 h
+  obtain ⟨h1, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h2, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h3, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h4, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h5, h6⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨h1, h2, h3, fun a ha hb => beq_eq_true.1 (allIn_spec' h4 ha hb),
     fun w hw => allIn_spec' h5 (Nat.zero_le w) hw, beq_eq_true.1 h6⟩
 
@@ -164,11 +148,6 @@ theorem hz_of_pts {k : KD} {PL : List ℕ} (h : j4Pts k PL = true) :
     ∀ a, k.nH ≤ a → a < 2 ^ 16 → k.HT a = 0 :=
   (j4Pts_parts h).2.2.2.1
 
-theorem wFits_lt' {W n : ℕ} (h : wFits W n = true) : W < 256 ^ n := by
-  have h' : W < 1 <<< (8 * n) := blt_eq_true.1 h
-  rw [Nat.one_shiftLeft, pow_mul] at h'
-  exact h'
-
 theorem lvE_lvE {G : Type*} [Group G] (f : ℕ → G) : lvE (lvE f) = lvE f := by
   funext c
   unfold lvE
@@ -181,11 +160,11 @@ theorem words_of_pts {k : KD} (hS : kSetup k = true) (hR : kRange k = true) {PL 
   intro w hw
   have hp := (j4Pts_parts h).2.2.2.2.1 w hw
   simp only [ptsWord, wordOK, CFSG.Certificates.J4Chain.letB_eq] at hp
-  obtain ⟨hlt, hp⟩ := andB_eq_true.1 hp
-  obtain ⟨hfit, hc⟩ := andB_eq_true.1 hp
+  obtain ⟨hlt, hp⟩ := Certificates.J4Chain.andB_iff.1 hp
+  obtain ⟨hfit, hc⟩ := Certificates.J4Chain.andB_iff.1 hp
   have hlt' := blt_eq_true.1 hlt
   have hrel : relOK k.LET (k.RT (wR (k.WT w))) = true := (kSetup_more hS).2.1 _ hlt'
-  have hr := wFits_lt' (andB_eq_true.1 hrel).1
+  have hr := Certificates.J4KShape.wFits_spec (Certificates.J4Chain.andB_iff.1 hrel).1
   rw [(kRange_parts hR).1] at hc
   refine ⟨hfit, ?_⟩
   have e := CFSG.Certificates.J4Words.chkWord_val (lvE (jv x y t 1)) hr (hRv _ hlt') (fun q _ hne => by

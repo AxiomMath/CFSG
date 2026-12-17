@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10RSeitzEvenCentreLift
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthInnerExport
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 import CFSG.LieType.SeitzGeneration.OrthSingular
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -23,39 +24,8 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
 section Helpers
 
-private theorem mem_commutator_of_coe_mem {G : Type*} [Group G] {Γ : Subgroup G} {y : Γ}
-    (hy : (y : G) ∈ ⁅Γ, Γ⁆) : y ∈ commutator Γ := by
-  rw [← Subgroup.map_subtype_commutator] at hy
-  obtain ⟨z, hz, hzy⟩ := hy
-  rwa [show y = z from Subtype.ext hzy.symm]
-
-private theorem not_isQuasisimple_of_comm'' {G : Type*} [Group G]
-    (h : ∀ a b : G, a * b = b * a) : ¬ CFSG.IsQuasisimple G := by
-  rintro ⟨-, -, a, b, hab⟩
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-omit [Finite K] [FiniteDimensional K V] in
-private theorem exists_sq_eq_one_of_mem_scalarKernel''
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) [Nontrivial V] {z : ↥(orthDerived Q)}
-    (hz : z ∈ (scalars K V).subgroupOf (orthDerived Q)) :
-    ∃ c : K, c ^ 2 = 1 ∧ ∀ v, (z : V ≃ₗ[K] V) v = c • v := by
-  have ha : ∃ a : V, Q a ≠ 0 := by
-    by_contra h
-    push Not at h
-    obtain ⟨u, hu⟩ := exists_ne (0 : V)
-    apply hu
-    apply eq_zero_of_polar_eq_zero hQ
-    intro v
-    rw [QuadraticMap.polar, h, h, h, sub_zero, sub_zero]
-  obtain ⟨a, ha⟩ := ha
-  exact CFSG.RankThree.Classical.exists_sq_eq_one_of_mem_scalars (Subgroup.mem_subgroupOf.1 hz)
-    (orthDerived_le_orthogonalGroup z.2) ha
 
 omit [Finite K] [FiniteDimensional K V] in
 private theorem ker_mk'_le_center :
@@ -133,7 +103,7 @@ private theorem coe_eq_eichler_of_fixedBlockEquiv (hx : OddOrderIsometry Q p x)
   have hu' : Q (u : V) = 0 := hu
   have huw' : polar Q (u : V) (w : V) = 0 := huw
   refine LinearEquiv.ext fun v => ?_
-  obtain ⟨a, ha, r, hr, rfl⟩ := CFSG.RankThree.PartOne.KCOrthogonal.exists_add_of_isCompl hc v
+  obtain ⟨a, ha, r, hr, rfl⟩ := exists_add_of_isCompl hc v
   rw [map_add, map_add]
   congr 1
   · have h1 : ((eichler (Q.comp (fixedSpace x).subtype) u w ⟨a, ha⟩ : fixedSpace x) : V) =
@@ -218,7 +188,7 @@ theorem commutator_eq_bot_of_fixedFactor_wittOne [CharP K 3]
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hC hLn with h | h
     · exact le_antisymm hLle (Subgroup.subgroupOf_eq_top.1 h)
     · exfalso
-      refine not_isQuasisimple_of_comm'' (fun a b => ?_) hLq
+      refine not_isQuasisimple_of_comm' (fun a b => ?_) hLq
       have ha : (⟨a.1, hLle a.2⟩ : ↥(commutator
           ↥(TauCeti.QuadraticMap.orthogonalGroup (Q.comp (fixedSpace x).subtype)))) ∈
           L.subgroupOf (commutator
@@ -233,7 +203,7 @@ theorem commutator_eq_bot_of_fixedFactor_wittOne [CharP K 3]
     have hz : (⟨eichler _ P'.e w, eichler_mem_orthogonalGroup _ _ _⟩ :
         ↥(TauCeti.QuadraticMap.orthogonalGroup (Q.comp (fixedSpace x).subtype))) ∈
           commutator ↥(TauCeti.QuadraticMap.orthogonalGroup (Q.comp (fixedSpace x).subtype)) :=
-      mem_commutator_of_coe_mem hmem
+      mem_commutator_subtype hmem
     rw [← hLC, hL] at hz
     obtain ⟨g, hg, hgz⟩ := hz
     have hgF : (g : V ≃ₗ[K] V) ∈ F := Subgroup.mem_subgroupOf.1 hg
@@ -397,7 +367,7 @@ theorem commutator_eq_bot_of_fixedFactor_wittOne [CharP K 3]
       have h3 : π z = 1 := by
         rw [hzdef, map_mul, map_inv, map_mul, map_mul, h, inv_mul_cancel]
       exact (QuotientGroup.eq_one_iff z).1 h3
-    obtain ⟨c, hc2, hc⟩ := exists_sq_eq_one_of_mem_scalarKernel'' hQ hz
+    obtain ⟨c, hc2, hc⟩ := exists_sq_eq_one_of_mem_scalarKernel hQ hz
     have hprod : Y' * Y = (Y * Y') * z := by
       rw [hzdef]
       group
@@ -424,14 +394,6 @@ variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
-private theorem not_isQuasisimple_bot'' {G : Type*} [Group G] :
-    ¬ CFSG.IsQuasisimple ↥(⊥ : Subgroup G) := by
-  rintro ⟨-, -, a, b, hab⟩
-  apply hab
-  have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
-    Quotient.instSubsingletonQuotient _
-  exact Subsingleton.elim _ _
-
 theorem s2019FixCentralizes_conj_projOrth_three {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)
     (hring : ringChar K = 3) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) {p : ℕ} (hp : p.Prime)
@@ -450,7 +412,7 @@ theorem s2019FixCentralizes_conj_projOrth_three {f : ℕ} (hf : 1 ≤ f) (hK : N
   obtain ⟨hcomp, -⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_isComponent_of_le_layer hL hle
   have hcomp' := hcomp
-  rw [fixSubgroup_conj_eq_centralizer] at hcomp'
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hcomp'
   obtain ⟨x, hx, hcases⟩ := exists_lift_component_cases hp hp2 hQ hT hpℓ b hb L hcomp'
   rcases hcases with ⟨h, hh, hne1, hqs, hLh⟩ | ⟨hlist, F, hFq, hFle, hFn, hLF⟩
   ·
@@ -463,7 +425,7 @@ theorem s2019FixCentralizes_conj_projOrth_three {f : ℕ} (hf : 1 ≤ f) (hK : N
       have hpos := hx.primaryMultiplicity_pos hh
       have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
       rw [hx.specialBlock_eq_bot_of_finrank_eq_one hh h1] at hqs
-      exact not_isQuasisimple_bot'' hqs
+      exact not_isQuasisimple_bot' hqs
     have hB : OrthBlockThree (specialBlock Q x h) := by
       by_cases hself : h = reciprocalPolynomial h
       · exact orthBlockThree_selfDual hx hp hp2 hh hne1 hself hf hK hm

@@ -102,7 +102,7 @@ theorem card_endField_eq_two_of_card_eq_two_pow_sixteen {K : Type} [Field K] [Fi
         omega
       have hcard1 : (ε r₀).card = 1 := by
         have hpos : 0 < (ε r₀).card :=
-          Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hr₀)
+          Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hr₀)
         omega
       obtain ⟨j, hj⟩ := Finset.card_eq_one.mp hcard1
       have hchoose8 : Nat.choose 4 j.val = 8 := by
@@ -264,7 +264,7 @@ theorem eq_pair_of_card_endField_eq_two {K : Type} [Field K] [Fintype K] [CharP 
       exact h
     omega
   have hcard1 : (ε 0).card = 1 := by
-    have hpos : 0 < (ε 0).card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hSne)
+    have hpos : 0 < (ε 0).card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hSne)
     omega
   obtain ⟨j, hj⟩ := Finset.card_eq_one.mp hcard1
   have horbj : orbitSize ({j} : Finset (Fin 4)) = 4 := by rw [← hj]; exact horb

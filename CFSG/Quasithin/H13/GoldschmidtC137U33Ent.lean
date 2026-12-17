@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C124BlkBasic
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Ord
 public import CFSG.Quasithin.H13.GoldschmidtC137Concl
 public import CFSG.Quasithin.H13.GoldschmidtC137Bridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 set_option linter.unusedSectionVars false
 set_option linter.style.haveILetI false
@@ -162,7 +163,7 @@ theorem entry33_or_concl1 [Finite G] (hI : B5.B51IrrInputs) (hA21 : AsA21SQTKSec
     · exact h
     · exfalso
       have hperf : Group.IsPerfect ↥(autI hV L) := by
-        have : Group.IsPerfect ↥L := C124.isPerfect_of_comm_eq (perfect_of_mem_cComp hcomp)
+        have : Group.IsPerfect ↥L := isPerfect_of_comm_eq (perfect_of_mem_cComp hcomp)
         exact Group.IsPerfect.ofSurjective (f := C124.starHom hV L (hLX.trans hred.2.1))
           (C124.starHom_surjective hV _)
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -176,7 +177,7 @@ theorem entry33_or_concl1 [Finite G] (hI : B5.B51IrrInputs) (hA21 : AsA21SQTKSec
   have hOL : pCoreOf 2 L ≤ centralizer (V : Set G) := by
     refine (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans hLX)
       (hn.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)).trans
-      (C124.pCoreOf_le_centralizer hred)
+      (pCoreOf_le_centralizer_of_reduced hred)
   have hkerL := pCoreOf_eq_inf_u33 hV hLN (isSimple_u33 hlie) hOL hVL
   have hcard := card_autI_u33 hV hLN hlie hkerL
   have hHyp := b51Hyp_ffJP hV hA21 hSQ hred.2.1 hLX hstab hfstar hquasi ho2

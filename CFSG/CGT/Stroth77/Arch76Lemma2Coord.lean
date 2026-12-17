@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -45,13 +46,9 @@ structure Config (X : Type*) [Group X] where
   hρt : ρ⁻¹ * t * ρ = uv * t
   hρu : u⁻¹ * ρ * u = ρ⁻¹
 
-theorem pow_mod_of_pow_eq_one {X : Type*} [Monoid X] {g : X} {n : ℕ} (h : g ^ n = 1) (m : ℕ) :
-    g ^ (m % n) = g ^ m := by
-  conv_rhs => rw [← Nat.div_add_mod m n, pow_add, pow_mul, h, one_pow, one_mul]
-
 theorem pow_val_add {X : Type*} [Monoid X] {g : X} {n : ℕ} [NeZero n] (h : g ^ n = 1)
     (a b : ZMod n) : g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  rw [ZMod.val_add, pow_mod_of_pow_eq_one h, pow_add]
+  rw [ZMod.val_add, pow_mod_eq h, pow_add]
 
 namespace Config
 
@@ -225,5 +222,23 @@ theorem conj_ρ_ev (v : Co) : C.ρ⁻¹ * C.ev v * C.ρ = C.ev (fρ v) :=
   C.conj_ev_of (by rw [C.hρ_w, ev_w]) (by rw [C.hρ_x, ev_y]) (by rw [C.hρ_y, ev_033]) v
 
 end Config
+
+end CFSG.CGT.Stroth77.Arch76
+
+end
+
+namespace CFSG.CGT.Stroth76
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isConj_of_conj {a b : G} (g : G) (h : g⁻¹ * a * g = b) : IsConj a b :=
+  isConj_iff.2 ⟨g⁻¹, by rw [inv_inv, ← h]⟩
+
+end CFSG.CGT.Stroth76
+
+namespace CFSG.CGT.Stroth77.Arch76
+
+public theorem fρ_fρ_fρ (v : Co) : fρ (fρ (fρ v)) = v := by
+  revert v; decide
 
 end CFSG.CGT.Stroth77.Arch76

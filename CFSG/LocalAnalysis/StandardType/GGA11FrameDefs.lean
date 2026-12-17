@@ -128,3 +128,15 @@ theorem a11FrameInput'_of_pieces
 end CFSG.StandardType.A11
 
 end
+
+namespace CFSG.StandardType.A11
+
+public theorem a11fa_fBasis_mul_fBasisInv (a : ZMod 7) (ha : a ≠ 0) :
+    fBasis a * fBasisInv a = 1 := by
+  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [fBasis, fBasisInv, Matrix.mul_apply, Fin.sum_univ_four];
+    exact mul_inv_cancel₀ ha
+
+end CFSG.StandardType.A11

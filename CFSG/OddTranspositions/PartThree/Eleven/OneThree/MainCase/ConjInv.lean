@@ -25,7 +25,7 @@ theorem MainHyp.conj (h : MainHyp hC) (g : G) : MainHyp (hC.conj g) := by
   have hO : (CFSG.oddCore (Halpha D hC.alpha ⧸ CFSG.pCore 2 (Halpha D hC.alpha))).map
         e.toMonoidHom =
       CFSG.oddCore (Halpha D (hC.conj g).alpha ⧸ CFSG.pCore 2 (Halpha D (hC.conj g).alpha)) :=
-    CFSG.ABGLocalTools.oddCore_map_mulEquiv (e : _ ≃* _)
+    ABGTheoremB.Setting.oddCore_map_mulEquiv_aux (e : _ ≃* _)
   have hZ : (Subgroup.center (Halpha D hC.alpha ⧸ CFSG.pCore 2 (Halpha D hC.alpha))).map
         e.toMonoidHom =
       Subgroup.center (Halpha D (hC.conj g).alpha ⧸

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BAutQ2
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BAutSU
 import CFSG.Quasithin.Background.GoldschmidtListedSolv
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -82,7 +83,7 @@ theorem sylowCentreInn_statedSU_two [Finite K] (hK : Nat.card K = (2 ^ 1) ^ 2) :
     SylowCentreInn ↥(StatedSU 3 (2 ^ 1) K) := by
   have h : UnitaryFieldData 2 1 K := ⟨Nat.prime_two, le_rfl, by rw [hK]; norm_num⟩
   have hchar : CharP K 2 := h.charP
-  obtain ⟨ω, hω3, hω1⟩ := exists_primitive_cube_root K (by rw [hK]; norm_num)
+  obtain ⟨ω, hω3, hω1⟩ := exists_orderThree_ne_one K (by rw [hK]; norm_num)
   have hsum : ω ^ 2 + ω + 1 = 0 := by
     have : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination hω3
     exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hω1)

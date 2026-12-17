@@ -25,6 +25,9 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -140,10 +143,6 @@ theorem treeStep_ok {M : Mdl} {gs : List ℕ} {s t : ℕ} (h : treeStep M gs s t
   · rw [Bool.not_eq_true] at hc
     rw [hc] at h
     exact absurd rfl h
-
-theorem testBit_or_one_shiftLeft (s y x : ℕ) :
-    (s ||| 1 <<< y).testBit x = (s.testBit x || decide (y = x)) := by
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
 
 theorem treeF_closure {M : Mdl} {gs ts : List ℕ} {s m : ℕ} (h : treeF M gs ts s = m) (hm : m ≠ 0)
     (P : ℕ → Prop) (hs : ∀ x, s.testBit x = true → P x)
@@ -303,7 +302,7 @@ theorem join1_spec {M : Mdl} {nm : List ℕ} {ngs : List (List ℕ)} {m c : ℕ}
       simp only [Bool.and_eq_true] at this
       obtain ⟨⟨h1, h2⟩, h3⟩ := this
       refine ⟨_, _, h1, h2, ?_⟩
-      rw [Nat.eq_of_beq_eq_true h3, CFSG.KS.S1277Mod.getD_eq_get _ ht]
+      rw [Nat.eq_of_beq_eq_true h3, KC.Mtx.getD_of_lt _ ht]
 
 section Classification
 
@@ -382,7 +381,7 @@ theorem classificationK (hκ : MCod K M κ) {kg nm nxs cr ox : List ℕ}
     obtain ⟨g', hg', hg'κ⟩ := lift _ hgi
     have e : M.mul (κ k') (κ r) = M.mul (κ g') (κ k') := by
       rw [hk'κ, hrκ, hg'κ]; exact Nat.eq_of_beq_eq_true hei
-    refine ⟨g', ?_, by rw [hg'κ, CFSG.KS.S1277Mod.getD_eq_get _ hi]⟩
+    refine ⟨g', ?_, by rw [hg'κ, KC.Mtx.getD_of_lt _ hi]⟩
     rw [conj_eq k' hk' r hrK g' hg' e]
     exact hQn k' hk' r hrQ
   have key : ∀ l : List ℕ, (∀ x ∈ l, ∃ q ∈ Q, κ q = x) → ∃ i < nm.length,

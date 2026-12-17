@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R
+import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 
 public section
 
@@ -60,7 +61,7 @@ theorem r6_1_dataOfSetup4 : R6_1 (dataOfSetup4 hS hU S) := by
   constructor
   · rintro ⟨hN, hXN⟩
     have hle := sec61 hU S.maxLocal hp hXM
-      (two_le_pRank_of_not_isCyclic hp.1.1 hp.1.2.1 hXp hnc) hN.1 hXN
+      (RankThreeTheoremC.two_le_pRank_of_not_isCyclic hp.1.1 hp.1.2.1 hXp hnc) hN.1 hXN
     exact (hN.2 _ S.maxLocal.1 hle).symm
   · intro hN
     have hNM : N = S.M := hN
@@ -70,7 +71,7 @@ theorem r6_1_dataOfSetup4 : R6_1 (dataOfSetup4 hS hU S) := by
 theorem r6_3_dataOfSetup4 (hC : TheoremCAt S.M) : R6_3 (dataOfSetup4 hS hU S) := by
   intro r hr hr2 E hEM hEel hEcard hΓ
   have hE2 : 2 ≤ Open.pRank r E := by
-    have := le_pRank_of_elemAbelian hr le_rfl hEel hEcard
+    have := GLTheoremA.S11.y10xE_le_pRank hr le_rfl hEel hEcard
     exact this
   ext N
   constructor
@@ -90,3 +91,23 @@ theorem r6_14_dataOfSetup4_iff : R6_14 (dataOfSetup4 hS hU S) ↔ Theorem614At S
     exact h (fun p hp => (hsub hp).2) r hr hr2 hrσ R hR E hE hEel hEcard hΓ
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveFourteenSetup
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.CGT.Timmesfeld75 (IsTI)
+open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4 Setup4 TheoremCAt)
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_not_isTI_four (hS : Standing4 G) (hU : uniqueFourUnique G) (S : Setup4 G) :
+    ∃ V : Subgroup G, InCalV (UC6.dataOfSetup4 hS hU S).M V ∧ ¬ IsTI V := by
+  refine ⟨S.V, ⟨?_, S.le, S.le_normalizer, S.elemAbelian⟩, S.not_isTI⟩
+  intro h
+  apply S.not_isTI
+  rw [h]
+  exact fun g => Or.inl (bot_inf_eq _)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveFourteenSetup

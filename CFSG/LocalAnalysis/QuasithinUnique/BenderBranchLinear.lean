@@ -38,9 +38,6 @@ instance instIsMulCommutativeOfFact [hU : Fact (IsElemAbelian 2 U)] : IsMulCommu
 instance instCommGroupOfFact [Fact (IsElemAbelian 2 U)] : CommGroup ↥U :=
   IsMulCommutative.instCommGroup
 
-theorem sq_eq_one_of_fact [hU : Fact (IsElemAbelian 2 U)] (x : U) : x ^ 2 = 1 :=
-  Subtype.ext (by simpa using hU.out.2 x x.2)
-
 instance instModuleZMod2 [Fact (IsElemAbelian 2 U)] : Module (ZMod 2) (Additive ↥U) :=
   AddCommGroup.zmodModule fun x => by
     have := sq_eq_one_of_fact U (Additive.toMul x)
@@ -80,7 +77,7 @@ theorem map_ofSub_rho (hM : M ≤ Subgroup.normalizer (U : Set G)) (m : M) (H : 
     (ofSub U H).map (rho hM m : Additive U →ₗ[ZMod 2] Additive U) =
       ofSub U (CFSG.conjugate H (m : G)⁻¹) := by
   ext v
-  rw [Submodule.mem_map, mem_ofSub, mem_conjugate_iff]
+  rw [Submodule.mem_map, mem_ofSub, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [mem_ofSub] at hx
@@ -148,10 +145,10 @@ theorem index_normalizer_eq_ncard_orbit (hM : M ≤ Subgroup.normalizer (U : Set
         (ofSub U H).map (rho hM m : Additive U →ₗ[ZMod 2] Additive U) := rfl
     rw [hsm, map_ofSub_rho, ofSub_eq_ofSub_iff]
     have hconj : CFSG.conjugate U (m : G)⁻¹ = U :=
-      conjugate_eq_iff_mem_normalizer.mpr (hM (M.inv_mem m.2))
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hM (M.inv_mem m.2))
     have h1 : U ⊓ CFSG.conjugate H (m : G)⁻¹ = CFSG.conjugate (U ⊓ H) (m : G)⁻¹ := by
-      rw [conjugate_inf, hconj]
-    rw [h1, conjugate_eq_iff_mem_normalizer, inv_mem_iff]
+      rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hconj]
+    rw [h1, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, inv_mem_iff]
     simp only [m.2, true_and]
   have horb : MulAction.orbit M (ofSub U H) = ONan.orbit (rho hM).range (ofSub U H) := by
     ext D

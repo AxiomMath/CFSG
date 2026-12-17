@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.McLCls.Glue4
 public import CFSG.Quasithin.Vol2.KGFactC31RuHyp
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_4
 
 public section
 
@@ -27,13 +29,13 @@ theorem nrm_go {m : Nat} : ∀ {L cs : List Nat},
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | b :: L, c :: cs, h => by
     change bAnd(Nat.beq (m305mul m b) (m305mul (m305prod bs c) m), _) = true at h
-    rw [band] at h
+    rw [CFSG.band_true] at h
     exact List.Forall₂.cons h.1 (nrm_go h.2)
 
 theorem norm_of {P : Nat} {m : Equiv.Perm (Fin 275)} (hm : PRep 275 9 P m)
     (h : ∀ i : Fin 4, ∃ c, Nat.beq (m305mul P (bsF i)) (m305mul (m305prod bs c) P) = true) :
     m ∈ eNorm basis_fact := by
-  rw [mem_eNorm_iff basis_fact]
+  rw [M22.mem_eNorm_iff basis_fact]
   intro i
   obtain ⟨c, hc⟩ := h i
   have e := eq_of_beq (prep_mul hm (prep_bsF i)) (prep_mul (prep_prod4 c) hm) hc
@@ -47,7 +49,7 @@ theorem nrm_parts : (∀ i : Fin 4, ∃ c, Nat.beq (m305mul (CT.F 4) (bsF i))
       (m305mul (m305prod bs c) (CT.F 5)) = true) ∧
     Nat.beq (m305mul (CT.F 4) (MC.F 4)) (m305mul (MC.F 4) (CT.F 4)) = false := by
   have h := nrm
-  rw [band, band] at h
+  rw [CFSG.band_true, CFSG.band_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have f1 := nrm_go (m := CT.F 4) (L := bs) (cs := nthW nrmC 0) h1
   have f2 := nrm_go (m := CT.F 5) (L := bs) (cs := nthW nrmC 1) h2

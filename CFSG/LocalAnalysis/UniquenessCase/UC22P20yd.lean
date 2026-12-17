@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20yb
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -32,21 +33,6 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem uc22pwIndHom_apply (K S : Subgroup G) (hS : S ≤ normalizer (K : Set G)) (t : S) (x : Bar2 K) :
     uc22pwIndHom K S hS t x = uc22p20uInd K (t : G) (hS t.2) x := rfl
-
-theorem uc22pw_two_pow_mul_unique {e m e' m' : ℕ} (hm : Odd m) (hm' : Odd m')
-    (h : 2 ^ e * m = 2 ^ e' * m') : e = e' ∧ m = m' := by
-  have hv : ∀ {a b : ℕ}, Odd b → padicValNat 2 (2 ^ a * b) = a := by
-    intro a b hb
-
-    have hb0 : b ≠ 0 := by rintro rfl; exact (Nat.not_odd_zero hb)
-    rw [Nat.padicValNat_def, multiplicity_base_pow_mul (by norm_num) hb0 a,
-      multiplicity_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using Nat.not_even_iff_odd.2 hb)]
-    simp
-  have he : e = e' := by
-    have := congrArg (padicValNat 2) h
-    rwa [hv hm, hv hm'] at this
-  subst he
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 
 theorem uc22pw_good_of_induced (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M) {n e m' : ℕ}
     (hm' : Odd m') (hnem : n = 2 ^ e * m') {E : Subgroup (Bar2 L)}

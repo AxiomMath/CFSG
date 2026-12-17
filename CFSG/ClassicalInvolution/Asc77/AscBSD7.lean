@@ -12,8 +12,7 @@ open CFSG.ClassicalInvolution.ModelFacts.Orth15 CFSG.ClassicalInvolution.Models.
   CFSG.ClassicalGroups.Orthogonal CFSG.ClassicalInvolution.Generic QuadraticMap
 open CFSG.ClassicalInvolution.RouteD.Gaps (fundSet)
 open CFSG.ClassicalInvolution.RouteD.Exotic (fundCorr_odd fundCorr_minus)
-open CFSG.ClassicalInvolution.Asc77 (ih8_eq_of_map_eq finrank_eq_eight_of_proj hproj_quadMinus
-  fund_noncentral_modelUniv five_le_card_galoisField)
+open CFSG.ClassicalInvolution.Asc77 (finrank_eq_eight_of_proj hproj_quadMinus)
 open CFSG.Assembly.LowTwoRank
 
 local notation "OFrame" => CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
@@ -91,10 +90,10 @@ theorem spin_two_bound (hodd : Odd (Nat.card F))
   have f₂ : IsFundamental Q (R₂.map θ) (θ r₀) := s02 ▸ hfund h₂ hr₂
   obtain ⟨L', -, -, -, huniq⟩ := IsFundamental.exists_twin hodd f₀
   rcases huniq _ f₁ with a1 | a1
-  · exact absurd (ih8_eq_of_map_eq θ hker (hperf R₁ h₁) (hperf R₀ h₀) a1).symm e01
+  · exact absurd (RouteD.eq_of_map_eq_of_perfect θ hker (hperf R₁ h₁) (hperf R₀ h₀) a1).symm e01
   rcases huniq _ f₂ with a2 | a2
-  · exact absurd (ih8_eq_of_map_eq θ hker (hperf R₂ h₂) (hperf R₀ h₀) a2).symm e02
-  exact ih8_eq_of_map_eq θ hker (hperf R₁ h₁) (hperf R₂ h₂) (a1.trans a2.symm)
+  · exact absurd (RouteD.eq_of_map_eq_of_perfect θ hker (hperf R₂ h₂) (hperf R₀ h₀) a2).symm e02
+  exact RouteD.eq_of_map_eq_of_perfect θ hker (hperf R₁ h₁) (hperf R₂ h₂) (a1.trans a2.symm)
 
 end Spin
 

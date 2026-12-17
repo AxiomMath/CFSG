@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DW2ABasic
 public import CFSG.LargeExtraspecial.DWTransFaith
 public import CFSG.LargeExtraspecial.S12Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

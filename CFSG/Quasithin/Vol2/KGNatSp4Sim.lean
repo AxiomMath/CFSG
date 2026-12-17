@@ -48,7 +48,7 @@ theorem exists_similitude (L : (Fin 2 ⊕ Fin 2 → K) →ₗ[K] (Fin 2 ⊕ Fin 
     (B.toDual hB).symm.toLinearMap ∘ₗ B' with hΦ
   have hΦB : ∀ x y, B (Φ x) y = B' x y := by
     intro x y
-    rw [← LinearMap.BilinForm.toDual_def hB, hΦ, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [← LinearMap.BilinForm.toDual_def hB, hΦ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply]
   have hBinj : ∀ u u' : Fin 2 ⊕ Fin 2 → K, (∀ y, B u y = B u' y) → u = u' := by
     intro u u' h

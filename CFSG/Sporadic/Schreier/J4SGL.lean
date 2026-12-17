@@ -9,6 +9,7 @@ public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.J4Count.KFacts
 
 public noncomputable section
 
@@ -28,6 +29,6 @@ theorem ρGL_injective :
     have e := etaV_ρGL k (Multiplicative.toAdd a)
     rw [hk, Units.val_one, Matrix.one_mulVec] at e
     rw [MulAut.one_apply, ρK_apply, eN_apply, ← e]
-  exact ρK_injective (h1.trans (map_one ρK).symm)
+  exact CertificateChecks.KernelJ4Count.ρK_injective' (h1.trans (map_one ρK).symm)
 
 end CFSG.Sporadic.J4Schreier

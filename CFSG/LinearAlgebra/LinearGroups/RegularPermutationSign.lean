@@ -79,3 +79,29 @@ theorem regular_permutation_sign {G : Type*} [Group G] [Fintype G] [DecidableEq 
   rw [ht, Nat.mul_div_cancel_left _ (orderOf_pos g), Nat.sub_one_mul]
 
 end CFSG.LinearGroups
+
+end
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.zpowers_inf_eq_bot_of_not_mem {x : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
+    {E : Subgroup G} (hxE : x ∉ E) : Subgroup.zpowers x ⊓ E = ⊥ := by
+  have hxord : orderOf x = 3 := orderOf_eq_prime hx3 hx1
+  by_contra hne
+  have hdvd : Nat.card ↥(Subgroup.zpowers x ⊓ E) ∣ 3 := by
+    have := Subgroup.card_dvd_of_le (inf_le_left : Subgroup.zpowers x ⊓ E ≤ Subgroup.zpowers x)
+    rwa [Nat.card_zpowers, hxord] at this
+  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
+  · exact hne (Subgroup.eq_bot_of_card_eq (H := Subgroup.zpowers x ⊓ E) h1)
+  · have heq : Subgroup.zpowers x ⊓ E = Subgroup.zpowers x :=
+      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h3, Nat.card_zpowers, hxord])
+    apply hxE
+    have hxmem : x ∈ Subgroup.zpowers x ⊓ E := by
+      rw [heq]
+      exact Subgroup.mem_zpowers x
+    exact (Subgroup.mem_inf.mp hxmem).2
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp

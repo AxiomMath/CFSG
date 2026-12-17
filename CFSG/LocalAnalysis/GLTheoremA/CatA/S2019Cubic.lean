@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Quadratic
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem commute_of_sub_one_pow_of_normalizes {k : ℕ} (hk : k + 2 ≤ q)
   by_cases hx1 : x = 1
   · intro g _
     rw [hx1, mul_one, one_mul]
-  have := finite_generalLinearGroup (F := F) (V := V)
+  have := finite_GL (E := F) (W := V)
   have hxo : orderOf x = q := orderOf_eq_prime hxq hx1
   have hle : Subgroup.zpowers x ≤
       Subgroup.normalizer (Tt : Set (LinearMap.GeneralLinearGroup F V)) := by

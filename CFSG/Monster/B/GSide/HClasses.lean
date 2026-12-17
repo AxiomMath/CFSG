@@ -44,10 +44,6 @@ theorem clabelS_mem_vStab_cv0_of_dist_three
 theorem lamW0H_mem_RA :
     lamW0H ∈ RA := ⟨cw0, cgraph_adj_cv0_cw0, rfl⟩
 
-theorem clabelS_cvMul
-    (v : CVert) (s : Shat) : clabelS (cvMul v s) = s⁻¹ * clabelS v * s :=
-  Subtype.ext (by rw [coe_clabelS, clabel_cvMul]; rfl)
-
 theorem isConj_label_iff
     {P : CVert → Prop}
     (hP : ∀ (w : CVert) (s : Shat), s ∈ vStab cv0 → (P (cvMul w s) ↔ P w))
@@ -60,12 +56,12 @@ theorem isConj_label_iff
     obtain ⟨s, hs, hsw⟩ := htr w₀' w hw₀ hw
     refine isConj_iff.2 ⟨⟨s, hs⟩⁻¹, Subtype.ext ?_⟩
     change (⟨s, hs⟩⁻¹ : vStab cv0).1 * y₀.1 * (⟨s, hs⟩⁻¹ : vStab cv0)⁻¹.1 = y.1
-    rw [hy, ← hsw, clabelS_cvMul, hy₀]
+    rw [hy, ← hsw, Amalgam.clabelS_cvMul, hy₀]
     simp only [InvMemClass.coe_inv, inv_inv]
   · intro h
     obtain ⟨g, rfl⟩ := isConj_iff.1 h
     refine ⟨cvMul w₀' (g : Shat)⁻¹, (hP _ _ (inv_mem g.2)).2 hw₀, ?_⟩
-    rw [clabelS_cvMul, inv_inv, ← hy₀]
+    rw [Amalgam.clabelS_cvMul, inv_inv, ← hy₀]
     rfl
 
 theorem mem_RA_iff_isConj

@@ -15,7 +15,7 @@ theorem not_a38Order_of {m a b : ℕ} (hm : m = 2 ^ a * b) (hb : Odd b) (h3 : 3 
   have hnot : ¬ ShapeCard m := hm ▸ not_shapeCard_of hb h3 (fun _ => hne) h168
   rintro (⟨n, hn, h⟩ | ⟨f, hf, hf3, h⟩ | h | ⟨p, hp, hp3, h⟩)
   · refine hnot (Or.inl ⟨n, hn, ?_⟩)
-    rw [h, ordA_one_two_pow (by omega), ← pow_mul, mul_comm n 2, pow_mul]
+    rw [h, Vol2.Ch11.SecB.ordA_one_two_pow_eq (by omega), ← pow_mul, mul_comm n 2, pow_mul]
     norm_num
   · obtain ⟨a', rfl⟩ := hf
     refine hnot (Or.inr (Or.inl ⟨a', by omega, ?_⟩))
@@ -29,7 +29,7 @@ theorem ordA_one_ne_of_lt {b B : ℕ} (hB : 2 * b < B * (B ^ 2 - 1))
     (hsmall : ∀ p : ℕ, p < B → p.Prime → 3 < p → p * (p ^ 2 - 1) ≠ 2 * b) (p : ℕ) (hp : p.Prime)
     (hp3 : 3 < p) : ordA 1 p ≠ b := by
   intro h
-  have h2 := two_mul_ordA_one_of_odd (hp.odd_of_ne_two (by omega))
+  have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two (by omega))
   rw [h] at h2
   by_cases hpB : p < B
   · exact hsmall p hpB hp hp3 h2.symm
@@ -104,3 +104,25 @@ theorem card_sl_two_ne_card_sl_three {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
   nlinarith
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Ch1Two
+open CFSG.Quasithin.H13.VolI
+
+public theorem not_a38Order_443520 : ¬ A38Order 443520 :=
+  not_a38Order_of (a := 7) (b := 3465) rfl (by decide) (by decide) (by decide) (by decide)
+    (by decide)
+    (fun p hp hp3 => ordA_one_ne_of_two_pow (N := 7) hp hp3 ⟨3465, rfl⟩ (by norm_num))
+
+end CFSG.Quasithin.Ch1Two
+
+namespace CFSG.Quasithin.Ch1Two
+open CFSG.Quasithin.H13.VolI
+
+public theorem not_a38Order_244823040 : ¬ A38Order 244823040 :=
+  not_a38Order_of (a := 10) (b := 239085) rfl (by decide) (by decide) (by decide) (by decide)
+    (by decide)
+    (fun p hp hp3 => ordA_one_ne_of_two_pow (N := 10) hp hp3 ⟨239085, rfl⟩ (by norm_num))
+
+end CFSG.Quasithin.Ch1Two

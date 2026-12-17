@@ -1,16 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75V
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Rank
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open CFSG.Open
-
-theorem sec47_card_le_four {d : ℕ} (hd : d ∣ 8) (hne : d ≠ 8) : d ≤ 4 := by
-  have hbound : d ≤ 8 := Nat.le_of_dvd (by norm_num) hd
-  interval_cases d <;> omega
 
 theorem sec47_E_le {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S) {E : Subgroup S} [E.Normal]
     (hE8 : Nat.card E = 8)
@@ -28,7 +26,7 @@ theorem sec47_E_le {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S) {E : Subg
       apply hne
       have heq : T ⊓ E = E := Subgroup.eq_of_le_of_card_ge inf_le_right (by omega)
       exact (le_of_eq heq.symm).trans inf_le_left
-    have hle4 : Nat.card (T ⊓ E : Subgroup S) ≤ 4 := sec47_card_le_four hdvd hne8
+    have hle4 : Nat.card (T ⊓ E : Subgroup S) ≤ 4 := le_four_of_dvd_eight hdvd hne8
     have h := rank_le_add_of_frattini hS (QuotientGroup.mk' E) T ⊥ (m := 2) (k := 2) hrank2
       bot_le bot_le (by
         rw [hker, Subgroup.card_bot]

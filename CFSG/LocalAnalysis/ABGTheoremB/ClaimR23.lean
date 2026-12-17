@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 import CFSG.LocalAnalysis.ABGTheoremB.IV1
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
 import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -20,130 +24,11 @@ section Wreath
 open CFSG.Open CFSG.Semidihedral
 open CFSG.Wreathed (Wreath)
 
-private theorem cr23_wreath_half_involution (k : ℕ) :
-    orderOf (Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0) = 2 ∧
-      Wreathed.element (2 ^ (k + 1)) 0 0 1 *
-          Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 *
-          (Wreathed.element (2 ^ (k + 1)) 0 0 1)⁻¹ ≠
-        Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 := by
-  refine ⟨(Wreathed.element_base_involution_iff k _ _).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)), ?_⟩
-  rw [Wreathed.conjugate_base_by_swap]
-  intro h
-  rw [Wreathed.element_eq_iff] at h
-  exact Wreathed.half_residue_ne_zero k h.1.symm
-
-private theorem cr23_wreath_not_embed {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k)
-    (ι : Wreath (2 ^ (k + 1)) →* SemidihedralGroup n) (hι : Function.Injective ι) : False := by
-  have := presentation_finite n (by omega)
-  obtain ⟨hx2, hxw⟩ := cr23_wreath_half_involution k
-  set x := Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 with hx
-  set y := Wreathed.element (2 ^ (k + 1)) 1 0 0 with hy
-  set w := Wreathed.element (2 ^ (k + 1)) 0 0 1 with hw
-  have hxy : x * y = y * x := by
-    rw [hx, hy, Wreathed.element_base_mul, Wreathed.element_base_mul, Wreathed.element_eq_iff]
-    exact ⟨add_comm _ _, rfl, rfl⟩
-  have hy2 : y ^ 2 ≠ 1 := by
-    rw [hy, Wreathed.element_base_pow]
-    intro h2
-    rw [Wreathed.element_base_eq_one_iff] at h2
-    have h2' : ((2 : ℕ) : ZMod (2 ^ (k + 1))) = 0 := by simpa [nsmul_eq_mul] using h2.1
-    rw [ZMod.natCast_eq_zero_iff] at h2'
-    have hle := Nat.le_of_dvd (by norm_num) h2'
-    have h4 : 2 ^ 2 ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-  have hX2 : orderOf (ι x) = 2 := by rw [orderOf_injective ι hι, hx2]
-  have hXz : ι x ∉ Subgroup.zpowers (z n) := by
-    intro h
-    rcases (KleinFourOddKernel.mem_zpowers_involution _ _ (orderOf_z n (by omega))).mp h with
-      h1 | h1
-    · rw [h1, orderOf_one] at hX2
-      omega
-    · apply hxw
-      apply hι
-      rw [map_mul, map_mul, map_inv, h1,
-        Subgroup.mem_center_iff.mp (z_mem_center n hn) (ι w), mul_inv_cancel_right]
-  obtain ⟨h1, -, -⟩ := Local.semidihedral_four_subgroup_centralizers n hn
-    (MulEquiv.refl (SemidihedralGroup n))
-  have hz : (MulEquiv.refl (SemidihedralGroup n)) (r n) ^ (2 ^ (n - 1) / 2) = z n := by
-    rw [MulEquiv.refl_apply, two_pow_div_two hn]
-    rfl
-  rw [hz] at h1
-  obtain ⟨hC, hK⟩ := h1 (ι x) hX2 hXz
-  have hYC : ι y ∈ Subgroup.centralizer ({ι x} : Set (SemidihedralGroup n)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hxy]
-  rw [hC] at hYC
-  have hYsq := congrArg Subtype.val (IsKleinFour.mul_self (⟨ι y, hYC⟩ :
-    Subgroup.closure ({z n, ι x} : Set (SemidihedralGroup n))))
-  apply hy2
-  apply hι
-  rw [map_pow, map_one, pow_two]
-  exact hYsq
-
-private theorem cr23_not_hasWreathedSylow {G : Type} [Group G] [Finite G] {n : ℕ}
-    (hG : HasSemidihedralSylow G n) (K : Subgroup G) (m : ℕ) : ¬ HasWreathedSylow K m := by
-  rintro ⟨hm, hW⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 K) := inferInstance
-  obtain ⟨e⟩ := hW P
-  have hP' : IsPGroup 2 ((P : Subgroup K).map K.subtype) := P.isPGroup.map K.subtype
-  obtain ⟨S', hS'⟩ := hP'.exists_le_sylow
-  obtain ⟨f'⟩ := hG.2 S'
-  let ι : Wreath (2 ^ m) →* SemidihedralGroup n :=
-    f'.symm.toMonoidHom.comp ((Subgroup.inclusion hS').comp
-      (((P : Subgroup K).equivMapOfInjective K.subtype K.subtype_injective).toMonoidHom.comp
-        e.symm.toMonoidHom))
-  have hι : Function.Injective ι := by
-    intro a b hab
-    have h1 := congrArg Subtype.val (f'.symm.injective hab)
-    apply e.symm.injective
-    exact Subtype.ext (Subtype.ext h1)
-  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
-  exact cr23_wreath_not_embed hG.1 (by omega) ι hι
-
 end Wreath
 
 section Linear
 
 variable {H : Type} [Group H] [Finite H]
-
-private theorem cr23_mem_normalizer_of_conj_mem {J : Subgroup H} {g : H}
-    (h : ∀ y ∈ J, g * y * g⁻¹ ∈ J) : g ∈ Subgroup.normalizer (J : Set H) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-private theorem cr23_normalizer_le_normalizer_map {Y : Subgroup H} (A : Subgroup Y)
-    [hA : A.Characteristic] :
-    Subgroup.normalizer (Y : Set H) ≤
-      Subgroup.normalizer ((A.map Y.subtype : Subgroup H) : Set H) := by
-  intro g hg
-  apply cr23_mem_normalizer_of_conj_mem
-  rintro _ ⟨a, ha, rfl⟩
-  have hfix := hA.fixed (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩)
-  have hmem : a ∈ Subgroup.comap (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩).toMonoidHom A := by
-    rw [hfix]
-    exact ha
-  refine ⟨_, hmem, ?_⟩
-  change (((Subgroup.normalizerMonoidHom Y ⟨g, hg⟩) a : Y) : H) = g * a * g⁻¹
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-omit [Finite H] in
-private theorem cr23_normal_of_commutator_le {K : Subgroup H} (hK : commutator H ≤ K) :
-    K.Normal := by
-  refine ⟨fun k hk g => ?_⟩
-  have hc : g * k * g⁻¹ * k⁻¹ ∈ K := hK (Subgroup.commutator_mem_commutator
-    (Subgroup.mem_top g) (Subgroup.mem_top k))
-  have h := K.mul_mem hc hk
-  rwa [inv_mul_cancel_right] at h
-
-private theorem cr23_mem_normalizer_of_mem_centralizer {J : Subgroup H} {g : H}
-    (hg : g ∈ Subgroup.centralizer (J : Set H)) : g ∈ Subgroup.normalizer (J : Set H) := by
-  apply cr23_mem_normalizer_of_conj_mem
-  intro y hy
-  rw [← (Subgroup.mem_centralizer_iff.mp hg) y hy, mul_inv_cancel_right]
-  exact hy
 
 theorem sup_normalizer_eq_top_of_linearDecomposition {F : Type} [Field F] [Finite F]
     {ι : H →* PGammaL2 F} {L E : Subgroup H} {S : Sylow 2 H}
@@ -212,13 +97,13 @@ theorem sup_normalizer_eq_top_of_linearDecomposition {F : Type} [Field F] [Finit
     exact congrArg Subtype.val ((IsCyclic.commGroup (α := E)).mul_comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hSPE : (S : Subgroup H) ≤ Subgroup.normalizer (PE : Set H) := by
     intro s hs
-    apply cr23_mem_normalizer_of_mem_centralizer
+    apply mem_normalizer_of_mem_centralizer
     rw [Subgroup.mem_centralizer_iff]
     intro e he
     exact ((Subgroup.mem_centralizer_iff.mp (hd.le_centralizer (hPE he))) s hs).symm
   have hEPE : E ≤ Subgroup.normalizer (PE : Set H) := by
     intro f hf
-    apply cr23_mem_normalizer_of_mem_centralizer
+    apply mem_normalizer_of_mem_centralizer
     rw [Subgroup.mem_centralizer_iff]
     intro e he
     exact hEcomm e (hPE he) f hf
@@ -271,17 +156,6 @@ section Ambient
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem cr23_map_normalizer {Y : Subgroup G} (Q : Subgroup Y) :
-    (Subgroup.normalizer (Q : Set Y)).map Y.subtype =
-      Y ⊓ Subgroup.normalizer ((Q.map Y.subtype : Subgroup G) : Set G) := by
-  have hle : Q.map Y.subtype ≤ Y := Subgroup.map_subtype_le Q
-  have hQ : (Q.map Y.subtype).subgroupOf Y = Q :=
-    Subgroup.comap_map_eq_self_of_injective Y.subtype_injective Q
-  have h := Subgroup.subgroupOf_normalizer_eq hle
-  rw [hQ] at h
-  rw [← h, Subgroup.subgroupOf_map_subtype, inf_comm]
-
 namespace Setting
 
 variable (σ : Setting G)
@@ -318,7 +192,7 @@ theorem claimR23_of_imageForm (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hh :
   have hW : ¬ ∃ n, HasWreathedSylow (K ⧸ CFSG.oddCore K) n := by
     rintro ⟨n, hn⟩
     rw [CFSG.ABGDGroups.hasWreathedSylow_quotient_oddCore_iff] at hn
-    exact cr23_not_hasWreathedSylow hSD K n hn
+    exact TotallyInverted.OmnibusDConjugacyQD.dq_not_hasWreathedSylow hSD K n hn
   have hDp : IsPGroup 2 σ.D := σ.S.isPGroup.to_le σ.D_le_S
   obtain ⟨SK, hSK⟩ := (hDp.comap_subtype (K := K)).exists_le_sylow
   obtain ⟨S₁, hS₁⟩ := (SK.isPGroup.map K.subtype).exists_le_sylow
@@ -346,7 +220,7 @@ theorem claimR23_of_imageForm (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hh :
     intro N hN hN1
     rcases CFSG.ABGDGroups.aSeven_or_linearDecomposition
         (CFSG.ABGDGroups.isDGroup_quotient_oddCore hKD)
-        (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot K) hW with he7 | hlin
+        (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot K) hW with he7 | hlin
     · obtain ⟨e⟩ := he7
       exact sup_eq_top_of_mulEquiv_aSeven e N hN1 _
     · obtain ⟨F, _, _, ι, L', E, hd⟩ := hlin Sbar

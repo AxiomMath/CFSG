@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailMixedCoordinates
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryOpposite
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailPolar
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -198,7 +200,7 @@ theorem exists_tail_coordinates (hani : qA.Anisotropic) (hreg : (polarBilin qA).
   have hq₂ani : q₂.Anisotropic := fun a ha =>
     hjinj ((hA'ani _ (hjA' a) (by rw [← hq₂a]; exact ha)).trans (map_zero j).symm)
   have hq₂reg : (polarBilin q₂).Nondegenerate := by
-    refine nondegenerate_polarBilin_of_forall fun a ha => hjinj ?_
+    refine nondegenerate_polarBilin fun a ha => hjinj ?_
     rw [map_zero]
     refine hA'nd _ (hjA' a) fun y hy => ?_
     obtain ⟨c, rfl⟩ := hjsurj y hy
@@ -261,7 +263,7 @@ theorem exists_tail_coordinates (hani : qA.Anisotropic) (hreg : (polarBilin qA).
     refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
     · rintro _ ⟨v, hv, rfl⟩
       obtain ⟨hv1, hv2⟩ := Submodule.mem_prod.1 hv
-      have hv1' := mem_flag_top_iff.1 hv1
+      have hv1' := OrthogonalSplit.mem_flag_top.1 hv1
       change T₀ v ∈ X₁
       rw [hT₀, (mem_bot K).1 hv2, map_zero, add_zero, hsplit]
       simp only [hv1', zero_smul, Finset.sum_const_zero, add_zero]

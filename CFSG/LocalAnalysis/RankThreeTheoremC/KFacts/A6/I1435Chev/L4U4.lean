@@ -5,6 +5,7 @@ public import CFSG.RankThree.CentralLift.LinearRootRelations
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.RankTwoCoverBig
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.LieCrossPSU
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAU4SplitThree
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -244,10 +245,6 @@ theorem slBlock_injective {i j : Fin 4} (hij : i ≠ j) :
   simp only [coe_slBlock] at h1
   exact Subtype.ext (pairMat_injective hij h1)
 
-theorem exists_third (i j : Fin 4) : ∃ x : Fin 4, x ≠ i ∧ x ≠ j := by
-  revert i j
-  decide
-
 variable [Finite F] [CharP F 2]
 
 theorem witness_projSL4 (h3 : 3 ∣ Nat.card F - 1) : Witness (StatedProj (StatedSL 4 F)) := by
@@ -271,7 +268,7 @@ theorem witness_projSL4 (h3 : 3 ∣ Nat.card F - 1) : Witness (StatedProj (State
     rw [Units.val_mul, Units.val_mul, coe_slBlock, coe_diagGL]
     exact pairMat_mul_diagonal _ (congrArg Units.val hd)
   · rintro _ ⟨g, rfl⟩ ⟨s, hs⟩
-    obtain ⟨x, hxi, hxj⟩ := exists_third i j
+    obtain ⟨x, hxi, hxj⟩ := uniFour_exists_ne_ne i j
     have h1 : scalar (Fin 4) (s : F) = pairMat i j (g : Matrix (Fin 2) (Fin 2) F) := by
       rw [← coe_slBlock hij g, ← hs, Matrix.GeneralLinearGroup.coe_scalar]
     have h2 := pairMat_eq_one_of_eq_scalar hxi hxj h1
@@ -326,7 +323,7 @@ theorem witness_projSU4 {f : ℕ} (hf : 2 ≤ f) (hL : Nat.card L = (2 ^ f) ^ 2)
   have hq0 : 2 ^ f ≠ 0 := pow_ne_zero _ two_ne_zero
   obtain ⟨ω, hω⟩ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one
-      (F := L) (d := 3) (by
+      (K := L) (d := 3) (by
         rw [hL, show (2 ^ f) ^ 2 - 1 = (2 ^ f) ^ 2 - 1 ^ 2 by norm_num, Nat.pow_two_sub_pow_two]
         exact Dvd.dvd.mul_right h3 _)
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f L :=
@@ -355,7 +352,7 @@ theorem witness_projSU4 {f : ℕ} (hf : 2 ≤ f) (hL : Nat.card L = (2 ^ f) ^ 2)
     rw [Units.val_mul, Units.val_mul, coe_suBlock, coe_diagGL]
     exact pairMat_mul_diagonal _ (congrArg Units.val hd)
   · rintro _ ⟨g, rfl⟩ ⟨s, hs⟩
-    obtain ⟨x, hxi, hxj⟩ := exists_third i j
+    obtain ⟨x, hxi, hxj⟩ := uniFour_exists_ne_ne i j
     have h1 : scalar (Fin 4) (s : L) =
         pairMat i j ((g : GL (Fin 2) L) : Matrix (Fin 2) (Fin 2) L) := by
       rw [← coe_suBlock Nat.prime_two hL hij g, ← hs, Matrix.GeneralLinearGroup.coe_scalar]

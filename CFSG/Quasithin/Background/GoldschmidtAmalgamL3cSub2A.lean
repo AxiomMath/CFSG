@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cA
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cQ8
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,30 +17,6 @@ namespace F6
 namespace GoldAmL3c
 
 variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-theorem mul_inv_mem_of_relIndex_two {H K : Subgroup D} (h2 : H.relIndex K = 2) {x y : D}
-    (hx : x ∈ K) (hy : y ∈ K) (hxH : x ∉ H) (hyH : y ∉ H) : x * y⁻¹ ∈ H := by
-  obtain ⟨a, -, ha⟩ := Subgroup.relIndex_eq_two_iff.mp h2
-  have hxa : x * a ∈ H := by
-    rcases ha x hx with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact h1
-    · exact absurd h1 hxH
-  have hya : y * a ∈ H := by
-    rcases ha y hy with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact h1
-    · exact absurd h1 hyH
-  have e : x * y⁻¹ = (x * a) * (y * a)⁻¹ := by group
-  rw [e]
-  exact H.mul_mem hxa (H.inv_mem hya)
-
-theorem comm_mem_of_relIndex_two {H K : Subgroup D} (h2 : H.relIndex K = 2) {g' : D}
-    (hgH : g' ∈ Subgroup.normalizer (H : Set D)) (hgK : g' ∈ Subgroup.normalizer (K : Set D))
-    {q : D} (hq : q ∈ K) : g' * q * g'⁻¹ * q⁻¹ ∈ H := by
-  by_cases hqH : q ∈ H
-  · exact H.mul_mem ((Subgroup.mem_normalizer_iff.mp hgH q).mp hqH) (H.inv_mem hqH)
-  · have hq' : g' * q * g'⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hgK q).mp hq
-    have hq'H : g' * q * g'⁻¹ ∉ H := fun h => hqH ((Subgroup.mem_normalizer_iff.mp hgH q).mpr h)
-    exact mul_inv_mem_of_relIndex_two h2 hq' hq hq'H hqH
 
 structure AutCoh (A B T' : Subgroup D) : Prop where
   le : T' ≤ A ⊓ B
@@ -56,19 +33,19 @@ variable [Finite D] {x a a₁ a₂ : D} (g : Gen3 A B z V x a a₁ a₂)
 include g
 
 theorem Gen3.card_QA' (hT : Nat.card ↥(A ⊓ B) = 128) : Nat.card ↥(pCoreOf 2 A) = 64 := by
-  have h1 := card_eq_relIndex_mul g.hyp.gold.pCoreOf_left_le
+  have h1 := card_eq_relIndex_mul_card g.hyp.gold.pCoreOf_left_le
   rw [g.hyp.gold.relIndex_pCoreOf_T_left, hT] at h1
   omega
 
 theorem Gen3.card_QB' (hT : Nat.card ↥(A ⊓ B) = 128) : Nat.card ↥(pCoreOf 2 B) = 64 := by
-  have h1 := card_eq_relIndex_mul g.hyp.gold.pCoreOf_right_le
+  have h1 := card_eq_relIndex_mul_card g.hyp.gold.pCoreOf_right_le
   rw [g.hyp.gold.relIndex_pCoreOf_T_right, hT] at h1
   omega
 
 theorem Gen3.card_R (hT : Nat.card ↥(A ⊓ B) = 128) :
     Nat.card ↥(pCoreOf 2 A ⊓ pCoreOf 2 B) = 32 := by
   have hRT : pCoreOf 2 A ⊓ pCoreOf 2 B ≤ A ⊓ B := inf_le_left.trans g.hyp.gold.pCoreOf_left_le
-  have h1 := card_eq_relIndex_mul hRT
+  have h1 := card_eq_relIndex_mul_card hRT
   rw [g.hyp.relIndex_inf_pCoreOf_T, hT] at h1
   omega
 
@@ -84,30 +61,30 @@ include g c
 theorem AutCoh.relIndex_NA : (T' ⊓ pCoreOf 2 A).relIndex (pCoreOf 2 A) = 2 := by
   rw [Subgroup.inf_relIndex_right]
   have h1 : T'.relIndex (pCoreOf 2 A) ≤ T'.relIndex (A ⊓ B) :=
-    Subgroup.relIndex_le_of_le_right g.hyp.gold.pCoreOf_left_le (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_right g.hyp.gold.pCoreOf_left_le (relIndex_ne_zero_of_finite' _ _)
   have h2 : T'.relIndex (pCoreOf 2 A) ≠ 1 := fun h => c.not_le₁ (Subgroup.relIndex_eq_one.mp h)
-  have h3 : T'.relIndex (pCoreOf 2 A) ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have h3 : T'.relIndex (pCoreOf 2 A) ≠ 0 := relIndex_ne_zero_of_finite' _ _
   rw [c.idx] at h1
   omega
 
 theorem AutCoh.relIndex_NB : (T' ⊓ pCoreOf 2 B).relIndex (pCoreOf 2 B) = 2 := by
   rw [Subgroup.inf_relIndex_right]
   have h1 : T'.relIndex (pCoreOf 2 B) ≤ T'.relIndex (A ⊓ B) :=
-    Subgroup.relIndex_le_of_le_right g.hyp.gold.pCoreOf_right_le (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_right g.hyp.gold.pCoreOf_right_le (relIndex_ne_zero_of_finite' _ _)
   have h2 : T'.relIndex (pCoreOf 2 B) ≠ 1 := fun h => c.not_le₂ (Subgroup.relIndex_eq_one.mp h)
-  have h3 : T'.relIndex (pCoreOf 2 B) ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have h3 : T'.relIndex (pCoreOf 2 B) ≠ 0 := relIndex_ne_zero_of_finite' _ _
   rw [c.idx] at h1
   omega
 
 theorem AutCoh.card_NA (hT : Nat.card ↥(A ⊓ B) = 128) :
     Nat.card ↥(T' ⊓ pCoreOf 2 A) = 32 := by
-  have h1 := card_eq_relIndex_mul (inf_le_right : T' ⊓ pCoreOf 2 A ≤ pCoreOf 2 A)
+  have h1 := card_eq_relIndex_mul_card (inf_le_right : T' ⊓ pCoreOf 2 A ≤ pCoreOf 2 A)
   rw [c.relIndex_NA g, g.card_QA' hT] at h1
   omega
 
 theorem AutCoh.card_NB (hT : Nat.card ↥(A ⊓ B) = 128) :
     Nat.card ↥(T' ⊓ pCoreOf 2 B) = 32 := by
-  have h1 := card_eq_relIndex_mul (inf_le_right : T' ⊓ pCoreOf 2 B ≤ pCoreOf 2 B)
+  have h1 := card_eq_relIndex_mul_card (inf_le_right : T' ⊓ pCoreOf 2 B ≤ pCoreOf 2 B)
   rw [c.relIndex_NB g, g.card_QB' hT] at h1
   omega
 
@@ -141,13 +118,13 @@ theorem AutCoh.card_inf (hT : Nat.card ↥(A ⊓ B) = 128) :
   have h1 : (T' ⊓ (pCoreOf 2 A ⊓ pCoreOf 2 B)).relIndex (pCoreOf 2 A ⊓ pCoreOf 2 B) = 2 := by
     rw [Subgroup.inf_relIndex_right]
     have h1 : T'.relIndex (pCoreOf 2 A ⊓ pCoreOf 2 B) ≤ T'.relIndex (A ⊓ B) :=
-      Subgroup.relIndex_le_of_le_right hRT (relIndex_ne_zero_of_finite _ _)
+      Subgroup.relIndex_le_of_le_right hRT (relIndex_ne_zero_of_finite' _ _)
     have h2 : T'.relIndex (pCoreOf 2 A ⊓ pCoreOf 2 B) ≠ 1 := fun h =>
       c.not_R_le g hT (Subgroup.relIndex_eq_one.mp h)
-    have h3 : T'.relIndex (pCoreOf 2 A ⊓ pCoreOf 2 B) ≠ 0 := relIndex_ne_zero_of_finite _ _
+    have h3 : T'.relIndex (pCoreOf 2 A ⊓ pCoreOf 2 B) ≠ 0 := relIndex_ne_zero_of_finite' _ _
     rw [c.idx] at h1
     omega
-  have h2 := card_eq_relIndex_mul (inf_le_right : T' ⊓ (pCoreOf 2 A ⊓ pCoreOf 2 B) ≤
+  have h2 := card_eq_relIndex_mul_card (inf_le_right : T' ⊓ (pCoreOf 2 A ⊓ pCoreOf 2 B) ≤
     pCoreOf 2 A ⊓ pCoreOf 2 B)
   rw [h1, g.card_R hT] at h2
   omega

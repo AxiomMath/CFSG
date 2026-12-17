@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Parrott.Section5LocalT23
 public import CFSG.RankThree.GF2n.Parrott.Section5LocalT
 public import CFSG.RankThree.GF2n.Parrott.Lemma16
 public import CFSG.RankThree.GF2n.Parrott.OddLiftCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -40,18 +41,6 @@ variable [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
   H z ⊓ centralizer ({σ} : Set G) ⊓
     ((Subgroup.closure ({tA, uA * vA} : Set A45)).comap (qH (z := z) D)).map (H z).subtype
 
-omit [Finite G] in
-private theorem lemma54W_pow_two_eq_one_or {τ b : G} (hτ : τ * τ = 1)
-    (hb : b ∈ Subgroup.zpowers τ) : b = 1 ∨ b = τ := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h2 : τ ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hτ
-  have hper : τ ^ n = τ ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
-    rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · rw [hper, h0]; simp
-  · rw [hper, h1]; simp
-
 omit hN [Finite G] in
 theorem mem_lemma54W_iff_of_mem_J {σ τ : G} (hτ : τ * τ = 1) (hτJ : τ ∉ J z) {x : G}
     (hx : x ∈ J z) :
@@ -70,7 +59,7 @@ theorem mem_lemma54W_iff_of_mem_J {σ τ : G} (hτ : τ * τ = 1) (hτJ : τ ∉
       have hb' : b = a⁻¹ * (a * b) := by group
       rw [hb']
       exact (J z).mul_mem ((J z).inv_mem haJ) hx
-    rcases lemma54W_pow_two_eq_one_or hτ hb with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hτ hb with h | h
     · rw [h, mul_one]
       exact ⟨haσ, haτ⟩
     · rw [h] at hbJ
@@ -93,7 +82,7 @@ theorem mem_lemma54W_iff {σ τ : G} (hτ : τ * τ = 1) {x : G} :
   constructor
   · rintro ⟨a, ha, b, hb, rfl⟩
     obtain ⟨-, haτ⟩ := Subgroup.mem_inf.mp ha
-    rcases lemma54W_pow_two_eq_one_or hτ hb with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hτ hb with h | h
     · left
       rw [h, mul_one]
       exact ha
@@ -173,42 +162,6 @@ theorem lemma54W_le_lemma54T₂ {σ₂ τ : ↥(H z)} (hqτ : qH (z := z) D τ =
     exact Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) k
 
 
-private theorem mem_closure_t_uv_iff (x : A45) :
-    x ∈ Subgroup.closure ({tA, uA * vA} : Set A45) ↔
-      x = 1 ∨ x = tA ∨ x = uA * vA ∨ x = tA * (uA * vA) := by
-  constructor
-  · intro hx
-    let S : Subgroup A45 :=
-      { carrier := {y | y = 1 ∨ y = tA ∨ y = uA * vA ∨ y = tA * (uA * vA)}
-        one_mem' := Or.inl rfl
-        mul_mem' := by
-          intro y z hy hz
-          simp only [Set.mem_ofPred_eq] at hy hz ⊢
-          rcases hy with rfl | rfl | rfl | rfl <;>
-            rcases hz with rfl | rfl | rfl | rfl <;>
-            simp only [Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_one] <;>
-            decide +kernel
-        inv_mem' := by
-          intro y hy
-          simp only [Set.mem_ofPred_eq] at hy ⊢
-          rcases hy with rfl | rfl | rfl | rfl <;>
-            simp only [Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] <;>
-            decide +kernel }
-    have hle : Subgroup.closure ({tA, uA * vA} : Set A45) ≤ S := by
-      rw [Subgroup.closure_le]
-      intro y hy
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    exact hle hx
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
-
 private theorem tA_comm_sigma :
     tA * ((⟨sigma1, sigma1_mem_A⟩ : A45) * (⟨sigma2, sigma2_mem_A⟩ : A45)⁻¹) =
       ((⟨sigma1, sigma1_mem_A⟩ : A45) * (⟨sigma2, sigma2_mem_A⟩ : A45)⁻¹) * tA := by
@@ -257,7 +210,7 @@ private theorem card_closure_t_uv : Nat.card (Subgroup.closure ({tA, uA * vA} : 
   let s : Finset A45 := {1, tA, uA * vA, tA * (uA * vA)}
   have hK : (↑(Subgroup.closure ({tA, uA * vA} : Set A45)) : Set A45) = ↑s := by
     ext x
-    rw [SetLike.mem_coe, mem_closure_t_uv_iff, Finset.mem_coe]
+    rw [SetLike.mem_coe, SpinFixedCardSigma.mem_closure_t_uv_iff, Finset.mem_coe]
     simp [s, Finset.mem_insert, Finset.mem_singleton]
   have hc : s.card = 4 := by
     have h1 : (1 : A45) ∉ ({tA, uA * vA, tA * (uA * vA)} : Finset A45) := by
@@ -283,28 +236,6 @@ private theorem card_closure_t_uv : Nat.card (Subgroup.closure ({tA, uA * vA} : 
       ((Subgroup.closure ({tA, uA * vA} : Set A45) : Subgroup A45) : Set A45).ncard :=
     Nat.card_coe_set_eq _
   rw [h1, hK, Set.ncard_coe_finset, hc]
-
-private theorem card_centralizer_eq_card_centralizerJ_mul_card_centralizer_QA45
-    {x : ↥(H z)} (hx3 : orderOf x = 3) {q : A45} (hq : qH (z := z) D x = q) :
-    Nat.card (Subgroup.centralizer ({x} : Set ↥(H z))) =
-      Nat.card (centralizerJ x) * Nat.card (Subgroup.centralizer ({q} : Set A45)) := by
-  have hx3P : IsPGroup 3 (Subgroup.zpowers x) := by
-    apply IsPGroup.of_card (n := 1)
-    rw [Nat.card_zpowers, hx3]
-    norm_num
-  have hmain := CFSG.card_centralizer_eq_card_inf_mul_card_quotient
-    (G := ↥(H z)) (p := 3) (N := (J z).subgroupOf (H z)) (x := x) hx3P
-    (coprime_three_card_J_subgroupOf (z := z))
-  rw [hmain, card_centralizer_quotient_eq (D := D) x, hq,
-    card_centralizer_inf_J_subgroupOf (z := z) (x := x)]
-
-private theorem card_centralizer_s1s2inv :
-    Nat.card (Subgroup.centralizer
-      ({(⟨sigma1, sigma1_mem_A⟩ : A45) * (⟨sigma2, sigma2_mem_A⟩ : A45)⁻¹} : Set A45)) = 108 := by
-  have hm : sigma1 * sigma2⁻¹ ∈ QA45.originalSubgroup :=
-    QA45.originalSubgroup.mul_mem sigma1_mem_A (QA45.originalSubgroup.inv_mem sigma2_mem_A)
-  exact (card_centralizer_QA45_eq_filter (sigma1 * sigma2⁻¹) hm).trans
-    Certificates.certificate946005.centralizer_sigma1sigma2inv
 
 omit [Finite G] in
 private theorem lemma54T₂_eq_map (_h : Tim79a.ParrottHyp z) (σ : ↥(H z)) :
@@ -476,7 +407,7 @@ theorem card_lemma54Y (h : Tim79a.ParrottHyp z)
 private theorem factorization_6912 : Nat.factorization 6912 2 = 8 := by
   have h6912 : 6912 = 2 ^ 8 * 27 := by norm_num
   rw [h6912, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
+  simp only [add_apply, Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (27 : ℕ)), add_zero]
 
 theorem isSylowOf_lemma54T₂ (h : Tim79a.ParrottHyp z) (P : GL8)
@@ -495,7 +426,7 @@ theorem isSylowOf_lemma54T₂ (h : Tim79a.ParrottHyp z) (P : GL8)
 private noncomputable def lemma54Cocycle (τ : ↥(H z)) (y : J z) : J z :=
   y⁻¹ * conjJ' z τ y
 
-private theorem conjZ_eq_one_of_qH_eq_tA (h : Tim79a.ParrottHyp z) {τ : ↥(H z)}
+public theorem conjZ_eq_one_of_qH_eq_tA (h : Tim79a.ParrottHyp z) {τ : ↥(H z)}
     (hqτ : qH (z := z) D τ = tA) : conjZ z τ = 1 :=
   conjZ_eq_one_of_qH_mem_QP45 (z := z) D h τ (by rw [hqτ]; exact t_mem_Q)
 
@@ -528,7 +459,7 @@ private theorem lemma54Cocycle_mul {τ : ↥(H z)} {y y' : J z}
     _ = (y⁻¹ * conjJ' z τ y) * (y'⁻¹ * conjJ' z τ y') := by group
 
 omit hN [Finite G] in
-private theorem conjJ'_eq_self_of_mem_centerIn {s : ↥(H z)} (hZs : conjZ z s = 1) {c : J z}
+public theorem conjJ'_eq_self_of_mem_centerIn {s : ↥(H z)} (hZs : conjZ z s = 1) {c : J z}
     (hc : (c : G) ∈ centerIn (J z)) : conjJ' z s c = c := by
   apply Subtype.ext
   rw [conjJ'_apply_coe]
@@ -961,12 +892,12 @@ private theorem sq_eq_one_of_mem_base (h : Tim79a.ParrottHyp z) (P : GL8)
   rwa [pow_two] at hcoe
 
 omit [Finite G] in
-private theorem not_mem_J_of_qH_eq_tA {τ : ↥(H z)} (hqτ : qH (z := z) D τ = tA) :
+public theorem not_mem_J_of_qH_eq_tA {τ : ↥(H z)} (hqτ : qH (z := z) D τ = tA) :
     (τ : G) ∉ J z := by
   intro hmem
   have hq1 : qH (z := z) D τ = 1 := (J_mem_iff D τ).mp (Subgroup.mem_subgroupOf.mpr hmem)
   rw [hqτ] at hq1
-  exact t_ne_one (congrArg Subtype.val hq1)
+  exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hq1)
 
 omit [Finite G] in
 private theorem mul_tau_mul_tau {τ x y : G} (hτ : τ * τ = 1)
@@ -1077,7 +1008,7 @@ theorem card_lemma54W (h : Tim79a.ParrottHyp z) (P : GL8)
     intro y hy
     obtain ⟨hyA, hyτ⟩ := Subgroup.mem_inf.mp hy
     have hyJ : y ∈ J z := (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hyA).1).1
-    rcases lemma54W_pow_two_eq_one_or hτG hyτ with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hτG hyτ with h | h
     · rw [h]; exact Subgroup.one_mem ⊥
     · rw [h] at hyJ
       exact absurd hyJ hτJ
@@ -1641,7 +1572,7 @@ private theorem tau_mul_mem_N_of_range_tA (h : Tim79a.ParrottHyp z) (P : GL8)
   have he'H : (e' : G) ∈ H z := lemma54T₂_le_H (z := z) D (hE e'.2)
   have hyH : y ∈ H z := (H z).mul_mem τ.2 he'H
   have hqe'' : qH (z := z) D ⟨(e' : G), he'H⟩ = tA := hqe'
-  have htt : tA * tA = 1 := Subtype.ext t_sq
+  have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
   have hyq : qH (z := z) D ⟨y, hyH⟩ = 1 := by
     show qH (z := z) D (⟨(τ : G), τ.2⟩ * ⟨(e' : G), he'H⟩) = 1
     rw [map_mul, hqτ, hqe'', htt]
@@ -1745,8 +1676,8 @@ private theorem false_of_range_meets (h : Tim79a.ParrottHyp z)
       lemma54MapE (z := z) D ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) E hE e := rfl
   have htuv : tA * (uA * vA) = uA * vA * tA := by
     have hc : Commute tA (uA * vA) :=
-      (show Commute tA uA from Subtype.ext t_commute_u).mul_right
-        (show Commute tA vA from Subtype.ext t_commute_v)
+      (show Commute tA uA from Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u).mul_right
+        (show Commute tA vA from Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v)
     exact hc.eq
   have hqenot : qH (z := z) D ⟨(e : G), heH⟩ ∉
       QP45.originalSubgroup.subgroupOf QA45.originalSubgroup := by
@@ -2014,7 +1945,7 @@ private theorem range_subset_tA_of_not_meets
   have hsub : ∀ q ∈ (lemma54MapE (z := z) D
       ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) E hE).range, q = 1 ∨ q = tA := by
     intro q hq
-    rcases (mem_closure_t_uv_iff q).mp (lemma54MapE_range_le (z := z) D E hE hq) with h | h | h | h
+    rcases (SpinFixedCardSigma.mem_closure_t_uv_iff q).mp (lemma54MapE_range_le (z := z) D E hE hq) with h | h | h | h
     · exact Or.inl h
     · exact Or.inr h
     · exact absurd (h ▸ hq) (fun hh => hcase (Or.inl hh))
@@ -2232,9 +2163,9 @@ theorem exists_conj_mem_lemma54W
   exact exists_conj_mem_lemma54W_of_alternatives (z := z) D h P hP hσ₂ hq₂ hc₂ hqτ hτ₁ hτ₂
     hjJ hjσ hw hσw hqγ hγσ (spin_fixed_t_or_of_singular_fixed_sigma hσw hqw)
 
-private theorem tA_mul_self : tA * tA = 1 := Subtype.ext t_sq
+private theorem tA_mul_self : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
 
-private theorem tau_mem_centralizer_sigma {σ₂ τ : ↥(H z)}
+public theorem tau_mem_centralizer_sigma {σ₂ τ : ↥(H z)}
     (hτ₁ : τ * sigma1Nine (z := z) D = sigma1Nine (z := z) D * τ) (hτ₂ : τ * σ₂ = σ₂ * τ) :
     (τ : G) ∈ centralizer ({((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)} : Set G) := by
   have h2 : τ * σ₂⁻¹ = σ₂⁻¹ * τ := (show Commute τ σ₂ from hτ₂).inv_right.eq
@@ -2264,7 +2195,7 @@ private theorem tau_mul_tau_mul_inv {τ x : ↥(H z)} (hτ : τ * τ = 1) (hx : 
 
 omit hN in
 omit [Finite G] in
-private theorem pi_inv_eq_pi (h : Tim79a.ParrottHyp z) (y : J z) :
+public theorem pi_inv_eq_pi (h : Tim79a.ParrottHyp z) (y : J z) :
     QuotientV.pi z y⁻¹ = QuotientV.pi z y := by
   rw [map_inv]
   have h2 : QuotientV.pi z y * QuotientV.pi z y = 1 := by

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoDFrameModule
 import CFSG.LocalAnalysis.StandardType.GGQTwoDFrameCfg
 import CFSG.LocalAnalysis.StandardType.GGQTwoDFrameMain
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitCoordStd
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
 
 public section
 
@@ -25,28 +26,12 @@ variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {m : ℕ}
   {ψ : Su F0 2 1 m →* G}
 
 omit [Finite F0] [CharP F0 2] in
-theorem qtwoDB19_diag_mul (c c' : Fin m → F0ˣ) :
-    qTwoChartTwoThree_diag (c * c') =
-      qTwoChartTwoThree_diag c * qTwoChartTwoThree_diag c' := by
-  apply Units.ext
-  simp only [Units.val_mul, qTwoChartTwoThree_diag]
-  rw [Matrix.diagonal_mul_diagonal]
-  congr 1
-
-omit [Finite F0] [CharP F0 2] in
 theorem qtwoDB19_diag_one :
     qTwoChartTwoThree_diag (1 : Fin m → F0ˣ) = 1 := by
   apply Units.ext
   simp only [Units.val_one, qTwoChartTwoThree_diag]
   rw [← Matrix.diagonal_one]
   congr 1
-
-omit [Finite F0] [CharP F0 2] in
-theorem qtwoDB19_diag_inv (c : Fin m → F0ˣ) :
-    qTwoChartTwoThree_diag c⁻¹ = (qTwoChartTwoThree_diag c)⁻¹ := by
-  have h : qTwoChartTwoThree_diag c * qTwoChartTwoThree_diag c⁻¹ = 1 := by
-    rw [← qtwoDB19_diag_mul, mul_inv_cancel, qtwoDB19_diag_one]
-  exact eq_inv_of_mul_eq_one_right h
 
 omit [Finite G] in
 theorem qtwoDB19_induces_mul {b₁ b₂ : G} {c₁ c₂ : Fin m → F0ˣ}
@@ -70,10 +55,10 @@ theorem qtwoDB19_induces_inv (hF0 : Nat.card F0 = 4) {b : G} {c : Fin m → F0ˣ
   obtain ⟨w, hw, hwψ⟩ := h v'
   have hwv : w = v := by
     apply Subtype.ext
-    rw [hw, hv', qtwoDB19_diag_inv]
+    rw [hw, hv', qtwoDB3_a1_diag_inv_diag]
     group
   refine ⟨v', ?_, ?_⟩
-  · rw [hv', qtwoDB19_diag_inv]
+  · rw [hv', qtwoDB3_a1_diag_inv_diag]
   · rw [← hwv, hwψ]
     group
 
@@ -134,7 +119,7 @@ theorem qtwoDB19_induces_one_const (hF0 : Nat.card F0 = 4)
       have h1 : (P : GL (Fin m) F0) * (qTwoChartTwoThree_diag c)⁻¹ * (P : GL (Fin m) F0)⁻¹ =
           qTwoChartTwoThree_diag (fun k => (c (σ k))⁻¹) := by
         have h := qTwoChartTwoThree_perm_conj_diag (u := P) (σ := σ) hPvec c⁻¹
-        rw [hσself, qtwoDB19_diag_inv] at h
+        rw [hσself, qtwoDB3_a1_diag_inv_diag] at h
         simpa [Pi.inv_apply] using h
       calc ((u' * P⁻¹ : Su F0 2 1 m) : GL (Fin m) F0)
           = (u' : GL (Fin m) F0) * (P : GL (Fin m) F0)⁻¹ := rfl
@@ -199,9 +184,6 @@ section BetaFields
 variable {Bs : Subgroup G} {L : Subgroup G} {𝒦 : Finset (Subgroup G)} {m : ℕ} {ι : Type}
   {M : CoxeterMatrix ι} {e : M.Group ≃* ↥(ggAutomizerJoin L Bs 𝒦)}
   {β : Additive ↥Bs ≃+ DVec m}
-
-theorem qtwoDB19_ofMul_toMul {α : Type*} [Mul α] (s : Additive α) :
-    Additive.ofMul (Additive.toMul s) = s := rfl
 
 omit [Finite G] in
 theorem qtwoDB19_dEven_le_map (e' : Fin m ≃ ι)

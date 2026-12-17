@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitMono2
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitPerf
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitS5
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitSolvP
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -19,15 +20,6 @@ structure LitMonoData {G : Type*} [Group G] (A M : Subgroup G) : Prop where
   A_le : A ≤ M
   cent : centralizer (M : Set G) = ⊥
   min : ∀ K : Subgroup G, K.Normal → K ≠ ⊥ → M ≤ K
-
-private theorem lit_isPerfect_of_isSimpleGroup_of_not_comm {Y : Type*} [Group Y]
-    (hY : IsSimpleGroup Y) (hnc : ¬ ∀ a b : Y, a * b = b * a) : Group.IsPerfect Y := by
-  rw [Group.isPerfect_def]
-  rcases hY.eq_bot_or_eq_top_of_normal (commutator Y) with h | h
-  · exfalso
-    have : IsMulCommutative Y := (commutator_eq_bot_iff Y).mp h
-    exact hnc fun a b => mul_comm a b
-  · exact h
 
 theorem lit_monoData {G : Type} [Group G] [Finite G] {A : Subgroup G}
     {φ : ↥(normalizer (A : Set G)) →* Equiv.Perm (Fin 6)} (h : LitBar A φ) :
@@ -60,7 +52,7 @@ theorem lit_hat {X G : Type} [Group X] [Finite X] [Group G] [Finite G] {Z A : Su
     intro h
     exact d.nonab fun a ha b hb => congrArg Subtype.val (h ⟨a, ha⟩ ⟨b, hb⟩)
   have hMperf : ⁅M, M⁆ = M :=
-    Subgroup.isPerfect_iff.mp (lit_isPerfect_of_isSimpleGroup_of_not_comm d.simple hnc)
+    Subgroup.isPerfect_iff.mp (isPerfect_of_isSimpleGroup_of_not_comm d.simple hnc)
   have hHmap : (litPerf (M.comap π)).map π = M := lit_perf_map hπ hMperf
   have hKnorm : (M.comap π).Normal := d.normal.comap π
   have hHnorm : (litPerf (M.comap π)).Normal := litPerf_normal (M.comap π)

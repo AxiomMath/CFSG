@@ -60,7 +60,7 @@ theorem z4o_exists_c [Finite G] {t : G} {L S : Subgroup G} (F : Sec12Frame t L S
   have hxxK := F.centB (x * x) (mul_mem hxN hxN) hxx_comm
   have hcomm : ∀ b ∈ secB S L, ∀ k ∈ centralizer (L : Set G), b * k = k * b :=
     fun b hb k hk => Subgroup.mem_centralizer_iff.mp hk b (F.bdata.1 hb)
-  obtain ⟨b', hb', k, hk, hxxk⟩ := exists_mul_of_mem_sup_of_commute hcomm hxxK
+  obtain ⟨b', hb', k, hk, hxxk⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hxxK
   have hkYc : k ∈ (secM t S L ⊓ L) ⊔ S := by
     have e : k = b'⁻¹ * (x * x) := by rw [hxxk]; group
     rw [e]

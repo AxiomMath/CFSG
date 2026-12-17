@@ -142,7 +142,6 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5115
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate7000

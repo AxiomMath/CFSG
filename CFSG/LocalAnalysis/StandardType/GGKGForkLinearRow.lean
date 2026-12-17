@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkRows
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLattice
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBAutCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -67,7 +69,7 @@ private theorem ggKGTa_diagSL_mul {d p : ℕ} {K : Type} [Field K] [NeZero p]
 private theorem ggKGTa_diagSL_pow {d p : ℕ} {K : Type} [Field K] [NeZero p]
     (u : Kˣ) (hu : u ^ p = 1) (hord : orderOf u = p) (f : ↥(sumZero d p)) :
     ggKGTa_diagSL u hu hord f ^ p = 1 := by
-  refine TypeA.pow_eq_one_of_pow_diagonal (D := ggKGTa_diagSL u hu hord f) rfl (fun k => ?_)
+  refine pow_eq_one_of_pow_diagonal (D := ggKGTa_diagSL u hu hord f) rfl (fun k => ?_)
   show (((UModel.uvec hu f k : Kˣ) : K)) ^ p = 1
   simpa using congrArg (fun x : Kˣ => (x : K)) (UModel.uvec_pow_eq_one hu f k)
 
@@ -245,7 +247,7 @@ theorem recipeLinear_lattice {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -257,13 +259,13 @@ theorem recipeLinear_lattice {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
   rcases (show d ≤ 3 ∨ 4 ≤ d by omega) with hd3 | hd4
-  · exact ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL hd)),
       ggTorusLattice_of_mulEquiv (recipeEquiv d K) hI
         (ggTorusLattice_psl_small hp hpK (by omega) hd3 hpd')⟩
   · have hsec : SLHasSections d K :=
       slHasSections_of_card (by omega) (by omega) (by omega) (by omega)
-    exact ⟨d - 1, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+    exact ⟨d - 1, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_coprime hp hpK hd hpd' hsec),
       ggTorusLattice_of_mulEquiv (recipeEquiv d K) hI
         (ggTorusLattice_psl_coprime hp hp2 hpK hd4 hpd' hsec)⟩
@@ -283,7 +285,7 @@ theorem ggKGTwoOn_typeA : GGKGTwoOn fun p lab => GGTypeALabel p lab := by
     subst h hl3
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
-    have hp2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hn hpn
+    have hp2 := ne_two_of_dvd_two_pow_sub_one hn hpn
     refine TypeA.recipeLinear_lattice hp hpn ⟨n, rfl⟩ (by norm_num) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
@@ -292,7 +294,7 @@ theorem ggKGTwoOn_typeA : GGKGTwoOn fun p lab => GGTypeALabel p lab := by
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
     have hpn' : p ∣ 2 ^ (2 * n) - 1 := by rw [mul_comm, pow_mul]; exact hpn
-    have hp2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
+    have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
     refine TypeA.recipeLinear_lattice hp hpn ⟨2 * n, by rw [mul_comm, pow_mul]⟩ le_rfl
       (fun h2 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)) hQ
 

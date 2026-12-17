@@ -4,6 +4,9 @@ module
 public import CFSG.Certificates.Kernel.M24L2.L2DSound
 public import CFSG.Certificates.Kernel.M24L2.BfsClose
 public import Certificates.Data.Kernel.M24L2.FC
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -266,6 +269,7 @@ theorem find?_fst_of_nodup {β : Type} : ∀ {l : List (Nat × β)} {e : Nat × 
       rw [List.find?_cons_of_neg (by simpa using hne)]
       exact find?_fst_of_nodup hnd.2 he
 
+set_option shiftLeft.threshold 550000 in
 theorem dQ_nodup : (dQ.map Prod.fst).Nodup := by
   have h := ti_loop (lets := List.finRange 3) (lc := dC) (N := 2 ^ 20) (keyN := fun c => c)
     (fun c hc => hc) 2048 0 _ (ti_init (fun c hc => hc) idC_lt)
@@ -362,7 +366,7 @@ theorem mkReps_step {C : List Nat} (hC : ∀ e ∈ C, e ∈ (mkCtx ()).codes) {v
     (hv : v ∈ (mkCtx ()).codes) {acc : List Nat} (hacc : ∀ x ∈ acc, x ∈ (mkCtx ()).codes) :
     (acc.any fun r => C.any fun e => (mkCtx ()).conjEq e v r) =
       acc.any fun r => C.any fun e => conjEqK e v r :=
-  any_mem_congr fun r hr => any_mem_congr fun e he' => conjEq_eq hR (hC e he') hv (hacc r hr)
+  KTabPack.any_congr_mem fun r hr => KTabPack.any_congr_mem fun e he' => conjEq_eq hR (hC e he') hv (hacc r hr)
 
 theorem mkReps_eq {C : List Nat} (hC : ∀ e ∈ C, e ∈ (mkCtx ()).codes) (G : List Nat) :
     ∀ (acc : List Nat), (∀ x ∈ G, x ∈ (mkCtx ()).codes) → (∀ x ∈ acc, x ∈ (mkCtx ()).codes) →
@@ -419,8 +423,8 @@ theorem fcTree_eq {dl : List Nat} (hdl : ∀ e ∈ dl, e ∈ (mkCtx ()).codes) (
     unfold Ctx8.fcTree fcTreeK
     have hC : (dl.filter fun e => P.all fun p => commT ((mkCtx ()).tab e) ((mkCtx ()).tab p)) =
         dl.filter fun e => P.all fun p => commK e p := by
-      refine List.filter_congr fun e he => all_mem_congr fun p hp => ?_
-      rw [tab_of_mem hR (hdl e he), tab_of_mem hR (hP p hp), commT_tabC']
+      refine List.filter_congr fun e he => all_eq_of fun p hp => ?_
+      rw [tab_of_mem hR (hdl e he), tab_of_mem hR (hP p hp), commT_tabC]
     have hG : (dl.filter fun v => (mkCtx ()).goodC (cs.getD P.length default)
         ((mkCtx ()).asg (P ++ [v]))) =
         dl.filter fun v => goodCK (cs.getD P.length default) (asgK (P ++ [v])) := by
@@ -460,11 +464,11 @@ theorem fcTree_eq {dl : List Nat} (hdl : ∀ e ∈ dl, e ∈ (mkCtx ()).codes) (
       · exact hG'v r h
     have e1 : (G.all fun v => R.any fun r => C.any fun e => (mkCtx ()).conjEq e v r) =
         G.all fun v => R.any fun r => C.any fun e => conjEqK e v r :=
-      all_mem_congr fun v hv => any_mem_congr fun r hr => any_mem_congr fun e he =>
+      all_eq_of fun v hv => KTabPack.any_congr_mem fun r hr => KTabPack.any_congr_mem fun e he =>
         conjEq_eq hR (hCv e he) (hGv v hv) (hRv r hr)
     have e2 : (R.all fun r => (mkCtx ()).fcTree dl cs thc fuel (P ++ [r])) =
         R.all fun r => fcTreeK dl cs thc fuel (P ++ [r]) := by
-      refine all_mem_congr fun r hr => fcTree_eq hdl cs thc fuel (P ++ [r]) ?_
+      refine all_eq_of fun r hr => fcTree_eq hdl cs thc fuel (P ++ [r]) ?_
       intro p hp
       rcases List.mem_append.1 hp with hp | hp
       · exact hP p hp

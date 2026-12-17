@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.BProg.B1.PilotS1Facts
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -15,12 +18,6 @@ open scoped MatrixGroups commutatorElement
 section SL2Three
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem isSolvable_sl2_three (hF3 : Nat.card F = 3) : Group.IsSolvable SL(2, F) := by
-  have : Group.IsSolvable (GL (Fin 2) F) :=
-    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable F
-      (Or.inr hF3)
-  exact Group.isSolvable_of_isSolvable_injective Matrix.SpecialLinearGroup.toGL_injective
 
 @[expose] noncomputable def slMapEquiv {R S : Type} [CommRing R] [CommRing S] (f : R ≃+* S) :
     SL(2, R) ≃* SL(2, S) :=
@@ -51,7 +48,7 @@ theorem inf_pPrimeCore_eq_one_of_sl2 {H : Type*} [Group H] [Finite H] {M : Subgr
     rw [Nat.not_odd_iff_even] at hne
     obtain ⟨n, hn⟩ := exists_prime_orderOf_dvd_card' (G := ↥N) 2 (even_iff_two_dvd.1 hne)
     have hmem : (((n : ↥M)) : H) ∈ pPrimeCore 2 H := n.2
-    have hodd' := odd_orderOf_of_mem_pPrimeCore hmem
+    have hodd' := ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hmem
     rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hn] at hodd'
     exact absurd hodd' (by decide)
   have hbot := normal_odd_of_equiv_sl2 hodd h3 e N hN hNodd
@@ -98,7 +95,7 @@ theorem SplitAt.pPrimeCore_eq_bot_three (hF3 : Nat.card F = 3) (h : SplitAt F Y 
     simpa using h2
   have hYO : ∀ m ∈ A₁ ⊔ A₂, m ∈ O → m = 1 := by
     intro m hm hmO
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hA₁₂ hm
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hA₁₂ hm
     have hc12 : Commute a₁ a₂ := hA₁₂ a₁ ha₁ a₂ ha₂
     have hconj : ∀ a : ↥H, ⁅a, a₁ * a₂⁆ ∈ O := by
       intro a
@@ -124,7 +121,7 @@ theorem SplitAt.pPrimeCore_eq_bot_three (hF3 : Nat.card F = 3) (h : SplitAt F Y 
     have h1 : a₁ ^ 2 = 1 := hsq A₁ hZ₁ a₁ ha₁ hc₁
     have h2 : a₂ ^ 2 = 1 := hsq A₂ hZ₂ a₂ ha₂ hc₂
     have hm2 : (a₁ * a₂) ^ 2 = 1 := by rw [hc12.mul_pow, h1, h2, one_mul]
-    have hodd' := odd_orderOf_of_mem_pPrimeCore hmO
+    have hodd' := ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hmO
     have hdvd : orderOf (a₁ * a₂) ∣ 2 := orderOf_dvd_of_pow_eq_one hm2
     have : orderOf (a₁ * a₂) = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h' | h'
@@ -134,13 +131,13 @@ theorem SplitAt.pPrimeCore_eq_bot_three (hF3 : Nat.card F = 3) (h : SplitAt F Y 
   rw [eq_bot_iff]
   intro o ho
   have hosq : o * o ∈ A₁ ⊔ A₂ := by
-    obtain ⟨j₁, hj₁, j₂, hj₂, hjj⟩ := mem_sup_of_commute h.commute
+    obtain ⟨j₁, hj₁, j₂, hj₂, hjj⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.commute
       (h.sq_mem (by omega) (o : X) o.2.2 (Subgroup.mem_centralizer_singleton_iff.1 o.2.1))
     have : o * o = (⟨j₁, hJ₁H hj₁⟩ : ↥H) * ⟨j₂, hJ₂H hj₂⟩ := Subtype.ext hjj
     rw [this]
     exact Subgroup.mul_mem_sup hj₁ hj₂
   have hoo : o * o = 1 := hYO _ hosq (O.mul_mem ho ho)
-  have hodd' := odd_orderOf_of_mem_pPrimeCore ho
+  have hodd' := ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core ho
   have hdvd : orderOf o ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hoo)
   have : orderOf o = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h' | h'
@@ -164,7 +161,7 @@ theorem SplitAt.pLayerOf_eq_bot_three (hF3 : Nat.card F = 3) (h : SplitAt F Y z 
   obtain ⟨e₂⟩ := h.equiv₂
   have e₁' : ↥A₁ ≃* SL(2, F) := (Subgroup.subgroupOfEquivOfLe hJ₁H).trans e₁
   have e₂' : ↥A₂ ≃* SL(2, F) := (Subgroup.subgroupOfEquivOfLe hJ₂H).trans e₂
-  have hsl : Group.IsSolvable SL(2, F) := isSolvable_sl2_three hF3
+  have hsl : Group.IsSolvable SL(2, F) := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three hF3
   have hs₁ : Group.IsSolvable ↥A₁ := Group.isSolvable_of_isSolvable_injective
     (f := e₁'.toMonoidHom) e₁'.injective
   have hs₂ : Group.IsSolvable ↥A₂ := Group.isSolvable_of_isSolvable_injective
@@ -193,7 +190,7 @@ theorem SplitAt.pLayerOf_eq_bot_three (hF3 : Nat.card F = 3) (h : SplitAt F Y z 
     have h2 : ⁅Lg, Lg⁆ ≤ A₁ ⊔ A₂ := by
       rw [Subgroup.commutator_le]
       intro g₁ _ g₂ _
-      obtain ⟨j₁, hj₁, j₂, hj₂, hjj⟩ := mem_sup_of_commute h.commute
+      obtain ⟨j₁, hj₁, j₂, hj₂, hjj⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.commute
         (h.comm (g₁ : X) g₁.2.2 (g₂ : X) g₂.2.2 (Subgroup.mem_centralizer_singleton_iff.1 g₁.2.1)
           (Subgroup.mem_centralizer_singleton_iff.1 g₂.2.1))
       have : ⁅g₁, g₂⁆ = (⟨j₁, hJ₁H hj₁⟩ : ↥H) * ⟨j₂, hJ₂H hj₂⟩ := Subtype.ext hjj
@@ -216,7 +213,7 @@ theorem SplitAt.pLayerOf_eq_bot_three (hF3 : Nat.card F = 3) (h : SplitAt F Y z 
     intro k hk k' hk'
     rw [← hmap] at hk'
     obtain ⟨ℓ, hℓ, rfl⟩ := hk'
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hA₁₂ (hLY hℓ)
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hA₁₂ (hLY hℓ)
     have e1 := hc₁ k hk (π a₁) ⟨a₁, ha₁, rfl⟩
     have e2 := hc₂ k hk (π a₂) ⟨a₂, ha₂, rfl⟩
     rw [map_mul, ← mul_assoc, e1, mul_assoc, e2, mul_assoc]
@@ -278,7 +275,7 @@ theorem SplitAt.extLayer2_eq_three (hF3 : Nat.card F = 3) (h : SplitAt F Y z u J
     extLayer2 J₁ = J₁ := by
   obtain ⟨e₁⟩ := h.equiv₁
   unfold extLayer2
-  have hsl : Group.IsSolvable SL(2, F) := isSolvable_sl2_three hF3
+  have hsl : Group.IsSolvable SL(2, F) := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three hF3
   have hsJ : Group.IsSolvable ↥J₁ := Group.isSolvable_of_isSolvable_injective
     (f := e₁.toMonoidHom) e₁.injective
   have hpl : pLayerOf 2 J₁ = ⊥ := by

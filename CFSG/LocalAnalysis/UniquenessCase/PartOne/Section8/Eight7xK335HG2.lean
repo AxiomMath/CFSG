@@ -45,10 +45,10 @@ theorem k335G2Local_holds
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp w.2 ⟨s, hs⟩).symm
   have : Fintype K := Fintype.ofFinite K
   rcases hcase with ⟨hcard, hmod, ⟨e⟩⟩ | ⟨hcard, hmod, ⟨e⟩⟩
-  · obtain ⟨φ, hφ, S', hS', hS'φ⟩ := k335_exists_sylow_le_range (k335_isSylowOf_top S) hSw e
+  · obtain ⟨φ, hφ, S', hS', hS'φ⟩ := k335_exists_sylow_le_range (isSylowOf_top_of_sylow_three S) hSw e
     exact ⟨K, hKf, inferInstance, CFSG.Open.StatedSL 3 K, Or.inl ⟨hmod, hcard, rfl⟩, φ, hφ,
       S', hS', hS'φ⟩
-  · obtain ⟨φ, hφ, S', hS', hS'φ⟩ := k335_exists_sylow_le_range (k335_isSylowOf_top S) hSw e
+  · obtain ⟨φ, hφ, S', hS', hS'φ⟩ := k335_exists_sylow_le_range (isSylowOf_top_of_sylow_three S) hSw e
     exact ⟨K, hKf, inferInstance, CFSG.Open.StatedSU 3 (p ^ f) K, Or.inr ⟨hmod, hcard, rfl⟩, φ,
       hφ, S', hS', hS'φ⟩
 

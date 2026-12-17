@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5TorusCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -21,21 +23,10 @@ variable {K : Type} [Field K] [Finite K]
     exact ⟨-x, (s16c11_case5_rhoU_inv x x).symm⟩
 
 omit [Finite K] in
-private theorem s16c11_case5_sa_eq_def [CharP K 2] (a : K) :
-    s16c11_case5_sa a = s16c11_case5_rhoU a a * s16c11_case5_sigma := by
-  refine MulEquiv.ext fun X => Multiplicative.toAdd.injective ?_
-  show Multiplicative.toAdd (s16c11_case5_sa a
-      (Multiplicative.ofAdd (Multiplicative.toAdd X))) =
-    Multiplicative.toAdd ((s16c11_case5_rhoU a a * s16c11_case5_sigma (K := K))
-      (Multiplicative.ofAdd (Multiplicative.toAdd X)))
-  rw [MulAut.mul_apply, s16c11_case5_sigma_ofAdd, s16c11_case5_rhoU_toAdd,
-    s16c11_case5_sa_toAdd]
-
-omit [Finite K] in
 private theorem s16c11_case5_rhoU_sigma_mul_sa [CharP K 2] (p q a : K) :
     s16c11_case5_rhoU p q * s16c11_case5_sigma * s16c11_case5_sa a =
       s16c11_case5_rhoU (p + a) (q + a) := by
-  rw [s16c11_case5_sa_eq_def]
+  rw [s16c11_case5_sa_eq]
   calc s16c11_case5_rhoU p q * s16c11_case5_sigma *
         (s16c11_case5_rhoU a a * s16c11_case5_sigma)
       = s16c11_case5_rhoU p q *
@@ -80,7 +71,7 @@ private theorem s16c11_case5_sa_notMem_V [CharP K 2] (a : K) :
   intro h
   apply s16c11_case5_sigma_notMem_V (K := K)
   have h1 : (s16c11_case5_rhoU a a)⁻¹ * s16c11_case5_sa a = s16c11_case5_sigma := by
-    rw [s16c11_case5_sa_eq_def]; group
+    rw [s16c11_case5_sa_eq]; group
   rw [← h1]
   exact s16c11_case5_V.mul_mem
     (s16c11_case5_V.inv_mem (s16c11_case5_rhoU_mem_V a a)) h
@@ -130,7 +121,7 @@ theorem s16c11_case5_mem_Delta {x : MulAut (VM K)} :
 
 theorem s16c11_case5_card_Delta (hK : Nat.card K = 4) :
     Nat.card ↥(s16c11_case5_Delta (K := K)) = 4 := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   have hinj : Function.Injective (fun a : K => s16c11_case5_rhoU a a) :=
     fun _ _ h => (s16c11_case5_rhoU_injective h).1
   change Nat.card (Set.range (fun a : K => s16c11_case5_rhoU a a)) = 4
@@ -139,7 +130,7 @@ theorem s16c11_case5_card_Delta (hK : Nat.card K = 4) :
 theorem s16c11_case5_exists_sa_mem (hK : Nat.card K = 4) {A : Subgroup (MulAut (VM K))}
     (hA : A ∈ E3.aSet 2 (s16c11_case5_S0 (K := K))) (hAV : ¬ A ≤ s16c11_case5_V) :
     ∃ a : K, s16c11_case5_sa a ∈ A := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   have hx : ∃ x : MulAut (VM K), x ∈ A ∧ x ∉ s16c11_case5_V := by
     by_contra h
     exact hAV fun x hxA => by
@@ -173,14 +164,14 @@ theorem s16c11_case5_exists_sa_mem (hK : Nat.card K = 4) {A : Subgroup (MulAut (
       exact hsum.symm
     refine ⟨a, ?_⟩
     have hsa : s16c11_case5_sa a = x := by
-      rw [s16c11_case5_sa_eq_def, hx', hb]
+      rw [s16c11_case5_sa_eq, hx', hb]
     rwa [hsa]
 
 theorem s16c11_case5_inf_V_le_Delta (hK : Nat.card K = 4) {A : Subgroup (MulAut (VM K))}
     (hA : A ∈ E3.aSet 2 (s16c11_case5_S0 (K := K))) {a : K}
     (hsa : s16c11_case5_sa a ∈ A) :
     A ⊓ s16c11_case5_V ≤ s16c11_case5_Delta := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   rintro y hy
   rw [Subgroup.mem_inf] at hy
   obtain ⟨hyA, hyV⟩ := hy
@@ -190,11 +181,11 @@ theorem s16c11_case5_inf_V_le_Delta (hK : Nat.card K = 4) {A : Subgroup (MulAut 
   have hcomm := hA.2.2.1.1 (s16c11_case5_rhoU p q) hyA (s16c11_case5_sa a) hsa
   have hleft : s16c11_case5_rhoU p q * s16c11_case5_sa a =
       s16c11_case5_rhoU (p + a) (q + a) * s16c11_case5_sigma := by
-    rw [s16c11_case5_sa_eq_def]
+    rw [s16c11_case5_sa_eq]
     rw [← mul_assoc, s16c11_case5_rhoU_mul]
   have hright : s16c11_case5_sa a * s16c11_case5_rhoU p q =
       s16c11_case5_rhoU (a + q) (a + p) * s16c11_case5_sigma := by
-    rw [s16c11_case5_sa_eq_def, mul_assoc]
+    rw [s16c11_case5_sa_eq, mul_assoc]
     rw [show s16c11_case5_sigma * s16c11_case5_rhoU p q =
         s16c11_case5_rhoU q p * s16c11_case5_sigma by
       calc s16c11_case5_sigma * s16c11_case5_rhoU p q
@@ -218,7 +209,7 @@ theorem s16c11_case5_inf_V_le_Delta (hK : Nat.card K = 4) {A : Subgroup (MulAut 
 theorem s16c11_case5_card_eq_two_mul (hK : Nat.card K = 4) {A : Subgroup (MulAut (VM K))}
     (hA : A ∈ E3.aSet 2 (s16c11_case5_S0 (K := K))) (hAV : ¬ A ≤ s16c11_case5_V) :
     Nat.card ↥A = 2 * Nat.card ↥(A ⊓ s16c11_case5_V) := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   obtain ⟨a, hsa⟩ := s16c11_case5_exists_sa_mem hK hA hAV
   have hindex : (A ⊓ s16c11_case5_V).relIndex A = 2 := by
     rw [Subgroup.relIndex_eq_two_iff_exists_notMem_and]
@@ -241,14 +232,14 @@ theorem s16c11_case5_card_eq_two_mul (hK : Nat.card K = 4) {A : Subgroup (MulAut
 theorem s16c11_case5_Delta_le (hK : Nat.card K = 4) {A : Subgroup (MulAut (VM K))}
     (hA : A ∈ E3.aSet 2 (s16c11_case5_S0 (K := K))) (hAV : ¬ A ≤ s16c11_case5_V) :
     s16c11_case5_Delta ≤ A := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, hsa⟩ := s16c11_case5_exists_sa_mem hK hA hAV
   have hinf_le : A ⊓ s16c11_case5_V ≤ s16c11_case5_Delta :=
     s16c11_case5_inf_V_le_Delta hK hA hsa
   have hcard2 := s16c11_case5_card_eq_two_mul hK hA hAV
   have hcardA : 4 ≤ Nat.card ↥A := by
-    have hP : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+    have hP : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
     have hm : 2 ≤ E3.mQuot A ⊥ := E3.le_mQuot_bot_of_mem_aSet hA
     have h := E3.card_eq_two_pow_mul hP (bot_le : (⊥ : Subgroup (MulAut (VM K))) ≤ A)
     rw [Subgroup.card_bot, mul_one] at h
@@ -332,7 +323,7 @@ theorem s16c11_case5_Delta_le (hK : Nat.card K = 4) {A : Subgroup (MulAut (VM K)
 theorem s16c11_case5_eq_Delta_sup_sigma (hK : Nat.card K = 4) {A : Subgroup (MulAut (VM K))}
     (hA : A ∈ E3.aSet 2 (s16c11_case5_S0 (K := K))) (hAV : ¬ A ≤ s16c11_case5_V) :
     A = s16c11_case5_Delta ⊔ Subgroup.zpowers (s16c11_case5_sigma (K := K)) := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   obtain ⟨a, hsa⟩ := s16c11_case5_exists_sa_mem hK hA hAV
   have hDelta : s16c11_case5_Delta ≤ A := s16c11_case5_Delta_le hK hA hAV
   have hinf : A ⊓ s16c11_case5_V ≤ s16c11_case5_Delta :=
@@ -342,7 +333,7 @@ theorem s16c11_case5_eq_Delta_sup_sigma (hK : Nat.card K = 4) {A : Subgroup (Mul
       hDelta (s16c11_case5_mem_Delta.mpr ⟨a, rfl⟩)
     have h2 : (s16c11_case5_rhoU a a)⁻¹ * s16c11_case5_sa a =
         s16c11_case5_sigma := by
-      rw [s16c11_case5_sa_eq_def]; group
+      rw [s16c11_case5_sa_eq]; group
     rw [← h2]
     exact A.mul_mem (A.inv_mem h1) hsa
   refine le_antisymm ?_ (sup_le hDelta (Subgroup.zpowers_le.mpr hsigma))

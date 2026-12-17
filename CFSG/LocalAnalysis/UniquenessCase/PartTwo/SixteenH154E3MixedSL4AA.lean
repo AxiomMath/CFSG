@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4AAA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4AAB
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -54,31 +56,6 @@ theorem s16h_sl4_z0_le_Z (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V 
       (K := conjSubgroup (wSub ⊥ V hV L) x)).1 hLcentWx
   exact le_inf inf_le_left (inf_le_right.trans hWxcentL)
 
-omit [Finite G] in
-private theorem s16h_sl4_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro h
-    have hx : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 h
-    rw [mem_modNull] at hx
-    exact IntMod.val_injective (by simpa using hx)
-  · rintro rfl
-    exact map_one _
-
-omit [Finite G] in
-private theorem s16h_sl4_card_preTil_bot {V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (S : Subgroup (Vtil ⊥ V hV)) :
-    Nat.card ↥(preTil ⊥ V hV S) = Nat.card ↥S := by
-  unfold preTil
-  rw [Subgroup.card_map_of_injective (f := valHom V hV)
-    (K := S.comap (mkTil ⊥ V hV)) (fun x y h => IntMod.val_injective h)]
-  rw [← Subgroup.card_map_of_injective (f := mkTil ⊥ V hV)
-    (K := S.comap (mkTil ⊥ V hV)) (s16h_sl4_mkTil_bot_injective hV),
-    Subgroup.map_comap_eq_self_of_surjective (mkTil_surjective ⊥ V hV) S]
-
 theorem s16h_sl4_card_Z (D : Data G) (hJP : K_JonesParshallH1) {V L : Subgroup G}
     (h : Setting16 D ⊥ V L)
     (hrow : s16h_H5RowSL2 (lBar ⊥ V h.hyp151.isElemAbelian L)
@@ -94,11 +71,11 @@ theorem s16h_sl4_card_Z (D : Data G) (hJP : K_JonesParshallH1) {V L : Subgroup G
       fixV (lBar ⊥ V h.hyp151.isElemAbelian L)
   have hZeq : wSub ⊥ V h.hyp151.isElemAbelian L ⊓ Subgroup.centralizer (L : Set G) =
       preTil ⊥ V h.hyp151.isElemAbelian Sbar :=
-    s16h_wSub_inf_centralizer_eq_preTil D h
+    s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h
   have hcard_pre : Nat.card ↥(preTil ⊥ V h.hyp151.isElemAbelian Sbar) =
-      Nat.card ↥Sbar := s16h_sl4_card_preTil_bot h.hyp151.isElemAbelian Sbar
+      Nat.card ↥Sbar := s16h_mixed_card_preTil_bot h.hyp151.isElemAbelian Sbar
   have hsq : ∀ y : Vtil ⊥ V h.hyp151.isElemAbelian, y ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
+    s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
   have hcardS : Nat.card ↥Sbar = 2 ^ rk ↥Sbar := CFSG.Quasithin.card_eq_two_pow hsq Sbar
   have hrk : rk ↥Sbar ≤ 2 :=
     (hJP (Vtil ⊥ V h.hyp151.isElemAbelian) hsq (lBar ⊥ V h.hyp151.isElemAbelian L)).2
@@ -112,17 +89,6 @@ theorem s16h_sl4_card_Z (D : Data G) (hJP : K_JonesParshallH1) {V L : Subgroup G
     omega
   rw [hZeq, hcard_pre, hcardS, hrk2]
   norm_num
-
-private theorem s16h_sl4_eq_of_ne_one_of_card_le_two {H : Type*} [Group H] [Finite H]
-    (hcard : Nat.card H ≤ 2) {a b : H} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hcase : Nat.card H = 1 ∨ Nat.card H = 2 := by omega
-  rcases hcase with h1 | h2
-  · have : Subsingleton H :=
-      (Finite.card_le_one_iff_subsingleton (α := H)).mp (le_of_eq h1)
-    exact absurd (Subsingleton.elim a 1) ha
-  · obtain ⟨y, _, huniq⟩ := (Nat.card_eq_two_iff' (1 : H)).mp h2
-    exact (huniq a ha).trans (huniq b hb).symm
 
 theorem s16h_sl4_bot_or_eq_of_card_four {Z₀ Z : Subgroup G} {d : G}
     (hZ₀Z : Z₀ ≤ Z) (hZcard : Nat.card ↥Z = 4)
@@ -166,8 +132,8 @@ theorem s16h_sl4_bot_or_eq_of_card_four {Z₀ Z : Subgroup G} {d : G}
         _ = d⁻¹ * 1 * d := by rw [h1]
         _ = 1 := by group
     have heq : z = ⟨d * (z : G) * d⁻¹, hdz⟩ :=
-      s16h_sl4_eq_of_ne_one_of_card_le_two
-        (H := ↥Z₀) (by omega) hz1 (fun h => hdz1 (congrArg Subtype.val h))
+      eq_of_ne_one_of_card_le_two
+        (E := ↥Z₀) (by omega) hz1 (fun h => hdz1 (congrArg Subtype.val h))
     have hzfix : d * (z : G) * d⁻¹ = (z : G) := (congrArg Subtype.val heq).symm
     exact hz1 (Subtype.ext (hfpf (z : G) (hZ₀Z hz) hzfix))
   · right

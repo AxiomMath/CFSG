@@ -252,11 +252,11 @@ theorem exists_e9 [Finite V] {S : Subgroup (V ≃ₗ[ZMod 2] V)} (hS : IsSylowTw
     · rw [inf_top_eq]
       exact isSylowTwoOf_T8_top
   have hT' : IsSylowTwoOf ((T8 ⊓ M.K).map p4insporth_perm8Hom) (M.K.map p4insporth_perm8Hom) :=
-    isSylowTwoOf_map_of_injective p4insporth_perm8Hom_injective hT8K
+    GroupTheory.PermSylowTwo.isSylowTwoOf_map_of_injective p4insporth_perm8Hom_injective hT8K
   have hS' : IsSylowTwoOf (S.map (p4insporth_cg M.ι).toMonoidHom)
       (M.K.map p4insporth_perm8Hom) := by
     rw [← M.hΓ]
-    exact isSylowTwoOf_map_of_injective (p4insporth_cg M.ι).injective hS
+    exact GroupTheory.PermSylowTwo.isSylowTwoOf_map_of_injective (p4insporth_cg M.ι).injective hS
   obtain ⟨γ, hγ, hγT⟩ := exists_conj_eq_of_isSylowTwoOf hS' hT'
   obtain ⟨g, hgK, rfl⟩ := hγ
   set w := p4insporth_perm8Hom g (M.ι v) with hw

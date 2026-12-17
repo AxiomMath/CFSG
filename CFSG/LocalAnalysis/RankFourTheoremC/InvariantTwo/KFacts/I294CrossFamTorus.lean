@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamOrder
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryO.GL3
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -104,7 +105,7 @@ theorem isMulCommutative_of_isPGroup_GL (hp2 : Odd p) (hpK : ¬ p ∣ Nat.card K
     intro hd
     have h1 := (dvd_iff_multiplicity_ne_zero hI0).1 hd
     omega
-  exact CFSG.SignalizerFunctorTheorem.McBride.UnitaryO.isMulCommutative_of_isPGroup_of_not_dvd_index
+  exact isMulCommutative_of_isPGroup_of_not_dvd_index
     T hidx hP
 
 theorem le_pRank_GL (_hpK : ¬ p ∣ Nat.card K) {e : ℕ} (he : 0 < e)

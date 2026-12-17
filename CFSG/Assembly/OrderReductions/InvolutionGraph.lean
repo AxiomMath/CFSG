@@ -15,6 +15,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.TensorProduct.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -74,22 +75,6 @@ theorem reachable_of_commute {group : Type*} [Group group]
   left_inv involution := rfl
   right_inv involution := rfl
 
-theorem exists_central_involution (group : Type*) [Group group] [Finite group]
-    [Nontrivial group] (two_group : IsPGroup 2 group) :
-    ∃ element : group, orderOf element = 2 ∧ element ∈ Subgroup.center group := by
-  have : Fact (Nat.Prime 2) := ⟨by decide⟩
-  let _ : Nontrivial (Subgroup.center group) := two_group.center_nontrivial
-  have center_two_group : IsPGroup 2 (Subgroup.center group) :=
-    two_group.of_injective (Subgroup.center group).subtype Subtype.val_injective
-  obtain ⟨exponent, positive, center_order⟩ :=
-    center_two_group.nontrivial_iff_card.mp inferInstance
-  have divides : 2 ∣ Nat.card (Subgroup.center group) := by
-    rw [center_order]
-    exact dvd_pow_self 2 (by omega : exponent ≠ 0)
-  obtain ⟨element, element_order⟩ := exists_prime_orderOf_dvd_card' 2 divides
-  refine ⟨element.val, ?_, element.property⟩
-  rwa [Subgroup.orderOf_coe]
-
 theorem two_group_reachable (group : Type*) [Group group] [Finite group]
     (two_group : IsPGroup 2 group) (first second : Involution group) :
     (commutingGraph group).Reachable first second := by
@@ -99,7 +84,7 @@ theorem two_group_reachable (group : Type*) [Group group] [Finite group]
     rw [equal_one, orderOf_one] at order_eq
     omega
   have : Nontrivial group := nontrivial_of_ne first.val 1 first_ne_one
-  obtain ⟨central, central_order, central_mem⟩ := exists_central_involution group two_group
+  obtain ⟨central, central_order, central_mem⟩ := exists_central_involution_of_two_group group two_group
   let center_vertex : Involution group := ⟨central, central_order⟩
   have first_commutes : Commute first.val central :=
     Subgroup.mem_center_iff.mp central_mem first.val

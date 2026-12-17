@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTen
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.BarAux
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.AltCentre
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.ShortBlockCommutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -11,7 +13,7 @@ namespace CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour
 
 open CFSG CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.AGLEmbedding
 open CFSG.HardMathSupport.Cooperstein CFSG.HardMathSupport.Cooperstein.Coordinator
-open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry (mem_barM barM_mono odd_card_center_barM_sup)
+open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry (mem_barM odd_card_center_barM_sup)
 open CFSG.HardMathSupport.Cooperstein.Proving (barMHomOf barMEquiv)
 
 @[expose] def A7PerfectSylow : Prop :=
@@ -101,7 +103,7 @@ theorem exists_minimal_lift {M L : Subgroup G} (hLM : L ≤ M)
       refine (hK₀mem _).2 ⟨hqk, ?_⟩
       have hqM' : q ∈ M := hQM hq
       have h1 : (QuotientGroup.mk (⟨q, hqM'⟩ : ↥M) : ↥M ⧸ CFSG.pCore 2 ↥M) = 1 :=
-        (QuotientGroup.eq_one_iff _).2 (mem_pCore_of_coe_mem hq)
+        (QuotientGroup.eq_one_iff _).2 (E2.BorelLift.mem_pCore_of_coe hq)
       have : barMHomOf hLM ⟨q * k * q⁻¹, hqk⟩ = barMHomOf hLM ⟨k, hkL⟩ := by
         show (QuotientGroup.mk (⟨q * k * q⁻¹, _⟩ : ↥M) : ↥M ⧸ CFSG.pCore 2 ↥M) = QuotientGroup.mk ⟨k, _⟩
         have e : (⟨q * k * q⁻¹, hLM hqk⟩ : ↥M) = ⟨q, hqM'⟩ * ⟨k, hLM hkL⟩ * ⟨q, hqM'⟩⁻¹ := rfl
@@ -117,9 +119,9 @@ theorem exists_minimal_lift {M L : Subgroup G} (hLM : L ≤ M)
   obtain ⟨K, hK, hmin⟩ := exists_minimal_subgroup P₀ ⟨K₀, hK₀L, hK₀Q, hK₀H⟩
   obtain ⟨hKL, hKQ, hKH⟩ := hK
   refine ⟨K, hKL, hKQ, hKH, ?_⟩
-  have hcc : ⁅K, K⁆ ≤ K := commutator_le_of_le (le_refl K) (le_refl K)
+  have hcc : ⁅K, K⁆ ≤ K := commutator_le_M (le_refl K) (le_refl K)
   refine le_antisymm hcc ?_
-  have := hmin ⁅K, K⁆ ⟨hcc.trans hKL, le_normalizer_commutator' hKQ hKQ, by
+  have := hmin ⁅K, K⁆ ⟨hcc.trans hKL, le_normalizer_commutator_of hKQ hKQ, by
     rw [barM_commutator (hKL.trans hLM) (hKL.trans hLM), hKH, hHperf]⟩ hcc
   exact this.ge
 
@@ -142,7 +144,7 @@ theorem pCoreOf_sup_pCoreOf_eq {M K : Subgroup G} (hKM : K ≤ M)
   · set T : Subgroup G := pCoreOf 2 X₁ with hT
     have hTX₁ : T ≤ X₁ := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 X₁
     have hTM : T ≤ M := hTX₁.trans hX₁M
-    have hTH : barM M T ≤ H := hbarX₁ ▸ barM_mono hTX₁
+    have hTH : barM M T ≤ H := hbarX₁ ▸ AGLEmbedding.barM_mono hTX₁
     have hT2 : IsPGroup 2 (barM M T) :=
       barM_isPGroup hTM (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 X₁)
     have hTn : ((barM M T).subgroupOf H).Normal := by
@@ -170,7 +172,7 @@ theorem pCoreOf_sup_pCoreOf_eq {M K : Subgroup G} (hKM : K ≤ M)
     have h1 : (QuotientGroup.mk (⟨t, htM⟩ : ↥M) : ↥M ⧸ CFSG.pCore 2 ↥M) ∈ barM M T :=
       (mem_barM _).2 ⟨⟨t, htM⟩, ht, rfl⟩
     rw [hT0, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at h1
-    exact coe_mem_pCoreOf h1
+    exact H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h1
   · exact CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 Q X₁ hQX₁
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hQX₁).mpr (hX₁M.trans hMQ))
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 M)
@@ -226,7 +228,7 @@ theorem exists_block_of_perfectSylow (hclass : A7PerfectSylow)
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKX₁).mpr hX₁N
   have hbarKn : (barM X₁ K).Normal := normal_barM_of_le_normalizer hX₁N
   have hqK : CFSG.Open.IsQuasisimple ↥(barM X₁ K) :=
-    Proving.isQuasisimple_of_mulEquiv'
+    LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
       ((MulEquiv.subgroupCongr hKH.symm).trans
         (barMEquiv hKX₁ hKM (by rw [hpc])).symm) hHq
   have hTP : IsTwoPrimeComponent X₁ K :=
@@ -242,14 +244,14 @@ theorem exists_block_of_perfectSylow (hclass : A7PerfectSylow)
     obtain ⟨⟨x, hxM⟩, hx, hxs⟩ := (mem_barM _).1 h1
     have hker : (⟨x, hxM⟩ : ↥M)⁻¹ * ⟨s, hSM hs⟩ ∈ CFSG.pCore 2 ↥M := by
       rw [← QuotientGroup.eq]; exact hxs
-    have hq1 := coe_mem_pCoreOf hker
+    have hq1 := H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hker
     have e : s = x * (((⟨x, hxM⟩ : ↥M)⁻¹ * ⟨s, hSM hs⟩ : ↥M) : G) := by simp
     rw [e]
     exact X₁.mul_mem hx (hQX₁ hq1)
   have hrad1 : IsTwoRadicalIn X₁ S := by
     refine isTwoRadicalIn_iff.mpr ⟨hmemX₁, hA'.twoRadical.2.1, hS2, fun T hT hT2 _ => ?_⟩
     have hTM : T ≤ M := (hT.trans inf_le_left).trans hX₁M
-    have hTH : barM M T ≤ H := hbarX₁ ▸ barM_mono (hT.trans inf_le_left)
+    have hTH : barM M T ≤ H := hbarX₁ ▸ AGLEmbedding.barM_mono (hT.trans inf_le_left)
     have hTN : barM M T ≤ Subgroup.normalizer ((barM M S : Subgroup _) : Set _) := by
       intro y hy
       obtain ⟨⟨t, htM⟩, ht, rfl⟩ := (mem_barM y).1 hy
@@ -262,12 +264,12 @@ theorem exists_block_of_perfectSylow (hclass : A7PerfectSylow)
     obtain ⟨⟨s, hsM⟩, hs, hst⟩ := (mem_barM _).1 h2
     have hker : (⟨s, hsM⟩ : ↥M)⁻¹ * ⟨t, htM⟩ ∈ CFSG.pCore 2 ↥M := by
       rw [← QuotientGroup.eq]; exact hst
-    have hq1 := coe_mem_pCoreOf hker
+    have hq1 := H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hker
     have e : t = s * (((⟨s, hsM⟩ : ↥M)⁻¹ * ⟨t, htM⟩ : ↥M) : G) := by simp
     rw [e]
     exact S.mul_mem hs (hQS hq1)
   have hAhyp : Asc81bHyp X₁ S :=
-    ⟨hrad1, charTwo_of_twoCore_le hA'.charTwo hQX₁ hX₁M, cgsIn_eq_of_le hA' hX₁M⟩
+    ⟨hrad1, CGT.PushingUpLit.BHS.two_two_core hA'.charTwo hQX₁ hX₁M, Asc81bHyp.cgsIn_eq_of_le hA' hX₁M⟩
   have hSyl : IsSylowTwoOf (S ⊓ K) K := by
     refine ⟨inf_le_right, hS2.to_le inf_le_left, ?_⟩
     let φ₀ : ↥K →* ↥M ⧸ CFSG.pCore 2 ↥M := barMHomOf hKM
@@ -287,7 +289,7 @@ theorem exists_block_of_perfectSylow (hclass : A7PerfectSylow)
         obtain ⟨⟨s, hsM⟩, hs, hsk⟩ := (mem_barM _).1 h
         have hker : (⟨s, hsM⟩ : ↥M)⁻¹ * ⟨k.1, hKM k.2⟩ ∈ CFSG.pCore 2 ↥M := by
           rw [← QuotientGroup.eq]; exact hsk
-        have hq1 := coe_mem_pCoreOf hker
+        have hq1 := H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hker
         have e : (k : G) = s * (((⟨s, hsM⟩ : ↥M)⁻¹ * ⟨k.1, hKM k.2⟩ : ↥M) : G) := by simp
         refine ⟨?_, k.2⟩
         rw [e]

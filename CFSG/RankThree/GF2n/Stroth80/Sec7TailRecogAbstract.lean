@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7TailRecogRadical
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailCorBList
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailFStarSimple
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailFlagArith
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,19 +14,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open Subgroup CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
-
-theorem isPerfect_of_simple_nonabelian {A : Type*} [Group A] [IsSimpleGroup A]
-    (h : ∃ a b : A, a * b ≠ b * a) : Group.IsPerfect A := by
-  refine ⟨?_⟩
-  rcases Subgroup.Normal.eq_bot_or_eq_top (commutator A) with h0 | h0
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator A := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-      (Subgroup.mem_top b)
-    rw [h0, Subgroup.mem_bot] at this
-    exact commutatorElement_eq_one_iff_mul_comm.mp this
-  · exact h0
 
 theorem natCard_center_eq_of_center {Y : Type*} [Group Y] {N V : Subgroup Y} (hVN : V ≤ N)
     (hZN : ∀ x ∈ N, (∀ n ∈ N, x * n = n * x) → x ∈ V)
@@ -87,7 +76,7 @@ theorem recog_abstract
   obtain ⟨hsimp4, hnab4⟩ := statedProj_statedSL_four_simple_nonabelian K₀
   have : IsSimpleGroup (StatedProj (StatedSL 4 K₀)) := hsimp4
   have hperf4 : Group.IsPerfect (StatedProj (StatedSL 4 K₀)) :=
-    isPerfect_of_simple_nonabelian hnab4
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab4
   have hperfRN : commutator (↥R ⧸ N.subgroupOf R) = ⊤ :=
     (Group.IsPerfect.ofSurjective (f := eRN.symm.toMonoidHom) eRN.symm.surjective
       (G := StatedProj (StatedSL 4 K₀))).commutator_eq_top

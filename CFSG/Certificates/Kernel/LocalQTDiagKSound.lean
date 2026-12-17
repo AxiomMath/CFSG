@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.LocalQTChainMSound
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermIso
 import all CFSG.Certificates.Kernel.LocalQTBfsKSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermIso
+import CFSG.Init.Core
 
 public section
 
@@ -53,7 +54,7 @@ theorem pcode_inj (h₁ : n₁ ≤ 32) (h₂ : n₂ ≤ 32) : Function.Injective
 theorem pcode_mul (h₁ : n₁ ≤ 32) (h₂ : n₂ ≤ 32) (p q : RN n₁ × RN n₂) :
     pcode n₁ n₂ (p * q) = pairMul n₁ n₂ (pcode n₁ n₂ p) (pcode n₁ n₂ q) := by
   unfold pairMul pcode
-  rw [strictN_eq, land_pk _ _ (rnc_lt h₁ _), land_pk _ _ (rnc_lt h₁ _), shr_pk _ _ (rnc_lt h₁ _),
+  rw [KS.Ord.strictN_eqO, land_pk _ _ (rnc_lt h₁ _), land_pk _ _ (rnc_lt h₁ _), shr_pk _ _ (rnc_lt h₁ _),
     shr_pk _ _ (rnc_lt h₁ _), ← rnc_mul h₁, ← rnc_mul h₂]
   rfl
 
@@ -82,13 +83,13 @@ theorem diag_sound (h₁ : n₁ ≤ 32) (h₂ : n₂ ≤ 32) {d N : ℕ}
     diagOK (RN.enc : Perm (Fin n₁) → RN n₁)
       (RN.enc : Perm (Fin n₂) → RN n₂) d A B N = true := by
   unfold diagK at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
   obtain ⟨c1, c2, c3, c4, c5, c6, c7⟩ := h
   rw [LK.closedK_iff h₁] at c1
   rw [LK.closedK_iff h₂] at c3
-  rw [P.beq_iff, LK.sizeK_eq h₁] at c2
-  rw [P.beq_iff, LK.sizeK_eq h₂] at c4
-  rw [P.beq_iff, LK.lenA_eq, LK.lenA_eq, List.length_map, List.length_map] at c7
+  rw [beq_eq_true, LK.sizeK_eq h₁] at c2
+  rw [beq_eq_true, LK.sizeK_eq h₂] at c4
+  rw [beq_eq_true, BW.Pf.lenA_eq, BW.Pf.lenA_eq, List.length_map, List.length_map] at c7
   have hR := rep_bfs (pcode_inj h₁ h₂) (pairMul n₁ n₂) (pcode_mul h₁ h₂)
     ((A.zip B).map fun p => (RN.enc p.1, RN.enc p.2)) d
   rw [← zipK_code, pcode_one] at hR
@@ -96,7 +97,7 @@ theorem diag_sound (h₁ : n₁ ≤ 32) (h₂ : n₂ ≤ 32) {d N : ℕ}
     ((A.zip B).map fun p => (RN.enc p.1, RN.enc p.2)) hR
   rw [← zipK_code, pcode_one] at e5
   rw [e5] at c5
-  rw [P.beq_iff, rep_size hR] at c6
+  rw [beq_eq_true, rep_size hR] at c6
   unfold diagOK
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
   exact ⟨⟨⟨⟨⟨⟨c1, c2⟩, c3⟩, c4⟩, c5⟩, c6⟩, c7⟩

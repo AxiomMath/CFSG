@@ -39,6 +39,10 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -57,21 +61,6 @@ theorem conj_mem_nOrbit {N : Subgroup M} {τ x c : M} (hc : c ∈ N) (hx : x ∈
     c * x * c⁻¹ ∈ nOrbit N τ := by
   obtain ⟨n, hn, rfl⟩ := hx
   exact ⟨c * n, N.mul_mem hc hn, by group⟩
-
-theorem eq_one_or_eq_of_mem_zpowers {t x : M} (ht : t * t = 1) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  obtain ⟨r, rfl | rfl⟩ := Int.even_or_odd' k
-  · left; rw [zpow_mul, h2, one_zpow]
-  · right; rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
-theorem commute_conj_conj {a b : M} (c : M) (h : Commute a b) :
-    Commute (c * a * c⁻¹) (c * b * c⁻¹) := by
-  change c * a * c⁻¹ * (c * b * c⁻¹) = c * b * c⁻¹ * (c * a * c⁻¹)
-  calc c * a * c⁻¹ * (c * b * c⁻¹) = c * (a * b) * c⁻¹ := by group
-    _ = c * (b * a) * c⁻¹ := by rw [h.eq]
-    _ = c * b * c⁻¹ * (c * a * c⁻¹) := by group
 
 theorem conj_ne_conj {a b : M} (c : M) (h : a ≠ b) : c * a * c⁻¹ ≠ c * b * c⁻¹ :=
   fun e => h (by simpa using e)
@@ -95,7 +84,7 @@ theorem mul_self_eq_one_of_mul_mem_nOrbit (ht : t * t = 1) (hτ : τ * τ = 1)
     (hτN : ∀ n ∈ N, τ * n * τ⁻¹ ∈ N) (hnc : ∀ n ∈ N, n * τ * n⁻¹ ≠ τ * t) {y : M}
     (hy : τ * y ∈ nOrbit N τ) : y * y = 1 := by
   have hyN := mem_of_mul_mem_nOrbit hτ hτN hy
-  rcases eq_one_or_eq_of_mem_zpowers ht (hsq y hyN) with h | h
+  rcases mem_zpowers_involution ht (hsq y hyN) with h | h
   · exact h
   · exfalso
     obtain ⟨n, hn, hx⟩ := hy
@@ -160,7 +149,7 @@ theorem mul_mem_nOrbit_or (ht : t * t = 1) (hτ : τ * τ = 1)
     rw [e1, e2]; group
   have hk : τ * (τ⁻¹ * ((n₂ * n₁) * τ * (n₂ * n₁)⁻¹)) ∈ nOrbit N τ :=
     ⟨n₂ * n₁, N.mul_mem hn₂ hn₁, by group⟩
-  rcases eq_one_or_eq_of_mem_zpowers ht (hcomm _ ha _ hy₁N) with hc | hc
+  rcases mem_zpowers_involution ht (hcomm _ ha _ hy₁N) with hc | hc
   · left; rw [hc, one_mul] at key; rwa [key]
   · right; rw [hc] at key; rwa [key]
 
@@ -202,12 +191,6 @@ theorem not_mul_mem_nOrbit_of_conj
   exact conj_mem_nOrbit hc h
 
 end Lambda
-
-theorem ncard_le_four {α : Type*} (p q r s : α) : ({p, q, r, s} : Set α).ncard ≤ 4 :=
-  calc ({p, q, r, s} : Set α).ncard ≤ ({q, r, s} : Set α).ncard + 1 := Set.ncard_insert_le _ _
-    _ ≤ (({r, s} : Set α).ncard + 1) + 1 := by gcongr; exact Set.ncard_insert_le _ _
-    _ ≤ ((({s} : Set α).ncard + 1) + 1) + 1 := by gcongr; exact Set.ncard_insert_le _ _
-    _ = 4 := by rw [Set.ncard_singleton]
 
 theorem nat_card_nOrbit (N : Subgroup M) (τ : M) :
     Nat.card (nOrbit N τ) = (centralizer {τ}).relIndex N := by
@@ -285,7 +268,7 @@ theorem false_of_lambda {t τ : M} {N : Subgroup M} (ht : t * t = 1) (hτ : τ *
       have hx' : τ * (τ * x) ∈ nOrbit N τ := hxx ▸ hx
       rcases h _ hx' with e | e | e | e <;> rw [hxx, e] <;> simp
     have := Set.ncard_le_ncard hsub (Set.toFinite _)
-    have h4 := ncard_le_four (τ * p) (τ * q) (τ * r) (τ * s)
+    have h4 := ncard_four_le (τ * p) (τ * q) (τ * r) (τ * s)
     rw [Nat.card_coe_set_eq] at hcard
     omega
   obtain ⟨a, ha, ha1⟩ : ∃ a, τ * a ∈ nOrbit N τ ∧ a ≠ 1 := by

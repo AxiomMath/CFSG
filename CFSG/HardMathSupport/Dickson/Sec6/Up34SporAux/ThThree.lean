@@ -14,7 +14,6 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.Dihedral.DihedralFusionPrefixes
 public import CFSG.GH74.GLS.Classes
@@ -84,15 +83,17 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryThreeInvolutions
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -101,12 +102,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.UniquenessMaximal CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.HardMathSupport.Solomon.Coordinator.YS08 CFSG.HardMathSupport.Timmesfeld.SporadicBalance
-
-theorem factorization_eq_one_of_dvd' {p c : ℕ} (hp : p.Prime) (hc : c ≠ 0) (h1 : p ∣ c)
-    (h2 : ¬ p ^ 2 ∣ c) : c.factorization p = 1 := by
-  have a := (hp.pow_dvd_iff_le_factorization hc).1 (by simpa using h1 : p ^ 1 ∣ c)
-  have b : ¬ 2 ≤ c.factorization p := fun h => h2 ((hp.pow_dvd_iff_le_factorization hc).2 h)
-  omega
 
 theorem exists_conj_of_seven_local' {X : Type*} [Group X] [Finite X] {h0 s u g h : X}
     (hall : ∀ v : X, orderOf v = 7 → ∃ m : X, m * v * m⁻¹ = h0)
@@ -142,36 +137,6 @@ theorem exists_conj_of_seven_local' {X : Type*} [Group X] [Finite X] {h0 s u g h
     _ = m2⁻¹ * (c * (m1 * s * m1⁻¹) ^ k * c⁻¹) * m2 := by rw [hck]
     _ = m2⁻¹ * (c * (m1 * s ^ k * m1⁻¹) * c⁻¹) * m2 := by rw [hpow]
     _ = (m2⁻¹ * c * m1) * s ^ k * (m2⁻¹ * c * m1)⁻¹ := by group
-
-theorem exists_conj_of_pair {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {x y z : G} (hcomm : x * y = y * x) (hx : x ^ p = 1) (hy : y ^ p = 1) (hx1 : x ≠ 1)
-    (hpow : ∀ k < p, y ≠ x ^ k) (hfac : (Nat.card G).factorization p = 2)
-    (hconj : ∀ i j : ℕ, i < p → j < p → i + j ≠ 0 → ∃ m : G, m * (x ^ i * y ^ j) = z * m)
-    {s : G} (hs : orderOf s = p) : ∃ m : G, m * s * m⁻¹ = z := by
-  have hG : ¬ p ^ 3 ∣ Nat.card G := by
-    intro h
-    have h0 : Nat.card G ≠ 0 := Nat.card_pos.ne'
-    have := (hp.out.pow_dvd_iff_le_factorization h0).1 h
-    omega
-  have hQ := CommutingPair.card_closure_pair_eq_sq hcomm hx hy hx1 hpow hG
-  have hQfull : Nat.card (Subgroup.closure ({x, y} : Set G)) =
-      p ^ (Nat.card (⊤ : Subgroup G)).factorization p := by
-    rw [hQ, Subgroup.card_top, hfac]
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
-  obtain ⟨i, hi, j, hj, hw⟩ := CommutingPair.exists_pow_mul_pow_of_mem hp.out.pos hcomm hx hy hgQ
-  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [CommutingPair.orderOf_inv_mul_mul, hs]
-  have hij : i + j ≠ 0 := by
-    intro h0
-    have hi0 : i = 0 := by omega
-    have hj0 : j = 0 := by omega
-    rw [hi0, hj0, pow_zero, pow_zero, mul_one] at hw
-    rw [hw, orderOf_one] at hwo
-    exact hp.out.one_lt.ne hwo
-  obtain ⟨m, hm⟩ := hconj i j hi hj hij
-  refine ⟨m * g⁻¹, ?_⟩
-  rw [← hw] at hm
-  calc (m * g⁻¹) * s * (m * g⁻¹)⁻¹ = (m * (g⁻¹ * s * g)) * m⁻¹ := by group
-    _ = z := by rw [hm]; group
 
 @[expose] def L3LcmCheck (N a bound B0 : ℕ) : Bool :=
   (List.range B0).all fun i => [true, false].all fun ε => [1, 3].all fun e =>
@@ -306,7 +271,7 @@ theorem th_seven_facts :
 theorem th_seven_three_exact :
     (Nat.card (Subgroup.centralizer ({R7 24 * R7 25 ^ 6} : Set J))).factorization 3 = 1 := by
   rw [th_seven_facts.2]
-  exact factorization_eq_one_of_dvd' (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact factorization_eq_one (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 end Seven
 

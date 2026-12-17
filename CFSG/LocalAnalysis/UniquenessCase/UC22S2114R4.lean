@@ -26,6 +26,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S2114Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Inst
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22i
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -110,8 +111,8 @@ theorem uc22s2114_pRank_three_of_lieRank_four (hT : LieOddRankChev) (hN : uc22p2
       Nat.prime_three (by norm_num)]
     by_cases hev : Even f
     · exact Or.inl (le_trans (by omega)
-        (uc22p20v_rkLin_true_one (m := m) (by rw [uc22p20v_eP_three, ite_eq_left hev])))
-    · rw [uc22p20v_rkLin_true_two (by rw [uc22p20v_eP_three, ite_eq_right hev] : eP (2 ^ f) 3 = 2)]
+        (uc22p20v_rkLin_true_one (m := m) (by rw [S15.eP_two_pow_three, ite_eq_left hev])))
+    · rw [uc22p20v_rkLin_true_two (by rw [S15.eP_two_pow_three, ite_eq_right hev] : eP (2 ^ f) 3 = 2)]
       by_cases hm5 : m = 5
       · exact Or.inr ⟨rfl, hm5, Nat.not_even_iff_odd.1 hev, by omega⟩
       · exact Or.inl (by omega)
@@ -125,19 +126,19 @@ theorem uc22s2114_pRank_three_of_lieRank_four (hT : LieOddRankChev) (hN : uc22p2
   | PSp =>
     have hm : 4 ≤ m := hl
     rw [uc22p20w_pRank_psp hT hq (hM'.statedClassicalModel (by decide)) Nat.prime_three
-      (by norm_num), uc22p20v_rkSp_of_eS (uc22p20v_eS_three f)]
+      (by norm_num), uc22p20v_rkSp_of_eS (S15.eS_two_pow_three f)]
     exact Or.inl (by omega)
   | POmegaOdd => exact (hadm.2.2.2 rfl).elim
   | POmegaPlus =>
     rw [uc22p20w_pRank_pomegaPlus hT hq (hM'.statedClassicalModel (by decide)) Nat.prime_three
       (by norm_num)]
     exact Or.inl (le_trans (by norm_num)
-      (uc22p20v_rkOmPlus_ge hadm.2.2 (uc22p20v_eS_three f) (uc22p20v_eP_three_cases f)))
+      (uc22p20v_rkOmPlus_ge hadm.2.2 (S15.eS_two_pow_three f) (uc22p20v_eP_three_cases f)))
   | POmegaMinus =>
     have hm : 5 ≤ m := by change 4 ≤ m - 1 at hl; omega
     rw [uc22p20w_pRank_pomegaMinus hT hq (hM'.statedClassicalModel (by decide)) Nat.prime_three
       (by norm_num)]
-    exact Or.inl (le_trans (by omega) (uc22p20v_rkOmMinus_ge (l := m) (uc22p20v_eS_three f)))
+    exact Or.inl (le_trans (by omega) (uc22p20v_rkOmMinus_ge (l := m) (S15.eS_two_pow_three f)))
   | F4 =>
     exact Or.inl (le_trans (by norm_num) (uc22p20w_four_le_pRank_three_exc
       (uc22p20v_center_f4 hN hq hodd hM') (by simp) hf hM'))
@@ -195,7 +196,7 @@ theorem s21_14R4_setup4_of_residuals (hGA : GriessAllModelsStatement)
     have := hthin 3 Nat.prime_three (by norm_num)
     omega)
   have hns := UC6S846.not_solvable_of_mem_calC hL
-  have hTL := uc22p2214_isSylowOf_inf (UC6.dataOfSetup4 hS hU S).sylowM hL.1
+  have hTL := ABGLocalTools.IsSylowOf.inf_of_isSubnormal (UC6.dataOfSetup4 hS hU S).sylowM hL.1
   have hbor : ∀ r : ℕ, r.Prime → 7 ≤ r → r ∣ 2 ^ c.n - 1 → ¬ r ∣ f → (Odd c.n ∨ t = .PSL) →
       ∀ b (hb : b ∈ c.B0), orderOf b = r → ∀ U : Subgroup (BarInf L), IsSylowTwoOf U ⊤ →
         U.map (inducedBarInfAutHom L ⟨b, hBL hb⟩).toMonoidHom = U → False := by
@@ -239,7 +240,7 @@ theorem s21_14R4_setup4_of_residuals (hGA : GriessAllModelsStatement)
         rcases Nat.even_or_odd n' with ⟨k, hk⟩ | h
         · exact absurd ⟨k, by omega⟩ h4
         · exact h
-      obtain ⟨r, hr, hrn'⟩ := uc22p20v_exists_prime_dvd_sub_one (n := n') (by
+      obtain ⟨r, hr, hrn'⟩ := uc22p20v_exists_prime_dvd_sub_one (m := n') (by
         obtain ⟨k, hk⟩ := hn'odd
         omega)
       have hr7 := P2251h.seven_le_of_dvd_two_pow_sub_one (by obtain ⟨k, hk⟩ := hn'odd; omega)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Twist
 public import CFSG.Sporadic.Fi23.InvCoverBase
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -49,14 +50,6 @@ theorem mem_lvl_two_iff (g : CFSG.Sporadic.Fi23.J) :
   · rintro ⟨hg1, hg⟩
     exact (h1 hg1).1 hg
 
-theorem card_lvl_two : Nat.card (lvl 2) = 36787322880 := by
-  rw [chain_facts'.2.2 2 (by rw [chainBase_size]; norm_num), chainBase_size]
-  have hs : ∀ l ∈ Finset.Ico 2 6, trees[l]!.pts.size =
-      [31671, 3510, 25344, 288, 1260, 4].getD l 0 := fun l hl =>
-    tree_size_of (by have := (Finset.mem_Ico.mp hl).2; interval_cases l <;> rfl)
-  rw [Finset.prod_congr rfl hs]
-  decide
-
 theorem centralizer_d_d1_eq :
     Subgroup.centralizer ({d} : Set CFSG.Sporadic.Fi23.J) ⊓ Subgroup.centralizer ({d1} : Set CFSG.Sporadic.Fi23.J) = lvl 2 := by
   ext g
@@ -66,13 +59,6 @@ theorem card_centralizer_d_d1 :
     Nat.card ↥(Subgroup.centralizer ({d} : Set CFSG.Sporadic.Fi23.J) ⊓ Subgroup.centralizer ({d1} : Set CFSG.Sporadic.Fi23.J)) =
       36787322880 := by
   rw [centralizer_d_d1_eq, card_lvl_two]
-
-theorem factorization_three_pow_mul (k m : ℕ) (hm : ¬ 3 ∣ m) :
-    (3 ^ k * m).factorization 3 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 3)
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 theorem factorization_centralizer_d_d1 :
     (Nat.card ↥(Subgroup.centralizer ({d} : Set CFSG.Sporadic.Fi23.J) ⊓
@@ -110,23 +96,6 @@ theorem not_swap {x u v : G} {a : ℕ} (hx : x ^ 3 ^ a = 1) (huv : u ≠ v) (hu 
   apply huv
   rw [← hu, hc.eq, mul_inv_cancel_right]
 
-theorem exists_central_involution [Finite G] {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
-    ∃ z ∈ T, orderOf z = 2 ∧ ∀ x ∈ T, z * x = x * z := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial T := (Subgroup.nontrivial_iff_ne_bot T).2 hne
-  have := hT.center_nontrivial
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (hT.to_subgroup (Subgroup.center T))
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (Subgroup.center T))
-    exact hab (Subsingleton.elim (h := (Nat.card_eq_one_iff_unique.1 hn).1) a b)
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center T) 2
-    (by rw [hn]; exact dvd_pow_self 2 hn0)
-  refine ⟨((g : T) : G), (g : T).2, by rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hg],
-    fun x hx => ?_⟩
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.1 g.2 ⟨x, hx⟩).symm
-
 theorem conj_mem_inf {E D T : Subgroup G} (hE : IsElemAbelian 3 E) (hDE : D ≤ E)
     (hET : E ≤ Subgroup.normalizer (T : Set G)) {a w : G} (ha : a ∈ E)
     (hw : w ∈ T ⊓ Subgroup.centralizer (D : Set G)) :
@@ -134,7 +103,7 @@ theorem conj_mem_inf {E D T : Subgroup G} (hE : IsElemAbelian 3 E) (hDE : D ≤ 
   refine Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 (hET ha) w).1 hw.1, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
   intro δ hδ
-  have h1 : a * δ = δ * a := comm_of_isElemAbelian' hE ha (hDE hδ)
+  have h1 : a * δ = δ * a := IsElemAbelian.comm hE ha (hDE hδ)
   have h2 : δ * w = w * δ := Subgroup.mem_centralizer_iff.1 hw.2 δ hδ
   have h3 : δ * a⁻¹ = a⁻¹ * δ := by
     rw [mul_inv_eq_iff_eq_mul, mul_assoc, ← h1, inv_mul_cancel_left]
@@ -163,7 +132,7 @@ theorem le_centralizer_of_closed {E D T : Subgroup G} (hE : IsElemAbelian 3 E) (
   have haD : a ∈ Subgroup.centralizer (D : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro δ hδ
-    exact comm_of_isElemAbelian' hE (hDE hδ) ha
+    exact IsElemAbelian.comm hE (hDE hδ) ha
   have hxD' : x * a⁻¹ * x⁻¹ ∈ Subgroup.centralizer (D : Set G) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hxD (Subgroup.inv_mem _ haD)) (Subgroup.inv_mem _ hxD)
   have ha3 : a ^ 3 ^ 1 = 1 := by simpa using hE.2 a ha

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1Hyp31B
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24Unique
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

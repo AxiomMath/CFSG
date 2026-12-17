@@ -5,6 +5,7 @@ public import CFSG.Quasithin.MS93.S34FGen
 public import CFSG.Quasithin.MS93.S34FCore
 public import CFSG.Quasithin.MS93.S46Crit
 import CFSG.Quasithin.MS93.S46TypeLin
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -22,17 +23,6 @@ section Center
 variable (h : PUHyp M T L)
 include h
 
-theorem stab_le_normalizer_centerOf (α : Vtx (puAmalgam h.le)) :
-    stab _ α ≤ Subgroup.normalizer (centerOf (Vv (puAmalgam h.le) α) : Set _) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
-  rw [← PU.centerOf_map (MulAut.conj g).injective,
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_vv h α hg)]
-
-theorem zm_le_centerOf (hb : 2 < critDist (puAmalgam h.le)) {α : Vtx (puAmalgam h.le)}
-    (hα : IsMVtx _ α) : ZM (puAmalgam h.le) α ≤ centerOf (Vv _ α) :=
-  le_inf (zm_le_vv h hα) ((zm_le_centralizer_qv _ h.hyp20 hα).trans
-    (Subgroup.centralizer_le (vv_le_qv h hb hα)))
-
 theorem commutator_zm_eq_commutator_uloc_of_le_qv {δ ρ : Vtx (puAmalgam h.le)}
     (hδ : IsMVtx _ δ) (hδρ : (puAmalgam h.le).treeGraph.Adj δ ρ)
     {K : Subgroup (puAmalgam h.le).Universal} (hK : K ≤ Qv _ ρ) :
@@ -41,7 +31,7 @@ theorem commutator_zm_eq_commutator_uloc_of_le_qv {δ ρ : Vtx (puAmalgam h.le)}
     (Subgroup.le_centralizer_iff_isMulCommutative).mpr
       (isElemAbelian_zm _ h.hyp20 h.critDist_pos hδ).1
   rw [zm_eq_zh_sup_uloc h hδ hδρ]
-  exact commutator_sup_eq_of_le_centralizer
+  exact commutator_sup_left_eq
     (((zh_le_zm _ hδρ).trans hZab).trans (Subgroup.centralizer_le (uloc_le_zm' h hδ)))
     ((zh_le_centralizer _ ρ).trans (Subgroup.centralizer_le hK))
 
@@ -68,7 +58,7 @@ theorem critR_eq_commutator_uloc_right {α α' : Vtx (puAmalgam h.le)}
   refine ⟨heq, le_inf ?_ ?_⟩
   · rw [heq]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (hZs.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α'))
+      (hZs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α'))
   · exact Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((zm_le_stab_of_isCritical _ h.hyp20 hb hc).trans (stab_le_normalizer_zm _ α))
 
@@ -97,7 +87,7 @@ theorem commutator_centerOf_zm_le_gen (hb4 : critDist (puAmalgam h.le) = 4)
   refine le_inf ?_ ?_
   · rw [Subgroup.commutator_comm, commutator_zm_eq_commutator_uloc_of_le_qv h hc'.1 hα'ε hNε]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (hNs.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α'))
+      (hNs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α'))
   · have h1 : ⁅centerOf (Vv (puAmalgam h.le) α), ZM _ α'⁆ ≤ centerOf (Vv _ α) :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp
         ((zm_le_stab_of_isCritical _ h.hyp20 hb0 hc).trans (stab_le_normalizer_centerOf h α))
@@ -190,7 +180,7 @@ theorem commutator_zm_flat_le_centerOf (hb4 : critDist (puAmalgam h.le) = 4)
     exact hc'.1
   obtain ⟨n, F, _, _, φ, hcard, hφs, hφ⟩ := exists_natural_flat h hU
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcard]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   obtain ⟨ψ, -, hψ⟩ := exists_natural_flat_at h hφs hφ hc.1
   obtain ⟨ψ', -, hψ'⟩ := exists_natural_flat_at h hφs hφ hc'.1
@@ -220,7 +210,7 @@ theorem commutator_zm_flat_le_centerOf (hb4 : critDist (puAmalgam h.le) = 4)
   have hY2 : IsPGroup 2 ↥(natImage ψ' Y) := by
     have hP : IsPGroup 2 ↥Y := (isPGroup_qv _ h20 hεH).to_le inf_le_left
     exact (hP.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm).map _
-  have hdY := S46.finrank_commN_le_two_of_pGroup hY2
+  have hdY := S4A.finrank_commN_le_two hY2
   obtain ⟨hReq, hRle⟩ := critR_eq_commutator_uloc_right h hC hc
   have hRN : critR (puAmalgam h.le) α α' ≤ ⁅Uloc h.le L α', N⁆ := by
     rw [hReq]
@@ -241,7 +231,7 @@ theorem commutator_zm_flat_le_centerOf (hb4 : critDist (puAmalgam h.le) = 4)
   have hYU : ⁅Uloc h.le L α', Y⁆ ≤ Uloc h.le L α' :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((hYε.trans (qv_le_stab_of_adj _ hα'ε.symm)).trans
-        (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α'))
+        (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α'))
   have := hUfin _ hNU
   have := hUfin _ hYU
   have := hUfin _ (inf_le_left : Uloc h.le L α' ⊓

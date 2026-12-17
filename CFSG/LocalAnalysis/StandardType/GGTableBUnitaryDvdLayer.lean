@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticCover
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndModel
 import CFSG.RankThree.PartOne.S15K.CentralCover
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,7 +45,7 @@ theorem layer_ggFix_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgr
   set C := ggFix a with hC
   set Y := Kb.comap ψ with hY
   set K := ⁅Y, Y⁆ with hK
-  have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp hcomp.2.2
+  have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hKq : CFSG.IsQuasisimple K :=
     CFSG.RankThree.PartOne.S15K.isQuasisimple_commutator_comap hψ hker hKbq
   have hKC : K ≤ C := commutator_le_ggFix a fun y hy =>
@@ -66,7 +67,7 @@ theorem layer_ggFix_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgr
       exact Subgroup.commutator_mono hYc hYc
     exact hle ⟨k, hk, rfl⟩
   have hKcomp : IsComponentOf K C := by
-    refine ⟨hKC, IsSubnormal.step hKC ?_ (IsSubnormal.refl C), (isQuasisimple_iff _).mpr hKq⟩
+    refine ⟨hKC, IsSubnormal.step hKC ?_ (IsSubnormal.refl C), (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hKq⟩
     rw [Subgroup.normal_subgroupOf_iff hKC]
     intro k c hk hc
     exact hCK c hc k hk
@@ -86,10 +87,10 @@ theorem layer_ggFix_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgr
       _ = g * c * g⁻¹ := by group
   have hle_all : ∀ K' : Subgroup L', IsComponentOf K' C → K' ≤ K := by
     intro K' hK'
-    have hK'q : CFSG.IsQuasisimple K' := (isQuasisimple_iff _).mp hK'.2.2
-    have hsub : IsSubnormal K' Chat := isSubnormal_trans_normal hK'.2.1 hCChat hCn
+    have hK'q : CFSG.IsQuasisimple K' := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK'.2.2
+    have hsub : IsSubnormal K' Chat := QuasithinUnique.Id2519.assemblySubnormal_of_normal hK'.2.1 hCChat hCn
     have hsubR : IsSubnormal (K'.map ψ) Ct := by
-      have := isSubnormal_map_hom ψ hsub
+      have := IsSubnormal.map ψ hsub
       rwa [hChat, Subgroup.map_comap_eq_self_of_surjective hψ] at this
     have hrange : (ψ.comp K'.subtype).range = K'.map ψ := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -103,7 +104,7 @@ theorem layer_ggFix_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgr
       rw [hrange] at h
       exact h
     have hcompR : IsComponentOf (K'.map ψ) Ct := by
-      refine ⟨?_, hsubR, (isQuasisimple_iff _).mpr hqR⟩
+      refine ⟨?_, hsubR, (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hqR⟩
       rintro _ ⟨k, hk, rfl⟩
       exact hCCt k (hK'.1 hk)
     have hK'Y : K' ≤ Y := by
@@ -115,23 +116,6 @@ theorem layer_ggFix_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgr
   have hlayer : LargeEvenLayer C = K :=
     le_antisymm (sSup_le fun K' hK' => hle_all K' hK') (le_sSup hKcomp)
   exact ⟨hlayer, hlayer ▸ hKcomp⟩
-
-theorem induced_zpow {a : MulAut L'} {φ : MulAut R} (h : ∀ l, φ (ψ l) = ψ (a l)) (m : ℤ) :
-    ∀ l, (φ ^ m) (ψ l) = ψ ((a ^ m) l) := by
-  intro l
-  cases m with
-  | ofNat k => exact TypeA.induced_pow ψ h k l
-  | negSucc k =>
-    rw [zpow_negSucc, zpow_negSucc]
-    apply (φ ^ (k + 1)).injective
-    rw [MulAut.apply_inv_self, TypeA.induced_pow ψ h (k + 1), MulAut.apply_inv_self]
-
-theorem apply_eq_of_mem_zpowers {G : Type*} [Group G] {a a' : MulAut G}
-    (ha' : a' ∈ Subgroup.zpowers a) {j : G} (hj : a j = j) : a' j = j := by
-  have hstab : a ∈ MulAction.stabilizer (MulAut G) j :=
-    MulAction.mem_stabilizer_iff.mpr (by rw [MulAut.smul_def]; exact hj)
-  have h1 := MulAction.mem_stabilizer_iff.mp ((Subgroup.zpowers_le.mpr hstab) ha')
-  rwa [MulAut.smul_def] at h1
 
 theorem endNode_of_induced (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
     (hperf : commutator L' = ⊤) {A : Subgroup (MulAut L')}
@@ -145,7 +129,7 @@ theorem endNode_of_induced (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Sub
   obtain ⟨ab, ⟨a, haA, hab⟩, hab1, hcomp, hcent⟩ := hR
   obtain ⟨hlayer, hcompL⟩ := layer_ggFix_lift hψ hker hab hcomp
   set Kb := LargeEvenLayer (ggFix ab) with hKb
-  have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp hcomp.2.2
+  have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hKbperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
   have hmapK := CFSG.RankThree.PartOne.S15K.map_commutator_comap hψ hKbperf
   refine ⟨a, haA, ?_, hcompL, fun a' ha' => ?_⟩
@@ -170,7 +154,7 @@ theorem endNode_of_induced (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Sub
       rw [← induced_zpow hab m l, hm, hab']
     exact Subgroup.mem_zpowers_iff.mpr ⟨m, h2⟩
   · intro hmem j hj
-    exact apply_eq_of_mem_zpowers hmem (hcompL.1 (hlayer ▸ hj))
+    exact LocalAnalysis.GLTheoremA.FP.fix_of_mem_zpowers hmem (hcompL.1 (hlayer ▸ hj))
 
 end Lift
 

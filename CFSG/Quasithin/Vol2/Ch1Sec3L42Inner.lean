@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3L42L5X
 public import CFSG.Quasithin.Vol2.Ch1Sec3L42M24
 public import CFSG.Quasithin.Vol2.Ch1Sec3L42J4Sub
 public import CFSG.Quasithin.Vol2.Ch1EightFourMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,23 +14,6 @@ namespace CFSG.Quasithin.L139L42
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_le {X : Type*} [Group X] [Finite X] {H : Subgroup X} {y : X}
-    (h : ∀ x ∈ H, y * x * y⁻¹ ∈ H) : y ∈ Subgroup.normalizer (H : Set X) := by
-  have hle : H.map (MulAut.conj y).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj y).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj y).injective])
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨x', hx', hxx⟩ := hx
-  have : x' = x := by
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hxx
-    have := congrArg (fun z => y⁻¹ * z * y) hxx
-    simpa [mul_assoc] using this
-  rwa [← this]
 
 @[expose] noncomputable def barHom {H L : Subgroup G} (hLH : L ≤ H) : ↥L →* ↥(modO2Image H L) :=
   ((QuotientGroup.mk' (CFSG.pCore 2 ↥H)).comp (Subgroup.inclusion hLH)).codRestrict _
@@ -114,7 +98,7 @@ theorem lemma139L42Inner_of
   have hnorm : ∀ {M : Subgroup G}, t ∈ Subgroup.normalizer (M : Set G) →
       g ∈ Subgroup.normalizer ((modO2Image H M : Subgroup (ModO2 H)) : Set (ModO2 H)) := by
     intro M hM
-    refine mem_normalizer_of_conj_le ?_
+    refine mem_normalizer_of_forall ?_
     rintro _ ⟨y, hy, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hy
     refine ⟨⟨t, htH⟩ * y * (⟨t, htH⟩ : ↥H)⁻¹, ?_, ?_⟩

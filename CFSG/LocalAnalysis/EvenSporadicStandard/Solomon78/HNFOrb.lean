@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocHPrim
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -20,7 +22,7 @@ theorem conjOrb_mono {H H' : Subgroup G} (h : H ≤ H') (x : G) : conjOrb H x �
 
 theorem ncard_conjOrb_mul (H : Subgroup G) (x : G) :
     (conjOrb H x).ncard * Nat.card ↥(H ⊓ centralizer ({x} : Set G)) = Nat.card H :=
-  ncard_conj_orbit_mul_card_inf_centralizer H x
+  ncard_conj_mul_card_inf_centralizer H x
 
 theorem conj_mem_conjOrb {H : Subgroup G} {x y : G} (hy : y ∈ conjOrb H x) {h : G} (hh : h ∈ H) :
     h * y * h⁻¹ ∈ conjOrb H x := by
@@ -72,18 +74,6 @@ theorem exists_mem_not_mem_of_index_two (hidx : (K.subgroupOf C).index = 2) :
   · exact absurd (one_mem _) h3
   · exact h3 h2
 
-theorem mem_of_not_mem_of_not_mem (hidx : (K.subgroupOf C).index = 2) {x c : G} (hx : x ∈ C)
-    (hc : c ∈ C) (hxK : x ∉ K) (hcK : c ∉ K) : x⁻¹ * c ∈ K := by
-  have h := Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨x⁻¹, inv_mem hx⟩ : ↥C))
-    (b := (⟨c, hc⟩ : ↥C))
-  have hx' : (⟨x⁻¹, inv_mem hx⟩ : ↥C) ∉ K.subgroupOf C := fun h' => hxK (by
-    have := mem_subgroupOf.1 h'
-    simpa using inv_mem this)
-  have hc' : (⟨c, hc⟩ : ↥C) ∉ K.subgroupOf C := fun h' => hcK (mem_subgroupOf.1 h')
-  have : (⟨x⁻¹, inv_mem hx⟩ * ⟨c, hc⟩ : ↥C) ∈ K.subgroupOf C :=
-    h.2 (iff_of_false hx' hc')
-  exact mem_subgroupOf.1 this
-
 theorem conj_mem_of_normal (hidx : (K.subgroupOf C).index = 2) {x k : G} (hx : x ∈ C) (hk : k ∈ K)
     (hKC : K ≤ C) : x * k * x⁻¹ ∈ K := by
   have : (K.subgroupOf C).Normal := Subgroup.normal_of_index_eq_two hidx
@@ -109,12 +99,12 @@ theorem ncard_kinvariant_subset [Finite G] (hKC : K ≤ C) (hidx : (K.subgroupOf
   have hL1 : ∀ c ∈ C, ∀ y ∈ S, (c ∈ K → c * y * c⁻¹ ∈ S) ∧ (c ∉ K → c * y * c⁻¹ ∈ S') := by
     intro c hc y hy
     refine ⟨fun h => hinv _ h _ hy, fun hcK => ?_⟩
-    have h := mem_of_not_mem_of_not_mem hidx hxC hc hxK hcK
+    have h := inv_mul_mem_of_index_two hidx hxC hc hxK hcK
     exact ⟨(x⁻¹ * c) * y * (x⁻¹ * c)⁻¹, hinv _ h _ hy, by simp [mul_assoc]⟩
   have hL2 : ∀ c ∈ C, ∀ y ∈ S', (c ∈ K → c * y * c⁻¹ ∈ S') ∧ (c ∉ K → c * y * c⁻¹ ∈ S) := by
     intro c hc y hy
     refine ⟨fun h => hS'inv _ h _ hy, fun hcK => ?_⟩
-    have h := mem_of_not_mem_of_not_mem hidx hxC hc hxK hcK
+    have h := inv_mul_mem_of_index_two hidx hxC hc hxK hcK
     obtain ⟨s, hs, hse⟩ := hS'inv _ h _ hy
     have h2 := hinv _ hx2 _ hs
     have e : c * y * c⁻¹ = (x * x) * s * (x * x)⁻¹ := by

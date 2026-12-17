@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofHelpers
 import CFSG.RankThree.PartTwo.KFacts.KS18M12Proof
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaRankThree
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.Sec14.Item1413Res2ProofM12Q
 
 public section
 
@@ -41,16 +43,16 @@ theorem exists_conj_mem_A_of_alpha
   have hEbe : CFSG.Assembly.IsElemAbelian 3 Eb := by
     rw [hEb]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 (A ⊓ L) L
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 (A ⊓ L) L
         ⟨⟨⟨fun x y => Subtype.ext (hD.commute x.2.1 y.2.1)⟩⟩,
           fun x hx => hD.isElemAbelian.2 x hx.1⟩)
   set T := Eb.map φ.toMonoidHom with hT
   have hT9 : Nat.card T = 9 := by rw [hT, Subgroup.card_map_of_injective φ.injective, hE9]
-  have hTe : CFSG.Assembly.IsElemAbelian 3 T := Sec4.Res423Two.isElemAbelian_map' _ hEbe
+  have hTe : CFSG.Assembly.IsElemAbelian 3 T := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hEbe
   have hT3 : IsPGroup 3 T := IsPGroup.of_card (n := 2) (by rw [hT9]; norm_num)
   obtain ⟨g, hg⟩ := exists_conj_le_P0_m12 hT3
   set T' := T.map (MulAut.conj g).toMonoidHom with hT'
-  have hT'e : CFSG.Assembly.IsElemAbelian 3 T' := Sec4.Res423Two.isElemAbelian_map' _ hTe
+  have hT'e : CFSG.Assembly.IsElemAbelian 3 T' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hTe
   have hmem : T' ∈ ({Toolkit.M12.E, Toolkit.M12.F, Toolkit.M12.A, Toolkit.M12.A'} :
       Set (Subgroup G12)) := by
     rw [← Toolkit.M12.nine_eq]
@@ -59,7 +61,7 @@ theorem exists_conj_mem_A_of_alpha
     have h1 := Sec4.Item434AltPerm.map_conj_map_conj_inv T g⁻¹
     rw [inv_inv] at h1
     exact h1.symm
-  have hEbc := Sec4.Res423Two.comm_of_isElemAbelian hEbe
+  have hEbc := HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hEbe
   have hEb1 := Sec4.Res423Two.ne_bot_of_card_nine hE9
   have hnot : ∀ B : Subgroup G12, T' = B → Sec4.Item434SporGen.NoSignalizer B → False := by
     intro B hB hNS
@@ -119,7 +121,7 @@ theorem two_subgroup_facts :
       rw [← centralizer_basisA]
       exact mem_centralizer_A_of_commute hz h1
     exact Subgroup.mem_bot.mpr (eq_one_of_mem_basisA
-      (Proof1611Res2.not_three_dvd_card_of_isPGroup_two (isPGroup_V 0)) hgA hgV)
+      (not_three_dvd_of_isPGroup_two (isPGroup_V 0)) hgA hgV)
   · rw [inf_eq_left.mpr (V_le_C 1)] at hbot
     have h4 := card_V 1
     rw [hbot, Subgroup.card_bot] at h4
@@ -148,7 +150,7 @@ theorem ks1611M12NotTrans :
     (by rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_nativeM12]; norm_num)
   obtain ⟨h1, h2⟩ := two_subgroup_facts
   exact Proof1611Res2.not_transOn_of_model sporadicModels131 hS14 hLK
-    (fun Q hQ => (h142 Q hQ).1) hAc φ' hφ' (Res5TypesM12.ai_mem_A 1) (isPGroup_V 0)
+    (fun Q hQ => (h142 Q hQ).1) hAc φ' hφ' (Proof1413Res2.ai_mem_A 1) (isPGroup_V 0)
     (A_le_normalizer_V 0) (isPGroup_V 1) (A_le_normalizer_V 1) h1 h2
 
 end CFSG.RankThree.PartTwo.Sec16

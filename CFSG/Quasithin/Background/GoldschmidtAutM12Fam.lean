@@ -51,7 +51,7 @@ theorem excl_of_aut_le {K : Type} [Group K] [Finite K] {a c : ℕ}
     Sylow.card_eq_multiplicity Q
   have hm0 : m ≠ 0 := hm.pos.ne'
   have h2 : (Nat.card K).factorization 2 = a := by
-    rw [hK, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+    rw [hK, Nat.factorization_mul (by positivity) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hm.not_two_dvd_nat)]
     simp
@@ -188,7 +188,7 @@ theorem excl_of_rank_le_four {K : Type} [Group K] [Finite K]
     Sylow.card_eq_multiplicity Q
   have hm0 : m ≠ 0 := hm.pos.ne'
   have h2 : (Nat.card K).factorization 2 = 6 := by
-    rw [hK, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+    rw [hK, Nat.factorization_mul (by positivity) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hm.not_two_dvd_nat)]
   have h3 := card_mul_two_pow hT (Q : Subgroup K) n N hQN hcard

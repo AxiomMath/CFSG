@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.LemmaR
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_conj_le_posUnipotent
   refine ⟨g, g.2, fun x hx => ?_⟩
   have hxQ : (⟨x, hPC hx⟩ : adjointGroup τ K) ∈ (Q : Subgroup (adjointGroup τ K)) :=
     hQ (Subgroup.mem_subgroupOf.2 hx)
-  rw [← hg, coe_smul_sylow_eq_map, hPU] at hxQ
+  rw [← hg, Glauberman.sylow_smul_subgroup_eq_map_conj, hPU] at hxQ
   obtain ⟨u, hu, hux⟩ := Subgroup.mem_map.1 hxQ
   have hu' : (u : ModGL τ K) ∈ posUnipotent τ K := Subgroup.mem_subgroupOf.1 hu
   have h1 : (g : ModGL τ K)⁻¹ * x * g = u := by
@@ -144,7 +145,7 @@ theorem eq_one_of_commute_simple_longest
       rw [hs i]
       group
     rw [h2] at h1
-    have := xUnit_injective i (h1.symm.trans rfl)
+    have := Quasithin.SmithCurtis.Chev.xUnit_injective i (h1.symm.trans rfl)
     simpa using this
   have : a = 1 := funext fun i => Units.ext (ha i)
   rw [this, rootDiagUnit_one]

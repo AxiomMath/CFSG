@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2LeviCent
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -16,27 +19,6 @@ open Matrix Projectivization
 open scoped LinearAlgebra.Projectivization
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem exists_units_sq_eq (b : Kˣ) : ∃ μ : Kˣ, μ ^ 2 = b := by
-  have hq1 : 1 < Nat.card K := Finite.one_lt_card
-  obtain ⟨k, hk⟩ := odd_card_sub_one (K := K)
-  have h2q : 2 ∣ Nat.card K := ⟨k + 1, by omega⟩
-  refine ⟨b ^ (Nat.card K / 2), ?_⟩
-  rw [← pow_mul, Nat.div_mul_cancel h2q]
-  have h1 : b ^ (Nat.card K - 1) = 1 := by
-    rw [← Nat.card_units]
-    exact pow_card_eq_one'
-  calc b ^ Nat.card K = b ^ (Nat.card K - 1 + 1) := by rw [Nat.sub_add_cancel hq1.le]
-    _ = b := by rw [pow_succ, h1, one_mul]
-
-omit [Finite K] [CharP K 2] in
-theorem HSL_mul_uSL (μ : Kˣ) (b : K) :
-    LieType.Chevalley.HSL μ * LieType.Chevalley.uSL b =
-      LieType.Chevalley.uSL ((μ : K) ^ 2 * b) * LieType.Chevalley.HSL μ := by
-  refine LieType.Chevalley.SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [LieType.Chevalley.coe_uSL, LieType.Chevalley.coe_HSL, Matrix.mul_apply,
-      Fin.sum_univ_two]
-  field_simp
 
 theorem exists_conj_eq_uSL_one {g : LieType.Chevalley.SL2 K} (hg2 : g * g = 1) (hg1 : g ≠ 1) :
     ∃ h : LieType.Chevalley.SL2 K, h * g * h⁻¹ = LieType.Chevalley.uSL 1 := by
@@ -116,7 +98,7 @@ theorem exists_conj_eq_uSL_one {g : LieType.Chevalley.SL2 K} (hg2 : g * g = 1) (
     rw [hg'] at this
     calc g = g₀ * (g₀⁻¹ * g * g₀) * g₀⁻¹ := by group
       _ = 1 := by rw [this, mul_one, mul_inv_cancel]
-  obtain ⟨μ, hμ⟩ := exists_units_sq_eq (Units.mk0 b hb0)⁻¹
+  obtain ⟨μ, hμ⟩ := exists_sq_unit (Units.mk0 b hb0)⁻¹
   refine ⟨LieType.Chevalley.HSL μ * g₀⁻¹, ?_⟩
   have e1 : LieType.Chevalley.HSL μ * g₀⁻¹ * g * (LieType.Chevalley.HSL μ * g₀⁻¹)⁻¹ =
       LieType.Chevalley.HSL μ * g' * (LieType.Chevalley.HSL μ)⁻¹ := by rw [hg']; group
@@ -209,7 +191,7 @@ theorem center_g2LongC
     apply e.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact mem_center_iff.1 hz (e y)
-  rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, mem_bot] at hz'
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, mem_bot] at hz'
   rw [mem_bot, ← e.apply_symm_apply z, hz', map_one]
 
 variable [Finite K]
@@ -251,7 +233,7 @@ theorem odd_card_g2Centralizer_sup_g2LongC
     have hlZ : (⟨h⁻¹ * x, hl⟩ : ↥(g2LongC K)) ∈ center ↥(g2LongC K) := by
       refine mem_center_iff.2 fun y => Subtype.ext ?_
       have hxy : (y : ModGL .G2 K) * x = x * y :=
-        mem_centralizer_iff.1 hxc y (mem_sup_right y.2)
+        mem_centralizer_iff.1 hxc y (Subgroup.mem_sup_right y.2)
       have hhy : (y : ModGL .G2 K) * h = h * y :=
         (mem_centralizer_iff.1 (g2LongC_le_centralizer y.2) h hh).symm
       show (y : ModGL .G2 K) * (h⁻¹ * x) = h⁻¹ * x * y

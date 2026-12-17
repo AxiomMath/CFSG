@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpModel
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticLift
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflSp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -27,7 +29,7 @@ theorem ggTBJ_sp_stdModel {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [NeZero m] 
   classical
   obtain ⟨hψ0, hker0, hperf0, hAe0, hAI0, hr0, h3_0, -⟩ := hA
   have : NeZero p := ⟨hp.ne_zero⟩
-  obtain ⟨ζ, hζo⟩ := ReflSp.exists_orderOf_eq (K := K) hp hpq
+  obtain ⟨ζ, hζo⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) hp hpq
   have hζ : ζ ^ p = 1 := by rw [← hζo]; exact pow_orderOf_eq_one ζ
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenSpGroup K m)) = ⊥ :=
     TableBSymp.center_spProj_eq_bot (K := K) (m := m)
@@ -126,10 +128,10 @@ theorem ggTBJ_sp_stdModel {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [NeZero m] 
     have hzc := Subgroup.mem_center_iff.mp (hker0 hzk)
     have hzp : z ^ p = 1 := by
       have h1 : (n * σ f * n⁻¹) ^ p = 1 := by
-        rw [conj_pow, ← map_pow, ReflInner.pow_eq_one_of_zmod, map_one, mul_one, mul_inv_cancel]
+        rw [conj_pow, ← map_pow, pow_eq_one_of_fin, map_one, mul_one, mul_inv_cancel]
       have h2 : n * σ f * n⁻¹ = σ f' * z := by rw [hz, mul_inv_cancel_left]
       rw [h2, (show Commute (σ f') z from hzc (σ f')).mul_pow, ← map_pow,
-        ReflInner.pow_eq_one_of_zmod, map_one, one_mul] at h1
+        pow_eq_one_of_fin, map_one, one_mul] at h1
       exact h1
     refine ⟨f' * f⁻¹, z, hzk, hzp, ?_⟩
     rw [MulAut.conj_apply, map_mul, map_inv, mul_assoc (σ f'), hzc (σ f)⁻¹, hz]
@@ -143,7 +145,7 @@ theorem ggTBJ_sp_stdModel {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [NeZero m] 
   rw [haσ, he]
   refine ⟨?_, fun a' ha' => ?_⟩
   · rw [(show Commute (σ g) z from hzc (σ g)).mul_pow, ← map_pow,
-      ReflInner.pow_eq_one_of_zmod, map_one, one_mul, hzp]
+      pow_eq_one_of_fin, map_one, one_mul, hzp]
   · obtain ⟨f'', hf''⟩ := Θ.surjective ⟨a', ha'⟩
     have ha'σ : a' = MulAut.conj (σ f'') := by
       rw [← hΘσ, hf'']

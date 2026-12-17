@@ -8,10 +8,18 @@ import CFSG.RankThree.PartTwo.Sec11.KS11Lie3ProofCube
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.Adapters.TauCetiExceptional.EvenAll
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
-import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 import CFSG.Sporadic.He.Simple
 import CFSG.LieType.HighestRoot.CentG2
 public import CFSG.RankThree.PartTwo.Sec11.RFacts
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
+import Certificates.Certificate8019
+import Certificates.Data.CFSGNative.SectionRank.HeLocal
+meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,7 +34,7 @@ theorem isPerfect_center_of_mulEquiv {W : Type} [Group W] (hP : Group.IsPerfect 
     (hZ : Subgroup.center W = ⊥) {X : Type} [Group X] (e : X ≃* W) :
     Group.IsPerfect X ∧ Subgroup.center X = ⊥ :=
   ⟨CFSG.LieType.HighestRoot.isPerfect_of_mulEquiv e hP,
-    KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e hZ⟩
+    GorensteinWalter.center_eq_bot_of_mulEquiv e hZ⟩
 
 section Groups
 
@@ -45,8 +53,8 @@ theorem center_eq_bot_of_lie_trialityD4 {X : Type} [Group X] (hX : Group.IsPerfe
     (fun x => by rw [TauCeti.PrimePower.card_def]; rfl)
   have e' := e.trans b.symm
   have hP := Group.IsPerfect.ofSurjective (f := e'.toMonoidHom) e'.surjective
-  exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e'
-    (Item1119StepsProof.center_quotient_center_eq_bot_of_isPerfect hP)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e'
+    (center_quotient_center_eq_bot_of_isPerfect hP)
 
 theorem isPerfect_center_of_isList119 {X : Type} [Group X] (hX : IsList119 X)
     (hP : ¬ ∃ (π : Bool) (p f : ℕ) (K : Type) (_ : Field K), Sec4.PiField π p f K ∧
@@ -66,10 +74,10 @@ theorem isPerfect_center_of_isList119 {X : Type} [Group X] (hX : IsList119 X)
   · obtain ⟨hP1, hZ1⟩ := Sec13.isPerfect_center_projSL p f hf hpf
     have := hP1
     exact ⟨Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective,
-      KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e hZ1⟩
+      GorensteinWalter.center_eq_bot_of_mulEquiv e hZ1⟩
   · by_cases h2 : p ^ f = 2
     · exfalso
-      obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hp.out h2
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
       have hsolU := Sec13.isSolvable_projSU_two
       have hsol : Group.IsSolvable X :=
         Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
@@ -81,7 +89,7 @@ theorem isPerfect_center_of_isList119 {X : Type} [Group X] (hX : IsList119 X)
       obtain ⟨hP1, hZ1⟩ := Sec13.isPerfect_center_projSU p f hf hpf hq2
       have := hP1
       exact ⟨Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective,
-        KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e hZ1⟩
+        GorensteinWalter.center_eq_bot_of_mulEquiv e hZ1⟩
   · exact (hP hPGL).elim
   · obtain ⟨e⟩ := hM24
     obtain ⟨x, y, -, -, -, hz, -⟩ := CFSG.SectionRank.M24_sylow3_cubic_witness
@@ -90,7 +98,7 @@ theorem isPerfect_center_of_isList119 {X : Type} [Group X] (hX : IsList119 X)
     exact isPerfect_center_of_mulEquiv (KS11Lie2Proof.isPerfect_of_isSimpleGroup hz)
       (KS11Lie2Proof.center_eq_bot_of_isSimpleGroup hz) e
   · obtain ⟨e⟩ := hHe
-    obtain ⟨x, y, -, -, -, hz, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+    obtain ⟨x, y, -, -, -, hz, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.He := CFSG.Sporadic.He.isSimpleGroup_He
     exact isPerfect_center_of_mulEquiv (KS11Lie2Proof.isPerfect_of_isSimpleGroup hz)
       (KS11Lie2Proof.center_eq_bot_of_isSimpleGroup hz) e
@@ -203,7 +211,7 @@ theorem mem_centralizer_of_sec11YA (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G)
     Subtype.ext (hAc _ (Subgroup.mem_subgroupOf.mp hu) _ (Subgroup.mem_subgroupOf.mp hw))
   have hcommle : ⁅sec11YA e Y' A, sec11YA e Y' A⁆ ≤ Y₁.map π := by
     rw [hM, ← Subgroup.map_commutator]
-    exact Subgroup.map_mono (Item1116Proof.commutator_sup_le_of_comm hA₁Y₁ hA₁c)
+    exact Subgroup.map_mono (commutator_sup_le_of_comm hA₁Y₁ hA₁c)
   set w : C ⧸ aschbacherSolvableCore 3 C := π ⟨v, hve⟩ with hw
   have hθ := Sec6.theta_eq_inf_of_mem_thetaComponentsAt hY'
   have hconj : ∀ y : C, (y : G) ∈ Y' → π ⟨v, hve⟩ * π y = π y * π ⟨v, hve⟩ := by

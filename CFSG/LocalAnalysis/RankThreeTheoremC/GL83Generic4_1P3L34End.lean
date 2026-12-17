@@ -99,13 +99,13 @@ theorem l34_stepJ (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
   rcases gl83Generic4_9B_holds hInn hWC hyp with hΓtop | ⟨K, hKn, hKC, hKΓ⟩
   ·
     exfalso
-    have hObbot : Ob = ⊥ := eq_bot_of_normalized_coprime3 hcore hObcop
+    have hObbot : Ob = ⊥ := RankFourTheoremC.eq_bot_of_normalized_coprime hcore hObcop
       (fun g o ho => hObΓ g (by rw [hΓtop]; exact mem_top g) o ho)
     apply hR₀n
     intro r hr
     obtain ⟨hrH, hrb⟩ := hRb r hr
     rw [hObbot, Subgroup.mem_bot] at hrb
-    exact mem_glbPrimeCore_of_mk_eq_one_three hrH hrb
+    exact RankFourTheoremC.mem_glbPrimeCore_of_mk_eq_one hrH hrb
   ·
     intro hbot
     have hcentr := centralizes_of_normal_centralizer3 hcore hxo' hObcop hObΓ hxΓ hKn hKC hKΓ
@@ -117,7 +117,7 @@ theorem l34_stepJ (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
       have h1 := hcentr _ hrb
       have hmem : r * x * r⁻¹ * x⁻¹ ∈ H :=
         H.mul_mem (H.mul_mem (H.mul_mem hrH hxH) (H.inv_mem hrH)) (H.inv_mem hxH)
-      refine mem_glbPrimeCore_of_mk_eq_one_three hmem ?_
+      refine RankFourTheoremC.mem_glbPrimeCore_of_mk_eq_one hmem ?_
       change π (⟨r, hrH⟩ * ⟨x, hxH⟩ * ⟨r, hrH⟩⁻¹ * ⟨x, hxH⟩⁻¹) = 1
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, h1, mul_inv_cancel_right, mul_inv_cancel]
     have hmaps : ∀ r ∈ R₀, r * x * r⁻¹ * x⁻¹ ∈ R₀ := by

@@ -51,16 +51,6 @@ theorem pv_apply_ne (a b i : Fin 8) (ha : i ≠ a) (hb : i ≠ b) : B5FinS8.pv a
   revert a b i
   decide
 
-theorem permAct_pv (σ : Perm (Fin 8)) (a b : Fin 8) :
-    permAct 8 σ (Multiplicative.ofAdd (B5FinS8.pv a b)) =
-      Multiplicative.ofAdd (B5FinS8.pv (σ a) (σ b)) := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [permAct_apply, toAdd_ofAdd, toAdd_ofAdd]
-  simp only [B5FinS8.pv, B5FinS8.ev, Pi.add_apply]
-  rw [Pi.single_apply, Pi.single_apply, Pi.single_apply, Pi.single_apply]
-  simp only [Equiv.Perm.inv_eq_iff_eq]
-
 theorem eq_one_of_dAct {σ : Perm (Fin 8)} (h : ∀ y : D8, dAct σ y = y) : σ = 1 := by
   by_contra hσ
   obtain ⟨i, hi⟩ : ∃ i, σ i ≠ i := by
@@ -84,7 +74,7 @@ theorem eq_one_of_dAct {σ : Perm (Fin 8)} (h : ∀ y : D8, dAct σ y = y) : σ 
   rw [dAct_mk] at hy
   rcases (mk_eq_iff _ _).1 hy with h1 | h1
   · have h2 := congrArg (fun z : PermMod 8 => (Multiplicative.toAdd z : Fin 8 → ZMod 2) (σ i)) h1
-    simp only [coreAct_coe, pe, B5FinS8.pelt, permAct_pv, toAdd_ofAdd] at h2
+    simp only [coreAct_coe, pe, B5FinS8.pelt, CFSG.Quasithin.B5FinS8.permAct_pv, toAdd_ofAdd] at h2
     rw [pv_apply_ne i k (σ i) hi (Ne.symm hks)] at h2
     exact pv_apply_self_left (σ i) (σ k) (fun h => hki (σ.injective h).symm) h2
   · have h2 := congrArg wt h1
@@ -175,3 +165,22 @@ theorem pow_eq_one_of_actsAs {F : Frame126 T L V} {x : G} {σ : Perm (Fin 8)} (h
 end S126P
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.S126L1e
+open CFSG.Quasithin
+open S126
+open S126P
+open scoped IsMulCommutative commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G} [IsMulCommutative ↥V]
+
+omit [Finite G] in
+public theorem actsAs_one_of_mem (F : Frame126 T L V) {x : G}
+    (hx : x ∈ Subgroup.centralizer (V : Set G)) : ActsAs F x 1 := by
+  intro v w hw
+  have : w = v := Subtype.ext (by
+    rw [hw, (Subgroup.mem_centralizer_iff.1 hx v v.2).symm, mul_inv_cancel_right])
+  rw [this, dAct_one]
+
+end CFSG.Quasithin.H13.S126L1e

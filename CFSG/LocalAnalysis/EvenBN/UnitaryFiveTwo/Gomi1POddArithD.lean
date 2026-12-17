@@ -1,16 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1POddArithB
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P
 
 open CFSG.Open
-
-theorem gomiOddD_sq_sub_one (q : ℕ) (hq : 1 ≤ q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  zify [Nat.one_le_pow 2 q hq, hq]
-  ring
 
 theorem gomiOddD_not_dvd {a : ℕ} (ha : a ≤ 7) {o : ℕ} (ho : Odd o) :
     ¬ 2 ^ 8 ∣ 2 ^ a * o := by
@@ -22,23 +21,19 @@ theorem gomiOddD_not_dvd {a : ℕ} (ha : a ≤ 7) {o : ℕ} (ho : Odd o) :
   have h3 : 2 ∣ o := (dvd_pow_self 2 (by omega)).trans h2
   exact (Nat.not_even_iff_odd.mpr ho) (even_iff_two_dvd.mpr h3)
 
-theorem gomiOddD_ordA_three_eq (q : ℕ) :
-    ordA 3 q = q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1)) / Nat.gcd 4 (q - 1) := by
-  simp [ordA, Finset.prod_Icc_succ_top, mul_assoc]
-
 theorem gomiOddD_ordA_three_one {q j : ℕ} (hq : q = 8 * j + 1) : 2 ^ 9 ∣ ordA 3 q := by
   rw [gomiOddD_ordA_three_eq]
   have hq1 : 1 ≤ q := by omega
   have hqodd : Odd q := ⟨4 * j, by omega⟩
   have e1 : q - 1 = 8 * j := by omega
   have h3 : 8 ∣ q ^ 3 - 1 := by
-    have := gomiOdd_sub_one_dvd_pow_sub_one q 3
+    have := Nat.sub_one_dvd_pow_sub_one q 3
     rw [e1] at this
     exact (Dvd.intro j rfl).trans this
   have h2 : 16 ∣ q ^ 2 - 1 := by
-    rw [gomiOddD_sq_sub_one q hq1, e1]
+    rw [sq_sub_one q hq1, e1]
     exact ⟨j * (4 * j + 1), by rw [hq]; ring⟩
-  have h4 := gomiOdd_sixteen_dvd_pow_four_sub_one hqodd
+  have h4 := sixteen_dvd_fourth_sub hqodd
   have hX : 2 ^ (9 + 2) ∣ q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1)) := by
     refine Dvd.dvd.mul_left ?_ _
     have : 16 * 8 * 16 ∣ (q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1) :=
@@ -133,8 +128,8 @@ theorem gomiOdd_ordA_three {q : ℕ} (hq : Odd q) (h8 : 2 ^ 8 ∣ ordA 3 q) : 2 
 theorem gomiOddD_ordTwistedA_three_eq (q : ℕ) :
     ordTwistedA 3 q =
       q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1)) / Nat.gcd 4 (q + 1) := by
-  simp [ordTwistedA, Finset.prod_Icc_succ_top, gomiOddB_natCast_pow_toNat,
-    gomiOddB_natCast_pow_add_one_toNat, mul_assoc]
+  simp [ordTwistedA, Finset.prod_Icc_succ_top, natCast_pow_toNat,
+    natCast_pow_add_one_toNat, mul_assoc]
 
 theorem gomiOddD_ordTwistedA_three_one {q j : ℕ} (hq : q = 8 * j + 1) :
     2 ^ 9 ∣ ordTwistedA 3 q := by
@@ -219,15 +214,15 @@ theorem gomiOddD_ordTwistedA_three_seven {q j : ℕ} (hq : q = 8 * j + 7) :
   have hqodd : Odd q := ⟨4 * j + 3, by omega⟩
   have e1 : q + 1 = 8 * (j + 1) := by omega
   have h3 : 8 ∣ q ^ 3 + 1 := by
-    have := gomiOdd_add_one_dvd_pow_add_one q (by decide : Odd 3)
+    have := add_one_dvd_pow_add_one q (by decide : Odd 3)
     rw [e1] at this
     exact (Dvd.intro (j + 1) rfl).trans this
   have h2 : 16 ∣ q ^ 2 - 1 := by
-    rw [gomiOddD_sq_sub_one q hq1]
+    rw [sq_sub_one q hq1]
     have e0 : q - 1 = 2 * (4 * j + 3) := by omega
     rw [e0, e1]
     exact ⟨(4 * j + 3) * (j + 1), by ring⟩
-  have h4 := gomiOdd_sixteen_dvd_pow_four_sub_one hqodd
+  have h4 := sixteen_dvd_fourth_sub hqodd
   have hX : 2 ^ (9 + 2) ∣ q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1)) := by
     refine Dvd.dvd.mul_left ?_ _
     have : 16 * 8 * 16 ∣ (q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) :=

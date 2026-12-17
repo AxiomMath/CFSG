@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P34M12Bar
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23eRes
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Local.P34M12
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
 open scoped commutatorElement
-
-theorem stage1M12_of_ctx {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
-    (h : Stage2Ctx G z Kind.m12 S) : Stage1M12 G z S := by
-  have hd := h.data
-  cases hd with
-  | m12 hM => exact hM
-
-theorem card_Q8' : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 theorem perm_inv_key : ∀ τ ρ : Equiv.Perm (Fin 3), τ * τ = 1 → τ ≠ 1 → ρ * ρ * ρ = 1 → ρ ≠ 1 →
     τ * ρ * τ⁻¹ * ρ = 1 := by
@@ -54,7 +47,7 @@ theorem exists_barFacts (hz : orderOf z = 2) (h : Stage1M12 G z S) :
     omega
   have hzbζ : zb = ζ := by
     have := hcen zb hzbW (fun g _ => Subgroup.mem_center_iff.mp hzbc g)
-    rcases mem_zpowers_involution hζsq this with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hζsq this with h1 | h1
     · exact absurd h1 hzb1
     · exact h1
   have hζc : ∀ y, y * ζ = ζ * y := fun y => hzbζ ▸ Subgroup.mem_center_iff.mp hzbc y
@@ -75,8 +68,8 @@ theorem exists_barFacts (hz : orderOf z = 2) (h : Stage1M12 G z S) :
   have hWn : (WBar z).Normal := by
     rw [← hFst]
     exact CFSG.LocalCores.generalized_fitting_characteristic.2
-  have hAcard : Nat.card ↥A = 8 := by rw [Nat.card_congr hAq.some.toEquiv]; exact card_Q8'
-  have hBcard : Nat.card ↥B = 8 := by rw [Nat.card_congr hBq.some.toEquiv]; exact card_Q8'
+  have hAcard : Nat.card ↥A = 8 := by rw [Nat.card_congr hAq.some.toEquiv]; exact card_quaternion_two
+  have hBcard : Nat.card ↥B = 8 := by rw [Nat.card_congr hBq.some.toEquiv]; exact card_quaternion_two
   have hWcard : Nat.card ↥(WBar z) = 32 := by
     have := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hprod.2.1).1
     rw [hprod.1, hprod.2.2, hAcard, hBcard] at this

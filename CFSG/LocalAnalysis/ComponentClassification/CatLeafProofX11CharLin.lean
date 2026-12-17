@@ -28,9 +28,9 @@ theorem eq_one_of_psp4_three_component {N : Type} [Group N] [Finite N] {τ : Sta
   have hsub : L.IsSubnormal := by
     obtain ⟨-, -, h, -, -⟩ := hL
     exact h
-  have hZO := GSThmB.X10Rec.center_eq_pPrimeCore hq (isSimpleGroup_of_lieModel_psp4_three hX)
+  have hZO := GSThmB.QPUCl.center_eq_pPrimeCore_of_simple hq (isSimpleGroup_of_lieModel_psp4_three hX)
   have hY : LieModel (L ⧸ center L) .PSp 2 3 1 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO).symm hX
+    LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO).symm hX
   have hα : orderOf β = 2 := orderOf_eq_prime (by rw [pow_two]; exact hβ2) hβ1
   have hcases : ∃ T : Set (StatedLieTag × ℕ × ℕ), ComponentCases 3 T L ∧
       (∀ {t m e}, (t, m, e) ∈ T → IsClassicalTag t) ∧
@@ -63,7 +63,7 @@ theorem eq_one_of_conf_lin {G : Type} [Group G] [Finite G] {N : Subgroup G}
     · obtain ⟨-, hf, -⟩ := GH74.Generic.lieModel_psu_data hM
       exact ⟨Nat.prime_three, hf, by norm_num, by simp⟩
   exact eq_one_of_psp4_three_component hτ hadm hM hβ2 hβ1 hL
-    (LieType.CurtisTits.lieModel_of_mulEquiv
+    (LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eL.symm (pPrimeCore_map_iso 2 eL.symm)) hKm)
 
 end CFSG.ComponentClassification.CatLeafProof.X11Char

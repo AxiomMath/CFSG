@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Prod32.LangPair
 public import CFSG.GH74.GLS.IVK.Statements.Sec32
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,10 +19,6 @@ variable {H : Type} [Group H] {F₁ F₂ : Type} [Field F₁] [Field F₂] [Fini
   {K₁ K₂ : Subgroup H} {z a : H} {e₁ : ↥K₁ ≃* SL2 F₁} {e₂ : ↥K₂ ≃* SL2 F₂}
   {σ₁ : F₁ ≃+* F₁} {σ₂ : F₂ ≃+* F₂}
 
-theorem LangC.two_ne_zero_of_odd {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 :=
-  Ring.two_ne_zero (CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd)
-
 theorem LangHyp.two_classes (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) :
     ∃ b ∈ invCoset (K₁ ⊔ K₂) a, ¬ ConjUnder (K₁ ⊔ K₂) a b ∧
       ∀ u ∈ invCoset (K₁ ⊔ K₂) a, ConjUnder (K₁ ⊔ K₂) a u ∨ ConjUnder (K₁ ⊔ K₂) b u := by
@@ -34,7 +32,7 @@ theorem LangHyp.two_classes (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) :
     have h1 := conj_a_cv h hc
     have h2 : γb.1 * slσ σ₁ γb.1 = slNegOne F₁ := hx₁
     rw [h1] at h2
-    exact slNegOne_ne_one (LangC.two_ne_zero_of_odd h.odd₁.1) h2.symm
+    exact slNegOne_ne_one (two_ne_zero_of_odd_card' h.odd₁.1) h2.symm
   · intro u hu
     obtain ⟨⟨k, hk, rfl⟩, hu2⟩ := hu
     obtain ⟨γ, rfl⟩ := exists_pairMap_eq h hk
@@ -75,7 +73,7 @@ theorem LangHyp.two_classes (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) :
 
 theorem LangHyp.z_class (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) :
     ConjUnder (K₁ ⊔ K₂) a (a * z) := by
-  have _hfin : Finite (F₂ ≃+* F₂) := CFSG.GH74.GLS.IVK.finite_ringEquiv F₂
+  have _hfin : Finite (F₂ ≃+* F₂) := CFSG.instFiniteRingEquiv F₂
   obtain ⟨t, ht⟩ := exists_twist_neg_one h.odd₁.1 σ₁ h.σ₁_ord
   have hpz : pairMap h (slNegOne F₁, 1) = z := by
     rw [pairMap_apply, e₁_symm_negOne h]
@@ -100,7 +98,7 @@ theorem LangHyp.fuse (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) {y c : H}
     (hy₁ : DiagOutE K₁ e₁ y) (hy₂ : DiagOutE K₂ e₂ y) (hc : c ∈ K₁ ⊔ K₂)
     (hya : y * a * y⁻¹ = c * a) :
     c * a ∈ invCoset (K₁ ⊔ K₂) a ∧ ¬ ConjUnder (K₁ ⊔ K₂) a (c * a) := by
-  have _ := And.intro hy₂ (CFSG.GH74.GLS.IVK.finite_ringEquiv F₂)
+  have _ := And.intro hy₂ (CFSG.instFiniteRingEquiv F₂)
   refine ⟨⟨⟨c, hc, rfl⟩, ?_⟩, ?_⟩
   · rw [← hya]
     calc y * a * y⁻¹ * (y * a * y⁻¹) = y * (a * a) * y⁻¹ := by group
@@ -164,7 +162,7 @@ theorem LangHyp.fuse (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) {y c : H}
       group
     have h2 := sign_lemma_cocycle h.odd₁.1 σ₁ h.σ₁_ord d hd γ.1 hsign
     rw [h1] at h2
-    exact slNegOne_ne_one (LangC.two_ne_zero_of_odd h.odd₁.1) h2.symm
+    exact slNegOne_ne_one (two_ne_zero_of_odd_card' h.odd₁.1) h2.symm
 
 end LangClasses
 

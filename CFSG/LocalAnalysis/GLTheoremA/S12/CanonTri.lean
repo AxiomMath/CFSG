@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonTriAux
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonTriFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -93,7 +95,7 @@ theorem canon_tri_inner_twA (F : TriFacts) {B : Subgroup G} {x y : G} {L D K J :
   have hBA : ¬ B ≤ A := fun hle => by
     have := Subgroup.card_le_of_le hle
     omega
-  obtain ⟨g₁, hg₁B, hg₁A⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+  obtain ⟨g₁, hg₁B, hg₁A⟩ := not_le_iff_exists_mem_notMem.mp hBA
   have hg₁D : g₁ ∉ B ⊓ Subgroup.centralizer (K : Set G) := fun hg => hg₁A (hDA hg)
   have hg : ∃ g ∈ B, g ∉ A ∧ ¬ Group.IsSolvable ↥(K ⊓ Subgroup.centralizer ({g} : Set G)) := by
     by_cases hs : Group.IsSolvable ↥(K ⊓ Subgroup.centralizer ({g₁} : Set G))
@@ -111,7 +113,7 @@ theorem canon_tri_inner_twA (F : TriFacts) {B : Subgroup G} {x y : G} {L D K J :
         rw [Subgroup.mem_centralizer_iff]
         intro d hd
         exact CFSG.Open.IsElemAbelian.comm h.elem (hD'B hd) hg₁B
-      have hM := card_sup_mul_card_inf_of_le_normalizer hnorm
+      have hM := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
       rw [hD'card, hzp] at hM
       have hMle : Nat.card ↥(D' ⊔ Subgroup.zpowers g₁) ≤ 27 := by
         have : 0 < Nat.card ↥(D' ⊓ Subgroup.zpowers g₁) := Nat.card_pos
@@ -119,7 +121,7 @@ theorem canon_tri_inner_twA (F : TriFacts) {B : Subgroup G} {x y : G} {L D K J :
       have hBM : ¬ B ≤ D' ⊔ Subgroup.zpowers g₁ := fun hle => by
         have := Subgroup.card_le_of_le hle
         omega
-      obtain ⟨g₂, hg₂B, hg₂A, hg₂M⟩ := exists_mem_not_mem_of_not_le hBA hBM
+      obtain ⟨g₂, hg₂B, hg₂A, hg₂M⟩ := exists_mem_not_mem_two hBA hBM
       refine ⟨g₂, hg₂B, hg₂A, fun hs₂ => ?_⟩
       exact F.u3Torus G L K B y lab.n hSetup g₁ g₂ hg₁B hg₂B hg₁D hg₂M ⟨hs, hs₂⟩
     · exact ⟨g₁, hg₁B, hg₁A, hs⟩

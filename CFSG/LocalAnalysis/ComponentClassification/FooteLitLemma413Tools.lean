@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
 public import CFSG.LocalAnalysis.ComponentInitial.BenderDoubleCover
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitEndPair
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma411
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,7 +39,7 @@ theorem mem_or_mul_mem_of_mem_sup_zpowers {K : Subgroup G} {s x : G}
     (hKs : K ≤ centralizer ({s} : Set G)) (hs : s * s = 1) (hx : x ∈ K ⊔ zpowers s) :
     x ∈ K ∨ x * s ∈ K := by
   have hsN : s ∈ normalizer (K : Set G) :=
-    mem_normalizer_of_forall_commute fun u hu => mem_centralizer_singleton_iff.mp (hKs hu)
+    sixH_mem_normalizer_of_comm fun u hu => mem_centralizer_singleton_iff.mp (hKs hu)
   have hle : zpowers s ≤ normalizer (K : Set G) := zpowers_le.mpr hsN
   have hx' : x ∈ (K : Set G) * (zpowers s : Set G) := by
     rw [← coe_mul_of_right_le_normalizer_left K (zpowers s) hle]
@@ -52,26 +55,6 @@ theorem mem_or_mul_mem_of_mem_sup_zpowers {K : Subgroup G} {s x : G}
     rw [zpow_add, zpow_mul, hs2, one_zpow, one_mul, zpow_one, mul_assoc, hs, mul_one]
     exact hk
 
-theorem exists_pow_mul_conj_eq {d e : G} (hd : d * d = 1) (he : e * e = 1)
-    (hodd : Odd (orderOf (d * e))) : ∃ k : ℕ, (d * e) ^ k * d * ((d * e) ^ k)⁻¹ = e := by
-  obtain ⟨k, hk⟩ := hodd
-  refine ⟨k, ?_⟩
-  have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have hei : e⁻¹ = e := inv_eq_of_mul_eq_one_right he
-  have hpow : (d * e) ^ (2 * k + 1) = 1 := hk ▸ pow_orderOf_eq_one _
-  have hc : d * (d * e) * d⁻¹ = (d * e)⁻¹ := by
-    rw [mul_inv_rev, hdi, hei, ← mul_assoc, hd, one_mul]
-  have hck : d * ((d * e) ^ k)⁻¹ * d⁻¹ = (d * e) ^ k := by
-    have h1 : (d * (d * e) * d⁻¹) ^ k = ((d * e)⁻¹) ^ k := by rw [hc]
-    rw [conj_pow, inv_pow] at h1
-    rw [show d * ((d * e) ^ k)⁻¹ * d⁻¹ = (d * (d * e) ^ k * d⁻¹)⁻¹ by group, h1, inv_inv]
-  calc (d * e) ^ k * d * ((d * e) ^ k)⁻¹
-      = (d * e) ^ k * (d * ((d * e) ^ k)⁻¹ * d⁻¹) * d := by group
-    _ = (d * e) ^ k * (d * e) ^ k * d := by rw [hck]
-    _ = (d * e) ^ (2 * k + 1) * (d * e)⁻¹ * d := by
-        rw [pow_succ, mul_inv_cancel_right, two_mul, pow_add]
-    _ = e := by rw [hpow, one_mul, mul_inv_rev, hdi, hei, mul_assoc, hd, mul_one]
-
 theorem mem_zpowers_of_eq_mul_of_odd {s o k : G} (hs : s * s = 1) (hsok : s = o * k)
     (hok : o * k = k * o) (hodd : Odd (orderOf o)) : s ∈ zpowers k := by
   obtain ⟨m, hm⟩ := hodd
@@ -84,22 +67,6 @@ theorem mem_zpowers_of_eq_mul_of_odd {s o k : G} (hs : s * s = 1) (hsok : s = o 
   exact pow_mem (mem_zpowers k) _
 
 variable [Finite G]
-
-theorem not_forall_commute_of_card_eight (hs : IsSimpleGroup G) {E : Subgroup G}
-    (hE8 : Nat.card E = 8) {t : G} (ht : orderOf t = 2) : ¬ ∀ g : G, g * t = t * g := by
-  intro hcen
-  have := hs
-  have ht1 : t ≠ 1 := fun h1 => by rw [h1, orderOf_one] at ht; omega
-  have hn : (zpowers t).Normal :=
-    normal_of_le_center (zpowers_le.mpr (mem_center_iff.mpr hcen))
-  rcases hn.eq_bot_or_eq_top with h | h
-  · have h1 := mem_zpowers t
-    rw [h, mem_bot] at h1
-    exact ht1 h1
-  · have h1 : Nat.card (zpowers t) = 2 := by rw [Nat.card_zpowers, ht]
-    rw [h, card_top] at h1
-    have h2 := E.card_le_card_group
-    omega
 
 theorem exists_conj_commute_ne_of_card_eight (hs : IsSimpleGroup G) {E : Subgroup G}
     (hE8 : Nat.card E = 8) {t : G} (ht : orderOf t = 2) :

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S153LComp
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -16,29 +21,11 @@ section Count
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
 omit [Finite Γ] in
-theorem card_sup_mul_card_inf_of_le_normalizer' {A B : Subgroup Γ}
-    (hB : B ≤ Subgroup.normalizer (A : Set Γ)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hB
-  have h2 := Subgroup.relIndex_mul_card A (B ⊔ A)
-  have h3 := Subgroup.relIndex_mul_card A B
-  have h4 : A ⊓ (B ⊔ A) = A := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [sup_comm] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
-
-omit [Finite Γ] in
 theorem card_sup_eq_mul_of_commute {A B : Subgroup Γ} (hinf : A ⊓ B = ⊥)
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have h := B2F.card_sup_mul_card_inf_of_commute hc
+  have h := card_sup_mul_card_inf_of_comm hc
   rwa [hinf, Subgroup.card_bot, mul_one] at h
-
-theorem card_sylow_eq_two_pow {S H : Subgroup Γ} (hS : IsSylowTwoOf S H) :
-    Nat.card S = 2 ^ (Nat.card H).factorization 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact IsSylowIn.card_eq ⟨hS.1, hS.2.1, hS.2.2⟩
 
 omit [Finite Γ] in
 theorem normal_left_of_commute {G₁ G₂ J : Subgroup Γ} (hsup : G₁ ⊔ G₂ = J)
@@ -46,7 +33,7 @@ theorem normal_left_of_commute {G₁ G₂ J : Subgroup Γ} (hsup : G₁ ⊔ G₂
     J ≤ Subgroup.normalizer (G₁ : Set Γ) := by
   rw [← hsup]
   refine sup_le Subgroup.le_normalizer fun b hb => ?_
-  refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
   · rw [← hc x hx b hb, mul_inv_cancel_right]
     exact hx
   · have h := hc x hx b hb
@@ -63,9 +50,9 @@ theorem card_sylow_eq_mul {G₁ G₂ J S : Subgroup Γ} (hsup : G₁ ⊔ G₂ = 
   have hS₁ := A4.isSylowTwoOf_inf_normal hS hG₁J (normal_left_of_commute hsup hc)
   have hS₂ := A4.isSylowTwoOf_inf_normal hS hG₂J
     (normal_left_of_commute (by rw [sup_comm]; exact hsup) hc')
-  rw [card_sylow_eq_two_pow hS, card_sylow_eq_two_pow hS₁, card_sylow_eq_two_pow hS₂,
+  rw [q_card_of_isSylowTwoOf hS, q_card_of_isSylowTwoOf hS₁, q_card_of_isSylowTwoOf hS₂,
     ← hsup, card_sup_eq_mul_of_commute hinf hc, Nat.factorization_mul Nat.card_pos.ne'
-      Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+      Nat.card_pos.ne', add_apply, pow_add]
 
 theorem exists_order_three_normalizer_of_swap {G₁ G₂ J S L : Subgroup Γ} {t : Γ}
     (hsup : G₁ ⊔ G₂ = J) (hinf : G₁ ⊓ G₂ = ⊥) (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a)
@@ -82,7 +69,7 @@ theorem exists_order_three_normalizer_of_swap {G₁ G₂ J S L : Subgroup Γ} {t
   set P : Subgroup Γ := L ⊔ S with hP
   have hPJ : P ≤ J := sup_le hLJ hS.1
   have hcardP : Nat.card ↥P ≤ 3 * Nat.card S := by
-    have h := card_sup_mul_card_inf_of_le_normalizer' hSL
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hSL
     have hpos : 0 < Nat.card ↥(L ⊓ S) := Nat.card_pos
     have h' : Nat.card ↥P * Nat.card ↥(L ⊓ S) ≤ (3 * Nat.card S) * Nat.card ↥(L ⊓ S) := by
       rw [h]
@@ -146,11 +133,11 @@ theorem exists_order_three_normalizer_of_swap {G₁ G₂ J S L : Subgroup Γ} {t
     (Subgroup.eq_of_le_of_card_ge hS₁A (by rw [ha, ha1, mul_one])).symm
   have hB₂ : P ⊓ G₂ = S ⊓ G₂ :=
     (Subgroup.eq_of_le_of_card_ge hS₂B (by rw [hb, ← hab, ha1, mul_one])).symm
-  obtain ⟨g₁, hg₁, g₂, hg₂, hl12⟩ := S153L.comp_exists_mul hc (hsup ▸ hLJ hl)
+  obtain ⟨g₁, hg₁, g₂, hg₂, hl12⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hsup ▸ hLJ hl)
   have hlP : l ∈ P := le_sup_left (a := L) hl
   have hlN : l ∈ Subgroup.normalizer ((S ⊓ G₁ : Subgroup Γ) : Set Γ) := by
     rw [← hA₁]
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · exact ⟨P.mul_mem (P.mul_mem hlP hx.1) (P.inv_mem hlP),
         (Subgroup.mem_normalizer_iff.mp (hJ₁ (hPJ hlP)) x).mp hx.2⟩
     · have hli : l⁻¹ ∈ J := J.inv_mem (hPJ hlP)
@@ -165,7 +152,7 @@ theorem exists_order_three_normalizer_of_swap {G₁ G₂ J S L : Subgroup Γ} {t
       _ = g₁ * (x * g₂) * g₂⁻¹ * g₁⁻¹ := by rw [h]
       _ = g₁ * x * g₁⁻¹ := by group
   have hg₁N : g₁ ∈ Subgroup.normalizer ((S ⊓ G₁ : Subgroup Γ) : Set Γ) := by
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · rw [← hconj x hx.2]
       exact (Subgroup.mem_normalizer_iff.mp hlN x).mp hx
     · have hconj' : l⁻¹ * x * l = g₁⁻¹ * x * g₁ := by

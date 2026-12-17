@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec12.Item128Bar
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44Mathieu
 import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 import CFSG.LocalAnalysis.AGLEmbedding.CoprimeSup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,22 +39,22 @@ theorem false_of_m12Q (h1419 : Item1419R) (h1420 : Item1420R)
   have hM12s : IsSimpleGroup CFSG.Blueprint.NativeSporadic.M12 :=
     CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
   have hM12p : ¬ (Nat.card CFSG.Blueprint.NativeSporadic.M12).Prime := by
-    rw [Sec4.Census.card_m12_eq]
+    rw [CFSG.Sporadic.Mathieu.card_M12]
     norm_num
   have hcL : c ∉ L := not_mem_of_mulEquiv_simple hD hM12p φ
   have h3L : 3 ∣ Nat.card L :=
-    three_dvd_card_of_mulEquiv φ (by rw [Sec4.Census.card_m12_eq]; norm_num)
+    three_dvd_card_of_mulEquiv φ (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num)
   have hJ12 : Nat.card CFSG.Blueprint.NativeSporadic.J2 ≠
       Nat.card CFSG.Blueprint.NativeSporadic.M12 := by
-    rw [KFacts.KS14.card_nativeJ2, Sec4.Census.card_m12_eq]
+    rw [KFacts.KS14.card_nativeJ2, CFSG.Sporadic.Mathieu.card_M12]
     norm_num
   have hJ22 : Nat.card CFSG.Blueprint.NativeSporadic.J2 ≠
       Nat.card CFSG.Blueprint.NativeSporadic.M22 := by
-    rw [KFacts.KS14.card_nativeJ2, Sec4.Census.card_m22_eq]
+    rw [KFacts.KS14.card_nativeJ2, CFSG.Sporadic.Mathieu.card_M22]
     norm_num
   have h1222 : Nat.card CFSG.Blueprint.NativeSporadic.M12 ≠
       Nat.card CFSG.Blueprint.NativeSporadic.M22 := by
-    rw [Sec4.Census.card_m12_eq, Sec4.Census.card_m22_eq]
+    rw [CFSG.Sporadic.Mathieu.card_M12, CFSG.Sporadic.Mathieu.card_M22]
     norm_num
   have hJc : ∀ L₁ ∈ lA A c, IsEmpty (↥L₁ ⧸ aschbacherSolvableCore 3 ↥L₁ ≃*
       CFSG.Blueprint.NativeSporadic.J2) := by
@@ -91,7 +93,7 @@ theorem false_of_m12Q (h1419 : Item1419R) (h1420 : Item1420R)
   have hpt : ∀ i : ℕ, Subgroup.zpowers (b * d ^ i) ∈ gammaA A (lB A) := by
     intro i
     obtain ⟨R, -, -, hset⟩ := h1419c i
-    exact (zpowers_eq_of_set_eq hset (mem_closure_right _ _)
+    exact (zpowers_eq_of_set_eq hset (t_mem_Y _ _)
       (mul_mem hF.hbL (Subgroup.pow_mem _ hF.hdL i)) (hF.orderOf_mul_pow i)).2
   have hbΓ : Subgroup.zpowers b ∈ gammaA A (lB A) := by simpa using hpt 0
   obtain ⟨U₂, hU₂, hCU₂, hset₁⟩ := h1419c 1
@@ -100,15 +102,15 @@ theorem false_of_m12Q (h1419 : Item1419R) (h1420 : Item1420R)
   have heΓ : Subgroup.zpowers (c * (b * d)) ∉ gammaA A (lB A) := by
     intro he
     rcases eq_or_eq_of_set_eq hset₁ he (Subgroup.zpowers_le.mpr (mul_mem
-      (mem_closure_left _ _)
-      (mem_closure_right _ _))) with h1 | h1
+      (b_mem_B _ _)
+      (t_mem_Y _ _))) with h1 | h1
     · exact hF.e_not_mem_zpowers (h1 ▸ Subgroup.mem_zpowers _)
     · exact hF.e_not_mem (Subgroup.mem_inf.mp (h1 ▸ Subgroup.mem_zpowers (c * (b * d)))).2
   have hfΓ : Subgroup.zpowers (c ^ 2 * (b * d)) ∉ gammaA A (lB A) := by
     intro hf
     rcases eq_or_eq_of_set_eq hset₁ hf (Subgroup.zpowers_le.mpr (mul_mem
-      (Subgroup.pow_mem _ (mem_closure_left _ _) 2)
-      (mem_closure_right _ _))) with h1 | h1
+      (Subgroup.pow_mem _ (b_mem_B _ _) 2)
+      (t_mem_Y _ _))) with h1 | h1
     · exact hF.f_not_mem_zpowers (h1 ▸ Subgroup.mem_zpowers _)
     · exact hF.f_not_mem (Subgroup.mem_inf.mp (h1 ▸ Subgroup.mem_zpowers (c ^ 2 * (b * d)))).2
   have heA : c * (b * d) ∈ A := mul_mem hcA (mul_mem hbA hdA)
@@ -125,14 +127,14 @@ theorem false_of_m12Q (h1419 : Item1419R) (h1420 : Item1420R)
     refine ⟨hdA, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
     rw [Subgroup.coe_bot, Set.mem_singleton_iff] at hx
     rw [hx, one_mul, mul_one]
-  have hU₂e : U₂ ≤ Subgroup.centralizer ({c * (b * d)} : Set G) := le_centralizer_of_mem (by
+  have hU₂e : U₂ ≤ Subgroup.centralizer ({c * (b * d)} : Set G) := le_centralizer_of_mem_inf (by
     rw [hCU₂]
-    exact mul_mem (mem_closure_left _ _)
-      (mem_closure_right _ _))
-  have hU₂f : U₂ ≤ Subgroup.centralizer ({c ^ 2 * (b * d)} : Set G) := le_centralizer_of_mem (by
+    exact mul_mem (b_mem_B _ _)
+      (t_mem_Y _ _))
+  have hU₂f : U₂ ≤ Subgroup.centralizer ({c ^ 2 * (b * d)} : Set G) := le_centralizer_of_mem_inf (by
     rw [hCU₂]
-    exact mul_mem (Subgroup.pow_mem _ (mem_closure_left _ _) 2)
-      (mem_closure_right _ _))
+    exact mul_mem (Subgroup.pow_mem _ (b_mem_B _ _) 2)
+      (t_mem_Y _ _))
   have hAb : A ≤ Subgroup.centralizer ({b} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute hx hbA)
   obtain ⟨Lb, hLb422⟩ := Sec12.exists_mem_lA422 h422 h45 hD.toPartTwoStanding hD.mem_partTwoF
@@ -144,7 +146,7 @@ theorem false_of_m12Q (h1419 : Item1419R) (h1420 : Item1420R)
     obtain ⟨ψ⟩ := hMb
     obtain ⟨w, hw, hcw⟩ := hM22 G A c₀ L₀ hR hfail b hbΓ Lb hLb ⟨ψ⟩ hcΓ.1
     have h3b : 3 ∣ Nat.card Lb :=
-      three_dvd_card_of_mulEquiv ψ (by rw [Sec4.Census.card_m22_eq]; norm_num)
+      three_dvd_card_of_mulEquiv ψ (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num)
     have hLbL := map_conj_eq_of_zpowers_eq_map hS hw hLb h3b hcw
     have χ : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.M22 :=
       (quotThetaEquiv ((Lb.equivMapOfInjective _ (MulAut.conj w).injective).trans
@@ -154,7 +156,7 @@ theorem false_of_m12Q (h1419 : Item1419R) (h1420 : Item1420R)
   obtain ⟨-, db, hdbAL, -, hrealb, hinjb⟩ := hM12 G A c₀ L₀ hR hfail b hbΓ Lb hLb ⟨ψ⟩
   have hdbA : db ∈ A := hdbAL.1
   have h3Lb : 3 ∣ Nat.card Lb :=
-    three_dvd_card_of_mulEquiv ψ (by rw [Sec4.Census.card_m12_eq]; norm_num)
+    three_dvd_card_of_mulEquiv ψ (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num)
   have h1419b : ∀ R ∈ scriptQPiStar A (lB A) Lb (piOf 2),
       {F | F ∈ gammaA A (lB A) ∧ F ≤ A ⊓ Subgroup.centralizer (R : Set G)} =
         {Subgroup.zpowers b, A ⊓ Subgroup.centralizer (R : Set G) ⊓ Lb} := fun R hR' =>
@@ -165,11 +167,11 @@ theorem false_of_m12Q (h1419 : Item1419R) (h1420 : Item1420R)
     have hset' := h1419b R' hR'
     rw [hCR'] at hset'
     have hle1 : Subgroup.zpowers (b * d ^ 1) ≤ Subgroup.closure ({b, d} : Set G) :=
-      Subgroup.zpowers_le.mpr (mul_mem (mem_closure_left _ _)
-        (Subgroup.pow_mem _ (mem_closure_right _ _) 1))
+      Subgroup.zpowers_le.mpr (mul_mem (b_mem_B _ _)
+        (Subgroup.pow_mem _ (t_mem_Y _ _) 1))
     have hle2 : Subgroup.zpowers (b * d ^ 2) ≤ Subgroup.closure ({b, d} : Set G) :=
-      Subgroup.zpowers_le.mpr (mul_mem (mem_closure_left _ _)
-        (Subgroup.pow_mem _ (mem_closure_right _ _) 2))
+      Subgroup.zpowers_le.mpr (mul_mem (b_mem_B _ _)
+        (Subgroup.pow_mem _ (t_mem_Y _ _) 2))
     have hb0 : Subgroup.zpowers b = Subgroup.zpowers (b * d ^ 0) := by simp
     rcases eq_or_eq_of_set_eq hset' (hpt 1) hle1 with h1 | h1
     · exact hF.zpowers_ne (i := 1) (j := 0) (by norm_num) (h1.trans hb0)
@@ -189,16 +191,16 @@ theorem false_of_m12Q (h1419 : Item1419R) (h1420 : Item1420R)
     intro h13
     apply hF.not_mem_closure_cd
     rw [← hCU₁, h13, hCU₃]
-    exact mem_closure_right _ _
+    exact t_mem_Y _ _
   have hXU₃ := xA_le_normalizer_of_injective hS hbΓ.1 hLb h3Lb hinjb hU₃
-  have hU₁e : U₁ ≤ Subgroup.centralizer ({c * (b * d)} : Set G) := le_centralizer_of_mem (by
+  have hU₁e : U₁ ≤ Subgroup.centralizer ({c * (b * d)} : Set G) := le_centralizer_of_mem_inf (by
     rw [hCU₁, hF.e_eq]
-    exact mul_mem (mem_closure_left _ _)
-      (mem_closure_right _ _))
-  have hU₃f : U₃ ≤ Subgroup.centralizer ({c ^ 2 * (b * d)} : Set G) := le_centralizer_of_mem (by
+    exact mul_mem (b_mem_B _ _)
+      (t_mem_Y _ _))
+  have hU₃f : U₃ ≤ Subgroup.centralizer ({c ^ 2 * (b * d)} : Set G) := le_centralizer_of_mem_inf (by
     rw [hCU₃, hF.f_eq]
-    exact mul_mem (mem_closure_left _ _)
-      (mem_closure_right _ _))
+    exact mul_mem (b_mem_B _ _)
+      (t_mem_Y _ _))
   exact false_of_three hS h146' hbot' hfail hU₁ hU₃ hU₂ hne hU₂0 hXU₂ hXU₃ hU₁e hU₂e hU₂f hU₃f
     hTe hTf
 
@@ -236,11 +238,11 @@ theorem false_of_m12_typedQ (h1419 : Item1419R)
   have hM12s : IsSimpleGroup CFSG.Blueprint.NativeSporadic.M12 :=
     CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
   have hM12p : ¬ (Nat.card CFSG.Blueprint.NativeSporadic.M12).Prime := by
-    rw [Sec4.Census.card_m12_eq]
+    rw [CFSG.Sporadic.Mathieu.card_M12]
     norm_num
   have hcL : c ∉ L := not_mem_of_mulEquiv_simple hD hM12p φ
   have h3L : 3 ∣ Nat.card L :=
-    three_dvd_card_of_mulEquiv φ (by rw [Sec4.Census.card_m12_eq]; norm_num)
+    three_dvd_card_of_mulEquiv φ (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num)
   obtain ⟨h9, d, hdAL, hd1, hreal, hinj⟩ := hM12 G A c₀ L₀ hR hfail c hcΓ L hL ⟨φ⟩
   have hdA : d ∈ A := hdAL.1
   have hd3 : orderOf d = 3 := by
@@ -280,7 +282,7 @@ theorem false_of_m12_typedQ (h1419 : Item1419R)
   have hpt : ∀ i : ℕ, Subgroup.zpowers (b * d ^ i) ∈ gammaA A (lB A) := by
     intro i
     obtain ⟨R, -, -, hset⟩ := h1419c i
-    exact (zpowers_eq_of_set_eq hset (mem_closure_right _ _)
+    exact (zpowers_eq_of_set_eq hset (t_mem_Y _ _)
       (mul_mem hF.hbL (Subgroup.pow_mem _ hF.hdL i)) (hF.orderOf_mul_pow i)).2
   have hbΓ : Subgroup.zpowers b ∈ gammaA A (lB A) := by simpa using hpt 0
   obtain ⟨U₂, hU₂, hCU₂, hset₁⟩ := h1419c 1
@@ -289,15 +291,15 @@ theorem false_of_m12_typedQ (h1419 : Item1419R)
   have heΓ : Subgroup.zpowers (c * (b * d)) ∉ gammaA A (lB A) := by
     intro he
     rcases eq_or_eq_of_set_eq hset₁ he (Subgroup.zpowers_le.mpr (mul_mem
-      (mem_closure_left _ _)
-      (mem_closure_right _ _))) with h1 | h1
+      (b_mem_B _ _)
+      (t_mem_Y _ _))) with h1 | h1
     · exact hF.e_not_mem_zpowers (h1 ▸ Subgroup.mem_zpowers _)
     · exact hF.e_not_mem (Subgroup.mem_inf.mp (h1 ▸ Subgroup.mem_zpowers (c * (b * d)))).2
   have hfΓ : Subgroup.zpowers (c ^ 2 * (b * d)) ∉ gammaA A (lB A) := by
     intro hf
     rcases eq_or_eq_of_set_eq hset₁ hf (Subgroup.zpowers_le.mpr (mul_mem
-      (Subgroup.pow_mem _ (mem_closure_left _ _) 2)
-      (mem_closure_right _ _))) with h1 | h1
+      (Subgroup.pow_mem _ (b_mem_B _ _) 2)
+      (t_mem_Y _ _))) with h1 | h1
     · exact hF.f_not_mem_zpowers (h1 ▸ Subgroup.mem_zpowers _)
     · exact hF.f_not_mem (Subgroup.mem_inf.mp (h1 ▸ Subgroup.mem_zpowers (c ^ 2 * (b * d)))).2
   have heA : c * (b * d) ∈ A := mul_mem hcA (mul_mem hbA hdA)
@@ -314,14 +316,14 @@ theorem false_of_m12_typedQ (h1419 : Item1419R)
     refine ⟨hdA, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
     rw [Subgroup.coe_bot, Set.mem_singleton_iff] at hx
     rw [hx, one_mul, mul_one]
-  have hU₂e : U₂ ≤ Subgroup.centralizer ({c * (b * d)} : Set G) := le_centralizer_of_mem (by
+  have hU₂e : U₂ ≤ Subgroup.centralizer ({c * (b * d)} : Set G) := le_centralizer_of_mem_inf (by
     rw [hCU₂]
-    exact mul_mem (mem_closure_left _ _)
-      (mem_closure_right _ _))
-  have hU₂f : U₂ ≤ Subgroup.centralizer ({c ^ 2 * (b * d)} : Set G) := le_centralizer_of_mem (by
+    exact mul_mem (b_mem_B _ _)
+      (t_mem_Y _ _))
+  have hU₂f : U₂ ≤ Subgroup.centralizer ({c ^ 2 * (b * d)} : Set G) := le_centralizer_of_mem_inf (by
     rw [hCU₂]
-    exact mul_mem (Subgroup.pow_mem _ (mem_closure_left _ _) 2)
-      (mem_closure_right _ _))
+    exact mul_mem (Subgroup.pow_mem _ (b_mem_B _ _) 2)
+      (t_mem_Y _ _))
   have hAb : A ≤ Subgroup.centralizer ({b} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute hx hbA)
   obtain ⟨Lb, hLb422⟩ := Sec12.exists_mem_lA422 h422 h45 hD.toPartTwoStanding hD.mem_partTwoF
@@ -331,7 +333,7 @@ theorem false_of_m12_typedQ (h1419 : Item1419R)
   obtain ⟨-, db, hdbAL, -, hrealb, hinjb⟩ := hM12 G A c₀ L₀ hR hfail b hbΓ Lb hLb ⟨ψ⟩
   have hdbA : db ∈ A := hdbAL.1
   have h3Lb : 3 ∣ Nat.card Lb :=
-    three_dvd_card_of_mulEquiv ψ (by rw [Sec4.Census.card_m12_eq]; norm_num)
+    three_dvd_card_of_mulEquiv ψ (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num)
   have h1419b : ∀ R ∈ scriptQPiStar A (lB A) Lb (piOf 2),
       {F | F ∈ gammaA A (lB A) ∧ F ≤ A ⊓ Subgroup.centralizer (R : Set G)} =
         {Subgroup.zpowers b, A ⊓ Subgroup.centralizer (R : Set G) ⊓ Lb} := fun R hR' =>
@@ -342,11 +344,11 @@ theorem false_of_m12_typedQ (h1419 : Item1419R)
     have hset' := h1419b R' hR'
     rw [hCR'] at hset'
     have hle1 : Subgroup.zpowers (b * d ^ 1) ≤ Subgroup.closure ({b, d} : Set G) :=
-      Subgroup.zpowers_le.mpr (mul_mem (mem_closure_left _ _)
-        (Subgroup.pow_mem _ (mem_closure_right _ _) 1))
+      Subgroup.zpowers_le.mpr (mul_mem (b_mem_B _ _)
+        (Subgroup.pow_mem _ (t_mem_Y _ _) 1))
     have hle2 : Subgroup.zpowers (b * d ^ 2) ≤ Subgroup.closure ({b, d} : Set G) :=
-      Subgroup.zpowers_le.mpr (mul_mem (mem_closure_left _ _)
-        (Subgroup.pow_mem _ (mem_closure_right _ _) 2))
+      Subgroup.zpowers_le.mpr (mul_mem (b_mem_B _ _)
+        (Subgroup.pow_mem _ (t_mem_Y _ _) 2))
     have hb0 : Subgroup.zpowers b = Subgroup.zpowers (b * d ^ 0) := by simp
     rcases eq_or_eq_of_set_eq hset' (hpt 1) hle1 with h1 | h1
     · exact hF.zpowers_ne (i := 1) (j := 0) (by norm_num) (h1.trans hb0)
@@ -366,16 +368,16 @@ theorem false_of_m12_typedQ (h1419 : Item1419R)
     intro h13
     apply hF.not_mem_closure_cd
     rw [← hCU₁, h13, hCU₃]
-    exact mem_closure_right _ _
+    exact t_mem_Y _ _
   have hXU₃ := xA_le_normalizer_of_injective hS hbΓ.1 hLb h3Lb hinjb hU₃
-  have hU₁e : U₁ ≤ Subgroup.centralizer ({c * (b * d)} : Set G) := le_centralizer_of_mem (by
+  have hU₁e : U₁ ≤ Subgroup.centralizer ({c * (b * d)} : Set G) := le_centralizer_of_mem_inf (by
     rw [hCU₁, hF.e_eq]
-    exact mul_mem (mem_closure_left _ _)
-      (mem_closure_right _ _))
-  have hU₃f : U₃ ≤ Subgroup.centralizer ({c ^ 2 * (b * d)} : Set G) := le_centralizer_of_mem (by
+    exact mul_mem (b_mem_B _ _)
+      (t_mem_Y _ _))
+  have hU₃f : U₃ ≤ Subgroup.centralizer ({c ^ 2 * (b * d)} : Set G) := le_centralizer_of_mem_inf (by
     rw [hCU₃, hF.f_eq]
-    exact mul_mem (mem_closure_left _ _)
-      (mem_closure_right _ _))
+    exact mul_mem (b_mem_B _ _)
+      (t_mem_Y _ _))
   exact false_of_three hS h146' hbot' hfail hU₁ hU₃ hU₂ hne hU₂0 hXU₂ hXU₃ hU₁e hU₂e hU₂f hU₃f
     hTe hTf
 
@@ -392,11 +394,11 @@ theorem false_of_m12_awayQ (h1419 : Item1419R)
     (φ : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.M12) : False := by
   have hJ12 : Nat.card CFSG.Blueprint.NativeSporadic.J2 ≠
       Nat.card CFSG.Blueprint.NativeSporadic.M12 := by
-    rw [KFacts.KS14.card_nativeJ2, Sec4.Census.card_m12_eq]
+    rw [KFacts.KS14.card_nativeJ2, CFSG.Sporadic.Mathieu.card_M12]
     norm_num
   have hJ22 : Nat.card CFSG.Blueprint.NativeSporadic.J2 ≠
       Nat.card CFSG.Blueprint.NativeSporadic.M22 := by
-    rw [KFacts.KS14.card_nativeJ2, Sec4.Census.card_m22_eq]
+    rw [KFacts.KS14.card_nativeJ2, CFSG.Sporadic.Mathieu.card_M22]
     norm_num
   refine false_of_m12_typedQ h1419 hM12 h422 h45 h134 h48 h415 h143 h146 hbot hR hfail F₀
     (fun b hb hbF Lb hLb => ?_) hcΓ hL (fun L₁ hL₁ => ⟨fun χ => ?_⟩) φ

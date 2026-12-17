@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKDMain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKPCore
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeW
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -37,20 +38,20 @@ theorem heldKDiagonalCentralStep_of_component
   have hNc : IsComponent (N.subgroupOf Cu) := HeKP.isComponent_conjugate hMc haCu
   have hNu : N ≤ Cu := by
     intro x hx
-    rw [hN, HeKP.mem_conjugate] at hx
+    rw [hN, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have h := mul_mem (mul_mem (inv_mem haCu) (hMu hx)) haCu
     rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at h
-  have hMN := HeKP.commute_of_components hMu hNu hMc hNc (Ne.symm hne)
+  have hMN := HeKN.commute_of_components hMu hNu hMc hNc (Ne.symm hne)
   have hNM : ∀ x ∈ N, ∀ y ∈ M, x * y = y * x := fun x hx y hy => (hMN y hy x hx).symm
   have hMq : IsQuasisimple ↥M :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hMu) hMc.1
   have hNq : IsQuasisimple ↥N :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hNu) hNc.1
   have haM : ∀ y ∈ M, a * y * a⁻¹ ∈ N := fun y hy => by
-    rw [hN, HeKP.mem_conjugate,
+    rw [hN, ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
       show a * (a * y * a⁻¹) * a⁻¹ = (a * a) * y * (a * a)⁻¹ by group, haa]
     simpa using hy
-  have haN : ∀ x ∈ N, a * x * a⁻¹ ∈ M := fun x hx => HeKP.mem_conjugate.mp hx
+  have haN : ∀ x ∈ N, a * x * a⁻¹ ∈ M := fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   set K := gsFixedLayer L u with hKdef
   have hKL : K ≤ L := (gsFixedLayer_le_inf L u).trans inf_le_left
   have hKau : K ≤ centralizer ({a} : Set X) ⊓ Cu :=
@@ -64,7 +65,7 @@ theorem heldKDiagonalCentralStep_of_component
   have hMq' : CFSG.Assembly.IsQuasisimple M :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥M).2 hMq
   have hrank2 : 2 ≤ CFSG.Assembly.pRank 2 M := by
-    rw [← CFSG.SectionRank.pRank_coe_eq_assemblyPRank 2 M]
+    rw [← SectionRank.pRank_coe_eq_openPRank 2 M]
     omega
   have hJ : CFSG.LocalAnalysis.ComponentInitial.IsUniversalComponent M := by
     intro t ht ht2

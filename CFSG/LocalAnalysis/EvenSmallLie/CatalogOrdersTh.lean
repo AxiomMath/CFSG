@@ -1,8 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2
-public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersThCheck
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.LocalComp.ThOrderSound
+public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersThData
+public meta import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersThData
+public import Certificates.Data.CFSGNative.SectionRank.Th
+public meta import Certificates.Data.CFSGNative.SectionRank.Th
 
 public section
 
@@ -10,16 +15,6 @@ namespace CFSG.EvenSmallLie.CatalogOrders
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 open scoped Matrix
-
-theorem dvd_card_units_of_pow_eq_one {M : Type*} [Monoid M] (S : Submonoid M) {X : M}
-    (hX : X ∈ S) {q : ℕ} (hq : q.Prime) (hpow : X ^ q = 1) (hne : X ≠ 1) :
-    q ∣ Nat.card Sˣ := by
-  have : Fact q.Prime := ⟨hq⟩
-  have h : (⟨X, hX⟩ : S) ^ q = 1 := Subtype.ext (by simpa using hpow)
-  let u : Sˣ := Units.ofPowEqOne _ q h hq.ne_zero
-  have hu : u ≠ 1 := fun h1 => hne (by simpa [u] using congrArg (fun v : Sˣ => ((v : S) : M)) h1)
-  rw [← orderOf_eq_prime (Units.pow_ofPowEqOne _ _) hu]
-  exact orderOf_dvd_natCard u
 
 theorem dvd_card_of_prodOrderOK {M V : Type} {O : Ops M V} {p d : ℕ} (Sp : OpsSpec O p d)
     {sA sB : String} {q k : ℕ} (hq : q.Prime) (h : prodOrderOK O sA sB q k = true) :
@@ -39,12 +34,12 @@ theorem dvd_card_of_prodOrderOK {M V : Type} {O : Ops M V} {p d : ℕ} (Sp : Ops
       NativeSporadic.seedMonoid p d 1 sA sB :=
     Submonoid.mul_mem _ (Submonoid.subset_closure (Set.mem_insert _ _))
       (Submonoid.subset_closure (Set.mem_insert_of_mem _ rfl))
-  refine dvd_card_units_of_pow_eq_one _ hmem hq h1 fun hone => ?_
+  refine dvd_card_units _ hmem hq h1 fun hone => ?_
   apply Sp.toVec_ne hmove
   rw [Sp.toVec_vmul (Sp.unit_wf k) hX, hXm, hone, Matrix.vecMul_one]
 
 theorem nineteen_dvd_card_Th
     : 19 ∣ Nat.card CFSG.Blueprint.NativeSporadic.Th :=
-  dvd_card_of_prodOrderOK (spec2 248) (by norm_num) th_prodOrder_check
+  dvd_card_of_prodOrderOK (spec2 248) (by norm_num) CertificateChecks.KernelLC.cert3005
 
 end CFSG.EvenSmallLie.CatalogOrders

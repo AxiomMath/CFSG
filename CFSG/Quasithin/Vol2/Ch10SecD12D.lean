@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD12C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -66,9 +69,9 @@ theorem acts_and_le {m a0 r0 : ℕ} (hD : Data10212 T L I m a0 r0)
   have hV := SecA.isElemAbelian_fsuVM h
   have hXV := le_V_of_eq ht hX
   have hWV : W ≤ conjSubgroup (fsuVM T L I) g := conjSubgroup_mono_left g hXV
-  have hWel : IsElemAbelian 2 W := B2F.isElemAbelian_mono hWV (isElemAbelian_conjSubgroup hV g)
-  have hW2 : IsPGroup 2 W := B2F.isPGroup_of_isElemAbelian hWel
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono inf_le_left hWel
+  have hWel : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono hWV (isElemAbelian_conjSubgroup hV g)
+  have hW2 : IsPGroup 2 W := G92.isPGroup_two_of_elem hWel
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono inf_le_left hWel
   have hAM : A ≤ fsuM T L := inf_le_right
   have hmW : m ≤ mQuot W (W ⊓ conjSubgroup (Subgroup.centralizer (fsuL0 T L : Set G)) g) := by
     rw [hW, ← conjSubgroup_inf, mQuot_conjSubgroup, mQuot_V12 ht hX]
@@ -112,7 +115,7 @@ theorem acts_and_le {m a0 r0 : ℕ} (hD : Data10212 T L I m a0 r0)
         rw [this]
         group
       have hv2 : v ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
-        rw [← h1.1, SecA.mem_conjugate_iff, hav]
+        rw [← h1.1, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hav]
         exact hv
       exact V1_inf_V2_le h37 h38 h ht htn ⟨hv, hv2⟩
   have hkeyA : ∀ b ∈ A, b ∉ conjSubgroup (Subgroup.centralizer (fsuL0 T L : Set G)) g →

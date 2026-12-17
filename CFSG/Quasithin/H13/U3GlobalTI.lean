@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3Basic
 public import CFSG.Quasithin.SteinbergBMTIPairCalculus
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -39,7 +40,7 @@ theorem binary_six_global_TI_conjugates_with_mutual_normalizer_commute [Finite G
     set A := CFSG.conjugate V g with hA
     have hAe : IsElementaryAbelian 2 A := isElementaryAbelian_conjugate V g
     obtain ⟨hAc, hA2⟩ := SteinbergBM.elementaryAbelian_two_facts hAe
-    have hAcard : Nat.card A = 64 := (card_conjugate V g).trans hV
+    have hAcard : Nat.card A = 64 := (LocalAnalysis.GorensteinLyons.card_conjugate_wc V g).trans hV
     have hATI := conjugate_TI hTI g
     rcases hTI g with hVA | hAV
     swap
@@ -122,7 +123,7 @@ theorem binary_six_global_TI_conjugates_with_mutual_normalizer_commute [Finite G
       rw [← card_eq_one, hEcard, ← hUBcard] at h
       omega
     have hEab : IsElementaryAbelian 2 E := by
-      refine SteinbergBM.isElementaryAbelian_two_of ?_ ?_
+      refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
       · rintro _ ⟨s, hs, rfl⟩ _ ⟨s', hs', rfl⟩
         rw [← map_mul, ← map_mul]
         congr 1
@@ -150,7 +151,7 @@ theorem binary_six_global_TI_conjugates_with_mutual_normalizer_commute [Finite G
   have h1 : CFSG.conjugate V g ⊓ T ≠ ⊥ := by
     rw [inf_of_le_left hgT]
     intro h
-    have h2 := card_conjugate V g
+    have h2 := LocalAnalysis.GorensteinLyons.card_conjugate_wc V g
     rw [h, card_bot, hV] at h2
     norm_num at h2
   have h3 := main g (Or.inr fun h => h1 (le_bot_iff.1 ((inf_le_inf_left _ hTN).trans h.le)))

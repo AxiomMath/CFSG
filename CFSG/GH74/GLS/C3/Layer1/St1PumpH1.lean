@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1P47Rank
 public import CFSG.GH74.GLS.C3.Layer1.St1Prop51
 public import CFSG.GH74.GLS.C3.Layer1.BkIv81Aux
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
 
 public section
 
@@ -41,36 +43,12 @@ theorem eq_of_mem_CxK_of_pRank_le_one {x t : G} {K : Subgroup G} (hpair : IsIL2P
   have := le_pRank_of_elem hle hEA (k := 2) (by rw [hcard]; norm_num)
   omega
 
-theorem pLayerOf_self {X K : Subgroup G} (hK : IsPCompIn 2 X K) : pLayerOf 2 K = K :=
-  le_antisymm (sSup_le fun _ hL => hL.1) (le_sSup (isPCompIn_of_le hK le_rfl hK.1))
-
-theorem pumpUp_self {x : G} {K : Subgroup G} (hK : IsPCompIn 2 (centralizer ({x} : Set G)) K) :
-    pumpUp 2 K x = K := by
-  unfold pumpUp
-  rw [inf_eq_left.2 hK.1, pLayerOf_self hK]
-  have hn := pLayerOf_le_normalizer hK
-  apply le_antisymm
-  · refine iSup₂_le fun g hg => ?_
-    have := Subgroup.mem_normalizer_iff_map_conj_eq.1 (hn hg)
-    exact this.le
-  · refine le_iSup₂_of_le (1 : G) (Subgroup.one_mem _) ?_
-    intro k hk
-    exact ⟨k, hk, by simp⟩
-
-theorem eq_of_isPCompIn_self {K K' : Subgroup G} (hK : IsPCompIn 2 K K) (hK' : IsPCompIn 2 K K') :
-    K' = K := by
-  have h := (CFSG.ComponentClassification.CatalogueBPrimeJoin.distinct_p_components_core_commutation
-    2 Nat.prime_two (K'.subgroupOf K) (K.subgroupOf K) hK'.2 hK.2).1
-    (fun a _ => Subgroup.mem_subgroupOf.2 a.2)
-  have h4 := Subgroup.subgroupOf_inj.mp h
-  rwa [inf_eq_left.mpr hK'.1, inf_eq_left.mpr hK.1] at h4
-
 theorem pumpUpLT_self {x t : G} {K K' : Subgroup G} (hpair : IsIL2Pair x K)
     (h1 : pRank 2 ↥(CxK x K) ≤ 1) (h : PumpUpLT 2 x K t K') : t = x ∧ K' = K := by
   obtain ⟨-, hILo', htC, htS, hK'⟩ := h
   have ht : t = x := eq_of_mem_CxK_of_pRank_le_one hpair ⟨htC, htS⟩ hILo'.1 h1
   rw [ht, pumpUp_self hpair.2] at hK'
-  exact ⟨ht, eq_of_isPCompIn_self (isPCompIn_of_le hpair.2 le_rfl hpair.2.1) hK'⟩
+  exact ⟨ht, eq_of_isPCompIn_self (Iv251.isPCompIn_of_le hpair.2 le_rfl hpair.2.1) hK'⟩
 
 theorem isTrivialPumpupAt_self {x : G} {K : Subgroup G} (hpair : IsIL2Pair x K)
     (h1 : pRank 2 ↥(CxK x K) ≤ 1) : IsTrivialPumpupAt x K x := by
@@ -83,7 +61,7 @@ theorem pumpUpLT_refl {x : G} {K : Subgroup G} (hpair : IsIL2Pair x K)
   have hILo : IsILo 2 x K := ⟨hpair.1, by simpa [oBound] using hrank, hpair.2⟩
   refine ⟨hILo, hILo, mem_centralizer_singleton_iff.2 rfl, hpair.x_mem_CxK.2, ?_⟩
   rw [pumpUp_self hpair.2]
-  exact isPCompIn_of_le hpair.2 le_rfl hpair.2.1
+  exact Iv251.isPCompIn_of_le hpair.2 le_rfl hpair.2.1
 
 theorem isTerminallyUnbalancing_of_pRank_le_one {x y : G} {K : Subgroup G}
     (hu : IsUnbalancingTriple x y K) (h1 : pRank 2 ↥(CxK x K) ≤ 1) :
@@ -102,28 +80,17 @@ section Reductions
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem eq_one_of_forall_comm {Q : Type} [Group Q] (hcen : center Q = ⊥) :
-    ∀ z : Q, (∀ w : Q, z * w = w * z) → z = 1 := by
-  intro z hz
-  have : z ∈ center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact (hz g).symm
-  rw [hcen, Subgroup.mem_bot] at this
-  exact this
-
 theorem three_le_pRank_centralizer
     (hL34 : B_gen4_noL34_elem) (hG : Gen4 G) {x : G} {K : Subgroup G} (hpair : IsIL2Pair x K)
     (hU2 : InU2 (kBar K)) : 3 ≤ pRank 2 ↥(centralizer ({x} : Set G)) := by
   have hq : CFSG.IsQuasisimple (kBar K) := hU2.1
   have hcen : center (kBar K) = ⊥ := center_kBar_eq_bot hL34 hG hpair hU2
-  have hZ := eq_one_of_forall_comm hcen
+  have hZ := center_trivial_of_center_eq_bot hcen
   obtain ⟨V, hVel, hV4⟩ := LocalAnalysis.ComponentInitial.exists_four_group_of_two_le_pRank
     (LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hq
       (by rw [hcen, Subgroup.card_bot]; exact odd_one))
   have hVsq : ∀ v ∈ V, v * v = 1 := fun v hv => by
-    have := (isElemAbelian_iff.1 hVel).2 v hv
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hVel).2 v hv
     rwa [sq] at this
   obtain ⟨P, hPK, hPsq, hP4⟩ := exists_lift_klein K V hVsq (by rw [hV4])
   have hx2 : orderOf x = 2 := hpair.1

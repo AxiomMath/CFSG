@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.D36GluedA5Dich
 public import CFSG.Quasithin.Background.D36GluedA5Lift
 public import CFSG.Quasithin.Background.D36GluedA5Num
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -130,7 +131,7 @@ theorem false_of_psl2_four (hL : IsPSL 2 2 2 ↥L₀) : False := by
       (card_range_commHom_le_two π hπs _ K hUcard hker)
   have hΓ : Nat.card ↥L₀ = 60 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Quasithin.G11.G118.gl24_card_alt5
+    exact card_alternatingGroup_fin_five
   have hSecrk : rk (Sec U (U ⊓ fixV L₀)) = 4 := by omega
   have hM16 : Nat.card (Sec U (U ⊓ fixV L₀)) = 16 := by
     rw [card_eq_two_pow_of_isPGroup (isPGroup_two_of_sq_eq_one hSec2), hSecrk]

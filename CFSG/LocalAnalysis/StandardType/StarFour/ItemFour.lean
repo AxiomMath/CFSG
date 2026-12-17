@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.RootGroupSL.UCasesAbs
 public import CFSG.LinearAlgebra.RootGroupSL.DatumTransport
 public import CFSG.LinearAlgebra.RootGroupSL.Transport
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,17 +23,6 @@ private lemma mem_normalizer_comap_of_map_mem {S G : Type*} [Group S] [Group G]
   intro u
   rw [Subgroup.mem_comap, Subgroup.mem_comap]
   simpa [map_mul, map_inv] using hn (f u)
-
-private lemma map_centralizer_le_centralizer_map {S G : Type*} [Group S] [Group G]
-    (f : S →* G) (H : Subgroup S) :
-    (Subgroup.centralizer (H : Set S)).map f ≤
-      Subgroup.centralizer ((H.map f : Subgroup G) : Set G) := by
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro z hz
-  obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hz
-  rw [← map_mul, ← map_mul, hy w hw]
 
 theorem pCoreOf_inf_normalizer_map_datumRoot (ψ : SpecialLinearGroup F V →* X)
     (hψ : Function.Injective ψ) (ι : E →ₗ[F] V) (π : V →ₗ[F] E) (h : ∀ t, π (ι t) = 0)
@@ -111,7 +101,7 @@ theorem eq_map_datumU_of_pCore (ψ : SpecialLinearGroup F V →* X) (hψ : Funct
         ≤ (Subgroup.centralizer (U.comap ψ : Set (SpecialLinearGroup F V))).map ψ :=
           Subgroup.map_mono (f := ψ) hc
       _ ≤ Subgroup.centralizer (((U.comap ψ).map ψ : Subgroup X) : Set X) :=
-          map_centralizer_le_centralizer_map ψ (U.comap ψ)
+          uPiece_map_centralizer_le ψ (U.comap ψ)
       _ = Subgroup.centralizer (U : Set X) := by rw [← hUeq]
   rcases eq_datumU1_or_eq_datumU2 hd ι π h hι hπ (U.comap ψ) hQ0 hUQ hne hN hnc with
     h1 | h2

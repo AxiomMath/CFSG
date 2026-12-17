@@ -53,7 +53,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_orbit_bound [Finite S] (hp : p.Prime) {C : Sub
   have hPcard : Nat.card P = p ^ a := by
     rw [hP, Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity, hC,
       Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hr0, hp.factorization_pow,
-      Finsupp.add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hr, add_zero]
+      add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hr, add_zero]
   by_cases hbig : ∃ w ∈ R, w ≠ 1 ∧
       p ^ a < Nat.card ↥(P ⊓ Subgroup.centralizer ({w} : Set S)) * p ^ k
   ·

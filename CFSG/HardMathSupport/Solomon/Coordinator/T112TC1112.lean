@@ -68,7 +68,7 @@ theorem tables112Types_T10_11_2_of_cover (hSpM : Tables.Multiplier.SporadicMulti
       omega
   · obtain ⟨s, ⟨e⟩⟩ := hS
     have hs := eq_of_three_dvd_sporadicMultiplierOrder
-      (h3Z.trans (card_center_dvd_sporadicMultiplierOrder hSpM hq s e))
+      (h3Z.trans (card_center_dvd_mult hSpM hq s e))
     rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact Or.inl (Or.inr (Or.inr (Or.inl ⟨hq.1, hZ, ⟨e⟩⟩)))
     · exfalso

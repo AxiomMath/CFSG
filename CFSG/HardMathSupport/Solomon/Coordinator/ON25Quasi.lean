@@ -31,7 +31,7 @@ theorem on25_quasi_of_central_surj {K K' : Type} [Group K] [Finite K] [Group K']
     intro y
     obtain ⟨k, rfl⟩ := hρ y
     rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hz k).symm]
-  rcases on25_normal_le_center_or_top hq σ.ker with hle | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq σ.ker with hle | htop
   · have hN : σ.ker = Subgroup.center K := le_antisymm hle hZN
     have e : (K ⧸ Subgroup.center K) ≃* (K' ⧸ Subgroup.center K') :=
       (QuotientGroup.quotientMulEquivOfEq hN.symm).trans

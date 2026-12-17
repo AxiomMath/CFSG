@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.GGResNbrFixTor
 import CFSG.LocalAnalysis.StandardType.GGFixedRealizedConfig
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordFix
 import CFSG.LocalAnalysis.StandardType.GGNsq2QuotNorm
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,15 +44,6 @@ theorem reflection_image_mem_coordProdStab {G : Type} [Group G] {p n : ℕ}
     rw [hcard, hrrefl.2, Nat.card_congr eta.toEquiv]
   exact mem_coordProdStab_of_isRefl_of_ne_sgnAut hp hp2 himg hpow2 hfix
     fun i hi => hno r hrA hrrefl i hi
-
-theorem sgnAut_apply_of_coord_eq_one {n p : ℕ} {k : Fin n}
-    {f : Fin n → Multiplicative (ZMod p)} (hk : f k = 1) :
-    SpCoord.sgnAut k f = f := by
-  funext i
-  by_cases hi : i = k
-  · subst hi
-    rw [SpCoord.sgnAut_apply, Function.update_self, hk, inv_one]
-  · rw [SpCoord.sgnAut_apply, Function.update_of_ne hi]
 
 theorem ggNbr_exists_halfSplit_innerDiagLabel (hRig : GGLabelRigidInput)
     (hraw : GGRawInnFieldInput) (hiso : GGRawInndiagIsoInput) {G : Type} [Group G] [Finite G]

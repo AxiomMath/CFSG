@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S14SMKModPhi
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -79,8 +80,6 @@ theorem image_wPlane_normAut (π : Equiv.Perm (Fin 693))
     rw [perm_apply_inv_self]
     exact hq
 
-theorem linv_apply (A : V ≃ₗ[ZMod 2] V) (v : V) : A⁻¹ v = A.symm v := rfl
-
 variable {A : V ≃ₗ[ZMod 2] V} {π : Equiv.Perm (Fin 693)}
 
 theorem InvHyp.wtV_eq (h : InvHyp A π) {i j : ℕ} (hi : i < 891) (hj : j < 891)
@@ -92,7 +91,7 @@ theorem InvHyp.wtV_eq (h : InvHyp A π) {i j : ℕ} (hi : i < 891) (hj : j < 891
     obtain ⟨p, hp, rfl⟩ := hq'
     have hp' : p ∈ planeSet i := by rw [← Finset.mem_coe, ← wPlane_eq_planeSet hi]; exact hp
     have e := h.conj p
-    rw [← e, mul_apply_eq_comp, mul_apply_eq_comp, linv_apply,
+    rw [← e, mul_apply_eq_comp, mul_apply_eq_comp, GF2Type.SmithTypeE.L6.linv_apply,
       LinearEquiv.symm_apply_apply, tvEquiv_wtV_self hi hp']
   rcases (fixed_iff hj _).mp hfix with h0 | h1
   · exact absurd (A.injective (h0.trans A.map_zero.symm)) (wtV_ne_zero hi)
@@ -112,7 +111,7 @@ theorem InvHyp.ne_one (h : InvHyp A π) : π ≠ 1 := by
   apply h.ne
   apply LinearEquiv.toLinearMap_injective
   refine ext_wtV fun i => ?_
-  rw [LinearEquiv.coe_coe, h.wtV_eq i.2 i.2 (by simp)]
+  rw [LinearEquiv.coe_toLinearMap, h.wtV_eq i.2 i.2 (by simp)]
   rfl
 
 theorem InvHyp.exists_fixed_plane (h : InvHyp A π) :
@@ -163,7 +162,7 @@ theorem invConcl_of_conj (g : T46)
       ((g : Equiv.Perm (Fin 693)) * π * (g : Equiv.Perm (Fin 693))⁻¹)) :
     InvConcl A π := by
   have hint : ∀ v, (rhoMod g * A * (rhoMod g)⁻¹) (rhoMod g v) = rhoMod g (A v) := fun v => by
-    simp only [mul_apply_eq_comp, linv_apply, LinearEquiv.symm_apply_apply]
+    simp only [mul_apply_eq_comp, GF2Type.SmithTypeE.L6.linv_apply, LinearEquiv.symm_apply_apply]
   have hdim := finrank_commSpace_of_intertwine (rhoMod g) hint
   obtain ⟨hl5, hts⟩ := hc
   refine ⟨hdim ▸ hl5, fun q hpol hwt hsing => ?_⟩
@@ -172,11 +171,11 @@ theorem invConcl_of_conj (g : T46)
     intro u v
     have e : polar (q.comp ((rhoMod g)⁻¹ : V ≃ₗ[ZMod 2] V).toLinearMap) u v =
         polar q ((rhoMod g)⁻¹ u) ((rhoMod g)⁻¹ v) := by
-      simp only [polar, comp_apply, LinearEquiv.coe_coe, map_add]
+      simp only [polar, comp_apply, LinearEquiv.coe_toLinearMap, map_add]
     rw [e, hpol, ← map_inv, fModel_rhoMod]
   have hwt' : ∀ i < 891, q.comp ((rhoMod g)⁻¹ : V ≃ₗ[ZMod 2] V).toLinearMap (wtV i) = 0 := by
     intro i hi
-    rw [comp_apply, LinearEquiv.coe_coe, ← map_inv]
+    rw [comp_apply, LinearEquiv.coe_toLinearMap, ← map_inv]
     have := rhoMod_wtV g⁻¹ ⟨i, hi⟩
     rw [this]
     exact hwt _ (g⁻¹ • (⟨i, hi⟩ : Fin 891)).2
@@ -185,7 +184,7 @@ theorem invConcl_of_conj (g : T46)
     intro v hv
     rw [commSpace_eq_map_of_intertwine (rhoMod g) hint] at hv
     obtain ⟨w, hw, rfl⟩ := hv
-    rw [comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, linv_apply,
+    rw [comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, GF2Type.SmithTypeE.L6.linv_apply,
       LinearEquiv.symm_apply_apply]
     exact hsing w hw
   rcases hts _ hpol' hwt' hsing' with ⟨i, hi, hU⟩ | ⟨hl8, hF⟩

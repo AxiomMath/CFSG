@@ -17,8 +17,7 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -76,15 +75,6 @@ theorem dg_mul_u2_mul_dg_inv (s : K) (hs : s ≠ 0) (a : K) :
     Matrix.SpecialLinearGroup.coe_inv, u2_coe, u2_coe]
   fin_cases i <;> fin_cases j <;>
     simp [dg, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp
-
-theorem conj_inv_eq {G : Type*} [Group G] {g x y : G} (h : g * x * g⁻¹ = y) :
-    g⁻¹ * y * g = x := by
-  rw [← h]
-  group
-
-theorem conj_mul_eq {G : Type*} [Group G] (g a b : G) :
-    g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by
-  group
 
 theorem reflect_e0_4 : reflect .G2 e0 (rt 4) = rt 1 := by decide +kernel
 
@@ -158,11 +148,11 @@ theorem dvv_injective : Function.Injective (dvv : (Fin 2 → K) → adjointGroup
 
 theorem nB_dv (a b : K) : nB K * dv a b * (nB K)⁻¹ = dv b a := by
   unfold dv
-  rw [conj_mul_eq, nB_x7, nB_x3]
+  rw [aux_conj_mul, nB_x7, nB_x3]
   exact (commute_37 a b).eq
 
 theorem nB_inv_dv (a b : K) : (nB K)⁻¹ * dv a b * nB K = dv b a :=
-  conj_inv_eq (nB_dv b a)
+  inv_conj_of_conj (nB_dv b a)
 
 theorem x0_conj_dv (c a b : K) : xp 0 c * dv a b * (xp 0 c)⁻¹ = dv (a + c * b) b := by
   unfold dv

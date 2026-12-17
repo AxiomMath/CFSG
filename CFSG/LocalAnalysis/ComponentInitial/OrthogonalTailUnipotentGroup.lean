@@ -20,13 +20,13 @@ section Formulas
     (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' (fromBlocks 1 C 0 1))
     (Matrix.toLin' (fromBlocks 1 (-C) 0 1))
-    (by rw [← Matrix.toLin'_mul, fromBlocks_multiply]; simp [Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, fromBlocks_multiply]; simp [Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, fromBlocks_multiply]; simp [Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, fromBlocks_multiply]; simp [Matrix.mulVecLin_one])
 
 theorem uBlock_apply (C : Matrix (Fin r) (Fin r) K) (w : Fin r ⊕ Fin r → K) :
     uBlock C w = Sum.elim (w ∘ Sum.inl + C *ᵥ (w ∘ Sum.inr)) (w ∘ Sum.inr) := by
   change Matrix.toLin' _ w = _
-  rw [Matrix.toLin'_apply, fromBlocks_mulVec_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, fromBlocks_mulVec_apply]
   simp
 
 theorem uMap_zero_eq (C : Matrix (Fin r) (Fin r) K) :
@@ -48,7 +48,7 @@ theorem toMatrix'_dBlock_mul_uBlock (D : GL (Fin r) K) (C : Matrix (Fin r) (Fin 
         ((D⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K)ᵀ := by
   rw [LinearEquiv.coe_toLinearMap_mul, LinearMap.toMatrix'_mul, toMatrix'_dBlock]
   change _ * LinearMap.toMatrix' (Matrix.toLin' _) = _
-  rw [LinearMap.toMatrix'_toLin', fromBlocks_multiply]
+  rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, fromBlocks_multiply]
   simp
 
 theorem dMap_mul_uMap_zero (D : GL (Fin r) K) (h : A ≃ₗ[K] A) (C : Matrix (Fin r) (Fin r) K) :

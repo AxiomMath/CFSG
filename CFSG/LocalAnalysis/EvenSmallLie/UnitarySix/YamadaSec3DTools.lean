@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3Fields
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3XCheck
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.G3601
 
 public noncomputable section
 
@@ -24,8 +27,8 @@ theorem xId_spec : ∀ p ∈ xIds, wP p.1 = wP p.2 := by
   have hval : (∀ k ∈ p.1, k < 18) ∧ ∀ k ∈ p.2, k < 18 := by
     revert p
     decide
-  have h := List.all_eq_true.1 xId_check p hp
-  exact eq_of_eqA (rep_wA tabs_check _ hval.1) (rep_wA tabs_check _ hval.2) h
+  have h := List.all_eq_true.1 CertificateChecks.KernelU6.Sec3.xId_k p hp
+  exact eq_of_eqA (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ hval.1) (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ hval.2) h
 
 theorem xId_at (i : ℕ) (hi : i < xIds.length) : wP xIds[i].1 = wP xIds[i].2 :=
   xId_spec _ (List.getElem_mem hi)
@@ -37,8 +40,8 @@ theorem prodCheck_spec {f : List ℕ → List ℕ → List ℕ} {data : List (�
     ∀ p ∈ data, wP [p.1] = wP (prodWord f p.2) := by
   intro p hp
   have h1 := List.all_eq_true.1 h p hp
-  exact eq_of_eqA (rep_wA tabs_check _ (by simpa using (hlt p hp).1))
-    (rep_wA tabs_check _ (hlt p hp).2) h1
+  exact eq_of_eqA (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by simpa using (hlt p hp).1))
+    (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (hlt p hp).2) h1
 
 theorem gP_mul_self {k : ℕ} (hk : k < 18) : gP k * gP k = 1 := by
   have hlen : k < xIds.length := lt_of_lt_of_le hk (by decide)
@@ -83,13 +86,13 @@ theorem commCheck_spec {as bs : List (List ℕ)}
     (List.mem_append.1 hk).elim (ha a hamem k) (hb b hbmem k)
   have hba : ∀ k ∈ b ++ a, k < 18 := fun k hk =>
     (List.mem_append.1 hk).elim (hb b hbmem k) (ha a hamem k)
-  have := eq_of_eqA (rep_wA tabs_check _ hab) (rep_wA tabs_check _ hba) h1
+  have := eq_of_eqA (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ hab) (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ hba) h1
   rwa [wP_append, wP_append] at this
 
 theorem grp_le_centralizer {c c' : ChainData}
     (h : ∀ a ∈ c.gens, ∀ b ∈ c'.gens, wP a * wP b = wP b * wP a) :
     c.grp ≤ centralizer (c'.grp : Set (Equiv.Perm (Fin 693))) := by
-  refine closure_le_centralizer ?_
+  refine closure_le_centralizer_closure ?_
   rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
   exact h a ha b hb
 

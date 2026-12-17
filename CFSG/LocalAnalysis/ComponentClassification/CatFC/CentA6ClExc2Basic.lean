@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergCAOddResidualOrderFacts
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Classify
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -52,7 +55,7 @@ theorem a6_orderOf_ne_two_mul_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (g : alternatingGroup (Fin 6)) : orderOf g ≠ 2 * p := by
   intro h
   have hdvd : 2 * p ∣ 360 := by
-    rw [← h, ← a6sq_card]
+    rw [← h, ← CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact orderOf_dvd_natCard g
   have hp180 : p ∣ 180 := by
     have : 2 * p ∣ 2 * 180 := by simpa using hdvd
@@ -104,14 +107,14 @@ theorem A6Hyp.normal_simple_data (h : A6Hyp σ D) :
     D.Normal ∧ IsSimpleGroup ↥D ∧ (∃ a b : ↥D, a * b ≠ b * a) ∧ 2 ∣ Nat.card ↥D ∧
       Nonempty (↥D ≃* alternatingGroup (Fin 6)) := by
   obtain ⟨hDn, ⟨e⟩, -⟩ := h
-  have := a6sq_simple
+  have := isSimpleGroup_alt6
   have hs : IsSimpleGroup ↥D := e.isSimpleGroup
-  obtain ⟨a, b, hab⟩ := a6sq_nonab
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   refine ⟨hDn, hs, ⟨e.symm a, e.symm b, fun h' => hab ?_⟩, ?_, ⟨e⟩⟩
   · apply e.symm.injective
     rw [map_mul, map_mul]
     exact h'
-  · rw [Nat.card_congr e.toEquiv, a6sq_card]
+  · rw [Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
 
 end Data

@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.InternalSecReal
 public import CFSG.Quasithin.H13.A6S13821zz23
 public import CFSG.Quasithin.H13.A6S13821zz28
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,15 +61,15 @@ theorem natural_sl34_of_d310Two {L : Subgroup (MulAut W)} {U C : Subgroup W}
       ⟨K, _, _, hKc, hR⟩ | ⟨α, π, hπ⟩
   · obtain ⟨K, _, _, hKc, hR⟩ := hn
     have hc' := hc
-    rw [card_eq_of_nat hR, A5.card_statedSL_three, hKc] at hc'
+    rw [card_eq_of_nat hR, card_statedSL_three1527d, hKc] at hc'
     obtain rfl := sl3_eq_sl34 hc'
     exact ⟨K, inferInstance, inferInstance, hKc, hR⟩
   · exfalso
-    rw [card_eq_of_nat hR, A5.card_statedSp_two, hKc] at hc
+    rw [card_eq_of_nat hR, SmithC27.card_statedSp_two', hKc] at hc
     exact sp4_ne_sl34 n hc
   · exfalso
     have h1 := A5.card_le_of_surjective (Γ := ↥(alternatingGroup (Fin 6))) π hπ.1
-    rw [Ch1Four.card_alt6 ⟨MulEquiv.refl _⟩] at h1
+    rw [SBc11.card_of_isAlt_six ⟨MulEquiv.refl _⟩] at h1
     omega
   · exfalso
     have h2 : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 K) = 20160 := by
@@ -78,11 +79,11 @@ theorem natural_sl34_of_d310Two {L : Subgroup (MulAut W)} {U C : Subgroup W}
     rw [card_eq_of_nat hR, h2] at hc
     omega
   · exfalso
-    rw [card_eq_of_nat hR, A5.card_statedSL_five_two (by rw [hKc]; norm_num)] at hc
+    rw [card_eq_of_nat hR, C124.card_statedSL_five_two (by rw [hKc]; norm_num)] at hc
     omega
   · exfalso
     have h1 := A5.card_le_of_surjective (Γ := ↥(alternatingGroup (Fin 7))) π hπ.1
-    rw [Ch1Four.card_alt7 ⟨MulEquiv.refl _⟩] at h1
+    rw [S146zX.card_isAlt_seven ⟨MulEquiv.refl _⟩] at h1
     omega
 
 theorem fpf_of_isSumMod {z : MulAut W} {A B C : Subgroup W} (hsum : IsSumMod C A B ⊤)
@@ -163,7 +164,7 @@ theorem card_ne_of_nineTensor {L : Subgroup (MulAut W)} (h : BinaryNineTensor L 
   classical
   obtain ⟨K, _, _, _, hK, π, hπ⟩ := h
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
-  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root (F := K) (by rw [hK4])
+  obtain ⟨ω, hω3, hω1⟩ := exists_prim_three (F := K) (by rw [hK4])
   obtain ⟨f, -, hfk, hfe⟩ := G64.RealizesVia.exists_secMap rfl hπ
   have hmem : Matrix.GeneralLinearGroup.scalar (Fin 3) ω ∈
       {A : GL (Fin 3) K | (A : Matrix (Fin 3) (Fin 3) K).det = 1} := by
@@ -224,7 +225,7 @@ theorem card_ne_of_nineTensor {L : Subgroup (MulAut W)} (h : BinaryNineTensor L 
     have h1 := Subgroup.card_dvd_of_le hle
     rwa [Nat.card_zpowers, orderOf_eq_prime hγ3 hγ1] at h1
   have hcSL : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 K) = 60480 := by
-    rw [A5.card_statedSL_three, hK4]
+    rw [card_statedSL_three1527d, hK4]
     norm_num
   have hcard : Nat.card (FFModel.twistTensor 1 (CFSG.Assembly.LowTwoRank.StatedSL 3 K)).Gam =
       Nat.card ↥L * Nat.card ↥π.ker := by
@@ -254,7 +255,7 @@ theorem natural_sl34_of_d3Std
   have hb4 := lred3_b4Hyp hA21 hD.hyp rfl hO2
   have hqhat := lred3_qhatOf_autSec hD rfl hT
   have hsv : ∀ v : Sec (⊤ : Subgroup ↥V) ((V ⊓ fixV Mp).subgroupOf V), v ^ 2 = 1 :=
-    sec_sq_eq_one hexp ⊤ _
+    CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp ⊤ _
   let eL : ↥Mp ≃* ↥(autSec (autSub Mp V) ⊤ ((V ⊓ fixV Mp).subgroupOf V)) :=
     (autSubEquivOfFaithful hLs hfaith).trans
       (B5.secEquiv (autSub Mp V) (InternalSec.le_stabSub_top _) hQ.stabKC hQ.faithful)

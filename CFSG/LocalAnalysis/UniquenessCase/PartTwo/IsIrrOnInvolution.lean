@@ -18,7 +18,7 @@ theorem exists_not_commute_of_isIrrOn (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup 
   push Not at hne
   have hst : StableUnder L (fixV (Subgroup.zpowers t)) := by
     intro l hl u hu
-    rw [mem_fixV_zpowers_iff] at hu ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hu ⊢
     calc t (l u) = (t * l) u := rfl
       _ = (l * t) u := by rw [hne l hl]
       _ = l (t u) := rfl

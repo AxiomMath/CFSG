@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarDiagB
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionCyclic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,17 +24,9 @@ private def ggDiagCoordTarget (p n : ℕ) (F : Type) [Field F] :
     exact ⟨by rw [Pi.inv_apply, ha.1, inv_one],
       fun i => by rw [Pi.inv_apply, inv_pow, ha.2 i, inv_one]⟩
 
-private theorem card_units_pow_eq_one_le {F : Type} [Field F] [Finite F] {p : ℕ} (hp : 0 < p) :
-    Nat.card {x : Fˣ // x ^ p = 1} ≤ p := by
-  have : Fintype Fˣ := Fintype.ofFinite Fˣ
-  have : DecidableEq Fˣ := Classical.decEq Fˣ
-  have : IsCyclic Fˣ := instIsCyclicUnitsOfFinite
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  exact IsCyclic.card_pow_eq_one_le hp
-
 private theorem natCard_ggDiagCoordTarget_le {F : Type} [Field F] [Finite F] {p n : ℕ}
     (hp : 0 < p) : Nat.card (ggDiagCoordTarget p n F) ≤ p ^ n := by
-  have hS : Nat.card {x : Fˣ // x ^ p = 1} ≤ p := card_units_pow_eq_one_le hp
+  have hS : Nat.card {x : Fˣ // x ^ p = 1} ≤ p := uc22pwI2_card_rootsOfUnity_le hp
   have hinj : Function.Injective (fun v : ↥(ggDiagCoordTarget p n F) =>
       fun i : Fin n => (⟨v.1 i.succ, v.2.2 i.succ⟩ : {x : Fˣ // x ^ p = 1})) := by
     intro v w h
@@ -148,10 +142,6 @@ private theorem exists_diagAt_of_not_dvd {X : Type} [Group X] {F : Type} [Field 
     have h2 : orderOf ζ ∣ n + 1 := orderOf_dvd_iff_pow_eq_one.mpr h1
     rwa [hζ] at h2
   exact ⟨0, τ, hτ, φ t, hg0, hV⟩
-
-private theorem div_const_normalize {G : Type} [CommGroup G] (d x y : G) :
-    (d * x) * (d * y)⁻¹ = x * y⁻¹ := by
-  rw [← div_eq_mul_inv, ← div_eq_mul_inv x y, div_eq_div_iff_mul_eq_mul, mul_comm d x, mul_assoc]
 
 private theorem div_const_normalize_mul {G : Type} [CommGroup G] (d x1 x2 y1 y2 : G) :
     (d * (x1 * x2)) * (d * (y1 * y2))⁻¹ = (x1 * y1⁻¹) * (x2 * y2⁻¹) := by

@@ -17,7 +17,7 @@ private theorem catalogIs_projOrthDerived_plus (n m : ℕ) (K : Type) [Field K] 
     (hK : Nat.card K = 2 ^ m) (hn : 4 ≤ n) :
     catalogIs (ProjOrthDerived (quadPlus n K)) (onLie fun d => d.characteristic = 2) := by
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hring : ringChar K = 2 := ringChar.eq K 2
   obtain ⟨q, hv, -, hqp, ⟨iso⟩⟩ := exists_mulEquiv_catalogue_statedProj_plus (K := K) n hn
   refine ⟨TauCeti.CFSGIndex.lie ⟨.D n q, hv⟩, ?_,

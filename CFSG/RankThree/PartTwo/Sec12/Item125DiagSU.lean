@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec12.Item125DiagKFact
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -88,47 +92,6 @@ theorem permOneTwo_mul_diagonal {d : Fin 3 → K} (hd : d 1 = d 2) :
   rw [coe_permOneTwo]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, hd]
-
-theorem eq_diagonal_of_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
-    {M : Matrix (Fin 3) (Fin 3) K}
-    (hM : M * ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * M) :
-    M = diagonal fun i => M i i := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    simp at hτ
-  have hτ2 : τ ^ 2 ≠ 1 := by
-    intro h
-    apply hτ1
-    calc τ = τ ^ 3 / τ ^ 2 := by field_simp
-      _ = 1 := by rw [hτ, h, div_one]
-  have hττ2 : τ ≠ τ ^ 2 := by
-    intro h
-    apply hτ1
-    have : τ * τ = τ * 1 := by rw [← sq, ← h, mul_one]
-    exact mul_left_cancel₀ hτ0 this
-  rw [coe_diagTau] at hM
-  have ent : ∀ i j, (M * !![τ, 0, 0; 0, τ ^ 2, 0; 0, 0, 1]) i j =
-      (!![τ, 0, 0; 0, τ ^ 2, 0; 0, 0, 1] * M) i j := fun i j => by rw [hM]
-  have aux : ∀ {x a b : K}, a ≠ b → x * a = b * x → x = 0 := fun {x a b} hab h => by
-    have h' : x * (a - b) = 0 := by rw [mul_sub, h, mul_comm, sub_self]
-    exact (mul_eq_zero.mp h').resolve_right (sub_ne_zero.mpr hab)
-  have e01 := ent 0 1
-  have e02 := ent 0 2
-  have e10 := ent 1 0
-  have e12 := ent 1 2
-  have e20 := ent 2 0
-  have e21 := ent 2 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_three] at e01 e02 e10 e12 e20 e21
-  simp at e01 e02 e10 e12 e20 e21
-  have m01 : M 0 1 = 0 := aux (Ne.symm hττ2) e01
-  have m02 : M 0 2 = 0 := aux (Ne.symm hτ1) (by rw [mul_one]; exact e02)
-  have m10 : M 1 0 = 0 := aux hττ2 e10
-  have m12 : M 1 2 = 0 := aux (Ne.symm hτ2) (by rw [mul_one]; exact e12)
-  have m20 : M 2 0 = 0 := aux hτ1 (by rw [one_mul]; exact e20)
-  have m21 : M 2 1 = 0 := aux hτ2 (by rw [one_mul]; exact e21)
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [m01, m02, m10, m12, m20, m21]
 
 theorem conclusion_of_fixed {X S : Type*} [Group X] [Group S] (e : X ≃* S)
     {Y : Subgroup (MulAut X)} {σ : MulAut X} (hσY : σ ∈ Y) (hσ1 : σ ≠ 1) {t : S}
@@ -258,7 +221,7 @@ theorem ks125TypeCInvolSU : KS125TypeCInvolSU := by
       apply hxZ
       have hc : e₀ x ∈ Subgroup.center (unitarySU 2 n K 3) := Subgroup.mem_center_iff.mpr fun g =>
         Subtype.ext (commute_of_mem_statedScalars hs (g : GL (Fin 3) K))
-      have := mem_center_of_mulEquiv e₀.symm hc
+      have := mem_center_map e₀.symm hc
       rwa [MulEquiv.symm_apply_apply] at this
     obtain ⟨y, ⟨z, hzZ, rfl⟩, g, hg, hD⟩ := exists_diag_normal_form hPi hq hτ hτ1 hX₀H hX₀s
       (μ := 1) (by rw [one_pow, map_one, hX₀3])
@@ -285,7 +248,7 @@ theorem ks125TypeCInvolSU : KS125TypeCInvolSU := by
               _ = 1 := by rw [hτ, h2, div_one]
         have hdet := congrArg (fun B : GL (Fin 3) K => (B : Matrix (Fin 3) (Fin 3) K).det) hD
         rw [Units.val_mul, Units.val_mul, Matrix.det_units_conj', Units.val_mul, det_mul, hX₀det,
-          one_mul, det_scalar_three, coe_diagE, det_diagonal, Fin.prod_univ_three] at hdet
+          one_mul, det_scalar_val, coe_diagE, det_diagonal, Fin.prod_univ_three] at hdet
         have hcube : (g⁻¹ * (X₀ * GeneralLinearGroup.scalar (Fin 3) ζ) * g) ^ 3 =
             GeneralLinearGroup.scalar (Fin 3) (ζ ^ 3) := by
           have h1 : (X₀ * GeneralLinearGroup.scalar (Fin 3) ζ) ^ 3 =
@@ -398,7 +361,7 @@ theorem ks125TypeCInvolSU : KS125TypeCInvolSU := by
           rw [div_pow, hd3, hd3, div_self κ.ne_zero]
         have hr1 : d 2 / d 1 ≠ 1 := fun h1 => hd12 ((div_eq_one_iff_eq (hd0 1)).mp h1).symm
         obtain ⟨i, hi⟩ : ∃ i : ℕ, τ ^ (2 * i) = d 2 / d 1 := by
-          rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hr3 with h1 | h1 | h1
+          rcases Sec4.cube_root_cases hτ hτ1 hr3 with h1 | h1 | h1
           · exact absurd h1 hr1
           · refine ⟨2, ?_⟩
             rw [h1]

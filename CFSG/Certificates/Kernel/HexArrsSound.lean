@@ -6,6 +6,10 @@ import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.HexText
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Core
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -20,37 +24,35 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.PackFld CFSG.KS.HexText CFSG.KS.He
 theorem hexL_ite (c : Nat) : hexL c = if c < 48 then 16 else if c < 58 then c - 48 else
     if c < 97 then 16 else if c < 103 then c - 87 else 16 := by
   unfold hexL
-  rw [blt_dec, blt_dec, blt_dec, blt_dec, nrec_dec, nrec_dec, nrec_dec, nrec_dec]
+  rw [blt_eq_decide, blt_eq_decide, blt_eq_decide, blt_eq_decide, nrec_dec, nrec_dec, nrec_dec, nrec_dec]
   rfl
 
 theorem hexL_dig {c : Nat} (h : hexL c < 16) :
     (48 ≤ c ∧ c < 58 ∧ hexL c = c - 48) ∨ (97 ≤ c ∧ c < 103 ∧ hexL c = c - 87) := by
   rw [hexL_ite] at h ⊢
   by_cases h1 : c < 48
-  · rw [iteT h1] at h
+  · rw [PF.iteT h1] at h
     omega
-  · rw [iteF h1] at h ⊢
+  · rw [PF.iteF h1] at h ⊢
     by_cases h2 : c < 58
-    · rw [iteT h2] at h ⊢
+    · rw [PF.iteT h2] at h ⊢
       omega
-    · rw [iteF h2] at h ⊢
+    · rw [PF.iteF h2] at h ⊢
       by_cases h3 : c < 97
-      · rw [iteT h3] at h
+      · rw [PF.iteT h3] at h
         omega
-      · rw [iteF h3] at h ⊢
+      · rw [PF.iteF h3] at h ⊢
         by_cases h4 : c < 103
-        · rw [iteT h4] at h ⊢
+        · rw [PF.iteT h4] at h ⊢
           omega
-        · rw [iteF h4] at h
+        · rw [PF.iteF h4] at h
           omega
-
-private theorem char_le (c d : Char) : (c ≤ d) ↔ c.toNat ≤ d.toNat := UInt32.le_iff_toNat_le
 
 theorem hexDigit_eq {c : Char} (h : hexL c.toNat < 16) :
     CFSG.HardMathSupport.Solomon.Coordinator.B3S3.hexDigit c = hexL c.toNat := by
   unfold CFSG.HardMathSupport.Solomon.Coordinator.B3S3.hexDigit
   have h0 : ('0' ≤ c ∧ c ≤ '9') ↔ 48 ≤ c.toNat ∧ c.toNat ≤ 57 := by
-    rw [char_le, char_le]
+    rw [char_le_iff, char_le_iff]
     rfl
   rcases hexL_dig h with ⟨a, b, e⟩ | ⟨a, b, e⟩
   · rw [ite_eq_left (h0.2 ⟨a, by omega⟩), e]
@@ -151,11 +153,6 @@ private theorem stepH_tab (hj : Nat.beq j N = false)
 
 end Steps
 
-private theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 private theorem digits {cs : List Char} {d n w N : Nat} {F : Nat → Nat} {j e o acc : Nat}
     (hj : j < N) : ∀ c t, t + c = d → t < d →
     run d n w N F (cs.drop (o + t)) j e t (numL cs o t) acc = true →
@@ -170,7 +167,7 @@ private theorem digits {cs : List Char} {d n w N : Nat} {F : Nat → Nat} {j e o
   | zero => intro t h1 h2; omega
   | succ c ih =>
     intro t hc htd hr
-    have hjN : Nat.beq j N = false := beq_false (by omega)
+    have hjN : Nat.beq j N = false := nbeqF (by omega)
     have hlen : o + t < cs.length := by
       apply Nat.lt_of_not_le
       intro hl
@@ -190,7 +187,7 @@ private theorem digits {cs : List Char} {d n w N : Nat} {F : Nat → Nat} {j e o
       exact Nat.blt_eq.mp hh
     cases ht : Nat.beq (Nat.succ t) d
     · have htd' : t + 1 < d := by
-        have := false_of_beq ht
+        have := nbeq_ne ht
         omega
       rw [stepH_dig hjN hh ht, hv'] at hr
       have e1 : o + t + 1 = o + (t + 1) := by omega
@@ -214,12 +211,12 @@ private theorem digits {cs : List Char} {d n w N : Nat} {F : Nat → Nat} {j e o
         exact absurd hr Bool.false_ne_true
       have hV : numL cs o d < 2 ^ w := by
         have := Nat.blt_eq.mp hv
-        rw [hv', htd', shl_eq, Nat.one_mul] at this
+        rw [hv', htd', PF.shl_eq, Nat.one_mul] at this
         exact this
       have hdrop : o + t + 1 = o + d := by omega
       cases he : Nat.beq (Nat.succ e) n
       · rw [stepH_ent hjN hh ht hv he, hv', htd', hdrop] at hr
-        exact ⟨hch, hV, fun h => absurd h (false_of_beq he), fun _ => hr⟩
+        exact ⟨hch, hV, fun h => absurd h (nbeq_ne he), fun _ => hr⟩
       · rw [stepH_tab hjN hh ht hv he, hv', htd', hdrop] at hr
         simp only [bAnd_iff] at hr
         exact ⟨hch, hV, fun _ => ⟨Nat.eq_of_beq_eq_true hr.1, hr.2⟩,
@@ -248,17 +245,17 @@ private theorem table {cs : List Char} {d n w N : Nat} {F : Nat → Nat} {j : Na
       by_cases h1 : i < e
       · have h2 : ¬ e ≤ i := by omega
         have h3 : i < e + 1 := by omega
-        rw [iteT h1, iteF h2, iteT h3, Nat.or_zero]
+        rw [PF.iteT h1, PF.iteF h2, PF.iteT h3, Nat.or_zero]
       · by_cases h2 : i = e
         · subst h2
           have h3 : i < i + 1 := by omega
-          rw [iteF h1, iteT (Nat.le_refl i), Nat.sub_self, iteT rfl, iteT h3, Nat.zero_or]
+          rw [PF.iteF h1, PF.iteT (Nat.le_refl i), Nat.sub_self, PF.iteT rfl, PF.iteT h3, Nat.zero_or]
         · have h3 : ¬ i < e + 1 := by omega
           have h4 : i - e ≠ 0 := by omega
-          rw [iteF h1, iteF h3, Nat.zero_or]
+          rw [PF.iteF h1, PF.iteF h3, Nat.zero_or]
           by_cases h5 : e ≤ i
-          · rw [iteT h5, iteF h4]
-          · rw [iteF h5]
+          · rw [PF.iteT h5, PF.iteF h4]
+          · rw [PF.iteF h5]
     have hstep : d * (n * j + e) + d = d * (n * j + (e + 1)) := by
       rw [← Nat.add_assoc, Nat.mul_succ]
     have hnow : ∀ s < d, d * (n * j + e) + s < cs.length ∧
@@ -302,7 +299,7 @@ private theorem tables {cs : List Char} {d n w N : Nat} {F : Nat → Nat} (hd : 
     intro j hr hrun j' hj1 hj2
     have hjN : j < N := by omega
     have h0 : Fld w 0 (fun i => if i < 0 then numL cs (d * (n * j + i)) d else 0) :=
-      fld_congr (fld_zero w) (fun i => (iteF (Nat.not_lt_zero i)).symm)
+      fld_congr (fld_zero w) (fun i => (PF.iteF (Nat.not_lt_zero i)).symm)
     obtain ⟨a, b, c⟩ := table (cs := cs) (F := F) hjN hd n 0 0 (by omega) hn h0
       (by rw [Nat.add_zero]; exact hrun)
     rcases Nat.lt_or_ge j j' with h | h

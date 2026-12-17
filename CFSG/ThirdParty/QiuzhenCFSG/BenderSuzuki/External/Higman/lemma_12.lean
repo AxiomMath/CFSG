@@ -13,6 +13,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Maschke
 import Mathlib.LinearAlgebra.FixedSubmodule
 import Mathlib.RepresentationTheory.Submodule
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 namespace CFSG
 end CFSG
@@ -2236,33 +2239,6 @@ private theorem lemma12_linear_pair_case_core
       exact hcrossTerm a b
   exact hswappedPairLinearCore
 
-private lemma lemma12_modEq_eq_of_pos_of_le
-    {m x y : ℕ} (hx : 0 < x) (hy : 0 < y)
-    (hxle : x ≤ m) (hyle : y ≤ m) (hmod : Nat.ModEq m x y) :
-    x = y := by
-  rcases hxle.eq_or_lt with hxEq | hxlt
-  · rcases hyle.eq_or_lt with hyEq | hylt
-    · exact hxEq.trans hyEq.symm
-    · rw [hxEq] at hmod
-      change m % m = y % m at hmod
-      rw [Nat.mod_self, Nat.mod_eq_of_lt hylt] at hmod
-      omega
-  · rcases hyle.eq_or_lt with hyEq | hylt
-    · rw [hyEq] at hmod
-      change x % m = m % m at hmod
-      rw [Nat.mod_self, Nat.mod_eq_of_lt hxlt] at hmod
-      omega
-    · exact hmod.eq_of_lt_of_lt hxlt hylt
-
-private lemma lemma12_sum_range_two_pow (n : ℕ) :
-    (∑ i ∈ Finset.range n, 2 ^ i) = 2 ^ n - 1 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [Finset.sum_range_succ, ih, pow_succ]
-      have hp : 0 < 2 ^ n := Nat.two_pow_pos n
-      omega
-
 private theorem lemma12_finset_two_pow_sum_injective
     (n : ℕ) (A B : Finset ℕ)
     (hA : A ⊆ Finset.range n) (hB : B ⊆ Finset.range n)
@@ -2315,7 +2291,7 @@ private theorem lemma12_finset_two_pow_sum_injective
             exact Finset.mem_range.mpr (by omega)
           have hBupper :
               (∑ i ∈ B, 2 ^ i) ≤ 2 ^ n - 1 := by
-            rw [← lemma12_sum_range_two_pow n]
+            rw [← StandardType.sum_range_two_pow n]
             exact Finset.sum_le_sum_of_subset hBsub
           have hAlower : 2 ^ n ≤ ∑ i ∈ A, 2 ^ i := by
             calc
@@ -2334,7 +2310,7 @@ private theorem lemma12_finset_two_pow_sum_injective
             exact Finset.mem_range.mpr (by omega)
           have hAupper :
               (∑ i ∈ A, 2 ^ i) ≤ 2 ^ n - 1 := by
-            rw [← lemma12_sum_range_two_pow n]
+            rw [← StandardType.sum_range_two_pow n]
             exact Finset.sum_le_sum_of_subset hAsub
           have hBlower : 2 ^ n ≤ ∑ i ∈ B, 2 ^ i := by
             calc
@@ -2502,10 +2478,10 @@ private theorem lemma12_distinct_pair_support
   have hRpos : 0 < ∑ x ∈ R, 2 ^ x :=
     Finset.sum_pos (fun x _hx => Nat.two_pow_pos x) hRne
   have hTle : (∑ x ∈ T, 2 ^ x) ≤ 2 ^ n - 1 := by
-    rw [← lemma12_sum_range_two_pow n]
+    rw [← StandardType.sum_range_two_pow n]
     exact Finset.sum_le_sum_of_subset hTsub
   have hRle : (∑ x ∈ R, 2 ^ x) ≤ 2 ^ n - 1 := by
-    rw [← lemma12_sum_range_two_pow n]
+    rw [← StandardType.sum_range_two_pow n]
     exact Finset.sum_le_sum_of_subset hRsub
   have hlmod : Nat.ModEq (2 ^ n - 1)
       ((l.map fun x => 2 ^ x.val).sum)
@@ -2521,7 +2497,7 @@ private theorem lemma12_distinct_pair_support
     exact ht_mod.symm.trans hlmod
   have hTRsum :
       (∑ x ∈ T, 2 ^ x) = ∑ x ∈ R, 2 ^ x :=
-    lemma12_modEq_eq_of_pos_of_le hTpos hRpos hTle hRle hTRmod
+    lemma6_modEq_eq_of_pos_of_le hTpos hRpos hTle hRle hTRmod
   have hTR : T = R :=
     lemma12_finset_two_pow_sum_injective n T R hTsub hRsub hTRsum
   have ht_card_four : t.card = 4 := by
@@ -2550,7 +2526,7 @@ private theorem lemma12_distinct_pair_support
   have hLpos : 0 < ∑ x ∈ L, 2 ^ x :=
     Finset.sum_pos (fun x _hx => Nat.two_pow_pos x) hLne
   have hLle : (∑ x ∈ L, 2 ^ x) ≤ 2 ^ n - 1 := by
-    rw [← lemma12_sum_range_two_pow n]
+    rw [← StandardType.sum_range_two_pow n]
     exact Finset.sum_le_sum_of_subset hLsub
   have hLRmod : Nat.ModEq (2 ^ n - 1)
       (∑ x ∈ L, 2 ^ x) (∑ x ∈ R, 2 ^ x) := by
@@ -2558,7 +2534,7 @@ private theorem lemma12_distinct_pair_support
     exact hlmod
   have hLRsum :
       (∑ x ∈ L, 2 ^ x) = ∑ x ∈ R, 2 ^ x :=
-    lemma12_modEq_eq_of_pos_of_le hLpos hRpos hLle hRle hLRmod
+    lemma6_modEq_eq_of_pos_of_le hLpos hRpos hLle hRle hLRmod
   have hLR : L = R :=
     lemma12_finset_two_pow_sum_injective n L R hLsub hRsub hLRsum
   have hmemL (x : Fin n) (hx : x ∈ l) : x.val ∈ L := by

@@ -52,10 +52,10 @@ theorem sup_ne_conjClosure (h : Cex16 M V₀ V U S) (hR : IsSylowIn 2 R (F11.CTi
     have hbC : b ∈ F11.CTilde M V₀ V := hR.le hbR
     have hbV : b ∈ normalizer (V : Set G) := by
       rw [h.hyp.h6.normalizer_eq]
-      exact cTilde_le_M M V₀ V hbC
+      exact UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hbC
     have hbK : b ∈ normalizer (conjClosure V H : Set G) :=
       le_normalizer_conjClosure V H (hQ.1 hbR)
-    have := mem_normalizer_inf_centralizer_wc16 hbV hbK
+    have := mem_N_CLE hbV hbK
     rwa [hKU] at this
   apply hnot
   intro u hu

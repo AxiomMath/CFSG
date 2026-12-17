@@ -61,12 +61,8 @@ theorem sq_mem_T₁ [Finite G] {g : G} (hg : g ∈ T) : g * g ∈ T ⊓ normaliz
   Subgroup.mul_self_mem_of_index_two (H := (T ⊓ normalizer (K₁ : Set G)).subgroupOf T)
     hs.relIndex_T₁ ⟨g, hg⟩
 
-omit hs in
-theorem blockU_le (hK : IsShort2 K₁) : blockU K₁ ≤ K₁ :=
-  (C1.blockU_le_blockQ hK).trans (C1.blockQ_le K₁)
-
 theorem U_le_T₁ : blockU K₁ ≤ T ⊓ normalizer (K₁ : Set G) :=
-  le_inf (hs.cfg.U_le_R.trans hs.RT) ((blockU_le hs.cfg.short).trans Subgroup.le_normalizer)
+  le_inf (hs.cfg.U_le_R.trans hs.RT) ((s151v_blockU_le_L hs.cfg.short).trans Subgroup.le_normalizer)
 
 omit hs in
 theorem T₁_le_normalizer_U : T ⊓ normalizer (K₁ : Set G) ≤ normalizer (blockU K₁ : Set G) :=
@@ -86,7 +82,7 @@ theorem comm_K₂ : ∀ a ∈ K₁, ∀ b ∈ conjSubgroup K₁ t, a * b = b * a
 theorem inf_K₂_le : K₁ ⊓ conjSubgroup K₁ t ≤ blockQ K₁ := by
   intro g hg
   refine hs.cfg.short.2.1 ⟨hg.1, ?_⟩
-  refine Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (C1.blockQ_le K₁)) ?_
+  refine Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (Setup.Campbell.blockQ_le_self K₁)) ?_
   exact mem_centralizer_iff.mpr fun a ha => hs.comm_K₂ a ha g hg.2
 
 theorem le_sup_zpowers [Finite G] : T ≤ (T ⊓ normalizer (K₁ : Set G)) ⊔ zpowers t := by
@@ -96,7 +92,7 @@ theorem le_sup_zpowers [Finite G] : T ≤ (T ⊓ normalizer (K₁ : Set G)) ⊔ 
   have hmul := Subgroup.relIndex_mul_relIndex _ X T hT₁X hXT
   rw [hs.relIndex_T₁] at hmul
   have h1 : (T ⊓ normalizer (K₁ : Set G)).relIndex X ≠ 1 := fun h =>
-    hs.tK ((Subgroup.relIndex_eq_one.mp h (mem_sup_right (mem_zpowers t))).2)
+    hs.tK ((Subgroup.relIndex_eq_one.mp h (Subgroup.mem_sup_right (mem_zpowers t))).2)
   have h2 : X.relIndex T = 1 := by
     have hd : (T ⊓ normalizer (K₁ : Set G)).relIndex X ∣ 2 := ⟨_, hmul.symm⟩
     rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h
@@ -112,7 +108,7 @@ theorem exists_central [Finite G] :
 theorem z_mem [Finite G] {e : G} (heU : e ∈ blockU K₁) (heZ : e ∉ blockZ K₁)
     (heT₁ : ∀ y ∈ T ⊓ normalizer (K₁ : Set G), y * e = e * y) :
     e * (t⁻¹ * e * t) ∈ quasithinOmegaOneCenter T ∧ e * (t⁻¹ * e * t) ≠ 1 := by
-  have hUK := blockU_le hs.cfg.short
+  have hUK := s151v_blockU_le_L hs.cfg.short
   set e₂ := t⁻¹ * e * t with he₂
   have he₂K : e₂ ∈ conjSubgroup K₁ t := by
     rw [mem_conjSubgroup_iff]
@@ -186,7 +182,7 @@ theorem no_common_normal [Finite G] {R₀ : Subgroup G}
       normalizer (R₀ : Set G))
     (hK : K₁ ≤ normalizer (R₀ : Set G)) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hUK := blockU_le hs.cfg.short
+  have hUK := s151v_blockU_le_L hs.cfg.short
   set U₁ := blockU K₁ with hU₁
   set T₁ := T ⊓ normalizer (K₁ : Set G) with hT₁
   set H₀ := normalizer (R₀ : Set G) with hH₀

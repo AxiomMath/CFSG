@@ -204,7 +204,7 @@ theorem kFactBlockNoL33_nineThreeTwo (hC : KFactCompParabNoL33U35L37He)
     (hVM : V ≤ M) (hVV : ⁅V, V⁆ = V) {ψ' : ↥(barM M V) →* U}
     (hψ' : Function.Surjective ψ') (hd : IsL33U35L37HeOrder (Nat.card U)) : False :=
   hC _ _ _ (LeviBlock.compParab_of_nineThreeTwo hA hL hS h2) O (barM M V) hO hPO hOc hV hPVO
-    (commutator_barM_eq_self hVM hVV) U ψ' hψ' hd
+    (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV) U ψ' hψ' hd
 
 omit [Finite U] in
 theorem kFactBlockNoL33_nineThreeThree_sp {k : ℕ} {d' : TauCeti.ValidLieTypeIndex}
@@ -308,7 +308,7 @@ theorem kFactBlockNoL33_permQuotient {n : ℕ}
     {ψ' : ↥(barM M V) →* U} (hψ' : Function.Surjective ψ')
     (hd : IsL33U35L37HeOrder (Nat.card U)) : False :=
   LeviBlock.false_of_perm_quotient_of_normal_section (P := blockParabolic M S L)
-    (W := barM M V) (O := O) hO hV hPO hPVO hOc (commutator_barM_eq_self hVM hVV) e h3U
+    (W := barM M V) (O := O) hO hV hPO hPVO hOc (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV) e h3U
     (fun hc => LeviBlock.card_alternatingGroup_not_isL33U35L37HeOrder n (hc ▸ hd))
     (ψ'.comp (Subgroup.subgroupOfEquivOfLe hV).toMonoidHom)
     (hψ'.comp (MulEquiv.surjective _))

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Frame
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311k
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,8 +31,7 @@ private theorem exists_sign_dvd_of_dvd_phiNat {m p Q : ℕ} (hm : m = 3 ∨ m = 
 
 section Generic
 
-open CFSG.LieType.SeitzGeneration.ExcHigh (isElemAbelian_image
-  natCard_sup_le_mul_of_commute not_le_normalizer_of_isQuasisimple)
+open CFSG.LieType.SeitzGeneration.ExcHigh (not_le_normalizer_of_isQuasisimple)
 
 private theorem range_inclusion_comp_symm {G A : Type*} [Group G] [Group A] {X Y : Subgroup G}
     (h : X ≤ Y) (χ : ↥X ≃* A) :
@@ -86,8 +87,8 @@ private theorem exists_rFrame_of_embeddings {G A₁ A₂ : Type*} [Group G] [Fin
         o ^ 2 < Nat.card ↥P → H = ⊤ := by
   have hV₁ : E₁.map f₁ ≤ f₁.range := Subgroup.map_le_range f₁ E₁
   have hV₂ : E₂.map f₂ ≤ f₂.range := Subgroup.map_le_range f₂ E₂
-  refine ⟨E₁.map f₁, E₂.map f₂, f₁.range, f₂.range, isElemAbelian_image f₁ hE₁,
-    isElemAbelian_image f₂ hE₂, (Subgroup.card_map_of_injective hf₁).trans hE₁c,
+  refine ⟨E₁.map f₁, E₂.map f₂, f₁.range, f₂.range, StandardType.ExcFrames.isElemAbelian_map_frame f₁ hE₁,
+    StandardType.ExcFrames.isElemAbelian_map_frame f₂ hE₂, (Subgroup.card_map_of_injective hf₁).trans hE₁c,
     (Subgroup.card_map_of_injective hf₂).trans hE₂c, hd.mono hV₁ hV₂,
     fun a ha b hb => hc a (hV₁ ha) b (hV₂ hb), fun g hg b hb => hc g hg b (hV₂ hb),
     fun g hg b hb => (hc b (hV₁ hb) g hg).symm, range_le_closure_rElements f₁ hf₁ E₁ hg₁,
@@ -124,7 +125,7 @@ theorem rClosure_graphFixed_threeSix (q : PrimePower) (K : Type) [Field K] [Fini
   have hσ' : ∀ c, σ c = c ^ (q.p ^ q.exponent) := fun c => by rw [hσ c, PrimePower.card_def]
   rw [PrimePower.card_def] at hd
   obtain ⟨ε, hε, hpd⟩ := exists_sign_dvd_of_dvd_phiNat hm hd
-  have hE' := CFSG.LieType.SeitzGeneration.ExcHigh.c0_isElementaryAbelian_of_isElemAbelian hE
+  have hE' := IsElemAbelian.isElementaryAbelian hE
   exact Inputs2311k.rClosure_eq_top_threeSix q.prime_p q.exponent_pos K hK' σ hσ' hε hp
     (by omega) hpd (fun E' hE' hc' => Inputs2311k.closure_cenGen_threeSix_model q.prime_p
       q.exponent_pos K hK' σ hσ' hε hp hp5 hpd E' hE' hc') E hE' hEc
@@ -204,7 +205,7 @@ theorem exists_rFrame_E8 (q : PrimePower) (K : Type) [Field K] [Finite K]
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hk : Nat.card K = q.p ^ q.exponent := hK.trans (PrimePower.card_def q)
   obtain ⟨D⟩ := exists_langLevi TwClass.e8Twelve.tag K TwClass.e8Twelve.w
-    (TwClass.w_theta TwClass.e8Twelve)
+    (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.e8Twelve)
   have hfr := TwCardAux.e8Twelve_frames K D
   have hmin : TwClass.e8Twelve.minQ ≤ Nat.card K := by
     show 2 ≤ Nat.card K

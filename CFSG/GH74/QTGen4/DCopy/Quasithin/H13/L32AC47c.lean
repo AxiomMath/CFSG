@@ -23,7 +23,7 @@ theorem reduce_KL1T_F4 (h30 : Lemma14_7_30_F4) (h32 : Lemma14_7_32_F4) (S : Sett
       HypF918 T V L (fsuV1 T V) V (K ⊔ (l1 T L V ⊔ T)) K := by
   obtain ⟨hq, -, S', hF⟩ := h30 G T L V H S K hK
   have hTK := h32 G T L V H S K hK
-  rw [conjClosure_T_eq_self hTK] at S' hF
+  rw [L1295B.conjClosure_eq hTK] at S' hF
   exact ⟨hq, hTK, S', hF⟩
 
 theorem lemma14_7_47_of_F4
@@ -41,7 +41,7 @@ theorem lemma14_7_47_of_F4
   have hSQ := sqtkGroup_of_setting S₀
 
   obtain ⟨I, hV₁I, hIU, W, hW, hirrU⟩ := exists_isIrrPlusTildeU hF
-  have h4 := (F918_4_fine' hF hSQ (conjClosure_T_eq_self hTK) hV₁I hIU W hW hirrU
+  have h4 := (F918_4_fine' hF hSQ (L1295B.conjClosure_eq hTK) hV₁I hIU W hW hirrU
     hD310 hD391 hI4 hFine).1
   obtain ⟨eA⟩ := L1295B.nonempty_mulEquiv_autIH hF
   obtain ⟨hlist, h7⟩ := fourList_of_mulEquiv ((cStarEquiv K).trans eA) h4
@@ -73,7 +73,7 @@ theorem lemma14_7_47_of_F4
     intro n hn hLie
     have hS5 := (h40 G T L V _ S₀ K hK₀ rfl n hn hLie).1
     obtain ⟨hA5, hodd⟩ := alt5_of_s5 hK₀ (le_normalizer_of_setting h37 h38 S₀ hK₀ hTK)
-      (nontrivial_of_isQuasisimple hq) hS5
+      (LocalCores.isQuasisimple_nontrivial hq) hS5
     exact ⟨(Subgroup.closure_le _).2 fun x hx => hodd x (hl1H₀ (Subgroup.subset_closure hx)) hx.2,
       Or.inr (Or.inl ⟨5, hA5⟩)⟩
   rcases hlist with ⟨n, hn, h | h | h⟩ | ⟨n, hn, h⟩ | ⟨n, hn, h⟩ | h | ⟨n, hn, h⟩ | h | h | h |
@@ -91,7 +91,7 @@ theorem lemma14_7_47_of_F4
   · exact h40' n hn (Or.inr (Or.inr (Or.inr (Or.inl h))))
   ·
     rcases hZ with hb | h3
-    · have hA : IsAlt 6 (cStar K) := IsAlt.of_mulEquiv (hiso hb) h
+    · have hA : IsAlt 6 (cStar K) := isAlt_congr (hiso hb) h
       exact ⟨hl1 _ hA a318Exclusion_alt6, Or.inr (Or.inl ⟨6, hA⟩)⟩
     · exact absurd ⟨hq, h3, h⟩ (hHat6 G T L V _ S₀ K hK₀ rfl)
   · exact h40' n hn (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
@@ -112,7 +112,7 @@ theorem lemma14_7_47_of_F4
     exact ⟨hl1 _ ⟨MulEquiv.refl _⟩ (a318Exclusion_psl52 hP), Or.inl ⟨5, hP⟩⟩
   ·
     rcases hZ with hb | h3
-    · have hA : IsAlt 7 (cStar K) := IsAlt.of_mulEquiv (hiso hb) h
+    · have hA : IsAlt 7 (cStar K) := isAlt_congr (hiso hb) h
       exact ⟨hl1 _ hA a318Exclusion_alt7, Or.inr (Or.inl ⟨7, hA⟩)⟩
     · exact absurd ⟨hq, h3, h⟩ (h7 h)
   ·

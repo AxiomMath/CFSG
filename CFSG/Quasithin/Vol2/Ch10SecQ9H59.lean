@@ -78,31 +78,7 @@ theorem inf_oddCore_eq_bot_of_SL2 {M₁ J K : Subgroup G} (hKJ : K ≤ J) (hJM :
   rw [← range_toModO2 hKJ hJM]
   exact SL2Inv.range_inf_eq_bot _ (isPGroup_ker_toModO2 hKJ hJM)
     (SL2Inv.isSimpleGroup_quot hKtop hF e) (SL2Inv.two_dvd_card_quot hKtop hF e)
-    (QuasithinUnique.EscapingLocal.odd_card_oddCore _)
-
-omit [Finite G] in
-theorem mk_mem_normalizer {M₁ J : Subgroup G} {b : G} (hbM : b ∈ M₁)
-    (hbJ : b ∈ Subgroup.normalizer (J : Set G)) :
-    QuotientGroup.mk' (CFSG.pCore 2 ↥M₁) ⟨b, hbM⟩ ∈
-      Subgroup.normalizer (modO2Image M₁ J : Set (↥M₁ ⧸ CFSG.pCore 2 ↥M₁)) := by
-  have key : ∀ c : G, ∀ hc : c ∈ M₁, c ∈ Subgroup.normalizer (J : Set G) →
-      ∀ y ∈ modO2Image M₁ J, QuotientGroup.mk' (CFSG.pCore 2 ↥M₁) ⟨c, hc⟩ * y *
-        (QuotientGroup.mk' (CFSG.pCore 2 ↥M₁) ⟨c, hc⟩)⁻¹ ∈ modO2Image M₁ J := by
-    intro c hc hcJ y hy
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-    refine Subgroup.mem_map.mpr ⟨⟨c, hc⟩ * x * ⟨c, hc⟩⁻¹, ?_, by simp⟩
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact (Subgroup.mem_normalizer_iff.mp hcJ _).mp hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key b hbM hbJ y, fun hy => ?_⟩
-  have h := key b⁻¹ (M₁.inv_mem hbM) (Subgroup.inv_mem _ hbJ) _ hy
-  have e : QuotientGroup.mk' (CFSG.pCore 2 ↥M₁) ⟨b⁻¹, M₁.inv_mem hbM⟩ =
-      (QuotientGroup.mk' (CFSG.pCore 2 ↥M₁) ⟨b, hbM⟩)⁻¹ := by
-    rw [← map_inv]
-    rfl
-  rw [e, inv_inv] at h
-  simpa [mul_assoc] using h
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _)
 
 omit [Finite G] in
 theorem commutator_eq_bot_of_isQuasisimple {Y : Type} [Group Y] (hq : CFSG.IsQuasisimple Y)
@@ -135,18 +111,5 @@ theorem commutator_eq_bot_of_isQuasisimple {Y : Type} [Group Y] (hq : CFSG.IsQua
       rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff n₂).mpr hn₂, one_mul]
     rw [e1, e2, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
       Subgroup.mem_center_iff.mp hz₁ z₂]
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_le {K : Subgroup G} {b : G}
-    (h1 : K.map (MulAut.conj b).toMonoidHom ≤ K)
-    (h2 : K.map (MulAut.conj b⁻¹).toMonoidHom ≤ K) : b ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact h1 ⟨h, hh, rfl⟩
-  · intro hh
-    have := h2 ⟨_, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using this
 
 end CFSG.Quasithin.Vol2.Ch10.SecB

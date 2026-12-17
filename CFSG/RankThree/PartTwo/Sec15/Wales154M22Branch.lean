@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec14.Item143Proof
 import CFSG.RankThree.PartTwo.Sec15.Wales154J2Branch
 public import CFSG.Sporadic.FischerOddCore.AlmostSimple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -69,8 +70,8 @@ theorem item154ProperWhen_M22 (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Ite
   have hLB : ∀ B, IsHyperplane A B → lB A B = ⊥ := fun B hB =>
     lB_eq_bot_of_not_allPointsHJ' h134 h48 hR.toSec14Std hHJ hB
   have hZ : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥ :=
-    CFSG.Sporadic.FischerOddCore.center_eq_bot_of_mulEquiv φ
-      CFSG.Sporadic.Schreier.m22_center_eq_bot'
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ
+      Quasithin.H13.J4.center_M22
   have heqY := pPrimeCore_eq_pCore_of_center_eq_bot hY.1 hZ
   set eY : ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y ≃* CFSG.Blueprint.NativeSporadic.M22 :=
     (QuotientGroup.quotientMulEquivOfEq heqY).trans φ with heYdef
@@ -85,13 +86,13 @@ theorem item154ProperWhen_M22 (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Ite
       have h1 := Nat.card_congr (eY.symm.trans ψ).toEquiv
       rw [KFacts.KS14.card_nativeM22, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1] at h1
       norm_num at h1
-    · exact (KFacts.KS14.not_isLThreeEpsAt_M22 p f (IsLThreeEpsAt.of_mulEquiv eY hε)).elim
+    · exact (KFacts.KS14.not_isLThreeEpsAt_M22 p f (Main148.isLThreeEpsAt_congr148 eY hε)).elim
     · exfalso
       have h1 := Nat.card_congr (eY.symm.trans ψ).toEquiv
       rw [KFacts.KS14.card_nativeM22, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.2] at h1
       norm_num at h1
     · exact (KFacts.KS14.not_isoLThreePi_M22 2 (3 * n)
-        (Proof1515.isoLThreePi_congr eY hiso)).elim
+        (isoLThreePi_of_mulEquiv' eY hiso)).elim
   obtain ⟨hc'A, hc'3, -⟩ := zpowers_mem_omegaA_iff.mp hc'
   have hc'o : orderOf c' = 3 := by rw [← Nat.card_zpowers]; exact hc'3
   have h3L' : 3 ∣ Nat.card L' := by
@@ -131,7 +132,7 @@ theorem item154ProperWhen_M22 (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Ite
         exact (by norm_num : (35 : ℕ) ∣ 2520).trans hq3
       · obtain ⟨ψM⟩ := hL'M
         exact (KFacts.KS14.not_isoLThreePi_M22 p (f * e₀)
-          (Proof1515.isoLThreePi_congr ψM hiso)).elim
+          (isoLThreePi_of_mulEquiv' ψM hiso)).elim
     · exfalso
       obtain ⟨ψ⟩ := ψ
       rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.2] at hq3

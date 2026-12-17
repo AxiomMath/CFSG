@@ -41,7 +41,7 @@ theorem exists_diagonal_cover_of_large_linear_side_of_marking_with_card
   have hLift : GGTorusLift p (r - 1) (LargeEvenProj (LargeEvenSLGroup (Fin (r + 1)) F)) := by
     have hrank : r - 1 = r + 1 - 2 := by omega
     rw [hrank]
-    exact TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (r + 1) F)
+    exact TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (r + 1) F)
       (TypeA.ggTorusLift_sub_two hp (by simpa only [hF] using hpq) (by omega)
         (slHasSections_of_four_le hp (by simpa only [hF] using hpq) (by omega)))
   have hTB : GGTorusTBGroup p (r - 1)

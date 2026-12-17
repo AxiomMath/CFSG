@@ -59,7 +59,7 @@ theorem mem_normalizer_Vy_of_tilde (_hc : MinCex M V Q P H) (hd : Sec23Data V H)
     rw [this]
     exact hu
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm.symm
-  rw [card_conjSubgroup]
+  rw [Stroth80.natCard_conjSubgroup]
 
 
 end MinCex
@@ -196,7 +196,7 @@ theorem mem_normalizer_of_map_mem_normalizer {Y K : Type*} [Group Y] [Group K] [
     rw [hs'eq]
     exact (S : Subgroup Y).mul_mem hs hkS
   have heq : conjSubgroup y (S : Subgroup Y) = (S : Subgroup Y) :=
-    Subgroup.eq_of_le_of_card_ge hSS (by rw [card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hSS (by rw [Stroth80.natCard_conjSubgroup])
   exact mem_normalizer_iff_conjSubgroup_eq.mpr heq
 
 end CFSG.RankThree.GF2n.Tim79a
@@ -367,7 +367,7 @@ theorem xToZ_mem_normalizer_of_isPGroup (hc : MinCex M V Q P H) {T : Subgroup (H
   have hxN := mem_normalizer_preimOf_of_mem_normalizer hVH hx
   have hT2 : IsPGroup 2 (preimOf V H T) := by
     refine isPGroup_preimOf (fun s hs => ?_)
-      (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian)
+      (Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian)
     obtain ⟨k, hk⟩ := hT ⟨s, hs⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
   have hxV : (x : G) ∈ Subgroup.normalizer (V : Set G) :=

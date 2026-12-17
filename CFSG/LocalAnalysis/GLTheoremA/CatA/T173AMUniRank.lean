@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMCfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
 
 public section
 
@@ -10,40 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
 open CFSG.LocalAnalysis.GLTheoremA.T173
 open scoped commutatorElement MatrixGroups
-
-private theorem charP_two_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ} (_hn : 1 ≤ n)
-    (hF : Nat.card F = (2 ^ n) ^ 2) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨p', hp'⟩ := CharP.exists F
-  have hp'prime : p'.Prime := CharP.char_is_prime F p'
-  obtain ⟨m, -, hcard⟩ := FiniteField.card F p'
-  have hcard' : Nat.card F = 2 ^ (2 * n) := by
-    rw [hF, ← pow_mul, Nat.mul_comm n 2]
-  have hdvd : p' ∣ 2 ^ (2 * n) := by
-    rw [← hcard', Nat.card_eq_fintype_card, hcard]
-    exact dvd_pow_self p' m.pos.ne'
-  have h2 : p' ∣ 2 := hp'prime.dvd_of_dvd_pow hdvd
-  have : p' = 2 := (Nat.prime_dvd_prime_iff_eq hp'prime Nat.prime_two).mp h2
-  subst this
-  exact hp'
-
-private theorem hasEnoughRootsOfUnity_of_dvd_card_sub_one {F : Type} [Field F] [Finite F]
-    {n : ℕ} [NeZero n] (hn : n ∣ Nat.card F - 1) : HasEnoughRootsOfUnity F n := by
-  set N := Nat.card F - 1 with hN
-  have hNu : Nat.card Fˣ = N := Nat.card_units F
-  have hNpos : 0 < N := by
-    have h1 : 1 < Nat.card F := Finite.one_lt_card
-    omega
-  have : NeZero N := ⟨by omega⟩
-  have htop : rootsOfUnity N F = ⊤ := by
-    ext x
-    simp only [mem_rootsOfUnity, Subgroup.mem_top, iff_true]
-    rw [← hNu]
-    exact pow_card_eq_one'
-  have hNcard : N ≤ Nat.card (rootsOfUnity N F) := by
-    rw [htop, Subgroup.card_top, hNu]
-  have : HasEnoughRootsOfUnity F N := HasEnoughRootsOfUnity.of_card_le hNcard
-  exact HasEnoughRootsOfUnity.of_dvd F hn
 
 private theorem dvd_card_sub_one {p n : ℕ} {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = (2 ^ n) ^ 2) (hpq : p ∣ 2 ^ n + 1) : p ∣ Nat.card F - 1 := by
@@ -176,13 +145,6 @@ private theorem card_uniConstSub {p d : ℕ} {F : Type} [Field F] [Finite F] (_h
   rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective
     (uniConstHom_injective p d F hpd i j), Subgroup.card_top, hμ]
 
-private theorem isElemAbelian_top_fun (p d : ℕ) (F : Type) [Field F] :
-    IsElemAbelian p (⊤ : Subgroup (Fin d → rootsOfUnity p F)) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (funext fun i => mul_comm _ _)⟩⟩, ?_⟩
-  · intro x hx
-    funext i
-    exact Subtype.ext (x i).2
-
 private theorem uniDiagHom_mem_SU {p n d : ℕ} {F : Type} [Field F]
     (hpq : p ∣ 2 ^ n + 1) {v : Fin d → rootsOfUnity p F}
     (hv : v ∈ (uniProdHom p d F).ker) :
@@ -218,20 +180,6 @@ private noncomputable def uniPermGL {d : ℕ} {F : Type} [Field F]
 @[simp] private theorem uniCoePermGL {d : ℕ} {F : Type} [Field F]
     (σ : Equiv.Perm (Fin d)) :
     ((uniPermGL σ : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) = σ.permMatrix F := rfl
-
-private theorem uniPermMatrix_apply' {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d))
-    (i j : Fin d) : σ.permMatrix F i j = if σ i = j then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-  simp only [Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq]
-
-private theorem uniPermMatrix_map_pow {n d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d))
-    (hq0 : 2 ^ n ≠ 0) : (σ.permMatrix F).map (· ^ (2 ^ n)) = σ.permMatrix F := by
-  ext i j
-  rw [Matrix.map_apply, uniPermMatrix_apply']
-  by_cases h : σ i = j
-  · simp [h]
-  · rw [ite_eq_right h]
-    exact zero_pow hq0
 
 private theorem uniSwap_mem_SU {n d : ℕ} {F : Type} [Field F] [CharP F 2]
     (hq0 : 2 ^ n ≠ 0) {i j : Fin d} (hij : i ≠ j) :
@@ -312,38 +260,6 @@ private theorem scalar_of_psi_eq_one {Ω : Type} [Group Ω] {S : Subgroup Ω} {d
   rw [QuotientGroup.ker_mk'] at h3
   exact Subgroup.mem_subgroupOf.1 h3
 
-private theorem card_sup_mul_card_inf_of_commute {G : Type*} [Group G] [Finite G]
-    (L R : Subgroup G) (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup G) * Nat.card (L ⊓ R : Subgroup G) = Nat.card L * Nat.card R := by
-  let f : L × R →* G := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hf : ∀ x : L × R, f x = (x.1 : G) * x.2 := fun _ => rfl
-  have hrange : f.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hf]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hf]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hf]; simp⟩)
-  have hker : Nat.card f.ker = Nat.card (L ⊓ R : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : G), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : G)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hf, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hf]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hf, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have h := Subgroup.card_ker_mul_card_range f
-  rw [hrange, hker, Nat.card_prod] at h
-  simpa [mul_comm] using h
-
 theorem uni_rank_bmax {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : Subgroup Ω}
     {x : Ω} (hcfg : MCfg p S B N D K x) (hbmax : GLAIsBmax p B) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hd : 3 ≤ d) (hpd : p ∣ d)
@@ -355,7 +271,7 @@ theorem uni_rank_bmax {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D 
   have hp : p.Prime := hcfg.prime
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have : CharP F 2 := charP_two_of_card_sq hn hF
+  have : CharP F 2 := RankThreeUC.torusN_charP_two_of_card hn hF
   have : HasEnoughRootsOfUnity F p :=
     hasEnoughRootsOfUnity_of_dvd_card_sub_one (dvd_card_sub_one hF hpq)
   have hμ : Nat.card (rootsOfUnity p F) = p :=
@@ -386,7 +302,7 @@ theorem uni_rank_bmax {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D 
     have h := hAtop.map φA
     rwa [← MonoidHom.range_eq_map] at h
   have hEx : IsElemAbelian p (Subgroup.zpowers x) :=
-    isElemAbelian_zpowers (hcfg.elem.2 x hcfg.mem)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hcfg.elem.2 x hcfg.mem)
   have hcommφx : ∀ a ∈ φA.range, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := by
     intro a ha b hb
     obtain ⟨a₀, rfl⟩ := MonoidHom.mem_range.mp ha
@@ -529,7 +445,7 @@ theorem uni_rank_bmax {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D 
       have hdisj : (φA.range ⊓ Subgroup.zpowers x : Subgroup Ω) = ⊥ :=
         Subgroup.eq_bot_of_card_eq (H := (φA.range ⊓ Subgroup.zpowers x : Subgroup Ω)) hIcard
       have hcardE : Nat.card E = Nat.card φA.range * p := by
-        have h := card_sup_mul_card_inf_of_commute φA.range (Subgroup.zpowers x) hcommφx
+        have h := k3_card_sup_mul_card_inf φA.range (Subgroup.zpowers x) hcommφx
         rw [hdisj, Subgroup.card_bot, mul_one, Nat.card_zpowers, hxord] at h
         exact h
       rw [hcardE]

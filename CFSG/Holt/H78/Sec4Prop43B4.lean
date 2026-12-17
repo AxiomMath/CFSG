@@ -3,6 +3,9 @@ module
 public import CFSG.Holt.H78.Sec4Prop43B3
 import CFSG.Holt.H78.Sec4Box
 import CFSG.Holt.H78.Sec4CCLMatch
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -10,44 +13,6 @@ namespace CFSG.Holt.H78
 
 open MulAction CFSG.Holt CFSG.Open
 open scoped Pointwise
-
-theorem fusionIsSylowIn_subgroupOf {K : Type*} [Group K] {p : ℕ} {S H B : Subgroup K}
-    (hS : fusionIsSylowIn p S H) (hHB : H ≤ B) :
-    fusionIsSylowIn p (S.subgroupOf B) (H.subgroupOf B) := by
-  refine ⟨fun x hx => hS.1 hx, hS.2.1.comap_of_injective B.subtype B.subtype_injective,
-    fun Q hQH hQ hSQ => ?_⟩
-  have h1 : Q.map B.subtype ≤ H := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact hQH hq
-  have h2 : S ≤ Q.map B.subtype := fun x hx => ⟨⟨x, hHB (hS.1 hx)⟩, hSQ hx, rfl⟩
-  have h3 := hS.2.2 _ h1 (hQ.map B.subtype) h2
-  ext x
-  constructor
-  · intro hx
-    have : (x : K) ∈ Q.map B.subtype := ⟨x, hx, rfl⟩
-    rw [h3] at this
-    exact this
-  · intro hx
-    exact hSQ hx
-
-theorem card_map_le_card {K L : Type*} [Group K] [Group L] [Finite K] (f : K →* L)
-    (A : Subgroup K) : Nat.card (A.map f) ≤ Nat.card A :=
-  Nat.card_le_card_of_surjective (fun a : A => (⟨f a, a, a.2, rfl⟩ : A.map f))
-    (fun ⟨_, a, ha, rfl⟩ => ⟨⟨a, ha⟩, rfl⟩)
-
-theorem eq_one_of_mem_of_odd {K : Type*} [Group K] [Finite K] {A B : Subgroup K}
-    (hA : IsPGroup 2 A) (hB : Odd (Nat.card B)) {g : K} (hgA : g ∈ A) (hgB : g ∈ B) : g = 1 := by
-  obtain ⟨k, hk⟩ := hA ⟨g, hgA⟩
-  have hk' : g ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk')
-  have h1 : orderOf g ∣ Nat.card B := Subgroup.orderOf_dvd_natCard B hgB
-  rw [hm] at h1
-  rcases m with _ | m
-  · rw [pow_zero, orderOf_eq_one_iff] at hm
-    exact hm
-  · have h2 := Nat.dvd_trans (dvd_pow_self 2 (Nat.succ_ne_zero m)) h1
-    have h3 := Nat.odd_iff.mp hB
-    omega
 
 namespace HoltData
 
@@ -138,7 +103,7 @@ theorem exists_isPGroup_of_parallel [Finite K] {v y : jHull K X} (hvS : (v : K) 
   have hsq : ∀ j, ∀ π ∈ Subgroup.closure {D.ρ j v, D.ρ j y}, π * π = 1 := by
     intro j π hπ
     obtain ⟨ha, hb, hab⟩ := hpair j
-    rcases mem_closure_pair_of_commute ha hb hab hπ with rfl | rfl | rfl | rfl
+    rcases closure_pair_subset ha hb hab hπ with rfl | rfl | rfl | rfl
     · exact one_mul 1
     · exact ha
     · exact hb
@@ -160,7 +125,7 @@ theorem exists_isPGroup_of_parallel [Finite K] {v y : jHull K X} (hvS : (v : K) 
   ·
     set E' := E.subgroupOf (jHull K X)
     set Y' := Y.subgroupOf (jHull K X)
-    have hE' : fusionIsSylowIn 2 E' Y' := fusionIsSylowIn_subgroupOf hE hYH
+    have hE' : fusionIsSylowIn 2 E' Y' := Goldschmidt.G310.fusionIsSylowIn_subgroupOf hE hYH
     have hmap := fusionIsSylowIn_map (D.ρ k) hE'
     have hY'2 : IsPGroup 2 (Y'.map (D.ρ k)) := by
       rintro ⟨π, ⟨e, he, rfl⟩⟩
@@ -202,10 +167,10 @@ theorem exists_isPGroup_of_parallel [Finite K] {v y : jHull K X} (hvS : (v : K) 
           Set.ncard_le_ncard hsub (Set.toFinite _)
       _ = Nat.card (Y'.map (D.ρ k)) := (Nat.card_coe_set_eq _).symm
       _ = Nat.card (E'.map (D.ρ k)) := by rw [heq]
-      _ ≤ Nat.card E' := card_map_le_card _ _
+      _ ≤ Nat.card E' := card_map_le _ _
       _ = Nat.card E := Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hE.1.trans hYH)).toEquiv
   · have heY := hE.1 he
-    refine ⟨hYH heY, hYS heY, ?_, fun j => mem_closure_pair_of_commute (hpair j).1 (hpair j).2.1
+    refine ⟨hYH heY, hYS heY, ?_, fun j => closure_pair_subset (hpair j).1 (hpair j).2.1
       (hpair j).2.2 (hρ j e heY)⟩
     have h1 : ∀ j, D.ρ j ⟨e * e, hYH (Y.mul_mem heY heY)⟩ = 1 := fun j => by
       have : (⟨e * e, hYH (Y.mul_mem heY heY)⟩ : jHull K X) = ⟨e, hYH heY⟩ * ⟨e, hYH heY⟩ := rfl
@@ -215,7 +180,7 @@ theorem exists_isPGroup_of_parallel [Finite K] {v y : jHull K X} (hvS : (v : K) 
     have hO : e * e ∈ jOddCore K X := by
       rw [← D.socPre_inf_jOrbitKernel]
       exact ⟨hYS (Y.mul_mem heY heY), hker⟩
-    exact eq_one_of_mem_of_odd hE.2.1 odd_card_jOddCore (E.mul_mem he he) hO
+    exact eq_one_of_mem_of_mem_odd hE.2.1 odd_card_jOddCore (E.mul_mem he he) hO
 
 end HoltData
 
@@ -410,7 +375,7 @@ theorem smul_eq_of_lemma44 (hS : Sec4Setting G Ω) (hαβ : α ≠ β)
       have hvo : orderOf sb ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, sq]; exact hsbsb)
       obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hvo
       exact IsPGroup.of_card (by rw [Nat.card_zpowers, hm])
-    exact hsb1 (eq_one_of_mem_of_odd hsbp odd_card_jOddCore (Subgroup.mem_zpowers sb) hO)
+    exact hsb1 (eq_one_of_mem_of_mem_odd hsbp odd_card_jOddCore (Subgroup.mem_zpowers sb) hO)
   have hkpar : k ∉ Set.range cc := fun ⟨j', hj'⟩ => hk (hj' ▸ hmatched j')
   have hpar := hccc k hkpar
   have hmM : DK.ρ k sh ∈ DK.M k := DK.rho_mem_M_of_mem_socPre hsbS k

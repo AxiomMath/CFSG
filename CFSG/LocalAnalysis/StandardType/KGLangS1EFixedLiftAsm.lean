@@ -14,15 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Minu
   CFSG.LieType.Steinberg.Isogeny CFSG.HardMathSupport.C14Exc
 
 
-private lemma kgLangS1EFixedLiftAux_kgInducedAut_apply_mk {K R : Type*} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (α : MulAut K) (k : K) :
-    kgInducedAut θ α (θ (QuotientGroup.mk k)) = θ (QuotientGroup.mk (α k)) := by
-  change (MulAut.congr θ) ((centerQuotAut K) α) (θ (QuotientGroup.mk k)) =
-    θ (QuotientGroup.mk (α k))
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply]
-  rfl
-
 theorem kgLangS1EFixedLift_assembly (k : Type) [Field k] [Finite k] (L : Type) [Field L]
     [CharP L 2] [Algebra k L] [Algebra.IsAlgebraic k L] (R : Type) [Group R]
     (ρ₀ : R →* ModGL Tag.E6 k) (F₀ : ModGL Tag.E6 L →* ModGL Tag.E6 L)
@@ -55,7 +46,7 @@ theorem kgLangS1EFixedLift_assembly (k : Type) [Field k] [Finite k] (L : Type) [
     intro u
     have h1 : Θ g (θ (QuotientGroup.mk (κ u))) = θ (QuotientGroup.mk (κ (αU u))) := by
       rw [← hg, hα u]
-      exact kgLangS1EFixedLiftAux_kgInducedAut_apply_mk θ α (κ u)
+      exact KGUniv.kgInducedAut_apply_mk θ α (κ u)
     have h2 := hconjΘ g (θ (QuotientGroup.mk (κ u)))
     rw [h1, hκρ, hκρ] at h2
     exact h2

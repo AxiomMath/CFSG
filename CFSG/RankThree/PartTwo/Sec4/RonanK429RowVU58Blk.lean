@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVU58Lin
 public import CFSG.RankThree.PartTwo.Sec21.Item233TablesU58
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -206,19 +207,8 @@ section Order
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
   CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
 
-theorem card_statedSU_eq_int {F : Type} [Field F] {p f : ℕ} (h : UnitaryFieldData p f F) {n : ℕ}
-    (hn : 1 ≤ n) :
-    (Nat.card ↥(StatedSU n (p ^ f) F) : ℤ) =
-      ((p ^ f : ℕ) : ℤ) ^ (n * (n - 1) / 2) *
-        ∏ i ∈ Finset.Icc 2 n, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) := by
-  have hU := (unitary_full_group_order h
-    (gramForm_isSymm h (G := (1 : Matrix (Fin n) (Fin n) F)) (by simp))
-    (gramForm_separatingLeft h (by simp)) (Module.finrank_fin_fun _) hn).2.1
-  rw [show StatedSU n (p ^ f) F = unitarySU p f F n from rfl, unitarySU_eq_gramSU h, card_gramSU,
-    hU]
-
 theorem card_SU4_eight : Nat.card (StatedSU 4 (2 ^ 3) K) = 8 ^ 6 * (63 * (513 * 4095)) := by
-  have h := card_statedSU_eq_int hK (n := 4) (by norm_num)
+  have h := GH74.GLS.Stage2.Final.ModelOrd.card_statedSU_int hK (n := 4) (by norm_num)
   have e : Finset.Icc 2 4 = {2, 3, 4} := by decide
   rw [e] at h
   simp at h
@@ -233,7 +223,7 @@ theorem thirteen_dvd_card_SU4 : 13 ∣ Nat.card (StatedSU 4 (2 ^ 3) K) := by
 theorem exists_conj_mem_A0 {s : SUI} (hs3 : s ^ 3 = 1) : ∃ x : SUI, x * s * x⁻¹ ∈ A0 := by
   obtain ⟨T, hTe, hfuse⟩ := hasFusionTarget_SUI
   obtain ⟨y, hy⟩ := hfuse A0 isElemAbelian_A0
-  obtain ⟨z, hz⟩ := hfuse _ (CFSG.Open.isElemAbelian_zpowers hs3)
+  obtain ⟨z, hz⟩ := hfuse _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hs3)
   have hT81 : Nat.card T ≤ 3 ^ 4 := maxEA_SUI.1 T hTe
   have hyT : A0.map (MulAut.conj y).toMonoidHom = T :=
     Subgroup.eq_of_le_of_card_ge hy (by

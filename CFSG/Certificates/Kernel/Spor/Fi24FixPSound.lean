@@ -13,6 +13,8 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -21,9 +23,9 @@ namespace CFSG.KS.Fi24FixP
 open CFSG.KC CFSG.KC.Loop CFSG.KC.MonsterConv.Perm CFSG.KC.Benes CFSG.KC.Fi24FixP
   CFSG.Certificates.LceP Finset
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 1000000 in
+set_option exponentiation.threshold 524288 in
 theorem popcount_19 (x : ℕ) : popcount x 524288 = ∑ j ∈ range 524288, x / 2 ^ j % 2 := by
   set x1 := swarStep 524288 1 x
   set x2 := swarStep 524288 2 x1
@@ -46,7 +48,7 @@ theorem popcount_19 (x : ℕ) : popcount x 524288 = ∑ j ∈ range 524288, x / 
   have hT : ∑ t ∈ range (16383 + 1), e t = ds 1 x 524288 := by
     rw [← c1, ← c2, ← c3, ← c4]
     unfold ds
-    exact sum_pairs (fun j => x4 / 2 ^ (16 * j) % 2 ^ 16) 16384
+    exact CFSG.sum_pairs (fun j => x4 / 2 ^ (16 * j) % 2 ^ 16) 16384
   have hTle : ∑ t ∈ range (16383 + 1), e t ≤ 524288 := by
     rw [hT]
     exact ds_one_le x 524288
@@ -54,7 +56,10 @@ theorem popcount_19 (x : ℕ) : popcount x 524288 = ∑ j ∈ range 524288, x / 
   have h3 : (2 : ℕ) ^ 32 = 4294967295 + 1 := by norm_num
   have hG : Nat.div (Nat.sub (Nat.shiftLeft 1 524288) 1) 4294967295 = gs (2 ^ 32) 16384 := by
     rw [h3]
-    exact gs_shl 4294967295 16384 524288 (by norm_num) (by rw [← h3, ← pow_mul])
+    have hk : 2 ^ 524288 = (4294967295 + 1) ^ 16384 := by
+      rw [← h3]; exact pow_mul 2 32 16384
+    have key := gs_shl 4294967295 16384 524288 (by norm_num) hk
+    exact key
   generalize hX : (2 : ℕ) ^ 32 = X at hm hL hG
   have hX1 : X = 4294967295 + 1 := by rw [← hX, h3]
   have hLw : Lw < X ^ 16383 := by
@@ -79,13 +84,6 @@ theorem popcount_19 (x : ℕ) : popcount x 524288 = ∑ j ∈ range 524288, x / 
   rw [e2, Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hLw, Nat.zero_add,
     Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega), hT, ds_one]
 
-theorem sum_bits (x N : ℕ) :
-    ∑ j ∈ range N, x / 2 ^ j % 2 = #((range N).filter (fun j => x.testBit j = true)) := by
-  rw [card_filter]
-  refine sum_congr rfl fun j _ => ?_
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ j) with h | h <;> simp [h]
-
 variable {A σ : Nat → Nat → Nat}
 
 theorem foldr_lt : ∀ (w : List Nat), (∀ l ∈ w, ∀ q, q < 524288 → σ l q < 524288) →
@@ -101,7 +99,7 @@ theorem testBit_walkP : ∀ (w : List Nat), (∀ l ∈ w, ∀ q, q < 524288 → 
   | l :: w, hσ, hA, v, q, hq => by
     have hσ' : ∀ l' ∈ w, ∀ q, q < 524288 → σ l' q < 524288 :=
       fun l' hl' => hσ l' (List.mem_cons_of_mem _ hl')
-    have e : walkP A (l :: w) v = walkP A w (A l v) := strictN_eq _ _
+    have e : walkP A (l :: w) v = walkP A w (A l v) := Ord.strictN_eqO _ _
     rw [e, testBit_walkP w hσ' (fun l' hl' => hA l' (List.mem_cons_of_mem _ hl')) _ q hq,
       hA l List.mem_cons_self _ _ (foldr_lt w hσ' q hq)]
     rfl
@@ -109,9 +107,6 @@ theorem testBit_walkP : ∀ (w : List Nat), (∀ l ∈ w, ∀ q, q < 524288 → 
 theorem testBit_idPl19 {k : Nat} (hk : k < 19) (p : Nat) :
     (idPl19 k).testBit p = (decide (p < 524288) && p.testBit k) :=
   idPlane_testBit (k := 19) hk p
-
-theorem testBit_ones (W i : Nat) : (ones W).testBit i = decide (i < W) := by
-  rw [ones_eq, Nat.testBit_two_pow_sub_one]
 
 section Fix
 
@@ -147,19 +142,19 @@ theorem testBit_fixStep {k : Nat} (hk : k < 19) (a : Nat) {x : Nat} (hx : x < 52
   change (a &&& ((ones 524288) ^^^ ((nIf(Nat.beq k (nat_lit 0), F (idPl19 (nat_lit 0)),
       Nat.xor (F (Nat.xor (idPl19 k) (idPl19 (nat_lit 0)))) (F (idPl19 (nat_lit 0))))) ^^^
       (idPl19 k)))).testBit x = _
-  rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_xor, hp, testBit_ones, decide_eq_true hx,
+  rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_xor, hp, E8TenTwoBits.ones_testBit, decide_eq_true hx,
     testBit_idPl19 hk, decide_eq_true hx, Bool.true_and]
   cases (g x).testBit k <;> cases x.testBit k <;> rfl
 
 omit hF hg in
 theorem fixAcc_succ (P0 k : Nat) : fixAcc F P0 (k + 1) = fixStep F P0 k (fixAcc F P0 k) :=
-  strictN_eq _ _
+  Ord.strictN_eqO _ _
 
 omit hF hg in
 theorem fixAcc_lt (P0 x : Nat) : ∀ k, (fixAcc F P0 k).testBit x = true → x < 306936
   | 0, h => by
     change (ones 306936).testBit x = true at h
-    rw [testBit_ones] at h
+    rw [E8TenTwoBits.ones_testBit] at h
     exact of_decide_eq_true h
   | k + 1, h => by
     rw [fixAcc_succ] at h
@@ -172,7 +167,7 @@ theorem testBit_fixAcc {x : Nat} (hx : x < 524288) : ∀ k, k ≤ 19 →
       x < 306936 ∧ ∀ k' < k, (g x).testBit k' = x.testBit k')
   | 0, _ => by
     change (ones 306936).testBit x = true ↔ _
-    rw [testBit_ones]
+    rw [E8TenTwoBits.ones_testBit]
     simp
   | k + 1, hk => by
     rw [fixAcc_succ, testBit_fixStep hF hg (by omega) _ hx, Bool.and_eq_true,
@@ -188,7 +183,7 @@ theorem testBit_fixAcc {x : Nat} (hx : x < 524288) : ∀ k, k ≤ 19 →
       exact ⟨⟨h1, fun k' hk' => h2 k' (by omega)⟩, h2 k (by omega)⟩
 
 theorem testBit_fixS (x : Nat) : (fixS F).testBit x = true ↔ x < 306936 ∧ g x = x := by
-  have e : fixS F = fixAcc F (F (idPl19 (nat_lit 0))) 19 := strictN_eq _ _
+  have e : fixS F = fixAcc F (F (idPl19 (nat_lit 0))) 19 := Ord.strictN_eqO _ _
   rw [e]
   by_cases hx : x < 524288
   · rw [testBit_fixAcc hF hg hx 19 (Nat.le_refl _)]

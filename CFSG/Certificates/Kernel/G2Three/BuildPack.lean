@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.G2Three.Pack
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.KS.Mat3 CFSG.KC.Ord CFSG.RankThree.PartTwo.Census.Carrier.G2Three CFSG
 variable {f LO RM CI ONE UP : ℕ}
 
 @[expose] noncomputable def mulP (LO CI RM a b : ℕ) : ℕ := mul3s 14 196 LO CI RM a b
-
-theorem getD_push_lt {α : Type} {acc : Array α} {x : α} {t : ℕ} (d : α) (ht : t < acc.size) :
-    (acc.push x).getD t d = acc.getD t d := by
-  rw [Array.getD_eq_getD_getElem?, Array.getD_eq_getD_getElem?, Array.getElem?_push_lt ht,
-    Array.getElem?_eq_getElem ht]
 
 theorem getD_push_eq {α : Type} {acc : Array α} {x : α} (d : α) :
     (acc.push x).getD acc.size d = x := by

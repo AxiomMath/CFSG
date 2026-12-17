@@ -139,7 +139,7 @@ theorem toralCentralizer_e8NodeZeroToral_eq_toralRootGroup {K : Type} [Field K] 
     exact toralCentralizer_eq_toralRootGroup_of_stabilizer_le Tag.E8 K (e8NodeZeroToral ζ)
       (rootCharStabilizerSubgroup_eq_kernelReflectionGroup_E8_seven (e8NodeZeroToral ζ) hpow).le
   refine toralCentralizer_eq_toralRootGroup_of_not_dvd hq ?_ hpow (e8NodeZeroToral_ne_one hq hq2 hζ)
-  rw [CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E8']
+  rw [StandardType.NoOffExc.card_weyl_E8]
   have hfac : (696729600 : ℕ) = 2 ^ 14 * 3 ^ 5 * 5 ^ 2 * 7 := by norm_num
   rw [hfac]
   intro hd
@@ -222,6 +222,6 @@ theorem commutator_mem_toralCentralizer_e8NodeZeroToral {K : Type} [Field K] {q 
     CFSG.LieType.Chevalley.ParSylow.torusGroup_le_normalizer_subsystemGroup
       {i : Fin Tag.E8.rank | i ≠ 0}
   exact commutator_mem_of_eq_sup_of_normalizes hC hN
-    (fun a ha b hb => CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm ha hb) hg hh
+    (fun a ha b hb => RankThree.Chevalley.commute_of_mem_torusGroup ha hb) hg hh
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10F

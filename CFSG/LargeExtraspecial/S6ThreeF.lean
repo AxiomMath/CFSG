@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S6ThreeE
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -32,7 +33,7 @@ theorem cl_mem_of_Lbar_invariant (H : Hyp4 S g) {A : Submodule (ZMod 2) S.Qt}
   obtain ⟨u, hu, hu0, hufix⟩ := exists_fixed_of_isPGroup S (isPGroup_Lbar S H.conj_mem) hA hA0
   have hfx : u ∈ fixSub S (S.Lbar g) := hufix
   have hua : u ∈ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := H.fixSub_eq ▸ hfx
-  rcases mem_span_cl_iff.mp hua with h0 | rfl
+  rcases mem_span_singleton_iff.mp hua with h0 | rfl
   · exact absurd h0 hu0
   · exact hu
 
@@ -112,7 +113,7 @@ theorem Vone_indecomposable (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) (h : 
   have hb' := cl_mem_of_Lbar_invariant H (fun l hl => hB l (Lbar_le_Rbar ht hl)) hne.2
   have : S.cl (g * S.z * g⁻¹) ∈ A ⊓ B := ⟨ha, hb'⟩
   rw [hinf, Submodule.mem_bot] at this
-  exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
+  exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
 
 theorem Qt_Wone_indecomposable (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) (h : S.M)
     {A B : Submodule (ZMod 2) S.Qt}
@@ -153,7 +154,7 @@ theorem Qt_Wone_indecomposable (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) (h
     have hb' := cl_mem_of_Lbar_invariant H (hinv hB) hne.2
     have : S.cl (g * S.z * g⁻¹) ∈ A' ⊓ B' := ⟨ha, hb'⟩
     rw [hAB, Submodule.mem_bot] at this
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
   have htop : ∀ {D : Submodule (ZMod 2) S.Qt},
       LinearMap.BilinForm.orthogonal S.q.polarBilin D = ⊥ → D = ⊤ := by
     intro D hD

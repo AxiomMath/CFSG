@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusData
 import CFSG.RepresentationTheory.FixedBaseChange
 import CFSG.LieType.SpecialLinear.BinaryDescent.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -40,15 +43,10 @@ private theorem omMinus_two_isAbsolutelyIrreducible {V : Type} [AddCommGroup V]
   exact (Finite.injective_iff_surjective_of_equiv (Fintype.equivOfCardEq hcard')).mp
     (algebraMap (ZMod 2) (CFSG.Theory.Representation.End ρ)).injective
 
-private theorem omMinus_two_eq_one_of_ne_zero {a : ZMod 2} (ha : a ≠ 0) : a = 1 := by
-  fin_cases a
-  · exact absurd rfl ha
-  · rfl
-
 private theorem omMinus_two_eq_of_smul {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     {x y : V} {a : ZMod 2} (hx : x = a • y) (hx0 : x ≠ 0) : x = y := by
   have ha : a ≠ 0 := fun h => hx0 (by rw [hx, h, zero_smul])
-  rw [hx, omMinus_two_eq_one_of_ne_zero ha, one_smul]
+  rw [hx, zmod_two_eq_one ha, one_smul]
 
 theorem omMinus_two_exists_isCurtisType_of_card_end {V : Type}
     [AddCommGroup V] [Module (ZMod 2) V] [Finite V]

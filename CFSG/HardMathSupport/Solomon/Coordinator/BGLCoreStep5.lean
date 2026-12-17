@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLCoreTorus
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLCoreStep3
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -11,13 +12,8 @@ open Matrix CFSG.LargeExtraspecial.A2Mod
 
 variable {F : Type} [Field F] {σ : F ≃+* F}
 
-theorem exists_not_fixed (h3 : orderOf σ = 3) : ∃ ν : F, σ ν ≠ ν := by
-  by_contra h
-  push Not at h
-  exact sigma_ne_one h3 (RingEquiv.ext fun x => by rw [RingAut.one_apply]; exact h x)
-
 theorem exists_norm_one (h3 : orderOf σ = 3) : ∃ l : F, σ l ≠ l ∧ l * σ l * σ (σ l) = 1 := by
-  obtain ⟨ν, hν⟩ := exists_not_fixed h3
+  obtain ⟨ν, hν⟩ := exists_sigma_ne_self h3
   have hν0 : ν ≠ 0 := fun h => hν (by rw [h, map_zero])
   have hν1 : ν + 1 ≠ 0 := fun h => hν (by
     have : ν = -1 := by linear_combination h
@@ -130,7 +126,7 @@ theorem notRatProj_conj (h3 : orderOf σ = 3) {h k : GL (Fin 3) F} {l : F}
   have hdet : σ ((c • N).det) = (c • N).det := by
     have := RingHom.map_det (σ : F →+* F) (c • N)
     rw [RingHom.mapMatrix_apply] at this
-    simp only [RingEquiv.coe_toRingHom] at this
+    simp only [RingHom.coe_coe] at this
     rw [this]
     congr 1
   rw [Matrix.det_smul, hdetN, mul_one, Fintype.card_fin] at hdet

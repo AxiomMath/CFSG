@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1Fusion
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1SigmaRTypeD
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,18 +22,6 @@ theorem e1_kernel_reps : (∀ r : Fin 64, (r = 0 ∨ r = 1 ∨ r = 20 ∨ r = 21
     c3Conj 0 32 = 32 ∧ c3Conj 0 2 = 2 ∧ c3Conj 1 32 = 8 ∧ c3Conj 1 2 = 2 ∧
     c3Conj 20 32 = 32 ∧ c3Conj 20 2 = 42 ∧ c3Conj 21 32 = 8 ∧ c3Conj 21 2 = 42 ∧
     c3Mul 32 40 = 8 ∧ c3Mul 2 40 = 42 := by decide
-
-theorem conj_mem_centralizer_of_mem_normalizer {G : Type*} [Group G] {E : Subgroup G} {n c : G}
-    (hn : n ∈ Subgroup.normalizer (E : Set G)) (hc : c ∈ Subgroup.centralizer (E : Set G)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (E : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro s hs
-  have hs' : n⁻¹ * s * n⁻¹⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) s).mp hs
-  rw [inv_inv] at hs'
-  have h := hc _ hs'
-  calc s * (n * c * n⁻¹) = n * ((n⁻¹ * s * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * s * n)) * n⁻¹ := by rw [h]
-    _ = n * c * n⁻¹ * s := by group
 
 variable {J : Type} [Group J] [Finite J] {Q : Sylow 2 J} {B : Subgroup J} {z u : J}
 
@@ -112,7 +104,7 @@ theorem mem_normalizer_of_conj_mem_map {g : J ⧸ Subgroup.center J}
       g * s * g⁻¹ ∈ (S : Subgroup J).map (QuotientGroup.mk' (Subgroup.center J))) :
     g ∈ Subgroup.normalizer (e1EBar (Subgroup.center J) u m y x : Set (J ⧸ Subgroup.center J)) := by
   have hb := d.caseC3BCD
-  have hgz := conj_self_of_mem_centralizer_singleton hg
+  have hgz := conj_iota_eq hg
   set A := (e1EBar (Subgroup.center J) u m y x).map (MulAut.conj g).toMonoidHom with hA
   have hmemA : ∀ s ∈ e1EBar (Subgroup.center J) u m y x, g * s * g⁻¹ ∈ A := fun s hs =>
     ⟨s, hs, by simp [MulAut.conj_apply]⟩
@@ -143,7 +135,7 @@ theorem exists_normalizer_conj_two :
   have hb := d.caseC3BCD
   obtain ⟨huE, hyE, hzE⟩ := d.mem_e1EBar_gens
   obtain ⟨h₀, hh₀, hh₀u⟩ := d.exists_centralizer_conj_two htype
-  have hh₀z := conj_self_of_mem_centralizer_singleton hh₀
+  have hh₀z := conj_iota_eq hh₀
   set E := e1EBar (Subgroup.center J) u m y x with hE
   set zb := caseC3Word (Subgroup.center J) u m y x 40 with hzb
   set D := Subgroup.centralizer {zb} ⊓ Subgroup.centralizer {(y : J ⧸ Subgroup.center J)} with hD
@@ -165,12 +157,12 @@ theorem exists_normalizer_conj_two :
       rwa [hh₀u] at h
   have hE2 : IsPGroup 2 E := IsPGroup.of_card (n := 3) (by rw [hb.card_e1EBar]; norm_num)
   obtain ⟨P, hP⟩ := (hE2.of_equiv (Subgroup.subgroupOfEquivOfLe hED).symm).exists_le_sylow
-  obtain ⟨k, -, hk⟩ := exists_conj_mem_sylow_of_le P (X := ⊤) le_top le_top
+  obtain ⟨k, -, hk⟩ := exists_conj_le_of_le P (X := ⊤) le_top le_top
     ((hE2.map _).of_equiv (Subgroup.subgroupOfEquivOfLe hFD).symm)
   set S'' := S.mapSurjective (QuotientGroup.mk'_surjective (Subgroup.center J))
   have hS'' : (S'' : Subgroup (J ⧸ Subgroup.center J)) =
       (S : Subgroup J).map (QuotientGroup.mk' (Subgroup.center J)) := Sylow.coe_mapSurjective _ _
-  obtain ⟨k', hk', hk'P⟩ := exists_conj_mem_sylow_of_le S''
+  obtain ⟨k', hk', hk'P⟩ := exists_conj_le_of_le S''
     (hS''.symm ▸ d.map_le_centralizer_forty) ((Subgroup.map_subtype_le _).trans inf_le_left)
     (P.isPGroup.map D.subtype)
   have hk'N := d.mem_normalizer_of_conj_mem_map htype hk' fun s hs =>
@@ -192,7 +184,7 @@ theorem exists_normalizer_conj_two :
   · rw [show (k : J ⧸ Subgroup.center J) * h₀ * (u : J ⧸ Subgroup.center J) * (k * h₀)⁻¹ =
       k * (h₀ * (u : J ⧸ Subgroup.center J) * h₀⁻¹) * (k : J ⧸ Subgroup.center J)⁻¹ by group,
       hh₀u]
-    exact conj_self_of_mem_centralizer_singleton k.2.2
+    exact conj_iota_eq k.2.2
 
 theorem exists_normalizer_conj_of_mem_e1EBar {s : J ⧸ Subgroup.center J}
     (hs : s ∈ e1EBar (Subgroup.center J) u m y x) (hs1 : s ≠ 1)
@@ -253,7 +245,7 @@ theorem exists_mem_e1RBar_of_conj_mod_forty {n : J ⧸ Subgroup.center J}
     ∃ r ∈ e1RBar (Subgroup.center J) u m y x, r⁻¹ * n ∈
       Subgroup.centralizer (e1EBar (Subgroup.center J) u m y x : Set (J ⧸ Subgroup.center J)) := by
   have hb := d.caseC3BCD
-  have hnz := conj_self_of_mem_centralizer_singleton (d.normalizer_e1EBar_le hn)
+  have hnz := conj_iota_eq (d.normalizer_e1EBar_le hn)
   have hu : (u : J ⧸ Subgroup.center J) = caseC3Word (Subgroup.center J) u m y x 32 :=
     CaseC3BCD.caseC3Word_thirtytwo.symm
   have hy : (y : J ⧸ Subgroup.center J) = caseC3Word (Subgroup.center J) u m y x 2 :=

@@ -64,13 +64,13 @@ theorem exists_fiveChart_of_mulEquiv (hC : HypothesisC D) (hα : hC.alpha = {hC.
     · intro h
       have hH : Commute (⟨z, mem_Halpha_of_mem_commSet hC hα hz⟩ : Halpha D hC.alpha)
           ⟨z', mem_Halpha_of_mem_commSet hC hα hz'⟩ :=
-        (FiveChartModel.commute_subtype_iff (H := Halpha D hC.alpha)).mp h
+        (commute_subtype_coe_iff (H := Halpha D hC.alpha)).mp h
       have hθc : Commute (θ ⟨z, mem_Halpha_of_mem_commSet hC hα hz⟩)
           (θ ⟨z', mem_Halpha_of_mem_commSet hC hα hz'⟩) := hH.map θ
       have hGL : Commute
           ((θ ⟨z, mem_Halpha_of_mem_commSet hC hα hz⟩ : GL (Fin (k + 1)) (ZMod 5)))
           ((θ ⟨z', mem_Halpha_of_mem_commSet hC hα hz'⟩ : GL (Fin (k + 1)) (ZMod 5))) :=
-        (FiveChartModel.commute_subtype_iff (H := fiveReflectionGroup k ε π)).mpr hθc
+        (commute_subtype_coe_iff (H := fiveReflectionGroup k ε π)).mpr hθc
       rw [← (hvec z hz).2, ← (hvec z' hz').2] at hGL
       exact (FiveChartModel.refl_commute_iff_of_ne (fiveBilin_comm k ε π) hnormz hnormz'
         hne1 hne2).mp hGL
@@ -81,11 +81,11 @@ theorem exists_fiveChart_of_mulEquiv (hC : HypothesisC D) (hα : hC.alpha = {hC.
       rw [(hvec z hz).2, (hvec z' hz').2] at hGL
       have hθc : Commute (θ ⟨z, mem_Halpha_of_mem_commSet hC hα hz⟩)
           (θ ⟨z', mem_Halpha_of_mem_commSet hC hα hz'⟩) :=
-        (FiveChartModel.commute_subtype_iff (H := fiveReflectionGroup k ε π)).mp hGL
+        (commute_subtype_coe_iff (H := fiveReflectionGroup k ε π)).mp hGL
       have hH : Commute (⟨z, mem_Halpha_of_mem_commSet hC hα hz⟩ : Halpha D hC.alpha)
           ⟨z', mem_Halpha_of_mem_commSet hC hα hz'⟩ := by
         simpa using hθc.map θ.symm
-      exact (FiveChartModel.commute_subtype_iff (H := Halpha D hC.alpha)).mpr hH
+      exact (commute_subtype_coe_iff (H := Halpha D hC.alpha)).mpr hH
   have hord : ∀ z ∈ commSet D hC.d, ∀ z' ∈ commSet D hC.d, z ≠ z' →
       fiveBilin k ε π (vec z) (vec z') ≠ 0 →
       orderOf (z * z') = if fiveBilin k ε π (vec z) (vec z') ^ 2 = 1 then 5 else 3 := by

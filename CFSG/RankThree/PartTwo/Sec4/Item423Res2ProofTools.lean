@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item423ResProofCensus
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
 
 public section
 
@@ -22,12 +25,6 @@ theorem census423_of_alphaVanishes
   intro D hD hD9 Y hY hα
   exact absurd (h D hD hD9 Y hY) hα
 
-omit [Finite X] in
-theorem mulAut_congr_conj {X' : Type} [Group X'] (e : X ≃* X') (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem alphaVanishes_of_mulEquiv {X' : Type} [Group X'] (e : X ≃* X') {D : Subgroup X}
     (h : AlphaVanishes X' (D.map e.toMonoidHom)) : AlphaVanishes X D := by
   intro Y hY
@@ -36,14 +33,14 @@ theorem alphaVanishes_of_mulEquiv {X' : Type} [Group X'] (e : X ≃* X') {D : Su
     rintro _ ⟨x', rfl⟩
     refine ⟨MulAut.conj (e.symm x'), hY ⟨_, rfl⟩, ?_⟩
     change Ψ (MulAut.conj (e.symm x')) = MulAut.conj x'
-    rw [hΨ, mulAut_congr_conj, MulEquiv.apply_symm_apply]
+    rw [hΨ, ggCongr_conj_eq, MulEquiv.apply_symm_apply]
   have hD' : (D.map (MulAut.conj : X →* MulAut X)).map Ψ.toMonoidHom =
       (D.map e.toMonoidHom).map (MulAut.conj : X' →* MulAut X') := by
     rw [Subgroup.map_map, Subgroup.map_map]
     congr 1
     refine MonoidHom.ext fun d => ?_
     change Ψ (MulAut.conj d) = MulAut.conj (e d)
-    rw [hΨ, mulAut_congr_conj]
+    rw [hΨ, ggCongr_conj_eq]
   have h1 := h _ hY'
   rw [← hD'] at h1
   by_contra hne
@@ -77,10 +74,6 @@ theorem isSolvable_inSubgroup_theta {G : Type*} [Group G] [Finite G] (H : Subgro
   have := (solvable_prime_complement_core_characterization (H := H) Nat.prime_three).1
   exact Group.isSolvable_of_surjective
     (MonoidHom.subgroupMap_surjective H.subtype (aschbacherSolvableCore 3 H))
-
-theorem inSubgroup_theta_le {G : Type*} [Group G] (H : Subgroup G) :
-    inSubgroup (aschbacherSolvableCore 3) H ≤ H :=
-  Subgroup.map_subtype_le _
 
 theorem conj_mem_inSubgroup_theta' {G : Type*} [Group G] {H : Subgroup G} {l g : G}
     (hl : l ∈ H) (hg : g ∈ inSubgroup (aschbacherSolvableCore 3) H) :
@@ -156,32 +149,13 @@ theorem alphaVanishes_of_noSignalizer (hZ : Subgroup.center X = ⊥) {D : Subgro
   have h1 := h _ hQ3 hN
   exact (Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).mp h1
 
-omit [Finite X] in
-theorem conj_injective_of_center (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro g
-  have := congrArg (fun σ : MulAut X => σ g) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc g * x = x * g * x⁻¹ * x := by rw [this]
-    _ = x * g := by group
-
-omit [Finite X] in
-theorem mulAut_mul_conj_mul_inv (σ : MulAut X) (x : X) :
-    σ * MulAut.conj x * σ⁻¹ = MulAut.conj (σ x) := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
 theorem fix_of_mem_theta (hZ : Subgroup.center X = ⊥) {Y : Subgroup (MulAut X)}
     (hY : (MulAut.conj : X →* MulAut X).range ≤ Y) {b₀ : X}
     (hθ : aschbacherSolvableCore 3 (Subgroup.centralizer ({b₀} : Set X)) = ⊥) {b : Y}
     (hb : (b : MulAut X) = MulAut.conj b₀) {q : Y}
     (hq : q ∈ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set Y)))
     {c : X} (hc : c ∈ Subgroup.centralizer ({b₀} : Set X)) : (q : MulAut X) c = c := by
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set C := Subgroup.centralizer ({b} : Set Y) with hC
   set Q := inSubgroup (aschbacherSolvableCore 3) C with hQ
   have hγ : ∀ x ∈ Subgroup.centralizer ({b₀} : Set X), (⟨MulAut.conj x, hY ⟨x, rfl⟩⟩ : Y) ∈ C := by
@@ -247,14 +221,14 @@ theorem fix_of_mem_theta (hZ : Subgroup.center X = ⊥) {Y : Subgroup (MulAut X)
     have hw' : (⟨w, hWC hw⟩ : C₀) ∈ N := Subgroup.mem_subgroupOf.mpr hw
     rw [hle, Subgroup.mem_bot] at hw'
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val hw')
-  have hqC : q ∈ C := inSubgroup_theta_le C hq
+  have hqC : q ∈ C := Sec6.theta_le C hq
   have hqb₀ : (q : MulAut X) b₀ = b₀ := by
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp hqC
     have h2 : (q : MulAut X) * (b : MulAut X) = (b : MulAut X) * (q : MulAut X) :=
       congrArg Subtype.val h1
     rw [hb] at h2
     have h3 : MulAut.conj ((q : MulAut X) b₀) = MulAut.conj b₀ := by
-      rw [← mulAut_mul_conj_mul_inv, h2, mul_inv_cancel_right]
+      rw [← mul_conj_mul_inv, h2, mul_inv_cancel_right]
     exact hinj h3
   set w := (q : MulAut X) c * c⁻¹ with hw
   have hwW : w ∈ W := by
@@ -265,7 +239,7 @@ theorem fix_of_mem_theta (hZ : Subgroup.center X = ⊥) {Y : Subgroup (MulAut X)
       simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
       change (q : MulAut X) * (MulAut.conj c * (q : MulAut X)⁻¹ * (MulAut.conj c)⁻¹) =
         MulAut.conj w
-      rw [hw, map_mul, map_inv, ← mulAut_mul_conj_mul_inv]
+      rw [hw, map_mul, map_inv, ← mul_conj_mul_inv]
       group
     · rw [Subgroup.mem_centralizer_singleton_iff] at hc
       show w ∈ Subgroup.centralizer ({b₀} : Set X)
@@ -290,7 +264,7 @@ theorem alphaVanishes_of_core (hZ : Subgroup.center X = ⊥) {D : Subgroup X}
     (hgen : (⊤ : Subgroup X) ≤ Subgroup.closure {x : X | ∃ b ∈ D, b ≠ 1 ∧ x * b = b * x}) :
     AlphaVanishes X D := by
   intro Y hY
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set B := (D.map (MulAut.conj : X →* MulAut X)).subgroupOf Y with hB
   have hfix : ∀ b ∈ B, b ≠ 1 → ∃ b₀ ∈ D, b₀ ≠ 1 ∧ (b : MulAut X) = MulAut.conj b₀ ∧
       ∀ q ∈ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set Y)),
@@ -318,7 +292,7 @@ theorem alphaVanishes_of_core (hZ : Subgroup.center X = ⊥) {D : Subgroup X}
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
     rw [← hdd₀]
-    have h1 := mulAut_mul_conj_mul_inv (q : MulAut X) d₀
+    have h1 := mul_conj_mul_inv (q : MulAut X) d₀
     rw [hqd] at h1
     calc (q : MulAut X) * MulAut.conj d₀ =
         (q : MulAut X) * MulAut.conj d₀ * (q : MulAut X)⁻¹ * (q : MulAut X) := by group

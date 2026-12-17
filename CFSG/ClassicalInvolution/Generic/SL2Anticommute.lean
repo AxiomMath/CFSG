@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.GenericLocal.WLemma
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,9 +11,6 @@ open scoped MatrixGroups
 open Matrix CFSG.ComponentClassification.CatalogueBHigherLinearAction
 
 variable {F : Type*} [Field F]
-
-theorem sl_ext {s t : SL(2, F)} (h : (s : Matrix (Fin 2) (Fin 2) F) = t) : s = t :=
-  Matrix.SpecialLinearGroup.ext _ _ fun i j => congrFun (congrFun h i) j
 
 private def elemU : SL(2, F) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩
 
@@ -41,22 +39,17 @@ theorem slConj_eq_iff (A : GL (Fin 2) F) (s t : SL(2, F)) :
     simp only [slConjugation_matrix] at h'
     rw [← h', Matrix.mul_assoc, Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one]
   · intro h
-    apply sl_ext
+    apply sl_eq
     rw [slConjugation_matrix, h, Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
 
-theorem coe_mul_neg_one (w : SL(2, F)) :
-    ((w * (-1) : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -(w : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg,
-    Matrix.SpecialLinearGroup.coe_one, mul_neg, mul_one]
-
 theorem mul_neg_one_comm (w : SL(2, F)) : w * (-1) = (-1) * w := by
-  apply sl_ext
+  apply sl_eq
   rw [coe_mul_neg_one, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg,
     Matrix.SpecialLinearGroup.coe_one, neg_mul, one_mul]
 
 theorem neg_one_inv : ((-1 : SL(2, F)))⁻¹ = -1 := by
   apply inv_eq_of_mul_eq_one_right
-  apply sl_ext
+  apply sl_eq
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg,
     Matrix.SpecialLinearGroup.coe_one, neg_mul, mul_neg, neg_neg, one_mul]
 
@@ -222,7 +215,7 @@ theorem sq_eq_neg_one (h2 : (2 : F) ≠ 0) {s : SL(2, F)}
   rw [Matrix.det_fin_two] at hdet
   have htr' : (s : Matrix (Fin 2) (Fin 2) F) 0 0 + (s : Matrix (Fin 2) (Fin 2) F) 1 1 = 0 := by
     simpa [Matrix.trace_fin_two] using htr
-  apply sl_ext
+  apply sl_eq
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg,
     Matrix.SpecialLinearGroup.coe_one]
   ext i j
@@ -259,7 +252,7 @@ theorem mul_inv_eq_inv (h : IsInvolDiag A) (h2 : (2 : F) ≠ 0) {s k : SL(2, F)}
       Matrix.mul_assoc, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
       Matrix.SpecialLinearGroup.coe_one, Matrix.mul_one]
   have h2 : (s * k * s⁻¹) * k = 1 := by
-    apply sl_ext
+    apply sl_eq
     rw [Matrix.SpecialLinearGroup.coe_mul, h1, hKk, Matrix.SpecialLinearGroup.coe_one]
   exact eq_inv_of_mul_eq_one_left h2
 
@@ -267,7 +260,7 @@ theorem fixed_of_anticomm_inv_mul {s t : SL(2, F)}
     (hs : slConjugation 2 F A s = s * (-1)) (ht : slConjugation 2 F A t = t * (-1)) :
     slConjugation 2 F A (s⁻¹ * t) = s⁻¹ * t := by
   rw [map_mul, map_inv, hs, ht, _root_.mul_inv_rev, neg_one_inv]
-  apply sl_ext
+  apply sl_eq
   simp only [Matrix.SpecialLinearGroup.coe_mul, neg_mul, mul_neg, one_mul, mul_one, neg_neg]
 
 theorem exists_anticomm [Finite F] (h : IsInvolDiag A) (hodd : Odd (Nat.card F))

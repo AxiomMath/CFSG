@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154ZpFacts
 public import CFSG.GroupTheory.InvertingInvolutionRank
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CyclicOrderThreeAutomorphism
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,7 +29,7 @@ theorem three_le_rk_witness_of_card_three_rk_six
     have hcoe : ∀ l : ↥L,
         ((α l : ↥L) : MulAut W) = t * (l : MulAut W) * t⁻¹ := fun l =>
       Subgroup.normalizerMonoidHom_apply_apply_coe L ⟨t, htN⟩ l
-    rcases CFSG.GorensteinWalter.mulAut_eq_one_or_apply_eq_inv_of_card_eq_three hL α with
+    rcases mulAut_eq_one_or_apply_eq_inv_of_card_eq_three hL α with
       hα | hα
     ·
       exfalso

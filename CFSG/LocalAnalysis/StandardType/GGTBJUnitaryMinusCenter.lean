@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 import CFSG.Quasithin.Background.A1cA132Action
 import CFSG.Quasithin.Background.A1cA133Three
 import CFSG.Quasithin.Background.A3Structure318Red
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.B1More13A
@@ -21,11 +20,9 @@ import CFSG.Quasithin.Background.B216Quotient
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.C1GNSolvConnect
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.E3Gen
 import CFSG.Quasithin.Background.InternalSecB51
 import CFSG.Quasithin.Background.InternalSecFF
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 import CFSG.Quasithin.EmptyFaithful.S14117Rank
 import CFSG.Quasithin.EmptyFaithful.S1417Glue
@@ -42,6 +39,7 @@ import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 import CFSG.RankThree.Asc83Table.PermTables
 import CFSG.Sporadic.Schreier.M11
 import CFSG.Sporadic.Schreier.M22
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -86,7 +84,7 @@ theorem eq_one_of_mem_centralizer_range_of_pow_eq_one
     rw [MonoidHom.mem_ker] at hx ⊢
     simpa using congrArg (fun y : φ.range => (y : G)) hx
   have hscen : s ∈ Subgroup.center (hypSU h m ε) :=
-    CFSG.Quasithin.S151TB.Typ.mem_center_of_map_mem_center φ.rangeRestrict hker' hsX
+    mem_center_of_map_mem_center φ.rangeRestrict hker' hsX
   obtain ⟨R, hR⟩ := exists_isHypTransport h (r := m) (ε := ε)
   set e : hypSU h m ε ≃* unitarySU 2 f F (2 * m + ε) := hypTransport h hR with he
   have hes : e s ∈ Subgroup.center (unitarySU 2 f F (2 * m + ε)) := by

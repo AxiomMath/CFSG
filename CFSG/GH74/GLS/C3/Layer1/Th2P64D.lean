@@ -42,7 +42,7 @@ theorem eq_of_mem_CxK_of_orderOf_two {b : G} {J : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hne
   have hnb : n * b = b * n := mem_centralizer_singleton_iff.1 hn.1
-  have hbN : b ∈ CxK b J := mem_CxK_self' hJ.1
+  have hbN : b ∈ CxK b J := Generic.BProg.mem_CxK_self hJ.1
   have h2 := C3.Layer1.U1a.two_le_pRank_of_commute hn hbN hn2 hb2 hnb hne
   obtain ⟨E, hEN, hEel, hErk⟩ := exists_elemAbelian_pRank (CxK b J)
   have hcard := C3.Layer1.Back.card_eq_two_pow_pRank hEel
@@ -185,7 +185,7 @@ theorem Obstr52.V_structure {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr
           _ = 16 := by norm_num
       have hbk : (⟨b, h.mem⟩ : ↥B) ∈ φB.ker := by
         show φB ⟨b, h.mem⟩ = 1
-        exact (actOn_eq_one_iff e (hBV.trans hVN) h.mem).2 (mem_CxK_self' h.comp.1).2
+        exact (actOn_eq_one_iff e (hBV.trans hVN) h.mem).2 (Generic.BProg.mem_CxK_self h.comp.1).2
       have hker2 : 2 ≤ Nat.card φB.ker := by
         have hb1 : (⟨b, h.mem⟩ : ↥B) ≠ 1 := fun h1 => h.ne_one (congrArg Subtype.val h1)
         have : φB.ker ≠ ⊥ := fun hbot => hb1 (by simpa [hbot] using hbk)
@@ -299,7 +299,7 @@ theorem Obstr52.thirtyTwo_dvd_card {B : Subgroup G} {b : G} {J : Subgroup G} (h 
   have hsign_t : Equiv.Perm.sign t = -1 := by
     obtain ⟨a₁, a₂, hne, rfl⟩ := ht
     exact Equiv.Perm.sign_swap hne
-  have htmem : t ∈ F ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htmem : t ∈ F ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   rw [← hrange] at htmem
   obtain ⟨⟨f, hfB⟩, hft⟩ := htmem
   have hfD : f ∈ D := hBD hfB
@@ -403,7 +403,7 @@ theorem Obstr52.thirtyTwo_dvd_card {B : Subgroup G} {b : G} {J : Subgroup G} (h 
     (sixteen_dvd_card_centralizer hs2 hs1).trans (Subgroup.card_dvd_of_le hcent)
   have hbk : (⟨b, hbD⟩ : ↥D) ∈ φ.ker := by
     show φ ⟨b, hbD⟩ = 1
-    exact (actOn_eq_one_iff e hDN hbD).2 (mem_CxK_self' h.comp.1).2
+    exact (actOn_eq_one_iff e hDN hbD).2 (Generic.BProg.mem_CxK_self h.comp.1).2
   have hdvd2 : 2 ∣ Nat.card φ.ker := by
     have := Subgroup.orderOf_dvd_natCard φ.ker hbk
     rwa [Subgroup.orderOf_mk, hb2] at this

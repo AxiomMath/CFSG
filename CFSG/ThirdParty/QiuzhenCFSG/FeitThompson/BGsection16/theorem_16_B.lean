@@ -5,6 +5,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_1
 import Mathlib.GroupTheory.Schreier
 import Mathlib.Order.Preorder.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -239,24 +243,6 @@ private theorem CFSG.section16_centralizer_unique_of_section15
   exact (lemma_15_1_c (M := M) (K := K) (U := U) (X := X)
     hM hKU hXU hXne hcent).1
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section16_centralizer_zpowers_eq_singleton
-    (u : G) :
-    Subgroup.centralizer ((Subgroup.zpowers u : Subgroup G) : Set G) =
-      Subgroup.centralizer ({u} : Set G) := by
-  ext y
-  constructor
-  · intro hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (Subgroup.mem_centralizer_iff.mp hy u (Subgroup.mem_zpowers u)).symm
-  · intro hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    rcases Subgroup.mem_zpowers_iff.mp hz with ⟨n, rfl⟩
-    have hcomm : Commute y u :=
-      Subgroup.mem_centralizer_singleton_iff.mp hy
-    exact (hcomm.zpow_right n).eq.symm
-
 private theorem CFSG.section16_centralizer_unique_of_U_hat_element
     {M K U : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -296,7 +282,7 @@ private theorem CFSG.section16_centralizer_unique_of_U_hat_element
   have huniq :=
     section16_centralizer_unique_of_section15 (G := G) (M := M) (K := K) (U := U)
       hM hKU (Subgroup.zpowers u) hXU hXne hcent
-  simpa [section16_centralizer_zpowers_eq_singleton (G := G) u] using huniq
+  simpa [CFSG.centralizer_zpowers_om (G := G) u] using huniq
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section16_centralizer_singleton_conjBy_eq
@@ -355,9 +341,9 @@ private theorem CFSG.section16_maximalSubgroupsContaining_centralizer_singleton_
     have hH_eq : H = M := by
       calc
         H = (H.conjBy m⁻¹).conjBy m := by
-          simpa using (section11_conjBy_inv' (G := G) H m).symm
+          simpa using (Subgroup.conjBy_inv' (G := G) H m).symm
         _ = M.conjBy m := by rw [hHinv_eq]
-        _ = M := section11_conjBy_eq_of_mem_normalizer
+        _ = M := CFSG.conjBy_eq_of_mem_normalizer_local
           (H := M) (Subgroup.le_normalizer hm)
     simp [hH_eq]
   · intro hHsingle
@@ -409,42 +395,6 @@ public theorem CFSG.section16_coprime_card_of_isPiSubgroup_disjoint_primes
   exact (Set.disjoint_left.mp hπρ hqπ) hqρ
 
 omit [Group G] [Finite G] [IsMinCE G] in
-public theorem CFSG.section16_section2_mem_elementCentralizer_commute
-    {L : Type*} [Group L] {g c : L}
-    (hc : c ∈ Section2.elementCentralizer g) :
-    g * c = c * g := by
-  unfold Section2.elementCentralizer at hc
-  rw [Subgroup.mem_centralizer_iff] at hc
-  exact hc g (by simp)
-
-omit [Group G] [Finite G] [IsMinCE G] in
-private theorem CFSG.section16_section2_normalizesSet_subgroup_of_normal
-    {L : Type*} [Group L]
-    (K : Subgroup L) [K.Normal] (g : L) :
-    Section2.normalizesSet (K : Set L) g := by
-  intro x
-  constructor
-  · intro hx
-    have hx' : g⁻¹ * (g * x * g⁻¹) * g ∈ K := by
-      simpa [mul_assoc] using
-        (show K.Normal from inferInstance).conj_mem (g * x * g⁻¹) hx g⁻¹
-    simpa [Section2.conjBy, mul_assoc] using hx'
-  · intro hx
-    simpa [Section2.conjBy] using
-      (show K.Normal from inferInstance).conj_mem x hx g
-
-omit [Group G] [Finite G] [IsMinCE G] in
-private theorem CFSG.section16_exists_multiple_card_pow_eq_self
-    {L : Type*} [Group L] [Finite L]
-    (K : Subgroup L) (g : L)
-    (hcop : Nat.Coprime (orderOf g) (Nat.card K)) :
-    ∃ n : ℕ, Nat.card K ∣ n ∧ g ^ n = g := by
-  rcases exists_pow_eq_self_of_coprime (x := g) (n := Nat.card K) hcop.symm with
-    ⟨m, hm⟩
-  refine ⟨Nat.card K * m, ⟨m, rfl⟩, ?_⟩
-  simpa [pow_mul] using hm
-
-omit [Group G] [Finite G] [IsMinCE G] in
 public theorem CFSG.section16_exists_centralizer_coset_conj_of_coprime
     {L : Type*} [Group L] [Finite L]
     (K : Subgroup L) [K.Normal] (g : L)
@@ -455,7 +405,7 @@ public theorem CFSG.section16_exists_centralizer_coset_conj_of_coprime
         (u : L) * g = (r : L)⁻¹ * ((y : L) * g) * (r : L) := by
   classical
   rcases Section2.proposition_2_1 g K
-      (section16_section2_normalizesSet_subgroup_of_normal K g) hcop with
+      (Section4Scratch.normalizesSet_subgroup_of_normal_pf45 K g) hcop with
     ⟨reps, _hcard, hreps, _hdisj, hcover⟩
   have hygCoset : (y : L) * g ∈ Section2.subgroupCosetByElement K g := by
     exact ⟨(y : L), y.2, rfl⟩
@@ -489,7 +439,7 @@ private theorem CFSG.section16_exists_conj_mem_centralizer_of_coprime_conj
             simp [mul_assoc]
       _ = (x : L) * ((y : L) * g) := by rw [hygx_conj]
   rcases Section2.proposition_2_1 g K
-      (section16_section2_normalizesSet_subgroup_of_normal K g) hcop with
+      (Section4Scratch.normalizesSet_subgroup_of_normal_pf45 K g) hcop with
     ⟨reps, _hcard, hreps, _hdisj, hcover⟩
   have hygCoset : (y : L) * g ∈ Section2.subgroupCosetByElement K g := by
     exact ⟨(y : L), y.2, rfl⟩
@@ -521,7 +471,7 @@ private theorem CFSG.section16_exists_conj_mem_centralizer_of_coprime_conj
       _ = r⁻¹ * (((y : L) * g) * (x : L)) * r := by rw [hygx_comm]
       _ = (r⁻¹ * ((y : L) * g) * r) * (r⁻¹ * (x : L) * r) := by simp [mul_assoc]
       _ = (u * g) * (xr : L) := by rw [← hugEq]
-  rcases section16_exists_multiple_card_pow_eq_self K g hcop with ⟨n, hnK, hgn⟩
+  rcases CFSG.exists_multiple_card_pow_eq_self_pf45 K g hcop with ⟨n, hnK, hgn⟩
   have huK : u ∈ K := (Subgroup.mem_inf.mp huCent).1
   have huPow : u ^ n = 1 := by
     rcases hnK with ⟨m, rfl⟩
@@ -531,7 +481,7 @@ private theorem CFSG.section16_exists_conj_mem_centralizer_of_coprime_conj
     rw [pow_mul, hu_card, one_pow]
   have huComm : Commute u g := by
     change u * g = g * u
-    exact (section16_section2_mem_elementCentralizer_commute
+    exact (Section2.mem_elementCentralizer_commute
       ((Subgroup.mem_inf.mp huCent).2)).symm
   have hugPow : (u * g) ^ n = g := by
     calc
@@ -577,7 +527,7 @@ private theorem CFSG.section16_ASet_diff_msigma_u_mem_hat
     u ∈ section16HatMsigmaSet M := by
   classical
   have huM : u ∈ M := hKU.2.2.2.1.1 huU
-  have hsM : s ∈ M := section16_msigma_le (G := G) M hsSigma
+  have hsM : s ∈ M := CFSG.section11_msigma_le (G := G) M hsSigma
   rcases ha.1.1 with ⟨_haM, hcent_ne⟩
   rcases Subgroup.ne_bot_iff_exists_ne_one.mp hcent_ne with ⟨xC, hxCne⟩
   let x : G := xC
@@ -586,7 +536,7 @@ private theorem CFSG.section16_ASet_diff_msigma_u_mem_hat
     intro hx
     exact hxCne (Subtype.ext hx)
   have hxcent_a : x ∈ Subgroup.centralizer ({a} : Set G) := xC.property.2
-  have hxM : x ∈ M := section16_msigma_le (G := G) M hxSigma
+  have hxM : x ∈ M := CFSG.section11_msigma_le (G := G) M hxSigma
   let uM : M := ⟨u, huM⟩
   let sM : M := ⟨s, hsM⟩
   let xM : M := ⟨x, hxM⟩
@@ -594,11 +544,11 @@ private theorem CFSG.section16_ASet_diff_msigma_u_mem_hat
   have hsSσ : sM ∈ Sσ := by
     have hsSub : sM ∈ (section10Msigma M).subgroupOf M := by
       simpa [Subgroup.mem_subgroupOf, sM] using hsSigma
-    simpa [Sσ, section16_msigma_subgroupOf_eq (M := M)] using hsSub
+    simpa [Sσ, CFSG.section12Msigma_subgroupOf_eq (M := M)] using hsSub
   have hxSσ : xM ∈ Sσ := by
     have hxSub : xM ∈ (section10Msigma M).subgroupOf M := by
       simpa [Subgroup.mem_subgroupOf, xM] using hxSigma
-    simpa [Sσ, section16_msigma_subgroupOf_eq (M := M)] using hxSub
+    simpa [Sσ, CFSG.section12Msigma_subgroupOf_eq (M := M)] using hxSub
   let sσ : Sσ := ⟨sM, hsSσ⟩
   let xσ : Sσ := ⟨xM, hxSσ⟩
   let x0σ : Sσ := sσ * xσ * sσ⁻¹
@@ -705,7 +655,7 @@ public theorem CFSG.section16_ASet_diff_msigma_conj_U_hat_of_coprime
   have : Sσ.Normal := by
     simpa [Sσ] using (section10MsigmaSubgroup_normal (M := M))
   have huM : u ∈ M := hKU.2.2.2.1.1 huU
-  have hsM : s ∈ M := section16_msigma_le (G := G) M hsSigma
+  have hsM : s ∈ M := CFSG.section11_msigma_le (G := G) M hsSigma
   have haM : a ∈ M := by
     rw [ha_eq]
     exact M.mul_mem huM hsM
@@ -715,7 +665,7 @@ public theorem CFSG.section16_ASet_diff_msigma_conj_U_hat_of_coprime
   have hsSσ : sM ∈ Sσ := by
     have hsSub : sM ∈ (section10Msigma M).subgroupOf M := by
       simpa [Subgroup.mem_subgroupOf, sM] using hsSigma
-    simpa [Sσ, section16_msigma_subgroupOf_eq (M := M)] using hsSub
+    simpa [Sσ, CFSG.section12Msigma_subgroupOf_eq (M := M)] using hsSub
   have hUπ :
       IsPiSubgroup ((section14KappaPrimes M ∪ section10SigmaPrimes M)ᶜ)
         (U.subgroupOf M) := by
@@ -747,7 +697,7 @@ public theorem CFSG.section16_ASet_diff_msigma_conj_U_hat_of_coprime
       (Subgroup.mem_normalizer_iff.mp huNormSigma s).1 hsSigma
     have hsSub : yM ∈ (section10Msigma M).subgroupOf M := by
       simpa [Subgroup.mem_subgroupOf, yM, uM, sM, mul_assoc] using hsConj
-    simpa [Sσ, section16_msigma_subgroupOf_eq (M := M)] using hsSub
+    simpa [Sσ, CFSG.section12Msigma_subgroupOf_eq (M := M)] using hsSub
   have haM_eq_yu : aM = yM * uM := by
     apply Subtype.ext
     simp [aM, yM, uM, sM, ha_eq, mul_assoc]
@@ -760,7 +710,7 @@ public theorem CFSG.section16_ASet_diff_msigma_conj_U_hat_of_coprime
   have hvComm : Commute vM uM := by
     have hv := (Subgroup.mem_inf.mp hvCent).2
     change vM * uM = uM * vM
-    exact (section16_section2_mem_elementCentralizer_commute hv).symm
+    exact (Section2.mem_elementCentralizer_commute hv).symm
   have hv_order_dvd_Sσ : orderOf vM ∣ Nat.card Sσ :=
     Subgroup.orderOf_dvd_natCard Sσ hvSσ
   have hcop_uv : Nat.Coprime (orderOf uM) (orderOf vM) :=
@@ -802,9 +752,9 @@ public theorem CFSG.section16_ASet_diff_msigma_conj_U_hat_of_coprime
       Nat.card Sσ = Nat.card (section10Msigma M) := by
     calc
       Nat.card Sσ = Nat.card ((section10Msigma M).subgroupOf M) := by
-        simp [Sσ, section16_msigma_subgroupOf_eq (M := M)]
+        simp [Sσ, CFSG.section12Msigma_subgroupOf_eq (M := M)]
       _ = Nat.card (section10Msigma M) :=
-        section12_card_subgroupOf_eq (section16_msigma_le (G := G) M)
+        section12_card_subgroupOf_eq (CFSG.section11_msigma_le (G := G) M)
   have hcop_vu_Sσ : Nat.Coprime (orderOf (vM * uM)) (Nat.card Sσ) := by
     simpa [horder_vu_eq_a, hcardSσ_eq] using hcop
   have hv_order_dvd_vu : orderOf vM ∣ orderOf (vM * uM) :=
@@ -841,14 +791,14 @@ public theorem CFSG.section16_ASet_diff_msigma_exists_prime_compl_zpow
   let qM : M →* M ⧸ Sσ := QuotientGroup.mk' Sσ
   have haM : a ∈ M := ha.1.1.1
   have huM : u ∈ M := hKU.2.2.2.1.1 huU
-  have hsM : s ∈ M := section16_msigma_le (G := G) M hsSigma
+  have hsM : s ∈ M := CFSG.section11_msigma_le (G := G) M hsSigma
   let aM : M := ⟨a, haM⟩
   let uM : M := ⟨u, huM⟩
   let sM : M := ⟨s, hsM⟩
   have hsSσ : sM ∈ Sσ := by
     have hsSub : sM ∈ (section10Msigma M).subgroupOf M := by
       simpa [Subgroup.mem_subgroupOf, sM] using hsSigma
-    simpa [Sσ, section16_msigma_subgroupOf_eq (M := M)] using hsSub
+    simpa [Sσ, CFSG.section12Msigma_subgroupOf_eq (M := M)] using hsSub
   have haM_eq : aM = uM * sM := by
     apply Subtype.ext
     simpa [aM, uM, sM] using ha_eq
@@ -862,7 +812,7 @@ public theorem CFSG.section16_ASet_diff_msigma_exists_prime_compl_zpow
       (QuotientGroup.eq_one_iff (N := Sσ) uM).1 huq
     have huSigma : u ∈ section10Msigma M := by
       have huSub : uM ∈ (section10Msigma M).subgroupOf M := by
-        simpa [Sσ, section16_msigma_subgroupOf_eq (M := M)] using huSσ
+        simpa [Sσ, CFSG.section12Msigma_subgroupOf_eq (M := M)] using huSσ
       simpa [Subgroup.mem_subgroupOf, uM] using huSub
     have huJoin : u ∈ K ⊔ section10Msigma M := Subgroup.mem_sup_right huSigma
     have hCompKMsigma :
@@ -1070,30 +1020,6 @@ public theorem CFSG.section16_ASet_diff_msigma_le_normalizer_of_M
         (G := G) (M := M) (K := K) (U := U) hM hKU (M.inv_mem hm) hconj
     simpa [mul_assoc] using hback
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section16_mem_normalizer_of_conjBy_eq
-    {H : Subgroup G} {g : G} (hg : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g :=
-      Subgroup.mem_map.mpr ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    simpa [hg] using hx'
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by
-      simpa [hg] using hx
-    rcases Subgroup.mem_map.mp hx' with ⟨y, hy, hyx⟩
-    have hxy : x = y := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * (g * y * g⁻¹) * g := by
-          rw [show g * x * g⁻¹ = g * y * g⁻¹ by
-            simpa [MulAut.conj_apply] using hyx.symm]
-        _ = y := by group
-    simpa [hxy] using hy
-
 public theorem CFSG.section16_maximal_normalizer_eq_self
     {M : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G) :
@@ -1104,7 +1030,7 @@ public theorem CFSG.section16_maximal_normalizer_eq_self
     intro hbot
     exact hMsigma_ne (by simp [section10Msigma, hbot])
   have hnorm :=
-    section10_normalizer_map_subtype_eq_of_maximal_of_normal_ne_bot
+    CFSG.section9_normalizer_map_subtype_eq_of_maximal_of_normal_ne_bot
       (G := G) hM (N := section10MsigmaSubgroup M) hMsigmaSub_ne
   have hnormSigma :
       Subgroup.normalizer (section10Msigma M : Set G) = M := by
@@ -1115,8 +1041,8 @@ public theorem CFSG.section16_maximal_normalizer_eq_self
         Subgroup.normalizer (M : Set G) ≤
           Subgroup.normalizer
             (((section10MsigmaSubgroup M : Subgroup M).map M.subtype : Subgroup G) : Set G) :=
-      section9_normalizer_le_normalizer_map_subtype_of_characteristic
-        (G := G) (H := M) (K := section10MsigmaSubgroup M)
+      CFSG.normalizer_le_normalizer_map_characteristic
+        (G := G) (L := M) (K := section10MsigmaSubgroup M)
     have hgNormSigma : g ∈ Subgroup.normalizer (section10Msigma M : Set G) := by
       simpa [section10Msigma] using hle hgNormM
     simpa [hnormSigma] using hgNormSigma
@@ -1213,7 +1139,7 @@ private theorem CFSG.section16_ASet_diff_msigma_TI
         simpa [huniq_z] using hMg_cont
       simpa using hsingle
     have hgNormM : g ∈ Subgroup.normalizer (M : Set G) :=
-      section16_mem_normalizer_of_conjBy_eq (G := G) hMg_eq_M
+      CFSG.mem_normalizer_of_conjBy_eq_local (G := G) hMg_eq_M
     exact hgM (by
       simpa [section16_maximal_normalizer_eq_self (G := G) hM] using hgNormM)
 

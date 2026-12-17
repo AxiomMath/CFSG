@@ -66,23 +66,6 @@ theorem le_of_le_sup_center_of_perfect {X : Type*} [Group X] {E H Z : Subgroup X
   rw [e, commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hh hh') (inv_mem hh)) (inv_mem hh')
 
-theorem injective_of_natCard_range {X Y : Type*} [Group X] [Group Y] [Finite X] (φ : X →* Y)
-    (h : Nat.card φ.range = Nat.card X) : Function.Injective φ := by
-  have h1 := φ.ker.card_mul_index
-  rw [Subgroup.index_ker, h] at h1
-  have h2 : Nat.card φ.ker = 1 := by
-    have hpos : 0 < Nat.card X := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_right hpos (by rw [h1, one_mul])
-  rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.card_eq_one]
-  exact h2
-
-theorem natCard_map_dvd {X Y : Type*} [Group X] [Group Y] (φ : X →* Y) (H : Subgroup X) :
-    Nat.card (H.map φ) ∣ Nat.card H := by
-  have e : H.map φ = (φ.comp H.subtype).range := by
-    rw [← MonoidHom.map_range, Subgroup.range_subtype]
-  rw [e]
-  exact Subgroup.card_range_dvd _
-
 end Generic
 
 section Quot
@@ -102,8 +85,8 @@ theorem map_perfectCore_centralizer_quotMap (eM : M ⧸ center M ≃* C) (φ : M
     (perfectCore (centralizer (X : Set M))).map (quotMap eM φ) =
       perfectCore (C ⊓ centralizer ((X.map (quotMap eM φ) : Subgroup V) : Set V)) := by
   have h1 := map_perfectCore_centralizer_mk X
-  have h2 := map_centralizer_mulEquiv eM (X.map (QuotientGroup.mk' (center M)))
-  have h3 := map_centralizer_mulEquiv φ ((X.map (QuotientGroup.mk' (center M))).map eM.toMonoidHom)
+  have h2 := map_centralizer_tri eM (X.map (QuotientGroup.mk' (center M)))
+  have h3 := map_centralizer_tri φ ((X.map (QuotientGroup.mk' (center M))).map eM.toMonoidHom)
   have hfin : Finite C := Finite.of_injective _ Subtype.val_injective
   rw [quotMap, ← map_map, ← map_map, ← map_map, h1, map_perfectCore, h2, map_perfectCore, h3,
     map_perfectCore_centralizer_subtype, map_map, map_map, map_map]

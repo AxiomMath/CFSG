@@ -7,6 +7,7 @@ public import CFSG.CharacterTheory.Semidihedral.Local.QuaternionNormalForm
 public import CFSG.RankThree.Classical.SteinbergCFBinaryQuadraticFour
 import CFSG.Assembly.OrderReductions.FrattiniElementary
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -141,10 +142,6 @@ theorem exists_qd32_mulEquiv {S : Type*} [Group S] [Finite S] (hcard : Nat.card 
   have : Finite QD32 := Nat.finite_of_card_ne_zero (by rw [card_QD32]; norm_num)
   have hbij : Function.Bijective Fbar := hsurj.bijective_of_nat_card_le (by rw [card_QD32, hcard])
   exact ⟨MulEquiv.ofBijective Fbar hbij, hI, hJ, hU, hV⟩
-
-theorem zmod_two_add_add_add_add (a b c : ZMod 2) : a + b + c + b + c = a := by
-  revert a b c
-  decide
 
 theorem zmod_two_eq_one_of_add_one_add_one {c : ZMod 2} (h : c + 1 + 1 = 1) : c = 1 := by
   revert c h

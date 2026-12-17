@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLSplit
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -19,37 +20,12 @@ theorem exists_conj_eq_toMatrix (b : Basis (Fin n) K (Fin n → K)) (B : GL (Fin
     e.toMatrix_mul_toMatrix_flip b⟩, ?_⟩
   have h := basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix e b e b
     (Matrix.toLin' (B : Matrix (Fin n) (Fin n) K))
-  rw [LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin'] at h
+  rw [LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h
   set Mb := LinearMap.toMatrix b b (Matrix.toLin' (B : Matrix (Fin n) (Fin n) K))
   change b.toMatrix e * (B : Matrix (Fin n) (Fin n) K) * e.toMatrix b = Mb
   rw [← h, ← Matrix.mul_assoc, ← Matrix.mul_assoc, b.toMatrix_mul_toMatrix_flip, Matrix.one_mul,
     Matrix.mul_assoc, b.toMatrix_mul_toMatrix_flip, Matrix.mul_one]
-
-theorem isCompl_ker_of_sq_one {V : Type*} [AddCommGroup V] [Module K V] (h2 : (2 : K) ≠ 0)
-    {f : Module.End K V} (hf : f * f = 1) :
-    IsCompl (LinearMap.ker (f - 1)) (LinearMap.ker (f + 1)) := by
-  have hf' : ∀ v, f (f v) = v := fun v => by
-    have := congrArg (fun g : Module.End K V => g v) hf
-    simpa using this
-  constructor
-  · rw [Submodule.disjoint_def]
-    intro v h1 h2'
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
-    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at h2'
-    rw [h1] at h2'
-    have : (2 : K) • v = 0 := by rw [two_smul]; exact h2'
-    exact (smul_eq_zero.1 this).resolve_left h2
-  · rw [codisjoint_iff, eq_top_iff]
-    intro v _
-    have hv : v = (2 : K)⁻¹ • (v + f v) + (2 : K)⁻¹ • (v - f v) := by
-      rw [← smul_add, add_add_sub_cancel, ← two_smul K v, smul_smul, inv_mul_cancel₀ h2, one_smul]
-    rw [hv]
-    refine Submodule.add_mem_sup ?_ ?_
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hf',
-        sub_eq_zero, add_comm]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hf',
-        ← smul_add]
-      simp
+  rfl
 
 theorem exists_split_normal_form (hK : ringChar K ≠ 2) {A : GL (Fin n) K} {μ : Kˣ}
     (hA : A * A = GeneralLinearGroup.scalar (Fin n) (μ * μ))
@@ -68,12 +44,12 @@ theorem exists_split_normal_form (hK : ringChar K ≠ 2) {A : GL (Fin n) K} {μ 
     rw [show μ⁻¹ * μ⁻¹ * (μ * μ) = 1 by group, map_one]
   set f := Matrix.toLin' (B : Matrix (Fin n) (Fin n) K) with hf
   have hff : f * f = 1 := by
-    rw [hf, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Units.val_mul, hBB, Units.val_one,
-      Matrix.toLin'_one]
+    rw [hf, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul, hBB, Units.val_one,
+      Matrix.mulVecLin_one]
     rfl
   set Vp := LinearMap.ker (f - 1) with hVp
   set Vm := LinearMap.ker (f + 1) with hVm
-  have hc : IsCompl Vp Vm := isCompl_ker_of_sq_one h2 hff
+  have hc : IsCompl Vp Vm := isCompl_ker_sq_one h2 hff
   set bp := ((Module.finBasis K Vp).prod (Module.finBasis K Vm)).map
     (Submodule.prodEquivOfIsCompl Vp Vm hc) with hbp
   set e := bp.indexEquiv (Pi.basisFun K (Fin n)) with he
@@ -116,7 +92,7 @@ theorem exists_split_normal_form (hK : ringChar K ≠ 2) {A : GL (Fin n) K} {μ 
       apply Units.ext
       apply Matrix.toLin'.injective
       refine LinearMap.ext fun v => ?_
-      rw [← hf, hc v, Matrix.toLin'_apply]
+      rw [← hf, hc v, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       ext i
       simp [GeneralLinearGroup.scalar, Matrix.mulVec, dotProduct, Matrix.scalar_apply,
         diagonal_apply]

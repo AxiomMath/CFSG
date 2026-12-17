@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H196OCCyc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H196OCI194
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,14 +18,7 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.LocalAnalysis.GLTh
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple catalogIs onLie isL2 ambiguousChev PSimple PQuot)
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Timmesfeld.Coordinator (map_glaPPrimeCoreOf_of_injective)
-open CFSG.HardMathSupport.Timmesfeld.Balance (elemAbelian_subgroupOf)
 open scoped Pointwise
-
-theorem isChevSimple_of_mulEquiv {p : ℕ} {Q R : Type} [Group Q] [Group R] (e : Q ≃* R)
-    (h : IsChevSimple p R) : IsChevSimple p Q := by
-  rcases h with h | h
-  · exact Or.inl (h196CatalogIs_of_mulEquiv e h)
-  · exact Or.inr (h196CatalogIs_of_mulEquiv e h)
 
 theorem innerAut_inf_centralizer_eq {S : Type} [Group S] [Finite S] (hZ : Subgroup.center S = ⊥)
     (e : MulAut S) :
@@ -36,7 +34,7 @@ theorem innerAut_inf_centralizer_eq {S : Type} [Group S] [Finite S] (hZ : Subgro
 theorem commutator_sup_le_innerAut {S : Type} [Group S] {D : Subgroup (MulAut S)}
     (hD : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a) :
     ⁅innerAut S ⊔ D, innerAut S ⊔ D⁆ ≤ innerAut S := by
-  have : (innerAut S).Normal := innerAut_normal S
+  have : (innerAut S).Normal := ys03_innerAut_normal S
   set π := QuotientGroup.mk' (innerAut S) with hπ
   have hmap : (innerAut S ⊔ D).map π = D.map π := by
     rw [Subgroup.map_sup, (Subgroup.map_eq_bot_iff _).2 (by rw [hπ, QuotientGroup.ker_mk']),
@@ -51,48 +49,6 @@ theorem commutator_sup_le_innerAut {S : Type} [Group S] {D : Subgroup (MulAut S)
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
   exact h1
 
-theorem prime_pow_eq_27 {p f : ℕ} (hp : p.Prime) (hf : 0 < f) (h : p ^ f = 27) :
-    p = 3 ∧ f = 3 := by
-  have hp3 : p = 3 := by
-    have hd : p ∣ 3 := hp.dvd_of_dvd_pow (show p ∣ 3 ^ 3 by
-      rw [show (3 : ℕ) ^ 3 = 27 by norm_num, ← h]
-      exact dvd_pow_self p hf.ne')
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hd
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3)
-    (show 3 ^ f = 3 ^ 3 by norm_num [h])⟩
-
-theorem exists_eq_of_isL2 {n : ℕ} {ℓ : TauCeti.LieTypeIndex} (h : isL2 n ℓ) :
-    ∃ q : TauCeti.PrimePower, ℓ = .A 1 q ∧ q.card = n := by
-  cases ℓ
-  case A r q =>
-    rcases r with _ | _ | r
-    · exact False.elim h
-    · exact ⟨q, rfl, h⟩
-    · exact False.elim h
-  all_goals exact False.elim h
-
-theorem isLTwoTwentySeven_of_catalogIs {X : Type} [Group X] (h : catalogIs X (onLie (isL2 27))) :
-    CFSG.HardMathSupport.Solomon.Coordinator.IsLTwoTwentySeven X := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | cyclic p hp => exact False.elim hi
-  | alternating n hn => exact False.elim hi
-  | sporadic name => exact False.elim hi
-  | lie d =>
-    obtain ⟨ℓ, hv⟩ := d
-    have hℓ : isL2 27 ℓ := hi
-    obtain ⟨q, rfl, hq⟩ := exists_eq_of_isL2 hℓ
-    obtain ⟨p, f, hpp, hff⟩ := q
-    have hpf : p ^ f = 27 := (TauCeti.PrimePower.card_def _).symm.trans hq
-    obtain ⟨rfl, rfl⟩ := prime_pow_eq_27 hpp hff hpf
-    have : Fact (Nat.Prime 3) := ⟨hpp⟩
-    refine ⟨GaloisField 3 3, inferInstance, inferInstance, ?_, ⟨(e.trans
-      (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 ⟨3, 3, hpp, hff⟩ hv)).trans
-      (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 (GaloisField 3 3))⟩⟩
-    rw [GaloisField.card 3 3 (by norm_num)]
-    norm_num
-
 
 theorem coreFree_rankTwo_lie {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Group S] [Finite S]
     (hS : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * a) (idx : TauCeti.ValidLieTypeIndex)
@@ -103,12 +59,12 @@ theorem coreFree_rankTwo_lie {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type}
     GLAPPrimeCoreOf p (innerAut S ⊓ Subgroup.centralizer (D : Set (MulAut S))) = ⊥ := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (MulAut S) := finite_mulAut S
-  have : (innerAut S).Normal := innerAut_normal S
+  have : Finite (MulAut S) := quotFiniteMulAut S
+  have : (innerAut S).Normal := ys03_innerAut_normal S
   have hZ : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.center_eq_bot_of_simple hS hnc
+    sd_center_eq_bot_of_simple hS hnc
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    CFSG.HardMathSupport.Dickson.I271.conj_injective_of_center_bot hZ
+    conj_inj_of_center_bot hZ
   have hChev : IsChevSimple p S := Or.inl ⟨TauCeti.CFSGIndex.lie idx, hchar, hidx⟩
   have hDc : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hD.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -157,7 +113,7 @@ theorem coreFree_rankTwo_lie {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type}
     have hJq : CFSG.Open.IsQuasisimple (PQuot p (J₀.map (MulAut.conj : S →* MulAut S))) :=
       isQuasisimple_pQuot_of_glaPComponent hp hJ
     have hchJ : IsChevSimple p (PSimple p (J₀.map (MulAut.conj : S →* MulAut S))) :=
-      isChevSimple_of_mulEquiv eJ.symm (hOC.chev J₀ hJ₀)
+      chev_isChevSimple_of_mulEquiv eJ.symm (hOC.chev J₀ hJ₀)
     have heC : e ∈ Subgroup.centralizer
         ((J₀.map (MulAut.conj : S →* MulAut S) : Subgroup (MulAut S)) : Set (MulAut S)) :=
       Subgroup.mem_centralizer_iff.2 fun y hy =>
@@ -204,13 +160,13 @@ theorem coreFree_rankTwo_lie {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type}
           _ = p * p := sq p
       exact Nat.le_of_mul_le_mul_right h2 hp.pos
     have hAel : CFSG.Open.IsElemAbelian p (autBar p D (J₀.map (MulAut.conj : S →* MulAut S))) :=
-      (elemAbelian_subgroupOf inf_le_right (hD.mono inf_le_left)).map _
+      (UniquenessCase.UC6.isElemAbelian_subgroupOf_uc6 inf_le_right (hD.mono inf_le_left)).map _
     have hL : p = 3 → catalogIs (PSimple p (J₀.map (MulAut.conj : S →* MulAut S)))
         (onLie (isL2 27)) → autBar p D (J₀.map (MulAut.conj : S →* MulAut S)) ≤
           innerAut (barOf p (J₀.map (MulAut.conj : S →* MulAut S))) := by
       rintro rfl h27J
       have h27J₀ : CFSG.HardMathSupport.Solomon.Coordinator.IsLTwoTwentySeven (PSimple 3 J₀) :=
-        isLTwoTwentySeven_of_catalogIs (h196CatalogIs_of_mulEquiv eJ h27J)
+        isLTwoTwentySeven_of_catalogIs (MovingAround.Lemma1315b.catalogIs_of_equiv eJ h27J)
       rintro _ ⟨t, ht, rfl⟩
       have hdD : (t : MulAut S) ∈ D := (Subgroup.mem_subgroupOf.1 ht).1
       have hmapN : ∀ a ∈ N, J₀.map a.toMonoidHom ≤ J₀ := by
@@ -218,7 +174,7 @@ theorem coreFree_rankTwo_lie {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type}
         rintro _ ⟨s, hs, rfl⟩
         have h1 : a * MulAut.conj s * a⁻¹ ∈ J₀.map (MulAut.conj : S →* MulAut S) :=
           (Subgroup.mem_normalizer_iff.1 ha (MulAut.conj s)).1 ⟨s, hs, rfl⟩
-        rw [CFSG.HardMathSupport.Dickson.I271.mulAut_mul_conj_mul_inv,
+        rw [mul_conj_mul_inv,
           Subgroup.mem_map_iff_mem hinj] at h1
         exact h1
       have htinv : (t : MulAut S)⁻¹ ∈ N := N.inv_mem t.2
@@ -236,7 +192,7 @@ theorem coreFree_rankTwo_lie {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type}
       have hw := hi x hx
       have hc : (i * x * i⁻¹)⁻¹ ∈ J₀ :=
         J₀.inv_mem (J₀.mul_mem (J₀.mul_mem hiJ hx) (J₀.inv_mem hiJ))
-      have hw' := CFSG.HardMathSupport.Dickson.I271.conj_mem_glaPPrimeCoreOf 3 J₀ hc hw
+      have hw' := GLAPPrimeCoreOf_conj 3 J₀ hc hw
       have hmem : MulAut.conj ((i * x * i⁻¹)⁻¹ * (((t : MulAut S)⁻¹) x * (i * x * i⁻¹)⁻¹) *
           (i * x * i⁻¹)⁻¹⁻¹) ∈ GLAPPrimeCoreOf 3 (J₀.map (MulAut.conj : S →* MulAut S)) := by
         rw [← map_glaPPrimeCoreOf_of_injective 3 _ hinj]
@@ -246,7 +202,7 @@ theorem coreFree_rankTwo_lie {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type}
         simp only [map_mul, map_inv, inv_inv]
       have e2 : (t : MulAut S)⁻¹ * MulAut.conj x * (t : MulAut S) =
           MulAut.conj (((t : MulAut S)⁻¹) x) := by
-        have h3 := CFSG.HardMathSupport.Dickson.I271.mulAut_mul_conj_mul_inv (t : MulAut S)⁻¹ x
+        have h3 := mul_conj_mul_inv (t : MulAut S)⁻¹ x
         rwa [inv_inv] at h3
       have e3 : (MulAut.conj (i * x * i⁻¹))⁻¹ * MulAut.conj (((t : MulAut S)⁻¹) x) =
           MulAut.conj ((i * x * i⁻¹)⁻¹ * (((t : MulAut S)⁻¹) x * (i * x * i⁻¹)⁻¹) *
@@ -265,7 +221,7 @@ theorem coreFree_rankTwo_lie {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type}
         Subgroup.centralizer (D : Set (MulAut S))) := by
     apply le_GLAPPrimeCoreOf p
     · intro v hv
-      have hv' := GLAPPrimeCoreOf_le p _ hv
+      have hv' := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _ hv
       refine ⟨⟨(le_sup_left : innerAut S ≤ innerAut S ⊔ D) hv'.1, ?_⟩, hv'.2⟩
       exact Subgroup.mem_centralizer_singleton_iff.2
         ((Subgroup.mem_centralizer_iff.1 hv'.2) e heD).symm
@@ -281,7 +237,7 @@ theorem coreFree_rankTwo_lie {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type}
           ((Subgroup.centralizer (D : Set (MulAut S))).inv_mem hdC)
         simpa using this
       have h1 := GLAPPrimeCoreOf_conj p _ (Subgroup.mem_inf.2 ⟨hi, hiD⟩) hv
-      have hvD := (GLAPPrimeCoreOf_le p _ hv).2
+      have hvD := (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _ hv).2
       have hdv : d * v * d⁻¹ = v := by
         rw [(Subgroup.mem_centralizer_iff.1 hvD) d hd, mul_inv_cancel_right]
       have e1 : i * d * v * (i * d)⁻¹ = i * v * i⁻¹ :=

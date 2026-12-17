@@ -33,19 +33,13 @@ theorem omega_sum_right {ι : Type*} (u : Vec) (s : Finset ι) (g : ι → Vec) 
   simp only [omega]
   rw [mulVec_sum, dotProduct_sum]
 
-theorem omega_smul_left (c : ZMod 2) (x y : Vec) : omega (c • x) y = c * omega x y := by
-  simp only [omega, smul_dotProduct, smul_eq_mul]
-
-theorem omega_smulVec_right (c : ZMod 2) (x y : Vec) : omega x (c • y) = c * omega x y := by
-  simp only [omega, mulVec_smul, dotProduct_smul, smul_eq_mul]
-
 theorem omega_frameMat_bilinear (f g : Idx → Vec) (u v : Vec) :
     omega (frameMat f *ᵥ u) (frameMat g *ᵥ v) =
       ∑ i, ∑ j, u i * v j * omega (f i) (g j) := by
   rw [frameMat_mulVec_expand, frameMat_mulVec_expand]
   rw [omega_sum_left]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [omega_smul_left, omega_sum_right, Finset.mul_sum]
+  rw [omega_smul_coefficient, omega_sum_right, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [omega_smulVec_right]
   ring

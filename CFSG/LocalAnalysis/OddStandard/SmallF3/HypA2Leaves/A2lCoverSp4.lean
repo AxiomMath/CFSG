@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCoverStated
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM16
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -16,14 +18,6 @@ open scoped MatrixGroups
 section Embedding
 
 variable {F : Type} [Field F] (μ : F) [Fact (¬ IsSquare μ)]
-
-omit [Fact ¬IsSquare μ] in
-theorem a2l_finite_quadAlg [Finite F] : Finite (QuadraticAlgebra F μ 0) :=
-  Finite.of_equiv _ (QuadraticAlgebra.equivProd μ 0).symm
-
-omit [Fact ¬IsSquare μ] in
-theorem a2l_card_quadAlg : Nat.card (QuadraticAlgebra F μ 0) = Nat.card F * Nat.card F := by
-  rw [Nat.card_congr (QuadraticAlgebra.equivProd μ 0), Nat.card_prod]
 
 omit [Fact ¬IsSquare μ] in
 theorem a2l_phiSL_injective : Function.Injective (phiSL μ) := fun A B h => by
@@ -51,13 +45,13 @@ theorem a2l_centralDatum_psp43 {K : Type} [Group K] [Finite K] (hq : IsQuasisimp
     (a2l_two_le_card_center h2 hZ)
   have : Fact (¬ IsSquare (-1 : F)) :=
     ⟨fun h => FiniteField.isSquare_neg_one_iff.1 h (by rw [hF])⟩
-  have := a2l_finite_quadAlg (-1 : F)
+  have := finite_quadAlg (-1 : F)
   have := Fintype.ofFinite (QuadraticAlgebra F (-1) 0)
   have hE : Fintype.card (QuadraticAlgebra F (-1) 0) = 9 := by
-    rw [← Nat.card_eq_fintype_card, a2l_card_quadAlg, hcard]
+    rw [← Nat.card_eq_fintype_card, card_quadAlg, hcard]
     norm_num
   have hTU : HypA2.TypU K := by
-    have hO : pPrimeCore 2 K = ⊥ := HypA2.pPrimeCore_eq_bot_of_isQuasisimple hq h2
+    have hO : pPrimeCore 2 K = ⊥ := GH74.GLS.C3.Layer1.P720c2.quasisimple_pPrimeCore_eq_bot hq h2
     have hZs : Open.fusionZStar K = center K := HypA2.fusionZStar_eq_center_of_pPrimeCore_eq_bot hO
     exact Or.inr (Or.inr (Or.inl
       (LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZs).symm hm)))

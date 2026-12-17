@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSpin
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCentrallyClosed
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphPiecesLift
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -113,10 +114,6 @@ theorem spinTransport_injective (ε : F ≃+* K) {Φ : spinGroup (quadPlus 4 F) 
 
 end Transport
 
-theorem statedClassicalModel_of_lieModel_POmegaPlus {S : Type} [Group S] {n p f : ℕ}
-    (h : LieModel S .POmegaPlus n p f) : StatedClassicalModel S .POmegaPlus n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 section Cover
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K]
@@ -129,8 +126,8 @@ theorem exists_spin8_cover_neighbourCore {t : G} {f : ℕ} (hw : F4Work L K t f)
       Function.Injective ΦY := by
   obtain ⟨S, _, hS, ρ, hρ, hker⟩ :=
     exists_surjective_neighbourCore_of_hr8Kind_graph hw hf e hN (by decide) (by decide) h
-  obtain ⟨-, F, _, _, hF, ⟨εS⟩⟩ := statedClassicalModel_of_lieModel_POmegaPlus hS
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  obtain ⟨-, F, _, _, hF, ⟨εS⟩⟩ := ComponentClassification.RankTwoExceptional.E7Sec8.statedClassicalModel_of_lieModel_POmegaPlus hS
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have hF4 : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num

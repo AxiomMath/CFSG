@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1Defs
 public import CFSG.Quasithin.Background.E1Sec6
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -97,7 +99,7 @@ theorem torusMember_holds : TorusMember := by
   have hPp : IsPGroup r P := IsPGroup.of_card (n := 1) (by rw [pow_one])
   have hne : P ≠ ⊥ := fun h => hPr.one_lt.ne' (by rw [hr, h, Subgroup.card_bot])
   have hcomm : ⁅P, A⁆ = P := by
-    have hle : ⁅P, A⁆ ≤ P := E1.commutator_le_of_le_normalizer hAN
+    have hle : ⁅P, A⁆ ≤ P := comm_le_of_le_normalizer hAN
     have hne' : ⁅P, A⁆ ≠ ⊥ := by
       intro h
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h

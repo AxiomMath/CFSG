@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIIIDiag2
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIIIStep2
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIIIDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -31,7 +33,7 @@ theorem Sec4Hyp.false_of_card_ge_eight [IsSimpleGroup G] (h214 : Lemma214)
   have hL₂g : normIn (conjSubgroup g T₁) T = conjSubgroup g (normIn T₁ T) :=
     normIn_conj_right_of_mem_normalizer hg T₁
   have hsqg : ∀ z ∈ conjSubgroup g (normIn T₁ T), z * z = 1 := fun z hz =>
-    elemAbelian_mul_self (isElemAbelian_conjSubgroup h.sec3.cfg.wc₁.1 g)
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup h.sec3.cfg.wc₁.1 g)
       (conjSubgroup_mono (normIn_le T₁ T) hz)
   have hl₀g : l₀ ∉ normIn T (conjSubgroup g T₁) := by
     intro hl
@@ -74,7 +76,7 @@ theorem Sec4Hyp.false_of_card_ge_eight [IsSimpleGroup G] (h214 : Lemma214)
   let Kg : Subgroup G :=
     Subgroup.normalizer (T : Set G) ⊓ Subgroup.normalizer (normIn T T₁ : Set G)
   have hNK : sec4N T T₁ T₂ ≤ Kg := fun n hn =>
-    ⟨sec4N_le_normalizer_left hn, mem_normalizer_of_commute fun m hm =>
+    ⟨sec4N_le_normalizer_left hn, normalizer_of_commute fun m hm =>
       elemAbelian_mul_comm h.isElemAbelian_sec4N hn (normIn_le_sec4N_left hm)⟩
   have hxK : x ∈ Kg := ⟨hxN, hxL⟩
   have hyK : y ∈ Kg := ⟨hyN, hyL⟩
@@ -87,7 +89,7 @@ theorem Sec4Hyp.false_of_card_ge_eight [IsSimpleGroup G] (h214 : Lemma214)
     rintro z (rfl | rfl)
     exacts [hxK, hyK]
   have hclP : IsPGroup 2 (Subgroup.closure ({x, y} : Set G)) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_of_le
+    Quasithin.G92.isPGroup_two_of_elem (Quasithin.S153D.isElemAbelian_mono_152
       (isElemAbelian_conjSubgroup h.sec3.cfg.wc₁.1 g)
       (hcl.trans (conjSubgroup_mono (normIn_le T₁ T))))
   obtain ⟨k, hkK, S, hSP, hSK, hAS, hBS⟩ :=
@@ -99,11 +101,11 @@ theorem Sec4Hyp.false_of_card_ge_eight [IsSimpleGroup G] (h214 : Lemma214)
   have hyS : y ∈ S := hAS (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
   have h' := h.conj_of_mem_normalizer hkT
   have hL₁' : normIn T (conjSubgroup k T₁) = normIn T T₁ := by
-    rw [normIn_conj_left_of_mem_normalizer hkT T₁, hLk]
+    rw [normIn_conjSubgroup_of_mem_normalizer hkT T₁, hLk]
   have hS₂ : Sec3 T T₂ := sec3_of_conj_conj h.glob ⟨1, (conjSubgroup_one T).symm⟩ h.conj
     h.ne_left h.normIn_ne_bot
   have hL₂' : normIn T (conjSubgroup k T₂) = normIn T T₁ := by
-    rw [normIn_conj_left_of_mem_normalizer hkT T₂, e1, hLk]
+    rw [normIn_conjSubgroup_of_mem_normalizer hkT T₂, e1, hLk]
   have hVS₁ : normIn (conjSubgroup k T₁) T ≤ S := by
     rw [normIn_conj_right_of_mem_normalizer hkT T₁]
     exact (conjSubgroup_mono (normIn_le_sec4N_mid (T₂ := T₂))).trans hBS

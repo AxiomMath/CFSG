@@ -111,3 +111,18 @@ theorem normalSubgroupCharacterSupport_principal_mem {G : Type*} [Group G] [Fint
   simpa only [normalSubgroupCharacterSupport, Finset.mem_filter, Finset.mem_univ, true_and] using hkernel
 
 end CFSG.TwoRankLowerBound.Helpers
+
+end
+
+namespace CFSG.Semidihedral.Principal.FiveKernel
+open CFSG.TwoRankLowerBound.Helpers
+universe u
+variable {G : Type u} [Group G] [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
+
+public theorem exists_principal_label : ∃ l : basis.index, (basis.representation l).character = 1 :=
+  (finiteIrreducibleCharacterBasis_contains_irreducible basis
+    (principalFiniteComplexRepresentation G)
+    (principalFiniteComplexRepresentation_isIrreducible G)).imp
+    fun _ hl => hl.trans (principalFiniteComplexRepresentation_character G)
+
+end CFSG.Semidihedral.Principal.FiveKernel

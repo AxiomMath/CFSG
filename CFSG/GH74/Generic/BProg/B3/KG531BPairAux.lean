@@ -69,7 +69,7 @@ theorem pPrimeCore_eq_bot_of_qs_sl2
     show e (QuotientGroup.mk y) = 1 ↔ _
     rw [← map_one e, e.injective.eq_iff, QuotientGroup.eq_one_iff]
   have hOZ : O ≤ center L := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+    rcases LocalCores.quasisimple_normal_subgroups hq
       (CFSG.pPrimeCore_normal : O.Normal) with htop | hle
     · exfalso
       have hall : ∀ g : SL(2, F), g = 1 := by

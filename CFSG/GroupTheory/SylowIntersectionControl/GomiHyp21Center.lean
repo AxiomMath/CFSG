@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsChev
 import CFSG.RankThree.PartOne.K159.InnLayerComb
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.GroupTheory
 open Subgroup
 
 variable {G : Type} [Group G]
-
-private theorem commute_of_mem_center_ghc {L : Subgroup G} {x : ↥L}
-    (hx : x ∈ Subgroup.center ↥L) {w : G} (hw : w ∈ L) :
-    w * (x : G) = (x : G) * w := by
-  have h := Subgroup.mem_center_iff.mp hx (⟨w, hw⟩ : ↥L)
-  simpa using congrArg Subtype.val h
 
 private theorem mem_pCore_of_mem_center_ghc {K : Type*} [Group K] {p : ℕ} {x : K}
     (hx : x ∈ Subgroup.center K) (hp : IsPGroup p (Subgroup.zpowers x)) :

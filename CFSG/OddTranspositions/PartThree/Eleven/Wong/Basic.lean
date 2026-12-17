@@ -4,6 +4,8 @@ public import CFSG.OddTranspositions.PartThree.Eleven.Wong.Central
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GroupTheory.ABGLocalTools.SylowNormalizerGrows
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,37 +16,6 @@ open CFSG.ABGLocalTools
 variable {G : Type} [Group G] [Finite G] {t : G} {L₁ L₂ : Subgroup G}
 
 namespace WongHyp
-
-private theorem map_conj_centralizer_singleton_aux {X : Type*} [Group X] (g t : X) :
-    (Subgroup.centralizer ({t} : Set X)).map (MulAut.conj g) =
-      Subgroup.centralizer ({g * t * g⁻¹} : Set X) := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    change (g * y * g⁻¹) ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set X)
-    have hy' : y * t = t * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-        _ = g * (t * y) * g⁻¹ := by rw [hy']
-        _ = (g * t * g⁻¹) * (g * y * g⁻¹) := by group)
-  · intro x hx
-    have hx' : x * (g * t * g⁻¹) = (g * t * g⁻¹) * x :=
-      Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · change (g⁻¹ * x * g) ∈ Subgroup.centralizer ({t} : Set X)
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-        calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-          _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx']
-          _ = t * (g⁻¹ * x * g) := by group)
-    · change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
-private theorem two_pow_factorization_14400 : 2 ^ (14400 : ℕ).factorization 2 = 64 := by
-  rw [Nat.factorization_def 14400 Nat.prime_two]
-  have h1 : (14400 : ℕ) = 2 ^ 6 * 225 := by norm_num
-  rw [h1, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 225)]
-  norm_num
 
 omit [Finite G] in
 theorem centralizer_le_normalizer_sup (h : WongHyp t L₁ L₂) :
@@ -131,7 +102,7 @@ theorem card_eq_sixtyFour_of_isSylowOf (h : WongHyp t L₁ L₂) {v : G} (hv : I
   have hcardv : Nat.card (Subgroup.centralizer ({v} : Set G)) =
       Nat.card (Subgroup.centralizer ({t} : Set G)) := by
     obtain ⟨c, hc⟩ := isConj_iff.mp hv
-    rw [← hc, ← map_conj_centralizer_singleton_aux c t,
+    rw [← hc, ← map_conj_centralizer_singleton_fusion c t,
       Subgroup.card_map_of_injective (MulAut.conj c).injective]
   rw [hcardv, card_centralizer h, two_pow_factorization_14400]
 

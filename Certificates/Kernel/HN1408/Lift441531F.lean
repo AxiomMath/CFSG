@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.HN1408.Lift441531
 public import Certificates.Kernel.HN1408.TableIGlue
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import Certificates.Kernel.HN1408.Spec
 
 public section
 
@@ -27,15 +29,11 @@ theorem hZ : tabW wordZ = tabT (unpack 1408 11 ZK) := (tabW_eq (by decide)).1
 theorem hlu : labU = tabT (unpack 5 4 LU) := by decide +kernel
 theorem hlv : labV = tabT (unpack 5 4 LV) := by decide +kernel
 
-theorem hcnt : TI1.cnt = 256 := (headI_spec kH1).2.2.1
-
 theorem hT {i : Nat} (hi : i < 256) : Cn (TI1.T i) := r1.2.2 i (by rw [hcnt]; exact hi)
 
 theorem compT_pc {X Y : Nat} (hX : Cn X) (hY : Cn Y) :
     compT 1408 (tabT (unpack 1408 11 X)) (tabT (unpack 1408 11 Y)) = tabT (unpack 1408 11 (pc X Y)) :=
   compT_unpack hX hY
-
-theorem cn_pc {X Y : Nat} (hX : Cn X) (hY : Cn Y) : Cn (pc X Y) := canonK_pcomp hX hY
 
 theorem sqZ_eq {X : Nat} (hX : Cn X) :
     sqZ (tabT (unpack 1408 11 X)) (tabT (unpack 1408 11 ZK)) = sqZK X := by
@@ -58,7 +56,7 @@ theorem all_eq {f : Table → Bool} {g : Nat → Bool}
     simp [hRec]
   have hs : (hRec 1408 11 TI1.cnt TI1.T TI1.PL).1.size = 256 := by rw [hRec_size, hcnt]
   apply Bool.eq_iff_iff.2
-  rw [Array.all_eq_true, allN_iff']
+  rw [Array.all_eq_true, Orb.allN_iff]
   constructor
   · intro h i hi
     rw [← hfg i hi, ← hx i (by rw [hs]; exact hi)]

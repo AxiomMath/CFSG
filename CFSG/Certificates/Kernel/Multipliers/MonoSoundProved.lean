@@ -11,12 +11,6 @@ namespace MonoP
 
 variable {T : ℕ → ℕ} {m N n : ℕ}
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem andB_eq (a b : Bool) : CFSG.KC.andB a b = (a && b) := by
-  cases a <;> rfl
-
 theorem land_lo {x : ℕ} (a : ℕ) (hx : x < 65536) : Nat.land (x + Nat.shiftLeft a 16) 65535 = x := by
   have e : Nat.land (x + Nat.shiftLeft a 16) 65535 = (x + Nat.shiftLeft a 16) &&& (2 ^ 16 - 1) :=
     rfl
@@ -76,7 +70,7 @@ theorem step_enc [NeZero n] (hN : N ≤ 65536) {c : ℕ} {p : Fin N × ZMod n}
     step T (m + m) n (enc p) c = enc (lmap T m N n c p) := by
   have hp : p.1.val < 65536 := by omega
   unfold step
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   simp only [enc]
   rw [land_lo _ hp, shr_hi _ hp]
   simp only [lmap]
@@ -91,7 +85,7 @@ theorem walk_enc [NeZero n] (hN : N ≤ 65536)
   | c :: w, hw, p => by
     change CFSG.KC.Loop.strictN (step T (m + m) n (enc p) c) (walk T (m + m) n w) =
       enc (wk T m N n w (lmap T m N n c p))
-    rw [strictN_eq, step_enc hN (hr p.1 c (hw c List.mem_cons_self))]
+    rw [KS.Ord.strictN_eqO, step_enc hN (hr p.1 c (hw c List.mem_cons_self))]
     exact walk_enc hN hr w (fun c' h => hw c' (List.mem_cons_of_mem _ h)) _
 
 theorem relsGo {L x : ℕ} {C : ℕ → ℕ} : ∀ (Rc : List (List ℕ)) (k : ℕ),
@@ -102,7 +96,7 @@ theorem relsGo {L x : ℕ} {C : ℕ → ℕ} : ∀ (Rc : List (List ℕ)) (k : �
   | [], _, _, j, hj => absurd hj (Nat.not_lt_zero j)
   | r :: Rc, k, h, j, hj => by
     change CFSG.KC.andB _ _ = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [KC.Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
     rcases j with _ | j
     · exact Nat.eq_of_beq_eq_true h.1
     · have := relsGo Rc (Nat.succ k) h.2 j (by simpa using hj)
@@ -114,7 +108,7 @@ theorem wordsGo {L x : ℕ} : ∀ (W : List (List ℕ)), wordsOK T L n W x = tru
   | [], _, _, hw => absurd hw List.not_mem_nil
   | v :: W, h, w, hw => by
     change CFSG.KC.andB _ _ = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [KC.Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hw with rfl | hw
     · exact Nat.eq_of_beq_eq_true h.1
     · exact wordsGo W h.2 w hw
@@ -143,17 +137,17 @@ public theorem mono_sound_proved {m N n : ℕ} (R : List (List (Fin m × Bool)))
         ∀ k (hk : k < R.length), ψ (PresentedGroup.mk _ (FreeGroup.mk R[k])) =
           τ (Multiplicative.ofAdd (C k : ZMod n)) := by
   unfold paramsOK at hp
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hp
+  simp only [KC.Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hp
   obtain ⟨hN0, hN, hn0, hC⟩ := hp
   have hC' := allR_spec hC
   have : NeZero N := ⟨by omega⟩
   have : NeZero n := ⟨by omega⟩
   have hpt : ∀ x : Fin N, _ := fun x => h x.val x.isLt
-  simp only [pointOK, andB_eq, Bool.and_eq_true, Nat.add_eq] at hpt
+  simp only [pointOK, KC.Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.add_eq] at hpt
   have hr : ∀ x : Fin N, ∀ c < m + m, img (ent T (m + m) x c) < N := by
     intro x c hc
     have := allR_spec (hpt x).1 c (Nat.zero_le _) (by change c < 0 + (m + m); omega)
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq] at this
+    rw [KC.Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.blt_eq] at this
     exact this.1
   have hcodes : ∀ u : List (Fin m × Bool), ∀ c ∈ u.map letterCode, c < m + m := by
     intro u c hc
@@ -175,7 +169,7 @@ public theorem mono_sound_proved {m N n : ℕ} (R : List (List (Fin m × Bool)))
         walk T (m + m) n [2 * i + 1, 2 * i] x = x := by
       intro x
       have := allR_spec (hpt x).2.1 i.val (Nat.zero_le _) (by omega)
-      rw [andB_eq, Bool.and_eq_true] at this
+      rw [KC.Fi24G2eS.andB_eqE, Bool.and_eq_true] at this
       obtain ⟨a, b⟩ := this
       unfold pairOK at a b
       rw [two_mul]

@@ -116,14 +116,10 @@ theorem mul_comm_of_card_le_four {G : Type*} [Group G] [Finite G] (h : Nat.card 
       IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by rw [h4]; norm_num)
     exact hc.is_comm.comm a b
 
-theorem finite_outer (Y : Type*) [Group Y] [Finite Y] : Finite (Outer Y) := by
-  have : Finite (MulAut Y) := MulEquiv.finite_left
-  infer_instance
-
 theorem commutator_mem_range_conj_of_card_outer_le_four [Finite Y]
     (h : Nat.card (Outer Y) ≤ 4) (α β : MulAut Y) :
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : Y →* MulAut Y).range := by
-  have := finite_outer Y
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer Y
   have hc := mul_comm_of_card_le_four h (QuotientGroup.mk α : Outer Y) (QuotientGroup.mk β)
   change α * β * α⁻¹ * β⁻¹ ∈ inner Y
   rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul,

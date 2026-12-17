@@ -17,9 +17,9 @@ theorem isCycle_of_orderOf_seven {n : ℕ} (h13 : n ≤ 13) {y : Perm (Fin n)} (
 
 theorem apply_eq_of_commute_orderOf_seven {n : ℕ} (h13 : n ≤ 13) {π y : Perm (Fin n)}
     (hπ : π * π = 1) (hy : orderOf y = 7) (hc : π * y = y * π) {p : Fin n}
-    (hp : p ∈ y.support) : π p = p := by
+    (hp : p ∈ y.supportFinset) : π p = p := by
   have hcyc : y.IsCycle := isCycle_of_orderOf_seven h13 hy
-  have hyp : y p ≠ p := Perm.mem_support.mp hp
+  have hyp : y p ≠ p := Perm.mem_supportFinset_iff.mp hp
   have hcom : ∀ x, π (y x) = y (π x) := fun x => by
     have := congrArg (fun f : Perm (Fin n) => f x) hc
     simpa using this
@@ -67,23 +67,23 @@ theorem card_fixSubgroup_conjNormal_ne {n : ℕ} (h8 : 8 ≤ n) (h12 : n ≤ 12)
       (mem_fixSubgroup.mp y.2)
     simpa [hσ] using h
   have hc : π * y' = y' * π := mul_inv_eq_iff_eq_mul.mp hfix
-  have hπfix : ∀ p ∈ y'.support, π p = p := fun p hp =>
+  have hπfix : ∀ p ∈ y'.supportFinset, π p = p := fun p hp =>
     apply_eq_of_commute_orderOf_seven (by omega) hπ hy' hc hp
   have hcyc : y'.IsCycle := isCycle_of_orderOf_seven (by omega) hy'
-  have hs : Fintype.card y'.support = 7 := by
+  have hs : Fintype.card y'.supportFinset = 7 := by
     rw [Fintype.card_coe, ← hcyc.orderOf, hy']
-  have hnt : Nontrivial y'.support := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  have hcomm : ∀ a : alternatingGroup y'.support,
-      π * (alternatingGroup.ofSubtype y'.support a : alternatingGroup (Fin n)) * π⁻¹ =
-        (alternatingGroup.ofSubtype y'.support a : alternatingGroup (Fin n)) := by
+  have hnt : Nontrivial y'.supportFinset := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  have hcomm : ∀ a : alternatingGroup y'.supportFinset,
+      π * (alternatingGroup.ofSubtype y'.supportFinset a : alternatingGroup (Fin n)) * π⁻¹ =
+        (alternatingGroup.ofSubtype y'.supportFinset a : alternatingGroup (Fin n)) := by
     intro a
     rw [alternatingGroup.coe_ofSubtype]
     refine mul_inv_eq_iff_eq_mul.mpr (Disjoint.commute fun x => ?_).eq
-    by_cases hx : x ∈ y'.support
+    by_cases hx : x ∈ y'.supportFinset
     · exact Or.inl (hπfix x hx)
     · exact Or.inr (Perm.ofSubtype_apply_of_not_mem _ hx)
-  let f : alternatingGroup y'.support →* fixSubgroup σ :=
-    (alternatingGroup.ofSubtype y'.support).codRestrict (fixSubgroup σ) fun a =>
+  let f : alternatingGroup y'.supportFinset →* fixSubgroup σ :=
+    (alternatingGroup.ofSubtype y'.supportFinset).codRestrict (fixSubgroup σ) fun a =>
       mem_fixSubgroup.mpr (Subtype.ext (by simpa [hσ] using hcomm a))
   have hf : Function.Injective f := fun a b hab =>
     alternatingGroup.ofSubtype_injective (congrArg Subtype.val hab)

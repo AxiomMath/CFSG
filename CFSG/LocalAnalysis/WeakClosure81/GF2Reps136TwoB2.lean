@@ -28,27 +28,7 @@ private theorem w1369_commSub_le_iff {U C : Subgroup W} {X : Subgroup (MulAut W)
     exact h x hx u hu
 
 omit [Finite W] in
-private theorem w1369_stableUnder_commSub_self {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (hU : StableUnder X U) : StableUnder X (commSub U X) := by
-  intro x hx c hc
-  refine Subgroup.closure_induction (p := fun c _ => x c ∈ commSub U X) ?_ ?_ ?_ ?_ hc
-  · rintro c ⟨y, hy, u, hu, rfl⟩
-    have hconj : x * y * x⁻¹ ∈ X := X.mul_mem (X.mul_mem hx hy) (X.inv_mem hx)
-    have hxu : x u ∈ U := hU x hx u hu
-    have h1 : x (y u) = (x * y * x⁻¹) (x u) := by
-      rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self]
-    rw [map_mul, map_inv, h1]
-    exact Subgroup.subset_closure ⟨x * y * x⁻¹, hconj, x u, hxu, rfl⟩
-  · rw [map_one]; exact Subgroup.one_mem _
-  · intro a b _ _ iha ihb; rw [map_mul]; exact (commSub U X).mul_mem iha ihb
-  · intro a _ iha; rw [map_inv]; exact (commSub U X).inv_mem iha
-
-omit [Finite W] in
-private theorem w1369_stableUnder_Wd (L : Subgroup (MulAut W)) : StableUnder L (Wd L) :=
-  w1369_stableUnder_commSub_self (X := L) (U := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)
-
-omit [Finite W] in
-private theorem w1369_commSub_Wd_self {L : Subgroup (MulAut W)} (hLp : ⁅L, L⁆ = L) :
+public theorem w1369_commSub_Wd_self {L : Subgroup (MulAut W)} (hLp : ⁅L, L⁆ = L) :
     commSub (Wd L) L = Wd L := by
   refine le_antisymm (commSub_le_of_invariant (w1369_stableUnder_Wd L)) ?_
   exact s13_perfect_chain L hLp (commSub (Wd L) L) (Wd L) ⊤ le_rfl le_rfl
@@ -59,7 +39,7 @@ theorem swap_structure (hw2 : ∀ w : W, w ^ 2 = 1)
     Wd (Lc L g) = Wd L ∧ Cd L = ⊥ ∧ Cd (Lc L g) = ⊥ ∧ Strong3 L (Lc L g) := by
   have hw2' : ∀ w : W, w * w = 1 := fun w => by rw [← pow_two]; exact hw2 w
   have hLp : ⁅L, L⁆ = L :=
-    CFSG.LargeExtraspecial.S5.commutator_eq_self_of_isQuasisimple S.ctx.comp.2.2
+    AGLEmbedding.commutator_eq_self_of_open_isQuasisimple S.ctx.comp.2.2
   obtain ⟨hcompX, hneX, hcommXL, hperfX, hXY⟩ := swap_comp S
   have hcommLX : ⁅L, Lc L g⁆ = ⊥ := by
     rw [Subgroup.commutator_comm]; exact hcommXL
@@ -87,7 +67,7 @@ theorem swap_structure (hw2 : ∀ w : W, w ^ 2 = 1)
       (fun y hy b hb => (Subgroup.mem_centralizer_iff.mp (hcentLX hb)) y hy)
       hStableL_U l hl c hc
   have hStableX_cX : StableUnder (Lc L g) (commSub (Wd L) (Lc L g)) :=
-    w1369_stableUnder_commSub_self hStableX_U
+    UniquenessCase.PartTwo.s16t3_stableUnder_commSub hStableX_U
   have hStableL_C : StableUnder L (Cd L) := by
     intro l hl c hc
     exact ⟨hStableL_U l hl c hc.1, by rw [hc.2 l hl]; exact hc.2⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He8Act
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -10,10 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique Matrix
 open CFSG.Quasithin.C1Pack12
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_GL_two_three : Nat.card (GL (Fin 2) (ZMod 3)) = 48 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_two, ZMod.card]
 
 theorem pow_three_eq_one_of_three_power (u : GL (Fin 2) (ZMod 3)) {k : ℕ} (hu : u ^ 3 ^ k = 1) :
     u ^ 3 = 1 := by

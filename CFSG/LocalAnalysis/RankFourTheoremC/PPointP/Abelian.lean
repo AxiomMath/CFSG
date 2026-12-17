@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.Prop34
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointGrun
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointAbelianAux
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,45 +43,6 @@ theorem isMulCommutative_of_isPGroup_p {P : Sylow p G}
       _ = g * (b' * a') * g⁻¹ := by rw [hab]
       _ = g * b' * g⁻¹ * (g * a' * g⁻¹) := by group
   exact IsMulCommutative.of_comm fun a b => Subtype.ext (hcomm a b (hP' a.2) (hP' b.2))
-
-theorem weakClosed_sylow_p {P : Sylow p G} {x : G}
-    (hwc : ∀ g : G, (zpowers x).map (MulAut.conj g).toMonoidHom ≤ (P : Subgroup G) →
-      (zpowers x).map (MulAut.conj g).toMonoidHom = zpowers x)
-    (Q : Sylow p G) (hxQ : x ∈ (Q : Subgroup G)) (g : G)
-    (hg : (zpowers x).map (MulAut.conj g).toMonoidHom ≤ (Q : Subgroup G)) :
-    (zpowers x).map (MulAut.conj g).toMonoidHom = zpowers x := by
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G P Q
-  have h : ((c • P : Sylow p G) : Subgroup G) = (Q : Subgroup G) := by rw [hc]
-  rw [Sylow.coe_subgroup_smul] at h
-  have hmem : ∀ y ∈ (Q : Subgroup G), c⁻¹ * y * c ∈ (P : Subgroup G) := by
-    intro y hy
-    rw [← h, Subgroup.mem_smul_pointwise_iff_exists] at hy
-    obtain ⟨z, hz, rfl⟩ := hy
-    have : c⁻¹ * (c * z * c⁻¹) * c = z := by group
-    show c⁻¹ * (c * z * c⁻¹) * c ∈ (P : Subgroup G)
-    rw [this]
-    exact hz
-  have h1 : (zpowers x).map (MulAut.conj (c⁻¹ * g)).toMonoidHom ≤ (P : Subgroup G) := by
-    rintro _ ⟨z, hz, rfl⟩
-    have hgz : g * z * g⁻¹ ∈ (Q : Subgroup G) := hg ⟨z, hz, rfl⟩
-    have := hmem _ hgz
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev, inv_inv]
-    simpa [mul_assoc] using this
-  have h2 : (zpowers x).map (MulAut.conj c⁻¹).toMonoidHom ≤ (P : Subgroup G) := by
-    rintro _ ⟨z, hz, rfl⟩
-    have hz' : z ∈ (Q : Subgroup G) := zpowers_le.mpr hxQ hz
-    have := hmem _ hz'
-    simpa [MulAut.conj_apply] using this
-  have e1 := hwc _ h1
-  have e2 := hwc _ h2
-  have e3 : (zpowers x).map (MulAut.conj (c⁻¹ * g)).toMonoidHom =
-      ((zpowers x).map (MulAut.conj g).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom := by
-    rw [Subgroup.map_map]
-    congr 1
-    ext y
-    simp
-  apply Subgroup.map_injective (f := (MulAut.conj c⁻¹).toMonoidHom) (MulAut.conj c⁻¹).injective
-  rw [← e3, e1, e2]
 
 end Generic
 
@@ -245,17 +208,6 @@ private noncomputable def restrictAut {X : Type*} [Group X] (K : Subgroup X)
     ext z
     rfl
 
-private theorem normal_centralizer_of_normal {X : Type*} [Group X] {K : Subgroup X}
-    (hK : K.Normal) : (centralizer (K : Set X)).Normal :=
-  ⟨fun c hc y => by
-    rw [mem_centralizer_iff]
-    intro k hk
-    have h1 : (y⁻¹ * k * y) * c = c * (y⁻¹ * k * y) :=
-      mem_centralizer_iff.mp hc (y⁻¹ * k * y) (by simpa using hK.conj_mem k hk y⁻¹)
-    calc k * (y * c * y⁻¹) = y * ((y⁻¹ * k * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * k * y)) * y⁻¹ := by rw [h1]
-      _ = y * c * y⁻¹ * k := by group⟩
-
 namespace IsPPoint
 
 theorem weaklyClosed_p {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p)
@@ -355,7 +307,7 @@ theorem isMulCommutative_sylow_p {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p)
       simp
     rw [← h2, h1]
     rfl
-  have hCn : (centralizer (K : Set (RedCent p x))).Normal := normal_centralizer_of_normal hKn
+  have hCn : (centralizer (K : Set (RedCent p x))).Normal := normal_centralizer_of_normal' hKn
   have hKC : ∀ k ∈ K, k ∈ centralizer (K : Set (RedCent p x)) → k = 1 := by
     intro k hk hkc
     have hz : (⟨k, hk⟩ : K) ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr fun m =>

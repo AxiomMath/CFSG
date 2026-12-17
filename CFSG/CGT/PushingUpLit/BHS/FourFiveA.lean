@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourFourG
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -42,15 +45,6 @@ variable {V : Type} [CommGroup V]
     have h2 := Z.inv_mem h1
     rwa [mul_inv_rev, inv_inv] at h2
 
-theorem exists_mulVec_eq_of_ne_zero {F : Type*} [Field F] {v w : Fin 2 → F} (hv : v ≠ 0)
-    (hw : w ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) F, (g : Matrix (Fin 2) (Fin 2) F) *ᵥ v = w := by
-  obtain ⟨g₁, hg₁⟩ := CFSG.Timmesfeld.ARS.NaturalModule.exists_mulVec_eq hv
-  obtain ⟨g₂, hg₂⟩ := CFSG.Timmesfeld.ARS.NaturalModule.exists_mulVec_eq hw
-  refine ⟨g₂ * g₁⁻¹, ?_⟩
-  rw [← hg₁, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel_right]
-  exact hg₂
-
 namespace IsSLNatSection
 
 variable {L : Subgroup (MulAut V)} {W Z : Subgroup V} {n : ℕ}
@@ -59,7 +53,7 @@ theorem sup_eq_of_invariant (h : IsSLNatSection L W Z n) (_hn : 1 ≤ n) (hZW : 
     {N : Subgroup V} (hNW : N ≤ W) (hinv : ∀ g ∈ L, ∀ u ∈ N, g u ∈ N) (hN : ¬ N ≤ Z) :
     N ⊔ Z = W := by
   obtain ⟨hLW, θ, β, -, hker, hact⟩ := h
-  obtain ⟨u₀, hu₀N, hu₀Z⟩ := IsConcreteLE.not_le_iff_exists.1 hN
+  obtain ⟨u₀, hu₀N, hu₀Z⟩ := not_le_iff_exists_mem_notMem.1 hN
   have hp₀ : u₀ ∈ W := hNW hu₀N
   have hv₀ : Multiplicative.toAdd (β ⟨u₀, hp₀⟩) ≠ 0 := by
     intro h0
@@ -75,7 +69,7 @@ theorem sup_eq_of_invariant (h : IsSLNatSection L W Z n) (_hn : 1 ≤ n) (hZW : 
     · refine ⟨1, N.one_mem, ?_⟩
       rw [map_one, hv]
       rfl
-    · obtain ⟨g, hg⟩ := exists_mulVec_eq_of_ne_zero hv₀ hv
+    · obtain ⟨g, hg⟩ := exists_SL_mulVec_eq hv₀ hv
       have hxW : ((θ.symm g : ↥L) : MulAut V) u₀ ∈ W := hLW _ (θ.symm g).2 u₀ hp₀
       refine ⟨⟨((θ.symm g : ↥L) : MulAut V) u₀, hxW⟩, hinv _ (θ.symm g).2 u₀ hu₀N, ?_⟩
       exact (hact (θ.symm g) ⟨u₀, hp₀⟩ hxW).trans (by rw [MulEquiv.apply_symm_apply, hg])
@@ -170,7 +164,7 @@ theorem isElemAbelian2_of_isQuadratic (hV : ∀ v : V, v ^ 2 = 1) {E : Subgroup 
     (hE : IsQuadratic E) : IsElemAbelian2 E := by
   refine ⟨FourOneTools.comm_of_isQuadratic hE, fun a ha => ?_⟩
   ext v
-  have hu : a v * v⁻¹ ∈ fixV E := hE (G6.mem_commV_of_mem ha v)
+  have hu : a v * v⁻¹ ∈ fixV E := hE (AGLEmbeddingD2.GN.mem_commV_gen' ha v)
   have hau : a (a v * v⁻¹) = a v * v⁻¹ := hu a ha
   have h1 : a (a v) = (a v * v⁻¹) * (a v) := by
     have := map_mul a (a v * v⁻¹) v
@@ -179,21 +173,6 @@ theorem isElemAbelian2_of_isQuadratic (hV : ∀ v : V, v ^ 2 = 1) {E : Subgroup 
   rw [pow_two, MulAut.mul_apply, h1, MulAut.one_apply]
   calc (a v * v⁻¹) * a v = (a v * v⁻¹) * (a v * v⁻¹) * v := by group
     _ = v := by rw [← pow_two, hV, one_mul]
-
-theorem comm_of_trivial_series {X : Subgroup V} {g g' : MulAut V} (hg : ∀ x ∈ X, g x = x)
-    (hg' : ∀ x ∈ X, g' x = x) (hgv : ∀ v : V, g v * v⁻¹ ∈ X) (hgv' : ∀ v : V, g' v * v⁻¹ ∈ X) :
-    g * g' = g' * g := by
-  ext v
-  have e1 : g (g' v) = g' v * v⁻¹ * g v := by
-    have h1 := map_mul g (g' v * v⁻¹) v
-    rw [hg _ (hgv' v), inv_mul_cancel_right] at h1
-    exact h1
-  have e2 : g' (g v) = g v * v⁻¹ * g' v := by
-    have h1 := map_mul g' (g v * v⁻¹) v
-    rw [hg' _ (hgv v), inv_mul_cancel_right] at h1
-    exact h1
-  rw [MulAut.mul_apply, MulAut.mul_apply, e1, e2]
-  comm_group
 
 @[expose] def trivOnSeries (P : Subgroup (MulAut V)) (X : Subgroup V) : Subgroup (MulAut V) where
   carrier := {g | g ∈ P ∧ g ^ 2 = 1 ∧ (∀ x ∈ X, g x = x) ∧ ∀ v : V, g v * v⁻¹ ∈ X}
@@ -243,7 +222,7 @@ theorem eq_one_of_conj_eq (h : IsSLNatSection L ⊤ (fixV L) n) (hn : 1 ≤ n)
     {a : MulAut V} (ha : a ∈ A) (hconj : conjSub a D₁ = D₁) : a = 1 := by
   have hinv : conjSub a⁻¹ D₁ = D₁ := by
     calc conjSub a⁻¹ D₁ = conjSub a⁻¹ (conjSub a D₁) := by rw [hconj]
-      _ = D₁ := FourTwoTools.conjSub_inv_conjSub a D₁
+      _ = D₁ := E1.conjSub_inv_left_cancel a D₁
   have hN : Subgroup.zpowers a ≤ Subgroup.normalizer (D₁ : Set (MulAut V)) := by
     rw [Subgroup.zpowers_le]
     exact FourTwoTools.mem_normalizer_of_conjSub_le hconj.le hinv.le
@@ -266,7 +245,7 @@ theorem exists_conj_sylow_of_ne (h : IsSLNatSection L ⊤ (fixV L) n) (hn : 1 �
     have h1 : conjSub ((a : MulAut V)⁻¹ * (a' : MulAut V)) D₁ = D₁ := by
       rw [conjSub_mul]
       have : conjSub (a' : MulAut V) D₁ = conjSub (a : MulAut V) D₁ := haa'.symm
-      rw [this, FourTwoTools.conjSub_inv_conjSub]
+      rw [this, E1.conjSub_inv_left_cancel]
     have h2 := h.eq_one_of_conj_eq hn hA h₁ hne₁ (A.mul_mem (A.inv_mem a.2) a'.2) h1
     exact Subtype.ext (inv_mul_eq_one.1 h2)
   have hrange : Set.range f ⊆ {S | IsSylowOf 2 S L} \ {A} := by
@@ -280,7 +259,7 @@ theorem exists_conj_sylow_of_ne (h : IsSLNatSection L ⊤ (fixV L) n) (hn : 1 �
       have h3 : conjSub (a : MulAut V)⁻¹ (conjSub (a : MulAut V) D₁) =
           conjSub (a : MulAut V)⁻¹ A := by
         rw [hEq']
-      rwa [FourTwoTools.conjSub_inv_conjSub, conjSub_self_of_mem (A.inv_mem a.2)] at h3
+      rwa [E1.conjSub_inv_left_cancel, conjSub_self_of_mem (A.inv_mem a.2)] at h3
   have hcardS : ({S | IsSylowOf 2 S L} \ {A}).ncard = 2 ^ n := by
     rw [Set.ncard_sdiff_singleton_of_mem (show A ∈ {S | IsSylowOf 2 S L} from hA),
       h.ncard_sylows hn]
@@ -307,7 +286,7 @@ theorem Hyp43.conjSub_sup_eq {P : Subgroup (MulAut V)} {D : Set (Subgroup (MulAu
   have hABP : A ⊔ B ≤ P := sup_le (h.le A hA) (h.le B hB)
   have hquad : IsQuadratic (A ⊔ B) := (four_six h.toHyp41 hA hB hne hcomm).2
   have hABY : A ⊔ B ≤ trivOnSeries P (fixV (A ⊔ B)) := fun a ha =>
-    ⟨hABP ha, hAB2.2 a ha, fun x hx => hx a ha, fun v => hquad (G6.mem_commV_of_mem ha v)⟩
+    ⟨hABP ha, hAB2.2 a ha, fun x hx => hx a ha, fun v => hquad (AGLEmbeddingD2.GN.mem_commV_gen' ha v)⟩
   have hfixY : fixV (trivOnSeries P (fixV (A ⊔ B))) = fixV (A ⊔ B) :=
     le_antisymm (fixV_anti hABY) fun x hx y hy => hy.2.2.1 x hx
   have hmax := h.max A hA (trivOnSeries P (fixV (A ⊔ B))) (isElemAbelian2_trivOnSeries _ _)
@@ -317,7 +296,7 @@ theorem Hyp43.conjSub_sup_eq {P : Subgroup (MulAut V)} {D : Set (Subgroup (MulAu
   have hVA : Nat.card V = Nat.card A * Nat.card (fixV A) := h.card_eq A hA
   have hbot : A ⊓ B = ⊥ := (h.eq_or_inf_eq_bot hA hB).resolve_left hne
   have hcardS : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-    have := card_sup_mul_card_inf' (X := A) (Y := B) hcomm
+    have := card_sup_mul_card_inf_of_forall_commute (H := A) (K := B) hcomm
     rwa [hbot, Subgroup.card_bot, mul_one] at this
   have hYle : Nat.card ↥(trivOnSeries P (fixV (A ⊔ B))) ≤ Nat.card ↥(A ⊔ B) := by
     rw [hfixY, ← hVA, hcardV] at hmax
@@ -345,7 +324,7 @@ theorem Hyp43.conjSub_sup_eq {P : Subgroup (MulAut V)} {D : Set (Subgroup (MulAu
     · show k (a (k⁻¹ v)) * v⁻¹ ∈ fixV (A ⊔ B)
       have h1 := hk _ (hav (k⁻¹ v))
       rwa [map_mul, map_inv, MulAut.apply_inv_self] at h1
-  exact Subgroup.eq_of_le_of_card_ge (hle.trans hYeq.ge) (by rw [card_conjSub])
+  exact Subgroup.eq_of_le_of_card_ge (hle.trans hYeq.ge) (by rw [BHS7.OMS.card_conjSub_eq])
 
 end Sylow
 

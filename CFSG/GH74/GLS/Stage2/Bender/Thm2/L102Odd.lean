@@ -17,7 +17,7 @@ theorem pPrimeCoreOf_sup_le {G : Type} [Group G] [Finite G] {H U : Subgroup G}
   let q : ↥(H ⊔ U) →* ↥(H ⊔ U) ⧸ H.subgroupOf (H ⊔ U) := QuotientGroup.mk' _
   have hOH : pPrimeCoreOf 2 (H ⊔ U) ≤ H := by
     intro o ho
-    have hoS : o ∈ H ⊔ U := TwoThin.pPrimeCoreOf_le _ ho
+    have hoS : o ∈ H ⊔ U := L128.pPrimeCoreOf_le _ ho
     have h : o ∈ ((U ⊔ H : Subgroup G) : Set G) := by rwa [sup_comm]
     rw [Subgroup.coe_mul_of_left_le_normalizer_right U H hUH] at h
     obtain ⟨z, hz, k, hk, hzk⟩ := h
@@ -34,7 +34,7 @@ theorem pPrimeCoreOf_sup_le {G : Type} [Group G] [Finite G] {H U : Subgroup G}
       rw [← map_pow, this, map_one]
     have hodd : Odd (orderOf (⟨o, hoS⟩ : ↥(H ⊔ U))) := by
       rw [Subgroup.orderOf_mk]
-      exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) (Subgroup.orderOf_dvd_natCard _ ho)
+      exact Odd.of_dvd_nat (Signalizer.L52Two.odd_card_O _) (Subgroup.orderOf_dvd_natCard _ ho)
     have h1 : orderOf (q ⟨o, hoS⟩) ∣ 2 ^ a := by
       rw [← hq]
       exact orderOf_dvd_of_pow_eq_one hza
@@ -51,7 +51,7 @@ theorem pPrimeCoreOf_sup_le {G : Type} [Group G] [Finite G] {H U : Subgroup G}
     simpa using hnormO (h : G) h.2 (a : G) ha⟩
   have hcop : Nat.Coprime 2 (Nat.card ↥((pPrimeCoreOf 2 (H ⊔ U)).subgroupOf H)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOH).toEquiv]
-    exact Nat.coprime_two_left.2 (TwoThin.card_pPrimeCoreOf_odd _)
+    exact Nat.coprime_two_left.2 (Signalizer.L52Two.odd_card_O _)
   have hle : (pPrimeCoreOf 2 (H ⊔ U)).subgroupOf H ≤ pPrimeCore 2 ↥H := le_sSup ⟨hnormal', hcop⟩
   rw [← Subgroup.map_subgroupOf_eq_of_le hOH]
   exact Subgroup.map_mono hle

@@ -6,6 +6,7 @@ public import Certificates.Kernel.J4Q.RankData
 public import CFSG.Certificates.Kernel.J4Q.RepRank
 public import Certificates.Kernel.J4Q.Orbits
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.J4Q.Mat
 
 public section
 
@@ -54,24 +55,16 @@ theorem Z_enc : WfA (Z11 ()) ∧ encR (Z11 ()) = mulJ c rm (mulJ c rm (mulJ c rm
     (powJ c rm one X11L 10)) (powJ c rm one Y11L 10) :=
   mul_enc hK (mul_enc hK (mul_enc hK X_enc Y_enc) (pow_enc hK X_enc 10)) (pow_enc hK Y_enc 10)
 
-theorem gMat0_enc : WfA (gMat 0) ∧ encR (gMat 0) = A := base_gens 0
-
-theorem gMat1_enc : WfA (gMat 1) ∧ encR (gMat 1) = B := base_gens 1
-
-theorem gInv0_enc : WfA (gInv 0) ∧ encR (gInv 0) = Ai := base_invs 0
-
-theorem gInv1_enc : WfA (gInv 1) ∧ encR (gInv 1) = Bi := base_invs 1
-
 theorem C_enc : WfA (C37 ()) ∧ encR (C37 ()) = mulJ c rm (etaK c rm one Us 1)
     (mulJ c rm (mulJ c rm (mulJ c rm (mulJ c rm (mulJ c rm (mulJ c rm Ai Bi) Ai) Bi) Ai)
       (etaK c rm one Us 1)) (mulJ c rm (mulJ c rm (mulJ c rm (mulJ c rm A B) A) B) A)) :=
   mul_enc hK (eta_enc 1) (mul_enc hK (mul_enc hK (mul_enc hK (mul_enc hK (mul_enc hK
-    (mul_enc hK gInv0_enc gInv1_enc) gInv0_enc) gInv1_enc) gInv0_enc) (eta_enc 1))
-    (mul_enc hK (mul_enc hK (mul_enc hK (mul_enc hK gMat0_enc gMat1_enc) gMat0_enc) gMat1_enc)
-      gMat0_enc))
+    (mul_enc hK KernelJ4F2.gInv0_enc KernelJ4F2.gInv1_enc) KernelJ4F2.gInv0_enc) KernelJ4F2.gInv1_enc) KernelJ4F2.gInv0_enc) (eta_enc 1))
+    (mul_enc hK (mul_enc hK (mul_enc hK (mul_enc hK KernelJ4F2.gMat0_enc KernelJ4F2.gMat1_enc) KernelJ4F2.gMat0_enc) KernelJ4F2.gMat1_enc)
+      KernelJ4F2.gMat0_enc))
 
 theorem AE_enc : WfA (AE5 ()) ∧ encR (AE5 ()) = mulJ c rm A (etaK c rm one Us 5) :=
-  mul_enc hK gMat0_enc (eta_enc 5)
+  mul_enc hK KernelJ4F2.gMat0_enc (eta_enc 5)
 
 theorem orbit_chk : (orbits.any fun o => o.1 == 3 && o.2.1.any fun p => p.1 == 5) = true := by
   rw [OR.eq]

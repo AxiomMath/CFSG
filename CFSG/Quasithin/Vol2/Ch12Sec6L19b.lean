@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L19a
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -130,7 +134,7 @@ theorem card_E9 : Nat.card ↥(Subgroup.zpowers c1 ⊔ Subgroup.zpowers c2) = 9 
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact ((Commute.zpow_zpow (show Commute c1 c2 from c1_mul_c2) i j)).eq
-  have h1 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h1 := card_sup_mul_card_inf_of_comm hcomm
   rw [zpowers_inf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
     orderOf_eq_prime c1_pow_three c1_ne_one, orderOf_eq_prime c2_pow_three c2_ne_one] at h1
   exact h1
@@ -180,17 +184,6 @@ theorem normalizer_inf_le_sup (A B : Subgroup G) :
   rw [Subgroup.map_sup, hA, hB]
 
 omit [Finite G] [IsMulCommutative ↥V] in
-theorem normalizer_inf_le_inf (A B : Subgroup G) :
-    Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (B : Set G) ≤
-      Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  have hA : g ∈ Subgroup.normalizer (A : Set G) := hg.1
-  have hB : g ∈ Subgroup.normalizer (B : Set G) := hg.2
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  exact ⟨fun h => ⟨(hA x).1 h.1, (hB x).1 h.2⟩, fun h => ⟨(hA x).2 h.1, (hB x).2 h.2⟩⟩
-
-omit [Finite G] [IsMulCommutative ↥V] in
 theorem normalizer_le_normalizer_oTwoRes' (X : Subgroup G) :
     Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (oTwoRes X : Set G) := by
   have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ y ∈ oTwoRes X, g * y * g⁻¹ ∈ oTwoRes X := by
@@ -230,12 +223,12 @@ theorem blocks_inv {σ : Perm (Fin 8)}
   · left
     intro i
     have := h (σ⁻¹ i)
-    rw [S126Ex.perm_apply_inv] at this
+    rw [CFSG.perm_apply_inv] at this
     exact this.symm
   · right
     intro i
     have := h (σ⁻¹ i)
-    rw [S126Ex.perm_apply_inv] at this
+    rw [CFSG.perm_apply_inv] at this
     omega
 
 omit [Finite G] in

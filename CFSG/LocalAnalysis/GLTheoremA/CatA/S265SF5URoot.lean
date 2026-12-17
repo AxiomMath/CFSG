@@ -55,7 +55,7 @@ theorem le_four_of_torusLift (h : QSNL 5 S B T x D K) (hF : catalogIs (PSimple 5
     {R : Type} [Group R] (θ : ↥S ⧸ Subgroup.center ↥S ≃* R) {r : ℕ} (hT : GGTorusLift 5 r R) :
     r ≤ 4 := by
   have h1 := SF.pow_mul_card_le_of_torusLift h.cfg.prime h.cfg.quasi.1 θ hT
-    (CFSG.Open.isElemAbelian_bot 5) bot_le
+    (UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 5) bot_le
   rw [Subgroup.card_bot, mul_one] at h1
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1
     ((h1.trans h.cfg.rank).trans (card_eq_of_qsnl h hF).le)

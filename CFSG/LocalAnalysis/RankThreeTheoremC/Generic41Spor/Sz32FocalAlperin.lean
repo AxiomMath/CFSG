@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,30 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem map_conj_zpowers_fa (g a : G) :
-    (Subgroup.zpowers a).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers (g * a * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
-
-omit [Finite G] in
-private theorem map_conj_map_conj_fa (g h : G) (A : Subgroup G) :
-    (A.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      A.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-private theorem commutator_eq_top_fa [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup G) (⊤ : Subgroup G)).eq_bot_or_eq_top with
-    h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact (hab ((isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)) a b)).elim
-  · exact h
 
 theorem sylow_focal_gen_mem_commutator_normalizer {p : ℕ} [Fact p.Prime] (P : Sylow p G) {x : G}
     (hxP : x ∈ (P : Subgroup G)) (hcent : ∀ g ∈ (P : Subgroup G), g * x = x * g)
@@ -102,7 +81,7 @@ theorem sylow_le_commutator_normalizer_of_simple [IsSimpleGroup G] (hnonab : ∃
     (P : Subgroup G) ≤ ⁅Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G),
       Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G)⁆ := by
   have hfoc := Subgroup.commutator_inf_eq_focalSubgroup P
-  rw [commutator_eq_top_fa hnonab, top_inf_eq] at hfoc
+  rw [commutator_eq_top_of_nonabelian hnonab, top_inf_eq] at hfoc
   rw [hfoc, Subgroup.focalSubgroup_def, Subgroup.closure_le]
   rintro _ ⟨hgP, z, hzP, u, rfl⟩
   have hux : u * z * u⁻¹ ∈ (P : Subgroup G) := by
@@ -146,14 +125,14 @@ theorem exists_mem_normalizer_swap {p : ℕ} [Fact p.Prime] (P : Sylow p G) {x e
     CFSG.LocalAnalysis.RankFourTheoremC.exists_conj_le_of_isSylowOf hS hB hBp
   have hkx : k * x = x * k := Subgroup.mem_centralizer_singleton_iff.mp hkC
   have heq : (P : Subgroup G).map (MulAut.conj (k * h⁻¹)).toMonoidHom = (P : Subgroup G) := by
-    rw [← map_conj_map_conj_fa]
+    rw [← a6vi_map_conj_mul]
     refine Subgroup.eq_of_le_of_card_ge hk ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj k).injective,
       Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective]
   have hnorm : k * h⁻¹ ∈ Subgroup.normalizer ((P : Subgroup G) : Set G) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
   refine ⟨(k * h⁻¹)⁻¹, Subgroup.inv_mem _ hnorm, ?_⟩
-  rw [← hh, map_conj_zpowers_fa, map_conj_zpowers_fa]
+  rw [← hh, spw_zpowers_conj, spw_zpowers_conj]
   congr 1
   have hkx' : k⁻¹ * x * k = x := by
     calc k⁻¹ * x * k = k⁻¹ * (x * k) := by group

@@ -4,7 +4,8 @@ public import CFSG.RankThree.PartOne.KS.HeSevenCentralizers
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.RecordExtra
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.PrimePowSeven
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ThreeKill
-public import Certificates.Certificate17300
+import Certificates.Kernel.HeLoc.SevenOrd4Facts
+public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.OrderFour
 
 public section
 
@@ -26,7 +27,7 @@ theorem heSeven_noSig :
   have hw : ∃ c ∈ heSevenC1, orderOf c = 4 :=
     ⟨CFSG.Monster.B.Co2.permOfArr 8330 heSevenC1Gens[2]!,
       Subgroup.subset_closure hmem2,
-      orderOf_permOfArr_of_orderFourOK Certificates.certificate17300⟩
+      orderOf_permOfArr_of_orderFourOK CertificateChecks.KernelHeLoc.Seven.orderFour⟩
   have hOK : ∀ i : Fin 57, (i : ℕ) ∈ ({0, 1, 2} : Finset ℕ) →
       RankOK 7 (heAutGroup ⊓ centralizer ({heSevenLine i} :
         Set (Equiv.Perm (Fin 8330))) : Subgroup (Equiv.Perm (Fin 8330))) := by

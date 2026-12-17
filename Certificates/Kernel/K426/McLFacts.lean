@@ -166,7 +166,7 @@ theorem chainA_ok : caseChainOK2P 275 mcl3ChainAArrs mcl3ChainABaseArr mcl3Chain
   rw [hW] at hc
   unfold caseChainOK2P
   rw [hc, bindsA.2.2.2.2.1 0 (by norm_num), bindsA.2.2.2.2.1 1 (by norm_num),
-    McLK.mclStrongArrs_get 0 (by norm_num), McLK.mclStrongArrs_get 1 (by norm_num),
+    KernelThFamC.K19766.strong_eq 0 (by norm_num), KernelThFamC.K19766.strong_eq 1 (by norm_num),
     ← Nat.eq_of_beq_eq_true heads.1, ← Nat.eq_of_beq_eq_true heads.2.1,
     eqA_unpack' szOK' (permMA 0 (by norm_num)) (permMA 0 (by norm_num)),
     eqA_unpack' szOK' (permMA 1 (by norm_num)) (permMA 1 (by norm_num)), Nat.beq_refl,
@@ -181,7 +181,7 @@ theorem chainB_ok : caseChainOK2P 275 mcl3ChainBArrs mcl3ChainBBaseArr mcl3Chain
   rw [hW] at hc
   unfold caseChainOK2P
   rw [hc, bindsB.2.2.2.2.1 0 (by norm_num), bindsB.2.2.2.2.1 1 (by norm_num),
-    McLK.mclStrongArrs_get 0 (by norm_num), McLK.mclStrongArrs_get 1 (by norm_num),
+    KernelThFamC.K19766.strong_eq 0 (by norm_num), KernelThFamC.K19766.strong_eq 1 (by norm_num),
     ← Nat.eq_of_beq_eq_true heads.2.2.1, ← Nat.eq_of_beq_eq_true heads.2.2.2,
     eqA_unpack' szOK' (permMB 0 (by norm_num)) (permMB 0 (by norm_num)),
     eqA_unpack' szOK' (permMB 1 (by norm_num)) (permMB 1 (by norm_num)), Nat.beq_refl,

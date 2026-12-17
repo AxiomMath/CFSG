@@ -136,13 +136,18 @@ theorem card_range_le_index_mul {A B : Type*} [Group A] [Group B] (f : A →* B)
   rw [← (H.map f.rangeRestrict).index_mul_card, hcard]
   exact Nat.mul_le_mul_right _ hle
 
-theorem eq_of_mem_zpowers_of_ne_one {L : Type*} [Group L] {t x : L} (ht : orderOf t = 2)
-    (hx : x ∈ zpowers t) (hx1 : x ≠ 1) : x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, ht] at hx1 ⊢
-  have h2 : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h2 with h | h
-  · rw [h, zpow_zero] at hx1; exact absurd rfl hx1
-  · rw [h, zpow_one]
-
 end CFSG.Sporadic.Recognition.CoverTransfer
+
+end
+
+namespace CFSG.KD.HNDce2
+
+public theorem lift_get_mk {m : ℕ} {rels : Set (FreeGroup (Fin m))} (S : List (Fin m))
+    (w : List (Fin S.length × Bool)) :
+    FreeGroup.lift (fun j => (PresentedGroup.of (S.get j) : PresentedGroup rels))
+      (FreeGroup.mk w) = PresentedGroup.mk rels (FreeGroup.mk (w.map fun l => (S.get l.1, l.2))) := by
+  rw [CFSG.Sporadic.Recognition.CoverTransfer.mk_eq_lift_of, FreeGroup.lift_mk, FreeGroup.lift_mk,
+    List.map_map]
+  rfl
+
+end CFSG.KD.HNDce2

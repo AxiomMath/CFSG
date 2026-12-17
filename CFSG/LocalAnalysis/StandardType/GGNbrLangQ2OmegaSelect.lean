@@ -103,7 +103,7 @@ theorem exists_label_of_isComponentOf_iso_statedOmega
       (Subgroup.equivMapOfInjective (C.subgroupOf F) g hg)
   exact ⟨lab, (hasLabel_congr eC (· = lab)).2 hlab, hdisj⟩
 
-private theorem false_of_orthogonal_label_iso_A {d n : ℕ} (hd : 3 ≤ d) (hd4 : d ≠ 4)
+public theorem false_of_orthogonal_label_iso_A {d n : ℕ} (hd : 3 ≤ d) (hd4 : d ≠ 4)
     (lab : LargeEvenLabel)
     (hdisj : ((((lab.tag = .D ∨ lab.tag = .twD) ∧ 4 ≤ lab.rank) ∨
         (lab.tag = .A ∧ lab.rank = 1)) ∨
@@ -242,8 +242,8 @@ theorem exists_selected_glBlock_omegaPlus
       (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
       (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) ε := hPprim ε hεP
   let G : Matrix ι ι K := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
-  have hG : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det Φ hΦ
-  have hGt : Matrix.transpose G = G := CFSG.StandardType.TableC.polarGram_transpose Φ
+  have hG : IsUnit G.det := polarGram_isUnit_det Φ hΦ
+  have hGt : Matrix.transpose G = G := nbrpom_polar_matrix_transpose_eq Φ
   have hS : ∀ s' ∈ ({b} : Set (GL ι K)), ∀ s'' ∈ ({b} : Set (GL ι K)), Commute s' s'' := by
     intro s' hs' s'' hs''
     rw [Set.mem_singleton_iff] at hs' hs''
@@ -254,8 +254,8 @@ theorem exists_selected_glBlock_omegaPlus
     rw [Set.mem_singleton_iff] at hs'
     subst hs'
     have hg : ∀ v : ι → K, Φ (Matrix.mulVec (b : Matrix ι ι K) v) = Φ v :=
-      fun v => CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-        (f := ⇑Φ) hb v
+      fun v => LieType.Steinberg.preserves_of_mem_statedOmega
+        (Q₀ := ⇑Φ) hb v
     have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
     simpa [G, Matrix.map_id,
       CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂'] using h
@@ -389,5 +389,35 @@ theorem exists_selected_glBlock_omegaPlus_of_cardEq
       hCAssembly ξF
   exact ⟨P, ε, m, E, hEfld, hEfin, hcharE, hεP, hPprim, hPsup,
     (CFSG.Assembly.isComponentOf_iff_open).1 hCε, hmd, hEcard, ⟨eGL⟩, ⟨eC⟩, ⟨θC⟩⟩
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open CFSG.Open (StatedOmega StatedSL)
+open CFSG.LocalAnalysis.GLTheoremA.Y10F
+
+public theorem q2cON_false_of_fixed_orthogonal_block_label
+    {G ι F K : Type} [Group G] [Fintype ι] [DecidableEq ι] [Field F] [Finite F] [CharP F 2]
+    [Field K] [Finite K]
+    {Fε : Subgroup G} (Φ : QuadraticForm F (ι → F))
+    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
+    (e : ↥Fε ≃* ↥(StatedOmega ⇑Φ)) {C : Subgroup G} (hC : CFSG.Assembly.IsComponentOf C Fε)
+    {d m : ℕ} (hd : 3 ≤ d) (hd4 : d ≠ 4)
+    (hK : Nat.card K = 2 ^ m)
+    (hlam : LargeEvenInLambda2 (⟨.A, d - 1, m⟩ : LargeEvenLabel))
+    (θ : ↥C ⧸ Subgroup.center ↥C ≃*
+      LargeEvenProj (LargeEvenSLGroup (Fin d) K)) : False := by
+  obtain ⟨lab, hlab, hdisj⟩ := exists_label_of_isComponentOf_iso_statedOmega Φ hΦ e hC
+  have hlabData := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.ggHasLabel_of_hasLabel hlab
+  have hhasLab : GGHasLabel lab (↥C ⧸ Subgroup.center ↥C) := hlabData.2.2
+  have hhasA : GGHasLabel (⟨.A, d - 1, m⟩ : LargeEvenLabel)
+      (↥C ⧸ Subgroup.center ↥C) := ggHasLabel_linear_of_supplied (by omega) hK θ
+  have hiso : GGLabelIso (⟨.A, d - 1, m⟩ : LargeEvenLabel) lab :=
+    ggLabelRigidInput_holds _ _ _ hlam hlabData.1 hhasA hhasLab
+  exact false_of_orthogonal_label_iso_A hd hd4 lab hdisj hiso
 
 end CFSG.StandardType

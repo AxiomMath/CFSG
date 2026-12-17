@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.C2PushBlocks
 public import CFSG.Quasithin.EmptyFaithful.S151TCCh
 public import CFSG.Quasithin.EmptyFaithful.A38c10MSc
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 namespace C24Pf
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conjByElt_inv_conjByElt (x : G) (L : Subgroup G) :
-    conjByElt x⁻¹ (conjByElt x L) = L := by
-  ext y
-  rw [mem_conjByElt, mem_conjByElt]
-  simp [mul_assoc]
 
 theorem le_normalizer_of_commutator_le {H L L' : Subgroup G} (hL : L ∈ cComp H)
     (hc : ⁅L, L'⁆ ≤ pCoreOf 2 H) : L' ≤ Subgroup.normalizer (L : Set G) := by
@@ -41,7 +35,7 @@ theorem le_normalizer_of_commutator_le {H L L' : Subgroup G} (hL : L ∈ cComp H
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator hy hl
   have hle := C2Push.le_of_perfect_le_sup (pCoreOf_isPGroup 2 H) hON hKp hKL
-  exact C22Pf.mem_normalizer_of_conj_mem fun l hl => hle ⟨l, hl, by simp [MulAut.conj_apply]⟩
+  exact mem_normalizer_of_forall fun l hl => hle ⟨l, hl, by simp [MulAut.conj_apply]⟩
 
 theorem center_eq_bot (hA38 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A38Part3 Y)
     (hS : ∀ (X : Type) [Group X], A38Types X → IsSimpleGroup X) {H L : Subgroup G}
@@ -74,13 +68,6 @@ theorem center_eq_bot (hA38 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A38Part3 Y
       obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
       exact hab (QuotientGroup.eq.mpr (by rw [hc]; trivial))
 
-theorem inf_pCoreOf_le {H K : Subgroup G} (hKH : K ≤ H) : K ⊓ pCoreOf 2 H ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun k hk => ?_)
-    ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
-  exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hk, le_normalizer_pCoreOf 2 H (hKH hk)⟩
-
 theorem charTwo_conjClosure_sup (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Statement Y)
     (hA38 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A38Part3 Y)
     (hS : ∀ (X : Type) [Group X], A38Types X → IsSimpleGroup X) {H R L : Subgroup G}
@@ -95,8 +82,8 @@ theorem charTwo_conjClosure_sup (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → 
       exact (Subgroup.mem_normalizer_iff.mp (hRN hr) l).mp hl
     rw [hcc]
     exact A38c10.MS.charTwo_sup_of_le hLc hR2 hRN le_rfl ((pCoreOf_le 2 L).trans le_sup_left)
-  · obtain ⟨ρ, hρR, hρN⟩ := IsConcreteLE.not_le_iff_exists.mp hRN
-    obtain ⟨T, hT, hRT⟩ := EscapingLocal.exists_isSylowTwoOf_ge hRH hR2
+  · obtain ⟨ρ, hρR, hρN⟩ := not_le_iff_exists_mem_notMem.mp hRN
+    obtain ⟨T, hT, hRT⟩ := Loc442Q.exists_sylowTwo_ge hRH hR2
     obtain ⟨-, hcase⟩ := a3Orbits_of_a37_a38 (G := G) hA37 hA38 H T L hH hT hL
     rcases hcase with hTN | ⟨t, -, -, hTL, hcomm, -, -⟩
     · exact absurd (hTN ρ (hRT hρR)) hρN

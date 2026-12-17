@@ -37,12 +37,12 @@ private lemma triD4LineV_smul_values :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [triD4LineV_smul_eq] <;> decide +kernel
 private lemma rootChar_d4LongVec (L : Type) [Field L] (b : Fin Tag.D4.rank → Lˣ) (a c : ℤ) :
     rootChar b (d4LongVec a c) = b 0 ^ a * b 1 ^ a * b 2 ^ c * b 3 ^ a := by
-  rw [d4LongVec, rootChar_add, rootChar_add, rootChar_add, rootChar_zsmul, rootChar_zsmul,
-    rootChar_zsmul, rootChar_zsmul, rootChar_single_D4, rootChar_single_D4,
+  rw [d4LongVec, rootChar_add, rootChar_add, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_single_D4, rootChar_single_D4,
     rootChar_single_D4, rootChar_single_D4]
 private lemma rootChar_neg (L : Type) [Field L] (b : Fin Tag.D4.rank → Lˣ)
     (v : Fin Tag.D4.rank → ℤ) : rootChar b (-v) = (rootChar b v)⁻¹ := by
-  simpa using rootChar_zsmul b (-1) v
+  simpa using HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul b (-1) v
 private lemma permLattice_triD4LineV_chainRoot (i j : Fin 3) :
     permLattice (τ := Tag.D4) TwistTag.D4.perm
         (triD4LineV • (chainRoot d4ChainA2 i j : Fin Tag.D4.rank → ℤ)) =

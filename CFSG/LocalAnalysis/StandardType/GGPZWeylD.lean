@@ -6,6 +6,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.GroupTheory.Subgroup.Center
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLDType
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusWeyl
+import CFSG.Shared.LieType.Universal.Spin.Roots.TypeD
 
 public section
 
@@ -13,30 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG.LieType.RootSystem CFSG.LieType.Universal.Spin
 open CFSG.LocalAnalysis.WeakClosure81
-
-private theorem pnd_coxeterMatrixD_eq (r : ℕ) :
-    ggCoxeterMatrixD r = coxeterMatrix (isFiniteType_cartanD r) := by
-  ext i j
-  rw [ggCoxeterMatrixD_apply, ← cartanD_eq r]
-  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
-  by_cases hij : i = j
-  · subst hij
-    rw [ite_eq_left rfl]
-    simp [cartanD, TauCeti.coxeterOrder_four]
-  · rw [ite_eq_right hij]
-    have hsymm : cartanD r j i = cartanD r i j := by
-      rw [cartanD_eq]
-      exact (CartanMatrix.D_isSymm r).apply i j
-    rw [hsymm]
-    have h01 : cartanD r i j = -1 ∨ cartanD r i j = 0 := by
-      rw [cartanD_eq]
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-      split_ifs <;> omega
-    rcases h01 with h | h
-    · rw [h]
-      simp [TauCeti.coxeterOrder_one]
-    · rw [h]
-      simp [TauCeti.coxeterOrder_zero]
 
 private theorem pnd_exists (n : ℕ) (hn : 2 ≤ n)
     (w : (coxeterMatrix (isFiniteType_cartanD n)).Group) :

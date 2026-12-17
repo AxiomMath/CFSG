@@ -53,8 +53,8 @@ theorem exists_E16_of_model {I B Xm : Subgroup G} (hBI : B ≤ I) (hXI : Xm ≤ 
     ∃ E : Subgroup G, E ≤ I ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ 4 ∧
       E ≤ Subgroup.normalizer (B : Set G) ∧ E ≤ Subgroup.normalizer (Xm : Set G) := by
   refine ⟨(E₀.map Φ.symm.toMonoidHom).map I.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_, ?_⟩
-  · exact CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map
-      (CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map hab _) _
+  · exact Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom
+      (Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hab _) _
   · rw [Subgroup.card_map_of_injective I.subtype_injective,
       Subgroup.card_map_of_injective Φ.symm.injective, hcard]
   · rintro _ ⟨y, ⟨e, he, rfl⟩, rfl⟩

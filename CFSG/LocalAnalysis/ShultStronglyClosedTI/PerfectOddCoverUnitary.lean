@@ -287,3 +287,19 @@ theorem perfect_odd_cover_unitary
 end Hyperbolic
 
 end CFSG.ShultStronglyClosedTI.PerfectOddCover
+
+end
+
+namespace CFSG.CGT.Foote82.CaseII
+open CFSG.Open
+open CFSG.PGLModel
+
+public theorem mem_O_iff {g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)} :
+    g ∈ orthogonalMinus 2 (ZMod 2) 1 1 ↔
+      CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2) g ∈
+        TauCeti.QuadraticMap.orthogonalGroup
+          (CFSG.LieType.Universal.Spin.quadMinus (2 + 1) (ZMod 2) (1 : ZMod 2) 1) := by
+  have := CFSG.ClassicalGroups.Orthogonal.closure_isometries_eq_comap BranchB.coe_quadMinus₆
+  exact SetLike.ext_iff.1 this g
+
+end CFSG.CGT.Foote82.CaseII

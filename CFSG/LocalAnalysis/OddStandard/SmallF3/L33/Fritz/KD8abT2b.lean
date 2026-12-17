@@ -43,7 +43,7 @@ theorem eq_E_of_elem_le_TE {E : Subgroup X} (hE : ElemAbelianTwo E) (hET : E ≤
     refine mem_E_of_comm S hrefl (hET hg) ?_
     have h1 : g * a = a * g := hE.comm g hg a haE
     rw [hra'] at h1
-    have h2 : (t ^ i * S.k ^ j) * g = g * (t ^ i * S.k ^ j) := central_of_mem_B S hβ (hET hg)
+    have h2 : (t ^ i * S.k ^ j) * g = g * (t ^ i * S.k ^ j) := KD46.comm_B_TE S hβ (hET hg)
     have h3 : g * r * (t ^ i * S.k ^ j) = r * g * (t ^ i * S.k ^ j) := by
       calc g * r * (t ^ i * S.k ^ j) = g * (r * (t ^ i * S.k ^ j)) := by group
         _ = r * (t ^ i * S.k ^ j) * g := h1

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43EA6Mu
 public import CFSG.Quasithin.H13.GoldschmidtU43EDat4
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,10 +19,6 @@ theorem Amat_word_four : Amat1 = Amat4 * Umat := by decide
 theorem Bmat_word_one : Bmat3 = Umat * Vmat * Bmat1 := by decide
 theorem Bmat_word_two : Bmat3 = Vmat * Umat * Bmat2 := by decide
 theorem Bmat_word_four : Bmat3 = Vmat * Vmat * Bmat4 := by decide
-
-theorem card_A6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 namespace JWSetup
 
@@ -59,7 +57,7 @@ theorem range_chiBar_eq_Lset (e : S.Nbar ≃* alternatingGroup (Fin 6)) :
   have hsub : Lset ⊆ Set.range (S.chiBar r) := Lset_subset_of_closed hmul h1 hU hV hA hB
   have hcard : (Set.range (S.chiBar r)).ncard = 360 := by
     rw [← Nat.card_coe_set_eq, Nat.card_range_of_injective (S.chiBar_injective r),
-      Nat.card_congr e.toEquiv, card_A6]
+      Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact (Set.eq_of_subset_of_ncard_le hsub (by rw [hcard, ncard_Lset]) (Set.finite_range _)).symm
 
 theorem chiBar_mem_Lset (e : S.Nbar ≃* alternatingGroup (Fin 6)) (g : S.Nbar) :

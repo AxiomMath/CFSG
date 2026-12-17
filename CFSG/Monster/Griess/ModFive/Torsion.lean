@@ -28,7 +28,7 @@ theorem basisB_repr_inr_inr (v : SpaceB) (a : SpinIdx) (i : Fin 24) :
 theorem basisB_repr_mem_R5 {v : SpaceB} (hv : v ∈ L5) (k : BIdx) : basisB.repr v k ∈ R5 := by
   rcases k with z | c | ⟨a, i⟩
   · rw [basisB_repr_inl]
-    induction z using Sym2.ind with | h i j => rw [symEntry_mk]; exact hv.1 i j
+    induction z using Sym2.ind with | mk i j => rw [symEntry_mk]; exact hv.1 i j
   · rw [basisB_repr_inr_inl]
     exact hv.2.1 c
   · rw [basisB_repr_inr_inr]
@@ -37,7 +37,7 @@ theorem basisB_repr_mem_R5 {v : SpaceB} (hv : v ∈ L5) (k : BIdx) : basisB.repr
 theorem basisB_repr_mem_D5 {v : SpaceB} (hv : v ∈ M5) (k : BIdx) : basisB.repr v k ∈ D5 := by
   rcases k with z | c | ⟨a, i⟩
   · rw [basisB_repr_inl]
-    induction z using Sym2.ind with | h i j => rw [symEntry_mk]; exact hv.1 i j
+    induction z using Sym2.ind with | mk i j => rw [symEntry_mk]; exact hv.1 i j
   · rw [basisB_repr_inr_inl]
     exact hv.2.1 c
   · rw [basisB_repr_inr_inr]
@@ -123,8 +123,8 @@ theorem eq_one_of_sub_mem_M5 {g : SpaceB ≃ₗ[ℚ] SpaceB} (hfin : IsOfFinOrde
         rw [Basis.repr_self, Finsupp.single_apply, Matrix.one_apply]
         rcases eq_or_ne i j with rfl | h
         · simp
-        · simp [h, h.symm]
-      rw [e1, e2, ← Finsupp.sub_apply, ← map_sub]
+        · simp [h]
+      rw [e1, e2, ← sub_apply, ← map_sub]
       exact basisB_repr_mem_D5 (h1 _ (basisB_mem_L5 j)) i
     have h0 : ratLocalRed 5 (M i j - (1 : Matrix BIdx BIdx R5) i j) = 0 :=
       (ratLocalRed_eq_zero_iff_mem_D5 _).2 hD

@@ -58,7 +58,7 @@ theorem not_hasNormalPComplement_Nbar : ¬ CFSG.HasNormalPComplement 2 S.Nbar :=
       exact this
     have : Group.IsNilpotent ↥Q := hQ.isNilpotent
     have hnc : NormalizerCondition ↥Q := Group.normalizerCondition_of_isNilpotent
-    obtain ⟨x, hxN, hxn⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+    obtain ⟨x, hxN, hxn⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
     have hxNg : (x : G) ∈ S.Ng := by
       have : x ∈ (Subgroup.normalizer (S.Mg : Set G)).subgroupOf Q := by
         rw [Subgroup.subgroupOf_normalizer_eq hMQ]

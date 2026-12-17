@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusLevi
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusEightLeviBasic
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -56,16 +58,6 @@ theorem exists_mul_of_card_le {X Y S : Subgroup G} [Finite S] [Finite X] [Finite
   exact ⟨a, a.2, b, b.2, hμapp _⟩
 
 end Product
-
-theorem center_SL2_eq_bot_of_charTwo {K : Type*} [Field K] [CharP K 2] :
-    center SL(2, K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin, _root_.sq] at hr
-  rw [eq_one_of_mul_self_eq_one hr, map_one] at hrA
-  rw [mem_bot]
-  exact Subtype.ext hrA.symm
 
 section Bar
 
@@ -149,7 +141,7 @@ theorem leviFixBar_inf_flip_eq_bot (h₁₂ : P₁.Orth P₂) (hQ : (polarBilin 
     intro y
     obtain ⟨y', rfl⟩ := ε.surjective y
     rw [← map_mul, ← map_mul, (mem_center_iff.mp hcen) y']
-  rw [center_SL2_eq_bot_of_charTwo, mem_bot] at h1
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, mem_bot] at h1
   have h2 : (⟨w, hwX⟩ : leviFixBar P₁ P₂) = 1 := ε.injective (by rw [h1, map_one])
   rw [mem_bot]
   exact congrArg Subtype.val h2

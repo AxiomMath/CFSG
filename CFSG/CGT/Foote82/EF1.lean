@@ -20,7 +20,7 @@ omit [Finite G] in
 theorem mem_normalizer_centralizerModTwoCore {L : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (L : Set G)) :
     g ∈ Subgroup.normalizer (centralizerModTwoCore L : Set G) := by
-  have hP := mem_normalizer_pCoreOf hg
+  have hP := Quasithin.zb_normalizes_pCoreOf hg
   have key : ∀ c ∈ Subgroup.normalizer (L : Set G),
       c ∈ Subgroup.normalizer (pCoreOf 2 L : Set G) →
       ∀ x ∈ centralizerModTwoCore L, c * x * c⁻¹ ∈ centralizerModTwoCore L := by
@@ -63,7 +63,7 @@ theorem le_normalizer_of_isSylowTwoOf {L N R : Subgroup G} (hLN : L ≤ N)
     le_inf (pCoreOf_le_centralizerModTwoCore L)
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L).trans hLN)
   have hPR : pCoreOf 2 L ≤ R := hR.le_of_normalizes hPC
-    (fun c hc => mem_normalizer_pCoreOf (mem_centralizerModTwoCore_iff.mp hc.1).1)
+    (fun c hc => Quasithin.zb_normalizes_pCoreOf (mem_centralizerModTwoCore_iff.mp hc.1).1)
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 L)
   have key : ∀ ℓ ∈ L, ∀ r ∈ R, ℓ * r * ℓ⁻¹ ∈ R := by
     intro ℓ hℓ r hr
@@ -141,7 +141,7 @@ theorem ef1_of_thm66F (hG : IsCharTwoType G)
   have hO₂R : pCoreOf 2 L ≤ R := hR.le_of_normalizes
     (le_inf (pCoreOf_le_centralizerModTwoCore L)
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L).trans hLN))
-    (fun c hc => mem_normalizer_pCoreOf (mem_centralizerModTwoCore_iff.mp hc.1).1)
+    (fun c hc => Quasithin.zb_normalizes_pCoreOf (mem_centralizerModTwoCore_iff.mp hc.1).1)
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 L)
   have hRne : R ≠ ⊥ := by
     intro hRb

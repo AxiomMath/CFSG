@@ -40,10 +40,10 @@ theorem not_smallQ8_of_conj {ψ β γ : MulAut C} (hψ : ψ * β * ψ⁻¹ = γ)
     (h : ∀ K : Subgroup C, Assembly.IsComponentOf K (fixedSubgroup γ) → ¬ SmallQ8 K)
     {K : Subgroup C} (hK : Assembly.IsComponentOf K (fixedSubgroup β)) : ¬ SmallQ8 K := by
   have hc : MulAut.congr ψ β = ψ * β * ψ⁻¹ := MulEquiv.ext fun _ => rfl
-  have hfix := fixedSubgroup_congr ψ β
+  have hfix := CatFC.fixedSubgroup_congr_eq ψ β
   rw [hc] at hfix
   have h1 : Assembly.IsComponentOf (K.map ψ.toMonoidHom) (fixedSubgroup (ψ * β * ψ⁻¹)) :=
-    hfix ▸ isComponentOf_map_of_equiv ψ hK
+    hfix ▸ StandardType.ClassicalPosition.bmstm_isComponentOf_map ψ hK
   rw [hψ] at h1
   intro hs
   exact h _ h1 ((smallQ8_congr (ψ.subgroupMap K)).1 hs)
@@ -56,12 +56,12 @@ theorem noSmallQ8Component_of_equiv {C' : Type} [Group C'] (e : C ≃* C')
     (h : NoSmallQ8Component C') : NoSmallQ8Component C := by
   intro α hα hα1 K hK
   set α' := MulAut.congr e α with hα'
-  have hfix := fixedSubgroup_congr e α
+  have hfix := CatFC.fixedSubgroup_congr_eq e α
   have hα'2 : α' ^ 2 = 1 := by rw [hα', ← map_pow, hα, map_one]
   have hα'1 : α' ≠ 1 := fun h1 => hα1 ((MulAut.congr e).injective (by rw [← hα', h1, map_one]))
   have hK' : Assembly.IsComponentOf (K.map e.toMonoidHom) (fixedSubgroup α') := by
     rw [hfix]
-    exact isComponentOf_map_of_equiv e hK
+    exact StandardType.ClassicalPosition.bmstm_isComponentOf_map e hK
   intro hs
   exact h α' hα'2 hα'1 _ hK' ((smallQ8_congr (e.subgroupMap K)).1 hs)
 

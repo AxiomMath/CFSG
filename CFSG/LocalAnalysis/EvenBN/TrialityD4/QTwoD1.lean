@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Four
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.QTwoThomas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -68,8 +70,8 @@ theorem conj_t_not_mem_yamadaD₁ (hW₂ : ∀ g : G, g * t * g⁻¹ ∉ yamadaW
       hna]
     group
   rw [e]
-  exact mul_mem (mem_sup_left ⟨m * n₀ * m⁻¹, hmW, by simp⟩)
-    (mem_sup_right (mem_sup_left ((mem_normalizer_iff.1 hmV₁ a).1 ha)))
+  exact mul_mem (Subgroup.mem_sup_left ⟨m * n₀ * m⁻¹, hmW, by simp⟩)
+    (Subgroup.mem_sup_right (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hmV₁ a).1 ha)))
 
 include h h562 in
 theorem exists_conj_eq_t_mul_of_mem_V {v : G} (hv : v ∈ d.V.map L.subtype) :
@@ -336,8 +338,8 @@ theorem normalizer_tV₁_le_of_fusion (hD₁ : ∀ g : G, g * t * g⁻¹ ∉ yam
       mul_inv_cancel]
   have hxV₁ : x ∈ normalizer (yamadaV₁ d t : Set G) := mem_normalizer_fintype fun b hb => by
     have hz : x * b * x⁻¹ ∈ yamadaV₁ d t ⊔ zpowers t :=
-      (mem_normalizer_iff.1 hx b).1 (mem_sup_left hb)
-    rcases (mem_sup_zpowers_iff_of_D4 h.t_mul_t htV₁).1 hz with h1 | ⟨w, hw, h1⟩
+      (mem_normalizer_iff.1 hx b).1 (Subgroup.mem_sup_left hb)
+    rcases (mem_sup_zpowers_iff_of h.t_mul_t htV₁).1 hz with h1 | ⟨w, hw, h1⟩
     · exact h1
     · exfalso
       have hb2 := hxinv b (mul_self_of_mem_yamadaV₁ d h562 hb)
@@ -348,9 +350,9 @@ theorem normalizer_tV₁_le_of_fusion (hD₁ : ∀ g : G, g * t * g⁻¹ ∉ yam
         show x⁻¹ * (x * b * x⁻¹) * x = b by group]
       exact hb
   have hz : x * t * x⁻¹ ∈ yamadaV₁ d t ⊔ zpowers t :=
-    (mem_normalizer_iff.1 hx t).1 (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.1 hx t).1 (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨w, hwV, hxtw⟩ : ∃ w ∈ d.V.map L.subtype, x * t * x⁻¹ = w * t := by
-    rcases (mem_sup_zpowers_iff_of_D4 h.t_mul_t htV₁).1 hz with h1 | ⟨w, hw, h1⟩
+    rcases (mem_sup_zpowers_iff_of h.t_mul_t htV₁).1 hz with h1 | ⟨w, hw, h1⟩
     · exact absurd h1 (hnot x)
     · refine ⟨w, hinvV w hw ?_, h1⟩
       rw [← h1]
@@ -374,11 +376,11 @@ theorem normalizer_tV₁_le_of_fusion (hD₁ : ∀ g : G, g * t * g⁻¹ ∉ yam
       _ = w⁻¹ * ((w * t) * (x * v * x⁻¹)) := by rw [h2]
       _ = t * (x * v * x⁻¹) := by group
   refine mem_normalizer_fintype fun z hz => ?_
-  rcases (mem_sup_zpowers_iff_of_D4 h.t_mul_t htV).1 hz with hz | ⟨v, hv, rfl⟩
-  · exact mem_sup_left (hxV z hz)
+  rcases (mem_sup_zpowers_iff_of h.t_mul_t htV).1 hz with hz | ⟨v, hv, rfl⟩
+  · exact Subgroup.mem_sup_left (hxV z hz)
   · rw [show x * (v * t) * x⁻¹ = x * v * x⁻¹ * (x * t * x⁻¹) by group, hxtw, ← mul_assoc]
-    exact mul_mem (mul_mem (mem_sup_left (hxV v hv)) (mem_sup_left hwV))
-      (mem_sup_right (mem_zpowers t))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (hxV v hv)) (Subgroup.mem_sup_left hwV))
+      (Subgroup.mem_sup_right (mem_zpowers t))
 
 include h h561 h562 in
 theorem yamada_5_12_two (hW₂ : ∀ g : G, g * t * g⁻¹ ∉ yamadaW₂ d t)
@@ -424,7 +426,7 @@ theorem exists_mem_yamadaQ₅_conj_eq_of_mem_D_all {n : G} (hn : n ∈ d.D.map L
     intro s hs
     have hsC : (s : G) ∈ centralizer ({t} : Set G) := h.L_le_centralizer s.2
     have hsV : (s : G) ∈ normalizer ((d.V.map L.subtype : Subgroup G) : Set G) :=
-      map_le_normalizer_map d.leviShort_le_normalizer_V ⟨s, hs, rfl⟩
+      map_subtype_le_normalizer d.leviShort_le_normalizer_V ⟨s, hs, rfl⟩
     have hsC₁ : (s : G) ∈ normalizer (yamadaC₁ d t : Set G) :=
       le_normalizer_yamadaC₁ d t (h.centralizer_inf_normalizer_V_le d ⟨hsC, hsV⟩)
     have hsD₁ : (s : G) ∈ normalizer (yamadaD₁ d t : Set G) :=

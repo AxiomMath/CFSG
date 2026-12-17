@@ -60,8 +60,6 @@ theorem clause5_G0 :
     Clause5 glHom G0 T0 N0 ι0 f0 (ptSub 5) :=
   ⟨clause5_core.1, clause5_core.2.1, clause5_core.2.2, rfl⟩
 
-theorem clause6_G0 : Clause6 glHom G0 M0 f0 := clause6_M0
-
 theorem clause78_G0 :
     Clause78 glHom G0 M0 ι0 f0 (ptSub 5) (ptSub 1465) :=
   clause78_M0 center_map_G0
@@ -69,6 +67,6 @@ theorem clause78_G0 :
 theorem model_clauses :
     FormClause glHom G0 ι0 f0 ∧ Clause4 G0 T0 M0 N0 ∧ Clause5 glHom G0 T0 N0 ι0 f0 (ptSub 5) ∧
       Clause6 glHom G0 M0 f0 ∧ Clause78 glHom G0 M0 ι0 f0 (ptSub 5) (ptSub 1465) :=
-  ⟨formClause_G0, clause4_G0, clause5_G0, clause6_G0, clause78_G0⟩
+  ⟨formClause_G0, clause4_G0, clause5_G0, clause6_M0, clause78_G0⟩
 
 end CFSG.Quasithin.AppendixH.H12.Model

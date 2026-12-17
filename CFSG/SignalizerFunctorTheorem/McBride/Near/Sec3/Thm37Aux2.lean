@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm37Aux1
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm36Aux5
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -25,7 +26,7 @@ theorem inf_eq_of_pairs {A W Y M L Z₁ Z₂ : Subgroup Γ} (hML : (M, L) ∈ iP
     sup_le (sup_le hLn (le_sup_left.trans hLDA)) (le_sup_right.trans hLDA)
   have hB : Admits (Z₁ ⊔ cenIn W (A : Set Γ) ⊔ A) (L ⊓ Z₁) :=
     Admits.inf hLH (Thm33a.pair_admits_H hZ)
-  rcases Thm33a.chief_dichotomy (Thm33a.pair_chief hZ) hB inf_le_right with h1 | h1
+  rcases Thm33a.chief_dichotomy (Thm32.chief_of_mem_iPairsY hZ) hB inf_le_right with h1 | h1
   · exact le_antisymm h1 (le_inf hZL (Thm33a.pair_le₂ hZ))
   · exfalso
     apply hZ₁L
@@ -39,9 +40,9 @@ theorem isPerfect_qimg_of_pair {A W Y L Z₁ Z₂ : Subgroup Γ} (hZ : (Z₁, Z�
   have hP1 : Admits (Z₁ ⊔ cenIn W (A : Set Γ) ⊔ A) (perfRes Z₁) :=
     (Thm33a.pair_admits_H hZ).trans (Nonsolvable.normalizer_le_normalizer_perfectResidual_map _)
   have hsup : perfRes Z₁ ⊔ Z₂ = Z₁ := by
-    rcases Thm33a.chief_dichotomy (Thm33a.pair_chief hZ) hP1 (Subgroup.map_subtype_le _) with
+    rcases Thm33a.chief_dichotomy (Thm32.chief_of_mem_iPairsY hZ) hP1 (Subgroup.map_subtype_le _) with
       h1 | h1
-    · exact (Thm36.not_perfRes_le_of_chief (Thm33a.pair_chief hZ) hns le_rfl (sup_eq_left.mpr hZ₂Z₁)
+    · exact (Thm36.not_perfRes_le_of_chief (Thm32.chief_of_mem_iPairsY hZ) hns le_rfl (sup_eq_left.mpr hZ₂Z₁)
         h1).elim
     · exact h1
   have hPn : perfRes Z₁ ≤ AChief.nrm L := (Subgroup.map_subtype_le _).trans hZn
@@ -149,7 +150,7 @@ theorem inf_cenIn_le_of_pairs
       exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h1)
     rw [← hLZ]
     exact Subgroup.mem_inf.mpr ⟨hcL, hcx⟩
-  rw [Thm33a.pair_secCenIn hZ] at hgsec
+  rw [Thm32.secCen_of_mem_iPairsY hZ] at hgsec
   have hdeq : d = (y : Γ) * ((y : Γ)⁻¹ * d) := by group
   rw [hdeq]
   exact mul_mem hyZ (Thm33a.pair_le₂ hZ hgsec)

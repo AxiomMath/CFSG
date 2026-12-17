@@ -149,12 +149,6 @@ theorem twT24_commute_te6SL2 {t : kˣ} (ht : t * Units.map (θ : k →* k) t = 1
     (A : SL(2, F)) : Commute (twT24 θ hθ t) (te6SL2 θ j hj i A) :=
   Subtype.ext (hPairE_commute_te6SL2 θ j hj (nd 2) (nd 4) ht i (te6Roots_weight_24 i) A)
 
-theorem nm_conj_hm_of_cartan_eq_zero {j l : Fin (Tag.rank .E6)} (h : Tag.cartan .E6 l j = 0)
-    (t : kˣ) :
-    e6Data_valid.nm k j * e6Data_valid.hm k l t * (e6Data_valid.nm k j)⁻¹ =
-      e6Data_valid.hm k l t := by
-  rw [e6Data_valid.nm_conj_hm, h, neg_zero, zpow_zero, e6Data_valid.hm_one, mul_one]
-
 theorem nm_conj_hm_self (j : Fin (Tag.rank .E6)) (t : kˣ) :
     e6Data_valid.nm k j * e6Data_valid.hm k j t * (e6Data_valid.nm k j)⁻¹ =
       (e6Data_valid.hm k j t)⁻¹ := by
@@ -174,14 +168,14 @@ theorem nHat_conj_twT05 (t : kˣ) :
   change n0 * n5 * (h0 * h5) * (n0 * n5)⁻¹ = (h0 * h5)⁻¹
   have e1 : n0 * n5 * (h0 * h5) * (n0 * n5)⁻¹ =
       (n0 * (n5 * h0 * n5⁻¹) * n0⁻¹) * (n0 * (n5 * h5 * n5⁻¹) * n0⁻¹) := by group
-  have c1 : n5 * h0 * n5⁻¹ = h0 := nm_conj_hm_of_cartan_eq_zero (by decide) t
+  have c1 : n5 * h0 * n5⁻¹ = h0 := Solomon.LocalBalance.Lemma27Ns.I1433.ExcRank.nm_conj_hm_orth (by decide) t
   have c2 : n5 * h5 * n5⁻¹ = h5⁻¹ := nm_conj_hm_self (nd 5) _
   have c3 : n0 * h0 * n0⁻¹ = h0⁻¹ := nm_conj_hm_self (nd 0) t
   have c4 : n0 * h5⁻¹ * n0⁻¹ = h5⁻¹ := by
     have e : h5⁻¹ = e6Data_valid.hm k (nd 5) (Units.map (θ : k →* k) t)⁻¹ :=
       (map_inv (e6Data_valid.hHom k (nd 5)) _).symm
     rw [e]
-    exact nm_conj_hm_of_cartan_eq_zero (by decide) _
+    exact Solomon.LocalBalance.Lemma27Ns.I1433.ExcRank.nm_conj_hm_orth (by decide) _
   rw [e1, c1, c2, c3, c4, mul_inv_rev]
   exact ((hm_commute _ _ _ _).inv_inv).symm.eq
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Literature.FSmithForm
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -10,22 +11,6 @@ open Subgroup
 open CFSG.RankThree.Literature.FSmith
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : CFSG.IsExtraspecialPGroup p A) : CFSG.IsExtraspecialPGroup p B := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (commutator A).map e.toMonoidHom = commutator B := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  have hf : (frattini A).map e.toMonoidHom = frattini B :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm]
-    exact Subgroup.map_center_eq e
-  · rw [← hf, hfrat]
-    exact Subgroup.map_center_eq e
-  · rw [← Subgroup.map_center_eq e]
-    rw [Subgroup.card_map_of_injective (f := (e : A →* B)) e.injective, hcard]
 
 theorem mem_of_commutators_mem_center {R : Subgroup G} (hR : CFSG.IsExtraspecialPGroup 2 ↥R)
     (hC : centralizer (R : Set G) ≤ R) {g : G}
@@ -61,7 +46,7 @@ theorem mem_of_commutators_mem_center {R : Subgroup G} (hR : CFSG.IsExtraspecial
   have hQn : Q.Normal := inferInstance
   have hRN : R ≤ N := Subgroup.le_normalizer
   let e : Q ≃* R := Subgroup.subgroupOfEquivOfLe hRN
-  have hQ : CFSG.IsExtraspecialPGroup 2 ↥Q := isExtraspecialPGroup_of_mulEquiv e.symm hR
+  have hQ : CFSG.IsExtraspecialPGroup 2 ↥Q := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e.symm hR
   have hCQ : centralizer (Q : Set N) ≤ Q := by
     intro x hx
     change (x : G) ∈ R

@@ -333,7 +333,7 @@ theorem eq_one_of_fix_twistedSL2 [IsAlgClosed L] {K : Type} [Field K] [Finite K]
       baseChangeGL (algebraMap K L) (Units.map (entrywiseHom σ.toRingHom) g) =
         Units.map (entrywiseHom σ') (baseChangeGL (algebraMap K L) g) := fun g => by
     have h1 : σ'.comp (algebraMap K L) = (algebraMap K L).comp σ.toRingHom := RingHom.ext hσ'ι
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   obtain ⟨z, hz⟩ : ∃ z : ModGL τ L, z = g0⁻¹ * baseChangeGL (algebraMap K L) y *
       Units.map (entrywiseHom σ') g0 := ⟨_, rfl⟩
@@ -372,7 +372,7 @@ theorem eq_one_of_fix_twistedSL2 [IsAlgClosed L] {K : Type} [Field K] [Finite K]
     have h1 := hb k
     have hsum : ∑ l, τ.cartan k l *
         (Label.latticeWeight (Sum.inr ⟨Pi.single i 1, isRoot_single τ i⟩ : Label τ)) l =
-        τ.cartan k i := sum_cartan_single k i
+        τ.cartan k i := LieType.Chevalley.sum_cartan_mul_pi_single k i
     rw [hsum, ← zpow_natCast, ← zpow_mul] at h1
     have h2 := (zpow_eq_zpow_iff_modEq.1 h1).symm.dvd
     rw [hζord] at h2
@@ -421,11 +421,6 @@ theorem eq_one_of_fix_twistedSL2 [IsAlgClosed L] {K : Type} [Field K] [Finite K]
     _ = x := by group
 
 end Rigid
-
-theorem permLattice_E6_perm_perm (x : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm x) = x := by
-  funext i
-  fin_cases i <;> rfl
 
 @[expose] def negLabel {τ : Tag} : Label τ → Label τ
   | .inl l => .inl l
@@ -519,7 +514,7 @@ theorem exists_twistedSL2_rigid_twistedE6_neg {ℓ f : ℕ} (hℓ : ℓ.Prime) (
         HSL ζ ∈ (Matrix.SpecialLinearGroup.map (algebraMap k L)).range.map (conjSL P) := by
     intro i
     refine exists_twisted_rootSL2_twist (K₀ := k) hFrk (isRoot_single TwistTag.E6.tag i) ?_
-    rw [hv, permLattice_E6_perm_perm]
+    rw [hv, Dickson.I271.TabBThreeL1.permLattice_perm_perm]
   choose P hPiff hPH using htw
   have hPΓ : ∀ i (A : SL2 k), rootSL2 TwistTag.E6.tag L (Pi.single i 1)
       (conjSL (P i) (Matrix.SpecialLinearGroup.map (algebraMap k L) A)) ∈ D.Γ := by

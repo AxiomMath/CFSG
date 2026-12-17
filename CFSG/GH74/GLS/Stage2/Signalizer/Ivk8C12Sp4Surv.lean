@@ -13,6 +13,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Stmt9
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Stmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt42
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt5
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,19 +23,6 @@ open Subgroup Matrix CFSG CFSG.Assembly.LowTwoRank CFSG.Blueprint
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.RankThree.PartTwo.KFacts
   CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
-
-theorem eq_zero_or_one_or_neg_one_of_card_three {K : Type} [Field K] [Finite K]
-    (h : Nat.card K = 3) (x : K) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  have := Fintype.ofFinite K
-  have hx : x ^ 3 = x := by
-    have := FiniteField.pow_card x
-    rwa [← Nat.card_eq_fintype_card, h] at this
-  have h0 : x * ((x - 1) * (x + 1)) = 0 := by linear_combination hx
-  rcases mul_eq_zero.1 h0 with h1 | h1
-  · exact Or.inl h1
-  · rcases mul_eq_zero.1 h1 with h2 | h2
-    · exact Or.inr (Or.inl (sub_eq_zero.1 h2))
-    · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h2))
 
 theorem isPGroup_outer_psp4 {K : Type} [Field K] [Finite K] (h3 : ∀ x : K, x = 0 ∨ x = 1 ∨ x = -1)
     (hodd : ringChar K ≠ 2) : IsPGroup 2 (Outer (StatedProj (StatedSp 2 K))) := by
@@ -61,7 +49,7 @@ theorem not_sylCfgOf_Sp43 {Y : Type} [Group Y] [Finite Y] (hs : IsSimpleGroup Y)
     rw [ringChar.eq F 3]
     norm_num
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hodd
-  have h3 := eq_zero_or_one_or_neg_one_of_card_three hcard
+  have h3 := eq_zero_or_one_or_neg_one hcard
   have hout : IsPGroup 2 (Outer Y) := (isPGroup_outer_psp4 h3 hodd).of_equiv (equivalence e).symm
   refine not_sylCfgOf_of_irreducible hc hout (StatedSp 2 F) e (sgnGroupS F) isPGroup_sgnGroupS
     fun W hW => ?_

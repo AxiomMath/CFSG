@@ -609,7 +609,7 @@ theorem burnsideF48s_g22c_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
   have : Finite E := hyp.finite
   have : Gp.Normal := hyp.normal
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨K, fK, finK, hK, marking, -, -⟩ := burnsideF4gG2Two_chart_G2 hyp.toHypF_4_4g
+  obtain ⟨K, fK, finK, hK, marking, -, -⟩ := burnsideF4g_chart_G2 hyp.toHypF_4_4g
   let := fK
   have := finK
   have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
@@ -618,7 +618,7 @@ theorem burnsideF48s_g22c_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
       ((MulAut.congr u33ToJ.symm).trans ((MulAut.congr (burnsideF4h_g2_psi K hK2)).trans
         ((MulEquiv.ofBijective _ (burnsideF45_g2_conj_bijective hK2)).symm.trans marking)))
   have hGp : Gp = ⊤ := burnsideF48s_g22c_eq_top hyp.centralizer_trivial ε₀.symm
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   subst hGp
   obtain ⟨ε, hεT, hε⟩ := burnsideF48_identify ε₀ burnsideF48s_g22c_isLieParabolics hP
   let θ : ↥burnsideF48s_g22X ≃* E := ε.trans Subgroup.topEquiv

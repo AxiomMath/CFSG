@@ -12,15 +12,6 @@ open CFSG.Open C11P9A
 
 namespace C11P9A
 
-theorem isSylowTwoOf_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') {S : Subgroup G}
-    (hS : QuasithinUnique.IsSylowTwoOf S ⊤) :
-    QuasithinUnique.IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hS.2.1.map _, ?_⟩
-  rw [show ((S.map e.toMonoidHom).subgroupOf ⊤).index = (S.map e.toMonoidHom).index from
-    Subgroup.relIndex_top_right _, Subgroup.index_map_of_bijective e.bijective]
-  have h := hS.2.2
-  rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right _] at h
-
 theorem map_mem_sc_iff {G G' : Type*} [Group G] [Group G'] [Finite G] [Finite G']
     (φ : G →* G') (hφ : Function.Injective φ) (X : Subgroup G) (x : G) :
     φ x ∈ sectionCentralizer (X.map φ) (pCoreOf 2 (X.map φ)) ↔
@@ -41,16 +32,11 @@ theorem map_mem_sc_iff {G G' : Type*} [Group G] [Group G'] [Finite G] [Finite G'
     rw [← h] at h1
     exact h1.2
 
-theorem map_commutator_top {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆.map e.toMonoidHom =
-      ⁅(⊤ : Subgroup G'), (⊤ : Subgroup G')⁆ := by
-  rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.surjective]
-
 theorem exists_equiv_S0P {R : Type} [Group R] {F : Type} [Field F] [Finite F] [CharP F 2]
     (hF : Nat.card F = 4) (e : R ≃* PGL3 F) {S : Subgroup R}
     (hS : QuasithinUnique.IsSylowTwoOf S ⊤) :
     ∃ e' : R ≃* PGL3 F, S.map e'.toMonoidHom = S0P F := by
-  obtain ⟨c, hc⟩ := exists_conj_S0P hF (isSylowTwoOf_map e hS)
+  obtain ⟨c, hc⟩ := exists_conj_S0P hF (H13.F431.U42.isSylowTwoOf_top_map' e hS)
   refine ⟨e.trans (MulAut.conj c⁻¹), ?_⟩
   have h1 : (e.trans (MulAut.conj c⁻¹)).toMonoidHom =
       (MulAut.conj c⁻¹).toMonoidHom.comp e.toMonoidHom := MonoidHom.ext fun _ => rfl

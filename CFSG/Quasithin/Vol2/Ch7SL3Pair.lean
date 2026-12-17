@@ -12,17 +12,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff' {I : Subgroup G} {t x : G} :
-    x ∈ CFSG.conjugate I t ↔ t * x * t⁻¹ ∈ I := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change t * (t⁻¹ * y * t⁻¹⁻¹) * t⁻¹ ∈ I
-    simpa [mul_assoc] using hy
-  · intro h
-    refine ⟨t * x * t⁻¹, h, ?_⟩
-    change t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x
-    group
-
 @[expose] def intSub {V : Subgroup G} (hV : IsElemAbelian 2 V) (J : Subgroup G) :
     Subgroup (IntMod V hV) where
   carrier := {v | v.val ∈ J}
@@ -137,13 +126,13 @@ theorem stmt7_2_1_SL3Pair : Stmt7_2_1_SL3Pair := by
     · rintro ⟨v, hv, rfl⟩
       rw [mem_intSub]
       change (φ v).val ∈ CFSG.conjugate I t
-      rw [hφ, convI_apply_val, mem_conjugate_iff']
+      rw [hφ, convI_apply_val, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : t * (t⁻¹ * v.val * t⁻¹⁻¹) * t⁻¹ = v.val := by group
       rw [this]
       exact hv
     · intro hx
       rw [mem_intSub] at hx
-      have hx' := mem_conjugate_iff'.mp hx
+      have hx' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
       refine ⟨IntMod.mk hV ⟨t * x.val * t⁻¹, hIV hx'⟩, hx', ?_⟩
       apply IntMod.val_injective
       change (φ (IntMod.mk hV ⟨t * x.val * t⁻¹, hIV hx'⟩)).val = x.val

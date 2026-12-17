@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTypes
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.HardMathSupport.Lang.Triality.SylowInnerExt
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -155,7 +157,7 @@ private theorem exists_model_aut {X : Type} [Group X] [Finite X] {p f : ℕ} [Fa
             (cM : ProjGenLinGroup (Fin 3) K)⁻¹
         rw [hcM, ← hA, ← map_inv, ← map_mul, ← map_mul]
       · intro i j hij
-        rw [Units.val_mul, Units.val_mul, hAd, cyc_mul_diagonal_mul_inv']
+        rw [Units.val_mul, Units.val_mul, hAd, Sec16.ProofKSL3Two.cyc_mul_diagonal_mul_inv]
         exact Matrix.diagonal_apply_ne _ hij
     · rw [Subgroup.card_map_of_injective (MulAut.conj cM).injective]
   have hÊN : Ê ≤ Subgroup.normalizer (torusM hK hp2 : Set _) := by
@@ -243,7 +245,7 @@ theorem eq_one_of_fix_of_pow_two {X : Type} [Group X] [Finite X] {p f : ℕ} [Fa
       have hpow : yM ^ 2 ^ (p ^ f - 1).factorization 2 = 1 := by
         apply Subtype.ext
         rw [Subgroup.coe_pow, hyMlift, ← map_pow, ← hζ,
-          CFSG.RankThree.PartTwo.Sec12.KS128Move.diagUnits_pow, pow_orderOf_eq_one,
+          LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, pow_orderOf_eq_one,
           inv_pow, pow_orderOf_eq_one, inv_one, one_pow,
           CFSG.RankThree.PartTwo.Sec12.KS128Move.diagUnits_one, map_one, Subgroup.coe_one]
       have hyMtor : yM ∈ torusM hK hp2 := by
@@ -290,7 +292,7 @@ theorem ks163P6CentL3 : KS163P6CentL3 := by
         φ.symm.surjective
   have hZ : Subgroup.center L = ⊥ := Sec4.RonanK429.center_eq_bot_of_isoLThreePi hf hiso
   have hc : Function.Injective (MulAut.conj : L →* MulAut L) :=
-    CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hD3 : ¬ 3 ∣ Nat.card D := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2) (G := D)).mp hD.1.1
     rw [hn]
@@ -325,7 +327,7 @@ theorem ks163P6CentL3 : KS163P6CentL3 := by
       (Subgroup.mem_map_of_mem (MulAut.conj : L →* MulAut L) hd)
     refine hc ?_
     calc MulAut.conj (τ d) = τ * MulAut.conj d * τ⁻¹ :=
-          (CFSG.HardMathSupport.Lang.Triality.mulAut_mul_conj_mul_inv τ d).symm
+          (Fischer.mul_conj_mul_inv τ d).symm
       _ = MulAut.conj d := by rw [← hcd]; group
   exact KF163L3.eq_one_of_fix_of_pow_two hp2 hf hiso h9 hEe hE9 hD τ hτE hτD hτn
 

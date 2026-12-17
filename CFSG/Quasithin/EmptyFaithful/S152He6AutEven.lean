@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.PSL2Facts.Even
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -81,16 +82,6 @@ theorem cm_eq_self_of_mem {G : Type*} [Group G] {S : Subgroup G} {g : G} (hg : g
     simpa [mul_assoc] using this
   · intro hx
     exact S.mul_mem (S.mul_mem (S.inv_mem hg) hx) hg
-
-theorem card_subtype_ne_add_one {α : Type*} [Finite α] (a : α) :
-    Nat.card {x : α // x ≠ a} + 1 = Nat.card α := by
-  classical
-  have := Fintype.ofFinite α
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_ne',
-    Finset.card_erase_of_mem (Finset.mem_univ a)]
-  have : 0 < Fintype.card α := Fintype.card_pos_iff.2 ⟨a⟩
-  rw [Finset.card_univ] at *
-  omega
 
 theorem smul_sylow_coe {G : Type*} [Group G] (g : G) (P : Sylow 2 G) :
     ((g • P : Sylow 2 G) : Subgroup G) = cm g (P : Subgroup G) := by

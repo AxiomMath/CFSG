@@ -99,7 +99,7 @@ theorem p23E7AE6_proved : P23E7AE6 n := by
   obtain ⟨R₁, -, -, -, hR₁, -, hRD, -, -, -, -, -, -, -, -⟩ := e_decomp hc
   obtain ⟨b, hbRW, hb4⟩ := Q3T8.Asc77.Thompson.exists_orderOf_four hΩ hc.std.hW hRD
   have hbK : b ∈ tightCore R := hR₁.1 hbRW.1
-  have hbb : b * b = t := TwinPerp.sq_eq_of_orderOf_four hz hbK hb4
+  have hbb : b * b = t := U4.mul_self_eq_of_orderOf_four hz hbK hb4
   have hR₁e : R₁ ≤ Subgroup.centralizer ({e} : Set Y) :=
     hRD.2.trans (normalizer_le_centralizer_e hd)
   have hKtq : tightCore R ∈ tqMembers3 (Om R) e :=

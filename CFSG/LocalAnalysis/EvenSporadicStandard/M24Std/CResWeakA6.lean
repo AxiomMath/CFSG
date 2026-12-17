@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResEA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResSyl
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResSigma
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.StandardQuotient
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -62,7 +63,7 @@ theorem false_of_stepA
   let P : Subgroup (egQD C) := centralizer ({zt h} : Set (egQD C))
   have hψP : ∀ n : egNL L A, psi h n ∈ P := fun n =>
     mem_centralizer_singleton_iff.2 (psi_comm h n)
-  have hOodd : Odd (Nat.card (fusionOddCore (egQD C))) := odd_natCard_fusionOddCore _
+  have hOodd : Odd (Nat.card (fusionOddCore (egQD C))) := CGT.Timmesfeld75.odd_card_fusionOddCore _
   have hPodd : ¬ 2 ∣ P.index := not_two_dvd_index_of_odd_mul _ P hOodd hStepA
   have hbound : ∀ d : P, (d : egQD C) * d = 1 → (d : egQD C) ≠ 1 →
       ∀ (g : G) (hg : g ∈ normalizer (C : Set G)), qdMk C ⟨g, hg⟩ = d →

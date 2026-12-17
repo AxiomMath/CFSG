@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.GMS.TableVOfCentralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,8 +19,8 @@ theorem factorization_tableVOrderZ : tableVOrderZ.factorization 2 = 42 := by
   have : tableVOrderZ = 2 ^ 42 * (3 ^ 6 * 5 ^ 3 * 7 * 11 * 23) := by
     unfold tableVOrderZ
     ring
-  rw [this, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [this, Nat.factorization_mul (by positivity) (by positivity), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), smul_eq_mul, mul_one, add_zero]
 
 theorem tableVOrderZ_ne_twoBabyOrder : tableVOrderZ ≠ twoBabyOrder := by
@@ -55,7 +56,7 @@ theorem eq_of_forall_commute [Finite H] {a b z u : H} (hV : TableV a b z u) {c :
     refine tableVOrderZ_ne_twoBabyOrder ?_
     rw [← hcz, ← hC, inf_eq_left.mpr hle]
   rcases key with h1 | h1 | h1 | h1
-  · exact absurd h1 (ne_one_of_orderOf hc2)
+  · exact absurd h1 (fendel_ne_one hc2)
   · exact h1
   · subst h1
     exact (hzcen hcen).elim

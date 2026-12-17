@@ -4,6 +4,7 @@ public import Certificates.Data.GH74.LyThreeB
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.BigOperators.Intervals
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -28,12 +29,6 @@ theorem countIn_eq (lo hi : ℕ) (f : ℕ → Bool) :
   · rw [Nat.add_sub_cancel' h]
   · rw [Nat.sub_eq_zero_of_le h]
     simp [Finset.Ico_eq_empty_of_le h]
-
-theorem foldl_range_add (g : ℕ → ℕ) (N : ℕ) :
-    (List.range N).foldl (fun a j => a + g j) 0 = ∑ j ∈ Finset.range N, g j := by
-  induction N with
-  | zero => simp
-  | succ N ih => rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]; rfl
 
 theorem countBlocks_eq (n b : ℕ) (f : ℕ → Bool) :
     ThreeB.countBlocks n b f =

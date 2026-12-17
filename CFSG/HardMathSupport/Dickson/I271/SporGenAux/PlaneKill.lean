@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
 public import CFSG.HardMathSupport.Solomon.Coordinator.I27_1Fam
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -58,7 +61,7 @@ theorem card_imgB {B K : Subgroup X} (hperf : commutator ↥K = ⊤) :
 theorem isElemAbelian_imgB [Finite X] {p : ℕ} {B K : Subgroup X} (hB : IsElemAbelian p B) :
     IsElemAbelian p (imgB B K) :=
   CFSG.SectionRank.isElemAbelian_map
-    (i271_isElemAbelian_subgroupOf _ (i271_isElemAbelian_of_le hB inf_le_left)) _
+    (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf _ (i271_isElemAbelian_of_le hB inf_le_left)) _
 
 end Img
 
@@ -94,31 +97,6 @@ theorem isStronglyBalancedIn_of_noSig {X : Type} [Group X] {p : ℕ} {B K : Subg
 
 
 section Lift
-
-theorem commutator_mul_central_left {G : Type*} [Group G] {c : G} (hc : c ∈ Subgroup.center G)
-    (a g : G) : ⁅a * c, g⁆ = ⁅a, g⁆ := by
-  have h := Subgroup.mem_center_iff.1 hc g
-  simp only [commutatorElement_def]
-  calc a * c * g * (a * c)⁻¹ * g⁻¹ = a * (c * g) * c⁻¹ * a⁻¹ * g⁻¹ := by group
-    _ = a * (g * c) * c⁻¹ * a⁻¹ * g⁻¹ := by rw [← h]
-    _ = a * g * a⁻¹ * g⁻¹ := by group
-
-theorem commutator_mul_central_right {G : Type*} [Group G] {d : G} (hd : d ∈ Subgroup.center G)
-    (a b : G) : ⁅a, b * d⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.1 hd a⁻¹
-  simp only [commutatorElement_def]
-  calc a * (b * d) * a⁻¹ * (b * d)⁻¹ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [← h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem eq_top_of_perfect_of_central {K : Type*} [Group K] (hperf : commutator K = ⊤)
-    {H : Subgroup K} (hdec : ∀ g : K, ∃ h ∈ H, ∃ z ∈ Subgroup.center K, g = h * z) : H = ⊤ := by
-  rw [eq_top_iff, ← hperf, commutator, Subgroup.commutator_le]
-  intro a _ b _
-  obtain ⟨ha, hha, za, hza, rfl⟩ := hdec a
-  obtain ⟨hb, hhb, zb, hzb, rfl⟩ := hdec b
-  rw [commutator_mul_central_left hza, commutator_mul_central_right hzb, commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hha hhb) (H.inv_mem hha)) (H.inv_mem hhb)
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -175,8 +153,8 @@ theorem caseA_of_pFixGen {p : ℕ} {K B : Subgroup X} (hH : I271Hyp p K B)
   obtain ⟨T, hTgen, hT⟩ := hF
   set Cb : Subgroup X := B ⊓ Subgroup.centralizer (K : Set X) with hCb
   have hCbel : IsElemAbelian p Cb := i271_isElemAbelian_of_le hBel inf_le_left
-  obtain ⟨c, hcard⟩ := i271_exists_card_eq hp hCbel
-  have hc2 : 2 ≤ c := by rw [← i271_pRank_eq hp hCbel hcard]; exact hc
+  obtain ⟨c, hcard⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hCbel
+  have hc2 : 2 ≤ c := by rw [← Solomon.LocalBalance.pRank_eq_of_card hp hCbel hcard]; exact hc
   set H' : Subgroup ↥K := (coreIn p 3 B K).subgroupOf K with hH'
   have claim1 : ∀ σ ∈ T, ∃ k : ↥K, k ∈ H' ∧
       (QuotientGroup.mk k : ↥K ⧸ Subgroup.center ↥K) = σ := by
@@ -196,7 +174,7 @@ theorem caseA_of_pFixGen {p : ℕ} {K B : Subgroup X} (hH : I271Hyp p K B)
         exact Subgroup.mem_subgroupOf.2 hxC.2
       exact MonoidHom.mem_ker.1 hker
     have hQel : IsElemAbelian p Q := i271_isElemAbelian_of_le hBel hQB
-    obtain ⟨j, hj⟩ := i271_exists_card_eq hp hQel
+    obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hQel
     have hCQ : Cb ≤ Q := le_sup_left
     have hxQ : x ∈ Q := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
     have hcj : c ≤ j := by
@@ -210,7 +188,7 @@ theorem caseA_of_pFixGen {p : ℕ} {K B : Subgroup X} (hH : I271Hyp p K B)
       rw [Subgroup.eq_of_le_of_card_ge hCQ hle]
       exact hxQ
     have hj3 : 3 ≤ j := by omega
-    have hQrank : 3 ≤ CFSG.Open.pRank p Q := by rw [i271_pRank_eq hp hQel hj]; exact hj3
+    have hQrank : 3 ≤ CFSG.Open.pRank p Q := by rw [Solomon.LocalBalance.pRank_eq_of_card hp hQel hj]; exact hj3
     have hkQ : (k : X) ∈ Subgroup.centralizer (Q : Set X) := by
       rw [Subgroup.mem_centralizer_iff]
       intro q hq'
@@ -240,7 +218,7 @@ theorem caseA_of_pFixGen {p : ℕ} {K B : Subgroup X} (hH : I271Hyp p K B)
         H'.map (QuotientGroup.mk' (Subgroup.center ↥K)) := hmap ▸ Subgroup.mem_top _
     obtain ⟨h, hh, hhg⟩ := hg
     refine ⟨h, hh, h⁻¹ * g, QuotientGroup.eq.1 hhg, by group⟩
-  have hH'top : H' = ⊤ := eq_top_of_perfect_of_central hperf hdec
+  have hH'top : H' = ⊤ := ChevQ.E6Three.KSNotAll24.eq_top_of_mul_center hperf hdec
   intro x hx
   have : (⟨x, hx⟩ : ↥K) ∈ H' := hH'top ▸ Subgroup.mem_top _
   exact Subgroup.mem_subgroupOf.1 this

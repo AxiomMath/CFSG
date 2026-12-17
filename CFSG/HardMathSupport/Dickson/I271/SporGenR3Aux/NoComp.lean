@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Inner
 public import CFSG.HardMathSupport.Dickson.I271.ChevPBal
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterStep
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -7,6 +7,7 @@ public import CFSG.StronglyEmbedded.BenderUnitaryBorel
 import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -52,23 +53,11 @@ theorem relIndex_map_mulEquiv (e : L ≃* Y) (H K : Subgroup L) :
   rw [relIndex_map_map, show (e.toMonoidHom).ker = ⊥ from
     (MonoidHom.ker_eq_bot_iff _).2 e.injective, sup_bot_eq, sup_bot_eq]
 
-omit [Finite L] [Finite Y] in
-theorem not_comm_of_fusionBenderBorel {q k : ℕ} (hB : fusionBenderBorel Y q k) (hq : 2 ≤ q)
-    (hk : 2 ≤ k) (Q : Sylow 2 Y)
-    (hQ : ∀ a ∈ (Q : Subgroup Y), ∀ b ∈ (Q : Subgroup Y), a * b = b * a) : False := by
-  obtain ⟨-, -, -, hZ, hQcard⟩ := hB Q
-  have htop : center (Q : Subgroup Y) = ⊤ :=
-    eq_top_iff.2 fun z _ => mem_center_iff.2 fun g => Subtype.ext (hQ _ g.2 _ z.2)
-  rw [htop, card_top, hQcard] at hZ
-  have h1 : q ^ 2 ≤ q ^ k := Nat.pow_le_pow_right (by omega) hk
-  have h2 : q < q ^ 2 := by nlinarith
-  omega
-
 end Positioning
 
 theorem three_dvd_card_psl2 {f : ℕ} (hf : f ≠ 0) :
     3 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f)) := by
-  rw [CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even hf]
+  rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf]
   refine Dvd.dvd.mul_left ?_ _
   have h4 : (2 ^ f) ^ 2 % 3 = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, Nat.pow_mod]
@@ -196,13 +185,13 @@ theorem bender_pair_linear
   · exfalso
     have : Finite (PSU3 2 f) := Finite.of_injective _ e.symm.injective
     have hBB := (bender_psu3_borel_full f hf).map_mulEquiv e.symm
-    refine not_comm_of_fusionBenderBorel hBB ?_ (by norm_num) Q hQab
+    refine CGT.PushingUpLit.T2KSW.false_of_fusionBenderBorel_of_abelian hBB ?_ (by norm_num) Q hQab
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
   · exfalso
     have : Finite (Sz b) := Finite.of_injective _ e.symm.injective
     have hBB := (bender_suzuki_borel_full b hb).map_mulEquiv e.symm
-    refine not_comm_of_fusionBenderBorel hBB ?_ (le_refl 2) Q hQab
+    refine CGT.PushingUpLit.T2KSW.false_of_fusionBenderBorel_of_abelian hBB ?_ (le_refl 2) Q hQab
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ (2 * b + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
 

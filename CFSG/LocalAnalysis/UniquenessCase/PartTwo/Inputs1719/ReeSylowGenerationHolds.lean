@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Orders.Ree
 public import CFSG.Goldschmidt.Steps.GoldType
 public import CFSG.Adapters.StatedPSLTwo
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 

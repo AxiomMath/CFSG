@@ -3,8 +3,6 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1FiveLeaf
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1SevenKit
 public import Certificates.Data.CFSGNative.Timmesfeld.Co1Seven
-public import Certificates.Certificate2043
-public import Certificates.Certificate3024
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1FiveKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Plane
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
@@ -20,8 +18,7 @@ open Timmesfeld.Co1Five (Plan planOK planOKv tupImgs candList stages stagesAux s
   colsToRows slotCols phiRows orbImg xsOf slotVal)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F (μG μG_apply μG_injective planOKv_map
   stagesAux_mem hX_GA mem_certVecs_iff contains_xs colsMat mul_colsMat rowsMatrix_colsToRows
-  take_map_orbImg commGL_pow validRows_mul' validRows_one validRows_pow validRows_colsToRows
-  rows_eq_of_mrep)
+  take_map_orbImg commGL_pow validRows_one validRows_pow validRows_colsToRows rows_eq_of_mrep)
 
 local notation "Rows" => CFSG.Sporadic.Co1Schreier.Native.Rows
 

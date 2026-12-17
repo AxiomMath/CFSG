@@ -19,7 +19,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrOrth
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddB
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenE6
@@ -43,7 +42,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -117,10 +115,8 @@ public import CFSG.RankThree.PartOne.Mult.Sec68
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
 public import Certificates.Certificate7095
 public import Certificates.Certificate9415
 public import Certificates.Kernel.J4Count.Cent11Base
@@ -141,7 +137,7 @@ theorem s21_22R3F3SzQ5T_dataOfSetup
   have h66 := PartTwo.Three.r6_6_dataOfSetup hS hUC hC S
   have h201 := s20_1_124 _ h66 listBNonabelian
   have h202 := s20_2_of _
-    (K318.k318_of_mitchell CFSG.RankThree.SubgroupLists.mitchellPartThree_holds) h201
+    (K318.k318_of_mitchell CFSG.RankThree.SubgroupLists.mitchellPartThree_of_noFourPair) h201
   have h203 := s20_3_of _ h201 h202 listBNonabelian
     CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog_holds quasisimpleDichotomy_holds
     (uc22p20h_five _ threeNoncentralFact_holds)

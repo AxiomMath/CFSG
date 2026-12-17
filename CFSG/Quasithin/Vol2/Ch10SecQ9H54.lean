@@ -12,25 +12,9 @@ open scoped commutatorElement
 
 variable {Y : Type} [Group Y]
 
-theorem map_normal {O : Subgroup Y} [O.Normal] {P : Subgroup ↥O} [hP : P.Characteristic] :
-    (P.map O.subtype).Normal := by
-  constructor
-  rintro _ ⟨x, hx, rfl⟩ y
-  have h := (Subgroup.characteristic_iff_map_eq.mp hP) (MulAut.conjNormal y)
-  have hx' : MulAut.conjNormal y x ∈ P := by
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  exact ⟨_, hx', by simp [MulAut.conjNormal_apply]⟩
-
-omit [Group Y] in
-theorem map_frattini_mulEquiv {R : Type*} [Group R] (e : R ≃* R) :
-    (frattini R).map (e : R →* R) = frattini R := by
-  rw [← MulEquiv.toMonoidHom_eq_coe]
-  exact Subgroup.characteristic_iff_map_eq.mp inferInstance e
-
 noncomputable def frattiniConj (V : Subgroup Y) [V.Normal] : Y →* MulAut (↥V ⧸ frattini ↥V) where
   toFun g := QuotientGroup.congr (frattini ↥V) (frattini ↥V) (MulAut.conjNormal g)
-    (map_frattini_mulEquiv _)
+    (LocalAnalysis.NilpotentFrattiniAction.map_frattini_mulEquiv _)
   map_one' := by
     ext x
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
@@ -45,7 +29,7 @@ noncomputable def frattiniConj (V : Subgroup Y) [V.Normal] : Y →* MulAut (↥V
 theorem frattiniConj_mk (V : Subgroup Y) [V.Normal] (g : Y) (x : ↥V) :
     frattiniConj V g (x : ↥V ⧸ frattini ↥V) =
       ((MulAut.conjNormal g x : ↥V) : ↥V ⧸ frattini ↥V) :=
-  QuotientGroup.congr_mk _ _ _ (map_frattini_mulEquiv _) x
+  QuotientGroup.congr_mk _ _ _ (LocalAnalysis.NilpotentFrattiniAction.map_frattini_mulEquiv _) x
 
 theorem actsTrivially_of_frattiniConj_eq_one {V : Subgroup Y} [V.Normal] {y : Y}
     (hy : frattiniConj V y = 1) : ActsTriviallyOnFrattiniQuotient V y := by
@@ -135,7 +119,7 @@ theorem mul_conj_mem_frattiniIn (hq2 : q ≠ 2) {P : Subgroup ↥(CFSG.pCore q Y
       d * (w * d * w⁻¹) ∈ frattiniIn (P.map (CFSG.pCore q Y).subtype) := by
   set V := P.map (CFSG.pCore q Y).subtype with hV
   have : P.Characteristic := hsc.characteristic
-  have : V.Normal := map_normal
+  have : V.Normal := RankThree.PartOne.Sec1510.normal_map_of_characteristic
   have : Fact (IsPGroup q ↥V) := ⟨isPGroup_map P⟩
   have hel : IsElementaryAbelian q (↥V ⧸ frattini ↥V) := CFSG.isElementaryAbelian_quotient_frattini
   set ρ := frattiniConj V with hρ

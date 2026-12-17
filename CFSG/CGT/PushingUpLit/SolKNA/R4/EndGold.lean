@@ -6,6 +6,8 @@ public import CFSG.Goldschmidt75.CorollaryA2
 import CFSG.CGT.PushingUpLit.SolKNA.R4.QuatAlg
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Std
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -54,9 +56,9 @@ theorem StdR.exists_commutator_eq (h : StdR r R S t T) :
     h.datum.sylow_core.1 (hmem _)
   have hsq : f (QuaternionGroup.a ((2 ^ (r - 2) : ℕ) : ZMod (2 * 2 ^ (r - 2)))) *
       f (QuaternionGroup.a ((2 ^ (r - 2) : ℕ) : ZMod (2 * 2 ^ (r - 2)))) = 1 := by
-    rw [← map_mul, QSub.Alg.a_n_mul_self, map_one]
+    rw [← map_mul, a_n_mul_self, map_one]
   have hne : f (QuaternionGroup.a ((2 ^ (r - 2) : ℕ) : ZMod (2 * 2 ^ (r - 2)))) ≠ 1 := fun h1 =>
-    QSub.Alg.a_n_ne_one (hfinj (h1.trans (map_one f).symm))
+    TL4.LinkDisc.B2b.quat_a_n_ne_one (hfinj (h1.trans (map_one f).symm))
   rw [← map_commutatorElement, hc]
   rcases h.isUniqueInvolution.unique _ hw hsq with h1 | h1
   · exact absurd h1 hne
@@ -74,69 +76,8 @@ theorem StdR.mem_commutator_centralizer (h : StdR r R S t T) {B : Subgroup G}
 
 namespace Gold
 
-theorem genFittingFStar_le_commutator [IsSimpleGroup (genFittingFStar G)]
-    (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) :
-    genFittingFStar G ≤ ⁅genFittingFStar G, genFittingFStar G⁆ := by
-  have hFn : (genFittingFStar G).Normal := genFittingFStar_normal G
-  obtain ⟨a, b, hab⟩ := hnab
-  refine genFittingFStar_le_of_normal ⟨a, b, hab⟩ (by infer_instance)
-    (Subgroup.commutator_mem_commutator a.2 b.2) fun h1 => hab ?_
-  rw [commutatorElement_eq_one_iff_mul_comm] at h1
-  exact Subtype.ext h1
-
 section Abel
 
-
-theorem mem_of_stronglyClosed_abelian_fstar [IsSimpleGroup (genFittingFStar G)]
-    (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) (hO : classicalInvolutionOddCore G = ⊥)
-    (T : Sylow 2 G) {A : Subgroup G} (hAT : A ≤ (T : Subgroup G)) (hAab : IsMulCommutative A)
-    (hcl : fusionStronglyClosed (A : Set G) (T : Subgroup G))
-    (hFA : genFittingFStar G ≤ Subgroup.normalClosure (A : Set G)) {x : G}
-    (hxT : x ∈ (T : Subgroup G)) (hxF : x ∈ genFittingFStar G) (hx2 : x * x = 1) : x ∈ A := by
-  obtain ⟨-, hb, -⟩ := CFSG.Milestones.cl_lit_goldschmidt_strongly_closed_abelian G T A hAT hAab hcl
-  set M : Subgroup G := Subgroup.normalClosure (A : Set G) with hM
-  set F : Subgroup G := genFittingFStar G with hFdef
-  have hMn : M.Normal := Subgroup.normalClosure_normal
-  have hFn : F.Normal := genFittingFStar_normal G
-  have hO' : goldschmidtOddCore G = ⊥ := hO
-  have hodd : goldschmidtOddCore ↥M = ⊥ :=
-    CFSG.Goldschmidt.G310.goldschmidtOddCore_eq_bot_of_isSubnormal hO' hMn.isSubnormal
-  set π := QuotientGroup.mk' (goldschmidtOddCore ↥M) with hπ
-  have hπinj : Function.Injective π := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']
-    exact hodd
-  set K : Subgroup (↥M ⧸ goldschmidtOddCore ↥M) := (F.subgroupOf M).map π with hK
-  have hKn : K.Normal := (Subgroup.normal_subgroupOf).map π (QuotientGroup.mk'_surjective _)
-  let e : ↥K ≃* ↥F :=
-    (Subgroup.equivMapOfInjective (F.subgroupOf M) π hπinj).symm.trans
-      (Subgroup.subgroupOfEquivOfLe hFA)
-  have hKs : IsSimpleGroup ↥K := e.isSimpleGroup
-  have hKnab : ∃ a b : ↥K, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hnab
-    refine ⟨e.symm a, e.symm b, fun h' => hab (e.symm.injective ?_)⟩
-    rw [map_mul, map_mul, h']
-  obtain ⟨hquasi, -⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hKnab
-  have hcomp : IsComponentOf K ⊤ :=
-    ⟨le_top, IsSubnormal.step le_top inferInstance (IsSubnormal.refl ⊤),
-      Group.isPerfect_def.mp hquasi.1, hquasi.2.1⟩
-  have hKE : K ≤ goldschmidtLayer (↥M ⧸ goldschmidtOddCore ↥M) := le_sSup hcomp
-  set xm : ↥M := ⟨x, hFA hxF⟩ with hxm
-  have hxK : π xm ∈ K := Subgroup.mem_map.mpr ⟨xm, Subgroup.mem_subgroupOf.mpr hxF, rfl⟩
-  have hxsub : xm ∈ (T : Subgroup G).subgroupOf M := Subgroup.mem_subgroupOf.mpr hxT
-  have hy2 : π xm ^ 2 = 1 := by
-    have : xm ^ 2 = 1 := Subtype.ext (by simpa [sq] using hx2)
-    rw [← map_pow, this, map_one]
-  have hyc : π xm ∈ Subgroup.closure {u | u ∈ ((T : Subgroup G).subgroupOf M).map π ⊓
-      goldschmidtLayer (↥M ⧸ goldschmidtOddCore ↥M) ∧ u ^ 2 = 1} :=
-    Subgroup.subset_closure ⟨⟨Subgroup.mem_map.mpr ⟨xm, hxsub, rfl⟩, hKE hxK⟩, hy2⟩
-  have hyA : π xm ∈ (A.subgroupOf M).map π := by
-    rw [hb]
-    exact Subgroup.mem_sup_right hyc
-  obtain ⟨a, haA, hae⟩ := Subgroup.mem_map.1 hyA
-  have hax : a = xm := hπinj hae
-  have haA' : (a : G) ∈ A := Subgroup.mem_subgroupOf.1 haA
-  rw [hax] at haA'
-  exact haA'
 
 end Abel
 

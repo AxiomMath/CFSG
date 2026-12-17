@@ -28,7 +28,7 @@ private theorem bridgeOK_parts :
     ((((((gensOK = true ∧ (∀ w, w ∈ bridgeWords → wordOK w = true)) ∧ bridgeWords.length = 6) ∧
         bridgePts.length = 50) ∧ bridgePts.Nodup) ∧ (∀ p, p ∈ bridgePts → p < 1408)) ∧
       (∀ k, k < 6 → bridgeWordOK bridgeWords[k]! HNUnitaryBridge.smallPerms[k]! = true)) := by
-  have h : bridgeOK = true := Certificates.certificate442201
+  have h : bridgeOK = true := CertificateChecks.Batch442201.bridge_0
   simp only [bridgeOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range] at h
   exact h
 
@@ -43,7 +43,7 @@ theorem bridgePt_val (l : Fin 50) : ((bridgePt l : Fin 1408) : ℕ) = bridgePts[
     rw [getElem!_pos bridgePts (l : ℕ) hl]; exact List.getElem_mem hl
   have h := hlt _ hmem
   unfold bridgePt
-  rw [Fin.ofNat_eq_cast, Fin.coe_natCast_eq_mod, Nat.mod_eq_of_lt h]
+  rw [Fin.ofNat_eq_cast, Fin.val_natCast, Nat.mod_eq_of_lt h]
 
 theorem bridgePt_injective : Function.Injective bridgePt := by
   obtain ⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, hlen50⟩, hnd⟩, -⟩, -⟩ := bridgeOK_parts

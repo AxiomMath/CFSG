@@ -120,7 +120,7 @@ theorem finrank_eigSpace_zMat (h2 : (2 : K) ≠ 0) (N : Finset (Fin n)) :
   set w : Fin n → K := fun a => if a ∈ N then 0 else 2 with hw
   have hker : eigSpace (zMat K n N) (-1) = LinearMap.ker (Matrix.toLin' (Matrix.diagonal w)) := by
     ext v
-    rw [mem_eigSpace_zMat_neg_one h2, LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [mem_eigSpace_zMat_neg_one h2, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     constructor
     · intro h
       funext a
@@ -138,6 +138,7 @@ theorem finrank_eigSpace_zMat (h2 : (2 : K) ≠ 0) (N : Finset (Fin n)) :
   have hr : finrank K (LinearMap.range (Matrix.toLin' (Matrix.diagonal w))) =
       Fintype.card {a // w a ≠ 0} := by
     rw [← Matrix.rank_diagonal w]
+    rw [Matrix.rank_eq_finrank_range_toLin _ (Pi.basisFun K (Fin n)) (Pi.basisFun K (Fin n))]
     rfl
   have hc : Fintype.card {a // w a ≠ 0} = n - N.card := by
     have : Fintype.card {a // w a ≠ 0} = Fintype.card {a // a ∉ N} :=
@@ -511,3 +512,29 @@ theorem weylGraph_adj {T T' : Pair n} :
 end Pairs
 
 end CFSG.ClassicalInvolution.Models
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.C25X
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Models
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.C25X.zMat_pair02_u : zMat F 4 ({0, 2} : Finset (Fin 4)) = Matrix.diagonal ![-1, 1, -1, 1] := by
+  ext a b
+  fin_cases a <;> fin_cases b <;> simp [zMat]
+
+end CFSG.ClassicalInvolution.Asc77.C25X
+
+namespace CFSG.ClassicalInvolution.Asc77.C25X
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Models
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.C25X.zMat_pair01_u : zMat F 4 ({0, 1} : Finset (Fin 4)) = Matrix.diagonal ![-1, -1, 1, 1] := by
+  ext a b
+  fin_cases a <;> fin_cases b <;> simp [zMat]
+
+end CFSG.ClassicalInvolution.Asc77.C25X

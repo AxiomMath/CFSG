@@ -9,6 +9,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Finset.Card_2
 
 public section
 
@@ -34,13 +36,8 @@ theorem mem_annS {A : Finset Nat} {φ : Nat} :
 
 theorem chi_xor (φ x y : Nat) : chi φ (x ^^^ y) = chi φ x * chi φ y := by
   unfold chi
-  rw [form_xor_right]
+  rw [CFSG.SmithL6.Kernel.form_xor]
   cases form φ x <;> cases form φ y <;> simp
-
-theorem form_zero (φ : Nat) : form φ 0 = false := by
-  unfold form
-  rw [Nat.and_zero]
-  rfl
 
 theorem form_two_pow {b : Nat} (hb : b < 6) (x : Nat) : form (2 ^ b) x = x.testBit b := by
   unfold form par
@@ -68,13 +65,13 @@ theorem sum_chi_forms {x : Nat} (hx : x < 64) :
     ∑ φ ∈ range 64, chi φ x = if x = 0 then 64 else 0 := by
   by_cases h0 : x = 0
   · subst h0
-    simp [chi, form_zero]
+    simp [chi, CFSG.SmithL6.Kernel.form_zeroP]
   · rw [ite_eq_right h0]
     obtain ⟨b, hb, hxb⟩ := exists_bit x hx h0
     have hb64 : 2 ^ b < 64 := Nat.lt_of_lt_of_le (Nat.pow_lt_pow_right (by omega) hb) (by omega)
     refine sum_flip (fun φ => φ ^^^ 2 ^ b) (fun φ hφ => ?_) (fun φ _ => ?_) (fun φ _ => ?_)
     · rw [Finset.mem_range] at hφ ⊢
-      exact xor_lt64 hφ hb64
+      exact Certificates.Kernel.RouteCK.xor_lt64 hφ hb64
     · simp only [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
     · unfold chi
       rw [form_xor_left, form_two_pow hb, hxb]
@@ -125,7 +122,7 @@ theorem card_mul_annInter {A B : Finset Nat} (hA : XorClosed A) (hB : XorClosed 
     rw [Finset.sum_congr rfl fun a _ => Finset.sum_comm]
     have e : ∀ a ∈ A, ∀ b ∈ B, ∑ φ ∈ range 64, chi φ (a ^^^ b) = if a = b then 64 else 0 :=
       fun a ha b hb => by
-        rw [sum_chi_forms (xor_lt64 (Finset.mem_range.mp (hA.1 ha))
+        rw [sum_chi_forms (Certificates.Kernel.RouteCK.xor_lt64 (Finset.mem_range.mp (hA.1 ha))
           (Finset.mem_range.mp (hB.1 hb)))]
         by_cases hab : a = b
         · subst hab
@@ -217,7 +214,7 @@ theorem comb_four (a b c : Nat) : comb a b c 4 = c := by
 theorem comb_lt {a b c : Nat} (ha : a < 64) (hb : b < 64) (hc : c < 64) (d : Nat) :
     comb a b c d < 64 := by
   unfold comb
-  refine xor_lt64 (xor_lt64 ?_ ?_) ?_ <;> split <;> omega
+  refine Certificates.Kernel.RouteCK.xor_lt64 (Certificates.Kernel.RouteCK.xor_lt64 ?_ ?_) ?_ <;> split <;> omega
 
 theorem mem_span {a b c x : Nat} (ha : a < 64) (hb : b < 64) (hc : c < 64) :
     x ∈ setM (spanMask a b c) ↔ ∃ d < 8, comb a b c d = x := by
@@ -242,8 +239,8 @@ theorem xorClosed_span {a b c : Nat} (ha : a < 64) (hb : b < 64) (hc : c < 64) :
 theorem form_comb (φ a b c d : Nat) : form φ (comb a b c d) =
     ((d.testBit 0 && form φ a) ^^ (d.testBit 1 && form φ b) ^^ (d.testBit 2 && form φ c)) := by
   unfold comb
-  rw [form_xor_right, form_xor_right]
-  cases d.testBit 0 <;> cases d.testBit 1 <;> cases d.testBit 2 <;> simp [form_zero]
+  rw [CFSG.SmithL6.Kernel.form_xor, CFSG.SmithL6.Kernel.form_xor]
+  cases d.testBit 0 <;> cases d.testBit 1 <;> cases d.testBit 2 <;> simp [CFSG.SmithL6.Kernel.form_zeroP]
 
 theorem annMaskOf_testBit (a b c φ : Nat) : (annMaskOf a b c).testBit φ =
     (decide (φ < 64) && !form φ a && !form φ b && !form φ c) := by
@@ -301,19 +298,6 @@ theorem setM_and (M N : Nat) : setM (M &&& N) = setM M ∩ setM N := by
   ext x
   rw [Finset.mem_inter, mem_setM, mem_setM, mem_setM, Nat.testBit_and, Bool.and_eq_true]
   tauto
-
-theorem card_filter_range (p : Nat → Bool) (n : Nat) :
-    ((range n).filter fun x => p x = true).card = (List.range n).countP p := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.range_add_one, Finset.filter_insert, List.range_succ, List.countP_append, ← ih]
-    by_cases h : p n = true
-    · rw [ite_eq_left h, Finset.card_insert_of_notMem (fun hm => by
-        simp at hm)]
-      simp [h]
-    · rw [ite_eq_right h]
-      simp [h]
 
 theorem getD_map_false {α : Type} (o : Option α) (P : α → Bool) :
     (o.map P).getD false = o.any P := by

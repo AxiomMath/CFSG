@@ -104,7 +104,7 @@ variable {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow
 theorem E4FrameAt.isElemAbelian (hL : TightLargeHypR r n Y R S t)
     (hF : E4FrameAt R t J K' u x y x') :
     IsElemAbelian 2 (Subgroup.closure ({t, u, x * y * x'} : Set Y)) :=
-  T8T.isElemAbelian_closure_three hL.datum.isUniqueInvolution_core.sq hF.invJ.sq
+  ConnectedA2.isElemAbelian_closure_triple hL.datum.isUniqueInvolution_core.sq hF.invJ.sq
     (hF.sq_s hL.datum.isUniqueInvolution_core.sq hF.invJ.sq) hF.comm_tu hF.comm_ts hF.comm_us
 
 theorem E4FrameAt.natCard (hL : TightLargeHypR r n Y R S t) (hF : E4FrameAt R t J K' u x y x') :

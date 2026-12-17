@@ -31,7 +31,7 @@ theorem img_inter_eq (hS : Sit H M S) (hI : CaseI H M) {δ l ε : Geo H M} (c : 
   have hlε : l ∈ nbrs ε := mem_nbrs_symm.mpr hε
   have hZU : Zv δ ≤ Vn δ ⊓ Vn ε :=
     le_inf (Zv_le_Vn_S5 hS hδ)
-      ((Zv_le_Zv_of_nbr hS hδ hl).trans (Zv_le_Vn hlε))
+      ((Zv_le_Zv_of_nbr hS hδ hl).trans (S34.Zv_le_Vn_nbr hlε))
   have hUV : Vn δ ⊓ Vn ε ≤ Vn δ := inf_le_left
   have hnorm : stab l ≤ Subgroup.normalizer ((Vn δ ⊓ Vn ε : Subgroup G) : Set G) :=
     C1.stab_le_normalizer_inter hS hδ hl hlε hne

@@ -81,7 +81,7 @@ theorem false_of_layerCommutes (hs : Std8 Ω K J S R T W z t) (hS4 : MuIsoS4 Ω 
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hP : PartIHyp Ω := ⟨hΩ, hs.stand.cls, hs.stand.aEmpty⟩
   have hW := hs.hW.1
-  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.thompsonKey hP W hW, hs.stand.aEmpty⟩
+  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.Sec7.l7_1Key hP W hW, hs.stand.aEmpty⟩
   obtain ⟨P, hPD, M, hMΩ, hPM, hMK, hMJ, hnot⟩ := s26_exists_third hs φ
   obtain ⟨u, hu⟩ := hΩ.exists_uniqueInvolution hMΩ
   have hcent' := hcent P hPD M hMΩ hPM.1 hMK hMJ u hu

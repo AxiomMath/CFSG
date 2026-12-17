@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Blocks
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.B2FactorizationOffender
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Char
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,23 +25,6 @@ theorem le_pCoreOf_sup_of_inf_le {K R P : Subgroup G} (hR : IsPGroup 2 R)
     (isPGroup_of_le_sup hR hRK hP ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le hKP))
 
 omit [Finite G] in
-theorem le_normalizer_inf_centralizer {H W : Subgroup G}
-    (hHW : H ≤ Subgroup.normalizer (W : Set G)) :
-    H ≤ Subgroup.normalizer
-      ((H ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := fun _ hh =>
-  Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hh, B2F.normalizer_le_normalizer_centralizer W (hHW hh)⟩
-
-omit [Finite G] in
-theorem le_centralizer_omegaOneCenterOf (X : Subgroup G) :
-    X ≤ Subgroup.centralizer (omegaOneCenterOf X : Set G) := by
-  intro q hq
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  exact (Subgroup.mem_centralizer_iff.mp (A4.centerOf_le_centralizer _
-    (A4.omegaOneCenterOf_le_centerOf _ hv)) q hq).symm
-
-omit [Finite G] in
 theorem le_pCoreOf_or_le {K N : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K))
     (hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥) (hNK : N ≤ K)
     (hKN : K ≤ Subgroup.normalizer (N : Set G)) (hON : pCoreOf 2 K ≤ N) :
@@ -53,7 +37,7 @@ theorem le_pCoreOf_or_le {K N : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ C
     exact (Subgroup.mem_normalizer_iff.mp (hKN k.2) n).mp hn
   have hM : ((N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))).Normal :=
     hN.map _ (QuotientGroup.mk'_surjective _)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
     ((N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))) with h | h
   · left
     intro x hx
@@ -131,12 +115,12 @@ theorem omegaOneCenter_le_of_charTwo (hyp : MultipleCentralizerHypothesis G T)
   have hQT : Q ≤ T := hC.pCoreOf_le_T hyp h12 c hRK
   have hCQ : (K ⊔ R) ⊓ Subgroup.centralizer (Q : Set G) ≤ Q := by
     refine L15420.le_pCoreOf_sup_of_inf_le hR2 hRK inf_le_left
-      (L15420.le_normalizer_inf_centralizer
+      (normalizer_inf_centralizer
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ R))) ?_
     rintro x ⟨hxK, -, hxC⟩
-    exact hK ⟨hxK, Subgroup.centralizer_le (pCoreOf_le_pCoreOf_sup hRK) hxC⟩
+    exact hK ⟨hxK, Subgroup.centralizer_le (pCoreOf_le_pCoreOf_sup_of_normalizer hRK) hxC⟩
   intro z hz
-  have hzT := L15420.omegaOneCenter_le_center T hz
+  have hzT := B2F.omegaOneCenter_le_inf_centralizer T hz
   have hzC : ∀ q ∈ Q, q * z = z * q := fun q hq =>
     Subgroup.mem_centralizer_iff.mp hzT.2 q (hQT hq)
   have hzR : z ∈ R := c.omegaOneCenter_le_R hyp hz
@@ -160,9 +144,9 @@ theorem inf_centralizer_V_le (facts : Facts15420) (h8 : Stmt1548 G T)
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ R)).trans
       (A4.normalizer_le_normalizer_omegaOneCenterOf _)
   have hOV : pCoreOf 2 K ≤ Subgroup.centralizer (V : Set G) :=
-    (pCoreOf_le_pCoreOf_sup hRK).trans (L15420.le_centralizer_omegaOneCenterOf _)
+    (pCoreOf_le_pCoreOf_sup_of_normalizer hRK).trans (AGLEmbedding.AscTenThree.le_centralizer_omegaOneCenterOf_self _)
   rcases L15420.le_pCoreOf_or_le hC.quasisimple (hC.center_eq_bot facts) inf_le_left
-    (L15420.le_normalizer_inf_centralizer (le_sup_left.trans hKRV))
+    (normalizer_inf_centralizer (le_sup_left.trans hKRV))
     (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K) hOV) with h | h
   · exact h
   · exfalso
@@ -194,7 +178,7 @@ theorem sup_inf_centralizer_V_le (facts : Facts15420) (h8 : Stmt1548 G T)
       (A4.normalizer_le_normalizer_omegaOneCenterOf _)
   have hCK := hC.inf_centralizer_V_le facts h8 hyp h12 c hK hRK
   refine L15420.le_pCoreOf_sup_of_inf_le (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hRK
-    inf_le_left (L15420.le_normalizer_inf_centralizer hKRV) ?_
+    inf_le_left (normalizer_inf_centralizer hKRV) ?_
   rintro x ⟨hxK, -, hxC⟩
   exact hCK ⟨hxK, hxC⟩
 

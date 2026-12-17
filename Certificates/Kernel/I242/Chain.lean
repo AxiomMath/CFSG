@@ -29,9 +29,6 @@ theorem chain_k : i242ChainCheck = true := by
   rw [rawOrbitSizesK_sound bindsY permY Y.hl]
   decide +kernel
 
-open Certificates in
-theorem cert13506 : CFSG.HardMathSupport.Solomon.Coordinator.i242ChainCheck = true := chain_k
-
 end CertificateChecks.KernelI242
 
 end

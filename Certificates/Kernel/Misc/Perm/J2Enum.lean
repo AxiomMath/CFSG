@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.Misc.ArrEnumSound
 public import CFSG.Certificates.Kernel.Misc.EnumBfsOfOK
 import CFSG.Certificates.Kernel.Common.ForallChunks
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
 
 set_option maxRecDepth 400000
 
@@ -118,10 +119,10 @@ theorem hvk (k : ℕ) (hk : k < 3) (i : ℕ) (hi : i = 1 ∨ i = 2) :
     vkArr k i = unpack 315 9 (VK k i) := by
   rcases hi with rfl | rfl
   · unfold vkArr
-    rw [ite_eq_left rfl, hcc k hk, hv1, conj_unpack hw (pCC k hk) pV1]
+    rw [ite_eq_left rfl, hcc k hk, hv1, CFSG.KC.Misc.ArrEnum.conj_unpack' hw (pCC k hk) pV1]
     rfl
   · unfold vkArr
-    rw [ite_eq_right (by decide), hcc k hk, hv2, conj_unpack hw (pCC k hk) pV2]
+    rw [ite_eq_right (by decide), hcc k hk, hv2, CFSG.KC.Misc.ArrEnum.conj_unpack' hw (pCC k hk) pV2]
     rfl
 
 theorem gs_size (k : ℕ) : (gensS k).size = 4 := by

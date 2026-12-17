@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2B2
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionFacts
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -17,17 +23,6 @@ section Images
 
 variable {G C : Type*} [Group G] [Group C]
 
-private theorem map_map_conj_eq (E : G →* C) (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map E = (H.map E).map (MulAut.conj (E g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-private theorem subgroupOf_map_subtype_self (M : Subgroup C) (H : Subgroup M) :
-    (H.map M.subtype).subgroupOf M = H :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective H
-
 end Images
 
 section RootGroups
@@ -37,7 +32,7 @@ variable {K : Type} [Field K]
 
 theorem rootGroup_eq_subgroupOf {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) :
     (Adjoint.f4Datum K).rootGroup γ = (rootSubgroup .F4 K γ).subgroupOf (adjointGroup .F4 K) := by
-  rw [← map_subtype_rootGroup hγ, subgroupOf_map_subtype_self]
+  rw [← map_subtype_rootGroup hγ, subgroupOf_subtype_map]
 
 theorem rootSL2_eq_sup {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) :
     rootSL2 K γ = (Adjoint.f4Datum K).rootGroup γ ⊔ (Adjoint.f4Datum K).rootGroup (-γ) := by
@@ -153,19 +148,6 @@ end RootSets
 section Graph
 
 
-theorem dualRoot_neg {t : ReeTag} {γ : Fin t.tag.rank → ℤ} (hγ : IsRoot t.tag γ) :
-    t.dualRoot (-γ) = -t.dualRoot γ := by
-  have hq : t.quadForm (-γ) = t.quadForm γ := by
-    change (-γ) ⬝ᵥ (t.tag.symmetrizedCartan *ᵥ (-γ)) = γ ⬝ᵥ (t.tag.symmetrizedCartan *ᵥ γ)
-    rw [Matrix.mulVec_neg, neg_dotProduct, dotProduct_neg, neg_neg]
-  funext j
-  have hd := (ReeTag.rootDualityCheck_spec hγ).2.1 j
-  have hm : t.dualMapInt (-γ) j = -t.dualMapInt γ j :=
-    mul_neg _ (γ (t.perm.symm j))
-  change 2 * t.dualMapInt (-γ) j / t.quadForm (-γ) = -(2 * t.dualMapInt γ j / t.quadForm γ)
-  rw [hm, hq, mul_neg]
-  exact Int.neg_ediv_of_dvd (Int.dvd_of_emod_eq_zero hd)
-
 @[expose] def psiF4 (γ : Fin (Tag.rank .F4) → ℤ) : Fin (Tag.rank .F4) → ℤ :=
   ReeTag.F4.dualRoot γ
 
@@ -176,7 +158,7 @@ theorem psiF4_psiF4 {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) : ps
   ReeTag.dualRoot_dualRoot (t := .F4) hγ
 
 theorem psiF4_neg {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) : psiF4 (-γ) = -psiF4 γ :=
-  dualRoot_neg (t := .F4) hγ
+  ChevTwo.Semi.reeDualRoot_neg (t := .F4) hγ
 
 theorem psiF4_mem_b3LeviRoots_iff {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) :
     psiF4 γ ∈ b3LeviRoots ↔ γ ∈ c3LeviRoots :=
@@ -203,7 +185,7 @@ theorem map_graphAutF4_rootGroup {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot
       subst hh
       exact ⟨c ^ 2, (congrArg Subtype.val (finiteExceptionalAut_pinnedX_short (K := K) hs c)).symm⟩
     · rintro ⟨d, hd⟩
-      obtain ⟨c, rfl⟩ := exists_sq_eq_charTwo d
+      obtain ⟨c, rfl⟩ := exists_sq_eq d
       refine ⟨⟨pinnedX .F4 K γ c, pinnedX_mem_adjointGroup γ c⟩, ⟨c, rfl⟩, ?_⟩
       exact (finiteExceptionalAut_pinnedX_short (K := K) hs c).trans (Subtype.ext hd)
   · constructor
@@ -285,12 +267,12 @@ theorem mem_rootSL2Set_iff (L : LeviModel K n M S) (J : Subgroup (adjointGroup .
     obtain ⟨v, hv, rfl⟩ := L.θ_surj γ hγ
     rw [← L.range_eq] at hm
     obtain ⟨g, rfl⟩ := hm
-    exact ⟨_, ⟨v, hv, g, rfl⟩, by rw [map_map_conj_eq, L.map_spRootSL2 hv]⟩
+    exact ⟨_, ⟨v, hv, g, rfl⟩, by rw [Timmesfeld.RankOne.map_map_conj, L.map_spRootSL2 hv]⟩
   · rintro ⟨H, ⟨v, hv, g, rfl⟩, rfl⟩
     have hm : L.E g ∈ M := by
       have h : L.E g ∈ L.E.range := ⟨g, rfl⟩
       rwa [L.range_eq] at h
-    exact ⟨L.θ v, L.θ_mem v hv, L.E g, hm, by rw [map_map_conj_eq, L.map_spRootSL2 hv]⟩
+    exact ⟨L.θ v, L.θ_mem v hv, L.E g, hm, by rw [Timmesfeld.RankOne.map_map_conj, L.map_spRootSL2 hv]⟩
 
 theorem map_mem_rootSL2Set [Finite K] [CharP K 2] (L : LeviModel K n M S) (hn : n = 2 ∨ 3 ≤ n)
     {M' : Subgroup (adjointGroup .F4 K)} {S' : Set (Fin (Tag.rank .F4) → ℤ)}
@@ -299,7 +281,7 @@ theorem map_mem_rootSL2Set [Finite K] [CharP K 2] (L : LeviModel K n M S) (hn : 
     ((J.subgroupOf M).map ι.toMonoidHom).map M'.subtype ∈ rootSL2Set K M' S' := by
   obtain ⟨H, hH, rfl⟩ := (L.mem_rootSL2Set_iff J).1 hJ
   obtain ⟨H', hH', h⟩ := exists_isSpRootSL2_map_mulEquiv hn L.equiv L'.equiv ι hH
-  rw [L.map_E_eq, subgroupOf_map_subtype_self, h, ← L'.map_E_eq]
+  rw [L.map_E_eq, subgroupOf_subtype_map, h, ← L'.map_E_eq]
   exact (L'.mem_rootSL2Set_iff _).2 ⟨H', hH', rfl⟩
 
 end LeviModel

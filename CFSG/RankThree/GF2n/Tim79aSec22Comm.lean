@@ -46,8 +46,8 @@ theorem V_inf_wOf_le_commutator : V ⊓ wOf V H ≤ ⁅wOf V H, xOf V H⁆ := by
   have hOle : ∀ x ∈ V ⊓ wOf V H, x ∈ L := by
     intro x hx
     exact ⟨hx.1, hc.pCoreH_le_normalizer_conj hh (wOf_le_pCore V H hx.2)⟩
-  obtain ⟨a, haV, haL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne inf_le_left hLV)
-  obtain ⟨b, hbU, hbL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, haV, haL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne inf_le_left hLV)
+  obtain ⟨b, hbU, hbL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have hVΩ : V ∈ omegaOf V H := ⟨1, H.one_mem, (conjSubgroup_one V).symm⟩
   have haX : a ∈ xOf V H := le_xOf hVΩ haV
   have hbX : b ∈ xOf V H := le_xOf (conjSubgroup_mem_omegaOf hh) hbU
@@ -58,7 +58,7 @@ theorem V_inf_wOf_le_commutator : V ⊓ wOf V H ≤ ⁅wOf V H, xOf V H⁆ := by
     ⟨⟨fun x y => Subtype.ext
       (S.comm_M (Subgroup.mem_inf.mp x.2).2 (Subgroup.mem_inf.mp y.2).2)⟩⟩
   have htN : a * b ∈ Subgroup.normalizer ((wOf V H ⊓ (L ⊔ Lb) : Subgroup G) : Set G) :=
-    mem_normalizer_inf (H_le_normalizer_wOf V H (xOf_le_H hc.V_le_H htX))
+    ABGLocalTools.mem_normalizer_inf (H_le_normalizer_wOf V H (xOf_le_H hc.V_le_H htX))
       (S.sup_le_normalizer_M htsup)
   have hfix : ∀ n ∈ (wOf V H ⊓ (L ⊔ Lb) : Subgroup G), (a * b) * n * (a * b)⁻¹ = n → n = 1 :=
     fun n hn hfixn => S.centralizer_mul_eq_one haV haL hbU hbL (Subgroup.mem_inf.mp hn).2

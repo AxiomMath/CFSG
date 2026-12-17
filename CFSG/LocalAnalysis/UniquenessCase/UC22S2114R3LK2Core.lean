@@ -119,7 +119,7 @@ theorem exists_trace_one_pair_of_elemAbelian_sl_four
     intro i j
     have htr : trace ((a ^ (i : ℕ) * b ^ (j : ℕ) : SpecialLinearGroup (Fin 4) K) :
         Matrix (Fin 4) (Fin 4) K) = trace (A ^ (i : ℕ) * B ^ (j : ℕ)) := by
-      rw [← Matrix.trace_toLin'_eq]
+      rw [← Matrix.trace_mulVecLin_eq]
       change LinearMap.trace K (Fin 4 → K) (ρ (a ^ (i : ℕ) * b ^ (j : ℕ))) = _
       rw [LinearMap.trace_eq_matrix_trace K bs, hmul]
       have hpow : ∀ g k, ρ (g ^ k) = (ρ g) ^ k := by
@@ -364,7 +364,7 @@ theorem exists_trace_transport_of_odd_sl_four
       trace (α x : Matrix (Fin 4) (Fin 4) K) = σ (trace (x : Matrix (Fin 4) (Fin 4) K)) := by
   let e : SpecialLinearGroup (Fin 4) K ≃* ProjectiveSpecialLinearGroup (Fin 4) K :=
     ((QuotientGroup.quotientMulEquivOfEq
-      (CFSG.RankThree.PartOne.center_SL4_eq_bot (F := K))).trans QuotientGroup.quotientBot).symm
+      (RankThree.PartOne.K159.Klein.center_sl4_eq_bot (K := K))).trans QuotientGroup.quotientBot).symm
   let β := MulAut.congr e α
   have hβ : Odd (orderOf β) := by
     rwa [show orderOf β = orderOf α from (MulAut.congr e).orderOf_eq α]
@@ -431,11 +431,11 @@ theorem fixes_elemAbelian_nine_of_odd_lieModel_psl_four
     (α : MulAut X) (hα : Odd (orderOf α)) (hαE : ∀ x ∈ E, α x ∈ E) :
     ∀ x ∈ E, α x = x := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel (by decide)
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let eSL : X ≃* SpecialLinearGroup (Fin 4) K := e.trans
     ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.RankThree.PartOne.center_SL4_eq_bot (F := K))).trans QuotientGroup.quotientBot))
+        (RankThree.PartOne.K159.Klein.center_sl4_eq_bot (K := K))).trans QuotientGroup.quotientBot))
   let β := MulAut.congr eSL α
   have hβ : Odd (orderOf β) := by rwa [(MulAut.congr eSL).orderOf_eq α]
   have hmapCard : Nat.card (E.map eSL.toMonoidHom) = 9 := by
@@ -447,7 +447,7 @@ theorem fixes_elemAbelian_nine_of_odd_lieModel_psl_four
     rw [eSL.symm_apply_apply]
   have hno : ∀ c : K, c ^ 2 + c + 1 ≠ 0 :=
     CFSG.RankThree.PartOne.KFOUT3.quad_ne_zero (by
-      have hmod : Nat.card K % 3 = 2 := by rw [hK]; exact CFSG.two_pow_mod_three_of_odd hf
+      have hmod : Nat.card K % 3 = 2 := by rw [hK]; exact GLTheoremA.T123C.two_pow_mod_three hf
       omega)
   have hfix := fixes_elemAbelian_nine_of_odd_sl_four hno (hEe.map eSL.toMonoidHom)
     hmapCard β hβ hβE
@@ -471,15 +471,15 @@ theorem commute_of_isPGroup_lieModel_psl_four_odd
     (hX : LieModel X .PSL 4 2 f) (hf : Odd f)
     {P : Subgroup X} (hP : IsPGroup 3 P) : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel (by decide)
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let eSL : X ≃* SpecialLinearGroup (Fin 4) K := e.trans
     ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.RankThree.PartOne.center_SL4_eq_bot (F := K))).trans QuotientGroup.quotientBot))
+        (RankThree.PartOne.K159.Klein.center_sl4_eq_bot (K := K))).trans QuotientGroup.quotientBot))
   let ψ := SpecialLinearGroup.toGL.comp eSL.toMonoidHom
   have hinj : Function.Injective ψ := SpecialLinearGroup.toGL_injective.comp eSL.injective
   have hcomm := CFSG.RankThree.PartTwo.Sec4.Ronan148L.comm_of_isPGroup_GL4
-    (by rw [hK]; exact CFSG.two_pow_mod_three_of_odd hf) (P.map ψ) (hP.map ψ)
+    (by rw [hK]; exact GLTheoremA.T123C.two_pow_mod_three hf) (P.map ψ) (hP.map ψ)
   intro a ha b hb
   apply hinj
   rw [map_mul, map_mul]
@@ -775,14 +775,14 @@ theorem exists_prime_order_centralizer_elemAbelian_nine_lieModel_psl_four
     {E : Subgroup X} (hEe : IsElemAbelian 3 E) (hEc : Nat.card E = 9) :
     ∃ y : X, orderOf y = p ∧ y ∈ centralizer (E : Set X) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel (by decide)
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let eSL : X ≃* SpecialLinearGroup (Fin 4) K := e.trans
     ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.RankThree.PartOne.center_SL4_eq_bot (F := K))).trans QuotientGroup.quotientBot))
+        (RankThree.PartOne.K159.Klein.center_sl4_eq_bot (K := K))).trans QuotientGroup.quotientBot))
   have hno : ∀ c : K, c ^ 2 + c + 1 ≠ 0 :=
     CFSG.RankThree.PartOne.KFOUT3.quad_ne_zero (by
-      have hmod : Nat.card K % 3 = 2 := by rw [hK]; exact CFSG.two_pow_mod_three_of_odd hf
+      have hmod : Nat.card K % 3 = 2 := by rw [hK]; exact GLTheoremA.T123C.two_pow_mod_three hf
       omega)
   obtain ⟨y, hy, hyE⟩ := exists_prime_order_centralizer_elemAbelian_nine_sl_four
     hno hp (by rwa [hK]) (E.map eSL.toMonoidHom) (hEe.map _)
@@ -980,14 +980,14 @@ theorem two_le_pRank_centralizer_nine_lieModel_psl_four_of_dvd_add_one
     2 ≤ CFSG.Open.pRank p (centralizer (E : Set X)) := by
   classical
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel (by decide)
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let eSL : X ≃* SpecialLinearGroup (Fin 4) K := e.trans
     ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.RankThree.PartOne.center_SL4_eq_bot (F := K))).trans QuotientGroup.quotientBot))
+        (RankThree.PartOne.K159.Klein.center_sl4_eq_bot (K := K))).trans QuotientGroup.quotientBot))
   obtain ⟨U, hUE, hUe, hUc⟩ :=
     exists_elemAbelian_plane_centralizer_nine_sl_four_of_dvd_add_one hp hp2 hp3
-      (by rw [hK]; exact CFSG.two_pow_mod_three_of_odd hf) (by rwa [hK])
+      (by rw [hK]; exact GLTheoremA.T123C.two_pow_mod_three hf) (by rwa [hK])
       (E.map eSL.toMonoidHom) (hEe.map _)
       (by rw [Subgroup.card_map_of_injective eSL.injective, hEc])
   let V := U.map eSL.symm.toMonoidHom
@@ -1120,8 +1120,8 @@ theorem two_le_pRank_centralizer_of_specific_section_element
   obtain ⟨z, hzC, hzord, hzE⟩ := exists_prime_order_centOverO2_inf_centralizer
     hLM hML hp hp2 hr hr2 hEL hEr hCp
   exact two_le_pRank_of_centralizing_mod_pCore hp hp2 hZ (inf_le_left.trans hML)
-    ⟨hLM yL.2, hyGC⟩ ⟨(mem_centOverO2_iff.mp hzC).1, hzE⟩ yL.2
-    ((Subgroup.orderOf_coe yL).trans hk) hzord (mem_centOverO2_iff.mp hzC).2
+    ⟨hLM yL.2, hyGC⟩ ⟨(Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hzC).1, hzE⟩ yL.2
+    ((Subgroup.orderOf_coe yL).trans hk) hzord (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hzC).2
 
 end SpecificPlaneLift
 

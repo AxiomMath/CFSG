@@ -10,6 +10,10 @@ import CFSG.Dihedral.Glauberman.DicksonMaxUp
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinearTwo
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_7
 
 public section
 
@@ -28,17 +32,6 @@ open BenderSuzuki.MatrixGroups
 
 namespace Item434RowsProof.SeitzL2
 
-theorem card_psl2_mul_gcd (F : Type) [Field F] [Finite F] :
-    Nat.card (PSL2 F) * Nat.gcd 2 (Nat.card F - 1) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  have h1 := (Subgroup.center
-    (Matrix.SpecialLinearGroup (Fin 2) F)).card_eq_card_quotient_mul_card_subgroup
-  rw [CFSG.OrderReductions.LinearOrders.card_specialLinear F 2 (by norm_num),
-    CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 2 (by norm_num)] at h1
-  change Nat.card (Matrix.SpecialLinearGroup (Fin 2) F ⧸
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) * _ = _
-  rw [← h1]
-  simp
-
 theorem gcd_two_pow_sub_one {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) :
     Nat.gcd 2 (p ^ k - 1) = if p = 2 then 1 else 2 := by
   have hpk : 1 ≤ p ^ k := Nat.one_le_pow _ _ hp.pos
@@ -52,11 +45,6 @@ theorem gcd_two_pow_sub_one {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) :
       obtain ⟨m, hm⟩ := hodd
       omega
     exact Nat.gcd_eq_left hev
-
-theorem three_dvd_of_not_dvd {s : ℕ} (hs : ¬ 3 ∣ s) : 3 ∣ s ^ 4 + s ^ 2 + 1 := by
-  have h : s % 3 = 1 ∨ s % 3 = 2 := by omega
-  rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.add_mod (s ^ 4), Nat.pow_mod, Nat.pow_mod s 2]
-  rcases h with h | h <;> rw [h]
 
 theorem cube_identity {s : ℕ} (hs : 1 ≤ s) :
     s ^ 3 * ((s ^ 3) ^ 2 - 1) = s * (s ^ 2 - 1) * (s ^ 2 * (s ^ 4 + s ^ 2 + 1)) := by
@@ -130,7 +118,7 @@ theorem card_le_three_of_pow_three {p f : ℕ} [Fact p.Prime] (hp3 : p ≠ 3)
 theorem card_le_three_of_le_range_pglAction {p f : ℕ} [Fact p.Prime] (hp3 : p ≠ 3)
     (hK : Nat.card K = p ^ f) (hf : 1 ≤ f) {E : Subgroup (MulAut (PSL2 K))}
     (hE : ∀ α ∈ E, α ^ 3 = 1) (hle : E ≤ (pglAction K).range) : Nat.card E ≤ 3 := by
-  have hinj := Item434SmallTwoOther.L264.conj_injective_psl2 K
+  have hinj := Sec8.Hering611.conj_injective_psl2 K
   have hinn : E ≤ (MulAut.conj : PSL2 K →* _).range := fun α hα =>
     CFSG.RankThree.PartTwo.KFacts.isInnerAut_of_mem_inndiag_of_pow_three (hle hα) (hE α hα)
   have hPmap : (E.comap (MulAut.conj : PSL2 K →* _)).map MulAut.conj = E :=
@@ -221,7 +209,7 @@ theorem card_eq_nine_and_closure_fixed_eq_top {p f : ℕ}
     card_le_three_of_le_range_pglAction hp3 hK hf (fun α hα => hE α hα.1) fun α hα =>
       CFSG.RankThree.PartTwo.KFacts.mem_range_pglAction_of_rightHom_eq_one hα.2
   have himg : Nat.card (E.map ψ) ≤ 3 := Item434SmallTwoOther.L264.card_map_rightHom_le_three hE
-  have hcard := Item434Alt.card_eq_card_inf_ker_mul_card_map ψ E
+  have hcard := card_eq_card_inf_ker_mul_card_map ψ E
   have hE9 : Nat.card E = 9 := by
     have : Nat.card E ≤ 3 * 3 := by rw [hcard]; exact Nat.mul_le_mul hker himg
     omega
@@ -238,7 +226,7 @@ theorem card_eq_nine_and_closure_fixed_eq_top {p f : ℕ}
   obtain ⟨t, rfl⟩ : c ∈ (MulAut.conj : PSL2 K →* _).range :=
     CFSG.RankThree.PartTwo.KFacts.isInnerAut_of_mem_inndiag_of_pow_three
       (CFSG.RankThree.PartTwo.KFacts.mem_range_pglAction_of_rightHom_eq_one hcE.2) (hE _ hcE.1)
-  have ht3 : t ^ 3 = 1 := Item434SmallTwoOther.L264.conj_injective_psl2 K
+  have ht3 : t ^ 3 = 1 := Sec8.Hering611.conj_injective_psl2 K
     (by rw [map_pow, map_one]; exact hE _ hcE.1)
   obtain ⟨φ, hφE, hφ⟩ : ∃ φ ∈ E, φ ∉ (pglAction K).range := by
     by_contra hcon
@@ -280,7 +268,7 @@ theorem card_eq_nine_and_closure_fixed_eq_top {p f : ℕ}
     have hpm : ¬ 3 ∣ p ^ (f / 3) := fun h =>
       hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
         (Nat.prime_three.dvd_of_dvd_pow h)).symm
-    obtain ⟨u, hu⟩ := three_dvd_of_not_dvd hpm
+    obtain ⟨u, hu⟩ := LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_three_dvd_four_add_sq_add_one hpm
     have hRpos : 0 < Nat.card (R : Subgroup (PSL2 K)) := Nat.card_pos
     have h3 : 3 ∣ (R : Subgroup (PSL2 K)).index := by
       refine ⟨c' * (p ^ (f / 3)) ^ 2 * u, Nat.eq_of_mul_eq_mul_left hRpos ?_⟩
@@ -288,11 +276,6 @@ theorem card_eq_nine_and_closure_fixed_eq_top {p f : ℕ}
       ring
     exact R.not_dvd_index h3
   exact hcoat.lt_iff.mp (lt_of_le_of_ne hfixH hne)
-
-omit [Finite K] in
-theorem statedScalars_subgroupOf_eq_bot [CharP K 2] :
-    (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
 
 theorem center_eq_bot_of_L2
     {X : Type} [Group X] [Finite X] (hq : IsQuasisimple X)
@@ -311,7 +294,7 @@ theorem center_eq_bot_of_L2
     have : CharP K 2 := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
     obtain ⟨φ, -, -, hD⟩ := CFSG.SectionRank.EvenCover.even_linear_perfect_odd_cover_map
       (K := K) (n := 2) le_rfl hodd (θ.trans (CFSG.SectionRank.OddCover.pslEquiv K))
-    rw [← hD, statedScalars_subgroupOf_eq_bot, Subgroup.map_bot]
+    rw [← hD, StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot, Subgroup.map_bot]
   · set π : X →* PSL2 K := θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X)) with hπ
     have hπs : Function.Surjective π := θ.surjective.comp (QuotientGroup.mk'_surjective _)
     have hker : π.ker = Subgroup.center X := by

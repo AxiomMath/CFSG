@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.IrreducibleBinaryCentralizerField
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public noncomputable section
 
@@ -45,11 +46,6 @@ theorem pow_three_eq_one_of_dim_twentyfour (hV : finrank (ZMod 2) V = 24)
   have : Fintype (Algebra.adjoin (ZMod 2) {(a : Module.End (ZMod 2) V)}) := Fintype.ofFinite _
   rw [Matrix.card_GL_field, ← Nat.card_eq_fintype_card, hcard] at hdvd
   exact not_dvd_card_GL_of_three_le hd hlt (h23.trans hdvd)
-
-theorem finite_generalLinearGroup : Finite (LinearMap.GeneralLinearGroup (ZMod 2) V) := by
-  have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V →ₗ[ZMod 2] V) := Finite.of_injective _ DFunLike.coe_injective
-  infer_instance
 
 theorem pow_three_eq_one_of_dim_twentytwo (hV : finrank (ZMod 2) V = 22)
     (H : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V))

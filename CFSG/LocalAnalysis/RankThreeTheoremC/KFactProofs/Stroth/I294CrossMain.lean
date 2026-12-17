@@ -36,13 +36,6 @@ section Assembly
 
 variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} [L.Normal]
 
-theorem I294Cross.isSylowOf_top_of_sylow {p : ℕ} [Fact p.Prime] (P : Sylow p Y) :
-    CFSG.ABGLocalTools.IsSylowOf p (P : Subgroup Y) (⊤ : Subgroup Y) := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff]
-  refine ⟨le_top, P.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact P.not_dvd_index
-
 omit [Finite Y] in
 theorem I294Cross.isMulCommutative_of_subgroupOf {H K : Subgroup Y} (hHK : H ≤ K)
     (h : IsMulCommutative ↥(H.subgroupOf K)) : IsMulCommutative ↥H :=
@@ -55,7 +48,7 @@ theorem I294Cfg.exists_sylow_not_comm {p : ℕ} {z g : Y} {D : Subgroup Y} (h : 
     ∃ S : Sylow p ↥L, ¬ IsMulCommutative (S : Subgroup ↥L) := by
   have := Fact.mk h.prime
   have hSyl : CFSG.ABGLocalTools.IsSylowOf p ((P : Subgroup Y) ⊓ L) L :=
-    (I294Cross.isSylowOf_top_of_sylow P).inf_of_le_normalizer le_top (by
+    (UniquenessCase.PartOne.Section8.k335exs_isSylowOf_top P).inf_of_le_normalizer le_top (by
       intro y _
       rw [Subgroup.mem_normalizer_iff]
       intro n

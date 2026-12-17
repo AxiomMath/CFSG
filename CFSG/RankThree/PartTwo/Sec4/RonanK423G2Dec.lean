@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofTwist
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -29,22 +31,6 @@ theorem eq_one_of_mem_center_sl2 (hL : ringChar L = 2) {A : SL2 L}
   apply Subtype.ext
   rw [← hrA, hr1, map_one]
   rfl
-
-theorem commute_of_commute_nonscalar {B X Y : Matrix (Fin 2) (Fin 2) L}
-    (hB : B 0 1 ≠ 0 ∨ B 1 0 ≠ 0 ∨ B 0 0 ≠ B 1 1) (hX : X * B = B * X) (hY : Y * B = B * Y) :
-    X * Y = Y * X := by
-  have eX : ∀ i j, (X * B) i j = (B * X) i j := fun i j => by rw [hX]
-  have eY : ∀ i j, (Y * B) i j = (B * Y) i j := fun i j => by rw [hY]
-  have x00 := eX 0 0
-  have x01 := eX 0 1
-  have x10 := eX 1 0
-  have y00 := eY 0 0
-  have y01 := eY 0 1
-  have y10 := eY 1 0
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at x00 x01 x10 y00 y01 y10
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp only [Matrix.mul_apply, Fin.sum_univ_two] <;>
-    rcases hB with hb | hc | had <;> grind
 
 theorem commute_of_commute_order_three {X A B : SL2 L} (hX3 : X ^ 3 = 1) (hX1 : X ≠ 1)
     (hAX : A * X = X * A) (hBX : B * X = X * B) : A * B = B * A := by
@@ -155,7 +141,7 @@ theorem exists_long_mul_short_split
   have hcen : ((m₀ * x * m₀⁻¹ : adjointGroup .G2 L) : ModGL .G2 L) ∈
       torusGroup .G2 L ⊔ (rootSubgroup .G2 L g2δ ⊔ rootSubgroup .G2 L (-g2δ)) := by
     rw [← toralCentralizer_torusA ht3, ← mem_centralizer_iff_toral hmz]
-    exact conj_mem_centralizer hx
+    exact ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton hx
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right _ _
     (torusGroup_le_normalizer_rootPair (K := L) isRoot_g2δ)
   have hcen' : ((m₀ * x * m₀⁻¹ : adjointGroup .G2 L) : ModGL .G2 L) ∈
@@ -192,18 +178,6 @@ end Split
 
 section Twisted
 
-theorem three_dvd_sq_sub_one' {q : ℕ} (h : 3 ∣ q + 1) : 3 ∣ q ^ 2 - 1 := by
-  have e : q ^ 2 - 1 = (q + 1) * (q - 1) := by rw [← Nat.sq_sub_sq, one_pow]
-  rw [e]
-  exact Dvd.dvd.mul_right h _
-
-theorem rhoV_mem_adjointGroup
-    {K : Type} [Field K] (A : SL2 K) :
-    rhoV K A ∈ adjointGroup .G2 K := by
-  rw [rhoV_apply]
-  exact mul_mem (mul_mem (canonicalRep_mem_adjointGroup _ K _) (simpleRootSL2_mem_adjointGroup _ _))
-    (inv_mem (canonicalRep_mem_adjointGroup _ K _))
-
 theorem exists_long_mul_short_twisted
     {K : Type} [Field K] [Finite K]
     (hK2 : ringChar K = 2) (h3 : 3 ∣ Nat.card K + 1) {m : adjointGroup .G2 K}
@@ -214,7 +188,7 @@ theorem exists_long_mul_short_twisted
   obtain ⟨hfin, -, hfix⟩ := CFSG.RankThree.QuadraticSL2.quadratic_frobenius hdeg σ hσ
   have : Finite K₂ := hfin
   have hcard := natCard_quadratic (K := K) (K₂ := K₂) hdeg
-  have h31 : 3 ∣ Nat.card K₂ - 1 := by rw [hcard]; exact three_dvd_sq_sub_one' h3
+  have h31 : 3 ∣ Nat.card K₂ - 1 := by rw [hcard]; exact dvd_sq_sub_one_of_add h3
   have hK₂2 : ringChar K₂ = 2 := by
     have : CharP K 2 := ringChar.of_eq hK2
     have : CharP K₂ 2 := charP_of_injective_algebraMap (algebraMap K K₂).injective 2
@@ -259,7 +233,7 @@ theorem exists_long_mul_short_twisted
   obtain ⟨B₂', hB₂'⟩ := exists_sl2_eq_map_of_fixed σ hfix B₂ hB₂σ
   set μ₀ : adjointGroup .G2 K :=
     ⟨simpleRootSL2 .G2 K g2ia B₁', simpleRootSL2_mem_adjointGroup _ _⟩ with hμ₀
-  set s₀ : adjointGroup .G2 K := ⟨rhoV K B₂', rhoV_mem_adjointGroup _⟩ with hs₀
+  set s₀ : adjointGroup .G2 K := ⟨rhoV K B₂', LocalAnalysis.GLTheoremA.T266.G2Holds.rhoV_mem_adjointGroup _⟩ with hs₀
   refine ⟨μ₀, mem_g2LongSL2_iff.mpr ⟨B₁', rfl⟩, s₀, mem_g2ShortSL2_iff.mpr ⟨B₂', rfl⟩, ?_⟩
   have h5 : (ι x : ModGL .G2 K₂) = (ι (μ₀ * s₀) : ModGL .G2 K₂) := by
     rw [h1, map_mul, Subgroup.coe_mul]
@@ -286,27 +260,11 @@ variable {X : Type} [Group X]
       Subgroup.centralizer ({b} : Set X) ≤
         ⁅Subgroup.centralizer ({b} : Set X), Subgroup.centralizer ({b} : Set X)⁆ ⊔ A
 
-theorem map_centralizer_singleton_equiv (e : X ≃* X) (b : X) :
-    (Subgroup.centralizer ({b} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e b} : Set X) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg e h
-    show y * e b = e b * y
-    simpa [map_mul] using this
-  · intro h
-    have := congrArg e.symm h
-    show e.symm y * b = b * e.symm y
-    simpa [map_mul] using this
-
 theorem LayerData.of_mulEquiv (e : X ≃* X) {b : X} (h : LayerData (e b)) : LayerData b := by
   obtain ⟨hq, hz, A', hA'c, hA'R, hA'C⟩ := h
   set C : Subgroup X := Subgroup.centralizer ({b} : Set X) with hC
   have hmap : C.map e.toMonoidHom = Subgroup.centralizer ({e b} : Set X) :=
-    map_centralizer_singleton_equiv e b
+    burnsideJ3b_map_centralizer_singleton e b
   have hR : (⁅C, C⁆).map e.toMonoidHom = ⁅Subgroup.centralizer ({e b} : Set X),
       Subgroup.centralizer ({e b} : Set X)⁆ := by
     rw [Subgroup.map_commutator, hmap]

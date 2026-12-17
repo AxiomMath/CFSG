@@ -105,20 +105,6 @@ theorem restrictActionHom_injective {W : Type} [CommGroup W] [Finite W]
     simpa using hcoe
   exact Subtype.ext (mul_inv_eq_one.mp hyz)
 
-theorem inv_mem_of_forall_mem {W : Type} [CommGroup W] [Finite W] {U : Subgroup W}
-    (e : MulAut W) (he : ∀ u ∈ U, e u ∈ U) : ∀ u ∈ U, e⁻¹ u ∈ U := by
-  have hfin : Finite ↥U := Subtype.finite
-  have hinj : Function.Injective (fun u : ↥U => (⟨e (u : W), he (u : W) u.2⟩ : ↥U)) := by
-    intro u v huv
-    exact Subtype.ext (e.injective (congrArg Subtype.val huv))
-  have hsurj : Function.Surjective (fun u : ↥U => (⟨e (u : W), he (u : W) u.2⟩ : ↥U)) :=
-    Finite.surjective_of_injective hinj
-  intro u hu
-  obtain ⟨v, hv⟩ := hsurj ⟨u, hu⟩
-  have hvu : e (v : W) = u := congrArg Subtype.val hv
-  rw [← hvu]
-  simp
-
 def restrictMulAutOf {W : Type} [CommGroup W] [Finite W] {U : Subgroup W}
     (e : MulAut W) (he : ∀ u ∈ U, e u ∈ U) : MulAut ↥U where
   toFun u := ⟨e (u : W), he (u : W) u.2⟩
@@ -138,14 +124,6 @@ lemma restrictLinearOf_ofMul {W : Type} [CommGroup W] [Finite W] {U : Subgroup W
     restrictLinearOf e he (Additive.ofMul u) =
       Additive.ofMul ⟨e (u : W), he (u : W) u.2⟩ := by
   simp [restrictLinearOf, restrictMulAutOf]
-
-lemma mem_conj_of_map_conj_eq {W : Type} [CommGroup W] {Y : Subgroup (MulAut W)}
-    {e : MulAut W} (heN : Y.map (MulAut.conj e).toMonoidHom = Y) {y : MulAut W}
-    (hy : y ∈ Y) : e * y * e⁻¹ ∈ Y := by
-  have h : (MulAut.conj e) y ∈ Y.map (MulAut.conj e).toMonoidHom :=
-    Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
-  rw [heN] at h
-  simpa [MulAut.conj_apply] using h
 
 lemma restrictMulAut_conj
     {W : Type} [CommGroup W] [Finite W] {Y : Subgroup (MulAut W)} {U : Subgroup W}

@@ -115,7 +115,7 @@ theorem fiveNineTwo_YS (hS : S.SixHyp) {t : G} (ht : t ∈ S.DSet) (htM : t ∈ 
     intro a haΓ
     have haM := hΓM a haΓ
     have h1 : S.ρ ⟨a, haM⟩ ∈ zpowers (S.ρ ⟨t, htM⟩) := hle (subset_closure ⟨a, haΓ, haM, rfl⟩)
-    rw [mem_zpowers_iff_of_mul_self (S.ρ_mul_self_eq_one htM htt)] at h1
+    rw [SectionRank.mem_zpowers_iff_eq_or_of_sq (S.ρ_mul_self_eq_one htM htt)] at h1
     rcases h1 with h1 | h1
     · exfalso
       have haQ : a ∈ S.QG := (S.ρ_eq_one_iff _).mp h1

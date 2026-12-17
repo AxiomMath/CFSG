@@ -1,28 +1,16 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.GroupTheory.TwoWeights
 
 variable {G : Type*} [Group G]
-
-theorem closure_comm {S : Set G} (hc : ∀ s ∈ S, ∀ t ∈ S, s * t = t * s) :
-    ∀ g ∈ Subgroup.closure S, ∀ h ∈ Subgroup.closure S, g * h = h * g := by
-  intro g hg h hh
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact hc t ht s hs
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer ({h} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.1 (h1 hh) s hs
-  exact Subgroup.mem_centralizer_singleton_iff.1 (h2 hg)
 
 theorem closure_pow_eq_one {S : Set G} {n : ℕ} (hS : ∀ s ∈ S, s ^ n = 1)
     (hc : ∀ s ∈ S, ∀ t ∈ S, s * t = t * s) : ∀ g ∈ Subgroup.closure S, g ^ n = 1 := by
@@ -50,18 +38,6 @@ theorem conj_mem_closure {S : Set G} (g : G)
     have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
     rw [this]
     exact Subgroup.inv_mem _ hx
-
-theorem mem_normalizer_closure {S : Set G} {g : G}
-    (h1 : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S)
-    (h2 : ∀ s ∈ S, g⁻¹ * s * g ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨conj_mem_closure g h1 k, fun hk => ?_⟩
-  have h3 : g⁻¹ * (g * k * g⁻¹) * g⁻¹⁻¹ ∈ Subgroup.closure S :=
-    conj_mem_closure g⁻¹ (fun s hs => by simpa using h2 s hs) _ hk
-  have h4 : g⁻¹ * (g * k * g⁻¹) * g⁻¹⁻¹ = k := by group
-  rwa [h4] at h3
 
 structure Data (a u₁ u₂ u₃ x y : G) : Prop where
   a_a : a * a = 1
@@ -124,10 +100,6 @@ theorem Data.map {H : Type*} [Group H] (f : G →* H) {a u₁ u₂ u₃ x y : G}
 
 variable {a u₁ u₂ u₃ x y : G}
 
-theorem conj_of_comm {g s t : G} (h : g * s = t * g) : g * s * g⁻¹ = t := by
-  rw [h]
-  group
-
 namespace Data
 
 theorem V_sq (D : Data a u₁ u₂ u₃ x y) :
@@ -162,18 +134,18 @@ theorem x_mem_normalizer (D : Data a u₁ u₂ u₃ x y) :
     calc x⁻¹ * a * x = x⁻¹ * (a * x) := by group
       _ = x⁻¹ * (x * a) := by rw [D.a_x]
       _ = a := by group
-  have c1 := conj_of_comm D.x_u₁
-  have c2 := conj_of_comm D.x_u₂
-  have c3 := conj_of_comm D.x_u₃
-  have d1 := conj_of_comm D.xi_u₁
-  have d2 := conj_of_comm D.xi_u₂
-  have d3 := conj_of_comm D.xi_u₃
+  have c1 := conj_eq_of_mul_eq D.x_u₁
+  have c2 := conj_eq_of_mul_eq D.x_u₂
+  have c3 := conj_eq_of_mul_eq D.x_u₃
+  have d1 := conj_eq_of_mul_eq D.xi_u₁
+  have d2 := conj_eq_of_mul_eq D.xi_u₂
+  have d3 := conj_eq_of_mul_eq D.xi_u₃
   rw [inv_inv] at d1 d2 d3
   have m1 : u₁ ∈ Subgroup.closure ({u₁, u₂, u₃, a} : Set G) := Subgroup.subset_closure (by simp)
   have m2 : u₂ ∈ Subgroup.closure ({u₁, u₂, u₃, a} : Set G) := Subgroup.subset_closure (by simp)
   have m3 : u₃ ∈ Subgroup.closure ({u₁, u₂, u₃, a} : Set G) := Subgroup.subset_closure (by simp)
   have m4 : a ∈ Subgroup.closure ({u₁, u₂, u₃, a} : Set G) := Subgroup.subset_closure (by simp)
-  refine mem_normalizer_closure (fun s hs => ?_) (fun s hs => ?_) <;>
+  refine mem_normalizer_closure_of_conj (fun s hs => ?_) (fun s hs => ?_) <;>
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs <;>
     rcases hs with rfl | rfl | rfl | rfl
   · rw [c1]; exact Subgroup.mul_mem _ m1 m4
@@ -192,18 +164,18 @@ theorem y_mem_normalizer (D : Data a u₁ u₂ u₃ x y) :
     calc y⁻¹ * a * y = y⁻¹ * (a * y) := by group
       _ = y⁻¹ * (y * a) := by rw [D.a_y]
       _ = a := by group
-  have c1 := conj_of_comm D.y_u₁
-  have c2 := conj_of_comm D.y_u₂
-  have c3 := conj_of_comm D.y_u₃
-  have d1 := conj_of_comm D.yi_u₁
-  have d2 := conj_of_comm D.yi_u₂
-  have d3 := conj_of_comm D.yi_u₃
+  have c1 := conj_eq_of_mul_eq D.y_u₁
+  have c2 := conj_eq_of_mul_eq D.y_u₂
+  have c3 := conj_eq_of_mul_eq D.y_u₃
+  have d1 := conj_eq_of_mul_eq D.yi_u₁
+  have d2 := conj_eq_of_mul_eq D.yi_u₂
+  have d3 := conj_eq_of_mul_eq D.yi_u₃
   rw [inv_inv] at d1 d2 d3
   have m1 : u₁ ∈ Subgroup.closure ({u₁, u₂, u₃, a} : Set G) := Subgroup.subset_closure (by simp)
   have m2 : u₂ ∈ Subgroup.closure ({u₁, u₂, u₃, a} : Set G) := Subgroup.subset_closure (by simp)
   have m3 : u₃ ∈ Subgroup.closure ({u₁, u₂, u₃, a} : Set G) := Subgroup.subset_closure (by simp)
   have m4 : a ∈ Subgroup.closure ({u₁, u₂, u₃, a} : Set G) := Subgroup.subset_closure (by simp)
-  refine mem_normalizer_closure (fun s hs => ?_) (fun s hs => ?_) <;>
+  refine mem_normalizer_closure_of_conj (fun s hs => ?_) (fun s hs => ?_) <;>
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs <;>
     rcases hs with rfl | rfl | rfl | rfl
   · rw [c1]; exact m1
@@ -258,7 +230,7 @@ theorem isPGroup_closure (D : Data a u₁ u₂ u₃ x y) :
     exact orderOf_dvd_of_pow_eq_one hxy8
   have hxn : Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers (x * y) : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.zpowers_eq_closure]
-    refine mem_normalizer_closure (fun s hs => ?_) (fun s hs => ?_)
+    refine mem_normalizer_closure_of_conj (fun s hs => ?_) (fun s hs => ?_)
     · rw [Set.mem_singleton_iff] at hs
       rw [hs, D.x_conj_xy]
       exact Subgroup.inv_mem _ (Subgroup.subset_closure rfl)

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Pair
 public import CFSG.GH74.GLS.IVK.Lifted.CentralProd
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -51,48 +55,9 @@ theorem mul_mem_swapSub_of_mem {A : Subgroup H} {τ x : H} (hτ : τ * τ = 1) (
     show τ * ((x : H) * y) * τ⁻¹ = (τ * x * τ⁻¹) * (τ * y * τ⁻¹)
     group
 
-theorem mem_sup_of_commute {A B : Subgroup H} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : H}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup H :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        have h := hc a₂ ha₂ b₁ hb₁
-        calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-          _ = a₁ * (a₂ * b₁) * b₂ := by rw [h]
-          _ = a₁ * a₂ * (b₁ * b₂) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h := hc a⁻¹ (A.inv_mem ha) b hb
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := by
-            have : a⁻¹ * b = b * a⁻¹ := h
-            calc b⁻¹ * a⁻¹ = (a * b)⁻¹ := by group
-              _ = a⁻¹ * b⁻¹ := by
-                have h2 : (a * b) = (b * a) := hc a ha b hb
-                calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [h2]
-                  _ = a⁻¹ * b⁻¹ := by group }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hx
-
 end Swap
 
 section SL2Facts
-
-theorem sl2_noncomm (F : Type) [Field F] :
-    ∃ a b : Matrix.SpecialLinearGroup (Fin 2) F, a * b ≠ b * a := by
-  let a : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![1, 1; 0, 1], by simp⟩
-  let b : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![1, 0; 1, 1], by simp⟩
-  refine ⟨a, b, fun h => ?_⟩
-  have h' : ((a * b : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 0 =
-      ((b * a : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 0 := by rw [h]
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at h'
-  simp [a, b, Matrix.mul_apply, Fin.sum_univ_two] at h'
 
 theorem sl2_center_unique {F : Type} [Field F] {x y : Matrix.SpecialLinearGroup (Fin 2) F}
     (hx : x ∈ center (Matrix.SpecialLinearGroup (Fin 2) F))
@@ -243,12 +208,12 @@ theorem τ_ne : c.τ ≠ 1 := by
 theorem hBY' : c.B ⊓ (zpowers c.τ ⊔ zpowers c.ω) = ⊥ := c.hBY
 
 theorem τ_notin_B : c.τ ∉ c.B := fun h => c.τ_ne (by
-  have : c.τ ∈ c.B ⊓ (zpowers c.τ ⊔ zpowers c.ω) := ⟨h, mem_sup_left (mem_zpowers _)⟩
+  have : c.τ ∈ c.B ⊓ (zpowers c.τ ⊔ zpowers c.ω) := ⟨h, Subgroup.mem_sup_left (mem_zpowers _)⟩
   rw [c.hBY'] at this
   exact Subgroup.mem_bot.1 this)
 
 theorem τ_norm_B {n : H} (hn : n ∈ c.B) : c.τ * n * c.τ⁻¹ ∈ c.B := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute c.hcomm hn
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm c.hcomm hn
   have e : c.τ * (a * b) * c.τ⁻¹ = (c.τ * a * c.τ⁻¹) * (c.τ * b * c.τ⁻¹) := by group
   rw [e]
   exact mul_mem (c.A₂_le_B (mul_mem_swapSub_of_mem c.hτ ha)) (c.A₁_le_B hb)
@@ -268,7 +233,7 @@ theorem ω_norm_A₂ {b : H} (hb : b ∈ c.A₂) : c.ω * b * c.ω⁻¹ ∈ c.A�
   exact c.ω_norm_A₁ hb
 
 theorem ω_norm_B {n : H} (hn : n ∈ c.B) : c.ω * n * c.ω⁻¹ ∈ c.B := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute c.hcomm hn
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm c.hcomm hn
   have e : c.ω * (a * b) * c.ω⁻¹ = (c.ω * a * c.ω⁻¹) * (c.ω * b * c.ω⁻¹) := by group
   rw [e]
   exact mul_mem (c.A₁_le_B (c.ω_norm_A₁ ha)) (c.A₂_le_B (c.ω_norm_A₂ hb))
@@ -279,14 +244,14 @@ theorem ω_notin (hω1 : c.ω ≠ 1) : c.ω ∉ c.B ⊔ zpowers c.τ := by
     have h2 : y ∈ c.B ⊓ (zpowers c.τ ⊔ zpowers c.ω) := ⟨hy, hy'⟩
     rw [c.hBY'] at h2
     exact Subgroup.mem_bot.1 h2
-  rcases mem_sup_zpowers_cases c.hτ (fun n hn => c.τ_norm_B hn) h with h0 | ⟨n, hn, hωn⟩
-  · exact hω1 (hY _ h0 (mem_sup_right (mem_zpowers _)))
+  rcases gens_mem_sup c.hτ (fun n hn => c.τ_norm_B hn) h with h0 | ⟨n, hn, hωn⟩
+  · exact hω1 (hY _ h0 (Subgroup.mem_sup_right (mem_zpowers _)))
   · have hnτ : n = c.ω * c.τ := by
       calc n = n * (c.τ * c.τ) := by rw [c.hτ, mul_one]
         _ = (n * c.τ) * c.τ := by group
         _ = c.ω * c.τ := by rw [← hωn]
     have h1 : c.ω * c.τ = 1 := hY _ (hnτ ▸ hn)
-      (mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (mem_zpowers _)))
+      (mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (mem_zpowers _)))
     have hωτ : c.ω = c.τ := by
       calc c.ω = c.ω * (c.τ * c.τ) := by rw [c.hτ, mul_one]
         _ = (c.ω * c.τ) * c.τ := by group
@@ -312,20 +277,20 @@ theorem ω_notin (hω1 : c.ω ≠ 1) : c.ω ∉ c.B ⊔ zpowers c.τ := by
 
 theorem B_le_X : c.B ≤ c.X := le_sup_left.trans le_sup_left
 
-theorem τ_mem_X : c.τ ∈ c.X := mem_sup_left (mem_sup_right (mem_zpowers _))
+theorem τ_mem_X : c.τ ∈ c.X := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 
-theorem ω_mem_X : c.ω ∈ c.X := mem_sup_right (mem_zpowers _)
+theorem ω_mem_X : c.ω ∈ c.X := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem ω_comm_τ : c.ω * c.τ * c.ω⁻¹ = c.τ := by
   rw [← c.hτω]
   group
 
 theorem ω_norm_N {n : H} (hn : n ∈ c.B ⊔ zpowers c.τ) : c.ω * n * c.ω⁻¹ ∈ c.B ⊔ zpowers c.τ := by
-  rcases mem_sup_zpowers_cases c.hτ (fun n hn => c.τ_norm_B hn) hn with h | ⟨b, hb, rfl⟩
-  · exact mem_sup_left (c.ω_norm_B h)
+  rcases gens_mem_sup c.hτ (fun n hn => c.τ_norm_B hn) hn with h | ⟨b, hb, rfl⟩
+  · exact Subgroup.mem_sup_left (c.ω_norm_B h)
   · have e : c.ω * (b * c.τ) * c.ω⁻¹ = (c.ω * b * c.ω⁻¹) * (c.ω * c.τ * c.ω⁻¹) := by group
     rw [e, c.ω_comm_τ]
-    exact mul_mem (mem_sup_left (c.ω_norm_B hb)) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (c.ω_norm_B hb)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem α_sq : c.α * c.α = 1 := by
   ext a
@@ -336,18 +301,6 @@ theorem α_sq : c.α * c.α = 1 := by
     _ = a := by rw [c.hω]; group
 
 end YConf
-
-theorem mulEquiv_mem_center {G G' : Type} [Group G] [Group G'] (η : G ≃* G') {x : G} :
-    η x ∈ Subgroup.center G' ↔ x ∈ Subgroup.center G := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := h (η g)
-    apply η.injective
-    simpa using this
-  · intro h g'
-    obtain ⟨g, rfl⟩ := η.surjective g'
-    rw [← map_mul, ← map_mul, h g]
 
 section IsoB
 
@@ -402,7 +355,7 @@ theorem yconf_iso_B (c : YConf F hodd h3 H) (c' : YConf F hodd h3 H') (hωω : c
   have hη₂ : ∀ b : ↥c.A₂, ((η₂ b : ↥c'.A₂) : H') =
       c'.τ * ((η (sw b) : ↥c'.A₁) : H') * c'.τ⁻¹ := fun b => rfl
   have hcenη : ∀ x : ↥c.A₁, η x ∈ center ↥c'.A₁ ↔ x ∈ center ↥c.A₁ := fun x =>
-    mulEquiv_mem_center η
+    mem_center_mulEquiv η
   have hZ : ∀ (x : ↥c.A₁) (hx : (x : H) ∈ c.A₂),
       ((η₂ ⟨(x : H), hx⟩ : ↥c'.A₂) : H') = ((η x : ↥c'.A₁) : H') := by
     intro x hx
@@ -486,7 +439,7 @@ theorem yconf_iso_B (c : YConf F hodd h3 H) (c' : YConf F hodd h3 H') (hωω : c
   have hP1 : ∀ (n : ↥c.B) (h : c.τ * (n : H) * c.τ⁻¹ ∈ c.B),
       ((θ ⟨c.τ * (n : H) * c.τ⁻¹, h⟩ : ↥c'.B) : H') = c'.τ * ((θ n : ↥c'.B) : H') * c'.τ⁻¹ := by
     rintro ⟨g, hg⟩ h
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute c.hcomm hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm c.hcomm hg
     have hτa : c.τ * a * c.τ⁻¹ ∈ c.A₂ := mul_mem_swapSub_of_mem c.hτ ha
     have hτb : c.τ * b * c.τ⁻¹ ∈ c.A₁ := hb
     have hcm : (c.τ * b * c.τ⁻¹) * (c.τ * a * c.τ⁻¹) = (c.τ * a * c.τ⁻¹) * (c.τ * b * c.τ⁻¹) :=
@@ -516,7 +469,7 @@ theorem yconf_iso_B (c : YConf F hodd h3 H) (c' : YConf F hodd h3 H') (hωω : c
       ((θ ⟨c.ω * (n : H) * c.ω⁻¹, h⟩ : ↥c'.B) : H') = c'.ω * ((θ n : ↥c'.B) : H') * c'.ω⁻¹ := by
     intro hω1
     rintro ⟨g, hg⟩ h
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute c.hcomm hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm c.hcomm hg
     have hωa : c.ω * a * c.ω⁻¹ ∈ c.A₁ := c.ω_norm_A₁ ha
     have hωb : c.ω * b * c.ω⁻¹ ∈ c.A₂ := c.ω_norm_A₂ hb
     have e : c.ω * (a * b) * c.ω⁻¹ = (c.ω * a * c.ω⁻¹) * (c.ω * b * c.ω⁻¹) := by group
@@ -693,7 +646,7 @@ theorem yconf_iso (c : YConf F hodd h3 H) (c' : YConf F hodd h3 H') (hωω : c.�
       (fun n hn => c.ω_norm_N hn) (fun n hn => c'.ω_norm_N hn) (c.ω_notin hω1) (c'.ω_notin hω1') θ₁
       (by
         rintro ⟨g, hg⟩ h
-        rcases mem_sup_zpowers_cases c.hτ (fun n hn => c.τ_norm_B hn) hg with hgB | ⟨b, hb, rfl⟩
+        rcases gens_mem_sup c.hτ (fun n hn => c.τ_norm_B hn) hg with hgB | ⟨b, hb, rfl⟩
         · have hωg : c.ω * g * c.ω⁻¹ ∈ c.B := c.ω_norm_B hgB
           have h1 := hθ₁B ⟨c.ω * g * c.ω⁻¹, hωg⟩
           have h2 := hθ₁B ⟨g, hgB⟩
@@ -707,14 +660,14 @@ theorem yconf_iso (c : YConf F hodd h3 H) (c' : YConf F hodd h3 H') (hωω : c.�
             calc c.ω * (b * c.τ) * c.ω⁻¹ = (c.ω * b * c.ω⁻¹) * (c.ω * c.τ * c.ω⁻¹) := by group
               _ = (c.ω * b * c.ω⁻¹) * c.τ := by rw [this]
           have hmem1 : (c.ω * b * c.ω⁻¹) * c.τ ∈ c.B ⊔ zpowers c.τ :=
-            mul_mem (mem_sup_left hωb) (mem_sup_right (mem_zpowers _))
+            mul_mem (Subgroup.mem_sup_left hωb) (Subgroup.mem_sup_right (mem_zpowers _))
           have hmem2 : b * c.τ ∈ c.B ⊔ zpowers c.τ :=
-            mul_mem (mem_sup_left hb) (mem_sup_right (mem_zpowers _))
+            mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right (mem_zpowers _))
           have hsub : (⟨c.ω * (b * c.τ) * c.ω⁻¹, h⟩ : ↥(c.B ⊔ zpowers c.τ)) =
-              ⟨c.ω * b * c.ω⁻¹, mem_sup_left hωb⟩ * ⟨c.τ, mem_sup_right (mem_zpowers _)⟩ :=
+              ⟨c.ω * b * c.ω⁻¹, Subgroup.mem_sup_left hωb⟩ * ⟨c.τ, Subgroup.mem_sup_right (mem_zpowers _)⟩ :=
             Subtype.ext e
           have hsub2 : (⟨b * c.τ, hg⟩ : ↥(c.B ⊔ zpowers c.τ)) =
-              ⟨b, mem_sup_left hb⟩ * ⟨c.τ, mem_sup_right (mem_zpowers _)⟩ := rfl
+              ⟨b, Subgroup.mem_sup_left hb⟩ * ⟨c.τ, Subgroup.mem_sup_right (mem_zpowers _)⟩ := rfl
           have h1 := hθ₁B ⟨c.ω * b * c.ω⁻¹, hωb⟩
           have h2 := hθ₁B ⟨b, hb⟩
           have h3' := hP2 hω1 ⟨b, hb⟩ hωb
@@ -732,12 +685,12 @@ theorem yconf_iso (c : YConf F hodd h3 H) (c' : YConf F hodd h3 H') (hωω : c.�
             _ = c'.ω * (((θ ⟨b, hb⟩ : ↥c'.B) : H') * c'.τ) * c'.ω⁻¹ := by group)
     have hψ : ∀ n : ↥c.B, ((θ₂ ⟨(n : H), c.B_le_X n.2⟩ : ↥c'.X) : H') = ((θ n : ↥c'.B) : H') := by
       intro n
-      have h1 := hθ₂N ⟨(n : H), mem_sup_left n.2⟩
+      have h1 := hθ₂N ⟨(n : H), Subgroup.mem_sup_left n.2⟩
       have h2 := hθ₁B n
       exact h1.trans h2
     obtain ⟨hB, hP⟩ := yconf_props c c' θ hP3 θ₂ hψ
     refine ⟨θ₂, ?_, hθ₂ω, hB, hP⟩
-    have h1 := hθ₂N ⟨c.τ, mem_sup_right (mem_zpowers _)⟩
+    have h1 := hθ₂N ⟨c.τ, Subgroup.mem_sup_right (mem_zpowers _)⟩
     exact h1.trans hθ₁τ
 
 end IsoB

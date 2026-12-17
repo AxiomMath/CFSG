@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IJ
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -62,15 +63,6 @@ theorem centralizer_leviY_comm (hp2 : p ≠ 2) {a b : PSL3 p}
   obtain ⟨v, rfl⟩ := mem_centralizer_leviY hp2 hb
   rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, mul_comm u v]
 
-theorem units_eq_one_or_neg_one {w : (ZMod p)ˣ} (hw : w * w = 1) : w = 1 ∨ w = -1 := by
-  have h : ((w : ZMod p) - 1) * ((w : ZMod p) + 1) = 0 := by
-    have := congrArg Units.val hw
-    simp only [Units.val_mul, Units.val_one] at this
-    linear_combination this
-  rcases mul_eq_zero.mp h with h | h
-  · exact Or.inl (Units.ext (by simpa using (by linear_combination h : (w : ZMod p) = 1)))
-  · exact Or.inr (Units.ext (by simpa using (by linear_combination h : (w : ZMod p) = -1)))
-
 theorem leviPsi_scalar_mul {μ : (ZMod p)ˣ} (hμ : μ ^ 3 = 1) (A : GL (Fin 2) (ZMod p)) :
     leviPsi p (Matrix.GeneralLinearGroup.scalar (Fin 2) μ * A) = leviPsi p A := by
   rw [map_mul, leviPsi_scalar_eq_one hμ, one_mul]
@@ -105,7 +97,7 @@ theorem eq_zc_of_mem_centralizer_leviY (hp2 : p ≠ 2) {c : PSL3 p}
     rwa [hc2, pow_two] at h
   obtain ⟨B, hB, hBB, μ, -, rfl⟩ := exists_mul_self_eq_one hsq
   rw [← map_mul] at hBB hB
-  have hw := units_eq_one_or_neg_one (w := μ * u) (by
+  have hw := zs4q_unit_eq_one_or_neg_one (ζ := μ * u) (by
     have := congrArg (fun X : GL (Fin 2) (ZMod p) => (X : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0)
       hBB
     apply Units.ext
@@ -140,7 +132,7 @@ theorem ne_mul_of_leviY (hp4 : p % 4 = 3) {x : PSL3 p} (hx2 : orderOf x = 2) (hx
     exact absurd hx2 (by norm_num)
   have hB2 : Matrix.GeneralLinearGroup.scalar (Fin 2) μ * A ≠ -1 := fun h => hxz (by
     rw [← hB, h, leviPsi_neg_one])
-  have hdet := det_eq_neg_one_of_mul_self hBB hB1 hB2
+  have hdet := det_eq_neg_one hBB hB1 hB2
   have hdet' : ((Matrix.GeneralLinearGroup.scalar (Fin 2) μ * A :
       GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)).det = ((μ : ZMod p) * u) ^ 2 := by
     rw [hA, Units.val_mul, Units.val_mul, det_mul, det_mul,

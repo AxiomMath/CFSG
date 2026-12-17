@@ -63,16 +63,12 @@ theorem le_of_rm_le_rm {T R K : Subgroup G} (hRT : R ≤ T) (hKT : K ≤ T) (hTN
   rw [this]
   exact hkK
 
-theorem isElementaryAbelian_of_forall' {p : ℕ} {X : Subgroup Â}
-    (hc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) (hp : ∀ x ∈ X, x ^ p = 1) :
-    IsElementaryAbelian p X := CFSG.IsElementaryAbelian.of_forall hc hp
-
 theorem isElementaryAbelian_rm {p : ℕ} {B : Subgroup G} (hB : IsElementaryAbelian p B) :
     IsElementaryAbelian p ↥(rm N ρ B) := by
   have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hB.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hpow : ∀ x ∈ B, x ^ p = 1 := fun x hx => elemPow_eq_one_of_isElementaryAbelian x hx
-  refine isElementaryAbelian_of_forall' (fun x hx y hy => ?_) (fun x hx => ?_)
+  refine PartTwo.Sec21.FF79.H4.rank2_elem_intro (fun x hx y hy => ?_) (fun x hx => ?_)
   · obtain ⟨b, hbN, hbB, rfl⟩ := mem_rm.1 hx
     obtain ⟨b', hbN', hbB', rfl⟩ := mem_rm.1 hy
     rw [← map_mul, ← map_mul]
@@ -113,8 +109,8 @@ theorem faithful_pure (hM : U5Model) {f p : ℕ} (hf : 1 ≤ f) (hp : p.Prime) (
   have hIN : I ≤ Subgroup.normalizer (I : Set G) := Subgroup.le_normalizer
   have hIEN : I ⊔ E ≤ Subgroup.normalizer (I : Set G) := sup_le hIN hEN
   have hBN : B ≤ Subgroup.normalizer (I : Set G) := fun x hx => hIEN (hBX hx).1
-  have hSN : pushingUpS T ≤ Subgroup.normalizer (I : Set G) := (pushingUpS_le T).trans hTN
-  have hSp : pushingUpS T ≤ T := pushingUpS_le T
+  have hSN : pushingUpS T ≤ Subgroup.normalizer (I : Set G) := (CGT.PushingUp.pushingUpS_le T).trans hTN
+  have hSp : pushingUpS T ≤ T := CGT.PushingUp.pushingUpS_le T
   have hBp : IsPGroup p B := IsPGroup.of_card hBcard
   have hinjB : ∀ x ∈ B, ∀ hx : x ∈ Subgroup.normalizer (I : Set G),
       U5Act I e ⟨x, hx⟩ = 1 → x = 1 := fun x hxB hxN h => eq_one_of_isPGroup hp hodp hBp hxB hxN h
@@ -231,7 +227,7 @@ theorem core_pure (hM : U5Model) {f p : ℕ} (hf : 1 ≤ f) (hp : p.Prime) (hp5 
   classical
   have F := u5Facts hM hf hp hp5 hpf e hT hodd
   have hTN : T ≤ Subgroup.normalizer (I : Set G) := hT.1
-  have hSp : pushingUpS T ≤ T := pushingUpS_le T
+  have hSp : pushingUpS T ≤ T := CGT.PushingUp.pushingUpS_le T
   have hnorm : U5Inn f ⊓ Subgroup.normalizer
       (pushingUpS (rm (Subgroup.normalizer (I : Set G)) (U5Act I e) T) :
         Set (MulAut (projSU 5 2 f))) ≤

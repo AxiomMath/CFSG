@@ -1,29 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.StandardType
-
-private lemma ggTBC_decomp_unique {G : Type} [Group G] {A B : Subgroup G}
-    (hAB : A ⊓ B = ⊥) {a a' b b' : G}
-    (ha : a ∈ A) (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B)
-    (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have hmem : a'⁻¹ * a ∈ A ⊓ B := by
-    refine ⟨A.mul_mem (A.inv_mem ha') ha, ?_⟩
-    have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-        _ = b' * b⁻¹ := by group
-    rw [h1]
-    exact B.mul_mem hb' (B.inv_mem hb)
-  have h1 : a'⁻¹ * a = 1 := Subgroup.mem_bot.mp (hAB ▸ hmem)
-  have hA : a = a' := (inv_mul_eq_one.mp h1).symm
-  refine ⟨hA, ?_⟩
-  have h2 := h
-  rw [hA] at h2
-  exact mul_left_cancel h2
 
 private lemma ggTBC_decomp_mem_H {G : Type} [Group G] {H C A B : Subgroup G}
     (hH : CFSG.Open.IsElemAbelian 3 H) (hHC : H ≤ C) (hAC : A ≤ C)
@@ -50,7 +32,7 @@ private lemma ggTBC_decomp_mem_H {G : Type} [Group G] {H C A B : Subgroup G}
         _ = ka * (kb * a) * b := by group
         _ = ka * (a * kb) * b := by rw [← hcomm a ha kb hkb]
         _ = (ka * a) * (kb * b) := by group
-    have hfirst := (ggTBC_decomp_unique hAB (A.mul_mem ha hka) (A.mul_mem hka ha)
+    have hfirst := (eq_of_mul_eq_of_inf_eq_bot hAB (A.mul_mem ha hka) (A.mul_mem hka ha)
       (B.mul_mem hb hkb) (B.mul_mem hkb hb) heq).1
     calc a * k = a * (ka * kb) := by rw [hkdecomp]
       _ = (a * ka) * kb := by group

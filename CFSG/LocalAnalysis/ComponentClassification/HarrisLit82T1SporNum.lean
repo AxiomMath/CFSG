@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUSporSRNum
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -107,14 +108,14 @@ theorem factorization_prod_of_mem :
     have hy := hl y (by simp)
     have hl' : ∀ z ∈ l, z.1.Prime := fun z hz => hl z (List.mem_cons_of_mem _ hz)
     rw [Nat.factorization_mul (pow_ne_zero _ hy.ne_zero) (prod_pos_of_prime hl').ne',
-      Finsupp.add_apply, hy.factorization_pow, Finsupp.single_apply]
+      add_apply, hy.factorization_pow, Finsupp.single_apply]
     rcases List.mem_cons.1 hx with rfl | hx'
     · rw [ite_eq_left rfl, Nat.factorization_eq_zero_of_not_dvd, add_zero]
       intro hd
       obtain ⟨z, hz, hyz⟩ := exists_eq_of_prime_dvd_prod hy hl' hd
       exact hnd.1 (hyz ▸ List.mem_map_of_mem hz)
     · have hne : y.1 ≠ x.1 := fun h => hnd.1 (h ▸ List.mem_map_of_mem hx')
-      rw [ite_eq_right hne, zero_add]
+      rw [ite_eq_right hne.symm, zero_add]
       exact factorization_prod_of_mem hl' hnd.2 x hx'
 
 @[expose] def allTags : List StatedLieTag :=
@@ -178,17 +179,6 @@ theorem IndLieOrder.exists_sq_dvd {m : ℕ} (hm : m ≠ 0) (h : IndLieOrder m) :
   · have := two_le_lieSylowExponent_three ha
     omega
 
-theorem three_dvd_sq_sub_one {q : ℕ} (hq : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have h1 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod]
-    have : q % 3 = 1 ∨ q % 3 = 2 := by omega
-    rcases this with h | h <;> rw [h]
-  have h2 : 1 ≤ q ^ 2 := by
-    rcases Nat.eq_zero_or_pos q with rfl | h
-    · simp at hq
-    · exact Nat.one_le_pow _ _ h
-  omega
-
 theorem IndLieOrder.three_dvd {m : ℕ} (h : IndLieOrder m) : 3 ∣ m := by
   obtain ⟨τ, n, p, f, hp, hp2, ha, hs, hnum, hfac⟩ := h
   by_cases hp3 : p = 3
@@ -199,7 +189,7 @@ theorem IndLieOrder.three_dvd {m : ℕ} (h : IndLieOrder m) : 3 ∣ m := by
     exact Nat.dvd_of_factorization_pos (by rw [hfac]; omega)
   have hq : ¬ 3 ∣ p ^ f := fun h => hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1
     (Nat.prime_three.dvd_of_dvd_pow h)).symm
-  have h3 := three_dvd_sq_sub_one hq
+  have h3 := rest_three_dvd_sq_sub_one hq
   have key : ∀ d : ℕ, d ∣ 4 → 3 ∣ m * d → 3 ∣ m := fun d hd h =>
     (Nat.Coprime.coprime_dvd_right hd (by norm_num : Nat.Coprime 3 4)).dvd_of_dvd_mul_right h
   rcases hs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl, -⟩ | ⟨h3', -⟩

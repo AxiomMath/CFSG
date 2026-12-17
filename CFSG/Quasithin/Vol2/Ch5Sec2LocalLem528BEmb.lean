@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Vol2.Ch5ModulesNat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,13 +31,13 @@ theorem commutator_commutator_eq_of_oTwoUpper {X P : Subgroup G} (hX : oTwoUpper
     (hXP : X ≤ Subgroup.normalizer (P : Set G)) (hPX : P ≤ Subgroup.normalizer (X : Set G))
     (hP : IsPGroup 2 P) : ⁅⁅P, X⁆, X⁆ = ⁅P, X⁆ := by
   have hXB : X ≤ Subgroup.normalizer ((⁅P, X⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of hXP Subgroup.le_normalizer
+    A5.le_normalizer_commutator hXP Subgroup.le_normalizer
   have hPB : P ≤ Subgroup.normalizer ((⁅P, X⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of Subgroup.le_normalizer hPX
+    A5.le_normalizer_commutator Subgroup.le_normalizer hPX
   refine le_antisymm (Subgroup.le_normalizer_iff_commutator_le_left.mp hXB) ?_
   have key := CFSG.Quasithin.A4.commutator_le_of_oTwoUpper (A := X) (N := ⁅⁅P, X⁆, X⁆)
-    (B := ⁅P, X⁆) (D := P) (le_normalizer_commutator_of hXB Subgroup.le_normalizer)
-    (le_normalizer_commutator_of hPB hPX) (Subgroup.le_normalizer_iff_commutator_le_left.mp hXP)
+    (B := ⁅P, X⁆) (D := P) (A5.le_normalizer_commutator hXB Subgroup.le_normalizer)
+    (A5.le_normalizer_commutator hPB hPX) (Subgroup.le_normalizer_iff_commutator_le_left.mp hXP)
     (fun d hd => by
       obtain ⟨j, hj⟩ := hP ⟨d, hd⟩
       exact ⟨j, by rw [show d ^ 2 ^ j = 1 from congrArg Subtype.val hj]; exact one_mem _⟩)
@@ -61,7 +62,7 @@ theorem isSylowTwoOf (e : Emb528 T K Kh) : IsSylowTwoOf T (Kh ⊔ T) :=
   ⟨le_sup_right, e.locKh.1, e.locKh.2.2.1⟩
 
 theorem pCoreOf_le_T (e : Emb528 T K Kh) : pCoreOf 2 (Kh ⊔ T) ≤ T :=
-  CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf e.isSylowTwoOf
+  F53Push.pCoreOf_le_of_sylow e.isSylowTwoOf
 
 theorem pCoreOf_le_sup (e : Emb528 T K Kh) (h37 : A37ForSQTK) :
     pCoreOf 2 Kh ≤ pCoreOf 2 (Kh ⊔ T) := by
@@ -136,7 +137,7 @@ theorem commutator_ne_bot (e : Emb528 T K Kh) : ⁅pCoreOf 2 (Kh ⊔ T), K⁆ �
   exact Group.IsPerfect.not_isNilpotent ↥K inferInstance
 
 theorem oTwoUpper_eq (e : Emb528 T K Kh) : oTwoUpper K = K :=
-  CFSG.Quasithin.C2Nine.oTwoUpper_eq_of_perfect e.locK.2.1.2.1
+  A5.oTwoUpper_eq_of_perfect' e.locK.2.1.2.1
 
 theorem commutator_commutator (e : Emb528 T K Kh) :
     ⁅⁅pCoreOf 2 (Kh ⊔ T), K⁆, K⁆ = ⁅pCoreOf 2 (Kh ⊔ T), K⁆ := by
@@ -169,13 +170,13 @@ theorem blockU_le (e : Emb528 T K Kh) (h37 : A37ForSQTK) (hshort : IsShort2 K) :
   have hWW : ⁅W, K⁆ = W := e.commutator_commutator
   have hWU : W ≤ blockU K := hWW ▸ Subgroup.commutator_mono_left hWQ
   have hKW : K ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_commutator_of e.K_le_normalizer Subgroup.le_normalizer
+    A5.le_normalizer_commutator e.K_le_normalizer Subgroup.le_normalizer
   have hKZ : K ≤ Subgroup.normalizer (blockZ K : Set G) := by
     intro k hk
     rw [Subgroup.mem_normalizer_iff]
     intro x
     have h1 := Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_commutator_of (le_normalizer_pCoreOf 2 K) Subgroup.le_normalizer hk) x
+      (A5.le_normalizer_commutator (le_normalizer_pCoreOf 2 K) Subgroup.le_normalizer hk) x
     have h2 : x ∈ Subgroup.centralizer (K : Set G) ↔
         k * x * k⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
       simp only [Subgroup.mem_centralizer_iff]
@@ -215,9 +216,9 @@ theorem blockU_le (e : Emb528 T K Kh) (h37 : A37ForSQTK) (hshort : IsShort2 K) :
       exact hz
   have hsupN : K ≤ Subgroup.normalizer ((W ⊔ blockZ K : Subgroup G) : Set G) := by
     intro k hk
-    rw [← CFSG.Quasithin.A38.map_conj_eq_iff, Subgroup.map_sup,
-      CFSG.Quasithin.A38.map_conj_eq_iff.mpr (hKW hk),
-      CFSG.Quasithin.A38.map_conj_eq_iff.mpr (hKZ hk)]
+    rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, Subgroup.map_sup,
+      LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hKW hk),
+      LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hKZ hk)]
   rcases hshort.2.2.2.2.2 (W ⊔ blockZ K) le_sup_right (sup_le hWU inf_le_left) hsupN with
     h | h
   ·

@@ -79,7 +79,7 @@ theorem exists_data128_of {n : ℕ} (hn : 5 ≤ n) (I : AEIdent (orbOf (TC.nbrAd
     exact hL₀₁ (conjSub_injective g (hL₀K.trans e.symm))
   ·
     rw [← hL₀K]
-    exact comm_conjSub hcomm₀ g
+    exact MuTab.commute_conjSub hcomm₀ g
   · rw [conj_pow, hy₀pow', mul_one, mul_inv_cancel]
   · exact hpg _ y₀.2
   ·
@@ -132,7 +132,7 @@ theorem exists_data128_of {n : ℕ} (hn : 5 ≤ n) (I : AEIdent (orbOf (TC.nbrAd
         have hMK : ∀ x ∈ K, ∀ y ∈ conjSub g M', x * y = y * x :=
           comm_of_mem_omegaNbr hS.hyp hS.two hK (hS.orb_subset hMπ)
         have hM'L₀ : ∀ x ∈ L₀, ∀ y ∈ M', x * y = y * x := by
-          have := comm_conjSub hMK g⁻¹
+          have := MuTab.commute_conjSub hMK g⁻¹
           rwa [hKL₀, conjSub_inv_conjSub] at this
         obtain ⟨β, h', c, hlab'⟩ := I.label M' hM'
         have hc : ∀ x ∈ AE.memBar α h b, ∀ y ∈ AE.memBar β h' c, x * y = y * x := by
@@ -250,7 +250,7 @@ theorem exists_twin_at_J_label {n : ℕ} (hn : 5 ≤ n) (I : AEIdent (orbOf (TC.
   refine ⟨conjSub t⁻¹ Ks, hL₁π, fun e => hD.Ks_ne (conjSub_injective t⁻¹ (e.trans hKJ.symm)),
     ?_, ?_, hlab₁⟩
   · rw [← hKJ]
-    exact comm_conjSub hD.comm t⁻¹
+    exact MuTab.commute_conjSub hD.comm t⁻¹
   · intro z zs hz' hzs'
     have h1 : IsUniqueInvolution K (t * z * t⁻¹) := ht' ▸ hz'.conj t
     have h2 : IsUniqueInvolution Ks (t * zs * t⁻¹) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A5W1619c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,18 +13,6 @@ open scoped IsMulCommutative
 local notation "StSL" => Assembly.LowTwoRank.StatedSL
 
 local notation "StSp" => Assembly.LowTwoRank.StatedSp
-
-theorem autOn_perfectCore {G : Type} [Group G] [Finite G] {X W : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (W : Set G)) :
-    autOn (perfectCore X) W = perfectCore (autOn X W) := by
-  set N := Subgroup.normalizer (W : Set G)
-  have h1 : (perfectCore (X.subgroupOf N)).map N.subtype = perfectCore X := by
-    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hX]
-  have h2 : perfectCore (X.subgroupOf N) = (perfectCore X).subgroupOf N := by
-    rw [← h1]
-    exact (Subgroup.comap_map_eq_self_of_injective N.subtype_injective _).symm
-  unfold autOn
-  rw [← h2, map_perfectCore]
 
 namespace Setting
 
@@ -56,19 +45,19 @@ theorem false_of_levi
   have hK₂im : autOn K₂ (S.WK K) = L' := by
     apply le_antisymm
     · intro a ha
-      obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 ha
+      obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
       obtain ⟨y, hy, hyk⟩ := hk.2
       have e : y = ⟨k, hkN⟩ := Subtype.ext hyk
       rw [← e]
       exact hy
     · intro a ha
-      obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 (hL'K ha)
-      exact Setup.mem_autOn_iff.2 ⟨⟨k, hkN⟩, ⟨hk, ⟨k, hkN⟩, ha, rfl⟩, rfl⟩
+      obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hL'K ha)
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkN⟩, ⟨hk, ⟨k, hkN⟩, ha, rfl⟩, rfl⟩
   have hTK₂ : S.Tv ≤ Subgroup.normalizer (K₂ : Set G) := by
     intro t ht
     have htN : t ∈ N := hTW ht
     have htL : conjAct (S.WK K) ⟨t, htN⟩ ∈ Subgroup.normalizer (L' : Set (MulAut ↥(S.WK K))) :=
-      hTL (Setup.mem_autOn_iff.2 ⟨⟨t, htN⟩, ht, rfl⟩)
+      hTL (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, htN⟩, ht, rfl⟩)
     refine Subgroup.inf_normalizer_le_normalizer_inf ⟨hT ht, ?_⟩
     exact Subgroup.le_normalizer_map N.subtype
       ⟨⟨t, htN⟩, Subgroup.le_normalizer_comap _ htL, rfl⟩
@@ -80,7 +69,7 @@ theorem false_of_levi
   have hTK₁ : S.Tv ≤ Subgroup.normalizer (K₁ : Set G) :=
     hTK₂.trans (normalizer_le_normalizer_perfectCore K₂)
   have hK₁im : autOn K₁ (S.WK K) = L' := by
-    rw [hK₁def, autOn_perfectCore hK₂W, hK₂im, perfectCore_eq_self_of_perfect hL'p]
+    rw [hK₁def, Vol2.Ch11.SecA.autOn_perfectCore hK₂W, hK₂im, perfectCore_eq_self_of_perfect hL'p]
   have hTsyl : IsSylowTwoOf S.Tv (K₁ ⊔ S.Tv) := by
     have hsyl := S.isSylowTwoOf_Tv h1222 h517
     refine ⟨le_sup_right, hsyl.2.1, fun h2 => hsyl.2.2 ?_⟩
@@ -111,7 +100,7 @@ theorem false_of_levi
       (Subgroup.inclusion_injective hle')
   have hLT : IsSylowTwoOf (autOn S.Tv (S.WK K) ⊓ L') L' := by
     have hTvHK : IsSylowTwoOf (autOn S.Tv (S.WK K)) (autOn (S.HK K) (S.WK K)) :=
-      Setup.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK h1222 h517 hK.1) hHKW
+      AutOn.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK h1222 h517 hK.1) hHKW
     have hLH : L' ⊔ autOn S.Tv (S.WK K) ≤ autOn (S.HK K) (S.WK K) :=
       sup_le (hL'K.trans (A4.autOn_mono hKHK)) (A4.autOn_mono (S.Tv_le_HK K))
     have hT1 : IsSylowTwoOf (autOn S.Tv (S.WK K)) (L' ⊔ autOn S.Tv (S.WK K)) := by
@@ -125,7 +114,7 @@ theorem false_of_levi
     exact A4.isSylowTwoOf_inf_normal hT1 le_sup_left (sup_le Subgroup.le_normalizer hTL)
   have hR1 := rankOneAt_of_levi hLT hK' hm hg hgk
   have hsup : autOn (K₁ ⊔ S.Tv) (S.WK K) = L' ⊔ autOn S.Tv (S.WK K) := by
-    rw [autOn_sup hK₁W hTW, hK₁im]
+    rw [S127.Mod.autOn_sup hK₁W hTW, hK₁im]
   have hM := isUniqueMaxOver_borelOf_sup hR1 hTL
   have hnn := not_le_normalizer_of_rankOneAt hR1
   rw [← hsup] at hM hnn
@@ -140,10 +129,10 @@ theorem false_of_levi
     intro h
     obtain ⟨a, ha, w, hw, haw⟩ := hz
     rw [← hK₀im] at ha
-    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 ha
+    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
     apply haw
     apply Subtype.ext
-    rw [InternalSec.coe_conjAct_apply, hw, Subgroup.mem_centralizer_singleton_iff.mp (h hk),
+    rw [Ch4.G2Ru.conjAct_apply_coe, hw, Subgroup.mem_centralizer_singleton_iff.mp (h hk),
       mul_inv_cancel_right]
   obtain ⟨hblk, hcases⟩ := S.isChi0Block_of_minParabolic h126 h1222 h517 h132two h132fsu h132A5
     h331 h1327 h37 h39 hF (hK₀K.trans hK.1) hK₀ hTK₀ hz₀ hmp

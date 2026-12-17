@@ -5,6 +5,7 @@ import CFSG.Walter.Cited.OddQuotient
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarCentralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.StandardQuotient
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -27,7 +28,7 @@ private theorem centralizerMk_surjective {X : Type} [Group X] [Finite X] {z : X}
   have htt : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
   intro y
   have hy := CFSG.Walter.Suzuki.centralizer_mk_le_map (fusionOddCore X)
-    (CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd X) htt y.2
+    (CGT.Timmesfeld75.odd_card_fusionOddCore X) htt y.2
   obtain ⟨c, hc, hcy⟩ := hy
   exact ⟨⟨c, hc⟩, Subtype.ext hcy⟩
 
@@ -45,7 +46,7 @@ theorem modData_of_quotient {G : Type*} [Group G] [Finite G] {B : Type*} [Group 
   have hodd : Odd (Nat.card (ζ.toMonoidHom.comp
       (QuotientGroup.mk' (fusionOddCore ↥(centralizer ({t} : Set G))))).ker) := by
     rw [MonoidHom.ker_comp_of_injective _ _ ζ.injective, QuotientGroup.ker_mk']
-    exact CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd _
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore _
   exact ⟨htsq, ht1, ζ.surjective.comp (QuotientGroup.mk'_surjective _), hodd, hR⟩
 
 theorem nonempty_quotient_equiv_of_odd_ker {C : Type*} [Group C] [Finite C] {B : Type*} [Group B]
@@ -59,7 +60,7 @@ theorem nonempty_quotient_equiv_of_odd_ker {C : Type*} [Group C] [Finite C] {B :
     have : ((fusionOddCore C).map ψ).Normal :=
       (inferInstance : (fusionOddCore C).Normal).map ψ hψ
     have hoddmap : Odd (Nat.card ((fusionOddCore C).map ψ)) :=
-      Odd.of_dvd_nat (CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd C)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore C)
         (Subgroup.card_map_dvd (H := fusionOddCore C) ψ)
     have hle := CFSG.EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd
       (N := (fusionOddCore C).map ψ) hoddmap
@@ -93,7 +94,7 @@ theorem exists_hom_quotient {X : Type} [Group X] [Finite X] {z : X} (hz : orderO
         Subgroup.card_map_of_injective (centralizer ({z} : Set X)).subtype_injective
       rw [← h2]
       exact Subgroup.card_dvd_of_le hle
-    exact Odd.of_dvd_nat (CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd X) hdvd
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X) hdvd
   have hVle : V ≤ ψ.ker := by
     have : (V.map ψ).Normal := (inferInstance : V.Normal).map ψ hψ
     have hoddmap : Odd (Nat.card (V.map ψ)) :=
@@ -160,7 +161,7 @@ theorem quotient_setting_mod {X : Type} [Group X] [Finite X] (hK : CFSG.SectionR
   have hzO : z ∉ fusionOddCore X := by
     intro hzmem
     have hodd2 : Odd (orderOf z) :=
-      Odd.of_dvd_nat (CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd X)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X)
         (Subgroup.orderOf_dvd_natCard _ hzmem)
     have hev2 : Even (orderOf z) := by rw [hz]; exact ⟨1, by norm_num⟩
     exact (Nat.not_even_iff_odd.2 hodd2) hev2
@@ -183,7 +184,7 @@ theorem quotient_setting_mod {X : Type} [Group X] [Finite X] (hK : CFSG.SectionR
     change Odd (Nat.card (ζ.toMonoidHom.comp
       (QuotientGroup.mk' (fusionOddCore ↥(centralizer ({z} : Set X))))).ker)
     rw [MonoidHom.ker_comp_of_injective _ _ ζ.injective, QuotientGroup.ker_mk']
-    exact CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd _
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore _
   obtain ⟨ψ', hψ'surj, hψ'odd⟩ := exists_hom_quotient hz hB ψ hψ hodd
   exact nonempty_quotient_equiv_of_odd_ker hB ψ' hψ'surj hψ'odd
 

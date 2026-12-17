@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Defs
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res5Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,29 +32,16 @@ theorem autWeaklyClosed_descend {L : Type} [Group L] [Group.IsPerfect L] {σ : M
       centerDescend L (MulAut.conj x * σ * (MulAut.conj x)⁻¹) := by
     rw [map_mul, map_mul, map_inv, Res423Five.centerDescend_conj']
   rw [e] at hxb ⊢
-  have hinj : Function.Injective (centerDescend L) := Res423Five.centerDescend_injective
+  have hinj : Function.Injective (centerDescend L) := HardMathSupport.Dickson.Sec6.I923.centerDescend_injective_of_perfect
   have h1 := mem_normalizer_zpowers_of_map (centerDescend L) hinj hxb
   have h2 := h x h1
   rw [← MonoidHom.map_zpowers]
   exact Subgroup.mem_map_of_mem _ h2
 
-theorem conj_injective_of_center_eq_bot {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro a b hab
-  have h1 : MulAut.conj (a⁻¹ * b) = 1 := by rw [map_mul, map_inv, ← hab]; simp
-  have h2 : a⁻¹ * b ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut S => φ g) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.mp this).symm
-  rw [hZ, Subgroup.mem_bot] at h2
-  exact (inv_mul_eq_one.mp h2)
-
 theorem weaklyClosed_zpowers_of_autWeaklyClosed_conj {S : Type} [Group S] [Finite S]
     (hZ : Subgroup.center S = ⊥) {b : S} (h : AutWeaklyClosed (MulAut.conj b)) :
     WeaklyClosed (Subgroup.zpowers b) := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   intro g hle
   obtain ⟨b', hb'⟩ : ∃ b' : S, b' = g * b * g⁻¹ := ⟨_, rfl⟩
   have hmap : (Subgroup.zpowers b).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers b' := by

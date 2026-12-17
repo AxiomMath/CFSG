@@ -48,10 +48,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralF
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltConf
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltSmall
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Solomon
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -185,6 +183,13 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupOrbit
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import Certificates.Certificate7095
 public import Certificates.Kernel.J4Count.Fix5
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Adapters.LieModelOrders
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -205,11 +210,11 @@ theorem two_mul_le_dMinDeg_of_nParam_of
   obtain ⟨T, _, _, hTL, hT⟩ :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow.exists_leviData_sec hSz hPL hN hn
   have := hT.simple
-  have := CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow.nontrivial_of_isQuasisimple hL
+  have := CGT.Foote82.nontrivial_of_isQuasisimple_inh hL
   apply CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow.le_dMinDeg
   intro d f hf
   have hnot : ¬ Group.IsSolvable T :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow.not_isSolvable_of_isSimpleGroup
+    q_not_solvable_of_simple
       hT.nonab
   have hTL' : IsSec T ↥L :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow.isSec_trans hTL
@@ -224,7 +229,7 @@ theorem two_mul_le_dMinDeg_of_nParam_of
   obtain ⟨g, hg⟩ :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow.exists_orderOf_eq_of_quotient hL
       (QuotientGroup.mk' (Subgroup.center ↥L)) (QuotientGroup.mk'_surjective _)
-      (CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow.center_quotient_center_eq_bot hL)
+      (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hL)
       f hf s
   have hd := ht d g (hg.trans hs)
   have h2 := Nat.mul_le_mul_right n hm2
@@ -234,7 +239,7 @@ theorem nParam_self_of_isL2_or_isSz {G : Type} [Group G] [Finite G] {L : Subgrou
     (hs : IsSimpleGroup ↥L) (h : IsL2 ↥L n ∨ IsSz ↥L n) : NParam L n := by
   have hnt : ∃ a b : ↥L, a * b ≠ b * a := by
     rcases h with h2 | hsz
-    · exact CFSG.Quasithin.G11.G117.exists_mul_ne_of_isQuasisimple
+    · exact HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple
         (CFSG.LocalAnalysis.UniquenessCase.UC22.NatParMax.isQuasisimple_of_isL2 h2)
     · exact CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_twistedB2 hsz
   obtain ⟨a, b, hab⟩ := hnt
@@ -256,20 +261,6 @@ open CFSG.Quasithin.F6 CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise
 
-
-theorem sSupIndep_insert_of_disjoint_of_irreducible {α : Type*} [CompleteLattice α]
-    [IsModularLattice α]
-    {s : Set α} {a : α} (hs : sSupIndep s) (ha : a ∉ s) (hd : Disjoint a (sSup s)) :
-    sSupIndep (insert a s) := by
-  intro b hb
-  rcases hb with rfl | hb
-  · rwa [Set.insert_sdiff_of_mem s (Set.mem_singleton b), Set.sdiff_singleton_eq_self ha]
-  · have hba : a ∉ ({b} : Set α) := fun h => ha (Set.mem_singleton_iff.mp h ▸ hb)
-    rw [Set.insert_sdiff_of_notMem s hba, sSup_insert]
-    have h2 : Disjoint (b ⊔ sSup (s \ {b})) a :=
-      (hd.mono_right (sup_le (le_sSup hb) (sSup_le_sSup Set.sdiff_subset))).symm
-    have h := (hs hb).disjoint_sup_right_of_disjoint_sup_left h2
-    rwa [sup_comm] at h
 
 theorem exists_sSupIndep_spanning_of_family {W : Type} [CommGroup W] [Finite W]
     {L : Subgroup (MulAut W)} {S : Set (Subgroup W)} {I : Subgroup W}
@@ -574,7 +565,7 @@ theorem natOmegaMinus_of_second_summand
   have hinjIq : ∀ l ∈ (autQuot L (fixV L)), (∀ u ∈ Iq, l u = u) → l = 1 :=
     hinj_of Iq hIqmem hIqfix
   have hΩLq : IsOmegaMinus ↥(autQuot L (fixV L)) 4 k :=
-    IsOmegaMinus.of_mulEquiv (FFC.resEquiv hLIq hinjIq).symm hOmH
+    s15_Three_isOmegaMinus_of_mulEquiv (FFC.resEquiv hLIq hinjIq).symm hOmH
   have hNatIq : NatOmegaMinus (autQuot L (fixV L)) Iq ⊥ 4 k :=
     Thm14_5.natOmegaMinus_of_autSub hLIq hinjIq hNatH
   exact ⟨hΩLq, hNatIq, hNatJq⟩
@@ -699,7 +690,7 @@ theorem w4Thm14_3_of_kFacts
   have hfixT : fixV T ≠ fixV (L ⊔ T) :=
     hFix W hW Y L T n hO hB hLY hLn hshape h3 hT
   have hcompLT : IsComponentOf L (L ⊔ T) :=
-    B15P4.isComponentOf_of_le hcomp le_sup_left (sup_le hLY hT.le)
+    CGT.Foote82.isComponentOf_of_le_of_le hcomp le_sup_left (sup_le hLY hT.le)
   have hTlt : IsSylowIn 2 T (L ⊔ T) :=
     E6.isSylowIn_of_le hT le_sup_right (sup_le hLY hT.le)
   have hoddZ : Odd (Nat.card (Subgroup.center ↥L)) :=
@@ -864,7 +855,7 @@ theorem w4Thm14_3_of_kFacts
             · exact absurd (three_dvd_card_of_isL2 hL2H)
                 (CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hszIq)
             · have hL2H : IsL2 ↥(autSub Lq Iq) (2 * k) :=
-                S18.isL2_of_isOmegaMinus_four (by omega) hOm
+                KOB.isL2_of_isOmegaMinus_four (by omega) hOm
               exact absurd (three_dvd_card_of_isL2 hL2H)
                 (CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hszIq)
           · exact absurd (three_dvd_card_of_isL2 hL8)
@@ -878,9 +869,9 @@ theorem w4Thm14_3_of_kFacts
       have hCeq : C = ⊥ := hC.trans hCbot
       have hL2Lq : IsL2 ↥Lq n := LieModel.of_mulEquiv hquotL hL2
       obtain ⟨aLq, bLq, habLq⟩ :=
-        CFSG.Quasithin.G11.G117.exists_mul_ne_of_isQuasisimple hqLq
+        HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hqLq
       have hcenterLq : Subgroup.center ↥Lq = ⊥ :=
-        CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_isSimpleGroup habLq
+        center_eq_bot_of_ne habLq
       have hinj_of : ∀ (K : Subgroup (W ⧸ C)), K ∈ irrSet Lq → K ⊓ fixV Lq = ⊥ →
           ∀ l ∈ Lq, (∀ u ∈ K, l u = u) → l = 1 := by
         intro K hK hKfix l hl hfix
@@ -920,7 +911,7 @@ theorem w4Thm14_3_of_kFacts
               exact ⟨hL2, Or.inl (FixVQuot.binaryNaturalSL_of_autQuot (L := L) (d := 2)
                 (a := n) hfaith (by simpa [hLq] using hBN'))⟩
             · have h2k : 2 * k = n :=
-                Thm14_5.isL2_param_unique (S18.isL2_of_isOmegaMinus_four (by omega) hOm) hL2Lq
+                Thm14_5.isL2_param_unique (KOB.isL2_of_isOmegaMinus_four (by omega) hOm) hL2Lq
               have hNatLift : NatOmegaMinus L ⊤ ⊥ 4 (n / 2) := by
                 have hNatq : NatOmegaMinus Lq ⊤ ⊥ 4 k := hNatOm
                 have hk_eq : n / 2 = k := by omega
@@ -994,7 +985,7 @@ theorem w4Thm14_3_of_kFacts
             omega
           · have h2k : 2 * k = n :=
               Thm14_5.isL2_param_unique
-                (S18.isL2_of_isOmegaMinus_four (by omega) hOmH)
+                (KOB.isL2_of_isOmegaMinus_four (by omega) hOmH)
                 (lieModel_of_surjective_of_isSimple hsimpleLq (Thm14_5.resTo hLIq)
                   (Thm14_5.resTo_surjective hLIq) hntIq hL2Lq)
             have hku : k ≤ u := by
@@ -1114,7 +1105,7 @@ theorem w4Thm14_3_of_kFacts
           exact ⟨hL2, Or.inl (FixVQuot.binaryNaturalSL_of_autQuot (L := L) (d := 2) (a := n)
             hfaith (by simpa [hLq] using hBN))⟩
         · have hL2Om : IsL2 ↥Lq (2 * n) :=
-            S18.isL2_of_isOmegaMinus_four (by omega) hOm
+            KOB.isL2_of_isOmegaMinus_four (by omega) hOm
           have : n = 2 * n := Thm14_5.isL2_param_unique hL2Lq hL2Om
           omega
       · exfalso

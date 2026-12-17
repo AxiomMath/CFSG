@@ -2,6 +2,12 @@ module
 
 public import CFSG.Sporadic.Schreier.ONSylowCenter
 public import CFSG.GroupActions.FixedPointCentralizerBound
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import Certificates.Kernel.Sporadic.ON.Order2212
+import Certificates.Kernel.Sporadic.ON3.Final
+import CFSG.Shared.Sporadic.Schreier.ONRestrict
 
 public noncomputable section
 
@@ -30,15 +36,10 @@ theorem fixCount_eq_card {n : ℕ} {g : Array ℕ} {G : Equiv.Perm (Fin n)} (hg 
 
 theorem card_fix_z :
     Nat.card {x : Fin N | onz x = x} = 240 := by
-  rw [← fixCount_eq_card prep_z, z_cert.2.2.2.1]
+  rw [← fixCount_eq_card prep_z, CertificateChecks.KernelSpor.ON3.z_part.2.2.2.1]
 
 theorem onz_x0 :
-    onz x0 = x0 := Fin.ext (by rw [← prep_z x0]; exact z_cert.2.2.2.2.1)
-
-theorem qonF :
-    CChainFacts nPts 2 qonStrongArrs Data.baseList.toArray Data.strongWords
-    Data.baseList.toArray (Array.ofFn (n := Data.baseList.toArray.size) fun i => i.val) false 4 :=
-  chainFacts qon_chain_cert.1
+    onz x0 = x0 := Fin.ext (by rw [← prep_z x0]; exact CertificateChecks.KernelSpor.ON3.z_part.2.2.2.2.1)
 
 abbrev qpts
     (i k : ℕ) : Fin N := CArrays.levPts QON qonStrongArrs Data.baseList.toArray i k
@@ -228,28 +229,11 @@ theorem testF_iff
     · exact (testF_point' h1 h2 (p := 227759) (by norm_num)).2 (DFunLike.congr_fun h _)
     · exact (testF_point' h1 h2 (p := 100817) (by norm_num)).2 (DFunLike.congr_fun h _)
 
-theorem list_sum_range (m : ℕ) (f : ℕ → ℕ) :
-    ((List.range m).map f).sum = ∑ a ∈ Finset.range m, f a := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
-theorem sum_filter_length (m₁ m₂ : ℕ) (p : ℕ → ℕ → Bool) :
-    ((List.range m₁).map fun a => ((List.range m₂).filter (p a)).length).sum =
-      ((Finset.range m₁ ×ˢ Finset.range m₂).filter fun x => p x.1 x.2 = true).card := by
-  rw [list_sum_range, Finset.card_filter, Finset.sum_product]
-  apply Finset.sum_congr rfl
-  intro a _
-  rw [← Finset.card_filter]
-  exact countBelowN_eq m₂ (p a)
-
 abbrev passing : Finset (ℕ × ℕ) :=
   (Finset.range (qsize 1) ×ˢ Finset.range (qsize 2)).filter fun x => testF x.1 x.2 = true
 
 theorem card_passing : passing.card = 672 := by
-  rw [← comm_cert, commCount, ← sum_filter_length]
+  rw [← CertificateChecks.KernelSpor.ON3.comm_part, commCount, ← sum_filter_length]
 
 abbrev cP0 :
     Subgroup (Equiv.Perm (Fin N)) :=
@@ -278,24 +262,15 @@ theorem card_cP0 :
     simp only [passing, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
     exact ⟨⟨hk₁, hk₂⟩, (testF_iff hk₁ hk₂).2 (Subgroup.mem_centralizer_singleton_iff.1 hgc)⟩
 
-theorem prep_onMgens'' :
-    ∀ j (hj : j < onMgens.length), PRep N (wordArrs Data.MWords)[j]! onMgens[j] :=
-  prep_wordArrs words_ok.2.1
-
 theorem onM_le_centralizer_z :
     onM ≤ Subgroup.centralizer {onz} := by
   rw [onM, Subgroup.closure_le]
   intro g hg
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hg
   have hj3 : j < 3 := by rw [onMgens_length] at hj; exact hj
-  have h := eq_of_peq (prep_pcomp (prep_onMgens'' j hj) prep_z)
-    (prep_pcomp prep_z (prep_onMgens'' j hj)) (allBelowN_spec z_cert.2.2.2.2.2 hj3)
+  have h := eq_of_peq (prep_pcomp (CFSG.ONSchreier.prep_onMgens j hj) prep_z)
+    (prep_pcomp prep_z (CFSG.ONSchreier.prep_onMgens j hj)) (allBelowN_spec CertificateChecks.KernelSpor.ON3.z_part.2.2.2.2.2 hj3)
   exact Subgroup.mem_centralizer_singleton_iff.2 h
-
-theorem card_subgroupOf {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card (K.subgroupOf H) = Nat.card (H ⊓ K : Subgroup G) := by
-  rw [Nat.card_congr (Subgroup.equivMapOfInjective _ H.subtype H.subtype_injective).toEquiv,
-    Subgroup.subgroupOf_map_subtype, inf_comm]
 
 @[expose] def zP :
     Pv := ⟨onz, evalS_mem _⟩
@@ -315,17 +290,12 @@ theorem stabilizer_x0 :
   simp only [Set.mem_singleton_iff, forall_eq]
   rfl
 
-theorem subgroupOf_inf' {G : Type*} [Group G] (A B H : Subgroup G) :
-    A.subgroupOf H ⊓ B.subgroupOf H = (A ⊓ B).subgroupOf H := by
-  ext x
-  simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-
 theorem card_centralizer_z_le :
     Nat.card (Pv ⊓ Subgroup.centralizer {onz} : Subgroup (Equiv.Perm (Fin N))) ≤ 161280 := by
   have hb := CFSG.GroupActions.fixed_point_centralizer_order_bound zP x0 (by
     show onz x0 = x0
     exact onz_x0)
-  rw [centralizer_zP, stabilizer_x0, subgroupOf_inf', card_subgroupOf, card_subgroupOf] at hb
+  rw [centralizer_zP, stabilizer_x0, Quasithin.EmptyFaithfulMultiple.subgroupOf_inf_subgroupOf, card_subgroupOf_eq_inf, card_subgroupOf_eq_inf] at hb
   have hfix : Nat.card {x : Fin N | zP • x = x} = 240 := card_fix_z
   rw [hfix] at hb
   have h672 : Nat.card (Pv ⊓ (Subgroup.centralizer {onz} ⊓
@@ -355,3 +325,21 @@ theorem at_on_full_involution_centralizer :
     by rw [centralizer_centerIn_T]; exact onM_eq_centralizer_z, card_onM⟩
 
 end CFSG.ONSchreier
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ONPar
+open CFSG.ONSchreier
+open scoped commutatorElement
+
+public theorem onT_le_M :
+    onT ≤ onM := by
+  rw [onM_eq_centralizer_z]
+  intro t ht
+  refine ⟨onT_le ht, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
+  have hz : onz ∈ CFSG.centerIn onT := by
+    rw [onT_centerIn]
+    exact Subgroup.mem_zpowers _
+  exact (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 t ht)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ONPar

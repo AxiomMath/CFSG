@@ -41,7 +41,7 @@ theorem ctx19_14_asc81bHyp_and (h : Ctx19_14 D V₀ V p L A t B r Y N Dsub H S)
   have hNmax : IsMaxTwoLocalSubgroup N := h.hN.1.1
   have hNM : ¬ N ≤ D.M := fun hle => h.hN.2 (hNmax.2 D.M D.maxLocal.1 hle).symm
   have hNne : pCoreOf 2 N ≠ ⊥ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.pCoreOf_ne_bot_of_isTwoLocal hNmax.1
+    PreuniquenessRankFour.Helpers.twoLocal_pCoreOf_ne_bot hNmax.1
   have hmaxY : ∀ Z : Subgroup G, Z ≤ D.M → Z = B ⊔ pCoreOf 2 Z → pCoreOf 2 Z ≠ ⊥ →
       calMOf Z ≠ {D.M} → Y ≤ Z → Z = Y :=
     fun Z hZM hZ hZne hZcal hYZ => h.hY.2 Z ⟨hZM, hZ, hZne, hZcal⟩ hYZ
@@ -92,11 +92,11 @@ theorem ctx19_14_isWeakSBlock (h : Ctx19_14 D V₀ V p L A t B r Y N Dsub H S)
   have hDsubH : Dsub ≤ H := by rw [h.hH]; exact le_sup_left
   have hDsubN : Dsub ≤ N := h.hD.1.1.le
   have hSubN : (Dsub.subgroupOf N).IsSubnormal :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hDsubN).mp h.hD.1.1
+    (IsSubnormal.iff_subgroupOf hDsubN).mp h.hD.1.1
   have hSubH : (Dsub.subgroupOf H).IsSubnormal :=
     CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hHN hSubN
   have hDsubSubH : CFSG.Open.IsSubnormal Dsub H :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hDsubH).mpr hSubH
+    (IsSubnormal.iff_subgroupOf hDsubH).mpr hSubH
   refine ⟨CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims121.isTwoPrimeComponent_of_comp
     (CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims126b.isTwoPrimeComp_of hDsubH hDsubSubH
       h.hD.1.2.1 h.hD.1.2.2), ?_⟩
@@ -109,7 +109,7 @@ theorem ctx19_14_pRank_le (h : Ctx19_14 D V₀ V p L A t B r Y N Dsub H S) {q : 
     (hq : q.Prime) (hq2 : q ≠ 2) : CFSG.Open.pRank q H ≤ 3 := by
   have hYN : Y ≤ N := h.hN.1.2
   have hHN : H ≤ N := by rw [h.hH]; exact sup_le h.hD.1.1.le hYN
-  have he := CFSG.Quasithin.A1b.pRank_le_evenRank hq hq2 h.hN.1.1.1
+  have he := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hq hq2 h.hN.1.1.1
   rw [h.ctx.h1910.1] at he
   exact (CFSG.SectionRank.pRank_mono hq.one_lt hHN).trans he
 
@@ -119,7 +119,7 @@ theorem ctx19_14_not_inClassXBlock (h : Ctx19_14 D V₀ V p L A t B r Y N Dsub H
   intro hX
   have hDsubN : Dsub ≤ N := h.hD.1.1.le
   have hSubN : (Dsub.subgroupOf N).IsSubnormal :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hDsubN).mp h.hD.1.1
+    (IsSubnormal.iff_subgroupOf hDsubN).mp h.hD.1.1
   exact h15 (Dsub.subgroupOf N) ((CFSG.CGT.PushingUpLit.isBlockInX_subgroupOf_iff hDsubN).mpr
     ⟨hDsubN, hSubN, CFSG.AGLEmbedding.NoXBlock.inClassX_of_inClassXBlock hX⟩)
 

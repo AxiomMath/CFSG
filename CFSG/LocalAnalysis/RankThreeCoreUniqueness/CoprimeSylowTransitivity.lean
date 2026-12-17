@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.SignalizerCore
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeNonabelian
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -17,8 +18,8 @@ theorem sylow_automorphism_conjugation_equivariant
   change actingElement • (conjugator • sylowGroup) =
     (actingElement • conjugator) • (actingElement • sylowGroup)
   apply Sylow.ext
-  rw [Sylow.pointwise_smul_def, sylow_conjugate_eq_map, Subgroup.pointwise_smul_def,
-    sylow_conjugate_eq_map, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
+  rw [Sylow.pointwise_smul_def, sylow_smul_subgroup_eq, Subgroup.pointwise_smul_def,
+    sylow_smul_subgroup_eq, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
   change ((sylowGroup : Subgroup Value).map (MulAut.conj conjugator).toMonoidHom).map
       ((MulDistribMulAction.toMulAut Actor Value) actingElement).toMonoidHom =
     ((sylowGroup : Subgroup Value).map
@@ -242,7 +243,7 @@ theorem coprime_maximal_invariant_prime_subgroups_fixed_conjugator
   refine ⟨conjugator, ?_, hfixed⟩
   have hsubgroups := congrArg (fun subgroup : Sylow sylowPrime Value =>
     (subgroup : Subgroup Value)) hconjugator
-  rwa [sylow_conjugate_eq_map, hfirstSylow, hsecondSylow] at hsubgroups
+  rwa [sylow_smul_subgroup_eq, hfirstSylow, hsecondSylow] at hsubgroups
 
 @[expose] def ambientSubgroupActionHom
     {G : Type*} [Group G] (actingGroup invariantGroup : Subgroup G)

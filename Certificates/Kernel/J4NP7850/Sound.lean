@@ -5,6 +5,8 @@ public import Certificates.Kernel.J4NP7850.SoundBase
 public import Certificates.Kernel.J4Q.QTBase
 public import CFSG.Certificates.Kernel.J4NP7850.Spec
 public import CFSG.Quasithin.Vol2.KGFactC31J4M4KW3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -22,7 +24,7 @@ theorem vecJ_vec {M : Array V2} (hM : WfA M) {x : Nat} (hx : x < 2 ^ 112) :
   have hlt : vecJ rm x (encR M) < 2 ^ 112 := e ▸ v2N_lt112 (wf_frApply hM (ofN x))
   refine ⟨hlt, ?_⟩
   have e2 : ofN (vecJ rm x (encR M)) = frApply (frTable M) (ofN x) :=
-    VOrbBFS.v2N_inj (by rw [ofN_eq hlt, e])
+    CFSG.KC.J4Q.v2N_inj (by rw [ofN_eq hlt, e])
   rw [e2, frApply_toVec_eq_vecMul]
 
 theorem rowN_inj {x y : Nat} (hx : x < 2 ^ 112) (hy : y < 2 ^ 112) (h : rowN x = rowN y) :
@@ -33,7 +35,7 @@ theorem rowN_inj {x y : Nat} (hx : x < 2 ^ 112) (hy : y < 2 ^ 112) (h : rowN x =
 
 theorem rowN_v2N {v : V2} (hv : v2N v < 2 ^ 112) : rowN (v2N v) = toRow v.toVec := by
   unfold rowN
-  rw [VOrbBFS.v2N_inj (ofN_eq hv)]
+  rw [CFSG.KC.J4Q.v2N_inj (ofN_eq hv)]
 
 theorem inv_smul_rowN {g : J} {M : Array V2} (hMg : Mx g = rowsMatrix M) (hM : WfA M) {x : Nat}
     (hx : x < 2 ^ 112) : g⁻¹ • rowN x = rowN (vecJ rm x (encR M)) := by
@@ -88,7 +90,7 @@ theorem etaVn_spec (hM : MatFacts) (c0 : Nat) {x : Nat}
       (ofN (Bool.rec (motive := fun _ => Nat) (etaVn Us7850 c0 x n)
         (vecJ rm (etaVn Us7850 c0 x n) (getN 0 Us7850 n))
         (Nat.beq (Nat.land (Nat.shiftRight c0 n) 1) 1))).toVec = _
-    rw [land_shiftRight_one, eta_succ, map_mul]
+    rw [CFSG.beq_bit, eta_succ, map_mul]
     cases hb : c0.testBit n
     · refine ⟨ih1, ?_⟩
       simp only [Bool.false_eq_true, ite_false, map_one, Matrix.mul_one]
@@ -141,19 +143,6 @@ theorem combK_zero (B : List Nat) : ∀ n, combK B n 0 = 0
     rw [combK_succ, Nat.zero_testBit]
     exact combK_zero B n
 
-theorem mod_two_pow_succ_xor (c n : Nat) :
-    c % 2 ^ (n + 1) = c % 2 ^ n ^^^ (if c.testBit n then 2 ^ n else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_xor, Nat.testBit_mod_two_pow]
-  rcases Nat.lt_trichotomy i n with h | rfl | h
-  · have h1 : i < n + 1 := by omega
-    split <;> simp [h, h1, Nat.ne_of_gt h]
-  · split <;> simp_all
-  · have h1 : ¬ i < n + 1 := by omega
-    have h2 : ¬ i < n := by omega
-    split <;> simp [h1, h2, Nat.ne_of_lt h]
-
 theorem xor_rearr (a b e p : Nat) : (a ^^^ b) ^^^ e = (a ^^^ (e ^^^ p)) ^^^ (b ^^^ p) := by
   apply Nat.eq_of_testBit_eq
   intro i
@@ -173,7 +162,7 @@ theorem y8_dec : ∀ n ≤ 11, ∀ c, ∃ s < 2 ^ 6, ∃ t < 2 ^ 5,
   | succ n ih =>
     intro hn c
     obtain ⟨s, hs, t, ht, e⟩ := ih (by omega) c
-    rw [mod_two_pow_succ_xor, e]
+    rw [CFSG.mod_two_pow_succ_xor, e]
     cases hb : c.testBit n
     · exact ⟨s, hs, t, ht, by simp⟩
     · obtain ⟨⟨t', ht', et'⟩, hm⟩ := hd3 n (by omega)
@@ -189,7 +178,7 @@ theorem y8_dec : ∀ n ≤ 11, ∀ c, ∃ s < 2 ^ 6, ∃ t < 2 ^ 5,
 theorem Fx_xor (hM : MatFacts) {a b : Nat} (ha : Fx a)
     (hb : Fx b) : Fx (a ^^^ b) := by
   intro k hk
-  rw [← CFSG.Quasithin.J4Loc.eta_mul_eta hM, mul_smul, hb k hk, ha k hk]
+  rw [← CFSG.Quasithin.J4Seven.eta_mul_eta' hM, mul_smul, hb k hk, ha k hk]
 
 theorem Fx_comb (hM : MatFacts) :
     ∀ n ≤ 6, ∀ s, Fx (combK y8Bk n s) := by

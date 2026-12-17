@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 
@@ -12,17 +17,10 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isMaxElemAbelian (Y : Subgroup G) : ∃ A : Subgroup G, IsMaxElemAbelian Y A := by
-  have hfin : Finite (Subgroup G) := Finite.of_injective _ SetLike.coe_injective
-  obtain ⟨A, hA, hmax⟩ := Set.exists_max_image
-    {B : Subgroup G | B ≤ Y ∧ IsElemAbelian 2 B} (fun B => Nat.card B) (Set.toFinite _)
-    ⟨⊥, bot_le, ⟨inferInstance, fun x hx => by rw [mem_bot.mp hx]; group⟩⟩
-  exact ⟨A, hA.1, hA.2, fun B hB hBel => hmax B ⟨hB, hBel⟩⟩
-
 theorem thompsonJ_ne_bot {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYne : Y ≠ ⊥) :
     thompsonJ Y ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨A, hA⟩ := exists_isMaxElemAbelian Y
+  obtain ⟨A, hA⟩ := Generic49U3.case1_exists_isMaxElemAbelian Y
   have hcard : 2 ≤ Nat.card A := by
     have : Nontrivial Y := (Subgroup.nontrivial_iff_ne_bot Y).mpr hYne
     have hdvd : 2 ∣ Nat.card Y := by
@@ -60,7 +58,7 @@ theorem thompsonJ_ne_bot {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYne : Y ≠ ⊥
 omit [Finite G] in
 theorem isMaxElemAbelian_conj {Y A : Subgroup G} (hA : IsMaxElemAbelian Y A) (g : G) :
     IsMaxElemAbelian (Y.map (MulAut.conj g).toMonoidHom) (A.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨Subgroup.map_mono hA.1, isElemAbelian_conj hA.2.1 g, fun B hB hBel => ?_⟩
+  refine ⟨Subgroup.map_mono hA.1, GLTheoremA.S9.basic_isElemAbelian_map_conj hA.2.1 g, fun B hB hBel => ?_⟩
   have hB' : B.map (MulAut.conj g⁻¹).toMonoidHom ≤ Y := by
     rintro _ ⟨b, hb, rfl⟩
     obtain ⟨y, hy, hyb⟩ := hB hb
@@ -69,7 +67,7 @@ theorem isMaxElemAbelian_conj {Y A : Subgroup G} (hA : IsMaxElemAbelian Y A) (g 
     have : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rw [this]
     exact hy
-  have h1 := hA.2.2 _ hB' (isElemAbelian_conj hBel g⁻¹)
+  have h1 := hA.2.2 _ hB' (GLTheoremA.S9.basic_isElemAbelian_map_conj hBel g⁻¹)
   rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective] at h1
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
   exact h1
@@ -156,10 +154,10 @@ theorem exists_coreData {M O : Subgroup G} [hn : (O.subgroupOf M).Normal] {x e�
   set U' : Subgroup G := U.map (MulAut.conj c).toMonoidHom with hU'
   have hR' : Y' ⊓ O = (Y ⊓ O).map (MulAut.conj c).toMonoidHom := by
     rw [Subgroup.map_inf _ _ (MulAut.conj c).toMonoidHom (MulAut.conj c).injective,
-      GL83P3A6Syl.map_conj_eq hcN]
+      map_conj_eq_self hcN]
   have hYO' : IsSylowOf 2 (Y' ⊓ O) O := by
     rw [hR']
-    exact GL83P3A6Syl.isSylowOf_conj hYO hcN
+    exact ComponentClassification.GMS78.isSylowOf_map_conj hYO hcN
   have hQR' : Qf x e₂ e₃ ≤ normalizer ((Y' ⊓ O : Subgroup G) : Set G) := by
     rw [hR']
     exact hQc
@@ -168,7 +166,7 @@ theorem exists_coreData {M O : Subgroup G} [hn : (O.subgroupOf M).Normal] {x e�
     rintro _ ⟨q, hq, rfl⟩
     refine mem_normalizer_iff.mpr fun z => ?_
     have h1 := mem_normalizer_iff.mp (hQc hq) (c * z * c⁻¹)
-    rw [GL83P3A6Syl.mem_map_conj_iff, GL83P3A6Syl.mem_map_conj_iff] at h1
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj] at h1
     have e1 : c⁻¹ * (c * z * c⁻¹) * c = z := by group
     have e2 : c⁻¹ * (q * (c * z * c⁻¹) * q⁻¹) * c = c⁻¹ * q * c * z * (c⁻¹ * q * c)⁻¹ := by
       group
@@ -179,7 +177,7 @@ theorem exists_coreData {M O : Subgroup G} [hn : (O.subgroupOf M).Normal] {x e�
     rintro _ ⟨q, hq, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     exact M.mul_mem (M.mul_mem (M.inv_mem hcM) (hf.Q_le_M hq)) hcM
-  have hEel : IsElemAbelian 3 E := isElemAbelian_conj hf.Q_el c⁻¹
+  have hEel : IsElemAbelian 3 E := GLTheoremA.S9.basic_isElemAbelian_map_conj hf.Q_el c⁻¹
   have hE27 : Nat.card E = 27 := by
     rw [hE, Subgroup.card_map_of_injective (MulAut.conj c⁻¹).injective]
     exact hf.Q_card
@@ -188,9 +186,9 @@ theorem exists_coreData {M O : Subgroup G} [hn : (O.subgroupOf M).Normal] {x e�
     hQR' (hf.O_norm hf.t_mem) (t_mem_normalizer_Q hf)
   obtain ⟨cρ, hcρO, hρR, hρact⟩ := GL83P3A6Syl.exists_lift_normalizing hQ3 hf.O_cop hQO hYO'
     hQR' (hf.O_norm hf.ρ_mem) (ρ_mem_normalizer_Q hf)
-  have hxQ : x ∈ Qf x e₂ e₃ := mem_sup_left (mem_zpowers x)
-  have h2Q : e₂ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_left (mem_zpowers e₂))
-  have h3Q : e₃ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_right (mem_zpowers e₃))
+  have hxQ : x ∈ Qf x e₂ e₃ := Subgroup.mem_sup_left (mem_zpowers x)
+  have h2Q : e₂ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers e₂))
+  have h3Q : e₃ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers e₃))
   have hf' : A6VIFrame M O x e₂ e₃ (ct * t) (cρ * ρ) s :=
     frame_replace hf (M.mul_mem (hf.O_le hctO.1) hf.t_mem)
       (by rw [htact x hxQ]; exact hf.t_x) (by rw [htact e₂ h2Q]; exact hf.t_e₂)
@@ -208,9 +206,9 @@ theorem exists_coreData {M O : Subgroup G} [hn : (O.subgroupOf M).Normal] {x e�
   obtain ⟨x', hx'ℓ, hx'zp⟩ : ∃ x', (x' = x ∨ x' = e₂ ∨ x' = e₃) ∧
       zpowers (c * x * c⁻¹) = zpowers x' := by
     rcases hf.lines c hx₁Q with h | h | h
-    · exact ⟨x, Or.inl rfl, zpowers_eq_of_mem hf.x_pow hf.x_ne h hx₁1⟩
-    · exact ⟨e₂, Or.inr (Or.inl rfl), zpowers_eq_of_mem hf.e₂_pow hf.e₂_ne h hx₁1⟩
-    · exact ⟨e₃, Or.inr (Or.inr rfl), zpowers_eq_of_mem hf.e₃_pow hf.e₃_ne h hx₁1⟩
+    · exact ⟨x, Or.inl rfl, uc611_zpowers_eq_of_mem hf.x_pow hf.x_ne h hx₁1⟩
+    · exact ⟨e₂, Or.inr (Or.inl rfl), uc611_zpowers_eq_of_mem hf.e₂_pow hf.e₂_ne h hx₁1⟩
+    · exact ⟨e₃, Or.inr (Or.inr rfl), uc611_zpowers_eq_of_mem hf.e₃_pow hf.e₃_ne h hx₁1⟩
   have hx'U : x' ∈ U' := (zpowers_le.mpr hx₁U) (by rw [hx'zp]; exact mem_zpowers x')
   have hedge' : ∀ u ∈ U', (u ∈ zpowers x ∨ u ∈ zpowers e₂ ∨ u ∈ zpowers e₃) → u ∈ zpowers x' := by
     intro u hu hline
@@ -223,7 +221,7 @@ theorem exists_coreData {M O : Subgroup G} [hn : (O.subgroupOf M).Normal] {x e�
       · exact ⟨e₂, Or.inr (Or.inl rfl), h⟩
       · exact ⟨e₃, Or.inr (Or.inr rfl), h⟩
     obtain ⟨hℓ3, hℓ1⟩ := gen_pow_three hf hℓ'
-    have hzp : zpowers u = zpowers ℓ' := GL83P3A6Aux.zpowers_eq_of_mem hℓ3 hℓ1 hmem hu1
+    have hzp : zpowers u = zpowers ℓ' := uc611_zpowers_eq_of_mem hℓ3 hℓ1 hmem hu1
     have hℓ'U' : ℓ' ∈ U' := (zpowers_le.mpr hu) (by rw [hzp]; exact mem_zpowers ℓ')
     obtain ⟨u₀, hu₀U, hu₀⟩ := hℓ'U'
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hu₀
@@ -251,7 +249,7 @@ theorem exists_coreData {M O : Subgroup G} [hn : (O.subgroupOf M).Normal] {x e�
   · rintro _ ⟨u, hu, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     refine mem_normalizer_iff.mpr fun z => ?_
-    rw [hY', GL83P3A6Syl.mem_map_conj_iff, GL83P3A6Syl.mem_map_conj_iff]
+    rw [hY', gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj]
     have e : c⁻¹ * (c * u * c⁻¹ * z * (c * u * c⁻¹)⁻¹) * c = u * (c⁻¹ * z * c) * u⁻¹ := by group
     rw [e]
     exact mem_normalizer_iff.mp (hUY hu) _

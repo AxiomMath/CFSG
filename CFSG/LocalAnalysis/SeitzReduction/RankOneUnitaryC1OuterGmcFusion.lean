@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -30,7 +33,7 @@ theorem gmc_false_of_conj_not_mem_of_comm {c : G} (hxS₂ : c * t * c⁻¹ ∈ s
     rw [hxdef, show c * t * c⁻¹ * (c * t * c⁻¹) = c * (t * t) * c⁻¹ by group, htt, mul_one,
       mul_inv_cancel]
   have hVU₁ : V ≤ U₁ := le_sup_right.trans hL.sup_le_U₁
-  have hxU₁ : x ∉ U₁ := fun h' => hxS (mem_sup_left (hL.U₁_le h'))
+  have hxU₁ : x ∉ U₁ := fun h' => hxS (Subgroup.mem_sup_left (hL.U₁_le h'))
   obtain ⟨c₁, hc₁T, hc₁⟩ := hL.norm_exists_conj hS hW.mu hW.w_mem hW.w_sq hW.w_not_mem
     hW.w_cent hW.isPGroup hW.le (mem_swapS₂.mp hxS₂).2 (mem_swapS₂.mp hxS₂).1 hxS
   have hxt : x * t * x⁻¹ = c₁⁻¹ * w * c₁ := by rw [← hc₁]; group
@@ -164,14 +167,14 @@ theorem gmc_false_of_conj_not_mem_of_comm {c : G} (hxS₂ : c * t * c⁻¹ ∈ s
       exact he
   set E := szA₁ (szT₁ L T) ⊔ R with hEdef
   have hEcard : (2 ^ f) ^ 2 ≤ Nat.card E := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := R) (B := szA₁ (szT₁ L T)) hAN
     rw [hRA, card_bot, mul_one, sup_comm, hA₁card] at h1
     rw [h1, sq]
     exact Nat.mul_le_mul_right _ hRcard
   have hEmem : ∀ e ∈ E, e ∈ U₁ ∧ e ^ 2 = 1 ∧ e * x = x * e := by
     intro e he
-    obtain ⟨a, ha, ρ, hρ, rfl⟩ := ncyc_exists_mul_of_mem_sup hAN he
+    obtain ⟨a, ha, ρ, hρ, rfl⟩ := gmh_exists_mul_of_mem_sup hAN he
     obtain ⟨r, rfl⟩ := hρ
     have haρ : Commute a (φ r) := hAR a ha (φ r) ⟨r, rfl⟩
     refine ⟨mul_mem (hW.T₁_le_U₁ (szA₁_le _ ha)) (hφU r), ?_, ?_⟩
@@ -199,12 +202,12 @@ theorem gmc_false_of_conj_not_mem_of_comm {c : G} (hxS₂ : c * t * c⁻¹ ∈ s
   have hx2' : x ^ 2 = 1 := by rw [sq]; exact hxx
   have hBsq : ∀ b ∈ B, b ^ 2 = 1 := by
     intro b hb
-    obtain ⟨a, ha, e, he, rfl⟩ := ncyc_exists_mul_of_mem_sup (zpowers_le.mpr hxN) hb
+    obtain ⟨a, ha, e, he, rfl⟩ := gmh_exists_mul_of_mem_sup (zpowers_le.mpr hxN) hb
     have hae : a * e = e * a := by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
       exact (Commute.zpow_left (Commute.symm (hEmem e he).2.2) k).eq
     rw [Commute.mul_pow hae 2, (hEmem e he).2.1, mul_one]
-    rcases mem_zpowers_involution_eq_one_or_eq hx2' ha with h1 | h1
+    rcases mem_zpowers_of_sq hx2' ha with h1 | h1
     · rw [h1]; exact one_pow 2
     · rw [h1]; exact hx2'
   have hBC : B ≤ centralizer ({x} : Set G) := sup_le

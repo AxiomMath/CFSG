@@ -3,11 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusNFAct
 public import CFSG.LieType.Universal.Spin.Twisted.Datum
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPESpinM
-public import CFSG.LieType.Universal.Spin.Roots
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.ClassicalInvolution.QuaternionStructure
-import CFSG.Foundations
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -87,21 +84,14 @@ import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
 import CFSG.Sporadic.Schreier.TitsOther
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
+import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -123,10 +113,6 @@ theorem omqnfActs_minusWeyl_of_lt {n : ℕ} {K : Type} [Field K] [CharP K 2] {b 
       exact CFSG.SeitzReduction.SymplecticPilot.spinAction_minusWeyl_minusVec hirr hk a false
   · simp only [Pi.one_apply, Finset.prod_const_one, ite_true]
     exact CFSG.SeitzReduction.SymplecticPilot.spinAction_minusWeyl_planeVec hirr hk p
-
-private theorem omqnfsm_prod_spSgn {m : ℕ} (k : Fin m) : ∏ a, spSgn k a = -1 := by
-  unfold spSgn
-  simp [Finset.prod_ite_eq']
 
 theorem omqnfActs_minusWeyl_of_not_lt {n : ℕ} {K : Type} [Field K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {k : Fin (n - 1)} (hk : ¬ k.val + 1 < n - 1) :
@@ -163,7 +149,7 @@ theorem omqnfActs_minusWeyl_of_not_lt {n : ℕ} {K : Type} [Field K] [CharP K 2]
       · have : spSgn k a = 1 := by simp [spSgn, ha]
         rw [ite_eq_left this]
         simpa [omqnfFrame, shortWeylBool, ha] using h
-  · rw [omqnfsm_prod_spSgn, ite_eq_right (by norm_num)]
+  · rw [ompInv_prod_spSgn, ite_eq_right (by norm_num)]
     exact spinAction_shortWeyl_planeVec n hirr k p
 
 end CFSG.LocalAnalysis.WeakClosure81

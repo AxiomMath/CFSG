@@ -2,6 +2,8 @@ module
 
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import Certificates.Kernel.Sporadic.OddCore.Suz1379101F
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -33,7 +35,7 @@ theorem ten_bind : (tenArrs (rArrs ()) (cArrs ())).size = 10 ∧
     ∀ j < 10, (tenArrs (rArrs ()) (cArrs ()))[j]! = unpack 1782 11 (kOne.sel10 j) := by
   refine ⟨by unfold tenArrs; simp, fun j hj => ?_⟩
   unfold tenArrs
-  rw [ofFn_get _ hj]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   simp only
   by_cases h : j < 4
   · rw [ite_eq_left h, (rA_facts h).1, sel10_lt h]
@@ -78,10 +80,6 @@ theorem genCheck_ok : genCheck (rArrs ()) (cArrs ()) waWord wbWord = true := by
 
 theorem c3T : allN 64 (fun t => canonK 1782 11 (mask 11) (1782 * 11) (N3T t)) = true := by
   decide +kernel
-
-theorem ofFn_range {α : Type} (n : Nat) (g : Nat → α) :
-    List.ofFn (fun i : Fin n => g i.val) = (List.range n).map g := by
-  apply List.ext_getElem <;> simp
 
 theorem comm_eq {x : Nat} (hx : x < 64) :
     n3Commutes (n3Arrs ()) (unpack 1782 11 (N3T x)) = zc (N3T x) := by

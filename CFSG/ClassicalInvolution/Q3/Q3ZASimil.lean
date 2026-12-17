@@ -175,7 +175,7 @@ theorem exists_aut_of_conj (G : GL (Fin 2) F3) :
     (Matrix.isUnit_iff_isUnit_det _).1 G.isUnit
   have hdet : (G : Matrix (Fin 2) (Fin 2) F3).det = 1 ∨
       (G : Matrix (Fin 2) (Fin 2) F3).det = -1 := by
-    rcases eq_zero_or_one_or_neg_one_f3 (G : Matrix (Fin 2) (Fin 2) F3).det with h | h | h
+    rcases Q3ZB.f3_eq_zero_or_one_or_neg_one (G : Matrix (Fin 2) (Fin 2) F3).det with h | h | h
     · exact absurd h hunit.ne_zero
     · exact Or.inl h
     · exact Or.inr h

@@ -120,3 +120,53 @@ section TwE6
 end TwE6
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.D4Inner
+
+public theorem four_ggAutFixed_conj {X : Type*} [Group X] (g : X) :
+    ggAutFixedSubgroup (MulAut.conj g) = Subgroup.centralizer ({g} : Set X) := by
+  ext l
+  rw [mem_ggAutFixedSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
+    mul_inv_eq_iff_eq_mul]
+  exact eq_comm
+
+end CFSG.StandardType.D4Inner
+
+namespace CFSG.StandardType
+
+public theorem gdf_fixed_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (f : MulAut X) :
+    ggAutFixedSubgroup (MulAut.congr e f) = (ggAutFixedSubgroup f).map e.toMonoidHom := by
+  ext y
+  rw [Subgroup.mem_map]
+  constructor
+  · intro hy
+    rw [mem_ggAutFixedSubgroup] at hy
+    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
+    rw [mem_ggAutFixedSubgroup]
+    have h := congrArg e.symm hy
+    simpa [MulAut.congr_apply] using h
+  · rintro ⟨x, hx, rfl⟩
+    rw [mem_ggAutFixedSubgroup] at hx ⊢
+    simp [MulAut.congr_apply, hx]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem gdt_fixed_conj {R : Type*} [Group R] (c f : MulAut R) :
+    ggAutFixedSubgroup (c * f * c⁻¹) = (ggAutFixedSubgroup f).map c.toMonoidHom := by
+  ext x
+  rw [mem_ggAutFixedSubgroup, Subgroup.mem_map]
+  constructor
+  · intro h
+    refine ⟨c⁻¹ x, ?_, by simp⟩
+    rw [mem_ggAutFixedSubgroup]
+    apply c.injective
+    simpa [MulAut.mul_apply, MulAut.inv_apply] using h
+  · rintro ⟨y, hy, rfl⟩
+    rw [mem_ggAutFixedSubgroup] at hy
+    simp [MulAut.mul_apply, MulAut.inv_apply, hy]
+
+end CFSG.StandardType

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Facts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,21 +13,9 @@ namespace ExistsZ
 
 variable {G : Type} [Group G] {E : Subgroup G} {t : G}
 
-theorem inv_eq_self_of_sq {a : G} (ha : a ^ 2 = 1) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right (by rwa [← pow_two])
-
-theorem mul_comm_of_sq {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : (a * b) ^ 2 = 1) :
-    a * b = b * a := by
-  have h1 := inv_eq_self_of_sq ha
-  have h2 := inv_eq_self_of_sq hb
-  have h3 := inv_eq_self_of_sq hab
-  calc a * b = (a * b)⁻¹ := h3.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [h1, h2]
-
 theorem comm_of_sq {a b : G} (hE : ∀ e ∈ E, e ^ 2 = 1) (ha : a ∈ E) (hb : b ∈ E) :
     a * b = b * a :=
-  mul_comm_of_sq (hE a ha) (hE b hb) (hE _ (mul_mem ha hb))
+  HNRecog.Section3.comm_of_sq_mul (hE a ha) (hE b hb) (hE _ (mul_mem ha hb))
 
 theorem normClass_subset {x : G} (hx : x ∈ E) : normClass E x ⊆ E := by
   rintro y ⟨n, hn, rfl⟩
@@ -64,7 +53,7 @@ theorem mul_mem_normClass_of_not_exists (hE : ∀ e ∈ E, e ^ 2 = 1) (htE : t �
       simpa [mul_assoc] using this
     have h3 : a⁻¹ = b := inv_eq_of_mul_eq_one_right h2
     rw [← h3]
-    exact (inv_eq_self_of_sq (hE a haE)).symm
+    exact (sq_eq_one_inv (hE a haE)).symm
   · intro h1
     apply hmem
     have h2 := conj_mem_normClass h1 hn
@@ -111,7 +100,7 @@ theorem exists_isZ_of_m24Out {G : Type} [Group G] {E : Subgroup G} {t : G} (hm :
         rcases hx with rfl | hx
         · simp
         · right
-          rw [ExistsZ.inv_eq_self_of_sq (hm.E_sq x (hCE hx))]
+          rw [sq_eq_one_inv (hm.E_sq x (hCE hx))]
           exact hx }
   have hSE : S ≤ E := by
     intro x hx

@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaSpA
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -179,9 +180,6 @@ theorem spABlk_par (r : Fin n ⊕ Fin n) :
     spABlk j (par r) = if spABlk j r = 0 then 1 else if spABlk j r = 1 then 0 else 2 := by
   rcases r with k | k <;> by_cases hk : k.val < 2 * j <;> simp [hk]
 
-theorem spABlk_fin_three_cases (x : Fin 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
-  fin_cases x <;> simp
-
 variable (j) in
 @[expose] def spALeviPart (G : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K :=
@@ -219,10 +217,10 @@ theorem spALeviPart_mul {G H : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K}
     by_cases hru : spABlk j r = spABlk j u
     · rw [ite_eq_left hru, ite_eq_left (hru.symm.trans hrt)]
     · rw [ite_eq_right hru, zero_mul]
-      rcases spABlk_fin_three_cases (spABlk j r) with h0 | h1 | h2
+      rcases fin3_cases (spABlk j r) with h0 | h1 | h2
       · rw [hH.1 u t (hrt ▸ h0) (fun h => hru (h0.trans h.symm)), mul_zero]
       · rw [hG.2 r u h1 (fun h => hru (h1.trans h.symm)), zero_mul]
-      · rcases spABlk_fin_three_cases (spABlk j u) with hu0 | hu1 | hu2
+      · rcases fin3_cases (spABlk j u) with hu0 | hu1 | hu2
         · rw [hG.1 r u hu0 (by rw [h2]; decide), zero_mul]
         · rw [hH.2 u t hu1 (by rw [← hrt, h2]; decide), mul_zero]
         · exact absurd (h2.trans hu2.symm) hru
@@ -249,7 +247,7 @@ theorem spALeviPart_symplectic {g : StatedSp n K} (hg : SpABlockCond j (mat n K 
     by_cases hca : spABlk j c = spABlk j a
     · rw [ite_eq_left hca, ite_eq_left (by rw [hbp, hca, hab])]
     · rw [ite_eq_right hca, zero_mul]
-      rcases spABlk_fin_three_cases (spABlk j a) with ha0 | ha1 | ha2
+      rcases fin3_cases (spABlk j a) with ha0 | ha1 | ha2
       · rw [hg.1 c a ha0 (fun h => hca (h.trans ha0.symm)), zero_mul]
       · have hb0 : spABlk j b = 0 := by rw [hab, ha1]; decide
         have hpc : spABlk j (par c) ≠ 0 := by
@@ -257,10 +255,10 @@ theorem spALeviPart_symplectic {g : StatedSp n K} (hg : SpABlockCond j (mat n K 
           intro h
           apply hca
           rw [ha1]
-          rcases spABlk_fin_three_cases (spABlk j c) with h' | h' | h' <;> rw [h'] at h ⊢ <;> simp_all
+          rcases fin3_cases (spABlk j c) with h' | h' | h' <;> rw [h'] at h ⊢ <;> simp_all
         rw [hg.1 (par c) b hb0 hpc, mul_zero, mul_zero]
       · have hb2 : spABlk j b = 2 := by rw [hab, ha2]; decide
-        rcases spABlk_fin_three_cases (spABlk j c) with hc0 | hc1 | hc2
+        rcases fin3_cases (spABlk j c) with hc0 | hc1 | hc2
         · have hpc : spABlk j (par c) = 1 := by rw [hbp, hc0]; decide
           rw [hg.2 (par c) b hpc (by rw [hb2]; decide), mul_zero, mul_zero]
         · rw [hg.2 c a hc1 (by rw [ha2]; decide), zero_mul]
@@ -407,7 +405,7 @@ theorem centralizer_spARep_le_sup :
       spALeviHom hjn g' := by
     simp [g', m']
   rw [e]
-  refine Subgroup.mul_mem _ (Subgroup.mul_mem _ ?_ (mem_sup_right hq)) (mem_sup_left ⟨g', rfl⟩)
+  refine Subgroup.mul_mem _ (Subgroup.mul_mem _ ?_ (Subgroup.mem_sup_right hq)) (Subgroup.mem_sup_left ⟨g', rfl⟩)
   rw [mul_inv_cancel]
   exact Subgroup.one_mem _
 
@@ -493,8 +491,8 @@ theorem pow_four_eq_one_of_mem_spARadical {x : StatedSp n K} (hx : x ∈ spARadi
       rw [Matrix.one_apply_ne hrt', sub_zero] at h
       have ht0 : spABlk j t ≠ 0 := fun ht => h (hc.1 r t ht (fun hr => hrt (hr.trans ht.symm)))
       have hr1 : spABlk j r ≠ 1 := fun hr => h (hc.2 r t hr (fun ht => hrt (hr.trans ht.symm)))
-      rcases spABlk_fin_three_cases (spABlk j r) with h0 | h1 | h2 <;>
-        rcases spABlk_fin_three_cases (spABlk j t) with h0' | h1' | h2' <;>
+      rcases fin3_cases (spABlk j r) with h0 | h1 | h2 <;>
+        rcases fin3_cases (spABlk j t) with h0' | h1' | h2' <;>
         simp_all [spAOrd]
   have hM3 := spA_cube_eq_zero hM
   have hMM : M + M = 0 := by rw [← two_smul K M, CharTwo.two_eq_zero, zero_smul]

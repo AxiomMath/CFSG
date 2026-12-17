@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55D4Out
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55D4ThreeFix
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55D4ThreeSyl
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeNF
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,11 +16,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Assembly.LowTwoR
   CFSG.RankThree.Chevalley CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab CFSG.ClassicalInvolution.G2D4Models
   CFSG.LieType.Steinberg.TwistedD4
 open scoped Pointwise
-
-theorem mulAut_mul_conj_inv' {Y : Type} [Group Y] (δ : MulAut Y) (g : Y) :
-    δ * (MulAut.conj g)⁻¹ = MulAut.conj (δ g⁻¹) * δ := by
-  refine MulEquiv.ext fun x => ?_
-  simp [MulAut.mul_apply, map_mul, map_inv]
 
 section Three
 
@@ -143,7 +139,7 @@ theorem outerFalse_d4_three_native {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K]
     calc β' = MulAut.conj g₀ * (MulAut.conj g₁ * Φ) * (MulAut.conj g₀)⁻¹ := by rw [hβ', hg₁]
       _ = MulAut.conj g₀ * MulAut.conj g₁ * (Φ * (MulAut.conj g₀)⁻¹) := by group
       _ = MulAut.conj g₀ * MulAut.conj g₁ * (MulAut.conj (Φ g₀⁻¹) * Φ) := by
-        rw [mulAut_mul_conj_inv']
+        rw [mulAut_mul_conj_inv]
       _ = MulAut.conj (g₀ * g₁ * Φ g₀⁻¹) * Φ := by simp only [map_mul, mul_assoc]
   have hΘord : orderOf (Θ Φ) = 3 := by rw [hΘΦ]; exact hσord
   obtain ⟨y, k, hk, hβ'eq⟩ := exists_conj_of_fixing Θ hker hcen hΘord hΦ3 _ hβ'g hβ'3 E'

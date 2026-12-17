@@ -40,33 +40,6 @@ private lemma conj_range_mem {p : ℕ} {R : Type*} [Group R]
     (TableBExc.torusAct TwistTag.E6.tag p v (Multiplicative.toAdd x)), ?_⟩
   exact (hact v (Multiplicative.toAdd x)).symm
 
-private theorem torusAct_simple_local (τ : Tag) {p : ℕ} [NeZero p] (i : Fin τ.rank)
-    (x : Fin τ.rank → ZMod p) :
-    TableBExc.torusAct τ p (simple τ i) x =
-      x - (∑ j, ((τ.cartan i j : ℤ) : ZMod p) * x j) • Pi.single i 1 := by
-  funext k
-  simp only [TableBExc.torusAct, simple_smul, reflect, TableBExc.redMod, TableBExc.liftMod,
-    Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  push_cast
-  simp only [ZMod.natCast_zmod_val]
-  congr 2
-  by_cases h : k = i
-  · subst h; simp
-  · simp [h]
-
-private theorem torusAct_simple_E6_local {p : ℕ} [NeZero p] (i : Fin 6) (s : Fin 6 → ZMod p) :
-    TableBExc.torusAct Tag.E6 p (simple Tag.E6 i) s = TwE6TB.reflE6 p i s := by
-  refine (torusAct_simple_local Tag.E6 i s).trans ?_
-  show (s - (∑ j : Fin 6, ((Tag.E6.cartan i j : ℤ) : ZMod p) * s j) •
-      (Pi.single i 1 : Fin 6 → ZMod p) : Fin 6 → ZMod p) = _
-  rw [TwE6TB.reflE6]
-  congr 2
-  unfold TwE6TB.pairE6
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_comm]
-  congr 2
-  fin_cases i <;> fin_cases j <;> rfl
-
 private theorem normalized_eq_bot_or_eq_range {p : ℕ} [Fact p.Prime] [NeZero p]
     (hp5 : 5 ≤ p) {R : Type*} [Group R]
     {t : Multiplicative (Fin 6 → ZMod p) →* R} {m : WeylGroup TwistTag.E6.tag →* R}
@@ -98,7 +71,7 @@ private theorem normalized_eq_bot_or_eq_range {p : ℕ} [Fact p.Prime] [NeZero p
         (TableBExc.torusAct TwistTag.E6.tag p (simple Tag.E6 i) v)) ∈ Q
       rw [← hact (simple Tag.E6 i) v]
       exact hnormQ _ _ hv
-    rwa [torusAct_simple_E6_local] at h1
+    rwa [ExcFrames.torusAct_simple_E6] at h1
   rcases TwE6TB.eq_bot_or_eq_top_of_reflE6 hp5 G hG with hbot | htop
   · left
     rw [Subgroup.eq_bot_iff_forall]

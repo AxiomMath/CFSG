@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.K128.ReeSector
 public import CFSG.RankThree.PartOne.K128.ReeArith
 public import CFSG.RankThree.PartOne.KLR.SectorOrder
 public import CFSG.RankThree.PartOne.K128.ReeTori
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,21 +18,10 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 
 section Casts
 
-theorem int_dvd_sub_one' {p q : ℕ} (hq : 1 ≤ q) (h : p ∣ q - 1) : (p : ℤ) ∣ (q : ℤ) - 1 := by
-  have := Int.natCast_dvd_natCast.2 h
-  rwa [Nat.cast_sub hq, Nat.cast_one] at this
-
-theorem int_dvd_sub_add_one' {p q r : ℕ} (hr : r ≤ q) (h : p ∣ q - r + 1) :
-    (p : ℤ) ∣ (q : ℤ) - r + 1 := by
-  have := Int.natCast_dvd_natCast.2 h
-  rwa [Nat.cast_add, Nat.cast_sub hr, Nat.cast_one] at this
-
-theorem tsq' (a : ℕ) : (2 ^ (a + 1)) ^ 2 = 2 * 2 ^ (2 * a + 1) := tsq a
-
 theorem le_two_mul_of_pow_dvd_sq {p v M : ℕ} (hp : p.Prime) (hM : M ≠ 0) (h : p ^ v ∣ M ^ 2) :
     v ≤ 2 * M.factorization p := by
   have h2 := (hp.pow_dvd_iff_le_factorization (pow_ne_zero 2 hM)).1 h
-  rwa [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at h2
+  rwa [Nat.factorization_pow, smul_apply, smul_eq_mul] at h2
 
 theorem natCast_ne_zero_algebraicClosure {K : Type} [Field K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     [CharP (AlgebraicClosure K) 2] :
@@ -62,10 +53,10 @@ theorem pow_factorization_card_reeGamma_dvd_phi12p (hK : Nat.card K = 2 ^ (2 * a
   rw [(large_Ree_exact_native_order_and_prime_factor_exhaustion a K hK).1]
   set q := 2 ^ (2 * a + 1) with hqdef
   have hq1 : 1 ≤ q := Nat.one_le_two_pow
-  rw [← m12_mul hq1 (tsq a)]
+  rw [← m12_mul hq1 (suzuki_twist_order_square a)]
   refine pow_factorization_dvd_of_not_dvd_cofactor (R := q ^ 12 * (q - 1) ^ 2 * (q + 1) ^ 2 *
     (q ^ 2 + 1) ^ 2 * (q ^ 2 - q + 1) * m12m q (2 ^ (a + 1))) ?_ (by simp [m12p])
-    (not_dvd_cofactor_12p hp hp5 hq1 (tsq a) hpq)
+    (not_dvd_cofactor_12p hp hp5 hq1 (suzuki_twist_order_square a) hpq)
   ring
 
 theorem pow_factorization_card_reeGamma_dvd_phi12m (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ}
@@ -75,17 +66,17 @@ theorem pow_factorization_card_reeGamma_dvd_phi12m (hK : Nat.card K = 2 ^ (2 * a
   rw [(large_Ree_exact_native_order_and_prime_factor_exhaustion a K hK).1]
   set q := 2 ^ (2 * a + 1) with hqdef
   have hq1 : 1 ≤ q := Nat.one_le_two_pow
-  rw [← m12_mul hq1 (tsq a)]
+  rw [← m12_mul hq1 (suzuki_twist_order_square a)]
   have hM : m12m q (2 ^ (a + 1)) ≠ 0 := by
     intro h0
     rw [h0] at hpq
-    exact absurd (m12_mul hq1 (tsq a)) (by
+    exact absurd (m12_mul hq1 (suzuki_twist_order_square a)) (by
       rw [h0, mul_zero]
       have : q ^ 4 - q ^ 2 + 1 ≠ 0 := Nat.succ_ne_zero _
       exact fun h => this h.symm)
   refine pow_factorization_dvd_of_not_dvd_cofactor (R := q ^ 12 * (q - 1) ^ 2 * (q + 1) ^ 2 *
     (q ^ 2 + 1) ^ 2 * (q ^ 2 - q + 1) * m12p q (2 ^ (a + 1))) ?_ hM
-    (not_dvd_cofactor_12m hp hp5 hq1 (tsq a) hpq)
+    (not_dvd_cofactor_12m hp hp5 hq1 (suzuki_twist_order_square a) hpq)
   ring
 
 end Gamma
@@ -108,7 +99,7 @@ theorem sylowShape_ree_phi1 (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : 
   have hodd : Odd (p ^ (2 ^ (2 * a + 1) - 1).factorization p) :=
     (hp.odd_of_ne_two (by omega)).pow
   have hmM : ((p ^ (2 ^ (2 * a + 1) - 1).factorization p : ℕ) : ℤ) ∣ 2 ^ (2 * a + 1) - 1 := by
-    have := int_dvd_sub_one' hq1 (Nat.ordProj_dvd (2 ^ (2 * a + 1) - 1) p)
+    have := int_dvd_sub_one hq1 (Nat.ordProj_dvd (2 ^ (2 * a + 1) - 1) p)
     exact_mod_cast this
   obtain ⟨Φ, hΦ, -, hΦF⟩ := torus_hom_m_phi1 (L := AlgebraicClosure K) D.isFrob hodd hmM
   obtain ⟨Ψ, hΨ⟩ := exists_hom_reeGamma D wPhi1 Φ hΦ hΦF
@@ -175,7 +166,7 @@ theorem sylowShape_ree_phi4 (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : 
       exact (Nat.Coprime.pow_left e ((Nat.Prime.coprime_iff_not_dvd hp).2 hnd)).dvd_of_dvd_mul_left
         h1
     have hmM : ((p ^ e : ℕ) : ℤ) ∣ 2 ^ (2 * a + 1) - 2 ^ (a + 1) + 1 := by
-      exact int_dvd_sub_add_one' hle hdiv |> fun h => by exact_mod_cast h
+      exact int_dvd_sub_add_one hle hdiv |> fun h => by exact_mod_cast h
     obtain ⟨Φ, hΦ, -, hΦF⟩ := torus_hom_m_phi4m (L := AlgebraicClosure K) D.isFrob hodd hmM
     obtain ⟨Ψ, hΨ⟩ := exists_hom_reeGamma D wPhi4m Φ hΦ hΦF
     exact sylowShape_of_rootsOfUnity_hom hp hpL Ψ hΨ hLE
@@ -222,12 +213,12 @@ theorem pRank_le_one_ree_phi12 (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp
   have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
   have hq1 : 1 ≤ 2 ^ (2 * a + 1) := Nat.one_le_two_pow
-  have htq := t_mul_le (tsq a)
+  have htq := t_mul_le (suzuki_twist_order_square a)
   obtain ⟨D⟩ := reeFrameData_nonempty (K := K) (L := AlgebraicClosure K) hK
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hpL := natCast_ne_zero_algebraicClosure (K := K) hp (by omega : p ≠ 2)
-  rw [← m12_mul hq1 (tsq a)] at hpq
+  rw [← m12_mul hq1 (suzuki_twist_order_square a)] at hpq
   rcases (Nat.Prime.dvd_mul hp).1 hpq with h | h
   · set e := (m12p (2 ^ (2 * a + 1)) (2 ^ (a + 1))).factorization p with he
     have hmM : ((p ^ e : ℕ) : ℤ) ∣ (2 ^ (2 * a + 1)) ^ 2 + 2 ^ (2 * a + 1) + 1 +
@@ -254,7 +245,7 @@ theorem pRank_le_one_ree_phi12 (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp
     obtain ⟨Ψ, hΨ⟩ := exists_hom_reeGamma D wPhi12m Φ hΦ hΦF
     have hne : m12m (2 ^ (2 * a + 1)) (2 ^ (a + 1)) ≠ 0 := by
       intro h0
-      have := m12_mul hq1 (tsq a)
+      have := m12_mul hq1 (suzuki_twist_order_square a)
       rw [h0, mul_zero] at this
       exact Nat.succ_ne_zero _ this.symm
     have hle : (Nat.card (ReeTag.F4.reeGamma K a)).factorization p ≤ e :=

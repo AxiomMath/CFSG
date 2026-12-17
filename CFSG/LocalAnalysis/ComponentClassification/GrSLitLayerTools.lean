@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGW35
 public import CFSG.LieType.AlgebraicGroups.RationalCentralizerCocycleComponents
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAFixedLayerPComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,7 +57,7 @@ theorem pLayer_map_le_of_le_sup {Q A Y : Subgroup G} (hQY : Q ≤ Y) (hYQA : Y �
   have hq : IsPGroup 2 (Y ⧸ N) := by
     intro z
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N z
-    obtain ⟨q, hq, a, ha, hqa⟩ := exists_mul_of_mem_sup_of_le_normalizer hAQ (hYQA y.2)
+    obtain ⟨q, hq, a, ha, hqa⟩ := sixK_mem_sup_factor hAQ (hYQA y.2)
     obtain ⟨n, hn⟩ := hA ⟨a, ha⟩
     refine ⟨n, ?_⟩
     have ha' : a ∈ Y := by
@@ -285,6 +286,6 @@ theorem le_pLayer_sup_of_cover {H : Type} [Group H] [Finite H] {L R : Subgroup H
   have hxmem : (k : H)⁻¹ * l ∈ (pPrimeCore 2 L).map L.subtype := ⟨_, hx, by simp⟩
   have : l = (k : H) * ((k : H)⁻¹ * l) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hkmem) (mem_sup_right hxmem)
+  exact mul_mem (Subgroup.mem_sup_left hkmem) (Subgroup.mem_sup_right hxmem)
 
 end CFSG.ComponentClassification.GrSLit

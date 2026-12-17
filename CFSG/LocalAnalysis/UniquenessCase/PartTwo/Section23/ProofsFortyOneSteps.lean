@@ -86,7 +86,7 @@ theorem le_normalizer_W {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
 theorem card_Zh {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     (X : S2341Frame D Ch c) (h4 : S23_4 D Ch) (h1930 : H1930 D) :
     Nat.card X.Zh = 2 ^ CFSG.Open.pRank 2 D.Z := by
-  rw [X.hZh, E3.card_conjSubgroup]
+  rw [X.hZh, S153E.card_conjSubgroup153]
   exact CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian Nat.prime_two
     (c.isElemAbelian_Z h4 h1930)
 
@@ -111,7 +111,7 @@ theorem Zh_le_centralizer_F {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
 theorem Zh_le_W {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     (X : S2341Frame D Ch c) : X.Zh ≤ X.W := by
   rw [X.hZh, X.hW]
-  exact E3.conjSubgroup_mono_left X.h (uc22p22v_le_conjClosure c.N D.Z)
+  exact E3.conjSubgroup_mono_left X.h (InS3.Campbell340.le_conjClosure_self c.N D.Z)
 
 end S2341Frame
 
@@ -265,7 +265,7 @@ private theorem not_Zh_eq_Z {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
   have hWleE : X.W ≤ c.E := by
     rw [X.hW]
     calc conjSubgroup c.V X.h ≤ conjSubgroup c.E X.h :=
-          E3.conjSubgroup_mono_left X.h (uc22p22v_le_conjClosure D.M c.V)
+          E3.conjSubgroup_mono_left X.h (InS3.Campbell340.le_conjClosure_self D.M c.V)
       _ = c.E := hEeq
   rw [eq_bot_iff, Subgroup.commutator_le]
   intro w hw f hf
@@ -291,7 +291,7 @@ theorem s2341_Z_inf {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
 private theorem W_le_conjSubgroup_E {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     (X : S2341Frame D Ch c) : X.W ≤ conjSubgroup c.E X.h := by
   rw [X.hW]
-  exact E3.conjSubgroup_mono_left X.h (uc22p22v_le_conjClosure D.M c.V)
+  exact E3.conjSubgroup_mono_left X.h (InS3.Campbell340.le_conjClosure_self D.M c.V)
 
 private theorem E_le_conjSubgroup_M {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     (X : S2341Frame D Ch c) (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h39 : S23_39 D Ch)
@@ -301,7 +301,7 @@ private theorem E_le_conjSubgroup_M {D : Data G} {Ch : Choice2011 G} {c : Ctx23L
   have hZhbot : X.Zh ≠ ⊥ := by
     rw [X.hZh]
     exact fun h => uc22main1_Z_ne_bot D
-      (CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSubgroup_eq_bot_iff.mp h)
+      (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp h)
   obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZhbot
   have hzZ : (z : G) ∈ X.Zh := z.2
   have hz1' : (z : G) ≠ 1 := fun h => hz1 (Subtype.ext h)
@@ -341,7 +341,7 @@ private theorem commutator_E_W_le_inf {D : Data G} {Ch : Choice2011 G} {c : Ctx2
       ((Subgroup.mem_normalizer_iff.mp (hE_norm he) w).mp (hW_le_Eh hw))
       ((conjSubgroup c.E X.h).inv_mem (hW_le_Eh hw))
 
-private theorem commutator_commutator_E_W_eq_bot {D : Data G} {Ch : Choice2011 G}
+public theorem commutator_commutator_E_W_eq_bot {D : Data G} {Ch : Choice2011 G}
     {c : Ctx23L D Ch} (X : S2341Frame D Ch c) (h4 : S23_4 D Ch) (h23 : S23_23 D Ch)
     (h39 : S23_39 D Ch) (h40 : S23_40 D Ch) (h1930 : H1930 D)
     (hneq : ⁅X.W, X.F⁆ ≠ ⊥) : ⁅⁅c.E, X.W⁆, X.W⁆ = ⊥ := by
@@ -360,12 +360,6 @@ private theorem commutator_commutator_E_W_eq_bot {D : Data G} {Ch : Choice2011 G
   change a * w * a⁻¹ * w⁻¹ = 1
   rw [haw]
   group
-
-theorem s2341_quadratic {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
-    (X : S2341Frame D Ch c) (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h39 : S23_39 D Ch)
-    (h40 : S23_40 D Ch) (h1930 : H1930 D) (hneq : ⁅X.W, X.F⁆ ≠ ⊥) :
-    ⁅⁅c.E, X.W⁆, X.W⁆ = ⊥ := by
-  exact commutator_commutator_E_W_eq_bot X h4 h23 h39 h40 h1930 hneq
 
 private theorem Zh_le_centModE {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     (X : S2341Frame D Ch c) (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h39 : S23_39 D Ch)
@@ -386,7 +380,7 @@ private theorem Zh_le_centModE {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch
   rw [h1]
   exact D.Z.one_mem
 
-private theorem pCoreOf_le_centModE {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
+public theorem pCoreOf_le_centModE {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     (h4 : S23_4 D Ch) (h39 : S23_39 D Ch) (h1930 : H1930 D) :
     CFSG.Open.pCoreOf 2 D.M ≤ centModE D Ch c := by
   have hMZ : D.M ≤ Subgroup.normalizer (D.Z : Set G) := by

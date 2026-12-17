@@ -10,19 +10,6 @@ open CFSG CFSG.Assembly CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit.BHS CFSG.Qu
   CFSG.Quasithin.G6 Equiv Equiv.Perm
 open scoped commutatorElement
 
-theorem centralizer_singleton_eq_zpowers {G : Type} [Group G] (x : G) :
-    Subgroup.centralizer ({x} : Set G) =
-      Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, mem_centralizer_zpowers_iff]
-  constructor
-  · intro h
-    calc g * x * g⁻¹ = x * g * g⁻¹ := by rw [h]
-      _ = x := by group
-  · intro h
-    calc g * x = (g * x * g⁻¹) * g := by group
-      _ = x * g := by rw [h]
-
 variable {G : Type} [Group G] [Finite G] {M X : Subgroup G} {n : ℕ} (S : SolCfg G M X n)
 
 namespace SolCfg

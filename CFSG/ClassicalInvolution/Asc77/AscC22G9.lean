@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscC22G5
 public import CFSG.ClassicalInvolution.Asc77.AscC22G8
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -72,7 +73,7 @@ theorem sectionConnected_of_hyp22 (h4 : Hyp22FourTwins p f) (hF : Hyp22Fuse p f)
     (T7S22.mul_ne_one_of_twins hΩ hKΩ hK'Ω hs.hne.symm hz hs.hu₁.1 hs.hu₂.1 hs.hu₂.2).1
   have hMz : IsClassicalMember p f K₃ z := isClassicalMember_of_twin hΩ hK₃Ω hzK₃
   have hnc : ¬ ({u₁ * u₂} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hc1
+    not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hc1
   have hcA : IsPGroup 2 (Subgroup.zpowers (u₁ * u₂)) := isPGroup_zpowers_of_sq_eq_one hc2
   have hL : LayerOrthType p f Ω (u₁ * u₂) 6 (piSign p f) := c22_8X_layer_of_inputs h4 hF h
   exact sectionConnected_of_layer hΩ hcA

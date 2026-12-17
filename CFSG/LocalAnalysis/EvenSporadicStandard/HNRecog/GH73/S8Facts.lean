@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.S8Concrete
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -21,7 +22,7 @@ theorem IsA8Type.card_eq {P : Type*} [Group P] (h : IsA8Type P) : Nat.card P = 6
     show Nat.card ↥(J2Syl.sylA8 : Subgroup (alternatingGroup (Fin 8))) = 64
     rw [hcoe]
     have h := J2Syl.card_imgA8
-    rw [J2Syl.card_A8_factorization] at h
+    rw [card_A8_factorization] at h
     norm_num at h
     exact h
   calc Nat.card P = Nat.card S8 := Nat.card_congr φ.toEquiv

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkP46W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_conj_of_coset [Finite G] {C W B₁ B₂ : Subgroup G}
   have hu2 : IsPGroup 2 ↥(zpowers u) := hB₂.to_le (zpowers_le.2 huB)
   have hzN : zpowers s ≤ normalizer (W : Set G) := by
     rw [zpowers_le]
-    exact mem_normalizer_of_two_sided (fun w hw => hn s hsC w hw) (fun w hw => by
+    exact mem_normalizer_of_conj' (fun w hw => hn s hsC w hw) (fun w hw => by
       simpa using hn s⁻¹ (C.inv_mem hsC) w hw)
   have hS : IsSylowOf 2 (zpowers s) (zpowers s ⊔ W) := isSylowOf_two_sup_of_odd hs2 hzN hodd
   have huH : u ∈ zpowers s ⊔ W := by

@@ -14,16 +14,6 @@ open CFSG CFSG.Assembly CFSG.StandardType CFSG.Blueprint.Chevalley CFSG.LieType.
 
 noncomputable section
 
-private theorem twTr_mem_normalizer_commutator {G : Type} [Group G] {M : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (M : Set G)) :
-    x ∈ Subgroup.normalizer ((⁅M, M⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hx ⊢
-  have hx' : Subgroup.map (MulAut.conj x).toMonoidHom M = M := hx
-  calc (⁅M, M⁆).map (MulAut.conj x).toMonoidHom
-      = ⁅M.map (MulAut.conj x).toMonoidHom, M.map (MulAut.conj x).toMonoidHom⁆ := by
-        rw [Subgroup.map_commutator]
-    _ = ⁅M, M⁆ := by rw [hx']
-
 
 theorem le_normalizer_codeComponent {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
     (S : LangSetup τ L p) {m : Fin 6} (γ : ExcRaw.Root m → Fin τ.rank → ℤ)
@@ -40,11 +30,11 @@ theorem le_normalizer_codeComponent {τ : Tag} {L : Type} [Field L] [IsAlgClosed
   have hroot : x ∈ Subgroup.normalizer (rootSpan τ L (codeRoots γ c) : Set (ModGL τ L)) :=
     CFSG.LieType.Chevalley.torusGroup_le_normalizer_rootSpan hroots hxtg
   have hΓ : x ∈ Subgroup.normalizer (S.Γ : Set (ModGL τ L)) :=
-    twTr_mem_normalizer_commutator (Subgroup.le_normalizer (LangDatum.torus_le_model S.D hxT))
+    elemMod_normalizer_comm (Subgroup.le_normalizer (LangDatum.torus_le_model S.D hxT))
   have hinf : x ∈ Subgroup.normalizer
       ((rootSpan τ L (codeRoots γ c) ⊓ S.Γ : Subgroup (ModGL τ L)) : Set (ModGL τ L)) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hroot, hΓ⟩
-  exact twTr_mem_normalizer_commutator hinf
+  exact elemMod_normalizer_comm hinf
 
 theorem exists_compNormal_modelFrame_of_core {m : Fin 6} {τ : Tag} (hO : ExcCoreOccurs m τ)
     (hM : ExcCoreMarked m τ) (hC : ExcCoreCent m τ) (hI : ExcCoreInside m τ)

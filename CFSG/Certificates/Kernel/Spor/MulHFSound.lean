@@ -58,3 +58,14 @@ theorem eq2_pcomp {n w : Nat} (t a : Nat) (hn : n < 2 ^ 32) (hw : 0 < w)
 end CFSG.KS.MulH
 
 end
+
+namespace CertificateChecks.KernelSpor.S16J3
+open CFSG.KS
+open CFSG.KS.MulH
+set_option maxRecDepth 400000
+
+public theorem s16j3hsF_eq (cnt : Nat) (T HS HSI : Nat → Nat) :
+    hsortPtKF 6156 13 (mask 13) cnt T HS HSI = hsortPtK 6156 13 (mask 13) cnt T HS HSI :=
+  funext (hsortPtKF_eq 6156 13 cnt T HS HSI)
+
+end CertificateChecks.KernelSpor.S16J3

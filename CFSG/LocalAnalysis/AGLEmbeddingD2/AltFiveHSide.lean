@@ -37,7 +37,7 @@ theorem le_pRank_of_alt_section {W : Type*} [Group W] [Finite W] {N : Subgroup W
     {n : ℕ} (hn : 9 ≤ n) (K : Subgroup (W ⧸ N)) (e : K ≃* alternatingGroup (Fin n))
     (c : Fin 3 → alternatingGroup (Fin n)) (hc : ∀ i, (c i : Equiv.Perm (Fin n)).IsThreeCycle)
     (hdisj : ∀ i j, i ≠ j →
-      Disjoint (c i : Equiv.Perm (Fin n)).support (c j : Equiv.Perm (Fin n)).support) :
+      Disjoint (c i : Equiv.Perm (Fin n)).supportFinset (c j : Equiv.Perm (Fin n)).supportFinset) :
     3 ≤ Open.pRank 3 (⊤ : Subgroup W) ∧ (3 ∣ Nat.card N → 4 ≤ Open.pRank 3 (⊤ : Subgroup W)) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

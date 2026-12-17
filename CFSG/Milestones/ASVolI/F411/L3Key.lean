@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.ASVolI.F411.SpOdd
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -36,7 +40,7 @@ private theorem burnsideF411_l3_marking_parabolic {p f : ℕ} {H : Type} [Group 
         ((s.symm x : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
       conv_lhs => rw [← s.apply_symm_apply x]
       rfl
-    rw [h1, burnsideF4h_cl_mem_rawStabilizer, mem_stabilizer,
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, mem_stabilizer,
       burnsideF4h_cl_map_eq_iff _
         (C := (((s.symm x)⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K))
         (coe_inv_mul_coe _)
@@ -87,8 +91,8 @@ theorem burnsideF411_l3_chart {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
   set K := marking.field
   have hK : Nat.card K = p ^ f := by simpa using marking.field_card
   have hcl := burnsideF4h_cl_L3 p f ↥Gp marking
-  have hmap := burnsideF4h_isLieParabolics_map Gp.subtype Gp.subtype_injective hcl
-  rw [burnsideF4h_map_subtype_top, ← h1, ← h2, ← h3, ← hB, ← hP1, ← hP2] at hmap
+  have hmap := burnsideF4h_ree_isLieParabolics_map Gp.subtype Gp.subtype_injective hcl
+  rw [map_top_subtype, ← h1, ← h2, ← h3, ← hB, ← hP1, ← hP2] at hmap
   obtain ⟨e, hpar⟩ := burnsideF411_l3_marking_parabolic marking
   refine ⟨K, inferInstance, inferInstance, e, hK, ?_, ?_, hmap⟩
   · rw [hP1, h2, hpar false]
@@ -158,12 +162,6 @@ theorem burnsideF411_unitri_apply_one {u : SpecialLinearGroup (Fin 3) K}
   have h10 : (u : Matrix (Fin 3) (Fin 3) K) 1 0 = 0 := h1 1 0 (by decide)
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h10, h2 1, hv]
 
-theorem burnsideF411_coordImage_flagSpace (σ : K ≃+* K) (i : ℕ) :
-    coordImage σ (flagSpace 3 K i) = flagSpace 3 K i := by
-  ext v
-  rw [mem_coordImage, mem_flagSpace, mem_flagSpace]
-  simp
-
 theorem burnsideF411_l3_vectors :
     burnsideF411_l3e (K := K) 0 ∈ flagSpace 3 K 1 ∧ burnsideF411_l3e (K := K) 1 ∈ flagSpace 3 K 2 ∧
       burnsideF411_l3e (K := K) 1 ∉ flagSpace 3 K 1 ∧
@@ -207,66 +205,11 @@ theorem burnsideF411_l3_vectors :
     intro j hj
     exact hv j (by omega)
 
-theorem burnsideF411_l3_proper (A : GL (Fin 3) K) (σ : K ≃+* K) {W : Submodule K (Fin 3 → K)}
-    {w v : Fin 3 → K} (hw : w ∈ W) (hw0 : w ≠ 0) (hv : v ∉ W) :
-    ⊥ < (coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) ∧
-      (coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) < ⊤ := by
-  have hAinv : ∀ x, ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
-      ((A : Matrix (Fin 3) (Fin 3) K) *ᵥ x) = x := fun x => by
-    rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-  refine ⟨bot_lt_iff_ne_bot.mpr fun hbot => ?_, lt_top_iff_ne_top.mpr fun htop => ?_⟩
-  · have hmem : (A : Matrix (Fin 3) (Fin 3) K) *ᵥ (fun i => σ (w i)) ∈
-        (coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) :=
-      ⟨_, coord_mem_coordImage hw, rfl⟩
-    rw [hbot, Submodule.mem_bot] at hmem
-    apply hw0
-    have h1 := hAinv (fun i => σ (w i))
-    rw [hmem, Matrix.mulVec_zero] at h1
-    funext i
-    have := congrFun h1 i
-    simpa using this.symm
-  · have hmem : (A : Matrix (Fin 3) (Fin 3) K) *ᵥ (fun i => σ (v i)) ∈
-        (coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) := by
-      rw [htop]
-      exact Submodule.mem_top
-    obtain ⟨x, hx, hxe⟩ := hmem
-    have hx' : x = fun i => σ (v i) := by
-      have := congrArg (fun y => ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ y) hxe
-      simp only [mulVecLin_apply] at this
-      rwa [hAinv, hAinv] at this
-    have hx2 : (fun i => σ (v i)) ∈ coordImage σ W := hx' ▸ hx
-    rw [mem_coordImage] at hx2
-    apply hv
-    simpa using hx2
-
-theorem burnsideF411_l3_map_projStab (A : GL (Fin 3) K) (σ : K ≃+* K)
-    (W : Submodule K (Fin 3 → K)) :
-    (projStabilizer W).map (conjAut 3 K A * fieldAut 3 K σ).toMonoidHom =
-        projStabilizer ((coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K))) ∧
-      (projStabilizer W).map (conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K).toMonoidHom =
-        projStabilizer ((coordImage σ (dotOrth W)).map
-          (mulVecLin (A : Matrix (Fin 3) (Fin 3) K))) := by
-  obtain ⟨-, -, -, -, -, -, hA, hσ, hδ, -⟩ := standard_automorphism_transport (K := K) (n := 3)
-  constructor
-  · rw [show (conjAut 3 K A * fieldAut 3 K σ).toMonoidHom =
-      (conjAut 3 K A).toMonoidHom.comp (fieldAut 3 K σ).toMonoidHom from rfl, ← Subgroup.map_map]
-    rw [show (fieldAut 3 K σ).toMonoidHom = ((fieldAut 3 K σ : projectiveSL 3 K →* projectiveSL 3 K))
-      from rfl, hσ, show (conjAut 3 K A).toMonoidHom =
-        ((conjAut 3 K A : projectiveSL 3 K →* projectiveSL 3 K)) from rfl, hA]
-  · rw [show (conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K).toMonoidHom =
-      (conjAut 3 K A).toMonoidHom.comp ((fieldAut 3 K σ).toMonoidHom.comp
-        (dualAut 3 K).toMonoidHom) from rfl, ← Subgroup.map_map, ← Subgroup.map_map]
-    rw [show (dualAut 3 K).toMonoidHom = ((dualAut 3 K : projectiveSL 3 K →* projectiveSL 3 K))
-      from rfl, hδ, show (fieldAut 3 K σ).toMonoidHom =
-        ((fieldAut 3 K σ : projectiveSL 3 K →* projectiveSL 3 K)) from rfl, hσ,
-      show (conjAut 3 K A).toMonoidHom = ((conjAut 3 K A : projectiveSL 3 K →* projectiveSL 3 K))
-        from rfl, hA]
-
 theorem burnsideF411_l3_projStab_inf :
     projStabilizer (flagSpace 3 K 1) ⊓ projStabilizer (flagSpace 3 K 2) =
       projUpperTriangular 3 K := by
   rw [projStabilizer, projStabilizer, projUpperTriangular,
-    ← burnsideF4h_cl_map_inf_of_ker_le _ (by rw [ker_proj]; exact scalars_le_stabilizer _),
+    ← map_inf_of_ker_le _ (by rw [ker_proj]; exact scalars_le_stabilizer _),
     burnsideF4h_cl_sl_stab_inf]
 
 theorem burnsideF411_l3_pCoreOf_projUT [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] :
@@ -308,7 +251,7 @@ theorem burnsideF411_l3_inner_of_torus [Finite K] {p f : ℕ} (hp : p.Prime) (hp
     ∃ g, β = MulAut.conj g := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := burnsideF4h_cl_charP hK
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
   obtain ⟨-, hinj, -⟩ := maximal_parabolics (K := K) p (n := 3) (by norm_num)
   obtain ⟨A, σ, ε, hε, rfl⟩ := (automorphism_generation (K := K) (n := 3) (by norm_num)).2 β
   obtain ⟨v0F1, v1F2, v1nF1, v0nO1, v0nO2, v1O1, v2O2, hF12⟩ := burnsideF411_l3_vectors (K := K)
@@ -472,13 +415,13 @@ theorem burnsideF411_key_L3 {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
   have hp : p.Prime := hyp.model.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨K, _, _, e, hK, hG1, hG2, hP⟩ := burnsideF411_l3_chart hyp
-  have : CharP K p := burnsideF4h_cl_charP hK
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
   set Ψ : projectiveSL 3 K →* E := Gp.subtype.comp e.toMonoidHom with hΨdef
   have hΨ : Function.Injective Ψ := Gp.subtype_injective.comp e.injective
   have hGB : Gp ⊓ (M₁ ⊓ M₂) = (projUpperTriangular 3 K).map Ψ := by
     rw [← hP.2.2.1, hG1, hG2, ← Subgroup.map_inf_eq _ _ Ψ hΨ, burnsideF411_l3_projStab_inf]
   have hU : pCoreOf p (Gp ⊓ (M₁ ⊓ M₂)) = (projUnitriangular 3 K).map Ψ := by
-    rw [hGB, burnsideF411_pCoreOf_map_injective hΨ, burnsideF411_l3_pCoreOf_projUT]
+    rw [hGB, H13.U4Par.pCoreOf_map_of_inj hΨ, burnsideF411_l3_pCoreOf_projUT]
   let β : MulAut (projectiveSL 3 K) := MulAut.congr e.symm (MulAut.conjNormal r)
   have hβΨ : ∀ x, Ψ (β x) = r * Ψ x * r⁻¹ := by
     intro x
@@ -495,7 +438,7 @@ theorem burnsideF411_key_L3 {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
       ((X.map Ψ : Subgroup E) : Set E) → X.map β.toMonoidHom = X := by
     intro X hX
     apply Subgroup.map_injective hΨ
-    rw [Subgroup.map_map, hβcomp, ← Subgroup.map_map, burnsideF411_map_conj_eq hX]
+    rw [Subgroup.map_map, hβcomp, ← Subgroup.map_map, map_conj_eq_self hX]
   have hr1 : r ∈ Subgroup.normalizer ((Gp ⊓ M₁ : Subgroup E) : Set E) := by
     rw [inf_comm]
     exact burnsideF411_le_normalizer_inf hyp.normal M₁ hr.1

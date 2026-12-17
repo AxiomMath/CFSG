@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.GapsD4ABasic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,33 +14,15 @@ open scoped MatrixGroups Matrix
 
 variable {F : Type} [Field F] {n : ℕ}
 
-theorem transvection_apply_self {i j : Fin n} (hij : i ≠ j) (c : F) :
-    ((transvection hij c : SL(n, F)) : Matrix (Fin n) (Fin n) F) i j = c := by
-  rw [coe_transvection_eq]
-  simp [hij]
-
 theorem transvection_injective {i j : Fin n} (hij : i ≠ j) :
     Function.Injective (fun c : F => (transvection hij c : SL(n, F))) := by
   intro c d h
   have := congrArg (fun g : SL(n, F) => (g : Matrix (Fin n) (Fin n) F) i j) h
-  simpa only [transvection_apply_self] using this
+  simpa only [tv_apply_ne] using this
 
 section Abstract
 
 variable [Finite F]
-
-theorem exists_third (hn : 3 ≤ n) (a b : Fin n) : ∃ k : Fin n, k ≠ a ∧ k ≠ b := by
-  by_cases h0 : a.val ≠ 0 ∧ b.val ≠ 0
-  · exact ⟨⟨0, by omega⟩, fun e => h0.1 (by rw [← e]), fun e => h0.2 (by rw [← e])⟩
-  · by_cases h1 : a.val ≠ 1 ∧ b.val ≠ 1
-    · exact ⟨⟨1, by omega⟩, fun e => h1.1 (by rw [← e]), fun e => h1.2 (by rw [← e])⟩
-    · refine ⟨⟨2, by omega⟩, fun e => ?_, fun e => ?_⟩
-      · have := congrArg Fin.val e
-        simp only at this
-        omega
-      · have := congrArg Fin.val e
-        simp only at this
-        omega
 
 theorem exists_phi_d (hn : 3 ≤ n) (f : ∀ i j : Fin n, i ≠ j → F → F)
     (hadd : ∀ i j (h : i ≠ j) s s', f i j h (s + s') = f i j h s + f i j h s')
@@ -92,7 +76,7 @@ theorem exists_phi_d (hn : 3 ≤ n) (f : ∀ i j : Fin n, i ≠ j → F → F)
     · exact Ψ2 i l k hil hlk hik s
   have sym : ∀ a b (hab : a ≠ b) s, ψ a b hab s = ψ b a hab.symm s := by
     intro a b hab s
-    obtain ⟨k, hka, hkb⟩ := exists_third hn a b
+    obtain ⟨k, hka, hkb⟩ := exists_ne_ne hn a b
     calc ψ a b hab s = ψ a k hka.symm s := Ψ1 a b k hab hkb.symm hka.symm s
       _ = ψ b k hkb.symm s := Ψ2 a b k hab hkb.symm hka.symm s
       _ = ψ b a hab.symm s := Ψ1 b k a hkb.symm hka hab.symm s
@@ -159,7 +143,7 @@ theorem exists_phi_d (hn : 3 ≤ n) (f : ∀ i j : Fin n, i ≠ j → F → F)
     · rw [hir, cc_self, div_one]
     by_cases hjr : j = r1
     · rw [hjr, cc_self]
-      obtain ⟨k, hki, hkr⟩ := exists_third hn i r1
+      obtain ⟨k, hki, hkr⟩ := exists_ne_ne hn i r1
       have e1 := hC i r1 k hir hkr.symm hki.symm
       have e2 := hC r1 i k (Ne.symm hir) hki.symm hkr.symm
       rw [cc_of_ne i r1 hir, cc_of_ne r1 i (Ne.symm hir)]
@@ -269,3 +253,49 @@ theorem exists_conj_mapMatrix_of_root_stable (hn : 3 ≤ n) (α : SL(n, F) →* 
 end Main
 
 end CFSG.ClassicalInvolution.ModelFacts.LinearAut
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+open CFSG.ClassicalInvolution.Phan (blockSel blockIdx blockMat blockIdx_val blockMat_apply blockMat_apply_blockIdx blockSel_apply blockSel_transpose_mul_self)
+open scoped MatrixGroups commutatorElement
+
+public theorem exists_blockIdx_of_ne_of_div_two_eq {m tail : ℕ} (htail : tail ≤ 1)
+    {a b : Fin (2 * m + 1 + 1 + tail)} (hab : a ≠ b) (hclass : a.val / 2 = b.val / 2) :
+    ∃ (k : Fin (m + 1)) (h : 2 * k.val + 2 ≤ 2 * m + 1 + 1 + tail) (x y : Fin 2),
+      x ≠ y ∧ blockIdx (2 * k.val) h x = a ∧ blockIdx (2 * k.val) h y = b := by
+  have hhalf : ∀ x : Fin (2 * m + 1 + 1 + tail), x.val / 2 ≤ m + 1 := by
+    intro x
+    have hx := x.isLt
+    exact Nat.div_le_of_le_mul (k := 2) (n := m + 1) (by omega)
+  have hle : a.val / 2 ≤ m := by
+    rcases Nat.lt_or_eq_of_le (hhalf a) with h | h
+    · omega
+    · exfalso
+      have ha' := (Nat.div_eq_iff (k := 2) (x := a.val) (y := m + 1) (by norm_num)).mp h
+      have hb' := (Nat.div_eq_iff (k := 2) (x := b.val) (y := m + 1) (by norm_num)).mp
+        (hclass.symm.trans h)
+      have haN := a.isLt
+      have hbN := b.isLt
+      exact hab (Fin.ext (by omega))
+  refine ⟨⟨a.val / 2, by omega⟩, by omega,
+    ⟨a.val - 2 * (a.val / 2), by omega⟩, ⟨b.val - 2 * (a.val / 2), by omega⟩,
+    ?_, ?_, ?_⟩
+  · intro hxy
+    apply hab
+    have hval := congrArg Fin.val hxy
+    simp only at hval
+    have ha := (mem_pair_iff (⟨a.val / 2, by omega⟩ : Fin (m + 1)) a).mpr rfl
+    have hb := (mem_pair_iff (⟨a.val / 2, by omega⟩ : Fin (m + 1)) b).mpr
+      (hclass.symm.trans rfl)
+    exact Fin.ext (by omega)
+  · ext
+    simp only [blockIdx_val]
+    omega
+  · ext
+    simp only [blockIdx_val]
+    have hb := (mem_pair_iff (⟨a.val / 2, by omega⟩ : Fin (m + 1)) b).mpr
+      (hclass.symm.trans rfl)
+    omega
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven

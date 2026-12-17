@@ -11,6 +11,7 @@ public import CFSG.Quasithin.H13.A7Nat1233Lin
 public import CFSG.Quasithin.H13.A7Nat1238QTab
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native312
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

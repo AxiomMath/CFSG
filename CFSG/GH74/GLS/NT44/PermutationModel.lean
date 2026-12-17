@@ -86,6 +86,7 @@ theorem fullTwoCover_surjection_original_model
               (PermutationNative.inputs ()).rev[i.val]!)) from rfl, hcomp]
     exact PermutationInputs.presentation_reverse hcheck i
 
+set_option maxRecDepth 100000 in
 theorem restriction_surjection_original_points
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map

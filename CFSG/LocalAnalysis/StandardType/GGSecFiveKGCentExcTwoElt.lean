@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcPilotToral
 import CFSG.LocalAnalysis.StandardType.GGWeylFamQuotSolvAll
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGCentExcCoroot
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

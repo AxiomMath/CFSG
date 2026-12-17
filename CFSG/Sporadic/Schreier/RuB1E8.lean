@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Schreier.RuB1XList
 public import CFSG.Sporadic.Schreier.RuSEnum
 public import CFSG.Sporadic.Schreier.RuWitReps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public noncomputable section
 
@@ -66,13 +68,6 @@ theorem conj_eq_of_mem_centralizer {G : Type*} [Group G] {s s' g : G}
   have hcg := mem_centralizer_singleton_iff.1 hc
   calc s' * g * s'⁻¹ = s * ((s⁻¹ * s') * g) * (s⁻¹ * s')⁻¹ * s⁻¹ := by group
     _ = s * g * s⁻¹ := by rw [hcg]; group
-
-theorem mul_comm_of_sq {G : Type*} [Group G] {E : Subgroup G} (hsq : ∀ x ∈ E, x * x = 1)
-    {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have hab := hsq _ (E.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
-  rw [← inv_eq_of_mul_eq_one_right hab, mul_inv_rev, ha', hb']
 
 theorem e8BigIdx_getD_lt (m : ℕ) : e8BigIdx.getD m 0 < 35 := by
   rcases m with _ | _ | _ | _ | _ | _ | _ | _ | m <;> simp [e8BigIdx]
@@ -222,7 +217,7 @@ theorem ruESub_char_of_check
       · exact absurd ((eqA_iff ht hu).1 e) hgg'
     simp only [pairCond, Bool.and_eq_true]
     exact ⟨⟨⟨hne' hb rep_ruZ hbz, hne' hb ha hba⟩, hne' hb (rep_compA rep_ruZ ha) hbza⟩,
-      (eqA_iff (rep_compA ha hb) (rep_compA hb ha)).2 (mul_comm_of_sq hsq haE hbE)⟩
+      (eqA_iff (rep_compA ha hb) (rep_compA hb ha)).2 (comm_of_sq hsq haE hbE)⟩
   simp only [hcond, Bool.not_true, Bool.false_or, decide_eq_true_eq] at hpk
   have hH := nine_mul_card_le_of_pick
     (fun q => (conjBy q (bigElt ruEArr xList k), conjBy q (bigElt ruEArr xList k')))

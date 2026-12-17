@@ -26,7 +26,7 @@ theorem ne_of_mem_collinearSet (hD : IsRootInvolutionSet D) {p y : G} (hp : p �
 theorem signedProd_conj {p c : G} {x : Fin 2 → G} (g : List (Fin 4 × Bool)) :
     signedProd (lineGens p c x) (g ++ [(0, true)] ++ FreeGroup.invRev g) =
       signedProd (lineGens p c x) g * p * (signedProd (lineGens p c x) g)⁻¹ := by
-  rw [signedProd_append, signedProd_append, signedProd_invRev]
+  rw [signedProd_append, signedProd_append, KC.Misc.RuCover.signedProd_invRev]
   simp [signedProd]
 
 theorem wPt_mem (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) {p c : G} {x : Fin 2 → G}
@@ -86,7 +86,7 @@ theorem wPt_facts (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : IsRootI
   have h := signedProd_eq_one_of_walk hrel (walk_gW i)
   have e1 : signedProd (lineGens p c x) [(0, true)] = p := by simp [signedProd]
   rw [signedProd_append, signedProd_append, signedProd_append, signedProd_append,
-    signedProd_invRev, e1] at h
+    KC.Misc.RuCover.signedProd_invRev, e1] at h
   have hsq : (p * wPt p c x i) ^ 2 = yPt p c x (yW i) := by
     rw [sq, ← mul_assoc]
     exact mul_inv_eq_one.1 h
@@ -164,8 +164,8 @@ theorem zPt_facts (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : IsRootI
   have hs := yPt_mem (c := c) hD hp hx (nearZ i)
   have hwz : Commute w z := by
     have h := signedProd_eq_one_of_walk hrel (walk_gZc i)
-    rw [signedProd_append, signedProd_append, signedProd_append, signedProd_invRev,
-      signedProd_invRev] at h
+    rw [signedProd_append, signedProd_append, signedProd_append, KC.Misc.RuCover.signedProd_invRev,
+      KC.Misc.RuCover.signedProd_invRev] at h
     have h' : w * z * w⁻¹ * z⁻¹ = 1 := h
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h'
     exact h'

@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P3F92Alg
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1D10Ord
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9Defs
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9Pres1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

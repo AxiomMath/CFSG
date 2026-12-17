@@ -6,6 +6,7 @@ import CFSG.RankThree.GF2n.Stroth80.Sec8RtConj
 public import CFSG.RankThree.GF2n.Smith81.Sec220Conj
 public import CFSG.RankThree.GF2n.Stroth80.Sec10Defs
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -65,7 +66,7 @@ private theorem card_Rt_mul_card_Q_eq {t : G}
       group
     rw [e]
     exact Y.mul_mem (hQY hxy) hy
-  have h := card_sup_mul_card_inf_of_le_normalizer (L := Y) (E := X) hnorm
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Y) (B := X) hnorm
   rw [sup_comm, inf_comm, hXY, hXYQ] at h
   exact h.trans (mul_comm (Nat.card ↥Y) (Nat.card ↥X))
 
@@ -112,7 +113,7 @@ theorem card_sup_lt_Rt (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t
   have hEprod : Nat.card ↥((LB M Q B ⊓ X) ⊔ Y) *
       Nat.card ↥((LB M Q B ⊓ X) ⊓ Y) =
       Nat.card ↥(LB M Q B ⊓ X) * Nat.card ↥Y := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (L := Y) (E := LB M Q B ⊓ X) hnorm
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Y) (B := LB M Q B ⊓ X) hnorm
     rw [sup_comm, inf_comm (Y : Subgroup G) (LB M Q B ⊓ X)] at h
     exact h.trans (mul_comm (Nat.card ↥Y) (Nat.card ↥(LB M Q B ⊓ X)))
   have hE_lt_X : Nat.card ↥(LB M Q B ⊓ X) < Nat.card ↥X := by
@@ -159,7 +160,7 @@ theorem Split95.conjSubgroup_eq_self_of_mem_Rt {t : G} {X Y : Subgroup G}
     rw [← hXY]
     exact sup_le hXn Subgroup.le_normalizer
   intro ρ hρ
-  exact conjSubgroup_eq_self_iff.mpr (hRn hρ)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hRn hρ)
 
 private theorem mem_LB_inf_X_of_mem_centre (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) {X Y : Subgroup G}
@@ -237,7 +238,7 @@ private theorem sec9Hyp_of_mem_centre (h34 : Stroth34Statement) (h311a : Stroth3
   exact ⟨⟨hs.toSec5.width, hs.toSec5.n_gt, hs.toSec5.noA2, hs.toSec5.gen, hsLX.1, hsQ⟩,
     hOm, hs.large⟩
 
-private theorem Vt_eq_of_mem_centre (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
+public theorem Vt_eq_of_mem_centre (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     (hs : Sec9Hyp hc n t) {Z0 : Subgroup G} (hcen : Centre95 hc t Z0) {s : G}
     (hs0 : s ∈ Z0) (hsQ : s ∉ Q) (hss : Sec9Hyp hc n s) :
     Vt M (LB M Q B) B Z s = Vt M (LB M Q B) B Z t := by
@@ -249,7 +250,7 @@ private theorem Vt_eq_of_mem_centre (h34 : Stroth34Statement) (hc : Ctx M Q Z B)
   simpa [Ut] using hcen.2.2 s hs0 hsQ
 
 omit [Finite G] in
-private theorem conjSubgroup_Rt_of_mem_Q (hc : Ctx M Q Z B) {g s nn : G} (hg : g ∈ M) (hsM : s ∈ M)
+public theorem conjSubgroup_Rt_of_mem_Q (hc : Ctx M Q Z B) {g s nn : G} (hg : g ∈ M) (hsM : s ∈ M)
     (hq : nn * (g * s * g⁻¹)⁻¹ ∈ Q) :
     conjSubgroup g (Rt M (LB M Q B) s) = Rt M (LB M Q B) nn := by
   have haM : g * s * g⁻¹ ∈ M := M.mul_mem (M.mul_mem hg hsM) (M.inv_mem hg)
@@ -266,7 +267,7 @@ private theorem conjSubgroup_Rt_of_mem_Q (hc : Ctx M Q Z B) {g s nn : G} (hg : g
   exact h.symm
 
 omit [Finite G] in
-private theorem conjSubgroup_Vt_of_mem_Q (hc : Ctx M Q Z B) {g s nn : G} (hg : g ∈ M) (hsM : s ∈ M)
+public theorem conjSubgroup_Vt_of_mem_Q (hc : Ctx M Q Z B) {g s nn : G} (hg : g ∈ M) (hsM : s ∈ M)
     (hq : nn * (g * s * g⁻¹)⁻¹ ∈ Q) :
     conjSubgroup g (Vt M (LB M Q B) B Z s) = Vt M (LB M Q B) B Z nn := by
   have haM : g * s * g⁻¹ ∈ M := M.mul_mem (M.mul_mem hg hsM) (M.inv_mem hg)

@@ -11,7 +11,6 @@ public import CFSG.Certificates.Kernel.LyOmega.Sound
 public import CFSG.Sporadic.HN.ConjSimple
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.FiveFacts
 public import CFSG.Sporadic.Ly.PrimitiveBase
@@ -20,6 +19,9 @@ public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Sporadic.Th.OrbitSpec
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Certificates.Kernel.LyOmega.SoundMulCore
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public noncomputable section
 
@@ -43,14 +45,6 @@ theorem recAnd {p : ℕ → Bool} : ∀ n, Nat.rec (motive := fun _ => Bool) tru
     rcases Nat.lt_succ_iff_lt_or_eq.1 ht with ht | rfl
     · exact recAnd n h2 t ht
     · exact h1
-
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem fldW_eq (r o w : ℕ) : CFSG.KC.LL.fldW r o w = r / 2 ^ o % 2 ^ w := by
-  change (r >>> o) &&& ((1 <<< w) - 1) = _
-  rw [Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, one_mul]
-  exact Nat.and_two_pow_sub_one_eq_mod _ _
 
 theorem lanes_inj : ∀ (n X Y : ℕ), X < 2 ^ (11 * n) → Y < 2 ^ (11 * n) →
     (∀ q < n, X / 2 ^ (11 * q) % 2 ^ 11 = Y / 2 ^ (11 * q) % 2 ^ 11) → X = Y
@@ -101,7 +95,7 @@ theorem smM_eq_mat7 {X : ℕ} {ra : Array ℕ}
     omega
   rw [h1, h2] at e
   unfold CFSG.KC.LyOm.sEnt at e
-  rw [fldW_eq] at e
+  rw [CFSG.KS.SporSch.HNXP.fldW_eq] at e
   simp only [smM, ent, mat7, Matrix.of_apply]
   rw [← e]
   rfl
@@ -134,10 +128,10 @@ theorem rOK_facts {R Q KQ KR : ℕ} {ra : Array ℕ} (h : CFSG.KD.LyOm.rOK R Q K
   obtain ⟨hQ, h⟩ := bAnd_true h
   obtain ⟨he, h⟩ := bAnd_true h
   obtain ⟨hRQ, -⟩ := bAnd_true h
-  have cR := sVld_sound hSC hR
-  have cQ := sVld_sound hSC hQ
+  have cR := CentPf.sVld' hSC hR
+  have cQ := CentPf.sVld' hSC hQ
   refine ⟨cR, cQ, smM_eq_mat7 (recAnd 49 he), ?_⟩
-  rw [← (sMul_sound hSC cR cQ).2, Nat.eq_of_beq_eq_true hRQ, smM_one]
+  rw [← (MC.sMul_sound hSC cR cQ).2, Nat.eq_of_beq_eq_true hRQ, smM_one]
 
 theorem genArr_eq (j : ℕ) (hj : j < 5) : genArr j = LySv.RA[j]! := by
   unfold genArr asArr
@@ -213,11 +207,11 @@ theorem sWord_spec
       rw [List.map_nil, List.prod_nil, restr7_one hseed, mul_one]⟩
   | l :: w, X, hw, hX => by
     have hl := gr_facts hseed (hw l List.mem_cons_self)
-    have hm := sMul_sound hSC hX hl.1
+    have hm := MC.sMul_sound hSC hX hl.1
     have e : CFSG.KC.LyOm.sWord CFSG.KD.LyOm.SC CFSG.KD.LyY.GR X (l :: w) =
         CFSG.KC.LyOm.sWord CFSG.KD.LyOm.SC CFSG.KD.LyY.GR
           (CFSG.KC.LyOm.sMul CFSG.KD.LyOm.SC X (CFSG.KD.LyY.GR l)) w :=
-      strictN_eq' _ _
+      CFSG.KS.Ord.strictN_eqO _ _
     obtain ⟨c, s⟩ := sWord_spec hseed w _
       (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')) hm.1
     refine ⟨e ▸ c, ?_⟩
@@ -332,7 +326,7 @@ theorem card_centralizer_yB_le
   generalize hYv : CFSG.KD.LyY.Y = Yv at hquad
   obtain ⟨hT0, hq⟩ := bAnd_true hquad
   subst hT hYv
-  have cT0 := sVld_sound hSC hT0
+  have cT0 := CentPf.sVld' hSC hT0
   have eT0 : smM CFSG.KD.LyY.T0 = ((4 : ℕ) : ZMod 5) • smM CFSG.KD.LyY.Y ^ 2 +
       ((4 : ℕ) : ZMod 5) • smM CFSG.KD.LyY.Y + ((3 : ℕ) : ZMod 5) • 1 := by
     rw [← Nat.eq_of_beq_eq_true hq]
@@ -342,7 +336,7 @@ theorem card_centralizer_yB_le
   obtain ⟨hR1, hrt⟩ := bAnd_true hrt
   obtain ⟨hR2, -⟩ := bAnd_true hrt
   subst hR
-  have cRT : LCanon 11 7 7 CFSG.KD.LyOm.RTl := sVld_sound hSC hR1
+  have cRT : LCanon 11 7 7 CFSG.KD.LyOm.RTl := CentPf.sVld' hSC hR1
   have eRT : smM CFSG.KD.LyOm.RTl = restr7 hseed (lyt hseed) := by
     rw [smM_eq_mat7 (ra := LySv.RT) (recAnd (p := fun t => Nat.beq (CFSG.KC.LyOm.sEnt
       CFSG.KD.LyOm.RTl (Nat.div t 7) (Nat.mod t 7)) (LySv.RT[t]!)) 49 hR2),
@@ -353,7 +347,7 @@ theorem card_centralizer_yB_le
     (lyH hseed).mul_mem ((lyH hseed).mul_mem hcH ht) ((lyH hseed).inv_mem hcH)
   have econj : smM CFSG.KD.LyY.GC * smM CFSG.KD.LyOm.RTl =
       smM CFSG.KD.LyY.T0 * smM CFSG.KD.LyY.GC := by
-    rw [← (sMul_sound hSC cC cRT).2, ← (sMul_sound hSC cT0 cC).2,
+    rw [← (MC.sMul_sound hSC cC cRT).2, ← (MC.sMul_sound hSC cT0 cC).2,
       Nat.eq_of_beq_eq_true CFSG.KD.LyY.conj]
   have e0 : smM CFSG.KD.LyY.T0 = restr7 hseed t0 := by
     have hinv := restr7_mul_inv hseed hcs
@@ -402,7 +396,7 @@ theorem card_centralizer_yB_le
       · exact Nat.eq_of_beq_eq_true h1
       · exact Nat.eq_of_beq_eq_true h2
     change smM _ * smM _ = smM _ * smM _
-    rw [← (sMul_sound hSC cG cT0).2, ← (sMul_sound hSC cT0 cG).2, key]
+    rw [← (MC.sMul_sound hSC cG cT0).2, ← (MC.sMul_sound hSC cT0 cG).2, key]
   obtain ⟨hroot, hcan, hstep, hdist⟩ :=
     sConjTree_sound hSC (fun s hs => (gs_facts hseed hs).1) CFSG.KD.LyY.tree
   have hw : ∀ k < 20, ∃ h : J hseed, h ∈ lyH hseed ∧ Commute h t0 ∧
@@ -461,7 +455,7 @@ theorem card_centralizer_yB_le
   · simp only [Set.ncard_range_of_injective hf, Nat.card_eq_fintype_card, Fintype.card_fin] at hS
     have hconj : (⟨t0, ht0⟩ : lyH hseed) =
         ⟨lyC0 hseed, hcH⟩ * ⟨lyt hseed, ht⟩ * (⟨lyC0 hseed, hcH⟩ : lyH hseed)⁻¹ := rfl
-    rw [hconj, card_centralizer_conj] at hS
+    rw [hconj, CFSG.natCard_centralizer_conj] at hS
     have := card_centralizer_t_le hseed hH ht
     omega
   · intro h hc

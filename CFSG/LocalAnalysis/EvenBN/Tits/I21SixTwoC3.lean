@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Defs
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21SixTwoC2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -57,7 +59,7 @@ theorem sq_eq_of_mem_closure {M : Subgroup G} {y v m : G} (c : Config M y v m)
     rw [hc.mul_pow, ← pow_mul, ← pow_mul, mul_comm i 2, pow_mul, mul_comm j 2, pow_mul,
       c.t0.sq, pow_add]
   rw [this]
-  exact pow_eq_one_or_self hz _
+  exact pow_of_involution hz _
 
 theorem eq_closure_prod {M : Subgroup G} {y v m : G} (c : Config M y v m) :
     M = closure ({y * v, y, m} : Set G) := by
@@ -152,8 +154,8 @@ theorem centralInv_of_sq_eq {M : Subgroup G} {y v m : G} (c : Config M y v m)
     have hinv : e⁻¹ = e := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact he2)
     rw [hinv] at e1
     have hem : m * e = e * m := mul_inv_eq_iff_eq_mul.mp e1
-    have hey : e * y = y * e := comm_of_mem_closure_pair hyv h (subset_closure (by simp))
-    have hev : e * v = v * e := comm_of_mem_closure_pair hyv h (subset_closure (by simp))
+    have hey : e * y = y * e := mul_comm_of_mem_closure_pair hyv h (subset_closure (by simp))
+    have hev : e * v = v * e := mul_comm_of_mem_closure_pair hyv h (subset_closure (by simp))
     rw [c.eq_closure] at hg
     refine (commute_of_mem_closure (S := {y, v, m}) (c := e) ?_ hg).symm
     intro s hs

@@ -48,13 +48,6 @@ theorem exists_block (k : ℤ) :
     ∃ j : ℤ, k = 4 * j ∨ k = 4 * j + 1 ∨ k = 4 * j + 2 ∨ k = 4 * j + 3 :=
   ⟨k / 4, by omega⟩
 
-theorem rot_smul (j : ℤ) (y : V) : (t * s) • (t * s) ^ j • y = (t * s) ^ (j + 1) • y := by
-  rw [← mul_smul, ← zpow_one_add, add_comm]
-
-theorem zpow_smul_comm (hs : s * s = 1) (ht : t * t = 1) (j : ℤ) (y : V) :
-    s • (t * s) ^ j • y = (t * s) ^ (-j) • s • y := by
-  rw [← mul_smul, s_mul_zpow hs ht, mul_smul]
-
 theorem zpow_pred_smul (j : ℤ) (y : V) :
     (t * s) ^ (-j - 1) • y = (t * s) ^ (-j) • (t * s)⁻¹ • y := by
   rw [← mul_smul, ← zpow_neg_one, ← zpow_add]
@@ -114,12 +107,12 @@ theorem dihedralSeq : DihedralSeq Γ s t (seq s t x l c) 4 (-2) where
       exact h2.symm
   rot k := by
     obtain ⟨j, rfl | rfl | rfl | rfl⟩ := exists_block k
-    · rw [seq_0, rot_smul, show 4 * j + ((4 : ℕ) : ℤ) = 4 * (j + 1) by push_cast; ring, seq_0]
-    · rw [seq_1, rot_smul, show 4 * j + 1 + ((4 : ℕ) : ℤ) = 4 * (j + 1) + 1 by push_cast; ring,
+    · rw [seq_0, Lemma36.rot_smul, show 4 * j + ((4 : ℕ) : ℤ) = 4 * (j + 1) by push_cast; ring, seq_0]
+    · rw [seq_1, Lemma36.rot_smul, show 4 * j + 1 + ((4 : ℕ) : ℤ) = 4 * (j + 1) + 1 by push_cast; ring,
         seq_1]
-    · rw [seq_2, rot_smul, show 4 * j + 2 + ((4 : ℕ) : ℤ) = 4 * (j + 1) + 2 by push_cast; ring,
+    · rw [seq_2, Lemma36.rot_smul, show 4 * j + 2 + ((4 : ℕ) : ℤ) = 4 * (j + 1) + 2 by push_cast; ring,
         seq_2]
-    · rw [seq_3, rot_smul, show 4 * j + 3 + ((4 : ℕ) : ℤ) = 4 * (j + 1) + 3 by push_cast; ring,
+    · rw [seq_3, Lemma36.rot_smul, show 4 * j + 3 + ((4 : ℕ) : ℤ) = 4 * (j + 1) + 3 by push_cast; ring,
         seq_3]
   refl k := by
     have e0 : s • x = (t * s)⁻¹ • t • x := by
@@ -132,13 +125,13 @@ theorem dihedralSeq : DihedralSeq Γ s t (seq s t x l c) 4 (-2) where
       have h : (s * t) • t • c = c := by rw [mul_smul, ← mul_smul t t, ht, one_smul, hsc]
       rw [inv_rot_eq hs ht, h, mul_smul]
     obtain ⟨j, rfl | rfl | rfl | rfl⟩ := exists_block k
-    · rw [seq_0, zpow_smul_comm hs ht, e0, show (-2 : ℤ) - 4 * j = 4 * (-j - 1) + 2 by ring,
+    · rw [seq_0, Lemma36.zpow_smul_comm hs ht, e0, show (-2 : ℤ) - 4 * j = 4 * (-j - 1) + 2 by ring,
         seq_2, zpow_pred_smul]
-    · rw [seq_1, zpow_smul_comm hs ht, e1, show (-2 : ℤ) - (4 * j + 1) = 4 * (-j - 1) + 1 by ring,
+    · rw [seq_1, Lemma36.zpow_smul_comm hs ht, e1, show (-2 : ℤ) - (4 * j + 1) = 4 * (-j - 1) + 1 by ring,
         seq_1, zpow_pred_smul]
-    · rw [seq_2, zpow_smul_comm hs ht, e2, show (-2 : ℤ) - (4 * j + 2) = 4 * (-j - 1) by ring,
+    · rw [seq_2, Lemma36.zpow_smul_comm hs ht, e2, show (-2 : ℤ) - (4 * j + 2) = 4 * (-j - 1) by ring,
         seq_0, zpow_pred_smul]
-    · rw [seq_3, zpow_smul_comm hs ht, e3, show (-2 : ℤ) - (4 * j + 3) = 4 * (-j - 2) + 3 by ring,
+    · rw [seq_3, Lemma36.zpow_smul_comm hs ht, e3, show (-2 : ℤ) - (4 * j + 3) = 4 * (-j - 2) + 3 by ring,
         seq_3, zpow_pred_pred_smul]
 
 theorem rot_zpow_smul_eq {n : ℕ} {y : V} (hs : s * s = 1) (ht : t * t = 1)

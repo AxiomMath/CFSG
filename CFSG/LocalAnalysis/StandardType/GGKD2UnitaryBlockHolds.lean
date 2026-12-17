@@ -14,8 +14,6 @@ public import CFSG.Holt.Fixed
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
-public import CFSG.LocalAnalysis.SignalizerFunctor
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -36,18 +34,6 @@ private theorem ltrcu1_ker_projMk_le_center {d n : ℕ} {K : Type} [Field K] :
   intro y
   apply Subtype.ext
   exact Subgroup.mem_center_iff.mp (TableB.scalars_le_center h1) (y : GL (Fin d) K)
-
-private theorem ltrcu1_isQuasisimple_native {Q : Type*} [Group Q]
-    (h : CFSG.Assembly.IsQuasisimple Q) : CFSG.IsQuasisimple Q :=
-  (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native Q).1 h
-
-private theorem ltrcu1_not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hsimple.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have : Group.IsPerfect Q := hperf
-  exact Group.IsPerfect.not_isSolvable Q
 
 private theorem ltrcu1_not_labelIso_twA_A {c n m : ℕ} :
     ¬ GGLabelIso (⟨.twA, c, n⟩ : LargeEvenLabel) ⟨.A, 1, m⟩ := by
@@ -135,7 +121,7 @@ private theorem ltrcu1_blockSU_card_eq_two
       rw [MonoidHom.range_comp, Subgroup.range_subtype] at hres
       rw [hmap] at hres
       exact hres
-    exact (ltrcu1_not_isSolvable_of_isQuasisimple hJ₀) hsolJ
+    exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hJ₀) hsolJ
   obtain ⟨e2'⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.nonempty_quot_heldSU_equiv_statedProj
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.uniScalar_holds τ' hτ' hτ'm hE hc3 ham
   have hH : CFSG.LieType.SemisimpleCentralizers.Held.heldSU I.card K τ' hτ' =
@@ -168,7 +154,7 @@ private theorem ltrcu1_blockSU_card_eq_two
     have : n ≠ 1 := fun hn1 => h2n (by rw [hn1]; norm_num)
     omega
   have hlam_twA : LargeEvenInLambda2 (⟨.twA, I.card - 1, n⟩ : LargeEvenLabel) :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA h.one_le (by omega) hbm
+    ggTUClA_lambda2_twA h.one_le (by omega) hbm
   have hlam_A : LargeEvenInLambda2 (⟨.A, 1, m⟩ : LargeEvenLabel) := by
     obtain ⟨E, hfE, hfinE, hEcard, ⟨e0⟩⟩ := by
       simpa only [GGHasLabel, LargeEvenRawDatum, LargeEvenRecipeLinear] using hlabel
@@ -235,8 +221,8 @@ theorem unitaryBlockOfComponent_holds :
     rw [← hQmap, hQblk]
   have hIcard_eq : I.card = 2 :=
     ltrcu1_blockSU_card_eq_two h hIcard2
-      (ltrcu1_isQuasisimple_native (hQblk ▸ hQ.2.2)) hJ₀eq.symm
-      (ltrcu1_isQuasisimple_native hJ₀.2.2) hker hlabel
+      (tpq_quasisimple_of_assembly (hQblk ▸ hQ.2.2)) hJ₀eq.symm
+      (tpq_quasisimple_of_assembly hJ₀.2.2) hker hlabel
   have hn2 : 2 ≤ n := by
     rcases Nat.lt_or_ge n 2 with hn | hn
     · exfalso
@@ -255,8 +241,8 @@ theorem unitaryBlockOfComponent_holds :
         rw [MonoidHom.range_comp, Subgroup.range_subtype] at hres
         rw [← hJ₀eq] at hres
         exact hres
-      exact (ltrcu1_not_isSolvable_of_isQuasisimple
-        (ltrcu1_isQuasisimple_native hJ₀.2.2)) hsolJ
+      exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
+        (tpq_quasisimple_of_assembly hJ₀.2.2)) hsolJ
     · exact hn
   exact ⟨hn2, I, hIcard_eq, hIclosed, hIconst, hJ₀eq⟩
 

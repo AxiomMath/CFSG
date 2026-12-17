@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HFL3Hyp
 public import CFSG.Quasithin.Background.RonanH44Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -69,7 +70,7 @@ private theorem le_unitriangular_of_isPGroup {P : Subgroup (SpecialLinearGroup (
   have hk' : g ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   refine CFSG.LocalAnalysis.ComponentInitial.LinearFlag.mem_unitriangular.2
     ⟨CFSG.LocalAnalysis.ComponentInitial.LinearFlag.mem_upperTriangular.1 hut, fun i => ?_⟩
-  apply CFSG.Quasithin.H.L3Nine.eq_one_of_pow_two_pow (k := k)
+  apply eq_one_of_pow_two_pow (n := k)
   rw [← coe_pow_apply_self hut (2 ^ k) i, hk', Matrix.SpecialLinearGroup.coe_one,
     Matrix.one_apply_eq]
 
@@ -85,7 +86,7 @@ theorem le_img_of_mem_aSet (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   by_contra haL
   have hAT : A ≤ T := hA.1
   have hAe : IsElemAbelian2 A := hA.2.2.1
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hAe
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hAe
   have hAN : A ≤ norm hK := (hAT.trans hTM).trans hMN
   have haM : a ∈ M := hTM (hAT ha)
   have ha1 : a ≠ 1 := fun h => haL (by rw [h]; exact Subgroup.one_mem _)
@@ -93,7 +94,7 @@ theorem le_img_of_mem_aSet (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hzA : Subgroup.zpowers a ≤ A := Subgroup.zpowers_le.2 ha
   have hzE : IsElemAbelian2 (Subgroup.zpowers a) :=
     ⟨fun x hx y hy => hAe.1 x (hzA hx) y (hzA hy), fun x hx => hAe.2 x (hzA hx)⟩
-  have hzP : IsPGroup 2 (Subgroup.zpowers a) := E3.isPGroup_of_isElemAbelian2 hzE
+  have hzP : IsPGroup 2 (Subgroup.zpowers a) := IsElemAbelian2.isPGroup hzE
   have haL' : a ∉ linImg hK := fun h => haL (mem_img_of_isPGroup_zpowers hK h hzP)
   have hcardA : Nat.card A ≤ 2 * Nat.card K :=
     card_le_of_not_le_linImg hn hK hAN hAe ha haL'
@@ -137,7 +138,7 @@ theorem le_rhoQ2_of_mem_aSet (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have : Finite (MulAut (HMod n K)) := MulEquiv.finite_left
   have hAT : A ≤ T := hA.1
   have hAe : IsElemAbelian2 A := hA.2.2.1
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hAe
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hAe
   obtain ⟨P, hP2, hPmap, hinj⟩ :=
     CFSG.Quasithin.H.L3Nine.exists_lift hK (hAL.trans (img_le_linImg hK)) hA2
   have hPflag : ∀ g ∈ P, g ∈ stabZ K ⊓ stabW K := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSylow
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,7 +40,7 @@ theorem sol78Generate_of_gen {L K : Subgroup G} {u : G}
       have h2 : v = u * (l * u * l⁻¹) := by
         rw [hwv, ← mul_assoc, huu, one_mul]
       rw [h2, ← mul_assoc, hu' k hk, mul_assoc, hwK k hk, ← mul_assoc]
-    obtain ⟨k₀, hk₀, n, hvn⟩ := exists_mul_zpow_of_mem_sup hu' hv.1.1
+    obtain ⟨k₀, hk₀, n, hvn⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hu' hv.1.1
     have hk₀c : ∀ k ∈ K, k₀ * k = k * k₀ := by
       intro k hk
       have hcu : Commute u k := (hu' k hk).symm
@@ -46,7 +48,7 @@ theorem sol78Generate_of_gen {L K : Subgroup G} {u : G}
       have hk0 : k₀ = v * u ^ (-n) := by rw [hvn, mul_assoc, ← zpow_add]; simp
       rw [hk0]
       exact (hcv.mul_left (hcu.zpow_left (-n))).eq
-    have hkz : k₀ ∈ (center K).map K.subtype := mem_center_map_iff.2 ⟨hk₀, hk₀c⟩
+    have hkz : k₀ ∈ (center K).map K.subtype := mem_map_center_iff_ch615.2 ⟨hk₀, hk₀c⟩
     have hun : u ^ n = 1 ∨ u ^ n = u := by
       have h : u ^ (n % 2) = u ^ n := by simpa [hu2] using zpow_mod_orderOf u n
       rcases Int.emod_two_eq_zero_or_one n with h0 | h1
@@ -94,7 +96,7 @@ theorem sol78Local39Q_of_squareFacts {L K S : Subgroup G} {u d : G} (hu2 : order
     (vPairs L K u).Nonempty ∧ Sol78Fusion39 L K u ∧ Sol78Generate L K u := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hZ : ∀ z ∈ (center K).map K.subtype, z * z = 1 → z = 1 ∨ z = u := fun z hz hzz =>
-    hSq.central_inv z (mem_center_map_iff.1 hz).1 hzz (mem_center_map_iff.1 hz).2
+    hSq.central_inv z (mem_map_center_iff_ch615.1 hz).1 hzz (mem_map_center_iff_ch615.1 hz).2
   have hSa : twoAdic K = twoAdic S := by
     unfold twoAdic
     rw [hSq.S_card, Nat.Prime.factorization_pow Nat.prime_two]

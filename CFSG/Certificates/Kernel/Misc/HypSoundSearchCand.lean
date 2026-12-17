@@ -77,7 +77,7 @@ theorem anyIn_conflict_iff {I X : Nat} (hI : I < 2 ^ 693) (hX : X < 2 ^ 693) :
 
 theorem allIn_complete_iff {I X : Nat} (hI : I < 2 ^ 693) (hX : X < 2 ^ 693) :
     allIn 0 693 (fun p => (fl I)[p]! || (fl X)[p]!) = true ↔ I ||| X = 2 ^ 693 - 1 := by
-  rw [allIn_iff']
+  rw [KS.PK.mth_allIn_iff]
   constructor
   · intro h
     exact (lor_eq_all_ones_iff hI hX).2 fun p hp => by
@@ -442,7 +442,7 @@ private theorem candK'_testBit_nl (hC : SearchCtx C PB LB LI GI PL NL) {x I X j 
     rw [pair_mod y _ (by omega), pair_div y _ (by omega)]
     exact (candClause_iff x hIX hy693).2 ⟨fun hit => hA y hy hit, fun hit => hB y hy hit⟩
 
-private theorem mem_candA (hC : SearchCtx C PB LB LI GI PL NL) {I x a : Nat} (hx : x < 693) :
+public theorem mem_candA (hC : SearchCtx C PB LB LI GI PL NL) {I x a : Nat} (hx : x < 693) :
     a ∈ (PL x).toArray.filterMap
         (fun y => if (fl I)[y]! = true then some (ap (C.gI[x]!) y) else none)
       ↔ ∃ y ∈ PL x, I.testBit y = true ∧ fd 10 (GI x) y = a := by
@@ -462,28 +462,6 @@ private theorem mem_candA (hC : SearchCtx C PB LB LI GI PL NL) {I x a : Nat} (hx
     have hy693 : y < 693 := ((hC.mem_PL x hx y).1 hy).1
     refine ⟨y, by simpa using hy, ?_⟩
     rw [ite_eq_left (by rwa [fl_get I hy693]), ((hC.gI x hx).2 y hy693).1]
-    exact congrArg some hay
-
-private theorem mem_candB (hC : SearchCtx C PB LB LI GI PL NL) {X x b : Nat} (hx : x < 693) :
-    b ∈ (PL x).toArray.filterMap
-        (fun y => if (fl X)[y]! = true then some (ap (C.gI[x]!) y) else none)
-      ↔ ∃ y ∈ PL x, X.testBit y = true ∧ fd 10 (GI x) y = b := by
-  rw [Array.mem_filterMap]
-  constructor
-  · rintro ⟨y, hy, h⟩
-    have hy' : y ∈ PL x := by simpa using hy
-    have hy693 : y < 693 := ((hC.mem_PL x hx y).1 hy').1
-    by_cases hit : (fl X)[y]! = true
-    · rw [ite_eq_left hit] at h
-      simp only [Option.some.injEq] at h
-      exact ⟨y, hy', by rwa [fl_get X hy693] at hit,
-        by rw [← ((hC.gI x hx).2 y hy693).1]; exact h⟩
-    · rw [ite_eq_right hit] at h
-      simp at h
-  · rintro ⟨y, hy, hit, hay⟩
-    have hy693 : y < 693 := ((hC.mem_PL x hx y).1 hy).1
-    refine ⟨y, by simpa using hy, ?_⟩
-    rw [ite_eq_left (by rwa [fl_get X hy693]), ((hC.gI x hx).2 y hy693).1]
     exact congrArg some hay
 
 private theorem all_candA {I j : Nat} (hC : SearchCtx C PB LB LI GI PL NL) {x : Nat}
@@ -519,12 +497,12 @@ private theorem all_candB {X j : Nat} (hC : SearchCtx C PB LB LI GI PL NL) {x : 
     have hy693 : y < 693 := ((hC.mem_PL x hx y).1 hy).1
     have hay : fd 10 (GI x) y ∈ (PL x).toArray.filterMap
         (fun y => if (fl X)[y]! = true then some (ap (C.gI[x]!) y) else none) :=
-      (mem_candB hC hx).2 ⟨y, hy, hit, rfl⟩
+      (mem_candA hC hx).2 ⟨y, hy, hit, rfl⟩
     have h1 := h _ hay
     rw [lam_testBit_eq hC hj ((hC.gI x hx).2 y hy693).2] at h1
     simpa using h1
   · intro h b hb
-    obtain ⟨y, hy, hit, hay⟩ := (mem_candB hC hx).1 hb
+    obtain ⟨y, hy, hit, hay⟩ := (mem_candA hC hx).1 hb
     have hy693 : y < 693 := ((hC.mem_PL x hx y).1 hy).1
     rw [← hay, lam_testBit_eq hC hj ((hC.gI x hx).2 y hy693).2]
     have h1 := h y hy hit

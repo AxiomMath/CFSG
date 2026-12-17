@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl4Shell
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl4Transport
 public import CFSG.ClassicalGroups.Orthogonal.Simple
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -21,7 +22,7 @@ theorem cl24_index_plus {S : Type} [Group S] [Finite S] (h : LieModel S .POmegaP
   have hE := commutator_orthogonalGroup_quadPlus (K := K) (n := 4) (by norm_num)
   refine cl24_index_of_proj (coe_quadPlus 4 K) hE e 162 ?_ H hH
   intro X _ _ _ hX
-  exact cl24_core (cl24_scalar_of_card_three hK3) (nondegenerate_polarBilin_quadPlus 4 K)
+  exact cl24_core (kl3cls_elems hK3) (nondegenerate_polarBilin_quadPlus 4 K)
     (P₁ := plusPair K 0) (P₂ := plusPair K 1) (P₃ := plusPair K 2)
     (plusPair_orth (by decide)) (plusPair_orth (by decide)) (plusPair_orth (by decide)) hX 162
     (fun a => cl24_shell_plus hK3 a)

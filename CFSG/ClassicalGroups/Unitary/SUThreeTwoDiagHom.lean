@@ -23,12 +23,12 @@ public import CFSG.RankThree.PartOne.CTP.StrongPClassification
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import Certificates.Certificate43
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -80,24 +80,10 @@ open CFSG.GH74.QTGen4.Leaves.F112 CFSG.LieType.Steinberg CFSG.LieType.Universal.
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] [CharP K 2] in
-theorem unit_pow_three (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  have h : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  rw [← h]
-  exact pow_card_eq_one'
-
-omit [Finite K] [CharP K 2] in
-theorem pow_three_eq_one (hK : Nat.card K = 4) {c : K} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have := congrArg Units.val (unit_pow_three hK (Units.mk0 c hc))
-  simpa using this
-
-theorem unitaryInvolution_two_one_apply (c : K) : unitaryInvolution K 2 1 c = c ^ 2 := by
-  rw [unitaryInvolution_apply, pow_one]
-
 theorem mem_normOne_two_one (hK : Nat.card K = 4) (u : Kˣ) :
     u ∈ normOne (unitaryInvolution K 2 1) := by
-  rw [mem_normOne, unitaryInvolution_two_one_apply, ← pow_succ]
-  exact pow_three_eq_one hK u.ne_zero
+  rw [mem_normOne, Orthogonal.UnitaryOmega.unitaryInvolution_two_one_apply, ← pow_succ]
+  exact pow_three_eq_one_of_card_four hK u.ne_zero
 
 theorem conjTr_diagGL_mul_self (hK : Nat.card K = 4) {m : ℕ} (t : Fin m → Kˣ) :
     conjTr (unitaryInvolution K 2 1) ((diagGL t : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) *

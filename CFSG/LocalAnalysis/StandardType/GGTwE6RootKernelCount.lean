@@ -85,9 +85,6 @@ theorem exists_zpow_val_eq_rk {L : Type} [Field L] {p : ℕ} [NeZero p] {ζ : L�
   exact ⟨fun k => (e k : ZMod p), funext fun k => by
     rw [ZMod.val_cast_of_lt (he k), zpow_natCast, hea k]⟩
 
-theorem symmetrizedCartan_twE6 : TwistTag.E6.tag.symmetrizedCartan = TwistTag.E6.tag.cartan := by
-  rw [Tag.symmetrizedCartan, show TwistTag.E6.tag.symmetrizer = 1 from rfl, Matrix.one_mul]
-
 theorem rootChar_corootTuple {L : Type} [Field L] (γ β : Fin TwistTag.E6.tag.rank → ℤ)
     (ζ : Lˣ) : rootChar (TwE6RootAs.corootTuple γ ζ) β = ζ ^ iform β γ := by
   rw [show TwE6RootAs.corootTuple γ ζ =

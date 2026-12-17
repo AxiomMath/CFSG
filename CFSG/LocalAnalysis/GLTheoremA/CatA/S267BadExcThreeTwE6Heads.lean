@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcThreeE6Out
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6Conc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcThreeE6Rank
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem card_le_three_pow_six_twistedE6_of_mod_one (hS : S.Normal) (hperf : ⁅S
     Nat.card B ≤ 3 ^ (4 + 2) := by
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have : Finite ↥(twistedE6RootGroup K (unitaryInvolution K ℓ f)) := Subtype.finite
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   have hℓ : ℓ.Prime := Fact.out
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hZ0, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hℓ hf K hK

@@ -135,7 +135,7 @@ theorem eq_YT (h113 : StageLemma14113) (c : Chain15358 cx N₁ N₂ g s y t₁) 
   have hMN := cx.c.hyp.le_normalizer
   have hmN : m ∈ Subgroup.normalizer (VZ T M : Set G) := hMN hm
   have h1 : conjAct (VZ T M) ⟨m, hmN⟩ ∈ autOn M (VZ T M) :=
-    mem_autOn_iff.mpr ⟨⟨m, hmN⟩, hm, rfl⟩
+    AutOn.mem_autOn_iff.mpr ⟨⟨m, hmN⟩, hm, rfl⟩
   rw [← Hyp153.autOn_Y153_sup_T h113 cx.c.hyp] at h1
   obtain ⟨w, hw, hwe⟩ := Subgroup.mem_map.1 h1
   have hwYT : (w : G) ∈ Y153 Mc M ⊔ T := Subgroup.mem_subgroupOf.1 hw
@@ -143,7 +143,7 @@ theorem eq_YT (h113 : StageLemma14113) (c : Chain15358 cx N₁ N₂ g s y t₁) 
   have h2 : conjAct (VZ T M) (w⁻¹ * ⟨m, hmN⟩) = 1 := by
     rw [map_mul, map_inv, hwe, inv_mul_cancel]
   have h3 : ((w⁻¹ * ⟨m, hmN⟩ : ↥(Subgroup.normalizer (VZ T M : Set G))) : G) ∈
-      Subgroup.centralizer (VZ T M : Set G) := (conjAct_eq_one_iff _ _).1 h2
+      Subgroup.centralizer (VZ T M : Set G) := (H13.U3.GC137.conjAct_eq_one_iff_gc _ _).1 h2
   have h4 : (w : G)⁻¹ * m ∈ Subgroup.centralizer (VZ T M : Set G) := h3
   have h5 : (w : G)⁻¹ * m ∈ M := M.mul_mem (M.inv_mem hwM) hm
   have h6 : (w : G)⁻¹ * m ∈ Mc := by

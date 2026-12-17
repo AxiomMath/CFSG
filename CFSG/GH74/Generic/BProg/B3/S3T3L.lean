@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29BDiag
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29H
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -36,7 +38,7 @@ theorem le_cSec_of_dih {G : Type} [Group G] [Finite G] {x b : G} {K J : Subgroup
       exact hsub
     have hsub : ((K ⊓ centralizer ({b} : Set G)).subgroupOf
         (centralizer ({x} : Set G) ⊓ centralizer ({b} : Set G))).IsSubnormal := by
-      have h1 := TwoThin.isSubnormal_inf_subgroupOf hsubK
+      have h1 := isSubnormal_inf_subgroupOf hsubK
         (inf_le_left : centralizer ({x} : Set G) ⊓ centralizer ({b} : Set G) ≤
           centralizer ({x} : Set G))
       have h2 : (K ⊓ centralizer ({b} : Set G)).subgroupOf
@@ -116,7 +118,7 @@ theorem le_cSec_of_dih {G : Type} [Group G] [Finite G] {x b : G} {K J : Subgroup
       CFSG.GorensteinWalter.hasDihedralSylowTwo_of_mulEquiv eJ.symm hdih
     have hsimpM : IsSimpleGroup ↥(JY.map barM) := (MulEquiv.isSimpleGroup_congr eJ).mp hsimp
     have hcenM : center ↥(JY.map barM) = ⊥ :=
-      B1.center_eq_bot_of_simple_of_quasisimple hsimpM hM.1
+      Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hsimpM hM.1
     set ρ₀ : ↥I →* TwoThin.barQ ↥(centralizer ({b} : Set G)) :=
       barM.comp (Subgroup.inclusion hIY) with hρ₀
     have hρ₀mem : ∀ i : ↥I,
@@ -147,10 +149,10 @@ theorem le_cSec_of_dih {G : Type} [Group G] [Finite G] {x b : G} {K J : Subgroup
           obtain ⟨hxL, hxL'⟩ := Subgroup.mem_inf.1 hxm
           have h1 : (x' : TwoThin.barQ ↥(centralizer ({b} : Set G))) = 1 := by
             rcases hcase with hML | hML
-            · refine S3Sec29BDiag.eq_one_of_center_eq_bot hcenM (hML ▸ hxL) fun c hc => ?_
+            · refine eq_one_of_center_eq_bot hcenM (hML ▸ hxL) fun c hc => ?_
               have hcL : c ∈ L := hML ▸ hc
               exact (Subgroup.mem_centralizer_iff.1 (hLc hcL) _ hxL').symm
-            · refine S3Sec29BDiag.eq_one_of_center_eq_bot hcenM (hML ▸ hxL') fun c hc => ?_
+            · refine eq_one_of_center_eq_bot hcenM (hML ▸ hxL') fun c hc => ?_
               have hcL : c ∈ L' := hML ▸ hc
               exact (Subgroup.mem_centralizer_iff.1 (hL'c' hcL) _ hxL).symm
           exact Subtype.ext h1
@@ -198,10 +200,10 @@ theorem mem_cSec_of_le_cSec {L J : Subgroup G} (hLJ : L ≤ cSec J) {v : G} (hvJ
     (hvL : v ∈ normalizer (L : Set G)) : v ∈ cSec L := by
   have hO : L ⊓ pPrimeCoreOf 2 J ≤ pPrimeCoreOf 2 L := by
     refine S3Sec29H.le_pPrimeCoreOf_of_odd inf_le_left (fun l hl => ?_) ?_
-    · exact TwoThin.mem_normalizer_inf (Subgroup.le_normalizer hl) (hLJ hl).2.1
+    · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hl) (hLJ hl).2.1
     · have h1 : Nat.card ↥(L ⊓ pPrimeCoreOf 2 J) ∣ Nat.card ↥(pPrimeCoreOf 2 J) :=
         Subgroup.card_dvd_of_le inf_le_right
-      exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd J) h1
+      exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O J) h1
   refine ⟨hvL, TwoThin.mem_normalizer_pPrimeCoreOf hvL, fun l hl =>
     hO (Subgroup.mem_inf.2 ⟨?_, ?_⟩)⟩
   · have h1 : v * l⁻¹ * v⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 hvL _).1 (L.inv_mem hl)

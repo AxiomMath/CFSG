@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S10FourM
 public import CFSG.LargeExtraspecial.S10FourB
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -146,7 +147,7 @@ theorem StronglyClosedL.false_of_conj_of_fix (hSC : StronglyClosedL S g t)
           exact (mem_Nbar.mp hxN).2 _ hbV
         have hxq := apply_mem_clSub_of_fix X hxb hq.1
         rw [hx₀] at hxq
-        rcases mem_span_singleton_zmod2.mp (Lbar_apply_sub_mem_span' haQ hp.1 hxL) with h | h
+        rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' haQ hp.1 hxL) with h | h
         · exact sub_eq_zero.mp h
         · exact absurd (by rw [← h, h3]; exact sub_mem hxq hq.1) haPb
       have := (clSub_inf_fixSub_Abar X).le ⟨hp.1, hpfix⟩
@@ -168,7 +169,7 @@ theorem StronglyClosedL.false_of_conj_of_fix (hSC : StronglyClosedL S g t)
         have hyp := apply_mem_clSub_of_fix X hya (by simpa using hp.1)
         rw [hy₀] at hyp
         simp only [Subgroup.coe_one, one_mul] at hyp
-        rcases mem_span_singleton_zmod2.mp (Lbar_apply_sub_mem_span' hkQ hq.1 hyL) with h | h
+        rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' hkQ hq.1 hyL) with h | h
         · exact sub_eq_zero.mp h
         · exact absurd (by rw [← h, ← h3]; exact sub_mem hyp hp.1) hbPa
       have hq' : (((S.ρ k)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) q ∈

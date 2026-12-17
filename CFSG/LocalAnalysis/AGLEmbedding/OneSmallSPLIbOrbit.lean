@@ -3,33 +3,13 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoDataAux
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
 
 public section
 namespace CFSG.AGLEmbedding
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem eq_top_of_perfect_of_index_le_four {W : Type*} [Group W] [Finite W]
-    (hW : commutator W = ⊤) (St : Subgroup W) (h4 : St.index ≤ 4) : St = ⊤ := by
-  classical
-  set φ := MulAction.toPermHom W (W ⧸ St) with hφ
-  have hsolv : Group.IsSolvable (Equiv.Perm (W ⧸ St)) := Equiv.Perm.isSolvable h4
-  have hrange : ⁅φ.range, φ.range⁆ = φ.range := by
-    rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def, hW]
-  have hbot : φ.range = ⊥ := eq_bot_of_commutator_eq_self_of_le (Z := ⊤) le_top
-    (Group.isSolvable_of_surjective (f := (Subgroup.topEquiv).symm.toMonoidHom)
-      (MulEquiv.surjective _)) hrange
-  rw [eq_top_iff]
-  intro w _
-  have h1 : φ w = 1 := by
-    have : φ w ∈ φ.range := ⟨w, rfl⟩
-    rw [hbot] at this
-    exact Subgroup.mem_bot.mp this
-  have h2 : w • ((1 : W) : W ⧸ St) = ((1 : W) : W ⧸ St) := by
-    have := congrArg (fun σ : Equiv.Perm (W ⧸ St) => σ ((1 : W) : W ⧸ St)) h1
-    simpa [hφ] using this
-  rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one, QuotientGroup.eq, mul_one] at h2
-  simpa using St.inv_mem h2
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
 

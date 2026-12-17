@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A707b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A705a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk5
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -78,7 +79,7 @@ theorem false_of_sz_comp_F4
     isQuasisimple_of_psl2_or_sz hn3 (Or.inr hSz)
   have hq : CFSG.IsQuasisimple (↥K ⧸ (pCoreOf 2 K).subgroupOf K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (pCoreOf_subgroupOf' K)).symm hq₀
+      (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)).symm hq₀
   have hF := hypF918_of_quasisimple_F4 h1222 h1332 h1334 h37 h38 h39 S hK hq S'
   have hHq : SQTKGroup ↥H₀ := sqtkGroup_of_pCoreOf_ne_bot S'.hyp.fsu.qtke S'.hyp.fsu.simple
     S'.hyp.fsu.nonabelian S'.hz.1.2
@@ -99,7 +100,7 @@ theorem false_of_sz_comp_F4
   have hcomm₀ : ∀ k ∈ conjClosure K T, c * k * c⁻¹ * k⁻¹ ∈ pCoreOf 2 H₀ := by
     intro k hk
     have hkH₀ : k ∈ H₀ := Subgroup.mem_sup_left hk
-    refine inf_pCoreOf_le hH₀H ⟨hcomm c hc k hk, ?_⟩
+    refine C.pCoreOf_inf_le_of_le hH₀H ⟨hcomm c hc k hk, ?_⟩
     exact H₀.mul_mem (H₀.mul_mem (H₀.mul_mem hcH₀ hkH₀) (H₀.inv_mem hcH₀)) (H₀.inv_mem hkH₀)
   exact false_of_sz_of_hypF918 hF hHq h37 h38 h310 h391 hI4 hD36 hD37 hD321 hI5 hSzE hcH₀ hc3
     hfix hcomm₀ hSz

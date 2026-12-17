@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RO
+public import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -116,7 +117,7 @@ theorem perpEmb_reflection (u : Fin 1 ⊕ Fin 1 ⊕ Unit → K) [Invertible (qua
     perpEmb (TauCeti.QuadraticMap.reflection (quadOdd 1 K) u) =
       TauCeti.QuadraticMap.reflection (quadOdd 3 K) (perpIncl u) := by
   refine LinearEquiv.ext fun y => ?_
-  rw [perpEmb_apply, perpEmbLin_apply, LinearEquiv.coe_coe,
+  rw [perpEmb_apply, perpEmbLin_apply, LinearEquiv.coe_toLinearMap,
     TauCeti.QuadraticMap.reflection_apply, TauCeti.QuadraticMap.reflection_apply,
     sub_sub_cancel_left, map_neg, map_smul, polar_perpIncl, invOf_eq_inv, invOf_eq_inv,
     quadOdd_perpIncl, sub_eq_add_neg]
@@ -278,7 +279,7 @@ theorem spinAction_eq_perpEmb (h2 : (2 : K) ≠ 0)
     conv_lhs => rw [hdec]
     rw [map_add, hgw, hgr]
   show g v = perpEmbLin (perpTransportEquiv h2 hcomm : Module.End K _) v
-  rw [perpEmbLin_apply, LinearEquiv.coe_coe, perpTransportEquiv_apply, hCv, map_sub,
+  rw [perpEmbLin_apply, LinearEquiv.coe_toLinearMap, perpTransportEquiv_apply, hCv, map_sub,
     perpIncl_perpCoords h2 hr, e1]
   have hvr : v - r = (frame01 K).incl ((frame01 K).coords v) := by rw [hrdef]; abel
   rw [← hvr]
@@ -292,8 +293,8 @@ include hp hp2 hK h5
 
 theorem det_transportHom_spinCent (c : centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))) :
     QuadraticMap.orthogonalDet (detQ (K := K))
-      (transportHom (two_ne_zero_spin hp hp2 hK) (spinCent K c)) = 1 := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+      (transportHom (two_ne_zero_of_card_eq hp hp2 hK) (spinCent K c)) = 1 := by
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   set g := spinAction (quadOdd 3 K) (c : spinGroup (quadOdd 3 K)) with hg
   have hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup (quadOdd 3 K) :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr (map_spinAction _ _)
@@ -325,7 +326,7 @@ theorem det_transportHom_spinCent (c : centralizer ({tSeven K} : Set (spinGroup 
 theorem card_centralizer_tSeven_le :
     Nat.card (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))) ≤
       Nat.card K ^ 3 * (Nat.card K ^ 2 - 1) ^ 3 := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have := finite_spinSeven h2
   set C := centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))) with hC

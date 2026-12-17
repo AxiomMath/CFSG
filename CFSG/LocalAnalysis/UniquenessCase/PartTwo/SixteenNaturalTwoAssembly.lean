@@ -88,7 +88,7 @@ theorem s168e3_concl163F_of_sumOfNatShape_two
       · exact s16nt_concl163F_of_natural_two_family c hcomp
           (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hOm, hsum⟩)))))))
   ·
-    have hn5 : 5 ≤ n := s16k_five_le_of_isAlt hcomp.2.2 hAlt
+    have hn5 : 5 ≤ n := s16h_five_le_of_isAlt hcomp.2.2 hAlt
     by_cases hn12 : 12 ≤ n
     · exact (s168e3_false_of_alternating_component_ge_twelve c hcomp hn12 hAlt).elim
     · by_cases hn8 : n ≤ 8

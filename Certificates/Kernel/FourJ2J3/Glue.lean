@@ -17,7 +17,7 @@ theorem sylowFourJoined_of_card {A : Type} [Group A] {P K : Subgroup A} [Finite 
     rintro rfl
     exact hm (dvd_zero 2)
   refine d.sylowFourJoined hKP ?_
-  rw [hK, hP, Nat.factorization_mul (pow_ne_zero k two_ne_zero) hm0, Finsupp.add_apply,
+  rw [hK, hP, Nat.factorization_mul (pow_ne_zero k two_ne_zero) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 

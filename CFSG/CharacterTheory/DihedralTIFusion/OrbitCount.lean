@@ -39,26 +39,6 @@ public section
 
 namespace CFSG.DihedralTIFusion
 
-theorem natCard_range_eq_index {N α : Type*} [Group N] (K : Subgroup N) (f : N → α)
-    (hf : ∀ n m : N, f n = f m ↔ n⁻¹ * m ∈ K) : Nat.card (Set.range f) = K.index := by
-  let g : N ⧸ K → α := Quotient.lift f fun a b hab =>
-    (hf a b).mpr (QuotientGroup.leftRel_apply.mp hab)
-  have hg : Function.Injective g := by
-    intro a b hab
-    induction a using QuotientGroup.induction_on
-    induction b using QuotientGroup.induction_on
-    exact QuotientGroup.eq.mpr ((hf _ _).mp hab)
-  have hrange : Set.range f = Set.range g := by
-    ext x
-    constructor
-    · rintro ⟨n, rfl⟩
-      exact ⟨(n : N ⧸ K), rfl⟩
-    · rintro ⟨q, rfl⟩
-      induction q using QuotientGroup.induction_on with
-      | H n => exact ⟨n, rfl⟩
-  rw [hrange, Nat.card_range_of_injective hg]
-  rfl
-
 theorem natCard_orbits_mul {α : Type*} {S : Set α} [Finite S] (orb : α → Set α) (e : ℕ)
     (hsub : ∀ s ∈ S, orb s ⊆ S) (hself : ∀ s ∈ S, s ∈ orb s)
     (hsame : ∀ s ∈ S, ∀ t ∈ orb s, orb t = orb s) (hcard : ∀ s ∈ S, Nat.card (orb s) = e) :

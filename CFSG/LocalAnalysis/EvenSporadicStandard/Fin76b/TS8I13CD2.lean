@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8I13CD1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -8,12 +10,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open scoped Pointwise
-
-theorem comm_of_sq_eq_one {M : Type*} [Group M] {p p' : M} (hp : p * p = 1)
-    (hp' : p' * p' = 1) (h : (p * p') * (p * p') = 1) : p * p' = p' * p := by
-  have h1 : (p * p')⁻¹ = p * p' := inv_eq_of_mul_eq_one_right h
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hp', inv_eq_of_mul_eq_one_right hp] at h1
-  exact h1.symm
 
 theorem eq_prod_of_card {K : Type*} [Group K] [Finite K] {A : Subgroup (K × K)}
     (hcomm : ∀ p ∈ A, ∀ p' ∈ A, p * p' = p' * p) (hsq : ∀ p ∈ A, p * p = 1)
@@ -216,7 +212,7 @@ theorem isSylow {π : MulAut ↥E →* Equiv.Perm (Fin 5)} (hπ : EPi E π)
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.1 hmem
   have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent
-  obtain ⟨x, hxN, hxR⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxR⟩ := exists_mem_notMem_of_lt
     (hnc (Rs.subgroupOf P) (lt_top_iff_ne_top.2 hRsP))
   have hxnorm : (x : G) ∈ normalizer (Rs : Set G) := by
     have h1 : x ∈ (normalizer (Rs : Set G)).subgroupOf P := by
@@ -230,7 +226,7 @@ theorem isSylow {π : MulAut ↥E →* Equiv.Perm (Fin 5)} (hπ : EPi E π)
   have hMN : (Rs ⊔ zpowers (x : G) : Subgroup G) ≤ c.Nc :=
     sup_le hR.le_Nc (zpowers_le.2 hxNc)
   have hMeq : Rs ⊔ zpowers (x : G) = Rs := hR.max _ hMp hMN le_sup_left
-  have hxM : (x : G) ∈ Rs ⊔ zpowers (x : G) := mem_sup_right (mem_zpowers _)
+  have hxM : (x : G) ∈ Rs ⊔ zpowers (x : G) := Subgroup.mem_sup_right (mem_zpowers _)
   rw [hMeq] at hxM
   exact hxR' hxM
 

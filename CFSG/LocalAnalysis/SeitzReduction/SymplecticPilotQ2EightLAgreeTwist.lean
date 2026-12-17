@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightLAgreeTran
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphNeighbour
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightLAgreeModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphAlign
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem NsLinParam.conj_eq_q2Graph [CharP K 2] (hset : SeitzSetting G L) (hK : N
       exact Fin.ne_of_val_ne (by simp; omega)
     · exact Ne.symm h0⟩
   obtain ⟨p', hp'k, hp'p⟩ : ∃ p' : Fin (m + 1), p' ≠ k ∧ p' ≠ p := by
-    obtain ⟨p', hp'⟩ := exists_ne_ne_of_three_le (by omega : 3 ≤ m + 1) k p
+    obtain ⟨p', hp'⟩ := exists_ne_ne (by omega : 3 ≤ m + 1) k p
     exact ⟨p', hp'.1, hp'.2⟩
   have h3 : 3 ≤ ((planeCoordsQ2 ε ({k} : Finset (Fin (m + 1))))ᶜ).card := by
     rw [Finset.card_compl, card_planeCoordsQ2, Finset.card_singleton, Fintype.card_fin]

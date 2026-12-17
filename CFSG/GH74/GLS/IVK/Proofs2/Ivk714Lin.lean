@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Conj
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
 
 public section
 
@@ -11,23 +14,6 @@ open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open CFSG.ComponentClassification.OddSelector CFSG.ComponentClassification.OutcomeLocal
 open CFSG.ComponentClassification.UnbalancedCatalog
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem centralizer_inner_eq_bot_of_center_eq_bot {K : Type} [Group K] (hZ : center K = ⊥) :
-    Subgroup.centralizer ((inner K : Subgroup (MulAut K)) : Set (MulAut K)) = ⊥ := by
-  have hι := conj_injective_of_center_eq_bot hZ
-  have hconj : ∀ (α : MulAut K) (s : K), α * MulAut.conj s * α⁻¹ = MulAut.conj (α s) := fun α s => by
-    ext x
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-  rw [eq_bot_iff]
-  intro α hα
-  rw [Subgroup.mem_bot]
-  ext s
-  have h1 : MulAut.conj s * α = α * MulAut.conj s :=
-    Subgroup.mem_centralizer_iff.1 hα (MulAut.conj s) ⟨s, rfl⟩
-  have h2 : MulAut.conj (α s) = MulAut.conj s := by
-    rw [← hconj α s, ← h1]
-    group
-  simpa using hι h2
 
 theorem linear_selector_five_false_alt7 {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.Normal]
     (hCW : centralizer (W : Set A) = ⊥) {a : A} (ha : orderOf a = 2) {L : Subgroup A}
@@ -72,11 +58,11 @@ theorem linear_selector_five_false_alt7 {A : Type} [Group A] [Finite A] {W : Sub
 theorem ivk714_psl_ge_five {m p f : ℕ} (hm : 5 ≤ m) (hp2 : p ≠ 2) :
     Ivk714Empty (fun X _ => LieModel X .PSL m p f) := by
   intro K _ _ hs hK z hz h
-  have hmodel := LQ.stated_of_lieModel_PSL hK
-  have hZ : center K = ⊥ := center_eq_bot_of_simple_of_nonab hs h.nonabelian
+  have hmodel := Generic.BProg.B2.T4.T4OutCore.stated_PSL hK
+  have hZ : center K = ⊥ := center_eq_bot_of_simple' hs h.nonabelian
   obtain ⟨L, hLW, hL, hq, hodd⟩ := h.exists_inner_component hZ
-  have hCW := centralizer_inner_eq_bot_of_center_eq_bot hZ
-  let e : K ≃* ↥(inner K) := MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)
+  have hCW := Generic.S45.centralizer_inner_bot hZ
+  let e : K ≃* ↥(inner K) := MonoidHom.ofInjective (conj_inj_of_center_bot hZ)
   obtain ⟨⟨hr, hf', -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := hmodel
   let φ : ↥(inner K) ≃* projectiveSL m F :=
     e.symm.trans (e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj m F).symm.trans

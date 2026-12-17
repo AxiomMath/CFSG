@@ -1,8 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec8.HeringU38MPSU
-public import CFSG.RankThree.PartTwo.Sec8.HeringU38Holds
 import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.RankThree.PartTwo.Sec8.HeringU38Pair
 
 public section
 
@@ -42,7 +43,7 @@ theorem u38P3Model_holds : U38P3Model := by
     · intro h1
       exact hx1 (e''.injective (h1.trans (map_one e'').symm))
     · rw [← map_pow, hx3, map_one]
-    · rw [congr_apply_e, hαx]
+    · rw [mulAut_congr_apply_apply, hαx]
     · exact (mem_perfectResidual_congr e'' β x).mpr hxK
   · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hS
     have hU : UnitaryFieldData 2 3 K := ⟨Nat.prime_two, by norm_num, by rw [hK]; norm_num⟩
@@ -53,18 +54,18 @@ theorem u38P3Model_holds : U38P3Model := by
     · intro h1
       exact hx1 (e''.injective (h1.trans (map_one e'').symm))
     · rw [← map_pow, hx3, map_one]
-    · rw [congr_apply_e, hαx]
+    · rw [mulAut_congr_apply_apply, hαx]
     · exact (mem_perfectResidual_congr e'' β x).mpr hxK
 
 section Holds
 
 
 theorem kF87UBComm_holds' (h45 : Sec4.Item4_5) : KF87UBComm :=
-  kF87UBComm_holds h45 u38SylModel_holds
+  CFSG.RankThree.PartTwo.Sec8.kF87UBComm_of h45 u38SylModel_holds
 
 theorem pair87UnitarySyl_holds'
     (h45 : Sec4.Item4_5) (h49 : Sec4.Item4_9) : Pair87UnitarySyl :=
-  pair87UnitarySyl_holds h45 h49 u38SylModel_holds u38P3Model_holds
+  CFSG.RankThree.PartTwo.Sec8.pair87UnitarySyl_of h45 h49 u38SylModel_holds u38P3Model_holds
 
 end Holds
 

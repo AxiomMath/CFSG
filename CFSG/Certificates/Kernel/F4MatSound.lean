@@ -5,6 +5,7 @@ public import CFSG.Monster.B.TwoA.Unitary.Form
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -35,9 +36,6 @@ theorem fm_lt (a b : ℕ) : fm a b < 4 := fget2_lt _ _
 
 theorem cF4_xor {a b : ℕ} (ha : a < 4) (hb : b < 4) : cF4 (Nat.xor a b) = cF4 a + cF4 b := by
   interval_cases a <;> interval_cases b <;> rfl
-
-theorem xor_lt4 {a b : ℕ} (ha : a < 4) (hb : b < 4) : Nat.xor a b < 4 :=
-  Nat.xor_lt_two_pow (n := 2) ha hb
 
 theorem xorN_spec (f : ℕ → ℕ) (hf : ∀ k, f k < 4) :
     ∀ n, xorN n f < 4 ∧ cF4 (xorN n f) = ∑ k ∈ Finset.range n, cF4 (f k)
@@ -180,8 +178,6 @@ theorem det_eq_subQ (A : Matrix (Fin 6) (Fin 6) F4) : A.det = subQ A 6 Finset.un
 
 noncomputable def bitSet (S : ℕ) : Finset (Fin 6) := Finset.univ.filter fun j => S.testBit j
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem testBit_fget2 (X S i : ℕ) : (fget X S 2).testBit i = (decide (i < 2) && X.testBit (2 * S + i)) := by
   rw [fget2_eq', show (4 : ℕ) = 2 ^ 2 from rfl, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
 
@@ -270,7 +266,7 @@ theorem detTab_spec (P : ℕ) : ∀ n ≤ 64, detTab P n < 2 ^ (2 * n) ∧
     have e : detTab P (n + 1) = Nat.lor (detTab P n) (Nat.shiftLeft v (Nat.mul 2 n)) := by
       change strictN (detTab P n) (fun T => Nat.lor T (Nat.shiftLeft
         (nIf(Nat.beq n (nat_lit 0), nat_lit 1, detStep P T n)) (Nat.mul (nat_lit 2) n))) = _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
     rw [e]
     have hstep : ∀ j, (nIf(bit n j, fm (ent P (Nat.sub (popc (nat_lit 6) n) (nat_lit 1)) j)
         (fget (detTab P n) (Nat.sub n (pw2 j)) (nat_lit 2)), nat_lit 0)) < 4 := by
@@ -367,7 +363,7 @@ open Aux
 theorem det_sound (P : Nat) : (decM P).det = cF4 (det P) := by
   rw [det_eq_subQ]
   change _ = cF4 (strictN P fun P => fget (detTab P 64) 63 2)
-  rw [strictN_eq, (detTab_spec P 64 le_rfl).2 63 (by decide)]
+  rw [KS.Ord.strictN_eqO, (detTab_spec P 64 le_rfl).2 63 (by decide)]
   have h : bitSet 63 = Finset.univ := by
     ext i
     fin_cases i <;> simp [bitSet] <;> decide
@@ -461,7 +457,7 @@ theorem decM_mmul (P Q : Nat) : decM (mmul P Q) = decM P * decM Q := by
   ext i j
   rw [← cF4_ent]
   unfold mmul
-  rw [strictN_eq, strictN_eq, cF4_ent_mk, (xorN_spec _ (fun k => fm_lt _ _) 6).2, Matrix.mul_apply,
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, cF4_ent_mk, (xorN_spec _ (fun k => fm_lt _ _) 6).2, Matrix.mul_apply,
     ← Fin.sum_univ_eq_sum_range (fun k => cF4 (fm (ent P i k) (ent Q k j))) 6]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [fm_spec (ent_lt _ _ _) (ent_lt _ _ _), cF4_ent, cF4_ent]
@@ -486,18 +482,18 @@ theorem decM_trn (P : Nat) : decM (trn P) = (decM P)ᵀ := by
   ext i j
   rw [← cF4_ent]
   unfold trn
-  rw [strictN_eq, cF4_ent_mk, cF4_ent]
+  rw [KS.Ord.strictN_eqO, cF4_ent_mk, cF4_ent]
   rfl
 
 theorem decM_barM (P : Nat) : decM (barM P) = (decM P).map fun a => a ^ 2 := by
   ext i j
   rw [← cF4_ent]
   unfold barM
-  rw [strictN_eq, cF4_ent_mk, Matrix.map_apply, ← cF4_ent, cF4_sq (ent_lt _ _ _)]
+  rw [KS.Ord.strictN_eqO, cF4_ent_mk, Matrix.map_apply, ← cF4_ent, cF4_sq (ent_lt _ _ _)]
 
 theorem tr_sound (P : Nat) : (decM P).trace = cF4 (tr P) ∧ tr P < 4 := by
   unfold tr
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   obtain ⟨h1, h2⟩ := xorN_spec (fun i => ent P i i) (fun i => ent_lt _ _ _) 6
   refine ⟨?_, h1⟩
   rw [h2, Matrix.trace, ← Fin.sum_univ_eq_sum_range (fun i => cF4 (ent P i i)) 6]
@@ -526,3 +522,13 @@ theorem cF4_ne {c d : Nat} (hc : c < 4) (hd : d < 4) (h : Nat.beq c d = false) :
 end CFSG.KC.F4M
 
 end
+
+namespace CFSG.KC.U62P.Snd
+open CFSG.KC.F4M
+open CFSG.Fischer
+
+public theorem cF4_inj {c d : ℕ} (hc : c < 4) (hd : d < 4) (h : cF4 c = cF4 d) : c = d := by
+  have h2 : c % 4 = d % 4 := congrArg (fun x : F4 => x.code.val) h
+  rwa [Nat.mod_eq_of_lt hc, Nat.mod_eq_of_lt hd] at h2
+
+end CFSG.KC.U62P.Snd

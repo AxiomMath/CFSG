@@ -98,7 +98,6 @@ import CFSG.Quasithin.H13.U3S1348T
 import CFSG.Quasithin.Vol2.Ch10SecD33
 import CFSG.Quasithin.Vol2.Ch10SecDClA
 import CFSG.Quasithin.Vol2.Ch11SecA11Main
-import CFSG.Quasithin.Vol2.Ch11SecD552
 import CFSG.Quasithin.Vol2.Ch11SecD556C
 import CFSG.Quasithin.Vol2.Ch11SecSMain
 import CFSG.Quasithin.Vol2.Ch11SecSShape2
@@ -108,6 +107,9 @@ import CFSG.Quasithin.Vol2.Ch11SecSSym5
 import CFSG.RankThree.PartTwo.Sec10.Item101
 import CFSG.RankThree.PartTwo.Sec11.Item116E2
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -145,7 +147,7 @@ theorem mem_normalizer_component_of_centralizes_sylow_of_dvd
   by_contra hnorm
   let J : Subgroup H := K.map (MulAut.conj z⁻¹).toMonoidHom
   have hmemJ : ∀ x : H, x ∈ J ↔ z * x * z⁻¹ ∈ K :=
-    CFSG.QuasithinUnique.mem_map_conj_inv_iff K z
+    ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff K z
   have hJ : CFSG.IsComponent J :=
     CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj z⁻¹) hK
   have hne : K ≠ J := fun h =>
@@ -357,7 +359,7 @@ theorem autThetaQuot_card_ne_nine_of_mem_thetaComponentsAt_of_not_dvd
     simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e h
   have hcatL : CFSG.Assembly.InCatalog
       ((J.map C.subtype) ⧸ aschbacherSolvableCore 3 (J.map C.subtype)) :=
-    CFSG.Open.isCatalogGroup_isoInvariant e hcat
+    GLTheoremA.H248.isoInvariant_isCatalogGroup e hcat
   have hpq : ¬ 3 ∣ Nat.card ((J.map C.subtype) ⧸ aschbacherSolvableCore 3 (J.map C.subtype)) :=
     fun h3 => hLp (h3.trans (Subgroup.card_quotient_dvd_card _))
   obtain ⟨f, hf⟩ := hSz ((J.map C.subtype) ⧸ aschbacherSolvableCore 3 (J.map C.subtype)) hnL hcatL hpq
@@ -496,7 +498,7 @@ theorem pRank_le_one_of_isSec_of_factorization_of_simple_sections
     change π hc = π x
     rw [← hprod, map_mul, hnc1, mul_one]
   have hN : ¬ 3 ∣ Nat.card N :=
-    (Nat.prime_three.coprime_iff_not_dvd).mp (CFSG.coprime_card_pPrimeCore 3 C)
+    (Nat.prime_three.coprime_iff_not_dvd).mp (GLTheoremA.MI.pPrimeCore_coprime_card_any 3 C)
   have hq : IsSec S (C ⧸ N) := hSec.quotient_of_not_dvd h3 hN
   have hH : IsSec S H := IsSec.of_surjective hf hq
   have hHM : H ≤ M := inf_le_right
@@ -624,7 +626,7 @@ theorem autThetaQuot_card_le_three_of_actual_sylow_of_simple_sections
     exact Group.IsPerfect.not_isSolvable (J ⧸ aschbacherSolvableCore 3 J) inferInstance
   have hcatJ := hK.isCatalogGroup_of_surjective J hnJ
     (QuotientGroup.mk' (aschbacherSolvableCore 3 J)) (QuotientGroup.mk'_surjective _)
-  have hcat : CFSG.Open.IsCatalogGroup K := CFSG.Open.isCatalogGroup_isoInvariant η.symm hcatJ
+  have hcat : CFSG.Open.IsCatalogGroup K := GLTheoremA.H248.isoInvariant_isCatalogGroup η.symm hcatJ
   have hrJ := pRank_thetaQuot_le_one_of_actual_sylow_of_simple_sections d hS hRank hx hJ hdiv hfac
   have hr : CFSG.pRank 3 K ≤ 1 := (CFSG.pRank_congr_of_mulEquiv η 3) ▸ hrJ
   have hθJ : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 J) :=
@@ -637,7 +639,7 @@ theorem autThetaQuot_card_le_three_of_actual_sylow_of_simple_sections
   have hcyc := isCyclic_autIn_of_abelian_sylow_of_pRank_le_one hInner Nat.prime_three (by norm_num) P hP
     (CFSG.RankThree.isComponent_map_of_mem_thetaComponents Nat.prime_three hJ) hcat hdivK hr
   have hle : autIn (A.map ρ) K ≤ autIn (P : Subgroup (C ⧸ θ)) K :=
-    CFSG.RankThree.PartTwo.Sec4.Item422Proof.autIn_mono hAP
+    RankThree.PartTwo.Sec13.autIn_mono hAP
   have : IsCyclic (autIn (A.map ρ) K) :=
     isCyclic_of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)
   have heq := CFSG.RankThree.PartTwo.Sec4.Item422Proof.map_autThetaQuot_eq_autIn hJ η hη A
@@ -734,7 +736,7 @@ theorem noSzSection_glTwo
     exact noSzSection_of_surjective (Subgroup.topEquiv : (⊤ : Subgroup (GL (Fin 3) K)) ≃* GL (Fin 3) K).toMonoidHom
       (Subgroup.topEquiv : (⊤ : Subgroup (GL (Fin 3) K)) ≃* GL (Fin 3) K).surjective hh
   exact noSzSection_of_injective CFSG.RankThree.SubgroupLists.blockGL3
-    CFSG.RankThree.PartOne.Q1327T.blockGL3_injective h3
+    Quasithin.A312U3.blockGL3_injective h3
 
 theorem noSzSection_projectiveSL_two
     (K : Type) [Field K] [Finite K] : NoSzSection (CFSG.GorensteinWalter.PSL2 K) := by
@@ -895,7 +897,7 @@ theorem dvd_card_centralizer_AA_of_cyclic_component_orbit
       have hu3 : u ^ 3 = 1 := Subtype.ext (d.isElemAbelian_AA.2 u hu)
       rw [hu3, map_one]
   have hsJ : IsSimpleGroup J :=
-    (CFSG.RankThree.ThetaFree.isSimpleGroup_of_center_eq_bot hJ
+    (SteinbergBV.OneOrTwoLayer.isSimpleGroup_of_isComponent hJ
       (CFSG.RankThree.PartTwo.Sec11.component_center_bot_of_prime_three
         (CFSG.RankThree.theta_quotient_core_and_ranks (G := C)).1 hJ hJ3)).1
   have hnJ : ¬ IsMulCommutative J := by
@@ -966,9 +968,9 @@ theorem dvd_card_centralizer_AA_of_cyclic_component_orbit
         ((Nat.prime_three.coprime_iff_not_dvd).mpr (by
           rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective]))
     exact fun h => (Nat.prime_three.coprime_iff_not_dvd.mp
-      (CFSG.coprime_card_pPrimeCore 3 (C ⧸ θ))) (h.trans (Subgroup.card_dvd_of_le hN3))
+      (GLTheoremA.MI.pPrimeCore_coprime_card_any 3 (C ⧸ θ))) (h.trans (Subgroup.card_dvd_of_le hN3))
   have hX3 : ¬ 3 ∣ Nat.card (X.subgroupOf C) := by
-    rw [hsubX, CFSG.GroupTheory.card_comap_eq_card_ker_mul_card ρ
+    rw [hsubX, Semidihedral.FixedFieldCentralizer.preimage_card ρ
       (QuotientGroup.mk'_surjective θ), QuotientGroup.ker_mk']
     exact fun h => (Nat.prime_three.dvd_mul.mp h).elim
       CFSG.RankThree.three_not_dvd_card_aschbacherSolvableCore hK3
@@ -1232,7 +1234,7 @@ theorem exists_perfect_cyclic_component_lift
       rw [h, map_one]
   have hcenter := CFSG.RankThree.PartTwo.Sec11.component_center_bot_of_prime_three
     (CFSG.RankThree.theta_quotient_core_and_ranks (G := C)).1 hJ hJ3
-  have hsJ := (CFSG.RankThree.ThetaFree.isSimpleGroup_of_center_eq_bot hJ hcenter).1
+  have hsJ := (SteinbergBV.OneOrTwoLayer.isSimpleGroup_of_isComponent hJ hcenter).1
   have hJn : ¬ IsMulCommutative J := by
     have : Group.IsPerfect J := hJ.1.1
     have : Nontrivial J := CFSG.LocalCores.isQuasisimple_nontrivial hJ.1
@@ -1257,7 +1259,7 @@ theorem exists_perfect_cyclic_component_lift
       have hs := (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hJ).2
       exact CFSG.LocalAnalysis.RankThreeTheoremC.thc_le_pPrimeCore hs
         ((Nat.prime_three.coprime_iff_not_dvd).mpr (by rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective]))
-    exact fun h => ((Nat.prime_three.coprime_iff_not_dvd).mp (CFSG.coprime_card_pPrimeCore 3 (C ⧸ θ)))
+    exact fun h => ((Nat.prime_three.coprime_iff_not_dvd).mp (GLTheoremA.MI.pPrimeCore_coprime_card_any 3 (C ⧸ θ)))
       (h.trans (Subgroup.card_dvd_of_le hN))
   obtain ⟨k, a, hak, hact⟩ := hcyclic
   let B : Subgroup G := d.AA ⊓ ((centralizer (K : Set (C ⧸ θ))).comap ρ).map C.subtype
@@ -1342,7 +1344,7 @@ theorem exists_perfect_cyclic_component_lift
     rw [hXsub, Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective θ)]
   have hX3 : ¬ 3 ∣ Nat.card X := by
     rw [Subgroup.card_map_of_injective C.subtype_injective,
-      CFSG.GroupTheory.card_comap_eq_card_ker_mul_card ρ (QuotientGroup.mk'_surjective θ), QuotientGroup.ker_mk']
+      Semidihedral.FixedFieldCentralizer.preimage_card ρ (QuotientGroup.mk'_surjective θ), QuotientGroup.ker_mk']
     exact fun h => (Nat.prime_three.dvd_mul.mp h).elim CFSG.RankThree.three_not_dvd_card_aschbacherSolvableCore hK3
   have hAX : d.AA ≤ normalizer (X : Set G) := by
     apply CFSG.LocalAnalysis.GLTheoremA.I113.le_normalizer_map_subtype hAC
@@ -1618,7 +1620,7 @@ theorem commutator_theta_quotient_eq_bot_of_perfect_quasisimple_quotient
     exact hJ3 (hi.trans hc)
   have hcenter := CFSG.RankThree.PartTwo.Sec11.component_center_bot_of_prime_three
     (CFSG.RankThree.theta_quotient_core_and_ranks (G := C)).1 hcompI hI3
-  have hsI := (CFSG.RankThree.ThetaFree.isSimpleGroup_of_center_eq_bot hcompI hcenter).1
+  have hsI := (SteinbergBV.OneOrTwoLayer.isSimpleGroup_of_isComponent hcompI hcenter).1
   have : IsSimpleGroup I := hsI
   have hInab : ∃ a b : I, a * b ≠ b * a := by
     have : Group.IsPerfect I := hcompI.1.1
@@ -1675,7 +1677,7 @@ theorem commutator_pPrimeCore_image_eq_bot_of_perfect_quasisimple_quotient
   have hQC : Q ≤ C := hQI.trans (ONan.perfectCoreL_le c b |>.trans inf_le_right)
   have hNnorm : N.Normal := (CFSG.pPrimeCore_normal (p := 3) (G := C)).map ρ (QuotientGroup.mk'_surjective θ)
   have hN3 : ¬ 3 ∣ Nat.card N := fun h =>
-    ((Nat.prime_three.coprime_iff_not_dvd).mp (CFSG.coprime_card_pPrimeCore 3 C))
+    ((Nat.prime_three.coprime_iff_not_dvd).mp (GLTheoremA.MI.pPrimeCore_coprime_card_any 3 C))
       (h.trans (by
         simpa only [MonoidHom.range_comp, Subgroup.range_subtype] using
           Subgroup.card_range_dvd (ρ.comp (CFSG.pPrimeCore 3 C).subtype)))
@@ -1700,7 +1702,7 @@ theorem commutator_pPrimeCore_image_eq_bot_of_perfect_quasisimple_quotient
     intro I hI q n hn
     let J := I.map N.subtype
     have : N.Normal := hNnorm
-    have hJ : CFSG.IsComponent J := CFSG.RankThree.PartTwo.Sec4.Item432Proof.isComponent_map_subtype hI
+    have hJ : CFSG.IsComponent J := GH74.GLS.Stage2.Bender.Thm2.L102.isComponent_map_subtype hI
     obtain ⟨L, hL, hLmap⟩ := (CFSG.RankThree.theta_component_quotient_correspondence (H := C) Nat.prime_three).1.surjOn hJ
     change L.map ρ = J at hLmap
     have hL3 : ¬ 3 ∣ Nat.card L := by
@@ -1711,7 +1713,7 @@ theorem commutator_pPrimeCore_image_eq_bot_of_perfect_quasisimple_quotient
         rw [← hLmap]
         exact Subgroup.le_comap_map _ _
       have hp : ¬ 3 ∣ Nat.card (J.comap ρ) := by
-        rw [CFSG.GroupTheory.card_comap_eq_card_ker_mul_card ρ (QuotientGroup.mk'_surjective θ), QuotientGroup.ker_mk']
+        rw [Semidihedral.FixedFieldCentralizer.preimage_card ρ (QuotientGroup.mk'_surjective θ), QuotientGroup.ker_mk']
         exact fun h => (Nat.prime_three.dvd_mul.mp h).elim CFSG.RankThree.three_not_dvd_card_aschbacherSolvableCore hJ3
       exact fun h => hp (h.trans (Subgroup.card_dvd_of_le hle))
     let LG := L.map C.subtype
@@ -1731,7 +1733,7 @@ theorem commutator_pPrimeCore_image_eq_bot_of_perfect_quasisimple_quotient
     group
   have hfix : ∀ q : Q, ∀ n ∈ CFSG.generalizedFitting N, α q n = n := by
     intro q
-    rw [CFSG.SignalizerFunctorTheorem.McBride.generalizedFitting_eq_layer_of_solvableRadical_eq_bot hrad]
+    rw [WeakClosure81.MinCex183.w183_generalizedFitting_eq_layer hrad]
     have hcen : (CFSG.layer N) ≤ ((α q).toMonoidHom.eqLocus (MonoidHom.id N)) := by
       rw [CFSG.layer]
       apply sSup_le
@@ -1811,7 +1813,7 @@ theorem commutator_L_le_pCoreOf_of_perfect_three_prime_calC
   let φ : (i : Fin 3) → X →* MulAut (CFSG.LocalAnalysis.UniquenessCase.UC22.Bar2 (d.Lf i)) :=
     fun i => CFSG.GroupTheory.conjModPCore 2 (d.Lf i) X (hPn i)
   have hXK : CFSG.IsKGroup X :=
-    CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.isKGroup_catalog_of_open (hK.of_le hXM)
+    AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open (hK.of_le hXM)
   have hφ : ∀ i, φ i = 1 := by
     intro i
     have hq : CFSG.IsQuasisimple (CFSG.LocalAnalysis.UniquenessCase.UC22.Bar2 (d.Lf i)) := (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
@@ -2096,7 +2098,7 @@ theorem cyclic_component_orbit_action_of_three_prime
     CFSG.RankThree.PartTwo.Sec11.component_center_bot_of_prime_three
       (CFSG.RankThree.theta_quotient_core_and_ranks (G := C)).1 hJ hJ3
   have hsJ : IsSimpleGroup J :=
-    (CFSG.RankThree.ThetaFree.isSimpleGroup_of_center_eq_bot hJ hcenter).1
+    (SteinbergBV.OneOrTwoLayer.isSimpleGroup_of_isComponent hJ hcenter).1
   have hJn : ¬ IsMulCommutative J := by
     have : Group.IsPerfect J := hJ.1.1
     have : Nontrivial J := CFSG.LocalCores.isQuasisimple_nontrivial hJ.1
@@ -2175,10 +2177,10 @@ theorem cyclic_component_orbit_action_of_three_prime
         ((Nat.prime_three.coprime_iff_not_dvd).mpr (by
           rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective]))
     exact fun h => (Nat.prime_three.coprime_iff_not_dvd.mp
-      (CFSG.coprime_card_pPrimeCore 3 (C ⧸ θ))) (h.trans (Subgroup.card_dvd_of_le hN3))
+      (GLTheoremA.MI.pPrimeCore_coprime_card_any 3 (C ⧸ θ))) (h.trans (Subgroup.card_dvd_of_le hN3))
   have hX3 : ¬ 3 ∣ Nat.card X := by
     rw [Subgroup.card_map_of_injective C.subtype_injective,
-      CFSG.GroupTheory.card_comap_eq_card_ker_mul_card ρ (QuotientGroup.mk'_surjective θ),
+      Semidihedral.FixedFieldCentralizer.preimage_card ρ (QuotientGroup.mk'_surjective θ),
       QuotientGroup.ker_mk']
     exact fun h => (Nat.prime_three.dvd_mul.mp h).elim
       CFSG.RankThree.three_not_dvd_card_aschbacherSolvableCore hK3
@@ -2262,7 +2264,7 @@ theorem le_normalizer_component_of_five_prime_actual_data
   let θ := aschbacherSolvableCore 3 C
   let ρ := QuotientGroup.mk' θ
   have hsJ : IsSimpleGroup J :=
-    (CFSG.RankThree.ThetaFree.isSimpleGroup_of_center_eq_bot hJ
+    (SteinbergBV.OneOrTwoLayer.isSimpleGroup_of_isComponent hJ
       (CFSG.RankThree.PartTwo.Sec11.component_center_bot_of_prime_three
         (CFSG.RankThree.theta_quotient_core_and_ranks (G := C)).1 hJ hJ3)).1
   have hnJ : ∃ a b : J, a * b ≠ b * a := by
@@ -2307,7 +2309,7 @@ theorem le_pPrimeCore_of_perfect_commutator_eq_of_factorization
     exact Subgroup.le_normalizer_map C.subtype (Subgroup.mem_map_of_mem C.subtype hn)
   have hN3 : ¬ 3 ∣ Nat.card N := by
     rw [Subgroup.card_map_of_injective C.subtype_injective]
-    exact (Nat.prime_three.coprime_iff_not_dvd).mp (CFSG.coprime_card_pPrimeCore 3 C)
+    exact (Nat.prime_three.coprime_iff_not_dvd).mp (GLTheoremA.MI.pPrimeCore_coprime_card_any 3 C)
   have hV3 : ¬ 3 ∣ Nat.card V := by
     have h := CFSG.LocalAnalysis.RankThreeUC.coprime_card_sup_of_le_normalizer
       (hYC.trans hNN) ((Nat.prime_three.coprime_iff_not_dvd).mpr hN3)

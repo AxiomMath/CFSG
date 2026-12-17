@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73U2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step9
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3S7Step4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -13,37 +18,6 @@ open CFSG.LieType.Universal.Spin CliffordAlgebra CFSG.ABGLocalTools
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem F3S7.oPrimeResidual_normal (X : Type*) [Group X] :
-    (GH74.GLS.oPrimeResidual 2 X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  unfold GH74.GLS.oPrimeResidual at hn ⊢
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨k, hk⟩ := hx
-    refine Subgroup.subset_closure ⟨k, ?_⟩
-    calc (g * x * g⁻¹) ^ (2 ^ k) = g * x ^ (2 ^ k) * g⁻¹ := by rw [conj_pow]
-      _ = 1 := by rw [hk]; group
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have h1 : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [h1]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    have h1 : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [h1]
-    exact Subgroup.inv_mem _ ha
-
-theorem F3S7.map_pPrimeCore_of_subnormal {D M : Subgroup G} (hDM : D ≤ M)
-    (hD : (D.subgroupOf M).IsSubnormal) :
-    (pPrimeCore 2 ↥D).map D.subtype = D ⊓ (pPrimeCore 2 ↥M).map M.subtype := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have key := CFSG.LocalCores.prime_set_core_subnormal_intersection
-    {q : Nat.Primes | q.val ≠ 2} hD
-  rw [← pPrimeCore_eq_piCore, ← pPrimeCore_eq_piCore] at key
-  have h1 := congrArg (Subgroup.map M.subtype) key
-  rwa [F3S7.map_pPrimeCore_subgroupOf hDM, Subgroup.map_inf_eq _ _ _ M.subtype_injective,
-    subgroupOf_map_subtype, inf_eq_left.mpr hDM] at h1
 
 omit [Finite G] in
 theorem F3S7.isSolvableTwoComponentIn_of_subgroupOf {J A M : Subgroup G} (hJA : J ≤ A)
@@ -88,7 +62,7 @@ theorem F3S7.isSolvableTwoComponentIn_map_bar {X : Type} [Group X] [Finite X] {t
   set C' := centralizer ({(QuotientGroup.mk t : X ⧸ pPrimeCore 2 X)} :
     Set (X ⧸ pPrimeCore 2 X)) with hC'
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have hCmap : C.map π = C' := map_centralizer_eq (odd_card_pPrimeCore_two X) htt
+  have hCmap : C.map π = C' := map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card X) htt
   let φ : ↥C →* ↥C' := (π.comp C.subtype).codRestrict _ (fun x => hCmap ▸ mem_map_of_mem π x.2)
   have hφs : Function.Surjective φ := by
     rintro ⟨y, hy⟩
@@ -100,7 +74,7 @@ theorem F3S7.isSolvableTwoComponentIn_map_bar {X : Type} [Group X] [Finite X] {t
     have hN : ((pPrimeCore 2 ↥C).map φ).Normal :=
       (pPrimeCore_normal (p := 2) (G := ↥C)).map φ hφs
     have hNodd : Odd (Nat.card ↥((pPrimeCore 2 ↥C).map φ)) :=
-      (odd_card_pPrimeCore_two ↥C).of_dvd_nat (Subgroup.card_map_dvd _ _)
+      (OddStandard.ThmC.O2.A8.oc_odd_card ↥C).of_dvd_nat (Subgroup.card_map_dvd _ _)
     have hle : (pPrimeCore 2 ↥C).map φ ≤ pPrimeCore 2 ↥C' :=
       le_sSup (s := {K : Subgroup ↥C' | K.Normal ∧ Nat.Coprime 2 (Nat.card K)})
         ⟨hN, Nat.coprime_two_left.mpr hNodd⟩
@@ -115,7 +89,7 @@ theorem F3S7.isSolvableTwoComponentIn_map_bar {X : Type} [Group X] [Finite X] {t
   have hker : ψ.ker = pPrimeCore 2 ↥J := by
     apply le_antisymm
     · have hkodd : Nat.Coprime 2 (Nat.card ψ.ker) := by
-        refine Nat.coprime_two_left.mpr ((odd_card_pPrimeCore_two X).of_dvd_nat ?_)
+        refine Nat.coprime_two_left.mpr ((OddStandard.ThmC.O2.A8.oc_odd_card X).of_dvd_nat ?_)
         have hle : ψ.ker.map J.subtype ≤ pPrimeCore 2 X := by
           rintro _ ⟨x, hx, rfl⟩
           have hx' : π (x : X) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
@@ -136,7 +110,7 @@ theorem F3S7.isSolvableTwoComponentIn_map_bar {X : Type} [Group X] [Finite X] {t
       exact hOC c hc
   have hkodd : ¬ 2 ∣ Nat.card ψ.ker := by
     rw [hker]
-    exact fun h2 => (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two ↥J))
+    exact fun h2 => (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card ↥J))
       (even_iff_two_dvd.mpr h2)
   obtain ⟨e₀⟩ := GSThmB.OddQuot.nonempty_pPrimeCore_equiv_of_surjective ψ hψs hkodd
   let e₁ : ↥J ⧸ pPrimeCore 2 ↥J ≃* ↥Jb :=
@@ -175,7 +149,7 @@ theorem F3S7.mem_of_two_pow_of_sup {L K : Subgroup G} (hKN : K ≤ normalizer (L
     (hxn : x ^ 2 ^ n = 1) : x ∈ L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set R := GH74.GLS.oPrimeResidual 2 ↥K with hR
-  have hRn : R.Normal := F3S7.oPrimeResidual_normal ↥K
+  have hRn : R.Normal := GH74.GLS.Stage1.Thm3.Sec7.Leaf.oPrimeResidual_normal_two ↥K
   obtain ⟨P⟩ : Nonempty (Sylow 2 ↥K) := inferInstance
   have hPR : (P : Subgroup ↥K) ≤ R := by
     intro s hs
@@ -232,7 +206,7 @@ theorem F3S7.oPrimeResidualOf_sup_eq {L K : Subgroup G} (hKN : K ≤ normalizer 
     rintro _ ⟨x, ⟨k, hk⟩, rfl⟩
     exact F3S7.mem_of_two_pow_of_sup hKN hKL x.2 (n := k)
       (by simpa using congrArg Subtype.val hk)
-  · have hRn : (GH74.GLS.oPrimeResidual 2 ↥X).Normal := F3S7.oPrimeResidual_normal ↥X
+  · have hRn : (GH74.GLS.oPrimeResidual 2 ↥X).Normal := GH74.GLS.Stage1.Thm3.Sec7.Leaf.oPrimeResidual_normal_two ↥X
     set R : Subgroup ↥(L.subgroupOf X) :=
       (GH74.GLS.oPrimeResidual 2 ↥X).subgroupOf (L.subgroupOf X) with hR
     have hPperf' : Group.IsPerfect ↥(L.subgroupOf X) :=
@@ -291,7 +265,7 @@ theorem F3S7.exists_lift_solvable {z u : G} {L : Subgroup G}
   obtain ⟨hJ, hJe⟩ := F3.isSolvableTwoComponentIn_sup h3 h4
     ((QuotientGroup.congr _ _ eJ.symm (pPrimeCore_map_iso 2 eJ.symm)).trans (eP.trans eY))
   refine ⟨_, hJ, hJe, sup_le_sup_right (map_subtype_le P) _, fun w hw hwY => ?_⟩
-  exact mem_sup_left ⟨w, hmem w hw hwY, rfl⟩
+  exact Subgroup.mem_sup_left ⟨w, hmem w hw hwY, rfl⟩
 
 variable {z : G} {L : Subgroup G}
 
@@ -299,14 +273,14 @@ theorem S7Config.conj (h : S7Config G z L) (g : G) :
     S7Config G (g * z * g⁻¹) (L.map (MulAut.conj g).toMonoidHom) := by
   have hmap : (centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom =
       centralizer {g * z * g⁻¹} := by
-    rw [map_centralizer_singleton_mulEquiv, MulAut.conj_apply]
+    rw [lmap_centralizer, MulAut.conj_apply]
   let eg : ↥L ≃* ↥(L.map (MulAut.conj g).toMonoidHom) :=
     L.equivMapOfInjective _ (MulAut.conj g).injective
   exact ⟨h.simple, h.nonab, h.kProper, h.notCat,
     by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]; exact h.hz,
     hmap ▸ L35.isTwoComponentIn_map_of_injective _ (MulAut.conj g).injective h.hL,
     ⟨z, h.hzL, rfl⟩,
-    isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ eg (pPrimeCore_map_iso 2 eg)) h.hcov,
+    S74.isCoverOf_congr (QuotientGroup.congr _ _ eg (pPrimeCore_map_iso 2 eg)) h.hcov,
     T23.isMTypeSchur_of_mulEquiv eg h.hM⟩
 
 theorem S7Config.eq_sup_of_isSolvableTwoComponentIn (hI : S7Inputs) (h : S7Config G z L)
@@ -332,11 +306,11 @@ theorem S7Config.eq_sup_of_isSolvableTwoComponentIn (hI : S7Inputs) (h : S7Confi
   have hKN : K ≤ normalizer (L : Set G) := hKH.trans hHN
   have hON : ∀ x ∈ centralizer ({z} : Set G), ∀ o ∈ (pPrimeCore 2 ↥L).map L.subtype,
       x * o * x⁻¹ ∈ (pPrimeCore 2 ↥L).map L.subtype := fun x hx o ho =>
-    (mem_normalizer_iff.mp (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L
+    (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic L
       (pPrimeCore 2 ↥L) (hHN hx)) o).mp ho
   have hOLM : ∀ {o : G}, o ∈ (pPrimeCore 2 ↥L).map L.subtype → o ∈ M → o ∈ OM :=
     fun ho hoM => ⟨⟨_, hoM⟩, mem_pPrimeCore_of_normal
-      (fun m hm o ho => hON m (mem_inf.mp hm).1 o ho) (odd_card_pPrimeCore_map L) hoM ho, rfl⟩
+      (fun m hm o ho => hON m (mem_inf.mp hm).1 o ho) (SolMax.SwapP2.ya_odd_card_core L) hoM ho, rfl⟩
   have hKL : GH74.GLS.oPrimeResidualOf 2 K ≤ L := by
     rcases F3S7.lemma221_solvable hu huz hK huK h.hL h.hcov
         (.inl (hKM.trans (inf_le_left.trans hHN))) with h1 | h1
@@ -356,12 +330,12 @@ theorem S7Config.eq_sup_of_isSolvableTwoComponentIn (hI : S7Inputs) (h : S7Confi
     isTwoQuasisimple_of_mulEquiv eX.symm h.hL.2.2
   have hcovX : IsCoverOf .POmegaOdd 3 3 1 2 (↥(GH74.GLS.oPrimeResidual 2 ↥B) ⧸
       pPrimeCore 2 ↥(GH74.GLS.oPrimeResidual 2 ↥B)) :=
-    isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ eX.symm (pPrimeCore_map_iso 2 eX.symm)) h.hcov
+    S74.isCoverOf_congr (QuotientGroup.congr _ _ eX.symm (pPrimeCore_map_iso 2 eX.symm)) h.hcov
   set u' : ↥B := ⟨u, hLB huL⟩ with hu'def
   have hu' : orderOf u' = 2 := by rw [hu'def, Subgroup.orderOf_mk]; exact hu
   set D := B ⊓ centralizer {u} with hDdef
   have hCu : centralizer ({u'} : Set ↥B) = D.subgroupOf B :=
-    (inf_centralizer_subgroupOf (hLB huL)).symm
+    (inf_centralizer_subgroupOf_eq (hLB huL)).symm
   have hDM : D ≤ M := le_inf (inf_le_left.trans hBH) inf_le_right
   have hKD : K ≤ D := le_inf hKB (hKM.trans inf_le_right)
   have hDeq : D = L ⊓ M ⊔ K := by
@@ -386,17 +360,17 @@ theorem S7Config.eq_sup_of_isSolvableTwoComponentIn (hI : S7Inputs) (h : S7Confi
     simp only [coe_mul, coe_inv]
     exact (mem_normalizer_iff.mp hgN n).mp (mem_inf.mp hn).1
   have hOD : (pPrimeCore 2 ↥D).map D.subtype = OM := by
-    rw [F3S7.map_pPrimeCore_of_subnormal hDM hDs]
+    rw [UnbalancedCorr.map_pPrimeCore_eq_inf_of_subgroupOf hDM hDs]
     have hOK : OM ≤ K := by
       show (pPrimeCore 2 ↥M).map M.subtype ≤ K
       rw [← hK.2.2.1]
       exact map_subtype_le _
     exact inf_eq_right.mpr (hOK.trans hKD)
   have hKD' : IsSolvableTwoComponentIn K D :=
-    ⟨hKD, L219.isSubnormal_subgroupOf_of_le hDM hK.2.1, by rw [hOD]; exact hK.2.2.1, hK.2.2.2⟩
+    ⟨hKD, subgroupOf_isSubnormal_of_le hDM hK.2.1, by rw [hOD]; exact hK.2.2.1, hK.2.2.2⟩
   have hK' : IsSolvableTwoComponentIn (K.subgroupOf B) (centralizer {u'}) := by
     rw [hCu]
-    exact F3S7.isSolvableTwoComponentIn_subgroupOf hKD inf_le_left hKD'
+    exact F3L226.isSolvableTwoComponentIn_subgroupOf hKD inf_le_left hKD'
   have huK' : u' ∈ K.subgroupOf B := huK
   have hu'X : u' ∈ GH74.GLS.oPrimeResidual 2 ↥B := by
     rw [hX]
@@ -447,9 +421,9 @@ theorem S7Config.eq_sup_of_isSolvableTwoComponentIn (hI : S7Inputs) (h : S7Confi
   have hJL : J ≤ L := hJLu.trans inf_le_left
   have ht2 : orderOf (⟨u, huL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hu
   have hJsL : IsSolvableTwoComponentIn (J.subgroupOf L) (centralizer {(⟨u, huL⟩ : ↥L)}) := by
-    rw [← inf_centralizer_subgroupOf huL]
-    exact F3S7.isSolvableTwoComponentIn_subgroupOf hJLu inf_le_left hJs
-  have hū2 := orderOf_mk_eq_two (odd_card_pPrimeCore_two ↥L) ht2
+    rw [← inf_centralizer_subgroupOf_eq huL]
+    exact F3L226.isSolvableTwoComponentIn_subgroupOf hJLu inf_le_left hJs
+  have hū2 := orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card ↥L) ht2
   have hO : pPrimeCore 2 ↥(centralizer {(QuotientGroup.mk (⟨u, huL⟩ : ↥L) : Bar L)}) = ⊥ :=
     (harris82Lemma411U2Three_holds (Bar L) 3 1 Nat.prime_three (by norm_num) h.hcov _ hū2
       huZ).1
@@ -493,7 +467,7 @@ theorem S7Config.eq_of_isSolvableTwoComponentIn (hI : S7Inputs) (h : S7Config G 
   have hu' : orderOf (⟨u, huL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hu
   obtain ⟨-, -, -, hc3⟩ := lemma410c_three (by norm_num) h.hcov
     (mk_mem_center_of_mem_center hzc) (mk_ne_one_of_orderOf_two hz')
-    (orderOf_mk_eq_two (odd_card_pPrimeCore_two ↥L) hu') huZ
+    (orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card ↥L) hu') huZ
   obtain ⟨Y, hY, -, huY⟩ := hc3 _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
   rw [h.eq_sup_of_isSolvableTwoComponentIn hI huL hu huZ hY huY hK huK,
     h.eq_sup_of_isSolvableTwoComponentIn hI huL hu huZ hY huY hK' huK']
@@ -529,10 +503,10 @@ theorem S7Config.exists_z₁ (hI : S7Inputs) (h : S7Config G z L) {S : Subgroup 
   have htz : t ∈ centralizer ({z} : Set G) := h.hL.1 htL
   have htt' : t ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.mpr rfl
   have httsq : t ^ 2 ^ 1 = 1 := by rw [pow_one, ← hto, pow_orderOf_eq_one]
-  obtain ⟨T₀, hT₀, htT₀⟩ := exists_isSylowOf_le
+  obtain ⟨T₀, hT₀, htT₀⟩ := EvenSporTransfer.exists_isSylowOf_ge
     (zpowers_le.mpr (mem_inf.mpr ⟨htz, htt'⟩) : zpowers t ≤ centralizer {z} ⊓ centralizer {t})
-    (isPGroup_zpowers_of_pow httsq)
-  obtain ⟨S₀, hS₀, hT₀S₀⟩ := exists_isSylowOf_le (hT₀.le.trans inf_le_left) hT₀.isPGroup
+    (Quasithin.B2F.isPGroup_zpowers httsq)
+  obtain ⟨S₀, hS₀, hT₀S₀⟩ := EvenSporTransfer.exists_isSylowOf_ge (hT₀.le.trans inf_le_left) hT₀.isPGroup
   obtain ⟨k₀, hk₀, hk₀S⟩ := hS.exists_mem_conj hS₀
   set z₁ := k₀⁻¹ * t * k₀ with hz₁
   have hLn := h.normal hI
@@ -564,8 +538,8 @@ theorem S7Config.exists_z₁ (hI : S7Inputs) (h : S7Config G z L) {S : Subgroup 
   set P₁ := T₀.map (MulAut.conj k₀⁻¹).toMonoidHom with hP₁
   have hCmap : (centralizer ({z} : Set G) ⊓ centralizer {t}).map (MulAut.conj k₀⁻¹).toMonoidHom =
       centralizer {z} ⊓ centralizer {z₁} := by
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj k₀⁻¹).injective, map_centralizer_singleton_mulEquiv,
-      map_centralizer_singleton_mulEquiv, MulAut.conj_apply, MulAut.conj_apply, inv_inv, hk₀z]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj k₀⁻¹).injective, lmap_centralizer,
+      lmap_centralizer, MulAut.conj_apply, MulAut.conj_apply, inv_inv, hk₀z]
   have hP₁le : P₁ ≤ S ⊓ centralizer {z₁} := by
     rintro _ ⟨x, hx, rfl⟩
     refine mem_inf.mpr ⟨?_, ?_⟩

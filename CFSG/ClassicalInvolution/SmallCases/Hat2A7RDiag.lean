@@ -40,10 +40,10 @@ theorem subnormal_subgroupOf_centralizer (hK : IsClassical2A7 ⊤ K z) :
     (K.subgroupOf (Subgroup.centralizer ({z} : Set F))).IsSubnormal := by
   have h1 := hK.subnormal
   rw [top_inf_eq] at h1
-  have h2 := CFSG.ClassicalInvolution.isSubnormal_subgroupOf h1
+  have h2 := ComponentClassification.LBalance.subnormal_subgroupOf h1
     (Subgroup.centralizer ({z} : Set F))
   rw [Subgroup.subgroupOf_self] at h2
-  exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h2
+  exact IsSubnormal.mathlib h2
     Subgroup.IsSubnormal.top
 
 variable [Finite F]
@@ -157,7 +157,7 @@ theorem exists_twin_diagonal_a7 {Q : Subgroup F} {r u : F} (hQ : IsClassical2A7 
         have := congrArg (fun z : ↥(CFSG.pPrimeCore 2 ↥M) => ((z : ↥M) : F)) hxy
         exact this
       have hodd : Odd (Nat.card ψ.ker) :=
-        Odd.of_dvd_nat (odd_card_pPrimeCore (↥M)) (Subgroup.card_dvd_of_injective g hg)
+        Odd.of_dvd_nat (OddStandard.ThmC.O2.A8.oc_odd_card (↥M)) (Subgroup.card_dvd_of_injective g hg)
       exact le_sSup ⟨hkn, hodd⟩
     · intro x hx
       have h1 : (x : F) ∈ oddCoreOf Q := mem_oddCoreOf_iff.mpr ⟨x.2, hx⟩
@@ -169,7 +169,7 @@ theorem exists_twin_diagonal_a7 {Q : Subgroup F} {r u : F} (hQ : IsClassical2A7 
   have hQqs : CFSG.IsQuasisimple (↥Q ⧸ classicalInvolutionOddCore ↥Q) :=
     CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mpr hQ.witness.1
   have hAqs : CFSG.IsQuasisimple ↥((Q.subgroupOf M).map π) :=
-    isQuasisimple_of_mulEquiv eA hQqs
+    IsQuasisimple.of_mulEquiv eA hQqs
   have hAcore : CFSG.pPrimeCore 2 ↥((Q.subgroupOf M).map π) = ⊥ := by
     have h1 := CFSG.pPrimeCore_map_iso 2 eA
     rw [pPrimeCore_two_oddQuot] at h1
@@ -188,7 +188,7 @@ theorem exists_twin_diagonal_a7 {Q : Subgroup F} {r u : F} (hQ : IsClassical2A7 
     exact h2
   · rw [hLdef, ← Subgroup.map_commutator, hL'perf]
   · let e : ↥L' ≃* ↥L := L'.equivMapOfInjective M.subtype M.subtype_injective
-    exact isQuasisimple_of_mulEquiv
+    exact IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (CFSG.pPrimeCore 2 ↥L') (CFSG.pPrimeCore 2 ↥L) e
         (CFSG.pPrimeCore_map_iso 2 e)).symm hL'qs
   ·

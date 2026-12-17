@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem s_not_central {s : G} (hs : s = t ∨ s = tau ∨ s = t * tau) :
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
     rw [Subgroup.mem_bot]
-    rcases mem_zpowers_eq_one_or_eq hsf.1 hg₂ with rfl | rfl
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hsf.1 hg₂ with rfl | rfl
     · rw [commutatorElement_def]
       group
     · rw [commutatorElement_def, h g₁ hg₁]
@@ -51,11 +52,11 @@ theorem ZO_rho_inv {a : G}
     (ha : a ∈ ctxO t tau x₁ x₂ ⊓ centralizer ((ctxO t tau x₁ x₂ : Subgroup G) : Set G)) :
     rho * a * rho⁻¹ ∈ ctxO t tau x₁ x₂ ⊓ centralizer ((ctxO t tau x₁ x₂ : Subgroup G) : Set G) := by
   rw [Subgroup.mem_inf]
-  refine ⟨(O_normal_M t tau x₁ x₂).2 rho hc.rho_mem_M a ha.1, ?_⟩
+  refine ⟨(L34.O_normal_M t tau x₁ x₂).2 rho hc.rho_mem_M a ha.1, ?_⟩
   refine Subgroup.mem_centralizer_iff.mpr ?_
   intro b hb
   have hb' : rho⁻¹ * b * rho ∈ ctxO t tau x₁ x₂ := by
-    simpa using (O_normal_M t tau x₁ x₂).2 rho⁻¹ (inv_mem hc.rho_mem_M) b hb
+    simpa using (L34.O_normal_M t tau x₁ x₂).2 rho⁻¹ (inv_mem hc.rho_mem_M) b hb
   have h1 : (rho⁻¹ * b * rho) * a = a * (rho⁻¹ * b * rho) :=
     Subgroup.mem_centralizer_iff.mp ha.2 (rho⁻¹ * b * rho) hb'
   calc b * (rho * a * rho⁻¹) = rho * (rho⁻¹ * b * rho) * a * rho⁻¹ := by group

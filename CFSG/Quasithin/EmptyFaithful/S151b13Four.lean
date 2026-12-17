@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151bJ1
 public import CFSG.Quasithin.EmptyFaithful.S152O4Iso
 public import CFSG.Quasithin.Background.B2FactorizationSolvable
 public import CFSG.Quasithin.EmptyFaithful.S151b13Three
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -52,7 +53,7 @@ theorem card_sup_zpowers_dvd151b {P : Subgroup K} {t : K}
   have hz : Subgroup.zpowers t ≤ Subgroup.normalizer (P : Set K) :=
     Subgroup.zpowers_le.mpr hPt
   have h1 : P.relIndex (Subgroup.zpowers t ⊔ P) = P.relIndex (Subgroup.zpowers t) :=
-    A4.relIndex_sup_eq_of_le_normalizer' hz
+    relIndex_sup_of_le_normalizer_ctl hz
   have h2 : P.relIndex (Subgroup.zpowers t ⊔ P) * Nat.card ↥(P ⊓ (Subgroup.zpowers t ⊔ P)) =
       Nat.card ↥(Subgroup.zpowers t ⊔ P) := Subgroup.relIndex_mul_card P _
   rw [inf_eq_left.mpr (le_sup_right : P ≤ Subgroup.zpowers t ⊔ P), h1] at h2

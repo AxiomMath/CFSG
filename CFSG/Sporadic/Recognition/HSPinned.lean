@@ -11,7 +11,7 @@ namespace CFSG.Sporadic.Recognition.HSPinned
 open CFSG.Blueprint CFSG.Sporadic.HS.Native
 
 noncomputable def hsEquivJ :
-    NativeSporadic.HS ≃* JHS := CFSG.Sporadic.SmallF2.seedEquiv hsBaseFacts
+    NativeSporadic.HS ≃* JHS := CFSG.Sporadic.SmallF2.seedEquiv Schreier.hsBase
 
 noncomputable instance hsAction :
     MulAction NativeSporadic.HS (Fin 100) :=

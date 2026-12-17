@@ -13,15 +13,6 @@ namespace CFSG.RankThree.PartOne.KF132
 
 open CFSG CFSG.RankThree.PartOne CFSG.Assembly.LowTwoRank CFSG.RankThree.PerfectCover
 
-theorem three_le_of_dvd {p f : ℕ} (h5 : 5 ≤ p) (hf1 : 1 ≤ f) (hpq : p ∣ 2 ^ f - 1) : 3 ≤ f := by
-  by_contra hlt
-  have hpos : 0 < 2 ^ f - 1 := by
-    have := Nat.one_lt_two_pow (n := f) (by omega)
-    omega
-  have hle := Nat.le_of_dvd hpos hpq
-  have hf : f = 1 ∨ f = 2 := by omega
-  rcases hf with rfl | rfl <;> omega
-
 theorem center_eq_bot_of_multiplier
     (hGA : CFSG.Open.GriessAllModelsStatement)
     {X : Type} [Group X] [Finite X] {t : StatedLieTag} {n f : ℕ} (hqs : IsQuasisimple X)

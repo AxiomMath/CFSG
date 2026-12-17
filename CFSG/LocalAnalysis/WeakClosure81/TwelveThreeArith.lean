@@ -9,6 +9,7 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -23,12 +24,6 @@ private theorem b12_TwelveThreeArith_exists_mul {n k : ℕ} (_hk : 1 ≤ k) (hkn
   have : k * j ≤ k * 1 := Nat.mul_le_mul_left k hj'
   omega
 
-private theorem b12_TwelveThreeArith_odd {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  have h2 : 2 ^ n = 2 * 2 ^ (n - 1) := by
-    rw [← pow_succ']; congr 1; omega
-  have hpos : 0 < 2 ^ (n - 1) := pow_pos (by norm_num) _
-  exact ⟨2 ^ (n - 1) - 1, by omega⟩
-
 theorem eq_two_mul_of_two_pow_sub_one_dvd_card_psl {n k : ℕ} (hk : 1 ≤ k) (hkn : k ∣ n)
     (hlt : k < n) (hdvd : (2 ^ n - 1) ∣ (2 ^ k + 1) * 2 ^ k * (2 ^ k - 1)) : n = 2 * k := by
   obtain ⟨j, hnj, hj2⟩ := b12_TwelveThreeArith_exists_mul hk hkn hlt
@@ -37,7 +32,7 @@ theorem eq_two_mul_of_two_pow_sub_one_dvd_card_psl {n k : ℕ} (hk : 1 ≤ k) (h
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
   obtain ⟨b, hb⟩ : ∃ b : ℕ, 2 ^ k = b + 1 := ⟨2 ^ k - 1, by omega⟩
   have hb1 : 1 ≤ b := by omega
-  have hodd : Odd (2 ^ n - 1) := b12_TwelveThreeArith_odd (by omega)
+  have hodd : Odd (2 ^ n - 1) := odd_two_pow_sub_one' (by omega)
   have hcop : Nat.Coprime (2 ^ n - 1) (2 ^ k) :=
     Nat.Coprime.pow_right k hodd.coprime_two_right
   have h1 : (2 ^ k + 1) * 2 ^ k * (2 ^ k - 1) = 2 ^ k * ((2 ^ k + 1) * (2 ^ k - 1)) := by ring

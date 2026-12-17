@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsGrp
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenFischerLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -17,7 +20,7 @@ theorem fusionZStar_le_center [Finite X] (hO2 : CFSG.pCore 2 X = ⊥)
 
 theorem odd_card_fusionZStar [Finite X] (hO2 : CFSG.pCore 2 X = ⊥)
     (hodd : fusionOddCore X ≤ Subgroup.center X) : Odd (Nat.card (fusionZStar X)) :=
-  (OddCoreLiftF.odd_card_fusionOddCore X).of_dvd_nat
+  (OddCoreLiftSC.odd_card_fusionOddCore X).of_dvd_nat
     (Subgroup.card_dvd_of_le (seven_k_grp_fusionZStar_le_fusionOddCore hO2 hodd))
 
 theorem eq_of_mul_self_of_inv_mul_mem {Z : Subgroup X} (hZc : Z ≤ Subgroup.center X)
@@ -40,7 +43,7 @@ theorem eq_of_mul_self_of_inv_mul_mem {Z : Subgroup X} (hZc : Z ≤ Subgroup.cen
         _ = z * z := by rw [ha, one_mul]
     simpa [hb', h1] using hb
   have hz1 : z = 1 :=
-    OddCoreLiftF.eq_one_of_two_elem_mem hZodd hzZ (i := 1) (by simpa [pow_two] using hzz)
+    eq_one_of_mem_odd hZodd hzZ (a := 1) (by simpa [pow_two] using hzz)
   rw [hz1, mul_one] at hb'
   exact hb'.symm
 
@@ -78,16 +81,10 @@ theorem pow_card_mul_self_eq {Z : Subgroup X} (hZc : Z ≤ Subgroup.center X)
     rw [pow_succ, pow_mul, ht2, one_pow, one_mul]
   have hzm : z ^ (2 * k + 1) = 1 := by
     rw [← hk]
-    exact OddCoreLiftF.pow_card_eq_one_of_mem hzZ
+    exact pow_card_eq_one_of_mem hzZ
   have hmain : (g * g) ^ (2 * k + 1) = t := by
     rw [hgg, htz.mul_pow, htm, hzm, mul_one]
   rw [hk, ← (Commute.refl g).mul_pow (2 * k + 1)]
   exact hmain
-
-theorem not_mem_of_mul_self {Z : Subgroup X} (hZodd : Odd (Nat.card Z)) {t : X}
-    (ht : t * t = 1) (ht1 : t ≠ 1) : t ∉ Z := by
-  intro hmem
-  exact ht1 (OddCoreLiftF.eq_one_of_two_elem_mem hZodd hmem (i := 1)
-    (by simpa [pow_two] using ht))
 
 end CFSG.LocalAnalysis.WeakClosure81.SzExcl

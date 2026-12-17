@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie3ProofEight
 import CFSG.Quasithin.Background.SmithC27RTypeU33
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -30,28 +32,6 @@ open CFSG.RankThree.PartTwo.Sec4.RonanK429 (NoE27 AutNoE27)
 section Exceptional
 
 
-private theorem exc_ringChar_two {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : ringChar K = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := charP_of_card_eq_prime_pow (f := n) (by rwa [← Nat.card_eq_fintype_card])
-  exact ringChar.eq K 2
-
-private theorem exc_center_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center G = ⊥) : Subgroup.center H = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  rw [Subgroup.mem_bot]
-  have hx : e.symm y ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_center_iff.mp hy (e g)
-  rw [h, Subgroup.mem_bot] at hx
-  have hy1 := congrArg e hx
-  rwa [MulEquiv.apply_symm_apply, map_one] at hy1
-
 private theorem exc_commutator_top_equiv {L : Type} [Group L] (G : Subgroup L) :
     Nonempty (↥(⁅(⊤ : Subgroup ↥G), (⊤ : Subgroup ↥G)⁆ : Subgroup ↥G) ≃*
       ↥(⁅G, G⁆ : Subgroup L)) := by
@@ -67,7 +47,7 @@ private theorem exc_derived_quasithin_two {F : Type} [Field F] [Finite F] (hF : 
       D0 = ⁅(⊤ : Subgroup ↥(CFSG.Open.quasithinG2 F)), (⊤ : Subgroup ↥(CFSG.Open.quasithinG2 F))⁆ ∧
         D0.Normal ∧ IsSimpleGroup ↥D0 ∧ Nat.card ↥D0 = 6048 := by
   have hC : IsSimpleGroup ↥⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ :=
-    CFSG.Quasithin.SmithC27.isSimpleGroup_g2Derived hF
+    Quasithin.H13.isSimpleGroup_g2Two_commutator hF
   have hCc : Nat.card ↥⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ = 6048 :=
     CFSG.Quasithin.B42U33.card_of_b42TypeU33
       (CFSG.Quasithin.SmithC27.b42TypeU33_of_equiv hF (MulEquiv.refl _))
@@ -95,7 +75,7 @@ private theorem exc_hnsc_quasithin_two {F : Type} [Field F] [Finite F] (hF : Nat
   have hZ : Subgroup.center ↥(CFSG.Open.quasithinG2 F) = ⊥ := by
     obtain ⟨φ⟩ :=
       CFSG.RankThree.PartTwo.Sec11.KS11Lie3Proof.nonempty_adjointGroup_g2_mulEquiv_quasithinG2 hF
-    exact exc_center_eq_bot_of_mulEquiv φ
+    exact kdSporC_center_eq_bot_of_equiv φ
       (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot_field CFSG.Blueprint.Chevalley.Tag.G2 F)
   have hnab : ¬ ∀ x y : ↥D0, x * y = y * x := by
     intro hc
@@ -157,7 +137,7 @@ private theorem exc_hnsc_adjointG2 {F : Type} [Field F] [Finite F] (hF : 2 ≤ N
   by_cases h3 : 3 ≤ Nat.card F
   · have hs : IsSimpleGroup
         (CFSG.Blueprint.Chevalley.adjointGroup CFSG.Blueprint.Chevalley.Tag.G2 F) :=
-      CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 h3
+      Quasithin.H13.isSimpleGroup_adjointGroup_G2 h3
     have : Group.IsPerfect
         (CFSG.Blueprint.Chevalley.adjointGroup CFSG.Blueprint.Chevalley.Tag.G2 F) :=
       CFSG.LieType.Steinberg.Adjoint.isPerfect_g2_of_three_le_card (K := F) h3
@@ -271,14 +251,14 @@ private theorem exc_triality_fixedFacts {K : Type} [Field K] [Finite K] {m : ℕ
         Sec8.kF82D4SecondCentY0Even_holds m heven hf K σ hK hσ
       have hPi : Sec4.PiField true 2 m F := ⟨Nat.prime_two, hf, hcard⟩
       have hP := hasNormalSimpleCentralizer_projImage_glPi hPi hq2
-        (CFSG.two_pow_mod_three_of_even heven)
+        (two_pow_mod_three_even heven)
       exact exc_fixedFacts_of_mulEquiv (MulEquiv.subgroupCongr hfix)
         (HasNormalSimpleCentralizer.of_mulEquiv (φ.trans e').symm hP)
     · obtain ⟨F, hF, hFin, hcard, ⟨e'⟩⟩ :=
         Sec8.kF82D4SecondCentY0_holds m hodd K σ hK hσ
       have hPi : Sec4.PiField false 2 m F := ⟨Nat.prime_two, hf, hcard⟩
       have hP := hasNormalSimpleCentralizer_projImage_glPi hPi hq2
-        (CFSG.two_pow_mod_three_of_odd hodd)
+        (LocalAnalysis.GLTheoremA.T123C.two_pow_mod_three hodd)
       exact exc_fixedFacts_of_mulEquiv (MulEquiv.subgroupCongr hfix)
         (HasNormalSimpleCentralizer.of_mulEquiv (φ.trans e').symm hP)
 
@@ -376,7 +356,7 @@ theorem outerCase_seven (hK1 : GapU48) (hK2 : GapL3Field) (hK3 : GapU3Field) (hK
             _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)))) _ _ _ _ hq
   ·
     rcases autNoE27_or_noOmega_projSL_three_two hK2 hn with h | h
-    · exact noOuterData_of_autNoE27 (autNoE27_of_mulEquiv φ h) _ _ _ _ hq
+    · exact noOuterData_of_autNoE27 (Sec4.RonanK429.AutNoE27.of_mulEquiv φ h) _ _ _ _ hq
     · exact noOuterData_of_noOmega hZ (NoOmega.of_mulEquiv φ h) _ _ _ _ hq
   ·
     by_cases h1 : n = 1
@@ -384,7 +364,7 @@ theorem outerCase_seven (hK1 : GapU48) (hK2 : GapL3Field) (hK3 : GapU3Field) (hK
     · by_cases h3 : n = 3
       · subst h3; exact hU38 _ ⟨φ⟩ _ _ _ _ hq
       · rcases autNoE27_or_noOmega_projSU_three_two hK3 (by omega) h3 with h | h
-        · exact noOuterData_of_autNoE27 (autNoE27_of_mulEquiv φ h) _ _ _ _ hq
+        · exact noOuterData_of_autNoE27 (Sec4.RonanK429.AutNoE27.of_mulEquiv φ h) _ _ _ _ hq
         · exact noOuterData_of_noOmega hZ (NoOmega.of_mulEquiv φ h) _ _ _ _ hq
   ·
     by_cases h1 : n = 1
@@ -395,7 +375,7 @@ theorem outerCase_seven (hK1 : GapU48) (hK2 : GapL3Field) (hK3 : GapU3Field) (hK
     by_cases h1 : n = 1
     · subst h1
       exact noOuterData_of_not_three_dvd_outer
-        (not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_projSU_four_two_one) _ _ _ _ hq
+        (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_projSU_four_two_one) _ _ _ _ hq
     · by_cases h3 : n = 3
       · subst h3
         exact noOuterData_of_noOmega hZ (NoOmega.of_mulEquiv φ (noOmega_projSU_four_two_three hK1))

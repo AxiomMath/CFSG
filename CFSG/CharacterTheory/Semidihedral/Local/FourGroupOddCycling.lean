@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphismsSupport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -18,9 +20,6 @@ theorem perm_three_generation : ∀ τ σ : Equiv.Perm (Fin 3), τ * τ = 1 → 
     σ * σ * σ = 1 → σ ≠ 1 → ∀ g : Equiv.Perm (Fin 3),
       g = 1 ∨ g = σ ∨ g = σ * σ ∨ g = τ ∨ g = τ * σ ∨ g = τ * (σ * σ) := by
   decide
-
-theorem perm_three_exists_cycle : ∃ σ : Equiv.Perm (Fin 3), σ * σ * σ = 1 ∧ σ ≠ 1 :=
-  ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by decide, by decide⟩
 
 theorem full_four_group_action_has_an_odd_cycling_element_inverted_by_each_outer_involution
     {M : Type*} [Group M] [Finite M] (V : Subgroup M) [V.Normal] [IsKleinFour V]
@@ -163,3 +162,27 @@ theorem full_four_group_action_has_an_odd_cycling_element_inverted_by_each_outer
         (by rw [h, map_mul, map_mul, map_mul, map_mul])
 
 end CFSG.Semidihedral.Local
+
+end
+
+namespace CFSG.Quasithin.B42G2
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [Field K] [CharP K 2] in
+public theorem _root_.CFSG.two_lt_card_of_card_eq_two_pow {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) : 2 < Nat.card K := by
+  rw [hK]
+  calc 2 < 2 ^ 2 := by norm_num
+    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
+
+end CFSG.Quasithin.B42G2
+
+namespace CFSG.Quasithin.MS93.S46.I467
+
+public theorem relIndex_ne_zero_of_finite {𝔾 : Type*} [Group 𝔾] {H K : Subgroup 𝔾} [Finite K] :
+    H.relIndex K ≠ 0 := by
+  intro h0
+  have := Subgroup.relIndex_mul_card (H := H) (K := K)
+  rw [h0, zero_mul] at this
+  exact Nat.card_pos.ne' this.symm
+
+end CFSG.Quasithin.MS93.S46.I467

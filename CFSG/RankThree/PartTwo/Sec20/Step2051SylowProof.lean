@@ -20,12 +20,12 @@ theorem step2051Sylow_core {G : Type} [Group G] [Finite G] {M N : Subgroup G}
   have hNM0 : Nat.card (N ⊓ M : Subgroup G) ≠ 0 := Nat.card_pos.ne'
   have h280 : (280 : ℕ).factorization 2 = 3 := by
     rw [show (280 : ℕ) = 2 ^ 3 * 35 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hfac : (Nat.card N).factorization 2 =
       3 + (Nat.card (M ⊓ N : Subgroup G)).factorization 2 := by
-    rw [hcard, inf_comm M N, Nat.factorization_mul (by norm_num) hNM0, Finsupp.add_apply, h280]
+    rw [hcard, inf_comm M N, Nat.factorization_mul (by norm_num) hNM0, add_apply, h280]
   have h3 := Subgroup.relIndex_mul_card (R ⊓ M) R
   rw [show R ⊓ M ⊓ R = R ⊓ M by rw [inf_comm, ← inf_assoc, inf_idem], hR.card_eq,
     hRM.card_eq, hfac, pow_add] at h3

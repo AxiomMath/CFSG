@@ -7,6 +7,9 @@ public import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Certificates.Kernel.Q47KRunSound
 import CFSG.Certificates.Kernel.HexaKGlue
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -63,9 +66,6 @@ structure FusOK (n w : Nat) (m : MD) (k : ModelK) : Prop where
 
 variable {n w : Nat}
 
-theorem getElem!_getD {α : Type} [Inhabited α] (l : List α) (i : Nat) : l[i]! = l.getD i default := by
-  rw [List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-
 theorem toArray_get (gs : List (Array ℕ)) (k : Nat) : gs.toArray[k]! = gs[k]! := by
   by_cases h : k < gs.length
   · rw [getElem!_pos gs.toArray k (by simpa using h), getElem!_pos gs k h, List.getElem_toArray]
@@ -85,7 +85,7 @@ theorem bound_append {A B : List (Array ℕ)} {GA GB : Nat → Nat} (hA : Bound 
   intro i hi
   rw [List.length_append] at hi
   beta_reduce
-  rw [nIf_ite]
+  rw [nIf_eq]
   by_cases h : i < A.length
   · rw [ite_eq_left (Nat.blt_eq.mpr h), getElem!_pos (A ++ B) i (by simp; omega),
       List.getElem_append_left h, ← getElem!_pos A i h]
@@ -100,7 +100,7 @@ theorem memK_any (L : List Nat) (x : Nat) : memK L x = L.any (Nat.beq x) := by
   | nil => rfl
   | cons y L ih =>
     change CFSG.KLie.CT.orB (Nat.beq x y) (memK L x) = _
-    rw [ih, orB_eq, List.any_cons]
+    rw [ih, HeAutK.oB_eq, List.any_cons]
 
 theorem inLN_memK {L : List Nat} {x : Nat} (hx : PP n w x) (hL : ∀ y ∈ L, PP n w y) :
     inLN n (L.map (unpack n w)) (unpack n w x) = memK L x := by
@@ -117,7 +117,7 @@ theorem cosetCheck_eq {N : Nat} {TQ : Nat → Nat} {e : Nat} {LP : List Nat}
   have pj := hQ j (List.mem_range.1 hj)
   simp only [Function.comp_apply]
   rw [mulN_PP pe pj, mulN_PP (pe.mul pj) (pe.mul pj), eqA_id_PP ((pe.mul pj).mul (pe.mul pj)),
-    inLN_memK (pe.mul pj) hL, strictB_eq', orB_eq, notB_eq]
+    inLN_memK (pe.mul pj) hL, CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq, O8.PA.ctNotB_eq]
   rfl
 
 theorem invCheck_eq {KP : List Nat} {t : Nat} {W : List Nat} (hK : ∀ y ∈ KP, PP 64 7 y)
@@ -126,12 +126,12 @@ theorem invCheck_eq {KP : List Nat} {t : Nat} {W : List Nat} (hK : ∀ y ∈ KP,
   rw [List.length_map]
   refine all_congr_mem fun i hi => ?_
   have hi' := List.mem_range.1 hi
-  have pi := hK _ (Q47K.getD_mem hi')
+  have pi := hK _ (CFSG.getD_mem hi')
   have hd : (default : Nat) = 0 := rfl
-  rw [getElem!_map' hi', strictB_eq', eqA_id_PP pi, mulN_PP pi pi, eqA_id_PP (pi.mul pi),
-    getElem!_getD W i, hd, orB_eq, orB_eq, notB_eq, andB_eq, blt_eq_decide]
+  rw [getElem!_map' hi', CFSG.KS.PF.strictB_eqP, eqA_id_PP pi, mulN_PP pi pi, eqA_id_PP (pi.mul pi),
+    getElem!_getD W i, hd, HeAutK.oB_eq, HeAutK.oB_eq, O8.PA.ctNotB_eq, CertificateChecks.KernelCo1B.andB_eq_and, blt_eq_decide]
   by_cases hw : W.getD i 0 < KP.length
-  · have pw := hK _ (Q47K.getD_mem hw)
+  · have pw := hK _ (CFSG.getD_mem hw)
     rw [getElem!_map' hw, conjA_PP pw pi, eqA_PP (pw.conjK pi) pt, Bool.or_assoc]
     rfl
   · rw [decide_eq_false hw, Bool.false_and, Bool.false_and, Bool.or_assoc]
@@ -185,7 +185,7 @@ theorem codeTab_get {REP : Nat → Nat} {PZ : Nat} {reps : List (Array ℕ)} {z 
     (tab_spec _ 64).2 x hx]
   dsimp only
   have pr := PP_of_permOK hsz (bR x (by omega)).2
-  rw [(bR x (by omega)).1, hz, inLN_memK pr hL, mulN_PP pr pz, inLN_memK (pr.mul pz) hL, orB_eq]
+  rw [(bR x (by omega)).1, hz, inLN_memK pr hL, mulN_PP pr pz, inLN_memK (pr.mul pz) hL, HeAutK.oB_eq]
   rfl
 
 theorem orbitCheck_eq {form : Array ℕ} {REP : Nat → Nat} {PZ : Nat} {reps : List (Array ℕ)}
@@ -198,10 +198,10 @@ theorem orbitCheck_eq {form : Array ℕ} {REP : Nat → Nat} {PZ : Nat} {reps : 
   rw [allN_eq']
   refine all_congr_mem fun v hv => ?_
   have hv' := List.mem_range.1 hv
-  rw [any_map_congr (q := fun k => HeAutK.bitK (tabK n w REP PZ LP) (pg 7 (mask 7) k v))
+  rw [any_mapL (q := fun k => HeAutK.bitK (tabK n w REP PZ LP) (pg 7 (mask 7) k v))
     fun q hq => by
-      rw [unpack_get' hv', codeTab_get hsz hL hr bR hz pz ((hK q hq).2.1 v hv')]]
-  simp only [orB_eq, notB_eq, bne, beq_nat, Bool.or_assoc]
+      rw [SporSch.unpack_getT hv', codeTab_get hsz hL hr bR hz pz ((hK q hq).2.1 v hv')]]
+  simp only [HeAutK.oB_eq, O8.PA.ctNotB_eq, bne, beq_nat, Bool.or_assoc]
 
 theorem modelFus_of {form : Array ℕ} {m : MD} {k : ModelK} {k₀ : Nat} {W : List (List ℕ)}
     (h : FusOK n w m k) (he : k₀ < m.eg.length) (hb : k₀ < m.eb.length)
@@ -228,7 +228,7 @@ theorem modelFus_of {form : Array ℕ} {m : MD} {k : ModelK} {k₀ : Nat} {W : L
   simp only [modelFusCheckG, Bool.and_eq_true]
   rw [eEF]
   refine ⟨⟨⟨cEF, ?_⟩, ?_⟩, ?_⟩
-  · rw [(h.eb k₀ hb).1, eqA_id_PP pb, ← notB_eq]
+  · rw [(h.eb k₀ hb).1, eqA_id_PP pb, ← O8.PA.ctNotB_eq]
     exact h2
   · rw [eltsN_eq h.pQ.size h.pQ.bind h.pQ.ok h.pQ.fuel, (bE k₀ he).1,
       cosetCheck_eq (PP_pts h.pQ.ok h.pQ.perm) pe pEF, ← hL]

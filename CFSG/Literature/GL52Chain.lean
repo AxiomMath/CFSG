@@ -6,6 +6,7 @@ public meta import CFSG.Literature.GL52Basic
 public meta import CFSG.Sporadic.Schreier.CountSpec
 public import CFSG.Literature.GL52ChainInputs
 public import Certificates.Certificate2000
+import Certificates.Kernel.Misc.GL52.Valid
 
 public section
 
@@ -19,14 +20,9 @@ theorem rep_iff_rep_glPerm (T : Table) (g : G) : Rep 31 T g ↔ Rep 31 T (glPerm
 theorem glCert_check : glCert.check = true :=
   Certificates.certificate2000.1
 
-theorem glCert_orbitSizes : List.ofFn glCert.orbitSize = [31, 30, 28, 24, 16] :=
-  Certificates.certificate2000.2
-
-theorem glCert_valid : ValidSchreier glCert := glCert_check
-
 theorem card_glCert : Nat.card glCert.originalSubgroup = 9999360 := by
-  rw [← glCert.orderCertificate_eq_card glCert_valid, RawSchreierDatum.orderCertificate,
-    ← List.ofFn_eq_map, glCert_orbitSizes]
+  rw [← glCert.orderCertificate_eq_card CertificateChecks.KernelMisc.GL52C.valid, RawSchreierDatum.orderCertificate,
+    ← List.ofFn_eq_map, CertificateChecks.KernelMisc.GL52C.orbitSizes]
   rfl
 
 theorem glCert_originalSubgroup_eq :
@@ -70,6 +66,6 @@ theorem card_subtype_glPerm (Q : Equiv.Perm (Fin 31) → Prop) [DecidablePred Q]
   simp only [one_mul, List.map_id'] at h
   rw [h]
   exact card_subtype_eq_countP glCert.originalSubgroup (enumeration glCert)
-    (enumeration_nodup _ glCert_valid) (mem_enumeration_iff _ glCert_valid) Q
+    (enumeration_nodup _ CertificateChecks.KernelMisc.GL52C.valid) (mem_enumeration_iff _ CertificateChecks.KernelMisc.GL52C.valid) Q
 
 end CFSG.Literature.GL52

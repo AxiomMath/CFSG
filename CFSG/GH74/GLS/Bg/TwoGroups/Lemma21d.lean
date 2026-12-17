@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Bg.TwoGroups.A44Phi
 public import CFSG.GH74.GLS.Bg.TwoGroups.A44Dict
 public import CFSG.GH74.GLS.Bg.TwoGroups.Free2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,7 +51,7 @@ theorem isPhi_iff {B : Type} [CommGroup B] (e : B ≃* Z4Z4) {z : B} (hz : z ∈
     intro b
     constructor
     · intro hb
-      rcases zpowers_of_sq_eq_one z hz2 b hb with h | h
+      rcases zpowers_sq_cases z hz2 b hb with h | h
       · left; rw [h]; exact vec_one e
       · right; rw [h]
     · rintro (h | h)

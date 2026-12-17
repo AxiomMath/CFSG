@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OrdU
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerTL4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TypeU4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerTLHW
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -101,7 +102,7 @@ theorem innerT_U4 (h : Hyp52W H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreAc
       · ring_nf
       · exact ((hp.odd_of_ne_two hp2).pow (n := 2)).pow
     omega
-  have hsimp : IsSimpleGroup (OddBar h.K) := isSimpleGroup_of_center_eq_bot' h.isQuasisimple_K hZ
+  have hsimp : IsSimpleGroup (OddBar h.K) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center h.isQuasisimple_K hZ
   have hsK : s ∣ Nat.card (OddBar h.K) := hsJ.trans (card_subgroup_dvd_card _)
   have hTmem : ∀ t ∈ h.T, t ∈ h.W ∧ t ∈ coreActionKernel h.J ∧ ∃ n : ℕ, t ^ 2 ^ n = 1 := by
     intro t ht
@@ -120,14 +121,14 @@ theorem innerT_U4 (h : Hyp52W H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreAc
     set α := MulAut.congr e τ with hα
     have hαfix : ∀ x ∈ J', α x = x := by
       rintro _ ⟨y, hy, rfl⟩
-      rw [hα, mulAut_congr_apply', MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply,
+      rw [hα, congr_apply', MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply,
         hfix y hy]
     rcases inner_or_fixed hU hp2 hq P hP hμ α (hαfix _ hHU.1) (hαfix _ hHU.2.1)
         (hαfix _ hHU.2.2) with ⟨z, hz⟩ | ⟨g, hgfix, β, γ, hβ, hg⟩
     · refine ⟨e.symm z, ?_⟩
       ext y
       have h1 := congrArg (fun φ : MulAut (StatedProj (StatedSU 4 (p ^ f) K)) => φ (e y)) hz
-      simp only [hα, mulAut_congr_apply', MulEquiv.symm_apply_apply, MulAut.conj_apply] at h1
+      simp only [hα, congr_apply', MulEquiv.symm_apply_apply, MulAut.conj_apply] at h1
       apply e.injective
       rw [h1, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
     · exfalso
@@ -136,7 +137,7 @@ theorem innerT_U4 (h : Hyp52W H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreAc
       have hx' : τ x' = x' := by
         apply e.injective
         have h1 : α (QuotientGroup.mk g) = QuotientGroup.mk g := hgfix
-        rw [hα, mulAut_congr_apply'] at h1
+        rw [hα, congr_apply'] at h1
         rw [hx'def, MulEquiv.apply_symm_apply]
         exact h1
       have hxN' : (1 : OddBar h.K)⁻¹ * x' * 1 ∉ normalizer (imJB h : Set (OddBar h.K)) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81QbarType
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,8 +15,8 @@ variable {Y : Type} [Group Y]
 @[expose] noncomputable def compPerm [Finite Y] (e : MulAut Y) : Equiv.Perm (ComponentIndex Y) where
   toFun K := ⟨K.1.map e.toMonoidHom, isComponent_map_mulEquiv e K.2⟩
   invFun K := ⟨K.1.map e.symm.toMonoidHom, isComponent_map_mulEquiv e.symm K.2⟩
-  left_inv K := Subtype.ext (map_map_symm e K.1)
-  right_inv K := Subtype.ext (by simpa only [MulEquiv.symm_symm] using map_map_symm e.symm K.1)
+  left_inv K := Subtype.ext (LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e K.1)
+  right_inv K := Subtype.ext (by simpa only [MulEquiv.symm_symm] using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm K.1)
 
 @[expose] noncomputable def compPermHom [Finite Y] : MulAut Y →* Equiv.Perm (ComponentIndex Y) where
   toFun := compPerm
@@ -135,7 +136,7 @@ theorem exists_derivedSeries_sameOn [Finite Y]
       (t : Y) ^ 2 ∈ centralizer (K : Set Y) →
       (QuotientGroup.mk t : K ⧸ center K) ∈ Omega1 (TL : Subgroup (K ⧸ center K)) := by
     intro t ht ht2
-    refine GoldType.mem_omega1 ?_ ?_
+    refine G310.mem_omega1 ?_ ?_
     · rw [hTLcoe]
       exact ⟨t, hmemP t ht, rfl⟩
     · rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, mem_center_iff]
@@ -208,17 +209,6 @@ theorem isMulCommutative_omega1
       (hTc.is_comm.comm ⟨a, GoldType.omega1_le _ ha⟩ ⟨b, GoldType.omega1_le _ hb⟩)
 
 omit [Finite Y] in
-theorem sq_eq_one_of_mem_omega1 {L : Type*} [Group L] {T : Subgroup L}
-    (hab : IsMulCommutative (Omega1 T)) {w : L} (hw : w ∈ Omega1 T) : w ^ 2 = 1 := by
-  induction hw using Subgroup.closure_induction with
-  | mem x hx => exact hx.2
-  | one => exact one_pow 2
-  | mul x y hx hy hx2 hy2 =>
-    have hxy : x * y = y * x := congrArg Subtype.val (hab.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    rw [(Commute.mul_pow hxy 2), hx2, hy2, one_mul]
-  | inv x hx hx2 => rw [inv_pow, hx2, inv_one]
-
-omit [Finite Y] in
 theorem le_normalizer_of_inducesOmega1 (S : Sylow 2 Y) {A K : Subgroup Y}
     (hind : InducesOmega1 A K S) : A ≤ normalizer (K : Set Y) := by
   have key : ∀ a ∈ A, ∀ x ∈ K, a⁻¹ * x * a ∈ K := by
@@ -261,7 +251,7 @@ theorem four_le_card_range
       have : (p : Y) ∈ (P : Subgroup K).map K.subtype := ⟨p, hp, rfl⟩
       rw [hP] at this
       exact this.1
-    have hw2 := sq_eq_one_of_mem_omega1 hWab w.2
+    have hw2 := GH74.Uniqueness.SU.K.R4.omega1_sq_eq_one_of_comm hWab w.2
     have hp2 : (p : Y) ^ 2 ∈ centralizer (K : Set Y) := by
       rw [← hpw, QuotientGroup.mk'_apply, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff,
         mem_center_iff] at hw2

@@ -35,7 +35,7 @@ theorem rowOutAt_E7 : RowOutAt Row.E7 := by
   apply le_antisymm
   · intro c hc
     let ψ := φ.symm.trans ((ggConjAut K (hKN hc)).trans φ)
-    obtain ⟨y, hy⟩ := TableBExcTwo.mem_range_conj_adjoint (Or.inl rfl) hK2 ψ
+    obtain ⟨y, hy⟩ := ExcRootAs.mem_range_conj_adjoint_E7_E8 (Or.inl rfl) hK2 ψ
     let k : ↥K := φ.symm y
     have hkey : ∀ x : ↥K, (k : G) * (x : G) * (k : G)⁻¹ = c * (x : G) * c⁻¹ := by
       intro x

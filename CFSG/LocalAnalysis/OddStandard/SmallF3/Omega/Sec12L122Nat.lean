@@ -69,7 +69,7 @@ theorem sec122_act_W {t : G} {V B Y W : Subgroup G} {φ s : (Fin 5 → ZMod 2) �
   have h2 : sec12f t (s m) = φ m := hM.sf m hm
   have hφeq : φ (permVec σ n) = φ m := by rw [← h1, ← h2, hsm]
   have hm_eq : permVec σ n = m :=
-    hM.perm.2.1 (permVec σ n) m (isEvenVec_permVec σ hn) hm hφeq
+    hM.perm.2.1 (permVec σ n) m (permVec_even σ hn) hm hφeq
   rw [hsm, ← hm_eq]
 
 private theorem sec122_via_B {t : G} {V B Y W : Subgroup G} {φ s : (Fin 5 → ZMod 2) → G}

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.EmptyFaithful.SzN22Rig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -139,12 +141,6 @@ end Matrices
 section Standard
 
 variable {F : Type} [Field F]
-
-theorem sl_mul_apply (g h : SpecialLinearGroup (Fin 2) F) (i j : Fin 2) :
-    ((g * h : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) i j =
-      (g : Matrix (Fin 2) (Fin 2) F) i 0 * (h : Matrix (Fin 2) (Fin 2) F) 0 j +
-        (g : Matrix (Fin 2) (Fin 2) F) i 1 * (h : Matrix (Fin 2) (Fin 2) F) 1 j := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem uSL_mul_apply_zero (a : F) (g : SpecialLinearGroup (Fin 2) F) (j : Fin 2) :
     ((uSL a * g : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 j =
@@ -467,7 +463,7 @@ theorem krig_of_sl2 {K : Subgroup Ω} {F : Type} [Field F] [Finite F] {e : ℕ}
     rw [MulEquiv.symm_apply_apply]
   have hSt : IsSylowTwoOf (S.subgroupOf K) ⊤ := (SBd8.isSylowTwoOf_iff_subgroupOf hS.1).mp hS
   have hŜ : IsSylowTwoOf ((S.subgroupOf K).map Φ.toMonoidHom) ⊤ :=
-    GoldS146R.isSylowTwoOf_top_map_equiv Φ hSt
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv Φ hSt
   have hnorm : ∀ b ∈ Subgroup.normalizer
       (((S.subgroupOf K).map Φ.toMonoidHom : Subgroup (SpecialLinearGroup (Fin 2) F)) :
         Set (SpecialLinearGroup (Fin 2) F)),
@@ -477,7 +473,7 @@ theorem krig_of_sl2 {K : Subgroup Ω} {F : Type} [Field F] [Finite F] {e : ℕ}
     obtain ⟨k, hk, hkb⟩ := hb
     have : Φ.symm b = k := by rw [← hkb]; simp
     rw [this]
-    exact (SBd8.mem_normalizer_subgroupOf_iff hS.1 k).mp hk
+    exact (kg7One_mem_normalizer_iff hS.1 k).mp hk
   have h1 : ∀ g ∈ (S.subgroupOf K).map Φ.toMonoidHom, α g ∈ (S.subgroupOf K).map Φ.toMonoidHom := by
     rintro _ ⟨k, hk, rfl⟩
     refine ⟨σ k, ?_, (hα k).symm⟩

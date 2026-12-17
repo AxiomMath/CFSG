@@ -13,7 +13,7 @@ theorem not_odd_card_of_isTwoQuasisimple {A : Type*} [Group A] [Finite A]
     (hA : IsTwoQuasisimple A) : ¬ Odd (Nat.card A) := by
   intro hodd
   have htop : pPrimeCore 2 A = ⊤ := by
-    refine top_unique (le_pPrimeCore_of_normal_coprime normal_top ?_)
+    refine top_unique (LocalAnalysis.ComponentInitial.le_pPrimeCore normal_top ?_)
     rw [card_top]
     exact Nat.coprime_two_left.mpr hodd
   have hsub : Subsingleton (A ⧸ pPrimeCore 2 A) := ⟨fun a b => by
@@ -30,7 +30,7 @@ theorem isTwoQuasisimple_of_surjective {A B : Type*} [Group A] [Group B] [Finite
   refine ⟨Group.IsPerfect.ofSurjective (f := f) hf, ?_⟩
   have hle : (pPrimeCore 2 A).map f ≤ pPrimeCore 2 B := by
     have hn : (pPrimeCore 2 A).Normal := inferInstance
-    refine le_pPrimeCore_of_normal_coprime (hn.map f hf) ?_
+    refine LocalAnalysis.ComponentInitial.le_pPrimeCore (hn.map f hf) ?_
     exact Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ _) pPrimeCore_coprime_card
   let g : A ⧸ pPrimeCore 2 A →* B ⧸ pPrimeCore 2 B :=
     QuotientGroup.map _ _ f (Subgroup.map_le_iff_le_comap.mp hle)
@@ -42,7 +42,7 @@ theorem isTwoQuasisimple_of_surjective {A B : Type*} [Group A] [Group B] [Finite
   have hqo : Open.IsQuasisimple (A ⧸ pPrimeCore 2 A) :=
     (AssemblyBPredicates.isQuasisimple_iff_open _).mp
       ((AssemblyBPredicates.isQuasisimple_iff_native _).mpr hq)
-  rcases Quasisimple.normal_le_center_or_eq_top hqo g.ker with hc | ht
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hqo g.ker with hc | ht
   · have hq' := Quasisimple.central_quotient hqo g.ker hc
     have e := QuotientGroup.quotientKerEquivOfSurjective g hg
     exact LocalCores.isQuasisimple_of_mulEquiv e
@@ -59,22 +59,6 @@ theorem isTwoQuasisimple_of_surjective {A B : Type*} [Group A] [Group B] [Finite
     have hcop := (pPrimeCore_coprime_card (p := 2) (G := B))
     rw [htop, card_top] at hcop
     exact Nat.coprime_two_left.mp hcop
-
-theorem subsingleton_of_isPerfect_of_isSolvable {A : Type*} [Group A] (hA : Group.IsPerfect A)
-    (hs : Group.IsSolvable A) : Subsingleton A := by
-  have htop : ∀ k, Subgroup.derivedSeries A k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def,
-        hA.commutator_eq_top]
-  obtain ⟨n, hn⟩ := hs.solvable
-  rw [htop] at hn
-  exact ⟨fun a b => by
-    have ha : a ∈ (⊥ : Subgroup A) := hn ▸ mem_top a
-    have hb : b ∈ (⊥ : Subgroup A) := hn ▸ mem_top b
-    rw [mem_bot] at ha hb
-    rw [ha, hb]⟩
 
 @[expose] noncomputable def hatOf {G : Type} [Group G] (K J : Subgroup G) :
     Subgroup ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) :=

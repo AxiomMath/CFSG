@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2HeisSound
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,21 +33,6 @@ section Transport
 
 variable {X Y : Type*} [Group X] [Group Y] {p : ℕ}
 
-theorem map_centralizer_equiv (e : X ≃* Y) (R : Subgroup X) :
-    Subgroup.centralizer ((R.map e.toMonoidHom : Subgroup Y) : Set Y) =
-      (Subgroup.centralizer (R : Set X)).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h r hr
-    have := h (e r) ⟨r, hr, rfl⟩
-    apply e.injective
-    simpa using this
-  · rintro h _ ⟨r, hr, rfl⟩
-    have := h r hr
-    have h2 := congrArg e this
-    simpa using h2
-
 theorem HeisLocal.map [Finite X] {R : Subgroup X} (e : X ≃* Y) (h : HeisLocal p R) :
     HeisLocal p (R.map e.toMonoidHom) := by
   obtain ⟨hcard, hmax, hcent, hZ, hcomm, hexp, hsolv, t, htN, m, lam, k, hm, hlam, hk, hpow, hinv,
@@ -56,7 +42,7 @@ theorem HeisLocal.map [Finite X] {R : Subgroup X} (e : X ≃* Y) (h : HeisLocal 
     (Subgroup.map_equiv_normalizer_eq R e).symm
   have hZmap : (R.map e.toMonoidHom ⊓ Subgroup.centralizer ((R.map e.toMonoidHom : Subgroup Y) :
       Set Y)) = (R ⊓ Subgroup.centralizer (R : Set X)).map e.toMonoidHom := by
-    rw [map_centralizer_equiv, Subgroup.map_inf _ _ _ e.injective]
+    rw [centralizer_map_mulEquiv_toMonoidHom, Subgroup.map_inf _ _ _ e.injective]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, e t, ?_, m, lam, k, hm, hlam, hk, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective e.injective, hcard]
   · intro Y' hY'
@@ -71,7 +57,7 @@ theorem HeisLocal.map [Finite X] {R : Subgroup X} (e : X ≃* Y) (h : HeisLocal 
       rw [← Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective Y', h2,
         Subgroup.map_top_of_surjective _ e.surjective]
   · intro g hg
-    rw [map_centralizer_equiv] at hg
+    rw [centralizer_map_mulEquiv_toMonoidHom] at hg
     obtain ⟨x, hx, rfl⟩ := hg
     exact ⟨x, hcent hx, rfl⟩
   · rw [hZmap, Subgroup.card_map_of_injective e.injective, hZ]
@@ -120,19 +106,6 @@ end Transport
 section SubgroupOf
 
 variable {Q : Type*} [Group Q] [Finite Q] {p : ℕ}
-
-omit [Finite Q] in
-theorem subgroupOf_centralizer_eq {G R : Subgroup Q} (hRG : R ≤ G) :
-    Subgroup.centralizer ((R.subgroupOf G : Subgroup G) : Set G) =
-      (Subgroup.centralizer (R : Set Q)).subgroupOf G := by
-  ext g
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h r hr
-    have := h ⟨r, hRG hr⟩ (Subgroup.mem_subgroupOf.2 hr)
-    exact congrArg Subtype.val this
-  · intro h r hr
-    exact Subtype.ext (h r (Subgroup.mem_subgroupOf.1 hr))
 
 theorem heisLocal_of_heisData {G R : Subgroup Q} {m lam e : ℕ}
     (h : HeisData p m lam e G R) (hm : 2 ≤ m) (hlam : orderOf (lam : ZMod p) = p - 1)
@@ -186,13 +159,15 @@ theorem heisLocal_of_heisData {G R : Subgroup Q} {m lam e : ℕ}
   · intro x hx
     have hx' : (x : Q) ∈ R := Subgroup.mem_subgroupOf.1 hx
     obtain ⟨z, hz, hzx⟩ := hpow x hx'
-    refine ⟨⟨z, hZG hz⟩, ?_, Subtype.ext (by simpa using hzx)⟩
+    refine ⟨⟨z, hZG hz⟩, ?_, Subtype.ext (by
+      simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow] using hzx)⟩
     rw [hZsub]
     exact Subgroup.mem_subgroupOf.2 hz
   · intro x hx
     have hx' : (x : Q) ∈ R := Subgroup.mem_subgroupOf.1 hx
     obtain ⟨z, hz, hzx⟩ := hinv x hx'
-    refine ⟨⟨z, hZG hz⟩, ?_, Subtype.ext (by simpa using hzx)⟩
+    refine ⟨⟨z, hZG hz⟩, ?_, Subtype.ext (by
+      simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow] using hzx)⟩
     rw [hZsub]
     exact Subgroup.mem_subgroupOf.2 hz
   · intro j hj0 hjm F hZF hFR hidx hn
@@ -210,7 +185,7 @@ theorem heisLocal_of_heisData {G R : Subgroup Q} {m lam e : ℕ}
     refine Subgroup.mem_normalizer_fintype fun n hn' => ?_
     obtain ⟨y, hy, rfl⟩ := hn'
     refine ⟨_, (Subgroup.mem_normalizer_iff.1 hn y).1 hy, ?_⟩
-    simp
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, Subgroup.coe_subtype]
 
 end SubgroupOf
 

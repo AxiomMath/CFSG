@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Sl2Fin
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4C
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,9 +27,9 @@ theorem prop4_3E_core (F : E4Hyp G z k) (hOut : L34DiagClosure) {c : E4Ctx G z A
   have hXJ : X ≤ normalizer (J : Set A) := hX J hJ
   have haJ : a ∈ normalizer (J : Set A) := by
     by_contra hna
-    have hJ₂ : IsComponent (J.map (MulAut.conj a).toMonoidHom) := isComponent_conj hJ a
+    have hJ₂ : IsComponent (J.map (MulAut.conj a).toMonoidHom) := RankThree.PartTwo.Sec4.dmr_conj_isComponent hJ a
     have hne : J ≠ J.map (MulAut.conj a).toMonoidHom := fun h =>
-      hna (mem_normalizer_of_map_conj_eq' h.symm)
+      hna (mem_normalizer_of_map_conj_eq_self h.symm)
     have hcomp2 : ∀ J₃ : Subgroup A, IsComponent J₃ →
         J₃ = J ∨ J₃ = J.map (MulAut.conj a).toMonoidHom := by
       intro J₃ h3

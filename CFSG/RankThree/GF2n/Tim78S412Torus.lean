@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim78S412Weyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -135,7 +138,7 @@ theorem pair_torus_fixed {n : ℕ} (D : PairData P B g n) (hCen : BenderCenterIn
     intro a ha haτ
     by_contra ha1
     have hb₀ : (w : G) * a * (w : G)⁻¹ ∈ B := by
-      have := mem_conjSubgroup_of_mem (w := (w : G)) ha
+      have := Stroth80.endgE_conj_mem (g := (w : G)) ha
       rwa [(H.pair_swap hmut D hCen hU hw).2] at this
     have h1 : (w : G) * a * (w : G)⁻¹ = 1 :=
       H.pair_fixed_B_trivial hmut D hCen hU hτ hc ha ha1 haτ hb₀
@@ -145,9 +148,9 @@ theorem pair_torus_fixed {n : ℕ} (D : PairData P B g n) (hCen : BenderCenterIn
       _ = 1 := by rw [h1]; group
   have hCB : ∀ b ∈ B, (τ : G) * b = b * τ → b = 1 := by
     intro b hb hbτ
-    have hw' : D.φ w⁻¹ = weylElt (GaloisField 2 n) := by rw [map_inv, hw, weylElt_inv']
+    have hw' : D.φ w⁻¹ = weylElt (GaloisField 2 n) := by rw [map_inv, hw, LocalAnalysis.ComponentInitial.EvenLinearTwoModule.weylElt_inv_eq]
     have ha₀ : (w : G)⁻¹ * b * ((w : G)⁻¹)⁻¹ ∈ conjSubgroup g B := by
-      have := mem_conjSubgroup_of_mem (w := ((w⁻¹ : ↥(P ⊔ conjSubgroup g P)) : G)) hb
+      have := Stroth80.endgE_conj_mem (g := ((w⁻¹ : ↥(P ⊔ conjSubgroup g P)) : G)) hb
       rwa [(H.pair_swap hmut D hCen hU hw').1] at this
     have h1 : (w : G)⁻¹ * b * ((w : G)⁻¹)⁻¹ = 1 :=
       hCA _ ha₀ (D.transport hw' hτ (Subgroup.mem_sup_left hb) hbτ)
@@ -155,13 +158,13 @@ theorem pair_torus_fixed {n : ℕ} (D : PairData P B g n) (hCen : BenderCenterIn
       _ = 1 := by rw [h1]; group
   intro l hl hlτ
   have hAB : conjSubgroup g B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hmut.outer b hb a ha).symm
-  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_mem_sup hAB hl
+    shift_le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hmut.outer b hb a ha).symm
+  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_sup hAB hl
   have hb' : (τ : G) * b * (τ : G)⁻¹ ∈ B := by
-    have := mem_conjSubgroup_of_mem (w := (τ : G)) hb
+    have := Stroth80.endgE_conj_mem (g := (τ : G)) hb
     rwa [hτBA.1] at this
   have ha' : (τ : G) * a * (τ : G)⁻¹ ∈ conjSubgroup g B := by
-    have := mem_conjSubgroup_of_mem (w := (τ : G)) ha
+    have := Stroth80.endgE_conj_mem (g := (τ : G)) ha
     rwa [hτBA.2] at this
   have h1 : (τ : G) * b * (τ : G)⁻¹ * ((τ : G) * a * (τ : G)⁻¹) = b * a := by
     calc _ = (τ : G) * (b * a) * (τ : G)⁻¹ := by group

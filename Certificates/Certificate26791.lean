@@ -21,7 +21,4 @@ theorem fyOK_true : fyOK = true := by
     fy_as, fy_ar, fy_l, fy_r, fy_c01, fy_c20, fy_c2t, Bool.and_self, Bool.not_false,
     Nat.zero_add, Nat.reduceAdd]
 
-open CFSG.EvenSporadicStandard.TwoHS in
-theorem certificate26791 : fyOK = true := fyOK_true
-
 end Certificates

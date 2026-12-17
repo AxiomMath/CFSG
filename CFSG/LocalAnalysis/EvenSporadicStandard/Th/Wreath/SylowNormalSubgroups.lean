@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.PGroupNormalCommutator
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowBoundsCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,33 +11,6 @@ namespace CFSG.EvenSporadicStandard.ThStd
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {L S A B Aa : Subgroup G} {z b : G}
-
-omit [Finite G] in
-private theorem map_conj_inv_le_and_normal {h : G} {S Y : Subgroup G}
-    (hYS : Y ≤ S.map (MulAut.conj h).toMonoidHom)
-    (hYn : ∀ s ∈ S.map (MulAut.conj h).toMonoidHom, ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) :
-    (Y.map (MulAut.conj h⁻¹).toMonoidHom ≤ S) ∧
-      (∀ s ∈ S, ∀ y ∈ Y.map (MulAut.conj h⁻¹).toMonoidHom,
-        s * y * s⁻¹ ∈ Y.map (MulAut.conj h⁻¹).toMonoidHom) := by
-  constructor
-  · rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨s, hs, rfl⟩ := hYS hy
-    have hEq : (MulAut.conj h⁻¹).toMonoidHom ((MulAut.conj h).toMonoidHom s) = s := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-    rwa [hEq]
-  · intro s hs y hy
-    obtain ⟨y₀, hy₀, rfl⟩ := hy
-    have hs' : (MulAut.conj h).toMonoidHom s ∈ S.map (MulAut.conj h).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hs
-    have hc := hYn ((MulAut.conj h).toMonoidHom s) hs' y₀ hy₀
-    refine ⟨(MulAut.conj h).toMonoidHom s * y₀ * ((MulAut.conj h).toMonoidHom s)⁻¹, hc, ?_⟩
-    have hEq : (MulAut.conj h⁻¹).toMonoidHom
-        ((MulAut.conj h).toMonoidHom s * y₀ * ((MulAut.conj h).toMonoidHom s)⁻¹)
-        = s * (MulAut.conj h⁻¹).toMonoidHom y₀ * s⁻¹ := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-    rw [hEq]
 
 omit [Finite G] in
 private theorem map_conj_inf_centralizer (h : G) (S Y : Subgroup G) :

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5KFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43YBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -216,7 +217,7 @@ theorem a10y_comp_sub (h : A10YData Y P x t₁ t₂ J₁ J₂ F) {A : Subgroup Y
   rw [hmapcent] at himg
   have hsn : IsSubnormal (A ⊓ Subgroup.centralizer ({x} : Set Y))
       (Subgroup.centralizer ({x} : Set Y)) := by
-    have := CFSG.LocalAnalysis.GLTheoremB.isSubnormal_inf hA.2.1
+    have := Open.IsSubnormal.inf hA.2.1
       (Subgroup.centralizer ({x} : Set Y))
     rwa [top_inf_eq] at this
   have hC' : GLAPComponent 5 (Subgroup.centralizer ({x} : Set Y)) (L'.map A.subtype) :=
@@ -227,11 +228,6 @@ theorem a10y_comp_sub (h : A10YData Y P x t₁ t₂ J₁ J₂ F) {A : Subgroup Y
   have hle' : L' ≤ (J₁ ⊔ J₂).subgroupOf A := fun g hg =>
     Subgroup.mem_subgroupOf.2 (hle ⟨g, hg, rfl⟩)
   rwa [Subgroup.subgroupOf_sup hJ₁A hJ₂A] at hle'
-
-theorem a10yK_map_conj_zpowers {G : Type*} [Group G] (a g : G) :
-    (zpowers a).map (MulAut.conj g).toMonoidHom = zpowers (g * a * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 theorem a10yK_zpowers_coe_inj {G : Type*} [Group G] (A : Subgroup G) (u v : ↥A) :
     zpowers u = zpowers v ↔ zpowers (u : G) = zpowers (v : G) := by

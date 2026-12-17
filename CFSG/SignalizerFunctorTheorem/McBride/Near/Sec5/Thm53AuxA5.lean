@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Subfunctors
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem card_le_of_cyclicMod (hA : IsElemAbelian p A) (hp : p.Prime) {B : Subgro
   have hsup : B ⊔ Subgroup.zpowers a = A := le_antisymm (sup_le hBA hza) hle
   have hadm : Admits (Subgroup.zpowers a) B := fun x hx =>
     Subgroup.centralizer_le_normalizer (B : Set G) (Subgroup.mem_centralizer_iff.mpr fun b hb =>
-      (commute_of_mem hA.1 (hBA hb) (hza hx)).eq)
+      (commute_of_mem_comm hA.1 (hBA hb) (hza hx)).eq)
   have h1 := AssocSup.card_sup_dvd_mul hadm
   rw [hsup] at h1
   have h2 : Nat.card (Subgroup.zpowers a) ≤ p := by
@@ -65,7 +66,7 @@ theorem le_thetaMG_of_mem_mhat
     have h2 : p ^ 3 = p ^ 2 * p := pow_succ p 2
     rw [h2] at h1
     exact Nat.le_of_mul_le_mul_right h1 hθ.prime.pos
-  have hBel : IsElemAbelian p B := Thm32.isElemAbelian_of_le hθ.elemAbelian hBA
+  have hBel : IsElemAbelian p B := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hθ.elemAbelian hBA
   have hgen := CFSG.SignalizerFunctorTheorem.McBride.iSup_centralizer_nonidentity hθ.prime hBel
     hBcard (hBA.trans hQ.1.1) hQ.1.2.1
   rw [← hgen]
@@ -80,7 +81,7 @@ theorem le_thetaMG_of_mem_mhat
   have hDc : dsub A θ ≤ Subgroup.centralizer {b} :=
     (dsub_le_centralizer hθ).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbA))
   have hAc : A ≤ Subgroup.centralizer {b} := fun g hg =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem hθ.elemAbelian.1 hg hbA)
+    Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_comm hθ.elemAbelian.1 hg hbA)
   have hadm : Admits (dsub A θ ⊔ A) (Q ⊓ Subgroup.centralizer {b}) :=
     Admits.inf (sup_le hQ.2 hQ.1.1)
       (admits_centralizer_singleton (sup_le hDc hAc))
@@ -91,7 +92,7 @@ theorem le_thetaMG_of_mem_mhat
     · exact hQ.1.2.2.1 b hbA hb1
   calc Q ⊓ Subgroup.centralizer {b}
       ≤ thetaY p A θ Y (θ b) := le_iSup₂ (f := fun Z (_ : Z ∈ esetX p A θ Y (θ b)) => Z) _ hEb
-    _ ≤ thetaM p A θ Y (θ b) := thetaY_le_thetaM hθ hY hcb
+    _ ≤ thetaM p A θ Y (θ b) := thetaY_le_thetaM' hθ hY hcb
     _ ≤ thetaMG p A θ Y :=
         le_iSup₂ (f := fun X (_ : X ∈ cset p A θ Y) => thetaM p A θ Y X) (θ b) hcb
 

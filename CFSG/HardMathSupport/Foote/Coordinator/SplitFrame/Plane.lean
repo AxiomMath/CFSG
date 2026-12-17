@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,25 +14,6 @@ open scoped MatrixGroups Pointwise
 section Sup
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_of_mem_sup_of_commute {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, Commute h k) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      mul_mem' := by
-        rintro _ _ ⟨h, hh, k, hk, rfl⟩ ⟨h', hh', k', hk', rfl⟩
-        refine ⟨h * h', H.mul_mem hh hh', k * k', K.mul_mem hk hk', ?_⟩
-        rw [mul_assoc, ← mul_assoc k h', ← (hc h' hh' k hk).eq, mul_assoc, mul_assoc]
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by rw [mul_one]⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        rw [mul_inv_rev]
-        exact ((hc h⁻¹ (H.inv_mem hh) k⁻¹ (K.inv_mem hk)).eq).symm }
-  have hle : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by rw [mul_one]⟩)
-    (fun k hk => ⟨1, H.one_mem, k, hk, by rw [one_mul]⟩)
-  exact hle hx
 
 end Sup
 
@@ -298,8 +280,8 @@ theorem commute_of_mem_centralizer_frame (ψA ψB : M →* G) (hA : Function.Inj
     exact hcomm x z
   have hcomm' : ∀ x y, Commute (ψB x) (ψA y) := fun x y => (hcomm y x).symm
   have hBA : ¬ p ∣ Nat.card ↥(ψB.range ⊓ ψA.range) := by rwa [inf_comm]
-  obtain ⟨_, ⟨u, rfl⟩, _, ⟨v, rfl⟩, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hy
-  obtain ⟨_, ⟨u', rfl⟩, _, ⟨v', rfl⟩, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hy'
+  obtain ⟨_, ⟨u, rfl⟩, _, ⟨v, rfl⟩, rfl⟩ := s16c1610_mem_sup_of_commute hc hy
+  obtain ⟨_, ⟨u', rfl⟩, _, ⟨v', rfl⟩, rfl⟩ := s16c1610_mem_sup_of_commute hc hy'
   have swap : ∀ {s t : M}, Commute (ψA s * ψB t) (ψA a * ψB b) →
       Commute (ψB t * ψA s) (ψB b * ψA a) := fun {s t} h => by
     rw [← (hcomm s t).eq, ← (hcomm a b).eq]

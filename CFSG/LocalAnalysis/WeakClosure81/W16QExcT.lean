@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16QExcSyl
 public import CFSG.LocalAnalysis.WeakClosure81.W16QExcMod
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -34,22 +35,6 @@ private theorem w16q_conjClosure_le_normalizer_iSub16 {M V₀ V U S H : Subgroup
   c.conjClosure_le_H.trans (by
     rw [iSub16]
     exact le_normalizer_conjClosure _ _)
-
-omit [Finite G] in
-private theorem w16q_mem_centralizer_sup {A B : Subgroup G} {y : G}
-    (hA : y ∈ centralizer (A : Set G)) (hB : y ∈ centralizer (B : Set G)) :
-    y ∈ centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have h1 : (A ⊔ B : Subgroup G) ≤ centralizer ({y} : Set G) := by
-    refine sup_le ?_ ?_
-    · intro a ha
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.1 hA a ha
-    · intro b hb
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.1 hB b hb
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  exact Subgroup.mem_centralizer_singleton_iff.1 (h1 hz)
 
 private theorem w16q_conj_comm_mem {M V₀ V U S H : Subgroup G}
     (c : Cfg1616 M V₀ V U S H) {g : G} (hg : g ∈ conjClosure V H) {i u : G}
@@ -139,7 +124,7 @@ theorem exists_conj_eq (e : Exc1616 M V₀ V U S H φ) {k : G} (g : Gen1616 M V�
     obtain ⟨a, ha, j, hj, rfl⟩ := hprod
     have ha2 : i * (a * j) * i⁻¹ * (a * j)⁻¹ ∈ conjSubgroup V₀ (k * v) := by
       have hkey : i * (a * j) * i⁻¹ * (a * j)⁻¹ = i * a * i⁻¹ * a⁻¹ := by
-        have hcommij : j * i = i * j := B2F.isElemAbelian_comm hI hj hi
+        have hcommij : j * i = i * j := RankThreeTheoremC.parity_comm hI hj hi
         have hcommij' : i⁻¹ * j = j * i⁻¹ := by
           calc i⁻¹ * j = i⁻¹ * (j * i) * i⁻¹ := by group
             _ = i⁻¹ * (i * j) * i⁻¹ := by rw [hcommij]
@@ -158,7 +143,7 @@ theorem exists_conj_eq (e : Exc1616 M V₀ V U S H φ) {k : G} (g : Gen1616 M V�
   by_contra hEq
   have hb : conjSubgroup (conjSubgroup V₀ k₂ ⊓ conjSubgroup V₀ (k * v)) (k * v)⁻¹ =
       conjSubgroup V₀ (k₂ * (k * v)⁻¹) ⊓ V₀ := by
-    rw [conjSubgroup_inf, conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup,
+    rw [UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup,
       mul_inv_cancel, conjSubgroup_one]
   have hne' : conjSubgroup (conjSubgroup V₀ k₂ ⊓ conjSubgroup V₀ (k * v)) (k * v)⁻¹ ≠ ⊥ := by
     intro hbot
@@ -237,9 +222,9 @@ theorem exists_mul_qSub16 (e : Exc1616 M V₀ V U S H φ) {t : G} (ht : t ∈ tS
   have hyV₀ : y ∈ centralizer (V₀ : Set G) := hyT.2
   have hyCI : y ∈ centralizer (iSub16 V H : Set G) := by
     have hUV₀ : y ∈ centralizer ((U ⊔ V₀ : Subgroup G) : Set G) :=
-      w16q_mem_centralizer_sup hyU hyV₀
+      mem_centralizer_sup hyU hyV₀
     have hsup : y ∈ centralizer (((U ⊔ V₀) ⊔ conjSubgroup V₀ k : Subgroup G) : Set G) :=
-      w16q_mem_centralizer_sup hUV₀ hyC
+      mem_centralizer_sup hUV₀ hyC
     exact Subgroup.centralizer_le g.iSub16_le_sup hsup
   have hyQ : y ∈ qSub16 V₀ V S H := e.tSub16_inf_centralizer_le ⟨hyT, hyCI⟩
   refine ⟨v, hv, ?_⟩
@@ -270,7 +255,7 @@ theorem inf_centralizer_le_sup (e : Exc1616 M V₀ V U S H φ) :
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact (B2F.isElemAbelian_comm hI (hUV₀leI ha) (hWleI hb)).symm
+    exact (RankThreeTheoremC.parity_comm hI (hUV₀leI ha) (hWleI hb)).symm
   have hUV₀N : U ⊔ V₀ ≤ normalizer (conjSubgroup V₀ k⁻¹ : Set G) :=
     hUV₀C.trans (Subgroup.centralizer_le_normalizer _)
   have hcoec : (((U ⊔ V₀) ⊔ conjSubgroup V₀ k⁻¹ : Subgroup G) : Set G) =
@@ -294,13 +279,13 @@ theorem inf_centralizer_le_sup (e : Exc1616 M V₀ V U S H φ) :
   have hwCV : w ∈ centralizer (V : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    exact B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian hv hwV
+    exact RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian hv hwV
   have hc'V : c' ∈ centralizer (V : Set G) :=
     (centralizer (V : Set G)).mul_mem hx.2 ((centralizer (V : Set G)).inv_mem hwCV)
   have hwCI : w ∈ centralizer (iSub16 V H : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact B2F.isElemAbelian_comm hI hy hwI
+    exact RankThreeTheoremC.parity_comm hI hy hwI
   have hc'I : c' ∈ centralizer (iSub16 V H : Set G) :=
     (centralizer (iSub16 V H : Set G)).mul_mem hxCI
       ((centralizer (iSub16 V H : Set G)).inv_mem hwCI)
@@ -324,7 +309,7 @@ theorem inf_centralizer_le_sup (e : Exc1616 M V₀ V U S H φ) :
     rw [h1, Subgroup.mem_centralizer_iff]
     intro v hv
     have hzv : z₁ * v = v * z₁ :=
-      B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian hzV hv
+      RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian hzV hv
     have hxv : v * x = x * v := Subgroup.mem_centralizer_iff.1 hx.2 v hv
     calc v * (z₁ * x) = (v * z₁) * x := by group
       _ = (z₁ * v) * x := by rw [← hzv]
@@ -345,7 +330,7 @@ theorem inf_centralizer_le_sup (e : Exc1616 M V₀ V U S H φ) :
   have hc'K : c' ∈ centralizer (conjClosure V H : Set G) := by
     have hsup : c' ∈ centralizer (((V ⊔ conjSubgroup V k) ⊔ iSub16 V H : Subgroup G) :
         Set G) :=
-      w16q_mem_centralizer_sup (w16q_mem_centralizer_sup hc'V hc'Vk) hc'I
+      mem_centralizer_sup (mem_centralizer_sup hc'V hc'Vk) hc'I
     exact Subgroup.centralizer_le g.gen hsup
   have hx_eq : x = c' * w := by rw [hc'_def]; group
   rw [hx_eq]

@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Background.G2
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,29 +69,19 @@ theorem card_autOn_le_of_centralizes [Finite G] {Y V W : Subgroup G}
         _ = β.1 x := by rw [mul_inv_cancel_left]
   exact Nat.card_le_card_of_injective f hf
 
-theorem eq_one_or_eq_of_mem_zpowers {z x : G} (hz : orderOf z = 2)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hz]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    simp [hk]
-  · right
-    simp [hk]
-
 namespace HSSetting
 
 variable {z : G} {V : Subgroup G}
 
 theorem card_autOn_M [Finite G] (h : HSSetting z V) : Nat.card (autOn (hsM V) V) = 168 := by
-  rw [card_autOn_eq_relIndex (le_refl (hsM V)), h.centralizer_V_eq]
+  rw [AutOn.card_autOn_eq_relIndex (le_refl (hsM V)), h.centralizer_V_eq]
   have h1 := Subgroup.relIndex_mul_card (hsP V) (hsM V)
   rw [inf_eq_left.mpr h.P_le_M, h.card_P, h.card_M] at h1
   omega
 
 theorem card_mulAut_V [Finite G] (h : HSSetting z V) : Nat.card (MulAut V) = 168 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (n := 3)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (n := 3)
     (W := ↥V) (fun a b => h.elem.1.is_comm.comm a b)
     (fun a => Subtype.ext (h.elem.2 a a.2)) (by rw [h.card_V]; norm_num)
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
@@ -136,7 +129,7 @@ theorem isSylowTwoOf_H [Finite G] (h : HSSetting z V) (hT : IsSylowTwoOf T (hsH 
 theorem P_le_T [Finite G] (h : HSSetting z V) (hT : IsSylowTwoOf T (hsH z ⊓ hsM V)) :
     hsP V ≤ T := by
   rw [h.P_eq_pCoreOf]
-  exact CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf (h.isSylowTwoOf_M hT)
+  exact F53Push.pCoreOf_le_of_sylow (h.isSylowTwoOf_M hT)
 
 theorem z_mem_T [Finite G] (h : HSSetting z V) (hT : IsSylowTwoOf T (hsH z ⊓ hsM V)) : z ∈ T :=
   h.P_le_T hT (h.V_le_P h.mem_V)
@@ -167,7 +160,7 @@ theorem inf_centralizer_T_eq [Finite G] (h : HSSetting z V)
       Subgroup.le_centralizer_iff.mp (inf_le_right : C ≤ Subgroup.centralizer (T : Set G))
     have hle := card_autOn_le_of_centralizes hTM hTC hidx
     have hTcard := Subgroup.relIndex_mul_card (T ⊓ Subgroup.centralizer (V : Set G)) T
-    rw [← card_autOn_eq_relIndex hTM] at hTcard
+    rw [← AutOn.card_autOn_eq_relIndex hTM] at hTcard
     have hTP : T ⊓ Subgroup.centralizer (V : Set G) ⊓ T ≤ hsP V := by
       rw [← h.centralizer_V_eq]
       exact fun x hx => ⟨hTM hx.2, hx.1.2⟩
@@ -196,7 +189,7 @@ theorem eq_z_of_mem_center_T [Finite G] (h : HSSetting z V)
     exact Subgroup.centralizer_le (by exact_mod_cast h.P_le_T hT) hxc
   have hxV : x ∈ V := h.mem_V_of_mem_P hxP hx2
   have hxz : x ∈ Subgroup.zpowers z := h.inf_centralizer_T_eq hT ▸ ⟨hxV, hxc⟩
-  exact (eq_one_or_eq_of_mem_zpowers h.orderOf_z hxz).resolve_left hx1
+  exact (ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hxz).resolve_left hx1
 
 theorem normalizer_T_le_H [Finite G] (h : HSSetting z V)
     (hT : IsSylowTwoOf T (hsH z ⊓ hsM V)) :

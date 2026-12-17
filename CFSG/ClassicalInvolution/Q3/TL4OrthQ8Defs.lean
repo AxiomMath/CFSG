@@ -4,6 +4,8 @@ public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 public import CFSG.ClassicalInvolution.Q3.Q3T6LinFin
 public import CFSG.ClassicalInvolution.Generic.Frame
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -44,15 +46,6 @@ theorem sl2J_pow_four (h3 : (3 : K) = 0) : sl2J h3 ^ 4 = 1 := by
 
 variable [Finite K]
 
-theorem three_eq_zero (hK : Nat.card K = 3) : (3 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := Nat.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  exact_mod_cast h
-
-theorem two_ne_zero' (hK : Nat.card K = 3) : (2 : K) ≠ 0 := fun h =>
-  one_ne_zero (by linear_combination three_eq_zero hK - h : (1 : K) = 0)
-
 omit [Finite K] in
 private theorem map_commutator_eq (e : SL(2, K) ≃* SL(2, ZMod 3)) :
     (commutator SL(2, K)).map e.toMonoidHom = commutator SL(2, ZMod 3) := by
@@ -81,10 +74,6 @@ theorem natCard_commutator_sl2 (hK : Nat.card K = 3) :
   rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, map_commutator_eq e]
   exact Q3T6.sl2Three_card_commutator
 
-private theorem sq_eq_one_cases_three :
-    ∀ y : SL(2, ZMod 3), y ^ 2 = 1 → y = 1 ∨ y = -1 := by
-  decide +kernel
-
 theorem eq_one_or_neg_one (hK : Nat.card K = 3) {g : SL(2, K)} (hg : g ^ 2 = 1) :
     g = 1 ∨ g = -1 := by
   obtain ⟨e⟩ := CFSG.ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three hK
@@ -95,7 +84,7 @@ theorem eq_one_or_neg_one (hK : Nat.card K = 3) {g : SL(2, K)} (hg : g ^ 2 = 1) 
         have := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h1
         simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
           Matrix.neg_apply, Matrix.one_apply_eq] at this
-        exact two_ne_zero' hK (by linear_combination -this))
+        exact two_ne_zero_of_card_three hK (by linear_combination -this))
     · exact h
   rcases sq_eq_one_cases_three (e g) (by rw [← map_pow, hg, map_one]) with h | h
   · exact Or.inl (e.injective (h.trans (map_one e).symm))

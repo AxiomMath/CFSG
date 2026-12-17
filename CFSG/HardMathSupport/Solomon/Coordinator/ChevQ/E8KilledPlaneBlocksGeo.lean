@@ -71,30 +71,13 @@ theorem orthOrbit_conj {τ : Tag} {S S' : Set (Fin τ.rank → ℤ)} {t w' : Wey
     · rw [conj_pow, hconj w' d, hconj (w' ^ 2) d, iform_smul]
       exact h3
 
-private theorem iform_self_nonneg_gram {τ : Tag} (x : Fin τ.rank → ℤ) : 0 ≤ iform x x := by
-  by_cases hx : x = 0
-  · subst hx
-    simp [iform]
-  · exact (iform_self_pos hx).le
-
-private theorem iform_neg_left_gram {τ : Tag} (x y : Fin τ.rank → ℤ) :
-    iform (-x) y = -iform x y := by
-  have h := iform_smul_left (-1) x y
-  rwa [neg_one_smul, neg_one_mul] at h
-
-theorem iform_self_eq_two_of_isRoot_simplyLaced {τ : Tag}
-    (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    iform α α = 2 := by
-  rw [← dotProduct_mulVec_eq_iform]
-  exact rootForm_self hτ hα
-
 theorem abs_iform_le_two_of_isRoot_simplyLaced {τ : Tag}
     (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {α δ : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (hδ : IsRoot τ δ) : |iform α δ| ≤ 2 := by
-  have hαα := iform_self_eq_two_of_isRoot_simplyLaced hτ hα
-  have hδδ := iform_self_eq_two_of_isRoot_simplyLaced hτ hδ
-  have h1 := iform_self_nonneg_gram (α + δ)
-  have h2 := iform_self_nonneg_gram (α - δ)
+  have hαα := Dickson.Sec6.I1431.excOth_iform_self hτ hα
+  have hδδ := Dickson.Sec6.I1431.excOth_iform_self hτ hδ
+  have h1 := SeitzReduction.EPilot.iform_self_nonneg (α + δ)
+  have h2 := SeitzReduction.EPilot.iform_self_nonneg (α - δ)
   rw [iform_add_left, iform_add_right, iform_add_right, iform_comm δ α, hαα, hδδ] at h1
   rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm δ α, hαα, hδδ] at h2
   rw [abs_le]
@@ -110,8 +93,8 @@ theorem exists_mem_closure_smul_eq_of_iform_ne_zero_simplyLaced {τ : Tag}
     fun β hβ => Subgroup.subset_closure ⟨β, hβ, rfl⟩
   obtain ⟨hαr, hαχ⟩ := hα
   obtain ⟨hδr, hδχ⟩ := hδ
-  have hαα := iform_self_eq_two_of_isRoot_simplyLaced hτ hαr
-  have hδδ := iform_self_eq_two_of_isRoot_simplyLaced hτ hδr
+  have hαα := Dickson.Sec6.I1431.excOth_iform_self hτ hαr
+  have hδδ := Dickson.Sec6.I1431.excOth_iform_self hτ hδr
   have hb := abs_iform_le_two_of_isRoot_simplyLaced hτ hαr hδr
   have hsub : iform (α - δ) (α - δ) = 4 - 2 * iform α δ := by
     rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm δ α, hαα, hδδ]
@@ -137,7 +120,7 @@ theorem exists_mem_closure_smul_eq_of_iform_ne_zero_simplyLaced {τ : Tag}
   ·
     have hne : α ≠ -δ := by
       intro e
-      rw [e, iform_neg_left_gram, hδδ] at hn
+      rw [e, Timmesfeld.CrossChar.iform_neg_fst, hδδ] at hn
       omega
     have hβ : IsRoot τ (α + δ) := isRoot_add_of_iform_neg hαr hδr hne (by omega)
     have hβχ : α + δ ∈ kernelRoots χ :=
@@ -224,7 +207,7 @@ theorem kernelBlocks_of_gram {τ : Tag} {S : Set (Fin τ.rank → ℤ)} (γ : Fi
   · obtain ⟨j, hj, -⟩ := huniq α hα
     exact ⟨j, hα, hj⟩
   · refine ⟨hneg α hα.1, ?_⟩
-    rw [iform_neg_left_gram]
+    rw [Timmesfeld.CrossChar.iform_neg_fst]
     exact neg_ne_zero.2 hα.2
   · refine Set.disjoint_left.2 fun α hα hα' => hjj' ?_
     exact (huniq α hα.1).unique hα.2 hα'.2

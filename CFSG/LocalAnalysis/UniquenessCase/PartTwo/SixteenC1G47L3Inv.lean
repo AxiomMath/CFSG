@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47L3Cls
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47L3Std
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,11 +12,6 @@ open scoped MatrixGroups Matrix
 
 open CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
 open CFSG.RankThree.SubgroupLists
-
-private theorem s16c1_G47_L3_blkMat_neg_one {F : Type} [Field F] :
-    blkMat (-1 : Matrix (Fin 2) (Fin 2) F) 1 = Matrix.diagonal ![-1, -1, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [blkMat]
 
 private theorem s16c1_G47_L3_blkMat_conj_fix {F : Type} [Field F]
     {Pm Pi Bm B'' N : Matrix (Fin 3) (Fin 3) F}
@@ -44,7 +40,7 @@ theorem s16c1_G47_L3_inner {F : Type} [Field F] [Finite F] (hF : Nat.card F = 5)
       (P : Matrix (Fin 3) (Fin 3) F) * negDiag3 F *
         ((P⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := by
     rw [ht0eq, show ((-1 : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -1 by simp,
-      s16c1_G47_L3_blkMat_neg_one (F := F), ← coe_negDiag3]
+      ASVolI.burnsideA315y_blkMat_neg_one (F := F), ← coe_negDiag3]
   have ht0GL : (t0 : GL (Fin 3) F) = P * negDiag3 F * P⁻¹ := by
     apply Units.ext
     rw [Units.val_mul, Units.val_mul]
@@ -101,7 +97,7 @@ theorem s16c1_G47_L3_inner {F : Type} [Field F] [Finite F] (hF : Nat.card F = 5)
       hblkcomm
     simp only [Units.val_mul, coe_blk, blkMat_mul, ulBlock_blkMat] at hul
     exact hul
-  obtain ⟨c, hc⟩ := s16c1_G47_sl2_cent_scalar (A0 : Matrix (Fin 2) (Fin 2) F) hA0comm
+  obtain ⟨c, hc⟩ := exists_smul_one_of_commute_sl (A0 : Matrix (Fin 2) (Fin 2) F) hA0comm
   have hY2 : Y * Y = 1 := by
     have hgg : (g : GL (Fin 3) F) * (g : GL (Fin 3) F) = 1 := by
       have h := congrArg (fun z : SL(3, F) => (z : GL (Fin 3) F)) hg2
@@ -136,7 +132,7 @@ theorem s16c1_G47_L3_inner {F : Type} [Field F] [Finite F] (hF : Nat.card F = 5)
       ring
     have hblkA0 : blk A0 = negDiag3 F := by
       apply Units.ext
-      rw [coe_blk, hdetA0, hA0neg, inv_one, s16c1_G47_L3_blkMat_neg_one (F := F),
+      rw [coe_blk, hdetA0, hA0neg, inv_one, ASVolI.burnsideA315y_blkMat_neg_one (F := F),
         coe_negDiag3]
     have hYneg : Y = negDiag3 F := by rw [← hA0, hblkA0]
     have hgGL : (g : GL (Fin 3) F) = (t0 : GL (Fin 3) F) := by

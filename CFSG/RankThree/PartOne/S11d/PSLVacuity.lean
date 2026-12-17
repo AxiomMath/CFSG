@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.TCX.RankInterface
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdRank
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.RankThree.PartOne.TCX.Interface
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,7 +17,6 @@ namespace CFSG.RankThree.PartOne
 open Subgroup CFSG CFSG.Blueprint CFSG.RankThree.PartOne.Sec66T CFSG.RankThree.PartOne.FieldFix
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel projectiveSpecialLinearGroupEquivStatedProj)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
 
 section Arith
@@ -31,19 +33,6 @@ theorem dvd_pow_sub_one_iff_of_eq_pow {p q Q : ℕ} (hp : p.Prime) (hq : 0 < q) 
   have hqj : 1 ≤ q ^ j := Nat.one_le_pow _ _ hq
   rw [← (Nat.modEq_iff_dvd' hQj), ← (Nat.modEq_iff_dvd' hqj)]
   exact ⟨fun h => h.trans h2, fun h => h.trans h2.symm⟩
-
-theorem dvd_pow_pred_sub_one {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q) : p ∣ q ^ (p - 1) - 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hq : (q : ZMod p) ≠ 0 := by
-    rwa [Ne, ZMod.natCast_eq_zero_iff]
-  have h1 : ((q : ZMod p)) ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one hq
-  have hq1 : 1 ≤ q ^ (p - 1) := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero (by
-    rintro rfl
-    exact hpq (dvd_zero p)))
-  rw [← (Nat.modEq_iff_dvd' hq1)]
-  rw [← ZMod.natCast_eq_natCast_iff]
-  push_cast
-  exact h1.symm
 
 end Arith
 
@@ -64,7 +53,7 @@ theorem center_eq_bot_of_nonLocalized {E : Subgroup T} (hNL : NonLocalized E) :
     show (a : T) * b = b * a
     have := (Subgroup.mem_center_iff.mp ha) b
     exact congrArg Subtype.val this.symm
-  refine hNL Z hZne hsolv (le_normalizer_of_conj_mem E Z ?_)
+  refine hNL Z hZne hsolv (le_normalizer_of_forward E Z ?_)
   rintro x hx _ ⟨c, hc, rfl⟩
   have := (Subgroup.mem_center_iff.mp hc) ⟨x, hx⟩
   refine ⟨c, hc, ?_⟩
@@ -80,7 +69,7 @@ theorem exists_fixRes_equiv_projectiveSL [Finite T] {n f₀ : ℕ} {α : MulAut 
   have hZ : Subgroup.center ↥(fixRes α) = ⊥ := center_eq_bot_of_nonLocalized hNL
   rcases hX with h | ⟨ht, -⟩
   · have hM : LieModel ↥(fixRes α) .PSL n 2 f₀ :=
-      lieModel_of_mulEquiv (centerQuotientEquivSelf hZ) h
+      LieModel.of_mulEquiv (centerQuotientEquivSelf hZ) h
     obtain ⟨hadm, k, _, _, hk, ⟨e0⟩⟩ := (lieModel_classical_iff (by decide)).mp hM
     let e : ↥(fixRes α) ≃* projectiveSL n k :=
       (e0.trans (projectiveSpecialLinearGroupEquivStatedProj n k).symm).trans

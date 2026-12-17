@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthE1TripleLevi
 public import CFSG.RankThree.GF2n.Smith81.OrthE1TripleGlue
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Sp4Levi
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -476,16 +480,12 @@ section Vectors
 
 variable {K : Type} [Field K]
 
-theorem lv2_mulVec_dot {n : Type} [Fintype n] (M : Matrix n n K) (v x : n → K) :
-    (M *ᵥ v) ⬝ᵥ x = v ⬝ᵥ (Mᵀ *ᵥ x) := by
-  rw [dotProduct_comm, Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, dotProduct_comm]
-
 theorem lv2_sympPair_mul (g : ↥(StatedSp 2 K)) (v w : Fin 2 ⊕ Fin 2 → K) :
     sympPair 2 K (lv2m g *ᵥ v) (lv2m g *ᵥ w) = sympPair 2 K v w := by
   have h : (lv2m g)ᵀ * Matrix.fromBlocks 0 1 (-1) 0 * lv2m g =
       Matrix.fromBlocks 0 1 (-1) 0 := StatedAPI.mem_statedSp_iff.mp g.2
   unfold sympPair
-  rw [lv2_mulVec_dot, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, h]
+  rw [mulVec_dotProduct_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, h]
 
 theorem lv2_sympPair_elim (x y x' y' : Fin 2 → K) :
     sympPair 2 K (Sum.elim x y) (Sum.elim x' y') = x ⬝ᵥ y' - y ⬝ᵥ x' := by
@@ -767,12 +767,6 @@ theorem lv2_eq_of_two_group {G : Type*} [Group G] [Finite G] (T H N : Subgroup G
   have hle : Nat.card H ≤ q := lv2_card_dvd_le hq2 hq4 (by rw [← hT]; exact hd1) hm
   exact Subgroup.eq_of_le_of_card_ge hNH (by omega)
 
-theorem lv2_two_dvd_card [Finite K] [CharP K 2] : 2 ∣ Nat.card K := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hcard⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hcard]
-  exact dvd_pow_self 2 (PNat.ne_zero n)
-
 theorem lv2_step2 [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) (𝔄 : Subgroup ↥(StatedSp 2 K))
     (hN : lv2N K ≤ 𝔄) (hcard : Nat.card 𝔄 = Nat.card K * (Nat.card K ^ 2 - 1))
     (W : ↥(StatedSp 2 K)) (hW : W ∈ 𝔄) (c a : Fin 2 → K) (hc : c ≠ 0) (ha : a ≠ 0)
@@ -786,7 +780,7 @@ theorem lv2_step2 [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) (𝔄 : Subgrou
   have hWK : W * n * W⁻¹ ∈ Kp := by
     refine Subgroup.mem_inf.mpr ⟨lv2_conj_N_mem_K W c a hc hWc n hn, ?_⟩
     exact 𝔄.mul_mem (𝔄.mul_mem hW (hN hn)) (𝔄.inv_mem hW)
-  have hq2 : 2 ∣ Nat.card K := lv2_two_dvd_card
+  have hq2 : 2 ∣ Nat.card K := CFSG.two_dvd_card
   have heq := lv2_eq_of_two_group 𝔄 Kp (lv2N K) hNK hKle hexp (Nat.card K) hq2 hK hcard
     (lv2N_card)
   rw [← heq] at hWK
@@ -1191,7 +1185,7 @@ theorem lv2_core [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) (𝔄 : Subgroup
       funext i
       have := congrFun h1 (Sum.inl i)
       simpa using this
-    exact hwk (lv2_step2 hK 𝔄 hN (hcard.trans (card_SL2_eq K)) w hw c (P *ᵥ c) hc ha hWc k hk)
+    exact hwk (lv2_step2 hK 𝔄 hN (hcard.trans (LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K)) w hw c (P *ᵥ c) hc ha hWc k hk)
   · have hW' := lv2_step3 𝔄 hN hcard w hw P Q R T hWm hdet
     obtain ⟨S, hS, hiff⟩ := hW'
     exact lv2_step4 hK 𝔄 S hS hiff

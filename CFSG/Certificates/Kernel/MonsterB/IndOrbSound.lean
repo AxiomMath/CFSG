@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.MonsterB.IndOrb
 public import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -9,21 +10,14 @@ namespace CFSG.KC.IndOrb
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.U6Orb CFSG.Monster.B.TwoA.Census
 
-theorem orB_eq_true {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [orB]
-
 theorem anyL_iff {α : Type} (f : α → Bool) (L : List α) :
     anyL f L = true ↔ ∃ x ∈ L, f x = true := by
   induction L with
   | nil => simp [anyL]
   | cons x L ih =>
     change orB (f x) (anyL f L) = true ↔ _
-    rw [orB_eq_true, ih]
+    rw [Sporadic.Co1.Module.Odd.orB73, ih]
     simp
-
-theorem bIf_true {c t : Bool} (h : bIf(c, t, true) = true) (hc : c = true) : t = true := by
-  subst hc
-  exact h
 
 section Perm
 
@@ -31,7 +25,7 @@ variable {P w I wI N : ℕ}
 
 theorem invTabOK_sound (h : invTabOK P w I wI N = true) :
     ∀ p < N, fget P p w < N ∧ fget I (fget P p w) wI = p := by
-  simp only [invTabOK, strictB_eq, allN_iff, andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [invTabOK, strictB_eq, allN_iff, SortTree.andB_true_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
 theorem pt_inj (h : invTabOK P w I wI N = true) {p q : ℕ} (hp : p < N) (hq : q < N)
@@ -80,7 +74,7 @@ theorem orbL_getElem {o n j : ℕ} (hj : j < (orbL P w o n).length) :
 
 theorem inOrb_iff {o n x : ℕ} :
     inOrb I wI N o n x = true ↔ x < N ∧ o ≤ fget I x wI ∧ fget I x wI < o + n := by
-  simp only [inOrb, andB_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.add_eq]
+  simp only [inOrb, SortTree.andB_true_iff, Nat.blt_eq, Nat.ble_eq, Nat.add_eq]
 
 theorem mem_orb (h : invTabOK P w I wI N = true) {o n x : ℕ} (hon : o + n ≤ N) :
     x ∈ orbL P w o n ↔ inOrb I wI N o n x = true := by
@@ -116,16 +110,6 @@ theorem orbL_perm (h : invTabOK P w I wI N = true) : (orbL P w 0 N).Perm (List.r
 
 end Perm
 
-theorem mergeSort_eq_of_perm {l₁ l₂ : List ℕ} (h : l₁.Perm l₂) :
-    (l₁.mergeSort fun a b => decide (a ≤ b)) = l₂.mergeSort fun a b => decide (a ≤ b) := by
-  have hs : ∀ l : List ℕ, (l.mergeSort fun a b => decide (a ≤ b)).Pairwise (· ≤ ·) := fun l =>
-    (List.pairwise_mergeSort (le := fun a b : ℕ => decide (a ≤ b))
-      (fun a b c hab hbc => by simp only [decide_eq_true_eq] at *; omega)
-      (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) l).imp
-      fun h => by simpa using h
-  exact List.Perm.eq_of_pairwise' (hs l₁) (hs l₂)
-    ((List.mergeSort_perm _ _).trans (h.trans (List.mergeSort_perm _ _).symm))
-
 theorem mergeSort_range (N : ℕ) :
     ((List.range N).mergeSort fun a b => decide (a ≤ b)) = List.range N :=
   List.mergeSort_of_pairwise (List.pairwise_lt_range.imp fun h => by simpa using le_of_lt h)
@@ -138,7 +122,7 @@ theorem orbOK_sound (h : orbOK act ng P w o n D wE root = true) :
     fget P o w = root ∧ (∀ i < n, ∀ k < ng, tabE ng wE D i k < n ∧
       fget P (o + tabE ng wE D i k) w = act k (fget P (o + i) w)) ∧
       CFSG.KC.Bfs.replayOK (tabE ng wE D) ng n = true := by
-  simp only [orbOK, strictB_eq, allN_iff, andB_eq_true, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h
+  simp only [orbOK, strictB_eq, allN_iff, SortTree.andB_true_iff, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h
   exact ⟨h.1, h.2.1, h.2.2⟩
 
 theorem orbOK_edge (h : orbOK act ng P w o n D wE root = true) {i k : ℕ} (hi : i < n)
@@ -186,7 +170,7 @@ end Orbit
 
 theorem rangeOK_sound {G N M b o : ℕ} (h : rangeOK G N M b o = true) :
     (∀ i < N, fget G i 12 < N) ∧ ∀ i < M, b ≤ fget G (o + i) 12 := by
-  simp only [rangeOK, strictB_eq, allN_iff, andB_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.add_eq] at h
+  simp only [rangeOK, strictB_eq, allN_iff, SortTree.andB_true_iff, Nat.blt_eq, Nat.ble_eq, Nat.add_eq] at h
   exact h
 
 theorem gen2_zero (G0 G1 : ℕ) : gen2 G0 G1 0 = G0 := rfl
@@ -207,7 +191,7 @@ theorem fixOK_sound {G0 G1 : ℕ} {WS : List (List ℕ)} {cs : List ℕ} {P w o 
     (h : fixOK G0 G1 WS cs P w o n b = true) :
     ∀ j < n, fget P (o + j) w ∈ cs ∨
       ∃ wd ∈ WS, wordT G0 G1 wd (b + fget P (o + j) w) ≠ b + fget P (o + j) w := by
-  simp only [fixOK, strictB_eq, allN_iff, orB_eq_true, anyL_iff, Nat.beq_eq, notB_eq,
+  simp only [fixOK, strictB_eq, allN_iff, Sporadic.Co1.Module.Odd.orB73, anyL_iff, Nat.beq_eq, O8.PA.ctNotB_eq,
     Bool.not_eq_true', Nat.add_eq] at h
   intro j hj
   rcases h j hj with ⟨c, hc, e⟩ | ⟨wd, hw, e⟩
@@ -225,31 +209,21 @@ theorem keyOK_sound {H m S I wI N o n : ℕ} (h : keyOK H m S I wI N o n = true)
     ∀ i < m, inOrb I wI N o n (fget H i 12) = true ∧
       fget S (fget H i 12) 12 = fget H (m + i) 12 ∧
       (i + 1 < m → fget H i 12 < fget H (i + 1) 12) := by
-  simp only [keyOK, strictB_eq, allN_iff, andB_eq_true, Nat.beq_eq, Nat.add_eq] at h
+  simp only [keyOK, strictB_eq, allN_iff, SortTree.andB_true_iff, Nat.beq_eq, Nat.add_eq] at h
   intro i hi
   obtain ⟨h1, h2, h3⟩ := h i hi
   refine ⟨h1, h2, fun hi' => ?_⟩
-  have := bIf_true h3 (by rw [Nat.blt_eq]; exact hi')
+  have := CertificateChecks.KernelO8.bImp h3 (by rw [Nat.blt_eq]; exact hi')
   rwa [Nat.blt_eq] at this
-
-theorem strictMono_of_step {f : ℕ → ℕ} {m : ℕ} (h : ∀ i, i + 1 < m → f i < f (i + 1)) :
-    ∀ i j, i < j → j < m → f i < f j := by
-  intro i j hij hjm
-  induction j with
-  | zero => omega
-  | succ j ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hij with hij | rfl
-    · exact lt_trans (ih hij (by omega)) (h j hjm)
-    · exact h i hjm
 
 theorem nodup_keys {f : ℕ → ℕ} {m : ℕ} (h : ∀ i, i + 1 < m → f i < f (i + 1)) :
     ((List.range m).map f).Nodup := by
   refine List.Nodup.map_on (fun i hi j hj e => ?_) List.nodup_range
   rw [List.mem_range] at hi hj
   rcases lt_trichotomy i j with hij | rfl | hij
-  · exact absurd e (ne_of_lt (strictMono_of_step h i j hij hj))
+  · exact absurd e (ne_of_lt (inc_of_succ h i j hij hj))
   · rfl
-  · exact absurd e (ne_of_gt (strictMono_of_step h j i hij hi))
+  · exact absurd e (ne_of_gt (inc_of_succ h j i hij hi))
 
 theorem mem_of_subset_nodup {l₁ l₂ : List ℕ} (hs : l₁ ⊆ l₂) (hn : l₁.Nodup)
     (hl : l₂.length ≤ l₁.length) {x : ℕ} (hx : x ∈ l₂) : x ∈ l₁ :=
@@ -263,13 +237,6 @@ theorem foldl_set_get_of_not_mem :
     rw [List.map_cons, List.mem_cons, not_or] at hx
     rw [List.foldl_cons, foldl_set_get_of_not_mem l _ hx.2]
     simp only [Array.set!_eq_setIfInBounds, getElem!_def, Array.getElem?_setIfInBounds_ne (Ne.symm hx.1)]
-
-theorem foldl_set_size :
-    ∀ (l : List (ℕ × ℕ)) (t : Array ℕ), (l.foldl (fun t p => t.set! p.1 p.2) t).size = t.size
-  | [], _ => rfl
-  | q :: l, t => by
-    rw [List.foldl_cons, foldl_set_size l]
-    simp
 
 theorem foldl_set_get :
     ∀ (l : List (ℕ × ℕ)) (t : Array ℕ), (l.map Prod.fst).Nodup → ∀ p ∈ l, p.1 < t.size →
@@ -289,7 +256,7 @@ theorem sigOK_sound {G0 G1 b P o n D S T ZI N oz nz : ℕ}
       fget T (fget S (fget P (o + j) 12) 12) 12 = fget P (o + j) 12 ∧
       ∀ g < 2, fget S (fget P (o + tabE 2 12 D j g) 12) 12 =
         zActK G0 G1 b g (fget S (fget P (o + j) 12) 12) := by
-  simp only [sigOK, strictB_eq, allN_iff, andB_eq_true, Nat.beq_eq, Nat.add_eq] at h
+  simp only [sigOK, strictB_eq, allN_iff, SortTree.andB_true_iff, Nat.beq_eq, Nat.add_eq] at h
   exact h
 
 theorem tauOK_sound {G0 G1 b P o n T ZI N : ℕ} (h : tauOK G0 G1 b P o n T ZI N = true) :
@@ -298,7 +265,7 @@ theorem tauOK_sound {G0 G1 b P o n T ZI N : ℕ} (h : tauOK G0 G1 b P o n T ZI N
       fget T (fget P (o + j) 12) 12 ≠ fget P (o + j) 12 ∧
       ∀ g < 2, fget T (zActK G0 G1 b g (fget P (o + j) 12)) 12 =
         zActK G0 G1 b g (fget T (fget P (o + j) 12) 12) := by
-  simp only [tauOK, strictB_eq, allN_iff, andB_eq_true, Nat.beq_eq, Nat.add_eq, notB_eq,
+  simp only [tauOK, strictB_eq, allN_iff, SortTree.andB_true_iff, Nat.beq_eq, Nat.add_eq, O8.PA.ctNotB_eq,
     Bool.not_eq_true'] at h
   intro j hj
   obtain ⟨h1, h2, h3, h4⟩ := h j hj
@@ -315,7 +282,7 @@ theorem backOK_sound {C P o n b a S I N oz nz : ℕ} (h : backOK C P o n b a S I
     ∀ j < n, a ≤ fget C (b + fget P (o + j) 12) 12 ∧
       inOrb I 12 N oz nz (fget C (b + fget P (o + j) 12) 12 - a) = true ∧
       fget S (fget C (b + fget P (o + j) 12) 12 - a) 12 = fget P (o + j) 12 := by
-  simp only [backOK, strictB_eq, allN_iff, andB_eq_true, Nat.beq_eq, Nat.ble_eq, Nat.add_eq,
+  simp only [backOK, strictB_eq, allN_iff, SortTree.andB_true_iff, Nat.beq_eq, Nat.ble_eq, Nat.add_eq,
     Nat.sub_eq] at h
   exact h
 

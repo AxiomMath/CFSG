@@ -220,7 +220,7 @@ theorem i271on_good_lifts {S : Type} [Group S] [Finite S] (q : GM →* S) (hq : 
   have hU81 : Nat.card U = 81 := by
     rw [hU, on25_card_comap q hq W', hker3, hW'27]
   obtain ⟨A₀, hA₀U, hA₀⟩ := on25_exists_E27 hU81
-  have hzA : zG ∈ A₀ := on25_E27_contains_z hA₀
+  have hzA : zG ∈ A₀ := CFSG.RankThree.Native.ONTriple.zG_mem_E27 hA₀
   have hkerA : q.ker ≤ A₀ := by rw [hker]; exact Subgroup.zpowers_le.2 hzA
   have hAcard : Nat.card A₀ = Nat.card (A₀.map q) * 3 := by
     have h := on25_card_comap q hq (A₀.map q)

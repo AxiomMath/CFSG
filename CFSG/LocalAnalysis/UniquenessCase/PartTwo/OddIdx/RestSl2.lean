@@ -3,22 +3,13 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1R925Defs
 public import CFSG.RankThree.SubgroupLists.SL2Perfect
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.OddIdx
 
 open Subgroup
-
-private theorem oddIdxRest_three_dvd_sq_sub_one {q : ℕ} (h : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have h0 : 0 < q := Nat.pos_of_ne_zero (by rintro rfl; exact h (dvd_zero 3))
-  have h1 : q ^ 2 % 3 = 1 := by
-    have hne : q % 3 ≠ 0 := fun h0 => h (Nat.dvd_of_mod_eq_zero h0)
-    have hlt : q % 3 < 3 := Nat.mod_lt q (by norm_num)
-    have : q % 3 = 1 ∨ q % 3 = 2 := by omega
-    rcases this with h' | h' <;> rw [Nat.pow_mod, h']
-  have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ h0
-  omega
 
 private theorem oddIdxRest_card_center_sl2_dvd_two (F : Type) [Field F] :
     Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) ∣ 2 := by
@@ -46,7 +37,7 @@ theorem oddIdxRest_card_eq_four_or_five {F : Type} [Field F] [Finite F] (h4 : 4 
     (hcat : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) ∣ 51840 ∨
       ¬ 3 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F)) :
     Nat.card F = 4 ∨ Nat.card F = 5 := by
-  have h3sq : 3 ∣ Nat.card F ^ 2 - 1 := oddIdxRest_three_dvd_sq_sub_one h3
+  have h3sq : 3 ∣ Nat.card F ^ 2 - 1 := rest_three_dvd_sq_sub_one h3
   have hc : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) ∣ 2 :=
     oddIdxRest_card_center_sl2_dvd_two F
   have hcard : Nat.card F * (Nat.card F ^ 2 - 1) =

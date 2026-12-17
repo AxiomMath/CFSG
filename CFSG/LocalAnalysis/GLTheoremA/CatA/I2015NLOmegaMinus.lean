@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaMinus
 import CFSG.SignalizerFunctorTheorem.NonLocal.OrthContract
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldOrthogonal
 import CFSG.HardMathSupport.Lang.Proving.OrthogonalFieldDescentOdd
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalSubfieldBY
 
 public section
 
@@ -74,7 +75,7 @@ theorem omegaMinus_nlWitness_outer {G : Type} [Group G] {n f : ℕ}
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hαin ((OuterAutomorphisms.congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   have hE : β ∈ matrixProjectiveImage Q := by
@@ -119,7 +120,7 @@ theorem omegaMinus_nlWitness_phi {l n : ℕ} (hl : 4 ≤ l) (hn : 1 ≤ n) {K : 
     (hf : f ∈ LargeEvenPhiQ (l - 1) b c
       (LargeEvenProjMk (LargeEvenOmega (LargeEvenQMinus (l - 1) b c))))
     (hord : orderOf f = p) : NLWitness f := by
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hcl := statedClassicalModel_omegaMinus l n hK b c hirr ⟨Nat.prime_two, hn, hl⟩
   have hαp : f ^ p = 1 := hord ▸ pow_orderOf_eq_one f
   have hαin : f ∉ OuterAutomorphisms.inner

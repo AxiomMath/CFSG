@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKA6
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -30,7 +31,7 @@ theorem shape_of_comm_line [CharP K 2] {T : M →+ M} {σ : K →+* K}
     rw [hk] at h
     have h' : (α ^ 2 ^ k - 1) • u₀ + (0 : K) • u₁ = 0 := by
       rw [zero_smul, add_zero, sub_smul, one_smul, ← h, sub_self]
-    exact KA.eq_one_of_pow_two_pow (sub_eq_zero.mp (hind _ _ h').1)
+    exact eq_one_of_pow_two_pow (sub_eq_zero.mp (hind _ _ h').1)
   have hA : ∀ c, σ c * α = c := by
     by_contra hne
     push Not at hne
@@ -80,7 +81,7 @@ theorem shape_of_comm_line [CharP K 2] {T : M →+ M} {σ : K →+* K}
   have h2 : (-b) • u₀ + (1 - γ ^ 2 ^ k) • u₁ = 0 := by
     calc (-b) • u₀ + (1 - γ ^ 2 ^ k) • u₁ = u₁ - (b • u₀ + γ ^ 2 ^ k • u₁) := by module
       _ = 0 := by rw [← hb, sub_self]
-  exact (KA.eq_one_of_pow_two_pow (sub_eq_zero.mp (hind _ _ h2).2).symm)
+  exact (eq_one_of_pow_two_pow (sub_eq_zero.mp (hind _ _ h2).2).symm)
 
 omit [AddCommGroup M] in
 theorem iterate_eq_of_intertwine {W : Type*} [Group W] {f : W → M} {T : M → M} {τ : MulAut W}

@@ -28,7 +28,7 @@ theorem z18_exists_V2 (h : L41GPh15 t L S x₁ x₂ lam rho) :
   have hMH : l41M t x₁ x₂ rho ≤ H := by
     intro m hm
     rw [hH]
-    exact mem_normalizer_of_conj_mem (fun y hy => h.mbasic.normal_Y.2 m hm y hy)
+    exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun y hy => h.mbasic.normal_Y.2 m hm y hy)
   have hV1H : l41V1 t x₁ x₂ rho lam ≤ H := (z18_V1_le_M h).trans hMH
   have hQ' : IsPGroup 2 ((l41V1 t x₁ x₂ rho lam).subgroupOf H) :=
     h.q1facts.V1_pGroup.comap_subtype

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLinNormal
 public import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLinMat
 public import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLinArith
 public import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLinIndex
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -124,9 +125,9 @@ theorem not_exists_injective_hom (N r m : ℕ) (hN : N = 8 ∨ N = 9) (hr : 2 �
   obtain ⟨hD1, hD2⟩ := card_preU1_le N r m hN hr hrm ψ hψ
   have hpos : 0 < Nat.card (preU1 ψ) := Nat.card_pos
   have hd1 : padicValNat 2 (Nat.card (preU1 ψ)) ≤ N - 1 :=
-    padicValNat_le_of_le_two_pow hpos hD1
+    padicValNat_two_le hpos hD1
   have hd2 : N = 8 → r = 4 → padicValNat 2 (Nat.card (preU1 ψ)) ≤ 1 := fun h8 h4 =>
-    padicValNat_le_of_le_two_pow hpos (by simpa using hD2 h8 h4)
+    padicValNat_two_le hpos (by simpa using hD2 h8 h4)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hval := padicValNat_card_le_comap 2 ψ (u1 (N - 2))
   have h1 : padicValNat 2 (Nat.card ((u1 (N - 2)).comap ψ)) =

@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.LyonsAS4Subgroup
 public import CFSG.Sporadic.Recognition.LyonsAS4Local
 public import CFSG.GH74.GLS.Stage12.McLCover
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,13 +20,6 @@ abbrev CentQuot {G : Type*} [Group G] (x : G) : Type _ :=
   ↥(centralizer ({x} : Set G)) ⧸
     zpowers (⟨x, self_mem_centralizer_singleton x⟩ : ↥(centralizer ({x} : Set G)))
 
-theorem zpow_cases {K : Type*} [Group K] {x : K} (hx : x ^ 3 = 1) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x ∨ x ^ k = x ^ 2 := by
-  have h3 : x ^ (3 : ℤ) = 1 := by simpa using hx
-  rw [zpow_eq_zpow_emod k h3]
-  have : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases this with h | h | h <;> rw [h] <;> simp
-
 theorem zpow_eq_one_of_zpow_two_mul {K : Type*} [Group K] {x : K} (hx : x ^ 3 = 1) (hx1 : x ≠ 1)
     {k : ℤ} (h : x ^ (2 * k) = 1) : x ^ k = 1 := by
   have hx2 : x ^ 2 ≠ 1 := by
@@ -33,7 +27,7 @@ theorem zpow_eq_one_of_zpow_two_mul {K : Type*} [Group K] {x : K} (hx : x ^ 3 = 
     apply hx1
     calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
       _ = 1 := by rw [hx, h2]; group
-  rcases zpow_cases hx k with h1 | h1 | h1
+  rcases zpow_eq_of_pow_three hx k with h1 | h1 | h1
   · exact h1
   · exfalso
     apply hx2
@@ -84,7 +78,7 @@ theorem toQuot_apply (D : LyData G t ρ) (hx3 : x ^ 3 = 1) (hx : ρ x = x1p)
 theorem zpow_eq_one_of_mem_Lsub (hx3 : x ^ 3 = 1) (hx : ρ x = x1p) {k : ℤ}
     (h : x ^ k ∈ IsCover11.Lsub ρ) : x ^ k = 1 := by
   have hl0 : ρ (x ^ k) 0 = 0 := (mem_fix012.1 (IsCover11.mem_Lsub.1 h)).1
-  rcases zpow_cases hx3 k with h1 | h1 | h1
+  rcases zpow_eq_of_pow_three hx3 k with h1 | h1 | h1
   · exact h1
   · rw [h1, hx] at hl0
     exact absurd hl0 (by decide)
@@ -188,7 +182,7 @@ theorem isDoubleCoverOfAlt_centralizer_quot (D : LyData G t ρ) (hx3 : x ^ 3 = 1
     (hx : ρ x = x1p) :
     IsDoubleCoverOfAlt ↥(centralizer ({tQuot x} : Set (CentQuot (x : G)))) 8 := by
   have h1 : IsDoubleCoverOfAlt ↥(IsCover11.Lsub ρ) 8 := D.cover.isDoubleCoverOfAlt_Lsub
-  exact isDoubleCoverOfAlt_congr
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv
     ((MonoidHom.ofInjective (D.toQuot_injective hx3 hx)).trans
       (MulEquiv.subgroupCongr (D.range_toQuot hx3 hx))) h1
 

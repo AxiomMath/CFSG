@@ -35,7 +35,7 @@ private theorem exists_kgPieces_POmegaPlus {G : Type} [Group G] [Finite G] {n f 
       ∀ J ∈ 𝒥, GGRCSKGPiece (ψ.range ⊓ Subgroup.centralizer {r}) E J := by
   have hn : 3 ≤ n := by omega
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hker hC hr hEinn
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

@@ -490,20 +490,20 @@ theorem burnsideF48d_e_apply {l l' : ℕ} (hl : l < 28) (hl' : l' < 28) :
   rw [burnsideF48d_e, Finsupp.single_apply]
   by_cases h : l' = l
   · rw [ite_eq_left (by rw [h]), ite_eq_left h]
-  · rw [ite_eq_right (fun h' => h (burnsideF48d_label_inj hl' hl h')), ite_eq_right h]
+  · rw [ite_eq_right (fun h' => h (burnsideF48d_label_inj hl hl' h').symm), ite_eq_right h]
 
 theorem burnsideF48d_Ψ_apply (r : Fin 154 → ZMod 3) {l : ℕ} (hl : l < 28) :
     burnsideF48d_Ψ ω r (toLabel burnsideF48d_hC (burnsideF48d_idx l)) =
       burnsideF48d_z K (r ⟨3 * l, by omega⟩) + burnsideF48d_z K (r ⟨3 * l + 1, by omega⟩) * ω +
         burnsideF48d_z K (r ⟨3 * l + 2, by omega⟩) * ω ^ 2 := by
-  rw [burnsideF48d_Ψ_eq, Finsupp.finsetSum_apply,
+  rw [burnsideF48d_Ψ_eq, sum_apply,
     Finset.sum_eq_single_of_mem l (Finset.mem_range.2 hl) (fun l' hl' hne => by
-      rw [Finsupp.finsetSum_apply]
+      rw [sum_apply]
       refine Finset.sum_eq_zero fun j _ => ?_
-      rw [Finsupp.smul_apply, Finsupp.smul_apply, burnsideF48d_e_apply hl (Finset.mem_range.1 hl'),
+      rw [smul_apply, smul_apply, burnsideF48d_e_apply hl (Finset.mem_range.1 hl'),
         ite_eq_right hne, smul_zero, smul_zero]),
-    Finsupp.finsetSum_apply]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Finsupp.smul_apply,
+    sum_apply]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, smul_apply,
     burnsideF48d_e_apply hl hl, ite_true, smul_eq_mul, mul_one, pow_zero, pow_one]
   rw [dite_eq_left (by omega : 3 * l + 0 < 154), dite_eq_left (by omega : 3 * l + 1 < 154),
     dite_eq_left (by omega : 3 * l + 2 < 154)]

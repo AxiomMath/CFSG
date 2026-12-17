@@ -53,7 +53,7 @@ theorem false_of_swap_g2
   obtain ⟨b⟩ := CFSG.TauCetiBridge.Even.untwistedBridgeEven_G2 q hv hqp
     (GaloisField 2 f) hKq
   have : CharP (GaloisField 2 f) 2 :=
-    CFSG.Quasithin.B42G2Id.charP_two_of_card hF
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨c⟩ := CFSG.Quasithin.B42G2Id.nonempty_quasithinG2_mulEquiv_adjointQuotient
     (K := GaloisField 2 f) hF hf
   have e : ↥L ≃* ↥(CFSG.Open.quasithinG2 (GaloisField 2 f)) :=
@@ -79,7 +79,7 @@ theorem false_of_swap_g2
       · simp [ψ, MulAut.conj_apply]
         group
   have hLmap : L.map ψ.toMonoidHom = L :=
-    CFSG.QuasiDihedralFusion.map_conj_eq_of_normal (K := L) t
+    CFSG.QuasiDihedralFusion.map_conj_eq_of_normal (H := L) t
   have hSmap : (T ⊓ L).map ψ.toMonoidHom = T ⊓ L := by
     rw [Subgroup.map_inf_eq T L ψ.toMonoidHom ψ.injective, hTmap, hLmap]
   have hTmapχ : T.map χ.toMonoidHom = T := by
@@ -93,7 +93,7 @@ theorem false_of_swap_g2
       · simp [χ]
         group
   have hLmapχ : L.map χ.toMonoidHom = L :=
-    CFSG.QuasiDihedralFusion.map_conj_eq_of_normal (K := L) t⁻¹
+    CFSG.QuasiDihedralFusion.map_conj_eq_of_normal (H := L) t⁻¹
   have hS : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     CFSG.Quasithin.Shult.isSylowTwoOf_inf_normal hT
   have hM0 : (T ⊓ L) ≤ P ∧ P < L ∧

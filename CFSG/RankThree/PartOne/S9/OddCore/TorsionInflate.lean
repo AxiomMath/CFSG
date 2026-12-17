@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -110,7 +111,7 @@ theorem fixedRankTwo_of_order_five (hET32 : ExtraspecialThirtyTwoFixedRankTwoAct
     (fun x hx => by
       obtain ⟨a, c⟩ := x
       exact prod_mem_normalizer_map_inl (hAR (Subgroup.mem_prod.1 hx).1) c)
-    (isExtraspecialPGroup_of_mulEquiv (R.equivMapOfInjective ι hιinj) hR)
+    (FixedRank36.isExtraspecialPGroup_of_equiv (R.equivMapOfInjective ι hιinj) hR)
     (by rw [Subgroup.card_map_of_injective hιinj, hR32])
     ⟨ι a, hιA a haA, by
       rw [inSubgroup_center_map ι hιinj R]

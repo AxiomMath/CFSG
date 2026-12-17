@@ -73,7 +73,7 @@ theorem nonempty_quotient_equiv {V J : Subgroup G} (hV : IsElemAbelian 2 V)
   obtain ⟨ρ, hρs, hρ1⟩ := exists_autI_hom hV hJN
   have hker : CFSG.pCore 2 ↥J = ρ.ker := by
     ext x
-    rw [MonoidHom.mem_ker, hρ1, ← C1Pack.coe_mem_pCoreOf_iff J x, ← hCJ]
+    rw [MonoidHom.mem_ker, hρ1, ← U3.GC137.mem_pCoreOf_iff_gc J x, ← hCJ]
     exact ⟨fun h => h.2, fun h => ⟨x.2, h⟩⟩
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hker).trans
     (QuotientGroup.quotientKerEquivOfSurjective ρ hρs)).trans e⟩
@@ -88,7 +88,7 @@ theorem exists_quotient_oTwoZIn {V J : Subgroup G} (hV : IsElemAbelian 2 V)
     ∃ φ : ↥J →* S, Function.Surjective φ ∧ φ.ker = (oTwoZIn J).subgroupOf J := by
   obtain ⟨ρ, hρs, hρ1⟩ := exists_autI_hom hV hJN
   have hOle : CFSG.pCore 2 ↥J ≤ ρ.ker := fun x hx =>
-    (hρ1 x).mpr (hO ((C1Pack.coe_mem_pCoreOf_iff J x).mpr hx))
+    (hρ1 x).mpr (hO ((U3.GC137.mem_pCoreOf_iff_gc J x).mpr hx))
   set mk := QuotientGroup.mk' (CFSG.pCore 2 ↥J) with hmk
   have key : ∀ j : ↥J, (j : G) ∈ Subgroup.centralizer (V : Set G) ↔
       mk j ∈ Subgroup.center (↥J ⧸ CFSG.pCore 2 ↥J) := by
@@ -106,13 +106,13 @@ theorem exists_quotient_oTwoZIn {V J : Subgroup G} (hV : IsElemAbelian 2 V)
         have hk' : k⁻¹ * ⟨x, hx⟩ ∈ CFSG.pCore 2 ↥J := by
           rw [hmk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkx
           exact hkx
-        have h1 := hO ((C1Pack.coe_mem_pCoreOf_iff J _).mpr hk')
+        have h1 := hO ((U3.GC137.mem_pCoreOf_iff_gc J _).mpr hk')
         have h2 := (hρ1 k).mp hk
         have e1 : x = (k : G) * ((k⁻¹ * ⟨x, hx⟩ : ↥J) : G) := by
           rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
         rw [e1]
         exact Subgroup.mul_mem _ h2 h1
-      exact Ch11.SecA.le_center_of_normal_ne_top hQ hNt ⟨j, (hρ1 j).mpr hj, rfl⟩
+      exact RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hNt ⟨j, (hρ1 j).mpr hj, rfl⟩
     · intro hj
       set ρb := QuotientGroup.lift (CFSG.pCore 2 ↥J) ρ hOle
       have hρbs : Function.Surjective ρb := by

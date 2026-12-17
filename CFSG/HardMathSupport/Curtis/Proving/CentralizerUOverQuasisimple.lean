@@ -12,10 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem blockQ_eq_map (L : Subgroup G) : blockQ L = (CFSG.pCore 2 L).map L.subtype := by
-  unfold blockQ CFSG.Open.pCoreOf
-  with_reducible rfl
-
 theorem blockQ_conj_mem {L : Subgroup G} {g : G} (hg : g ∈ L) {q : G} (hq : q ∈ blockQ L) :
     g * q * g⁻¹ ∈ blockQ L := by
   rw [blockQ_eq_map] at hq ⊢

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtBasic
 public import CFSG.Quasithin.H13.L32A74
 public import CFSG.Quasithin.H13.L32NSet14Gen
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG.Quasithin.CosetGeom
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-private theorem relIndex_ne_zero_fin (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  intro h0
-  have := Subgroup.relIndex_mul_card H K
-  rw [h0, zero_mul] at this
-  exact (Nat.card_pos (α := ↥K)).ne this
 
 theorem nonempty_quotient_perm_three {A S : Subgroup G} (hSA : S ≤ A) (hS2 : IsPGroup 2 ↥S)
     (h3 : S.relIndex A = 3) (hn : ¬ A ≤ Subgroup.normalizer (S : Set G)) :
@@ -60,7 +55,7 @@ theorem four_le_relIndex_pCoreOf (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     (h1334 : A6.Stmt13_3_4) :
     4 ≤ (Subgroup.centralizer (V : Set G)).relIndex (pCoreOf 2 (L₁Of L (fsuV1 T V))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
@@ -214,7 +209,7 @@ theorem eight_le_relIndex_T (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     (h1334 : A6.Stmt13_3_4) :
     8 ≤ (Subgroup.centralizer (V : Set G)).relIndex T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
@@ -235,7 +230,7 @@ theorem eight_le_relIndex_T (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     exact (sup_le_sup_right hL1L T).trans (le_normalizer_pCoreOf 2 _)
   have h4 : 4 ≤ C.relIndex P := four_le_relIndex_pCoreOf h hMod hF h1222 h1332 h1334
   have hPRle : C.relIndex P ≤ C.relIndex R :=
-    Subgroup.relIndex_le_of_le_right hPR (relIndex_ne_zero_fin C R)
+    Subgroup.relIndex_le_of_le_right hPR (Stroth.s1_relIndex_ne_zero C R)
   have hmul := Subgroup.relIndex_mul_relIndex (C ⊓ T) R T hCT hRT
   have e1 : (C ⊓ T).relIndex R = C.relIndex R := by
     rw [← Subgroup.inf_relIndex_right (C ⊓ T) R, inf_assoc, inf_eq_right.mpr hRT,
@@ -251,7 +246,7 @@ theorem eq_cT_of_le (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   have hmul := Subgroup.relIndex_mul_relIndex Q (T ⊓ Subgroup.centralizer (V : Set G)) T hQ
     inf_le_left
   rw [inf_comm, Subgroup.inf_relIndex_right] at hmul
-  have hpos : Q.relIndex (Subgroup.centralizer (V : Set G) ⊓ T) ≠ 0 := relIndex_ne_zero_fin _ _
+  have hpos : Q.relIndex (Subgroup.centralizer (V : Set G) ⊓ T) ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
   have h1 : Q.relIndex (Subgroup.centralizer (V : Set G) ⊓ T) = 1 := by
     rcases Nat.lt_or_ge (Q.relIndex (Subgroup.centralizer (V : Set G) ⊓ T)) 2 with hl | hl
     · omega

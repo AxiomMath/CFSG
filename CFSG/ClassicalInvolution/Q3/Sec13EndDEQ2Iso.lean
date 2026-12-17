@@ -6,6 +6,14 @@ import CFSG.ClassicalInvolution.Q3.Sec13RecogQ8
 import CFSG.ClassicalInvolution.Q3.TL4D1ML32D
 public import CFSG.ClassicalInvolution.Q3.TL4D1ML32B
 import CFSG.ClassicalInvolution.Q3.AE.FanoPack
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -84,20 +92,6 @@ theorem deqi_E_PS_sq : ∀ i₀ : Fin 7, ∀ ℓ ∈ fanoLines, i₀ ∈ ℓ →
 
 end DeqiEFano
 
-private theorem deqi_A_braid {Γ : Type*} [Group Γ] {a b : Γ} (ha : a * a = 1) (hb : b * b = 1)
-    (h : (a * b) ^ 3 = 1) : a * b * a = b * a * b := by
-  have ea : ∀ x : Γ, a * (a * x) = x := fun x => by rw [← mul_assoc, ha, one_mul]
-  have eb : ∀ x : Γ, b * (b * x) = x := fun x => by rw [← mul_assoc, hb, one_mul]
-  have hcube : a * b * a * b * a * b = 1 := by
-    rw [← h]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  have hxy : (a * b * a) * (b * a * b) = 1 := by
-    simpa only [mul_assoc] using hcube
-  have hxx : (a * b * a) * (a * b * a) = 1 := by
-    simp only [mul_assoc, ea, eb, ha]
-  calc a * b * a = (a * b * a)⁻¹ := (inv_eq_of_mul_eq_one_right hxx).symm
-    _ = b * a * b := (eq_inv_of_mul_eq_one_right hxy).symm
-
 theorem coxeterA3_card_le {Γ : Type*} [Group Γ] [Finite Γ] {t₁ t₂ t₃ : Γ} (h₁ : t₁ * t₁ = 1)
     (h₂ : t₂ * t₂ = 1) (h₃ : t₃ * t₃ = 1) (h₁₃ : t₁ * t₃ = t₃ * t₁) (h₁₂ : (t₁ * t₂) ^ 3 = 1)
     (h₂₃ : (t₂ * t₃) ^ 3 = 1) : Nat.card ↥(Subgroup.closure ({t₁, t₂, t₃} : Set Γ)) ≤ 24 := by
@@ -105,8 +99,8 @@ theorem coxeterA3_card_le {Γ : Type*} [Group Γ] [Finite Γ] {t₁ t₂ t₃ : 
   have e₁ : ∀ x : Γ, t₁ * (t₁ * x) = x := fun x => by rw [← mul_assoc, h₁, one_mul]
   have e₂ : ∀ x : Γ, t₂ * (t₂ * x) = x := fun x => by rw [← mul_assoc, h₂, one_mul]
   have e₃ : ∀ x : Γ, t₃ * (t₃ * x) = x := fun x => by rw [← mul_assoc, h₃, one_mul]
-  have hb₁₂ : t₁ * t₂ * t₁ = t₂ * t₁ * t₂ := deqi_A_braid h₁ h₂ h₁₂
-  have hb₂₃ : t₂ * t₃ * t₂ = t₃ * t₂ * t₃ := deqi_A_braid h₂ h₃ h₂₃
+  have hb₁₂ : t₁ * t₂ * t₁ = t₂ * t₁ * t₂ := braid_of_pow_three h₁ h₂ h₁₂
+  have hb₂₃ : t₂ * t₃ * t₂ = t₃ * t₂ * t₃ := braid_of_pow_three h₂ h₃ h₂₃
   have hi₁ : t₁⁻¹ = t₁ := inv_eq_of_mul_eq_one_right h₁
   have hi₂ : t₂⁻¹ = t₂ := inv_eq_of_mul_eq_one_right h₂
   have hi₃ : t₃⁻¹ = t₃ := inv_eq_of_mul_eq_one_right h₃
@@ -363,25 +357,6 @@ theorem exists_wr_hom_of_blocks {X : Type} [Finite X] [MulAction G X] {n : ℕ}
       exact ⟨fun h0 => absurd h0 (by decide), fun h' => absurd h' h⟩
 
 omit [Finite G] in
-private theorem deqi_F_eq_one_or_eq_of_mem_zpowers {z x : G} (hz : z * z = 1) (hz1 : z ≠ 1)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hord : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz) hz1
-  have hk : z ^ k = z ^ (k % (orderOf z : ℤ)) := (zpow_mod_orderOf z k).symm
-  rw [hord] at hk
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [hk]
-    have h0' : k % ((2 : ℕ) : ℤ) = 0 := by exact_mod_cast h0
-    rw [h0']
-    exact zpow_zero z
-  · right
-    rw [hk]
-    have h1' : k % ((2 : ℕ) : ℤ) = 1 := by exact_mod_cast h1
-    rw [h1']
-    exact zpow_one z
-
-omit [Finite G] in
 private theorem deqi_F_central_of_q8 {L : Subgroup G} {z i j : G} (hQ : Q8Data L z i j) :
     ∀ x ∈ L, z * x = x * z := by
   have hzi : Commute z i := by
@@ -457,9 +432,6 @@ theorem deqi_C_kList_check : ∀ (v : Fin 4 → ZMod 2) (d : Equiv.Perm (Fin 4))
     ∃ x ∈ AE.kList, ∃ y ∈ AE.kStarList, x * y = (⟨v, d⟩ : AE.Wr 4) := by
   decide +kernel
 
-theorem deqi_C_wsum_allOnes : AE.Wr.wsum (AE.Wr.allOnes 7) = 1 := by
-  decide
-
 theorem deqi_C_mem_sup_of_perm {α : Finset (Fin 7)} (hα : α.card = 4) {a : AE.Wr 7}
     (hv : ∀ x, x ∉ α → a.vec x = 0) (hw : AE.Wr.wsum a = 0)
     (hp : ∃ d : Equiv.Perm (Fin 4), (d = 1 ∨ d = AE.d₁ ∨ d = AE.d₂ ∨ d = AE.d₃) ∧
@@ -511,9 +483,6 @@ private theorem deqi_G_mul_inv_eq_one :
     ∀ a b : Multiplicative (ZMod 2), a ≠ 1 → b ≠ 1 → b⁻¹ * a = 1 := by
   decide
 
-private theorem deqi_G_ofAdd_one_ne_one : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := by
-  decide
-
 private theorem deqi_G_wsum_eq_zero {K : Type} [Group K] (hK : commutator K = ⊤) (f : K →* AE.Wr 7)
     (g : K) : AE.Wr.wsum (f g) = 0 := by
   let φ : K →* Multiplicative (ZMod 2) :=
@@ -532,12 +501,8 @@ private theorem deqi_G_wsum_eq_zero {K : Type} [Group K] (hK : commutator K = �
   have hg' : Multiplicative.ofAdd (AE.Wr.wsum (f g)) = Multiplicative.ofAdd 0 := hg
   exact Multiplicative.ofAdd.injective hg'
 
-private theorem deqi_G_card_sumZero : Nat.card {v : Fin 7 → ZMod 2 // ∑ i, v i = 0} = 64 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-private theorem deqi_G_card_l32 : Nat.card (AE.l32 : Subgroup (Equiv.Perm (Fin 7))) = 168 :=
-  (Nat.card_congr TL4.sl3TwoEquivL32.toEquiv).symm.trans TL4.card_sl3Two
+public theorem deqi_G_card_l32 : Nat.card (AE.l32 : Subgroup (Equiv.Perm (Fin 7))) = 168 :=
+  (Nat.card_congr TL4.sl3TwoEquivL32.toEquiv).symm.trans Quasithin.E9P2.FinL3.card_sl3
 
 private theorem deqi_G_card_le_of_perm {K : Subgroup (AE.Wr 7)} (hK : K ≤ AE.aeSub 7)
     (hA : ∀ x ∈ K, (x : AE.Wr 7).perm ∈ AE.l32) : Nat.card K ≤ 168 * 64 := by
@@ -713,25 +678,6 @@ private theorem deqi_G_fibre_card {lab : Subgroup G → Fin 7} {H₀ : Subgroup 
 end DeqiG
 
 open scoped Matrix
-
-omit [Finite G] in
-private theorem deqi_D_eq_one_or_eq_of_mem_zpowers {c x : G} (hc2 : c * c = 1) (hc1 : c ≠ 1)
-    (hx : x ∈ Subgroup.zpowers c) : x = 1 ∨ x = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hord : orderOf c = 2 := orderOf_eq_prime (by rw [pow_two]; exact hc2) hc1
-  have hk : c ^ k = c ^ (k % (orderOf c : ℤ)) := (zpow_mod_orderOf c k).symm
-  rw [hord] at hk
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [hk]
-    have h0' : k % ((2 : ℕ) : ℤ) = 0 := by exact_mod_cast h0
-    rw [h0']
-    exact zpow_zero c
-  · right
-    rw [hk]
-    have h1' : k % ((2 : ℕ) : ℤ) = 1 := by exact_mod_cast h1
-    rw [h1']
-    exact zpow_one c
 
 private theorem deqi_D_mulVec_transv (v μ w : Fin 3 → ZMod 2) :
     (1 + Matrix.vecMulVec v μ) *ᵥ w = w + (μ ⬝ᵥ w) • v := by
@@ -1049,7 +995,7 @@ private theorem deqi_D_conjMat_cols {e : Fin 3 → G} (he : TL4.E8Basis (zGroup 
       unfold dComm
       group
     rw [hx] at hinv
-    rcases deqi_D_eq_one_or_eq_of_mem_zpowers hc.sq hc.ne_one hinv with h1 | h1
+    rcases stepA_mem_zpowers_cases hc.sq hc.ne_one hinv with h1 | h1
     · exact Or.inl (mul_inv_eq_one.mp h1)
     · exact Or.inr (mul_inv_eq_iff_eq_mul.mp h1)
   rcases hkey with h1 | h1
@@ -1143,7 +1089,7 @@ private theorem deqi_D_adapted_basis {H : Subgroup G} (hH : IsHyp Ω H) :
     intro heq
     rw [← heq, Subgroup.card_bot] at hHc
     norm_num at hHc
-  obtain ⟨a, haH, ha1⟩ := _root_.IsConcreteLE.exists_of_lt hbot
+  obtain ⟨a, haH, ha1⟩ := _root_.exists_mem_notMem_of_lt hbot
   have ha1' : a ≠ 1 := fun h1 => ha1 (by rw [h1]; exact Subgroup.one_mem _)
   have haD : a ∈ zGroup Ω := hH.1 haH
   have haa : a * a = 1 := h.zGroup_mul_self a haD
@@ -1153,7 +1099,7 @@ private theorem deqi_D_adapted_basis {H : Subgroup G} (hH : IsHyp Ω H) :
     intro heq
     rw [← heq, hza] at hHc
     norm_num at hHc
-  obtain ⟨b, hbH, hb⟩ := _root_.IsConcreteLE.exists_of_lt hzlt
+  obtain ⟨b, hbH, hb⟩ := _root_.exists_mem_notMem_of_lt hzlt
   have hb1 : b ≠ 1 := fun h1 => hb (by rw [h1]; exact Subgroup.one_mem _)
   have hba : b ≠ a := fun h1 => hb (by rw [h1]; exact Subgroup.mem_zpowers a)
   have hHD : H < zGroup Ω := by
@@ -1162,7 +1108,7 @@ private theorem deqi_D_adapted_basis {H : Subgroup G} (hH : IsHyp Ω H) :
     have h8 := h.card_zGroup
     rw [← heq] at h8
     omega
-  obtain ⟨d, hdD, hdH⟩ := _root_.IsConcreteLE.exists_of_lt hHD
+  obtain ⟨d, hdD, hdH⟩ := _root_.exists_mem_notMem_of_lt hHD
   refine ⟨![a, b, d], ⟨fun x hx => h.zGroup_mul_self x hx, h.card_zGroup, ?_, ha1',
     ⟨hb1, hba⟩, ⟨?_, ?_, ?_, ?_⟩⟩, haH, hbH⟩
   · intro k
@@ -1298,7 +1244,7 @@ theorem normalizer_hyp_eq_sup {H : Subgroup G} (hH : IsHyp Ω H) :
     rw [hSeq] at h1
     exact h1
   have hTcard : (S.map (h.rhoD he)).index * Nat.card ↥(S.map (h.rhoD he)) = 168 := by
-    rw [Subgroup.index_mul_card, TL4.card_sl3Two]
+    rw [Subgroup.index_mul_card, Quasithin.E9P2.FinL3.card_sl3]
   have h24 : 24 ≤ Nat.card ↥(S.map (h.rhoD he)) := by
     rw [hS]
     exact deqi_D_card_ge h he ha hb
@@ -1776,25 +1722,6 @@ theorem deqi_E_N0_le_pSpan (h : DE2Hyp Ω) (C : Coords Ω) {H : Subgroup G} (hH 
   rw [hf_eq]
   exact h.deqi_E_indicator_mem C hH s.card s rfl hsi heven
 
-omit h in
-theorem deqi_E_mem_of_card_le_two {I : Subgroup G} (hI : Nat.card I ≤ 2) {u x : G}
-    (hu : u ∈ I) (hu1 : u ≠ 1) (hx : x ∈ I) : x = 1 ∨ x = u := by
-  have hsub : ({1, u} : Set G) ⊆ (I : Set G) := by
-    intro y hy
-    rcases hy with rfl | rfl
-    · exact I.one_mem
-    · exact hu
-  have hcard : (I : Set G).ncard ≤ ({1, u} : Set G).ncard := by
-    rw [Set.ncard_pair (Ne.symm hu1), ← Nat.card_coe_set_eq]
-    exact hI
-  have heq := Set.eq_of_subset_of_ncard_le hsub hcard (Set.toFinite _)
-  have hx' : x ∈ ({1, u} : Set G) := by
-    rw [heq]
-    exact hx
-  rcases hx' with rfl | rfl
-  · left; rfl
-  · right; rfl
-
 omit h [Finite G] in
 theorem deqi_E_sigma_maps_line (h : DE2Hyp Ω) (C : Coords Ω) {u : G} {ℓ : Finset (Fin 7)}
     (hline : ∀ H : Subgroup G, IsHyp Ω H → (u ∈ H ↔ C.lab H ∈ ℓ)) {g : G}
@@ -1946,12 +1873,6 @@ theorem deqi_E_sigma_zpowers (h : DE2Hyp Ω) (C : Coords Ω) {K : Subgroup G} (h
   exact deqi_E_sigma_fix C hH' hN
 
 omit h in
-omit [Finite G] in
-theorem deqi_E_card_zpowers {z : G} (hz : z * z = 1) (hz1 : z ≠ 1) :
-    Nat.card (Subgroup.zpowers z) = 2 := by
-  rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact hz) hz1]
-
-omit h in
 theorem deqi_E_exists_sigma_eq_of_mem_PS (h : DE2Hyp Ω) (C : Coords Ω) {H : Subgroup G}
     (hH : IsHyp Ω H) {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvolution K z)
     (hzH : z ∈ H) {ℓ : Finset (Fin 7)} (hℓ : ℓ ∈ AE.fanoLines)
@@ -1973,7 +1894,7 @@ theorem deqi_E_exists_sigma_eq_of_mem_PS (h : DE2Hyp Ω) (C : Coords Ω) {H : Su
   have hcard_ker : Nat.card φ.ker = 2 := by
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (Subgroup.zpowers_le.mpr hz.mem)).toEquiv]
-    exact deqi_E_card_zpowers hz.sq hz.ne_one
+    exact CFSG.card_zpowers_of_involution hz.sq hz.ne_one
   have hcardK : Nat.card K = 8 := h.card K hK
   have hidx := Subgroup.card_mul_index φ.ker
   rw [Subgroup.index_ker, hcard_ker, hcardK] at hidx
@@ -2000,7 +1921,7 @@ omit h in
 theorem deqi_E_zpowers_eq_one_or {z : G} (hz : z * z = 1) (hz1 : z ≠ 1) {k : G}
     (hk : k ∈ Subgroup.zpowers z) : k = 1 ∨ k = z :=
   deqi_E_mem_of_card_le_two (I := Subgroup.zpowers z) (u := z)
-    (le_of_eq (deqi_E_card_zpowers hz hz1)) (Subgroup.mem_zpowers z) hz1 hk
+    (le_of_eq (CFSG.card_zpowers_of_involution hz hz1)) (Subgroup.mem_zpowers z) hz1 hk
 
 omit h in
 omit [Finite G] in
@@ -2870,14 +2791,14 @@ private theorem deqi_F_mem_centralizer {H : Subgroup G} (hH : IsHyp Ω H) {c : G
           rw [hcon k hk]
           simp [dComm])
       rw [one_mul] at h1
-      rcases deqi_F_eq_one_or_eq_of_mem_zpowers hdL.sq hdL.ne_one h1 with h2 | h2
+      rcases stepA_mem_zpowers_cases hdL.sq hdL.ne_one h1 with h2 | h2
       · exact hy1 (inv_eq_one.mp h2)
       · apply hyd
         calc c * d * c⁻¹ = ((c * d * c⁻¹)⁻¹)⁻¹ := (inv_inv _).symm
           _ = d := by rw [h2]; exact inv_eq_of_mul_eq_one_right hdL.sq
     have hkz : k ∉ Subgroup.zpowers d := by
       intro hkd
-      rcases deqi_F_eq_one_or_eq_of_mem_zpowers hdL.sq hdL.ne_one hkd with h2 | h2
+      rcases stepA_mem_zpowers_cases hdL.sq hdL.ne_one hkd with h2 | h2
       · exact hk (by rw [h2]; simp [dComm])
       · exact hk (by rw [h2]; exact dComm_eq_one_iff.mpr (h.zGroup_comm _ hy _ hd))
     have hH' : IsHyp Ω (zGroup Ω ⊓ Subgroup.centralizer ({k} : Set G)) :=
@@ -2977,7 +2898,7 @@ theorem exists_wrData (C : Coords Ω) : Nonempty (WrData C) := by
   obtain ⟨s, hs⟩ := hsurj (Multiplicative.ofAdd 1)
   have hχs : χ s ≠ 1 := by
     rw [hs]
-    exact deqi_G_ofAdd_one_ne_one
+    exact ofAdd_one_ne_one
   have hB : ∀ (g : G) (x : G ⧸ pSpan (omegaHyp Ω H₀)),
       deqi_G_block C.lab H₀ hM (g • x) = C.σ g (deqi_G_block C.lab H₀ hM x) :=
     fun g x => deqi_G_block_smul hM (fun g H hH => C.lab_conj g H hH) hconj g x
@@ -3038,14 +2959,6 @@ theorem deqi_C_exists_hyp (C : Coords Ω) {u : G} {ℓ : Finset (Fin 7)}
   obtain ⟨H, hH, hlab⟩ := C.lab_surj i
   exact ⟨H, hH, hlab, by rw [hline H hH, hlab]⟩
 
-omit h in
-omit [Finite G] in
-theorem deqi_C_sigma_fix (C : Coords Ω) {H : Subgroup G} (hH : IsHyp Ω H) {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : C.σ g (C.lab H) = C.lab H := by
-  have h1 := C.lab_conj g H hH
-  rw [mem_normalizer_iff_conjSub_eq.mp hg] at h1
-  exact h1.symm
-
 omit [Finite G] in
 theorem deqi_C_mem_normalizer_of_sigma_fix (C : Coords Ω) {H : Subgroup G} (hH : IsHyp Ω H)
     {g : G} (hg : C.σ g (C.lab H) = C.lab H) : g ∈ Subgroup.normalizer (H : Set G) := by
@@ -3064,7 +2977,7 @@ theorem deqi_C_sigma_eq_one {K : Subgroup G} (hK : K ∈ Ω) {u : G} (hu : IsUni
         rw [h.inf_normalizer_hyp_of_not_mem hK hu hH huH]
         exact hg
       exact (Subgroup.mem_inf.mp hgK).2
-  rw [← hlab, Equiv.Perm.one_apply, deqi_C_sigma_fix C hH hN]
+  rw [← hlab, Equiv.Perm.one_apply, deqi_E_sigma_fix C hH hN]
 
 theorem deqi_C_mem_zpowers_of_fix {K : Subgroup G} (hK : K ∈ Ω) {u : G}
     (hu : IsUniqueInvolution K u) (C : Coords Ω) {ℓ : Finset (Fin 7)}
@@ -3084,7 +2997,7 @@ theorem deqi_C_sigma_fix_of_mem_line {K : Subgroup G} (hK : K ∈ Ω) {u : G}
   obtain ⟨H, hH, hlab, hiff⟩ := deqi_C_exists_hyp C hline i
   have huH : u ∈ H := hiff.mpr hi
   rw [← hlab]
-  exact deqi_C_sigma_fix C hH (h.le_normalizer_hyp_of_mem hK hu hH huH hg)
+  exact deqi_E_sigma_fix C hH (h.le_normalizer_hyp_of_mem hK hu hH huH hg)
 
 omit h [Finite G] in
 theorem deqi_C_vec_eq_zero_of_mem_line {K : Subgroup G} (hK : K ∈ Ω) {u : G}

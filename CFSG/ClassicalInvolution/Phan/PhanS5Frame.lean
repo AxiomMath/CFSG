@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanS5Act
 public import CFSG.ClassicalInvolution.Phan.PhanH5Frames
 public import CFSG.ClassicalInvolution.Phan.PhanS4Std
 public import CFSG.ClassicalInvolution.Phan.PhanS5Fld
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,21 +14,6 @@ open CFSG.LieType.Universal.Spin QuadraticMap
 open CFSG.ClassicalInvolution.PhanB3.H (mk7 polar_mk7)
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K)
-
-theorem exists_sq_add_sq_neg_one' [Finite F] (hodd : Odd (Nat.card F)) :
-    ∃ a b : F, a ^ 2 + b ^ 2 = -1 := by
-  classical
-  have := Fintype.ofFinite F
-  have hcard : Fintype.card F % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.mp hodd
-  obtain ⟨a, b, h⟩ := FiniteField.exists_root_sum_quadratic
-    (f := (Polynomial.X ^ 2 : Polynomial F))
-    (g := (Polynomial.X ^ 2 + Polynomial.C 1 : Polynomial F)) (by simp)
-    (by rw [Polynomial.degree_X_pow_add_C (by norm_num)]; simp) hcard
-  refine ⟨a, b, ?_⟩
-  simp at h
-  linear_combination h
 
 section Vectors
 
@@ -158,18 +144,6 @@ theorem Θ_tauV (h2 : (2 : K) ≠ 0) (x : Std.Vec K) :
   simp only [Equiv.coe_fn_mk, h1, tauV_apply]
   rfl
 
-theorem bf_single_inl (M : Std.Model K) (x : Std.Vec K) (j : Fin 3) :
-    Std.bf M x (Pi.single (.inl j) 1) = x (.inr (.inl j)) := by
-  simp [Std.bf, Pi.single_apply]
-
-theorem bf_single_inr_inl (M : Std.Model K) (x : Std.Vec K) (j : Fin 3) :
-    Std.bf M x (Pi.single (.inr (.inl j)) 1) = x (.inl j) := by
-  simp [Std.bf, Pi.single_apply]
-
-theorem bf_single_inr_inr (M : Std.Model K) (x : Std.Vec K) :
-    Std.bf M x (Pi.single (.inr (.inr ())) 1) = M.κ * x (.inr (.inr ())) := by
-  simp [Std.bf]
-
 theorem Θ_injective (h2 : (2 : K) ≠ 0) (hc : c₂ * D.τ c₂ = -1 / 4) :
     Function.Injective (Θ D c₂) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -180,11 +154,11 @@ theorem Θ_injective (h2 : (2 : K) ≠ 0) (hc : c₂ * D.τ c₂ = -1 / 4) :
   funext s
   rcases s with j | j | u
   · have := key (.inr (.inl j))
-    rwa [bf_single_inr_inl] at this
+    rwa [Std.T.bf_single_inr_inl] at this
   · have := key (.inl j)
-    rwa [bf_single_inl] at this
+    rwa [Std.T.bf_single_inl] at this
   · have := key (.inr (.inr ()))
-    rw [bf_single_inr_inr] at this
+    rw [Std.T.bf_single_c] at this
     exact (mul_eq_zero.mp this).resolve_left (stdModel D h2).κ_ne
 
 @[expose] noncomputable def ΘEquiv (h2 : (2 : K) ≠ 0) (hc : c₂ * D.τ c₂ = -1 / 4) :
@@ -197,3 +171,32 @@ theorem ΘEquiv_apply (h2 : (2 : K) ≠ 0) (hc : c₂ * D.τ c₂ = -1 / 4) (x :
 end Theta
 
 end CFSG.ClassicalInvolution.PhanB3.S
+
+end
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.A0
+open scoped MatrixGroups
+variable {F : Type} {K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K)
+
+public theorem theta_ne : D.θ ≠ 0 := by
+  intro h
+  have h1 : (-1 : K) = 0 := by rw [← D.theta_sq, h]; ring
+  exact one_ne_zero (neg_eq_zero.mp h1)
+
+end CFSG.ClassicalInvolution.PhanB3.S.A0
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.HA1
+open CFSG.ClassicalInvolution.PhanB3.H
+open scoped MatrixGroups
+variable {F : Type} {K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K)
+
+public theorem conjV_mk7 (x0 x1 x2 y0 y1 y2 z : K) :
+    conjV D (mk7 x0 x1 x2 y0 y1 y2 z) =
+      mk7 (D.τ x0) (D.τ x1) (D.τ x2) (D.τ y0) (D.τ y1) (D.τ y2) (D.τ z) := by
+  funext s
+  rcases s with i | i | ⟨⟩
+  · fin_cases i <;> rfl
+  · fin_cases i <;> rfl
+  · rfl
+
+end CFSG.ClassicalInvolution.PhanB3.S.HA1

@@ -137,9 +137,9 @@ theorem exists_smul_not_le_qv_of_fail (hH : Hyp40 h φ) (hb : 4 < critDist 𝔛)
   ·
     obtain ⟨u, hu, huB⟩ := Set.not_subset.mp hB
     obtain ⟨k, hk, hN⟩ := exists_not_le_normalizer_of_not_mem_bloc h hφ hb hc ha hda hu huB
-    have hka : IsMVtx 𝔛 (k • geo 𝔛 x x' 2) := (isMVtx_smul _ k _).mpr ha
+    have hka : IsMVtx 𝔛 (k • geo 𝔛 x x' 2) := (PU.isMVtx_smul _ k _).mpr ha
     have hdka : (puAmalgam h.le).treeGraph.dist x (k • geo 𝔛 x x' 2) = 2 := by
-      have := dist_smul _ k x (geo 𝔛 x x' 2)
+      have := PU.dist_smul _ k x (geo 𝔛 x x' 2)
       rwa [(mem_stab _).mp hk, hda] at this
     exact ⟨k, hk, not_zm_le_qv_of_not_le_normalizer h hφ hb hc hka hdka hN⟩
 

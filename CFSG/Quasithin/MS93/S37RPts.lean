@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S37RAlg
 public meta import Lean.Meta.Tactic.NormCast
 public import Mathlib.Algebra.NoZeroSMulDivisors.Basic
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -144,22 +146,6 @@ theorem false_of_three [Finite F] (hq : 1 < Nat.card F) {E : AddSubgroup (F × F
   have : Nat.card F ^ 2 * 2 ≤ Nat.card F ^ 2 * 1 := by nlinarith
   omega
 
-omit [CharP F 2] in
-theorem exists_ne_zero_ne_one' [Finite F] (hF : 2 < Nat.card F) : ∃ t : F, t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have : Fintype F := Fintype.ofFinite F
-  have hs : (Finset.univ : Finset F) ⊆ {0, 1} := fun t _ => by
-    by_cases h0 : t = 0
-    · simp [h0]
-    · simp [h t h0]
-  have h1 := Finset.card_le_card hs
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h2 := Finset.card_insert_le (0 : F) {1}
-  rw [Finset.card_singleton] at h2
-  omega
-
 theorem exists_good [Finite F] (hq : 2 < Nat.card F) {E : AddSubgroup (F × F × F)}
     (hE : Nat.card E ≤ Nat.card F ^ 2)
     (hker : ∀ x : Fin 2 → F, x ≠ 0 → (∃ t ∈ E, t ≠ 0 ∧ mv t x = 0) → ∀ c : F, c • ktr x ∈ E)
@@ -191,7 +177,7 @@ theorem exists_good [Finite F] (hq : 2 < Nat.card F) {E : AddSubgroup (F × F ×
   have hne : ∀ l m : F, l ≠ m → del (x₀ + l • d) (x₀ + m • d) ≠ 0 := fun l m hlm => by
     rw [hdel]
     refine mul_ne_zero (fun h => hlm ?_) hc
-    exact eq_of_add_eq_zero' h
+    exact eq_of_add_eq_zero_char_two h
   exact false_of_three (by omega) hE (hne 0 1 zero_ne_one) (hne 0 ω (Ne.symm hω0))
     (hne 1 ω (Ne.symm hω1)) (hbad 0) (hbad 1) (hbad ω)
 

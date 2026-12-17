@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Quasithin.EmptyFaithful.S152SMax
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -307,7 +309,7 @@ theorem false_of_l32 {I S Mi L P : Subgroup G} {z : G} (hA3 : A3Orbits G)
   have hc : ∃ c ∈ L, c ≠ 1 ∧ c ^ 3 = 1 := by
     have h168 : Nat.card ↥L = 168 := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.LocalAnalysis.ComponentInitial.card_GL_three_zmod_two
+      exact card_gl32
     have : Fintype ↥L := Fintype.ofFinite _
     obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card (G := ↥L) 3
       (by rw [← Nat.card_eq_fintype_card, h168]; norm_num)

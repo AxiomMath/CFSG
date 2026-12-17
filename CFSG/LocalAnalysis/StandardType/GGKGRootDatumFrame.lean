@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 public import CFSG.GroupTheory.CentralizerMap
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.pStability
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NLift
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -49,7 +50,7 @@ theorem ggKGRootDatumAt_of_componentCover
   have hJcomp' : CFSG.Assembly.IsComponentOf ((J i).map c.toMonoidHom)
       (Subgroup.centralizer
         ((E ⊓ Subgroup.centralizer ({w} : Set R) : Subgroup R) : Set R)) := by
-    have h := isComponentOf_map_of_injective c.toMonoidHom c.injective (hJcomp i)
+    have h := E6ThreeModel.isComponentOf_map_of_injective c.toMonoidHom c.injective (hJcomp i)
     rwa [hcent_map] at h
   refine ⟨w, ?_, (J i).map c.toMonoidHom, ?_, hJcomp', ?_, ?_⟩
   · intro e he
@@ -80,7 +81,7 @@ theorem ggKGRootDatumAt_of_componentCover
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         ((Subgroup.mem_centralizer_iff.mp hx') (u⁻¹ * a * u) ⟨ha'E, ha'cent⟩).symm
     have hlayer := ggKG_layer_of_chevSimple hS hnc hchev hp hp2 ha'p
-      (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top
+      (commutator_self_eq_of_commutator_eq_top
         (hJcomp i).2.2.1) hJcent
     calc
       (J i).map c.toMonoidHom
@@ -91,7 +92,7 @@ theorem ggKGRootDatumAt_of_componentCover
             ((Subgroup.centralizer ({u⁻¹ * a * u} : Set R)).map c.toMonoidHom) :=
             (largeEvenLayer_map_of_injective c.toMonoidHom c.injective _).symm
       _ = LargeEvenLayer (Subgroup.centralizer ({a} : Set R)) := by
-            rw [CFSG.centralizer_singleton_map c (u⁻¹ * a * u)]
+            rw [map_centralizer_singleton_eq c (u⁻¹ * a * u)]
             rw [show c (u⁻¹ * a * u) = a by
               rw [hcdef, MulAut.conj_apply]
               group]

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorLay
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorComp1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X35Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_4
 
 public section
 
@@ -24,7 +27,7 @@ theorem abstract_hyps [Finite X] (hT : IsSylowTwoOf T H) (hTM : T ≤ M) (hMH : 
     IsSylowOf 2 (T.subgroupOf H) (⊤ : Subgroup ↥H) ∧ T.subgroupOf H ≤ M.subgroupOf H ∧
       M.subgroupOf H < ⊤ ∧
       ∀ Y : Subgroup ↥H, T.subgroupOf H ≤ Y → Y < ⊤ → Y ≤ M.subgroupOf H := by
-  refine ⟨isSylowOf_top_of_isSylowTwoOf hT, fun x hx => hTM hx, ?_, ?_⟩
+  refine ⟨Vol2Native.L239.isSylowOf_top_of_sylowTwo hT, fun x hx => hTM hx, ?_, ?_⟩
   · refine lt_top_iff_ne_top.2 fun h => ?_
     have : H ≤ M := Subgroup.subgroupOf_eq_top.1 h
     exact hMH.not_ge this
@@ -37,19 +40,11 @@ theorem abstract_hyps [Finite X] (hT : IsSylowTwoOf T H) (hTM : T ≤ M) (hMH : 
       apply hY.ne
       have : Y.map H.subtype = (⊤ : Subgroup ↥H).map H.subtype := by
         rw [h]
-        exact (map_subtype_top H).symm
+        exact (LieType.Chevalley.RootWeightDatum.top_map_subtype_eq H).symm
       exact Subgroup.map_injective H.subtype_injective this
     have h3 := hmax _ h1 h2
     intro x hx
     exact h3 ⟨x, hx, rfl⟩
-
-theorem subgroupOf_le_iff {U V' : Subgroup X} (hU : U ≤ H) :
-    U.subgroupOf H ≤ V'.subgroupOf H ↔ U ≤ V' := by
-  constructor
-  · intro h x hx
-    exact h (show (⟨x, hU hx⟩ : ↥H) ∈ U.subgroupOf H from hx)
-  · intro h x hx
-    exact h hx
 
 theorem subgroupOf_lt_iff {U V' : Subgroup X} (hU : U ≤ H) (hV : V' ≤ H) :
     U.subgroupOf H < V'.subgroupOf H ↔ U < V' := by
@@ -115,7 +110,7 @@ theorem actor_cpt (hlay : ActorLayer V H T M) (hT : IsSylowTwoOf T H) (hTM : T �
     refine ⟨⟨t, htH⟩, ht, ?_⟩
     apply Subgroup.map_injective H.subtype_injective
     have e : conjSub (⟨t, htH⟩ : ↥H) c.1 = c.1.map (MulAut.conj (⟨t, htH⟩ : ↥H)).toMonoidHom := rfl
-    rw [e, map_conj_subtype]
+    rw [e, map_subtype_conj]
     exact h.symm
   have hpgroup : IsPGroup 2 ↥(A.subgroupOf H) := by
     intro g
@@ -294,7 +289,7 @@ theorem componentTransferProp : X1.ComponentTransferProp := by
   have hcomm : ⁅L, A₁⁆ = L := by
     rw [Subgroup.map_subgroupOf_eq_of_le hLc'.1] at hA'comm
     apply Subgroup.map_injective hinj
-    rw [map_commutator_mulEquiv]
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.Transport.map_commutator]
     exact hA'comm
   exact { sylow := hs, not_normal := hnorm, unique_max := hum
           offender := ⟨A₁, le_inf hA₁T hA₁N, hel, hcomm, hoff, hstrict⟩ }

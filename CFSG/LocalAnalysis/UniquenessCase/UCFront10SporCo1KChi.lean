@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo1KAct
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.ECoreClasses
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo1Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Co1B.C2044
 
 public noncomputable section
 
@@ -75,7 +77,7 @@ section
 
 
 theorem rep_bray (k : ℕ) : MRep (brayL.getD k Native.one) (bG k) :=
-  getD_rep (rep_brayElts rep_iotaA (centCheck_parts twoA_cent_check).1) MRep.one k
+  getD_rep (rep_brayElts rep_iotaA (centCheck_parts CertificateChecks.KernelCo1B.C2044.twoA_cent_check).1) MRep.one k
 
 theorem bG_mem (k : ℕ) : bG k ∈ cA :=
   getD_mem_of_forall (fun g hg => twoAE_le
@@ -178,7 +180,7 @@ theorem epsHom_mem {K : Subgroup NativeSporadic.Co1} (hK : ∀ i, eps0 i ∈ K)
     | insert j s hj ih =>
       rw [Finset.sum_insert hj, ofAdd_add, map_mul]
       refine K.mul_mem ?_ ih
-      rcases CFSG.Sporadic.Co1.Cover.zmod2_cases (v j) with h0 | h1
+      rcases CFSG.zmod2_cases (v j) with h0 | h1
       · rw [h0, Pi.single_zero, ofAdd_zero, map_one]
         exact K.one_mem
       · rw [h1, epsHom_single]

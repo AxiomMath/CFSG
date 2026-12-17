@@ -112,10 +112,11 @@ theorem exists_conj_of_sq_eq_zero {N N' : Matrix ι ι K} (hN : N * N = 0) (hN' 
   classical
   set f := Matrix.toLin' N with hf
   set f' := Matrix.toLin' N' with hf'
-  have hf2 : f ∘ₗ f = 0 := by rw [hf, ← Matrix.toLin'_mul, hN, map_zero]
-  have hf'2 : f' ∘ₗ f' = 0 := by rw [hf', ← Matrix.toLin'_mul, hN', map_zero]
+  have hf2 : f ∘ₗ f = 0 := by rw [hf, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN, Matrix.mulVecLin_zero]
+  have hf'2 : f' ∘ₗ f' = 0 := by rw [hf', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN', Matrix.mulVecLin_zero]
   have hrank : finrank K (LinearMap.range f) = finrank K (LinearMap.range f') := by
     rw [hf, hf', Matrix.toLin'_apply', Matrix.toLin'_apply']
+    rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]
     exact hr
   obtain ⟨r, b, hb1, hb2⟩ := exists_basis_sq_eq_zero f hf2
   obtain ⟨r', b', hb1', hb2'⟩ := exists_basis_sq_eq_zero f' hf'2
@@ -133,8 +134,8 @@ theorem exists_conj_of_sq_eq_zero {N N' : Matrix ι ι K} (hN : N * N = 0) (hN' 
   have hcomm : φ.toLinearMap ∘ₗ f = f' ∘ₗ φ.toLinearMap := by
     refine b.ext fun x => ?_
     rcases x with i | x
-    · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hb1, hφb, hb1']
-    · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hb2, map_zero, hφb, hb2']
+    · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hb1, hφb, hb1']
+    · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hb2, map_zero, hφb, hb2']
   have hφφ : φ.toLinearMap ∘ₗ φ.symm.toLinearMap = LinearMap.id := by
     ext v
     simp
@@ -148,8 +149,8 @@ theorem exists_conj_of_sq_eq_zero {N N' : Matrix ι ι K} (hN : N * N = 0) (hN' 
   have hPinv : ((P⁻¹ : GL ι K) : Matrix ι ι K) = LinearMap.toMatrix' φ.symm.toLinearMap := rfl
   have hPv : (P : Matrix ι ι K) = LinearMap.toMatrix' φ.toLinearMap := rfl
   rw [hPinv, hPv]
-  have hN0 : N = LinearMap.toMatrix' f := by rw [hf, LinearMap.toMatrix'_toLin']
-  have hN0' : N' = LinearMap.toMatrix' f' := by rw [hf', LinearMap.toMatrix'_toLin']
+  have hN0 : N = LinearMap.toMatrix' f := by rw [hf, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
+  have hN0' : N' = LinearMap.toMatrix' f' := by rw [hf', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   rw [hN0, hN0', ← LinearMap.toMatrix'_comp, ← LinearMap.toMatrix'_comp, hcomm,
     LinearMap.comp_assoc, hφφ, LinearMap.comp_id]
 

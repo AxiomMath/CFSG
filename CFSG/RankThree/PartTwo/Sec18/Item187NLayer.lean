@@ -81,8 +81,8 @@ theorem hasNormalPComplement_two_of_layer_eq_bot
         CFSG.fittingSubgroup Y := by
       have h := CFSG.centralizer_generalizedFitting_le Y
       rwa [CFSG.generalizedFitting.eq_sup, hlayer, sup_bot_eq] at h
-    exact Sec16.Crit167.eq_one_of_mem_fittingSubgroup h2
-      (hCF (Sec16.Crit167.mem_centralizer_fittingSubgroup hcen)) (n := 1)
+    exact CGT.PushingUpLit.ThmOne.eq_one_of_mem_fittingSubgroup_of_pow h2
+      (hCF (Sec16.Crit167.mem_centralizer_fittingSubgroup hcen)) (k := 1)
       (by rw [pow_one]; exact hu2)
   have hUodd : Nat.Coprime 2 (Nat.card U) := KFacts.KP10.coprime_two_card_of_forall hU
   have : U.Normal := Sec16.Crit167.oResidual_two_normal
@@ -166,7 +166,7 @@ theorem fittingSubgroup_le_layer (h2 : CFSG.pCore 2 Y = ⊥) {T : Subgroup Y}
     rw [h1] at hp
     exact hp.of_equiv Subgroup.topEquiv
   intro f hf
-  exact Sec16.Crit167.oResidual_two_le_of_isPGroup_quotient hq
+  exact GH74.GLS.Stage1.Thm6.Prod.oResidual_le_of_isPGroup_quotient hq
     (Sec16.Comp167.fittingSubgroup_le_oResidual h2 hf)
 
 theorem eq_one_of_forall_apply_eq_generalizedFitting (h3 : ¬ 3 ∣ Nat.card Y)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergE6TwistedGood
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -126,7 +127,7 @@ theorem autModel_twistedE6 (hf : 1 ≤ f)
     (iterateFrobeniusEquiv (GaloisField 2 (2 * f)) 2 f)).range hInn ?_
     (fun α => ⟨_, ⟨Θ α, rfl⟩, hΘF (Θ α)⟩) ?_ ?_
   · rw [hker]
-    have h := odd_card_of_pow_three hexp
+    have h := QuasithinUnique.Setup.Family.odd_card_of_pow_three hexp
     exact h
   · rintro _ ⟨δ, rfl⟩ h1
     change Θ (fieldActor _ δ) = 1 at h1

@@ -4,6 +4,7 @@ public import CFSG.Monster.Existence.StdOdd.Cert.CentFacts
 public import CFSG.Monster.Existence.StdOdd.Cert.OrbitChain
 public import CFSG.Monster.Existence.StdOdd.Cert.Orbit
 public import CFSG.Monster.Existence.StdOdd.Cert.Sylow57
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 

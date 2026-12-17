@@ -44,7 +44,7 @@ theorem cartan_eq (i j : Fin 2) :
   node := node
   coord := coord
   root_eq := root_eq
-  isRoot := GeckRoots.isRoot_of_coordCheck g2Certificate_check coordCheck_eq_true
+  isRoot := GeckRoots.isRoot_of_coordCheck CertificateChecks.Batch113.g2Certificate_check coordCheck_eq_true
   card := rfl
   cartan := cartan_eq
 

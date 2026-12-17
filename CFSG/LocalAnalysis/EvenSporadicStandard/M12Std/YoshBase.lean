@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshBaseData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshSwap
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ theorem epsT_eq {T : Table} {a : Multiplicative (ZMod 2)} {σ : Equiv.Perm (Fin 
   rw [kapP_apply, Equiv.Perm.coe_mul, Function.comp_apply,
     extHom_apply_ge σ ⟨12, by omega⟩ (by simp), tauPow_apply_twelve] at h1
   have hv : (Multiplicative.toAdd a).val = 0 ∨ (Multiplicative.toAdd a).val = 1 := by
-    rcases zmod_two_cases (Multiplicative.toAdd a) with h | h
+    rcases zmod2_cases (Multiplicative.toAdd a) with h | h
     · left; rw [h]; rfl
     · right; rw [h]; rfl
   unfold epsT
@@ -178,11 +179,11 @@ theorem rep_tblW (w : List (Fin 5 × Bool)) : Rep 14 (tblW w) (kapM (wordVal w))
 
 theorem wordVal_eq_of_tblEq {w w' : List (Fin 5 × Bool)}
     (h : tblEq 14 (tblW w) (tblW w') = true) : wordVal w = wordVal w' :=
-  kapM_injective ((tblEq_iff_eq (rep_tblW w) (rep_tblW w')).1 h)
+  kapM_injective ((KS.Tbl.tblEq_iff_eq (rep_tblW w) (rep_tblW w')).1 h)
 
 theorem wordVal_eq_one_of_tblEq {w : List (Fin 5 × Bool)}
     (h : tblEq 14 (tblW w) (idT 14) = true) : wordVal w = 1 := by
-  have h1 := (tblEq_iff_eq (rep_tblW w) (Rep.idT (G := Equiv.Perm (Fin 14)) (by norm_num))).1 h
+  have h1 := (KS.Tbl.tblEq_iff_eq (rep_tblW w) (Rep.idT (G := Equiv.Perm (Fin 14)) (by norm_num))).1 h
   exact kapM_injective (by rw [h1, map_one])
 
 theorem wordVal_append (w₁ w₂ : List (Fin 5 × Bool)) :
@@ -217,7 +218,7 @@ theorem commJ_of_commT {T : Table} {a : Multiplicative (ZMod 2)} {τ : G12}
   unfold commT at hc
   have h1 := Rep.compT hrep (rep_tblW wJ)
   have h2 := Rep.compT (rep_tblW wJ) hrep
-  have h3 := (tblEq_iff_eq h1 h2).1 hc
+  have h3 := (KS.Tbl.tblEq_iff_eq h1 h2).1 hc
   rw [wordVal_wJ] at h3
   have h4 : kapM ((a, τ) * (1, Jelt)) = kapM ((1, Jelt) * (a, τ)) := by
     rw [map_mul, map_mul]

@@ -21,7 +21,7 @@ local notation "U" X:max => unpackL 111 12 1332 X
 
 theorem tw_eq (w : List Int) :
     evalWordM seedM (seedMInv (U B4)) w = U (TW w) ∧ vld (TW w) = true :=
-  word_of hgS hgiS vGS vGSI w
+  word_of hgS hgiS KernelLyDih.vGS KernelLyDih.vGSI w
 
 theorem classT_eq (τ : List Int) : classT τ = U (TW τ) := by
   unfold classT classB4
@@ -31,7 +31,7 @@ theorem classT_eq (τ : List Int) : classT τ = U (TW τ) := by
 theorem classT_inv {τ : List Int} (h : Nat.beq (mul (TW τ) (TW (invW τ))) ONE = true) :
     invM 5 111 (classT τ) = U (TW (invW τ)) := by
   rw [classT_eq]
-  exact invM_eq Nat.prime_five consts (hv (tw_eq τ).2) (hv (tw_eq (invW τ)).2) h
+  exact CFSG.KS.SporSch.LyM.invM_eqL Nat.prime_five consts (hv (tw_eq τ).2) (hv (tw_eq (invW τ)).2) h
 
 theorem classT_check {τ : List Int} (h : Nat.beq (mul (TW τ) (TW (invW τ))) ONE = true) :
     (mulM 5 111 (classT τ) (invM 5 111 (classT τ)) == idM 111) = true := by

@@ -19,14 +19,6 @@ namespace L14324
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_conj {X : Subgroup G} {g x : G} : x ∈ CFSG.conjugate X g ↔ g * x * g⁻¹ ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
 structure Ctx5 (G : Type) [Group G] [Finite G] (T L V V₂ : Subgroup G) (g a : G)
     (D : HatModelU (fsuU T V)) : Prop where
   hyp : Hyp14310One G T L V
@@ -74,7 +66,7 @@ theorem exists_ctx5 (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : Stmt12
   obtain ⟨-, hV8, hLTV, hV1, -⟩ := hV G T L V h.hyp h.fsu
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by rw [he] at hV1; omega
-  obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+  obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
   obtain ⟨a₀, -, -, -, hzUg⟩ :=
     data_of h1332 h1334 h1222 h12213 h12813 h14312 hFixS h hlt hV₂ hgP hgN D
   obtain ⟨H, -⟩ := fixS_of h1222 h12213 hFixS hs hgP hgN haV₂ ha1 D
@@ -91,8 +83,8 @@ theorem exists_ctx5 (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : Stmt12
     have hgi := L14332.conj_zU_le h12813 hs ((p128 T L V).inv_mem hgP)
       (fun hm => hgN (by simpa using (l32nH T V).inv_mem hm))
     intro z hz
-    rw [mem_conj]
-    exact hgi (mem_conj.mpr (by simpa [mul_assoc] using hz))
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+    exact hgi (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by simpa [mul_assoc] using hz))
   exact ⟨a, h, hlt, hV₂, hs, hgP, hgN, haV₂, ha1, hV1, h.fsuU_le h13322 hV h1283 h1284, hTH,
     le_conjClosure V _, lemma12_8_8_three h1222 h12213 hs, L14332.conj_zU_le h12813 hs hgP hgN,
     hzUg, (h1284 G T L V 3 (h.hyp1281One h13322 hV) (fsuV1 T V) (l32nH T V)
@@ -224,7 +216,7 @@ theorem fix_T : ∀ t ∈ D.img T, t (D.π a) = D.π a := by
 
 theorem isSylow : IsSylowTwoOf (D.img T) (D.img (l32nH T V)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨L14323.img_mono D C.T_le, ?_, fun h => ?_⟩
+  refine ⟨L1294.img_mono D C.T_le, ?_, fun h => ?_⟩
   · exact (C.hyp.fsu.sylow.1.comap_of_injective (Subgroup.normalizer (fsuU T V : Set G)).subtype
       (Subgroup.normalizer (fsuU T V : Set G)).subtype_injective).map D.ρ
   · exact (Nat.not_even_iff_odd.mpr C.Todd) (even_iff_two_dvd.mpr h)
@@ -241,7 +233,7 @@ theorem img_cent_eq_bot (M : S8Five.Model5 (D.img (l32nH T V))) :
     obtain ⟨h, hh, hhN, rfl⟩ := (L128A.HatU.mem_img D).mp hγ
     obtain ⟨j, hj, hjN, rfl⟩ := (L128A.HatU.mem_img D).mp hn
     have hZn : h ∈ Subgroup.normalizer (centerOf (fsuU T V) : Set G) :=
-      L14332.normalizer_le_normalizer_centerOf _ hhN
+      normalizer_le_normalizer_centerOf_self _ hhN
     have hconj : h * j * h⁻¹ ∈ J := by
       refine ⟨(l32nH T V).mul_mem ((l32nH T V).mul_mem hh hj.1) ((l32nH T V).inv_mem hh),
         Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
@@ -259,7 +251,7 @@ theorem img_cent_eq_bot (M : S8Five.Model5 (D.img (l32nH T V))) :
       rfl
     rw [e]
     exact hmem
-  have hAJ : M.A ≤ D.img J := M.alt_le_of_normal (L14323.img_mono D hJH) hJn hne
+  have hAJ : M.A ≤ D.img J := M.alt_le_of_normal (L1294.img_mono D hJH) hJn hne
   obtain ⟨P, hPA, hP9, hPc, hP3, hPfix⟩ := M.exists_E9 C.isSylow C.πa_ne C.fix_T
   set R : Subgroup ↥N := J.subgroupOf N ⊓ P.comap D.ρ with hR
   have hRP : R.map D.ρ = P := by
@@ -339,7 +331,7 @@ theorem exists_comm_ne (M : S8Five.Model5 (D.img (l32nH T V))) :
     calc z * w = (w * z * w⁻¹ * z⁻¹)⁻¹ * (w * z) := by group
       _ = w * z := by rw [h1, inv_one, one_mul]
   rw [eq_bot_iff, ← C.img_cent_eq_bot M]
-  exact L14323.img_mono D hle
+  exact L1294.img_mono D hle
 
 theorem centerOf_i2_ne (M : S8Five.Model5 (D.img (l32nH T V))) :
     centerOf (i128 T L V (fsuV1 T V)) ≠ ⊥ := by
@@ -348,13 +340,13 @@ theorem centerOf_i2_ne (M : S8Five.Model5 (D.img (l32nH T V))) :
   have hzHg := C.zU_le_Hg hz
   have h1 : w * z * w⁻¹ * z⁻¹ ∈ centerOf (fsuU T V) := by
     have hwZ : w ∈ Subgroup.normalizer (centerOf (fsuU T V) : Set G) :=
-      L14332.normalizer_le_normalizer_centerOf _ (H_N hwH)
+      normalizer_le_normalizer_centerOf_self _ (H_N hwH)
     exact (centerOf (fsuU T V)).mul_mem ((Subgroup.mem_normalizer_iff.mp hwZ z).mp hz)
       ((centerOf (fsuU T V)).inv_mem hz)
   have h2 : w * z * w⁻¹ * z⁻¹ ∈ CFSG.conjugate (centerOf (fsuU T V)) g := by
-    rw [mem_conj] at hw hzHg ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hw hzHg ⊢
     have hzN : g * z * g⁻¹ ∈ Subgroup.normalizer (centerOf (fsuU T V) : Set G) :=
-      L14332.normalizer_le_normalizer_centerOf _ (H_N hzHg)
+      normalizer_le_normalizer_centerOf_self _ (H_N hzHg)
     have h3 := (Subgroup.mem_normalizer_iff.mp hzN _).mp ((centerOf (fsuU T V)).inv_mem hw)
     have e : g * (w * z * w⁻¹ * z⁻¹) * g⁻¹ =
         (g * w * g⁻¹) * ((g * z * g⁻¹) * (g * w * g⁻¹)⁻¹ * (g * z * g⁻¹)⁻¹) := by group
@@ -377,7 +369,7 @@ theorem zD_ne (M : S8Five.Model5 (D.img (l32nH T V))) :
     exact inf_le_left.trans C.zU_le_T
   have hTN : T ≤ Subgroup.normalizer (N : Set G) :=
     (L128P.le_p128.trans (le_normalizer_conjClosure _ _)).trans
-      (L14332.normalizer_le_normalizer_centerOf _)
+      (normalizer_le_normalizer_centerOf_self _)
   have hT2 : IsPGroup 2 T := C.hyp.fsu.sylow.1
   have : Group.IsNilpotent T := hT2.isNilpotent
   have hnormal : (N.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hTN

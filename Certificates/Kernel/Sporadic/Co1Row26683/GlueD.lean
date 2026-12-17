@@ -22,7 +22,7 @@ open CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1Schreier CFSG.Monster.B.Co2 CFSG.Mo
 
 
 theorem twoBQ_valid : ValidSchreier twoBQ :=
-  (valid_ofArrays twoB_allPerms (by norm_num : 0 < 4) twoB_chainOK).1
+  (valid_ofArrays CertificateChecks.KernelCo1B.Tri2045.allPerms (by norm_num : 0 < 4) twoB_chainOK).1
 
 theorem twoBD_eq_of_base {g h : Equiv.Perm (Fin 1365)} (hg : g ∈ twoBD) (hh : h ∈ twoBD)
     (e0 : g 0 = h 0) (e1 : g 1 = h 1) (e2 : g 2 = h 2) : g = h := by
@@ -45,11 +45,11 @@ theorem twoBD_orbit2 {T : Finset (Fin 1365)} (hT : T.card = 180)
     (hsub : ∀ p ∈ T, ∃ g ∈ twoBD, g 0 = 0 ∧ g 1 = 1 ∧ g 2 = p) {g : Equiv.Perm (Fin 1365)}
     (hg : g ∈ twoBD) (h0 : g 0 = 0) (h1 : g 1 = 1) : g 2 ∈ T := by
   have hsz := (valid_ofArrays (hn := (by norm_num : 1 ≤ 1365)) (hk := twoBStrong_two_le)
-    (hb := twoB_nodup) (W := twoBW) twoB_allPerms (by norm_num : 0 < 4) twoB_chainOK).2
+    (hb := twoB_nodup) (W := twoBW) CertificateChecks.KernelCo1B.Tri2045.allPerms (by norm_num : 0 < 4) twoB_chainOK).2
   have hbc : twoBQ.baseCount = 3 := rfl
   let i2 : Fin twoBQ.baseCount := ⟨2, by rw [hbc]; norm_num⟩
   have hcard : Nat.card (twoBQ.orbitPoints i2) = 180 := by
-    rw [← twoBQ.orbitSize_eq_card, hsz, twoB_baseArr]
+    rw [← twoBQ.orbitSize_eq_card, hsz, CertificateChecks.KernelCo1B.Tri2045.base_eq']
     exact levelSize_of_orbitSizes orbits (by norm_num : 2 < 3)
   have hb2 : twoBQ.base.toList.take 2 = [0, 1] := rfl
   have hmem : ∀ k ∈ twoBD, k 0 = 0 → k 1 = 1 → k 2 ∈ twoBQ.orbitPoints i2 := by

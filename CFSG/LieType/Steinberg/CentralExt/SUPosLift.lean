@@ -7,6 +7,7 @@ public import CFSG.LieType.Steinberg.CentralExt.SpinTorus
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryField
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryRootGroups
 public import CFSG.LieType.Universal.Unitary.Extras.Commutator
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -43,14 +44,6 @@ theorem short_or_long (he : Even n) {γ : Fin (n / 2) → ℤ}
   · exact Or.inl ⟨(i, j), hij, hi, hj, hji, h.symm⟩
   · exact Or.inr ⟨i, hi, h.symm⟩
   · exact absurd he he'
-
-theorem weight_ne_zero {i : Fin n} (hi : i ≠ Fin.rev i) : weight n i ≠ 0 := by
-  intro h0
-  obtain ⟨c, hc⟩ := exists_weight_ne_zero hi
-  have h1 := congrFun h0 c
-  rw [weight_apply', Pi.zero_apply] at h1
-  have := c.isLt
-  split_ifs at h1 <;> omega
 
 @[expose] def trDiff (c : F) : traceZero σ :=
   ⟨c - σ c, by rw [mem_traceZero, map_sub, hσ]; ring⟩
@@ -174,7 +167,7 @@ theorem exists_x_eq_of_mem (he : Even n) {γ : Fin (n / 2) → ℤ}
       have h4 : weight n a - weight n b = 4 • weight n i := by
         rw [hab, ← hl.2, smul_smul]
         norm_num
-      exact weight_ne_zero hl.1 (eq_zero_of_weight_sub_eq_nsmul h4 (by norm_num))
+      exact CFSG.LieType.Universal.Unitary.SUExtras.weight_ne_zero hl.1 (eq_zero_of_weight_sub_eq_nsmul h4 (by norm_num))
 
 theorem diag_unitary {t : SU σ n} {d : Fin n → F} (ht : mat σ n t = diagonal d) (s : Fin n) :
     σ (d s) * d (Fin.rev s) = 1 := by
@@ -404,11 +397,6 @@ theorem commute_longRootHom_rootHom_right {i j : Fin n} (hi : i ≠ Fin.rev i)
     single_mul_single_of_ne _ _ _ _ h3, sub_zero, add_zero]
   abel
 
-theorem toStd_even (he : Even n) (v : Fin (n / 2) → ℤ) :
-    toStd n v = Symplectic.toStd (n / 2) v := by
-  unfold Unitary.toStd
-  rw [ite_eq_left he]
-
 theorem roots_even (he : Even n) : roots (isFiniteType_cartan n) (divisible n) =
     roots (Symplectic.isFiniteType_cartanC (n / 2)) ∅ := by
   have h1 : cartan n = Symplectic.cartanC (n / 2) := by
@@ -431,18 +419,6 @@ theorem rev_ne_self_of_even (he : Even n) (j : Fin n) : j ≠ Fin.rev j := by
   obtain ⟨r, hr⟩ := he
   have := j.isLt
   omega
-
-omit [Field F] in
-theorem exists_ne_ne (hn : 3 ≤ n) (i j : Fin n) : ∃ k : Fin n, k ≠ i ∧ k ≠ j := by
-  obtain ⟨k, hk⟩ : ((Finset.univ : Finset (Fin n)) \ {i, j}).Nonempty := by
-    rw [← Finset.card_pos]
-    have h1 := Finset.card_le_two (a := i) (b := j)
-    have h2 := Finset.le_card_sdiff ({i, j} : Finset (Fin n)) Finset.univ
-    simp only [Finset.card_univ, Fintype.card_fin] at h2
-    omega
-  simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
-    true_and, not_or] at hk
-  exact ⟨k, hk⟩
 
 theorem exists_chiF_ne_one (he : Even n) {γ : Fin (n / 2) → ℤ}
     (hγ : γ ∈ roots (isFiniteType_cartan n) (divisible n)) {w : (fixField σ)ˣ}

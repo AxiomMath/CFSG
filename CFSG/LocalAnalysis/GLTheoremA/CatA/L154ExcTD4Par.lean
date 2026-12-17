@@ -27,33 +27,14 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 section Refl
 
 
-theorem l154td4_iform_expand (x γ : Fin Tag.E6.rank → ℤ) :
-    iform x γ = ∑ k, γ k * iform x (Pi.single k 1) := by
-  conv_lhs => rw [← Finset.univ_sum_single γ]
-  rw [iform_finset_sum_right]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  have h : (Pi.single k (γ k) : Fin Tag.E6.rank → ℤ) = γ k • (Pi.single k 1) := by
-    ext j
-    simp [Pi.single_apply]
-  rw [h, iform_smul_right]
-
 theorem l154td4_even_iform {x γ : Fin Tag.E6.rank → ℤ} (hx : L154D4Ev x)
     (hγ : ∀ k ∉ d4Nodes Tag.E6, γ k = 0) : 2 ∣ iform x γ := by
-  rw [l154td4_iform_expand]
+  rw [StandardType.SmallExc.E6Node.iform_eq_sum_single_right]
   refine Finset.dvd_sum fun k _ => ?_
   by_cases hk : k ∈ d4Nodes Tag.E6
   · exact Dvd.dvd.mul_left (hx k hk) _
   · rw [hγ k hk, zero_mul]
     exact dvd_zero 2
-
-theorem l154td4_rootReflection_smul {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
-    (x : Fin Tag.E6.rank → ℤ) : rootReflection γ • x = x - iform γ x • γ := by
-  rw [rootReflection_smul hγ x]
-  have h : corootPair γ x = iform γ x := by
-    unfold corootPair
-    rw [iform_self_e6 hγ]
-    exact Int.mul_ediv_cancel_left _ (by norm_num)
-  rw [h]
 
 theorem l154td4_parity_refl {γ : Fin Tag.E6.rank → ℤ}
     (hγ : γ ∈ parabolicRoots Tag.E6 (d4Nodes Tag.E6)) (x : Fin Tag.E6.rank → ℤ) :

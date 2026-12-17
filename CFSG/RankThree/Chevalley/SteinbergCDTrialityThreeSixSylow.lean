@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergCDTrialityThreeSixLines
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -287,7 +288,7 @@ theorem triality_three_six_tori_Sylow_and_root_kernels
       exact Subgroup.map_subtype_le _⟩
   have hconjT : ∀ P : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom), IsPGroup p P →
       ∃ c, P.map (MulAut.conj c).toMonoidHom ≤ threeSixFixedTorus K Ω σ Fr ε g := fun P hP =>
-    exists_conj_map_le_of_not_dvd_index hidx hP
+    exists_conj_map_le hidx hP
   obtain ⟨hEA, hcardTp, hcardL, hne, hcount, hsurv⟩ :=
     threeSix_lines Fr hFr hqΩ hε hd hp hp3 hpd
   have hℓp : ℓ ≠ p := by

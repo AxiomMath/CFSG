@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCHeFus
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCEndFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,7 +41,7 @@ theorem Config.diagonal_fusion
   set C := centralizer ({b} : Set X) with hC
   have haC : a ∈ C := mem_centralizer_singleton_iff.mpr hab
   set M' := conjugate M a with hM'
-  have hmemM' : ∀ x, x ∈ M' ↔ a * x * a ∈ M := fun x => by rw [hM', mem_conjugate_iff, hainv]
+  have hmemM' : ∀ x, x ∈ M' ↔ a * x * a ∈ M := fun x => by rw [hM', SolAltLit.mem_conjugate_iff_conj, hainv]
   have hM'C : M' ≤ C := fun x hx => by
     have h2 := mul_mem (mul_mem haC (hMb ((hmemM' x).mp hx))) haC
     rwa [show a * (a * x * a) * a = (a * a) * x * (a * a) by group, haa, one_mul,
@@ -56,13 +58,13 @@ theorem Config.diagonal_fusion
   have hM'N : M' ≤ normalizer (M : Set X) := fun x hx => (mem_coreActionKernel.mp (hM'K hx)).1
   obtain ⟨e7⟩ := alternating_equiv_of_unbalancing hTB hSA hnonab hK hz hU hUM h7
   have hZM : center (↥M ⧸ pPrimeCore 2 ↥M) = ⊥ :=
-    center_eq_bot_of_equiv e7 (alternatingGroup.center_eq_bot (by simp))
+    GorensteinWalter.center_eq_bot_of_mulEquiv e7 (alternatingGroup.center_eq_bot (by simp))
   have hZM' : center (↥M' ⧸ pPrimeCore 2 ↥M') = ⊥ := by
     let φ : X ≃* X := MulAut.conj a⁻¹
     have hφ : M.map φ.toMonoidHom = M' := rfl
     let eM : ↥M ≃* ↥M' := (M.equivMapOfInjective φ.toMonoidHom φ.injective).trans
       (MulEquiv.subgroupCongr hφ)
-    exact center_eq_bot_of_equiv
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv
       ((QuotientGroup.congr _ _ eM.symm (pPrimeCore_map_iso 2 eM.symm)).trans e7)
       (alternatingGroup.center_eq_bot (by simp))
   have hzMM : z ∈ M ⊔ M' := hTM (h.mem_gsFixedLayer hb hbK hzJ hz2 hzb)
@@ -74,10 +76,10 @@ theorem Config.diagonal_fusion
   have hKM' : M ⊔ M' ≤ normalizer (M' : Set X) := sup_le hMN' Subgroup.le_normalizer
   set ρ₁ := (oddQuotConj M).comp (inclusion hKM) with hρ₁
   set ρ₂ := (oddQuotConj M').comp (inclusion hKM') with hρ₂
-  have hρ₁M' : ∀ x (hx : x ∈ M'), ρ₁ ⟨x, mem_sup_right hx⟩ = 1 := fun x hx =>
-    (oddQuotConj_eq_one_iff (inclusion hKM ⟨x, mem_sup_right hx⟩)).mpr (hM'K hx)
-  have hρ₂M : ∀ x (hx : x ∈ M), ρ₂ ⟨x, mem_sup_left hx⟩ = 1 := fun x hx =>
-    (oddQuotConj_eq_one_iff (inclusion hKM' ⟨x, mem_sup_left hx⟩)).mpr (hMK hx)
+  have hρ₁M' : ∀ x (hx : x ∈ M'), ρ₁ ⟨x, Subgroup.mem_sup_right hx⟩ = 1 := fun x hx =>
+    (oddQuotConj_eq_one_iff (inclusion hKM ⟨x, Subgroup.mem_sup_right hx⟩)).mpr (hM'K hx)
+  have hρ₂M : ∀ x (hx : x ∈ M), ρ₂ ⟨x, Subgroup.mem_sup_left hx⟩ = 1 := fun x hx =>
+    (oddQuotConj_eq_one_iff (inclusion hKM' ⟨x, Subgroup.mem_sup_left hx⟩)).mpr (hMK hx)
   have hu₁ : a * m₁ * a ∈ M' := (hmemM' _).mpr (by
     rw [show a * (a * m₁ * a) * a = (a * a) * m₁ * (a * a) by group, haa, one_mul, mul_one]
     exact hm₁)
@@ -91,11 +93,11 @@ theorem Config.diagonal_fusion
     have h1 := inv_mem hu₁
     rwa [show (a * m₁ * a)⁻¹ = a⁻¹ * m₁⁻¹ * a⁻¹ by group, hainv] at h1
   set zK : ↥(M ⊔ M') := ⟨z, hzMM⟩ with hzK
-  set m₁K : ↥(M ⊔ M') := ⟨m₁, mem_sup_left hm₁⟩ with hm₁K
-  set m₂K : ↥(M ⊔ M') := ⟨m₂, mem_sup_right hm₂⟩ with hm₂K
-  set u₁K : ↥(M ⊔ M') := ⟨a * m₁ * a, mem_sup_right hu₁⟩ with hu₁K
-  set u₂K : ↥(M ⊔ M') := ⟨a * m₂ * a, mem_sup_left hu₂⟩ with hu₂K
-  set x₁K : ↥(M ⊔ M') := ⟨a * m₁⁻¹ * a, mem_sup_right hx₁⟩ with hx₁K
+  set m₁K : ↥(M ⊔ M') := ⟨m₁, Subgroup.mem_sup_left hm₁⟩ with hm₁K
+  set m₂K : ↥(M ⊔ M') := ⟨m₂, Subgroup.mem_sup_right hm₂⟩ with hm₂K
+  set u₁K : ↥(M ⊔ M') := ⟨a * m₁ * a, Subgroup.mem_sup_right hu₁⟩ with hu₁K
+  set u₂K : ↥(M ⊔ M') := ⟨a * m₂ * a, Subgroup.mem_sup_left hu₂⟩ with hu₂K
+  set x₁K : ↥(M ⊔ M') := ⟨a * m₁⁻¹ * a, Subgroup.mem_sup_right hx₁⟩ with hx₁K
   have hz12K : zK = m₁K * m₂K := Subtype.ext hz12.symm
   have hzuK : zK = u₁K * u₂K := Subtype.ext hzu
   have hx₁u : x₁K = u₁K⁻¹ := Subtype.ext (by
@@ -117,7 +119,7 @@ theorem Config.diagonal_fusion
   rw [coe_mul_of_left_le_normalizer_right M M' hMN'] at hwS
   obtain ⟨x, hx, y', hy', hxy⟩ := hwS
   replace hxy : x * y' = ((wK : ↥(M ⊔ M')) : X) := hxy
-  have hxyK : wK = ⟨x, mem_sup_left hx⟩ * ⟨y', mem_sup_right hy'⟩ := Subtype.ext hxy.symm
+  have hxyK : wK = ⟨x, Subgroup.mem_sup_left hx⟩ * ⟨y', Subgroup.mem_sup_right hy'⟩ := Subtype.ext hxy.symm
   have hxO : x ∈ (pPrimeCore 2 ↥M).map M.subtype := by
     refine mem_oddIn_of_oddQuotConj_eq_one hZM hx ?_
     have h1 := hρ₁w

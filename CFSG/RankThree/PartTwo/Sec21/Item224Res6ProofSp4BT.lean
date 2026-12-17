@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofLie
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp48Inner
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofRat
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofSp4Out
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,7 +33,7 @@ theorem tau_coset_not_fixed (A : gsp 2 F) (σ : F ≃+* F) {e : StatedSp 2 F} (h
       proj 2 F e := by
   intro hφe
   rw [MulAut.mul_apply, MulAut.mul_apply, tauAut_proj, fieldAut_proj, conjAut_proj] at hφe
-  have he' := proj_injective_of_charTwo hφe
+  have he' := Quasithin.Sp4.proj_injective hφe
   have hm := congrArg (fun x : StatedSp 2 F =>
     ordN ((x : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)) he'
   rw [coe_conjSp, Units.val_mul, Units.val_mul, ordN_conj, coe_fieldSp, ordN_map] at hm
@@ -81,17 +83,17 @@ theorem oddFixedBorelTits_sp4 {m : ℕ} (hF : Nat.card F = 2 ^ m) (hm : 1 ≤ m)
   have hE₀9 : Nat.card E₀ = 9 := by
     have hmap : E₀.map (proj 2 F) = Ē₀ :=
       Subgroup.map_comap_eq_self_of_surjective proj_surjective _
-    rw [← hĒ₀9, ← hmap, Subgroup.card_map_of_injective proj_injective_of_charTwo]
+    rw [← hĒ₀9, ← hmap, Subgroup.card_map_of_injective Quasithin.Sp4.proj_injective]
   have hE₀E : ∀ e ∈ E₀, MulAut.conj (proj 2 F e) ∈ E := fun e he => he
   have hE₀3 : ∀ e ∈ E₀, e ^ 3 = 1 := by
     intro e he
-    apply proj_injective_of_charTwo
+    apply Quasithin.Sp4.proj_injective
     apply hcinj
     rw [map_pow, map_pow, map_one, map_one]
     exact hE.2 _ (hE₀E e he)
   have hE₀c : ∀ x ∈ E₀, ∀ y ∈ E₀, x * y = y * x := by
     intro x hx y hy
-    apply proj_injective_of_charTwo
+    apply Quasithin.Sp4.proj_injective
     apply hcinj
     rw [map_mul, map_mul, map_mul, map_mul]
     exact congrArg Subtype.val (hE.1.is_comm.comm ⟨_, hE₀E x hx⟩ ⟨_, hE₀E y hy⟩)
@@ -104,13 +106,13 @@ theorem oddFixedBorelTits_sp4 {m : ℕ} (hF : Nat.card F = 2 ^ m) (hm : 1 ≤ m)
     have hgc : ∀ e ∈ E₀, g * e = e * g := by
       intro e he
       have h1 := Subgroup.mem_centralizer_iff.mp (hTE htT) _ (hE₀E e he)
-      apply proj_injective_of_charTwo
+      apply Quasithin.Sp4.proj_injective
       apply hcinj
       rw [map_mul, map_mul, map_mul, map_mul]
       exact h1.symm
     obtain ⟨k, hk⟩ := hT ⟨MulAut.conj (proj 2 F g), htT⟩
     have hgk : g ^ 2 ^ k = 1 := by
-      apply proj_injective_of_charTwo
+      apply Quasithin.Sp4.proj_injective
       apply hcinj
       rw [map_pow, map_pow, map_one, map_one]
       exact congrArg Subtype.val hk
@@ -135,7 +137,7 @@ theorem oddFixedBorelTits_sp4 {m : ℕ} (hF : Nat.card F = 2 ^ m) (hm : 1 ≤ m)
     intro e he
     have h1 := Subgroup.mem_centralizer_iff.mp (hTE ht₀) _ (hE₀E e he)
     apply hcinj
-    rw [← mul_conj_mul_inv t₀ (proj 2 F e), ← h1, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv t₀ (proj 2 F e), ← h1, mul_inv_cancel_right]
   obtain ⟨x, hxE₀, hx1⟩ : ∃ x ∈ E₀, x ≠ 1 := by
     by_contra hall
     push Not at hall
@@ -165,7 +167,7 @@ theorem oddFixedBorelTits_sp4 {m : ℕ} (hF : Nat.card F = 2 ^ m) (hm : 1 ≤ m)
         MulAut (StatedProj (StatedSp 2 F))).range :=
       ⟨pow_mem ht₀ _, by rw [h1]; exact ⟨_, rfl⟩⟩
     rw [hTI, Subgroup.mem_bot, h1] at h2
-    apply proj_injective_of_charTwo
+    apply Quasithin.Sp4.proj_injective
     apply hcinj
     rw [h2, map_one, map_one]
   have hψm : ∀ v, (⇑ψ)^[orderOf φ] v = v := by
@@ -186,7 +188,7 @@ theorem oddFixedBorelTits_sp4 {m : ℕ} (hF : Nat.card F = 2 ^ m) (hm : 1 ≤ m)
     spForm_symm hσφ ψ hψs hψβ hψm ⊤ (fun _ _ => Submodule.mem_top)
     (fun _ _ => Submodule.mem_top) hdim hWnd (fun v _ _ => spForm_self 2 F v)
   set Q := U.comap (proj 2 F) with hQ
-  have hQ2 : IsPGroup 2 Q := hU.comap_of_injective _ proj_injective_of_charTwo
+  have hQ2 : IsPGroup 2 Q := hU.comap_of_injective _ Quasithin.Sp4.proj_injective
   have hQmap : Q.map (proj 2 F) = U := Subgroup.map_comap_eq_self_of_surjective proj_surjective U
   have hNQ : Subgroup.normalizer (Q : Set (StatedSp 2 F)) =
       (Subgroup.normalizer (U : Set (StatedProj (StatedSp 2 F)))).comap (proj 2 F) :=

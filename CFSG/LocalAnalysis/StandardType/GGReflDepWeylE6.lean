@@ -5,6 +5,8 @@ public import Certificates.Data.CFSGNative.DepFrame.Check
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosWeylLemmas
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosWeylSys
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallVerifyO
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGTwoNodeSmallSem
 
 public section
 
@@ -62,7 +64,7 @@ theorem verifyWE6_sound {P : Pt}
     rw [hσi i, Module.reflection_apply]
   have hσapply : ∀ i v, σ i (P.vec v) = P.vec (P.sigmaApply (we6_cb P c i) v) := by
     intro i v
-    rw [hσi i, Module.reflection_apply, pww2_vec_sigmaApply, hβdef, hccdef]
+    rw [hσi i, Module.reflection_apply, TwoNodeSmall.pww_vec_sigmaApply, hβdef, hccdef]
     rw [show (pww2_dotLM P (P.vec (we6_cb P c i).2)) (P.vec v)
         = P.dot (P.vec (we6_cb P c i).2) (P.vec v) from rfl]
     rw [← Pt.dotv_spec P (we6_cb P c i).2 v]
@@ -104,23 +106,23 @@ theorem verifyWE6_sound {P : Pt}
       rw [hcbeq]; simp only [Pt.sigmaVecs, List.getD_eq_getElem _ _ hk]
     obtain ⟨γ, hγmem, hγapp⟩ := Pt.applyWord_spec P hwf (c.sigma.getD i.val ([], 0)).1 hwOK
     obtain ⟨δ, hδmem, hδapp⟩ := Pt.applyWord_spec P hwf (c.sigma.getD i.val ([], 0)).1.reverse
-      (pww2_wordOK_reverse P _ hwOK)
+      (TwoNodeSmall.pff_wordOK_reverse P _ hwOK)
     have hγδ : γ * δ = 1 := by
-      apply pww2_le_eq_one_of_unit P
+      apply TwoNodeSmall.pff_le_eq_one_of_unit P
       intro j
       show (γ * δ) (P.vec (P.unit j)) = P.vec (P.unit j)
       rw [mul_apply_eq_comp, hδapp, hγapp,
-        pww2_applyWord_reverse_inv P hwf _ hwOK (P.unit j)]
+        TwoNodeSmall.pff_applyWord_reverse_inv P hwf _ hwOK (P.unit j)]
     have hform : pww2_dotLM P (P.vec (we6_cb P c i).2)
         = (pww2_dotLM P (P.vec (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f)).comp
             (δ : P.V →ₗ[ZMod P.p] P.V) := by
-      apply pww2_lin_ext_unit P
+      apply TwoNodeSmall.pff_lin_ext_unit P
       intro j
       have hLHS : P.dot (P.vec (we6_cb P c i).2) (P.vec (P.unit j))
           = ((P.dotv (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f
                 (P.applyWord (c.sigma.getD i.val ([], 0)).1.reverse (P.unit j)) : ℕ)
               : ZMod P.p) := by
-        rw [hcb2, Pt.vec_unit, pww2_dot_single]
+        rw [hcb2, Pt.vec_unit, PosBK.OKS.dot_single]
         simp only [Pt.vec, pww2_getD_range_map]
       change P.dot (P.vec (we6_cb P c i).2) (P.vec (P.unit j))
         = P.dot (P.vec (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f) (δ (P.vec (P.unit j)))
@@ -159,9 +161,9 @@ theorem verifyWE6_sound {P : Pt}
     have hvec' : ∀ j : Fin P.D,
         P.vec (P.sigmaWord (pww2_S P c) w (P.unit j)) = P.vec (P.applyRefl r (P.unit j)) := by
       intro j
-      exact pww2_vec_of_vecEq P _ _ (hvec j.val (List.mem_range.mpr j.isLt))
+      exact TwoNodeSmall.pww_vec_of_vecEq P _ _ (hvec j.val (List.mem_range.mpr j.isLt))
     have hprod : pww2_sigmaProd P σ w hw6 = pww2_reflLE P hwf r hr := by
-      apply pww2_le_ext_unit P
+      apply TwoNodeSmall.pff_le_ext_unit P
       intro j
       rw [← pww2_sigmaWord_vec P (pww2_S P c) (by rw [pww2_S_length]; exact hlen) σ hσapply w hw6
           (P.unit j),
@@ -200,15 +202,15 @@ theorem verifyWE6_sound {P : Pt}
       have hgx : β j (cc i) = 0 := by rw [hbji, hb, Nat.cast_zero]
       exact CFSG.StandardType.reflection_mul_reflection_pow_two (hβc i) (hβc j) hfy hgx
   have hcard : Nat.card (CoxeterMatrix.E₆).Group ≤ Nat.card P.group := by
-    rw [CFSG.StandardType.card_coxeterE6_group]
+    rw [StandardType.OrthF3.ct_od2_card_coxeterE6]
     have := verifyO_sound (P := P) hwf hO
     omega
   have : Finite (CoxeterMatrix.E₆).Group := by
     apply Nat.finite_of_card_ne_zero
-    rw [CFSG.StandardType.card_coxeterE6_group]
+    rw [StandardType.OrthF3.ct_od2_card_coxeterE6]
     norm_num
   exact pws_linWeyl_of_simple_system (CoxeterMatrix.E₆)
-    CFSG.StandardType.ggIsWeylMatrix_E6 P.group σ hσR cc β hσ hβc hrel hgen hcard
+    StandardType.ggResII_isWeyl_E6 P.group σ hσR cc β hσ hβc hrel hgen hcard
 
 end CFSG.DepFrame
 

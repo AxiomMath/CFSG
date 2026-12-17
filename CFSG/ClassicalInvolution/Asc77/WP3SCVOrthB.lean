@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3SCVOrthA
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Lift
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameAlpha
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -37,7 +39,7 @@ theorem exists_aut_of_centralizing_La (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.
       (∀ x, spinAction Q (α x) = a * spinAction Q x * a⁻¹) ∧
       (∀ g ∈ fr.La.range, a * g = g * a) ∧ (∀ v, Q (a v) = μ * Q v) := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set θ := spinAction Q with hθ
   obtain ⟨α, hαψ, A, φ, μ, hsim, hmat⟩ := hlift
   set P : Subgroup ((ι → F) ≃ₗ[F] (ι → F)) := fr.La.range with hP
@@ -161,7 +163,7 @@ theorem exists_sq_scalar (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nondegen
   have hg₀ : ∀ x, g₀ x = ((μ⁻¹ : Fˣ) : F) • a (a x) := fun x => rfl
   have hiso : g₀ ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun x => ?_
-    rw [hg₀, map_smul_eq_sq, hsim, hsim]
+    rw [hg₀, ClassicalGroups.Orthogonal.map_smul_eq_sq, hsim, hsim]
     simp only [Units.val_inv_eq_inv_val]
     field_simp
   have hcommE : ∀ h ∈ elemOn Q ⊤, g₀ * h = h * g₀ := by
@@ -234,7 +236,7 @@ theorem scalar_on_plane [Finite F] [FiniteDimensional F V] (hodd : Odd (Nat.card
     have hμs : (μ : F) = -s := by rw [← hdet, hneg]
     have hmem : ∀ x ∈ fr.perp, a x ∈ fr.perp := fun x hx =>
       (Frame.mem_perp_iff fr).mpr (hperp x ((Frame.mem_perp_iff fr).mp hx))
-    refine false_of_skew hodd (Orth15.two_ne_zero_of_odd_card hodd)
+    refine false_of_skew hodd (nb_two_ne_zero_of_odd_card hodd)
       (nondegenerate_polarBilin_restrict
         (CFSG.ClassicalInvolution.ModelFacts.polarNondegOn_perp hQ fr)) hW1 hperp3
       ((a : V →ₗ[F] V).restrict hmem) hs (fun y => Subtype.ext (ha2 y)) (fun y => ?_)

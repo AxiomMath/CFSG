@@ -3,6 +3,14 @@ module
 public import CFSG.Certificates.Kernel.SporSch.LySylDefs
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 public import CFSG.Sporadic.Schreier.LyCheckSylow
+import CFSG.Init.Core
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Shared.Certificates.Kernel.SporSch.LySylDefs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_7
 
 public section
 
@@ -17,27 +25,7 @@ private theorem band {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false 
   · exact absurd h Bool.false_ne_true
   · exact ⟨rfl, h⟩
 
-private theorem bl {a b : Nat} (h : Nat.blt a b = true) : a < b := Eq.mp Nat.blt_eq h
-
 private theorem be {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-private theorem allBlk_eq (b : Nat) (f : Nat → Bool) (len : Nat) :
-    allBlk b f len = (List.range len).all fun l => f (b + l) := by
-  induction len with
-  | zero => rfl
-  | succ len ih =>
-    have hs : allBlk b f (len + 1) = (f (b + len) && allBlk b f len) := bAnd_eqP _ _
-    rw [hs, List.range_succ, List.all_append, ← ih, List.all_cons, List.all_nil, Bool.and_true,
-      Bool.and_comm]
-
-private theorem all_range_add (f : Nat → Bool) (a b : Nat) :
-    (List.range (a + b)).all f
-      = ((List.range a).all f && (List.range b).all fun l => f (a + l)) := by
-  simp only [List.range_add, List.all_append, List.all_map, Function.comp_def]
-
-private theorem shiftLeft_six (x : Nat) : Nat.shiftLeft x (nat_lit 6) = x * 64 := by
-  change x <<< 6 = _
-  rw [Nat.shiftLeft_eq]
 
 private theorem allN_eq (n : Nat) (f : Nat → Bool) : allN n f = (List.range n).all f := by
   have hrec : ∀ h, Nat.rec (motive := fun _ => Bool) true
@@ -55,16 +43,16 @@ private theorem allN_eq (n : Nat) (f : Nat → Bool) : allN n f = (List.range n)
               Nat.rec (motive := fun _ => Bool) true
                 (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
                   (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) h) :=
-        bAnd_eqP _ _
+        KC.C690.gcBA _ _
       have e : (h + 1) * 64 = h * 64 + 64 := by omega
-      rw [hs, ih, allBlk_eq, shiftLeft_six h, e, all_range_add f (h * 64) 64, Bool.and_comm]
+      rw [hs, ih, PK.allBlk_eq, shiftLeft_six h, e, all_range_add f (h * 64) 64, Bool.and_comm]
   have hs : allN n f = (allBlk (Nat.shiftLeft (Nat.shiftRight n (nat_lit 6)) (nat_lit 6)) f
       (Nat.land n (nat_lit 63)) &&
         Nat.rec (motive := fun _ => Bool) true
           (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
             (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64)))
           (Nat.shiftRight n (nat_lit 6))) :=
-    bAnd_eqP _ _
+    KC.C690.gcBA _ _
   have hsr : Nat.shiftRight n 6 = n / 64 := by
     change n >>> 6 = _
     rw [Nat.shiftRight_eq_div_pow]
@@ -73,7 +61,7 @@ private theorem allN_eq (n : Nat) (f : Nat → Bool) : allN n f = (List.range n)
     have h63 : (63 : Nat) = 2 ^ 6 - 1 := rfl
     rw [h63, Nat.and_two_pow_sub_one_eq_mod]
   have e : n / 64 * 64 + n % 64 = n := by omega
-  rw [hs, hrec, allBlk_eq, shiftLeft_six, hla, hsr, Bool.and_comm,
+  rw [hs, hrec, PK.allBlk_eq, shiftLeft_six, hla, hsr, Bool.and_comm,
     ← all_range_add f (n / 64 * 64) (n % 64), e]
 
 private theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
@@ -83,7 +71,7 @@ private theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ 
 private theorem anyN_iff {n : Nat} {f : Nat → Bool} :
     CFSG.KS.SporSch.anyN n f = true ↔ ∃ i < n, f i = true := by
   unfold CFSG.KS.SporSch.anyN
-  rw [bIf_eqP]
+  rw [ON.bIfE]
   constructor
   · intro h
     refine Classical.byContradiction fun hne => ?_
@@ -101,38 +89,6 @@ private theorem anyN_iff {n : Nat} {f : Nat → Bool} :
     · have := allN_iff.1 hall i hi
       rw [hf] at this
       exact absurd this (by decide)
-
-private theorem allIn_iff {lo hi : Nat} {p : Nat → Bool} :
-    CFSG.Sporadic.Th.Native.allIn lo hi p = true ↔ ∀ k, lo ≤ k → k < hi → p k = true := by
-  unfold CFSG.Sporadic.Th.Native.allIn
-  have key : ∀ m, Nat.all m (fun k _ => p (lo + k)) = true ↔ ∀ k < m, p (lo + k) = true := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Nat.all_succ, Bool.and_eq_true, ih]
-      constructor
-      · rintro ⟨h1, h2⟩ k hk
-        rcases Nat.lt_succ_iff_lt_or_eq.1 hk with h | h
-        · exact h1 k h
-        · subst h; exact h2
-      · intro h
-        exact ⟨fun k hk => h k (by omega), h m (by omega)⟩
-  rw [key]
-  constructor
-  · intro h k h1 h2
-    have := h (k - lo) (by omega)
-    rwa [Nat.add_sub_cancel' h1] at this
-  · intro h k hk
-    exact h (lo + k) (by omega) (by omega)
-
-private theorem hasBit_iff (M l : Nat) : hasBit M l = true ↔ M.testBit l = true := by
-  have e1 : Nat.shiftLeft 1 l = 2 ^ l := Nat.one_shiftLeft l
-  change Nat.blt 0 (Nat.land M (Nat.shiftLeft 1 l)) = true ↔ _
-  rw [e1, Nat.blt_eq]
-  change 0 < M &&& 2 ^ l ↔ _
-  rw [Nat.and_two_pow]
-  cases M.testBit l <;> simp
 
 private theorem testBit_maskL (L : List Nat) (i : Nat) : (maskL L).testBit i = true ↔ i ∈ L := by
   induction L with
@@ -184,13 +140,8 @@ private theorem popN_eq (M n : Nat) :
   induction l with
   | nil => rfl
   | cons a l ih =>
-    rw [List.foldr_cons, ih, List.filter_cons, nIf_eqP]
+    rw [List.foldr_cons, ih, List.filter_cons, nIf_eq]
     cases hasBit M a <;> simp
-
-private theorem lenL_eq (L : List Nat) : LySyl.lenL L = L.length := by
-  induction L with
-  | nil => rfl
-  | cons x L ih => exact congrArg Nat.succ ih
 
 private theorem nodup_of_popN {L : List Nat} {M n : Nat}
     (hmem : ∀ x, hasBit M x = true ↔ x ∈ L) (hp : popN M n = L.length) : L.Nodup := by
@@ -208,30 +159,18 @@ private theorem ite_false_iff (c : Bool) (t : Bool) :
     ((if c = true then true else t) = true) ↔ (c = false → t = true) := by
   cases c <;> simp
 
-private theorem beq_iff {a b : Nat} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-private theorem blt_iff {a b : Nat} : Nat.blt a b = true ↔ a < b := by
-  rw [Nat.blt_eq]
-
 private theorem beq01 {a b : Bool}
     (h : Nat.beq (Bool.rec (motive := fun _ => Nat) (nat_lit 0) (nat_lit 1) a)
       (Bool.rec (motive := fun _ => Nat) (nat_lit 0) (nat_lit 1) b) = true) : a = b := by
   cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
 
-private theorem tm_eq {MT : Nat → Nat} {n i j : Nat} (hi : i < n) (hj : j < n) :
-    tm (TBL MT n) i j = tmK MT i j := by
-  unfold tm TBL
-  rw [ofFn_getP (fun i => Array.ofFn (n := n) fun j => tmK MT i j.val) hi,
-    ofFn_getP (fun j => tmK MT i j) hj]
-
 private theorem ivOK_spec {MT : Nat → Nat} {IV n i : Nat} (h : ivOK MT IV n i = true) :
     tinvK IV i < n ∧ tmK MT i (tinvK IV i) = 0 ∧ ∀ j < tinvK IV i, tmK MT i j ≠ 0 := by
   unfold ivOK at h
-  rw [strictB_eqB] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := band h
   obtain ⟨h2, h3⟩ := band h2
-  refine ⟨bl h1, be h2, fun j hj e => ?_⟩
+  refine ⟨lt_of_blt h1, be h2, fun j hj e => ?_⟩
   have := allN_iff.1 h3 j hj
   rw [e] at this
   exact absurd this (by decide)
@@ -243,16 +182,12 @@ private theorem tinv_eq {MT : Nat → Nat} {IV n i : Nat} (hi : i < n) (h : ivOK
   have e : (List.range n).find? (fun j => tm (TBL MT n) i j == 0) = some (tinvK IV i) := by
     rw [List.find?_range_eq_some]
     refine ⟨?_, List.mem_range.2 h1, fun j hj => ?_⟩
-    · rw [tm_eq hi h1, h2]
+    · rw [Derived.tm_eq hi h1, h2]
       rfl
-    · rw [tm_eq hi (by omega)]
+    · rw [Derived.tm_eq hi (by omega)]
       simpa using h3 j hj
   rw [e]
   rfl
-
-private theorem tpowK_succ (MT : Nat → Nat) (i e : Nat) :
-    tpowK MT i (e + 1) = tmK MT (tpowK MT i e) i :=
-  strictN_eqP (tpowK MT i e) (fun a => tmK MT a i)
 
 private theorem tpow_eq {MT : Nat → Nat} {n : Nat} (hrows : ∀ i < n, ∀ j < n, tmK MT i j < n)
     (hn : 0 < n) {x : Nat} (hx : x < n) :
@@ -260,14 +195,14 @@ private theorem tpow_eq {MT : Nat → Nat} {n : Nat} (hrows : ∀ i < n, ∀ j <
   | 0 => ⟨rfl, hn⟩
   | e + 1 => by
     obtain ⟨h1, h2⟩ := tpow_eq hrows hn hx e
-    rw [tpowK_succ]
+    rw [LyGLQ.tpowK_succ]
     refine ⟨?_, hrows _ h2 _ hx⟩
     change tm (TBL MT n) (tpow (TBL MT n) x e) x = _
-    rw [h1, tm_eq h2 hx]
+    rw [h1, Derived.tm_eq h2 hx]
 
 private theorem nbeq {a b : Nat} : (a == b) = Nat.beq a b := by
   apply Bool.eq_iff_iff.2
-  rw [beq_iff_eq, beq_iff]
+  rw [beq_iff_eq, beq_eq_true]
 
 private theorem zc (p : Nat) :
     [0, 6].contains p = Bool.rec (motive := fun _ => Bool) (Nat.beq p 6) true (Nat.beq p 0) := by
@@ -279,16 +214,16 @@ private theorem ord8_eq {MT : Nat → Nat} {n : Nat} (hrows : ∀ i < n, ∀ j <
   have h4 := (tpow_eq hrows hn hx 4).1
   have h8 := (tpow_eq hrows hn hx 8).1
   have e8 : tpowK MT x 8 = tmK MT (tmK MT (tmK MT (tmK MT (tpowK MT x 4) x) x) x) x := by
-    rw [show (8 : Nat) = 4 + 1 + 1 + 1 + 1 from rfl, tpowK_succ, tpowK_succ, tpowK_succ,
-      tpowK_succ]
+    rw [show (8 : Nat) = 4 + 1 + 1 + 1 + 1 from rfl, LyGLQ.tpowK_succ, LyGLQ.tpowK_succ, LyGLQ.tpowK_succ,
+      LyGLQ.tpowK_succ]
   unfold ord8Mod
   rw [h4, h8, e8]
   unfold ord8K
-  rw [strictB_eqB, strictB_eqB]
+  rw [KC.C690.gcSB, KC.C690.gcSB]
   generalize tpowK MT x 4 = p4
   generalize tmK MT (tmK MT (tmK MT (tmK MT p4 x) x) x) x = p8
   rw [zc p8, zc p4]
-  exact (bAnd_eqP _ _).symm
+  exact (KC.C690.gcBA _ _).symm
 
 
 private theorem tcomm_eq {MT : Nat → Nat} {IV n : Nat} (hrows : ∀ i < n, ∀ j < n, tmK MT i j < n)
@@ -297,29 +232,17 @@ private theorem tcomm_eq {MT : Nat → Nat} {IV n : Nat} (hrows : ∀ i < n, ∀
   have ia := (ivOK_spec (hiv a ha)).1
   have ib := (ivOK_spec (hiv b hb)).1
   unfold tcomm tcommK
-  rw [tinv_eq ha (hiv a ha), tinv_eq hb (hiv b hb), tm_eq ha hb, tm_eq (hrows a ha b hb) ia,
-    tm_eq (hrows _ (hrows a ha b hb) _ ia) ib]
-
-private theorem allLtN_iff (n : Nat) : ∀ L : List Nat,
-    CFSG.KS.Mathieu.allLtN n L = true ↔ ∀ x ∈ L, x < n
-  | [] => by simp [CFSG.KS.Mathieu.allLtN]
-  | x :: L => by
-    have e : CFSG.KS.Mathieu.allLtN n (x :: L) = (Nat.blt x n && CFSG.KS.Mathieu.allLtN n L) :=
-      bAnd_eqP _ _
-    rw [e, Bool.and_eq_true, allLtN_iff n L, blt_iff, List.forall_mem_cons]
-
-private theorem bor_iff (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) b true a = true ↔ a = true ∨ b = true := by
-  cases a <;> simp
+  rw [tinv_eq ha (hiv a ha), tinv_eq hb (hiv b hb), Derived.tm_eq ha hb, Derived.tm_eq (hrows a ha b hb) ia,
+    Derived.tm_eq (hrows _ (hrows a ha b hb) _ ia) ib]
 
 private theorem closedM_spec {MT : Nat → Nat} {n M : Nat} (h : closedM MT n M = true) :
     ∀ a < n, hasBit M a = true → ∀ b < n, hasBit M b = true → hasBit M (tmK MT a b) = true := by
   intro a ha hA b hb hB
   unfold closedM at h
   have h1 := allN_iff.1 h a ha
-  rw [bIf_eqP, ite_eq_left hA] at h1
+  rw [ON.bIfE, ite_eq_left hA] at h1
   have h2 := allN_iff.1 h1 b hb
-  rwa [bIf_eqP, ite_eq_left hB] at h2
+  rwa [ON.bIfE, ite_eq_left hB] at h2
 
 private theorem rowChk_spec {MT : Nat → Nat} {IV n DM i : Nat} (h : rowChk MT IV n DM i = true) :
     ivOK MT IV n i = true ∧
@@ -337,13 +260,13 @@ private theorem rowChk_spec {MT : Nat → Nat} {IV n DM i : Nat} (h : rowChk MT 
     have e2 : (∀ j < n, tmK MT i j = tmK MT j i) ↔
         allN n (fun j => Nat.beq (tmK MT i j) (tmK MT j i)) = true := by
       rw [allN_iff]
-      exact forall₂_congr fun j _ => beq_iff.symm
-    rw [e2, e, bor_iff, beq_iff, beq_iff]
-  · rw [bIf_eqP, ite_eq_right (by rw [hn]; decide), bIf_eqP, ite_eq_left] at h5
+      exact forall₂_congr fun j _ => beq_eq_true.symm
+    rw [e2, e, bIfT_iff, beq_eq_true, beq_eq_true]
+  · rw [ON.bIfE, ite_eq_right (by rw [hn]; decide), ON.bIfE, ite_eq_left] at h5
     · exact h5
     · rw [allN_iff]
       intro d hd
-      rw [bIf_eqP]
+      rw [ON.bIfE]
       split
       · exact hall d hd ‹_›
       · rfl
@@ -357,7 +280,7 @@ private theorem dChk_spec {MT DT : Nat → Nat} {IV n nD : Nat} (h : dChk MT IV 
     38 < n ∧ hasBit (dMask DT nD) 38 = false ∧
     ∀ k < nD, ord8K MT (tmK MT 38 (b8 (DT k) 0)) = true := by
   unfold dChk at h
-  rw [strictB_eqB] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h⟩ := band h
   obtain ⟨h2, h⟩ := band h
   obtain ⟨h3, h⟩ := band h
@@ -369,16 +292,16 @@ private theorem dChk_spec {MT DT : Nat → Nat} {IV n nD : Nat} (h : dChk MT IV 
   obtain ⟨h9, h⟩ := band h
   obtain ⟨h10, h⟩ := band h
   obtain ⟨h11, h12⟩ := band h
-  refine ⟨be h1, be h2, be h3, h5, h6, h7, fun k hk => ?_, fun k hk hk0 => ?_, bl h10, ?_,
+  refine ⟨be h1, be h2, be h3, h5, h6, h7, fun k hk => ?_, fun k hk hk0 => ?_, lt_of_blt h10, ?_,
     allN_iff.1 h12⟩
   · obtain ⟨a, b⟩ := band (allN_iff.1 h8 k hk)
-    exact ⟨bl a, b⟩
+    exact ⟨lt_of_blt a, b⟩
   · have := allN_iff.1 h9 k hk
-    rw [bIf_eqP, ite_eq_right (fun e => hk0 (be e))] at this
+    rw [ON.bIfE, ite_eq_right (fun e => hk0 (be e))] at this
     obtain ⟨a, this⟩ := band this
     obtain ⟨b, this⟩ := band this
     obtain ⟨c, d⟩ := band this
-    exact ⟨bl a, bl b, bl c, be d⟩
+    exact ⟨lt_of_blt a, lt_of_blt b, lt_of_blt c, be d⟩
   · cases e : hasBit (dMask DT nD) 38
     · rfl
     · rw [e] at h11
@@ -389,8 +312,8 @@ private theorem extendsBy_eq {MT : Nat → Nat} {n x : Nat} {E : List Nat} (hE :
     (hx : x < n) : extendsBy (TBL MT n) E x = extK MT n (maskL E) x := by
   apply Bool.eq_iff_iff.2
   unfold extendsBy isInv extK
-  rw [bAnd_eqP, bAnd_eqP, bAnd_eqP]
-  simp only [Bool.and_eq_true, Bool.not_eq_true', allN_iff, List.all_eq_true, tm_eq hx hx]
+  rw [KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA]
+  simp only [Bool.and_eq_true, Bool.not_eq_true', allN_iff, List.all_eq_true, Derived.tm_eq hx hx]
   have c1 : (x != 0) = true ↔ Nat.beq x 0 = false := by
     simp only [bne, nbeq, Bool.not_eq_true']
   have c2 : (tmK MT x x == 0) = true ↔ Nat.beq (tmK MT x x) 0 = true := by rw [nbeq]
@@ -401,16 +324,16 @@ private theorem extendsBy_eq {MT : Nat → Nat} {n x : Nat} {E : List Nat} (hE :
         (hasBit (maskL E) i) = true := by
     constructor
     · intro h i hi
-      rw [bIf_eqP]
+      rw [ON.bIfE]
       split
       · have := h i ((hasBit_maskL E i).1 ‹_›)
-        rw [tm_eq hx hi, tm_eq hi hx, nbeq] at this
+        rw [Derived.tm_eq hx hi, Derived.tm_eq hi hx, nbeq] at this
         exact this
       · rfl
     · intro h e he
       have := h e (hE e he)
-      rw [bIf_eqP, ite_eq_left ((hasBit_maskL E e).2 he)] at this
-      rw [tm_eq hx (hE e he), tm_eq (hE e he) hx, nbeq]
+      rw [ON.bIfE, ite_eq_left ((hasBit_maskL E e).2 he)] at this
+      rw [Derived.tm_eq hx (hE e he), Derived.tm_eq (hE e he) hx, nbeq]
       exact this
   rw [c1, c2, c3, c4, and_assoc, and_assoc]
 
@@ -419,7 +342,7 @@ private theorem eChk_spec {MT : Nat → Nat} {n : Nat} {L : List Nat} (h : eChk 
     0 ∈ L ∧ (∀ x ∈ L, x ≠ 0 → tmK MT x x = 0) ∧ (∀ a ∈ L, ∀ b ∈ L, tmK MT a b = tmK MT b a) ∧
     ∀ x < n, extK MT n (maskL L) x = false := by
   unfold eChk at h
-  rw [strictB_eqB] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h⟩ := band h
   obtain ⟨h2, h⟩ := band h
   obtain ⟨h3, h⟩ := band h
@@ -427,17 +350,17 @@ private theorem eChk_spec {MT : Nat → Nat} {n : Nat} {L : List Nat} (h : eChk 
   obtain ⟨h5, h⟩ := band h
   obtain ⟨h6, h⟩ := band h
   obtain ⟨h7, h8⟩ := band h
-  have hlt := (allLtN_iff n L).1 h3
-  refine ⟨(lenL_eq L).symm.trans (be h1), be h2, hlt, h4, (hasBit_maskL L 0).1 h5,
+  have hlt := (VOrb.TowerLib.allLtN_iff n L).1 h3
+  refine ⟨(LyGLQ.ksGWlenL L).symm.trans (be h1), be h2, hlt, h4, (hasBit_maskL L 0).1 h5,
     fun x hx hx0 => ?_, fun a ha b hb => ?_, fun x hx => ?_⟩
   · have := allN_iff.1 h6 x (hlt x hx)
-    rw [bIf_eqP, ite_eq_left ((hasBit_maskL L x).2 hx), bIf_eqP,
+    rw [ON.bIfE, ite_eq_left ((hasBit_maskL L x).2 hx), ON.bIfE,
       ite_eq_right (fun e => hx0 (be e))] at this
     exact be this
   · have := allN_iff.1 h7 a (hlt a ha)
-    rw [bIf_eqP, ite_eq_left ((hasBit_maskL L a).2 ha)] at this
+    rw [ON.bIfE, ite_eq_left ((hasBit_maskL L a).2 ha)] at this
     have := allN_iff.1 this b (hlt b hb)
-    rw [bIf_eqP, ite_eq_left ((hasBit_maskL L b).2 hb)] at this
+    rw [ON.bIfE, ite_eq_left ((hasBit_maskL L b).2 hb)] at this
     exact be this
   · have := allN_iff.1 h8 x hx
     simpa using this
@@ -451,7 +374,7 @@ private theorem qChk_spec {MT : Nat → Nat} {IV n f : Nat} {Q E0 E1 : List Nat}
     (∀ x ∈ E0, x ∈ Q) ∧ (∀ x ∈ E1, x ∈ Q) ∧
     (∀ q < n, (q = 0 ∨ q = 6 ∨ q = 113 ∨ q = 207) → q ∈ Q ∧ tmK MT q q = 0) ∧ f ∈ Q := by
   unfold qChk at h
-  rw [strictB_eqB, strictB_eqB, strictB_eqB] at h
+  rw [KC.C690.gcSB, KC.C690.gcSB, KC.C690.gcSB] at h
   obtain ⟨h1, h⟩ := band h
   obtain ⟨h2, h⟩ := band h
   obtain ⟨h3, h⟩ := band h
@@ -461,7 +384,7 @@ private theorem qChk_spec {MT : Nat → Nat} {IV n f : Nat} {Q E0 E1 : List Nat}
   obtain ⟨h7, h⟩ := band h
   obtain ⟨h8, h⟩ := band h
   obtain ⟨h9, h10⟩ := band h
-  have hlt := (allLtN_iff n Q).1 h3
+  have hlt := (VOrb.TowerLib.allLtN_iff n Q).1 h3
   have sub : ∀ {E : List Nat}, Nat.beq (Nat.land (maskL E) (maskL Q)) (maskL E) = true →
       ∀ x ∈ E, x ∈ Q := by
     intro E hE x hx
@@ -469,18 +392,18 @@ private theorem qChk_spec {MT : Nat → Nat} {IV n f : Nat} {Q E0 E1 : List Nat}
     change (maskL E &&& maskL Q).testBit x = (maskL E).testBit x at e
     rw [Nat.testBit_and, (testBit_maskL E x).2 hx, Bool.true_and] at e
     exact (testBit_maskL Q x).1 e
-  refine ⟨(lenL_eq Q).symm.trans (be h1), be h2, hlt, h4, (hasBit_maskL Q 0).1 h5,
+  refine ⟨(LyGLQ.ksGWlenL Q).symm.trans (be h1), be h2, hlt, h4, (hasBit_maskL Q 0).1 h5,
     fun q hq => ?_, sub h7, sub h8, fun q hq hz => ?_, (hasBit_maskL Q f).1 h10⟩
   · have := allN_iff.1 h6 q (hlt q hq)
-    rw [bIf_eqP, ite_eq_left ((hasBit_maskL Q q).2 hq)] at this
+    rw [ON.bIfE, ite_eq_left ((hasBit_maskL Q q).2 hq)] at this
     obtain ⟨a, this⟩ := band this
     obtain ⟨b, c⟩ := band this
     refine ⟨(hasBit_maskL Q _).1 a, ?_, ?_⟩
     · obtain ⟨a, -, ha⟩ := anyN_iff.1 b
-      rw [bIf_eqP] at ha
+      rw [ON.bIfE] at ha
       split at ha
       · obtain ⟨b, -, hb⟩ := anyN_iff.1 ha
-        rw [bIf_eqP] at hb
+        rw [ON.bIfE] at hb
         split at hb
         · exact ⟨a, (hasBit_maskL E0 a).1 ‹_›, b, (hasBit_maskL E1 b).1 ‹_›, be hb⟩
         · exact absurd hb (by decide)
@@ -492,20 +415,20 @@ private theorem qChk_spec {MT : Nat → Nat} {IV n f : Nat} {Q E0 E1 : List Nat}
         rw [allN_iff]
         constructor
         · intro hc r hr
-          rw [bIf_eqP]
+          rw [ON.bIfE]
           split
-          · exact beq_iff.2 (hc r ((hasBit_maskL Q r).1 ‹_›))
+          · exact beq_eq_true.2 (hc r ((hasBit_maskL Q r).1 ‹_›))
           · rfl
         · intro hc r hr
           have := hc r (hlt r hr)
-          rw [bIf_eqP, ite_eq_left ((hasBit_maskL Q r).2 hr)] at this
+          rw [ON.bIfE, ite_eq_left ((hasBit_maskL Q r).2 hr)] at this
           exact be this
-      rw [e2, e, bor_iff, bor_iff, bor_iff, beq_iff, beq_iff, beq_iff, beq_iff]
+      rw [e2, e, bIfT_iff, bIfT_iff, bIfT_iff, beq_eq_true, beq_eq_true, beq_eq_true, beq_eq_true]
   · have := allN_iff.1 h9 q hq
-    rw [bIf_eqP, ite_eq_left] at this
+    rw [ON.bIfE, ite_eq_left] at this
     · obtain ⟨a, b⟩ := band this
       exact ⟨(hasBit_maskL Q q).1 a, be b⟩
-    · rw [bor_iff, bor_iff, bor_iff, beq_iff, beq_iff, beq_iff, beq_iff]
+    · rw [bIfT_iff, bIfT_iff, bIfT_iff, beq_eq_true, beq_eq_true, beq_eq_true, beq_eq_true]
       exact hz
 
 
@@ -515,7 +438,7 @@ private theorem closedOK_of {MT : Nat → Nat} {n M : Nat} {L : List Nat}
   unfold closedOK
   simp only [List.all_eq_true, List.contains_iff_mem]
   intro a ha b hb
-  rw [tm_eq (hlt a ha) (hlt b hb), hmem]
+  rw [Derived.tm_eq (hlt a ha) (hlt b hb), hmem]
   exact closedM_spec hcl a (hlt a ha) ((hmem a).1 ha) b (hlt b hb) ((hmem b).1 hb)
 
 private theorem eSet {MT : Nat → Nat} {n : Nat} {E : List Nat} (he : eChk MT n E = true) :
@@ -538,11 +461,11 @@ private theorem eSet {MT : Nat → Nat} {n : Nat} {E : List Nat} (he : eChk MT n
     unfold isInv
     by_cases hx0 : x = 0
     · simp [hx0]
-    · rw [tm_eq (hlt x hx) (hlt x hx), hinv x hx hx0]
+    · rw [Derived.tm_eq (hlt x hx) (hlt x hx), hinv x hx hx0]
       simp [hx0]
   · simp only [List.all_eq_true, beq_iff_eq]
     intro a ha b hb
-    rw [tm_eq (hlt a ha) (hlt b hb), tm_eq (hlt b hb) (hlt a ha)]
+    rw [Derived.tm_eq (hlt a ha) (hlt b hb), Derived.tm_eq (hlt b hb) (hlt a ha)]
     exact hcomm a ha b hb
   · simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, List.all_eq_true]
     exact ⟨⟨hlen, nodup_of_popN (hasBit_maskL E) (by rw [hpop, hlen])⟩, hlt⟩
@@ -585,21 +508,21 @@ theorem table_sound {n nD : Nat} {MT DT : Nat → Nat} {IV : Nat} {L1 L2 L3 L4 :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, h1, h2, h3, h4,
     beq_self_eq_true _, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     decide_eq_true h38, ?_, ?_, ?_⟩
-  · rw [allIn_iff]
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
-    rw [htinv i hi, tm_eq hi (hinvlt i hi), (ivOK_spec (hivk i hi)).2.1]
+    rw [htinv i hi, Derived.tm_eq hi (hinvlt i hi), (ivOK_spec (hivk i hi)).2.1]
     simp [hinvlt i hi]
-  · rw [allIn_iff]
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq]
     apply Bool.eq_iff_iff.2
-    rw [allIn_iff, List.contains_iff_mem]
+    rw [PK.mth_allIn_iff, List.contains_iff_mem]
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     refine Iff.trans ?_ (hR i hi).2.1
     exact ⟨fun h j hj => by
         have := h j (Nat.zero_le _) hj
-        rwa [beq_iff_eq, tm_eq hi hj, tm_eq hj hi] at this,
-      fun h j _ hj => by rw [beq_iff_eq, tm_eq hi hj, tm_eq hj hi]; exact h j hj⟩
+        rwa [beq_iff_eq, Derived.tm_eq hi hj, Derived.tm_eq hj hi] at this,
+      fun h j _ hj => by rw [beq_iff_eq, Derived.tm_eq hi hj, Derived.tm_eq hj hi]; exact h j hj⟩
   · simp only [Array.size_ofFn, beq_self_eq_true]
   · rw [hDg 0 0 (by omega), hD0]
     rfl
@@ -611,26 +534,26 @@ theorem table_sound {n nD : Nat} {MT DT : Nat → Nat} {IV : Nat} {L1 L2 L3 L4 :
     exact h0D
   · rw [List.contains_iff_mem, hmD]
     exact h6D
-  · rw [allIn_iff]
+  · rw [PK.mth_allIn_iff]
     intro a _ ha
-    rw [allIn_iff]
+    rw [PK.mth_allIn_iff]
     intro b _ hb
     rw [htc a ha b hb, List.contains_iff_mem, hmD]
     exact (hR a ha).2.2.1 b hb
   · simp only [Array.size_ofFn, beq_self_eq_true]
   · simp only [Array.size_ofFn, beq_self_eq_true]
   · simp only [Array.size_ofFn, beq_self_eq_true]
-  · rw [allIn_iff]
+  · rw [PK.mth_allIn_iff]
     intro k hk1 hk2
     obtain ⟨a, b, c, d⟩ := hDtree k hk2 (by omega)
     rw [hDg 1 k hk2, hDg 2 k hk2, hDg 3 k hk2, hDg 0 k hk2, hDg 0 _ (by omega)]
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
     refine ⟨⟨⟨a, b⟩, c⟩, ?_⟩
-    rw [htc _ b _ c, tm_eq (hclt _ b _ c) (hDinv _ (by omega)).1]
+    rw [htc _ b _ c, Derived.tm_eq (hclt _ b _ c) (hDinv _ (by omega)).1]
     exact d
-  · rw [allIn_iff]
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
-    rw [tm_eq hi hi, List.contains_iff_mem, hmD]
+    rw [Derived.tm_eq hi hi, List.contains_iff_mem, hmD]
     exact (hR i hi).2.2.2.1
   · rw [List.all_eq_true]
     intro x hx
@@ -667,7 +590,7 @@ theorem table_sound {n nD : Nat} {MT DT : Nat → Nat} {IV : Nat} {L1 L2 L3 L4 :
     refine ⟨a, ha, ?_⟩
     rw [List.any_eq_true]
     refine ⟨b, hb, ?_⟩
-    rw [beq_iff_eq, tm_eq (hlt0 a ha) (hlt1 b hb)]
+    rw [beq_iff_eq, Derived.tm_eq (hlt0 a ha) (hlt1 b hb)]
     exact hab
   · simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, List.all_eq_true,
       List.contains_iff_mem]
@@ -679,13 +602,13 @@ theorem table_sound {n nD : Nat} {MT DT : Nat → Nat} {IV : Nat} {L1 L2 L3 L4 :
     rw [List.all_eq_true, List.contains_iff_mem]
     simp only [List.mem_cons, List.not_mem_nil, or_false, beq_iff_eq]
     refine Iff.trans ?_ (hQ q hq).2.2
-    exact forall₂_congr fun r hr => by rw [tm_eq (hQlt q hq) (hQlt r hr), tm_eq (hQlt r hr) (hQlt q hq)]
+    exact forall₂_congr fun r hr => by rw [Derived.tm_eq (hQlt q hq) (hQlt r hr), Derived.tm_eq (hQlt r hr) (hQlt q hq)]
   · rw [List.all_eq_true]
     intro q hq
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
     have hqn : q < n := by omega
     obtain ⟨a, b⟩ := hZ q hqn hq
-    rw [Bool.and_eq_true, List.contains_iff_mem, beq_iff_eq, tm_eq hqn hqn]
+    rw [Bool.and_eq_true, List.contains_iff_mem, beq_iff_eq, Derived.tm_eq hqn hqn]
     exact ⟨a, b⟩
   · exact List.contains_iff_mem.2 hf
   · rw [Bool.not_eq_true', ← Bool.not_eq_true, List.contains_iff_mem, hmD, h38D]
@@ -693,16 +616,16 @@ theorem table_sound {n nD : Nat} {MT DT : Nat → Nat} {IV : Nat} {L1 L2 L3 L4 :
   · rw [List.all_eq_true]
     intro d hd
     obtain ⟨k, hk, rfl⟩ := (hasBit_dMask DT 32 d).1 ((hmD d).1 hd)
-    rw [tm_eq h38 (hDinv k hk).1, ord8_eq hrows hn0 (hrows 38 h38 _ (hDinv k hk).1)]
+    rw [Derived.tm_eq h38 (hDinv k hk).1, ord8_eq hrows hn0 (hrows 38 h38 _ (hDinv k hk).1)]
     exact hord k hk
-  · rw [allIn_iff]
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
     simp only [Bool.or_eq_true, Bool.not_eq_true']
     by_cases hc : hasBit (dMask DT 32) i = true
     · exact Or.inl (Or.inl (by rw [List.contains_iff_mem, hmD]; exact hc))
     · by_cases hall : ∀ d < n, hasBit (dMask DT 32) d = true → ord8K MT (tmK MT i d) = true
       · right
-        rw [htinv 38 h38, tm_eq (hinvlt 38 h38) hi, List.contains_iff_mem, hmD]
+        rw [htinv 38 h38, Derived.tm_eq (hinvlt 38 h38) hi, List.contains_iff_mem, hmD]
         exact (hR i hi).2.2.2.2 (by simpa using hc) hall
       · left
         right
@@ -711,7 +634,7 @@ theorem table_sound {n nD : Nat} {MT DT : Nat → Nat} {IV : Nat} {L1 L2 L3 L4 :
         apply hall
         intro d hd hdD
         have := hA d ((hmD d).2 hdD)
-        rwa [tm_eq hi hd, ord8_eq hrows hn0 (hrows i hi d hd)] at this
+        rwa [Derived.tm_eq hi hd, ord8_eq hrows hn0 (hrows i hi d hd)] at this
 
 end CFSG.KS.SporSch.LySylP.Table
 

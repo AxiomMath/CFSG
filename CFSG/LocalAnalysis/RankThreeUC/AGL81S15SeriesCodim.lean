@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.FFModules.ChiefFactors
+import CFSG.Mathlib.Data.Multiset.Fintype
 
 public section
 
@@ -65,21 +66,6 @@ section Sum
 
 variable {K : Type*} [Group K] {V : Type u} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {ρ : Representation (ZMod 2) K V}
-
-theorem telescope_le {r : ℕ} (f : Fin (r + 1) → ℕ) (a : Fin r → ℕ)
-    (h : ∀ i : Fin r, f i.castSucc + a i ≤ f i.succ) : f 0 + ∑ i, a i ≤ f (Fin.last r) := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    have h' := ih (fun i => f i.succ) (fun i => a i.succ) fun i => h i.succ
-    rw [Fin.sum_univ_succ]
-    have h0 := h 0
-    simp only [Fin.castSucc_zero, Fin.succ_zero_eq_one] at h0
-    have hl : f (Fin.last (r + 1)) = f (Fin.last r).succ := rfl
-    rw [hl]
-    have h1 : f (0 : Fin (r + 1)).succ = f 1 := rfl
-    simp only [h1] at h'
-    omega
 
 theorem sum_factorCodim_le {r : ℕ} (Vs : Fin (r + 1) → Subrepresentation ρ)
     (hmono : ∀ i : Fin r, Vs i.castSucc ≤ Vs i.succ) (h0 : Vs 0 = ⊥)

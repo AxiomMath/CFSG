@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.L620Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C621b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C621Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_inverting_of_invNormalizer (hr3 : m.r = 3) (h620 : m.C620)
     exact h
   obtain ⟨x, hxN, hinv⟩ := exists_inverting_quotient (CFSG.pPrimeCore m.r ↥m.L) hN hI hE hEab
   refine ⟨(x : G), x.2, ?_, ?_⟩
-  · refine mem_normalizer_of_forward_uc6 fun w hw => ?_
+  · refine mem_normalizer_of_forall fun w hw => ?_
     have hmem : (⟨w, hw.2⟩ : ↥m.L) ∈ (m.A ⊓ m.L).subgroupOf m.L := Subgroup.mem_subgroupOf.2 hw
     exact Subgroup.mem_subgroupOf.1 ((mem_normalizer_iff.1 hxN ⟨w, hw.2⟩).1 hmem)
   · intro e he

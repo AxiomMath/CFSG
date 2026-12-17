@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLinInv
 public import CFSG.CGT.Timmesfeld75.ListWCLinSylow
 public import CFSG.CGT.Timmesfeld75.L2Pair
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

@@ -13,14 +13,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   ∀ E : Subgroup (MulAut X), E ≤ innerAut X → IsElemAbelian p E → Nat.card E = p ^ 2 →
     ∀ H : Subgroup (MulAut X), innerAut X ≤ H → localDeltaIn p H E = ⊥
 
-theorem isElemAbelian_of_le {M : Type*} [Group M] {p : ℕ} {D E : Subgroup M}
-    (hD : IsElemAbelian p D) (hED : E ≤ D) : IsElemAbelian p E :=
-  CFSG.Open.IsElemAbelian.mono hD hED
-
-theorem d4_isElemAbelian_map {M N : Type*} [Group M] [Group N] {p : ℕ} (ψ : M →* N)
-    {D : Subgroup M} (hD : IsElemAbelian p D) : IsElemAbelian p (D.map ψ) :=
-  CFSG.Open.IsElemAbelian.map hD _
-
 theorem InnerPlanesBalanced.of_mulEquiv {p : ℕ} {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : InnerPlanesBalanced p Y) : InnerPlanesBalanced p X := by
   intro E hE hEl hc H hH
@@ -37,7 +29,7 @@ theorem InnerPlanesBalanced.of_mulEquiv {p : ℕ} {X Y : Type*} [Group X] [Group
     refine ⟨e x, ?_⟩
     ext z
     simp [hψdef, MulAut.congr_apply, MulAut.conj_apply]
-  have h0 := h (E.map ψ) hEY (d4_isElemAbelian_map ψ hEl)
+  have h0 := h (E.map ψ) hEY (StandardType.ExcFrames.isElemAbelian_map_frame ψ hEl)
     (by rw [Subgroup.card_map_of_injective hψ, hc]) (H.map ψ)
     (hinn.trans (Subgroup.map_mono hH))
   have hle := map_localDeltaIn_le p ψ hψ H E
@@ -96,7 +88,7 @@ theorem exists_plane_of_card_inf_ge {M : Type*} [Group M] {p : ℕ} (hp : p.Prim
     rintro _ ⟨x, -, rfl⟩
     exact x.2
   refine ⟨P.map (D ⊓ I).subtype, hle.trans inf_le_left, hle.trans inf_le_right,
-    isElemAbelian_of_le hD (hle.trans inf_le_left), ?_⟩
+    IsElemAbelian.mono hD (hle.trans inf_le_left), ?_⟩
   rw [Subgroup.card_map_of_injective (D ⊓ I).subtype_injective, hP]
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar

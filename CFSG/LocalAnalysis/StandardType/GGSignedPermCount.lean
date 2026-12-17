@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthExcEven
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUSigned
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -34,10 +35,6 @@ private theorem signVec_eq_one_or_neg_one (b : Fin k → Bool) (i : Fin k) :
 private theorem signVec_ne_zero (hp : p.Prime) (b : Fin k → Bool) (i : Fin k) :
     (signVec b i : ZMod p) ≠ 0 :=
   coord_sign_ne_zero hp (signVec_eq_one_or_neg_one b i)
-
-private theorem one_ne_neg_one (hp : p.Prime) (hp2 : p ≠ 2) : (1 : ZMod p) ≠ -1 := by
-  intro h
-  exact coord_two_ne_zero hp hp2 (by linear_combination h)
 
 private theorem apply_mulSingle_diag (π : Equiv.Perm (Fin k)) (ε : Fin k → ZMod p)
     (hε : ∀ i, ε i * ε i = 1) (i : Fin k) (c : ZMod p) :
@@ -104,10 +101,10 @@ theorem card_isSignedPerm (hp : p.Prime) (hp2 : p ≠ 2) :
       · rfl
       · exfalso
         simp only [signVec, hbi, hbi'] at hi
-        exact one_ne_neg_one hp hp2 hi
+        exact coord_one_ne_neg_one hp hp2 hi
       · exfalso
         simp only [signVec, hbi, hbi'] at hi
-        exact one_ne_neg_one hp hp2 hi.symm
+        exact coord_one_ne_neg_one hp hp2 hi.symm
       · rfl
     rw [hπ, hb]
   have hsurj : Function.Surjective (signedPermEquivFun (p := p) (k := k)) := by
@@ -119,7 +116,7 @@ theorem card_isSignedPerm (hp : p.Prime) (hp2 : p ≠ 2) :
       rcases hε i with h1 | h1
       · have hbi : b i = false := by
           simp only [b]
-          exact decide_eq_false (by rw [h1]; exact one_ne_neg_one hp hp2)
+          exact decide_eq_false (by rw [h1]; exact coord_one_ne_neg_one hp hp2)
         rw [signVec_eq_one_of hbi, h1]
       · have hbi : b i = true := by
           simp only [b]

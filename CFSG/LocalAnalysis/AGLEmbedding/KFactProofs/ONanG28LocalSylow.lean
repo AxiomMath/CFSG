@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalAutDict
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28TSpec
-public import Certificates.Certificate9557
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
+import Certificates.Kernel.CertF8.Glue9557
+public import Certificates.Data.ONanG28T
 
 set_option linter.unusedSectionVars false
 
@@ -21,7 +22,7 @@ theorem txL_spec :
     txL.size = 243 ∧ txL[0]! = idCode ∧ (∀ i < 243, ∀ j < i, txL[i]! ≠ txL[j]!) ∧
     (∀ i < 243, ∀ j < 243, ∃ k < 243, mulCode txL[i]! txL[j]! = txL[k]!) ∧
     (∀ i < 243, ∃ j < 243, mulCode txL[i]! txL[j]! = idCode) :=
-  t3OK_spec Certificates.certificate9557.1
+  t3OK_spec Certificates.Kernel.CertF8.C9557.checks9557.1
 
 theorem valid_tU : Valid tU := valid_wordCode _
 
@@ -32,16 +33,14 @@ theorem valid_tO : Valid tO := valid_wordCode _
 theorem valid_txL {i : ℕ} (hi : i < 243) : Valid txL[i]! :=
   valid_t3List valid_tU valid_tZ valid_tO hi
 
-theorem valid_tzc : Valid tzc := valid_powCode valid_tU 3
-
 theorem frobStable_txL : ∀ n < 243, ∃ m < 243, frobCode txL[n]! = txL[m]! := by
-  have := frobStable_spec Certificates.certificate9557.2.1
+  have := frobStable_spec Certificates.Kernel.CertF8.C9557.checks9557.2.1
   rw [txL_spec.1] at this
   exact this
 
 theorem zOKc_txL : tzc ≠ idCode ∧ powCode tzc 3 = idCode ∧ frobCode tzc = tzc ∧ txL[81]! = tzc ∧
     ∀ g ∈ tGens, semi (tzc, 0) g = semi g (tzc, 0) :=
-  zOKc_spec Certificates.certificate9557.2.2.2.1
+  zOKc_spec Certificates.Kernel.CertF8.C9557.checks9557.2.2.2.1
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] (M : G28Model K)
 
@@ -183,7 +182,7 @@ theorem card_T0 (hK : Nat.card K = 8) : Nat.card (T0 M hK) = 3 ^ 6 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine Sylow.ofCard (T0 M hK) ?_
   have hcard : Nat.card (MulAut (adjointGroup .G2 K)) = 3 ^ 6 * 17816092672 := by
-    rw [card_aut hK, card_X' hK]
+    rw [card_aut hK, G28Model.card_X hK]
     ring
   rw [card_T0 M hK, factorization_eq_of_mul hcard (by norm_num)]
 
@@ -202,17 +201,17 @@ theorem zE_mem_TX : zE M ∈ TX M :=
 
 theorem zE_pow_three : zE M ^ 3 = 1 := by
   have h1 : M.rho (zE M ^ 3) = decode (powCode tzc 3) :=
-    (M.rho_pow (zE M) valid_tzc (rho_zE M) 3).2
-  exact (M.eq_one_iff_code (valid_powCode valid_tzc 3) h1).2 zOKc_txL.2.1
+    (M.rho_pow (zE M) Certificates.Kernel.CertF8.valid_tzc (rho_zE M) 3).2
+  exact (M.eq_one_iff_code (valid_powCode Certificates.Kernel.CertF8.valid_tzc 3) h1).2 zOKc_txL.2.1
 
 theorem zE_ne_one : zE M ≠ 1 := fun h =>
-  zOKc_txL.1 ((M.eq_one_iff_code valid_tzc (rho_zE M)).1 h)
+  zOKc_txL.1 ((M.eq_one_iff_code Certificates.Kernel.CertF8.valid_tzc (rho_zE M)).1 h)
 
 theorem orderOf_zE : orderOf (zE M) = 3 := orderOf_eq_prime (zE_pow_three M) (zE_ne_one M)
 
 theorem phi_zE : (phi : MulAut (adjointGroup .G2 K)) (zE M) = zE M := by
   apply M.rho_injective
-  rw [rho_phi, rho_zE, ← decode_frobCode valid_tzc, zOKc_txL.2.2.1]
+  rw [rho_phi, rho_zE, ← decode_frobCode Certificates.Kernel.CertF8.valid_tzc, zOKc_txL.2.2.1]
 
 theorem tuE_eq : tuE M = txElt M 27 := by simp [txElt]
 
@@ -234,15 +233,15 @@ theorem zE_comm_gen : zE M * tuE M = tuE M * zE M ∧ zE M * tzE M = tzE M * zE 
   have h3 := h (tO, 0) (by simp [tGens])
   simp only [semi, frobk, Prod.mk.injEq] at h1 h2 h3
   refine ⟨?_, ?_, ?_⟩
-  · exact (M.eq_iff_codes (valid_mulCode valid_tzc valid_tU) (valid_mulCode valid_tU valid_tzc)
-      (M.rho_mul_code valid_tzc valid_tU (rho_zE M) (rho_tuE M))
-      (M.rho_mul_code valid_tU valid_tzc (rho_tuE M) (rho_zE M))).2 h1.1
-  · exact (M.eq_iff_codes (valid_mulCode valid_tzc valid_tZ) (valid_mulCode valid_tZ valid_tzc)
-      (M.rho_mul_code valid_tzc valid_tZ (rho_zE M) (rho_tzE M))
-      (M.rho_mul_code valid_tZ valid_tzc (rho_tzE M) (rho_zE M))).2 h2.1
-  · exact (M.eq_iff_codes (valid_mulCode valid_tzc valid_tO) (valid_mulCode valid_tO valid_tzc)
-      (M.rho_mul_code valid_tzc valid_tO (rho_zE M) (rho_toE M))
-      (M.rho_mul_code valid_tO valid_tzc (rho_toE M) (rho_zE M))).2 h3.1
+  · exact (M.eq_iff_codes (valid_mulCode Certificates.Kernel.CertF8.valid_tzc valid_tU) (valid_mulCode valid_tU Certificates.Kernel.CertF8.valid_tzc)
+      (M.rho_mul_code Certificates.Kernel.CertF8.valid_tzc valid_tU (rho_zE M) (rho_tuE M))
+      (M.rho_mul_code valid_tU Certificates.Kernel.CertF8.valid_tzc (rho_tuE M) (rho_zE M))).2 h1.1
+  · exact (M.eq_iff_codes (valid_mulCode Certificates.Kernel.CertF8.valid_tzc valid_tZ) (valid_mulCode valid_tZ Certificates.Kernel.CertF8.valid_tzc)
+      (M.rho_mul_code Certificates.Kernel.CertF8.valid_tzc valid_tZ (rho_zE M) (rho_tzE M))
+      (M.rho_mul_code valid_tZ Certificates.Kernel.CertF8.valid_tzc (rho_tzE M) (rho_zE M))).2 h2.1
+  · exact (M.eq_iff_codes (valid_mulCode Certificates.Kernel.CertF8.valid_tzc valid_tO) (valid_mulCode valid_tO Certificates.Kernel.CertF8.valid_tzc)
+      (M.rho_mul_code Certificates.Kernel.CertF8.valid_tzc valid_tO (rho_zE M) (rho_toE M))
+      (M.rho_mul_code valid_tO Certificates.Kernel.CertF8.valid_tzc (rho_toE M) (rho_zE M))).2 h3.1
 
 theorem zE_comm_txElt (n : ℕ) : zE M * txElt M n = txElt M n * zE M := by
   obtain ⟨h1, h2, h3⟩ := zE_comm_gen M
@@ -298,7 +297,7 @@ theorem center_T0_le (hK : Nat.card K = 8) :
     exact ((IsEl.inj hK (p := semi (txL[n]!, i) p) (q := semi p (txL[n]!, i))
       (valid_semi hvn hvp) (valid_semi hvp hvn) (Nat.mod_lt _ (by norm_num))
       (Nat.mod_lt _ (by norm_num)) h1 h2).1 hcomm.symm)
-  have hcen := centerOK_spec Certificates.certificate9557.2.2.1 n hn i hi (by
+  have hcen := centerOK_spec Certificates.Kernel.CertF8.C9557.checks9557.2.2.1 n hn i hi (by
     intro p hp
     simp only [tGens, List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl | rfl | rfl
@@ -314,11 +313,11 @@ theorem center_T0_le (hK : Nat.card K = 8) :
   · have : g = 1 := (M.eq_one_iff_code hvn (by rw [hgn, h])).2 h
     rw [this, map_one]
     exact Subgroup.one_mem _
-  · have : g = zE M := (M.eq_iff_codes hvn valid_tzc hgn (rho_zE M)).2 h
+  · have : g = zE M := (M.eq_iff_codes hvn Certificates.Kernel.CertF8.valid_tzc hgn (rho_zE M)).2 h
     rw [this]
     exact Subgroup.mem_zpowers _
-  · have hg2 : g = zE M * zE M := (M.eq_iff_codes hvn (valid_mulCode valid_tzc valid_tzc) hgn
-      (M.rho_mul_code valid_tzc valid_tzc (rho_zE M) (rho_zE M))).2 h
+  · have hg2 : g = zE M * zE M := (M.eq_iff_codes hvn (valid_mulCode Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc) hgn
+      (M.rho_mul_code Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc (rho_zE M) (rho_zE M))).2 h
     rw [hg2, map_mul]
     exact Subgroup.mul_mem _ (Subgroup.mem_zpowers _) (Subgroup.mem_zpowers _)
 

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM12
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM12EndGame
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM12EndData
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -55,11 +57,6 @@ theorem card_centralizerIn_z :
   rw [← card_centralizerIn_permZ]
   exact h
 
-theorem m12_getElem!_mem_toList {c : ArrCert} {i : ℕ} (hi : i < c.pts.size) :
-    c.pts[i]! ∈ c.pts.toList := by
-  rw [getElem!_pos c.pts i hi]
-  exact Array.getElem_mem_toList hi
-
 theorem m12_centralizer_facts
     {S : Array (Array ℕ)} {Wd : Array (List ℤ)} (hk : 2 ≤ S.size)
     (hch : caseChainOK2P 24 S m12BaseArr Wd m12A1Arr m12B1Arr = true)
@@ -104,7 +101,7 @@ theorem m12_centralizer_facts
     rwa [hfa] at h1
   have hEab : ∀ x ∈ E₀, ∀ y ∈ E₀, x * y = y * x := by
     intro x hx y hy
-    refine commute_of_mem_closure ?_ hx hy
+    refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ hx hy
     rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
     exact eq_of_eqA (rep_compA (hrep i hi) (hrep j hj)) (rep_compA (hrep j hj) (hrep i hi))
       (allLt_spec (allLt_spec hcom0 hi) hj)
@@ -113,7 +110,7 @@ theorem m12_centralizer_facts
     obtain ⟨i, hi, hri⟩ := enumOK_exists_rep m12PS_lt hcE hmem
     have h1 : m12InEnum (enumBfs 24 e0 m12PS m12Fuel) (conjInvA 24 a0 (m12T0 e0)) = true := by
       rw [m12InEnum, List.any_eq_true]
-      exact ⟨_, m12_getElem!_mem_toList hi, (eqA_iff (rep_conjInvA ha0v hrt) hri).mpr rfl⟩
+      exact ⟨_, EvenSporadicStandard.HSStd.Zassenhaus.zasPts_mem hi, (eqA_iff (rep_conjInvA ha0v hrt) hri).mpr rfl⟩
     rw [h1] at hnot
     exact Bool.noConfusion hnot
   set L := closure (permsA 24 gL) with hLdef
@@ -123,7 +120,7 @@ theorem m12_centralizer_facts
     rw [hLdef, (enumOK_spec m12PS_lt hcL).2.1, hL]
   have hLE : ∀ x ∈ L, ∀ y ∈ E₀, x * y = y * x := by
     intro x hx y hy
-    refine commute_of_mem_closure ?_ hx hy
+    refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ hx hy
     rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
     have h1 := allLt_spec hLgen hi
     rw [Bool.and_eq_true] at h1
@@ -140,7 +137,7 @@ theorem m12_centralizer_facts
     obtain ⟨i, hi, hri⟩ := enumOK_exists_rep m12PS_lt hcL hmem
     have h1 : m12InEnum (enumBfs 24 gL m12PS m12Fuel) (m12T0 e0) = true := by
       rw [m12InEnum, List.any_eq_true]
-      exact ⟨_, m12_getElem!_mem_toList hi, (eqA_iff hrt hri).mpr rfl⟩
+      exact ⟨_, EvenSporadicStandard.HSStd.Zassenhaus.zasPts_mem hi, (eqA_iff hrt hri).mpr rfl⟩
     rw [h1] at hLt
     exact Bool.noConfusion hLt
   set H := closure (insert t₀ (permsA 24 gL)) with hH
@@ -250,7 +247,7 @@ theorem m12_centralizer_facts
         exact one_mem L
       · rw [commutatorElement_eq_one_iff_mul_comm.mpr (hLE s (subset_closure hs) _ ht₀E)]
         exact one_mem L
-      · exact commElem_mem (subset_closure hs) (subset_closure hs')
+      · exact commutatorElement_mem (subset_closure hs) (subset_closure hs')
   exact ⟨hcardCE, hder⟩
 
 theorem m12EndFacts_of_check
@@ -295,7 +292,7 @@ theorem m12EndFacts_of_check
     rwa [hfa] at h1
   have hEab : ∀ x ∈ E₀, ∀ y ∈ E₀, x * y = y * x := by
     intro x hx y hy
-    refine commute_of_mem_closure ?_ hx hy
+    refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ hx hy
     rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
     exact eq_of_eqA (rep_compA (hrep i hi) (hrep j hj)) (rep_compA (hrep j hj) (hrep i hi))
       (allLt_spec (allLt_spec hcom0 hi) hj)
@@ -304,7 +301,7 @@ theorem m12EndFacts_of_check
     obtain ⟨i, hi, hri⟩ := enumOK_exists_rep m12PS_lt hcE hmem
     have h1 : m12InEnum (enumBfs 24 e0 m12PS m12Fuel) (conjInvA 24 a0 (m12T0 e0)) = true := by
       rw [m12InEnum, List.any_eq_true]
-      exact ⟨_, m12_getElem!_mem_toList hi, (eqA_iff (rep_conjInvA ha0v hrt) hri).mpr rfl⟩
+      exact ⟨_, EvenSporadicStandard.HSStd.Zassenhaus.zasPts_mem hi, (eqA_iff (rep_conjInvA ha0v hrt) hri).mpr rfl⟩
     rw [h1] at hnot
     exact Bool.noConfusion hnot
   refine ⟨ht₀D, ht₀E, ?_, fun g _ x hx => fpf_conj24 g x hx, ⟨a₀, ?_, ?_, hnotE, ?_⟩, ?_⟩
@@ -319,7 +316,7 @@ theorem m12EndFacts_of_check
   · exact (hinP _ _ hra).mp ha0P
   ·
     intro e hE e' hE'
-    refine commute_of_mem_closure ?_ hE (hconjE e' hE')
+    refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ hE (hconjE e' hE')
     rintro _ ⟨i, hi, rfl⟩ _ ⟨_, ⟨j, hj, rfl⟩, rfl⟩
     have h1 := allLt_spec (allLt_spec hcomm hi) hj
     rw [hfa]
@@ -342,7 +339,7 @@ theorem m12EndFacts_of_check
         rw [Bool.and_eq_true] at this
         exact eq_of_eqA (rep_compA (hrx i) (hrep j hj)) (rep_compA (hrep j hj) (hrx i))
           (allLt_spec this.2 hj)
-      exact (commute_of_mem_closure (S := permsA 24 e0)
+      exact (QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure (S := permsA 24 e0)
         (T := {permOfArr 24 xs[(i : ℕ)]!}) (fun g hg _ ht => by
           rw [Set.mem_singleton_iff] at ht
           rw [ht]

@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.StandardType.GGRootInvolutionRank
 import CFSG.LocalAnalysis.StandardType.GGSixRootCentralizerBasic
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeAAssembly
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -137,7 +138,7 @@ theorem ggFixedSubmodule_le_of_normal (hp2 : p ≠ 2) {Bs L : Subgroup G}
   by_contra hcon
   push Not at hcon
   obtain ⟨i₀, u₀, hu₀, hmove⟩ := hcon
-  have htwo : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hh0 : ∀ k, h k ≠ 0 := fun k => (ne_zero_of_apply_eq_two hp2 (hα k)).1
   have hcoroot : ∀ k (c : ZMod p) (w : V), w ∈ U → c ≠ 0 →
       ggLin (p := p) ιV (φ k) w = w - c • h k → h k ∈ U := by
@@ -176,7 +177,7 @@ theorem ggFixedSubmodule_le_of_normal (hp2 : p ≠ 2) {Bs L : Subgroup G}
         rw [map_inv]
         exact (LinearEquiv.symm_apply_eq _).mpr (hah k).symm
       simp only [map_mul, mul_apply_eq_comp, hφ, map_sub, map_smul, hainv, hg_def,
-        LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+        LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       have hinv : ∀ y, ggLin (p := p) ιV a⁻¹ (ggLin (p := p) ιV a y) = y := by
         intro y
         rw [map_inv]
@@ -209,7 +210,7 @@ theorem ggFixedSubmodule_le_of_normal (hp2 : p ≠ 2) {Bs L : Subgroup G}
     rw [map_one]
     refine LinearEquiv.ext fun v => ?_
     have := congrArg (fun S : V →ₗ[ZMod p] V => S v) h0
-    simp only [hT_def, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+    simp only [hT_def, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.zero_apply, sub_eq_zero] at this
     exact this.symm
   have hr1 : Module.finrank (ZMod p) (LinearMap.range T) = 1 := by
@@ -228,7 +229,7 @@ theorem ggFixedSubmodule_le_of_normal (hp2 : p ≠ 2) {Bs L : Subgroup G}
   · have hker : Nat.card {v : V // ggLin (p := p) ιV a v = v} = Nat.card (LinearMap.ker T) :=
       Nat.card_congr (Equiv.subtypeEquivRight fun v => by
         rw [LinearMap.mem_ker, hT_def, LinearMap.sub_apply, LinearMap.id_apply,
-          LinearEquiv.coe_coe, sub_eq_zero, eq_comm])
+          LinearEquiv.coe_toLinearMap, sub_eq_zero, eq_comm])
     rw [card_fixed_ggLin (p := p) ιV a, card_eq_of_ggLin ιV, hker,
       Module.natCard_eq_pow_finrank (K := ZMod p) (V := ↥(LinearMap.ker T)),
       Module.natCard_eq_pow_finrank (K := ZMod p) (V := V), Nat.card_zmod, ← pow_succ]
@@ -254,14 +255,14 @@ theorem ggTableBPos_mem_centralizer_of_fixed
     (hpos : GGTableBPos p Bs X t n f ψ) {b : ↥Bs} (hb : ∀ φ ∈ ggAutomizer X Bs, φ b = b) :
     (b : G) ∈ Subgroup.centralizer (X : Set G) := by
   obtain ⟨ε, -, hεlevi, -⟩ := hpos
-  have hdiv : (ggU t n f).D.divisible = ∅ := s2jn_ggU_divisible_eq_empty ht
+  have hdiv : (ggU t n f).D.divisible = ∅ := ggU_divisible_eq_empty ht
   have hgen : ggSub (ggU t n f).D (ggU t n f).D.roots = ⊤ :=
     (ggTagFacts_of_admissible hadm h3).2.2.1
   have hle : X ≤ Subgroup.centralizer ({(b : G)} : Set G) := by
     rw [← hrange, MonoidHom.range_eq_map, ← hgen, ggSub]
     simp only [Subgroup.map_iSup]
     refine iSup₂_le fun γ hγ => ?_
-    obtain ⟨w, i, rfl⟩ := s2jn_exists_weylAction_of_mem_roots (ggU t n f).D hdiv hγ
+    obtain ⟨w, i, rfl⟩ := exists_weylAction_of_mem_roots (ggU t n f).D hdiv hγ
     have hlevi := hεlevi w i
     simp only [ggRootLevi] at hlevi
     refine le_trans (Subgroup.map_mono (le_sup_left : (ggU t n f).D.rootGroup

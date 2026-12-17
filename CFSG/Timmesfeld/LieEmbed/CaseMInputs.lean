@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.LieEmbed.SpF4
 public import CFSG.Timmesfeld.LieEmbed.F4Edge
 public import CFSG.Timmesfeld.LieEmbed.SUTwistedE6
 public import CFSG.Timmesfeld.LieEmbed.TwistedE6Edge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -140,7 +141,7 @@ theorem twistedE6EdgeLeviInput : TwistedE6EdgeLeviInput := by
     rw [hrho']
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
   refine ⟨m₁.noncommCoprod m₂ hc, injective_noncommCoprod_of_center hm₁ hm₂ hc
-    fun b hb => LevisExtras.eq_one_of_mem_center_sl2 hb,
+    fun b hb => eq_one_of_mem_center_sl2 hb,
     coe_twistedRootGroup_of_pair (isRoot_single _ a) hp hne fun c => ?_,
     coe_twistedRootGroup_of_pair (isRoot_neg_single _ a) hp' hne' fun c => ?_,
     fun c => ⟨Subtype.ext ?_, Subtype.ext ?_⟩⟩

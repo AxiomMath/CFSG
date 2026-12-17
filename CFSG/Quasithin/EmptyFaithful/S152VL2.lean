@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.S152VL2b
 public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32LeKOut
 public import CFSG.Quasithin.EmptyFaithful.S152UTail
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -31,14 +34,6 @@ theorem two_mul_ne_psl2_order {p N : ℕ} (hp : p.Prime) (hN : N = 360 ∨ N = 2
     | (rcases hN with rfl | rfl <;> omega)
     | exact absurd hp (by norm_num)
 
-theorem card_alternatingGroup_six' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_alternatingGroup_seven' : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem exists_psl2_equiv {X : Type} [Group X] {p : ℕ} (h : StatedClassicalModel X .PSL 2 p 1) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = p ∧
       Nonempty (X ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) := by
@@ -54,7 +49,7 @@ theorem inducesInner_of_cases_l2p {L : Subgroup G} {z : G} (hcases : Lemma115Cas
     (hp : p.Prime) (hmodel : StatedClassicalModel L .PSL 2 p 1) (hp2 : p ≠ 2) : InducesInner z L := by
   have hZ : Subgroup.center ↥L = ⊥ := CFSG.Quasithin.F420.center_eq_bot_of_statedPSL hmodel
   have hcard : 2 * Nat.card ↥L = p * (p ^ 2 - 1) :=
-    CFSG.Quasithin.F420.two_mul_card_of_statedPSL_two_odd hp hp2 hmodel
+    StatedAPI.two_mul_card_of_statedClassicalModel_psl_two_prime hp hp2 hmodel
   have hcardL : ∀ n : ℕ, Nat.card (↥L ⧸ Subgroup.center ↥L) = n → Nat.card ↥L = n := by
     intro n hn
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L), hn, hZ, Subgroup.card_bot,
@@ -63,10 +58,10 @@ theorem inducesInner_of_cases_l2p {L : Subgroup G} {z : G} (hcases : Lemma115Cas
   · exact h
   · exact h
   · exfalso
-    have h6 := hcardL 360 (by rw [Nat.card_congr φ.toEquiv]; exact card_alternatingGroup_six')
+    have h6 := hcardL 360 (by rw [Nat.card_congr φ.toEquiv]; exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six)
     exact two_mul_ne_psl2_order hp (Or.inl rfl) (by rw [← h6]; exact hcard)
   · exfalso
-    have h7 := hcardL 2520 (by rw [Nat.card_congr φ.toEquiv]; exact card_alternatingGroup_seven')
+    have h7 := hcardL 2520 (by rw [Nat.card_congr φ.toEquiv]; exact card_alt7)
     exact two_mul_ne_psl2_order hp (Or.inr rfl) (by rw [← h7]; exact hcard)
   · exact h
   · exact ⟨l, hl, h⟩
@@ -198,7 +193,7 @@ theorem tail15215L2p_of (hA3 : ∀ (G : Type) [Group G] [Finite G], A3Orbits G) 
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_psl2_equiv hmodel
   have hZ : Subgroup.center ↥L = ⊥ := CFSG.Quasithin.F420.center_eq_bot_of_statedPSL hmodel
   have hcard : 2 * Nat.card ↥L = p * (p ^ 2 - 1) :=
-    CFSG.Quasithin.F420.two_mul_card_of_statedPSL_two_odd hp hp2 hmodel
+    StatedAPI.two_mul_card_of_statedClassicalModel_psl_two_prime hp hp2 hmodel
   have hheven : 2 ∣ p * (p ^ 2 - 1) := Dvd.intro _ hcard
   have hAut : Nat.card (MulAut ↥L) ≤ 2 * Nat.card ↥L := by
     have h1 := CFSG.QuasithinUnique.DoubleA3.card_mulAut_psl2_le_two_mul F hp hodd hF h3 hheven

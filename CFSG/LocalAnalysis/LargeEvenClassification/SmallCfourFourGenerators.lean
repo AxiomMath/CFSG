@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourEvenGenerators
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -93,7 +94,7 @@ theorem smallCfour_normalized_four_generators {S : Type*} [Group S] [Finite S]
     change ambientAction.ker.comap U.subtype = A.comap U.subtype
     have hnative : ambientAction.ker = A := by
       have hnativeKernel : (MulAut.conjNormal (H := A)).ker = A :=
-        (conjNormal_ker_eq_centralizer A).trans hselfCentralizing
+        (ker_conjNormal A).trans hselfCentralizing
       ext s
       change equivalence (MulAut.conjNormal (H := A) s) = 1 ↔ s ∈ A
       have hmem : s ∈ A ↔ MulAut.conjNormal (H := A) s = 1 :=

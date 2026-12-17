@@ -60,9 +60,9 @@ theorem Mz614.not_alt_fi22_of_inputs {G : Type} [Group G] [Finite G] {Dat : Data
     intro h
     rw [h, Subgroup.card_bot] at hF
     norm_num at hF
-  obtain ⟨Q, hQ, hFQ⟩ := exists_isSylowOf_ge hFL hFel.isPGroup
+  obtain ⟨Q, hQ, hFQ⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hFL hFel.isPGroup
   have hQne : Q ≠ ⊥ := fun h => hFne (eq_bot_iff.2 (h ▸ hFQ))
-  obtain ⟨P, hP, hQP⟩ := exists_isSylowOf_ge (le_top : Q ≤ ⊤) hQ.isPGroup
+  obtain ⟨P, hP, hQP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (le_top : Q ≤ ⊤) hQ.isPGroup
   obtain ⟨g, hPg⟩ := hMs.exists_conj_ge (isSylowOf_iff.1 hP)
   set M' := CFSG.RankThree.PartOne.StrongP.conjSub g m.M with hM'
   have hM's : IsStronglyPEmbedded 3 M' := hMs.conj g

@@ -83,3 +83,15 @@ theorem exists_subfield_isAlgClosure [IsAlgClosed L] {K : Type} [Field K] [Finit
     card_frobFixField p L hn, fun x hx => ⟨⟨x, (mem_frobFixField p L).2 hx⟩, rfl⟩⟩
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
+
+public theorem three_ne_zero_galoisField_two (n : ℕ) : (3 : GaloisField 2 n) ≠ 0 := by
+  intro h
+  have h' : ((3 : ℕ) : GaloisField 2 n) = 0 := by exact_mod_cast h
+  have hdvd : 2 ∣ 3 := (CharP.cast_eq_zero_iff (GaloisField 2 n) 2 3).mp h'
+  norm_num at hdvd
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK432

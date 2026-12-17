@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.M591R
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C622
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C636a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,7 +21,7 @@ theorem EL_le_normalizer_K_inf : m.EL ≤ normalizer ((m.K ⊓ normalizer (m.L :
   intro e he
   have heM : e ∈ m.M := m.R_le_M (m.EL_le_R he)
   have heN : e ∈ normalizer (m.L : Set G) := Subgroup.le_normalizer (m.EL_le_L he)
-  exact mem_normalizer_of_forward_uc6 fun w hw =>
+  exact mem_normalizer_of_forall fun w hw =>
     ⟨m.conj_mem_K heM hw.1, (normalizer (m.L : Set G)).mul_mem
       ((normalizer (m.L : Set G)).mul_mem heN hw.2) ((normalizer (m.L : Set G)).inv_mem heN)⟩
 

@@ -13,6 +13,7 @@ public import CFSG.Quasithin.H13.A5W1618f
 public import CFSG.LocalAnalysis.UniquenessCase.FundamentalLie
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSevenB
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Adapters.StatedPSLTwoSeven
 
 public section
 
@@ -32,7 +33,7 @@ theorem isL3_one_of_isL2Over17_seven {X : Type} [Group X] (h : IsL2Over17 X 7) :
   have hsc : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 2 7 1 :=
     LieModel.statedClassicalModel_of_ne_zero (by norm_num) hodd
   have h32 : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 1 :=
-    CFSG.CGT.T75H.statedClassicalModel_psl_three_two_of_psl_two_seven hsc
+    StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven hsc
   exact Or.inl ⟨by decide, h32⟩
 
 theorem k_eq_one_of_three_conj (D : Data G) (h82 : F08.R82 D) {L : Subgroup G}
@@ -43,9 +44,9 @@ theorem k_eq_one_of_three_conj (D : Data G) (h82 : F08.R82 D) {L : Subgroup G}
     D.k = 1 := by
   have hL3 : IsL3 (Bar2 L) 1 := isL3_one_of_isL2Over17_seven hL7
   have hMx : D.M.map (MulAut.conj x).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hx)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hx)
   have hMy : D.M.map (MulAut.conj y).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hy)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hy)
   have hLx : L.map (MulAut.conj x).toMonoidHom ∈ calC D.M :=
     UC6S846.calC_map D.M _ hMx hL
   have hLy : L.map (MulAut.conj y).toMonoidHom ∈ calC D.M :=
@@ -54,7 +55,7 @@ theorem k_eq_one_of_three_conj (D : Data G) (h82 : F08.R82 D) {L : Subgroup G}
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.isL3_bar2_map_conj (MulAut.conj x) hL3
   have hLy3 : IsL3 (Bar2 (L.map (MulAut.conj y).toMonoidHom)) 1 :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.isL3_bar2_map_conj (MulAut.conj y) hL3
-  exact s16c1614_k_eq_one_of_sp D
+  exact Data.k_eq_one_of_isStronglyPEmbedded D
     (h82 _ (hyp81_of_three hL hLx hLy hxL.symm hyL.symm hyx.symm hL3 hLx3 hLy3))
 
 @[expose] def Gap17_15_P (D : Data G) (V₀ V L : Subgroup G) (r q : ℕ)
@@ -185,7 +186,7 @@ theorem barInf_isL2Over17_at_q (hK : K_LieModelNotL2) {D : Data G} {V₀ V L : S
     have hif0 := hif
     obtain ⟨r', f', hr', hr2', hrq, hf', hmodel'⟩ := hif
     have hpow : r ^ f = r' ^ f' :=
-      CFSG.GH74.GLS.EvenSelP.pow_eq_of_lieModel hr hr2 hr' hr2' hmodel hmodel'
+      ComponentClassification.GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hr hr2 hr' hr2' hmodel hmodel'
     have hrlf : r ^ f = r := by rw [← hrq] at hpow; exact hpow
     have hf1 : f = 1 := by
       rcases Nat.eq_zero_or_pos f with h0 | h0
@@ -349,7 +350,7 @@ theorem seventeen_fifteen_of_not_seven (D : Data G)
     ext x
     simp
   have hUc : UniqueMax D.M (UC22.conjClosure D.M L) :=
-    uc22p22u_uniqueMax_mono D (TwelveTwentyThree.le_conjClosure D.M L)
+    uc22p22u_uniqueMax_mono D (InS3.Campbell340.le_conjClosure_self D.M L)
       (TwelveTwentyThree.conjClosure_le hC.memL.1.le) h17_7.1
   have hLM : L ≤ D.M := CFSG.Quasithin.A3.subnormal_le hC.memL.1
   by_cases hV0 : V₀ = ⊥
@@ -419,7 +420,7 @@ theorem seventeen_fifteen_of_seven (D : Data G)
     have h2 := TwelveSeven.k_le_two D
     omega
   have hUc : UniqueMax D.M (UC22.conjClosure D.M L) :=
-    uc22p22u_uniqueMax_mono D (TwelveTwentyThree.le_conjClosure D.M L)
+    uc22p22u_uniqueMax_mono D (InS3.Campbell340.le_conjClosure_self D.M L)
       (TwelveTwentyThree.conjClosure_le hC.memL.1.le) h17_7.1
   have hU' : UniqueMax D.M (H₁ ⊔ H₂) := by
     have hTeq : H₁ ⊔ H₂ ⊔ D.T = H₁ ⊔ H₂ := by

@@ -3,9 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1D4Par
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Tr
-public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1BT
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Types
 public import CFSG.RankThree.PartOne.KF.ParabolicNormalizes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.Milestones.CL_LIT_Borel_Tits_local_parabolic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -97,7 +99,7 @@ theorem e1Core_d4_native {r : ℕ} [Fact r.Prime] [Finite K] [CharP K r] (hK : r
     exact hxP
   have hMR : M ≤ Subgroup.normalizer (((QJ K σ {a}).map (MulAut.conj g).toMonoidHom :
       Subgroup _) : Set _) := by
-    refine le_normalizer_of_conj_mem ?_
+    refine le_normalizer_of_conj ?_
     rintro m hm _ ⟨q, hq, rfl⟩
     have hm' : (MulAut.conj g) ((MulAut.conj g)⁻¹ m) = m := (MulAut.conj g).apply_symm_apply m
     have hn : (MulAut.conj g)⁻¹ m ∈ PJ K σ {a} := by
@@ -144,7 +146,7 @@ theorem e1_d4_aux {r f : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) {Y : Type} [Group Y
   have hodd : ringChar M ≠ 2 := by
     rw [ringChar.eq M r]
     exact hr2
-  have hBT : LieType.BorelTits.Holds Y r := holds_of_lieModel hm (by decide)
+  have hBT : LieType.BorelTits.Holds Y r := LieType.BorelTits.holds_of_lieModel hm (by decide)
   have hBT' : LieType.BorelTits.Holds ↥(graphFixedRootGroup TwistTag.D4 M σ.toRingHom) r :=
     LieType.BorelTits.Holds.of_mulEquiv e hBT
   exact E1Core.of_mulEquiv e (e1Core_d4_native M σ hodd hBT')

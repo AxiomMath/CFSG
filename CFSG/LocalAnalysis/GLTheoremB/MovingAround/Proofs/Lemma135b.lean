@@ -5,19 +5,18 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FNotL2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113c
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1311
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma118R
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma135b
 
 open CFSG.Open
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  rw [Nat.card_perm, Nat.card_fin] at h
-  have h5040 : Nat.factorial 7 = 5040 := by decide
-  rw [h5040] at h
-  omega
 
 theorem eq_one_of_central_alt7 {Y : Type} [Group Y] (e : Y ≃* alternatingGroup (Fin 7)) {z : Y}
     (hz : ∀ k : Y, z * k = k * z) : z = 1 := by
@@ -334,104 +333,16 @@ section Commuting
 
 variable {X : Type} [Group X]
 
-theorem commute_closure_of_pairwise {S : Set X} (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-  have hSC : S ⊆ (Subgroup.centralizer S : Subgroup X) := fun a ha =>
-    Subgroup.mem_centralizer_iff.2 (fun b hb => hS b hb a ha)
-  have hC : Subgroup.closure S ≤ Subgroup.centralizer S := (Subgroup.closure_le _).2 hSC
-  intro x hx y hy
-  have hx' := Subgroup.closure_le_centralizer_centralizer S hx
-  exact (Subgroup.mem_centralizer_iff.1 hx' y (hC hy)).symm
-
 theorem comm_of_isElemAbelian {H : Subgroup X} (hH : IsElemAbelian 3 H) :
     ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := fun a ha b hb => by
   have := hH.1.is_comm.comm (⟨a, ha⟩ : ↥H) ⟨b, hb⟩
   exact congrArg Subtype.val this
-
-theorem isElemAbelian_sup_of_commute {H K : Subgroup X} (hH : IsElemAbelian 3 H)
-    (hK : IsElemAbelian 3 K) (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) :
-    IsElemAbelian 3 (H ⊔ K) := by
-  have hS : ∀ a ∈ (H : Set X) ∪ (K : Set X), ∀ b ∈ (H : Set X) ∪ (K : Set X),
-      a * b = b * a := by
-    rintro a (ha | ha) b (hb | hb)
-    · exact comm_of_isElemAbelian hH a ha b hb
-    · exact hc a ha b hb
-    · exact (hc b hb a ha).symm
-    · exact comm_of_isElemAbelian hK a ha b hb
-  rw [Subgroup.sup_eq_closure]
-  have hcomm := commute_closure_of_pairwise hS
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · exact Subtype.ext (hcomm _ a.2 _ b.2)
-  · induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with hx | hx
-      · exact hH.2 x hx
-      · exact hK.2 x hx
-    | one => simp
-    | mul x y hx hy px py =>
-      rw [(Commute.mul_pow (hcomm x hx y hy)), px, py, one_mul]
-    | inv x hx px => rw [inv_pow, px, inv_one]
-
-theorem card_sup_of_commute [Finite X] {H K : Subgroup X}
-    (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) (hi : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  let P : Subgroup X :=
-    { carrier := {x | ∃ a ∈ H, ∃ b ∈ K, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', H.mul_mem ha ha', b * b', K.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [(hc a' ha' b hb).symm]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by group⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, H.inv_mem ha, b⁻¹, K.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact (hc a⁻¹ (H.inv_mem ha) b⁻¹ (K.inv_mem hb)).symm }
-  have hsup : H ⊔ K = P := by
-    apply le_antisymm
-    · exact sup_le (fun a ha => ⟨a, ha, 1, K.one_mem, by simp⟩)
-        (fun b hb => ⟨1, H.one_mem, b, hb, by simp⟩)
-    · rintro x ⟨a, ha, b, hb, rfl⟩
-      exact Subgroup.mul_mem_sup ha hb
-  let f : ↥H × ↥K → ↥(H ⊔ K) := fun p =>
-    ⟨(p.1 : X) * (p.2 : X), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨⟨p1, hp1⟩, ⟨p2, hp2⟩⟩ ⟨⟨q1, hq1⟩, ⟨q2, hq2⟩⟩ h
-    have h' : p1 * p2 = q1 * q2 := congrArg Subtype.val h
-    have key : q1⁻¹ * p1 = q2 * p2⁻¹ := by
-      calc q1⁻¹ * p1 = q1⁻¹ * (p1 * p2) * p2⁻¹ := by group
-        _ = q1⁻¹ * (q1 * q2) * p2⁻¹ := by rw [h']
-        _ = q2 * p2⁻¹ := by group
-    have h1 : q1⁻¹ * p1 ∈ H ⊓ K :=
-      ⟨H.mul_mem (H.inv_mem hq1) hp1, by rw [key]; exact K.mul_mem hq2 (K.inv_mem hp2)⟩
-    rw [hi, Subgroup.mem_bot] at h1
-    have e1 : p1 = q1 := (inv_mul_eq_one.1 h1).symm
-    have h2 : q2 * p2⁻¹ = 1 := by rw [← key, h1]
-    have e2 : p2 = q2 := (mul_inv_eq_one.1 h2).symm
-    subst e1
-    subst e2
-    rfl
-  have hsurj : Function.Surjective f := by
-    rintro ⟨x, hx⟩
-    have hxP : x ∈ P := hsup ▸ hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hxP
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  calc Nat.card ↥(H ⊔ K) = Nat.card (↥H × ↥K) :=
-        (Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)).symm
-    _ = Nat.card H * Nat.card K := Nat.card_prod _ _
 
 end Commuting
 
 end Part2
 
 section AK
-
-theorem isElemAbelian_of_le {X : Type} [Group X] {B H : Subgroup X} (hB : IsElemAbelian 3 B)
-    (hH : H ≤ B) : IsElemAbelian 3 H :=
-  ⟨⟨⟨fun a b => Subtype.ext (comm_of_isElemAbelian hB a (hH a.2) b (hH b.2))⟩⟩,
-    fun x hx => hB.2 x (hH hx)⟩
 
 theorem card_inf_eq_nine {X : Type} [Group X] [Finite X] {K B : Subgroup X} {m : ℕ}
     (e : ↥K ≃* alternatingGroup (Fin 7)) (hB : IsElemAbelian 3 B)
@@ -448,7 +359,7 @@ theorem card_inf_eq_nine {X : Type} [Group X] [Finite X] {K B : Subgroup X} {m :
   have hKB_le : KB ≤ B := by
     rintro _ ⟨b, _, rfl⟩
     exact b.2
-  have hKB_el : IsElemAbelian 3 KB := isElemAbelian_of_le hB hKB_le
+  have hKB_el : IsElemAbelian 3 KB := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hB hKB_le
   have hKB_comm : ∀ b ∈ KB, ∀ k ∈ K, b * k = k * b := by
     rintro _ ⟨b, hb, rfl⟩ k hk
     have h1 := hπ b ⟨k, hk⟩
@@ -482,9 +393,9 @@ theorem card_inf_eq_nine {X : Type} [Group X] [Finite X] {K B : Subgroup X} {m :
     rintro x ⟨hxE, hxKB⟩
     exact hcentral_one x (hĒ_K x hxE) (fun k hk => (hKB_comm x hxKB k hk).symm)
   have hsup_el : IsElemAbelian 3 (Ē ⊔ KB) :=
-    isElemAbelian_sup_of_commute hĒ_el hKB_el hĒ_KB_comm
+    QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hĒ_el hKB_el hĒ_KB_comm
   have hsup_card : Nat.card ↥(Ē ⊔ KB) = 9 * Nat.card ↥KB := by
-    rw [card_sup_of_commute hĒ_KB_comm hĒ_inf, hĒ_card]
+    rw [card_sup_of_commute_of_inf hĒ_KB_comm hĒ_inf, hĒ_card]
   have hKB_pos : 0 < Nat.card ↥KB := Nat.card_pos
   have hQ9 : 9 ≤ Nat.card ↥π.range := by
     have h1 := hrank (Ē ⊔ KB) hsup_el
@@ -556,7 +467,7 @@ theorem card_inf_eq_nine {X : Type} [Group X] [Finite X] {K B : Subgroup X} {m :
         _ = (((q : X)⁻¹ * (b : X)) ^ (3 : ℤ)) ^ k := by rw [zpow_mul]
         _ = 1 := by rw [hc3', one_zpow]
     have hF_el : IsElemAbelian 3 (KB ⊔ Subgroup.zpowers ((q : X)⁻¹ * (b : X))) :=
-      isElemAbelian_sup_of_commute hKB_el hcEl (fun a ha z hz => by
+      QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hKB_el hcEl (fun a ha z hz => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
         exact ((hcomm_aKB a ha).zpow_right k).eq)
     have hF_cent : KB ⊔ Subgroup.zpowers ((q : X)⁻¹ * (b : X)) ≤
@@ -576,9 +487,9 @@ theorem card_inf_eq_nine {X : Type} [Group X] [Finite X] {K B : Subgroup X} {m :
       Subgroup.mem_centralizer_iff.1 (hF_cent hz) a (hĒ_K a ha)
     have hcardF : Nat.card ↥(Ē ⊔ (KB ⊔ Subgroup.zpowers ((q : X)⁻¹ * (b : X)))) =
         9 * Nat.card ↥(KB ⊔ Subgroup.zpowers ((q : X)⁻¹ * (b : X))) := by
-      rw [card_sup_of_commute hĒF_comm hĒF_inf, hĒ_card]
+      rw [card_sup_of_commute_of_inf hĒF_comm hĒF_inf, hĒ_card]
     have hle := hrank (Ē ⊔ (KB ⊔ Subgroup.zpowers ((q : X)⁻¹ * (b : X))))
-      (isElemAbelian_sup_of_commute hĒ_el hF_el hĒF_comm)
+      (QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hĒ_el hF_el hĒF_comm)
     rw [hcardF, h3m] at hle
     have hF_le : Nat.card ↥(KB ⊔ Subgroup.zpowers ((q : X)⁻¹ * (b : X))) ≤ Nat.card ↥KB :=
       Nat.le_of_mul_le_mul_left hle (by norm_num)
@@ -650,12 +561,6 @@ theorem stab_centralizes {X : Type} [Group X] [Finite X] {K B H : Subgroup X}
   calc n * x * n⁻¹ = ((π ⟨n, hn⟩ : ↥K) : X) * x * ((π ⟨n, hn⟩ : ↥K) : X)⁻¹ := h2
     _ = x := by rw [hc]; group
 
-theorem isComponentOf_conj' {X : Type} [Group X] {K : Subgroup X}
-    (hK : CFSG.Open.IsComponentOf K ⊤) (g : X) :
-    CFSG.Open.IsComponentOf (K.map (MulAut.conj g).toMonoidHom) ⊤ := by
-  have h := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (MulAut.conj g) hK
-  rwa [Subgroup.map_equiv_top] at h
-
 theorem card_sup_finset {X : Type} [Group X] [Finite X] (f : Subgroup X → Subgroup X)
     (S : Finset (Subgroup X)) :
     (∀ K ∈ S, ∀ L ∈ S, K ≠ L → ∀ a ∈ K, ∀ b ∈ L, a * b = b * a) →
@@ -689,21 +594,12 @@ theorem card_sup_finset {X : Type} [Group X] [Finite X] (f : Subgroup X → Subg
         (fun k hk => Subgroup.mem_centralizer_iff.1 (hH'C hxH) k hk)
     have hprod : ∀ a ∈ f K, ∀ b ∈ S.sup f, a * b = b * a := fun a ha b hb =>
       Subgroup.mem_centralizer_iff.1 (hH'C hb) a (hf K (Finset.mem_insert_self K S) ha)
-    rw [Finset.sup_insert, card_sup_of_commute hprod hdisj, ih hcomm' hcen' hf', Finset.prod_insert hK]
+    rw [Finset.sup_insert, card_sup_of_commute_of_inf hprod hdisj, ih hcomm' hcen' hf', Finset.prod_insert hK]
 
 @[instance_reducible, expose] def commGroupOfComm {X : Type} [Group X] (H : Subgroup X)
     (h : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) : CommGroup ↥H :=
   { (inferInstance : Group ↥H) with
     mul_comm := fun a b => Subtype.ext (h a a.2 b b.2) }
-
-theorem mem_conj_map_iff {X : Type} [Group X] (g : X) (H : Subgroup X) (y : X) :
-    y ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ H := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    have : g⁻¹ * (g * z * g⁻¹) * g = z := by group
-    simpa [MulAut.conj_apply, this] using hz
-  · intro hy
-    exact ⟨g⁻¹ * y * g, hy, by show g * (g⁻¹ * y * g) * g⁻¹ = y; group⟩
 
 @[expose] def tconj {X : Type} [Group X] (r x : X) : X := r * x * r⁻¹
 
@@ -957,15 +853,6 @@ theorem trace_pRank {X : Type} [Group X] [Finite X] {L B D R K₁ : Subgroup X}
     fun t ht => Subgroup.mem_inf.2 ⟨hTB t ht, hTcent t ht⟩
   exact CFSG.SectionRank.le_pRank (by norm_num) hsub hT_el (by rw [hTcard]; norm_num)
 
-theorem map_conj_eq_self_of_mem_normalizer {X : Type} [Group X] {K : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (K : Set X)) :
-    K.map (MulAut.conj g).toMonoidHom = K := by
-  ext y
-  rw [mem_conj_map_iff]
-  have h := Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * y * g)
-  rw [show g * (g⁻¹ * y * g) * g⁻¹ = y by group] at h
-  exact h
-
 theorem map_conj_ne_of_not_mem_normalizer {X : Type} [Group X] (L : Subgroup X) {g : X}
     (hg : g ∉ Subgroup.normalizer (L : Set X)) : L.map (MulAut.conj g).toMonoidHom ≠ L := by
   intro h
@@ -988,25 +875,6 @@ theorem map_conj_ne_of_mem_normalizer {X : Type} [Group X] {L K : Subgroup X} {g
   rw [h] at e1
   have e2 := Subgroup.mem_normalizer_iff.1 hg y
   rw [← e1, e2]
-
-theorem mem_normalizer_of_map_le {X : Type} [Group X] {J : Subgroup X} {g : X}
-    (h1 : J.map (MulAut.conj g).toMonoidHom ≤ J) (h2 : J.map (MulAut.conj g⁻¹).toMonoidHom ≤ J) :
-    g ∈ Subgroup.normalizer (J : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact h1 ⟨y, hy, rfl⟩
-  · intro hy
-    have : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ ∈ J := h2 ⟨g * y * g⁻¹, hy, rfl⟩
-    simpa [mul_assoc] using this
-
-theorem map_map_conj {X : Type} [Group X] (K : Subgroup X) (d d₀ : X) :
-    (K.map (MulAut.conj d₀).toMonoidHom).map (MulAut.conj d).toMonoidHom =
-      K.map (MulAut.conj (d * d₀)).toMonoidHom := by
-  ext y
-  rw [mem_conj_map_iff, mem_conj_map_iff, mem_conj_map_iff]
-  rw [show (d * d₀)⁻¹ * y * (d * d₀) = d₀⁻¹ * (d⁻¹ * y * d) * d₀ by group]
 
 theorem card_map_conj_iso {X : Type} [Group X] {K : Subgroup X}
     (e : ↥K ≃* alternatingGroup (Fin 7)) (g : X) :
@@ -1082,18 +950,18 @@ theorem core_pRank {X : Type} [Group X] [Finite X] {L B D : Subgroup X} {m : ℕ
     apply mem_normalizer_of_map_le
     · apply hJmap
       intro K hK
-      rw [map_conj_eq_self_of_mem_normalizer
+      rw [map_conj_eq_self
         (hBK K (hSc K hK).1 (hSc K hK).2.1 (hSc K hK).2.2 hg)]
       exact hKleJ K hK
     · apply hJmap
       intro K hK
-      rw [map_conj_eq_self_of_mem_normalizer
+      rw [map_conj_eq_self
         (hBK K (hSc K hK).1 (hSc K hK).2.1 (hSc K hK).2.2 (B.inv_mem hg))]
       exact hKleJ K hK
   have hSconj : ∀ h ∈ D, ∀ K ∈ S, K.map (MulAut.conj h).toMonoidHom ∈ S := by
     intro h hh K hK
     rw [hmemS]
-    exact ⟨isComponentOf_conj' (hSc K hK).1 h, card_map_conj_iso (hSc K hK).2.1.some h,
+    exact ⟨RankThreeUC.S15.isComponentOf_conj_aux (hSc K hK).1 h, card_map_conj_iso (hSc K hK).2.1.some h,
       map_conj_ne_of_mem_normalizer (hDL hh) (hSc K hK).2.2⟩
   have hJD : ∀ g ∈ D, g ∈ Subgroup.normalizer (J : Set X) := by
     intro g hg
@@ -1132,7 +1000,7 @@ theorem core_pRank {X : Type} [Group X] [Finite X] {L B D : Subgroup X} {m : ℕ
   obtain ⟨g, hg⟩ := not_forall.1 hLn
   obtain ⟨eL⟩ := hLA
   let K₁ : Subgroup X := L.map (MulAut.conj g).toMonoidHom
-  have hK₁comp : CFSG.Open.IsComponentOf K₁ ⊤ := isComponentOf_conj' hL g
+  have hK₁comp : CFSG.Open.IsComponentOf K₁ ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hL g
   have hK₁iso : Nonempty (↥K₁ ≃* alternatingGroup (Fin 7)) := ⟨(card_map_conj_iso eL g).some⟩
   have hK₁L : K₁ ≠ L := map_conj_ne_of_not_mem_normalizer L hg
   have hK₁S : K₁ ∈ S := (hmemS K₁).2 ⟨hK₁comp, hK₁iso, hK₁L⟩
@@ -1145,13 +1013,13 @@ theorem core_pRank {X : Type} [Group X] [Finite X] {L B D : Subgroup X} {m : ℕ
   have hD𝒪 : ∀ K ∈ 𝒪, ∃ d ∈ D, K₁.map (MulAut.conj d).toMonoidHom = K :=
     fun K hK => ((hmem𝒪 K).1 hK).2
   have hK₁𝒪 : K₁ ∈ 𝒪 := (hmem𝒪 K₁).2 ⟨hK₁S, 1, D.one_mem,
-    map_conj_eq_self_of_mem_normalizer (Subgroup.normalizer (K₁ : Set X)).one_mem⟩
+    map_conj_eq_self (Subgroup.normalizer (K₁ : Set X)).one_mem⟩
   have h𝒪D : ∀ K ∈ 𝒪, ∀ d ∈ D, K.map (MulAut.conj d).toMonoidHom ∈ 𝒪 := by
     intro K hK d hd
     obtain ⟨hKS, d₀, hd₀, hKd₀⟩ := (hmem𝒪 K).1 hK
     refine (hmem𝒪 _).2 ⟨hSconj d hd K hKS, d * d₀, mul_mem hd hd₀, ?_⟩
     rw [← hKd₀]
-    exact (map_map_conj K₁ d d₀).symm
+    exact (UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul K₁ d d₀).symm
   have hBR : ∀ K ∈ 𝒪, B ⊓ K ≤ B ⊓ J := fun K hK => inf_le_inf_left B (hKleJ K (h𝒪S K hK))
   have hRB : B ⊓ J ≤ B := inf_le_left
   have hK₁B : B ≤ Subgroup.normalizer (K₁ : Set X) := hBK K₁ hK₁comp hK₁iso hK₁L
@@ -1262,35 +1130,6 @@ end Bridge
 
 open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
 
-theorem cex134_gamma (hP95 : Prop95) (h111 : Prop111Statement)
-    (h121 : Prop121_of_cexStatement) (hcomp : Sec13_compStatement)
-    {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A D T L : Subgroup G}
-    (h : Cex134 G m p B M E A D T L) : Prop95Gamma p M D L := by
-  have hS : GLStanding G m p := h.standing
-  have : Fact p.Prime := ⟨hS.prime⟩
-  have hp2 : p ≠ 2 := hS.ne_two
-  have hD : IsEkIn p 2 A D := h.hD
-  have hDA : D ≤ A := hD.1
-  have hAM : A ≤ M := h.pair.1.2.1.1.1.1
-  have hDM : D ≤ M := hDA.trans hAM
-  have hyp : Prop95Hyp p M D :=
-    { twoLocal := h.pre.1.1
-      le := hDM
-      plane := ⟨hD.2.1, hD.2.2⟩
-      clause_a := fun d hd hd1 =>
-        (pCoreOf_two_le_glaPPrimeCoreOf hS.prime hp2 _).trans (h111 h.toSec11 (hDA hd) hd1)
-      clause_b := fun d hd hd1 => by
-        by_contra hc
-        exact h121 (⟨h.toSec11, ⟨hDA hd, hd1⟩, hc⟩ : Cex121 G m p B M E A d)
-      clause_c := h.hT1.trans (h.hT2.trans (gammaStar_le_gammaD p D)) }
-  have hP := hP95 G m p hS M D hyp
-  obtain ⟨hLc, hnc⟩ := hcomp h.toSec13 h.hL
-  rcases (hP.2.2 L hLc).2 with hc | ⟨-, ha | hb | hg⟩
-  · exact absurd ((barX_mono_of_le p (gammaStar_le_gammaD p D)).trans hc) hnc
-  · exact absurd ha (fun ha => h.notAB (Or.inl ha))
-  · exact absurd hb (fun hb => h.notAB (Or.inr hb))
-  · exact hg
-
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma135b
 
 namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
@@ -1301,7 +1140,7 @@ theorem lemma135_ii_of_inputs (hP95 : Prop95) (h111 : Prop111Statement)
     (h121 : Prop121_of_cexStatement) (hcomp : Sec13_compStatement) (hI : Input11_2Full) :
     Lemma135_iiStatement := by
   intro G _ _ m p B M E A D T L h hDL hnn
-  obtain ⟨hp3, eL, -⟩ := Lemma135b.cex134_gamma hP95 h111 h121 hcomp h
+  obtain ⟨hp3, eL, -⟩ := Lemma136.l136_gamma hP95 h111 h121 hcomp h
   subst hp3
   have hS : GLStanding G m 3 := h.standing
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -1323,7 +1162,7 @@ theorem lemma135_ii_of_inputs (hP95 : Prop95) (h111 : Prop111Statement)
     exact hcompL
   have hLA : Nonempty (↥(barX 3 M L) ≃* alternatingGroup (Fin 7)) := ⟨eL⟩
   have hB' : CFSG.Open.IsElemAbelian 3 (barX 3 M B) :=
-    isElemAbelian_map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥M)) (isElemAbelian_subgroupOf hBM hBEA)
+    isElemAbelian_map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥M)) (RankThreeTheoremC.SmallRankE3.n4_isElemAbelian_subgroupOf hBM hBEA)
   have hBc' : Nat.card (barX 3 M B) = 3 ^ m := by
     rw [Lemma135.card_barX_of_isPGroup hBM hBp, hBcard]
   have hTop : CFSG.Open.pRank 3 (⊤ : Subgroup (↥M ⧸ GLAPPrimeCore 3 ↥M)) ≤ m :=
@@ -1349,7 +1188,7 @@ theorem lemma135_ii_of_inputs (hP95 : Prop95) (h111 : Prop111Statement)
     obtain ⟨LK, hLK, hKLK⟩ := exists_glaPComponent_barX_eq (p := 3) M hK
     obtain ⟨LK', hLK', hKLK'⟩ := exists_glaPComponent_barX_eq (p := 3) M hK'
     have hLne : LK ≠ LK' := fun h' => hne (by rw [← hKLK, ← hKLK', h'])
-    exact Lemma113c.barX_comm_of_ne hLK hLK' hLne a (by rw [hKLK]; exact ha) b
+    exact Lemma210Ns.k2_comm_of_ne hLK hLK' hLne a (by rw [hKLK]; exact ha) b
       (by rw [hKLK']; exact hb)
   have hBK : ∀ K : Subgroup (↥M ⧸ GLAPPrimeCore 3 ↥M), CFSG.Open.IsComponentOf K ⊤ →
       Nonempty (↥K ≃* alternatingGroup (Fin 7)) → K ≠ barX 3 M L →

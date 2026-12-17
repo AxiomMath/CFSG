@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OPlane
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -28,14 +29,6 @@ theorem vec_decomp (x : OW F) :
   · fin_cases i <;> simp [idx0, idx1]
   · fin_cases i <;> simp [idx0, idx1]
   · fin_cases j <;> simp
-
-omit [Finite F] [CharP F 2] in
-theorem Q_coords (x : OW F) :
-    quadMinus 3 F b c x = x (Sum.inl idx0) * x (Sum.inr (Sum.inl idx0)) +
-      x (Sum.inl idx1) * x (Sum.inr (Sum.inl idx1)) + x (Sum.inr (Sum.inr 0)) ^ 2 +
-      b * x (Sum.inr (Sum.inr 0)) * x (Sum.inr (Sum.inr 1)) + c * x (Sum.inr (Sum.inr 1)) ^ 2 := by
-  rw [quadMinus_apply, Fin.sum_univ_two]
-  rfl
 
 omit [Finite F] in
 theorem polar_coords (x y : OW F) :
@@ -94,7 +87,7 @@ theorem nvec_n1 (p q : F) : nvec F p q (Sum.inr (Sum.inr 1)) = q := by
 
 omit [Finite F] [CharP F 2] in
 theorem quad_nvec (p q : F) : quadMinus 3 F b c (nvec F p q) = p ^ 2 + b * p * q + c * q ^ 2 := by
-  rw [Q_coords]
+  rw [quadMinus_three_apply]
   simp only [nvec_inl, nvec_inr_inl, nvec_n0, nvec_n1]
   ring
 
@@ -126,7 +119,7 @@ theorem eich_e1 (s : F) (x : OW F) :
     rw [polar_comm, polar_e_right]
     simp
   rw [eichler_apply (quad_eV idx0) hw, polar_e_right, polar_smul_right_eq, polar_e_right,
-    map_smul_eq_sq, quad_eV idx1, mul_zero, zero_mul, add_zero, sub_eq_add_neg, ← neg_smul,
+    ClassicalGroups.Orthogonal.map_smul_eq_sq, quad_eV idx1, mul_zero, zero_mul, add_zero, sub_eq_add_neg, ← neg_smul,
     CharTwo.neg_eq]
 
 namespace RadHyp
@@ -244,12 +237,12 @@ theorem rad_eq_eichler_prod (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     u1n1, hQ0, hQ1, hP01, hP00, hP01', hP10, hP11⟩ := hh.exists_params
   have R1 : v0 (Sum.inl idx0) = v0 (Sum.inr (Sum.inr 0)) ^ 2 +
       b * v0 (Sum.inr (Sum.inr 0)) * v0 (Sum.inr (Sum.inr 1)) + c * v0 (Sum.inr (Sum.inr 1)) ^ 2 := by
-    rw [Q_coords, v0f0, v0f1] at hQ0
+    rw [quadMinus_three_apply, v0f0, v0f1] at hQ0
     linear_combination hQ0 - (v0 (Sum.inr (Sum.inr 0)) ^ 2 +
       b * v0 (Sum.inr (Sum.inr 0)) * v0 (Sum.inr (Sum.inr 1)) + c * v0 (Sum.inr (Sum.inr 1)) ^ 2) * h2
   have R2 : v1 (Sum.inl idx1) = v1 (Sum.inr (Sum.inr 0)) ^ 2 +
       b * v1 (Sum.inr (Sum.inr 0)) * v1 (Sum.inr (Sum.inr 1)) + c * v1 (Sum.inr (Sum.inr 1)) ^ 2 := by
-    rw [Q_coords, v1f0, v1f1] at hQ1
+    rw [quadMinus_three_apply, v1f0, v1f1] at hQ1
     linear_combination hQ1 - (v1 (Sum.inr (Sum.inr 0)) ^ 2 +
       b * v1 (Sum.inr (Sum.inr 0)) * v1 (Sum.inr (Sum.inr 1)) + c * v1 (Sum.inr (Sum.inr 1)) ^ 2) * h2
   have R3 : v1 (Sum.inl idx0) = v0 (Sum.inl idx1) + b * (v0 (Sum.inr (Sum.inr 0)) *

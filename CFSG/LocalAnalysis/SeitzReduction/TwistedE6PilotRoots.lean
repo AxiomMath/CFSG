@@ -15,8 +15,6 @@ public import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData

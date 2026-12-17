@@ -104,7 +104,7 @@ theorem str86_three_le_critB {L1 L2 S : Subgroup G}
   ·
     rw [CosetGeom.dist_eq_zero_iff hG] at h0
     rw [← h0]
-    exact (omegaOneCenterOf_le _).trans hQ2ball
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans hQ2ball
   ·
     have hadj := CosetGeom.dist_eq_one_iff_adj.mp h1'
     obtain ⟨g, hg0, rfl⟩ := F112Crit.exists_edge_conj (CosetGeom.vtype_γ₀) hadj
@@ -113,7 +113,7 @@ theorem str86_three_le_critB {L1 L2 S : Subgroup G}
       rwa [CosetGeom.stab_γ₀ hP2] at h'
     rw [CosetGeom.ballStab_smul]
     have e : Z2 L1 L2 S = conjSub (g : G) (Z2 L1 L2 S) :=
-      (F1.conjSub_eq_of_mem_normalizer (hZ2N hgP2)).symm
+      (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hZ2N hgP2)).symm
     rw [e]
     exact hmono _ (hZ.trans hQ1ball)
   ·
@@ -140,7 +140,7 @@ theorem str86_three_le_critB {L1 L2 S : Subgroup G}
         rw [hh2, smul_inv_smul]
       rw [hμ', CosetGeom.ballStab_smul, CosetGeom.ballStab_smul]
       have e : Z2 L1 L2 S = conjSub (g : G) (Z2 L1 L2 S) :=
-        (F1.conjSub_eq_of_mem_normalizer (hZ2N hgP2)).symm
+        (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hZ2N hgP2)).symm
       rw [e]
       exact hmono _ ((hZQh h hhP1).trans (hmono _ hQ2ball))
 

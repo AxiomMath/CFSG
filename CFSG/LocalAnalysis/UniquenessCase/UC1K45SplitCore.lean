@@ -9,6 +9,8 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -189,60 +191,6 @@ theorem conj_commutator_right {G : Type*} [Group G] (a b : G) (ha : a * a = 1) (
         rw [commutatorElement_def]
         simp only [mul_inv_rev, ha', hb']
         group
-
-private theorem le_normalizer_of_commute' {K : Type*} [Group K] {A B : Subgroup K}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ Subgroup.normalizer (A : Set K) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have h1 := hc a ha b hb
-    have : b * a * b⁻¹ = a := by rw [← h1]; group
-    rw [this]; exact ha
-  · intro ha'
-    have h1 := hc _ ha' b⁻¹ (B.inv_mem hb)
-    have : a = b * a * b⁻¹ := by
-      calc a = b⁻¹ * (b * a * b⁻¹) * b := by group
-        _ = (b * a * b⁻¹) * b⁻¹ * b := by rw [← h1]
-        _ = b * a * b⁻¹ := by group
-    rw [this]; exact ha'
-
-private theorem zpow_of_mul_self' {M : Type*} [Group M] {w : M} (hw : w * w = 1) (i : ℤ) :
-    w ^ i = 1 ∨ w ^ i = w := by
-  have h2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hw
-  rcases Int.even_or_odd' i with ⟨k, hk | hk⟩
-  · left; rw [hk, zpow_mul, h2, one_zpow]
-  · right; rw [hk, zpow_add, zpow_mul, zpow_one, h2, one_zpow, one_mul]
-
-private theorem mem_zpowers_sup_pair' {M : Type*} [Group M] {u v : M} (hu : u * u = 1)
-    (hv : v * v = 1) (huv : u * v = v * u) {x : M} :
-    x ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v ↔ x = 1 ∨ x = u ∨ x = v ∨ x = u * v := by
-  constructor
-  · intro hx
-    have hn : Subgroup.zpowers u ≤ Subgroup.normalizer (Subgroup.zpowers v : Set M) := by
-      refine le_normalizer_of_commute' fun c hc d hd => ?_
-      obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-      obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
-      exact ((Commute.zpow_zpow (show Commute u v from huv) j i).eq).symm
-    have hx' : x ∈ ((Subgroup.zpowers u ⊔ Subgroup.zpowers v : Subgroup M) : Set M) := hx
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hn] at hx'
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    rcases zpow_of_mul_self' hu i with h1 | h1 <;> rcases zpow_of_mul_self' hv j with h2 | h2 <;>
-      simp [h1, h2]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
-    · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-    · exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers _))
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
-
-private theorem closure_pair_eq_sup' {M : Type*} [Group M] (u v : M) :
-    Subgroup.closure ({u, v} : Set M) = Subgroup.zpowers u ⊔ Subgroup.zpowers v := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union]
-  rfl
 
 theorem exists_involution_lifting {Γ : Type} [Group Γ] (V : Subgroup Γ) [V.Normal]
     (η : Γ →* Equiv.Perm (Fin 5)) (hk : η.ker = V) (hr : η.range = alternatingGroup (Fin 5))
@@ -492,13 +440,13 @@ theorem complement_pair_bot {Γ : Type} [Group Γ] (V : Subgroup Γ) [V.Normal]
   have hβ2 : β₀ * β₀ = 1 := by simpa [pow_two] using hβsq
   have hαβ : α * β₀ = β₀ * α := commutatorElement_eq_one_iff_mul_comm.mp hcomm
   have hKsup : Subgroup.closure ({α, β₀} : Set Γ) =
-      Subgroup.zpowers α ⊔ Subgroup.zpowers β₀ := closure_pair_eq_sup' α β₀
+      Subgroup.zpowers α ⊔ Subgroup.zpowers β₀ := closure_pair_eq α β₀
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxV, hxK⟩ := Subgroup.mem_inf.mp hx
   have hηx : η x = 1 := MonoidHom.mem_ker.mp (hk.symm ▸ hxV)
   rw [hKsup] at hxK
-  rcases (mem_zpowers_sup_pair' hα2 hβ2 hαβ).1 hxK with h | h | h | h
+  rcases (mem_V_iff hα2 hβ2 hαβ).1 hxK with h | h | h | h
   · exact h
   · exact absurd (hηα ▸ (h ▸ hηx)) sigOne_ne_one
   · exact absurd (hηβ₀ ▸ (h ▸ hηx)) sigTwo_ne_one

@@ -25,7 +25,7 @@ theorem exists_swap_lift {t s : Y} (ht : t * t = 1) (hs : ∀ y : Y, s * y = y *
     calc (barMk Y t)⁻¹ * u * barMk Y t = u⁻¹ * (u * ((barMk Y t)⁻¹ * u * barMk Y t)) := by group
       _ = u * barMk Y s := by rw [hus, huinv]
   set O := pPrimeCore 2 Y with hO
-  have hOodd : Odd (Nat.card O) := odd_card_pPrimeCore Y
+  have hOodd : Odd (Nat.card O) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Y
   have hmemO : ∀ y : Y, y ∈ O ↔ barMk Y y = 1 := fun y => (QuotientGroup.eq_one_iff y).symm
   obtain ⟨x₁, hx₁⟩ := barMk_surjective u
   have hf₁ : ∀ o : O, x₁⁻¹ * (t⁻¹ * (x₁ * o) * t) * s ∈ O := by

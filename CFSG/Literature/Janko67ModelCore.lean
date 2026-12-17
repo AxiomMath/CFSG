@@ -17,15 +17,15 @@ open CFSG.RankThree.GF2n.Parrott CFSG.ComponentClassification.CatFactsSmall.PSp4
 open scoped Pointwise
 
 
-private lemma tC_sq : tC * tC = 1 := by
+public lemma tC_sq : tC * tC = 1 := by
   apply Subtype.ext
   apply Subtype.ext
   change t * t = 1
-  exact t_sq
+  exact CertificateChecks.Parrott946.Alg.t_sq
 
 private lemma tC_ne_one : tC ≠ 1 := by
   intro h
-  apply t_ne_one
+  apply CertificateChecks.Parrott946.Alg.t_ne_one
   apply_fun (fun x : C0 => ((x : QP45.originalSubgroup) : Equiv.Perm (Fin 45))) at h
   exact h
 
@@ -33,29 +33,29 @@ private lemma a1C_sq : a1C * a1C = tC := by
   apply Subtype.ext
   apply Subtype.ext
   change alpha1 * alpha1 = t
-  exact alpha1_sq
+  exact CertificateChecks.Parrott946.Alg.alpha1_sq
 
 private lemma s1C_cube : s1C ^ 3 = 1 := by
   apply Subtype.ext
   apply Subtype.ext
   change sigma1 ^ 3 = 1
-  exact sigma1_cube
+  exact CertificateChecks.Parrott946.Alg.sigma1_cube
 
 private lemma s2C_cube : s2C ^ 3 = 1 := by
   apply Subtype.ext
   apply Subtype.ext
   change sigma2 ^ 3 = 1
-  exact sigma2_cube
+  exact CertificateChecks.Parrott946.Alg.sigma2_cube
 
 private lemma s1C_ne_one : s1C ≠ 1 := by
   intro h
-  apply sigma1_ne_one
+  apply CertificateChecks.Parrott946.Alg.sigma1_ne_one
   apply_fun (fun x : C0 => ((x : QP45.originalSubgroup) : Equiv.Perm (Fin 45))) at h
   exact h
 
 private lemma s2C_ne_one : s2C ≠ 1 := by
   intro h
-  apply sigma2_ne_one
+  apply CertificateChecks.Parrott946.Alg.sigma2_ne_one
   apply_fun (fun x : C0 => ((x : QP45.originalSubgroup) : Equiv.Perm (Fin 45))) at h
   exact h
 
@@ -63,11 +63,11 @@ private lemma s1C_commute_s2C : Commute s1C s2C := by
   apply Subtype.ext
   apply Subtype.ext
   change sigma1 * sigma2 = sigma2 * sigma1
-  exact sigma1_commute_sigma2
+  exact CertificateChecks.Parrott946.Alg.sigma1_commute_sigma2
 
-private lemma orderOf_tC : orderOf tC = 2 := by
+public lemma orderOf_tC : orderOf tC = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime tC_sq tC_ne_one
+  exact orderOf_eq_prime ((pow_two _).trans tC_sq) tC_ne_one
 
 private lemma commute_tC (c : C0) : Commute c tC := by
   rw [commute_iff_eq]
@@ -97,9 +97,9 @@ private lemma coe_s1C : ((s1C : C0) : Equiv.Perm (Fin 45)) = sigma1 := rfl
 
 private lemma coe_s2C : ((s2C : C0) : Equiv.Perm (Fin 45)) = sigma2 := rfl
 
-private lemma coe_a1C : ((a1C : C0) : Equiv.Perm (Fin 45)) = alpha1 := rfl
+public lemma coe_a1C : ((a1C : C0) : Equiv.Perm (Fin 45)) = alpha1 := rfl
 
-private lemma coe_b1C : ((b1C : C0) : Equiv.Perm (Fin 45)) = beta1 := rfl
+public lemma coe_b1C : ((b1C : C0) : Equiv.Perm (Fin 45)) = beta1 := rfl
 
 private lemma coe_a2C : ((a2C : C0) : Equiv.Perm (Fin 45)) = alpha2 := rfl
 
@@ -218,7 +218,7 @@ theorem isExtraspecialPGroup_pCore_C0 : IsExtraspecialPGroup 2 (CFSG.pCore 2 C0)
     exact map_closure_iota
   have h2 : IsExtraspecialPGroup 2 ↥oTwoQA45 :=
     CFSG.IsExtraspecial2.toIsExtraspecialPGroup isExtraspecial2_oTwoQA45
-  exact CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv
+  exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     ((Subgroup.equivMapOfInjective (CFSG.pCore 2 C0) iota iota_injective).trans
       (MulEquiv.subgroupCongr hmap)).symm h2
 

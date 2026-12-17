@@ -30,7 +30,7 @@ theorem commV_le_fixV_of_centralizing {S Y : Subgroup (MulAut V)}
   rintro _ ⟨s, hs, v, rfl⟩ y hy
   obtain ⟨a, ha⟩ : ∃ a : V, a = y v * v⁻¹ := ⟨_, rfl⟩
   have hyv : a ∈ commV Y := ha ▸ Subgroup.subset_closure ⟨y, hy, v, rfl⟩
-  have e1 : y (s v) = s (y v) := (apply_comm (hc s hs y hy) v).symm
+  have e1 : y (s v) = s (y v) := (Diag.Cons.apply_comm (hc s hs y hy) v).symm
   have e2 : y v = a * v := by rw [ha, inv_mul_cancel_right]
   have e3 : s (y v) = a * s v := by rw [e2, map_mul, hf s hs a hyv]
   have e4 : (y v)⁻¹ = a⁻¹ * v⁻¹ := by rw [e2, mul_inv]
@@ -91,7 +91,7 @@ theorem commV_zpowers_fix_of_inv {t x n : MulAut V} (ht2 : t * t = 1)
       Subgroup.subset_closure ⟨t, Subgroup.mem_zpowers t, v, rfl⟩
     refine mul_mem ?_ ?_
     · show n (x (t u * u⁻¹)) = x (t u * u⁻¹)
-      rw [apply_comm hnx, hE _ hE1]
+      rw [Diag.Cons.apply_comm hnx, hE _ hE1]
     · exact hE _ hE2
   obtain ⟨k, hk⟩ := hx
   have hxk : x = (x * x) ^ (k + 1) := by
@@ -128,7 +128,7 @@ theorem eq_one_of_central_fix (hV : ∀ v : V, v ^ 2 = 1) (cfg : EndCfg4 G T Y) 
   have hinv : GInv (CGT6.conjClosure Y G) W := by
     intro l hl a ha
     show c (l a) = l a
-    rw [apply_comm (hcL l hl) a, show c a = a from ha]
+    rw [Diag.Cons.apply_comm (hcL l hl) a, show c a = a from ha]
   have hne : commV Y ≠ ⊥ := fun h => (simpleQuot_of_cfg hV cfg).1 (by rw [h]; simp)
   rcases irreducible_of_cfg hV cfg hinv with h | h
   · exfalso
@@ -153,7 +153,7 @@ theorem t_comm_center (hV : ∀ v : V, v ^ 2 = 1) (cfg : EndCfg4 G T Y) {t : Mul
   have htU : ∀ u ∈ commV Y, t u = u := t_fixes_commV hV cfg ht ht2
   have hcU : ∀ u ∈ commV Y, (z * t * z⁻¹ * t⁻¹) u = u := by
     intro u hu
-    have h1 : z⁻¹ u ∈ commV Y := apply_mem_commV_of_comm (comm_inv hzY) hu
+    have h1 : z⁻¹ u ∈ commV Y := B513N.mem_commV_of_commute (comm_inv hzY) hu
     simp only [MulAut.mul_apply, ht']
     rw [htU u hu, htU _ h1]
     exact MulAut.apply_inv_self V z u
@@ -174,40 +174,6 @@ end Central
 section Cover
 
 variable {Γ Q : Type*} [Group Γ] [Group Q]
-
-theorem commutatorElement_mul_central_left {a b z : Γ} (hz : z ∈ Subgroup.center Γ) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz b
-  calc ⁅a * z, b⁆ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by simp only [commutatorElement_def]; group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [h]
-    _ = ⁅a, b⁆ := by simp only [commutatorElement_def]; group
-
-theorem commutatorElement_mul_central_right {a b z : Γ} (hz : z ∈ Subgroup.center Γ) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz a
-  calc ⁅a, b * z⁆ = a * (b * z) * a⁻¹ * z⁻¹ * b⁻¹ := by simp only [commutatorElement_def]; group
-    _ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [Subgroup.mem_center_iff.mp hz a⁻¹]
-    _ = ⁅a, b⁆ := by simp only [commutatorElement_def]; group
-
-theorem eq_top_of_map_eq_top_central [Group.IsPerfect Γ] (π : Γ →* Q)
-    (hker : π.ker ≤ Subgroup.center Γ) {H : Subgroup Γ} (h : H.map π = ⊤) : H = ⊤ := by
-  have hdec : ∀ g : Γ, ∃ h₀ ∈ H, ∃ z ∈ Subgroup.center Γ, g = h₀ * z := by
-    intro g
-    have : π g ∈ H.map π := by rw [h]; exact Subgroup.mem_top _
-    obtain ⟨h₀, hh₀, e⟩ := this
-    refine ⟨h₀, hh₀, h₀⁻¹ * g, hker ?_, by group⟩
-    rw [MonoidHom.mem_ker, map_mul, map_inv, e, inv_mul_cancel]
-  have hcomm : commutator Γ ≤ H := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := hdec g₁
-    obtain ⟨a₂, ha₂, z₂, hz₂, rfl⟩ := hdec g₂
-    rw [commutatorElement_mul_central_left hz₁, commutatorElement_mul_central_right hz₂]
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha₁ ha₂) (H.inv_mem ha₁)) (H.inv_mem ha₂)
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := Γ)]
-  exact hcomm
 
 section Invert
 
@@ -344,15 +310,15 @@ theorem trivQ_of_typeA (hsq : SimpleQuot Y)
     (hnat : IsNatSectionBy (altAct 5) Y (commV Y) (commV Y ⊓ fixV Y)) {g : MulAut V}
     (hg : ∀ y ∈ Y, g * y = y * g) : TrivQ Y g := by
   obtain ⟨hinv, θ, β, hβs, hβk, hβe⟩ := hnat
-  have hgU : ∀ u ∈ commV Y, g u ∈ commV Y := fun u hu => apply_mem_commV_of_comm hg hu
+  have hgU : ∀ u ∈ commV Y, g u ∈ commV Y := fun u hu => B513N.mem_commV_of_commute hg hu
   have hgU' : ∀ u ∈ commV Y, g⁻¹ u ∈ commV Y := fun u hu =>
-    apply_mem_commV_of_comm (comm_inv hg) hu
+    B513N.mem_commV_of_commute (comm_inv hg) hu
   let ψ : MulAut ↥(commV Y) := restrictAut g (commV Y) hgU hgU'
   have hψ : ∀ u : ↥(commV Y), ((ψ u : ↥(commV Y)) : V) = g u := fun u => rfl
   have hker : ∀ u : ↥(commV Y), u ∈ β.ker → ψ u ∈ β.ker := by
     intro u hu
     rw [hβk, Subgroup.mem_subgroupOf] at hu ⊢
-    exact ⟨hgU _ u.2, apply_mem_fixV_of_comm hg hu.2⟩
+    exact ⟨hgU _ u.2, H13.A6.SzMod.map_mem_fixV hg hu.2⟩
   have hkerinv : ∀ u : ↥(commV Y), ψ u ∈ β.ker → u ∈ β.ker := by
     intro u hu
     rw [hβk, Subgroup.mem_subgroupOf] at hu ⊢
@@ -363,7 +329,7 @@ theorem trivQ_of_typeA (hsq : SimpleQuot Y)
     fun h p => hβe h p (hinv h h.2 p p.2)
   have hcomm : ∀ (h : ↥Y) (p : ↥(commV Y)), ψ (resHom Y h p) = resHom Y h (ψ p) := by
     intro h p
-    exact Subtype.ext (apply_comm (hg h h.2) p)
+    exact Subtype.ext (Diag.Cons.apply_comm (hg h h.2) p)
   let w₀ : ↥(G6.coreMod 5) := ⟨a5w0, a5w0_mem⟩
   obtain ⟨u₀, hu₀⟩ := hβs w₀
   have hstab : ∀ σ : alternatingGroup (Fin 5), altAct 5 σ w₀ = w₀ →
@@ -412,7 +378,7 @@ theorem trivQ_of_typeA (hsq : SimpleQuot Y)
     intro y hy n hn
     refine ⟨commV_invariant hy hn.1, ?_⟩
     have h1 : dlt g (y n) = y (dlt g n) := by
-      simp only [dlt_apply, map_mul, map_inv, apply_comm (hg y hy)]
+      simp only [dlt_apply, map_mul, map_inv, Diag.Cons.apply_comm (hg y hy)]
     have h2 : dlt g n ∈ fixV Y := hn.2
     show dlt g (y n) ∈ fixV Y
     rw [h1, h2 y hy]
@@ -422,7 +388,7 @@ theorem trivQ_of_typeA (hsq : SimpleQuot Y)
     refine ⟨hw.1, ?_⟩
     show dlt g w ∈ fixV Y
     rw [dlt_apply]
-    exact mul_mem (apply_mem_fixV_of_comm hg hw.2) (inv_mem hw.2)
+    exact mul_mem (H13.A6.SzMod.map_mem_fixV hg hw.2) (inv_mem hw.2)
   have hSU : S ≤ commV Y := inf_le_left
   have hu₀S : (u₀ : V) ∈ S := ⟨u₀.2, hgu₀⟩
   rcases hsq.2 S hSinv hWS hSU with h | h

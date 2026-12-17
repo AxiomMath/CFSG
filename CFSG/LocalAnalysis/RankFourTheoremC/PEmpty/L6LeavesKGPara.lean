@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S622Sylow
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,38 +21,21 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (IsMaxTwoInvariantIn)
 
 variable {A : Type} [Group A] [Finite A] {p : ℕ} {Kb Sb Bb Mb : Subgroup A} {z : A}
 
-theorem exists_mem_normalizer_not_mem_of_lt {r : ℕ} [Fact r.Prime] {X T : Subgroup A}
-    (hT : IsPGroup r T) (hXT : X < T) :
-    ∃ x ∈ T, x ∈ normalizer (X : Set A) ∧ x ∉ X := by
-  have hne : X.subgroupOf T ≠ ⊤ := fun htop =>
-    absurd (fun x hxT => (Subgroup.mem_subgroupOf.mp (htop ▸ trivial : (⟨x, hxT⟩ : T) ∈
-      X.subgroupOf T))) (not_le_of_gt hXT)
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnc : NormalizerCondition T := Group.normalizerCondition_of_isNilpotent (G := T)
-  have hlt : X.subgroupOf T < Subgroup.normalizer ((X.subgroupOf T : Subgroup T) : Set T) :=
-    hnc _ (lt_top_iff_ne_top.mpr hne)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, ?_, fun hxA => hxnot (Subgroup.mem_subgroupOf.mpr hxA)⟩
-  have hxsub : x ∈ (Subgroup.normalizer (X : Set A)).subgroupOf T := by
-    rw [Subgroup.subgroupOf_normalizer_eq hXT.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
-
 theorem normalizer_le_normalizer_primeCore (r : ℕ) (K : Subgroup A) :
     normalizer (K : Set A) ≤ normalizer (rankThreePrimeCore r K : Set A) := by
   have : (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := K) r).Characteristic :=
     CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore_characteristic r
   show normalizer (K : Set A) ≤ normalizer (GLBPrimeCore r K : Set A)
   rw [CFSG.AGLEmbedding.glbPrimeCore_eq_primeComplementCoreOf]
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 theorem S_le_normalizer_inf (c : KQCfg A p Kb Sb Bb Mb z) :
     Sb ≤ normalizer ((Sb ⊓ Kb : Subgroup A) : Set A) :=
-  fun _s hs => mem_normalizer_inf' (Subgroup.le_normalizer hs) (c.S_le_K hs)
+  fun _s hs => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (c.S_le_K hs)
 
 theorem B_le_normalizer_inf (c : KQCfg A p Kb Sb Bb Mb z) :
     Bb ≤ normalizer ((Sb ⊓ Kb : Subgroup A) : Set A) :=
-  fun _b hb => mem_normalizer_inf' (c.B_le_S hb) (c.B_le_K hb)
+  fun _b hb => WeakClosure81.seven_twelve_root_mem_normalizer_inf (c.B_le_S hb) (c.B_le_K hb)
 
 theorem normalizer_inf_le (c : KQCfg A p Kb Sb Bb Mb z) (hne : Sb ⊓ Kb ≠ ⊥) :
     normalizer ((Sb ⊓ Kb : Subgroup A) : Set A) ≤ Mb :=
@@ -59,9 +47,9 @@ theorem pCoreOf_le_inf (c : KQCfg A p Kb Sb Bb Mb z) :
   set K0 : Subgroup A := normalizer ((Sb ⊓ Kb : Subgroup A) : Set A) ⊓ Kb with hK0
   set R : Subgroup A := pCoreOf 2 K0 with hR
   have hSK0 : Sb ≤ normalizer (K0 : Set A) := fun s hs =>
-    mem_normalizer_inf' (Subgroup.le_normalizer (S_le_normalizer_inf c hs)) (c.S_le_K hs)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (S_le_normalizer_inf c hs)) (c.S_le_K hs)
   have hBK0 : Bb ≤ normalizer (K0 : Set A) := fun b hb =>
-    mem_normalizer_inf' (Subgroup.le_normalizer (B_le_normalizer_inf c hb)) (c.B_le_K hb)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (B_le_normalizer_inf c hb)) (c.B_le_K hb)
   have hSR : Sb ≤ normalizer (R : Set A) := fun s hs =>
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K0 (hSK0 hs)
   have hBR : Bb ≤ normalizer (R : Set A) := fun b hb =>
@@ -69,7 +57,7 @@ theorem pCoreOf_le_inf (c : KQCfg A p Kb Sb Bb Mb z) :
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K0
   have hRS2 : IsPGroup 2 ↥(R ⊔ Sb) := hR2.to_sup_of_normal_left' c.S_two hSR
   have hBRS : Bb ≤ normalizer ((R ⊔ Sb : Subgroup A) : Set A) := fun b hb =>
-    mem_normalizer_sup' (hBR hb) (c.B_le_S hb)
+    mem_normalizer_sup_of_mem (hBR hb) (c.B_le_S hb)
   have hRSeq : R ⊔ Sb = Sb := c.max_S (R ⊔ Sb) hRS2 hBRS le_sup_right
   have hRS : R ≤ Sb := hRSeq ▸ le_sup_left
   exact le_inf hRS ((CFSG.LieType.BorelTits.pCoreOf_le 2 K0).trans inf_le_right)
@@ -89,13 +77,13 @@ theorem isParabolicTwo_inf (c : KQCfg A p Kb Sb Bb Mb z) (hchev : IsChevSimple 2
   have hOT : O = T := by
     by_contra hne'
     have hlt : T < O := lt_of_le_of_ne hTO (Ne.symm hne')
-    obtain ⟨x, hxO, hxN, hxT⟩ := exists_mem_normalizer_not_mem_of_lt hO2 hlt
+    obtain ⟨x, hxO, hxN, hxT⟩ := kx_exists_mem_normalizer_not_mem_of_lt hO2 hlt
     have hxK0 : x ∈ K0 := ⟨hxN, hPK (hOP hxO)⟩
     have hOK0 : O ⊓ K0 ≤ pCoreOf 2 K0 := by
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
         (hO2.to_le inf_le_left)
       intro k hk
-      exact mem_normalizer_inf' (hPO (hNP hk)) (Subgroup.le_normalizer hk)
+      exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPO (hNP hk)) (Subgroup.le_normalizer hk)
     exact hxT (pCoreOf_le_inf c (hOK0 ⟨hxO, hxK0⟩))
   have hPN : P ≤ normalizer (T : Set A) := hOT ▸ hPO
   have hNT : normalizer (T : Set A) ≤ Mb := normalizer_inf_le c hne
@@ -113,9 +101,9 @@ theorem isSylowOf_inf_primeCore (c : KQCfg A p Kb Sb Bb Mb z) :
   obtain ⟨-, -, hcop⟩ := CFSG.LocalAnalysis.RankThreeUC.rankThreePrimeCore_spec p K₀
   have hpD : ¬ p ∣ Nat.card D := (Nat.Prime.coprime_iff_not_dvd hp).mp hcop
   have hSK₀ : Sb ≤ normalizer (K₀ : Set A) := fun s hs =>
-    mem_normalizer_inf' (c.S_le_K hs) (Subgroup.le_normalizer (S_le_M c hs))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (c.S_le_K hs) (Subgroup.le_normalizer (S_le_M c hs))
   have hBK₀ : Bb ≤ normalizer (K₀ : Set A) := fun b hb =>
-    mem_normalizer_inf' (c.B_le_K hb) (Subgroup.le_normalizer (B_le_M c hb))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (c.B_le_K hb) (Subgroup.le_normalizer (B_le_M c hb))
   have hSD : Sb ≤ normalizer (D : Set A) := hSK₀.trans (normalizer_le_normalizer_primeCore p K₀)
   have hBD : Bb ≤ normalizer (D : Set A) := hBK₀.trans (normalizer_le_normalizer_primeCore p K₀)
   have hDH : D ≤ normalizer (D : Set A) := Subgroup.le_normalizer
@@ -157,8 +145,8 @@ omit [Finite A] in
 theorem mem_of_pow_mem' {K S : Subgroup A} (hS : S ≤ normalizer (K : Set A)) {y : A}
     (hy : y ∈ K ⊔ S) {q : ℕ} (hq : q.Prime) (hcop : ∀ s ∈ S, Nat.Coprime (orderOf s) q)
     (hyq : y ^ q = 1) : y ∈ K := by
-  obtain ⟨s, hsS, k, hkK, rfl⟩ := exists_mul_of_le_normalizer hS hy
-  obtain ⟨k', hk', hm⟩ := pow_mul_mem (hS hsS) hkK (orderOf s)
+  obtain ⟨s, hsS, k, hkK, rfl⟩ := chevTools_mem_sup_eq_mul hS hy
+  obtain ⟨k', hk', hm⟩ := pow_mul_mem_of_normalizes (hS hsS) hkK (orderOf s)
   rw [pow_orderOf_eq_one, one_mul] at hm
   obtain ⟨r, -, hr⟩ := Nat.exists_mul_mod_eq_one_of_coprime (hcop s hsS) hq.one_lt
   have hpow : (s * k) ^ (orderOf s * r) = s * k := by

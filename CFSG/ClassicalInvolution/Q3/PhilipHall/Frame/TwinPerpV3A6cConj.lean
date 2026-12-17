@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3T51B
 public import CFSG.ClassicalInvolution.Q3.Sec13End16M
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,17 +21,6 @@ variable {G : Type} [Group G] [Finite G] {P : Set (Subgroup G)} {n : ℕ}
 section Vec
 
 variable {n : ℕ}
-
-theorem zmod2 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem memBar_le (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
-    AE.memBar α h b ≤ (AE.aeSub n).map (AE.mkQ n) := by
-  unfold AE.memBar
-  apply Subgroup.map_mono
-  unfold AE.memAt
-  cases b
-  · exact AE.memKStar_le_aeSub _
-  · exact AE.memK_le_aeSub _
 
 theorem centralizer_eq_one (hn5 : 5 ≤ n) (x : AE.AEQ n)
     (hx : ∀ y ∈ (AE.aeSub n).map (AE.mkQ n), x * y = y * x) : x = 1 := by
@@ -56,7 +46,7 @@ theorem centralizer_eq_one (hn5 : 5 ≤ n) (x : AE.AEQ n)
     have hc := (AE.vec_centralizes_memBar_iff hn5 α hα true v).mp (hcm α hα true)
     exact hc i (hiα (by simp)) j (hiα (by simp))
   set i₀ : Fin n := ⟨0, by omega⟩ with hi₀
-  rcases zmod2 (v i₀) with h0 | h1
+  rcases zmod2_cases (v i₀) with h0 | h1
   · have hv0 : v = 0 := funext fun i => (hconst i i₀).trans h0
     rw [hv, hv0]
     rfl
@@ -80,11 +70,6 @@ theorem zBar_eq (α : Finset (Fin n)) (h : α.card = 4) :
   · show (AE.zOf (AE.emb α h)).perm = 1
     simp [AE.zOf, AE.embed_perm, AE.zQ, AE.embedPerm_one]
 
-theorem ofVec_add (f g : Fin n → ZMod 2) :
-    AE.mkQ n (AE.Wr.ofVec (f + g)) = AE.mkQ n (AE.Wr.ofVec f) * AE.mkQ n (AE.Wr.ofVec g) := by
-  rw [← map_mul]
-  exact congrArg (AE.mkQ n) (AE.Wr.ext (funext fun m => rfl) rfl)
-
 theorem eq_vec_of_comm_zBar (hn5 : 5 ≤ n) (x : AE.AEQ n)
     (hx : ∀ (α : Finset (Fin n)) (h : α.card = 4), x * AE.zBar α h = AE.zBar α h * x) :
     ∃ v : Fin n → ZMod 2, x = AE.mkQ n (AE.Wr.ofVec v) := by
@@ -95,13 +80,13 @@ theorem eq_vec_of_comm_zBar (hn5 : 5 ≤ n) (x : AE.AEQ n)
         have hf' : x * AE.mkQ n (AE.Wr.ofVec f) = AE.mkQ n (AE.Wr.ofVec f) * x := hf
         have hg' : x * AE.mkQ n (AE.Wr.ofVec g) = AE.mkQ n (AE.Wr.ofVec g) * x := hg
         show x * AE.mkQ n (AE.Wr.ofVec (f + g)) = AE.mkQ n (AE.Wr.ofVec (f + g)) * x
-        rw [ofVec_add, ← mul_assoc, hf', mul_assoc, hg', ← mul_assoc]
+        rw [Sec13.e16n_ofVec_add, ← mul_assoc, hf', mul_assoc, hg', ← mul_assoc]
       zero_mem' := by
         show x * AE.mkQ n (AE.Wr.ofVec 0) = AE.mkQ n (AE.Wr.ofVec 0) * x
         rw [show AE.Wr.ofVec (0 : Fin n → ZMod 2) = 1 from rfl, map_one, mul_one, one_mul] }
   have hsmul : ∀ (c : ZMod 2) (f : Fin n → ZMod 2), f ∈ C → c • f ∈ C := by
     intro c f hf
-    rcases zmod2 c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       exact C.zero_mem
     · rw [one_smul]

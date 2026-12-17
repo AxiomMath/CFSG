@@ -33,7 +33,7 @@ theorem uc22s2112e3_inf_eq_bot {D : Data G} {Ch : Choice2011 G} (hSg : UC6S846.S
     c.B ⊓ L = ⊥ := by
   by_contra hne
   have hodd : Odd (Nat.card ↥(c.B ⊓ L)) :=
-    Odd.of_dvd_nat (uc22s13xe_odd_card_B c) (Subgroup.card_dvd_of_le inf_le_left)
+    Odd.of_dvd_nat (uc22p22f_odd_card_B c) (Subgroup.card_dvd_of_le inf_le_left)
   have h1 : Nat.card ↥(c.B ⊓ L) ≠ 1 := fun h => hne (Subgroup.eq_bot_of_card_eq _ h)
   obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd h1
   have : Fact r.Prime := ⟨hr⟩
@@ -64,7 +64,7 @@ theorem uc22s2112e3_commutator_le {D : Data G} {Ch : Choice2011 G} (c : Ctx21 D 
     refine (Subgroup.closure_le _).2 ?_
     rintro x ⟨hx, hx3⟩
     exact ⟨⟨x, hBN hx⟩, MonoidHom.mem_ker.2 (uc22s2112_rhoL_eq_one hSyl hp hp2 hLp hBN hBS
-      c.hB.2.1 (uc22s13xe_odd_card_B c) hx hx3), rfl⟩
+      c.hB.2.1 (uc22p22f_odd_card_B c) hx hx3), rfl⟩
   rw [Subgroup.commutator_le]
   intro x hx l hl
   obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.1 (hOK hx)

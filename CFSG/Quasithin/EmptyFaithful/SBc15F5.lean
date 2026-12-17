@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.SBc15F5Prod
 public import CFSG.Quasithin.EmptyFaithful.SBc15F5A
 public import CFSG.LieType.BorelTits.CentralQuotient
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,10 +18,6 @@ namespace SBc15
 
 namespace F5
 
-theorem card_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem card_wrPerf_five : Nat.card (wrPerf (alternatingGroup (Fin 5))) = 3600 := by
   rw [wrPerf_eq_map, Subgroup.card_map_of_injective wrEmb_injective, card_prod_subgroup,
     AltFive.a5Facts.card_A]
@@ -28,12 +26,6 @@ theorem index_wrPerf_five : (wrPerf (alternatingGroup (Fin 5))).index = 8 := by
   have h := Subgroup.card_mul_index (wrPerf (alternatingGroup (Fin 5)))
   rw [card_wrPerf_five, card_wr card_perm_five] at h
   omega
-
-theorem factorization_two_3600 : (3600 : ℕ).factorization 2 = 4 := by
-  have h : (3600 : ℕ) = 2 ^ 4 * 225 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 end F5
 
@@ -81,7 +73,7 @@ theorem weakW_five_closure :
   have hUsyl : IsSylowTwoOf U P :=
     A4.isSylowTwoOf_inf_normal hT le_top (Subgroup.normalizer_eq_top (H := P)).ge
   have hU16 : Nat.card U = 16 := by
-    rw [hUsyl.card_eq, twoPart, hP, hA, card_wrPerf_five, factorization_two_3600]
+    rw [hUsyl.card_eq, twoPart, hP, hA, card_wrPerf_five, factorization_3600]
     norm_num
   have hUP : U ≤ P := inf_le_right
   set ι := wrEmb (Perm (Fin 5)) with hι

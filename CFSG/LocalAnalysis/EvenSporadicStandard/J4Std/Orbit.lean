@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -11,36 +12,6 @@ namespace CFSG.EvenSporadicStandard.J4Std
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem card_inf_centralizer_mul_ncard [Finite G] (K : Subgroup G) (g : G) :
-    Nat.card (K ⊓ Subgroup.centralizer {g} : Subgroup G) *
-      {m | ∃ k ∈ K, m = k * g * k⁻¹}.ncard = Nat.card K := by
-  let _ : MulAction K G := MulAction.compHom G (MulAut.conj.comp K.subtype)
-  have hsmul : ∀ (k : K) (m : G), k • m = (k : G) * m * (k : G)⁻¹ := fun _ _ => rfl
-  have horb : MulAction.orbit K g = {m | ∃ k ∈ K, m = k * g * k⁻¹} := by
-    ext m
-    constructor
-    · rintro ⟨k, rfl⟩
-      exact ⟨k, k.2, hsmul k g⟩
-    · rintro ⟨k, hk, rfl⟩
-      exact ⟨⟨k, hk⟩, hsmul _ g⟩
-  have hstab : Nat.card (MulAction.stabilizer K g) =
-      Nat.card (K ⊓ Subgroup.centralizer {g} : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun s => ⟨s.1.1, Subgroup.mem_inf.2 ⟨s.1.2, ?_⟩⟩
-        invFun := fun s => ⟨⟨s.1, (Subgroup.mem_inf.1 s.2).1⟩, ?_⟩
-        left_inv := fun s => rfl
-        right_inv := fun s => rfl }
-    · have h1 : s.1 • g = g := MulAction.mem_stabilizer_iff.1 s.2
-      rw [hsmul] at h1
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      calc (s.1 : G) * g = s.1 * g * (s.1 : G)⁻¹ * s.1 := by group
-        _ = g * s.1 := by rw [h1]
-    · rw [MulAction.mem_stabilizer_iff, hsmul]
-      have h2 := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 s.2).2
-      change (s : G) * g * (s : G)⁻¹ = g
-      rw [h2, mul_inv_cancel_right]
-  rw [← hstab, ← horb, ← MulAction.index_stabilizer, Subgroup.card_mul_index]
 
 theorem ncard_conj_class_dvd [Finite G] (K : Subgroup G) (g : G) :
     {m | ∃ k ∈ K, m = k * g * k⁻¹}.ncard ∣ Nat.card K :=

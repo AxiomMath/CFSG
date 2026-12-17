@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CaseTwoSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6LayerData
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
+import CFSG.Mathlib.Data.Nat.Prime.Infinite
 
 public section
 
@@ -268,7 +269,7 @@ private lemma not_isPSolvable_centralizer_cycles :
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
   have hnot : ¬ CFSG.HallHigman.IsPSolvable 3 (alternatingGroup (Fin 5)) :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.not_isPSolvable_of_simple
+    AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.not_isPSolvable_three_of_simple
       (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
       (by
         rw [alternatingGroup.isMulCommutative_iff_card_le_three, Nat.card_eq_fintype_card,
@@ -457,14 +458,6 @@ theorem exists_caseTwo_perms (T : Sylow 3 (alternatingGroup (Fin 11)))
   obtain ⟨g, hg, h1, h2⟩ := exists_conj_mem_sylow T hT
   exact exists_conj_spec T g hg h1 h2
 
-private lemma not_pow_three_dvd_factorial_eleven {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
-    ¬ p ^ 3 ∣ Nat.factorial 11 := by
-  intro h
-  have hp11 : p ≤ 11 :=
-    (hp.dvd_factorial).1 ((dvd_pow_self p (by norm_num)).trans h)
-  have key : ∀ p < 12, p.Prime → 5 ≤ p → ¬ p ^ 3 ∣ Nat.factorial 11 := by decide
-  exact key p (by omega) hp hp5 h
-
 private lemma eq_five_of_pow_two_dvd_factorial_eleven {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (h : p ^ 2 ∣ Nat.factorial 11) : p = 5 := by
   have hp11 : p ≤ 11 :=
@@ -483,7 +476,7 @@ theorem pRank_top_le_two_of_card_dvd_factorial {Y : Type*} [Group Y] [Finite Y] 
   constructor
   · by_contra hle
     have h3 : 3 ≤ CFSG.Open.pRank p (⊤ : Subgroup Y) := by omega
-    exact not_pow_three_dvd_factorial_eleven hp hp5 ((pow_dvd_pow p h3).trans hdvd)
+    exact not_cube_dvd_factorial_eleven hp hp5 ((pow_dvd_pow p h3).trans hdvd)
   · intro h2
     exact eq_five_of_pow_two_dvd_factorial_eleven hp hp5
       ((pow_dvd_pow p h2).trans hdvd)

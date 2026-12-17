@@ -13,20 +13,6 @@ open CFSG.Quasithin Subgroup
 
 variable {W : Type*} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-theorem w16g_fixV_sup (X Y : Subgroup (MulAut W)) : fixV (X ⊔ Y) = fixV X ⊓ fixV Y := by
-  ext w
-  simp only [mem_fixV, Subgroup.mem_inf]
-  constructor
-  · intro h
-    exact ⟨fun x hx => h x (Subgroup.mem_sup_left hx),
-      fun y hy => h y (Subgroup.mem_sup_right hy)⟩
-  · rintro ⟨hX, hY⟩ z hz
-    have hle : X ⊔ Y ≤ MulAction.stabilizer (MulAut W) w :=
-      sup_le (fun x hx => MulAction.mem_stabilizer_iff.mpr (hX x hx))
-        (fun y hy => MulAction.mem_stabilizer_iff.mpr (hY y hy))
-    exact MulAction.mem_stabilizer_iff.mp (hle hz)
-
 theorem w16g_rk_finsetSup_eq_sum (_hW : ∀ w : W, w ^ 2 = 1) {ι : Type*} (F : ι → Subgroup W)
     (s : Finset ι) (h : s.SupIndep F) : rk ↥(s.sup F) = ∑ i ∈ s, rk (F i) := by
   classical
@@ -55,16 +41,6 @@ theorem w16g_rk_iSup_eq_sum (hW : ∀ w : W, w ^ 2 = 1) {ι : Type*} [Fintype ι
         le_iSup₂ (f := fun i (_ : i ∈ Finset.univ) => F i) a (Finset.mem_univ a)
   rw [h2] at h1
   exact h1
-
-theorem w16g_conj_inv_of_mem_zpowers {A : Type*} [Group A] {t x : A}
-    (h : t * x * t⁻¹ = x⁻¹) {a : A} (ha : a ∈ Subgroup.zpowers x) :
-    t * a * t⁻¹ = a⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have hc : MulAut.conj t x = x⁻¹ := by rw [MulAut.conj_apply, h]
-  calc t * x ^ k * t⁻¹ = MulAut.conj t (x ^ k) := (MulAut.conj_apply t (x ^ k)).symm
-    _ = (MulAut.conj t x) ^ k := map_zpow (MulAut.conj t) x k
-    _ = (x⁻¹) ^ k := by rw [hc]
-    _ = (x ^ k)⁻¹ := by rw [inv_zpow]
 
 theorem w16g_conj_zpow_self {A : Type*} [Group A] {y z : A} (hyz : y * z = z * y) (n : ℕ) :
     y ^ n * z * (y ^ n)⁻¹ = z := by

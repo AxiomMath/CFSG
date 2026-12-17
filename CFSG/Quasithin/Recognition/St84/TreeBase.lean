@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Background.SimsD1TransGrp
 public import CFSG.Quasithin.H13.GoldschmidtC137Baum
 public import CFSG.GroupTheory.Commutator.SubgroupOf
 public import CFSG.GH74.QTGen4.DSGen4.Statements
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
 
 public section
 
@@ -52,16 +53,16 @@ theorem f112_ofA_pCoreOf (L1 L2 S : Subgroup H) {Y : Subgroup H}
     (hY : Y ≤ f112P1 L1 L2 S) :
     pCoreOf 2 (f112OfA L1 L2 S Y) = f112OfA L1 L2 S (pCoreOf 2 Y) := by
   show pCoreOf 2 ((Y.subgroupOf (f112P1 L1 L2 S)).map (f112Gold L1 L2 S).ofA) = _
-  rw [pCoreOf_map_injective (f112Gold L1 L2 S).ofA (f112Gold L1 L2 S).ofA_injective,
-    CFSG.Quasithin.H13.U3.GC137.pCoreOf_subgroupOf_eq hY]
+  rw [ASVolI.burnsideB46_pCoreOf_map (f112Gold L1 L2 S).ofA (f112Gold L1 L2 S).ofA_injective,
+    RankThree.PartTwo.Sec18.pCoreOf_subgroupOf189 hY]
 
 omit [Finite H] in
 theorem f112_ofB_pCoreOf (L1 L2 S : Subgroup H) {Y : Subgroup H}
     (hY : Y ≤ f112P2 L1 L2 S) :
     pCoreOf 2 (f112OfB L1 L2 S Y) = f112OfB L1 L2 S (pCoreOf 2 Y) := by
   show pCoreOf 2 ((Y.subgroupOf (f112P2 L1 L2 S)).map (f112Gold L1 L2 S).ofB) = _
-  rw [pCoreOf_map_injective (f112Gold L1 L2 S).ofB (f112Gold L1 L2 S).ofB_injective,
-    CFSG.Quasithin.H13.U3.GC137.pCoreOf_subgroupOf_eq hY]
+  rw [ASVolI.burnsideB46_pCoreOf_map (f112Gold L1 L2 S).ofB (f112Gold L1 L2 S).ofB_injective,
+    RankThree.PartTwo.Sec18.pCoreOf_subgroupOf189 hY]
 
 omit [Finite H] in
 theorem f112_ofA_oTwoPrime (L1 L2 S : Subgroup H) {Y : Subgroup H}
@@ -129,7 +130,7 @@ omit [Finite H] in
 theorem commutator_map_eq_of_le {U : Type} [Group U] {P : Subgroup H} {φ : ↥P →* U}
     {A B : Subgroup H} (hA : A ≤ P) (hB : B ≤ P) :
     ⁅(A.subgroupOf P).map φ, (B.subgroupOf P).map φ⁆ = (⁅A, B⁆.subgroupOf P).map φ := by
-  rw [← Subgroup.map_commutator, CFSG.GroupTheory.commutator_subgroupOf_eq hA hB]
+  rw [← Subgroup.map_commutator, qd46_commutator_subgroupOf hA hB]
 
 omit [Finite H] in
 theorem f112_ofA_commutator (L1 L2 S : Subgroup H) {A B : Subgroup H}
@@ -202,13 +203,13 @@ theorem BaseEdgeData.gi_inf_map (D : BaseEdgeData H) :
 omit [Finite H] in
 theorem BaseEdgeData.Q_zero_map (D : BaseEdgeData H) :
     (D.X.Q 0).map D.E.subtype = f112OfA D.L1 D.L2 D.S (pCoreOf 2 D.Pα) := by
-  rw [← pCoreOf_map_injective (f := D.E.subtype) D.E.subtype_injective, D.gi_zero_map]
+  rw [← ASVolI.burnsideB46_pCoreOf_map (f := D.E.subtype) D.E.subtype_injective, D.gi_zero_map]
   exact f112_ofA_pCoreOf D.L1 D.L2 D.S D.le_Pα
 
 omit [Finite H] in
 theorem BaseEdgeData.Q_one_map (D : BaseEdgeData H) :
     (D.X.Q 1).map D.E.subtype = f112OfB D.L1 D.L2 D.S (pCoreOf 2 D.Pβ) := by
-  rw [← pCoreOf_map_injective (f := D.E.subtype) D.E.subtype_injective, D.gi_one_map]
+  rw [← ASVolI.burnsideB46_pCoreOf_map (f := D.E.subtype) D.E.subtype_injective, D.gi_one_map]
   exact f112_ofB_pCoreOf D.L1 D.L2 D.S D.le_Pβ
 
 omit [Finite H] in
@@ -226,21 +227,21 @@ theorem BaseEdgeData.L_one_map (D : BaseEdgeData H) :
 omit [Finite H] in
 theorem BaseEdgeData.S_map (D : BaseEdgeData H) :
     (D.X.S).map D.E.subtype = f112OfA D.L1 D.L2 D.S (pCoreOf 2 D.Ke) := by
-  rw [← pCoreOf_map_injective (f := D.E.subtype) D.E.subtype_injective, D.gi_inf_map]
+  rw [← ASVolI.burnsideB46_pCoreOf_map (f := D.E.subtype) D.E.subtype_injective, D.gi_inf_map]
   exact f112_ofA_pCoreOf D.L1 D.L2 D.S (D.le_Ke.trans inf_le_left)
 
 omit [Finite H] in
 theorem BaseEdgeData.pCoreOf_L_zero_map (D : BaseEdgeData H) :
     (pCoreOf 2 (D.X.L 0)).map D.E.subtype =
       f112OfA D.L1 D.L2 D.S (pCoreOf 2 (oTwoPrime D.Pα)) := by
-  rw [← pCoreOf_map_injective (f := D.E.subtype) D.E.subtype_injective, D.L_zero_map]
+  rw [← ASVolI.burnsideB46_pCoreOf_map (f := D.E.subtype) D.E.subtype_injective, D.L_zero_map]
   exact f112_ofA_pCoreOf D.L1 D.L2 D.S ((oTwoPrime_le D.Pα).trans D.le_Pα)
 
 omit [Finite H] in
 theorem BaseEdgeData.pCoreOf_L_one_map (D : BaseEdgeData H) :
     (pCoreOf 2 (D.X.L 1)).map D.E.subtype =
       f112OfB D.L1 D.L2 D.S (pCoreOf 2 (oTwoPrime D.Pβ)) := by
-  rw [← pCoreOf_map_injective (f := D.E.subtype) D.E.subtype_injective, D.L_one_map]
+  rw [← ASVolI.burnsideB46_pCoreOf_map (f := D.E.subtype) D.E.subtype_injective, D.L_one_map]
   exact f112_ofB_pCoreOf D.L1 D.L2 D.S ((oTwoPrime_le D.Pβ).trans D.le_Pβ)
 
 omit [Finite H] in
@@ -467,14 +468,14 @@ theorem BaseEdgeData.isSylowTwoOf_pCoreOf (D : BaseEdgeData H) :
     D.X.isSylowTwoOf_edgeSylow 0
   have hmapped : IsSylowTwoOf ((D.X.edgeSylow 0).map D.E.subtype)
       ((D.X.Gi 0 ⊓ D.X.Gi 1).map D.E.subtype) :=
-    (CFSG.Quasithin.SimsD1.TransGrp.isSylowTwoOf_map_iff (f := D.E.subtype)
+    (A38c5.isSylowTwoOf_map_iff (ι := D.E.subtype)
       D.E.subtype_injective (D.X.edgeSylow 0) (D.X.Gi 0 ⊓ D.X.Gi 1)).mpr htree
   rw [Setup.edgeSylow_zero, D.S_map, D.gi_inf_map] at hmapped
   have hsylP : IsSylowTwoOf
       ((pCoreOf 2 D.Ke).subgroupOf (f112P1 D.L1 D.L2 D.S))
       (D.Ke.subgroupOf (f112P1 D.L1 D.L2 D.S)) :=
-    (CFSG.Quasithin.SimsD1.TransGrp.isSylowTwoOf_map_iff
-      (f := (f112Gold D.L1 D.L2 D.S).ofA) (f112Gold D.L1 D.L2 D.S).ofA_injective
+    (A38c5.isSylowTwoOf_map_iff
+      (ι := (f112Gold D.L1 D.L2 D.S).ofA) (f112Gold D.L1 D.L2 D.S).ofA_injective
       ((pCoreOf 2 D.Ke).subgroupOf (f112P1 D.L1 D.L2 D.S))
       (D.Ke.subgroupOf (f112P1 D.L1 D.L2 D.S))).mp hmapped
   exact (CFSG.Quasithin.H13.U3.GC137.isSylowTwoOf_subgroupOf_iff

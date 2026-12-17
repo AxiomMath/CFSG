@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4D0
 public import CFSG.LieType.Chevalley.EvenTrialityOuterInvolutions
 public import CFSG.LieType.Chevalley.EvenTrialityCanonicalFieldCentralizer
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -209,7 +211,7 @@ theorem d4_autFix
       rw [hk0, ← pow_mul, mul_comm]
     have hσ0' : ∀ c, (fixSubfieldRestrict σ δ).toRingHom c = c ^ ((2 ^ e) ^ 2) := fun c => by
       refine Subtype.ext ?_
-      rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ0, SubmonoidClass.coe_pow,
+      rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ0, SubmonoidClass.coe_pow,
         hσ2e, ← pow_mul, mul_comm]
     obtain ⟨hcard, -⟩ := triality_both_orientations_exact_finite_order 2 e Nat.prime_two he1
       (fixSubfield δ) hK0 2 (Or.inr rfl) _ hσ0'
@@ -221,13 +223,6 @@ theorem d4_autFix
     have h1 := Nat.Coprime.eq_one_of_dvd hcop (hqL.trans hcardL)
     have := Nat.two_pow_pos m
     omega
-
-theorem odd_two_pow_sub_one_d4 {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨i, rfl⟩ : ∃ i, n = i + 1 := ⟨n - 1, by omega⟩
-  refine ⟨2 ^ i - 1, ?_⟩
-  rw [pow_succ]
-  have : 1 ≤ 2 ^ i := Nat.one_le_two_pow
-  omega
 
 omit [Finite K] in
 theorem d4Ma_le_d4Lz :
@@ -256,7 +251,7 @@ theorem d4_autFix_z
   · obtain ⟨-, hH, -⟩ := triality_both_orientations_exact_finite_order 2 m Nat.prime_two
       (by omega) K hK 1 (Or.inl rfl) σ.toRingHom (fun c => by rw [pow_one]; exact hσq c)
     rw [Nat.card_congr (subgroupOfEquivOfLe (d4H_le σ)).toEquiv, hH, ← pow_mul]
-    exact (odd_two_pow_sub_one_d4 (by omega)).mul (odd_two_pow_sub_one_d4 (by omega))
+    exact (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))
   · rw [Nat.card_congr (subgroupOfEquivOfLe (d4Lz_le σ)).toEquiv]
     refine Dvd.dvd.trans ?_ (Subgroup.card_dvd_of_le (d4Ma_le_d4Lz σ))
     rw [Nat.card_congr (d4MaEquiv σ hσ).toEquiv,

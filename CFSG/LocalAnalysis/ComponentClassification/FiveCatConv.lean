@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatDefs
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapP2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,22 +12,12 @@ open CFSG Subgroup Equiv
 
 variable {X : Type} [Group X]
 
-private theorem map_subtype_subgroupOf_eq {Y N : Subgroup X} (hNY : N ≤ Y) :
-    (N.subgroupOf Y).map Y.subtype = N := by
-  rw [subgroupOf_map_subtype]
-  exact inf_eq_left.mpr hNY
-
 private theorem map_core_subgroupOf_eq {Y N : Subgroup X} (hNY : N ≤ Y) :
     ((pPrimeCore 2 ↥(N.subgroupOf Y)).map (N.subgroupOf Y).subtype).map Y.subtype = core N := by
   have h := pPrimeCore_map_iso 2 (subgroupOfEquivOfLe hNY)
   show _ = (pPrimeCore 2 ↥N).map N.subtype
   rw [← h, Subgroup.map_map, Subgroup.map_map]
   rfl
-
-private theorem centralizer_mk_eq_inf {Y : Subgroup X} {x : X} (hxY : x ∈ Y) :
-    centralizer ({(⟨x, hxY⟩ : ↥Y)} : Set ↥Y) =
-      (Y ⊓ centralizer ({x} : Set X)).subgroupOf Y := by
-  rw [centralizer_mk_eq hxY, inf_comm]
 
 private theorem layer_data [Finite X] {Y N T : Subgroup X} {x : X} (hxY : x ∈ Y)
     (hTN : T ≤ N)
@@ -55,7 +46,7 @@ private theorem layer_back [Finite X] {Y N : Subgroup X} {x : X} (hxY : x ∈ Y)
   have hcent := centralizer_mk_eq_inf hxY
   have hrec : (T'.map Y.subtype).subgroupOf Y = T' :=
     comap_map_eq_self_of_injective Y.subtype_injective T'
-  refine ⟨(map_mono h1).trans (map_subtype_subgroupOf_eq hNY).le, ?_, ?_, hrec⟩
+  refine ⟨(map_mono h1).trans (map_subgroupOf_subtype hNY).le, ?_, ?_, hrec⟩
   · rintro _ ⟨y, hy, rfl⟩
     have h4 := h2 hy
     rw [hcent, mem_subgroupOf, mem_inf] at h4
@@ -64,28 +55,6 @@ private theorem layer_back [Finite X] {Y N : Subgroup X} {x : X} (hxY : x ∈ Y)
       (X := Y) (Y := Y ⊓ centralizer ({x} : Set X)) inf_le_left 2 Nat.prime_two).mp ?_
     rw [hrec, ← hcent]
     exact h3
-
-private theorem fivePumpNonAlt_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (h : FiveCat.FivePumpNonAlt S) : FiveCat.FivePumpNonAlt S' := by
-  have hL : ∀ {t : Open.StatedLieTag} {n p f : ℕ},
-      Blueprint.LieModel S t n p f → Blueprint.LieModel S' t n p f :=
-    fun h => Blueprint.LieModel.of_mulEquiv e h
-  have hS : ∀ {s : TauCeti.SporadicName},
-      Nonempty (S ≃* Blueprint.NativeSporadic.Carrier s) →
-        Nonempty (S' ≃* Blueprint.NativeSporadic.Carrier s) :=
-    fun ⟨e'⟩ => ⟨e.symm.trans e'⟩
-  unfold FiveCat.FivePumpNonAlt at h ⊢
-  rcases h with h | h | h | h | h | h | h | h | h | h
-  · exact Or.inl (hL h)
-  · exact Or.inr (Or.inl (hL h))
-  · exact Or.inr (Or.inr (Or.inl (hL h)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (hL h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hL h)))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hL h))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hL h)))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hS h))))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hS h)))))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (hS h)))))))))
 
 private theorem fiveTwoLayerOutcome_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
     (h : FiveCat.FiveTwoLayerOutcome S) : FiveCat.FiveTwoLayerOutcome S' := by
@@ -110,8 +79,8 @@ theorem five_pump_type_in (hF : FiveCat.FivePumpUpInput) [Finite X] {Y : Subgrou
     intro h
     apply hnt
     have h1 := congrArg (Subgroup.map Y.subtype) h
-    rwa [Subgroup.map_sup, map_subtype_subgroupOf_eq hTY, map_core_subgroupOf_eq hNY,
-      map_subtype_subgroupOf_eq hNY] at h1
+    rwa [Subgroup.map_sup, map_subgroupOf_subtype hTY, map_core_subgroupOf_eq hNY,
+      map_subgroupOf_subtype hNY] at h1
   have huniq' : ∀ T' : Subgroup ↥Y, T' ≤ N.subgroupOf Y →
       T' ≤ centralizer ({(⟨x, hxY⟩ : ↥Y)} : Set ↥Y) →
       IsPComponent 2 (T'.subgroupOf (centralizer ({(⟨x, hxY⟩ : ↥Y)} : Set ↥Y))) →
@@ -120,7 +89,7 @@ theorem five_pump_type_in (hF : FiveCat.FivePumpUpInput) [Finite X] {Y : Subgrou
     obtain ⟨hle, hC, hpc, hrec⟩ := layer_back hxY hNY h1 h2 h3
     rw [← hrec, huniq _ hle hC hpc]
   have key := hF ↥Y hK (N.subgroupOf Y) hNpc ⟨x, hxY⟩ (by rw [Subgroup.orderOf_mk]; exact hx)
-    (mem_normalizer_subgroupOf_of_mem hxY hxN) (T.subgroupOf Y) hTM hTC' hTpc'
+    (mem_normalizer_subgroupOf' hxY hxN) (T.subgroupOf Y) hTM hTC' hTpc'
     ⟨(Sol78.coreQuotCongr (subgroupOfEquivOfLe hTY)).trans eT⟩ hnt' huniq'
   rcases key with ⟨m, hm, hm7, ⟨e⟩⟩ | h
   · exact Or.inl ⟨m, hm, hm7, ⟨(Sol78.coreQuotCongr (subgroupOfEquivOfLe hNY)).symm.trans e⟩⟩
@@ -149,7 +118,7 @@ theorem five_two_layer_type_in (hF : FiveCat.FiveTwoLayerInput) [Finite X] {Y : 
     intro h
     apply hne
     have h1 := congrArg (Subgroup.map Y.subtype) h
-    rwa [map_subtype_subgroupOf_eq hT₁Y, map_subtype_subgroupOf_eq hT₂Y] at h1
+    rwa [map_subgroupOf_subtype hT₁Y, map_subgroupOf_subtype hT₂Y] at h1
   have huniq' : ∀ T' : Subgroup ↥Y, T' ≤ N.subgroupOf Y →
       T' ≤ centralizer ({(⟨x, hxY⟩ : ↥Y)} : Set ↥Y) →
       IsPComponent 2 (T'.subgroupOf (centralizer ({(⟨x, hxY⟩ : ↥Y)} : Set ↥Y))) →
@@ -160,7 +129,7 @@ theorem five_two_layer_type_in (hF : FiveCat.FiveTwoLayerInput) [Finite X] {Y : 
     · exact Or.inl (by rw [← hrec, h])
     · exact Or.inr (by rw [← hrec, h])
   have key := hF ↥Y hK (N.subgroupOf Y) hNpc ⟨x, hxY⟩ (by rw [Subgroup.orderOf_mk]; exact hx)
-    (mem_normalizer_subgroupOf_of_mem hxY hxN) (T₁.subgroupOf Y) (T₂.subgroupOf Y) hne' hT₁M hT₂M
+    (mem_normalizer_subgroupOf' hxY hxN) (T₁.subgroupOf Y) (T₂.subgroupOf Y) hne' hT₁M hT₂M
     hT₁C' hT₂C' hT₁pc' hT₂pc'
     ⟨(Sol78.coreQuotCongr (subgroupOfEquivOfLe hT₁Y)).trans e₁⟩
     ⟨(Sol78.coreQuotCongr (subgroupOfEquivOfLe hT₂Y)).trans e₂⟩ huniq'

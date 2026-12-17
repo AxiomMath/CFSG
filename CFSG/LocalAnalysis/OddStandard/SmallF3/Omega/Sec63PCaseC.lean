@@ -33,7 +33,7 @@ theorem sec63P_caseC [Finite G] (h35 : Asc82Lemma35) (h36 : Asc82Lemma36) (hsh :
       c.hJc.conjugate hgb
     have hWg : W ≤ CFSG.conjugate J g := by
       intro w hw
-      rw [sec63P_mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have hwg : w * g = g * w := c.hWc.commute_of_ne c.hVc c.hWne w hw g hgV
       have heq : g * w * g⁻¹ = w := by rw [← hwg]; group
       rw [heq]

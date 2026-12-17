@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23A04
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -77,7 +79,7 @@ theorem exactMembers_of_alpha_23 [IsSimpleGroup G] (hs : Hyp23Setting Ω K K' z)
           (Subgroup.mem_centralizer_singleton_iff.mp (hKe hk)).symm
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hf)
   have hcenter : Subgroup.center G = ⊥ :=
-    CoreAssembly.center_eq_bot (Q3T8.Asc77.T7Y.exists_noncomm hst)
+    center_eq_bot_of_nonabelian (Q3T8.Asc77.T7C.exists_not_commute_of_stand hst)
   have hnc : ∀ f ∈ Subgroup.closure ({z, e} : Set G), f ≠ 1 → f ∉ Subgroup.center G := by
     intro f _ hf1 hfc
     rw [hcenter, Subgroup.mem_bot] at hfc
@@ -116,7 +118,7 @@ theorem exactMembers_of_alpha_22 [IsSimpleGroup G]
   set c : G := u₁ * u₂ with hcdef
   have hc2 : c * c = 1 := hs.sq_12
   have hc2' : IsPGroup 2 (Subgroup.zpowers c) :=
-    Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
+    isPGroup_two_zpowers_of_sq hc2
   have hc1 : c ≠ 1 :=
     (Q3T8.Asc77.T7S22.mul_ne_one_of_twins hΩ hK hK' hs.hne.symm hz hs.hu₁.1 hs.hu₂.1
       hs.hu₂.2).1
@@ -130,7 +132,7 @@ theorem exactMembers_of_alpha_22 [IsSimpleGroup G]
   have hK₃c : K₃ ≤ Subgroup.centralizer ({c} : Set G) := by
     intro ℓ hℓ
     obtain ⟨i, hi, n, hn, rfl⟩ := Q3T8.Asc77.ExactLayer.exactCore_cover hcl hc2' hctq ℓ hℓ
-    refine Subgroup.mul_mem _ (Q3T8.Asc77.ExactLayer.exactCore_le_centralizer c K₃ hi) ?_
+    refine Subgroup.mul_mem _ (Q3T7P24.exactCore_le_centralizer c K₃ hi) ?_
     have hnO : n ∈ oddCoreOf (Subgroup.centralizer ({z} : Set G)) :=
       oddCoreIn_le_of_isSubnormal (Q3T8.Asc77.T7A.isSubnormal_centralizer hΩ hK₃Ω hzK₃) hn
     have hnc : n * c = c * n :=
@@ -154,7 +156,7 @@ theorem exactMembers_of_alpha_22 [IsSimpleGroup G]
       · exact Subgroup.mem_centralizer_singleton_iff.mpr (hK₃z k hk).symm
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hf)
   have hcenter : Subgroup.center G = ⊥ :=
-    CoreAssembly.center_eq_bot (Q3T8.Asc77.T7Y.exists_noncomm hst)
+    center_eq_bot_of_nonabelian (Q3T8.Asc77.T7C.exists_not_commute_of_stand hst)
   have hnc : ∀ f ∈ Subgroup.closure ({c, z} : Set G), f ≠ 1 → f ∉ Subgroup.center G := by
     intro f _ hf1 hfc
     rw [hcenter, Subgroup.mem_bot] at hfc

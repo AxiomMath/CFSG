@@ -98,8 +98,8 @@ theorem noL34Layer_inndiag_twE6 (hO : ComponentClassification.CatLeaf.LieOrderFo
     have : ((2 : ℕ) : AlgebraicClosure K) = 0 := by exact_mod_cast h0
     rw [CharP.cast_eq_zero_iff (AlgebraicClosure K) ℓ] at this
     exact hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 this)
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hpL (fun h => absurd h (by decide)) hT
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL (fun h => absurd h (by decide)) hT
     hap h1
   have : Finite ↥(twistedE6RootGroup K σ) :=
     Finite.of_injective (fun x => (x : ModGL TwistTag.E6.tag K)) Subtype.val_injective

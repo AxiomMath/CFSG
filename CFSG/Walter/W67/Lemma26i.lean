@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.W67.Lemma22
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,7 +26,7 @@ theorem conj_mem_E {n x : G} (hn : n ∈ Subgroup.normalizer ((fr.S : Subgroup G
     calc s * (n * x * n⁻¹) = n * ((n⁻¹ * s * n⁻¹⁻¹) * x) * n⁻¹ := by group
       _ = n * (x * (n⁻¹ * s * n⁻¹⁻¹)) * n⁻¹ := by rw [hc]
       _ = n * x * n⁻¹ * s := by group
-  · rw [orderOf_conj_mul]
+  · rw [Monster.GMS.orderOf_conj_aux]
     exact odd_orderOf_of_mem_oddPart hx
 
 theorem normalizer_S_eq
@@ -160,7 +162,7 @@ theorem normalizer_inf_H_eq
       calc k * x' = (k * x' * k⁻¹ * x'⁻¹) * x' * k := by group
         _ = x' * k := by rw [h1', one_mul]
     have heN : e ∈ Subgroup.normalizer (X : Set G) := by
-      refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have := (Subgroup.mem_normalizer_iff.mp hkeN x).mp hx
       have heq : k * e * x * (k * e)⁻¹ = e * x * e⁻¹ := by
         calc k * e * x * (k * e)⁻¹ = (k * (e * x * e⁻¹)) * k⁻¹ := by group
@@ -257,7 +259,7 @@ theorem exists_fieldAut_of_le_E
   have hFE : h.F ≤ fr.E := fr.F_le_E
   have hXFE : X ⊔ h.F ≤ fr.E := sup_le hXE hFE
   have hYe : Nat.card Y = h.eX X := by
-    have hZ := card_eq_card_map_mul_card_inf_ker ψ ((X ⊔ h.F).subgroupOf fr.E)
+    have hZ := RankThree.SubgroupLists.card_eq_card_map_mul_card_inf_ker ψ ((X ⊔ h.F).subgroupOf fr.E)
     have hZmap : ((X ⊔ h.F).subgroupOf fr.E).map ψ = Y := by
       rw [Subgroup.subgroupOf_sup hXE hFE, Subgroup.map_sup]
       have : (h.F.subgroupOf fr.E).map ψ = ⊥ := by

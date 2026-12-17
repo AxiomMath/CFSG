@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3PlanOrthImage
 public import CFSG.ClassicalInvolution.Q3.Q3PlanOrthBig
 public import CFSG.ClassicalInvolution.Q3.Q3PlanOrthFrame
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpinBridge
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -58,10 +61,6 @@ open CFSG.ClassicalGroups.Orthogonal.Small CFSG.ClassicalInvolution.Models.Ortho
 variable {V : Type} [AddCommGroup V] [Module (GaloisField 3 1) V]
   [FiniteDimensional (GaloisField 3 1) V] {Q : QuadraticForm (GaloisField 3 1) V}
 
-private theorem natCard_galoisField_three' : Nat.card (GaloisField 3 1) = 3 := by
-  rw [GaloisField.card 3 1 (by norm_num)]
-  norm_num
-
 theorem exists_frame_map_eq_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegenerate)
     (hker : (spinAction Q).ker ≤ Subgroup.center (spinGroup Q))
     (hker2 : ∀ c ∈ (spinAction Q).ker, c * c = 1)
@@ -72,7 +71,7 @@ theorem exists_frame_map_eq_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegene
     {L : Subgroup (spinGroup Q)} {z : spinGroup Q} (h : IsClassicalMember3 L z)
     (hO : classicalInvolutionOddCore L = ⊥) (hz : spinAction Q z ≠ 1) :
     ∃ fr : Frame Q, L.map (spinAction Q) = fr.La.range := by
-  have hF : Nat.card (GaloisField 3 1) = 3 := natCard_galoisField_three'
+  have hF : Nat.card (GaloisField 3 1) = 3 := Q3Z.natCard_galoisField_three
   obtain ⟨h3, h2⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hF
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by rw [hF]; decide
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
@@ -85,7 +84,7 @@ theorem exists_frame_map_eq_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegene
     have := pow_orderOf_eq_one z
     rwa [h.orderOf_eq_two, pow_two] at this
   have hLC : ∀ x ∈ L, x * z = z * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hx)
   obtain ⟨x₀, hx₀⟩ := e.surjective ⟨z, h.mem⟩
   have hx₀z : ((e x₀ : L) : spinGroup Q) = z := congrArg Subtype.val hx₀
   have hx₀sq : x₀ ^ 2 = 1 := by
@@ -94,7 +93,7 @@ theorem exists_frame_map_eq_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegene
     rw [map_pow, Subgroup.coe_pow, hx₀z, pow_two, hzz, map_one]
     rfl
   have hx₀neg : x₀ = -1 := by
-    rcases eq_neg_one_of_sq_eq_one x₀ hx₀sq with h1 | h1
+    rcases sq_eq_one_cases_three x₀ hx₀sq with h1 | h1
     · exact absurd (by rw [← hx₀z, h1, map_one]; rfl) h.ne_one
     · exact h1
   have hez : ((e (-1) : L) : spinGroup Q) = z := by rw [← hx₀neg]; exact hx₀z
@@ -110,7 +109,7 @@ theorem exists_frame_map_eq_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegene
       apply Subtype.ext
       rw [map_pow, Subgroup.coe_pow, pow_two, hsq, map_one]
       rfl
-    rcases eq_neg_one_of_sq_eq_one g hg2 with h1 | h1
+    rcases sq_eq_one_cases_three g hg2 with h1 | h1
     · exact h1
     · exfalso
       apply hz
@@ -148,7 +147,7 @@ theorem exists_frame_map_eq_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegene
   set T := (Subgroup.centralizer ({z} : Set (spinGroup Q))).map θ with hT
   have hsub : IsSubnormal φ.range T := by
     rw [hrangeL]
-    exact isSubnormal_map θ h.subnormal
+    exact IsSubnormal.map θ h.subnormal
   have hTC : T ≤ O ⊓ Subgroup.centralizer ({i} : Set (V ≃ₗ[GaloisField 3 1] V)) := by
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨hrangeO ⟨y, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
@@ -182,7 +181,7 @@ theorem exists_frame_map_eq_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegene
     apply algebraMap_injective' Q
     rw [← hzz', hz2', map_one]
   have hchoose : Even (l.length.choose 2) :=
-    (neg_one_pow_eq_one_iff_even (neg_one_ne_one h2)).mp hsign
+    (neg_one_pow_eq_one_iff_even (k328dr_neg_one_ne_one' h2)).mp hsign
   have h4a : 4 ∣ Module.finrank (GaloisField 3 1) (minusSp i) := by
     rw [← hlen]
     exact four_dvd_of_even_of_even_choose (hlen ▸ heven) hchoose
@@ -255,7 +254,7 @@ theorem spinAction_ne_one_of_isClassicalMember3 (hK : CFSG.Open.IsQuasisimple (s
       haveI := isSolvable_sl2Three
       Group.isSolvable_of_surjective (f := eL.symm.toMonoidHom) eL.symm.surjective
     let e' : L ≃* spinGroup Q := (MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv
-    exact false_of_isQuasisimple_of_isSolvable hK
+    exact HardMathSupport.Solomon.Coordinator.false_of_quasisimple_of_solvable hK
       (Group.isSolvable_of_surjective (f := e'.toMonoidHom) e'.surjective)
 
 theorem exists_cubes_of_range {G : Type*} [Group G] (hF : Nat.card (GaloisField 3 1) = 3)
@@ -264,7 +263,7 @@ theorem exists_cubes_of_range {G : Type*} [Group G] (hF : Nat.card (GaloisField 
       a = u₁ * u₂ * u₃ := by
   obtain ⟨e₃⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three hF
   obtain ⟨g, rfl⟩ := ha
-  obtain ⟨a, b, c, ha, hb, hc, hg⟩ := sl2Three_exists_cubes (e₃ g)
+  obtain ⟨a, b, c, ha, hb, hc, hg⟩ := sl3_three_factors (e₃ g)
   have hg' : g = e₃.symm a * e₃.symm b * e₃.symm c := by
     rw [← map_mul, ← map_mul, ← hg, MulEquiv.symm_apply_apply]
   have hcube : ∀ x : SL(2, ZMod 3), x ^ 3 = 1 → ψ (e₃.symm x) ^ 3 = 1 := fun x hx => by
@@ -284,7 +283,7 @@ theorem exists_conj_longSL2_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegene
     {L : Subgroup (spinGroup Q)} {z : spinGroup Q} (h : IsClassicalMember3 L z)
     (hO : classicalInvolutionOddCore L = ⊥) :
     ∃ x : spinGroup Q, L = (F₀.longSL2 hij s t).range.map (MulAut.conj x).toMonoidHom := by
-  have hF : Nat.card (GaloisField 3 1) = 3 := natCard_galoisField_three'
+  have hF : Nat.card (GaloisField 3 1) = 3 := Q3Z.natCard_galoisField_three
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by rw [hF]; decide
   have : Invertible (2 : GaloisField 3 1) :=
     invertibleOfNonzero (three_eq_zero_two_ne_zero_of_card_eq_three hF).2
@@ -322,7 +321,7 @@ theorem exists_conj_longSL2_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegene
       exact ⟨_, ⟨g, rfl⟩, rfl⟩
   have hmapR : ((F₀.longSL2 hij s t).range.map (MulAut.conj x).toMonoidHom).map (spinAction Q) =
       fr.La.range := by
-    rw [map_conj_map, map_longSL2_range, La_range_eq_map_conj hx]
+    rw [k330c_map_conj_map, map_longSL2_range, La_range_eq_map_conj hx]
   exact eq_of_map_eq_of_cubes (spinAction Q) hker hker2 hLcubes
     (by rw [hrangeψ]; exact fun a ha => exists_cubes_of_range hF ψ ha) (hfr.trans hmapR.symm)
 

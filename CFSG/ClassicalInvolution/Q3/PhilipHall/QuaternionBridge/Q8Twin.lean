@@ -40,14 +40,6 @@ theorem Q8TwinDatum.exists_sylow_q8 {G : Type} [Group G] [Finite G] {R : Subgrou
   ⟨_, h.sylow_core, ⟨(Subgroup.equivMapOfInjective (S : Subgroup R) R.subtype
     R.subtype_injective).symm.trans hq8.some⟩⟩
 
-theorem iSup_conjClass_eq_iSup {G : Type} [Group G] (K : Subgroup G) :
-    (⨆ J ∈ CoreAssembly.conjClass K, J) = ⨆ g : G, conjSub g K := by
-  apply le_antisymm
-  · refine iSup₂_le fun J hJ => ?_
-    obtain ⟨g, rfl⟩ := hJ
-    exact le_iSup (fun g : G => conjSub g K) g
-  · exact iSup_le fun g => le_iSup₂_of_le (conjSub g K) ⟨g, rfl⟩ le_rfl
-
 section Targets
 
 
@@ -85,7 +77,7 @@ theorem q8TwinGood_of_parts (h7 : Q8Thm7) (hg : Q8SimpleGood) : Q8TwinGood := by
   intro Y _ _ hF hnab hbelow hbelowT R S t hd hq8 hgen hΩ hA htw
   have hsimple : IsSimpleGroup Y :=
     h7 Y hF hnab hbelow hbelowT _ (tightCore R) hΩ (CoreAssembly.mem_conjClass_self _)
-      (fun J hJ => hJ) (by rw [iSup_conjClass_eq_iSup]; exact hgen) (hd.exists_sylow_q8 hq8) hA htw
+      (fun J hJ => hJ) (by rw [iSup_conjClass_eq]; exact hgen) (hd.exists_sylow_q8 hq8) hA htw
   obtain ⟨a, b, hab⟩ := hnab
   exact hg Y hsimple ⟨a, b, fun h => hab (Subtype.ext h)⟩ hbelow hbelowT R S t hd hq8 hgen hΩ hA
     htw
@@ -115,7 +107,7 @@ theorem q8TwinLift_of_parts (h7 : Q8Thm7) (hl : Q8SimpleLift) : Q8TwinLift := by
   intro Y _ _ hF hnab hbelow hbelowT R S t hd hq8 hgen hΩ hA htw
   have hsimple : IsSimpleGroup Y :=
     h7 Y hF hnab hbelow hbelowT _ (tightCore R) hΩ (CoreAssembly.mem_conjClass_self _)
-      (fun J hJ => hJ) (by rw [iSup_conjClass_eq_iSup]; exact hgen) (hd.exists_sylow_q8 hq8) hA htw
+      (fun J hJ => hJ) (by rw [iSup_conjClass_eq]; exact hgen) (hd.exists_sylow_q8 hq8) hA htw
   obtain ⟨a, b, hab⟩ := hnab
   exact hl Y hsimple ⟨a, b, fun h => hab (Subtype.ext h)⟩ hbelow hbelowT R S t hd hq8 hgen hΩ hA
     htw
@@ -123,3 +115,22 @@ theorem q8TwinLift_of_parts (h7 : Q8Thm7) (hl : Q8SimpleLift) : Q8TwinLift := by
 end Targets
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Inner
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
+open scoped commutatorElement
+variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
+
+public theorem eq_of_orderOf_eq_two (hd : Q8TwinDatum R S t) {u : Y} (hu : u ∈ R)
+    (hu2 : orderOf u = 2) : u = t := by
+  obtain ⟨r, hr, ⟨e⟩⟩ := hd.quat
+  have : NeZero (2 ^ (r - 2)) := ⟨pow_ne_zero _ (by norm_num)⟩
+  exact CFSG.ClassicalInvolution.Nobq.eq_of_orderOf_eq_two_of_datum S e hd.mem hd.order hd.cent hu
+    hu2
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Inner

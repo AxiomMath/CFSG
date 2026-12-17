@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3Structure312Transport
 public import CFSG.Quasithin.Background.A3Structure312Quotient
 public import CFSG.Quasithin.Vol2.Ch1Comm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,33 +21,11 @@ section Transport
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem map_map_symm (e : X ≃* Y) (B : Subgroup X) :
-    (B.map e.toMonoidHom).map e.symm.toMonoidHom = B := by
-  rw [Subgroup.map_map]
-  have h : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id X := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
 noncomputable def mapEquiv (e : X ≃* Y) (B : Subgroup X) : ↥(B.map e.toMonoidHom) ≃* ↥B :=
   (B.equivMapOfInjective e.toMonoidHom e.injective).symm
 
 noncomputable def topMapEquiv (e : X ≃* Y) : ↥(⊤ : Subgroup Y) ≃* ↥(⊤ : Subgroup X) :=
   Subgroup.topEquiv.trans (e.symm.trans Subgroup.topEquiv.symm)
-
-theorem normalizer_map_mulEquiv (e : X ≃* Y) (S : Subgroup X) :
-    Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup Y) : Set Y) =
-      (Subgroup.normalizer (S : Set X)).map e.toMonoidHom := by
-  apply le_antisymm
-  · intro y hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    change e.symm y ∈ Subgroup.normalizer (S : Set X)
-    rw [Subgroup.mem_normalizer_iff] at hy ⊢
-    intro h
-    have h1 := hy (e h)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv] at h1
-    simpa only [MulEquiv.symm_apply_apply, map_mul, map_inv] using h1
-  · exact Subgroup.le_normalizer_map e.toMonoidHom
 
 variable [Finite X] [Finite Y]
 
@@ -59,7 +38,7 @@ theorem isParabolic2_top_map_equiv (e : X ≃* Y) {P : Subgroup X}
     A312.isSylowTwoOf_top_map e.toMonoidHom e.surjective hS, ?_⟩
   intro y hy
   have hy' : y ∈ Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup Y) : Set Y) := hy.2
-  rw [normalizer_map_mulEquiv] at hy'
+  rw [LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map] at hy'
   obtain ⟨x, hx, rfl⟩ := hy'
   exact ⟨x, hN ⟨Subgroup.mem_top x, hx⟩, rfl⟩
 
@@ -71,7 +50,7 @@ theorem isMaxParabolic2_top_map_equiv (e : X ≃* Y) {P : Subgroup X}
   · intro htop
     apply hne
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   · intro Q hQ hQne hPQ
     have hQ' : IsParabolic2 (⊤ : Subgroup X) (Q.map e.symm.toMonoidHom) :=
@@ -88,7 +67,7 @@ theorem isMaxParabolic2_top_map_equiv (e : X ≃* Y) {P : Subgroup X}
       exact this
     have hPQ' : P ≤ Q.map e.symm.toMonoidHom := by
       have := Subgroup.map_mono (f := e.symm.toMonoidHom) hPQ
-      rwa [map_map_symm] at this
+      rwa [map_symm_map_equiv] at this
     have hQP := hmax _ hQ' hne' hPQ'
     have := congrArg (Subgroup.map e.toMonoidHom) hQP
     rw [Subgroup.map_map] at this
@@ -101,7 +80,7 @@ theorem isMaxParabolic2_top_map_equiv (e : X ≃* Y) {P : Subgroup X}
 theorem eq_perfectCore_map_equiv (e : X ≃* Y) {B : Subgroup X} {P : Subgroup Y}
     (h : B.map e.toMonoidHom = perfectCore P) :
     B = perfectCore (P.map e.symm.toMonoidHom) := by
-  rw [← map_perfectCore e.symm.toMonoidHom P, ← h, map_map_symm]
+  rw [← map_perfectCore e.symm.toMonoidHom P, ← h, map_symm_map_equiv]
 
 theorem A312C2.of_mulEquiv (e : X ≃* Y) {B : Subgroup X}
     (h : A312C2 (B.map e.toMonoidHom) (⊤ : Subgroup Y)) : A312C2 B (⊤ : Subgroup X) := by
@@ -206,7 +185,7 @@ theorem A312For.of_mulEquiv (e : X ≃* Y) (h : A312For Y) : A312For X := by
     intro htop
     apply hBtop
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   exact A312Case.of_mulEquiv e (h _ hT' _ hB' hne)
 

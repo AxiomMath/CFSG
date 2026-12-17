@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.Sec117
 public import CFSG.RankThree.GF2n.Smith81.Sec2Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -73,7 +75,7 @@ theorem Ctx.mem_sup_of_comm_QB_inf_M_index_two (hc : Ctx M Q Z A) {R : Subgroup 
     rw [← h1, mem_conjSubgroup] at hy
     exact hy
   have hN : Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer (A : Set G) := by
-    apply le_normalizer_of_comm
+    apply shift_le_normalizer_of_comm
     intro a ha b hb
     exact (Subgroup.mem_centralizer_iff.mp ha b hb).symm
   have hTm : ∀ c ∈ Q ⊓ Subgroup.centralizer (A : Set G), n * c * n⁻¹ ∈ QB A ⊓ M := by
@@ -111,7 +113,7 @@ theorem Ctx.mem_sup_of_comm_QB_inf_M_index_two (hc : Ctx M Q Z A) {R : Subgroup 
   have hmem : n⁻¹ * y * n ∈ A ⊔ Z :=
     Ctx.mem_sup_of_comm_index_two hc inf_le_right hRi' hyQ hxc
   have hmem' : y ∈ conjSubgroup n (A ⊔ Z) := mem_conjSubgroup.mpr hmem
-  rw [conjSubgroup_sup', h4, h3, sup_comm] at hmem'
+  rw [Tim77.conjSubgroup_sup_t77, h4, h3, sup_comm] at hmem'
   exact hmem'
 
 theorem Ctx.inf_QB_inf_eq_of_sup_inf_sub (hc : Ctx M Q Z A) {V P : Subgroup G} (hZV : Z ≤ V)
@@ -177,9 +179,9 @@ theorem Ctx.inf_QB_inf_eq_of_sup_inf_sub (hc : Ctx M Q Z A) {V P : Subgroup G} (
     tauto
   have hP2 : IsPGroup 2 P := by
     intro l
-    obtain ⟨k, hk⟩ := CFSG.RankThree.GF2n.Smith81.Sec117.isPGroup_LB hc ⟨l.1, hPL l.2⟩
+    obtain ⟨k, hk⟩ := isPGroup_LB_two hc ⟨l.1, hPL l.2⟩
     exact ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩
-  have hS2 : IsPGroup 2 S := (CFSG.RankThree.GF2n.Smith81.isPGroup_Q' hc.hyp).to_le hSQ
+  have hS2 : IsPGroup 2 S := (isPGroup_Q hc.hyp).to_le hSQ
   let f : ↥P → ↥S → ↥S := fun l x =>
     ⟨(l : G) * x * (l : G)⁻¹, (Subgroup.mem_normalizer_iff.mp (hnS l.2) x).mp x.2⟩
   have hf : ∀ (l : ↥P) (a b : ↥S), a⁻¹ * b ∈ Z.subgroupOf S →

@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Prop27.Defs
 public import CFSG.GH74.E2.ComponentsUnique
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,20 +38,11 @@ theorem exists_two_subgroup7 (hTab : Prop27TableFacts) {Y : Type} [Group Y] [Fin
     obtain ⟨A, hAK, hA, hrA⟩ := key T hT
     exact ⟨A, hAK, hA, fun h => absurd h hZ, fun _ => hrA ▸ hr⟩
 
-theorem commute_of_distinct_components {Y : Type} [Group Y] [Finite Y] {K K' : Subgroup Y}
-    (hK : IsComponent K) (hK' : IsComponent K') (hne : K ≠ K') :
-    ∀ k ∈ K, ∀ k' ∈ K', k * k' = k' * k := by
-  intro k hk k' hk'
-  rcases CFSG.LocalCores.distinct_components_commute hK hK' with h | h
-  · exact absurd h hne
-  · exact (Subgroup.mem_centralizer_iff.1
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h hk) k' hk').symm
-
 theorem false_of_two_components7 (hT : Prop27TableFacts) {Y : Type} [Group Y] [Finite Y]
     (hgen : Gen4 Y) {t : Y} (ht : orderOf t = 2) (htc : ∀ y : Y, y * t = t * y)
     {K K' : Subgroup Y} (hK : IsComponent K) (hK' : IsComponent K') (hne : K ≠ K')
     (hS : Shapes7 ↥K) (hS' : Shapes7 ↥K') : False := by
-  have hcomm := commute_of_distinct_components hK hK' hne
+  have hcomm := RankThree.GF2n.Stroth80.comm_of_ne_component hK hK' hne
   obtain ⟨A, hAK, hA, hrA2, hrA3⟩ := exists_two_subgroup7 hT hS
   obtain ⟨B, hBK', hB, hrB2, hrB3⟩ := exists_two_subgroup7 hT hS'
   have hcommAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
@@ -81,14 +77,14 @@ theorem false_of_two_components7 (hT : Prop27TableFacts) {Y : Type} [Group Y] [F
       have h2 := rank_sup_add_inf_ge A B hA hB hcommAB
       rw [hr0] at h2
       have hQ : IsPGroup 2 ↥(A ⊔ B) := isPGroup_sup_of_commute A B hA hB hcommAB
-      have hE : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_two ht
+      have hE : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_orderOf_two ht
       have hcommQE : ∀ q ∈ A ⊔ B, ∀ e ∈ zpowers t, q * e = e * q := by
         intro q _ e he
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
         exact (Commute.zpow_right (htc q) k).eq
       have htQ : t ∉ A ⊔ B := by
         intro htm
-        obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcommAB htm
+        obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommAB htm
         have haK := hAK ha
         have hbK' := hBK' hb
         have ha1 : a = 1 := by
@@ -133,7 +129,7 @@ theorem false_of_two_components7 (hT : Prop27TableFacts) {Y : Type} [Group Y] [F
       have hinf : (A ⊔ B) ⊓ zpowers t = ⊥ := by
         rw [eq_bot_iff]
         rintro x ⟨hxQ, hxE⟩
-        rcases eq_one_or_eq_of_mem_zpowers ht hxE with h | h
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hxE with h | h
         · exact h ▸ Subgroup.one_mem _
         · exact absurd (h ▸ hxQ) htQ
       have h3 := gen4_rank_add_le hgen (A ⊔ B) (zpowers t) hQ hE hcommQE

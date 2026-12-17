@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
 public import CFSG.RankThree.PartOne.KC.UnitaryGoodSpecial
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.RankThree.PartOne.KC.UnitaryGoodSpecial
 
 public section
 
@@ -28,63 +30,12 @@ variable {ℓ f : ℕ} {K : Type} [Field K] {hK : UnitaryFieldData ℓ f K} {V :
   [AddCommGroup V] [Module K V] [FiniteDimensional K V] {B : V →ₛₗ[hK.bar] V →ₗ[K] K}
   {x : LinearMap.GeneralLinearGroup K V}
 
-theorem t6psuh_finite_gl (hK : UnitaryFieldData ℓ f K) :
-    Finite (LinearMap.GeneralLinearGroup K V) := by
-  have := hK.finite
-  have : Finite V := Module.finite_of_finite K
-  have : Finite (Module.End K V) :=
-    Finite.of_injective _ (DFunLike.coe_injective (F := V →ₗ[K] V))
-  exact Finite.of_injective _ Units.val_injective
-
-theorem t6psuh_specialBlockFacts_of_mult_le_one (hq : 2 ≤ ℓ ^ f)
-    (H : UnitaryPrimaryData hK.bar B x) (a : primaryFactors (x : Module.End K V))
-    (hm : primaryMultiplicity (x : Module.End K V) (a : K[X]) ≤ 1) : SpecialBlockFacts B x a := by
-  by_cases hself : dualPoly hK.bar (a : K[X]) = a
-  · exact specialBlockFacts_of_selfDual hq a hself (selfDualPrimaryBlock H a hself)
-      (fun h2 => absurd hm (by omega))
-  · exact specialBlockFacts_of_paired hq a (pairedPrimaryBlock H a (Ne.symm hself))
-
-theorem t6psuh_isSolvable_orbitFactor_of_not_good (hq : 2 ≤ ℓ ^ f)
-    (H : UnitaryPrimaryData hK.bar B x) (a : primaryFactors (x : Module.End K V))
-    (ha : ¬ IsGoodBlock hK x a) : Group.IsSolvable ↥(orbitFactor B x (a : K[X])) := by
-  have := t6psuh_finite_gl (V := V) hK
-  by_cases hm : 2 ≤ primaryMultiplicity (x : Module.End K V) (a : K[X])
-  · have hself : dualPoly hK.bar (a : K[X]) = a := by
-      by_contra hne
-      exact ha ⟨hm, fun h => absurd h hne⟩
-    have hbad : (primaryMultiplicity (x : Module.End K V) (a : K[X]),
-        ℓ ^ (f * (a : K[X]).natDegree)) ∈ ({(2, 2), (2, 3), (3, 2)} : Set (ℕ × ℕ)) := by
-      by_contra hnot
-      exact ha ⟨hm, fun _ => hnot⟩
-    obtain ⟨h1, h2, h3⟩ := card_orbitFactor_exceptional H a hself
-    apply isSolvable_of_card_primeFactors_le_two
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq] at hbad
-    rcases hbad with ⟨hm', hQ⟩ | ⟨hm', hQ⟩ | ⟨hm', hQ⟩
-    · rw [h1 hm' hQ, show (18 : ℕ) = 2 * 3 ^ 2 by norm_num,
-        Nat.primeFactors_mul (by norm_num) (by norm_num),
-        Nat.primeFactors_prime_pow (by norm_num) Nat.prime_three,
-        Nat.Prime.primeFactors Nat.prime_two]
-      decide
-    · rw [h2 hm' hQ, show (96 : ℕ) = 2 ^ 5 * 3 by norm_num,
-        Nat.primeFactors_mul (by norm_num) (by norm_num),
-        Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two,
-        Nat.Prime.primeFactors Nat.prime_three]
-      decide
-    · rw [h3 hm' hQ, show (648 : ℕ) = 2 ^ 3 * 3 ^ 4 by norm_num,
-        Nat.primeFactors_mul (by norm_num) (by norm_num),
-        Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two,
-        Nat.primeFactors_prime_pow (by norm_num) Nat.prime_three]
-      decide
-  · have hm1 : primaryMultiplicity (x : Module.End K V) (a : K[X]) ≤ 1 := by omega
-    have hS := (t6psuh_specialBlockFacts_of_mult_le_one hq H a hm1).abelian hm1
-    exact Group.isSolvable_of_comm fun g g' => Subtype.ext (hS g g.2 g' g'.2).eq
-
 theorem t6psuh_isSolvable_range_blockRestrict_of_not_good (hq : 2 ≤ ℓ ^ f)
     (H : UnitaryPrimaryData hK.bar B x) (a : primaryFactors (x : Module.End K V))
     (ha : ¬ IsGoodBlock hK x a) {G : Type*} [Group G] (φ : G →* gl_centralizer x)
     (hφ : ∀ g, (φ g : LinearMap.GeneralLinearGroup K V) ∈ unitaryCentralizer B x) :
     Group.IsSolvable ↥((blockRestrict x (a : K[X])).comp φ).range := by
-  have hsolv := t6psuh_isSolvable_orbitFactor_of_not_good hq H a ha
+  have hsolv := Solomon.Coordinator.LieSemisimple.isSolvable_orbitFactor_of_not_good hq H a ha
   let κ : ↥(orbitFactor B x (a : K[X])) →* blockGL (x : Module.End K V) (a : K[X]) :=
     (blockRestrict x (a : K[X])).comp (Subgroup.inclusion orbitFactor_le_gl_centralizer)
   have hκ : Group.IsSolvable ↥κ.range :=
@@ -225,19 +176,6 @@ section Concrete
 
 variable {ℓ f : ℕ} {K : Type} [Field K]
 
-theorem t6psuh_squarefree_minpoly_toLin_of_pow_scalar {n p : ℕ} (hpK : (p : K) ≠ 0)
-    {a : GL (Fin n) K} {c : Kˣ} (hap : a ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
-    Squarefree (minpoly K ((Matrix.GeneralLinearGroup.toLin a :
-      LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K))) := by
-  refine squarefree_minpoly_of_aeval_eq_zero (p := X ^ p - C (c : K))
-    (Polynomial.separable_X_pow_sub_C (c : K) hpK c.ne_zero).squarefree ?_
-  have h1 : ((Matrix.GeneralLinearGroup.toLin a : LinearMap.GeneralLinearGroup K (Fin n → K)) :
-      Module.End K (Fin n → K)) = Matrix.toLin' (a : Matrix (Fin n) (Fin n) K) := rfl
-  rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val,
-    hap]
-  ext v i
-  by_cases hi : i = v <;> simp [hi]
-
 theorem t6psuh_primaryData_toLin' {n : ℕ} (h : UnitaryFieldData ℓ f K) {P : GL (Fin n) K}
     (hP : P ∈ primeFormUnitary h (idGram K n)) {c : Kˣ} {p : ℕ} (hp : p.Prime) (hpℓ : p ≠ ℓ)
     (hap : P ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
@@ -247,7 +185,7 @@ theorem t6psuh_primaryData_toLin' {n : ℕ} (h : UnitaryFieldData ℓ f K) {P : 
     intro h0
     have := (CharP.cast_eq_zero_iff K ℓ p).mp h0
     exact hpℓ ((Nat.prime_dvd_prime_iff_eq h.prime hp).mp this).symm
-  have hsq := t6psuh_squarefree_minpoly_toLin_of_pow_scalar hpK hap
+  have hsq := Up34Chev2.squarefree_minpoly_toLin_of_pow_scalar hpK hap
   have hX : ((Matrix.GeneralLinearGroup.toLin P : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)) = Matrix.toLin' (P : Matrix (Fin n) (Fin n) K) :=
     (Matrix.toLin'_apply' _).symm
@@ -314,15 +252,11 @@ variable (h n) in
     Subgroup ↥(gramSU h (idGram K n)) :=
   (specialBlock (idForm h n) (t6psuh_toLinSU h n a) (i.1 : K[X])).comap (t6psuh_toLinSU h n)
 
-theorem t6psuh_hq (h : UnitaryFieldData ℓ f K) : 2 ≤ ℓ ^ f := by
-  have := Nat.one_lt_pow (by have := h.one_le; omega : f ≠ 0) h.prime.one_lt
-  omega
-
 theorem t6psuh_specialBlock_le_range (hℓ3 : ℓ ≠ 3) (a : ↥(gramSU h (idGram K n)))
     (ha3 : a ^ 3 = 1) (i : PsuIdx h n a) :
     specialBlock (idForm h n) (t6psuh_toLinSU h n a) (i.1 : K[X]) ≤ (t6psuh_toLinSU h n).range :=
   fun _ hg => t6psuh_mem_range_toLinSU
-    (specialBlock_le_sesqSpecialUnitaryGroup_of_good (t6psuh_primaryData hℓ3 a ha3) (t6psuh_hq h)
+    (specialBlock_le_sesqSpecialUnitaryGroup_of_good (t6psuh_primaryData hℓ3 a ha3) (UnitaryHigher.two_le_q h)
       i.1 i.2 hg)
 
 theorem t6psuh_map_psuBlock (hℓ3 : ℓ ≠ 3) (a : ↥(gramSU h (idGram K n))) (ha3 : a ^ 3 = 1)
@@ -352,7 +286,7 @@ theorem isQuasisimple_psuBlock (hℓ3 : ℓ ≠ 3) (a : ↥(gramSU h (idGram K n
     (Subgroup.equivMapOfInjective (psuBlock h n a i) (t6psuh_toLinSU h n)
       t6psuh_toLinSU_injective).trans (MulEquiv.subgroupCongr (t6psuh_map_psuBlock hℓ3 a ha3 i))
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
-    ((specialBlockFacts_of_good (t6psuh_primaryData hℓ3 a ha3) (t6psuh_hq h) i.1 i.2).quasisimple
+    ((specialBlockFacts_of_good (t6psuh_primaryData hℓ3 a ha3) (UnitaryHigher.two_le_q h) i.1 i.2).quasisimple
       i.2.1)
 
 theorem t6psuh_derived (hℓ3 : ℓ ≠ 3) (a : ↥(gramSU h (idGram K n))) (ha3 : a ^ 3 = 1) :
@@ -360,7 +294,7 @@ theorem t6psuh_derived (hℓ3 : ℓ ≠ 3) (a : ↥(gramSU h (idGram K n))) (ha3
       (g : ↥(gramSU h (idGram K n))) ∈ ⨆ i : PsuIdx h n a, psuBlock h n a i := by
   classical
   have H := t6psuh_primaryData hℓ3 a ha3
-  have hq := t6psuh_hq h
+  have hq := UnitaryHigher.two_le_q h
   set x := t6psuh_toLinSU h n a with hx
   set C := Subgroup.centralizer ({a} : Set ↥(gramSU h (idGram K n))) with hC
   let φ : ↥C →* gl_centralizer x :=
@@ -374,7 +308,7 @@ theorem t6psuh_derived (hℓ3 : ℓ ≠ 3) (a : ↥(gramSU h (idGram K n))) (ha3
   have : ∀ b, Group.IsSolvable ↥(ρ b).range := fun b =>
     t6psuh_isSolvable_range_blockRestrict_of_not_good hq H b.1 b.2 φ hφU
   have : Group.IsSolvable ((b : {b : primaryFactors (x : Module.End K (Fin n → K)) //
-      ¬ IsGoodBlock h x b}) → ↥(ρ b).range) := t6psl_isSolvable_pi
+      ¬ IsGoodBlock h x b}) → ↥(ρ b).range) := isSolvable_pi_of_finite
   have : Group.IsSolvable ((b : primaryFactors (x : Module.End K (Fin n → K))) →
       (AdjoinRoot (b : K[X]))ˣ) := inferInstance
   let ψ : ↥C →* ((b : primaryFactors (x : Module.End K (Fin n → K))) →

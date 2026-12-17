@@ -4,15 +4,13 @@ public import CFSG.RankThree.PartOne.Q1327T.R8Homo
 import CFSG.GroupTheory.WeirSylow.Orthogonal
 import CFSG.RankThree.PartOne.N143X.EvenSmall
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
 namespace CFSG.RankThree.PartOne.Q1327T.R8
 
 open CFSG CFSG.Assembly.LowTwoRank CFSG.GroupTheory.WeirSylow
-
-theorem not_dvd_two_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 2 ^ f := fun h =>
-  hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
 
 theorem sp3_rank_cases {e : ℕ} (he : 0 < e) :
     (if Even e then 2 * 3 else 3) / e ≤ 3 ∧
@@ -45,7 +43,7 @@ theorem false_of_plane_sp6 {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.c
   have hp1 : Odd p := hp.odd_of_ne_two (by omega)
   have : Fintype K := Fintype.ofFinite K
   have hKc : Fintype.card K = 2 ^ f := by rw [Fintype.card_eq_nat_card, hK]
-  have hpK : ¬ p ∣ Fintype.card K := by rw [hKc]; exact not_dvd_two_pow hp (by omega)
+  have hpK : ¬ p ∣ Fintype.card K := by rw [hKc]; exact LocalAnalysis.GLTheoremA.I167.exc_not_dvd_two_pow hp (by omega)
   let M : Subgroup (GL (Fin 3 ⊕ Fin 3) K) := StatedSp 3 K
   let F₁ : Subgroup ↥M := F.subgroupOf M
   have hF₁el : IsElementaryAbelian p F₁ := IsElementaryAbelian.subgroupOf hFM
@@ -97,13 +95,13 @@ theorem false_of_plane_sl4 {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.c
   have hp1 : Odd p := hp.odd_of_ne_two (by omega)
   have : Fintype K := Fintype.ofFinite K
   have hKc : Fintype.card K = 2 ^ f := by rw [Fintype.card_eq_nat_card, hK]
-  have hpK : ¬ p ∣ Fintype.card K := by rw [hKc]; exact not_dvd_two_pow hp (by omega)
+  have hpK : ¬ p ∣ Fintype.card K := by rw [hKc]; exact LocalAnalysis.GLTheoremA.I167.exc_not_dvd_two_pow hp (by omega)
   refine false_of_homocyclic_sylow (F := F) (r := 1) hFc (fun D hD hFD hDc => ?_) (fun S => ?_)
   ·
     let φ : D →* Kˣ := (Matrix.GeneralLinearGroup.det).comp D.subtype
     have hdet1 : ∀ x : GL (Fin 4) K, x ∈ StatedSL 4 K →
         Matrix.GeneralLinearGroup.det x = 1 := fun x hx =>
-      Units.ext (N143X.det_eq_one_of_mem_statedSL' hx)
+      Units.ext (Open.StatedAPI.det_of_mem_statedSL hx)
     let D' : Subgroup (GL (Fin 4) K) := φ.ker.map D.subtype
     have hD'D : D' ≤ D := by
       rintro _ ⟨y, -, rfl⟩
@@ -116,7 +114,7 @@ theorem false_of_plane_sl4 {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.c
       simpa using h2
     have hFD' : F ≤ D' := fun x hx =>
       ⟨⟨x, hFD hx⟩, hdet1 x (hFM hx), rfl⟩
-    have hD'el : IsElementaryAbelian p D' := isElementaryAbelian_of_le hD hD'D
+    have hD'el : IsElementaryAbelian p D' := K159F.isElemAb_of_le hD hD'D
     have hD'c : D' ≤ Subgroup.centralizer (F : Set (GL (Fin 4) K)) := hD'D.trans hDc
     have h1 : Nat.card D' ≤ p ^ 2 := by
       have := hmax D' hD'SL hD'el hFD' hD'c

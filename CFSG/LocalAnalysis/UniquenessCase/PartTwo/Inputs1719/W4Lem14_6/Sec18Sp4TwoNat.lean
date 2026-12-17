@@ -687,7 +687,7 @@ private theorem map_commSub_restrictAct {W : Type} [CommGroup W] [Finite W]
   have hzW : orderOf (z : MulAut W) = 2 := by rw [Subgroup.orderOf_coe, hz]
   have hIpow : ∀ x ∈ Subgroup.zpowers (z : MulAut W), ∀ w ∈ I, x w ∈ I := by
     intro x hx w hw
-    rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hzW).mp hx with
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzW).mp hx with
       rfl | rfl
     · simpa using hw
     · exact hIinv _ z.2 w hw
@@ -774,7 +774,7 @@ private theorem rk_commSub_natSpn {W : Type} [CommGroup W] [Finite W]
     exact (Nat.pow_right_injective (by norm_num) h).symm
   have hrank : Module.finrank K (LinearMap.range (Matrix.mulVecLin (A - 1))) =
       (A - 1).rank := by
-    rw [Matrix.rank_eq_finrank_span_cols, Matrix.range_mulVecLin]
+    rw [← Matrix.finrank_span_range_col, Matrix.range_mulVecLin]
   rw [hfinK, hrank, Nat.mul_comm]
 
 private theorem rkIdx_fixV_eq_sum {W : Type} [CommGroup W] [Finite W]
@@ -789,13 +789,13 @@ private theorem rkIdx_fixV_eq_sum {W : Type} [CommGroup W] [Finite W]
   have hzW : orderOf (z : MulAut W) = 2 := by rw [Subgroup.orderOf_coe, hz]
   have hIpow : ∀ x ∈ Subgroup.zpowers (z : MulAut W), ∀ w ∈ I, x w ∈ I := by
     intro x hx w hw
-    rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hzW).mp hx with
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzW).mp hx with
       rfl | rfl
     · simpa using hw
     · exact hIinv _ z.2 w hw
   have hJpow : ∀ x ∈ Subgroup.zpowers (z : MulAut W), ∀ w ∈ J, x w ∈ J := by
     intro x hx w hw
-    rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hzW).mp hx with
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzW).mp hx with
       rfl | rfl
     · simpa using hw
     · exact hJinv _ z.2 w hw
@@ -941,7 +941,7 @@ private theorem eq_summand_of_irreducible {W : Type} [CommGroup W] [Finite W]
     · exact absurd rfl hji
     · exact hnot (by simpa [I2] using hsec)
     · exact hnot (by simpa [I2] using
-        CFSG.LocalAnalysis.WeakClosure81.GF2Reps136.w1369_ta_SecIsoOn_symm hsec)
+        WeakClosure81.w16g_secIsoOn_symm hsec)
     · exact absurd rfl hji
   have hXeq := CFSG.LocalAnalysis.WeakClosure81.GF2Reps136.w1369_ta_eq_I_of_supp_subset
     P hsimple2 hXsimple hsub
@@ -1291,7 +1291,7 @@ private theorem preserves_I_false {W : Type} [CommGroup W] [Finite W]
       rcases eq_summand_of_irreducible hIinv hJinv hIJinf hIJsup hIrrI hIrrJ hnot
         hcJ_stab hcJ_simple hcJ_card with h | h
       · exact (hnot
-          (CFSG.LocalAnalysis.WeakClosure81.GF2Reps136.w1369_ta_SecIsoOn_symm
+          (WeakClosure81.w16g_secIsoOn_symm
             (secIsoOn_of_map_eq hJinv hIinv hc_comm h))).elim
       · exact h
     have hcI_fix : ∀ x ∈ I, c x = x :=
@@ -1442,7 +1442,7 @@ private theorem outer_bound {W : Type} [CommGroup W] [Finite W]
   · have hCinf : fixV (Subgroup.zpowers t) ⊓ I = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      rw [Subgroup.mem_inf, mem_fixV_zpowers] at hx
+      rw [Subgroup.mem_inf, ASVolI.ChH.mem_fixV_zpowers] at hx
       obtain ⟨htx, hxI⟩ := hx
       have hxJ : x ∈ J := by
         rw [← hmapJ]
@@ -1457,7 +1457,7 @@ private theorem outer_bound {W : Type} [CommGroup W] [Finite W]
       have h1 : commHom t ((x : W) * (y : W)⁻¹) = 1 := by
         rw [map_mul, map_inv, hxy', mul_inv_cancel]
       have hfix : ((x : W) * (y : W)⁻¹) ∈ fixV (Subgroup.zpowers t) := by
-        rw [mem_fixV_zpowers]
+        rw [ASVolI.ChH.mem_fixV_zpowers]
         exact mul_inv_eq_one.mp h1
       have hmem : ((x : W) * (y : W)⁻¹) ∈ I := I.mul_mem x.2 (I.inv_mem y.2)
       have hbot : ((x : W) * (y : W)⁻¹) ∈ (⊥ : Subgroup W) := by

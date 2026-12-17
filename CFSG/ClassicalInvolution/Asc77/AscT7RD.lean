@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7FF
 public import CFSG.ClassicalInvolution.Asc77.AscT7RA
 public import CFSG.ClassicalInvolution.Asc77.AscT7RC
 public import CFSG.ClassicalInvolution.RouteD.G2D4G2NonToralFive
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -89,7 +90,7 @@ theorem Hyp21.rLayer_u_le_normalizer_alpha_of_trivial (h : Hyp21 p f Ω K K' z u
       (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) := by
     have h1 := oddCoreOf_sectionHull_le hΩ (Subgroup.zpowers u)
     rw [← rLayer_eq_sectionHull hp hq hΩ h.hu2,
-      CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton'] at h1
+      centralizer_zpowers'] at h1
     exact h1.trans (oddCoreOf_centralizer_le_normalizer_alphaOf h.std.hz.sq h.hu1 h.u_comm_z)
   refine iSup₂_le fun R hR => iSup_le fun hRC => ?_
   obtain ⟨J₁, -, hRJ₁⟩ := exists_isSylow2In_of_mem_RSet hR
@@ -100,7 +101,7 @@ theorem Hyp21.rLayer_u_le_normalizer_alpha_of_trivial (h : Hyp21 p f Ω K K' z u
   have hnC : n ∈ Subgroup.centralizer ({u} : Set G) := by
     have h1 := oddCoreOf_sectionHull_le hΩ (Subgroup.zpowers u)
     rw [← rLayer_eq_sectionHull hp hq hΩ h.hu2,
-      CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton'] at h1
+      centralizer_zpowers'] at h1
     exact oddCoreOf_le_self _ (h1 hn)
   intro r hr
   have hrC : r ∈ Subgroup.centralizer ({u} : Set G) := hRC hr

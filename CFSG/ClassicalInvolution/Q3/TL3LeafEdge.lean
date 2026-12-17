@@ -139,7 +139,7 @@ theorem isSubnormal_of_centralizer_nbhd {C X L : Subgroup G} {t : G}
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hn).2) t htX).symm
   have h1 : IsSubnormal L N := by
-    have := isSubnormal_inf hL N
+    have := IsSubnormal.inf hL N
     rwa [inf_eq_left.mpr hLN, inf_eq_right.mpr hNt] at this
   have hNC : N ≤ C := inf_le_left
   have hnorm : (N.subgroupOf C).Normal := by
@@ -159,7 +159,7 @@ theorem isSubnormal_of_centralizer_nbhd {C X L : Subgroup G} {t : G}
     calc x * (cg * ng * cg⁻¹) = cg * ((cg⁻¹ * x * cg) * ng) * cg⁻¹ := by group
       _ = cg * (ng * (cg⁻¹ * x * cg)) * cg⁻¹ := by rw [hth']
       _ = (cg * ng * cg⁻¹) * x := by group
-  exact isSubnormal_trans h1 (IsSubnormal.step hNC hnorm (IsSubnormal.refl C))
+  exact IsSubnormal.trans h1 (IsSubnormal.step hNC hnorm (IsSubnormal.refl C))
 
 section Scaffold
 
@@ -213,5 +213,34 @@ theorem tightHasMember3Large_of_inductive
   · exact ⟨t, L, hL⟩
 
 end Scaffold
+
+end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {R : Subgroup G} {S : Sylow 2 R} {t : G}
+
+omit [Finite G] in
+public theorem TightDatum.mem_oddCoreImg_of_odd (hd : TightDatum R S t) {w : G} (hw : w ∈ R)
+    (hodd : Odd (orderOf w)) : w ∈ oddCoreImg R := by
+  set π : R →* R ⧸ classicalInvolutionOddCore R := QuotientGroup.mk' _ with hπ
+  have h1 : orderOf (π ⟨w, hw⟩) ∣ orderOf w := by
+    have := orderOf_map_dvd π ⟨w, hw⟩
+    rwa [Subgroup.orderOf_mk] at this
+  obtain ⟨m, hm⟩ := hd.twoGroup (π ⟨w, hw⟩)
+  have h2 : orderOf (π ⟨w, hw⟩) ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one hm
+  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
+  have hj0 : j = 0 := by
+    by_contra hj0
+    have h3 : Odd (2 ^ j) := hj ▸ hodd.of_dvd_nat h1
+    exact (Nat.not_even_iff_odd.mpr h3) ((Nat.even_pow' hj0).mpr even_two)
+  rw [hj0, pow_zero] at hj
+  have h4 : π ⟨w, hw⟩ = 1 := orderOf_eq_one_iff.mp hj
+  exact ⟨⟨w, hw⟩, (QuotientGroup.eq_one_iff _).mp h4, rfl⟩
 
 end CFSG.ClassicalInvolution.Q3

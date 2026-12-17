@@ -4,6 +4,8 @@ public import Certificates.Kernel.HS589207.Tabs
 public import CFSG.Certificates.Kernel.BfsRecKSound
 public import CFSG.Certificates.Kernel.HashBfs
 public import Certificates.Kernel.HS589207.Rec
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Data.Kernel.DcHSOutK
 
 set_option maxRecDepth 100000
 
@@ -66,7 +68,7 @@ theorem good_treeElems : ∀ k < 3850,
   rw [treeF_eq]
   refine enumTabs_good good_AB (fun q _ => ePath_zero _ q) (fun k hk0 hk => ?_)
     (fun k hk q hq => ePath_lt (fun l hl q hq => A_lt hl hq) FL_lt FP_lt 3850 k hk q hq)
-  rw [getD_toArray_map _ hk, getD_toArray_map _ hk]
+  rw [getD_range_map _ hk, getD_range_map _ hk]
   exact ⟨FP_lt k hk0 hk, FL_lt k hk0 hk, fun q _ => ePath_step FP_lt (by omega) hk q⟩
 
 theorem good_g : Good 100 (treeElems.getD kU #[]) gF := by

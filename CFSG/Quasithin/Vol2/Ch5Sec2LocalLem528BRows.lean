@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528BKG
 public import CFSG.Quasithin.Vol2.Ch11SecA11Cases2
 public import CFSG.Quasithin.Vol2.Lie2ParabolicRadical
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -33,7 +37,7 @@ theorem false_of_isExt_of_simple {X : Type} [Group X] [Finite X] (hs : IsSimpleG
 theorem pv_isE2 {k : ℕ} (hk : 1 ≤ k) (V : Type) [Group V] [Finite V] (hV : IsE2 k V) :
     ∃ p : ℕ, p.Prime ∧ IsPGroup p V ∧ 1 < Nat.card V :=
   ⟨2, Nat.prime_two, isPGroup_of_isE2 hV, by
-    rw [card_isE2 hV]
+    rw [Ch4.L4314Row.card_isE2 hV]
     exact Nat.one_lt_two_pow (by omega)⟩
 
 theorem pv_isExtraspecial2 {m : ℕ} (V : Type) [Group V] [Finite V] (hV : IsExtraspecial2 m V) :
@@ -44,7 +48,7 @@ theorem pv_isExtraspecial2 {m : ℕ} (V : Type) [Group V] [Finite V] (hV : IsExt
 
 theorem pv_isZ4Cubed (V : Type) [Group V] [Finite V] (hV : IsZ4Cubed V) :
     ∃ p : ℕ, p.Prime ∧ IsPGroup p V ∧ 1 < Nat.card V :=
-  ⟨2, Nat.prime_two, isPGroup_of_isZ4Cubed hV, by rw [card_isZ4Cubed hV]; norm_num⟩
+  ⟨2, Nat.prime_two, C48Spor.isPGroup_of_isZ4Cubed hV, by rw [Ch4.L4314Row.card_isZ4Cubed hV]; norm_num⟩
 
 theorem pv_isZ4StarExtra2 (V : Type) [Group V] [Finite V] (hV : IsZ4StarExtra2 V) :
     ∃ p : ℕ, p.Prime ∧ IsPGroup p V ∧ 1 < Nat.card V := by
@@ -87,17 +91,17 @@ theorem rows_simple (hD : BarData B n) (hs : IsSimpleGroup ↥B)
       h | h | h | h | h | h | h | h | h | h | h
   · exact Or.inl h
   · exfalso
-    apply not_three_dvd_card_of_isSz hf
+    apply A6.SzCase.not_three_dvd_of_isSz hf
     rw [hD.cardQ]
     exact dvd_mul_of_dvd_right (three_dvd_oSL2 n) _
   · exact absurd (hD.oSL2_eq' (d := 3) (by decide)
-      (by rw [card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_21
+      (by rw [Ch4.L4314Row.card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_21
   · exact absurd (hD.oSL2_eq' (d := 6) (by decide)
-      (by rw [card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_315
-  · exact Or.inr ⟨hD.eq_two (card_alt5 hB), hL.elim Or.inl (fun h => Or.inr (Or.inl h))⟩
+      (by rw [Ch4.L4314Row.card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_315
+  · exact Or.inr ⟨hD.eq_two (Ch4.L4314Row.card_alt5 hB), hL.elim Or.inl (fun h => Or.inr (Or.inl h))⟩
   · exact absurd (hD.oSL2_eq (by decide) (card_L32 hB)) oSL2_ne_21
-  · exact absurd (hD.oSL2_eq (by decide) (card_alt6 hB)) oSL2_ne_45
-  · exact absurd (hD.oSL2_eq (by decide) (card_hat6 hB)) oSL2_ne_135
+  · exact absurd (hD.oSL2_eq (by decide) (Ch4.L4314Row.card_alt6 hB)) oSL2_ne_45
+  · exact absurd (hD.oSL2_eq (by decide) (Ch4.L4314Row.card_hat6 hB)) oSL2_ne_135
   ·
     rcases h with ⟨p, hp, hp3, hB, hL⟩ | ⟨hB, p, hp, hL, hp5, hp8⟩
     · have h2 := two_mul_card_of_isPSL_two hp (by omega) hB
@@ -105,14 +109,14 @@ theorem rows_simple (hD : BarData B n) (hs : IsSimpleGroup ↥B)
       obtain ⟨rfl, hn⟩ := eq_five_of_sl2 hp (by omega) hD.two_le (b := a + n + 1) (by omega)
         (by rw [← h2, ha, pow_succ]; ring)
       exact Or.inr ⟨hn, Or.inr (Or.inr (Or.inl hL))⟩
-    · exact Or.inr ⟨hD.eq_two (card_alt5 hB),
+    · exact Or.inr ⟨hD.eq_two (Ch4.L4314Row.card_alt5 hB),
         Or.inr (Or.inr (Or.inr (Or.inl ⟨p, hp, hp5, hp8, hL⟩)))⟩
   ·
     exfalso
     rcases h with ⟨s, p, hp, hp3, hB, -⟩ | ⟨hB, -⟩ | ⟨hB, -⟩
     · exact false_of_card_isSL2 hD.two_le hcard hp (by omega) hB
-    · exact absurd (hD.oSL2_eq (by decide) (card_alt6 hB)) oSL2_ne_45
-    · exact absurd (hD.oSL2_eq (by decide) (card_hat6 hB)) oSL2_ne_135
+    · exact absurd (hD.oSL2_eq (by decide) (Ch4.L4314Row.card_alt6 hB)) oSL2_ne_45
+    · exact absurd (hD.oSL2_eq (by decide) (Ch4.L4314Row.card_hat6 hB)) oSL2_ne_135
   ·
     exfalso
     obtain ⟨p, hp, hp3, ⟨V, hV, ⟨e⟩, -⟩, -⟩ := h
@@ -128,7 +132,7 @@ theorem rows_simple (hD : BarData B n) (hs : IsSimpleGroup ↥B)
     rw [hbot, Subgroup.card_bot] at hcardV
     have : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hp.one_lt
     omega
-  · exact absurd (hD.oSL2_eq (by decide) (card_alt6 h.1)) oSL2_ne_45
+  · exact absurd (hD.oSL2_eq (by decide) (Ch4.L4314Row.card_alt6 h.1)) oSL2_ne_45
   ·
     exfalso
     rcases h with ⟨hB | hB, -⟩ | ⟨hB | hB, -⟩ <;> exact hext hB hE4
@@ -150,14 +154,14 @@ theorem rows_simple (hD : BarData B n) (hs : IsSimpleGroup ↥B)
     · exact hext hB hE6
     · exact hext hB (fun V _ _ hV => pv_isExtraspecial2 V hV)
     · exact hext hB hE6
-  · exact Or.inr ⟨hD.eq_two (card_alt5 h.1), Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h.2))))⟩
+  · exact Or.inr ⟨hD.eq_two (Ch4.L4314Row.card_alt5 h.1), Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h.2))))⟩
   · exact (hext h.1 (fun V _ _ hV => pv_isExtraspecial2 V hV)).elim
   ·
     rcases h with ⟨hL, hB | hB | hB | hB | hB | hB⟩
     · exact (hext hB (fun V _ _ hV => pv_isExtraspecial2 V hV)).elim
     · exact (hext hB hE11).elim
-    · exact Or.inr ⟨hD.eq_two' (card_alt5 hB), Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hL))))⟩
-    · exact absurd (hD.oSL2_eq' (by decide) (card_hat6 hB)) oSL2_ne_135
+    · exact Or.inr ⟨hD.eq_two' (Ch4.L4314Row.card_alt5 hB), Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hL))))⟩
+    · exact absurd (hD.oSL2_eq' (by decide) (Ch4.L4314Row.card_hat6 hB)) oSL2_ne_135
     · exact absurd (hD.oSL2_eq' (by decide) (card_L42 hB)) oSL2_ne_315
     · exact absurd (hD.oSL2_eq' (by decide) (card_L32 hB)) oSL2_ne_21
   ·
@@ -175,17 +179,6 @@ theorem rows_simple (hD : BarData B n) (hs : IsSimpleGroup ↥B)
     obtain ⟨-, h11, -⟩ := h
     rw [hO2] at h11
     norm_num at h11
-
-theorem surjective_comp_subtype_of_sup {Γ Y : Type} [Group Γ] [Group Y] (φ : Γ →* Y)
-    (hφ : Function.Surjective φ) {A C : Subgroup Γ} (hAC : A ⊔ C = ⊤) (hC : C ≤ φ.ker) :
-    Function.Surjective (φ.comp A.subtype) := by
-  have hCb : C.map φ = ⊥ := (Subgroup.map_eq_bot_iff C).mpr hC
-  have htop : A.map φ = ⊤ := by
-    rw [← Subgroup.map_top_of_surjective φ hφ, ← hAC, Subgroup.map_sup, hCb, sup_bot_eq]
-  intro y
-  have hy : y ∈ A.map φ := by rw [htop]; trivial
-  obtain ⟨a, ha, rfl⟩ := hy
-  exact ⟨⟨a, ha⟩, rfl⟩
 
 omit [Finite Q] in
 theorem false_of_surjective_sl2 (hs : IsSimpleGroup ↥B) (hn : 2 ≤ n)
@@ -260,32 +253,10 @@ theorem false_of_a312Nonquasi_of_simple (hs : IsSimpleGroup ↥B) (hn : 2 ≤ n)
       (hτB.comp (Subgroup.subgroupOfEquivOfLe hle).symm.surjective)
 
 omit [Finite Q] in
-theorem isMaxParabolic2_top_subgroupOf {P : Subgroup Q} (hP : IsMaxParabolic2 L P) :
-    IsMaxParabolic2 (⊤ : Subgroup ↥L) (P.subgroupOf L) := by
-  obtain ⟨hpar, hne, hmax⟩ := hP
-  have hPL : P ≤ L := hpar.1
-  have hmap : (P.subgroupOf L).map L.subtype = P := Subgroup.map_subgroupOf_eq_of_le hPL
-  refine ⟨(A312.isParabolic2_top_iff L _).mpr (hmap.symm ▸ hpar), ?_, ?_⟩
-  · intro htop
-    apply hne
-    rw [← hmap, htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  · intro Q' hQ' hQ'top hPQ'
-    have hQpar := (A312.isParabolic2_top_iff L Q').mp hQ'
-    have hQne : Q'.map L.subtype ≠ L := by
-      intro hQL
-      apply hQ'top
-      apply Subgroup.map_injective L.subtype_injective
-      rw [hQL, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    have hle : P ≤ Q'.map L.subtype := hmap ▸ Subgroup.map_mono hPQ'
-    have h1 := hmax _ hQpar hQne hle
-    apply Subgroup.map_injective L.subtype_injective
-    rw [h1, hmap]
-
-omit [Finite Q] in
 theorem one_lt_card_pCore_of_classical [Finite Q] {P : Subgroup Q} {f : ℕ} (hf : 2 ≤ f)
     (hL : (IsPSL 3 2 f ↥L ∨ IsSL3 (2 ^ f) ↥L) ∨ IsPSp4 2 f ↥L) (hP : IsMaxParabolic2 L P) :
     1 < Nat.card (CFSG.pCore 2 ↥(perfectCore P)) := by
-  have hP' := isMaxParabolic2_top_subgroupOf hP
+  have hP' := L3312.isMaxParabolic2_subgroupOf hP
   have hPL : P ≤ L := hP.1.1
   have hcore : (perfectCore (P.subgroupOf L)).map L.subtype = perfectCore P := by
     rw [CFSG.Quasithin.map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPL]
@@ -305,7 +276,7 @@ theorem false_of_a312C2_of_simple (hExc : FactExcParabolicO2Ne) (hD : BarData B 
   obtain ⟨⟨m, hm⟩, hrk, P, hP, rfl⟩ := h
   obtain ⟨hm1, hcm⟩ := Vol2.Ch11.SecA.card_of_isPSL_two_two hm
   have hn := hD.two_le
-  obtain ⟨rfl, -⟩ := two_pow_mul_odd_inj (odd_oSL2 hm1) (odd_oSL2 (m := n) (by omega))
+  obtain ⟨rfl, -⟩ := two_pow_mul_odd_eq (odd_oSL2 hm1) (odd_oSL2 (m := n) (by omega))
     (hcm.symm.trans hD.cardQ)
   have hcard : Nat.card ↥(perfectCore P) = 2 ^ m * oSL2 m := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥(perfectCore P)), hO2,
@@ -337,7 +308,7 @@ theorem false_of_a312C2_of_simple (hExc : FactExcParabolicO2Ne) (hD : BarData B 
     · exact h1 (one_lt_card_pCore_of_classical hf2 (Or.inl (Or.inl hL)) hP)
   · rcases (show f = 1 ∨ 2 ≤ f by omega) with rfl | hf2
     · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hL
-      exact h168 (by rw [Nat.card_congr e.toEquiv, card_sl3, hK]; norm_num)
+      exact h168 (by rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK]; norm_num)
     · exact h1 (one_lt_card_pCore_of_classical hf2 (Or.inl (Or.inr hL)) hP)
   · exact h1 (one_lt_card_pCore_of_classical hf (Or.inr hL) hP)
   · exact hExc Q L P m hn (Or.inl ⟨f, Or.inl ⟨hf, hL⟩⟩) hP hm hbot

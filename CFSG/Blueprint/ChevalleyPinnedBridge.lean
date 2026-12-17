@@ -53,20 +53,6 @@ theorem witnessCheck_spec :
     List.contains_iff_mem] at h
   exact h
 
-private theorem cert_basis_table :
-    τ.rank ≤ τ.rootCertificate.roots.length ∧
-      (∀ j : Fin τ.rank, τ.rootCertificate.root j = Pi.single j 1) ∧
-      ∀ k < τ.rootCertificate.roots.length, ∀ i : Fin τ.rank,
-        τ.rootCertificate.image k i < τ.rootCertificate.roots.length ∧
-          τ.rootCertificate.root (τ.rootCertificate.image k i) =
-            reflect τ i (τ.rootCertificate.root k) := by
-  have h := τ.rootCertificate_check
-  simp only [RootCertificate.check, RootCertificate.checkBasis, RootCertificate.checkTable,
-    Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_finRange, List.mem_range,
-    true_implies] at h
-  exact ⟨h.1.1.1, fun j => RootCertificate.eq_of_ofFn_beq (h.1.1.2 j),
-    fun k hk i => ⟨(h.2 k hk i).1, RootCertificate.eq_of_ofFn_beq (h.2 k hk i).2⟩⟩
-
 theorem certWalk_spec (w : List ℕ) {p : ℕ} (hp : p < τ.rootCertificate.roots.length) :
     certWalk τ w p < τ.rootCertificate.roots.length ∧
       τ.rootCertificate.root (certWalk τ w p) =

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E8Aut
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Timmesfeld.Orders.Classical
 import all CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,7 +23,7 @@ theorem odd_card_e7T
     [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m) :
     Odd (Nat.card (e7T K)) := by
   have : Finite (ModGL .E7 K) := finite_modGL
-  exact E8.odd_card_of_forall_pow_eq_one (E8.odd_card_units_e8 hm hK) fun g =>
+  exact odd_card_of_pow_eq_one (odd_card_units_e8 hm hK) fun g =>
     Subtype.ext (Subtype.ext (by
       rw [Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_one, Subgroup.coe_one]
       exact pow_card_units_eq_one_of_mem_torusGroup_e7 g.2))

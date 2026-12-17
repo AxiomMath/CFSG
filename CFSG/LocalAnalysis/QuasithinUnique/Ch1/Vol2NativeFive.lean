@@ -42,7 +42,7 @@ theorem lemma_1_2_1_five_of_core (hl2 : L2MultiplierFact) {H L : Subgroup G}
     have hFO := hcore.2.1.1
     have hFodd : Odd (Nat.card ↥χ₀.ker) := by
       rw [hχ₀ker, hFO]
-      exact A312.odd_card_oddCore _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     have hodd : ∀ x ∈ χ₀.ker, Odd (orderOf x) := fun x hx =>
       Odd.of_dvd_nat hFodd (Subgroup.orderOf_dvd_natCard _ hx)
     have hK₀ : ψ.ker = ⊥ := by

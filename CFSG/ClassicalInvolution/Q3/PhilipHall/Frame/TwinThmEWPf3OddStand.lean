@@ -25,12 +25,6 @@ variable (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent)
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
 
-theorem map_ne_of_twin (hΩ : HypOmegaGen Ω)
-    (hN : Odd (Nat.card N)) {K K' : Subgroup G} (hK : K ∈ Ω) (hK' : K' ∈ twinSet Ω K)
-    (hne : K' ≠ K) :
-    K'.map (QuotientGroup.mk' N) ≠ K.map (QuotientGroup.mk' N) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.map_ne_of_twin hΩ hN hK hK' hne
-
 theorem MinCexQ8.odd_quot_trans (c : MinCexQ8 Ω K S R W H) {N : Subgroup G} [N.Normal]
     (hN : Odd (Nat.card N)) :
     ∀ Jb ∈ dstarComp (quotFamily Ω N) (K.map (QuotientGroup.mk' N)),
@@ -81,7 +75,7 @@ theorem MinCexQ8.odd_quot_stand (c : MinCexQ8 Ω K S R W H) {N : Subgroup G} [N.
         ⟨map_mem_quotFamily hK'Ω, QuotientGroup.mk' N z,
           isUniqueInvolution_map_mk_of_odd (odd_natCard_inf hN K) hzK,
           isUniqueInvolution_map_mk_of_odd (odd_natCard_inf hN K') hzK'⟩,
-        map_ne_of_twin hΩ hN hK ⟨hK'Ω, z, hzK, hzK'⟩ hK'ne,
+        TwinThmE.map_ne_of_twin hΩ hN hK ⟨hK'Ω, z, hzK, hzK'⟩ hK'ne,
         R'.map (QuotientGroup.mk' N),
         mem_RSet_of_isSylow2In (map_mem_quotFamily hK'Ω) (isSylow2In_map_mk hN hR'syl),
         Subgroup.map_mono hR'K', hSb ▸ Subgroup.map_mono hR'S⟩

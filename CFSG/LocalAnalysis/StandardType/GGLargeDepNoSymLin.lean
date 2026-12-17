@@ -3,21 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 public import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG
-
-private lemma l04fLN_two_ne_zero {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h0
-  have hp2 : p = 2 := by
-    have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-    have hge : 2 ≤ p := (Fact.out : p.Prime).two_le
-    omega
-  exact hp hp2
 
 private lemma l04fLN_move_eq_span {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V]
@@ -26,7 +18,7 @@ private lemma l04fLN_move_eq_span {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : 
   have hβ0 : β ≠ 0 := by
     intro hzero
     rw [hzero] at hβc
-    exact (l04fLN_two_ne_zero hp2) hβc.symm
+    exact (two_ne_zero_of_ne_two hp2) hβc.symm
   have hL : a.toLinearMap - LinearMap.id = (-β).smulRight c := by
     ext v
     change a v - v = (-β) v • c
@@ -143,7 +135,7 @@ theorem ggLargeDep_noSym_aug_lin {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {W :
       intro i
       exact Fin.elim0 i
   | succ n =>
-      have htwo : (2 : ZMod p) ≠ 0 := l04fLN_two_ne_zero hp2
+      have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
       have hAii : ∀ i : Fin (n + 1), (CartanMatrix.A (n + 1) i i : ZMod p) = 2 := by
         intro i
         have h : CartanMatrix.A (n + 1) i i = 2 := by

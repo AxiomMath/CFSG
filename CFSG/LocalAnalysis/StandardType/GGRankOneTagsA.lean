@@ -57,7 +57,7 @@ theorem ggRankOneModel_PSL {n f : ℕ} (hadm : StatedLieAdmissible .PSL n 2 f)
   intro h hh i
   have hγ : (Pi.single i 1 : Fin m → ℤ) ∈
       (SpecialLinear.rootDatum m (GaloisField 2 f)).roots :=
-    single_mem_roots (D := SpecialLinear.rootDatum m (GaloisField 2 f)) i
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := SpecialLinear.rootDatum m (GaloisField 2 f)) i
   have hN : h ∈ Subgroup.normalizer
       ((SpecialLinear.rootDatum m (GaloisField 2 f)).rootGroup (Pi.single i 1) :
         Set (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f))) := by
@@ -78,12 +78,12 @@ theorem ggRankOneModel_POmegaPlus {n f : ℕ} (_hadm : StatedLieAdmissible .POme
   refine ⟨SpinPlus.x n (GaloisField 2 f) hn, SpinPlus.commC, O, hE, ?_⟩
   intro h hh i
   obtain ⟨N, hN⟩ := PsiDiag.SpinP.coe_x_eq (K := GaloisField 2 f) hn
-    (single_mem_roots (D := Spin.plusDatum n (GaloisField 2 f) hn) i)
+    (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := Spin.plusDatum n (GaloisField 2 f) hn) i)
   refine PsiDiag.conj_eq_of_affine (spinGroup (Spin.quadPlus n (GaloisField 2 f))).subtype
     Subtype.val_injective
-    ((hE.param _ (single_mem_roots (D := Spin.plusDatum n (GaloisField 2 f) hn) i)).1) hN ?_
+    ((hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := Spin.plusDatum n (GaloisField 2 f) hn) i)).1) hN ?_
   simp only [ggTorus, Subgroup.mem_iInf] at hh
-  exact hh _ (single_mem_roots (D := Spin.plusDatum n (GaloisField 2 f) hn) i)
+  exact hh _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := Spin.plusDatum n (GaloisField 2 f) hn) i)
 
 end Tag
 

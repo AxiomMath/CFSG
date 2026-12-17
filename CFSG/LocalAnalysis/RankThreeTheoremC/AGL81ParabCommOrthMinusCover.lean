@@ -20,9 +20,9 @@ theorem exists_mulEquiv_orthElementary_of_isQuasisimple_idxTwistedD
       (∀ t : K, t ^ 2 + b * t + c ≠ 0) ∧
       Nonempty (↥Y ≃* ↥(orthElementaryGroup (quadTail r (minusTailForm K b c)))) := by
   have hodd : Odd (Nat.card (Subgroup.center ↥Y)) :=
-    Sp.odd_card_center_of_pCore_eq_bot (pCore_eq_bot_of_pCoreOf h2)
+    GroupTheory.odd_card_center_of_pCore (Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf h2)
   have hL : IsComponentOf (⊤ : Subgroup ↥Y) ⊤ :=
-    CFSG.LocalAnalysis.GLTheoremA.isComponentOf_top_of_isQuasisimple hY
+    Goldschmidt.isComponentOf_top_of hY
   let eT : ↥(⊤ : Subgroup ↥Y) ≃* ↥Y := Subgroup.topEquiv
   have hcT : (Subgroup.center ↥(⊤ : Subgroup ↥Y)).map eT.toMonoidHom = Subgroup.center ↥Y :=
     Subgroup.map_center_eq eT

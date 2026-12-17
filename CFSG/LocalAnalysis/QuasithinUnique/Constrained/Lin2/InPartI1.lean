@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InData
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InTorus
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,7 +21,7 @@ theorem Lin2Data.R_inf_L (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n
     sup_le Subgroup.le_normalizer dat.R_norm
   have h1 : IsSylowTwoOf (thompsonJ S ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal dat.R_sylow le_sup_left hN
-  have hle : thompsonJ S ⊓ L ≤ S ⊓ L := inf_le_inf_right L (thompsonJ_le_self S)
+  have hle : thompsonJ S ⊓ L ≤ S ⊓ L := inf_le_inf_right L (Setup.Campbell.thompsonJ_le_self' S)
   exact (h1.eq_of_le hle inf_le_right (h.S_isPGroup.to_le inf_le_left)).symm
 
 theorem Lin2Data.P_le_R (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) :
@@ -62,19 +66,19 @@ theorem Lin2Data.D₀_comm (dat : Lin2Data T M H S L n) {c ℓ : G} (hc : c ∈ 
 omit [Finite G] in
 theorem Lin2Data.D₀_le_normalizer_of_le (dat : Lin2Data T M H S L n) {X : Subgroup G} (hX : X ≤ L) :
     blockD S L ≤ Subgroup.normalizer (X : Set G) :=
-  le_normalizer_of_commute fun _ ha _ hb => (dat.D₀_comm hb (hX ha)).symm
+  le_normalizer_of_elementwise_commute fun _ ha _ hb => (dat.D₀_comm hb (hX ha)).symm
 
 theorem Lin2Data.Z_le_D₀ (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) :
     blockZ L ≤ blockD S L := by
   rw [dat.D₀_eq]
-  exact le_inf ((blockZ_le_blockU L).trans ((dat.U_le_P h).trans inf_le_left)) inf_le_right
+  exact le_inf ((H13.Ch4.G2Ru.blockZ_le_blockU L).trans ((dat.U_le_P h).trans inf_le_left)) inf_le_right
 
 theorem Lin2Data.D₀_inf_U (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) :
     blockD S L ⊓ blockU L = blockZ L := by
   apply le_antisymm
   · intro u hu
     exact ⟨hu.2, Subgroup.mem_centralizer_iff.2 fun ℓ hℓ => (dat.D₀_comm hu.1 hℓ).symm⟩
-  · exact le_inf (dat.Z_le_D₀ h) (blockZ_le_blockU L)
+  · exact le_inf (dat.Z_le_D₀ h) (H13.Ch4.G2Ru.blockZ_le_blockU L)
 
 theorem Lin2Cfg.mem_blockU_of_central (h : Lin2Cfg G T M H S L n D) (dat : Lin2Data T M H S L n)
     {z : G} (hzL : z ∈ L) (hz : ∀ ℓ ∈ L, z * ℓ = ℓ * z) : z ∈ blockU L := by
@@ -88,7 +92,7 @@ theorem Lin2Cfg.mem_blockU_of_central (h : Lin2Cfg G T M H S L n D) (dat : Lin2D
     congr 1
     exact Subtype.ext (hz a a.2).symm
   obtain ⟨r, hr2, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hcentral
-  have hr : r = 1 := eq_one_of_sq_eq_one h2 (by simpa using hr2)
+  have hr : r = 1 := l154_sq_eq_one_char_two h2 (by simpa using hr2)
   have h1 : A.α ⟨z, hzL⟩ = 1 := by
     apply Subtype.ext
     rw [← hrA, hr]
@@ -102,7 +106,7 @@ theorem Lin2Data.P_inf_D₀ (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S 
   · intro p hp
     exact ⟨h.mem_blockU_of_central dat hp.1.2 fun ℓ hℓ => dat.D₀_comm hp.2 hℓ,
       Subgroup.mem_centralizer_iff.2 fun ℓ hℓ => (dat.D₀_comm hp.2 hℓ).symm⟩
-  · exact le_inf ((blockZ_le_blockU L).trans (dat.U_le_P h)) (dat.Z_le_D₀ h)
+  · exact le_inf ((H13.Ch4.G2Ru.blockZ_le_blockU L).trans (dat.U_le_P h)) (dat.Z_le_D₀ h)
 
 theorem Lin2Data.R_eq_sup (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) :
     thompsonJ S = (S ⊓ L) ⊔ blockD S L := by
@@ -113,8 +117,8 @@ theorem Lin2Data.R_eq_sup (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L 
     dat.D₀_le_normalizer_of_le inf_le_right
   have hDnU : blockD S L ≤ Subgroup.normalizer (blockU L : Set G) :=
     dat.D₀_le_normalizer_of_le (blockU_le L)
-  have hc1 := card_sup_mul_card_inf hDn
-  have hc2 := card_sup_mul_card_inf hDnU
+  have hc1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hDn
+  have hc2 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hDnU
   rw [inf_comm (blockD S L) (S ⊓ L), dat.P_inf_D₀ h] at hc1
   rw [dat.D₀_inf_U h] at hc2
   have hQR : pCoreOf 2 H ≤ thompsonJ S := dat.Q_le_R h
@@ -147,7 +151,7 @@ theorem Lin2Data.R_eq_sup (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L 
 theorem Lin2Data.R_mem_iff (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) {r : G} :
     r ∈ thompsonJ S ↔ ∃ p ∈ S ⊓ L, ∃ c ∈ blockD S L, r = p * c := by
   rw [dat.R_eq_sup h]
-  exact mem_sup_iff_of_le_normalizer (dat.D₀_le_normalizer_of_le inf_le_right)
+  exact SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (dat.D₀_le_normalizer_of_le inf_le_right)
 
 theorem Lin2Data.D₀_central (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) {c r : G}
     (hc : c ∈ blockD S L) (hr : r ∈ thompsonJ S) : c * r = r * c := by
@@ -166,7 +170,7 @@ theorem Lin2Cfg.D_le_normalizer_P (h : Lin2Cfg G T M H S L n D) :
 
 theorem Lin2Data.D_le_normalizer_R (dat : Lin2Data T M H S L n) (h : Lin2Cfg G T M H S L n D) :
     D ≤ Subgroup.normalizer (thompsonJ S : Set G) := by
-  refine le_normalizer_of_conj_mem fun d hd y hy => ?_
+  refine le_normalizer_of_forall_conj fun d hd y hy => ?_
   obtain ⟨p, hp, c, hc, rfl⟩ := (dat.R_mem_iff h).1 hy
   have hdL : d ∈ L := h.D_le_L hd
   have hdc : d * c * d⁻¹ = c := by

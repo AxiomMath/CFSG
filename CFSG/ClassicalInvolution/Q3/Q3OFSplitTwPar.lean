@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PPKlein
 public import CFSG.ClassicalInvolution.Q3.Q3PPInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,15 +16,6 @@ open CFSG.Open CFSG.Assembly.Dichotomy CFSG.ClassicalInvolution CFSG.ClassicalIn
 section Parity
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_one_of_sq_eq_one_of_odd {P : Subgroup G} (hP : Odd (Nat.card P)) {w : G} (hw : w ∈ P)
-    (h : w * w = 1) : w = 1 := by
-  have h1 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  have h2 : orderOf w ∣ Nat.card P := Subgroup.orderOf_dvd_natCard P hw
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h3 | h3
-  · exact orderOf_eq_one_iff.mp h3
-  · rw [h3] at h2
-    exact absurd (hP.of_dvd_nat h2) (by decide)
 
 theorem eq_bot_of_parity {x z : G} {J : Set G} (hJ2 : ∀ j ∈ J, j * j = 1)
     (hJc : ∀ j ∈ J, j * x = x * j)
@@ -63,7 +55,7 @@ theorem eq_bot_of_parity {x z : G} {J : Set G} (hJ2 : ∀ j ∈ J, j * j = 1)
     have : w⁻¹ = w := h1.symm.trans h2
     calc w * w = w⁻¹ * w := by rw [this]
       _ = 1 := inv_mul_cancel w
-  exact eq_one_of_sq_eq_one_of_odd hodd hw hww
+  exact eq_one_of_sq_eq_one_of_mem_odd hodd hw hww
 
 end Parity
 
@@ -113,7 +105,7 @@ theorem involutionOddCore_prod_eq_bot_of_parityAt (hOA : OddAutLayerRigidHyp)
     · rw [hj]
       exact h.sq₂
     · obtain ⟨⟨M, hM, hcl⟩, -, -, -⟩ := hW j hj
-      exact Q3NT.mul_self_eq_one_of_orderOf_eq_two hcl.orderOf_eq_two
+      exact Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hcl.orderOf_eq_two
   · intro j hj
     rcases hj with hj | hj
     · rw [hj]

@@ -17,7 +17,7 @@ theorem trK_spec {g M : Nat} {app : Nat → Nat → Nat} {E PG : Nat → Nat} {o
     (E j = o ∨ (Nat.land (PG j) 65535 < M ∧ Nat.land (Nat.shiftRight (PG j) 16) 15 < g ∧
       Nat.shiftRight (PG (Nat.land (PG j) 65535)) 20 < Nat.shiftRight (PG j) 20 ∧
       E j = app (Nat.land (Nat.shiftRight (PG j) 16) 15) (E (Nat.land (PG j) 65535)))) := by
-  simp only [trK, strictB_eqK, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [trK, C690.gcSB, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨fun hj => ?_, ?_⟩

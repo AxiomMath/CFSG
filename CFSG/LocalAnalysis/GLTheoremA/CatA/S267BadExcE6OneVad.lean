@@ -36,7 +36,7 @@ theorem map_hatAut_le_vAd_of_le_xHat {ζ : Kˣ} (hζo : orderOf ζ = 3) (hζ : �
   have hE'el : IsElemAbelian 3 E' := TableB.isElemAbelian_map hEel _
   have hcard : Nat.card E' = Nat.card (E.map (hatAut .E6 K)) := by
     rw [hE', Subgroup.card_map_of_injective (hatGroup .E6 K).subtype_injective,
-      card_map_eq_of_ker _ hker]
+      Quasithin.RonanE43.card_map_of_injOn _ hker]
   have : Finite E' := Finite.of_surjective (fun p : E => (⟨p.1.1, ⟨p.1, p.2, rfl⟩⟩ : E'))
     (by rintro ⟨_, ⟨p, hp, rfl⟩⟩; exact ⟨⟨p, hp⟩, rfl⟩)
   obtain ⟨A, -, hA, hfixA, hcount, hbotA⟩ :=

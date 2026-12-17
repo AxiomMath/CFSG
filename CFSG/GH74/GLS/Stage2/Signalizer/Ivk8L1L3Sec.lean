@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Sec
 public import CFSG.GH74.GLS.IVK.Defs
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Cases
 import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -33,26 +35,13 @@ theorem isSection_centralizer_singleton_of_mulEquiv {G H Z : Type} [Group G] [Gr
     refine ⟨⟨e.symm y, ?_⟩, Subtype.ext (by simp)⟩
     simpa only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.symm_apply_apply] using hy.map e.symm
 
-private theorem two_ne_zero_of_odd_card' {F : Type} [Field F] [Finite F]
-    (hF : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  classical
-  let _ : Fintype F := Fintype.ofFinite F
-  have hchar : ringChar F ≠ 2 := by
-    intro h
-    have he := FiniteField.even_card_of_char_two h
-    have ho : Fintype.card F % 2 = 1 := by
-      simpa only [← Nat.card_eq_fintype_card] using Nat.odd_iff.mp hF
-    omega
-  intro hzero
-  exact hchar (CharP.ringChar_of_prime_eq_zero Nat.prime_two hzero)
-
 theorem fl3_L2_section {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime) (_hf : 1 ≤ f)
     (hp2 : p ≠ 2) (hLie : LieModel Y .PSL 3 p f) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = p ^ f ∧
       ∀ t : Y, orderOf t = 2 →
         Odd87.IsSection (IVK.L2 F) ↥(Subgroup.centralizer ({t} : Set Y)) := by
   obtain ⟨F, hF, hFin, hcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   refine ⟨F, hF, hFin, hcard, fun t ht => ?_⟩
   have hodd : Odd (Nat.card F) := hcard ▸ (hp.odd_of_ne_two hp2).pow
   have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd

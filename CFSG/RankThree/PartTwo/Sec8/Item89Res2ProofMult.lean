@@ -52,14 +52,11 @@ public import Certificates.Certificate80
 public import Certificates.Certificate81
 public import Certificates.Certificate120
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
 public import Certificates.Certificate10009
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
 public import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res3Proof419
 public import CFSG.RankThree.PartTwo.Sec6.Item612

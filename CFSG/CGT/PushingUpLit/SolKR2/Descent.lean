@@ -3,14 +3,17 @@ module
 public import CFSG.CGT.PushingUpLit.SolKR2.FirstCore
 public import CFSG.CGT.PushingUpLit.SolKR2.SigmaLocal
 public import CFSG.CGT.PushingUpLit.SolKR2.Pair
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKR2
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.RankThree.GF2n.Tim78
-open CFSG.RankThree.GF2n (conjSubgroup_mul conjSubgroup_eq_self_iff exists_mul_of_mem_sup
-  inSubgroup_pCore_two mem_normalizer_inf mem_normalizer_centralizer)
+open CFSG.RankThree.GF2n (conjSubgroup_mul inSubgroup_pCore_two mem_normalizer_centralizer)
 open CFSG.RankThree.PartTwo (omegaOneSub omegaOneSub_le)
 open scoped commutatorElement
 
@@ -28,7 +31,7 @@ theorem IsE16.conj {E : Subgroup G} (hE : IsE16 E) (g : G) : IsE16 (conjSubgroup
   · have := hE.2.1 _ (mem_conjSubgroup.mp hx)
     calc x * x = g * ((g⁻¹ * x * g) * (g⁻¹ * x * g)) * g⁻¹ := by group
       _ = 1 := by rw [this]; group
-  · rw [card_conjSubgroup, hE.2.2]
+  · rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, hE.2.2]
 
 theorem conj_eq_self_of_forall_le {E Y : Subgroup G} (hE : ∀ g ∈ E, conjSubgroup g Y ≤ Y)
     {g : G} (hg : g ∈ E) : conjSubgroup g Y = Y := by
@@ -40,33 +43,6 @@ theorem conj_eq_self_of_forall_le {E Y : Subgroup G} (hE : ∀ g ∈ E, conjSubg
     exact hw)
   rw [mem_conjSubgroup]
   exact this
-
-theorem exists_two_ne {E : Subgroup G} (hE : Nat.card ↥E = 4) :
-    ∃ e₁ ∈ E, e₁ ≠ 1 ∧ ∃ e₂ ∈ E, e₂ ≠ 1 ∧ e₂ ≠ e₁ := by
-  classical
-  have hne : E ≠ ⊥ := by
-    intro hbot
-    rw [hbot, Subgroup.card_bot] at hE
-    omega
-  obtain ⟨⟨e₁, he₁⟩, he₁1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  have he₁1' : e₁ ≠ 1 := fun e => he₁1 (Subtype.ext e)
-  refine ⟨e₁, he₁, he₁1', ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective (fun x : ↥E => decide ((x : G) = 1)) := by
-    intro x y hxy
-    by_cases hx : (x : G) = 1
-    · have hy : (y : G) = 1 := by
-        by_contra hy
-        simp [hx, hy] at hxy
-      exact Subtype.ext (hx.trans hy.symm)
-    · have hy : (y : G) ≠ 1 := by
-        intro hy
-        simp [hx, hy] at hxy
-      exact Subtype.ext ((hcon _ x.2 hx).trans (hcon _ y.2 hy).symm)
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [hE, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
-  omega
 
 section Descent
 
@@ -134,7 +110,7 @@ theorem E16_unique {F : Subgroup G} (hF : F ∈ Lam M B) (hne : F ≠ omegaOneSu
       have hsY : s ∈ omegaTwoSub B ⊔ F := by
         rw [sup_comm]
         exact hEY hsE
-      obtain ⟨u, hu, f, hf, rfl⟩ := exists_mul_of_mem_sup (V := omegaTwoSub B) (U := F)
+      obtain ⟨u, hu, f, hf, rfl⟩ := exists_mul_of_sup (N := omegaTwoSub B) (H := F)
         (fun x hx => Pair.le_normalizer_U h (Lam.le_M hF hx)) hsY
       have huB : u ∉ omegaOneSub B := fun huB => hsN (N.mul_mem (hB0N huB) (hFN hf))
       have hxf : x * f = f * x := hN16.1 x hxN f (hFN hf)
@@ -158,7 +134,7 @@ theorem E16_unique {F : Subgroup G} (hF : F ∈ Lam M B) (hne : F ≠ omegaOneSu
       exact ha1 s hsE hsN x hxN (hE.1 s hsE x hxE)
     have hNnormal : (N.subgroupOf Y).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hNY).mpr hnorm
-    have hprod := CFSG.RankThree.GF2n.Tim78.card_map_mk_mul (X := Y) (H := E) (N := N) hEY
+    have hprod := card_map_mk_mul (X := Y) (H := E) (N := N) hEY
     have hEN4 : Nat.card ↥(E ⊓ N) ≤ 4 := by
       have := Subgroup.card_le_of_le hEnle
       rwa [hB0card] at this
@@ -329,7 +305,7 @@ theorem false_of_order_eight (hcore : R2FirstCore) {S : Sylow 2 M} {F E : Subgro
     intro e he
     have heM : e ∈ M := Lam.le_M hE he
     have hU' : conjSubgroup e (omegaTwoSub B) = omegaTwoSub B :=
-      conjSubgroup_eq_self_iff.mpr (Pair.le_normalizer_U h heM)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Pair.le_normalizer_U h heM)
     have e1 : conjSubgroup e (F ⊔ omegaTwoSub B) =
         conjSubgroup e F ⊔ conjSubgroup e (omegaTwoSub B) := Subgroup.map_sup _ _ _
     rw [e1, hU']
@@ -438,7 +414,7 @@ theorem R2First_of_core (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInp
         _ = 2 := by norm_num
     have hsq : (a * d) ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp hdvd
     rw [sq] at hsq
-    exact had (comm_of_mul_mul_self haa hdd hsq)
+    exact had (comm_of_mul_self_eq_one haa hdd hsq)
   have hgR : conjSubgroup g (omegaOneSub B) ≤ (S : Subgroup M).map M.subtype := hg ▸ hAS
   have hkR : conjSubgroup k (omegaOneSub B) ≤ (S : Subgroup M).map M.subtype := hk ▸ hDS
   have hunif : ∀ a' ∈ A, a' ≠ 1 → ∀ d' ∈ D, d' ≠ 1 → orderOf (a' * d') = 2 ^ m :=

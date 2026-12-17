@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Section5.ActorInfCentralizerEqBot
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.OpenPCoreEq
 public import CFSG.GroupTheory.AutomorphismAction.CommutingPGroup
 public import CFSG.LocalAnalysis.RankThreeUC.ConstrainedNormalCoreNontrivial.ConstrainedNormalCoreNontrivial
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -133,20 +134,6 @@ private theorem fixed_inter_comm_eq_zero (ρ : Representation (ZMod 2) G V) {A :
   rw [this, ← Nat.cast_smul_eq_nsmul (ZMod 2), ZMod.natCast_eq_one_iff_odd.2 hA, one_smul] at h0
   exact h0
 
-omit [Finite G] in
-private theorem conj_mem_commutator {R A : Subgroup G} {n : G}
-    (hR : n ∈ Subgroup.normalizer (R : Set G)) (hA : n ∈ Subgroup.normalizer (A : Set G))
-    {s : G} (hs : s ∈ ⁅R, A⁆) : n * s * n⁻¹ ∈ ⁅R, A⁆ := by
-  have h1 : Subgroup.map (MulAut.conj n).toMonoidHom R ≤ R := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hR y).1 hy
-  have h2 : Subgroup.map (MulAut.conj n).toMonoidHom A ≤ A := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hA y).1 hy
-  have := Subgroup.commutator_mono h1 h2
-  rw [← Subgroup.map_commutator] at this
-  exact this ⟨s, hs, rfl⟩
-
 end Aux
 theorem characteristic_actor_fixes_commutator_fixedSpace_and_centralizes_odd_invariants {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V}
@@ -170,7 +157,7 @@ theorem characteristic_actor_fixes_commutator_fixedSpace_and_centralizes_odd_inv
   set S : Subgroup G := ⁅R, A⁆ with hSdef
   have hRle : R ≤ B ⊔ T := ConstrainedNormalCoreNontrivial.pCoreOf_le
   have hRnorm : ∀ x ∈ B ⊔ T, x ∈ Subgroup.normalizer (R : Set G) := fun x hx =>
-    ConstrainedNormalCoreNontrivial.normalizer_le_normalizer_pCoreOf (B ⊔ T)
+    RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf (B ⊔ T)
       (Subgroup.le_normalizer hx)
   have hAnormR : ∀ a ∈ A, a ∈ Subgroup.normalizer (R : Set G) := fun a ha =>
     hRnorm a (Subgroup.mem_sup_left (hAB ha))
@@ -193,7 +180,7 @@ theorem characteristic_actor_fixes_commutator_fixedSpace_and_centralizes_odd_inv
     intro s hs
     have hn' : n⁻¹ ∈ Subgroup.normalizer (R : Set G) ⊓ Subgroup.normalizer (A : Set G) :=
       Subgroup.inv_mem _ hn
-    have h1 : n⁻¹ * s * n⁻¹⁻¹ ∈ S := conj_mem_commutator hn'.1 hn'.2 hs
+    have h1 : n⁻¹ * s * n⁻¹⁻¹ ∈ S := conj_mem_commutator_of_normalizer hn'.1 hn'.2 hs
     have h2 := hu _ h1
     calc ρ s (ρ n u) = ρ n (ρ (n⁻¹ * s * n⁻¹⁻¹ ) u) := by
           rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]

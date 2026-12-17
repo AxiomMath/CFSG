@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocQG
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocGeomD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -70,7 +71,7 @@ theorem isPt_conj {u : G} (hu : C.IsPt u) (h : G) : C.IsPt (h * u * h⁻¹) := b
 theorem isLn_conj {W : Subgroup G} (hW : C.IsLn W) (h : G) :
     C.IsLn (W.map (MulAut.conj h).toMonoidHom) := by
   obtain ⟨g, rfl⟩ := hW
-  exact ⟨h * g, map_conj_map_conj _ _ _⟩
+  exact ⟨h * g, szz_map_conj_mul _ _ _⟩
 
 theorem comm_z_conj {g x : G} (h : (g * C.z * g⁻¹) * x = x * (g * C.z * g⁻¹)) :
     (g⁻¹ * x * g) * C.z = C.z * (g⁻¹ * x * g) := by

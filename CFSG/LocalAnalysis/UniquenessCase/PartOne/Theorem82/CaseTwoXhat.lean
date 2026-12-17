@@ -434,7 +434,7 @@ theorem isSimpleGroup_Xhat (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.K32)
     exact top_le_iff.mp hle
   · left
     have hcop : Nat.Coprime 3 (Nat.card N) := (Nat.prime_three.coprime_iff_not_dvd).mpr h3
-    have hle : N ≤ CFSG.pPrimeCore 3 t.Xhat := CFSG.le_pPrimeCore_of_normal_coprime hNnorm hcop
+    have hle : N ≤ CFSG.pPrimeCore 3 t.Xhat := ComponentInitial.le_pPrimeCore hNnorm hcop
     have hbot : CFSG.pPrimeCore 3 t.Xhat = ⊥ := CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3
     rw [hbot] at hle
     exact le_bot_iff.mp hle

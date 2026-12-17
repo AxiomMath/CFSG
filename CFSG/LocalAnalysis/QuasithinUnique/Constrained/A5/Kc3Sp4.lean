@@ -25,17 +25,17 @@ variable {F : Type} [Field F]
   toFun g := Matrix.toLin' (g : Matrix ι ι F)
   map_one' := by
     show Matrix.toLin' (1 : Matrix ι ι F) = 1
-    rw [Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
     show Matrix.toLin' ((g : Matrix ι ι F) * (h : Matrix ι ι F)) =
       Matrix.toLin' (g : Matrix ι ι F) * Matrix.toLin' (h : Matrix ι ι F)
-    rw [Matrix.toLin'_mul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem glEnd_apply (ι : Type) [Fintype ι] [DecidableEq ι] (g : GL ι F) (w : ι → F) :
     glEnd ι g w = (g : Matrix ι ι F) *ᵥ w := by
-  simp [glEnd, Matrix.toLin'_apply]
+  simp [glEnd, Matrix.toLin'_apply']
 
 theorem glEnd_injective (ι : Type) [Fintype ι] [DecidableEq ι] :
     Function.Injective (glEnd (F := F) ι) := by
@@ -104,7 +104,7 @@ theorem kc3ForS_psp4 : Kc3ForS Kc3PSp4 := by
     QuotientGroup.lift _ (StatedSp 2 F).subtype (by
       intro x hx
       have hx' : x ∈ spScalars 2 F := hx
-      rw [spScalars_eq_bot] at hx'
+      rw [RankThree.PartTwo.KFacts.spScalars_eq_bot] at hx'
       rw [MonoidHom.mem_ker]
       have : x = 1 := Subgroup.mem_bot.1 hx'
       rw [this]

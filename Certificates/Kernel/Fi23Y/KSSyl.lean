@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Fi23S.Fact1013
 public import Certificates.Kernel.Fi23Y.ChkDefs
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -113,18 +114,13 @@ private theorem rep_gsY : ∀ j < SL.size / 2, CFSG.Sporadic.Th.Rep 31671 SL[2 *
   rw [idx_val _ hx, gsY_val h2, actN_sig syl_hyp h2 hx]
   exact syl_hyp.letters.2 _ h2 x hx
 
-private theorem chainQ_size : chainQ.size = 6 := by
-  have h := congrArg List.length syl_hyp.chk.1
-  rw [Array.length_toList] at h
-  exact h
-
 private theorem chainQ_get {t : Nat} (ht : t < 6) : chainQ[t]! = t := by
-  rw [CFSG.KS.PC.getElem!_eq_getD, syl_hyp.chk.1]
+  rw [CFSG.get!_nat, syl_hyp.chk.1]
   interval_cases t <;> rfl
 
 private theorem sep_Xc (g : Xc)
     (h : ∀ t < chainQ.size, CFSG.Sporadic.Th.idx 31671 g chainQ[t]! = chainQ[t]!) : g = 1 := by
-  rw [chainQ_size] at h
+  rw [KernelFi23Tw.chainQ_size] at h
   apply Subtype.ext
   refine one_of_fix g.2 fun b hb => ?_
   have := h b hb
@@ -134,8 +130,6 @@ private theorem sep_Xc (g : Xc)
 private theorem trees_size {l : Nat} (hl : l < 2) : (chainTrees 31671 SL sylBase)[l]!.pts.size = 512 := by
   rw [tt_get hl, pts_size]
   rfl
-
-private theorem sylBase_size : sylBase.size = 2 := syl_hyp.base.1
 
 theorem card_TY_le :
     Nat.card TY ≤ 262144 := by

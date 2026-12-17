@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3BAABE
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3BAABF
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3BAABGA3A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_2
 
 public section
 
@@ -13,44 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16h_sup_zpowers_noncyclic_of_prime {X : Type} [Group X] [Finite X]
-    {p : ℕ} (hp : p.Prime) {u v : X} (hu : u ^ p = 1) (hv : v ^ p = 1)
-    (hu1 : u ≠ 1) (hv1 : v ≠ 1)
-    (hcomm : ∀ x ∈ Subgroup.zpowers u, ∀ y ∈ Subgroup.zpowers v, x * y = y * x)
-    (hdisj : Subgroup.zpowers u ⊓ Subgroup.zpowers v = ⊥) :
-    IsPGroup p ↥(Subgroup.zpowers u ⊔ Subgroup.zpowers v) ∧
-      ¬ IsCyclic ↥(Subgroup.zpowers u ⊔ Subgroup.zpowers v) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hS : Nat.card (Subgroup.zpowers u) = p := by
-    rw [Nat.card_zpowers, orderOf_eq_prime hu hu1]
-  have hT : Nat.card (Subgroup.zpowers v) = p := by
-    rw [Nat.card_zpowers, orderOf_eq_prime hv hv1]
-  have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute
-      (Subgroup.zpowers u) (Subgroup.zpowers v) hcomm).1
-  rw [hdisj, Subgroup.card_bot, mul_one, hS, hT] at hcard
-  have hcardE : Nat.card ↥(Subgroup.zpowers u ⊔ Subgroup.zpowers v) = p ^ 2 := by
-    rw [hcard]; ring
-  have hEel : IsElemAbelian p (Subgroup.zpowers u ⊔ Subgroup.zpowers v) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers (p := p) hu)
-      (CFSG.Open.isElemAbelian_zpowers (p := p) hv) hcomm
-  refine ⟨IsPGroup.of_card (n := 2) hcardE, ?_⟩
-  exact s16c7_not_isCyclic_of_elemAbelian (G := X) hp hEel (le_of_eq hcardE.symm)
-
-private theorem s16h_normalizer_inf_le_normalizer_sup {X : Type} [Group X]
-    {A B : Subgroup X} :
-    Subgroup.normalizer (A : Set X) ⊓ Subgroup.normalizer (B : Set X) ≤
-      Subgroup.normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  intro g hg
-  rw [Subgroup.mem_inf] at hg
-  have hA : A.map (MulAut.conj g).toMonoidHom = A :=
-    (Subgroup.mem_normalizer_iff_map_conj_eq).1 hg.1
-  have hB : B.map (MulAut.conj g).toMonoidHom = B :=
-    (Subgroup.mem_normalizer_iff_map_conj_eq).1 hg.2
-  have hmap : (A ⊔ B).map (MulAut.conj g).toMonoidHom = A ⊔ B := by
-    rw [Subgroup.map_sup, hA, hB]
-  exact (Subgroup.mem_normalizer_iff_map_conj_eq).2 hmap
 
 private theorem s16h_zpowers_inf_eq_bot_of_not_mem {X : Type} [Group X] [Finite X] {u v : X}
     (hu : orderOf u = 7) (hv : orderOf v = 7) (hvu : v ∉ Subgroup.zpowers u) :
@@ -153,7 +117,7 @@ theorem s16h_sl28_seven_of_C_TZ_eq_top
       intro y
       apply Subtype.ext
       exact Subgroup.mem_centralizer_iff.mp hzcent (y : MulAut W) y.2
-    have hcenter := s16h_sl28_center_eq_bot_of_isSLn_two (m := 3) (by norm_num) hrow.1
+    have hcenter := S23_9_AdjData.center_eq_bot_of_isSLn_two (m := 3) (by norm_num) hrow.1
     have hmem : (⟨z, hz.1⟩ : ↥Lb) ∈ (⊥ : Subgroup ↥Lb) := hcenter ▸ hzcenter
     exact congrArg Subtype.val (Subgroup.mem_bot.mp hmem)
   have hLbM : Lb ≤ Mb := barSub_mono ⊥ V hV h.hyp151.le
@@ -200,7 +164,7 @@ theorem s16h_sl28_seven_of_C_TZ_eq_top
         (fun z hz => hTB_le_B hz)) (hLbB hbLb)
     exact Subgroup.centralizer_le_normalizer (TB : Set (MulAut W)) hbcentTB
   have hbS : b ∈ Subgroup.normalizer (((TA ⊔ TB : Subgroup (MulAut W))) : Set (MulAut W)) :=
-    s16h_normalizer_inf_le_normalizer_sup (A := TA) (B := TB) ⟨hbNorm, hbTB⟩
+    normalizer_inf_le_sup (A := TA) (B := TB) ⟨hbNorm, hbTB⟩
   have hcBcentLb : c ∈ Subgroup.centralizer (Lb : Set (MulAut W)) := hBcentLb hcB
   have hcTA : c ∈ Subgroup.normalizer (TA : Set (MulAut W)) := by
     have hc : c ∈ Subgroup.centralizer (TA : Set (MulAut W)) :=
@@ -216,7 +180,7 @@ theorem s16h_sl28_seven_of_C_TZ_eq_top
     rw [h2] at hbNorm_map
     simpa [c] using hbNorm_map
   have hcS : c ∈ Subgroup.normalizer (((TA ⊔ TB : Subgroup (MulAut W))) : Set (MulAut W)) :=
-    s16h_normalizer_inf_le_normalizer_sup (A := TA) (B := TB) ⟨hcTA, hcTB⟩
+    normalizer_inf_le_sup (A := TA) (B := TB) ⟨hcTA, hcTB⟩
   have ha7S : a7 ∈ Subgroup.normalizer (((TA ⊔ TB : Subgroup (MulAut W))) : Set (MulAut W)) := by
     have hprod := (Subgroup.normalizer _).mul_mem hbS hcS
     simpa [a7] using hprod
@@ -227,7 +191,7 @@ theorem s16h_sl28_seven_of_C_TZ_eq_top
     (Subgroup.centralizer_le (s := (TB : Set (MulAut W))) (t := (B : Set (MulAut W)))
       (fun z hz => hTB_le_B hz)) hκB
   have hκS : κ ∈ Subgroup.normalizer (((TA ⊔ TB : Subgroup (MulAut W))) : Set (MulAut W)) :=
-    s16h_normalizer_inf_le_normalizer_sup (A := TA) (B := TB)
+    normalizer_inf_le_sup (A := TA) (B := TB)
       ⟨Subgroup.centralizer_le_normalizer (TA : Set (MulAut W)) hκTAcent,
        Subgroup.centralizer_le_normalizer (TB : Set (MulAut W)) hκTBcent⟩
   have hτc : τ * c * τ⁻¹ = b := by
@@ -296,7 +260,7 @@ theorem s16h_sl28_seven_of_C_TZ_eq_top
       apply Subtype.ext
       exact Subgroup.mem_centralizer_iff.mp hbcent (y : MulAut W) y.2
     have hbk1 : b ^ k = 1 := by
-      have hcenter := s16h_sl28_center_eq_bot_of_isSLn_two (m := 3) (by norm_num) hrow.1
+      have hcenter := S23_9_AdjData.center_eq_bot_of_isSLn_two (m := 3) (by norm_num) hrow.1
       have hmem : (⟨b ^ k, hbLbk⟩ : ↥Lb) ∈ (⊥ : Subgroup ↥Lb) := hcenter ▸ hbcenter
       exact congrArg Subtype.val (Subgroup.mem_bot.mp hmem)
     have h7k : 7 ∣ k := by
@@ -318,9 +282,9 @@ theorem s16h_sl28_seven_of_C_TZ_eq_top
       exact Mb.mul_mem (hLbM hbLb) (hBM hcB)
     · rw [Subgroup.zpowers_le]
       exact hκM
-  · exact (s16h_sup_zpowers_noncyclic_of_prime (p := 7) Nat.prime_seven ha7_7 hκ7 ha7_ne
+  · exact (s16h_zpowers_sup_noncyclic_of_prime (p := 7) Nat.prime_seven ha7_7 hκ7 ha7_ne
       hκ_ne hcomm_a7κ hdisj).1
-  · exact (s16h_sup_zpowers_noncyclic_of_prime (p := 7) Nat.prime_seven ha7_7 hκ7 ha7_ne
+  · exact (s16h_zpowers_sup_noncyclic_of_prime (p := 7) Nat.prime_seven ha7_7 hκ7 ha7_ne
       hκ_ne hcomm_a7κ hdisj).2
   · have hT_eq : T ⊓ centSub (commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
         fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) = T := inf_eq_left.mpr hcase
@@ -336,6 +300,6 @@ theorem s16h_sl28_seven_of_C_TZ_eq_top
       · exact Subgroup.zpowers_le.mpr ⟨hκS, hκτ⟩
     refine le_trans hE_le ?_
     simpa [hS0τ] using
-      (s16h_normalizer_inf_le_normalizer_sup (A := TA ⊔ TB) (B := Subgroup.zpowers τ))
+      (normalizer_inf_le_sup (A := TA ⊔ TB) (B := Subgroup.zpowers τ))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.GL83PartI.I713.Extension
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge2
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma84AuxGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -118,7 +119,7 @@ theorem seventeen_fortyone_one (D : Data G) (V₀ V : Subgroup G)
               (CFSG.SectionRank.pRank_coe_eq_openPRank 5 _).symm
         _ = CFSG.pRank 5 ↥(F11.CTilde D.M V₀ V) :=
               CFSG.pRank_congr_of_mulEquiv
-                (Subgroup.subgroupOfEquivOfLe (cTilde_le_M D.M V₀ V)) 5
+                (Subgroup.subgroupOfEquivOfLe (c8_cTilde_le D.M V₀ V)) 5
         _ = CFSG.Open.pRank 5 (F11.CTilde D.M V₀ V) :=
               CFSG.SectionRank.pRank_coe_eq_openPRank 5 _
     rw [hN] at h

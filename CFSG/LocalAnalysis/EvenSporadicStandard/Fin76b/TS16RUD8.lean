@@ -1,8 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3UExt
-public import Certificates.Certificate27826
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43CoverBase
+import Certificates.Kernel.CU43Aut.ModelFacts
+import Certificates.Kernel.U43Rho.Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUCheck
 
 public section
 
@@ -43,9 +45,9 @@ theorem cj_lt (j : ℕ) : cj j < 8 := mulTab_lt _ _
 end Facts
 
 theorem d8_mul {j k : ℕ} (hj : j < 8) (hk : k < 8) : tP j * tP k = tP (mulTab j k) := by
-  have h := Certificates.certificate27826.1
+  have h := CertificateChecks.KernelU43Rho.facts27826.1
   simp only [d8Check, List.all_eq_true, List.mem_range] at h
-  exact (eqA_iff (rep_compA (rep_tArr j) (rep_tArr k)) (rep_tArr (mulTab j k))).1 (h j hj k hk)
+  exact (eqA_iff (rep_compA (CertificateChecks.KernelCU43Aut.rep_tA j) (CertificateChecks.KernelCU43Aut.rep_tA k)) (CertificateChecks.KernelCU43Aut.rep_tA (mulTab j k))).1 (h j hj k hk)
 
 theorem tP_inv_eq {j : ℕ} (hj : j < 8) : (tP j)⁻¹ = tP (invIx j) := by
   obtain ⟨h1, h2, -⟩ := invIx_spec j hj
@@ -58,21 +60,14 @@ theorem tP_conj_five {j : ℕ} (hj : j < 8) : tP j * tP 5 * (tP j)⁻¹ = tP (cj
   rfl
 
 theorem rho_facts : rhoPerm * rhoPerm = 1 ∧ ∃ g ∈ P, rhoPerm = g * tP 5 := by
-  have h := Certificates.certificate27826.2
+  have h := CertificateChecks.KernelU43Rho.facts27826.2
   simp only [rhoCosetCheck, Bool.and_eq_true] at h
   obtain ⟨hsq, h5⟩ := h
   refine ⟨(eqA_iff (rep_compA rep_rhoArr rep_rhoArr) rep_idA).1 hsq, ?_⟩
   have := (inP_iff (rep_compA rep_rhoArr (rep_tArr_inv (by norm_num : 5 < 8)))).1 h5
   exact ⟨_, this, by group⟩
 
-theorem rho_sq : rhoPerm * rhoPerm = 1 := rho_facts.1
-
 theorem rho_coset : ∃ g ∈ P, rhoPerm = g * tP 5 := rho_facts.2
-
-theorem P_le_U43Ext : P ≤ U43Ext := by
-  intro x hx
-  rw [P_eq_range] at hx
-  exact Subgroup.subset_closure (Or.inl hx)
 
 theorem rho_mem_U43Ext : rhoPerm ∈ U43Ext := Subgroup.subset_closure (Or.inr rfl)
 
@@ -90,8 +85,8 @@ theorem mem_U43Ext_iff {x : Equiv.Perm (Fin 820)} :
   constructor
   · exact mem_U43Ext
   · rintro (hx | ⟨g, hg, rfl⟩)
-    · exact P_le_U43Ext hx
-    · exact U43Ext.mul_mem (P_le_U43Ext hg) rho_mem_U43Ext
+    · exact TS8J.P_le_U43Ext hx
+    · exact U43Ext.mul_mem (TS8J.P_le_U43Ext hg) rho_mem_U43Ext
 
 @[expose] noncomputable def U43ExtStar : Subgroup (Equiv.Perm (Fin 820)) where
   carrier := {x | ∃ g ∈ P, ∃ k, k < 8 ∧ InV k ∧ x = g * tP k}
@@ -148,7 +143,7 @@ theorem conj_mem_U43Ext {x : Equiv.Perm (Fin 820)} (hx : x ∈ U43ExtStar) {k : 
   have hR : g * tP j ∈ R := mem_R_iff.2 ⟨g, hg, j, hj, rfl⟩
   have hconjP : ∀ p ∈ P, (g * tP j) * p * (g * tP j)⁻¹ ∈ P := fun p hp => conj_mem_P hR hp
   rcases mem_U43Ext_iff.1 hk with hk | ⟨p, hp, rfl⟩
-  · exact P_le_U43Ext (hconjP k hk)
+  · exact TS8J.P_le_U43Ext (hconjP k hk)
   · obtain ⟨q, hq, hqe⟩ := conj_rho_eq hg hj
     obtain ⟨g', hg', hρ⟩ := rho_coset
     have hc5 : cj j = 5 := (cj_eq_five j hj).2 hjV

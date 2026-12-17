@@ -28,7 +28,7 @@ theorem step1619CU_of (h138 : Item138N) (hK : KS1619CUL) : Step1619CU := by
   have hUN : U ≤ Subgroup.normalizer (L : Set G) :=
     hUc.trans (Proof1617.centralizer_le_normalizer_L h hz)
   exact hK G L (A ⊓ L) U n hLs hz.1 hn3 hz.2.1 inf_le_right
-    (Proof169.isElemAbelian_of_le h.isElemAbelian inf_le_left) h9 hU2 hUN
+    (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian inf_le_left) h9 hU2 hUN
     (inf_le_left.trans hAU) hsec
 
 end CFSG.RankThree.PartTwo.Sec16

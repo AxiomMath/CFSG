@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A5V1367a
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_4
 
 public section
 
@@ -107,18 +108,6 @@ theorem mul_inv_mem_of_eq {W₁ W₂ C : Subgroup U} (hinf : W₁ ⊓ W₂ = C) 
   rw [e]
   exact W₂.mul_mem (hg₂' u₂ hu₂) (W₂.inv_mem (hg₂ u₂ hu₂))
 
-omit [CommGroup U] in
-theorem mul_inv_mem_trans {Γ : Type*} [Group Γ] {C : Subgroup Γ} {a b c : Γ}
-    (h₁ : a * b⁻¹ ∈ C) (h₂ : b * c⁻¹ ∈ C) : a * c⁻¹ ∈ C := by
-  have := C.mul_mem h₁ h₂
-  rwa [show a * b⁻¹ * (b * c⁻¹) = a * c⁻¹ by group] at this
-
-omit [CommGroup U] in
-theorem mul_inv_mem_symm {Γ : Type*} [Group Γ] {C : Subgroup Γ} {a b : Γ} (h : a * b⁻¹ ∈ C) :
-    b * a⁻¹ ∈ C := by
-  have := C.inv_mem h
-  rwa [mul_inv_rev, inv_inv] at this
-
 theorem four_ne {G₁ G₂ P : Subgroup (MulAut U)} {W₁ W₂ C : Subgroup U}
     (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) (hsup : W₁ ⊔ W₂ = ⊤) (hinf : W₁ ⊓ W₂ = C)
     (hinv₁ : ∀ g ∈ G₁ ⊔ G₂, ∀ w ∈ W₁, g w ∈ W₁) (hinv₂ : ∀ g ∈ G₁ ⊔ G₂, ∀ w ∈ W₂, g w ∈ W₂)
@@ -185,19 +174,19 @@ theorem four_ne {G₁ G₂ P : Subgroup (MulAut U)} {W₁ W₂ C : Subgroup U}
     have h2 : s₁ u₁ * ((1 : MulAut U) u₁)⁻¹ ∈ C :=
       hcomp (hG₁J (hPG hs₁)) h1J (by rw [hPu s₁ hs₁, MulAut.one_apply])
     rw [MulAut.one_apply] at h2
-    exact mul_inv_mem_trans h1 h2
+    exact LocalAnalysis.UniquenessCase.UC22.Q35Natural.class_trans h1 h2
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
   · have h2 : (b * r₂) u₁ * ((1 : MulAut U) u₁)⁻¹ ∈ C :=
       hcomp hnJ h1J (by rw [MulAut.one_apply, ← h])
     rw [MulAut.one_apply] at h2
-    exact hb1 (mul_inv_mem_trans (mul_inv_mem_symm hn1) h2)
+    exact hb1 (LocalAnalysis.UniquenessCase.UC22.Q35Natural.class_trans (mul_inv_mem_symm hn1) h2)
   · have h2 : (b * b * (r₂ * r₂)) u₁ * ((1 : MulAut U) u₁)⁻¹ ∈ C :=
       hcomp hnnJ h1J (by rw [MulAut.one_apply, ← h])
     rw [MulAut.one_apply] at h2
-    exact hb2 (mul_inv_mem_trans (mul_inv_mem_symm hnn1) h2)
+    exact hb2 (LocalAnalysis.UniquenessCase.UC22.Q35Natural.class_trans (mul_inv_mem_symm hnn1) h2)
   · have h2 : (b * r₂) u₁ * ((b * b * (r₂ * r₂)) u₁)⁻¹ ∈ C := hcomp hnJ hnnJ h
     have h3 : b u₁ * ((b * b) u₁)⁻¹ ∈ C :=
-      mul_inv_mem_trans (mul_inv_mem_trans (mul_inv_mem_symm hn1) h2) hnn1
+      LocalAnalysis.UniquenessCase.UC22.Q35Natural.class_trans (LocalAnalysis.UniquenessCase.UC22.Q35Natural.class_trans (mul_inv_mem_symm hn1) h2) hnn1
     have e1 : b⁻¹ (b u₁) = u₁ := MulAut.inv_apply_self U b u₁
     have e2 : b⁻¹ ((b * b) u₁) = b u₁ := MulAut.inv_apply_self U b (b u₁)
     have h4 := hC b⁻¹ ((G₁ ⊔ G₂).inv_mem (hG₁J hbG)) _ h3
@@ -205,9 +194,9 @@ theorem four_ne {G₁ G₂ P : Subgroup (MulAut U)} {W₁ W₂ C : Subgroup U}
     rw [← h4] at h3
     exact hb1 (mul_inv_mem_symm h3)
   · have h2 : (b * r₂) u₁ * ((s₁ * g₂) u₁)⁻¹ ∈ C := hcomp hnJ hmJ h
-    exact hb1 (mul_inv_mem_trans (mul_inv_mem_trans (mul_inv_mem_symm hn1) h2) hm1)
+    exact hb1 (LocalAnalysis.UniquenessCase.UC22.Q35Natural.class_trans (LocalAnalysis.UniquenessCase.UC22.Q35Natural.class_trans (mul_inv_mem_symm hn1) h2) hm1)
   · have h2 : (b * b * (r₂ * r₂)) u₁ * ((s₁ * g₂) u₁)⁻¹ ∈ C := hcomp hnnJ hmJ h
-    exact hb2 (mul_inv_mem_trans (mul_inv_mem_trans (mul_inv_mem_symm hnn1) h2) hm1)
+    exact hb2 (LocalAnalysis.UniquenessCase.UC22.Q35Natural.class_trans (LocalAnalysis.UniquenessCase.UC22.Q35Natural.class_trans (mul_inv_mem_symm hnn1) h2) hm1)
 
 end Module
 

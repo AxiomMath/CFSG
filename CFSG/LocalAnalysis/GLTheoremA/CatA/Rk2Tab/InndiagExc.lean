@@ -16,6 +16,9 @@ public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 public import CFSG.RankThree.PartTwo.Sec21.SylowThree
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -125,7 +128,7 @@ theorem rk2_inndiagExc_E6
     have hodd : Odd n := by
       rw [← Nat.not_even_iff_odd]
       intro hev
-      exact h3not (CFSG.RankThree.PartTwo.Sec21.three_dvd_two_pow_sub_one_of_even hev)
+      exact h3not (three_dvd_two_pow_sub_one_of_even hev)
     have hI : Igrp ≤ LargeEvenInnSet R := fun x hx =>
       chevIDImage_E6_odd_subset hodd hK (hIgrp_le hx)
     exact hE.trans hI
@@ -173,7 +176,7 @@ theorem rk2_inndiagExc_twE6
       exact Nat.dvd_gcd dvd_rfl h3
     have hev : n % 2 = 0 := by
       by_contra h
-      exact h3not (CFSG.LocalAnalysis.GLTheoremA.I161a.three_dvd_two_pow_add_one_of_odd (by omega))
+      exact h3not (three_dvd_two_pow_add_one_of_odd (by omega))
     have hI : Igrp ≤ LargeEvenInnSet R := fun x hx =>
       I161a.chevIDImage_twE6_even_subset hlab.1 hev hK (hIgrp_le hx)
     exact hE.trans hI

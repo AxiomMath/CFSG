@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.Ward.PSLWard
 public import CFSG.Walter.ReeOrder.Ward.LTable
+import CFSG.Mathlib.Basic.Complex.Basic
 
 public section
 
@@ -127,7 +128,7 @@ theorem odd_classes (y : L) (hy : Odd (orderOf y)) : y = 1 ∨
     exact ⟨g, hg ▸ hxS, hg ▸ hx1⟩
 
 theorem χ₀_real (x : D.E) : starRingEnd ℂ (D.χ₀ x : ℂ) = D.χ₀ x := by
-  rcases units_sq_eq_one (D.χ₀_sq_apply x) with h | h <;> rw [h] <;> simp
+  rcases units_eq_one_or_neg_one_of_sq (D.χ₀_sq_apply x) with h | h <;> rw [h] <;> simp
 
 theorem conj_St : starRingEnd ℂ ∘ D.St = D.St := by
   have hc := isClass D.St_mem
@@ -246,7 +247,7 @@ theorem galois (N : ℕ) (hN : 0 < N) : ∃ k : ℕ, k.Coprime N ∧ (fun y => D
     have : (⟨x ^ k, Subgroup.pow_mem _ hx k⟩ : D.E) = ⟨x, hx⟩ ^ k := rfl
     rw [this, map_pow]
     obtain ⟨j, hj⟩ := hodd
-    rcases units_sq_eq_one (D.χ₀_sq_apply ⟨x, hx⟩) with h | h <;> rw [h]
+    rcases units_eq_one_or_neg_one_of_sq (D.χ₀_sq_apply ⟨x, hx⟩) with h | h <;> rw [h]
     · simp
     · rw [hj, pow_succ, pow_mul]
       simp

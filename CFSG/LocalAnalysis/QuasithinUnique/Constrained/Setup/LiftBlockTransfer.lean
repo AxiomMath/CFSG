@@ -17,7 +17,7 @@ theorem natural_canonical_of_top (hTop : NaturalCanonicalLin2BlocksTop) :
   have hRX : R ≤ X := hS.sylow.1
   exact evenSL2BlockOutput_of_top hS
     (hTop ↥X (R.subgroupOf X) (M.subgroupOf X) (V.subgroupOf X) n F (evenSL2Setting_top hS)
-      (charTwo_top hchar) (noChar_top hRX hnoc) ((autOn_le_top_iff hVX hX hRX).2 hle) r
+      (C58.charTwo_top_of_charTwo hchar) (noChar_top hRX hnoc) ((autOn_le_top_iff hVX hX hRX).2 hle) r
       (fun i => (Lc i).map (autEmbed hVX).toMonoidHom) (isCompList_top hVX hX hLc))
 
 theorem deleted_canonical_of_top (hTop : DeletedCanonicalAlt5BlocksTop) :
@@ -28,7 +28,7 @@ theorem deleted_canonical_of_top (hTop : DeletedCanonicalAlt5BlocksTop) :
   have hRX : R ≤ X := hS.sylow.1
   exact evenSL2BlockOutput_of_top hS
     (hTop ↥X (R.subgroupOf X) (M.subgroupOf X) (V.subgroupOf X) n F (evenSL2Setting_top hS)
-      (charTwo_top hchar) (noChar_top hRX hnoc) hn
+      (C58.charTwo_top_of_charTwo hchar) (noChar_top hRX hnoc) hn
       (fun h => hnle ((autOn_le_top_iff hVX hX hRX).1 h)) r
       (fun i => (Lc i).map (autEmbed hVX).toMonoidHom) (isCompList_top hVX hX hLc))
 

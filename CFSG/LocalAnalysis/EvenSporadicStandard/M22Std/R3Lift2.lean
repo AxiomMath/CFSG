@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutXbarLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3FusionB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutSetupL1
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_pgroup_lift {y : G} (hyX : y ∈ normalizer (L1 : Set G)) (hy2 : 
   have hy1 : y ≠ 1 ∨ y = 1 := ne_or_eq y 1
   have hz2' : IsPGroup 2 (zpowers y) := by
     rcases hy1 with hy1 | hy1
-    · exact IsPGroup.of_card (n := 1) (by rw [card_zpowers_invol hy2 hy1]; norm_num)
+    · exact IsPGroup.of_card (n := 1) (by rw [card_zpowers_of_involution hy2 hy1]; norm_num)
     · exact IsPGroup.of_card (n := 0) (by simp [hy1])
   have hyN : zpowers y ≤ normalizer (L1 : Set G) := Subgroup.zpowers_le.2 hyX
   have hK1 : IsPGroup 2 (L1 ⊔ zpowers y : Subgroup G) := by

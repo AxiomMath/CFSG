@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Th.Recog.DModel
 public import Certificates.Certificate687009
+import CFSG.Shared.Certificates.Kernel.Th.AutD.Final
 
 public section
 
@@ -42,16 +43,16 @@ theorem tabRep_wTab_dP (w : List (Fin 6 × Bool)) :
   rw [coe_wprod_dPD]
   exact tabRep_wTab tabRep_dP tabRep_letInv w
 
-private theorem cert9_pi : piCheck () = true := Certificates.certificate687009.1
-private theorem cert9_iota : iotaCheck () = true := Certificates.certificate687009.2.1
+private theorem cert9_pi : piCheck () = true := CertificateChecks.KernelTh.AutD.autD_true.1
+private theorem cert9_iota : iotaCheck () = true := CertificateChecks.KernelTh.AutD.autD_true.2.1
 private theorem cert9_partner : partnerCheck () = true :=
-  Certificates.certificate687009.2.2.1
-private theorem cert9_gen : hGenCheck () = true := Certificates.certificate687009.2.2.2.1
+  CertificateChecks.KernelTh.AutD.autD_true.2.2.1
+private theorem cert9_gen : hGenCheck () = true := CertificateChecks.KernelTh.AutD.autD_true.2.2.2.1
 private theorem cert9_inv : invsOK 51 (dEnum ()).tabs (dEnumInv ()) = true :=
-  Certificates.certificate687009.2.2.2.2.1
+  CertificateChecks.KernelTh.AutD.autD_true.2.2.2.2.1
 private theorem cert9_cover : cover24Check () = true :=
-  Certificates.certificate687009.2.2.2.2.2.1
-private theorem cert9_aut : autCheck () = true := Certificates.certificate687009.2.2.2.2.2.2
+  CertificateChecks.KernelTh.AutD.autD_true.2.2.2.2.2.1
+private theorem cert9_aut : autCheck () = true := CertificateChecks.KernelTh.AutD.autD_true.2.2.2.2.2.2
 
 theorem mem_outList (k : OutD) : k ∈ outList := by
   obtain ⟨k, b⟩ := k
@@ -176,7 +177,7 @@ theorem partnerP (k : Twist) (x : ↥DP) :
     have hk := hc k (by cases k <;> simp)
     have hmt := tabRep_wTab tabRep_dP tabRep_letInv (mWord k)
     have hmi := tabRep_wTab tabRep_dP tabRep_letInv (FreeGroup.invRev (mWord k))
-    rw [wprod_invRev] at hmi
+    rw [OddStandard.ChengHeld.Model.wprod_invRev] at hmi
     have hl := ((tabRep_piP (k, false)).comp (tabRep_dP j)).comp (tabRep_piP_inv (k, false))
     have hr := ((tabRep_iotaP0.comp (((tabRep_piP (k, true)).comp
       ((hmi.comp (tabRep_dP j)).comp hmt)).comp (tabRep_piP_inv (k, true)))).comp
@@ -223,7 +224,7 @@ theorem tabRep_hP_inv : ∀ i : Fin 2,
     TabRep (#[hInv 0, hInv 1] : Array Tab)[i.val]! ((hP i : ↥DP) : Equiv.Perm (Fin 51))⁻¹ := by
   intro i
   have h := fun i => tabRep_wTab_dP (FreeGroup.invRev (hW i))
-  simp only [wprod_invRev, Subgroup.coe_inv] at h
+  simp only [OddStandard.ChengHeld.Model.wprod_invRev, Subgroup.coe_inv] at h
   fin_cases i
   · exact h 0
   · exact h 1
@@ -264,14 +265,14 @@ theorem tabRep_hTab (i : Fin 2) : TabRep (hTab i) ((hP i : ↥DP) : Equiv.Perm (
 
 theorem tabRep_hInv (i : Fin 2) : TabRep (hInv i) (((hP i)⁻¹ : ↥DP) : Equiv.Perm (Fin 51)) := by
   have h := tabRep_wTab_dP (FreeGroup.invRev (hW i))
-  rwa [wprod_invRev] at h
+  rwa [OddStandard.ChengHeld.Model.wprod_invRev] at h
 
 theorem tabRep_x1Tab : TabRep (x1Tab ()) ((x1P : ↥DP) : Equiv.Perm (Fin 51)) :=
   tabRep_wTab_dP x1W
 
 theorem tabRep_x1Inv : TabRep (x1Inv ()) ((x1P⁻¹ : ↥DP) : Equiv.Perm (Fin 51)) := by
   have h := tabRep_wTab_dP (FreeGroup.invRev x1W)
-  rwa [wprod_invRev] at h
+  rwa [OddStandard.ChengHeld.Model.wprod_invRev] at h
 
 theorem tabRep_twTab (k : OutD) (i : Fin 2) :
     TabRep (twTab k i) ((fP k (hP i) : ↥DP) : Equiv.Perm (Fin 51)) := by
@@ -291,7 +292,7 @@ theorem exists_of_autPairOK {xt xit : Tab} {x₀ : ↥DP}
     exact invsOK_spec cert9_inv hi hyi
   have h := hpair i hi
   rw [autPairOK] at h
-  simp only [Bool.or_eq_true, Bool.not_eq_true', List.any_eq_true, anyBelow_eq_true,
+  simp only [Bool.or_eq_true, Bool.not_eq_true', List.any_eq_true, KS.MaxD2.anyBelow_iff,
     Bool.and_eq_true] at h
   rcases h with h | ⟨f, hf, mi, hmi, h1, h2⟩
   · exfalso
@@ -372,11 +373,11 @@ theorem autP (α : ↥DP ≃* ↥DP) : ∃ (k : OutD) (m : ↥DP), ∀ x, α x =
     exact ⟨(key 24).2 h24.1, fun h => h24.2.1 ((key 12).1 h), fun h => h24.2.2 ((key 8).1 h)⟩
   obtain ⟨i, hi, hXi⟩ := enumerates_DP.exists_pos (α (hP 0)).2
   have hc := cert9_cover
-  simp only [cover24Check, Bool.and_eq_true, allBelow_eq_true, Bool.or_eq_true,
+  simp only [cover24Check, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, Bool.or_eq_true,
     Bool.not_eq_true'] at hc
   obtain ⟨⟨ho0, ho1⟩, hall⟩ := hc
   have ha := cert9_aut
-  simp only [autCheck, allBelow_eq_true, Bool.and_eq_true] at ha
+  simp only [autCheck, KS.BfsReplay.allBelow_iff, Bool.and_eq_true] at ha
   have hord := (ord24_iff hXi).2 hX24
   have hA : ∀ a ∈ Set.range dP, ∃ j < letArr.size, TabRep letArr[j]! a := by
     rintro _ ⟨j, rfl⟩

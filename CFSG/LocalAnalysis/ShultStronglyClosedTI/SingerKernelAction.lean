@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SingerMinimalBlock
 public import CFSG.Permutation.BurnsideSchur.Main
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public noncomputable section
 

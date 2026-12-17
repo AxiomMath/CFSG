@@ -118,13 +118,13 @@ theorem card_modEq_one_of_cube (B : Subgroup V) (β : MulAut V) (hβ : ∀ v, β
     ext s
     rw [pow_one, permNontrivial_pow_apply, hβ3 s.1 s.2.1]
     rfl
-  have hsupp : f.supportᶜ = ∅ := by
+  have hsupp : f.supportFinsetᶜ = ∅ := by
     ext s
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, ne_eq, not_not,
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, ne_eq, not_not,
       Finset.notMem_empty, iff_false]
     intro hs
     exact s.2.2 (hβfix s.1 s.2.1 (congrArg Subtype.val hs))
-  have hmod := Equiv.Perm.card_compl_support_modEq hf3
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hf3
   rw [hsupp, Finset.card_empty] at hmod
   have hcard : Nat.card B = Fintype.card {v : V // v ∈ B ∧ v ≠ 1} + 1 := by
     rw [← Nat.card_eq_fintype_card, card_nontrivial]

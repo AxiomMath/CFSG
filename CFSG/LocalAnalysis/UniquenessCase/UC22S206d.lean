@@ -4,6 +4,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYMinimalCoprimeAction
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -110,9 +111,9 @@ theorem uc22s206d_card_le {W : Type*} [Group W] [Finite W] [Nontrivial W]
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_left (mem_zpowers _))
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
   calc Nat.card W = Nat.card (⊤ : Subgroup W) := card_top.symm
     _ ≤ Nat.card ↥(zpowers v ⊔ zpowers (σ v) ⊔ zpowers (σ (σ v))) := card_le_of_le hle
     _ ≤ Nat.card ↥(zpowers v ⊔ zpowers (σ v)) * Nat.card (zpowers (σ (σ v))) :=
@@ -141,7 +142,7 @@ theorem uc22s206d_comm {P : Type*} [Group P] (σ : P →* P)
     ⁅a, σ a⁆ = 1 ∧ ⁅a, σ (σ a)⁆ = 1 := by
   have hmul : ∀ x y w : P, ⁅x, y * w⁆ = ⁅x, y⁆ * ⁅x, w⁆ := by
     intro x y w
-    rw [commutatorElement_mul_right_eq, mem_center_iff.mp (hZ x w) y, mul_inv_cancel_right]
+    rw [commutatorElement_mul_right', mem_center_iff.mp (hZ x w) y, mul_inv_cancel_right]
   have hcz : ∀ x : P, ⁅x, z⁆ = 1 := fun x =>
     commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hz x)
   have hsw : ∀ x y : P, ⁅y, x⁆ = ⁅x, y⁆⁻¹ := fun x y => (commutatorElement_inv x y).symm
@@ -473,8 +474,8 @@ theorem uc22s206d_lift {K Q Γ : Type*} [Group K] [Finite K] [Group Q] [Group Γ
     (by rw [hX₀]; exact ⟨10, rfl⟩)
   have hsinj : Function.Injective s := fun a b hab =>
     Subtype.ext (by rw [← hs a, ← hs b, hab])
-  set qx : ↥(zpowers y₀ ⊔ zpowers x₀) := ⟨x₀, mem_sup_right (mem_zpowers x₀)⟩ with hqx
-  set qy : ↥(zpowers y₀ ⊔ zpowers x₀) := ⟨y₀, mem_sup_left (mem_zpowers y₀)⟩ with hqy
+  set qx : ↥(zpowers y₀ ⊔ zpowers x₀) := ⟨x₀, Subgroup.mem_sup_right (mem_zpowers x₀)⟩ with hqx
+  set qy : ↥(zpowers y₀ ⊔ zpowers x₀) := ⟨y₀, Subgroup.mem_sup_left (mem_zpowers y₀)⟩ with hqy
   have hq : qx * qy * qx⁻¹ = qy ^ 2 := Subtype.ext hxy₀
   have hox : orderOf (s qx) = 3 := by rw [orderOf_injective s hsinj qx, orderOf_mk]; exact hx₀
   have hoy : orderOf (s qy) = 7 := by rw [orderOf_injective s hsinj qy, orderOf_mk]; exact hy₀

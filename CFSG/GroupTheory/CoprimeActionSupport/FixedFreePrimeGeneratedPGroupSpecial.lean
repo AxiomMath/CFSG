@@ -6,7 +6,6 @@ meta import Lean.Elab.Tactic.NormCast
 public import CFSG.LocalAnalysis.RankThreeUC.Section3.CoprimeSpecialGroups.CommPowPow
 public import CFSG.GroupTheory.CoprimeActionSupport.FixedFreeNormalizerScalarExtension
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts

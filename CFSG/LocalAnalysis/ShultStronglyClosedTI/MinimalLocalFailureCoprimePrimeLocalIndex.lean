@@ -157,7 +157,7 @@ theorem coprime_local_pair_index_at
       _ = t * x₀ * a := by group
   have htAY : t * x₀ ∈ Y := hCY htACA
   have hYH : ¬ Y ≤ H := fun hle =>
-    CyclicSemiregular.rightPairFlipFiber_not_mem hbeta htAfiber (hle htAY)
+    ProperTwoGeneratedCore.HighRankPair.not_mem_of_mem_rightPairFlipFiber hbeta htAfiber (hle htAY)
   have hX₀ : X ⊓ CA ≤ H ⊓ Y := fun x hx =>
     ⟨pairPointStabilizer_le_point H beta (hXB hx.1), hCY hx.2⟩
   have htrans : ∀ a ∈ ((Q ⊓ Y : Subgroup G) : Set G) \ {1},

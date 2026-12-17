@@ -495,7 +495,7 @@ private def k0shapeTagRank (fam : LargeEvenLieTag) (r tw : ℕ) : LargeEvenLieTa
   | .B2der => (.C, 2)
   | _ => (fam, 0)
 
-private lemma k0shape_insertBy_perm {α : Type} (le : α → α → Bool) (a : α) (l : List α) :
+public lemma k0shape_insertBy_perm {α : Type} (le : α → α → Bool) (a : α) (l : List α) :
     (k0InsertBy le a l).Perm (a :: l) := by
   induction l with
   | nil => simp [k0InsertBy]
@@ -505,7 +505,7 @@ private lemma k0shape_insertBy_perm {α : Type} (le : α → α → Bool) (a : �
       · exact List.Perm.refl _
       · exact (List.Perm.cons b ih).trans (List.Perm.swap a b bs)
 
-private lemma k0shape_sortBy_perm {α : Type} (le : α → α → Bool) (l : List α) :
+public lemma k0shape_sortBy_perm {α : Type} (le : α → α → Bool) (l : List α) :
     (k0SortBy le l).Perm l := by
   induction l with
   | nil => simp [k0SortBy]
@@ -818,3 +818,257 @@ example : (↑((ggKacTable .E6 false 3 1).map (GGKacDatum.shape 1)) :
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggKacTable_shape_transfer {T : GGKacType} {tw : Bool} {n n₀ : ℕ}
+    (hshape : (↑((ggKacTable T tw 3 n).map (GGKacDatum.shape n)) :
+        Multiset (Multiset (LargeEvenLieTag × ℕ × ℕ) × ℕ × ℕ)) =
+      ↑((ggKacTable T tw 3 n₀).map (GGKacDatum.shape n₀)))
+    {D : GGKacDatum} (hD : D ∈ ggKacTable T tw 3 n) {o : GGKacOrbit}
+    (ho : o ∈ D.orbits) :
+    ∃ D' ∈ ggKacTable T tw 3 n₀, ∃ o' ∈ D'.orbits,
+      ggKacShapeLabel n o.lab = ggKacShapeLabel n₀ o'.lab := by
+  have hmem : GGKacDatum.shape n D ∈
+      (↑((ggKacTable T tw 3 n).map (GGKacDatum.shape n)) :
+        Multiset (Multiset (LargeEvenLieTag × ℕ × ℕ) × ℕ × ℕ)) :=
+    Multiset.mem_coe.mpr (List.mem_map.mpr ⟨D, hD, rfl⟩)
+  rw [hshape] at hmem
+  obtain ⟨D', hD'mem, hD'eq⟩ := List.mem_map.mp (Multiset.mem_coe.mp hmem)
+  have hshapeOrb : ggKacShapeLabel n o.lab ∈
+      (↑(D.orbits.map (fun o => ggKacShapeLabel n o.lab)) :
+        Multiset (LargeEvenLieTag × ℕ × ℕ)) :=
+    Multiset.mem_coe.mpr (List.mem_map.mpr ⟨o, ho, rfl⟩)
+  have hfst : (↑(D.orbits.map (fun o => ggKacShapeLabel n o.lab)) :
+        Multiset (LargeEvenLieTag × ℕ × ℕ)) =
+      ↑(D'.orbits.map (fun o => ggKacShapeLabel n₀ o.lab)) := by
+    have h := congrArg Prod.fst hD'eq
+    simpa [GGKacDatum.shape] using h.symm
+  rw [hfst] at hshapeOrb
+  obtain ⟨o', ho', heqo⟩ := List.mem_map.mp (Multiset.mem_coe.mp hshapeOrb)
+  exact ⟨D', hD'mem, o', ho', heqo.symm⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.E6Centralizer1585
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+
+public lemma ltrv4d1_label_lab (fam : LargeEvenLieTag) (rank twv m : ℕ) (hm : m ≠ 1) :
+    (k0LabelOf fam rank twv m).lab =
+      ⟨(k0LabelOf fam rank twv 2).lab.tag, (k0LabelOf fam rank twv 2).lab.rank, m⟩ := by
+  cases fam <;> simp only [k0LabelOf] <;> split_ifs <;> simp_all
+
+end CFSG.StandardType.E6Centralizer1585
+
+namespace CFSG.StandardType.GGK0LQ
+
+public theorem lk0xlqroots_marks_pos (T : GGKacType) (i : Fin (k0DiagOf T).marks.length) :
+    0 < (k0DiagOf T).marks.getD i.val 0 := by
+  cases T <;> fin_cases i <;> decide
+
+end CFSG.StandardType.GGK0LQ
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ltrn2c_type_eq {labX : LargeEvenLabel} {T : GGKacType} {tw : Bool}
+    {T0 : GGKacType} {tw0 : Bool} (h : ggKacTypeOfLabel labX = some (T, tw))
+    (h0 : ggKacTypeOfLabel labX = some (T0, tw0)) : T = T0 ∧ tw = tw0 := by
+  have h' := Option.some.inj (h.symm.trans h0)
+  exact ⟨congrArg Prod.fst h', congrArg Prod.snd h'⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ltqD4s_shape_of {n : ℕ} {lab : LargeEvenLabel} (htag : lab.tag = .D)
+    (hrank : lab.rank = 4) : ggKacShapeLabel n lab = (.D, 4, lab.n / n) := by
+  unfold ggKacShapeLabel
+  rw [htag, hrank]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.GGK0MarkedKacIface1587
+
+public theorem k0RepsAux_mem (stab : List (List ℕ)) (base : List ℕ) :
+    ∀ (fuel : ℕ) (as seenF acc : List (List ℕ)), (∀ a ∈ as, a ∈ stab) →
+      ∀ rho ∈ k0RepsAux stab base fuel as seenF acc,
+        (∃ a ∈ stab, rho = k0pMul a base) ∨ rho ∈ acc := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro as seenF acc _ rho hrho
+      exact Or.inr hrho
+  | succ fuel ih =>
+      intro as seenF acc hsub rho hrho
+      cases as with
+      | nil => exact Or.inr hrho
+      | cons a rest =>
+          simp only [k0RepsAux] at hrho
+          split at hrho
+          · exact ih rest seenF acc (fun x hx => hsub x (by simp [hx])) rho hrho
+          · rcases ih rest _ (acc ++ [k0pMul a base]) (fun x hx => hsub x (by simp [hx]))
+              rho hrho with h | h
+            · exact Or.inl h
+            · rcases List.mem_append.mp h with h' | h'
+              · exact Or.inr h'
+              · refine Or.inl ⟨a, hsub a (by simp), ?_⟩
+                simp only [List.mem_singleton] at h'
+                exact h'
+
+end CFSG.StandardType.GGK0MarkedKacIface1587
+
+namespace CFSG.StandardType.GGK0MarkedKacIface1587
+
+public theorem k0pMul_getD (a b : List ℕ) {i : ℕ} (hi : i < b.length) :
+    (k0pMul a b).getD i 0 = a.getD (b.getD i 0) 0 := by
+  induction b generalizing i with
+  | nil => simp at hi
+  | cons x xs ih =>
+      cases i with
+      | zero => rfl
+      | succ i =>
+          have hi' : i < xs.length := by simpa using hi
+          show (xs.map (fun j => a.getD j 0)).getD i 0 = a.getD (xs.getD i 0) 0
+          exact ih hi'
+
+end CFSG.StandardType.GGK0MarkedKacIface1587
+
+namespace CFSG.StandardType.GGK0MarkedKacIface1587
+
+public theorem k0BaseAux_mem {rho0 s : List ℕ} :
+    ∀ {l : List (List ℕ)} {r : List ℕ}, k0BaseAux rho0 s l = some r →
+      (∃ a0 ∈ l, r = k0pMul a0 rho0) ∧ k0pAct r s = s := by
+  intro l
+  induction l with
+  | nil => intro r h; simp [k0BaseAux] at h
+  | cons a0 rest ih =>
+      intro r h
+      simp only [k0BaseAux] at h
+      split at h
+      · rename_i hact
+        simp only [Option.some.injEq] at h
+        exact ⟨⟨a0, by simp, h.symm⟩, h ▸ hact⟩
+      · obtain ⟨⟨a0', ha0', heq⟩, hact⟩ := ih h
+        exact ⟨⟨a0', by simp [ha0'], heq⟩, hact⟩
+
+end CFSG.StandardType.GGK0MarkedKacIface1587
+
+namespace CFSG.StandardType.GGK0LQ
+
+public theorem lqKindD_autOrder_eq_one (c rk : List ℕ)
+    (hfix : ∀ i ∈ c, rk.getD i 0 = i) : k0AutOrder c rk = 1 := by
+  have hall : c.all (fun i => decide (rk.getD i 0 = i)) = true := by
+    rw [List.all_eq_true]
+    intro i hi
+    rw [hfix i hi]
+    simp
+  rw [show k0AutOrder c rk = k0AutOrder.go c rk 1 rk (c.length + 1) from rfl]
+  rw [show c.length + 1 = Nat.succ c.length from rfl]
+  simp only [k0AutOrder.go]
+  rw [ite_eq_left hall]
+
+end CFSG.StandardType.GGK0LQ
+
+namespace CFSG.StandardType.GGK0LQ
+
+public theorem lqKindE_k0pPow_go (a : List ℕ) (f : ℕ) (acc : List ℕ) :
+    k0pPow.go a f acc = acc.map ((fun j => a.getD j 0)^[f]) := by
+  induction f generalizing acc with
+  | zero => simp only [k0pPow.go, Function.iterate_zero, List.map_id]
+  | succ f ih =>
+      rw [show k0pPow.go a (f+1) acc = k0pPow.go a f (k0pMul a acc) from rfl, ih]
+      unfold k0pMul
+      rw [List.map_map]
+      congr 1
+
+end CFSG.StandardType.GGK0LQ
+
+namespace CFSG.StandardType.GGK0MarkedKacIface1587
+
+public theorem k0_marks_zero (T : GGKacType) :
+    (k0DiagOf T).marks.getD 0 0 = 1 := by
+  cases T <;> decide
+
+end CFSG.StandardType.GGK0MarkedKacIface1587
+
+namespace CFSG.StandardType
+
+public lemma ggKacShGo_head (img : List ℕ → List ℕ) (c : List ℕ) :
+    ∀ (f : ℕ) (cur : List ℕ) (acc : List (List ℕ)), acc ≠ [] → acc.headD [] = c →
+      (k0CompOrbit.go img c f cur acc).headD [] = c := by
+  intro f
+  induction f with
+  | zero => intro cur acc _ h; exact h
+  | succ f ih =>
+      intro cur acc hne h
+      simp only [k0CompOrbit.go]
+      split
+      · exact h
+      · refine ih (img cur) (acc ++ [cur]) ?_ ?_
+        · cases acc with
+          | nil => exact absurd rfl hne
+          | cons a as => simp
+        · cases acc with
+          | nil => exact absurd rfl hne
+          | cons a as =>
+              simp only [List.headD_cons] at h ⊢
+              exact h
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.GGK0MarkedKacIface1587
+
+public theorem k0Reps_mem {stab : List (List ℕ)} {base rho : List ℕ}
+    (h : rho ∈ k0Reps stab base) : ∃ a ∈ stab, rho = k0pMul a base := by
+  rcases k0RepsAux_mem stab base (stab.length + 1) stab [] [] (fun x hx => hx) rho h with
+    h' | h'
+  · exact h'
+  · simp at h'
+
+end CFSG.StandardType.GGK0MarkedKacIface1587
+
+namespace CFSG.StandardType.GGK0LQ
+
+public theorem lqKindE_k0pPow_length (a : List ℕ) (n : ℕ) :
+    (k0pPow a n).length = a.length := by
+  rw [show k0pPow a n = k0pPow.go a n (k0pId a.length) from rfl, lqKindE_k0pPow_go]
+  simp [k0pId]
+
+end CFSG.StandardType.GGK0LQ
+
+namespace CFSG.StandardType
+
+public lemma ggKacShCompOrbit_head (img : List ℕ → List ℕ) (fuel : ℕ) (c : List ℕ) :
+    (k0CompOrbit img fuel c).headD [] = c := by
+  unfold k0CompOrbit
+  exact ggKacShGo_head img c fuel (img c) [c] (by simp) rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggKacShCompOrbits_head (img : List ℕ → List ℕ) (fuel : ℕ) :
+    ∀ (cs seen : List (List ℕ)) (orb : List (List ℕ)),
+      orb ∈ k0CompOrbits img fuel cs seen → orb.headD [] ∈ cs := by
+  intro cs
+  induction cs with
+  | nil => intro seen orb h; simp [k0CompOrbits] at h
+  | cons c rest ih =>
+      intro seen orb h
+      simp only [k0CompOrbits] at h
+      split at h
+      · exact List.mem_cons_of_mem _ (ih seen orb h)
+      · simp only [List.mem_cons] at h
+        rcases h with rfl | h
+        · rw [ggKacShCompOrbit_head]; exact List.mem_cons_self ..
+        · exact List.mem_cons_of_mem _ (ih (seen ++ k0CompOrbit img fuel c) orb h)
+
+end CFSG.StandardType

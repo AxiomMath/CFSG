@@ -30,7 +30,7 @@ theorem comm_A_A' {a a' : G} (ha : a ∈ W ⊓ Q) (ha' : a' ∈ conjSub g W ⊓ 
     Vert.Hyp.D_le_T h.vh h.hg (Subgroup.commutator_mem_commutator ha ha')
   have hTN := Vert.Hyp.le_normalizer_T h.vh h.hg h.hyg h.hyS
   have hTg : conjSub g (W ⊓ conjSub g M) = W ⊓ conjSub g M :=
-    conjSub_eq_of_mem_normalizer (hTN h.hg)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hTN h.hg)
   have hTWg : W ⊓ conjSub g M ≤ conjSub g W := Vert.Hyp.T_le_conjSub h.vh h.hgg hTg
   have hrW : ⁅a, a'⁆ ∈ W := hmem.1
   have hrWg : ⁅a, a'⁆ ∈ conjSub g W := hTWg hmem

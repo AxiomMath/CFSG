@@ -175,14 +175,14 @@ theorem FS79Hyp.K_comm_J (h : FS79Hyp b t b₁ b₂ J) {k j : H}
     refine h.eq_bot_of_normal_in_J inf_le_left ?_ ?_
     · intro j' hj' x hx
       exact ⟨J.mul_mem (J.mul_mem hj' hx.1) (J.inv_mem hj'),
-        L14.Opp_conj_mem (h.J_le_Nor hj') hx.2⟩
+        FF79.m42_Opp_conj_mem (h.J_le_Nor hj') hx.2⟩
     · intro h360
       have h3 : 3 ∣ Nat.card ↥(J ⊓ K) := (show 3 ∣ 360 by norm_num).trans h360
       have hcop : Nat.Coprime 3 (Nat.card ↥(J ⊓ K)) :=
         (L14.Opp_coprime 3 _).coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hcop h3
   have hkJ : k * j * k⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (h.N_le_NJ (hKN hk)) j).mp hj
-  have hjk : j * k⁻¹ * j⁻¹ ∈ K := L14.Opp_conj_mem (h.J_le_Nor hj) (K.inv_mem hk)
+  have hjk : j * k⁻¹ * j⁻¹ ∈ K := FF79.m42_Opp_conj_mem (h.J_le_Nor hj) (K.inv_mem hk)
   have hw : (k * j * k⁻¹) * j⁻¹ ∈ J ⊓ K := by
     refine ⟨J.mul_mem hkJ (J.inv_mem hj), ?_⟩
     have : (k * j * k⁻¹) * j⁻¹ = k * (j * k⁻¹ * j⁻¹) := by group
@@ -210,7 +210,7 @@ theorem FS79Hyp.K_inf_Y (h : FS79Hyp b t b₁ b₂ J) :
     exact Subgroup.mem_bot.mpr (Opp_eq_one_of_pow_three hwK this)
   · exfalso
     have hcomm : b * w * b⁻¹ * w⁻¹ ∈ K :=
-      K.mul_mem (L14.Opp_conj_mem (mem_Nor_self b) hwK) (K.inv_mem hwK)
+      K.mul_mem (FF79.m42_Opp_conj_mem (mem_Nor_self b) hwK) (K.inv_mem hwK)
     have htb : t * b⁻¹ * t⁻¹ = b := by
       have := congrArg (fun x => x⁻¹) h.inv_b
       simpa [mul_inv_rev, mul_assoc] using this
@@ -330,7 +330,7 @@ theorem FS79Hyp.rho_mul (h : FS79Hyp b t b₁ b₂ J) {n n' : H} (hn : n ∈ Nor
   refine h.rho_eq ((Nor (Subgroup.zpowers b)).mul_mem hn hn')
     (Subgroup.mul_mem _ hr hr') ?_
   have hconj : h.rho n * (n' * (h.rho n')⁻¹) * (h.rho n)⁻¹ ∈ Opp 3 (Nor (Subgroup.zpowers b)) :=
-    L14.Opp_conj_mem (h.M0_le_Nor hr) hrk'
+    FF79.m42_Opp_conj_mem (h.M0_le_Nor hr) hrk'
   have := (Opp 3 (Nor (Subgroup.zpowers b))).mul_mem hrk hconj
   have e : n * (h.rho n)⁻¹ * (h.rho n * (n' * (h.rho n')⁻¹) * (h.rho n)⁻¹) =
       n * n' * (h.rho n * h.rho n')⁻¹ := by group

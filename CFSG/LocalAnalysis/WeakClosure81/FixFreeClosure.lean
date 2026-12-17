@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.PerfectNormalConjugate
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +32,7 @@ theorem fixFree_closure_facts {V T J X₁ U : Subgroup G}
   have hTJ : T ≤ normalizer (J : Set G) := hTX.trans hXJ
   have hCV : V ⊓ centralizer (T : Set G) ≠ ⊥ := by
     intro hbot
-    refine uc22p22na_inf_center_ne_bot hT.isPGroup hVT hTV hV1 (le_bot_iff.1 ?_)
+    refine inf_center_ne_bot' hT.isPGroup hVT hTV hV1 (le_bot_iff.1 ?_)
     rw [← hbot]
     exact inf_le_inf_left V inf_le_right
   have hUne : U ≠ ⊥ := by
@@ -66,7 +68,7 @@ theorem fixFree_closure_facts {V T J X₁ U : Subgroup G}
   have hKJ : J ⊓ centralizer (U : Set G) = pCoreOf 2 J := by
     have hJN : J ≤ normalizer (Subgroup.centralizer (U : Set G) : Set G) :=
       (hJX.trans hXU).trans
-        (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup U)
+        (normalizer_le_centralizer_normalizer U)
     have hJnormK : J ≤ normalizer ((J ⊓ centralizer (U : Set G)) : Set G) :=
       (le_inf Subgroup.le_normalizer hJN).trans Subgroup.inf_normalizer_le_normalizer_inf
     have hKn : ((J ⊓ centralizer (U : Set G)).subgroupOf J).Normal :=
@@ -114,7 +116,7 @@ theorem fixFree_closure_facts {V T J X₁ U : Subgroup G}
     rw [hKdef]
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
       ((le_inf Subgroup.le_normalizer
-        (hXU.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup U))).trans
+        (hXU.trans (normalizer_le_centralizer_normalizer U))).trans
           Subgroup.inf_normalizer_le_normalizer_inf)
   have hK2 : IsPGroup 2 K := by
     obtain ⟨a, ha⟩ := ((CFSG.LieType.BorelTits.pCore_isPGroup (r := 2) (G := ↥J)).map

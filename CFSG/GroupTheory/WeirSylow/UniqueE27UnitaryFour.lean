@@ -9,22 +9,19 @@ import CFSG.GH74.Generic.S1.RCard
 import CFSG.ClassicalInvolution.Asc77.AscSCH03
 import CFSG.GH74.Statements
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Exceptional.E6E7
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.RankThree.CentralLift.ClassicalScalarCover
 import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 import CFSG.ThirdParty.BrauerInduction.Background.Group.InternalDirectProduct
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +49,7 @@ theorem uniqueElemSylow_statedSU_four {q : ℕ} {K : Type} [Field K] [Finite K]
         zify [h1, h2]
         ring⟩
     exact key _ hq2
-  obtain ⟨m, hm⟩ := exists_units_orderOf_eq_of_dvd (K := K) hdvd
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := K) hdvd
   have hW := isWreathThree_glFourWreathFactor ha1 hm
   have hmq : m ^ (ℓ ^ f + 1) = 1 :=
     orderOf_dvd_iff_pow_eq_one.1 (hm ▸ Nat.ordProj_dvd _ _)

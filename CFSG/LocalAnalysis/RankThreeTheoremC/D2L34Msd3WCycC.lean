@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -59,16 +60,6 @@ theorem r3_le (L : Subgroup Ω) : r3 L ≤ L := (Subgroup.closure_le L).2 fun _ 
 theorem r3_le_zcl {I : Finset (Subgroup Ω)} {L : Subgroup Ω} (hL : L ∈ I) : r3 L ≤ zcl I :=
   (Subgroup.closure_le _).2 fun _ hx => Subgroup.subset_closure ⟨L, hL, hx.1, hx.2⟩
 
-theorem mem_map_conj_iff_aux (g : Ω) (A : Subgroup Ω) (x : Ω) :
-    x ∈ A.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ A := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-theorem conjAut_eq_map_conj {W : Type*} [CommGroup W] (g : MulAut W) (A : Subgroup (MulAut W)) :
-    B1.conjAut g A = A.map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [B1.mem_conjAut, mem_map_conj_iff_aux]
-
 theorem conj_pow_three_eq_one (g : Ω) {y : Ω} (hy : y ^ 3 = 1) : (g * y * g⁻¹) ^ 3 = 1 := by
   have h3 : y * y * y = 1 := by rw [← pow_three']; exact hy
   calc (g * y * g⁻¹) ^ 3 = g * (y * y * y) * g⁻¹ := by
@@ -82,7 +73,7 @@ theorem conj_mem_r3 (g : Ω) (L : Subgroup Ω) {x : Ω} (hx : x ∈ r3 L) :
     refine (Subgroup.closure_le _).2 fun y hy => ?_
     rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     refine Subgroup.subset_closure ⟨?_, conj_pow_three_eq_one g hy.2⟩
-    rw [mem_map_conj_iff_aux]
+    rw [sec38b_mem_map_conj]
     simpa [mul_assoc] using hy.1
   have := h hx
   rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
@@ -95,7 +86,7 @@ theorem zcl_conj_mem {I : Finset (Subgroup Ω)} {g : Ω}
     rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     refine Subgroup.subset_closure ⟨L.map (MulAut.conj g).toMonoidHom, hg L hL, ?_,
       conj_pow_three_eq_one g hy3⟩
-    rw [mem_map_conj_iff_aux]
+    rw [sec38b_mem_map_conj]
     simpa [mul_assoc] using hyL
   have := h hz
   rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this

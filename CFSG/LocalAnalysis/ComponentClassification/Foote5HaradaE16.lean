@@ -66,7 +66,7 @@ theorem harE16_mul_self_of_mem_sup {A B : Subgroup G}
       one_mem' := ⟨(A ⊔ B).one_mem, mul_one 1⟩
       inv_mem' := fun {x} hx => ⟨(A ⊔ B).inv_mem hx.1, by rw [← mul_inv_rev, hx.2, inv_one]⟩ }
   have hle : A ⊔ B ≤ H :=
-    sup_le (fun a ha => ⟨mem_sup_left ha, hA a ha⟩) (fun b hb => ⟨mem_sup_right hb, hB b hb⟩)
+    sup_le (fun a ha => ⟨Subgroup.mem_sup_left ha, hA a ha⟩) (fun b hb => ⟨Subgroup.mem_sup_right hb, hB b hb⟩)
   exact (hle hy).2
 
 end CFSG.ComponentClassification.Foote5

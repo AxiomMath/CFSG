@@ -12,6 +12,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import CFSG.Quasithin.Vol2.GoldschmidtF45RuArr
 public import CFSG.Quasithin.Vol2.GoldschmidtF45RuModel
 public import CFSG.Quasithin.Recognition.RuTypeJ47Cert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 
@@ -89,7 +90,7 @@ theorem card_twoF4S : Nat.card twoF4S = 4096 := by
   have h2 : (titsS.subgroupOf twoF4S).index = 2 :=
     relIndex_extSub (fun hq => tπ_not_mem_D (titsS_le_titsD hq))
   have hle : titsS ≤ twoF4S := le_extSub
-  rw [h2, card_subgroupOf_eq hle, (titsQS_facts).2.2.2] at h
+  rw [h2, natCard_subgroupOf hle, (titsQS_facts).2.2.2] at h
   omega
 
 end CFSG.Quasithin.H13.F431.TwoF4

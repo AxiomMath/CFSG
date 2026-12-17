@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.BaseFacts
 public import CFSG.GF2Type.Smith1979W3.Cert690.Tab
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_mem_O_map_to_b0 (hb : censusBase minus () = true) {b : V₀}
   have hn0 : n ≠ 0 := by
     intro hn
     apply hb0
-    rw [← hbvec, hn, vec_zero]
+    rw [← hbvec, hn, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero]
   have hmem : n ∈ singOf minus := mem_singOf.mpr ⟨hn64, hn0, hqB⟩
   have hmem' : n ∈ (singOf minus).toList := by
     rw [Array.mem_toList_iff]; exact hmem
@@ -46,7 +47,7 @@ theorem exists_mem_O_map_to_b0 (hb : censusBase minus () = true) {b : V₀}
   have hk' : k < (singOf minus).size := by
     rw [← Array.length_toList]; exact hk
   have hsing' : (singOf minus)[k]! = n := by
-    rw [array_getElem!_eq_getElem hk']
+    rw [Sp43.getElem!_eq hk']
     rw [← Array.getElem_toList (by simpa [Array.length_toList] using hk)]
     exact hsing
   have ht := htrans

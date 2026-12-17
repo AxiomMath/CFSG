@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3Datum
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpTrans
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Datum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,23 +15,10 @@ section Img
 
 variable {X G : Type} [Group X] [Group G] {N : Subgroup X} (b : ↥N →* G)
 
-theorem subgroupOf_inf' (Y Z N : Subgroup X) :
-    (Y ⊓ Z).subgroupOf N = Y.subgroupOf N ⊓ Z.subgroupOf N := by
-  ext x; simp [Subgroup.mem_subgroupOf]
-
-theorem subgroupOf_map_subtype_self (Y : Subgroup N) : (Y.map N.subtype).subgroupOf N = Y := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subgroup.subtype_apply]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [this] at hy
-  · intro hx; exact ⟨x, hx, rfl⟩
-
 theorem subImg_inf' (hb : Function.Injective b) (Y Z : Subgroup X) :
     subImg b (Y ⊓ Z) = subImg b Y ⊓ subImg b Z := by
   unfold subImg
-  rw [subgroupOf_inf', Subgroup.map_inf _ _ _ hb]
+  rw [inf_subgroupOf', Subgroup.map_inf _ _ _ hb]
 
 theorem subImg_le_range (Y : Subgroup X) : subImg b Y ≤ b.range := fun g hg => by
   obtain ⟨x, hx, -, rfl⟩ := mem_subImg.mp hg
@@ -52,7 +40,7 @@ theorem exists_pullback {A : Subgroup G} (hA : A ≤ b.range) : ∃ Y : Subgroup
   refine ⟨(A.comap b).map N.subtype, ?_, ?_⟩
   · rintro _ ⟨y, -, rfl⟩; exact y.2
   · unfold subImg
-    rw [subgroupOf_map_subtype_self, Subgroup.map_comap_eq_self hA]
+    rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq, Subgroup.map_comap_eq_self hA]
 
 theorem subImg_conjSub (m : X) (hm : m ∈ N) (Y : Subgroup X) :
     conjSub (b ⟨m, hm⟩) (subImg b Y) = subImg b (conjSub m Y) := by
@@ -123,12 +111,12 @@ theorem Frame.transport {S Q₁ Q₂ : Subgroup X} (F : Frame S Q₁ Q₂) (hS :
   have hcS : centerOf (subImg b S) = subImg b (centerOf S) := subImg_centerOf hb hS
   have hea : ∀ {Q : Subgroup X}, Q ≤ N → IsElemAbelian 2 Q → IsElemAbelian 2 (subImg b Q) := by
     intro Q hQ hQe
-    rw [F7.isElemAbelian_iff]
+    rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     refine ⟨?_, ?_⟩
     · intro x hx y hy
       obtain ⟨x', hx', hxQ, rfl⟩ := mem_subImg.mp hx
       obtain ⟨y', hy', hyQ, rfl⟩ := mem_subImg.mp hy
-      exact (commute_iff_of_injective hb hy' hx').mpr (F7.isElemAbelian_comm hQe hxQ hyQ)
+      exact (commute_iff_of_injective hb hy' hx').mpr (StandardType.a8nr_comm_of_mem hQe hxQ hyQ)
     · intro x hx
       obtain ⟨x', hx', hxQ, rfl⟩ := mem_subImg.mp hx
       exact (sq_eq_one_iff_of_injective hb hx').mpr (F7.isElemAbelian_pow_eq_one hQe hxQ)
@@ -179,11 +167,11 @@ theorem Frame.transport {S Q₁ Q₂ : Subgroup X} (F : Frame S Q₁ Q₂) (hS :
       have : b ⟨x, hxN⟩ ∈ subImg b S := hA (mem_subImg_of_mem b hxN hx)
       exact (mem_subImg_apply b hb hxN).mp this
     have hYea : IsElemAbelian 2 Y := by
-      rw [F7.isElemAbelian_iff]
+      rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
       refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
       · have hxN := hYN hx
         have hyN := hYN hy
-        have := F7.isElemAbelian_comm hAe (mem_subImg_of_mem b hxN hx) (mem_subImg_of_mem b hyN hy)
+        have := StandardType.a8nr_comm_of_mem hAe (mem_subImg_of_mem b hxN hx) (mem_subImg_of_mem b hyN hy)
         exact (commute_iff_of_injective hb hyN hxN).mp this
       · have hxN := hYN hx
         exact (sq_eq_one_iff_of_injective hb hxN).mp

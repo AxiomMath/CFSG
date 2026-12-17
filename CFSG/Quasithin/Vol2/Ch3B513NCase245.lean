@@ -11,22 +11,9 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
 variable {W : Type} [CommGroup W]
 
-theorem mem_commV_of_commute {H : Subgroup (MulAut W)} {a : MulAut W}
-    (ha : ∀ h ∈ H, a * h = h * a) {v : W} (hv : v ∈ commV H) : a v ∈ commV H := by
-  have hle : commV H ≤ (commV H).comap a.toMonoidHom := by
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨h, hh, w, rfl⟩
-    show a (h w * w⁻¹) ∈ commV H
-    rw [map_mul, map_inv, ← MulAut.mul_apply, ha h hh, MulAut.mul_apply]
-    exact Subgroup.subset_closure ⟨h, hh, a w, rfl⟩
-  exact hle hv
-
 theorem cmHom_mem_commV {H : Subgroup (MulAut W)} {a : MulAut W} (ha : a ∈ H) (v : W) :
     cmHom a v ∈ commV H :=
   Subgroup.subset_closure ⟨a, ha, v, rfl⟩
-
-theorem commV_mono {H K : Subgroup (MulAut W)} (h : H ≤ K) : commV H ≤ commV K :=
-  Subgroup.closure_mono fun _ ⟨x, hx, v, hv⟩ => ⟨x, h hx, v, hv⟩
 
 theorem commute_of_fix_commV {H : Subgroup (MulAut W)}
     (hfix : ∀ h ∈ H, ∀ v ∈ commV H, h v = v) {x y : MulAut W} (hx : x ∈ H) (hy : y ∈ H) :
@@ -40,10 +27,6 @@ theorem commute_of_fix_commV {H : Subgroup (MulAut W)}
   ac_rfl
 
 variable [Finite W]
-
-theorem card_subgroup_two_pow (hW : ∀ w : W, w ^ 2 = 1) (S : Subgroup W) :
-    ∃ j, Nat.card S = 2 ^ j :=
-  (isPGroup_two_subgroup hW S).exists_card_eq
 
 theorem card_map_cmHom_sq_le (hW : ∀ w : W, w ^ 2 = 1) {a : MulAut W} (ha : a ^ 2 = 1)
     (Y : Subgroup W) (hY : ∀ y ∈ Y, a y ∈ Y) :
@@ -136,7 +119,7 @@ theorem hasGood_of_case4 (hW : ∀ w : W, w ^ 2 = 1) {G : Subgroup (MulAut W)} (
     refine ⟨v₁, hv₁, ?_⟩
     rw [map_mul, map_mul, hca, hv₂a, one_mul, mul_one]
   have hsq := card_map_cmHom_sq_le hW ha2 V₁ hV₁inv
-  obtain ⟨j, hj⟩ := card_subgroup_two_pow hW (V₁.map (cmHom a))
+  obtain ⟨j, hj⟩ := HardMathSupport.Cooperstein.Coordinator.EightFive.exists_card_subgroup_eq_two_pow hW (V₁.map (cmHom a))
   have hV₁32 : Nat.card V₁ ≤ 2 ^ 5 := by
     rcases hcard1 with h4 | h5
     · rw [h4]; norm_num
@@ -244,7 +227,7 @@ theorem hasGood_of_case5 (hW : ∀ w : W, w ^ 2 = 1) {G : Subgroup (MulAut W)} (
     exact commute_of_fix_commV hfix (ε tr01).2 (ε tr10).2
   obtain ⟨v, hv, hav⟩ := hmove
   have hle : commV (Subgroup.zpowers a) ≤ fixV (Subgroup.zpowers a) ⊓ V₁ :=
-    le_inf (commV_zpowers_le_fixV ha2 hW) (commV_mono (Subgroup.zpowers_le.2 haG₁))
+    le_inf (commV_zpowers_le_fixV ha2 hW) (GroupTheory.commV_mono_g7m (Subgroup.zpowers_le.2 haG₁))
   have hlt : fixV (Subgroup.zpowers a) ⊓ V₁ < V₁ := by
     refine lt_of_le_of_ne inf_le_right fun heq => hav ?_
     have hv' : v ∈ fixV (Subgroup.zpowers a) ⊓ V₁ := by rw [heq]; exact hv

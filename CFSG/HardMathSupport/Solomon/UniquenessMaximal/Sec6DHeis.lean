@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.GlueTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -25,9 +27,6 @@ theorem mem_Zc {R : Subgroup Q} {z : Q} : z ∈ Zc R ↔ z ∈ R ∧ ∀ r ∈ R
     exact ⟨h1, fun r hr => (h2 r hr).symm⟩
 
 theorem Zc_le (R : Subgroup Q) : Zc R ≤ R := inf_le_left
-
-theorem finite_of_le' {A B : Subgroup Q} [Finite ↥B] (h : A ≤ B) : Finite ↥A :=
-  Finite.of_injective (Subgroup.inclusion h) (Subgroup.inclusion_injective h)
 
 @[expose] def IsThreeOnePlusTwo (R : Subgroup Q) : Prop :=
   (∃ r ∈ R, ∃ s ∈ R, r * s ≠ s * r) ∧ Nat.card R = 27 ∧ ∀ g ∈ R, g ^ 3 = 1
@@ -113,7 +112,7 @@ theorem IsThreeOnePlusTwo.comm_mem_Zc {R : Subgroup Q} (h : IsThreeOnePlusTwo R)
 
 theorem IsThreeOnePlusTwo.card_sup_zpowers {R : Subgroup Q} (h : IsThreeOnePlusTwo R) {a : Q}
     (ha : a ∈ R) (hna : a ∉ Zc R) : Nat.card ↥(Zc R ⊔ Subgroup.zpowers a) = 9 := by
-  rw [card_sup_zpowers_of_pow_three_eq_one (h.2.2 a ha) hna
+  rw [card_sup_zpowers_three (h.2.2 a ha) hna
     (fun z hz => ((mem_Zc.1 hz).2 a ha)), h.card_Zc]
 
 theorem IsThreeOnePlusTwo.Zc_eq_zpowers {R : Subgroup Q} (h : IsThreeOnePlusTwo R) {a b : Q}
@@ -187,3 +186,42 @@ theorem IsThreeOnePlusTwo.closure_eq {R : Subgroup Q} (h : IsThreeOnePlusTwo R) 
     3 ^ n ≤ (N.subgroupOf H).index
 
 end CFSG.HardMathSupport.Solomon.UniquenessMaximal
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.UniquenessMaximal
+variable {G : Type} [Group G] [Finite G]
+
+public theorem i113_card_le_nine_of_max {L : Subgroup G}
+    (hmax : ∀ R : Subgroup G, R ≤ L → IsPGroup 3 ↥R →
+      (∀ S : Subgroup G, S ≤ L → IsPGroup 3 ↥S → R ≤ S → S = R) → IsThreeOnePlusTwo R)
+    {W : Subgroup G} (hWL : W ≤ L) (hW : IsElemAbelian 3 W) : Nat.card W ≤ 3 ^ 2 := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hW3 : IsPGroup 3 ↥W := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hW.2 g.1 g.2)⟩
+  obtain ⟨S, hSmem, hSmax⟩ := Set.Finite.exists_maximal
+    (s := {S : Subgroup G | S ≤ L ∧ IsPGroup 3 ↥S ∧ W ≤ S}) (Set.toFinite _) ⟨W, hWL, hW3, le_rfl⟩
+  obtain ⟨hSL, hS3, hWS⟩ := hSmem
+  have hmaxS : ∀ S' : Subgroup G, S' ≤ L → IsPGroup 3 ↥S' → S ≤ S' → S' = S := fun S' h1 h2 h3 =>
+    le_antisymm (hSmax ⟨h1, h2, hWS.trans h3⟩ h3) h3
+  obtain ⟨⟨r, hr, s, hs, hrs⟩, hcard, -⟩ := hmax S hSL hS3 hmaxS
+  have hdvd : Nat.card W ∣ 3 ^ 3 := by
+    have := Subgroup.card_dvd_of_le hWS
+    rw [hcard] at this
+    exact this
+  obtain ⟨i, hi, hWi⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
+  by_contra hgt
+  have hi3 : i = 3 := by
+    by_contra hne
+    have : i ≤ 2 := by omega
+    have : Nat.card W ≤ 3 ^ 2 := by
+      rw [hWi]
+      exact Nat.pow_le_pow_right (by norm_num) this
+    exact hgt this
+  have hWS' : W = S := Subgroup.eq_of_le_of_card_ge hWS (by rw [hcard, hWi, hi3]; norm_num)
+  have hr' : r ∈ W := by rw [hWS']; exact hr
+  have hs' : s ∈ W := by rw [hWS']; exact hs
+  exact hrs (RankThreeUC.S15.tiPair_comm hW hr' hs')
+
+end CFSG.LocalAnalysis.GLTheoremA

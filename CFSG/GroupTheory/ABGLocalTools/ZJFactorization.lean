@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem isSylowOf_sup_of_coprime [Fact p.Prime] {N Q : Subgroup G} [N.Normal]
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ
   have hp : p.Prime := Fact.out
   have hNp : ¬ p ∣ Nat.card N := (Nat.Prime.coprime_iff_not_dvd hp).mp hN
-  rw [hk, Nat.factorization_mul (pow_ne_zero k hp.ne_zero) Nat.card_pos.ne', Finsupp.add_apply,
+  rw [hk, Nat.factorization_mul (pow_ne_zero k hp.ne_zero) Nat.card_pos.ne', add_apply,
     Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hNp, add_zero]
 
@@ -123,10 +124,6 @@ end Bridges
 section ZJ
 
 variable {G : Type*} [Group G] [Finite G] [Fact p.Prime]
-
-omit [Finite G] [Fact p.Prime] in
-theorem thompsonCenter_le_self (P : Subgroup G) : thompsonCenter (G := G) P ≤ P :=
-  inf_le_left.trans (sSup_le fun _ hA => hA.1)
 
 theorem zj_factorization (hp : p ≠ 2) (hcon : IsPConstrained p G) (hst : IsPStable p G)
     (P : Sylow p G) :

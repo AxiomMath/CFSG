@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB414MC
 public import CFSG.Quasithin.Vol2.Ch11SecB414MA
 public import CFSG.Quasithin.Vol2.Ch11SecS12T
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -17,13 +22,6 @@ open Matrix
 open scoped MatrixGroups
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-omit [Finite F] [CharP F 2] in
-theorem pow_three_eq_one (hF : Nat.card F = 4) {x : F} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  have h3 : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  have := pow_card_eq_one' (G := Fˣ) (x := Units.mk0 x hx)
-  rw [h3] at this
-  simpa using congrArg Units.val this
 
 omit [Finite F] [CharP F 2] in
 theorem mem_normalizer_of_mem_Ptheta {y : PGL3 F} (hy : y ∈ Ptheta F 0) :
@@ -42,7 +40,7 @@ theorem det_eq_one_of_mem_range (hF : Nat.card F = 4) {g : GL (Fin 3) F}
     Matrix.det_mul, A.prop, one_mul, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin] at e
   rw [← e]
-  exact pow_three_eq_one hF c.ne_zero
+  exact pow_three_eq_one_of_card_four hF c.ne_zero
 
 theorem det_rhoMatG (hF : Nat.card F = 4) {g : GL (Fin 3) F}
     (hg : ProjGenLinGroup.mk g ∈ Ptheta F 0) : (rhoMatG g).det = 1 := by
@@ -57,7 +55,7 @@ theorem det_rhoMatG (hF : Nat.card F = 4) {g : GL (Fin 3) F}
     det_eq_one_of_mem_range hF (Subgroup.map_le_range (thetaP F) (parab34 F 0) hgi)
   have h00 : (g : Matrix (Fin 3) (Fin 3) F) 0 0 *
       ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0 0 = 1 := by
-    have := congrFun (congrFun (coe_mul_inv_GL g) 0) 0
+    have := congrFun (congrFun (gl_mul_inv g) 0) 0
     simp only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply_eq] at this
     rw [i10, i20, mul_zero, mul_zero, add_zero, add_zero] at this
     exact this
@@ -65,7 +63,7 @@ theorem det_rhoMatG (hF : Nat.card F = 4) {g : GL (Fin 3) F}
   rw [Matrix.det_fin_three, i10, i20] at hdeti
   rw [Matrix.det_fin_two]
   simp only [rhoMatG, Matrix.of_apply, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
-  have h3 := pow_three_eq_one hF hg00
+  have h3 := pow_three_eq_one_of_card_four hF hg00
   set a := (g : Matrix (Fin 3) (Fin 3) F) 0 0
   set X := ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 1 1 *
       ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 2 2 -
@@ -168,7 +166,7 @@ theorem rhoRef_ker (hF : Nat.card F = 4) :
     rw [MonoidHom.mem_ker]
     apply Subtype.ext
     show ((rhoRef hF p : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1
-    refine matrix_ext_mulVec fun v => ?_
+    refine mat_ext_of_mulVec fun v => ?_
     have hv : iota0 (Multiplicative.ofAdd v) ∈ pCoreOf 2 (Ptheta F 0) := by
       rw [← range_iota0 hF]
       exact ⟨_, rfl⟩
@@ -184,7 +182,7 @@ theorem rhoRef_ker (hF : Nat.card F = 4) :
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   have h1 := Subgroup.card_ker_mul_card_range (rhoRef hF)
   rw [MonoidHom.range_eq_top_of_surjective _ (rhoRef_surjective hF), Subgroup.card_top,
-    CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A.card_SL2_four hF, card_Ptheta_zero hF] at h1
+    card_sl2_four hF, card_Ptheta_zero hF] at h1
   have h2 : Nat.card ↥((pCoreOf 2 (Ptheta F 0)).subgroupOf (Ptheta F 0)) = 16 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hU).toEquiv, card_pCoreOf_Ptheta hF]
   omega

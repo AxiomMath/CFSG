@@ -99,10 +99,10 @@ theorem componentMarking_of_quotient_components
     intro h
     have he : (⟨u, hu⟩ : A) = 1 := hβinj (h.trans (map_one β).symm)
     exact hu1 (congrArg Subtype.val he)
-  have hcommJ : ⁅J, J⁆ = J := SCFourCover.commutator_eq_self_of_isComponentOf hJ
+  have hcommJ : ⁅J, J⁆ = J := ggComponent_perfect hJ
   have hJimage : IsComponentOf (J.map ψ)
       (ggAutFixedSubgroup (β ⟨u, hu⟩)) :=
-    (S2MathAs51600.centralFixedComponentTransfer_holds ψ
+    (CFSG.StandardType.S2MathAs51600.centralFixedComponentTransfer_of_normal ψ
       hψ hker u (β ⟨u, hu⟩)
       (fun x => (hβ ⟨u, hu⟩ x).symm) J hJ).1
   obtain ⟨hJN, hmark⟩ := supplier hB hBI hBcard ⟨⟨u, hu⟩, rfl⟩ hB1 hJimage

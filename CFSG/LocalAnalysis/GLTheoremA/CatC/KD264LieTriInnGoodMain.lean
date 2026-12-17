@@ -76,7 +76,7 @@ theorem triInnGoodAt_trialityModel
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective
   have hx3 : x ^ 3 = 1 :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ (by rw [map_pow, hβ3, map_one])
+    conj_injective_of_center_bot hZ (by rw [map_pow, hβ3, map_one])
   have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])
   have hpq : (3 : ℕ) ≠ q.p := fun h => hq3 h.symm
   have hmon : MonomialToralAt Tag.D4 3 :=
@@ -88,7 +88,7 @@ theorem triInnGoodAt_trialityModel
       hp₀ hp₀ℓ hq₀ hmon x hx3 hx1
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne q.prime_p Nat.prime_three hK hpq
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨i⟩ := TriInn.nonempty_kernelComponent_d4 (L := AlgebraicClosure K) hap
   have hA := typeAShape_d4Class S Nat.prime_three hpL hTp h1 i
   have hQ : 4 ≤ S.D.q := hSq ▸ hq4

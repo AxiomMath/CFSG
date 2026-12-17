@@ -16,11 +16,6 @@ section Lift
 
 variable {K : Type} [Field K]
 
-private lemma det_swapGL [CharP K 2] :
-    ((TwoThree.swapGL : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-  change (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) K).det = 1
-  rw [Matrix.det_fin_two_of, mul_zero, one_mul, zero_sub, CharTwo.neg_eq]
-
 private lemma det_mulSingle {m : ℕ} {i : Fin m} {g : GL (Fin 2) K}
     (hg : (g : Matrix (Fin 2) (Fin 2) K).det = 1) (j : Fin m) :
     (((Pi.mulSingle i g : Fin m → GL (Fin 2) K) j : GL (Fin 2) K) :
@@ -83,7 +78,7 @@ theorem ggTorusLift_three_symplectic [CharP K 2] (k : ℕ) :
     exact TwoThree.extTorus_injective
       ((planeHom_injective (h1.trans (map_one _).symm)).trans (map_one _).symm)
   · refine ⟨planeHom (Pi.mulSingle i.castSucc TwoThree.swapGL),
-      planeHom_mem_statedSp _ (det_mulSingle det_swapGL), ?_, fun hji => ?_⟩
+      planeHom_mem_statedSp _ (det_mulSingle TwoThree.det_swapGL), ?_, fun hji => ?_⟩
     · rw [hbasis, ← map_inv, ← map_mul, ← map_mul, ← Pi.mulSingle_inv, ← Pi.mulSingle_mul,
         ← Pi.mulSingle_mul, TwoThree.swapGL_conj_tGL, Pi.mulSingle_inv, map_inv]
     · have hne : i.castSucc ≠ j.castSucc := fun h => hji (Fin.castSucc_injective _ h).symm
@@ -94,7 +89,7 @@ theorem ggTorusLift_three_symplectic [CharP K 2] (k : ℕ) :
     have h2 := congrFun (planeHom_injective (h1.trans (map_one _).symm)) (Fin.last k)
     rw [Pi.mulSingle_eq_same, Pi.one_apply] at h2
     have h3 := congrArg (fun g : GL (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K) 0 1) h2
-    simp [TauCeti.transvectionHom_apply, TauCeti.coe_transvectionUnit, Matrix.transvection] at h3
+    simp [TauCeti.transvectionHom_apply] at h3
   · rw [← map_pow]
     have hc2 : c ^ 2 = 1 := by
       rw [← ofAdd_toAdd c, ← ofAdd_nsmul, two_nsmul, CharTwo.add_self_eq_zero, ofAdd_zero]

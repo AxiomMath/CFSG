@@ -9,6 +9,7 @@ meta import CFSG.Sporadic.Schreier.Co3Arrays
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Co3BfsSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -66,10 +67,10 @@ theorem cAll_spec (k : Nat) (hk : k < CR.c) : canonE CR.E k = true ∧
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h4, h5⟩ := (bAnd_iff _ _).1 h
   refine ⟨h1, fun hk' => ?_, fun hk' hk1 => ?_, h4, fun i hi => allN_spec h5 i hi⟩
-  · rw [beq_zero_false hk'] at h2
+  · rw [CFSG.tree_ne hk'] at h2
     exact h2
   · have hb : Nat.blt (Nat.succ k) CR.c = true := Nat.ble_eq_true_of_le hk1
-    rw [beq_zero_false hk', hb] at h3
+    rw [CFSG.tree_ne hk', hb] at h3
     exact h3
 
 theorem cBFS_eq : cBFS = bfsC 630 co3MArrs (genArr 0) := rfl

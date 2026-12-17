@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4TwF2Inv
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4TwMaxTwo
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -39,7 +41,7 @@ theorem pcoord_eq_negLabel (w : RootModule Tag.D4 K) :
     pcoord K w 27 = w (negLabel isMaxHeightRoot_d4Root_22.1) := by
   have hp : 27 < dim Tag.D4 := by decide +kernel
   unfold pcoord posCoord
-  rw [dite_eq_left hp, Finsupp.lapply_apply, posLabel_27_eq hp]
+  rw [dite_eq_left hp, FunLike.evalLinearMap_apply, posLabel_27_eq hp]
 
 theorem gram_row_theta : ∀ b < 28, gramZ 26 b = if b = 27 then 1 else 0 := by
   decide +kernel
@@ -112,7 +114,7 @@ theorem mem_fixedSubgroup_of_entries_F2 [CharP K 2] {θ : Fin Tag.D4.rank → �
   classical
   subst hθ22
   have hvθ' : rootVec Tag.D4 K (d4Root 22) = Finsupp.single (rootLabel hθ.1) 1 :=
-    rootVec_of_isRoot' hθ.1
+    Chevalley.rootVec_eq_basisVec_of_isRoot hθ.1
   let Z : Submodule K (RootModule Tag.D4 K) :=
     vanishSub (fixedSubgroup (d4Twist 1 σ)) (negLabel hθ.1)
   let W : Submodule K (RootModule Tag.D4 K) :=
@@ -142,7 +144,7 @@ theorem mem_fixedSubgroup_of_entries_F2 [CharP K 2] {θ : Fin Tag.D4.rank → �
       (endHom K r' (rootVec Tag.D4 K (d4Root 22))) ∈ Z := by
     intro r' hr'
     refine mem_vanishSub.2 (fun r hr => ?_)
-    rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, e1 r hr r' hr' (d4Twist 1 σ g),
+    rw [LinearMap.sub_apply, map_sub, sub_apply, e1 r hr r' hr' (d4Twist 1 σ g),
       e1 r hr r' hr' g, hD0 r' hr' r hr, sub_self]
   have hDW : ∀ v, (endHom K (d4Twist 1 σ g) - endHom K g) v ∈ Z := by
     have hle : W ≤ Z.comap (endHom K (d4Twist 1 σ g) - endHom K g) :=
@@ -171,7 +173,7 @@ theorem D4TwF2EntryProp_holds : D4TwF2EntryProp := by
   intro K _ _ σ hσ hk g hg
   by_contra h
   push Not at h
-  have hσ3 := sigma_cube_of_orderOf hσ
+  have hσ3 := ringAut_apply_three hσ
   have h2 : (2 : K) = 0 := by
     have h11 : (1 : K) + 1 ∈ fixSubfield σ :=
       (fixSubfield σ).add_mem (fixSubfield σ).one_mem (fixSubfield σ).one_mem

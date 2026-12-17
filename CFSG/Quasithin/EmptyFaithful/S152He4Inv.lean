@@ -16,8 +16,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Rank2
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -91,14 +89,6 @@ theorem noInvCommNine_alt8 : NoInvCommNine ↥(alternatingGroup (Fin 8)) := by
   obtain ⟨m, rfl⟩ := hkeven
   have hm : m = 1 ∨ m = 2 := by omega
   rcases hm with rfl | rfl <;> simp [Nat.factorial] at hdvd
-
-theorem nonempty_mulEquiv_alt8 {X : Type} [Group X] (h : StatedClassicalModel X .PSL 4 2 1) :
-    Nonempty (X ≃* alternatingGroup (Fin 8)) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hK2 : Nat.card K = 2 := by simpa using hK
-  exact ⟨((e.trans (CFSG.GH74.Exceptional.statedProjStatedSLEquivOfCardTwo hK2 4)).trans
-    (CFSG.GH74.Exceptional.glEquivZModTwoOfCardTwo hK2 4)).trans
-    CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo.symm⟩
 
 theorem noInvCommNine_l42 {X : Type} [Group X] (h : StatedClassicalModel X .PSL 4 2 1) :
     NoInvCommNine X := by

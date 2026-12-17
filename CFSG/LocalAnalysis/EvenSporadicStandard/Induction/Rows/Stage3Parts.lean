@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiTwoSylowF
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Open
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSONModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -84,7 +87,7 @@ theorem twoSylowStd_of_lemma25 {s : TauCeti.SporadicName}
 theorem mem_of_quotient_involution {H : Type} [Group H] {L K : Subgroup H} [Finite ↥L] {u : H}
     (hodd : Odd (Nat.card (center ↥L))) (hu : u ∈ L) (hu2 : orderOf u = 2)
     (h : q ↥L ⟨u, hu⟩ ∈ (K.subgroupOf L).map (q ↥L)) : u ∈ K := by
-  have hu'2 : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf hu2)
+  have hu'2 : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hu2)
   obtain ⟨k, hk, hk2, hkq⟩ := exists_involution_lift hodd h (by rw [← map_mul, hu'2, map_one])
   have hku : k = ⟨u, hu⟩ := Closing.eq_of_mk_eq_of_sq hodd hk2 hu'2 hkq
   have h1 := Subgroup.mem_subgroupOf.1 hk
@@ -101,7 +104,7 @@ theorem IsOddCentralExt.isoInv (D : Type) [Group D] : GroupClass.IsoInv (IsOddCe
   · intro y hy
     have hy' : π (e.symm y) = 1 := MonoidHom.mem_ker.1 hy
     have h1 : e.symm y ∈ center X := hπc (MonoidHom.mem_ker.2 hy')
-    have := (mem_center_iff_of_equiv e (e.symm y)).1 h1
+    have := (mem_center_equiv_iff e (e.symm y)).1 h1
     rwa [MulEquiv.apply_symm_apply] at this
   · have hker : (π.comp e.symm.toMonoidHom).ker = π.ker.map e.toMonoidHom := by
       ext y

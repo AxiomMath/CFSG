@@ -15,6 +15,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.HNLocalSound
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Shared.Certificates.Kernel.HN3166.Seed
 
 set_option maxRecDepth 400000
 
@@ -34,23 +35,12 @@ local notation "MUL" => CFSG.KD.HNLocal.mul
 private theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
 
-theorem decL_eq (w : List ℕ) : decL w = w.map letC := by
-  induction w with
-  | nil => rfl
-  | cons c w ih =>
-    change List.cons (letC c) (decL w) = _
-    rw [ih, List.map_cons]
-
 @[expose] noncomputable def lm (c : ℕ) : Matrix (Fin (Dt).d) (Fin (Dt).d) (ZMod 5) :=
   OM (letM RB 47 (letC c))
 
 @[expose] noncomputable def Mr (g : ℕ) : Matrix (Fin (Dt).d) (Fin (Dt).d) (ZMod 5) := OM (RB (g + 1))
 
 @[expose] noncomputable def Mi (g : ℕ) : Matrix (Fin (Dt).d) (Fin (Dt).d) (ZMod 5) := OM (RB (48 + g))
-
-theorem mul_comm_of_one {d : ℕ} {A B : Matrix (Fin d) (Fin d) (ZMod 5)} (h : A * B = 1) :
-    B * A = 1 :=
-  mul_eq_one_comm.mp h
 
 theorem lm_eq (c : ℕ) : lm c = if c % 2 = 1 then Mr (c / 2) else Mi (c / 2) := by
   unfold lm Mr Mi
@@ -87,7 +77,7 @@ theorem relW_one {w : List ℕ} (h : relW RB MUL 47 CFSG.KD.OrdHN.ONE w = true) 
         omega
       subst h1
       exact Or.inl hr)).2 (decL w) List.mem_cons_self
-  rw [decL_eq, List.map_map] at hs
+  rw [KernelHN25550.decL_eq, List.map_map] at hs
   exact hs
 
 theorem range_spec {lo : ℕ} :
@@ -110,7 +100,7 @@ theorem word_root {k g : ℕ} (hk : k < 45) (hg : g < 47) {u : List ℕ} (hu : W
   have h := word_one hk
   rw [hu, List.map_append, List.prod_append, List.map_singleton, List.prod_singleton,
     lm_eq, ite_eq_right (by omega : ¬ 2 * g % 2 = 1), Nat.mul_div_cancel_left g (by norm_num)] at h
-  have h2 : Mi g * Mr g = 1 := mul_comm_of_one (pair g hg)
+  have h2 : Mi g * Mr g = 1 := KernelHN25550.mul_comm_of_one (pair g hg)
   calc (u.map lm).prod = (u.map lm).prod * (Mi g * Mr g) := by rw [h2, mul_one]
     _ = Mr g := by rw [← mul_assoc, h, one_mul]
 
@@ -249,7 +239,7 @@ theorem lm_inv {c : ℕ} (hc : c < 94) :
   · rw [ite_eq_left h, ite_eq_left h, ite_eq_right (by omega), show (c - 1) / 2 = c / 2 by omega]
     exact pair _ (by omega)
   · rw [ite_eq_right h, ite_eq_right h, ite_eq_left (by omega), show (c + 1) / 2 = c / 2 by omega]
-    exact mul_comm_of_one (pair _ (by omega))
+    exact KernelHN25550.mul_comm_of_one (pair _ (by omega))
 
 theorem prod_invC {u : List ℕ} (hu : ∀ c ∈ u, c < 4) : (u.map lm).prod * ((invC u).map lm).prod = 1 := by
   induction u with

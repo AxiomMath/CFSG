@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14Res5ProofTypesModel
 import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,10 +34,10 @@ open Equiv KFacts.KP2 Res4A7 Res5Types
   vTwo.subgroupOf (alternatingGroup (Fin 7))
 
 @[expose] def v1 (m : Fin 4) : ↥(alternatingGroup (Fin 7)) :=
-  ⟨vOneF m, vOne_le_alternatingGroup ⟨m, rfl⟩⟩
+  ⟨vOneF m, LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup ⟨m, rfl⟩⟩
 
 @[expose] def v2 (m : Fin 4) : ↥(alternatingGroup (Fin 7)) :=
-  ⟨vTwoF m, vTwo_le_alternatingGroup ⟨m, rfl⟩⟩
+  ⟨vTwoF m, LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup ⟨m, rfl⟩⟩
 
 theorem c1_mem_P7 : c1 ∈ P7 := Subgroup.mem_subgroupOf.mpr cOne_mem_eNine
 
@@ -109,7 +111,7 @@ theorem theta_c1 :
       (Subgroup.centralizer ({c1} : Set ↥(alternatingGroup (Fin 7)))) = V1 := by
   apply Subgroup.map_injective (alternatingGroup (Fin 7)).subtype_injective
   rw [Sec6.map_inSubgroup_theta_of_injective _ (alternatingGroup (Fin 7)).subtype_injective, V1,
-    Subgroup.map_subgroupOf_eq_of_le vOne_le_alternatingGroup, map_centralizer]
+    Subgroup.map_subgroupOf_eq_of_le LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup, map_centralizer]
   exact theta_centOne
 
 theorem theta_c2 :
@@ -117,7 +119,7 @@ theorem theta_c2 :
       (Subgroup.centralizer ({c2} : Set ↥(alternatingGroup (Fin 7)))) = V2 := by
   apply Subgroup.map_injective (alternatingGroup (Fin 7)).subtype_injective
   rw [Sec6.map_inSubgroup_theta_of_injective _ (alternatingGroup (Fin 7)).subtype_injective, V2,
-    Subgroup.map_subgroupOf_eq_of_le vTwo_le_alternatingGroup, map_centralizer]
+    Subgroup.map_subgroupOf_eq_of_le LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup, map_centralizer]
   exact theta_centTwo
 
 theorem aut_eq_one_A7 {τ : MulAut ↥(alternatingGroup (Fin 7))} (hτ : ∀ p ∈ P7, τ p = p)
@@ -142,7 +144,7 @@ theorem aut_eq_one_A7 {τ : MulAut ↥(alternatingGroup (Fin 7))} (hτ : ∀ p �
     (Subtype.ext b9) (Subtype.ext b10)
   refine eq_one_of_top_le_fixSubgroup ?_
   have htop : V1 ⊔ V2 = ⊤ := by
-    rw [V1, V2, ← Subgroup.subgroupOf_sup vOne_le_alternatingGroup vTwo_le_alternatingGroup,
+    rw [V1, V2, ← Subgroup.subgroupOf_sup LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup,
       vOne_sup_vTwo, Subgroup.subgroupOf_self]
   rw [← htop]
   exact sup_le (fun v hv => hfix1 v hv) (fun v hv => hfix2 v hv)
@@ -174,9 +176,9 @@ theorem V_facts : Nat.card V1 = 4 ∧ Nat.card V2 = 4 ∧
     P7 ≤ Subgroup.normalizer (V1 : Set ↥(alternatingGroup (Fin 7))) ∧
     P7 ≤ Subgroup.normalizer (V2 : Set ↥(alternatingGroup (Fin 7))) := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [V1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe vOne_le_alternatingGroup).toEquiv,
+  · rw [V1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup).toEquiv,
       card_vOne]
-  · rw [V2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe vTwo_le_alternatingGroup).toEquiv,
+  · rw [V2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup).toEquiv,
       card_vTwo]
   · intro p hp
     refine Subgroup.mem_normalizer_fintype fun v hv => ?_
@@ -186,7 +188,7 @@ theorem V_facts : Nat.card V1 = 4 ∧ Nat.card V2 = 4 ∧
   · intro p hp
     refine Subgroup.mem_normalizer_fintype fun v hv => ?_
     rw [SetLike.mem_coe, V2, Subgroup.mem_subgroupOf] at hv ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (eNine_le_normalizer_vTwo
+    exact (Subgroup.mem_normalizer_iff.mp (LocalAnalysis.RankThreeTheoremC.eNine_le_normalizer_vTwo
       (Subgroup.mem_subgroupOf.mp hp)) _).mp hv
 
 variable {G : Type} [Group G] [Finite G]
@@ -205,7 +207,7 @@ theorem typesOne_A7
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hspor := Sec13.sporadicModels131
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 hspor h.toSec13Data
-    (center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2)
     (not_isLThreePi_of_mulEquiv φ not_isoLThreePi_alternating_seven)
   have hcard : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]

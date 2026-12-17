@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCHGF2CenterFourSymplecticFusion
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCCyclicFourNormalizer
 public import CFSG.LinearAlgebra.SteinbergBQSmallInvolution
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -73,19 +75,19 @@ variable {G : Type*} [Group G]
 theorem normalizer_conjugate_eq (H : Subgroup G) (g : G) :
     normalizer (CFSG.conjugate H g : Set G) = CFSG.conjugate (normalizer (H : Set G)) g := by
   ext x
-  rw [mem_conjugate_iff_conj_mem, mem_normalizer_iff_conjugate_eq,
-    mem_normalizer_iff_conjugate_eq, conjugate_conjugate]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, mem_normalizer_iff_conjugate_eq,
+    mem_normalizer_iff_conjugate_eq, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   have h1 : CFSG.conjugate H (g * x) = CFSG.conjugate (CFSG.conjugate H (g * x * g⁻¹)) g := by
-    rw [conjugate_conjugate]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     congr 1
     group
   rw [h1]
-  exact ⟨fun h => conjugate_injective g h, fun h => by rw [h]⟩
+  exact ⟨fun h => OddStandard.SmallF3.Omega.s888_conjugate_injective g h, fun h => by rw [h]⟩
 
 theorem conjugate_centralizer_singleton_eq (t g : G) :
     CFSG.conjugate (centralizer ({t} : Set G)) g = centralizer ({g⁻¹ * t * g} : Set G) := by
   ext x
-  rw [mem_conjugate_iff_conj_mem, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor <;> intro h
   · calc x * (g⁻¹ * t * g) = g⁻¹ * ((g * x * g⁻¹) * t) * g := by group
       _ = g⁻¹ * (t * (g * x * g⁻¹)) * g := by rw [h]
@@ -93,11 +95,6 @@ theorem conjugate_centralizer_singleton_eq (t g : G) :
   · calc g * x * g⁻¹ * t = g * (x * (g⁻¹ * t * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * t * g) * x) * g⁻¹ := by rw [h]
       _ = t * (g * x * g⁻¹) := by group
-
-theorem conjugate_zpowers_eq (t g : G) :
-    CFSG.conjugate (zpowers t) g = zpowers (g⁻¹ * t * g) := by
-  rw [CFSG.conjugate, MonoidHom.map_zpowers]
-  simp
 
 theorem fused_conjugate_center [Finite G] {M Q Z : Subgroup G} {z : G}
     (huniq : ∀ y ∈ Z, orderOf y = 2 → y = z) (hMC : M = centralizer ({z} : Set G))
@@ -118,7 +115,7 @@ theorem fused_conjugate_center [Finite G] {M Q Z : Subgroup G} {z : G}
       calc g' * g⁻¹ * z = g' * (g⁻¹ * z * g) * g⁻¹ := by group
         _ = g' * (g'⁻¹ * z * g') * g⁻¹ := by rw [h]
         _ = z * (g' * g⁻¹) := by group
-    rw [show g' = g' * g⁻¹ * g by group, ← conjugate_conjugate,
+    rw [show g' = g' * g⁻¹ * g by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
       mem_normalizer_iff_conjugate_eq.mp hc]
   · rw [normalizer_conjugate_eq, ← hMNZ, hMC, conjugate_centralizer_singleton_eq, hg]
   · have h4 : orderOf t = 4 := by rw [← Nat.card_zpowers, ht, hcard, hZ4]
@@ -127,7 +124,7 @@ theorem fused_conjugate_center [Finite G] {M Q Z : Subgroup G} {z : G}
       rw [orderOf_pow' t (by norm_num), h4]
       rfl
     have hmem : g * t ^ 2 * g⁻¹ ∈ Z := by
-      rw [← mem_conjugate_iff_conj_mem, ← ht]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, ← ht]
       exact pow_mem (mem_zpowers t) 2
     have hord : orderOf (g * t ^ 2 * g⁻¹) = 2 := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, h2]
@@ -154,12 +151,12 @@ theorem cyclic_four_conjugate_product [Finite G] {Q : Subgroup G}
       closure {x | ∃ q ∈ Q, x = q⁻¹ * t * q} := by
     apply le_antisymm
     · refine iSup₂_le fun q hq => ?_
-      rw [conjugate_zpowers_eq, zpowers_le]
+      rw [ASVolI.RuChoice.fx_conjugate_zpowers, zpowers_le]
       exact subset_closure ⟨q, hq, rfl⟩
     · rw [closure_le]
       rintro x ⟨q, hq, rfl⟩
       refine (le_iSup₂ (f := fun q (_ : q ∈ Q) => CFSG.conjugate (zpowers t) q) q hq) ?_
-      rw [conjugate_zpowers_eq]
+      rw [ASVolI.RuChoice.fx_conjugate_zpowers]
       exact mem_zpowers _
   rw [hA]
   exact ⟨htQ, hiso, hnorm, hcomm, hcard⟩
@@ -198,16 +195,6 @@ theorem small_involution_shape {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     · rw [CFSG.ClassicalGroups.Alternating.symplecticTransvection_apply, one_mul]
     · rw [hTuv, Units.val_mul]
     · rw [← Units.val_mul, ← Units.val_mul, hcomm]
-
-theorem map_frattini_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (frattini A).map e.toMonoidHom = frattini B := by
-  apply le_antisymm
-  · rw [map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective e.surjective
-  · intro x hx
-    have h := frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom)
-      e.symm.surjective hx
-    exact ⟨e.symm x, h, by simp⟩
 
 theorem cyclic_four_core_action [Finite G] {M Q : Subgroup G}
     (hQ : Q = CFSG.inSubgroup (CFSG.pCore 2) M) {z : G} (hz : orderOf z = 2) (hzM : z ∈ M)
@@ -644,9 +631,9 @@ theorem fused_equivariance {M Q Z : Subgroup G} {z : G} (hMC : M = centralizer (
   refine ⟨hha, ?_⟩
   obtain ⟨t, htM, ht⟩ := hgen a ha
   have hXh : X (h⁻¹ * a * h) = CFSG.conjugate (X a) h := by
-    rw [← hX _ hha (g * h) (by rw [← hg]; group), ← hX a ha g hg, conjugate_conjugate]
+    rw [← hX _ hha (g * h) (by rw [← hg]; group), ← hX a ha g hg, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   have ht' : zpowers (h⁻¹ * t * h) = X (h⁻¹ * a * h) := by
-    rw [hXh, ← ht, conjugate_zpowers_eq]
+    rw [hXh, ← ht, ASVolI.RuChoice.fx_conjugate_zpowers]
   rw [← hσ _ hha _ ht' (M.mul_mem (M.mul_mem (M.inv_mem hh) htM) hh), ← hσ a ha t ht htM,
     ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
   rfl
@@ -930,7 +917,7 @@ theorem width_package
   have hVQ : Nat.card (Additive (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M))) = 2 ^ (2 * w) := by
     rw [← hVcard, Nat.card_congr Additive.toMul,
       Nat.card_congr (QuotientGroup.congr _ _ e (map_center_eq e)).toEquiv]
-  rw [natCard_eq_two_pow_finrank, hv] at hVQ
+  rw [Quasithin.H.SL3Rep.natCard_eq_two_pow, hv] at hVQ
   have hvw : v = w := by
     have := Nat.pow_right_injective (le_refl 2) hVQ
     omega

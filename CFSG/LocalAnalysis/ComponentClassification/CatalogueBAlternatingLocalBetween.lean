@@ -116,7 +116,7 @@ theorem between_normalizer_pComponent {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     (alternatingGroup (MulAction.fixedPoints Q Ω)).map Equiv.Perm.ofSubtype at hambient
   rw [fixedPoints_subtype_map K P] at hdegree hambient
   refine ⟨hdegree, hambient, quasisimple_iff_native.mpr ?_⟩
-  exact Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (L.equivMapOfInjective f (normalizerSubtypeHom_injective K P))
     (quasisimple_iff_native.mp hquasi)
 

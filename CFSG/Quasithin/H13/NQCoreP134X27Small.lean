@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Vol2.F134A7Config
 public import CFSG.Quasithin.Vol2.F134L2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverFinal
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieIso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
@@ -24,7 +29,7 @@ theorem E9Cfg.false_of_normal_three {A : Type} [Group A] [Finite A] {L P T : Sub
   have hL := h.normal
   have htH : ∀ t ∈ T ⊓ Subgroup.normalizer (P : Set A), ∀ x ∈ H, t * x * t⁻¹ ∈ H := by
     intro t ht
-    refine F134.conj_mem_sup (fun p hp => Subgroup.mem_sup_left ?_)
+    refine mono_conj_mem_sup (fun p hp => Subgroup.mem_sup_left ?_)
       (fun s hs => Subgroup.mem_sup_right ?_)
     · exact (Subgroup.mem_normalizer_iff.mp ht.2 p).1 hp
     · exact ⟨T.mul_mem (T.mul_mem ht.1 hs.1) (T.inv_mem ht.1), hL.conj_mem s hs.2 t⟩
@@ -53,7 +58,7 @@ theorem E9Cfg.false_of_normal_three {A : Type} [Group A] [Finite A] {L P T : Sub
       obtain ⟨x, hx, p, hp, hxp⟩ := hP
       refine hxp ?_
       rw [← hsup] at hp ⊢
-      exact F134.conj_mem_sup (fun n hn => Subgroup.mem_sup_left (hNnorm x hx n hn))
+      exact mono_conj_mem_sup (fun n hn => Subgroup.mem_sup_left (hNnorm x hx n hn))
         (fun n hn => Subgroup.mem_sup_right (hNtnorm x hx n hn)) p hp
     rw [Subgroup.mem_normalizer_iff]
     intro n
@@ -83,7 +88,7 @@ theorem noE9Cfg_alt7 :
   have hHL : H ≤ L := E9Cfg.sup_inf_le hcfg
   have hPH : P ≤ H := le_sup_left
   have hS := E9Cfg.isSylowTwoOf_inf hcfg
-  have hL : Nat.card L = 2520 := (Nat.card_congr e.toEquiv).trans F134.card_alternating_seven
+  have hL : Nat.card L = 2520 := (Nat.card_congr e.toEquiv).trans card_alt7
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hS.2.1
   have hidx := ((T ⊓ L).subgroupOf L).card_mul_index
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS.1).toEquiv, hk, hL] at hidx
@@ -128,7 +133,7 @@ theorem noE9Cfg_alt7 :
   refine E9Cfg.false_of_normal_three hcfg hcard ((N''.comap ψ.toMonoidHom).map L.subtype) ?_ ?_
     ?_ ?_
   · rintro _ ⟨m, hm, rfl⟩
-    exact (F134.mem_map_subgroupOf_iff ψ m).1 (hN''H hm)
+    exact (mem_map_subgroupOf_iff ψ m).1 (hN''H hm)
   · rw [← Nat.card_congr ((N''.comap ψ.toMonoidHom).equivMapOfInjective _
       L.subtype_injective).toEquiv, ← hN''3,
       Nat.card_congr ((N''.comap ψ.toMonoidHom).equivMapOfInjective ψ.toMonoidHom
@@ -136,23 +141,18 @@ theorem noE9Cfg_alt7 :
       Subgroup.map_comap_eq_self_of_surjective ψ.surjective]
   · rintro x hx _ ⟨m, hm, rfl⟩
     set x' : ↥L := ⟨x, hHL hx⟩
-    have hx' : ψ x' ∈ H'' := (F134.mem_map_subgroupOf_iff ψ x').2 hx
+    have hx' : ψ x' ∈ H'' := (mem_map_subgroupOf_iff ψ x').2 hx
     refine ⟨x' * m * x'⁻¹, ?_, rfl⟩
     show ψ (x' * m * x'⁻¹) ∈ N''
     rw [map_mul, map_mul, map_inv]
     exact hN''norm _ hx' _ hm
   · obtain ⟨x', hx'⟩ : ∃ x' : ↥L, ψ x' = x'' := ⟨ψ.symm x'', ψ.apply_symm_apply x''⟩
     obtain ⟨p', hp'⟩ : ∃ p' : ↥L, ψ p' = p'' := ⟨ψ.symm p'', ψ.apply_symm_apply p''⟩
-    have hxH : (x' : A) ∈ H := (F134.mem_map_subgroupOf_iff ψ x').1 (hx' ▸ hx'')
-    have hpP : (p' : A) ∈ P := (F134.mem_map_subgroupOf_iff ψ p').1 (hψP ▸ hp' ▸ hp'')
+    have hxH : (x' : A) ∈ H := (mem_map_subgroupOf_iff ψ x').1 (hx' ▸ hx'')
+    have hpP : (p' : A) ∈ P := (mem_map_subgroupOf_iff ψ p').1 (hψP ▸ hp' ▸ hp'')
     refine ⟨x', hxH, p', hpP, fun hmem => hnot ?_⟩
     rw [← hψP, ← hx', ← hp', ← map_inv, ← map_mul, ← map_mul]
-    exact (F134.mem_map_subgroupOf_iff ψ (x' * p' * x'⁻¹)).2 hmem
-
-theorem not_dvd_card_alt {n : ℕ} (h5 : 5 ≤ n) (h8 : n ≤ 8) :
-    ¬ 27 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  interval_cases n <;> rw [nat_card_alternatingGroup] <;>
-    simp [Nat.card_eq_fintype_card, Nat.factorial]
+    exact (mem_map_subgroupOf_iff ψ (x' * p' * x'⁻¹)).2 hmem
 
 theorem noX27Simple_alt {n : ℕ} (h5 : 5 ≤ n) (h8 : n ≤ 8) :
     NoX27Simple fun (X : Type) [Group X] => Nonempty (X ≃* alternatingGroup (Fin n)) :=
@@ -193,7 +193,7 @@ theorem facts134X27_psl2Odd
     · intro A _ _ L P T _ _ _ h
       exact absurd (by norm_num : ((2 : ℕ), 3 ^ 1) = (2, 3)) h.1.2.2.2.2
     · intro A _ _ L P T hcfg h27 hZ h
-      exact hA6 A L P T hcfg h27 hZ (alternating_six_of_psl_two_nine h)
+      exact hA6 A L P T hcfg h27 hZ (Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine h)
   · have hr5 : 3 < r := by
       have := hr.two_le
       omega
@@ -213,7 +213,7 @@ theorem facts134X27_psl2Even :
 theorem facts134X27_sz :
     ∀ f : ℕ, Odd f → 3 ≤ f →
       NoX27ConfigQ fun (X : Type) [Group X] => SuzukiModel X 2 f := fun f _ _ =>
-  noX27ConfigQ_of_noCover (fun _ _ _ _ e h => CFSG.SectionRank.suzukiModel_of_mulEquiv e.symm h)
+  noX27ConfigQ_of_noCover (fun _ _ _ _ e h => EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e.symm h)
     (noX27Simple_of_not_dvd fun _ _ h hd =>
       F134.not_three_dvd_card_of_suzukiModel h (dvd_trans (by norm_num) hd))
     fun _ _ _ hX h3 h => false_of_a134TypesCentral hX h3 (Or.inr (Or.inl ⟨f, h⟩))
@@ -226,9 +226,9 @@ theorem facts134X27_psl45 :
     (noX27Simple_of_not_dvd fun _ _ h => ?_) fun _ _ _ hX h3 h =>
       false_of_linear_four_five hX h3 hn h
   rcases hn with rfl | rfl
-  · rw [CFSG.Quasithin.F420.card_of_l42 h]
+  · rw [Open.StatedAPI.card_of_statedClassicalModel_psl_four_two h]
     norm_num
-  · rw [CFSG.Quasithin.F420.card_of_l52 h]
+  · rw [Open.StatedAPI.card_of_statedClassicalModel_psl_five_two h]
     norm_num
 
 end CFSG.Quasithin.H13.NQCore

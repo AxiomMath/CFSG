@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtVac
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertU33
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227Eq
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -57,9 +59,9 @@ theorem solvable_of_overgroup
     omega
   rw [← hYcard] at hmem
   rcases hmem with h32 | h96 | h6048
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 5) (b := 0)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) (a := 5) (b := 0)
       (by rw [h32]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 5) (b := 1)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) (a := 5) (b := 1)
       (by rw [h96]; norm_num)
   · exact absurd h6048 hne
 
@@ -68,7 +70,7 @@ theorem solvOver
     (hX : LieModel X .PSU 3 3 1) (S M : Subgroup X) (hS : IsSylowTwoOf S ⊤) (hSM : S ≤ M)
     (hM : M ≠ ⊤) : Group.IsSolvable ↥M := by
   obtain ⟨e⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel hX
-  have hS' : IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := isSylowTwoOf_top_map e hS
+  have hS' : IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := F431.U42.isSylowTwoOf_top_map' e hS
   obtain ⟨ρ, hρ⟩ := exists_mulEquiv_map_eq_of_sylow (MulEquiv.refl _) hS' isSylow_D
   let ε : X ≃* ↥A33 := e.trans ρ
   have hSD : S.map ε.toMonoidHom = D.subgroupOf A33 := by
@@ -104,7 +106,7 @@ theorem false_of_u33
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
     exact e.isSimpleGroup
   have hX : ∃ a b : (↥Y ⧸ CFSG.pCore 2 ↥Y), a * b ≠ b * a :=
-    Seven.nonabelian_of_card_not_prime (by rw [hc]; norm_num)
+    exists_noncomm_of_simple_not_prime (by rw [hc]; norm_num)
   exact false_of_nu_vac h hX (MonoidHom.id _) Function.surjective_id
     fun S M hS hSM hM => U3.solvOver hLie S M hS hSM hM
 

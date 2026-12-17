@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvL2OddSmallSeven
 public import CFSG.Quasithin.Background.F7TwoInvL2OddSmallNine
 public import Certificates.Data.A5
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -21,7 +23,7 @@ theorem card_add_one_dvd_card_of_fix_le [Finite K] (hK : IsOddPrimePower (Nat.ca
   have hF := ringChar_ne_two_of_isOddPrimePower hK
   have hq5 : 5 ≤ Fintype.card K := by
     rw [← Nat.card_eq_fintype_card]
-    exact five_le_of_odd_of_three_lt (odd_of_isOddPrimePower hK) hcard
+    exact five_le_of_odd_of_three_lt (GH74.GLS.IVK.odd_of_isOddPrimePower hK) hcard
   have h1 := card_normalizer_nonsplitTorus hF hq5 hν
   have h2 := card_nonsplitTorus hF hν
   have hNM := Subgroup.card_dvd_of_le ((normalizer_nonsplitTorus_le_fix_N0 hK hcard hν).trans hM)
@@ -84,10 +86,6 @@ theorem nonempty_mulEquiv_alternatingGroup_of_isCoatom_nine
   · exact absurd h.1.1 (by norm_num)
   · exact absurd h.1.1 (by norm_num)
 
-theorem alternatingGroup_five_pow_four :
-    ∀ z : alternatingGroup (Fin 5), z ^ 4 = 1 → z ^ 2 = 1 := by
-  decide +kernel
-
 theorem invAutGen_pgl2_nonsplit_nine {K : Type} [Field K]
     [Finite K] (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K)
     (h9 : Nat.card K = 9) {ν : K} (hν : ¬ IsSquare ν) :
@@ -106,7 +104,7 @@ theorem invAutGen_pgl2_nonsplit_nine {K : Type} [Field K]
     rw [← map_pow]
     have : (⟨y, hyM⟩ : M) ^ 4 = 1 := Subtype.ext (by simpa using hy4)
     rw [this, map_one]
-  have h2 := alternatingGroup_five_pow_four _ h4
+  have h2 := sq_eq_one_of_pow_four_alternating_five _ h4
   rw [← map_pow] at h2
   have : (⟨y, hyM⟩ : M) ^ 2 = 1 := e.injective (h2.trans (map_one e).symm)
   exact hy2 (by simpa using congrArg Subtype.val this)

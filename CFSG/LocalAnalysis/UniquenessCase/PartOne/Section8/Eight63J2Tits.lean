@@ -7,6 +7,7 @@ public import CFSG.Sporadic.Schreier.TitsOuterTwo
 public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.Assembly
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.Parity
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
+import Certificates.Kernel.LocalQT.SR.J2Local
 
 public section
 
@@ -21,7 +22,7 @@ theorem not_five_dvd_card_outer_of_isSpor_J2
     {X : Type} [Group X] [Finite X] (h : IsSpor X .J2) :
     ¬ 5 ∣ Nat.card (Outer X) := by
   obtain ⟨e⟩ := h
-  rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
   have : Finite (Carrier .J2) := Finite.of_equiv X e.toEquiv
   have : Finite (MulAut (Carrier .J2)) :=
     Finite.of_injective (fun α : MulAut (Carrier .J2) => (α : Carrier .J2 → Carrier .J2))
@@ -44,7 +45,7 @@ theorem exists_elemAbelian_five_two_of_isSpor_J2
   obtain ⟨e⟩ := h
   have : Finite (Carrier .J2) := Finite.of_equiv X e.toEquiv
   obtain ⟨x, y, -, hx, hy, hxy, hcard, -⟩ :=
-    CFSG.SectionRank.J2_sylow5_square_witness
+    CertificateChecks.KernelLocalQT.j2_sylow5
   let xC : Carrier .J2 := x
   let yC : Carrier .J2 := y
   have hx' : xC ^ 5 = 1 := hx
@@ -116,7 +117,7 @@ theorem pRank_five_eq_two_of_isSpor_J2
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.J2.card_J2
   have hhigh : CFSG.Open.pRank 5 (⊤ : Subgroup X) ≤ 2 := by
-    refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd
+    refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card
       Nat.prime_five ?_
     rw [hcardX]
     norm_num
@@ -212,7 +213,7 @@ theorem pRank_five_eq_two_of_lieModel_tits
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.SectionRank.TitsOrder.Tits_commutator_card_dvd (K := K) hKcard
   have hhigh : CFSG.Open.pRank 5 (⊤ : Subgroup X) ≤ 2 := by
-    refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd
+    refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card
       Nat.prime_five ?_
     intro h125
     exact (by norm_num : ¬ (125 ∣ 35942400)) (h125.trans hdvd)

@@ -35,22 +35,6 @@ private lemma triD4LineThetaQ_map_map {k L : Type} [Field k] [Field L] [Algebra 
   simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact hFr (s i j)
 
-private lemma triD4LineThetaQ_d4A2Qv_le_adjointGroup {L : Type} [Field L]
-    (v : WeylGroup Tag.D4) :
-    d4A2Qv L v ≤ adjointGroup Tag.D4 L := by
-  have hsub : subsystemGroup Tag.D4 L d4SuppA2 ≤ adjointGroup Tag.D4 L := by
-    rw [subsystemGroup]
-    refine (Subgroup.closure_le _).2 ?_
-    rintro g ⟨i, _, c, hg⟩
-    rcases hg with rfl | rfl
-    · exact xUnit_mem_adjointGroup i c
-    · exact yUnit_mem_adjointGroup i c
-  intro u hu
-  rw [d4A2Qv, Subgroup.mem_map] at hu
-  obtain ⟨s, hs, rfl⟩ := hu
-  have hn := canonicalRep_mem_adjointGroup (coxeterSystem Tag.D4) L v
-  exact mul_mem (mul_mem hn (hsub hs)) (inv_mem hn)
-
 theorem triD4Line_exists_thetaQ
     {n : ℕ} (K : Type) [Field K] (hK : Nat.card K = (2 ^ n) ^ 3) (σ : K ≃+* K)
     (hσ : ∀ c, σ c = c ^ 2 ^ n) (k : Type) [Field k] [Algebra k K] (hk : Nat.card k = 2 ^ n)
@@ -181,7 +165,7 @@ theorem triD4Line_exists_thetaQ
     have hrange_triEmb := triEmb_range (ℓ := 2) (f := n) Nat.prime_two hn hK hσ Fr hFr
     have hq'mem : (q' : ModGL Tag.D4 L) ∈ (triEmb K σ L).range :=
       hrange_triEmb.symm ▸ Subgroup.mem_inf.2
-        ⟨triD4LineThetaQ_d4A2Qv_le_adjointGroup triD4LineV q'.2, hΦq'⟩
+        ⟨LocalAnalysis.GLTheoremA.K148Inner.d4A2Qv_le_adjointGroup triD4LineV q'.2, hΦq'⟩
     obtain ⟨y, hy⟩ := MonoidHom.mem_range.1 hq'mem
     refine ⟨⟨y, ?_⟩, ?_⟩
     · exact (Subgroup.mem_comap).2 (hy.symm ▸ q'.2)

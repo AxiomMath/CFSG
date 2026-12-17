@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KSL3PointTorusProof
 public import CFSG.GroupTheory.SteinbergBKLinearPlaneSL2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -142,7 +144,7 @@ private theorem eq_one_of_pow_eq_one_of_fixed {L : Matrix.SpecialLinearGroup (Fi
     {v : Fin 2 → K} (hv : v ≠ 0)
     (hfix : (L : Matrix (Fin 2) (Fin 2) K) *ᵥ v = v)
     {r : ℕ} (hodd : Odd r) (hr : L ^ r = 1) : L = 1 := by
-  obtain ⟨A, hA⟩ := CFSG.GroupTheory.SteinbergBK.exists_sl2_mulVec_single v hv
+  obtain ⟨A, hA⟩ := Ch10.SecB.C11AmS.exists_mulVec_eq v hv
   have hA' : ((A : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ
       ![1, 0] = v := by
     have hvec : (![1, 0] : Fin 2 → K) = Pi.single 0 1 := by

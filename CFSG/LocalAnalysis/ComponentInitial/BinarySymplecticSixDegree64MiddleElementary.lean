@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64CentralLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -181,7 +185,7 @@ theorem zpowers_ptB₁_inf_altSub : zpowers (ptB₁ he hb φ hzC hz) ⊓ altSub 
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨h1, h2⟩ := mem_inf.1 hx
-  rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) h1 with h | h
+  rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) h1 with h | h
   · rw [h]
     exact one_mem _
   · rw [h] at h2
@@ -203,9 +207,9 @@ theorem zpowers_sup_ptA_inf_altSub :
     change jMat c y y' = jMat c 0 0 + jMat 0 y y'
     rw [zmod_two_jMat_add, add_zero, zero_add, zero_add]
   rw [h]
-  refine mul_mem (mem_sup_left ?_) (mem_sup_right ((mem_ptA_inf_altSub_iff he hb φ).2
+  refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ((mem_ptA_inf_altSub_iff he hb φ).2
     ⟨y, y', rfl⟩))
-  rcases zmod_two_eq_zero_or_eq_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · have h0 : jSym 0 0 0 = 0 := Subtype.ext (by decide)
     rw [h0, ofAdd_zero, map_one]
     exact one_mem _
@@ -259,7 +263,7 @@ theorem C₁_inf_D₂_inf_centralizer {C₁ D₁ D₂ : Subgroup G}
       exact (mem_inf.1 h).1
     have hxD : x ∈ D₂ ⊓ centralizer ({z} : Set G) := by
       rw [hD₂H]
-      exact mem_sup_left hxR
+      exact Subgroup.mem_sup_left hxR
     exact mem_inf.2 ⟨mem_inf.2 ⟨hxC, (mem_inf.1 hxD).1⟩, (mem_inf.1 hxD).2⟩
 
 theorem conjClass_C₁_inf_D₂ [Finite G] {C₁ D₁ D₂ : Subgroup G} (hRD₂ : ℛ ≤ D₂)
@@ -267,7 +271,7 @@ theorem conjClass_C₁_inf_D₂ [Finite G] {C₁ D₁ D₂ : Subgroup G} (hRD₂
     (hKz : ∀ j ∈ 𝒜₁ ⊓ 𝒜₂, ∃ k ∈ D₁ ⊓ D₂, k⁻¹ * z * k = z * j)
     (hJ : ∀ k ∈ C₁ ⊓ D₂, z⁻¹ * (k⁻¹ * z * k) ∈ 𝒜₁ ⊓ 𝒜₂) :
     conjClass (C₁ ⊓ D₂) z = z • ((𝒜₁ ⊓ 𝒜₂ : Subgroup G) : Set G) := by
-  have hzD₂ : z ∈ D₂ := hRD₂ (mem_sup_right (mem_zpowers z))
+  have hzD₂ : z ∈ D₂ := hRD₂ (Subgroup.mem_sup_right (mem_zpowers z))
   refine Set.Subset.antisymm ?_ ?_
   · intro x hx
     obtain ⟨k, hk, rfl⟩ := mem_conjClass_iff_right.1 hx
@@ -302,7 +306,7 @@ theorem conjClass_C₁_inf_F₂ [Finite G] {C₁ D₁ D₂ F₂ : Subgroup G}
     (hKz : ∀ j ∈ 𝒜₁ ⊓ 𝒜₂, ∃ k ∈ D₁ ⊓ D₂, k⁻¹ * z * k = z * j)
     (hF₂ : ∀ d : G, d ∈ F₂ ↔ d ∈ D₂ ∧ z⁻¹ * (d⁻¹ * z * d) ∈ altSub φ he) :
     conjClass (C₁ ⊓ F₂) z = z • ((𝒜₁ ⊓ altSub φ he : Subgroup G) : Set G) := by
-  have hzD₂ : z ∈ D₂ := hRD₂ (mem_sup_right (mem_zpowers z))
+  have hzD₂ : z ∈ D₂ := hRD₂ (Subgroup.mem_sup_right (mem_zpowers z))
   refine Set.Subset.antisymm ?_ ?_
   · intro x hx
     obtain ⟨k, hk, rfl⟩ := mem_conjClass_iff_right.1 hx
@@ -368,14 +372,6 @@ theorem sq_eq_one_of_mem_C₁_inf_F₂ {C₁ F₂ : Subgroup G}
   rw [zpowers_ptB₁_inf_altSub he hb φ hzC hz, mem_bot] at h
   exact h
 
-theorem comm_of_sq_eq_one {X : Subgroup G} (hX : ∀ x ∈ X, x ^ 2 = 1) {x y : G} (hx : x ∈ X)
-    (hy : y ∈ X) : x * y = y * x := by
-  have hinv : ∀ w ∈ X, w⁻¹ = w := fun w hw =>
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hX w hw)
-  calc x * y = (x * y)⁻¹ := (hinv _ (mul_mem hx hy)).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hinv x hx, hinv y hy]
-
 omit hb in
 include he in
 theorem sq_eq_one_of_mem_radA {a : G} (ha : a ∈ 𝒜₂) : a ^ 2 = 1 := by
@@ -440,7 +436,7 @@ theorem card_C₁_inf_F₂_sup_radA [Finite G] {C₁ D₁ D₂ F₂ : Subgroup G
         exact mem_inf.2 ⟨hm, hmz⟩
       exact mul_mem (mem_inf.1 hmJ).2 ha
     · intro a ha
-      exact mem_inf.2 ⟨mem_sup_right ha,
+      exact mem_inf.2 ⟨Subgroup.mem_sup_right ha,
         mem_centralizer_singleton_iff.2 (mul_comm_z hzC (pullSub_le φ _ ha))⟩
   rw [card_eq_card_conjClass_mul _ z, hconj, card_smul_set, SetLike.coe_sort_coe,
     card_ptA_inf_altSub he hb φ, hcent, card_pullSub_radA he φ]
@@ -463,7 +459,7 @@ theorem C₁_inf_F₂_le [Finite G] {C₁ D₁ D₂ F₂ E₂ : Subgroup G}
   have hsq := fun m (hm : m ∈ C₁ ⊓ F₂) =>
     sq_eq_one_of_mem_C₁_inf_F₂ he hb φ hzC hz hC₁sq hF₂sq hm
   have hc : IsMulCommutative (C₁ ⊓ F₂ : Subgroup G) :=
-    ⟨⟨fun x y => Subtype.ext (comm_of_sq_eq_one hsq x.2 y.2)⟩⟩
+    ⟨⟨fun x y => Subtype.ext (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hsq x.2 y.2)⟩⟩
   refine hY _ inf_le_right hc ?_
   have h := Subgroup.relIndex_mul_card (H := 𝒜₂) (K := C₁ ⊓ F₂ ⊔ 𝒜₂)
   rw [inf_of_le_left (le_sup_right : 𝒜₂ ≤ C₁ ⊓ F₂ ⊔ 𝒜₂), card_pullSub_radA he φ,
@@ -579,7 +575,7 @@ theorem sq_eq_one_of_mem_E₂ [Finite G] {C₁ D₁ D₂ F₂ E₂ : Subgroup G}
     obtain ⟨m', hm', a, ha, hma⟩ := h'
     have hm'D : m' ∈ C₁ ⊓ D₂ := mem_inf.2 ⟨(mem_inf.1 hm').1, hFD (mem_inf.1 hm').2⟩
     obtain ⟨c, y, y', hc⟩ := nu_eq_jSym he hb φ hzC hz hν₂z hγD₁ hC₁D hm'D
-    have haR : a ∈ ℛ := mem_sup_left ha
+    have haR : a ∈ ℛ := Subgroup.mem_sup_left ha
     have haD : a ∈ D₂ := hRD₂ haR
     have ha0 : ν₂ a = 0 := (nu_eq_zero_iff he φ hzC hz hν₂z hD₂H haD).2 haR
     have hma' : m' * a = m₃ := hma
@@ -633,7 +629,7 @@ theorem C₁_inf_D₂_eq_mul {C₁ D₁ D₂ F₂ : Subgroup G} {ν₂ : G → �
   constructor
   · intro hk
     obtain ⟨c, y, y', hc⟩ := nu_eq_jSym he hb φ hzC hz hν₂z hγD₁ hC₁D hk
-    rcases zmod_two_eq_zero_or_eq_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact ⟨k, hmemF k hk ⟨y, y', hc⟩, 1, one_mem _, mul_one k⟩
     · have hkg : k * g⁻¹ ∈ C₁ ⊓ D₂ := mul_mem hk (inv_mem hgK)
       have hginv : ν₂ g⁻¹ = jSym 1 0 0 := by

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Maximal
 import all CFSG.Fischer.F4
 import all CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Bridge
 import all CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Checks
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -202,12 +203,6 @@ theorem snd_mem_zip {α β : Type} {l₁ : List α} {l₂ : List β} (hlen : l�
   have hi' : i < l₁.length := by rw [hlen]; exact hi
   exact ⟨l₁[i], List.mem_iff_getElem.2 ⟨i, by simp [List.length_zip, hi, hi'], by simp⟩⟩
 
-theorem fst_mem_zip {α β : Type} {l₁ : List α} {l₂ : List β} (hlen : l₁.length = l₂.length)
-    {a : α} (ha : a ∈ l₁) : ∃ b, (a, b) ∈ l₁.zip l₂ := by
-  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
-  have hi' : i < l₂.length := by rw [← hlen]; exact hi
-  exact ⟨l₂[i], List.mem_iff_getElem.2 ⟨i, by simp [List.length_zip, hi, hi'], by simp⟩⟩
-
 theorem closeOK_spec {Om : List (List Nat)} {reps : List (List Nat)} {ms : List Nat}
     (h : closeOK Om reps ms = true) :
     (∃ R ∈ reps, hmaskT (matN R) Om = hmaskT mOne Om) ∧
@@ -229,7 +224,7 @@ theorem closeOK_spec {Om : List (List Nat)} {reps : List (List Nat)} {ms : List 
   · obtain ⟨m, hm, hx⟩ := inT_spec hin
     obtain ⟨R, hR, hRm⟩ := hmask m hm
     exact ⟨R, hR, hRm.trans hx.symm⟩
-  · obtain ⟨m, hRm⟩ := fst_mem_zip hlen hR
+  · obtain ⟨m, hRm⟩ := mem_zip_of hlen hR
     obtain ⟨hc, hd, _, hg⟩ := hrow R m hRm
     refine ⟨hc, hd, fun g hgm => ?_⟩
     obtain ⟨m', hm', hx⟩ := inT_spec (hg g hgm)
@@ -331,7 +326,7 @@ theorem t4WordsOK_spec {Om : List (List Nat)} {r : List Nat} {reps : List (List 
   simp only [t4WordsOK, Bool.and_eq_true, Nat.beq_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨hc, hd⟩, hm⟩, hlen⟩, hall⟩ := h
   refine ⟨hc, hd, hm, fun R hR => ?_⟩
-  obtain ⟨w, hw⟩ := fst_mem_zip hlen hR
+  obtain ⟨w, hw⟩ := mem_zip_of hlen hR
   have := hall _ hw
   simp only at this
   exact ⟨this.1, w, this.2⟩
@@ -352,7 +347,7 @@ theorem T4_of_data (i : Fin 6) {Om : List (List Nat)}
     P i < Y → Y ≤ SLsub → Y = SLsub := by
   intro hPY hYS
   have hPle : P i ≤ Y := hPY.le
-  obtain ⟨y, hyY, hyP⟩ := _root_.IsConcreteLE.exists_of_lt hPY
+  obtain ⟨y, hyY, hyP⟩ := _root_.exists_mem_notMem_of_lt hPY
   have hdety : (y : Matrix (Fin 3) (Fin 3) F4).det = 1 := hYS hyY
   obtain ⟨R, hR, himg⟩ := orbit_of_closeOK hOm hclose y (hYS hyY)
   have hcov := cover_of_ImgIn hΩ himg

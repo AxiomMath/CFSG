@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Walter.TwoRank
 public import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -104,20 +106,20 @@ theorem O2_bot27 (c : Local27 N X t) {Q : Subgroup N} [Q.Normal]
       apply hQne
       rw [eq_bot_iff]
       intro q hq
-      have : (⟨q, mem_sup_left hq⟩ : ↥(Q ⊔ zpowers t)) ∈ Q.subgroupOf (Q ⊔ zpowers t) := hq
+      have : (⟨q, Subgroup.mem_sup_left hq⟩ : ↥(Q ⊔ zpowers t)) ∈ Q.subgroupOf (Q ⊔ zpowers t) := hq
       rw [h, mem_bot] at this
       exact mem_bot.2 (congrArg Subtype.val this)
     obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
       (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
     have hzQ : z.1.1 ∈ Q := (mem_inf.1 z.2).1
     have hzc := mem_center_iff.1 (mem_inf.1 z.2).2
-    have htP : t ∈ Q ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have htP : t ∈ Q ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     have hcomm : z.1.1 * t = t * z.1.1 := (congrArg Subtype.val (hzc ⟨t, htP⟩)).symm
     have hzM : z.1.1 ∈ Q ⊓ centralizer ({t} : Set N) :=
       ⟨hzQ, mem_centralizer_singleton_iff.2 hcomm⟩
     have hzt' := c.le_zpowers_of_normal_two inf_le_right inf_centralizer_invariant hM2 hzM
     have hz1' : z.1.1 ≠ 1 := fun h => hz1 (Subtype.ext (Subtype.ext h))
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt hzt' with h | h
+    rcases mem_zpowers_involution htt hzt' with h | h
     · exact absurd h hz1'
     · rw [← h]; exact hzQ
   have hQc : ∀ q ∈ Q, q * t = t * q := by
@@ -129,7 +131,7 @@ theorem O2_bot27 (c : Local27 N X t) {Q : Subgroup N} [Q.Normal]
     have hwM : (w.1 : N) ∈ Q ⊓ centralizer ({t} : Set N) :=
       ⟨w.1.2, mem_centralizer_singleton_iff.2 hwt⟩
     have hw1' : (w.1 : N) ≠ 1 := fun h => hw1 (Subtype.ext (Subtype.ext h))
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt
+    rcases mem_zpowers_involution htt
         (c.le_zpowers_of_normal_two inf_le_right inf_centralizer_invariant hM2 hwM) with h | h
     · exact absurd h hw1'
     · intro q hq
@@ -154,7 +156,7 @@ theorem O2_bot27 (c : Local27 N X t) {Q : Subgroup N} [Q.Normal]
       calc t = n⁻¹ * (n * t * n⁻¹) * n := by group
         _ = n⁻¹ * 1 * n := by rw [h]
         _ = 1 := by group
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt
+    rcases mem_zpowers_involution htt
         (c.le_zpowers_of_normal_two inf_le_right inf_centralizer_invariant hM2 huM) with h | h
     · exact absurd h hu1
     · calc n * t = n * t * n⁻¹ * n := by group
@@ -229,14 +231,6 @@ theorem component_simple27 (c : Local27 N X t)
   let e : ↥K ≃* (↥K ⧸ center ↥K) :=
     (QuotientGroup.quotientBot (G := ↥K)).symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   exact ⟨e.isSimpleGroup, e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
-theorem component_commute27 {A B : Subgroup N} (hA : IsComponent A) (hB : IsComponent B)
-    (hAB : A ≠ B) : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
-  rcases distinct_components_commute hA hB with h | h
-  · exact absurd h hAB
-  · intro a ha b hb
-    have := commutator_eq_bot_iff_le_centralizer.mp h ha
-    exact (mem_centralizer_iff.1 this b hb).symm
 
 theorem inf_component_eq_bot27 (c : Local27 N X t) {K D : Subgroup N}
     (hK : IsComponent K) (hD : D ≤ centralizer (K : Set N)) : D ⊓ K = ⊥ := by
@@ -314,9 +308,9 @@ theorem not_three_components
   obtain ⟨E₁, hE₁K, hc₁, hs₁, h₁4⟩ := exists_elemAbelian_of_component c h₁
   obtain ⟨E₂, hE₂K, hc₂, hs₂, h₂4⟩ := exists_elemAbelian_of_component c h₂
   obtain ⟨E₃, hE₃K, hc₃, hs₃, h₃4⟩ := exists_elemAbelian_of_component c h₃
-  have hK12 : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a := component_commute27 h₁ h₂ h12
-  have hK13 : ∀ a ∈ K₁, ∀ b ∈ K₃, a * b = b * a := component_commute27 h₁ h₃ h13
-  have hK23 : ∀ a ∈ K₂, ∀ b ∈ K₃, a * b = b * a := component_commute27 h₂ h₃ h23
+  have hK12 : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a := RankThree.GF2n.Stroth80.comm_of_ne_component h₁ h₂ h12
+  have hK13 : ∀ a ∈ K₁, ∀ b ∈ K₃, a * b = b * a := RankThree.GF2n.Stroth80.comm_of_ne_component h₁ h₃ h13
+  have hK23 : ∀ a ∈ K₂, ∀ b ∈ K₃, a * b = b * a := RankThree.GF2n.Stroth80.comm_of_ne_component h₂ h₃ h23
   have hC12 : K₂ ≤ centralizer (K₁ : Set N) := fun b hb =>
     mem_centralizer_iff.2 fun a ha => hK12 a ha b hb
   have hD12 : E₁ ⊓ E₂ = ⊥ := by

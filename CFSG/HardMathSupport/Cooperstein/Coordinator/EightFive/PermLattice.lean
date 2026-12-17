@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Lift
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,12 +28,12 @@ theorem actPM_pairVec (σ : Perm (Fin n)) (a b : Fin n) :
   rw [actPM_apply, pairVec_apply, pairVec_apply]
   have h1 : σ⁻¹ i = a ↔ i = σ a := by
     constructor
-    · rintro h; rw [← h, perm_apply_inv_apply]
-    · rintro rfl; exact perm_inv_apply_apply σ a
+    · rintro h; rw [← h, CFSG.perm_apply_inv_self]
+    · rintro rfl; exact ComponentClassification.SolMax.NFOrb.perm_inv_apply σ a
   have h2 : σ⁻¹ i = b ↔ i = σ b := by
     constructor
-    · rintro h; rw [← h, perm_apply_inv_apply]
-    · rintro rfl; exact perm_inv_apply_apply σ b
+    · rintro h; rw [← h, CFSG.perm_apply_inv_self]
+    · rintro rfl; exact ComponentClassification.SolMax.NFOrb.perm_inv_apply σ b
   simp only [h1, h2]
 
 theorem actPM_allOnes (σ : Perm (Fin n)) : actPM σ (allOnes n) = allOnes n := rfl
@@ -42,11 +46,11 @@ theorem pairVec_mem_of_invariant (hn : 3 ≤ n) {Y : AddSubgroup (Fin n → ZMod
   obtain ⟨a, ha⟩ : ∃ a, x a = 1 := by
     by_contra h
     push Not at h
-    exact hx0 (funext fun i => (zmod_two_cases (x i)).resolve_right (h i))
+    exact hx0 (funext fun i => (zmod2_cases (x i)).resolve_right (h i))
   obtain ⟨b, hb⟩ : ∃ b, x b = 0 := by
     by_contra h
     push Not at h
-    exact hx1 (funext fun i => (zmod_two_cases (x i)).resolve_left (h i))
+    exact hx1 (funext fun i => (zmod2_cases (x i)).resolve_left (h i))
   have hab : a ≠ b := fun h => by rw [h, hb] at ha; exact absurd ha (by decide)
   obtain ⟨c, hc⟩ := exists_notMem_of_card_lt ({a, b} : Finset (Fin n))
     (lt_of_le_of_lt Finset.card_le_two (by omega))
@@ -57,7 +61,7 @@ theorem pairVec_mem_of_invariant (hn : 3 ≤ n) {Y : AddSubgroup (Fin n → ZMod
   have hσa : σ⁻¹ a = c := by
     rw [Perm.inv_eq_iff_eq]; exact (swap_mul_swap_apply_right a b c).symm
   have hσb : σ⁻¹ b = a := by
-    rw [Perm.inv_eq_iff_eq]; exact (swap_mul_swap_apply_left hab (Ne.symm hca)).symm
+    rw [Perm.inv_eq_iff_eq]; exact (AGLEmbeddingD2.AltSurvivor.swap_mul_swap_apply_left hab (Ne.symm hca)).symm
   have hσc : σ⁻¹ c = b := by
     rw [Perm.inv_eq_iff_eq]; exact (swap_mul_swap_apply_mid (Ne.symm hca) (Ne.symm hcb)).symm
   have hσi : ∀ i, i ≠ a → i ≠ b → i ≠ c → σ⁻¹ i = i := fun i hia hib hic => by
@@ -65,7 +69,7 @@ theorem pairVec_mem_of_invariant (hn : 3 ≤ n) {Y : AddSubgroup (Fin n → ZMod
       swap_apply_of_ne_of_ne hia hib]
   have hyY : x + actPM σ x ∈ Y := Y.add_mem hxY (hY σ hσA x hxY)
   have hval : ∀ i, (x + actPM σ x) i = x i + x (σ⁻¹ i) := fun i => rfl
-  rcases zmod_two_cases (x c) with hxc | hxc
+  rcases zmod2_cases (x c) with hxc | hxc
   · refine ⟨a, b, hab, ?_⟩
     convert hyY using 1
     funext i
@@ -76,7 +80,7 @@ theorem pairVec_mem_of_invariant (hn : 3 ≤ n) {Y : AddSubgroup (Fin n → ZMod
     · subst hib; rw [hσb, ha, hb]; simp [hia]
     by_cases hic : i = c
     · subst hic; rw [hσc, hxc, hb]; simp [hia, hib]
-    · rw [hσi i hia hib hic, zmod2_add_self]; simp [hia, hib]
+    · rw [hσi i hia hib hic, two_add_self]; simp [hia, hib]
   · refine ⟨b, c, Ne.symm hcb, ?_⟩
     convert hyY using 1
     funext i
@@ -87,7 +91,7 @@ theorem pairVec_mem_of_invariant (hn : 3 ≤ n) {Y : AddSubgroup (Fin n → ZMod
     · subst hib; rw [hσb, ha, hb]; simp [Ne.symm hcb]
     by_cases hic : i = c
     · subst hic; rw [hσc, hxc, hb]; simp [hib]
-    · rw [hσi i hia hib hic, zmod2_add_self]; simp [hib, hic]
+    · rw [hσi i hia hib hic, two_add_self]; simp [hib, hic]
 
 theorem all_pairVec_mem (hn : 5 ≤ n) {Y : AddSubgroup (Fin n → ZMod 2)}
     (hY : ∀ σ ∈ alternatingGroup (Fin n), ∀ y ∈ Y, actPM σ y ∈ Y) {p q : Fin n} (hpq : p ≠ q)

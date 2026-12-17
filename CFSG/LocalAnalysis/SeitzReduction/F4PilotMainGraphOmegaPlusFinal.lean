@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaPlusIota
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaPlusPieces
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaCovers
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,7 +56,7 @@ theorem omegaPlusFieldAut_iota {f : ℕ} (hK : Nat.card k = 2 ^ f) (hf : 2 ≤ f
     funext i
     have h1 := RingHom.map_mulVec (ρ : k →+* k)
       ((x : GL (Fin 4 ⊕ Fin 4) k) : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) k) (omegaPlusVec k) i
-    rw [hx, RingEquiv.coe_toRingHom, comp_omegaPlusVec] at h1
+    rw [hx, RingHom.coe_coe, comp_omegaPlusVec] at h1
     rw [← h1]
     exact congrFun (comp_omegaPlusVec k ρ) i
   symm
@@ -184,7 +185,7 @@ omit [CharP k 2] [Finite k] in
 theorem graphKindModelInput_omegaPlus8 :
     GraphKindModelInput .omegaPlus8 := by
   intro f hf k _ _ hK
-  have : CharP k 2 := charP_two_of_natCard_eq_two_pow hK
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hK
   have hk4 : 4 ≤ Nat.card k := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

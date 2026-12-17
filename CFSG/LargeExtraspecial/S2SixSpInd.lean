@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S2SixSp
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -28,7 +29,7 @@ theorem sp_timmesfeld_2_6_2_rel (hf : f.IsAlt) (hnd : f.Nondegenerate) :
   | _ m ih =>
   intro F p p₁ α hF hm hdim hpF hp₁F hpp₁ hα hαp
   obtain ⟨hp0, hp₁0, -⟩ := linearIndependent_pair_iff.mp (linearIndependent_of_apply_eq_one hf hpp₁)
-  have hp₁p : f p₁ p = 1 := by rw [isAlt_symm hf, hpp₁]
+  have hp₁p : f p₁ p = 1 := by rw [alt_comm hf, hpp₁]
   obtain ⟨E, hE, hα₁p, hα₁p₁⟩ := hα.exists_mapsRad_conj hf hnd hF hpF hp₁F hpp₁ hαp
   have hEF : (E : V ≃ₗ[ZMod 2] V) ∈ fixGroup F := hE.2
   have hα₁ := hα.conj hEF

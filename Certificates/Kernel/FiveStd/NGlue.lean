@@ -4,6 +4,7 @@ public import Certificates.Kernel.FiveStd.PlGlue
 public import Certificates.Kernel.FiveStd.Ord3
 public import Certificates.Kernel.FiveStd.NChk
 public import Certificates.Kernel.FiveStd.DiagCheck
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -25,14 +26,14 @@ theorem syl36_codes : Syl36.map tripC = SylT := by
 theorem normAll_code (hs gens L : List E) :
     normAll hs gens L = normAllK (hs.map codeE) (gens.map codeE) (L.map codeE) := by
   unfold normAll normG normAllK
-  simp only [List.all_map, Function.comp_def, conjI_inv, inL_codeE, conj_code]
+  simp only [List.all_map, Function.comp_def, CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq, inL_codeE, conj_code]
 
 theorem z4pairs_codes (els : List E) : (z4pairs els).map pairC = z4K (els.map codeE) := by
   unfold z4pairs z4K
   rw [List.map_flatMap, List.flatMap_map]
   refine List.flatMap_congr fun a _ => ?_
   rw [List.map_filterMap, List.filterMap_map]
-  refine List.filterMap_congr fun b _ => ?_
+  refine List.filterMap_congr rfl fun b _ => ?_
   have e : (commE a b && nodupL (ppE a b 4 4)) =
       (Nat.beq (mulK (codeE a) (codeE b)) (mulK (codeE b) (codeE a)) &&
         decide (ppK (codeE a) (codeE b) 4 4).Nodup) := by
@@ -104,7 +105,7 @@ theorem noInv2_tori (H0 : List E) (k : Nat) (hk : k = 0 ∨ k = 2) (hH : H0.map 
     ((Cs.filter fun x => ordE x == 3).all fun r =>
       let cs := H0.map fun h => conjE h r
       cs.any fun x => cs.any fun y => ordE (mulE x y) % 2 == 0 || ordE (mulE x y) % 5 == 0) = true := by
-  have h5 : Fact (Nat.Prime 5) := fact5
+  have h5 : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
   have hM := Mat.model_ιF (F := ZMod 5)
   rw [List.all_eq_true]
   intro r hr

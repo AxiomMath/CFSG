@@ -3,14 +3,15 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4H2B1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2Final
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7Inst
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZB336a
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZB336b
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZB336c
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZB336d
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2Inst336
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4ScanMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4D4Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4ReduceB
+import Certificates.Kernel.J4Pent.Cover
+public import Certificates.Certificate4112
+public import Certificates.Certificate4113
+public import Certificates.Certificate4114
+public import Certificates.Certificate4115
+import CFSG.Shared.Certificates.Kernel.J4Count.Fix5
 
 public section
 
@@ -25,7 +26,7 @@ theorem j4_cN
   intro V hV hnc
   obtain ⟨V', hV', g, hg⟩ := complete_of_pentagon_cover_b Certificates.certificate4029.basic
     [B1344, A85]
-    {q : Row | ∃ w ∈ d4Reps.toList, q = toRow w.toVec} pent_reps_complete d4_hD4 V hV hnc
+    {q : Row | ∃ w ∈ d4Reps.toList, q = toRow w.toVec} CertificateChecks.KernelJ4Pent.pent_cover d4_hD4 V hV hnc
   refine ⟨V', ?_, g, hg⟩
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hV'
   rcases hV' with rfl | rfl
@@ -40,11 +41,11 @@ theorem j4_hdB1
   rcases hV' with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact Or.inr noNonHBlockAt_B56
   · exact Or.inr (B7.noNonHBlockAt_b7Explicit hF (by rw [hF.cardJ]; norm_num))
-  · exact Or.inl (classRad_B336a hF)
-  · exact Or.inl (classRad_B336b hF)
-  · exact Or.inl (classRad_B336c hF)
-  · exact Or.inl (classRad_B336d hF)
-  · exact Or.inl (Dec2.classRad_B336 hF centralizer_fiveElt_eq_X0Sub.le)
+  · exact Or.inl (Certificates.certificate4112 hF)
+  · exact Or.inl (Certificates.certificate4113 hF)
+  · exact Or.inl (Certificates.certificate4114 hF)
+  · exact Or.inl (Certificates.certificate4115 hF)
+  · exact Or.inl (Dec2.classRad_B336 hF CertificateChecks.KernelJ4Count.Five.centralizer_fiveElt_eq'.le)
 
 theorem kc3For_j4_proved
     : Kc3For (Kc3Spor .J4) :=

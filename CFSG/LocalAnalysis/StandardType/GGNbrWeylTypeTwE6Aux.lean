@@ -31,47 +31,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.RootSystem CFSG.LieType.SeitzGeneration CFSG.LieType.Steinberg.Exceptional
 
-theorem ggWTTw_isWeylMatrix_E6 :
-    GGIsWeylMatrix (coxeterMatrix (isFiniteType_cartan .E6)) := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E6 = CartanMatrix.E 6 :=
-    CFSG.LieType.Chevalley.cartanE_eq 6
-  have hmat : CoxeterMatrix.E₆ = CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) := by
-    exact (coxeterMatrix_eq_of_ggIntCartan
-      (C := CFSG.Blueprint.Chevalley.Tag.cartan .E6)
-      (M := CoxeterMatrix.E₆)
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6)
-      (hc.symm ▸ ggIntCartan_E₆)).symm
-  exact hmat ▸ (Or.inr (Or.inl ⟨Equiv.refl _, rfl⟩))
-
-theorem ggWTTw_card_E6 :
-    Nat.card (coxeterMatrix (isFiniteType_cartan .E6)).Group ≠ 12 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E6 = CartanMatrix.E 6 :=
-    CFSG.LieType.Chevalley.cartanE_eq 6
-  have hmat : CoxeterMatrix.E₆ = CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) := by
-    exact (coxeterMatrix_eq_of_ggIntCartan
-      (C := CFSG.Blueprint.Chevalley.Tag.cartan .E6)
-      (M := CoxeterMatrix.E₆)
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6)
-      (hc.symm ▸ ggIntCartan_E₆)).symm
-  have hgroup : (CoxeterMatrix.E₆).Group = (coxeterMatrix (isFiniteType_cartan .E6)).Group :=
-    congrArg CoxeterMatrix.Group hmat
-  have hcard : Nat.card (coxeterMatrix (isFiniteType_cartan .E6)).Group =
-      Nat.card (CoxeterMatrix.E₆).Group :=
-    Nat.card_congr (Equiv.cast hgroup.symm)
-  rw [hcard]
-  have h : Nat.card (CoxeterMatrix.E₆).Group = 51840 := by
-    have hgroup2 : CFSG.LieType.Chevalley.WeylGroup .E6 = (CoxeterMatrix.E₆).Group :=
-      congrArg CoxeterMatrix.Group hmat.symm
-    have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E6) =
-        Nat.card (CoxeterMatrix.E₆).Group :=
-      Nat.card_congr (Equiv.cast hgroup2)
-    rw [← hcardW]
-    exact NoOffExc.card_weyl_E6
-  rw [h]
-  norm_num
-
 theorem ggWTTw_weylTypeW_twE6Plus
     {n p : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2)
     (hp : p.Prime) (hp5 : 5 ≤ p) (hpn : p ∣ 2 ^ n + 1) :
@@ -81,62 +40,12 @@ theorem ggWTTw_weylTypeW_twE6Plus
   have : CharP K 2 := charP_two_of_card (K := K) (m := 2 * n) (by rw [hK, ← pow_mul, mul_comm])
   obtain ⟨e⟩ := TwE6Rank.exists_mulEquiv_graphFixedRootGroup hn hK (iterateFrobenius K 2 n)
     (fun c => iterateFrobenius_def 2 n c)
-  exact ggWTEx1_weylTypeW_of_excPlusModel hp hp2 ggWTTw_isWeylMatrix_E6 ggWTTw_card_E6
+  exact ggWTEx1_weylTypeW_of_excPlusModel hp hp2 ggWTTw_isWeylMatrix_E6 ggWTSX_card_E6
     (ggExcPlusWeylModelSCr_of_frameModelOn hp (TwE6Delta.center_recipeR_eq_bot hn hK)
       (fun φ hφ hφp => TwE6Delta.ggOutdiagPrime_twE6 hn hK hp hp3 φ hφ hφp)
       (TwE6Delta.ggCenterPrime_twE6 hn hK hp hp2 hp3)
       ((excPlusFrameModelOn_twE6Plus hp hp5 hn hpn K hK (iterateFrobenius K 2 n)
         (fun c => iterateFrobenius_def 2 n c)).of_mulEquiv e))
-
-theorem ggWTTw_excPlusFrameModelOn_twE6Three_gf
-    {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 ∣ 2 ^ f + 1) :
-    GGExcPlusFrameModelOn .F4 3 4
-      (graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)) := by
-  classical
-  obtain ⟨ζ, hζ, -, hζo, -⟩ := ExcFrames.exists_threeFrame hf h3
-  have hFinj := ExcFrames.twE6ThreeFrameHom_injective hf h3 hζo hζ
-  choose m hm using fun i => Irred937.exists_normalizer_realization_twE6 hf h3 hζo hζ i
-  intro E hE hcard hsc
-  have hEsc : ∀ c ∈ Subgroup.centralizer (E : Set
-      ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f))), c ^ 3 = 1 →
-        c ∈ E :=
-    fun c hc hc3 => hsc c (fun e he => (Subgroup.mem_centralizer_iff.mp hc e he).symm) hc3
-  obtain ⟨c, hc⟩ := ExcFrames.twistedE6ThreeSCReference_holds hf h3 hζo hζ hE hcard hEsc
-  refine ⟨(MulAut.conj c).toMonoidHom.comp (ExcFrames.twE6ThreeFrameHom hf h3 ζ hζ),
-    fun i => c * m i * c⁻¹, (MulAut.conj c).injective.comp hFinj,
-    by rw [MonoidHom.range_comp, hc], ?_, ?_⟩
-  · intro i s
-    have h1 := hm i s
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [← h1]
-    group
-  · intro g hg
-    rw [hc, ← Subgroup.map_equiv_normalizer_eq] at hg
-    obtain ⟨x, hx, rfl⟩ := hg
-    have hxs : ∀ s, x * ExcFrames.twE6ThreeFrameHom hf h3 ζ hζ s * x⁻¹ ∈
-        (ExcFrames.twE6ThreeFrameHom hf h3 ζ hζ).range :=
-      fun s => (Subgroup.mem_normalizer_iff.mp hx _).mp ⟨s, rfl⟩
-    have hxM := ExcFrames.mem_graphFixedRootMonomial_of_normalizes_twE6ThreeFrame hf h3 hζo hζ hxs
-    refine ⟨foldedWeylEquiv TwistTag.E6
-      ⟨graphFixedRootWeylHom TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)
-        ⟨(x : ModGL TwistTag.E6.tag (GaloisField 2 (2 * f))), hxM⟩,
-        (graphFixedRootWeylHom_range TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)).le
-          ⟨⟨(x : ModGL TwistTag.E6.tag (GaloisField 2 (2 * f))), hxM⟩, rfl⟩⟩, fun s => ?_⟩
-    have h1 := ExcFrames.twE6ThreeFrameHom_conj hf h3 hζo hζ hxM s
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have h2 : x * ExcFrames.twE6ThreeFrameHom hf h3 ζ hζ (Multiplicative.ofAdd s) * x⁻¹ =
-        ExcFrames.twE6ThreeFrameHom hf h3 ζ hζ (Multiplicative.ofAdd (TableBExc.torusAct .F4 3
-          (foldedWeylEquiv TwistTag.E6
-            ⟨graphFixedRootWeylHom TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)
-              ⟨(x : ModGL TwistTag.E6.tag (GaloisField 2 (2 * f))), hxM⟩,
-              (graphFixedRootWeylHom_range TwistTag.E6 (GaloisField 2 (2 * f))
-                (frobQ 2 f)).le ⟨⟨(x : ModGL TwistTag.E6.tag (GaloisField 2 (2 * f))), hxM⟩,
-                  rfl⟩⟩) s)) :=
-      Subtype.ext (by simpa using h1)
-    rw [show c * x * c⁻¹ * (c * ExcFrames.twE6ThreeFrameHom hf h3 ζ hζ (Multiplicative.ofAdd s) *
-        c⁻¹) * (c * x * c⁻¹)⁻¹ =
-        c * (x * ExcFrames.twE6ThreeFrameHom hf h3 ζ hζ (Multiplicative.ofAdd s) * x⁻¹) * c⁻¹ by
-      group, h2]
 
 theorem ggWTTw_weylTypeW_twE6Three
     {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -172,7 +81,7 @@ theorem ggWTTw_weylTypeW_twE6Three
       (TwE6Delta.center_recipeR_eq_bot hn hK)
       (fun φ hφ _ => TwE6Delta.recipeI_subset_inn_of_not_dvd hn hK h3' hφ)
       (TwE6Delta.ggCenterPrime_three_twE6 hn hK h3')
-      ((ggWTTw_excPlusFrameModelOn_twE6Three_gf hn h3').of_mulEquiv (e.trans e₂.symm)))
+      ((excPlusFrameModelOn_twE6Three_gf hn h3').of_mulEquiv (e.trans e₂.symm)))
 
 theorem ggWTTw_weylTypeW_twE6Split
     {n p : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2)

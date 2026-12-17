@@ -82,7 +82,7 @@ theorem exists_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {x : GL 
         _ = _ := by group
     have hframe : g⁻¹ * x * g = diagUnits (Units.mk0 τ hτ0 * ζ⁻¹) (Units.mk0 τ hτ0 * ζ⁻¹ *
         Units.mk0 τ hτ0) (Units.mk0 τ hτ0 * ζ⁻¹ * Units.mk0 τ hτ0 ^ 2) := by
-      rw [hconj, diagTau_eq_diagUnits hτ hτ0, scalar_eq_diagUnits, diagUnits_inv,
+      rw [hconj, diagTau_eq_diagUnits hτ hτ0, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv,
         diagUnits_mul, diagUnits_eq_iff]
       have hτ' : τ ^ 3 = 1 := hτ
       refine ⟨rfl, ?_, ?_⟩
@@ -101,7 +101,7 @@ theorem exists_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {x : GL 
       rw [this, hx3]
       group
     refine ⟨g, hg, Units.mk0 τ hτ0 * ζ⁻¹, Units.mk0 τ hτ0, hω1, hω3, ?_, hframe⟩
-    rw [hframe, diagUnits_pow, ← diagUnits_one, diagUnits_eq_iff] at hcube
+    rw [hframe, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, ← diagUnits_one, diagUnits_eq_iff] at hcube
     exact hcube.1
   ·
     exfalso
@@ -204,7 +204,7 @@ theorem exists_u_of_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   set D : GL (Fin 3) K := diagUnits a (a * ω) (a * ω ^ 2) with hD
   set Δ : GL (Fin 3) K := diagUnits α₀ α₁ α₂ with hΔdef
   have hΔS : Δ * Sω = Sω * Δ := by
-    rw [hSω, scalar_eq_diagUnits, hΔdef, diagUnits_comm]
+    rw [hSω, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, hΔdef, diagUnits_comm]
   have hΔD : Δ * D = D * Δ := diagUnits_comm _ _ _ _ _ _
   have hPD : (cycThree : GL (Fin 3) K) * D * cycThree⁻¹ = Sω * D := cycThree_conj_frame hω3
   have hũD : Δ * cycThree * D * (Δ * cycThree)⁻¹ = Sω * D := by
@@ -217,7 +217,7 @@ theorem exists_u_of_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     calc Δ * cycThree * D * (Δ * cycThree)⁻¹ = Δ * (cycThree * D * cycThree⁻¹) * Δ⁻¹ := by group
       _ = Δ * (Sω * D) * Δ⁻¹ := by rw [hPD]
       _ = Sω * D := by rw [h1]; group
-  have hSωS : Sω ∈ slPi π 3 (p ^ f) K := scalar_mem_slPi_of_pow_three hK hq hω23
+  have hSωS : Sω ∈ slPi π 3 (p ^ f) K := HardMathSupport.Solomon.Coordinator.L3Model.scalar_mem_sl hK hq hω23
   have hSωc : ∀ h : GL (Fin 3) K, h * Sω = Sω * h :=
     fun h => (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar (ω ^ 2) h).eq
   have hcomm : (g * (Δ * cycThree) * g⁻¹) * (x : GL (Fin 3) K) * (g * (Δ * cycThree) * g⁻¹)⁻¹ *
@@ -239,7 +239,7 @@ theorem exists_u_of_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     have h2 := congrArg (fun y : slPi π 3 (p ^ f) K => (y : GL (Fin 3) K)) h1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, OneMemClass.coe_one] at h2
     rw [hcomm] at h2
-    rw [hSω, scalar_eq_diagUnits, ← diagUnits_one, diagUnits_eq_iff] at h2
+    rw [hSω, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, ← diagUnits_one, diagUnits_eq_iff] at h2
     apply hω1
     calc ω = ω ^ 3 * (ω ^ 2)⁻¹ := by group
       _ = 1 := by rw [hω3, h2.1, inv_one, mul_one]

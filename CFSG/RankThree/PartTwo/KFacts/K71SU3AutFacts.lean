@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3Normal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -28,18 +30,12 @@ theorem eq_one_of_pow_three_pow_eq_one {M : Type*} [Group M] {N : Subgroup M}
 
 variable {S : Type*} [Group S]
 
-theorem mul_conj_mul_inv (φ : MulAut S) (x : S) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext g
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  rw [show φ (φ⁻¹ g) = g from MulEquiv.apply_symm_apply φ g]
-
 theorem conj_mul_inv_apply_mem {N : Subgroup (MulAut S)} {ν : MulAut S} (hν : ν ∈ N) {ℓ : S}
     (hℓ : ∀ μ ∈ N, MulAut.conj ℓ * μ * (MulAut.conj ℓ)⁻¹ ∈ N) :
     MulAut.conj (ℓ * (ν ℓ)⁻¹) ∈ N := by
   have h1 := mul_mem (hℓ ν hν) (inv_mem hν)
   have h2 : MulAut.conj ℓ * ν * (MulAut.conj ℓ)⁻¹ * ν⁻¹ = MulAut.conj (ℓ * (ν ℓ)⁻¹) := by
-    rw [map_mul, map_inv, ← mul_conj_mul_inv ν ℓ]
+    rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv ν ℓ]
     group
   rwa [h2] at h1
 
@@ -71,7 +67,7 @@ theorem eq_bot_of_conj {ε ε₀ φ : MulAut S} (hε : ε = φ * ε₀ * φ⁻¹
         rw [hε, MulAut.mul_apply, MulAut.mul_apply,
           show φ⁻¹ (φ ℓ) = ℓ from MulEquiv.symm_apply_apply φ ℓ, hℓ]
       refine ⟨MulAut.conj (φ ℓ) * ν * (MulAut.conj (φ ℓ))⁻¹, hNn _ hφℓ ν hν, ?_⟩
-      rw [hψa, hψa, ← mul_conj_mul_inv φ ℓ]
+      rw [hψa, hψa, ← Fischer.mul_conj_mul_inv φ ℓ]
       group
   rw [eq_bot_iff]
   intro ν hν
@@ -126,16 +122,6 @@ theorem exists_suConj_mul_suField (h : UnitaryFieldData p f K) (hq : 2 < p ^ f)
   obtain ⟨B, δ, hBδ⟩ := exists_psuConj_mul_psuField hq (suDescend h hq β)
   refine ⟨B, δ, eq_of_suDescend_eq h hq ?_⟩
   rw [hBδ, map_mul, suDescend_suConj, suDescend_suField]
-
-theorem exists_psuConj_mul_psuField_pow (h : UnitaryFieldData p f K) (B : unitaryIsom3 h)
-    (δ : K ≃+* K) (n : ℕ) : ∃ B' : unitaryIsom3 h,
-      (psuConj h B * psuField h δ) ^ n = psuConj h B' * psuField h (δ ^ n) := by
-  induction n with
-  | zero => exact ⟨1, by rw [pow_zero, pow_zero, map_one, map_one, mul_one]⟩
-  | succ n ih =>
-    obtain ⟨B', hB'⟩ := ih
-    refine ⟨B' * ⟨glAut (δ ^ n) B, glAut_mem_unitaryIsom3 (δ ^ n) B.2⟩, ?_⟩
-    rw [pow_succ, hB', psuConj_mul_psuField_mul, ← pow_succ]
 
 theorem pow_eq_one_of_suConj_mul_suField_pow_eq_one (h : UnitaryFieldData p f K)
     (hq : 2 < p ^ f) {B : unitaryIsom3 h} {δ : K ≃+* K} {n : ℕ}

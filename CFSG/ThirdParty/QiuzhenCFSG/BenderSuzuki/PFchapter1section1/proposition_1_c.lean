@@ -254,3 +254,46 @@ public theorem proposition_1_c
 
 end PFchapter1section1
 end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki.PFchapter1section1
+
+public theorem exists_rank_two_subgroup_le_Q
+    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
+    (H D Q : Subgroup G) (t : G)
+    (hA1 : HypothesisA1 G Ω H D Q t)
+    (h2rank : TwoRankAtLeastTwo G) :
+    ∃ A : Subgroup G, A ≤ Q ∧ Nat.card A = 4 ∧ ∀ x : A, x ^ 2 = 1 := by
+  classical
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨E₀, hE₀card, hE₀sq⟩ := TwoRankAtLeastTwo.exists_subgroup h2rank
+  have hE₀p : IsPGroup 2 E₀ := by
+    refine IsPGroup.of_card (p := 2) (G := E₀) (n := 2) ?_
+    norm_num [hE₀card]
+  obtain ⟨T, hE₀T⟩ := IsPGroup.exists_le_sylow (G := G) (p := 2) hE₀p
+  obtain ⟨S, hSQ⟩ := proposition_1_c H D Q t hA1
+  obtain ⟨g, hgTS⟩ := MulAction.exists_smul_eq G T S
+  let A : Subgroup G := E₀.map (MulAut.conj g).toMonoidHom
+  have hA_le_S : A ≤ (S : Subgroup G) := by
+    intro x hx
+    rcases Subgroup.mem_map.mp hx with ⟨y, hyE, rfl⟩
+    have hyT : y ∈ (T : Subgroup G) := hE₀T hyE
+    rw [← hgTS, Sylow.coe_subgroup_smul]
+    exact Subgroup.smul_mem_pointwise_smul y (MulAut.conj g) (T : Subgroup G) hyT
+  have hAcard : Nat.card A = 4 := by
+    have hcard_map :
+        Nat.card A = Nat.card E₀ := by
+      exact Subgroup.card_map_of_injective
+        (K := E₀) (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
+    rw [hcard_map, hE₀card]
+  have hAsq : ∀ x : A, x ^ 2 = 1 := by
+    intro x
+    apply Subtype.ext
+    change (x : G) ^ 2 = 1
+    rcases Subgroup.mem_map.mp x.property with ⟨y, hyE, hyx⟩
+    have hy2 : y ^ 2 = (1 : G) := by
+      exact congrArg Subtype.val (hE₀sq ⟨y, hyE⟩)
+    rw [← hyx]
+    simpa [pow_two] using congrArg (fun z : G => (MulAut.conj g) z) hy2
+  exact ⟨A, hA_le_S.trans hSQ, hAcard, hAsq⟩
+
+end CFSG.BenderSuzuki.PFchapter1section1

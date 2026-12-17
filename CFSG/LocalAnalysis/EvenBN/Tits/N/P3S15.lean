@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.Steps
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3ThAbs
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3ThF5
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -42,8 +44,8 @@ theorem mem_sup_zpowers_iff {Γ : Type*} [Group Γ] {a b : Γ} (ha : a * a = 1) 
   rw [hmem]
   constructor
   · rintro ⟨u, hu, w, hw, rfl⟩
-    rcases eq_one_or_of_mem_zpowers ha hu with rfl | rfl <;>
-      rcases eq_one_or_of_mem_zpowers hb hw with rfl | rfl
+    rcases mem_zpowers_involution ha hu with rfl | rfl <;>
+      rcases mem_zpowers_involution hb hw with rfl | rfl
     · left; simp
     · right; right; left; simp
     · right; left; simp
@@ -201,7 +203,7 @@ theorem mem_sup_zpowers_of_comm {Γ : Type*} [Group Γ] (H : Subgroup Γ) (a : �
   rw [hmem]
   constructor
   · rintro ⟨u, hu, w, hw, rfl⟩
-    rcases eq_one_or_of_mem_zpowers ha hw with rfl | rfl
+    rcases mem_zpowers_involution ha hw with rfl | rfl
     · left; simpa using hu
     · right; exact ⟨u, hu, rfl⟩
   · rintro (hv | ⟨e, he, rfl⟩)
@@ -303,7 +305,7 @@ theorem node15 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : 
       have hmem : D.x ∈ ((img d (Xg d) ⊔ zpowers (star d y₁) : Subgroup (MulAut ↥d.s56V)) :
           Set (MulAut ↥d.s56V)) := by
         rw [hx]
-        refine mem_sup_left ?_
+        refine Subgroup.mem_sup_left ?_
         rw [img_eq, show Xg d = zpowers d.x₅ from rfl, imgIn_zpowers d.s56V (x5_mem_Hg h49 hd)]
         exact mem_zpowers _
       exact (mem_centralizer_iff.1 (hS'.1 hs).1 _ hmem).symm
@@ -311,7 +313,7 @@ theorem node15 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : 
       have hmem : D.y ∈ ((img d (Xg d) ⊔ zpowers (star d y₁) : Subgroup (MulAut ↥d.s56V)) :
           Set (MulAut ↥d.s56V)) := by
         rw [hy']
-        exact mem_sup_right (mem_zpowers _)
+        exact Subgroup.mem_sup_right (mem_zpowers _)
       exact (mem_centralizer_iff.1 (hS'.1 hs).1 _ hmem).symm
     · rw [hτ]
       exact ht
@@ -336,7 +338,7 @@ theorem node15 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : 
         have e : a * g * a⁻¹ * g⁻¹ = a * (g * a⁻¹ * g⁻¹) := by group
         rw [commutatorElement_def, e]
         exact mul_mem ha h1
-      · exact mem_sup_right (mem_zpowers _)
+      · exact Subgroup.mem_sup_right (mem_zpowers _)
       · obtain ⟨v, hv⟩ := hP3
         exact ⟨(v : G), v.2, fun hmem => hv ((mem_axis_iff h49 hd h10 D hx hz' v).1 hmem)⟩
       · intro y hy

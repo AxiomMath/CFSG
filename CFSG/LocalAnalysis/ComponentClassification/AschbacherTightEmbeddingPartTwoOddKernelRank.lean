@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoNormalHullQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoHullImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

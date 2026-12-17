@@ -5,6 +5,12 @@ import CFSG.RankThree.PartOne.S12.Sec15FA
 import CFSG.RankThree.PartOne.S12.Sec12FusSyl
 import CFSG.RankThree.PartOne.S12.Sec12FusChoice
 public import CFSG.RankThree.PartOne.S12.Sec15Items
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -91,11 +97,6 @@ theorem mem_zpowers_of_cyclic [Finite G] {p : ℕ} (hp : p.Prime) {P : Subgroup 
   exact Subgroup.mem_zpowers_iff.2 ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 
-theorem orderOf_conj' (g b : G) : orderOf (g⁻¹ * b * g) = orderOf b := by
-  have h : g⁻¹ * b * g = (MulAut.conj g⁻¹) b := by
-    simp
-  rw [h, MulEquiv.orderOf_eq]
-
 theorem exists_conj_of_cyclic_sylow [Finite G] {p : ℕ} (hp : p.Prime) {C P : Subgroup G}
     (hPC : IsSylowOf p P C) (hcyc : IsCyclic ↥P) {b b' : G} (hb : b ∈ C) (hb' : b' ∈ C)
     (hbo : orderOf b = p) (hb'o : orderOf b' = p) :
@@ -115,7 +116,7 @@ theorem exists_conj_of_cyclic_sylow [Finite G] {p : ℕ} (hp : p.Prime) {C P : S
   have hu : g₁⁻¹ * b * g₁ ∈ P := (hg₁ b).1 (hbP₁ (Subgroup.mem_zpowers b))
   have hv : g₂⁻¹ * b' * g₂ ∈ P := (hg₂ b').1 (hb'P₂ (Subgroup.mem_zpowers b'))
   have hu_mem : g₁⁻¹ * b * g₁ ∈ Subgroup.zpowers (g₂⁻¹ * b' * g₂) :=
-    mem_zpowers_of_cyclic hp hcyc hv hu (by rw [orderOf_conj', hb'o]) (by rw [orderOf_conj', hbo])
+    mem_zpowers_of_cyclic hp hcyc hv hu (by rw [orderOf_kconj, hb'o]) (by rw [orderOf_kconj, hbo])
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hu_mem
   refine ⟨g₂ * g₁⁻¹, C.mul_mem hg₂C (C.inv_mem hg₁C), ?_⟩
   refine Subgroup.mem_zpowers_iff.2 ⟨j, ?_⟩
@@ -159,7 +160,7 @@ theorem le_of_cyclic_sylow [Finite G] {p : ℕ} (hp : p.Prime) {N V M : Subgroup
         rw [h, MulEquiv.orderOf_eq, hbo]
       have hqz : q * b * q⁻¹ ∈ Subgroup.zpowers b :=
         mem_zpowers_of_cyclic hp hcyc hbPVmem hqb hbo hqo
-      exact ⟨hNb (Sec12Fus.mem_normalizer_zpowers_of_conj hqz), hqC⟩
+      exact ⟨hNb (mem_normalizer_zpowers_of_conj_mem hqz), hqC⟩
     have hQp : IsPGroup p ↥(P' ⊓ Subgroup.normalizer (PV : Set G)) :=
       hP'.2.1.to_le inf_le_left
     have hQle : (P' ⊓ Subgroup.normalizer (PV : Set G)) ≤ PV :=
@@ -189,7 +190,7 @@ theorem le_of_cyclic_sylow [Finite G] {p : ℕ} (hp : p.Prime) {N V M : Subgroup
   obtain ⟨c, hcC, hc⟩ := exists_conj_of_cyclic_sylow hp hPVC hcyc hbV hb'C hbo hb'o
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hc
   have hmc : m⁻¹ * c ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-    apply Sec12Fus.mem_normalizer_zpowers_of_conj
+    apply mem_normalizer_zpowers_of_conj_mem
     refine Subgroup.mem_zpowers_iff.2 ⟨k, ?_⟩
     have h1 : (m * b * m⁻¹) ^ k = m * b ^ k * m⁻¹ := conj_zpow
     have h2 : m * b ^ k * m⁻¹ = c * b * c⁻¹ := by rw [← h1]; exact hk
@@ -217,37 +218,6 @@ theorem omegaOneCenterIn_le_center (T : Subgroup G) :
   intro s
   apply Subtype.ext
   exact congrArg (fun y : ↥T => (y : G)) (Subgroup.mem_center_iff.1 hz ⟨s, s.2.1⟩)
-
-theorem omegaOneCenterIn_ne_bot [Finite G] {T : Subgroup G} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
-    omegaOneCenterIn T ≠ ⊥ := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥T := (Subgroup.nontrivial_iff_ne_bot T).2 hT1
-  have hZ : Nontrivial ↥(Subgroup.center ↥T) := hT.center_nontrivial
-  have hZp : IsPGroup 2 ↥(Subgroup.center ↥T) := hT.to_subgroup _
-  obtain ⟨k, hk⟩ := hZp.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    have : Nat.card ↥(Subgroup.center ↥T) = 1 := by simpa using hk
-    exact (Finite.one_lt_card_iff_nontrivial.2 hZ).ne' (by simpa [Nat.card_eq_fintype_card] using this)
-  have hdvd : 2 ∣ Nat.card ↥(Subgroup.center ↥T) := by
-    rw [hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  have hz2 : (z : ↥T) ^ 2 = 1 := by
-    have := pow_orderOf_eq_one z
-    rw [hz] at this
-    exact congrArg Subtype.val this
-  have hz1 : (z : ↥T) ≠ 1 := by
-    intro h
-    have : z = 1 := Subtype.ext h
-    rw [this, orderOf_one] at hz
-    omega
-  intro hbot
-  have hmem : (((z : ↥T) : G)) ∈ omegaOneCenterIn T :=
-    Subgroup.subset_closure ⟨⟨z, z.2, rfl⟩, by simpa using congrArg Subtype.val hz2⟩
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact hz1 (Subtype.ext hmem)
 
 end Sec1515U5
 
@@ -288,7 +258,7 @@ theorem node1515U5_of_kfacts (h1510 : Node1510) (h1511 : Node1511) (hFa : KF1515
       show 2 ∣ (T.subgroupOf (lieNormalizer p E)).index
       rw [h1]
       exact h2N)
-  have hU1 : omegaOneCenterIn T ≠ ⊥ := omegaOneCenterIn_ne_bot hT.2.1 hT1
+  have hU1 : omegaOneCenterIn T ≠ ⊥ := Sec15Final.omegaOneCenterIn_ne_bot hT.2.1 hT1
   have hUT : omegaOneCenterIn T ≤ T := by
     refine (Subgroup.closure_le _).2 ?_
     rintro x ⟨⟨z, -, rfl⟩, -⟩
@@ -308,7 +278,7 @@ theorem node1515U5_of_kfacts (h1510 : Node1510) (h1511 : Node1511) (hFa : KF1515
       (Subgroup.centralizer_le (omegaOneCenterIn_le_center T) hx))
   have hMR : M ≤ Subgroup.normalizer ((inSubgroup (CFSG.pCore 2) M : Subgroup G) : Set G) :=
     Subgroup.le_normalizer.trans
-      (Sec15Final.normalizer_le_normalizer_map_subtype_of_characteristic inferInstance)
+      (normalizer_le_normalizer_map_subtype_of_char inferInstance)
   have hSR : inSubgroup (CFSG.pCore 2) M = pushingUpS T := by
     by_contra hne
     have hXR : (lieGenerated p E ⊔ E) ⊓ Subgroup.normalizer (pushingUpS T : Set G) ≤
@@ -334,9 +304,9 @@ theorem node1515U5_of_kfacts (h1510 : Node1510) (h1511 : Node1511) (hFa : KF1515
     rw [Subgroup.mem_normalizer_iff]
     intro v
     constructor
-    · exact fun hv => Sec12Fus.conj_mem_center_map (hMS hm) hv
+    · exact fun hv => conj_mem_center_map (hMS hm) hv
     · intro hv
-      have := Sec12Fus.conj_mem_center_map (P := pushingUpS T)
+      have := conj_mem_center_map (P := pushingUpS T)
         ((Subgroup.normalizer (pushingUpS T : Set G)).inv_mem (hMS hm)) hv
       simpa [mul_assoc] using this
   have hNb : Subgroup.normalizer (Subgroup.zpowers b : Set G) ≤ lieNormalizer p E :=

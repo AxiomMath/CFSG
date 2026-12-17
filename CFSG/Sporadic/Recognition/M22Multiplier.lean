@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.M22MultiplierInputs
 public import CFSG.Sporadic.Recognition.CoverCyclic
 public import CFSG.Sporadic.Mathieu.M22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.Sporadic.Recognition.M22Multiplier
 open CFSG.CosetTable CFSG.LieType.Multipliers CFSG.Sporadic.Bridge.TwoGen
   CFSG.Sporadic.Bridge.TwoGen.Native CFSG.Sporadic.Recognition.CoverRecipe
   CFSG.Sporadic.Recognition.CoverCyclic CFSG.Sporadic.Recognition.CoverTransfer
-open CFSG.Sporadic.Mathieu (m22a m22b m22_eq card_M22 closure_pair_eq_top)
+open CFSG.Sporadic.Mathieu (m22a m22b m22_eq card_M22)
 
 theorem rep_a : CFSG.Sporadic.Th.Rep 22 tabA m22a := by
   unfold CFSG.Sporadic.Th.Rep
@@ -78,7 +79,7 @@ theorem lift_m22CommWord (h : m22TabCheck = true) (i : Fin 2) :
 
 theorem closure_m22Gen (h : m22TabCheck = true) : Subgroup.closure (Set.range m22Gen) = ⊤ := by
   have hxy : Subgroup.closure ({m22a, m22b} : Set CFSG.Blueprint.NativeSporadic.M22) = ⊤ :=
-    closure_pair_eq_top m22_eq _ _
+    closure_pair_top m22_eq _ _
   refine closure_range_eq_top hxy (sA := m22SurjA) (sB := m22SurjB) ?_ ?_
   · rw [lift_m22Gen_mk]
     exact (lift_m22Ab_eq_of_inv_mem h (u := substWord m22GenWords m22SurjA) (i := 0) (by

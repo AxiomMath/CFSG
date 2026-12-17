@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotPartnerRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelShape
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14PartnerCoset
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +44,7 @@ theorem exists_coords_linearEven_quot (hset : SeitzSetting G L) {n f : ℕ} (hn 
   have hZ : Odd (Nat.card (center (spGlobal e))) := hglob.1.2.1
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSL (2 * n) 2 f := hglob.1.2.2
   have hadm : StatedLieAdmissible .PSL (2 * n) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hty'
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
   set ε : spGlobal e ⧸ center (spGlobal e) ≃* projectiveSL (2 * n) F :=
@@ -50,17 +54,17 @@ theorem exists_coords_linearEven_quot (hset : SeitzSetting G L) {n f : ℕ} (hn 
     rw [← map_mul, hθt, centerQuotAction_mul_self ht htN, map_one]
   have hdvd : Nat.card (fixedSubgroup (MulAut.congr ε θt)) ∣
       2 * (Nat.card (StatedSp n K) * f) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) ht htN).trans
       (card_fixedSubgroup_dvd_of_mem hset (by omega) hKc e ht hKt htN)
   obtain ⟨H, C, hc, he⟩ := exists_graph_normal_form_of_card_dvd (K := K) (by omega)
     (by omega) hF hKc (Or.inl rfl) hθθ hdvd
   have hfixt : LieModel (fixedSubgroup θt) .PSp n 2 f := (hglob.2 htN).2
   have hfix' : LieModel (fixedSubgroup (MulAut.congr ε θt)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θt) hfixt
-  rw [he, ← LinearPilot.mulAut_congr_eq_mul] at hfix'
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θt) hfixt
+  rw [he, ← mulAut_congr_eq] at hfix'
   have hfixC : LieModel (fixedSubgroup (conjAut (2 * n) F C * dualAut (2 * n) F)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv (conjAut (2 * n) F H) _).symm
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv (conjAut (2 * n) F H) _).symm
       hfix'
   rcases hc with h1 | ⟨-, hJ⟩
   · exact absurd hfixC (not_lieModel_PSp_fixedSubgroup_dualAut_one (by omega) hF (by omega)
@@ -83,17 +87,17 @@ theorem exists_graph_coords_of_equiv_quot (hset : SeitzSetting G L) {n f : ℕ} 
     rw [← map_mul, hθt, centerQuotAction_mul_self ht htN, map_one]
   have hdvd : Nat.card (fixedSubgroup (MulAut.congr ε θt)) ∣
       2 * (Nat.card (StatedSp n K) * f) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) ht htN).trans
       (card_fixedSubgroup_dvd_of_mem hset (by omega) hKc e ht hKt htN)
   obtain ⟨H, C, hc, he⟩ := exists_graph_normal_form_of_card_dvd (K := K) (by omega)
     (by omega) hF hKc (Or.inl rfl) hθθ hdvd
   have hfixt : LieModel (fixedSubgroup θt) .PSp n 2 f := (hglob.2 htN).2
   have hfix' : LieModel (fixedSubgroup (MulAut.congr ε θt)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θt) hfixt
-  rw [he, ← LinearPilot.mulAut_congr_eq_mul] at hfix'
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θt) hfixt
+  rw [he, ← mulAut_congr_eq] at hfix'
   have hfixC : LieModel (fixedSubgroup (conjAut (2 * n) F C * dualAut (2 * n) F)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv (conjAut (2 * n) F H) _).symm
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv (conjAut (2 * n) F H) _).symm
       hfix'
   rcases hc with h1 | ⟨-, hJ⟩
   · exact absurd hfixC (not_lieModel_PSp_fixedSubgroup_dualAut_one (by omega) hF (by omega)
@@ -109,7 +113,7 @@ theorem spGraphCosetInnQuotInput_linearEven : SpGraphCosetInnQuotInput .linearEv
     exists_coords_linearEven_quot hset hn hKc hf e ht hKt hglob htN
   have hmod := cosetInnConjInput_blockSwapJ (by omega) hF (by omega) rfl hJ hfixC
   apply cosetInnConjInput_of_congr ε
-  rw [he, ← LinearPilot.mulAut_congr_eq_mul]
+  rw [he, ← mulAut_congr_eq]
   exact cosetInnConjInput_congr _ hmod
 
 theorem spGraphCosetCardQuotInput_linearEven_of_shape (hsh : SpLinearSecondClassShapeQuotInput) :
@@ -128,7 +132,7 @@ theorem spGraphCosetCardQuotInput_linearEven_of_shape (hsh : SpLinearSecondClass
     calc MulAut.congr ε (MulAut.conj y * θt) =
         conjAut (2 * n) F (SpecialLinearGroup.toGL g) * (conjAut (2 * n) F H *
           (conjAut (2 * n) F C * dualAut (2 * n) F) * (conjAut (2 * n) F H)⁻¹) := by
-          rw [map_mul, congr_conj_eq_conj_apply, he, ← hg, ← conjAut_toGL]
+          rw [map_mul, congr_conj_eq, he, ← hg, ← conjAut_toGL]
       _ = conjAut (2 * n) F (SpecialLinearGroup.toGL g) * conjAut (2 * n) F H *
           conjAut (2 * n) F C * (dualAut (2 * n) F * (conjAut (2 * n) F H)⁻¹) := by group
       _ = conjAut (2 * n) F (SpecialLinearGroup.toGL g) * conjAut (2 * n) F H *
@@ -178,8 +182,8 @@ theorem spLinearSecondClassShapeQuotInput_holds : SpLinearSecondClassShapeQuotIn
       MulAut.congr ε.symm (conjAut (2 * (m + 1)) F H * (conjAut (2 * (m + 1)) F H')⁻¹ * γ *
         (conjAut (2 * (m + 1)) F H' * (conjAut (2 * (m + 1)) F H)⁻¹)) := by
     intro γ
-    rw [hΦ, mulAut_congr_trans_apply, mulAut_congr_trans_apply, LinearPilot.mulAut_congr_eq_mul,
-      LinearPilot.mulAut_congr_eq_mul, inv_inv]
+    rw [hΦ, congr_trans_apply, congr_trans_apply, mulAut_congr_eq,
+      mulAut_congr_eq, inv_inv]
     simp only [mul_assoc]
   have hαΦ : α = MulAut.congr Φ (MulAut.conj zP * β) := by
     rw [hconj, hΦcongr]
@@ -189,7 +193,7 @@ theorem spLinearSecondClassShapeQuotInput_holds : SpLinearSecondClassShapeQuotIn
         MulAut.congr ε α := by
       rw [he]
       group
-    rw [h1, mulAut_congr_symm_congr_apply]
+    rw [h1, congr_symm_congr]
   set ψ : StatedSp (m + 1) K →* spGlobal e ⧸ center (spGlobal e) :=
     Φ.toMonoidHom.comp ((spModelPSL (m + 1) F).comp
       (CFSG.SeitzReduction.F4Pilot.statedSpMap (σ : K →+* F) (m + 1))) with hψ
@@ -201,7 +205,7 @@ theorem spLinearSecondClassShapeQuotInput_holds : SpLinearSecondClassShapeQuotIn
     rfl
   set η : MulAut (spGlobal e ⧸ center (spGlobal e)) := MulAut.congr Φ β with hη
   refine spPartnerShapeOn_of_embedding hK4 (by omega : 1 ≤ m) (η := η) ψ hψinj p ?_ ?_ ?_ ?_
-  · rw [hψz, hαΦ, map_mul, congr_conj_eq_conj_apply]
+  · rw [hψz, hαΦ, map_mul, congr_conj_eq]
   · rw [hψz, hη]
     change Φ (β (Φ.symm (Φ zP))) = Φ zP
     rw [MulEquiv.symm_apply_apply, hβ, hzP,
@@ -209,40 +213,15 @@ theorem spLinearSecondClassShapeQuotInput_holds : SpLinearSecondClassShapeQuotIn
   · refine exists_mulAut_mul_eq_of_congr ε
       (γ := conjAut (2 * (m + 1)) F H * (conjAut (2 * (m + 1)) F H')⁻¹ *
         (conjAut (2 * (m + 1)) F H₁)⁻¹) ?_
-    rw [hH₁, hη, hΦcongr, mulAut_congr_congr_symm_apply]
+    rw [hH₁, hη, hΦcongr, congr_congr_symm]
     group
-  · rw [hαΦ, LinearPilot.fixedSubgroup_congr_eq_map,
+  · rw [hαΦ, TwistedE6Pilot.fixedSubgroup_mulAutCongr,
       fixedSubgroup_conj_siegDiag_mul_graph (by omega) hF (by omega) p, hψ,
       ← Subgroup.map_map, ← Subgroup.map_map, map_statedSpMap_centralizer_siegDiag σ p]
 
-theorem commutator_sup_center_le {M : Type*} [Group M] (S : Subgroup M) :
-    ⁅S ⊔ center M, S ⊔ center M⁆ ≤ S := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  obtain ⟨b, hb, d, hd, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-  have hc' := mem_center_iff.mp hc
-  have hd' := mem_center_iff.mp hd
-  have key : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-        = a * c * b * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * b * a⁻¹ * b⁻¹ := by
-        have e1 : c * b = b * c := (hc' b).symm
-        have e2 : d * c⁻¹ = c⁻¹ * d := (mem_center_iff.mp (inv_mem hc)) d
-        have e4 : d * a⁻¹ = a⁻¹ * d := (hd' a⁻¹).symm
-        have e5 : d * d⁻¹ = 1 := mul_inv_cancel d
-        calc a * c * b * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹
-            = a * b * (c * (d * c⁻¹)) * a⁻¹ * d⁻¹ * b⁻¹ := by rw [mul_assoc a c b, e1]; group
-          _ = a * b * d * a⁻¹ * d⁻¹ * b⁻¹ := by rw [e2]; group
-          _ = a * b * a⁻¹ * (d * d⁻¹) * b⁻¹ := by rw [mul_assoc (a * b) d a⁻¹, e4]; group
-          _ = a * b * a⁻¹ * b⁻¹ := by rw [e5, mul_one]
-  rw [key, commutatorElement_def]
-  exact S.mul_mem (S.mul_mem (S.mul_mem ha hb) (S.inv_mem ha)) (S.inv_mem hb)
-
 theorem spLongPieceQuotInput_linearEven : SpLongPieceQuotInput .linearEven := by
   intro G _ _ L hset n f K _ _ _ hn hKc hf e t ht hKt hroot hglob
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   obtain ⟨F, _, _, _, ε, H, C, hF, hJ, he, -⟩ :=
     exists_coords_linearEven_quot hset hn hKc hf e ht hKt hglob htN
@@ -317,12 +296,12 @@ theorem spLongPieceQuotInput_linearEven : SpLongPieceQuotInput .linearEven := by
       rw [h2, map_mul, map_mul, map_inv, hτu]
       group
     rw [← hφψ, ← h1, MulEquiv.symm_apply_apply]
-  obtain ⟨κ₀, hκ₀⟩ := exists_units_ne_one hK4
+  obtain ⟨κ₀, hκ₀⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK4
   set M := pieceCore e ({last} : Finset (Fin n)) with hMdef
   have hMG : M ≤ spGlobal e := le_iSup (fun j : Fin n => pieceCore e ({j} : Finset (Fin n))) last
   set M₀ : Subgroup (spGlobal e) := M.subgroupOf (spGlobal e) with hM₀
   have hM₀perf : ⁅M₀, M₀⁆ = M₀ :=
-    commutator_subgroupOf_eq hMG (F4Pilot.commutator_centralizerPerfectCore _)
+    perfect_subgroupOf hMG (F4Pilot.commutator_centralizerPerfectCore _)
   have hMbperf : ⁅M₀.map π, M₀.map π⁆ = M₀.map π := by
     rw [← Subgroup.map_commutator, hM₀perf]
   have hMbc : M₀.map π ≤ centralizer

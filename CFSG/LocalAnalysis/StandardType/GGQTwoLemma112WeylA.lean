@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112AModel
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112K
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.LinearAlgebra.Reflection
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -20,42 +23,6 @@ private lemma ggQ2xKDb_finite_of_span {n : ℕ} {U : Type} [AddCommGroup U] [Mod
     obtain ⟨c, hc⟩ := hx
     exact ⟨c, hc⟩
   exact Finite.of_surjective _ hsurj
-
-private lemma ggQ2xKDb_range_simpleRefl {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    {ι : Type} (h : ι → U) (α : ι → Module.Dual (ZMod 3) U) (s : ι → U ≃ₗ[ZMod 3] U)
-    (hs : ∀ i v, s i v = v - α i v • h i) :
-    Set.range s = {t : U ≃ₗ[ZMod 3] U | ∃ j, ∀ v, t v = v - α j v • h j} := by
-  ext t
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨i, hs i⟩
-  · rintro ⟨j, hj⟩
-    exact ⟨j, LinearEquiv.ext fun v => by rw [hj v, hs j v]⟩
-
-private lemma ggQ2xKDb_isReflLin_form {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) :
-    ∃ (v : U) (f : Module.Dual (ZMod 3) U), ∀ x, t x = x - f x • v := by
-  obtain ⟨c, φ, hφ, rfl⟩ := ht
-  exact ⟨c, φ, fun x => Module.reflection_apply x hφ⟩
-
-private lemma ggQ2xKDb_sq_of_isReflLin {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) : t ^ 2 = 1 := by
-  obtain ⟨c, φ, hφ, rfl⟩ := ht
-  ext x
-  rw [pow_two, mul_apply_eq_comp]
-  simpa using Module.involutive_reflection hφ x
-
-private lemma ggQ2xKDb_reflection_ne_one {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    (c : U) (f : Module.Dual (ZMod 3) U) (hf : f c = 2) : Module.reflection hf ≠ 1 := by
-  have hc : c ≠ 0 := by
-    intro h0
-    rw [h0, map_zero] at hf
-    exact (by decide : (2 : ZMod 3) ≠ 0) hf.symm
-  intro h1
-  have h2 : Module.reflection hf c = c := by rw [h1]; rfl
-  rw [Module.reflection_apply, hf] at h2
-  have h3 : (2 : ZMod 3) • c = 0 := sub_eq_self.mp h2
-  exact hc ((smul_eq_zero.mp h3).resolve_left (by decide))
 
 private lemma ggQ2xKDb_reflClosed {n : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     [Finite U] (h : Fin n → U) (hb : LinearIndependent (ZMod 3) h)
@@ -167,7 +134,7 @@ theorem ggQ2WeylInner_A {n : ℕ} (hn : 4 ≤ n) :
   let s : Fin n → U ≃ₗ[ZMod 3] U := fun i => Φ (Equiv.swap i.castSucc i.succ)
   have hs : ∀ i v, s i v = v - α i v • h i := fun i v => hΦswap i v
   have hWdef : ggQ2WeylOf h α = Subgroup.closure (Set.range s) := by
-    rw [ggQ2WeylOf, ggQ2xKDb_range_simpleRefl h α s hs]
+    rw [ggQ2WeylOf, ggTrE_range_reflection h α s hs]
   have hclosure : Subgroup.closure (Set.range s) = Φ.range := by
     have hgen : Subgroup.closure
         (Set.range (fun i : Fin n => Equiv.swap i.castSucc i.succ)) = ⊤ :=

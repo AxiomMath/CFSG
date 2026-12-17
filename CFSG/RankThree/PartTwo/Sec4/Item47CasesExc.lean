@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.Sec4.Item47Inputs
 public import CFSG.RankThree.PartTwo.Sec4.Item47Kinds
 public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -80,7 +83,7 @@ theorem alt47_of_g2_even
   rcases Nat.even_or_odd f with hev | hodd
   · obtain ⟨k, rfl⟩ := hev
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      center_eq_bot_of_mulEquiv E (center_adjointGroup_eq_bot (τ := Tag.G2) (K := K))
+      GorensteinWalter.center_eq_bot_of_mulEquiv E (center_adjointGroup_eq_bot (τ := Tag.G2) (K := K))
     have h' : ChevalleyExceptionalModel (L ⧸ aschbacherSolvableCore 3 L) .G2 2 (2 * k) := by
       rwa [two_mul]
     exact (false_of_hasLocalWitness_inducedAutHom hG h3 ha3 hout hZ (MulEquiv.refl _) fun ha =>
@@ -159,7 +162,7 @@ theorem alt47_of_trialityD4 (hin : Inputs47) (hG : SectionFourHyp G)
   ·
     obtain ⟨k, rfl⟩ := hev
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      center_eq_bot_of_mulEquiv E (exceptional_fixed_center_trivial TwistTag.D4 K σ)
+      GorensteinWalter.center_eq_bot_of_mulEquiv E (exceptional_fixed_center_trivial TwistTag.D4 K σ)
     have h' : ChevalleyExceptionalModel (L ⧸ aschbacherSolvableCore 3 L) .trialityD4 2 (2 * k) :=
       by rwa [two_mul]
     exact (false_of_hasLocalWitness_inducedAutHom hG h3 ha3 hout hZ (MulEquiv.refl _) fun ha' =>
@@ -218,3 +221,15 @@ theorem alt47_of_trialityD4 (hin : Inputs47) (hG : SectionFourHyp G)
         exact ⟨K', hK'f, hK'fin, hK'c, ⟨(autFixCongrEquiv E _).symm.trans φ⟩⟩
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K148FTwoH
+open CFSG.RankThree.PartTwo (Sec4.autFix)
+
+public theorem k2h_autFix_conj {X : Type} [Group X] (g α : MulAut X) :
+    Nonempty (↥(Sec4.autFix (g * α * g⁻¹)) ≃* ↥(Sec4.autFix α)) := by
+  rw [← mulAut_congr_eq]
+  exact ⟨CFSG.RankThree.PartTwo.Sec4.autFixCongrEquiv g α⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.K148FTwoH

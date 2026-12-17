@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Nb
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EAbs64
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem uc22r3e_exists_commute_of_trivial {M Y : Subgroup G} {n : ℕ} (hn : 2 <
     norm_num at h8
     omega
   obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd h2n
-  have hr7 := PartTwo.s13_seven_le_of_dvd hnodd hr hrd
+  have hr7 := seven_le_of_prime_dvd_two_pow_sub_one hnodd hr hrd
   have : Fact r.Prime := ⟨hr⟩
   have h3Y : ¬ 3 ∣ Nat.card Y := by
     intro h3
@@ -82,7 +83,7 @@ theorem uc22r3e_exists_commute_of_trivial {M Y : Subgroup G} {n : ℕ} (hn : 2 <
         (Nat.prime_three.dvd_of_dvd_pow h)
       omega
   obtain ⟨Q, hQY, hQr, hQc, hBQ⟩ :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6E.exists_sylow_normalized_of_not_dvd'
+    exists_sylow_normalized_of_not_dvd
       (p := 3) (q := r) Y (zpowers b)
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hbo, pow_one])) (zpowers_le.2 hbY)
       h3Y

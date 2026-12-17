@@ -145,7 +145,7 @@ theorem NoWeakClassical3At.of_isQuasisimple_centralizer {F : Type} [Group F] [Fi
   intro L hL
   have hLC : L ≤ Subgroup.centralizer ({z} : Set F) := hL.le_centralizer
   have hsub : IsSubnormal (L.subgroupOf (Subgroup.centralizer ({z} : Set F))) ⊤ := by
-    have := isSubnormal_subgroupOf hL.subnormal (Subgroup.centralizer ({z} : Set F))
+    have := ComponentClassification.LBalance.subnormal_subgroupOf hL.subnormal (Subgroup.centralizer ({z} : Set F))
     rwa [Subgroup.subgroupOf_self] at this
   rcases CFSG.ComponentClassification.Quasisimple.subnormal_le_center_or_eq_top hC _ hsub with
     hcen | htop
@@ -155,7 +155,7 @@ theorem NoWeakClassical3At.of_isQuasisimple_centralizer {F : Type} [Group F] [Fi
     rw [hLeq] at hL
     have hodd := hL.odd_card_oddCore
     have hO : classicalInvolutionOddCore (Subgroup.centralizer ({z} : Set F)) = ⊥ := by
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hC
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hC
         (classicalInvolutionOddCore (Subgroup.centralizer ({z} : Set F))) with h | h
       · have hdvd : Nat.card (classicalInvolutionOddCore (Subgroup.centralizer ({z} : Set F))) ∣
             2 := by
@@ -184,7 +184,7 @@ theorem NoWeakClassical3At.of_ambient_quasisimple {M : Type} [Group M] (H : Subg
     (Subgroup.centralizer ({t} : Set H)).equivMapOfInjective H.subtype H.subtype_injective
       |>.trans (MulEquiv.subgroupCongr hmapC)
   have hqC : CFSG.Open.IsQuasisimple ↥(Subgroup.centralizer ({t} : Set H)) :=
-    isQuasisimple_of_mulEquiv e.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   have hZC : Nat.card (Subgroup.center ↥(Subgroup.centralizer ({t} : Set H))) = 2 := by
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
     exact hZ

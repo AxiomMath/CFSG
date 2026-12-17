@@ -65,7 +65,7 @@ theorem aeIdent_of_cand (hP : TL4.TightBelowRPlus 3 n) (hE3 : V3AE6E3 n) (hL : V
   have h2g := A6d.h2Of H
   have h8g := A6d.h8Of H
   have hAE := A6d.aEmptyOf H
-  have hinvΩ := conjInvariant_conjClass (tightCore R)
+  have hinvΩ := Asc77.conjInvariant_conjClass (tightCore R)
   have hodd0 := oddCoreOf_V_eq_bot hE3 hL H fr hx C
   set Ω : Set (Subgroup Y) := Ω[R] with hΩdef
   set τ : Y := y * t * y⁻¹ with hτdef
@@ -177,7 +177,7 @@ theorem aeIdent_of_cand (hP : TL4.TightBelowRPlus 3 n) (hE3 : V3AE6E3 n) (hL : V
   refine ⟨I₀, hspan, hker, le_antisymm ?_ ?_⟩
   · have := A6d.pCoreOf_le_of_involutions I₀ hH hDinv
     rwa [hspan] at this
-  · exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 A V hAVle
+  · exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 A V hAVle
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hAVle).mpr hAV) hA2
 
 theorem v3AE6I23_of {n : ℕ} (hP : TL4.TightBelowRPlus 3 n) (hC : V3AE6EComm n) (hDN : V3AE6DNorm n)
@@ -211,10 +211,10 @@ theorem v3AE6I23_of {n : ℕ} (hP : TL4.TightBelowRPlus 3 n) (hC : V3AE6EComm n)
     C₂.M_le, C₃.M_le, C₂.le_I, C₃.le_I, fun heq => e29Sub_ne_X3 (preim_inj SD.pkg hG₂.X_le hG₃.X_le heq),
     hxA₂, hxA₃, C₃.elem, C₂.elem, ?_, ?_, C₃.L_norm, C₂.L_norm, C₃.Lj_norm, C₂.Lj_norm,
     ⟨B₃, hB₃span, hB₃ker, hB₃core⟩, ⟨B₂, hB₂span, hB₂ker, hB₂core⟩⟩
-  · exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ C₃.A_le
+  · exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ C₃.A_le
       ((Subgroup.normal_subgroupOf_iff_le_normalizer C₃.A_le).mpr C₃.Lj_norm)
       (IsPGroup.of_card C₃.elem.1)
-  · exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ C₂.A_le
+  · exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ C₂.A_le
       ((Subgroup.normal_subgroupOf_iff_le_normalizer C₂.A_le).mpr C₂.Lj_norm)
       (IsPGroup.of_card C₂.elem.1)
 

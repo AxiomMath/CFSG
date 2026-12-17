@@ -26,7 +26,7 @@ theorem foldS_append (step : Nat → Nat → Nat) :
   | C :: l1, l2, x => by
     change strictN (step C x) (foldS step (List.append l1 l2)) =
       foldS step l2 (strictN (step C x) (foldS step l1))
-    rw [strictN_eq, strictN_eq, foldS_append step l1 l2]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, foldS_append step l1 l2]
 
 open CFSG.KC.Th
 

@@ -16,12 +16,6 @@ section DI
 
 variable {Y : Type} [Group Y] (Ω : Set (Subgroup Y)) (W : Subgroup Y) (u : Y)
 
-theorem ae6E_le_ae6D : ae6E Ω u ≤ ae6D Ω W u := by
-  unfold ae6D
-  have := le_iSup (fun m : ↥(MGrp Ω W) => conjSub (m : Y) (ae6E Ω u))
-    ⟨1, (MGrp Ω W).one_mem⟩
-  simpa only [conjSub_one] using this
-
 theorem mem_normalizer_ae6D {m : Y} (hm : m ∈ MGrp Ω W) :
     m ∈ Subgroup.normalizer (ae6D Ω W u : Set Y) := by
   have hle : ∀ m ∈ MGrp Ω W, conjSub m (ae6D Ω W u) ≤ ae6D Ω W u := by
@@ -43,9 +37,6 @@ theorem rLayer_le_ae6I : rLayer Ω u ≤ ae6I Ω W u := le_sup_right
 theorem ae6I_le_normalizer_ae6D (hN : rLayer Ω u ≤ Subgroup.normalizer (ae6D Ω W u : Set Y)) :
     ae6I Ω W u ≤ Subgroup.normalizer (ae6D Ω W u : Set Y) :=
   sup_le (fun _ hm => mem_normalizer_ae6D Ω W u hm) hN
-
-theorem isPGroup_two_of_sq_eq_one {D : Subgroup Y} (h : ∀ d ∈ D, d * d = 1) : IsPGroup 2 ↥D :=
-  fun x => ⟨1, Subtype.ext (by simpa [pow_two] using h x x.2)⟩
 
 end DI
 

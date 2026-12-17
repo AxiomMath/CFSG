@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146Three
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -96,13 +97,13 @@ theorem stage1466_four_of (h3 : Stage1466Three) :
     exact hc (iSup_le fun C => iSup_le fun hCle => iSup_le fun hC1 => iSup_le fun hch =>
       le_inf inf_le_left (hno C hCle hC1 hch))
   obtain ⟨C, hCle, hC1, hCchar, hnle⟩ := key
-  obtain ⟨n, hn, hnG⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨n, hn, hnG⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hmemN : ∀ t ∈ Subgroup.normalizer ((T ⊓ I : Subgroup G) : Set G),
       t ∈ Subgroup.normalizer (C : Set G) := fun t ht =>
     mem_normalizer_of_characteristic_subgroupOf hCchar hCle ht
   have hTIJ : T ⊓ I ≤ Subgroup.normalizer (C : Set G) := fun t ht =>
     hmemN t (Subgroup.le_normalizer ht)
-  obtain ⟨x, hxT, hxn, hxN⟩ := exists_mem_normalizer_of_lt_isPGroup hT2 (S.tI_lt hI.1)
+  obtain ⟨x, hxT, hxn, hxN⟩ := exists_mem_normalizer_of_lt hT2 (S.tI_lt hI.1)
   have hxJ : x ∈ Subgroup.normalizer (C : Set G) := hmemN x hxN
   by_cases hJM : Subgroup.normalizer (C : Set G) ≤ M
   · exact h3 G T M H u S hH hu I hI fun hle => hnG (hle ⟨hn.1, hJM hn.2⟩)
@@ -134,7 +135,7 @@ theorem stage1466_five_of (h3 : Stage1466Three) (h1 : Stage1463One) (h2 : Stage1
       by_contra hKG
       have hKM : ¬ K ≤ M := fun hKM => hKG ((le_inf hKI.le hKM).trans h3c)
       have hQK : pCoreOf 2 I ≤ pCoreOf 2 K :=
-        le_pCoreOf_of_le_normalizer 2 ((pCoreOf_two_le_of_isSylowTwoOf hsyl).trans hTK)
+        le_pCoreOf_of_le_normalizer 2 ((F53Push.pCoreOf_le_of_sylow hsyl).trans hTK)
           (hKI.le.trans (le_normalizer_pCoreOf 2 I)) (pCoreOf_isPGroup 2 I)
       have hTu : tU T u ≤ T ⊓ I := le_inf inf_le_left hI.1.1.1.1
       have hK : IsI T M u K :=
@@ -143,7 +144,7 @@ theorem stage1466_five_of (h3 : Stage1466Three) (h1 : Stage1463One) (h2 : Stage1
     have hz_lt : I ⊓ mcOf T < I :=
       lt_of_le_of_ne inf_le_left fun h => hI.1.1.2.1 (inf_eq_left.mp h)
     have hTz : T ⊓ I ≤ I ⊓ mcOf T :=
-      le_inf inf_le_right (inf_le_left.trans (le_centralizer_quasithinOmegaOneCenter T))
+      le_inf inf_le_right (inf_le_left.trans (H13.A5.T_le_centralizer_omegaOneCenter T))
     refine Set.ext fun N => ⟨?_, ?_⟩
     · rintro ⟨⟨hNI, hNmax⟩, hTN⟩
       have hNz : N ≤ I ⊓ mcOf T := le_inf hNI.le (hprop N hTN hNI)
@@ -166,12 +167,12 @@ theorem tI_not_normal {u : G} {I : Subgroup G} (hI : IsIStar T M u I)
     ¬ I ≤ Subgroup.normalizer ((T ⊓ I : Subgroup G) : Set G) := by
   intro hN
   have hT0 : tZero T u ≤ mcOf T :=
-    (centralizerMod_le_left _ _ _).trans (le_centralizer_quasithinOmegaOneCenter T)
+    (centralizerMod_le_left _ _ _).trans (H13.A5.T_le_centralizer_omegaOneCenter T)
   apply hI.1.2.1
   rcases hcases with e | e
   · rw [e] at hN
     exact (hN.trans hNu.le).trans hT0
   · rw [e] at hN
-    exact (hN.trans hN0.le).trans (le_centralizer_quasithinOmegaOneCenter T)
+    exact (hN.trans hN0.le).trans (H13.A5.T_le_centralizer_omegaOneCenter T)
 
 end CFSG.Quasithin

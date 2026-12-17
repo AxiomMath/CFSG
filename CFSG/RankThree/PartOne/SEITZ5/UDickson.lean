@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.SU3Core
 public import CFSG.RankThree.PartOne.SEITZ5.UGrp
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -12,15 +13,6 @@ open Matrix CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary
 open CFSG.RankThree.PartOne.CTP (u2 l2 sl2_eq_top_of_root_groups u2_add u2_zero)
 
 variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
-
-theorem eq_zero_or_one_of_card_two' {F : Type} [Field F] {k : Subfield F} (hk : Nat.card k = 2)
-    {c : F} (hc : c ∈ k) : c = 0 ∨ c = 1 := by
-  by_contra h
-  push Not at h
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : k)).1 hk
-  have h1 : (⟨1, k.one_mem⟩ : k) = y := huniq _ (fun h' => one_ne_zero (congrArg Subtype.val h'))
-  have h2 : (⟨c, hc⟩ : k) = y := huniq _ (fun h' => h.1 (congrArg Subtype.val h'))
-  exact h.2 (congrArg Subtype.val (h2.trans h1.symm))
 
 theorem sl2_top_of_roots [CharP K 2] [Finite K] {k : Subfield K}
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -33,8 +25,8 @@ theorem sl2_top_of_roots [CharP K 2] [Finite K] {k : Subfield K}
   refine sl2_eq_top_of_root_groups (a₁ := 1) (a₂ := c) (b₀ := b₀) hp hp2 hK one_ne_zero
     (by simpa using hc) hb₀ ?_ hl
   intro c₁ hc₁ c₂ hc₂
-  rcases eq_zero_or_one_of_card_two' hr2 hc₁ with rfl | rfl <;>
-    rcases eq_zero_or_one_of_card_two' hr2 hc₂ with rfl | rfl
+  rcases zero_or_one_of_mem_card_two hr2 hc₁ with rfl | rfl <;>
+    rcases zero_or_one_of_mem_card_two hr2 hc₂ with rfl | rfl
   · simp [u2_zero]
   · simpa using huc
   · simpa using hu1

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Stroth76.Lemma4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,7 +30,7 @@ theorem eq_of_le_centralizer_w
   have hRgt : Q₁ < R := CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup hQ hlt
   have hRp : IsPGroup 2 R := hQ.to_le inf_le_left
   have hRN : R ≤ Subgroup.normalizer (K.A : Set G) := fun g hg => hchar g hg.2
-  obtain ⟨c, hcN, hc⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
+  obtain ⟨c, hcN, hc⟩ := Asc75.exists_conj_le_sylow
     (Subgroup.normalizer (K.A : Set G)) S hSN R hRN hRp
   obtain ⟨s, hsT, hs⟩ := exists_T_conj_of_normalizer_A K hfusE hAnn1 (Subgroup.inv_mem _ hcN)
   rw [inv_inv] at hs
@@ -56,7 +58,7 @@ theorem eq_of_le_centralizer_w
       _ = s * c * K.w * (s * c)⁻¹ * (s * c * r * (s * c)⁻¹) := by group
       _ = K.w * (s * c * r * (s * c)⁻¹) := by rw [hw]
   have h1 : Nat.card R ≤ Nat.card Q₁ := by
-    rw [← card_map_conj (s * c) R]
+    rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj (s * c) R]
     exact Subgroup.card_le_of_le hle
   have h2 : Nat.card Q₁ < Nat.card R := Subgroup.card_lt_of_lt hRgt
   omega
@@ -109,7 +111,7 @@ theorem isConj_mul_of_isConj_central (S : Sylow 2 G) {z v r : G}
       _ = g₀ * (v * a) * g₀⁻¹ := by rw [hav]
       _ = g₀ * v * g₀⁻¹ * (g₀ * a * g₀⁻¹) := by group
   have hWp : IsPGroup 2 W := (S.isPGroup.to_le inf_le_left).map _
-  obtain ⟨h, hh, hW⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
+  obtain ⟨h, hh, hW⟩ := Asc75.exists_conj_le_sylow
     (Subgroup.centralizer {z}) S hzS W hWz hWp
   have hhz : h * z * h⁻¹ = z := by
     have := Subgroup.mem_centralizer_singleton_iff.1 hh

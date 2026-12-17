@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8EA16Sigma
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate27805
+import Certificates.Kernel.TS8.C27805
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8D8Words
+public import CFSG.Sporadic.SmallOddCore.J2DataInputs
 
 public section
 
@@ -15,7 +17,7 @@ theorem elAb16_j3R :
     ElAb16 ↥j3R := by
   obtain ⟨-, -, -, -, -, -, -, -, hcard, -⟩ := ctuc_j3_normalizing_involution_permutation_model
   have hC : TS8EA16.checkEA16 6156 (j3StrongArrs[0]!) (j3StrongArrs[1]!) (natArr j3OuterTbl)
-      TS8D8.j3SylowWords = true := Certificates.certificate27805.2
+      TS8D8.j3SylowWords = true := CertificateChecks.KernelTS8.c27805.2
   have hRA : permOfArr 6156 (j3StrongArrs[0]!) ∈ j3R :=
     Subgroup.mem_sup_left (Subgroup.subset_closure (Or.inl rfl))
   have hRB : permOfArr 6156 (j3StrongArrs[1]!) ∈ j3R :=

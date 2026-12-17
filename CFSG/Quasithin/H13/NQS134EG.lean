@@ -35,7 +35,7 @@ theorem isUniqueM_normalizer :
   have hne : pCoreOf 2 (L ⊔ T) ≠ ⊥ := fun h => V_ne_bot S (le_bot_iff.mp (h ▸ hVO))
   have hloc : IsTwoLocal (normalizer (pCoreOf 2 (L ⊔ T) : Set G)) :=
     ⟨pCoreOf 2 (L ⊔ T), hne, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T), rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq := S.uniqueM.2 M' ⟨hM', hLT.trans hle⟩
   subst hM'eq
   exact ⟨⟨hM', hle⟩, fun M'' hM'' => S.uniqueM.2 M'' ⟨hM''.1, hLT.trans hM''.2⟩⟩
@@ -51,7 +51,7 @@ theorem rk_pos : 0 < rk ↥V := by
 theorem mem_gammaSet_zero {X A : Subgroup G} (hA : A ∈ gammaSet V 0 X) :
     A ≤ X ∧ ∃ g : G, A = conjSub g V := by
   obtain ⟨hAX, g, hAg, h0⟩ := hA
-  have hV2 : IsPGroup 2 V := isPGroup_of_isElemAbelian (U3.s134_elemAbelian_V S)
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (U3.s134_elemAbelian_V S)
   have hAeq : A = conjSubgroup V g :=
     (mQuot_eq_zero_iff (isPGroup_conjSubgroup hV2 g) hAg).1 h0
   exact ⟨hAX, g⁻¹, hAeq⟩

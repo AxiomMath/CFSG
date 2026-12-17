@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5bE16G
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP6Good
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7NOrbL
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431U42AutP5bE16
 
 public section
 
@@ -91,18 +93,12 @@ theorem conjSub_That_A2h {m : Ah} (hm : m ∈ That) :
 section Classify
 
 
-theorem card_VA_eq : Nat.card ↥VA = 16 := by
-  have h1 := card_VA_ge
-  have h2 := card_le_length_of_reps VA (F := Vl) fun s hs => (mem_VA_iff s).1 hs
-  rw [Vl_length] at h2
-  omega
-
 theorem e16_classify {K : Subgroup Ah} (hKT : K ≤ That) (hcard : Nat.card ↥K = 16)
     (hab : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a) (hsq : ∀ a ∈ K, a * a = 1) :
     K = A1h ∨ K = A2h ∨ K = B6.conjSub yA A2h ∨ K = VA := by
   by_cases hKV : K ≤ VA
   · exact Or.inr (Or.inr (Or.inr
-      (Subgroup.eq_of_le_of_card_ge hKV (by rw [card_VA_eq, hcard]))))
+      (Subgroup.eq_of_le_of_card_ge hKV (by rw [GH74.QTGen4.U42.ext_card_VA, hcard]))))
   obtain ⟨r, hrK, hr⟩ := e16_good hKT (by omega) hab hsq hKV
   obtain ⟨m, hm, hrm⟩ := good_conj_That (hKT hrK) hr
   set K' := B6.conjSub m⁻¹ K with hK'
@@ -149,7 +145,7 @@ theorem e16_classify {K : Subgroup Ah} (hKT : K ≤ That) (hcard : Nat.card ↥K
     · exact Or.inr ⟨l, h, hrep⟩
   have hKm : K = B6.conjSub m K' := by
     rw [hK', ← B6.conjSub_mul, mul_inv_cancel, B6.conjSub_one]
-  rcases le_or_le_of_forall_mem hunion with h | h
+  rcases le_or_le_of_forall_mem_or hunion with h | h
   · have hK1 : K' = A1h := Subgroup.eq_of_le_of_card_ge h (by rw [card_A1h, hcard'])
     left
     rw [hKm, hK1]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4ElemDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -100,13 +101,13 @@ theorem normalizer_W_le (hE : Sec4Elem L T U₁ q) (h313 : Lemma313 L T q)
       rw [hbot, mem_bot] at this
       exact ht1' this
     have hvtA : v * t ∉ gmsA L T := fun h' => htA (by simpa using mul_mem (inv_mem hvA) h')
-    have h1 := hout n hn (v * t) (mul_mem hv (mem_sup_right ht)) hvtA
-    have h2 := hout n hn t (mem_sup_right ht) htA
+    have h1 := hout n hn (v * t) (mul_mem hv (Subgroup.mem_sup_right ht)) hvtA
+    have h2 := hout n hn t (Subgroup.mem_sup_right ht) htA
     have : n * v * n⁻¹ = n * (v * t) * n⁻¹ * (n * t * n⁻¹)⁻¹ := by group
     rw [this]
     exact mul_mem h1 (inv_mem h2)
   intro n hn
-  exact mem_normalizer_of_conj_mem (hconj n hn)
+  exact mem_normalizer_of_conj' (hconj n hn)
     (fun v hv => by simpa using hconj n⁻¹ (inv_mem hn) v hv)
 
 theorem mem_of_mem_normalizer_W [Finite G] (hE : Sec4Elem L T U₁ q) (h313 : Lemma313 L T q)
@@ -121,7 +122,7 @@ theorem mem_of_mem_normalizer_W [Finite G] (hE : Sec4Elem L T U₁ q) (h313 : Le
     hS.to_le (sup_le hS₀S (zpowers_le.mpr hnS))
   have heq := hE.sylow.eq_of_le le_sup_left (sup_le hE.sylow.le (zpowers_le.mpr hnV)) hP
   rw [← heq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 end Sec4Elem
 

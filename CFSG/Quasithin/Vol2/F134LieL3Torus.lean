@@ -333,3 +333,28 @@ theorem not_le_ratioGroup [Finite K] [CharP K 2] {Q : Subgroup (projectiveSL 3 K
   omega
 
 end CFSG.Quasithin.F134.LieL3
+
+end
+
+namespace CFSG.Quasithin.H13.NQCore.Psl3Even
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open LinearFlag
+open CFSG.Quasithin.F134.LieL3
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem proj_commutator_mem_projUnitriangular {g h : SL(3, K)} (hg : g ∈ upperTriangular 3 K)
+    (hh : h ∈ upperTriangular 3 K) :
+    proj 3 K (g * h * g⁻¹ * h⁻¹) ∈ projUnitriangular 3 K := by
+  have hc : g * h * g⁻¹ * h⁻¹ ∈ upperTriangular 3 K :=
+    mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
+  have hd : ∀ i, (((g * h * g⁻¹ * h⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) i i) = 1 := by
+    intro i
+    have h1 : diagUnit i (⟨g, hg⟩ * ⟨h, hh⟩ * ⟨g, hg⟩⁻¹ * ⟨h, hh⟩⁻¹ : upperTriangular 3 K) = 1 := by
+      rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_comm (diagUnit i ⟨g, hg⟩),
+        mul_inv_cancel_right, mul_inv_cancel]
+    exact congrArg Units.val h1
+  exact proj_mem_projUnitriangular hc ((hd 0).trans (hd 1).symm) ((hd 1).trans (hd 2).symm)
+
+end CFSG.Quasithin.H13.NQCore.Psl3Even

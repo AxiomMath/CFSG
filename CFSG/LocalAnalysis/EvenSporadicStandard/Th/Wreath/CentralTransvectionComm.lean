@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalG3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SecondLayer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowBoundsCount
 public import CFSG.Quasithin.Background.FFC3Unitri
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -231,10 +233,6 @@ private lemma P.mul (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b) {ζ n m
     P Aa ζ (n * m) :=
   (P.mul_iff W W2 hn hm).2 ⟨fun _ => hPm, fun _ => hPn⟩
 
-private lemma zmod2_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  have : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by decide
-  exact this a h
-
 private lemma Good.square (W : ThLocalIn L S A B z) {ζ n : G} (hn : Good L A B ζ n) :
     Good L A B ζ (n * n) :=
   Good.mul W hn hn
@@ -337,7 +335,7 @@ private lemma lift_coeff {c : G → (Fin 4 → ZMod 2)} {i j : Fin 4} {ζ n : G}
   by_cases h : a = 0
   · refine ⟨1, Good.one L A B ζ, P.one Aa ζ, ?_⟩
     simpa [h] using IsRep.one
-  · have ha : a = 1 := zmod2_eq_one_of_ne_zero h
+  · have ha : a = 1 := zmod_two_eq_one h
     exact ⟨n, hn, hPn, by rwa [ha]⟩
 
 

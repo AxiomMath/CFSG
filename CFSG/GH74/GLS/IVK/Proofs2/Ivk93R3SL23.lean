@@ -10,9 +10,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk93Adapt
 open Subgroup CFSG CFSG.GH74.GLS.Stage2.Local
 open scoped commutatorElement
 
-theorem sl23_q8_mul : ∀ a b : SL23, a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by
-  decide +kernel
-
 theorem sl23_q8_comm : ∀ x : SL23, x ^ 4 = 1 → ∃ g h : SL23, x = ⁅g, h⁆ := by
   decide +kernel
 
@@ -25,7 +22,7 @@ theorem sl23_q8_card : Fintype.card {x : SL23 // x ^ 4 = 1} = 8 := by
 
 @[expose] def sl23Q8 : Subgroup SL23 where
   carrier := {x | x ^ 4 = 1}
-  mul_mem' := fun {a b} ha hb => sl23_q8_mul a b ha hb
+  mul_mem' := fun {a b} ha hb => Stage2.Final.L26.q3_mul a b ha hb
   one_mem' := one_pow 4
   inv_mem' := fun {a} ha => by
     have : a⁻¹ ^ 4 = (a ^ 4)⁻¹ := (inv_pow a 4)

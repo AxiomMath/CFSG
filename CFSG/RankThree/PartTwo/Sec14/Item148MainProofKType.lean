@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,34 +56,6 @@ theorem card_img148_dvd {A Y : Subgroup G} [(ker148 A Y).Normal] {X : Subgroup G
     (hX : X ≤ Y ⊔ A) : Nat.card (img148 A Y X) ∣ Nat.card X := by
   have h1 := Subgroup.card_map_dvd (X.subgroupOf (Y ⊔ A)) (QuotientGroup.mk' (ker148 A Y))
   rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv] at h1
-
-omit [Finite G] in
-theorem card_sup_dvd_of_le_normalizer148 (N I : Subgroup G)
-    (hI : I ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card ↥(N ⊔ I) ∣ Nat.card ↥N * Nat.card ↥I := by
-  set M := N ⊔ I with hM
-  have hNM : N ≤ M := le_sup_left
-  have hIM : I ≤ M := le_sup_right
-  have hMn : M ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hI
-  have hnorm : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMn
-  have htop : N.subgroupOf M ⊔ I.subgroupOf M = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hNM hIM, hM, Subgroup.subgroupOf_self]
-  have h1 : (N.subgroupOf M).index = (N.subgroupOf M).relIndex (I.subgroupOf M) := by
-    have := Subgroup.relIndex_sup_right (H := I.subgroupOf M) (K := N.subgroupOf M)
-    rw [sup_comm, htop, Subgroup.relIndex_top_right] at this
-    exact this
-  have h2 : (N.subgroupOf M).relIndex (I.subgroupOf M) ∣ Nat.card ↥(I.subgroupOf M) :=
-    Subgroup.index_dvd_card _
-  have h3 : Nat.card ↥(N.subgroupOf M) * (N.subgroupOf M).index = Nat.card ↥M :=
-    Subgroup.card_mul_index _
-  have hcN : Nat.card ↥(N.subgroupOf M) = Nat.card ↥N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv
-  have hcI : Nat.card ↥(I.subgroupOf M) = Nat.card ↥I :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hIM).toEquiv
-  rw [← h3, hcN, h1]
-  rw [hcI] at h2
-  exact Nat.mul_dvd_mul_left _ h2
 
 omit [Finite G] in
 @[expose] def sectionCentralizerSubgroup148 (A X N : Subgroup G)
@@ -232,7 +205,7 @@ theorem sectionCentralizer_eq_zpowers148 {A Y K : Subgroup G} {e : G} (hA : Late
         _ ≤ N ⊔ M := sSup_le hQle
     have hMN : M ≤ Subgroup.normalizer (N : Set G) :=
       ((pPrimeCoreOf_le 3 _).trans inf_le_left).trans hYN
-    have hdvd := card_sup_dvd_of_le_normalizer148 N M hMN
+    have hdvd := card_sup_dvd_mul_of_le_normalizer N M hMN
     have hN3 : ¬ 3 ∣ Nat.card N := fun h =>
       Nat.prime_three.coprime_iff_not_dvd.mp (coprime_card_pPrimeCoreOf 3 Y) h
     have hM3 : ¬ 3 ∣ Nat.card M := fun h =>

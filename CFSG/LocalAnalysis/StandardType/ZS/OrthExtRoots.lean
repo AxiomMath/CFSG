@@ -143,7 +143,7 @@ private theorem mem_commutatorSpace_reflStab_of_mem (hp : p ≠ 2) [Module.Finit
     Submodule.subset_span ⟨_, hgen, a, rfl⟩
   have h2 : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
   have hval : ClassicalGroups.Orthogonal.reflect Q a a - a = (-2 : ZMod p) • a := by
-    rw [reflect_apply_self haQ, neg_smul, two_smul]
+    rw [ComponentClassification.HarrisLit.Hin.reflect_self_eq haQ, neg_smul, two_smul]
     abel
   have haeq : a = (-2 : ZMod p)⁻¹ •
       (ClassicalGroups.Orthogonal.reflect Q a a - a) := by
@@ -539,7 +539,7 @@ theorem commutatorSpace_reflStab (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     have hh_eq : h = ClassicalGroups.Orthogonal.reflect Q e :=
       DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hh' (hXiso h hh)
         (isRefl_reflect hp hQe) (isIsom_reflect Q e) he0 hee
-        (reflect_apply_self hQe)
+        (ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe)
     have hWker : LinearMap.ker ((h : U →ₗ[ZMod p] U) - 1) =
         LinearMap.ker (QuadraticMap.polarBilin Q e) := by
       rw [hh_eq]

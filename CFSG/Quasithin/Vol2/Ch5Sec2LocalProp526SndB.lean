@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Recognition.CertU33Simple
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34J2Aut
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAut
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
 
 namespace Sec526
-
-theorem factorization_two_of_eq {n k m : ℕ} (h : n = 2 ^ k * m) (hm : ¬ 2 ∣ m) :
-    n.factorization 2 = k := by
-  have hm0 : m ≠ 0 := fun h0 => hm (h0 ▸ dvd_zero 2)
-  rw [h, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero, Nat.Prime.factorization_pow Nat.prime_two]
-  simp
 
 theorem fac_l32
     (Y : Type) [Group Y] (hY : IsLieOverTwo .PSL 3 1 Y) : (Nat.card Y).factorization 2 = 3 := by
@@ -36,14 +30,14 @@ theorem fac_sp42 (Y : Type) [Group Y] (hY : IsSp4Over 1 Y) : (Nat.card Y).factor
         show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
       norm_num
     rw [Nat.card_congr e.toEquiv, h720]
-    exact factorization_two_of_eq (m := 45) (by norm_num) (by norm_num)
+    exact OddStandard.AltStdSmall4.factorization_two_of_eq (r := 45) (by norm_num) (by norm_num)
   · omega
 
 theorem fac_tits (Y : Type) [Group Y]
     (hY : Nonempty (Y ≃* CFSG.Open.quasithinTits)) : (Nat.card Y).factorization 2 = 11 := by
   obtain ⟨e⟩ := hY
   rw [Nat.card_congr e.toEquiv, card_quasithinTits]
-  exact factorization_two_of_eq (m := 8775) (by norm_num) (by norm_num)
+  exact OddStandard.AltStdSmall4.factorization_two_of_eq (r := 8775) (by norm_num) (by norm_num)
 
 theorem card_psu3_three_one :
     Nat.card (CFSG.Open.PSU3 3 1) = 6048 := by
@@ -54,27 +48,27 @@ theorem fac_u33 (Y : Type) [Group Y]
     (hY : Nonempty (Y ≃* CFSG.Open.PSU3 3 1)) : (Nat.card Y).factorization 2 = 5 := by
   obtain ⟨e⟩ := hY
   rw [Nat.card_congr e.toEquiv, card_psu3_three_one]
-  exact factorization_two_of_eq (m := 189) (by norm_num) (by norm_num)
+  exact OddStandard.AltStdSmall4.factorization_two_of_eq (r := 189) (by norm_num) (by norm_num)
 
 theorem fac_j2 (Y : Type) [Group Y]
     (hY : Nonempty (Y ≃* CFSG.Open.quasithinJ2)) : (Nat.card Y).factorization 2 = 7 := by
   obtain ⟨e⟩ := hY
   rw [Nat.card_congr (e.trans quasithinJ2MulEquivNative).toEquiv, CFSG.Sporadic.J2.card_J2]
-  exact factorization_two_of_eq (m := 4725) (by norm_num) (by norm_num)
+  exact OddStandard.AltStdSmall4.factorization_two_of_eq (r := 4725) (by norm_num) (by norm_num)
 
 theorem fac_autj2 (Y : Type)
     [Group Y] (hY : Nonempty (Y ≃* MulAut CFSG.Open.quasithinJ2)) :
     (Nat.card Y).factorization 2 = 8 := by
   obtain ⟨e⟩ := hY
   rw [Nat.card_congr e.toEquiv, card_mulAut_quasithinJ2]
-  exact factorization_two_of_eq (m := 4725) (by norm_num) (by norm_num)
+  exact OddStandard.AltStdSmall4.factorization_two_of_eq (r := 4725) (by norm_num) (by norm_num)
 
 theorem fac_m12 (Y : Type) [Group Y]
     (hY : Nonempty (Y ≃* CFSG.Open.quasithinM12)) : (Nat.card Y).factorization 2 = 6 := by
   obtain ⟨e⟩ := hY
   have h : Nat.card ↥CFSG.Open.quasithinM12 = 95040 := CFSG.Sporadic.Mathieu.card_M12
   rw [Nat.card_congr e.toEquiv, h]
-  exact factorization_two_of_eq (m := 1485) (by norm_num) (by norm_num)
+  exact OddStandard.AltStdSmall4.factorization_two_of_eq (r := 1485) (by norm_num) (by norm_num)
 
 theorem fac_autm12
     (Y : Type) [Group Y] (hY : Nonempty (Y ≃* MulAut CFSG.Open.quasithinM12)) :
@@ -84,7 +78,7 @@ theorem fac_autm12
     rw [← CFSG.ComponentClassification.M12Cover.card_autModel]
     exact (Nat.card_congr CFSG.ComponentClassification.M12Cover.autModelEquiv.toEquiv).symm
   rw [Nat.card_congr e.toEquiv, h]
-  exact factorization_two_of_eq (m := 1485) (by norm_num) (by norm_num)
+  exact OddStandard.AltStdSmall4.factorization_two_of_eq (r := 1485) (by norm_num) (by norm_num)
 
 theorem card_g22
     (Y : Type) [Group Y] (hY : IsG2Over 1 Y) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14413e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -52,11 +53,6 @@ theorem Coords.z_sq : K.z * K.z = 1 := by
 
 theorem Coords.a_mem : g⁻¹ * K.z * g ∈ V₂ := C.conj_mem_V₂ (C.plane.2 K.hz)
 
-omit [Finite G] in
-theorem mem_of_mul_mem {v w : G} (hv : v ∈ V₂) (hvw : v * w ∈ V₂) : w ∈ V₂ := by
-  have := mul_mem (inv_mem hv) hvw
-  rwa [inv_mul_cancel_left] at this
-
 theorem Coords.exists_u_a : ∃ u ∈ fsuU T V, u * (g⁻¹ * K.z * g) * u⁻¹ * (g⁻¹ * K.z * g)⁻¹ = K.z ∧
     u * K.b * u⁻¹ * K.b⁻¹ = 1 := by
   have haU : g⁻¹ * K.z * g ∈ fsuU T V := C.VXU (C.V2X K.a_mem)
@@ -64,7 +60,7 @@ theorem Coords.exists_u_a : ∃ u ∈ fsuU T V, u * (g⁻¹ * K.z * g) * u⁻¹ 
   have haV₁ := C.conj_z_not_mem K.hz K.hz1 K.hV1
   have hbV₁ : K.b ∉ fsuV1 T V := fun h => K.hbV₂ (C.plane.2 h)
   have habV₁ : g⁻¹ * K.z * g * K.b ∉ fsuV1 T V := fun h =>
-    K.hbV₂ (mem_of_mul_mem K.a_mem (C.plane.2 h))
+    K.hbV₂ (fzrAux_mul_mem_cancel K.a_mem (C.plane.2 h))
   exact exists_transv (fun u hu => K.z_comm hu) K.z_sq (fun u hu v hv => K.comm_cases hu hv)
     haU hbU (C.exists_comm_ne haU haV₁) (C.exists_comm_ne hbU hbV₁)
     (C.exists_comm_ne (mul_mem haU hbU) habV₁)
@@ -77,7 +73,7 @@ theorem Coords.exists_u_b : ∃ u ∈ fsuU T V, u * K.b * u⁻¹ * K.b⁻¹ = K.
   have hbV₁ : K.b ∉ fsuV1 T V := fun h => K.hbV₂ (C.plane.2 h)
   have hbaV₁ : K.b * (g⁻¹ * K.z * g) ∉ fsuV1 T V := by
     rw [C.W_comm K.hb (C.V2X K.a_mem)]
-    exact fun h => K.hbV₂ (mem_of_mul_mem K.a_mem (C.plane.2 h))
+    exact fun h => K.hbV₂ (fzrAux_mul_mem_cancel K.a_mem (C.plane.2 h))
   exact exists_transv (fun u hu => K.z_comm hu) K.z_sq (fun u hu v hv => K.comm_cases hu hv)
     hbU haU (C.exists_comm_ne hbU hbV₁) (C.exists_comm_ne haU haV₁)
     (C.exists_comm_ne (mul_mem hbU haU) hbaV₁)
@@ -145,7 +141,7 @@ theorem Coords.exists_v (c d : G) (hcd : (c = K.z ∧ d = K.b) ∨ (c = K.b ∧ 
     simpa [mul_assoc] using this)
   have hzb1 : g * (K.z * K.b) * g⁻¹ ∉ fsuV1 T V := fun h => K.hbV₂ (by
     have := C.conj_mem_V₂ (C.plane.2 h)
-    exact mem_of_mul_mem (C.plane.2 K.hz) (by simpa [mul_assoc] using this))
+    exact fzrAux_mul_mem_cancel (C.plane.2 K.hz) (by simpa [mul_assoc] using this))
   have hbz1 : g * (K.b * K.z) * g⁻¹ ∉ fsuV1 T V := by
     rw [C.W_comm K.hb (C.V1X K.hz)]; exact hzb1
   rcases hcd with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩

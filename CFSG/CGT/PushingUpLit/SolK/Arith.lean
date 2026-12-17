@@ -6,6 +6,8 @@ public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Data.Nat.Choose.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -18,17 +20,13 @@ theorem pow_ge_quad (m : ℕ) (hm : 6 ≤ m) : (m + 3) ^ 2 + 6 ≤ 2 ^ m + 3 * (
     rw [pow_succ 2 m]
     nlinarith [ih]
 
-theorem two_mul_choose_two (n : ℕ) : 2 * n.choose 2 = n * (n - 1) := by
-  rw [Nat.choose_two_right]
-  exact Nat.mul_div_cancel' (Nat.even_mul_pred_self n).two_dvd
-
 theorem counting_ineq (d r : ℕ) (hd : 9 ≤ d) (hr : 1 ≤ r) :
     (1 + (d - 2).choose 2) * r + 1 + d.choose 2 * r < 2 ^ (d - 3) * r := by
   obtain ⟨m, rfl⟩ : ∃ m, d = m + 3 := ⟨d - 3, by omega⟩
   have hm : 6 ≤ m := by omega
   have h1 := pow_ge_quad m hm
-  have h2 := two_mul_choose_two (m + 3 - 2)
-  have h3 := two_mul_choose_two (m + 3)
+  have h2 := HardMathSupport.Meierfrankenfeld.PSUScalar.two_mul_choose_two (m + 3 - 2)
+  have h3 := HardMathSupport.Meierfrankenfeld.PSUScalar.two_mul_choose_two (m + 3)
   have e1 : m + 3 - 2 = m + 1 := by omega
   have e2 : m + 3 - 3 = m := by omega
   rw [e1] at h2

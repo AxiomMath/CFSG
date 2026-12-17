@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.S8147E
 public import CFSG.Certificates.Kernel.HeFixKSnd.Basic
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Mathlib.Basic.IsEmpty.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem pm_inv {P : Nat} (hP : PP 1782 11 P) : pm (pinvS 1782 11 (mask 11) P) = 
 
 theorem pm_get {P : Nat} (hP : PP 1782 11 P) (x : Fin 1782) :
     (pm P x : Nat) = pg 11 (mask 11) P x :=
-  (rep_pm hP x).symm.trans (upk_get x.2)
+  (rep_pm hP x).symm.trans (S2307.upk_get x.2)
 
 theorem pm_ext {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) (h : pm P = pm Q) : P = Q := by
   obtain ⟨-, hw, hp1, -⟩ := CFSG.KS.PF.canon_facts hP.1
@@ -57,16 +58,6 @@ theorem keysF_mem : ∀ b ∈ keysF, (b : Nat) ∈ [0, 1, 2, 3, 4, 8, 5, 6] := b
 
 theorem keys_memF : ∀ p ∈ [0, 1, 2, 3, 4, 8, 5, 6], ∃ b ∈ keysF, (b : Nat) = p := by decide
 
-theorem keyK_congr {ps : List Nat} {t u : Nat}
-    (h : ∀ p ∈ ps, pg 11 (mask 11) t p = pg 11 (mask 11) u p) :
-    CFSG.KC.BfsPin.keyK 1782 11 ps t = CFSG.KC.BfsPin.keyK 1782 11 ps u := by
-  induction ps with
-  | nil => rfl
-  | cons p ps ih =>
-    change Nat.add (pg 11 (mask 11) t p) (Nat.mul 1782 (CFSG.KC.BfsPin.keyK 1782 11 ps t)) =
-      Nat.add (pg 11 (mask 11) u p) (Nat.mul 1782 (CFSG.KC.BfsPin.keyK 1782 11 ps u))
-    rw [h p List.mem_cons_self, ih fun q hq => h q (List.mem_cons_of_mem p hq)]
-
 theorem sep_enum {gs : Array (Array Nat)} {c : ArrCert} {N : Nat} {T : Nat → Nat} {SK : List Nat}
     (he : enumOK 1782 gs suzFiveKeys c = true) (hs : c.pts.size = N)
     (hT : ∀ i < N, c.pts[i]! = unpack 1782 11 (T i)) (hTP : ∀ i < N, PP 1782 11 (T i))
@@ -84,20 +75,12 @@ theorem sep_enum {gs : Array (Array Nat)} {c : ArrCert} {N : Nat} {T : Nat → N
       (∀ b ∈ keysF, x b = y b) → x = y := fun g hg hkey =>
     CFSG.KS.CardSep.eq_of_base (hcard.trans hs) (ε := fun k => g (T k)) hg hkey
   refine pm_ext hP hQ (e pm hεm
-    (fun i hi j hj hij => keysSK_spec hk i hi j hj (keyK_congr fun p hp => ?_))
+    (fun i hi j hj hij => keysSK_spec hk i hi j hj (S2307.keyK_congr fun p hp => ?_))
     hPm hQm fun b hb => Fin.ext ?_)
   · obtain ⟨b, hb, rfl⟩ := keys_memF p hp
     rw [← pm_get (hTP i hi), ← pm_get (hTP j hj), hij b hb]
   · rw [pm_get hP, pm_get hQ]
     exact h b (keysF_mem b hb)
-
-theorem allL_iff {ps : List Nat} {f : Nat → Bool} : CFSG.KS.BaseEq.allL ps f = true ↔ ∀ p ∈ ps, f p = true := by
-  induction ps with
-  | nil => simp [CFSG.KS.BaseEq.allL]
-  | cons q ps ih =>
-    change bAnd(f q, CFSG.KS.BaseEq.allL ps f) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, ih]
-    simp
 
 theorem commA_key {gs : Array (Array Nat)} {c : ArrCert} {N : Nat} {T : Nat → Nat} {SK : List Nat}
     (he : enumOK 1782 gs suzFiveKeys c = true) (hs : c.pts.size = N)
@@ -125,12 +108,6 @@ theorem commA_key {gs : Array (Array Nat)} {c : ArrCert} {N : Nat} {T : Nat → 
 theorem nB_true {b : Bool} (h : nB b = true) : b = false := by
   rw [nB_eq] at h
   simpa using h
-
-theorem allLt_eq_allN {m : Nat} {f g : Nat → Bool} (h : ∀ i < m, f i = g i) :
-    allLt m f = allN m g := by
-  apply Bool.eq_iff_iff.2
-  rw [CFSG.Monster.B.Co2.allLt_iff, CFSG.KS.Raw.Orb.allN_iff]
-  exact ⟨fun h' i hi => (h i hi) ▸ h' i hi, fun h' i hi => (h i hi).symm ▸ h' i hi⟩
 
 theorem cGen_PP {i k : Nat} (hi : i < 6) (hk : k < 2) : PP 1782 11 (SFvT.F (Nat.add (6 + 2 * i) k)) :=
   fv_PP (by change 6 + 2 * i + k < 18; omega)
@@ -163,7 +140,7 @@ theorem dCheck_of {i N Nd nd dsz cnt : Nat} {TC TD DG : Nat → Nat} {SKc : List
   obtain ⟨d1, d2, d3, d4⟩ := hD
   have hG : ∀ k < 2, PP 1782 11 (SFvT.F (Nat.add (6 + 2 * i) k)) := fun k hk => cGen_PP hi hk
   unfold dChk at hchk
-  simp only [bAnd_eq, Bool.and_eq_true] at hchk
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hchk
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hchk
   have hcl : ∀ j < N, pm (TC j) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs i)) := by
     intro j hj
@@ -174,7 +151,7 @@ theorem dCheck_of {i N Nd nd dsz cnt : Nat} {TC TD DG : Nat → Nat} {SKc : List
       allN nd fun l => keyCommK (TC j) (DG l) := by
     intro j hj
     rw [hds]
-    refine allLt_eq_allN fun l hl => ?_
+    refine KernelU6.Sec3.allLt_congrN fun l hl => ?_
     rw [c3 j hj, hdg l hl]
     exact commA_key c1 c2 c3 c4 hkC (c4 j hj) (hDP l hl) (hcl j hj) (hDm l hl)
   unfold suzFiveDCheck
@@ -230,7 +207,7 @@ theorem dCheck_of {i N Nd nd dsz cnt : Nat} {TC TD DG : Nat → Nat} {SKc : List
       rw [hkey j hj, Bool.or_eq_true]
       by_cases hc : (allN nd fun l => keyCommK (TC j) (DG l)) = true
       · right
-        rw [bIf_eq, ite_eq_left hc, anyNP_eq, List.any_eq_true] at hpj
+        rw [ON.bIfE, ite_eq_left hc, anyNP_eq, List.any_eq_true] at hpj
         obtain ⟨e, he, hq⟩ := hpj
         rw [List.any_eq_true]
         refine ⟨e, he, ?_⟩

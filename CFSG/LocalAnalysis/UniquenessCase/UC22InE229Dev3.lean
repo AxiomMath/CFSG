@@ -16,7 +16,7 @@ theorem uc22ine229k_exists_conj_nine {M Y : Subgroup G} (hY : Y ∈ calC M) {n :
     (hX : IsSU3 (Bar2 Y) n) (h3 : 3 ∣ 2 ^ n + 1) (hnorm : ¬ M ≤ normalizer (Y : Set G)) :
     ∃ B₀ : Subgroup G, B₀ ≤ M ∧ IsElemAbelian 3 B₀ ∧ Nat.card B₀ = 3 ^ 2 ∧
       ∀ b ∈ B₀, ∀ y ∈ Y, b * y * b⁻¹ * y⁻¹ ∈ pCoreOf 2 M := by
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.1 hnorm
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.1 hnorm
   let π : ↥Y →* Bar2 Y := QuotientGroup.mk' (CFSG.pCore 2 ↥Y)
   obtain ⟨E₀, hE₀, hE₀c⟩ := uc22ine229u3e9_exists_elemAbelian_sq
     ((QuotientGroup.mk' (center (Bar2 Y))).comp π)
@@ -28,18 +28,12 @@ theorem uc22ine229k_exists_conj_nine {M Y : Subgroup G} (hY : Y ∈ calC M) {n :
     rw [Subgroup.card_map_of_injective Y.subtype_injective, hE₀c]
   let f : MulAut G := MulAut.conj m
   have hM : M.map f.toMonoidHom = M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hmM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hmM)
   have hY' : Y.map f.toMonoidHom ∈ calC M := UC6S846.calC_map M f hM hY
-  have hne : Y.map f.toMonoidHom ≠ Y := fun h => hmN (UC6S846.mem_normalizer_iff_map_conj.2 h)
+  have hne : Y.map f.toMonoidHom ≠ Y := fun h => hmN (sz32b_mem_normalizer_iff_map.2 h)
   refine ⟨E.map f.toMonoidHom, (Subgroup.map_mono hEY).trans hY'.1.le, (hE₀.map _).map _, ?_,
     fun b hb y hy => uc22ine229_commutator_mem_of_ne hY' hY hne (Subgroup.map_mono hEY hb) hy⟩
   rw [Subgroup.card_map_of_injective f.injective, hEc]
-
-omit [Finite G] in
-private theorem conj_mem_pCoreOf {M : Subgroup G} {x o : G} (hx : x ∈ M)
-    (ho : o ∈ pCoreOf 2 M) : x * o * x⁻¹ ∈ pCoreOf 2 M :=
-  (Subgroup.mem_normalizer_iff.1
-    ((Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf M)) hx) o).1 ho
 
 private def centO2 (M Y : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ M ∧ ∀ y ∈ Y, x * y * x⁻¹ * y⁻¹ ∈ pCoreOf 2 M}
@@ -49,28 +43,14 @@ private def centO2 (M Y : Subgroup G) : Subgroup G where
     have h1 : a * b * y * (a * b)⁻¹ * y⁻¹ =
         a * (b * y * b⁻¹ * y⁻¹) * a⁻¹ * (a * y * a⁻¹ * y⁻¹) := by group
     rw [h1]
-    exact (pCoreOf 2 M).mul_mem (conj_mem_pCoreOf haM (hb y hy)) (ha y hy)
+    exact (pCoreOf 2 M).mul_mem (Quasithin.H13.kzPCoreOfConj_kz3 haM (hb y hy)) (ha y hy)
   one_mem' := ⟨M.one_mem, fun y _ => by simp⟩
   inv_mem' := by
     rintro a ⟨haM, ha⟩
     refine ⟨M.inv_mem haM, fun y hy => ?_⟩
     have h1 : a⁻¹ * y * a⁻¹⁻¹ * y⁻¹ = a⁻¹ * (a * y * a⁻¹ * y⁻¹)⁻¹ * a⁻¹⁻¹ := by group
     rw [h1]
-    exact conj_mem_pCoreOf (M.inv_mem haM) (inv_mem (ha y hy))
-
-omit [Finite G] in
-private theorem mem_normalizer_of_map_eq {Y : Subgroup G} {a b : G}
-    (h : Y.map (MulAut.conj a).toMonoidHom = Y.map (MulAut.conj b).toMonoidHom) :
-    b⁻¹ * a ∈ normalizer (Y : Set G) := by
-  have hcomp : MulAut.conj a = MulAut.conj b * MulAut.conj (b⁻¹ * a) := by
-    rw [← map_mul, mul_inv_cancel_left]
-  have h1 : Y.map (MulAut.conj a).toMonoidHom =
-      (Y.map (MulAut.conj (b⁻¹ * a)).toMonoidHom).map (MulAut.conj b).toMonoidHom := by
-    rw [hcomp, Subgroup.map_map]
-    rfl
-  rw [h1] at h
-  exact UC6S846.mem_normalizer_iff_map_conj.2
-    (Subgroup.map_injective (MulAut.conj b).injective h)
+    exact Quasithin.H13.kzPCoreOfConj_kz3 (M.inv_mem haM) (inv_mem (ha y hy))
 
 theorem uc22ine229k_exists_three_conj {M Y : Subgroup G} (hY : Y ∈ calC M)
     (hZ3 : ¬ 3 ∣ Nat.card (center (Bar2 Y))) (h3Y : 3 ∣ Nat.card (Bar2 Y)) {m : G} (hm : m ∈ M)
@@ -91,7 +71,7 @@ theorem uc22ine229k_exists_three_conj {M Y : Subgroup G} (hY : Y ∈ calC M)
   have hX₀el : IsElemAbelian 3 X₀ := UC6S898.isElemAbelian_of_card_prime hp3 hX₀c
   let g : Fin 2 → MulAut G := fun i => MulAut.conj (m ^ (i.val + 1))
   have hgM : ∀ i, M.map (g i).toMonoidHom = M := fun i =>
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer (M.pow_mem hm _))
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer (M.pow_mem hm _))
   have hYi : ∀ i, Y.map (g i).toMonoidHom ∈ calC M := fun i => UC6S846.calC_map M (g i) (hgM i) hY
   have hmN2 : m ^ 2 ∉ normalizer (Y : Set G) := fun h => hmN (by
     have h4 : m = (m ^ 2) ^ 2 := by
@@ -102,13 +82,13 @@ theorem uc22ine229k_exists_three_conj {M Y : Subgroup G} (hY : Y ∈ calC M)
     exact Subgroup.pow_mem _ h 2)
   have hne0 : ∀ i, Y.map (g i).toMonoidHom ≠ Y := by
     intro i h
-    have h1 := UC6S846.mem_normalizer_iff_map_conj.2 h
+    have h1 := sz32b_mem_normalizer_iff_map.2 h
     fin_cases i
     · exact hmN (by simpa [g] using h1)
     · exact hmN2 (by simpa [g] using h1)
   have h01 : Y.map (g 0).toMonoidHom ≠ Y.map (g 1).toMonoidHom := by
     intro h
-    have h1 : (m ^ 2)⁻¹ * m ^ 1 ∈ normalizer (Y : Set G) := mem_normalizer_of_map_eq h
+    have h1 : (m ^ 2)⁻¹ * m ^ 1 ∈ normalizer (Y : Set G) := Quasithin.H13.L1233.mem_normalizer_inv_mul_of_map_eq h
     have h2 : (m ^ 2)⁻¹ * m ^ 1 = m⁻¹ := by
       rw [pow_one, pow_two, mul_inv_rev, inv_mul_cancel_right]
     rw [h2] at h1

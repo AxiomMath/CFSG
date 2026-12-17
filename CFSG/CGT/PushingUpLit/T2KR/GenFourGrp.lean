@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,9 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-
-theorem relIndex_pos_of_finite [Finite G] (A C : Subgroup G) : 0 < A.relIndex C :=
-  Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card A C) Nat.card_pos
 
 theorem exists_finset_closure_sup_eq_of_relIndex_le [Finite G] {Z : Subgroup G} :
     ∀ (j : ℕ) (Y : Subgroup G), Y ≤ Z → Y.relIndex Z ≤ 2 ^ j →
@@ -248,13 +246,5 @@ theorem le_closure_pair_sup_map_ker {N : Subgroup G} {K : Type*} [Group K] [Fini
   have h2 := Subgroup.mem_map_of_mem N.subtype h1
   rw [Subgroup.map_sup, MonoidHom.map_closure, Set.image_pair] at h2
   exact h2
-
-theorem inv_mul_mem_of_relIndex_two {S N : Subgroup G} (hN : N.relIndex S = 2) {a b : G}
-    (haS : a ∈ S) (hbS : b ∈ S) (haN : a ∉ N) (hbN : b ∉ N) : a⁻¹ * b ∈ N := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := N.subgroupOf S) hN
-    (a := (⟨a, haS⟩ : S)⁻¹) (b := ⟨b, hbS⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haN hbN)
-  exact Subgroup.mem_subgroupOf.1 key
 
 end CFSG.CGT.PushingUpLit.T2KR

@@ -63,7 +63,7 @@ theorem false_of_hyps (h56 : AsB56) (h39 : A39ForSQTK) (h37 : A37ForSQTK) (h38 :
         rcases hq with h | ⟨hq, -⟩
         · exact hN h
         · apply hN
-          have := le_perfectCore_of_perfect hNJ (S153L.comp_perfect_of_isQuasisimple hq)
+          have := le_perfectCore_of_perfect hNJ (LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq)
           rw [h0] at this
           exact le_bot_iff.mp this
       rcases hne with h | h
@@ -71,7 +71,7 @@ theorem false_of_hyps (h56 : AsB56) (h39 : A39ForSQTK) (h37 : A37ForSQTK) (h38 :
       · exact key N₂ hN₂J h hq₂
     have hJI' : thompsonJ (iI T L V z z') ≤ iI T L V z z' := iSup₂_le fun _ hA => hA.1
     have hSQJ : SQTKGroup ↥(thompsonJ (iI T L V z z')) :=
-      B5.sqtk_of_le (D.sqtk_iI h1222 h1332 h1334) hJI'
+      InternalSec.sqtkGroup_mono (D.sqtk_iI h1222 h1332 h1334) hJI'
     have hspan : cCompSpan (thompsonJ (iI T L V z z')) = perfectCore (thompsonJ (iI T L V z z')) :=
       cCompSpan_eq_perfectCore_of_subgroup _
         (h39 _ (SQTKHyp.of_sqtkGroup ↥(thompsonJ (iI T L V z z')) hSQJ)).1

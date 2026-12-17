@@ -5,6 +5,8 @@ import all CFSG.Certificates.Kernel.OpsF2KMcertSound
 import all CFSG.Certificates.Kernel.LocalCompCubSound
 import CFSG.Certificates.Kernel.Co1F2Sound
 import CFSG.Certificates.Kernel.F2WordSound
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_2
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
 
 public section
 
@@ -32,17 +34,17 @@ theorem e16Check_of_K {d A B : Nat} {csA csB : List Char} {D : E8Data}
   simp only [← unpackR_mulF]
   refine ⟨hn, hprog, hrx, hrh, hoh, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← unpackR_powK (by norm_num), ← unpackR_idF_eq_one]
-    exact eq_of_beq hX2
+    exact Ops2.eq_unpack hX2
   · rw [← unpackR_powK (by omega), ← unpackR_idF_eq_one]
-    exact eq_of_beq hH
+    exact Ops2.eq_unpack hH
   · rw [unit_eq, vmul_unpackR]
     exact vne_of_beq (vmF_lt _ _ _) (pw2_lt ht) hv
   · unfold commK at hc2
-    exact eq_of_beq hc2
+    exact Ops2.eq_unpack hc2
   · unfold commK at hc3
-    exact eq_of_beq hc3
+    exact Ops2.eq_unpack hc3
   · unfold commK at hc4
-    exact eq_of_beq hc4
+    exact Ops2.eq_unpack hc4
   · exact conjOK_of_conjK hconj
 
 end CFSG.KC.OpsF2K

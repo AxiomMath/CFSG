@@ -3,6 +3,10 @@ module
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Background.C35InspA8B
 public import CFSG.Quasithin.Background.C35InspL45C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,14 +49,6 @@ theorem eq_zero_of_transvection_fixed {w : Fin 3 → ZMod 2}
   show w s = 0
   exact h1
 
-theorem eq_one_of_mulVec_eq {m : ℕ} {M : Matrix (Fin m) (Fin m) (ZMod 2)}
-    (h : ∀ w, M *ᵥ w = w) : M = 1 := by
-  ext i j
-  have h1 := congrFun (h (Pi.single j 1)) i
-  simp only [Matrix.mulVec, dotProduct, Pi.single_apply, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h1
-  rw [h1, Matrix.one_apply]
-
 theorem beta_surjective {M₀ V : Subgroup A} {m : ℕ} (hm : 2 ≤ m)
     (hMV : M₀ ≤ Subgroup.normalizer (V : Set A))
     (α : ↥M₀ →* SpecialLinearGroup (Fin m) (ZMod 2)) (hαs : Function.Surjective α)
@@ -91,23 +87,10 @@ theorem beta_surjective {M₀ V : Subgroup A} {m : ℕ} (hm : 2 ≤ m)
   obtain ⟨v, hv⟩ := hy
   exact ⟨v, Multiplicative.toAdd.injective hv⟩
 
-theorem card_centerOf (K : Subgroup A) :
-    Nat.card ↥(centerOf K) = Nat.card ↥(Subgroup.center ↥K) := by
-  have e : (Subgroup.center ↥K).map K.subtype = centerOf K := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact mem_centerOf_iff.2 hy
-    · intro hx
-      exact ⟨⟨x, hx.1⟩, mem_centerOf_iff.1 hx, rfl⟩
-  rw [← e]
-  exact Nat.card_congr ((Subgroup.center ↥K).equivMapOfInjective K.subtype
-    K.subtype_injective).toEquiv.symm
-
 theorem eq_of_centerOf_two {K : Subgroup A} (hc2 : Nat.card ↥(Subgroup.center ↥K) = 2)
     {x y : A} (hx : x ∈ centerOf K) (hy : y ∈ centerOf K) (hx1 : x ≠ 1) (hy1 : y ≠ 1) :
     x = y := by
-  rw [← card_centerOf] at hc2
+  rw [← H13.l32n_card_centerOf] at hc2
   obtain ⟨u, hu1, huniq⟩ := (Nat.card_eq_two_iff' (1 : ↥(centerOf K))).mp hc2
   have h1 := huniq ⟨x, hx⟩ (fun h => hx1 (congrArg Subtype.val h))
   have h2 := huniq ⟨y, hy⟩ (fun h => hy1 (congrArg Subtype.val h))
@@ -115,12 +98,9 @@ theorem eq_of_centerOf_two {K : Subgroup A} (hc2 : Nat.card ↥(Subgroup.center 
 
 theorem commutatorElement_mul_centerOf {K : Subgroup A} {v c m : A} (hv : v ∈ K)
     (hc : c ∈ centerOf K) (hm : m ∈ K) : ⁅v * c, m⁆ = ⁅v, m⁆ := by
-  have h := commutatorElement_mul_central_left ((mem_centerOf_iff (x := ⟨c, hc.1⟩)).1 hc)
+  have h := CFSG.commutatorElement_mul_center_left ((mem_centerOf_iff (x := ⟨c, hc.1⟩)).1 hc)
     (⟨v, hv⟩ : ↥K) ⟨m, hm⟩
   exact congrArg Subtype.val h
-
-theorem comm_of_elem {V : Subgroup A} (hV : IsElemAbelian 2 V) {u v : A} (hu : u ∈ V)
-    (hv : v ∈ V) : u * v = v * u := CFSG.Open.IsElemAbelian.comm hV hu hv
 
 variable [Finite A]
 
@@ -155,7 +135,7 @@ theorem b48_of_coords {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀
     (hzc : ⁅v₀, m₀⁆ ∈ centerOf K) :
     centerOf K = V ⊓ Subgroup.centralizer (M₀ : Set A) ∧ IsB48TwoModule M₀ V := by
   classical
-  have hMV := le_normalizer_of_comm hD.V_comm
+  have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
   have hVK : V ≤ K := hD.V_le.trans hM₀K
   set z := ⁅v₀, m₀⁆ with hzdef
   have hzV : z ∈ V := hD.V_comm ▸ Subgroup.commutator_mem_commutator hv₀ hm₀
@@ -216,7 +196,7 @@ theorem b48_of_coords {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀
   have hcard : Nat.card ↥V = 2 ^ 4 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup β.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective β hβs).toEquiv, hβker,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZV).toEquiv, card_centerOf, hc2] at h1
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZV).toEquiv, H13.l32n_card_centerOf, hc2] at h1
     rw [h1]
     simp
   have hcent : M₀ ⊓ Subgroup.centralizer (V : Set A) = V := by
@@ -235,7 +215,7 @@ theorem b48_of_coords {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀
       exact this
     · rw [Subgroup.mem_centralizer_iff]
       intro u hu
-      exact comm_of_elem hD.V_elem hu hv
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hD.V_elem hu hv
   have hβZsub : ∀ V₁ : Subgroup A, V₁ ≤ V →
       (∀ v : ↥V, (v : A) ∈ V₁ → β v = 1) → V₁ ≤ centerOf K := fun V₁ h1 h x hx =>
     (hβZ ⟨x, h1 hx⟩).1 (h _ hx)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1Level
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1TwoToOne
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryOmega
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -66,7 +68,7 @@ theorem exists_conj_escape
   have hxU : g * t * g⁻¹ ∈ U := (mem_normalizer_iff.mp hgN t).mp h.t_mem_U
   have hxU₁ := h.conj_not_mem_U₁ g
   refine ⟨g, hgN, hgU, (h.mem_or_mul_t_mem hxU).resolve_left hxU₁, fun hxR => ?_⟩
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers h.t_mul_self
+  rcases diag_mem_sup_zpowers h.t_mul_self
     h.t_mem_normalizer_sup hxR with h1 | h1
   · exact hxU₁ (h.sup_le_U₁ h1)
   obtain ⟨y, hy, r, hr, hyr⟩ := h.exists_mul_of_mem_sup h1
@@ -264,8 +266,8 @@ theorem false_of_lambda_ne_zero'
       calc y * (y₁⁻¹ * m) = (y₁⁻¹ * m * y * (y₁⁻¹ * m)⁻¹) * (y₁⁻¹ * m) := by rw [e6]
         _ = y₁⁻¹ * m * y := by group
     have hmem : y₁ * (y₁⁻¹ * m) ∈ szT₁ L T ⊔ (U₁ ⊓ centralizer (szT₁ L T : Set G)) :=
-      mul_mem (mem_sup_left hy₁)
-        (mem_sup_right (mem_inf.mpr ⟨mul_mem (inv_mem (h.T₁_le_U₁ hy₁)) hm, hz⟩))
+      mul_mem (Subgroup.mem_sup_left hy₁)
+        (Subgroup.mem_sup_right (mem_inf.mpr ⟨mul_mem (inv_mem (h.T₁_le_U₁ hy₁)) hm, hz⟩))
     simpa using hmem
   have hU : ¬ ∃ S : Sylow 2 G, (S : Subgroup G) = U := fun hU => h.false_of_isSylow hU
   obtain ⟨g, hgN, -, hxt, hxR⟩ := h.exists_conj_escape hU
@@ -362,7 +364,7 @@ theorem false_of_lambda_ne_zero'
         _ = ye * ye * (r * r) := by group
     refine hc.eq_one_of_v_eq_zero h.ha hK' (e1 ▸ mul_mem hA2 hδA) ?_
     rw [e1, hc.v_mul_szA₁ h.ha hK' hA2 hδA, (hc.sq hye).2, hcv₀ ye hye, hue]
-    rw [pow_succ (c + e), pow_succ c, SzC1.frob_add, SzC1.frob_add] at he
+    rw [pow_succ (c + e), pow_succ c, frob_add, frob_add] at he
     rw [mul_pow, pow_succ e]
     linear_combination he
   rw [← hMeq] at hzC

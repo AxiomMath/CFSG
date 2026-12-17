@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Fundamental
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -168,3 +169,29 @@ theorem hasSingularVector_of_complement (hspan : F.span = U ⊔ U')
 end Types
 
 end CFSG.ClassicalInvolution.Models.OrthogonalPairs
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open scoped MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
+
+public theorem polarNondegOn_perp (hQ : (polarBilin Q).Nondegenerate) (fr : Frame Q) :
+    PolarNondegOn Q fr.perp := by
+  intro x hx h
+  apply eq_zero_of_polar_eq_zero hQ
+  intro y
+  have hy : y ∈ fr.span ⊔ fr.perp := by
+    rw [fr.isCompl_span_perp.sup_eq_top]
+    trivial
+  obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hy
+  rw [polar_add_right, h w hw]
+  have : polar Q x u = 0 := by
+    obtain ⟨Y, rfl⟩ := hu
+    exact (Frame.mem_perp_iff_forall_incl fr).mp hx Y
+  rw [this, zero_add]
+
+end CFSG.ClassicalInvolution.ModelFacts

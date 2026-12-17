@@ -22,9 +22,6 @@ abbrev Store := List (List Nat) × List Nat × Nat
   | [], s => s
   | p :: ps, s => stP mul ONE ps (stepS mul ONE p s)
 
-theorem sB_eq (y : Nat) (k : Nat → Bool) : sB y k = k y := by
-  cases y <;> rfl
-
 theorem runP_eq (mul : Nat → Nat → Nat) (ONE : Nat) : ∀ (prg : List (Nat × Nat))
     (bl : List (List Nat)) (cur : List Nat) (n : Nat) (k : List (List Nat) → List Nat → Nat → Bool),
     runP mul ONE prg bl cur n k = k (stP mul ONE prg (bl, cur, n)).1
@@ -50,15 +47,12 @@ theorem stP_append (mul : Nat → Nat → Nat) (ONE : Nat) : ∀ (p q : List (Na
   | [], _, _ => rfl
   | a :: p, q, s => stP_append mul ONE p q (stepS mul ONE a s)
 
-theorem andB_eq_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 @[expose] noncomputable def stEq (s t : Store) : Bool :=
   andB (s.1 == t.1) (andB (s.2.1 == t.2.1) (Nat.beq s.2.2 t.2.2))
 
 theorem eq_of_stEq {s t : Store} (h : stEq s t = true) : s = t := by
-  obtain ⟨h1, h2⟩ := andB_eq_true h
-  obtain ⟨h2, h3⟩ := andB_eq_true h2
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h2, h3⟩ := KS.Mat3.andB_true3 h2
   obtain ⟨a, b, c⟩ := s
   obtain ⟨a', b', c'⟩ := t
   rw [beq_iff_eq] at h1 h2
@@ -142,8 +136,8 @@ theorem relsOK_of {mul : Nat → Nat → Nat} {ONE : Nat} {hs : List Nat} {pw : 
       (∀ t < rel.length, relE mul ONE hs pw rel t = true) → relsOK mul ONE hs pw rel i j = true
   | [], _, _, h, _ => h
   | r :: rs, i, j, h, hr => by
-    obtain ⟨h1, h2⟩ := andB_eq_true h
-    obtain ⟨h2, h3⟩ := andB_eq_true h2
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨h2, h3⟩ := KS.Mat3.andB_true3 h2
     have e0 := hr 0 (by simp)
     change relOK mul ONE hs pw (nthD 0 r 0) (nthD 0 r 1) (tl (tl r)) = true at e0
     rw [Nat.beq_eq] at h1 h2

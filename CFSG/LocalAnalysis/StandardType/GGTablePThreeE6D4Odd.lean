@@ -5,27 +5,13 @@ public import CFSG.LocalAnalysis.StandardType.GGTablePThreeSplit
 import CFSG.LocalAnalysis.StandardType.GGExcCompSLLen
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6Labels
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
 namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly
-
-private theorem rawDatum_elim_const' {lab : LargeEvenLabel} {Q : Prop}
-    (h : LargeEvenRawDatum lab (fun _ _ _ _ => Q)) : Q := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum, LargeEvenRecipeLinear, LargeEvenRecipeUnitary,
-    LargeEvenRecipeSymplectic, LargeEvenRecipeOmegaPlus, LargeEvenRecipeOmegaMinus,
-    LargeEvenRecipeChevalley, LargeEvenRecipeTwisted, LargeEvenRecipeSuzuki,
-    LargeEvenRecipeG2Derived, LargeEvenRecipeTwF4Inherited] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
-       exact hq)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
-       exact hq)
 
 private theorem eq_of_ggLabelIso_of_dFourTag {labJ lab : LargeEvenLabel}
     (h : GGLabelIso labJ lab) (hJ : labJ.tag = .D ∧ labJ.rank = 4) : labJ = lab := by
@@ -55,31 +41,6 @@ private theorem eq_of_ggLabelIso_of_dFourTag {labJ lab : LargeEvenLabel}
     have ht : t = .A := congrArg LargeEvenLabel.tag h1
     simp_all
 
-private theorem even_iff_three_dvd_two_pow_sub_one (n : ℕ) : 3 ∣ 2 ^ n - 1 ↔ Even n := by
-  induction n using Nat.strong_induction_on with
-  | ind k ih =>
-    rcases k with _ | _ | m
-    · norm_num
-    · norm_num
-    · have h4 : (2 : ℕ) ^ (m + 2) = 4 * 2 ^ m := by
-        rw [pow_add, pow_two]
-        ring
-      have hle : 1 ≤ 2 ^ m := by simpa using Nat.one_le_pow' m 1
-      have hsub : 4 * 2 ^ m - 1 = 4 * (2 ^ m - 1) + 3 := by omega
-      have hrec : (3 ∣ 2 ^ (m + 2) - 1) ↔ (3 ∣ 2 ^ m - 1) := by
-        rw [h4, hsub, Nat.dvd_add_self_right]
-        constructor
-        · intro hd
-          exact (Nat.prime_three.dvd_mul.mp hd).resolve_left (by norm_num)
-        · intro hd
-          exact dvd_mul_of_dvd_right hd 4
-      rw [hrec, ih m (by omega)]
-      constructor
-      · rintro ⟨k, hk⟩
-        exact ⟨k + 1, by omega⟩
-      · rintro ⟨k, hk⟩
-        exact ⟨k - 1, by omega⟩
-
 theorem kg5e_E6
     {X : Type} [Group X] [Finite X] (_hX : commutator X = ⊤)
     {A : Subgroup (MulAut X)} {δ : MulAut X} {J : Subgroup X}
@@ -104,16 +65,16 @@ theorem kg5e_E6
     CFSG.StandardType.LangRat.langRatCompFieldLenSL_holds hPtag hdat
   obtain ⟨-, labSL, hlabSL, hrawSL⟩ := hSL
   have hP_SL : P labSL :=
-    rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh.1) hrawSL)
   have hfdSL : GGCompFieldDataSL (2 ^ labSL.n) J :=
-    rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh.2) hrawSL)
   have hHasSL : GGHasLabel labSL (X ⧸ Subgroup.center X) :=
     largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawSL
   obtain ⟨-, labq, hlabq, hrawq⟩ := hq
   have hq2 : 2 ≤ labq.n :=
-    rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawq)
   have hHasq : GGHasLabel labq (X ⧸ Subgroup.center X) :=
     largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawq
@@ -128,13 +89,13 @@ theorem kg5e_E6
     · exact (hunt (by simp [LargeEvenUntwisted, htagSL])).elim
     · rcases hD' with h | h <;> (rw [htagSL] at h; exact absurd h (by simp))
     · omega
-  have hevenSL : Even labSL.n := (even_iff_three_dvd_two_pow_sub_one labSL.n).mp hdiv
+  have hevenSL : Even labSL.n := (ggNbrLSide_three_dvd_two_pow_sub_one_iff labSL.n).mp hdiv
   intro hJ
   obtain ⟨-, labD, hlabD, hrawD⟩ := hJ
   have hHasD : GGHasLabel labD (J ⧸ Subgroup.center J) :=
     largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawD
   have hJprop : labD.tag = .D ∧ labD.rank = 4 ∧ Odd labD.n :=
-    rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawD)
   obtain ⟨m, -, hfdAt⟩ := hfdSL
   obtain ⟨lab', hlab', -, hdeg', -, hHas', -⟩ := hfdAt

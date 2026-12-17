@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2m
 public import CFSG.Quasithin.Vol2.Ch11SecA11Ord
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -32,17 +34,17 @@ theorem false_of_badConc (hJ : B56Card M) (hc : Nat.card X = M ∨ Nat.card X = 
   rcases h with h | h | ⟨s, h | h⟩ | ⟨s, h | h⟩ | h | h | h | h | h | h | h | h | h | h
   · exact false_of_card hJ hc (card_L225 h) 3 975 3 325 (by norm_num) (by decide) (by decide)
       (by norm_num) (by decide) (by decide)
-  · exact false_of_card hJ hc (card_L249 h) 4 3675 4 1225 (by norm_num) (by decide)
+  · exact false_of_card hJ hc (Stellmacher.CD.L3YC.card_psl_two_forty_nine h) 4 3675 4 1225 (by norm_num) (by decide)
       (by decide) (by norm_num) (by decide) (by decide)
   · cases s
-    · exact false_of_card hJ hc (card_U35 h) 4 7875 4 2625 (by norm_num) (by decide)
+    · exact false_of_card hJ hc (A312C.card_u35 h) 4 7875 4 2625 (by norm_num) (by decide)
         (by decide) (by norm_num) (by decide) (by decide)
-    · exact false_of_card hJ hc (card_L35 h) 5 11625 5 3875 (by norm_num) (by decide)
+    · exact false_of_card hJ hc (S146zX.card_isPSL_three_five h) 5 11625 5 3875 (by norm_num) (by decide)
         (by decide) (by norm_num) (by decide) (by decide)
   · cases s
     · exact false_of_card hJ hc (card_SU35 h) 4 23625 4 7875 (by norm_num) (by decide)
         (by decide) (by norm_num) (by decide) (by decide)
-    · exact false_of_card hJ hc (card_SL35 h) 5 11625 5 3875 (by norm_num) (by decide)
+    · exact false_of_card hJ hc (Ch11.SecE.C10KH.card_of_isSL35 h) 5 11625 5 3875 (by norm_num) (by decide)
         (by decide) (by norm_num) (by decide) (by decide)
   · cases s
     · exact false_of_card hJ hc (card_U37 h) 7 44247 7 14749 (by norm_num) (by decide)
@@ -52,13 +54,13 @@ theorem false_of_badConc (hJ : B56Card M) (hc : Nat.card X = M ∨ Nat.card X = 
   · cases s
     · exact false_of_card hJ hc (card_SU37 h) 7 44247 7 14749 (by norm_num) (by decide)
         (by decide) (by norm_num) (by decide) (by decide)
-    · exact false_of_card hJ hc (card_SL37 h) 5 175959 5 58653 (by norm_num) (by decide)
+    · exact false_of_card hJ hc (H13.NF314ptA312.card_sl3_seven h) 5 175959 5 58653 (by norm_num) (by decide)
         (by decide) (by norm_num) (by decide) (by decide)
   · have hN := hsp (s := .M22) (N := 443520) CFSG.Sporadic.Mathieu.card_M22 h
     exact false_of_card hJ hc hN 7 3465 7 1155
       (by norm_num) (by decide) (by decide) (by norm_num) (by decide) (by decide)
   · have hN : Nat.card X = 1330560 := by
-      rw [card_of_isHat h]
+      rw [Ch1Four.card_of_isHat' h]
       exact (congrArg (· * 3) CFSG.Sporadic.Mathieu.card_M22).trans (by norm_num)
     exact false_of_card hJ hc hN 7 10395 7 3465 (by norm_num) (by decide) (by decide)
       (by norm_num) (by decide) (by decide)

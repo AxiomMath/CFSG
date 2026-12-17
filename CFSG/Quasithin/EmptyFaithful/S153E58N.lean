@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153E58M
 public import CFSG.Quasithin.EmptyFaithful.S153E58A
 public import CFSG.Quasithin.EmptyFaithful.S153E58B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Quasithin.Background.F6CatRecogOut
 
 public section
 
@@ -72,7 +74,7 @@ omit [Finite W] in
 theorem Setup58.card_K (hS : Setup58 H K W₁ W₂ bil) {π : ↥(StatedSL 3 (ZMod 2)) →* ↥K}
     (hπ : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia K W₁ ⊥ π) : Nat.card ↥K = 168 := by
   rw [← Nat.card_congr (hS.piEquiv hπ).toEquiv]
-  exact card_statedSL_three_two
+  exact Open.StatedAPI.card_statedSL_three_zmod_two
 
 theorem Setup58.card_H (hS : Setup58 H K W₁ W₂ bil) {π : ↥(StatedSL 3 (ZMod 2)) →* ↥K}
     (hπ : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia K W₁ ⊥ π) : Nat.card ↥H = 336 := by
@@ -85,7 +87,7 @@ theorem Setup58.oTwoUpper_eq (hS : Setup58 H K W₁ W₂ bil) {π : ↥(StatedSL
     (hπ : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia K W₁ ⊥ π) (hperf : ⁅K, K⁆ = K) :
     oTwoUpper H = K := by
   obtain ⟨e, hT, -⟩ := exists_coords_of_realizes hπ
-  have hKo : K = oTwoUpper K := (oTwoUpper_eq_of_perfect hperf).symm
+  have hKo : K = oTwoUpper K := (oTwoUpper_eq_of_perfect_F9 hperf).symm
   have : Finite (MulAut W) := finite_mulAut_of_finite W
   refine (eq_oTwoUpper_of_pow_mem hS.KH (fun x hx => ?_) hKo).symm
   by_cases hxK : x ∈ K
@@ -103,7 +105,7 @@ noncomputable def Setup58.conjHom (hS : Setup58 H K W₁ W₂ bil) {π : ↥(Sta
     ↥H →* MulAut ↥(StatedSL 3 (ZMod 2)) :=
   have : Finite (MulAut W) := finite_mulAut_of_finite W
   (MulAut.congr (hS.piEquiv hπ).symm).toMonoidHom.comp
-    (K.normalizerMonoidHom.comp (Subgroup.inclusion (fun h hh => mem_normalizer_of_forall' (hS.Kn h hh))))
+    (K.normalizerMonoidHom.comp (Subgroup.inclusion (fun h hh => mem_normalizer_of_forall (hS.Kn h hh))))
 
 theorem Setup58.conjHom_injective (hS : Setup58 H K W₁ W₂ bil) {π : ↥(StatedSL 3 (ZMod 2)) →* ↥K}
     (hπ : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia K W₁ ⊥ π) :
@@ -112,9 +114,9 @@ theorem Setup58.conjHom_injective (hS : Setup58 H K W₁ W₂ bil) {π : ↥(Sta
   rw [injective_iff_map_eq_one]
   intro h hh
   have h1 : (K.normalizerMonoidHom.comp
-      (Subgroup.inclusion (fun h hh => mem_normalizer_of_forall' (hS.Kn h hh)))) h = 1 := by
+      (Subgroup.inclusion (fun h hh => mem_normalizer_of_forall (hS.Kn h hh)))) h = 1 := by
     have h0 : (MulAut.congr (hS.piEquiv hπ).symm) ((K.normalizerMonoidHom.comp
-        (Subgroup.inclusion (fun h hh => mem_normalizer_of_forall' (hS.Kn h hh)))) h) = 1 := hh
+        (Subgroup.inclusion (fun h hh => mem_normalizer_of_forall (hS.Kn h hh)))) h) = 1 := hh
     exact (map_eq_one_iff _ (MulAut.congr (hS.piEquiv hπ).symm).injective).1 h0
   apply Subtype.ext
   apply hS.eq_one_of_centralizes hπ h.2
@@ -129,11 +131,11 @@ theorem Setup58.nonempty_mulEquiv (hS : Setup58 H K W₁ W₂ bil) {π : ↥(Sta
     (hπ : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia K W₁ ⊥ π) :
     Nonempty (↥H ≃* MulAut ↥(StatedSL 3 (ZMod 2))) := by
   have : Finite (MulAut ↥(StatedSL 3 (ZMod 2))) := by
-    have : Finite ↥(StatedSL 3 (ZMod 2)) := Nat.finite_of_card_ne_zero (by rw [card_statedSL_three_two]; omega)
+    have : Finite ↥(StatedSL 3 (ZMod 2)) := Nat.finite_of_card_ne_zero (by rw [Open.StatedAPI.card_statedSL_three_zmod_two]; omega)
     exact finite_mulAut_of_finite _
   have hbij : Function.Bijective (hS.conjHom hπ) :=
     (hS.conjHom_injective hπ).bijective_of_nat_card_le (by
-      rw [card_mulAut_statedSL_three_two, hS.card_H hπ])
+      rw [S153E59.card_mulAut_statedSL_three_two, hS.card_H hπ])
   exact ⟨MulEquiv.ofBijective _ hbij⟩
 
 end Iso

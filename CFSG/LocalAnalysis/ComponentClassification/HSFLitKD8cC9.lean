@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8cCharB
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8cMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,15 +17,6 @@ open KD7 KD8ab Sec8
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
-
-omit [Finite X] in
-theorem mem_normalizer_of_conj {H : Subgroup X} {g : X} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ normalizer (H : Set X) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
 
 namespace Conf
 
@@ -163,7 +156,7 @@ theorem mem_normalizer_closure {R : X} (hnorm : ∀ g ∈ T.P, R⁻¹ * (g * R *
           (subset_closure (Set.mem_insert_of_mem _ (hnorm g hg)))
       · exact subset_closure (Set.mem_insert_of_mem _ (T.conj_Zx hg hy))
     exact hle hx
-  refine mem_normalizer_of_conj (key g hg) fun x hx => ?_
+  refine mem_normalizer_of_conj' (key g hg) fun x hx => ?_
   have := key g⁻¹ (inv_mem hg) x hx
   rwa [inv_inv] at this
 
@@ -223,7 +216,7 @@ theorem not_conj_of_large {R : X} (hR : R ∈ T.P)
     have hnil : Group.IsNilpotent SyX := hSyXp.isNilpotent
     have hlt : I < normalizer (I : Set SyX) :=
       Group.normalizerCondition_of_isNilpotent I (lt_of_le_of_ne le_top hIne)
-    obtain ⟨y, hyN, hyI⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hyN, hyI⟩ := exists_mem_notMem_of_lt hlt
     refine ⟨y, y.2, ?_, fun h => hyI h⟩
     have hysub : y ∈ (normalizer (CR : Set X)).subgroupOf SyX := by
       rw [subgroupOf_normalizer_eq hCRSy]
@@ -241,7 +234,7 @@ theorem not_conj_of_large {R : X} (hR : R ∈ T.P)
     have := hsq _ hy' h4
     rwa [show c * y * c⁻¹ * (c * y * c⁻¹) = c * (y * y) * c⁻¹ by group, hyz] at this
   have hcNZ : c ∈ normalizer (K.Zx : Set X) := by
-    refine Sec7.mem_normalizer_of_map_eq (eq_of_le_of_card_ge ?_ ?_)
+    refine mem_normalizer_of_map_conj_eq_self (eq_of_le_of_card_ge ?_ ?_)
     · rintro _ ⟨z, hz, rfl⟩
       exact hcZ z hz
     · rw [card_map_of_injective (MulAut.conj c).injective]
@@ -251,7 +244,7 @@ theorem not_conj_of_large {R : X} (hR : R ∈ T.P)
   have hC₁N : C₁ ≤ N := hC₁Sy.trans hSyXN
   have hC₁Z : C₁ ≤ normalizer (K.Zx : Set X) := by
     refine sup_le (fun y hy => ?_) (zpowers_le.mpr hcNZ)
-    exact mem_normalizer_of_conj (fun z hz => T.conj_Zx hy.1 hz) fun z hz => by
+    exact mem_normalizer_of_conj' (fun z hz => T.conj_Zx hy.1 hz) fun z hz => by
       have := T.conj_Zx (inv_mem hy.1) hz
       rwa [inv_inv] at this
   have hC₁c : 256 ≤ Nat.card C₁ := by
@@ -259,7 +252,7 @@ theorem not_conj_of_large {R : X} (hR : R ∈ T.P)
     have hne : Nat.card C₁ ≠ 128 := by
       intro h
       have := eq_of_le_of_card_ge (le_sup_left : CR ≤ C₁) (by rw [h, hRc])
-      exact hcC (this ▸ mem_sup_right (mem_zpowers c))
+      exact hcC (this ▸ Subgroup.mem_sup_right (mem_zpowers c))
     obtain ⟨m, hm⟩ := hdvd
     have hpos : 0 < Nat.card C₁ := Nat.card_pos
     rcases m with _ | _ | m

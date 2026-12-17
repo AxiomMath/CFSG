@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
 public import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.RankThree.PartOne.S12.InputsSec15
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -46,7 +47,7 @@ theorem mem_uniqueSet_of_centralizer {M B : Subgroup G} {p r : ℕ}
   have hB'group : IsPGroup r B' :=
     IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hB'card)
   obtain ⟨P, hP, hB'P⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge hB'M hB'group
+    RankThreeTheoremC.zje_exists_isSylowOf_ge hB'M hB'group
   have hrankP : 2 ≤ CFSG.Open.pRank r P := by
     rw [CFSG.LocalAnalysis.RankFourTheoremC.pRank_eq_of_isSylowOf hr hP]
     exact hrank

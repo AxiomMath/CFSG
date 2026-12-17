@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.OddIsoBasic
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
 
 public section
 
@@ -22,12 +23,6 @@ theorem range_invariant (A : Module.End K V) {w : V} (hw : w ∈ LinearMap.range
   obtain ⟨u, rfl⟩ := hw
   refine ⟨A u, ?_⟩
   simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
-
-theorem isom_pow (hAB : ∀ v w, B (A v) (A w) = B v w) (i : ℕ) (v w : V) :
-    B ((A ^ i) v) ((A ^ i) w) = B v w := by
-  induction i generalizing v w with
-  | zero => rfl
-  | succ i ih => rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hAB]
 
 theorem B_pow_left (hAB : ∀ v w, B (A v) (A w) = B v w) (hA : A ^ p = 1) {i : ℕ} (hi : i ≤ p)
     (v w : V) : B ((A ^ i) v) w = B v ((A ^ (p - i)) w) := by
@@ -332,7 +327,7 @@ theorem exists_independent (hpp : p.Prime) (hB : B.IsAlt) (hAB : ∀ v w, B (A v
     push Not at h
     exact hM0 ((Submodule.eq_bot_iff _).mpr h)
   obtain ⟨z, hzN, hzW, hz0⟩ : ∃ z ∈ N, z ∈ W ∧ z ≠ 0 := by
-    obtain ⟨w, hwW, hwM⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hMW hMW')
+    obtain ⟨w, hwW, hwM⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hMW hMW')
     obtain ⟨m, hm, z, hz, rfl⟩ := hdec w
     refine ⟨z, hz, ?_, fun h => hwM (by rw [h, add_zero]; exact hm)⟩
     have : z = (m + z) - m := by abel

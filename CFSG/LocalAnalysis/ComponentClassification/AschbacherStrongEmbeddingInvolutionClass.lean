@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingEscape
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingThreeOne
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -17,7 +19,7 @@ theorem fixes_le_one_of_stronglyEmbedded (hB : fusionStronglyEmbedded B) {c : K}
     (hc : orderOf c = 2) {α β : K ⧸ B} (hα : c • α = α) (hβ : c • β = β) : α = β := by
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective α
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective β
-  rw [smul_mk_eq_mk_iff] at hα hβ
+  rw [smul_mk_eq_iff] at hα hβ
   by_contra hne
   have hg : b⁻¹ * a ∉ B := by
     intro h

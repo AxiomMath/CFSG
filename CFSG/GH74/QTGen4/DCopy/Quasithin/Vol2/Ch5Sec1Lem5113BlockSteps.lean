@@ -65,7 +65,7 @@ theorem inf_centralizer_eq_bot_of_eq_F4 (h432 : Stmt4_3_2_F4) (m : Main513 G T M
   have hloc : IsTwoLocal (Subgroup.normalizer
       ((quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G)) :=
     ⟨_, hne, hY2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hLY : L ≤ Subgroup.normalizer
       ((quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
     refine le_trans (fun l hl => ?_) (Subgroup.centralizer_le_normalizer _)
@@ -85,7 +85,7 @@ theorem inf_centralizer_eq_bot_of_eq_F4 (h432 : Stmt4_3_2_F4) (m : Main513 G T M
       exact (Subgroup.mem_centralizer_iff.mp hy.2 x (m.lt.le hx)).symm
     · rw [Subgroup.mem_centralizer_iff]
       intro y hy
-      exact (Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_inf T hy.1).2 t ht).symm
+      exact (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hy.1).2 t ht).symm
   have hM'eq : M' = M := huniq M' hM' (hLY.trans hle)
   exact m.hyp.hStar.2.1 (hM'eq ▸ hHY.trans hle)
 

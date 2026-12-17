@@ -35,68 +35,6 @@ theorem eq_one_of_coprime_of_mem_centralizer_layer {Q : Type*} [Group Q] [Finite
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem res1_le_C {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
-    (L : Subgroup G) : A ≤ Res1C A L := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact congrArg Subtype.val (hA.1.is_comm.comm ⟨b, (Subgroup.mem_inf.mp hb).1⟩ ⟨a, ha⟩)
-
-private theorem res1_le_sup_zpowers {A B : Subgroup G} (hB : IsHyperplane A B) {d : G}
-    (hdA : d ∈ A) (hdB : d ∉ B) : A ≤ B ⊔ Subgroup.zpowers d := by
-  set H := B ⊔ Subgroup.zpowers d
-  have hHA : H ≤ A := sup_le hB.1 (Subgroup.zpowers_le.mpr hdA)
-  have hBH : B ≤ H := le_sup_left
-  have hdH : d ∈ H := Subgroup.mem_sup_right (Subgroup.mem_zpowers d)
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hBH
-  obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hHA
-  have hBpos : 0 < Nat.card B := Nat.card_pos
-  have hkj : k * j = 3 := by
-    have h1 : Nat.card B * (k * j) = Nat.card B * 3 := by
-      rw [← mul_assoc, ← hk, ← hj, hB.2, mul_comm]
-    exact Nat.eq_of_mul_eq_mul_left hBpos h1
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    have hBeq : B = H := Subgroup.eq_of_le_of_card_ge hBH (by rw [hk, mul_one])
-    exact hdB (hBeq ▸ hdH)
-  have hj1 : j = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp ⟨j, hkj.symm⟩ with h1 | h3
-    · exact absurd h1 hk1
-    · subst h3
-      omega
-  exact (Subgroup.eq_of_le_of_card_ge hHA (by rw [hj, hj1, mul_one])).ge
-
-private theorem res1_c_not_mem {A : Subgroup G} {c : G} {L : Subgroup G}
-    {Yc : Subgroup (Res1Q A L)} (hS : Sec14Std G A c L) (hcomp : Res1Comp A c L Yc) : c ∉ L := by
-  intro hcL
-  obtain ⟨-, ⟨c', hc'Y, hc'⟩, hbot⟩ := hcomp
-  obtain ⟨hcA, hcard, -⟩ := zpowers_mem_omegaA_iff.mp hS.zpowers_mem_omegaA
-  have hc3 : orderOf c = 3 := by
-    rw [← Nat.card_zpowers]
-    exact hcard
-  have hmem : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' ∈
-      ((A ⊓ L).subgroupOf (Res1C A L)).map
-        (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L))) := by
-    refine ⟨c', ?_, rfl⟩
-    show c' ∈ (A ⊓ L).subgroupOf (Res1C A L)
-    rw [Subgroup.mem_subgroupOf]
-    have : (c' : G) = c := hc'
-    rw [this]
-    exact ⟨hcA, hcL⟩
-  have h1 : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' = 1 := by
-    have h := Subgroup.mem_inf.mpr ⟨hmem, hc'Y⟩
-    rw [hbot] at h
-    exact h
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  have hord : orderOf c' = 3 := by
-    rw [← hc3, ← hc']
-    exact (Subgroup.orderOf_coe c').symm
-  have hdvd : 3 ∣ Nat.card (CFSG.pPrimeCore 3 ↥(Res1C A L)) := by
-    have h := orderOf_dvd_natCard (⟨c', h1⟩ : CFSG.pPrimeCore 3 ↥(Res1C A L))
-    rwa [Subgroup.orderOf_mk, hord] at h
-  exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card) hdvd
-
-omit [Finite G] in
 private theorem res1_comm_map {A : Subgroup G} {c : G} {L : Subgroup G}
     {Yc : Subgroup (Res1Q A L)} (hAab : CFSG.Assembly.IsElemAbelian 3 A)
     (hAeq : A ≤ (A ⊓ L) ⊔ Subgroup.zpowers c)
@@ -105,7 +43,7 @@ private theorem res1_comm_map {A : Subgroup G} {c : G} {L : Subgroup G}
     ∀ ab ∈ (A.subgroupOf (Res1C A L)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L))),
       z * ab = ab * z := by
   classical
-  have hAC : A ≤ Res1C A L := res1_le_C hAab L
+  have hAC : A ≤ Res1C A L := le_res1C hAab L
   set C : Subgroup G := Res1C A L
   set π := QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥C)
   set S : Subgroup G :=
@@ -139,13 +77,13 @@ theorem res1_eq_one_of_centralizes {A : Subgroup G} {c : G} {L : Subgroup G}
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hAab : CFSG.Assembly.IsElemAbelian 3 A := hS.mem_partTwoF.1
-  have hAC : A ≤ Res1C A L := res1_le_C hAab L
+  have hAC : A ≤ Res1C A L := le_res1C hAab L
   have hAmax : ∀ y : G, y ^ 3 = 1 → (∀ a ∈ A, a * y = y * a) → y ∈ A := by
     intro y hy3 hya
     refine mem_of_mem_partTwoF hS.mem_partTwoF hy3 fun a ha => ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hya a ha
-  have hcL : c ∉ L := res1_c_not_mem hS hcomp
+  have hcL : c ∉ L := res1_not_mem hS hcomp
   have hcA : c ∈ A := (zpowers_mem_omegaA_iff.mp hS.zpowers_mem_omegaA).1
   have hAeq : A ≤ (A ⊓ L) ⊔ Subgroup.zpowers c :=
     res1_le_sup_zpowers hhyp hcA fun h => hcL (Subgroup.mem_inf.mp h).2

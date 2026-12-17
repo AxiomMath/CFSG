@@ -156,7 +156,7 @@ theorem exists_mem_Q_not_mem_Z (H : StrothHyp M Q Z) : ∃ q ∈ Q, q ∉ Z := b
   have hbot := inf_conjSubgroup_eq_bot_of_isTI H.toHyp79.ti hgV
   have hne : conjSubgroup g Z ≠ ⊥ := by
     intro h
-    have h1 : Nat.card (conjSubgroup g Z) = Nat.card Z := card_conjSubgroup g Z
+    have h1 : Nat.card (conjSubgroup g Z) = Nat.card Z := Stroth80.natCard_conjSubgroup g Z
     rw [h, Subgroup.card_bot] at h1
     have := H.q4
     omega
@@ -316,7 +316,7 @@ theorem smith_1_12_four (hs : Sit M Q Z X x) (h4 : Nat.card Z = 4) :
   obtain ⟨g, hg, -, -⟩ := hs.QB_eq
   have hZc : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := fun a ha b hb => Z_central H ha (hZQ hb)
   have hZ2 : ∀ z ∈ Z, z * z = 1 := fun z hz => by rw [← pow_two]; exact Z_sq H hz
-  have hXcard : Nat.card X = 4 := by rw [hg, card_conjSubgroup g Z, h4]
+  have hXcard : Nat.card X = 4 := by rw [hg, Stroth80.natCard_conjSubgroup g Z, h4]
   have hxN : ∀ z ∈ Z, x * z * x⁻¹ ∈ Z := fun z hz =>
     (Subgroup.mem_normalizer_iff.mp (H.Z_normal.2 hs.memM) z).mp hz
   by_cases hcent : ∃ w ∈ X, w ≠ 1 ∧ w ∈ Subgroup.centralizer (Z : Set G)

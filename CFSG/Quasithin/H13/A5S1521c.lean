@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Quasithin.Background.G64NatSec
 public import CFSG.Quasithin.Background.A3StructureBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -95,16 +98,6 @@ theorem eq_bot_of_fix_commSubOf (hW : ∀ w : W, w ^ 2 = 1) (Z : Subgroup (MulAu
 end Coprime
 
 
-theorem eq_zero_or_eq_one_of_card_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
-    (x : F) : x = 0 ∨ x = 1 := by
-  set e := G64.ringEquivZModTwo F hF
-  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases h (e x) with h0 | h1
-  · left
-    rw [← e.symm_apply_apply x, h0, map_zero]
-  · right
-    rw [← e.symm_apply_apply x, h1, map_one]
-
 theorem center_sl_card_two (n : ℕ) [NeZero n] {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2) : Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F) = ⊥ := by
   rw [eq_bot_iff]
@@ -112,7 +105,7 @@ theorem center_sl_card_two (n : ℕ) [NeZero n] {F : Type} [Field F] [Finite F]
   obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
   have hn : Fintype.card (Fin n) ≠ 0 := Fintype.card_pos.ne'
   have hr1 : r = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two hF r with h0 | h1
+    rcases eq_zero_or_one_of_card_two hF r with h0 | h1
     · rw [h0, zero_pow hn] at hr
       exact absurd hr zero_ne_one
     · exact h1
@@ -131,22 +124,9 @@ theorem isSimpleGroup_statedSL_three {F : Type} [Field F] [Finite F] (hF : Nat.c
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) F) := e.symm.isSimpleGroup
   exact (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm.isSimpleGroup
 
-theorem injective_of_surjective_of_simple' {Γ H : Type} [Group Γ] [Group H] [IsSimpleGroup Γ]
-    [Nontrivial H] (π : Γ →* H) (hπ : Function.Surjective π) : Function.Injective π := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal π.ker with h | h
-  · have h1 : g ∈ π.ker := hg
-    rw [h, Subgroup.mem_bot] at h1
-    exact h1
-  · exfalso
-    obtain ⟨a, ha⟩ := exists_ne (1 : H)
-    obtain ⟨x, rfl⟩ := hπ a
-    exact ha (MonoidHom.mem_ker.1 (h ▸ Subgroup.mem_top x))
-
 theorem isSimpleGroup_of_surjective {Γ H : Type} [Group Γ] [Group H] [IsSimpleGroup Γ]
     [Nontrivial H] (π : Γ →* H) (hπ : Function.Surjective π) : IsSimpleGroup H :=
-  (MulEquiv.ofBijective π ⟨injective_of_surjective_of_simple' π hπ, hπ⟩).symm.isSimpleGroup
+  (MulEquiv.ofBijective π ⟨injective_of_simple π hπ, hπ⟩).symm.isSimpleGroup
 
 theorem Outcome1321.isSimpleGroup (hR : FactRankRows1321) {V : Type}
     [CommGroup V] [Finite V] (hV : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (MulAut V)}
@@ -160,33 +140,6 @@ theorem Outcome1321.isSimpleGroup (hR : FactRankRows1321) {V : Type}
     exact isSimpleGroup_of_surjective π hπ
   · exact (hR V hV G L A hB4 hA).1
 
-
-theorem odd_card_center {K : Type} [Group K] [Finite K] (hO : CFSG.Open.pCore 2 K = ⊥) :
-    Odd (Nat.card (Subgroup.center K)) := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.odd_iff]
-  by_contra h
-  have h2 : 2 ∣ Nat.card (Subgroup.center K) := by omega
-  have := Fintype.ofFinite ↥(Subgroup.center K)
-  rw [Nat.card_eq_fintype_card] at h2
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card 2 h2
-  have hzc : (z : K) ∈ Subgroup.center K := z.2
-  have hnorm : (Subgroup.zpowers (z : K)).Normal := ⟨fun n hn g => by
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    have hc := Subgroup.mem_center_iff.mp (Subgroup.zpow_mem _ hzc i) g
-    rw [hc, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem_zpowers _ i⟩
-  have hp : IsPGroup 2 (Subgroup.zpowers (z : K)) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz, pow_one]
-  have := CFSG.LieType.BorelTits.le_pCore 2 hnorm hp (Subgroup.mem_zpowers (z : K))
-  rw [hO, Subgroup.mem_bot] at this
-  have h1 : orderOf z = 1 := by
-    rw [orderOf_eq_one_iff]
-    exact Subtype.ext this
-  rw [hz] at h1
-  exact absurd h1 (by norm_num)
 
 section Pkg
 
@@ -226,7 +179,7 @@ theorem pCore_K : CFSG.Open.pCore 2 ↥P.K = ⊥ := by
   exact (Subgroup.map_eq_bot_iff_of_injective _ P.K.subtype_injective).mp h
 
 omit [Finite W] in
-theorem sqtkK : SQTKGroup ↥P.K := sqtkGroup_subgroup ⟨P.sqtk.sqt, P.sqtk.kgroup⟩ P.K
+theorem sqtkK : SQTKGroup ↥P.K := SBd19F.sqtkGroup_subgroup ⟨P.sqtk.sqt, P.sqtk.kgroup⟩ P.K
 
 theorem chief
     {U0 : Subgroup W} (hU0 : ∀ x ∈ P.K ⊔ Subgroup.zpowers P.b, ∀ u ∈ U0, P.ρ x u ∈ U0)
@@ -261,7 +214,7 @@ theorem center_eq_bot
   set f : ↥P.K →* MulAut W := P.ρ.comp P.K.subtype with hf
   have hinj : Function.Injective f := P.inj.comp P.K.subtype_injective
   set Z : Subgroup (MulAut W) := (Subgroup.center ↥P.K).map f with hZdef
-  have hZodd' := odd_card_center P.pCore_K
+  have hZodd' := GroupTheory.odd_card_center_of_pCore P.pCore_K
   have hZodd : Odd (Nat.card ↥Z) := by
     rw [hZdef, Subgroup.card_map_of_injective hinj]
     exact hZodd'

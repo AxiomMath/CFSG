@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.L34CIT.OppositeInvolutions
 public import CFSG.Quasithin.Recognition.L34CIT.FixedSylows
 public import CFSG.Quasithin.Recognition.L34CIT.OrderThree
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 public section
 
@@ -10,7 +12,6 @@ namespace CFSG.Quasithin.L34CIT
 
 open Subgroup CFSG.Open
 open scoped Pointwise
-open CFSG.GroupTheory.WielandtProduct (mem_conj_smul_iff)
 
 variable {A : Type} [Group A]
 
@@ -177,7 +178,7 @@ private theorem exists_mem_jSet_smul_eq (C : Config A) [Finite A] {k : A}
   have hk_in : k ∈ MulAut.conj (b : A) • C.KP Q := by
     rw [hb]
     exact Subgroup.mem_zpowers k
-  have hxKP : b⁻¹ * k * b ∈ C.KP Q := mem_conj_smul_iff.mp hk_in
+  have hxKP : b⁻¹ * k * b ∈ C.KP Q := FeitThompson.mem_conj_smul_iff.mp hk_in
   have hxNQ : b⁻¹ * k * b ∈ normalizer (Q : Set A) := hxKP.2
   refine ⟨b • Q, ⟨C.smul_mem_oppSet hQ b, ?_⟩, b⁻¹, by simp⟩
   have hxQ : ((b : A)⁻¹ * k * (b : A)) • Q = Q :=

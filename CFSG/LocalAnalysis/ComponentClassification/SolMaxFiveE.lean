@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33O
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -64,10 +69,10 @@ theorem commutator_eq_of_core_sup_eq [Finite X] {C M D : Subgroup X} (hMC : M �
       exact mul_mem (commutator_mem_commutator (mul_mem hm ha) hb)
         (inv_mem (commutator_mem_commutator hm hb))
     exact h1 hk
-  have hON : C ≤ normalizer (O : Set X) := Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥C)
+  have hON : C ≤ normalizer (O : Set X) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥C)
   have hMO : M ⊓ O ≤ (pPrimeCore 2 ↥M).map M.subtype := by
     refine le_pPrimeCore_map inf_le_left
-      (fun m hm => inf_mem_normalizer' (le_normalizer hm) (hON (hMC hm))) ?_
+      (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hm) (hON (hMC hm))) ?_
     have h1 : Nat.Coprime 2 (Nat.card O) := by
       rw [hOdef, card_map_of_injective C.subtype_injective]
       exact pPrimeCore_coprime_card
@@ -75,7 +80,7 @@ theorem commutator_eq_of_core_sup_eq [Finite X] {C M D : Subgroup X} (hMC : M �
   have hsupM : (pPrimeCore 2 ↥M).map M.subtype ⊔ K = M := by
     refine le_antisymm (sup_le (map_subtype_le _) hKM) ?_
     intro m hm
-    have hm' : m ∈ O ⊔ K := h ▸ mem_sup_right hm
+    have hm' : m ∈ O ⊔ K := h ▸ Subgroup.mem_sup_right hm
     have hKO : K ≤ normalizer (O : Set X) := hKM.trans (hMC.trans hON)
     rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left O K hKO] at hm'
     obtain ⟨o, ho, k, hk, rfl⟩ := hm'
@@ -83,7 +88,7 @@ theorem commutator_eq_of_core_sup_eq [Finite X] {C M D : Subgroup X} (hMC : M �
       have h1 : o = (o * k) * k⁻¹ := by group
       rw [h1]
       exact mul_mem hm (inv_mem (hKM hk))
-    exact mul_mem (mem_sup_left (hMO (mem_inf.mpr ⟨hoM, ho⟩))) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left (hMO (mem_inf.mpr ⟨hoM, ho⟩))) (Subgroup.mem_sup_right hk)
   set K' : Subgroup ↥M := K.subgroupOf M with hK'def
   set OM : Subgroup ↥M := pPrimeCore 2 ↥M with hOMdef
   have hsup' : OM ⊔ K' = ⊤ := by
@@ -131,20 +136,20 @@ theorem gsUnbalancingTriple_of_not_balanced [Finite X] (hbal : Sol78.BalanceTwoC
   have hS : zpowers a ≠ ⊥ := fun h => ha1 (zpowers_eq_bot.mp h)
   have hT : zpowers c ≠ ⊥ := fun h => hc1 (zpowers_eq_bot.mp h)
   have hST : zpowers a ≤ centralizer ((zpowers c : Subgroup X) : Set X) := by
-    rw [centralizer_zpowers_eq', zpowers_le, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', zpowers_le, mem_centralizer_singleton_iff]
     exact hac
   obtain ⟨-, hbc, -⟩ := hbal X (zpowers a) (zpowers c) hS hT
     (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact ha2))
     (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact hc2)) hST
-  have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = Cc := centralizer_zpowers_eq' c
-  have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = Ca := centralizer_zpowers_eq' a
+  have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = Cc := centralizer_zpowers' c
+  have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = Ca := centralizer_zpowers' a
   rw [hCc', hCa'] at hbc
   obtain ⟨hXN, hcc⟩ := hbc M ⟨hMC, hMpc⟩
   obtain ⟨haN', hOX, hOM⟩ := hcc hMX
   have haM : a ∈ normalizer (M : Set X) := by
     obtain ⟨⟨g, hg⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp haN'
     obtain ⟨hga, hgN⟩ := mem_inf.mp hg
-    rcases eq_one_or_eq_of_mem_zpowers ha2 hga with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hga with h | h
     · exact absurd (Subtype.ext h) hg1
     · exact h ▸ hgN
   have hXNM := le_normalizer_of_le_normalizer_sup hMC hMpc inf_le_right hXN

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergCAG2ToralPrimePlane
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus_2
 
 public section
 
@@ -12,50 +14,8 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
 
 variable {K : Type} [Field K]
 
-theorem rootChar_g2 (a : Fin Tag.G2.rank → Kˣ) (v : Fin Tag.G2.rank → ℤ) :
-    rootChar a v = a g2ia ^ v g2ia * a g2ir ^ v g2ir := by
-  change ∏ i : Fin 2, a i ^ v i = _
-  rw [Fin.prod_univ_two]
-  rfl
-
-theorem cube_root_cases {ζ x : Kˣ} (hζ3 : ζ ^ 3 = 1) (hζ1 : ζ ≠ 1) (hx : x ^ 3 = 1) :
-    x = 1 ∨ x = ζ ∨ x = ζ ^ 2 := by
-  have hζ3' : (ζ : K) ^ 3 = 1 := by
-    have := congrArg Units.val hζ3
-    simpa using this
-  have hx' : (x : K) ^ 3 = 1 := by
-    have := congrArg Units.val hx
-    simpa using this
-  have h1 : (ζ : K) ^ 2 + ζ + 1 = 0 := by
-    have h : ((ζ : K) - 1) * ((ζ : K) ^ 2 + ζ + 1) = 0 := by linear_combination hζ3'
-    rcases mul_eq_zero.1 h with h | h
-    · exact absurd (Units.ext (by simpa using sub_eq_zero.1 h)) hζ1
-    · exact h
-  have hprod : ((x : K) - 1) * ((x : K) - ζ) * ((x : K) - ζ ^ 2) = 0 := by
-    linear_combination hx' + (-(x : K) ^ 2 + (x : K) * ζ) * h1 - hζ3'
-  rcases mul_eq_zero.1 hprod with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl (Units.ext (by simpa using sub_eq_zero.1 h))
-    · exact Or.inr (Or.inl (Units.ext (sub_eq_zero.1 h)))
-  · exact Or.inr (Or.inr (Units.ext (by simpa using sub_eq_zero.1 h)))
-
 theorem orderOf_eq_three {ζ : Kˣ} (hζ3 : ζ ^ 3 = 1) (hζ1 : ζ ≠ 1) : orderOf ζ = 3 :=
   orderOf_eq_prime hζ3 hζ1
-
-theorem rootChar_smul_eq_of_single {τ : Tag} {a b : Fin τ.rank → Kˣ} {w : WeylGroup τ}
-    (h : ∀ i, rootChar a (w • (Pi.single i 1 : Fin τ.rank → ℤ)) = rootChar b (Pi.single i 1))
-    (v : Fin τ.rank → ℤ) : rootChar a (w • v) = rootChar b v := by
-  have hv : v = ∑ i, v i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  have hw : w • v = ∑ i, v i • (w • (Pi.single i 1 : Fin τ.rank → ℤ)) := by
-    conv_lhs => rw [hv]
-    rw [Finset.smul_sum]
-    exact Finset.sum_congr rfl fun i _ => smul_comm w (v i) _
-  rw [hw, rootChar_sum]
-  conv_rhs => rw [hv, rootChar_sum]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_zsmul, h i]
 
 theorem exists_weyl_threeB {b : Fin Tag.G2.rank → Kˣ} (hb3 : b ^ 3 = 1) (hb0 : b g2ia ≠ 1) :
     ∃ (w : WeylGroup .G2) (ζ : Kˣ), orderOf ζ = 3 ∧
@@ -65,14 +25,14 @@ theorem exists_weyl_threeB {b : Fin Tag.G2.rank → Kˣ} (hb3 : b ^ 3 = 1) (hb0 
   obtain ⟨w, hw⟩ : ∃ w : WeylGroup .G2, rootChar b (w • g2r) = 1 := by
     rcases cube_root_cases h0 hb0 h1 with h | h | h
     · refine ⟨1, ?_⟩
-      rw [one_smul, rootChar_g2, h]
+      rw [one_smul, PartOne.KFU.rootChar_g2, h]
       have e1 : g2r g2ia = 0 := rfl
       rw [e1, zpow_zero, one_zpow, one_mul]
     · refine ⟨simple .G2 g2ir * simple .G2 g2ia, ?_⟩
       have e : (simple .G2 g2ir * simple .G2 g2ia) • g2r = g2v := by
         rw [mul_smul, simple_smul, simple_smul]
         exact List.ofFn_injective (by decide +kernel)
-      rw [e, rootChar_g2, h]
+      rw [e, PartOne.KFU.rootChar_g2, h]
       have e1 : g2v g2ia = 1 := rfl
       have e2 : g2v g2ir = 2 := rfl
       rw [e1, e2, zpow_one, zpow_two, ← pow_three, h0]
@@ -80,20 +40,20 @@ theorem exists_weyl_threeB {b : Fin Tag.G2.rank → Kˣ} (hb3 : b ^ 3 = 1) (hb0 
       have e : simple .G2 g2ia • g2r = g2u := by
         rw [simple_smul]
         exact List.ofFn_injective (by decide +kernel)
-      rw [e, rootChar_g2, h]
+      rw [e, PartOne.KFU.rootChar_g2, h]
       have e1 : g2u g2ia = 1 := rfl
       have e2 : g2u g2ir = 1 := rfl
       rw [e1, e2, zpow_one, zpow_one, ← pow_succ', h0]
   set ζ := rootChar b (w • g2a) with hζ
   have hchar : ∀ v, rootChar b (w • v) = rootChar (Pi.mulSingle g2ia ζ) v := by
-    refine rootChar_smul_eq_of_single fun i => ?_
+    refine PartOne.KLR.rootChar_smul_eq_of_forall_single fun i => ?_
     rw [rootChar_mulSingle_eq_zpow]
     rcases fin_G2_cases i with rfl | rfl
     · rw [← g2a_eq_single, show g2a g2ia = 1 from rfl, zpow_one]
     · rw [← g2r_eq_single, hw, show g2r g2ia = 0 from rfl, zpow_zero]
   refine ⟨w, ζ, orderOf_eq_three (rootChar_pow_of_pow_eq_one hb3 _) fun hζ1 => hb0 ?_, hchar⟩
   have := hchar (w⁻¹ • g2a)
-  rw [smul_inv_smul, hζ1, Pi.mulSingle_one, rootChar_g2 b g2a] at this
+  rw [smul_inv_smul, hζ1, Pi.mulSingle_one, PartOne.KFU.rootChar_g2 b g2a] at this
   have e1 : g2a g2ia = 1 := rfl
   have e2 : g2a g2ir = 0 := rfl
   rw [e1, e2, zpow_one, zpow_zero, mul_one] at this
@@ -136,11 +96,11 @@ theorem stabilizer_le_threeB :
   have kr := modEq_of_mem_stabilizer_threeB hζ hw g2r
   rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [weyl_G2_ext (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
+  · rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
     exact one_mem _
   rotate_left
   ·
-    refine Subgroup.subset_closure ⟨1, g2ir, ?_, weyl_G2_ext ?_ ?_⟩
+    refine Subgroup.subset_closure ⟨1, g2ir, ?_, ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_⟩
     · rw [one_smul, ← g2r_eq_single, rootCharKernel_threeB hζ]
       exact Or.inl rfl
     · rw [h1, one_mul, inv_one, mul_one, simple_smul]
@@ -222,10 +182,10 @@ theorem stabilizer_le_threeA :
     simp
   rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [weyl_G2_ext (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
+  · rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
     exact one_mem _
   ·
-    rw [weyl_G2_ext (w := w) (w' := simple .G2 g2ia) (by
+    rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := simple .G2 g2ia) (by
       rw [h1, simple_smul]
       exact List.ofFn_injective (by decide +kernel)) (by
       rw [h2, simple_smul]
@@ -233,14 +193,14 @@ theorem stabilizer_le_threeA :
     exact hsa
   rotate_left 4
   ·
-    rw [weyl_G2_ext (w := w) (w' := simple .G2 g2ir * simple .G2 g2ia * (simple .G2 g2ir)⁻¹) (by
+    rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := simple .G2 g2ir * simple .G2 g2ia * (simple .G2 g2ir)⁻¹) (by
       rw [h1, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)) (by
       rw [h2, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel))]
     exact hsb
   ·
-    rw [weyl_G2_ext (w := w) (w' := (simple .G2 g2ir * simple .G2 g2ia * (simple .G2 g2ir)⁻¹) *
+    rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := (simple .G2 g2ir * simple .G2 g2ia * (simple .G2 g2ir)⁻¹) *
       simple .G2 g2ia) (by
       rw [h1, hinv, mul_smul, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul,
         simple_smul]
@@ -250,7 +210,7 @@ theorem stabilizer_le_threeA :
       exact List.ofFn_injective (by decide +kernel))]
     exact mul_mem hsb hsa
   ·
-    rw [weyl_G2_ext (w := w) (w' := simple .G2 g2ia *
+    rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := simple .G2 g2ia *
       (simple .G2 g2ir * simple .G2 g2ia * (simple .G2 g2ir)⁻¹)) (by
       rw [h1, hinv, mul_smul, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul,
         simple_smul]
@@ -260,7 +220,7 @@ theorem stabilizer_le_threeA :
       exact List.ofFn_injective (by decide +kernel))]
     exact mul_mem hsa hsb
   ·
-    rw [weyl_G2_ext (w := w) (w' := (simple .G2 g2ia * simple .G2 g2ir) * simple .G2 g2ia *
+    rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := (simple .G2 g2ia * simple .G2 g2ir) * simple .G2 g2ia *
       (simple .G2 g2ia * simple .G2 g2ir)⁻¹) (by
       rw [h1]
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
@@ -286,7 +246,7 @@ include hζ
 omit hζ in
 theorem rootChar_torusA (v : Fin Tag.G2.rank → ℤ) :
     rootChar (fun j => ζ ^ Tag.G2.cartan g2ia j) v = ζ ^ (2 * v g2ia + -1 * v g2ir) := by
-  rw [rootChar_g2, ← zpow_mul, ← zpow_mul, ← zpow_add]
+  rw [PartOne.KFU.rootChar_g2, ← zpow_mul, ← zpow_mul, ← zpow_add]
   congr 1
 
 theorem rootCharKernel_torusA :
@@ -322,12 +282,12 @@ theorem stabilizer_le_torusA :
     (coxeterSystem .G2).inv_simple
   rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [weyl_G2_ext (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
+  · rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
     exact one_mem _
   rotate_left 9
   ·
     refine Subgroup.subset_closure ⟨simple .G2 g2ir * simple .G2 g2ia, g2ir, ?_,
-      weyl_G2_ext ?_ ?_⟩
+      ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_⟩
     · have e : (simple .G2 g2ir * simple .G2 g2ia) • (Pi.single g2ir 1 : Fin Tag.G2.rank → ℤ) =
           g2v := by
         rw [mul_smul, simple_smul, simple_smul]
@@ -396,10 +356,10 @@ theorem stabilizer_le_shortNine :
   have kr := key g2r
   rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [weyl_G2_ext (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
+  · rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
     exact one_mem _
   ·
-    refine Subgroup.subset_closure ⟨1, g2ia, ?_, weyl_G2_ext ?_ ?_⟩
+    refine Subgroup.subset_closure ⟨1, g2ia, ?_, ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_⟩
     · rw [one_smul, ← g2a_eq_single, rootCharKernel_shortNine hμ]
       exact Or.inl rfl
     · rw [h1, one_mul, inv_one, mul_one, simple_smul]

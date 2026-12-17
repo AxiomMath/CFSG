@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamAltCore
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -65,11 +66,6 @@ theorem cycSub_normal {σ : Perm Ω} (hσ : σ ^ 3 = 1) :
   have := conj_mem_cycSub hg' hh
   simpa [mul_assoc] using this
 
-theorem isQuasisimple_nontrivial {X : Type*} [Group X] (hq : CFSG.Open.IsQuasisimple X) :
-    Nontrivial X := by
-  obtain ⟨-, hs⟩ := hq
-  exact (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
-
 theorem comm_cycSub_of_component {σ : Perm Ω} (hσ : σ ^ 3 = 1) {J : Subgroup (Perm Ω)}
     (hJC : J ≤ centAlt σ) (hsn : IsSubnormal J (centAlt σ))
     (hq : CFSG.Open.IsQuasisimple ↥J) : ∀ j ∈ J, ∀ v ∈ cycSub σ, j * v = v * j := by
@@ -78,10 +74,10 @@ theorem comm_cycSub_of_component {σ : Perm Ω} (hσ : σ ^ 3 = 1) {J : Subgroup
   have hVC : V ≤ C := cycSub_le_centAlt hσ
   have hcomp : IsComponentOf (J.subgroupOf C) ⊤ := by
     refine ⟨le_top, ?_, ?_⟩
-    · have h1 := isSubnormal_comap' C.subtype hsn
+    · have h1 := IsSubnormal.comap C.subtype hsn
       rw [show C.comap C.subtype = ⊤ from Subgroup.subgroupOf_self C] at h1
       exact h1
-    · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hJC).symm hq
   have hVs : IsSubnormal (V.subgroupOf C) ⊤ := isSubnormal_of_normal (cycSub_normal hσ)
   have : Group.IsSolvable ↥(V.subgroupOf C) := Group.isSolvable_of_comm fun a b =>
@@ -99,23 +95,18 @@ theorem exists_zpow_of_comm_cycles {σ w : Perm Ω} (_hw : w * σ = σ * w)
     (hcyc : ∀ c ∈ σ.cycleFactorsFinset, w * c = c * w) {a : Ω} (ha : σ a ≠ a) :
     ∃ i : ℤ, w a = (σ ^ i) a := by
   have hc : σ.cycleOf a ∈ σ.cycleFactorsFinset := by
-    rw [cycleOf_mem_cycleFactorsFinset_iff, Perm.mem_support]; exact ha
+    rw [cycleOf_mem_cycleFactorsFinset_iff, Perm.mem_supportFinset_iff]; exact ha
   have h1 := hcyc _ hc
   have hconj : w * σ.cycleOf a * w⁻¹ = σ.cycleOf a := by
     rw [h1]; group
-  have haS : a ∈ (σ.cycleOf a).support := by
-    rw [Perm.mem_support, cycleOf_apply_self]; exact ha
-  have hwa : w a ∈ (w * σ.cycleOf a * w⁻¹).support := by
-    rw [support_conj]
+  have haS : a ∈ (σ.cycleOf a).supportFinset := by
+    rw [Perm.mem_supportFinset_iff, cycleOf_apply_self]; exact ha
+  have hwa : w a ∈ (w * σ.cycleOf a * w⁻¹).supportFinset := by
+    rw [supportFinset_conj]
     exact Finset.mem_map.2 ⟨a, haS, rfl⟩
-  rw [hconj, mem_support_cycleOf_iff] at hwa
+  rw [hconj, mem_supportFinset_cycleOf_iff] at hwa
   obtain ⟨i, hi⟩ := hwa.1
   exact ⟨i, hi.symm⟩
-
-omit [Fintype Ω] [DecidableEq Ω] in
-theorem comm_apply_zpow {σ w : Perm Ω} (hw : w * σ = σ * w) (i : ℤ) (x : Ω) :
-    w ((σ ^ i) x) = (σ ^ i) (w x) :=
-  congrArg (fun f : Perm Ω => f x) ((Commute.zpow_right (show Commute w σ from hw) i).eq)
 
 theorem comm_on_support {σ w₁ w₂ : Perm Ω} (h₁ : w₁ * σ = σ * w₁) (h₂ : w₂ * σ = σ * w₂)
     (c₁ : ∀ c ∈ σ.cycleFactorsFinset, w₁ * c = c * w₁)
@@ -123,7 +114,7 @@ theorem comm_on_support {σ w₁ w₂ : Perm Ω} (h₁ : w₁ * σ = σ * w₁) 
     w₁ (w₂ a) = w₂ (w₁ a) := by
   obtain ⟨i₁, hi₁⟩ := exists_zpow_of_comm_cycles h₁ c₁ ha
   obtain ⟨i₂, hi₂⟩ := exists_zpow_of_comm_cycles h₂ c₂ ha
-  rw [hi₂, comm_apply_zpow h₁, hi₁, comm_apply_zpow h₂, hi₂]
+  rw [hi₂, zpow_comm_apply h₁, hi₁, zpow_comm_apply h₂, hi₂]
   rw [← Perm.mul_apply, ← Perm.mul_apply, ← zpow_add, ← zpow_add, add_comm]
 
 @[expose] def fixSupp (σ : Perm Ω) : Subgroup (Perm Ω) where
@@ -214,19 +205,19 @@ theorem alt_component_struct {σ : Perm Ω} (hσ : σ ^ 3 = 1) {J : Subgroup (Pe
     (hq : CFSG.Open.IsQuasisimple ↥J) :
     5 ≤ Nat.card (Function.fixedPoints σ) ∧ Nonempty (↥J ≃* alternatingGroup (Function.fixedPoints σ)) := by
   have hJM : J ≤ mAlt σ := le_inf hJC (le_fixSupp_of_component hσ hJC hsn hq)
-  have hsnM : IsSubnormal J (mAlt σ) := isSubnormal_of_le_of_le hsn hJM (mAlt_le σ)
+  have hsnM : IsSubnormal J (mAlt σ) := Quasithin.A3.subnormal_of_le_of_le hsn hJM (mAlt_le σ)
   have hsnJ : IsSubnormal (J.subgroupOf (mAlt σ)) ⊤ := by
-    have h1 := isSubnormal_comap' (mAlt σ).subtype hsnM
+    have h1 := IsSubnormal.comap (mAlt σ).subtype hsnM
     rw [show (mAlt σ).comap (mAlt σ).subtype = ⊤ from Subgroup.subgroupOf_self _] at h1
     exact h1
-  have := isQuasisimple_nontrivial hq
+  have := ComponentClassification.Quasisimple.nontrivial hq
   have hJe : ↥J ≃* ↥(J.subgroupOf (mAlt σ)) := (Subgroup.subgroupOfEquivOfLe hJM).symm
   by_cases h5 : 5 ≤ Nat.card (Function.fixedPoints σ)
   · refine ⟨h5, ?_⟩
     have : IsSimpleGroup (alternatingGroup (Function.fixedPoints σ)) :=
       alternatingGroup.isSimpleGroup h5
     have : IsSimpleGroup ↥(mAlt σ) := (mAltEquiv σ).isSimpleGroup
-    rcases i112f_eq_bot_or_top_of_isSubnormal hsnJ with hbot | htop
+    rcases IsSubnormal.eq_bot_or_top hsnJ with hbot | htop
     · exfalso
       have : Subsingleton ↥(J.subgroupOf (mAlt σ)) := by rw [hbot]; infer_instance
       have := hJe.injective.subsingleton

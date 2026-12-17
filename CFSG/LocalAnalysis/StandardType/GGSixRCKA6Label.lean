@@ -21,10 +21,8 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 
@@ -36,7 +34,7 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType
 open CFSG.Blueprint.Chevalley (adjointGroup Tag)
 
-private theorem rckLB_tag_b2der_of_row_a6 {lab : LargeEvenLabel}
+public theorem rckLB_tag_b2der_of_row_a6 {lab : LargeEvenLabel}
     (h : ggSixRCKLabelRow lab = .A6) : lab.tag = .B2der := by
   obtain ⟨tag, rank, n⟩ := lab
   cases tag <;> simp only [ggSixRCKLabelRow] at h
@@ -44,7 +42,7 @@ private theorem rckLB_tag_b2der_of_row_a6 {lab : LargeEvenLabel}
   all_goals (try split_ifs at h)
   all_goals simp_all
 
-private theorem rckLB_centerQuot_a6_of_row {X : Type} [Group X] {J : Subgroup X}
+public theorem rckLB_centerQuot_a6_of_row {X : Type} [Group X] {J : Subgroup X}
     (hrow : GGSixRCKJRow .A6 J) :
     Nonempty (↥J ⧸ Subgroup.center ↥J ≃* alternatingGroup (Fin 6)) := by
   obtain ⟨lab, _hlab, R, _instR, I, F, θ, _hs, _hna, hP, hM⟩ :=

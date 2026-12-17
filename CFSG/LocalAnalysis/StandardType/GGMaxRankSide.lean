@@ -42,11 +42,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
       ∀ i, GGIsReflection p
         ((fX (CoxeterMatrix.E₈.simple i) : ↥(ggAutomizer X Bs)) : MulAut ↥Bs))
 
-private theorem l6m8_symmetrizedCartan_E8 :
-    (Tag.E8).symmetrizedCartan = (CartanMatrix.E 8) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> decide
-
 private lemma l6m8_iform_eq (x y : Fin Tag.E8.rank → ℤ) :
     iform (τ := .E8) x y = ∑ k, ∑ l, x k * (CartanMatrix.E 8) k l * y l := by
   simp only [CFSG.LieType.Steinberg.Adjoint.iform, l6m8_symmetrizedCartan_E8]

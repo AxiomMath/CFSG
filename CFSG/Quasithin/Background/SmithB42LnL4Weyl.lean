@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB42LnL4Grp
 public import CFSG.LieType.Universal.SpecialLinearRoots
 public import CFSG.Quasithin.Background.SmithCurtisHecke
 public import CFSG.LieType.RootSystem.Form
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -134,7 +135,7 @@ theorem card_conj_inf (π : Equiv.Perm (Fin 4)) :
       invFun := fun c => ⟨uOf c.1, mem_conj_inf_iff.2 ⟨uOf_mem c.1, c.2⟩⟩
       left_inv := fun g => Subtype.ext (eq_uOf (mem_conj_inf_iff.1 g.2).1).symm
       right_inv := fun c => Subtype.ext (code4_up4 c.1) }
-  rw [Nat.card_congr e, card_subtype_eq]
+  rw [Nat.card_congr e, natCard_subtype_eq]
   rfl
 
 theorem heckeDeg_permHom (π : Equiv.Perm (Fin 4)) :

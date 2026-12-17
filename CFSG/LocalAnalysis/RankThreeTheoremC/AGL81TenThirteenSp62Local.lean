@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Sp62KlingenLocal
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFSp8
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -66,7 +67,7 @@ theorem kFactSp62CfgLocal_holds :
         ext x
         simp
     have hN := N0_le_map_of_weakCore Ψ hT hW
-    rcases eq_N0_or_W0 hN (sp62_map_ne_top Ψ hY₀) with h | h
+    rcases eq_N0_or_W0 hN (map_ne_top_equiv Ψ hY₀) with h | h
     · exfalso
       have h1 : Nat.card (Y₀.map Ψ.toMonoidHom) = Nat.card Y₀ :=
         Subgroup.card_map_of_injective Ψ.injective

@@ -26,7 +26,7 @@ theorem sec8t84h_exists_two_part {M A : Type} [Group M] [Finite M] [Group A] (θ
 theorem sec8t84h_exists_conj_into_sylow2 {G : Type} [Group G] [Finite G] {S N K : Subgroup G}
     (hS : IsSylow2Of S N) (hKN : K ≤ N) (hK : IsPGroup 2 K) :
     ∃ g ∈ N, ∀ k ∈ K, g * k * g⁻¹ ∈ S := by
-  obtain ⟨S', hS', hKS'⟩ := exists_isSylow2Of_ge hK hKN
+  obtain ⟨S', hS', hKS'⟩ := sec68_exists_sylow_ge hK hKN
   obtain ⟨a, haN, ha⟩ := IsSylow2Of.exists_conj_mem hS hS'
   exact ⟨a⁻¹, N.inv_mem haN, fun k hk => by
     rw [inv_inv]
@@ -58,23 +58,6 @@ theorem sec8t84h_omega1_of_map_subtype {X : Type} [Group X] (K : Subgroup X) {P 
     unfold omega1
     rw [MonoidHom.map_closure, hset]
   exact Subgroup.map_injective (Subgroup.subtype_injective K) (h1.trans h)
-
-theorem sec8t84h_mem_normalizer_of_map {A B : Type} [Group A] [Group B] (ι : A →* B)
-    (hι : Function.Injective ι) {P : Subgroup A} {x : A}
-    (hx : ι x ∈ Subgroup.normalizer ((P.map ι : Subgroup B) : Set B)) :
-    x ∈ Subgroup.normalizer (P : Set A) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · intro hh
-    have h1 : ι h ∈ P.map ι := (Subgroup.mem_map_iff_mem hι).mpr hh
-    have h2 : ι x * ι h * (ι x)⁻¹ ∈ P.map ι := (hx (ι h)).mp h1
-    rw [← map_mul, ← map_inv, ← map_mul] at h2
-    exact (Subgroup.mem_map_iff_mem hι).mp h2
-  · intro hh
-    have h1 : ι (x * h * x⁻¹) ∈ P.map ι := (Subgroup.mem_map_iff_mem hι).mpr hh
-    rw [map_mul, map_mul, map_inv] at h1
-    exact (Subgroup.mem_map_iff_mem hι).mp ((hx (ι h)).mpr h1)
 
 theorem sec8t84h_isElemAb2_subgroupOf {X : Type} [Group X] {K B : Subgroup X} (hBK : B ≤ K)
     {k : ℕ} (h : IsElemAb2 B k) : IsElemAb2 (B.subgroupOf K) k := by

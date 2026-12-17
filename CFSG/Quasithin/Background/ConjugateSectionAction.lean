@@ -21,7 +21,7 @@ theorem map_mem_irrSet_map_conj {H : Subgroup (MulAut W)} {φ : MulAut W} {I : S
       (I ⊓ fixV H).map φ.toMonoidHom := by
     rw [hfix, Subgroup.map_inf_eq _ _ _ φ.injective]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [s15_Core_commSub_map_conj, hcomm]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s15_Kbar_commSub_map_conj, hcomm]
   · rw [hinf]
     exact (Subgroup.map_lt_map_iff_of_injective φ.injective).mpr hlt
   · intro x hx u hu
@@ -107,7 +107,7 @@ theorem commSub_commSub_map_conj_eq_bot_of_ne {A H : Subgroup (MulAut W)}
       rw [← hab, ← hcompeq, Subgroup.map_map]
     exact hne (by rw [hHb, hgmap])
   have hbot := hcross g hgA hgnot
-  have hmap := s15_Core_commSub_map_conj (commSub (⊤ : Subgroup W) H)
+  have hmap := LocalAnalysis.UniquenessCase.PartTwo.s15_Kbar_commSub_map_conj (commSub (⊤ : Subgroup W) H)
     (H.map (MulAut.conj g).toMonoidHom) a
   rw [hbot, Subgroup.map_bot, ← s15_Infra_commSub_top_map_conj] at hmap
   have hab : a * g = b := by rw [hg]; group

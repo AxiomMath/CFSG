@@ -47,7 +47,7 @@ theorem fixedCount_unpack (P : Nat) : fixedCount 315 (unpack 315 9 P) =
   rw [fixedCount.eq_1]
   apply List.countP_congr
   intro i hi
-  rw [CFSG.KS.Raw.Orb.unpack_get (List.mem_range.1 hi)]
+  rw [SporSch.unpack_getT (List.mem_range.1 hi)]
 
 theorem c1_eq : c1 = unpack 315 9 (C2B.S 0) := by
   rw [c1.eq_1]

@@ -116,7 +116,7 @@ theorem exists_field_frame (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hd3 : 3 ≤ d) 
     rw [Fintype.linearIndependent_iff] at hli
     exact hx0 (funext (hli x (by rw [← hy]; exact Subtype.ext hy0)))
   set GG : GL (Fin d) h.fixedField := Matrix.nonsingInvUnit GF (isUnit_iff_ne_zero.2 hdet)
-  obtain ⟨P, wF, hNF, hP⟩ := exists_orth_normal_form (two_ne_zero_fixedField h hp2) hd3 GG hGsym
+  obtain ⟨P, wF, hNF, hP⟩ := exists_orth_normal_form (GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp2) hd3 GG hGsym
   set cvW : Fin d → conjFixed h τ := fun j =>
     ∑ i, (P : Matrix (Fin d) (Fin d) h.fixedField) i j • wb i
   set Pm := (P : Matrix (Fin d) (Fin d) h.fixedField).map h.fixedField.subtype with hPm

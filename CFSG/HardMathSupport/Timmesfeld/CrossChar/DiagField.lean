@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Reduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,18 +14,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
 section Chain
 
 variable {M : Type*} [Group M]
-
-theorem isSubnormal_subgroupOf_of_normalizes {A B C : Subgroup M} (hAB : A ≤ B) (_hBC : B ≤ C)
-    (h1 : ∀ y ∈ B, ∀ a ∈ A, y * a * y⁻¹ ∈ A) (h2 : ∀ y ∈ C, ∀ b ∈ B, y * b * y⁻¹ ∈ B) :
-    (A.subgroupOf C).IsSubnormal := by
-  have hB : (B.subgroupOf C).IsSubnormal := by
-    refine Subgroup.Normal.isSubnormal ⟨fun b hb g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hb ⊢
-    simpa using h2 g.1 g.2 b.1 hb
-  refine Subgroup.IsSubnormal.step _ _ (fun z hz => hAB hz) hB ⟨fun a ha g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at ha ⊢
-  have ha' : (a : ↥C).1 ∈ A := ha
-  simpa [Subgroup.mem_subgroupOf] using h1 g.1.1 g.2 (a : ↥C).1 ha'
 
 end Chain
 
@@ -38,9 +29,9 @@ theorem conj_mem_centralizer_iff_apply_eq (hinj : Function.Injective (MulAut.con
   constructor
   · intro h
     apply hinj
-    rw [← mul_conj_mul_inv, ← h, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← h, mul_inv_cancel_right]
   · intro h
-    have := mul_conj_mul_inv x k
+    have := Fischer.mul_conj_mul_inv x k
     rw [h, mul_inv_eq_iff_eq_mul] at this
     exact this.symm
 
@@ -59,7 +50,7 @@ theorem localDeltaIn_eq_bot_of_normal_quasisimple_fixSub (hp : p.Prime)
     (fun h => (Nat.Prime.coprime_iff_not_dvd hp).1 h hTp) hfaith
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       ((T.equivMapOfInjective _ hinj).trans (Subgroup.subgroupOfEquivOfLe hTC).symm) hTq
-  · refine isSubnormal_subgroupOf_of_normalizes (B := innerAut K ⊓ Cx) ?_ ?_ ?_ ?_
+  · refine subnormal_of_chain (M := innerAut K ⊓ Cx) ?_ ?_ ?_ ?_
     · rintro _ ⟨t, ht, rfl⟩
       exact Subgroup.mem_inf.2 ⟨⟨t, rfl⟩, (conj_mem_centralizer_iff_apply_eq hinj).2 (hTx t ht)⟩
     · intro y hy
@@ -73,7 +64,7 @@ theorem localDeltaIn_eq_bot_of_normal_quasisimple_fixSub (hp : p.Prime)
       have hye := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hy).2
       have hke := Subgroup.mem_centralizer_singleton_iff.1 hk
       refine Subgroup.mem_inf.2 ⟨⟨y k, ?_⟩, ?_⟩
-      · rw [← mul_conj_mul_inv]
+      · rw [← Fischer.mul_conj_mul_inv]
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact (((Commute.mul_left (show Commute y x from hye)
           (show Commute (MulAut.conj k) x from hke)).mul_left

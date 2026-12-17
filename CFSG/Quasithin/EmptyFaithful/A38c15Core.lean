@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSmallReeTorus
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 public import CFSG.RankThree.SubgroupLists.SL2Perfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,18 +26,6 @@ theorem IsLeviBlock.of_mulEquiv {p : ℕ} {K L : Type} [Group K] [Group L] (e : 
 
 @[expose] def SylowCore (p : ℕ) (Γ : Type) [Group Γ] : Prop :=
   ∀ M : Subgroup Γ, Odd M.index → M ≠ ⊤ → Group.IsSolvable ↥M ∨ IsLeviBlock p ↥(perfectCore M)
-
-theorem isSolvable_sl2_zmod_three : Group.IsSolvable SL(2, ZMod 3) :=
-  isSolvable_of_card_two_three (a := 3) (b := 1) (by
-    rw [CFSG.ClassicalInvolution.natCard_sl2Three]
-    norm_num)
-
-theorem not_isPerfect_sl2_zmod_three : ¬ Group.IsPerfect SL(2, ZMod 3) := by
-  intro h
-  have : Nontrivial SL(2, ZMod 3) := Finite.one_lt_card_iff_nontrivial.mp (by
-    rw [CFSG.ClassicalInvolution.natCard_sl2Three]
-    norm_num)
-  exact Group.IsPerfect.not_isSolvable SL(2, ZMod 3) isSolvable_sl2_zmod_three
 
 theorem exists_hom_sl2_of_leviBlock {p : ℕ} [Fact p.Prime] {K : Type} [Group K]
     (h : IsLeviBlock p K) :
@@ -77,7 +66,7 @@ theorem ne_three_of_leviBlock {p : ℕ} [Fact p.Prime] {K : Type} [Group K] [Gro
     (h : IsLeviBlock p K) : p ≠ 3 := by
   rintro rfl
   obtain ⟨f, hf, -, -⟩ := exists_hom_sl2_of_leviBlock h
-  exact not_isPerfect_sl2_zmod_three (Group.IsPerfect.ofSurjective hf)
+  exact OddStandard.HigherRank.F3.not_isPerfect_sl2_zmod3 (Group.IsPerfect.ofSurjective hf)
 
 theorem exists_hom_psl2_of_leviBlock {p : ℕ} [Fact p.Prime] {K : Type} [Group K]
     (h : IsLeviBlock p K) :
@@ -114,7 +103,7 @@ theorem SylowCore.of_mulEquiv {p : ℕ} {Γ Γ' : Type} [Group Γ] [Group Γ'] [
     intro htop
     apply hne
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   rcases h _ hodd' hne' with hs | hl
   · left
@@ -206,7 +195,7 @@ theorem a312For_of_sylowCore {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type}
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  have hTsyl := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+  have hTsyl := H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   generalize (P₀ : Subgroup X) = T at hTsyl
   refine A312For.of_sylow T hTsyl fun B hB hBtop => ?_
   have hB' : B ∈ cComp (B ⊔ T) := hB

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFinalChainBasic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFinalChainInterface
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -47,11 +48,6 @@ theorem translate_ne_base {H : Subgroup G} {ω : rightCosetSpace H}
   apply hω
   rw [← translate_inv_cancel H ω g, hωg]
   exact (PairInvolutionFixedField.translate_base_iff H g⁻¹).mpr (H.inv_mem hg)
-
-theorem conj_mem_of_normal {H A : Subgroup G} (hAH : A ≤ H) (hAn : (A.subgroupOf H).Normal)
-    {h : G} (hh : h ∈ H) {a : G} (ha : a ∈ A) : h * a * h⁻¹ ∈ A := by
-  have hc := hAn.conj_mem ⟨a, hAH ha⟩ ha ⟨h, hh⟩
-  exact hc
 
 theorem conj_inv_mem_of_normal {H A : Subgroup G} (hAH : A ≤ H) (hAn : (A.subgroupOf H).Normal)
     {h : G} (hh : h ∈ H) {a : G} (ha : a ∈ A) : h⁻¹ * a * h ∈ A := by

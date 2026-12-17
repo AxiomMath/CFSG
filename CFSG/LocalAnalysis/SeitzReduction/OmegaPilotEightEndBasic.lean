@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFiveFamily
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEndFieldAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -202,7 +204,7 @@ theorem mem_image_normalForm (hn : 4 ≤ n) {v : Fin (2 * n) → F}
     (hα : α ∈ matrixProjectiveImage (coordinateQuadPlus n F)) :
     ∃ x, ∃ c : F ≃+* F, α = MulAut.conj x * fieldAutHom F n c ∨
       α = MulAut.conj x * symmetryAut (coordinateQuadPlus n F) v * fieldAutHom F n c := by
-  obtain ⟨g, hg, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨g, hg, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n F (by omega)
   have hE := CFSG.ComponentClassification.CatalogueBOrthogonalPointData.commutator_coordinateQuadPlus
     (K := F) (n := n) (by omega)

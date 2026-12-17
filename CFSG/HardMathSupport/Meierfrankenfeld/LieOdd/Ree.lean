@@ -9,6 +9,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalSmallReeMain
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeOuter
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFReduction
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

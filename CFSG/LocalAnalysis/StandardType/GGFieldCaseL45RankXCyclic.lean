@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RankXTriality
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RestRank
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -75,7 +76,7 @@ namespace L45RankX
 
 theorem conj_injective_of_simple {R : Type*} [Group R] (hs : IsSimpleGroup R)
     (hna : ∃ a b : R, a * b ≠ b * a) : Function.Injective (MulAut.conj : R →* MulAut R) := by
-  refine mulAut_conj_injective ?_
+  refine conj_injective_of_center_bot ?_
   rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
   · exact h
   · obtain ⟨a, b, hab⟩ := hna
@@ -102,7 +103,7 @@ theorem exists_fixed_of_range_le_inn {R A : Type*} [Group R] [Group A]
   · intro φ hφ e he
     obtain ⟨a, ha⟩ := he
     apply hinj
-    have h1 : φ * MulAut.conj e = MulAut.conj (φ e) * φ := D4Rank.mulAut_mul_conj φ e
+    have h1 : φ * MulAut.conj e = MulAut.conj (φ e) * φ := aut_mul_conj φ e
     have h2 : φ * MulAut.conj e = MulAut.conj e * φ := by rw [← ha]; exact hφ a
     exact mul_right_cancel (h1.symm.trans h2)
 
@@ -159,7 +160,7 @@ theorem GGL45Config.exists_cyclic_d4 (hraw : GGRawInnFieldInput) (hiso : GGRawIn
     rintro _ ⟨b, rfl⟩
     exact (hmem _).1 (hB₁U₁ b.2)
   have hcommB : ∀ a b : B₁, a * b = b * a := fun a b =>
-    Subtype.ext (mul_comm_of_isElemAbelian hcfg.isElemAbelian a.2.1 b.2.1)
+    Subtype.ext (Open.IsElemAbelian.comm hcfg.isElemAbelian a.2.1 b.2.1)
   have hB₁3 : ∀ a : B₁, a ^ 3 = 1 := fun a => Subtype.ext (hcfg.isElemAbelian.2 a a.2.1)
   obtain ⟨E, hE, hEcard, hEfix⟩ :=
     L45RankX.exists_fixed_of_range_le_inn hinj hcommB hB₁3 β hβJ

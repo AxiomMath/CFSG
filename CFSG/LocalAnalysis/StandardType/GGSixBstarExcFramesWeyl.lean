@@ -57,7 +57,7 @@ variable {τ : Tag} {L : Type} [Field L] {p : ℕ} [NeZero p]
 theorem frameDiag_mem_adjointGroup
     (hfull : ∀ a : Fin τ.rank → Lˣ, rootDiagUnit τ a ∈ torusGroup τ L) (ζ : Lˣ) (hζ : ζ ^ p = 1)
     (s : Fin τ.rank → ZMod p) : frameDiag (τ := τ) ζ hζ s ∈ adjointGroup τ L :=
-  CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup (hfull _)
+  LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hfull _)
 
 omit [NeZero p] in
 theorem mem_torusPow_iff_coe {x : adjointGroup τ L} :
@@ -103,12 +103,12 @@ theorem exists_weyl_of_normalizes {a : adjointGroup τ L}
   intro h
   constructor
   · intro hh
-    have hC : h ∈ adjointGroup τ L := CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup hh.1
+    have hC : h ∈ adjointGroup τ L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hh.1
     have h1 := (ha ⟨h, hC⟩).mp (mem_torusPow_iff_coe.mpr hh)
     exact mem_torusPow_iff_coe.mp h1
   · intro hh
     have hC' : (a : ModGL τ L) * h * (a : ModGL τ L)⁻¹ ∈ adjointGroup τ L :=
-      CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup hh.1
+      LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hh.1
     have hC : h ∈ adjointGroup τ L := by
       have := mul_mem (mul_mem (inv_mem a.2) hC') a.2
       simpa [mul_assoc] using this

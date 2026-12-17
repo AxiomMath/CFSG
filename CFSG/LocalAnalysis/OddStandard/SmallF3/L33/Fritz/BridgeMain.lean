@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.BridgeStandard
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.BridgeBalanced
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.BridgeRank
 public import CFSG.LocalAnalysis.ComponentClassification.UFrontierCoreBranches
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI_2
 
 public section
 
@@ -18,7 +20,7 @@ theorem fritzHyp_of_smallF3
     (hS : SmallF3Cyclic G L) (hC : ¬ Blueprint.Catalog G)
     (hL : LieModel (L ⧸ center L) .PSL 3 3 1) : ∃ t : G, FritzHyp G t L := by
   have hZ := center_eq_bot_of_l33 hS hL
-  obtain ⟨t, ht, ht2⟩ := exists_involution_of_standard' hS.standard
+  obtain ⟨t, ht, ht2⟩ := exists_involution_of_standard hS.standard
   have hLt := le_centralizer_of_mem_centralizer ht
   have hmodel := lieModel_of_center_eq_bot hZ hL
   have htL : t ∉ L := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS3Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModToolSec
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModelBase
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -154,7 +155,7 @@ theorem idx_quot_le (M : Model n) (U : Subgroup M.W) (hU : IsInvSub M ⊤ U) (σ
   have h := idx_restrict_mul_idx_quot_le M U hU σ
   have : 0 < idx (M.restrict U hU) σ := Nat.pos_of_ne_zero (by
     rw [idx_restrict]
-    exact relIndex_ne_zero_of_finite _ _)
+    exact relIndex_ne_zero_of_finite' _ _)
   calc idx (M.quot U hU) σ ≤ idx (M.restrict U hU) σ * idx (M.quot U hU) σ :=
         Nat.le_mul_of_pos_left _ this
     _ ≤ _ := h
@@ -215,10 +216,6 @@ theorem isInvSub_top_commW_of_normal (M : Model n) {N : Subgroup (Perm (Fin n))}
 
 theorem isInvSub_top (M : Model n) : IsInvSub M ⊤ (⊤ : Subgroup M.W) :=
   fun _ _ _ _ => Subgroup.mem_top _
-
-theorem alt5_perfect : ⁅alternatingGroup (Fin 5), alternatingGroup (Fin 5)⁆ =
-    alternatingGroup (Fin 5) :=
-  commutator_alternatingGroup_eq_self (by simp)
 
 theorem alt5_le_closure_odd : alternatingGroup (Fin 5) ≤
     Subgroup.closure {x | x ∈ alternatingGroup (Fin 5) ∧ Odd (orderOf x)} := by

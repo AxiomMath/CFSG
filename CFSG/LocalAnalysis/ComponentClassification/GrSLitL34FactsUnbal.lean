@@ -13,7 +13,7 @@ theorem l34UnbalancingUnitaryStep :
     L34UnbalancingUnitaryStep := by
   intro G _ _ a x J htri hL
   obtain ⟨-, hxo, -, hJa, hJc, hxJ, hDJ⟩ := htri
-  have hJ : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJ : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hx2 : x * x = 1 := by rw [← pow_two, ← hxo, pow_orderOf_eq_one]
   have hset : {y | ∃ j ∈ J, ∃ d ∈ ({x} : Set G), y = j⁻¹ * d⁻¹ * j * d} =
       {y | ∃ j ∈ J, y = j⁻¹ * x⁻¹ * j * x} := by

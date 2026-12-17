@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTPWeightDefs
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 open Multiplicative
-
-private lemma ggTP_three_dvd_sq_sub_one {q : ℕ} (h3 : 3 ∣ q + 1) : 3 ∣ q ^ 2 - 1 := by
-  have hq : 0 < q := by
-    by_contra h
-    have hq0 : q = 0 := Nat.eq_zero_of_not_pos h
-    rw [hq0] at h3
-    norm_num at h3
-  have hqneg : (q : ZMod 3) = -1 := by
-    have h : ((q + 1 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ 3).2 h3
-    push_cast at h
-    simpa using (eq_neg_of_add_eq_zero_left h)
-  have hsq : ((q ^ 2 : ℕ) : ZMod 3) = 1 := by
-    rw [Nat.cast_pow, hqneg]
-    decide
-  have hsub : ((q ^ 2 - 1 : ℕ) : ZMod 3) = 0 := by
-    rw [Nat.cast_sub (Nat.one_le_pow 2 q hq), hsq]
-    decide
-  exact (ZMod.natCast_eq_zero_iff _ 3).1 hsub
 
 private def ggTP_diagGL {K : Type} [Field K] (a : Fin 6 → Kˣ) : GL (Fin 6) K :=
   ⟨Matrix.diagonal fun i => (a i : K),
@@ -233,7 +216,7 @@ theorem ggTPTorus_PSU6 {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     norm_num at h3
   have hcard : 3 ∣ Nat.card K - 1 := by
     rw [hK]
-    exact ggTP_three_dvd_sq_sub_one h3
+    exact dvd_sq_sub_one_of_add h3
   have hunits : 3 ∣ Nat.card Kˣ := by
     rw [Nat.card_units]
     exact hcard

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.G118Inputs
 public import CFSG.Quasithin.Background.E11Aux
 public import CFSG.Quasithin.Background.G116IIIFStar
 public import CFSG.Quasithin.Background.G118Alt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Open.Defs_4
 
 public section
 
@@ -159,37 +161,6 @@ section A5
 
 variable {G : Type*} [Group G]
 
-theorem center_eq_bot_of_mulEquiv_alt_five (e : G ≃* ↥(alternatingGroup (Fin 5))) :
-    Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : e x ∈ Subgroup.center ↥(alternatingGroup (Fin 5)) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx z]
-  rw [g118_center_alt_five, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact e.injective (h1.trans (map_one e).symm)
-
-theorem isQuasisimple_of_mulEquiv_alt_five (e : G ≃* ↥(alternatingGroup (Fin 5))) :
-    CFSG.Open.IsQuasisimple G := by
-  have hsimp : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  have : IsSimpleGroup G := e.isSimpleGroup
-  have hcenter := center_eq_bot_of_mulEquiv_alt_five e
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exfalso
-      have h1 : Subgroup.center G = ⊤ := (commutator_eq_bot_iff_center_eq_top G).1 h
-      rw [hcenter] at h1
-      have : Nontrivial G := e.toEquiv.nontrivial
-      exact bot_ne_top h1
-    · exact h
-  · let coord : (G ⧸ Subgroup.center G) ≃* G :=
-      (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-    exact coord.isSimpleGroup
-
 end A5
 
 section FStar
@@ -238,7 +209,7 @@ theorem fstar_map_eq_of_alt_five {Γ H : Subgroup (GLV V)} (hHΓ : H ≤ Γ)
       intro c
       have := hgB ⟨(c : GLV V), hCΓ c.2⟩ (by simp [Subgroup.mem_subgroupOf])
       exact Subtype.ext (congrArg Subtype.val this).symm
-    rw [center_eq_bot_of_mulEquiv_alt_five e, Subgroup.mem_bot] at hz
+    rw [center_eq_bot_five e, Subgroup.mem_bot] at hz
     have h1 : ((⟨(g : GLV V), hgC⟩ : ↥(centΓ Γ H)) : GLV V) = 1 := congrArg Subtype.val hz
     exact Subtype.ext h1
   rw [genFittingFStar_eq_sup_of_components hA hB hC', Subgroup.map_sup,

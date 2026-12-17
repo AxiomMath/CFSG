@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight63General
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -21,8 +23,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data Bar2 KStrongEmbedded72)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F07 (R72 R76Sig)
 open CFSG.LocalAnalysis.UniquenessCase.UC6 (R6_14 R6_38)
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846
-  (SigmaStd not_solvable_of_mem_calC sp_of_mem_sig le_pRank')
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd not_solvable_of_mem_calC sp_of_mem_sig)
 
 @[expose] def LieOutCyclicInput : Prop :=
   (∀ (K : Type) [Group K] [Finite K] (p f : ℕ), LieModel K .G2 0 p f → p ≠ 3 →
@@ -69,31 +70,6 @@ theorem exists_sigma_prime_pRank_le_one {G : Type} [Group G] [Finite G] {D : Dat
   refine ⟨p, hpr.1, hp3', hp, hsp, hSg.three_le p hp, ?_⟩
   by_contra h
   exact not_stronglyEmbedded_of_choiceX_of_leaves h72 hKF7 hX hLX hS hpr.1 hp3' (by omega) hsp
-
-private theorem k1471t1_center_eq_bot {K : Type} [Group K] (hS : IsSimpleGroup K)
-    (hperf : commutator K = ⊤) : Subgroup.center K = ⊥ := by
-  rcases hS.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    have hc : ∀ a b : K, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.mp (by rw [h]; exact Subgroup.mem_top b) a
-    have : Group.IsSolvable K := Group.isSolvable_of_comm hc
-    have := hS.toNontrivial
-    exact (Group.IsSolvable.commutator_lt_top_of_nontrivial K).ne hperf
-
-private theorem k1471t1_conj_injective {K : Type} [Group K] (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro a ha
-  rw [MonoidHom.mem_ker] at ha
-  have hmem : a ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := DFunLike.congr_fun ha g
-    rw [MulAut.conj_apply, MulAut.one_apply, mul_inv_eq_iff_eq_mul] at h
-    exact h.symm
-  rw [hZ] at hmem
-  exact hmem
 
 private theorem k1471t1_coprime_orderOf {G H : Type} [Group G] [Group H] [IsMulCommutative H]
     {M : Subgroup G} {p : ℕ} (hp : p.Prime) (hOp : UC22.F10.OpRes p M = M) (φ : ↥M →* H)
@@ -162,7 +138,7 @@ private theorem k1471t1_commutator_mem {G : Type} [Group G] {L : Subgroup G} {b 
   have h2 : barAction L ⟨b, hb⟩ (QuotientGroup.mk ⟨y, hy⟩) = QuotientGroup.mk ⟨y, hy⟩ := by
     rw [h1]
     rfl
-  rw [barAction_mk, QuotientGroup.eq_iff_div_mem, ← CFSG.mem_openPCoreOf_iff] at h2
+  rw [barAction_mk, QuotientGroup.eq_iff_div_mem, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff] at h2
   simpa [commutatorElement_def, Subgroup.coe_div, div_eq_mul_inv] using h2
 
 private theorem k1471t1_card_ker_ge {A K : Type} [Group A] [Group K] [Finite A] [Finite K]
@@ -218,7 +194,7 @@ theorem exists_elemAbelian_sq_acting_trivially {G : Type} [Group G] [Finite G] {
   have hMN : D.M ≤ normalizer (L : Set G) :=
     normalizer_le_of_r858_of_isSimpleGroup h858 hX.cex hS
   have hOp : UC22.F10.OpRes p D.M = D.M := h638 p hp (by omega) (Or.inl hpσ)
-  have hZ : Subgroup.center (Bar2 L) = ⊥ := k1471t1_center_eq_bot hS hX.cex.mem.2.2.1
+  have hZ : Subgroup.center (Bar2 L) = ⊥ := ggQ2s08bc_center_eq_bot hS hX.cex.mem.2.2.1
   obtain ⟨A, hAM, hAel, hAcard⟩ :=
     UC6S846.exists_elemAbelian_card_of_le_pRank hp (k := 3) hrk
   let ψ : ↥A →* MulAut (Bar2 L) := (barAction L).comp (Subgroup.inclusion (hAM.trans hMN))
@@ -226,12 +202,12 @@ theorem exists_elemAbelian_sq_acting_trivially {G : Type} [Group G] [Finite G] {
     k1471t1_mem_inner hMN hp hOp hOut (hAM a.2) (hAel.2 a a.2)
   have hK : ∀ E : Subgroup (Bar2 L), IsElemAbelian p E → ∀ k : ℕ, Nat.card E = p ^ k → k ≤ 1 := by
     intro E hE k hk
-    have h1 := le_pRank' hp (le_top : E ≤ ⊤) hE hk
+    have h1 := GLTheoremA.S11.y10xE_le_pRank hp (le_top : E ≤ ⊤) hE hk
     have h2 := UC22.pRank_bar2_eq_of_odd (Y := L) hp (by omega : p ≠ 2)
     omega
   have hker : p ^ 2 ≤ Nat.card ψ.ker :=
     k1471t1_card_ker_ge hp hAel.1 (fun a => Subtype.ext (hAel.2 a a.2)) hAcard
-      (k1471t1_conj_injective hZ) ψ hψ hK
+      (conj_inj_of_center_bot hZ) ψ hψ hK
   have hAkle : ψ.ker.map A.subtype ≤ A := Subgroup.map_subtype_le _
   obtain ⟨B, hBAk, hBel, hBcard⟩ := UC6S846.exists_card_p_sq hp (hAel.mono hAkle)
     (by rw [Subgroup.card_map_of_injective A.subtype_injective]; exact hker)
@@ -323,7 +299,7 @@ private theorem k1471t3_injective {G : Type} [Group G] {L Q : Subgroup G} (hQL :
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff] at hq
   have h : (q : G) ∈ Q ⊓ pCoreOf 2 L :=
-    ⟨q.2, (CFSG.mem_openPCoreOf_iff (Subgroup.inclusion hQL q)).2 hq⟩
+    ⟨q.2, (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (Subgroup.inclusion hQL q)).2 hq⟩
   rw [hQO2, Subgroup.mem_bot] at h
   exact Subgroup.mem_bot.2 (Subtype.ext h)
 
@@ -410,7 +386,7 @@ theorem false_of_starWitness_of_choiceX {G : Type} [Group G] [Finite G] {D : Dat
   have hEL : E ≤ L := hEle.trans inf_le_right
   have hEM : E ≤ D.M := (hEle.trans inf_le_left).trans hSyl.le
   have h1 : 1 < CFSG.Open.pRank r L := by
-    have := le_pRank' hr hEL hEel hEcard
+    have := GLTheoremA.S11.y10xE_le_pRank hr hEL hEel hEcard
     omega
   have hnot : ¬ IsStronglyPEmbedded r D.M :=
     not_stronglyEmbedded_of_choiceX_of_leaves h72 hKF7 hX hLX hS hr (by omega) h1
@@ -424,13 +400,13 @@ theorem false_of_starWitness_of_choiceX {G : Type} [Group G] [Finite G] {D : Dat
   have hpr := D.sig_prime p hpσ
   have hΓ : rankThreeGamma 1 r E ≤ D.M := by
     refine h76 p hpσ hpr.2 (sp_of_mem_sig hSg hns hpσ) r hr E hEM hEel hEcard ?_ ?_
-    · have := le_pRank' hpr.1 (le_inf hBM hBE) hBel hBcard
+    · have := GLTheoremA.S11.y10xE_le_pRank hpr.1 (le_inf hBM hBE) hBel hBcard
       omega
     · intro Y hYE _
       have hBY : B ≤ D.M ⊓ normalizer (Y : Set G) :=
         le_inf hBM (hBE.trans ((Subgroup.centralizer_le hYE).trans
           (Subgroup.centralizer_le_normalizer (Y : Set G))))
-      have := le_pRank' hpr.1 hBY hBel hBcard
+      have := GLTheoremA.S11.y10xE_le_pRank hpr.1 hBY hBel hBcard
       omega
   exact false_of_abelian_sylow_of_bar h614' hsub hr (by omega) hrsig hnot hLM hLnorm hSyl hdec
     hab hSL hEle hEel hEcard hΓ

@@ -8,10 +8,6 @@ namespace CFSG.Quasithin.Background.Harris.R1
 
 open Equiv CFSG.Quasithin.J2Cz
 
-theorem pb_cube : pb * pb * pb = 1 := by decide
-
-theorem pab_five : (pa * pb) ^ 5 = 1 := by decide
-
 theorem sign_pb : Perm.sign pb = 1 := by decide
 
 theorem exists_conj_pa : ∀ δ : Perm (Fin 5), δ * δ = 1 → δ ≠ 1 → Perm.sign δ = 1 →

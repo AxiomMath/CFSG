@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6Local
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6Model
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,7 +53,7 @@ theorem coreBot_of_map {p : ℕ} {Y S : Type*} [Group Y] [Group S] (ψ : MulAut 
     {H : Subgroup (MulAut Y)} (hH : innerAut Y ≤ H) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({d} : Set (MulAut Y))) = ⊥ := by
   have h0 := h (H.map ψ) (hinn.trans (Subgroup.map_mono hH))
-  rw [← map_inf_centralizer_of_injective ψ hψ, ← map_glaPPrimeCoreOf_of_injective p ψ hψ] at h0
+  rw [← map_inf_centralizer_singleton ψ hψ, ← map_glaPPrimeCoreOf_of_injective p ψ hψ] at h0
   exact (Subgroup.map_eq_bot_iff_of_injective _ hψ).1 h0
 
 variable {X : Type} [Group X] {K : Subgroup X}
@@ -83,7 +85,7 @@ theorem innerAut_le_map_barToS (hperf : commutator ↥K = ⊤)
   change MulAut.congr (U6LocalAux.centerQuotEquiv hperf hN)
       (autCenterQuot (barOf 3 K) (MulAut.conj (QuotientGroup.mk k : barOf 3 K))) =
     MulAut.conj (QuotientGroup.mk k : ↥K ⧸ Subgroup.center ↥K)
-  rw [Bal209TwoInnerAux.autCenterQuot_conj, congr_conj']
+  rw [LargeExtraspecialOut.autCenterQuot_conj', congr_conj']
   rfl
 
 end Transport

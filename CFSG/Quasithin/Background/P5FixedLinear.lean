@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,19 +45,6 @@ theorem exists_fixed_smul (ψ : V ≃ₗ[ZMod 2] (ι → K)) (X : Subgroup (GLV 
   apply ψ.injective
   rw [hφ ⟨x, hx⟩, LinearEquiv.apply_symm_apply, Matrix.mulVec_smul, ← hφ ⟨x, hx⟩ u, hu x hx]
 
-omit [Algebra (ZMod 2) K] in
-theorem exists_ne_zero_one [Finite K] (hK : 2 < Nat.card K) : ∃ κ : K, κ ≠ 0 ∧ κ ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Set.univ : Set K) ⊆ {0, 1} := by
-    intro κ _
-    by_cases h : κ = 0
-    · simp [h]
-    · simp [hcon κ h]
-  have := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_pair zero_ne_one, Set.ncard_univ] at this
-  omega
-
 omit [DecidableEq ι] in
 theorem not_fixed_subset_pair [Finite K] (hK : 2 < Nat.card K) (ψ : V ≃ₗ[ZMod 2] (ι → K))
     (X : Subgroup (GLV V)) (hX : ∀ x ∈ X, x * x = 1) (φ : X → Matrix ι ι K)
@@ -64,7 +52,7 @@ theorem not_fixed_subset_pair [Finite K] (hK : 2 < Nat.card K) (ψ : V ≃ₗ[ZM
     ¬ (∀ v : V, (∀ x ∈ X, x v = v) → v = 0 ∨ v = v₁) := by
   intro h
   obtain ⟨w, hw0, hw⟩ := exists_fixed_smul ψ X hX φ hφ hV
-  obtain ⟨κ, hκ0, hκ1⟩ := exists_ne_zero_one hK
+  obtain ⟨κ, hκ0, hκ1⟩ := exists_ne_zero_ne_one' hK
   have hψw : ψ w ≠ 0 := fun h0 => hw0 (ψ.injective (by simpa using h0))
   have hne : ∀ κ : K, κ ≠ 0 → ψ.symm (κ • ψ w) ≠ 0 := by
     intro κ hκ h0

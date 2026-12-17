@@ -27,13 +27,6 @@ section Gen
 
 variable {Y : Type} [Group Y]
 
-theorem conjSub_le_of_mem {H A : Subgroup Y} {m : Y} (hm : m ∈ H) (hA : A ≤ H) : conjSub m A ≤ H := by
-  intro x hx
-  have h1 : m⁻¹ * x * m ∈ A := mem_conjSub_iff.mp hx
-  have h2 : x = m * (m⁻¹ * x * m) * m⁻¹ := by group
-  rw [h2]
-  exact H.mul_mem (H.mul_mem hm (hA h1)) (H.inv_mem hm)
-
 end Gen
 
 section Cert
@@ -67,9 +60,9 @@ theorem exists_x0 (hc : P23Cfg n Y R S t K' W u e g) (b : Y) (hKX : tightCore R 
   have hK'X : K' ≤ X := by
     obtain ⟨m, hmX, hmK⟩ := p23_conj_of_D hc b K' hK'mem ⟨R₁', hR'D, hR₁'⟩
     rw [← hmK]
-    exact conjSub_le_of_mem hmX hKX
+    exact Asc77.conjSub_le_of_mem hmX hKX
   have hgX : g ∈ X := p23_mGrp_le_XE hc b hd.hg
-  have hKgX : conjSub g (tightCore R) ≤ X := conjSub_le_of_mem hgX hKX
+  have hKgX : conjSub g (tightCore R) ≤ X := Asc77.conjSub_le_of_mem hgX hKX
   have hKgmem : conjSub g (tightCore R) ∈ Om R := hΩ.conjInvariant g _ hK
   have hR₂ : IsSylow2In (conjSub g R₁) (conjSub g (tightCore R)) := hR₁.conj g
   set P : Set (Subgroup Y) := {J | J ∈ Om R ∧ J ≤ X} with hP

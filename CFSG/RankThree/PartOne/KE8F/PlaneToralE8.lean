@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.PlaneToral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,14 +38,14 @@ theorem fixes_two_power_of_card_le_sixteen {X : Type*} [Group X] [Finite X]
       ext t
       rw [hσpow, hn]
       rfl
-    have hcard := Equiv.Perm.card_compl_support_modEq hσ
+    have hcard := Equiv.Perm.card_compl_supportFinset_modEq hσ
     have hTcard : Fintype.card T ≤ 16 := by rw [← Nat.card_eq_fintype_card]; exact hX
-    have hsum : σ.supportᶜ.card + σ.support.card = Fintype.card T := Finset.card_compl_add_card _
-    have hmod : σ.support.card ≡ 0 [MOD p] := by
-      have h1 : σ.supportᶜ.card + σ.support.card ≡ Fintype.card T + σ.support.card [MOD p] :=
+    have hsum : σ.supportFinsetᶜ.card + σ.supportFinset.card = Fintype.card T := Finset.card_compl_add_card _
+    have hmod : σ.supportFinset.card ≡ 0 [MOD p] := by
+      have h1 : σ.supportFinsetᶜ.card + σ.supportFinset.card ≡ Fintype.card T + σ.supportFinset.card [MOD p] :=
         Nat.ModEq.add_right _ hcard
       rw [hsum] at h1
-      have h2 : Fintype.card T + 0 ≡ Fintype.card T + σ.support.card [MOD p] := by
+      have h2 : Fintype.card T + 0 ≡ Fintype.card T + σ.supportFinset.card [MOD p] := by
         simpa using h1
       exact (Nat.ModEq.add_left_cancel' _ h2).symm
     let Tall : Subgroup X :=
@@ -72,12 +74,12 @@ theorem fixes_two_power_of_card_le_sixteen {X : Type*} [Group X] [Finite X]
     have hTeq : Fintype.card T = 2 ^ m := by
       rw [← hm, ← Nat.card_eq_fintype_card]
       exact Nat.card_congr (Equiv.subtypeEquivRight fun x => Iff.rfl)
-    have hfixeq : σ.supportᶜ.card = 2 ^ j := by
-      have h1 : σ.supportᶜ.card = Nat.card {t : T // σ t = t} := by
+    have hfixeq : σ.supportFinsetᶜ.card = 2 ^ j := by
+      have h1 : σ.supportFinsetᶜ.card = Nat.card {t : T // σ t = t} := by
         rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
         congr 1
         ext t
-        simp [Equiv.Perm.mem_support]
+        simp [Equiv.Perm.mem_supportFinset_iff]
       rw [h1, ← hj]
       refine Nat.card_congr
         { toFun := fun t => ⟨(t.1 : T).1, ⟨(t.1 : T).2, congrArg Subtype.val t.2⟩⟩
@@ -89,20 +91,20 @@ theorem fixes_two_power_of_card_le_sixteen {X : Type*} [Group X] [Finite X]
       by_contra h
       have : 2 ^ 5 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
-    have hsupp : σ.support.card = 2 ^ m - 2 ^ j := by omega
+    have hsupp : σ.supportFinset.card = 2 ^ m - 2 ^ j := by omega
     have hj4 : j ≤ m := by
       have : 2 ^ j ≤ 2 ^ m := by omega
       exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this
-    have hjpos : 0 < σ.supportᶜ.card := by
+    have hjpos : 0 < σ.supportFinsetᶜ.card := by
       rw [hfixeq]
       positivity
-    have hs15 : σ.support.card ≤ 15 := by omega
-    have h0 : σ.support.card = 0 := by
+    have hs15 : σ.supportFinset.card ≤ 15 := by omega
+    have h0 : σ.supportFinset.card = 0 := by
       have hdvd := Nat.modEq_zero_iff_dvd.1 hmod
-      rcases Nat.eq_zero_or_pos σ.support.card with h | h
+      rcases Nat.eq_zero_or_pos σ.supportFinset.card with h | h
       · exact h
       · exfalso
-        have hpk : σ.support.card = p := by
+        have hpk : σ.supportFinset.card = p := by
           obtain ⟨k, hk⟩ := hdvd
           rcases k with _ | _ | k
           · omega
@@ -114,7 +116,7 @@ theorem fixes_two_power_of_card_le_sixteen {X : Type*} [Group X] [Finite X]
           interval_cases p <;> first | omega | (exfalso; norm_num at hpp)
         rcases hp1113 with rfl | rfl <;>
           interval_cases m <;> interval_cases j <;> simp at hsupp <;> omega
-    have hσ1 : σ = 1 := Equiv.Perm.support_eq_empty_iff.1 (Finset.card_eq_zero.1 h0)
+    have hσ1 : σ = 1 := Equiv.Perm.supportFinset_eq_empty_iff.1 (Finset.card_eq_zero.1 h0)
     intro z hz
     have := congrArg (fun s : Equiv.Perm T => (s ⟨z, hz⟩ : X)) hσ1
     exact this
@@ -348,7 +350,7 @@ theorem inner_core_abelian_two_of_solvable16 {C : Type*} [Group C] [Finite C] {p
         (MulAut.conj : C →* MulAut C).range) // q ^ 2 = 1} ≤ 16 := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set Int : C →* MulAut C := MulAut.conj with hInt
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
       B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
@@ -478,7 +480,7 @@ theorem native_plane16 {C : Type*} [Group C] [Finite C] {p : ℕ}
   by_cases htn : t ∈ (MulAut.conj : C →* MulAut C).range
   · obtain ⟨x, rfl⟩ := htn
     have hxp : orderOf x = p :=
-      ((orderOf_injective _ (conj_injective_of_center_eq_bot hC) x).symm).trans htp
+      ((orderOf_injective _ (conj_injective_of_center_bot hC) x).symm).trans htp
     obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
         B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
     obtain ⟨S, hS⟩ : ∃ S : Subgroup (MulAut C), S = inSubgroup (aschbacherSolvableCore p) M :=
@@ -549,7 +551,7 @@ theorem native_plane16 {C : Type*} [Group C] [Finite C] {p : ℕ}
         exact hI B hB A hAB hA hcard hnon
     have hplane : autPlaneProduct p B A (MulAut.conj x) = ⁅S, A⁆ ⊔ autThetaT p B A := by
       rw [autPlaneProduct, ← hM, ← hS]
-    have hodd' := odd_card_sup_of_odd ((hIS.trans (le_normalizer_commutator_left S A))) hN hI'
+    have hodd' := odd_card_sup_of_odd ((hIS.trans (Subgroup.normalizer_commutator_ge_left S A))) hN hI'
     rw [hplane]
     exact ⟨hodd'.not_two_dvd_nat, fun h => absurd ⟨x, rfl⟩ h⟩
   · have hθt := hcore B hB t (hAB htA) htn htp

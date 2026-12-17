@@ -22,6 +22,8 @@ public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import CFSG.RankThree.Native.SuzFiveCheckInputs
 import all CFSG.RankThree.Native.SuzFiveData
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat_2
 
 public section
 
@@ -35,13 +37,6 @@ open CFSG.KC.BfsPin CFSG.KC.Misc.ArrEnum CFSG.KS.HNA CFSG.KC.PermTool CFSG.KS.En
 open CFSG.KS.PEnum (r32)
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.OddCore
 
-theorem szk : szOK 1782 11 = true := by quickRfl
-
-theorem upk_size (P : Nat) : (unpack 1782 11 P).size = 1782 := by simp [unpack]
-
-theorem upk_get {P x : Nat} (hx : x < 1782) : (unpack 1782 11 P)[x]! = pg 11 (mask 11) P x :=
-  unpack_get' hx
-
 theorem pB {P : Nat} (h : PP 1782 11 P) : permB 1782 11 P = true := permB_of_pp h
 
 theorem eqU {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) :
@@ -51,14 +46,12 @@ theorem cmpU {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) :
     compA 1782 (unpack 1782 11 P) (unpack 1782 11 Q) = unpack 1782 11 (pcomp 1782 11 (mask 11) P Q) :=
   compA_PP hP hQ
 
-theorem idU : idA 1782 = unpack 1782 11 (pidn 1782 11) := idA_eq szk
-
 theorem powU {P : Nat} (hP : PP 1782 11 P) (e : Nat) :
     powArr 1782 (unpack 1782 11 P) e = unpack 1782 11 (CFSG.KC.B3S3K.pw 1782 11 P e) :=
-  pow_unpack' szk (pB hP) e
+  pow_unpack' KernelLC.CF23Suz.szOK1782 (pB hP) e
 
 theorem pwPP {P : Nat} (hP : PP 1782 11 P) (e : Nat) : PP 1782 11 (CFSG.KC.B3S3K.pw 1782 11 P e) :=
-  pp_ppow szk hP e
+  pp_ppow KernelLC.CF23Suz.szOK1782 hP e
 
 theorem invU {P : Nat} (hP : PP 1782 11 P) :
     invCand 1782 (unpack 1782 11 P) = unpack 1782 11 (pinvS 1782 11 (mask 11) P) := invCand_PP hP
@@ -74,7 +67,7 @@ theorem commAU {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) :
 
 theorem conjU {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) :
     conjA 1782 (unpack 1782 11 P) (unpack 1782 11 Q) = unpack 1782 11 (cnjK P Q) :=
-  conj_unpack' szk (pB hP) (pB hQ)
+  conj_unpack' KernelLC.CF23Suz.szOK1782 (pB hP) (pB hQ)
 
 theorem cnjPP {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) : PP 1782 11 (cnjK P Q) :=
   hP.mul (hQ.mul hP.inv)
@@ -94,7 +87,7 @@ theorem inM_C {P : Nat} (hc : canonK 1782 11 (mask 11) (1782 * 11) P = true) :
 theorem inT_U {P : Nat} (hP : PP 1782 11 P) : suzFiveInT (unpack 1782 11 P) = inTK P := by
   unfold suzFiveInT inTK
   rw [inM_C hP.1, Suz2306.vArr_eq, compA_unpack canonV hP.1, inM_C (canonK_pcomp canonV hP.1),
-    CFSG.KS.EnumBase.bIf_eq]
+    ON.bIfE]
   cases msift P <;> simp
 
 theorem fiveArr_eq {k : Nat} (hk : k < 18) : suzFiveArr k = unpack 1782 11 (SFvT.F k) := by
@@ -103,14 +96,12 @@ theorem fiveArr_eq {k : Nat} (hk : k < 18) : suzFiveArr k = unpack 1782 11 (SFvT
   exact h
 
 theorem fv_PP {k : Nat} (hk : k < 18) : PP 1782 11 (SFvT.F k) :=
-  PP_of_permOK szk (allN_spec fvP k hk)
+  PP_of_permOK KernelLC.CF23Suz.szOK1782 (allN_spec fvP k hk)
 
 theorem line_eq {i : Nat} (hi : i < 6) : suzFiveLineArr i = unpack 1782 11 (SFvT.F i) := by
   unfold suzFiveLineArr
   rw [show suzFiveLineIdx[i]! = i by interval_cases i <;> rfl]
   exact fiveArr_eq (by omega)
-
-theorem keys_lt : ∀ p ∈ suzFiveKeys, p < 1782 := by decide
 
 theorem enumF {ng N L K fuel : Nat} {gs : Array (Array Nat)} {G T E S C SKT : Nat → Nat}
     (hs : gs.size = ng) (hg : ∀ k < ng, gs[k]! = unpack 1782 11 (G k)) (hNL : N = L * K)
@@ -150,11 +141,11 @@ theorem enumO {m ng N L K fuel : Nat} {gs : Array (Array Nat)} {G T E S C : Nat 
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := hh
   have hcs : ∀ s < K, canonSl m 3 T L s = true := fun s hs => by
     have := hsl s hs
-    rw [bAnd_eq, Bool.and_eq_true] at this
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at this
     exact this.1
   have hrs : ∀ s < K, runSl m 3 ng G T E L C s = true := fun s hs => by
     have := hsl s hs
-    rw [bAnd_eq, Bool.and_eq_true] at this
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at this
     exact this.2
   have hb : bfsK m 3 ng G N T E S = true :=
     bfsK_of_slices hNL hL h1 h2 hcs h3 hd (Nat.eq_of_beq_eq_true h4) (Nat.eq_of_beq_eq_true h5) hrs
@@ -221,20 +212,20 @@ theorem qCheck : suzFiveQCheck suzFiveQCert suzFiveLines = true := by
     exact qComm
   · rw [qArrs_fv (by norm_num), inM_C (hF 0 (by norm_num)).1]
     have := qInM
-    rw [bAnd_eq, Bool.and_eq_true] at this
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at this
     exact this.1
   · rw [qArrs_fv (by norm_num), inM_C (hF 1 (by norm_num)).1]
     have := qInM
-    rw [bAnd_eq, Bool.and_eq_true] at this
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at this
     exact this.2
   · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro k hk
-    rw [e3 k hk, powU (e4 k hk), idU, eqU (pwPP (e4 k hk) 5) (PP.id szk)]
+    rw [e3 k hk, powU (e4 k hk), idU, eqU (pwPP (e4 k hk) 5) (PP.id KernelLC.CF23Suz.szOK1782)]
     exact allN_spec qPow k hk
   · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro k hk
     have h := allN_spec qCover k hk
-    rw [CFSG.KS.EnumBase.strictB_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true,
+    rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcBA, CFSG.KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true,
       Nat.blt_eq, Nat.blt_eq] at h
     obtain ⟨hj, he, hq⟩ := h
     rw [Bool.or_eq_true]
@@ -256,12 +247,12 @@ theorem qCheck : suzFiveQCheck suzFiveQCert suzFiveLines = true := by
       rw [CFSG.Monster.B.Co2.allLt_iff]
       intro f hf
       have h0 := allN_spec (allN_spec qDist j' hj') f hf
-      rw [CFSG.KS.EnumBase.strictB_eq] at h0
+      rw [CFSG.KC.C690.gcSB] at h0
       have h := allN_spec h0 j hj
-      rw [CFSG.KS.EnumBase.bIf_eq, ite_eq_right (by rw [beq_eq]; simpa using e)] at h
+      rw [ON.bIfE, ite_eq_right (by rw [beq_eq]; simpa using e)] at h
       rw [lines_get hj, lines_get hj', powU (hF j' hj'), eqU (hF j hj) (pwPP (hF j' hj') f)]
       unfold nB at h
-      rw [CFSG.KS.EnumBase.bIf_eq] at h
+      rw [ON.bIfE] at h
       cases hb : Nat.beq (SFvT.F j) (CFSG.KC.B3S3K.pw 1782 11 (SFvT.F j') f)
       · rfl
       · rw [hb, ite_eq_left rfl] at h
@@ -269,15 +260,15 @@ theorem qCheck : suzFiveQCheck suzFiveQCert suzFiveLines = true := by
   · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro j hj
     have h := allN_spec qLines j hj
-    rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [CFSG.KC.C690.gcBA, CFSG.KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3⟩ := h
     rw [lines_get hj, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true]
     refine ⟨⟨⟨validU (hF j hj), ?_⟩, ?_⟩, memK_any e2 e3 e4 (hF j hj) h3⟩
-    · rw [powU (hF j hj), idU, eqU (pwPP (hF j hj) 5) (PP.id szk)]
+    · rw [powU (hF j hj), idU, eqU (pwPP (hF j hj) 5) (PP.id KernelLC.CF23Suz.szOK1782)]
       exact h1
-    · rw [idU, eqU (hF j hj) (PP.id szk)]
+    · rw [idU, eqU (hF j hj) (PP.id KernelLC.CF23Suz.szOK1782)]
       unfold nB at h2
-      rw [CFSG.KS.EnumBase.bIf_eq] at h2
+      rw [ON.bIfE] at h2
       cases hb : Nat.beq (SFvT.F j) (pidn 1782 11)
       · rfl
       · rw [hb, ite_eq_left rfl] at h2
@@ -322,7 +313,7 @@ theorem cCheck_of {i N : Nat} {G T : Nat → Nat} (hi : i < 6)
     intro k hk2
     rw [cArrs_size hi] at hk2
     have h := allN_spec hk k hk2
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
     have hGk : PP 1782 11 (G k) := by
       rw [hG k hk2]
       exact fv_PP (by change 6 + 2 * i + k < 18; omega)
@@ -334,13 +325,6 @@ theorem cCheck_of {i N : Nat} {G T : Nat → Nat} (hi : i < 6)
 @[expose] def Good (st : SuzFiveBfsState) : Prop :=
   ∀ K, st.2.getD K [] = ((List.range st.1.size).filter fun k => suzFiveKey st.1[k]! == K).reverse
 
-theorem push_lt' {a : Array (Array Nat)} {x : Array Nat} {k : Nat} (hk : k < a.size) :
-    (a.push x)[k]! = a[k]! := by
-  rw [getElem!_pos (a.push x) k (by simp; omega), Array.getElem_push_lt hk, getElem!_pos a k hk]
-
-theorem push_eq' {a : Array (Array Nat)} {x : Array Nat} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
-
 theorem good_add {st : SuzFiveBfsState} (h : Good st) (p : Array Nat) : Good (suzFiveAdd st p) := by
   intro K
   unfold suzFiveAdd
@@ -349,8 +333,8 @@ theorem good_add {st : SuzFiveBfsState} (h : Good st) (p : Array Nat) : Good (su
     List.reverse_append]
   have e1 : ((List.range st.1.size).filter fun k => suzFiveKey (st.1.push p)[k]! == K) =
       ((List.range st.1.size).filter fun k => suzFiveKey st.1[k]! == K) :=
-    List.filter_congr fun k hk => by rw [push_lt' (List.mem_range.1 hk)]
-  rw [e1, List.filter_singleton, push_eq', ← h K]
+    List.filter_congr fun k hk => by rw [CFSG.KC.SuzOut.push_get_lt (List.mem_range.1 hk)]
+  rw [e1, List.filter_singleton, CFSG.onSeven_getElem!_push_eq, ← h K]
   by_cases hK : suzFiveKey p = K
   · subst hK
     simp [h (suzFiveKey p)]
@@ -445,16 +429,8 @@ theorem loop_prefix (ms : Array (Array Nat)) :
       exact ⟨L1 ++ L2, by rw [e2, e1, Array.append_assoc]⟩
     · exact ⟨#[], by simp⟩
 
-theorem upk_inj {p q : Nat} (hp : canonK 1782 11 (mask 11) (1782 * 11) p = true)
-    (hq : canonK 1782 11 (mask 11) (1782 * 11) q = true)
-    (h : unpack 1782 11 p = unpack 1782 11 q) : p = q := by
-  obtain ⟨-, hw, hp1, -⟩ := CFSG.KS.PF.canon_facts hp
-  obtain ⟨-, -, hq1, -⟩ := CFSG.KS.PF.canon_facts hq
-  refine CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hp1 hq1 fun i hi => ?_
-  rw [← upk_get hi, ← upk_get hi, h]
-
 theorem pcomp_id {M : Nat} (hM : PP 1782 11 M) : pcomp 1782 11 (mask 11) M (pidn 1782 11) = M := by
-  obtain ⟨-, hw, hp1, -⟩ := CFSG.KS.PF.canon_facts (hM.mul (PP.id szk)).1
+  obtain ⟨-, hw, hp1, -⟩ := CFSG.KS.PF.canon_facts (hM.mul (PP.id KernelLC.CF23Suz.szOK1782)).1
   obtain ⟨-, -, hq1, -⟩ := CFSG.KS.PF.canon_facts hM.1
   refine CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hp1 hq1 fun i hi => ?_
   rw [CFSG.KS.PF.pg_pcomp (by norm_num) hi, CFSG.KS.PF.pg_pidn (by norm_num) (by norm_num) hi]
@@ -469,24 +445,19 @@ theorem preChk_spec {G0 G1 : Nat} (h : preChk G0 G1 = true) :
     Nat.beq G1 (pinvS 1782 11 (mask 11) G0) = false ∧ Nat.beq G1 (pinvS 1782 11 (mask 11) G1) = false ∧
     Nat.beq (pinvS 1782 11 (mask 11) G0) (pinvS 1782 11 (mask 11) G1) = false := by
   unfold preChk at h
-  simp only [CFSG.KS.EnumBase.strictB_eq, bAnd_eq, Bool.and_eq_true, nB_eq, Bool.not_eq_true'] at h
+  simp only [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcBA, Bool.and_eq_true, nB_eq, Bool.not_eq_true'] at h
   exact h
 
 theorem ne_of_beq {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) (h : Nat.beq P Q = false) :
     unpack 1782 11 P ≠ unpack 1782 11 Q := by
   intro e
-  rw [upk_inj hP.1 hQ.1 e, Nat.beq_refl] at h
+  rw [S2307.upk_inj hP.1 hQ.1 e, Nat.beq_refl] at h
   exact absurd h (by decide)
 
 theorem eqA_ne {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) (h : Nat.beq P Q = false) :
     eqA 1782 (unpack 1782 11 P) (unpack 1782 11 Q) = false := by
   rw [eqU hP hQ]
   exact h
-
-theorem beq_comm' {P Q : Nat} (h : Nat.beq P Q = false) : Nat.beq Q P = false := by
-  rw [Bool.eq_false_iff] at h ⊢
-  intro e
-  exact h (by rw [Nat.eq_of_beq_eq_true e, Nat.beq_refl])
 
 theorem contains_false {a : Array (Array Nat)} {x : Array Nat} (h : ∀ y ∈ a, y ≠ x) :
     a.contains x = false := by

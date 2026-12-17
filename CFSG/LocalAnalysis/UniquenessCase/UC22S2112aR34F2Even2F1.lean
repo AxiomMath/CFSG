@@ -53,7 +53,7 @@ theorem uc22s2112r34_inner_of_odd_f1 {X : Type} [Group X] [Finite X] {t : Stated
       have hb :=
         (CFSG.RankThree.Classical.odd_symplectic_outer_order_divides_field_multiplier_bound
           (ℓ := p) (f := 1) (r := n) hp hp2 (le_rfl : 1 ≤ 1) hn (K := K) hK).1
-      rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e.symm] at hb
+      rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e.symm] at hb
       have hgd : 1 * Nat.gcd 2 (p ^ 1 - 1) = (genericOrders .PSp n p 1).1 := by
         simp [genericOrders]
       rw [hgd] at hb

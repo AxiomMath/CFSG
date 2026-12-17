@@ -11,6 +11,7 @@ public import CFSG.LieType.Steinberg.Adjoint.ChevExtras
 public import CFSG.LieType.Steinberg.Adjoint.CertE7
 public import CFSG.LieType.HighestRoot.RootsBasic
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Form
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -43,7 +44,7 @@ private theorem rckp7_rootGroup_eq_zpowers :
   apply le_antisymm
   · intro g hg
     obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (F := rootOperatorFamily .E7) hθ g).1 hg
-    rcases rckp7_elem_zero_or_one c with rfl | rfl
+    rcases gf2_eq_zero_or_one c with rfl | rfl
     · rw [xPar_zero]
       exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailNormShell
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailLinearRigidity
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -52,7 +53,7 @@ theorem tail_eq_of_shellAdj (φ : Points (quadTail r q₁) ≃ Points (quadTail 
   have horth : polar (quadTail r q₁) (u, a) (v, a) = 0 := by
     rw [polar_quadTail]
     dsimp only
-    rw [hpol, polar_self_eq_two_mul]
+    rw [hpol, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     ring
   have h := (hφ (pointMk _ hu0 hu) (pointMk _ hv0 hv)).1 (by
     rw [pointMk_submodule, pointMk_submodule]

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.F918C0
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneL1
 public import CFSG.Quasithin.Vol2.Ch12Sec9Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -83,7 +85,7 @@ theorem mem_cComp_sup (hK : quasithinIsCComponent K₁ (Subgroup.normalizer (V�
       (sup_le Subgroup.le_normalizer hTK)), ?_⟩
   intro J hJK hJ1 hJp hJX
   exact hK.2.2.2 J hJK hJ1 hJp
-    (A3.subnormal_trans (A3.subnormal_of_le_of_le hJX hJK.le le_sup_left) hK.2.2.1)
+    (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_le_of_le hJX hJK.le le_sup_left) hK.2.2.1)
 
 theorem T_le_normalizer (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (hcx : Cx1291 G T L V n) (hV₁ : IsTSub T V V₁ 1) (hLK : lOne L V₁ ≤ K₁)
@@ -105,7 +107,7 @@ theorem hypF918 (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 
   have hTK := T_le_normalizer h1222 h37 h38 hcx hV₁ hLK hK
   have hq' : CFSG.IsQuasisimple (↥K₁ ⧸ (pCoreOf 2 K₁).subgroupOf K₁) := by
     have e : (pCoreOf 2 K₁).subgroupOf K₁ = CFSG.pCore 2 ↥K₁ := by
-      rw [pCoreOf, map_subtype_subgroupOf']
+      rw [pCoreOf, map_subtype_subgroupOf_eq]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq e.symm) hq
   refine
     { toHypF98 := L1286.hypF98_of_abelian h1222 h37 h38 h39 hcx.hyp hV₁ hU hHz
@@ -150,18 +152,6 @@ theorem center_eq_bot_of_simple {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q
     obtain ⟨a, b, hab⟩ := hnc
     exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
 
-theorem isQuasisimple_of_simple {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup Q) : CFSG.IsQuasisimple Q := by
-  obtain ⟨hnc, hZ⟩ := center_eq_bot_of_simple hperf hs
-  let e : (Q ⧸ Subgroup.center Q) ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, ?_, ?_⟩
-  · exact MulEquiv.isSimpleGroup e
-  · obtain ⟨a, b, hab⟩ := hnc
-    exact ⟨e.symm a, e.symm b, fun h => hab (by
-      have := congrArg e h
-      simpa using this)⟩
-
 theorem fourList_of_simple (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (h39 : A39ForSQTK) (hD310 : D310) (hD391 : D391) (hI4 : Insp4) (hcx : Cx1291 G T L V n)
     (hV₁ : IsTSub T V V₁ 1) (hU : IsMulCommutative ↥(u128 V V₁)) (hLK : lOne L V₁ ≤ K₁)
@@ -172,7 +162,7 @@ theorem fourList_of_simple (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38For
     have hK' : Group.IsPerfect ↥K₁ := Subgroup.isPerfect_iff.mpr hK.2.1
     exact Group.IsPerfect.ofSurjective (G := ↥K₁) (f := QuotientGroup.mk' _)
       (QuotientGroup.mk'_surjective _)
-  have hF := hypF918 h1222 h37 h38 h39 hcx hV₁ hU hLK hK hHz (isQuasisimple_of_simple hperf hS)
+  have hF := hypF918 h1222 h37 h38 h39 hcx hV₁ hU hLK hK hHz (isQuasisimple_of_perfect_of_isSimpleGroup hperf hS)
   have hTK := T_le_normalizer h1222 h37 h38 hcx hV₁ hLK hK
   obtain ⟨I, hV₁I, hIU, W, hW, hirrU⟩ := exists_isIrrPlusTildeU hF
   have h4 := (F918_4' hF (sqtkGroup hcx hHz) (conjClosure_eq hTK) hV₁I hIU W hW hirrU hD310

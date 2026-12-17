@@ -244,7 +244,7 @@ theorem exists_independentH (hpp : p.Prime) (hH : ∀ x y, B y x = σ (B x y))
     push Not at h
     exact hM0 ((Submodule.eq_bot_iff _).mpr h)
   obtain ⟨z, hzN, hzW, hz0⟩ : ∃ z ∈ N, z ∈ W ∧ z ≠ 0 := by
-    obtain ⟨w, hwW, hwM⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hMW hMW')
+    obtain ⟨w, hwW, hwM⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hMW hMW')
     obtain ⟨m, hm, z, hz, rfl⟩ := hdec w
     refine ⟨z, hz, ?_, fun h => hwM (by rw [h, add_zero]; exact hm)⟩
     have : z = (m + z) - m := by abel

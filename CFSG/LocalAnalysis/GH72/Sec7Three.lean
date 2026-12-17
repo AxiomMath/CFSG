@@ -16,10 +16,10 @@ namespace Sec4Setting
 variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G) {A : Subgroup G}
 
 theorem M₀_le_M : 𝔖.M₀ A ≤ 𝔖.M A :=
-  sup_le ((commutator_le_self _).trans (map_subtype_le _)) (Sec7.O_le _)
+  sup_le ((commutator_le_self _).trans (map_subtype_le _)) (G4b.O_le_self _)
 
 theorem N₀_le_N : 𝔖.N₀ A ≤ 𝔖.N A :=
-  sup_le ((commutator_le_self _).trans (map_subtype_le _)) (Sec7.O_le _)
+  sup_le ((commutator_le_self _).trans (map_subtype_le _)) (G4b.O_le_self _)
 
 omit [Finite G] in
 theorem mul_self_of_isE16 (hA : IsE16 A) {a : G} (ha : a ∈ A) : a * a = 1 := by

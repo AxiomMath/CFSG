@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918G2
 public import CFSG.Quasithin.Background.F918G3
 public import CFSG.Quasithin.EmptyFaithful.S153D54
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,18 +13,10 @@ namespace CFSG.Quasithin
 
 open CFSG.QuasithinUnique
 
-private theorem input21_not_three_dvd_card {N : Type*} [Group N] [Finite N]
-    (hN : IsPGroup 2 N) : ¬ 3 ∣ Nat.card N := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hN
-  rw [hn]
-  intro h
-  have h2 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
-
 private theorem input21_pRank_top_eq_of_ker {H B : Type*} [Group H] [Finite H] [Group B] [Finite B]
     (ρ : H →* B) (hρ : Function.Surjective ρ) (hk : IsPGroup 2 ρ.ker) :
     CFSG.Open.pRank 3 (⊤ : Subgroup B) = CFSG.Open.pRank 3 (⊤ : Subgroup H) := by
-  rw [← CFSG.SectionRank.pRank_quotient_eq (p := 3) ρ.ker (input21_not_three_dvd_card hk)]
+  rw [← CFSG.SectionRank.pRank_quotient_eq (p := 3) ρ.ker (stepBAction_not_three_dvd_card hk)]
   exact (CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num)
     (QuotientGroup.quotientKerEquivOfSurjective ρ hρ)).symm
 
@@ -34,7 +27,7 @@ private theorem input21_pRank_le_pRank_map {H B : Type*} [Group H] [Finite H] [G
   obtain ⟨E, hEY, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp1 Y
   have hcop : Nat.Coprime (3 ^ CFSG.Open.pRank 3 Y) (Nat.card ρ.ker) :=
     Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2
-      (input21_not_three_dvd_card hk))
+      (stepBAction_not_three_dvd_card hk))
   have hdisj : Disjoint E ρ.ker :=
     Subgroup.disjoint_of_coprime_natCard (by rw [hcard]; exact hcop)
   have hinj : Function.Injective (ρ.comp E.subtype) := by
@@ -85,7 +78,7 @@ private theorem input21_pRank_le_one_of_surjective {G : Type} [Group G] [Finite 
     rw [htop, Subgroup.comap_top, sup_eq_left.2 (hkS.trans hS₀X')] at h1
     exact le_antisymm hXL (Subgroup.subgroupOf_eq_top.1 h1.symm)
   have hsyl : IsSylowTwoOf ((S₀.subgroupOf L).map ρ) (⊤ : Subgroup B) := by
-    have h := CFSG.QuasithinUnique.Setup.Wreath.isSylowTwoOf_map_hom hS₀ ρ
+    have h := A38c7.isSylowTwoOf_map_hom_range hS₀ ρ
     rwa [MonoidHom.range_eq_top.2 hρ] at h
   have hrank : CFSG.Open.pRank 3 X = CFSG.Open.pRank 3 (X.subgroupOf L) := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup X,

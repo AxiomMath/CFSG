@@ -229,14 +229,6 @@ theorem reeF4CyclicToralCentralizers_of_regular
   · exact centralizer_exponent_reeF4 (p := 331) (by norm_num [Coordinator.reeF4Order]) h331 hd e w
   · exact centralizer_exponent_reeF4 (p := 1321) (by norm_num [Coordinator.reeF4Order]) h1321 hd e w
 
-theorem reeF4CyclicToralCentralizers_of_regular_certs
-    (h13 : RegularElementData 13 793)
-    (h61 : RegularElementData 61 793)
-    (h331 : RegularElementData 331 993)
-    (h1321 : RegularElementData 1321 1321) :
-    Coordinator.ReeF4CyclicToralCentralizers := by
-  exact reeF4CyclicToralCentralizers_of_regular h13 h61 h331 h1321
-
 end Cyclic
 
 end CFSG.HardMathSupport.Malle.LocalAction

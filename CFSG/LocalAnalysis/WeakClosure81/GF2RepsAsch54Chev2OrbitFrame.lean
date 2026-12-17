@@ -34,21 +34,6 @@ private theorem normalizer_ne_top_of_ne {L X : Subgroup Q} (hLs : IsSimpleGroup 
     have hx' : (⟨x, hxL⟩ : ↥L) ∈ X.subgroupOf L := by rw [h]; trivial
     exact hx'
 
-omit [Finite Q] in
-private theorem le_normalizer_inf_of_normal {L T : Subgroup Q} (hLn : L.Normal) :
-    T ≤ Subgroup.normalizer ((T ⊓ L : Subgroup Q) : Set Q) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨hxT, hxL⟩
-    exact ⟨T.mul_mem (T.mul_mem ht hxT) (T.inv_mem ht), hLn.conj_mem x hxL t⟩
-  · rintro ⟨hxT, hxL⟩
-    refine ⟨?_, ?_⟩
-    · simpa [mul_assoc] using T.mul_mem (T.mul_mem (T.inv_mem ht) hxT) ht
-    · have := hLn.conj_mem (t * x * t⁻¹) hxL t⁻¹
-      simpa [mul_assoc] using this
-
 theorem false_of_le {L T M : Subgroup Q} (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
     (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hTL : T ⊓ L ≠ ⊥) (hMt : M < ⊤)
     (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M) (hLM : L ≤ M) : False := by

@@ -13,7 +13,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 open CFSG.LieType.SeitzGeneration.ExcOuterLeOne (exists_adjData_valid_E)
-open CFSG.ClassicalInvolution.Balance (rootDiagAut_xPar rootChar_single_eq)
+open CFSG.ClassicalInvolution.Balance (rootDiagAut_xPar)
 
 
 private lemma coe_xPar_single_eq_xUnit {τ : Tag} {K : Type} [Field K] (i : Fin τ.rank) (c : K) :
@@ -145,7 +145,7 @@ theorem rootDiag_diagramMap_conj_xPar_one_E6 {K : Type} [Field K]
   have hs' : s i1 = -1 := hs
   have hd_adj : rootDiagAut TwistTag.E6.tag K s x = x⁻¹ := by
     dsimp only [x]
-    rw [rootDiagAut_xPar s (isRoot_single _ i1) c, rootChar_single_eq, hs']
+    rw [rootDiagAut_xPar s (isRoot_single _ i1) c, RankThree.PartOne.KE.CTTorus.rootChar_single, hs']
     simp only [Units.val_neg, Units.val_one, neg_one_mul]
     exact (xPar_neg _ c).symm
   have hd : rootDiagUnit TwistTag.E6.tag s * (x : ModGL TwistTag.E6.tag K) *

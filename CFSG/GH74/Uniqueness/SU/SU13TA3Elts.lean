@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TA3Cfg
 public import CFSG.GH74.Uniqueness.SU.SU13Data
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -25,9 +26,6 @@ theorem eq_of_pow_three_of_map_eq (hπ : TwoCover π) {σ : alternatingGroup (Fi
     (hσ : σ ^ 3 = 1) {x y : H} (hx : π x = σ) (hx3 : x ^ 3 = 1) (hy : π y = σ)
     (hy3 : y ^ 3 = 1) : x = y :=
   (hπ.existsUnique_lift_pow_three σ hσ).unique ⟨hx, hx3⟩ ⟨hy, hy3⟩
-
-theorem conj_pow_three {x t : H} (hx : x ^ 3 = 1) : (t * x * t⁻¹) ^ 3 = 1 := by
-  rw [conj_pow, hx, mul_one, mul_inv_cancel]
 
 @[expose] noncomputable def Cfg.elts (hπ : TwoCover π) (c : Cfg π) {z : H} (hz : z ∈ π.ker) (hz1 : z ≠ 1) :
     Elts H z where

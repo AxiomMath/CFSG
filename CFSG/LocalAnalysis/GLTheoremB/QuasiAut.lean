@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.TwoGroupTools
 public import CFSG.LocalAnalysis.GLTheoremB.AltAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,39 +33,6 @@ theorem nuHom_spec (e : (L ⧸ Subgroup.center L) ≃* ↥Alt7) (φ : MulAut L) 
       (fun φ => Subgroup.map_center_eq φ) φ) (QuotientGroup.mk x) = QuotientGroup.mk (φ x) := h2
   rw [h3] at h
   exact h
-
-theorem eq_one_of_forall_mk_eq (hperf : commutator L = ⊤) (φ : MulAut L)
-    (h : ∀ x : L, (QuotientGroup.mk (φ x) : L ⧸ Subgroup.center L) = QuotientGroup.mk x) :
-    φ = 1 := by
-  have hcent : ∀ x : L, x⁻¹ * φ x ∈ Subgroup.center L := by
-    intro x
-    have : (QuotientGroup.mk (x⁻¹ * φ x) : L ⧸ Subgroup.center L) = 1 := by
-      rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, h x]
-      exact inv_mul_cancel _
-    exact (QuotientGroup.eq_one_iff _).1 this
-  let c : L →* L :=
-    { toFun := fun x => x⁻¹ * φ x
-      map_one' := by simp
-      map_mul' := fun x y => by
-        have hx := (Subgroup.mem_center_iff.1 (hcent x)) (y⁻¹)
-        calc (x * y)⁻¹ * φ (x * y) = y⁻¹ * (x⁻¹ * φ x) * φ y := by simp [mul_assoc]
-          _ = (x⁻¹ * φ x) * y⁻¹ * φ y := by
-            rw [mul_assoc y⁻¹, ← hx]
-            simp [mul_assoc]
-          _ = (x⁻¹ * φ x) * (y⁻¹ * φ y) := by simp [mul_assoc] }
-  have hker : commutator L ≤ c.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]
-    exact (Subgroup.mem_center_iff.1 (hcent x) (c y)).symm
-  have hc1 : ∀ x : L, c x = 1 := fun x => by
-    have : x ∈ c.ker := hker (hperf ▸ Subgroup.mem_top x)
-    exact this
-  refine MulEquiv.ext fun x => ?_
-  have := hc1 x
-  have h2 : x⁻¹ * φ x = 1 := this
-  show φ x = x
-  exact (inv_mul_eq_one.1 h2).symm
 
 theorem nuHom_injective (e : (L ⧸ Subgroup.center L) ≃* ↥Alt7) (hperf : commutator L = ⊤) :
     Function.Injective (nuHom e) := by

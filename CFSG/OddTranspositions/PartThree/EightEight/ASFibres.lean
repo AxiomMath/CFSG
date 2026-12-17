@@ -176,7 +176,7 @@ theorem subgroupOf_solvableRadical_le_center (h86 : Lemma8_6) (h87 : Theorem8_7)
     CFSG.SignalizerFunctorTheorem.Nonsolvable.isSolvable_of_mulEquiv
       (Subgroup.equivMapOfInjective N K.subtype K.subtype_injective).symm
   have hle : N ≤ CFSG.solvableRadical K :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical hNnormal hNsolv
+    Timmesfeld.Bridge.le_solvableRadical' hNnormal hNsolv
   have hcenter : CFSG.solvableRadical K = Subgroup.center K := by
     simpa [K] using solvableRadical_closure_conjOrbit_eq_center h86 h87 hC hrad hO4 hF hne
       ht hn hord

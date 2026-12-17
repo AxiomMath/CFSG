@@ -1,6 +1,10 @@
 module
 
 public import Certificates.Data.Kernel.SmithL6Rank
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -9,53 +13,29 @@ namespace CFSG.SmithL6.Kernel
 open CFSG.SmithL6
 open CFSG.SmithE (applyCols)
 
-theorem getD_of_lt {α : Type} {l : List α} {s : Nat} {d : α} (h : s < l.length) :
-    l.getD s d = l[s] := by
-  simp [List.getD_eq_getElem?_getD, h]
-
-theorem getD_of_ge {α : Type} {l : List α} {s : Nat} {d : α} (h : l.length ≤ s) :
-    l.getD s d = d := by
-  simp [List.getD_eq_getElem?_getD, h]
-
 theorem tvList_size : tvList.size = 1953 := by decide +kernel
-
-theorem ofFn_get! {α : Type} [Inhabited α] {n : Nat} (f : Fin n → α) {i : Nat} (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  have h : i < (Array.ofFn f).size := by rw [Array.size_ofFn]; exact hi
-  rw [getElem!_pos (Array.ofFn f) i h, Array.getElem_ofFn]
-
-theorem get!_eq_getD {α : Type} [Inhabited α] (a : Array α) (k : Nat) :
-    a[k]! = a.toList.getD k default := by
-  by_cases hk : k < a.size
-  · rw [getElem!_pos a k hk, getD_of_lt (by simpa using hk)]
-    simp
-  · rw [getElem!_neg a k hk, getD_of_ge (by simp; omega)]
-
-theorem get0 (a : Array Nat) (k : Nat) : a[k]! = a.toList.getD k 0 := get!_eq_getD a k
-
-theorem getA (a : Array (Array Nat)) (k : Nat) : a[k]! = a.toList.getD k #[] := get!_eq_getD a k
 
 theorem planePtsArr_get {i : Nat} (hi : i < 1395) : planePtsArr[i]! = planePts i := by
   unfold planePtsArr
-  exact ofFn_get! _ hi
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
 theorem flagArr_get {j a : Nat} (hj : j < 1395) (ha : a < 1953) :
     flagArr[j]![a]! = inPlane j a := by
   unfold flagArr
-  rw [ofFn_get! _ hj]
-  exact ofFn_get! (fun a : Fin 1953 => inPlane j a.val) ha
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun a : Fin 1953 => inPlane j a.val) ha
 
 theorem maskArr_get {i : Nat} (hi : i < 1395) : maskArr[i]! = wMask i := by
   unfold maskArr
-  exact ofFn_get! _ hi
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
 theorem annArr_get {i : Nat} (hi : i < 1395) : annArr[i]! = annK i := by
   unfold annArr
-  exact ofFn_get! _ hi
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
 theorem wtArr_get {i : Nat} (hi : i < 1395) : wtArr[i]! = wt i := by
   unfold wtArr
-  exact ofFn_get! _ hi
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
 theorem countP_range_getElem! {α : Type} [Inhabited α] (l : List α) (g : α → Bool) {n : Nat}
     (hn : l.length = n) : (List.range n).countP (fun a => g l[a]!) = l.countP g := by
@@ -222,13 +202,13 @@ theorem distMat_get {rr cc : List Nat} {s t : Nat} (hs : s < rr.length) (ht : t 
   unfold distMat
   have e1 : (rr.map fun i => cc.map fun j => distBK i j).getD s [] =
       cc.map fun j => distBK rr[s] j := by
-    rw [getD_of_lt (by rw [List.length_map]; exact hs), List.getElem_map]
-  rw [e1, getD_of_lt (by rw [List.length_map]; exact ht), List.getElem_map, getD_of_lt hs,
-    getD_of_lt ht]
+    rw [KC.U6Three.getD_lt (by rw [List.length_map]; exact hs), List.getElem_map]
+  rw [e1, KC.U6Three.getD_lt (by rw [List.length_map]; exact ht), List.getElem_map, KC.U6Three.getD_lt hs,
+    KC.U6Three.getD_lt ht]
 
 theorem getD_lt_of_all {l : List Nat} {s : Nat} (h : l.all (· < 1395) = true) (hs : s < l.length) :
     l.getD s 0 < 1395 := by
-  rw [getD_of_lt hs]
+  rw [KC.U6Three.getD_lt hs]
   exact of_decide_eq_true (List.all_eq_true.mp h _ (List.getElem_mem hs))
 
 theorem rankOK_of {R : Nat} {rr cc inv : Array Nat}
@@ -254,11 +234,11 @@ theorem rankOK_of {R : Nat} {rr cc inv : Array Nat}
           (inv.toList.getD t 0).testBit u)) false := by
     refine congrArg (fun f => List.foldl f false (List.range 21)) ?_
     funext acc t
-    rw [get0 rr s, get0 cc t, get0 inv t]
+    rw [get!_nat rr s, get!_nat cc t, get!_nat inv t]
     by_cases ht : t < 21
     · rw [relB_eq (getD_lt_of_all h4 (by omega)) (getD_lt_of_all h5 (by omega)),
         distMat_get (by omega) (by omega)]
-    · rw [getD_of_ge (l := inv.toList) (by omega)]
+    · rw [KC.U6Three.getD_ge (l := inv.toList) (by omega)]
       simp only [Nat.zero_testBit, Bool.and_false, Bool.xor_false]
   rw [e]
   exact hsu
@@ -276,7 +256,7 @@ theorem chkRank_of_K (h : chkRankK = true) : chkRank = true := by
   unfold rankWitK at hw
   simp only [Bool.and_eq_true, beq_iff_eq] at hw
   obtain ⟨⟨⟨⟨⟨w1, w2⟩, w3⟩, w4⟩, w5⟩, w6⟩ := hw
-  rw [get0 rankRels r, getA rankRows r, getA rankCols r, getA rankInv r]
+  rw [get!_nat rankRels r, arr_get! rankRows r, arr_get! rankCols r, arr_get! rankInv r]
   exact rankOK_of w1 w2 w3 w4 w5 w6
 
 theorem chkSpanW_of_K (h : chkSpanWK = true) : chkSpanW = true := by
@@ -294,7 +274,17 @@ theorem chkSpanW_of_K (h : chkSpanWK = true) : chkSpanW = true := by
   rw [em]
   rw [List.all_eq_true] at h4 ⊢
   intro m hm
-  rw [get0 spanCoef m]
+  rw [get!_nat spanCoef m]
   exact h4 m hm
 
 end CFSG.SmithL6.Kernel
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.L6
+open CFSG.SmithL6
+
+public theorem adjM_eq' {i j : Nat} (hi : i < 1395) (hj : j < 1395) : adjM i j = adjW i j := by
+  simp only [adjM, adjW, CFSG.SmithL6.Kernel.maskArr_get hi, CFSG.SmithL6.Kernel.maskArr_get hj]
+
+end CFSG.GF2Type.SmithTypeE.L6

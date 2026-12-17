@@ -33,7 +33,7 @@ theorem not_central_of_mem_Mbar {t : S.O} (htM : t ∈ S.Mbar) (ht2 : t * t = 1)
     rw [e]
     exact zpow_mem (mem_zpowers t) k⟩
   have h0 := S5.eq_bot_of_isSubnormal_Mbar S
-    (CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle hN) hz
+    (Quasithin.A3.subnormal_of_normal hle hN) hz
   have h1 := mem_zpowers t
   rw [h0, mem_bot] at h1
   exact ht1 h1

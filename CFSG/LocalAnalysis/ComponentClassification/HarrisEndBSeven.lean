@@ -54,7 +54,7 @@ theorem seven (hJ : JLayer hs π)
   obtain ⟨m, -, ⟨e⟩⟩ := hs.setup.dihedral
   have hm := hs.factorization_card_KBar hJ.h412 e
   rw [hK, show (168 : ℕ) = 2 ^ 3 * 21 by norm_num, Nat.factorization_mul (by norm_num)
-    (by norm_num), Finsupp.add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
+    (by norm_num), add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)] at hm
   subst hm
   exact ⟨hK, hp7, hf, ⟨e⟩⟩

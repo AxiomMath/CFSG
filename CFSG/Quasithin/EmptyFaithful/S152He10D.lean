@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.C2PushLift
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.EmptyFaithful.S152He9A5
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -21,18 +23,10 @@ theorem perm_fixed_pt_unique :
     ∀ v : Equiv.Perm (Fin 5), v ^ 2 = 1 → v ≠ 1 → Equiv.Perm.sign v = 1 →
       ∃ p, v p = p ∧ ∀ q, v q = q → q = p := by decide +kernel
 
-theorem perm_even_four_two :
-    ∀ v : Equiv.Perm (Fin 5), Equiv.Perm.sign v = 1 → v ^ 4 = 1 → v ^ 2 = 1 := by decide +kernel
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have : Nontrivial (Fin 5) := Fin.nontrivial_iff_two_le.2 (by norm_num)
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem card_dvd_four_of_two_subgroup {V : Subgroup (Equiv.Perm (Fin 5))}
     (hVA : V ≤ alternatingGroup (Fin 5)) (hV2 : IsPGroup 2 V) : Nat.card V ∣ 4 := by
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 hV2
-  have hdvd : Nat.card V ∣ 60 := card_alternatingGroup_five ▸ Subgroup.card_dvd_of_le hVA
+  have hdvd : Nat.card V ∣ 60 := card_alternatingGroup_fin_five ▸ Subgroup.card_dvd_of_le hVA
   rw [ha] at hdvd ⊢
   have : 2 ^ a ∣ 4 * 15 := by simpa using hdvd
   have hcop : Nat.Coprime (2 ^ a) 15 := Nat.Coprime.pow_left _ (by norm_num)
@@ -52,7 +46,7 @@ theorem perm_five_eq_one_of_normalizes (c : Equiv.Perm (Fin 5)) (hc : c ^ 5 = 1)
     have h2 : (⟨v, hvV⟩ : ↥V) ^ 4 = 1 := by rw [ht, pow_mul, h1, one_pow]
     simpa using congrArg Subtype.val h2
   have hvsign : Equiv.Perm.sign v = 1 := (Equiv.Perm.mem_alternatingGroup.mp (hVA hvV))
-  have hv2 : v ^ 2 = 1 := perm_even_four_two v hvsign hv4
+  have hv2 : v ^ 2 = 1 := pow_four_imp_pow_two v hvsign hv4
   obtain ⟨p, hp, hpu⟩ := perm_fixed_pt_unique v hv2 hv1 hvsign
   have hconj : ∀ n : ℕ, c ^ n * v * (c ^ n)⁻¹ ∈ V := by
     intro n
@@ -142,14 +136,14 @@ theorem exists_rho {G₀ K : Subgroup G} (hKG : K ≤ G₀) (hKn : (K.subgroupOf
       (∀ (y : OTwoQuot G₀) (hy : y ∈ imageOTwoQuot G₀ K),
         ρ y = ((e ⟨y, hy⟩ : ↥(alternatingGroup (Fin 5))) : Equiv.Perm (Fin 5))) ∧
       ∀ g : OTwoQuot G₀, ρ g = 1 → ∀ y ∈ imageOTwoQuot G₀ K, g * y = y * g := by
-  have hKsub : IsSubnormal K G₀ := A4.subnormal_of_normal hKG hKn
+  have hKsub : IsSubnormal K G₀ := A3.subnormal_of_normal hKG hKn
   obtain ⟨e1⟩ := C2Push.nonempty_mulEquiv_pCore_quotient_imageOTwoQuot hKsub
   obtain ⟨eA⟩ := hA5
   let eOpen : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* OTwoQuot K :=
     QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K 2)
   let e : ↥(imageOTwoQuot G₀ K) ≃* ↥(alternatingGroup (Fin 5)) := e1.symm.trans (eOpen.trans eA)
   have hKhn : (imageOTwoQuot G₀ K).Normal := hKn.map _ (QuotientGroup.mk'_surjective _)
-  obtain ⟨π, hπ1, hπ2⟩ := CFSG.RankThree.PartOne.TerminalPerm.exists_pi_of_equiv
+  obtain ⟨π, hπ1, hπ2⟩ := OddStandard.Seitz77.exists_perm_hom_of_equiv_alt
     (Γ := ⊤) (Y := imageOTwoQuot G₀ K) e le_top (fun g _ y hy => hKhn.conj_mem y hy g)
   refine ⟨π.comp (Subgroup.topEquiv (G := OTwoQuot G₀)).symm.toMonoidHom, e, fun y hy => hπ1 y hy, ?_⟩
   intro g hg y hy
@@ -174,7 +168,7 @@ theorem not_le_pCoreOf_of_sylow {G₀ K R : Subgroup G} (hKG : K ≤ G₀)
   have hsub : (pCoreOf 2 K).subgroupOf K = CFSG.Open.pCore 2 ↥K :=
     Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
   have h60 : Nat.card (OTwoQuot K) = 60 := by
-    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_five]
+    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_fin_five]
   have hodd := hRK.2.2
   rw [heq, hsub] at hodd
   apply hodd

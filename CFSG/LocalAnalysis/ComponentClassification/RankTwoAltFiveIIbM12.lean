@@ -2,7 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbQ
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFivePoints
-public import CFSG.GH74.M12.AscFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.Quasithin.Recognition.M12AscMain
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -19,10 +22,10 @@ variable {G : Type*} [Group G]
 theorem ptOf_zpow_mul {z : G} (k : ℕ) (u : G) : ptOf z (z ^ k * u) = ptOf z u := by
   apply le_antisymm
   · refine sup_le le_sup_left (zpowers_le.mpr ?_)
-    exact mul_mem (pow_mem (mem_sup_left (mem_zpowers z)) k) (mem_sup_right (mem_zpowers u))
+    exact mul_mem (pow_mem (Subgroup.mem_sup_left (mem_zpowers z)) k) (Subgroup.mem_sup_right (mem_zpowers u))
   · refine sup_le le_sup_left (zpowers_le.mpr ?_)
-    have hm : z ^ k * u ∈ ptOf z (z ^ k * u) := mem_sup_right (mem_zpowers _)
-    have hz : z ∈ ptOf z (z ^ k * u) := mem_sup_left (mem_zpowers z)
+    have hm : z ^ k * u ∈ ptOf z (z ^ k * u) := Subgroup.mem_sup_right (mem_zpowers _)
+    have hz : z ∈ ptOf z (z ^ k * u) := Subgroup.mem_sup_left (mem_zpowers z)
     have := mul_mem (inv_mem (pow_mem hz k)) hm
     rwa [inv_mul_cancel_left] at this
 
@@ -146,17 +149,17 @@ theorem pt_injective : Function.Injective hC.pt := by
     | rfl
     | exfalso
   · exact key D8D8.hasVec_v D8D8.hasVec_c hv2 hzv (by decide) (by decide) (by decide)
-      ((show ptOf z₀ v = ptOf z₀ c₁ from e') ▸ mem_sup_right (mem_zpowers c₁))
+      ((show ptOf z₀ v = ptOf z₀ c₁ from e') ▸ Subgroup.mem_sup_right (mem_zpowers c₁))
   · exact key D8D8.hasVec_v hC.hasVec_vc hv2 hzv (by decide) (by decide) (by decide)
-      ((show ptOf z₀ v = ptOf z₀ (v * c₁) from e') ▸ mem_sup_right (mem_zpowers (v * c₁)))
+      ((show ptOf z₀ v = ptOf z₀ (v * c₁) from e') ▸ Subgroup.mem_sup_right (mem_zpowers (v * c₁)))
   · exact key D8D8.hasVec_c D8D8.hasVec_v hc2 hzc (by decide) (by decide) (by decide)
-      ((show ptOf z₀ c₁ = ptOf z₀ v from e') ▸ mem_sup_right (mem_zpowers v))
+      ((show ptOf z₀ c₁ = ptOf z₀ v from e') ▸ Subgroup.mem_sup_right (mem_zpowers v))
   · exact key D8D8.hasVec_c hC.hasVec_vc hc2 hzc (by decide) (by decide) (by decide)
-      ((show ptOf z₀ c₁ = ptOf z₀ (v * c₁) from e') ▸ mem_sup_right (mem_zpowers (v * c₁)))
+      ((show ptOf z₀ c₁ = ptOf z₀ (v * c₁) from e') ▸ Subgroup.mem_sup_right (mem_zpowers (v * c₁)))
   · exact key hC.hasVec_vc D8D8.hasVec_v hvc2 hzvc (by decide) (by decide) (by decide)
-      ((show ptOf z₀ (v * c₁) = ptOf z₀ v from e') ▸ mem_sup_right (mem_zpowers v))
+      ((show ptOf z₀ (v * c₁) = ptOf z₀ v from e') ▸ Subgroup.mem_sup_right (mem_zpowers v))
   · exact key hC.hasVec_vc D8D8.hasVec_c hvc2 hzvc (by decide) (by decide) (by decide)
-      ((show ptOf z₀ (v * c₁) = ptOf z₀ c₁ from e') ▸ mem_sup_right (mem_zpowers c₁))
+      ((show ptOf z₀ (v * c₁) = ptOf z₀ c₁ from e') ▸ Subgroup.mem_sup_right (mem_zpowers c₁))
 
 @[expose] noncomputable def ptEquiv : Fin 3 ≃ points (E₁d z₀ v c₁) z₀ :=
   Equiv.ofBijective hC.pt ⟨hC.pt_injective, hC.pt_surjective⟩
@@ -296,7 +299,7 @@ theorem pCore_eq : CFSG.pCore 2 ↥C = (Qd z₀ v t a c₁).subgroupOf C := by
   apply le_antisymm
   · refine sSup_le fun M ⟨hMn, hM2⟩ => ?_
     have : (M.map hC.psi).Normal := hMn.map hC.psi hC.psi_surjective
-    have hbot := CFSG.GH74.M12.Hyp.eq_bot_of_normal_isPGroup_perm_three (M.map hC.psi)
+    have hbot := normal_isPGroup_perm_three_eq_bot (M.map hC.psi)
       (hM2.map _)
     rw [← hC.ker_psi]
     intro m hm
@@ -334,7 +337,7 @@ theorem map_conj_K₁_eq {g : G} (hg : g ∈ normalizer (Qd z₀ v t a c₁ : Se
     rw [← hC.d8.hasVec_unique hw hxw'] at hw'
     have key : ∀ w : Fin 4 → ZMod 2, inW₁ w → inW₂ w → w = 0 := by decide
     have hz := (hC.d8.hasVec_mem_zpowers_iff hw).mpr (key w hw1 hw')
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hC.d8.z_sq hz with e | e
+    rcases mem_zpowers_involution hC.d8.z_sq hz with e | e
     · have : v * t = 1 := by
         have := congrArg (fun x => g⁻¹ * x * g) e
         simpa [mul_assoc] using this
@@ -526,9 +529,9 @@ theorem centralizer_three {x : ↥C} (hx : orderOf x = 3) {q : ↥C}
   have hsome : ∃ i, Cq (hC.ptEquiv i) := by
     have hv := hC.d8.commutator_mem hq D8D8.v_mem_Q
     have hc := hC.d8.commutator_mem hq D8D8.c_mem_Q
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hC.d8.z_sq hv with ev | ev
+    rcases mem_zpowers_involution hC.d8.z_sq hv with ev | ev
     · exact ⟨0, hCq_pt 0 rfl (hcomm_of ev)⟩
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hC.d8.z_sq hc with ec | ec
+    rcases mem_zpowers_involution hC.d8.z_sq hc with ec | ec
     · exact ⟨1, hCq_pt 1 rfl (hcomm_of ec)⟩
     refine ⟨2, hCq_pt 2 rfl (hcomm_of ?_)⟩
     have e1 : (q : G) * v * (q : G)⁻¹ = z₀ * v := by
@@ -551,10 +554,10 @@ theorem centralizer_three {x : ↥C} (hx : orderOf x = 3) {q : ↥C}
     · rw [← rho_apply_pt, ← rho_apply_pt]
       exact hinv _ (hinv _ hi₀)
   have hqv : (q : G) * v = v * q := by
-    have h0 : v ∈ ((hC.pt 0 : points _ _) : Subgroup G) := mem_sup_right (mem_zpowers v)
+    have h0 : v ∈ ((hC.pt 0 : points _ _) : Subgroup G) := Subgroup.mem_sup_right (mem_zpowers v)
     exact ((mem_centralizer_iff.mp (hall 0 h0)) _ rfl)
   have hqc : (q : G) * c₁ = c₁ * q := by
-    have h1 : c₁ ∈ ((hC.pt 1 : points _ _) : Subgroup G) := mem_sup_right (mem_zpowers c₁)
+    have h1 : c₁ ∈ ((hC.pt 1 : points _ _) : Subgroup G) := Subgroup.mem_sup_right (mem_zpowers c₁)
     exact ((mem_centralizer_iff.mp (hall 1 h1)) _ rfl)
   have hqE : (q : G) ∈ E₁d z₀ v c₁ := hC.cent_E₁ q q.2 hqv hqc
   by_contra hnz
@@ -578,7 +581,7 @@ theorem localHyp : CFSG.GH74.M12.Hyp.LocalHyp ↥C hC.zC where
   card_core := by rw [hC.pCore_eq]; exact hC.card_Q_subgroupOf
   extraspecial := by
     rw [hC.pCore_eq]
-    exact CFSG.GH74.M12.Hyp.isExtraspecial_of_mulEquiv (subgroupOfEquivOfLe hC.Q_le).symm
+    exact ASVolI.a1b4_isExtraspecial_of_mulEquiv (subgroupOfEquivOfLe hC.Q_le).symm
       hC.d8.isExtraspecial_Q
   quotient_S3 := ⟨(QuotientGroup.quotientMulEquivOfEq (hC.pCore_eq.trans hC.ker_psi.symm)).trans
     (QuotientGroup.quotientKerEquivOfSurjective hC.psi hC.psi_surjective)⟩
@@ -703,7 +706,7 @@ theorem asc03Hyp : CFSG.GH74.M12.Asc03Hyp ↥X ⟨z₀, h.z₀_mem⟩ ∧
 theorem isSporadic_M12
     (hX : IsSimpleGroup ↥X) :
     CFSG.Blueprint.NativeSporadic.IsSporadic ↥X .M12 :=
-  CFSG.GH74.M12.s_asc03_simple ↥X hX _ h.asc03Hyp.1 h.asc03Hyp.2
+  CFSG.Quasithin.s_Asc03_simple ↥X hX _ h.asc03Hyp.1 h.asc03Hyp.2
 
 end IIbCz0
 

@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.S1.QuatRank
 public import CFSG.GH74.KGH
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSourceUnitary
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -46,7 +48,7 @@ theorem component_type_of_gen4
   have hnonab : ∃ a b : ↥M ⧸ center ↥M, a * b ≠ b * a := hM.2.2
   have heven := even_card_of_nonabelian_simple hnonab
   have hlow : 2 ≤ CFSG.Open.twoRank (↥M ⧸ center ↥M) :=
-    CFSG.Milestones.lr_nonabelian_simple_two_rank_lower_bound (↥M ⧸ center ↥M) hnonab heven
+    Assembly.LowTwoRank.two_le_twoRank (↥M ⧸ center ↥M) hnonab heven
   have hup := twoRank_le_two_of_quaternion_centralizer hY φ hφ hcent
   have hrank : CFSG.Open.twoRank (↥M ⧸ center ↥M) = 2 := le_antisymm hup hlow
   have hbigS : 62400 < Nat.card (↥M ⧸ center ↥M) :=
@@ -72,7 +74,7 @@ theorem component_type_of_gen4
       rw [hord] at hodd
       exact absurd hodd (by decide)
     have hτinj : Function.Injective τ :=
-      OddSelector.injective_of_quaternion τ hτ
+      CatLeafProof.injective_of_quaternion_a_two τ hτ
     exact OddSelector.not_psl_two_odd_of_quaternion τ hτinj hp2 h
   · exact Or.inl ⟨p, f, hp, hp2, hf, h⟩
   · exact Or.inr ⟨p, f, hp, hp2, hf, h⟩
@@ -86,13 +88,13 @@ theorem component_type_of_gen4
     obtain ⟨e⟩ := h
     have : Nat.card (↥M ⧸ center ↥M) = 2520 := by
       rw [Nat.card_congr e.toEquiv]
-      exact UnbalancingLocal.card_alternating_seven
+      exact card_alt7
     omega
   · exfalso
     obtain ⟨e⟩ := h
     have : Nat.card (↥M ⧸ center ↥M) = 7920 := by
       rw [Nat.card_congr e.toEquiv]
-      exact Semidihedral.GL2Recognition.card_lowTwoRankStatedM11
+      exact CFSG.Semidihedral.GL2Recognition.card_statedM11
     omega
 
 end CFSG.GH74.Generic.S1

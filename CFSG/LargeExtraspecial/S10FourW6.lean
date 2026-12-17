@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S10EightK
 public import CFSG.LargeExtraspecial.S10FourN
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -133,7 +135,7 @@ theorem StronglyClosedL.fix_Vt_of_conj_six (hSC : StronglyClosedL S g t)
     have h3 := F.qf_add' (orbV X.haQ X.ht hk₁) d
     rw [← hsum, hQ2, hQ1, hQd, zero_add] at h3
     have hβd : beta X.H X.C X.ht X.ht1 X.hVQ (orbV X.haQ X.ht hk₁) d = 1 := by
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases
+      rcases zmod2_cases
         (beta X.H X.C X.ht X.ht1 X.hVQ (orbV X.haQ X.ht hk₁) d) with h | h
       · rw [h] at h3
         exact absurd h3 (by decide)
@@ -173,7 +175,7 @@ theorem StronglyClosedL.fix_Vt_of_conj_six (hSC : StronglyClosedL S g t)
       rw [finrank_span_singleton hd0]
       exact hK1
     rw [hspan] at hvK
-    rcases mem_span_singleton_zmod2.mp hvK with h | h
+    rcases mem_span_singleton_iff.mp hvK with h | h
     · exact Or.inl (sub_eq_zero.mp h)
     · exact Or.inr (by rw [← h]; abel)
   obtain ⟨tV, htV⟩ : ∃ tV : Vt S g t →ₗ[ZMod 2] Vt S g t,
@@ -215,9 +217,9 @@ theorem StronglyClosedL.fix_Vt_of_conj_six (hSC : StronglyClosedL S g t)
       have := apply_mem_orbit_of_commute X ht'M hcomm h
       rwa [hinvol] at this
     rw [F.mem_orbit_iff htv0, F.mem_orbit_iff hv0] at hiff
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (qf (F.φ v)) with h | h
+    rcases zmod2_cases (qf (F.φ v)) with h | h
     · rw [h, hiff.2 h]
-    · rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (qf (F.φ (tV v))) with h' | h'
+    · rcases zmod2_cases (qf (F.φ (tV v))) with h' | h'
       · rw [hiff.1 h'] at h
         exact absurd h (by decide)
       · rw [h, h']

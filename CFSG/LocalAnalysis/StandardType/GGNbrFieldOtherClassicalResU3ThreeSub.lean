@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHypCentral
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GUniMat
 public import CFSG.LieType.Steinberg.CentralExt.SUOddClosed
 import CFSG.RankThree.PartOne.S15K.CentralCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -34,46 +37,19 @@ section Mat
 
 variable {k : Type} [Field k]
 
-theorem dq_ne_U3Three {m : ℕ} (hm : 2 ≤ m) : ((3 : ℕ), 2 ^ m) ≠ (3, 2) := by
-  intro h
-  have h2 : 2 ^ m = 2 := congrArg Prod.snd h
-  have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  omega
-
-theorem scalar_eq_diagHom_U3Three (c : kˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) c = diagHom 3 (fun _ => c) := by
-  apply Units.ext
-  rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-
 theorem diagHom_eq_scalar_U3Three {σ : Fin 3 → kˣ} (hσ : ∀ a b, σ a = σ b) :
     diagHom 3 σ = Matrix.GeneralLinearGroup.scalar (Fin 3) (σ 0) := by
-  rw [scalar_eq_diagHom_U3Three]
+  rw [SectionRank.OddCover.scalar_eq_diagHom]
   congr 1
   funext a
   exact hσ a 0
-
-theorem scalar_mul_comm_U3Three (c : kˣ) (X : GL (Fin 3) k) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) c * X =
-      X * Matrix.GeneralLinearGroup.scalar (Fin 3) c :=
-  TypeA.PGLTor.scalar_mul_comm c X
-
-theorem conj_scalar_U3Three (P : GL (Fin 3) k) (c : kˣ) :
-    P⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin 3) c * P =
-      Matrix.GeneralLinearGroup.scalar (Fin 3) c := by
-  rw [mul_assoc, scalar_mul_comm_U3Three, ← mul_assoc, inv_mul_cancel, one_mul]
 
 theorem eq_scalar_of_conj_U3Three {P X : GL (Fin 3) k} {c : kˣ}
     (h : P⁻¹ * X * P = Matrix.GeneralLinearGroup.scalar (Fin 3) c) :
     X = Matrix.GeneralLinearGroup.scalar (Fin 3) c := by
   calc X = P * (P⁻¹ * X * P) * P⁻¹ := by group
     _ = Matrix.GeneralLinearGroup.scalar (Fin 3) c := by
-      rw [h, mul_assoc, scalar_mul_comm_U3Three, ← mul_assoc, mul_inv_cancel, one_mul]
-
-theorem coe_scalar_mul_U3Three (c : kˣ) (X : GL (Fin 3) k) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin 3) c * X : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) =
-      (c : k) • (X : Matrix (Fin 3) (Fin 3) k) := by
-  rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.smul_eq_diagonal_mul]
+      rw [h, mul_assoc, km4_scalar_comm, ← mul_assoc, mul_inv_cancel, one_mul]
 
 theorem eq_one_of_smul_eq_U3Three {c : k} {v : Fin 3 → k} (hv : v ≠ 0) (h : c • v = v) : c = 1 := by
   obtain ⟨t, ht⟩ : ∃ t, v t ≠ 0 := by
@@ -96,12 +72,6 @@ theorem scalar_eq_one_of_fix_U3Three {c : kˣ} {v : Fin 3 → k} (hv : v ≠ 0)
     simpa using this
   exact Units.ext (eq_one_of_smul_eq_U3Three hv h')
 
-theorem det_scalar_U3Three (c : kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) k) :
-      Matrix (Fin 3) (Fin 3) k).det = (c : k) ^ 3 := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-    Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-
 end Mat
 
 section Proj
@@ -116,7 +86,7 @@ theorem exists_scalar_of_projConj_eq_one_U3Three (hk : Nat.card k = (2 ^ m) ^ 2)
     (h3 : 3 ∣ 2 ^ m + 1) {M : N₀} (hM : ρ₀ M = 1) :
     ∃ c : kˣ, (M : GL (Fin 3) k) = Matrix.GeneralLinearGroup.scalar (Fin 3) c := by
   have h₀ := TableBU.unitaryFieldData_of_card hk (by omega)
-  obtain ⟨c, hc⟩ := TableBUE.mem_scalars_of_projConj_eq_one h₀ hk le_rfl (dq_ne_U3Three hm)
+  obtain ⟨c, hc⟩ := TableBUE.mem_scalars_of_projConj_eq_one h₀ hk le_rfl (three_pair_ne hm)
     Nat.prime_three h3 hM
   exact ⟨c, hc.symm⟩
 
@@ -159,7 +129,7 @@ theorem act_of_lift_U3Three (hk : Nat.card k = (2 ^ m) ^ 2) (hm : 2 ≤ m) {L'' 
     a (α s) = α ((LargeEvenSUGroup (Fin 3) k (2 ^ m)).normalizerMonoidHom M s) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hperf : Group.IsPerfect H₀ :=
-    CFSG.ClassicalGroups.Unitary.isPerfect_statedSU (p := 2) (f := m) hk le_rfl (dq_ne_U3Three hm)
+    CFSG.ClassicalGroups.Unitary.isPerfect_statedSU (p := 2) (f := m) hk le_rfl (three_pair_ne hm)
   refine CFSG.RankThree.PartOne.S15K.eq_of_perfect_of_map_eq ψ hker hperf
     ((a : L'' ≃* L'').toMonoidHom.comp α)
     (α.comp ((LargeEvenSUGroup (Fin 3) k (2 ^ m)).normalizerMonoidHom M).toMonoidHom)
@@ -175,7 +145,7 @@ theorem regU3Three_of_partner_GL [CharP k 2] {ω : k} (hω : ω ^ 2 + ω + 1 = 0
     (hζ : B * B₀ = Matrix.GeneralLinearGroup.scalar (Fin 3) ζ * (B₀ * B)) (hζ1 : ζ ≠ 1) :
     RegU3Three (B₀ : Matrix (Fin 3) (Fin 3) k) := by
   have hdet := congrArg (fun g : GL (Fin 3) k => (g : Matrix (Fin 3) (Fin 3) k).det) hζ
-  simp only [Units.val_mul, Matrix.det_mul, det_scalar_U3Three] at hdet
+  simp only [Units.val_mul, Matrix.det_mul, det_scalar_val] at hdet
   have hne : (B : Matrix (Fin 3) (Fin 3) k).det * (B₀ : Matrix (Fin 3) (Fin 3) k).det ≠ 0 :=
     mul_ne_zero ((Matrix.isUnit_iff_isUnit_det _).mp B.isUnit).ne_zero
       ((Matrix.isUnit_iff_isUnit_det _).mp B₀.isUnit).ne_zero
@@ -236,7 +206,7 @@ theorem reg_or_frame_U3Three (h₀ : UnitaryFieldData 2 m k) (hk : Nat.card k = 
     rwa [Units.val_mul, Units.val_mul, coe_diagHom] at h1
   set X : GL (Fin 3) k := Matrix.GeneralLinearGroup.scalar (Fin 3) e₀⁻¹ * B₀ with hXdef
   have hcomm₀ : Commute (Matrix.GeneralLinearGroup.scalar (Fin 3) e₀⁻¹) B₀ :=
-    scalar_mul_comm_U3Three e₀⁻¹ B₀
+    km4_scalar_comm e₀⁻¹ B₀
   have hX3 : X ^ 3 = 1 := by
     rw [hXdef, hcomm₀.mul_pow, he₀, ← map_pow, ← map_mul, inv_pow, inv_mul_cancel, map_one]
   have hXU : X ∈ primeFormUnitary h₀ (idGram k 3) :=
@@ -273,7 +243,7 @@ theorem reg_or_frame_U3Three (h₀ : UnitaryFieldData 2 m k) (hk : Nat.card k = 
     have h1 := eq_scalar_of_conj_U3Three (hσ₁.trans (diagHom_eq_scalar_U3Three hc))
     apply hB₀s (e₀ * σ₁ 0)
     rw [hB₀X, h1, ← map_mul]
-  obtain ⟨i, hi⟩ := exists_odd_U3Three hinj₁ hnc₁
+  obtain ⟨i, hi⟩ := exists_simple_entry hinj₁ hnc₁
   set v : Fin 3 → k := (Q₁ : Matrix (Fin 3) (Fin 3) k) *ᵥ Pi.single i 1 with hvdef
   have hv0 : v ≠ 0 := by
     intro h
@@ -288,7 +258,7 @@ theorem reg_or_frame_U3Three (h₀ : UnitaryFieldData 2 m k) (hk : Nat.card k = 
         ∃ c : kˣ, (B : Matrix (Fin 3) (Fin 3) k) *ᵥ v = (c : k) • v := by
     intro B hB hBA hBgu
     have hBX : B * X = X * B := by
-      rw [hXdef, ← mul_assoc, ← scalar_mul_comm_U3Three, mul_assoc, hcomm B hB hBA hBgu,
+      rw [hXdef, ← mul_assoc, ← km4_scalar_comm, mul_assoc, hcomm B hB hBA hBgu,
         mul_assoc]
     set Mc : Matrix (Fin 3) (Fin 3) k := ((Q₁⁻¹ * B * Q₁ : GL (Fin 3) k) :
       Matrix (Fin 3) (Fin 3) k) with hMcdef
@@ -424,9 +394,9 @@ theorem reg_or_frame_U3Three (h₀ : UnitaryFieldData 2 m k) (hk : Nat.card k = 
     calc Q₂⁻¹ * B * Q₂ = (Q₂⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin 3) c * Q₂) *
           (Q₂⁻¹ * Y * Q₂) := by rw [hBY]; group
       _ = Matrix.GeneralLinearGroup.scalar (Fin 3) c * diagHom 3 τY := by
-          rw [conj_scalar_U3Three, hτY]
+          rw [RankThree.PartTwo.Sec15.Proof1513Res2.inv_mul_scalar_mul, hτY]
       _ = diagHom 3 (fun t => c * τY t) := by
-          rw [scalar_eq_diagHom_U3Three, ← map_mul]
+          rw [SectionRank.OddCover.scalar_eq_diagHom, ← map_mul]
           rfl
   obtain ⟨σ, hσ⟩ := hdiagAll B₀ hB₀N hB₀A hB₀
   by_cases hinj : Function.Injective σ
@@ -461,7 +431,7 @@ theorem ggTorusNoLineTwoKX_u3Three
   have h₀ : UnitaryFieldData 2 m k := TableBU.unitaryFieldData_of_card hk (by omega)
   have : CharP k 2 := h₀.charP
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hdq := dq_ne_U3Three hm
+  have hdq := three_pair_ne hm
   have hN := TableBUE.gu_subset_normalizer (d := 3) h₀
   obtain ⟨ω, hω⟩ := exists_omega_U3Three h₀ h3
   have : Finite H₀ := Finite.of_injective
@@ -543,7 +513,7 @@ theorem ggTorusNoLineTwoKX_u3Three
   set cP : MulAut (GL (Fin 3) k) := MulAut.conj P⁻¹ with hcPdef
   have hcP : ∀ X, cP X = P⁻¹ * X * P := fun X => by rw [hcPdef, MulAut.conj_apply, inv_inv]
   have hcPs : ∀ c : kˣ, cP (Matrix.GeneralLinearGroup.scalar (Fin 3) c) =
-      Matrix.GeneralLinearGroup.scalar (Fin 3) c := fun c => by rw [hcP, conj_scalar_U3Three]
+      Matrix.GeneralLinearGroup.scalar (Fin 3) c := fun c => by rw [hcP, RankThree.PartTwo.Sec15.Proof1513Res2.inv_mul_scalar_mul]
   set τ : Equiv.Perm (Fin 3) := Equiv.swap u v with hτ
   have hτmem : permGL τ ∈ CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 m k 3 :=
     CFSG.LocalAnalysis.GLTheoremA.T156.Uni.permGL_mem_su τ
@@ -562,7 +532,7 @@ theorem ggTorusNoLineTwoKX_u3Three
     have hsa' : Bf a ha ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) sa := hsa
     have hσa3 : ∀ t, σa t ^ 3 = sa := by
       have h1 : diagHom 3 (σa ^ 3) = diagHom 3 (fun _ => sa) := by
-        rw [map_pow, ← hσa, ← map_pow, hsa', hcPs, scalar_eq_diagHom_U3Three]
+        rw [map_pow, ← hσa, ← map_pow, hsa', hcPs, SectionRank.OddCover.scalar_eq_diagHom]
       intro t
       exact congrFun (diagHom_injective 3 h1) t
     rw [act_of_lift_U3Three hk hm hker hα ⟨Bf a ha, hN (hBgu a ha)⟩ (hBind a ha) w, ← map_inv,
@@ -626,7 +596,7 @@ theorem ggTorusNoLineTwoKX_u3Three
     have h3' : diagHom 3 (σ ^ t) = diagHom 3 ((fun _ => z) * (σ ∘ τ.symm)) := by
       have h4 := congrArg cP hz'
       rw [map_zpow, hσ', map_mul, hcPs, map_mul, map_mul, map_inv, hcPw, hσ',
-        permGL_mul_diagHom_mul_inv, scalar_eq_diagHom_U3Three, ← map_zpow, ← map_mul] at h4
+        permGL_mul_diagHom_mul_inv, SectionRank.OddCover.scalar_eq_diagHom, ← map_zpow, ← map_mul] at h4
       exact h4
     apply not_forall_swap_U3Three hninj huv z⁻¹ t
     intro i

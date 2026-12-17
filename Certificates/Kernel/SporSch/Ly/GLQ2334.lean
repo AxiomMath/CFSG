@@ -7,6 +7,7 @@ public import Certificates.Kernel.SporSch.Ly.GLQCands
 public import Certificates.Kernel.SporSch.Ly.GLQInvo
 public import CFSG.Certificates.Kernel.SporSch.LyGLQTable
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.SporSch.LySylPBfs
 
 public section
 
@@ -26,7 +27,7 @@ theorem tab_eq : mulTabOf 256 (sylowBFS (sylowGens (cStarArr (U B4))) 256).2.1
     (sylowBFS (sylowGens (cStarArr (U B4))) 256).2.2.1
     (sylowBFS (sylowGens (cStarArr (U B4))) 256).2.2.2 = TBL LySt.MT 256 := by
   have hpl : ∀ j < 256, plOK LySy.W LySt.PL 256 j = true := fun j hj => allN_spec LySt.plAll j hj
-  have hB := bfs_sound (kg := 6) (c := 256) (cap := 256) (nS := 32) (Hh := 8) (UG := LySy.UG)
+  have hB := SporSch.LySylP.Bfs.bfs_sound (kg := 6) (c := 256) (cap := 256) (nS := 32) (Hh := 8) (UG := LySy.UG)
     (E := LySy.E) (W := LySy.W) (PL := LySt.PL) (SO := LySy.ST) (SOI := LySy.SIT) (C := LySy.C)
     consts (fun k hk => hv (vUGk hk)) (fun i hi => hv (vEi hi)) (Nat.eq_of_beq_eq_true LySy.e0)
     (by decide) (fun i hi => allN_spec LySy.srt i hi) rfl rfl rfl (Nat.eq_of_beq_eq_true LySy.c0)

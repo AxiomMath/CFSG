@@ -95,3 +95,9 @@ theorem tblEq_eq_wEq :
 end CFSG.KD.TwoHS
 
 end
+
+namespace CFSG.KD.TwoHS
+
+public theorem cPc {p q : Nat} (hp : Cn p) (hq : Cn q) : Cn (pc p q) := CFSG.KC.BfsPin.canonK_pcomp hp hq
+
+end CFSG.KD.TwoHS

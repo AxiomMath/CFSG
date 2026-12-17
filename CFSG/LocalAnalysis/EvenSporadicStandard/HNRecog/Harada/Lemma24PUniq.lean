@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24E
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] {ι : Elem2 6 →* G} {a : G}
-
-private lemma coordElt_injective {ι : Elem2 6 →* G} (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
 
 private lemma induced_fixes {B : Subgroup G} (hι : Function.Injective ι)
     (hBab : IsMulCommutative B) {g : Equiv.Perm V6} (hg : g ∈ indGroup ι B) {v : V6}

@@ -15,28 +15,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem mem_conj_iff {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold conjugate
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-theorem card_conj (H : Subgroup G) (g : G) : Nat.card ↥(conjugate H g) = Nat.card ↥H :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective _ _ (MulAut.conj g⁻¹).injective).toEquiv).symm
-
-theorem centralizer_conj' (z g : G) :
-    centralizer ({g⁻¹ * z * g} : Set G) = conjugate (centralizer ({z} : Set G)) g := by
-  ext x
-  rw [mem_conj_iff, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x * g⁻¹ * z = g * (x * (g⁻¹ * z * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * z * g) * x) * g⁻¹ := by rw [h]
-      _ = z * (g * x * g⁻¹) := by group
-  · intro h
-    calc x * (g⁻¹ * z * g) = g⁻¹ * (g * x * g⁻¹ * z) * g := by group
-      _ = g⁻¹ * (z * (g * x * g⁻¹)) * g := by rw [h]
-      _ = (g⁻¹ * z * g) * x := by group
-
 theorem normalizer_eq_of_coatom [IsSimpleGroup G] {M D : Subgroup G} (hM : IsCoatom M)
     (hD : D ≠ ⊥) (hDM : D ≤ M) (hn : ∀ m ∈ M, ∀ d ∈ D, m * d * m⁻¹ ∈ D) :
     normalizer (D : Set G) = M := by
@@ -59,7 +37,7 @@ theorem mem_of_conj_eq [IsSimpleGroup G] {M : Subgroup G} (hM : IsCoatom M) (hM1
   have hgN : g ∈ normalizer (M : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [← mem_conj_iff (H := M) (g := g), hg]
+    rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := M) (g := g), hg]
   have hle : M ≤ normalizer (M : Set G) := Subgroup.le_normalizer
   by_cases heq : normalizer (M : Set G) = M
   · rw [← heq]; exact hgN
@@ -86,7 +64,7 @@ theorem prop17_8_of (h177 : Lemma17_7) (h171 : Prop17_1) (hAB : IG_11_7) : Prop1
   by_cases hL : pLayerOf 2 M = ⊥
   · have hDM : pPrimeCoreOf 2 M ≤ M := Subgroup.map_subtype_le _
     have hDn : ∀ m ∈ M, ∀ d ∈ pPrimeCoreOf 2 M, m * d * m⁻¹ ∈ pPrimeCoreOf 2 M :=
-      fun m hm d hd => pPrimeCoreOf_norm hm hd
+      fun m hm d hd => Bender.Thm2.L915.pPrimeCoreOf_conj hm hd
     have hNorm : normalizer (pPrimeCoreOf 2 M : Set G) = M :=
       normalizer_eq_of_coatom hcoat hD1 hDM hDn
     have htM : t ∈ M := hNorm ▸ Subgroup.centralizer_le_normalizer _ htD
@@ -96,7 +74,7 @@ theorem prop17_8_of (h177 : Lemma17_7) (h171 : Prop17_1) (hAB : IG_11_7) : Prop1
     set g : G := c⁻¹ with hg
     have htg : t = g⁻¹ * z * g := by rw [← hc, hg]; group
     have hNt : centralizer ({t} : Set G) = conjugate M g := by
-      rw [htg, centralizer_conj' z g, hMC]
+      rw [htg, OddStandard.SmallF3.Omega.sec5b517_centralizer_conj z g, hMC]
     have hzN : z ∈ conjugate M g :=
       hNt ▸ Subgroup.mem_centralizer_singleton_iff.mpr htz.symm
     have hDN : pPrimeCoreOf 2 M ≤ conjugate M g := fun d hd =>
@@ -105,7 +83,7 @@ theorem prop17_8_of (h177 : Lemma17_7) (h171 : Prop17_1) (hAB : IG_11_7) : Prop1
     let e : ↥M ≃* ↥(conjugate M g) :=
       Subgroup.equivMapOfInjective M (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
     have hNc : IsTwoConstrained ↥(conjugate M g) := isTwoConstrained_of_mulEquiv e hMc
-    have hDo : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := odd_card_pPrimeCoreOf' M
+    have hDo : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := L52Two.odd_card_O M
     have hDo' : Odd (Nat.card ↥((pPrimeCoreOf 2 M).subgroupOf (conjugate M g))) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDN).toEquiv]
       exact hDo
@@ -136,10 +114,10 @@ theorem prop17_8_of (h177 : Lemma17_7) (h171 : Prop17_1) (hAB : IG_11_7) : Prop1
     have hNM : conjugate M g ≤ M := by
       intro n hn
       have : n ∈ normalizer (pPrimeCoreOf 2 (conjugate M g) : Set G) :=
-        le_normalizer_pPrimeCoreOf _ hn
+        Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _ hn
       rwa [← hDeq, hNorm] at this
     have hNeqM : conjugate M g = M :=
-      Subgroup.eq_of_le_of_card_ge hNM (card_conj M g).ge
+      Subgroup.eq_of_le_of_card_ge hNM (Stage1.Thm3.Sec8.conjugate_card M g).ge
     have hM1 : M ≠ ⊥ := fun hbot => by
       have hzM : z ∈ M := (hMmem z).2 rfl
       rw [hbot, Subgroup.mem_bot] at hzM

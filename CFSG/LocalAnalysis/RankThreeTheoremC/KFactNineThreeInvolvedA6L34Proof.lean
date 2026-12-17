@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111E16
 import CFSG.Adapters.LinearCatalogStated
 public import CFSG.LocalAnalysis.StandardType.L34SylowOvergroupBase
 import CFSG.LocalAnalysis.StandardType.L34SylowOvergroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Vol2.Ch11SecQ9aL3D
 
 public section
 
@@ -285,7 +287,7 @@ theorem kFactNineThreeInvolvedA6L34_of (hb : LieOrderBridge) :
     · obtain ⟨e⟩ := hA6
       rw [Nat.card_congr e.toEquiv]
       change Nat.card (alternatingGroup (Fin 6)) ∣ 20160
-      rw [card_alternatingGroup_six]
+      rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       norm_num
     · obtain ⟨e⟩ := KFactProofs.L34ModelS.nonempty_mulEquiv_S_of_isLinThreeFour hL
       rw [Nat.card_congr e.toEquiv, hcardS]
@@ -311,12 +313,12 @@ theorem kFactNineThreeInvolvedA6L34_of (hb : LieOrderBridge) :
       obtain ⟨eA⟩ := hA6
       have h360 : Nat.card A = 360 := by
         rw [Nat.card_congr eA.toEquiv]
-        exact card_alternatingGroup_six
+        exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
       have := h504U.trans hUA
       rw [h360] at this
       norm_num at this
     · obtain ⟨e⟩ := KFactProofs.L34ModelS.nonempty_mulEquiv_S_of_isLinThreeFour hL
-      have : IsSimpleGroup A := isSimpleGroup_of_isLinThreeFour' hL
+      have : IsSimpleGroup A := HardMathSupport.Meierfrankenfeld.L34Offender.isSimpleGroup_of_isLinThreeFour hL
       by_cases hU : U = ⊤
       · subst hU
         have : IsSimpleGroup ↥(⊤ : Subgroup A) := Subgroup.topEquiv.isSimpleGroup
@@ -362,7 +364,7 @@ theorem kFactNineThreeInvolvedA6L34_of (hb : LieOrderBridge) :
           exact hKns (Group.isSolvable_of_surjective hφ)
         · obtain ⟨a6⟩ := ha6
           have hU360 : Nat.card U = 360 := by
-            rw [Nat.card_congr (eU.trans a6).toEquiv, card_alternatingGroup_six]
+            rw [Nat.card_congr (eU.trans a6).toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
           rw [hU360] at h504U
           norm_num at h504U
 

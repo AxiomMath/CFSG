@@ -2,51 +2,13 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_zpowers_three {H : Subgroup G} {w : G} (hw3 : w ^ 3 = 1)
-    (hwH : w ∉ H) (hc : ∀ h ∈ H, h * w = w * h) :
-    Nat.card ↥(H ⊔ Subgroup.zpowers w) = 3 * Nat.card H := by
-  have hw1 : w ≠ 1 := fun h => hwH (h ▸ H.one_mem)
-  have hord : orderOf w = 3 := orderOf_eq_prime hw3 hw1
-  have hcard : Nat.card (Subgroup.zpowers w) = 3 := by rw [Nat.card_zpowers, hord]
-  have hprime : (Nat.card (Subgroup.zpowers w)).Prime := hcard ▸ Nat.prime_three
-  have hdisj : Disjoint H (Subgroup.zpowers w) := by
-    rw [disjoint_iff]
-    have : Fact (Nat.card (Subgroup.zpowers w)).Prime := ⟨hprime⟩
-    rcases Subgroup.eq_bot_or_eq_top_of_prime_card
-      ((H ⊓ Subgroup.zpowers w).subgroupOf (Subgroup.zpowers w)) with hb | hb
-    · refine (Subgroup.eq_bot_iff_forall _).2 fun u hu => ?_
-      have : (⟨u, hu.2⟩ : Subgroup.zpowers w) ∈
-          (H ⊓ Subgroup.zpowers w).subgroupOf (Subgroup.zpowers w) := Subgroup.mem_subgroupOf.2 hu
-      rw [hb, Subgroup.mem_bot] at this
-      simpa using congrArg Subtype.val this
-    · exfalso
-      have : (⟨w, Subgroup.mem_zpowers w⟩ : Subgroup.zpowers w) ∈
-          (H ⊓ Subgroup.zpowers w).subgroupOf (Subgroup.zpowers w) := by rw [hb]; trivial
-      exact hwH (Subgroup.mem_subgroupOf.1 this).1
-  let f : H →* G := H.subtype
-  let g' : Subgroup.zpowers w →* G := (Subgroup.zpowers w).subtype
-  have hcomm : ∀ (m : H) (n : Subgroup.zpowers w), Commute (f m) (g' n) := by
-    intro m n
-    obtain ⟨k, hk⟩ := n.2
-    show (m : G) * (n : G) = (n : G) * m
-    rw [← hk]
-    exact ((Commute.zpow_right (hc m m.2 : (m : G) * w = w * m) k)).eq
-  have hinj : Function.Injective (MonoidHom.noncommCoprod f g' hcomm) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H.subtype_injective, (Subgroup.zpowers w).subtype_injective, ?_⟩
-    simpa [f, g'] using hdisj
-  have hrange : (MonoidHom.noncommCoprod f g' hcomm).range = H ⊔ Subgroup.zpowers w := by
-    rw [MonoidHom.noncommCoprod_range]
-    simp [f, g']
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod, hcard,
-    mul_comm]
 
 theorem exists_plane_of_pair {z e : G} (hc : z * e = e * z) (hz : z ^ 3 = 1) (he : e ^ 3 = 1)
     (hz1 : z ≠ 1) (hez : e ∉ Subgroup.zpowers z) :

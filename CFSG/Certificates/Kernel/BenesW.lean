@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.BenesSound
 public import CFSG.Certificates.Kernel.BabyMonster.Native.Dyadic
 public import CFSG.Certificates.Kernel.Common.Loop
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Certificates.Kernel.BabyMonster.Native.Dyadic
 
 public section
 
@@ -99,18 +101,6 @@ theorem tauW_hi {W d M S n : Nat} (hS : S = W * n) (hv : ValidIn S (W * d) M) {f
   | M :: Ms, D :: Ds => Aligned W M ∧ (∃ d, D = W * d) ∧ ValidIn S D M ∧ NetV W S Ms Ds
   | _, _ => True
 
-theorem forceB_eq (v : Nat) (k : Nat → Nat) : CFSG.KC.BM.forceB v k = k v := by
-  unfold CFSG.KC.BM.forceB
-  cases Nat.beq v 0 <;> rfl
-
-theorem benes_cons (M D : Nat) (Ms Ds : List Nat) (x : Nat) :
-    CFSG.KC.BM.benes (M :: Ms) (D :: Ds) x = CFSG.KC.BM.benes Ms Ds (dsw D M x) := by
-  change CFSG.KC.BM.forceB (Nat.land (Nat.xor (Nat.shiftRight x D) x) M) (fun t =>
-    CFSG.KC.BM.forceB (Nat.xor x (Nat.xor t (Nat.shiftLeft t D)))
-      (fun x' => CFSG.KC.BM.benes Ms Ds x')) = _
-  simp only [forceB_eq]
-  rfl
-
 theorem benes_fw {W S n : Nat} (hW : 0 < W) (hS : S = W * n) : ∀ (Ms Ds : List Nat),
     NetV W S Ms Ds → ∃ P : Nat → Nat, (∀ x f, fw W (CFSG.KC.BM.benes Ms Ds x) f = fw W x (P f)) ∧
       (∀ f, f < n → P f < n) ∧ (∀ f, n ≤ f → P f = f)
@@ -123,7 +113,7 @@ theorem benes_fw {W S n : Nat} (hW : 0 < W) (hS : S = W * n) : ∀ (Ms Ds : List
     obtain ⟨P, hP, h3, h4⟩ := benes_fw hW hS Ms Ds hst
     refine ⟨fun f => tauW W d M (P f), fun x f => ?_, fun f hf => tauW_lt hS hv (h3 f hf),
       fun f hf => ?_⟩
-    · rw [benes_cons, hP, fw_dsw hM hv]
+    · rw [BM.Dy.benes_cons, hP, fw_dsw hM hv]
     · simp only
       rw [h4 f hf, tauW_hi hS hv hf]
 
@@ -144,14 +134,10 @@ theorem spr_one (c : Nat) : Spr c 1 c := fun q => by
     obtain rfl : j = 0 := by omega
     rwa [Nat.sub_zero] at h
 
-theorem testBit_shl' (x a q : Nat) :
-    (Nat.shiftLeft x a).testBit q = (decide (a ≤ q) && x.testBit (q - a)) := by
-  rw [show Nat.shiftLeft x a = x <<< a from rfl, Nat.testBit_shiftLeft]
-
 theorem spr_or {c a b y z : Nat} (hy : Spr c a y) (hz : Spr c b z) :
     Spr c (a + b) (Nat.lor y (Nat.shiftLeft z a)) := fun q => by
   rw [show Nat.lor y (Nat.shiftLeft z a) = y ||| Nat.shiftLeft z a from rfl, Nat.testBit_or,
-    testBit_shl', Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_iff, hy q]
+    mr_tb_shl, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_iff, hy q]
   constructor
   · rintro (⟨j, hj, hq, h⟩ | ⟨ha, h⟩)
     · exact ⟨j, by omega, hq, h⟩
@@ -222,9 +208,6 @@ theorem traceG_snoc (G : Nat → Nat → Nat) (Wd : Nat) : ∀ L k v,
   | L + 1, k, v => by
     rw [traceG, traceG_snoc G Wd L (k + 1), traceG, show k + 1 + L = k + (L + 1) by omega]
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem wordG_fw {W m : Nat} {net : Nat → List Nat} {Ds : List Nat} {G : Nat → Nat → Nat}
     (hG : ∀ c < 16, ∀ x, ∀ f < m, fw W (CFSG.KC.BM.benes (net c) Ds x) f = fw W x (G c f))
     (hm : ∀ c < 16, ∀ f < m, G c f < m) (Wd : Nat) : ∀ L x f, f < m →
@@ -235,7 +218,7 @@ theorem wordG_fw {W m : Nat} {net : Nat → List Nat} {Ds : List Nat} {G : Nat �
     have e : wordG net Ds Wd (L + 1) x =
         wordG net Ds Wd L (CFSG.KC.BM.benes (net ((Wd >>> (4 * L)) &&& 15)) Ds x) := by
       change CFSG.KC.Loop.strictN _ (fun y => wordG net Ds Wd L y) = _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       rfl
     obtain ⟨h1, h2⟩ := wordG_fw hG hm Wd L
       (CFSG.KC.BM.benes (net ((Wd >>> (4 * L)) &&& 15)) Ds x) f hf

@@ -25,7 +25,7 @@ theorem exists_mem_J0_eqOn (h : C.P95) {s : G} (hs : s ∈ longInvAt G Ω α) :
     ∃ s' ∈ P.E, s' ∈ longInvAt G Ω α ∧ ∀ γ ∈ C.Γ, s' • γ = s • γ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsK : s ∈ C.K := Subgroup.subset_closure hs
-  obtain ⟨S', hsS', hS'⟩ := exists_fusionIsSylowIn_ge (isPGroup_zpowers_of_orderOf_eq_two hs.1.1)
+  obtain ⟨S', hsS', hS'⟩ := exists_fusionIsSylowIn_ge (isPGroup_zpowers_of_orderOf_two hs.1.1)
     (Subgroup.zpowers_le.mpr hsK)
   obtain ⟨c, hc, hcS⟩ := exists_mem_conj_of_fusionIsSylowIn P.sylow hS'
   have hcα := K_le_stabilizer C hc

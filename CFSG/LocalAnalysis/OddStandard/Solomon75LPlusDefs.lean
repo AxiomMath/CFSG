@@ -65,3 +65,18 @@ theorem mem_oTwoPrimeOf {H : Subgroup G} {x : G} (hx : x ∈ H) (k : ℕ) (hk : 
 end Basic
 
 end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem l66_mem_oTwoPrimeOf {A : Subgroup X} {x : X} (hx : x ∈ A) (h2 : x ^ 2 = 1) :
+    x ∈ oTwoPrimeOf A :=
+  mem_oTwoPrimeOf hx 1 (by simpa using h2)
+
+end CFSG.OddStandard.Solomon75

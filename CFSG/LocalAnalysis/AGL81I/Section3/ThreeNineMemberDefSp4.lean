@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineMemberDefLocal
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSp4Def
 public import CFSG.Quasithin.Background.F918V3T3A
 public import CFSG.RankThree.Classical.SteinbergBJOddSymplecticOuterOrder
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -44,7 +45,7 @@ theorem threeNineOut_psp_four {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.
     exact e.injective (by rw [hz', map_one])
   have hgcd : Nat.gcd 2 (p ^ 1 - 1) = 2 := by
     rw [pow_one]
-    exact CFSG.ClassicalInvolution.gcd_two_sub_one_of_odd (hp.odd_of_ne_two hp2)
+    exact gcd_two_sub_one_of_odd (hp.odd_of_ne_two hp2)
   have houtP : Nat.card (Outer P) ∣ 2 := by
     have h := (CFSG.RankThree.Classical.odd_symplectic_outer_order_divides_field_multiplier_bound
       (ℓ := p) (f := 1) (r := 2) hp hp2 le_rfl (by norm_num) hKcard).1
@@ -106,7 +107,7 @@ private theorem overgroup_projBorel {K : Type} [Field K]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
     omega
   have hne : (SymplecticHigher.borelCuts K A).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hempty
     have htop : Y = ⊤ := by
       rw [hYeq, hAeq, hempty, SymplecticHigher.flagStabilizer_empty]
@@ -447,7 +448,7 @@ theorem not_isBorelDLocal_psp_four {G : Type} [Group G] [Finite G] {p d : ℕ} {
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp (by omega) hKcard
   have hKp : Nat.card K = p := by simpa using hKcard
   have h2 : (2 : K) ≠ 0 :=
-    CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hKcard
+    two_ne_zero_of_card_eq hp hp2 hKcard
   intro hY
   have hY_e : IsBorelDLocal p d (Y.map e.toMonoidHom) := hY.map_equiv e
   obtain ⟨T, hT⟩ := SymplecticFlag.exists_sylow_projUnipotent (K := K) p (r := 2) (by norm_num)

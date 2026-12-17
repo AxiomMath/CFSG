@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec8.TransferExtremal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,12 +16,6 @@ variable {G : Type} [Group G] [Finite G]
   x ∈ P ∧ IsConj t x ∧
     ∀ y ∈ P, IsConj t y →
       Nat.card ↥(P ⊓ centralizer ({y} : Set G)) ≤ Nat.card ↥(P ⊓ centralizer ({x} : Set G))
-
-omit [Finite G] in
-private lemma orderOf_eq_of_isConj {a b : G} (h : IsConj a b) : orderOf b = orderOf a := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  simpa [MulAut.conj_apply] using (MulAut.conj c).orderOf_eq a
 
 theorem exists_isExtremalConj (P : Sylow 2 G) {t : G} (ht : orderOf t = 2) :
     ∃ x, IsExtremalConj (P : Subgroup G) t x := by
@@ -63,7 +58,7 @@ theorem commutator_ne_top_of_extremalConj (P : Sylow 2 G) {N : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨x, hx⟩ := exists_isExtremalConj P ht
   have hxN : x ∉ N := hext x hx
-  have hxord : orderOf x = 2 := (orderOf_eq_of_isConj hx.2.1).trans ht
+  have hxord : orderOf x = 2 := (orderOf_isConj hx.2.1).trans ht
   have hxp : x ^ 2 = 1 := by
     rw [← hxord]
     exact pow_orderOf_eq_one x
@@ -141,7 +136,7 @@ theorem commutator_ne_top_of_extremalConj (P : Sylow 2 G) {N : Subgroup G}
           _ ≤ Nat.card ↥((P : Subgroup G) ⊓ Subgroup.centralizer ({x'} : Set G)) :=
               Subgroup.card_le_of_le (le_inf hD'P hD'C)
     have hx'N : x' ∉ N := hext x' hx'E
-    have hx'ord : orderOf x' = 2 := (orderOf_eq_of_isConj hx'E.2.1).trans ht
+    have hx'ord : orderOf x' = 2 := (orderOf_isConj hx'E.2.1).trans ht
     let a : Q := QuotientGroup.mk' U ⟨x, hx.1⟩
     let b : Q := QuotientGroup.mk' U ⟨x', hx'P⟩
     have ha2 : a ^ 2 = 1 := by

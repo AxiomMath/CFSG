@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLOrdCnt
 public import CFSG.GH74.GLS.SP.Local.SPLOrdL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,13 +56,6 @@ theorem card_pairs_subgroup {g : G} (hg : g ∈ H) :
 
 end Subgroups
 
-theorem mem_center_centralizer_self {G : Type*} [Group G] (g : G) :
-    (⟨g, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ : Subgroup.centralizer ({g} : Set G)) ∈
-      Subgroup.center (Subgroup.centralizer ({g} : Set G)) := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp y.2)
-
 end OrdIC
 
 open OrdIC
@@ -87,7 +81,7 @@ theorem I_counts {I : Type} [Group I] [Finite I] {q δ : ℕ}
   have hord : orderOf (⟨i₀, hmem⟩ : centralizer ({i₀} : Set I)) = 2 := by
     rw [Subgroup.orderOf_mk]
     exact hi₀
-  obtain ⟨d1, d2, d3⟩ := dihedral_counts hδ2 hev eC ⟨i₀, hmem⟩ hord (mem_center_centralizer_self i₀)
+  obtain ⟨d1, d2, d3⟩ := dihedral_counts hδ2 hev eC ⟨i₀, hmem⟩ hord (self_mem_center_centralizer i₀)
   have hC : Nat.card (centralizer ({i₀} : Set I)) = 2 * δ := by
     have : NeZero δ := ⟨by omega⟩
     rw [Nat.card_congr eC.toEquiv, DihedralGroup.nat_card]

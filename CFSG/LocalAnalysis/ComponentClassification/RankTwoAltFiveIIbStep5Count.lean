@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbStep56
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbCent
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbX
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -84,54 +89,17 @@ theorem card_le_length_mul_card_inf_centralizer {K : Subgroup G} {y : G} {l : Li
   rw [Set.ncard_coe_finset]
   exact List.toFinset_card_le l
 
-theorem card_le_length {H : Subgroup G} {l : List G} (hl : ∀ y ∈ H, y ∈ l) :
-    Nat.card H ≤ l.length := by
-  classical
-  rw [show Nat.card H = (H : Set G).ncard from Nat.card_coe_set_eq _]
-  refine (Set.ncard_le_ncard (t := (l.toFinset : Set G)) (fun y hy => ?_)
-    (Finset.finite_toSet _)).trans ?_
-  · rw [Finset.mem_coe, List.mem_toFinset]
-    exact hl y hy
-  · rw [Set.ncard_coe_finset]
-    exact List.toFinset_card_le l
-
 theorem eq_of_conj_eq_of_commute {k u y : G} (hku : k * u = u * k) (e : k * y * k⁻¹ = u) :
     y = u :=
   calc y = k⁻¹ * (k * y * k⁻¹) * k := by group
     _ = k⁻¹ * u * k := by rw [e]
     _ = u := by rw [mul_assoc, ← hku, ← mul_assoc, inv_mul_cancel, one_mul]
 
-theorem mem_normalizer_centralizer {E : Subgroup G} {h : G}
-    (hh : h ∈ normalizer (E : Set G)) : h ∈ normalizer (centralizer (E : Set G) : Set G) := by
-  rw [mem_normalizer_iff] at hh ⊢
-  intro y
-  simp only [SetLike.mem_coe, mem_centralizer_iff]
-  constructor
-  · intro hy e he
-    have h1 := hy (h⁻¹ * e * h) ((hh _).mpr (by rwa [show h * (h⁻¹ * e * h) * h⁻¹ = e by group]))
-    calc e * (h * y * h⁻¹) = h * ((h⁻¹ * e * h) * y) * h⁻¹ := by group
-      _ = h * (y * (h⁻¹ * e * h)) * h⁻¹ := by rw [h1]
-      _ = h * y * h⁻¹ * e := by group
-  · intro hy e he
-    have h1 := hy (h * e * h⁻¹) ((hh e).mp he)
-    calc e * y = h⁻¹ * ((h * e * h⁻¹) * (h * y * h⁻¹)) * h := by group
-      _ = h⁻¹ * ((h * y * h⁻¹) * (h * e * h⁻¹)) * h := by rw [h1]
-      _ = y * e := by group
-
 end Count
 
 section OddCore
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem oddCoreIn_le_of_le_of_le_normalizer {L H : Subgroup G} (hLH : L ≤ H)
-    (hHL : H ≤ normalizer (L : Set G)) : oddCoreIn L ≤ oddCoreIn H := by
-  have hOH : oddCoreIn L ≤ H := (oddCoreIn_le L).trans hLH
-  have hle := le_assemblyOddCore ((normal_subgroupOf_iff_le_normalizer hOH).mpr
-    (hHL.trans (normalizer_le_normalizer_oddCoreIn L)))
-    (by rw [Nat.card_congr (subgroupOfEquivOfLe hOH).toEquiv]; exact odd_card_oddCoreIn L)
-  intro x hx
-  exact ⟨⟨x, hOH hx⟩, hle (mem_subgroupOf.mpr hx), rfl⟩
 
 end OddCore
 
@@ -175,14 +143,14 @@ theorem mem_cases {y : G} (hy : y ∈ V₀ ⊔ zpowers c₁) :
   have hy' : y ∈ ((V₀ ⊔ zpowers c₁ : Subgroup G) : Set G) := hy
   rw [coe_mul_of_right_le_normalizer_left _ _ hle] at hy'
   obtain ⟨e, he, c, hc, rfl⟩ := hy'
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq h.c_sq hc with rfl | rfl <;>
+  rcases mem_zpowers_involution h.c_sq hc with rfl | rfl <;>
     rcases h.cases e he with rfl | rfl | rfl | rfl <;> simp
 
 theorem mem_of_mem_list {y : G}
     (hy : y ∈ [1, z₀, v, z₀ * v, c₁, z₀ * c₁, v * c₁, z₀ * v * c₁]) : y ∈ V₀ ⊔ zpowers c₁ := by
-  have hz : z₀ ∈ V₀ ⊔ zpowers c₁ := mem_sup_left h.z_mem
-  have hv : v ∈ V₀ ⊔ zpowers c₁ := mem_sup_left h.v_mem
-  have hc : c₁ ∈ V₀ ⊔ zpowers c₁ := mem_sup_right (mem_zpowers c₁)
+  have hz : z₀ ∈ V₀ ⊔ zpowers c₁ := Subgroup.mem_sup_left h.z_mem
+  have hv : v ∈ V₀ ⊔ zpowers c₁ := Subgroup.mem_sup_left h.v_mem
+  have hc : c₁ ∈ V₀ ⊔ zpowers c₁ := Subgroup.mem_sup_right (mem_zpowers c₁)
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hy
   rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact one_mem _
@@ -219,13 +187,13 @@ theorem le_centralizer :
   · exact mul_mem hz hv
 
 theorem card_le : Nat.card (V₀ ⊔ zpowers c₁ : Subgroup G) ≤ 8 :=
-  card_le_length (l := [1, z₀, v, z₀ * v, c₁, z₀ * c₁, v * c₁, z₀ * v * c₁]) fun y hy => by
+  CatFactsSmall.card_le_length (L := [1, z₀, v, z₀ * v, c₁, z₀ * c₁, v * c₁, z₀ * v * c₁]) fun y hy => by
     rcases h.mem_cases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
 
 theorem conj_v_mem {k : G} (hk : k ∈ normalizer ((V₀ ⊔ zpowers c₁ : Subgroup G) : Set G))
     (hkz : k * z₀ = z₀ * k) :
     k * v * k⁻¹ ∈ [v, z₀ * v, c₁, z₀ * c₁, v * c₁, z₀ * v * c₁] := by
-  rcases h.mem_cases ((mem_normalizer_iff.mp hk v).mp (mem_sup_left h.v_mem)) with
+  rcases h.mem_cases ((mem_normalizer_iff.mp hk v).mp (Subgroup.mem_sup_left h.v_mem)) with
     e | e | e | e | e | e | e | e <;> rw [e]
   · exact absurd (eq_of_conj_eq_of_commute (by simp) e) h.v_ne.1
   · exact absurd (eq_of_conj_eq_of_commute hkz e) h.v_ne.2
@@ -236,7 +204,7 @@ theorem conj_c_mem {k : G} (hk : k ∈ normalizer ((V₀ ⊔ zpowers c₁ : Subg
     k * c₁ * k⁻¹ ∈ [c₁, z₀ * c₁, v * c₁, z₀ * v * c₁] := by
   have hkzv : k * (z₀ * v) = z₀ * v * k := by
     rw [← mul_assoc, hkz, mul_assoc, hkv, ← mul_assoc]
-  rcases h.mem_cases ((mem_normalizer_iff.mp hk c₁).mp (mem_sup_right (mem_zpowers c₁))) with
+  rcases h.mem_cases ((mem_normalizer_iff.mp hk c₁).mp (Subgroup.mem_sup_right (mem_zpowers c₁))) with
     e | e | e | e | e | e | e | e <;> rw [e]
   · exact absurd (eq_of_conj_eq_of_commute (by simp) e) h.c_ne.1
   · exact absurd (eq_of_conj_eq_of_commute hkz e) h.c_ne.2.1
@@ -319,10 +287,10 @@ theorem centralizer_E₁_le (hS : Setting310 A R g T V₀) (hD : IIbData A R T V
   set L := rankTwoX A ⊓ centralizer (E : Set G) with hL
   set H := centralizer ({z₀} : Set G) with hH
   have hLH : L ≤ H := fun y hy => mem_centralizer_singleton_iff.mpr
-    (mem_centralizer_iff.mp hy.2 z₀ (mem_sup_left hE.z_mem)).symm
+    (mem_centralizer_iff.mp hy.2 z₀ (Subgroup.mem_sup_left hE.z_mem)).symm
   have hHL : H ≤ normalizer (L : Set G) := fun h hh =>
-    mem_normalizer_inf (by rw [normalizer_eq_top_iff.mpr hXn]; exact mem_top h)
-      (mem_normalizer_centralizer (hN hh))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (by rw [normalizer_eq_top_iff.mpr hXn]; exact mem_top h)
+      (mem_normalizer_centralizer_of_mem (hN hh))
   have hcX : c₁ ∈ (P ⊔ zpowers t) ⊓ rankTwoX A := by
     rw [← hfS0, ← hfc]
     exact mem_map_of_mem f (MonoidHom.mem_ker.mpr IIbSyl.step5_rels.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2)
@@ -340,10 +308,10 @@ theorem centralizer_E₁_le (hS : Setting310 A R g T V₀) (hD : IIbData A R T V
     obtain ⟨m, hm, rfl⟩ := hy0
     have hmv : m * IIbSyl.vv = IIbSyl.vv * m := hfinj (by
       rw [map_mul, map_mul]
-      exact (mem_centralizer_iff.mp hyC _ (mem_sup_left hE.v_mem)).symm)
+      exact (mem_centralizer_iff.mp hyC _ (Subgroup.mem_sup_left hE.v_mem)).symm)
     have hmc : m * IIbSyl.c1 = IIbSyl.c1 * m := hfinj (by
       rw [map_mul, map_mul, hfc]
-      exact (mem_centralizer_iff.mp hyC _ (mem_sup_right (mem_zpowers c₁))).symm)
+      exact (mem_centralizer_iff.mp hyC _ (Subgroup.mem_sup_right (mem_zpowers c₁))).symm)
     have h1 := List.mem_map_of_mem (f := f) (IIbSyl.mem_of_centE1 (MonoidHom.mem_ker.mp hm) hmv hmc)
     simp only [List.map_cons, List.map_nil, map_one, map_mul, hfz, hfc] at h1
     exact hE.mem_of_mem_list h1
@@ -396,7 +364,7 @@ theorem not_isPGroup (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ P t
   obtain ⟨y, -, hyN, -, hk3, -⟩ := exists_klein_three eA hS.loc.sylowV₀.le hS.card_V₀
   have hzW : z₀ ∈ rightConjugate V₀ x := by
     rw [hx]
-    exact mem_sup_left (mem_zpowers z₀)
+    exact Subgroup.mem_sup_left (mem_zpowers z₀)
   have hw : x * z₀ * x⁻¹ ∈ V₀ := (mem_rightConjugate_iff V₀ x z₀).mp hzW
   obtain ⟨n, hn⟩ := hk3 z₀ hE.z_mem _ hw hE.z_ne fun h1 => hE.z_ne (conj_eq_one_iff.mp h1)
   set b := y ^ n with hb

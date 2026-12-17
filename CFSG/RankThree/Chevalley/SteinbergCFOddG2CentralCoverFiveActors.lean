@@ -6,6 +6,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCFPrimeFieldG2LocalCores
 public import CFSG.RankThree.CentralCover.SteinbergBNCommutingSL2OddField
 public import CFSG.RankThree.CentralCover.SteinbergBNCommutingSL2Defining
 public import CFSG.LieType.Chevalley.G2ThreeAutomorphismNormalForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -14,17 +15,6 @@ namespace CFSG.RankThree.Chevalley
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Assembly.LowTwoRank
   CFSG.LieType.Ree
 open CFSG.Assembly.RankThreeEven (localRank)
-
-theorem mem_range_conj_of_congr {T H : Type*} [Group T] [Group H] (e : T ≃* H) (β : MulAut T)
-    (h : MulAut.congr e β ∈ (MulAut.conj : H →* MulAut H).range) :
-    β ∈ (MulAut.conj : T →* MulAut T).range := by
-  obtain ⟨c, hc⟩ := h
-  refine ⟨e.symm c, MulEquiv.ext fun t => ?_⟩
-  have h1 := congrArg (fun γ : MulAut H => γ (e t)) hc
-  change c * e t * c⁻¹ = e (β (e.symm (e t))) at h1
-  rw [MulEquiv.symm_apply_apply] at h1
-  rw [MulAut.conj_apply, ← e.symm_apply_apply (β t), ← h1]
-  simp
 
 theorem odd_G2_actual_central_cover_rank_three_five_actors_inner {X T : Type} [Group X]
     [Finite X] [Group T] (Y : Subgroup X) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (η : Y →* T)
@@ -72,7 +62,7 @@ theorem odd_G2_actual_central_cover_rank_three_five_actors_inner {X T : Type} [G
         _ ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
     have := hbound (by omega) (by omega)
     omega
-  refine ⟨hp3, hp3', fun β hβ => mem_range_conj_of_congr e' β ?_⟩
+  refine ⟨hp3, hp3', fun β hβ => mem_range_conj_of_equiv_mem e' β ?_⟩
   have hβ' : orderOf (MulAut.congr e' β) = 5 := by
     rw [MulEquiv.orderOf_eq, hβ]
   rcases lt_or_eq_of_le (show 3 ≤ p from by

@@ -64,7 +64,7 @@ theorem two_lt_localRank_of_ne_five {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h
     rw [hk]
     exact Nat.Coprime.pow_right k ((Nat.coprime_primes hp Nat.prime_two).mpr (by omega))
   set U := ⁅S, X⁆ with hUdef
-  have hUS : U ≤ S := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing S X hXS
+  have hUS : U ≤ S := commutator_le_of_normalized S X hXS
   have hUX : ⁅U, X⁆ = U :=
     CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent p hp X S hX hXS hcopS
   have hU1 : U ≠ ⊥ :=
@@ -84,10 +84,6 @@ end Large
 section Elem
 
 omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-omit [Finite G] in
 theorem isElementaryAbelian_of_le_isElemAbelian {p : ℕ} {E B : Subgroup G}
     (hE : CFSG.Assembly.IsElemAbelian p E) (hBE : B ≤ E) : CFSG.IsElementaryAbelian p ↥B :=
   { toIsMulCommutative := ⟨⟨fun x y => by
@@ -103,7 +99,7 @@ theorem exists_le_card_eq_sq {p : ℕ} (hp : p.Prime) {E : Subgroup G}
     ∃ B ≤ E, Nat.card B = p ^ 2 := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨B', -, hB'⟩ := Sylow.exists_subgroup_le_card_pow_prime_of_le_card hp
-    (isPGroup_of_isElemAbelian hE) (H := ⊤) (by rwa [Subgroup.card_top])
+    (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) (H := ⊤) (by rwa [Subgroup.card_top])
   exact ⟨B'.map E.subtype, Subgroup.map_subtype_le _,
     by rw [Subgroup.card_map_of_injective E.subtype_injective, hB']⟩
 
@@ -154,7 +150,7 @@ theorem two_lt_localRank_of_five_of_ne {q : ℕ} (hq : q.Prime) (hq3 : 3 < q) (h
       (Subgroup.mem_centralizer_iff.mp hxc d hd).symm, mul_inv_cancel_right, mul_inv_cancel]
   have hBD : B ≤ Subgroup.normalizer (D : Set G) := (hBE.trans hEQ).trans hND
   have hSD' : S ≤ Subgroup.normalizer (D : Set G) := hSQ.trans hND
-  have hB5 : IsPGroup 5 B := (isPGroup_of_isElemAbelian hE).to_le hBE
+  have hB5 : IsPGroup 5 B := (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).to_le hBE
   have hcopS : Nat.Coprime 5 (Nat.card S) := by
     obtain ⟨k, hk⟩ := hS.exists_card_eq
     rw [hk]
@@ -166,12 +162,12 @@ theorem two_lt_localRank_of_five_of_ne {q : ℕ} (hq : q.Prime) (hq3 : 3 < q) (h
   obtain ⟨⟨b, hbB⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hB1
   have h0 : ⁅S, B⁆ ∈ {U : Subgroup G | U ≤ S ∧ B ≤ Subgroup.normalizer (U : Set G) ∧
       ⁅U, B⁆ = U ∧ ¬ U ≤ Subgroup.centralizer (D : Set G)} := by
-    refine ⟨CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing S B hBS,
+    refine ⟨commutator_le_of_normalized S B hBS,
       CFSG.SignalizerFunctor.Helpers.normalized_commutator_normalized B S hBS,
       CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent 5 (by norm_num) B S
         hB5 hBS hcopS, fun hle => ?_⟩
     have hbot : ⁅S, B⁆ ≤ S ⊓ Subgroup.centralizer (D : Set G) :=
-      le_inf (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing S B hBS) hle
+      le_inf (commutator_le_of_normalized S B hBS) hle
     rw [hSD, le_bot_iff] at hbot
     exact commutator_ne_bot_of_faithful hEf hBE hbB (fun h => hb1 (Subtype.ext h)) hbot
   obtain ⟨R, ⟨hRS, hBR, hRB, hRD⟩, hRmin⟩ := (wellFounded_lt (α := Subgroup G)).has_min _ ⟨_, h0⟩
@@ -204,7 +200,7 @@ theorem two_lt_localRank_of_five_of_ne {q : ℕ} (hq : q.Prime) (hq3 : 3 < q) (h
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hBR5, -⟩ :=
     minimalTwoActionSmallFaithfulQuotient G 5 q B D R hset fun r hr hr1 =>
       (hrank2 r hr hr1).trans (by norm_num)
-  have hRext : IsExtraspecialPGroup 2 ↥R := Lifting36.isExtraspecialPGroup_of_mulEquiv eR.symm
+  have hRext : IsExtraspecialPGroup 2 ↥R := FixedRank36.isExtraspecialPGroup_of_equiv eR.symm
     (CFSG.RankThree.GroupTheory.SteinbergBY.quaternion_dihedral_extraspecial_involution_generation
       |>.2.1)
   have hRcard : Nat.card R = 2 ^ (1 + 2 * 2) := by
@@ -269,7 +265,7 @@ theorem three_lt_localRank_of_five_five {E S Q : Subgroup G}
   obtain ⟨B, hBE, hB25⟩ := exists_le_card_eq_sq (by norm_num) hE (by norm_num; omega)
   have hBS : B ≤ Subgroup.normalizer (S : Set G) := hBE.trans hES
   have hSQ : S ≤ Subgroup.normalizer (Q : Set G) := le_sup_right.trans hESQ
-  have hB5 : IsPGroup 5 B := (isPGroup_of_isElemAbelian hE).to_le hBE
+  have hB5 : IsPGroup 5 B := (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).to_le hBE
   have hSB : Disjoint S B := IsPGroup.disjoint_of_ne 2 5 (by norm_num) S B hS hB5
   have hSQd : Disjoint S Q := IsPGroup.disjoint_of_ne 2 5 (by norm_num) S Q hS hQ
   let _ : MulDistribMulAction ↥B ↥S := Subgroup.conjMulDistribMulActionOfLeNormalizer B S hBS

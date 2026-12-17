@@ -17,11 +17,6 @@ open CFSG.RankThree.PartOne.S12K (LieRigidity3)
 
 variable {G : Type} [Group G]
 
-theorem statedClassicalModel_of_lieModel_of_tag' {X : Type} [Group X] {t : StatedLieTag}
-    {n p f : ℕ} (ht : t = .PSU ∨ t = .PSp ∨ t = .PSL) (h : LieModel X t n p f) :
-    StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by rcases ht with rfl | rfl | rfl <;> decide)
-
 variable [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G} {b : G}
   {K I X P Q : Subgroup G}
 
@@ -44,7 +39,7 @@ theorem rData (hRig : LieRigidity3) (ctx : Fus12Ctx G p A c L E)
     rw [one_mul] at hK
     obtain ⟨rfl, rfl, rfl⟩ := (hRig _ t n f hmodR).2.2 g hK
     have hI : StatedClassicalModel (↥I ⧸ Subgroup.center ↥I) .PSL 2 2 (p * f) :=
-      statedClassicalModel_of_lieModel_of_tag' (Or.inr (Or.inr rfl)) hmodI
+      S12K.statedClassicalModel_of_lieModel_of_tag (Or.inr (Or.inr rfl)) hmodI
     obtain ⟨e, m, m', he2, hm'1, hm'2, hm1, hm2⟩ := lte_minus hp hp2 hg1 hdvd
     have hEcard : Nat.card E = p ^ 3 := by
       rw [hEA h8]
@@ -68,7 +63,7 @@ theorem rData (hRig : LieRigidity3) (ctx : Fus12Ctx G p A c L E)
       rw [one_mul] at hK
       obtain ⟨rfl, rfl, rfl⟩ := (hRig _ t n f hmodR).1 f0 hK
       have hI : StatedClassicalModel (↥I ⧸ Subgroup.center ↥I) .PSU 3 2 (p * f) :=
-        statedClassicalModel_of_lieModel_of_tag' (Or.inl rfl) hmodI
+        S12K.statedClassicalModel_of_lieModel_of_tag (Or.inl rfl) hmodI
       obtain ⟨e, m, m', he2, hm'1, hm'2, hm1, hm2⟩ := lte_plus hp hp2 hdvd
       exact ⟨2, e, Or.inr rfl, he2, hE4',
         sylowShape_of_psu3Model hp hp2 hp3 (by omega) hm1 hm2 hI,
@@ -81,7 +76,7 @@ theorem rData (hRig : LieRigidity3) (ctx : Fus12Ctx G p A c L E)
       rw [one_mul] at hK
       obtain ⟨rfl, rfl, rfl⟩ := (hRig _ t n f hmodR).2.1 f0 hK
       have hI : StatedClassicalModel (↥I ⧸ Subgroup.center ↥I) .PSp 2 2 (p * f) :=
-        statedClassicalModel_of_lieModel_of_tag' (Or.inr (Or.inl rfl)) hmodI
+        S12K.statedClassicalModel_of_lieModel_of_tag (Or.inr (Or.inl rfl)) hmodI
       obtain ⟨e, m, m', he2, hm'1, hm'2, hm1, hm2⟩ := lte_plus hp hp2 hdvd
       exact ⟨2, e, Or.inr rfl, he2, hE4',
         sylowShape_of_psp4Model hp hp2 (by omega) hm1 hm2 hI,

@@ -4,6 +4,8 @@ public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm311bAux2
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Step3
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -108,9 +110,9 @@ theorem mem_iPairsY_cen (h : NearAsolvAction p A X) (hP : (X₁, X₂) ∈ iPair
     h.nearPSolvable.1.coprime_dvd_right (Subgroup.card_dvd_of_le hGX)
   have S : Thm32.BackSetting p A D X₁ X₂ B := ⟨h.prime, h.elemAbelian, hDA, hcop, hch0, hBA⟩
   refine Thm32.mem_iPairsY_of ?_ ?_ ?_ ?_ ?_
-  · exact ⟨inf_le_left.trans hX₁.1, Thm32.le_normalizer_inf hX₁.2
+  · exact ⟨inf_le_left.trans hX₁.1, le_normalizer_inf_of_le hX₁.2
       ((sup_le S.D_le_cen_B S.A_le_cen_B).trans Subgroup.le_normalizer)⟩
-  · exact ⟨inf_le_left.trans hX₂.1, Thm32.le_normalizer_inf hX₂.2
+  · exact ⟨inf_le_left.trans hX₂.1, le_normalizer_inf_of_le hX₂.2
       ((sup_le S.D_le_cen_B S.A_le_cen_B).trans Subgroup.le_normalizer)⟩
   · exact S.isChiefFactorOf_cen hns hch
   · exact S.secCenIn_cen h.solvable_cen hns hch hsol
@@ -142,7 +144,7 @@ theorem exists_family
   have hX₂cop : Nat.Coprime p (Nat.card X₂) :=
     S0.coprime_X₁.coprime_dvd_right (Subgroup.card_dvd_of_le S0.X₂_le)
   have hApG : IsPGroup p A :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A h.elemAbelian
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A h.elemAbelian
   have hfreeq : ∀ B', B' ∈ 𝒰' → ∀ J ∈ lcal (q (X₁ ⊔ D)),
       B' ⊓ Subgroup.normalizer (J : Set (AChief.QG X₂)) ≤
         Subgroup.centralizer (J : Set (AChief.QG X₂)) := fun B' hB' => (hspec B' hB').2.2
@@ -174,7 +176,7 @@ theorem exists_family
       have := hpair (Subgroup.zpowers d) hzA fun J hJ =>
         (inf_le_inf_right _ (SolQuot.qimg_mono hzB)).trans (hfree J hJ)
       have hc : Subgroup.centralizer ((Subgroup.zpowers d : Subgroup Γ) : Set Γ) =
-          Subgroup.centralizer ({d} : Set Γ) := centralizer_zpowers_eq_singleton d
+          Subgroup.centralizer ({d} : Set Γ) := centralizer_zpowers_om d
       simpa only [cenIn, hc] using this
   ·
     set T : Subgroup Γ := ⨆ B ∈ {B | B ≤ A ∧ q B ∈ 𝒰'}, cenIn X₁ (B : Set Γ) with hT

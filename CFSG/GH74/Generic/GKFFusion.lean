@@ -5,6 +5,7 @@ public import CFSG.GH74.KGroups.CoverE16
 public import CFSG.GH74.KGroups.CoverRank
 import all CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,11 +62,6 @@ theorem prod_ofFn_mul_self {G : Type*} [Group G] : ∀ (n : ℕ) (x : Fin n → 
       _ = x 0 ^ a 0 * (x 0 ^ a 0 * Q) * Q := by rw [← hc.eq]
       _ = (x 0 ^ a 0 * x 0 ^ a 0) * (Q * Q) := by simp only [mul_assoc]
       _ = 1 := by rw [hx, hQ2, one_mul]
-
-theorem prod_ofFn_four_eq {G : Type*} [Group G] (e : Fin 4 → G) (a : Fin 4 → Fin 2) :
-    (List.ofFn fun i => e i ^ (a i : ℕ)).prod =
-      e 0 ^ (a 0 : ℕ) * (e 1 ^ (a 1 : ℕ) * (e 2 ^ (a 2 : ℕ) * e 3 ^ (a 3 : ℕ))) := by
-  simp [List.ofFn_succ, List.prod_cons]
 
 structure FusData where
   seedA : String
@@ -264,7 +260,7 @@ theorem not_gen4_cover_of_fused_E16 {J : Type} [Group J]
   have hk : ∀ a : Fin 4 → Fin 2, a ≠ 0 →
       e 0 ^ (a 0 : ℕ) * (e 1 ^ (a 1 : ℕ) * (e 2 ^ (a 2 : ℕ) * e 3 ^ (a 3 : ℕ))) ≠ 1 :=
     fun a ha => by
-      rw [← prod_ofFn_four_eq]
+      rw [← prod_ofFn_four]
       exact hker a ha
   exact not_genLE4_of_double_cover hperf hZ2 hZ hJ (fun C _ _ hC ⟨eC⟩ =>
     not_genLE4_double_cover hC (⊤ : Subgroup J) ((eC.trans eJ).trans Subgroup.topEquiv.symm) E

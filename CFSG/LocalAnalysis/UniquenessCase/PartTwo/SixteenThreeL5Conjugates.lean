@@ -10,6 +10,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3cBase
 public import CFSG.Quasithin.Vol2.Ch11SecOE2D
 public import CFSG.Quasithin.H13.A5Rows
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 

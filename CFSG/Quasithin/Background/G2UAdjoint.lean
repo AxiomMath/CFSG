@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G2UColumns
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -78,10 +79,6 @@ theorem glHom_apply (σ : K ≃+* L) (g : ModGL .G2 K) : glHom σ g = glEquiv σ
 theorem glHom_injective (σ : K ≃+* L) : Function.Injective (glHom σ) :=
   (glEquiv σ).injective
 
-private theorem eq_zero_or_one (t : ZMod 2) : t = 0 ∨ t = 1 := by
-  revert t
-  decide
-
 private theorem ix_cases (i : Fin Tag.G2.rank) : i = ix 0 ∨ i = ix 1 := by
   revert i
   decide
@@ -93,7 +90,7 @@ private theorem mem_rootGroup_of_val {g : GL (Fin 14) (ZMod 2)} (i : Fin Tag.G2.
   have hgen : ∀ x ∈ ({gen0, gen1, gen2, gen3} : Set (GL (Fin 14) (ZMod 2))),
       (g : Matrix (Fin 14) (Fin 14) (ZMod 2)) = x → g ∈ rootGroup :=
     fun x hx e => (Units.ext e : g = x) ▸ Subgroup.subset_closure hx
-  rcases eq_zero_or_one t with rfl | rfl
+  rcases zmod2_cases t with rfl | rfl
   · rcases h with h | h
     · exact hone (Units.ext (h.trans (XMat_zero i)))
     · exact hone (Units.ext (h.trans (YMat_zero i)))

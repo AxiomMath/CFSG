@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,13 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecB.C10KG
 open scoped commutatorElement
 
 variable {Y Y' : Type*} [Group Y] [Group Y']
-
-theorem eq_one_of_sq_eq_one [Finite Y] {Z : Subgroup Y} (hodd : Odd (Nat.card Z)) {c : Y}
-    (hc : c ∈ Z) (h2 : c ^ 2 = 1) : c = 1 := by
-  have h1 : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  have h2' : orderOf c ∣ Nat.card Z := Z.orderOf_dvd_natCard hc
-  have hco : Nat.Coprime 2 (Nat.card Z) := Nat.coprime_two_left.mpr hodd
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hco h1 h2')
 
 theorem comap_comm_of_isCyclic (φ : Y →* Y') (hZ : φ.ker ≤ Subgroup.center Y)
     {D : Subgroup Y'} (hD : IsCyclic D) :
@@ -33,57 +30,13 @@ theorem comap_comm_of_isCyclic (φ : Y →* Y') (hZ : φ.ker ≤ Subgroup.center
   have := MonoidHom.isMulCommutative_of_isCyclic_of_ker_le_center ψ hker
   exact congrArg Subtype.val (this.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
-theorem commutatorElement_mul_left_central {z : Y} (hz : z ∈ Subgroup.center Y) (a b : Y) :
-    ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ g, g * z = z * g := Subgroup.mem_center_iff.mp hz
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev,
-    show z * a * b * (a⁻¹ * z⁻¹) * b⁻¹ = z * (a * b * a⁻¹) * z⁻¹ * b⁻¹ by group,
-    ← hz' (a * b * a⁻¹), mul_inv_cancel_right]
-
-theorem commutatorElement_mul_right_central {z : Y} (hz : z ∈ Subgroup.center Y) (a b : Y) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ g, g * z = z * g := Subgroup.mem_center_iff.mp hz
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev,
-    show a * (b * z) * a⁻¹ * (z⁻¹ * b⁻¹) = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ by group,
-    ← hz' a⁻¹, show a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ = a * b * a⁻¹ * b⁻¹ by group]
-
-theorem commutatorElement_inv_left_central {a b : Y} (hc : ⁅a, b⁆ ∈ Subgroup.center Y) :
-    ⁅a⁻¹, b⁆ = ⁅a, b⁆⁻¹ := by
-  have hc' : ∀ g, g * ⁅a, b⁆ = ⁅a, b⁆ * g := Subgroup.mem_center_iff.mp hc
-  rw [← inv_inj, inv_inv]
-  calc ⁅a⁻¹, b⁆⁻¹ = a⁻¹ * ⁅a, b⁆ * a := by rw [commutatorElement_def, commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [hc' a⁻¹, mul_assoc, inv_mul_cancel, mul_one]
-
-theorem comm_of_sup {H K : Subgroup Y} (hH : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x)
-    (hK : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x) (hHK : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
-    ∀ x ∈ H ⊔ K, ∀ y ∈ H ⊔ K, x * y = y * x := by
-  have h1 : H ⊔ K ≤ Subgroup.centralizer (H : Set Y) := sup_le
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hH y hy x hx)
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hHK y hy x hx)
-  have h2 : H ⊔ K ≤ Subgroup.centralizer (K : Set Y) := sup_le
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => (hHK x hx y hy).symm)
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hK y hy x hx)
-  have h3 : H ⊔ K ≤ Subgroup.centralizer ((H ⊔ K : Subgroup Y) : Set Y) := by
-    intro x hx
-    have hle : H ⊔ K ≤ Subgroup.centralizer ({x} : Set Y) := sup_le
-      (fun y hy => Subgroup.mem_centralizer_iff.mpr fun z hz => by
-        rw [Set.mem_singleton_iff.mp hz]
-        exact (Subgroup.mem_centralizer_iff.mp (h1 hx) y hy).symm)
-      (fun y hy => Subgroup.mem_centralizer_iff.mpr fun z hz => by
-        rw [Set.mem_singleton_iff.mp hz]
-        exact (Subgroup.mem_centralizer_iff.mp (h2 hx) y hy).symm)
-    exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      (Subgroup.mem_centralizer_iff.mp (hle hy) x (Set.mem_singleton x)).symm
-  intro x hx y hy
-  exact (Subgroup.mem_centralizer_iff.mp (h3 hy) x hx)
-
 theorem comap_comm_of_weyl [Finite Y] (φ : Y →* Y') (hφ : Function.Surjective φ)
     (hZ : φ.ker ≤ Subgroup.center Y) (hodd : Odd (Nat.card φ.ker)) {A₁ A₂ : Subgroup Y'}
     (h₁ : IsCyclic A₁) (h₂ : IsCyclic A₂) (h12 : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a) {w : Y'}
     (hw₁ : ∀ a ∈ A₁, w * a * w⁻¹ = a⁻¹) (hw₂ : ∀ b ∈ A₂, w * b * w⁻¹ = b) :
     ∀ x ∈ (A₁ ⊔ A₂).comap φ, ∀ y ∈ (A₁ ⊔ A₂).comap φ, x * y = y * x := by
   rw [← Subgroup.comap_sup_eq φ A₁ A₂ hφ]
-  refine comm_of_sup (comap_comm_of_isCyclic φ hZ h₁) (comap_comm_of_isCyclic φ hZ h₂) ?_
+  refine comm_sup_of_comm (comap_comm_of_isCyclic φ hZ h₁) (comap_comm_of_isCyclic φ hZ h₂) ?_
   intro x hx y hy
   obtain ⟨w', rfl⟩ := hφ w
   have hcZ : ⁅x, y⁆ ∈ φ.ker := by
@@ -104,16 +57,16 @@ theorem comap_comm_of_weyl [Finite Y] (φ : Y →* Y') (hφ : Function.Surjectiv
       _ = ⁅(w' * x * w'⁻¹ * x) * x⁻¹, y * (y⁻¹ * (w' * y * w'⁻¹))⁆ :=
           congrArg₂ (fun a b => ⁅a, b⁆) e1 e2
       _ = ⁅x⁻¹, y⁆ := by
-          rw [commutatorElement_mul_left_central (hZ hz₁),
-            commutatorElement_mul_right_central (hZ hz₂)]
-      _ = ⁅x, y⁆⁻¹ := commutatorElement_inv_left_central hc
+          rw [commutatorElement_central_mul_left (hZ hz₁),
+            commutator_mul_central_right (hZ hz₂)]
+      _ = ⁅x, y⁆⁻¹ := commutatorElement_inv_left_of_mem_center hc
   have hcc : w' * ⁅x, y⁆ * w'⁻¹ = ⁅x, y⁆ := by
     rw [Subgroup.mem_center_iff.mp hc w', mul_inv_cancel_right]
   have h2 : ⁅x, y⁆ ^ 2 = 1 := by
     rw [pow_two]
     nth_rewrite 1 [← hcc]
     rw [hconj, inv_mul_cancel]
-  have h1 := eq_one_of_sq_eq_one hodd hcZ h2
+  have h1 := eq_one_of_mem_odd_subgroup_of_sq_eq_one hodd hcZ h2
   rw [commutatorElement_eq_one_iff_mul_comm] at h1
   exact h1
 

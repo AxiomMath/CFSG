@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameLieA
 import CFSG.ClassicalInvolution.Balance.GoodDataBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -51,10 +53,10 @@ theorem exists_conj_commuting (z : G) {w₁ w₂ : G} (h₁ : w₁ ∈ Subgroup.
     rcases ha with rfl | rfl
     exacts [hsq₁, hsq₂]
   have hE : IsElemAbelian 2 (Subgroup.closure ({x₁, x₂} : Set (OddQuot z))) := by
-    have hcm := ChainFrame.commutes_closure hpair
+    have hcm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hpair
     refine ⟨⟨⟨fun a b => Subtype.ext (hcm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
     rw [pow_two]
-    exact ChainFrame.sq_closure hsqs hpair x hx
+    exact sq_closure hsqs hpair x hx
   obtain ⟨H, hHe, hHmap, -⟩ := GoodData.exists_isElemAbelian_lift_map N₀ (OddCore.odd_card _) _ hE
   have hmem : ∀ x ∈ ({x₁, x₂} : Set (OddQuot z)), ∃ a ∈ H, QuotientGroup.mk' N₀ a = x := by
     intro x hx
@@ -134,8 +136,8 @@ theorem ChainCtx.exists_lift (C : ChainCtx p f Ω z) : Nonempty (ChainLift C) :=
       oddQuotMk z ⟨w₂, hw₂C⟩ * oddQuotMk z ⟨w₁, hw₁C⟩ := by
     rw [hw₁bar, hw₂bar, ← map_mul, ← map_mul, hd.comm]
   obtain ⟨o₁, ho₁, o₂, ho₂, hc⟩ := exists_conj_commuting z hw₁C hw₂C
-    (isCentralInvolution_of_isClassicalMember hw₁).sq
-    (isCentralInvolution_of_isClassicalMember hw₂).sq hcomm
+    (IsClassicalMember.isCentralInvolution hw₁).sq
+    (IsClassicalMember.isCentralInvolution hw₂).sq hcomm
   have ho₁C : o₁ ∈ Subgroup.centralizer ({z} : Set G) := oddCoreIn_le _ ho₁
   have ho₂C : o₂ ∈ Subgroup.centralizer ({z} : Set G) := oddCoreIn_le _ ho₂
   have htC : o₁ * w₁ * o₁⁻¹ ∈ Subgroup.centralizer ({z} : Set G) :=

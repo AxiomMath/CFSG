@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.N1322.MonoNormal
 public import CFSG.RankThree.PartOne.N1322.MonoFrame
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 

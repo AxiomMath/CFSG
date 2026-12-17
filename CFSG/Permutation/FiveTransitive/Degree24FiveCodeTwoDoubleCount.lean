@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.Degree24FiveCodeTwoIncidence
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -396,11 +397,11 @@ theorem sylow_five_card_eq_twenty_five_of_card_eq_twenty_five_mul
       Nat.factorization_mul
         (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hm),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 5 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hm,
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 5 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hnotFive]

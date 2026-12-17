@@ -14,33 +14,13 @@ open CFSG CFSG.Assembly
 
 section Helpers
 
-private theorem ggLieSU3Fixed_slTwo_scalars_subgroupOf_bot {K : Type} [Field K] [CharP K 2] :
-    (LargeEvenScalars (Fin 2) K).subgroupOf (LargeEvenSLGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_subgroupOf] at hg
-  obtain ⟨c, hc⟩ := hg
-  have hdet : Matrix.GeneralLinearGroup.det (g : GL (Fin 2) K) = 1 := g.2
-  rw [← hc, Matrix.GeneralLinearGroup.det_scalar] at hdet
-  simp only [Fintype.card_fin] at hdet
-  have h1 : (c : K) ^ 2 = 1 := by simpa using congrArg Units.val hdet
-  have h2 : ((c : K) - 1) ^ 2 = 0 := by
-    have : ((c : K) - 1) ^ 2 = (c : K) ^ 2 - 2 * c + 1 := by ring
-    have two0 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-    rw [this, h1, two0]
-    linear_combination two0
-  have h3 : (c : K) = 1 := sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp h2)
-  have hc1 : c = 1 := Units.ext h3
-  rw [hc1, map_one] at hc
-  exact Subgroup.mem_bot.mpr (Subtype.ext hc.symm)
-
 private theorem ggLieSU3Fixed_slTwo_projMk_injective {K : Type} [Field K] [CharP K 2] :
     Function.Injective (LargeEvenProjMk (LargeEvenSLGroup (Fin 2) K)) := by
   rw [injective_iff_map_eq_one]
   intro g hg
   have hmem : g ∈ (LargeEvenProjMk (LargeEvenSLGroup (Fin 2) K)).ker :=
     MonoidHom.mem_ker.mpr hg
-  rw [QuotientGroup.ker_mk', ggLieSU3Fixed_slTwo_scalars_subgroupOf_bot] at hmem
+  rw [QuotientGroup.ker_mk', TablePThreeKG.uniPSU2_scalars_subgroupOf_slTwo_eq_bot] at hmem
   exact Subgroup.mem_bot.mp hmem
 
 private theorem ggLieSU3Fixed_slTwo_conj_mem {K : Type} [Field K] (A : GL (Fin 2) K)

@@ -1,14 +1,14 @@
 
 module
 
-public import CFSG.Quasithin.Recognition.L34AmalgamIsoGL
 public import CFSG.Quasithin.Recognition.L34AmalgamGenBase
-public meta import CFSG.Quasithin.Recognition.L34AmalgamIsoGL
 public meta import CFSG.Quasithin.Recognition.L34AmalgamDataBase
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count
 public meta import CFSG.Quasithin.Recognition.M22UniqueData
 public meta import CFSG.Quasithin.Recognition.L34AmalgamIsoGLBase
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoGLBase
+public import Certificates.Certificate7039
+public meta import Certificates.Certificate7039
 
 public section
 

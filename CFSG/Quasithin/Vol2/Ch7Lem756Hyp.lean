@@ -25,7 +25,7 @@ theorem hL3NineHyp_holds : HL3NineHyp := by
     aSet_mono hMN ((map_mem_aSet_iff e).2 hA)
   have hcard : 2 ^ (3 * n) < Nat.card ↥(A.map (congrHom e)) := by
     have : Finite (MulAut V) := MulEquiv.finite_left
-    rw [card_map_congrHom, card_eq_two_pow_of_isPGroup (isPGroup_of_isElemAbelian2 hA.2.2.1)]
+    rw [card_map_congrHom, card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hA.2.2.1)]
     exact Nat.pow_lt_pow_right (by norm_num) hrk
   calc rkIdx (gammaCheck (3 * n) A)
       = rkIdx ((gammaCheck (3 * n) A).map e.toMonoidHom) := (rkIdx_map_mulEquiv e _).symm

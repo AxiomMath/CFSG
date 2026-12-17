@@ -6,7 +6,6 @@ public import Certificates.Kernel.SporSch.Ru.RowsGen
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
 public meta import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuThreeInputs
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.SporSch.PairClTSound
 public import CFSG.Certificates.Kernel.SporSch.PairKSound
 public import CFSG.Sporadic.Schreier.ImagePairs
 

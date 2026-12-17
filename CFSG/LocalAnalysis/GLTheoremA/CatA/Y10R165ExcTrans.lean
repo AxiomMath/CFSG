@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Concl
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

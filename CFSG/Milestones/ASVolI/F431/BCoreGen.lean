@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,15 +36,6 @@ theorem burnsideF4m_perfectCore_eq_inf {Gp : Subgroup G} (hc : ∀ a b : G, ⁅a
   rw [commutatorElement_def]
   exact M.mul_mem (M.mul_mem (M.mul_mem ha hb) (M.inv_mem ha)) (M.inv_mem hb)
 
-theorem burnsideF4m_perfectCore_map {C : Type} [Group C] (φ : C →* G)
-    (hφ : Function.Injective φ) (P : Subgroup C) :
-    perfectCore (P.map φ) = (perfectCore P).map φ := by
-  unfold perfectCore
-  rw [Subgroup.map_iInf φ hφ]
-  congr 1
-  funext n
-  exact (map_derivedSeriesOf φ P n).symm
-
 theorem burnsideF4m_centerOf_map {C : Type} [Group C] (φ : C →* G)
     (hφ : Function.Injective φ) (X : Subgroup C) :
     centerOf (X.map φ) = (centerOf X).map φ := by
@@ -74,19 +67,11 @@ end PerfectCore
 
 section Out
 
-theorem burnsideF4m_innRange_normal (C : Type) [Group C] :
-    ((MulAut.conj : C →* MulAut C).range).Normal := by
-  constructor
-  rintro _ ⟨x, rfl⟩ φ
-  refine ⟨φ x, ?_⟩
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem burnsideF4m_out_comm_of_normalForm {C A : Type} [Group C] [Group A] (F : A →* MulAut C)
     (hA : ∀ σ τ : A, σ * τ = τ * σ)
     (hnf : ∀ φ : MulAut C, ∃ (g : C) (σ : A), φ = MulAut.conj g * F σ) (α β : MulAut C) :
     ⁅α, β⁆ ∈ (MulAut.conj : C →* MulAut C).range := by
-  have := burnsideF4m_innRange_normal C
+  have := ggInn_normal C
   obtain ⟨g, σ, rfl⟩ := hnf α
   obtain ⟨h, τ, rfl⟩ := hnf β
   rw [← QuotientGroup.ker_mk' (MulAut.conj : C →* MulAut C).range, MonoidHom.mem_ker,
@@ -96,11 +81,6 @@ theorem burnsideF4m_out_comm_of_normalForm {C A : Type} [Group C] [Group A] (F :
   rw [map_mul, map_mul, h1, h1, one_mul, one_mul, ← map_commutatorElement,
     ← map_commutatorElement, commutatorElement_eq_one_iff_mul_comm.2 (hA σ τ), map_one, map_one]
 
-theorem burnsideF4m_congr_conj {C D : Type} [Group C] [Group D] (e : C ≃* D) (x : C) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem burnsideF4m_out_transport {C D : Type} [Group C] [Group D] (e : C ≃* D)
     (h : ∀ α β : MulAut C, ⁅α, β⁆ ∈ (MulAut.conj : C →* MulAut C).range) (α β : MulAut D) :
     ⁅α, β⁆ ∈ (MulAut.conj : D →* MulAut D).range := by
@@ -109,7 +89,7 @@ theorem burnsideF4m_out_transport {C D : Type} [Group C] [Group D] (e : C ≃* D
   have h2 := congrArg (MulAut.congr e) hg
   rw [map_commutatorElement, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h2
   rw [← h2]
-  exact (burnsideF4m_congr_conj e g).symm
+  exact (congr_conj' e g).symm
 
 theorem burnsideF4m_commutator_mem_of_out {E : Type} [Group E] {Gp : Subgroup E} [Gp.Normal]
     (hcen : Subgroup.centralizer (Gp : Set E) = ⊥)
@@ -151,11 +131,6 @@ theorem burnsideF4m_centerOf_perfectCore_eq_bot_of_model (hc : ∀ a b : E, ⁅a
     (φ : C →* E) (hφ : Function.Injective φ) {P : Subgroup C} (hP : Gp ⊓ M = P.map φ)
     (hm : centerOf (perfectCore P) = ⊥) : centerOf (perfectCore M) = ⊥ := by
   rw [burnsideF4m_centerOf_perfectCore_eq_map hc φ hφ hP, hm, Subgroup.map_bot]
-
-theorem burnsideF4m_inf_eq_map {D : Type} [Group D] (Ψ : D ≃* ↥Gp) {P : Subgroup D}
-    (h : M.subgroupOf Gp = P.map Ψ.toMonoidHom) :
-    Gp ⊓ M = P.map (Gp.subtype.comp Ψ.toMonoidHom) := by
-  rw [← Subgroup.map_map, ← h, Subgroup.subgroupOf_map_subtype, inf_comm]
 
 end Core
 

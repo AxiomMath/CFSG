@@ -12,6 +12,9 @@ public import CFSG.Sporadic.SmallOddCore.ClassSimple
 import all CFSG.Sporadic.SuzOddCore.Arrays
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -45,8 +48,6 @@ theorem let_range : allN 4 (fun l => allN 1782 (fun x => Nat.blt (sL l x) 1782))
 
 theorem b0_ne : Bool.not (Nat.beq (pg 11 (mask 11) B0 0) 0) = true := by quickRfl
 
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem bA (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
 
 theorem st_hd : tbfsHdK 1782 0 ST.cnt ST.PTS ST.POS ST.PAR ST.LAB = true := by quickRfl
@@ -56,20 +57,18 @@ theorem st_s : tbfsSlK 1782 ST.cnt 4 sL (nget [0, 1, 2, 3]) ST.PTS ST.POS ST.PAR
 
 theorem st_cnt : ST.cnt = 1782 := rfl
 
-theorem unpack_size' (n w P : Nat) : (unpack n w P).size = n := by simp [unpack]
-
 theorem fe_eq {d j : Nat} (hj : j < (unpack 2080 15 (FAM d)).toList.length) :
     ((unpack 2080 15 (FAM d)).toList)[j] = fe d j := by
-  have hj' : j < 2080 := by rwa [Array.length_toList, unpack_size'] at hj
-  rw [Array.getElem_toList, ← getElem!_pos _ j (by rw [unpack_size']; exact hj'),
-    CFSG.KC.Misc.PairCount.unpack_get hj']
+  have hj' : j < 2080 := by rwa [Array.length_toList, SporSch.RuOrbKS.unpack_sizeR] at hj
+  rw [Array.getElem_toList, ← getElem!_pos _ j (by rw [SporSch.RuOrbKS.unpack_sizeR]; exact hj'),
+    SporSch.unpack_getT hj']
   rfl
 
 set_option exponentiation.threshold 1950 in
 theorem fld_fld (A b i : Nat) (hi : i < 130) :
     fld(fld(A, Nat.mul 1950 b, mask 1950), Nat.mul 15 i, mask 15) =
       fld(A, Nat.mul 15 (Nat.add (Nat.mul 130 b) i), mask 15) := by
-  rw [CFSG.KS.PackFld.mask_eq, CFSG.KS.PackFld.mask_eq]
+  rw [Orb.mask_eq', Orb.mask_eq']
   change ((A >>> (1950 * b)) &&& (2 ^ 1950 - 1)) >>> (15 * i) &&& (2 ^ 15 - 1) =
     (A >>> (15 * (130 * b + i))) &&& (2 ^ 15 - 1)
   apply Nat.eq_of_testBit_eq
@@ -84,7 +83,7 @@ theorem fld_fld (A b i : Nat) (hi : i < 130) :
 theorem incK2_sound {d : Nat} (h : incK2 d = true) : incK d = true := by
   unfold incK2 at h
   unfold incK
-  rw [sB] at h ⊢
+  rw [CFSG.KS.PackFld.strictB_eqP] at h ⊢
   rw [bA, Bool.and_eq_true, bA, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   rw [bA, Bool.and_eq_true]
@@ -96,7 +95,7 @@ theorem incK2_sound {d : Nat} (h : incK2 d = true) : incK d = true := by
   by_cases hm : j % 130 < 129
   · have hB := CFSG.KS.allN_spec h2 (j / 130) hb
     unfold incBlk at hB
-    rw [sB] at hB
+    rw [CFSG.KS.PackFld.strictB_eqP] at hB
     have hi := CFSG.KS.allN_spec hB (j % 130) hm
     unfold incIn at hi
     rw [fld_fld (FAM d) (j / 130) (j % 130) (by omega),
@@ -135,7 +134,7 @@ theorem inc_facts {d : Nat} (hd : d < 1782) :
     fe d 2079 < 22880 ∧ ∀ j < 2079, fe d j < fe d (j + 1) := by
   have h := inc_all hd
   unfold incK at h
-  rw [sB, bA, Bool.and_eq_true] at h
+  rw [CFSG.KS.PackFld.strictB_eqP, bA, Bool.and_eq_true] at h
   refine ⟨Eq.mp Nat.blt_eq h.1, fun j hj => ?_⟩
   exact Eq.mp Nat.blt_eq (CFSG.KS.allN_spec h.2 j hj)
 
@@ -161,7 +160,7 @@ theorem fe_lt {d : Nat} (hd : d < 1782) {j : Nat} (hj : j < 2080) : fe d j < 228
 @[expose] noncomputable def famL (d : Nat) : List Nat := (unpack 2080 15 (FAM d)).toList
 
 theorem famL_length (d : Nat) : (famL d).length = 2080 := by
-  rw [famL, Array.length_toList, unpack_size']
+  rw [famL, Array.length_toList, SporSch.RuOrbKS.unpack_sizeR]
 
 theorem famL_get {d j : Nat} (hj : j < (famL d).length) : (famL d)[j] = fe d j := fe_eq hj
 
@@ -170,17 +169,6 @@ theorem famL_pairwise {d : Nat} (hd : d < 1782) : (famL d).Pairwise (· < ·) :=
   intro i j hi hj hij
   rw [famL_get, famL_get]
   exact fe_mono hd i j hij (by rw [famL_length] at hj; exact hj)
-
-theorem strictIncr_of {L : List Nat} (h : L.Pairwise (· < ·)) : strictIncr L = true := by
-  induction L with
-  | nil => rfl
-  | cons a l ih =>
-    cases l with
-    | nil => rfl
-    | cons b l =>
-      have hab : a < b := List.rel_of_pairwise_cons h List.mem_cons_self
-      simp only [strictIncr, Bool.and_eq_true, decide_eq_true_eq]
-      exact ⟨hab, ih h.of_cons⟩
 
 theorem famL_lt {d : Nat} (hd : d < 1782) : ∀ x ∈ famL d, x < 22880 := by
   intro x hx
@@ -197,7 +185,7 @@ theorem cert_inv {k x : Nat} (hk : k < 2) (hx : x < 22880) :
   have h0 := CFSG.KS.allN_spec cert_perms k (by omega)
   unfold rpermK at h0
   have h := CFSG.KS.allN_spec h0 x hx
-  rw [sB, bA, Bool.and_eq_true] at h
+  rw [CFSG.KS.PackFld.strictB_eqP, bA, Bool.and_eq_true] at h
   exact Nat.eq_of_beq_eq_true h.2
 
 theorem cert_inj {k x y : Nat} (hk : k < 2) (hx : x < 22880) (hy : y < 22880)
@@ -230,7 +218,7 @@ theorem img_facts {k d : Nat} (hk : k < 2) (hd : d < 1782) :
       ak k (fe d j) = fe (pg 11 (mask 11) (bK k) d) p := by
   have h := img_all hk hd
   unfold imgK at h
-  simp only [sB, bA, Bool.and_eq_true] at h
+  simp only [CFSG.KS.PackFld.strictB_eqP, bA, Bool.and_eq_true] at h
   refine ⟨Eq.mp Nat.blt_eq h.1, fun j hj => ?_⟩
   have h2 := CFSG.KS.allN_spec h.2 j hj
   simp only [Bool.and_eq_true] at h2
@@ -274,10 +262,10 @@ theorem idx_get {k d : Nat} (hk : k < 2) (hd : d < 1782) :
     (#[b0Arr, b1Arr][k]!)[d]! = pg 11 (mask 11) (bK k) d := by
   interval_cases k
   · simp only [List.getElem!_toArray, List.getElem!_cons_zero]
-    rw [b0Arr_eq, CFSG.KC.Misc.PairCount.unpack_get hd]
+    rw [b0Arr_eq, SporSch.unpack_getT hd]
     rfl
   · simp only [List.getElem!_toArray, List.getElem!_cons_succ, List.getElem!_cons_zero]
-    rw [b1Arr_eq, CFSG.KC.Misc.PairCount.unpack_get hd]
+    rw [b1Arr_eq, SporSch.unpack_getT hd]
     rfl
 
 theorem set_get {k : Nat} (hk : k < 2) : #[certArr 0, certArr 1][k]! = certArr k := by
@@ -310,7 +298,7 @@ theorem pt_facts {e : Nat} (he : e < 1782) (h0 : e ≠ 0) :
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true h') h0
   rw [hb] at h
-  simp only [sB, bA, Bool.and_eq_true] at h
+  simp only [CFSG.KS.PackFld.strictB_eqP, bA, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨Eq.mp Nat.blt_eq h1, fun e' => ?_, Eq.mp Nat.blt_eq h3, Nat.eq_of_beq_eq_true h4,
     Eq.mp Nat.blt_eq h5⟩
@@ -413,8 +401,8 @@ theorem letters_get {l : Nat} (hl : l < 4) : smallLetters[l]! =
 theorem ap_letter {l x : Nat} (hl : l < 4) (hx : x < 1782) :
     CFSG.Sporadic.Th.Native.ap smallLetters[l]! x = sL l x := by
   rw [letters_get hl, sLet_arr hl, CFSG.Sporadic.Th.Native.ap,
-    CFSG.Sporadic.SmallOddCore.getElem!_map_eq _ _ (by rw [unpack_size']; exact hx),
-    CFSG.KC.Misc.PairCount.unpack_get hx, UInt32.toNat_ofNat']
+    CFSG.getElem!_map_of_lt _ _ (by rw [SporSch.RuOrbKS.unpack_sizeR]; exact hx),
+    SporSch.unpack_getT hx, UInt32.toNat_ofNat']
   exact Nat.mod_eq_of_lt (by have := sL_lt hl hx; unfold sL at this; omega)
 
 theorem tbfsSl_spec' {n cnt r lo len : Nat} {L : Nat → Nat → Nat} {LV : Nat → Nat}
@@ -422,7 +410,7 @@ theorem tbfsSl_spec' {n cnt r lo len : Nat} {L : Nat → Nat → Nat} {LV : Nat 
     ∀ k, lo ≤ k → k < lo + len → k < cnt → tbfsPtK n cnt r L LV PTS POS PAR LAB TI k = true := by
   intro k h1 h2 h3
   have h' := CFSG.KS.allN_spec h (k - lo) (by omega)
-  rw [sB] at h'
+  rw [CFSG.KS.PackFld.strictB_eqP] at h'
   have e : Nat.add lo (k - lo) = k := by
     change lo + (k - lo) = k
     omega
@@ -445,14 +433,6 @@ theorem small_tree : smallTreeOK = true := by
   rw [e, h, Bool.true_and, beq_iff_eq]
   simp [tbfsRec, st_cnt]
 
-theorem arr4_get0 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[0]! = a := rfl
-
-theorem arr4_get1 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[1]! = b := rfl
-
-theorem arr4_get2 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[2]! = c := rfl
-
-theorem arr4_get3 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[3]! = d := rfl
-
 theorem facts2293 : famOK 1782 22880 #[b0Arr, b1Arr] #[certArr 0, certArr 1] suzFam = true ∧
     smallTreeOK = true ∧ (b0Arr.map UInt32.ofNat).size = 1782 ∧
     (∀ i < 1782, (b0Arr[i]!) < 2 ^ 32) ∧ (∀ i < 1782, (b1Arr[i]!) < 2 ^ 32) ∧
@@ -462,17 +442,17 @@ theorem facts2293 : famOK 1782 22880 #[b0Arr, b1Arr] #[certArr 0, certArr 1] suz
   have hb : ∀ l < 4, ∀ i < 1782,
       (#[b0Arr, invCand 1782 b0Arr, b1Arr, invCand 1782 b1Arr][l]!)[i]! < 2 ^ 32 := by
     intro l hl i hi
-    rw [sLet_arr hl, CFSG.KC.Misc.PairCount.unpack_get hi]
+    rw [sLet_arr hl, SporSch.unpack_getT hi]
     have := sL_lt hl hi
     unfold sL at this
     omega
-  refine ⟨by rw [suzFam_eq]; exact famOK_rec, small_tree, by rw [b0Arr_eq]; simp [unpack_size'],
-    fun i hi => by have h := hb 0 (by decide) i hi; rwa [arr4_get0] at h,
-    fun i hi => by have h := hb 2 (by decide) i hi; rwa [arr4_get2] at h,
-    fun i hi => by have h := hb 1 (by decide) i hi; rwa [arr4_get1] at h,
-    fun i hi => by have h := hb 3 (by decide) i hi; rwa [arr4_get3] at h, ?_,
-    by rw [inv0_eq, unpack_size'], by rw [inv1_eq, unpack_size']⟩
-  rw [b0Arr_eq, CFSG.KC.Misc.PairCount.unpack_get (by norm_num)]
+  refine ⟨by rw [suzFam_eq]; exact famOK_rec, small_tree, by rw [b0Arr_eq]; simp [SporSch.RuOrbKS.unpack_sizeR],
+    fun i hi => by have h := hb 0 (by decide) i hi; rwa [CFSG.arr4_get0] at h,
+    fun i hi => by have h := hb 2 (by decide) i hi; rwa [CFSG.arr4_get2] at h,
+    fun i hi => by have h := hb 1 (by decide) i hi; rwa [CFSG.arr4_get1] at h,
+    fun i hi => by have h := hb 3 (by decide) i hi; rwa [CFSG.arr4_get3] at h, ?_,
+    by rw [inv0_eq, SporSch.RuOrbKS.unpack_sizeR], by rw [inv1_eq, SporSch.RuOrbKS.unpack_sizeR]⟩
+  rw [b0Arr_eq, SporSch.unpack_getT (by norm_num)]
   intro e
   have h := b0_ne
   rw [e] at h

@@ -66,7 +66,7 @@ theorem involution_component_reduction {G : Type*} [Group G] [Finite G]
     rw [Subgroup.comap_map_eq_self_of_injective normalizer.subtype_injective]
     exact hlocal
   have hnotQuasisimple : ¬ IsQuasisimple component := fun hquasisimple =>
-    hlocalNotQuasisimple (Components.quasisimple_of_equiv
+    hlocalNotQuasisimple (Open.IsQuasisimple.of_mulEquiv
       (localComponent.equivMapOfInjective normalizer.subtype normalizer.subtype_injective) hquasisimple)
   let : Group.IsPerfect localComponent := ⟨TwoComponents.perfect hlocal⟩
   let : Group.IsPerfect component := Group.IsPerfect.map normalizer.subtype

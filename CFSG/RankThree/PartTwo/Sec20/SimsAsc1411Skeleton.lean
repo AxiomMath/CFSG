@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofAsc1411
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonFamilyG
 import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProofThompson
 public import CFSG.RankThree.PartTwo.Sec18.Notation
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -46,11 +47,11 @@ theorem relIndex_centralizer_omegaG_le_four {Q : Subgroup X} (hQS : Q ≤ S) {i 
   have h1 := Sec3.relIndex_centralizer_le_of_famG ((Sec3.omegaG_le Q).trans hQS)
     (Sec3.isElemTwo_omegaG Q) hB
   have h2 : (centralizer ((Sec3.omegaG Q : Subgroup X) : Set X)).relIndex B ≤ Q.relIndex B :=
-    Subgroup.relIndex_le_of_le_left hQV (Sec3.relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite' _ _)
   have h3 : (centralizer ({t} : Set X)).relIndex (Sec3.omegaG Q) ≤
       (centralizer (B : Set X)).relIndex (Sec3.omegaG Q) :=
     Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr htB))
-      (Sec3.relIndex_ne_zero_of_finite _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   calc (centralizer ({t} : Set X)).relIndex (Sec3.omegaG Q)
       ≤ (centralizer (B : Set X)).relIndex (Sec3.omegaG Q) := h3
     _ ≤ 2 ^ i * (centralizer ((Sec3.omegaG Q : Subgroup X) : Set X)).relIndex B := h1
@@ -64,7 +65,7 @@ theorem centralizes_omegaG_pCore_of_noSmall (hQS : CFSG.pCore 2 X ≤ S)
     ∀ l ∈ L, ∀ v ∈ Sec3.omegaG (CFSG.pCore 2 X), l * v * l⁻¹ = v := by
   by_contra hnc
   push Not at hnc
-  obtain ⟨t, htB, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hBQ
+  obtain ⟨t, htB, htQ⟩ := not_le_iff_exists_mem_notMem.mp hBQ
   have h4 := hNS _ (Sec3.omegaG_normal CFSG.pCore_normal) (Sec3.isElemTwo_omegaG _) hnc t
     (hB.1 htB) htQ (hB.2.1.2 t htB)
   have h5 := relIndex_centralizer_omegaG_le_four hQS hi hB (hidx B hB.1 hB.2.1) htB
@@ -113,10 +114,10 @@ theorem normal_omegaG_jG_one_of_noSmall (hS2 : IsPGroup 2 S)
     apply hEnn
     rw [Sec3.omegaG_jG_one_eq_bot_of_pRank_le (by omega)]
     exact Subgroup.normal_bot
-  obtain ⟨t, htA, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨t, htA, htQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have h2 : Q.relIndex A = 2 := by
     have h1 : Q.relIndex A ≠ 1 := fun h => hAQ (Subgroup.relIndex_eq_one.mp h)
-    have h0 := Sec3.relIndex_ne_zero_of_finite Q A
+    have h0 := relIndex_ne_zero_of_finite' Q A
     have h3 := hidx A hA.1 hA.2.1
     omega
   have hAQ' : A ⊓ Q ∈ Sec3.famG S 1 := inf_mem_famG_one (by omega) hA h2

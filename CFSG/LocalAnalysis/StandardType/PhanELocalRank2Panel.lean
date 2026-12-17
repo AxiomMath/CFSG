@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.PhanELocalGate
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanEDefs
 public import CFSG.LocalAnalysis.StandardType.PhanEReduction
+import CFSG.Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 public section
 
@@ -130,25 +131,6 @@ private theorem plpa_span_zvec_inf_Vsub (c : K) :
   have h1 : (a • (![0, 1, c] : Fin 3 → K)) 1 = 0 := (plpa_mem_Vsub_one _).mp hvV |>.1
   have ha : a = 0 := by simpa using h1
   rw [ha, zero_smul]
-
-omit [Finite K] [CharP K 2] in
-private theorem plpa_finrank_sup_one {p z : Submodule K (Fin 3 → K)}
-    (hp : finrank K p = 1) (hz : finrank K z = 1) (hne : z ≠ p) :
-    finrank K ↥(p ⊔ z) = 2 := by
-  classical
-  have hdisj : p ⊓ z = ⊥ := by
-    by_contra h
-    have h0 : finrank K ↥(p ⊓ z) ≠ 0 := fun h0 => h (Submodule.finrank_eq_zero.mp h0)
-    have hle1 : finrank K ↥(p ⊓ z) ≤ 1 := by
-      have := Submodule.finrank_mono (inf_le_left : p ⊓ z ≤ p)
-      rwa [hp] at this
-    have h1 : finrank K ↥(p ⊓ z) = 1 := by omega
-    have e1 : p ⊓ z = p := Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h1, hp])
-    have e2 : p ⊓ z = z := Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h1, hz])
-    exact hne (e2.symm.trans e1)
-  have hsum := Submodule.finrank_sup_add_finrank_inf_eq p z
-  rw [hdisj, finrank_bot, add_zero, hp, hz] at hsum
-  exact hsum
 
 omit [Finite K] [CharP K 2] in
 private theorem plpa_finrank_dir {p : Submodule K (Fin 3 → K)} (hp : finrank K p = 1)
@@ -410,7 +392,7 @@ private theorem plpa_moved_nbr (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f
   have hzx : z ≠ x.E 1 := fun h => hzdir (by rw [h])
   have hzy : z ≠ y.E 1 := fun h => hzdir' (by rw [h])
   have hm : finrank K ↥(x.E 1 ⊔ z) = 2 :=
-    plpa_finrank_sup_one (p := x.E 1) (z := z) hp hz1 hzx
+    plco_finrank_sup_one (p := x.E 1) (z := z) hp hz1 hzx
   have hmV : (x.E 1 ⊔ z) ⊓ Vsub (K := K) 3 1 = ⊥ := by
     apply plpa_inf_Vsub_one_eq_bot_of_not_le
     intro hle
@@ -422,7 +404,7 @@ private theorem plpa_moved_nbr (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f
       Submodule.eq_of_le_of_finrank_eq h2 (by rw [plpa_finrank_dir hz1 hzV, hm])
     exact hzdir (h3.trans h1.symm)
   have hm' : finrank K ↥(y.E 1 ⊔ z) = 2 :=
-    plpa_finrank_sup_one (p := y.E 1) (z := z) hp' hz1 hzy
+    plco_finrank_sup_one (p := y.E 1) (z := z) hp' hz1 hzy
   have hm'V : (y.E 1 ⊔ z) ⊓ Vsub (K := K) 3 1 = ⊥ := by
     apply plpa_inf_Vsub_one_eq_bot_of_not_le
     intro hle

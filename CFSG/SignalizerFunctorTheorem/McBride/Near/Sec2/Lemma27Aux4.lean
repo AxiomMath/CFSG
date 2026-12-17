@@ -1,6 +1,9 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,11 +19,11 @@ omit [Finite Γ] in
 theorem mem_normalizer_map_conj_of_commute {J : Subgroup Γ} {n c : Γ} (hnc : n * c = c * n)
     (hn : n ∈ Subgroup.normalizer (J : Set Γ)) :
     n ∈ Subgroup.normalizer ((J.map (MulAut.conj c).toMonoidHom : Subgroup Γ) : Set Γ) := by
-  have hn' := L514.map_conj_eq_of_mem_normalizer hn
+  have hn' := map_conj_eq_of_mem_normalizer' hn
   refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
   have : (J.map (MulAut.conj c).toMonoidHom).map (MulAut.conj n).toMonoidHom =
       J.map (MulAut.conj c).toMonoidHom := by
-    rw [L514.map_conj_map_conj, hnc, ← L514.map_conj_map_conj, hn']
+    rw [Subgroup.map_conj_map_conj, hnc, ← Subgroup.map_conj_map_conj, hn']
   exact this
 
 omit [Finite Γ] in
@@ -29,7 +32,7 @@ theorem stabilizer_eq {p : ℕ} {A K : Subgroup Γ} (h : DiagSetting p A K) {J J
     A ⊓ Subgroup.normalizer (J : Set Γ) = A ⊓ Subgroup.normalizer (J' : Set Γ) := by
   obtain ⟨c, hc, rfl⟩ := h.transitive J hJ J' hJ'
   have hcomm : ∀ n ∈ A, n * c = c * n := fun n hn =>
-    (commute_of_mem h.elemAbelian.1 hn hc).eq
+    (commute_of_mem_comm h.elemAbelian.1 hn hc).eq
   ext n
   simp only [Subgroup.mem_inf]
   refine and_congr_right fun hnA => ⟨fun hn => mem_normalizer_map_conj_of_commute (hcomm n hnA) hn,
@@ -40,7 +43,7 @@ theorem stabilizer_eq {p : ℕ} {A K : Subgroup Γ} (h : DiagSetting p A K) {J J
       calc n * c⁻¹ = c⁻¹ * (c * n) * c⁻¹ := by group
         _ = c⁻¹ * (n * c) * c⁻¹ := by rw [h1]
         _ = c⁻¹ * n := by group) hn
-  rwa [L514.map_conj_map_conj, inv_mul_cancel, Diag.map_conj_one] at this
+  rwa [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one'] at this
 
 omit [Finite Γ] in
 theorem centralizer_le_normalizer_of_mem_lcal {K J : Subgroup Γ} (hJ : J ∈ lcal K) :
@@ -58,7 +61,7 @@ theorem mem_centralizer_of_centralizes_component {p : ℕ} {A K : Subgroup Γ} (
     obtain ⟨c, hc, rfl⟩ := h.transitive J hJ J' hJ'
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hnc : n * c = c * n := (commute_of_mem h.elemAbelian.1 hnA hc).eq
+    have hnc : n * c = c * n := (commute_of_mem_comm h.elemAbelian.1 hnA hc).eq
     have hnx : n * x = x * n := (Subgroup.mem_centralizer_iff.mp hn x hx).symm
     show (MulAut.conj c) x * n = n * (MulAut.conj c) x
     simp only [MulAut.conj_apply]
@@ -108,14 +111,14 @@ theorem mem_sup_of_centralizer_le {p : ℕ} {A K : Subgroup Γ} (h : DiagSetting
   obtain ⟨g, hg, hgJ⟩ := Diag.mem_conjOrbit_of_sameBlock hp hK haK hap hJ₀ (haJ J₀ hJ₀)
     (le_refl Y) hbJ hsame
   have hgA : g ∈ A := Subgroup.zpowers_le.mpr ha hg
-  have hnN : g⁻¹ * b ∈ Subgroup.normalizer (J₀ : Set Γ) := Diag.mem_normalizer_of_map_conj_eq hgJ
+  have hnN : g⁻¹ * b ∈ Subgroup.normalizer (J₀ : Set Γ) := inv_mul_mem_normalizer_of_map_eq hgJ
   have hnA : g⁻¹ * b ∈ A := mul_mem (inv_mem hgA) hb
   have hnY : ∀ y ∈ Y, (g⁻¹ * b) * y = y * (g⁻¹ * b) := by
     intro y hy
     have hyb : y * b = b * y := Subgroup.mem_centralizer_singleton_iff.mp (hle hy)
     have hyg : y * g = g * y := by
       have : y ∈ Subgroup.centralizer (Z : Set Γ) := by
-        rw [hZ, centralizer_zpowers_eq]; exact (Subgroup.mem_inf.mp hy).2
+        rw [hZ, centralizer_zpowers_om]; exact (Subgroup.mem_inf.mp hy).2
       exact (Subgroup.mem_centralizer_iff.mp this g hg).symm
     have hyg' : y * g⁻¹ = g⁻¹ * y := by
       have h2 := congrArg (fun z => g⁻¹ * z * g⁻¹) hyg
@@ -132,7 +135,7 @@ theorem mem_sup_of_centralizer_le {p : ℕ} {A K : Subgroup Γ} (h : DiagSetting
       rw [Diag.projIn_inf_centralizer_eq_self hp hK haK hap hJ₀ (haJ J₀ hJ₀)]; exact hx
     obtain ⟨-, l, hl, hxl⟩ := (mem_proj_iff (hK.commute_sSup_diff hJ₀)).mp hxproj
     set n := g⁻¹ * b with hn
-    have hJn : J₀.map (MulAut.conj n).toMonoidHom = J₀ := L514.map_conj_eq_of_mem_normalizer hnN
+    have hJn : J₀.map (MulAut.conj n).toMonoidHom = J₀ := map_conj_eq_of_mem_normalizer' hnN
     have hnxl := hnY _ hxl
     have hnl : n * l * n⁻¹ ∈ sSup (lcal K \ {J₀}) := by
       have := (Diag.conj_mem_sSup_diff_map_iff (S := lcal K) (c := n) (hperm n hnA)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Multipliers.U62BridgeInputs
 import Certificates.Kernel.Misc.Coset.C10015
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C10015
 
 public section
 

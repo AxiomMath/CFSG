@@ -166,7 +166,7 @@ theorem s15_T8_blocks (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     (Set.ncard_pos (Set.toFinite _)).2 ⟨Kb, s15_T7_mem_conjSet_self Kb N⟩
   have hr : (conjSet Kb N).ncard ≠ 1 := by
     intro h1
-    have hLK : barSub ⊥ V hV L = Kb := s15_T7_eq_of_ncard_one hdp h1
+    have hLK : barSub ⊥ V hV L = Kb := s15_Three_eq_of_ncard_conjSet hdp h1
     have hgamma : gamma15 D.M ⊥ V hV L = rk ↥(commSub ⊤ Kb) := by
       have h1 : gamma15 D.M ⊥ V hV L = rk ↥(wTil ⊥ V hV L) := by
         have hA : mSub (wSub ⊥ V hV L) =
@@ -265,7 +265,7 @@ theorem s15_T8_blocks (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   refine ⟨(conjSet Kb N).ncard, B, Y, J, ?_, ?_⟩
   · refine ⟨?_, htwo, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro w
-      simpa [pow_two] using s15_Infra_vtil_sq_eq_one ⊥ V hV w
+      simpa [pow_two] using s15_LP_vtil_sq_eq_one ⊥ V hV w
     · intro j
       rw [hBm j]
       exact (le_iSup (fun μ : D.M => barSub ⊥ V hV (conjSubgroup L (μ : G))) (m j)).trans
@@ -311,7 +311,7 @@ theorem s15_T8_blocks (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
         (s15_Infra_iSup_barSub_normal h.hyp151) x q hx hq
     · exact htriv
     · intro j c hc y hy
-      exact s15_T7_commSub_stable (X := B j)
+      exact s15_Three_commSub_top_stable (X := B j)
         (fun θ hθ => (B j).mul_mem ((B j).mul_mem hc hθ) ((B j).inv_mem hc)) hy
     · exact hfaith
   ·

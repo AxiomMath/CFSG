@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.EvenBN.U5.Sec3One4
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -48,7 +51,7 @@ theorem Zp_le_L (d : Data G h) : d.Zp ≤ d.L := d.Zp_le_P.trans d.P_le_L
 theorem Zp_le_A₁ (d : Data G h) : d.Zp ≤ d.A₁ := d.Zp_le_Z₂p.trans d.Z₂p_le_A₁
 
 theorem isElementaryAbelian_Zp (d : Data G h) : CFSG.IsElementaryAbelian 2 d.Zp :=
-  isElementaryAbelian_of_forall (fun x hx y hy => d.A₁_comm_sq.1 x (d.Zp_le_A₁ hx) y
+  GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun x hx y hy => d.A₁_comm_sq.1 x (d.Zp_le_A₁ hx) y
     (d.Zp_le_A₁ hy)) fun x hx => d.A₁_comm_sq.2 x (d.Zp_le_A₁ hx)
 
 theorem I_le_normalizer_P (d : Data G h) : d.I ≤ normalizer (d.P : Set G) :=
@@ -64,7 +67,7 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
 theorem I_le_normalizer_Zp (d : Data G h) : d.I ≤ normalizer (d.Zp : Set G) := by
   have hZ : CFSG.centerIn d.P = d.Zp := d.sec2_2_three.2.2.2.2
   intro i hi
-  refine mem_normalizer_of_conj_le fun z hz => ?_
+  refine mem_normalizer_of_forall fun z hz => ?_
   rw [← hZ] at hz ⊢
   exact conj_mem_centerIn (d.I_le_normalizer_P hi) hz
 
@@ -74,7 +77,7 @@ theorem Hyp.ZtP_le_B₁ (hd : d.Hyp) : d.ZtP ≤ d.B₁ := by
 
 theorem Hyp.t_mem_ZtP (hd : d.Hyp) : d.t ∈ d.ZtP := by
   rw [hd.ZtP_eq]
-  exact mem_sup_left (mem_zpowers _)
+  exact Subgroup.mem_sup_left (mem_zpowers _)
 
 theorem Hyp.conj_t_mem_ZtP (hd : d.Hyp) {g : G} (hg : g⁻¹ * d.t * g ∈ d.ZtP) :
     ∃ a ∈ d.Zp, g⁻¹ * d.t * g = d.t * a := by
@@ -103,10 +106,10 @@ theorem Hyp.exists_conj_eq_t_mul (hd : d.Hyp) {a : G} (ha : a ∈ d.Zp) :
 theorem Hyp.normalizer_ZtP_le (hd : d.Hyp) :
     normalizer (d.ZtP : Set G) ≤ normalizer (d.Zp : Set G) := by
   intro n hn
-  refine mem_normalizer_of_conj_le fun z hz => ?_
+  refine mem_normalizer_of_forall fun z hz => ?_
   have hzZ : z ∈ d.ZtP := by
     rw [hd.ZtP_eq]
-    exact mem_sup_right hz
+    exact Subgroup.mem_sup_right hz
   have hm : n * z * n⁻¹ ∈ d.ZtP := (mem_normalizer_iff.1 hn z).1 hzZ
   rw [hd.ZtP_eq] at hm
   obtain ⟨a, ha, he | he⟩ := hd.exists_of_mem_zpowers_sup d.Zp_le_L hm
@@ -149,7 +152,7 @@ theorem Hyp.T_le_normalizer_B₁ (hd : d.Hyp) : d.T ≤ normalizer (d.B₁ : Set
   have := hd.isElementaryAbelian_B₁
   have heq := (hd.sec3_1').2.2.1 _ hle (CFSG.IsElementaryAbelian.map _)
     (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective, hd.card_B₁])
-  refine mem_normalizer_of_conj_le fun b hb => ?_
+  refine mem_normalizer_of_forall fun b hb => ?_
   rw [← heq]
   exact ⟨b, hb, rfl⟩
 
@@ -157,13 +160,13 @@ theorem Hyp.T_le_normalizer_B₃ (hd : d.Hyp) : d.T ≤ normalizer (d.B₃ : Set
   have hR := hd.R_eq_B₃ (involutionsConjIntoV h) (outerInvolutionFusion h) (perfectLeInn h)
     (twoCentralizerV h)
   intro x hx
-  refine mem_normalizer_of_conj_le fun b hb => ?_
+  refine mem_normalizer_of_forall fun b hb => ?_
   rw [← hR] at hb ⊢
   have hbT : b ∈ d.T := hb.1
   have hbC : b ∈ centralizer (d.B₁ : Set G) := hb.2
   refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hx hbT) (inv_mem hx), ?_⟩
   have hxN := hd.T_le_normalizer_B₁ hx
-  exact (mem_normalizer_iff.1 (Prelim.normalizer_le_normalizer_centralizer d.B₁ hxN) b).1 hbC
+  exact (mem_normalizer_iff.1 (normalizer_le_centralizer_normalizer d.B₁ hxN) b).1 hbC
 
 theorem Hyp.two_dvd_index_T (hd : d.Hyp) : 2 ∣ d.T.index := by
   set N := normalizer (d.B₃ : Set G) with hN
@@ -228,15 +231,15 @@ theorem Hyp.I₂_le (hd : d.Hyp) :
     (le_sup_right.trans d.normalizer_P.ge).trans inf_le_right
   intro i hi
   have hit : i ∈ centralizer ({d.t} : Set G) := hd.L_le_centralizer (hIL (hI₂I hi))
-  refine ⟨hit, mem_normalizer_of_conj_le fun y hy => ?_⟩
+  refine ⟨hit, mem_normalizer_of_forall fun y hy => ?_⟩
   obtain ⟨p, hp, hyp | hyp⟩ := hd.exists_of_mem_zpowers_sup d.P_le_L hy <;> subst y
-  · exact mem_sup_right ((mem_normalizer_iff.1 (hIP (hI₂I hi)) p).1 hp)
+  · exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 (hIP (hI₂I hi)) p).1 hp)
   · have hct : i * d.t * i⁻¹ = d.t := by
       rw [mem_centralizer_singleton_iff.1 hit, mul_inv_cancel_right]
     have e : i * (d.t * p) * i⁻¹ = (i * d.t * i⁻¹) * (i * p * i⁻¹) := by group
     rw [e, hct]
-    exact mul_mem (mem_sup_left (mem_zpowers _))
-      (mem_sup_right ((mem_normalizer_iff.1 (hIP (hI₂I hi)) p).1 hp))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _))
+      (Subgroup.mem_sup_right ((mem_normalizer_iff.1 (hIP (hI₂I hi)) p).1 hp))
 
 theorem Hyp.transitive_tP (hd : d.Hyp) :
     ∀ y ∈ d.Zp, ∃ g ∈ normalizer (d.tP : Set G), g⁻¹ * d.t * g = d.t * y := by
@@ -310,10 +313,10 @@ theorem Hyp.conj_mem_B₂ (hd : d.Hyp) {x : G} (hxN : x ∈ normalizer (d.ZtP : 
   have hxt : x * d.t * x⁻¹ = d.t := by
     rw [mem_centralizer_singleton_iff.1 hxC, mul_inv_cancel_right]
   obtain ⟨a, ha, hba | hba⟩ := hd.exists_of_mem_zpowers_sup d.A₂_le_L hb <;> subst b
-  · exact mem_sup_right (hd.conj_mem_A₂ hxN hxC ha)
+  · exact Subgroup.mem_sup_right (hd.conj_mem_A₂ hxN hxC ha)
   · have e : x * (d.t * a) * x⁻¹ = (x * d.t * x⁻¹) * (x * a * x⁻¹) := by group
     rw [e, hxt]
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (hd.conj_mem_A₂ hxN hxC ha))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (hd.conj_mem_A₂ hxN hxC ha))
 
 theorem tP_le_normalizer_ZtP (d : Data G h) : d.tP ≤ normalizer (d.ZtP : Set G) :=
   (le_normalizer).trans d.normalizer_tP_le_normalizer_ZtP
@@ -374,7 +377,7 @@ theorem Hyp.mem_B₂_of_inner (hd : d.Hyp) {R : Subgroup G}
     (hxR : x ∈ R) (hxL : x ∈ normalizer (d.L : Set G)) (hxP : d.act ⟨x, hxL⟩ ∈ Pi h) :
     x ∈ d.B₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute d.L_commute_centralizer
+  obtain ⟨l, hl, c, hc, rfl⟩ := y_mem_sup_of_commute d.L_commute_centralizer
     ((d.act_mem_Pi_iff hxL).1 hxP)
   have hlt : l ∈ centralizer ({d.t} : Set G) := hd.L_le_centralizer hl
   have hct : c ∈ zpowers d.t := by
@@ -384,7 +387,7 @@ theorem Hyp.mem_B₂_of_inner (hd : d.Hyp) {R : Subgroup G}
     rwa [inv_mul_cancel_left] at this
   have htK : d.t ∈ normalizer (d.ZtP : Set G) ⊓ centralizer (d.Zp : Set G) ⊓
       centralizer ({d.t} : Set G) := by
-    refine ⟨⟨d.tP_le_normalizer_ZtP (mem_sup_left (mem_zpowers _)),
+    refine ⟨⟨d.tP_le_normalizer_ZtP (Subgroup.mem_sup_left (mem_zpowers _)),
       mem_centralizer_iff.2 fun z hz => ?_⟩, mem_centralizer_singleton_iff.2 rfl⟩
     exact hd.comm_t (d.Zp_le_L hz)
   set S : Subgroup G := (R ⊔ zpowers d.t) ⊓ d.L with hS
@@ -393,12 +396,12 @@ theorem Hyp.mem_B₂_of_inner (hd : d.Hyp) {R : Subgroup G}
   have hSn : ∀ g, g ∈ normalizer (d.ZtP : Set G) ⊓ centralizer (d.Zp : Set G) ⊓
       centralizer ({d.t} : Set G) → g ∈ d.L → g ∈ normalizer (S : Set G) := by
     intro g hgK hgL
-    refine mem_normalizer_of_conj_le fun y hy => Subgroup.mem_inf.2 ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall fun y hy => Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · have hR' : g ∈ normalizer ((R ⊔ zpowers d.t : Subgroup G) : Set G) := by
-        refine mem_normalizer_of_conj_le fun w hw => ?_
+        refine mem_normalizer_of_forall fun w hw => ?_
         have hle : R ⊔ zpowers d.t ≤ (R ⊔ zpowers d.t).comap (MulAut.conj g).toMonoidHom := by
-          refine sup_le (fun r hr => mem_sup_left ((mem_normalizer_iff.1 (hKR hgK) r).1 hr))
-            (zpowers_le.2 (mem_sup_right ?_))
+          refine sup_le (fun r hr => Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hKR hgK) r).1 hr))
+            (zpowers_le.2 (Subgroup.mem_sup_right ?_))
           change g * d.t * g⁻¹ ∈ zpowers d.t
           rw [mem_centralizer_singleton_iff.1 hgK.2, mul_inv_cancel_right]
           exact mem_zpowers _
@@ -415,7 +418,7 @@ theorem Hyp.mem_B₂_of_inner (hd : d.Hyp) {R : Subgroup G}
   have hsS := hSn d.s hd.s_mem_K₀ (d.η_mem _)
   have hlS : l ∈ S := by
     refine ⟨?_, hl⟩
-    have := mul_mem (mem_sup_left hxR : l * c ∈ R ⊔ zpowers d.t) (mem_sup_right (inv_mem hct))
+    have := mul_mem (Subgroup.mem_sup_left hxR : l * c ∈ R ⊔ zpowers d.t) (Subgroup.mem_sup_right (inv_mem hct))
     rwa [mul_inv_cancel_right] at this
   obtain ⟨g, hgU, rfl⟩ := hSP hlS
   have hs' : d.s⁻¹ * d.η g * d.s ∈ S := by
@@ -433,7 +436,7 @@ theorem Hyp.mem_B₂_of_inner (hd : d.Hyp) {R : Subgroup G}
     · rw [pow_add, pow_mul, hk, one_pow]
     · rw [conj_pow, pow_add, mul_comm, pow_mul, hk', one_pow, mul_one, mul_inv_cancel]
   have hgA : g ∈ A₂sub h := mem_A₂sub_of_conj_s hgU (hgg ▸ hg'U)
-  exact mul_mem (mem_sup_right ⟨g, hgA, rfl⟩) (mem_sup_left hct)
+  exact mul_mem (Subgroup.mem_sup_right ⟨g, hgA, rfl⟩) (Subgroup.mem_sup_left hct)
 
 theorem Hyp.act_mem_Pi_of_normal (hd : d.Hyp) {R : Subgroup G}
     (hRK : R ≤ normalizer (d.ZtP : Set G) ⊓ centralizer (d.Zp : Set G) ⊓
@@ -459,7 +462,7 @@ theorem Hyp.act_mem_Pi_of_normal (hd : d.Hyp) {R : Subgroup G}
       have h1 : x * d.η n * x⁻¹ ∈ d.L := (mem_normalizer_iff.1 hxL _).1 (d.η_mem n)
       exact mul_mem h1 (inv_mem (d.η_mem n))
     have hwB := hd.mem_B₂_of_inner hRK hKR hR2 hwR (le_normalizer hwL)
-      ((d.act_mem_Pi_iff _).2 (mem_sup_left hwL))
+      ((d.act_mem_Pi_iff _).2 (Subgroup.mem_sup_left hwL))
     obtain ⟨a, ha, hwa | hwa⟩ := hd.exists_of_mem_zpowers_sup d.A₂_le_L hwB
     · obtain ⟨v, hv, hva⟩ := hwa ▸ ha
       refine ⟨v, hv, ?_⟩
@@ -497,7 +500,7 @@ theorem Hyp.oTwo_K₀ (hd : d.Hyp) :
     oTwo (normalizer (d.ZtP : Set G) ⊓ centralizer (d.Zp : Set G) ⊓
       centralizer ({d.t} : Set G)) = d.B₂ := by
   refine le_antisymm (hd.le_B₂_of_normal (oTwo_le _) (le_normalizer_oTwo _) (isPGroup_oTwo _))
-    (le_oTwo hd.B₂_le_K₀ (fun x hx => mem_normalizer_of_conj_le fun b hb =>
+    (le_oTwo hd.B₂_le_K₀ (fun x hx => mem_normalizer_of_forall fun b hb =>
       hd.conj_mem_B₂ hx.1.1 hx.2 hb) hd.isPGroup_B₂)
 
 theorem Hyp.normalizer_ZtP_le_normalizer_B₂ (hd : d.Hyp) :
@@ -505,8 +508,8 @@ theorem Hyp.normalizer_ZtP_le_normalizer_B₂ (hd : d.Hyp) :
   intro g hg
   have hgK : g ∈ normalizer ((normalizer (d.ZtP : Set G) ⊓ centralizer (d.Zp : Set G) ⊓
       centralizer ({d.t} : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_le fun k hk => hd.cosetData.conj_mem_kernel hg hk
-  refine mem_normalizer_of_conj_le fun b hb => ?_
+    mem_normalizer_of_forall fun k hk => hd.cosetData.conj_mem_kernel hg hk
+  refine mem_normalizer_of_forall fun b hb => ?_
   rw [← hd.oTwo_K₀] at hb ⊢
   exact conj_mem_oTwo_of_mem_normalizer hgK hb
 

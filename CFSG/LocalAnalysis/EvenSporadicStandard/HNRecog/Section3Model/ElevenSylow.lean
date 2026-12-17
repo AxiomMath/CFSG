@@ -1,18 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
 
 open Subgroup
-
-private lemma factorization_177408000_eleven : (177408000 : ℕ).factorization 11 = 1 := by
-  have h : (177408000 : ℕ) = 11 * 16128000 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_self (by decide : Nat.Prime 11),
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem isConj_of_orderOf_eleven {G : Type} [Group G] [Finite G]
     (hG : Nat.card G = 177408000)
@@ -24,9 +19,9 @@ theorem isConj_of_orderOf_eleven {G : Type} [Group G] [Finite G]
   set P : Subgroup G := Subgroup.zpowers x with hP
   set Q : Subgroup G := Subgroup.zpowers y with hQ
   have hSylx : Nat.card ↥P = 11 ^ (Nat.card G).factorization 11 := by
-    rw [hP, Nat.card_zpowers, hx, hG, factorization_177408000_eleven, pow_one]
+    rw [hP, Nat.card_zpowers, hx, hG, factorization_card_P1408_eleven, pow_one]
   have hSyly : Nat.card ↥Q = 11 ^ (Nat.card G).factorization 11 := by
-    rw [hQ, Nat.card_zpowers, hy, hG, factorization_177408000_eleven, pow_one]
+    rw [hQ, Nat.card_zpowers, hy, hG, factorization_card_P1408_eleven, pow_one]
   let Px : Sylow 11 G := Sylow.ofCard P hSylx
   let Py : Sylow 11 G := Sylow.ofCard Q hSyly
   have hPx_coe : (Px : Subgroup G) = P := Sylow.coe_ofCard P hSylx

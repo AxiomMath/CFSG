@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecABasicQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,14 +11,6 @@ open CFSG.Open CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_sup {A B X : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  fun x hx => by
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-      Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hx),
-      Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hx)]
 
 theorem exists_proj {K K' O X : Subgroup G} (hKX : K ≤ X) (hK'X : K' ≤ X) (hOX : O ≤ X)
     (hXle : X ≤ K ⊔ (K' ⊔ O)) (hXN : X ≤ Subgroup.normalizer ((K' ⊔ O : Subgroup G) : Set G))
@@ -42,7 +35,7 @@ theorem exists_proj {K K' O X : Subgroup G} (hKX : K ≤ X) (hK'X : K' ≤ X) (h
     simpa [← hkn] using hn
   have hker : q.ker = CFSG.pCore 2 ↥K := by
     ext k
-    rw [MonoidHom.mem_ker, ← subgroupOf_pCoreOf, Subgroup.mem_subgroupOf, ← hinf]
+    rw [MonoidHom.mem_ker, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf, ← hinf]
     change ((Subgroup.inclusion hKX k : ↥X) : ↥X ⧸ N) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, Subgroup.coe_inclusion]
     exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
@@ -104,11 +97,11 @@ theorem exists_fsuL0_prod
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   obtain ⟨φ₁, hs₁, hk₁, hL₁, hLt₁⟩ := exists_proj (le_fsuL0 T L) (conjugate_le_fsuL0 ht) hOX
     (by rw [hL0]; exact sup_le le_sup_left (le_sup_left.trans le_sup_right))
-    (le_normalizer_sup (fsuL0_le_normalizer_conjugate hloc (le_fsuM T L ht)) hNO)
+    (le_normalizer_sup_of (fsuL0_le_normalizer_conjugate hloc (le_fsuM T L ht)) hNO)
     (inf_sup_pCoreOf_fsuL0 h37 h38 hyp ht htn)
   obtain ⟨φ₂, hs₂, hk₂, hLt₂, hL₂⟩ := exists_proj (conjugate_le_fsuL0 ht) (le_fsuL0 T L) hOX
     (by rw [hL0]; exact sup_le (le_sup_left.trans le_sup_right) le_sup_left)
-    (le_normalizer_sup (fsuL0_le_normalizer hloc) hNO)
+    (le_normalizer_sup_of (fsuL0_le_normalizer hloc) hNO)
     (conjugate_inf_sup_pCoreOf_fsuL0 h37 h38 hyp ht htn)
   refine ⟨φ₁.prod φ₂, ?_, ?_, fun l hl => ?_, fun l hl => ?_⟩
   · rintro ⟨a, b⟩

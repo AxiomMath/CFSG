@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GammaBasic
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GammaElem
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GammaJordan
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Pairs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,8 +33,8 @@ theorem pairSwap_mem (i : Fin m) :
     pairSwap n m hm i ∈ invSwapGrp (stdInv n m hm) stdInv_mul_self :=
   swapPair_mem_invSwapGrp i
 
-theorem card_support_pairSwap (i : Fin m) : (pairSwap n m hm i).support.card = 2 :=
-  card_support_swap (pairEmb_zero_ne_one i)
+theorem card_support_pairSwap (i : Fin m) : (pairSwap n m hm i).supportFinset.card = 2 :=
+  card_supportFinset_swap (pairEmb_zero_ne_one i)
 
 theorem sign_pairSwap (i : Fin m) : sign (pairSwap n m hm i) = -1 :=
   sign_swap (pairEmb_zero_ne_one i)
@@ -77,7 +78,7 @@ theorem sign_quadSwap (t : Fin 4 → Fin m) : sign (quadSwap n m hm t) = 1 := by
   decide
 
 theorem card_support_quadSwap {t : Fin 4 → Fin m} (ht : Function.Injective t) :
-    (quadSwap n m hm t).support.card = 8 := by
+    (quadSwap n m hm t).supportFinset.card = 8 := by
   have hne : ∀ i j : Fin 4, i ≠ j → t i ≠ t j := fun i j h => ht.ne h
   have d01 := disjoint_pairSwap (n := n) (hm := hm) (hne 0 1 (by decide))
   have d02 := disjoint_pairSwap (n := n) (hm := hm) (hne 0 2 (by decide))
@@ -86,8 +87,8 @@ theorem card_support_quadSwap {t : Fin 4 → Fin m} (ht : Function.Injective t) 
   have d13 := disjoint_pairSwap (n := n) (hm := hm) (hne 1 3 (by decide))
   have d23 := disjoint_pairSwap (n := n) (hm := hm) (hne 2 3 (by decide))
   unfold quadSwap
-  rw [Perm.Disjoint.card_support_mul ((d03.mul_left d13).mul_left d23),
-    Perm.Disjoint.card_support_mul (d02.mul_left d12), Perm.Disjoint.card_support_mul d01]
+  rw [Perm.Disjoint.card_supportFinset_mul ((d03.mul_left d13).mul_left d23),
+    Perm.Disjoint.card_supportFinset_mul (d02.mul_left d12), Perm.Disjoint.card_supportFinset_mul d01]
   simp only [card_support_pairSwap]
 
 theorem quadSwap_apply_of_forall_ne {t : Fin 4 → Fin m} {x : Fin n}
@@ -141,13 +142,6 @@ theorem exists_quad_indices (A : Finset (Fin m)) (hA : A.card + 4 ≤ m) :
   refine ⟨fun k => (e k).1, fun a b h => e.injective (Subtype.ext h), fun k => ?_⟩
   exact Finset.mem_compl.1 (e k).2
 
-theorem swap_mul_comm_of_fix {α : Type*} [DecidableEq α] {f : Perm α} {a b : α} (ha : f a = a)
-    (hb : f b = b) : swap a b * f = f * swap a b := by
-  have h := Equiv.swap_apply_apply f a b
-  rw [ha, hb] at h
-  calc swap a b * f = (f * swap a b * f⁻¹) * f := by rw [← h]
-    _ = f * swap a b := by group
-
 theorem three_cycle_comm_of_fix {α : Type*} [DecidableEq α] {f : Perm α} {a b c : α}
     (ha : f a = a) (hb : f b = b) (hc : f c = c) :
     (swap a b * swap a c) * f = f * (swap a b * swap a c) := by
@@ -185,12 +179,12 @@ theorem exists_sylow_gamma_eq_top_of_pairs (hn : 11 ≤ n) (C : CoverSetup n K) 
   let u : ι → Perm (Fin n) := fun t => quadSwap n m hm t.1
   have hu2 : ∀ t : ι, u t * u t = 1 := fun t => quadSwap_mul_self t.1
   have hus : ∀ t : ι, sign (u t) = 1 := fun t => sign_quadSwap t.1
-  have hucard : ∀ t : ι, (u t).support.card = 8 := fun t => card_support_quadSwap t.2
+  have hucard : ∀ t : ι, (u t).supportFinset.card = 8 := fun t => card_support_quadSwap t.2
   have hu1 : ∀ t : ι, u t ≠ 1 := fun t h => by
     have := hucard t
-    rw [h, Perm.support_one, Finset.card_empty] at this
+    rw [h, Perm.supportFinset_one, Finset.card_empty] at this
     omega
-  have h8 : ∀ t : ι, 8 ∣ (u t).support.card := fun t => by rw [hucard t]
+  have h8 : ∀ t : ι, 8 ∣ (u t).supportFinset.card := fun t => by rw [hucard t]
   have hES : ∀ t : ι, ((pairSub (u t) (hu2 t)).comap C.ρ : Subgroup K) ≤ (S : Subgroup K) :=
     fun t => (Subgroup.comap_mono (pairSub_le_of_mem (hu2 t) (quadSwap_mem t.1))).trans hWS
   have hr : ∀ t : ι, 2 ≤ Open.pRank 2 ((pairSub (u t) (hu2 t)).comap C.ρ) := fun t =>
@@ -201,9 +195,9 @@ theorem exists_sylow_gamma_eq_top_of_pairs (hn : 11 ≤ n) (C : CoverSetup n K) 
     obtain ⟨y, hy⟩ := C.exists_ρ_eq hg
     have hyN := C.mem_normalizer_comap_pairSub (hu2 t) (x := y) (by rw [hy]; exact hgu)
     exact ⟨y, normalizer_le_gamma (hES t) (hr t) hyN, hy⟩
-  let F : ι → Finset (Fin n) := fun t => (u t).supportᶜ
+  let F : ι → Finset (Fin n) := fun t => (u t).supportFinsetᶜ
   have hFmem : ∀ (t : ι) (x : Fin n), x ∈ F t ↔ u t x = x := fun t x => by
-    simp [F, Perm.mem_support]
+    simp [F, Perm.mem_supportFinset_iff]
   have h3 : ∀ t : ι, 3 ≤ (F t).card := fun t => by
     simp only [F, Finset.card_compl, Fintype.card_fin, hucard t]
     omega

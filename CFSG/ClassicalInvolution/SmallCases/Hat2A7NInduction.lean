@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7NDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,7 +30,7 @@ theorem commOrEq_of_oddCore_central [Finite F] (hB : CITBelow2A7 (Nat.card F)) {
   have hLY₀ : L ≤ Y₀ := le_sup_left.trans le_normalClosureIn2A7
   have hMY₀ : M ≤ Y₀ := le_sup_right.trans le_normalClosureIn2A7
   have hY₀ne : Y₀ ≠ ⊤ := fun h => hx (top_le_iff.mp (h ▸ hY₀C))
-  have hlt : Nat.card Y₀ < Nat.card F := card_lt_of_ne_top' hY₀ne
+  have hlt : Nat.card Y₀ < Nat.card F := card_lt_of_ne_top hY₀ne
   have hLc : ∀ c ∈ C, L.map (MulAut.conj c).toMonoidHom ≤ Y₀ := fun c hc =>
     (Subgroup.map_mono le_sup_left).trans (map_conj_le_normalClosureIn2A7 hc)
   have hMc : ∀ c ∈ C, M.map (MulAut.conj c).toMonoidHom ≤ Y₀ := fun c hc =>
@@ -36,17 +38,17 @@ theorem commOrEq_of_oddCore_central [Finite F] (hB : CITBelow2A7 (Nat.card F)) {
   let Λ₀ : Set (Subgroup ↥Y₀) :=
     {N' | ∃ c ∈ C, N' = (L.map (MulAut.conj c).toMonoidHom).subgroupOf Y₀ ∨
       N' = (M.map (MulAut.conj c).toMonoidHom).subgroupOf Y₀}
-  have hL1 : L.map (MulAut.conj (1 : F)).toMonoidHom = L := map_conj_one L
-  have hM1 : M.map (MulAut.conj (1 : F)).toMonoidHom = M := map_conj_one M
+  have hL1 : L.map (MulAut.conj (1 : F)).toMonoidHom = L := conj_map_one L
+  have hM1 : M.map (MulAut.conj (1 : F)).toMonoidHom = M := conj_map_one M
   have hLΛ : L.subgroupOf Y₀ ∈ Λ₀ := ⟨1, C.one_mem, Or.inl (by rw [hL1])⟩
   have hMΛ : M.subgroupOf Y₀ ∈ Λ₀ := ⟨1, C.one_mem, Or.inr (by rw [hM1])⟩
   have hΛ₀ : InClass2A7 Λ₀ := by
     refine ⟨⟨_, hLΛ⟩, ?_, ?_, ?_⟩
     · rintro g _ ⟨c, hc, hN | hN⟩
       · refine ⟨(g : F) * c, C.mul_mem (hY₀C g.2) hc, Or.inl ?_⟩
-        rw [hN, map_conj_subgroupOf, map_map_conj]
+        rw [hN, map_conj_subgroupOf_eq, Subgroup.map_conj_map_conj]
       · refine ⟨(g : F) * c, C.mul_mem (hY₀C g.2) hc, Or.inr ?_⟩
-        rw [hN, map_conj_subgroupOf, map_map_conj]
+        rw [hN, map_conj_subgroupOf_eq, Subgroup.map_conj_map_conj]
     · have hmapG : (⨆ N' ∈ Λ₀, N').map Y₀.subtype = Y₀ := by
         apply le_antisymm (Subgroup.map_subtype_le _)
         apply normalClosureIn2A7_le_of
@@ -65,11 +67,11 @@ theorem commOrEq_of_oddCore_central [Finite F] (hB : CITBelow2A7 (Nat.card F)) {
     · rintro N' ⟨c, hc, hN | hN⟩
       · subst hN
         have h1 := hL.conj c
-        rw [map_conj_eq_of_mem hc] at h1
+        rw [ggRCS_map_conj_eq_of_mem hc] at h1
         exact ⟨_, h1.subgroupOf (hLc c hc) hY₀C⟩
       · subst hN
         have h1 := hM.conj c
-        rw [map_conj_eq_of_mem hc] at h1
+        rw [ggRCS_map_conj_eq_of_mem hc] at h1
         exact ⟨_, h1.subgroupOf (hMc c hc) hY₀C⟩
   obtain ⟨D⟩ := hB ↥Y₀ hlt Λ₀ hΛ₀
   have hLcl := hL.subgroupOf hLY₀ hY₀C
@@ -119,7 +121,7 @@ theorem oddCore_le_center_of_central [Finite F] {L : Subgroup F} {u : F}
   have hLY₀ : L ≤ Y₀ := le_sup_left.trans le_normalClosureIn2A7
   have hY₀C : Y₀ ≤ C := normalClosureIn2A7_le (sup_le hLC.le hLC.le)
   have hsub : IsSubnormal L Y₀ := by
-    have h2 := isSubnormal_inf hLC.subnormal Y₀
+    have h2 := IsSubnormal.inf hLC.subnormal Y₀
     have e1 : L ⊓ Y₀ = L := inf_eq_left.mpr hLY₀
     have e2 : (C ⊓ Subgroup.centralizer ({u} : Set F)) ⊓ Y₀ = Y₀ := by
       rw [← hC, inf_idem]

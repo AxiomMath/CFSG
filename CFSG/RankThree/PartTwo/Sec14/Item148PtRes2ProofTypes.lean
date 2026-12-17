@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item148PtRes2ProofLower
 import CFSG.RankThree.PartTwo.Sec14.Item142ResProofCore
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -88,7 +91,7 @@ theorem commutator_sup_zpowers_le {O : Subgroup G} {c : G}
     Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
   have hcC : ∀ X : Subgroup G, X ≤ Subgroup.centralizer ({c} : Set G) →
       Subgroup.zpowers c ≤ Subgroup.centralizer (X : Set G) := fun X hX => by
-    rw [Subgroup.le_centralizer_iff, centralizer_zpowers148]
+    rw [Subgroup.le_centralizer_iff, centralizer_zpowers']
     exact hX
   have hcO : Subgroup.zpowers c ≤ Subgroup.normalizer (O : Set G) :=
     (hcC O hOc).trans (Subgroup.centralizer_le_normalizer _)
@@ -107,10 +110,10 @@ theorem inf_le_theta (hspor : SporadicModels131) {A L : Subgroup G} {c : G}
   set N := (O ⊔ Subgroup.zpowers c).subgroupOf L with hN
   have hLz : L ≤ Subgroup.normalizer ((Subgroup.zpowers c : Subgroup G) : Set G) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    rw [centralizer_zpowers148]
+    rw [centralizer_zpowers']
     exact hLc
   have hLN : L ≤ Subgroup.normalizer ((O ⊔ Subgroup.zpowers c : Subgroup G) : Set G) :=
-    Proof142Res.le_normalizer_sup_of hLO hLz
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLO hLz
   have hNn : N.Normal := ⟨fun n hn l => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simpa using (Subgroup.mem_normalizer_iff.mp (hLN l.2) n).mp hn⟩
@@ -186,12 +189,12 @@ theorem nonempty_img142_equiv (hspor : SporadicModels131) {A L : Subgroup G} {c 
   have hKN : K ≤ Subgroup.normalizer (L : Set G) :=
     hKc.trans (centralizer_le_normalizer_of_three_dvd h h3L)
   have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hθO : inSubgroup (aschbacherSolvableCore 3) L ≤ O := by
     refine le_pPrimeCoreOf ((Subgroup.map_subtype_le _).trans hLK)
-      (hKN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) ?_
+      (hKN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) ?_
     rw [inSubgroup, Subgroup.card_map_of_injective L.subtype_injective]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3
   have hO3 : ¬ 3 ∣ Nat.card O :=
@@ -232,7 +235,7 @@ theorem step142TypesS14_of (hspor : SporadicModels131) (h1 : Step142TypesOne)
   rcases (h.chosen136.2 c h.toSec13Data.zpowers_mem_omegaA L h.toSec13Data.mem_lA).1 with
     ⟨⟨φ⟩⟩ | hL3 | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
   · exact Or.inr (Or.inr ⟨⟨e.trans φ⟩, h3 G A c L h Q hQ hK ⟨φ⟩⟩)
-  · exact Or.inl ⟨Or.inl (isLThreePi_of_mulEquiv e hL3), h1 G A c L h Q hQ hK (Or.inl hL3)⟩
+  · exact Or.inl ⟨Or.inl (isLThreePi_of_mulEquiv148 e hL3), h1 G A c L h Q hQ hK (Or.inl hL3)⟩
   · exact Or.inl ⟨Or.inr (Or.inl ⟨e.trans φ⟩), h1 G A c L h Q hQ hK (Or.inr (Or.inl ⟨φ⟩))⟩
   · exact Or.inr (Or.inl ⟨⟨e.trans φ⟩, h2 G A c L h Q hQ hK ⟨φ⟩⟩)
   · exact Or.inl ⟨Or.inr (Or.inr ⟨e.trans φ⟩), h1 G A c L h Q hQ hK (Or.inr (Or.inr ⟨φ⟩))⟩

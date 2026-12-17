@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.StrothFrameD
 public import CFSG.CGT.Stroth77.Section1Structure
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -222,7 +223,7 @@ theorem IsD.withSylow {F : StrothFrame G} {D : Subgroup G} {τ : StrothTypeIndex
 
 theorem mem_oddCore_of_mem_centralizer_E {o : G} (hoE : o ∈ Subgroup.centralizer (F.E : Set G))
     (hodd : Odd (orderOf o)) :
-    (⟨o, centralizer_le_normalizer_set hoE⟩ : ↥(Subgroup.normalizer (F.E : Set G))) ∈
+    (⟨o, notation_centralizer_le_normalizer hoE⟩ : ↥(Subgroup.normalizer (F.E : Set G))) ∈
       CFSG.oddCore ↥(Subgroup.normalizer (F.E : Set G)) := by
   obtain ⟨K, hKC, hKodd, hKiff, -, -⟩ := exists_odd_complement_centralizer F.E_isE F.E_syl
   rw [oddCore_normalizer_eq F.E_isE hKC hKodd hKiff, Subgroup.mem_subgroupOf]
@@ -247,7 +248,7 @@ theorem comm_t_of_mem_centralizer_E : o * F.dA.t = F.dA.t * o :=
 
 theorem dAMulRho_L_le : (F.dAMulRho hoA hoE hρodd hu).L ≤ Subgroup.normalizer (F.E : Set G) :=
   StrothWeakTypeData.mulRho_L_le F.dA o hoA (F.comm_uv_of_mem_centralizer_E hoE)
-    (F.comm_t_of_mem_centralizer_E hoE) hρodd hu F.L_le (centralizer_le_normalizer_set hoE)
+    (F.comm_t_of_mem_centralizer_E hoE) hρodd hu F.L_le (notation_centralizer_le_normalizer hoE)
 
 @[expose] def withRho : StrothFrame G where
   simple := F.simple
@@ -268,13 +269,13 @@ theorem dAMulRho_L_le : (F.dAMulRho hoA hoE hρodd hu).L ≤ Subgroup.normalizer
   A_le := F.A_le
   model := by
     obtain ⟨φ, hφs, hφk, h1, h2, h3, h4, h5, h6, h7⟩ := F.model
-    have ho1 : φ ⟨o, centralizer_le_normalizer_set hoE⟩ = 1 := by
+    have ho1 : φ ⟨o, notation_centralizer_le_normalizer hoE⟩ = 1 := by
       rw [← MonoidHom.mem_ker, hφk]
       exact F.mem_oddCore_of_mem_centralizer_E hoE hodd
     refine ⟨φ, hφs, hφk, h1, h2, h3, ?_, h5, h6, h7⟩
     have hsplit : (⟨(F.dAMulRho hoA hoE hρodd hu).ρ, F.dAMulRho_L_le hoA hoE hρodd hu
         (StrothWeakTypeData.ρ_mem_L _)⟩ : ↥(Subgroup.normalizer (F.E : Set G))) =
-        ⟨F.dA.ρ, F.L_le F.dA.ρ_mem_L⟩ * ⟨o, centralizer_le_normalizer_set hoE⟩ := rfl
+        ⟨F.dA.ρ, F.L_le F.dA.ρ_mem_L⟩ * ⟨o, notation_centralizer_le_normalizer hoE⟩ := rfl
     rw [hsplit, map_mul, h4, ho1, mul_one]
 
 section WithRho

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.OrthCaseN
 public import CFSG.RankThree.PartOne.S11d.OrthSplitFixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -148,7 +149,7 @@ theorem orth_good_split4 (hσk : ∀ c, c ∈ k ↔ σ c = c) (hext : IsExtensio
     exact map_one (M.theta hx)
   have hX : (Subgroup.centralizer ({piOrth Q ⟨x, hxΩ⟩} : Set (ProjOrthDerived Q))).map
       α.toMonoidHom = Subgroup.centralizer ({piOrth Q ⟨x, hxΩ⟩} : Set (ProjOrthDerived Q)) := by
-    rw [map_centralizer_singleton_mulEquiv_good α, hxT]
+    rw [lmap_centralizer α, hxT]
   refine ⟨⟨_, hcomp 0⟩, ?_, ?_⟩
   · intro D hD' hstab
     obtain ⟨i, rfl⟩ := hdec D hD'

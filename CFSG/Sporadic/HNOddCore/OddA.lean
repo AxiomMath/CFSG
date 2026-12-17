@@ -8,21 +8,14 @@ namespace CFSG.Sporadic.HNOddCore
 
 open CFSG.ComponentClassification.SmallLocal Subgroup
 
-theorem oddCore_characteristic' (G : Type*) [Group G] : (CFSG.oddCore G).Characteristic := by
-  refine Subgroup.characteristic_iff_le_comap.2 fun φ => sSup_le fun N hN => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  refine le_sSup ⟨hN.1.map _ φ.surjective, ?_⟩
-  rw [Subgroup.card_map_of_injective φ.injective]
-  exact hN.2
-
 theorem oddCore_normal_bot {G : Type*} [Group G] [Finite G] (hO : CFSG.oddCore G = ⊥)
     (K : Subgroup G) [K.Normal] : CFSG.oddCore K = ⊥ := by
-  have := oddCore_characteristic' K
+  have := OddStandard.HigherRank.YamadaG23.lit_oddCore_characteristic K
   have hN : ((CFSG.oddCore K).map K.subtype).Normal := inferInstance
   have hodd : Odd (Nat.card ((CFSG.oddCore K).map K.subtype)) := by
     rw [Subgroup.card_map_of_injective K.subtype_injective]
-    exact odd_card_oddCore
-  have hle := le_oddCore_of_normal_odd hN hodd
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hN hodd
   rw [hO, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective] at hle
   exact hle
 
@@ -45,7 +38,7 @@ theorem oddCore_bot_of_sq_mem {C : Type*} [Group C] [Finite C] {K : Subgroup C} 
     rw [← Subgroup.card_map_of_injective K.subtype_injective, Subgroup.subgroupOf_map_subtype]
     exact Subgroup.card_dvd_of_le inf_le_left
   have hle : N.subgroupOf K ≤ CFSG.oddCore K :=
-    le_oddCore_of_normal_odd (hN.1.subgroupOf K) (hN.2.of_dvd_nat hdvd)
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (hN.1.subgroupOf K) (hN.2.of_dvd_nat hdvd)
   rw [hK, le_bot_iff, Subgroup.subgroupOf_eq_bot] at hle
   exact eq_bot_iff.2 fun n hn => by
     have := hle.le_bot ⟨hn, hNK hn⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotRootCentralizerPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem commutatorElement_eichler_e_f (h₁₂ : P₁.Orth P₂) (h₁₃ : P₁
   rw [commutatorElement_eichler hg hgu h₁₃.ef]
   congr 1
   rw [eichler_apply P₃.Q_e hw, P₃.polar_fe, polar_smul_right_eq, polar_comm Q P₃.f P₂.e, h₂₃.ef,
-    map_smul_eq_sq, P₂.Q_e]
+    ClassicalGroups.Orthogonal.map_smul_eq_sq, P₂.Q_e]
   module
 
 theorem commutatorElement_eichler_e_e (h₁₂ : P₁.Orth P₂) (h₁₃ : P₁.Orth P₃) (h₂₃ : P₂.Orth P₃) :
@@ -52,11 +54,6 @@ end Identities
 section Core
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
-
-theorem conj_mem_perfectCore {G : Type*} [Group G] {H : Subgroup G} {c p : G} (hc : c ∈ H)
-    (hp : p ∈ perfectCore H) : c * p * c⁻¹ ∈ perfectCore H :=
-  (mem_normalizer_iff.mp ((Subgroup.le_normalizer.trans
-    (CFSG.Quasithin.normalizer_le_normalizer_perfectCore H)) hc) p).mp hp
 
 theorem rootPairElt_mem_perfectCore_of {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
     {a a' b b' c c' e e' : Fin d} (hi : IsHypCoord Q a a') (hj : IsHypCoord Q b b')
@@ -83,7 +80,7 @@ theorem rootPairElt_mem_perfectCore_of {d : ℕ} {Q : QuadraticForm K (Fin d →
       (X : (Fin d → K) ≃ₗ[K] (Fin d → K)) ∈ rootRadical _ hi.hypPair hj.hypPair →
       projHom _ X ∈ C := fun X hX => by
     rw [hC, hCeq]
-    exact mem_sup_left ⟨X, mem_subgroupOf.mpr hX, rfl⟩
+    exact Subgroup.mem_sup_left ⟨X, mem_subgroupOf.mpr hX, rfl⟩
   have hS' : stabPairsBar Q a a' b b' ≤ perfectCore C := by
     refine CFSG.Quasithin.le_perfectCore_of_perfect ?_ hS
     rw [hC, hCeq]
@@ -103,7 +100,7 @@ theorem rootPairElt_mem_perfectCore_of {d : ℕ} {Q : QuadraticForm K (Fin d →
   have hb : projHom _ ⟨eichler Q hi.hypPair.e hl.hypPair.f, hEΩ _ _⟩ ∈ C :=
     hRC _ (eichler_mem_rootRadical_left hij' hil'.ef hjl'.ef)
   have hik_mem : projHom _ ⟨eichler Q hi.hypPair.e hk.hypPair.e, hEΩ _ _⟩ ∈ perfectCore C := by
-    have h := mul_mem ha (conj_mem_perfectCore hb (inv_mem ha))
+    have h := mul_mem ha (conj_mem_perfectCore' hb (inv_mem ha))
     have e : projHom Q ⟨eichler Q hi.hypPair.e hk.hypPair.e, hEΩ _ _⟩ =
         projHom _ ⟨eichler Q hl.hypPair.e ((1 : K) • hk.hypPair.e), hEΩ _ _⟩ *
           (projHom _ ⟨eichler Q hi.hypPair.e hl.hypPair.f, hEΩ _ _⟩ *
@@ -122,7 +119,7 @@ theorem rootPairElt_mem_perfectCore_of {d : ℕ} {Q : QuadraticForm K (Fin d →
   have hc : projHom _ ⟨eichler Q hj.hypPair.e ((-1 : K) • hk.hypPair.f), hEΩ _ _⟩ ∈ C :=
     hRC _ (eichler_mem_rootRadical_right hij' (by rw [polar_smul_right_eq, hik'.ef, mul_zero])
       (by rw [polar_smul_right_eq, hjk'.ef, mul_zero]))
-  have h := mul_mem (conj_mem_perfectCore hc hik_mem) (inv_mem hik_mem)
+  have h := mul_mem (conj_mem_perfectCore' hc hik_mem) (inv_mem hik_mem)
   have e : rootPairElt hQ hij' hik' hjk' =
       projHom _ ⟨eichler Q hj.hypPair.e ((-1 : K) • hk.hypPair.f), hEΩ _ _⟩ *
         projHom _ ⟨eichler Q hi.hypPair.e hk.hypPair.e, hEΩ _ _⟩ *
@@ -220,7 +217,7 @@ theorem exists_conj_eq_mul_longRoot_twoSided_plus_of_habel_of_five_le (hset : Se
   have hCN := CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard
     hset.standardSetting.standard htC ht
   have hLt : L ≤ centralizer ({t} : Set G) :=
-    SeitzQ2.le_centralizer_singleton_of_mem_centralizer htC
+    le_centralizer_of_mem_centralizer htC
   obtain ⟨x, z, hz, hxz, hz1, ⟨U, hU⟩, ⟨U', hU'⟩, hact⟩ :=
     exists_conj_eq_mul_twoSided_of_commutator_eq_top_of_autU2
       (SeitzQ2.commutator_eq_top_of_standardSetting hset.standardSetting) ht hLt hCN hKt

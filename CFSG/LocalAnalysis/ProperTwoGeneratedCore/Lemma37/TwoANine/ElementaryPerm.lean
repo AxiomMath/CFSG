@@ -2,42 +2,15 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
 namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine
 
 open Equiv Subgroup
-
-theorem commute_of_sq_eq_one_of_mul_sq_eq_one {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1)
-    (hb : b ^ 2 = 1) (hab : (a * b) ^ 2 = 1) : Commute a b := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_left (by rw [← sq, ha])
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_left (by rw [← sq, hb])
-  have h : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_left (by rw [← sq, hab])
-  rw [mul_inv_rev, ha', hb'] at h
-  exact h.symm
-
-theorem eq_of_apply_eq_of_cycleType_two_two_two_two {σ : Perm (Fin 9)}
-    (hσ : σ.cycleType = {2, 2, 2, 2}) {i j : Fin 9} (hi : σ i = i) (hj : σ j = j) : i = j := by
-  by_contra hij
-  have h8 : σ.support.card = 8 := by
-    rw [← Perm.sum_cycleType, hσ]
-    rfl
-  have hsub : σ.support ⊆ (Finset.univ.erase i).erase j := by
-    intro k hk
-    rw [Perm.mem_support] at hk
-    simp only [Finset.mem_erase, Finset.mem_univ, and_true]
-    exact ⟨fun h => hk (h ▸ hj), fun h => hk (h ▸ hi)⟩
-  have h7 := Finset.card_le_card hsub
-  rw [Finset.card_erase_of_mem (by simp [Ne.symm hij]), Finset.card_erase_of_mem
-    (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin] at h7
-  omega
-
-theorem exists_forall_apply_eq_of_isPGroup {F : Subgroup (alternatingGroup (Fin 9))}
-    (hF : IsPGroup 2 F) : ∃ p : Fin 9, ∀ g ∈ F, (g : Perm (Fin 9)) p = p := by
-  obtain ⟨p, hp⟩ := hF.nonempty_fixed_point_of_prime_not_dvd_card (Fin 9)
-    (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; decide)
-  exact ⟨p, fun g hg => (MulAction.mem_fixedPoints.mp hp) ⟨g, hg⟩⟩
 
 section CycleType
 
@@ -48,7 +21,7 @@ include hF
 theorem eq_one_of_apply_eq_of_apply_eq {g : alternatingGroup (Fin 9)} (hg : g ∈ F) {i j : Fin 9}
     (hij : i ≠ j) (hi : (g : Perm (Fin 9)) i = i) (hj : (g : Perm (Fin 9)) j = j) : g = 1 := by
   by_contra h1
-  exact hij (eq_of_apply_eq_of_cycleType_two_two_two_two (hF g hg h1) hi hj)
+  exact hij (fixed_unique_of_cycleType_two_four (hF g hg h1) hi hj)
 
 variable {p : Fin 9} (hp : ∀ g ∈ F, (g : Perm (Fin 9)) p = p)
 include hp
@@ -125,7 +98,7 @@ theorem centralizer_eq_self_of_cycleType (hF2 : ∀ g ∈ F, g ^ 2 = 1) (h8 : Na
     (hF : ∀ g ∈ F, g ≠ 1 → (g : Perm (Fin 9)).cycleType = {2, 2, 2, 2}) :
     Subgroup.centralizer (F : Set (alternatingGroup (Fin 9))) = F := by
   have hcomm : ∀ g ∈ F, ∀ h ∈ F, g * h = h * g := fun g hg h hh =>
-    (commute_of_sq_eq_one_of_mul_sq_eq_one (hF2 g hg) (hF2 h hh) (hF2 _ (F.mul_mem hg hh))).eq
+    (commute_of_sq_mul_eq_one (hF2 g hg) (hF2 h hh) (hF2 _ (F.mul_mem hg hh))).eq
   refine le_antisymm (fun c hc => ?_) fun g hg => Subgroup.mem_centralizer_iff.mpr
     fun h hh => hcomm h hh g hg
   have hc' : ∀ h ∈ F, (h : Perm (Fin 9)) * c = (c : Perm (Fin 9)) * h := fun h hh => by

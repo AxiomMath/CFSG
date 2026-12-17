@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightOmBRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightTorRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightOmClass
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaBRows
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +50,7 @@ theorem ne_of_bClassAt_two_derived {n : ℕ}
       matrixProjectiveConjugationHom Q (matrixIsometryInclusion Q s) := by
   intro hβeq
   have : CharP K' 2 := LinearPilot.charP_two_of_card_eq_two_pow hK'
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN : t ∈ normalizer (nsGlobal e : Set G) := mem_normalizer_nsGlobal e htC
   have hout := (hglob.2 htN).1
   obtain ⟨hZ, hoddC⟩ := nsGlobal_inf_centralizer_eq_bot_and_odd_two hK (by omega) e ht hKt hκ

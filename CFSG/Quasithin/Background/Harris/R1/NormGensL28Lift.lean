@@ -73,8 +73,8 @@ theorem lift28_exists_conj [Finite X] (hX : Nat.card X = 504) {E T : Subgroup X}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hf : (Nat.card X).factorization 2 = 3 := by
     rw [hX, show (504 : ℕ) = 2 ^ 3 * 63 by norm_num,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 63 by norm_num)]
     rfl
   have hE' : Nat.card E = 2 ^ (Nat.card X).factorization 2 := by rw [hf, hE]; norm_num

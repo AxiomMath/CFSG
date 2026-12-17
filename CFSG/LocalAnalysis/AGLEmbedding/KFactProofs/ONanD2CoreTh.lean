@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2CoreSound
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2
-public import Certificates.Certificate9652
+import Certificates.Kernel.CoreGen.Glue
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2CoreThFiveData
 
 public section
 
@@ -19,6 +20,6 @@ theorem glbCore_Th_five :
       GLBCore 5 2 (S : Subgroup (NativeSporadic.Carrier .Th)) = ⊤ := by
   intro S
   exact glbCore_two_eq_top_of_coreGenCheck (spec2 248) (D := CoreTh5.spec)
-    (by show Nat.Prime 5; norm_num) Certificates.certificate9652 S
+    (by show Nat.Prime 5; norm_num) CertificateChecks.KernelCG.thCore S
 
 end CFSG.AGLEmbeddingD2

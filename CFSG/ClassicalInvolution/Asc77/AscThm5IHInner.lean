@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.WP3FrameAlpha
 public import CFSG.ClassicalInvolution.Balance.Q27D4Parts
 public import CFSG.Assembly.BalancedOddCoreCompletion
 public import CFSG.ClassicalInvolution.Asc77.AscThm5IHRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -81,7 +82,7 @@ theorem thm5IH_alphaOf_eq_bot_of_inner {ε : S →* Y} (hε : Function.Injective
     alphaOf F = ⊥ := by
   classical
   rw [alphaOf_eq_bot_iff]
-  have hFcomm := thm5IH_comm_of_sq hF2
+  have hFcomm := abelian_of_sq hF2
   have hpre2 : ∀ x : S, ε x ∈ F → x * x = 1 := fun x hx => hε (by
     rw [map_mul, map_one]
     exact hF2 _ hx)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.ExtraspecialNormalForm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -100,10 +102,10 @@ theorem card_closure_four (hcomm : ∀ i j, g i * g j = g j * g i) (hsq : ∀ i,
     MonoidHom.mk' (fun e => gb 0 ^ (e.toAdd 0).val * gb 1 ^ (e.toAdd 1).val *
       gb 2 ^ (e.toAdd 2).val * gb 3 ^ (e.toAdd 3).val) (fun a b => by
       simp only [toAdd_mul, Pi.add_apply]
-      rw [CFSG.Certificates.ExtraspecialNF.pow_val_add (hgb 0),
-        CFSG.Certificates.ExtraspecialNF.pow_val_add (hgb 1),
-        CFSG.Certificates.ExtraspecialNF.pow_val_add (hgb 2),
-        CFSG.Certificates.ExtraspecialNF.pow_val_add (hgb 3)]
+      rw [zpow_val_add (hgb 0),
+        zpow_val_add (hgb 1),
+        zpow_val_add (hgb 2),
+        zpow_val_add (hgb 3)]
       exact mul4_distrib _ _ _ _ _ _ _ _)
   have hΦ : ∀ e : Fin 4 → ZMod 2, Φ (Multiplicative.ofAdd e) =
       QuotientGroup.mk (⟨prodBits g e, hmemP e⟩ : ↥H) := fun e => by

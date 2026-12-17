@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Recognition.YCoverLift
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,21 +13,6 @@ open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
 open CFSG.YGroups (yRels yEdges ngen spiderWord pairExp yGen YGroup closure_yGen)
 
 variable {p q r : ℕ}
-
-theorem braid_of_cube {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (h : (x * y) ^ 3 = 1) : x * y * x = y * x * y := by
-  have h1 : x * y * x * (y * x * y) = 1 := by
-    rw [← h]; simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  have h2 : (y * x * y)⁻¹ = y * x * y := by
-    rw [mul_inv_rev, mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy,
-      mul_assoc]
-  exact (eq_inv_of_mul_eq_one_left h1).trans h2
-
-theorem conj_of_braid {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y * x = y * x * y) : x * y * x * (x * y)⁻¹ = y := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy, hxy]
-  calc y * x * y * (y * x) = y * x * (y * y) * x := by simp only [mul_assoc]
-    _ = y := by rw [hy, mul_one, mul_assoc, hx, mul_one]
 
 theorem isPerfect_quotY (D : FlagData p q r) {F : YGroup p q r}
     (hFdef : F = evalWord (yGen p q r) D.Fw ^ 9) : Group.IsPerfect (QuotY p q r F) := by
@@ -42,7 +29,7 @@ theorem isPerfect_quotY (D : FlagData p q r) {F : YGroup p q r}
   let ab : Q →* Group.Abelianization Q := Group.Abelianization.of
   have hconj : ∀ c, 0 < c → c < ngen p q r → ab (g c) = ab (g (parentY p q c)) := by
     intro c hc0 hc
-    have hb := braid_of_cube (hinv _) (hinv _) (hedge c hc0 hc)
+    have hb := braid_of_pow_three (hinv _) (hinv _) (hedge c hc0 hc)
     have h2 := conj_of_braid (hinv _) (hinv _) hb
     calc ab (g c) = ab (g (parentY p q c) * g c * g (parentY p q c) *
         (g (parentY p q c) * g c)⁻¹) := by rw [h2]

@@ -112,7 +112,7 @@ theorem exists_normalForm (hP : U3PencilCoords L T R₂ U₁ t f σ u w d μ a �
     rw [commutatorElement_def]
     exact hU.comm_mem x hx y hy
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   have htU' : ∀ x ∈ U₁, t * x * t⁻¹ ∈ U₁ := fun x hx => (mem_normalizer_iff.mp htU x).mp hx
   have hconj : ∀ g x y : G, g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := fun g x y => by
     simp only [commutatorElement_def]

@@ -8,6 +8,7 @@ import CFSG.ClassicalInvolution.Q3.TA3SOLL3U3
 import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4
 import CFSG.ClassicalInvolution.Q3.TA3SOLL5U5
 import CFSG.ClassicalInvolution.Q3.TA3SOLSp4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -26,8 +27,8 @@ theorem qlSmall_of_small3 (h3 : Small3Table) : QLSmall := by
   have hD : HasDatum G := ⟨P, SP, t, hTD⟩
   obtain ⟨tag, n, p, f, hp, hp2, hadm, hmG⟩ := hodd
   have hf : 1 ≤ f := hadm.2.1
-  have hq := eq_three_or_five_le_pow hp hp2 hf
-  have hodd2 := pow_mod_two_of_ne_two (f := f) hp hp2
+  have hq := odd_prime_pow_eq_three_or_five_le hp hp2 hf
+  have hodd2 := odd_pow_mod_two (f := f) hp hp2
   have hm' := hmG
   rcases hm' with ⟨htag, hc⟩ | ⟨rfl, htag, he⟩ | ⟨rfl, htag, hr⟩ | ⟨-, -, hsz⟩
   · cases tag

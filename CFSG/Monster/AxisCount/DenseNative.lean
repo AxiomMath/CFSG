@@ -238,3 +238,19 @@ theorem applyGD_getD (c : Ctx) (g : GD) (v : DVec) (k : Nat) :
         simp [scale, Array.getD_eq_getD_getElem?, scatterAt_size, h3]
 
 end CFSG.Monster.AxisCount.Native
+
+end
+
+namespace CertificateChecks.KernelKDenseP
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+
+public theorem size_applyGen (c : Native.Ctx) (g : Native.Gen) (v : Native.DVec) :
+    (Native.applyGen c g v).D.size = 196884 := by
+  cases g with
+  | tau => simp only [Native.applyGen, Native.applyTau, CFSG.Monster.AxisCount.Native.scatterAt_size]
+  | _ =>
+    simp only [Native.applyGen, Native.applyGD, Array.size_append, CFSG.Monster.AxisCount.Native.scale_size, CFSG.Monster.AxisCount.Native.scatterAt_size,
+      Native.latA, Array.size_ofFn]
+
+end CertificateChecks.KernelKDenseP

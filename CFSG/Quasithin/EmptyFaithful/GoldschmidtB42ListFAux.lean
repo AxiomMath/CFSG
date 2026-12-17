@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.LRed3Four
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -41,15 +42,6 @@ theorem odd_orderOf_of_mem_center (hO2 : CFSG.pCore 2 X = ⊥) {x : X}
   rw [hy1, orderOf_one] at hy2
   omega
 
-theorem odd_card_center (hO2 : CFSG.pCore 2 X = ⊥) : Odd (Nat.card (Subgroup.center X)) := by
-  by_contra hev
-  rw [Nat.not_odd_iff_even] at hev
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.center X)) 2
-    (even_iff_two_dvd.1 hev)
-  have := odd_orderOf_of_mem_center hO2 z.2
-  rw [Subgroup.orderOf_coe, hz] at this
-  exact absurd this (by decide)
-
 omit [Finite X] in
 theorem center_eq_bot_of_isPGroup (hO2 : CFSG.pCore 2 X = ⊥)
     (h : IsPGroup 2 ↥(Subgroup.center X)) : Subgroup.center X = ⊥ := by
@@ -67,13 +59,9 @@ section Covers
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem two_le_two_pow_four {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem isPSL2_of_equiv {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n)
     (hK : Nat.card K = 2 ^ n) (e : X ≃* StatedProj (StatedSL 2 K)) : IsPSL 2 2 n X := by
-  have h4 := two_le_two_pow_four hn
+  have h4 := four_le_two_pow hn
   refine ⟨⟨Nat.prime_two, by omega, le_rfl, ?_, ?_⟩, K, inferInstance, inferInstance, hK, ⟨e⟩⟩
   · intro h
     have h2 : 2 ^ n = 2 := congrArg Prod.snd h
@@ -86,7 +74,7 @@ theorem isPSL2_of_cover [Finite X] (hX : CFSG.IsQuasisimple X) (hO2 : CFSG.pCore
     (hY : CFSG.IsQuasisimple Y) (cq : X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y)
     {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
     (e : Y ≃* StatedSL 2 K) : IsPSL 2 2 n X := by
-  have h4 : 4 ≤ Nat.card K := hK ▸ two_le_two_pow_four hn
+  have h4 : 4 ≤ Nat.card K := hK ▸ four_le_two_pow hn
   obtain ⟨eY⟩ := lred3_cq_stated hY (StatedSL 2 K)
     (lred3_simple_statedProj_sl le_rfl (Or.inr h4)) e.symm.toMonoidHom e.symm.surjective
   have e' : X ⧸ Subgroup.center X ≃* StatedProj (StatedSL 2 K) := cq.trans eY
@@ -97,7 +85,7 @@ theorem isPSL2_of_cover [Finite X] (hX : CFSG.IsQuasisimple X) (hO2 : CFSG.pCore
 
 theorem isPSp4_of_equiv {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n)
     (hK : Nat.card K = 2 ^ n) (e : X ≃* StatedProj (StatedSp 2 K)) : IsPSp4 2 n X := by
-  have h4 := two_le_two_pow_four hn
+  have h4 := four_le_two_pow hn
   refine ⟨⟨Nat.prime_two, by omega, le_rfl, ?_⟩, K, inferInstance, inferInstance, hK, ⟨e⟩⟩
   intro h
   have h2 : 2 ^ n = 2 := congrArg Prod.snd h
@@ -109,15 +97,15 @@ theorem isPSp4_of_cover
     (cq : X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y) {K : Type} [Field K] [Finite K]
     {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (e : Y ≃* StatedSp 2 K) :
     IsPSp4 2 n X := by
-  have h4 := two_le_two_pow_four hn
+  have h4 := four_le_two_pow hn
   obtain ⟨eY⟩ := lred3_cq_stated hY (StatedSp 2 K)
     (CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp K 2 (by norm_num)
       (Or.inl (Or.inr (hK ▸ h4)))) e.symm.toMonoidHom e.symm.surjective
   have hP : IsPSp4 2 n (X ⧸ Subgroup.center X) := isPSp4_of_equiv hn hK (cq.trans eY)
   have hZ : Subgroup.center X = ⊥ :=
     (CFSG.SectionRank.EvenCover.even_symplectic_odd_cover_catalog_step hX
-      (odd_card_center hO2) hP).1
-  exact isPSp4_congr (quotEquivOfCenterEqBot hZ) hP
+      (GroupTheory.odd_card_center_of_pCore hO2) hP).1
+  exact IsPSp4.of_mulEquiv (quotEquivOfCenterEqBot hZ) hP
 
 theorem isG2_of_cover
     [Finite X]
@@ -133,7 +121,7 @@ theorem isG2_of_cover
   have : Group.IsPerfect X := hX.1
   have hker := CFSG.SectionRank.g2_even_perfect_odd_cover_trivial hG'
     (QuotientGroup.mk' (Subgroup.center X)) (QuotientGroup.mk'_surjective _)
-    (by rw [QuotientGroup.ker_mk']) (by rw [QuotientGroup.ker_mk']; exact odd_card_center hO2)
+    (by rw [QuotientGroup.ker_mk']) (by rw [QuotientGroup.ker_mk']; exact GroupTheory.odd_card_center_of_pCore hO2)
   rw [QuotientGroup.ker_mk'] at hker
   exact IsG2.of_mulEquiv (quotEquivOfCenterEqBot hker) hG'
 

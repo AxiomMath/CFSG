@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResExcTri
 public import CFSG.RankThree.PartOne.K128.F4Syl
 public import CFSG.RankThree.PartOne.S11c.Sec66F4ReeK1
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -86,17 +87,6 @@ theorem fixesPair_reeGamma {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite
   rw [hg]
   exact hfp.map (MulAut.conj g)
 
-theorem three_dvd_two_pow_odd_add_one (b : ℕ) : 3 ∣ 2 ^ (2 * b + 1) + 1 := by
-  have h : (4 : ℕ) ^ b ≡ 1 ^ b [MOD 3] := Nat.ModEq.pow b (by decide)
-  rw [one_pow] at h
-  have h2 : 2 ^ (2 * b + 1) + 1 = 2 * 4 ^ b + 1 := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h2]
-  have h3 : 2 * 4 ^ b + 1 ≡ 2 * 1 + 1 [MOD 3] := Nat.ModEq.add_right 1 (Nat.ModEq.mul_left 2 h)
-  exact (Nat.modEq_zero_iff_dvd).1 (h3.trans (by decide))
-
 theorem hasIndepPair_reeGamma_geFive {a : ℕ} {K : Type} [Field K] [Finite K]
     [CharP K ReeTag.F4.prime] (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hrk1 : ¬ RankLE1 p (ReeTag.F4.reeGamma K a)) (b : ℕ) (k : Type) [Field k]
@@ -134,7 +124,7 @@ theorem chevTwoOuterFixesPair_reeF4 : ChevTwoOuterFixesPair LieIndexReeF4 := by
     obtain ⟨a, K, _, _, _, ha, hfa, hKcard, ⟨eK⟩⟩ := reeF4_model_data hR
     have hK : Nat.card K = 2 ^ (2 * a + 1) := by rw [hKcard, hfa]
     have hα' : MulAut.congr eK α ∉ inner (ReeTag.F4.reeGamma K a) :=
-      (congr_mem_inner_iff eK α).not.2 hα
+      (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eK α).not.2 hα
     have hαp' : (MulAut.congr eK α) ^ p = 1 := by rw [← map_pow, hαp, map_one]
     apply FixesIndepPair.of_mulEquiv eK
     by_cases hp3 : p = 3
@@ -142,7 +132,7 @@ theorem chevTwoOuterFixesPair_reeF4 : ChevTwoOuterFixesPair LieIndexReeF4 := by
       exact fixesPair_reeGamma ha hK hp hp2 hαp' hα'
         (fun b k _ _ _ _ hk => hasIndepPair_reeGamma_phi2 hk hp hp2
           (three_dvd_two_pow_odd_add_one b))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       obtain ⟨hrk2, E, hE, hEc⟩ := rank_data_of_pRank hp hrk eK
       exact fixesPair_reeGamma ha hK hp hp2 hαp' hα'
         (fun b k _ _ _ hbp hk => hasIndepPair_reeGamma_geFive hK hp hp5

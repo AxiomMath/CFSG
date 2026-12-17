@@ -8,6 +8,7 @@ public import TauCeti.RingTheory.FiniteType.Tensor.Product
 public import TauCeti.Algebra.AlgebraicGroup.Derived.Connected
 public import TauCeti.Algebra.AlgebraicGroup.Derived.Smooth
 public import TauCeti.Algebra.AlgebraicGroup.Derived.Functoriality
+import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Central.BaseChange
 
 public noncomputable section
 

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticCover
 import CFSG.RankThree.PartOne.S15K.CentralCover
 import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -64,7 +66,7 @@ theorem commutator_le_fix (hker : π.ker ≤ Subgroup.center L') {Y : Subgroup L
   have e₁ : a' y₁ = (a' y₁ * y₁⁻¹) * y₁ := by group
   have e₂ : a' y₂ = (a' y₂ * y₂⁻¹) * y₂ := by group
   rw [mem_ggFix, map_commutatorElement, e₁, e₂]
-  exact CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hw₁ hw₂ y₁ y₂
+  exact commutatorElement_mul_central' hw₁ hw₂ y₁ y₂
 
 theorem fix_of_perfect (hker : π.ker ≤ Subgroup.center L') {X : Subgroup L'} (hX : ⁅X, X⁆ = X)
     {a' : MulAut L'} (h : ∀ x ∈ X, a' x * x⁻¹ ∈ π.ker) : ∀ x ∈ X, a' x = x := by
@@ -77,7 +79,7 @@ theorem isComponentOf_lift_fix (hπ : Function.Surjective π) (hker : π.ker ≤
     IsComponentOf ⁅Kb.comap π, Kb.comap π⁆ (ggFix a) ∧
       (⁅Kb.comap π, Kb.comap π⁆).map π = Kb := by
   set Y := Kb.comap π with hY
-  have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp h.2.2
+  have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp h.2.2
   have hperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
   have hDq : CFSG.IsQuasisimple ↥⁅Y, Y⁆ :=
     CFSG.RankThree.PartOne.S15K.isQuasisimple_commutator_comap hπ hker hKbq
@@ -97,7 +99,7 @@ theorem isComponentOf_lift_fix (hπ : Function.Surjective π) (hker : π.ker ≤
         exact Y.mul_mem (Y.mul_mem hk.1 hy) (Y.inv_mem hk.1)
       exact Subgroup.commutator_mono hYk hYk
     exact hle ⟨d, hd, by simp [MulAut.conj_apply]⟩
-  exact ⟨⟨hDfix, IsSubnormal.step hDP hDn hsubn, (isQuasisimple_iff _).mpr hDq⟩, hmap⟩
+  exact ⟨⟨hDfix, IsSubnormal.step hDP hDn hsubn, (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hDq⟩, hmap⟩
 
 theorem layer_map_eq (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center L')
     (hc : ∀ l, ab (π l) = π (a l)) :
@@ -122,7 +124,7 @@ theorem layer_eq_commutator_comap (hπ : Function.Surjective π) (hker : π.ker 
   have hle : LargeEvenLayer (ggFix a) ≤ ⁅(LargeEvenLayer (ggFix ab)).comap π,
       (LargeEvenLayer (ggFix ab)).comap π⁆ := by
     refine sSup_le fun K' hK' => ?_
-    have hK'q : CFSG.IsQuasisimple K' := (isQuasisimple_iff _).mp hK'.2.2
+    have hK'q : CFSG.IsQuasisimple K' := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK'.2.2
     have hK'perf : ⁅K', K'⁆ = K' := Subgroup.isPerfect_iff.1 hK'q.1
     have hK'Y : K' ≤ (LargeEvenLayer (ggFix ab)).comap π := by
       rw [← Subgroup.map_le_iff_le_comap]
@@ -146,7 +148,7 @@ theorem layer_perfect {G : Type} [Group G] (X : Subgroup G) :
   · exact (LargeEvenLayer X).mul_mem ((LargeEvenLayer X).mul_mem
       ((LargeEvenLayer X).mul_mem hx hy) ((LargeEvenLayer X).inv_mem hx))
       ((LargeEvenLayer X).inv_mem hy)
-  · have hq : CFSG.IsQuasisimple K := (isQuasisimple_iff _).mp hK.2.2
+  · have hq : CFSG.IsQuasisimple K := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK.2.2
     have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.1 hq.1
     rw [← hperf]
     exact Subgroup.commutator_mono (le_sSup hK) (le_sSup hK)
@@ -196,7 +198,7 @@ theorem layer_invariant (hcomm : a * a' = a' * a) :
     rw [Subgroup.map_le_iff_le_comap]
     refine sSup_le fun K hK => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    have h := isComponentOf_map_of_injective a'.toMonoidHom a'.injective hK
+    have h := E6ThreeModel.isComponentOf_map_of_injective a'.toMonoidHom a'.injective hK
     rw [hC] at h
     exact le_sSup h
   exact fun e he => hle ⟨e, he, rfl⟩

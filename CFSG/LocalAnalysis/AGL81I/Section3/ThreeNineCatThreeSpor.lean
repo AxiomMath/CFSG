@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineCatalogue
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.ThreeNineStatements
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -33,7 +34,7 @@ theorem kGroupLowRank24_12_three_of_sporadic
     (e : (↥K ⧸ Subgroup.center ↥K) ≃* (CFSGIndex.sporadic s).Group) :
     KGroupLowRank24_12 3 ↥K := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ψ⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨ψ⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   refine ⟨Nat.prime_three, by norm_num, hKq, hKcat, ?_⟩
   by_cases hs : s = .McL
   · subst hs

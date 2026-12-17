@@ -3,7 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveRed
 public import CFSG.Dihedral.Glauberman.DicksonMaxB
 public import CFSG.Quasithin.H13.NQCatT3Perm
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,7 +54,7 @@ theorem le_normalizer_of_psl2_prime
   have hmax : ∀ X : Subgroup (PSL2 K), IsPGroup 2 X → pImg L e (T ⊓ L) ≤ X →
       X = pImg L e (T ⊓ L) := fun X hX hle =>
     le_antisymm ((A4.isSylowTwoOf_iff_maximal.mp hsyl).2.2 X le_top hX hle) hle
-  have hperm := inner_perm L e hTN hDN hDT hT.2.1 hinn' (conj_injective_of_center hcen) hmax
+  have hperm := inner_perm L e hTN hDN hDT hT.2.1 hinn' (conj_inj_of_center_bot hcen) hmax
   have hinj : Function.Injective (toP L e) := by
     rw [← MonoidHom.ker_eq_bot_iff, ker_toP, hZ]
   obtain ⟨u, hu, hPu, -⟩ := psl2_card_four_mul hp hK h8
@@ -79,7 +81,7 @@ theorem le_normalizer_of_psl2_prime
   have hb3' : orderOf (toP L e ⟨b, hBL hbB⟩) = 3 := by
     rw [orderOf_injective (toP L e) hinj, Subgroup.orderOf_mk, hb3]
   have hbD' : toP L e ⟨b, hBL hbB⟩ ∈ Subgroup.normalizer (iPart L e D : Set (PSL2 K)) :=
-    mem_normalizer_of_commute fun x hx => toP_commute_iPart e hcen (hBL hbB) hbD hx
+    mem_normalizer_of_commute_all fun x hx => toP_commute_iPart e hcen (hBL hbB) hbD hx
   have hbT' : toP L e ⟨b, hBL hbB⟩ ∈
       Subgroup.normalizer (pImg L e (T ⊓ L) : Set (PSL2 K)) := by
     rw [hTLB]
@@ -116,7 +118,7 @@ theorem le_normalizer_of_psl2_25 {K : Type} [Field K] [Finite K]
   have hmax : ∀ X : Subgroup (PSL2 K), IsPGroup 2 X → pImg L e (T ⊓ L) ≤ X →
       X = pImg L e (T ⊓ L) := fun X hX hle =>
     le_antisymm ((A4.isSylowTwoOf_iff_maximal.mp hsyl).2.2 X le_top hX hle) hle
-  have hperm := inner_perm L e hTN hDN hDT hT.2.1 hinn' (conj_injective_of_center hcen) hmax
+  have hperm := inner_perm L e hTN hDN hDT hT.2.1 hinn' (conj_inj_of_center_bot hcen) hmax
   have hinj : Function.Injective (toP L e) := by
     rw [← MonoidHom.ker_eq_bot_iff, ker_toP, hZ]
   obtain ⟨hT2, hTi⟩ := isSylowTwoOf_top_index hsyl
@@ -127,7 +129,7 @@ theorem le_normalizer_of_psl2_25 {K : Type} [Field K] [Finite K]
   have hBD : Subgroup.zpowers (toP L e ⟨b, hbL⟩) ≤
       Subgroup.normalizer (iPart L e D : Set (PSL2 K)) :=
     Subgroup.zpowers_le.mpr
-      (mem_normalizer_of_commute fun x hx => toP_commute_iPart e hcen hbL hbD hx)
+      (mem_normalizer_of_commute_all fun x hx => toP_commute_iPart e hcen hbL hbD hx)
   have hle := core_psl2_25 hK (hT2.toSylow hTi) (isCyclic_of_prime_card hD₁)
     (by rw [hD₁]; decide) hperm hB3 hBD
   have h1 := Subgroup.card_dvd_of_le hle

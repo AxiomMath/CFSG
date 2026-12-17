@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.TypUSL
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -23,7 +25,7 @@ theorem typU_of_psp_case (hI : Phase1Inputs) {H : Type} [Group H] [Finite H]
         Nat.card (↥M ⧸ Open.fusionZStar ↥M) :=
       card_quot_fusionZStar_dvd h.hTM hT2
     have hcardT : Nat.card (↥T ⧸ Open.fusionZStar ↥T) = 25920 :=
-      card_lieModel_psp_two_three_one hT
+      card_lieModel_PSp_2_3 hT
     have hdvd' : 25920 ∣ Nat.card (↥M ⧸ Open.fusionZStar ↥M) := by
       rwa [hcardT] at hdvd
     rcases hI.chevOdd (↥M ⧸ Open.fusionZStar ↥M) 3 Nat.prime_three (by norm_num) hChev hIn with
@@ -40,7 +42,7 @@ theorem typU_of_psp_case (hI : Phase1Inputs) {H : Type} [Group H] [Finite H]
           (not_dvd_of_psp_card (Or.inr (Or.inr (Or.inr rfl))))
     ·
       have h360 : Nat.card (↥M ⧸ Open.fusionZStar ↥M) = 360 :=
-        card_lieModel_psl_two_three_two hA6
+        GSThmB.X11.card_of_lieModel_psl_two_nine hA6
       exact absurd (h360 ▸ hdvd')
         (not_dvd_of_psp_card (Or.inr (Or.inr (Or.inl rfl))))
     · exact Or.inr (Or.inr (Or.inl hPSp))

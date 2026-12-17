@@ -109,7 +109,7 @@ theorem exists_split_rootSL2_twist {t : TwistTag} {K₀ : Type} [Field K₀] [Fi
     group
   refine ⟨P, fun B => a1_hS1_of_action Fr hFr P hact B, fun ζ hζ => ?_⟩
   rw [← sl2_twistedFixed_iff Fr (frobenius_fixed_iff Fr hFr) P, hP, sl2_map_HSL,
-    conjSL_diagUnitOne_HSL, units_map_eq_self_of_pow Nat.card_pos hFr hζ]
+    StandardType.SCFourCover.diagUnitOne_fix_HSL, units_map_eq_self_of_pow Nat.card_pos hFr hζ]
 
 theorem exists_frame_fixed_twist {t : TwistTag} {K₀ : Type} [Field K₀] [Finite K₀]
     [Algebra K₀ L] {Fr : L →+* L} {q : ℕ} (hqK : Nat.card K₀ = q) (hFr : ∀ c, Fr c = c ^ q)
@@ -194,7 +194,7 @@ theorem exists_frame_pair_untw {τ : Tag} (hdeg : entryDegreeBound τ = 2) {K : 
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have hqL : ((Nat.card K : ℕ) : L) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   set K₂ : Subfield L := (Fr.comp Fr).eqLocusField (RingHom.id L) with hK₂def
   have hFF : ∀ c, Fr (Fr c) = c ^ ℓ ^ (f * 2) := fun c => by
@@ -241,7 +241,7 @@ theorem exists_frame_pair_twist {t : TwistTag} (hdeg : entryDegreeBound t.tag = 
     have : Fintype K := Fintype.ofFinite K
     have h1 : ((Nat.card K : ℕ) : L) = 0 := by
       rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card,
-        FiniteField.cast_card_eq_zero K, map_zero]
+        Nat.cast_card_eq_zero K, map_zero]
     rw [hK, Nat.cast_pow] at h1
     exact pow_eq_zero_iff (by norm_num) |>.1 h1
   set n := canonicalRep (coxeterSystem t.tag) L w with hn

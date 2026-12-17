@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.AS16.E2.Leaves
 public import CFSG.GH74.E2.Terminal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +51,7 @@ theorem isCompCen_or_m12_of_commute (hComp : ComponentList) (hP : PumpUpData2) {
   have hconj : conjugate Ky u = Ky := conjugate_eq_of_unique hKy' huniq huC
   have hnorm : ∀ x : G, x ∈ Ky ↔ u * x * u⁻¹ ∈ Ky := by
     intro x
-    have h := AS16.mem_conjugate_iff' Ky u x
+    have h := OddStandard.SmallF3.Omega.mem_conjugate_iff Ky u x
     rw [hconj] at h
     exact h
   have hKyq : IsQuasisimple ↥Ky := isCompCen_quasisimple hKy'
@@ -61,7 +62,7 @@ theorem isCompCen_or_m12_of_commute (hComp : ComponentList) (hP : PumpUpData2) {
     have hnormK : ∀ x ∈ Ky, ∀ k ∈ K, x * k * x⁻¹ ∈ K := by
       intro x hx k hk
       have hconjK := conjugate_eq_of_unique hK huniqK (hKyu hx)
-      have h := AS16.mem_conjugate_iff' K x k
+      have h := OddStandard.SmallF3.Omega.mem_conjugate_iff K x k
       rw [hconjK] at h
       exact h.1 hk
     have hN : (K.subgroupOf Ky).Normal := ⟨fun n hn g => hnormK g g.2 n hn⟩
@@ -147,7 +148,7 @@ theorem exists_m12_of_nonTerminal (hComp : ComponentList) (hP : PumpUpData2) {G 
       fun g hg => Subgroup.zpowers_le.2 hty hg
     rcases dihedral_cases hz2 hy2 with ⟨g, hg, hgty⟩ | ⟨w, hw, hw2, hw1, hwz, hwy⟩
     · exfalso
-      have hconjK := conjugate_eq_of_mem_centralizer (hcK g hg)
+      have hconjK := RankThree.GF2n.Parrott.conjugate_eq_self_of_mem_centralizer_derivedJ (hcK g hg)
       have h := AS16.isCompIn_conj hL g
       rw [conjugate_Cen_eq hgty, hconjK] at h
       exact hyn h

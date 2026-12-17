@@ -69,6 +69,7 @@ public import CFSG.RankThree.PartOne.KE.NativeCyclicMain
 public import CFSG.RankThree.PartOne.KE.PlaneToral
 public import CFSG.RankThree.PartOne.KGD.D4QA1
 public import CFSG.RankThree.PartOne.KLCE.Sector
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -104,15 +105,6 @@ theorem ggPhi_E6_baseChangeGL
   exact CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_baseChangeGL
     ι (ggFrobT f) θ (RingHom.ext fun c => (hθ c).symm) g
 
-private theorem m6c_two_pow_odd_mod_three (m : ℕ) : 2 ^ (2 * m + 1) % 3 = 2 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    have hpow : 2 ^ (2 * (m + 1) + 1) = 2 ^ (2 * m + 1) * 4 := by
-      rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, pow_add]
-      norm_num
-    rw [hpow, Nat.mul_mod, ih]
-
 private theorem m6c_abelianPreimage_unfolded
     {f : ℕ} (hf : Odd f) {A : Subgroup (ModGL Tag.E6 GGL)} (hA : A ≤ ratPoints (ggPhi .E6 f))
     (hab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) :
@@ -130,7 +122,7 @@ private theorem m6c_abelianPreimage_unfolded
     rw [ggFrobT_apply, show θ c = c ^ 2 ^ f from iterateFrobenius_def 2 f c, map_pow]
   have hmod : 2 ^ f % 3 = 2 := by
     obtain ⟨m, rfl⟩ := hf
-    exact m6c_two_pow_odd_mod_three m
+    exact two_pow_odd_mod_three m
   have hφ : ∀ v : kˣ, v ^ 3 = 1 → Units.map (θ : k →* k) v = v⁻¹ := by
     intro v hv
     have hv2 : v ^ 2 = v⁻¹ := by
@@ -171,7 +163,7 @@ private theorem m6c_abelianPreimage_unfolded
     rw [hπ]
     simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
     rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_minBC (k := k) (k' := k) θ g,
-      ← CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self]
+      ← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact (ggPhi_E6_baseChangeGL θ ι f hθ (e6Isogeny k g : ModGL Tag.E6 k)).symm
   have hinv : ∀ z ∈ π.ker, minBC e6Data_valid θ z = z⁻¹ := by
     intro z hz

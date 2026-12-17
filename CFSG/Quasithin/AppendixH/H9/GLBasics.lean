@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.AppendixH.H9.NaturalDualModel
 import CFSG.GroupTheory.GLnTwoSplitting.SpecialLinear
 import CFSG.Quasithin.AppendixH.H9.F2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -11,38 +15,6 @@ open scoped Matrix
 namespace CFSG.ASVolI.ChH
 
 variable {n : ℕ}
-
-private theorem exists_dotProduct_eq_one_pair {a b : Fin n → ZMod 2} (ha : a ≠ 0) (hb : b ≠ 0) :
-    ∃ g : Fin n → ZMod 2, g ⬝ᵥ a = 1 ∧ g ⬝ᵥ b = 1 := by
-  classical
-  have hz : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
-  obtain ⟨i, hi⟩ : ∃ i, a i ≠ 0 := Function.ne_iff.mp ha
-  obtain ⟨j, hj⟩ : ∃ j, b j ≠ 0 := Function.ne_iff.mp hb
-  by_cases hc : ∃ k, a k = 1 ∧ b k = 1
-  · obtain ⟨k, hka, hkb⟩ := hc
-    refine ⟨Pi.single k 1, ?_, ?_⟩
-    · rw [single_dotProduct, one_mul, hka]
-    · rw [single_dotProduct, one_mul, hkb]
-  · have hc' : ∀ k, a k = 1 → b k ≠ 1 := fun k h1 h2 => hc ⟨k, h1, h2⟩
-    have hai : a i = 1 := hz _ hi
-    have hbj : b j = 1 := hz _ hj
-    have hbi : b i = 0 := by
-      have h1 := hc' i hai
-      revert h1
-      generalize b i = x
-      revert x
-      decide
-    have haj : a j = 0 := by
-      have h1 : a j ≠ 1 := fun h => hc' j h hbj
-      revert h1
-      generalize a j = x
-      revert x
-      decide
-    refine ⟨Pi.single i 1 + Pi.single j 1, ?_, ?_⟩
-    · rw [add_dotProduct, single_dotProduct, single_dotProduct, one_mul, one_mul, hai, haj]
-      decide
-    · rw [add_dotProduct, single_dotProduct, single_dotProduct, one_mul, one_mul, hbi, hbj]
-      decide
 
 theorem one_add_vecMulVec_mul_self {u f : Fin n → ZMod 2} (h : f ⬝ᵥ u = 0) :
     (1 + Matrix.vecMulVec u f) * (1 + Matrix.vecMulVec u f) = 1 := by
@@ -86,12 +58,12 @@ theorem dualGLn_transvectionGL (u f : Fin n → ZMod 2) (h : f ⬝ᵥ u = 0) :
 
 theorem exists_GL_mulVec_eq {v w : Fin n → ZMod 2} (hv : v ≠ 0) (hw : w ≠ 0) :
     ∃ A : GL (Fin n) (ZMod 2), (A : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v = w := by
-  obtain ⟨g, hgv, hgw⟩ := exists_dotProduct_eq_one_pair hv hw
+  obtain ⟨g, hgv, hgw⟩ := exists_dotProduct_eq_one_two hv hw
   have hg : g ⬝ᵥ (v + w) = 0 := by
     rw [dotProduct_add, hgv, hgw]
     exact CharTwo.add_self_eq_zero _
   refine ⟨transvectionGL (v + w) g hg, ?_⟩
-  rw [transvectionGL_mulVec, hgv, one_smul, ← add_assoc, vec_add_self, zero_add]
+  rw [transvectionGL_mulVec, hgv, one_smul, ← add_assoc, inv_add_self_fin, zero_add]
 
 theorem exists_GL_mulVec_pair {v φ v' φ' : Fin n → ZMod 2} (hv : v ≠ 0) (hφ : φ ≠ 0) (hv' : v' ≠ 0)
     (hφ' : φ' ≠ 0) (h : φ ⬝ᵥ v = φ' ⬝ᵥ v') :
@@ -112,7 +84,7 @@ theorem exists_GL_mulVec_pair {v φ v' φ' : Fin n → ZMod 2} (hv : v ≠ 0) (h
     show _ ⬝ᵥ ((((A₁⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2))ᵀ) *ᵥ φ) = _
     rw [Matrix.dotProduct_transpose_mulVec, Matrix.mulVec_mulVec, ← Units.val_mul,
       inv_mul_cancel, Units.val_one, Matrix.one_mulVec, dotProduct_comm]
-  obtain ⟨u, hu1, hu2⟩ := exists_dotProduct_eq_one_pair hφ' hφ''ne
+  obtain ⟨u, hu1, hu2⟩ := exists_dotProduct_eq_one_two hφ' hφ''ne
   obtain ⟨δ, hδ⟩ : ∃ δ : Fin n → ZMod 2, δ = φ'' + φ' := ⟨_, rfl⟩
   have hδu : δ ⬝ᵥ u = 0 := by
     rw [hδ, add_dotProduct, dotProduct_comm φ'' u, hu2, dotProduct_comm φ' u, hu1]
@@ -125,19 +97,11 @@ theorem exists_GL_mulVec_pair {v φ v' φ' : Fin n → ZMod 2} (hv : v ≠ 0) (h
   · have hd : dualGLn n (transvectionGL u δ hδu * A₁) = dualGLn n (transvectionGL u δ hδu) * dualGLn n A₁ :=
       (dualHomN n).map_mul _ _
     rw [hd, Units.val_mul, ← Matrix.mulVec_mulVec, ← hφ'', dualGLn_transvectionGL, transvectionGL_mulVec,
-      hu2, one_smul, hδ, ← add_assoc, vec_add_self, zero_add]
+      hu2, one_smul, hδ, ← add_assoc, inv_add_self_fin, zero_add]
 
 section Perfect
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem isPerfect_GL_two (hn : 3 ≤ n) : Group.IsPerfect (GL (Fin n) (ZMod 2)) := by
-  have := CFSG.GroupTheory.GLnTwoSplitting.isPerfect_linearEquiv (E := Fin n → ZMod 2)
-    (by simpa using hn)
-  let e : ((Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2)) ≃* GL (Fin n) (ZMod 2) :=
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (Fin n → ZMod 2)).symm.trans
-      Matrix.GeneralLinearGroup.toLin.symm
-  exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
 
 end Perfect
 

@@ -50,6 +50,7 @@ import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public noncomputable section
 
@@ -95,7 +96,7 @@ theorem exists_conj_le_graphFixedParabolicLevi (t : TwistTag) (k : Type) [Field 
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hfin, -⟩ :=
       diagram_fixed_parabolic_root_radical_Levi_factors t k σ J
     exact not_dvd_card_of_isPGroup hrp (hfin r)
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hA1 (hAp.map _) hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA1 (hAp.map _) hindex
   have hyC : y ∈ graphFixedRootGroup t k σ.toRingHom :=
     graphFixedParabolic_le t k σ.toRingHom J hy
   have hmap : A.map (MulAut.conj (y * g'⁻¹)).toMonoidHom =
@@ -118,7 +119,7 @@ theorem localRank_three_graphFixedRootGroup (σ : K ≃+* K) (hσ : σ ^ TwistTa
   change CFSG.Assembly.pRank 3 L = localRank 3 C at hLr
   obtain ⟨E, hEL, hE, hEc⟩ : ∃ E : Subgroup C, E ≤ L ∧ IsElemAbelian 3 E ∧
       Nat.card E = 3 ^ CFSG.Assembly.pRank 3 L :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3 Nat.prime_three L
+    PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three L
   obtain ⟨P, hP, hP2, rfl⟩ := hL
   set E' := E.map C.subtype
   set P' := P.map C.subtype

@@ -14,33 +14,6 @@ open Subgroup CFSG.Open CFSG.Sporadic.Co1Patterson CFSG.LocalAnalysis.GLTheoremA
   CFSG.LocalAnalysis.GLTheoremA.H301 CFSG.LocalAnalysis.GLTheoremA.H301B
 open CFSG.Blueprint (NativeSporadic.Co1)
 
-private theorem exists_mem_normalizer_of_not_le {G : Type*} [Group G] [Finite G]
-    {Q R' : Subgroup G} (hR : IsPGroup 2 R') (hRR : Q ≤ R') (hne : ¬ R' ≤ Q) :
-    ∃ y ∈ R', y ∈ Subgroup.normalizer (Q : Set G) ∧ y ∉ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hR.isNilpotent
-  set Q' : Subgroup R' := Q.subgroupOf R'
-  have hlt : Q' < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun htop => hne fun r hr => ?_
-    have h1 : (⟨r, hr⟩ : R') ∈ Q' := htop ▸ Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.1 h1
-  obtain ⟨y, hyN, hyQ⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent Q' hlt)
-  have hconj : ∀ u : R', u ∈ Subgroup.normalizer (Q' : Set R') → ∀ q ∈ Q,
-      (u : G) * q * (u : G)⁻¹ ∈ Q := by
-    intro u hu q hq
-    have h1 := (Subgroup.mem_normalizer_iff.1 hu ⟨q, hRR hq⟩).1 (Subgroup.mem_subgroupOf.2 hq)
-    have h2 := Subgroup.mem_subgroupOf.1 h1
-    rwa [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv] at h2
-  have hN : (y : G) ∈ Subgroup.normalizer (Q : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro q
-    refine ⟨hconj y hyN q, fun hq => ?_⟩
-    have h := hconj y⁻¹ ((Subgroup.normalizer (Q' : Set R')).inv_mem hyN) _ hq
-    rw [Subgroup.coe_inv, inv_inv] at h
-    have e : (y : G)⁻¹ * ((y : G) * q * (y : G)⁻¹) * (y : G) = q := by group
-    rwa [e] at h
-  exact ⟨y, y.2, hN, fun h => hyQ (Subgroup.mem_subgroupOf.2 h)⟩
-
 private theorem hMax_aux {K A : Type*} [Group K] [Group A] {K₀ B Q : Subgroup K}
     (hmax : ∀ R' : Subgroup K, IsPGroup 2 R' → B ≤ Subgroup.normalizer (R' : Set K) →
       Q ≤ R' → R' = Q)
@@ -65,7 +38,7 @@ theorem eq_co1R_of_invariant (D : TwoCentralData 4 aNC co1R) {B₁ : Subgroup Na
   have : Finite NativeSporadic.Co1 := CFSG.Sporadic.Co1.fam_co1_simplicity.1
   refine le_antisymm ?_ hRR
   by_contra hne
-  obtain ⟨y, hyR, hyN, hyQ⟩ := exists_mem_normalizer_of_not_le hR hRR hne
+  obtain ⟨y, hyR, hyN, hyQ⟩ := exists_normalizing_of_not_le hR hRR hne
   let N : Subgroup NativeSporadic.Co1 := R' ⊓ Subgroup.normalizer (co1R : Set NativeSporadic.Co1)
   have hN2 : IsPGroup 2 N := hR.to_le inf_le_left
   have hNa : N ≤ centralizer ({aNC} : Set NativeSporadic.Co1) := fun g hg =>

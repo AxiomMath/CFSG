@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.FS81.RootLineRigidAux
 public import CFSG.GroupTheory.PCore.SubgroupCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -79,7 +81,7 @@ theorem not_twD5Good_add_single_of_wt_eq_six {v : Coords (5 + 1)} (hwt6 : wt v =
   have hc2 : v 2 ≠ 0 := (wt_eq_iff_forall_ne_zero v).mp hwt6 2
   have h := wt_single_add_smul (u := v) (j := 2) hc2 (c := (1 : ZMod 3)) (by decide)
   rw [one_smul] at h
-  rcases RootLineAux.eq_one_or_eq_neg_one_of_ne_zero (v 2) hc2 with hcase | hcase
+  rcases omm_sign_eq (v 2) hc2 with hcase | hcase
   · have hwt : wt (v + (Pi.single (2 : Fin (5 + 1)) 1 : Coords (5 + 1))) = 6 := by
       have hif : ¬ ((1 : ZMod 3) + 1 * v 2 = 0) := by rw [hcase]; decide
       rw [add_comm (v) (Pi.single (2 : Fin (5 + 1)) 1), h, ite_eq_right hif, hwt6]
@@ -370,7 +372,7 @@ theorem exists_mem_conj_mem_of_mem_sup_primeCore {G : Type} [Group G] [Finite G]
   have hcop : Nat.Coprime 3 (Nat.card O) := by
     have hmap : O = (pPrimeCore 3 ↥H).map H.subtype := rfl
     rw [hmap, Subgroup.card_map_of_injective H.subtype_injective]
-    exact coprime_card_pPrimeCore 3 ↥H
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 ↥H
   have hxA : x ∈ E ⊔ O := hx
   obtain ⟨o, hoO, hoxo⟩ := exists_mem_conj_of_mem_sup_of_coprime hElem.2 hElem.isPGroup hcop
     (hEH.trans hOnorm) hxA hxord

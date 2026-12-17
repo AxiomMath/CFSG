@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Setting
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54R
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6SProd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -111,7 +112,7 @@ theorem y6_card_TM3 (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5) 
     have h := Subgroup.relIndex_mul_card (H := c.s.fr.F) (K := M3 c.s)
     rw [inf_of_le_left hFM3, y54_M3_relIndex c.toCtx5 hH] at h
     exact h.symm
-  have hprod := y6_card_sup_mul_inf (H := c.s.T) (N := M3 c.s) hTN
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := c.s.T) (K := M3 c.s) hTN
   rw [hTF, hcardM3] at hprod
   have hpos : 0 < Nat.card ↥c.s.fr.F := Nat.card_pos
   refine Nat.eq_of_mul_eq_mul_right hpos ?_

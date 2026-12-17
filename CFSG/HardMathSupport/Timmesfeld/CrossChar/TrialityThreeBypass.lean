@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeCharFree
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4BadAux
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnSubB
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnWeyl
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,13 +21,6 @@ open CFSG.GH74.GLS.Stage2.Bender.Thm1 (d4_weyl_cube_of_pow_three d4_fieldActor_p
   ringEquiv_ne_one_of_pow inv_conj_mul_hom_inv conj_mul_hom_mul_conj fieldActor_mem_graphFixedTorus
   normSeq_three)
 open CFSG.GH74.GLS.Stage2.OddAut (normSeq normSeq_eq_one_of_pow_eq_one)
-
-theorem card_pow_three_eq_one_le_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G] :
-    Nat.card {x : G // x ^ 3 = 1} ≤ 3 := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  exact IsCyclic.card_pow_eq_one_le (by norm_num)
 
 theorem nine_le_card_inf_ker {H G : Type*} [Group H] [Group G] [Finite G] [IsCyclic G]
     (Θ : H →* G) (V : Subgroup H) (hVc : Nat.card V = 27) (hV3 : ∀ x ∈ V, x ^ 3 = 1) :
@@ -40,7 +37,7 @@ theorem nine_le_card_inf_ker {H G : Type*} [Group H] [Group G] [Finite G] [IsCyc
       intro a b h
       simp only [Subtype.mk.injEq] at h
       exact Subtype.ext h
-    exact (Nat.card_le_card_of_injective _ hinj).trans card_pow_three_eq_one_le_of_isCyclic
+    exact (Nat.card_le_card_of_injective _ hinj).trans card_pow_three_eq_one_le
   have hker : Nat.card θ.ker = Nat.card ↥(V ⊓ Θ.ker) := by
     refine Nat.card_congr (Equiv.ofBijective (fun x : θ.ker => (⟨((x : V) : H),
       Subgroup.mem_inf.2 ⟨(x : V).2, x.2⟩⟩ : ↥(V ⊓ Θ.ker))) ⟨fun a b h => ?_, fun y => ?_⟩)
@@ -236,7 +233,7 @@ theorem exists_toral_outer_q1 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
         rw [← hen]
         have h := hVcomm e heV ι hιV
         rw [← hv] at h
-        have h1 : e * MulAut.conj v = MulAut.conj (e v) * e := mulAut_mul_conj e v
+        have h1 : e * MulAut.conj v = MulAut.conj (e v) * e := aut_mul_conj e v
         rw [h] at h1
         exact (hinj (mul_right_cancel h1)).symm
       obtain ⟨ω, -, hω3, -, hω⟩ := d4_fixed_line_all hq K σ hσ v n δ hvT hv1 hv3 hnM
@@ -274,7 +271,7 @@ theorem exists_toral_outer_q1 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     apply Subtype.ext
     rw [← hv a a.2, ← hv b b.2, h2]
   have h3 := (Nat.card_le_card_of_injective _ hinj').trans
-    (card_pow_three_eq_one_le_of_isCyclic (G := Kˣ))
+    (card_pow_three_eq_one_le (G := Kˣ))
   omega
 
 theorem exists_coreFree_of_elemAbelian_q1 (hA2 : TrialityA2CoreFree) {ℓ f : ℕ} (hℓ : ℓ.Prime)
@@ -361,7 +358,7 @@ section Q2
 
 open CFSG.GH74.GLS.Stage2.Bender.Thm1 (D4MinusFrame D4MinusToral d4MinusPsi d4Minus_torus_h1
   d4MinusPsi_mem_range_iff d4MinusPsi_fieldActor d4MinusPsi_injective d4MinusPsi_apply
-  d4Minus_exists_N' mnWeyl_exists_zpow_mul_mem mnWeyl_inv_mul_apply_mem conj_twist_eq)
+  d4Minus_exists_N' mnWeyl_exists_zpow_mul_mem mnWeyl_inv_mul_apply_mem)
 open CFSG.RankThree.PartOne.KE (twistedTorusOf mem_twistedTorusOf twistedTorusOf_le_adjointGroup)
 open CFSG.RankThree.PartOne.KGD (triEmb)
 open CFSG.RankThree.Chevalley (trialityOpposition)
@@ -402,7 +399,7 @@ theorem coreFreeAt_of_toral_q2 (hA2 : TrialityA2CoreFree) {ℓ f : ℕ} [Fact �
       rootDiagUnit TwistTag.D4.tag ![1, 1, b, 1] := by
     rw [map_mul, map_mul, map_inv, hy₁, hδ, d4MinusPsi_fieldActor Fr hcomm hg₀P, hy₁]
     exact hrel
-  rw [← coreFreeAt_conj_iff _ (MulAut.conj y₁), conj_twist_eq δ y₁ t]
+  rw [← coreFreeAt_conj_iff _ (MulAut.conj y₁), conj_twist δ y₁ t]
   by_cases hb1 : b = 1
   · have hs1 : y₁ * t * (δ y₁)⁻¹ = 1 := by
       apply d4MinusPsi_injective g₀
@@ -547,7 +544,7 @@ theorem exists_toral_outer_q2 {ℓ f : ℕ} [Fact ℓ.Prime] (hℓ : ℓ.Prime)
         rw [← hen]
         have h := hVcomm e heV ι hιV
         rw [← hv] at h
-        have h1 : e * MulAut.conj v = MulAut.conj (e v) * e := mulAut_mul_conj e v
+        have h1 : e * MulAut.conj v = MulAut.conj (e v) * e := aut_mul_conj e v
         rw [h] at h1
         exact (hinj (mul_right_cancel h1)).symm
       obtain ⟨A, hA3, -, hA⟩ := d4Minus_fixed_line_all hℓ hf hq K hK σ hσ L hg₀ v n δ

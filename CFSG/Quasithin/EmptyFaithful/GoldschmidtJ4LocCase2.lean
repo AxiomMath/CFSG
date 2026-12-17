@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCase1
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocTab
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCount
 public import CFSG.Sporadic.J4.QT2LocUniq
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -22,7 +24,7 @@ theorem case2_key
   have hM := hF.mat
   have hCE : A ⊓ Eg uJ 11 ≤ Eg uJ 11 := inf_le_right
   have hCA : A ⊓ Eg uJ 11 ≤ A := inf_le_left
-  have hnd : B.Nodup := nodup_of_pairwise_lt (subs_prop hBs).2.1
+  have hnd : B.Nodup := nodup_of_pairwise_lt (CertificateChecks.KernelJ4Loc.k4174_subs_prop hBs).2.1
   have hcardC : Nat.card ↥(A ⊓ Eg uJ 11) = B.length := MaskList.card hM hCE hB hnd
   have h16 : 16 ≤ B.length := card_C_ge hF hAP hn hBs hB hAE
   have hidx : (Eg uJ 11).relIndex A ≤ xcnt B := relIndex_le_xcnt hF hAP hn hcomm hsq hB
@@ -37,7 +39,7 @@ theorem case2_key
     have := (Subgroup.mem_normalizer_iff.1 hm _).1 h1
     have e : m * (m⁻¹ * y * m) * m⁻¹ = y := by group
     rwa [e] at this
-  have hprod := card_mul_card_le hCA hY
+  have hprod := card_mul_card_le_card_mul_card_inf hCA hY
   rw [card_cmp, hAcard] at hprod
   have hGsub : ((A ⊓ Eg uJ 11 ⊓ cmp m (A ⊓ Eg uJ 11) : Subgroup J) : Set J) ⊆ Ig m :=
     fun x hx => ⟨hCE hx.1, hCE hx.2⟩

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartOne.KS.PlaneWitness
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,18 +31,6 @@ theorem aut_mul_conj_comm_of_fixed {r : MulAut A} {g : A} (hg : r g = g) :
   ext y
   simp [MulAut.conj_apply, hg, map_mul, map_inv]
 
-theorem conj_injective_of_trivial_center (hc : ∀ a : A, (∀ b : A, a * b = b * a) → a = 1) :
-    Function.Injective (MulAut.conj : A →* MulAut A) := by
-  intro a b hab
-  have h : ∀ y : A, a * y * a⁻¹ = b * y * b⁻¹ := fun y => by
-    simpa [MulAut.conj_apply] using congrArg (fun f : MulAut A => f y) hab
-  have hcen : ∀ y : A, (b⁻¹ * a) * y = y * (b⁻¹ * a) := fun y => by
-    calc b⁻¹ * a * y = b⁻¹ * (a * y * a⁻¹) * a := by group
-      _ = b⁻¹ * (b * y * b⁻¹) * a := by rw [h y]
-      _ = y * (b⁻¹ * a) := by group
-  have := hc _ hcen
-  exact (inv_mul_eq_one.1 this).symm
-
 theorem conjWitness_of_cover {p : ℕ} (hc : ∀ a : A, (∀ b : A, a * b = b * a) → a = 1)
     {ι : Type*} (r : ι → MulAut A)
     (hr : ∀ v : MulAut A, orderOf v = 2 → ∃ j, IsConj v (r j))
@@ -50,9 +42,9 @@ theorem conjWitness_of_cover {p : ℕ} (hc : ∀ a : A, (∀ b : A, a * b = b * 
   obtain ⟨j, hj⟩ := hr v hv
   obtain ⟨φ, hφ⟩ := isConj_iff.1 hj
   have hvx : v x = x := by
-    apply conj_injective_of_trivial_center hc
+    apply conj_injective_of hc
     show MulAut.conj (v x) = MulAut.conj x
-    rw [conj_aut_apply_eq, hcomm, mul_assoc, mul_inv_cancel, mul_one]
+    rw [conj_apply_eq, hcomm, mul_assoc, mul_inv_cancel, mul_one]
   have hvr : v = φ⁻¹ * r j * φ := by rw [← hφ]; group
   have hfix : r j (φ x) = φ x := by
     have : (r j) = φ * v * φ⁻¹ := hφ.symm
@@ -74,7 +66,7 @@ theorem conjWitness_of_cover {p : ℕ} (hc : ∀ a : A, (∀ b : A, a * b = b * 
       congr 1
       apply List.map_congr_left
       intro d _
-      simp only [Function.comp, hΦ, MulAut.conj_apply, inv_inv, conj_aut_apply_eq, hvr]
+      simp only [Function.comp, hΦ, MulAut.conj_apply, inv_inv, conj_apply_eq, hvr]
       group
     rw [key, MulEquiv.orderOf_eq]
     exact hord'
@@ -127,8 +119,8 @@ theorem exists_conj_of_cover {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p.
     simp [mul_assoc]
   obtain ⟨i, hi⟩ := hcov _ hy'Q hord'
   refine ⟨g, g.2, i, ?_⟩
-  rw [CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-    CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers (xs i), hi]
+  rw [centralizer_singleton_eq_centralizer_zpowers,
+    centralizer_singleton_eq_centralizer_zpowers (xs i), hi]
 
 theorem cover_of_lines [Finite A] {p : ℕ} (hp : p.Prime) (r : MulAut A) {Q : Subgroup A}
     (hSyl : ∃ S : Sylow p (fixSub r), (S : Subgroup (fixSub r)) = Q.subgroupOf (fixSub r))
@@ -185,37 +177,10 @@ section Lines
 
 variable {G : Type*} [Group G]
 
-theorem mem_closure_pair {y₁ y₂ : G} (hc : y₁ * y₂ = y₂ * y₁) {z : G}
-    (hz : z ∈ closure ({y₁, y₂} : Set G)) : ∃ a b : ℤ, z = y₁ ^ a * y₂ ^ b := by
-  induction hz using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff] at hx
-      subst hx
-      exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, b, rfl⟩ := hx
-    obtain ⟨c, d, rfl⟩ := hy
-    refine ⟨a + c, b + d, ?_⟩
-    have hcom : y₂ ^ b * y₁ ^ c = y₁ ^ c * y₂ ^ b :=
-      (Commute.zpow_zpow (hc : Commute y₁ y₂) c b).eq.symm
-    calc y₁ ^ a * y₂ ^ b * (y₁ ^ c * y₂ ^ d) = y₁ ^ a * (y₂ ^ b * y₁ ^ c) * y₂ ^ d := by group
-      _ = y₁ ^ a * (y₁ ^ c * y₂ ^ b) * y₂ ^ d := by rw [hcom]
-      _ = y₁ ^ (a + c) * y₂ ^ (b + d) := by rw [zpow_add, zpow_add]; group
-  | inv x _ hx =>
-    obtain ⟨a, b, rfl⟩ := hx
-    refine ⟨-a, -b, ?_⟩
-    have hcom : y₂ ^ (-b) * y₁ ^ (-a) = y₁ ^ (-a) * y₂ ^ (-b) :=
-      (Commute.zpow_zpow (hc : Commute y₁ y₂) (-a) (-b)).eq.symm
-    calc (y₁ ^ a * y₂ ^ b)⁻¹ = y₂ ^ (-b) * y₁ ^ (-a) := by group
-      _ = y₁ ^ (-a) * y₂ ^ (-b) := hcom
-
 theorem mem_closure_pair_nat {p : ℕ} (hp : 0 < p) {y₁ y₂ : G} (hc : y₁ * y₂ = y₂ * y₁)
     (h1 : y₁ ^ p = 1) (h2 : y₂ ^ p = 1) {z : G} (hz : z ∈ closure ({y₁, y₂} : Set G)) :
     ∃ a b : ℕ, a < p ∧ b < p ∧ z = y₁ ^ a * y₂ ^ b := by
-  obtain ⟨a, b, rfl⟩ := mem_closure_pair hc hz
+  obtain ⟨a, b, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hc hz
   have hp' : (0 : ℤ) < p := by exact_mod_cast hp
   have key : ∀ (y : G) (e : ℤ), y ^ p = 1 → y ^ e = y ^ (e % (p : ℤ)).toNat := fun y e hy => by
     rw [zpow_eq_zpow_emod (n := (p : ℤ)) e (by exact_mod_cast hy)]
@@ -368,7 +333,7 @@ theorem orderOf_conj_prod (hc : ∀ a : A, (∀ b : A, a * b = b * a) → a = 1)
     orderOf ((l.map fun g => MulAut.conj g * MulAut.conj t * (MulAut.conj g)⁻¹).prod) =
       orderOf ((l.map fun g => g * t * g⁻¹).prod) := by
   rw [conj_prod_eq]
-  exact orderOf_injective (MulAut.conj : A →* MulAut A) (conj_injective_of_trivial_center hc) _
+  exact orderOf_injective (MulAut.conj : A →* MulAut A) (conj_injective_of hc) _
 
 theorem conjWitness_of_inner_cover {p : ℕ} (hc : ∀ a : A, (∀ b : A, a * b = b * a) → a = 1)
     (hin : ∀ φ : MulAut A, ∃ a : A, φ = MulAut.conj a) {ι : Type*} (t : ι → A)
@@ -383,7 +348,7 @@ theorem conjWitness_of_inner_cover {p : ℕ} (hc : ∀ a : A, (∀ b : A, a * b 
     have hs : orderOf s = 2 := by
       rw [← hv]
       exact (orderOf_injective (MulAut.conj : A →* MulAut A)
-        (conj_injective_of_trivial_center hc) s).symm
+        (conj_injective_of hc) s).symm
     obtain ⟨j, c, hc'⟩ := hr s hs
     refine ⟨j, isConj_iff.2 ⟨MulAut.conj c, ?_⟩⟩
     rw [← hc']
@@ -460,22 +425,6 @@ theorem cover_of_none_inner {p : ℕ} (t : A) (hN : ¬ p ∣ Nat.card (centraliz
 end Inner
 
 section Transport
-
-theorem not_commutative_of_simple_of_not_prime {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  have hcomm : ∀ a b : G, a * b = b * a := fun a b => by
-    by_contra hne
-    exact hcon ⟨a, b, hne⟩
-  let _ : CommGroup G := { ‹Group G› with mul_comm := hcomm }
-  exact h (IsSimpleGroup.prime_card (α := G))
-
-theorem trivial_center_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : ∀ a : G, (∀ b : G, a * b = b * a) → a = 1 := by
-  intro a ha
-  have : a ∈ center G := Subgroup.mem_center_iff.2 fun b => (ha b).symm
-  rw [center_eq_bot_of_simple hnab] at this
-  exact this
 
 end Transport
 

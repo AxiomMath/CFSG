@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +67,7 @@ theorem nonempty_gens : Nonempty (Gens A B z V) := by
 omit [Finite D] in
 theorem U_comm {u v : D} (hu : u ∈ conjClosure V B) (hv : v ∈ conjClosure V B) :
     u * v = v * u :=
-  isElemAbelian_comm h.abelian hu hv
+  StandardType.a8nr_comm_of_mem h.abelian hu hv
 
 omit [Finite D] in
 theorem U_sq {u : D} (hu : u ∈ conjClosure V B) : u * u = 1 := by
@@ -92,10 +94,10 @@ theorem card_sup_zpowers_le {w : D} (hw : w ∈ conjClosure V B) :
     Nat.card ↥(V ⊔ Subgroup.zpowers w) ≤ 8 := by
   have hw2 : w ^ 2 = 1 := h.abelian.2 w hw
   have hV : V ≤ Subgroup.normalizer (Subgroup.zpowers w : Set D) := fun v hv =>
-    mem_normalizer_zpowers_of_mul_comm (h.U_comm (le_conjClosure V B hv) hw)
+    normalizer_zpowers_of_commute (h.U_comm (le_conjClosure V B hv) hw)
   have c1 := GoldAmN.card_sup_le_of_le_normalizer V (Subgroup.zpowers w) hV
   rw [h.natural.card_eq] at c1
-  have c2 := Nat.mul_le_mul_left 4 (card_zpowers_le_two hw2)
+  have c2 := Nat.mul_le_mul_left 4 (F112Crit.card_zpowers_le_two_of_sq hw2)
   omega
 
 omit [Finite D] in
@@ -394,7 +396,7 @@ theorem mem_pCoreOf_of_fix {t : D} (ht : t ∈ A ⊓ B)
     (h2 : t * g.a₂ * t⁻¹ = g.a₂ ∨ t * g.a₂ * t⁻¹ = z * g.a₂)
     (h3 : t * g.a₃ * t⁻¹ = g.a₃ ∨ t * g.a₃ * t⁻¹ = z * g.a₃) : t ∈ pCoreOf 2 B := by
   rw [h.pCoreOf_eq_centralizerMod]
-  refine ⟨ht.2, mem_normalizer_zpowers_of_mul_comm (h.T_comm_z ht), ?_⟩
+  refine ⟨ht.2, normalizer_zpowers_of_commute (h.T_comm_z ht), ?_⟩
   have hzmem : z ∈ Subgroup.zpowers z := Subgroup.mem_zpowers z
   have hgen : conjClosure V B ≤ Subgroup.closure ({z, g.a, g.a₂, g.a₃} : Set D) := by
     refine (g.conjClosure_le_sup h).trans ?_
@@ -474,22 +476,6 @@ theorem V_le_core : V ≤ coreIn (conjClosure V B) A := by
   exact le_conjClosure V B this
 
 end GoldHyp3
-
-omit [Finite D] in
-theorem mul_inv_mem_of_relIndex_two {H K : Subgroup D} (hHK : H.relIndex K = 2) {x y : D}
-    (hx : x ∈ K) (hy : y ∈ K) (hxH : x ∉ H) (hyH : y ∉ H) : x * y⁻¹ ∈ H := by
-  obtain ⟨a₀, -, hxor⟩ := Subgroup.relIndex_eq_two_iff.mp hHK
-  have h1 : x * a₀ ∈ H := by
-    rcases hxor x hx with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact h1
-    · exact absurd h1 hxH
-  have h2 : y * a₀ ∈ H := by
-    rcases hxor y hy with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact h1
-    · exact absurd h1 hyH
-  have := H.mul_mem h1 (H.inv_mem h2)
-  have e : x * a₀ * (y * a₀)⁻¹ = x * y⁻¹ := by group
-  rwa [e] at this
 
 namespace Gens
 

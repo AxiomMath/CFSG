@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2OverlapRoots
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSpin
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -61,7 +62,7 @@ theorem overlapSpanD4_high_seven_eq_closure :
       closure {g | ∃ γ ∈ roots (isFiniteType_cartanD 4) ∅, ∃ c : K, d4LeviPar K γ c = g} := by
   apply map_injective (adjointGroup .E7 K).subtype_injective
   rw [overlapSpanD4, subgroupOf_map_subtype,
-    inf_of_le_left (EPilot.rootSpan_le_adjointGroup' _),
+    inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _),
     rootSpan_overlapRootsD4_high_seven_eq_closure, MonoidHom.map_closure]
   congr 1
   ext g
@@ -96,7 +97,7 @@ theorem commutator_d4LeviPar_of_mem [CharP K 2] {α β : Fin 4 → ℤ}
         ((d4LeviPar K β d : adjointGroup .E7 K) : ModGL .E7 K)⁆ from
       map_commutatorElement (adjointGroup .E7 K).subtype _ _,
     coe_d4LeviPar, coe_d4LeviPar, coe_d4LeviPar, hF K c d,
-    intCast_eq_one_of_charTwo_D6 hC, one_mul, d4EmbedE7_add]
+    intCast_eq_one_of_charTwo hC, one_mul, d4EmbedE7_add]
 
 theorem commutator_d4LeviPar_of_not_mem {α β : Fin 4 → ℤ}
     (hα : α ∈ roots (isFiniteType_cartanD 4) ∅) (hβ : β ∈ roots (isFiniteType_cartanD 4) ∅)
@@ -124,7 +125,7 @@ theorem commutatorFormula_d4LeviPar [CharP K 2] (O : CommOrder (SpinPlus.Φ 4 K 
   by_cases hr : α + β ∈ (SpinPlus.Φ 4 K three_le_rank_D4).roots
   · rw [(SpinPlus.commOrder_list_eq three_le_rank_D4 O hα hβ hαβ).1 hr, List.map_singleton,
       List.prod_singleton, one_smul, one_smul, pow_one, pow_one,
-      commutator_d4LeviPar_of_mem hα hβ hαβ hr, F4Pilot.commC_cast_eq_one_D4, one_mul]
+      commutator_d4LeviPar_of_mem hα hβ hαβ hr, OmegaPilot.intCast_commC_eq_one, one_mul]
   · rw [(SpinPlus.commOrder_list_eq three_le_rank_D4 O hα hβ hαβ).2 hr, List.map_nil,
       List.prod_nil]
     exact commutator_d4LeviPar_of_not_mem hα hβ hαβ hr c d
@@ -217,8 +218,8 @@ theorem map_conj_wordRepE7_subgroupOf_rootSpan (ω : List (Fin (Tag.rank .E7)))
         (adjointGroup .E7 K) := by
   apply Subgroup.map_injective (adjointGroup .E7 K).subtype_injective
   rw [map_conj_map_subtype_E7, subgroupOf_map_subtype, subgroupOf_map_subtype,
-    inf_of_le_left (EPilot.rootSpan_le_adjointGroup' S),
-    inf_of_le_left (EPilot.rootSpan_le_adjointGroup' _), map_conj_wordRepE7_rootSpan ω hS]
+    inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint S),
+    inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _), map_conj_wordRepE7_rootSpan ω hS]
 
 theorem image_overlapWeyl_overlapRootsD4 {N N' : E7Neighbour} (h : N ≠ N') :
     (fun α => overlapWeyl N N' • α) '' overlapRootsD4 .high .seven = overlapRootsD4 N N' := by
@@ -260,7 +261,7 @@ theorem commutator_overlapSpanD4 {N N' : E7Neighbour} (h : N ≠ N') :
 theorem center_overlapSpanD4_eq_bot {N N' : E7Neighbour} (h : N ≠ N') :
     center (overlapSpanD4 K N N') = ⊥ := by
   rw [overlapSpanD4_eq_map_conj h]
-  exact F4Pilot.center_eq_bot_congr
+  exact center_eq_bot_congr
     ((overlapSpanD4 K .high .seven).equivMapOfInjective _ (MulAut.conj _).injective)
     center_overlapSpanD4_high_seven_eq_bot
 

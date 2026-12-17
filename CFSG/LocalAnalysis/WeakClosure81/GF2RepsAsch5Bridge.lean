@@ -79,7 +79,7 @@ theorem le_tA_of_isElemAbelian {G : Type} [Group G] {T A : Subgroup G} (hAT : A 
     (hA : IsElemAbelian 2 A) : A ≤ tA T A := by
   intro a ha
   refine (E1.mem_tauOf_of_le le_top).mpr ⟨hAT ha, fun b hb => ?_⟩
-  have h := E1.commute_of_isElemAbelian hA ha hb
+  have h := StandardType.a8nr_comm_of_mem hA ha hb
   rw [commutatorElement_def, h]
   simp
 

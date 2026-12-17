@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNode
 import CFSG.RankThree.PartOne.S15K.CentralCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -75,25 +76,13 @@ end Induced
       ∀ s ∈ A, ((∀ j ∈ LargeEvenLayer (Subgroup.centralizer ({t} : Set R)), s * j = j * s) ↔
         s ∈ Subgroup.zpowers t)
 
-theorem ker_eq_center_of_surjective {L' R : Type*} [Group L'] [Group R] {ψ : L' →* R}
-    (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
-    (hZ : Subgroup.center R = ⊥) : ψ.ker = Subgroup.center L' := by
-  refine le_antisymm hker fun z hz => ?_
-  have h1 : ψ z ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨l, rfl⟩ := hψ g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz l]
-  rw [hZ, Subgroup.mem_bot] at h1
-  exact h1
-
 theorem ggEndNodeAdm_of_eltAdm {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     (hI : I ⊆ Set.range (MulAut.conj : R →* MulAut R)) (hZ : Subgroup.center R = ⊥)
     (hmult : ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* R), Function.Surjective ψ →
       ψ.ker ≤ Subgroup.center L' → commutator L' = ⊤ → ¬ p ∣ Nat.card ψ.ker)
     (h : GGEndNodeEltAdm p r R) : GGEndNodeAdm p r R I := by
   intro L' _ _ ψ hψ hker hperf A hA hAI hr h3 hadm
-  have hkc := ker_eq_center_of_surjective hψ hker hZ
+  have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ
   have hex : ∀ a : A, ∃ t : R, ∀ l, ψ ((a : MulAut L') l) = t * ψ l * t⁻¹ := by
     intro a
     obtain ⟨φ, hφI, hφ⟩ := hAI a a.2
@@ -179,7 +168,7 @@ theorem ggEndNodeAdm_of_eltAdm {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut
   · obtain ⟨s', hs'⟩ := hψ (χ ⟨a', ha'⟩)
     have hinn' := hinner ⟨a', ha'⟩ s' hs'
     set Kb := LargeEvenLayer (Subgroup.centralizer ({ψ t'} : Set R)) with hKb
-    have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp hcomp.2.2
+    have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
     have hKbperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
     have hmapK := CFSG.RankThree.PartOne.S15K.map_commutator_comap hψ hKbperf
     have hcent' := hcent (χ ⟨a', ha'⟩) ⟨⟨a', ha'⟩, rfl⟩

@@ -56,10 +56,6 @@ section Normalizes
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem mem_centralizer_layer_of_central {L : Subgroup X} (hL : IsComponent L) {a : X} (ha : a ∈ L)
-    (hcen : ∀ w ∈ L, w * a = a * w) : a ∈ Subgroup.centralizer (layer X : Set X) :=
-  CFSG.WholeGroup.mem_centralizer_layer_of_mem_component hL ha hcen
-
 theorem conjSub_eq_of_mem_involutionOddCore {L : Subgroup X} (hL : IsComponent L) {f d : X}
     (hf2 : f * f = 1) (hfL : conjSub f L = L)
     (hd : d ∈ CFSG.Assembly.Dichotomy.involutionOddCore f) : conjSub d L = L := by
@@ -94,7 +90,7 @@ theorem conjSub_eq_of_mem_involutionOddCore {L : Subgroup X} (hL : IsComponent L
       calc w * a = a * (a⁻¹ * w) * a := by group
         _ = a * (w * a⁻¹) * a := by rw [h3]
         _ = a * w := by group
-    exact (QuotientGroup.eq_one_iff a).mpr (mem_centralizer_layer_of_central hL ha hc)
+    exact (QuotientGroup.eq_one_iff a).mpr (WholeGroup.mem_centralizer_layer_of_mem_component hL ha hc)
   set Lb : Subgroup (X ⧸ CE) := L.map π with hLb
   have hperf : Group.IsPerfect Lb := by
     have : Group.IsPerfect L := hL.1.1
@@ -105,7 +101,7 @@ theorem conjSub_eq_of_mem_involutionOddCore {L : Subgroup X} (hL : IsComponent L
     have hker : L ≤ CE := by
       have := (Subgroup.map_eq_bot_iff _).mp hbot
       rwa [QuotientGroup.ker_mk'] at this
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_isQuasisimple hL.1
+    obtain ⟨a, ha, b, hb, hab⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hL.1
     exact hab (Subgroup.mem_centralizer_iff.mp (hker ha) b (hLE hb)).symm
   have hev : Even (Nat.card Lb) := by
     by_contra hodd
@@ -138,7 +134,7 @@ theorem conjSub_eq_of_mem_involutionOddCore {L : Subgroup X} (hL : IsComponent L
     map_involutionOddCore_le π hπ hpg ⟨d, hd, rfl⟩
   have hcmem : xb⁻¹ * (π d * xb * (π d)⁻¹) ∈
       CFSG.Assembly.Dichotomy.involutionOddCore (π f) := by
-    have h1 := conj_mem_involutionOddCore (a := π f) (c := xb⁻¹) (u := π d)
+    have h1 := conj_mem_involutionOddCore (u := π f) (a := xb⁻¹) (h := π d)
       (inv_mem hxbC) hdb
     have : xb⁻¹ * (π d * xb * (π d)⁻¹) = (xb⁻¹ * π d * xb⁻¹⁻¹) * (π d)⁻¹ := by group
     rw [this]

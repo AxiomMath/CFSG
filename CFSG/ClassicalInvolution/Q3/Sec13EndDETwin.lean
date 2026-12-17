@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEBasic
 import CFSG.ClassicalInvolution.Q3.TL4SepTwoD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,64 +60,6 @@ theorem det_tw_q8_central {M : Subgroup G} {v i j : G} (hQ : Q8Data M v i j) {x 
   · exact hijv.symm
   · calc v * (v * (i * j)) = v * ((i * j) * v) := by rw [hijv]
       _ = (v * (i * j)) * v := by group
-
-omit [Finite G] in
-theorem det_tw_q8_ij_sq {M : Subgroup G} {v i j : G} (hQ : Q8Data M v i j) :
-    (i * j) * (i * j) = v := by
-  have hiv : i * v = v * i := by
-    calc i * v = i * (i * i) := by rw [hQ.sq_i]
-      _ = (i * i) * i := by group
-      _ = v * i := by rw [hQ.sq_i]
-  have hvv : v * v = 1 := hQ.inv.sq
-  calc (i * j) * (i * j) = i * (j * i) * j := by group
-    _ = i * (v * (i * j)) * j := by rw [hQ.comm]
-    _ = (i * v) * (i * j * j) := by group
-    _ = (v * i) * (i * j * j) := by rw [hiv]
-    _ = v * (i * i) * (j * j) := by group
-    _ = v := by rw [hQ.sq_i, hQ.sq_j, hvv, one_mul]
-
-omit [Finite G] in
-theorem det_tw_q8_sq {M : Subgroup G} {v i j : G} (hQ : Q8Data M v i j) {x : G} (hx : x ∈ M)
-    (hxv : x ∉ Subgroup.zpowers v) : x * x = v := by
-  have hiv : i * v = v * i := by
-    calc i * v = i * (i * i) := by rw [hQ.sq_i]
-      _ = (i * i) * i := by group
-      _ = v * i := by rw [hQ.sq_i]
-  have hjv : j * v = v * j := by
-    calc j * v = j * (j * j) := by rw [hQ.sq_j]
-      _ = (j * j) * j := by group
-      _ = v * j := by rw [hQ.sq_j]
-  have hijv : (i * j) * v = v * (i * j) := by
-    calc (i * j) * v = i * (j * v) := by group
-      _ = i * (v * j) := by rw [hjv]
-      _ = (i * v) * j := by group
-      _ = (v * i) * j := by rw [hiv]
-      _ = v * (i * j) := by group
-  have hvv : v * v = 1 := hQ.inv.sq
-  have hij := det_tw_q8_ij_sq hQ
-  have h1 : x ≠ 1 := fun h => hxv (h ▸ Subgroup.one_mem _)
-  have h2 : x ≠ v := fun h => hxv (h ▸ Subgroup.mem_zpowers v)
-  rcases hQ.nf x hx with h | h | h | h | h | h | h | h
-  · exact absurd h h1
-  · exact absurd h h2
-  · rw [h]; exact hQ.sq_i
-  · rw [h]
-    calc (v * i) * (v * i) = v * (i * v) * i := by group
-      _ = v * (v * i) * i := by rw [hiv]
-      _ = (v * v) * (i * i) := by group
-      _ = v := by rw [hvv, hQ.sq_i, one_mul]
-  · rw [h]; exact hQ.sq_j
-  · rw [h]
-    calc (v * j) * (v * j) = v * (j * v) * j := by group
-      _ = v * (v * j) * j := by rw [hjv]
-      _ = (v * v) * (j * j) := by group
-      _ = v := by rw [hvv, hQ.sq_j, one_mul]
-  · rw [h]; exact hij
-  · rw [h]
-    calc (v * (i * j)) * (v * (i * j)) = v * ((i * j) * v) * (i * j) := by group
-      _ = v * (v * (i * j)) * (i * j) := by rw [hijv]
-      _ = (v * v) * ((i * j) * (i * j)) := by group
-      _ = v := by rw [hvv, hij, one_mul]
 
 omit [Finite G] in
 theorem det_tw_q8_noncomm {M : Subgroup G} {v i j : G} (hQ : Q8Data M v i j) {x : G}
@@ -204,14 +151,6 @@ theorem det_tw_q8_noncomm {M : Subgroup G} {v i j : G} (hQ : Q8Data M v i j) {x 
     rw [e1, e2] at heq
     exact (mul_left_cancel heq).symm
 
-omit [Finite G] in
-theorem det_tw_eq_one_or_of_mem_zpowers {v x : G} (hvv : v * v = 1) (hv1 : v ≠ 1)
-    (hx : x ∈ Subgroup.zpowers v) : x = 1 ∨ x = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ho : orderOf v = 2 := orderOf_eq_prime (by rw [pow_two]; exact hvv) hv1
-  rw [← zpow_mod_orderOf, ho]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk <;> simp [hk]
-
 def det_tw_tau (v : Fin 3 → ZMod 2) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.of fun r k => (if r = k then 1 else 0) + v r * (![0, v 2, v 1] : Fin 3 → ZMod 2) k
 
@@ -229,10 +168,10 @@ omit [Finite G] in
 theorem det_tw_sq_mem {K : Subgroup G} {u i j : G} (hQ : Q8Data K u i j) {x : G} (hx : x ∈ K) :
     x * x = 1 ∨ x * x = u := by
   by_cases hxu : x ∈ Subgroup.zpowers u
-  · rcases det_tw_eq_one_or_of_mem_zpowers hQ.inv.sq hQ.inv.ne_one hxu with h1 | h1
+  · rcases stepA_mem_zpowers_cases hQ.inv.sq hQ.inv.ne_one hxu with h1 | h1
     · left; rw [h1, one_mul]
     · left; rw [h1]; exact hQ.inv.sq
-  · right; exact det_tw_q8_sq hQ hx hxu
+  · right; exact e8f_sq_of_q8 hQ hx hxu
 
 omit [Finite G] in
 theorem det_tw_comm_mod {K : Subgroup G} {u i j : G} (hQ : Q8Data K u i j) {a b : G}
@@ -325,12 +264,6 @@ theorem det_tw_zpowers_sq {K : Subgroup G} {u x : G} (hu : IsUniqueInvolution K 
   · right; right; right
     rw [show (3 : ℤ) = 2 + 1 from rfl, zpow_add, zpow_two, zpow_one, hxx]
 
-private theorem det_geo_zmod_ne_zero : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by
-  decide
-
-private theorem det_geo_zmod_add_add : ∀ x y : ZMod 2, x + (x + y) = y := by
-  decide
-
 private theorem det_geo_add_left_eq : ∀ a b : Fin 3 → ZMod 2, a + b = a → b = 0 := by
   decide
 
@@ -422,13 +355,7 @@ private theorem det_geo_T_mul_self (a φ : Fin 3 → ZMod 2) (h : dotProduct φ 
   rw [← Matrix.mulVec_mulVec, Matrix.one_mulVec]
   simp only [det_geo_T_mulVec, dotProduct_add, dotProduct_smul, h, add_zero,
     smul_eq_mul, mul_zero]
-  rw [add_assoc, TL4.vec_add_self, add_zero]
-
-private theorem det_geo_card_le {E : Subgroup G} (S : Finset G) (hS : ∀ w ∈ S, w ∈ E) :
-    S.card ≤ Nat.card E := by
-  have := Set.ncard_le_ncard (fun w hw => hS w (Finset.mem_coe.mp hw) :
-    (S : Set G) ⊆ (E : Set G)) (Set.toFinite _)
-  rwa [Set.ncard_coe_finset, ← Nat.card_coe_set_eq] at this
+  rw [add_assoc, add_self_v, add_zero]
 
 private theorem det_geo_four {E : Subgroup G} (hE : Nat.card E = 4) {x y z : G}
     (hx : x ∈ E) (hy : y ∈ E) (hz : z ∈ E) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hxy : x ≠ y)
@@ -447,7 +374,7 @@ private theorem det_geo_four {E : Subgroup G} (hE : Nat.card E = 4) {x y z : G}
     · exact hy
     · exact E.mul_mem hx hy
     · exact hz
-  have hcard := det_geo_card_le _ hsub
+  have hcard := card_le_card_of_finset _ hsub
   have n1 : (1 : G) ∉ ({x, y, x * y, z} : Finset G) := by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨hx1.symm, hy1.symm, hxy1.symm, fun h' => hz1 h'.symm⟩
@@ -464,43 +391,6 @@ private theorem det_geo_four {E : Subgroup G} (hE : Nat.card E = 4) {x y z : G}
     rw [Finset.card_insert_of_notMem n1, Finset.card_insert_of_notMem n2,
       Finset.card_insert_of_notMem n3, Finset.card_insert_of_notMem n4, Finset.card_singleton]
   omega
-
-omit [Finite G] in
-private theorem det_geo_mem_zpowers {K : Subgroup G} {z x : G} (hz : IsUniqueInvolution K z)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  have hxK : x ∈ K := (Subgroup.zpowers_le.mpr hz.mem) hx
-  have hxx : x * x = 1 := by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← _root_.zpow_add, show k + k = 2 * k by ring, _root_.zpow_mul, zpow_two, hz.sq,
-      _root_.one_zpow]
-  exact hz.unique x hxK hxx
-
-omit [Finite G] in
-private theorem det_geo_conjSub_eq_of_mem {H : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (H : Set G)) : conjSub n H = H := by
-  ext x
-  rw [mem_conjSub_iff]
-  have h1 := Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (H : Set G)).inv_mem hn) x
-  rw [inv_inv] at h1
-  exact h1.symm
-
-omit [Finite G] in
-private theorem det_geo_mem_normalizer_of_conjSub_eq {H : Subgroup G} {n : G}
-    (hn : conjSub n H = H) : n ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h2 : conjSub n⁻¹ H = H := by
-    calc conjSub n⁻¹ H = conjSub n⁻¹ (conjSub n H) := by rw [hn]
-      _ = H := conjSub_inv_conjSub n H
-  have h3 := mem_conjSub_iff (n := n⁻¹) (K := H) (x := y)
-  rw [h2, inv_inv] at h3
-  exact h3
-
-omit [Finite G] in
-private theorem det_geo_card_conjSub (H : Subgroup G) (g : G) :
-    Nat.card (conjSub g H) = Nat.card H := by
-  unfold conjSub
-  rw [Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))]
 
 section Coord
 
@@ -652,7 +542,7 @@ private theorem det_geo_hyp_construct (he : TL4.E8Basis (zGroup Ω) e) {f : Fin 
         rintro _ ⟨v, rfl, hv⟩
         refine ⟨v, ?_, hv⟩
         have hsq : TL4.e8Coord e v * TL4.e8Coord e v = 1 := by
-          rw [← TL4.e8Coord_add he, TL4.vec_add_self, TL4.e8Coord_zero]
+          rw [← TL4.e8Coord_add he, add_self_v, TL4.e8Coord_zero]
         exact (inv_eq_of_mul_eq_one_right hsq).symm }
   have hmem : ∀ w : Fin 3 → ZMod 2, TL4.e8Coord e w ∈ H ↔ dotProduct f w = 0 := by
     intro w
@@ -708,7 +598,7 @@ theorem det_tw_conjMat_formula {M : Subgroup G} (hM : M ∈ Ω) {c : G}
   have hcD : ∀ w : Fin 3 → ZMod 2, TL4.e8Coord e w ∈ zGroup Ω := fun w => TL4.e8Coord_mem he w
   have hxN : ∀ y ∈ zGroup Ω, x * y * x⁻¹ ∈ zGroup Ω := fun y hy => h.zGroup_normal.conj_mem y hy x
   have hdich : ∀ d ∈ zGroup Ω, dComm d x = 1 ∨ dComm d x = c := fun d hd =>
-    det_tw_eq_one_or_of_mem_zpowers hMc.sq hMc.ne_one (h.dComm_mem_zpowers hM hMc hd hxM)
+    stepA_mem_zpowers_cases hMc.sq hMc.ne_one (h.dComm_mem_zpowers hM hMc hd hxM)
   let g : G → ZMod 2 := fun y => if y = 1 then 0 else 1
   have hg : ∀ a b : G, (a = 1 ∨ a = c) → (b = 1 ∨ b = c) → g (b * a) = g a + g b := by
     rintro a b (rfl | rfl) (rfl | rfl)
@@ -730,7 +620,7 @@ theorem det_tw_conjMat_formula {M : Subgroup G} (hM : M ∈ Ω) {c : G}
     exact hg _ _ (hdich _ (hcD w1)) (hdich _ (hcD w2))
   have hsing : ∀ (a : ZMod 2) (k : Fin 3), ψ (a • Pi.single k 1) = a * ψ (Pi.single k 1) := by
     intro a k
-    rcases TL4.zmod_two_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · simp [hψ0]
     · simp
   have hψe0 : ψ (Pi.single 0 1) = 0 := by
@@ -823,8 +713,8 @@ theorem commutes_of_mem_twinSet {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ t
   obtain ⟨h41, h42⟩ := h.hyp.omega4 K hK J hJΩ hne.symm
   have hval : padicValNat 2 (Nat.card ↥(K ⊓ J)) = 1 := le_antisymm h41 hv1
   have hcomm := h42 hval
-  rw [TL4.oddCoreOf_eq_bot_of_isPGroup (h.two K hK),
-    TL4.oddCoreOf_eq_bot_of_isPGroup (h.two J hJΩ), inf_idem] at hcomm
+  rw [TL4.E3S3O.oddCoreOf_eq_bot_of_two (h.two K hK),
+    TL4.E3S3O.oddCoreOf_eq_bot_of_two (h.two J hJΩ), inf_idem] at hcomm
   intro x hx y hy
   have hxy : ⁅x, y⁆ ∈ (⊥ : Subgroup G) :=
     hcomm (Subgroup.commutator_mem_commutator hx hy)
@@ -967,7 +857,7 @@ theorem det_tw_core {M : Subgroup G} (hM : M ∈ Ω) {v u : G} (hv : IsUniqueInv
       intro m1 m2
       apply Subtype.ext
       have hc : dComm u (m2 : G) = 1 ∨ dComm u (m2 : G) = v :=
-        det_tw_eq_one_or_of_mem_zpowers hvv hv1 (h.dComm_mem_zpowers hM hv hu m2.2)
+        stepA_mem_zpowers_cases hvv hv1 (h.dComm_mem_zpowers hM hv hu m2.2)
       exact dComm_mul_right hv m1.2 m2.2 hdN hc)
   have hex : ∃ m ∈ M, dComm u m ≠ 1 := by
     by_contra hcon
@@ -977,11 +867,11 @@ theorem det_tw_core {M : Subgroup G} (hM : M ∈ Ω) {v u : G} (hv : IsUniqueInv
     exact huv (by simpa using hd)
   obtain ⟨m, hmM, hmne⟩ := hex
   have hmv : dComm u m = v :=
-    (det_tw_eq_one_or_of_mem_zpowers hvv hv1 (h.dComm_mem_zpowers hM hv hu hmM)).resolve_left
+    (stepA_mem_zpowers_cases hvv hv1 (h.dComm_mem_zpowers hM hv hu hmM)).resolve_left
       hmne
   have hfsurj : Function.Surjective f := by
     rintro ⟨y, hy⟩
-    rcases det_tw_eq_one_or_of_mem_zpowers hvv hv1 hy with h1 | h1
+    rcases stepA_mem_zpowers_cases hvv hv1 hy with h1 | h1
     · exact ⟨1, Subtype.ext (by simp [f, h1, dComm])⟩
     · exact ⟨⟨m, hmM⟩, Subtype.ext (by simp [f, hmv, h1])⟩
   have hker : Nat.card f.ker * 2 = 8 := by
@@ -1020,7 +910,7 @@ theorem det_tw_core {M : Subgroup G} (hM : M ∈ Ω) {v u : G} (hv : IsUniqueInv
       push Not at hcon
       exact hnot hcon
     have hxM : x ∈ M := hxU.1
-    have hxx : x * x = v := det_tw_q8_sq hQ hxM hxv
+    have hxx : x * x = v := e8f_sq_of_q8 hQ hxM hxv
     have hord : orderOf x = 4 := by
       have := orderOf_eq_prime_pow (p := 2) (n := 1) (x := x)
         (by rw [pow_one, pow_two, hxx]; exact hv1)
@@ -1056,7 +946,7 @@ theorem card_inf_centralizer_of_not_mem_twinSet {K M : Subgroup G} (hK : K ∈ �
   have huv : u ∉ Subgroup.zpowers v := by
     intro hmem
     have huv' : u = v :=
-      (det_tw_eq_one_or_of_mem_zpowers hv.sq hv.ne_one hmem).resolve_left hu.ne_one
+      (stepA_mem_zpowers_cases hv.sq hv.ne_one hmem).resolve_left hu.ne_one
     exact hnot ⟨hM, u, hu, huv' ▸ hv⟩
   have hzu : u ∈ zGroup Ω := Subgroup.subset_closure ⟨K, hK, hu⟩
   obtain ⟨hU4, hcyc, hnorm⟩ := h.det_tw_core hM hv hzu huv
@@ -1241,7 +1131,7 @@ theorem member_le_commutator {K : Subgroup G} (hK : K ∈ Ω) :
       rcases hinv k hk with h1 | h1
       · rw [h1]
       · rw [h1, dComm_mul_right hu hu.mem hk (h.dNorm K hK hd)
-          (det_tw_eq_one_or_of_mem_zpowers hu.sq hu.ne_one (h.dComm_mem_zpowers hK hu hd hk)),
+          (stepA_mem_zpowers_cases hu.sq hu.ne_one (h.dComm_mem_zpowers hK hu hd hk)),
           dComm_z hu (h.dNorm K hK hd), one_mul]
     have hdcomm : ∀ d ∈ zGroup Ω, ∀ k ∈ K, dComm (n * d * n⁻¹) k = dComm d k := by
       intro d hd k hk
@@ -1249,11 +1139,11 @@ theorem member_le_commutator {K : Subgroup G} (hK : K ∈ Ω) :
         unfold dComm; group
       rw [hid, hdk d hd k hk]
       exact hconjc _
-        (det_tw_eq_one_or_of_mem_zpowers hu.sq hu.ne_one (h.dComm_mem_zpowers hK hu hd hk))
+        (stepA_mem_zpowers_cases hu.sq hu.ne_one (h.dComm_mem_zpowers hK hu hd hk))
     have hcl : ∀ d ∈ zGroup Ω, n * d * n⁻¹ = d ∨ n * d * n⁻¹ = u * d := by
       intro d hd
       have hz := h.eq_of_dComm_eq hK hu (hxN n d hd) hd (fun k hk => hdcomm d hd k hk)
-      rcases det_tw_eq_one_or_of_mem_zpowers hu.sq hu.ne_one hz with h1 | h1
+      rcases stepA_mem_zpowers_cases hu.sq hu.ne_one hz with h1 | h1
       · left; exact (mul_inv_eq_one.mp h1).symm
       · right
         have h2 : (n * d * n⁻¹)⁻¹ = d⁻¹ * u := by rw [← h1]; group
@@ -1297,7 +1187,7 @@ theorem member_le_commutator {K : Subgroup G} (hK : K ∈ Ω) :
     have hmem : n * n * n * k * (n * n * n)⁻¹ * k⁻¹ ∈
         K ⊓ Subgroup.centralizer (zGroup Ω : Set G) := ⟨hcK, hcC⟩
     rw [h.inf_centralizer_zGroup hK hu] at hmem
-    rcases det_tw_eq_one_or_of_mem_zpowers hu.sq hu.ne_one hmem with h1 | h1
+    rcases stepA_mem_zpowers_cases hu.sq hu.ne_one hmem with h1 | h1
     · left
       calc n * n * n * k * (n * n * n)⁻¹
           = (n * n * n * k * (n * n * n)⁻¹ * k⁻¹) * k := by group
@@ -1360,12 +1250,12 @@ theorem member_le_commutator {K : Subgroup G} (hK : K ∈ Ω) :
     rw [hk₂]; exact this
   have hxu : k₁ * k₀⁻¹ ∉ Subgroup.zpowers u := by
     intro hx
-    rcases det_tw_eq_one_or_of_mem_zpowers hu.sq hu.ne_one hx with h1 | h1
+    rcases stepA_mem_zpowers_cases hu.sq hu.ne_one hx with h1 | h1
     · exact hk₀1 (mul_inv_eq_one.mp h1)
     · apply hk₀2
       calc k₁ = (k₁ * k₀⁻¹) * k₀ := by group
         _ = u * k₀ := by rw [h1]
-  have hxx : (k₁ * k₀⁻¹) * (k₁ * k₀⁻¹) = u := det_tw_q8_sq hQ hxK hxu
+  have hxx : (k₁ * k₀⁻¹) * (k₁ * k₀⁻¹) = u := e8f_sq_of_q8 hQ hxK hxu
   have hxord : orderOf (k₁ * k₀⁻¹) = 4 := by
     have hnot : ¬ (k₁ * k₀⁻¹) ^ 2 ^ 1 = 1 := by
       rw [pow_one, pow_two, hxx]; exact hu.ne_one
@@ -1453,7 +1343,7 @@ theorem commutator_eq_top : commutator G = ⊤ := by
 private theorem det_geo_realize {e : Fin 3 → G} (he : TL4.E8Basis (zGroup Ω) e)
     {M : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hM : M.det ≠ 0) :
     ∃ g : G, TL4.conjMat he g = M := by
-  have hdet : M.det = 1 := det_geo_zmod_ne_zero _ hM
+  have hdet : M.det = 1 := zmod2_eq_one _ hM
   have hall : ∀ N : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), N ∈ (h.rhoD he).range := by
     intro N
     rw [h.rhoD_range he]
@@ -1516,7 +1406,7 @@ theorem exists_conj_hyp {H H' : Subgroup G} (hH : IsHyp Ω H) (hH' : IsHyp Ω H'
       intro w
       rw [det_geo_T_mulVec, dotProduct_add, dotProduct_smul, hfa, smul_eq_mul, mul_one,
         add_dotProduct]
-      exact det_geo_zmod_add_add _ _
+      exact unitri_line_key _ _
     have hxg : ∀ z ∈ zGroup Ω, g⁻¹ * z * g⁻¹⁻¹ ∈ zGroup Ω := fun z hz => hN.conj_mem z hz g⁻¹
     have hgg : ∀ z ∈ zGroup Ω, g * z * g⁻¹ ∈ zGroup Ω := fun z hz => hN.conj_mem z hz g
     have hconjinv : TL4.conjMat he g⁻¹ * det_geo_T a (f + f') = 1 := by
@@ -1539,7 +1429,7 @@ theorem exists_conj_hyp {H H' : Subgroup G} (hH : IsHyp Ω H) (hH' : IsHyp Ω H'
 omit [Finite G] in
 theorem isHyp_conjSub {H : Subgroup G} (hH : IsHyp Ω H) (g : G) : IsHyp Ω (conjSub g H) := by
   refine ⟨det_geo_conjSub_le h.zGroup_normal hH.1 g, ?_⟩
-  rw [det_geo_card_conjSub]
+  rw [Asc77.natCard_conjSub]
   exact hH.2
 
 theorem eq_one_of_forall_normalizer_hyp {H : Subgroup G} (hH : IsHyp Ω H) {d : G}
@@ -1583,14 +1473,14 @@ theorem inf_normalizer_hyp_of_not_mem {K : Subgroup G} (hK : K ∈ Ω) {u : G}
   obtain ⟨p, hp⟩ := TL4.exists_e8Coord_eq he hu'
   have hfp : dotProduct f p = 1 := by
     have h0 : dotProduct f p ≠ 0 := fun h0 => huH (by rw [← hp]; exact (hf p).mpr h0)
-    exact det_geo_zmod_ne_zero _ h0
+    exact zmod2_eq_one _ h0
   have hcov : ∀ d ∈ zGroup Ω, d ∈ H ∨ d * u ∈ H := by
     intro d hd
     obtain ⟨w, rfl⟩ := TL4.exists_e8Coord_eq he hd
     by_cases hw : dotProduct f w = 0
     · exact Or.inl ((hf w).mpr hw)
     · right
-      have hw1 : dotProduct f w = 1 := det_geo_zmod_ne_zero _ hw
+      have hw1 : dotProduct f w = 1 := zmod2_eq_one _ hw
       have hmem : TL4.e8Coord e (w + p) ∈ H :=
         (hf (w + p)).mpr (by rw [dotProduct_add, hw1, hfp]; decide)
       rwa [TL4.e8Coord_add he, hp] at hmem
@@ -1606,7 +1496,7 @@ theorem inf_normalizer_hyp_of_not_mem {K : Subgroup G} (hK : K ∈ Ω) {u : G}
     have hA : ∀ y ∈ H, k * y * k⁻¹ = y := by
       intro y hy
       have hρ : dComm y k ∈ Subgroup.zpowers u := h.dComm_mem_zpowers hK hu (hH.1 hy) hkK
-      rcases det_geo_mem_zpowers hu hρ with h1 | h1
+      rcases deb_mem_zpowers_involution hu hρ with h1 | h1
       · have hc : y * k = k * y := dComm_eq_one_iff.mp h1
         rw [← hc, mul_inv_cancel_right]
       · exfalso
@@ -1673,7 +1563,7 @@ theorem exists_conj_hyp_of_not_mem {K : Subgroup G} (hK : K ∈ Ω) {u : G}
       have hmem := (hs.2 p).mpr h0
       rw [hp] at hmem
       exact L.2.2 hmem
-    exact det_geo_zmod_ne_zero _ h0
+    exact zmod2_eq_one _ h0
   have hιinj : Function.Injective (fun L : {L : Subgroup G // IsHyp Ω L ∧ u ∉ L} =>
       (⟨Classical.choose (det_geo_hyp_fun he L.2.1), hval L⟩ :
         {f : Fin 3 → ZMod 2 // dotProduct f p = 1})) := by
@@ -1715,7 +1605,7 @@ theorem exists_conj_hyp_of_not_mem {K : Subgroup G} (hK : K ∈ Ω) {u : G}
       rw [hInf]
       exact hab
     have hc : conjSub ((a : G)⁻¹ * (b : G)) H = H :=
-      det_geo_conjSub_eq_of_mem (Subgroup.mem_inf.mp hmemInf).2
+      RouteD.conjSub_eq_of_mem_normalizer (Subgroup.mem_inf.mp hmemInf).2
     apply Subtype.ext
     rw [hFdef, hFdef]
     calc conjSub (a : G) H = conjSub (a : G) (conjSub ((a : G)⁻¹ * (b : G)) H) := by rw [hc]
@@ -1734,7 +1624,7 @@ theorem exists_conj_hyp_of_not_mem {K : Subgroup G} (hK : K ∈ Ω) {u : G}
       have := congrArg Subtype.val hqq
       rwa [hFdef, hFdef] at this
     have hN' : (a : G)⁻¹ * (b : G) ∈ Subgroup.normalizer (H : Set G) := by
-      apply det_geo_mem_normalizer_of_conjSub_eq
+      apply Asc77.ih8_mem_normalizer_of_conjSub_eq
       calc conjSub ((a : G)⁻¹ * (b : G)) H = conjSub (a : G)⁻¹ (conjSub (b : G) H) :=
             conjSub_mul _ _ _
         _ = conjSub (a : G)⁻¹ (conjSub (a : G) H) := by rw [hab]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEStdE8
 public import CFSG.LocalAnalysis.StandardType.PhanEStdGeom
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.ClassicalInvolution.Phan.PhanE
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Universal CFSG.LieType.CurtisTits
   CFSG.LieType.RootSystem CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
-
-theorem e8_hsl_aux :
-    ∀ i j : Fin 8, i ≠ j → CoxeterMatrix.E₈ i j = 2 ∨ CoxeterMatrix.E₈ i j = 3 := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₈]
 
 variable (k : Type) [Field k] [Finite k] [CharP k 2]
 
@@ -23,7 +19,7 @@ theorem e8_hsl : ∀ i j : Fin (e8Datum k).rank, i ≠ j →
       coxeterMatrix (e8Datum k).isFiniteType i j = 3 := by
   intro i j hij
   rw [coxeterMatrix_e8Datum k]
-  exact e8_hsl_aux i j hij
+  exact zg_labels8 i j hij
 
 variable {k} (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
 

@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.P
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.PSUTorus
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -103,7 +105,7 @@ theorem exists_last_node_pair (hF : Nat.card F = (2 ^ 1) ^ 2) {n : ℕ} (he : Ev
   have hπy : π' y ∈ J := hi hy
   have hk : ¬ i.val + 1 < n / 2 := by
     intro hk
-    have hp := commutator_eq_self_of_isPerfect (su_short_isPerfect hF hk)
+    have hp := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hF hk)
     have hord : orderOf (π' (x * y)) = 3 :=
       orderOf_eq_prime (by rw [← map_pow, h3, map_one]) fun h1 => hxyc (hQ.ker_central _ h1)
     have hdvd : 3 ∣ Nat.card ((rankOne (rootDatum hF n).rootGroup i).map π') := by
@@ -246,7 +248,7 @@ theorem three_le_pRank_of_psu_cover (hGA : CFSG.Open.GriessAllModelsStatement)
     have hsq : (x * y) ^ 2 = 1 := by
       rw [pow_two, mul_assoc, ← mul_assoc y, ← hxy, mul_assoc, ← mul_assoc x, ← pow_two, hx2,
         one_mul, ← pow_two, hy2]
-    exact hxy1 (CFSG.AGLEmbedding.eq_one_of_sq_eq_one_of_cube_eq_one hsq hxy3)
+    exact hxy1 (eq_one_of_sq_of_cube hsq hxy3)
 
 theorem three_le_pRank_of_psu_extension (hGA : CFSG.Open.GriessAllModelsStatement)
     (hF : Nat.card F = (2 ^ 1) ^ 2) {n : ℕ} (hn : 6 ≤ n) (h3n : 3 ∣ n)
@@ -334,7 +336,7 @@ theorem three_le_pRank_of_psu_extension (hGA : CFSG.Open.GriessAllModelsStatemen
       have := P.mul_mem hu (hZP this)
       simpa using this
     exact ⟨x0, hx0, rfl⟩
-  obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', hT'⟩ := Quasithin.wj_sylow_of_top hT
   have hrank := three_le_pRank_of_psu_cover hGA hF hn h3n e hYc hEperf p hp hkcen hkc T'
     (P.map (QuotientGroup.mk' (Subgroup.center X))) (by rw [hT']; exact hNJ)
     (by rw [hT']; exact hJne) hJperf PE hPEmem

@@ -593,7 +593,7 @@ theorem eq_sup_of_le (hp : ∀ i, y i ^ 3 = 1) (hc : ∀ i j, y i * y j = y j * 
     exact (le_antisymm hPQ' (Subgroup.subgroupOf_eq_top.mp htop)).symm
   have hnc : NormalizerCondition ↥Q :=
     Group.normalizerCondition_of_isNilpotent (h := hQ.isNilpotent)
-  obtain ⟨x, hxN, hxnotP⟩ := IsConcreteLE.exists_of_lt (hnc (P.subgroupOf Q) hlt)
+  obtain ⟨x, hxN, hxnotP⟩ := exists_mem_notMem_of_lt (hnc (P.subgroupOf Q) hlt)
   have hxQ : (x : G) ∈ Q := x.2
   have hxH : (x : G) ∈ H := hQH x.2
   have hxNor : (x : G) ∈ Subgroup.normalizer (P : Set G) := by

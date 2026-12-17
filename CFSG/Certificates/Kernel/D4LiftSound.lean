@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.D4LiftK
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Certificates.Kernel.Spor.BaseSep
 public import CFSG.RankThree.PartOne.KS.PKit
+import CFSG.Init.Core
 
 public section
 
@@ -43,11 +44,6 @@ theorem baseAny_iff {w BP nb : Nat} {f : Nat → Bool} :
     baseAny w BP nb f = true ↔ ∃ t < nb, f (pg w (mask w) BP t) = true :=
   anyN_iff
 
-theorem bIf_ne {a b : Nat} (h : bIf(Nat.beq a b, false, true) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact Bool.false_ne_true h
-
 theorem liftK_sound {n w nb BP F0 PH NQ NI N : Nat} {LR TRI QT IT T : Nat → Nat}
     (h : liftK n w LR TRI BP nb F0 PH NQ QT NI IT N T = true) :
     permOK n w (mask w) (n * w) F0 (cm n w F0 F0) = true ∧
@@ -73,7 +69,7 @@ theorem liftK_sound {n w nb BP F0 PH NQ NI N : Nat} {LR TRI QT IT T : Nat → Na
     obtain ⟨q1, q2⟩ := bAnd_true p3
     refine ⟨p1, p2, fun t ht => Nat.eq_of_beq_eq_true (baseAll_iff.1 q1 t ht), ?_⟩
     obtain ⟨t, ht, e⟩ := baseAny_iff.1 q2
-    exact ⟨t, ht, bIf_ne e⟩
+    exact ⟨t, ht, ne_of_bIf e⟩
   · have p := CFSG.KS.Raw.Orb.allN_iff.1 h4 i hi
     unfold pointK at p
     cases hq : anyN NQ (fun j => Nat.beq (T i) (QT j))
@@ -85,7 +81,7 @@ theorem liftK_sound {n w nb BP F0 PH NQ NI N : Nat} {LR TRI QT IT T : Nat → Na
         exact Or.inr (Or.inr ⟨j, hj, fun t ht => Nat.eq_of_beq_eq_true (baseAll_iff.1 e t ht)⟩)
       · unfold cubeMoves at hc
         obtain ⟨t, ht, e⟩ := baseAny_iff.1 hc
-        exact Or.inr (Or.inl ⟨t, ht, bIf_ne e⟩)
+        exact Or.inr (Or.inl ⟨t, ht, ne_of_bIf e⟩)
     · obtain ⟨j, hj, e⟩ := anyN_iff.1 hq
       exact Or.inl ⟨j, hj, Nat.eq_of_beq_eq_true e⟩
 

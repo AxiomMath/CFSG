@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13KUc
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13KChar
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0f1c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,7 +46,7 @@ private lemma c13K_s_eq_one (hc : Ctx13M t L S x₁ x₂ lam rho tau om) {s : G}
   have hom2 : om * om = 1 := by simpa [pow_two] using (c13K_rel hc).2.2.1
   have htauom : tau * om = om * tau := (c13K_rel hc).2.2.2.2.2.2.1
   have hz := c13K_sq_w_ne_one hc
-  rcases c13K_mem_closure_pair htau2 hom2 htauom hs with h | h | h | h
+  rcases mem_closure_pair_of_comm htau2 hom2 htauom hs with h | h | h | h
   · exact h
   · exfalso
     apply hz

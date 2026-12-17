@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8Lemma815
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,22 +31,6 @@ theorem map_center_eq_centerIn (H : Subgroup G) : (center H).map H.subtype = cen
 theorem card_centerIn (H : Subgroup G) : Nat.card (centerIn H) = Nat.card (center H) := by
   rw [← map_center_eq_centerIn, card_map_of_injective H.subtype_injective]
 
-theorem centralizer_zpowers (x : G) :
-    centralizer ((zpowers x : Subgroup G) : Set G) = centralizer ({x} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem commutator_eq_top_of_mulEquiv {H K : Type*} [Group H] [Group K] (e : H ≃* K)
-    (h : commutator H = ⊤) : commutator K = ⊤ := by
-  have h1 : (commutator H).map e.toMonoidHom = commutator K := by
-    rw [_root_.commutator_def, _root_.commutator_def, map_commutator,
-      map_top_of_surjective _ e.surjective]
-  rw [← h1, h, map_top_of_surjective _ e.surjective]
-
-theorem card_center_congr {H K : Type*} [Group H] [Group K] (e : H ≃* K) :
-    Nat.card (center H) = Nat.card (center K) :=
-  Nat.card_congr ((MulEquiv.subgroupMap e (center _)).toEquiv.trans
-    (MulEquiv.subgroupCongr (Subgroup.map_center_eq e)).toEquiv)
-
 theorem card_centerIn_of_extraspecial {Q : Subgroup G} (hext : CFSG.IsExtraspecialPGroup 2 Q) :
     Nat.card (centerIn Q) = 2 := by
   rw [card_centerIn]
@@ -58,16 +46,6 @@ theorem centerIn_eq_zpowers [Finite G] {Q : Subgroup G} {z : G}
     exact hz1
   have h0 : 0 < Nat.card (zpowers z) := Nat.card_pos
   omega
-
-theorem eq_of_mem_zpowers {z y : G} (hz : orderOf z = 2) (hy : y ∈ zpowers z) (hy1 : y ≠ 1) :
-    y = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hz] at hy1 ⊢
-  have h : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h with h | h
-  · rw [h, zpow_zero] at hy1
-    exact absurd rfl hy1
-  · rw [h, zpow_one]
 
 theorem mem_normalizer_centerIn {H : Subgroup G} {n : G} (hn : n ∈ normalizer (H : Set G)) :
     n ∈ normalizer (centerIn H : Set G) := by
@@ -88,25 +66,6 @@ theorem mem_normalizer_centerIn {H : Subgroup G} {n : G} (hn : n ∈ normalizer 
   have := key n⁻¹ (inv_mem hn) _ hc
   simpa [mul_assoc] using this
 
-theorem mem_normalizer_centralizer {H : Subgroup G} {n : G} (hn : n ∈ normalizer (H : Set G)) :
-    n ∈ normalizer (centralizer (H : Set G) : Set G) := by
-  have key : ∀ m ∈ normalizer (H : Set G), ∀ c ∈ centralizer (H : Set G),
-      m * c * m⁻¹ ∈ centralizer (H : Set G) := by
-    intro m hm c hc
-    refine mem_centralizer_iff.mpr fun h hh => ?_
-    have hh' : m⁻¹ * h * m ∈ H := by
-      apply (mem_normalizer_iff.mp hm (m⁻¹ * h * m)).mpr
-      simpa [mul_assoc] using hh
-    have hc' := mem_centralizer_iff.mp hc _ hh'
-    calc h * (m * c * m⁻¹) = m * ((m⁻¹ * h * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * h * m)) * m⁻¹ := by rw [hc']
-      _ = m * c * m⁻¹ * h := by group
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key n hn c, fun hc => ?_⟩
-  have := key n⁻¹ (inv_mem hn) _ hc
-  simpa [mul_assoc] using this
-
 theorem centerIn_map_of_injective {H G' : Type} [Group H] [Group G'] (f : H →* G')
     (hf : Function.Injective f) (X : Subgroup H) : centerIn (X.map f) = (centerIn X).map f := by
   apply le_antisymm
@@ -118,17 +77,6 @@ theorem centerIn_map_of_injective {H G' : Type} [Group H] [Group G'] (f : H →*
     refine ⟨⟨a, ha, rfl⟩, mem_centralizer_iff.mpr ?_⟩
     rintro _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, mem_centralizer_iff.mp hac b hb]
-
-theorem four_le_card_of_isSylowOf [Finite G] {R H : Subgroup G} (hR : IsSylowOf 2 R H)
-    (h2 : 2 ≤ Open.pRank 2 H) : 4 ≤ Nat.card R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨E, hEH, -, hE⟩ := SectionRank.exists_pRank one_lt_two H
-  have hdvd : 2 ^ 2 ∣ Nat.card H :=
-    (hE ▸ pow_dvd_pow 2 h2 : 2 ^ 2 ∣ Nat.card E).trans (Subgroup.card_dvd_of_le hEH)
-  have h1 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').mp hdvd
-  rw [hR.card_eq]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ (Nat.card H).factorization 2 := Nat.pow_le_pow_right (by norm_num) h1
 
 theorem two_le_pRank_of_four_le [Finite G] {R H : Subgroup G} (hRH : R ≤ H)
     (hR : IsElemAbelian 2 R) (h4 : 4 ≤ Nat.card R) : 2 ≤ Open.pRank 2 H := by
@@ -165,7 +113,7 @@ theorem step31Std_of
   intro G _ _ A A₁ R x hS
   obtain ⟨D, g₀, T₀, hc⟩ := hS.config
   have h := RankTwoExceptional.standard_of_config h75 h32 hS.base.hyp31 hc
-  rwa [hS.layer, Sec3.centralizer_zpowers] at h
+  rwa [hS.layer, centralizer_zpowers'] at h
 
 theorem step31_of (hstd : Step31Std) : Step31 := by
   intro G _ _ A A₁ R x hS
@@ -188,10 +136,10 @@ theorem step31_of (hstd : Step31Std) : Step31 := by
   have hA₁W : A₁ ≤ centralizer ({x} : Set G) := fun a ha =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hxc.2 a ha)
   have hWlt := card_centralizer_lt_of_rankTwoHypNF hH hS.base.oddCore hx1
-  rw [Sec3.centralizer_zpowers] at hWlt
+  rw [centralizer_zpowers'] at hWlt
   have hrank := RankTwoL3Even.two_le_pRank_centralizer_subgroupOf (zpowers_le.mpr hxA) hS.le
     hH.rank
-  rw [Sec3.centralizer_zpowers] at hrank
+  rw [centralizer_zpowers'] at hrank
   have hH' : RankTwoHypNF ↥(centralizer ({x} : Set G))
       (A₁.subgroupOf (centralizer ({x} : Set G))) :=
     ⟨hstdA₁, hnn, hrank⟩
@@ -207,22 +155,22 @@ theorem step31_of (hstd : Step31Std) : Step31 := by
     have hcardE : Nat.card (center ↥(A₁.subgroupOf (centralizer ({x} : Set G)))) = 4 := by
       rw [Nat.card_congr eE.toEquiv, Nat.card_prod]
       simp
-    rw [Sec3.card_center_congr eLL, hZ3] at hcardE
+    rw [card_center_congr eLL, hZ3] at hcardE
     omega
   let N := rankTwoX (A₁.subgroupOf (centralizer ({x} : Set G)))
   let eN : ↥N ≃* ↥(N.map (centralizer ({x} : Set G)).subtype) :=
     N.equivMapOfInjective _ (Subgroup.subtype_injective _)
   have hxB : x ∈ N.map (centralizer ({x} : Set G)).subtype :=
     ⟨⟨x, hA₁W hxc.1⟩, subset_normalClosure (mem_subgroupOf.mpr hxc.1), rfl⟩
-  refine ⟨?_, Sec3.commutator_eq_top_of_mulEquiv eN
-    (RankTwoExceptional.commutator_rankTwoX hstdA₁.1.1),
+  refine ⟨?_, commutator_eq_top_of_mulEquiv eN
+    (RankTwoL3Four.commutator_rankTwoX_eq_top hstdA₁.1.1),
     ⟨(RankTwoExceptional.quotCenterCongr eN).symm.trans eS⟩⟩
   have hle : zpowers x ≤ centerIn (N.map (centralizer ({x} : Set G)).subtype) :=
     zpowers_le.mpr ⟨hxB, mem_centralizer_iff.mpr fun b hb => by
       obtain ⟨w, -, rfl⟩ := hb
       exact (mem_centralizer_singleton_iff.mp w.2)⟩
   refine (eq_of_le_of_card_ge hle ?_).symm
-  rw [Sec3.card_centerIn, ← Sec3.card_center_congr eN, Nat.card_zpowers, hS.order_x]
+  rw [Sec3.card_centerIn, ← card_center_congr eN, Nat.card_zpowers, hS.order_x]
   exact Nat.le_of_dvd (by norm_num) hZ
 
 end CFSG.ComponentClassification.AS81

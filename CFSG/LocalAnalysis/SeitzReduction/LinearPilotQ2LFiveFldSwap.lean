@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveHRoot
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +47,7 @@ theorem wZero_le_centralizerPerfectCore_of_wOne (hset : SeitzSetting G L) (hK : 
     rw [hX₀z, modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCX : centralizer (modelToG e X₀ : Set G) = centralizer ({xG} : Set G) := by
-    rw [hXz, centralizer_zpowers_eq]
+    rw [hXz, centralizer_zpowers_om]
   have hxt : xG * t = t * xG := hLt xG (e.symm x).2
   set S₀ : Finset (Fin 5) := ({c}ᶜ : Finset (Fin 5)) \ {a, b} with hS₀
   have hS₀card : S₀.card = 2 := by
@@ -81,7 +83,7 @@ theorem wZero_le_centralizerPerfectCore_of_wOne (hset : SeitzSetting G L) (hK : 
     rw [hY₀z, modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCY : centralizer (modelToG e Y₀ : Set G) = centralizer ({yG} : Set G) := by
-    rw [hYz, centralizer_zpowers_eq]
+    rw [hYz, centralizer_zpowers_om]
   have hyS₀ : y ∈ blockSL (K := K) S₀ := by
     rw [hS₀dd', ← rootSL2_eq]
     exact hY₀ hyY
@@ -103,7 +105,7 @@ theorem wZero_le_centralizerPerfectCore_of_wOne (hset : SeitzSetting G L) (hK : 
     CFSG.Quasithin.le_perfectCore_of_perfect hDX (Subgroup.isPerfect_iff.mp hDq.1)
   have hWc : ∀ v ∈ W₁ ⊓ centralizer (modelToG e X₀ : Set G),
       ∀ w ∈ W₁ ⊓ centralizer (modelToG e X₀ : Set G), v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₁2 (Subgroup.mem_inf.1 hv).1 (Subgroup.mem_inf.1 hw).1
+    comm_of_sq hW₁2 (Subgroup.mem_inf.1 hv).1 (Subgroup.mem_inf.1 hw).1
   have hyW₀ : yG ∈ normalizer ((W₁ ⊓ centralizer (modelToG e X₀ : Set G) : Subgroup G) :
       Set G) :=
     mem_normalizer_inf_of_mem hyN (le_normalizer (hDX hyD))

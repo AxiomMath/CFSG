@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.PermDegBasic
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.PermDegProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,21 +26,12 @@ theorem eq_bot_of_normal_le_stabilizer {Q : Type*} [Group Q] {Ω : Type*} [MulAc
   calc n • q • a = q • (q⁻¹ * n * q) • a := by simp only [mul_smul, smul_inv_smul]
     _ = q • a := by rw [h]
 
-theorem le_normalizer_of_conj {Q : Type*} [Group Q] {X P : Subgroup Q}
-    (h : ∀ g ∈ P, ∀ x ∈ X, g * x * g⁻¹ ∈ X) : P ≤ Subgroup.normalizer (X : Set Q) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem normal_inf_of_sup_eq_top {Q : Type*} [Group Q] {M P T : Subgroup Q} [T.Normal]
     (hMP : M ⊔ P = ⊤) (hcomm : ∀ p ∈ P, ∀ t ∈ T, p * t = t * p) : (M ⊓ T).Normal := by
   refine Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp ?_)
   rw [← hMP]
-  refine sup_le (le_normalizer_of_conj fun g hg x hx => ?_)
-    (le_normalizer_of_conj fun g hg x hx => ?_)
+  refine sup_le (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun g hg x hx => ?_)
+    (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun g hg x hx => ?_)
   · obtain ⟨hxM, hxT⟩ := Subgroup.mem_inf.mp hx
     exact Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hxM)
       (Subgroup.inv_mem _ hg), Subgroup.Normal.conj_mem x hxT g⟩

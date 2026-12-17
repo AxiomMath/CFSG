@@ -22,7 +22,7 @@ theorem xMem_of_mem_omegaNbr_gen (h : TypeRFam r Ω) {J K' : Subgroup G}
   have huz : u * z' = z' * u := Q3CL.T8.mul_comm_of_mem_omegaNbr h.hyp hu hK'J hz'
   obtain ⟨hK'Ω, -, T, hT, hTK, hTN⟩ := hK'J
   refine ⟨hK'Ω, h.tight K' hK'Ω z' hz' (Subgroup.mem_centralizer_singleton_iff.mpr huz), T,
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hK'Ω hT hTK, fun x hx => ?_⟩
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hK'Ω hT hTK, fun x hx => ?_⟩
   exact Subgroup.mem_centralizer_singleton_iff.mp
     (S1916.normalizer_le_centralizer_of_isUniqueInvolution hu (hTN hx))
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38c6Defs
 public import CFSG.Quasithin.Background.A3Structure316
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_3
+import CFSG.Shared.Quasithin.Background.A3Structure316
 
 public section
 
@@ -161,19 +163,6 @@ private theorem vsub_comm_of_supp {f g : P8} {S T : Finset (Fin 8)} (hST : Disjo
       rw [hf (g x) this]
     · rw [hg x hxT, hf x hxS]
 
-private theorem vsub_pgroup_cube {N : Subgroup P8} (hN : IsPGroup 2 ↥N) {y : P8} (hy : y ∈ N)
-    (h3 : y ^ 3 = 1) : y = 1 := by
-  obtain ⟨k, hk⟩ := hN ⟨y, hy⟩
-  have hk' : y ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa [Subgroup.coe_pow] using this
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf y ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  have h4 : orderOf y ∣ Nat.gcd (2 ^ k) 3 := Nat.dvd_gcd h1 h2
-  rw [hcop.gcd_eq_one] at h4
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h4)
-
 private theorem vsub_part_V {a b c d : Fin 8} (hq : (a, b, c, d) ∈ vsubQuads) {g : P8}
     (hS : ∀ x, (g x = a ∨ g x = b ∨ g x = c ∨ g x = d) ↔ (x = a ∨ x = b ∨ x = c ∨ x = d))
     (hc : ∀ j : Fin 3, g * vsubDt3 a b c d j = vsubDt3 a b c d j * g) :
@@ -220,7 +209,7 @@ private theorem vsub_part_N {a b c d : Fin 8} (hq : (a, b, c, d) ∈ vsubQuads) 
         (swap (p a) (p b) * swap (p b) (p c)) * (swap a b * swap b c)⁻¹ := by
       rw [Equiv.swap_apply_apply, Equiv.swap_apply_apply]; group
     rw [e] at hcm
-    exact h1 (vsub_pgroup_cube hN hcm h3)
+    exact h1 (A38c5.Fm.rank_pgroup_cube hN hcm h3)
   set T : Fin 8 → Fin 8 := vsubTf a b c d (p a) (p b) (p c) (p d) with hT
   have c2 : ∀ x : Fin 8, (x = a ∨ x = b ∨ x = c ∨ x = d) → T (T (T x)) = x → T x = x := by
     intro x hx h3
@@ -279,7 +268,7 @@ private theorem vsub_part_S {a b c d : Fin 8} (hq : (a, b, c, d) ∈ vsubQuads) 
       (swap (p a) (p b) * swap (p b) (p c)) * (swap a b * swap b c)⁻¹ := by
     rw [Equiv.swap_apply_apply, Equiv.swap_apply_apply]; group
   rw [e] at hcm
-  exact h1 (vsub_pgroup_cube hN hcm h3)
+  exact h1 (A38c5.Fm.rank_pgroup_cube hN hcm h3)
 
 private theorem vsub_mem_dts {a b c d : Fin 8} (hq : (a, b, c, d) ∈ vsubQuads) {e : P8} :
     e ∈ dts ({a, b, c, d} : Finset (Fin 8)) ↔ ∃ j : Fin 3, e = vsubDt3 a b c d j := by
@@ -295,11 +284,6 @@ private theorem vsub_mem_dts {a b c d : Fin 8} (hq : (a, b, c, d) ∈ vsubQuads)
       ext x; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     · refine ⟨a, d, b, c, had, hab, hac, hbd.symm, hcd.symm, hbc, ?_, rfl⟩
       ext x; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
-
-private theorem vsub_compl (B : Finset (Fin 8)) : Vsub Bᶜ = Vsub B := by
-  ext g
-  rw [mem_Vsub, mem_Vsub, compl_compl, Set.union_comm]
-  simp only [Finset.mem_compl, not_iff_not]
 
 private theorem vsub_mem_B {B : Finset (Fin 8)} {a b c d : Fin 8} (hB : B = {a, b, c, d})
     (y : Fin 8) : y ∈ B ↔ y = a ∨ y = b ∨ y = c ∨ y = d := by
@@ -432,13 +416,6 @@ private theorem vsub_conj_mem {B : Finset (Fin 8)} {g v : P8} (hg : g ∈ PStab 
       rw [hs (v (g⁻¹ y)), hfix (g⁻¹ y)]
       simpa using (hs (g⁻¹ y)).symm
 
-private theorem vsub_residual_le {B : Finset (Fin 8)} :
-    oPrimeResidualOf 3 (alternatingGroup (Fin 8) ⊓ PStab B) ≤ PStab B := by
-  unfold oPrimeResidualOf
-  rw [Subgroup.closure_le]
-  intro y hy
-  exact hy.1.2
-
 private theorem vsub_swap_mem_iff {B : Finset (Fin 8)} {x y : Fin 8} (h : x ∈ B ↔ y ∈ B)
     (w : Fin 8) : swap x y w ∈ B ↔ w ∈ B := by
   rw [Equiv.swap_apply_def]
@@ -562,7 +539,7 @@ theorem pCoreOf_eq_Vsub {B : Finset (Fin 8)} (hB : B ∈ blocks3) {T : Subgroup 
   have hB' : b' ∉ B := (hmem2 b').2 (Or.inr (Or.inl rfl))
   have hC' : c' ∉ B := (hmem2 c').2 (Or.inr (Or.inr (Or.inl rfl)))
   have hHle : oPrimeResidualOf 3 (alternatingGroup (Fin 8) ⊓ PStab B) ⊔ T ≤ PStab B :=
-    sup_le vsub_residual_le hT
+    sup_le A38c5.Fm.rank_residual_le hT
   have hr1 : swap a b * swap b c ∈
       oPrimeResidualOf 3 (alternatingGroup (Fin 8) ⊓ PStab B) ⊔ T :=
     Subgroup.mem_sup_left (vsub_cyc_mem_R hab hbc hac ⟨fun _ => hBm, fun _ => hA⟩

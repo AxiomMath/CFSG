@@ -119,9 +119,9 @@ theorem s16LData_of_sigma [Finite G] {E : Subgroup G} {t β : G} (hTD : ThetaDat
     have : Y'' ≤ (L ⊔ zpowers σ).comap (centralizer ({z} : Set G)).subtype := by
       rw [hY'', Subgroup.closure_le]
       rintro y (rfl | rfl | rfl)
-      · exact mem_sup_left v'.2
-      · exact mem_sup_left ξ'.2
-      · exact mem_sup_right (mem_zpowers σ)
+      · exact Subgroup.mem_sup_left v'.2
+      · exact Subgroup.mem_sup_left ξ'.2
+      · exact Subgroup.mem_sup_right (mem_zpowers σ)
     exact this hy
   have hY''inj : Function.Injective (hTD.theta.comp Y''.subtype) := by
     rw [injective_iff_map_eq_one]
@@ -228,9 +228,9 @@ theorem s16LData_of_sigma [Finite G] {E : Subgroup G} {t β : G} (hTD : ThetaDat
       intro g hg
       have : N'' ≤ (A ⊔ zpowers σ).comap (centralizer ({z} : Set G)).subtype := by
         refine sup_le (fun a ha => ?_) ?_
-        · exact mem_sup_left (Subgroup.mem_subgroupOf.1 ha)
+        · exact Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.1 ha)
         · rw [zpowers_le]
-          exact mem_sup_right (mem_zpowers σ)
+          exact Subgroup.mem_sup_right (mem_zpowers σ)
       exact this hg
     have hLσ : ∀ g ∈ N'', ((g : ↥(centralizer ({z} : Set G))) : G) ∈ L ⊔ zpowers σ := by
       intro g hg
@@ -246,7 +246,7 @@ theorem s16LData_of_sigma [Finite G] {E : Subgroup G} {t β : G} (hTD : ThetaDat
     have hξA : (ξ' : G) ∈ A :=
       ⟨ξ'.2, mem_centralizer_singleton_iff.2 (congrArg Subtype.val hrel.ξ_t)⟩
     have hAN : ∀ a (ha : a ∈ A), (⟨a, hAH a ha⟩ : ↥(centralizer ({z} : Set G))) ∈ N'' :=
-      fun a ha => mem_sup_left (Subgroup.mem_subgroupOf.2 ha)
+      fun a ha => Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.2 ha)
     set gt : ↥N'' := ⟨⟨t, hAH t htA⟩, hAN t htA⟩ with hgt
     set gξ : ↥N'' := ⟨⟨ξ', hAH ξ' hξA⟩, hAN ξ' hξA⟩ with hgξ
     have hθt : (hTD.theta.comp N''.subtype) gt = MulAut.conj t' :=
@@ -262,7 +262,7 @@ theorem s16LData_of_sigma [Finite G] {E : Subgroup G} {t β : G} (hTD : ThetaDat
         refine ⟨⟨⟨e, hAH e he'⟩, hAN e he'⟩, ?_⟩
         exact hTD.theta_of_mem e.2 (hAH e he')
       · rw [zpowers_le]
-        exact ⟨⟨σ', mem_sup_right (mem_zpowers σ')⟩, hσθ⟩
+        exact ⟨⟨σ', Subgroup.mem_sup_right (mem_zpowers σ')⟩, hσθ⟩
     have hCrange : C ≤ (hTD.theta.comp N''.subtype).range := hCΘ.trans hΘ
     set Ĉ'' : Subgroup ↥N'' := C.comap (hTD.theta.comp N''.subtype) with hĈ''
     have hmapĈ : Ĉ''.map (hTD.theta.comp N''.subtype) = C := by
@@ -375,7 +375,7 @@ theorem exists_s16LData [Finite G] {E : Subgroup G} {t β : G} (hTD : ThetaData 
       show (σ' : G) = σ' * z * z⁻¹
       group
     rw [this]
-    exact mul_mem hmem (inv_mem (mem_sup_right (mem_zpowers z)))
+    exact mul_mem hmem (inv_mem (Subgroup.mem_sup_right (mem_zpowers z)))
   exact s16LData_of_sigma hTD hz2 hzL htL hβL hE hF1 hrel σ'' h1 h2 h3
 
 end CFSG.EvenSporadicStandard.Fin76b

@@ -2,14 +2,13 @@ module
 
 public import CFSG.OddTranspositions.PartThree.FiveReflectionFischer
 public import CFSG.OddTranspositions.PartThree.Eleven.Five.Refl
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.OddTranspositions.PartThree
 
 open Matrix
-
-private theorem two_ne_zero_zmod5 : (2 : ZMod 5) ≠ 0 := by decide
 
 theorem isSquare_two_mul_iff {q : ZMod 5} (hq : q ≠ 0) :
     IsSquare (2 * q) ↔ ¬ IsSquare q := by
@@ -78,10 +77,10 @@ private theorem conj_mem_fiveReflections_two {ε π : Bool} {A : GL (Fin 5) (ZMo
     {r : GL (Fin 5) (ZMod 5)} (hr : r ∈ fiveReflections 4 ε π) :
     MulAut.conj A r ∈ fiveReflections 4 (!ε) (!π) := by
   obtain ⟨x, hx, hxπ, rfl⟩ := exists_eq_fiveReflOf hr
-  rw [MulAut.conj_apply, conj_fiveReflOf_of_scale 4 ε (!ε) 2 two_ne_zero_zmod5 A hA x hx]
+  rw [MulAut.conj_apply, conj_fiveReflOf_of_scale 4 ε (!ε) 2 zmod5_two_ne A hA x hx]
   refine fiveReflOf_mem ?_ ?_
   · rw [hA x x]
-    exact mul_ne_zero two_ne_zero_zmod5 hx
+    exact mul_ne_zero zmod5_two_ne hx
   · rw [hA x x]
     exact (isSquare_two_mul_iff_bool hx).mpr hxπ
 
@@ -189,7 +188,7 @@ private theorem image_conj_fiveReflections (ε π : Bool) :
       exact hyπ
     · change MulAut.conj (rescaleGL ε) (fiveReflOf 4 ε x) = fiveReflOf 4 (!ε) y
       rw [MulAut.conj_apply,
-        conj_fiveReflOf_of_scale 4 ε (!ε) 2 two_ne_zero_zmod5 (rescaleGL ε) (rescale_form ε)
+        conj_fiveReflOf_of_scale 4 ε (!ε) 2 zmod5_two_ne (rescaleGL ε) (rescale_form ε)
           x hxne, hAy]
 
 private theorem map_conj_fiveReflectionGroup (ε π : Bool) :

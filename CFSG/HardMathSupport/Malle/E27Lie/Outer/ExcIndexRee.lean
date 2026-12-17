@@ -11,6 +11,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 public import CFSG.Adapters.TauCetiExceptional.ReeBridge
 public import CFSG.HardMathSupport.Malle.E27Lie.Outer.Fixed27
 public import CFSG.Models.BenderSuzuki
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -39,14 +40,14 @@ theorem e27LieOuterAutAt_reeG2 : E27LieOuterAutAt (fun i => ∃ m, i = .reeG2 m)
   have hrel : ReeTitsRelationModel K .G2 reeG2Perm reeG2Long 3 (2 * a + 1) a :=
     ⟨GaloisField 3 (2 * a + 1), inferInstance, inferInstance, hK, ⟨e.trans φ.symm⟩⟩
   obtain ⟨F, _, _, _, hF, ⟨e₁⟩⟩ := (reeTitsRelationModel_iff .G2 K (2 * a + 1) a).1 hrel
-  obtain ⟨e₂⟩ := CFSG.HardMathSupport.Lang.Coordinator.nonempty_derivedCentralQuotient_reeGamma_G2
+  obtain ⟨e₂⟩ := AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_reeGamma
     (K := F) ha hF
   let θ := e₁.trans e₂
   refine false_of_dvd_twentySeven u hQ ?_
   rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr θ u]
   refine twentySeven_dvd_fixedSubgroup_smallRee a ha F hF Nat.prime_three (by norm_num) _
     (by rw [← map_pow, hu3, map_one]) fun hin => ?_
-  obtain ⟨k, hk⟩ := (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ u).1 hin
+  obtain ⟨k, hk⟩ := (Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ u).1 hin
   exact hout k hk.symm
 
 theorem e27LieOuterAutAt_reeF4 :
@@ -87,7 +88,7 @@ theorem e27LieOuterAutAt_reeF4 :
   rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr e' u]
   refine twentySeven_dvd_fixedSubgroup_largeRee ha hF Nat.prime_three (by norm_num) _
     (by rw [← map_pow, hu3, map_one]) fun hin => ?_
-  obtain ⟨k, hk⟩ := (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e' u).1 hin
+  obtain ⟨k, hk⟩ := (Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' u).1 hin
   exact hout k hk.symm
 
 end

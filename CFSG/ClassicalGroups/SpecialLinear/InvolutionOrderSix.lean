@@ -23,6 +23,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -775,35 +777,6 @@ local notation "P4[" a ", " b ", " c ", " d "]" => (1 + Matrix.single a b (1 : K
 
 open CFSG.SeitzReduction.LinearPilot
 
-private lemma mem_center_conj_iff {G : Type*} [Group G] (g z : G) :
-    g * z * g⁻¹ ∈ Subgroup.center G ↔ z ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    have hh := h (g * y * g⁻¹)
-    calc y * z = g⁻¹ * ((g * y * g⁻¹) * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * z * g⁻¹) * (g * y * g⁻¹)) * g := by rw [hh]
-      _ = z * y := by group
-  · intro h y
-    calc y * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [h (g⁻¹ * y * g)]
-      _ = (g * z * g⁻¹) * y := by group
-
-private lemma orderOf_eq_six_of_pow_six {G : Type*} [Group G] {x : G} (h6 : x ^ 6 = 1)
-    (h2 : x ^ 2 ≠ 1) (h3 : x ^ 3 ≠ 1) : orderOf x = 6 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (n := 6) h6 ?_
-  intro p hp hp6
-  have hp23 : p = 2 ∨ p = 3 := by
-    have h : p ∣ 2 * 3 := by simpa using hp6
-    rcases (Nat.Prime.dvd_mul hp).mp h with h2 | h3
-    · left
-      exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2
-    · right
-      exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3
-  rcases hp23 with rfl | rfl
-  · simpa using h3
-  · simpa using h2
-
 private lemma rank_two_normal_form {A : Matrix.SpecialLinearGroup ι K} (hA : A * A = 1)
     (hrank : 2 ≤ ((A : Matrix ι ι K) - 1).rank) :
     ∃ (k : ℕ) (u w : Fin k → ι) (g0 : Matrix.SpecialLinearGroup ι K),
@@ -950,7 +923,7 @@ private lemma order_center_of_fourPoint {g0 x M : Matrix.SpecialLinearGroup ι K
     intro h
     apply fourPointMatrix_cube_ne_one (K := K) a b c d hab hac had hbc hbd hcd
     rw [← hMmat, ← Matrix.SpecialLinearGroup.coe_pow, h, Matrix.SpecialLinearGroup.coe_one]
-  have hMorder : orderOf M = 6 := orderOf_eq_six_of_pow_six hMsix hMsq hMcube
+  have hMorder : orderOf M = 6 := orderOf_eq_six hMsix hMsq hMcube
   have hxorder : orderOf x = 6 := (SemiconjBy.orderOf_eq g0 hxM).trans hMorder
   have hMsq_not_center : M ^ 2 ∉ Subgroup.center (Matrix.SpecialLinearGroup ι K) := by
     intro hc
@@ -1121,7 +1094,7 @@ theorem vecMulVec_or_exists_conj_orderOf_mk_mul_eq_six {A : Matrix.SpecialLinear
         rw [map_pow]
         simpa only [q, QuotientGroup.coe_mk'] using h
       exact (QuotientGroup.eq_one_iff (x ^ 3)).mp hmem
-    have hqorder : orderOf q = 6 := orderOf_eq_six_of_pow_six hq6 hq2 hq3
+    have hqorder : orderOf q = 6 := orderOf_eq_six hq6 hq2 hq3
     simpa only [q, x] using hqorder
 
 end Quotient

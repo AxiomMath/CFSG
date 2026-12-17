@@ -7,6 +7,13 @@ public import CFSG.Quasithin.EmptyFaithful.F918C1
 public import CFSG.Quasithin.Background.A3Structure314
 public import CFSG.Quasithin.H13.A7Nat1238QTabList
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -44,31 +51,11 @@ theorem map_conj_inf_normalizer {K U : Subgroup G} {g : G}
   congr 1
   exact Subgroup.map_equiv_normalizer_eq U (MulAut.conj g)
 
-variable [Finite G] in
-theorem eq_oTwoUpper_sup_of_isSylowTwoOf {X T : Subgroup G} (hT : IsSylowTwoOf T X) :
-    X = oTwoUpper X ⊔ T :=
-  le_antisymm (F7.isSylowTwoOf_le_sup_of_two_power hT (le_normalizer_oTwoUpper X)
-    (fun _ hx => exists_pow_mem_oTwoUpper X hx)) (sup_le (oTwoUpper_le X) hT.1)
-
 end General
 
 section Swap
 
 variable {G : Type} [Group G]
-
-theorem map_conj_mul (U : Subgroup G) (x y : G) :
-    U.map (MulAut.conj (x * y)).toMonoidHom =
-      (U.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
-
-theorem mem_normalizer_map_conj_inv {U : Subgroup G} {a y : G}
-    (hy : a * y * a⁻¹ ∈ Subgroup.normalizer (U : Set G)) :
-    y ∈ Subgroup.normalizer ((U.map (MulAut.conj a⁻¹).toMonoidHom : Subgroup G) : Set G) := by
-  rw [← Subgroup.map_equiv_normalizer_eq]
-  refine ⟨a * y * a⁻¹, hy, ?_⟩
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  group
 
 theorem le_normalizer_inf_normalizer_of_swap {T U U' : Subgroup G}
     (hfix : ∀ t ∈ T, (t ∈ Subgroup.normalizer (U : Set G) ↔
@@ -143,19 +130,10 @@ theorem card_eq_two_mul_of_swap [Finite G] {T U U' : Subgroup G}
       show (b : G) * t ∈ Subgroup.normalizer (U : Set G)
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       show U.map (MulAut.conj ((b : G) * t)).toMonoidHom = U
-      rw [map_conj_mul, hUt, hswap' _ hbT hbU]
+      rw [conj_map_mul, hUt, hswap' _ hbT hbU]
   have h1 := ((T ⊓ Subgroup.normalizer (U : Set G)).subgroupOf T).card_mul_index
   rw [hidx2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h1
   omega
-
-theorem card_le_of_quasithinIsSylowTwo [Finite G] {T P : Subgroup G}
-    (hT : quasithinIsSylowTwo T) (hP : IsPGroup 2 P) : Nat.card P ≤ Nat.card T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  obtain ⟨S₀, hS₀⟩ := exists_sylow_coe_eq hT
-  calc Nat.card P ≤ Nat.card Q := Subgroup.card_le_of_le hQ
-    _ = Nat.card S₀ := by rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
-    _ = Nat.card T := by rw [← hS₀]
 
 theorem relIndex_eq_two_of_lt [Finite G] {T₀ T₁ : Subgroup G} (hlt : T₀ < T₁)
     (hT₁ : IsPGroup 2 T₁) (hcard : Nat.card T₁ ≤ 2 * Nat.card T₀) :
@@ -200,49 +178,16 @@ section Bar
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isPerfect_of_isSimpleGroup {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hp : ¬ (Nat.card Q).Prime) : Group.IsPerfect Q := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exfalso
-    have hc : ∀ a b : Q, a * b = b * a := by
-      intro a b
-      have h1 : ⁅a, b⁆ ∈ commutator Q :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_def] at h1
-      exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)
-    let _ : CommGroup Q := { (inferInstance : Group Q) with mul_comm := hc }
-    exact hp IsSimpleGroup.prime_card
-  · exact ⟨h⟩
-
 theorem isQuasisimple_of_nonempty_psl24 {Q : Type*} [Group Q]
     (h : Nonempty (Q ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2))) :
     CFSG.IsQuasisimple Q := by
   obtain ⟨e⟩ := h
-  have := isSimpleGroup_psl24
+  have := isSimpleGroup_psl_two_galoisField_two
   have hs : IsSimpleGroup Q := e.isSimpleGroup
   have : Finite Q := Finite.of_equiv _ e.symm.toEquiv
-  have hcard : Nat.card Q = 60 := by rw [Nat.card_congr e.toEquiv, card_psl24']
+  have hcard : Nat.card Q = 60 := by rw [Nat.card_congr e.toEquiv, K1.Alt.card_psl_two_four]
   have hp : ¬ (Nat.card Q).Prime := by rw [hcard]; norm_num
   exact isQuasisimple_of_perfect_of_isSimpleGroup (isPerfect_of_isSimpleGroup hp) hs
-
-omit [Finite G] in
-theorem modO2Image_inf_eq {X P K : Subgroup G} (hOP : pCoreOf 2 X ≤ P) :
-    modO2Image X (P ⊓ K) = modO2Image X P ⊓ modO2Image X K := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.map_mono fun x hx => (Subgroup.mem_subgroupOf.mp hx).1)
-      (Subgroup.map_mono fun x hx => (Subgroup.mem_subgroupOf.mp hx).2)
-  · rintro _ ⟨⟨p, hp, hpk⟩, ⟨k, hk, rfl⟩⟩
-    replace hp : (p : G) ∈ P := Subgroup.mem_subgroupOf.mp hp
-    replace hk : (k : G) ∈ K := Subgroup.mem_subgroupOf.mp hk
-    have hpk' : p⁻¹ * k ∈ CFSG.pCore 2 ↥X := by
-      rw [← QuotientGroup.eq]
-      exact hpk
-    have hO : ((p⁻¹ * k : ↥X) : G) ∈ pCoreOf 2 X := by
-      exact ⟨_, hpk', rfl⟩
-    have hkP : (k : G) ∈ P := by
-      have := P.mul_mem hp (hOP hO)
-      simpa using this
-    exact ⟨k, Subgroup.mem_subgroupOf.mpr ⟨hkP, hk⟩, rfl⟩
 
 omit [Finite G] in
 theorem modO2Image_set_mul_comm {X A C : Subgroup G} (hAX : A ≤ X) (hCX : C ≤ X)
@@ -268,39 +213,6 @@ theorem modO2Image_set_mul_comm {X A C : Subgroup G} (hAX : A ≤ X) (hCX : C �
     rw [← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext he.symm)
 
-theorem mem_normalizer_of_mk_mem_normalizer {X K : Subgroup G} (hKX : K ≤ X) (hK : ⁅K, K⁆ = K)
-    (hOK : pCoreOf 2 X ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ X)
-    (hxK : QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨x, hx⟩ ∈
-      Subgroup.normalizer ((modO2Image X K : Subgroup (O2Q X)) : Set (O2Q X))) :
-    x ∈ Subgroup.normalizer (K : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmK : ∀ y ∈ K, x * y * x⁻¹ ∈ K ⊔ pCoreOf 2 X := by
-    intro y hy
-    have hyX : y ∈ X := hKX hy
-    obtain ⟨z, hz, hzy⟩ := (Subgroup.mem_normalizer_iff.mp hxK
-      (QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨y, hyX⟩)).mp ⟨⟨y, hyX⟩, hy, rfl⟩
-    have h2 : z⁻¹ * (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) ∈ CFSG.pCore 2 ↥X := by
-      have h' : QuotientGroup.mk' (CFSG.pCore 2 ↥X) z =
-          QuotientGroup.mk' (CFSG.pCore 2 ↥X) (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) := by
-        rw [hzy, map_mul, map_mul, map_inv]
-      rwa [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h'
-    have h2' : z⁻¹ * (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) ∈ CFSG.Open.pCore 2 ↥X := by
-      exact h2
-    have h3 : x * y * x⁻¹ = (z : G) *
-        ((z⁻¹ * (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) : ↥X) : G) := by
-      simp
-    rw [h3]
-    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hz))
-      (Subgroup.mem_sup_right ⟨_, h2', rfl⟩)
-  have hle : K.map (MulAut.conj x).toMonoidHom ≤ K := by
-    refine le_of_perfect_of_le_sup (by rw [← Subgroup.map_commutator, hK]) ?_
-      (pCoreOf_isPGroup 2 X) hOK
-    rintro _ ⟨y, hy, rfl⟩
-    exact hmK y hy
-  have hcard : Nat.card (K.map (MulAut.conj x).toMonoidHom) = Nat.card K :=
-    Subgroup.card_map_of_injective (MulAut.conj x).injective
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle hcard.ge)
-
 theorem a314Statement_bar (hQ : quasithinIsQTKECat G)
     (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a) (h36 : A36ForSQTK)
     (h312 : A312ForSQTK) (h314 : A314Facts) {X T₀ B L : Subgroup G}
@@ -322,7 +234,7 @@ theorem a314Statement_bar (hQ : quasithinIsQTKECat G)
   have hL' : modO2Image X L ∈ cComp (⊤ : Subgroup (O2Q X)) := modO2Image_mem_cComp hL
   have hBbar : modO2Image X B ∈ lFamily (o2Img X T₀) := modO2Image_mem_lFamily hsyl hBX hB
   have hTL : IsSylowTwoOf (o2Img X T₀ ⊓ modO2Image X L) (modO2Image X L) :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hL') hsylbar
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL') hsylbar
   have hB1 : modO2Image X B ∈ lFamily (o2Img X T₀ ⊓ modO2Image X L) :=
     cComp_mem_of_le hBbar le_sup_left (sup_le_sup_left inf_le_left _)
   have hAbar : IsAlt 5 (↥(modO2Image X B) ⧸ CFSG.solvableRadical ↥(modO2Image X B)) :=
@@ -339,31 +251,6 @@ theorem a314Statement_bar (hQ : quasithinIsQTKECat G)
     · unfold A314Statement
       iterate 13 right
       exact h14
-
-theorem le_centralizer_of_card_three_of_card_five {B E : Subgroup G} (hB : Nat.card B = 3)
-    (hE : Nat.card E = 5) (hBE : B ≤ Subgroup.normalizer (E : Set G)) :
-    B ≤ Subgroup.centralizer (E : Set G) := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have : IsCyclic ↥E := isCyclic_of_prime_card (p := 5) hE
-  let ρ : ↥B →* MulAut ↥E := E.normalizerMonoidHom.comp (Subgroup.inclusion hBE)
-  have hAut : Nat.card (MulAut ↥E) = 4 := by
-    rw [IsCyclic.card_mulAut, hE]
-    decide
-  have h3 : Nat.card ρ.range ∣ 3 := hB ▸ Subgroup.card_range_dvd ρ
-  have h4 : Nat.card ρ.range ∣ 4 := hAut ▸ Subgroup.card_subgroup_dvd_card ρ.range
-  have h1 : Nat.card ρ.range = 1 := by
-    have := Nat.dvd_gcd h3 h4
-    simpa using this
-  have hbot : ρ.range = ⊥ := (Subgroup.eq_bot_iff_card ρ.range).mpr h1
-  intro b hb
-  have hρb : ρ ⟨b, hb⟩ = 1 := by
-    have : ρ ⟨b, hb⟩ ∈ ρ.range := ⟨⟨b, hb⟩, rfl⟩
-    rw [hbot, Subgroup.mem_bot] at this
-    exact this
-  have hker : (⟨b, hBE hb⟩ : ↥(Subgroup.normalizer (E : Set G))) ∈ E.normalizerMonoidHom.ker :=
-    hρb
-  rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf] at hker
-  exact hker
 
 end Bar
 
@@ -391,16 +278,16 @@ theorem le_Mp_of_conj (h5114 : Stmt5_1_14_first) {Y : Subgroup G} {a : G}
   have hYQ : Y ≤ Subgroup.normalizer (pCoreOf 2 Y : Set G) := le_normalizer_pCoreOf 2 Y
   have hHQ' : H ≤ Subgroup.normalizer
       (((pCoreOf 2 Y).map (MulAut.conj a⁻¹).toMonoidHom : Subgroup G) : Set G) := by
-    rw [eq_oTwoUpper_sup_of_isSylowTwoOf (hh.isSylowTwoOf h.hyp.hStar.1.1)]
-    refine sup_le (fun k hk => mem_normalizer_map_conj_inv (hYQ (hKY ?_)))
-      (fun y hy => mem_normalizer_map_conj_inv (hYQ (hTY y hy)))
+    rw [eq_oTwoUpper_sup_of_isSylowTwoOf' (hh.isSylowTwoOf h.hyp.hStar.1.1)]
+    refine sup_le (fun k hk => mem_normalizer_map_conj_inv_of_conj_mem (hYQ (hKY ?_)))
+      (fun y hy => mem_normalizer_map_conj_inv_of_conj_mem (hYQ (hTY y hy)))
     exact (Subgroup.mem_normalizer_iff.mp haMp k).mp hk
   have hQ'1 : (pCoreOf 2 Y).map (MulAut.conj a⁻¹).toMonoidHom ≠ ⊥ := fun h0 =>
     hO ((Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj a⁻¹).injective).mp h0)
   have hloc : IsTwoLocal (Subgroup.normalizer
       (((pCoreOf 2 Y).map (MulAut.conj a⁻¹).toMonoidHom : Subgroup G) : Set G)) :=
     ⟨_, hQ'1, (pCoreOf_isPGroup 2 Y).map _, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq := (h.isUniqueM h5114).2 M' ⟨hM', hHQ'.trans hle⟩
   intro y hy
   have h1 : a⁻¹ * y * a⁻¹⁻¹ ∈ Subgroup.normalizer
@@ -482,7 +369,7 @@ theorem isSylowTwoOf_T₀ (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 : St
     (fun t ht => hfix t (hTMp ht) (hTTK ht)) (fun t ht => hswap t (hTMp ht) (hTTK ht))
   have hT₀1 : T ⊓ Subgroup.normalizer (U : Set G) ≠ ⊥ := by
     intro h0
-    apply pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
+    apply NQCore.pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
     have hle := hOMS.trans hST₀
     rw [h0] at hle
     exact le_bot_iff.mp hle
@@ -490,9 +377,9 @@ theorem isSylowTwoOf_T₀ (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 : St
   have hT₀X : T ⊓ Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer
       ((oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔ sd5 T L H B D D₅ :
         Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le
+    Ch4.CentK.le_normalizer_sup_centKU5
       (fun x hx => Hyp5_1_14.mem_normalizer_oTwoUpper_inf (hTMp hx.1) hx.2)
-      (inf_le_left.trans (le_normalizer_sup_of_le (s.T_le_normalizer_z518 hF)
+      (inf_le_left.trans (Ch4.CentK.le_normalizer_sup_centKU5 (s.T_le_normalizer_z518 hF)
         (le_sup_right.trans hSN)))
   have hOX : pCoreOf 2 (oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔
       sd5 T L H B D D₅) ≤ pCoreOf 2 ((oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔
@@ -516,7 +403,7 @@ theorem isSylowTwoOf_T₀ (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 : St
     rw [h0] at hOX
     exact le_bot_iff.mp hOX
   by_contra hns
-  obtain ⟨T₁, hT₁, hT₀T₁⟩ := A4.exists_isSylowTwoOf_ge hT₀X₁ hT₀2
+  obtain ⟨T₁, hT₁, hT₀T₁⟩ := Loc442Q.exists_sylowTwo_ge hT₀X₁ hT₀2
   have hlt : T ⊓ Subgroup.normalizer (U : Set G) < T₁ := by
     refine lt_of_le_of_ne hT₀T₁ (fun heq => hns ?_)
     rw [← heq] at hT₁
@@ -534,7 +421,7 @@ theorem isSylowTwoOf_T₀ (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 : St
     (fun t ht => hswap' t (hTMp ht) (hTTK ht)) htT htU
   have hcT₁le : Nat.card T₁ ≤ 2 * Nat.card (T ⊓ Subgroup.normalizer (U : Set G) : Subgroup G) := by
     rw [← hcT]
-    exact card_le_of_quasithinIsSylowTwo hh.sylow hT₁.2.1
+    exact card_le_of_isPGroup_of_quasithinIsSylowTwo hh.sylow hT₁.2.1
   obtain ⟨hrel2, hcT₁⟩ := relIndex_eq_two_of_lt hlt hT₁.2.1 hcT₁le
   have hT₁N : T₁ ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.normalizer (U : Set G) : Subgroup G) : Set G) :=
@@ -555,7 +442,7 @@ theorem isSylowTwoOf_T₀ (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 : St
     intro hT₁U
     have hTUa : T ≤ Subgroup.normalizer
         ((U.map (MulAut.conj a⁻¹).toMonoidHom : Subgroup G) : Set G) := fun y hy =>
-      mem_normalizer_map_conj_inv (hT₁U (hconjT y hy))
+      mem_normalizer_map_conj_inv_of_conj_mem (hT₁U (hconjT y hy))
     rcases (hperm a⁻¹ (inv_mem haA.1) (inv_mem haA.2)).1 with h1 | h1
     · rw [h1] at hTUa
       exact htU (hTUa htT)
@@ -595,12 +482,12 @@ theorem parabolic_facts (h510 : Stmt5_1_10) (h331 : Stmt3_3_1)
   obtain ⟨e⟩ := hL2K₂
   have e' : ↥K₂ ⧸ CFSG.pCore 2 ↥K₂ ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2)
       (GaloisField 2 2) := (QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K₂ 2)).trans e
-  have := isSimpleGroup_psl24
+  have := isSimpleGroup_psl_two_galoisField_two
   obtain ⟨eA⟩ := CFSG.BenderSuzuki.nonempty_mulEquiv_alternatingGroup_five
-    (G := Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) card_psl24'
+    (G := Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) K1.Alt.card_psl_two_four
   have hq : CFSG.IsQuasisimple (↥K₂ ⧸ CFSG.pCore 2 ↥K₂) := isQuasisimple_of_nonempty_psl24 ⟨e'⟩
   have hsub : IsSubnormal K₂ (K₂ ⊔ (T ⊓ Subgroup.normalizer (U : Set G))) :=
-    A4.subnormal_of_normal le_sup_left
+    A3.subnormal_of_normal le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hT₀K₂))
   have hlfam : K₂ ∈ lFamily (T ⊓ Subgroup.normalizer (U : Set G)) :=
@@ -737,8 +624,8 @@ theorem D₅_le_normalizer_of_sylow (hF : L2TorusFact)
   have hb3' : orderOf b = 3 := by rw [← Subgroup.orderOf_mk b hbB]; exact hb3
   have hbX₁ : b ∈ X₁ := hK₂X₁ (hBK₂ hbB)
   have hBD : B ≤ Subgroup.normalizer (D₅ : Set G) := fun x hx =>
-    mem_normalizer_of_le_isCyclic (s.isCyclic_D hF) s.D₅_le (h.notation59.2.2 hx)
-  have hBC := le_centralizer_of_card_three_of_card_five hB3 s.card_D₅ hBD
+    mem_normalizer_of_le_cyclic (s.isCyclic_D hF) s.D₅_le (h.notation59.2.2 hx)
+  have hBC := centralizes_of_card_three hB3 s.card_D₅ hBD
   have hb : ∃ y ∈ modO2Image X₁ K₂, orderOf y = 3 ∧
       y ∈ Subgroup.normalizer ((o2Img X₁ T₀ ⊓ modO2Image X₁ K₂ : Subgroup (O2Q X₁)) :
         Set (O2Q X₁)) ∧ ∀ d ∈ modO2Image X₁ D₅, d * y = y * d := by
@@ -789,9 +676,9 @@ theorem pCoreOf_X₁_ne_bot (hF : L2TorusFact) (h510 : Stmt5_1_10) (h331 : Stmt3
   have hT₀X : T ⊓ Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer
       ((oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔ sd5 T L H B D D₅ :
         Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le
+    Ch4.CentK.le_normalizer_sup_centKU5
       (fun x hx => Hyp5_1_14.mem_normalizer_oTwoUpper_inf (hTMp hx.1) hx.2)
-      (inf_le_left.trans (le_normalizer_sup_of_le (s.T_le_normalizer_z518 hF)
+      (inf_le_left.trans (Ch4.CentK.le_normalizer_sup_centKU5 (s.T_le_normalizer_z518 hF)
         (le_sup_right.trans hSN)))
   have hOX := le_pCoreOf_of_le_normalizer 2
     ((pCoreOf_le 2 (oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔

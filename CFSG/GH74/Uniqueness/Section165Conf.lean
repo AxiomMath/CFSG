@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section164A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_conf_four (S : ZDSetup X Z M) (c : Conf16 Z M)
     mem_inf.mpr ⟨c.hu, mem_centralizer_singleton_iff.mpr hut⟩
   have hu2' : IsPGroup 2 (zpowers c.u) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, c.hu2, pow_one])
-  obtain ⟨St, hSt, huSt⟩ := exists_isSylowOf_ge_of_le (zpowers_le.mpr huDt) hu2'
+  obtain ⟨St, hSt, huSt⟩ := stage2_exists_isSylowOf_ge (zpowers_le.mpr huDt) hu2'
   have huSt' : c.u ∈ St := huSt (mem_zpowers _)
   have hStD := isSylowOf_D_of_inf S c.toCtx16 hSt
   have hVp : IsPGroup 2 V := IsPGroup.of_card (n := 2) (by rw [hV4]; norm_num)
@@ -47,7 +48,7 @@ theorem exists_conf_four (S : ZDSetup X Z M) (c : Conf16 Z M)
     rw [conjugate, card_map_of_injective (MulAut.conj g⁻¹).injective, hV4]
   have hgV2 : ∀ w ∈ conjugate V g, w * w = 1 := by
     intro w hw
-    have h1 := hV2 _ (mem_conjugate_iff.mp hw)
+    have h1 := hV2 _ (Bender.mem_conjugate_iff_mul_inv.mp hw)
     have e : g * w * g⁻¹ * (g * w * g⁻¹) = g * (w * w) * g⁻¹ := by group
     rw [e] at h1
     calc w * w = g⁻¹ * (g * (w * w) * g⁻¹) * g := by group
@@ -62,13 +63,13 @@ theorem exists_conf_four (S : ZDSetup X Z M) (c : Conf16 Z M)
     exact mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr huv.symm, (mem_inf.mp hvD).1⟩
   have hWp : IsPGroup 2 (fourSub c.u v c.u_mul_self hv2 huv) :=
     IsPGroup.of_card (n := 2) (by rw [card_fourSub c.u_ne_one hv1 (Ne.symm hvu)]; norm_num)
-  obtain ⟨T1', hT1', hWT1⟩ := exists_isSylowOf_ge_of_le hWBM hWp
+  obtain ⟨T1', hT1', hWT1⟩ := stage2_exists_isSylowOf_ge hWBM hWp
   have hNK : zHull Z (centralizer ({c.u} : Set X)) ⊓ M ≤ centralizer ({c.u} : Set X) ⊓ M :=
     inf_le_inf_right M (Cor713.zHull_le _)
   have hKN : centralizer ({c.u} : Set X) ⊓ M ≤
       normalizer ((zHull Z (centralizer ({c.u} : Set X)) ⊓ M : Subgroup X) : Set X) := by
     intro x hx
-    exact Sec164.mem_normalizer_inf (le_normalizer_zHull S.invariant _ (mem_inf.mp hx).1)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_zHull S.invariant _ (mem_inf.mp hx).1)
       (le_normalizer (mem_inf.mp hx).2)
   have hP' := hT1'.inf_of_le_normalizer hNK hKN
   obtain ⟨V', hV', hT1V', z₁, hz₁Z, hz₁M, hz₁V', hz₁c⟩ :=

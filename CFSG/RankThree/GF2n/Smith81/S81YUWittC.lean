@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81YUWittA
 public import CFSG.RankThree.GF2n.Smith81.S81YUWittB
 public import CFSG.RankThree.GF2n.Smith81.S81XU2
+import CFSG.Mathlib.LinearAlgebra.ExteriorPower.Basic
 
 public section
 
@@ -76,8 +77,8 @@ theorem u6_move_core (hσ : IsUnitaryInvolution σ) {a b : Fin 6 → F} (ha : a 
       exact hperp fun i => hbw _ (hspan i)
     obtain ⟨c', -, hbc', hli', hiso''⟩ := exists_ti_triple_ext hσ hli hisoXaY hab hbb hb
     obtain ⟨g, l, -, hgX, hga, hgY⟩ :=
-      u6_witt_two hσ (CFSG.RankThree.GF2n.Smith81.u6_iotaMulti_ne_zero_of_li hli) hisoXaY
-        (CFSG.RankThree.GF2n.Smith81.u6_iotaMulti_ne_zero_of_li hli') hiso''
+      u6_witt_two hσ (u6_iotaMulti_ne_zero_of_li hli) hisoXaY
+        (u6_iotaMulti_ne_zero_of_li hli') hiso''
     have hga' : ((g : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).mulVec a = a := hga
     have hgX' : ((g : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).mulVec X = l • c' := hgX
     have hgY' : ((g : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).mulVec Y = b := hgY

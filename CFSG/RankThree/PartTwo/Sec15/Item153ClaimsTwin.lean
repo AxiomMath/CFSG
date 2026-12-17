@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item153Claims
 import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -160,7 +161,7 @@ theorem le_normalizer_map_conj_of_hasNonCentralThree (h : Sec14Std G A c L)
         Z.map (MulAut.conj (a * a)).toMonoidHom] i := by
     intro i
     fin_cases i
-    · exact Late.map_conj_one Y
+    · exact LieType.Steinberg.map_conj_one Y
     · rfl
     · exact (Late.map_conj_map_conj Y a t).symm
     · exact (Late.map_conj_map_conj Y (a * a) t).symm
@@ -170,7 +171,7 @@ theorem le_normalizer_map_conj_of_hasNonCentralThree (h : Sec14Std G A c L)
     have h3 : a * (a * a) = 1 := by rw [← pow_three]; exact hA3 a ha
     calc Z.map (MulAut.conj a).toMonoidHom
         = (Z.map (MulAut.conj (a * a)).toMonoidHom).map (MulAut.conj a).toMonoidHom := by rw [he]
-      _ = Z := by rw [Late.map_conj_map_conj, h3, Late.map_conj_one]
+      _ = Z := by rw [Late.map_conj_map_conj, h3, LieType.Steinberg.map_conj_one]
   have hZaa : Z.map (MulAut.conj (a * a)).toMonoidHom ≠ Z.map (MulAut.conj a).toMonoidHom := by
     intro he
     apply hZa

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CentralizerKernelOddCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -80,15 +81,6 @@ theorem quotient_image_equiv_mk {E : Type u} [Group E]
     (A T : Subgroup E) [A.Normal] (t : T) :
     quotient_image_equiv A T ((QuotientGroup.mk' (A.subgroupOf T)) t) =
       (QuotientGroup.mk' A).subgroupMap T t := rfl
-
-theorem central_subgroup_restrict_le_center {E : Type u} [Group E]
-    (A T : Subgroup E) (hA : A ≤ Subgroup.center E) :
-    A.subgroupOf T ≤ Subgroup.center T := by
-  intro t ht
-  rw [Subgroup.mem_center_iff]
-  intro z
-  apply Subtype.ext
-  exact Subgroup.mem_center_iff.mp (hA ht) z.val
 
 variable {G : Type u} [Group G]
 
@@ -228,7 +220,7 @@ theorem centralizerDihedralImage_oddCore_eq_bot [Finite G]
   let A := centralizerFullCenterImage n hn S e
   let T := centralizerResidualImage n hn S e
   have hc : A.subgroupOf T ≤ Subgroup.center T :=
-    central_subgroup_restrict_le_center A T
+    central_subgroupOf_le_center A T
       (centralizerFullCenterImage_le_center_and_factorization n hn S e).1
   have ht : IsPGroup 2 (A.subgroupOf T) :=
     (centralizerFullCenterImage_isTwoGroup n hn S e).comap_subtype

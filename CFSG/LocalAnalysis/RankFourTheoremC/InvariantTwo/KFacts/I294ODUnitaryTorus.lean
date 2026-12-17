@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODUnitary
 import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.RankThree.PartTwo.Sec4.LThreePiUnitary
 
 public section
 
@@ -14,20 +15,6 @@ open Matrix CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary
 section Spectral
 
 variable {K : Type} [Field K] {σ : K ≃+* K} {n p : ℕ}
-
-theorem herm_sum_left {ι : Type*} (s : Finset ι) (f : ι → Fin n → K) (y : Fin n → K) :
-    herm σ (∑ i ∈ s, f i) y = ∑ i ∈ s, herm σ (f i) y := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, herm_add_left, ih]
-
-theorem herm_sum_right {ι : Type*} (s : Finset ι) (x : Fin n → K) (f : ι → Fin n → K) :
-    herm σ x (∑ i ∈ s, f i) = ∑ i ∈ s, herm σ x (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, herm_add_right, ih]
 
 @[expose] def perp {ι : Type*} (σ : K ≃+* K) (b : ι → Fin n → K) : Submodule K (Fin n → K) where
   carrier := {w | ∀ j, herm σ (b j) w = 0}
@@ -119,20 +106,7 @@ private theorem spec_mem {W : Submodule K (Fin n → K)} (hW : ∀ x ∈ W, S x 
       exact hW _ ih
   exact W.smul_mem _ (W.sum_mem fun j _ => W.smul_mem _ (hpow j))
 
-private theorem herm_eq_zero_of_eigen (hζ : IsPrimitiveRoot ζ p) (hp : 0 < p) (hσζ : σ ζ = ζ⁻¹)
-    (hS : ∀ x y, herm σ (S x) (S y) = herm σ x y) {x y : Fin n → K} {i i' : ℕ} (hi : i < p)
-    (hi' : i' < p) (hne : i ≠ i') (hx : S x = ζ ^ i • x) (hy : S y = ζ ^ i' • y) :
-    herm σ x y = 0 := by
-  have h1 := hS x y
-  rw [hx, hy, herm_smul_left, herm_smul_right, map_pow, hσζ] at h1
-  by_contra h0
-  have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne'
-  have h2 : ζ ^ i' * herm σ x y = ζ ^ i * herm σ x y := by
-    have h3 : ζ ^ i * (ζ⁻¹ ^ i * (ζ ^ i' * herm σ x y)) = ζ ^ i * herm σ x y := by rw [h1]
-    rwa [← mul_assoc, ← mul_pow, mul_inv_cancel₀ hζ0, one_pow, one_mul] at h3
-  exact hne (hζ.pow_inj hi' hi (mul_right_cancel₀ h0 h2)).symm
-
-private theorem exists_eigenvector_aniso (hζ : IsPrimitiveRoot ζ p) (hp : 0 < p) (hp0 : (p : K) ≠ 0)
+public theorem exists_eigenvector_aniso (hζ : IsPrimitiveRoot ζ p) (hp : 0 < p) (hp0 : (p : K) ≠ 0)
     (hσζ : σ ζ = ζ⁻¹) (hSp : S ^ p = 1) (hS : ∀ x y, herm σ (S x) (S y) = herm σ x y)
     (W : Submodule K (Fin n → K)) (hW : ∀ x ∈ W, S x ∈ W) {w : Fin n → K} (hw : w ∈ W)
     (hww : herm σ w w ≠ 0) : ∃ w' ∈ W, ∃ a : K, S w' = a • w' ∧ herm σ w' w' ≠ 0 := by
@@ -150,7 +124,7 @@ private theorem exists_eigenvector_aniso (hζ : IsPrimitiveRoot ζ p) (hp : 0 < 
   obtain ⟨i, -, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero (by rw [hdiag]; exact hww)
   exact ⟨spec ζ S p i w, spec_mem hW hw i, ζ ^ i, S_spec hζ hp hSp i w, hne⟩
 
-private theorem exists_orthonormal_eigenbasis (hσ : IsUnitaryInvolution σ)
+public theorem exists_orthonormal_eigenbasis (hσ : IsUnitaryInvolution σ)
     (hζ : IsPrimitiveRoot ζ p) (hp : 0 < p) (hp0 : (p : K) ≠ 0) (hσζ : σ ζ = ζ⁻¹)
     (hSp : S ^ p = 1) (hS : ∀ x y, herm σ (S x) (S y) = herm σ x y) :
     ∃ (b : Fin n → Fin n → K) (u : Fin n → K),
@@ -210,19 +184,6 @@ variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ} {P : Matrix (Fin n) (Fi
     Matrix (Fin n) (Fin n) K :=
   P * diagonal t * conjTr σ P
 
-theorem conjTr_conjTr (hσ : ∀ c, σ (σ c) = c) (A : Matrix (Fin n) (Fin n) K) :
-    conjTr σ (conjTr σ A) = A := by
-  ext i j
-  simp [conjTr, hσ]
-
-theorem conjTr_diagonal (d : Fin n → K) :
-    conjTr σ (diagonal d) = diagonal fun j => σ (d j) := by
-  ext i j
-  by_cases h : i = j <;> simp [conjTr, h, eq_comm]
-
-theorem mul_conjTr_self (hP : conjTr σ P * P = 1) : P * conjTr σ P = 1 :=
-  mul_eq_one_comm.mp hP
-
 theorem conjDiag_mul (hP : conjTr σ P * P = 1) (t t' : Fin n → K) :
     conjDiag σ P t * conjDiag σ P t' = conjDiag σ P (t * t') := by
   unfold conjDiag
@@ -240,7 +201,7 @@ theorem conjDiag_one (hP : conjTr σ P * P = 1) : conjDiag σ P 1 = 1 := by
 theorem conjTr_conjDiag (hσ : ∀ c, σ (σ c) = c) (t : Fin n → K) :
     conjTr σ (conjDiag σ P t) = conjDiag σ P fun j => σ (t j) := by
   unfold conjDiag
-  rw [conjTr_mul, conjTr_mul, conjTr_diagonal, conjTr_conjTr hσ, Matrix.mul_assoc]
+  rw [conjTr_mul, conjTr_mul, UniquenessCase.PartOne.Section8.K328.k328r6g_conjTr_diagonal, conjTr_conjTr hσ, Matrix.mul_assoc]
 
 theorem conjTr_conjDiag_mul_self (hσ : ∀ c, σ (σ c) = c) (hP : conjTr σ P * P = 1)
     {t : Fin n → K} (ht : ∀ j, σ (t j) * t j = 1) :
@@ -341,9 +302,6 @@ theorem exists_hom_conjDiag {P : Matrix (Fin n) (Fin n) K} (hσ : ∀ c, σ (σ 
     apply Units.ext
     simp [conjDiag_mul hP]
 
-theorem pow_mod_eq (hζ : IsPrimitiveRoot ζ p) (m : ℕ) : ζ ^ (m % p) = ζ ^ m := by
-  conv_rhs => rw [← Nat.mod_add_div m p, pow_add, pow_mul, hζ.pow_eq_one, one_pow, mul_one]
-
 @[expose] def charHom [NeZero p] (hζ : IsPrimitiveRoot ζ p) : Multiplicative (ZMod p) →* K where
   toFun a := ζ ^ (Multiplicative.toAdd a).val
   map_one' := by simp
@@ -390,14 +348,14 @@ private theorem exists_torusHom_unitary (hσ : IsUnitaryInvolution σ) (hp : p.P
     have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) hs
     simpa [hsM] using this
   have hSp : (Matrix.toLin' sM) ^ p = 1 := by
-    rw [← Matrix.toLin'_pow, hspow, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hspow, Matrix.mulVecLin_one]
     rfl
   have hS : ∀ x y, herm σ (Matrix.toLin' sM x) (Matrix.toLin' sM y) = herm σ x y := by
     intro x y
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
   obtain ⟨b, u, hb, hu⟩ := exists_orthonormal_eigenbasis hσ hζ hp.pos hp0 hσζ hSp hS
   have hu' : ∀ i, sM *ᵥ b i = u i • b i := fun i => by
-    rw [← Matrix.toLin'_apply]
+    rw [← Matrix.mulVecLin_apply]
     exact hu i
   have hP : conjTr σ (colMatrix b) * colMatrix b = 1 := conjTr_colMatrix_mul_self hb
   have hsP : sM * colMatrix b = colMatrix b * diagonal u := mul_colMatrix hu'

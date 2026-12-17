@@ -8,6 +8,7 @@ import CFSG.Assembly.OrderReductions.LinearOrders
 import CFSG.LargeExtraspecial.O62Basic
 public import CFSG.ClassicalGroups.Orthogonal.Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,12 +16,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6.I1431.OrthL2
 
 open CFSG CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs CFSG.RankThree.Classical2
-
-private theorem isSolvable_of_ker_le_center' {G G' : Type*} [Group G] [Group G'] (π : G →* G')
-    (hZ : π.ker ≤ Subgroup.center G) [Group.IsSolvable G'] : Group.IsSolvable G := by
-  have : Group.IsSolvable ↥π.ker :=
-    Group.isSolvable_of_comm fun a b => Subtype.ext (Subgroup.mem_center_iff.mp (hZ b.2) a)
-  exact Group.isSolvable_of_ker_le_range π.ker.subtype π (by rw [Subgroup.range_subtype])
 
 private theorem centSolvable_statedProj {F : Type} [Field F] [Finite F]
     {c : StatedProj (StatedSL 2 F)} (hc : c ≠ 1) :
@@ -44,15 +39,6 @@ private theorem centSolvable_statedProj {F : Type} [Field F] [Finite F]
 section Group
 
 variable {Y : Type} [Group Y] [Finite Y] {r : ℕ}
-
-private theorem not_isSolvable_of_quasisimple {G : Type*} [Group G] (hG : CFSG.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  intro hs
-  obtain ⟨-, hsimple, a, b, hab⟩ := hG
-  have : Group.IsSolvable (G ⧸ Subgroup.center G) :=
-    Group.isSolvable_of_surjective (f := QuotientGroup.mk' (Subgroup.center G))
-      (QuotientGroup.mk'_surjective _)
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable (G := G ⧸ Subgroup.center G)).2 this a b)
 
 omit [Finite Y] in
 theorem false_of_isTypeL2_of_commuting_homs (h : IsTypeL2 r Y) {G₁ G₂ : Type*} [Group G₁]
@@ -80,7 +66,7 @@ theorem false_of_isTypeL2_of_commuting_homs (h : IsTypeL2 r Y) {G₁ G₂ : Type
       map_one' := Subtype.ext (by simp)
       map_mul' := fun x z => Subtype.ext (by simp) }
   have := hsol
-  refine hG₁ (isSolvable_of_ker_le_center' f ?_)
+  refine hG₁ (isSolvable_of_ker_le_center f ?_)
   intro x hx
   have h1 : e (QuotientGroup.mk (f₁ x)) = 1 := congrArg Subtype.val hx
   have h2 : f₁ x ∈ Subgroup.center Y := (QuotientGroup.eq_one_iff _).1 (e.map_eq_one_iff.1 h1)
@@ -209,8 +195,8 @@ theorem not_isTypeL2_orthDerived_of_pairs (_hR : (polarBilin R).Nondegenerate)
     (F.comp (determinantRightFactor K).subtype).codRestrict (orthDerived R) fun x =>
       hmapΩ ⟨x.1, determinantRightFactor_le x.2, rfl⟩
   refine false_of_isTypeL2_of_commuting_homs hT f₁ f₂ ?_ ?_
-    (not_isSolvable_of_quasisimple (determinantLeftFactor_quasisimple hK2 hK3))
-    (not_isSolvable_of_quasisimple (determinantRightFactor_quasisimple hK2 hK3)) ?_
+    (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable (determinantLeftFactor_quasisimple hK2 hK3))
+    (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable (determinantRightFactor_quasisimple hK2 hK3)) ?_
   · intro a b hab
     have : F a.1 = F b.1 := congrArg Subtype.val hab
     exact Subtype.ext (hFinj this)

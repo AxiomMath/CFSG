@@ -66,7 +66,7 @@ theorem fieldAutData_three_twistedA2 {K : Type} [Group K] {q : PrimePower}
     have h' := h.trans (Nat.gcd_dvd_right _ _)
     rw [← PrimePower.card_def] at h'
     omega
-  refine CFSG.RankThree.PartTwo.Sec4.E27.fieldAutData_primeFormP_of_instance_pub (by norm_num) hU
+  refine LieType.SeitzGeneration.fieldAutData_primeFormP_of_instance (by norm_num) hU
     ?_ hne Nat.prime_three (by norm_num) (three_ne_p_of_mod (by omega)) hg
   intro f₀ k h₀ hbar hf _ hq2 A hA
   exact CFSG.LieType.SeitzGeneration.subfieldPairSUOdd_of_ne_two q.p q.exponent f₀ F hU k h₀ hbar

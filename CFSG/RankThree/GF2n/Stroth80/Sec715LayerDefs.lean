@@ -38,7 +38,7 @@ theorem act_one_apply (v : M₀.E) : (ρ 1).toAdd v = v := by
     show (ρ ((g * h : ↥(bar M Q (H0 M Z))) : Mbar M Q)).toAdd e =
       (ρ (g : Mbar M Q)).toAdd ((ρ (h : Mbar M Q)).toAdd e)
     rw [Subgroup.coe_mul]
-    exact act_mul_apply ρ _ _ _
+    exact toAdd_mul_apply ρ _ _ _
 
 theorem hAct_apply (hS : IsTensorSetup hc n M₀ ρ b) (g : ↥(bar M Q (H0 M Z))) (e : M₀.E) :
     hAct hS g e = (ρ (g : Mbar M Q)).toAdd e := rfl
@@ -66,7 +66,7 @@ theorem wActLin_mul (x y : ↥(bar M Q (Rt M (LB M Q B) t))) :
     wActLin hS ht (x * y) = (wActLin hS ht x).comp (wActLin hS ht y) := by
   refine LinearMap.ext fun w => Subtype.ext ?_
   simp only [wActLin_apply, LinearMap.comp_apply, Subgroup.coe_mul]
-  exact act_mul_apply ρ _ _ _
+  exact toAdd_mul_apply ρ _ _ _
 
 theorem wActLin_one : wActLin hS ht 1 = LinearMap.id := by
   refine LinearMap.ext fun w => Subtype.ext ?_
@@ -156,7 +156,7 @@ theorem conjLin_mul (x y : ↥(bar M Q (Rt M (LB M Q B) t))) :
     conjLin hS ht (x * y) = (conjLin hS ht x).comp (conjLin hS ht y) := by
   refine LinearMap.ext fun f => LinearMap.ext fun w => ?_
   rw [LinearMap.comp_apply, conjLin_apply, conjLin_apply, conjLin_apply, mul_inv_rev, map_mul,
-    mul_apply_eq_comp, Subgroup.coe_mul, act_mul_apply]
+    mul_apply_eq_comp, Subgroup.coe_mul, toAdd_mul_apply]
 
 theorem conjLin_one : conjLin hS ht 1 = LinearMap.id := by
   refine LinearMap.ext fun f => LinearMap.ext fun w => ?_
@@ -208,7 +208,7 @@ theorem conjHom_map_deltaSub (x : ↥(bar M Q (Rt M (LB M Q B) t))) :
     intro y
     rw [deltaSub, Submodule.map_span_le]
     rintro f ⟨g, hg, rfl⟩
-    rw [LinearEquiv.coe_coe, conjHom_delta]
+    rw [LinearEquiv.coe_toLinearMap, conjHom_delta]
     exact delta_mem_deltaSub hS (hc.bar_CN_conj_mem ht y.2 hg)
   refine le_antisymm (hle x) fun f hf => ?_
   refine ⟨conjHom hS ht x⁻¹ f, hle x⁻¹ ⟨f, hf, rfl⟩, ?_⟩

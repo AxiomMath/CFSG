@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.RankOneData
 public import CFSG.LocalAnalysis.SectionRank.BruhatLift
 public import CFSG.LieType.CentralExt.CoprimeLift
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,16 +17,6 @@ section Dihedral
 
 variable {G : Type*} [Group G]
 
-theorem involution_mul_pow_mul {a b : G} (ha : a * a = 1) (hb : b * b = 1) (k : ℕ) :
-    a * (a * b) ^ k * a = ((a * b) ^ k)⁻¹ := by
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have hara : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-    rw [hainv, mul_inv_rev, hainv, hbinv, ← mul_assoc, ha, one_mul]
-  calc a * (a * b) ^ k * a = a * (a * b) ^ k * a⁻¹ := by rw [hainv]
-    _ = (a * (a * b) * a⁻¹) ^ k := conj_pow.symm
-    _ = ((a * b) ^ k)⁻¹ := by rw [hara, inv_pow]
-
 theorem exists_eq_of_mem_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) {m : ℕ}
     (hm : 0 < m) (hab : (a * b) ^ m = 1) {x : G} (hx : x ∈ Subgroup.closure ({a, b} : Set G)) :
     ∃ k : ℕ, x = (a * b) ^ k ∨ x = (a * b) ^ k * a := by
@@ -35,7 +26,7 @@ theorem exists_eq_of_mem_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1
   have hinvpow : ∀ k : ℕ, (r ^ k)⁻¹ = r ^ (m * k - k) := fun k => by
     rw [eq_comm, ← mul_inv_eq_one, inv_inv, ← pow_add,
       Nat.sub_add_cancel (Nat.le_mul_of_pos_left k hm), pow_mul, hab, one_pow]
-  have hconj := involution_mul_pow_mul ha hb
+  have hconj := mul_pow_mul_eq_inv ha hb
   have hSa : ∀ y : G, (∃ k : ℕ, y = r ^ k ∨ y = r ^ k * a) →
       ∃ k : ℕ, a * y = r ^ k ∨ a * y = r ^ k * a := by
     rintro y ⟨k, rfl | rfl⟩
@@ -72,7 +63,7 @@ theorem pow_two_mul_eq_one_of_mem_closure_pair {a b : G} (ha : a * a = 1) (hb : 
   · rw [← pow_mul, show k * (2 * m) = m * (2 * k) by ring, pow_mul, hab, one_pow]
   · have h2 : (a * b) ^ k * a * ((a * b) ^ k * a) = 1 := by
       rw [show (a * b) ^ k * a * ((a * b) ^ k * a) = (a * b) ^ k * (a * (a * b) ^ k * a) by
-        group, involution_mul_pow_mul ha hb, mul_inv_cancel]
+        group, mul_pow_mul_eq_inv ha hb, mul_inv_cancel]
     rw [pow_mul, sq, h2, one_pow]
 
 end Dihedral

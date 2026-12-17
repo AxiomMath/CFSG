@@ -5,8 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81F4Syl3Check
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4Elts
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4Easy
 public import CFSG.GroupTheory.ElemAbelianClosure
-public import Certificates.Certificate799602
 public import CFSG.Quasithin.H13.J4Core
+public import Certificates.Kernel.F4Syl3.Final
 
 public section
 
@@ -24,26 +24,14 @@ section P0
 @[expose] noncomputable def T0 : Subgroup F42C := Subgroup.closure (Set.range sE)
 
 @[expose] noncomputable def P0 : Subgroup F42C :=
-  Classical.choose Certificates.certificate799602
+  Classical.choose CFSG.KC.F4Syl3.syl3_facts
 
 theorem card_P0 : Nat.card ↥P0 = 729 :=
-  (Classical.choose_spec Certificates.certificate799602).1.trans (by norm_num)
-
-theorem elemAb_comm {G : Type} [Group G] {p k : ℕ} {B : Subgroup G} (h : IsElemAb p k B) :
-    ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := by
-  intro x hx y hy
-  have := h.1.toIsMulCommutative.is_comm.comm (⟨x, hx⟩ : B) ⟨y, hy⟩
-  exact congrArg Subtype.val this
-
-theorem elemAb_pow {G : Type} [Group G] {p k : ℕ} {B : Subgroup G} (h : IsElemAb p k B) :
-    ∀ x ∈ B, x ^ p = 1 := by
-  have := h.1
-  intro x hx
-  exact CFSG.elemPow_eq_one_of_isElementaryAbelian x hx
+  (Classical.choose_spec CFSG.KC.F4Syl3.syl3_facts).1.trans (by norm_num)
 
 theorem e81_P0 {B : Subgroup F42C} (hB : B ≤ P0)
     (hBe : IsElemAb 3 4 B) : B = T0 :=
-  (Classical.choose_spec Certificates.certificate799602).2.2.2.1 B hB hBe
+  (Classical.choose_spec CFSG.KC.F4Syl3.syl3_facts).2.2.2.1 B hB hBe
 
 theorem P0_sylow : IsSylowOf 3 P0 (⊤ : Subgroup F42C) := by
   have : Finite F42C := finite_adjF
@@ -53,25 +41,17 @@ theorem P0_sylow : IsSylowOf 3 P0 (⊤ : Subgroup F42C) := by
   norm_num
 
 theorem zE_central : ∀ x ∈ P0, x * zE = zE * x :=
-  (Classical.choose_spec Certificates.certificate799602).2.2.2.2.1
+  (Classical.choose_spec CFSG.KC.F4Syl3.syl3_facts).2.2.2.2.1
 
 theorem class_cover_P0 :
     ∀ x ∈ P0, x ≠ 1 → x ^ 3 = 1 → IsConj x rAE ∨ IsConj x rBE ∨ IsConj x zE :=
-  (Classical.choose_spec Certificates.certificate799602).2.2.2.2.2.1
+  (Classical.choose_spec CFSG.KC.F4Syl3.syl3_facts).2.2.2.2.2.1
 
 theorem t0_lines :
     ∃ LA LB : Finset (Subgroup F42C), LA.card ≤ 12 ∧ LB.card ≤ 12 ∧ ∀ d ∈ T0, d ≠ 1 →
       (IsConj d rAE ∧ Subgroup.zpowers d ∈ LA) ∨ (IsConj d rBE ∧ Subgroup.zpowers d ∈ LB) ∨
         IsConj d zE :=
-  (Classical.choose_spec Certificates.certificate799602).2.2.2.2.2.2.1
-
-theorem phi_link_C :
-    IsConj (ReeTag.F4.finiteExceptionalAut (ZMod 2) rAE) rBE :=
-  (Classical.choose_spec Certificates.certificate799602).2.2.2.2.2.2.2.1
-
-theorem inv_comm_C :
-    ∀ t ∈ [tE, uE, tuE, vE], ∀ ρ ∈ [rAE, rBE], ∃ c : F42C, c * ρ * c⁻¹ * t = t * (c * ρ * c⁻¹) :=
-  (Classical.choose_spec Certificates.certificate799602).2.2.2.2.2.2.2.2
+  (Classical.choose_spec CFSG.KC.F4Syl3.syl3_facts).2.2.2.2.2.2.1
 
 @[expose] noncomputable def tgE : ℕ → F42C := fun a =>
   if a = 0 then rAE else if a = 1 then rBE else zE

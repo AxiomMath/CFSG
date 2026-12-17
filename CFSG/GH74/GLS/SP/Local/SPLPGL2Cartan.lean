@@ -44,6 +44,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -269,19 +271,6 @@ lemma exists_conj_torus0 {x : PGL2 F} (hx : ∀ y ∈ stdU F, x * y * x⁻¹ ∈
     one_mul]
   exact mk_dGL_mem_torus0 _
 
-lemma isOddPrimePower_of_odd [Finite F] (hodd : Odd (Nat.card F)) :
-    IsOddPrimePower (Nat.card F) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨r, hr, n, hrp, hn⟩ := FiniteField.card' F
-  rw [← Nat.card_eq_fintype_card] at hn
-  refine ⟨r, n, hrp, ?_, n.pos, hn⟩
-  rcases hrp.eq_two_or_odd' with h | h
-  · exfalso
-    rw [hn, h] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, n.ne_zero⟩)
-  · exact h
-
 lemma finite_pgl2 [Finite F] : Finite (PGL2 F) :=
   Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
 
@@ -291,7 +280,7 @@ lemma exists_conj_stdU [Finite F] (hodd : Odd (Nat.card F)) {P : Subgroup (PGL2 
     (hP : Nat.card P = Nat.card F) :
     ∃ g : PGL2 F, ∀ x, x ∈ P ↔ g * x * g⁻¹ ∈ stdU F := by
   classical
-  obtain ⟨p, n, hp, -, hn, hq⟩ := isOddPrimePower_of_odd hodd
+  obtain ⟨p, n, hp, -, hn, hq⟩ := ABGLocalTools.isOddPrimePower_card hodd
   have : Fact p.Prime := ⟨hp⟩
   have hndvd : ¬ p ∣ Nat.card F ^ 2 - 1 := by
     intro h
@@ -494,23 +483,14 @@ lemma inf_eq_of_relIndex {G : Type*} [Group G] [Finite G] {T H I : Subgroup G}
   rw [inf_comm]
   exact (Subgroup.eq_of_le_of_card_ge (le_inf hHI hHT) (by omega)).symm
 
-lemma commutator_le_of_index_two' {A : Type*} [Group A] {H : Subgroup A} (h : H.index = 2) :
-    commutator A ≤ H := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two h,
-    Subgroup.mul_mem_iff_of_index_two h, Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff,
-    inv_mem_iff]
-  tauto
-
 lemma eq_psl2Range_of_index_two [Finite F] (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     {I' : Subgroup (PGL2 F)} (hI' : I'.index = 2) :
     I' = (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := by
-  have hK := isOddPrimePower_of_odd hodd
+  have hK := ABGLocalTools.isOddPrimePower_card hodd
   have hcomm := pgl2_commutator_eq_psl2_range_of_card_gt_three F hK (by omega)
   have hle : (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range ≤ I' := by
     rw [← hcomm]
-    exact commutator_le_of_index_two' hI'
+    exact Wreathed.BrauerWong.commutator_le_of_index_two hI'
   have hidx := pgl2_psl2Range_index_eq_two F hK
   have h1 := Subgroup.relIndex_mul_index hle
   rw [hI', hidx] at h1

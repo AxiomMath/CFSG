@@ -140,11 +140,6 @@ theorem Ctx14332.maps_hatE (C : Ctx14332 G T L V V₂ g a D) {h : G}
   rw [hρ]
   exact C.maps_hatE_of_centralizer hkH hkC hkN
 
-omit [Finite G] in
-theorem zU_comm (U : Subgroup G) : ∀ x ∈ centerOf U, ∀ y ∈ centerOf U, x * y = y * x := by
-  intro x hx y hy
-  exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hy).2 x (Subgroup.mem_inf.mp hx).1)
-
 theorem frattiniOf_eq_bot_of_sq {Z : Subgroup G} (hZab : ∀ x ∈ Z, ∀ y ∈ Z, x * y = y * x)
     (hsq : ∀ y ∈ Z, y * y = 1) : frattiniOf Z = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -160,7 +155,7 @@ theorem Ctx14332.card_le_of_elem (h1288 : Lemma12_8_8_two) (hKG : KGSp4Quad)
     (hsq : ∀ y ∈ centerOf (fsuU T V), y * y = 1) :
     Nat.card ↥(D.img (l32nH T V)) ≤ 120 := by
   obtain ⟨-, -, -, hq⟩ := h1288 G T L V 3 (fsuV1 T V) V₂ C.setting D
-  obtain ⟨q, -, hpol, hinv⟩ := hq (frattiniOf_eq_bot_of_sq (zU_comm _) hsq)
+  obtain ⟨q, -, hpol, hinv⟩ := hq (frattiniOf_eq_bot_of_sq (U3.GC137.centerOf_comm_gc _) hsq)
   refine hKG D.V D.B (L128A.HatU.B_isAlt D) (L128A.HatU.B_nondegenerate D) hd _ ?_ q hpol hinv
   intro γ hγ v w
   obtain ⟨x, -, hxN, rfl⟩ := (L128A.HatU.mem_img D).mp hγ
@@ -231,7 +226,7 @@ theorem Ctx14332.odd_centralizes_of_not_elem (C : Ctx14332 G T L V V₂ g a D)
   rcases hcard with h4 | h8
   · exact odd_centralizes_of_card_four C h4
   intro h hh hodd
-  have hab := zU_comm (fsuU T V)
+  have hab := U3.GC137.centerOf_comm_gc (fsuU T V)
   have hsqV : ∀ y ∈ centerOf (fsuU T V), y * y ∈ fsuV1 T V := fun y hy =>
     C.sq y (Subgroup.mem_inf.mp hy).1
   have hΩ4 : Nat.card ↥(omegaOneOf (centerOf (fsuU T V)) hab) = 4 := by
@@ -246,7 +241,7 @@ theorem Ctx14332.odd_centralizes_of_not_elem (C : Ctx14332 G T L V V₂ g a D)
     exact congrArg Subtype.val this⟩
   have hΩZ : Ω ≤ Z := fun y hy => (mem_omegaOneOf.mp hy).1
   have hhZ : h ∈ Subgroup.normalizer (Z : Set G) :=
-    ((l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf _)) hh
+    ((l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf_self _)) hh
   have hhΩ : h ∈ Subgroup.normalizer (Ω : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro y

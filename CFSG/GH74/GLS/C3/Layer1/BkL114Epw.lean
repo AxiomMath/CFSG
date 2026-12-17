@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.NumMoved
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,10 +29,6 @@ open Equiv Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS.C3.Layer2
 section Epw
 
 variable {m : ℕ}
-
-theorem perm_apply_inv_self {α : Type*} (σ : Perm α) (p : α) : σ (σ⁻¹ p) = p := by simp
-
-theorem perm_inv_apply_self {α : Type*} (σ : Perm α) (p : α) : σ⁻¹ (σ p) = p := by simp
 
 theorem apply_apply_of_mul_self {v : alternatingGroup (Fin m)} (hv : v * v = 1) (p : Fin m) :
     (v : Perm (Fin m)) ((v : Perm (Fin m)) p) = p := by
@@ -251,8 +248,8 @@ theorem mem_Epw_iff_conj {y₀ v k : alternatingGroup (Fin m)} (hy : y₀ * y₀
     have h1 := hx ((k : Perm (Fin m)) p)
     have h2 : ((k * x * k⁻¹ : alternatingGroup (Fin m)) : Perm (Fin m)) ((k : Perm (Fin m)) p) =
         (k : Perm (Fin m)) ((x : Perm (Fin m)) p) := by
-      rw [key, perm_inv_apply_self]
-    rw [h2, hy₀, perm_inv_apply_self] at h1
+      rw [key, pinv_apply_self]
+    rw [h2, hy₀, pinv_apply_self] at h1
     rcases h1 with h3 | h3
     · left
       exact (k : Perm (Fin m)).injective h3

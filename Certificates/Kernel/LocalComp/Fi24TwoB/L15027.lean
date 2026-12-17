@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.RankThree.F2Perm
 public import CFSG.Assembly.Defs
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi22CheckInputs
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 
 public section
 
@@ -10,29 +11,13 @@ namespace CertificateChecks.KernelLC.Fi24B
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.FischerOddCore
 
-theorem size_compA (n : Nat) (t u : Array Nat) : (compA n t u).size = n := by simp [compA]
-
-theorem eq_of_rep {n : Nat} {a b : Array Nat} {g : Equiv.Perm (Fin n)} (ha : a.size = n)
-    (hb : b.size = n) (hra : Rep n a g) (hrb : Rep n b g) : a = b := by
-  apply Array.ext (by rw [ha, hb])
-  intro i h1 h2
-  have hi : i < n := by omega
-  rw [← getElem!_pos a i h1, ← getElem!_pos b i h2, hra.apply hi, hrb.apply hi]
-
-theorem rep_invCand_of {n : Nat} {a : Array Nat} {g : Equiv.Perm (Fin n)} (h : Rep n a g) :
-    Rep n (invCand n a) g⁻¹ := by
-  have hv := CFSG.RankThree.Native.F2.validA_of_rep h
-  have e := Rep.unique (CFSG.RankThree.Native.rep_of_validA hv) h
-  have h2 := CFSG.RankThree.Native.rep_inv_of_validA hv
-  rwa [e] at h2
-
 theorem rep_conjA {n : Nat} {a x : Array Nat} {g X : Equiv.Perm (Fin n)} (ha : Rep n a g)
     (hx : Rep n x X) : Rep n (conjA n a x) (g * (X * g⁻¹)) :=
-  rep_compA ha (rep_compA hx (rep_invCand_of ha))
+  rep_compA ha (rep_compA hx (CFSG.KS.Raw.rep_invCand ha))
 
 theorem conjA_compA {n : Nat} {s e x : Array Nat} {S E X : Equiv.Perm (Fin n)} (hs : Rep n s S)
     (he : Rep n e E) (hx : Rep n x X) : conjA n (compA n s e) x = conjA n s (conjA n e x) := by
-  refine eq_of_rep (size_compA _ _ _) (size_compA _ _ _) (rep_conjA (rep_compA hs he) hx) ?_
+  refine CFSG.Monster.B.Mathieu.eq_of_rep_of_size (SearchSpec.compA_size _ _ _) (SearchSpec.compA_size _ _ _) (rep_conjA (rep_compA hs he) hx) ?_
   have h := rep_conjA hs (rep_conjA he hx)
   have e2 : S * (E * (X * E⁻¹) * S⁻¹) = S * E * (X * (S * E)⁻¹) := by group
   rw [e2] at h
@@ -83,7 +68,7 @@ theorem conjs_eq {n r : Nat} {gens : Array (Array Nat)} {rep : Array Nat} {tree 
     have hc : conjA n (idA n) rep = rep := by
       have h1 := rep_conjA (rep_idA (n := n)) hR
       rw [one_mul, inv_one, mul_one] at h1
-      exact eq_of_rep (size_compA _ _ _) hsz h1 hR
+      exact CFSG.Monster.B.Mathieu.eq_of_rep_of_size (SearchSpec.compA_size _ _ _) hsz h1 hR
     simp [hc]
   rw [treeConjN, ← Array.foldl_toList, ← Array.foldl_toList,
     conjs_foldl hr hg ⟨R, hR⟩ tree.toList #[idA n] (fun j hj => ⟨1, by

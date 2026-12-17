@@ -95,3 +95,17 @@ end Local
     IsLnEps 4 K (-1) q
 
 end CFSG.GH74.GLS.IVK
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Lifted
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.IVK
+variable {Gs : Type} [Group Gs]
+
+public theorem Ez_le_centralizer (z : Gs) : IVK.Ez z ≤ centralizer ({z} : Set Gs) :=
+  Subgroup.map_subtype_le _
+
+end CFSG.GH74.GLS.IVK.Lifted

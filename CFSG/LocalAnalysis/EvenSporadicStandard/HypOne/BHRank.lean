@@ -4,6 +4,7 @@ public import CFSG.Monster.Existence.Co2Bridge
 import all CFSG.Monster.Existence.Co2Bridge
 public import CFSG.Monster.Existence.BabyW3Count
 public import CFSG.Sporadic.Co2Inv
+import CFSG.Mathlib.NumberTheory.ZetaValues
 
 public section
 
@@ -14,13 +15,6 @@ namespace CFSG.EvenSporadicStandard.HypOne.BabyHyp
 
 open CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Monster.Existence.Co2Bridge Matrix
 
-theorem rank_mul_mul_sub_one {m : ℕ} {A P B : Matrix (Fin m) (Fin m) (ZMod 2)}
-    (hAB : A * B = 1) : (A * P * B - 1).rank = (P - 1).rank := by
-  have e : A * P * B - 1 = A * (P - 1) * B := by
-    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hAB]
-  rw [e, Matrix.rank_mul_eq_left_of_isUnit_det _ _ (Matrix.isUnit_det_of_left_inverse hAB),
-    Matrix.rank_mul_eq_right_of_isUnit_det _ _ (Matrix.isUnit_det_of_right_inverse hAB)]
-
 theorem rank_sub_one_eq_of_isConj {P z : CFSG.Blueprint.NativeSporadic.Co2} (h : IsConj P z) :
     (z.val.val - 1).rank = (P.val.val - 1).rank := by
   obtain ⟨c, hc⟩ := isConj_iff.1 h
@@ -28,7 +22,7 @@ theorem rank_sub_one_eq_of_isConj {P z : CFSG.Blueprint.NativeSporadic.Co2} (h :
     rw [← CFSG.Sporadic.Co2Inv.val_val_mul, mul_inv_cancel]
     rfl
   rw [← hc, CFSG.Sporadic.Co2Inv.val_val_mul, CFSG.Sporadic.Co2Inv.val_val_mul]
-  exact rank_mul_mul_sub_one h1
+  exact rank_conj_sub_one h1
 
 private theorem co2EquivJ22_eq :
     co2EquivJ22 = (Units.mapEquiv (MulEquiv.submonoidCongr seedMonoid_eq) :
@@ -81,11 +75,11 @@ theorem finrank_range_sub_one_of_apply_eq
   have h : f - 1 = theta.toLinearMap ∘ₗ Matrix.mulVecLin (M - 1) ∘ₗ theta.symm.toLinearMap := by
     refine LinearMap.ext fun w => ?_
     simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, Matrix.mulVecLin_apply]
+      LinearEquiv.coe_toLinearMap, Matrix.mulVecLin_apply]
     rw [hf w, Matrix.sub_mulVec, Matrix.one_mulVec, map_sub, LinearEquiv.apply_symm_apply]
   rw [h, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _),
     LinearEquiv.finrank_map_eq]
-  rfl
+  exact Matrix.finrank_range_mulVecLin _
 
 theorem six_le_finrank_range_wAct_sub_one
     (k : Kstab v0) (hk2 : k * k = 1) (hk1 : k ≠ 1) :

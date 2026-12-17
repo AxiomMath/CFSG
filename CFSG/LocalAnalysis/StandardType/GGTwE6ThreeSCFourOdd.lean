@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeSCFourOddDefs
 import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeSCFourOddGroup
 import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeSCFourOddQuot
 import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeSCFourOddAct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -88,7 +89,7 @@ theorem ggTwE6SCFourNotTwoLocal_of_odd {R : Type} [Group R] {I : Set (MulAut R)}
   have hmain := h (L' ⧸ K₂) ψ₀
     (SCFourOdd.lift_surjective ψ hs hK₂le)
     (SCFourOdd.lift_ker_le_center ψ hk hK₂le)
-    (SCFourOdd.quotient_commutator_eq_top hc K₂)
+    (commutator_quotient_eq_top hc K₂)
     (SCFourOdd.odd_card_ker_lift ψ hK₂le hK₂p hK₂all)
     A₀ hA₀ hAI₀ hcard₀ hSC₀
   intro hVex

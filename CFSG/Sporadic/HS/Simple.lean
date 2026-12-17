@@ -121,7 +121,7 @@ theorem isPreprimitive (horb0 : D.orbSizes[0]! = D.n) {k : ℕ} (hk : D.subReps.
 theorem tupleEq_basis_of_one {X : Table} (hX : Rep D.n X (1 : J D)) :
     tupleEq (apT X D.basis) D.basis = true := by
   simp only [tupleEq, Bool.and_eq_true, beq_iff_eq, apT_size, true_and]
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro t _ ht
   rw [apT_get _ _ ht, hX _ (hF.basis_lt t ht), idx_one]
   simp
@@ -131,7 +131,7 @@ theorem eq_one_of_tupleEq {g : J D} {X : Table} (hX : Rep D.n X g)
   apply eq_one_of_fix_basis hF.toBaseFacts
   intro t ht
   simp only [tupleEq, Bool.and_eq_true, beq_iff_eq] at h
-  have := (allIn_eq_true.1 h.2) t (Nat.zero_le _) ht
+  have := (KS.PK.mth_allIn_iff.1 h.2) t (Nat.zero_le _) ht
   simp only [beq_iff_eq] at this
   rw [apT_get _ _ ht, hX _ (hF.basis_lt t ht)] at this
   exact this

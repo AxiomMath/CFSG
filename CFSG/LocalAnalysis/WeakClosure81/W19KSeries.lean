@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E1Sec6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -86,7 +87,7 @@ theorem eOneAmb_sup_mod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {O P₀ τ A : 
     omega
   refine ⟨p, hp, hp2, P₀ ⊔ N, sup_le hPS hNS, ?_, le_sup_right, ?_, ?_, ?_, ?_, hrel'⟩
   · intro s hs
-    exact E1.mem_normalizer_sup (hSP hs) (hSN hs)
+    exact mem_normalizer_sup' (hSP hs) (hSN hs)
   · intro x hx
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left P₀ N (hNS.trans hSP)]
       at hx
@@ -95,7 +96,7 @@ theorem eOneAmb_sup_mod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {O P₀ τ A : 
     obtain ⟨n', hn', hvn⟩ := E1.mul_pow_eq_of_mem_normalizer (O := N) (hSN (hPS hv)) hn (p ^ k)
     exact ⟨k, by rw [hvn]; exact N.mul_mem (hON hk) hn'⟩
   · intro s hs
-    obtain ⟨j, hj⟩ := E1.exists_pow_mem_of_mem_sup hτ hτP hs
+    obtain ⟨j, hj⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hτ hτP hs
     exact ⟨j, Subgroup.mem_sup_left hj⟩
   · intro h
     apply hP₀N

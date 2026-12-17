@@ -8,7 +8,6 @@ import CFSG.RankThree.PartTwo.Sec15.F153L3C2Quot
 import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.B6Offenders
 import CFSG.Quasithin.Background.E2Hyp
@@ -44,7 +43,7 @@ theorem isQuasisimple_bar2 {M L : Subgroup G} (hL : F12.IsComponentModO2 M L) :
     (hq.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq heq))
 
 theorem odd_card_center_bar2 (L : Subgroup G) : Odd (Nat.card (Subgroup.center (Bar2 L))) :=
-  CFSG.RankThree.PartTwo.Sec15.F153L3C2.odd_card_center_of_pCore_eq_bot
-    CFSG.Quasithin.VolI.E54.pCore_two_quotient_eq_bot
+  Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot
+    Quasithin.P1469Two.pCore_two_quotient_eq_bot'
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.McClurg

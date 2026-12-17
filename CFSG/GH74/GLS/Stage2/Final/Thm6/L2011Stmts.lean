@@ -11,7 +11,7 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
   CFSG.GH74.GLS.Stage2.Final.Thm6 CFSG.GH74.GLS.Stage2.Final.Thm6.L20 CFSG.GH74.GLS.Bg
   CFSG.Assembly.LowTwoRank
-open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff bar_mem_conjugate_iff)
+open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff)
 open CFSG.GH74.GLS.Stage2.Final.Thm6.L2012 (F20_conj_mem F20_le_OddCore)
 
 @[expose] def Pkg2010 : Prop :=
@@ -25,25 +25,18 @@ section Basic
 
 variable {G : Type} [Group G]
 
-theorem oddCore_conj_mem (z : G) {c : G} (hc : c ∈ Cen z) {b : G} (hb : b ∈ OddCore z) :
-    c * b * c⁻¹ ∈ OddCore z := by
-  obtain ⟨y', hy', rfl⟩ := hb
-  exact ⟨⟨c, hc⟩ * y' * ⟨c, hc⟩⁻¹, (CFSG.pPrimeCore_normal).conj_mem y' hy' ⟨c, hc⟩, rfl⟩
-
-theorem oddCore_le_Cen (z : G) : OddCore z ≤ Cen z := Subgroup.map_subtype_le _
-
 theorem stab_F0 (z g : G) {c : G} (hc : c ∈ Cen z) (hct : c * zc z g = zc z g * c) {x : G}
     (hx : x ∈ F0 z g) : c * x * c⁻¹ ∈ F0 z g := by
   refine ⟨F20_conj_mem z hc hx.1, ?_⟩
-  have hx2 : g * x * g⁻¹ ∈ OddCore z := bar_mem_conjugate_iff.1 hx.2
+  have hx2 : g * x * g⁻¹ ∈ OddCore z := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx.2
   have hgc : g * c * g⁻¹ ∈ Cen z := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 : c * (g⁻¹ * z * g) = (g⁻¹ * z * g) * c := hct
     calc g * c * g⁻¹ * z = g * (c * (g⁻¹ * z * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * z * g) * c) * g⁻¹ := by rw [h1]
       _ = z * (g * c * g⁻¹) := by group
-  have := oddCore_conj_mem z hgc hx2
-  refine bar_mem_conjugate_iff.2 ?_
+  have := L20.OddCore_norm z hgc hx2
+  refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 ?_
   have e : g * (c * x * c⁻¹) * g⁻¹ = (g * c * g⁻¹) * (g * x * g⁻¹) * (g * c * g⁻¹)⁻¹ := by group
   rw [e]; exact this
 
@@ -73,21 +66,18 @@ theorem two_lt_card_of_sl2 {Y : Type} [Group Y] {q : ℕ} (h : HasSL2Model Y (fu
   have : 4 ≤ q := hq
   nlinarith [Nat.sub_add_cancel (show 1 ≤ q ^ 2 from Nat.one_le_pow _ _ (by omega))]
 
-theorem barOf_mono' {z : G} {X Y : Subgroup G} (h : X ≤ Y) : barOf z X ≤ barOf z Y :=
-  Subgroup.map_mono (fun _ hx => Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)))
-
 section Pair
 
 variable [Finite G] {z : G} {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)} {K₁ K₂ : Subgroup G}
 
 theorem LC_decomp (hP : Stage1Pair G z S q L₁ L₂) (hK : CompData z K₁ K₂ L₁ L₂) {l : G} (hl : l ∈ LC z) :
     ∃ a ∈ OddCore z, ∃ k ∈ Em (Cen z), l = a * k := by
-  have hlC : l ∈ Cen z := LC_le_Cen z hl
+  have hlC : l ∈ Cen z := Stage1.Main.lc_le_cen z hl
   have hb : toBar z ⟨l, hlC⟩ ∈ LBar z := ⟨⟨l, hlC⟩, Subgroup.mem_subgroupOf.mpr hl, rfl⟩
   have hK₁ : K₁ ≤ Em (Cen z) := hK.layer ▸ le_sup_left
   have hK₂ : K₂ ≤ Em (Cen z) := hK.layer ▸ le_sup_right
-  have hL₁ : L₁ ≤ barOf z (Em (Cen z)) := hK.bar₁ ▸ barOf_mono' hK₁
-  have hL₂ : L₂ ≤ barOf z (Em (Cen z)) := hK.bar₂ ▸ barOf_mono' hK₂
+  have hL₁ : L₁ ≤ barOf z (Em (Cen z)) := hK.bar₁ ▸ L2012.barOf_mono hK₁
+  have hL₂ : L₂ ≤ barOf z (Em (Cen z)) := hK.bar₂ ▸ L2012.barOf_mono hK₂
   rw [← hP.prod.1] at hb
   have hb' := sup_le hL₁ hL₂ hb
   obtain ⟨k, hkC, hkE, hk⟩ := bar_mem_barOf_iff.1 hb'
@@ -167,7 +157,7 @@ theorem lemma20_11_of_parts (hP : Pkg2010) (h5 : L2011S5) : Lemma20_11 := by
   have h4a : pLayerOf 2 (Cen z) = Em (Cen z) := hF.ctx.thm4.1
   obtain ⟨K₁, K₂, hK⟩ := exists_compData hpair h4a
   have hAH : ∀ a ∈ OddCore z, a ∈ H0 z g' := fun a ha =>
-    mem_H0_of_cen_comm z g' (oddCore_le_Cen z ha) (hcenA a ha)
+    mem_H0_of_cen_comm z g' (L20.OddCore_le_Cen z ha) (hcenA a ha)
   have hEH : ∀ e ∈ Em (Cen z), e ∈ H0 z g' := by
     intro e he
     have hcommE : ∀ e' ∈ Em (Cen z), ∀ x ∈ F0 z g', e' * x * e'⁻¹ = x := fun e' he' x hx => by
@@ -202,7 +192,7 @@ theorem lemma20_11_of_parts (hP : Pkg2010) (h5 : L2011S5) : Lemma20_11 := by
       rw [eq_top_iff]
       intro x _
       have hx : x ∈ F0 z g' := by rw [h1]; trivial
-      exact oddCore_le_Cen z (F20_le_OddCore z hx.1)
+      exact L20.OddCore_le_Cen z (F20_le_OddCore z hx.1)
   have hEq : H0 z g' = Cen z := by
     rcases hmax.1.le_iff.1 hCH with h | h
     · exact absurd h hHne

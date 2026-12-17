@@ -170,7 +170,7 @@ theorem phi_eq_one_iff (K : Subgroup G) {s : G} (hs : s ∈ normalizer (K : Set 
     obtain ⟨k, rfl⟩ := hatMk_surjective K x
     rw [phi_mk, MulAut.one_apply]
     have h1 := hc (k : G)⁻¹ (inv_mem k.2)
-    have hmem : ⁅(k : G)⁻¹, s⁆ ∈ K := TwoThin.pPrimeCoreOf_le K h1
+    have hmem : ⁅(k : G)⁻¹, s⁆ ∈ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K h1
     have e : (⟨s * k * s⁻¹, (mem_normalizer_iff.mp hs k).mp k.2⟩ : ↥K) =
         k * ⟨⁅(k : G)⁻¹, s⁆, hmem⟩ := by
       apply Subtype.ext

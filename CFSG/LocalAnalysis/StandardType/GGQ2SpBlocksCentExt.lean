@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksCent
 public import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -93,18 +95,9 @@ theorem tau_mem_blockGroup_extension [Finite K] [CharP K 2] (hK : Nat.card K = 2
   exact ycode_le_blockGroup ζ (.zero (PlaneRaw.Code.extSupport e))
     (tau_mem_ycode_zero hK hζ fun i hi => hv i (by simpa using hi))
 
-private theorem zmod3_mul_self {a : ZMod 3} (ha : a ≠ 0) : a * a = 1 := by
-  revert a
-  decide
-
 private theorem zmod3_mul_of_eq {a b : ZMod 3} (ha : a ≠ 0) (h : a = b) : a * b = 1 := by
   rw [← h]
-  exact zmod3_mul_self ha
-
-private theorem zmod3_mul_of_ne {a b : ZMod 3} (ha : a ≠ 0) (hb : b ≠ 0) (h : a ≠ b) :
-    a * b = -1 := by
-  revert a b
-  decide
+  exact sign_sq ha
 
 theorem sl2W_conj_zeta [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     {ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K} (hζ : Function.Injective ζ)
@@ -139,10 +132,10 @@ theorem swapVec_swapVec {m : ℕ} {e : PlaneRaw.V m} {i j : Fin m} (hij : i ≠ 
   funext k
   by_cases hki : k = i
   · rw [hki, swapVec_apply_fst e hij, swapVec_apply_snd]
-    linear_combination (e j * e j * u i) * zmod3_mul_self hei + u i * zmod3_mul_self hej
+    linear_combination (e j * e j * u i) * sign_sq hei + u i * sign_sq hej
   · by_cases hkj : k = j
     · rw [hkj, swapVec_apply_snd, swapVec_apply_fst e hij]
-      linear_combination (e j * e j * u j) * zmod3_mul_self hei + u j * zmod3_mul_self hej
+      linear_combination (e j * e j * u j) * sign_sq hei + u j * sign_sq hej
     · rw [swapVec_apply_of_ne e hki hkj, swapVec_apply_of_ne e hki hkj]
 
 theorem swapVec_self {m : ℕ} {e : PlaneRaw.V m} {i j : Fin m} (hij : i ≠ j) (hei : e i ≠ 0)
@@ -150,10 +143,10 @@ theorem swapVec_self {m : ℕ} {e : PlaneRaw.V m} {i j : Fin m} (hij : i ≠ j) 
   funext k
   by_cases hki : k = i
   · rw [hki, swapVec_apply_fst e hij]
-    linear_combination e i * zmod3_mul_self hej
+    linear_combination e i * sign_sq hej
   · by_cases hkj : k = j
     · rw [hkj, swapVec_apply_snd]
-      linear_combination e j * zmod3_mul_self hei
+      linear_combination e j * sign_sq hei
     · rw [swapVec_apply_of_ne e hki hkj]
 
 theorem swapVec_single {m : ℕ} {e : PlaneRaw.V m} {i j : Fin m} (hij : i ≠ j) (hei : e i ≠ 0) :
@@ -164,7 +157,7 @@ theorem swapVec_single {m : ℕ} {e : PlaneRaw.V m} {i j : Fin m} (hij : i ≠ j
       mul_zero]
   · by_cases hkj : k = j
     · rw [hkj, swapVec_apply_snd, Pi.single_eq_same, Pi.single_eq_same]
-      linear_combination e j * zmod3_mul_self hei
+      linear_combination e j * sign_sq hei
     · rw [swapVec_apply_of_ne e hki hkj, Pi.single_eq_of_ne hki, Pi.single_eq_of_ne hkj]
 
 theorem update_update_swapVec {m : ℕ} (e : PlaneRaw.V m) (i j : Fin m) (u : PlaneRaw.V m) :
@@ -195,7 +188,7 @@ theorem extSwap_conj_lam_fst [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   unfold extSwap
   split_ifs with h
   · rw [rho_conj_lam_fst, zmod3_mul_of_eq hei h, one_mul]
-  · rw [zmod3_mul_of_ne hei hej h, neg_one_mul, ← sl2W_conj_zeta hK hζ]
+  · rw [pcg_neg hei hej h, neg_one_mul, ← sl2W_conj_zeta hK hζ]
     calc lam i sl2W * lam j sl2W * rho i j hij sl2W * lam i (ζ (Multiplicative.ofAdd a)) *
           (lam i sl2W * lam j sl2W * rho i j hij sl2W)⁻¹
         = lam i sl2W * (lam j sl2W * (rho i j hij sl2W * lam i (ζ (Multiplicative.ofAdd a)) *
@@ -213,7 +206,7 @@ theorem extSwap_conj_lam_snd [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   unfold extSwap
   split_ifs with h
   · rw [rho_conj_lam_snd, zmod3_mul_of_eq hei h, one_mul]
-  · rw [zmod3_mul_of_ne hei hej h, neg_one_mul, ← sl2W_conj_zeta hK hζ]
+  · rw [pcg_neg hei hej h, neg_one_mul, ← sl2W_conj_zeta hK hζ]
     calc lam i sl2W * lam j sl2W * rho i j hij sl2W * lam j (ζ (Multiplicative.ofAdd a)) *
           (lam i sl2W * lam j sl2W * rho i j hij sl2W)⁻¹
         = lam i sl2W * (lam j sl2W * (rho i j hij sl2W * lam j (ζ (Multiplicative.ofAdd a)) *
@@ -291,7 +284,7 @@ theorem tau_commute_ycode_extension_of
   have hzero : ∀ i ∈ PlaneRaw.Code.extSupport e, (u - (e i₀ * u i₀) • e) i = 0 := by
     intro i hi
     have h := (PlaneRaw.mem_centExt e u).mp hu i hi i₀ ((PlaneRaw.mem_extSupport e i₀).mpr hi₀)
-    have hsq := zmod3_mul_self ((PlaneRaw.mem_extSupport e i).mp hi)
+    have hsq := sign_sq ((PlaneRaw.mem_extSupport e i).mp hi)
     simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     linear_combination e i * h - u i * hsq
   have hdec : tau ζ m u = tau ζ m e ^ (e i₀ * u i₀).val * tau ζ m (u - (e i₀ * u i₀) • e) := by
@@ -338,8 +331,8 @@ theorem centExt_of_tau_commute_ycode [Finite K] [CharP K 2] (hK : Nat.card K = 2
   have hv := congrFun (tau_injective hζ m hconj) i
   rw [swapVec_apply_fst e hij, swapVec_apply_fst e hjk, swapVec_apply_of_ne e hki hkj,
     swapVec_apply_snd] at hv
-  linear_combination (-(e i)) * hv + (e j * u j * e j * e j * e k * e k) * zmod3_mul_self hei +
-    (e j * u j * e k * e k) * zmod3_mul_self hej + (e j * u j) * zmod3_mul_self hek
+  linear_combination (-(e i)) * hv + (e j * u j * e j * e j * e k * e k) * sign_sq hei +
+    (e j * u j * e k * e k) * sign_sq hej + (e j * u j) * sign_sq hek
 
 theorem tau_sub_single_mem_ycode [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     {ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K} (hζ : Function.Injective ζ)
@@ -379,12 +372,12 @@ theorem eq_sum_of_mem_insideExt {m : ℕ} {e u : PlaneRaw.V m} {i₀ : Fin m} (h
     have hs : ∑ k ∈ (PlaneRaw.Code.extSupport e).erase i₀, e k * u k = -(e i₀ * u i₀) := by
       linear_combination herase
     rw [hs]
-    linear_combination (-(u i₀)) * zmod3_mul_self hi₀
+    linear_combination (-(u i₀)) * sign_sq hi₀
   · simp only [Pi.single_apply, hl, ite_false, sub_zero]
     by_cases hlT : l ∈ PlaneRaw.Code.extSupport e
     · rw [Finset.sum_eq_single l]
       · rw [ite_eq_left rfl]
-        linear_combination (-(u l)) * zmod3_mul_self ((PlaneRaw.mem_extSupport e l).mp hlT)
+        linear_combination (-(u l)) * sign_sq ((PlaneRaw.mem_extSupport e l).mp hlT)
       · intro k _ hkl
         rw [ite_eq_right (Ne.symm hkl), mul_zero]
       · intro h
@@ -546,11 +539,6 @@ theorem coe_normSL_mul_inv (x : ZMod 3) :
   ((normSL (e a) : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) * planeBlock g a b *
     (((normSL (e b))⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)
 
-private theorem mul_conj_mul {A B N N' L R : Matrix (Fin 2) (Fin 2) K} (h : N' * N = 1) :
-    L * (A * B) * R = L * A * N' * (N * B * R) := by
-  rw [show A * B = A * (N' * N) * B by rw [h, Matrix.mul_one]]
-  simp only [Matrix.mul_assoc]
-
 theorem normBlock_mul {m : ℕ} (e : PlaneRaw.V m) {g : ↥(StatedSp m K)}
     (hg : g ∈ levi m (PlaneRaw.Code.extSupport e))
     (h : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) {a : Fin m}
@@ -588,7 +576,7 @@ theorem zeta_one_entries [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     ((ζ (Multiplicative.ofAdd 1) : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)
     with hA
   have hxx : ∀ x : K, x * x = x := fun x => by
-    rcases eq_zero_or_eq_one hK x with hx | hx <;> rw [hx] <;> simp
+    rcases eq_zero_or_one_of_card_two hK x with hx | hx <;> rw [hx] <;> simp
   have h00 : A 0 0 * A 0 0 + A 0 1 * A 1 0 + A 0 0 = 1 := by
     have := congrFun (congrFun hsq 0) 0
     simpa [Matrix.mul_apply, Fin.sum_univ_two] using this
@@ -598,10 +586,10 @@ theorem zeta_one_entries [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   have hbc : A 0 1 * A 1 0 = 1 := by
     rw [hxx, add_comm (A 0 0) _, add_assoc, CharTwo.add_self_eq_zero, add_zero] at h00
     exact h00
-  have hb : A 0 1 = 1 := (eq_zero_or_eq_one hK _).resolve_left fun h0 => by
+  have hb : A 0 1 = 1 := (eq_zero_or_one_of_card_two hK _).resolve_left fun h0 => by
     rw [h0, zero_mul] at hbc
     exact zero_ne_one hbc
-  have hc : A 1 0 = 1 := (eq_zero_or_eq_one hK _).resolve_left fun h0 => by
+  have hc : A 1 0 = 1 := (eq_zero_or_one_of_card_two hK _).resolve_left fun h0 => by
     rw [h0, mul_zero] at hbc
     exact zero_ne_one hbc
   refine ⟨hb, hc, ?_⟩
@@ -666,17 +654,6 @@ theorem mem_zAlg_of_commute [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   exact Subalgebra.add_mem _ (Subalgebra.smul_mem _ (Subalgebra.one_mem _) _)
     (Subalgebra.smul_mem _ (Algebra.subset_adjoin (Set.mem_singleton _)) _)
 
-private theorem conj_commute {Na Na' Nb Nb' B Za Zb Z : Matrix (Fin 2) (Fin 2) K}
-    (ha : Na' * Na = 1) (hb : Nb' * Nb = 1) (hZa : Na * Za * Na' = Z) (hZb : Nb * Zb * Nb' = Z)
-    (hB : B * Zb = Za * B) : Na * B * Nb' * Z = Z * (Na * B * Nb') := by
-  calc Na * B * Nb' * Z = Na * B * Nb' * (Nb * Zb * Nb') := by rw [hZb]
-    _ = Na * B * (Nb' * Nb) * Zb * Nb' := by simp only [Matrix.mul_assoc]
-    _ = Na * (B * Zb) * Nb' := by rw [hb, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    _ = Na * (Za * B) * Nb' := by rw [hB]
-    _ = Na * Za * (Na' * Na) * B * Nb' := by rw [ha, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    _ = (Na * Za * Na') * (Na * B * Nb') := by simp only [Matrix.mul_assoc]
-    _ = Z * (Na * B * Nb') := by rw [hZa]
-
 theorem normBlock_commute [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     {ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K} (hζ : Function.Injective ζ)
     {m : ℕ} {e : PlaneRaw.V m} {g : ↥(StatedSp m K)} (hg : g * tau ζ m e = tau ζ m e * g)
@@ -692,9 +669,9 @@ theorem normBlock_commute [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   simp only [planeBlock_mul_planeMat, planeBlock_planeMat_mul] at hB
   have hZa := coe_normSL_conj_zeta hK hζ ha (e a)
   have hZb := coe_normSL_conj_zeta hK hζ hb (e b)
-  rw [zmod3_mul_self ha] at hZa
-  rw [zmod3_mul_self hb] at hZb
-  exact conj_commute (coe_normSL_inv_mul _) (coe_normSL_inv_mul _) hZa hZb hB
+  rw [sign_sq ha] at hZa
+  rw [sign_sq hb] at hZb
+  exact conj_commute' (coe_normSL_inv_mul _) (coe_normSL_inv_mul _) hZa hZb hB
 
 theorem zeta_mem_zAlg (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K)
     (x : Multiplicative (ZMod 3)) :

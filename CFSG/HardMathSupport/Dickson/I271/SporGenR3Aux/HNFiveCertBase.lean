@@ -191,7 +191,7 @@ noncomputable def hn5Q : JH := g3J ^ 29 * hn5C * g3J * hn5C * g3J ^ 29
 
 theorem matJ_hn5Q :
     matJ hn5Q = matJ g3J ^ 29 * matJ hn5C * matJ g3J * matJ hn5C * matJ g3J ^ 29 := by
-  simp only [hn5Q, matJ_mul, matJ_pow]
+  simp only [hn5Q, matJ_mul, CFSG.Sporadic.HNSchreier.matJ_pow]
 
 theorem cWord_letters : ∀ l ∈ cWord, l = 1 ∨ l = 2 := by decide
 

@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.A3Aut.SBF4
 public import CFSG.Milestones.ASVolI.A2OddAut
 public import CFSG.Milestones.ASVolI.A3Aut.Fam
 public import CFSG.Milestones.ASVolI.A3Aut.Util
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,14 +39,6 @@ theorem burnsideAut_c5F4_map_fieldAut_U (σ : K ≃+* K) :
   change (F4.reeGammaFieldAutHom K a σ * F4.reeGammaFieldAutHom K a σ⁻¹) x = x
   rw [← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
 
-theorem burnsideAut_c5F4_fieldAut_injective (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    Function.Injective (F4.reeGammaFieldAutHom K a) := by
-  rw [injective_iff_map_eq_one]
-  intro σ hσ
-  refine (CFSG.RankThree.PartTwo.KFacts.largeRee_automorphism_normal_form ha hK).2 σ ?_
-  rw [← reeGammaFieldAutHom_apply, hσ]
-  exact ⟨1, map_one _⟩
-
 theorem burnsideAut_a315_2F4 {G : Type} [Group G] {L T B : Subgroup G}
     (h : CFSG.Quasithin.A315Hyp L T B) {n : ℕ} (hodd : Odd n) (h3 : 3 ≤ n)
     (hL : CFSG.Quasithin.Is2F4 n ↥L) : ChA.A315Case5Concrete L T B := by
@@ -56,7 +49,7 @@ theorem burnsideAut_a315_2F4 {G : Type} [Group G] {L T B : Subgroup G}
   obtain ⟨-, a, hna, K, _, _, hK, ⟨e₀⟩⟩ := id hL
   subst hna
   have ha : 1 ≤ a := by omega
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : CharP K F4.prime := (inferInstance : CharP K 2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (ModGL F4.tag K) := finite_modGL
@@ -96,7 +89,7 @@ theorem burnsideAut_a315_2F4 {G : Type} [Group G] {L T B : Subgroup G}
       apply Subtype.ext
       rw [hκ]
   have hUsyl := burnsideAut_isSylowTwoOf_reeFixedPosUnipotent (K := K) a
-  obtain ⟨e, he⟩ := burnsideAut_exists_equiv_sylow (e₀.trans κ)
+  obtain ⟨e, he⟩ := Quasithin.Stellmacher.L3YC.exists_iso_sylow_eq (e₀.trans κ)
     (burnsideAut_isSylowTwoOf_subgroupOf h.sylow) hUsyl
   have hMZ := burnsideAut_c5_center_eq_bot h e
   have hcard := card_ringAut_and_isCyclic Nat.prime_two K hK
@@ -109,7 +102,7 @@ theorem burnsideAut_a315_2F4 {G : Type} [Group G] {L T B : Subgroup G}
   · exact burnsideAut_map_inn_le_innDiag e
   · rintro _ ⟨σ, rfl⟩ _ ⟨τ, rfl⟩
     rw [← map_mul, ← map_mul, ringAut_mul_comm K σ τ]
-  · have := burnsideAut_inn_normal' (F4.reeGamma K a)
+  · have := normal_range_conj (F4.reeGamma K a)
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   · rw [eq_bot_iff]
@@ -117,14 +110,14 @@ theorem burnsideAut_a315_2F4 {G : Type} [Group G] {L T B : Subgroup G}
     rw [hNF.2 σ hI, map_one]
     exact Subgroup.one_mem _
   · rintro _ ⟨σ, rfl⟩
-    exact burnsideAut_mem_normalizer_map_conj' (burnsideAut_c5F4_map_fieldAut_U σ)
+    exact burnsideAut_mem_normalizer_map_conj (burnsideAut_c5F4_map_fieldAut_U σ)
   · intro b _
     obtain ⟨x, β, hxβ⟩ := hNF.1 (MulAut.congr e (MulAut.conjNormal b))
     rw [hxβ]
     exact Subgroup.mul_mem_sup ⟨x, rfl⟩ ⟨β, rfl⟩
   · intro ε hε F hF _ _
     obtain ⟨hcyc, hdvd, σ, -, hpin⟩ := burnsideAut_pinned_of_field (F4.reeGammaFieldAutHom K a)
-      (burnsideAut_c5F4_fieldAut_injective ha hK) hcard.2 κ.symm hUsyl
+      (StandardType.gff_reeGammaFieldAutHom_injective ha hK) hcard.2 κ.symm hUsyl
       burnsideAut_c5F4_map_fieldAut_U
       (fun σ mg => ∀ g : ↥⁅H, H⁆, ∃ g' : ↥⁅H, H⁆,
           (g' : ModGL Tag.F4 K) = Units.map (entrywiseHom (σ : K →+* K)) (g : ModGL Tag.F4 K) ∧

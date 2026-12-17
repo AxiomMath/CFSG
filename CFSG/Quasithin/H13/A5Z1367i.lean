@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5Z1367g
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -77,17 +78,9 @@ theorem factSylowNormS5 : FactSylowNormS5 := by
   exact hne (A5SN.key (φ x) ((Subgroup.mem_normalizer_iff.mp hy _).mp ⟨1, rfl⟩)
     ((Subgroup.mem_normalizer_iff.mp hy _).mp ⟨4, rfl⟩) hpow)
 
-theorem not_three_dvd_two_pow_sub_one {m : ℕ} (hm : Odd m) : ¬ 3 ∣ 2 ^ m - 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  have h1 : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * k + 1) = x at h1 ⊢
-  omega
-
 theorem factSylowNormSL3 : FactSylowNormSL3 := by
   intro F _ _ m hm hF
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have h3 : ¬ 3 ∣ Nat.card F - 1 := hF ▸ not_three_dvd_two_pow_sub_one hm
   have hSL : ∀ P : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F), IsPGroup 2 P →
       ¬ 2 ∣ P.index → ∀ x ∈ Subgroup.normalizer (P : Set (Matrix.SpecialLinearGroup (Fin 3) F)),

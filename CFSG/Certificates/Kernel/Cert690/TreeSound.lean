@@ -8,17 +8,13 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.KC.C690
 
 open CFSG.KC.Enum
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
 
 @[expose] def IT.toList : IT → List (Nat × Nat)
   | .leaf => []
@@ -91,21 +87,6 @@ theorem lookup_none {L : List (Nat × Nat)} {x : Nat} (h : ∀ a ∈ L, a.1 ≠ 
     have hk : x ≠ k := fun e => h _ List.mem_cons_self e.symm
     rw [lookup_cons', ite_eq_right hk]
     exact ih fun b hb => h b (List.mem_cons_of_mem _ hb)
-
-theorem mem_of_lookup {L : List (Nat × Nat)} {x v : Nat} (h : L.lookup x = some v) :
-    (x, v) ∈ L := by
-  induction L with
-  | nil => exact absurd h (by simp)
-  | cons a L ih =>
-    obtain ⟨k, w⟩ := a
-    rw [lookup_cons'] at h
-    by_cases hx : x = k
-    · rw [ite_eq_left hx] at h
-      cases h
-      subst hx
-      exact List.mem_cons_self
-    · rw [ite_eq_right hx] at h
-      exact List.mem_cons_of_mem _ (ih h)
 
 theorem find_eq_lookup : ∀ (t : IT), t.toList.Pairwise (fun a b => a.1 < b.1) →
     ∀ x d, t.find x d = (t.toList.lookup x).getD d
@@ -261,7 +242,7 @@ theorem sortedK_pairwise : ∀ (l : List (Nat × Nat)), sortedK l = true →
   | [_], _ => List.pairwise_singleton _ _
   | a :: b :: rest, h => by
     have h' : (Nat.blt a.1 b.1 && sortedK (b :: rest)) = true := by
-      rw [← bAnd_eq]
+      rw [← gcBA]
       exact h
     rw [Bool.and_eq_true, Nat.blt_eq] at h'
     have ih := sortedK_pairwise (b :: rest) h'.2
@@ -274,7 +255,7 @@ theorem ixAllK_cons (T : IT) (n x : Nat) (E : List Nat) (s : Nat) :
     ixAllK T n (x :: E) s = (Nat.beq (T.find x n) s && ixAllK T n E (s + 1)) := by
   show strictB s (fun i => Bool.rec (motive := fun _ => Bool) false (ixAllK T n E (Nat.succ i))
     (Nat.beq (T.find x n) i)) = _
-  rw [strictB_eq, bAnd_eq]
+  rw [gcSB, gcBA]
 
 theorem ixAllK_spec (T : IT) (n : Nat) (E : List Nat) :
     ∀ s, ixAllK T n E s = true → ∀ i (h : i < E.length), T.find E[i] n = s + i := by
@@ -294,7 +275,7 @@ theorem ixAllK_spec (T : IT) (n : Nat) (E : List Nat) :
 theorem find_idxT_eq_idxOf {S : List (Nat × Nat)} {E : List Nat} (h : ixOK S E = true) :
     E.Nodup ∧ ∀ c, (idxT S).find c E.length = E.idxOf c := by
   unfold ixOK at h
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq] at h
+  simp only [gcBA, Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq] at h
   obtain ⟨⟨hs, hlen, hmax⟩, hall⟩ := h
   have hp := sortedK_pairwise S hs
   have hf : ∀ c, (idxT S).find c E.length = (S.lookup c).getD E.length :=

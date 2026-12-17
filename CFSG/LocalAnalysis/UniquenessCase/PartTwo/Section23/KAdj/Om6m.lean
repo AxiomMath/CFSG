@@ -26,24 +26,23 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -91,7 +90,7 @@ theorem kAdj_model_om6m_tail {K : Type} [Field K] [Finite K] [CharP K 2] {b c : 
     (hord : orderOf t = r) :
     KAdjConcl (Hinf (orthParab 2 (minusTailForm K b c) ![0, 1])) t r (2 * n) := by
   obtain ⟨htα, htQ⟩ := Subgroup.mem_inf.mp ht
-  have htαQ : t ∈ orthParab 2 (minusTailForm K b c) ![0, 2] := uc22p21c_Hinf_le _ htα
+  have htαQ : t ∈ orthParab 2 (minusTailForm K b c) ![0, 2] := uc22s209_hinf_le _ htα
   have htB : t ∈ (tailBorel 2 (minusTailForm K b c)).subgroupOf
       (orthElementaryGroup (quadTail 2 (minusTailForm K b c))) := by
     rw [← om6m_orthParab_inf_eq_tailBorel]

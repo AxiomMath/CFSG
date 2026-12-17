@@ -30,7 +30,7 @@ theorem inner_of_map_flagStabilizer (hk : 3 ≤ k)
   have hAA : (A : Matrix (Fin k) (Fin k) (ZMod 2)) * ((A⁻¹ : GL (Fin k) (ZMod 2)) :
       Matrix (Fin k) (Fin k) (ZMod 2)) = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have hdet : (A : Matrix (Fin k) (Fin k) (ZMod 2)).det = 1 := SLk.det_eq_one_of_mul_eq_one hAA
+  have hdet : (A : Matrix (Fin k) (Fin k) (ZMod 2)).det = 1 := detOne_of_mul_eq_one hAA
   rcases h with h | h
   ·
     set x : SpecialLinearGroup (Fin k) (ZMod 2) := ⟨A, hdet⟩ with hxdef
@@ -61,7 +61,7 @@ theorem inner_of_map_flagStabilizer (hk : 3 ≤ k)
           inv_mul_cancel, Units.val_one, mul_one]
       refine ⟨_, SLk.transpose_inv_mulVec_mem hik.le hg₀i hv, ?_⟩
       rw [MulEquiv.coe_toMonoidHom]
-      simp only [LinearEquiv.coe_coe, heA_apply]
+      simp only [LinearEquiv.coe_toLinearMap, heA_apply]
       exact key.symm
     have hWr : finrank (ZMod 2) W = k - i := by
       rw [hW, LinearEquiv.finrank_map_eq, SLk.finrank_coflag hik.le]

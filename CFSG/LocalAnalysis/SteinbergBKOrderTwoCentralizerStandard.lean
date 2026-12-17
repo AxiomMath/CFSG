@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.StandardCriterion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,16 +12,6 @@ namespace CFSG.LocalAnalysis.SteinbergBK
 open Subgroup
 
 variable {F : Type*} [Group F]
-
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two {a x : F} (ha : orderOf a = 2)
-    (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, ha]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
 
 theorem eq_of_sylow_map_le {p : ℕ} [Fact p.Prime] {H R T : Subgroup F} (S : Sylow p H)
     (hS : (S : Subgroup H).map H.subtype = T) (hR : IsPGroup p R) (hTR : T ≤ R) (hRH : R ≤ H) :
@@ -30,20 +23,6 @@ theorem eq_of_sylow_map_le {p : ℕ} [Fact p.Prime] {H R T : Subgroup F} (S : Sy
     exact hTR (hS ▸ mem_map_of_mem H.subtype hx)
   have h3 := S.maximal_isPGroup.eq_of_ge h1 h2
   rw [← hS, ← h3, map_subgroupOf_eq_of_le hRH]
-
-theorem map_conj_eq_self_of_mem_centralizer {J : Subgroup F} {k : F}
-    (hk : k ∈ centralizer (J : Set F)) : J.map (MulAut.conj k).toMonoidHom = J := by
-  have hfix : ∀ x ∈ J, MulAut.conj k x = x := by
-    intro x hx
-    rw [MulAut.conj_apply, ← mem_centralizer_iff.mp hk x hx, mul_inv_cancel_right]
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    change MulAut.conj k x ∈ J
-    rw [hfix x hx]
-    exact hx
-  · intro hy
-    exact ⟨y, hy, hfix y hy⟩
 
 theorem quasisimple_involution_centralizer_order_two_standard [Finite F] {J : Subgroup F}
     (hJ : CFSG.Assembly.IsQuasisimple J)
@@ -82,7 +61,7 @@ theorem quasisimple_involution_centralizer_order_two_standard [Finite F] {J : Su
     have hzR : ((z : Q) : F) ∈ zpowers a :=
       hR ▸ ⟨(z : Q).2, mem_centralizer_singleton_iff.mpr (hcomm a haQ').symm⟩
     have hza : ((z : Q) : F) = a := by
-      rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ha hzR with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ha hzR with h | h
       · exact absurd (Subtype.ext (Subtype.ext h)) hz
       · exact h
     have hQC : Q ≤ centralizer ({a} : Set F) := by
@@ -132,7 +111,7 @@ theorem quasisimple_involution_centralizer_order_two_standard [Finite F] {J : Su
       exact ⟨⟨x, (zpowers_le.mpr hb) hx⟩, hTb (by rw [mem_comap]; exact hx), rfl⟩
     have heq := eq_of_le_of_card_ge hbTf (by rw [hTf2, Nat.card_zpowers, hb2])
     have hcmem : (h : F) * a * (h : F)⁻¹ ∈ zpowers b := heq ▸ ⟨_, hc, rfl⟩
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hb2 hcmem with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hb2 hcmem with h1 | h1
     · exfalso
       apply ha1
       have h2 : (h : F)⁻¹ * ((h : F) * a * (h : F)⁻¹) * (h : F) = a := by group
@@ -160,7 +139,7 @@ theorem quasisimple_involution_centralizer_order_two_standard [Finite F] {J : Su
     obtain ⟨k, hk, hkt⟩ := stepD t ht ht2
     have h1 := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_conj hcomp k⁻¹
     rw [CFSG.LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton, inv_inv, hkt,
-      map_conj_eq_self_of_mem_centralizer (B.inv_mem hk)] at h1
+      map_conj_eq_of_le_centralizer (B.inv_mem hk)] at h1
     exact h1
   exact ⟨⟨Sa, hSaeq⟩, stepD,
     (CFSG.LocalAnalysis.ComponentInitial.involution_component_standard_criterion hJ heven

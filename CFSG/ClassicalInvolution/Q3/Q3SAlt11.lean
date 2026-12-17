@@ -113,18 +113,18 @@ theorem smallFix_no_involution {t : alternatingGroup (Fin 11)} (ht : t ∈ small
   have hZ : orderOf (t : Perm (Fin 11)) = 2 := by rw [Subgroup.orderOf_coe]; exact h2
   have hs : Perm.sign (t : Perm (Fin 11)) = 1 := Perm.mem_alternatingGroup.mp t.2
   obtain ⟨m, -, hc⟩ := even_of_sign_eq_one hZ hs
-  have hsub : (t : Perm (Fin 11)).support ⊆ Finset.univ.filter fun x : Fin 11 => 8 ≤ x.val := by
+  have hsub : (t : Perm (Fin 11)).supportFinset ⊆ Finset.univ.filter fun x : Fin 11 => 8 ≤ x.val := by
     intro x hx
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
     by_contra hlt
     push Not at hlt
-    exact (Perm.mem_support.1 hx) (ht x hlt)
+    exact (Perm.mem_supportFinset_iff.1 hx) (ht x hlt)
   have hle := Finset.card_le_card hsub
   have h3 : (Finset.univ.filter fun x : Fin 11 => 8 ≤ x.val).card = 3 := by decide +kernel
   have hm0 : m = 0 := by omega
-  have hsupp : (t : Perm (Fin 11)).support = ∅ := Finset.card_eq_zero.1 (by omega)
-  have ht1 : (t : Perm (Fin 11)) = 1 := Perm.support_eq_empty_iff.1 hsupp
+  have hsupp : (t : Perm (Fin 11)).supportFinset = ∅ := Finset.card_eq_zero.1 (by omega)
+  have ht1 : (t : Perm (Fin 11)) = 1 := Perm.supportFinset_eq_empty_iff.1 hsupp
   have : orderOf (t : Perm (Fin 11)) = 1 := by rw [ht1]; exact orderOf_one
   omega
 
@@ -186,7 +186,7 @@ theorem noWeakClassical3At_zStd_eleven (h8 : 8 ≤ 11) : NoWeakClassical3At (zSt
     (fun h1 => witA_prod_ne_z h8 (congrArg Subtype.val h1))
 
 theorem noWeakClassical3At_alternating_eleven {z : alternatingGroup (Fin 11)} (hz : orderOf z = 2)
-    (hs : ((z : alternatingGroup (Fin 11)) : Perm (Fin 11)).support.card = 8) :
+    (hs : ((z : alternatingGroup (Fin 11)) : Perm (Fin 11)).supportFinset.card = 8) :
     NoWeakClassical3At z := by
   have h8 : 8 ≤ 11 := by norm_num
   obtain ⟨c, hc⟩ := exists_conj_zStd h8 hz hs

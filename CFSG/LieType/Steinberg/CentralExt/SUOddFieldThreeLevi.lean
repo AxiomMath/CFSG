@@ -16,28 +16,6 @@ section Block
 
 variable {r n : ℕ} {e : Fin r → Fin n}
 
-theorem isBlkOn_mul {M N : Matrix (Fin n) (Fin n) F} (hM : IsBlkOn e M) (hN : IsBlkOn e N) :
-    IsBlkOn e (M * N) := by
-  intro a b hab
-  rcases hab with ha | hb
-  · have h1 : (M * N) a b = ((1 : Matrix (Fin n) (Fin n) F) * N) a b := by
-      simp only [Matrix.mul_apply]
-      exact Finset.sum_congr rfl fun t _ => by rw [hM a t (Or.inl ha)]
-    rw [h1, Matrix.one_mul, hN a b (Or.inl ha)]
-  · have h1 : (M * N) a b = (M * (1 : Matrix (Fin n) (Fin n) F)) a b := by
-      simp only [Matrix.mul_apply]
-      exact Finset.sum_congr rfl fun t _ => by rw [hN t b (Or.inr hb)]
-    rw [h1, Matrix.mul_one, hM a b (Or.inr hb)]
-
-theorem isBlkOn_ext {M N : Matrix (Fin n) (Fin n) F} (hM : IsBlkOn e M) (hN : IsBlkOn e N)
-    (h : M.submatrix e e = N.submatrix e e) : M = N := by
-  ext a b
-  by_cases hab : a ∈ Set.range e ∧ b ∈ Set.range e
-  · obtain ⟨⟨i, rfl⟩, ⟨j, rfl⟩⟩ := hab
-    exact congrFun (congrFun h i) j
-  · rw [not_and_or] at hab
-    rw [hM a b hab, hN a b hab]
-
 end Block
 
 section Iota

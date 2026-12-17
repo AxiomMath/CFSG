@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanH154Gen
 public import CFSG.Quasithin.Background.RonanH164Vocab
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -32,18 +33,10 @@ theorem ftc_pattern : ∀ e0 : Fin 2, ∀ e1 : Fin 2, ∀ e2 : Fin 2, ∀ e3 : F
       act10 (nq2Arr u) 78 = 78 ^^^ 128 * (e4 : ℕ) := by
   decide +kernel
 
-theorem ftc_nq2Perm_zero_elt : nq2Elt 0 = 1 := by
-  apply Subtype.ext
-  exact nq2Perm_zero
-
-theorem ftc_xor4 (A B x y : ℕ) : (A ^^^ B) ^^^ (x ^^^ y) = (A ^^^ x) ^^^ (B ^^^ y) := by
-  rw [Nat.xor_assoc A B (x ^^^ y), ← Nat.xor_assoc B x y, Nat.xor_comm B x,
-    Nat.xor_assoc x B y, ← Nat.xor_assoc A x (B ^^^ y)]
-
 theorem ftc_xorLin_sub (a : Array ℕ) (x y : ℕ) :
     act10 a (x ^^^ y) ^^^ (x ^^^ y) = (act10 a x ^^^ x) ^^^ (act10 a y ^^^ y) := by
   rw [xorLin_act10 a x y]
-  exact ftc_xor4 _ _ _ _
+  exact xor_xor_xor _ _ _ _
 
 theorem ftc_F1_all (a : Array ℕ) (ha : ∀ x ∈ w6, act10 a x ^^^ x ∈ combos w1) :
     ∀ m ∈ combos w6, act10 a m ^^^ m ∈ combos w1 := by
@@ -55,9 +48,6 @@ theorem ftc_F1_all (a : Array ℕ) (ha : ∀ x ∈ w6, act10 a x ^^^ x ∈ combo
     show act10 a (x ^^^ y) ^^^ (x ^^^ y) ∈ combos w1
     rw [ftc_xorLin_sub a x y]
     exact xor_mem_combos w1 hx hy
-
-theorem ftc_inv_self (m : ℕ) : (toW 10 m)⁻¹ = toW 10 m :=
-  inv_eq_of_mul_eq_one_right ((toW_xor 10 m m).symm.trans (by rw [Nat.xor_self]; exact toW_zero 10))
 
 theorem ftc_mem_X {g : MulAut W10} (hg : g ∈ rImg Rc NQ2) : ∃ u : Fin 32, g = Rc (nq2Elt u) := by
   obtain ⟨k, hk, rfl⟩ :=
@@ -93,7 +83,7 @@ theorem ftc_clause3 : ∀ g : MulAut W10, g ∈ rImg Rc NQ2 →
   have hu : (u : ℕ) = 0 := ftc_faithful u u.2 hm
   have hu0 : u = 0 := Fin.ext hu
   subst hu0
-  exact (congrArg Rc ftc_nq2Perm_zero_elt).trans (map_one Rc)
+  exact (congrArg Rc nq2Elt_zero_eq).trans (map_one Rc)
 
 theorem ftc_clause4 :
     ∀ h : MulAut W10, h ∈ rImg Rc (MY mog22plus Qstd) →

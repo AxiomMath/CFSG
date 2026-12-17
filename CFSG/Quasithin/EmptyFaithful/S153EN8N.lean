@@ -165,7 +165,7 @@ theorem lemma_n8 (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
     ∃ (DM JM : Subgroup G) (v z : G), N8Data153 cx DM JM v z := by
   obtain ⟨B⟩ := nonempty_barModel cx
   obtain ⟨d, hdM, hd3, hd1, hbd, hsyl, hD3⟩ := exists_gen c B
-  obtain ⟨z, hz⟩ := exists_zpowers_eq_of_card_two (S153E59.card_Z cx)
+  obtain ⟨z, hz⟩ := exists_zpowers_eq_of_card_two (S153E57.Z_card cx)
   refine ⟨Subgroup.zpowers d, Jgp M V₂ d, B.a₁.val, z, ?_⟩
   exact
     { DM_syl := hsyl

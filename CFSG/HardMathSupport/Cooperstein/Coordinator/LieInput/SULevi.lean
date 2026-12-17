@@ -51,7 +51,7 @@ theorem block_decomp_su {Y : Type} [Group Y]
       (C ≠ ⊥ → CFSG.IsQuasisimple ↥(C.map π) ∧
         IsClassicalTwoOrG2 (↥(C.map π) ⧸ Subgroup.center ↥(C.map π))) := by
   obtain ⟨i, hi⟩ := hne
-  have hf1 : 1 ≤ f := one_le_f hF
+  have hf1 : 1 ≤ f := StandardType.ClassicalPosition.fePSU_f_pos hF
   have h4F : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
@@ -123,10 +123,6 @@ open CFSG.LieType.RootSystem
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)
   {n : ℕ}
 
-theorem leviM_mono_of_subset {K : Type} [Group K] {D : UniversalRootDatum K} {J J' : Set (Fin D.rank)}
-    (h : J ⊆ J') : leviM D J ≤ leviM D J' :=
-  iSup₂_le fun _i hi => rankOne_le_leviM (h hi)
-
 theorem leviOb_su {Y : Type} [Group Y]
     (π : SU (unitaryInvolution F 2 f) n →* Y)
     (hker : ∀ z ∈ π.ker, z ∈ Subgroup.center (SU (unitaryInvolution F 2 f) n))
@@ -179,7 +175,7 @@ theorem leviOb_su {Y : Type} [Group Y]
   · intro b
     obtain ⟨p, hp, hne⟩ := hblocks b
     rw [GbU_eq hF hn hp hne]
-    exact leviM_mono_of_subset (D := rootDatum hF n) (by
+    exact leviM_mono_gen (D := rootDatum hF n) (by
       intro k hk
       have := nodesOf_subset (I := I') p
       rw [← hp] at this

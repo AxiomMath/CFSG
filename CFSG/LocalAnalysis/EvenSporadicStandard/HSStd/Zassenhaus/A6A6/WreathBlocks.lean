@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Prod
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.WreathCj
 import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,13 +14,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.A6A6
 open Subgroup CFSG.Open CFSG.EvenSporadicStandard.M24Std
 
 variable {V : Type} [Group V] {G : Type} [Group G] {ρ : G →* MulAut V}
-
-theorem isSimpleGroup_alt6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem exists_noncomm_alt6 : ∃ x y : alternatingGroup (Fin 6), x * y ≠ y * x :=
-  ⟨c5, ⟨Equiv.swap 0 1 * Equiv.swap 0 2, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩,
-    by decide⟩
 
 theorem Config.isSimpleGroup_C (c : Config ρ) : IsSimpleGroup c.C :=
   haveI := isSimpleGroup_alt6
@@ -28,13 +24,13 @@ theorem Config.isSimpleGroup_D (c : Config ρ) : IsSimpleGroup c.D :=
   c.eD.isSimpleGroup
 
 theorem Config.noncomm_C (c : Config ρ) : ∃ x ∈ c.C, ∃ y ∈ c.C, x * y ≠ y * x := by
-  obtain ⟨x, y, h⟩ := exists_noncomm_alt6
+  obtain ⟨x, y, h⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   refine ⟨(c.eC.symm x : G), (c.eC.symm x).2, (c.eC.symm y : G), (c.eC.symm y).2, fun h' => h ?_⟩
   have h'' : c.eC.symm x * c.eC.symm y = c.eC.symm y * c.eC.symm x := Subtype.ext h'
   exact c.eC.symm.injective (by rw [map_mul, map_mul]; exact h'')
 
 theorem Config.noncomm_D (c : Config ρ) : ∃ x ∈ c.D, ∃ y ∈ c.D, x * y ≠ y * x := by
-  obtain ⟨x, y, h⟩ := exists_noncomm_alt6
+  obtain ⟨x, y, h⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   refine ⟨(c.eD.symm x : G), (c.eD.symm x).2, (c.eD.symm y : G), (c.eD.symm y).2, fun h' => h ?_⟩
   have h'' : c.eD.symm x * c.eD.symm y = c.eD.symm y * c.eD.symm x := Subtype.ext h'
   exact c.eD.symm.injective (by rw [map_mul, map_mul]; exact h'')
@@ -61,7 +57,7 @@ theorem Config.C_ne_D (c : Config ρ) : c.C ≠ c.D := by
     rwa [← h, inf_idem] at this
   have h2 := c.card_C_eq_card_D
   have h3 : Nat.card c.C = 360 := by
-    rw [Nat.card_congr c.eC.toEquiv, card_alternatingGroup_six]
+    rw [Nat.card_congr c.eC.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   rw [h1] at h3
   simp at h3
 

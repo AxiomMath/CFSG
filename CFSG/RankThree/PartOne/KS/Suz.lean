@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KS.Combine
 public import CFSG.RankThree.PartOne.KS.Arith
 public import CFSG.RankThree.Native.SuzFiveCentralizers
 public import CFSG.Sporadic.SuzOddCore.SmallAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public section
 
@@ -14,27 +16,6 @@ open Subgroup CFSG CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory CFSG.Spor
 open CFSG.Sporadic.SuzOddCore CFSG.RankThree.Native
 open CFSG.Blueprint.NativeSporadic (Carrier)
 open scoped Pointwise
-
-theorem suz_autModel : AutModel suzM suzT where
-  le := suzM_le_suzT
-  conj_mem := fun _ hx _ hp => suzT_conj_mem_suzM hx hp
-  surj := fun α => by
-    obtain ⟨t, ht⟩ := suzConjT_bijective.2 α
-    refine ⟨t, t.2, fun p => ?_⟩
-    have := congrArg (fun β : MulAut suzM => ((β p : suzM) : Equiv.Perm (Fin 1782))) ht
-    simpa [suzConjT_apply] using this.symm
-  inj := fun x hx hc => by
-    have h1 : suzConjT ⟨x, hx⟩ = suzConjT 1 := by
-      refine MulEquiv.ext fun m => Subtype.ext ?_
-      have h2 : x * (m : Equiv.Perm (Fin 1782)) * x⁻¹ = (m : Equiv.Perm (Fin 1782)) := by
-        rw [hc m m.2]
-        group
-      rw [suzConjT_apply, map_one, MulAut.one_apply]
-      exact h2
-    exact congrArg Subtype.val (suzConjT_injective h1)
-
-theorem suz_card_le : Nat.card suzT ≤ 2 * Nat.card suzM := by
-  rw [suzT_card, suzM_card]
 
 
 theorem suz_D_normalized (i : Fin 6) :
@@ -47,7 +28,7 @@ theorem suz_D_normalized (i : Fin 6) :
 theorem suz_D_le_centralizer (i : Fin 6) :
     suzFiveD i ≤ centralizer ({suzFiveLine i} : Set (Equiv.Perm (Fin 1782))) := by
   obtain ⟨-, -, hCD, -, -⟩ := R3E_Suz_full_five_centralizer_structures
-  have h1 : suzFiveD i ≤ suzFiveC i := commutator_self_le _
+  have h1 : suzFiveD i ≤ suzFiveC i := Subgroup.commutator_le_self _
   rw [(hCD i).1] at h1
   exact h1.trans inf_le_left
 
@@ -55,7 +36,7 @@ theorem suz_D_quasisimple (i : Fin 6) : IsQuasisimple (suzFiveD i) := by
   obtain ⟨-, -, hCD, -, -⟩ := R3E_Suz_full_five_centralizer_structures
   obtain ⟨-, hsimple, ⟨g, hg, h, hh, hne⟩, -⟩ := hCD i
   have := hsimple
-  exact isQuasisimple_of_isSimpleGroup ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩
+  exact LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩
 
 theorem suz_core_bot_good (i : Fin 6) (hi : i.val = 0 ∨ i.val = 3 ∨ i.val = 4)
     (B : Subgroup (Equiv.Perm (Fin 1782))) (hPB : suzM ≤ B) (hBR : B ≤ suzT) :
@@ -89,7 +70,7 @@ theorem suz_core_card_le (i : Fin 6) (hi : i.val = 1 ∨ i.val = 2 ∨ i.val = 5
       (B ⊓ centralizer ({suzFiveLine i} : Set (Equiv.Perm (Fin 1782))))) ∣ 10 := by
     have := Subgroup.card_dvd_of_le hle
     rwa [hcard10] at this
-  have hnd := not_dvd_card_inSubgroup_aschbacherSolvableCore Nat.prime_five
+  have hnd := Vanish.not_dvd_card_inSubgroup_aschbacherSolvableCore Nat.prime_five
     (B ⊓ centralizer ({suzFiveLine i} : Set (Equiv.Perm (Fin 1782))))
   have hcop : Nat.Coprime (Nat.card (inSubgroup (aschbacherSolvableCore 5)
       (B ⊓ centralizer ({suzFiveLine i} : Set (Equiv.Perm (Fin 1782)))))) 5 :=
@@ -136,7 +117,7 @@ theorem almostSimplePlaneOdd_five_Suz : AlmostSimplePlaneOdd 5 (Carrier .Suz) :=
   obtain ⟨e⟩ := hK
   obtain ⟨hQM, hQcard, hQsyl, hlines, hx0Q, hx01⟩ := suz_Q_facts
   have hbot := localCoreProduct_eq_bot_of_model_good_bound (P := suzM) (R := suzT)
-    (Q := suzFiveQ) suz_autModel suz_card_le Nat.prime_five (by norm_num) hQsyl hQM hQcard
+    (Q := suzFiveQ) HardMathSupport.Dickson.LocalTwoBalance.suz_autModel suz_card_le Nat.prime_five (by norm_num) hQsyl hQM hQcard
     hx0Q hx01 (fun B hPB hBR => suz_core_bot_good 0 (Or.inl rfl) B hPB hBR)
     (fun B hPB hBR => core_card_le_of_lines Nat.prime_five hQsyl hlines
       (fun i B' hPB' hBR' => suz_core_card_le_all i B' hPB' hBR') B hPB hBR)
@@ -172,10 +153,10 @@ theorem R3E_Suz_almost_simple_five_plane_local_core_product_trivial {H : Type} [
   have hbound := fun (B : Subgroup (Equiv.Perm (Fin 1782))) (hPB : suzM ≤ B) (hBR : B ≤ suzT) =>
     core_card_le_of_lines Nat.prime_five hQsyl hlines
       (fun i B' hPB' hBR' => suz_core_card_le_all i B' hPB' hBR') B hPB hBR
-  refine ⟨fun x hx => card_core_centralizer_le_of_model suz_autModel suz_card_le Nat.prime_five
+  refine ⟨fun x hx => card_core_centralizer_le_of_model HardMathSupport.Dickson.LocalTwoBalance.suz_autModel suz_card_le Nat.prime_five
     (by norm_num) hbound K (e.trans suzEquivM) hC x hx, fun E hE hEcard t htE ht1 => ?_⟩
   have hbot := localCoreProduct_eq_bot_of_model_good_bound (P := suzM) (R := suzT)
-    (Q := suzFiveQ) suz_autModel suz_card_le Nat.prime_five (by norm_num) hQsyl hQM hQcard
+    (Q := suzFiveQ) HardMathSupport.Dickson.LocalTwoBalance.suz_autModel suz_card_le Nat.prime_five (by norm_num) hQsyl hQM hQcard
     hx0Q hx01 (fun B hPB hBR => suz_core_bot_good 0 (Or.inl rfl) B hPB hBR) hbound
     K (e.trans suzEquivM) hC hE hEcard htE ht1
   rw [localCoreProduct] at hbot

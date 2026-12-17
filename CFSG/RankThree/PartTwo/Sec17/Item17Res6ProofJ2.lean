@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res6ProofM22S
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,17 +31,6 @@ namespace Proof17Res6
 
 variable {G : Type} [Group G] [Finite G] {A L Y₀ : Subgroup G} {c : G}
 
-theorem center_eq_bot_of_equiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  refine le_bot_iff.mp fun z hz => ?_
-  have hez : e z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro w
-    obtain ⟨w', rfl⟩ := e.surjective w
-    rw [← map_mul, ← map_mul, hz w']
-  rw [hY, Subgroup.mem_bot, map_eq_one_iff e e.injective] at hez
-  exact hez
-
 theorem actQ_le_range_of {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
     (h : Sec17Y1 G A c L Y₀ Y₁ S p P) (hSM : S ≤ Subgroup.normalizer (Y₀ : Set G))
     (haut : ∀ Q : Subgroup (MulAut (↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀)), ¬ 3 ∣ Nat.card Q →
@@ -57,7 +47,7 @@ theorem actQ_le_range_of {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
   · intro h3
     have hd := Subgroup.card_map_dvd (S.subgroupOf M) (actQ Y₀)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSM).toEquiv] at hd
-    exact Proof171.not_three_dvd_of_isPGroup_two hS2 (h3.trans hd)
+    exact Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS2 (h3.trans hd)
   · rintro _ ⟨_, ⟨b, hb, rfl⟩, rfl⟩
     have hbAL : (b : G) ∈ A ⊓ L := Subgroup.mem_subgroupOf.mp hb
     refine Subgroup.mem_normalizer_fintype fun z hz => ?_

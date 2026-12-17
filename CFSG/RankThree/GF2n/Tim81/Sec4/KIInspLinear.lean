@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.HSL3Pair
 public import CFSG.LinearAlgebra.ElationInvariantSubspace
 public import CFSG.Timmesfeld.ARS.LinearLevis
 public import CFSG.CGT.Timmesfeld75.ListWCLinSylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -760,7 +761,7 @@ private lemma corner_commutator_block
     Matrix.inv_eq_right_inv hx2
   have hrow : a ᵥ* (M : Matrix (Fin (n - 2)) (Fin (n - 2)) K) =
       a + Pi.single j (s * a i) := by
-    rw [hM, ← CFSG.Quasithin.H.SL3Pair.transvection_transpose' j i s,
+    rw [hM, ← transvection_transpose_eq_transvection j i s,
       Matrix.vecMul_transpose, CFSG.Quasithin.H.transvection_mulVec]
   have hcol : (M : Matrix (Fin (n - 2)) (Fin (n - 2)) K) *ᵥ b =
       b + Pi.single i (s * b j) := by

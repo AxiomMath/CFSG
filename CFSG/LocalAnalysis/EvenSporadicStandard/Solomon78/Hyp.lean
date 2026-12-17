@@ -63,3 +63,17 @@ structure SolomonHyp (G : Type) [Group G] [Finite G] (L K : Subgroup G) (t u : G
   hyp38_2 : centralizer ({u} : Set G) ≤ normalizer (L : Set G)
 
 end CFSG.EvenSporadicStandard.Solomon78
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction
+open Subgroup
+open CFSG.EvenSporadicStandard.Solomon78
+variable {H : Type} [Group H]
+
+public theorem twoAdic_subgroupOf {L K : Subgroup H} (hKL : K ≤ L) :
+    twoAdic (K.subgroupOf L) = twoAdic K := by
+  unfold twoAdic
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKL).toEquiv]
+
+end CFSG.EvenSporadicStandard.Induction

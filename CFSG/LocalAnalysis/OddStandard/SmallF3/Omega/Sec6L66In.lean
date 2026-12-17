@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7EndM
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Lemma32
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -109,7 +111,7 @@ theorem sec66_inner_case [Finite G] (h34c : Asc82Lemma34c) (h36 : Asc82Lemma36)
     IsConj t (t * z) := by
   have hLM : IsOm6M L := ⟨hS.component.isQuasisimple, hL6⟩
   have hs2 : orderOf (g⁻¹ * t * g) = 2 := by
-    rw [orderOf_conjugate_eq]
+    rw [GF2Type.CenterFour.orderOf_conj_eq']
     exact hS.involution
   obtain ⟨v, hvL, hv2, hcase⟩ := sec66_inner_decomp h82 hS hL6 hs2 hsC hst hin
   rcases hcase with hsv | hsv

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.ModelFactsAutData
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDPresent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDH8
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,11 +22,6 @@ variable {L : Type} [Group L]
 
 @[expose] def P (F : FritzData L) : Subgroup (MulAut L) :=
   closure ({MulAut.conj F.x, MulAut.conj F.y, F.k} : Set (MulAut L))
-
-private lemma mulAut_conj_mul (φ : MulAut L) (a : L) :
-    φ * MulAut.conj a * φ⁻¹ = MulAut.conj (φ a) := by
-  ext u
-  simp [MulAut.conj_apply, map_mul, map_inv]
 
 private lemma card_S16 : Nat.card (SD.S16 : Set (Perm (ZMod 8))) = 16 := by
   have hset : (SD.S16 : Set (Perm (ZMod 8))) =
@@ -56,7 +52,7 @@ theorem card_P (F : FritzData L) : Nat.card (P F) = 32 :=
 
 theorem rel (F : FritzData L) : Rel (MulAut.conj F.x) (MulAut.conj F.y) F.k := by
   have hk : ∀ a : L, F.k * MulAut.conj a * F.k⁻¹ = MulAut.conj (F.k a) :=
-    fun a => mulAut_conj_mul F.k a
+    fun a => mul_conj_mul_inv F.k a
   have hx5 : F.x * F.x ^ 4 = F.x ^ 5 := by
     rw [show (5 : ℕ) = 1 + 4 by norm_num, pow_add, pow_one]
   refine ⟨?_, ?_, F.k_sq, ?_, ?_, ?_⟩

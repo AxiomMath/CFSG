@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.SteinbergBMCenterlessComponentNormal
 public import CFSG.Quasithin.SteinbergBSSmallRankEscape
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -62,10 +64,10 @@ theorem rank_saturating_prime_centralizer_and_inner_containment [Finite H] {p : 
       rw [eq_bot_iff, ← hzK, inf_comm]
       exact inf_le_inf_left _ hVK
     have hcard : Nat.card (V ⊔ zpowers c' : Subgroup H) = p ^ (CFSG.pRank p K + 1) := by
-      rw [SteinbergBM.card_sup_of_commute hcV hdisj, hVcard, Nat.card_zpowers, hc', pow_succ]
+      rw [CFSG.card_sup_of_commute hcV hdisj, hVcard, Nat.card_zpowers, hc', pow_succ]
     have hsupe : CFSG.IsElementaryAbelian p (V ⊔ zpowers c' : Subgroup H) :=
       CFSG.IsElementaryAbelian.sup_of_le_centralizer hcV
-    have hle := SteinbergBS.le_pRank_of_card hp.one_lt hsupe hcard
+    have hle := RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt hsupe hcard
     omega
   refine ⟨hC, fun P hP _ hinner => ?_⟩
   intro x hx

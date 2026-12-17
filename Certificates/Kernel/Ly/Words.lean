@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Bounds.LyAlt.Rels
 public import CFSG.Certificates.Kernel.DceS5Dec
 public import CFSG.Open.LocalVocabulary
 public import Certificates.Kernel.M24.Words
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.KC.LyA CFSG.KC.LyA.DceS CFSG.Certificates CFSG.KM24.Words
 
 theorem byte_eq (w i : ℕ) : byte w i = w / 2 ^ (8 * i) % 256 := by
   change Nat.land (w >>> (8 * i)) 255 = _
-  rw [land_255, Nat.shiftRight_eq_div_pow]
+  rw [CFSG.land_255, Nat.shiftRight_eq_div_pow]
 
 theorem letCode_eq (g : ℕ) (b : Bool) : letCode (g, b) = 2 * g + Bool.rec 1 0 b := by
   cases b <;> rfl

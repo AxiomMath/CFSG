@@ -65,7 +65,9 @@ theorem exists_rational_columns (σ : K ≃+* K) (P : Matrix (Fin n) (Fin n) K) 
   obtain ⟨g, hg⟩ := LinearMap.exists_leftInverse_of_injective (Matrix.toLin' C) hker
   refine ⟨m, ⟨⟨C, LinearMap.toMatrix' g, hCσ, ?_, hrange⟩⟩, hfin⟩
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', hg, Matrix.toLin'_one]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
+    Matrix.mulVecLin_one]
+  exact hg
 
 section Coord
 

@@ -21,12 +21,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -43,7 +41,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -53,16 +50,13 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KF.SymCtxMatrix
 public import CFSG.RankThree.PartOne.KF.SymCtxQuot
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.RankThree.PartOne.KLAY.Frames
 public import CFSG.RankThree.PartOne.RF4.Basic
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -129,7 +123,7 @@ theorem step814_ree
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
       subst hy
       obtain ⟨Dl, Ql, Hl, Ll, hL, hAF, hT⟩ := reeLevi a ha K hK ht
-      exact ⟨Dl, Ql, Hl, Ll, ⟨hL, hAF, fun L₀ ⟨f⟩ => statedPSL_of_mulEquiv f hT,
+      exact ⟨Dl, Ql, Hl, Ll, ⟨hL, hAF, fun L₀ ⟨f⟩ => QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv f hT,
         fun h => by simp [ExcModel.IsTrialityFour] at h⟩⟩
     · intro _ y hy hyl
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hy hyl

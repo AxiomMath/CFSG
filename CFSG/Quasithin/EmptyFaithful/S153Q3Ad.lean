@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153Q3Ac
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -35,10 +38,6 @@ end Hom
 section Rep
 
 variable {W : Type} [CommGroup W] [Finite W] {z : MulAut W}
-
-theorem card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
 
 theorem exists_rep {Γ Ah : Subgroup (MulAut W)} (hG : HatGrp Γ Ah z) (hWc : Nat.card W = 2 ^ 6)
     (hfpf : ∀ w : W, z w = w → w = 1) :
@@ -120,7 +119,7 @@ theorem exists_rep {Γ Ah : Subgroup (MulAut W)} (hG : HatGrp Γ Ah z) (hWc : Na
     le_antisymm hker_le (fun g hg => hcoe_zpow g ((hψker g).mp hg))
   have hψcard : Nat.card ↥ψ.ker = 3 := by
     have h := Subgroup.card_ker_mul_card_range ψ
-    rw [MonoidHom.range_eq_top_of_surjective ψ hψsurj, Subgroup.card_top, card_alt6, hG.card] at h
+    rw [MonoidHom.range_eq_top_of_surjective ψ hψsurj, Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hG.card] at h
     omega
   have hsign : ∀ g : ↥Ah, ρ g ∈ alternatingGroup (Fin 6) := by
     intro g
@@ -135,7 +134,7 @@ theorem exists_rep {Γ Ah : Subgroup (MulAut W)} (hG : HatGrp Γ Ah z) (hWc : Na
       rw [hker_eq, hψcard, hG.card] at h
       omega
     have heq : ρ.range = alternatingGroup (Fin 6) :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_alt6, hcard])
+      Subgroup.eq_of_le_of_card_ge hle (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hcard])
     intro σ hσ
     have : σ ∈ ρ.range := heq ▸ hσ
     exact this
@@ -167,7 +166,7 @@ theorem exists_ovals0 {W : Type} [CommGroup W] [Finite W] (hW2 : ∀ w : W, w * 
     apply Equiv.ext
     intro k
     apply hinj
-    have h1 : (g : MulAut W) • H k = H k := Q3A.smul_eq_of_le (fun w hw => hfix k w hw)
+    have h1 : (g : MulAut W) • H k = H k := smul_eq_of_le (fun w hw => hfix k w hw)
     rw [hH ⟨g, hg⟩ k, h1]
     rfl
 

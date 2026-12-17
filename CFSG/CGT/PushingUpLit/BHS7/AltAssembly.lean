@@ -182,7 +182,7 @@ theorem omegaCStarAlt_of_omegaMaxSwap (h : MinCex G T) (hms : OmegaMaxSwap G T) 
   intro E hE m hm hn
   have hEb : IsBTBlock G T E := omega_isBTBlock h hE
   have hS : IsSylowTwoOf (T ⊓ E) E :=
-    isSylowTwoOf_inf_of_isSubnormal hE.2 (isSylowTwoOf_of_isSylowOf h.sylow)
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' hE.2 (isSylowTwoOf_of_isSylowOf h.sylow)
   obtain ⟨A⟩ := nonempty_altAct h.charTwo h.sylow hEb hm hn
   have hk : A.k = m := by
     by_cases hm1 : m = 1

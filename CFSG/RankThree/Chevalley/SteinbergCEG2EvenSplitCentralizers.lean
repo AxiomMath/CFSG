@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.G2SplitPrimeToralCentralizers
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -34,16 +35,11 @@ theorem mem_torusGroup_of_conj_rootSubgroups_of_charTwo [CharP K 2] {τ : Tag}
   obtain ⟨t, rfl⟩ := exists_eq_HSL_of_conj hAu hAv
   exact (hNW t).2.1
 
-theorem even_card_of_charTwo [Finite K] [CharP K 2] : Even (Nat.card K) := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.even_iff.2 (FiniteField.even_card_iff_char_two.1 (ringChar.eq K 2))
-
 theorem six_le_card_of_dvd [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hpq : p ∣ Nat.card K - 1) : 6 ≤ Nat.card K := by
   have h1 : 1 < Nat.card K := Finite.one_lt_card
   have := Nat.le_of_dvd (by omega) hpq
-  have := five_le_of_prime_of_three_lt hp hp3
+  have := five_le_of_prime hp hp3
   omega
 
 theorem toral_centralizer_cases_G2_of_charTwo (K : Type) [Field K] [Finite K] [CharP K 2]

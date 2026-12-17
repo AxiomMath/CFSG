@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.Prelim.SL2Modules
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusNine
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Sections
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,17 +13,6 @@ open Subgroup CFSG.Timmesfeld CFSG.Timmesfeld.RankOne
 open scoped MatrixGroups
 
 variable {G : Type*} [Group G] [Finite G] {k : Type} [Field k] [Finite k] [CharP k 2]
-
-theorem eq_one_of_pow_two_pow_of_odd {H : Type*} [Group H] {g : H} {j : ℕ} (hg : g ^ 2 ^ j = 1)
-    (hodd : Odd (orderOf g)) : g = 1 := by
-  have h1 : orderOf g ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hg
-  obtain ⟨i, -, hi'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hi : i = 0 := by
-    by_contra hne
-    rw [hi'] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  rw [hi, pow_zero] at hi'
-  exact orderOf_eq_one_iff.mp hi'
 
 theorem natural_module_facts {m : ℕ} (hk : Nat.card k = 2 ^ m) (hm : 2 ≤ m) (hm3 : m ≠ 3)
     {N X Z S₀ F₀ : Subgroup G}
@@ -178,10 +168,10 @@ theorem natural_module_facts {m : ℕ} (hk : Nat.card k = 2 ^ m) (hm : 2 ≤ m) 
     have hj' : (π ⟨n, hn⟩) ^ 2 ^ j = 1 := congrArg Subtype.val hj
     have hodd' : Odd (orderOf (π ⟨n, hn⟩)) :=
       hodd.of_dvd_nat ((orderOf_map_dvd π ⟨n, hn⟩).trans (by rw [← Subgroup.orderOf_coe]))
-    have h1 : π ⟨n, hn⟩ = 1 := eq_one_of_pow_two_pow_of_odd hj' hodd'
+    have h1 : π ⟨n, hn⟩ = 1 := eq_one_of_two_pow_of_odd hj' hodd'
     have hnX : n ∈ X := (hπX ⟨n, hn⟩).mp h1
     have hnn : n ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two]; exact hX2 n hnX
-    exact hn1 (eq_one_of_pow_two_pow_of_odd hnn hodd)
+    exact hn1 (eq_one_of_two_pow_of_odd hnn hodd)
   ·
     intro s hs hsX x hx hxZ
     by_cases hx1 : ((⟨x, hx⟩ : ↥X) : ↥X ⧸ Z') = 1
@@ -247,7 +237,7 @@ theorem natural_module_facts {m : ℕ} (hk : Nat.card k = 2 ^ m) (hm : 2 ≤ m) 
       rw [ht, pow_one, pow_two, upperElt_mul, CharTwo.add_self_eq_zero, upperElt_zero]
     have hodd' : Odd (orderOf (π ⟨n, hn⟩)) :=
       hodd.of_dvd_nat ((orderOf_map_dvd π ⟨n, hn⟩).trans (by rw [← Subgroup.orderOf_coe]))
-    exact hnX ((hπX _).mp (eq_one_of_pow_two_pow_of_odd h2 hodd'))
+    exact hnX ((hπX _).mp (eq_one_of_two_pow_of_odd h2 hodd'))
   ·
     intro h3
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

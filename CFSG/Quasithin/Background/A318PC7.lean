@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -50,14 +51,6 @@ namespace A318P
 section Arith
 
 variable {G : Type*} [Group G]
-
-theorem conj_pow_eq_zpow {r y : G} {t : ℤ} (hyr : y * r * y⁻¹ = r ^ t) (k : ℕ) :
-    y ^ k * r * (y ^ k)⁻¹ = r ^ (t ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h1 : y ^ (k + 1) * r * (y ^ (k + 1))⁻¹ = y * (y ^ k * r * (y ^ k)⁻¹) * y⁻¹ := by group
-    rw [h1, ih, ← conj_zpow, hyr, ← zpow_mul, pow_succ']
 
 theorem conj_pow_zpow_eq {r y : G} {t : ℤ} (hyr : y * r * y⁻¹ = r ^ t) (k : ℕ) (j : ℤ) :
     y ^ k * r ^ j * (y ^ k)⁻¹ = r ^ (t ^ k * j) := by
@@ -179,7 +172,7 @@ theorem isCyclic_of_unique_three [Finite G] {R Z : Subgroup G} (hR : IsPGroup 3 
     refine lt_top_iff_ne_top.2 fun h => hcyc ?_
     exact isCyclic_iff_exists_zpowers_eq_top.2 ⟨r, h⟩
   have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥R) H hlt
-  obtain ⟨y₀, hy₀N, hy₀H⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨y₀, hy₀N, hy₀H⟩ := exists_mem_notMem_of_lt hnc
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hR) y₀
   have hex : ∃ i : ℕ, y₀ ^ (3 ^ i) ∈ H := ⟨k, by rw [← hk, pow_orderOf_eq_one]; exact H.one_mem⟩
   set i := Nat.find hex with hi

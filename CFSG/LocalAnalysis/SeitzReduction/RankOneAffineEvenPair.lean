@@ -210,7 +210,7 @@ theorem gms_normal_root_even_pair_completion [Finite D]
   have hEHN : E ⊔ gmsPermStabilizer U R = (gmsRootConjugateAction (U ⊔ R) R).range := by
     refine le_antisymm (sup_le hEN hHN) fun x hx => ?_
     obtain ⟨a, ha, b, hb, rfl⟩ := hdecN x hx
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
   have hHcard : Nat.card (gmsPermStabilizer U R) =
       (2 ^ n - 1) * Nat.card (gmsPairStabilizer U R β) := by
     rw [card_eq_mul_of_forall_eq_mul (H := gmsPairStabilizer U R β) hTH inf_le_left hdecH hinfH,

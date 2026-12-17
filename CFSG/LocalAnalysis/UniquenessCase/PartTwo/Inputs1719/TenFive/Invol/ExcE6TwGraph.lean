@@ -22,14 +22,6 @@ private def i5 : Fin TwistTag.E6.tag.rank := ⟨5, by decide⟩
 private abbrev e6 (i : Fin TwistTag.E6.tag.rank) : Fin TwistTag.E6.tag.rank → ℤ := Pi.single i 1
 
 
-private theorem pinnedX_commute_E6 {k : Type} [Field k] {γ δ : Fin TwistTag.E6.tag.rank → ℤ}
-    (hγ : IsRoot TwistTag.E6.tag γ) (hδ : IsRoot TwistTag.E6.tag δ) (hne : γ ≠ δ) (hne' : γ ≠ -δ)
-    (h : ¬ IsRoot TwistTag.E6.tag (γ + δ)) (c d : k) :
-    Commute (pinnedX TwistTag.E6.tag k γ c) (pinnedX TwistTag.E6.tag k δ d) :=
-  (simply_laced_root_commutator_unit TwistTag.E6.tag (Or.inr (Or.inl rfl))
-    hγ hδ hne hne').2 h k (pinnedX TwistTag.E6.tag k γ c) (Subgroup.subset_closure ⟨c, rfl⟩)
-    (pinnedX TwistTag.E6.tag k δ d) (Subgroup.subset_closure ⟨d, rfl⟩)
-
 private lemma pinnedX_mul_eq_one_left {k : Type} [Field k] {γ δ : Fin TwistTag.E6.tag.rank → ℤ}
     (hγ : IsRoot TwistTag.E6.tag γ) (hδ : IsRoot TwistTag.E6.tag δ) (hne : γ ≠ δ)
     (hposγ : 0 < height γ) (hposδ : 0 < height δ) (n n' : ℤ) (hn : (n : k) ≠ 0) (c d : k)

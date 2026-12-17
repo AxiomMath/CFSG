@@ -2,16 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8ModDOmData
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8ModDS
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Matrix
-
-private theorem s8d_card_alt_five : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem s8d_shapeOm {Z : Subgroup S8A}
     (θ' : ↥(alternatingGroup (Fin 5)) × ↥(alternatingGroup (Fin 5)) ≃* ↥Z)
@@ -38,7 +35,7 @@ theorem s8d_shapeOm {Z : Subgroup S8A}
   let e := MonoidHom.ofInjective s8dOm_injective
   have : Finite ↥s8dOm.range := Finite.of_equiv _ e.toEquiv
   have hcardZ : Nat.card ↥Z = 3600 := by
-    rw [← Nat.card_congr θ'.toEquiv, Nat.card_prod, s8d_card_alt_five]
+    rw [← Nat.card_congr θ'.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
   have hcardR : Nat.card ↥s8dOm.range = 3600 := by
     rw [← Nat.card_congr e.toEquiv, Nat.card_prod, sec12F4_card_sl]
   have hEq : Z = s8dOm.range := Subgroup.eq_of_le_of_card_ge hle (by rw [hcardZ, hcardR])

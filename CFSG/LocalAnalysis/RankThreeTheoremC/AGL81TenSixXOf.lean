@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Comp
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCGammaTools
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111OneSmallKappa
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,17 +18,10 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace TenSixX
 
-theorem exists_pow_two_mem_oUpperTwo {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    ∃ a : ℕ, x ^ (2 ^ a) ∈ CFSG.ComponentClassification.AS76b.oUpperTwo X := by
-  obtain ⟨a, m, hm, horder⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨a, Subgroup.subset_closure ⟨X.pow_mem hx _, ?_⟩⟩
-  apply hm.of_dvd_nat
-  rw [orderOf_dvd_iff_pow_eq_one, ← pow_mul, ← horder, pow_orderOf_eq_one]
-
 theorem d1X0_le_normalizer_d1KBar (p : ℕ) (M H : Subgroup G) :
     d1X0 p M H ≤ normalizer (d1KBar p M H : Set (H ⧸ primeComplementCore (G := H) p)) := by
   intro x hx
-  apply TenNineOneThree.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   have hmap : (d1KBar p M H).map (MulAut.conj x).toMonoidHom ≤ d1KBar p M H := by
     unfold d1KBar
     rw [Subgroup.map_iSup]

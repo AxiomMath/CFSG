@@ -52,12 +52,6 @@ theorem gensOKN_eq : HJ12.gensOKN = CFSG.GF2Type.Smith1979.GammaU.SigmaP.gensOK 
 theorem rowsOf_hjOmega : HJBridge.RowsOf hjOmega HJ12.hjJc := fun v => by
   rw [hjOmega, hjAct_apply, HJBridge.linOfRows_hjJc]
 
-theorem mulR_lt {g h : Array ℕ} (hg : ∀ y ∈ g, y < 4096) :
-    ∀ y ∈ CFSG.GF2Type.Smith1979.GammaU.StepA.mulR g h, y < 4096 := by
-  intro y hy
-  obtain ⟨z, -, rfl⟩ := Array.mem_map.1 hy
-  exact CFSG.GF2Type.Smith1979.GammaU.StepA.appN_lt hg z
-
 theorem four_le_rk_of_card_fixV_le {x : MulAut W12}
     (h : Nat.card (fixV (Subgroup.zpowers x)) ≤ 256) :
     4 ≤ rk (commSub (⊤ : Subgroup W12) (Subgroup.zpowers x)) := by

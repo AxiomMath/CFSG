@@ -9,9 +9,6 @@ namespace CFSG.RankThree.OddKernel
 
 open CFSG.SectionRank CFSG.Blueprint
 
-theorem card_Th_eq : Nat.card NativeSporadic.Th = 90745943887872000 :=
-  CFSG.Sporadic.Th.card_nativeTh_kernel
-
 variable {E : Type*} [Group E] [Finite E] [Group.IsPerfect E] {S : Type} [Group S]
 
 theorem prime_dvd_of_isSporadic_Th (π : E →* S) (hπ : Function.Surjective π)
@@ -20,7 +17,7 @@ theorem prime_dvd_of_isSporadic_Th (π : E →* S) (hπ : Function.Surjective π
     r = 5 ∨ r = 7 := by
   have : Finite S := Finite.of_surjective π hπ
   obtain ⟨e⟩ := h
-  exact prime_mem_of_card_eq π hπ hC h6 ((Nat.card_congr e.toEquiv).trans card_Th_eq)
+  exact prime_mem_of_card_eq π hπ hC h6 ((Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Th.card_nativeTh_kernel)
     (fun _ hr h2 h3 h => sq_primes_Th hr h2 h3 h) hr hrC
 
 end CFSG.RankThree.OddKernel

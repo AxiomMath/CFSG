@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherInvolutionPaired
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -275,10 +276,10 @@ theorem projective_unitary_involution_centralizer_matrix_structure
         (QuotientGroup.mk' (sesqNormOneScalars h B)) g = 1 ↔ g ∈ sesqNormOneScalars h B := by
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := E) (by omega)
   obtain ⟨⟨l, hl0, hAA, hN⟩, hns⟩ := involution_lift_sq hp hBl hA
-  have h2 := two_ne_zero_of_odd h hp
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   obtain ⟨hP, hM⟩ := eigen_ne_bot h2 hl0 hAA hns
   obtain ⟨hnorm, hidx⟩ := image_centralizer_normal_index_le hl0 hAA
-  refine ⟨l, hl0, hAA, hN, hP, hM, isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA),
+  refine ⟨l, hl0, hAA, hN, hP, hM, isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA),
     fun hN1 => exists_split_centralizer_equiv hp hB hBl hl0 hAA hN1,
     fun hN1 => exists_paired_centralizer_equiv hp hB hBl hl0 hAA hN1, ?_, hnorm, hidx,
     fun z hz => Subgroup.mem_center_iff.mpr fun x => (mem_sesqNormOneScalars_commute hz x).symm,

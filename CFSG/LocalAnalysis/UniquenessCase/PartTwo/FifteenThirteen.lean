@@ -20,7 +20,6 @@ public import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
 public import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -34,6 +33,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -57,7 +57,7 @@ theorem fifteen_thirteen (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig 
   have hW : E3.wClos V 0 D.T ≤ centralizer (V : Set G) :=
     (E3.wClos_mono D.sylowM.le).trans (h159 V₀ V L h hL)
   have hrk : ∀ p ∈ D.sig, 3 ≤ CFSG.pRank p D.M := fun p hp => by
-    rw [UC6.groupPRank_eq_pRank]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank]
     exact hSg.three_le p hp
   have hN := fifteen_thirteen_a D h129 h61 hSg.nonempty hrk hpos hW
   have h2' : gamma15 D.M V₀ V hV L = 2 →

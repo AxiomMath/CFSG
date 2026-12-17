@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Aux
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -94,7 +96,7 @@ theorem lemma37 (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hQ : QSha
     obtain ⟨h_e, hn_e, -, -, hu_e⟩ := c.conj_facts he hPT0
     obtain ⟨h_e', hn_e', -, -, hu_e'⟩ := c.conj_facts he' hPT0
     by_contra hbot
-    obtain ⟨n, hn, hn1, hncent⟩ := exists_central_of_normal (W := T0 T)
+    obtain ⟨n, hn, hn1, hncent⟩ := exists_mem_center_of_normal (W := T0 T)
       (T0_isPGroup c.T_pgroup) (N := conjSubgroup P e ⊓ conjSubgroup P e')
       (fun a ha => h_e a ha.1) (fun t ht a ha => ⟨hn_e t ht a ha.1, hn_e' t ht a ha.2⟩) hbot
     have h1 := hu_e n hn.1 (fun a ha => hncent a (h_e a ha))

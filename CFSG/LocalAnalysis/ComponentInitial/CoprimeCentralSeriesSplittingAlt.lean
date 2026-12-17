@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeCentralSeriesSplittingPrime
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -103,7 +104,7 @@ theorem coprime_central_series_central_p_extension_splitting_alt {p : ℕ} [Fact
         intro hj a ha y hy
         by_contra hne
         have hw := hcmC a ha y
-        have hw1 : a⁻¹ * y⁻¹ * a * y ≠ 1 := fun h => hne (mul_comm_of_commutator_eq_one h)
+        have hw1 : a⁻¹ * y⁻¹ * a * y ≠ 1 := fun h => hne (comm_of_commutator_eq_one h)
         obtain ⟨φ, hφ, hφw⟩ := exists_zmod_functional_prime hcen hw (hcmp a ha y) hw1
         have hφ1 : φ 1 = 0 := by
           have h := hφ 1 (one_mem _) 1 (one_mem _) (one_pow p) (one_pow p)
@@ -368,7 +369,7 @@ theorem coprime_central_series_central_p_extension_splitting_alt {p : ℕ} [Fact
     · rw [codisjoint_iff, eq_top_iff]
       intro x _
       obtain ⟨c, hc, k, hk, rfl⟩ := hdec x
-      exact mul_mem (mem_sup_left hc) (mem_sup_right hk)
+      exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hk)
     · rw [injective_iff_map_eq_one]
       intro k hk
       exact Subtype.ext (hdisj k hk k.2)

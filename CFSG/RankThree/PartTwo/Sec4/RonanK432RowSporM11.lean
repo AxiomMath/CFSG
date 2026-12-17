@@ -41,7 +41,7 @@ theorem listRow_m11 : ListRow NativeSporadic.M11 := by
       (Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _)
   exact listRow_of_gen (x := m11x) (y := m11y) m11f (fun p => (p.1 + 1, p.2))
     (fun p => (p.1, p.2 + 1)) m11_pair_inj hmem ⟨(0, 0), by simp [m11f]⟩ hσx hσy h2 h3 hP3 2
-    (by simp) (by rw [m11_card]; norm_num) m11w hw
+    (by simp) (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num) m11w hw
 
 theorem outerRow_m11 :
     OuterRow NativeSporadic.M11 := by

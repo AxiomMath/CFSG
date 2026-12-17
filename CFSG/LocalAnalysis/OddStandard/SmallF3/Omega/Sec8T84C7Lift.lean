@@ -66,7 +66,7 @@ theorem exists_conj_normalizer (F : Sec8T84Base) (hE : Sec8E G t L S z g B E) {m
         ((Subgroup.mem_normalizer_iff.mp (hOnormN hmN) o⁻¹).mp (O.inv_mem hoO))
     let r : ℕ := orderOf w
     have hrodd : Odd r :=
-      Odd.of_dvd_nat (odd_card_oddCoreIn (Nsub8 t B))
+      Odd.of_dvd_nat (s888GT3_odd_card_oddCoreIn (Nsub8 t B))
         (Subgroup.orderOf_dvd_natCard O hwO)
     obtain ⟨j, hj⟩ := hrodd
     have hxr : x ^ r = w ^ j * x := by
@@ -99,7 +99,7 @@ theorem exists_conj_normalizer (F : Sec8T84Base) (hE : Sec8E G t L S z g B E) {m
     have h2e : 2 * e = Nat.card O + 1 := by
       show 2 * ((Nat.card O + 1) / 2) = Nat.card O + 1
       exact Nat.mul_div_cancel' (by
-        obtain ⟨Nj, hNj⟩ := odd_card_oddCoreIn (Nsub8 t B)
+        obtain ⟨Nj, hNj⟩ := s888GT3_odd_card_oddCoreIn (Nsub8 t B)
         rw [hNj]
         exact ⟨Nj + 1, by ring⟩)
     have ho'_card : o' ^ Nat.card O = 1 :=

@@ -28,7 +28,7 @@ theorem not_dvd_card_ker_of_isElemAbelian_card_pow_three {M H : Type*} [Group M]
     have h := pow_orderOf_eq_one (c₀ : M)
     rwa [hc₀M] at h
   obtain ⟨R', hR'⟩ := IsPGroup.exists_le_sylow (p := q)
-    ((CFSG.Open.isElemAbelian_zpowers hc₀pow).isPGroup)
+    ((Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc₀pow).isPGroup)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M R' R
   have hcoe : (R : Subgroup M) = MulAut.conj g • (R' : Subgroup M) := by
     have h := Sylow.coe_subgroup_smul (g := g) (P := R')
@@ -99,7 +99,7 @@ theorem not_dvd_card_ker_of_isElemAbelian_card_pow_three {M H : Type*} [Group M]
     exact (Commute.zpow_right haz n).eq
   let A : Subgroup M := F ⊔ Subgroup.zpowers ((w : R) : M)
   have hA : IsElemAbelian q A :=
-    hF.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hzpow) hcomm
+    hF.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpow) hcomm
   have hzA : ((w : R) : M) ∈ A :=
     Subgroup.mem_sup_right (Subgroup.mem_zpowers ((w : R) : M))
   have hzNotF : ((w : R) : M) ∉ F := by
@@ -124,7 +124,7 @@ theorem factorization_card_le_of_ker_range {M H : Type*} [Group M] [Finite M] [G
   have hrange0 : Nat.card π.range ≠ 0 := ne_zero_of_dvd_ne_zero hN0 hN
   have hmul : Nat.card M = Nat.card π.ker * Nat.card π.range :=
     (Subgroup.card_ker_mul_card_range π).symm
-  rw [hmul, Nat.factorization_mul hker0 hrange0, Finsupp.add_apply,
+  rw [hmul, Nat.factorization_mul hker0 hrange0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
   exact ((Nat.factorization_le_iff_dvd hrange0 hN0).2 hN) q
 

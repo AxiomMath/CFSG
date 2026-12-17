@@ -64,7 +64,7 @@ theorem c8_hyp91 (D : Data G) (hse : IsStronglyPEmbedded 3 D.M) {K : Subgroup G}
       (Subgroup.mem_map.2 ⟨d, hdO, by simp⟩)
   have hlow : 1 ≤ CFSG.Open.pRank 3 J :=
     CFSG.SectionRank.le_pRank (by norm_num) (Subgroup.zpowers_le.2 hdJ)
-      (CFSG.Open.isElemAbelian_zpowers hd1) (k := 1) (by rw [hcard, pow_one])
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd1) (k := 1) (by rw [hcard, pow_one])
   have hhigh : CFSG.Open.pRank 3 J ≤ 1 :=
     (CFSG.SectionRank.pRank_mono (by norm_num) hJK).trans hrk'
   exact le_antisymm hhigh hlow

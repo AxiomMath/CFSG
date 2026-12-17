@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413FixProof
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec4.Item413Cases
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
 
 public section
 
@@ -101,7 +102,7 @@ theorem Res611Fix.cases413 (h45 : Sec4.Item4_5) (h41 : Sec4.Item4_1LargePrime)
     rw [← hLL']
     exact LocalCores.isQuasisimple_of_mulEquiv (Sec13.thetaQuotEquivSub _ L') hL'.2.2
   have hΛ : SectionFourHyp ↥(L ⊔ A) := hst.toTheoremFourHyp.sectionFourHyp
-    (fun htop => centralizer_ne_top hst.toTheoremFourHyp hc1
+    (fun htop => Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hc1
       (eq_top_iff.mpr (htop ▸ sup_le hLC hAC)))
   obtain ⟨Φ₀, hΦ₀⟩ := exists_lEquiv hAL
   have hX : SectionFourHyp (QuotX L A) := sectionFourHyp_quotX h41 hΛ hAp hAL Φ₀ hq

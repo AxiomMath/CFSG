@@ -8,9 +8,6 @@ namespace CFSG.Semidihedral
 
 open CFSG.Open
 
-theorem exponent_cases (e : ZMod 2) : e = 0 ∨ e = 1 := by
-  exact (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) e
-
 @[simp] theorem toModel_element (n : ℕ) (hn : 3 ≤ n)
     (i : ZMod (modulus n)) (e : ZMod 2) :
     toModel n hn (element n hn i e) = modelElement n hn i e := by

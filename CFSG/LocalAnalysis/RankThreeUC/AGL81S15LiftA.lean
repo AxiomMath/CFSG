@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftLeaves
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,17 +13,6 @@ open scoped commutatorElement
 
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding
 
-theorem layerIn_normal_aux0 {Y : Type} [Group Y] (Chat : Subgroup Y) [Chat.Normal] (g : Y) :
-    Chat.map (MulAut.conj g).toMonoidHom = Chat := by
-  apply le_antisymm
-  · rintro _ ⟨a, ha, rfl⟩
-    exact ‹Chat.Normal›.conj_mem a ha g
-  · intro y hy
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · simpa using ‹Chat.Normal›.conj_mem y hy g⁻¹
-    · show g * (g⁻¹ * y * g) * g⁻¹ = y
-      group
-
 theorem layerIn_normal_aux1 {Y : Type} [Group Y] (Chat : Subgroup Y) [Chat.Normal] {J : Subgroup Y}
     (hJ : CFSG.Open.IsComponentOf J Chat) (g : Y) :
     CFSG.Open.IsComponentOf (J.map (MulAut.conj g).toMonoidHom) Chat := by
@@ -29,7 +20,7 @@ theorem layerIn_normal_aux1 {Y : Type} [Group Y] (Chat : Subgroup Y) [Chat.Norma
   · rintro _ ⟨a, ha, rfl⟩
     exact ‹Chat.Normal›.conj_mem a (hJ.1 ha) g
   · have h1 := hJ.2.1.map (MulAut.conj g).toMonoidHom
-    rwa [layerIn_normal_aux0 Chat g] at h1
+    rwa [y2l_map_conj Chat g] at h1
   · exact CFSG.Open.IsQuasisimple.of_mulEquiv
       (J.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm hJ.2.2
 
@@ -42,15 +33,6 @@ theorem layerIn_normal {Y : Type} [Group Y] (Chat : Subgroup Y) [Chat.Normal] :
     rw [← Subgroup.map_le_iff_le_comap]
     exact le_sSup (layerIn_normal_aux1 Chat hJ g)
   exact key hx
-
-theorem exists_lift_of_cover_aux1 {X : Type} [Group X] [Finite X] (k : X) :
-    ∃ a : ℕ, Odd (orderOf (k ^ (2 ^ a))) := by
-  have hpos : 0 < orderOf k := orderOf_pos k
-  refine ⟨(orderOf k).factorization 2, ?_⟩
-  have hdvd : 2 ^ (orderOf k).factorization 2 ∣ orderOf k := Nat.ordProj_dvd _ _
-  rw [orderOf_pow_of_dvd (by positivity) hdvd]
-  have h2 := Nat.not_dvd_ordCompl Nat.prime_two hpos.ne'
-  exact Nat.odd_iff.2 (by omega)
 
 theorem exists_lift_of_cover_aux2 {X : Type} [Group X] (K : Subgroup X) : oddHull K ≤ K :=
   (Subgroup.closure_le K).2 fun _ hx => hx.1
@@ -134,10 +116,10 @@ theorem exists_lift_of_cover {X : Type} [Group X] [Finite X] {T : Subgroup X}
     exact ⟨k * l * k⁻¹, exists_lift_of_cover_aux5 K hl hk, by simp [map_mul, map_inv]⟩
   have hmapL : (oddHull K).map (QuotientGroup.mk' (CFSG.pCore 2 X)) = Ebar := by
     refine le_antisymm hNE ?_
-    refine exists_lift_of_cover_aux6 Ebar _ hNE (commutator_eq_self_of_isQuasisimple hE.2.2) ?_
+    refine exists_lift_of_cover_aux6 Ebar _ hNE (QuasithinUnique.L246C127.MAbs.comm_eq_self hE.2.2) ?_
     intro e he
     obtain ⟨k, hk, rfl⟩ := hEK e he
-    obtain ⟨a, ha⟩ := exists_lift_of_cover_aux1 k
+    obtain ⟨a, ha⟩ := exists_odd_pow k
     refine ⟨a, ?_⟩
     rw [← map_pow]
     exact ⟨k ^ 2 ^ a, exists_lift_of_cover_aux3 (K.pow_mem hk _) ha, rfl⟩
@@ -371,11 +353,6 @@ theorem perfect_le_normalizer_component_aux3 {Y : Type} [Group Y] (K : Subgroup 
     exact ⟨x, hx, by simp [ConjAct.toConjAct_smul, MulAut.conj_apply]⟩
   · rintro ⟨x, hx, rfl⟩
     exact ⟨x, hx, by simp [ConjAct.toConjAct_smul, MulAut.conj_apply]⟩
-
-theorem perfect_le_normalizer_component_aux4 {Y : Type} [Group Y] (Chat : Subgroup Y) [Chat.Normal]
-    {K : Subgroup Y} (hK : CFSG.Open.IsComponentOf K Chat) : CFSG.Open.IsComponentOf K ⊤ :=
-  ⟨le_top, hK.2.1.trans (CFSG.Open.IsSubnormal.step le_top inferInstance
-    (CFSG.Open.IsSubnormal.refl ⊤)), hK.2.2⟩
 
 open scoped Pointwise in
 theorem perfect_le_normalizer_component_gen {Y : Type} [Group Y] [Finite Y]

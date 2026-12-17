@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item152ConfAProofTools
 import CFSG.RankThree.PartTwo.Sec15.Item152ConfBProofWE
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.StronglyEmbedded.Catalog
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -43,9 +45,9 @@ theorem exists_mem_inf_not_mem_thetaJ
       rwa [hX60] at this
     have h60 : Nat.factorization 60 3 = 1 := by
       rw [show (60 : ℕ) = 3 * 20 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+        add_apply, Nat.Prime.factorization_self Nat.prime_three,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-    rw [hX, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, h60,
+    rw [hX, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, h60,
       Nat.factorization_eq_zero_of_not_dvd hθ3, add_zero, pow_one]
   have hRnt : Nontrivial (R : Subgroup ↥X) := by
     rw [← Finite.one_lt_card_iff_nontrivial, hRcard]
@@ -72,7 +74,7 @@ theorem exists_mem_inf_not_mem_thetaJ
       exact ⟨r, hrR, rfl⟩
     have h := eq_of_pow_three_eq_one hσ hrord hmem
     have h' := congrArg Subtype.val h
-    rwa [hφ, MonoidHom.comp_apply, Sec4.normalizerMonoidHom_apply_coe] at h'
+    rwa [hφ, MonoidHom.comp_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h'
   have hr3 : (r : G) ^ 3 = 1 := by
     rw [← Subgroup.coe_pow, ← hrord, pow_orderOf_eq_one, Subgroup.coe_one]
   have hrAm : (r : G) ∈ A := by
@@ -371,7 +373,7 @@ theorem exists_le_centralizerJ
   have hzeq : Subgroup.zpowers e = Subgroup.zpowers b :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr heb)
       (by rw [hb3, card_zpowers_eq_three hA heA he1])
-  rw [centralizer_singleton_eq_of_zpowers_eq hzeq] at hPe
+  rw [centralizer_eq_of_zpowers_eq hzeq] at hPe
   exact false_of_le_frattini hP ((le_inf le_rfl hPe).trans hfr)
 
 end Ronan152SL25

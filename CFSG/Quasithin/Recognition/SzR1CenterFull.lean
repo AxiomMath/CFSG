@@ -32,7 +32,7 @@ theorem center_le_of_five [Fintype Ω] [DecidableEq Ω] (hc5 : Fintype.card Ω =
   have hS := C.isNaturalS3
   have hZW : ∀ g ∈ L2 ⊔ S, conjSub g Zs ≤ vBeta K1 L2 S Zs := fun g hg =>
     calc conjSub g Zs ≤ conjSub g (conjClosure Zs L2) := conjSub_mono g (le_conjClosure Zs L2)
-      _ = conjClosure Zs L2 := F7.conjSub_eq_of_mem_normalizer (hyp.normalizes hg)
+      _ = conjClosure Zs L2 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.normalizes hg)
       _ ≤ vBeta K1 L2 S Zs := le_conjClosure (conjClosure Zs L2) (K1 ⊔ S)
   obtain ⟨b, hb, hbZ, a, ha, haZ, T, hTN, hTW, -, u, huT, hu1, hu2, hus, hbu, a₁, ha₁, a₂, ha₂,
       hr⟩ := exists_central_involution_with_orbit

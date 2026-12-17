@@ -3,25 +3,13 @@ module
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Algebra.Group.Subgroup.Ker
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType
 
 open Equiv
-
-theorem share_of_not_commute_swap {α : Type*} [DecidableEq α] {x y u v : α}
-    (h : swap x y * swap u v ≠ swap u v * swap x y) : x = u ∨ x = v ∨ y = u ∨ y = v := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨hxu, hxv, hyu, hyv⟩ := hne
-  by_cases hxy : x = y
-  · rw [hxy, swap_self] at h
-    exact h rfl
-  by_cases huv : u = v
-  · rw [huv, swap_self] at h
-    exact h rfl
-  exact h (Perm.Disjoint.commute (Perm.disjoint_swap_swap (by simp [hxy, hxu, hxv, hyu, hyv, huv])))
 
 theorem exists_eq_conj_of_isSwap {d : ℕ} (hd : 3 ≤ d) (f : Perm (Fin d) →* Perm (Fin d))
     (hinj : Function.Injective f) (hswap : ∀ σ : Perm (Fin d), σ.IsSwap → (f σ).IsSwap) :

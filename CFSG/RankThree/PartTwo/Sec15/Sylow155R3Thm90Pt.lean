@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Thm90Res
 public import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -153,7 +154,7 @@ theorem point_component {J : Type} [Group J] (hJ : J2Facts J) {p : ℕ} (hp : p.
       have h3 : ((⟨d, hdL⟩ : ↥L) : ↥L ⧸ θL) = 1 := e.map_eq_one_iff.mp h2
       have h4 : (⟨d, hdL⟩ : ↥L) ∈ θL := (QuotientGroup.eq_one_iff _).mp h3
       have h5 : (⟨d, hdL⟩ : ↥L) = 1 :=
-        eq_one_of_pow_three_of_not_dvd
+        eq_one_of_pow_three_eq_one_of_mem
           (three_not_dvd_card_aschbacherSolvableCore (G := ↥L)) h4
           (Subtype.ext (by simpa using hd3))
       exact hd1 (congrArg Subtype.val h5)

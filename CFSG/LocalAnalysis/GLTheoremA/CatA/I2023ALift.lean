@@ -136,7 +136,7 @@ theorem exists_lift {x : G} {L : Subgroup G} (hL : GLAPComponent 3 (cx x) L)
       have hxcent : x ∈ Subgroup.centralizer (L : Set G) :=
         Subgroup.mem_centralizer_iff.2 fun l hl => hxc l (hLX hl)
       have h1 : rho L ⟨x, hXN hxX⟩ = 1 :=
-        (rho_eq_one_iff L (hXN hxX)).2 (centMod_iff.1 (centMod_of_mem_centralizer hxcent))
+        (rho_eq_one_iff L (hXN hxX)).2 (centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxcent))
       rw [h1]
       exact M.one_mem
     · exact ⟨⟨bs, hbs⟩, hMbs, rfl⟩

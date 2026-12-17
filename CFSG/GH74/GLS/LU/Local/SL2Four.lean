@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Companion
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,9 +14,6 @@ namespace CFSG.GH74.GLS.LU.Local
 namespace SL2Four
 
 variable {F : Type} [Field F]
-
-theorem gl_det_ne_zero (g : GL (Fin 2) F) : (g : Matrix (Fin 2) (Fin 2) F).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det (g : Matrix (Fin 2) (Fin 2) F)).1 g.isUnit).ne_zero
 
 theorem exists_norm_form_eq_one [Finite F] (h2 : (2 : F) ≠ 0) {c : F} (hc : c ≠ 0) :
     ∃ r p : F, c * r ^ 2 - p ^ 2 = 1 := by
@@ -93,7 +91,7 @@ theorem exists_anti_fixed [Finite F] (h2 : (2 : F) ≠ 0) (g : GL (Fin 2) F)
     ∃ w : SL(2, F), (g : Matrix (Fin 2) (Fin 2) F) * (w : Matrix (Fin 2) (Fin 2) F) *
       ((g⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = -(w : Matrix (Fin 2) (Fin 2) F) := by
   obtain ⟨c, hc⟩ := hsq
-  have hdg := gl_det_ne_zero g
+  have hdg := det_ne_zero_gl g
   have hc0 : c ≠ 0 := by
     rintro rfl
     have h := congrArg Matrix.det hc
@@ -175,8 +173,8 @@ theorem odd_centralizer_four_group (h2 : (2 : F) ≠ 0) (gz gt : GL (Fin 2) F) (
       (y : Matrix (Fin 2) (Fin 2) F) * (gt : Matrix (Fin 2) (Fin 2) F))
     {m : ℕ} (hm : Odd m) (hym : y ^ m = 1) : y = 1 := by
   obtain ⟨c, hc⟩ := hcomm
-  have hdZ := gl_det_ne_zero gz
-  have hdT := gl_det_ne_zero gt
+  have hdZ := det_ne_zero_gl gz
+  have hdT := det_ne_zero_gl gt
   have hc2 : (c - 1) * (c + 1) = 0 := by
     have h := congrArg Matrix.det hc
     rw [Matrix.det_mul, Matrix.det_smul, Matrix.det_mul] at h

@@ -9,6 +9,8 @@ public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
 public import CFSG.CGT.PushingUpLit.LIT.Foote.GroupAux
 public import CFSG.GH74.Generic.BProg.B2.FixFourS3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80U3Mod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASIn
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.SteinbergCBI16Alt8
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -93,30 +94,6 @@ theorem alt8WedgeB_dual_l42Gen (k : CarmichaelIndex 8) (x : Fin 6 → ZMod 2) :
       alt8WedgeN (carmichaelIndexToFin6 k) *ᵥ (alt8WedgeB *ᵥ x) := by
   rw [alt8WedgeDual_l42Gen, Matrix.mulVec_mulVec, alt8WedgeB_intertwine, ← Matrix.mulVec_mulVec]
 
-theorem exists_iso_alt8_carm :
-    ∃ φ : ↥(alternatingGroup (Fin 8)) ≃* GL (Fin 4) (ZMod 2),
-      ∀ k : CarmichaelIndex 8, φ (carmichaelCycle k) = l42Gen k := by
-  classical
-  obtain ⟨φ, hφx⟩ := exists_hom_carmichaelCycle (n := 8) (by norm_num) l42Gen l42Gen_pow_three
-    l42Gen_mul_sq
-  have hinj : Function.Injective φ := by
-    have : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-      alternatingGroup.isSimpleGroup (by simp)
-    rcases (MonoidHom.normal_ker φ).eq_bot_or_eq_top with h | h
-    · exact (MonoidHom.ker_eq_bot_iff φ).mp h
-    · exfalso
-      let k₀ : CarmichaelIndex 8 := ⟨2, by decide⟩
-      have hk : carmichaelCycle k₀ ∈ φ.ker := h ▸ Subgroup.mem_top _
-      rw [MonoidHom.mem_ker, hφx] at hk
-      have : l42Mat 0 = 1 := by
-        have := congrArg Units.val hk
-        simpa [l42Gen, l42Unit, carmichaelIndexToFin6, k₀] using this
-      exact absurd this (by decide)
-  have hcard : Nat.card (alternatingGroup (Fin 8)) = Nat.card (GL (Fin 4) (ZMod 2)) := by
-    rw [card_GL_four_two, nat_card_alternatingGroup, Nat.card_fin]
-    decide
-  exact ⟨MulEquiv.ofBijective φ (Function.Injective.bijective_of_nat_card_le hinj hcard.ge), hφx⟩
-
 theorem alt8WedgeDual_intertwine (φ : ↥(alternatingGroup (Fin 8)) →* GL (Fin 4) (ZMod 2))
     (hφ : ∀ k : CarmichaelIndex 8, φ (carmichaelCycle k) = l42Gen k)
     (σ : ↥(alternatingGroup (Fin 8))) :
@@ -159,7 +136,7 @@ theorem exists_alt8_iso_wedgeDual :
         B ((minors4 (((γ⁻¹ : ↥(StatedSL 4 (ZMod 2))) : GL (Fin 4) (ZMod 2)) :
             Matrix (Fin 4) (Fin 4) (ZMod 2)))ᵀ *ᵥ x) =
           SteinbergCB.I16.coords8.actA (θ γ) (B x) := by
-  obtain ⟨φ, hφ⟩ := exists_iso_alt8_carm
+  obtain ⟨φ, hφ⟩ := CGT.T75I.exists_iso_alt8_carm
   let θ : ↥(StatedSL 4 (ZMod 2)) ≃* ↥(alternatingGroup (Fin 8)) :=
     ((MulEquiv.subgroupCongr (statedSL_eq_top_of_card_two (by simp) 4)).trans
       Subgroup.topEquiv).trans φ.symm

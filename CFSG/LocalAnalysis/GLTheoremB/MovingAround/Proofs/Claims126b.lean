@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop126b
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112MCover
 public import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -14,12 +15,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (barOf)
 section Derived
 
 variable {G : Type} [Group G]
-
-theorem dinf_le (H : Subgroup G) : derivedInf H ≤ H := by
-  intro x hx
-  have h0 := (Subgroup.mem_iInf.1 hx) 0
-  obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.1 h0
-  exact y.2
 
 theorem conj_mem_dinf {H : Subgroup G} {b : G}
     (hb : b ∈ Subgroup.normalizer (H : Set G)) {x : G} (hx : x ∈ derivedInf H) :
@@ -124,16 +119,6 @@ theorem eq_bot_of_perfect_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {S : S
   rw [hcomm] at this
   exact lt_irrefl _ this
 
-theorem mem_normalizer_iSup {ι : Sort*} (K : ι → Subgroup G) {g : G}
-    (hg : ∀ i, g ∈ Subgroup.normalizer ((K i : Subgroup G) : Set G)) :
-    g ∈ Subgroup.normalizer (((⨆ i, K i : Subgroup G)) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq]
-  unfold GLBConj
-  rw [Subgroup.map_iSup]
-  refine iSup_congr fun i => ?_
-  have := mem_normalizer_iff_gLBConj_eq.1 (hg i)
-  exact this
-
 theorem le_of_perfect_of_mul [Finite G] {P W T : Subgroup G} (hP : ⁅P, P⁆ = P)
     (hT2 : IsPGroup 2 ↥T) (hTW : T ≤ Subgroup.normalizer (W : Set G))
     (hdec : ∀ x ∈ P, ∃ w ∈ W, w⁻¹ * x ∈ T) : P ≤ W := by
@@ -190,30 +175,18 @@ theorem isTwoPrimeComp_of {V K : Subgroup G} (hKV : K ≤ V) (hsn : IsSubnormal 
     (hperf : ⁅K, K⁆ = K) (hq : CFSG.Open.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K)) :
     IsTwoPrimeComp V K := by
   refine ⟨hKV, hsn, hperf, le_top, ?_, ?_⟩
-  · have h1 := isSubnormal_map' (QuotientGroup.mk' (CFSG.pCore 2 ↥V))
-      (isSubnormal_comap' V.subtype hsn)
+  · have h1 := IsSubnormal.map (QuotientGroup.mk' (CFSG.pCore 2 ↥V))
+      (IsSubnormal.comap V.subtype hsn)
     rw [show V.comap V.subtype = ⊤ from Subgroup.subgroupOf_self V,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h1
     exact h1
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (quotEquivTwoImage hKV hsn) hq
 
 theorem quasisimple_of_twoPrimeComp {X J : Subgroup G} (hJ : IsTwoPrimeComp X J) :
     CFSG.Open.IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) :=
-  CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
     (quotEquivTwoImage hJ.1 hJ.2.1).symm hJ.2.2.2.2.2
-
-theorem primeCoreOf_le_normalizer {p : ℕ} {V K : Subgroup G} (hK : GLAPComponent p V K) :
-    GLAPPrimeCoreOf p V ≤ Subgroup.normalizer (K : Set G) := by
-  have hP : GLAPPrimeCoreOf p V ≤ preimBarX p V K := by
-    rintro _ ⟨n, hn, rfl⟩
-    refine ⟨n, ?_, rfl⟩
-    show QuotientGroup.mk' (GLAPPrimeCore p ↥V) n ∈ barX p V K
-    have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥V) n = 1 := (QuotientGroup.eq_one_iff n).2 hn
-    rw [h1]
-    exact Subgroup.one_mem _
-  exact hP.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer (le_preimBarX p hK.1)).1
-    (glaPComponent_normal_preimBarX hK))
 
 theorem isSubnormal_iSup_glaPComponent {p : ℕ} {V : Subgroup G} {ι : Type*} (K : ι → Subgroup G)
     (hK : ∀ i, GLAPComponent p V (K i)) : IsSubnormal (⨆ i, K i) V := by
@@ -235,7 +208,7 @@ theorem isSubnormal_iSup_glaPComponent {p : ℕ} {V : Subgroup G} {ι : Type*} (
   have hbar : Wb ≤ barX p V W := by
     refine iSup₂_le fun A hA => ?_
     obtain ⟨i, rfl⟩ := hA
-    exact barX_mono (le_iSup K i)
+    exact Lemma129.barX_mono129 (le_iSup K i)
   have hnorm : U ≤ Subgroup.normalizer (W : Set G) := by
     rintro _ ⟨u, hu, rfl⟩
     obtain ⟨w, hw, hwu⟩ := hbar hu
@@ -243,7 +216,7 @@ theorem isSubnormal_iSup_glaPComponent {p : ℕ} {V : Subgroup G} {ι : Type*} (
     have hn : w⁻¹ * u ∈ GLAPPrimeCore p ↥V := (QuotientGroup.eq).1 hwu
     have hnG : ((w⁻¹ * u : ↥V) : G) ∈ GLAPPrimeCoreOf p V := ⟨_, hn, rfl⟩
     have hnN : ((w⁻¹ * u : ↥V) : G) ∈ Subgroup.normalizer (W : Set G) :=
-      mem_normalizer_iSup K fun i => primeCoreOf_le_normalizer (hK i) hnG
+      mem_normalizer_iSup K fun i => GLTheoremA.S12.primeCore_le_normalizer (hK i) hnG
     have e : (u : G) = (w : G) * ((w⁻¹ * u : ↥V) : G) := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       group
@@ -288,12 +261,6 @@ section ZRed
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_three_dvd_pCoreOf_two (J : Subgroup G) : ¬ 3 ∣ Nat.card ↥(pCoreOf 2 J) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J).exists_card_eq
-  rw [hk]
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (Nat.Coprime.pow_right k (by norm_num))
-
 theorem exists_cent_cover {J : Subgroup G} {z : G} (hz : IsPGroup 3 ↥(Subgroup.zpowers z))
     (hzJ : z ∈ Subgroup.normalizer (J : Set G))
     (hc : ∀ j ∈ J, z * j * z⁻¹ * j⁻¹ ∈ pCoreOf 2 J) {j : G} (hj : j ∈ J) :
@@ -308,13 +275,6 @@ theorem exists_cent_cover {J : Subgroup G} {z : G} (hz : IsPGroup 3 ↥(Subgroup
   refine ⟨j * v, ⟨J.mul_mem hj hvJ, hjv⟩, ?_⟩
   rw [show (j * v)⁻¹ * j = v⁻¹ by group]
   exact (pCoreOf 2 J).inv_mem hv
-
-theorem commutator_quotient_eq_top {Γ : Type*} [Group Γ] (hΓ : commutator Γ = ⊤) (N : Subgroup Γ)
-    [N.Normal] : commutator (Γ ⧸ N) = ⊤ := by
-  have h1 : (commutator Γ).map (QuotientGroup.mk' N) = commutator (Γ ⧸ N) := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)]
-  rw [← h1, hΓ, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)]
 
 theorem exists_dinf_cover {J : Subgroup G} {z : G} (hJp : ⁅J, J⁆ = J)
     (hz : IsPGroup 3 ↥(Subgroup.zpowers z)) (hzJ : z ∈ Subgroup.normalizer (J : Set G))
@@ -331,16 +291,16 @@ theorem exists_dinf_cover {J : Subgroup G} {z : G} (hJp : ⁅J, J⁆ = J)
     show QuotientGroup.mk' (CFSG.pCore 2 ↥J) (Subgroup.inclusion hCJ ⟨c, hc'⟩) =
       QuotientGroup.mk' (CFSG.pCore 2 ↥J) ⟨j', hj'⟩
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    exact (mem_pCore_two_iff _).2 hcj
+    exact (Quasithin.szN4_mem_pCore_iff _).2 hcj
   have hQ : commutator (↥J ⧸ CFSG.pCore 2 ↥J) = ⊤ :=
-    commutator_quotient_eq_top (Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hJp)) _
+    HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU.U6LocalAux.commutator_quotient_eq_top (Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hJp)) _
   obtain ⟨c, hcD, hcf⟩ := exists_dinf_of_surjective f hf hQ
     (QuotientGroup.mk' (CFSG.pCore 2 ↥J) ⟨j, hj⟩)
   refine ⟨c, hcD, ?_⟩
   have hcf' : QuotientGroup.mk' (CFSG.pCore 2 ↥J) (Subgroup.inclusion hCJ c) =
       QuotientGroup.mk' (CFSG.pCore 2 ↥J) ⟨j, hj⟩ := hcf
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hcf'
-  have := (mem_pCore_two_iff _).1 hcf'
+  have := (Quasithin.szN4_mem_pCore_iff _).1 hcf'
   simpa using this
 
 theorem dinf_quot_equiv {J : Subgroup G} {z : G} (hJp : ⁅J, J⁆ = J)
@@ -361,7 +321,7 @@ theorem dinf_quot_equiv {J : Subgroup G} {z : G} (hJp : ⁅J, J⁆ = J)
     show QuotientGroup.mk' (CFSG.pCore 2 ↥J) (Subgroup.inclusion hJ₀J ⟨j₀, hj₀⟩) =
       QuotientGroup.mk' (CFSG.pCore 2 ↥J) ⟨j, hj⟩
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    exact (mem_pCore_two_iff _).2 hj₀j
+    exact (Quasithin.szN4_mem_pCore_iff _).2 hj₀j
   have hker : f.ker = CFSG.pCore 2 ↥J₀ := by
     apply le_antisymm
     · refine CFSG.LieType.BorelTits.le_pCore 2 (MonoidHom.normal_ker f) ?_
@@ -388,7 +348,7 @@ theorem dinf_quot_equiv {J : Subgroup G} {z : G} (hJp : ⁅J, J⁆ = J)
 omit [Finite G] in
 theorem dinf_subnormal {X J : Subgroup G} (hJX : IsSubnormal J X) (z : G) :
     IsSubnormal (derivedInf (J ⊓ Cg z)) (X ⊓ Cg z) :=
-  IsSubnormal.step (dinf_le _) (dinf_normal _) (isSubnormal_inf hJX (Cg z))
+  IsSubnormal.step (dinf_le _) (dinf_normal _) (IsSubnormal.inf hJX (Cg z))
 
 theorem dinf_isTwoPrimeComp {X J : Subgroup G} (hJ : IsTwoPrimeComp X J) {z : G}
     (hz : IsPGroup 3 ↥(Subgroup.zpowers z)) (hzJ : z ∈ Subgroup.normalizer (J : Set G))
@@ -397,7 +357,7 @@ theorem dinf_isTwoPrimeComp {X J : Subgroup G} (hJ : IsTwoPrimeComp X J) {z : G}
   obtain ⟨e⟩ := dinf_quot_equiv hJ.2.2.1 hz hzJ hc
   refine isTwoPrimeComp_of ((dinf_le _).trans (inf_le_inf_right _ hJ.1)) (dinf_subnormal hJ.2.1 z)
     (dinf_perfect _) ?_
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm
     (quasisimple_of_twoPrimeComp hJ)
 
 theorem norm_comm_of_comm {M X J : Subgroup G} (hXM : X ≤ M) (hJ : IsTwoPrimeComp X J)
@@ -435,14 +395,9 @@ variable {G : Type} [Group G] [Finite G]
     {J' | JPred 3 M J'}
 
 omit [Finite G] in
-theorem pCoreOf_subgroupOf_eq (M : Subgroup G) : (pCoreOf 2 M).subgroupOf M = CFSG.pCore 2 ↥M := by
-  show (Subgroup.map M.subtype (CFSG.Open.pCore 2 ↥M)).comap M.subtype = CFSG.pCore 2 ↥M
-  rw [Subgroup.comap_map_eq_self_of_injective M.subtype_injective]
-
-omit [Finite G] in
 theorem mk_eq_one_iff (M : Subgroup G) (x : ↥M) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥M) x = 1 ↔ (x : G) ∈ pCoreOf 2 M := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf_eq,
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← Quasithin.subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf]
 
 theorem ldata (M : Subgroup G) : LData (Lset M) := by
@@ -450,15 +405,15 @@ theorem ldata (M : Subgroup G) : LData (Lset M) := by
   · rintro _ ⟨J', hJ', rfl⟩
     obtain ⟨-, hJ'M, hsn, -, hhat⟩ := hJ'
     refine ⟨le_top, ?_, ?_⟩
-    · have h1 := isSubnormal_comap' M.subtype hsn
+    · have h1 := IsSubnormal.comap M.subtype hsn
       rw [show M.comap M.subtype = ⊤ from Subgroup.subgroupOf_self M] at h1
-      have h2 := isSubnormal_map' (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) h1
+      have h2 := IsSubnormal.map (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) h1
       rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
     · have e1 := quotEquivTwoImage hJ'M hsn
       obtain ⟨f⟩ := hhat.2.2
       have hq : CFSG.Open.IsQuasisimple (↥J' ⧸ CFSG.pCore 2 ↥J') :=
-        ⟨hhat.1, f.isSimpleGroup_congr.2 S7.isSimple_Alt7⟩
-      exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e1 hq
+        ⟨hhat.1, f.isSimpleGroup_congr.2 alt7_simple⟩
+      exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e1 hq
   · rintro _ ⟨J', hJ', rfl⟩
     obtain ⟨-, hJ'M, hsn, -, hhat⟩ := hJ'
     exact nonempty_quot_center_alt7_of_equiv (quotEquivTwoImage hJ'M hsn) (Or.inr hhat)
@@ -511,7 +466,7 @@ theorem alpha_le_sSup (M : Subgroup G) :
   have hle2 : pCoreOf 2 M ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
   rw [hα, Subgroup.subgroupOf_sup hle2 hle1, Subgroup.map_sup]
   refine sup_le ?_ ?_
-  · rw [pCoreOf_subgroupOf_eq]
+  · rw [Quasithin.subgroupOf_pCoreOf_eq]
     exact (QuotientGroup.map_mk'_self _).le.trans bot_le
   · refine le_trans (Subgroup.map_mono (subgroupOf_iSup_le _ fun x => x.2.2.1)) ?_
     rw [Subgroup.map_iSup]
@@ -607,20 +562,20 @@ theorem typeWeak_gen {M : Subgroup G} {b : G} (hbM : b ∈ M) (hb3 : b ^ 3 = 1) 
     apply Subtype.ext
     have hyJ : (y : G) ∈ J := (Subgroup.mem_subgroupOf).1 hy
     exact (Subgroup.mem_centralizer_singleton_iff.1 (hJle hyJ).2).eq
-  have hbz : IsPGroup 3 ↥(Subgroup.zpowers b) := l119_isPGroup_zpowers hb3
+  have hbz : IsPGroup 3 ↥(Subgroup.zpowers b) := ggIsPGroup_zpowers hb3
   have hperf : commutator ↥J = ⊤ := Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hJX.2.2.1)
   have hO2 : IsPGroup 2 ↥(CFSG.pCore 2 ↥J) := CFSG.LieType.BorelTits.pCore_isPGroup 2
   have hker : ι.ker ≤ CFSG.pCore 2 ↥J := by
     intro j hj
     have hj1 : π ⟨(j : G), hJM j.2⟩ = 1 := hj
     have hjP : (j : G) ∈ pCoreOf 2 M := (mk_eq_one_iff M _).1 hj1
-    rw [mem_pCore_two_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     have := pCoreOf_inf_le (r := 2) M J ⟨hjP, j.2⟩
     rwa [inf_eq_right.2 hJM] at this
   have hq : CFSG.Open.IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) := quasisimple_of_twoPrimeComp hJX
   have hsn : IsSubnormal ι.range (sSup (Lset M) ⊓ Subgroup.centralizer ({bt} : Set (↥M ⧸ N))) := by
     rw [hιr, sSup_inf_centralizer M hbM hbz]
-    exact isSubnormal_map' π (isSubnormal_comap' M.subtype hJX.2.1)
+    exact IsSubnormal.map π (IsSubnormal.comap M.subtype hJX.2.1)
   exact (ldata M).exists_equiv_alt7 hbt3 (conj_mem_Lset M hbM) ι hιE hιb hsn hperf
     (CFSG.pCore 2 ↥J) hO2 hker hq
 
@@ -629,11 +584,6 @@ end Lset
 section Sylow3
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_gLBConj' (g : G) (H : Subgroup G) : Nat.card ↥(GLBConj g H) = Nat.card ↥H := by
-  unfold GLBConj
-  exact Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
 
 theorem isSylowIn_inf_normal {X O R : Subgroup G} (hR : IsSylowIn 3 X R) (hOX : O ≤ X)
     (hXO : X ≤ Subgroup.normalizer (O : Set G)) : IsSylowIn 3 O (R ⊓ O) := by
@@ -649,7 +599,7 @@ theorem isSylowIn_inf_normal {X O R : Subgroup G} (hR : IsSylowIn 3 X R) (hOX : 
     have := gLBConj_mono x hR'O
     rwa [hO] at this
   have h2 : Nat.card ↥R' ≤ Nat.card ↥(R ⊓ O) := by
-    rw [← card_gLBConj' x R']
+    rw [← Lemma1112b.card_glbConj x R']
     exact Subgroup.card_le_of_le h1
   exact (Subgroup.eq_of_le_of_card_ge hle h2).symm
 
@@ -665,25 +615,6 @@ theorem isSylowIn_inf_of_isSubnormal {L K : Subgroup G} (hsn : IsSubnormal L K) 
     have h1 := isSylowIn_inf_normal (ih hR) hHM
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hHM).1 hN)
     rwa [inf_assoc, inf_eq_right.2 hHM] at h1
-
-omit [Finite G] in
-theorem exists_sylow_of_isSylowIn' {p : ℕ} [Fact p.Prime] {X R : Subgroup G}
-    (hR : IsSylowIn p X R) : ∃ S : Sylow p ↥X, (S : Subgroup ↥X).map X.subtype = R := by
-  obtain ⟨S, hS⟩ := (hR.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hR.1).symm :
-    IsPGroup p ↥(R.subgroupOf X)).exists_le_sylow
-  refine ⟨S, hR.2.2 _ (Subgroup.map_subtype_le _) (S.isPGroup.map _) ?_⟩
-  intro r hr
-  exact ⟨⟨r, hR.1 hr⟩, hS (Subgroup.mem_subgroupOf.2 hr), rfl⟩
-
-omit [Finite G] in
-theorem comm_of_mem_centerOf {R : Subgroup G} {z : G} (hz : z ∈ centerOf R) {r : G} (hr : r ∈ R) :
-    r * z = z * r := by
-  obtain ⟨c, hc, hcz⟩ := Subgroup.mem_map.1 hz
-  have hcr := congrArg Subtype.val (Subgroup.mem_center_iff.1 hc ⟨r, hr⟩)
-  have hc' : (c : G) = z := hcz
-  have h3 : r * (c : G) = (c : G) * r := by simpa using hcr
-  rw [← hc']
-  exact h3
 
 theorem mem_center_of_centralizes_sylow {K : Type*} [Group K] [Finite K] (hK : IsHatSeven K)
     (P : Sylow 3 K) {x : K} (hxP : x ∈ (P : Subgroup K))
@@ -788,7 +719,7 @@ theorem zbar_comm_of_JPred {M R : Subgroup G} {z : G} (hR : IsSylowIn 3 M R) (hz
     · rw [h]
       exact le_sup_left
     · exact le_sup_of_le_right (le_sSup ⟨hL', fun h' => h (Set.mem_singleton_iff.1 h')⟩)
-  obtain ⟨ℓ, hℓ, d, hd, hzbe⟩ := exists_mul_of_mem_sup hLD (hsSup hzbE)
+  obtain ⟨ℓ, hℓ, d, hd, hzbe⟩ := exists_mul_of_mem_sup_of_le_centralizer' hLD (hsSup hzbE)
   have hdc : ∀ y ∈ L, y * d = d * y := fun y hy => Subgroup.mem_centralizer_iff.1 (hDL hd) y hy
   have hRJ : IsSylowIn 3 J' (R ⊓ J') := isSylowIn_inf_of_isSubnormal hsn hR
   obtain ⟨S₀, hS₀⟩ := exists_sylow_of_isSylowIn' hRJ
@@ -803,7 +734,7 @@ theorem zbar_comm_of_JPred {M R : Subgroup G} {z : G} (hR : IsSylowIn 3 M R) (hz
         rw [← hS₀]
         exact ⟨y, hy, rfl⟩
       exact this.1
-    have hyz : (y : G) * z = z * y := comm_of_mem_centerOf hzR hyR
+    have hyz : (y : G) * z = z * y := Claims1110.comm_of_mem_centerOf hzR hyR
     show π (Subgroup.inclusion hJ'M y) * π ⟨z, hzM⟩ = π ⟨z, hzM⟩ * π (Subgroup.inclusion hJ'M y)
     rw [← map_mul, ← map_mul]
     congr 1
@@ -914,8 +845,8 @@ theorem isTwoPrimeComp_alpha_of_JPred {M J' : Subgroup G} (hJ' : JPred 3 M J') :
   have hJα := le_alphaOf_of_JPred hJ'
   obtain ⟨-, -, hsn, hperf, hhat⟩ := hJ'
   obtain ⟨f⟩ := hhat.2.2
-  exact isTwoPrimeComp_of hJα (isSubnormal_of_le_of_le hsn hJα (alphaOf_le 3 M)) hperf
-    ⟨hhat.1, f.isSimpleGroup_congr.2 S7.isSimple_Alt7⟩
+  exact isTwoPrimeComp_of hJα (Quasithin.A3.subnormal_of_le_of_le hsn hJα (alphaOf_le 3 M)) hperf
+    ⟨hhat.1, f.isSimpleGroup_congr.2 alt7_simple⟩
 
 theorem three_dvd_of_JPred {M J' : Subgroup G} (hJ' : JPred 3 M J') : 3 ∣ Nat.card ↥J' :=
   (Prop126b.three_dvd_of_isHatSeven hJ'.2.2.2.2).trans (Subgroup.card_quotient_dvd_card _)
@@ -934,7 +865,7 @@ theorem Y_props {M R : Subgroup G} {z : G} (hR : IsSylowIn 3 M R) (hzR : z ∈ c
     IsTwoPrimeComp (alphaOf 3 M ⊓ Cg z) (derivedInf (J' ⊓ Cg z)) ∧
       3 ∣ Nat.card ↥(derivedInf (J' ⊓ Cg z)) := by
   obtain ⟨hzN, hc⟩ := JPred_norm_comm hR hzR hzα hz3 hJ'
-  have hzp : IsPGroup 3 ↥(Subgroup.zpowers z) := l119_isPGroup_zpowers hz3
+  have hzp : IsPGroup 3 ↥(Subgroup.zpowers z) := ggIsPGroup_zpowers hz3
   refine ⟨dinf_isTwoPrimeComp (isTwoPrimeComp_alpha_of_JPred hJ') hzp hzN hc, ?_⟩
   obtain ⟨e⟩ := dinf_quot_equiv hJ'.2.2.2.1 hzp hzN hc
   have h1 : 3 ∣ Nat.card (↥J' ⧸ CFSG.pCore 2 ↥J') := Prop126b.three_dvd_of_isHatSeven hJ'.2.2.2.2
@@ -971,7 +902,7 @@ theorem le_Wz_of_perfect {M R : Subgroup G} {z : G} (hR : IsSylowIn 3 M R) (hzR 
     intro t ht
     refine mem_normalizer_iSup _ fun x => ?_
     obtain ⟨hY, h3⟩ := Y_props hR hzR hzα hz3 x.2
-    exact primeCoreOf_le_normalizer
+    exact GLTheoremA.S12.primeCore_le_normalizer
       (Prop126b.glaPComponent_of_twoPrimeComp hY (IsSubnormal.refl _) h3) (hTY ht)
   set π : ↥M →* ↥M ⧸ CFSG.pCore 2 ↥M := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hπ
   have hWM : Wz M z ≤ M := (Wz_le M z).trans (inf_le_left.trans (alphaOf_le 3 M))
@@ -981,20 +912,20 @@ theorem le_Wz_of_perfect {M R : Subgroup G} {z : G} (hR : IsSylowIn 3 M R) (hzR 
     have hyJ : (y : G) ∈ J' := Subgroup.mem_subgroupOf.1 hy
     obtain ⟨hzN, hc⟩ := JPred_norm_comm hR hzR hzα hz3 hJ'
     obtain ⟨y₀, hy₀, hy₀y⟩ :=
-      exists_dinf_cover hJ'.2.2.2.1 (l119_isPGroup_zpowers hz3) hzN hc hyJ
+      exists_dinf_cover hJ'.2.2.2.1 (ggIsPGroup_zpowers hz3) hzN hc hyJ
     have hy₀W : y₀ ∈ Wz M z :=
       (le_iSup (fun x : {J' : Subgroup G // JPred 3 M J'} => derivedInf (x.1 ⊓ Cg z)) ⟨J', hJ'⟩) hy₀
-    have hO : y₀⁻¹ * y ∈ pCoreOf 2 M := pCoreOf_le_of_isSubnormal 2 hJ'.2.2.1 hy₀y
+    have hO : y₀⁻¹ * y ∈ pCoreOf 2 M := Quasithin.B610T.TwoBlk.burnsideB610_pCoreOf_le_of_isSubnormal 2 hJ'.2.2.1 hy₀y
     refine ⟨⟨y₀, hWM hy₀W⟩, Subgroup.mem_subgroupOf.2 hy₀W, ?_⟩
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    exact (mem_pCore_two_iff _).2 hO
+    exact (Quasithin.szN4_mem_pCore_iff _).2 hO
   refine le_of_perfect_of_mul hP hT2 hTW fun x hx => ?_
   have hxα : x ∈ alphaOf 3 M := (hPY hx).1
   have hxM : x ∈ M := alphaOf_le 3 M hxα
   obtain ⟨w, hw, hwx⟩ := hLW (alpha_le_sSup M ⟨⟨x, hxM⟩, Subgroup.mem_subgroupOf.2 hxα, rfl⟩)
   have hwW : (w : G) ∈ Wz M z := Subgroup.mem_subgroupOf.1 hw
   rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hwx
-  refine ⟨w, hwW, (mem_pCore_two_iff _).1 hwx, ?_⟩
+  refine ⟨w, hwW, (Quasithin.szN4_mem_pCore_iff _).1 hwx, ?_⟩
   exact Y.mul_mem (Y.inv_mem (Wz_le M z hwW)) (hPY hx)
 
 theorem J0_subnormal {m : ℕ} {B M E A : Subgroup G} (h : Sec11 G m 3 B M E A) {R : Subgroup G}
@@ -1002,7 +933,7 @@ theorem J0_subnormal {m : ℕ} {B M E A : Subgroup G} (h : Sec11 G m 3 B M E A) 
     (hzE : z ∈ E) (hz1 : z ≠ 1) {a : G} {J : Subgroup G} (hJ : IsTwoPrimeComp (alphaOf 3 M ⊓ Cg a) J)
     (hzN : z ∈ Subgroup.normalizer (J : Set G)) (hc : ∀ j ∈ J, z * j * z⁻¹ * j⁻¹ ∈ pCoreOf 2 J) :
     IsSubnormal (derivedInf (J ⊓ Cg z)) (Cg2 z a) := by
-  have hzp : IsPGroup 3 ↥(Subgroup.zpowers z) := l119_isPGroup_zpowers hz3
+  have hzp : IsPGroup 3 ↥(Subgroup.zpowers z) := ggIsPGroup_zpowers hz3
   have hJ₀ := dinf_isTwoPrimeComp hJ hzp hzN hc
   have hJ₀J : derivedInf (J ⊓ Cg z) ≤ J ⊓ Cg z := dinf_le _
   have hJ₀Y : derivedInf (J ⊓ Cg z) ≤ alphaOf 3 M ⊓ Cg z :=
@@ -1014,10 +945,10 @@ theorem J0_subnormal {m : ℕ} {B M E A : Subgroup G} (h : Sec11 G m 3 B M E A) 
     have h1 := Wz_le M z hw.1
     exact ⟨⟨h1.1, hw.2⟩, h1.2⟩
   have h1 : IsSubnormal (derivedInf (J ⊓ Cg z)) (Wz M z ⊓ Cg a) :=
-    isSubnormal_of_le_of_le hJ₀.2.1 (le_inf hJ₀W hJ₀a) hle
+    Quasithin.A3.subnormal_of_le_of_le hJ₀.2.1 (le_inf hJ₀W hJ₀a) hle
   have h2 : IsSubnormal (Wz M z ⊓ Cg a) (Cg z ⊓ Cg a) :=
-    isSubnormal_inf (Wz_subnormal h hR hzR hzα hz3 hzE hz1) (Cg a)
-  have h3 := isSubnormal_trans' h1 h2
+    IsSubnormal.inf (Wz_subnormal h hR hzR hzα hz3 hzE hz1) (Cg a)
+  have h3 := GLTheoremA.I142N.isSubnormal_trans' h1 h2
   have he : Cg z ⊓ Cg a = Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({z} : Set G) :=
     inf_comm _ _
   rw [he] at h3
@@ -1048,7 +979,7 @@ theorem not_two_dvd_card_center (J : Subgroup G) :
   have hx2 : (x : ↥J ⧸ CFSG.pCore 2 ↥J) ^ 2 = 1 := by
     have := pow_orderOf_eq_one (x : ↥J ⧸ CFSG.pCore 2 ↥J)
     rwa [hxo] at this
-  have hp : IsPGroup 2 ↥(Subgroup.zpowers (x : ↥J ⧸ CFSG.pCore 2 ↥J)) := l119_isPGroup_zpowers hx2
+  have hp : IsPGroup 2 ↥(Subgroup.zpowers (x : ↥J ⧸ CFSG.pCore 2 ↥J)) := ggIsPGroup_zpowers hx2
   have hle := CFSG.LieType.BorelTits.le_pCore 2 hN hp
   have hbot := CFSG.RankThree.PartTwo.Sec18.pCore_quotient_pCore_eq_bot (X := ↥J) 2
   have h1 : (x : ↥J ⧸ CFSG.pCore 2 ↥J) ∈ CFSG.pCore 2 (↥J ⧸ CFSG.pCore 2 ↥J) :=
@@ -1062,7 +993,7 @@ theorem type_of_twoPrimeComp (hS : Prop95Iv.AltSixSevenCentre) {M : Subgroup G} 
     IsAltType 7 (↥J ⧸ CFSG.pCore 2 ↥J) ∨ IsHatSeven (↥J ⧸ CFSG.pCore 2 ↥J) := by
   obtain ⟨e⟩ := typeWeak_gen hbM hb3 hJX
   have hQperf : commutator (↥J ⧸ CFSG.pCore 2 ↥J) = ⊤ :=
-    commutator_quotient_eq_top (Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hJX.2.2.1)) _
+    HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU.U6LocalAux.commutator_quotient_eq_top (Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hJX.2.2.1)) _
   have hdvd : Nat.card (Subgroup.center (↥J ⧸ CFSG.pCore 2 ↥J)) ∣ 6 :=
     hS 7 (Or.inr rfl) (↥J ⧸ CFSG.pCore 2 ↥J) hQperf ⟨e⟩
   have hodd := not_two_dvd_card_center J
@@ -1113,7 +1044,7 @@ theorem setup126_of_inputs (hS : Prop95Iv.AltSixSevenCentre) : Prop126b.Setup126
   have hXM : alphaOf 3 M ⊓ Cg a ≤ M := inf_le_left.trans (alphaOf_le 3 M)
   obtain ⟨hzN, hc⟩ := norm_comm_of_comm hXM hJ h3J hzX
     fun x hx => comm_alpha hR hzR hzα hz3' (hJ.1 hx).1
-  have hzp : IsPGroup 3 ↥(Subgroup.zpowers z) := l119_isPGroup_zpowers hz3'
+  have hzp : IsPGroup 3 ↥(Subgroup.zpowers z) := ggIsPGroup_zpowers hz3'
   set J₀ : Subgroup G := derivedInf (J ⊓ Cg z) with hJ₀def
   have hJ₀J : J₀ ≤ J := (dinf_le _).trans inf_le_left
   have hJ₀C : J₀ ≤ Cg2 z a := by
@@ -1128,7 +1059,7 @@ theorem setup126_of_inputs (hS : Prop95Iv.AltSixSevenCentre) : Prop126b.Setup126
   have hsn : IsSubnormal J₀ (Cg2 z a) := J0_subnormal h hR hzR hzα hz3' hzEA.1 hz1 hJ hzN hc
   have hJ₀2 : IsTwoPrimeComp (Cg2 z a) J₀ :=
     isTwoPrimeComp_of hJ₀C hsn (dinf_perfect _)
-      (CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₀.symm
+      (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₀.symm
         (quasisimple_of_twoPrimeComp hJ))
   have h3J₀ : 3 ∣ Nat.card ↥J₀ :=
     (Prop126b.three_dvd_of_ty7 hty₀).trans (Subgroup.card_quotient_dvd_card _)

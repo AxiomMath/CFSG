@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCLie
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSpor
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

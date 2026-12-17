@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Lattice.SteinbergBIDet
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -8,97 +10,41 @@ namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.RankThree.Lattice Polynomial
 
-theorem cyclotomic_eq_of_mul {e : ℕ} (he : 0 < e) {P : ℤ[X]}
-    (h : P * ∏ d ∈ e.properDivisors, cyclotomic d ℤ = X ^ e - 1) : cyclotomic e ℤ = P := by
-  have h1 := prod_cyclotomic_eq_X_pow_sub_one he ℤ
-  rw [← Nat.cons_self_properDivisors he.ne', Finset.prod_cons] at h1
-  have hne : ∏ d ∈ e.properDivisors, cyclotomic d ℤ ≠ 0 :=
-    Finset.prod_ne_zero_iff.2 fun d _ => (cyclotomic.monic d ℤ).ne_zero
-  exact mul_right_cancel₀ hne (h1.trans h.symm)
-
-theorem cyclotomic_three_eq : cyclotomic 3 ℤ = X ^ 2 + X + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 3 = {1} by decide, Finset.prod_singleton, cyclotomic_one]
-  ring
-
-theorem cyclotomic_four_eq : cyclotomic 4 ℤ = X ^ 2 + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 4 = {1, 2} by decide, Finset.prod_pair (by decide),
-    cyclotomic_one, cyclotomic_two]
-  ring
-
-theorem cyclotomic_five_eq : cyclotomic 5 ℤ = X ^ 4 + X ^ 3 + X ^ 2 + X + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 5 = {1} by decide, Finset.prod_singleton, cyclotomic_one]
-  ring
-
-theorem cyclotomic_six_eq : cyclotomic 6 ℤ = X ^ 2 - X + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 6 = {1, 2, 3} by decide, Finset.prod_insert (by decide),
-    Finset.prod_pair (by decide), cyclotomic_one, cyclotomic_two, cyclotomic_three_eq]
-  ring
-
-theorem cyclotomic_seven_eq :
-    cyclotomic 7 ℤ = X ^ 6 + X ^ 5 + X ^ 4 + X ^ 3 + X ^ 2 + X + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 7 = {1} by decide, Finset.prod_singleton, cyclotomic_one]
-  ring
-
 theorem cyclotomic_eight_eq : cyclotomic 8 ℤ = X ^ 4 + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
+  refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 8 = {1, 2, 4} by decide, Finset.prod_insert (by decide),
     Finset.prod_pair (by decide), cyclotomic_one, cyclotomic_two, cyclotomic_four_eq]
   ring
 
 theorem cyclotomic_nine_eq : cyclotomic 9 ℤ = X ^ 6 + X ^ 3 + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
+  refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 9 = {1, 3} by decide, Finset.prod_pair (by decide),
     cyclotomic_one, cyclotomic_three_eq]
   ring
 
-theorem cyclotomic_ten_eq : cyclotomic 10 ℤ = X ^ 4 - X ^ 3 + X ^ 2 - X + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 10 = {1, 2, 5} by decide, Finset.prod_insert (by decide),
-    Finset.prod_pair (by decide), cyclotomic_one, cyclotomic_two, cyclotomic_five_eq]
-  ring
-
 theorem cyclotomic_twelve_eq : cyclotomic 12 ℤ = X ^ 4 - X ^ 2 + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
+  refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 12 = {1, 2, 3, 4, 6} by decide, Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_pair (by decide),
     cyclotomic_one, cyclotomic_two, cyclotomic_three_eq, cyclotomic_four_eq, cyclotomic_six_eq]
   ring
 
-theorem cyclotomic_fourteen_eq :
-    cyclotomic 14 ℤ = X ^ 6 - X ^ 5 + X ^ 4 - X ^ 3 + X ^ 2 - X + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 14 = {1, 2, 7} by decide, Finset.prod_insert (by decide),
-    Finset.prod_pair (by decide), cyclotomic_one, cyclotomic_two, cyclotomic_seven_eq]
-  ring
-
 theorem cyclotomic_eighteen_eq : cyclotomic 18 ℤ = X ^ 6 - X ^ 3 + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
+  refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 18 = {1, 2, 3, 6, 9} by decide, Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_pair (by decide),
     cyclotomic_one, cyclotomic_two, cyclotomic_three_eq, cyclotomic_six_eq, cyclotomic_nine_eq]
   ring
 
-theorem cyclotomic_fifteen_eq :
-    cyclotomic 15 ℤ = X ^ 8 - X ^ 7 + X ^ 5 - X ^ 4 + X ^ 3 - X + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 15 = {1, 3, 5} by decide, Finset.prod_insert (by decide),
-    Finset.prod_pair (by decide), cyclotomic_one, cyclotomic_three_eq, cyclotomic_five_eq]
-  ring
-
 theorem cyclotomic_twenty_eq : cyclotomic 20 ℤ = X ^ 8 - X ^ 6 + X ^ 4 - X ^ 2 + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
+  refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 20 = {1, 2, 4, 5, 10} by decide, Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_pair (by decide),
     cyclotomic_one, cyclotomic_two, cyclotomic_four_eq, cyclotomic_five_eq, cyclotomic_ten_eq]
   ring
 
 theorem cyclotomic_twentyfour_eq : cyclotomic 24 ℤ = X ^ 8 - X ^ 4 + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
+  refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 24 = {1, 2, 3, 4, 6, 8, 12} by decide,
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_pair (by decide),
@@ -108,7 +54,7 @@ theorem cyclotomic_twentyfour_eq : cyclotomic 24 ℤ = X ^ 8 - X ^ 4 + 1 := by
 
 theorem cyclotomic_thirty_eq :
     cyclotomic 30 ℤ = X ^ 8 + X ^ 7 - X ^ 5 - X ^ 4 - X ^ 3 + X + 1 := by
-  refine cyclotomic_eq_of_mul (by norm_num) ?_
+  refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 30 = {1, 2, 3, 5, 6, 10, 15} by decide,
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_pair (by decide),

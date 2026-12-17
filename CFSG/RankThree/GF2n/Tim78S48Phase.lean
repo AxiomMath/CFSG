@@ -53,7 +53,7 @@ theorem phase1_l2 (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P) (C : Co
   have hT2 : IsPGroup 2 T := H.isPGroup_Q.to_le H.T_le_Q
   have hTg2 : IsPGroup 2 (conjSubgroup g T) := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp hT2
-    exact IsPGroup.of_card (n := n) (by rw [card_conjSubgroup, hn])
+    exact IsPGroup.of_card (n := n) (by rw [Stroth80.natCard_conjSubgroup, hn])
   have hc : Nat.card ((T.subgroupOf (T ⊔ conjSubgroup g T)).map
       (QuotientGroup.mk' ((kernel48 B T g).subgroupOf (T ⊔ conjSubgroup g T)))) = 2 ^ f :=
     (relIndex_eq_card_map_mk (G := G) (X := T ⊔ conjSubgroup g T) (N := kernel48 B T g)
@@ -64,11 +64,11 @@ theorem phase1_l2 (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P) (C : Co
       (N := kernel48 B T g) (S := conjSubgroup g T) le_sup_right
     rw [← h]
     have e1 : conjSubgroup g T ⊓ kernel48 B T g = conjSubgroup x (T ⊓ kernel48 B T g) := by
-      rw [conjSubgroup_inf_eq_inf, ← hxT, conjSubgroup_eq_self_iff.mpr (hXK hxX)]
+      rw [conjSubgroup_inf_eq_inf, ← hxT, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hXK hxX)]
     calc (conjSubgroup g T ⊓ kernel48 B T g).relIndex (conjSubgroup g T)
         = (conjSubgroup x (T ⊓ kernel48 B T g)).relIndex (conjSubgroup x T) := by
           rw [← e1, ← hxT]
-      _ = (T ⊓ kernel48 B T g).relIndex T := relIndex_conjSubgroup x _ _
+      _ = (T ⊓ kernel48 B T g).relIndex T := Tim77.relIndex_conjSubgroup_t77 x _ _
       _ = 2 ^ f := hrel
   have hne := map_ne_of_card_lt (N := (kernel48 B T g).subgroupOf (T ⊔ conjSubgroup g T))
     (Subgroup.codisjoint_subgroupOf_sup T (conjSubgroup g T)) (by

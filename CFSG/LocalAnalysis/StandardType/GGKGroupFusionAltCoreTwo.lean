@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAltCore
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -168,7 +169,7 @@ theorem ggAltCoreTwo {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {M E : Subgroup (P
       · have h2 : p * 2 ≤ p * (t + 1 + 1) := Nat.mul_le_mul_left p (by omega)
         omega
     exact (Finset.eq_of_subset_of_card_le hOX (by rw [hXp, horbcard])).symm
-  rcases ggPrime_cases hp hp2 with rfl | rfl | hp7
+  rcases prime_cases hp hp2 with rfl | rfl | hp7
   ·
     left
     have hn6 : Fintype.card V = 6 := by

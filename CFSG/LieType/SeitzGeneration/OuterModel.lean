@@ -35,28 +35,9 @@ section Transport
 
 variable {K P : Type*} [Group K] [Group P]
 
-theorem not_le_range_conj_map_congr (e : K ≃* P) {E : Subgroup (MulAut K)}
-    (h : ¬ E ≤ (MulAut.conj : K →* MulAut K).range) :
-    ¬ E.map (MulAut.congr e).toMonoidHom ≤ (MulAut.conj : P →* MulAut P).range := by
-  intro hle
-  apply h
-  intro x hx
-  have hx' : (MulAut.congr e).toMonoidHom x ∈ (MulAut.conj : P →* MulAut P).range :=
-    hle ⟨x, hx, rfl⟩
-  have hx'' : (MulAut.congr e).toMonoidHom x ∈
-      ((MulAut.conj : K →* MulAut K).range).map (MulAut.congr e).toMonoidHom := by
-    rw [map_range_conj_congr e]
-    exact hx'
-  obtain ⟨y, hy, hyx⟩ := hx''
-  rwa [← (MulAut.congr e).injective hyx]
-
 theorem isElemAbelian_map_congr (e : K ≃* P) {p : ℕ} {E : Subgroup (MulAut K)}
     (hE : IsElemAbelian p E) : IsElemAbelian p (E.map (MulAut.congr e).toMonoidHom) :=
   CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE _
-
-theorem card_map_congr (e : K ≃* P) (E : Subgroup (MulAut K)) :
-    Nat.card (E.map (MulAut.congr e).toMonoidHom) = Nat.card E :=
-  Subgroup.card_map_of_injective (f := (MulAut.congr e).toMonoidHom) (MulAut.congr e).injective
 
 theorem planeGen_of_outer_model (e : K ≃* P) {E : Subgroup (MulAut K)}
     (h : PlaneGen (E.map (MulAut.congr e).toMonoidHom)) : PlaneGen E :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Core4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Lemma54Layer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBSharedCore
 
 public section
 
@@ -15,7 +17,7 @@ omit [Finite G] in
 theorem zpowers_le_O2In_Cz (c : Core4 E t z) : zpowers z ≤ TwoFi22.O2In (Cz z) := by
   have hz2 : orderOf z = 2 := orderOf_eq_prime c.klein.z_sq c.klein.z_ne
   refine TwoB.le_O2In (V := zpowers z) (H := Cz z)
-    (Subgroup.zpowers_le.mpr (mem_Cz.mpr rfl)) ?_ (TwoB.isPGroup_zpowers_two hz2)
+    (Subgroup.zpowers_le.mpr (mem_Cz.mpr rfl)) ?_ (isPGroup_zpowers_of_two hz2)
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
   have hcomm : (n : G) * (g : G) = (g : G) * (n : G) := by
@@ -71,11 +73,11 @@ theorem O2In_Cz_le_R (c : Core4 E t z) : TwoFi22.O2In (Cz z) ≤ Rg t z := by
       rw [htop]; exact Subgroup.mem_top _
     rwa [Subgroup.mem_subgroupOf] at hx'
   have : Group.IsNilpotent ↥T := hT2.isNilpotent
-  obtain ⟨n, hnN, hnR⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨n, hnN, hnR⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (G := ↥T) ((Rg t z).subgroupOf T) hlt)
   have hn_RQ : (n : G) ∈ Rg t z ⊔ TwoFi22.O2In (Cz z) := by
     rw [sup_comm]; exact n.2
-  obtain ⟨r', hr', q, hq, hrq⟩ := (mem_sup_of_le_normalizer hR_normQ).mp hn_RQ
+  obtain ⟨r', hr', q, hq, hrq⟩ := (ComponentClassification.UnbalancedGS.mem_sup_iff_exists_mul hR_normQ).mp hn_RQ
   have hn_norm : (n : G) ∈ normalizer (Rg t z : Set G) := by
     have h : n ∈ (normalizer (Rg t z : Set G)).subgroupOf T := by
       rw [Subgroup.subgroupOf_normalizer_eq (le_sup_right : Rg t z ≤

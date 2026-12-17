@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dL5Mat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,7 +94,7 @@ theorem blk1_surj (n : SL5)
   have h1 : (blkA1 n).det * (blkC1 n).det = 1 := by
     rw [← blk1_det, ← hM]
     exact hdet
-  exact ⟨blkA1 n, blkC1 n, (zmod2_mul_eq_one _ _ h1).1, (zmod2_mul_eq_one _ _ h1).2, hM⟩
+  exact ⟨blkA1 n, blkC1 n, (wd_zmod2_mul_eq_one _ _ h1).1, (wd_zmod2_mul_eq_one _ _ h1).2, hM⟩
 
 @[expose] def L1 : LevData where
   c := good1

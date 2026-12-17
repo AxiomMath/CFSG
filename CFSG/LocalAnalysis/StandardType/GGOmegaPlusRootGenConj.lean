@@ -11,11 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Open
 
-private theorem coe_subgroupOfEquivOfLe {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K)
-    (x : H.subgroupOf K) :
-    ((Subgroup.subgroupOfEquivOfLe h x : H) : G) = (x : K) :=
-  rfl
-
 theorem exists_mulEquiv_eq_map_omPlusTorus {K : Type} [Field K] [Finite K] [CharP K 2]
     {m p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {ζ : Kˣ} (hζ : ζ ^ p = 1) (hζo : orderOf ζ = p)
     {E : Subgroup (StatedOmega (StatedQuadPlus m K))} (hE : IsElemAbelian p E)
@@ -61,7 +56,7 @@ theorem exists_mulEquiv_eq_map_omPlusTorus {K : Type} [Field K] [Finite K] [Char
     have hfun : (fun k => TableBSymp.zmodPowHom hζ (f k)) = fun k => χ k ⟨x, hx⟩ :=
       funext hf
     rw [hfun]
-    change TauCeti.diagGL (TableBSymp.pairedUnits fun k => χ k ⟨x, hx⟩) =
+    change Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits fun k => χ k ⟨x, hx⟩) =
       (MulAut.conj g) x
     rw [MulAut.conj_apply]
     exact (hχ ⟨x, hx⟩).symm
@@ -93,7 +88,7 @@ theorem exists_mulEquiv_eq_map_omPlusTorus {K : Type} [Field K] [Finite K] [Char
     have h1 : (Subgroup.subgroupOfEquivOfLe hΩO).symm x =
         (⟨⟨x.1, hΩO x.2⟩, hxO⟩ : Ω.subgroupOf O) := rfl
     dsimp only [β]
-    rw [MulEquiv.trans_apply, MulEquiv.trans_apply, h1, coe_subgroupOfEquivOfLe,
+    rw [MulEquiv.trans_apply, MulEquiv.trans_apply, h1, Subgroup.subgroupOfEquivOfLe_apply_coe,
       MulAut.conjNormal_apply]
     rfl
   have htorGL : (omPlusTorus hζ).range.map Ω.subtype = (omPlusTorusGL hζ).range := by

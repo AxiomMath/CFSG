@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Finset.Insert
 
 public section
 
@@ -45,27 +47,6 @@ theorem exists_plane_off_ctu_four {m : ℕ} (hm : m ≤ 4) (J : Finset (Fin m)) 
     obtain ⟨k, hk⟩ := key a b (hJ₀ a (by simp) b (by simp))
       (fun h' => hJ₀ b (by simp) a (by simp) ⟨h'.2, h'.1⟩)
     exact ⟨k, fun j hj => hk j (by simpa using hj)⟩
-
-theorem subset_singleton_or_of_subset_pair_ctua {α : Type*} [DecidableEq α] {a b : α}
-    {I : Finset α} (hI : I ⊆ {a, b}) (hne : I ≠ {a, b}) : I ⊆ {a} ∨ I ⊆ {b} := by
-  by_cases hb : b ∈ I
-  · right
-    intro j hj
-    rcases Finset.mem_insert.1 (hI hj) with rfl | h
-    · exfalso
-      exact hne (Finset.Subset.antisymm hI (by
-        intro x hx
-        rcases Finset.mem_insert.1 hx with rfl | hx
-        · exact hj
-        · rw [Finset.mem_singleton.1 hx]
-          exact hb))
-    · exact h
-  · left
-    intro j hj
-    rcases Finset.mem_insert.1 (hI hj) with rfl | h
-    · exact Finset.mem_singleton_self _
-    · rw [Finset.mem_singleton.1 h] at hj
-      exact absurd hj hb
 
 section Factors
 
@@ -228,8 +209,8 @@ theorem exists_ct_uniRow_four_of_agree [Finite K] (hKc : Nat.card K = 2 ^ f) (hf
     exact (P 0).mem_pieceCore hF hf hn3 j₂ h02 h03 (hBrank b.2)
   have hfg : ∀ a b, Commute (fA a) (gB b) := fun a b => horth _ (hfA_mem a) _ (hgB_mem b)
   set ρ : ↥(A ⊔ B) →* G := F4Pilot.supLift hcommAB hdisjAB fA gB hfg with hρ
-  have hρA : ∀ a : A, ρ ⟨a, mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
-  have hρB : ∀ b : B, ρ ⟨b, mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
+  have hρA : ∀ a : A, ρ ⟨a, Subgroup.mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
+  have hρB : ∀ b : B, ρ ⟨b, Subgroup.mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
   obtain ⟨φ, hφne, hφ0⟩ : ∃ φ : ∀ J : {J : Finset (Fin D.rank) // J.card ≤ 2},
       D.leviAmalgam J →* G,
       (∀ (J : {J : Finset (Fin D.rank) // J.card ≤ 2}) (h : J.1 ≠ J₀) x,
@@ -254,11 +235,11 @@ theorem exists_ct_uniRow_four_of_agree [Finite K] (hKc : Nat.card K = 2 ^ f) (hf
         have hIJ₀ : I.1 ⊆ J₀ := by
           rw [← hJ]
           exact hIJ'
-        rcases subset_singleton_or_of_subset_pair_ctua hIJ₀ hI with hI1 | hI2
+        rcases subset_singleton_or_of_subset_pair hIJ₀ hI with hI1 | hI2
         · have hyA : (y : SU σ (2 * 4 + ε)) ∈ A := by
             rw [← hxy]
             exact CFSG.LieType.CurtisTits.levi_mono _ hI1 x.2
-          change _ = ρ ⟨((⟨y, hyA⟩ : A) : SU σ (2 * 4 + ε)), mem_sup_left hyA⟩
+          change _ = ρ ⟨((⟨y, hyA⟩ : A) : SU σ (2 * 4 + ε)), Subgroup.mem_sup_left hyA⟩
           rw [hρA, hfA]
           have hy' : (x : SU σ (2 * 4 + ε)) ∈ ctuBlock σ ε ({kJ J₁ hJ₁ne} : Finset (Fin 4)) := by
             rw [hxy]
@@ -268,7 +249,7 @@ theorem exists_ct_uniRow_four_of_agree [Finite K] (hKc : Nat.card K = 2 ^ f) (hf
         · have hyB : (y : SU σ (2 * 4 + ε)) ∈ B := by
             rw [← hxy]
             exact CFSG.LieType.CurtisTits.levi_mono _ hI2 x.2
-          change _ = ρ ⟨((⟨y, hyB⟩ : B) : SU σ (2 * 4 + ε)), mem_sup_right hyB⟩
+          change _ = ρ ⟨((⟨y, hyB⟩ : B) : SU σ (2 * 4 + ε)), Subgroup.mem_sup_right hyB⟩
           rw [hρB, hgB]
           have hy' : (x : SU σ (2 * 4 + ε)) ∈ ctuBlock σ ε ({kJ J₃ hJ₃ne} : Finset (Fin 4)) := by
             rw [hxy]

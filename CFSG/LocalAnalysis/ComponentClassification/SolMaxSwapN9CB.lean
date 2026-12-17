@@ -82,18 +82,6 @@ theorem inf_centralizer_le_normalizer_of_klein [Finite X] {E : Subgroup X}
     rw [← h3]
     exact hy
 
-theorem fusionZStar_eq_pPrimeCore_of_five {L : Type*} [Group L]
-    (χ : L ⧸ pPrimeCore 2 L ≃* alternatingGroup (Fin 5)) :
-    Open.fusionZStar L = pPrimeCore 2 L := by
-  rw [Sol78.fusionZStar_eq_iff, eq_bot_iff]
-  intro z hz
-  have h1 : χ z ∈ center (alternatingGroup (Fin 5)) := by
-    rw [← Subgroup.map_center_eq χ]
-    exact ⟨z, hz, rfl⟩
-  rw [alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; norm_num), mem_bot] at h1
-  rw [mem_bot]
-  exact χ.injective (h1.trans (map_one χ).symm)
-
 namespace Sig36
 
 variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
@@ -127,13 +115,13 @@ theorem exists_fiveLayer (hn : n = 9) {e₀ : X} (he₀E : e₀ ∈ E) (he₀1 :
   obtain ⟨L₀, hL₀J, hL₀pc, hinv, hsupp, χ, -⟩ :=
     exists_fixed_component_of_acts S.pair.1.2.1 S.pair.1.2.2.1 e (le_normalizer he₀J) he₀2
       he₀J (by rw [mul_inv_cancel]; exact one_mem _) (by rw [h4]; omega)
-  have hβ : Fintype.card ↥((coreImage e he₀J).supportᶜ : Finset (Fin n)) = 5 := by
+  have hβ : Fintype.card ↥((coreImage e he₀J).supportFinsetᶜ : Finset (Fin n)) = 5 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, h4]
     omega
   have hL₀Ct : L₀ ≤ centralizer ({t} : Set X) := (hL₀J.trans inf_le_left).trans S.pair.1.2.1
   have hL₀C : L₀ ≤ centralizer ({t} : Set X) ⊓ centralizer ({e₀} : Set X) :=
     le_inf hL₀Ct (hL₀J.trans inf_le_right)
-  have hperf : ⁅L₀, L₀⁆ = L₀ := UnbalancedCorr.commutator_eq_of_isPComponent hL₀C hL₀pc
+  have hperf : ⁅L₀, L₀⁆ = L₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL₀C hL₀pc
   let χ₅ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* alternatingGroup (Fin 5) :=
     χ.trans (Fintype.equivFinOfCardEq hβ).altCongrHom
   have hL₀q : Nontrivial (↥L₀ ⧸ pPrimeCore 2 ↥L₀) := by
@@ -148,7 +136,7 @@ theorem exists_fiveLayer (hn : n = 9) {e₀ : X} (he₀E : e₀ ∈ E) (he₀1 :
     (le_normalizer he₀J) he₀2 (by rw [hρe₀, h4]) (by rw [hρe₀, h4]; omega)
   have hL₀fl : L₀ ≤ GSLit.fixedLayer J (zpowers e₀) := by
     unfold GSLit.fixedLayer
-    rw [centralizer_zpowers_eq' e₀]
+    rw [centralizer_zpowers' e₀]
     have hpc : IsPComponent 2 (L₀.subgroupOf (J ⊓ centralizer ({e₀} : Set X))) :=
       CatalogueBPrimeJoin.pComponent_subgroupOf_of_le hL₀J
         (inf_le_inf_right _ S.pair.1.2.1) hL₀pc
@@ -180,11 +168,11 @@ theorem exists_fiveLayer (hn : n = 9) {e₀ : X} (he₀E : e₀ ∈ E) (he₀1 :
         rw [(Commute.zpow_right h3 k).eq, inv_mul_cancel_right]
       rw [h2]
       exact zpow_mem (mem_zpowers e₀) k
-  have hsD : (coreImage e he₀J).support ⊆ D := by
+  have hsD : (coreImage e he₀J).supportFinset ⊆ D := by
     intro ω hω
     by_contra hωD
-    exact (Perm.mem_support.mp hω) (S.supp ⟨e₀, he₀J⟩ he₀E ω hωD)
-  have hsDeq : (coreImage e he₀J).support = D :=
+    exact (Perm.mem_supportFinset_iff.mp hω) (S.supp ⟨e₀, he₀J⟩ he₀E ω hωD)
+  have hsDeq : (coreImage e he₀J).supportFinset = D :=
     Finset.eq_of_subset_of_card_le hsD (by rw [h4, S.card])
   have hker : E ≤ UnbalancedLayer.coreActionKernel L₀ := by
     intro y hyE
@@ -199,12 +187,12 @@ theorem exists_fiveLayer (hn : n = 9) {e₀ : X} (he₀E : e₀ ∈ E) (he₀1 :
       have h3 := mul_mem (inv_mem hl) h1
       rwa [show l⁻¹ * (y⁻¹ * l * y) = l⁻¹ * y⁻¹ * l * y by group] at h3
     obtain ⟨hlJ', hls⟩ := hsupp l hl
-    have hys : (coreImage e hyJ).support ⊆ D := by
+    have hys : (coreImage e hyJ).supportFinset ⊆ D := by
       intro ω hω
       by_contra hωD
-      exact (Perm.mem_support.mp hω) (S.supp ⟨y, hyJ⟩ hyE ω hωD)
+      exact (Perm.mem_supportFinset_iff.mp hω) (S.supp ⟨y, hyJ⟩ hyE ω hωD)
     have hdisj : Perm.Disjoint (coreImage e hlJ') (coreImage e hyJ) := by
-      rw [Perm.disjoint_iff_disjoint_support]
+      rw [Perm.disjoint_iff_disjoint_supportFinset]
       refine Finset.disjoint_left.mpr fun ω h1 h2 => ?_
       have h5 := hls h1
       rw [Finset.mem_compl, hsDeq] at h5
@@ -228,10 +216,10 @@ theorem exists_fiveLayer (hn : n = 9) {e₀ : X} (he₀E : e₀ ∈ E) (he₀1 :
       rw [show (coreImage e hlJ')⁻¹ * (coreImage e hyJ)⁻¹ * coreImage e hlJ' * coreImage e hyJ =
           (coreImage e hyJ * coreImage e hlJ')⁻¹ * (coreImage e hlJ' * coreImage e hyJ) by group,
         hcm.eq, inv_mul_cancel]
-    exact inf_pPrimeCore_le (hL₀J.trans inf_le_left) (mem_inf.mpr ⟨hw, hO⟩)
+    exact GSThmB.inf_oddCore_le (hL₀J.trans inf_le_left) (mem_inf.mpr ⟨hw, hO⟩)
   obtain ⟨F, DF, hFJ, hF4, hFsq, hDF, hdisj, hFs, hFE⟩ :=
     exists_commuting_four_subgroup S.nine_le e S.le S.isPGroup S.card S.supp
-  have hDFc : DF ⊆ (coreImage e he₀J).supportᶜ := by
+  have hDFc : DF ⊆ (coreImage e he₀J).supportFinsetᶜ := by
     intro ω hω
     rw [Finset.mem_compl]
     intro h
@@ -244,7 +232,7 @@ theorem exists_fiveLayer (hn : n = 9) {e₀ : X} (he₀E : e₀ ∈ E) (he₀1 :
     · intro ω hω
       refine hDFc ?_
       by_contra hωF
-      exact (Perm.mem_support.mp hω) (hFs ⟨x, hxJ⟩ hx ω hωF)
+      exact (Perm.mem_supportFinset_iff.mp hω) (hFs ⟨x, hxJ⟩ hx ω hωF)
   exact ⟨L₀, F, hL₀J.trans inf_le_left, hL₀C, hL₀pc, ⟨χ₅⟩, hnorm, hker, hFL₀,
     klein_of_card_sq hF4 hFsq, ⟨DF, hDF, hFs⟩⟩
 

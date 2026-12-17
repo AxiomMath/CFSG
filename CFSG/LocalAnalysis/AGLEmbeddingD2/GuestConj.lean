@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Escape
 public import CFSG.LocalAnalysis.AGLEmbedding.GuestPrime
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieUniqueJ
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -12,14 +14,6 @@ namespace CFSG.AGLEmbeddingD2
 open CFSG.Open CFSG.PreuniquenessRankFour.Helpers CFSG.AGLEmbedding
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isTwoLocal_map_conj {H : Subgroup G} (hH : IsTwoLocal H) (g : G) :
-    IsTwoLocal (H.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨T, hT, hT2, rfl⟩ := hH
-  refine ⟨T.map (MulAut.conj g).toMonoidHom, ?_, hT2.map _, ?_⟩
-  · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective]
-  · exact Subgroup.map_equiv_normalizer_eq T (MulAut.conj g)
 
 theorem exists_weakCore_le_of_three_le_pRank (hpre : GLBPreuniqueness G) {q : ℕ}
     (hq : q ∈ GLBBetaFour G) (hD1 : D1At G q) {H : Subgroup G} (hH : GLBIsMaxTwoLocal H)
@@ -37,14 +31,6 @@ theorem exists_weakCore_le_of_three_le_pRank (hpre : GLBPreuniqueness G) {q : �
     hEQ.trans ((subgroup_le_weakCore_of_rank q hqp (Q : Subgroup G) (hE3 _ hEQ)).trans hWMq)
   have hHMq : H ≤ Mq := hD1 Q Mq hMq hWMq H hH.1 (hE3 _ (le_inf hE hEMq))
   exact ⟨Q, (hH.2 Mq hMq.1 hHMq) ▸ hWMq⟩
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (Y : Subgroup G) (g : G) :
-    (Y.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = Y := by
-  rw [Subgroup.map_map]
-  have e : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom = MonoidHom.id G :=
-    MonoidHom.ext fun x => by simp [MulAut.conj_apply, mul_assoc]
-  rw [e, Subgroup.map_id]
 
 theorem exists_eq_map_conj_of_three_le_pRank (hpre : GLBPreuniqueness G) {q : ℕ}
     (hq : q ∈ GLBBetaFour G) (hD1 : D1At G q) {H M : Subgroup G} (hH : GLBIsMaxTwoLocal H)
@@ -73,15 +59,15 @@ theorem exists_eq_map_conj_of_three_le_pRank (hpre : GLBPreuniqueness G) {q : �
   have hQHM : (QH : Subgroup G) ≤ M.map (MulAut.conj g).toMonoidHom :=
     (subgroup_le_weakCore_of_rank q hqp _ hQ3).trans hcoreg
   have h1 : M.map (MulAut.conj g).toMonoidHom ≤ H :=
-    hD1 QH H hH hQH _ (isTwoLocal_map_conj hM.1 g)
+    hD1 QH H hH hQH _ (Quasithin.H13.isTwoLocal_map_conj' hM.1 g)
       (hQ3.trans (pRank_mono q hqp (le_inf hQHM hQHH)))
   have h2 : M ≤ H.map (MulAut.conj g⁻¹).toMonoidHom := by
     intro x hx
     refine ⟨g * x * g⁻¹, h1 ⟨x, hx, rfl⟩, ?_⟩
     simp [mul_assoc]
-  have h3 := hM.2 _ (isTwoLocal_map_conj hH.1 g⁻¹) h2
+  have h3 := hM.2 _ (Quasithin.H13.isTwoLocal_map_conj' hH.1 g⁻¹) h2
   refine ⟨g, ?_⟩
-  rw [← h3, map_conj_map_conj_inv]
+  rw [← h3, map_conj_cancel]
 
 section Escape
 

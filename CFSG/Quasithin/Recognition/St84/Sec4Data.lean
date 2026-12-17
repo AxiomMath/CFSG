@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DSGen4.Statements
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Recognition.St84.Sec6ZTools
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -45,7 +46,7 @@ theorem card_inf_of_card (hc : CharTwoStab (V := V) (G := G)) :
     exact le_sup_right
   have hnorm : X.Q 1 ≤ Subgroup.normalizer (X.Q 0 : Set G) :=
     hQ1S.trans (hSG.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0)))
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hnorm
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [hsup] at h
   rw [mul_comm (Nat.card X.S) (Nat.card ↥(X.Q 0 ⊓ X.Q 1))] at h
   exact h

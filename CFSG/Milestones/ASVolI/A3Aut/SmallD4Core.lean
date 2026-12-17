@@ -107,8 +107,8 @@ theorem burnsideAut_d42_not_solvable {K : Type} [Field K] [Finite K] [CharP K 2]
         (graphFixedPosUnipotent_le_graphFixedRootBorel
           (orbitX_mem_graphFixedPosUnipotent TwistTag.D4 σ.toRingHom a c))
     · exact orbitY_mem_graphFixedParabolic a c
-  have hq := CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le
-    (K := ↥(orbitField TwistTag.D4 K σ.toRingHom a)) (by rw [hLa]; norm_num)
+  have hq := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2
+    (F := ↥(orbitField TwistTag.D4 K σ.toRingHom a)) (by rw [hLa]; norm_num)
   have := hsolv
   have hfinj : Function.Injective
       ((Subgroup.inclusion hRA).comp R.rangeRestrict) := by
@@ -199,7 +199,7 @@ theorem burnsideAut_d42_core {K : Type} [Field K] [Finite K]
     exact Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.1 h1)
   have hXcard : Nat.card ↥(Bm ⊔ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom) =
       Nat.card ↥Bm * 2 ^ k := by
-    rw [burnsideA315x_card_sup hperm hBU, hk]
+    rw [Quasithin.H.Tri.card_sup_eq_mul hperm hBU, hk]
   have h3pow : ∀ j : ℕ, Nat.card ↥Bm = 3 ^ j → False := fun j hj =>
     hnot3 (IsPGroup.of_card hj)
   have hpar := CFSG.QuasithinUnique.B113Lie.D4.overgroup_le_parabolic σ

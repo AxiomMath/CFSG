@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S111BTI
 public import CFSG.LargeExtraspecial.S111TZStar
 public import CFSG.LargeExtraspecial.S111TNoOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -12,12 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial.S11
 
 open Subgroup Module CFSG.LargeExtraspecial.S4
-
-theorem odd_card_oddCore_of_finite (Y : Type*) [Group Y] [Finite Y] :
-    Odd (Nat.card (CFSG.oddCore Y)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 theorem conj_mem_oddCore {H : Type*} [Group H] [Finite H] {Y : Subgroup H} {s : H}
     (hs : ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) (hs' : ∀ y ∈ Y, s⁻¹ * y * s ∈ Y) {x : H}
@@ -45,7 +41,7 @@ theorem conj_mem_oddCore {H : Type*} [Group H] [Finite H] {Y : Subgroup H} {s : 
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK'Y).toEquiv, hK',
       Subgroup.card_map_of_injective (MulAut.conj s).injective, hK,
       Subgroup.card_map_of_injective Y.subtype_injective]
-    exact odd_card_oddCore_of_finite Y
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y
   have hle : K'.subgroupOf Y ≤ CFSG.oddCore Y := le_sSup ⟨hN, hodd⟩
   have hx' : s * x * s⁻¹ ∈ K' := ⟨x, hx, rfl⟩
   exact ⟨⟨_, hK'Y hx'⟩, hle (mem_subgroupOf.mpr hx'), rfl⟩
@@ -77,20 +73,20 @@ theorem IncClosed.exists_comm_apply (hA : IncClosed S A) (hk : k * S.z * k⁻¹ 
         S.cl (k * S.z * k⁻¹) + S.cl (j * S.z * j⁻¹) := by
   have hkQ := hA.le_QG hk
   have hjQ := hA.le_QG hj
-  have ha0 := cl_conj_z_ne_zero S hkQ hkz
-  have ha'0 := cl_conj_z_ne_zero S hjQ hjz
+  have ha0 := Setting.cl_conj_z_ne_zero S hkQ hkz
+  have ha'0 := Setting.cl_conj_z_ne_zero S hjQ hjz
   have haA := S.cl_mem_clSub hk hkQ
   have ha'A := S.cl_mem_clSub hj hjQ
   obtain ⟨f, hfa', hfp⟩ := exists_form_eq_one (p := (ZMod 2) ∙ S.cl (k * S.z * k⁻¹))
     (x := S.cl (j * S.z * j⁻¹)) (by
-      rw [mem_span_cl_iff]
+      rw [mem_span_singleton_iff]
       rintro (e | e)
       · exact ha'0 e
       · exact hcl e)
   have hfa := hfp _ (Submodule.mem_span_singleton_self _)
   obtain ⟨f', hf'a, hf'p⟩ := exists_form_eq_one (p := (ZMod 2) ∙ S.cl (j * S.z * j⁻¹))
     (x := S.cl (k * S.z * k⁻¹)) (by
-      rw [mem_span_cl_iff]
+      rw [mem_span_singleton_iff]
       rintro (e | e)
       · exact ha0 e
       · exact hcl e.symm)
@@ -120,18 +116,18 @@ variable (P : Pair111 S g A h k k')
 include P
 
 theorem Ebar_le_normalizer : Ebar S k k' ≤ normalizer (Ebar S k' k : Set S.O) := fun e he =>
-  mem_normalizer_of_conj_mem (fun f hf => by
+  Quasithin.F134.LieOdd.mem_normalizer_of_conj (fun f hf => by
     rw [P.commute_of_mem_Ebar he hf, mul_inv_cancel_right]; exact hf) (fun f hf => by
     rw [inv_inv, P.commute_of_mem_Ebar (inv_mem he) hf, inv_mul_cancel_right]; exact hf)
 
 theorem EF_comm {a b : S.O} (ha : a ∈ Ebar S k k' ⊔ Ebar S k' k)
     (hb : b ∈ Ebar S k k' ⊔ Ebar S k' k) : a * b = b * a := by
-  obtain ⟨e₁, he₁, f₁, hf₁, rfl⟩ := exists_mul_of_mem_sup P.Ebar_le_normalizer ha
-  obtain ⟨e₂, he₂, f₂, hf₂, rfl⟩ := exists_mul_of_mem_sup P.Ebar_le_normalizer hb
+  obtain ⟨e₁, he₁, f₁, hf₁, rfl⟩ := gmh_exists_mul_of_mem_sup P.Ebar_le_normalizer ha
+  obtain ⟨e₂, he₂, f₂, hf₂, rfl⟩ := gmh_exists_mul_of_mem_sup P.Ebar_le_normalizer hb
   have h1 := P.commute_of_mem_Ebar he₂ hf₁
   have h2 := P.commute_of_mem_Ebar he₁ hf₂
-  have h3 := Lbar_comm S P.memQ he₁.1 he₂.1
-  have h4 := Lbar_comm S P.memQ' hf₁.1 hf₂.1
+  have h3 := Setting.Lbar_comm S P.memQ he₁.1 he₂.1
+  have h4 := Setting.Lbar_comm S P.memQ' hf₁.1 hf₂.1
   calc e₁ * f₁ * (e₂ * f₂) = e₁ * (f₁ * e₂) * f₂ := by group
     _ = e₁ * e₂ * (f₁ * f₂) := by rw [← h1]; group
     _ = e₂ * e₁ * (f₂ * f₁) := by rw [h3, h4]
@@ -140,10 +136,10 @@ theorem EF_comm {a b : S.O} (ha : a ∈ Ebar S k k' ⊔ Ebar S k' k)
 
 theorem comm_mem_Ebar_of_mem_EF {l n : S.O} (hl : l ∈ S.Lbar k)
     (hn : n ∈ Ebar S k k' ⊔ Ebar S k' k) : l * n * l⁻¹ * n⁻¹ ∈ Ebar S k k' := by
-  obtain ⟨e, he, f, hf, rfl⟩ := exists_mul_of_mem_sup P.Ebar_le_normalizer hn
+  obtain ⟨e, he, f, hf, rfl⟩ := gmh_exists_mul_of_mem_sup P.Ebar_le_normalizer hn
   have h1 := P.comm_mem_Ebar hl hf
-  have hle : l * e = e * l := Lbar_comm S P.memQ hl he.1
-  have hce : e * (l * f * l⁻¹ * f⁻¹) = (l * f * l⁻¹ * f⁻¹) * e := Lbar_comm S P.memQ he.1 h1.1
+  have hle : l * e = e * l := Setting.Lbar_comm S P.memQ hl he.1
+  have hce : e * (l * f * l⁻¹ * f⁻¹) = (l * f * l⁻¹ * f⁻¹) * e := Setting.Lbar_comm S P.memQ he.1 h1.1
   have e2 : l * (e * f) * l⁻¹ * (e * f)⁻¹ = e * (l * f * l⁻¹ * f⁻¹) * e⁻¹ := by
     calc l * (e * f) * l⁻¹ * (e * f)⁻¹ = (l * e) * f * l⁻¹ * f⁻¹ * e⁻¹ := by group
       _ = e * (l * f * l⁻¹ * f⁻¹) * e⁻¹ := by rw [hle]; group
@@ -161,10 +157,10 @@ theorem mem_of_commute (hE : Ebar S k k' ≠ ⊥) {l : S.O} (hl : l ∈ S.Lbar k
     (hc : ∀ n ∈ Ebar S k k' ⊔ Ebar S k' k, n * l = l * n) :
     l ∈ Ebar S k k' ⊔ Ebar S k' k := by
   by_cases hlE : l ∈ Ebar S k k'
-  · exact mem_sup_left hlE
+  · exact Subgroup.mem_sup_left hlE
   exfalso
   obtain ⟨⟨f, hf⟩, hf1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp (P.Ebar_ne_bot' hE)
-  exact hf1 (Subtype.ext (P.eq_one_of_commute hl hlE hf (hc f (mem_sup_right hf)).symm))
+  exact hf1 (Subtype.ext (P.eq_one_of_commute hl hlE hf (hc f (Subgroup.mem_sup_right hf)).symm))
 
 theorem zHyp (hE : Ebar S k k' ≠ ⊥) :
     ZHyp (S.Lbar k ⊔ S.Lbar k') (Ebar S k k' ⊔ Ebar S k' k) (S.Lbar k) where
@@ -175,7 +171,7 @@ theorem zHyp (hE : Ebar S k k' ≠ ⊥) :
   Nc := fun _ ha _ hb => P.EF_comm ha hb
   L2 := isPGroup_Lbar S P.memQ
   Li := fun _ hl => mul_self_of_mem_Lbar S P.memQ hl
-  Lc := fun _ ha _ hb => Lbar_comm S P.memQ ha hb
+  Lc := fun _ ha _ hb => Setting.Lbar_comm S P.memQ ha hb
   LN := fun _ hl hc => P.mem_of_commute hE hl hc
   wc := fun _ hx hc => P.map_conj_eq_of_conj_mem hx hc
   nc := fun _ hRX hR2 hLR => S4.le_normalizer_of_weaklyClosed P.hy.cons.weaklyClosed hR2
@@ -188,15 +184,15 @@ theorem map_Ebar_eq {x l : S.O} (hx : x ∈ S.Lbar k ⊔ S.Lbar k') (hl : l ∈ 
   have hLxN : (S.Lbar k).map (MulAut.conj x).toMonoidHom ≤
       normalizer ((Ebar S k k' ⊔ Ebar S k' k : Subgroup S.O) : Set S.O) := by
     rintro _ ⟨l₁, hl₁, rfl⟩
-    exact P.le_normalizer_EF (mul_mem (mul_mem hx (mem_sup_left hl₁)) (inv_mem hx))
-  obtain ⟨_, ⟨l₁, hl₁, rfl⟩, b, hb, hab⟩ := exists_mul_of_mem_sup hLxN hlx
+    exact P.le_normalizer_EF (mul_mem (mul_mem hx (Subgroup.mem_sup_left hl₁)) (inv_mem hx))
+  obtain ⟨_, ⟨l₁, hl₁, rfl⟩, b, hb, hab⟩ := gmh_exists_mul_of_mem_sup hLxN hlx
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hab
   have hle : (Ebar S k k').map (MulAut.conj x).toMonoidHom ≤ Ebar S k k' := by
     rintro _ ⟨e, he, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have hen : x * e * x⁻¹ ∈ Ebar S k k' ⊔ Ebar S k' k := P.conj_mem_EF hx (mem_sup_left he)
+    have hen : x * e * x⁻¹ ∈ Ebar S k k' ⊔ Ebar S k' k := P.conj_mem_EF hx (Subgroup.mem_sup_left he)
     have hc1 : x * e * x⁻¹ * (x * l₁ * x⁻¹) = (x * l₁ * x⁻¹) * (x * e * x⁻¹) := by
-      have := Lbar_comm S P.memQ he.1 hl₁
+      have := Setting.Lbar_comm S P.memQ he.1 hl₁
       calc x * e * x⁻¹ * (x * l₁ * x⁻¹) = x * (e * l₁) * x⁻¹ := by group
         _ = x * (l₁ * e) * x⁻¹ := by rw [this]
         _ = (x * l₁ * x⁻¹) * (x * e * x⁻¹) := by group
@@ -207,8 +203,8 @@ theorem map_Ebar_eq {x l : S.O} (hx : x ∈ S.Lbar k ⊔ S.Lbar k') (hl : l ∈ 
         _ = (x * l₁ * x⁻¹) * (x * e * x⁻¹ * b) := by rw [hc1]; group
         _ = (x * l₁ * x⁻¹) * (b * (x * e * x⁻¹)) := by rw [hc2]
         _ = x * l₁ * x⁻¹ * b * (x * e * x⁻¹) := by group
-    obtain ⟨e₁, he₁, f₁, hf₁, he₁f₁⟩ := exists_mul_of_mem_sup P.Ebar_le_normalizer hen
-    have hle1 : l * e₁ = e₁ * l := Lbar_comm S P.memQ hl he₁.1
+    obtain ⟨e₁, he₁, f₁, hf₁, he₁f₁⟩ := gmh_exists_mul_of_mem_sup P.Ebar_le_normalizer hen
+    have hle1 : l * e₁ = e₁ * l := Setting.Lbar_comm S P.memQ hl he₁.1
     rw [← he₁f₁] at hcl
     have hlf : l * f₁ = f₁ * l := by
       have h2 : e₁ * (f₁ * l) = e₁ * (l * f₁) := by
@@ -253,10 +249,10 @@ theorem comm_mem_centralizer {x : S.O} (hx : x ∈ S.Lbar k ⊔ S.Lbar k') {j : 
     group
   have hEL : ⁅Ebar S k k', S.Lbar k⁆ = ⊥ :=
     commutator_eq_bot_iff_le_centralizer.mpr fun e he =>
-      mem_centralizer_iff.mpr fun a₁ ha₁ => Lbar_comm S P.memQ ha₁ he.1
+      mem_centralizer_iff.mpr fun a₁ ha₁ => Setting.Lbar_comm S P.memQ ha₁ he.1
   have hELj : ⁅Ebar S k k', S.Lbar j⁆ = ⊥ :=
     commutator_eq_bot_iff_le_centralizer.mpr fun e he =>
-      mem_centralizer_iff.mpr fun a₁ ha₁ => Lbar_comm S hjQ ha₁ (hEj he)
+      mem_centralizer_iff.mpr fun a₁ ha₁ => Setting.Lbar_comm S hjQ ha₁ (hEj he)
   have h1 : ⁅⁅S.Lbar j, Ebar S k k' ⊔ Ebar S k' k⁆, S.Lbar k⁆ = ⊥ :=
     le_bot_iff.mp ((commutator_mono hLjN le_rfl).trans hEL.le)
   have h2 : ⁅⁅Ebar S k k' ⊔ Ebar S k' k, S.Lbar k⁆, S.Lbar j⁆ = ⊥ :=
@@ -290,16 +286,16 @@ theorem exists_mem_Ybar (hE : Ebar S k k' ≠ ⊥) {x l : S.O} (hx : x ∈ S.Lba
   have hjX : S.Lbar j ≤ S.Lbar k ⊔ S.Lbar k' := by
     rw [← hj]
     rintro _ ⟨l₁, hl₁, rfl⟩
-    exact mul_mem (mul_mem hx (mem_sup_left hl₁)) (inv_mem hx)
+    exact mul_mem (mul_mem hx (Subgroup.mem_sup_left hl₁)) (inv_mem hx)
   have hcl : S.cl (j * S.z * j⁻¹) ≠ S.cl (k * S.z * k⁻¹) := fun e =>
     hLx (by rw [hj]; exact Lbar_eq_of_cl_eq S P.memQ P.ne hjQ e)
   obtain ⟨x₀, hx₀, y₀, hy₀, hw⟩ := P.cfg.inc.exists_comm_apply P.mem P.ne hjA hjz hcl
-  refine ⟨x₀ * y₀ * x₀⁻¹ * y₀⁻¹, mem_inf.mpr ⟨mul_mem (mul_mem (mul_mem (mem_sup_left hx₀)
-    (hjX hy₀)) (inv_mem (mem_sup_left hx₀))) (inv_mem (hjX hy₀)),
+  refine ⟨x₀ * y₀ * x₀⁻¹ * y₀⁻¹, mem_inf.mpr ⟨mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left hx₀)
+    (hjX hy₀)) (inv_mem (Subgroup.mem_sup_left hx₀))) (inv_mem (hjX hy₀)),
     P.comm_mem_centralizer hx hjQ hj hEx hx₀ hy₀⟩, fun he => ?_⟩
   have hfix := fix_of_mem_normalizer P.hy.hyp4 (mem_normalizer_iff_map_conj_eq.mpr he)
   rw [hw] at hfix
-  apply cl_conj_z_ne_zero S hjQ hjz
+  apply Setting.cl_conj_z_ne_zero S hjQ hjz
   have := congrArg (fun v => v - S.cl (k * S.z * k⁻¹)) hfix
   simpa using this
 

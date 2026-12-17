@@ -3,6 +3,12 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructR2KOneClass
 public import CFSG.Timmesfeld.Bridge.RootStructR2Tori
 public import CFSG.Timmesfeld.Bridge.RootClosureThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,28 +22,23 @@ section Bender
 
 variable {K : Type} [Group K] [Finite K] {n i e : ℕ}
 
-omit [Finite K] in
-theorem orderOf_eq_two_of_mul_self {u : K} (hu1 : u ≠ 1) (hu2 : u * u = 1) : orderOf u = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [sq]; exact hu2) hu1
-
 theorem mem_rootCenter_of_commute (hBT : BenderType K n i e) (S : Sylow 2 K) {u v : K}
     (huS : u ∈ (S : Subgroup K)) (hu1 : u ≠ 1) (hu2 : u * u = 1) (hv1 : v ≠ 1) (hv2 : v * v = 1)
     (huv : Commute u v) : v ∈ rootCenter (S : Subgroup K) := by
   obtain ⟨t, hc⟩ := hBT.exists_benderCore S
   have hL := hBT.lemma_3_2 S hc.sq_eq_one hc.not_mem
   obtain ⟨hle, -⟩ := hBT.lemma_3_4_b S hc.sq_eq_one hc.not_mem
-    ⟨le_borel _ huS, orderOf_eq_two_of_mul_self hu1 hu2⟩
+    ⟨le_borel _ huS, orderOf_eq_two_of_involution hu1 hu2⟩
   have hvB : v ∈ borel (S : Subgroup K) :=
     hle (Subgroup.mem_centralizer_singleton_iff.2 huv.eq.symm)
-  exact ((hL.involutions_iff v).1 ⟨hvB, orderOf_eq_two_of_mul_self hv1 hv2⟩).1
+  exact ((hL.involutions_iff v).1 ⟨hvB, orderOf_eq_two_of_involution hv1 hv2⟩).1
 
 theorem mem_rootCenter_of_mem (hBT : BenderType K n i e) (S : Sylow 2 K) {u : K}
     (huS : u ∈ (S : Subgroup K)) (hu1 : u ≠ 1) (hu2 : u * u = 1) :
     u ∈ rootCenter (S : Subgroup K) := by
   obtain ⟨t, hc⟩ := hBT.exists_benderCore S
   have hL := hBT.lemma_3_2 S hc.sq_eq_one hc.not_mem
-  exact ((hL.involutions_iff u).1 ⟨le_borel _ huS, orderOf_eq_two_of_mul_self hu1 hu2⟩).1
+  exact ((hL.involutions_iff u).1 ⟨le_borel _ huS, orderOf_eq_two_of_involution hu1 hu2⟩).1
 
 theorem mul_self_eq_one_of_mem_rootCenter (hBT : BenderType K n i e) (S : Sylow 2 K) {z : K}
     (hz : z ∈ rootCenter (S : Subgroup K)) : z * z = 1 := by
@@ -47,12 +48,6 @@ theorem mul_self_eq_one_of_mem_rootCenter (hBT : BenderType K n i e) (S : Sylow 
   have hL := hBT.lemma_3_2 S hc.sq_eq_one hc.not_mem
   have h2 := ((hL.involutions_iff z).2 ⟨hz, hz1⟩).2
   rw [← sq, ← h2, pow_orderOf_eq_one]
-
-omit [Finite K] in
-theorem mem_smul_sylow_iff {P : Sylow 2 K} {k z : K} :
-    z ∈ ((k • P : Sylow 2 K) : Subgroup K) ↔ k⁻¹ * z * k ∈ (P : Subgroup K) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
 
 theorem exists_eq_smul_sylow (hBT : BenderType K n i e) (S : Sylow 2 K) {t : K}
     (ht : t * t = 1) (htS : t ∉ borel (S : Subgroup K)) {P : Sylow 2 K} (hPS : P ≠ S) :
@@ -102,7 +97,7 @@ theorem isPGroup_zpowers_mk {U : Subgroup G}
   subst hU
   refine IsPGroup.of_card (n := 1) ?_
   rw [Nat.card_zpowers, pow_one]
-  exact orderOf_eq_two_of_mul_self (K1.mk_ne_one (K1.mem_D_of_mem_classIn hf))
+  exact orderOf_eq_two_of_involution (K1.mk_ne_one (K1.mem_D_of_mem_classIn hf))
     (K1.mk_mul_self (K1.mem_D_of_mem_classIn hf))
 
 theorem commute_of_mk_mem_sylow {U : Subgroup G}
@@ -232,13 +227,13 @@ theorem map_conj_T₁_eq {g : G} (hga : ∀ s ∈ rootGroup D a, Commute g s)
     rw [(hgx x (rootSet_subset_rootGroup D x (mem_rootSet_self K1.hx))).eq, mul_inv_cancel_right]
   obtain ⟨hT₁, p, hp, hpT₁, h4⟩ := K1.mem_gatedLines_x
   have hgA : (rootGroup D a).map (MulAut.conj g).toMonoidHom = rootGroup D a :=
-    map_conj_eq_of_forall_commute hga
+    map_conj_eq_self_of_commute hga
   have hmem : T₁.map (MulAut.conj g).toMonoidHom ∈ gatedLines D a x := by
     refine ⟨map_conj_mem_rootLines_of_map_eq K1.counter.hyp K1.counter.closure K1.counter.special
       K1.ha hgA hT₁, g * p * g⁻¹, K1.conj_mem g hp, ⟨p, hpT₁, rfl⟩, ?_⟩
     rw [show x * (g * p * g⁻¹) = g * (x * p) * g⁻¹ by
       conv_lhs => rw [← hgxx]
-      group, orderOf_conj_eq]
+      group, Monster.GMS.orderOf_conj_aux]
     exact h4
   rw [K1.gated_x] at hmem
   exact Set.mem_singleton_iff.1 hmem
@@ -329,7 +324,7 @@ theorem false_of_psl2 {U : Subgroup G} (hU : rootGroup D a ⊔ rootGroup D x ⊔
   set w : U := n₀ * x₀ * n₀⁻¹ with hw
   have hwE : w ∈ subClass U a := isNormalSet_subClass n₀ x₀ hx₀E
   have hwS : π w ∈ (Sy : Subgroup (U ⧸ zStar U)) := by
-    rw [hSyx, mem_smul_sylow_iff, hw, map_mul, map_mul, map_inv, hn₀]
+    rw [hSyx, mem_smul_sylow, hw, map_mul, map_mul, map_inv, hn₀]
     rw [show (p₂ * p₁⁻¹)⁻¹ * (p₂ * p₁⁻¹ * π x₀ * (p₂ * p₁⁻¹)⁻¹) * (p₂ * p₁⁻¹) = π x₀ by group]
     exact hxS
   have hwZ : π w ∈ rootCenter (Sy : Subgroup (U ⧸ zStar U)) := by rw [hZ Sy]; exact hwS
@@ -349,7 +344,7 @@ theorem false_of_psl2 {U : Subgroup G} (hU : rootGroup D a ⊔ rootGroup D x ⊔
     exact ⟨p, hpT₁, rfl⟩
   have hp' : n * p * n⁻¹ ∈ D := K1.conj_mem n hp
   have h4' : orderOf (n * x * n⁻¹ * (n * p * n⁻¹)) = 4 := by
-    rw [show n * x * n⁻¹ * (n * p * n⁻¹) = n * (x * p) * n⁻¹ by group, orderOf_conj_eq]
+    rw [show n * x * n⁻¹ * (n * p * n⁻¹) = n * (x * p) * n⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     exact h4
   rw [← hwG] at h4'
   have hy4 : orderOf (y * (n * p * n⁻¹)) = 4 :=
@@ -367,7 +362,7 @@ theorem false_of_centralizing {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   have hp := (Fact.out : p.Prime)
   have hgT₁ := K1.map_conj_T₁_eq hga hgx
   have hgA : (rootGroup D a).map (MulAut.conj g).toMonoidHom = rootGroup D a :=
-    map_conj_eq_of_forall_commute hga
+    map_conj_eq_self_of_commute hga
   have hT₁L : T₁ ∈ rootLines D a := K1.mem_gatedLines_x.1
   have hP : IsPGroup p (Subgroup.zpowers g) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hgo, pow_one])

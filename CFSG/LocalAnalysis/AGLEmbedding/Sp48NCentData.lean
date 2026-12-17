@@ -72,7 +72,7 @@ theorem stmtSp48NCentData_of (hSoc : StmtChevTwoSocle) (hKC : KFactSp48NonsolvCe
     obtain ⟨a, ha, rfl⟩ := hz
     exact ⟨a, Subgroup.mem_subgroupOf.mp ha, rfl⟩
   have hinj : ∀ a b : H, (a : G) ∈ R → (b : G) ∈ R → π a = π b → a = b :=
-    fun a b ha hb hab => eq_of_mk_primeComplementCore_eq hR3 ha hb hab
+    fun a b ha hb hab => AGLEmbeddingD2.eq_of_mk_eq_of_mem hR3 ha hb hab
   have hzpow : ∀ (a b : H) (k : ℤ), (a : G) ∈ R → (b : G) ∈ R → (π a) ^ k = π b →
       (b : G) ∈ Subgroup.zpowers (a : G) := by
     intro a b k ha hb hk

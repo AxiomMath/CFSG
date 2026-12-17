@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,43 +26,6 @@ section Commutator
 
 variable {Y : Type*} [Group Y]
 
-private theorem commute_commutator_of_central {x a b : Y} (hu : ⁅x, a⁆ ∈ Subgroup.center Y)
-    (hv : ⁅x, b⁆ ∈ Subgroup.center Y) : x * ⁅a, b⁆ = ⁅a, b⁆ * x := by
-  have hu' : ∀ g : Y, g * ⁅x, a⁆ = ⁅x, a⁆ * g := fun g => Subgroup.mem_center_iff.1 hu g
-  have hv' : ∀ g : Y, g * ⁅x, b⁆ = ⁅x, b⁆ * g := fun g => Subgroup.mem_center_iff.1 hv g
-  have hxa : x * a * x⁻¹ = ⁅x, a⁆ * a := by rw [commutatorElement_def]; group
-  have hxb : x * b * x⁻¹ = ⁅x, b⁆ * b := by rw [commutatorElement_def]; group
-  have hxa' : x * a⁻¹ * x⁻¹ = a⁻¹ * ⁅x, a⁆⁻¹ := by
-    rw [show x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ by group, hxa, mul_inv_rev]
-  have hxb' : x * b⁻¹ * x⁻¹ = b⁻¹ * ⁅x, b⁆⁻¹ := by
-    rw [show x * b⁻¹ * x⁻¹ = (x * b * x⁻¹)⁻¹ by group, hxb, mul_inv_rev]
-  have key : x * ⁅a, b⁆ * x⁻¹ = ⁅a, b⁆ := by
-    set u := ⁅x, a⁆
-    set v := ⁅x, b⁆
-    have e1 : x * ⁅a, b⁆ * x⁻¹ =
-        (x * a * x⁻¹) * (x * b * x⁻¹) * (x * a⁻¹ * x⁻¹) * (x * b⁻¹ * x⁻¹) := by
-      rw [commutatorElement_def]; group
-    rw [e1, hxa, hxb, hxa', hxb']
-    have hu2 : ∀ g : Y, u⁻¹ * g = g * u⁻¹ := fun g => by
-      have := hu' g
-      calc u⁻¹ * g = u⁻¹ * (g * u) * u⁻¹ := by group
-        _ = u⁻¹ * (u * g) * u⁻¹ := by rw [this]
-        _ = g * u⁻¹ := by group
-    have hv2 : ∀ g : Y, v⁻¹ * g = g * v⁻¹ := fun g => by
-      have := hv' g
-      calc v⁻¹ * g = v⁻¹ * (g * v) * v⁻¹ := by group
-        _ = v⁻¹ * (v * g) * v⁻¹ := by rw [this]
-        _ = g * v⁻¹ := by group
-    rw [commutatorElement_def]
-    calc u * a * (v * b) * (a⁻¹ * u⁻¹) * (b⁻¹ * v⁻¹)
-        = u * (a * v * b * a⁻¹) * u⁻¹ * (b⁻¹ * v⁻¹) := by group
-      _ = (a * v * b * a⁻¹) * u * u⁻¹ * (b⁻¹ * v⁻¹) := by rw [← hu']
-      _ = a * (v * (b * a⁻¹ * b⁻¹)) * v⁻¹ := by group
-      _ = a * ((b * a⁻¹ * b⁻¹) * v) * v⁻¹ := by rw [← hv']
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  calc x * ⁅a, b⁆ = x * ⁅a, b⁆ * x⁻¹ * x := by group
-    _ = ⁅a, b⁆ * x := by rw [key]
-
 theorem k37R_commute_of_mem_commutator {H : Subgroup Y} {x : Y}
     (hx : ∀ w ∈ H, ⁅x, w⁆ ∈ Subgroup.center Y) {y : Y} (hy : y ∈ ⁅H, H⁆) :
     x * y = y * x := by
@@ -72,7 +36,7 @@ theorem k37R_commute_of_mem_commutator {H : Subgroup Y} {x : Y}
     intro z hz
     rw [Set.mem_singleton_iff] at hz
     subst hz
-    exact commute_commutator_of_central (hx a ha) (hx b hb)
+    exact commute_commutatorElement_of_mem_center (hx a ha) (hx b hb)
   exact Subgroup.mem_centralizer_iff.1 (hle hy) x (Set.mem_singleton x)
 
 end Commutator
@@ -186,17 +150,6 @@ theorem K37RCoverRankFour.four_le_localRank {S : Type} [Group S] (h : K37RCoverR
   rw [MonoidHom.mem_ker] at hx
   simpa [QuotientGroup.eq_one_iff] using hx
 
-theorem k37R_commutator_eq_top_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have h1 : ⁅a, b⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    exact hab h1
-  · exact h
-
 theorem k37R_exists_hom_of_quotCenter {M C : Type} [Group M] [Group C]
     (e : M ⧸ Subgroup.center M ≃* C) :
     ∃ φ₀ : M →* C, Function.Surjective φ₀ ∧ φ₀.ker ≤ Subgroup.center M := by
@@ -219,19 +172,6 @@ theorem K37RCoverRankFour.of_centralizer_quotCenter {C S : Type} [Group C] [Grou
     (hMa : ∀ m ∈ M, m * a = a * m) (e : ↥M ⧸ Subgroup.center ↥M ≃* C) : K37RCoverRankFour S := by
   obtain ⟨φ₀, hφ₀, hk⟩ := k37R_exists_hom_of_quotCenter e
   exact K37RCoverRankFour.of_centralizer hcov hperf ha hMa φ₀ hφ₀ hk
-
-theorem k37R_commutator_eq_top_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : commutator B = ⊤) : commutator A = ⊤ := by
-  have h1 : (commutator A).map e.toMonoidHom = commutator B := by
-    rw [map_commutator_eq e.toMonoidHom, MonoidHom.range_eq_top.2 e.surjective,
-      ← _root_.commutator_def]
-  rw [h] at h1
-  rw [eq_top_iff]
-  intro a _
-  have h2 : e a ∈ (commutator A).map e.toMonoidHom := by rw [h1]; exact Subgroup.mem_top _
-  obtain ⟨x, hx, hxa⟩ := h2
-  have h3 : x = a := e.injective hxa
-  rwa [h3] at hx
 
 end Cover
 

@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
 import CFSG.LocalAnalysis.SectionRank.QTK.A134ListMat
 public import CFSG.LocalAnalysis.SectionRank.QTK.CoverBA134Defs
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,7 +24,7 @@ theorem realLocalElement_of_involution {S : Type} [Group S] {t x d : S} (ht2 : t
     (hd : d * x * d⁻¹ = x⁻¹) : RealLocalElement S 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact ⟨zpowers t, fun h => ht1 (Subgroup.mem_bot.mp (h ▸ mem_zpowers t)),
-    isPGroup_zpowers_of_sq ht2, x, mem_normalizer_zpowers hxt, orderOf_eq_prime hx3 hx1, d, hd⟩
+    GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2, x, zElement_mem_normalizer_zpowers_of_commute hxt, orderOf_eq_prime hx3 hx1, d, hd⟩
 
 theorem realLocalElement_of_six {S : Type} [Group S] {g d : S} (h6 : g ^ 6 = 1) (h2 : g ^ 2 ≠ 1)
     (h3 : g ^ 3 ≠ 1) (hd : d * g * d⁻¹ = g⁻¹) : RealLocalElement S 3 := by
@@ -36,8 +39,8 @@ theorem realLocalElement_of_klein {S : Type} [Group S] {x X Y d : S} (hx3 : x ^ 
     (hxX : x * X * x⁻¹ = X * Y) (hxY : x * Y * x⁻¹ = X) (hd : d * x * d⁻¹ = x⁻¹) :
     RealLocalElement S 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hXs : X ∈ zpowers X ⊔ zpowers Y := mem_sup_left (mem_zpowers X)
-  have hYs : Y ∈ zpowers X ⊔ zpowers Y := mem_sup_right (mem_zpowers Y)
+  have hXs : X ∈ zpowers X ⊔ zpowers Y := Subgroup.mem_sup_left (mem_zpowers X)
+  have hYs : Y ∈ zpowers X ⊔ zpowers Y := Subgroup.mem_sup_right (mem_zpowers Y)
   have hXYs : X * Y ∈ zpowers X ⊔ zpowers Y := mul_mem hXs hYs
   have hxX' : x⁻¹ * X * x = Y := by
     rw [← hxY]; group
@@ -56,8 +59,8 @@ theorem realLocalElement_of_klein {S : Type} [Group S] {x X Y d : S} (hx3 : x ^ 
   · intro h
     rw [eq_bot_iff] at h
     exact hX1 (Subgroup.mem_bot.mp (h hXs))
-  · exact IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_sq hX2) (isPGroup_zpowers_of_sq hY2)
-      (zpowers_le.2 (mem_normalizer_zpowers hXY.symm))
+  · exact IsPGroup.to_sup_of_normal_left' (GroupTheory.isPGroup_zpowers_of_sq_eq_one hX2) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hY2)
+      (zpowers_le.2 (zElement_mem_normalizer_zpowers_of_commute hXY.symm))
   · refine mem_normalizer_sup_zpowers ?_ ?_ ?_ ?_
     · rw [hxX]; exact hXYs
     · rw [hxY]; exact hXs
@@ -144,21 +147,11 @@ section Mathieu
 
 open CFSG.Blueprint
 
-private theorem m11_rels : (abWord m11a m11b [0, 1, 1]) ^ 6 = 1 ∧
-    (abWord m11a m11b [0, 1, 1]) ^ 2 ≠ 1 ∧ (abWord m11a m11b [0, 1, 1]) ^ 3 ≠ 1 ∧
-    m11a * abWord m11a m11b [0, 1, 1] * m11a⁻¹ = (abWord m11a m11b [0, 1, 1])⁻¹ := by
-  decide +kernel
-
 private theorem m22_rels : (abWord m22a m22b [0, 1, 0, 1, 1, 1]) ^ 6 = 1 ∧
     (abWord m22a m22b [0, 1, 0, 1, 1, 1]) ^ 2 ≠ 1 ∧
     (abWord m22a m22b [0, 1, 0, 1, 1, 1]) ^ 3 ≠ 1 ∧
     m22a * abWord m22a m22b [0, 1, 0, 1, 1, 1] * m22a⁻¹ =
       (abWord m22a m22b [0, 1, 0, 1, 1, 1])⁻¹ := by
-  decide +kernel
-
-private theorem m23_rels : (abWord m23a m23b [0, 1, 1]) ^ 6 = 1 ∧
-    (abWord m23a m23b [0, 1, 1]) ^ 2 ≠ 1 ∧ (abWord m23a m23b [0, 1, 1]) ^ 3 ≠ 1 ∧
-    m23a * abWord m23a m23b [0, 1, 1] * m23a⁻¹ = (abWord m23a m23b [0, 1, 1])⁻¹ := by
   decide +kernel
 
 theorem realLocalElement_M11 : RealLocalElement ↥NativeSporadic.M11 3 := by
@@ -218,17 +211,6 @@ theorem realLocalElement_statedProj_of_klein {H : Subgroup (GL (Fin 3) K)}
   · rw [← map_inv, ← map_mul, ← map_mul, ← map_inv]
     exact congrArg mk (Subtype.ext (by simpa using hdx))
 
-theorem s01GL_conj_cycGL : (s01GL : GL (Fin 3) K) * cycGL * s01GL⁻¹ = cycGL⁻¹ := by
-  have h1 : (cycGL : GL (Fin 3) K) = s01GL * s12GL := s01GL_mul_s12GL.symm
-  rw [h1, _root_.mul_inv_rev, s01GL_inv, s12GL_inv]
-  calc (s01GL : GL (Fin 3) K) * (s01GL * s12GL) * s01GL
-      = (s01GL * s01GL) * s12GL * s01GL := by group
-    _ = s12GL * s01GL := by rw [← sq, s01GL_sq, one_mul]
-
-private theorem scalar_eq_diagHom_const {n : ℕ} (c : Kˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin n) c = diagHom n (fun _ => c) :=
-  Units.ext (by rw [Matrix.GeneralLinearGroup.coe_scalar, coe_diagHom, Matrix.scalar_apply])
-
 theorem realLocalElement_statedProj_of_monomialData (h2 : (2 : K) ≠ 0)
     {H : Subgroup (GL (Fin 3) K)} {M : Subgroup Kˣ} (hH : MonomialData H M) (hM : (-1 : Kˣ) ∈ M) :
     RealLocalElement (StatedProj H) 3 := by
@@ -239,7 +221,7 @@ theorem realLocalElement_statedProj_of_monomialData (h2 : (2 : K) ≠ 0)
         · exact hM) hp
   have hne : ∀ d : Fin 3 → Kˣ, (∃ i j, d i ≠ d j) → diagHom 3 d ∉ StatedScalars (Fin 3) K := by
     rintro d ⟨i, j, hij⟩ ⟨c, hc⟩
-    rw [scalar_eq_diagHom_const] at hc
+    rw [StandardType.ggQTUo_scalar_eq_diagHom] at hc
     have h := diagHom_injective 3 hc
     exact hij ((congrFun h i).symm.trans (congrFun h j))
   have hm1 : (-1 : Kˣ) ≠ 1 := fun h => h2 (by
@@ -250,7 +232,7 @@ theorem realLocalElement_statedProj_of_monomialData (h2 : (2 : K) ≠ 0)
     (Y := diagHom 3 ![-1, -1, 1]) (d := s01GL) hH.cyc_mem
     (hdiag _ (by intro i; fin_cases i <;> simp) (by simp))
     (hdiag _ (by intro i; fin_cases i <;> simp) (by simp)) hH.s01_mem cycGL_pow_three ?_ ?_ ?_ ?_
-    ?_ ?_ ?_ s01GL_conj_cycGL
+    ?_ ?_ ?_ OddSolvableUnitary.s01GL_conj_cycGL
   · rintro ⟨c, hc⟩
     have := congrFun (congrFun (congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K))
       hc) 0) 2

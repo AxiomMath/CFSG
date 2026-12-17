@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviAut
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 

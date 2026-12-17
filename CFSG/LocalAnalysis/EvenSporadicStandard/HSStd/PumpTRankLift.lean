@@ -8,33 +8,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.PumpT
 
 open Equiv Subgroup CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverLift
 
-theorem three_le_pRank_of_e8Datum {J X : Type*} [Group J] [Finite J] [Group X] {φ : J →* X}
-    (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center J) {a₁ a₂ a₃ n : X}
-    (h : E8Datum a₁ a₂ a₃ n) : 3 ≤ CFSG.pRank 2 J := by
-  obtain ⟨b₁, b₂, b₃, hb₁, hb₂, hb₃, s₁, s₂, s₃, c₁₂, c₁₃, c₂₃⟩ := h.exists_lift hφ hker
-  set u : Fin 3 → J := ![b₁, b₂, b₃] with hu
-  have hprod : ∀ v : Fin 3 → Fin 2, (List.ofFn fun i => u i ^ (v i : ℕ)).prod =
-      b₁ ^ (v 0 : ℕ) * b₂ ^ (v 1 : ℕ) * b₃ ^ (v 2 : ℕ) := fun v => by
-    simp [u, List.ofFn_succ, mul_assoc]
-  have hsq : ∀ i, u i ^ 2 = 1 := fun i => by fin_cases i <;> simpa [u]
-  have hcomm : ∀ i j, Commute (u i) (u j) := by
-    intro i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [u, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_two] <;>
-      first
-        | exact Commute.refl _ | exact c₁₂ | exact c₁₂.symm | exact c₁₃ | exact c₁₃.symm
-        | exact c₂₃ | exact c₂₃.symm
-  refine le_pRank_two_of_independent u hsq hcomm fun v hv hv1 => ?_
-  rw [hprod] at hv1
-  have himg := congrArg φ hv1
-  simp only [map_mul, map_pow, map_one, hb₁, hb₂, hb₃] at himg
-  refine h.prod_ne_one (v 0) (v 1) (v 2) (fun h0 => hv ?_) himg
-  simp only [Prod.mk.injEq] at h0
-  funext i
-  fin_cases i
-  exacts [h0.1, h0.2.1, h0.2.2]
-
 theorem three_le_pRank_of_e8Datum_quotient {J X : Type*} [Group J] [Finite J] [Group X]
     (e : J ⧸ Subgroup.center J ≃* X) {a₁ a₂ a₃ n : X} (h : E8Datum a₁ a₂ a₃ n) :
     3 ≤ CFSG.pRank 2 J := by

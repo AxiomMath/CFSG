@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H16.Sextet24
 public import CFSG.Quasithin.AppendixH.Common.OctadAltHom
 public import CFSG.Quasithin.Background.HFixSylBase
+import CFSG.Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
 
 public section
 
@@ -46,11 +47,6 @@ theorem octad0_union_flagSextet :
   · exact Finset.mem_smul_finset.2 ⟨_, Finset.mem_image.2 ⟨1, Finset.mem_univ _, rfl⟩, rfl⟩
   · decide +kernel
   · decide +kernel
-
-private theorem smul_finset_eq_map_perm {α : Type*} [DecidableEq α]
-    (g : Equiv.Perm α) (s : Finset α) : g • s = s.map g.toEmbedding := by
-  rw [Finset.smul_finset_def, Finset.map_eq_image]
-  rfl
 
 private theorem exists_perm_smul_finset_eq {α : Type*} [Fintype α] [DecidableEq α]
     {s t : Finset α} (h : s.card = t.card) : ∃ π : Equiv.Perm α, π • s = t := by

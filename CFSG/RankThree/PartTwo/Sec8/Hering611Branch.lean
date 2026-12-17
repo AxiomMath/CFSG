@@ -101,7 +101,7 @@ theorem false_of_L2 (h45 : Sec4.Item4_5)
     rw [thetaAct_mk]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have h1 := Subgroup.mem_centralizer_iff.mp hgT (t : G) t.2
     change g * (t : G) * g⁻¹ = (t : G)
     rw [← h1, mul_inv_cancel_right]

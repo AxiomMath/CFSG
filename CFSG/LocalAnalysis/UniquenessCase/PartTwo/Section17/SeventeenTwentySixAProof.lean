@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.SubgroupCardMul
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSixteen
 public import CFSG.GroupTheory.WeakClosureZeroPCore
 public import CFSG.Sporadic.HNSchreier.Algebra
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -95,7 +96,7 @@ theorem centralizer_inf_centerOf_wClos_two_le {D : Data G} {V₀ V : Subgroup G}
   have hV0T : V₀ ≤ D.T :=
     IsSylowIn.le_of_normal (TwelveShort.isSylowIn_of_le D D.sylowM.le) hV0M
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hV0M).2 hV.pairFacts.le_normalizer₀)
-      (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV.pairFacts.elemAbelian₀)
+      (G92.isPGroup_two_of_elem hV.pairFacts.elemAbelian₀)
   have hVW : V₀ ≤ E3.wClos V₀ 2 D.T :=
     E3.le_wClos_of_mQuot_le_self hV.pairFacts.elemAbelian₀ hV0T le_rfl (k := 2)
       (by rw [E3.mQuot_self]; norm_num) (by unfold mSub at hm; omega)
@@ -183,7 +184,7 @@ theorem isPGroup_inf_centralizer_cClos_two {D : Data G} {V₀ V L : Subgroup G}
     let Y : Subgroup G := Subgroup.zpowers (z : G)
     have hYH : Y ≤ H₁ := Subgroup.zpowers_le.mpr hzH
     have hYcard : Nat.card Y = q := by rw [Nat.card_zpowers, hzordG]
-    obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.mp hN2
+    obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.mp hN2
     have hYZ : Y ≤ centralizer (E3.cClos V₀ 2 D.T : Set G) := Subgroup.zpowers_le.mpr hzC
     have hconj : ∀ y ∈ Y, g⁻¹ * y * g ∈ D.M := by
       intro y hy
@@ -261,7 +262,7 @@ theorem false_of_first_case_17_26a {D : Data G} {V₀ V L : Subgroup G}
     hgU hm hJ2 hN h242 hfus Y hYH ⟨3, by norm_num, by norm_num, by norm_num, hYcard⟩
   obtain ⟨-, g, hAg, hquot⟩ := hA
   have hV0p : IsPGroup 2 V₀ :=
-    CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian c.hyp125.pairFacts.elemAbelian₀
+    G92.isPGroup_two_of_elem c.hyp125.pairFacts.elemAbelian₀
   have hAg' : A = conjSubgroup V₀ g :=
     (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup hV0p g) hAg).mp hquot
   have hV0cal : InCalV D.M V₀ := by
@@ -295,8 +296,8 @@ theorem false_of_first_case_17_26a {D : Data G} {V₀ V L : Subgroup G}
   have hVT : V ≤ D.T :=
     IsSylowIn.le_of_normal (TwelveShort.isSylowIn_of_le D D.sylowM.le) hVcal.2.1
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hVcal.2.1).2 hVcal.2.2.1)
-      (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian c.hyp125.isElemAbelian)
-  refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf
+      (G92.isPGroup_two_of_elem c.hyp125.isElemAbelian)
+  refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal
     ((c.hyp125.pairFacts.le.trans hVT).trans (T_le_H17_25_one c.hyp125)) ?_ hV0p
   intro x hx y hy
   exact (c.hyp125.pairFacts.le_normalizer₀
@@ -386,7 +387,7 @@ theorem uniqueMax_sup_H17_25_one_of_H2
     rw [← hidx]
     exact Subgroup.relIndex_dvd_card (H := D.T) (K := H₂)
   have hL1 : barSub V₀ V hV L ≠ ⊥ := by
-    have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+    have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
     have hcardW : Nat.card (Vtil V₀ V hV) = 2 ^ 12 := by
       rw [← Subgroup.card_top (G := Vtil V₀ V hV),
         CFSG.Quasithin.card_eq_two_pow hsq ⊤, CFSG.Quasithin.rk_top, (h25 L c).2.1]
@@ -405,7 +406,7 @@ theorem uniqueMax_sup_H17_25_one_of_H2
       le_stabTil c.hyp125.pairFacts.le_normalizer c.hyp125.pairFacts.le_normalizer₀
     have hTstab : D.T ≤ stabTil V₀ V := D.sylowM.le.trans hMstab
     have hCstab : centSection D.M L (pCoreOf 2 L) ≤ stabTil V₀ V := hCY.trans hMstab
-    have hsup := s16c7_barSub_sup V₀ V hV hTstab hCstab
+    have hsup := s16h_uelem_barSub_sup V₀ V hV hTstab hCstab
     calc barSub V₀ V hV H₂
         ≤ barSub V₀ V hV (D.T ⊔ centSection D.M L (pCoreOf 2 L)) :=
           barSub_mono V₀ V hV hHC

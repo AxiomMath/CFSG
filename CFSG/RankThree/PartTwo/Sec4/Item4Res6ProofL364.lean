@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364Minus
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofL3Pi
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem ρ_w0_not_mem_zpowers : ρ (wLab 0) ∉ Subgroup.zpowers (ρ zLab) := by
     rw [pow_three, ρ_mul, ρ_mul]
     have : (mulLab zLab (mulLab zLab zLab).1).1 = (0, 0, 0) := by decide
     rw [this, ρ_zero]
-  rcases eq_of_mem_zpowers_of_pow_three h3 h with h0 | h0 | h0
+  rcases mem_zpowers_cases h3 h with h0 | h0 | h0
   · exact absurd (ρ_injective (h0.trans ρ_zero.symm)) (by decide)
   · exact absurd (ρ_injective h0) (by decide)
   · rw [ρ_mul] at h0; exact absurd (ρ_injective h0) (by decide)

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartOne.KS.Basic
 import CFSG.GH74.KGroups.U33
 import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BMOrder
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_outer_le_two_of_psl_seven {Y : Type} [Group Y] {d : TauCeti.ValidLi
   obtain ⟨d', hv⟩ := d
   have hd' : d' = .A 1 q := hd
   subst hd'
-  have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   have h7 : q.p = 7 ∧ q.exponent = 1 :=
     (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).1 (by simpa using hq)
   rw [h7.1, h7.2] at hm
@@ -57,8 +58,8 @@ theorem card_outer_le_two_of_lie_psu_three_three {Y : Type} [Group Y] [IsSimpleG
   have hnab := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.exists_mul_ne_mul_of_isSimpleGroup
     (G := Y) (by rw [hY]; norm_num)
   exact CFSG.AGLEmbedding.LieOut.card_outer_le_two_of_psu_three_three
-    (CFSG.RankThree.PartOne.conj_injective_of_center_eq_bot
-      (CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab)) hl
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+      (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)) hl
 
 theorem card_outer_le_four_of_small {Y : Type} [Group Y] [IsSimpleGroup Y]
     (h : (∃ n : ℕ, (n = 5 ∨ n = 6 ∨ n = 8) ∧ Nonempty (Y ≃* alternatingGroup (Fin n))) ∨

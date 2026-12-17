@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma36
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Components
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -52,14 +53,7 @@ private theorem l93c_mk_eq_one_of_mem {p : ℕ} {X : Subgroup G} {z : G} (hz : z
   exact hw
 
 omit [Finite G] in
-private theorem l93c_mem_of_mk_eq_one {p : ℕ} {X : Subgroup G} {z : G} (hz : z ∈ X)
-    (h : (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨z, hz⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) = 1) :
-    z ∈ GLAPPrimeCoreOf p X := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-  exact ⟨⟨z, hz⟩, h, rfl⟩
-
-omit [Finite G] in
-private theorem l93c_mk_commute {p : ℕ} {X : Subgroup G} {l y : G} (hlX : l ∈ X) (hyX : y ∈ X)
+public theorem l93c_mk_commute {p : ℕ} {X : Subgroup G} {l y : G} (hlX : l ∈ X) (hyX : y ∈ X)
     (h : ⁅l, y⁆ ∈ GLAPPrimeCoreOf p X) :
     (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨l, hlX⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) *
         QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨y, hyX⟩ =
@@ -116,33 +110,6 @@ private theorem l93c_barX_gLBConj {p : ℕ} {X L : Subgroup G} {y : G} (hLX : L 
       rw [e]
       exact hw1
     · exact key (w : G) hw1 ⟨y⁻¹ * (w : G) * y, hkX⟩ rfl
-
-private theorem l93c_comm_of_ne {p : ℕ} {X L L' : Subgroup G} (hL : GLAPComponent p X L)
-    (hL' : GLAPComponent p X L') (hne : L ≠ L') {l y : G} (hl : l ∈ L) (hy : y ∈ L') :
-    ⁅l, y⁆ ∈ GLAPPrimeCoreOf p X := by
-  have hbar : barX p X L ≠ barX p X L' := fun h => hne (glaPComponent_unique hL hL' h)
-  have hcomm : ⁅barX p X L, barX p X L'⁆ = ⊥ :=
-    CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hL.2.2.1 hL'.2.2.1 hbar
-  have hcen := Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm
-  have hlX : l ∈ X := hL.1 hl
-  have hyX : y ∈ X := hL'.1 hy
-  have ha : (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨l, hlX⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) ∈
-      barX p X L := ⟨⟨l, hlX⟩, (Subgroup.mem_subgroupOf).2 hl, rfl⟩
-  have hb : (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨y, hyX⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) ∈
-      barX p X L' := ⟨⟨y, hyX⟩, (Subgroup.mem_subgroupOf).2 hy, rfl⟩
-  have hab := Subgroup.mem_centralizer_iff.1 (hcen ha) _ hb
-  have hzX : ⁅l, y⁆ ∈ X := by
-    rw [commutatorElement_def]
-    exact X.mul_mem (X.mul_mem (X.mul_mem hlX hyX) (X.inv_mem hlX)) (X.inv_mem hyX)
-  refine l93c_mem_of_mk_eq_one hzX ?_
-  have e : (⟨⁅l, y⁆, hzX⟩ : ↥X) = ⟨l, hlX⟩ * ⟨y, hyX⟩ * ⟨l, hlX⟩⁻¹ * ⟨y, hyX⟩⁻¹ := by
-    apply Subtype.ext
-    simp [commutatorElement_def]
-  rw [e, map_mul, map_mul, map_mul, map_inv, map_inv]
-  generalize (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨l, hlX⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) = a at hab ⊢
-  generalize (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨y, hyX⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) = b at hab ⊢
-  rw [← hab]
-  group
 
 private theorem l93c_gLBConj_eq {p : ℕ} {X L : Subgroup G} (hL : GLAPComponent p X L) {y : G}
     (hyX : y ∈ X) (hyN : y ∈ Subgroup.normalizer (X : Set G))
@@ -511,7 +478,7 @@ private theorem l93c_comm_mem {p : ℕ} {X : Subgroup G} {l y : G} (hlX : l ∈ 
   have hzX : ⁅l, y⁆ ∈ X := by
     rw [commutatorElement_def]
     exact X.mul_mem (X.mul_mem (X.mul_mem hlX hyX) (X.inv_mem hlX)) (X.inv_mem hyX)
-  refine l93c_mem_of_mk_eq_one hzX ?_
+  refine idiag_mem_core_of_mk_eq_one hzX ?_
   have e : (⟨⁅l, y⁆, hzX⟩ : ↥X) = ⟨l, hlX⟩ * ⟨y, hyX⟩ * ⟨l, hlX⟩⁻¹ * ⟨y, hyX⟩⁻¹ := by
     apply Subtype.ext
     simp [commutatorElement_def]
@@ -585,13 +552,6 @@ private theorem l93c_centMod_of_comm {p : ℕ} (hp : p.Prime) {X L : Subgroup G}
   rw [← glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hL.2.1]
   exact Subgroup.mem_inf.2 ⟨hLs, hO⟩
 
-private theorem l93c_pow_card_eq_one {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} {w : Y}
-    (hw : w ∈ K) : w ^ (Nat.card K) = 1 := by
-  have h := orderOf_dvd_natCard (⟨w, hw⟩ : K)
-  have h2 : orderOf w = orderOf (⟨w, hw⟩ : K) := Subgroup.orderOf_coe (⟨w, hw⟩ : K)
-  rw [← orderOf_dvd_iff_pow_eq_one, h2]
-  exact h
-
 private theorem l93c_card_le_of_elemAbelian {p : ℕ} (hp : p.Prime) {X L : Subgroup G}
     (hL : GLAPComponent p X L) (hN : X ≤ Subgroup.normalizer (L : Set G))
     (hspade : ∀ A : Subgroup G, A ≤ X ⊓ centModSubgroup p L → IsElemAbelian p A → Nat.card A ≤ p)
@@ -609,7 +569,7 @@ private theorem l93c_card_le_of_elemAbelian {p : ℕ} (hp : p.Prime) {X L : Subg
     refine Subgroup.mem_inf.2 ⟨w.2, l93c_centMod_of_comm hp hL hN w.2 ?_⟩
     intro l hl hlX
     exact l93c_comm_of_mem_cR w.2 (hER hwR) l hl hlX
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 (isPGroup_of_isElemAbelian hE)
+  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   have hWcard : Nat.card W = Nat.card E * Nat.card (GLAPPrimeCore p ↥X) := by
     have hidx : W.index = E.index := Subgroup.index_comap_of_surjective E hπsurj
     have h1 := Subgroup.card_mul_index W
@@ -635,7 +595,7 @@ private theorem l93c_card_le_of_elemAbelian {p : ℕ} (hp : p.Prime) {X L : Subg
   clear_value S
   have hpowS : ∀ w ∈ S, w ^ (p ^ n) = 1 := fun w hw => by
     rw [← hScard]
-    exact l93c_pow_card_eq_one hw
+    exact uc22pwr1_pow_card hw
   have hinj : ∀ s ∈ S, ∀ t ∈ S, π s = π t → s = t := by
     intro s hs t ht hst
     have hst' : s⁻¹ * t ∈ S := S.mul_mem (S.inv_mem hs) ht
@@ -690,7 +650,7 @@ private theorem l93c_top_le_pPrimeCore {Z : Type} [Group Z] [Finite Z] (p : ℕ)
   refine le_sSup ?_
   exact ⟨Subgroup.normal_top, by simpa [Subgroup.card_top] using hcop⟩
 
-private theorem l93c_top_eq_bot {H : Type} [Group H] [Finite H] {p : ℕ}
+public theorem l93c_top_eq_bot {H : Type} [Group H] [Finite H] {p : ℕ}
     (hO : GLAPPrimeCore p H = ⊥) : GLAPPrimeCoreOf p (⊤ : Subgroup H) = ⊥ := by
   unfold GLAPPrimeCore at hO
   have h1 := CFSG.pPrimeCore_map_iso p (Subgroup.topEquiv : ↥(⊤ : Subgroup H) ≃* H)
@@ -781,7 +741,7 @@ private theorem l93c_layer_eq_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : 
     exact hcentral _
   exact l93c_false_of_elem hp hL hyX hyN hxN hxo hyo hyx hyc hspade
 
-private theorem l93c_bender {H : Type} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
+public theorem l93c_bender {H : Type} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
     (hO : GLAPPrimeCore p H = ⊥) (hE : CFSG.ComponentClassification.Layer.subgroup H = ⊥)
     (r : H) (hr : ∀ s ∈ CFSG.pCore p H, r * s = s * r) : r ∈ CFSG.pCore p H := by
   have hF : CFSG.ComponentClassification.Fitting.subgroup H = CFSG.pCore p H := by
@@ -926,7 +886,7 @@ theorem l93_pow_mem_core_of_centMod {p : ℕ} (hc : S9Ctx G p) {B : Subgroup G} 
   obtain ⟨n, hn⟩ := hRp ⟨_, hgR⟩
   have hz : g ^ (p ^ n) ∈ Subgroup.centralizer ({x} : Set G) :=
     Subgroup.pow_mem _ hgX _
-  refine ⟨n, l93c_mem_of_mk_eq_one hz ?_⟩
+  refine ⟨n, idiag_mem_core_of_mk_eq_one hz ?_⟩
   have hn' := congrArg Subtype.val hn
   have hpow : (⟨g, hgX⟩ : ↥(Subgroup.centralizer ({x} : Set G))) ^ (p ^ n) = ⟨g ^ (p ^ n), hz⟩ :=
     Subtype.ext (by simp)

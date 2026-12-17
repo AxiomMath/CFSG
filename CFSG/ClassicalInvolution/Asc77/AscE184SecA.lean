@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE184Quot
 public import CFSG.ClassicalInvolution.Asc77.AscL62Pair
 public import CFSG.ClassicalInvolution.Asc77.AscSix66Aux
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,49 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
 open scoped commutatorElement MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-omit [Fact p.Prime] [Finite G] in
-theorem exists_fixed_mem_coset {A N : Subgroup G} (hA : IsPGroup 2 ↥A) (hN : Odd (Nat.card ↥N))
-    (hAN : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N) {x : G}
-    (hx : ∀ a ∈ A, x⁻¹ * (a * x * a⁻¹) ∈ N) :
-    ∃ n ∈ N, ∀ a ∈ A, a * (x * n) * a⁻¹ = x * n := by
-  classical
-  set 𝒞 : Set G := {c | x⁻¹ * c ∈ N} with h𝒞
-  have hmem : ∀ a ∈ A, ∀ c ∈ 𝒞, a * c * a⁻¹ ∈ 𝒞 := by
-    intro a ha c hc
-    show x⁻¹ * (a * c * a⁻¹) ∈ N
-    have h1 : x⁻¹ * (a * c * a⁻¹) = (x⁻¹ * (a * x * a⁻¹)) * (a * (x⁻¹ * c) * a⁻¹) := by group
-    rw [h1]
-    exact N.mul_mem (hx a ha) (hAN a ha _ hc)
-  let inst : MulAction ↥A ↥𝒞 :=
-    { smul := fun a c => ⟨(a : G) * c * (a : G)⁻¹, hmem a a.2 c c.2⟩
-      one_smul := fun c => Subtype.ext (by
-        change (1 : G) * (c : G) * (1 : G)⁻¹ = c
-        group)
-      mul_smul := fun a b c => Subtype.ext (by
-        change ((a * b : ↥A) : G) * (c : G) * ((a * b : ↥A) : G)⁻¹ =
-          (a : G) * ((b : G) * (c : G) * (b : G)⁻¹) * (a : G)⁻¹
-        simp only [Subgroup.coe_mul]
-        group) }
-  have hcard : Nat.card ↥𝒞 = Nat.card ↥N := by
-    refine Nat.card_congr ⟨fun c => ⟨x⁻¹ * c, c.2⟩, fun n => ⟨x * n, ?_⟩, ?_, ?_⟩
-    · show x⁻¹ * (x * (n : G)) ∈ N
-      simp
-    · intro c
-      apply Subtype.ext
-      simp
-    · intro n
-      apply Subtype.ext
-      simp
-  have hodd : ¬ 2 ∣ Nat.card ↥𝒞 := by
-    rw [hcard]
-    exact fun h => (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr h)
-  obtain ⟨⟨c, hc⟩, hfix⟩ := hA.nonempty_fixed_point_of_prime_not_dvd_card (↥𝒞) hodd
-  refine ⟨x⁻¹ * c, hc, fun a ha => ?_⟩
-  have h1 : (a : G) * c * (a : G)⁻¹ = c := congrArg Subtype.val (hfix ⟨a, ha⟩)
-  have h2 : x * (x⁻¹ * c) = c := by group
-  rw [h2]
-  exact h1
 
 omit [Fact p.Prime] in
 theorem le_centralizer_of_normalized {A J T : Subgroup G} (hAJ : ⁅A, J⁆ ≤ oddCoreOf J)
@@ -98,7 +56,7 @@ theorem exists_mul_of_mem {A J : Subgroup G} (hA : IsPGroup 2 ↥A) (hAJ : ⁅A,
       group
     rw [h2]
     exact (oddCoreOf J).inv_mem h1
-  obtain ⟨n, hn, hfix⟩ := exists_fixed_mem_coset hA (oddCoreOf_odd_natCard J) hN hx'
+  obtain ⟨n, hn, hfix⟩ := exists_fixed_mem_coset_of_odd hA (oddCoreOf_odd_natCard J) hN hx'
   have hc : x * n ∈ Subgroup.centralizer (A : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
@@ -338,14 +296,6 @@ theorem nonempty_equiv_secMember (hΩ : HypOmegaMod p f Ω) {A J : Subgroup G} (
       (secQuotMap_surjective hΩ hA hJ hAJ)).trans e)⟩
 
 
-omit [Finite G] [Fact p.Prime] in
-theorem exists_orderOf_eq_pow_two {T : Subgroup G} (hT : IsPGroup 2 ↥T) {t : G} (ht : t ∈ T) :
-    ∃ a : ℕ, orderOf t = 2 ^ a := by
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  have h1 : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h1)
-  exact ⟨i, hi⟩
-
 theorem secMember_perfect (hΩ : HypOmegaMod p f Ω) {A J : Subgroup G} (hA : IsPGroup 2 ↥A)
     (hJ : J ∈ Ω) (hAJ : ⁅A, J⁆ ≤ oddCoreOf J) : Group.IsPerfect ↥(secMember A J) := by
   set M := secMember A J with hM
@@ -388,7 +338,7 @@ theorem secMember_perfect (hΩ : HypOmegaMod p f Ω) {A J : Subgroup G} (hA : Is
   have hgen : ∀ T ∈ fixedSylows A J, T ≤ C.map M.subtype := by
     intro T hT t ht
     have hy : (⟨t, le_secMember hT ht⟩ : ↥M) ∈ C :=
-      h2el _ (exists_orderOf_eq_pow_two hT.1.2.1 ht)
+      h2el _ (orderOf_eq_two_pow_of_isPGroup hT.1.2.1 ht)
     exact ⟨_, hy, rfl⟩
   have hMle : M ≤ C.map M.subtype := iSup₂_le fun T hT => hgen T hT
   refine Group.isPerfect_def.mpr (eq_top_iff.mpr fun y _ => ?_)

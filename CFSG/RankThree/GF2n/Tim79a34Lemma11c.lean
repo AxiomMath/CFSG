@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34Local
 public import CFSG.RankThree.GF2n.Tim79a34SpRad
 public import CFSG.RankThree.GF2n.Tim79a34TwStruct
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -86,7 +87,7 @@ theorem lemma11c_holds (_hB4 : SpRadFactsStatement) (h11a : Lemma11aStatement) :
         b + u := by
       rw [hxX, MulEquiv.symm_apply_apply, spTau_mulVec, hb, one_smul, mul_one]
       linear_combination (norm := module)
-        CFSG.Timmesfeld.Transvection.ModelRank.vec_add_self (CaseM.spForm u b • a)
+        add_self_vec (CaseM.spForm u b • a)
     have hval2 : ((⟨(x : G), hpX⟩ : ↥(xOf V H)) : G) = (x : G) := rfl
     rw [hmatτ, hadd b u, hval2] at hkey
     refine ⟨(x : G), hxP, ?_⟩

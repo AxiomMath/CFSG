@@ -68,28 +68,28 @@ theorem e8HeightTable_spec : ∀ k, height (e8Certificate.root k) = e8HeightTabl
     rw [RootCertificate.root, h1, h2]
     decide +kernel
 
-private theorem e8SignOrbit_check_0 : OrbitCheck .E8 e8SignReps e8SignOrbit := by
+public theorem e8SignOrbit_check_0 : OrbitCheck .E8 e8SignReps e8SignOrbit := by
   unfold OrbitCheck
   decide +kernel
 
-private theorem e8SignStab0_check_1 : e8SignStab0.check e8Certificate = true := by
+public theorem e8SignStab0_check_1 : e8SignStab0.check e8Certificate = true := by
   decide +kernel
 
-private theorem e8SignStab0_passing_2 : (e8SignStab0.passing e8Certificate).length ≤ 1 := by
+public theorem e8SignStab0_passing_2 : (e8SignStab0.passing e8Certificate).length ≤ 1 := by
   decide +kernel
 
-private theorem e8SignStab1_check_3 : e8SignStab1.check e8Certificate = true := by
+public theorem e8SignStab1_check_3 : e8SignStab1.check e8Certificate = true := by
   rw [check_eq_checkH e8Certificate e8SignStab1 e8HeightTable e8HeightTable_spec]
   decide +kernel
 
-private theorem e8SignStab1_passing_4 : (e8SignStab1.passing e8Certificate).length ≤ 1 := by
+public theorem e8SignStab1_passing_4 : (e8SignStab1.passing e8Certificate).length ≤ 1 := by
   decide +kernel
 
-private theorem e8SignStab2_check_5 : e8SignStab2.check e8Certificate = true := by
+public theorem e8SignStab2_check_5 : e8SignStab2.check e8Certificate = true := by
   rw [check_eq_checkH e8Certificate e8SignStab2 e8HeightTable e8HeightTable_spec]
   decide +kernel
 
-private theorem e8SignStab2_passing_6 : (e8SignStab2.passing e8Certificate).length ≤ 1 := by
+public theorem e8SignStab2_passing_6 : (e8SignStab2.passing e8Certificate).length ≤ 1 := by
   decide +kernel
 
 end CertificateChecks.Batch3952

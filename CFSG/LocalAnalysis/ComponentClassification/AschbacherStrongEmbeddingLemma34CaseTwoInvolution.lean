@@ -103,9 +103,9 @@ theorem card_inf_eq_two {v : G} (hv : v ∈ A₁) (hvA : v ∉ A₂) (hvv : v * 
     hVT (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
   have hB := h.conj g
   have hB12 : ¬ (rightConjugate A₁ g) ≤ (rightConjugate A₂ g) := by
-    rw [rightConjugate_le_rightConjugate_iff]; exact c.not_le₁₂
+    rw [AS81.rightConjugate_le_iff]; exact c.not_le₁₂
   have hB21 : ¬ (rightConjugate A₂ g) ≤ (rightConjugate A₁ g) := by
-    rw [rightConjugate_le_rightConjugate_iff]; exact c.not_le₂₁
+    rw [AS81.rightConjugate_le_iff]; exact c.not_le₂₁
   have hxs : rightConjugate (rightConjugate A₁ g) x = (rightConjugate A₂ g) := by
     rcases c.mem_pairStabilizer hxT with ⟨h₁, -⟩ | ⟨h₁, -⟩
     · exact absurd ((rightConjugate_eq_self_iff _ _).mp h₁)

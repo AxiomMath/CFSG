@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.KFacts.K412TripleCover
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Proof
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Sporadic.Mathieu.M22
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,20 +21,10 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.KFacts
 open CFSG.LocalAnalysis.ComponentInitial
 
-theorem card_center_eq_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y') :
-    Nat.card (Subgroup.center Y) = Nat.card (Subgroup.center Y') := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
-
 theorem card_secQ_of_mulEquiv {X : Type} [Group X] {P : Subgroup X} {Y : Type*} [Group Y]
     (e : Y ≃* P ⧸ aschbacherSolvableCore 3 P) :
     Nat.card (secQ P) = Nat.card (Y ⧸ Subgroup.center Y) :=
   (Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv).symm
-
-theorem card_of_isTripleCover {Y S : Type*} [Group Y] [Group S] (h : IsTripleCover Y S) :
-    Nat.card Y = 3 * Nat.card S := by
-  obtain ⟨h3, ⟨e⟩⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y), h3,
-    Nat.card_congr e.toEquiv, mul_comm]
 
 theorem isSLThreePi_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y' ≃* Y)
     (h : IsSLThreePi Y) : IsSLThreePi Y' := by
@@ -52,7 +45,7 @@ theorem restNumerics_of_isSLThreePi {Y : Type} [Group Y] [Finite Y] (hY : IsSLTh
       cond π ((p ^ f) ^ 3 - 1) ((p ^ f) ^ 3 + 1) := by
     rw [Nat.card_congr e'.toEquiv, Sec13.card_slPi_three hK]
   have hZ : Nat.card (Subgroup.center Y) = 3 := by
-    rw [card_center_eq_of_mulEquiv e', KFacts.card_center_slPi hK hq]
+    rw [CFSG.card_center_congr e', KFacts.card_center_slPi hK hq]
   refine restNumerics_of_card hq2 hq ?_
   rw [← hcard, ← hZ]
   exact (Subgroup.card_eq_card_quotient_mul_card_subgroup _).symm
@@ -113,7 +106,7 @@ theorem rest_tripleCover (h46 : Item4_6) (h47 : Item4_7W) (hON : K426Rest.ONThre
       Subgroup.center (K ⧸ aschbacherSolvableCore 3 K)) = Nat.card S :=
     Nat.card_congr hS.2.some.toEquiv
   have hKc : Nat.card (K ⧸ aschbacherSolvableCore 3 K) = 3 * Nat.card S :=
-    card_of_isTripleCover hS
+    Sec21.Item21LateProof.card_of_isTripleCover hS
   rcases rest_dichotomy h46 h47 hON hG hL hc hK hZne hZc (fun P ⟨e⟩ => by
       rw [card_secQ_of_mulEquiv e, hQS]
       rcases hSc with h | h <;> rw [h]
@@ -187,7 +180,7 @@ theorem item4_26Theta_of_A6 (hA6 : Item4_26ThetaA6) (h46 : Item4_6) (h47 : Item4
   · exact Or.inl (rest_tripleCover h46 h47 hON hG hL hc hK h7
       (Or.inl KFacts.K412.card_alternating_six_seven.2) hZne hZc)
   · exact Or.inl (rest_tripleCover h46 h47 hON hG hL hc hK h22
-      (Or.inr Item426.card_M22) hZne hZc)
+      (Or.inr Sporadic.Mathieu.card_M22) hZne hZc)
   · rcases rest_SL h46 h47 hON hG hL hc hK hSL hZne hZc with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)

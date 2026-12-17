@@ -2,6 +2,7 @@ module
 
 public import CFSG.Goldschmidt.Steps.Sec87d
 public import CFSG.Quasithin.Vol2.Ch11SecU1Main
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_central_involution_of_normal {L : Subgroup G} (hLn : L.Normal)
         simpa [mul_assoc] using this
       · have := hLn.conj_mem _ hxL t⁻¹
         simpa [mul_assoc] using this
-  have hX := CFSG.Goldschmidt.Sec8.inf_center_ne_bot' hT.2.1 inf_le_left hTN hne
+  have hX := inf_center_ne_bot' hT.2.1 inf_le_left hTN hne
   have hXp : IsPGroup 2 ↥((T ⊓ L) ⊓ (T ⊓ Subgroup.centralizer (T : Set G))) :=
     hT.2.1.to_le (inf_le_left.trans inf_le_left)
   obtain ⟨k, hk⟩ := hXp.exists_card_eq
@@ -106,7 +107,7 @@ theorem member_of_sigma_L3 (hComp : ComponentMember) {L : Subgroup G}
       have h1 : w ∈ L ⊓ Subgroup.centralizer (L₀ : Set G) := ⟨hwL, hw⟩
       rw [hcent] at h1
       exact Subgroup.mem_bot.mp h1)
-  have hcomm : v * b = b * v := le_centralizer_of_isElemAbelian hA hbA hvA |>
+  have hcomm : v * b = b * v := ClassicalInvolution.Asc77.Lemma52Proof.le_centralizer_of_mem hA hbA hvA |>
     Subgroup.mem_centralizer_singleton_iff.mp
   have hvv : v * v = 1 := by rw [← sq]; exact hA.2 v hvA
   have hrel : (A ⊓ Subgroup.centralizer (L₀ : Set G)).relIndex A = 2 := by
@@ -137,7 +138,7 @@ theorem member_of_torus_L3 (hTor : TorusMember) {L : Subgroup G} (h : SettingL3 
       Subgroup.centralizer ({y} : Set G) :=
     le_inf (tauOf_le_centralizer hO2 hzA) (tauOf_le_centralizer hO2 hyA)
   have hzyc : z * y = y * z :=
-    Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isElemAbelian hA hyA hzA)
+    Subgroup.mem_centralizer_singleton_iff.mp (ClassicalInvolution.Asc77.Lemma52Proof.le_centralizer_of_mem hA hyA hzA)
   obtain ⟨P, hPp, hP2, hPN, hPz⟩ := h.inner_torus z hzL y hyL hz2 hy2 hzy hzyc _ hτ2 hτC
   exact ⟨P ⊔ tauOf ⊤ T A, hTor G T A P hT hAT hA hPp hP2 hPN ⟨z, hzA, hPz⟩,
     fun hle => hPz (le_sup_left.trans hle)⟩

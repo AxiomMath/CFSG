@@ -4,6 +4,7 @@ public import CFSG.GF2Type.Aschbacher1976Full.WidthStruct
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GF2Type.CenterFour.Setting
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -29,14 +30,6 @@ theorem pCore_eq_gf {z : G} (hF2 : IsPGroup 2 (Fz z)) :
 theorem coreAt_eq_Fz {z : G} (hF2 : IsPGroup 2 (Fz z)) : coreAt z = Fz z := by
   show (pCore 2 ↥(Hz z)).map (Hz z).subtype = (generalizedFitting ↥(Hz z)).map (Hz z).subtype
   rw [pCore_eq_gf hF2]
-
-omit [Finite G] in
-theorem Fz_conj_mem {z g x : G} (hg : g ∈ Hz z) (hx : x ∈ Fz z) : g * x * g⁻¹ ∈ Fz z := by
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  have hN := (CFSG.LocalCores.generalized_fitting_characteristic (G := ↥(Hz z))).2
-  refine Subgroup.mem_map.mpr ⟨(⟨g, hg⟩ : Hz z) * y * (⟨g, hg⟩ : Hz z)⁻¹, ?_, ?_⟩
-  · exact hN.conj_mem y hy _
-  · simp
 
 theorem selfCent_F {z : G} (hF2 : IsPGroup 2 (Fz z)) :
     ∀ h ∈ centralizer ({z} : Set G), (∀ q ∈ coreAt z, h * q = q * h) → h ∈ coreAt z := by
@@ -97,14 +90,14 @@ theorem Z_conj_mem (hD : Z4Data z w Z A) (hz : orderOf z = 2) {g h : G} (hg : g 
   have hhF : h ∈ Fz z := by
     rw [← hD.sup_eq]
     exact Subgroup.mem_sup_left hh
-  have hF : g * h * g⁻¹ ∈ Fz z := Fz_conj_mem hg hhF
+  have hF : g * h * g⁻¹ ∈ Fz z := LeafQ8.Fz_conj_mem hg hhF
   apply mem_Z_of_comm hD hz hF
   intro b hb
   have hbF : b ∈ Fz z := by
     rw [← hD.sup_eq]
     exact Subgroup.mem_sup_right hb
   have hb' : g⁻¹ * b * g ∈ Fz z := by
-    have := Fz_conj_mem ((Hz z).inv_mem hg) hbF
+    have := LeafQ8.Fz_conj_mem ((Hz z).inv_mem hg) hbF
     rwa [inv_inv] at this
   have hcomm := Z_comm_F hD hh hb'
   calc g * h * g⁻¹ * b = g * (h * (g⁻¹ * b * g)) * g⁻¹ := by group

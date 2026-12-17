@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.LieOver.Tags
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieRes
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadicalNode
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,17 +24,6 @@ open scoped Pointwise
 @[expose] def PSU42SylowFacts : Prop :=
   ∀ (K : Type) [Field K] (h : UnitaryFieldData 2 1 K),
     SylowFacts (hypPSU h 2 0) (hypProjUnitriangular h 2 0)
-
-theorem le_isPGroup_map {G G' : Type} [Group G] [Group G'] (e : G →* G') {H : Subgroup G}
-    (hH : IsPGroup 2 H) : IsPGroup 2 (H.map e) := by
-  rintro ⟨z, hz⟩
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hz
-  obtain ⟨k, hk⟩ := hH ⟨y, hy⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have h1 : y ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← map_pow, h1, map_one]
 
 theorem le_charTwo_of_normal {G : Type} [Group G] [Finite G] {H N : Subgroup G} (hNH : N ≤ H)
     (hN2 : IsPGroup 2 N) (hNn : ∀ x ∈ H, ∀ n ∈ N, x * n * x⁻¹ ∈ N)
@@ -448,7 +438,7 @@ theorem le_sylowFacts_generic {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDa
     unitary_order_and_Sylow h (r := r) (ε := ε) hr1 hε
   have hU0 : IsSylowTwoOf (hypProjUnitriangular h r ε) ⊤ := by
     rw [← hP0]
-    exact CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow P0
+    exact HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P0
   have hU1 : hypProjUnitriangular h r ε ≠ ⊥ := by
     intro hbot
     have hc : Nat.card (hypProjUnitriangular h r ε) =

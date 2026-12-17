@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.Check
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.Facts
 public import CFSG.Sporadic.SmallOddCore.CentSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,7 +45,7 @@ theorem threeSylowOK_spec (hD : GroupDataSound n P pg gg sift) {cap : ℕ} {sylo
   obtain ⟨⟨⟨⟨⟨⟨-, hinv⟩, hsg⟩, htree⟩, hclosed⟩, hdist⟩, hsize⟩ := h
   have hpgi : ∀ l < pg.size, Rep n pgInv[l]! (gg l)⁻¹ := by
     intro l hl
-    have := allIn_eq_true.1 hinv l (Nat.zero_le _) hl
+    have := KS.PK.mth_allIn_iff.1 hinv l (Nat.zero_le _) hl
     exact Rep.inv_of_invOK (hD.rep l hl) this
   rw [Array.all_eq_true'] at hsg
   simp only [Bool.and_eq_true] at hsg
@@ -113,7 +114,7 @@ theorem threeClassOK_spec (hD : GroupDataSound n P pg gg sift) {NP cap : ℕ} (h
     exact hc
   have hCnodup := nodup_of_hkeysDistinct (forall₂_tablePerm hCrep) hCdist
   have hKcard : r.centOrder ≤ Nat.card K := by
-    have := length_le_card_of_nodup hCnodup fun x hx => by
+    have := card_ge_of_nodup hCnodup fun x hx => by
       obtain ⟨k, hk, rfl⟩ := mem_map_tablePerm hCrep hx
       exact hCmem k hk
     rwa [List.length_map, Array.length_toList, hCsize] at this

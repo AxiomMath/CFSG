@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularLieConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public noncomputable section
 
@@ -51,14 +54,10 @@ theorem exists_lang_twisted_familyGroup {L : Type} [Field L] [IsAlgClosed L] {ι
   rw [e] at hzc
   exact hzc
 
-theorem permLattice_add_E6 (x y : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (x + y) =
-      permLattice TwistTag.E6.perm x + permLattice TwistTag.E6.perm y := rfl
-
 theorem rootReflection_smul_E6 {β : Fin TwistTag.E6.tag.rank → ℤ} (hβ : IsRoot TwistTag.E6.tag β)
     (x : Fin TwistTag.E6.tag.rank → ℤ) : rootReflection β • x = x - iform β x • β := by
   rw [rootReflection_smul hβ, corootPair,
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two (τ := TwistTag.E6.tag)
+    HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (τ := TwistTag.E6.tag)
       (Or.inr (Or.inl rfl)) hβ,
     Int.mul_ediv_cancel_left _ two_ne_zero]
 
@@ -67,10 +66,10 @@ theorem iform_eq_neg_one_of_isRoot_add {β₁ β₂ : Fin TwistTag.E6.tag.rank �
     (h₁₂ : IsRoot TwistTag.E6.tag (β₁ + β₂)) : iform β₁ β₂ = -1 := by
   have hsl : TwistTag.E6.tag = Tag.D4 ∨ TwistTag.E6.tag = Tag.E6 ∨ TwistTag.E6.tag = Tag.E7 ∨
       TwistTag.E6.tag = Tag.E8 := Or.inr (Or.inl rfl)
-  have e := CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two hsl h₁₂
+  have e := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hsl h₁₂
   rw [iform_add_left, iform_add_right, iform_add_right,
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two hsl h₁,
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two hsl h₂, iform_comm β₂ β₁] at e
+    HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hsl h₁,
+    HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hsl h₂, iform_comm β₂ β₁] at e
   omega
 
 theorem iform_theta_delta {w : WeylGroup TwistTag.E6.tag} {β₁ β₂ : Fin TwistTag.E6.tag.rank → ℤ}
@@ -81,11 +80,11 @@ theorem iform_theta_delta {w : WeylGroup TwistTag.E6.tag} {β₁ β₂ : Fin Twi
   refine ⟨?_, ?_, by rw [← smul_add, hθw]⟩
   · rw [← hθw, iform_smul, iform_add_left, iform_comm β₂ β₁,
       iform_eq_neg_one_of_isRoot_add h₁ h₂ h₁₂,
-      CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two (τ := TwistTag.E6.tag)
+      HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (τ := TwistTag.E6.tag)
         (Or.inr (Or.inl rfl)) h₁]
     norm_num
   · rw [← hθw, iform_smul, iform_add_left, iform_eq_neg_one_of_isRoot_add h₁ h₂ h₁₂,
-      CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two (τ := TwistTag.E6.tag)
+      HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (τ := TwistTag.E6.tag)
         (Or.inr (Or.inl rfl)) h₂]
     norm_num
 
@@ -120,7 +119,7 @@ theorem uJ_root_perm {w v : WeylGroup TwistTag.E6.tag} {β₁ β₂ : Fin TwistT
     refine key ?_
     rw [rootReflection_smul_E6 hθ, hpair₁, one_smul, ← hsum]
     abel
-  · rw [huJ, mul_smul, permLattice_θ₀]
+  · rw [huJ, mul_smul, CFSG.LieType.Chevalley.permLattice_e6HighestRoot]
     have hu : (w⁻¹ * v * weylTwist TwistTag.E6 w) • θ₀ = -θ₀ :=
       smul_cocycleWeyl_highRoot hw (by
         rw [permLattice_add_E6, smul_add, hv₁, hv₂]
@@ -128,23 +127,6 @@ theorem uJ_root_perm {w v : WeylGroup TwistTag.E6.tag} {β₁ β₂ : Fin TwistT
     rw [hu]
     refine key ?_
     rw [hs, rootReflection_smul_self hθ]
-
-theorem conj_mem_sup_of_mem_normalizer {Γ : Type*} [Group Γ] {A B : Subgroup Γ} {g : Γ}
-    (hA : g ∈ Subgroup.normalizer (A : Set Γ)) (hB : g ∈ Subgroup.normalizer (B : Set Γ))
-    {x : Γ} (hx : x ∈ A ⊔ B) : g * x * g⁻¹ ∈ A ⊔ B := by
-  have h1 : (A ⊔ B).map (MulAut.conj g).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
-  exact h1 ⟨x, hx, by simp [MulAut.conj_apply]⟩
-
-theorem mem_normalizer_sup {Γ : Type*} [Group Γ] {A B : Subgroup Γ} {g : Γ}
-    (hA : g ∈ Subgroup.normalizer (A : Set Γ)) (hB : g ∈ Subgroup.normalizer (B : Set Γ)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨conj_mem_sup_of_mem_normalizer hA hB, fun hx => ?_⟩
-  have := conj_mem_sup_of_mem_normalizer ((Subgroup.normalizer (A : Set Γ)).inv_mem hA)
-    ((Subgroup.normalizer (B : Set Γ)).inv_mem hB) hx
-  simpa [mul_assoc] using this
 
 theorem exists_lie_frame {L : Type} [Field L] [IsAlgClosed L] (p f : ℕ) [Fact p.Prime]
     [CharP L p] (hf : 1 ≤ f) (hp3 : p ≠ 3) {v : WeylGroup TwistTag.E6.tag}
@@ -227,7 +209,7 @@ theorem exists_lie_frame {L : Type} [Field L] [IsAlgClosed L] (p f : ℕ) [Fact 
       Subgroup.normalizer (familyGroup (K := L) (zpowFamily ζ₉ e6SepVec) :
         Set (ModGL TwistTag.E6.tag L)) := by
     rw [hM₂eq]
-    exact mem_normalizer_sup (canonicalRep_mem_normalizer uJ) (hMJN hnJ)
+    exact mem_normalizer_sup' (canonicalRep_mem_normalizer uJ) (hMJN hnJ)
   have hmN : (canonicalRep (coxeterSystem TwistTag.E6.tag) L w)⁻¹ *
       canonicalRep (coxeterSystem TwistTag.E6.tag) L v *
       canonicalRep (coxeterSystem TwistTag.E6.tag) L (weylTwist TwistTag.E6 w) ∈
@@ -299,7 +281,7 @@ theorem exists_lie_frame {L : Type} [Field L] [IsAlgClosed L] (p f : ℕ) [Fact 
         (MulAut.conj (g0 * nw)).toMonoidHom.comp (MulAut.conj (κ * z)).toMonoidHom := by
       ext x
       simp [MulAut.conj_apply, mul_assoc]
-    rw [hconj, ← Subgroup.map_map, map_conj_eq_of_mem_normalizer hzN]
+    rw [hconj, ← Subgroup.map_map, map_conj_eq_of_mem_normalizer' hzN]
     have hconj' : (MulAut.conj (g0 * nw)).toMonoidHom =
         (MulAut.conj g0).toMonoidHom.comp (MulAut.conj nw).toMonoidHom := by
       ext x

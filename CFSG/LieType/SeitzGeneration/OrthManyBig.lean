@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.OrthManyPieces
 public import CFSG.LieType.SeitzGeneration.OrthManyRank
 public import CFSG.LieType.SeitzGeneration.OrthManyGlue
 public import CFSG.LieType.SeitzGeneration.OrthDfourBig
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,13 +31,6 @@ omit [Finite K] [FiniteDimensional K V] in
 theorem manyBig_mem_stab (hK : KernelLineData Q p E) (hp : 0 < p) {U : Submodule K V}
     (hU : EStable E U) (x : E) : ((x : orthDerived Q) : V ≃ₗ[K] V) ∈ stab U :=
   OrthNS.mem_stab.mpr fun u hu => ⟨hU x x.2 u hu, hU.symm_apply_mem hK hp x.2 hu⟩
-
-omit [Finite K] [FiniteDimensional K V] in
-theorem manyBig_orthSep_sup_left {S S' T : Submodule K V} (h : OrthSep Q S T)
-    (h' : OrthSep Q S' T) : OrthSep Q (S ⊔ S') T := by
-  intro x hx t ht
-  obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hx
-  rw [polar_add_left, h a ha t ht, h' b hb t ht, add_zero]
 
 theorem manyBig_exists_restrict_hom (hK : KernelLineData Q p E)
     (hp : p.Prime) (hp2 : p ≠ 2) {U : Submodule K V} (hU : PolarNondegOn Q U)

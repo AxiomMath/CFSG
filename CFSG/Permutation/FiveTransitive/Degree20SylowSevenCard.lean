@@ -27,9 +27,9 @@ private theorem orderOf_ne_fortyNine
       Equiv.Perm.two_le_of_mem_cycleType hc
     have hle : c ≤ 20 := by
       calc
-        c ≤ g.support.card :=
-          Equiv.Perm.le_card_support_of_mem_cycleType hc
-        _ ≤ Fintype.card X := Finset.card_le_univ g.support
+        c ≤ g.supportFinset.card :=
+          Equiv.Perm.le_card_supportFinset_of_mem_cycleType hc
+        _ ≤ Fintype.card X := Finset.card_le_univ g.supportFinset
         _ = 20 := hcard
     have hdvd' : c ∣ 7 ^ 2 := by
       norm_num
@@ -91,10 +91,10 @@ private theorem nonidentity_sylowSeven_fixed_points_of_card_fortyNine
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgOrder] at hsum
-  have hsupportLe : g.support.card ≤ 20 := by
+  have hsupportLe : g.supportFinset.card ≤ 20 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 20 := hcard
   have hmTwo : m + 1 = 2 := by
     have hmLe : m + 1 ≤ 2 := by
@@ -103,29 +103,29 @@ private theorem nonidentity_sylowSeven_fixed_points_of_card_fortyNine
     · have hcycle : g.IsCycle := by
         rw [← Equiv.Perm.card_cycleType_eq_one, hm, hmOne]
         simp
-      have hsupport : g.support.card = 7 := by
+      have hsupport : g.supportFinset.card = 7 := by
         omega
       exact (hnotAlt
         (Degree20Seven.alternatingGroup_le_of_sevenCycle
           X P hcard h5 (show g ∈ P from (u : P).prop)
             hcycle hsupport)).elim
     · exact hmTwo
-  have hsupport : g.support.card = 14 := by
+  have hsupport : g.supportFinset.card = 14 := by
     omega
   have hfixed :
       Fintype.card (MulAction.fixedBy X u) =
-        Fintype.card X - g.support.card := by
+        Fintype.card X - g.supportFinset.card := by
     have hs :
         MulAction.fixedBy X u =
-          {x : X | x ∉ g.support} := by
+          {x : X | x ∉ g.supportFinset} := by
       ext x
-      change g x = x ↔ x ∉ g.support
-      exact Equiv.Perm.notMem_support.symm
+      change g x = x ↔ x ∉ g.supportFinset
+      exact Equiv.Perm.notMem_supportFinset_iff.symm
     calc
       Fintype.card (MulAction.fixedBy X u) =
-          Fintype.card {x : X // x ∉ g.support} :=
+          Fintype.card {x : X // x ∉ g.supportFinset} :=
         Fintype.card_congr (Set.equivOfEq hs)
-      _ = Fintype.card X - g.support.card := by
+      _ = Fintype.card X - g.supportFinset.card := by
         rw [Fintype.card_subtype_compl, Fintype.card_coe]
   rw [hfixed, hcard, hsupport]
 
@@ -231,11 +231,11 @@ theorem sylowSeven_card_eq_seven
       rw [show (20 : ℕ).factorial =
           7 * (7 * 49651061391360000) by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]

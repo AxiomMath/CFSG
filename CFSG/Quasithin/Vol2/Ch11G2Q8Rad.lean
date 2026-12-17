@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecA13Comm
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
 public import CFSG.Quasithin.Vol2.Ch11SecA13Line2
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -30,18 +32,6 @@ theorem commS_stable [Group W] {S : Subgroup (MulAut W)} {U : Subgroup W} (hSU :
   | one => simp
   | mul x y _ _ hx hy => simpa using (commS S U).mul_mem hx hy
   | inv x _ hx => simpa using (commS S U).inv_mem hx
-
-theorem decomp_eq_of_mul_eq {A Z : Subgroup W} (hAZ : A ⊓ Z = ⊥) {a a' z z' : W} (ha : a ∈ A)
-    (ha' : a' ∈ A) (hz : z ∈ Z) (hz' : z' ∈ Z) (h : a * z = a' * z') : a = a' ∧ z = z' := by
-  have e : a'⁻¹ * a = z' * z⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * z) * z⁻¹ := by group
-      _ = a'⁻¹ * (a' * z') * z⁻¹ := by rw [h]
-      _ = z' * z⁻¹ := by group
-  have h1 : a'⁻¹ * a ∈ A ⊓ Z :=
-    ⟨A.mul_mem (A.inv_mem ha') ha, e ▸ Z.mul_mem hz' (Z.inv_mem hz)⟩
-  rw [hAZ, Subgroup.mem_bot, inv_mul_eq_one] at h1
-  subst h1
-  exact ⟨rfl, mul_left_cancel h⟩
 
 noncomputable def extId (A Z : Subgroup W) (f : W → W) (w : W) : W := by
   classical
@@ -129,12 +119,6 @@ theorem map_commS_autOn {V U K : Subgroup G} (hUV : U ≤ V)
       Subgroup.mem_subgroupOf.mpr hu, rfl⟩, ?_⟩
     simp [conjV_apply_coe, commutatorElement_def]
 
-theorem mem_normalizer_comm_of [Finite G] {H K : Subgroup G} {x : G}
-    (hH : x ∈ Subgroup.normalizer (H : Set G)) (hK : x ∈ Subgroup.normalizer (K : Set G)) :
-    x ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_le ?_
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hH, map_conj_eq_of_mem_normalizer hK]
-
 theorem not_le_centralizer_commutator {U P : Subgroup G} (hP : ⁅P, P⁆ = P)
     (h : ¬ P ≤ Subgroup.centralizer (U : Set G)) :
     ¬ P ≤ Subgroup.centralizer ((⁅U, P⁆ : Subgroup G) : Set G) := by
@@ -189,7 +173,7 @@ theorem commutator_sup_centralizer_eq (hL3 : FactLineSL3) (hLp : FactLineSp4) (h
 theorem le_normalizer_commutator_lOf {X : Subgroup G} (hXL : X ≤ Subgroup.normalizer (L : Set G))
     {V₂ : Subgroup G} (hXV : X ≤ Subgroup.normalizer (V₂ : Set G)) :
     X ≤ Subgroup.normalizer ((⁅V₂, LOf L V₂⁆ : Subgroup G) : Set G) := fun _x hx =>
-  mem_normalizer_comm_of (hXV hx) (le_normalizer_lOf hXL hXV hx)
+  mem_normalizer_commutator (hXV hx) (le_normalizer_lOf hXL hXV hx)
 
 theorem isCComponent_commutator (hE : SecA.C11P9B.Stmt11_1_2RadU) (hL3 : FactLineSL3)
     (hLp : FactLineSp4) (hLg : FactLineG2) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)

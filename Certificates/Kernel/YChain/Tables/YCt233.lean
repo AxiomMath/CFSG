@@ -18,7 +18,6 @@ public import CFSG.Certificates.Kernel.Bounds.YCt233.T1vW9
 public import CFSG.Certificates.Kernel.Bounds.YCt233.T1vW10
 public import CFSG.Certificates.Kernel.Bounds.YCt233.T1vW11
 import Certificates.Kernel.Bounds.Assemble
-import CFSG.Certificates.Kernel.Bounds.YCt233.All
 import CFSG.Certificates.Kernel.Bounds.YCt233.T1vK000
 import CFSG.Certificates.Kernel.Bounds.YCt233.T1vK001
 import CFSG.Certificates.Kernel.Bounds.YCt233.T1vK002

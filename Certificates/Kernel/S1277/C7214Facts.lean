@@ -6,6 +6,7 @@ public import Certificates.Kernel.S1277.C7214ChkC
 public import Certificates.Kernel.S1277.C7214ChkD
 public import Certificates.Kernel.S1277.NmFacts
 public import CFSG.Certificates.Kernel.S1277K7214Sound
+import CFSG.Init.Prelude
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.Quasithin.H13.S127.Mod CFSG.KC.S1277Gm CFSG.KC.S1277ML CFSG.KC.C7214 C
 theorem stab1_eq : stab1 = st1P.map B6.ofP := by
   have e : (fun g : B6 => g.app 1 == 1) = fun g => Nat.beq (appK g 1) 1 := by
     funext g
-    rw [nbeq, appK_eq]
+    rw [nbeq_eq, appK_eq]
   have h : stab1 = (gm6P.map B6.ofP).filter fun g => Nat.beq (appK g 1) 1 := by
     rw [← e, ← CFSG.KP.S1277Gm.gm6_eq]
     rfl
@@ -36,15 +37,6 @@ theorem mem_sig {y : B6} (hy : y ∈ nm6) (hn : y ∉ gm6) : y ∈ gm6.map (·.c
   rcases List.mem_append.1 hy' with h | h
   · exact absurd h hn
   · exact h
-
-theorem of_gm6 {f : List B6 → Bool} (h : f (gm6P.map B6.ofP) = true) : f gm6 = true := by
-  rw [CFSG.KP.S1277Gm.gm6_eq]
-  exact h
-
-theorem of_nm6 {f : List B6 → Bool} (h : f ((gm6P ++ gm6P.map sigP).map B6.ofP) = true) :
-    f nm6 = true := by
-  rw [CFSG.KP.S1277ML.nm6_eqP]
-  exact h
 
 theorem of_st {f : List B6 → Bool} (h : f (st1P.map B6.ofP) = true) : f stab1 = true := by
   rw [stab1_eq]
@@ -98,7 +90,7 @@ theorem c28 : ∀ B ∈ nm6, B.pow 60 = B6.id := by
   · exact sound28 gm6 (of_gm6 (f := chk28) ok28a) B h
   · exact sound28 _ (of_sig (f := chk28) ok28b) B h
 
-open Certificates in
+open CFSG.Certificates in
 open CFSG.Quasithin.H13.S127.Mod in
 theorem cert :
     (∀ c ∈ oVecL, ∃ g ∈ gm6, g.app c = 1) ∧

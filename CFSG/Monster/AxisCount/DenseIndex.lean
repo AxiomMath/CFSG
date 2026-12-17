@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.AxisCount.DenseCheck
 public import CFSG.Monster.B.Rep4371.GlueDefs
 public import CFSG.Monster.B.Rep4371.SpinAct
+import Certificates.Kernel.KDense.Ctx6007Ctx
 
 public section
 
@@ -40,24 +41,11 @@ theorem toD_inj {a b : ℕ} (ha : a < 4096) (hb : b < 4096) (h : toD a = toD b) 
               _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)))
     rw [e a ha, e b hb]
 
-theorem toC_mod_4096 (a : ℕ) : toC (a % 4096) = toC a := by
-  refine toC_ext fun j => ?_
-  rw [show (4096 : ℕ) = 2 ^ 12 from rfl, Nat.testBit_mod_two_pow, decide_eq_true j.2, Bool.true_and]
-
-theorem toD_mod_4096 (a : ℕ) : toD (a % 4096) = toD a := by
-  refine toD_ext fun j => ?_
-  rw [show (4096 : ℕ) = 2 ^ 12 from rfl, Nat.testBit_mod_two_pow, decide_eq_true j.2, Bool.true_and]
-
 @[expose] noncomputable def spinOfRow (r : ℕ) : SpinIdx :=
   (boolZ (decide (2048 ≤ r)), π₀ (toC (2 * (r % 2048))))
 
-theorem pi0N_testBit_zero (c : ℕ) : (Model.pi0N c).testBit 0 = false := by
-  unfold Model.pi0N
-  rw [Nat.testBit_xor]
-  cases c.testBit 0 <;> decide
-
 theorem pi0N_even (c : ℕ) : 2 * (Model.pi0N c / 2) = Model.pi0N c := by
-  have h := pi0N_testBit_zero c
+  have h := KC.Rep4371Row.pi0_testBit c
   rw [Nat.testBit_zero] at h
   simp only [decide_eq_false_iff_not] at h
   omega
@@ -152,14 +140,12 @@ theorem Evec_eq_eRow (η : Bool) (c : ℕ) : Evec η c = eRow (Native.rowIdx η 
 
 theorem keyOf_lt
     (p : ℕ) (hp : p < 98280) : (keyOf p).1 < 4096 ∧ (keyOf p).2 < 4096 :=
-  ⟨(Native.ctx_key_spec p hp).1, (Native.ctx_key_spec p hp).2.1⟩
+  ⟨(CertificateChecks.KernelKDense.mkCtx_key_spec p hp).1, (CertificateChecks.KernelKDense.mkCtx_key_spec p hp).2.1⟩
 
 theorem find_keyOf (p : ℕ) (hp : p < 98280) :
-    (Native.mkCtx ()).find (keyOf p).1 (keyOf p).2 = p := (Native.ctx_key_spec p hp).2.2
+    (Native.mkCtx ()).find (keyOf p).1 (keyOf p).2 = p := (CertificateChecks.KernelKDense.mkCtx_key_spec p hp).2.2
 
 theorem mkCtx_keys : (Native.mkCtx ()).keys = Native.mkKeys (Native.thetaTab ()) := rfl
-
-theorem mkCtx_th : (Native.mkCtx ()).th = Native.thetaTab () := rfl
 
 theorem mkCtx_tau : (Native.mkCtx ()).tau = Native.mkTauTab () := rfl
 

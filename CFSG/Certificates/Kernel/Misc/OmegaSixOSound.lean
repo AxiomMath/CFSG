@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Misc.OmegaSixO
 public import CFSG.Certificates.Kernel.Misc.OmegaSixClassSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -20,7 +21,7 @@ variable {R : ℕ → ℕ} {st : ℕ → ℕ → ℕ} {o n : ℕ}
 theorem allBelow_three {f : ℕ → Bool} (h0 : f 0 = true) (h1 : f 1 = true) (h2 : f 2 = true) :
     allBelow 3 1 f = true := by
   unfold allBelow
-  refine (recAndY_iff _ 1).2 fun h' _ => (recAndY_iff (fun l => (fun i =>
+  refine (allRec_iff _ 1).2 fun h' _ => (allRec_iff (fun l => (fun i =>
     bIf(Nat.blt i 3, f i, true)) (Nat.add (Nat.shiftLeft h' 6) l)) 64).2 fun l _ => ?_
   dsimp only
   by_cases hb : Nat.blt (Nat.add (Nat.shiftLeft h' 6) l) 3 = true

@@ -28,8 +28,6 @@ namespace CFSG.KC.G2Three.Sec1T3
 
 open CFSG.KD.G2Three.Sec1T3 CFSG.KC.Loop
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem lstM_bit (k : ℕ) : ∀ l : List ℕ, (lstM l).testBit k = true ↔ k ∈ l
   | [] => by
     change (0 : ℕ).testBit k = true ↔ _
@@ -195,7 +193,7 @@ theorem stepK_mset {gs : List ℕ} (hgs : ∀ g ∈ gs, g < 128) (M : ℕ) :
 omit hR in
 theorem closK_succ (gs : List ℕ) (R : ℕ) : closK C gs (R + 1) = stepK C gs (closK C gs R) := by
   change strictN (closK C gs R) (stepK C gs) = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
 
 theorem closK_closure {gs : List ℕ} (hgs : ∀ g ∈ gs, g < 128) {R : ℕ} (hc : closOK C gs R = true) :
     mset elt (closK C gs R) = (Subgroup.closure {x | ∃ g ∈ gs, elt g = x} : Set G) := by
@@ -260,18 +258,18 @@ theorem cenE_mset (X : ℕ) {y : ℕ} (hy : y < 128) :
   have e : cenE P C X y = Nat.rec (motive := fun _ => Nat) 0 (fun i acc =>
       nIf(bAnd(hasB X i, Nat.beq (atR (rowT P i) y) (atR (rowT C i) y)),
         Nat.lor acc (Nat.shiftLeft 1 i), acc)) 128 := by
-    simp only [cenE, strictN_eq]
+    simp only [cenE, KS.Ord.strictN_eqO]
   rw [e, mset_recMaskId]
   ext x
   constructor
   · rintro ⟨i, hi, hc, rfl⟩
-    rw [bAnd_eq, Bool.and_eq_true] at hc
+    rw [C690.gcBA, Bool.and_eq_true] at hc
     refine ⟨⟨i, hi, hc.1, rfl⟩, ?_⟩
     have := congrArg elt (Nat.eq_of_beq_eq_true hc.2)
     rwa [hR.mulP hi hy, hR.mulC hy hi] at this
   · rintro ⟨⟨i, hi, hb, rfl⟩, hc⟩
     refine ⟨i, hi, ?_, rfl⟩
-    rw [bAnd_eq, hb, Bool.true_and, Nat.beq_eq]
+    rw [C690.gcBA, hb, Bool.true_and, Nat.beq_eq]
     refine hR.inj _ (atR_lt _ _) _ (atR_lt _ _) ?_
     rw [hR.mulP hi hy, hR.mulC hy hi]
     exact hc
@@ -281,7 +279,7 @@ theorem involM_mset (X : ℕ) :
   have e : involM Q X = Nat.rec (motive := fun _ => Nat) 0 (fun i acc =>
       nIf(bAnd(hasB X i, bAnd(Nat.blt 0 i, Nat.beq (atR Q i) 0)),
         Nat.lor acc (Nat.shiftLeft 1 i), acc)) 128 := by
-    simp only [involM, strictN_eq]
+    simp only [involM, KS.Ord.strictN_eqO]
   rw [e, mset_recMaskId]
   have hq : ∀ i < 128, atR Q i = 0 ↔ elt i * elt i = 1 := fun i hi => by
     rw [← hR.sq hi, ← hR.one]
@@ -293,11 +291,11 @@ theorem involM_mset (X : ℕ) :
   ext x
   constructor
   · rintro ⟨i, hi, hc, rfl⟩
-    rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hc
+    rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hc
     exact ⟨⟨i, hi, hc.1, rfl⟩, (h0 i hi).1 hc.2.1, (hq i hi).1 hc.2.2⟩
   · rintro ⟨⟨i, hi, hb, rfl⟩, h1, h2⟩
     refine ⟨i, hi, ?_, rfl⟩
-    rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
+    rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
     exact ⟨hb, (h0 i hi).2 h1, (hq i hi).2 h2⟩
 
 theorem clsE_mset (X : ℕ) {y : ℕ} (hy : y < 128) :
@@ -305,7 +303,7 @@ theorem clsE_mset (X : ℕ) {y : ℕ} (hy : y < 128) :
   have e : clsE P C V X y = Nat.rec (motive := fun _ => Nat) 0 (fun i acc =>
       nIf(hasB X i, Nat.lor acc (Nat.shiftLeft 1 (conjR (rowT P i) (rowT C (atR V i)) y)), acc))
       128 := by
-    simp only [clsE, strictN_eq]
+    simp only [clsE, KS.Ord.strictN_eqO]
   rw [e, mset_recMask (hasB X) (fun i => conjR (rowT P i) (rowT C (atR V i)) y)
     fun _ _ => atR_lt _ _]
   ext g
@@ -337,7 +335,7 @@ theorem prodM_mset (A B : ℕ) :
     mset elt (prodM C A B) = {g | ∃ a ∈ mset elt A, ∃ b ∈ mset elt B, a * b = g} := by
   have e : prodM C A B = Nat.rec (motive := fun _ => Nat) 0 (fun b acc =>
       nIf(hasB B b, Nat.lor acc (imgR (rowT C b) A), acc)) 128 := by
-    simp only [prodM, strictN_eq]
+    simp only [prodM, KS.Ord.strictN_eqO]
   rw [e, mset_recLorIf]
   ext g
   simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
@@ -355,7 +353,7 @@ theorem lprodM_mset (B A : ℕ) :
     mset elt (lprodM P B A) = {g | ∃ b ∈ mset elt B, ∃ a ∈ mset elt A, b * a = g} := by
   have e : lprodM P B A = Nat.rec (motive := fun _ => Nat) 0 (fun b acc =>
       nIf(hasB B b, Nat.lor acc (imgR (rowT P b) A), acc)) 128 := by
-    simp only [lprodM, strictN_eq]
+    simp only [lprodM, KS.Ord.strictN_eqO]
   rw [e, mset_recLorIf]
   ext g
   simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
@@ -381,7 +379,7 @@ theorem elemAbK_spec {X : ℕ} (h : elemAbK P C Q X = true) :
   rw [strictB_eq] at h
   rintro _ ⟨i, hi, hb, rfl⟩
   have := allBelow_spec h (by decide) i hi
-  rw [hb, bAnd_eq, Bool.and_eq_true] at this
+  rw [hb, C690.gcBA, Bool.and_eq_true] at this
   obtain ⟨h1, h2⟩ := this
   refine ⟨?_, fun w hw => ?_⟩
   · rw [← hR.sq hi, Nat.eq_of_beq_eq_true h1, hR.one]

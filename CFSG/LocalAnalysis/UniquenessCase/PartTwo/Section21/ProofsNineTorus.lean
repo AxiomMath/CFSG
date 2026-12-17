@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.StatementsNine
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.RankOneInput
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Diag1
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -32,7 +33,7 @@ theorem s21_9TorusN_of (D : Data G) (Ch : Choice2011 G) (hC : uc22pwCartanSU3) :
   have hTL : D.T ≤ normalizer (L : Set G) :=
     D.sylowM.le.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).1 hLN)
   have hT : IsPGroup 2 D.T := D.sylowM.isPGroup
-  have hS : IsSylowOf 2 (D.T ⊓ L) L := uc22p2214_isSylowOf_inf D.sylowM hL.1
+  have hS : IsSylowOf 2 (D.T ⊓ L) L := ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   obtain ⟨x, hxL, hxo, hxN⟩ :=
     uc22ine229_exists_mem_normalizer_of_concl hTL hS hn hs hsn hr hrs
       (fun U hψ e m' hm' hnem => by

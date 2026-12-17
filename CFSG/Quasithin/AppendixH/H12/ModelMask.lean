@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H12.ModelCore
+import CFSG.Mathlib.Data.Nat.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,28 +14,8 @@ open CFSG.ASVolI.ChH (IsConjPt cenIn ptStab)
 
 @[expose] def maskOf (l : List ℕ) : ℕ := l.foldl (fun m v => m ||| (1 <<< v)) 0
 
-private theorem testBit_foldl_mask (l : List ℕ) (m c : ℕ) :
-    (l.foldl (fun m v => m ||| (1 <<< v)) m).testBit c =
-      (m.testBit c || decide (c ∈ l)) := by
-  induction l generalizing m with
-  | nil => simp
-  | cons v l ih =>
-    rw [List.foldl_cons, ih (m ||| (1 <<< v))]
-    rw [show decide (c ∈ v :: l) = (decide (v = c) || decide (c ∈ l)) from by
-      rw [← Bool.decide_or]
-      exact decide_eq_decide.mpr (by
-        rw [List.mem_cons]
-        constructor
-        · rintro (h | h)
-          · exact Or.inl h.symm
-          · exact Or.inr h
-        · rintro (h | h)
-          · exact Or.inl h.symm
-          · exact Or.inr h)]
-    simp only [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_assoc]
-
 theorem testBit_maskOf (l : List ℕ) (c : ℕ) : (maskOf l).testBit c = decide (c ∈ l) := by
-  rw [maskOf, testBit_foldl_mask, Nat.zero_testBit, Bool.false_or]
+  rw [maskOf, testBit_foldl, Nat.zero_testBit, Bool.false_or]
 
 theorem mem_iff_of_maskOf_eq {l l' : List ℕ} (h : maskOf l = maskOf l') (c : ℕ) :
     c ∈ l ↔ c ∈ l' := by
@@ -47,9 +29,6 @@ theorem mem_iff_of_maskOf_eq {l l' : List ℕ} (h : maskOf l = maskOf l') (c : �
       seen.contains p && decide (i < 2) && (v == mvN (gG.getD i one12) p) &&
         treeCheck (v :: seen) rest
 
-private theorem gmv_gU' (i c : ℕ) : gmv (gU i) c = mvN (gG.getD i one12) c := by
-  rw [gmv, gU_val, colsN_decN (validN_getD validN_gG i)]
-
 theorem treeCheck_reach {root : ℕ} {seen : List ℕ} (hseen : ∀ x ∈ seen, ∃ g ∈ G0, gmv g root = x)
     {t : List (ℕ × ℕ × ℕ)} (h : treeCheck seen t = true) :
     ∀ e ∈ t, ∃ g ∈ G0, gmv g root = e.1 := by
@@ -62,7 +41,7 @@ theorem treeCheck_reach {root : ℕ} {seen : List ℕ} (hseen : ∀ x ∈ seen, 
     obtain ⟨⟨⟨hp, hi⟩, hv⟩, hrest⟩ := h
     obtain ⟨g, hg, hgp⟩ := hseen p hp
     have himg : gmv (gU i * g) root = v := by
-      rw [gmv_mul, hgp, gmv_gU', hv]
+      rw [gmv_mul, hgp, gmv_gU, hv]
     have hseen' : ∀ x ∈ v :: seen, ∃ g ∈ G0, gmv g root = x := by
       intro x hx
       rcases List.mem_cons.mp hx with rfl | hx
@@ -201,18 +180,6 @@ theorem isConjPt_symm {G V : Type*} [Group G] [CommGroup V] {ρ : G →* MulAut 
     rw [← map_mul, inv_mul_cancel, map_one]
     rfl
   rw [hcomp, Subgroup.map_id]
-
-private theorem card_subtype_mem {α : Type*} (l : List α) (h : l.Nodup) :
-    Nat.card {x // x ∈ l} = l.length := by
-  have hbij : Function.Bijective
-      (fun i : Fin l.length => (⟨l.get i, List.get_mem l i⟩ : {x // x ∈ l})) := by
-    constructor
-    · intro i j hij
-      exact (List.nodup_iff_injective_get.mp h) (Subtype.ext_iff.mp hij)
-    · intro x
-      obtain ⟨i, hi⟩ := List.mem_iff_get.mp x.2
-      exact ⟨i, Subtype.ext hi⟩
-  rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_fin]
 
 theorem length_le_card_range {H K : Type*} [Group H] [Group K] [Finite K] (p : H →* K)
     (l : List H) (hnd : (l.map p).Nodup) : l.length ≤ Nat.card p.range := by

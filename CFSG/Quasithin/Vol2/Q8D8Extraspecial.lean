@@ -23,7 +23,7 @@ theorem IsQ8D8.isExtraspecialPGroup {P : Type*} [Group P] [Finite P] (h : IsQ8D8
     rcases hcen y y.2 with h1 | h1
     · exact absurd (Subtype.ext h1) hy
     · exact Subtype.ext h1
-  refine CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center
+  refine RonanF95.isExtraspecial_of_pairing
     (IsPGroup.of_card (n := 5) (by rw [h.1]; norm_num)) hZ le_rfl (fun x y => ?_) hsqc
     (fun x hx => Subgroup.mem_center_iff.mpr fun y => (hx y).symm) ?_
   · have : ⁅x, y⁆ = x ^ 2 * (x⁻¹ * y) ^ 2 * (y⁻¹) ^ 2 := by

@@ -4,6 +4,10 @@ public import CFSG.Walter.Bender1970.S3.CoreExchangeTools
 public import CFSG.Walter.Bender1970.S3.PGroupFStar
 public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
 public import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -55,7 +59,7 @@ theorem qCoreOf_two_le_sylow {M : Subgroup G} (T : Sylow 2 G) (hTM : (T : Subgro
     qCoreOf M 2 ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := T.isPGroup.to_sup_of_normal_right' (qCoreOf_isPGroup M 2)
-    (hTM.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in M 2)))
+    (hTM.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M 2)))
   have heq := T.maximal_isPGroup.eq_of_le h le_sup_left
   exact le_sup_right.trans heq.ge
 
@@ -141,7 +145,7 @@ theorem pResidualOf_le_of_bender39Conditions
       rw [hk]
       exact (hp.odd_of_ne_two hp2).pow
     have hVF : V ≤ oddCoreOf (CFSG.fittingSubgroupOf H) :=
-      le_oddCoreOf_of_odd (CFSG.fittingSubgroupOf_isNilpotent H)
+      le_oddCoreOf_of_odd (OddStandard.HigherRank.YamadaG23.litFit_nilpotent H)
         (hVP.trans (qCoreOf_le_fittingSubgroupOf H p hp)) hVodd
     exact (le_inf hVF (le_inf hVM hVt)).trans (oddCoreOf_fitting_inf_le (inf_le_right.trans hCH))
   refine (pResidualOf_generalizedFitting_le M hp).trans ?_
@@ -150,7 +154,7 @@ theorem pResidualOf_le_of_bender39Conditions
     have h24 : ⁅qCoreOf H p ⊓ M, Subgroup.zpowers t⁆ ≤ qCoreOf M p :=
       bender1970_2_4_pGroup_subgroup hMA htM ht hp hp2 inf_le_right
         ((qCoreOf_isPGroup H p).to_le inf_le_left) fun c hc =>
-          mem_normalizer_inf (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) (hCH hc.2))
+          LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) (hCH hc.2))
             (Subgroup.le_normalizer hc.1)
     have hVQ : V ≤ qCoreOf M p := by
       rw [← hVt]
@@ -181,7 +185,7 @@ theorem pResidualOf_le_of_bender39Conditions
     refine sup_le (sSup_le ?_) (sSup_le fun L hL => ?_)
     · rintro _ ⟨q, hq, hqp, rfl⟩
       refine (le_iSup_inf_centralizer hp hVel.1 hVel.2 (by rw [hVcard])
-        (hVM.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in M q)))
+        (hVM.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M q)))
         (not_dvd_card_qCoreOf hp hq hqp)).trans ?_
       exact iSup₂_le fun v hv => iSup_le fun hv1 => inf_le_right.trans (hVv v hv hv1).2
     · obtain ⟨u, huV, hu1, hLu⟩ :=
@@ -206,7 +210,7 @@ theorem pResidualOf_le_of_bender39Conditions
       · subst hq2
         exact (qCoreOf_two_le_sylow T hTM).trans hTH
       · refine (le_iSup_inf_centralizer Nat.prime_two hWcomm hWexp hWcard
-          (hWM.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in M q)))
+          (hWM.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M q)))
           (not_dvd_card_qCoreOf Nat.prime_two hq hq2)).trans ?_
         exact iSup₂_le fun w hw => iSup_le fun hw1 => inf_le_right.trans (hWC w hw hw1)
     · by_cases hL2 : IsTypeL2Even (L ⧸ Subgroup.center L) ∨ IsTypeJR (L ⧸ Subgroup.center L)
@@ -246,9 +250,9 @@ theorem bender1970_3_9_cores_aux
   have hPp : IsPGroup p P := qCoreOf_isPGroup H p
   have hQp : IsPGroup p Q := qCoreOf_isPGroup M p
   have hPN : H ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have hQN : M ≤ Subgroup.normalizer (Q : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in M p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M p)
   have hKH : K ≤ H := pResidualOf_le_of_bender39Conditions hG ht hH T htT hp hp2 hVP hsT hM hVM habc
   have hKn : IsNormalIn K M := pResidualOf_generalizedFitting_isNormalIn M p
   have hKQ : K ≤ Subgroup.centralizer (Q : Set G) :=
@@ -256,11 +260,11 @@ theorem bender1970_3_9_cores_aux
   have hKK : pResidualOf K p = K := pResidualOf_pResidualOf _ p hp
   have hKPM : ⁅K, P ⊓ M⁆ = ⊥ := by
     refine commutator_eq_bot_of_pResidual hp hKK
-      (inf_le_right.trans (le_normalizer_of_isNormalIn hKn)) (hKH.trans hPN) inf_le_left
+      (inf_le_right.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local hKn)) (hKH.trans hPN) inf_le_left
       (hPp.to_le inf_le_right) ?_
     have hKPn : ((K ⊓ P).subgroupOf K).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk =>
-        mem_normalizer_inf (Subgroup.le_normalizer hk) (hPN (hKH hk))
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk) (hPN (hKH hk))
     have h1 : K ⊓ P ≤ qCoreOf K p :=
       le_qCoreOf_of_normal_isPGroup K (K ⊓ P) p inf_le_left hKPn (hPp.to_le inf_le_right)
     have hOKn : IsNormalIn (qCoreOf K p) M :=
@@ -268,15 +272,15 @@ theorem bender1970_3_9_cores_aux
     have h2 : qCoreOf K p ≤ Q :=
       le_qCoreOf_of_normal_isPGroup M (qCoreOf K p) p hOKn.1
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hOKn.1).mpr
-          (le_normalizer_of_isNormalIn hOKn)) (qCoreOf_isPGroup K p)
+          (GorensteinWalter.le_normalizer_of_isNormalIn_local hOKn)) (qCoreOf_isPGroup K p)
     exact (h1.trans h2).trans (Subgroup.le_centralizer_iff.mp hKQ)
   have hPMK : ⁅P ⊓ M, K⁆ = ⊥ := by rw [Subgroup.commutator_comm]; exact hKPM
   set ZQ := Q ⊓ Subgroup.centralizer (Q : Set G) with hZQdef
   set Z := ZQ ⊓ Subgroup.centralizer ((P ⊓ M : Subgroup G) : Set G) with hZdef
   have hVPM : V ≤ P ⊓ M := le_inf hVP hVM
   have hZQn : IsNormalIn ZQ M := ⟨inf_le_left.trans (qCoreOf_normal_in M p).1, fun m hm z hz =>
-    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_inf (hQN hm)
-      (Bender35.mem_normalizer_centralizer (hQN hm))) z).mp hz⟩
+    (Subgroup.mem_normalizer_iff.mp (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hQN hm)
+      (mem_normalizer_centralizer_of_mem_normalizer (hQN hm))) z).mp hz⟩
   have hZM : Subgroup.centralizer (Z : Set G) ≤ M := by
     by_cases hr : rank Q ≤ 2
     · have hPMQ : P ⊓ M ≤ Q :=
@@ -294,7 +298,7 @@ theorem bender1970_3_9_cores_aux
         omega
       have hZQ1 : ZQ ≠ ⊥ := inf_centralizer_ne_bot_of_isPGroup hp hQp hQp Subgroup.le_normalizer hQ1
       have hPMZQ : P ⊓ M ≤ Subgroup.normalizer (ZQ : Set G) :=
-        inf_le_right.trans (le_normalizer_of_isNormalIn hZQn)
+        inf_le_right.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local hZQn)
       have hZ1 : Z ≠ ⊥ :=
         inf_centralizer_ne_bot_of_isPGroup hp (hPp.to_le inf_le_left) (hQp.to_le inf_le_left)
           hPMZQ hZQ1
@@ -318,7 +322,7 @@ theorem bender1970_3_9_cores_aux
             rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hzo,
               pow_orderOf_eq_one, one_zpow]
         have hEz : E ≤ Subgroup.centralizer ((Subgroup.zpowers (z : G) : Subgroup G) : Set G) := by
-          rw [centralizer_zpowers_eq']
+          rw [centralizer_zpowers_om]
           intro e he
           rw [Subgroup.mem_centralizer_singleton_iff]
           exact (Subgroup.mem_centralizer_iff.mp z.2.1.2) e (hEQ he)
@@ -354,14 +358,14 @@ theorem bender1970_3_9_cores_aux
         have hU1 : U ≠ ⊥ := by rw [hUdef, Subgroup.commutator_comm]; exact hPbart
         have hUA : U ∈ benderABar M :=
           hPbarA U (commutator_zpowers_le_of_mem_normalizer hsN) hU1
-            (mem_normalizer_commutator hsN (Subgroup.le_normalizer (Subgroup.mem_zpowers s)))
+            (mem_normalizer_commutator' hsN (Subgroup.le_normalizer (Subgroup.mem_zpowers s)))
         have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers s)) (Nat.card Pbar) := by
           obtain ⟨k, hk⟩ := (hQp.to_le hPbarQ).exists_card_eq
           rw [Nat.card_zpowers, hs, hk]
           exact Nat.Coprime.pow_right k ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
         have hUt : ⁅U, Subgroup.zpowers s⁆ = U :=
           le_antisymm (commutator_zpowers_le_of_mem_normalizer
-            (mem_normalizer_commutator hsN (Subgroup.le_normalizer (Subgroup.mem_zpowers s))))
+            (mem_normalizer_commutator' hsN (Subgroup.le_normalizer (Subgroup.mem_zpowers s))))
             (commutator_le_commutator_commutator _ _ (Subgroup.zpowers_le.mpr hsN) hcop)
         have hUZ : U ≤ Subgroup.centralizer (Z : Set G) := by
           rw [Subgroup.le_centralizer_iff]
@@ -369,11 +373,11 @@ theorem bender1970_3_9_cores_aux
             ((commutator_zpowers_le_of_mem_normalizer hsN).trans hPbarQ))
         obtain ⟨hZF, hZsn⟩ := Bender35.le_and_isSubnormal hp hZQ
         have hsPM : s ∈ Subgroup.normalizer ((P ⊓ M : Subgroup G) : Set G) :=
-          mem_normalizer_inf (hPN hsH) (Subgroup.le_normalizer hsM)
+          LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPN hsH) (Subgroup.le_normalizer hsM)
         have hsZ : s ∈ Subgroup.normalizer (Z : Set G) :=
-          mem_normalizer_inf (mem_normalizer_inf (hQN hsM)
-            (Bender35.mem_normalizer_centralizer (hQN hsM)))
-            (Bender35.mem_normalizer_centralizer hsPM)
+          LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hQN hsM)
+            (mem_normalizer_centralizer_of_mem_normalizer (hQN hsM)))
+            (mem_normalizer_centralizer_of_mem_normalizer hsPM)
         have hZA := bender1970_3_1_ii hG hs hM hZ1 hZF hZsn hsZ hUA hUZ hUt
         have hπM := two_le_card_primes_of_benderM hG ht hH hs hM hp hp2 hπ hQ1
         exact (Subgroup.centralizer_le_normalizer _).trans (hZA.2.2.1 hπM)

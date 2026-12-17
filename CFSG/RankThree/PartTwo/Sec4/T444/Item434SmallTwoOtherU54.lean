@@ -6,7 +6,6 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.Models.PGLOrders
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherKit
 import CFSG.GroupTheory.BaerSuzuki
@@ -14,6 +13,11 @@ import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -36,7 +40,7 @@ theorem factorization_card_U54 : (Nat.card (projSU 5 2 2)).factorization 3 = 2 :
 
 theorem center_U54 : Subgroup.center (projSU 5 2 2) = ⊥ := by
   have : IsSimpleGroup (projSU 5 2 2) := Sec21.isSimpleGroup_projSU (by norm_num) (by norm_num)
-  exact Item434Spor.center_eq_bot_of_simple (by rw [card_U54]; norm_num)
+  exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [card_U54]; norm_num)
 
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
 
@@ -72,3 +76,15 @@ theorem item434SmallTwoOtherAtU54 : Item434SmallTwoOtherAtU54 := by
 end Families
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec12.Hering129C
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
+open CFSG.RankThree.PartTwo
+
+end CFSG.RankThree.PartTwo.Sec12.Hering129C

@@ -14,7 +14,6 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -41,6 +40,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -74,7 +74,7 @@ theorem three_dvd_of_outer_psp {S : Type} [Group S] [Finite S] {ℓ r f : ℕ}
       Nat.prime_three (by norm_num) hD hβ'
     apply hout (e'.symm t)
     apply (MulAut.congr e').injective
-    rw [← ht, InputsL33c.congr_conj_apply, MulEquiv.apply_symm_apply]
+    rw [← ht, congr_conj', MulEquiv.apply_symm_apply]
   · obtain ⟨h3f, -⟩ := hO.descent 3 Nat.prime_three _ hE hD hord
     exact h3f
 

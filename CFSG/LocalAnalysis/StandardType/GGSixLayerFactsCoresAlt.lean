@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicFixed
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneAlt6
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCore
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,25 +18,15 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClassification.Pre
 
 variable {D : Type} [Field D] {d : ℕ}
 
-theorem card_eq_two_or_four_le [Finite D] [CharP D 2] : Nat.card D = 2 ∨ 4 ≤ Nat.card D := by
-  by_contra h
-  push Not at h
-  have := Fintype.ofFinite D
-  have heven := FiniteField.even_card_iff_char_two.mp (ringChar.eq D 2)
-  have h2 : 2 ≤ Fintype.card D := Fintype.one_lt_card
-  rw [Nat.card_eq_fintype_card] at h
-  omega
-
 theorem eq_smul_one_of_toLin {z : GL (Fin d) D} {c : D}
     (hc : ∀ w, ((Matrix.GeneralLinearGroup.toLin z : LinearMap.GeneralLinearGroup D (Fin d → D)) :
       Module.End D (Fin d → D)) w = c • w) :
     (z : Matrix (Fin d) (Fin d) D) = c • (1 : Matrix (Fin d) (Fin d) D) := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun w => ?_
   have h1 := hc w
   rw [Matrix.GeneralLinearGroup.coe_toLin] at h1
-  rw [Matrix.toLin'_apply, ← Matrix.mulVecLin_apply, h1, Matrix.toLin'_apply, Matrix.smul_mulVec,
-    Matrix.one_mulVec]
+  rw [h1, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
 
 theorem eq_one_of_smul_one [CharP D 2] [NeZero d] {z : GL (Fin d) D} {c : D}
     (hz : (z : Matrix (Fin d) (Fin d) D) = c • (1 : Matrix (Fin d) (Fin d) D)) (hz2 : z ^ 2 = 1) :
@@ -61,7 +52,7 @@ theorem eq_one_of_mem_center_of_isSimpleGroup {G : Type*} [Group G] {S : Subgrou
     rw [h, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
   · exfalso
-    obtain ⟨a, b, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
     have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
     exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
@@ -106,7 +97,7 @@ theorem altCoreInput_holds : AltCoreInput := by
           rw [← map_mul, ← map_mul, hzc u hu]
         exact congrArg Units.val h2
     exact eq_one_of_smul_one (eq_smul_one_of_toLin hc) hz2
-  rcases card_eq_two_or_four_le (D := D) with hD2 | hD4
+  rcases spFlag_card_eq_two_or_four_le (K := D) with hD2 | hD4
   · by_cases h6 : 6 ≤ d
     · exact hquasi (CFSG.RankThree.PartOne.KCSpIsotypic.isQuasisimple_sesqUnitaryGroup_of_alt hB hn
         (by omega) (Or.inr (Or.inr ⟨hD2, by omega⟩)))

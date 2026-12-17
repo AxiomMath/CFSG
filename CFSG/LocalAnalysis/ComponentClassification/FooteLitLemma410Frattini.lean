@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma410BenderAct
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -48,10 +54,10 @@ theorem Foote410Config.card_le_eight_of_le
   have hVO1 : O ⊓ V = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    exact (mem_bot).mpr (eq_one_of_mem_of_odd hVp (odd_card_oddCoreIn M') (mem_inf.mp hx).2
+    exact (mem_bot).mpr (eq_one_of_pgroup_of_odd hVp (odd_card_oddCoreIn M') (mem_inf.mp hx).2
       (mem_inf.mp hx).1)
   have hWcard : Nat.card W = 2 ^ 2 * Nat.card O := by
-    have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hVO
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hVO
     rw [hVO1, card_bot, mul_one, hV.card_four] at h1
     rw [h1]
     ring
@@ -65,9 +71,9 @@ theorem Foote410Config.card_le_eight_of_le
   have hC'8 : ∀ Y : Subgroup G, IsPGroup 2 Y → Y ≤ C' → Nat.card Y ≤ 8 := by
     intro Y hY hYC
     have hYN : W ⊔ Y ≤ normalizer (W : Set G) := sup_le le_normalizer (hYC.trans hC'W)
-    obtain ⟨S, hS, hYS⟩ := exists_isSylowOf_ge_of_le (le_sup_right : Y ≤ W ⊔ Y) hY
+    obtain ⟨S, hS, hYS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_sup_right : Y ≤ W ⊔ Y) hY
     have hSW := hS.inf_of_le_normalizer (le_sup_left : W ≤ W ⊔ Y) hYN
-    obtain ⟨k, hkW, hk⟩ := exists_conj_le_of_isSylowOf hVW (inf_le_right : S ⊓ W ≤ W)
+    obtain ⟨k, hkW, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hVW (inf_le_right : S ⊓ W ≤ W)
       (hS.isPGroup.to_le inf_le_left)
     rw [← SetLike.mem_coe, hWset] at hkW
     obtain ⟨v₀, hv₀, o₀, ho₀, rfl⟩ := Set.mem_mul.mp hkW
@@ -80,10 +86,10 @@ theorem Foote410Config.card_le_eight_of_le
       rwa [show v₀ * ((v₀ * o₀)⁻¹ * a * (v₀ * o₀)) * v₀⁻¹ = o⁻¹ * a * o by rw [hodef]; group]
         at h2
     have heq : conjugate (S ⊓ W) o = V := eq_of_le_of_card_ge hle (by
-      rw [card_conjugate_eq_card, hSW.card_eq, hVW.card_eq])
+      rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hSW.card_eq, hVW.card_eq])
     have hYo : conjugate Y o ≤ coreActionKernel M' ⊓ normalizer (M : Set G) := by
       intro y hy
-      rw [mem_conjugate_iff] at hy
+      rw [SolAltLit.mem_conjugate_iff_conj] at hy
       have hyC : y ∈ C' := by
         have h1 := mul_mem (mul_mem (inv_mem (GSThmB.oddCoreIn_le_coreActionKernel M' ho))
           (hYC hy)) (GSThmB.oddCoreIn_le_coreActionKernel M' ho)
@@ -91,20 +97,20 @@ theorem Foote410Config.card_le_eight_of_le
       refine mem_inf.mpr ⟨hyC, foote_cor_4_8_iv h h47 hST hM hVC hV le_rfl ?_⟩
       rw [← heq, mem_normalizer_iff]
       intro z
-      rw [mem_conjugate_iff, mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
       have hxS : o * y * o⁻¹ ∈ normalizer ((S ⊓ W : Subgroup G) : Set G) :=
-        mem_normalizer_inf' (le_normalizer (hYS hy)) (hYN (mem_sup_right hy))
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hYS hy)) (hYN (Subgroup.mem_sup_right hy))
       have h2 := mem_normalizer_iff.mp hxS (o * z * o⁻¹)
       rw [show o * (y * z * y⁻¹) * o⁻¹ = o * y * o⁻¹ * (o * z * o⁻¹) * (o * y * o⁻¹)⁻¹ by
         group]
       exact h2
-    have h8 := card_le_of_isSylowOf hc.hESyl hYo (hY.map (MulAut.conj o⁻¹).toMonoidHom)
-    rwa [card_conjugate_eq_card, hc.hE8] at h8
+    have h8 := RankTwoAlt.Seven.card_le_card_of_isSylowOf hc.hESyl hYo (hY.map (MulAut.conj o⁻¹).toMonoidHom)
+    rwa [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hc.hE8] at h8
   have hXg : conjugate X g ≤ C' := fun x hx => by
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     exact mem_coreActionKernel_conjugate (hXC hx)
   have h1 := hC'8 (conjugate X g) (hX.map (MulAut.conj g⁻¹).toMonoidHom) hXg
-  rwa [card_conjugate_eq_card] at h1
+  rwa [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h1
 
 theorem dihedral_four_eq_sq_of_commute : ∀ a b : DihedralGroup 4, a ^ 2 = 1 → b ^ 2 = 1 →
     a ≠ 1 → b ≠ 1 → a ≠ b → a * b = b * a →
@@ -120,7 +126,7 @@ theorem exists_sq_eq_of_isKleinFour [Finite G] {X V : Subgroup G}
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hVp : IsPGroup 2 V := IsPGroup.of_card (n := 2) (by rw [hV.card_four]; norm_num)
-  obtain ⟨P, hP, hVP⟩ := exists_isSylowOf_ge_of_le hVX hVp
+  obtain ⟨P, hP, hVP⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hVX hVp
   obtain ⟨R₁, hR₁⟩ := hP
   set ρ := QuotientGroup.mk' (pPrimeCore 2 X) with hρ
   set Rsyl : Sylow 2 (X ⧸ pPrimeCore 2 X) :=
@@ -154,7 +160,7 @@ theorem exists_sq_eq_of_isKleinFour [Finite G] {X V : Subgroup G}
     (hmemR _).mpr (hVP hv)
   set aR : ↥(R₁ : Subgroup X) := ⟨⟨a, hVX haV⟩, hR a haV⟩ with haR
   set bR : ↥(R₁ : Subgroup X) := ⟨⟨b, hVX hbV⟩, hR b hbV⟩ with hbR
-  have hV2 : ∀ v ∈ V, v ^ 2 = 1 := fun v hv => sq_eq_one_of_isKleinFour hV hv
+  have hV2 : ∀ v ∈ V, v ^ 2 = 1 := fun v hv => kleinFour_sq hV hv
   have haR2 : aR ^ 2 = 1 := Subtype.ext (Subtype.ext (by simpa using hV2 a haV))
   have hbR2 : bR ^ 2 = 1 := Subtype.ext (Subtype.ext (by simpa using hV2 b hbV))
   have haR1 : aR ≠ 1 := by

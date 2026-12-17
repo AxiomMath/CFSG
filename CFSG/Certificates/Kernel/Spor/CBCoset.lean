@@ -16,9 +16,6 @@ open CFSG.KC.Enum CFSG.ONSchreier.Native
       Nat.beq (U (trK STEP₁ PAR₁ LAB₁ m₁ k₁ (trK STEP₂ PAR₂ LAB₂ m₂ k₂ (X b₂))))
         (X (U (trK STEP₁ PAR₁ LAB₁ m₁ k₁ (trK STEP₂ PAR₂ LAB₂ m₂ k₂ b₂)))))
 
-theorem strictB_app' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem cosetTest_false {n m₁ m₂ r₁ r₂ i₁ i₂ b₀ b₁ b₂ : Nat} {levels : Array CLevel}
     {stepsAll : Array (Array (Array Nat))} {u x : Array Nat}
     {PTS₁ POS₁ PAR₁ LAB₁ PTS₂ POS₂ PAR₂ LAB₂ U Ui X A : Nat → Nat}
@@ -77,7 +74,7 @@ theorem cosetTest_false {n m₁ m₂ r₁ r₂ i₁ i₂ b₀ b₁ b₂ : Nat} {
   have hq₂ := hlt₁ m₁ k₁ _ hk₁ (hlt₂ m₂ k₂ _ hk₂ hb₂)
   rw [xb₂.1, hT _ xb₂.2, hT _ hb₂, (hu _ hp₂).1, (hu _ hq₂).1, (hx _ (hu _ hq₂).2.1).1] at e₂
   unfold cfK at h
-  rw [strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   have h' := CFSG.KS.allN_spec h k₂ hk₂
   rw [hv, Nat.beq_refl, Bool.true_and, e₂, Nat.beq_refl] at h'
   exact absurd h' (by decide)

@@ -33,13 +33,13 @@ namespace CFSG.StandardType
 open CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders CFSG.Assembly CFSG.Assembly.LowTwoRank
   CFSG.Blueprint
 open CFSG.RankThree.PartOne.S12K (charTwoOrder card_of_lieModel_two)
-open CFSG.RankThree.PartOne.FLM (profile_exp_eq ten_le_tri)
+open CFSG.RankThree.PartOne.FLM (ten_le_tri)
 
 theorem ggProfile_exp_of_eq {m N : ℕ} {Z : ℕ → Prop} (h : Profile m N Z) :
     (m = 5616 → N = 4) ∧ (m = 7800 → N = 3) := by
   refine ⟨fun hm => ?_, fun hm => ?_⟩
-  · exact profile_exp_eq h (r := 351) (by decide) (by rw [hm]; norm_num)
-  · exact profile_exp_eq h (r := 975) (by decide) (by rw [hm]; norm_num)
+  · exact TableCRes.tcDict_exp_eq h (r := 351) (by decide) (by rw [hm]; norm_num)
+  · exact TableCRes.tcDict_exp_eq h (r := 975) (by decide) (by rw [hm]; norm_num)
 
 theorem ggCharTwoOrder_ne {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t n 2 f) :
     charTwoOrder t n f ≠ 5616 ∧ charTwoOrder t n f ≠ 7800 := by

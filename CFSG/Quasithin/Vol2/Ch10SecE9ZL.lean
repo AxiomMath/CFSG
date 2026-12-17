@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecE9ZK
 public import CFSG.Quasithin.Background.F918J3
 public import CFSG.Quasithin.Background.G64NatTop
 public import CFSG.Quasithin.Background.FFC7D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -115,11 +116,6 @@ theorem commV_le_of_swap {G₁ G₂ : Subgroup (MulAut V)} {s : MulAut V}
   | mul a b _ _ ha hb => rw [map_mul]; exact Subgroup.mul_mem _ ha hb
   | inv a _ ha => rw [map_inv]; exact Subgroup.inv_mem _ ha
 
-omit [Finite V] in
-theorem mem_fixV_sup {G₁ G₂ : Subgroup (MulAut V)} {v : V} (h₁ : v ∈ fixV G₁)
-    (h₂ : v ∈ fixV G₂) : v ∈ fixV (G₁ ⊔ G₂) :=
-  CFSG.Quasithin.FixVLat.mem_fixV_sup h₁ h₂
-
 theorem fixSec_top_le_of_case5 (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 = 1)
     {G₁ G₂ J S X : Subgroup (MulAut V)} {U₁ U₂ : Subgroup V} (hJ : G₁ ⊔ G₂ = J)
     (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) (hs₁ : IsSimpleGroup ↥G₁)
@@ -178,7 +174,7 @@ theorem fixSec_top_le_of_case5 (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 = 1)
     rintro y ⟨hy1, hy2⟩
     obtain ⟨y₂, hy₂, c, hc', rfl⟩ := Subgroup.mem_sup.mp hy2
     have hfy₂ : y₂ ∈ C := by
-      refine mem_fixV_sup (mem_fixV.mpr fun a ha => hcen₁₂ a ha y₂ hy₂)
+      refine LocalAnalysis.UniquenessCase.PartTwo.s16h_uelem_mem_fixV_sup (mem_fixV.mpr fun a ha => hcen₁₂ a ha y₂ hy₂)
         (mem_fixV.mpr fun b hb => ?_)
       have h1 := hcen₂₁ b hb _ hy1
       rw [map_mul, hfixC b (Subgroup.mem_sup_right hb) c hc'] at h1
@@ -201,7 +197,7 @@ theorem fixSec_top_le_of_case5 (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 = 1)
     exact hnat'
   have hYeq : commV (G₁ ⊔ G₂) ⊔ C = Y₁ ⊔ C' := by rw [← hY12, sup_assoc]
   have hcardY : Nat.card ↥(Y₁ ⊔ C') = 8 * Nat.card ↥C' := by
-    have h := card_sup_mul_card_inf Y₁ C'
+    have h := card_sup_mul_inf Y₁ C'
     rw [hY1C', Subgroup.card_bot, mul_one, hc8] at h
     rw [h]
     norm_num
@@ -215,13 +211,13 @@ theorem fixSec_top_le_of_case5 (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 = 1)
     obtain ⟨a, ha, c, hc', rfl⟩ := Subgroup.mem_sup.mp hv
     rw [map_mul]
     exact Subgroup.mul_mem_sup (LRed4.commV_invariant_of_normalizer hsJ ha)
-      (LRed5.fixV_invariant_of_normalizer hsJ hc')
+      (RonanF918.apply_mem_fixV_of_mem_normalizer hsJ hc')
   have hsY' : ∀ v, v ∈ Y₁ ⊔ C' → s⁻¹ v ∈ Y₁ ⊔ C' := fun v hv => by
     rw [← hYeq] at hv ⊢
     obtain ⟨a, ha, c, hc', rfl⟩ := Subgroup.mem_sup.mp hv
     rw [map_mul]
     exact Subgroup.mul_mem_sup (LRed4.commV_invariant_of_normalizer (Subgroup.inv_mem _ hsJ) ha)
-      (LRed5.fixV_invariant_of_normalizer (Subgroup.inv_mem _ hsJ) hc')
+      (RonanF918.apply_mem_fixV_of_mem_normalizer (Subgroup.inv_mem _ hsJ) hc')
   have hind : ¬ ∃ A B : Subgroup V, C' < A ∧ C' < B ∧ XMod.IsInv ↥G₁ A ∧ XMod.IsInv ↥G₁ B ∧
       A ⊔ B = ⊤ ∧ A ⊓ B = C' := by
     rintro ⟨A, B, hA, hB, hiA, hiB, hAB, hAB'⟩
@@ -231,7 +227,7 @@ theorem fixSec_top_le_of_case5 (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 = 1)
     have key : ∀ A' : Subgroup V, C' < A' → XMod.IsInv ↥G₁ A' → A' ⊓ (Y₁ ⊔ C') = C' →
         False := by
       intro A' hA' hiA' hmeet
-      obtain ⟨u, huA, huC⟩ := IsConcreteLE.exists_of_lt hA'
+      obtain ⟨u, huA, huC⟩ := exists_mem_notMem_of_lt hA'
       have huY : u ∉ Y₁ ⊔ C' := fun h => huC (hmeet ▸ ⟨huA, h⟩)
       have hu1 : u ∈ fixV G₁ := mem_fixV.mpr fun a ha => by
         have h1 : a u * u⁻¹ ∈ Y₁ ⊓ C' := by
@@ -255,7 +251,7 @@ theorem fixSec_top_le_of_case5 (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 = 1)
       obtain ⟨y₁, hy₁, c', hc', hq'⟩ := Subgroup.mem_sup.mp hq
       obtain ⟨y₂, hy₂, c, hc, rfl⟩ := Subgroup.mem_sup.mp hc'
       have hw : u * y₂ ∈ C := by
-        refine mem_fixV_sup (mem_fixV.mpr fun a ha => ?_) (mem_fixV.mpr fun b hb => ?_)
+        refine LocalAnalysis.UniquenessCase.PartTwo.s16h_uelem_mem_fixV_sup (mem_fixV.mpr fun a ha => ?_) (mem_fixV.mpr fun b hb => ?_)
         · rw [map_mul, mem_fixV.mp hu1 a ha, hcen₁₂ a ha y₂ hy₂]
         · have hsu : s u = y₁ * (y₂ * c) * u := mul_inv_eq_iff_eq_mul.mp hq'.symm
           have e : u * y₂ = s u * y₁⁻¹ * c⁻¹ := by
@@ -297,7 +293,7 @@ theorem fixSec_top_le_of_case5 (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 = 1)
     rwa [modComm_top_eq] at h
   have hU₁eq : U₁ ⊔ C = Y₁ ⊔ C := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le_sup_right hU₁ C) ?_
-    have h := card_sup_mul_card_inf Y₁ C
+    have h := card_sup_mul_inf Y₁ C
     rw [hY1C, Subgroup.card_bot, mul_one, hc8] at h
     rw [hU₁8, h]
     norm_num
@@ -310,7 +306,7 @@ theorem fixSec_top_le_of_case5 (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 = 1)
     simpa using h
   have hU₂eq : U₂ ⊔ C = Y₂ ⊔ C := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le_sup_right hU₂ C) ?_
-    have h := card_sup_mul_card_inf Y₂ C
+    have h := card_sup_mul_inf Y₂ C
     have hpos : 0 < Nat.card ↥(Y₂ ⊓ C) := Nat.card_pos
     rw [hU₂8]
     calc Nat.card ↥(Y₂ ⊔ C) ≤ Nat.card ↥(Y₂ ⊔ C) * Nat.card ↥(Y₂ ⊓ C) :=

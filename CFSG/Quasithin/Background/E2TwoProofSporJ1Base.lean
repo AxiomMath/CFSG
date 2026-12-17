@@ -42,14 +42,6 @@ theorem list_sup_eq_top (hall : ∀ Z : Subgroup Γ, S ≤ Z → ∃ j ≤ L.siz
   · unfold memberOrTop
     rw [ite_eq_right hjL]
 
-theorem list_ne_top' (hcard : ∀ j < L.size, Nat.card (Y j) = L[j]! * 2 ^ k)
-    (hΓ : Nat.card Γ = N * 2 ^ k) {a : ℕ} (hN : latSz L N a ≠ N) :
-    memberOrTop L.size Y a ≠ ⊤ := by
-  intro h
-  have h1 := congrArg (fun Z : Subgroup Γ => Nat.card Z) h
-  rw [list_card hcard hΓ, Subgroup.card_top, hΓ] at h1
-  exact hN (Nat.eq_of_mul_eq_mul_right (by positivity) h1)
-
 end List
 
 section J1

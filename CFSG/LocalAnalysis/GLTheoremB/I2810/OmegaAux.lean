@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.InducedAux
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -21,7 +22,7 @@ variable {X : Type} [Group X] {W K : Subgroup X} [W.Normal]
 
 theorem descend {H : Type*} [Group H] (θ : ↥K →* H) (hθ : ∀ k : ↥K, (k : X) ∈ W → θ k = 1) :
     ∃ θb : ↥(bar W K) →* H, θb.comp (toBar W K) = θ := by
-  have hsurj : Function.Surjective (toBar W K) := InducedAux.toBar_surjective
+  have hsurj : Function.Surjective (toBar W K) := A5Ind.toBar_surj
   have hker : (toBar W K).ker ≤ θ.ker := fun k hk =>
     hθ k (InducedAux.toBar_eq_one_iff.mp hk)
   exact exists_lift (toBar W K) hsurj θ hker
@@ -59,7 +60,7 @@ theorem quasisimple_quot_iso (hG : CFSG.IsQuasisimple G) [IsSimpleGroup H] (φ :
     exact ⟨(MulEquiv.ofBijective π ⟨hπi, hπs⟩).symm⟩
   · exfalso
     have htop : φ.ker = ⊤ :=
-      InducedAux.eq_top_of_quasisimple_normal hG.1.commutator_eq_top hGs φ.ker hM
+      eq_top_of_not_le_center hG.1.commutator_eq_top hGs φ.ker hM
     have hsub : Subsingleton H := by
       refine ⟨fun x y => ?_⟩
       obtain ⟨a, rfl⟩ := hφ x

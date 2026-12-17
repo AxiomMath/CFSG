@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517
 public import CFSG.Quasithin.Vol2.Ch5ModulesNat
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm318T
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -71,7 +72,7 @@ theorem module_inf_centralizer_eq_bot (h : Hyp5_0_1 G T M L n) (hV : IsCh5Module
   have hC2 : IsPGroup 2 C := hV2.to_le inf_le_left
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := h.T_le_normalizer_inf_centralizer hV
   have hS2 : IsPGroup 2 ↥(T ⊔ C) := h.sylow.1.to_sup_of_normal_right' hC2 hTC
-  have hfix := inf_centralizer_ne_bot_of_normalizes hS2 le_sup_right
+  have hfix := inf_centralizer_ne_bot_of_normalized hS2 le_sup_right
     (sup_le hTC Subgroup.le_normalizer) hne
   apply hfix
   rw [eq_bot_iff]

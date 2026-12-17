@@ -299,7 +299,7 @@ theorem rankLE2_cat_G2_five (q : PrimePower) (hv : (LieTypeIndex.G2 q).Valid) {p
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
     exact not_dvd_card_of_ne hp hpq
-  exact RankLE2.of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp hp5 hpK)
+  exact HardMathSupport.Curtis.Coordinator.SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp hp5 hpK)
 
 end
 
@@ -429,7 +429,7 @@ theorem seitzExcOuterWide_reeF4_three : SeitzExcOuterWideForAt IsReeF4Index Prim
   subst hm
   obtain ⟨hfin, hsimple⟩ := finite_isSimpleGroup_cat_reeF4 hv
   have : Fact p.Prime := ⟨hp⟩
-  have hel : IsElementaryAbelian p ↥E := isElementaryAbelian_of_isElemAbelian hE
+  have hel : IsElementaryAbelian p ↥E := IsElemAbelian.isElementaryAbelian hE
   have hnab := exists_noncommuting_of_isElementaryAbelian_aut hel hc
   obtain ⟨X, _, _, _, ha, hX, ⟨e⟩⟩ := CFSG.RankThree.PartOne.SEITZX.exists_reeGamma_model
     (K := Cat ⟨.reeF4 m, hv⟩) ⟨hv, ⟨MulEquiv.refl _⟩⟩
@@ -543,7 +543,7 @@ theorem seitzExcOuterWide_reeG2_five : SeitzExcOuterWideForAt IsReeG2Index Prime
   have := (CFSG.ComponentClassification.CatalogueBSmallRee.reeGamma_G2_simple ha X hX).2.1
   have hsimple : IsSimpleGroup (Cat ⟨.reeG2 m, hv⟩) := MulEquiv.isSimpleGroup e
   have hfin : Finite (Cat ⟨.reeG2 m, hv⟩) := Finite.of_equiv _ e.symm.toEquiv
-  have hel : IsElementaryAbelian p ↥E := isElementaryAbelian_of_isElemAbelian hE
+  have hel : IsElementaryAbelian p ↥E := IsElemAbelian.isElementaryAbelian hE
   have hnab := exists_noncommuting_of_isElementaryAbelian_aut hel hc
   have hd : FieldAutData (Cat ⟨.reeG2 m, hv⟩) p :=
     (CFSG.HardMathSupport.Curtis.Coordinator.SeitzCyc.fieldAutData_reeG2 hpair hp hp5 ha

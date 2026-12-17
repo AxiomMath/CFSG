@@ -48,9 +48,9 @@ theorem Sec3.conjSubgroup_eq_of_image_eq {T T₁ X M : Subgroup G} [hN : (M.subg
     conjSubgroup a T = T := by
   subst hX
   subst hM
-  obtain ⟨u, huT, huM⟩ := IsConcreteLE.not_le_iff_exists.1 hS.not_le_cfgM
+  obtain ⟨u, huT, huM⟩ := not_le_iff_exists_mem_notMem.1 hS.not_le_cfgM
   have huX : u ∈ T ⊔ T₁ := Subgroup.mem_sup_left huT
-  have huu : u * u = 1 := elemAbelian_mul_self hS.cfg.wc.1 huT
+  have huu : u * u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 huT
   have hvX : a * u * a⁻¹ ∈ T ⊔ T₁ := by
     have h := conj_mem_conjSubgroup a huX
     rwa [haX] at h
@@ -176,7 +176,7 @@ theorem Sec3.exists_mem_conj_images {T T₁ X M : Subgroup G} [hN : (M.subgroupO
       rw [mul_one] at hg1
       exact hg1
     rw [h1]
-    exact map_symm_map_mulEquiv e (utri F)
+    exact StandardType.GGRootNorm.map_map_symm e (utri F)
   · have hxx₀ : (x' : G) * x₀ ∈ T ⊔ T₁ := (T ⊔ T₁).mul_mem x'.2 hx₀
     have hcj : conjSubgroup (x' : G) T₁ = conjSubgroup ((x' : G) * x₀) T := by
       have h := conjSubgroup_conjSubgroup (x' : G) x₀ T
@@ -188,7 +188,7 @@ theorem Sec3.exists_mem_conj_images {T T₁ X M : Subgroup G} [hN : (M.subgroupO
       rw [hcj, map_subgroupOf_conjSubgroup_of_mem (T ⊔ T₁) (cfgM T T₁) T hxx₀, ← hP₁, ← hd]
       exact hg2
     rw [h1]
-    exact map_symm_map_mulEquiv e (ltri F)
+    exact StandardType.GGRootNorm.map_map_symm e (ltri F)
 
 end Normalize
 

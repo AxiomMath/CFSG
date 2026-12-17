@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Conj
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnSyl
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 public import CFSG.RankThree.PartOne.KE.SLnShape
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -19,15 +22,6 @@ set_option linter.unusedSectionVars false
 
 
 namespace TwCardAux
-
-theorem mem_frame_iff {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ}
-    (D : LangLevi τ K w) (S : Set (Fin τ.rank → ℤ)) (x : ModGL τ K) :
-    x ∈ D.frame S ↔ x ∈ adjointGroup τ K ∧
-      D.g⁻¹ * baseChangeGL (algebraMap K D.L) x * D.g ∈ rootSpan τ D.L S := by
-  unfold LangLevi.frame
-  rw [Subgroup.mem_inf, Subgroup.mem_comap]
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, inv_inv]
 
 variable {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ}
 
@@ -293,12 +287,6 @@ theorem card_unitarySet_five {Ω : Type} [Field Ω] [IsAlgClosed Ω] {ℓ f : �
     ring
   exact_mod_cast h3
 
-theorem exists_prime_pow_card (K : Type) [Field K] [Finite K] :
-    ∃ ℓ f : ℕ, ℓ.Prime ∧ 1 ≤ f ∧ Nat.card K = ℓ ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  exact ⟨ringChar K, n, hp, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 end Unitary
 
 section UFrameSection
@@ -323,11 +311,6 @@ structure UFrame (τ : Tag) (L : Type) [Field L] (ν : ℕ) (S : Set (Fin τ.ran
   | 3 => Equiv.swap 1 2
   | 4 => Equiv.swap 0 1 * Equiv.swap 1 2
   | 5 => Equiv.swap 1 2 * Equiv.swap 0 1
-
-theorem units_map_comp {L : Type} [Field L] (σ σ' : L →+* L) (g : ModGL τ L) :
-    Units.map (entrywiseHom σ) (Units.map (entrywiseHom σ') g) =
-      Units.map (entrywiseHom (σ.comp σ')) g :=
-  Units.ext (entrywise_entrywise σ σ' _)
 
 theorem frobenius_bijective' {K : Type} [Field K] [Finite K] (D : LangLevi τ K w) :
     Function.Bijective D.Fr := by
@@ -393,7 +376,7 @@ theorem UFrame.fixedRoot_unitary {K : Type} [Field K] [Finite K] {w : WeylGroup 
       (unitarySet (ℓ ^ f) ν) (fun Y hY => hY.2.1) H hH
   · obtain ⟨hQ, -, hcard⟩ := hbig hne
     refine ⟨CFSG.IsQuasisimple.of_mulEquiv e hQ, ?_⟩
-    rw [natCard_center_eq_of_mulEquiv e, hcard]
+    rw [card_center_congr e, hcard]
 
 end UFrameSection
 

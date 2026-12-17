@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerTBasic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR6Y
 public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -82,8 +85,8 @@ theorem centralizer_pinnedX_highRoot_inf_eq (hf : 1 ≤ f) (hk : Nat.card k = 2 
           (E6GraphLevi.thetaRootGroup (algebraMap k K) : Set (ModGL TwistTag.E6.tag K)) := by
     rw [← hC]
     exact inf_le_left
-  have hqC := hQL (mem_sup_left hq)
-  have hlC := hQL (mem_sup_right hl)
+  have hqC := hQL (Subgroup.mem_sup_left hq)
+  have hlC := hQL (Subgroup.mem_sup_right hl)
   have hqX := mem_centralizer_iff.1 hqC _ hX1
   have hlX := mem_centralizer_iff.1 hlC _ hX1
   have hhX : h * pinnedX TwistTag.E6.tag K e6HighestRoot 1 =
@@ -113,11 +116,11 @@ theorem centralizer_pinnedX_highRoot_inf_eq (hf : 1 ≤ f) (hk : Nat.card k = 2 
   have h5 := (algebraMap k K).injective
     (pinnedX_injective (τ := TwistTag.E6.tag) (R := K) e6HighestRoot h4)
   have hk2 : (2 : k) = 0 := (algebraMap k K).injective (by rw [map_ofNat, map_zero]; exact hK2)
-  have ha : a = 1 := Units.ext (eq_one_of_mul_self_eq_one_of_two_eq_zero hk2
+  have ha : a = 1 := Units.ext (eq_one_of_mul_self_eq_one_char_two hk2
     (by rw [← sq]; simpa using h5))
   rw [ha, map_one, mul_one]
   rw [hC]
-  exact mul_mem (mem_sup_left hq) (mem_sup_right hl)
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hl)
 
 end Centralizer
 
@@ -262,7 +265,7 @@ theorem factF3t_twistedE6 [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
         Disjoint Qt Mt ∧ (∀ N : Subgroup Mt, N.Normal → IsPGroup 2 N → N = ⊥) ∧
         LieModel Mt .PSU 6 2 f := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := isCoreLeviDecomp_stdRepC_zero (k := k) hf hk hK hσ
-  exact ⟨_, _, h1, h2, h3, h4, h5, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨_, _, h1, h2, h3, h4, h5, LieModel.of_mulEquiv
     (subgroupOfEquivOfLe (su6Levi_le_graphFixedRootGroup σ)).symm
     (lieModel_su6Levi hf hk hK hσ)⟩
 
@@ -425,15 +428,15 @@ theorem shortRootTorus_le_map_relWordTY [CharP K 2] {k : Type} [Field k] (ι : k
   change rootDiagUnit Tag.E6 (d4CentralDiag (Units.map ι.toMonoidHom l)
     (Units.map ι.toMonoidHom l)) ∈ _
   rw [← rootTorusSL2_mul_rootTorusSL2_eq]
-  refine mul_mem (mem_sup_left ?_) (mem_sup_right ?_)
-  · have h := CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (K := K)
+  refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ?_)
+  · have h := ComponentClassification.ExcSelector.range_rootSL2_eq (K := K)
       (mem_rootFinset.1 shortRoots_check.1)
     have hm : rootTorusSL2 Tag.E6 K shortRootU (Units.map ι.toMonoidHom l) ∈
         rootSubgroup Tag.E6 K shortRootU ⊔ rootSubgroup Tag.E6 K (-shortRootU) := by
       rw [← h]
       exact ⟨_, rfl⟩
     exact hm
-  · have h := CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (K := K)
+  · have h := ComponentClassification.ExcSelector.range_rootSL2_eq (K := K)
       (mem_rootFinset.1 shortRoots_check.2.1)
     have hm : rootTorusSL2 Tag.E6 K shortRootU' (Units.map ι.toMonoidHom l) ∈
         rootSubgroup Tag.E6 K shortRootU' ⊔ rootSubgroup Tag.E6 K (-shortRootU') := by
@@ -450,7 +453,7 @@ variable {f : ℕ} {k K : Type} [Field k] [Field K] [Algebra k K]
 theorem lieModel_su6Levi_subgroupOf (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     LieModel ((su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)) .PSU 6 2 f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     (subgroupOfEquivOfLe (su6Levi_le_graphFixedRootGroup σ)).symm (lieModel_su6Levi hf hk hK hσ)
 
 theorem factF3t_repX [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
@@ -468,14 +471,14 @@ theorem factF3t_repX [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
   have := Nat.finite_of_card_ne_zero (show Nat.card k ≠ 0 by rw [hk]; positivity)
   set n := relWeylC σ relWordTX with hn
   have hd := (isCoreLeviDecomp_stdRepC_zero (k := k) hf hk hK hσ).map (MulAut.conj n)
-  rw [← centralizer_conj_eq_map] at hd
+  rw [← Assembly.Dichotomy.centralizer_conj_eq] at hd
   rw [repXC_eq_conj (apply_apply_eq hK hσ) 0]
   obtain ⟨h1, h2, h3, h4, h5⟩ := hd
-  refine ⟨_, _, h1, h2, h3, h4, h5, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  refine ⟨_, _, h1, h2, h3, h4, h5, LieModel.of_mulEquiv
     (((su6Levi σ).subgroupOf _).equivMapOfInjective (MulAut.conj n).toMonoidHom
       (MulAut.conj n).injective)
     (lieModel_su6Levi_subgroupOf hf hk hK hσ), subgroupOf_le_map_conj n fun x hx => ?_⟩
-  refine mem_inf.2 ⟨mem_map_conj_iff.1 (thetaRankOneGroup_le_map_relWordTX _ hx), ?_⟩
+  refine mem_inf.2 ⟨mem_map_conj_iff'.1 (thetaRankOneGroup_le_map_relWordTX _ hx), ?_⟩
   exact mul_mem (mul_mem (inv_mem n.2) (thetaRankOneGroup_le_C0 hf hk hK hσ hx)) n.2
 
 theorem factF3t_repY [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
@@ -497,18 +500,18 @@ theorem factF3t_repY [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (sigma_eq_self_iff hk hσ _).2 ⟨c, rfl⟩
   set n := relWeylC σ relWordTY with hn
   have hd := (isCoreLeviDecomp_stdRepC_zero (k := k) hf hk hK hσ).map (MulAut.conj n)
-  rw [← centralizer_conj_eq_map] at hd
+  rw [← Assembly.Dichotomy.centralizer_conj_eq] at hd
   rw [repYC_eq_conj (apply_apply_eq hK hσ) 0]
   obtain ⟨h1, h2, h3, h4, h5⟩ := hd
-  refine ⟨_, _, h1, h2, h3, h4, h5, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  refine ⟨_, _, h1, h2, h3, h4, h5, LieModel.of_mulEquiv
     (((su6Levi σ).subgroupOf _).equivMapOfInjective (MulAut.conj n).toMonoidHom
       (MulAut.conj n).injective)
     (lieModel_su6Levi_subgroupOf hf hk hK hσ), subgroupOf_le_map_conj n fun x hx => ?_,
     subgroupOf_le_map_conj n fun x hx => ?_⟩
-  · refine mem_inf.2 ⟨mem_map_conj_iff.1 (shortRankOneGroup_le_map_relWordTY _ hx), ?_⟩
+  · refine mem_inf.2 ⟨mem_map_conj_iff'.1 (shortRankOneGroup_le_map_relWordTY _ hx), ?_⟩
     exact mul_mem (mul_mem (inv_mem n.2)
       (shortRankOneGroup_le_C0 (apply_apply_eq hK hσ) hσι hx)) n.2
-  · refine mem_inf.2 ⟨mem_map_conj_iff.1 (shortRootTorus_le_map_relWordTY _ hx), ?_⟩
+  · refine mem_inf.2 ⟨mem_map_conj_iff'.1 (shortRootTorus_le_map_relWordTY _ hx), ?_⟩
     exact mul_mem (mul_mem (inv_mem n.2) (shortRootTorus_le_C0 hσι hx)) n.2
 
 end TransportF3

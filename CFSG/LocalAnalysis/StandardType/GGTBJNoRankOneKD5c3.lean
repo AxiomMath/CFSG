@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKD2Spec1615
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeU6NoAct
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoLayer
 public import CFSG.Sporadic.Th.Max3.Core
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,10 +19,6 @@ private lemma ltrkd5c3_induced_unique {R L' : Type} [Group R] [Group L'] (ψ : L
   ext r
   obtain ⟨l, rfl⟩ := hψ r
   rw [h₁, h₂]
-
-private lemma ltrkd5c3_congr_apply_theta {G H : Type} [Group G] [Group H] (theta : G ≃* H)
-    (φ : MulAut G) (r : G) : (MulAut.congr theta φ) (theta r) = theta (φ r) := by
-  simp [MulAut.congr_apply]
 
 private lemma ltrkd5c3_odd_relIndex_inndiagU {K : Type} [Field K] [Finite K] {n : ℕ}
     (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K) (hn : 1 ≤ n) {d : ℕ}
@@ -134,7 +131,7 @@ theorem ggSU6NoParabolicKnown3_of_strong (h : S2MathAs3_1615.StrongKD2) :
       ext r'
       obtain ⟨r, rfl⟩ := theta.surjective r'
       change (MulAut.congr theta φ) (theta r) = beta (theta r)
-      rw [ltrkd5c3_congr_apply_theta theta φ r, hbetarel r]
+      rw [congr_apply_mk theta φ r, hbetarel r]
     rw [hEq]
     exact hbeta
   have hAb'_inndiag : Ab' ≤ InndiagSU.inndiagU (d := 6) hkdata (by norm_num) := by
@@ -153,7 +150,7 @@ theorem ggSU6NoParabolicKnown3_of_strong (h : S2MathAs3_1615.StrongKD2) :
     obtain ⟨r, rfl⟩ := theta.surjective r'
     obtain ⟨l, rfl⟩ := hψsurj r
     change (MulAut.congr theta (χhom ⟨e, heA⟩)) (theta (ψ l)) = alpha (theta (ψ l))
-    rw [ltrkd5c3_congr_apply_theta theta (χhom ⟨e, heA⟩) (ψ l)]
+    rw [congr_apply_mk theta (χhom ⟨e, heA⟩) (ψ l)]
     change theta (χ ⟨e, heA⟩ (ψ l)) = alpha (theta (ψ l))
     rw [hχspec ⟨e, heA⟩ l, halpha l]
   have hfield_type : ∃ a ∈ Ab', CFSG.LocalAnalysis.GLTheoremA.T171Sh.FieldType hkdata a :=

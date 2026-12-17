@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitTripleBranch
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExclusion
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,8 +20,8 @@ theorem eq_of_commute_of_isCyclic_sylow {H : Type*} [Group H] [Finite H]
     (ht : orderOf t = 2) (hst : s * t = t * s) : s = t := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := (GSLit.isPGroup_two_sup_zpowers hs ht hst).exists_le_sylow
-  have hsP : s ∈ (P : Subgroup H) := hP (mem_sup_right (mem_zpowers s))
-  have htP : t ∈ (P : Subgroup H) := hP (mem_sup_left (mem_zpowers t))
+  have hsP : s ∈ (P : Subgroup H) := hP (Subgroup.mem_sup_right (mem_zpowers s))
+  have htP : t ∈ (P : Subgroup H) := hP (Subgroup.mem_sup_left (mem_zpowers t))
   have := hcyc P
   have hs' : orderOf (⟨s, hsP⟩ : (P : Subgroup H)) = 2 := by rw [Subgroup.orderOf_mk]; exact hs
   have ht' : orderOf (⟨t, htP⟩ : (P : Subgroup H)) = 2 := by rw [Subgroup.orderOf_mk]; exact ht
@@ -27,7 +31,7 @@ theorem eq_of_commute_of_isCyclic_sylow {H : Type*} [Group H] [Finite H]
   have heq := IsCyclic.subgroup_eq_iff_card_eq.mpr hcard
   have htmem : (⟨t, htP⟩ : (P : Subgroup H)) ∈ zpowers (⟨s, hsP⟩ : (P : Subgroup H)) :=
     heq ▸ mem_zpowers _
-  rcases UnbalancedGS.DihedralPair.mem_zpowers_eq_one_or_eq hs' htmem with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hs' htmem with h1 | h1
   · rw [h1, orderOf_one] at ht'
     exact absurd ht' (by norm_num)
   · exact (congrArg Subtype.val h1).symm
@@ -70,7 +74,7 @@ theorem two_le_pRank_of_small_type {X : Type} [Group X] [Finite X] {x : X} {L : 
         Blueprint.LieModel (L ⧸ pPrimeCore 2 L) .PSL 2 p f) : 2 ≤ pRank 2 ↥L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let e : L ⧸ oddCore L ≃* L ⧸ pPrimeCore 2 L :=
-    QuotientGroup.quotientMulEquivOfEq (GSLit.oddCore_eq_pPrimeCore_two L)
+    QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two L)
   have hq : IsQuasisimple (L ⧸ pPrimeCore 2 L) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 L _ hLx).1 hL).2.2
   have hA : IsQuasisimple (L ⧸ oddCore L) :=
@@ -80,7 +84,7 @@ theorem two_le_pRank_of_small_type {X : Type} [Group X] [Finite X] {x : X} {L : 
       (Or.inr (Or.inl ⟨e.trans e7⟩))
   · exact UnbalancedGS.small_source_models_force_rank_at_least_two hA
       (Or.inl ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, SectionRank.statedClassicalModel_of_mulEquiv e
-        (GSLit.statedClassicalModel_of_lieModel_psl_two hmodel)⟩)
+        (FooteLit.statedClassicalModel_of_lieModel_psl_two hmodel)⟩)
 
 theorem false_of_gsMaximalComponent_small (hH : HarrisInput) (hF : FooteInput)
     (hHSF : HarrisSolomonFritzInput) (hCI : ClassicalInvolutionInput)
@@ -109,7 +113,7 @@ theorem false_of_gsMaximalComponent_small (hH : HarrisInput) (hF : FooteInput)
         obtain ⟨S⟩ : Nonempty (Sylow 2 (L ⧸ pPrimeCore 2 L)) := inferInstance
         have hS8 : Nat.card (S : Subgroup (L ⧸ pPrimeCore 2 L)) = 8 :=
           GSLit.card_sylow_two_of_card_eq_2520
-            (by rw [Nat.card_congr e7.toEquiv, GSLit.card_alternating_seven]) S
+            (by rw [Nat.card_congr e7.toEquiv, card_alt7]) S
         rcases hHSF X hnonab x hx L hLx hLc hs (GSLit.pRank_two_of_mulEquiv_alternating_seven e7)
             ⟨S, hS8⟩ hall with hlie | ⟨⟨e6⟩, -⟩
         · exact hU (GSLit.uOutcome_of_oddLieType hlie)
@@ -126,14 +130,10 @@ theorem false_of_gsMaximalComponent_small (hH : HarrisInput) (hF : FooteInput)
   · exact hU (GSLit.uOutcome_of_mulEquiv_alternating_eleven e11)
   · exact GSLit.false_of_mulEquiv_j2 eJ hz
 
-theorem isSimpleGroup_of_lieModel_psl_two {X : Type} [Group X] {p f : ℕ}
-    (hL : Blueprint.LieModel X .PSL 2 p f) : IsSimpleGroup X :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL
-
 theorem fusionZStar_eq_pPrimeCore_of_simple {Y : Type*} [Group Y]
     (hs : IsSimpleGroup (Y ⧸ pPrimeCore 2 Y)) (hne : Open.fusionZStar Y ≠ ⊤) :
     Open.fusionZStar Y = pPrimeCore 2 Y := by
-  have hO := UnbalancingLocal.fusionOddCore_eq_pPrimeCore Y
+  have hO := EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore Y
   let e : Y ⧸ Open.fusionOddCore Y ≃* Y ⧸ pPrimeCore 2 Y := QuotientGroup.quotientMulEquivOfEq hO
   have he : ∀ y : Y, e (QuotientGroup.mk' (Open.fusionOddCore Y) y) = (y : Y ⧸ pPrimeCore 2 Y) :=
     fun y => QuotientGroup.quotientMulEquivOfEq_mk hO y
@@ -175,11 +175,11 @@ theorem false_of_psl34_of_psl_two {J : Type} [Group J] [Finite J] {p f : ℕ}
       rw [htop]
       exact Nat.card_eq_one_iff_unique.mpr ⟨QuotientGroup.subsingleton_quotient_top, inferInstance⟩
     omega
-  have hZ := fusionZStar_eq_pPrimeCore_of_simple (isSimpleGroup_of_lieModel_psl_two h2) hne
+  have hZ := fusionZStar_eq_pPrimeCore_of_simple (Blueprint.LieModel.isSimpleGroup_psl_two h2) hne
   have hcard1 : Nat.card (J ⧸ pPrimeCore 2 J) = 20160 := by
     rw [← Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv]
     exact h20160
-  obtain ⟨⟨hp, hf, -, -, -⟩, F, _, _, hF, ⟨e2⟩⟩ := GSLit.statedClassicalModel_of_lieModel_psl_two h2
+  obtain ⟨⟨hp, hf, -, -, -⟩, F, _, _, hF, ⟨e2⟩⟩ := FooteLit.statedClassicalModel_of_lieModel_psl_two h2
   have hcard2 := GorensteinWalter.psl2_card_formula F ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, hF⟩
   rw [← Nat.card_congr
     ((e2.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm).toEquiv),

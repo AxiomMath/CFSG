@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.Sporadic.OddCore.McLTG
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.VOrbSound
+import CFSG.Shared.Mathlib.Data.Nat.Basic_2
 
 public section
 
@@ -157,7 +160,7 @@ theorem threeEnum_ok : threeEnumCheck = true := by
   have hx := th_tab (k := 0) (by norm_num)
   obtain ⟨x1, x2, x3⟩ := thF (k := 0) (by norm_num)
   refine ⟨⟨⟨⟨⟨⟨⟨⟨subT, subR⟩, subA⟩, ?_⟩, ?_⟩, ?_⟩, ht⟩, hd⟩, ?_⟩
-  · refine allInH_of fun l _ hl => ?_
+  · refine SporSch.LySyl.allIn_of fun l _ hl => ?_
     have hl' : l < 2 := hl
     rw [(pg_tabs.2 l hl').1, (pgi_tabs.2 l hl').1]
     exact invOK_unpack (pgF hl').2.1 (pgF hl').2.2.1 (pgF hl').2.2.2
@@ -259,10 +262,6 @@ theorem sylowInt_ok : sylowIntCheck = true := by
   · rw [memT_absK tT (canonK_pcomp (canonK_pcomp g2 hc) g1) (slice_hs recT.2.1) h]
     rfl
 
-theorem beq_of {a b : Nat} (h : Nat.beq a b = true) : (a == b) = true := by
-  rw [beq_iff_eq]
-  exact Nat.eq_of_beq_eq_true h
-
 theorem rZ_eq {i : Nat} (hi : i < McLTR.cnt) : rGens3.all (commTT 275 ⟪McLTR.T i⟫) = rZ i :=
   rgen_all_eq (by
     unfold rZ
@@ -303,7 +302,7 @@ theorem rStruct_ok : rStructCheck = true := by
     rw [cube_eq (tR i hi)]
     exact (rKs (by rw [← cR]; exact hi)).2.2.1
   · rw [len_rec (q := rZ) (hi := 4) (by rw [cR]; norm_num) fun i hi => rZ_eq hi]
-    exact beq_of h0.2
+    exact CFSG.beq_of_nbeq h0.2
   · refine all_rec fun i hi => all_rec fun j hj => ?_
     have hi' : i < 243 := by rw [← cR]; exact hi
     have hj' : j < 243 := by rw [← cR]; exact hj
@@ -336,7 +335,7 @@ theorem aStruct_ok : aStructCheck = true := by
     exact (aKs (by rw [← cA]; exact hi)).1
   · rw [len_rec (q := aR) (hi := 2) (by rw [cA]; norm_num) fun i hi =>
       memT_memK tR (tA i hi) (slice_hs recR.2.1) (aKs (by rw [← cA]; exact hi)).2.2]
-    exact beq_of hA.2
+    exact CFSG.beq_of_nbeq hA.2
   · refine all_rec fun i hi => ?_
     have hi' : i < 729 := by rw [← cT]; exact hi
     obtain ⟨-, k2, k3, -⟩ := tKs hi'
@@ -368,7 +367,7 @@ theorem aStruct_ok : aStructCheck = true := by
     · exact Or.inr (mem_at h)
   · rw [len_rec (q := tC) (hi := 12) (by rw [cT]; norm_num) fun i hi =>
       memT_memK tC' (tT i hi) c_hs (tKs (by rw [← cT]; exact hi)).2.2.2.2.1]
-    exact beq_of hTc.1
+    exact CFSG.beq_of_nbeq hTc.1
 
 theorem aInv_ok : aInvCheck = true := by
   obtain ⟨s1, s2, s3⟩ := tlF (k := 14) (by norm_num)
@@ -417,13 +416,7 @@ theorem thompson_ok : thompsonCheck = true := by
       funext e
       exact List.all_toArray
     rw [e, len_rec (q := tZ) (hi := 12) (by rw [cT]; norm_num) fun i hi => tZ_eq hi]
-    exact beq_of hTc.2
-
-theorem threeLocal_ok : threeEnumCheck = true ∧ gxCheck = true ∧ rInTCheck = true ∧
-    rNormalCheck = true ∧ sylowIntCheck = true ∧ rStructCheck = true ∧ aStructCheck = true ∧
-    aInvCheck = true ∧ weakCheck = true ∧ thompsonCheck = true :=
-  ⟨threeEnum_ok, gx_ok, rInT_ok, rNormal_ok, sylowInt_ok, rStruct_ok, aStruct_ok, aInv_ok,
-    weak_ok, thompson_ok⟩
+    exact CFSG.beq_of_nbeq hTc.2
 
 end CertificateChecks.KernelSpor.McLTK
 

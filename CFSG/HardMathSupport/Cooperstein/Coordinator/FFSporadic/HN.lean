@@ -12,23 +12,13 @@ public import CFSG.GH74.Generic.GKFCover
 public import Certificates.Certificate2081
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
-public import Certificates.Certificate2098
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
-public import Certificates.Certificate2103
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate3166
-public import Certificates.Certificate9114
-public import Certificates.Certificate9208
-public import Certificates.Certificate14985
 public import Certificates.Certificate16041
 public import Certificates.Certificate24321
 public import Certificates.Certificate26963
-public import Certificates.Certificate129008
 public import CFSG.GH74.GLS.IVK.Proofs2.OddTools
 public import CFSG.GH74.GLS.Stage2.Local.P34Main
 public import CFSG.GH74.GLS.Stage2.Local.P34S5A
@@ -55,14 +45,12 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
 public import CFSG.Sporadic.Recognition.HNMultiplier
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate8171
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Kernel.Misc.HNHeisFacts
 
 public section
 
@@ -196,7 +184,7 @@ private theorem heisCfg_five_two {G : Type*} [Group G] {x₁ x₂ y₁ y₂ z : 
 theorem hn_heisCfgJ :
     HeisCfg 5 2 ![hnReg hnHeisX1, hnReg hnHeisX2] ![hnReg hnHeisY1, hnReg hnHeisY2]
         (hnReg hnHeisZ) ∧ ∀ i, ![hnReg hnHeisY1, hnReg hnHeisY2] i ^ 5 = 1 := by
-  have h := Certificates.certificate129008
+  have h := CertificateChecks.KernelHNHeis.hnHeisCheck_true
   unfold hnHeisCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,

@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LieType.BorelTits.Basic
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,17 +13,11 @@ open CFSG.Open CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
 
-theorem normal_subgroupOf_of_le_normalizer {Q Y : Subgroup G}
-    (hQn : Y ≤ Subgroup.normalizer (Q : Set G)) : (Q.subgroupOf Y).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (hQn g.2) _).mp hn⟩
-
 theorem mk_pow_eq_one_iff {Q Y : Subgroup G} (hQn : Y ≤ Subgroup.normalizer (Q : Set G)) {y : G}
     (hy : y ∈ Y) (n : ℕ) :
-    haveI := normal_subgroupOf_of_le_normalizer hQn
+    haveI := normal_subgroupOf_of_le_normalizer' hQn
     (QuotientGroup.mk' (Q.subgroupOf Y) (⟨y, hy⟩ : ↥Y)) ^ n = 1 ↔ y ^ n ∈ Q := by
-  have := normal_subgroupOf_of_le_normalizer hQn
+  have := normal_subgroupOf_of_le_normalizer' hQn
   rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
   rfl
 
@@ -38,7 +33,7 @@ theorem mk_pow_eq_one_iff {Q Y : Subgroup G} (hQn : Y ≤ Subgroup.normalizer (Q
   mul_mem' := by
     rintro a b ⟨ha, i, hi⟩ ⟨hb, j, hj⟩
     refine ⟨Y.mul_mem ha hb, i + j, ?_⟩
-    have := normal_subgroupOf_of_le_normalizer hQn
+    have := normal_subgroupOf_of_le_normalizer' hQn
     let φ : ↥Y →* ↥Y ⧸ Q.subgroupOf Y := QuotientGroup.mk' (Q.subgroupOf Y)
     have hcomm : Commute (φ ⟨a, ha⟩) (φ ⟨b, hb⟩) := by
       show φ ⟨a, ha⟩ * φ ⟨b, hb⟩ = φ ⟨b, hb⟩ * φ ⟨a, ha⟩

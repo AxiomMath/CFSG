@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseLinearEquationSevenPrime
 import Mathlib.Tactic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 namespace CFSG
 end CFSG
@@ -24,19 +25,6 @@ noncomputable section
 namespace CFSG.GorensteinWalter
 
 universe u
-
-/-- Coprimality of an `r`-power with an integer not divisible by the prime
-`r`. -/
-private theorem coprime_card_of_not_dvd_pow_eq7centralizer
-    {r n m : ℕ} (hr : r.Prime) (h : ¬ r ∣ m) :
-    Nat.Coprime (r ^ n) m := by
-  apply Nat.coprime_of_dvd
-  intro p hp hpdvd hpdvdm
-  have hpr : p = r := by
-    have hpdvdr : p ∣ r := hp.dvd_of_dvd_pow hpdvd
-    exact (Nat.prime_dvd_prime_iff_eq hp hr).mp hpdvdr
-  rw [hpr] at hpdvdm
-  exact h hpdvdm
 
 /-- **Equation (7), centralizer prime support.** Every prime divisor of
 `|C_U(F(U) ∩ M)|` divides `|K0|`, where
@@ -103,7 +91,7 @@ public theorem secondCase_equationSevenPrime_primeFactors_centralizerIn_FU_inter
     exact (hRGleC hx).2
   have hYleFU : Y ≤ c.FU := inf_le_left
   have hYsub : (Y.subgroupOf c.FU).IsSubnormal :=
-    isSubnormal_of_nilpotent (fittingSubgroupOf_isNilpotent c.U) Y hYleFU
+    isSubnormal_of_nilpotent (fittingSubgroupOf_isNilpotent_local c.U) Y hYleFU
   have hFleY : F ≤ Y := by
     intro f hf
     change f ∈ fittingSubgroupOf c.U ⊓ w.M
@@ -120,13 +108,13 @@ public theorem secondCase_equationSevenPrime_primeFactors_centralizerIn_FU_inter
   have hcop : Nat.Coprime (Nat.card RG) (Nat.card c.FU) := by
     rcases R.isPGroup.exists_card_eq with ⟨n, hn⟩
     have hcop' : Nat.Coprime (r ^ n) (Nat.card c.FU) :=
-      coprime_card_of_not_dvd_pow_eq7centralizer (n := n) hr hrnFU
+      coprime_card_of_not_dvd_pow (k := n) hr hrnFU
     rwa [← hn, ← hRGcard] at hcop'
   have hRGnormFU : RG ≤ Subgroup.normalizer (c.FU : Set G) :=
     hRGleU.trans
-      (le_normalizer_of_isNormalIn (fittingSubgroupOf_isNormalIn c.U))
+      (le_normalizer_of_isNormalIn_local (fittingSubgroupOf_isNormalIn c.U))
   have hRGcentFU : RG ≤ Subgroup.centralizer (c.FU : Set G) := by
-    let : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent c.U
+    let : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent_local c.U
     exact centralizes_of_subnormal_selfCentralizing_coprime
       RG c.FU Y hRGnormFU hYleFU hYsub hRGcentY hYself hcop
         (inferInstance : Group.IsSolvable c.FU)

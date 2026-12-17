@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A5L3Grp
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -9,23 +11,6 @@ namespace CFSG.Quasithin.H13.A5
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open Equiv
-
-theorem cycleType_22 :
-    (swap (0 : Fin 7) 1 * swap 2 3).cycleType = Multiset.replicate 2 2 := by
-  have hd : Perm.Disjoint (swap (0 : Fin 7) 1) (swap 2 3) := fun x => by
-    fin_cases x <;> decide
-  rw [hd.cycleType_mul, (Perm.isCycle_swap (by decide)).cycleType,
-    (Perm.isCycle_swap (by decide)).cycleType, Perm.card_support_swap (by decide),
-    Perm.card_support_swap (by decide)]
-  rfl
-
-theorem cycleType_222 :
-    (swap (0 : Fin 7) 1 * swap 2 3 * swap 4 5).cycleType = Multiset.replicate 3 2 := by
-  have hd : Perm.Disjoint (swap (0 : Fin 7) 1 * swap 2 3) (swap 4 5) := fun x => by
-    fin_cases x <;> decide
-  rw [hd.cycleType_mul, cycleType_22, (Perm.isCycle_swap (by decide)).cycleType,
-    Perm.card_support_swap (by decide)]
-  rfl
 
 theorem isSwap_of_pair {σ : Perm (Fin 7)} (h2 : σ * σ = 1) (h1 : σ ≠ 1)
     (hp : ∀ τ ∈ alternatingGroup (Fin 7), (∃ k : ℕ, (σ * (τ * σ * τ⁻¹)) ^ 2 ^ k = 1) ∨
@@ -39,7 +24,7 @@ theorem isSwap_of_pair {σ : Perm (Fin 7)} (h2 : σ * σ = 1) (h1 : σ ≠ 1)
   have hsum : 2 * k ≤ 7 := by
     have h := σ.sum_cycleType
     rw [hrep, Multiset.sum_replicate, smul_eq_mul] at h
-    have h7 := σ.support.card_le_univ
+    have h7 := σ.supportFinset.card_le_univ
     rw [Fintype.card_fin] at h7
     omega
   have hk0 : k ≠ 0 := by
@@ -73,12 +58,12 @@ theorem isSwap_of_pair {σ : Perm (Fin 7)} (h2 : σ * σ = 1) (h1 : σ ≠ 1)
       rw [hx₀] at h
       exact absurd h (by norm_num)
   obtain hk | hk | hk : k = 1 ∨ k = 2 ∨ k = 3 := by omega
-  · rw [← Perm.card_support_eq_two, ← Perm.sum_cycleType, hrep, hk]
+  · rw [← Perm.card_supportFinset_eq_two, ← Perm.sum_cycleType, hrep, hk]
     rfl
-  · exact (hbad (swap 0 1 * swap 2 3) (swap 1 2 * swap 3 4) (by rw [hrep, hk, cycleType_22])
+  · exact (hbad (swap 0 1 * swap 2 3) (swap 1 2 * swap 3 4) (by rw [hrep, hk, LocalAnalysis.WeakClosure81.GF2Reps86.cycleType_two])
       (Perm.mem_alternatingGroup.mpr (by decide)) (by decide +kernel) (by decide +kernel)).elim
   · exact (hbad (swap 0 1 * swap 2 3 * swap 4 5) (swap 3 4 * swap 5 6)
-      (by rw [hrep, hk, cycleType_222])
+      (by rw [hrep, hk, ComponentClassification.AschbacherKnownGroup.FactsL2.cycleType_swap_three])
       (Perm.mem_alternatingGroup.mpr (by decide)) (by decide +kernel) (by decide +kernel)).elim
 
 abbrev P01 : Perm (Fin 7) := swap 0 1

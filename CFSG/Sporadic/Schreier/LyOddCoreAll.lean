@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.LyOddCoreOuter
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public noncomputable section
 
@@ -8,8 +9,7 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.ComponentClassification.SymmetricLocal (oddCore_eq_pPrimeCore_two
-  pPrimeCore_eq_bot_of_mulEquiv)
+open CFSG.ComponentClassification.SymmetricLocal (pPrimeCore_eq_bot_of_mulEquiv)
 
 @[expose] def fixedConjEquiv {X : Type*} [Group X] (F : Subgroup X) [F.Normal] (t : X) :
     fixedSubgroup (MulAut.conjNormal t : MulAut F) ≃*
@@ -47,7 +47,7 @@ theorem full_group_all_involution_odd_core (hF : IsSimpleGroup (CFSG.generalized
     (CFSG.LocalCores.generalized_fitting_characteristic (G := X)).2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hC : Subgroup.centralizer (CFSG.generalizedFitting X : Set X) = ⊥ :=
-    CFSG.Sporadic.SmallOddCore.centralizer_generalizedFitting_eq_bot hF hnab
+    ComponentClassification.CatalogueU.centralizer_generalizedFitting_eq_bot_of_simple hF hnab
   set α : MulAut (CFSG.generalizedFitting X) := MulAut.conjNormal t with hαdef
   have hα : α ^ 2 = 1 := by
     have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
@@ -71,7 +71,7 @@ theorem full_group_all_involution_odd_core (hF : IsSimpleGroup (CFSG.generalized
     rw [hts]
     exact s.2
   have hcore := outer_involution_fixed_odd_core hJ α hα hout
-  rw [oddCore_eq_pPrimeCore_two] at hcore
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hcore
   have hFC : CFSG.pPrimeCore 2
       ↥(CFSG.generalizedFitting X ⊓ Subgroup.centralizer ({t} : Set X)) = ⊥ :=
     pPrimeCore_eq_bot_of_mulEquiv 2 (fixedConjEquiv (CFSG.generalizedFitting X) t).symm hcore
@@ -79,7 +79,7 @@ theorem full_group_all_involution_odd_core (hF : IsSimpleGroup (CFSG.generalized
     2 (isPGroup_quotient_of_index_dvd_two hidx)).2 t
   rw [hFC, Subgroup.map_bot,
     Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)] at key
-  rw [oddCore_eq_pPrimeCore_two]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact key
 
 end CFSG.Sporadic.LySchreier

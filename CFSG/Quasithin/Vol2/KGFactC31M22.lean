@@ -2,25 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31M22Mod
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.Quasithin.KGC31.M22
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Blueprint CFSG.Quasithin.KGC31
-
-theorem prime_dvd_m22 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 443520) :
-    p = 5 ∨ p = 7 ∨ p = 11 := by
-  have h' : p ∣ 2 ^ 7 * 3 ^ 2 * 5 * 7 * 11 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-      · rcases (Nat.Prime.dvd_mul hp).mp h3 with h4 | h4
-        · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h4); omega
-        · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h4); omega
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h3)
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h2))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1))
 
 theorem sylow_of_order {x : G₀} {p : ℕ} [Fact p.Prime]
     (hx : orderOf x = p) (hpi : ¬ p ∣ 443520 / p) :
@@ -50,7 +38,7 @@ theorem inspC31SporadicAt_m22 :
     have hz' : e' z ∈ Subgroup.center G₀ := Subgroup.mem_center_iff.mpr fun g => by
       obtain ⟨g', rfl⟩ := e'.surjective g
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz g']
-    rw [CFSG.Sporadic.Schreier.m22_center_eq_bot', Subgroup.mem_bot] at hz'
+    rw [H13.J4.center_M22, Subgroup.mem_bot] at hz'
     rw [Subgroup.mem_bot]
     exact e'.injective (hz'.trans (map_one e').symm)
   have hA2 : Nat.card A ≤ 2 * Nat.card S :=
@@ -117,7 +105,7 @@ theorem inspC31SporadicAt_m22 :
     refine ⟨hι₀.comp ψ.injective, ?_⟩
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr ψ.surjective, ← MonoidHom.range_eq_map,
       hι₀S]
-  rcases prime_dvd_m22 hp hp5 hpd with rfl | rfl | rfl
+  rcases primes_M22 hp hp5 hpd with rfl | rfl | rfl
   ·
     obtain ⟨g, y₁, t₁, hg, hmv, hord, hcm, hU⟩ := key x5 orderOf_x5 (by norm_num)
     rcases orbSub_cases5 hg hord hmv (fun j _ => hcm j) with h | h | h

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.St84.Gen.Sec6LeafGen
 public import CFSG.Quasithin.Recognition.St84.Sec6Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatActual
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -347,7 +349,7 @@ theorem isSylowTwoOf_inf_edgeSylow {A : Subgroup G} (i : ℤ) (hKA : X.K ≤ A)
     intro k hk
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change conjSub k (A ⊓ X.edgeSylow i) = A ⊓ X.edgeSylow i
-    have hkA : conjSub k A = A := conjSub_eq_of_mem (hKA hk)
+    have hkA : conjSub k A = A := F7.conjSub_eq_of_mem (hKA hk)
     have hkS : conjSub k (X.edgeSylow i) = X.edgeSylow i := by
       have hKedge : X.K ≤ Subgroup.normalizer (X.edgeSylow i : Set G) :=
         (hKA.trans hA).trans
@@ -474,9 +476,9 @@ theorem normGi_zero_inf_one_normal_in_one {U : Subgroup G} (hU : X.IsSK U) :
   obtain ⟨hmM, hmG1⟩ := Subgroup.mem_inf.mp hm
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change conjSub m A = A
-  have hconjG1 : conjSub m (X.Gi 1) = X.Gi 1 := conjSub_eq_of_mem hmG1
+  have hconjG1 : conjSub m (X.Gi 1) = X.Gi 1 := F7.conjSub_eq_of_mem hmG1
   have hconjM : conjSub m (Subgroup.normalizer (U : Set G)) =
-      Subgroup.normalizer (U : Set G) := conjSub_eq_of_mem hmM
+      Subgroup.normalizer (U : Set G) := F7.conjSub_eq_of_mem hmM
   have hconjG0 : conjSub m (X.Gi 0) = X.Gi 0 ∨ conjSub m (X.Gi 0) = X.Gi 2 := by
     have hp := hU.pair m hm
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp
@@ -522,7 +524,7 @@ theorem isSylowTwoOf_skP_zero {U : Subgroup G} (hU : X.IsSK U) :
         exact ⟨⟨g, hg⟩, hgw⟩
     have hrel : A.relIndex M₀ = Nat.card (Γ.neighborSet (X.vert 0)) := by
       rw [show A = M₀ ⊓ X.Gi 1 from rfl, Subgroup.inf_relIndex_left,
-        FanTree.relIndex_stabilizer_eq_ncard_orbit (H := M₀) (b := X.vert 1),
+        relIndex_stab_eq_ncard (M := M₀) (w := X.vert 1),
         horbit, Nat.card_coe_set_eq]
     rw [hrel, (X.hyp.valency (X.vert 0)).2]
     have hn : nOf Γ (X.vert 0) ≠ 0 := by
@@ -580,7 +582,7 @@ theorem isSylowTwoOf_skP_two {U : Subgroup G} (hU : X.IsSK U) :
         exact ⟨⟨g, hg⟩, hgw⟩
     have hrel : A.relIndex M₂ = Nat.card (Γ.neighborSet (X.vert 2)) := by
       rw [show A = M₂ ⊓ X.Gi 1 from rfl, Subgroup.inf_relIndex_left,
-        FanTree.relIndex_stabilizer_eq_ncard_orbit (H := M₂) (b := X.vert 1),
+        relIndex_stab_eq_ncard (M := M₂) (w := X.vert 1),
         horbit, Nat.card_coe_set_eq]
     rw [hrel, (X.hyp.valency (X.vert 2)).2]
     have hn : nOf Γ (X.vert 2) ≠ 0 := by
@@ -743,8 +745,8 @@ theorem IsSKMax.noCharNormal {U : Subgroup G} (hU : X.IsSKMax U) :
   have hCnormP : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (C : Set G) := by
     have : (C.subgroupOf P).Characteristic := hCchar
     have hmap : (C.subgroupOf P).map P.subtype = C := Subgroup.map_subgroupOf_eq_of_le hCP
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := P) (K := C.subgroupOf P)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := P) (K := C.subgroupOf P)
     rwa [hmap] at h
   have hA_normal : M₁ ≤ Subgroup.normalizer (A : Set G) :=
     normGi_zero_inf_one_normal_in_one X hU.1
@@ -760,7 +762,7 @@ theorem IsSKMax.noCharNormal {U : Subgroup G} (hU : X.IsSKMax U) :
   have hM₂_eq : M₂ = conjSub t M₀ := by
     change Subgroup.normalizer (U : Set G) ⊓ X.Gi 2 =
       conjSub t (Subgroup.normalizer (U : Set G) ⊓ X.Gi 0)
-    rw [conjSub_inf, conjSub_eq_of_mem htM, ← stabilizer_smul_eq_conjSub, ht02]
+    rw [conjSub_inf, F7.conjSub_eq_of_mem htM, ← stabilizer_smul_eq_conjSub, ht02]
   have hM₂_normal : M₂ ≤ Subgroup.normalizer (C : Set G) := by
     intro m hm
     rw [hM₂_eq] at hm
@@ -818,7 +820,7 @@ theorem IsSKMax.noCharNormal {U : Subgroup G} (hU : X.IsSKMax U) :
       rw [lt_top_iff_ne_top]
       intro htop
       exact not_le_of_gt hPQlt (Subgroup.subgroupOf_eq_top.mp htop)
-    obtain ⟨y, hyN, hyP⟩ := _root_.IsConcreteLE.exists_of_lt (hnc (P.subgroupOf Q) hsub_lt)
+    obtain ⟨y, hyN, hyP⟩ := _root_.exists_mem_notMem_of_lt (hnc (P.subgroupOf Q) hsub_lt)
     have hxQ : (y : G) ∈ Q := y.2
     have hxN : (y : G) ∈ Subgroup.normalizer (P : Set G) := by
       have hyN' : y ∈ (Subgroup.normalizer (P : Set G)).subgroupOf Q := by
@@ -884,13 +886,13 @@ theorem IsSKMax.noCharNormal {U : Subgroup G} (hU : X.IsSKMax U) :
     · rw [Setup.L, CFSG.Quasithin.oTwoPrime, Subgroup.closure_le]
       rintro x ⟨hxG1, n, hxpow⟩
       have hzG1 : Subgroup.zpowers x ≤ X.Gi 1 := Subgroup.zpowers_le.mpr hxG1
-      have hzp : IsPGroup 2 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_two hxpow
+      have hzp : IsPGroup 2 (Subgroup.zpowers x) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxpow
       have hle := le_of_normal_isSylowTwoOf hSylQ1G1 hQ1normSub hzG1 hzp
       exact Subgroup.zpowers_le.mp hle
-    · exact CFSG.Quasithin.le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi 1)
+    · exact CFSG.Quasithin.le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi 1)
   have hL1p : IsPGroup 2 ↥(X.L 1) := by
     rw [hL1eq]
-    exact pCoreOf_isPGroup' (X.Gi 1)
+    exact ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)
   have hpcTop : CFSG.pCore 2 ↥(X.L 1) = ⊤ := by
     refine top_le_iff.mp ?_
     exact le_sSup (show (⊤ : Subgroup ↥(X.L 1)) ∈ CFSG.normalPSubgroups 2 ↥(X.L 1) from
@@ -917,8 +919,8 @@ theorem IsSKMax.noCharNormal_of_le {U H : Subgroup G} (hU : X.IsSKMax U)
   have hCnormP : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (C : Set G) := by
     have : (C.subgroupOf P).Characteristic := hCchar
     have hmap : (C.subgroupOf P).map P.subtype = C := Subgroup.map_subgroupOf_eq_of_le hCP
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := P) (K := C.subgroupOf P)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := P) (K := C.subgroupOf P)
     rwa [hmap] at h
   have hP_eq : P = pCoreOf 2 A := by
     simpa [P, A] using skP_eq_pCoreOf X hU.1
@@ -932,9 +934,9 @@ theorem IsSKMax.noCharNormal_of_le {U H : Subgroup G} (hU : X.IsSKMax U)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change conjSub k A = A
     rw [show A = X.normGi U 0 ⊓ X.Gi 1 from rfl, conjSub_inf]
-    rw [conjSub_eq_of_mem hkG1,
+    rw [F7.conjSub_eq_of_mem hkG1,
       show X.normGi U 0 = Subgroup.normalizer (U : Set G) ⊓ X.Gi 0 from rfl,
-      conjSub_inf, conjSub_eq_of_mem hkU0.1, conjSub_eq_of_mem hkU0.2]
+      conjSub_inf, F7.conjSub_eq_of_mem hkU0.1, F7.conjSub_eq_of_mem hkU0.2]
   have hKnorm : X.K ≤ Subgroup.normalizer (C : Set G) := hP_normal_K.trans hCnormP
   have hM0norm : X.normGi U 0 ≤ Subgroup.normalizer (C : Set G) := by
     rw [hMK]

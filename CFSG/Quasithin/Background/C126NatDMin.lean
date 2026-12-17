@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C126NatDCtx
 public import CFSG.Quasithin.Background.C126NatFstarAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -168,7 +170,7 @@ theorem iSup_le_normalizer {L : Subgroup (MulAut (IntMod V hV))} (hL : L ∈ I) 
   by_cases h : L' = L
   · rw [h]
     exact Subgroup.le_normalizer
-  · exact le_normalizer_of_commuting (c.comm L hL L' hL' (Ne.symm h))
+  · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (c.comm L hL L' hL' (Ne.symm h))
 
 include c in
 theorem rho_eq {P : Subgroup G} (hPH : P ≤ H) (hSP : baum T ≤ P)

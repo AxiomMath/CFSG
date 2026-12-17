@@ -174,7 +174,7 @@ theorem aut_pow_three (hdeg : Module.finrank K F = 3) (σ : F ≃+* F)
     (hσ : ∀ c : K, σ (algebraMap K F c) = algebraMap K F c) : σ ^ 3 = 1 := by
   have : Module.Finite K F := Module.Finite.of_finite
   have : Algebra.IsAlgebraic K F := Algebra.IsAlgebraic.of_finite K F
-  let σ' : F ≃ₐ[K] F := AlgEquiv.ofRingEquiv hσ
+  let σ' : F ≃ₐ[K] F := AlgEquiv.ofCommutes _ hσ
   obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow K F).2 σ'
   have hord : orderOf (FiniteField.frobeniusAlgEquivOfAlgebraic K F) = 3 := by
     rw [FiniteField.orderOf_frobeniusAlgEquivOfAlgebraic, hdeg]

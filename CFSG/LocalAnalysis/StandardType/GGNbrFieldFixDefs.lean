@@ -118,3 +118,35 @@ theorem GGFieldFixLabel.family {p : ℕ} {lab : LargeEvenLabel} (h : GGFieldFixL
 end CFSG.StandardType
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T156
+open CFSG.StandardType
+
+public theorem mem_ggFixDer_conj {R : Type} [Group R] (x u : MulAut R) (g : R) :
+    g ∈ ggFixDer (u * x * u⁻¹) ↔ u⁻¹ g ∈ ggFixDer x := by
+  have hsub : ggFixSub (u * x * u⁻¹) = (ggFixSub x).map (u : R →* R) := by
+    ext y
+    rw [mem_ggFixSub, Subgroup.mem_map]
+    constructor
+    · intro hy
+      refine ⟨u⁻¹ y, ?_, by simp⟩
+      rw [mem_ggFixSub]
+      have h1 : (u * x * u⁻¹) y = y := hy
+      have h2 : u (x (u⁻¹ y)) = y := by simpa [MulAut.mul_apply] using h1
+      calc x (u⁻¹ y) = u⁻¹ (u (x (u⁻¹ y))) := by simp
+        _ = u⁻¹ y := by rw [h2]
+    · rintro ⟨z, hz, rfl⟩
+      rw [mem_ggFixSub] at hz
+      change (u * x * u⁻¹) (u z) = u z
+      simp [MulAut.mul_apply, hz]
+  have hder : ggFixDer (u * x * u⁻¹) = (ggFixDer x).map (u : R →* R) := by
+    unfold ggFixDer
+    rw [hsub, Subgroup.map_commutator]
+  rw [hder, Subgroup.mem_map]
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    simpa using hz
+  · intro h
+    exact ⟨u⁻¹ g, h, by simp⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.T156

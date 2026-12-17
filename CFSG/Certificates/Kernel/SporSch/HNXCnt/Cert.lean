@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.SporSch.HNXCnt.Seed
 public import CFSG.Certificates.Kernel.SporSch.HNXCnt.Lanes
 public import CFSG.Certificates.Kernel.SporSch.HNXCnt.Spread
 public import CFSG.Certificates.Kernel.SporSch.HNXCertSound
+import CFSG.Init.Data.Char.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -15,10 +17,6 @@ namespace CFSG.KS.SporSch.HNXP
 open CFSG.KC.Enum CFSG.KC.LL CFSG.KC.LL.HNX CFSG.KS.SporSch CFSG.Sporadic.HNSchreier.Native
 open CFSG.Sporadic.F5.Native CFSG.Sporadic.Th.Native CFSG.Sporadic.He.Native CFSG.KS.Ord
 open Finset
-
-theorem andB_true' {a b : Bool} (h : CFSG.KC.Ord.andB a b = true) : a = true ∧ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
 
 set_option exponentiation.threshold 399 in
 theorem constsM {CM3 M : Nat} (hc : constsOK CM3 M = true) : M = 2 ^ 399 - 1 := by
@@ -67,11 +65,11 @@ theorem rootRun_spec {V : Nat} : ∀ (cs : List Char) (k : Nat), rootRun V cs k 
               (Nat.beq (Nat.sub c (nat_lit 48)) (fldW V (Nat.mul (nat_lit 3) k) (nat_lit 3))))
             (Nat.ble c (nat_lit 52)))
           (Nat.ble (nat_lit 48) c)) = true := h
-    rw [strictB_eq] at h'
+    rw [KC.C690.gcSB] at h'
     obtain ⟨h1, h'⟩ := (CFSG.KS.bAnd_iff _ _).1 h'
     obtain ⟨h2, h'⟩ := (CFSG.KS.bAnd_iff _ _).1 h'
     obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h'
-    rw [strictB_eq] at h4
+    rw [KC.C690.gcSB] at h4
     obtain ⟨ih1, ih2, ih3⟩ := rootRun_spec cs (Nat.succ k) h4
     have e1 : 48 ≤ ch.toNat := Nat.le_of_ble_eq_true h1
     have e2 : ch.toNat ≤ 52 := Nat.le_of_ble_eq_true h2
@@ -87,8 +85,6 @@ theorem rootRun_spec {V : Nat} : ∀ (cs : List Char) (k : Nat), rootRun V cs k 
       rw [c]
       congr 3
       omega
-
-theorem char_le_iff (c d : Char) : (c ≤ d) ↔ c.toNat ≤ d.toNat := UInt32.le_iff_toNat_le
 
 theorem root_vec {V : Nat} {cs : List Char} (h : rootK V cs = true) :
     orbitVector 133 V = bytesOfDigits (String.ofList cs) ∧ V < 2 ^ 399 ∧
@@ -176,7 +172,7 @@ theorem gf_of_checks (h : HNXChecks D T CNT SGT MS CM3 M GA GB W1 W2 V0C cs1 cs2
   have hcount := core_count h hcnt
   have hR := fun {i} (hi : i < 1140000) => core_at h hcnt hi
   obtain ⟨-, -, -, -, -, hcm, -, -, hGA, hGB, -, -, hsort, hlink, hrec0, hroot⟩ := h
-  obtain ⟨hc, hm⟩ := andB_true' hcm
+  obtain ⟨hc, hm⟩ := Mat3.andB_true3 hcm
   have eGA : GA = trM W1 := (Nat.eq_of_beq_eq_true hGA).symm
   have eGB : GB = trM W2 := (Nat.eq_of_beq_eq_true hGB).symm
   have imgA : ∀ i < 1140000, ∀ l < 133,
@@ -248,7 +244,7 @@ theorem orbitCert_sound_of_cnt {D : F5Data} {T CNT SGT : Nat → Nat}
       bfsOrderOK D.n (D.orbit ()).alpha (D.orbit ()).beta) = true := by
   have hg := HNXP.gf_of_checks h hcnt hvA hvB hA2 hB3
   obtain ⟨hd, hn, hsA, hsB, hroot, hcm, hseedA, hseedB, -, -, -, -, -, -, hrec0, hrootK⟩ := h
-  obtain ⟨hc, -⟩ := HNXP.andB_true' hcm
+  obtain ⟨hc, -⟩ := Mat3.andB_true3 hcm
   obtain ⟨hQl, hG5, hXG⟩ := HNXP.qBasisK_sound hc hbasis
   have hx0 : HNXP.xv T 0 = V0C := by
     have e := Nat.eq_of_beq_eq_true hrec0

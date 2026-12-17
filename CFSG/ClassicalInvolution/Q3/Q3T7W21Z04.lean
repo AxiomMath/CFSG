@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7W21Z03
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21Z01
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21Z02
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21Zt
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,7 +33,7 @@ theorem Hyp21.zt_of_not_sectionConnected (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W
       (∀ y ∈ ExactLayer.exactLayer Ω u,
         (t * z) * y * (t * z)⁻¹ * y⁻¹ ∈ oddCoreOf (ExactLayer.exactLayer Ω u)) := by
   have hΩ : Q3T7M.HM Ω := h.std.stand.modU
-  have hΩg : Disconnected.AschTight.HypOmegaGen Ω := Q3T7.modU_toGen3 hΩ
+  have hΩg : Disconnected.AschTight.HypOmegaGen Ω := Q3T6D.hypGen_of_modU hΩ
   have hK : K ∈ Ω := h.std.stand.mem
   have hz : IsUniqueInvolution K z := h.std.hz
   have hu2 : u * u = 1 := h.hu2
@@ -40,7 +42,7 @@ theorem Hyp21.zt_of_not_sectionConnected (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W
   have hIH : Uniform.IH8T 3 1 (Nat.card G) := h.std.stand.ih
   have h3s : Q3T8.Asc77.T3.Thm3SectBelow (Nat.card G) :=
     Q3T7E.thm3SectBelow3_of_ih hBelow
-  have hcA : IsPGroup 2 (Subgroup.zpowers u) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+  have hcA : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_two_zpowers_of_sq hu2
   obtain ⟨J', R, R', T, T', x, y, hJ'tw, hJ'ne, hJ't, hF⟩ := h.exists_frame
   have hJΩ : J ∈ Ω := h.hJ.1
   have hJ'Ω : J' ∈ Ω := hJ'tw.1
@@ -116,7 +118,7 @@ theorem Hyp21.zt_of_not_sectionConnected (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W
   have hT'N : T' ≤ Subgroup.normalizer ((ExactLayer.exactCore u J : Subgroup G) : Set G) :=
     fun s hs => mem_normalizer_iff_conjSub_eq.mpr (by
       have h6 := ExactLayer.exactCore_conjSub s u J
-      rw [Balance.Bootstrap.conj_eq_of_mem_centralizer_singleton (hF.le_centralizer_u.2 hs),
+      rw [t_conj_of_mem_C (hF.le_centralizer_u.2 hs),
         mem_normalizer_iff_conjSub_eq.mp (hJ'NJ (hF.hT'.1 hs))] at h6
       exact h6.symm)
   have hmemΛ : ∀ {M : Subgroup G}, M ∈ ExactLayer.tqMembers Ω u →

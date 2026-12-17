@@ -18,22 +18,8 @@ section Embed
 
 variable {K L : Type} [Field K] [Field L]
 
-theorem formJ_map_hom (f : K →+* L) :
-    (fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K).map f =
-      fromBlocks 0 1 (-1) 0 := by
-  rw [fromBlocks_map]
-  congr 1
-  · exact Matrix.map_zero _ (map_zero f)
-  · exact Matrix.map_one _ (map_zero f) (map_one f)
-  · rw [Matrix.map_neg _ (map_neg f), Matrix.map_one _ (map_zero f) (map_one f)]
-  · exact Matrix.map_zero _ (map_zero f)
-
-theorem map_mem_statedSp (f : K →+* L) {g : GL (Fin 2 ⊕ Fin 2) K} (hg : g ∈ StatedSp 2 K) :
-    Matrix.GeneralLinearGroup.map f g ∈ StatedSp 2 L :=
-  CFSG.Open.StatedAPI.map_mem_statedSp f hg
-
 @[expose] noncomputable def embedSp (f : K →+* L) : StatedSp 2 K →* StatedSp 2 L where
-  toFun g := ⟨Matrix.GeneralLinearGroup.map f g, map_mem_statedSp f g.2⟩
+  toFun g := ⟨Matrix.GeneralLinearGroup.map f g, RankThree.PartTwo.Sec6.BThreeCensus.map_mem_statedSp_two f g.2⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' _ _ := Subtype.ext (map_mul _ _ _)
 
@@ -61,16 +47,6 @@ end Embed
 section Comm
 
 variable {F : Type} [Field F]
-
-theorem fieldSp_mul_conjSp (σ : F ≃+* F) (A : gsp 2 F) :
-    fieldSp 2 F σ * conjSp 2 F A = conjSp 2 F (gspFieldMap σ A) * fieldSp 2 F σ := by
-  refine MulEquiv.ext fun g => ?_
-  apply Subtype.ext
-  change glFieldEquiv (Fin 2 ⊕ Fin 2) σ ((A : GL (Fin 2 ⊕ Fin 2) F) * g *
-      (A : GL (Fin 2 ⊕ Fin 2) F)⁻¹) =
-    glFieldEquiv (Fin 2 ⊕ Fin 2) σ A * glFieldEquiv (Fin 2 ⊕ Fin 2) σ g *
-      (glFieldEquiv (Fin 2 ⊕ Fin 2) σ A)⁻¹
-  rw [map_mul, map_mul, map_inv]
 
 theorem conjSp_scalarGsp (b : Fˣ) : conjSp 2 F (scalarGsp b) = 1 := by
   refine MulEquiv.ext fun g => ?_

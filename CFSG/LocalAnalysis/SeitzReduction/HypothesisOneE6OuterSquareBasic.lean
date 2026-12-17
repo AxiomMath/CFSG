@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneE6OuterBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -8,7 +10,7 @@ namespace CFSG.SeitzReduction
 
 open Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
-open CFSG.LieType.Chevalley (mulAut_conj_injective_of_center_eq_bot mulAut_mul_conj_mul_inv)
+open CFSG.LieType.Chevalley (mulAut_conj_injective_of_center_eq_bot)
 open CFSG.LieType.Chevalley.E6SecondGraphFull (SecondGraphFullCentralizer)
 open scoped commutatorElement
 
@@ -161,7 +163,7 @@ theorem sq_ne_of_commutator_rigid {G : Type*} [Group G] {C J : Subgroup G} {P t 
     rw [map_mul, map_mul, hresψ] at h1
     change MulAut.conj ⁅(u : J), (v : J)⁆ * resH b = resH b * MulAut.conj ⁅(u : J), (v : J)⁆ at h1
     have h3 : MulAut.conj (resH b ⁅(u : J), (v : J)⁆) = MulAut.conj ⁅(u : J), (v : J)⁆ := by
-      rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
     exact mulAut_conj_injective_of_center_eq_bot hZJ h3
   obtain ⟨y, hyt, φ, hyφ⟩ := (hrange (resH b)).1 ⟨_, rfl⟩
   have hinn : resH b ∈ inner J := by
@@ -201,7 +203,7 @@ theorem sq_ne_of_commutator_rigid {G : Type*} [Group G] {C J : Subgroup G} {P t 
     rw [hwη'] at h1
     exact Subtype.ext h1.symm
   have hcomm' : Commute η (MulAut.conj (⟨y', hJC y'.2⟩ : C)) := by
-    have h1 := mulAut_mul_conj_mul_inv η (⟨y', hJC y'.2⟩ : C)
+    have h1 := Fischer.mul_conj_mul_inv η (⟨y', hJC y'.2⟩ : C)
     rw [hηJ y'] at h1
     calc η * MulAut.conj (⟨y', hJC y'.2⟩ : C) =
         (η * MulAut.conj (⟨y', hJC y'.2⟩ : C) * η⁻¹) * η := by group
@@ -261,7 +263,7 @@ theorem noNormalZ4OrZ2xZ4_inf_centralizer_xi_of_sq_ne {G : Type*} [Group G] {C J
     rwa [sup_inf_centralizer_conj_eq hZJ hfixA hIA] at h
   have hkerH : ∀ z : ZH, resH z = 1 → (z : MulAut C) = 1 ∨ (z : MulAut C) = η := by
     intro z hz
-    refine eq_one_or_eq_of_mem_zpowers hη2 ?_
+    refine mem_zpowers_of_sq hη2 ?_
     rw [← hker]
     exact ⟨Subgroup.inclusion hZHZ z, hz, rfl⟩
   intro B hB hiso

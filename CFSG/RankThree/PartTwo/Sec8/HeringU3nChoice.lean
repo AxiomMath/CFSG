@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofTools
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -61,8 +62,8 @@ theorem exists_choice_of_sec8Std (h45 : Sec4.Item4_5) (hKB : KF83KBarTwo)
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) with hKdef
   set E := Subgroup.closure ({c, a, d} : Set G) with hEdef
   have hEA : E ≤ A := closure_le_of_sec8Std h
-  have hE3 : IsPGroup 3 E := (Sec5.isPGroup_of_isElemAbelian hAe).to_le hEA
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hE3 : IsPGroup 3 E := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe).to_le hEA
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hAL : A ≤ Subgroup.normalizer (L : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 hG hAe h.mem_A h.ne_one L
       h.mem_thetaComponentsAt
@@ -136,7 +137,7 @@ theorem exists_choice_of_sec8Std (h45 : Sec4.Item4_5) (hKB : KF83KBarTwo)
         ∃ g ∈ Subgroup.normalizer (U : Set SL(2, F)), g * u * g⁻¹ = v := by
     intro U hU
     have hfac : (Nat.card SL(2, F)).factorization 2 = 3 * n := by
-      have := factorization_two_mul (a := 1) (b := Nat.card F ^ 2 - 1) (m := 3 * n) odd_one hr
+      have := LocalAnalysis.AltEvenCenter.factorization_two_eq (m := 1) (u := Nat.card F ^ 2 - 1) (a := 3 * n) odd_one hr
       rw [hH]
       simpa using this
     obtain ⟨hE, -, hT⟩ := KFacts.sylow_two_sl2 (Sylow.ofCard U (by rw [hU, hfac]))
@@ -158,7 +159,7 @@ theorem exists_choice_of_sec8Std (h45 : Sec4.Item4_5) (hKB : KF83KBarTwo)
       (hsyl U hU).1.2 x hx⟩)
     hTIsl (fun U hU u hu hu1 v hv hv1 => (hsyl U hU).2 u hu v hv hu1 hv1) hE3 (hEA.trans hAK)
     (hEA.trans hAN) hTK hT2 hT1 hT.2.2
-  have hmod := Sec6.card_inf_centralizer_modEq (p := 3) hE3 hES
+  have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq (p := 3) hE3 hES
   have h2mod : Nat.card S ≡ 2 [MOD 3] := by
     rw [hScard]
     exact two_pow_three_mul_odd_mod hd.odd

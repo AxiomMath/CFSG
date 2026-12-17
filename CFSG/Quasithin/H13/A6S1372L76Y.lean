@@ -5,6 +5,9 @@ public import CFSG.Quasithin.H13.A6S13812
 public import CFSG.Quasithin.H13.A6Set14
 public import CFSG.Quasithin.Background.GoldschmidtS146RBend1
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -22,23 +25,10 @@ theorem t0_c012 : (swap (0 : Fin 6) 1 * swap 4 5) * (swap 0 1 * swap 1 2) *
     (swap (0 : Fin 6) 1 * swap 1 2) ∈ S14.C3 ∧ (swap (0 : Fin 6) 1 * swap 1 2) ^ 3 = 1 := by
   decide +kernel
 
-theorem mul_pow_mem {G : Type*} [Group G] {D : Subgroup G} {g d : G}
-    (hg : g ∈ Subgroup.normalizer (D : Set G)) (hd : d ∈ D) (n : ℕ) :
-    (g ^ n)⁻¹ * (g * d) ^ n ∈ D := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e : (g ^ (n + 1))⁻¹ * (g * d) ^ (n + 1) =
-        g⁻¹ * ((g ^ n)⁻¹ * (g * d) ^ n) * g⁻¹⁻¹ * d := by
-      rw [pow_succ g n, pow_succ (g * d) n]
-      group
-    rw [e]
-    exact D.mul_mem ((Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) _).mp ih) hd
-
 theorem mem_of_mul_pow_odd {G : Type*} [Group G] {C : Subgroup G} {y c : G}
     (hy : y ∈ Subgroup.normalizer (C : Set G)) (hc : c ∈ C) {j m : ℕ} (hyj : y ^ 2 ^ j = 1)
     (hm : Odd m) (hyc : (y * c) ^ m = 1) : y ∈ C := by
-  have h1 := mul_pow_mem hy hc m
+  have h1 := ABGTheoremB.inv_pow_mul_pow_mem hy hc m
   rw [hyc, mul_one, inv_mem_iff] at h1
   rcases Nat.eq_zero_or_pos j with rfl | hj
   · rw [pow_zero, pow_one] at hyj
@@ -144,7 +134,7 @@ theorem le_normalizer_of_plus (h37 : A37ForSQTK) (h38 : A38ForSQTK) {X : Subgrou
         ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))), N.Normal → Group.IsSolvable ↥N → N = ⊥) :
     H ≤ Subgroup.normalizer (K : Set G) := by
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hN := normal_conjClosure_of_pCoreOf_ne_bot S.h13.qtke S.h13.simple S.h13.nonabelian h37 h38
     hH.1.2 hTs hK
   have hT := T_le_normalizer_of_plus hH P hK hXK hrad
@@ -172,7 +162,7 @@ theorem l0_le_centralizerMod (hhat : IsHatA6 L) {K : Subgroup G}
     A6L76Y.conj_mem_centralizerMod (Subgroup.le_normalizer hl) (hL1K hl) hc
   have hTC : ∀ t ∈ T, ∀ c ∈ C, t * c * t⁻¹ ∈ C := fun t ht c hc =>
     A6L76Y.conj_mem_centralizerMod (S.T_le_normalizer_L1 ht) (hTK ht) hc
-  have hL1NC : S.L1 ≤ Subgroup.normalizer (C : Set G) := A5.le_normalizer_of_forall_conj_mem hL1C
+  have hL1NC : S.L1 ≤ Subgroup.normalizer (C : Set G) := CFSG.le_normalizer_of_conj hL1C
   have hX₂X : X₂ ≤ X := fun y hy => ((S14.mem_K4pre (S := S)).1 hy).1
   have hX₂2 : IsPGroup 2 X₂ := P.isPGroup_K4pre
   have hXX₂ : ∀ x ∈ X, ∀ y ∈ X₂, x * y * x⁻¹ ∈ X₂ := by
@@ -400,7 +390,7 @@ theorem le_normalizer_l0_of {H : Subgroup G} (hH : H ∈ S.Hz) {K : Subgroup G}
   have hPT : pCoreOf 2 K ≤ T :=
     ((GoldS146R.inf_pCoreOf_eq_of_mem_cComp hK).symm.le.trans inf_le_right).trans
       (pCoreOf_le_of_sylow S.h13.sylow hTH)
-  refine A5.le_normalizer_of_forall_conj_mem fun k hk y hy => ?_
+  refine CFSG.le_normalizer_of_conj fun k hk y hy => ?_
   have hkP : k ∈ Subgroup.normalizer (pCoreOf 2 K : Set G) := le_normalizer_pCoreOf 2 K hk
   induction hy using Subgroup.closure_induction with
   | mem w hw =>

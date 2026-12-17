@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.OrthOuterThreeAux.Symp
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerLift
 public import CFSG.RankThree.PartOne.KC.SymplecticNoninnerPlaneDescent
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -390,7 +391,7 @@ theorem outerFields_psp_odd {ℓ f r p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) 
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact pow_ne_zero f hℓ.ne_zero)
   have O := CFSG.RankThree.PartOne.KCSpComm.spOuter hℓ hf hr hK
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have : NeZero r := ⟨by omega⟩
   intro D hD hDc hDin
   have hEel : CFSG.IsElementaryAbelian p D :=
@@ -407,7 +408,7 @@ theorem outerFields_psp_odd {ℓ f r p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) 
     have hcap' : Nat.card ↥(D ⊓ innerAut (StatedProj (StatedSp r K))) = p := hcap
     rw [hbot, Subgroup.card_bot] at hcap'
     exact hp.one_lt.ne hcap'
-  obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
   obtain ⟨hpf, σ, hσ, h, -, hxh⟩ :=
     CFSG.RankThree.PartOne.KCSpComm.noninner_element_data O hp hp2 (A := D) hxD hxin
   have hrq : ¬ (r = 2 ∧ ℓ ^ f = 2) := fun ⟨_, h2⟩ => by

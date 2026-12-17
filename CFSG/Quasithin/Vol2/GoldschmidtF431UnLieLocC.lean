@@ -59,7 +59,7 @@ theorem exists_conj_z1 {p q : K} (hp : h.bar p = p) (hq : h.bar q = q) (hpq : p 
     inv_mem (miyamotoN1_le_gramSU h hN.1)
   refine ⟨⟨_, hG⟩, ?_, ?_⟩
   · rw [cent_z2X h]
-    exact Subgroup.mem_subgroupOf.2 (mem_sup_right hNF)
+    exact Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_right hNF)
   · have e := miyamotoN1Hom_conj_z1 h m
     show (miyamotoN1Hom h m)⁻¹ * ((z1X h : Xg h) : GL (Fin 4) K) *
       ((miyamotoN1Hom h m)⁻¹)⁻¹ = _

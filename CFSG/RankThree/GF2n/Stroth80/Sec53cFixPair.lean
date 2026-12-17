@@ -44,7 +44,7 @@ theorem sec53c_card_vone_eq (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
   have hrM : r ∈ M := hc.Rt_le_M t hr
   have hsM : s ∈ M := hc.Rt_le_M t hsR
   have hVh : conjSubgroup (h : G) (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem h.2)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem h.2)
   have h1B : conjSubgroup ((1 : ↥(Rt M (LB M Q B) t)) : G) B = B := conjSubgroup_one B
   have e1 : Q ⊓ QB (conjSubgroup (h : G) B) = Q ⊓ QB B :=
     sec8_inf_QB_eq_of_sup_eq (hc.conj_of_mem hhM) hc (by rw [hp₁, h1B])
@@ -55,7 +55,7 @@ theorem sec53c_card_vone_eq (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
       Vone Q B (conjSubgroup s B) (Vt M (LB M Q B) B Z t)
     rw [sec8_conj_Vone (hc.conj_Q_eq hhM) hVh, ← conjSubgroup_mul]
     simp only [Vone, e1, e2]
-  rw [← hconj, card_conjSubgroup]
+  rw [← hconj, natCard_conjSubgroup]
 
 theorem sec53c_prod_of_vone_ne (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (h51 : Stroth51Statement) (hc : Ctx M Q Z B) {n : ℕ} {t r : G} (hs : Sec5Hyp hc n t)

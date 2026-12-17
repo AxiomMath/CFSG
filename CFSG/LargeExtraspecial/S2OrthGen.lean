@@ -2,6 +2,13 @@ module
 
 public import CFSG.LargeExtraspecial.S2OrthLevi
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -33,16 +40,9 @@ theorem exists_hyperbolic_partner (hq : q.polarBilin.Nondegenerate) {F : Submodu
   obtain ⟨y, hyF, hyp⟩ := exists_mem_perp_polar_eq_one hq hF hpF hp0
   refine ⟨y + q y • p, Submodule.add_mem _ hyF (Submodule.smul_mem _ _ hpF), ?_, ?_⟩
   · rw [map_add_eq, map_smul_zmod2, hp, mul_zero, add_zero, polar_smul_right, hyp,
-      smul_eq_mul, mul_one, zmod2_add_self]
+      smul_eq_mul, mul_one, Quasithin.G11.g12_add_self]
   · rw [polar_add_right, polar_smul_right, polar_self_eq_zero, smul_zero, add_zero, polar_comm,
       hyp]
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem mem_span_pair_cases {c d w : V} (hw : w ∈ Submodule.span (ZMod 2) {c, d}) :
-    w = 0 ∨ w = c ∨ w = d ∨ w = c + d := by
-  obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hw
-  rcases zmod2_eq_zero_or_eq_one a with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one b with rfl | rfl <;> simp
 
 theorem eq_one_of_commSpace_le_span (hq : q.polarBilin.Nondegenerate) {y : V ≃ₗ[ZMod 2] V}
     (hy : y ∈ omegaGroup q hq) {e : V} (he : commSpace y ≤ (ZMod 2) ∙ e) : y = 1 := by
@@ -128,15 +128,15 @@ theorem mem_radGen_of_finrank_two (hq : q.polarBilin.Nondegenerate) {F : Submodu
       (by rw [polar_add_left, polar_self_eq_zero, polar_comm, hex, add_zero]) hqe
     have h1' := CFSG.ClassicalGroups.Orthogonal.eichler_eq_reflect_mul_reflect h2 hu2
       (by rw [polar_add_left, polar_self_eq_zero, he'x, zero_add]) hqx
-    rw [show e + (e + x) = x by rw [← add_assoc, vec_add_self, zero_add]] at h1
-    rw [show x + (x + e') = e' by rw [← add_assoc, vec_add_self, zero_add]] at h1'
+    rw [show e + (e + x) = x by rw [← add_assoc, f2_add_self, zero_add]] at h1
+    rw [show x + (x + e') = e' by rw [← add_assoc, f2_add_self, zero_add]] at h1'
     have hsplit : reflect q e * reflect q e' =
         (reflect q e * reflect q x) * (reflect q x * reflect q e') := by
       rw [mul_assoc, ← mul_assoc (reflect q x), CFSG.ClassicalGroups.Orthogonal.reflect_mul_self,
         one_mul]
     have hx0 : ∀ z, z ∈ perp q K → z + x ≠ 0 := by
       intro z hz h
-      have hzx : z = x := by rw [add_eq_zero_iff_eq_neg, vec_neg] at h; exact h
+      have hzx : z = x := by rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at h; exact h
       have : polar q x p = 1 := by
         rw [hxdef, polar_add_left, polar_self_eq_zero, polar_comm, hpp₁, zero_add]
       rw [← hzx, polar_comm] at this
@@ -153,7 +153,7 @@ theorem mem_radGen_of_finrank_two (hq : q.polarBilin.Nondegenerate) {F : Submodu
     · rw [add_comm]; exact hx0 e' he'
   have hrefl : ∀ e : V, e ∈ perp q K → q e = 1 → ∀ k ∈ K, reflect q e k = k := by
     intro e he hqe k hk
-    rw [CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqe, hpolK k hk e he,
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hqe, hpolK k hk e he,
       zero_smul, add_zero]
   have hcc : polar q c c = 0 := polar_self_eq_zero q c
   have hdd : polar q d d = 0 := polar_self_eq_zero q d
@@ -184,7 +184,7 @@ theorem mem_radGen_of_finrank_two (hq : q.polarBilin.Nondegenerate) {F : Submodu
       exfalso
       refine absurd (eq_one_of_commSpace_le_span hq hy.1 (hcomm (c + d) fun a b => ?_)) ?_
       · rw [map_add, map_smul, map_smul, h, h']
-        exact Submodule.mem_span_singleton.mpr ⟨a + b, by rw [vec_sub]; module⟩
+        exact Submodule.mem_span_singleton.mpr ⟨a + b, by rw [e_sub]; module⟩
       · intro h1
         have hc' : y c = c := by rw [h1]; rfl
         rw [hc'] at h
@@ -195,20 +195,20 @@ theorem mem_radGen_of_finrank_two (hq : q.polarBilin.Nondegenerate) {F : Submodu
       have e1 : q d = q c := by rw [← h, hqyc]
       have hqc : q c = 1 := by
         have e2 : q (c + d) = q d := by rw [← h', hqyd]
-        rw [hqcd, e1, zmod2_add_self, zero_add] at e2
+        rw [hqcd, e1, Quasithin.G11.g12_add_self, zero_add] at e2
         exact e2.symm
       have hqd : q d = 1 := by rw [e1, hqc]
       have : y = reflect q c * reflect q d := by
         refine hext _ _ (fun k hk => ?_) ?_ ?_
         · rw [mul_apply_eq_comp, hrefl d hdK hqd k hk, hrefl c hcK hqc k hk, hyK k hk]
         · rw [h, mul_apply_eq_comp,
-            CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqd,
-            CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqc, hcd, one_smul,
-            polar_add_left, hcc, hdc', zero_add, one_smul, add_comm c d, add_assoc, vec_add_self,
+            LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hqd,
+            LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hqc, hcd, one_smul,
+            polar_add_left, hcc, hdc', zero_add, one_smul, add_comm c d, add_assoc, f2_add_self,
             add_zero]
         · rw [h', mul_apply_eq_comp,
-            CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqd,
-            CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqc, hdd, zero_smul,
+            LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hqd,
+            LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hqc, hdd, zero_smul,
             add_zero, hdc', one_smul, add_comm]
       rw [this]
       exact hrot c d hcK hdK hqc hqd
@@ -219,20 +219,20 @@ theorem mem_radGen_of_finrank_two (hq : q.polarBilin.Nondegenerate) {F : Submodu
       have e1 : q c = q d := by rw [← h', hqyd]
       have hqc : q c = 1 := by
         have e2 : q (c + d) = q c := by rw [← h, hqyc]
-        rw [hqcd, ← e1, zmod2_add_self, zero_add] at e2
+        rw [hqcd, ← e1, Quasithin.G11.g12_add_self, zero_add] at e2
         exact e2.symm
       have hqd : q d = 1 := by rw [← e1, hqc]
       have : y = reflect q d * reflect q c := by
         refine hext _ _ (fun k hk => ?_) ?_ ?_
         · rw [mul_apply_eq_comp, hrefl c hcK hqc k hk, hrefl d hdK hqd k hk, hyK k hk]
         · rw [h, mul_apply_eq_comp,
-            CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqc,
-            CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqd, hcc, zero_smul,
+            LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hqc,
+            LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hqd, hcc, zero_smul,
             add_zero, hcd, one_smul]
         · rw [h', mul_apply_eq_comp,
-            CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqc,
-            CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqd, hdc', one_smul,
-            polar_add_left, hdd, hcd, zero_add, one_smul, add_comm d c, add_assoc, vec_add_self,
+            LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hqc,
+            LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hqd, hdc', one_smul,
+            polar_add_left, hdd, hcd, zero_add, one_smul, add_comm d c, add_assoc, f2_add_self,
             add_zero]
       rw [this]
       exact hrot d c hdK hcK hqd hqc
@@ -296,7 +296,7 @@ theorem radFix_le_closure (hq : q.polarBilin.Nondegenerate) {F : Submodule (ZMod
     rw [← htp]
     exact hconj hp₁F hp₁0 hp₁ (Subgroup.subset_closure (Or.inl ht)) ht
       (fun s hs => Subgroup.subset_closure (Or.inr hs))
-  rcases zmod2_eq_zero_or_eq_one (polar q p p') with h0 | h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (polar q p p') with h0 | h1
   · obtain ⟨p'', hp''F, hp'', hp''p, hp''p'⟩ :=
       exists_common_nonorth hq hF h3 hpF hp'F hp0 hp'0 hp hp'
     have hp''0 : p'' ≠ 0 := by

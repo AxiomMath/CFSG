@@ -128,7 +128,7 @@ theorem modOdd_pair_of_dichotomy [IsSimpleGroup G]
       · exact Or.inr (Or.inl ⟨hDt.trans h, hDr⟩)
     exact AschTight.S19M.factM3 p (D.exp i) Fact.out hp (D.tag i) (D.rank i) hT6 (D.admissible i)
   have hfin : Finite (compModel D i).K :=
-    ModelFacts.finite_modelUniv hp Fact.out (ih8_isFundTag_mf (D.isFundTag i)) (D.admissible i)
+    ModelFacts.finite_modelUniv hp Fact.out (isFundTag_modelFacts (D.isFundTag i)) (D.admissible i)
   have hzu : (⟨z, hzC'⟩ : ↥(Subgroup.centralizer ({C.e0} : Set G))) * ⟨u, huC'⟩ =
       ⟨u, huC'⟩ * ⟨z, hzC'⟩ := Subtype.ext C.comm_uz.symm
   have hτcomm : τ₁ * τ₂ = τ₂ * τ₁ := by

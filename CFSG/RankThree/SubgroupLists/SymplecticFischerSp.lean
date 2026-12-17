@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.SubgroupLists.SymplecticFischerOrth
 public import CFSG.Fischer.Classification.Recognition.CaseSp
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,8 +19,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace SpFischer
 
-open CFSG.Fischer.Classification.Recognition.SpU.Sp (b_symm exists_b_eq_one eq_one_of_ne_zero_zmod2
-  add_self_zmod2)
+open CFSG.Fischer.Classification.Recognition.SpU.Sp (exists_b_eq_one)
 
 variable {n : ℕ} {b : LinearMap.BilinForm (ZMod 2) (Fin n → ZMod 2)}
 
@@ -37,12 +40,12 @@ theorem eq_of_sympTransvectionGL_eq {v w : Fin n → ZMod 2} (hv : v ≠ 0)
     (h : sympTransvectionGL b halt v = sympTransvectionGL b halt w) : v = w := by
   obtain ⟨y, hy⟩ := exists_b_eq_one halt hnd hv
   have e := congrArg (fun g : GL (Fin n) (ZMod 2) => (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ y) h
-  simp only [sympTransvectionGL_mulVec, hy, one_smul] at e
+  simp only [Fischer.Classification.sympTransvectionGL_mulVec_aux, hy, one_smul] at e
   have e' : v = b y w • w := add_left_cancel e
   rcases eq_or_ne (b y w) 0 with h0 | h1
   · rw [h0, zero_smul] at e'
     exact absurd e' hv
-  · rwa [eq_one_of_ne_zero_zmod2 h1, one_smul] at e'
+  · rwa [zmod_two_eq_one h1, one_smul] at e'
 
 theorem sympTransvectionGL_commute {v w : Fin n → ZMod 2} (hvw : b v w = 0) :
     sympTransvectionGL b halt v * sympTransvectionGL b halt w =
@@ -50,8 +53,8 @@ theorem sympTransvectionGL_commute {v w : Fin n → ZMod 2} (hvw : b v w = 0) :
   have hwv : b w v = 0 := by rw [b_symm halt]; exact hvw
   refine Units.ext (Matrix.ext_of_mulVec_single fun i => ?_)
   rw [Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-    sympTransvectionGL_mulVec, sympTransvectionGL_mulVec, sympTransvectionGL_mulVec,
-    sympTransvectionGL_mulVec]
+    Fischer.Classification.sympTransvectionGL_mulVec_aux, Fischer.Classification.sympTransvectionGL_mulVec_aux, Fischer.Classification.sympTransvectionGL_mulVec_aux,
+    Fischer.Classification.sympTransvectionGL_mulVec_aux]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hvw, hwv,
     mul_zero, add_zero]
   abel
@@ -114,10 +117,10 @@ theorem exists_antidiag_basis (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b 
   have a42 : b w₁ u₂ = 0 := by rw [hs]; exact h2w
   have a31 : b w₂' u₁ = 0 := by
     simp only [hw₂', LinearMap.BilinForm.add_left, LinearMap.BilinForm.smul_left, a11, hw₁,
-      mul_zero, add_zero, mul_one, add_self_zmod2]
+      mul_zero, add_zero, mul_one, two_add_self]
   have a34 : b w₂' w₁ = 0 := by
     simp only [hw₂', LinearMap.BilinForm.add_left, LinearMap.BilinForm.smul_left, a14, a44,
-      mul_zero, add_zero, mul_one, add_self_zmod2]
+      mul_zero, add_zero, mul_one, two_add_self]
   have a32 : b w₂' u₂ = 1 := by
     simp only [hw₂', LinearMap.BilinForm.add_left, LinearMap.BilinForm.smul_left, a12, a42, hw₂,
       mul_zero, add_zero]
@@ -218,7 +221,7 @@ theorem not_isPerfect_sp4 (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y 
       Subtype.ext ?_⟩
     simp [ψ, mul_assoc]
   have := hPf
-  have h1 := eq_one_of_isPerfect (Group.IsPerfect.ofSurjective hψ)
+  have h1 := perfect_hom_eq_one (Group.IsPerfect.ofSurjective hψ)
     (Equiv.Perm.sign.comp omegaPerm) rootInvolutionA
   rw [MonoidHom.comp_apply, omegaPerm_rootInvolutionA, Equiv.Perm.sign_swap (by decide)] at h1
   exact absurd h1 (by decide)
@@ -243,7 +246,7 @@ theorem fischerSpClique : FischerSpClique := by
     exact (not_isPerfect_sp4 halt hnd hP).elim
   obtain ⟨u₁, u₂, u₃, h12, h13, h23, hind⟩ :=
     exists_isotropic_triple (n := 2 * m) halt hnd (by omega)
-  have hs := CFSG.Fischer.Classification.Recognition.SpU.Sp.b_symm halt
+  have hs := b_symm halt
   obtain ⟨hcinj, hc0⟩ := cliqueCoeff_spec
   set c : Fin 6 → ZMod 2 × ZMod 2 × ZMod 2 :=
     ![(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0), (1, 0, 1), (0, 1, 1)] with hcdef
@@ -268,9 +271,9 @@ theorem fischerSpClique : FischerSpClique := by
     simp only [hxdef, LinearMap.BilinForm.add_left, LinearMap.BilinForm.add_right,
       LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_right, halt, h12, h13, h23, h21,
       h31, h32, mul_zero, add_zero]
-  refine ⟨fun i => ⟨sympTransvectionGL b halt (x i), sympTransvectionGL_mem_fischerMatrixGroup _⟩,
+  refine ⟨fun i => ⟨sympTransvectionGL b halt (x i), Fischer.Classification.sympTransvectionGL_mem_fischerMatrixGroup_aux _⟩,
     fun i j h => hxinj (eq_of_sympTransvectionGL_eq halt hnd (hx0 i) (congrArg Subtype.val h)),
-    fun i => sympTransvectionGL_mem_fischerTransvections (hx0 i),
+    fun i => Fischer.Classification.sympTransvectionGL_mem_fischerTransvections_aux (hx0 i),
     fun i j => Subtype.ext (sympTransvectionGL_commute halt (hxorth i j))⟩
 
 theorem fischerSpCard : FischerSpCard := by
@@ -281,8 +284,8 @@ theorem fischerSpCard : FischerSpCard := by
   let F : {v : Fin (2 * m) → ZMod 2 // v ≠ 0} →
       {g : fischerMatrixGroup (fun A => ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y) //
         (g : GL (Fin (2 * m)) (ZMod 2)) ∈ fischerTransvections (fun x y => b x y) fun v => v ≠ 0} :=
-    fun v => ⟨⟨sympTransvectionGL b halt v, sympTransvectionGL_mem_fischerMatrixGroup _⟩,
-      sympTransvectionGL_mem_fischerTransvections v.2⟩
+    fun v => ⟨⟨sympTransvectionGL b halt v, Fischer.Classification.sympTransvectionGL_mem_fischerMatrixGroup_aux _⟩,
+      Fischer.Classification.sympTransvectionGL_mem_fischerTransvections_aux v.2⟩
   have hF : Function.Injective F := fun v w h => Subtype.ext (eq_of_sympTransvectionGL_eq halt hnd
     v.2 (congrArg (fun g => (g.1 : GL (Fin (2 * m)) (ZMod 2))) h))
   have hle := Nat.card_le_card_of_injective F hF

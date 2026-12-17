@@ -16,41 +16,6 @@ section Conj
 
 variable {A : Type*} [Group A]
 
-private theorem map_conj_one (K : Subgroup A) : K.map (MulAut.conj (1 : A)).toMonoidHom = K := by
-  ext x
-  simp
-
-private theorem map_conj_of_mem {K : Subgroup A} {s : A} (hs : s ∈ K) :
-    K.map (MulAut.conj s).toMonoidHom = K := by
-  refine le_antisymm ?_ fun x hx => ⟨s⁻¹ * x * s, K.mul_mem (K.mul_mem (K.inv_mem hs) hx) hs, ?_⟩
-  · rintro _ ⟨k, hk, rfl⟩
-    simpa [MulAut.conj_apply] using K.mul_mem (K.mul_mem hs hk) (K.inv_mem hs)
-  · simp [MulAut.conj_apply, mul_assoc]
-
-private theorem mem_normalizer_of_map_conj_eq {K : Subgroup A} {s : A}
-    (h : K.map (MulAut.conj s).toMonoidHom = K) : s ∈ normalizer (K : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hmem : s * x * s⁻¹ ∈ K.map (MulAut.conj s).toMonoidHom :=
-      ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    rwa [h] at hmem
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨k, hk, hkx⟩ := hx
-    have hkx' : s * k * s⁻¹ = s * x * s⁻¹ := by simpa [MulAut.conj_apply] using hkx
-    rw [mul_left_inj, mul_right_inj] at hkx'
-    exact hkx' ▸ hk
-
-private theorem map_conj_map_conj (K : Subgroup A) (x y : A) :
-    (K.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom =
-      K.map (MulAut.conj (x * y)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext g
-  simp [MulAut.conj_apply, mul_assoc]
-
 private theorem le_of_mem_conjSet {K N X : Subgroup A} (hKN : K ≤ N) (hX : X ∈ conjSet K N) :
     X ≤ N := by
   obtain ⟨n, hn, rfl⟩ := hX
@@ -60,7 +25,7 @@ private theorem le_of_mem_conjSet {K N X : Subgroup A} (hKN : K ≤ N) (hX : X �
 private theorem map_conj_mem_conjSet {K N X : Subgroup A} (hX : X ∈ conjSet K N) {x : A}
     (hx : x ∈ N) : X.map (MulAut.conj x).toMonoidHom ∈ conjSet K N := by
   obtain ⟨n, hn, rfl⟩ := hX
-  exact ⟨x * n, N.mul_mem hx hn, map_conj_map_conj K x n⟩
+  exact ⟨x * n, N.mul_mem hx hn, szz_map_conj_mul K x n⟩
 
 end Conj
 
@@ -142,14 +107,14 @@ theorem conjSet_eq_singleton_of_o4Plus
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLR' : L ≤ R := hLR.le
   have hL1 : L ≠ ⊥ :=
-    (Subgroup.nontrivial_iff_ne_bot L).mp (MinDegLow.nontrivial_of_isQuasisimple hL.2.2)
+    (Subgroup.nontrivial_iff_ne_bot L).mp (CGT.Foote82.nontrivial_of_isQuasisimple_inh hL.2.2)
   have hconjL : ∀ y : MulAut W, L.map (MulAut.conj y).toMonoidHom ≠ ⊥ := fun y h =>
     hL1 ((Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj y).injective).mp h)
   have hfaith : ∀ g ∈ R, (∀ u ∈ commV R, g u = u) → g = 1 := by
     obtain ⟨K, _, _, -, π, hπ⟩ := hnat
     exact FFC.faithful_on_of_realizes (FFModel.nat_faithful _) hπ
   have hind := hsum.1
-  have hRmem : R ∈ conjSet R Y := ⟨1, Y.one_mem, (map_conj_one R).symm⟩
+  have hRmem : R ∈ conjSet R Y := ⟨1, Y.one_mem, (map_conj_one' R).symm⟩
   have hmeet : ∀ {X X' : Subgroup (MulAut W)}, X ∈ conjSet R Y → X' ∈ conjSet R Y → X ≠ X' →
       ∀ {B : Subgroup (MulAut W)}, B ≤ X → B ≤ X' → B = ⊥ := by
     intro X X' hX hX' hne B hBX hBX'
@@ -167,7 +132,7 @@ theorem conjSet_eq_singleton_of_o4Plus
     by_cases hXR : X = R
     · subst hXR
       exact Subgroup.le_normalizer hx
-    refine mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     by_contra hZR
     have hZ := map_conj_mem_conjSet hRmem (le_of_mem_conjSet hRY hX hx)
     refine hcommR (eq_bot_iff.mpr fun u hu => ?_)
@@ -185,7 +150,7 @@ theorem conjSet_eq_singleton_of_o4Plus
         exact Subgroup.map_le_iff_le_comap.mp (le_iSup₂_of_le
           (f := fun X (_ : X ∈ conjSet R Y) => X) _ (map_conj_mem_conjSet hX hg) le_rfl)
       · exact le_iSup₂_of_le (f := fun g (_ : g ∈ Y) => M.map (MulAut.conj g).toMonoidHom) 1
-          Y.one_mem (map_conj_one M).ge
+          Y.one_mem (map_conj_one' M).ge
     have hRn : (R.subgroupOf M).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hRM).mpr (iSup₂_le hnormR)
     exact CFSG.Open.IsSubnormal.step hRM hRn
@@ -199,7 +164,7 @@ theorem conjSet_eq_singleton_of_o4Plus
     have hfin : (conjSet L T).Finite :=
       ((T : Set (MulAut W)).toFinite.image fun n => L.map (MulAut.conj n).toMonoidHom).subset
         fun X ⟨n, hn, hX⟩ => ⟨n, hn, hX.symm⟩
-    have hL0 : L ∈ conjSet L T := ⟨1, T.one_mem, (map_conj_one L).symm⟩
+    have hL0 : L ∈ conjSet L T := ⟨1, T.one_mem, (map_conj_one' L).symm⟩
     have hLT : ∀ s ∈ T, L.map (MulAut.conj s).toMonoidHom = L ∨
         L.map (MulAut.conj s).toMonoidHom = L.map (MulAut.conj t).toMonoidHom := by
       intro s hs
@@ -210,9 +175,9 @@ theorem conjSet_eq_singleton_of_o4Plus
       omega
     have hSN : T ⊓ R ≤ normalizer (L : Set (MulAut W)) := by
       intro s hs
-      refine mem_normalizer_of_map_conj_eq ((hLT s hs.1).resolve_right fun h => ?_)
+      refine mem_normalizer_of_map_conj_eq' ((hLT s hs.1).resolve_right fun h => ?_)
       have hle : L.map (MulAut.conj t).toMonoidHom ≤ R :=
-        h ▸ (Subgroup.map_mono hLR').trans (map_conj_of_mem hs.2).le
+        h ▸ (Subgroup.map_mono hLR').trans (map_conj_self_of_mem hs.2).le
       exact hconjL t (hmeet hRmem hRtmem (Ne.symm hRt) hle (Subgroup.map_mono hLR'))
     exact kO4PlusSwap_holds W R L (T ⊓ R) e hnat hL.2.2 hLR
       (F6.isSylowIn_inf_of_isSubnormal hRsub hT) hSN

@@ -15,15 +15,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private lemma le_normalizer_map_subtype_of_normal {M : Subgroup G} (X : Subgroup M)
-    [hX : X.Normal] :
-    M ≤ Subgroup.normalizer ((X.map M.subtype : Subgroup G) : Set G) := by
-  have hXsub : (X.map M.subtype).subgroupOf M = X :=
-    Subgroup.comap_map_eq_self_of_injective M.subtype_injective X
-  rw [← Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le X), hXsub]
-  exact hX
-
-omit [Finite G] in
 private lemma exists_mul_pow_of_le_normalizer {N Q : Subgroup G}
     (hQN : Q ≤ Subgroup.normalizer (N : Set G)) {n : G} (hn : n ∈ N) {q : G} (hq : q ∈ Q) :
     ∀ k : ℕ, ∃ n' ∈ N, (n * q) ^ k = n' * q ^ k := by
@@ -62,7 +53,7 @@ theorem coe_sup_eq_mul_of_two_p {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {H Q P 
   have hN2 : IsPGroup 2 N := hK2.map H.subtype
   have hNleH : N ≤ H := Subgroup.map_subtype_le K
   have hNnorm : H ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_map_subtype_of_normal K
+    LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype K
   have hQH : Q ≤ H := hQ.1
   have hQp : IsPGroup p Q := hQ.2.1
   have hTH : T ≤ H := hT.1
@@ -97,7 +88,7 @@ theorem coe_sup_eq_mul_of_two_p {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {H Q P 
     Sylow.coe_mapSurjective (QuotientGroup.mk'_surjective K) Qsyl
   have hHbar_solv : Group.IsSolvable Hbar := inferInstance
   have hcore2 : CFSG.pCore 2 Hbar = ⊥ :=
-    CFSG.HardMathSupport.Cooperstein.Coordinator.StarAux.pCore_quotient_pCore_eq_bot
+    SimsBaumann.sbl2cyc_pCore_quotient
   have hcorep : CFSG.pPrimeCore p Hbar = ⊥ := by
     set L : Subgroup Hbar := CFSG.pPrimeCore p Hbar
     have hLn : L.Normal := CFSG.pPrimeCore_normal
@@ -146,7 +137,7 @@ theorem coe_sup_eq_mul_of_two_p {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {H Q P 
   have hKQH_map : (K ⊔ QH).map H.subtype = N ⊔ Q := by
     rw [Subgroup.map_sup, hQHmap]
   have hHnormNQ : H ≤ Subgroup.normalizer ((N ⊔ Q : Subgroup G) : Set G) := by
-    have h := le_normalizer_map_subtype_of_normal (K ⊔ QH)
+    have h := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (K ⊔ QH)
     rwa [hKQH_map] at h
   have hQNnorm : Q ≤ Subgroup.normalizer (N : Set G) := hQH.trans hNnorm
   have hNQmul : ((N ⊔ Q : Subgroup G) : Set G) = (N : Set G) * (Q : Set G) :=
@@ -225,7 +216,7 @@ theorem isCharacteristicP_of_two_p {p : ℕ} [Fact p.Prime] {H : Subgroup G}
       · exact hqp
     have hNle : K.map H.subtype ≤ H := Subgroup.map_subtype_le K
     have hNnorm : H ≤ Subgroup.normalizer ((K.map H.subtype : Subgroup G) : Set G) :=
-      le_normalizer_map_subtype_of_normal K
+      LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype K
     have hNp : IsPGroup p (K.map H.subtype) := hKp.map H.subtype
     have hNbot : K.map H.subtype = ⊥ := h0 (K.map H.subtype) hNle hNnorm hNp
     have hKbot' : K = ⊥ :=

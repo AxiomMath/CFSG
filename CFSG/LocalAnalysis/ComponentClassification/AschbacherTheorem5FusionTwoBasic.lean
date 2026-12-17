@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5FusionBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
 
 public section
 

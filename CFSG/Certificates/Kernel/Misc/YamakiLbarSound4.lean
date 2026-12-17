@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.YamakiLbarSound3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -13,18 +19,6 @@ open CFSG.KD.Sp62 (MULF ONE)
 open CFSG.KC.Sp62 (MULF_lt pkMat_MULF pkMat_inj)
 
 variable {R Q W : ℕ → ℕ}
-
-theorem arr2_get0 (x y : Array ℕ) : (#[x, y] : Array (Array ℕ))[0]! = x := rfl
-
-theorem arr2_get1 (x y : Array ℕ) : (#[x, y] : Array (Array ℕ))[1]! = y := rfl
-
-theorem beq_self (x : ℕ) : Nat.beq x x = true := by rw [Nat.beq_eq]
-
-theorem beq_false {x y : ℕ} (h : ¬x = y) : Nat.beq x y = false := by
-  cases e : Nat.beq x y
-  · rfl
-  · rw [Nat.beq_eq] at e
-    exact absurd e h
 
 section Norm
 
@@ -44,7 +38,7 @@ theorem img_fold2 (T : Array (Array ℕ)) (Λ : ℕ → ℕ) {v : ℕ} (hv : v <
       intro J
       induction J with
       | nil => norm_num
-      | cons x J ihJ => exact xor_lt64 (vec_lt (crd_lt hc hv) _) ihJ
+      | cons x J ihJ => exact Certificates.Kernel.RouteCK.xor_lt64 (vec_lt (crd_lt hc hv) _) ihJ
     rw [List.foldr_cons, List.foldr_cons, ih, hJ m List.mem_cons_self, phiA_get _ hv,
       z6MulTab_psc hG hA hc (vec_lt (crd_lt hc hv) _) (hlt J)]
     rfl
@@ -104,7 +98,7 @@ theorem norm_v (hrep : repK Q = true) (hia : iaK Q = true) (hib : ibK Q = true)
         rw [hFk (t + 1) (by omega) hk, (hpar (t + 1) (by omega) hk).1,
           (hpar (t + 1) (by omega) hk).2, Nat.add_sub_cancel, ih _ (by omega) (by omega),
           himg_get _ p2, z6MulTab_psc hG hA hc (vec_lt (crd_lt hc (by omega)) _)
-            (vec_lt (pow_lt64 p2) _), ← xor_mulF, ← crd_succ hA hc (by omega)]
+            (vec_lt (Misc.Oq.two_pow_lt p2) _), ← xor_mulF, ← crd_succ hA hc (by omega)]
   have hFG : z6BuildF (z6MulTab ()) (enumA0 ()) (z6Img (z6MulTab ()) T v) =
       phiA Q (gOf (crd Q v) A B) :=
     ext64 hFs (size_phiA _) fun k hk => by rw [hFv k hk, phiA_get _ hk]
@@ -132,8 +126,8 @@ theorem norm_v (hrep : repK Q = true) (hia : iaK Q = true) (hib : ibK Q = true)
   rw [z6GsL_eq hG hA hc hg hl] at hN
   have hN0 := hN 0 (by simp)
   have hN1 := hN 1 (by simp)
-  rw [arr2_get0, arr2_get0, compA_phiA hc, compA_phiA hc] at hN0
-  rw [arr2_get1, arr2_get1, compA_phiA hc, compA_phiA hc] at hN1
+  rw [Co2SmithS.get2_zero, Co2SmithS.get2_zero, compA_phiA hc, compA_phiA hc] at hN0
+  rw [Co2SmithS.get2_one, Co2SmithS.get2_one, compA_phiA hc, compA_phiA hc] at hN1
   have hI0 := phiA_inj hc (MULF_lt _ _) (MULF_lt _ _) hN0
   have hI1 := phiA_inj hc (MULF_lt _ _) (MULF_lt _ _) hN1
   have hker : ∀ x < 64, 0 < x → MULF x (gOf (crd Q v) A B) ≠ 0 := by
@@ -188,10 +182,10 @@ theorem norm_v (hrep : repK Q = true) (hia : iaK Q = true) (hib : ibK Q = true)
     rw [← mul_assoc (pkMat 6 B) (pkMat 6 B), ← mul_assoc (pkMat 6 B * pkMat 6 B), hBm, one_mul,
       hSS']
   have ea := CFSG.KC.G2Three.allBelow_g2 hia (by norm_num) ua hua
-  rw [hA2, beq_self] at ea
+  rw [hA2, Nat.beq_refl] at ea
   simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at ea
   have eb := CFSG.KC.G2Three.allBelow_g2 hib (by norm_num) ub hub
-  rw [hB3, beq_self] at eb
+  rw [hB3, Nat.beq_refl] at eb
   simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at eb
   generalize Q (Nat.add 399 ua) = i at ea
   generalize Q (Nat.add 567 ub) = l at eb
@@ -235,7 +229,7 @@ theorem norm_v (hrep : repK Q = true) (hia : iaK Q = true) (hib : ibK Q = true)
     rw [trK_conj hker' (M := MULF (Q 0) (Q 11)) ?_]
     · exact htr0
     · rw [mulF_assoc (Q 0) (Q 11), hI1', ← mulF_assoc (Q 0), hI0', mulF_assoc]
-  rw [htr, beq_self, Bool.not_true, Bool.false_or] at hp
+  rw [htr, Nat.beq_refl, Bool.not_true, Bool.false_or] at hp
   have hρ' := CFSG.KC.G2Three.allBelow_g2 hp (by norm_num) ρ hρ
   have hρ'' : candG Q (W (Nat.add (Nat.mul 4 (57 * i + l)) ρ))
       (MULF (MULF (lbL Q s') A) (lbL Q s)) (MULF (MULF (lbL Q s') B) (lbL Q s))
@@ -243,7 +237,7 @@ theorem norm_v (hrep : repK Q = true) (hia : iaK Q = true) (hib : ibK Q = true)
         (MULF (MULF (lbL Q s') B) (lbL Q s))) = true := hρ'
   rw [← hrepc, ← hG'] at hρ''
   unfold candG at hρ''
-  rw [hI0', hI1', beq_self, beq_self, Bool.and_true, Bool.not_true, Bool.false_or] at hρ''
+  rw [hI0', hI1', Nat.beq_refl, Nat.beq_refl, Bool.and_true, Bool.not_true, Bool.false_or] at hρ''
   unfold witOK at hρ''
   simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hρ''
   generalize W (Nat.add (Nat.mul 4 (57 * i + l)) ρ) = w at hρ''
@@ -267,18 +261,18 @@ theorem z6NormCheck_of (hrep : repK Q = true) (hia : iaK Q = true) (hib : ibK Q 
   unfold z6NormCheck
   simp only [allLt_iff]
   intro ia hia' ib hib'
-  rw [enumL_get hG hA hc hg hl hia', enumL_get hG hA hc hg hl hib', arr2_get0, arr2_get1,
+  rw [enumL_get hG hA hc hg hl hia', enumL_get hG hA hc hg hl hib', Co2SmithS.get2_zero, Co2SmithS.get2_one,
     compA_phiA hc, compA_phiA hc, compA_phiA hc, ← phiA_one hc,
     decide_phiA hc (MULF_lt _ _) ONE_lt, decide_phiA hc (MULF_lt _ _) ONE_lt]
   have hAl := lbL_lt hl ia hia'
   have hBl := lbL_lt hl ib hib'
   by_cases ha : MULF (lbL Q ia) (lbL Q ia) = ONE
   swap
-  · rw [beq_false ha]
+  · rw [beq_f ha]
     rfl
   by_cases hb : MULF (MULF (lbL Q ib) (lbL Q ib)) (lbL Q ib) = ONE
   swap
-  · rw [beq_false hb]
+  · rw [beq_f hb]
     simp
   rw [Nat.beq_eq.mpr ha, Nat.beq_eq.mpr hb, Bool.not_true, Bool.false_or, Bool.false_or]
   have hsz : (z6EnumL ()).elems.size = 168 := hE.1
@@ -299,36 +293,36 @@ theorem z6NormCheck_of (hrep : repK Q = true) (hia : iaK Q = true) (hib : ibK Q 
   have hT0' : T[0]! = phiA Q ONE := by rw [hT0, phiA_one hc]
   have hT1 : T[1]! = phiA Q (lbL Q ia) := by
     have := hTn 0 (by norm_num)
-    rw [a0, b0, hT0', arr2_get0, compA_phiA hc, mulF_one hAl] at this
+    rw [a0, b0, hT0', Co2SmithS.get2_zero, compA_phiA hc, mulF_one hAl] at this
     exact this
   have hT2 : T[2]! = phiA Q (lbL Q ib) := by
     have := hTn 1 (by norm_num)
-    rw [a1, b1, hT0', arr2_get1, compA_phiA hc, mulF_one hBl] at this
+    rw [a1, b1, hT0', Co2SmithS.get2_one, compA_phiA hc, mulF_one hBl] at this
     exact this
   have hT3 : T[3]! = phiA Q (MULF (lbL Q ib) (lbL Q ia)) := by
     have := hTn 2 (by norm_num)
-    rw [a2, b2, hT1, arr2_get1, compA_phiA hc] at this
+    rw [a2, b2, hT1, Co2SmithS.get2_one, compA_phiA hc] at this
     exact this
   have hT4 : T[4]! = phiA Q (MULF (lbL Q ia) (lbL Q ib)) := by
     have := hTn 3 (by norm_num)
-    rw [a3, b3, hT2, arr2_get0, compA_phiA hc] at this
+    rw [a3, b3, hT2, Co2SmithS.get2_zero, compA_phiA hc] at this
     exact this
   have hT5 : T[5]! = phiA Q (MULF (lbL Q ib) (lbL Q ib)) := by
     have := hTn 4 (by norm_num)
-    rw [a4, b4, hT2, arr2_get1, compA_phiA hc] at this
+    rw [a4, b4, hT2, Co2SmithS.get2_one, compA_phiA hc] at this
     exact this
   have hT8 : T[8]! = phiA Q (MULF (lbL Q ib) (MULF (lbL Q ia) (lbL Q ib))) := by
     have := hTn 7 (by norm_num)
-    rw [a7, b7, hT4, arr2_get1, compA_phiA hc] at this
+    rw [a7, b7, hT4, Co2SmithS.get2_one, compA_phiA hc] at this
     exact this
   have hT9 : T[9]! = phiA Q (MULF (lbL Q ia) (MULF (lbL Q ib) (lbL Q ib))) := by
     have := hTn 8 (by norm_num)
-    rw [a8, b8, hT5, arr2_get0, compA_phiA hc] at this
+    rw [a8, b8, hT5, Co2SmithS.get2_zero, compA_phiA hc] at this
     exact this
   have hT14 : T[14]! =
       phiA Q (MULF (lbL Q ib) (MULF (lbL Q ia) (MULF (lbL Q ib) (lbL Q ib)))) := by
     have := hTn 13 (by norm_num)
-    rw [a13, b13, hT9, arr2_get1, compA_phiA hc] at this
+    rw [a13, b13, hT9, Co2SmithS.get2_one, compA_phiA hc] at this
     exact this
   rw [Bool.and_eq_true]
   refine ⟨?_, ?_⟩

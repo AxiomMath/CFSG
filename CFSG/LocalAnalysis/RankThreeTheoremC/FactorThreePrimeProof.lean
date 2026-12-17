@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614PrimeDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsB
 import CFSG.CGT.PushingUpLit.CGT6.EmbLayer
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -54,7 +55,7 @@ theorem kFactBlockFactorThreePrime_of_cgtBlock :
   intro X _ _ hK h3 hC T hT2 hTi
   by_contra hne
   have hKop : CFSG.Open.IsKGroup ↥(⊤ : Subgroup X) :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.isKGroup_of_subgroup
+    Open.IsKGroup.subgroup
       (CFSG.CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup hK) ⊤
   have hcore : CFSG.Open.pCoreOf 2 (⊤ : Subgroup X) = CFSG.pCore 2 X := by
     rw [CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_top_eq_pCore]

@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.ZMod.IntUnitsPower
 
 public section
 
@@ -92,12 +93,6 @@ variable (F : Matrix (Fin n) (Fin n) (ZMod 3)) (J : Subgroup (GL (Fin n) (ZMod 3
 @[expose] noncomputable def levSign : J →* ℤˣ :=
   letI := levAction F J hJ
   Equiv.Perm.sign.comp (MulAction.toPermHom J (Lev F))
-
-theorem units_eq_one_of_pow_odd {u : ℤˣ} {k : ℕ} (hk : Odd k) (h : u ^ k = 1) : u = 1 := by
-  rcases Int.units_eq_one_or u with rfl | rfl
-  · rfl
-  · rw [hk.neg_one_pow] at h
-    exact absurd h (by decide)
 
 theorem levSign_eq_one {a b : J} (hgen : Subgroup.closure ({a, b} : Set J) = ⊤)
     (hb : b ^ 3 = 1) (hab : (a * b) ^ 13 = 1) (g : J) : levSign F J hJ g = 1 := by

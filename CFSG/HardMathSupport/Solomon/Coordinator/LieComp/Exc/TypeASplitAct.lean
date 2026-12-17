@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TypeASplitConj
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,7 +17,7 @@ open Matrix CFSG.RankThree.Classical CFSG.RankThree.Classical2 CFSG.SectionRank.
   CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement MatrixGroups
 
-private theorem u3split_norm_conj {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
+public theorem u3split_norm_conj {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
     (P : CycFamily F s) (y : P.S 0) {g : G} (hg : g ∈ P.S 0) :
     (P.norm y : G) * g * (P.norm y : G)⁻¹ = (y : G) * g * (y : G)⁻¹ := by
   classical
@@ -53,16 +54,6 @@ private theorem u3split_norm_conj {G : Type*} [Group G] {F : G →* G} {s : ℕ}
         _ = (y : G) * g * (y : G)⁻¹ := by
           rw [hm_comm.eq.symm]
           group
-
-theorem cycFamily_norm_eq_self_of_eq_one {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
-    (P : CycFamily F s) (hs : s = 1) (y : P.S 0) : (P.norm y : G) = (y : G) := by
-  have : Subsingleton (ZMod s) := ZMod.subsingleton_iff.2 hs
-  have hdiag : P.diag y = Pi.mulSingle 0 (P.diag y 0) := by
-    funext k
-    rw [Subsingleton.elim k 0]
-    simp
-  rw [CycFamily.norm, MonoidHom.comp_apply, hdiag, P.mu_mulSingle]
-  simp
 
 theorem splitShape_of_twistKind_inner
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
@@ -216,7 +207,7 @@ theorem split_exists_hom_untwist
     intro c
     ext i j
     simp only [ι, Matrix.SpecialLinearGroup.map_apply_coe, 
-      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+      Matrix.map_apply, RingEquiv.toRingHom_eq_coe]
     exact (mem_fixSubfield σQ).1 (c i j).2
   have hιrange : ∀ Y : SL(ν, L), Matrix.SpecialLinearGroup.map σQ.toRingHom Y = Y →
       ∃ c : SL(ν, ↥K), ι c = Y := by
@@ -224,7 +215,7 @@ theorem split_exists_hom_untwist
     refine exists_map_eq_of_forall_mem_range K.subtype_injective Y fun i j => ?_
     have := congrArg (fun Z : SL(ν, L) => (Z : Matrix (Fin ν) (Fin ν) L) i j) hY
     simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
-      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at this
+      Matrix.map_apply, RingEquiv.toRingHom_eq_coe] at this
     exact ⟨⟨_, (mem_fixSubfield σQ).2 this⟩, rfl⟩
   let θ : SL(ν, ↥K) →* ModGL τ L := (MulAut.conj z).toMonoidHom.comp (ψ.comp ι)
   have hθ : ∀ c : SL(ν, ↥K), θ c = z * ψ (ι c) * z⁻¹ := fun c => rfl
@@ -271,7 +262,7 @@ theorem split_exists_hom_untwist
         Commute w y := fun w hw y => (Subgroup.mem_center_iff.1 hw y).symm
     have hfixc : Matrix.SpecialLinearGroup.map σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     obtain ⟨c₀, hc₀⟩ := hιrange _ hfixc
     refine ⟨c₀, ?_⟩
@@ -297,7 +288,7 @@ theorem split_exists_hom_untwist
     rw [hfn c (θ₀ c) rfl]
     rfl
   have hperf : Group.IsPerfect SL(ν, ↥K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hact : ∀ (X : SL(ν, ↥K)) (g : ModGL τ L),
       g ∈ rootSpan τ L (componentRoots (rootCharHom ta) i) →
       (P.norm.comp θ₀) X * g * ((P.norm.comp θ₀) X)⁻¹ =
@@ -319,7 +310,7 @@ theorem split_exists_hom_untwist
   · intro hs1 X
     rw [hfeq]
     change (P.norm (θ₀ X) : ModGL τ L) = z * ψ (ι X) * z⁻¹
-    rw [cycFamily_norm_eq_self_of_eq_one P (hsdef.trans hs1) (θ₀ X)]
+    rw [MovingAround.Inputs141f.cycFamily_norm_eq_self_of_eq_one P (hsdef.trans hs1) (θ₀ X)]
     exact hθ X
 
 theorem split_exists_hom_act

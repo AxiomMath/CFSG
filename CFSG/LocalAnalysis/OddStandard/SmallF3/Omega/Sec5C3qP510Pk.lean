@@ -68,16 +68,10 @@ theorem sec5p510_twoCoreIn_le {K P : Subgroup G} (hP : IsSylow2Of P K) : twoCore
   rw [← hQ]
   exact Subgroup.map_mono ((pCore_isPGroup (p := 2) (G := ↥K)).le_sylow_of_normal Q)
 
-private theorem sec5p510_odd_card_oddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 private theorem sec5p510_card_pocket {K : Subgroup G} (hK : IsSL23Mod K) :
     ∃ m : ℕ, Odd m ∧ Nat.card K = m * 24 := by
   obtain ⟨e⟩ := hK
-  refine ⟨Nat.card (oddCore ↥K), sec5p510_odd_card_oddCore _, ?_⟩
+  refine ⟨Nat.card (oddCore ↥K), ff_odd_card_oddCore _, ?_⟩
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (oddCore ↥K)
   have h2 : Nat.card (↥K ⧸ oddCore ↥K) = 24 := by
     rw [Nat.card_congr e.toEquiv, Matrix.card_SL_field 2]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseD4Frame
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -115,7 +117,7 @@ theorem mem_lambdaSet_commutator_commutator (h : Hyp G R) {A A₀ : Subgroup G} 
     have hbb' : Commute b b' := hBbB.1.2.2 b hb b' hb'
     have h1 : ⁅b * b', d'⁆ = ⁅b, d'⁆ * ⁅b', d'⁆ := by
       rw [hbb'.eq]
-      exact Plane.commutatorElement_mul_left_of_commute
+      exact Quasithin.F112R.St84.commutatorElement_mul_left_eq
         (hBbC₁ b' hb' _ (Subgroup.commutator_mem_commutator hb hd'))
     rw [h1]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hb hd'))
@@ -133,7 +135,7 @@ theorem mem_lambdaSet_commutator_commutator (h : Hyp G R) {A A₀ : Subgroup G} 
   have hb'c' : ⁅b', d⁆ = c₂ := hb'c
   have he : ⁅b * b', d⁆ = c₁ * c₂ := by
     rw [← hbc', ← hb'c', (hBbB.1.2.2 b hb b' hb').eq]
-    exact Plane.commutatorElement_mul_left_of_commute
+    exact Quasithin.F112R.St84.commutatorElement_mul_left_eq
       (hBbC₁ b' hb' _ (Subgroup.commutator_mem_commutator hb hd))
   have hn : b * b' ∈ B ⊔ Bb :=
     Subgroup.mul_mem _ (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hb')

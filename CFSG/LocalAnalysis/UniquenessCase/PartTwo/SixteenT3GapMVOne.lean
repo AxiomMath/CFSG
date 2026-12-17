@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10NatRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3Case2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10CardOm
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case2Ord
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -25,7 +26,7 @@ theorem s16t_false_of_case153_1_gen (D : Data G) (h1217 : R1217 D) {V₀ V L : S
     have := s16c1610_rk_natOmegaMinus (by norm_num) hnat
     rwa [hw] at this
   rcases hc.concl168 with h | h | h | h | h | h | h | h | h | h | h
-  · have := s16c167_card_isAlt_six h.2.1
+  · have := s16t3_card_of_isAlt_six h.2.1
     omega
   · obtain ⟨-, ⟨L₀, -, hshape⟩, -⟩ := h
     rcases hshape with ⟨n, hn5, hn11, -, hA, -⟩ | ⟨m, hm3, hm5, -, hL, -⟩ | ⟨-, hS, -⟩ |
@@ -49,12 +50,12 @@ theorem s16t_false_of_case153_1_gen (D : Data G) (h1217 : R1217 D) {V₀ V L : S
     omega
   · obtain ⟨p, r, hp, -, hat, -, -⟩ := h
     rcases hp with rfl | rfl
-    · have h3 := s16c167_card_isElemAbelianOfRank hat
+    · have h3 := s1614e3_card_ieor hat
       have hodd : Odd (3 ^ r) := Odd.pow (by decide)
       rw [← h3, hcard] at hodd
       revert hodd
       decide
-    · have h3 := s16c167_card_isElemAbelianOfRank hat
+    · have h3 := s1614e3_card_ieor hat
       have hodd : Odd (7 ^ r) := Odd.pow (by decide)
       rw [← h3, hcard] at hodd
       revert hodd
@@ -73,12 +74,6 @@ theorem s16t_false_of_case153_1_gen (D : Data G) (h1217 : R1217 D) {V₀ V L : S
     omega
   · have := h.2.2.1
     omega
-
-private theorem s16t_mul_eq_two_gen {r s : ℕ} (hr : 0 < r) (hs : 0 < s) (h : r * s = 2) :
-    (r = 1 ∧ s = 2) ∨ (r = 2 ∧ s = 1) := by
-  have hr2 : r ≤ 2 := by nlinarith
-  have hs2 : s ≤ 2 := by nlinarith
-  interval_cases r <;> interval_cases s <;> omega
 
 theorem s16t_false_of_case153_2_gen (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV) (h : Case153_2 D V₀ V hV L) :
@@ -111,7 +106,7 @@ theorem s16t_false_of_case153_2_gen (D : Data G) (h1217 : R1217 D) {V₀ V L : S
       simp at h3
     · rw [hsig] at h7
       simp at h7
-  · rcases s16t_mul_eq_two_gen hr1 hs1 hrs2 with ⟨hr, hs⟩ | ⟨hr, hs⟩
+  · rcases s16t_mul_eq_two hr1 hs1 hrs2 with ⟨hr, hs⟩ | ⟨hr, hs⟩
     · exact hc.not_concl (Or.inr (Or.inl
         (s16t_case167_2_of_conj_one D h1217 hc.setting.hyp151 hV hKL hK hnat hdir hr hs hsig)))
     · exact s16t_false_of_two_conj D hc.concl168 hK hdir hr hs hsig

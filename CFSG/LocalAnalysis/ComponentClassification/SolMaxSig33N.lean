@@ -20,23 +20,23 @@ theorem exists_balanced_pump (hbal : Sol78.BalanceTwoComponentInput)
     (hcB : c ∈ centralizer ((E ⊔ zpowers y : Subgroup X) : Set X)) (htc : t * c = c * t)
     (hcN : c ∈ normalizer (J : Set X)) (hc : orderOf c = 2) (he₀ : e₀ ∈ J)
     (he₀2 : e₀ * e₀ = 1) (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hk9' : 9 ≤ n - (coreImage θ he₀).support.card)
+    (hk9' : 9 ≤ n - (coreImage θ he₀).supportFinset.card)
     (hτc : ∀ (e : X) (he : e ∈ E), coreImage θ (S.le he) * coreImage θ he₀ =
       coreImage θ he₀ * coreImage θ (S.le he))
     (hdich : (∀ (e : X) (he : e ∈ E),
-        (coreImage θ (S.le he)).support ⊆ (coreImage θ he₀).support) ∨
+        (coreImage θ (S.le he)).supportFinset ⊆ (coreImage θ he₀).supportFinset) ∨
       (∀ (e : X) (he : e ∈ E),
-        (coreImage θ (S.le he)).support ⊆ (coreImage θ he₀).supportᶜ)) :
+        (coreImage θ (S.le he)).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)) :
     ∃ Jc M : Subgroup X, Jc ≤ J ⊓ centralizer ({c} : Set X) ∧
       (∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-        (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc) ∧
+        (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc) ∧
       M ≤ centralizer ({c} : Set X) ∧ IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X))) ∧
       Jc ≤ M ⊔ M.map (MulAut.conj t).toMonoidHom ∧
       ¬ Jc ≤ UnbalancedLayer.coreActionKernel M ∧
       (∀ (g : X) (hgN : g ∈ normalizer (J : Set X)), g * c = c * g →
-        (∀ (x : X) (hx : x ∈ J), (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ →
-          (coreImage θ ((mem_normalizer_iff.mp hgN x).mp hx)).support ⊆
-            (coreImage θ he₀).supportᶜ) →
+        (∀ (x : X) (hx : x ∈ J), (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ →
+          (coreImage θ ((mem_normalizer_iff.mp hgN x).mp hx)).supportFinset ⊆
+            (coreImage θ he₀).supportFinsetᶜ) →
         g ∈ normalizer (Jc : Set X)) ∧
       ∀ a ∈ E ⊔ zpowers y, a ≠ 1 →
         ⁅M, (pPrimeCore 2 ↥(centralizer ({a} : Set X))).map
@@ -61,15 +61,15 @@ theorem exists_balanced_pump (hbal : Sol78.BalanceTwoComponentInput)
         θ ((⟨e₀, he₀⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) = 1 := by
       rw [← map_mul, ← QuotientGroup.mk_mul, h1, QuotientGroup.mk_one, map_one]
     exact congrArg Subtype.val h2
-  have hev : 2 ∣ (coreImage θ he₀).support.card :=
-    Perm.two_dvd_card_support (by rw [sq]; exact hτ₀2)
-  set k := n - (coreImage θ he₀).support.card with hkdef
+  have hev : 2 ∣ (coreImage θ he₀).supportFinset.card :=
+    Perm.two_dvd_card_supportFinset (by rw [sq]; exact hτ₀2)
+  set k := n - (coreImage θ he₀).supportFinset.card with hkdef
   have hk9 : 9 ≤ k := by omega
   have hkodd : Odd k := by
     obtain ⟨a, ha⟩ := S.pair.2.1
     obtain ⟨b, hb⟩ := hev
     exact ⟨a - b, by omega⟩
-  have hβ : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin n)) = k := by
+  have hβ : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n)) = k := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
   let eJc : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup (Fin k) :=
     χ.trans (Fintype.equivFinOfCardEq hβ).altCongrHom
@@ -79,7 +79,7 @@ theorem exists_balanced_pump (hbal : Sol78.BalanceTwoComponentInput)
   obtain ⟨M, r, hMC, hMpc, hJcM, hr, hkr, hrn, ⟨θM⟩, hcase⟩ :=
     exists_pump_data hPump hN1 S.nonab S.kProper S.unbal S.notU S.pair.2.2.2.1 hc S.pair.1.1
       htcC hJcC hJcpc hk9 hkodd eJc
-  have hJcperf : ⁅Jc, Jc⁆ = Jc := UnbalancedCorr.commutator_eq_of_isPComponent hJcC hJcpc
+  have hJcperf : ⁅Jc, Jc⁆ = Jc := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJcC hJcpc
   have hres := primeResidual_eq_top_of_isPComponent hJcC hJcpc
   obtain ⟨hMtC, hMtpc, hJcMt, ⟨θMt⟩, hcaset⟩ :=
     pump_data_conj S.t_mul_self htcC hMC hMpc hJcM ⟨θM⟩ hcase
@@ -116,23 +116,23 @@ theorem exists_balanced_pump (hbal : Sol78.BalanceTwoComponentInput)
 abbrev PumpOracle : Prop :=
   ∀ {c e₀ : X}, c ∈ centralizer ((E ⊔ zpowers y : Subgroup X) : Set X) → t * c = c * t →
     c ∈ normalizer (J : Set X) → orderOf c = 2 → ∀ (he₀ : e₀ ∈ J), e₀ * e₀ = 1 →
-    c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J → (coreImage θ he₀).support.card ≤ 4 →
+    c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J → (coreImage θ he₀).supportFinset.card ≤ 4 →
     (∀ (e : X) (he : e ∈ E), coreImage θ (S.le he) * coreImage θ he₀ =
       coreImage θ he₀ * coreImage θ (S.le he)) →
     ((∀ (e : X) (he : e ∈ E),
-        (coreImage θ (S.le he)).support ⊆ (coreImage θ he₀).support) ∨
+        (coreImage θ (S.le he)).supportFinset ⊆ (coreImage θ he₀).supportFinset) ∨
       (∀ (e : X) (he : e ∈ E),
-        (coreImage θ (S.le he)).support ⊆ (coreImage θ he₀).supportᶜ)) →
+        (coreImage θ (S.le he)).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)) →
     ∃ Jc M : Subgroup X, Jc ≤ J ⊓ centralizer ({c} : Set X) ∧
       (∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-        (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc) ∧
+        (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc) ∧
       M ≤ centralizer ({c} : Set X) ∧ IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X))) ∧
       Jc ≤ M ⊔ M.map (MulAut.conj t).toMonoidHom ∧
       ¬ Jc ≤ UnbalancedLayer.coreActionKernel M ∧
       (∀ (g : X) (hgN : g ∈ normalizer (J : Set X)), g * c = c * g →
-        (∀ (x : X) (hx : x ∈ J), (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ →
-          (coreImage θ ((mem_normalizer_iff.mp hgN x).mp hx)).support ⊆
-            (coreImage θ he₀).supportᶜ) →
+        (∀ (x : X) (hx : x ∈ J), (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ →
+          (coreImage θ ((mem_normalizer_iff.mp hgN x).mp hx)).supportFinset ⊆
+            (coreImage θ he₀).supportFinsetᶜ) →
         g ∈ normalizer (Jc : Set X)) ∧
       ∀ a ∈ E ⊔ zpowers y, a ≠ 1 →
         ⁅M, (pPrimeCore 2 ↥(centralizer ({a} : Set X))).map

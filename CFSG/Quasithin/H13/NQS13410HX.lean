@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQS13410HL
 public import CFSG.Quasithin.H13.NQS13410Z
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -43,7 +45,7 @@ theorem not_l32_of_hat (hC137 : U3.C137StatementFiveZ)
       have := congrArg Subtype.val hs
       simpa using this
     have hm' : (y ^ 3) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hym, one_pow]
-    exact mem_bot.1 (mem_of_pow_odd_mem hs' hm (by rw [hm']; exact one_mem _))
+    exact mem_bot.1 (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm (by rw [hm']; exact one_mem _))
   have hy1 : y ≠ 1 := fun h => hyW (h ▸ one_mem _)
   have hyZ := mem_centralizer_Z_of hTW hZW hyK hyfix
   have hyL1 := mem_L1_of_orderOf_three h1332 h1228 S hyZ (orderOf_eq_prime hy3 hy1)
@@ -79,7 +81,7 @@ theorem not_isHatA6_of_irr (hC137 : U3.C137StatementFiveZ)
   have hWK : ⁅W, K⁆ = W := hW.2.2.2.1
   have hWK' : W ≤ K := by
     rw [← hWK]
-    have hWT : W ≤ T := (hWR.trans (R2_le_pCoreOf (K ⊔ T))).trans
+    have hWT : W ≤ T := (hWR.trans (reducedAggregate_le_pCoreOf (K ⊔ T))).trans
       (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)
     exact le_normalizer_iff_commutator_le_right.mp (hWT.trans hTK)
   rcases hcase with ⟨hK5, hW5⟩ | ⟨hK3, hnat⟩ | ⟨hK6 | hhatK, hmod⟩

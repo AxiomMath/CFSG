@@ -2,17 +2,11 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.StandardType.GGNbrLSideKit
-
-private theorem commutator_equiv {G B : Type*} [Group G] [Group B] {A : Subgroup G}
-    (φ : ↥A ≃* B) : Nonempty (↥⁅A, A⁆ ≃* ↥(commutator B)) := by
-  have e1 : ↥(commutator ↥A) ≃* ↥⁅A, A⁆ :=
-    (Subgroup.equivMapOfInjective (commutator ↥A) A.subtype Subtype.val_injective).trans
-      (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator A))
-  exact ⟨e1.symm.trans (MulEquiv.commutatorCongr φ)⟩
 
 theorem quasisimple_commutator_iff {G B : Type*} [Group G] [Group B] {A : Subgroup G}
     (φ : ↥A ≃* B) : CFSG.IsQuasisimple ↥⁅A, A⁆ ↔ CFSG.IsQuasisimple ↥(commutator B) := by

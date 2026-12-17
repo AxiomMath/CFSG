@@ -18,19 +18,13 @@ open CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.StandardType.NoOffTwE6Three
 
-private theorem congr_symm_apply_symm {C R : Type*} [Group C] [Group R] (e : C ≃* R)
-    (b : MulAut R) (m : R) :
-    (MulAut.congr e).symm b (e.symm m) = e.symm (b m) := by
-  rw [MulAut.congr_symm_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-    MulEquiv.apply_symm_apply]
-
 private theorem map_ggFixSub_symm {C R : Type*} [Group C] [Group R] (e : C ≃* R)
     (b : MulAut R) :
     (ggFixSub b).map e.symm.toMonoidHom = ggFixSub ((MulAut.congr e).symm b) := by
   ext c
   obtain ⟨m, rfl⟩ := e.symm.surjective c
   rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, MulEquiv.apply_symm_apply, mem_ggFixSub,
-    mem_ggFixSub, congr_symm_apply_symm, e.symm.injective.eq_iff]
+    mem_ggFixSub, ggTwE6BigT_congr_symm_apply_symm, e.symm.injective.eq_iff]
 
 private theorem twConj_eq_twistedE6InndiagConj
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
@@ -80,7 +74,7 @@ theorem modelRLab_of_modelAtLab
       have hq : GGHasLabel lab
           (TwE6Delta.RecipeR K n ⧸ Subgroup.center (TwE6Delta.RecipeR K n)) :=
         ggHasLabel_quotCenter_of_mulEquiv Subgroup.topEquiv hlab
-      exact ggHasLabel_of_mulEquiv
+      exact ggTP_hasLabel_of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq (TwE6Delta.center_recipeR_eq_bot hn hK)).trans
           QuotientGroup.quotientBot) hq
     have hRlabelE6 : GGHasLabel (⟨.twE6, 0, n⟩ : LargeEvenLabel)
@@ -123,7 +117,7 @@ theorem modelRLab_of_modelAtLab
           ⟨g.1, twInndiagGroup_le_twistedE6InndiagGL σ g.2⟩)) := by
       have hJopen : CFSG.Open.IsComponentOf J (ggFixSub φ) :=
         (CFSG.Assembly.isComponentOf_iff_open).1 hJ
-      have h1 := CFSG.isComponentOf_map_mulEquiv ε.symm hJopen
+      have h1 := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map ε.symm hJopen
       rw [map_ggFixSub_symm ε φ, hφcongr, htw, hfixeq] at h1
       exact h1
     have hlab₀ : GGHasLabel lab

@@ -21,7 +21,7 @@ theorem r95_xbar_hasL32Quot {D : Data G} {Y H D₃ : Subgroup G} (hyp : Hyp91 D 
     (hX : LieModel (BarO3 (Opp 3 Y)) .PSL 3 2 1) : HasL32Quot (xbar9 Y H) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hXH : Opp 3 Y ≤ H :=
-    (CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.opp_le 3 Y).trans hyp.2.1.1
+    (opp_le_self 3 Y).trans hyp.2.1.1
   have hle : img9 H (Opp 3 Y) ≤ img9 H (L9 Y H) :=
     Subgroup.map_mono fun y hy => opp_le_L9 Y H hy
   set ψ := toImg9 hXH
@@ -31,7 +31,7 @@ theorem r95_xbar_hasL32Quot {D : Data G} {Y H D₃ : Subgroup G} (hyp : Hyp91 D 
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : ψ.ker ≤ π.ker := by
     rw [hπ, QuotientGroup.ker_mk']
-    exact CFSG.le_pPrimeCore_of_normal_coprime (MonoidHom.normal_ker ψ)
+    exact ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker ψ)
       (coprime_card_ker_toImg9 hXH)
   let f : ↥(img9 H (Opp 3 Y)) →* BarO3 (Opp 3 Y) :=
     ψ.liftOfRightInverse (Function.surjInv hψ) (Function.rightInverse_surjInv hψ) ⟨π, hker⟩
@@ -97,7 +97,7 @@ theorem r95_normalizer_le_wbar {D : Data G} {Y H D₃ : Subgroup G} (hyp : Hyp91
     rintro _ ⟨d, hd, rfl⟩
     exact hDq hd
   have hXY : Opp 3 Y ≤ Y :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.opp_le 3 Y
+    opp_le_self 3 Y
   obtain ⟨A, hAX, hAc, hAD⟩ := r95_lift_order_three (hXY.trans hyp.2.1.1) hDb hDbX
   have hAH : A ≤ H := hAX.trans (hXY.trans hyp.2.1.1)
   have hNA : normalizer (A : Set G) ≤ D.M :=
@@ -120,7 +120,7 @@ theorem r95_normalizer_le_wbar {D : Data G} {Y H D₃ : Subgroup G} (hyp : Hyp91
 theorem r95_xbar_le_wbar {D : Data G} {Y H D₃ : Subgroup G} (hyp : Hyp91 D Y H D₃) :
     xbar9 Y H ≤ wbar9 D Y H := by
   have hXY : Opp 3 Y ≤ Y :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.opp_le 3 Y
+    opp_le_self 3 Y
   have hXH : Opp 3 Y ≤ H := hXY.trans hyp.2.1.1
   have hXM : Opp 3 Y ≤ D.M := hXY.trans hyp.1.1
   unfold xbar9 wbar9

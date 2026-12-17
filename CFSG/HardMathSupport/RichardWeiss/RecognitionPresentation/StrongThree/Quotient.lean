@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Basic
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Rank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -109,7 +110,7 @@ theorem normalCore_coreImage : (coreImage N₀).normalCore = ⊥ := by
 theorem exists_elemAbelian_coreImage (hM : GLBStronglyEmbedded 3 N₀) (h2 : 2 ≤ pRank 3 N₀) :
     ∃ E : Subgroup (N ⧸ N₀.normalCore), E ≤ coreImage N₀ ∧ IsElemAbelian 3 E ∧
       9 ≤ Nat.card E := by
-  obtain ⟨E₀, hE₀M, hE₀, hcard⟩ := exists_isElemAbelian_card_pRank Nat.prime_three N₀
+  obtain ⟨E₀, hE₀M, hE₀, hcard⟩ := GH74.E2.assembly_pRank_attained Nat.prime_three N₀
   have hC3 := not_dvd_card_normalCore hM
   have hcop : Nat.Coprime 3 (Nat.card N₀.normalCore) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hC3
@@ -133,10 +134,6 @@ theorem exists_elemAbelian_coreImage (hM : GLBStronglyEmbedded 3 N₀) (h2 : 2 �
       _ ≤ 3 ^ pRank 3 N₀ := Nat.pow_le_pow_right (by norm_num) h2
 
 section KGroup
-
-theorem isKGroup_quotient {N : Type*} [Group N] (h : IsKGroup N) (C : Subgroup N) [C.Normal] :
-    IsKGroup (N ⧸ C) :=
-  CFSG.KCore.KGroupNonab.quotient (fun e ⟨i, ⟨f⟩⟩ => ⟨i, ⟨e.trans f⟩⟩) h C
 
 end KGroup
 

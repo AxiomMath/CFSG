@@ -21,7 +21,7 @@ theorem act_mem_normalizer_autTK {h : ↥H}
     (hN : QuotientGroup.mk' (CFSG.pCore 2 ↥H) h ∈
       Subgroup.normalizer (szS1 T H K : Set (↥H ⧸ CFSG.pCore 2 ↥H))) :
     C.act h ∈ Subgroup.normalizer (C.autTK : Set (MulAut (Hat V H W))) := by
-  have : Finite (MulAut (Hat V H W)) := finite_mulAut
+  have : Finite (MulAut (Hat V H W)) := TopW.finite_mulAut
   have hO2T : pCoreOf 2 H ≤ T := L32A.pCoreOf_le_of_le C.S.hyp C.hTH
   refine Subgroup.mem_normalizer_fintype fun p hp => ?_
   obtain ⟨b, hb, rfl⟩ := hp
@@ -34,7 +34,7 @@ theorem act_mem_normalizer_autTK {h : ↥H}
   have hT : ((h * b * h⁻¹ : ↥H) : G) ∈ T := by
     have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (τ⁻¹ * (h * b * h⁻¹)) = 1 := by
       rw [map_mul, map_inv, hτe, inv_mul_cancel]
-    have h3 := hO2T ((mk_pCore_eq_one_iff _).mp h2)
+    have h3 := hO2T ((NF314pt.yo2_mk_one_iff _).mp h2)
     have e : ((h * b * h⁻¹ : ↥H) : G) = τ * ((τ⁻¹ * (h * b * h⁻¹) : ↥H) : G) := by
       simp [mul_assoc]
     rw [e]
@@ -74,7 +74,7 @@ theorem exists_data44 (hN1 : LieSylowOver3) (h29 : Thm14_7_29) (h1222 : Stmt12_2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   obtain ⟨ψ, hψ⟩ := S14.exists_rep
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf C.S.hyp hMod h1222 h1332 h1334
@@ -124,7 +124,7 @@ theorem exists_data44 (hN1 : LieSylowOver3) (h29 : Thm14_7_29) (h1222 : Stmt12_2
       have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥H)
           (τ⁻¹ * ⟨t * x * t⁻¹ * x, Setting147.l1H' C.S hc⟩) = 1 := by
         rw [map_mul, map_inv, hτe, inv_mul_cancel]
-      have h3 := hO2T ((mk_pCore_eq_one_iff _).mp h2)
+      have h3 := hO2T ((NF314pt.yo2_mk_one_iff _).mp h2)
       have e : t * x * t⁻¹ * x = (τ : G) * ((τ : G)⁻¹ * (t * x * t⁻¹ * x)) := by group
       rw [e]
       exact T.mul_mem hτT h3

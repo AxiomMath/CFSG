@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoRoot
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.OuterInvolutionRankSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,13 +17,6 @@ section Generic
 
 variable {G : Type*} [Group G] {t : G}
 
-theorem range_diagonalHom_le_of_le {A B : Subgroup G} (hBA : B ≤ A)
-    (hA : ⁅A, A.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥)
-    (hB : ⁅B, B.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥) :
-    (Common.diagonalHom B t hB).range ≤ (Common.diagonalHom A t hA).range := by
-  rintro _ ⟨b, rfl⟩
-  exact ⟨⟨b, hBA b.2⟩, rfl⟩
-
 theorem range_diagonalHom_sup_le {B C : Subgroup G}
     (hA : ⁅B ⊔ C, (B ⊔ C).map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥)
     (hB : ⁅B, B.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥)
@@ -32,8 +26,8 @@ theorem range_diagonalHom_sup_le {B C : Subgroup G}
   have hle : B ⊔ C ≤ (((Common.diagonalHom B t hB).range ⊔
       (Common.diagonalHom C t hC).range).comap (Common.diagonalHom (B ⊔ C) t hA)).map
         (B ⊔ C).subtype :=
-    sup_le (fun b hb => ⟨⟨b, mem_sup_left hb⟩, mem_sup_left ⟨⟨b, hb⟩, rfl⟩, rfl⟩)
-      (fun c hc => ⟨⟨c, mem_sup_right hc⟩, mem_sup_right ⟨⟨c, hc⟩, rfl⟩, rfl⟩)
+    sup_le (fun b hb => ⟨⟨b, Subgroup.mem_sup_left hb⟩, Subgroup.mem_sup_left ⟨⟨b, hb⟩, rfl⟩, rfl⟩)
+      (fun c hc => ⟨⟨c, Subgroup.mem_sup_right hc⟩, Subgroup.mem_sup_right ⟨⟨c, hc⟩, rfl⟩, rfl⟩)
   rintro _ ⟨a, rfl⟩
   obtain ⟨b, hb, hba⟩ := hle a.2
   rw [show b = a from Subtype.ext hba] at hb
@@ -179,8 +173,8 @@ theorem range_diagonalHom_G1 [Fintype k] (hS : Setting h L η t Q T)
   · rw [hK, hD]
     exact sup_le (sup_le (miyamotoPull_le h L η _) (miyamotoPull_le h L η _))
       (sup_le (miyamotoPull_le h L η _) (miyamotoPull_le h L η _))
-  · exact hK.ge.trans (range_diagonalHom_le_of_le le_sup_left hc hcK)
-  · exact hD.ge.trans (range_diagonalHom_le_of_le le_sup_right hc hcomm)
+  · exact hK.ge.trans (U5.sec52_range_diag_le_of_le le_sup_left hc hcK)
+  · exact hD.ge.trans (U5.sec52_range_diag_le_of_le le_sup_right hc hcomm)
 
 theorem false_of_D [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {α : miyamotoN1G h L η ≃* SL(2, k)}
@@ -218,9 +212,9 @@ theorem false_of_D [Fintype k] (hS : Setting h L η t Q T)
   obtain ⟨hzE, hzY⟩ := mem_inf.1 hz
   refine hS.false_of_diagonal_swap_of_E hperf hc
     (hS.range_diagonalHom_G1 hk hψA hψt hZ hWD hr₂ hcomm hinf hδ hc) hE
-    (mem_sup_left (mem_sup_left hzY)) (fun hzC => hz1 (Subtype.ext ?_)) hzE
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_left hzY)) (fun hzC => hz1 (Subtype.ext ?_)) hzE
   have hzK : z ∈ 𝓚 ⊓ centralizer ((𝓚 : Subgroup G) : Set G) :=
-    mem_inf.2 ⟨mem_sup_left hzY, centralizer_le (SetLike.coe_subset_coe.2 le_sup_left) hzC⟩
+    mem_inf.2 ⟨Subgroup.mem_sup_left hzY, centralizer_le (SetLike.coe_subset_coe.2 le_sup_left) hzC⟩
   rw [hS.K1'_inf_centralizer hk hψA hψt hZ, mem_bot] at hzK
   exact hzK
 

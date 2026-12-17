@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.ParabolicOvergroup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndexResidue
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviMain
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -75,7 +77,7 @@ theorem kFactParabolicE9NotTransitive_proved (hG : GriessAllModelsStatement) :
   have hE'card : Nat.card E' = 9 := by
     rw [hE', ← hE9]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv
-  have hE3 : IsPGroup 3 E := isPGroup_of_isElemAbelian hEel
+  have hE3 : IsPGroup 3 E := IsElemAbelian.isPGroup hEel
   have hE'3 : IsPGroup 3 E' := hE3.of_equiv (Subgroup.subgroupOfEquivOfLe hEL).symm
   obtain ⟨T, hT, hNJ, hJ, hperf⟩ := exists_overgroup_quotient_map Lb P hpar hnot hno
   have hcen := kFactParabolicThreeCensus _ hcl T _ hT hNJ hJ hperf
@@ -133,7 +135,7 @@ theorem kFactParabolicE9NotTransitive_proved (hG : GriessAllModelsStatement) :
   have hinj : ∀ x ∈ E', ρ x = 1 → x = 1 := fun x hx hx1 =>
     by_contra fun hne => hB x hx hne ((QuotientGroup.eq_one_iff x).mp hx1)
   have hcardE : Nat.card (E'.map ρ) = 9 := by
-    rw [card_map_eq_of_inj_on ρ hinj, hE'card]
+    rw [card_map_of_ker ρ hinj, hE'card]
   have hEJ : E'.map ρ ≤ P'.map ρ :=
     Subgroup.map_mono fun x hx => Subgroup.mem_subgroupOf.mpr (hEP (Subgroup.mem_subgroupOf.mp hx))
   have hsyl' : ¬ 3 ∣ ((E'.map ρ).subgroupOf (P'.map ρ)).index := fun h =>
@@ -145,7 +147,7 @@ theorem kFactParabolicE9NotTransitive_proved (hG : GriessAllModelsStatement) :
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
     exact this.commutator_eq_top
   have h9J : 9 ∣ Nat.card (P'.map ρ) := hcardE ▸ Subgroup.card_dvd_of_le hEJ
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, hS⟩ := Quasithin.wj_sylow_of_top hT
   have hNJ' := hNJ
   have hJ' := hJ
   rw [← hS] at hNJ' hJ'

@@ -5,6 +5,7 @@ import all CFSG.LocalAnalysis.OddStandard.AltNoHePerm
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Factors
 
 public section
 
@@ -46,7 +47,7 @@ theorem quotF_eq_one_iff (x : centralizer ({t} : Set G)) :
 
 theorem sign_cycleFactor {g c : Perm α} (hg : g * g = 1) (hc : c ∈ g.cycleFactorsFinset) :
     sign c = -1 := by
-  rw [(mem_cycleFactorsFinset_iff.1 hc).1.sign, card_support_eq_two_of_mem_cycleFactorsFinset hg hc]
+  rw [(mem_cycleFactorsFinset_iff.1 hc).1.sign, card_support_of_mem_cycleFactorsFinset hg hc]
   rfl
 
 omit [Fintype α] [DecidableEq α] in
@@ -60,22 +61,22 @@ theorem apply_eq_or_apply_eq (ht2 : ε t * ε t = 1) {x : centralizer ({t} : Set
   have hk : k ∈ (toPermHom g).ker := by
     rw [mem_ker_toPermHom_iff]
     exact (quotP_eq_one_iff x).1 hx
-  have hxs : a ∈ g.support := mem_support.2 ha
+  have hxs : a ∈ g.supportFinset := mem_supportFinset_iff.2 ha
   have hc : g.cycleOf a ∈ g.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.2 hxs
   have hcomm := (mem_ker_toPermHom_iff g k).1 hk _ hc
   have hcx : g.cycleOf a a = g a := cycleOf_apply_self g a
   have hcne : g.cycleOf a a ≠ a := by rw [hcx]; exact ha
-  have hkx : (k : Perm α) a ∈ (g.cycleOf a).support := by
-    rw [mem_support]
+  have hkx : (k : Perm α) a ∈ (g.cycleOf a).supportFinset := by
+    rw [mem_supportFinset_iff]
     intro h
     have h1 : g.cycleOf a ((k : Perm α) a) = (k : Perm α) (g.cycleOf a a) :=
       (DFunLike.congr_fun hcomm.eq a).symm
     rw [h] at h1
     exact hcne ((k : Perm α).injective h1).symm
   obtain ⟨b, b', hbb, hs⟩ := Finset.card_eq_two.1
-    (card_support_eq_two_of_mem_cycleFactorsFinset ht2 hc)
-  have hxs' : a ∈ (g.cycleOf a).support := mem_support.2 hcne
-  have hcxs : g.cycleOf a a ∈ (g.cycleOf a).support := apply_mem_support.2 hxs'
+    (card_support_of_mem_cycleFactorsFinset ht2 hc)
+  have hxs' : a ∈ (g.cycleOf a).supportFinset := mem_supportFinset_iff.2 hcne
+  have hcxs : g.cycleOf a a ∈ (g.cycleOf a).supportFinset := apply_mem_supportFinset.2 hxs'
   rw [hs, Finset.mem_insert, Finset.mem_singleton] at hxs' hcxs hkx
   change (k : Perm α) a = a ∨ (k : Perm α) a = g a
   rw [← hcx]
@@ -165,13 +166,13 @@ theorem exists_jointKer_eq_mul (hinj : Function.Injective ε)
   · rw [quotF_eq_one_iff]
     intro y hy'
     change ε x y = y
-    have hny : y ∉ (ε t).support := fun h => (mem_support.mp h) hy'
+    have hny : y ∉ (ε t).supportFinset := fun h => (mem_supportFinset_iff.mp h) hy'
     have hdy : d y = y := by
       by_contra h
-      exact hny (mem_cycleFactorsFinset_support_le hd (mem_support.mpr h))
+      exact hny (mem_cycleFactorsFinset_supportFinset_le hd (mem_supportFinset_iff.mpr h))
     have hcy : c y = y := by
       by_contra h
-      exact hny (mem_cycleFactorsFinset_support_le hc (mem_support.mpr h))
+      exact hny (mem_cycleFactorsFinset_supportFinset_le hc (mem_supportFinset_iff.mpr h))
     rw [hx, Perm.mul_apply, hdy, hcy]
 
 theorem quotP_eq_one_of_forall_commute (hinj : Function.Injective ε)

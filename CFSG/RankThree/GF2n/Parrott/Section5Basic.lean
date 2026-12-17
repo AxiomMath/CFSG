@@ -243,7 +243,7 @@ theorem normalizer_le_H_of_isSylowOf_of_ne (h : Tim79a.ParrottHyp z)
     rw [hz1, orderOf_one] at hz2
     exact absurd hz2 (by norm_num)
   have hzn' : n * z * n⁻¹ = z := by
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hzn with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.1 hzn with h1 | h1
     · exact absurd h1 hne
     · exact h1
   rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
@@ -273,7 +273,7 @@ theorem z_mem_of_normal_of_two_dvd (h : Tim79a.ParrottHyp z)
     have hcard : Nat.card (N ⊓ T : Subgroup G) = 2 ^ (Nat.card N).factorization 2 := hNTsylow.card_eq
     have hgt : 1 < Nat.card (N ⊓ T : Subgroup G) := by
       rw [hcard]
-      exact one_lt_pow' (by norm_num) (Nat.pos_iff_ne_zero.mp hfacpos)
+      exact one_lt_pow (by norm_num) (Nat.pos_iff_ne_zero.mp hfacpos)
     exact (Subgroup.nontrivial_iff_ne_bot (N ⊓ T)).mp (Finite.one_lt_card_iff_nontrivial.mp hgt)
   have hTN : T ≤ Subgroup.normalizer ((N ⊓ T : Subgroup G) : Set G) := by
     have : ((N ⊓ T).subgroupOf T).Normal := by
@@ -293,7 +293,7 @@ theorem z_mem_of_normal_of_two_dvd (h : Tim79a.ParrottHyp z)
   have hyN : (y : G) ∈ N := (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp y.2).1).1
   have hyz : (y : G) ∈ Subgroup.zpowers z := (Subgroup.mem_inf.mp y.2).2
   have hyne : (y : G) ≠ 1 := fun h1 => hy1 (Subtype.ext h1)
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hyz with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.1 hyz with h1 | h1
   · exact absurd h1 hyne
   · rwa [h1] at hyN
 

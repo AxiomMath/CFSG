@@ -87,7 +87,7 @@ theorem sd_lin_model (hLD : Y10GInnLin.LinLabelDict) {p : ℕ} {Ω : Type} [Grou
   have hcanon := hLD ↥S lab a m E (by omega) hE hlab ⟨e⟩
   obtain ⟨m₀, hm0, hm1, hiff⟩ := sd_recipe_dim hΛ hcanon
   obtain ⟨K, instF, instFin, hK, hs, hna, θ, hindb⟩ := (hiff _).1 hraw
-  have : CharP K 2 := Y10GField.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
   have key : ∀ H : Subgroup (GL (Fin (a - 1 + 1)) K), H = StatedSL (a - 1 + 1) K →
       ∀ θ : ↥S ⧸ Subgroup.center ↥S ≃* LargeEvenProj H,

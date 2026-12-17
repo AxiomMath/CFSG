@@ -44,13 +44,6 @@ theorem mem_zpowers_primary_of_mem_centralInvolutionSection {G : Type*} [Group G
   rw [← hpow, hkey _ hy1]
   exact Subgroup.pow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers u)) _
 
-theorem finiteIrreducibleCharacterBasis_exists_principal_label {E : Type*} [Group E] [Fintype E]
-    (basis : FiniteIrreducibleCharacterBasis E) :
-    ∃ label : basis.index, (basis.representation label).character = 1 := by
-  obtain ⟨label, hlabel⟩ := finiteIrreducibleCharacterBasis_contains_irreducible basis
-    (principalFiniteComplexRepresentation E) (principalFiniteComplexRepresentation_isIrreducible E)
-  exact ⟨label, hlabel.trans (principalFiniteComplexRepresentation_character E)⟩
-
 theorem principalProjection_eq_on_centralInvolutionSection {G : Type*} [Group G] [Fintype G]
     (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal]
     [CharP (ComplexAlgebraicIntegers ⧸ ideal) 2] (t : G)
@@ -111,9 +104,9 @@ theorem principalProjection_eq_on_centralInvolutionSection {G : Type*} [Group G]
       map_mul' := fun _ _ => rfl }
   obtain ⟨basisE⟩ := finiteIrreducibleCharacterBasis_exists (G := E)
   obtain ⟨basisE'⟩ := finiteIrreducibleCharacterBasis_exists (G := E')
-  obtain ⟨principalE, hprincipalE⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisE
+  obtain ⟨principalE, hprincipalE⟩ := FiveKernel.exists_principal_label basisE
   obtain ⟨principalE', hprincipalE'⟩ :=
-    finiteIrreducibleCharacterBasis_exists_principal_label basisE'
+    FiveKernel.exists_principal_label basisE'
   have hyodd' : Nat.Coprime 2 (orderOf (⟨y, hyE⟩ : E).val) := hyodd
   have hG := principal_local_section_projection basisG ideal 2 principalG hprincipalG u n hun
     basisE principalE hprincipalE ⟨y, hyE⟩ hyodd' f hf

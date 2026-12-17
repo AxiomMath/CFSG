@@ -23,41 +23,8 @@ def conjOn (L : Subgroup G) (h : G) (hh : h ∈ normalizer (L : Set G)) : ↥L �
   right_inv x := by ext; simp [mul_assoc]
   map_mul' x y := by ext; simp [mul_assoc]
 
-theorem le_normalizer_of_characteristic {L H : Subgroup G} (hH : H ≤ normalizer (L : Set G))
-    (C : Subgroup ↥L) [C.Characteristic] : H ≤ normalizer ((C.map L.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  rw [mem_normalizer_iff]
-  have hfwd : ∀ c : ↥L, c ∈ C → (conjOn L h (hH hh) c) ∈ C := by
-    intro c hc
-    have hfix := Subgroup.characteristic_iff_comap_eq.mp ‹C.Characteristic› (conjOn L h (hH hh))
-    have : c ∈ C.comap (conjOn L h (hH hh)).toMonoidHom := by rw [hfix]; exact hc
-    exact this
-  have hbwd : ∀ c : ↥L, (conjOn L h (hH hh) c) ∈ C → c ∈ C := by
-    intro c hc
-    have hfix := Subgroup.characteristic_iff_comap_eq.mp ‹C.Characteristic› (conjOn L h (hH hh))
-    have : c ∈ C.comap (conjOn L h (hH hh)).toMonoidHom := hc
-    rwa [hfix] at this
-  intro x
-  by_cases hxL : x ∈ L
-  · constructor
-    · rintro ⟨c, hc, rfl⟩
-      exact ⟨conjOn L h (hH hh) c, hfwd c hc, rfl⟩
-    · rintro ⟨y, hy, hyx⟩
-      have h1 : (y : G) = h * x * h⁻¹ := hyx
-      have h2 : conjOn L h (hH hh) ⟨x, hxL⟩ = y := by
-        apply Subtype.ext
-        exact h1.symm
-      exact ⟨⟨x, hxL⟩, hbwd _ (h2 ▸ hy), rfl⟩
-  · constructor
-    · rintro ⟨c, _, rfl⟩
-      exact absurd c.2 hxL
-    · rintro ⟨y, _, hyx⟩
-      apply absurd _ hxL
-      have : h * x * h⁻¹ ∈ L := hyx ▸ y.2
-      exact (mem_normalizer_iff.mp (hH hh) x).mpr this
-
 theorem le_normalizer_Ep (p : ℕ) (M : Subgroup G) : M ≤ normalizer ((Ep p M : Subgroup G) : Set G) :=
-  le_normalizer_of_characteristic (le_normalizer_Fm M) (pPrimeCore p ↥(Fm M))
+  le_normalizer_map_of_characteristic (le_normalizer_Fm M) (pPrimeCore p ↥(Fm M))
 
 theorem Ep_le_Fm (p : ℕ) (M : Subgroup G) : Ep p M ≤ Fm M := Subgroup.map_subtype_le _
 
@@ -88,7 +55,7 @@ section Fitting
 variable {G : Type} [Group G] [Finite G]
 
 theorem commute_Op_Ep (r : ℕ) (hr : r.Prime) (M : Subgroup G) : ⁅Op r M, Ep r M⁆ = ⊥ := by
-  refine commutator_eq_bot_of_coprime (le_normalizer_Op r M) (le_normalizer_Ep r M) (Op_le r M)
+  refine commutator_eq_bot_of_coprime (Thm2.le_normalizer_Op' r M) (le_normalizer_Ep r M) (Thm2.Op_le' r M)
     ((Ep_le_Fm r M).trans (Fm_le M)) ?_
   have h1 : Nat.card ↥(Ep r M) = Nat.card ↥(pPrimeCore r ↥(Fm M)) :=
     Subgroup.card_map_of_injective (Fm M).subtype_injective
@@ -133,16 +100,6 @@ end Coprime
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem mem_conjugate_iff {H : Subgroup G} {g w : G} : w ∈ conjugate H g ↔ g * w * g⁻¹ ∈ H := by
-  unfold conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [mul_assoc] using hh
-  · intro h
-    refine ⟨g * w * g⁻¹, h, ?_⟩
-    simp [mul_assoc]
 
 end Conj
 

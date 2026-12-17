@@ -21,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem evenRank_subgroup_le_evenRank (K : Subgroup G) :
     CFSG.Open.evenRank K ≤ CFSG.Open.evenRank G :=
-  CFSG.RankThree.PartTwo.evenRank_subgroup_le K
+  RankThree.PartOne.Sec9A.evenRank_subgroup_le K
 
 theorem evenRank_center_quotient_le_two (hC : QTCentreFact) (he : CFSG.Open.evenRank G ≤ 2)
     {K : Subgroup G} (hq : CFSG.IsQuasisimple K) (hK : CFSG.SectionRank.IsKGroupCat K) :

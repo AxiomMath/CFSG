@@ -4,6 +4,8 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -114,37 +116,6 @@ theorem card_liftSq (hodd : Odd (Nat.card π.ker)) {E : Subgroup P} (hEπ : E �
     exact ⟨⟨x, hx⟩, rfl⟩
   exact Nat.card_congr (MulEquiv.ofBijective φ ⟨hinj, hsurj⟩).toEquiv
 
-theorem commutatorElement_mul_mul_of_mem_center {x y z z' : Y} (hz : z ∈ center Y)
-    (hz' : z' ∈ center Y) : ⁅x * z, y * z'⁆ = ⁅x, y⁆ := by
-  have h1 : z * y = y * z := (mem_center_iff.1 hz y).symm
-  have h2 : z * z' = z' * z := (mem_center_iff.1 hz z').symm
-  have h3 : z' * x = x * z' := (mem_center_iff.1 hz' x).symm
-  have e1 : z * (y * z') * z⁻¹ = y * z' := by
-    calc z * (y * z') * z⁻¹ = (z * y) * z' * z⁻¹ := by group
-      _ = y * (z * z') * z⁻¹ := by rw [h1]; group
-      _ = y * z' := by rw [h2]; group
-  have e2 : z' * x⁻¹ * z'⁻¹ = x⁻¹ := by
-    have h3' : z' * x⁻¹ = x⁻¹ * z' := by
-      calc z' * x⁻¹ = x⁻¹ * (x * z') * x⁻¹ := by group
-        _ = x⁻¹ * (z' * x) * x⁻¹ := by rw [h3]
-        _ = x⁻¹ * z' := by group
-    rw [h3', mul_inv_cancel_right]
-  calc ⁅x * z, y * z'⁆ = x * (z * (y * z') * z⁻¹) * x⁻¹ * z'⁻¹ * y⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = x * y * (z' * x⁻¹ * z'⁻¹) * y⁻¹ := by rw [e1]; group
-    _ = ⁅x, y⁆ := by rw [e2, commutatorElement_def]
-
-theorem commutator_sup_le_of_le_center {H Z : Subgroup Y} (hZ : Z ≤ center Y) :
-    ⁅H ⊔ Z, H ⊔ Z⁆ ≤ ⁅H, H⁆ := by
-  have : Z.Normal :=
-    ⟨fun z hz g => by rw [mem_center_iff.1 (hZ hz) g, mul_inv_cancel_right]; exact hz⟩
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  obtain ⟨x, hx, z, hz, rfl⟩ := mem_sup_of_normal_right.1 ha
-  obtain ⟨x', hx', z', hz', rfl⟩ := mem_sup_of_normal_right.1 hb
-  rw [commutatorElement_mul_mul_of_mem_center (hZ hz) (hZ hz')]
-  exact commutator_mem_commutator hx hx'
-
 theorem exists_liftPerfect (hker : π.ker ≤ center Y) {D : Subgroup P} (hD : ⁅D, D⁆ = D)
     (hDπ : D ≤ π.range) : ∃ X : Subgroup Y, ⁅X, X⁆ = X ∧ X.map π = D ∧ X ≤ D.comap π := by
   set C := D.comap π with hC
@@ -157,7 +128,7 @@ theorem exists_liftPerfect (hker : π.ker ≤ center Y) {D : Subgroup P} (hD : �
     obtain ⟨x, hx, hxy⟩ := hy'
     have hk : x⁻¹ * y ∈ π.ker := by rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
     rw [show y = x * (x⁻¹ * y) by group]
-    exact mul_mem (mem_sup_left hx) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hk)
   have hCC : ⁅C, C⁆ ≤ C := Subgroup.commutator_le.2 fun a ha b hb => by
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
@@ -199,7 +170,7 @@ theorem forall_apply_eq_of_perfect (α : Y →* Y) (hX : ⁅X, X⁆ = X)
     obtain ⟨z, hz, hza⟩ := hZ a ha
     obtain ⟨z', hz', hzb⟩ := hZ b hb
     show α ⁅a, b⁆ = ⁅a, b⁆
-    rw [map_commutatorElement, hza, hzb, commutatorElement_mul_mul_of_mem_center hz hz']
+    rw [map_commutatorElement, hza, hzb, commutatorElement_mul_center hz hz']
   intro x hx
   rw [← hX] at hx
   exact hle hx

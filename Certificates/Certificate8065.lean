@@ -13,7 +13,7 @@ namespace CertificateChecks.Batch8065
 open CFSG CFSG.Quasithin CFSG.Quasithin.Sp4Inf Equiv
 open scoped Pointwise
 
-private theorem exists_not_mem_q1_0 :
+public theorem exists_not_mem_q1_0 :
     ∃ y : Perm (Fin 6), y ∈ alternatingGroup (Fin 6) ∧ y ∉ q1 := by
   refine ⟨Equiv.swap 0 4 * Equiv.swap 1 5, ?_, ?_⟩
   · rw [Perm.mem_alternatingGroup]
@@ -21,7 +21,7 @@ private theorem exists_not_mem_q1_0 :
   · rw [mem_q1]
     decide +kernel
 
-private theorem exists_not_mem_q2_1 :
+public theorem exists_not_mem_q2_1 :
     ∃ y : Perm (Fin 6), y ∈ alternatingGroup (Fin 6) ∧ y ∉ q2 := by
   refine ⟨Equiv.swap 0 4 * Equiv.swap 1 5, ?_, ?_⟩
   · rw [Perm.mem_alternatingGroup]

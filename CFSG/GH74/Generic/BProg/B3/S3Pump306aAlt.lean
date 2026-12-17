@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B3.S3Pump306aR5
 public import CFSG.GH74.Generic.S3.LyVertCore
 public import CFSG.Quasithin.Background.B5FinOutAlt
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -104,7 +105,7 @@ theorem false_of_alt_pair {Y : Type} [Group Y] [Finite Y] (hgen : Gen4 Y) (hn7 :
   have hLJ : ⁅ι.range, conjSub c ι.range⁆ = ⊥ :=
     (CFSG.LocalCores.distinct_components_commute hL hJ).resolve_left (fun h => hcL h.symm)
   have hcomm₂ : ∀ a b, ι a * ι₂ b = ι₂ b * ι a := fun a b =>
-    mul_comm_of_commutator_eq_bot' hLJ (hmemL a) ⟨ι b, hmemL b, rfl⟩
+    comm_of_commutator_eq_bot hLJ (hmemL a) ⟨ι b, hmemL b, rfl⟩
   obtain ⟨σ', hσ'⟩ := CFSG.Quasithin.SteinbergCB.conjPerm_surjective (n := n) (Or.inr hn7)
     (MulAut.congr e.symm (ι.range.normalizerMonoidHom ⟨c⁻¹ * s * c, hc⟩))
   have hg_act : ∀ a, (c⁻¹ * s * c) * ι a * (c⁻¹ * s * c)⁻¹ = ι (cj σ' a) := by

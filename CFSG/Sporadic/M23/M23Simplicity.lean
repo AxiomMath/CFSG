@@ -55,7 +55,7 @@ lemma c_order : orderOf c = 23 := by
   calc
     orderOf c = orderOf (c : Perm23) := (Subgroup.orderOf_coe c).symm
     _ = orderOf cPerm := rfl
-    _ = cPerm.support.card := hc.orderOf
+    _ = cPerm.supportFinset.card := hc.orderOf
     _ = 23 := by decide
 
 lemma recover_B : B = A⁻¹ * c := by

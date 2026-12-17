@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOther
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -140,7 +141,7 @@ theorem ggInndiagNormal_chevID_of_diagNF (hZ : Subgroup.center H = ⊥)
     rw [Subgroup.closure_le]
     rintro ψ (⟨x, rfl⟩ | hψ)
     · rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-        ggMulAut_conj_inn_outdiag]
+        mul_conj_mul_inv]
       exact Subgroup.subset_closure (Or.inl ⟨α x, rfl⟩)
     · rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       obtain ⟨a, ha, hinv⟩ := exists_isConjOn_of_mem_chevDiagImage hψ

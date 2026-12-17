@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32AC32b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A705a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -58,7 +60,7 @@ theorem false_of_l32_core_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1
   have hcomm : ∀ a ∈ Kb, ∀ b ∈ Kb', a * b = b * a := fun a ha b hb =>
     commute_of_conj hA37 S hK ht₀H ht₀N ha (hKb'e ▸ hb)
   have hKK : ∀ z ∈ Kb, z ∈ Kb' → z = 1 := fun z hz hz' =>
-    eq_one_of_mem_of_commute hZ hz fun n hn => (hcomm n hn z hz').symm
+    eq_one_of_comm_of_center hZ hz fun n hn => (hcomm n hn z hz').symm
 
   have hMod := stmtL32NModule_of_inputs_F4 h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
@@ -82,7 +84,7 @@ theorem false_of_l32_core_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1
     intro h
     apply hxO
     refine pCoreOf_inf_le_of_le (Setting147.l1H' S) ⟨?_, hx⟩
-    rw [hxb, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+    rw [hxb, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf] at h
     exact h
   have hxb3 : xb ^ 3 = 1 := by
@@ -197,7 +199,7 @@ theorem false_of_l32_core_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1
   have hxnK : xb ∉ Kb := by
     intro h
     apply hk₂1
-    refine eq_one_of_mem_of_commute hZ' hk₂K fun n hn => ?_
+    refine eq_one_of_comm_of_center hZ' hk₂K fun n hn => ?_
     have h1 := hk₂ n hn
     have h3 : xb * n * xb⁻¹ = n := by rw [hcomm xb h n hn, mul_inv_cancel_right]
     rw [h3] at h1

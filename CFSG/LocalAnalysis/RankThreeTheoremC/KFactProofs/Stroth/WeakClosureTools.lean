@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -9,20 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 open CFSG.Open
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-private theorem map_conj_map_conj (H : Subgroup K) (a b : K) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite K] in
-private theorem map_conj_one (H : Subgroup K) : H.map (MulAut.conj (1 : K)).toMonoidHom = H := by
-  ext x
-  simp
 
 theorem WCOn.of_sylow {p : ℕ} [Fact p.Prime] (P₀ : Sylow p K)
     (h : IsMulCommutative (P₀ : Subgroup K) → 2 ≤ CFSG.Open.pRank p (P₀ : Subgroup K) →
@@ -36,7 +24,7 @@ theorem WCOn.of_sylow {p : ℕ} [Fact p.Prime] (P₀ : Sylow p K)
     rw [← hc, Sylow.coe_subgroup_smul]
     rfl
   have hP₀ : (P₀ : Subgroup K) = (P : Subgroup K).map (MulAut.conj c⁻¹).toMonoidHom := by
-    rw [hPc, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [hPc, UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one]
   have hP₀ab : IsMulCommutative (P₀ : Subgroup K) := by
     refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
     have ha : (MulAut.conj c) (a : K) ∈ (P : Subgroup K) := by
@@ -59,16 +47,16 @@ theorem WCOn.of_sylow {p : ℕ} [Fact p.Prime] (P₀ : Sylow p K)
     rw [hA₀def, Subgroup.card_map_of_injective (MulAut.conj c⁻¹).injective, hA]
   obtain ⟨g₀, hg₀P, hg₀A⟩ := h hP₀ab hrank₀ A₀ hA₀P hA₀
   have hA' : A = A₀.map (MulAut.conj c).toMonoidHom := by
-    rw [hA₀def, map_conj_map_conj, mul_inv_cancel, map_conj_one]
+    rw [hA₀def, UniquenessCase.UC22.uc22p22d_map_conj_map_conj, mul_inv_cancel, conj_map_one]
   refine ⟨c * g₀ * c⁻¹, ?_, fun heq => hg₀A ?_⟩
   · have e : A.map (MulAut.conj (c * g₀ * c⁻¹)).toMonoidHom =
         (A₀.map (MulAut.conj g₀).toMonoidHom).map (MulAut.conj c).toMonoidHom := by
-      rw [hA', map_conj_map_conj, map_conj_map_conj, show c * g₀ * c⁻¹ * c = c * g₀ by group]
+      rw [hA', UniquenessCase.UC22.uc22p22d_map_conj_map_conj, UniquenessCase.UC22.uc22p22d_map_conj_map_conj, show c * g₀ * c⁻¹ * c = c * g₀ by group]
     rw [e, hPc]
     exact Subgroup.map_mono hg₀P
   · have e : A₀.map (MulAut.conj g₀).toMonoidHom =
         (A.map (MulAut.conj (c * g₀ * c⁻¹)).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom := by
-      rw [hA₀def, map_conj_map_conj, map_conj_map_conj,
+      rw [hA₀def, UniquenessCase.UC22.uc22p22d_map_conj_map_conj, UniquenessCase.UC22.uc22p22d_map_conj_map_conj,
         show c⁻¹ * (c * g₀ * c⁻¹) = g₀ * c⁻¹ by group]
     rw [e, heq]
     exact hA₀def.symm

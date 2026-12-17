@@ -10,21 +10,6 @@ namespace CFSG.StandardType.F4ExplicitPos.DataValid
 
 open CFSG.LieType.Steinberg.Adjoint
 
-theorem f4Data_checkTables_without117 : f4Data.checkTables = true := by decide +kernel
-
-theorem f4Data_checkSimple_without117 : f4Data.checkSimple = true := by decide +kernel
-
-theorem f4Data_checkWeyl_without117 : f4Data.checkWeyl = true := by decide +kernel
-
-theorem f4Data_checkPairs_without117 : f4Data.checkPairs = true := by decide +kernel
-
-theorem f4Data_checkPairNorm_without117 : f4Data.checkPairNorm = true := by decide +kernel
-
-theorem f4Data_valid_without117 : f4Data.Valid :=
-  ⟨f4Data_checkTables_without117, f4Data_checkSimple_without117,
-    f4Data_checkWeyl_without117, f4Data_checkPairs_without117,
-    f4Data_checkPairNorm_without117⟩
-
 end CFSG.StandardType.F4ExplicitPos.DataValid
 
 
@@ -50,31 +35,12 @@ theorem commutator_xPar_without117
   refine endHom_injective ?_
   rw [commutatorElement_def, xPar_neg_without117 F, xPar_neg_without117 F]
   simp only [map_mul, endHom_xPar_without117 F,
-    RootOperatorFamily'.eltOr_of_isRoot_without117 F K hα,
-    RootOperatorFamily'.eltOr_of_isRoot_without117 F K hβ]
+    RootOperatorFamily'.eltOr_of_isRoot F K hα,
+    RootOperatorFamily'.eltOr_of_isRoot F K hβ]
   exact RootOperatorFamily'.comm_formula_without117 F hD hτ (α := ⟨α, hα⟩) (β := ⟨β,
       hβ⟩) hne hne' c d
 
 end GroupLayer
-
-theorem eq_one_of_isRoot_nsmul_without117
-    {γ : Fin τ.rank → ℤ} {n : ℕ} (h : IsRoot τ (n • γ)) :
-    n = 1 := by
-  have e : (n • γ : Fin τ.rank → ℤ) = (n : ℤ) • γ := (Nat.cast_smul_eq_nsmul ℤ n γ).symm
-  rcases h.eq_one_or_neg_one_of_eq_smul e with h1 | h1 <;> omega
-
-theorem prod_map_filter_of_eq_one_without117 {X G : Type*} [Monoid G] (L : List X) (q : X → Bool)
-    (f : X → G) (h : ∀ x ∈ L, q x = false → f x = 1) :
-    ((L.filter q).map f).prod = (L.map f).prod := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    have ih' := ih fun x hx => h x (List.mem_cons_of_mem a hx)
-    by_cases ha : q a = true
-    · rw [List.filter_cons_of_pos ha, List.map_cons, List.map_cons, List.prod_cons,
-        List.prod_cons, ih']
-    · rw [List.filter_cons_of_neg ha, List.map_cons, List.prod_cons,
-        h a (by simp) (by simpa using ha), one_mul, ih']
 
 section GroupCommute
 
@@ -114,7 +80,7 @@ theorem commute_xPar_pairs_without117
         abel
       refine commute_xPar_without117 F hD hτ hrp hrq ?_ ?_ a b
       · rw [e]
-        exact nsmul_add_nsmul_ne_zero_without117 hlin (Or.inl (by omega))
+        exact CFSG.LieType.Steinberg.Adjoint.nsmul_add_nsmul_ne_zero hlin (Or.inl (by omega))
       · rw [e]
         exact not_isRoot_nsmul_add_nsmul hτ hα hβ hne hne' (by omega) (by omega) (by omega)
     · rw [xPar_of_not_isRoot_without117 F hrq]

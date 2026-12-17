@@ -5,6 +5,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC38d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC38e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14Gen
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 

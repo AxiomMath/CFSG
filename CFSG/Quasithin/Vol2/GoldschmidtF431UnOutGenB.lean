@@ -87,11 +87,11 @@ theorem UnGSetup.sylow_Tf [Finite Mb] (S : UnGSetup N N' b b' M M')
   have hcomm : ∀ x ∈ spWf T f, ∀ y ∈ spWf T f, y * x = x * y := by
     intro x hx y hy
     unfold spWf at hx hy
-    exact (mem_centerOf_iff.mp hx.1).2 y (mem_centerOf_iff.mp hy.1).1
+    exact (A1c.mem_centerOf_iff.mp hx.1).2 y (A1c.mem_centerOf_iff.mp hy.1).1
   refine sylow_Tf_of_weakly_closed (Sb := spWf T f) S.comp.inj₁ S.range S.cent O.T_le O.f_mem
     O.Sylow_Tf O.Z_sq ?_ ?_ O.W_ne hwc
   · intro x hxZ y hyC hxy
-    have hyW : y ∈ spWf T f := (mem_centerOf_iff.mp hyC).1
+    have hyW : y ∈ spWf T f := (A1c.mem_centerOf_iff.mp hyC).1
     by_cases hx1 : x = 1
     · rw [hx1] at hxy
       rw [isConj_one_right.mp hxy]
@@ -99,7 +99,7 @@ theorem UnGSetup.sylow_Tf [Finite Mb] (S : UnGSetup N N' b b' M M')
     · obtain ⟨m, -, hm⟩ := O.ZN_trans x hxZ hx1
       exact O.W_cls y hyW ((isConj_iff.mpr ⟨m, hm⟩).trans hxy)
   · intro x hx
-    exact mem_centerOf_iff.mpr ⟨hx, fun y hy => hcomm x hx y hy⟩
+    exact A1c.mem_centerOf_iff.mpr ⟨hx, fun y hy => hcomm x hx y hy⟩
 
 end Main
 

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.KDense.Bind
 public import CFSG.Certificates.Kernel.LieCocycle.Fi22.NwValid
 public import CFSG.Certificates.Kernel.MonsterConv.PermValid
 public import Certificates.Data.Kernel.YModel.Model
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem nsub (a b : Nat) : Nat.sub a b = a - b := rfl
 theorem ndiv (a b : Nat) : Nat.div a b = a / b := rfl
 
 theorem ones_eq (W : Nat) : ones W = 2 ^ W - 1 := by
-  simp only [ones, nshl, nsub, Nat.one_shiftLeft]
+  simp only [ones, CFSG.r_shl, nsub, Nat.one_shiftLeft]
 
 theorem lt_two_pow_mono {x a b : Nat} (hx : x < 2 ^ a) (h : a ≤ b) : x < 2 ^ b :=
   Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) h)
@@ -71,7 +72,7 @@ theorem swp_lt {S d m : Nat} (h : ValidIn S d m) {p : Nat} (hp : p < S) : swp d 
 
 theorem testBit_dsw {d m : Nat} (h : Disj d m) (x q : Nat) :
     (dsw d m x).testBit q = x.testBit (swp d m q) := by
-  simp only [dsw, nxor, nland, nshl, nshr, Nat.testBit_xor, Nat.testBit_and,
+  simp only [dsw, CFSG.raw_xor, nland, CFSG.r_shl, nshr, Nat.testBit_xor, Nat.testBit_and,
     Nat.testBit_shiftLeft, Nat.testBit_shiftRight]
   unfold swp
   by_cases h1 : m.testBit q = true
@@ -121,7 +122,7 @@ theorem testBit_stage {d m : Nat} (h : Disj d m) (x q : Nat) :
     rw [hs]
     apply Nat.eq_of_testBit_eq
     intro i
-    simp only [dsw, nxor, nland, nshl, nshr, nlor, Nat.testBit_xor, Nat.testBit_and,
+    simp only [dsw, CFSG.raw_xor, nland, CFSG.r_shl, nshr, nlor, Nat.testBit_xor, Nat.testBit_and,
       Nat.testBit_shiftLeft, Nat.testBit_shiftRight, Nat.testBit_or]
     have hc : ¬ (m.testBit i = true ∧ decide (i ≥ d) = true ∧ m.testBit (i - d) = true) := by
       rintro ⟨h1, h2, h3⟩
@@ -581,9 +582,6 @@ theorem rep_repP {S m : Nat} (hm : ∀ p, m.testBit p = true → p < S) : ∀ n,
           rw [Nat.mul_succ] at h2
           omega
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem rec_strictN (g : Nat → Nat → Nat) (e : Nat) : ∀ j, j ≤ e + 1 → ∀ s,
     (Nat.rec (motive := fun _ => Nat → Nat) (fun y => y)
       (fun j ih y => CFSG.KC.Loop.strictN (g (Nat.sub e j) y) ih) j s) = iterF g (e + 1 - j) j s
@@ -593,7 +591,7 @@ theorem rec_strictN (g : Nat → Nat → Nat) (e : Nat) : ∀ j, j ≤ e + 1 →
     have e1 : e + 1 - (j + 1) = Nat.sub e j := by simp only [nsub]; omega
     have e2 : e + 1 - j = Nat.sub e j + 1 := by simp only [nsub]; omega
     rw [e1, iterF, ← e2, ← ih]
-    exact strictN_eq _ _
+    exact KS.Ord.strictN_eqO _ _
 
 theorem iterF_zero_len (f : Nat → Nat → Nat) (a b s : Nat) : iterF f a 0 s = iterF f b 0 s := rfl
 
@@ -669,6 +667,8 @@ open CFSG.KLC.Fi22
 theorem maskN_eq (w : Nat) : maskN w = 2 ^ w - 1 := by
   simp only [maskN, nshl, nsub, Nat.one_shiftLeft]
 
+set_option shiftLeft.threshold 100000 in
+set_option maxRecDepth 100000 in
 theorem nw_valid {NW : Nat} (h : nwValid NW = true) : ∀ s < 23, ValidIn 4096 (stageDist s) (nwMask NW s) := by
   obtain ⟨-, h2⟩ := andB_true h
   have h3 := recAll_right (P := fun s => (fun m d => CFSG.KLC.Fi22.andB (Nat.beq (Nat.land m (Nat.shiftLeft m d)) 0)
@@ -744,7 +744,13 @@ theorem one_eq_rep : (1 : Nat) = maskN (4096 * 1) / M4096 := by
   have := Nat.one_lt_two_pow (n := 4096) (by decide)
   omega
 
-theorem REP_eq_rep : REP = maskN (4096 * 3510) / M4096 := rfl
+theorem REP_eq_rep : REP = maskN (4096 * 3510) / M4096 := by
+  have h : (nat_lit 14376960) = 4096 * 3510 := rfl
+  unfold REP
+  rw [h]
+  generalize maskN (4096 * 3510) = a
+  generalize M4096 = b
+  rfl
 
 @[expose] noncomputable def dstep (k y : Nat) : Nat :=
   sN (Nat.land y (dilMask k)) (fun h =>
@@ -950,16 +956,13 @@ theorem coord_testBit {j : Nat} (hj : j < 12) (q : Nat) :
   simp only [coord, nmul, ndiv, nshl, nadd, M4096, maskN_eq, Nat.one_shiftLeft]
   exact this
 
-theorem lt_of_testBit_ge {x W : Nat} (h : ∀ q, W ≤ q → x.testBit q = false) : x < 2 ^ W :=
-  Nat.lt_pow_two_of_testBit x h
-
 theorem arr_entry {F : Nat → Nat} (σ : Nat → Nat) (hσ : ∀ p < 4096, σ p < 4096)
     (happ : ∀ j < 12, (∀ p < 4096, (F j).testBit p = (coord j).testBit (σ p)) ∧
       ∀ q, 4096 ≤ q → (F j).testBit q = (coord j).testBit q)
     {p : Nat} (hp : p < 4096) : arrOf F / 2 ^ (16 * p) % 2 ^ 16 = σ p := by
   have hpl : ∀ j < 12, F j < 2 ^ 4096 := by
     intro j hj
-    apply lt_of_testBit_ge
+    apply D4Q2K.ck_lt_of_bits
     intro q hq
     rw [(happ j hj).2 q hq, coord_testBit hj, decide_eq_false (by omega), Bool.false_and]
   apply Nat.eq_of_testBit_eq
@@ -997,3 +1000,72 @@ end Fi22
 end CFSG.KC.Benes
 
 end
+
+namespace CFSG.KC.E8TenTwoBits
+open CFSG.KC
+open CFSG.KC.MonsterConv.Perm
+
+public theorem ones_testBit (W q : Nat) : (ones W).testBit q = decide (q < W) := by
+  rw [Benes.ones_eq, Nat.testBit_two_pow_sub_one]
+
+end CFSG.KC.E8TenTwoBits
+
+namespace CFSG.KS.Fi24ThreeO
+open CFSG.KC
+open CFSG.KC.Benes
+
+public theorem swp_fix_hi {S d m : Nat} (h : ValidIn S d m) {q : Nat} (hq : S ≤ q) :
+    swp d m q = q := by
+  have h1 : ¬ m.testBit q = true := fun e => by
+    have := (h q e).1
+    omega
+  have h2 : ¬ (d ≤ q ∧ m.testBit (q - d) = true) := fun ⟨hd, e⟩ => by
+    have := (h (q - d) e).1
+    omega
+  unfold swp
+  rw [ite_eq_right h1, ite_eq_right h2]
+
+end CFSG.KS.Fi24ThreeO
+
+namespace CFSG.KS.Fi24Net
+open CFSG.KC
+open CFSG.KC.Loop
+open CFSG.KC.Benes
+
+public theorem _root_.CFSG.KS.RouteP.allBelow_spec' {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true) :
+    ∀ i < m, i < 64 * hi → f i = true := by
+  have inner : ∀ (hh : Nat) (n : Nat), Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+      bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) n = true →
+      ∀ l < n, Nat.add (Nat.shiftLeft hh 6) l < m → f (Nat.add (Nat.shiftLeft hh 6) l) = true := by
+    intro hh n
+    induction n with
+    | zero => intro _ l hl; exact absurd hl (Nat.not_lt_zero l)
+    | succ n ih =>
+      intro hn l hl hlm
+      obtain ⟨h1, h2⟩ := andB_true hn
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hl) with hl | rfl
+      · exact ih h2 l hl hlm
+      · exact CertificateChecks.KernelO8.bImp h1 (Nat.blt_eq.mpr hlm)
+  have outer : ∀ n, Nat.rec (motive := fun _ => Bool) true (fun hh ih => bAnd(
+      Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+        bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) 64,
+        ih)) n = true → ∀ hh < n, ∀ l < 64, Nat.add (Nat.shiftLeft hh 6) l < m →
+          f (Nat.add (Nat.shiftLeft hh 6) l) = true := by
+    intro n
+    induction n with
+    | zero => intro _ hh hhh; exact absurd hhh (Nat.not_lt_zero hh)
+    | succ n ih =>
+      intro hn hh hhh l hl hlm
+      obtain ⟨h1, h2⟩ := andB_true hn
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hhh) with hhh | rfl
+      · exact ih h2 hh hhh l hl hlm
+      · exact inner _ 64 h1 l hl hlm
+  intro i him hih
+  have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
+    change (i / 64) <<< 6 + i % 64 = i
+    rw [Nat.shiftLeft_eq]
+    omega
+  have := outer hi h (i / 64) (by omega) (i % 64) (Nat.mod_lt _ (by decide)) (by rw [e]; exact him)
+  rwa [e] at this
+
+end CFSG.KS.Fi24Net

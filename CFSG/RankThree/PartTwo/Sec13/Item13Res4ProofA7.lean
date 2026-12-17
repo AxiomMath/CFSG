@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem not_isoLThreePi_alt7 (p e : ℕ) [Fact p.Prime] :
 theorem not_isLThreePi_of_alt7 {X : Type} [Group X] (φ : X ≃* alternatingGroup (Fin 7)) :
     ¬ IsLThreePi X := by
   intro hX
-  obtain ⟨p, e, hp, -, h⟩ := isLThreePi_of_mulEquiv φ.symm hX
+  obtain ⟨p, e, hp, -, h⟩ := Sec14.isLThreePi_of_mulEquiv148 φ.symm hX
   exact not_isoLThreePi_alt7 p e h
 
 theorem false_of_alt7_of_sporadic {X : Type} [Group X] (φ : X ≃* alternatingGroup (Fin 7))
@@ -104,7 +105,7 @@ theorem facts131_of_alt7
       · have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         exact false_of_isSolvable hD isSolvable_projSU_two ψ
   ·
     exact absurd (facts_of_isZ3PGLThreePi hD hPGL).1 hnL3

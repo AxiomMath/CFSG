@@ -3,6 +3,11 @@ module
 public import Certificates.Kernel.GH74.J2EvG
 public import CFSG.GH74.Generic.S45.LEvSporJ2Spec
 public import Certificates.Data.GH74IvkCentJ2
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Sporadic.Recognition.LyonsAmalgamInv
+import Certificates.Kernel.SporSch.Pair.J2Fib
 
 public section
 
@@ -17,11 +22,6 @@ open CFSG.Sporadic.Schreier CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier.Na
 open CFSG.GH74.Generic.S45.EvSpor CertificateChecks.KernelGH74 CertificateChecks.KernelGH74.J2Ev
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.J2Cn
 open CFSG.Certificates CFSG.Certificates.Native CFSG.ComponentClassification.J2Cover
-
-theorem conj_comm_iff {G : Type*} [Group G] (h a x : G) :
-    x * (h * a * h⁻¹) = h * a * h⁻¹ * x ↔ h⁻¹ * x * h * a = a * (h⁻¹ * x * h) := by
-  rw [show h⁻¹ * x * h * a = h⁻¹ * (x * (h * a * h⁻¹)) * h by group,
-    show a * (h⁻¹ * x * h) = h⁻¹ * (h * a * h⁻¹ * x) * h by group, mul_left_inj, mul_right_inj]
 
 noncomputable def pA : Equiv.Perm (Fin 315) := tp 315 j2KbA
 noncomputable def pB : Equiv.Perm (Fin 315) := tp 315 j2KbB
@@ -75,7 +75,7 @@ theorem repU : Rep 315 (tabT (unpack 315 9 (F 0))) j2u := by
 theorem repH : Rep 315 (tabT (unpack 315 9 hK)) pH := rep_tp (permOK_unpack hfacts.1 hfacts.2.2.2.1)
 
 theorem repHI : Rep 315 (tabT (unpack 315 9 (J2HI 0))) pH⁻¹ := by
-  have := rep_invT_of_rep hn repH
+  have := CFSG.Sporadic.Th.rep_invT_of_rep hn repH
   rwa [invT_unpack (by norm_num) hfacts.2.2.2.1] at this
 
 theorem cB : canonK 315 9 (mask 9) (315 * 9) bK = true :=
@@ -94,7 +94,7 @@ theorem hA_eq : pH * pT * pH⁻¹ = pA := by
       ← compT_unpack hfacts.1 (Fc (by norm_num))]
     exact Rep.compT (Rep.compT repH repT) repHI
   rw [Nat.eq_of_beq_eq_true hfacts.2.2.2.2] at hr
-  exact rep_unique hr repA
+  exact CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hr repA
 
 
 theorem pH_mem : pH ∈ j2P :=
@@ -133,13 +133,13 @@ theorem conj_mem {x : Equiv.Perm (Fin 315)} (hx : x ∈ j2P) : pH * x * pH⁻¹ 
 
 theorem commA_iff (x : Equiv.Perm (Fin 315)) :
     x * pA = pA * x ↔ pH⁻¹ * x * pH * pT = pT * (pH⁻¹ * x * pH) := by
-  have e := conj_comm_iff pH pT x
+  have e := CFSG.EvenSporadicStandard.HSStd.FiveY.conj_comm_iff pH pT x
   rw [hA_eq] at e
   exact e
 
 theorem commB_iff (x : Equiv.Perm (Fin 315)) :
     x * pB = pB * x ↔ pH⁻¹ * x * pH * (pH⁻¹ * pB * pH) = pH⁻¹ * pB * pH * (pH⁻¹ * x * pH) := by
-  have e := conj_comm_iff pH (pH⁻¹ * pB * pH) x
+  have e := CFSG.EvenSporadicStandard.HSStd.FiveY.conj_comm_iff pH (pH⁻¹ * pB * pH) x
   rw [show pH * (pH⁻¹ * pB * pH) * pH⁻¹ = pB by group] at e
   exact e
 
@@ -167,8 +167,6 @@ theorem inner_card :
       (fun i hi => by rw [commF (c2c hi) cB, pcommK_eq (c2c hi) cB]; rfl)]
   exact Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 c2_inner).1
 
-theorem band_eq (a b : Bool) : (a && b) = bAnd(a, b) := by cases a <;> rfl
-
 theorem orderOf_conjH (x : Equiv.Perm (Fin 315)) : orderOf (pH⁻¹ * x * pH) = orderOf x :=
   (SemiconjBy.orderOf_eq pH⁻¹ (x := x) (y := pH⁻¹ * x * pH) (by
     unfold SemiconjBy
@@ -187,7 +185,7 @@ theorem inv_card :
         ⟨orderOf_eq_two_of_involOK hn hT, involOK_of_orderOf hn hT⟩), c2_arr,
     countP_hRec (hi := 30) (q := fun i => bAnd(pcommK 315 9 (J2C2.T i) bK, involK (J2C2.T i)))
       (by rfl) (fun i hi => by
-        rw [commF (c2c hi) cB, pcommK_eq (c2c hi) cB, involF (c2c hi), band_eq]
+        rw [commF (c2c hi) cB, pcommK_eq (c2c hi) cB, involF (c2c hi), CFSG.and_bAnd]
         rfl)]
   have h := c2_inner
   simp only [bAnd_iff] at h
@@ -229,8 +227,8 @@ theorem center_K {m : Equiv.Perm (Fin 315)} (hm : m ∈ KB) (h1 : m * pA = pA * 
   have h := facts2.2.2 k hk'
   rw [c1, c2] at h
   have e : J2KB.T k = pidn 315 9 := Nat.eq_of_beq_eq_true h
-  rw [e, ← hid] at hrk
-  exact rep_unique hrk (Rep.idT hn)
+  rw [e, ← CertificateChecks.KernelSpor.J2Loc.hid] at hrk
+  exact CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hrk (Rep.idT hn)
 
 theorem genK {k : Equiv.Perm (Fin 315)} (hk : k ∈ tp 315 '' {x | x ∈ j2KbGens.toArray}) :
     k = pA ∨ k = pB := by
@@ -251,7 +249,7 @@ theorem cardKB : Nat.card KB = 60 := (j2_Kb_facts kb_ok).2.1
 
 theorem mem_norm {x : Equiv.Perm (Fin 315)} (ha : x * pA * x⁻¹ ∈ KB) (hb : x * pB * x⁻¹ ∈ KB) :
     x ∈ normalizer (KB : Set (Equiv.Perm (Fin 315))) :=
-  mem_normalizer_of_conj_le (conj_mem_closure fun k hk => by
+  CFSG.mem_normalizer_of_forall (CFSG.EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens fun k hk => by
     rcases genK hk with rfl | rfl
     · exact ha
     · exact hb)
@@ -381,7 +379,7 @@ theorem normCount_eq : j2NormCount = 720 := by
   exact le_antisymm norm_le norm_ge
 
 theorem levelTables_j2 : levelTables j2Chain = Certificates.IvkCent.j2ChainTbls :=
-  levelTables_eq j2ChainArrays (chainCheckFacts PairJ2.chain_check.1)
+  levelTables_eq KernelSporSch.PJ2Fib.arrs (chainCheckFacts PairJ2.chain_check.1)
 
 theorem card_cp {f : Table → Bool} {Q : Equiv.Perm (Fin 315) → Prop} [DecidablePred Q]
     (hfQ : ∀ T g, Rep 315 T g → (f T = true ↔ Q g)) :
@@ -454,7 +452,7 @@ theorem outer_card : Nat.card {x : j2P // x * j2u * pA = pA * (x * j2u) ∧
   rw [c2_get hk] at hrk
   have hk' : k < J2C2.cnt := by rw [c2_arr, hRec_size] at hk; exact hk
   have h := allN_spec c2_outer k hk'
-  rw [pcomm2K_eq cV (c2c hk') cB, bIf_not] at h
+  rw [pcomm2K_eq cV (c2c hk') cB, CFSG.KC.TitsDSound.bNotD] at h
   have hr : Rep 315 (tabT (unpack 315 9 (pc (J2XT 2) (J2C2.T k)))) c := by
     have e : c = pV * (pV * c) := by rw [← mul_assoc, hV2, one_mul]
     rw [e]

@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Representations.CoherentImageAntirealBlockSelect
 public import CFSG.FeitThompson.Representations.NormalCoreCharacterVanishing
 import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
 import CFSG.FeitThompson.Representations.PowerOperationsPreserveVirtualChars
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -18,7 +20,7 @@ open CoherentAntirealBlock
 
 theorem mem_span_Irr_of_mem_virtualCharSpan {G : Type*} [Group G] [Finite G] {f : G → ℂ}
     (hf : f ∈ virtualCharSpan G) : f ∈ Submodule.span ℤ (Irr G) :=
-  virtualCharSpan_le (fun V _ => FDRep.character_mem_span_Irr V) hf
+  virtualCharSpan_le (fun V _ => InducedCharacterConstruction.fdRepCharacter_mem_span_Irr V) hf
 
 variable {L G : Type*} [Group L] [Fintype L] [Group G] [Fintype G]
   {S T T₁ T₂ : Finset (L → ℂ)} {tau : (L → ℂ) → (G → ℂ)} {R : (L → ℂ) → Finset (G → ℂ)}

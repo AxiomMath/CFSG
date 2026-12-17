@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.GMS.ASegTits
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,9 +67,6 @@ theorem inv_mul_mem_centralizer_iff {m g x : G} :
 theorem inv_mul_mem_K_iff {m g a y : G} :
     m⁻¹ * g ∈ C[a] ⊓ C[y] ↔ g * a * g⁻¹ = m * a * m⁻¹ ∧ g * y * g⁻¹ = m * y * m⁻¹ := by
   rw [Subgroup.mem_inf, inv_mul_mem_centralizer_iff, inv_mul_mem_centralizer_iff]
-
-theorem conj_comp (m₁ m₂ x : G) :
-    (m₁ * m₂) * x * (m₁ * m₂)⁻¹ = m₁ * (m₂ * x * m₂⁻¹) * m₁⁻¹ := by group
 
 end Normalizer
 
@@ -145,11 +144,11 @@ theorem mem_Xt0_of_fix_or_swap (h : Comm3 a y z) {g : G}
   · refine mem_normalizer_triple ?_ ?_ ?_
     · rw [h1]; exact Or.inl rfl
     · rw [h2]; exact Or.inr (Or.inl rfl)
-    · rw [conj_mul_conj, h1, h2]; exact Or.inr (Or.inr rfl)
+    · rw [aux_conj_mul, h1, h2]; exact Or.inr (Or.inr rfl)
   · refine mem_normalizer_triple ?_ ?_ ?_
     · rw [h1]; exact Or.inr (Or.inl rfl)
     · rw [h2]; exact Or.inl rfl
-    · rw [conj_mul_conj, h1, h2, h.ya]; exact Or.inr (Or.inr rfl)
+    · rw [aux_conj_mul, h1, h2, h.ya]; exact Or.inr (Or.inr rfl)
 
 theorem mem_Xt0_of_cycle (h : Comm3 a y z) {g : G} (h1 : g * a * g⁻¹ = y)
     (h2 : g * y * g⁻¹ = a * y) : g ∈ Xt0 a y := by
@@ -157,7 +156,7 @@ theorem mem_Xt0_of_cycle (h : Comm3 a y z) {g : G} (h1 : g * a * g⁻¹ = y)
   refine mem_normalizer_triple ?_ ?_ ?_
   · rw [h1]; exact Or.inr (Or.inl rfl)
   · rw [h2]; exact Or.inr (Or.inr rfl)
-  · rw [conj_mul_conj, h1, h2, show y * (a * y) = a by comm3_simp h]; exact Or.inl rfl
+  · rw [aux_conj_mul, h1, h2, show y * (a * y) = a by comm3_simp h]; exact Or.inl rfl
 
 theorem mem_Xt0_of_transposition (h : Comm3 a y z) {g : G} (h1 : g * a * g⁻¹ = a)
     (h2 : g * y * g⁻¹ = a * y) : g ∈ Xt0 a y := by
@@ -165,7 +164,7 @@ theorem mem_Xt0_of_transposition (h : Comm3 a y z) {g : G} (h1 : g * a * g⁻¹ 
   refine mem_normalizer_triple ?_ ?_ ?_
   · rw [h1]; exact Or.inl rfl
   · rw [h2]; exact Or.inr (Or.inr rfl)
-  · rw [conj_mul_conj, h1, h2, show a * (a * y) = y by comm3_simp h]; exact Or.inr (Or.inl rfl)
+  · rw [aux_conj_mul, h1, h2, show a * (a * y) = y by comm3_simp h]; exact Or.inr (Or.inl rfl)
 
 theorem exists_mem_inv_mul_mem_K (h : Comm3 a y z) (hay : a ≠ y) {s t : G}
     (hs1 : s * a * s⁻¹ = y) (hs2 : s * y * s⁻¹ = a) (ht1 : t * a * t⁻¹ = a)
@@ -177,18 +176,18 @@ theorem exists_mem_inv_mul_mem_K (h : Comm3 a y z) (hay : a ≠ y) {s t : G}
   · exact ⟨s, hsM, inv_mul_mem_K_iff.2 ⟨e1.trans hs1.symm, e2.trans hs2.symm⟩⟩
   · exact ⟨t, htM, inv_mul_mem_K_iff.2 ⟨e1.trans ht1.symm, e2.trans ht2.symm⟩⟩
   · refine ⟨t * s, M.mul_mem htM hsM, inv_mul_mem_K_iff.2 ⟨?_, ?_⟩⟩
-    · rw [e1, conj_comp, hs1, ht2]
-    · rw [e2, conj_comp, hs2, ht1]
+    · rw [e1, conj_frob_eq, hs1, ht2]
+    · rw [e2, conj_frob_eq, hs2, ht1]
   · refine ⟨s * t, M.mul_mem hsM htM, inv_mul_mem_K_iff.2 ⟨?_, ?_⟩⟩
-    · rw [e1, conj_comp, ht1, hs1]
-    · rw [e2, conj_comp, ht2, conj_mul_conj, hs1, hs2, h.ya]
+    · rw [e1, conj_frob_eq, ht1, hs1]
+    · rw [e2, conj_frob_eq, ht2, aux_conj_mul, hs1, hs2, h.ya]
   · refine ⟨s * t * s, M.mul_mem (M.mul_mem hsM htM) hsM, inv_mul_mem_K_iff.2 ⟨?_, ?_⟩⟩
-    · rw [e1, conj_comp, conj_comp s t, hs1, ht2, conj_mul_conj, hs1, hs2, h.ya]
-    · rw [e2, conj_comp, conj_comp s t, hs2, ht1, hs1]
+    · rw [e1, conj_frob_eq, conj_frob_eq s t, hs1, ht2, aux_conj_mul, hs1, hs2, h.ya]
+    · rw [e2, conj_frob_eq, conj_frob_eq s t, hs2, ht1, hs1]
 
 theorem mem_Xt1_of_swap (h : Comm3 a y z) {g : G} (h1 : g * a * g⁻¹ = y) (h2 : g * y * g⁻¹ = a)
     (h3 : g * z * g⁻¹ = z) : g ∈ Xt1 a y z := by
-  refine ⟨mem_centralizer_of_conj_eq h3, ?_⟩
+  refine ⟨GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' h3, ?_⟩
   refine mem_normalizer_triple ?_ ?_ ?_
   · rw [h1]; exact Or.inr (Or.inl rfl)
   · rw [h2]; exact Or.inl rfl
@@ -198,7 +197,7 @@ theorem mem_Xt1_of_swap (h : Comm3 a y z) {g : G} (h1 : g * a * g⁻¹ = y) (h2 
 
 theorem mem_Xt1_of_cycle (h : Comm3 a y z) {g : G} (h1 : g * a * g⁻¹ = y)
     (h2 : g * y * g⁻¹ = a * y * z) (h3 : g * z * g⁻¹ = z) : g ∈ Xt1 a y z := by
-  refine ⟨mem_centralizer_of_conj_eq h3, ?_⟩
+  refine ⟨GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' h3, ?_⟩
   refine mem_normalizer_triple ?_ ?_ ?_
   · rw [h1]; exact Or.inr (Or.inl rfl)
   · rw [h2]; exact Or.inr (Or.inr rfl)
@@ -217,7 +216,7 @@ variable {G : Type} [Group G] [Finite G] {d₀ : B} {a z₀ y z : G}
 omit [Finite G] in
 theorem ASegData.a_ne_y (hG : GMSF1Type d₀ a z₀) (D : ASegData a z₀ y z) : a ≠ y := fun h =>
   S365.ne_one_of_isConj_a hG.1.1 D.isConj_ay
-    (by rw [← h]; exact mul_self_eq_one_of_orderOf hG.1.1)
+    (by rw [← h]; exact mul_self_of_orderOf_eq_two hG.1.1)
 
 theorem ASegData.exists_mul_of_mem_Xt0 (EL : EightGroupLines a z₀) (hG : GMSF1Type d₀ a z₀)
     (D : ASegData a z₀ y z) {g : G} (hg : g ∈ Xt0 a y) :
@@ -226,9 +225,9 @@ theorem ASegData.exists_mul_of_mem_Xt0 (EL : EightGroupLines a z₀) (hG : GMSF1
   obtain ⟨s, hs1, hs2, hs3⟩ := D.exists_s EL hG
   obtain ⟨t, ht1, ht2, ht3⟩ := D.exists_t' EL hG
   have hsW : s ∈ Xt0 a y ⊓ C[z] :=
-    ⟨mem_Xt0_of_fix_or_swap h (Or.inr ⟨hs1, hs2⟩), mem_centralizer_of_conj_eq hs3⟩
+    ⟨mem_Xt0_of_fix_or_swap h (Or.inr ⟨hs1, hs2⟩), GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' hs3⟩
   have htW : t ∈ Xt0 a y ⊓ C[z] :=
-    ⟨mem_Xt0_of_transposition h ht1 ht2, mem_centralizer_of_conj_eq ht3⟩
+    ⟨mem_Xt0_of_transposition h ht1 ht2, GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' ht3⟩
   obtain ⟨m, hm, hk⟩ := exists_mem_inv_mul_mem_K h (D.a_ne_y hG) hs1 hs2 ht1 ht2
     (Xt0 a y ⊓ C[z]) hsW htW hg
   refine ⟨g * m⁻¹, ?_, m, hm, by group⟩

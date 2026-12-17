@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowONInner
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowONOuter
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +32,7 @@ theorem pv_exists_inv_heis
       have hS : IsSimpleGroup Pv :=
         @MulEquiv.isSimpleGroup Pv _ Blueprint.NativeSporadic.ON _
           CFSG.Sporadic.ON.isSimpleGroup_ON CFSG.ONSchreier.onEquivPv.symm
-      exact @CFSG.Sporadic.ONOddCore.center_eq_bot_of_simple' Pv _ hS
+      exact @GorensteinWalter.Helpers.center_eq_bot_of_noncommutative Pv _ hS
         CFSG.Sporadic.ONOddCore.pv_not_comm
     have htt : t * t = 1 := by
       rw [hZ] at hmem

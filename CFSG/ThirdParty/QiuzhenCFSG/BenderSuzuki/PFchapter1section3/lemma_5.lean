@@ -77,7 +77,7 @@ private theorem lemma_5_twoRank_Q0_of_suzuki
       rw [hn] at hcard_gt <;> norm_num at hcard_gt
   have hcard4 : 2 ^ 2 ≤ Nat.card Q0 := by
     rw [hn]
-    exact pow_le_pow_right' (by norm_num) hn2
+    exact pow_le_pow_right (by norm_num) hn2
   obtain ⟨E, hEcard⟩ :=
     Sylow.exists_subgroup_card_pow_prime_of_le_card Nat.prime_two hP hcard4
   refine ⟨E, by norm_num at hEcard ⊢; exact hEcard, ?_⟩
@@ -132,25 +132,6 @@ private theorem lemma_5_Q0_le_centralizer_zpowers_of_mem_W
       exact Commute.one_left w
     · exact Subgroup.mem_centralizer_iff.mp hwI q hq
   exact (hqw.zpow_right n).eq.symm
-
-private theorem lemma_5_D_inf_centralizer_Q_eq_bot
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t s : G)
-    (hA : HypothesisA G Ω H D Q t)
-    (hsH : s ∈ H) (hsI : IsInvolution s)
-    (hsStructure : ∃ r : G, r ∈ Q ∧ t * s * t = r⁻¹ * t * r) :
-    D ⊓ Subgroup.centralizer (Q : Set G) = ⊥ := by
-  have hcore :=
-    (PFchapter1section1.proposition_4_c H D Q t s hA.A1 hsH hsI hsStructure).1
-  rw [← hcore, eq_bot_iff]
-  intro x hxCore
-  have hfix : ∀ omega : Ω, x • omega = omega := by
-    have hxAll : ∀ point : Ω, x ∈ MulAction.stabilizer G point := by
-      simpa [pointStabilizerCore] using hxCore
-    intro omega
-    exact MulAction.mem_stabilizer_iff.mp (hxAll omega)
-  have hxOne : x = 1 := (faithfulSMul_iff.mp hA.A2) x hfix
-  simp [hxOne]
 
 private theorem lemma_5_centralizer_eq_Q0_of_classification
     {G : Type*} [Group G] [Finite G]
@@ -271,13 +252,13 @@ public theorem lemma_5_nontrivial_W_centralizer_eq_Q0
     exact hx.1
   have hwD : w ∈ D := hVleD (hsec.section2.W_le_V hwW)
   have hDcap : D ⊓ Subgroup.centralizer (Q : Set G) = ⊥ :=
-    lemma_5_D_inf_centralizer_Q_eq_bot H D Q t s hsec.section2.hA
+    PFchapter2.claim_7_D_inf_centralizer_Q_eq_bot H D Q t s hsec.section2.hA
       hsec.s_mem_H hsec.s_involution hsec.s_conjugate
   exact lemma_5_centralizer_eq_Q0_of_classification D Q Q0 X w (s * t)
     hsec.section2.Q0_le_Q hQ0leCX (Subgroup.mem_zpowers w) hwD hwne
     hDcap hst hQcard hclass
 
-private theorem lemma_5_cubic_line_root_card
+public theorem lemma_5_cubic_line_root_card
     {K S : Type u} [Group K] [Group S] [Finite K] [Finite S]
     [MulDistribMulAction K S]
     (hSuzuki : IsSuzukiTwoGroup S)
@@ -361,7 +342,7 @@ private theorem lemma_5_cubic_line_root_card
   have hRootNoncentral : ∀ r : Root, (r.1 : S) ∉ Subgroup.center S := by
     intro r hrCenter
     have hrPow :=
-      (higmanTheorem_involutions_center hSuzuki).2
+      (External.Higman.theorem1_involutions_center hSuzuki).2
         (⟨(r.1 : S), hrCenter⟩ : Subgroup.center S)
     apply hs.ne_one
     calc
@@ -369,7 +350,7 @@ private theorem lemma_5_cubic_line_root_card
       _ = 1 := congrArg
         (fun z : Subgroup.center S => ((z : S))) hrPow
   have hFourth : ∀ x : S, x ^ 4 = 1 :=
-    (higmanTheorem_center_quotient_orders_and_exponent hSuzuki).2.2.2.2
+    (External.Higman.theorem1_center_quotient_orders_and_exponent hSuzuki).2.2.2.2
   have hSquareInvolution : ∀ x : NoncentralPlane,
       IsInvolution ((x.1 : S) ^ 2) := by
     intro x
@@ -378,7 +359,7 @@ private theorem lemma_5_cubic_line_root_card
       by_cases hxOne : (x.1 : S) = 1
       · exact x.property (hxOne ▸ (Subgroup.center S).one_mem)
       · have hxInv : (x.1 : S) ∈ involutions S := ⟨hxOne, hsq⟩
-        rw [(higmanTheorem_involutions_center hSuzuki).1] at hxInv
+        rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hxInv
         exact x.property hxInv.1
     exact ⟨hsqNe, by
       calc
@@ -441,7 +422,7 @@ private theorem lemma_5_cubic_line_root_card
   have hqTwo : 2 ≤ q := by
     have hsCenter : s ∈ Subgroup.center S := by
       have hsMem : s ∈ involutions S := hs
-      rw [(higmanTheorem_involutions_center hSuzuki).1] at hsMem
+      rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hsMem
       exact hsMem.1
     have hsCenterNe : (⟨s, hsCenter⟩ : Subgroup.center S) ≠ 1 := by
       intro h
@@ -602,12 +583,12 @@ private theorem cyclic_and_card_dvd_of_projective_stabilizers_bot
       intro h
       apply hRbot
       apply Subrepresentation.toSubmodule_injective
-      simpa
+      exact h
     have hSubTop : R.toSubmodule ≠ ⊤ := by
       intro h
       apply hRtop
       apply Subrepresentation.toSubmodule_injective
-      simpa
+      exact h
     rcases R.toSubmodule.ne_bot_iff.mp hSubBot with ⟨v, hvR, hv⟩
     have hspanLe : F ∙ v ≤ R.toSubmodule :=
       Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hvR)
@@ -1259,7 +1240,7 @@ private theorem lemma_5_W_cyclic_and_divides_obligation
   let Q0Q : Subgroup Q := Q0.subgroupOf Q
   have hcenterQ : Subgroup.center Q = Q0Q := by
     ext x
-    have hInvCenter := (higmanTheorem_involutions_center hQ).1
+    have hInvCenter := (External.Higman.theorem1_involutions_center hQ).1
     constructor
     · intro hxCenter
       by_cases hxOne : x = 1
@@ -1292,7 +1273,7 @@ private theorem lemma_5_W_cyclic_and_divides_obligation
   have hcube : Nat.card Q = Nat.card (Subgroup.center Q) ^ 3 := by
     rw [hcenterCard]
     exact hQ_card
-  rcases higmanTheorem_order_center_cube_two_summands
+  rcases External.Higman.theorem1_order_center_cube_two_summands
       hQ hKcyclic hKfaithful hKregular hcube with
     ⟨quotientAction, U, T, hquotientAction,
       hUinv, hTinv, hUcard, hTcard, hUTinf, hUTsup⟩
@@ -1482,12 +1463,12 @@ private theorem lemma_5_W_cyclic_and_divides_obligation
           ⟨⟨(x : Q), by
             have hx : (x : Q) ∈
                 {z : Q | z ∈ Subgroup.center Q ∧ z ≠ 1} := by
-              rw [← (higmanTheorem_involutions_center hQ).1]
+              rw [← (External.Higman.theorem1_involutions_center hQ).1]
               exact x.property
             exact hx.1⟩, x.property.ne_one⟩
         invFun := fun z =>
           ⟨(z : Q), by
-            rw [(higmanTheorem_involutions_center hQ).1]
+            rw [(External.Higman.theorem1_involutions_center hQ).1]
             exact ⟨z.1.property, z.property⟩⟩
         left_inv := by intro x; rfl
         right_inv := by intro z; rfl }
@@ -1821,7 +1802,7 @@ private theorem lemma_5_W_cyclic_and_divides_obligation
       exact hrQ0
     have hrSqOne : (⟨((r : Plane) : Q), hrCenter⟩ :
         Subgroup.center Q) ^ 2 = 1 :=
-      (higmanTheorem_involutions_center hQ).2
+      (External.Higman.theorem1_involutions_center hQ).2
         ⟨((r : Plane) : Q), hrCenter⟩
     exact hsec.s_involution.ne_one <| by
       calc
@@ -1936,7 +1917,7 @@ private theorem lemma_5_W_cyclic_and_divides_obligation
     have hUVeq : U = Vline :=
       Subgroup.eq_of_le_of_card_ge hUleV (by rw [hUcard, hVcard])
     exact hcWU hUVeq.symm
-  have hEdata := higmanTheorem_center_quotient_orders_and_exponent hQ
+  have hEdata := External.Higman.theorem1_center_quotient_orders_and_exponent hQ
   have hEcomm : IsMulCommutative E := by simpa [E] using hEdata.1
   let : IsMulCommutative E := hEcomm
   let : CommGroup E := IsMulCommutative.instCommGroup

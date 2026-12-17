@@ -35,6 +35,7 @@ public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -148,10 +149,7 @@ section Roots
 
 variable {τ : Tag}
 
-private theorem height_add (u v : Fin τ.rank → ℤ) : height (u + v) = height u + height v := by
-  simp only [height, Pi.add_apply, Finset.sum_add_distrib]
-
-private theorem height_nsmul (k : ℕ) (v : Fin τ.rank → ℤ) : height (k • v) = k * height v := by
+public theorem height_nsmul (k : ℕ) (v : Fin τ.rank → ℤ) : height (k • v) = k * height v := by
   simp only [height, Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
 
 private theorem height_smul_eq_add {α β γ : Root τ} {a b : ℕ} (h : γ.1 = a • α.1 + b • β.1)
@@ -219,7 +217,7 @@ theorem X_le_normalizer_iSup_ne {S : Root τ → Prop} (hpos : ∀ α, S α → 
     (nativeRootSubgroups τ K).X β ≤ Subgroup.normalizer
       ((⨆ (α : Root τ) (_ : S α ∧ α ≠ β), (nativeRootSubgroups τ K).X α :
         Subgroup (adjointGroup τ K)) : Set (adjointGroup τ K)) := by
-  refine RootGroupData.le_normalizer_of_conj_mem fun x hx u hu => ?_
+  refine le_normalizer_of_forall_conj fun x hx u hu => ?_
   refine (iSup₂_le (f := fun (α : Root τ) (_ : S α ∧ α ≠ β) => (nativeRootSubgroups τ K).X α)
     (a := (⨆ (α : Root τ) (_ : S α ∧ α ≠ β), (nativeRootSubgroups τ K).X α).comap
       (MulAut.conj x).toMonoidHom) fun γ hγ y hy => ?_) hu
@@ -377,7 +375,7 @@ private theorem repr_glRep_sub_one (g : adjointGroup τ K) (a b : Label τ) :
       ((g : ModGL τ K) : Module.End K (RootModule τ K)) (Finsupp.single b 1) a -
         (Finsupp.single b 1 : RootModule τ K) a := by
   simp only [Finsupp.coe_basisSingleOne, Finsupp.basisSingleOne_repr, LinearEquiv.refl_apply,
-    LinearMap.sub_apply, one_apply_eq_self, glRep_apply, Finsupp.coe_sub, Pi.sub_apply]
+    LinearMap.sub_apply, one_apply_eq_self, glRep_apply, FunLike.coe_sub, Pi.sub_apply]
 
 private theorem repr_glRep (g : adjointGroup τ K) (a b : Label τ) :
     Finsupp.basisSingleOne.repr (glRep (adjointGroup τ K) g (Finsupp.basisSingleOne b)) a =

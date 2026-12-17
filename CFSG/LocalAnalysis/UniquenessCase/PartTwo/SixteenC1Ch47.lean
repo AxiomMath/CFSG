@@ -20,7 +20,7 @@ theorem r16_47ch_of (D : Data G) (h45 : R16_45 D) (h45b : R16_45b D) (h46 : R16_
   intro V₀ V L hV hS hc hL hU4
   obtain ⟨x, hx, hch⟩ := s16c1_exists_pick D h45 hO1 hS hc hL hU4
   have hP := hS.setting.hyp151.hyp125.pairFacts
-  have hVc : InCalV D.M V := hyp123_inCalV hS.setting.hyp151.hyp125.1
+  have hVc : InCalV D.M V := inCalV_of_hyp123 hS.setting.hyp151.hyp125.1
   have hSyl : IsSylowIn 2 (D.T ⊓ centralizer ({x.val} : Set G)) (centralizer ({x.val} : Set G)) :=
     (h45b V₀ V L hV hS hc x hx).2.1
   have h46' : Concl1646 L x.val := h46 V₀ V L hV hS hc hL hU4 x hx

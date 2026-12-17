@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Balance.Bender.Aux1
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.GH74.GLS.Balance.Bender.Ambient
 public import CFSG.GH74.GLS.Balance.PStarComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -48,7 +50,7 @@ theorem le_sup_oResOf_of_le_sup {A B X : Subgroup G} (hAX : A ≤ X) (hAn : (A.s
   rw [← hres]
   refine oResOf_le_of fun x hx hxo => ?_
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    (mem_sup_of_le_normalizer (N := A) (V₁ := B) (hBX.trans hXn)).1 (hXAB hx)
+    (mem_sup_of_le_normalizer_he_kz (A := A) (B := B) (hBX.trans hXn)).1 (hXAB hx)
   set f : ↥B →* ↥X ⧸ A.subgroupOf X :=
     (QuotientGroup.mk' (A.subgroupOf X)).comp (Subgroup.inclusion hBX) with hf
   have hfb : f ⟨b, hb⟩ = QuotientGroup.mk' (A.subgroupOf X) ⟨x, hx⟩ := by
@@ -106,15 +108,6 @@ theorem coprime_card_oResOf_of_central_sylow {N T : Subgroup G} (hT : IsSylowIn 
     have h1 := Subgroup.card_dvd_of_le hle
     rwa [Subgroup.card_map_of_injective N.subtype_injective] at h1
   refine (Nat.Prime.coprime_iff_not_dvd (Fact.out : p.Prime)).2 fun h => hKp (h.trans hdvd)
-
-omit [Finite G] [Fact p.Prime] in
-theorem commutator_le_of_le_normalizer {X P : Subgroup G} (hP : P ≤ normalizer (X : Set G)) :
-    ⁅X, P⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro x hx q hq
-  have h1 : q * x⁻¹ * q⁻¹ ∈ X := (mem_normalizer_iff.mp (hP hq) x⁻¹).mp (X.inv_mem hx)
-  have : ⁅x, q⁆ = x * (q * x⁻¹ * q⁻¹) := by rw [commutatorElement_def]; group
-  rw [this]; exact X.mul_mem hx h1
 
 omit [Finite G] [Fact p.Prime] in
 theorem le_normalizer_commutator {X P : Subgroup G} (hP : P ≤ normalizer (X : Set G)) :
@@ -189,7 +182,7 @@ theorem isPStar_quot_of_le_sup {X X₂ N : Subgroup G} (hNX : N ≤ X) (hNn : (N
     intro q
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
     obtain ⟨n, hn, z, hz, hnz⟩ :=
-      (mem_sup_of_le_normalizer (N := N) (V₁ := X₂) (hX₂X.trans hXn)).1 (hXN y.2)
+      (mem_sup_of_le_normalizer_he_kz (A := N) (B := X₂) (hX₂X.trans hXn)).1 (hXN y.2)
     refine ⟨⟨z, hz⟩, ?_⟩
     show (QuotientGroup.mk' (N.subgroupOf X)) ⟨z, hX₂X hz⟩ = (QuotientGroup.mk' (N.subgroupOf X)) y
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]

@@ -90,7 +90,7 @@ theorem ncard_commuting_J (S : RouteDSetup p f K z) (hT : IsTwinAt (𝒞 K) K T 
     have hLJ₂ : L ≠ A.J₂ := by
       rintro rfl
       exact not_fund_of_isolated S.inClass A.hP1 A.rf A.d hLmem A.hJ₂iso hR' hLR
-    have hLJc : Commutes L J := commutes_symm (A.hJiso L hLmem hLJ)
+    have hLJc : Commutes L J := Commutes.symm (A.hJiso L hLmem hLJ)
     have hLu : L ≤ Subgroup.centralizer ({e.u} : Set G) :=
       (le_centralizer_iff_locImg S.inClass A.hP1 hLmem ⟨e.u, huY⟩).mpr (by
         rw [hLR, ← hψu]

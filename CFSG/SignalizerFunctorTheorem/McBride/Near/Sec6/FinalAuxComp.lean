@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.FinalAux616
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.FinalAuxGeom
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -106,7 +108,7 @@ theorem NT.sol_eq_bot
 
 omit h in
 theorem NT.kOf_ne_bot {a : G} (ha : NT A θ a) : kOf (θ a) ≠ ⊥ :=
-  Counterexample.kOf_ne_bot_of_not_isSolvable ha.not_solvable
+  Thm53B.kOf_ne_bot_of_not_isSolvable ha.not_solvable
 
 theorem NT.isDirectProduct
     {a : G} (ha : NT A θ a) :
@@ -167,7 +169,7 @@ theorem NT.exists_conj_A
     map_conj_mem_lcal hJ (h.hyp.isFunctor.normalized a ha.mem ha.ne_one ha')
   have hdN : d ∈ Subgroup.normalizer ((J.map (MulAut.conj a').toMonoidHom : Subgroup G) : Set G) :=
     ha.normalizes_lcal h (dsub_le_apply ha.mem ha.ne_one hd) _ hJa
-  rw [← Thm210.map_conj_map_conj, Nonsolv.L69.map_conj_eq_self_iff.mpr hdN]
+  rw [← Subgroup.map_conj_map_conj, map_conjHom_eq_iff_mem_normalizer.mpr hdN]
 
 theorem NT.FN_eq
     {a : G} (ha : NT A θ a) {J : Subgroup G} (hJ : J ∈ lcal (θ a)) :
@@ -177,7 +179,7 @@ theorem NT.FN_eq
   refine and_congr_right fun hxA => ⟨fun hall => hall J hJ, fun hxJ J' hJ' => ?_⟩
   obtain ⟨g, hgA, rfl⟩ := ha.exists_conj_A h hJ hJ'
   exact Nonsolv.L69.mem_normalizer_map_conj hxJ
-    (comm_of_mem_of_isMulCommutative h.hyp.elemAbelian.1 hxA hgA)
+    (szb_comm_of_isMulComm h.hyp.elemAbelian.1 hxA hgA)
 
 theorem NT.mem_centralizer_iff
     {a : G} (ha : NT A θ a) {J J' : Subgroup G} (hJ : J ∈ lcal (θ a))
@@ -188,7 +190,7 @@ theorem NT.mem_centralizer_iff
     intro J J' hJ hJ' hβJ
     obtain ⟨g, hgA, rfl⟩ := ha.exists_conj_A h hJ hJ'
     exact Nonsolv.L69.mem_centralizer_map_conj hβJ
-      (comm_of_mem_of_isMulCommutative h.hyp.elemAbelian.1 hβ hgA)
+      (szb_comm_of_isMulComm h.hyp.elemAbelian.1 hβ hgA)
   exact ⟨key J J' hJ hJ', key J' J hJ' hJ⟩
 
 theorem NT.mem_centralizer_kOf
@@ -313,7 +315,7 @@ theorem NT.not_isMulCommutative_cenIn_norIn
       ((A ⊓ Subgroup.normalizer (J : Set G) : Subgroup G) : Set G) := by
     rw [← hfix]
     exact ⟨v, hVC hvV, rfl⟩
-  have hc := comm_of_mem_of_isMulCommutative hcomm hvmem hkmem
+  have hc := szb_comm_of_isMulComm hcomm hvmem hkmem
   have hc' : v * k = k * v := Subtype.ext hc
   exact hk1' (hfr v hvV hv1' k hkK hc')
 
@@ -380,14 +382,14 @@ theorem NT.isSolvable_of_mem_FN
     rw [projIn_centralizer_eq hL hA' hJ']
     have h1 : Subgroup.zpowers x ⊓ Subgroup.normalizer (J' : Set G) = Subgroup.zpowers x :=
       inf_eq_left.mpr (Subgroup.zpowers_le.mpr (hxN J' hJ'))
-    rw [h1, centralizer_zpowers_eq_singleton, ha.cenIn_singleton_eq h hJ'
+    rw [h1, centralizer_zpowers_om, ha.cenIn_singleton_eq h hJ'
       ⟨hxA, hxN J' hJ'⟩ (fun hc => hxc ((ha.mem_centralizer_iff h hJ' hJ hxA).mp hc))]
     exact ha.isSolvable_cenIn_norIn h hJ'
   have hzR := ha.zpowers_mem_rSet h
   obtain ⟨hz1, hzA, hzns⟩ := (h.mem_rSet_iff).mp hzR
   have hsec := h.lemma63a hz1 hzA hzns
   rw [hθ.isFunctor.thetaOf_zpowers ha.mem ha.ne_one] at hsec
-  refine isSolvable_of_inf_of_section (K := kOf (θ a)) ?_ (Nonsolv.le_normalizer_kOf (θ a)) hsec ?_
+  refine isSolvable_of_inf_of_section (K := kOf (θ a)) ?_ (Thm41Aux.le_normalizer_kOf (θ a)) hsec ?_
   · rw [hΓ]
     exact inf_le_left
   · have hle : thetaOf θ (Subgroup.zpowers a ⊔ Subgroup.zpowers x) ⊓ kOf (θ a) ≤

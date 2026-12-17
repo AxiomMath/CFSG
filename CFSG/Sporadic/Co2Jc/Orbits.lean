@@ -152,10 +152,6 @@ private theorem labOf_val {x : ↥Jc} (hx : x ≠ 1) :
   · exact Or.inr (Or.inl h2)
   · exact Or.inr (Or.inr h3)
 
-private theorem g1w_lt : ∀ k ∈ g1w, k < 3 := by decide
-
-private theorem g2w_lt : ∀ k ∈ g2w, k < 3 := by decide
-
 private theorem exists_Qj_apply_rep {m : Nat} (hm : m < 1024) (hm0 : m ≠ 0) :
     ∃ g ∈ Qj, g (jcA (repAt (labAt m))) = jcA m := by
   have key : ∀ d : Nat, ∀ m : Nat, m < 1024 → m ≠ 0 → depAt m = d →
@@ -506,7 +502,7 @@ private theorem eq_class_union_cases {S : Set ↥Jc} (h1 : (1 : ↥Jc) ∉ S)
     · intro x hx
       simp at hx
 
-private theorem invariant_ncard_Qj_aux {S : Set ↥Jc} (h1 : (1 : ↥Jc) ∉ S)
+public theorem invariant_ncard_Qj_aux {S : Set ↥Jc} (h1 : (1 : ↥Jc) ∉ S)
     (hS : ∀ g ∈ Qj, ∀ s ∈ S, g s ∈ S) :
     S.ncard ∈ ({0, 77, 330, 616, 407, 693, 946, 1023} : Finset Nat) := by
   rcases eq_class_union_cases h1 hS with h | h | h | h | h | h | h | h
@@ -565,7 +561,7 @@ private theorem exists_apply_rep_of_mem {X : Subgroup (MulAut ↥Jc)}
           rw [hxrep, qWord_jcA g2w_lt, hg2]
   exact key (depAt m) m hm hm0 rfl
 
-private theorem apply_mem_of_invariant_aux {X : Subgroup (MulAut ↥Jc)}
+public theorem apply_mem_of_invariant_aux {X : Subgroup (MulAut ↥Jc)}
     (h1 : qWord g1w ∈ X) (h2 : qWord g2w ∈ X) {S : Set ↥Jc}
     (hS : ∀ g ∈ X, ∀ s ∈ S, g s ∈ S) {g : MulAut ↥Jc} (hg : g ∈ Qj) {s : ↥Jc}
     (hs : s ∈ S) : g s ∈ S := by
@@ -612,7 +608,7 @@ private theorem apply_mem_of_invariant_aux {X : Subgroup (MulAut ↥Jc)}
     rw [← hgs]
     exact hS (x' * x⁻¹) (X.mul_mem hx'X (X.inv_mem hxX)) s hs
 
-private theorem eq_bot_or_top_aux {X : Subgroup (MulAut ↥Jc)}
+public theorem eq_bot_or_top_aux {X : Subgroup (MulAut ↥Jc)}
     (h1 : qWord g1w ∈ X) (h2 : qWord g2w ∈ X) {U : Subgroup ↥Jc}
     (hU : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) : U = ⊥ ∨ U = ⊤ := by
   let S : Set ↥Jc := (↑U : Set ↥Jc) \ {1}
@@ -692,7 +688,7 @@ private theorem eq_top_of_invariant_of_tA_mem {X : Subgroup (MulAut ↥Jc)}
 
 section Endomorphisms
 
-private theorem qA_one_tA : qA 1 tA = tA := by
+public theorem qA_one_tA : qA 1 tA = tA := by
   have h := (fixed_spec (m := 1) (by norm_num)).2 (Or.inr rfl)
   rw [tA, qA_jcA (by norm_num : 1 < 3)]
   exact congrArg jcA (by simpa [wordAct] using h.1)
@@ -749,7 +745,7 @@ private theorem f_tA_eq_one_or_tA {X : Subgroup (MulAut ↥Jc)}
   · right
     rw [← jcA_coord (f tA), h1, tA]
 
-private theorem eq_one_or_id_aux {X : Subgroup (MulAut ↥Jc)}
+public theorem eq_one_or_id_aux {X : Subgroup (MulAut ↥Jc)}
     (h1 : qWord g1w ∈ X) (h2 : qWord g2w ∈ X) (hb : qA 1 ∈ X)
     (ha : qA 0 * qA 0 ∈ X) {f : ↥Jc →* ↥Jc}
     (hf : ∀ g ∈ X, ∀ a, f (g a) = g (f a)) :
@@ -801,7 +797,7 @@ private theorem tA_ne_one : tA ≠ 1 := by
   have h' : jcA 1 = jcA 0 := by rw [← tA, h, jcA_zero]
   exact Nat.one_ne_zero ((jcA_inj (by norm_num : 1 < 1024) (by norm_num : 0 < 1024)).1 h')
 
-private theorem eq_one_of_commute_aux {X : Subgroup (MulAut ↥Jc)}
+public theorem eq_one_of_commute_aux {X : Subgroup (MulAut ↥Jc)}
     (h1 : qWord g1w ∈ X) (h2 : qWord g2w ∈ X) (hb : qA 1 ∈ X)
     (ha : qA 0 * qA 0 ∈ X) {g : MulAut ↥Jc} (hg : ∀ h ∈ X, g * h = h * g) : g = 1 := by
   let f : ↥Jc →* ↥Jc :=
@@ -872,7 +868,7 @@ private theorem inv_conj_mem_of_conj_mem {X : Subgroup (MulAut ↥Jc)} {g : MulA
   rw [show g⁻¹ * (g * (y : MulAut ↥Jc) * g⁻¹) * g = (y : MulAut ↥Jc) from by group]
   exact y.2
 
-private theorem mem_Qj_of_normalizes_aux {X : Subgroup (MulAut ↥Jc)}
+public theorem mem_Qj_of_normalizes_aux {X : Subgroup (MulAut ↥Jc)}
     (h1 : qWord g1w ∈ X) (h2 : qWord g2w ∈ X) (hX : X ≤ Qj) {g : MulAut ↥Jc}
     (hg : ∀ h ∈ X, g * h * g⁻¹ ∈ X) : g ∈ Qj := by
   let S : Set ↥Jc := g '' O1
@@ -1082,7 +1078,7 @@ private theorem fS_apply_of_preserves {g : MulAut ↥Jc} (hg : ∀ s ∈ S13, g 
 
 end TheFunction
 
-private theorem eq_Qj_of_le_aux {X : Subgroup (MulAut ↥Jc)} (hQX : Qj ≤ X)
+public theorem eq_Qj_of_le_aux {X : Subgroup (MulAut ↥Jc)} (hQX : Qj ≤ X)
     (h31 : ¬ 31 ∣ Nat.card X) (h37 : ¬ 37 ∣ Nat.card X) : X = Qj := by
   have h1 : qWord g1w ∈ X := hQX (qWord_mem g1w_lt)
   have h2 : qWord g2w ∈ X := hQX (qWord_mem g2w_lt)
@@ -1157,38 +1153,5 @@ private theorem eq_Qj_of_le_aux {X : Subgroup (MulAut ↥Jc)} (hQX : Qj ≤ X)
   · exfalso
     have h31dvd : 31 ∣ O.ncard := by rw [h1023]; norm_num
     exact h31 (Nat.dvd_trans h31dvd hOcard)
-
-theorem invariant_ncard_Qj {S : Set ↥Jc} (h1 : (1 : ↥Jc) ∉ S)
-    (hS : ∀ g ∈ Qj, ∀ s ∈ S, g s ∈ S) :
-    S.ncard ∈ ({0, 77, 330, 616, 407, 693, 946, 1023} : Finset ℕ) :=
-  invariant_ncard_Qj_aux h1 hS
-
-theorem apply_mem_of_invariant {X : Subgroup (MulAut ↥Jc)} (h1 : qWord g1w ∈ X)
-    (h2 : qWord g2w ∈ X) {S : Set ↥Jc} (hS : ∀ g ∈ X, ∀ s ∈ S, g s ∈ S) {g : MulAut ↥Jc}
-    (hg : g ∈ Qj) {s : ↥Jc} (hs : s ∈ S) : g s ∈ S :=
-  apply_mem_of_invariant_aux h1 h2 hS hg hs
-
-theorem eq_bot_or_eq_top_of_invariant {X : Subgroup (MulAut ↥Jc)} (h1 : qWord g1w ∈ X)
-    (h2 : qWord g2w ∈ X) {U : Subgroup ↥Jc} (hU : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) : U = ⊥ ∨ U = ⊤ :=
-  eq_bot_or_top_aux h1 h2 hU
-
-theorem eq_one_or_eq_id_of_commute {X : Subgroup (MulAut ↥Jc)} (h1 : qWord g1w ∈ X)
-    (h2 : qWord g2w ∈ X) (hb : qA 1 ∈ X) (ha : qA 0 * qA 0 ∈ X) {f : ↥Jc →* ↥Jc}
-    (hf : ∀ g ∈ X, ∀ a, f (g a) = g (f a)) : f = 1 ∨ f = MonoidHom.id ↥Jc :=
-  eq_one_or_id_aux h1 h2 hb ha hf
-
-theorem eq_one_of_commute {X : Subgroup (MulAut ↥Jc)} (h1 : qWord g1w ∈ X) (h2 : qWord g2w ∈ X)
-    (hb : qA 1 ∈ X) (ha : qA 0 * qA 0 ∈ X) {g : MulAut ↥Jc} (hg : ∀ h ∈ X, g * h = h * g) :
-    g = 1 :=
-  eq_one_of_commute_aux h1 h2 hb ha hg
-
-theorem mem_Qj_of_normalizes {X : Subgroup (MulAut ↥Jc)} (h1 : qWord g1w ∈ X)
-    (h2 : qWord g2w ∈ X) (hX : X ≤ Qj) {g : MulAut ↥Jc} (hg : ∀ h ∈ X, g * h * g⁻¹ ∈ X) :
-    g ∈ Qj :=
-  mem_Qj_of_normalizes_aux h1 h2 hX hg
-
-theorem eq_Qj_of_le {X : Subgroup (MulAut ↥Jc)} (hQX : Qj ≤ X) (h31 : ¬ 31 ∣ Nat.card X)
-    (h37 : ¬ 37 ∣ Nat.card X) : X = Qj :=
-  eq_Qj_of_le_aux hQX h31 h37
 
 end CFSG.Sporadic.Co2Jc

@@ -137,9 +137,9 @@ theorem pb_rootSL_castSucc_le_sup (k : Fin 3) {A : SL(2, F4)} (hA : A 0 1 ≠ 0)
     (blockSL2_transvection_zero_one F4 k zero_ne_one c).symm
   rw [e, pb_sl2_factor A hA c]
   simp only [map_mul, map_inv]
-  exact mul_mem (mul_mem (mem_sup_left (hlow _))
-      (mem_sup_right (Subgroup.mem_map.mpr ⟨_, hlow (c * ((A 0 1)⁻¹ * (A 0 1)⁻¹)), rfl⟩)))
-    (mem_sup_left (hlow _))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (hlow _))
+      (Subgroup.mem_sup_right (Subgroup.mem_map.mpr ⟨_, hlow (c * ((A 0 1)⁻¹ * (A 0 1)⁻¹)), rfl⟩)))
+    (Subgroup.mem_sup_left (hlow _))
 
 theorem range₀_le_sup {A : SL(2, F4)} (hA : A 0 1 ≠ 0) :
     (blockSL2 F4 3 0).range ≤

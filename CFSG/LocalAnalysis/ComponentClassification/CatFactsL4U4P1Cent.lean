@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1Facts
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1SL23
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -75,7 +76,7 @@ theorem cent_of_models (hM : P1Models) (G : Type) [Group G] [Finite G] (Q : Subg
   have hcardH : Nat.card ↥(X₁ ⊔ X₂) = 288 := by
     have hN : X₂ ≤ normalizer (X₁ : Set G) :=
       (le_centralizer_iff.mp hc).trans (centralizer_le_normalizer _)
-    have h := RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hi, Nat.card_zpowers, hw2, card_eq hX₁, card_eq hX₂] at h
     omega
   set wq : ↥Q := ⟨w, hw⟩ with hwq
@@ -88,7 +89,7 @@ theorem cent_of_models (hM : P1Models) (G : Type) [Group G] [Finite G] (Q : Subg
       have h := mem_center_iff.mp hwZ ⟨q, hq⟩
       exact congrArg Subtype.val h
     have hs : (X₁.subgroupOf Q).IsSubnormal := hCQ ▸ hs₁
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hQ hs with htop | hZ1
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hQ hs with htop | hZ1
     ·
       have hQX : Q ≤ X₁ := fun q hq => by
         have h := htop ▸ mem_top (⟨q, hq⟩ : ↥Q)

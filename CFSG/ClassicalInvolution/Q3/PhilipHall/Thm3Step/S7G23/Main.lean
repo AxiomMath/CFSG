@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.CertFacts
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.Map
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.Model
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.Ident
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -29,7 +30,7 @@ theorem le_and_mem_q8Fam (hR : S7.RowClassAEmpty) {m : ℕ} {Y : Type} [Group Y]
     M ≤ genFittingFStar Y ∧ M ∈ q8Fam Y := by
   set L := genFittingFStar Y with hLdef
   have : IsSimpleGroup ↥L := hF.1
-  have hLn : L.Normal := genFittingFStar_normal Y
+  have hLn : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC := S7Ident.centralizer_eq_bot_of_fStarSimple hF
   obtain ⟨z, hz⟩ := (hc.hyp.hyp.omega1 M hM).1
   set H := omegaGen (S7Ident.lOrbit L M) with hH

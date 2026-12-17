@@ -71,10 +71,10 @@ theorem e2_of_centralizes (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwinInO2 r n) {a 
     (by rw [hRc]; exact d.hK') (by rw [hRc]; exact d.hne) haK'
 
 theorem K_le_centralizer : tightCore R ≤ Subgroup.centralizer ({t} : Set Y) :=
-  CFSG.ClassicalInvolution.Asc77.isUniqueInvolution_le_centralizer d.hz
+  PhilipHall.Frame.le_centralizer_of_unique d.hz
 
 theorem K'_le_centralizer : d.K' ≤ Subgroup.centralizer ({t} : Set Y) :=
-  CFSG.ClassicalInvolution.Asc77.isUniqueInvolution_le_centralizer d.hz'
+  PhilipHall.Frame.le_centralizer_of_unique d.hz'
 
 theorem sup_le_centralizer : tightCore R ⊔ d.K' ≤ Subgroup.centralizer ({t} : Set Y) :=
   sup_le d.K_le_centralizer d.K'_le_centralizer
@@ -219,7 +219,7 @@ theorem t_mem_centralizer_ce : t ∈ Subgroup.centralizer ({d.D.ce} : Set Y) :=
 theorem hyp51At_t (he1 : d.D.ce ≠ 1) : Hyp51At (bGrp d.D) t := by
   have huC : d.D.u ∈ Subgroup.centralizer ({t} : Set Y) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (d.hc _ d.D.u_mem_W _ d.D.t_mem_W)
-  refine hyp51At_of_centralizes (isElemAbelian_bGrp d.D d.hc) (t_mem_bGrp d.D) (t_ne_one d.D)
+  refine Perp24.hyp51At_of_commute (isElemAbelian_bGrp d.D d.hc) (t_mem_bGrp d.D) (t_ne_one d.D)
     (u_mem_bGrp d.D d.hc) (d.u_ne_one he1) d.u_ne_t huC ?_
   intro L hL y hy
   exact commute_of_tightInO2 (d.tightInO2_twinHull d.u_mem_sup) hL y hy
@@ -230,7 +230,7 @@ theorem hyp51At_e (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwinInO2 r n) (he1 : d.D.
   have hin := d.e2_of_centralizes h4 hT (a := d.D.ce) (ce_mul_self d.D d.hc) he1
     (fun x hx => d.D.e_central d.hΩ d.hW d.ctx he1 (d.R_le_normalizer hx))
     (fun x hx => d.D.e_central d.hΩ d.hW d.ctx he1 (d.R'_le_normalizer hx)) htC
-  refine hyp51At_of_centralizes (isElemAbelian_bGrp d.D d.hc) (e_mem_bGrp d.D) he1
+  refine Perp24.hyp51At_of_commute (isElemAbelian_bGrp d.D d.hc) (e_mem_bGrp d.D) he1
     (t_mem_bGrp d.D) (t_ne_one d.D) (ce_ne_t d.D d.hc).symm htC ?_
   intro L hL y hy
   exact commute_of_tightInO2 hin hL y hy
@@ -290,7 +290,7 @@ theorem hyp51At_u (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwinInO2 r n) (he1 : d.D.
     Subgroup.mem_centralizer_singleton_iff.mpr (d.hc _ d.D.j_mem_W _ d.D.u_mem_W)
   have hin' := tightInO2_conj' (d.D.F.ρ.r * d.D.F.ρ₃.r) (d.D.ce * t) d.D.u t d.D.F.j hgu
     (g0_t d.D d.hc) htc hjC hin
-  refine hyp51At_of_centralizes (isElemAbelian_bGrp d.D d.hc) (u_mem_bGrp d.D d.hc)
+  refine Perp24.hyp51At_of_commute (isElemAbelian_bGrp d.D d.hc) (u_mem_bGrp d.D d.hc)
     (d.u_ne_one he1) (j_mem_bGrp d.D) (j_ne_one d.D) (d.j_ne_u he1) hjC ?_
   intro L hL y hy
   exact commute_of_tightInO2 hin' hL y hy

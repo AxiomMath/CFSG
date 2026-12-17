@@ -85,7 +85,7 @@ theorem sec7_linModelData [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
   have hcomm_act : ∀ a b : Mbar M Q, a * b = b * a → ∀ e,
       (ρ a).toAdd ((ρ b).toAdd e) = (ρ b).toAdd ((ρ a).toAdd e) := by
     intro a b hab e
-    rw [← act_mul_apply ρ a b e, ← act_mul_apply ρ b a e, hab]
+    rw [← toAdd_mul_apply ρ a b e, ← toAdd_mul_apply ρ b a e, hab]
   have hψS : ∀ (x : ↥(bar M Q (Rt M (LB M Q B) t))) (e : M₀.E),
       ψ ((ρ (x : Mbar M Q)).toAdd e) = (ρ (x : Mbar M Q)).toAdd (ψ e) := by
     intro x e
@@ -152,12 +152,12 @@ theorem act_conj_form (ρ : Γ →* Multiplicative (AddAut E))
     (hz : ∀ e, (ρ z).toAdd e = e + c • ((ρ t).toAdd e - e)) (e : E) :
     (ρ (g * z * g⁻¹)).toAdd e = e + σ c • ((ρ (g * t * g⁻¹)).toAdd e - e) := by
   have h1 : (ρ g).toAdd ((ρ g⁻¹).toAdd e) = e := by
-    rw [← act_mul_apply, mul_inv_cancel, map_one]
+    rw [← toAdd_mul_apply, mul_inv_cancel, map_one]
     rfl
   have h2 : (ρ (g * t * g⁻¹)).toAdd e = (ρ g).toAdd ((ρ t).toAdd ((ρ g⁻¹).toAdd e)) := by
-    rw [act_mul_apply, act_mul_apply]
+    rw [toAdd_mul_apply, toAdd_mul_apply]
   have h3 : (ρ (g * z * g⁻¹)).toAdd e = (ρ g).toAdd ((ρ z).toAdd ((ρ g⁻¹).toAdd e)) := by
-    rw [act_mul_apply, act_mul_apply]
+    rw [toAdd_mul_apply, toAdd_mul_apply]
   rw [h3, hz, map_add, h1, hσ, map_sub, h1, h2]
 
 end Conj
@@ -242,9 +242,9 @@ theorem sec7SW_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiStateme
   have hQn : ∀ m ∈ M, ∀ x ∈ Q, m * x * m⁻¹ ∈ Q := fun m hm x hx =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hm) x).mp hx
   have hwQ : w ∈ Q := hw.1
-  have h1 := (comm_mem_sub_iff M₀ (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z)
+  have h1 := (comm_mem_sub_iff M₀ (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z)
     (t := t)) hwQ (hQn _ hxM w hwQ)).mp (hvan w hw)
-  refine (comm_mem_sub_iff M₀ (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z)
+  refine (comm_mem_sub_iff M₀ (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z)
     (t := t)) hwQ (hQn y hyM w hwQ)).mpr ?_
   rw [hS.conj ⟨y, hyM⟩ w hwQ, hform hyM, ← hS.conj ⟨g * t * g⁻¹, hxM⟩ w hwQ]
   have h2 : σ c • (M₀.π (g * t * g⁻¹ * w * (g * t * g⁻¹)⁻¹) - M₀.π w) ∈

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107X2TwF4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107X2F4
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +31,7 @@ theorem twoRankLow_twF4_holds (S : Type) [Group S] [Finite S] (lab : GLALabel) (
   obtain ⟨K, hf, hfin, hK, hQ⟩ := hraw
   obtain ⟨-, hna, ⟨θ⟩⟩ := hQ
   have ha : 1 ≤ k := by omega
-  have : CharP K 2 := charP_two_of_card' hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : CharP K ReeTag.F4.prime := inferInstanceAs (CharP K 2)
   have e0 : LargeEvenCenterQuot (LargeEvenTwF4H k K) ≃*
       DerivedCentralQuotient (reeFixedGroup Tag.F4 K reeF4Perm

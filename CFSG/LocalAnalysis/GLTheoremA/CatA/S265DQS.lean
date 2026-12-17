@@ -32,28 +32,10 @@ private theorem s265d_primePower_p {q : TauCeti.PrimePower} {r s : ℕ} (hr : r.
   rw [hm, hk] at h
   exact (Nat.Prime.pow_inj q.prime_p hr h).1
 
-private theorem s265d_tyU38_imp_tyF (i : TauCeti.CFSGIndex) (h : tyU38 i) : tyF 3 i := by
-  rcases i with _ | _ | ⟨⟨l, hl⟩⟩ | _
-  · exact (h : False).elim
-  · exact (h : False).elim
-  · cases l with
-    | twistedA r q =>
-      rcases r with _ | _ | _ | r
-      · exact (h : False).elim
-      · exact (h : False).elim
-      · have hq : q.card = 8 := h
-        refine ⟨rfl, s265d_primePower_p Nat.prime_two (s := 3) (by norm_num) (hq.trans (by norm_num)),
-          ?_⟩
-        rw [hq]
-        norm_num
-      · exact (h : False).elim
-    | _ => exact (h : False).elim
-  · exact (h : False).elim
-
 theorem qsFamDU38_of_qsFamF3 (h : QSFamF3) : QSFamDU38 := by
   intro p Ω _ _ S B T x D K hN hp3 hU
   subst hp3
-  exact h 3 Ω S B T x D K hN rfl (catalogIs_imp s265d_tyU38_imp_tyF hU)
+  exact h 3 Ω S B T x D K hN rfl (catalogIs_imp tyU38_imp_tyF3 hU)
 
 theorem qsFamD_of_L28_of_qsFamF3 (hL : QSFamDL28) (h : QSFamF3) : QSFamD :=
   qsFamD_of_parts hL (qsFamDU38_of_qsFamF3 h)
@@ -61,7 +43,7 @@ theorem qsFamD_of_L28_of_qsFamF3 (hL : QSFamDL28) (h : QSFamF3) : QSFamD :=
 theorem qsFamDU38_of_qsFamF (h : QSFamF) : QSFamDU38 := by
   intro p Ω _ _ S B T x D K hN hp3 hU
   subst hp3
-  exact h 3 Ω S B T x D K hN (catalogIs_imp s265d_tyU38_imp_tyF hU)
+  exact h 3 Ω S B T x D K hN (catalogIs_imp tyU38_imp_tyF3 hU)
 
 theorem qsFamD_of_L28_of_qsFamF (hL : QSFamDL28) (h : QSFamF) : QSFamD :=
   qsFamD_of_parts hL (qsFamDU38_of_qsFamF h)

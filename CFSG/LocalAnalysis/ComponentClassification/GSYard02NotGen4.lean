@@ -427,26 +427,6 @@ lemma negU_zpow (k : ℤ) : ∃ c : Bool, (negU : GL (Fin 4) F) ^ k = zsU (F := 
       rw [zpow_two, negU_mul_negU]
     rw [_root_.zpow_add, _root_.zpow_mul, h2, _root_.one_zpow, one_mul, _root_.zpow_one]; simp [zsU]
 
-lemma elemAbelian_closure {G : Type*} [Group G] (S : Set G)
-    (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hs : ∀ x ∈ S, x ^ 2 = 1) :
-    CFSG.Open.IsElemAbelian 2 (Subgroup.closure S) := by
-  have hS : S ⊆ (Subgroup.centralizer S : Set G) := fun s hs' =>
-    Subgroup.mem_centralizer_iff.mpr (fun t ht => hc t ht s hs')
-  have hcl : Subgroup.closure S ≤ Subgroup.centralizer S := (Subgroup.closure_le _).mpr hS
-  have hcomm : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-    intro x hx y hy
-    have hxx := Subgroup.closure_le_centralizer_centralizer S hx
-    exact (Subgroup.mem_centralizer_iff.mp hxx y (hcl hy)).symm
-  have hsq : ∀ x ∈ Subgroup.closure S, x ^ 2 = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => exact hs x hx
-    | one => simp
-    | mul x y hx hy ihx ihy =>
-      rw [(show Commute x y from hcomm x hx y hy).mul_pow 2, ihx, ihy, one_mul]
-    | inv x hx ih => rw [inv_pow, ih, inv_one]
-  exact ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, fun x hx => hsq x hx⟩
-
 lemma sign_eq_of (h2 : (2 : F) ≠ 0) {b s s' : Bool} {X : GL (Fin 4) F}
     (h : zsU (F := F) b * zsU (F := F) s * X = zsU (F := F) s' * zsU (F := F) b * X) :
     s = s' := by

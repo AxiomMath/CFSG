@@ -15,18 +15,6 @@ open CFSG.ComponentClassification.CatLeaf (lieOrderNumerator lieOrderDivisor)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.HardMathSupport.Lang.Coordinator (OuterFixedOrderBoundAt)
 
-theorem center_eq_bot_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : Subgroup.center T = ⊥) : Subgroup.center S = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hex : e x ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx z]
-  rw [h, Subgroup.mem_bot] at hex
-  exact Subgroup.mem_bot.2 (e.injective (by rw [hex, map_one]))
-
 theorem outerRow_of_bound {t : StatedLieTag} {n : ℕ} (hB : OuterFixedOrderBoundAt t)
     (ht : t ≠ .Tits) (htr : t ≠ .trialityD4) (ho : t ≠ .POmegaPlus) {S : Type} [Group S]
     [Finite S] {ℓ f : ℕ} (hadm : StatedLieAdmissible t n ℓ f) (hM : LieModel S t n ℓ f)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.TS39a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,21 +25,6 @@ structure Frame1 (G : Type) [Group G] (z : G) extends Frame0 G z where
     Subgroup.zpowers z
 
 @[expose] def InZG (z x : G) : Prop := ∃ g : G, x = g⁻¹ * z * g
-
-omit [Finite G] in
-theorem eq_one_or_of_mem_zpowers {x w : G} (hx : orderOf x = 2) (hw : w ∈ Subgroup.zpowers x) :
-    w = 1 ∨ w = x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  have h1 : x ^ (n % (2 : ℤ)) = x ^ n := by
-    have := zpow_mod_orderOf x n
-    rwa [hx] at this
-  rw [← h1]
-  have : n % (2 : ℤ) = 0 ∨ n % (2 : ℤ) = 1 := by omega
-  rcases this with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 omit [Finite G] in
 theorem conj_mem_derived2 {S : Subgroup G} {x w : G} (hx : x ∈ Subgroup.normalizer (S : Set G))
@@ -71,7 +57,7 @@ theorem Frame1.normalizer_S_le_H (F : Frame1 G z) {t : G} (ht : t ∈ F.TQ) :
   have hmem : x * z * x⁻¹ ∈ Subgroup.zpowers z := by
     rw [← F.TQ_der t ht]
     exact conj_mem_derived2 hx hz
-  rcases eq_one_or_of_mem_zpowers F.ord hmem with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two F.ord hmem with h | h
   · exfalso
     apply hz1
     have : z = x⁻¹ * (x * z * x⁻¹) * x := by group

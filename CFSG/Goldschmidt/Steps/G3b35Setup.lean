@@ -4,6 +4,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
 public import CFSG.Goldschmidt.Steps.G3bL2
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,20 +13,6 @@ namespace CFSG.Goldschmidt.G3b
 
 open CFSG.Open CFSG.Walter CFSG.GorensteinWalter
 open scoped MatrixGroups
-
-theorem le_centralizer_sup {G : Type*} [Group G] {H K M : Subgroup G}
-    (hH : M ≤ Subgroup.centralizer (H : Set G)) (hK : M ≤ Subgroup.centralizer (K : Set G)) :
-    M ≤ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hle : H ⊔ K ≤ Subgroup.centralizer ({g} : Set G) := by
-    refine sup_le (fun h hh => ?_) (fun k hk => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_iff.mp (hH hg) h hh)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_iff.mp (hK hg) k hk)
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
 
 section Setup
 
@@ -195,7 +183,7 @@ theorem mem_sup_centralizer_of_isPGroup_two {L A : Subgroup G} [L.Normal]
   have hAP : A ≤ P := le_sup_left
   have hwN : Subgroup.zpowers w ≤ Subgroup.normalizer (A : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_mem_centralizer hwA
+    exact mem_normalizer_of_mem_centralizer' hwA
   have hPp : IsPGroup 2 P := by
     rw [hP, sup_comm]
     exact hw.to_sup_of_normal_right' hA2 hwN
@@ -205,7 +193,7 @@ theorem mem_sup_centralizer_of_isPGroup_two {L A : Subgroup G} [L.Normal]
       Subgroup.zpowers_le.mpr hwA
     have hzz : Subgroup.zpowers w ≤ Subgroup.centralizer (Subgroup.zpowers w : Set G) :=
       Subgroup.le_centralizer_iff_isMulCommutative.mpr inferInstance
-    apply le_centralizer_sup
+    apply le_centralizer_sup'
     · exact sup_le (Subgroup.le_centralizer_iff_isMulCommutative.mpr hAab) hwA'
     · exact sup_le (Subgroup.le_centralizer_iff.mp hwA') hzz
   let PS : Sylow 2 H :=
@@ -248,7 +236,7 @@ theorem mem_sup_centralizer_of_isPGroup_two {L A : Subgroup G} [L.Normal]
   have hLq' : GorensteinWalter.IsQuasisimple L := ⟨hLnt, hLq.1, hLq.2⟩
   set K := L.subgroupOf H with hK
   have hKq : GorensteinWalter.IsQuasisimple K :=
-    isQuasisimple_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hLH).symm hLq'
+    Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLH).symm hLq'
   have hKn : K.Normal := Subgroup.normal_subgroupOf
   have hSK : (PS : Subgroup H) ≤ Subgroup.normalizer (K : Set H) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr hKn]

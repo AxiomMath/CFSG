@@ -6,30 +6,6 @@ public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 
-theorem kdSporC_center_eq_bot {Z : Type} [Group Z] {K : Subgroup Z}
-    (hC : Subgroup.centralizer (K : Set Z) = ⊥) : Subgroup.center ↥K = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  have hxc : (x : Z) ∈ Subgroup.centralizer (K : Set Z) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hx ⟨h, hh⟩)
-  rw [hC, Subgroup.mem_bot] at hxc
-  exact Subtype.ext hxc
-
-theorem kdSporC_center_eq_bot_of_equiv {K X : Type} [Group K] [Group X] (f : K ≃* X)
-    (h : Subgroup.center K = ⊥) : Subgroup.center X = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  have h1 : f.symm x ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply f.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_center_iff.1 hx (f g)
-  rw [h, Subgroup.mem_bot] at h1
-  simpa using congrArg f h1
-
 theorem kdSporC_eq_bot_of_model {p : ℕ} (hp : p.Prime) {Z : Type} [Group Z] {K : Subgroup Z}
     [K.Normal] (hC : Subgroup.centralizer (K : Set Z) = ⊥) {X : Type} [Group X]
     (f : ↥K ≃* X)

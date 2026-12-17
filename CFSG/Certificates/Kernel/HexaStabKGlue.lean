@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.N48KGlue
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaStabTests
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_16
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_21
 
 public section
 
@@ -12,23 +16,9 @@ open CFSG.Monster.B.Co2.Native CFSG.RankThree.Native CFSG.ComponentClassificatio
 open CFSG.ComponentClassification.AS81.HeSylow
 open CFSG.KLie.CT (anyN sumN andB orB notB pw2 bit)
 
-theorem fld_pmk {n w : Nat} {f : Nat → Nat} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w) :
-    PF.Fld w (pmk n w f) (fun i => if i < n then f i else 0) := by
-  have hc := PF.clog_spec hn
-  have h := PF.fld_pmkT n w f hf (clog n) 0
-  have e : pmk n w f = pmkT n w f (clog n) 0 := by
-    unfold pmk
-    rw [PF.strictN_eqP]
-  rw [e]
-  refine PF.fld_congr h fun i => ?_
-  by_cases hi : i < n
-  · have h2 : i < 2 ^ clog n := by omega
-    simp [hi, h2]
-  · simp [hi]
-
 theorem pg_pmk {n w i : Nat} {f : Nat → Nat} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w)
     (hi : i < n) : pg w (mask w) (pmk n w f) i = f i := by
-  rw [PF.pg_of_fld (fld_pmk hn hf) (by simp only [hi, ↓reduceIte]; exact hf i hi)]
+  rw [PF.pg_of_fld (KLC.E8.fld_pmk hn hf) (by simp only [hi, ↓reduceIte]; exact hf i hi)]
   simp [hi]
 
 theorem unpack_pmk {n w : Nat} {f : Nat → Nat} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w) :
@@ -53,7 +43,7 @@ theorem translA_eq (hw : 64 < 2 ^ w) {v : Nat} (hv : v < 64) :
 theorem linStep_eq (imgs : List Nat) (v i acc : Nat) :
     linStep imgs v i acc = if v.testBit i = true then acc ^^^ imgs[i]! else acc := by
   unfold linStep
-  rw [bit_eq, List.getElem!_eq_getElem?_getD, ← List.getD_eq_getElem?_getD]
+  rw [F2Mat.bit_eq_testBit, List.getElem!_eq_getElem?_getD, ← List.getD_eq_getElem?_getD]
   cases v.testBit i <;> rfl
 
 theorem linVK_eq (imgs : List Nat) (v : Nat) : linVK imgs v = linV imgs v := by
@@ -99,7 +89,7 @@ theorem memK_eq (L : List Nat) (y : Nat) : memK L y = L.contains y := by
     change CFSG.KLie.CT.orB (Nat.beq a y) (memK L y) = _
     have hab : Nat.beq a y = (y == a) :=
       Bool.eq_iff_iff.2 (by rw [beq_iff_eq, Nat.beq_eq]; exact eq_comm)
-    rw [orB_eq, ih, List.contains_cons, hab]
+    rw [HeAutK.oB_eq, ih, List.contains_cons, hab]
 
 theorem presL_eq (hw : 64 < 2 ^ w) {oval : List (List Nat)} (hov : ovalOK oval = true)
     {imgs : List Nat} (h : ∀ x ∈ imgs, x < 64) :
@@ -108,13 +98,13 @@ theorem presL_eq (hw : 64 < 2 ^ w) {oval : List (List Nat)} (hov : ovalOK oval =
   unfold presL
   refine all_congr_mem fun L hL => ?_
   dsimp only
-  refine any_congr_mem fun L' _ => ?_
+  refine KTabPack.any_congr_mem fun L' _ => ?_
   rw [List.all_map]
   refine all_congr_mem fun x hx => ?_
   have hx64 : x < 64 := by
     have := List.all_eq_true.1 (List.all_eq_true.1 hov L hL) x hx
     exact Nat.blt_eq.mp this
-  rw [Function.comp_apply, memK_eq, linA_eq hw h, unpack_getElem!]
+  rw [Function.comp_apply, memK_eq, linA_eq hw h, WordF.getElem!_unpack]
   simp only [hx64, ↓reduceIte]
   unfold linK
   rw [pg_pmk (by norm_num)
@@ -131,10 +121,10 @@ theorem orMask_testBit (g : Nat → Nat) (j : Nat) : ∀ k,
 
 theorem popK_eq_length (k X : Nat) : popK k X = ((List.range k).filter X.testBit).length := by
   unfold popK
-  rw [← sumN_count]
+  rw [← O8.OrthPf.sumN_ind]
   congr 1
   funext i
-  rw [bit_eq]
+  rw [F2Mat.bit_eq_testBit]
 
 theorem injK_of_injA {P : Nat} (h : injA (unpack 64 w P) = true) :
     injK w P = true := by

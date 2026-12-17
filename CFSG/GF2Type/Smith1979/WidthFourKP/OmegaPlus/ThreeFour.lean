@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.OddCore
 public import CFSG.GroupTheory.OddInversion
 public import TauCeti.GroupTheory.Index.Two
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs_2
 
 public section
 
@@ -22,7 +23,7 @@ private theorem conj_eq_inv_of_fixedPointFree (H : Hyp4 S g) {p : S.O}
   classical
   have hObarOdd : Odd (Nat.card (Obar S)) := by
     rw [S7.card_Obar]
-    exact S5.odd_card_timmesfeldOddCore S.Mbar
+    exact W4O83.odd_card_timmesfeldOddCore S.Mbar
   have hMN : S.Mbar ≤ Subgroup.normalizer (Obar S : Set S.O) :=
     Subgroup.le_normalizer_iff.mpr fun s hs z hz => S7.conj_mem_Obar hs hz
   have hpN : p ∈ Subgroup.normalizer (Obar S : Set S.O) := hMN (S.Lbar_le_Mbar g hp)
@@ -50,7 +51,7 @@ theorem isElemAbelian_Obar (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {p 
   classical
   have hObarOdd : Odd (Nat.card (Obar S)) := by
     rw [S7.card_Obar]
-    exact S5.odd_card_timmesfeldOddCore S.Mbar
+    exact W4O83.odd_card_timmesfeldOddCore S.Mbar
   have hnorm : ∀ s ∈ S.Lbar g, ∀ z ∈ Obar S, s * z * s⁻¹ ∈ Obar S :=
     fun s hs z hz => S7.conj_mem_Obar (S.Lbar_le_Mbar g hs) hz
   have hinv : ∀ y ∈ Obar S, p * y * p⁻¹ = y⁻¹ := conj_eq_inv_of_fixedPointFree H hp hfix

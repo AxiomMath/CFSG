@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4H
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -77,15 +78,6 @@ theorem coe_chiQ0 (M : ↥(Q2 K 0)) :
     ((chiQ0 M : Kˣ) : K) = spMat M.1 (Sum.inl 0) (Sum.inl 0) := rfl
 
 variable [Finite K] [CharP K 2]
-
-theorem odd_card_units : Odd (Nat.card Kˣ) := by
-  have := Fintype.ofFinite K
-  have h2 : 2 ∣ Nat.card K := by
-    rw [Nat.card_eq_fintype_card, ← CharP.cast_eq_zero_iff K 2]
-    exact FiniteField.cast_card_eq_zero K
-  have h1 : 1 ≤ Nat.card K := Nat.card_pos
-  rw [Nat.card_units]
-  exact Nat.Even.sub_odd h1 (even_iff_two_dvd.mpr h2) odd_one
 
 theorem mem_N0_of_entry_eq_one (hK4 : ∃ s : Finset K, s.card = 4) {M : StatedSp 2 K}
     (hM : M ∈ Q2 K 0) (hχ : spMat M (Sum.inl 0) (Sum.inl 0) = 1) :

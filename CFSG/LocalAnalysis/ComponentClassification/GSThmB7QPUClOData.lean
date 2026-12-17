@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClBarIso
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthHyp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCBasic
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem BarData.map (h : BarData E L t J J₀ p f) (φ : P ≃* P') :
     BarData (E.map (MulAut.congr φ).toMonoidHom) (L.map φ.toMonoidHom) (φ t)
       (J.map φ.toMonoidHom) (J₀.map φ.toMonoidHom) p f := by
   have hfix := fixedBy_map_congr φ E
-  have hcent := centralizer_map_equiv φ t
+  have hcent := centralizer_map φ t
   refine ⟨h.hE.map _, ?_, ?_, ?_, lieModel_map_equiv φ h.hLm, ⟨t, h.htL, rfl⟩,
     by rw [← map_mul, h.ht2, map_one], fun h1 => h.ht1 (φ.injective (by rw [h1, map_one])), ?_,
     ?_, lieModel_map_equiv φ h.hJm, map_mono h.hJ₀L, map_mono h.hJ₀J, ?_⟩

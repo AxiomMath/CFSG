@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Emb
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.LemmaC
-public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.ModelCert
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Perfect
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Step1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Step23
@@ -13,6 +12,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Step4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Step5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.ZStar
+public import Certificates.Certificate450010
 
 public section
 
@@ -33,8 +33,8 @@ theorem not_isComp_jOf_of_outer (h : StdHyp G L) (hL : IsSporadic L .M12) {t x :
     ¬ Solomon78.IsCompIn (jOf L x) (centralizer ({x} : Set G)) := by
   intro ha
   obtain ⟨b, ι, hE⟩ := exists_isEmb h hL ht ht2 hout hxL hx2 hx
-    (fun b => (model_of_certificate b).2.1) (model_of_certificate false).2.2
-  have hF : Facts L t x := hE.facts (model_of_certificate b).1
+    (fun b => (Certificates.certificate450010 b).2.1) (Certificates.certificate450010 false).2.2
+  have hF : Facts L t x := hE.facts (Certificates.certificate450010 b).1
   have hx2' : x * x = 1 := by rw [← pow_two, ← hx2, pow_orderOf_eq_one]
   have ht2' : t * t = 1 := by rw [← pow_two, ← ht2, pow_orderOf_eq_one]
   have hx1 : x ≠ 1 := by rintro rfl; simp at hx2

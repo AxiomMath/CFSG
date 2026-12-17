@@ -3,7 +3,6 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.FrameLevi
 public import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.Skeleton
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.SeitzGeneration.HyperExParabolic
 public import CFSG.LieType.SeitzGeneration.HyperLinear
@@ -29,13 +28,6 @@ open scoped MatrixGroups
 
 local notation "RA2" => CFSG.LieType.RootSystem.roots
   (CFSG.LieType.Universal.SpecialLinear.isFiniteType_A (m := 2)) ∅
-
-theorem parabolicLevi_mono {τ : Tag} {K : Type} [Field K]
-    {A B : Set (Fin τ.rank)} (h : A ⊆ B) :
-    parabolicLevi τ K A ≤ parabolicLevi τ K B := by
-  refine sup_le_sup_left (Subgroup.closure_mono ?_) _
-  rintro g ⟨j, hj, c, hc⟩
-  exact ⟨j, h hj, c, hc⟩
 
 
 theorem plane_le_parabolicLevi_E6 (K : Type) [Field K]

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKHyp
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKCoreC
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKD
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +42,7 @@ theorem conf4212CentKND_of (h36 : A36ForSQTK) (h37 : A37ForSQTK)
   have hKH : H ≤ Subgroup.normalizer (K : Set G) := by
     obtain ⟨h41, -⟩ := c.c41Case3_of_isC134Case2 h2
     intro h hh
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨k, hk, rfl⟩
     have h1 := mem_conjClosure hh hk
     rw [h41.2.2.1] at h1

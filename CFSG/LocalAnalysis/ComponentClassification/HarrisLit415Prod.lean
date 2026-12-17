@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndSetting
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -20,19 +21,6 @@ structure IsProd (E K₁ K₂ : Subgroup G) (s : G) : Prop where
   map_conj : K₁.map (MulAut.conj s⁻¹).toMonoidHom = K₂
   simple : IsSimpleGroup ↥K₁
   nonabelian : ∃ a b : ↥K₁, a * b ≠ b * a
-
-theorem eq_one_of_mem_center {K : Subgroup G} (hs : IsSimpleGroup ↥K)
-    (hn : ∃ a b : ↥K, a * b ≠ b * a) {a : G} (ha : a ∈ K) (hc : ∀ k ∈ K, a * k = k * a) :
-    a = 1 := by
-  have hcen : (⟨a, ha⟩ : ↥K) ∈ center ↥K :=
-    mem_center_iff.mpr fun g => Subtype.ext (hc g g.2).symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥K) with hb | ht
-  · rw [hb, mem_bot] at hcen
-    exact congrArg Subtype.val hcen
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hn
-    have hx : x ∈ center ↥K := ht ▸ mem_top x
-    exact hxy ((mem_center_iff.mp hx) y).symm
 
 namespace IsProd
 
@@ -142,14 +130,14 @@ theorem K₁_ne_K₂ : K₁ ≠ K₂ := by
 
 theorem isComponent₁ (hE : E.Normal) [Finite G] : IsComponent K₁ := by
   have := h.simple
-  refine ⟨HarrisEnd.isQuasisimple_of_isSimpleGroup h.nonabelian, ?_⟩
+  refine ⟨LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple h.nonabelian, ?_⟩
   have hn : (K₁.subgroupOf E).Normal :=
     ⟨fun a ha g => h.conj_mem_K₁_of_mem g.2 ha⟩
   exact IsSubnormal.trans h.K₁_le hn.isSubnormal hE.isSubnormal
 
 theorem isComponent₂ (hE : E.Normal) [Finite G] : IsComponent K₂ := by
   have := h.simple₂
-  refine ⟨HarrisEnd.isQuasisimple_of_isSimpleGroup h.nonabelian₂, ?_⟩
+  refine ⟨LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple h.nonabelian₂, ?_⟩
   have hn : (K₂.subgroupOf E).Normal :=
     ⟨fun a ha g => h.conj_mem_K₂_of_mem g.2 ha⟩
   exact IsSubnormal.trans h.K₂_le hn.isSubnormal hE.isSubnormal

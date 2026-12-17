@@ -159,7 +159,7 @@ theorem ggTBJTorusNoncommAt_of_rowR5O2
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGLabQFour p lab ∧ GGTBRowR5O2 p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggO2Row_labelAll_adjoint hlab.1 hs.2))
+    (fun lab hlab hs => tm_labelAll_guard (ggO2Row_labelAll_adjoint hlab.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, m, n, K, _, _, b, c, e, hlift, hK, hn, hbc,
     hm, hme, hpn, hI⟩ := largeEvenRawDatum_exists hraw

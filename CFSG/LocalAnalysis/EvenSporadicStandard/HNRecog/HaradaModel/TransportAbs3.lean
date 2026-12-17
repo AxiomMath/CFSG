@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.Facts3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.TransportCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquivAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,20 +15,17 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.TwoHSData
 
 variable {H K : Type} [Group H] [Group K]
 
-private theorem isConj_map_iff (e : H ≃* K) {x y : H} : IsConj (e x) (e y) ↔ IsConj x y :=
-  ⟨isConj_of_map_mulEquiv e, isConj_map_mulEquiv e⟩
-
 theorem tTH_map (e : H ≃* K) (a z z₁ y : H) : tTH (e a) (e z) (e z₁) (e y) ↔ tTH a z z₁ y := by
   unfold tTH
   constructor
   · rintro (h | h | h)
-    · exact Or.inl ((isConj_map_iff e).mp h)
-    · exact Or.inr (Or.inl ((isConj_map_iff e).mp (by simpa only [← map_mul] using h)))
-    · exact Or.inr (Or.inr ((isConj_map_iff e).mp h))
+    · exact Or.inl ((burnsideF4gF4Inv_isConj_map e).mp h)
+    · exact Or.inr (Or.inl ((burnsideF4gF4Inv_isConj_map e).mp (by simpa only [← map_mul] using h)))
+    · exact Or.inr (Or.inr ((burnsideF4gF4Inv_isConj_map e).mp h))
   · rintro (h | h | h)
-    · exact Or.inl ((isConj_map_iff e).mpr h)
-    · exact Or.inr (Or.inl (by simpa only [map_mul] using (isConj_map_iff e).mpr h))
-    · exact Or.inr (Or.inr ((isConj_map_iff e).mpr h))
+    · exact Or.inl ((burnsideF4gF4Inv_isConj_map e).mpr h)
+    · exact Or.inr (Or.inl (by simpa only [map_mul] using (burnsideF4gF4Inv_isConj_map e).mpr h))
+    · exact Or.inr (Or.inr ((burnsideF4gF4Inv_isConj_map e).mpr h))
 
 private theorem map_invol_set (e : H ≃* K) (a z z₁ x : H) :
     e '' {y : H | y ∈ centralizer ({x} : Set H) ∧ y ^ 2 = 1 ∧ y ≠ 1 ∧ tTH a z z₁ y} =
@@ -84,8 +83,8 @@ theorem card_C3_map (e : H ≃* K)
   have hx' : orderOf (e.symm x) = 3 := by rw [orderOf_symm, hx]
   have hmap : centralizer ({x} : Set K) =
       (centralizer ({e.symm x} : Set H)).map e.toMonoidHom := by
-    rw [map_centralizer_singleton, e.apply_symm_apply]
-  rw [hmap, card_map_mulEquiv, h (e.symm x) hx']
+    rw [lmap_centralizer, e.apply_symm_apply]
+  rw [hmap, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, h (e.symm x) hx']
 
 theorem odd_normal_map (e : H ≃* K)
     (h : ∀ x : H, orderOf x = 3 → ∀ N : Subgroup H, N ≤ centralizer ({x} : Set H) →
@@ -111,12 +110,12 @@ theorem odd_normal_map (e : H ≃* K)
     show e (c * n * c⁻¹) ∈ N
     rw [map_mul, map_mul, map_inv]
     apply hNnorm (e c) _ (e n) hn
-    rw [← e.apply_symm_apply x, ← map_centralizer_singleton e (e.symm x)]
+    rw [← e.apply_symm_apply x, ← lmap_centralizer e (e.symm x)]
     exact Subgroup.mem_map.mpr ⟨c, hc, rfl⟩
   have hN0card : Nat.card N0 = Nat.card N := by
     have hN0eq : N0 = N.map e.symm.toMonoidHom :=
       Subgroup.comap_equiv_eq_map_symm' e N
-    rw [hN0eq, card_map_mulEquiv]
+    rw [hN0eq, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
   have hN0odd : Odd (Nat.card N0) := by rw [hN0card]; exact hNodd
   have hle := h (e.symm x) hx' N0 hN0le hN0norm hN0odd
   intro n hn
@@ -153,10 +152,10 @@ theorem perfect60_map (e : H ≃* K)
   have hx' : orderOf (e.symm x) = 3 := by rw [orderOf_symm, hx]
   obtain ⟨M, hMle, hMcomm, hMcard, hMinf⟩ := h (e.symm x) hx'
   refine ⟨M.map e.toMonoidHom, ?_, ?_, ?_, ?_⟩
-  · rw [← e.apply_symm_apply x, ← map_centralizer_singleton e (e.symm x)]
+  · rw [← e.apply_symm_apply x, ← lmap_centralizer e (e.symm x)]
     exact Subgroup.map_mono hMle
   · rw [← Subgroup.map_commutator, hMcomm]
-  · rw [card_map_mulEquiv, hMcard]
+  · rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, hMcard]
   · rw [show zpowers x = (zpowers (e.symm x)).map e.toMonoidHom by
         rw [MonoidHom.map_zpowers]; simp,
       ← Subgroup.map_inf M (zpowers (e.symm x)) e.toMonoidHom e.injective, hMinf,
@@ -172,7 +171,7 @@ theorem W_comm_map (e : H ≃* K) (a z z₁ : H)
   have hx' : orderOf (e.symm x) = 3 := by rw [orderOf_symm, hx]
   obtain ⟨s, hsc, hs2, hs1, hst, hsW⟩ := h (e.symm x) hx'
   refine ⟨e s, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← e.apply_symm_apply x, ← map_centralizer_singleton e (e.symm x)]
+  · rw [← e.apply_symm_apply x, ← lmap_centralizer e (e.symm x)]
     exact Subgroup.mem_map.mpr ⟨s, hsc, rfl⟩
   · rw [← map_pow, hs2, map_one]
   · intro h

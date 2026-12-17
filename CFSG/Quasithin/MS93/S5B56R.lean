@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.MS93.S5BAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -24,7 +28,7 @@ theorem commutator_zm_le_centralizer_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data 
   have hb0 := h.critDist_pos
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hUT : S5.uSub h.le L (baseA (puAmalgam h.le)) ≤ Qv _ (baseB (puAmalgam h.le)) :=
     (commutator_le_left_of_le_normalizer ((puTrans_le_stab h.le L _).trans
@@ -32,7 +36,7 @@ theorem commutator_zm_le_centralizer_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data 
   have hn : ZH _ (baseB (puAmalgam h.le)) ≤
       Subgroup.normalizer (S5.uSub h.le L (baseA (puAmalgam h.le)) : Set _) :=
     ((zh_le_qv _ _).trans (qv_le_stab_of_adj _ hαβ.symm)).trans
-      (le_normalizer_commutator (stab_le_normalizer_zm _ _)
+      (CFSG.le_normalizer_commutator_of (stab_le_normalizer_zm _ _)
         (stab_le_normalizer_puTrans h.le hLn _))
   have hZK : ⁅ZM _ (baseA (puAmalgam h.le)), K⁆ ≤
       ⁅S5.uSub h.le L (baseA (puAmalgam h.le)), K⁆ := by
@@ -64,7 +68,7 @@ theorem commutator_zm_qv_le_centralizer_jOff (h : PUHyp M T L) (hd : S5.IsSp4Dat
       Subgroup.centralizer (S5.jOff h.le L (2 ^ k) (baseA _) (baseB _) : Set _) := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   obtain ⟨t, ht, htα⟩ := exists_mem_stab_smul _ hαβ.symm hβδ
   have htβ : t • baseB (puAmalgam h.le) = baseB _ := (mem_stab _).1 ht
@@ -78,13 +82,13 @@ theorem commutator_zm_qv_le_centralizer_jOff (h : PUHyp M T L) (hd : S5.IsSp4Dat
       (MulAut.conj t⁻¹).toMonoidHom = S5.jOff h.le L (2 ^ k) (baseA _) (baseB _) := by
     calc _ = ((S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _)).map
           (MulAut.conj t).toMonoidHom).map (MulAut.conj t⁻¹).toMonoidHom := by rw [htJ]
-      _ = _ := map_conj_inv_map_conj _ t
+      _ = _ := conj_conj_inv _ t
   have hQ : Qv _ (t⁻¹ • baseA (puAmalgam h.le)) ≤
       S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) := by
     have hadj : (puAmalgam h.le).treeGraph.Adj (t⁻¹ • baseA (puAmalgam h.le)) (baseB _) := by
       have := (adj_smul _ t⁻¹ _ _).2 hαβ
       rwa [htβ'] at this
-    have hM : IsMVtx _ (t⁻¹ • baseA (puAmalgam h.le)) := (isMVtx_smul _ _ _).2 hα
+    have hM : IsMVtx _ (t⁻¹ • baseA (puAmalgam h.le)) := (PU.isMVtx_smul _ _ _).2 hα
     have e := S5B.jOff_smul h.le hLn (2 ^ k) t⁻¹ (baseA (puAmalgam h.le)) (baseB _)
     rw [htJ', htβ'] at e
     exact (S5B.qv_le_jOff h Nat.one_le_two_pow hM hadj).trans e.le
@@ -103,7 +107,7 @@ theorem commutator_zm_qv_le_centralizer_jOff (h : PUHyp M T L) (hd : S5.IsSp4Dat
         (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) : Set _)).map
           (MulAut.conj t).toMonoidHom :=
         Subgroup.map_mono h1
-    _ = _ := by rw [← PU.centralizer_map_mulEquiv, htJ]
+    _ = _ := by rw [← centralizer_map_mulEquiv_toMonoidHom, htJ]
 
 end S5C56
 

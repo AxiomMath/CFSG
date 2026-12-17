@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLSixElevenDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixElevenDiff
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixElevenComm
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixElevenAlperin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +30,7 @@ theorem GGTorusCoords.secondDiff (hc : GGTorusCoords p Bs G₀ f z v)
     (hzN : z ∈ Subgroup.normalizer (Bs : Set G)) {e : G} (he : e ∈ Bs)
     (hcomm : z⁻¹ * (e⁻¹ * (z⁻¹ * e * z)) * z = e⁻¹ * (z⁻¹ * e * z)) :
     ∃ C : ZMod p, ∀ j, v e (j + 2) - 2 * v e (j + 1) + v e j = C := by
-  have hze : z⁻¹ * e * z ∈ Bs := conj_inv_mem_of_mem_normalizer hzN he
+  have hze : z⁻¹ * e * z ∈ Bs := inv_conj_mem_of_mem_normalizer hzN he
   have hr : e⁻¹ * (z⁻¹ * e * z) ∈ Bs := Bs.mul_mem (Bs.inv_mem he) hze
   obtain ⟨c₄, h4⟩ := hc.2.2.1 _ hr
   rw [hcomm] at h4
@@ -55,11 +57,6 @@ end Coords
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem conj_pow_eq_one {p : ℕ} {b : G} (hb : b ^ p = 1) (k : G) : (k⁻¹ * b * k) ^ p = 1 := by
-  have h := map_pow (MulAut.conj k⁻¹) b p
-  simp only [MulAut.conj_apply, inv_inv] at h
-  rw [← h, hb, mul_one, inv_mul_cancel]
 
 end Helpers
 
@@ -131,15 +128,15 @@ theorem GGSixFusionSetting.not_typeAk_of_conj (hS : GGSixFusionSetting p Bs G₀
   obtain ⟨Q, hQP, z, hzQ, n₀, hn₀, hzbad, hegood, c, hzc⟩ :=
     exists_good_step_of_conj P Good hg'P (by rw [hbb]; exact hBsP hb) hgoodb hbad
   set e := n₀⁻¹ * z * n₀ with he_def
-  have heQ : e ∈ Q := conj_inv_mem_of_mem_normalizer hn₀ hzQ
+  have heQ : e ∈ Q := inv_conj_mem_of_mem_normalizer hn₀ hzQ
   have hzP : z ∈ (P : Subgroup G) := hQP hzQ
   have heP : e ∈ (P : Subgroup G) := hQP heQ
   have hzN : z ∈ Subgroup.normalizer (Bs : Set G) := hPN hzP
   have heN : e ∈ Subgroup.normalizer (Bs : Set G) := hPN heP
   have hzconj : z = (g' * c)⁻¹ * b * (g' * c) := by rw [hzc]; group
-  have hzp : z ^ p = 1 := hzconj ▸ conj_pow_eq_one hbp _
+  have hzp : z ^ p = 1 := hzconj ▸ LocalAnalysis.GLTheoremB.MovingAround.Inputs245.conj_pow_eq_one hbp _
   have heconj : e = (g' * c * n₀)⁻¹ * b * (g' * c * n₀) := by rw [he_def, hzconj]; group
-  have hep : e ^ p = 1 := heconj ▸ conj_pow_eq_one hbp _
+  have hep : e ^ p = 1 := heconj ▸ LocalAnalysis.GLTheoremB.MovingAround.Inputs245.conj_pow_eq_one hbp _
   have hzC : z ∉ Subgroup.centralizer (Bs : Set G) := fun h =>
     hzbad ⟨1, M.one_mem, by simpa using hS.omega z h hzp⟩
   obtain ⟨m₁, hm₁, hm₁e⟩ := hegood
@@ -174,7 +171,7 @@ theorem GGSixFusionSetting.not_typeAk_of_conj (hS : GGSixFusionSetting p Bs G₀
   have hzA : z ∈ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (Bs : Set G) : Subgroup G) :
       Set G) := by
     have hzQN : z ∈ Subgroup.normalizer (Q : Set G) := Subgroup.le_normalizer hzQ
-    have hzCN := mem_normalizer_centralizer hzN
+    have hzCN := mem_normalizer_centralizer_of_mem hzN
     rw [Subgroup.mem_normalizer_iff] at hzQN hzCN ⊢
     intro a
     simp only [Subgroup.mem_inf]

@@ -13,6 +13,7 @@ import CFSG.OddTranspositions.DeltaCentSet
 import CFSG.OddTranspositions.PartThree.EightFive.Transitive
 import CFSG.OddTranspositions.FusionStep
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -437,7 +438,7 @@ theorem card_centralizer_d_inf (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T
     intro z hz
     rw [Subgroup.mem_bot]
     have hdd : hC.d * hC.d = 1 := hC.setup.oddT.mul_self_eq_one hC.hd
-    rcases (mem_zpowers_of_mul_self hdd).mp hz.1 with hz1 | hz1
+    rcases (mem_zpowers_sq hdd).mp hz.1 with hz1 | hz1
     · exact hz1
     · exfalso
       exact h.d_not_mem_Halpha (hz1 ▸ hz.2.1)

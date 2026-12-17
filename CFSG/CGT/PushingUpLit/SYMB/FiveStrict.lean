@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SYMB.FiveNonSurj
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -48,7 +50,7 @@ theorem strict_swap (hc : FiveCase S E) (hker : kerG G φ ≤ T) (hV : V1Iso S �
   have hn₁ := ncard_Wx_swap_le hV hp hxG hφx
   by_cases hY : (Wx G T φ (Subgroup.zpowers (swap a b) ⊔ Subgroup.zpowers (swap c d)) x).Nonempty
   · obtain ⟨A₀, hA₀⟩ := hY
-    have hx2 : x * x = 1 := elemAb_sq hA₀.1.1.2.1 hA₀.2
+    have hx2 : x * x = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA₀.1.1.2.1 hA₀.2
     obtain ⟨A', hA'W, havoid⟩ := exists_avoid hc hker hV hp hz2 hzG hzV hsq hxG hx2 hφx hA₀
     have h2 := ncard_Wx_add_one_le hV hp Good.Y Good.t₂ le_sup_right hxG
       (by
@@ -94,7 +96,7 @@ theorem strict_B (hc : FiveCase S E) (hker : kerG G φ ≤ T) (hV : V1Iso S ⁅V
   have hxY : φ ⟨x, hxG⟩ ∈ Subgroup.zpowers (swap a b) ⊔ Subgroup.zpowers (swap c d) := by
     rw [← hp.hY]
     exact mem_imgG.2 ⟨x, hxG, hxB, rfl⟩
-  rcases (mem_zpowers_sup_pair (swap_mul_self a b) (swap_mul_self c d) hp.comm).1 hxY with
+  rcases (mem_V_iff (swap_mul_self a b) (swap_mul_self c d) hp.comm).1 hxY with
     h | h | h | h
   · exact absurd h hx1
   · have := strict_swap hc hker hV hp hz2 hzG hzV hsq hxG h

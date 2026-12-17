@@ -102,7 +102,7 @@ theorem exists_commutator_notMem_zOf (h : Hyp326 G n P) {L : Subgroup G} (hLn : 
     rw [← hmap]; infer_instance
   have hTnotC : ¬ (P ⊓ L) ≤ Subgroup.centralizer ({a} : Set G) :=
     not_le_centralizer_of_isSylowOf hS hTL hDcomm
-  obtain ⟨t, htT, htC⟩ := IsConcreteLE.not_le_iff_exists.mp hTnotC
+  obtain ⟨t, htT, htC⟩ := not_le_iff_exists_mem_notMem.mp hTnotC
   refine ⟨t, htT, ?_⟩
   intro htz
   have htP : t ∈ P := htT.1

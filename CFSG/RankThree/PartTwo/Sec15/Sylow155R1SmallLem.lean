@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import CFSG.Permutation.AlternatingAutomorphism.Conjugation
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -75,10 +76,6 @@ section Alt5
 
 open Equiv Equiv.Perm
 
-private theorem perm5_eq_one_of_commute_even : ∀ σ : Perm (Fin 5),
-    (∀ g : Perm (Fin 5), Perm.sign g = 1 → σ * g = g * σ) → σ = 1 := by
-  decide +kernel
-
 private theorem perm5_pow_six_of_commute : ∀ σ y : Perm (Fin 5),
     y ^ 3 = 1 → y ≠ 1 → σ * y = y * σ → σ ^ 6 = 1 := by
   decide +kernel
@@ -97,7 +94,7 @@ theorem alt5_aut_eq_one (α : MulAut (alternatingGroup (Fin 5))) (y : alternatin
       rw [pow_succ, MulAut.mul_apply, ih, hσ]
       group
   have hk : σ ^ orderOf α = 1 := by
-    apply perm5_eq_one_of_commute_even
+    apply cent_alt
     intro g hg
     have h := hpow (orderOf α) ⟨g, (Equiv.Perm.mem_alternatingGroup).2 hg⟩
     rw [pow_orderOf_eq_one] at h

@@ -5,6 +5,7 @@ public import CFSG.RankThree.Coprime.EvenCenterSectionCover
 public import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 public import CFSG.RankThree.PartTwo.Setup
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -21,7 +22,7 @@ theorem map_eq_map_pCore_of_le_ker_pPrimeCore {C : Type*} [Group C] [Finite C] {
     (⊤ : Subgroup C).map f = (CFSG.pCore r C).map f := by
   refine le_antisymm ?_ (Subgroup.map_mono le_top)
   calc (⊤ : Subgroup C).map f ≤ (CFSG.pCore r C ⊔ CFSG.pPrimeCore r C).map f :=
-        Subgroup.map_mono (CFSG.nilpotent_top_le_pCore_sup_pPrimeCore hC)
+        Subgroup.map_mono (GorensteinWalter.top_le_pCore_sup_pPrimeCore hC)
     _ = (CFSG.pCore r C).map f := by
         rw [Subgroup.map_sup, (Subgroup.map_eq_bot_iff _).mpr hf, sup_bot_eq]
 
@@ -158,7 +159,7 @@ private theorem exists_central_cover_of_nilpotent_kernel {K : Type u} {S : Type 
   have hkerodd : Odd (Nat.card φ.ker) := by rw [hφR]; exact hRodd
   have hkersolv : Group.IsSolvable φ.ker := by rw [hφR]; exact hRsolv
   let iso := QuotientGroup.quotientKerEquivOfSurjective φ hφs
-  obtain ⟨hU', hUcard'⟩ := isElementaryAbelian_map_mulEquiv iso.symm hU
+  obtain ⟨hU', hUcard'⟩ := PartOne.isElementaryAbelian_map_of_mulEquiv iso.symm hU
   have hKrank : CFSG.Open.twoLocalPrimeRank r K ≤ m := by
     apply csSup_le'
     rintro k ⟨N₀, hN₀, rfl⟩
@@ -189,7 +190,7 @@ theorem exists_central_cover_of_twoLocalPrimeRank_le {G : Type u} [Group G] [Fin
   have := hSs
   obtain ⟨hSq, hSZ⟩ := LocalCores.isQuasisimple_of_isSimpleGroup hSnab
   obtain ⟨K, πK, C, hKperf, hπKs, hCn, hC, hCnil, -⟩ :=
-    exists_minimal_cover (layer_eq_top_of_isQuasisimple hSq) H π hπ
+    exists_minimal_cover (WholeGroup.layer_eq_top_of_isQuasisimple hSq) H π hπ
   have : Group.IsPerfect K := hKperf
   have : C.Normal := hCn
   have hCker : πK.ker = C := by rw [hC, hSZ, MonoidHom.comap_bot]
@@ -219,7 +220,7 @@ theorem exists_central_cover_of_even_center_of_twoLocalPrimeRank_le {G : Type u}
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨K, πK, C, hKperf, hπKs, hCn, hC, hCnil, hCsyl⟩ :=
-    exists_minimal_cover (layer_eq_top_of_isQuasisimple hM) H π hπ
+    exists_minimal_cover (WholeGroup.layer_eq_top_of_isQuasisimple hM) H π hπ
   have : Group.IsPerfect K := hKperf
   have : C.Normal := hCn
   have hCZ : Function.Surjective ((πK.comp C.subtype).codRestrict (center M)

@@ -67,7 +67,7 @@ theorem exists_mixing_of_noncube (h : UnitaryFieldData ℓ f K)
   set xl : LinearMap.GeneralLinearGroup K (Fin n → K) := Matrix.GeneralLinearGroup.toLin x
     with hxl
   have hxmem : xl ∈ sesqUnitaryGroup B := (toLin_mem_sesqUnitaryGroup_iff x).mpr hx
-  have hxend : (xl : Module.End K (Fin n → K)) = Matrix.toLin' (x : Matrix (Fin n) (Fin n) K) := rfl
+  have hxend : (xl : Module.End K (Fin n → K)) = (x : Matrix (Fin n) (Fin n) K).mulVecLin := rfl
   have hxl3 : (xl : Module.End K (Fin n → K)) ^ 3 =
       algebraMap K (Module.End K (Fin n → K)) α := by
     have h1 : ((x : Matrix (Fin n) (Fin n) K)) ^ 3 = α • 1 := by
@@ -100,9 +100,9 @@ theorem exists_mixing_of_noncube (h : UnitaryFieldData ℓ f K)
     show aeval (xl : Module.End K (Fin n → K)) (X ^ 3 - C α : K[X]) v = 0
     rw [h0]; rfl
   have hS₁' : ∀ s ∈ S₁, (xl : Module.End K (Fin n → K)) s ∈ S₁ := fun s hs => by
-    rw [hxend, Matrix.toLin'_apply]; exact hS₁ s hs
+    rw [hxend, Matrix.mulVecLin_apply]; exact hS₁ s hs
   have hS₂' : ∀ s ∈ S₂, (xl : Module.End K (Fin n → K)) s ∈ S₂ := fun s hs => by
-    rw [hxend, Matrix.toLin'_apply]; exact hS₂ s hs
+    rw [hxend, Matrix.mulVecLin_apply]; exact hS₂ s hs
   have horth' : ∀ s ∈ S₁, ∀ t ∈ S₂, B s t = 0 := fun s hs t ht => by
     rw [hBdef, Nonsplit.idForm_eq_herm h]; exact horth s hs t ht
   have hKI' : ∀ w ∈ S₂, w ≠ 0 → ∃ w₀ ∈ S₂, B w₀ w₀ = 0 ∧ B w w₀ ≠ 0 := by
@@ -127,18 +127,18 @@ theorem exists_mixing_of_noncube (h : UnitaryFieldData ℓ f K)
         (Matrix.GeneralLinearGroup.toLin.symm g : Matrix (Fin n) (Fin n) K) *ᵥ v :=
       Matrix.GeneralLinearGroup.toLin_apply _ v
     exact h3.symm.trans h2
-  have hgend : (g : Module.End K (Fin n → K)) = Matrix.toLin' (gm : Matrix (Fin n) (Fin n) K) :=
-    LinearMap.ext fun v => by rw [Matrix.toLin'_apply, hgm]
+  have hgend : (g : Module.End K (Fin n → K)) = (gm : Matrix (Fin n) (Fin n) K).mulVecLin :=
+    LinearMap.ext fun v => by rw [Matrix.mulVecLin_apply, hgm]
   let gS : SUid σ n := ⟨gm, (mem_SUid_iff σ).mpr ⟨by
-      rw [← LinearMap.det_toLin', ← hgend]; exact hgdet,
+      rw [← Matrix.det_mulVecLin, ← hgend]; exact hgdet,
     fun v w => by
       rw [hgm, hgm, ← Nonsplit.idForm_eq_herm h, ← Nonsplit.idForm_eq_herm h]
       exact hgsesq v w⟩⟩
   have hgS : ∀ v, gS • v = (g : Module.End K (Fin n → K)) v := fun v => hgm v
   refine ⟨gS, ?_, w₀, hw₀, hw₀0, ?_, u'', hu'', w'', hw'', hu''0, hw''0, ?_⟩
   ·
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
     have := hgcomm.eq
     rw [hgend, hxend] at this
     exact this

@@ -3,17 +3,14 @@ module
 public import CFSG.Monster.B.TwoA.Fischer.CertSieve
 public meta import CFSG.Monster.B.TwoA.Fischer.CertSieve
 public import CFSG.Monster.B.TwoA.Fischer.CertSeedInputs
-public import Certificates.Certificate3068
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
+public import Certificates.Kernel.MonsterB.Fischer3068
 
 public section
 
@@ -34,25 +31,12 @@ open scoped Matrix
 @[expose] def rootOp (z x : Fin 78 → ZMod 2) : Fin 78 → ZMod 2 :=
   x + tableBracket z x + gramForm z x • z
 
-theorem fourCheck_eq_true : fourCheck = true :=
-  Certificates.certificate3068.1
-
-theorem seedPre_eq : seedPre = 16058837531770935235962 :=
-  Certificates.certificate3068.2.1
-
-theorem rootOpNum_eq :
-    rootOpNum 949 16058837531770935235962 = 16058837527637121392057 :=
-  Certificates.certificate3068.2.2.1
-
-theorem seedZeroCheck_eq_true : seedZeroCheck = true :=
-  Certificates.certificate3068.2.2.2
-
 theorem seedLabels_length : seedLabels.length = 126 := by
   decide +kernel
 
 theorem fourColArr_size_of {k : ℕ} (hk : k < 4) :
     (fourColArr[k]!).size = 78 := by
-  have h := fourCheck_eq_true
+  have h := CertificateChecks.KernelMonB.Fischer3068.fourCheck_true
   rw [fourCheck, Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true] at h
   have hk' : k < fourColArr.size := h.1.1 ▸ hk
   rw [getElem!_pos fourColArr k hk']
@@ -60,7 +44,7 @@ theorem fourColArr_size_of {k : ℕ} (hk : k < 4) :
 
 theorem fourCol_eq {k i : ℕ} (hk : k < 4) (hi : i < 78) :
     (fourColArr[k]!)[i]! = labelCoord ((indCandidate (fourGen k))[basisPt i]!) := by
-  have h := fourCheck_eq_true
+  have h := CertificateChecks.KernelMonB.Fischer3068.fourCheck_true
   rw [fourCheck, Bool.and_eq_true] at h
   exact beq_iff_eq.1 (List.all_eq_true.1 (List.all_eq_true.1 h.2 k (List.mem_range.2 hk)) i
     (List.mem_range.2 hi))
@@ -116,12 +100,12 @@ theorem fischer_seed_certificate :
     seedLabels.length = 126 := by
   refine ⟨by decide, fun _ hk i y hy => fourMat_col hk i y hy, rfl, ?_, ?_, fun y => ?_,
     seedLabels_length⟩
-  · rw [wordProd_mulVec, ← seedPre, seedPre_eq]
-  · rw [rootOp_toVecD, rootOpNum_eq]
+  · rw [wordProd_mulVec, ← seedPre, CertificateChecks.KernelMonB.Fischer3068.kSeedPre]
+  · rw [rootOp_toVecD, CertificateChecks.KernelMonB.Fischer3068.kRoot]
   · have h : ((List.range 3510).all fun q =>
         decide (vecMulN 78 (adCols 16058837527637121392057) (labelCoord q) < 2 ^ 78) &&
           (vecMulN 78 (adCols 16058837527637121392057) (labelCoord q) == 0) ==
-            seedLabels.contains q) = true := seedZeroCheck_eq_true
+            seedLabels.contains q) = true := CertificateChecks.KernelMonB.Fischer3068.seedZeroCheck_true
     have hq := List.all_eq_true.1 h (ι y) (List.mem_range.2 (ι y).2)
     rw [Bool.and_eq_true, decide_eq_true_eq] at hq
     rw [tableBracket_toVecD, toVecD_eq_zero_iff hq.1, ← beq_iff_eq, beq_iff_eq.1 hq.2,

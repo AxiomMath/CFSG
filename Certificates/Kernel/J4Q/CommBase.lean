@@ -39,7 +39,7 @@ theorem mg_enc (g : Nat) : WfA (mg g) ∧ encR (mg g) = cmMGK g := by
   · subst h
     exact mat0_enc
   · simp only [h, ↓reduceIte]
-    rw [nbeq_false h]
+    rw [CFSG.KC.SlpM.chk_beq_false h]
     exact mat1_enc
 
 @[expose] noncomputable def cmPathK (w : List Nat) : Nat :=
@@ -138,7 +138,7 @@ theorem foldl_sumW_enc {cv : V2} (hc : cv.wf = true) : ∀ (L : List Nat), (∀ 
     have hl := hL l List.mem_cons_self
     rw [List.foldl_cons, List.foldl_cons]
     refine foldl_sumW_enc hc L (fun x hx => hL x (List.mem_cons_of_mem _ hx)) _ _ ?_
-    rw [bitB_eq, ← testBit_v2N _ (by omega)]
+    rw [bitB_eq, ← CFSG.KC.J4Q.testBit_V2 _ (by omega)]
     by_cases hb : cv.testBit l
     · simp only [hb, ↓reduceIte]
       rw [wmats_get hl]
@@ -186,7 +186,7 @@ theorem rg_enc {g : Nat} (hg : g < 2) : WfA (rg g) ∧ encR (rg g) = getN one RG
   have hc := cmE_chk
   rw [andB_eq, Bool.and_eq_true] at hc
   have hm := mg_enc g
-  have hv := wf_xor (wf_frApply hm.1 v1Vec) v1_wf
+  have hv := V2.xor_wf (wf_frApply hm.1 v1Vec) v1_wf
   obtain ⟨hcw, hcv⟩ := coords_enc hv
   obtain ⟨hs1, hs2⟩ := sumW_enc hcw
   unfold rg v1Coords
@@ -255,7 +255,7 @@ theorem phiOf_enc {mats : Array (Array V2)} {Ms : List Nat} {cols : List (Nat ×
     WfA (phiOf mats cols) ∧ encR (phiOf mats cols) = cmPhiK Ms cols := by
   obtain ⟨h1, h2⟩ := enc_ofFn (fun i => V2.ofFn fun m => match cols[m]? with
     | some (e, c) => ((mats[e]!)[i]!).testBit c
-    | none => false) (fun i _ => wf_ofFn _)
+    | none => false) (fun i _ => CFSG.Sporadic.J4.Native.V2.ofFn_wf _)
   refine ⟨h1, h2.trans (rowsJ_congr fun i _ => ?_)⟩
   rw [v2N_ofFn]
   apply bitsJ_congr
@@ -265,11 +265,11 @@ theorem phiOf_enc {mats : Array (Array V2)} {Ms : List Nat} {cols : List (Nat ×
   · have hp := hc (e, c) (List.mem_of_getElem? hm)
     have he := hM e hp.1
     change ((mats[e]!)[i]!).testBit c = Nat.testBit (rowJ rm (getN one Ms e) i) c
-    rw [testBit_v2N _ (by omega), v2N_getElem! hK he.1, he.2]
+    rw [CFSG.KC.J4Q.testBit_V2 _ (by omega), v2N_getElem! hK he.1, he.2]
 
 theorem psiRows_enc (s : Nat) : WfA (psiRows s) ∧
     encR (psiRows s) = rowsJ fun i => bitsJ fun j => decide (s ≤ i ∧ j = i - s) := by
-  obtain ⟨h1, h2⟩ := enc_ofFn (fun i => V2.ofFn fun j => decide (s ≤ i ∧ j = i - s)) (fun i _ => wf_ofFn _)
+  obtain ⟨h1, h2⟩ := enc_ofFn (fun i => V2.ofFn fun j => decide (s ≤ i ∧ j = i - s)) (fun i _ => CFSG.Sporadic.J4.Native.V2.ofFn_wf _)
   refine ⟨h1, h2.trans (rowsJ_congr fun i _ => ?_)⟩
   rw [v2N_ofFn]
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.AS35QTS.UnitSound
+import CFSG.Init.Prelude
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -83,35 +85,6 @@ theorem incB_go {N : Nat} : ∀ (L : List Nat) (lo : Nat),
         omega
     · have := ih1 x hx
       omega
-
-theorem eq_of_pairwise_lt : ∀ {l₁ l₂ : List Nat}, l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) →
-    (∀ x, x ∈ l₁ ↔ x ∈ l₂) → l₁ = l₂
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, h => absurd ((h b).2 List.mem_cons_self) List.not_mem_nil
-  | a :: _, [], _, _, h => absurd ((h a).1 List.mem_cons_self) List.not_mem_nil
-  | a :: l₁, b :: l₂, h₁, h₂, h => by
-    rw [List.pairwise_cons] at h₁ h₂
-    have hab : a = b := by
-      rcases List.mem_cons.1 ((h a).1 List.mem_cons_self) with e | ha
-      · exact e
-      rcases List.mem_cons.1 ((h b).2 List.mem_cons_self) with e | hb
-      · exact e.symm
-      have := h₂.1 a ha
-      have := h₁.1 b hb
-      omega
-    subst hab
-    rw [eq_of_pairwise_lt h₁.2 h₂.2 fun x => ?_]
-    constructor
-    · intro hx
-      have hne : x ≠ a := fun e => by have := h₁.1 x hx; omega
-      rcases List.mem_cons.1 ((h x).1 (List.mem_cons_of_mem _ hx)) with e | hx'
-      · exact absurd e hne
-      · exact hx'
-    · intro hx
-      have hne : x ≠ a := fun e => by have := h₂.1 x hx; omega
-      rcases List.mem_cons.1 ((h x).2 (List.mem_cons_of_mem _ hx)) with e | hx'
-      · exact absurd e hne
-      · exact hx'
 
 theorem filter_range_eq {L : List Nat} {N : Nat} (p : Nat → Bool) (hinc : incB N L = true)
     (hmem : ∀ c < N, (p c = true ↔ c ∈ L)) : (List.range N).filter p = L := by

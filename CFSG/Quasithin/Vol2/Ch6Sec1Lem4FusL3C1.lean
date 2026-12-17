@@ -34,7 +34,7 @@ theorem kg614FusionL2_of_psl2_prime {Γ : Type} [Group Γ] [Finite Γ] (K T X : 
       pGammaL2PSLRange F := by
     have e : Ψ.toMonoidHom = (pGammaL2EquivMulAut614 F hKo hcard hF1).symm.toMonoidHom.comp
         (MulAut.congr ϕ).toMonoidHom := rfl
-    rw [e, ← Subgroup.map_map, map_mulAut_congr614, map_pGammaL2EquivMulAut614]
+    rw [e, ← Subgroup.map_map, StandardType.range_conj_map_congr, map_pGammaL2EquivMulAut614]
   have : Finite (MulAut (ModO2 K)) :=
     Finite.of_injective (fun f : MulAut (ModO2 K) => (f : ModO2 K → ModO2 K))
       DFunLike.coe_injective

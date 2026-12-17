@@ -229,7 +229,7 @@ theorem omegaMinusFieldAut_iota {c : k} (hc : ∀ s : k, s ^ 2 + 1 * s + c ≠ 0
       have h2 := RingHom.map_mulVec (ρ : k →+* k)
         ((x : GL (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2) k) : Matrix (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕
           Fin 2) (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2) k) (minusVec k) i
-      rw [hx, RingEquiv.coe_toRingHom, comp_minusVec] at h2
+      rw [hx, RingHom.coe_coe, comp_minusVec] at h2
       rw [← h2]
       exact congrFun (comp_minusVec ρ) i
     rw [h1, minusShearMat_mulVec_minusVec]

@@ -1,47 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.ResA7
 
 open Equiv Equiv.Perm Subgroup
-
-theorem conj_eq_or_inv {G : Type*} [Group G] {σ d : G} {p : ℕ} (hp : p.Prime)
-    (hσ : orderOf σ = p) (hd : d * d = 1) (hdσ : d * σ * d⁻¹ ∈ zpowers σ) :
-    d * σ * d⁻¹ = σ ∨ d * σ * d⁻¹ = σ⁻¹ := by
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hdσ
-  have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have hconj : ∀ n : ℤ, d * σ ^ n * d⁻¹ = (d * σ * d⁻¹) ^ n := fun n => by
-    rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
-  have h1 : σ ^ (m * m) = σ := by
-    have : σ = d * (d * σ * d⁻¹) * d⁻¹ := by
-      rw [hdi, show d * (d * σ * d) * d = (d * d) * σ * (d * d) by group, hd]
-      group
-    calc σ ^ (m * m) = (σ ^ m) ^ m := by rw [zpow_mul]
-      _ = (d * σ * d⁻¹) ^ m := by rw [hm]
-      _ = d * σ ^ m * d⁻¹ := (hconj m).symm
-      _ = d * (d * σ * d⁻¹) * d⁻¹ := by rw [hm]
-      _ = σ := this.symm
-  have h2 : σ ^ ((m - 1) * (m + 1)) = 1 := by
-    rw [show (m - 1) * (m + 1) = m * m - 1 by ring, zpow_sub, h1, zpow_one, mul_inv_cancel]
-  have h3 : (p : ℤ) ∣ (m - 1) * (m + 1) := by
-    rw [← hσ]
-    exact orderOf_dvd_iff_zpow_eq_one.mpr h2
-  rcases (Int.Prime.dvd_mul' hp h3) with h4 | h4
-  · left
-    rw [← hm]
-    have : σ ^ (m - 1) = 1 := by
-      rw [← hσ] at h4
-      exact orderOf_dvd_iff_zpow_eq_one.mp h4
-    rw [show m = (m - 1) + 1 by ring, zpow_add, this, one_mul, zpow_one]
-  · right
-    rw [← hm]
-    have : σ ^ (m + 1) = 1 := by
-      rw [← hσ] at h4
-      exact orderOf_dvd_iff_zpow_eq_one.mp h4
-    rw [show m = (m + 1) - 1 by ring, zpow_sub, this, one_mul, zpow_one]
 
 theorem exists_commute_of_four {G : Type*} [Group G] {σ : G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hσ : orderOf σ = p) {D : Subgroup G} (hD2 : ∀ d ∈ D, d * d = 1) (hD4 : Nat.card D = 4)
@@ -55,7 +22,7 @@ theorem exists_commute_of_four {G : Type*} [Group G] {σ : G} {p : ℕ} (hp : p.
     (conj_eq_or_inv hp hσ (hD2 d hd) (hDσ d hd)).resolve_left
       (fun h => hcon d hd hd1 (hcomm d h))
   obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ :=
-    CFSG.ComponentClassification.AutL2Facts.exists_two_ne_of_card_four D hD4
+    exists_two_ne_of_card_four D hD4
   have hxy1 : x * y ≠ 1 := by
     intro h
     apply hxy
@@ -74,7 +41,7 @@ theorem exists_commute_of_four {G : Type*} [Group G] {σ : G} {p : ℕ} (hp : p.
   exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h4)
 
 theorem isCycle_of_orderOf {p : ℕ} (hp : p = 5 ∨ p = 7) {σ : Perm (Fin 7)}
-    (hσ : orderOf σ = p) : σ.IsCycle ∧ σ.support.card = p := by
+    (hσ : orderOf σ = p) : σ.IsCycle ∧ σ.supportFinset.card = p := by
   have hpp : p.Prime := by rcases hp with rfl | rfl <;> norm_num
   have hall : ∀ m ∈ σ.cycleType, m = p := by
     intro m hm
@@ -100,7 +67,7 @@ theorem isCycle_of_orderOf {p : ℕ} (hp : p = 5 ∨ p = 7) {σ : Perm (Fin 7)}
 
 theorem fixes_support_of_commute {n : ℕ} {σ d : Perm (Fin n)} (hσ : σ.IsCycle)
     (hodd : Odd (orderOf σ)) (hd : d * d = 1) (hc : Commute d σ) :
-    ∀ x ∈ σ.support, d x = x := by
+    ∀ x ∈ σ.supportFinset, d x = x := by
   obtain ⟨hc', hmem⟩ := hσ.commute_iff.mp hc
   set d₁ := ofSubtype (subtypePerm d hc') with hd₁
   have hd₁2 : d₁ * d₁ = 1 := by
@@ -125,7 +92,7 @@ theorem fixes_support_of_commute {n : ℕ} {σ d : Perm (Fin n)} (hσ : σ.IsCyc
 theorem eq_one_of_commute_seven {σ d : Perm (Fin 7)} (hσ : orderOf σ = 7) (hd : d * d = 1)
     (hc : Commute d σ) : d = 1 := by
   obtain ⟨hcyc, hcard⟩ := isCycle_of_orderOf (Or.inr rfl) hσ
-  have hsupp : σ.support = Finset.univ := Finset.eq_univ_of_card _ (by rw [hcard]; rfl)
+  have hsupp : σ.supportFinset = Finset.univ := Finset.eq_univ_of_card _ (by rw [hcard]; rfl)
   have hfix := fixes_support_of_commute hcyc (by rw [hσ]; decide) hd hc
   ext x
   rw [hfix x (by rw [hsupp]; exact Finset.mem_univ x), Perm.one_apply]
@@ -134,16 +101,16 @@ theorem isSwap_of_commute_five {σ d : Perm (Fin 7)} (hσ : orderOf σ = 5) (hd 
     (hd1 : d ≠ 1) (hc : Commute d σ) : d.IsSwap := by
   obtain ⟨hcyc, hcard⟩ := isCycle_of_orderOf (Or.inl rfl) hσ
   have hfix := fixes_support_of_commute hcyc (by rw [hσ]; decide) hd hc
-  have hsub : d.support ⊆ σ.supportᶜ := by
+  have hsub : d.supportFinset ⊆ σ.supportFinsetᶜ := by
     intro x hx
     rw [Finset.mem_compl]
     intro hxs
-    exact (mem_support.mp hx) (hfix x hxs)
-  have hle : d.support.card ≤ 2 := by
+    exact (mem_supportFinset_iff.mp hx) (hfix x hxs)
+  have hle : d.supportFinset.card ≤ 2 := by
     have := Finset.card_le_card hsub
     rw [Finset.card_compl, hcard, Fintype.card_fin] at this
     exact this
-  have hge : 2 ≤ d.support.card := two_le_card_support_of_ne_one hd1
-  exact card_support_eq_two.mp (le_antisymm hle hge)
+  have hge : 2 ≤ d.supportFinset.card := two_le_card_supportFinset_of_ne_one hd1
+  exact card_supportFinset_eq_two.mp (le_antisymm hle hge)
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.ResA7

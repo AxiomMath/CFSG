@@ -118,13 +118,10 @@ theorem f2_of_model (hSK : S ≤ K) (h : F2At ↥K (S.subgroupOf K)) :
 section
 variable {L L' : Type} [Group L] [Group L']
 
-theorem isElemAbelian_map (e : L ≃* L') {E : Subgroup L} (h : IsElemAbelian 2 E) :
-    IsElemAbelian 2 (E.map e.toMonoidHom) := CFSG.SectionRank.isElemAbelian_map h _
-
 theorem F1At.of_map (e : L ≃* L') (U : Subgroup L) (h : F1At L' (U.map e.toMonoidHom)) :
     F1At L U := by
   intro E hE hEU hUN
-  have h1 := h (E.map e.toMonoidHom) (isElemAbelian_map e hE) (Subgroup.map_mono hEU) ?_
+  have h1 := h (E.map e.toMonoidHom) (H13.K1262Two.isElemAbelian_map_mulEquiv' e hE) (Subgroup.map_mono hEU) ?_
   · intro x hx
     have := h1 ⟨x, hx, rfl⟩
     simpa using (mem_zOf_map_iff e U (e x)).1 this

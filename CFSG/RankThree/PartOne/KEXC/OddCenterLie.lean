@@ -18,7 +18,7 @@ open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.L
 theorem oddCenterLie_holds : OddCenterLie := by
   intro J _ _ hq t n m hm5 hmodel
   have : Group.IsPerfect J := hq.1
-  have hadm : StatedLieAdmissible t n 2 m := statedLieAdmissible_of_lieModel hmodel
+  have hadm : StatedLieAdmissible t n 2 m := LieModel.admissible hmodel
   let η : J →* J ⧸ center J := QuotientGroup.mk' (center J)
   have hη : Function.Surjective η := QuotientGroup.mk'_surjective _
   have hker : η.ker = center J := QuotientGroup.ker_mk' _
@@ -33,14 +33,14 @@ theorem oddCenterLie_holds : OddCenterLie := by
     rcases htags with rfl | rfl | rfl | rfl | rfl | rfl
     ·
       rcases (show n = 2 ∨ 3 ≤ n by have := hadm.2.2.1; omega) with rfl | hn3
-      · refine odd_card_ker_of_central_two_cover η hη hker.le fun θ hθ hθC h2 => ?_
+      · refine LocalAnalysis.ComponentInitial.odd_card_ker_of_two_cover_trivial η hη hker.le fun θ hθ hθC h2 => ?_
         exact (even_linear_unitary_rank_one_catalog_central_two_cover_trivial θ hθ h2 hθC
           (Or.inl ⟨m, by omega, hL⟩)).1
       · exact even_higher_linear_unitary_perfect_central_kernel_odd_off_five_boundaries η hη
           hker.le (Or.inl rfl) hn3 (by omega) hcm (by simp; omega)
     ·
       rcases (show n = 3 ∨ 4 ≤ n by have := hadm.2.2.1; omega) with rfl | hn4
-      · refine odd_card_ker_of_central_two_cover η hη hker.le fun θ hθ hθC h2 => ?_
+      · refine LocalAnalysis.ComponentInitial.odd_card_ker_of_two_cover_trivial η hη hker.le fun θ hθ hθC h2 => ?_
         exact (even_linear_unitary_rank_one_catalog_central_two_cover_trivial θ hθ h2 hθC
           (Or.inr ⟨m, by omega, hL⟩)).1
       · exact even_higher_linear_unitary_perfect_central_kernel_odd_off_five_boundaries η hη
@@ -60,19 +60,19 @@ theorem oddCenterLie_holds : OddCenterLie := by
     rcases htags with rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact CFSG.RankThree.even_G2_large_field_perfect_central_kernel_odd η hη hker.le
         (by omega) hM
-    · refine odd_card_ker_of_central_two_cover η hη hker.le fun θ hθ hθC h2 => ?_
+    · refine LocalAnalysis.ComponentInitial.odd_card_ker_of_two_cover_trivial η hη hker.le fun θ hθ hθC h2 => ?_
       exact (CFSG.LieType.Chevalley.ordinary_exceptional_large_even_field_central_two_cover_trivial
         θ hθ hθC h2 (by omega) (Or.inl rfl) hL).1
-    · refine odd_card_ker_of_central_two_cover η hη hker.le fun θ hθ hθC h2 => ?_
+    · refine LocalAnalysis.ComponentInitial.odd_card_ker_of_two_cover_trivial η hη hker.le fun θ hθ hθC h2 => ?_
       exact (CFSG.LieType.Chevalley.ordinary_exceptional_large_even_field_central_two_cover_trivial
         θ hθ hθC h2 (by omega) (Or.inr (Or.inl rfl)) hL).1
-    · refine odd_card_ker_of_central_two_cover η hη hker.le fun θ hθ hθC h2 => ?_
+    · refine LocalAnalysis.ComponentInitial.odd_card_ker_of_two_cover_trivial η hη hker.le fun θ hθ hθC h2 => ?_
       exact (CFSG.LieType.Chevalley.ordinary_exceptional_large_even_field_central_two_cover_trivial
         θ hθ hθC h2 (by omega) (Or.inr (Or.inr (Or.inl rfl))) hL).1
-    · refine odd_card_ker_of_central_two_cover η hη hker.le fun θ hθ hθC h2 => ?_
+    · refine LocalAnalysis.ComponentInitial.odd_card_ker_of_two_cover_trivial η hη hker.le fun θ hθ hθC h2 => ?_
       exact (CFSG.LieType.Chevalley.ordinary_exceptional_large_even_field_central_two_cover_trivial
         θ hθ hθC h2 (by omega) (Or.inr (Or.inr (Or.inr rfl))) hL).1
-    · refine odd_card_ker_of_central_two_cover η hη hker.le fun θ hθ hθC h2 => ?_
+    · refine LocalAnalysis.ComponentInitial.odd_card_ker_of_two_cover_trivial η hη hker.le fun θ hθ hθC h2 => ?_
       exact (CFSG.LieType.Chevalley.twisted_E6_nonprime_even_field_central_two_cover_trivial
         θ hθ hθC h2 (by omega) hL).1
     · exact CFSG.RankThree.nonprime_even_triality_perfect_central_kernel_odd η hη hker.le

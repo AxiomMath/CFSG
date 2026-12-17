@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.Mason73.Stab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -129,7 +131,7 @@ theorem tT_mem_E1 (hn : 2 ≤ n) : tT (by omega) ∈ E1 (n := n) hn := subset_cl
 theorem E1_le_centralizer_tT (hn : 2 ≤ n) :
     E1 (n := n) hn ≤ centralizer {tT (by omega)} := fun _x hx =>
   Subgroup.mem_centralizer_singleton_iff.2
-    (mul_comm_of_mul_self (E1_mul_self hn) hx (tT_mem_E1 hn))
+    (comm_of_sq (E1_mul_self hn) hx (tT_mem_E1 hn))
 
 theorem four_le_ncard {G : Type*} {s : Set G} {a b c d : G} (ha : a ∈ s) (hb : b ∈ s)
     (hc : c ∈ s) (hd : d ∈ s) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
@@ -203,7 +205,7 @@ theorem centralizer_x1T (hn : 3 ≤ n) :
 
 theorem card_centralizer_x1T (hn : 3 ≤ n) :
     Nat.card (centralizer {x1T (n := n) (by omega)}) = 2 ^ (3 * n) := by
-  rw [centralizer_x1T hn, card_comap_of_surjective' piT_surjective, card_V2]
+  rw [centralizer_x1T hn, natCard_comap_of_surjective piT_surjective, card_V2]
   change Nat.card (A n) * 4 = _
   rw [card_A (by omega), show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_add]
   congr 1
@@ -237,7 +239,7 @@ theorem centralizer_w1T (hn : 3 ≤ n) : centralizer {w1T (n := n) hn} = V23.com
 
 theorem card_centralizer_w1T (hn : 3 ≤ n) :
     Nat.card (centralizer {w1T (n := n) hn}) = 2 ^ (3 * n - 1) := by
-  rw [centralizer_w1T hn, card_comap_of_surjective' piT_surjective, card_V23]
+  rw [centralizer_w1T hn, natCard_comap_of_surjective piT_surjective, card_V23]
   change Nat.card (A n) * 2 = _
   rw [card_A (by omega), ← pow_succ]
   congr 1

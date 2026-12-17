@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalPrincipalSeriesModel
 public import CFSG.CharacterTheory.Wreathed.ConditionalPrincipalSeriesTransport
 public import CFSG.CharacterTheory.Wreathed.TwoPartArithmetic
 public import CFSG.CharacterTheory.Wreathed.CharacterDegreeCongruence
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 
@@ -200,7 +202,7 @@ theorem conditional_actual_principal_series_membership_and_cuspidal_Gram_of_loca
     intro θ hθ
     rcases compatibleModel_complete_series hn hp hpodd hdata hΦ (σ₀ := σ₀) (hgen := hgen)
         (ζm := ζm) (ζd := ζd) (hζm := hζm) (hζd := hζd) (fun _ _ _ => rfl) (fun _ _ _ => rfl)
-        (CFSG.BlockBasics.basis_character_mem_irr basisH θ) with
+        (GL2Columns.label_mem_blocksIrr basisH θ) with
       ⟨r, v, hrv⟩ | ⟨r, v, hrv⟩ | ⟨P, ν, hP, hPν⟩ | hu
     · have hv : v = 0 := (hDataH.lam_principal r v).mp ⟨θ, hθ, hrv⟩
       subst hv

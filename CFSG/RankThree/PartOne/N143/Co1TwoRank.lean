@@ -14,12 +14,9 @@ open scoped Matrix
 
 namespace Co1TwoRank
 
-theorem co1Two_check : co1TwoCheck = true :=
-  Certificates.certificate14959
-
 theorem exists_elemAbelian :
     ∃ E : Subgroup NativeSporadic.Co1, CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 2 ^ 5 := by
-  have h := co1Two_check
+  have h := CertificateChecks.Batch14959.co1_two_check_0
   unfold co1TwoCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨hprog, hel⟩ := h

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7LayerAE
 public import CFSG.ClassicalInvolution.Q3.TL3GlueJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +47,7 @@ theorem isSylow2In_coreAt_iff (hc2 : IsPGroup 2 (Subgroup.zpowers c)) {J : Subgr
       (mem_trivialOnQuot_iff.mp (Subgroup.zpowers_le.mpr hcJ ha)).2 x hx
   obtain ⟨P, hP, hPc⟩ := AscE184Sect.exists_isSylow2In_centralizer hc2 hcomm
   have hPc' : P ≤ Subgroup.centralizer ({c} : Set G) := by
-    rwa [centralizer_zpowers_eq_singleton'] at hPc
+    rwa [centralizer_zpowers'] at hPc
   have hPK : P ≤ coreAt c J :=
     le_tightCore_of_isPGroup (le_inf hP.1 hPc') hP.2.1
   constructor
@@ -75,7 +78,7 @@ theorem not_mem_omegaNbr_of_core (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgr
   rintro ⟨-, -, R', hR', hR'J, hR'N⟩
   have hR'syl : IsSylow2In R' J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ.1 hR' hR'J
   have hR'z : R' ≤ Subgroup.centralizer ({z} : Set G) :=
-    Sec6Gen.le_centralizer_of_le_normalizer' hz hR'N
+    T3.le_centralizer_of_le_normalizer' hz hR'N
   have hzc : c * z = z * c :=
     (Subgroup.mem_centralizer_singleton_iff.mp (coreAt_le_centralizer c K hzK)).symm
   obtain ⟨P, hPD, hPc⟩ := exists_isSylow2In_inf_centralizer_of_trivialOnQuot hc2 hJ.2 hzc
@@ -92,7 +95,7 @@ theorem not_mem_omegaNbr_of_core (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgr
   have hPKc : P ≤ Subgroup.normalizer ((coreAt c K : Subgroup G) : Set G) := by
     intro b hb
     have hb' : b ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) :
-        Set G) := mem_normalizer_inf' (hPK hb) (Subgroup.le_normalizer (hPc hb))
+        Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPK hb) (Subgroup.le_normalizer (hPc hb))
     exact mem_normalizer_of_conjSub_eq (conjSub_tightCore_of_mem_normalizer hb')
   exact h ⟨P, hPJc, hPKc⟩
 
@@ -197,10 +200,10 @@ theorem cfg64_of_core (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpowers
         exact Subgroup.map_mono h.hvT
       hRN := by
         rw [← hUVmap]
-        exact map_le_normalizer_map h.hRN
+        exact normalizer_map_subtype h.hRN
       hTN := by
         rw [← hUVmap]
-        exact map_le_normalizer_map h.hTN }
+        exact normalizer_map_subtype h.hTN }
 
 theorem aEmpty_coreFamily (hΩ : HypOmegaGen Ω)
     (hΛ : HypOmegaGen (restrictFamily (coreFamily Ω c) (Subgroup.centralizer ({c} : Set G))))
@@ -235,3 +238,37 @@ theorem aEmpty_coreFamily (hΩ : HypOmegaGen Ω)
 end Cfg
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {w : G}
+
+public theorem hullpf_inf_le_coreAt {J : Subgroup G}
+    (hJ : w ∈ Balance.Bootstrap.trivialOnQuot J) {S' : Sylow 2 G}
+    (hwS : w ∈ (S' : Subgroup G)) : J ⊓ (S' : Subgroup G) ≤ TwinADescent.coreAt w J := by
+  have hcomm : ∀ a ∈ J ⊓ (S' : Subgroup G), a ∈ Subgroup.centralizer ({w} : Set G) := by
+    intro a ha
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    have h1 : ⁅w, a⁆ ∈ Balance.oddCoreIn J :=
+      (Balance.Bootstrap.mem_trivialOnQuot_iff.mp hJ).2 a ha.1
+    have h2 : ⁅w, a⁆ ∈ (S' : Subgroup G) := by
+      rw [commutatorElement_def]
+      exact (S' : Subgroup G).mul_mem ((S' : Subgroup G).mul_mem
+        ((S' : Subgroup G).mul_mem hwS ha.2) ((S' : Subgroup G).inv_mem hwS))
+        ((S' : Subgroup G).inv_mem ha.2)
+    have h3 : IsPGroup 2 (Subgroup.zpowers ⁅w, a⁆) :=
+      S'.isPGroup.to_le (Subgroup.zpowers_le.mpr h2)
+    have h4 := eq_one_of_isPGroup_of_mem_odd (Balance.odd_card_oddCoreIn J) h1 h3
+    exact (commutatorElement_eq_one_iff_mul_comm.mp h4).symm
+  exact le_tightCore_of_isPGroup (fun a ha => ⟨ha.1, hcomm a ha⟩)
+    (S'.isPGroup.to_le inf_le_right)
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE

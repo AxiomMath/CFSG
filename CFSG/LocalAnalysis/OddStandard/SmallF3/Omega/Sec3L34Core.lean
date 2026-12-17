@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-private theorem aux_card_comap_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
-    (H : Subgroup Q') : Nat.card (H.comap e.toMonoidHom) = Nat.card H := by
-  have h := Subgroup.card_map_of_injective (K := H.comap e.toMonoidHom)
-    (f := e.toMonoidHom) e.injective
-  rw [Subgroup.map_comap_eq_self_of_surjective e.surjective H] at h
-  exact h.symm
 
 private theorem map_oddCore_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') :
     (oddCore Q).map e.toMonoidHom = oddCore Q' := by
@@ -32,14 +26,8 @@ private theorem map_oddCore_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q �
   · intro hN'
     exact ⟨N'.comap e.toMonoidHom,
       ⟨hN'.1.comap e.toMonoidHom,
-        by rw [aux_card_comap_mulEquiv e N']; exact hN'.2⟩,
+        by rw [card_comap_equiv e N']; exact hN'.2⟩,
       Subgroup.map_comap_eq_self_of_surjective e.surjective N'⟩
-
-private theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 theorem oddCore_le_center_of_pocket [Finite G] {X : Subgroup G} (hX : CFSG.IsQuasisimple X)
     {y : G} (hyX : y ∈ X) (hy : orderOf y = 2)
@@ -109,7 +97,7 @@ theorem oddCore_le_center_of_pocket [Finite G] {X : Subgroup G} (hX : CFSG.IsQua
     · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
   have : Fact (IsPGroup 2 ↥(Subgroup.zpowers a)) := ⟨hTp⟩
-  have hNodd : Odd (Nat.card N) := odd_card_oddCore' ↥X
+  have hNodd : Odd (Nat.card N) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥X
   have hcop : Nat.Coprime 2 (Nat.card N) := Nat.coprime_two_left.mpr hNodd
   have hcent_zp : Subgroup.centralizer (Subgroup.zpowers a : Set ↥X) = C := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
@@ -143,7 +131,7 @@ theorem oddCore_le_center_of_pocket [Finite G] {X : Subgroup G} (hX : CFSG.IsQua
   have hψ_le : (oddCore ↥C).map ψ ≤ oddCore ↥Cbar :=
     CFSG.ComponentClassification.OddCore.maximal ↥Cbar ((oddCore ↥C).map ψ)
       (Subgroup.Normal.map (CFSG.oddCore_normal (G := ↥C)) ψ hψ_surj)
-      ((odd_card_oddCore' ↥C).of_dvd_nat (Subgroup.card_map_dvd _ _))
+      ((ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥C).of_dvd_nat (Subgroup.card_map_dvd _ _))
   have hψ_bot : (oddCore ↥C).map ψ = ⊥ :=
     le_bot_iff.mp (hψ_le.trans (le_of_eq hG2'))
   have hOC_le_N : (oddCore ↥C).map C.subtype ≤ N := by

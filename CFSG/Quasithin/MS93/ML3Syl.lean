@@ -159,3 +159,117 @@ theorem isPGroup_sStar [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
   IsPGroup.of_card (n := 3 * n) (by rw [card_sStar, hF, ← pow_mul, mul_comm])
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.ML3
+open CFSG.Quasithin
+open Matrix
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem mem_qPt_iff_uniTri {g : SL3 F} :
+    g ∈ (qPt : Subgroup (SL3 F)) ↔ ∃ a b : F, uniTri a b 0 = g := by
+  let P : Subgroup (SL3 F) :=
+    { carrier := {g | ∃ a b : F, uniTri a b 0 = g}
+      one_mem' := ⟨0, 0, uniTri_zero⟩
+      mul_mem' := by
+        rintro _ _ ⟨a, b, rfl⟩ ⟨a', b', rfl⟩
+        exact ⟨a + a', b + a * 0 + b', by rw [uniTri_mul, add_zero]⟩
+      inv_mem' := by
+        rintro _ ⟨a, b, rfl⟩
+        exact ⟨-a, a * 0 - b, by rw [uniTri_inv, neg_zero]⟩ }
+  constructor
+  · intro hg
+    have hle : (qPt : Subgroup (SL3 F)) ≤ P := by
+      refine sup_le ?_ ?_
+      · rintro _ ⟨a, rfl⟩
+        exact ⟨a, 0, (rootElt01_eq_uniTri a).symm⟩
+      · rintro _ ⟨b, rfl⟩
+        exact ⟨0, b, (rootElt02_eq_uniTri b).symm⟩
+    exact hle hg
+  · rintro ⟨a, b, rfl⟩
+    have he : uniTri a b (0 : F) = rootElt 0 1 a * rootElt 0 2 b := by
+      rw [rootElt01_eq_uniTri, rootElt02_eq_uniTri, uniTri_mul]
+      simp
+    rw [he]
+    exact Subgroup.mul_mem_sup (rootElt_mem_rootGroup 0 1 a) (rootElt_mem_rootGroup 0 2 b)
+
+end CFSG.Quasithin.MS93.ML3
+
+namespace CFSG.Quasithin.MS93.ML3
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem uniTri_eq_iff {a b c a' b' c' : F} :
+    uniTri a b c = uniTri a' b' c' ↔ a = a' ∧ b = b' ∧ c = c' := by
+  constructor
+  · intro h
+    have := uniTri_injective (F := F) (a₁ := (a, b, c)) (a₂ := (a', b', c')) h
+    simp only [Prod.mk.injEq] at this
+    exact this
+  · rintro ⟨rfl, rfl, rfl⟩
+    rfl
+
+end CFSG.Quasithin.MS93.ML3
+
+namespace CFSG.Quasithin.MS93.ML3
+open CFSG.Quasithin
+open Matrix
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem mem_qLn_iff_uniTri {g : SL3 F} :
+    g ∈ (qLn : Subgroup (SL3 F)) ↔ ∃ b c : F, uniTri 0 b c = g := by
+  rw [mem_qLn_iff]
+  constructor
+  · rintro ⟨a, b, rfl⟩
+    refine ⟨a, b, ?_⟩
+    rw [rootElt02_eq_uniTri, rootElt12_eq_uniTri, uniTri_mul]
+    simp
+  · rintro ⟨b, c, rfl⟩
+    refine ⟨b, c, ?_⟩
+    rw [rootElt02_eq_uniTri, rootElt12_eq_uniTri, uniTri_mul]
+    simp
+
+end CFSG.Quasithin.MS93.ML3
+
+namespace CFSG.Quasithin.MS93.ML3
+open CFSG.Quasithin
+open Matrix
+open ML3
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem card_qLn [Finite F] : Nat.card (qLn : Subgroup (SL3 F)) = Nat.card F ^ 2 := by
+  have e : F × F ≃ (qLn : Subgroup (SL3 F)) :=
+    Equiv.ofBijective (fun p => ⟨uniTri 0 p.1 p.2, mem_qLn_iff_uniTri.mpr ⟨_, _, rfl⟩⟩)
+      ⟨fun p p' h => by
+        have := uniTri_eq_iff.mp (congrArg Subtype.val h)
+        exact Prod.ext this.2.1 this.2.2, by
+        rintro ⟨g, hg⟩
+        obtain ⟨b, c, rfl⟩ := mem_qLn_iff_uniTri.mp hg
+        exact ⟨(b, c), rfl⟩⟩
+  rw [← Nat.card_congr e, Nat.card_prod, sq]
+
+end CFSG.Quasithin.MS93.ML3
+
+namespace CFSG.Quasithin.MS93.AS
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem card_qPt [Finite F] : Nat.card (qPt : Subgroup (SL3 F)) = Nat.card F ^ 2 := by
+  have e : F × F ≃ (qPt : Subgroup (SL3 F)) :=
+    Equiv.ofBijective (fun p => ⟨uniTri p.1 p.2 0, ML3.mem_qPt_iff_uniTri.mpr ⟨_, _, rfl⟩⟩)
+      ⟨fun p p' h => by
+        have h' : uniTri p.1 p.2 0 = uniTri p'.1 p'.2 0 := congrArg Subtype.val h
+        have := @uniTri_injective F _ (p.1, p.2, 0) (p'.1, p'.2, 0) h'
+        simp only [Prod.mk.injEq, and_true] at this
+        exact Prod.ext this.1 this.2, by
+        rintro ⟨g, hg⟩
+        obtain ⟨a, b, rfl⟩ := ML3.mem_qPt_iff_uniTri.mp hg
+        exact ⟨(a, b), rfl⟩⟩
+  rw [← Nat.card_congr e, Nat.card_prod, sq]
+
+end CFSG.Quasithin.MS93.AS

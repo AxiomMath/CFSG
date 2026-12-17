@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUElts
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
 public import CFSG.GH74.GLS.Stage2.Final.ModelComps
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -97,7 +98,7 @@ theorem normalizer_K1_le_C0 [Finite F] {M : ModelData F} (hG : GoodModel M) {s :
       rw [e, h]; group
     exact yP_ne_one M h2 this
   have hconj : s * yP M * s⁻¹ = yP M := by
-    rcases mem_zpowers_of_sq_one (yP_sq M) hmem with h | h
+    rcases mem_zpowers_involution (yP_sq M) hmem with h | h
     · exact absurd h hne
     · exact h
   have hsCg : s ∈ Cg M := by

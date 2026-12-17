@@ -37,7 +37,7 @@ theorem nbhdR_at_of_nbr_at' (hGA : CFSG.ComponentClassification.TBLit.GriessMult
   classical
   have hKs : IsSimpleGroup ↥K := isSimple_of_model ht hmodel
   have hKperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hset.comp.1.1
-  have hKn : ∃ a b : ↥K, a * b ≠ b * a := S45.exists_noncomm_of_isQuasisimple hset.comp.1
+  have hKn : ∃ a b : ↥K, a * b ≠ b * a := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hset.comp.1
   have hKc := centerless_of_model ht hmodel hKn
   have hK1 := rankCertified_one_of_model ht hp2 hmodel
   have hcentral : ∀ n ∈ S1.liftL x K, proj x n = 1 → ∀ l ∈ S1.liftL x K, n * l = l * n := hT
@@ -151,7 +151,7 @@ theorem nbhdR_at_of_nbr_at' (hGA : CFSG.ComponentClassification.TBLit.GriessMult
                 _ = (y * v) * b * v⁻¹ := by rw [hvy]
                 _ = y * (v * b * v⁻¹) := by group
   have hPC : GLS.IsPCompIn 2 (centralizer ({x} : Set G) ⊓ centralizer ({y * x} : Set G)) Iv :=
-    isPCompIn_of_subnormal_block hIvV hsubV hIvq
+    S45.diag_isPCompIn hIvV hsubV hIvq
   have hsc : x ∈ centralizer ({y * x} : Set G) := by
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
     calc x * (y * x) = (x * y) * x := by rw [mul_assoc]
@@ -163,7 +163,7 @@ theorem nbhdR_at_of_nbr_at' (hGA : CFSG.ComponentClassification.TBLit.GriessMult
   obtain ⟨t', ht', hmodelL, honlyL⟩ := hLxy t p f y _ Iv hnd himg L hLc hbarle
   have hLs : IsSimpleGroup ↥L := isSimple_of_model ht' hmodelL
   have hLperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hLc.1.1
-  have hLn : ∃ a b : ↥L, a * b ≠ b * a := S45.exists_noncomm_of_isQuasisimple hLc.1
+  have hLn : ∃ a b : ↥L, a * b ≠ b * a := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hLc.1
   have hLcen := centerless_of_model ht' hmodelL hLn
   have hL1 := rankCertified_one_of_model ht' hp2 hmodelL
   have hcentral' : ∀ n ∈ S1.liftL (y * x) L, proj (y * x) n = 1 → ∀ l ∈ S1.liftL (y * x) L, n * l = l * n :=

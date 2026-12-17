@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74GZstar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Bypass
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -15,18 +18,6 @@ theorem map_oddCore {X G : Type*} [Group X] [Group G] (φ : X →* G) (hφ : Fun
   let e : ↥A ≃* ↥(A.map φ) := A.equivMapOfInjective φ hφ
   rw [← pPrimeCore_map_iso 2 e, map_map, map_map]
   rfl
-
-theorem eq_or_eq_of_relIndex_eq_two {G : Type*} [Group G] {B A S₀ : Subgroup G} (hBA : B ≤ A)
-    (hAS : A ≤ S₀) (h2 : B.relIndex S₀ = 2) : A = B ∨ A = S₀ := by
-  have h := Subgroup.relIndex_mul_relIndex _ _ _ hBA hAS
-  rw [h2] at h
-  rcases Nat.prime_two.eq_one_or_self_of_dvd (B.relIndex A) ⟨_, h.symm⟩ with h1 | h1
-  · left
-    exact le_antisymm (relIndex_eq_one.mp h1) hBA
-  · right
-    rw [h1] at h
-    have : A.relIndex S₀ = 1 := by omega
-    exact le_antisymm hAS (relIndex_eq_one.mp this)
 
 namespace Setup
 
@@ -185,7 +176,7 @@ theorem mem_normalizer_T_of_normalizer_S₀ (hSy : SylowFacts S.K iX S₀ B)
   have hcard : Nat.card ↥(S₀ ⊓ centralizer ({u} : Set S.X)) = Nat.card B := by
     rw [← S.card_map, S.map_inf_centralizer, hut, ← inf_centralizer_t S hSy hI, ← S.card_map,
       S.map_inf_centralizer]
-    exact card_inf_centralizer_conj hmN S.t
+    exact card_inf_centralizer_conj_of_mem_normalizer hmN S.t
   have huu : u * u = 1 := S.hφ (by
     rw [map_mul, hut, map_one]
     calc m * S.t * m⁻¹ * (m * S.t * m⁻¹) = m * (S.t * S.t) * m⁻¹ := by group
@@ -212,24 +203,7 @@ theorem mem_normalizer_T_of_normalizer_S₀ (hSy : SylowFacts S.K iX S₀ B)
     obtain ⟨s, hs, hsi⟩ := hSy.conj_i u hu huB huu
     apply hSy.card_i
     rw [← hcard, ← hsi]
-    exact (card_inf_centralizer_conj (le_normalizer hs) iX).symm
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_eq {A : Subgroup G} {g : G}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    have : y = x := by simpa using hyx
-    rw [← this]
-    exact hy
+    exact (card_inf_centralizer_conj_of_mem_normalizer (le_normalizer hs) iX).symm
 
 theorem map_conj_LY {g : G} (hg : g ∈ S.Y ⊓ S.H) :
     (S.L ⊓ S.Y).map (MulAut.conj g).toMonoidHom = S.L ⊓ S.Y := by
@@ -242,7 +216,7 @@ theorem map_conj_LY {g : G} (hg : g ∈ S.Y ⊓ S.H) :
 
 theorem mem_normalizer_LY {g : G} (hg : g ∈ S.Y ⊓ S.H) :
     g ∈ normalizer ((S.L ⊓ S.Y : Subgroup G) : Set G) :=
-  mem_normalizer_of_map_eq (S.map_conj_LY hg)
+  mem_normalizer_of_map_conj_eq_self (S.map_conj_LY hg)
 
 theorem YH_le_frattini (hSy : SylowFacts S.K iX S₀ B) :
     S.Y ⊓ S.H ≤ (S.L ⊓ S.Y) ⊔ (S.Y ⊓ S.H ⊓ normalizer (S.S₀G S₀ : Set G)) := by
@@ -266,7 +240,7 @@ theorem YH_le_frattini (hSy : SylowFacts S.K iX S₀ B) :
     ext x
     simp [mul_assoc]
   rw [map_map, hcomp] at hcS
-  have hcgN : c * g ∈ normalizer (S.S₀G S₀ : Set G) := mem_normalizer_of_map_eq hcS
+  have hcgN : c * g ∈ normalizer (S.S₀G S₀ : Set G) := mem_normalizer_of_map_conj_eq_self hcS
   have hcYH : c ∈ S.Y ⊓ S.H := mem_inf.mpr ⟨(mem_inf.mp hc).2, S.hLH (mem_inf.mp hc).1⟩
   have : g = c⁻¹ * (c * g) := by group
   rw [this]
@@ -309,7 +283,7 @@ theorem K₃_le_K (hI : IBarFacts S.K S.p iX) (hSy : SylowFacts S.K iX S₀ B) :
     intro c hc k hk
     rw [mem_subgroupOf] at hc hk ⊢
     simp only [coe_mul, coe_inv]
-    exact CFSG.Walter.conj_mem_map_of_characteristic (S.mem_normalizer_LY hc) hk
+    exact conj_mem_map_of_characteristic' (S.mem_normalizer_LY hc) hk
   have hodd : Odd (Nat.card ↥(S.K₃.subgroupOf S.Y)) := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hK₃Y).toEquiv,
       card_map_of_injective (subtype_injective _)]

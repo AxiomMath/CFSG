@@ -63,7 +63,7 @@ theorem sumNatDual_of_isFFModule (hB51 : AsB51) (hA21 : AsA21SQTKSection)
   subst hML
   have hV : ∀ x : X, x ^ 2 = 1 := h.exp
   have hLX : Mb ≤ Mb ⊔ Tb := le_sup_left
-  have hTn : Tb ≤ Subgroup.normalizer (Mb : Set (MulAut X)) := fun t ht => n6_Tb_le_normalizer h ht
+  have hTn : Tb ≤ Subgroup.normalizer (Mb : Set (MulAut X)) := fun t ht => n5_le_normalizer h ht
   have hn : ∀ x ∈ Mb ⊔ Tb, ∀ l ∈ Mb, x * l * x⁻¹ ∈ Mb := fun x hx l hl =>
     (Subgroup.mem_normalizer_iff.1 ((sup_le Subgroup.le_normalizer hTn) hx) l).1 hl
   have h2 := exists_pow_mem_of_le_normalizer hTn h.sylow.2.1

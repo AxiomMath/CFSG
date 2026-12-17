@@ -6,6 +6,8 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.Background.G11Defs
 public import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,8 +35,6 @@ theorem sigma0_isThreeCycle (hn : 4 ≤ n) : (sigma0 hn).IsThreeCycle :=
 @[expose] def vab (hn : 4 ≤ n) (a b : ZMod 2) : Fin n → ZMod 2 :=
   Pi.single (pt hn 0) a + Pi.single (pt hn 1) b + Pi.single (pt hn 2) (a + b)
 
-private theorem zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
-
 theorem vab_apply_zero (hn : 4 ≤ n) (a b : ZMod 2) : vab hn a b (pt hn 0) = a := by
   simp [vab, pt_ne hn (k := 0) (l := 1) (by decide) (by decide) (by decide),
     pt_ne hn (k := 0) (l := 2) (by decide) (by decide) (by decide)]
@@ -56,7 +56,7 @@ theorem vab_mem (hn : 4 ≤ n) (a b : ZMod 2) : vab hn a b ∈ evenWeight n := b
   simp only [vab, Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single', Finset.mem_univ,
     ite_true]
   calc a + b + (a + b) = (a + a) + (b + b) := by ring
-    _ = 0 := by rw [zmod2_add_self, zmod2_add_self, add_zero]
+    _ = 0 := by rw [two_add_self, two_add_self, add_zero]
 
 private theorem sigma0_inv (hn : 4 ≤ n) :
     (sigma0 hn)⁻¹ = Equiv.swap (pt hn 0) (pt hn 2) * Equiv.swap (pt hn 0) (pt hn 1) := by
@@ -133,7 +133,7 @@ theorem range_sigma0_eq (hn : 4 ≤ n) :
       simp only [yv, Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single',
         Finset.mem_univ, ite_true]
       calc a + (a + b) + b = (a + a) + (b + b) := by ring
-        _ = 0 := by rw [zmod2_add_self, zmod2_add_self, add_zero]
+        _ = 0 := by rw [two_add_self, two_add_self, add_zero]
     refine ⟨⟨yv, hy⟩, ?_⟩
     show ((⟨_, _⟩ : evenWeight n) : altHeart n) = gab hn (a, b)
     have h := evenWeightPerm_sigma0_sub hn ⟨yv, hy⟩
@@ -151,7 +151,7 @@ theorem range_sigma0_eq (hn : 4 ≤ n) :
     have y2 : yv (pt hn 2) = a + b := by
       simp [yv, h12.symm, h23]
     have hb2 : a + (a + b) = b := by
-      rw [← add_assoc, zmod2_add_self, zero_add]
+      rw [← add_assoc, two_add_self, zero_add]
     rw [y0, y1, y2, zero_add, hb2] at h
     congr 1
     exact Subtype.ext h
@@ -169,10 +169,6 @@ section Additivity
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
 omit [Finite V] in
-private theorem add_self_zero (w : V) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-omit [Finite V] in
 theorem eq_zero_of_mem_range_of_fixed {x : GLV V} (hx3 : x ^ 3 = 1) {u : V}
     (hxv : x (x u - u) = x u - u) : x u - u = 0 := by
   have h3 : x (x (x u)) = u := by
@@ -184,9 +180,9 @@ theorem eq_zero_of_mem_range_of_fixed {x : GLV V} (hx3 : x ^ 3 = 1) {u : V}
       calc x (x u) = (x (x u) - x u) + x u := by abel
         _ = (x u - u) + x u := by rw [hxv]
         _ = x u + x u - u := by abel
-    rw [this, add_self_zero, zero_sub]
+    rw [this, add_self_V, zero_sub]
     rw [← add_eq_zero_iff_neg_eq']
-    exact add_self_zero u
+    exact add_self_V u
   rw [h2] at h3
   rw [h3, sub_self]
 

@@ -58,7 +58,7 @@ theorem binary_regular_disjoint_subspace_coset_count {V : Type*} [AddCommGroup V
   have hmapR : ∀ h ∈ H, R.map (h : V →ₗ[ZMod 2] V) = R := by
     intro h hh
     ext v
-    simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+    simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
     constructor
     · rintro ⟨w, hw, rfl⟩
       rw [hHR h hh w hw]
@@ -106,7 +106,7 @@ theorem binary_regular_disjoint_subspace_coset_count {V : Type*} [AddCommGroup V
     have hhQmem : ∀ x ∈ Q, h x ∈ Q := fun x hx => hhQ ▸ hmem_map h Q x hx
     set φ : V →ₗ[ZMod 2] V := (h : V →ₗ[ZMod 2] V) - LinearMap.id with hφ
     have hφx : ∀ x : V, φ x = h x - x := fun x => by
-      rw [hφ, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+      rw [hφ, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
     have hinj : Function.Injective (φ.domRestrict Q) := by
       refine (injective_iff_map_eq_zero _).mpr fun x hx => ?_
       have hxker : (x : V) ∈ LinearMap.ker φ := hx

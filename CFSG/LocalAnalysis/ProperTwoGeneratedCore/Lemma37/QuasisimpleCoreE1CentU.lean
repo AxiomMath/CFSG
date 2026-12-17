@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1CentUCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1CentURho
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1WordsLabels
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -37,7 +38,7 @@ theorem card_centralizer : Nat.card (Subgroup.centralizer (L : Set (QuasiQuotien
   have h2 : Nat.card (partCRight T L) = Nat.card R :=
     Subgroup.card_map_of_injective (quasiNormalizer u).subtype_injective
   obtain ⟨φ⟩ := d.caseC3BCD.quaternion_right
-  rw [← hmap, h1, ← h2, Nat.card_congr φ.toEquiv, PartC.card_quaternionGroup_two]
+  rw [← hmap, h1, ← h2, Nat.card_congr φ.toEquiv, card_quaternion_two]
 
 theorem card_quasiQuotient : Nat.card (QuasiQuotient u) = 960 := by
   have hker : d.rho5.ker = Subgroup.centralizer (L : Set (QuasiQuotient u)) := by

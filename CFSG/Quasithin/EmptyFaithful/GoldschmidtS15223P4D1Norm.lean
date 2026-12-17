@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4D1Swap
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4D1Cv
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4D1Pre
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -85,7 +87,7 @@ theorem false_of_swap (c : P4Ctx T Mc M H B₀ I X) (hpre : P4N1pre T Mc M H B�
   obtain ⟨k, hk⟩ := exists_zpow_of_cube c hyN hy'N hy3 hy'3 hρy
   have hmem : ρ y'M ∈ Subgroup.zpowers (ρ yM) := Subgroup.mem_zpowers_iff.mpr ⟨k, hk.symm⟩
   obtain ⟨ε, hε, hρε⟩ : ∃ ε : ℕ, (ε = 1 ∨ ε = 2) ∧ ρ y'M = ρ yM ^ ε := by
-    rcases mem_zpowers_cases hρy3 hmem with h | h | h
+    rcases LocalAnalysis.UniquenessCase.PartTwo.s1614_sh_zpowers_three hρy3 hmem with h | h | h
     · exact absurd h hρy'ne
     · exact ⟨1, Or.inl rfl, by simpa using h⟩
     · exact ⟨2, Or.inr rfl, h⟩
@@ -139,13 +141,13 @@ theorem false_of_swap (c : P4Ctx T Mc M H B₀ I X) (hpre : P4N1pre T Mc M H B�
     exact Subgroup.mul_mem _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _)
       (Subgroup.inv_mem _ (Subgroup.pow_mem _ hρyg _))
   have hρa3 : ρ aM ^ 3 = 1 := by
-    rcases mem_zpowers_cases hρy3 hρa_mem with h | h | h
+    rcases LocalAnalysis.UniquenessCase.PartTwo.s1614_sh_zpowers_three hρy3 hρa_mem with h | h | h
     · rw [h, one_pow]
     · rw [h, hρy3]
     · rw [h, ← pow_mul, mul_comm, pow_mul, hρy3, one_pow]
   have hρa1 : ρ aM = 1 := by
     have h2 : ρ aM ^ 2 ^ m = 1 := by rw [hρa, inv_pow, hρc', inv_one]
-    exact C1Pack12.eq_one_of_pow_two_pow_of_pow_three' h2 hρa3
+    exact eq_one_of_pow_two_pow_of_pow_three h2 hρa3
   have haC : (aM : G) ∈ Subgroup.centralizer (V154 T Mc M : Set G) :=
     (A4.actionOn_eq_one_iff hMV aM).mp hρa1
   have haXM : (aM : G) ∈ X ⊓ M := by
@@ -182,7 +184,7 @@ theorem false_of_swap (c : P4Ctx T Mc M H B₀ I X) (hpre : P4N1pre T Mc M H B�
   have hajX : aX ^ 2 ^ j = 1 := Subtype.ext (by simpa using congrArg Subtype.val hj)
   have hρXa1 : ρX aX = 1 := by
     have h2 : ρX aX ^ 2 ^ j = 1 := by rw [← map_pow, hajX, map_one]
-    exact C1Pack12.eq_one_of_pow_two_pow_of_pow_three' h2 hρXa3
+    exact eq_one_of_pow_two_pow_of_pow_three h2 hρXa3
   rw [hρXa, ← pow_add] at hρXa1
   apply hη1
   rcases hε with rfl | rfl

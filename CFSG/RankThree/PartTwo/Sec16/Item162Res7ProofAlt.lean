@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS44Multiplier
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.RankThree.PartTwo.Sec13.Item135SimpleReduce
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -83,9 +84,9 @@ theorem no_small_index_of_card_20160 {Y : Type} [Group Y] [Finite Y] [IsSimpleGr
     have hg : orderOf (u : Perm Ω) = p := (Subgroup.orderOf_coe u).trans hu
     have hc : (u : Perm Ω).IsCycle := Equiv.Perm.isCycle_of_prime_order
       (by rw [hg]; exact hp) (by
-        have hs' := Finset.card_le_univ (u : Perm Ω).support
+        have hs' := Finset.card_le_univ (u : Perm Ω).supportFinset
         rw [hg]; omega)
-    have hs : (u : Perm Ω).support.card = p := hc.orderOf.symm.trans hg
+    have hs : (u : Perm Ω).supportFinset.card = p := hc.orderOf.symm.trans hg
     exact
       CFSG.FiveTransitive.OddOrder.Isaacs.Ch08.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
       hprimR hp (by rw [hΩ']; omega) hc hs u.property
@@ -120,7 +121,7 @@ theorem lt_index_of_mulEquiv_l34 {Y : Type} [Group Y] [Finite Y]
     ⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩
   have hSt : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL 3 2 2 :=
     ⟨hadm, GaloisField 2 2, inferInstance, inferInstance, by
-      rw [KFacts.L34.card_galoisField_two_two]
+      rw [card_galoisField_two_two]
       norm_num, ⟨e.trans (KFacts.KS44.projSLEquivStatedProj _)⟩⟩
   obtain ⟨hcard, -, hnA⟩ :=
     CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated Y hSt

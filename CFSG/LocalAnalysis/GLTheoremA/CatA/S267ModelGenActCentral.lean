@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Quot
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Lift
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -154,7 +155,7 @@ theorem concA_of_actData_central {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : 
     have key : MulAut.conjNormal f ⁅a, b⁆ = ⁅a, b⁆ := by
       rw [map_commutatorElement, ← mul_inv_cancel_left a (MulAut.conjNormal f a),
         ← mul_inv_cancel_left b (MulAut.conjNormal f b)]
-      exact CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.commutatorElement_mul_central
+      exact commutatorElement_mul_center
         (hz a ha) (hz b hb)
     exact hcomm f _ key
   have : Group.IsPerfect J := Subgroup.isPerfect_iff.2 (glaPComponent_perfect hJ)
@@ -230,7 +231,7 @@ theorem concA_of_actData_central {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : 
       have hT := hTle (Subgroup.mem_map_of_mem π hmem)
       rwa [map_mul, map_inv, hconj b hb s] at hT
     · intro hbD
-      refine centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun h hh => ?_)
+      refine Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun h hh => ?_)
       exact (Subgroup.mem_centralizer_iff.1 (hJtD hh) b hbD).symm
   have hEcl : Nat.card D = p ^ 2 → ∃ E' : Subgroup Ω, E' ≤ B ∧ IsElemAbelian p E' ∧
       Nat.card E' = p ^ 3 ∧ D ≤ E' ∧
@@ -248,7 +249,7 @@ theorem concA_of_actData_central {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : 
     rw [derivedPreimage_eq_commutator, derivedPreimage_eq_commutator]
     exact Subgroup.commutator_mono (Subgroup.comap_mono hKJ) (Subgroup.comap_mono hKJ)
   have hZp : IsPGroup p (Subgroup.center ↥S) :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup
       hp hcore
   set n := Nat.card π.ker with hn
   have hodd : Odd n := by

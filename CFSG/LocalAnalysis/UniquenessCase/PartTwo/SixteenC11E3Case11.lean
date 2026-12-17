@@ -111,7 +111,7 @@ theorem s1611e3_normalizer_le_of_case11 (D : Data G) (h1217 : R1217 D) (h61 : UC
     have h2 : P.map (MulAut.conj φ⁻¹).toMonoidHom ≤ P := hmap_le φ⁻¹ (Mb.inv_mem hφ)
     have h3 : P ≤ P.map (MulAut.conj φ).toMonoidHom := by
       have h4 := Subgroup.map_mono (f := (MulAut.conj φ).toMonoidHom) h2
-      rwa [s16n9b_map_conj_map_conj P φ⁻¹ φ, mul_inv_cancel, s16n9b_map_conj_one] at h4
+      rwa [s16n9b_map_conj_map_conj P φ⁻¹ φ, mul_inv_cancel, map_conj_one_mulAut] at h4
     exact h3
   exact s16c11_normalizer_le_of_routeF_normal D h61 h1610 h169 hV hc hp hPM hPp hPc hPN
 

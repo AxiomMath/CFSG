@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.R3c14Cfg
 public import CFSG.Sporadic.Schreier.TitsQTInner
 public import CFSG.Sporadic.Schreier.TitsQTStrong
 public import CFSG.Quasithin.Recognition.CertTitsOvergroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,27 +17,6 @@ open CFSG.Sporadic.Schreier.Tits CFSG.Sporadic.Schreier.TitsQT
 section Abstract
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_central_of_normal {T V : Subgroup G} (hT : IsPGroup 2 ↥T) (hVT : V ≤ T)
-    (hV : V ≠ ⊥) (hTV : T ≤ Subgroup.normalizer (V : Set G)) :
-    ∃ v ∈ V, v ≠ 1 ∧ ∀ t ∈ T, t * v = v * t := by
-  classical
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hVn : (V.subgroupOf T).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hVT).mpr hTV
-  have hV1 : V.subgroupOf T ≠ ⊥ := by
-    intro hb
-    apply hV
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hVT hx⟩ : ↥T) ∈ V.subgroupOf T := hx
-    rw [hb, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  have hcen := Group.IsNilpotent.inf_center_ne_bot_of_normal hV1
-  obtain ⟨⟨⟨v, hvT⟩, hvmem⟩, hv1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hcen
-  refine ⟨v, Subgroup.mem_subgroupOf.mp hvmem.1, fun h => hv1 (Subtype.ext (Subtype.ext h)),
-    fun t ht => ?_⟩
-  have := Subgroup.mem_center_iff.mp hvmem.2 ⟨t, ht⟩
-  exact congrArg Subtype.val this
 
 end Abstract
 
@@ -57,7 +38,7 @@ theorem not_elData_titsD
     have h4 := h.V4
     rw [hb0, Subgroup.card_bot] at h4
     omega
-  obtain ⟨v, hvV, hv1, hvc⟩ := exists_central_of_normal titsSylow.isPGroup h.VT hV0 h.TV
+  obtain ⟨v, hvV, hv1, hvc⟩ := exists_ne_one_mem_center titsSylow.isPGroup h.VT hV0 h.TV
   have hvS : v ∈ (titsSylow : Subgroup titsD) := h.VT hvV
   have hvz : v = titsZD := (titsSylow_central_eq v hvS hvc).resolve_left hv1
   rcases titsSylow_central_eq b hbSyl (fun p hp => (hbS p hp).symm) with hb1 | hbz
@@ -103,7 +84,7 @@ theorem no_two_klein_tits
     exact hi
   have hsyl : IsSylowTwoOf (titsSylow : Subgroup titsD) ⊤ :=
     K1.isSylowTwoOf_top_iff.mpr ⟨titsSylow.isPGroup, titsSylow.not_dvd_index⟩
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hT' hsyl
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT' hsyl
   set Φ : X ≃* titsD := ψ.trans (MulAut.conj g) with hΦ
   have hΦT : T.map Φ.toMonoidHom = (titsSylow : Subgroup titsD) := by
     rw [← hg, Subgroup.map_map]
@@ -125,8 +106,8 @@ theorem no_two_klein_tits
       rw [← hΦT]
       intro t ht
       obtain ⟨t₀, ht₀, rfl⟩ := ht
-      exact (R3c11.mem_normalizer_map_equiv_iff Φ V t₀).mpr (hNV ht₀)
-    obtain ⟨v, hvV, hv1, hvc⟩ := exists_central_of_normal titsSylow.isPGroup hVS hV0 hSV
+      exact (mem_normalizer_map_mulEquiv Φ V t₀).mpr (hNV ht₀)
+    obtain ⟨v, hvV, hv1, hvc⟩ := exists_ne_one_mem_center titsSylow.isPGroup hVS hV0 hSV
     exact ⟨v, hvV, hv1, (titsSylow_central_eq v (hVS hvV) hvc).resolve_left hv1⟩
   obtain ⟨v₁, hv₁, hv₁1, hv₁z⟩ := key V₁ hV₁T h4₁ hN₁
   obtain ⟨v₂, hv₂, -, hv₂z⟩ := key V₂ hV₂T h4₂ hN₂

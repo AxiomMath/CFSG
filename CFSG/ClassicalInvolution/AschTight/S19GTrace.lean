@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Lin
 public import CFSG.ClassicalInvolution.Generic.Frame
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -21,7 +24,7 @@ variable {F : Type} [Field F]
 theorem trace_glConjSL (D : GL (Fin 2) F) (A : SL2 F) :
     trace ((glConjSL D A : SL2 F) : Matrix (Fin 2) (Fin 2) F) =
       trace (A : Matrix (Fin 2) (Fin 2) F) := by
-  rw [glConjSL_coe, trace_mul_cycle, gl_inv_mul, one_mul]
+  rw [glConjSL_coe, trace_mul_cycle, glInv_mul, one_mul]
 
 theorem eq_of_glConjSL_map_eq {D : GL (Fin 2) F} {δ : F →+* F}
     (h : ∀ A : SL2 F, glConjSL D (SpecialLinearGroup.map δ A) = A) (x : F) : δ x = x := by
@@ -62,12 +65,6 @@ section Field
 
 variable {K : Type} [Field K]
 
-theorem ringEquiv_pow_apply_of_fixed {δ : K ≃+* K} {c : K} (hc : δ c = c) (m : ℕ) :
-    (δ ^ m) c = c := by
-  induction m with
-  | zero => rw [pow_zero, RingAut.one_apply]
-  | succ m ih => rw [pow_succ', RingAut.mul_apply, ih, hc]
-
 theorem eq_one_of_fixes_subfield [Finite K] {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e)
     (hK : Nat.card K = p ^ (3 * e)) (S : Subfield K) (hS : Nat.card S = p ^ e)
     (hSp : ∀ c ∈ S, c ^ (p ^ e) = c) {δ : K ≃+* K} {n : ℕ} (hδn : δ ^ (2 ^ n) = 1)
@@ -95,7 +92,7 @@ theorem eq_one_of_fixes_subfield [Finite K] {p e : ℕ} (hp : p.Prime) (he : 1 �
     intro c hc
     have h1 : c ^ (p ^ (3 * e / 2)) = c := by
       rw [← hεc]
-      exact ringEquiv_pow_apply_of_fixed (hfix c hc) _
+      exact fixed_pow (hfix c hc) _
     have h2 : c ^ (p ^ (2 * a)) = c := ha ▸ hSp c hc
     rwa [show 3 * e / 2 = 2 * a + a by omega, pow_add, pow_mul, h2] at h1
   have hS' : Nat.card S = p ^ (2 * a) := by rw [hS, ha]
@@ -103,7 +100,7 @@ theorem eq_one_of_fixes_subfield [Finite K] {p e : ℕ} (hp : p.Prime) (he : 1 �
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp
       (by omega) hS'
   have hφa : φ ^ a = 1 := RingEquiv.ext fun x => by
-    rw [ringAut_pow_apply_of_frobenius hφ, RingAut.one_apply]
+    rw [pow_apply_eq_pow_of_frobenius hφ, RingAut.one_apply]
     exact Subtype.ext (by rw [SubmonoidClass.coe_pow]; exact hSa x x.2)
   have h' := orderOf_dvd_of_pow_eq_one hφa
   rw [hord] at h'

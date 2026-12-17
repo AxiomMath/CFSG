@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.TwoData
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.TwoCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -20,16 +23,6 @@ theorem exists_fixed_of_invariant {p : ℕ} [Fact p.Prime] {V : Subgroup (Equiv.
   refine ⟨j, hj, fun v hv => ?_⟩
   have := hfix ⟨v, hv⟩
   exact congrArg Subtype.val this
-
-theorem normalizer_sup_of_le {G : Type*} [Group G] [Finite G] {A B : Subgroup G} {u : G}
-    (hA : u ∈ normalizer (A : Set G)) (hB : u ∈ normalizer (B : Set G)) :
-    u ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem' _ u fun x hx => ?_
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj u).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact mem_sup_left ((mem_normalizer_iff.1 hA a).1 ha)
-    · exact mem_sup_right ((mem_normalizer_iff.1 hB b).1 hb)
-  exact hle hx
 
 theorem le_E_of_normalized {Y U : Subgroup (Equiv.Perm (Fin 45))} (hYH : Y ≤ H0)
     (hY : IsPGroup 2 Y) (hUH : U ≤ H0) (hU : Nat.card U = 9)
@@ -58,7 +51,7 @@ theorem le_E_of_normalized {Y U : Subgroup (Equiv.Perm (Fin 45))} (hYH : Y ≤ H
     exact le_sup_left.trans this.le
   · exfalso
     have hUM : U ≤ normalizer (M : Set (Equiv.Perm (Fin 45))) := fun u hu =>
-      normalizer_sup_of_le (hN hu) (H0_le_normalizer_E (hUH hu))
+      conj_sup_mem (hN hu) (H0_le_normalizer_E (hUH hu))
     have hMU : M ⊔ U = H0 := by
       apply Subgroup.eq_of_le_of_card_ge (sup_le hMH hUH)
       have h1 : Nat.card M ∣ Nat.card (M ⊔ U : Subgroup _) := Subgroup.card_dvd_of_le le_sup_left
@@ -303,8 +296,8 @@ theorem le_conj_E_of_normalized {ws : List (List (Fin 45))} {elems : List Tab}
     have hsupp : IsPGroup 2 (Y' ⊔ E : Subgroup _) :=
       hY'p.to_sup_of_normal_right' isPGroup_E (hY'H.trans H0_le_normalizer_E)
     have h64 := card_le_64 hsupH hsupp
-    let F : Y' × E → ↥(Y' ⊔ E) := fun q => ⟨q.1 * q.2, mul_mem (mem_sup_left q.1.2)
-      (mem_sup_right q.2.2)⟩
+    let F : Y' × E → ↥(Y' ⊔ E) := fun q => ⟨q.1 * q.2, mul_mem (Subgroup.mem_sup_left q.1.2)
+      (Subgroup.mem_sup_right q.2.2)⟩
     have hF : Function.Injective F := by
       rintro ⟨a, e⟩ ⟨a', e'⟩ hq
       have h1 : (a : Equiv.Perm (Fin 45)) * e = a' * e' := congrArg Subtype.val hq
@@ -368,6 +361,6 @@ theorem conj_E_eq (i : Fin 45) :
   have h := conj_tauPerm (wperm_mem (transW.getD i [])) 0
   rw [hw] at h
   rw [← h, P_inf_centralizer_conj (wperm_mem _),
-    pCoreOf_map_of_injective' (MulAut.conj _).injective, pCoreOf_H0]
+    Quasithin.SimsF5.br_pCoreOf_map (MulAut.conj _).injective, pCoreOf_H0]
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.A6.PSp43

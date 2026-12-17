@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterExc
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.Adapters.CatalogueFieldBridges.Exceptional
 public import CFSG.GroupTheory.SteinbergCBFTPSolvable
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,7 +33,7 @@ theorem le_fixSubgroup_and_conj_mem_of_canonicalData {C : Type} [Group C]
       ⟨j, hj, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (hNδ hmem)
     apply hinj
-    rw [← mul_conj_mul_inv δ j, ← h1]
+    rw [← Fischer.mul_conj_mul_inv δ j, ← h1]
     group
   refine ⟨fun j hj => hfix j hj, fun f hf t ht => ?_⟩
   have hc : MulAut.conj f ∈ Subgroup.centralizer ({δ} : Set (MulAut C)) := by
@@ -223,10 +225,10 @@ private theorem idxCoreAt_G2_two_entrywise {K : Type} [Field K] [Finite K] {p : 
       exact ⟨fun ht => hJnorm f hf t ht, fun ht => by
         have h := hJnorm f⁻¹ (inv_mem hf) (f * t * f⁻¹) ht
         rwa [show f⁻¹ * (f * t * f⁻¹) * f⁻¹⁻¹ = t by group] at h⟩
-    have h := CFSG.GroupTheory.FT63ChII.le_normalizer_commutator
-      (H₁ := (fixedFieldImage Tag.G2 σ).subgroupOf (adjointGroup Tag.G2 K))
-      (H₂ := (fixedFieldImage Tag.G2 σ).subgroupOf (adjointGroup Tag.G2 K))
-      (K := fixSubgroup (entrywiseAdjointAut Tag.G2 σ)) hJN hJN
+    have h := le_normalizer_commutator_of_le_normalizer₂
+      (A := (fixedFieldImage Tag.G2 σ).subgroupOf (adjointGroup Tag.G2 K))
+      (B := (fixedFieldImage Tag.G2 σ).subgroupOf (adjointGroup Tag.G2 K))
+      (C := fixSubgroup (entrywiseAdjointAut Tag.G2 σ)) hJN hJN
     intro f hf t ht
     exact (Subgroup.mem_normalizer_iff.1 (h hf) t).1 ht
   · rw [hrange] at hTq0

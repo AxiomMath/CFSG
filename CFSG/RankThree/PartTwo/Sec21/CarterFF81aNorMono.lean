@@ -106,7 +106,7 @@ theorem FF81Hyp.nor_X_line_monomial (h : FF81Hyp b L)
       exact hlb.inv_right.inv_mul_cancel
   have hdNorB : d ∈ Nor B := by
     change d ∈ Nor (Subgroup.closure ({b, b₁, b₂, b₃} : Set G))
-    refine mem_nor_of_gen ?_
+    refine StandardType.GGFF.mem_nor_of_closure ?_
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with hx | hx | hx | hx

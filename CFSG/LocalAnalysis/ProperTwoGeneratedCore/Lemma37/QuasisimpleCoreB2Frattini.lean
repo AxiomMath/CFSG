@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB2Star
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,7 +40,7 @@ theorem StarLift.exists_mem_quasiNormalizer_not_mem (hu : StarLift B z u) (h : S
     ∃ g ∈ quasiNormalizer w, g ∉ B := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨t₀, ⟨-, ht₀K⟩, rfl⟩ := hw
-  obtain ⟨l', hlL, hlY⟩ := IsConcreteLE.not_le_iff_exists.mp hL.not_le
+  obtain ⟨l', hlL, hlY⟩ := not_le_iff_exists_mem_notMem.mp hL.not_le
   obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pPrimeCore 2 (quasiNormalizer u)) l'
   have hlB : (l : J) ∉ B := fun h' => hlY ((hu.mk_mem_quasiImage_iff h hz hu.rank l).mpr h')
   have hcomm : quasiMk u l * quasiMk u t₀ = quasiMk u t₀ * quasiMk u l :=
@@ -86,12 +87,12 @@ theorem StarLift.exists_mem_quasiNormalizer_not_mem (hu : StarLift B z u) (h : S
     CFSG.ShultStronglyClosedTI.SuzukiExclusion.exists_mul_mem_normalizer_of_sylow
     (H := Subgroup.normalizer (C : Set (quasiNormalizer u)))
     (fun g hg c hc => (Subgroup.mem_normalizer_iff.mp hg c).mp hc) P₀ hP₀
-    (mem_normalizer_of_conj_mem hlC)
+    (mem_normalizer_of_forall hlC)
   have hCB : C ≤ B.subgroupOf (quasiNormalizer u) :=
     _root_.sup_le (hu.oddCore_le h hz hu.rank)
       (Subgroup.zpowers_le.mpr (Subgroup.mem_subgroupOf.mpr hwB))
   have hcB : (c : J) ∈ B := Subgroup.mem_subgroupOf.mp (hCB hcC)
-  refine ⟨((c * l : quasiNormalizer u) : J), mem_normalizer_of_conj_mem fun y hy => ?_,
+  refine ⟨((c * l : quasiNormalizer u) : J), mem_normalizer_of_forall fun y hy => ?_,
     fun hg => hlB ?_⟩
   · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     have hk : (c * l) * t₀ ^ k * (c * l)⁻¹ ∈ Subgroup.zpowers t₀ :=

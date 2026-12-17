@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.S1.Exo.Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,7 +76,7 @@ theorem barSub_cent_of_inj {c : G} {B : Subgroup G} (hBv : B ≤ centralizer ({c
     rw [haφ]
     exact (hcomm _ (φ b₀).2).symm
   rw [hcen] at ha₀c
-  rcases eq_one_or_of_mem_zpowers_of_sq he2' he1' ha₀c with h | h
+  rcases EvenSporadicStandard.HNRecog.Simple2S5.zpowers_eq_one_or_self he2' he1' ha₀c with h | h
   · left
     rw [← haφ, h, map_one]
     rfl
@@ -89,23 +91,5 @@ theorem barSub_hasSL2Model_of_inj {c : G} {B : Subgroup G} (hBv : B ≤ centrali
   obtain ⟨φ, -⟩ := exists_mulEquiv_barSub_of_inj hBv hinj
   exact ⟨F₀, inferInstance, inferInstance, hF₀,
     ⟨(e.trans φ).symm.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F₀).symm.symm⟩⟩
-
-theorem isSubnormal_subgroupOf_of_two_step {X : Type*} [Group X] {J R T : Subgroup X} (hJR : J ≤ R)
-    (h1 : ∀ r ∈ R, ∀ j ∈ J, r * j * r⁻¹ ∈ J)
-    (h2 : ∀ t ∈ T, ∀ r ∈ R, t * r * t⁻¹ ∈ R) : (J.subgroupOf T).IsSubnormal := by
-  have hRn : (R.subgroupOf T).Normal := by
-    constructor
-    intro n hn g
-    have hn' : (n : X) ∈ R := hn
-    show ((g * n * g⁻¹ : ↥T) : X) ∈ R
-    exact h2 g g.2 n hn'
-  refine Subgroup.IsSubnormal.step (J.subgroupOf T) (R.subgroupOf T)
-    (fun x hx => hJR hx) hRn.isSubnormal ?_
-  constructor
-  intro n hn g
-  have hn' : (((n : ↥(R.subgroupOf T)) : ↥T) : X) ∈ J := hn
-  have hg' : (((g : ↥(R.subgroupOf T)) : ↥T) : X) ∈ R := g.2
-  show ((((g * n * g⁻¹ : ↥(R.subgroupOf T)) : ↥T)) : X) ∈ J
-  exact h1 _ hg' _ hn'
 
 end CFSG.GH74.Generic.S1.Exo

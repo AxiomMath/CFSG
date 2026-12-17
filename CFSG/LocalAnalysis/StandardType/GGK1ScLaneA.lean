@@ -3,21 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKacK1
 public import CFSG.LocalAnalysis.StandardType.GGK1ScLin
 public import CFSG.LocalAnalysis.StandardType.GGK1ScUni
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly
-
-private theorem ggK1ScLane_not_dvd_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 2 :=
-  fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
-
-private theorem ggK1ScLane_not_dvd_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 4 := by
-  intro h
-  have hle : p ≤ 4 := Nat.le_of_dvd (by norm_num) h
-  have hge : 2 ≤ p := hp.two_le
-  interval_cases p <;> norm_num at *
 
 theorem largeEvenLabelAll_centerPrime_clA
     {lab : LargeEvenLabel} {p : ℕ}
@@ -72,7 +65,7 @@ theorem largeEvenLabelAll_centerPrime_clA
     let := i2
     have : CharP K 2 := charP_two_of_card hK
     have hpd : ¬ (p ∣ 4 ∧ p ∣ Nat.card K - 1) :=
-      fun h => ggK1ScLane_not_dvd_four hp hp2 h.1
+      fun h => SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2 h.1
     exact ggCenterPrime_linear_gcd (d := 4) (by norm_num) hp hp2 hpd
   · subst htwD
     have hr2 : 2 ≤ r := hlab.2
@@ -88,7 +81,7 @@ theorem largeEvenLabelAll_centerPrime_clA
         rw [hK, ← pow_mul, Nat.mul_comm]
       have : CharP K 2 := charP_two_of_card hK'
       have hpd : ¬ (p ∣ 2 ∧ p ∣ Nat.card K - 1) :=
-        fun h => ggK1ScLane_not_dvd_two hp hp2 h.1
+        fun h => not_dvd_two hp hp2 h.1
       exact ggCenterPrime_linear_gcd (d := 2) (by norm_num) hp hp2 hpd
     · dsimp only [LargeEvenRawDatum] at hQ ⊢
       simp only [↓reduceIte] at hQ ⊢
@@ -100,7 +93,7 @@ theorem largeEvenLabelAll_centerPrime_clA
       have hdq : (4, 2 ^ n) ≠ (3, 2) :=
         fun he => absurd (congrArg Prod.fst he) (by norm_num)
       have hpd : ¬ (p ∣ 4 ∧ p ∣ 2 ^ n + 1) :=
-        fun h => ggK1ScLane_not_dvd_four hp hp2 h.1
+        fun h => SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2 h.1
       exact ggCenterPrime_unitary_gcd (d := 4) hK hn1 (by norm_num) hdq hp hp2 hpd
 
 end CFSG.StandardType

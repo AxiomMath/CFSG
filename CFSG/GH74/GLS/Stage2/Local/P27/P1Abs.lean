@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinConvention
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.PrimeCorefreeQuasisimple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -10,34 +12,20 @@ namespace CFSG.GH74.GLS.Stage2.Local.P27
 
 open Subgroup CFSG CFSG.ComponentClassification CFSG.ComponentClassification.CatalogueBPrimeJoin
 
-theorem odd_card_of_forall_odd' {Y : Type*} [Group Y] [Finite Y] (N : Subgroup Y)
-    (h : ∀ y ∈ N, Odd (orderOf y)) : Odd (Nat.card ↥N) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have h2 : 2 ∣ Nat.card ↥N := by
-    rcases Nat.even_or_odd (Nat.card ↥N) with he | ho
-    · exact even_iff_two_dvd.1 he
-    · exact absurd ho hne
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥N) 2 h2
-  have hg' : orderOf (g : Y) = 2 := by rw [Subgroup.orderOf_coe]; exact hg
-  have := h (g : Y) g.2
-  rw [hg'] at this
-  exact absurd this (by decide)
-
 theorem pPrimeCore_eq_ker' {Y' Y : Type*} [Group Y'] [Finite Y'] [Group Y] [Finite Y]
     (ρ : Y' →* Y) (hρ : Function.Surjective ρ) (hodd : ∀ y ∈ ρ.ker, Odd (orderOf y))
     (hY : pPrimeCore 2 Y = ⊥) : pPrimeCore 2 Y' = ρ.ker := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hker_le : ρ.ker ≤ pPrimeCore 2 Y' :=
-    GroupTheory.le_pPrimeCore_of_normal (MonoidHom.normal_ker ρ)
-      (Nat.coprime_two_left.2 (odd_card_of_forall_odd' ρ.ker hodd))
+    LocalAnalysis.ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker ρ)
+      (Nat.coprime_two_left.2 (odd_natCard_of_forall_odd_orderOf ρ.ker hodd))
   have hO_le : pPrimeCore 2 Y' ≤ ρ.ker := by
     have hN : ((pPrimeCore 2 Y').map ρ).Normal :=
       (inferInstance : (pPrimeCore 2 Y').Normal).map ρ hρ
     have hcop : Nat.Coprime 2 (Nat.card ↥((pPrimeCore 2 Y').map ρ)) :=
       Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd (pPrimeCore 2 Y') ρ)
         pPrimeCore_coprime_card
-    have h1 := GroupTheory.le_pPrimeCore_of_normal hN hcop
+    have h1 := LocalAnalysis.ComponentInitial.le_pPrimeCore hN hcop
     rw [hY] at h1
     intro x hx
     have := h1 (Subgroup.mem_map_of_mem ρ hx)
@@ -133,8 +121,8 @@ theorem unique_pComponent_of_simple_image {X W : Type} [Group X] [Finite X] [Gro
   have hPcomp : IsPComponent 2 P :=
     (pComponent_iff_subnormal_generated_quasisimple 2 P).2 ⟨hPsub, hPres, hPqs⟩
   have hkerle : ρ.ker ≤ pPrimeCore 2 X :=
-    GroupTheory.le_pPrimeCore_of_normal (MonoidHom.normal_ker ρ)
-      (Nat.coprime_two_left.2 (odd_card_of_forall_odd' ρ.ker hodd))
+    LocalAnalysis.ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker ρ)
+      (Nat.coprime_two_left.2 (odd_natCard_of_forall_odd_orderOf ρ.ker hodd))
   refine ⟨P, fun B => ⟨fun hB => ?_, fun h => h ▸ hPcomp⟩, hPmap, ⟨e₂⟩⟩
   obtain ⟨hBsub, hBres, hBqs⟩ := (pComponent_iff_subnormal_generated_quasisimple 2 B).1 hB
   have hBperf : ⁅B, B⁆ = B :=

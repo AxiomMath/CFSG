@@ -14,10 +14,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
   CFSG.ComponentClassification.OuterAutomorphisms CFSG.RankThree.PartOne.AUTSL
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
 
-private theorem irgOM_neg_mem_roots {U : Type*} [Group U] (D : UniversalRootDatum U)
-    {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) : -γ ∈ D.roots :=
-  (CFSG.LieType.Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem γ hγ
-
 section Model
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (hn4 : 4 ≤ n) {b c : K}
@@ -194,7 +190,7 @@ theorem irgOM_pairAut_minus {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ
     simpa only [ggRootSub, Subgroup.map_map] using
       irgOM_subgroup_map_eq ((minusDatum n hirr).rootGroup β') θ.toMonoidHom
         (mk.comp (MulAut.conj u').toMonoidHom) (mk.comp (MulAut.conj ufin).toMonoidHom) hF hB
-  · have hneg : -β' ∈ (minusDatum n hirr).roots := irgOM_neg_mem_roots _ hβ'
+  · have hneg : -β' ∈ (minusDatum n hirr).roots := irgT6_neg_mem_roots _ hβ'
     have hF : ∀ x ∈ (minusDatum n hirr).rootGroup (-β'),
         ∃ y ∈ (minusDatum n hirr).rootGroup (-β'),
           θ (mk ((MulAut.conj u') x)) = mk ((MulAut.conj ufin) y) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.Quasithin.EmptyFaithful.S1421QA17Surv10
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Foundations.Basic_5
 
 public section
 
@@ -11,9 +13,6 @@ namespace CFSG.GH74.QTGen4.DSGen4
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
-
-private theorem isPerfect_alt5 : Group.IsPerfect (alternatingGroup (Fin 5)) :=
-  Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (by simp))
 
 private theorem isPerfect_of_quotient {H : Type} [Group H] (N : Subgroup H) [N.Normal]
     (hN : N ≤ commutator H) [Group.IsPerfect (H ⧸ N)] : Group.IsPerfect H := by
@@ -39,31 +38,10 @@ private theorem eq_top_of_perfect {H : Type} [Group H] [Finite H] [Group.IsPerfe
   have : Group.IsNilpotent (H ⧸ N) := hN.isNilpotent
   exact Group.IsPerfect.not_isNilpotent (H ⧸ N) this
 
-private theorem isQuasisimple_of_mulEquiv_alt5 {H : Type} [Group H]
-    (e : H ≃* alternatingGroup (Fin 5)) : CFSG.IsQuasisimple H := by
-  have : Group.IsPerfect (alternatingGroup (Fin 5)) := isPerfect_alt5
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have : IsSimpleGroup H := e.isSimpleGroup
-  have : Group.IsPerfect H :=
-    Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  have hc : Subgroup.center H = ⊥ := by
-    rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center H) with h | h
-    · exact h
-    · exact absurd (Subgroup.center_eq_top_iff.mp h) (Group.IsPerfect.not_isMulCommutative H)
-  have hsimp : IsSimpleGroup (H ⧸ Subgroup.center H) :=
-    MulEquiv.isSimpleGroup ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot)
-  have := hsimp
-  have hnc : ∃ a b : H ⧸ Subgroup.center H, a * b ≠ b * a := by
-    by_contra hcon
-    push Not at hcon
-    exact Group.IsPerfect.not_isMulCommutative (H ⧸ Subgroup.center H) ⟨⟨fun a b => hcon a b⟩⟩
-  unfold CFSG.IsQuasisimple
-  exact ⟨inferInstance, hsimp, hnc⟩
-
 theorem leafShort2OfA5 (hFaithfulA5 : DSLeaf LeafFaithfulA5) : LeafShort2OfA5 := by
   intro G _ _ L hq hc he hn
   obtain ⟨e⟩ := CFSG.Quasithin.S1421QA17.nonempty_mulEquiv_alt5_of_isL2Quot_two hq
-  have : Group.IsPerfect (alternatingGroup (Fin 5)) := isPerfect_alt5
+  have : Group.IsPerfect (alternatingGroup (Fin 5)) := isPerfect_alternatingGroup_five
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : Group.IsPerfect (oTwoQuot ↥L) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
@@ -107,7 +85,7 @@ theorem leafShort2OfA5 (hFaithfulA5 : DSLeaf LeafFaithfulA5) : LeafShort2OfA5 :=
   have hcore : ∀ q ∈ pCoreOf 2 L, ∀ e' ∈ blockQ L, ⁅q, e'⁆ ∈ (⊥ : Subgroup G) := fun q hq' e' he' =>
     Subgroup.mem_bot.mpr (commutatorElement_eq_one_iff_mul_comm.mpr (hcomm q hq' e' he'))
   have hA : A5Chief L L (blockQ L) ⊥ :=
-    faithful_a5 hFaithfulA5 le_rfl Subgroup.le_normalizer (CFSG.QuasithinUnique.C1.blockQ_le L)
+    faithful_a5 hFaithfulA5 le_rfl Subgroup.le_normalizer (Setup.Campbell.blockQ_le_self L)
       hLQn hPK hsec hcard hq hcore hnt
   have hsubU : blockU L ≤ blockQ L := by
     show ⁅blockQ L, L⁆ ≤ blockQ L
@@ -161,7 +139,7 @@ theorem leafShort2OfA5 (hFaithfulA5 : DSLeaf LeafFaithfulA5) : LeafShort2OfA5 :=
       exact hkQ
     have hkU' : (k : G) ∈ ⁅blockQ L, L⁆ := hkU
     have h1 : (k : G) ∈ ⁅L, L⁆ :=
-      Subgroup.commutator_mono (CFSG.QuasithinUnique.C1.blockQ_le L) le_rfl hkU'
+      Subgroup.commutator_mono (Setup.Campbell.blockQ_le_self L) le_rfl hkU'
     rw [← Subgroup.map_subtype_commutator L] at h1
     obtain ⟨y, hy, hyk⟩ := Subgroup.mem_map.mp h1
     have hyk' : y = k := Subtype.ext hyk

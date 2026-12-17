@@ -4,6 +4,7 @@ public import Certificates.Kernel.J3Ref.Faith
 public import CFSG.Certificates.Kernel.FourJBfsBSound
 public import CFSG.Certificates.Kernel.FourJoinedKSound
 public import Certificates.Kernel.FourJ2J3.J3Checks
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem permB_of_MJ {X : Nat} (h : MJ X) : permB 6156 13 X = true := by
 open CFSG.Monster.B.Co2 (permOfArr) in
 theorem pg_eq_perm {X : Nat} (h : MJ X) (x : Fin 6156) :
     pg 13 (mask 13) X x = (permOfArr 6156 (unpack 6156 13 X) x : Nat) := by
-  rw [← rep_of_validA (validA_unpack (permB_of_MJ h)) x, CFSG.KC.BfsPin.unpack_getElem!, ite_eq_left x.2]
+  rw [← rep_of_validA (validA_unpack (permB_of_MJ h)) x, WordF.getElem!_unpack, ite_eq_left x.2]
 
 open CFSG.Monster.B.Co2 (permOfArr) in
 theorem eq_of_perm {X Y : Nat} (hX : MJ X) (hY : MJ Y)
@@ -69,7 +70,7 @@ theorem tree_group {ng N : Nat} {G PAR LAB POS I S : Nat → Nat} {act : Nat →
   classical
   obtain ⟨h0, hM, -, hpos, hinj⟩ := bfsBK_sound j3bFaith hG hact h
   obtain ⟨-, -, -, htr, -, -⟩ := bfsBK_spec h
-  have hsz : szOK 6156 13 = true := szOK_j3
+  have hsz : szOK 6156 13 = true := CertificateChecks.KernelSporSch.J3KT.szOK'
   set K := Subgroup.closure (permsA 6156 (gsK 6156 13 ng G))
   set T := treeWB 6156 13 G PAR LAB
   have hs : (gsK 6156 13 ng G).size = ng := Array.size_ofFn
@@ -228,13 +229,9 @@ theorem conjJ {g x y : Nat} (hg : MJ g) (hx : MJ x) (hy : MJ y)
       (permOfArr 6156 (unpack 6156 13 g))⁻¹ = permOfArr 6156 (unpack 6156 13 y) := by
   have e : permOfArr 6156 (unpack 6156 13 (pcomp 6156 13 (mask 13) g x)) =
       permOfArr 6156 (unpack 6156 13 (pcomp 6156 13 (mask 13) y g)) := by rw [h]
-  rw [permOfArr_pcomp szOK_j3 (permB_of_MJ hg) (permB_of_MJ hx),
-    permOfArr_pcomp szOK_j3 (permB_of_MJ hy) (permB_of_MJ hg)] at e
+  rw [permOfArr_pcomp CertificateChecks.KernelSporSch.J3KT.szOK' (permB_of_MJ hg) (permB_of_MJ hx),
+    permOfArr_pcomp CertificateChecks.KernelSporSch.J3KT.szOK' (permB_of_MJ hy) (permB_of_MJ hg)] at e
   rw [e, mul_inv_cancel_right]
-
-theorem getD_memJ {cs : List Nat} {b : Nat} (hb : b ∈ cs) : ∃ c < cs.length, cs.getD c 0 = b := by
-  obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hb
-  exact ⟨c, hc, by simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hc]⟩
 
 theorem selI_cases (N : Nat) (MT : Nat → Nat) (x y c : Nat) :
     selI N MT x y c = x ∨ selI N MT x y c = y ∨ selI N MT x y c = mtI N MT x y := by
@@ -262,7 +259,7 @@ theorem j3_fourJoined : ∃ K : Subgroup (Equiv.Perm (Fin 6156)),
     K ≤ subP 6156 13 (PJ3.S 0) (PJ3.S 1) ∧ Nat.card K = 128 ∧
       Nonempty (FourJoinedData (subP 6156 13 (PJ3.S 0) (PJ3.S 1)) K) := by
   classical
-  have hsz : szOK 6156 13 = true := szOK_j3
+  have hsz : szOK 6156 13 = true := CertificateChecks.KernelSporSch.J3KT.szOK'
   have hN : J3D.N = 128 := by
     have h := J3.nums
     simp only [Bool.and_eq_true] at h
@@ -405,7 +402,7 @@ theorem j3_fourJoined : ∃ K : Subgroup (Equiv.Perm (Fin 6156)),
     intro X Y hX hY h
     have e : pcomp 6156 13 (mask 13) X Y = pidn 6156 13 :=
       j3bFaith.eq _ _ (j3bFaith.comp _ _ hX hY) j3bFaith.id fun b hb => by
-        obtain ⟨c, hc, rfl⟩ := getD_memJ hb
+        obtain ⟨c, hc, rfl⟩ := CFSG.mem_reps hb
         rw [PF.pg_pcomp (by norm_num) (hcs c hc), h c hc,
           PF.pg_pidn (by norm_num) (by norm_num) (hcs c hc)]
     have e2 := congrArg (fun c => permOfArr 6156 (unpack 6156 13 c)) e
@@ -444,7 +441,7 @@ theorem j3_fourJoined : ∃ K : Subgroup (Equiv.Perm (Fin 6156)),
     intro g x y hg hx hy h
     refine conjJ hg (hM x hx) (hM y hy) (j3bFaith.eq _ _ (j3bFaith.comp _ _ hg (hM x hx))
       (j3bFaith.comp _ _ (hM y hy) hg) fun b hb => ?_)
-    obtain ⟨c, hc, rfl⟩ := getD_memJ hb
+    obtain ⟨c, hc, rfl⟩ := CFSG.mem_reps hb
     rw [PF.pg_pcomp (by norm_num) (hcs c hc), PF.pg_pcomp (by norm_num) (hcs c hc),
       himg x hx c hc, h c hc]
   have hisoK := J3.iso
@@ -596,12 +593,12 @@ theorem j3_fourJoined : ∃ K : Subgroup (Equiv.Perm (Fin 6156)),
   have hAeq : PJ3.S 0 = wordT 6156 13 (letX 6156 13 J3D.nX (wordT 6156 13 J3.l4J J3D.NO J3D.NL)
       (wordT 6156 13 J3.l4J J3D.NO J3D.BZIL)) J3D.UO J3D.UL 0 :=
     j3bFaith.eq _ _ mA (wordR_M j3bFaith hXl _ _) fun b hb => by
-      obtain ⟨c, hc, rfl⟩ := getD_memJ hb
+      obtain ⟨c, hc, rfl⟩ := CFSG.mem_reps hb
       rw [Nat.eq_of_beq_eq_true (hgc c hc).1, hU 0 _ (hcs c hc)]
   have hBeq : PJ3.S 1 = wordT 6156 13 (letX 6156 13 J3D.nX (wordT 6156 13 J3.l4J J3D.NO J3D.NL)
       (wordT 6156 13 J3.l4J J3D.NO J3D.BZIL)) J3D.UO J3D.UL 1 :=
     j3bFaith.eq _ _ mB (wordR_M j3bFaith hXl _ _) fun b hb => by
-      obtain ⟨c, hc, rfl⟩ := getD_memJ hb
+      obtain ⟨c, hc, rfl⟩ := CFSG.mem_reps hb
       rw [Nat.eq_of_beq_eq_true (hgc c hc).2, hU 1 _ (hcs c hc)]
   have hXgen : P ≤ Subgroup.closure X := by
     rw [hPd]

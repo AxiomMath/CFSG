@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLTwE6B
 import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6OddField
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalTwistedE6Main
 import CFSG.SignalizerFunctorTheorem.NonLocal.TwistedE6Small
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -17,7 +19,7 @@ open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized
   nonLocalized_twisted_of_simple prime_dvd_card_graphFixedRootGroup_E6
   pow_dvd_card_graphFixedRootGroup_E6)
 open CFSG.SignalizerFunctorTheorem.NonLocal (nonLocalized_twisted_of_no_small_action
-  no_small_faithful_action_E6 exists_pow_ne_self)
+  no_small_faithful_action_E6)
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristic
   finite_field_automorphism_fixed_field_cardinality)
 open CFSG.RankThree.Chevalley (subfieldRootGroupImage
@@ -42,7 +44,7 @@ theorem twE6NonLocalized {ℓ d p : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d) (hp :
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   obtain ⟨fr, hfr, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ hpos hK
   obtain ⟨ε, hε⟩ : ∃ ε : K ≃+* K, ∀ c, ε c = c ^ ℓ ^ (d * (p + 1)) :=
-    ⟨fr ^ (d * (p + 1)), fun c => ringAut_pow_apply_of_frobenius hfr (d * (p + 1)) c⟩
+    ⟨fr ^ (d * (p + 1)), fun c => pow_apply_eq_pow_of_frobenius hfr (d * (p + 1)) c⟩
   obtain ⟨-, hk, hJC, -, -, hsJ, -⟩ :=
     twisted_E6_canonical_odd_field_derived_subgroup_and_pointwise_centralizer hℓ hd hp3 hpodd K hK
       κ hκ σ hσ σ₀ hσ₀ ε hε
@@ -86,7 +88,7 @@ theorem twE6NonLocalized {ℓ d p : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d) (hp :
       rw [SubmonoidClass.coe_pow, show ℓ * ℓ = ℓ ^ (2 * 1) by ring]
       exact h1
     have hne : ∃ u : fixSubfield κ, σ₀.toRingHom u ≠ u := by
-      obtain ⟨u, hu⟩ := exists_pow_ne_self (k := fixSubfield κ) hℓ.one_lt hk2'
+      obtain ⟨u, hu⟩ := exists_not_fixed (k := fixSubfield κ) hℓ.one_lt hk2'
       exact ⟨u, fun h => hu (by rw [← hσ₀k' u]; exact h)⟩
     have hcases : 78 < Nat.card (fixSubfield κ) ^ 3 ∨
         ((2 : fixSubfield κ) = 0 ∧ 78 < 2 * Nat.card (fixSubfield κ) ^ 3) := by

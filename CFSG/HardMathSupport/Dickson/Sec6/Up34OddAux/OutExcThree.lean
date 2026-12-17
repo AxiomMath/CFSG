@@ -40,7 +40,7 @@ theorem noL34OuterAt3_g2 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.G2 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -57,7 +57,7 @@ theorem noL34OuterAt3_g2 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
   have hZ : Subgroup.center ↥(adjointGroup Tag.G2 ↥(fixSubfield T)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL34Layer_entrywise_of_model hO T (by norm_num)
-    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_noncomm_of_center_bot hZ)
+    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_ne_comm_of_center_eq_bot hZ)
 
 end G2
 
@@ -76,7 +76,7 @@ theorem noL34OuterAt3_f4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.F4 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -91,7 +91,7 @@ theorem noL34OuterAt3_f4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
   have hZ : Subgroup.center ↥(adjointGroup Tag.F4 ↥(fixSubfield T)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL34Layer_entrywise_of_model hO T (by norm_num)
-    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_noncomm_of_center_bot hZ)
+    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_ne_comm_of_center_eq_bot hZ)
 
 end F4
 
@@ -110,7 +110,7 @@ theorem noL34OuterAt3_e7 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.E7 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -129,7 +129,7 @@ theorem noL34OuterAt3_e7 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
   have hZ : Subgroup.center ↥(adjointGroup Tag.E7 ↥(fixSubfield T)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL34Layer_entrywise_of_model hO T (by norm_num)
-    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_noncomm_of_center_bot hZ)
+    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_ne_comm_of_center_eq_bot hZ)
 
 end E7
 
@@ -148,7 +148,7 @@ theorem noL34OuterAt3_e8 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.E8 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -167,7 +167,7 @@ theorem noL34OuterAt3_e8 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
   have hZ : Subgroup.center ↥(adjointGroup Tag.E8 ↥(fixSubfield T)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL34Layer_entrywise_of_model hO T (by norm_num)
-    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_noncomm_of_center_bot hZ)
+    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_ne_comm_of_center_eq_bot hZ)
 
 end E8
 
@@ -186,7 +186,7 @@ theorem noL34OuterAt3_e6 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.E6 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -269,14 +269,14 @@ theorem noL34Layer_reeGammaFieldAut_G2 (hO : ComponentClassification.CatLeaf.Lie
     ⟨⟨Nat.prime_three, by omega, rfl, rfl, ⟨b, rfl⟩, by omega⟩, b, rfl,
       (reeTitsRelationModel_iff ReeTag.G2 _ (2 * b + 1) b).2
         ⟨fixSubfield σ, inferInstance, inferInstance, inferInstance, hk,
-          ⟨(nonempty_derivedCentralQuotient_reeGamma_G2 hb hk).some.symm⟩⟩⟩
+          ⟨(AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_reeGamma hb hk).some.symm⟩⟩⟩
   obtain ⟨-, hsimp⟩ := CFSG.LieType.Simplicity.fam_2g2_simplicity (h := hrel)
   have hZ : Subgroup.center ↥(ReeTag.G2.reeGamma (fixSubfield σ) b) = ⊥ :=
     ReeTag.center_reeGamma_G2_eq_bot hk
   have hX : LieModel ↥(ReeTag.G2.reeGamma (fixSubfield σ) b) .twistedG2 0 3 (2 * b + 1) :=
     Or.inr (Or.inr (Or.inl ⟨rfl, by decide, hrel⟩))
   have : Nontrivial ↥(ReeTag.G2.reeGamma (fixSubfield σ) b) := hsimp.toNontrivial
-  exact noL34Layer_of_fixed_equiv _ eC hsimp (exists_noncomm_of_center_bot hZ)
+  exact noL34Layer_of_fixed_equiv _ eC hsimp (exists_ne_comm_of_center_eq_bot hZ)
     (not_isLThreeFour_of_lieModel_odd hO (by norm_num) hX)
 
 theorem noL34Layer_reeGamma_G2 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInput)
@@ -324,7 +324,7 @@ theorem noL34OuterAt3_reeG2 (hO : ComponentClassification.CatLeaf.LieOrderFormul
   obtain ⟨F, _, _, _, hF, ⟨e₁⟩⟩ := (reeTitsRelationModel_iff ReeTag.G2 P f a).1 hrel
   have ha : 1 ≤ a := by omega
   have hF' : Nat.card F = 3 ^ (2 * a + 1) := hfa ▸ hF
-  obtain ⟨e₂⟩ := nonempty_derivedCentralQuotient_reeGamma_G2 (K := F) ha hF'
+  obtain ⟨e₂⟩ := AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_reeGamma (K := F) ha hF'
   let e := e₁.trans e₂
   have : Finite ↥(ReeTag.G2.reeGamma F a) := Finite.of_equiv P e.toEquiv
   have hβ3 : MulAut.congr e ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]

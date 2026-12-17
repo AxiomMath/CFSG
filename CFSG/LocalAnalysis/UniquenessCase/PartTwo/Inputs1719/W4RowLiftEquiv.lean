@@ -98,6 +98,6 @@ theorem index_fixV_hom_conj (ψ : ↥P →* MulAut W) (x y : ↥P) {m : G} (hm :
     apply Subtype.ext
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hmx.symm
   rw [hP, map_mul, map_mul, map_inv]
-  exact CFSG.QuasithinUnique.Setup.X1.index_fixV_conj (ψ ⟨m, hm⟩) (ψ x)
+  exact Quasithin.HatM22.index_fixV_conj (ψ ⟨m, hm⟩) (ψ x)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row

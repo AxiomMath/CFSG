@@ -111,7 +111,7 @@ theorem burnsideF4jb_odd_index_G2 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ :
   have := hyp.finite
   have := hyp.normal
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := hyp.model
-  have : CharP K 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
@@ -157,35 +157,10 @@ theorem burnsideF4jb_oPPrime_eq_of_simple {E : Type} [Group E] {Gp : Subgroup E}
     exact Subgroup.mem_top _
   exact hmem
 
-theorem burnsideF4jb_exists_two_elt {E : Type} [Group E] {H B P₁ P₂ : Subgroup E}
-    (hP : IsLieParabolics 2 H B P₁ P₂) : ∃ x ∈ H, x ≠ 1 ∧ ∃ k : ℕ, orderOf x = 2 ^ k := by
-  obtain ⟨⟨S, ⟨hSH, hSp, -⟩, hB⟩, -, -, hmax⟩ := hP
-  obtain ⟨hBP1, hP1H, hP1ne, -⟩ := (hmax P₁).mpr (Or.inl rfl)
-  by_contra hcon
-  push Not at hcon
-  have hS : S = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    rw [Subgroup.mem_bot]
-    by_contra hx1
-    obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hSp ⟨x, hx⟩
-    exact hcon x (hSH hx) hx1 k (by rw [← Subgroup.orderOf_mk x hx]; exact hk)
-  have hBH : B = H := by
-    rw [hB, hS, Subgroup.normalizer_eq_top, inf_top_eq]
-  exact hP1ne (le_antisymm hP1H (by rw [← hBH]; exact hBP1))
-
-theorem burnsideF4jb_parabolics (hcompat : NativeChartCompatibilityGoal) {κ : GLKind} {p f : ℕ}
-    {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E} (hyp : HypF_4_4 κ p f Gp M₁ M₂) :
-    IsLieParabolics p Gp (Gp ⊓ (M₁ ⊓ M₂)) (Gp ⊓ M₁) (Gp ⊓ M₂) := by
-  obtain ⟨h1, h2, h3⟩ := hyp.toHypF_4_4g.chart_matches
-  have hlp := (hcompat κ p f E Gp hyp.toHypF_4_4g.chart).1
-  rw [← h1, ← h2, ← h3] at hlp
-  exact hlp
-
 theorem burnsideF4jb_oPPrime_Gp_of_simple (hcompat : NativeChartCompatibilityGoal)
     {κ : GLKind} {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) (hs : IsSimpleGroup ↥Gp) : oPPrime 2 Gp = Gp := by
-  obtain ⟨x, hxG, hx1, k, hk⟩ := burnsideF4jb_exists_two_elt (burnsideF4jb_parabolics hcompat hyp)
+  obtain ⟨x, hxG, hx1, k, hk⟩ := burnsideF4jb_exists_two_elt (burnsideF4j_parabolics hcompat hyp)
   exact burnsideF4jb_oPPrime_eq_of_simple hs hxG hx1 hk
 
 end BurnsideF4jbGen
@@ -275,7 +250,7 @@ theorem burnsideF4jb_two_elt_of_proj {n : ℕ} {H : Subgroup (GL (Fin n) K)} {A 
 theorem burnsideF4jb_oPPrime_Gp_L3 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 .L3 2 f Gp M₁ M₂) : ChF.oPPrime 2 Gp = Gp := by
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := hyp.model
-  have : CharP K 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨x, hxG, hx1, k, hk⟩ := burnsideF4jb_two_elt_of_proj
     (burnsideF4jb_swapGL_mem_SL (K := K) (show (0 : Fin 3) ≠ 1 by decide))
     (burnsideF4jb_swapGL_mul_self 0 1)
@@ -286,7 +261,7 @@ theorem burnsideF4jb_oPPrime_Gp_U4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ 
     (hyp : ChF.HypF_4_4 .U4 2 f Gp M₁ M₂) : ChF.oPPrime 2 Gp = Gp := by
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := hyp.model
   have hK' : Nat.card K = 2 ^ (f * 2) := by rw [hK, ← pow_mul]
-  have : CharP K 2 := burnsideF4gSp_charP_of_card hK'
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   have : IsSimpleGroup (CFSG.Open.StatedProj (CFSG.Open.StatedSU 4 (2 ^ f) K)) :=
     CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K 2 f hK 4 (by norm_num)
       (by simp)
@@ -301,7 +276,7 @@ theorem burnsideF4jb_oPPrime_Gp_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ 
     (hyp : ChF.HypF_4_4 .U5 2 f Gp M₁ M₂) : ChF.oPPrime 2 Gp = Gp := by
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := hyp.model
   have hK' : Nat.card K = 2 ^ (f * 2) := by rw [hK, ← pow_mul]
-  have : CharP K 2 := burnsideF4gSp_charP_of_card hK'
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   have : IsSimpleGroup (CFSG.Open.StatedProj (CFSG.Open.StatedSU 5 (2 ^ f) K)) :=
     CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K 2 f hK 5 (by norm_num)
       (by simp)

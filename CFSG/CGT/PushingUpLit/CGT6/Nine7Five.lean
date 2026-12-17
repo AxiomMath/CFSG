@@ -3,6 +3,11 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Two
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBInputs
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -12,9 +17,8 @@ open CFSG (conjugate)
 open CFSG.Open
 open CFSG.ComponentClassification
 open CFSG.ComponentClassification.AschbacherKnownGroup (IsFourGroup AschbacherKnownGroupFacts)
-open CFSG.ComponentClassification.AschbacherTheorem5
-  (preimage_subgroupOf preimage_le core_le oddCore_odd core_conjugate_eq mem_core_iff
-    centralizes_of_commutes)
+open CFSG.ComponentClassification.AschbacherTheorem5 (preimage_subgroupOf preimage_le oddCore_odd
+  core_conjugate_eq mem_core_iff centralizes_of_commutes)
 open scoped commutatorElement
 
 section Interface
@@ -60,9 +64,9 @@ theorem core_comm {r : ℕ} {Ai : Fin r → Subgroup G} {D : Subgroup G}
   have hdC : D ≤ Subgroup.centralizer ({o} : Set G) := by
     rw [← hgen]
     refine iSup_le fun i x hx => ?_
-    rw [mem_centralizer_single]
-    exact (mul_comm_of_commutator_eq_bot (core_commutator hqs hcomm hgen i) hx ho).symm
-  exact mem_centralizer_single.1 (hdC hd)
+    rw [sixK_mem_cent_iff]
+    exact (comm_of_commutator_eq_bot (core_commutator hqs hcomm hgen i) hx ho).symm
+  exact sixK_mem_cent_iff.1 (hdC hd)
 
 @[expose] def barOf (D K : Subgroup G) : Subgroup (↥D ⧸ aschbacherThm5OddCore ↥D) :=
   (K.subgroupOf D).map (QuotientGroup.mk' (aschbacherThm5OddCore ↥D))
@@ -113,7 +117,7 @@ theorem theorem5_interface (h5 : GSThmB.AschbacherTheorem5Input) {D : Subgroup G
       ∃ x ∈ Ai i, ∃ o ∈ aschbacherThm5Core D, a = x * o := by
     intro i a ha
     rw [hpre] at ha
-    obtain ⟨x, hx, o, ho, hxo⟩ := (mem_sup_iff_of_comm (hcentAi i)).1 ha
+    obtain ⟨x, hx, o, ho, hxo⟩ := (mem_sup_of_commutator_eq_bot (hcentAi i)).1 ha
     exact ⟨x, hx, o, ho, hxo.symm⟩
   have hinj : Function.Injective Abar := by
     intro i j hij
@@ -121,7 +125,7 @@ theorem theorem5_interface (h5 : GSThmB.AschbacherTheorem5Input) {D : Subgroup G
     have h1 : aschbacherThm5Preimage D (Abar i) = aschbacherThm5Preimage D (Abar j) := by
       rw [hij]
     have hAij : Ai i ≤ Ai j := by
-      refine perfect_le_of_le_mul (hperf i) (hle i) (core_le D) hOc ?_
+      refine perfect_le_of_le_mul (hperf i) (hle i) (AS76b.Lemma22Full.core_le D) hOc ?_
       intro a ha
       obtain ⟨x, hx, o, ho, hxo⟩ := hdec j a (h1 ▸ hAipre i ha)
       exact ⟨x, hx, o, ho, hxo⟩
@@ -135,7 +139,7 @@ theorem theorem5_interface (h5 : GSThmB.AschbacherTheorem5Input) {D : Subgroup G
     have hnk : ¬ (Ai i).subgroupOf D ≤ (QuotientGroup.mk' (aschbacherThm5OddCore ↥D)).ker := by
       intro hk
       apply qs_commutator_ne_bot (hqs i)
-      refine commutator_eq_bot_of_forall_comm fun x hx y hy => ?_
+      refine commutator_eq_bot_of_commute fun x hx y hy => ?_
       have hxO : x ∈ aschbacherThm5Core D := by
         have h1 := hk (show (⟨x, hle i hx⟩ : ↥D) ∈ (Ai i).subgroupOf D from hx)
         rw [QuotientGroup.ker_mk'] at h1
@@ -152,7 +156,7 @@ theorem theorem5_interface (h5 : GSThmB.AschbacherTheorem5Input) {D : Subgroup G
     simp only [QuotientGroup.mk'_apply]
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1
-    exact Subtype.ext (mul_comm_of_commutator_eq_bot (hcomm i j hij)
+    exact Subtype.ext (comm_of_commutator_eq_bot (hcomm i j hij)
       (Subgroup.mem_subgroupOf.1 ha) (Subgroup.mem_subgroupOf.1 hb))
   have hgenbar : ⨆ i, Abar i = ⊤ := by
     have h1 : (⨆ i, (Ai i).subgroupOf D) = ⊤ := by
@@ -178,7 +182,7 @@ theorem theorem5_interface (h5 : GSThmB.AschbacherTheorem5Input) {D : Subgroup G
         (g⁻¹ * t * g) → g ∈ Subgroup.normalizer (D : Set G) := by
     intro i j t g ht2 htc hc1 hc2
     have hZ : ∀ z ∈ aschbacherThm5Core D, ∀ z' ∈ aschbacherThm5Core D, z * z' = z' * z :=
-      fun z hz z' hz' => hOc z hz z' (core_le D hz')
+      fun z hz z' hz' => hOc z hz z' (AS76b.Lemma22Full.core_le D hz')
     have hPZ : ∀ k, ∀ x ∈ Ai k, ∀ z ∈ aschbacherThm5Core D, x * z = z * x :=
       fun k x hx z hz => (hOc z hz x (hle k hx)).symm
     refine hi i j t g ht2 (fun h => htc (h ▸ Subgroup.one_mem _))
@@ -190,8 +194,8 @@ theorem theorem5_interface (h5 : GSThmB.AschbacherTheorem5Input) {D : Subgroup G
         a = x * o) → g ∈ Subgroup.normalizer (D : Set G) := by
     intro i g X hX hdecX
     have hAX : Ai i ≤ X :=
-      perfect_le_of_le_mul (hperf i) (hle i) (core_le D) hOc fun a ha => hdecX a (hAipre i ha)
-    exact hii i g (hAX.trans (hX.trans (le_of_eq (conjugate_normalizer D g))))
+      perfect_le_of_le_mul (hperf i) (hle i) (AS76b.Lemma22Full.core_le D) hOc fun a ha => hdecX a (hAipre i ha)
+    exact hii i g (hAX.trans (hX.trans (le_of_eq (UnbalancedCorr.conjugate_normalizer D g))))
   have key := h5 G D r hr Abar hinj hsemi hcommbar hgenbar hpermbar hi' hii' hH
   rcases key with h | ⟨hr2, hall⟩
   · exact Or.inl h
@@ -200,7 +204,7 @@ theorem theorem5_interface (h5 : GSThmB.AschbacherTheorem5Input) {D : Subgroup G
   refine ⟨?_, fun a₁ ha₁ a₂ ha₂ ho₁ ho₂ hc₁ hc₂ => ?_⟩
   · have := SectionRank.pRank_mono (p := 2) (by norm_num) (hAipre i)
     omega
-  · have hcomm12 : a₁ * a₂ = a₂ * a₁ := mul_comm_of_commutator_eq_bot (hcomm i j hij) ha₁ ha₂
+  · have hcomm12 : a₁ * a₂ = a₂ * a₁ := comm_of_commutator_eq_bot (hcomm i j hij) ha₁ ha₂
     have hcentral : ∀ (k : Fin r) (a : G), a ∈ Ai k → a ∈ Subgroup.centralizer (Ai k : Set G) →
         aschbacherThm5Centralizes (aschbacherThm5Core D) (aschbacherThm5Preimage D (Abar k)) a := by
       intro k a hak hac
@@ -209,11 +213,11 @@ theorem theorem5_interface (h5 : GSThmB.AschbacherTheorem5Input) {D : Subgroup G
       have hbC : aschbacherThm5Preimage D (Abar k) ≤ Subgroup.centralizer ({a} : Set G) := by
         rw [hpre]
         refine sup_le (fun x hx => ?_) (fun o ho => ?_)
-        · rw [mem_centralizer_single]
+        · rw [sixK_mem_cent_iff]
           exact (Subgroup.mem_centralizer_iff.1 hac x hx).symm
-        · rw [mem_centralizer_single]
+        · rw [sixK_mem_cent_iff]
           exact (hOc o ho a (hle k hak)).symm
-      exact mem_centralizer_single.1 (hbC hb)
+      exact sixK_mem_cent_iff.1 (hbC hb)
     exact hcen a₁ (hAipre i ha₁) a₂ (hAipre j ha₂) ho₁ ho₂ hcomm12 (hcentral i a₁ ha₁ hc₁)
       (hcentral j a₂ ha₂ hc₂)
 
@@ -222,12 +226,6 @@ end Interface2
 section CliqueApp
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_eq_conjugate (X : Subgroup G) (h : G) :
-    X.map (MulAut.conj h).toMonoidHom = conjugate X h⁻¹ := by
-  unfold conjugate
-  rw [inv_inv]
 
 theorem lemma7 {A B B' : Subgroup G} (hs : Setting A) (hB : B ∈ Clq A) (hB' : B' ∈ Clq A)
     {t g : G} (ht : ∃ k : ℕ, t ^ (2 ^ k) = 1) (ht1 : t ≠ 1)
@@ -255,23 +253,23 @@ theorem lemma7 {A B B' : Subgroup G} (hs : Setting A) (hB : B ∈ Clq A) (hB' : 
   set t₀ := t ^ n with ht₀def
   have hB₀ : B ≤ Subgroup.centralizer ({t₀} : Set G) := by
     intro x hx
-    have h1 := mem_centralizer_single.1 (htB hx)
-    rw [mem_centralizer_single]
+    have h1 := sixK_mem_cent_iff.1 (htB hx)
+    rw [sixK_mem_cent_iff]
     exact (Commute.pow_left (show Commute t x from h1) n).eq
   have hconj : (g⁻¹ * t * g) ^ n = g⁻¹ * t₀ * g := by
     have := conj_pow (a := g⁻¹) (b := t) (i := n)
     simpa [inv_inv, ht₀def] using this
   have hB'₀ : B' ≤ Subgroup.centralizer ({g⁻¹ * t₀ * g} : Set G) := by
     intro x hx
-    have h1 := mem_centralizer_single.1 (htB' hx)
-    rw [mem_centralizer_single, ← hconj]
+    have h1 := sixK_mem_cent_iff.1 (htB' hx)
+    rw [sixK_mem_cent_iff, ← hconj]
     exact (Commute.pow_left (show Commute (g⁻¹ * t * g) x from h1) n).eq
   have hBgm : conjugate B' g⁻¹ ∈ ConjCl A := ConjCl.cj hB'.1 g⁻¹
   have hBg : conjugate B' g⁻¹ ≤ Subgroup.centralizer ({t₀} : Set G) := by
     intro y hy
-    rw [mem_conjugate, inv_inv] at hy
-    have h1 := mem_centralizer_single.1 (hB'₀ hy)
-    rw [mem_centralizer_single]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv] at hy
+    have h1 := sixK_mem_cent_iff.1 (hB'₀ hy)
+    rw [sixK_mem_cent_iff]
     have e1 : g⁻¹ * t₀ * g * (g⁻¹ * y * g) = g⁻¹ * (t₀ * y) * g := by group
     have e2 : g⁻¹ * y * g * (g⁻¹ * t₀ * g) = g⁻¹ * (y * t₀) * g := by group
     rw [e1, e2] at h1
@@ -294,7 +292,7 @@ theorem lemma7 {A B B' : Subgroup G} (hs : Setting A) (hB : B ∈ Clq A) (hB' : 
     calc conjugate (Dgrp A A) g⁻¹ = conjugate (Dgrp A B') g⁻¹ := by rw [e2]
       _ = Dgrp A (conjugate B' g⁻¹) := Dgrp_conjugate g⁻¹
       _ = Dgrp A A := e1.symm
-  exact ((Subgroup.normalizer (Dgrp A A : Set G)).inv_mem_iff).1 (mem_normalizer_of_conjugate_eq e3)
+  exact ((Subgroup.normalizer (Dgrp A A : Set G)).inv_mem_iff).1 (Glue.mem_normalizer_of_conjugate_eq' e3)
 
 theorem theorem5_clique (h5 : GSThmB.AschbacherTheorem5Input) (hK : AschbacherKnownGroupFacts)
     {A : Subgroup G} (hs : Setting A) (hN : Subgroup.normalizer (Dgrp A A : Set G) ≠ ⊤) :

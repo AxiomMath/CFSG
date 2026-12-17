@@ -9,7 +9,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAutSylow
 public import CFSG.Blueprint.OddStandardExact
 public import CFSG.Blueprint.RecognitionDefs
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwo
@@ -21,7 +20,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCentralSylowMaximality
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedSource
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionPerfect
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Setup
@@ -35,9 +33,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.Code.Weights
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.B1Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -49,8 +45,13 @@ public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
-public import Certificates.Certificate3086
 public import Certificates.Certificate3120
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import Certificates.Data.CFSGNative.Mathieu.M12
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -120,9 +121,9 @@ theorem exists_isPGroup_sup_map_eq_top_of_isAlt_five {X : Type} [Group X] (hX : 
   have htop : (Q : Subgroup (alternatingGroup (Fin 5))) ⊔ (Q : Subgroup _).map α'.toMonoidHom =
       ⊤ := by
     refine CFSG.OddStandard.Seitz77.a5_eq_top_of_two_sylow
-      (CFSG.GroupTheory.AlternatingFive.card_sylow_two_eq Q) ?_ ?_ le_sup_left le_sup_right
+      (Quasithin.SteinbergCB.nat_card_sylow_two_alternating_five Q) ?_ ?_ le_sup_left le_sup_right
     · rw [← hcoe]
-      exact CFSG.GroupTheory.AlternatingFive.card_sylow_two_eq _
+      exact Quasithin.SteinbergCB.nat_card_sylow_two_alternating_five _
     · intro h
       apply hQ
       apply Sylow.ext

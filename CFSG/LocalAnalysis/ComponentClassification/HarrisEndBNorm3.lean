@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBNorm2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBFusion3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public noncomputable section
 
@@ -67,7 +70,7 @@ theorem mem_piSub_oP
     intro k hk n hn
     rw [← hs.centralizer_layer_eq hJ.h412] at hn
     exact mem_centralizer_iff.mp hn k hk
-  obtain ⟨e', he', q', hq', hzeq⟩ := M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute hc
+  obtain ⟨e', he', q', hq', hzeq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc
     ((hJ.theta_mem_inner_iff _).mp hinn)
   have hθe : hJ.theta (QuotientGroup.mk ⟨z', hz'M⟩) = MulAut.conj (π ⟨e', he'⟩) := by
     rw [hzeq, map_mul, (hJ.theta_eq_one_iff q').mpr hq', mul_one]
@@ -105,7 +108,7 @@ theorem mem_piSub_oP
       ↥(centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X))) m)) := by
     rw [hmy, Subgroup.orderOf_coe]
     exact hy
-  obtain ⟨k, hk, hmk⟩ := exists_odd_pow_map_eq _ m hmodd
+  obtain ⟨k, hk, hmk⟩ := exists_pow_odd_order _ m hmodd
   have hmkC := pow_mem hm k
   have hmkX : ((m ^ k : ↥(centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X))) : X) ∈
       oP W := by

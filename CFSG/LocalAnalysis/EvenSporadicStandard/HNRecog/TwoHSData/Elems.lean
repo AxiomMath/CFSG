@@ -43,10 +43,4 @@ theorem mem_conjClass_of_conj {M : Type*} [Group M] {P : Subgroup M} {r x y : M}
   rw [this, hcr]
   group
 
-theorem two_factorization_card_P1408 : (177408000 : ℕ).factorization 2 = 11 := by
-  rw [show (177408000 : ℕ) = 2 ^ 11 * 86625 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 end CFSG.EvenSporadicStandard.HNRecog

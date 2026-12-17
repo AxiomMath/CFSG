@@ -89,7 +89,7 @@ theorem p23E8Z_t_quiet (hT : Thm4RTwinBelow 3 n) (hc : P23Cfg n Y R S t K' W u e
     have h := conj_mem_conjSub (n := g') ha
     rwa [conjSub_coreHull hΩ hc2 g'] at h⟩
   have hHs : IsSubnormal (coreHull (Om R) u) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hHn.isSubnormal
+    IsSubnormal.of_mathlib hHn.isSubnormal
   have hO2 : TightInO2 (QuotientGroup.mk' (classicalInvolutionOddCore ↥(coreHull (Om R) u))
       (⟨(vH : ↥(Subgroup.centralizer ({u} : Set Y))), vH.2⟩ : ↥(coreHull (Om R) u))) :=
     ⟨⊤, inferInstance, (p23E8Z_secQ_isPGroup hT hc hZ).to_subgroup ⊤, Subgroup.mem_top _⟩

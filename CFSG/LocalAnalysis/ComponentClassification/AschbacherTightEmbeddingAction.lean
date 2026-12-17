@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingProducts
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionStrictEmbedding
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,7 +14,7 @@ theorem overlap_with_two_subgroup_eq {G : Type*} [Group G] [Finite G]
     (hTS : T ≤ S) (hS : S ≤ Q ⊔ T) (htwoS : IsPGroup 2 S) :
     P ⊓ S = T := by
   have hbot : (P ⊓ S) ⊓ Q = ⊥ :=
-    two_subgroup_of_odd_eq_bot ((P ⊓ S) ⊓ Q) (P ⊓ Q)
+    two_in_odd_eq_bot ((P ⊓ S) ⊓ Q) (P ⊓ Q)
       (htwoS.to_le (inf_le_left.trans inf_le_right)) hodd
       (le_inf (inf_le_left.trans inf_le_left) inf_le_right)
   apply le_antisymm _ (le_inf hTP hTS)
@@ -71,7 +72,7 @@ theorem complement_normalizer_alternative {G : Type*} [Group G] [Finite G]
   have htwoT : IsPGroup 2 T := htwoS.to_le hTS
   have hdisjointT : Disjoint T Q := by
     apply disjoint_iff.mpr
-    exact two_subgroup_of_odd_eq_bot (T ⊓ Q) (P ⊓ Q)
+    exact two_in_odd_eq_bot (T ⊓ Q) (P ⊓ Q)
       (htwoT.to_le inf_le_left) hodd (le_inf (inf_le_left.trans hTP) inf_le_right)
   have hfixedBase : fixed ≤ base := le_inf (inf_le_left.trans inf_le_right) inf_le_right
   have hcentral : T ≤ Subgroup.centralizer (fixed : Set G) := by
@@ -121,7 +122,7 @@ theorem complement_normal_of_small_index {G : Type*} [Group G] [Finite G]
     exact hcenter.trans (Subgroup.card_le_card_group _)
   have hdisjoint : Disjoint T Q := by
     apply disjoint_iff.mpr
-    exact two_subgroup_of_odd_eq_bot (T ⊓ Q) (P ⊓ Q)
+    exact two_in_odd_eq_bot (T ⊓ Q) (P ⊓ Q)
       ((htwoX.to_le hTX).to_le inf_le_left) hodd
       (le_inf (inf_le_left.trans hTP) inf_le_right)
   have hnormalizerCard := relativeNormalizer_card Q T X hnormalizes hdisjoint hTX hX

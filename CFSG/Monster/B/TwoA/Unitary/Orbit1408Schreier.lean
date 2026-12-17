@@ -64,9 +64,9 @@ theorem tauWord_smul
 theorem tauEdge_spec
     {i k : ℕ} (hi : i < 1408) (hk : k < 17) :
     tauEdge i k < 1408 ∧ tauP (tauEdge i k) = genUL k • tauP i := by
-  rw [← tauCert_size] at hi ⊢
-  obtain ⟨hj, e⟩ := natCertOK_edge tauCert_ok hi hk
-  exact ⟨hj, by rw [tauP, e, genUL_act k hk _ (natCertOK_valid tauCert_ok hi)]⟩
+  rw [← CertificateChecks.Orb14.tau_size] at hi ⊢
+  obtain ⟨hj, e⟩ := natCertOK_edge CertificateChecks.Orb14.tau_ok hi hk
+  exact ⟨hj, by rw [tauP, e, genUL_act k hk _ (natCertOK_valid CertificateChecks.Orb14.tau_ok hi)]⟩
 
 @[expose] def schreierElt
     (i k : ℕ) : Usig := (tauWord i)⁻¹ * (genUL k)⁻¹ * tauWord (tauEdge i k)

@@ -2,10 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.LocDblRank
 import all CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate318001
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Sporadic.HS
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKHS
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKRank
 
 public section
 
@@ -15,14 +16,10 @@ open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.Sporadic.SmallF2
 open CFSG.Blueprint.NativeSporadic (Carrier)
 open CFSG.Sporadic.HS.Native (hsData)
 
-theorem hs_rank_check :
-    CFSG.QuasithinUnique.Lin2.RankCert.ElemAbelianLt ↥(J hsData) 32 :=
-  Certificates.certificate318001
-
 theorem elemAbelianBound_HS_group :
     ElemAbelianBound ↥(J hsData) 16 := by
   intro E hE
-  have hlt := hs_rank_check E hE
+  have hlt := QuasithinUnique.Lin2.hs_group_rank E hE
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (CFSG.Open.IsElemAbelian.isPGroup hE)
   rw [hm] at hlt ⊢
   have h4 : m ≤ 4 := by

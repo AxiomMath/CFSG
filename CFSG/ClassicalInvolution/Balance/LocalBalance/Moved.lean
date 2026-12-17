@@ -91,22 +91,6 @@ theorem commute_of_isComponent_centralizer {f d : X}
   exact congrArg Subtype.val this
 
 omit [Finite X] in
-theorem exists_noncomm_of_isQuasisimple {L : Subgroup X} (hL : IsQuasisimple L) :
-    ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x := by
-  obtain ⟨-, -, a, b, hab⟩ := hL
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨x, x.2, y, y.2, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  exact congrArg _ (Subtype.ext h)
-
-theorem commute_of_isComponent_of_ne {K K' : Subgroup X} (hK : IsComponent K)
-    (hK' : IsComponent K') (hne : K ≠ K') : ∀ x ∈ K, ∀ y ∈ K', x * y = y * x := fun _ hx y hy =>
-  (Subgroup.mem_centralizer_iff.mp
-    (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-      ((distinct_components_commute hK hK').resolve_left hne) hx) y hy).symm
-
-omit [Finite X] in
 theorem commute_of_central_displacement {L : Subgroup X} (hL : IsQuasisimple L) {d : X}
     (hdn : ∀ h, d * h * d⁻¹ ∈ L ↔ h ∈ L)
     (hc : ∀ x ∈ L, ∀ w ∈ L, w * (x⁻¹ * (d * x * d⁻¹)) = (x⁻¹ * (d * x * d⁻¹)) * w) :
@@ -197,7 +181,7 @@ theorem commute_of_moved {L : Subgroup X} (hL : IsComponent L) {f : X} (hf2 : f 
           _ = x * (w * (f * x * f⁻¹)) := by rw [hcomm w hw _ hx'']
           _ = x * w * (f * x * f⁻¹) := by group
       exact mul_right_cancel e3
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_isQuasisimple hL.1
+    obtain ⟨a, ha, b, hb, hab⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hL.1
     exact hab (hall a ha b hb).symm
   have hdL : conjSub d L = L := by
     rcases hdisj with h | h

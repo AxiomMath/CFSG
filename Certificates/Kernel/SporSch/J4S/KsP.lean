@@ -6,6 +6,9 @@ public import Certificates.Kernel.SporSch.J4S.NoCPBase
 public import Certificates.Kernel.J4Q.Mat
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -27,9 +30,6 @@ theorem matChecks_of (h : CFSG.Sporadic.J4.MatFacts) :
     h.ab1, h.cinv, h.z43, h.z1, h.formA, h.formB]
   decide
 
-theorem band_eq (a b : Bool) : (a && b) = Bool.rec (motive := fun _ => Bool) false b a := by
-  cases a <;> rfl
-
 theorem vmul_eq (v : Nat) (X : Array Nat) : O.vmul v X = vecMulN 112 X v := rfl
 
 @[expose] def Enc (X : Array Nat) (P : Nat) : Prop := WfN X ∧ encN X = P
@@ -38,7 +38,7 @@ theorem sqK_eq : ∀ {xs : List (Array Nat)} {ps : List Nat}, List.Forall₂ Enc
     xs.all (CFSG.Sporadic.GLQ.sqOK O) = sqK ps
   | [], [], _ => rfl
   | X :: xs, P :: ps, List.Forall₂.cons hX h => by
-    rw [List.all_cons, sqK_eq h, band_eq]
+    rw [List.all_cons, sqK_eq h, CFSG.and_bAnd]
     have m := mul_enc J4Real.hK hX.1 hX.1
     have e : CFSG.Sporadic.GLQ.sqOK O X = Nat.beq (mulJ c rm P P) one := by
       change (O.mul X X == idRows 112) = _
@@ -52,7 +52,7 @@ theorem commK_eq {X : Array Nat} {P : Nat} (hX : Enc X P) :
       xs.all (O.commOK X) = commK P ps
   | [], [], _ => rfl
   | Y :: xs, Q :: ps, List.Forall₂.cons hY h => by
-    rw [List.all_cons, commK_eq hX h, band_eq]
+    rw [List.all_cons, commK_eq hX h, CFSG.and_bAnd]
     have m1 := mul_enc J4Real.hK hX.1 hY.1
     have m2 := mul_enc J4Real.hK hY.1 hX.1
     have e : O.commOK X Y = Nat.beq (mulJ c rm P Q) (mulJ c rm Q P) := by
@@ -65,7 +65,7 @@ theorem commsK_eq : ∀ {xs : List (Array Nat)} {ps : List Nat}, List.Forall₂ 
     O.commsOK xs = commsK ps
   | [], [], _ => rfl
   | X :: xs, P :: ps, List.Forall₂.cons hX h => by
-    rw [Ops.commsOK, commK_eq hX h, commsK_eq h, band_eq]
+    rw [Ops.commsOK, commK_eq hX h, commsK_eq h, CFSG.and_bAnd]
     rfl
 
 theorem appBK_eq : ∀ {xs : List (Array Nat)} {ps : List Nat}, List.Forall₂ Enc xs ps →
@@ -77,12 +77,12 @@ theorem appBK_eq : ∀ {xs : List (Array Nat)} {ps : List Nat}, List.Forall₂ E
       (Bool.rec (motive := fun _ => Nat) v (vecJ rm v P) (Nat.beq (n % 2) 1))
     have h2 : n % 2 < 2 := Nat.mod_lt _ (by omega)
     by_cases h1 : n % 2 = 1
-    · rw [h1, beq_iff.2 rfl]
+    · rw [h1, CFSG.beq_eq_true.2 rfl]
       congr 1
       rw [Ops.app, Ops.app, vmul_eq]
-      rw [vec_enc J4Real.hK hX.1, hX.2]
+      rw [SporSch.J4B.vec_enc' J4Real.hK hX.1, hX.2]
     · have h0 : n % 2 = 0 := by omega
-      rw [h0, beqF (by omega : (0 : Nat) ≠ 1)]
+      rw [h0, CFSG.KC.SlpM.chk_beq_false (by omega : (0 : Nat) ≠ 1)]
       rfl
 
 theorem hU : List.Forall₂ Enc (List.ofFn fun j : Fin 11 => (Un j).1) UL := by
@@ -124,7 +124,7 @@ theorem ke_get {i k : Nat} (hi : i < 11385) (hk : k < 2) :
     unpackW_get hk]
 
 theorem kw_eq : O.vmul ksetVectors[0]! Zn.1 = kw := by
-  rw [vmul_eq, vec_enc J4Real.hK pZ.1.1, pZ.1.2, kv_eq, tabA_get (by omega)]
+  rw [vmul_eq, SporSch.J4B.vec_enc' J4Real.hK pZ.1.1, pZ.1.2, kv_eq, tabA_get (by omega)]
   rfl
 
 theorem facts : (rootCheck = true)
@@ -149,8 +149,8 @@ theorem facts : (rootCheck = true)
     obtain ⟨r2, r3⟩ := (bAnd_iff (Nat.beq (vecJ rm rootBits (R 2)) rootBits)
       (Nat.beq (vecJ rm rootBits (E 1)) rootBits)).1 r
     unfold rootCheck
-    rw [vmul_eq, vmul_eq, vmul_eq, vec_enc J4Real.hK pX.1.1, vec_enc J4Real.hK pY.1.1,
-      vec_enc J4Real.hK pZ.1.1, pX.1.2, pY.1.2, pZ.1.2, beq_iff.1 r1, beq_iff.1 r2, beq_iff.1 r3]
+    rw [vmul_eq, vmul_eq, vmul_eq, SporSch.J4B.vec_enc' J4Real.hK pX.1.1, SporSch.J4B.vec_enc' J4Real.hK pY.1.1,
+      SporSch.J4B.vec_enc' J4Real.hK pZ.1.1, pX.1.2, pY.1.2, pZ.1.2, CFSG.beq_eq_true.1 r1, CFSG.beq_eq_true.1 r2, CFSG.beq_eq_true.1 r3]
     simp
   · unfold colsCheck
     rw [List.all_eq_true]
@@ -170,34 +170,34 @@ theorem facts : (rootCheck = true)
     rw [sq_ok, comm_ok, ker_ok]
     rfl
   · rw [kw_eq]
-    exact blt_iff.1 ksw
+    exact CFSG.blt_eq_true.1 ksw
   · intro i hi
     have hi' : i < 11385 := hi
-    have h := slice_spec (k := 1024) (S := 12) (by omega) J4KSV.all i (by omega)
+    have h := CFSG.KC.D4K.forall_of_slices (k := 1024) (S := 12) (by omega) J4KSV.all i (by omega)
     unfold ksK at h
-    rw [bIf_t (blt_iff.2 hi')] at h
+    rw [CFSG.q125bIfT (CFSG.blt_eq_true.2 hi')] at h
     obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h
-    have l2 := blt_iff.1 h2
-    have l4 := blt_iff.1 h4
+    have l2 := CFSG.blt_eq_true.1 h2
+    have l4 := CFSG.blt_eq_true.1 h4
     have vx : O.vmul ksetVectors[i]! Xn.1 = vecJ rm (J4KV.T i) (R 1) := by
-      rw [vmul_eq, vec_enc J4Real.hK pX.1.1, pX.1.2, kv_eq, tabA_get hi']
+      rw [vmul_eq, SporSch.J4B.vec_enc' J4Real.hK pX.1.1, pX.1.2, kv_eq, tabA_get hi']
     have vy : O.vmul ksetVectors[i]! Yn.1 = vecJ rm (J4KV.T i) (R 2) := by
-      rw [vmul_eq, vec_enc J4Real.hK pY.1.1, pY.1.2, kv_eq, tabA_get hi']
+      rw [vmul_eq, SporSch.J4B.vec_enc' J4Real.hK pY.1.1, pY.1.2, kv_eq, tabA_get hi']
     rw [vx, vy, kw_eq, ke_get hi' (by omega), ke_get hi' (by omega), ksetSize, kv_eq,
       tabA_get hi', tabA_get l2, tabA_get l4]
-    refine ⟨blt_iff.1 h1, l2, beq_iff.1 h3, l4, beq_iff.1 h5, fun e => ?_⟩
-    rw [e, beq_iff.2 rfl] at h6
+    refine ⟨CFSG.blt_eq_true.1 h1, l2, CFSG.beq_eq_true.1 h3, l4, CFSG.beq_eq_true.1 h5, fun e => ?_⟩
+    rw [e, CFSG.beq_eq_true.2 rfl] at h6
     exact absurd h6 (by decide)
   · rw [bindW_sound J4X.bind, bindW_sound J4XI.bind]
     change comp11 (unpack11 J4X) (unpack11 J4XI) = _
-    rw [comp_eq, CFSG.KS.SporSch.C11.id_eq, beq_iff.1 cx]
+    rw [comp_eq, CFSG.KS.SporSch.C11.id_eq, CFSG.beq_eq_true.1 cx]
   · rw [bindW_sound J4Y.bind, bindW_sound J4YI.bind]
     change comp11 (unpack11 J4Y) (unpack11 J4YI) = _
-    rw [comp_eq, CFSG.KS.SporSch.C11.id_eq, beq_iff.1 cy]
+    rw [comp_eq, CFSG.KS.SporSch.C11.id_eq, CFSG.beq_eq_true.1 cy]
 
 end CertificateChecks.KernelSporSch.J4KsP
 

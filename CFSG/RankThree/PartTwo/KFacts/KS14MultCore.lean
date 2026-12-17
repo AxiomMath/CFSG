@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,36 +15,6 @@ open scoped commutatorElement
 section Transfer
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem pow_index_eq_one_of_isPerfect [Group.IsPerfect X] (P : Subgroup X)
-    (hP : ∀ a b : P, a * b = b * a) {z : X} (hzc : z ∈ Subgroup.center X) :
-    z ^ P.index = 1 := by
-  have hkey : ∀ (k : ℕ) (g₀ : X), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
-    intro k g₀ _
-    have hc : z ^ k * g₀ = g₀ * z ^ k :=
-      ((Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hzc k)) g₀).symm
-    rw [mul_assoc, hc, ← mul_assoc, inv_mul_cancel, one_mul]
-  have h1 := MonoidHom.transfer_eq_pow (Group.Abelianization.of : P →* Group.Abelianization P) z hkey
-  have h2 : MonoidHom.transfer (Group.Abelianization.of : P →* Group.Abelianization P) z = 1 := by
-    have hle : commutator X ≤
-        (MonoidHom.transfer (Group.Abelianization.of : P →* Group.Abelianization P)).ker := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro a _ b _
-      rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-      exact mul_comm _ _
-    rw [Group.IsPerfect.commutator_eq_top] at hle
-    exact hle (Subgroup.mem_top z)
-  rw [h2] at h1
-  have hmem : (⟨z ^ P.index, MonoidHom.transfer_eq_pow_aux z hkey⟩ : P) ∈
-      commutator P := by
-    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
-    exact h1.symm
-  have hcomm : commutator P = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _
-    exact Subgroup.mem_centralizer_iff.mpr fun b _ => hP b a
-  rw [hcomm, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
 
 omit [Finite X] in
 theorem sylow_comm_of_isCyclic_map {Z : Subgroup X} [Z.Normal] (hZc : Z ≤ Subgroup.center X)
@@ -71,7 +44,7 @@ theorem eq_bot_of_isPerfect_of_sylow_comm [Group.IsPerfect X] {Z : Subgroup X} [
   have hzo : orderOf z = p := by
     rw [← hz, Subgroup.orderOf_mk]
   obtain ⟨P⟩ : Nonempty (Sylow p X) := inferInstance
-  have hpow := pow_index_eq_one_of_isPerfect (P : Subgroup X) (h p hp hpZ P) (hZc hzZ)
+  have hpow := pow_index_eq_one_of_central_of_perfect (P : Subgroup X) (h p hp hpZ P) (hZc hzZ)
   have hdvd := orderOf_dvd_of_pow_eq_one hpow
   rw [hzo] at hdvd
   exact P.not_dvd_index hdvd
@@ -138,34 +111,6 @@ section FivePart
 
 variable {X : Type} [Group X]
 
-omit [Group X] in
-theorem pow_conj_eq_of_conj_eq {G : Type*} [Group G] {x y c : G} (hc : ∀ g : G, g * c = c * g)
-    (hxy : x * y * x⁻¹ = c * y) (n : ℕ) : x ^ n * y * (x ^ n)⁻¹ = c ^ n * y := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc x ^ (n + 1) * y * (x ^ (n + 1))⁻¹ = x * (x ^ n * y * (x ^ n)⁻¹) * x⁻¹ := by group
-      _ = x * (c ^ n * y) * x⁻¹ := by rw [ih]
-      _ = c ^ n * (x * y * x⁻¹) := by
-          have hcn : ∀ g : G, g * c ^ n = c ^ n * g := fun g => (Commute.pow_right (hc g) n).eq
-          rw [← mul_assoc, hcn x]
-          group
-      _ = c ^ (n + 1) * y := by rw [hxy, pow_succ, mul_assoc]
-
-theorem commute_of_mem_closure {G : Type*} [Group G] {T : Set G}
-    (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) {u v : G} (hu : u ∈ Subgroup.closure T)
-    (hv : v ∈ Subgroup.closure T) : u * v = v * u := by
-  have h1 : Subgroup.closure T ≤ Subgroup.centralizer T := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    exact Subgroup.mem_centralizer_iff.mpr fun b hb => hT b hb a ha
-  have h2 : Subgroup.closure T ≤ Subgroup.centralizer ({u} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.mp (h1 hu) a ha
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (h2 hv)).symm
-
 theorem sylow_five_comm_of_witness [Finite X] {S : Type} [Group S] {Z : Subgroup X} [Z.Normal]
     (hZc : Z ≤ Subgroup.center X) (e : X ⧸ Z ≃* S) {x y g : S} (hx5 : x ^ 5 = 1)
     (hxy : x * y = y * x) (hgx : g * x * g⁻¹ = x ^ 4) (hgy : g * y * g⁻¹ = x ^ 3 * y)
@@ -215,7 +160,7 @@ theorem sylow_five_comm_of_witness [Finite X] {S : Type} [Group S] {Z : Subgroup
   have hconj : x' * y' * x'⁻¹ = c * y' := by rw [hcdef]; group
   have hx5' : x' ^ 5 ∈ Z := by rw [← hπk, map_pow, hx', hx5]
   have hc5 : c ^ 5 = 1 := by
-    have h1 := pow_conj_eq_of_conj_eq hcc hconj 5
+    have h1 := conj_pow_scalar hcc hconj 5
     rw [← hcen _ hx5' y', mul_assoc, mul_inv_cancel, mul_one] at h1
     have := congrArg (· * y'⁻¹) h1
     simpa using this.symm
@@ -231,7 +176,7 @@ theorem sylow_five_comm_of_witness [Finite X] {S : Type} [Group S] {Z : Subgroup
   have hgy' : g' * y' * g'⁻¹ = x' ^ 3 * y' * z₂ := by rw [hz₂]; group
   have hc4 : c = c ^ 4 := by
     have h1 : g' * c * g'⁻¹ = c := by rw [hcc g', mul_assoc, mul_inv_cancel, mul_one]
-    have h4 := pow_conj_eq_of_conj_eq hcc hconj 4
+    have h4 := conj_pow_scalar hcc hconj 4
     have hcc4 : ∀ v : X, v * c ^ 4 = c ^ 4 * v := fun v => (Commute.pow_right (hcc v) 4).eq
     have hA : ∀ a : X, (g' * x' * g'⁻¹) * a * (g' * x' * g'⁻¹)⁻¹ = x' ^ 4 * a * (x' ^ 4)⁻¹ := by
       intro a
@@ -295,7 +240,7 @@ theorem sylow_five_comm_of_witness [Finite X] {S : Type} [Group S] {Z : Subgroup
   intro a b
   have ha : s' * a * s'⁻¹ ∈ P' := ⟨a, a.2, by simp [MulAut.conj_apply]⟩
   have hb : s' * b * s'⁻¹ ∈ P' := ⟨b, b.2, by simp [MulAut.conj_apply]⟩
-  have h := commute_of_mem_closure hTcomm (hP'T ha) (hP'T hb)
+  have h := closure_comm hTcomm (hP'T ha) (hP'T hb)
   apply Subtype.ext
   have h' : s' * ((a : X) * b) * s'⁻¹ = s' * ((b : X) * a) * s'⁻¹ := by
     calc s' * ((a : X) * b) * s'⁻¹ = (s' * a * s'⁻¹) * (s' * b * s'⁻¹) := by group

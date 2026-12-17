@@ -66,7 +66,7 @@ theorem exists_sylow_projectiveSL_sd (hF4 : Nat.card F % 4 = 3) :
   have hPt2 : IsPGroup 2 Pt := IsPGroup.of_card hcard
   have hAut : IsPGroup 2 (MulAut ↥Pt) := isPGroup_mulAut_of_semidihedral hm2 hhord ht2 hconj
   have hD3 : ∀ d ∈ scalars 3 F, d ^ 3 = 1 := fun d hd =>
-    SteinbergBQ.PrimeLinearThree.pow_three_eq_one_of_mem_scalars hd
+    LocalAnalysis.SteinbergCD.scalars_pow_three hd
   have hinj : Set.InjOn (QuotientGroup.mk' (scalars 3 F)) (Pt : Set _) :=
     injOn_mk'_of_isPGroup_two hD3 hPt2
   let e : ↥Pt ≃* ↥(Pt.map (QuotientGroup.mk' (scalars 3 F))) :=
@@ -119,7 +119,7 @@ theorem exists_sylow_SUgram_sd (hU : UnitaryFieldData p 1 K) (hp2 : p ≠ 2) (h1
   set D := (StatedScalars (Fin 3) K).subgroupOf (SUgram hU.bar (1 : Matrix (Fin 3) (Fin 3) K))
     with hD
   have hmodels := odd_unitary_three_exact_coordinate_and_Sylow_models hU hp2 (G₀ := 1)
-    (bar_one_apply' hU) hdet D le_rfl
+    (SteinbergCD.bar_one_apply hU) hdet D le_rfl
   obtain ⟨-, -, -, -, -, h1part⟩ := hmodels
   obtain ⟨⟨z, hz⟩, ⟨M, hM⟩, hall⟩ := h1part h1
   obtain ⟨u, τ, -, -, hou, hτ2, hτu, -, -, -, -, hinj, hWbar2, hWbarcard⟩ := hall M hM z hz

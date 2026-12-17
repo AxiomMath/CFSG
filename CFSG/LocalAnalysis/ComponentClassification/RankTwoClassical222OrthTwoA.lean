@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Orth
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222SpBC
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -127,6 +128,7 @@ theorem rank_le_rank_add_mul_cTwoX (hQ : Q.polarBilin.Nondegenerate) {N : Matrix
   have h1 : N.rank ≤ finrank K (H.map f.mulVecLin) + 2 := by
     have h2 := Submodule.finrank_mono hcov
     have h3 := Submodule.finrank_add_le_finrank_add_finrank (H.map f.mulVecLin) R
+    rw [← Matrix.finrank_range_mulVecLin]
     exact h2.trans (h3.trans (by omega))
   have hHN : H.map f.mulVecLin ≤ LinearMap.range N.mulVecLin := by
     rintro _ ⟨v, hv, rfl⟩
@@ -164,13 +166,13 @@ theorem rank_le_rank_add_mul_cTwoX (hQ : Q.polarBilin.Nondegenerate) {N : Matrix
       (Submodule.span K {f *ᵥ z 0})
     rw [hdisj, finrank_bot, add_zero, finrank_span_singleton hfz0] at h5
     have h6 := Submodule.finrank_mono hle
-    unfold Matrix.rank
+    rw [← Matrix.finrank_range_mulVecLin]
     omega
   omega
 
 omit [CharP K 2] in
 theorem rank_cTwoX_le (a b : ι → K) : (cTwoX Q a b).rank ≤ 2 := by
-  unfold Matrix.rank
+  rw [← Matrix.finrank_range_mulVecLin]
   have h : LinearMap.range (cTwoX Q a b).mulVecLin ≤ Submodule.span K (Set.range ![a, b]) := by
     rintro _ ⟨v, rfl⟩
     rw [Matrix.mulVecLin_apply, cTwoX_mulVec]
@@ -186,18 +188,6 @@ section Groups
 
 variable {G : Type} [Group G] {A : Subgroup G} {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
   [Finite K] [CharP K 2] {Q : QuadraticForm K (ι → K)}
-
-omit [CharP K 2] in
-theorem eq_one_of_units_of_card_eq_two (hK : Nat.card K = 2) (c : Kˣ) : c = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  by_contra hc
-  have hc' : (c : K) ≠ 1 := fun h => hc (Units.ext h)
-  have h3 : ({(c : K), 0, 1} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [c.ne_zero, hc']), Finset.card_pair zero_ne_one]
-  have h4 := Finset.card_le_univ ({(c : K), 0, 1} : Finset K)
-  rw [h3, Fintype.card_eq_nat_card, hK] at h4
-  omega
 
 theorem noPairOrbit_typeA_orth_two (Q : QuadraticForm K (ι → K)) (q : (ι → K) → K)
     (hq : ⇑Q = q) (hQ : Q.polarBilin.Nondegenerate)
@@ -259,7 +249,7 @@ theorem noPairOrbit_typeA_orth_two (Q : QuadraticForm K (ι → K)) (q : (ι →
     have hrkS : ∀ c : Kˣ, commRank (M * S * Matrix.GeneralLinearGroup.scalar ι c) ≠
         commRank S := by
       intro c
-      rw [eq_one_of_units_of_card_eq_two hK c, map_one, mul_one]
+      rw [unit_eq_one_of_card_two hK c, map_one, mul_one]
       have h1 : commRank S ≤ 2 := by
         rw [hS, commRank_unipGL hE one_ne_zero]
         exact rank_cTwoX_le _ _

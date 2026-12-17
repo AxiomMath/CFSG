@@ -9,6 +9,10 @@ public import CFSG.LieType.Chevalley.RootCommutator
 public import CFSG.LieType.Steinberg.CentralExt.TrialityClosed
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIBInner
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIBTriPairAux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -125,11 +129,11 @@ theorem rckTriP_pair
   have ha1 : a ≠ 1 := by
     intro h
     have h' : (a : ModGL d4 F) = 1 := congrArg (fun g : C0 => (g : ModGL d4 F)) h
-    exact pinnedX_one_ne_one (τ := d4) (K := F) θ4 h'
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_ne_one (τ := d4) (K := F) θ4 h'
   have hy1 : y0 ≠ 1 := by
     intro h
     have h' : (y0 : ModGL d4 F) = 1 := congrArg (fun g : C0 => (g : ModGL d4 F)) h
-    exact pinnedX_one_ne_one (τ := d4) (K := F) β4 h'
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_ne_one (τ := d4) (K := F) β4 h'
   have hθβ_ne : θ4 ≠ β4 := by decide
   have haney : a ≠ y0 := fun h =>
     rckTriP_pinnedX_ne F (congrArg (fun g : C0 => (g : ModGL d4 F)) h)
@@ -207,7 +211,7 @@ theorem rckTriP_pair
       exact e.symm_apply_apply g
     rw [hxg]; exact hg
   have hX_theta : (twistedDatum σ).rootGroup θ = Subgroup.zpowers x := by
-    have hxord : orderOf x = 2 := rckTriP_orderOf_eq_two hx1 hx2
+    have hxord : orderOf x = 2 := GH74.GLS.SP.Local.orderOf_two_of hx1 hx2
     have hle : Subgroup.zpowers x ≤ (twistedDatum σ).rootGroup θ :=
       Subgroup.zpowers_le.mpr hxθ
     have hcard : Nat.card ((twistedDatum σ).rootGroup θ) ≤ Nat.card (Subgroup.zpowers x) := by
@@ -319,18 +323,18 @@ theorem rckTriP_pair
       exact hVe ⟨v, hv, rfl⟩
     obtain ⟨w, hw, hwe⟩ := Subgroup.mem_map.mp hv'
     rwa [e.injective hwe] at hw
-  have hxord : orderOf x = 2 := rckTriP_orderOf_eq_two hx1 hx2
+  have hxord : orderOf x = 2 := GH74.GLS.SP.Local.orderOf_two_of hx1 hx2
   have hVcentral : FourGroup.kleinFourOf x y hx2 hy2' hxy' ≤
       pCoreOf 2 (Subgroup.centralizer ({x} : Set (twistedGroup σ))) := by
-    rwa [← ggNormalizer_zpowers_eq_centralizer hxord, ← hX_theta]
+    rwa [← normalizer_zpowers_eq_centralizer hxord, ← hX_theta]
   have hQ : ⁅pCoreOf 2 (Subgroup.centralizer ({x} : Set (twistedGroup σ))),
       pCoreOf 2 (Subgroup.centralizer ({x} : Set (twistedGroup σ)))⁆ ≤ Subgroup.zpowers x := by
     have h := rckTriC_hQ σ hF
-    rwa [hX_theta, ggNormalizer_zpowers_eq_centralizer hxord] at h
+    rwa [hX_theta, normalizer_zpowers_eq_centralizer hxord] at h
   have hI : GGRootInnerAt (MulAut.conj : twistedGroup σ →* MulAut (twistedGroup σ)).range
       ((Subgroup.zpowers x).map (MulAut.conj : twistedGroup σ →* MulAut (twistedGroup σ))) := by
     have hker : (MulAut.conj : twistedGroup σ →* MulAut (twistedGroup σ)).ker ≤
-        Subgroup.center (twistedGroup σ) := by rw [rckTriP_ker_conj]
+        Subgroup.center (twistedGroup σ) := by rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
     have h := CFSG.StandardType.LieKnownR2.TriD4.ggRootInnerAt_triD4 hF
       (MulAut.conj : twistedGroup σ →* MulAut (twistedGroup σ)) hker hLong_θ 1
     have hgg : ggRootSub (twistedDatum σ)

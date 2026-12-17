@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarCommutant
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QTrv
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -149,7 +151,7 @@ theorem prod_twisted_commutant {m : ℕ} (hm : 2 ≤ m) (σ : E →+* E) {t₀ :
         (Pi.single i (t * (g w).1 j), Pi.single j (-σ t * (g w).2 i)) := by
     intro i j hij t w
     have h1 := hT i j hij t w
-    rw [transvection_mulVec, transvection_mulVec, transvection_mulVec, transvection_mulVec] at h1
+    rw [nat_transvection_mulVec, nat_transvection_mulVec, nat_transvection_mulVec, nat_transvection_mulVec] at h1
     have h2 : (w.1 + Pi.single i (t * w.1 j), w.2 + Pi.single j (-σ t * w.2 i)) =
         w + (Pi.single i (t * w.1 j), Pi.single j (-σ t * w.2 i)) := by ext <;> simp
     have h3 : ((g w).1 + Pi.single i (t * (g w).1 j), (g w).2 + Pi.single j (-σ t * (g w).2 i)) =

@@ -8,6 +8,10 @@ public import CFSG.Quasithin.Background.HSU3Defs
 public import CFSG.Quasithin.EmptyFaithful.A38c4Num
 public import CFSG.Quasithin.EmptyFaithful.A38c4G2Center
 import CFSG.Quasithin.EmptyFaithful.R3c6Psl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -15,36 +19,13 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Quasithin
 
 namespace CFSG.Quasithin.A318Excl
 
-private theorem bijective_of_surjective_of_simple {Γ Q : Type*} [Group Γ] [Group Q]
-    [IsSimpleGroup Γ] [Nontrivial Q] (π : Γ →* Q) (hπ : Function.Surjective π) :
-    Function.Bijective π := by
-  refine ⟨(MonoidHom.ker_eq_bot_iff π).mp ?_, hπ⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal π.ker with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, hx⟩ := exists_ne (1 : Q)
-    obtain ⟨g, rfl⟩ := hπ x
-    exact hx (MonoidHom.mem_ker.mp (h ▸ Subgroup.mem_top g))
-
-private theorem psl3_data {X : Type} [Group X] {r e : ℕ} (h : IsPSL 3 r e X) :
-    Finite X ∧ IsSimpleGroup X ∧ r.Prime ∧ 1 ≤ e ∧
-      Nat.card X * Nat.gcd 3 (r ^ e - 1) =
-        (r ^ e) ^ 3 * (((r ^ e) ^ 2 - 1) * ((r ^ e) ^ 3 - 1)) :=
-  CFSG.Quasithin.R3c6.psl3Data h
-
-private theorem psu3_data {X : Type} [Group X] {r e : ℕ} (h : IsPSU 3 r e X) :
-    Finite X ∧ IsSimpleGroup X ∧ r.Prime ∧ 1 ≤ e ∧
-      Nat.card X * Nat.gcd 3 (r ^ e + 1) =
-        (r ^ e) ^ 3 * (((r ^ e) ^ 2 - 1) * ((r ^ e) ^ 3 + 1)) :=
-  CFSG.Quasithin.R3c6.psu3Data h
-
 private theorem card_center_statedSL3 {K : Type} [Field K] [Finite K] :
     Nat.card (Subgroup.center ↥(StatedSL 3 K)) = Nat.gcd (Nat.card K - 1) 3 := by
   rw [← Nat.card_congr (Subgroup.centerCongr (specialLinearGroupEquivStatedSL 3 K)).toEquiv,
     Nat.card_congr
       (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (R := K) (0 : Fin 3)).toEquiv]
   simp only [Fintype.card_fin]
-  exact CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd 3
+  exact natCard_rootsOfUnity_eq_gcd 3
 
 private theorem center_le_scalars_of_hasScalarCommutant {K : Type} [Field K]
     {Γ : Subgroup (GL (Fin 3) K)} (hΓ : CFSG.Quasithin.H.HasScalarCommutant Γ) :
@@ -94,20 +75,10 @@ private theorem center_statedSU3_eq {K : Type} [Field K] [Finite K] {p f : ℕ} 
   · exact (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (n := 3) hK
       (by norm_num) hq).2
 
-private theorem exists_prime_pow_of_card_sq {K : Type} [Field K] [Finite K] {q : ℕ}
-    (hK : Nat.card K = q ^ 2) : ∃ p f : ℕ, p.Prime ∧ q = p ^ f := by
-  have := Fintype.ofFinite K
-  have h1 : IsPrimePow (q ^ 2) := by
-    rw [← hK, Nat.card_eq_fintype_card]
-    exact FiniteField.isPrimePow_card K
-  have h2 : IsPrimePow q := (isPrimePow_pow_iff (two_ne_zero)).mp h1
-  obtain ⟨p, f, hp, -, hpf⟩ := (isPrimePow_nat_iff q).mp h2
-  exact ⟨p, f, hp, hpf.symm⟩
-
 private theorem card_center_of_isSU3 {q : ℕ} {X : Type} [Group X] (h : IsSU3 q X) :
     Nat.card (Subgroup.center X) = Nat.gcd 3 (q + 1) := by
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := h
-  obtain ⟨p, f, hp, rfl⟩ := exists_prime_pow_of_card_sq hK
+  obtain ⟨p, f, hp, rfl⟩ := exists_char_pow_of_sq hK
   rw [Nat.card_congr (Subgroup.centerCongr φ).toEquiv, center_statedSU3_eq hp hK]
   exact (CFSG.LinearGroups.unitary_scalar_kernel hp hK (n := 3) (by norm_num)).2.2
 
@@ -135,10 +106,6 @@ theorem card_center_of_A318Case3Group {X : Type} [Group X] (h : A318Case3Group X
   · exact h6.2.1
   · exact h7.2.1
   · exact hM.2.1
-
-private theorem sixteen_le_two_pow_two_mul_of_two_le {n : ℕ} (hn : 2 ≤ n) : 16 ≤ 2 ^ (2 * n) := by
-  calc 16 = 2 ^ 4 := by norm_num
-    _ ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
 
 private theorem card_sp4_form {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
     Nat.card ↥(StatedSp 2 K) =
@@ -185,12 +152,12 @@ private theorem not_surjective_of_isPSLEps3 {G : Type} [Group G] [Nontrivial G] 
     ¬ Function.Surjective f := by
   intro hf
   cases s
-  · obtain ⟨-, hsimp, hr, he, heq⟩ := psu3_data (r := r) (e := e) h
-    have hb := @bijective_of_surjective_of_simple X G _ _ hsimp _ f hf
+  · obtain ⟨-, hsimp, hr, he, heq⟩ := R3c6.psu3Data (r := r) (e := e) h
+    have hb := @bijective_of_surjective_hom_of_simple X G _ _ hsimp _ f hf
     have hcard : Nat.card X = N := (Nat.card_congr (Equiv.ofBijective f hb)).trans hG
     exact hU (r ^ e) ⟨r, e, hr, he, rfl⟩ (by rw [← heq, hcard, mul_comm])
-  · obtain ⟨-, hsimp, hr, he, heq⟩ := psl3_data (r := r) (e := e) h
-    have hb := @bijective_of_surjective_of_simple X G _ _ hsimp _ f hf
+  · obtain ⟨-, hsimp, hr, he, heq⟩ := R3c6.psl3Data (r := r) (e := e) h
+    have hb := @bijective_of_surjective_hom_of_simple X G _ _ hsimp _ f hf
     have hcard : Nat.card X = N := (Nat.card_congr (Equiv.ofBijective f hb)).trans hG
     exact hL (r ^ e) ⟨r, e, hr, he, rfl⟩ (by rw [← heq, hcard, mul_comm])
 
@@ -199,7 +166,7 @@ private theorem center_statedSp_eq_bot {K : Type} [Field K] [CharP K 2] (n : ℕ
   rw [CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic,
     CFSG.ClassicalGroups.Symplectic.center_GLSymplectic_eq,
     ← CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic]
-  exact CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot n
+  exact SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot n
 
 end CFSG.Quasithin.A318Excl
 
@@ -213,7 +180,7 @@ theorem factA318Excl_holds : CFSG.Quasithin.Vol2.Ch11.SecA.FactA318Excl := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   obtain ⟨c, hc0, hc1⟩ := Vol2.KGNat.exists_ne_zero_ne_one (K := K) (by rw [hK]; omega)
-  have hy := A318Excl.sixteen_le_two_pow_two_mul_of_two_le hn
+  have hy := sixteen_le_two_pow_two_mul hn
   have hSp : Nontrivial ↥(StatedSp 2 K) := by
     rw [← Finite.one_lt_card_iff_nontrivial, A318Excl.card_sp4_form hK]
     exact A318Excl.one_lt_sp4_form hy

@@ -46,11 +46,11 @@ theorem j_le_centralizer_of_orthogonal {α β : Fin (Tag.rank .E7) → ℤ}
   refine sup_le ?_ ?_
   · rw [Subgroup.le_centralizer_iff]
     refine sup_le (hroot hα hβ h0) (hroot (IsRoot.neg hα) hβ ?_)
-    simpa only [iform_neg_left, neg_zero] using congrArg Neg.neg h0
+    simpa only [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, neg_zero] using congrArg Neg.neg h0
   · rw [Subgroup.le_centralizer_iff]
     refine sup_le (hroot hα (IsRoot.neg hβ) ?_) (hroot (IsRoot.neg hα) (IsRoot.neg hβ) ?_)
-    · simpa only [iform_neg_right, neg_zero] using congrArg Neg.neg h0
-    · simpa only [iform_neg_left, iform_neg_right, neg_neg] using h0
+    · simpa only [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, neg_zero] using congrArg Neg.neg h0
+    · simpa only [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, neg_neg] using h0
 
 theorem jn_le_l7 (i : Fin 7) : Jn i ≤ L7 := j_le_l7 (isRoot_single .E7 i)
 
@@ -112,7 +112,7 @@ theorem native_linearPair_mu_theta :
     ∃ W, LinearBlockStandardPair (ZMod 2) W (J mu) (J theta) := by
   apply E7FrameRoots.native_linearPair_of_roots (ZMod 2) isRoot_mu isRoot_theta
   left
-  rw [mu_eq_neg_sixStarRoot, theta_eq_thetaE7, E7Model.thetaE7_eq, iform_neg_left]
+  rw [mu_eq_neg_sixStarRoot, theta_eq_thetaE7, E7Model.thetaE7_eq, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst]
   change -iform (τ := .E7) E7FrameRoots.sixStarRoot
     (![2, 2, 3, 4, 3, 2, 1] : Fin (Tag.rank .E7) → ℤ) = 1
   rw [E7FrameRoots.corrected_auxiliary_root_pairings.2.2]

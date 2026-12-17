@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC32i
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -24,7 +25,7 @@ theorem psi_eq_of_mk_eq {V₂ : Subgroup G} [IsMulCommutative ↥V] (S : Setting
     ψ ⟨a, haX⟩ = ψ ⟨b, hbX⟩ := by
   have hq : (a : G)⁻¹ * b ∈ pCoreOf 2 H := by
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at hab
+      ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hab
     simpa using hab
   have htriv := pCoreOf_le_trivSub S S14 hq
   have h1 : ψ (⟨a, haX⟩⁻¹ * ⟨b, hbX⟩) = 1 := (hψ _).mpr htriv

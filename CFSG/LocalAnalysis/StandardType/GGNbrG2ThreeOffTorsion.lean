@@ -82,7 +82,7 @@ theorem ggNbrG2Off_conj_torsion
     have hconj : (g2Incl σ g₀ * y * (g2Incl σ g₀)⁻¹ : adjointGroup Tag.G2 K)
         = g2Incl σ (g₀ * y₀ * g₀⁻¹) := by
       rw [← hy₀, map_mul, map_mul, map_inv]
-    rw [hconj, coe_g2Incl, hc, baseChangeGL_rootDiagUnit]
+    rw [hconj, coe_g2Incl, hc, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     refine (CFSG.RankThree.Chevalley.rootDiagUnit_mem_torusTorsion_iff (L := K) 3 _).2 ?_
     funext i
     show (Units.map (fixSubfield σ).subtype.toMonoidHom (c i)) ^ 3 = 1

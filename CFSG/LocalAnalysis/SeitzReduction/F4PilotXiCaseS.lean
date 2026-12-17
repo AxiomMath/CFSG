@@ -122,7 +122,7 @@ theorem mem_normalizer_of_eta_conjugate {G : Type} [Group G] [Finite G] {L : Sub
   have hgL : L.map (MulAut.conj g⁻¹).toMonoidHom ≤ pieceSpan e := by
     rintro _ ⟨l, hl, rfl⟩
     have h1 := hLM hl
-    rw [mem_conjugate_iff_of_mul] at h1
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at h1
     simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using h1
   refine mem_normalizer_of_quotAut_map_eq hf hK e hgL ψ ?_
   rw [← map_coverConjugateQuotientCenterEquiv_symm g]
@@ -256,7 +256,7 @@ theorem false_of_xi_partner_inner_E6 {G : Type} [Group G] [Finite G] {L : Subgro
     rw [this]
     exact mul_mem hnN hg'N
   have hMeq : CFSG.conjugate (pieceSpan e) g⁻¹ = pieceSpan e := by
-    rw [conjugate_inv_eq_map]
+    rw [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj]
     exact (mem_normalizer_iff_map_conj_eq.1 hgN)
   exact hMC (by rw [hMeq]; exact h₀.1)
 
@@ -359,7 +359,7 @@ theorem false_of_xi_partner_inner_twistedE6 {G : Type} [Group G] [Finite G] {L :
     rw [this]
     exact mul_mem hnN hg'N
   have hMeq : CFSG.conjugate (pieceSpan e) g⁻¹ = pieceSpan e := by
-    rw [conjugate_inv_eq_map]
+    rw [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj]
     exact (mem_normalizer_iff_map_conj_eq.1 hgN)
   exact hMC (by rw [hMeq]; exact h₀.1)
 

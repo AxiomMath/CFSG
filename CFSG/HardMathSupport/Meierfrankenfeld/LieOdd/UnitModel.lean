@@ -6,7 +6,6 @@ public import CFSG.LieType.Steinberg.CentralExt.SUThreeField
 public import CFSG.LieType.Steinberg.CentralExt.PSUMultiplier
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore

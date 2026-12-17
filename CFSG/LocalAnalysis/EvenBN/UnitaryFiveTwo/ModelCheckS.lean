@@ -26,12 +26,12 @@ theorem mem_ZX₁sub_sup_X₃sub_sup_X₄sub_iff {g : SU52} :
       refine sup_le (sup_le ?_ ?_) ?_ <;> intro x hx
       · obtain ⟨a, b, ha, hx'⟩ := mem_x₁Sub.1 hx
         subst ha
-        exact ⟨mem_sup_left (mem_sup_left (mem_sup_left (ZX₁sub_le_X₁sub hx))),
+        exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (ZX₁sub_le_X₁sub hx))),
           by rw [hx']; rfl, by rw [hx']; rfl⟩
       · obtain ⟨a, hx'⟩ := mem_X₃sub.1 hx
-        exact ⟨mem_sup_left (mem_sup_right hx), by rw [hx']; rfl, by rw [hx']; rfl⟩
+        exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right hx), by rw [hx']; rfl, by rw [hx']; rfl⟩
       · obtain ⟨a, b, hx'⟩ := mem_X₄sub.1 hx
-        exact ⟨mem_sup_right hx, by rw [hx']; rfl, by rw [hx']; rfl⟩
+        exact ⟨Subgroup.mem_sup_right hx, by rw [hx']; rfl, by rw [hx']; rfl⟩
     exact hle hg
   · rintro ⟨hg, h0, h1⟩
     obtain ⟨a₁, b₁, a₂, a₃, a₄, b₄, g₁, g₂, g₃, g₄, e₁, e₂, e₃, e₄, rfl, k₂, k₁, -, -⟩ :=
@@ -41,9 +41,9 @@ theorem mem_ZX₁sub_sup_X₃sub_sup_X₄sub_iff {g : SU52} :
     rw [← k₂] at e₂
     rw [← k₁] at e₁
     rw [eq_one_of_x₂ e₂, mul_one]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (mem_x₁Sub.2 ⟨0, b₁, rfl, e₁⟩)))
-      (mem_sup_left (mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))))
-      (mem_sup_right (mem_X₄sub.2 ⟨a₄, b₄, e₄⟩))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_x₁Sub.2 ⟨0, b₁, rfl, e₁⟩)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))))
+      (Subgroup.mem_sup_right (mem_X₄sub.2 ⟨a₄, b₄, e₄⟩))
 
 theorem entry_commutator_eq_zero {e : SU52 → F4}
     (hadd : ∀ {g h : SU52}, g ∈ Ssub → h ∈ Ssub → e (g * h) = e g + e h)
@@ -84,7 +84,7 @@ theorem X₃sub_le_commutator_Ssub : X₃sub ≤ ⁅Ssub, Ssub⁆ := by
     rw [commutatorElement_def, inv_inv, inv_inv, h, hgm]
   rw [e]
   exact commutator_mem_commutator (inv_mem (hX₁ (x₁SU_mem _ _ _)))
-    (inv_mem (mem_sup_right (x₄SU_mem _ _ _)))
+    (inv_mem (Subgroup.mem_sup_right (x₄SU_mem _ _ _)))
 
 theorem ZX₄sub_le_commutator_Ssub : ZX₄sub ≤ ⁅Ssub, Ssub⁆ := by
   intro g hg
@@ -95,8 +95,8 @@ theorem ZX₄sub_le_commutator_Ssub : ZX₄sub ≤ ⁅Ssub, Ssub⁆ := by
     exact one_mem _
   · rw [show g = x₄SU 0 1 zero_one_rel from ext_mat hgm, ← commutator_x₂_x₃_eq]
     exact commutator_mem_commutator
-      (mem_sup_left (mem_sup_left (mem_sup_right (x₂SU_mem 1))))
-      (mem_sup_left (mem_sup_right (x₃SU_mem _)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₂SU_mem 1))))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₃SU_mem _)))
 
 theorem X₄sub_le_commutator_Ssub : X₄sub ≤ ⁅Ssub, Ssub⁆ := by
   have hX₁ : X₁sub ≤ Ssub := le_sup_left.trans (le_sup_left.trans le_sup_left)
@@ -108,7 +108,7 @@ theorem X₄sub_le_commutator_Ssub : X₄sub ≤ ⁅Ssub, Ssub⁆ := by
     exact commutator_x₁_x₂ (mat_x₁SU 1 F4.ω one_omega_rel) (mat_x₂SU α)
   have hcS : ⁅(x₁SU 1 F4.ω one_omega_rel)⁻¹, (x₂SU α)⁻¹⁆ ∈ ⁅Ssub, Ssub⁆ :=
     commutator_mem_commutator (inv_mem (hX₁ (x₁SU_mem _ _ _)))
-      (inv_mem (mem_sup_left (mem_sup_left (mem_sup_right (x₂SU_mem α)))))
+      (inv_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₂SU_mem α)))))
   set y := x₃SU (bar F4.ω * α) * ⁅(x₁SU 1 F4.ω one_omega_rel)⁻¹, (x₂SU α)⁻¹⁆ with hy
   have hym : mat y = x₄Mat α (F4.ω * α * bar α) := by
     rw [hy, mat_mul, mat_x₃SU, hcm, ← Matrix.mul_assoc, x₃Mat_mul, CharTwo.add_self_eq_zero,
@@ -149,8 +149,8 @@ theorem card_commutator_Ssub : Nat.card (⁅Ssub, Ssub⁆ : Subgroup SU52) = 2 ^
     le_rfl
     (fun y₁ hy₁ y₂ hy₂ y₃ hy₃ y₄ hy₄ => by
       rw [Subgroup.mem_bot.1 hy₂, mul_one]
-      exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hy₁))
-        (mem_sup_left (mem_sup_right hy₃))) (mem_sup_right hy₄))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hy₁))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy₃))) (Subgroup.mem_sup_right hy₄))
     (fun g hg => by
       obtain ⟨hgS, h0, h1⟩ := mem_ZX₁sub_sup_X₃sub_sup_X₄sub_iff.1 hg
       obtain ⟨a₁, b₁, a₂, a₃, a₄, b₄, g₁, g₂, g₃, g₄, e₁, e₂, e₃, e₄, rfl, k₂, k₁, -, -⟩ :=
@@ -253,7 +253,7 @@ theorem mem_X₄sub_sup_Fsub_iff {s : SU52} :
     exact mem_Fsub.2 ⟨hcS, hc21, hc10, hc20⟩
   · rintro ⟨hs, h⟩
     have hX₁ : x₁SU 1 F4.ω one_omega_rel ∈ Ssub :=
-      mem_sup_left (mem_sup_left (mem_sup_left (x₁SU_mem _ _ _)))
+      Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (x₁SU_mem _ _ _)))
     have e1 := (mem_Fsub.1 (h _ (X₂sub_le_Ssub (x₂SU_mem 1)))).2.2.2
     have e2 := (mem_Fsub.1 (h _ hX₁)).2.2.2
     change mat ⁅x₂SU 1, s⁆ 2 0 = 0 at e1
@@ -264,7 +264,7 @@ theorem mem_X₄sub_sup_Fsub_iff {s : SU52} :
     exact ⟨hs, e1, e2⟩
 
 theorem Ssub_conj_mem_Fsub {s f : SU52} (hs : s ∈ Ssub) (hf : f ∈ Fsub) : s * f * s⁻¹ ∈ Fsub := by
-  have hf' : f ∈ X₄sub ⊔ Fsub := mem_sup_right hf
+  have hf' : f ∈ X₄sub ⊔ Fsub := Subgroup.mem_sup_right hf
   rw [show s * f * s⁻¹ = s * f * s⁻¹ * f⁻¹ * f by group]
   exact mul_mem ((mem_X₄sub_sup_Fsub_iff.1 hf').2 s hs) hf
 

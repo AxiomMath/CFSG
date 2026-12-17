@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IR3A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IR0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18Syl
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,27 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem z4j_isPGroup_of_sq {A : Subgroup X} (h : ∀ a ∈ A, a * a = 1) : IsPGroup 2 A := by
-  intro g
-  refine ⟨1, ?_⟩
-  rw [pow_one]
-  exact Subtype.ext (by simpa [pow_two] using h g.1 g.2)
-
-omit [Finite X] in
-theorem z4j_isPGroup_pair {a b : X} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    IsPGroup 2 (closure ({a, b} : Set X)) := by
-  refine z4j_isPGroup_of_sq fun x hx => ?_
-  rw [mem_closure_pair_of_invol ha hb hab] at hx
-  rcases hx with rfl | rfl | rfl | rfl
-  · exact one_mul 1
-  · exact ha
-  · exact hb
-  · calc (a * b) * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [← hab]
-      _ = (a * a) * (b * b) := by group
-      _ = 1 := by rw [ha, hb, one_mul]
 
 theorem z4j_eq_of_odd_relIndex {A P K : Subgroup X} (hAP : A ≤ P) (hPK : P ≤ K)
     (hP : IsPGroup 2 P) (hodd : ¬ 2 ∣ A.relIndex K) : P = A := by
@@ -106,7 +86,7 @@ theorem z4j_tt_sylow_of (hN : Odd (Nat.card N)) (hCN : ∀ n ∈ N, t * n = n * 
   set Kb : Subgroup (X ⧸ N) := centralizer ({z4iπ N ρ} : Set (X ⧸ N)) with hKbdef
   have hA2 : IsPGroup 2 A := by
     rw [hAdef]
-    exact z4j_isPGroup_pair ht2 hτ2 htτ
+    exact isPGroup_closure_pair ht2 hτ2 htτ
   have hAcent : A ≤ centralizer ({ρ} : Set X) := by
     rw [hAdef, Subgroup.closure_le]
     intro x hx

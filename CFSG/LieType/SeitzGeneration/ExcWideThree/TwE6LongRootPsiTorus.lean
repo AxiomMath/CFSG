@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootAdj
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhatDefs
 public import CFSG.LieType.Chevalley.E6PinnedAdjoint
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootStd
+import CFSG.LieType.Chevalley.E6GraphLeviModel
 
 public noncomputable section
 
@@ -144,20 +145,10 @@ theorem Psi.wordProd_smul_aux (ω : List (Fin TwistTag.E6.tag.rank))
     rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
     rfl
 
-theorem Psi.prod_orbitReflection_smul' (l : List (Fin TwistTag.E6.foldedTag.rank))
-    (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    (l.map TwistTag.E6.orbitReflection).prod • v =
-      l.foldr (fun a w => (TwistTag.E6.orbitWord a).foldr (reflect TwistTag.E6.tag) w) v := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.map_cons, List.prod_cons, mul_smul, ih, List.foldr_cons]
-    exact wordProd_smul_aux (TwistTag.E6.orbitWord a) _
-
 theorem Psi.w0_smul_apply_one {ν : Fin TwistTag.E6.tag.rank → ℤ}
     (hν : IsRoot TwistTag.E6.tag ν) :
     (w0 • ν) (e6Idx 1) = ∑ j, TwistTag.E6.tag.cartan (e6Idx 1) j * ν j := by
-  rw [w0, prod_orbitReflection_smul']
+  rw [w0, CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.prod_orbitReflection_smul]
   exact w0_apply_one_aux ν (mem_rootFinset.2 hν)
 
 theorem Psi.orbit_card_a2 : (TwistTag.E6.orbit a2).card = 1 := by decide +kernel
@@ -259,7 +250,7 @@ theorem Psi.piD_torus (t : Kˣ) (y : RootModule TwistTag.E6.tag K) :
       exact piD_eq_zero_of_apply_eq_zero fun γ =>
         apply_inr_of_mem_Hc (conj_torus_Hc t l) _ (isRoot_sub_highest γ)
     · have hb : (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1 : RootModule TwistTag.E6.tag K) =
-          rootVec TwistTag.E6.tag K μ := (rootVec_eq_single_of_isRoot hμ).symm
+          rootVec TwistTag.E6.tag K μ := (Chevalley.rootVec_eq_basisVec_of_isRoot hμ).symm
       show piD K (((n0 * torusElt TwistTag.E6.tag K (e6Idx 1) t * n0⁻¹ : ModGL TwistTag.E6.tag K) :
         Module.End K (RootModule TwistTag.E6.tag K)) (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1)) =
         (((t⁻¹ : Kˣ) : K) • (LinearMap.id : Rv K →ₗ[K] Rv K))
@@ -278,7 +269,7 @@ theorem Psi.torus_v0 (t : Kˣ) :
         Module.End K (RootModule TwistTag.E6.tag K)) (v0 K) =
       ((t ^ (-2 : ℤ) : Kˣ) : K) • v0 K := by
   have := conj_torus_rootVec (K := K) t isRoot_neg_highest
-  simp only [Pi.neg_apply, e6HighestRoot_idx_one] at this
+  simp only [Pi.neg_apply, E6GraphLevi.e6HighestRoot_one] at this
   exact this
 
 theorem psi_conj_torus (σ : K ≃+* K) (u : (orbitField TwistTag.E6 K σ.toRingHom a2)ˣ)

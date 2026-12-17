@@ -77,7 +77,7 @@ theorem mem_mcOf_of_normalizer_td
     (hwN : w ∈ Subgroup.normalizer (tdOf T δ : Set G)) : w ∈ mcOf T := by
   have hz := hS.z_mem
   have hz1 := hS.z_ne
-  have hzTc := quasithinOmegaOneCenter_le_center T hz
+  have hzTc := SzF53B2.B2Base.zb_le_S T hz
   have hzT : z ∈ T := hzTc.1
   have hzcen : ∀ u ∈ T, u * z = z * u := fun u hu => Subgroup.mem_centralizer_iff.mp hzTc.2 u hu
   have hzδ : z * δ = δ * z := z_comm_dOf hS hδD

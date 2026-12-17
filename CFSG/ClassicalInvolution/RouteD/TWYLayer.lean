@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6PerpOrth
 public import CFSG.ClassicalInvolution.RouteD.TWYArith
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

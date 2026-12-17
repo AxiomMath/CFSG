@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLoc442H
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLoc442C
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,14 +32,14 @@ theorem Loc442UCore.false_of_lt (D : Loc442UCore X Y V U R K P z t) {W : Subgrou
   have hKN : K ≤ nS Y W := le_nS_of_comm (D.K_X.trans D.XY) fun a ha w hw =>
     D.K_cent a ha w (hWU' hw)
   have hX : qimg (nS Y W) W X ≠ ⊤ := by
-    obtain ⟨g, hg, hgX⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hlt).2
+    obtain ⟨g, hg, hgX⟩ := (lt_iff_le_and_exists_mem_notMem.mp hlt).2
     intro h
     have hmem : qmk (nS Y W) W ⟨g, hg⟩ ∈ qimg (nS Y W) W X := by
       rw [h]
       exact Subgroup.mem_top _
     exact hgX ⟨hg.1, (qmk_mem_qimg_iff hWX hg).mp hmem⟩
   have hU1 : qimg (nS Y W) W U ≠ ⊥ := by
-    obtain ⟨u, hu, huW⟩ := IsConcreteLE.not_le_iff_exists.mp (not_le_of_gt hWU)
+    obtain ⟨u, hu, huW⟩ := not_le_iff_exists_mem_notMem.mp (not_le_of_gt hWU)
     intro h
     have hmem : qmk (nS Y W) W ⟨u, hUN hu⟩ ∈ qimg (nS Y W) W U := mem_subImg_of_mem _ (hUN hu) hu
     rw [h, Subgroup.mem_bot] at hmem
@@ -77,7 +78,7 @@ theorem Loc442UCore.false_of_lt (D : Loc442UCore X Y V U R K P z t) {W : Subgrou
         Subgroup.normalizer ((qimg (nS Y W) W U : Subgroup _) : Set _) := by
       rw [qmk_inv _ hg ((nS Y W).inv_mem hg)]
       exact Subgroup.inv_mem _ hq
-    have hgU : g ∈ nS Y U := ⟨mem_normalizer_of_conj_mem (hnorm g hg hq) fun w hw => by
+    have hgU : g ∈ nS Y U := ⟨mem_normalizer_of_conj' (hnorm g hg hq) fun w hw => by
       simpa using hnorm g⁻¹ ((nS Y W).inv_mem hg) hq2 w hw, hg.2⟩
     exact mem_subImg_of_mem _ hg (D.nS_U_le hWU hmax hgU)
   have hR2 : ∃ a ∈ qimg (nS Y W) W R, ∃ b ∈ qimg (nS Y W) W R, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1469Sev
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,14 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
-
-theorem exists_relIndex_eq_two_pow {U Y : Subgroup G} (hU : IsPGroup 2 U) :
-    ∃ k : ℕ, Y.relIndex U = 2 ^ k := by
-  obtain ⟨a, ha⟩ := hU.exists_card_eq
-  have h := Subgroup.relIndex_mul_card (H := Y) (K := U)
-  have hd : Y.relIndex U ∣ 2 ^ a := ⟨Nat.card ↥(Y ⊓ U), by rw [← ha, ← h]⟩
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  exact ⟨k, hk⟩
 
 theorem mIdx_le_of_lt_of_relIndex_le_two {U A Bp Bq : Subgroup G} (hU : IsPGroup 2 U)
     (hAB : A < Bp) (hBq : Bq ≤ Bp) (hpq : Bq.relIndex Bp ≤ 2) (hBU : Bp ≤ U) :
@@ -36,8 +29,8 @@ theorem mIdx_le_of_lt_of_relIndex_le_two {U A Bp Bq : Subgroup G} (hU : IsPGroup
   have hle : Bq.relIndex U ≤ A.relIndex U := by
     rw [e1, e2]
     exact Nat.mul_le_mul_right _ (hpq.trans hA2)
-  obtain ⟨j, hj⟩ := exists_relIndex_eq_two_pow (Y := Bq) hU
-  obtain ⟨k, hk⟩ := exists_relIndex_eq_two_pow (Y := A) hU
+  obtain ⟨j, hj⟩ := H13.U3.P2.relIndex_eq_two_pow (B := Bq) hU
+  obtain ⟨k, hk⟩ := H13.U3.P2.relIndex_eq_two_pow (B := A) hU
   unfold mIdx
   rw [hj, hk, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow,
     Nat.multiplicity_prime_pow]
@@ -59,53 +52,15 @@ theorem exists_isComponentIn_of_not_charTwo {I : Subgroup G} (hO : oddCoreIn I =
     rw [hO, Subgroup.mem_bot] at hxO
     exact Subgroup.mem_bot.mpr (Subtype.ext hxO)
   have hP : CFSG.pPrimeCore 2 ↥I = ⊥ := by
-    rw [← EscapingLocal.oddCore_eq_pPrimeCore]; exact hodd
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]; exact hodd
   have hF : CFSG.fittingSubgroup ↥I = CFSG.pCore 2 ↥I := CFSG.Fitting_eq_pcore ↥I 2 hP
   have hchar : CFSG.IsCharacteristicP 2 ↥I :=
     (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥I 2).mpr
       (by rw [CFSG.generalizedFitting, hlay, sup_bot_eq, hF])
   apply h
-  refine charTwo_iff_internal.mpr ?_
+  refine F6.charTwo_iff_centralizer_le.mpr ?_
   have h2 : Subgroup.centralizer (CFSG.pCore 2 ↥I : Set ↥I) ≤ CFSG.pCore 2 ↥I := hchar
   assumption
-
-theorem pCoreOf_le_centralizer_of_isComponentIn {I K : Subgroup G} (hK : IsComponentIn K I) :
-    pCoreOf 2 I ≤ Subgroup.centralizer (K : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let N : Subgroup ↥I := CFSG.pCore 2 ↥I
-  have : N.Normal := CFSG.pCore_normal
-  have : Group.IsNilpotent N := (CFSG.pCore_isPGroup (p := 2) (G := ↥I)).isNilpotent
-  have : Group.IsSolvable N := inferInstance
-  have hsub : Open.IsSubnormal N ⊤ :=
-    ComponentClassification.Components.chain_of_mathlib_subnormal
-      (inferInstance : N.Normal).isSubnormal
-  have hcomm := ComponentClassification.Layer.commutes_with_solvable_subnormal N hsub
-  have hKlayer : K.subgroupOf I ≤ ComponentClassification.Layer.subgroup ↥I := by
-    rw [← CFSG.layer_eq_componentClassification]
-    exact le_sSup hK.2
-  intro x hx
-  obtain ⟨x', hx', rfl⟩ := hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  have hk' : (⟨k, hK.1 hk⟩ : ↥I) ∈ K.subgroupOf I := hk
-  have hx'N : x' ∈ N := by
-    show x' ∈ CFSG.pCore 2 ↥I
-    exact hx'
-  have h1 := Subgroup.commutator_mem_commutator (hKlayer hk') hx'N
-  rw [hcomm, Subgroup.mem_bot] at h1
-  have h2 : (⟨k, hK.1 hk⟩ : ↥I) * x' = x' * ⟨k, hK.1 hk⟩ :=
-    commutatorElement_eq_one_iff_mul_comm.mp h1
-  exact congrArg Subtype.val h2
-
-omit [Finite G] in
-theorem ne_bot_of_isComponentIn {I K : Subgroup G} (hK : IsComponentIn K I) : K ≠ ⊥ := by
-  intro h
-  have hq : CFSG.IsQuasisimple (K.subgroupOf I) := hK.2.1
-  have : Nontrivial (K.subgroupOf I) := CFSG.LocalCores.isQuasisimple_nontrivial hq
-  obtain ⟨⟨x₀, hx₀⟩, hx⟩ := exists_ne (1 : K.subgroupOf I)
-  have hb : K.subgroupOf I = ⊥ := by simp [h]
-  rw [hb] at hx₀
-  exact hx (Subtype.ext (Subgroup.mem_bot.mp hx₀))
 
 theorem Setting146.not_mem_pCoreOf_of_isComponentIn (S : Setting146 G T M) {H : Subgroup G}
     (hH : IsHTM T M H) {u : G} (hu : IsInvU T M H u) {I : Subgroup G} (hI : IsIStar T M u I)
@@ -176,7 +131,7 @@ theorem Setting146.lemma_14_6_8 (S : Setting146 G T M) {H : Subgroup G} (hH : Is
     have hκ : ∀ q ∈ Q, ⁅q, u⁆ ∈ quasithinOmegaOneCenter T := fun q hq => S.comm_mem_Z hH huU hq
     have hκmul : ∀ q ∈ Q, ∀ q' ∈ Q, ⁅q * q', u⁆ = ⁅q, u⁆ * ⁅q', u⁆ := by
       intro q hq q' hq'
-      rw [S146T.comm_mul_left q q' u]
+      rw [commutatorElement_mul_left' q q' u]
       have h1 : q * ⁅q', u⁆ * q⁻¹ = ⁅q', u⁆ := by
         have := S146T.comm_Z_T (hQT hq) (hκ q' hq')
         calc q * ⁅q', u⁆ * q⁻¹ = (q * ⁅q', u⁆) * q⁻¹ := rfl
@@ -228,7 +183,7 @@ theorem Setting146.lemma_14_6_8 (S : Setting146 G T M) {H : Subgroup G} (hH : Is
         map_mul' := fun a b => by
           apply Subtype.ext
           show ⁅q₀, (a : G) * (b : G)⁆ = ⁅q₀, (a : G)⁆ * ⁅q₀, (b : G)⁆
-          rw [S146T.comm_mul_right]
+          rw [cmE_mul_right]
           have h1 := S146T.comm_Z_T (hUT a.2.1) (hθmem b b.2)
           congr 1
           calc (a : G) * ⁅q₀, (b : G)⁆ * (a : G)⁻¹ = (⁅q₀, (b : G)⁆ * (a : G)) * (a : G)⁻¹ := by

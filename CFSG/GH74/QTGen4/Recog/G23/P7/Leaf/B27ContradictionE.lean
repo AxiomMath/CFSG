@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

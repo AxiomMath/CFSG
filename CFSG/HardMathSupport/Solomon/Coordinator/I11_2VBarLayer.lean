@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2VBar
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2VLayer
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2VCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem i112v_barLayer (T : Tables112) (TL : TableL2) (TT : Tables112Types)
       Nat.card ↥(barX 3 X L ⊓ Subgroup.centralizer
         ((barX 3 X L : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)) :
           Set (↥X ⧸ GLAPPrimeCore 3 ↥X))) = 3 := by
-    rw [card_center_eq]
+    rw [card_inf_centralizer_eq_card_center]
     rcases hcase with ⟨h1, -⟩ | ⟨h3, -⟩
     · exact Or.inl h1
     · exact Or.inr h3
@@ -93,7 +94,7 @@ theorem i112v_layer_G (T : Tables112) (TL : TableL2) (TT : Tables112Types)
   obtain ⟨hc, ⟨e₂⟩⟩ := i112v_layer_lift hp hHX hs
   have : IsSimpleGroup ↥(GLAPLayer 3 (barX 3 X (bClosure B L ⊓
       Subgroup.centralizer ({y} : Set G)))) := hs
-  have hO := i112v_glaPPrimeCore_eq_bot hp hdvd
+  have hO := Timmesfeld.Proving.glaPPrimeCore_eq_bot_of_isSimpleGroup hp hdvd
   exact ⟨hc, ⟨e₂.trans ((QuotientGroup.quotientMulEquivOfEq hO).trans
     (QuotientGroup.quotientBot.trans e₁))⟩⟩
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.L2Sylow
 public import CFSG.Quasithin.Background.F7TwoInvBasic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,7 +41,7 @@ variable {W : SL(2, F)} (hW00 : W 0 0 = 0) (hW11 : W 1 1 = 0)
 include hW00 hW11
 
 theorem antidiag_det : W 0 1 * W 1 0 = 1 := by
-  have h := sl2_det W
+  have h := det_two W
   rw [hW00, hW11] at h
   have h1 : W 0 1 * W 1 0 = - 1 := by linear_combination -h
   rw [h1, CharTwo.neg_eq]
@@ -58,7 +59,7 @@ theorem antidiag_ne_zero_10 : W 1 0 ≠ 0 := fun h => by
 theorem conj_utriElt_antidiag (b : F) : W * utriElt b * W⁻¹ = ltriElt (W 1 0 ^ 2 * b) := by
   have hd := antidiag_det hW00 hW11
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  apply sl2_ext
+  apply SL_ext_entries
   · simp only [mul_apply_00, mul_apply_01, inv_apply_00, 
       inv_apply_10, utriElt_apply_00, utriElt_apply_01, utriElt_apply_10,
       utriElt_apply_11, ltriElt_apply_00, hW00, hW11]
@@ -79,7 +80,7 @@ theorem conj_utriElt_antidiag (b : F) : W * utriElt b * W⁻¹ = ltriElt (W 1 0 
 theorem conj_ltriElt_antidiag (c : F) : W * ltriElt c * W⁻¹ = utriElt (W 0 1 ^ 2 * c) := by
   have hd := antidiag_det hW00 hW11
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  apply sl2_ext
+  apply SL_ext_entries
   · simp only [mul_apply_00, mul_apply_01, inv_apply_00, 
       inv_apply_10, utriElt_apply_00, ltriElt_apply_00, ltriElt_apply_01,
       ltriElt_apply_10, ltriElt_apply_11, hW00, hW11]

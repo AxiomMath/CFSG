@@ -13,25 +13,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem barImage_mono {M K L : Subgroup G} (h : K ≤ L) :
-    barImage M K ≤ barImage M L := by
-  intro q hq
-  obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hq
-  exact uc22p21c_mem_barImage.2 ⟨m, h hm, rfl⟩
-
-omit [Finite G] in
-theorem barImage_barPreimage (M : Subgroup G) (Y : Subgroup (Bar2 M)) :
-    barImage M (barPreimage M Y) = Y := by
-  refine le_antisymm ?_ ?_
-  · intro q hq
-    obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hq
-    simpa using (uc22p21c_mem_barPreimage.1 hm).2
-  · intro q hq
-    obtain ⟨m, rfl⟩ := uc22p21c_pi_surjective M q
-    exact uc22p21c_mem_barImage.2
-      ⟨m, uc22p21c_mem_barPreimage.2 ⟨m.2, hq⟩, rfl⟩
-
-omit [Finite G] in
 theorem barPreimage_mono {M : Subgroup G} {Y Y' : Subgroup (Bar2 M)} (h : Y ≤ Y') :
     barPreimage M Y ≤ barPreimage M Y' :=
   Subgroup.map_mono (Subgroup.comap_mono h)
@@ -82,6 +63,6 @@ theorem le_pCoreOf_of_barImage_eq_bot {M R : Subgroup G} (hRM : R ≤ M)
     uc22p21c_mem_barImage.2 ⟨⟨x, hxM⟩, hx, rfl⟩
   rw [h] at hxbar
   have hxbar1 : uc22p21cPi M ⟨x, hxM⟩ = 1 := by simpa using hxbar
-  exact (CFSG.mem_openPCoreOf_iff ⟨x, hxM⟩).2 ((QuotientGroup.eq_one_iff _).1 hxbar1)
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hxM⟩).2 ((QuotientGroup.eq_one_iff _).1 hxbar1)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

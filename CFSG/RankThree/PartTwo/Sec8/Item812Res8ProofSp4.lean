@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res6ProofG2Two
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
 import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneAlt6
 import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -28,17 +32,6 @@ theorem noThetaNormal_of_isSimpleGroup {S : Type*} [Group S] [IsSimpleGroup S]
     apply hN3
     rw [h, Subgroup.card_top]
     exact h3
-
-theorem mem_normalizer_of_forall_conj_mem {X : Type*} [Group X] [Finite X] (S : Subgroup X)
-    {x : X} (h : ∀ s ∈ S, x * s * x⁻¹ ∈ S) : x ∈ Subgroup.normalizer (S : Set X) := by
-  have hle : S.map (MulAut.conj x).toMonoidHom ≤ S := by
-    rintro _ ⟨s, hs, rfl⟩
-    exact h s hs
-  have heq : S.map (MulAut.conj x).toMonoidHom = S :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact heq
 
 def a6T1 : Perm (Fin 6) := swap 0 1 * swap 2 3
 
@@ -111,7 +104,7 @@ theorem twoLocalThree_alternatingGroup_six : TwoLocalThree (alternatingGroup (Fi
     have hg : ((g : alternatingGroup (Fin 6)) : Perm (Fin 6)) ∈ a6V := g.2
     simp only [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
     rcases mem_a6V.mp hg with h | h | h | h <;> rw [h] <;> decide
-  · refine mem_normalizer_of_forall_conj_mem T fun s hs => ?_
+  · refine res1L2B_mem_normalizer T fun s hs => ?_
     rw [hT, Subgroup.mem_subgroupOf] at hs ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rcases mem_a6V.mp hs with h | h | h | h <;> rw [h, mem_a6V] <;> decide
@@ -136,8 +129,8 @@ theorem kF89Sp4TwoLocal_holds : KF89Sp4TwoLocal := by
     obtain ⟨hq, -⟩ := CFSG.RankThree.PartOne.derived_of_mulEquiv_sympFour E
     obtain ⟨⟨e6⟩, -⟩ := CFSG.RankThree.PartOne.derived_alt_index_of_mulEquiv_sympFour E
     have heq : perfectResidual H = commutator H :=
-      le_antisymm (perfectResidual_le_commutator H)
-        (Item87Res2Proof.le_perfectResidual_of_isPerfect hq.1)
+      le_antisymm (LocalAnalysis.UniquenessCase.UC22.uc22p21c_perfectResidual_le_commutator H)
+        (Sec4.Res4Seven.le_perfectResidual_of_isPerfect hq.1)
     exact TwoLocalThree.of_mulEquiv ((MulEquiv.subgroupCongr heq).trans e6)
       twoLocalThree_alternatingGroup_six
   ·
@@ -151,7 +144,7 @@ theorem kF89Sp4TwoLocal_holds : KF89Sp4TwoLocal := by
       CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp F 2 (by norm_num)
         (Or.inl (Or.inr h4))
     set eP : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) :=
-      MulEquiv.ofBijective (proj 2 F) ⟨KFacts.proj_injective_of_charTwo, proj_surjective⟩
+      MulEquiv.ofBijective (proj 2 F) ⟨Quasithin.Sp4.proj_injective, proj_surjective⟩
     have hS : IsSimpleGroup (StatedSp 2 F) := MulEquiv.isSimpleGroup eP
     have eH : StatedSp 2 F ≃* H := KFacts.statedSpEquivProjSpOfCharTwo F
     have h3 : 3 ∣ Nat.card (StatedSp 2 F) := by
@@ -159,8 +152,8 @@ theorem kF89Sp4TwoLocal_holds : KF89Sp4TwoLocal := by
       refine Dvd.dvd.mul_left (Dvd.dvd.mul_right ?_ _) _
       have h4' : (2 ^ m) ^ 2 = 4 ^ m := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
       rw [h4']
-      exact Item87Proof.three_dvd_four_pow_sub_one m
-    have hZ : Subgroup.center (StatedSp 2 F) = ⊥ := KFacts.center_statedSp_eq_bot
+      exact three_dvd_four_pow_sub_one m
+    have hZ : Subgroup.center (StatedSp 2 F) = ⊥ := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2
     have hTL : TwoLocalThree (StatedSp 2 F) := by
       obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := StatedSp 2 F) 3 h3
       have hy3 : y ^ 3 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
@@ -179,7 +172,7 @@ theorem kF89Sp4TwoLocal_holds : KF89Sp4TwoLocal := by
         exact this
       · refine IsPGroup.of_card (n := 1) ?_
         rw [Nat.card_zpowers, orderOf_eq_prime hj2 hj1, pow_one]
-      · refine mem_normalizer_of_forall_conj_mem _ fun s hs => ?_
+      · refine res1L2B_mem_normalizer _ fun s hs => ?_
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
         have hc : y * j ^ k * y⁻¹ = j ^ k := by
           rw [(Commute.zpow_right (show Commute y j from hyj) k).eq, mul_inv_cancel_right]
@@ -198,8 +191,8 @@ theorem kF89Sp4TwoLocal_holds : KF89Sp4TwoLocal := by
       have hnt : Nontrivial (StatedSp 2 F) := IsSimpleGroup.toNontrivial
       exact (bot_ne_top htop)
     have hSH : IsSimpleGroup H := MulEquiv.isSimpleGroup eH.symm
-    have hperf : Group.IsPerfect H := Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
-    rw [KFacts.perfectResidual_eq_top_of_isPerfect hperf]
+    have hperf : Group.IsPerfect H := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
+    rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hperf]
     exact TwoLocalThree.of_mulEquiv (Subgroup.topEquiv.trans eH.symm) hTL
 
 end CFSG.RankThree.PartTwo.Sec8

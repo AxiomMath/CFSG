@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3QPlus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3ResidualD
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
 
 public section
 
@@ -50,7 +51,7 @@ theorem crossCharFamAt_B_orth3_nonsplit : CrossCharFamAt .B regimeBOrth3Nonsplit
   subst hd
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.B r q, hv⟩ r q (Or.inl rfl)
   have hring : ringChar F = q.p :=
@@ -78,7 +79,7 @@ theorem crossCharFamAt_B_orth3_nonsplit : CrossCharFamAt .B regimeBOrth3Nonsplit
     (coe_quadOdd r F)
   let e : Cat ⟨.B r q, hv⟩ ≃* ProjOrthDerived (quadOdd r F) := e₁.trans e₂
   have hO : OutStructure.OutPChain 3 (ProjOrthDerived (quadOdd r F)) :=
-    (CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_POmegaOdd_of_ne_two hp hp2
+    (Tables.T1b.outPNice_POmegaOdd_all hp hp2
       (statedClassicalModel_typeB_odd r q hv hq2 hr e.symm)).toChain
   have hdim : finrank F (Fin r ⊕ Fin r ⊕ Unit → F) = 2 * r + 1 := by
     simp [Module.finrank_fintype_fun_eq_card]
@@ -98,7 +99,7 @@ theorem crossCharFamAt_D_orth3_nonsplit : CrossCharFamAt .D regimeDOrth3Nonsplit
   subst hd
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D r q, hv⟩ r q (Or.inr (Or.inl rfl))
   have hring : ringChar F = q.p :=
@@ -120,7 +121,7 @@ theorem crossCharFamAt_D_orth3_nonsplit : CrossCharFamAt .D regimeDOrth3Nonsplit
   let e : Cat ⟨.D r q, hv⟩ ≃* ProjOrthDerived (quadPlus r F) := e₁.trans e₂
   have hmodelT := statedClassicalModel_typeD r q hv e.symm
   have hO : OutStructure.OutPChain 3 (ProjOrthDerived (quadPlus r F)) :=
-    (CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_POmegaPlus_ge_five_of_ne_two hp hp2
+    (Tables.T1b.outPNice_POmegaPlus_all_ge_five hp hp2
       hr5 hmodelT).toChain
   have hdim : finrank F (Fin r ⊕ Fin r → F) = 2 * r := by
     simp [Module.finrank_fintype_fun_eq_card]
@@ -143,7 +144,7 @@ theorem crossCharFamAt_twistedD_orth3_nonsplit :
   have hr : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.twistedD r q, hv⟩ r q (Or.inr (Or.inr rfl))
   have hring : ringChar F = q.p :=
@@ -164,7 +165,7 @@ theorem crossCharFamAt_twistedD_orth3_nonsplit :
     (coe_quadMinus r F b c)
   let e : Cat ⟨.twistedD r q, hv⟩ ≃* ProjOrthDerived (quadMinus r F b c) := e₁.trans e₂
   have hO : OutStructure.OutPChain 3 (ProjOrthDerived (quadMinus r F b c)) :=
-    (CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_POmegaMinus_of_ne_two hp hp2
+    (Tables.T1b.outPNice_POmegaMinus_all hp hp2
       (statedClassicalModel_typeTwistedD r q hv e.symm)).toChain
   exact IsLocallyBalancedAbs.of_mulEquiv e
     (isLocallyBalancedAbs_projOrth3 hQ hT hp hp2 hK4 hpl

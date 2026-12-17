@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,11 +48,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.Quasithin.SteinbergCB
 
 open Module
-
-theorem zmod_two_vec_add_self {n : ℕ} (x : Fin n → ZMod 2) : x + x = 0 := by
-  funext i
-  have h : ∀ a : ZMod 2, a + a = 0 := by decide
-  exact h (x i)
 
 theorem card_coord_ne_zero {n : ℕ} (U : Submodule (ZMod 2) (Fin n → ZMod 2)) [Fintype U]
     (i : Fin n) {u₀ : Fin n → ZMod 2} (hu₀ : u₀ ∈ U) (hi : u₀ i ≠ 0) :
@@ -71,12 +68,12 @@ theorem card_coord_ne_zero {n : ℕ} (U : Submodule (ZMod 2) (Fin n → ZMod 2))
         apply Subtype.ext
         apply Subtype.ext
         change (u.1 : Fin n → ZMod 2) + u₀ + u₀ = u.1
-        rw [add_assoc, zmod_two_vec_add_self, add_zero]
+        rw [add_assoc, inv_add_self_fin, add_zero]
       right_inv := fun u => by
         apply Subtype.ext
         apply Subtype.ext
         change (u.1 : Fin n → ZMod 2) + u₀ + u₀ = u.1
-        rw [add_assoc, zmod_two_vec_add_self, add_zero] }
+        rw [add_assoc, inv_add_self_fin, add_zero] }
   have h2 := Fintype.card_subtype_compl (fun u : U => (u : Fin n → ZMod 2) i ≠ 0)
   have h3 : Fintype.card {u : U // (u : Fin n → ZMod 2) i ≠ 0} ≤ Fintype.card U :=
     Fintype.card_subtype_le _

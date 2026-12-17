@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918D0
 public import CFSG.Quasithin.Background.QuadraticCocycle
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -15,87 +16,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 variable {G : Type*} [Group G] {M E : Type*} [AddCommGroup M] [Module (ZMod 2) M]
   [AddCommGroup E] [Module (ZMod 2) E]
 
-private theorem s16sp_extTwist_apply (ρM : Representation (ZMod 2) G M)
-    (ρE : Representation (ZMod 2) G E) (s : E →ₗ[ZMod 2] M) (g : G) (x : E) :
-    extTwist ρM ρE s g x = ρM g (s (ρE g⁻¹ x)) - s x := rfl
-
-private theorem s16sp_q_extTwist (ρM : Representation (ZMod 2) G M)
-    (ρE : Representation (ZMod 2) G E) (q : M →ₗ[ZMod 2] E) (s : E →ₗ[ZMod 2] M)
-    (hqρ : ∀ g m, q (ρM g m) = ρE g (q m)) (hs : ∀ x, q (s x) = x) (g : G) (x : E) :
-    q (extTwist ρM ρE s g x) = 0 := by
-  rw [s16sp_extTwist_apply, map_sub, hqρ, hs, hs, ← mul_apply_eq_comp, ← map_mul,
-    mul_inv_cancel, map_one, one_apply_eq_self, sub_self]
-
-private theorem s16sp_extTwist_mul (ρM : Representation (ZMod 2) G M)
-    (ρE : Representation (ZMod 2) G E) (q : M →ₗ[ZMod 2] E) (s : E →ₗ[ZMod 2] M)
-    (hqρ : ∀ g m, q (ρM g m) = ρE g (q m)) (hs : ∀ x, q (s x) = x)
-    (hZ : ∀ g m, q m = 0 → ρM g m = m) (g h : G) (x : E) :
-    extTwist ρM ρE s (g * h) x =
-      extTwist ρM ρE s g x + extTwist ρM ρE s h (ρE g⁻¹ x) := by
-  have h1 := s16sp_q_extTwist ρM ρE q s hqρ hs h (ρE g⁻¹ x)
-  have h2 := hZ g _ h1
-  rw [s16sp_extTwist_apply] at h2
-  simp only [s16sp_extTwist_apply]
-  have e1 : ρE (g * h)⁻¹ x = ρE h⁻¹ (ρE g⁻¹ x) := by
-    rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
-  rw [e1, map_mul, mul_apply_eq_comp]
-  have e2 : ρM g (ρM h (s (ρE h⁻¹ (ρE g⁻¹ x)))) =
-      ρM g (ρM h (s (ρE h⁻¹ (ρE g⁻¹ x))) - s (ρE g⁻¹ x)) +
-        ρM g (s (ρE g⁻¹ x)) := by
-    rw [map_sub]
-    abel
-  rw [e2, h2]
-  abel
-
-private theorem s16sp_rep_inv_apply (ρE : Representation (ZMod 2) G E) (g : G) (y : E) :
-    ρE g⁻¹ (ρE g y) = y := by
-  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-
-private theorem s16sp_extCocycle_mem_B1 (ρM : Representation (ZMod 2) G M)
-    (ρE : Representation (ZMod 2) G E) (q : M →ₗ[ZMod 2] E) (s : E →ₗ[ZMod 2] M)
-    (hqρ : ∀ g m, q (ρM g m) = ρE g (q m)) (hs : ∀ x, q (s x) = x)
-    (hZ : ∀ g m, q m = 0 → ρM g m = m)
-    (hperf : ∀ ψ : M →ₗ[ZMod 2] ZMod 2, (∀ g m, ψ (ρM g m) = ψ m) → ψ = 0)
-    (ψ : M →ₗ[ZMod 2] ZMod 2)
-    (h : extCocycle ρM ρE s ψ ∈ B1 (Representation.dual ρE)) :
-    ∀ m, q m = 0 → ψ m = 0 := by
-  obtain ⟨l, hl⟩ := h
-  have hl' : ∀ g x, ψ (extTwist ρM ρE s g x) = l (ρE g⁻¹ x) - l x := by
-    intro g x
-    have := congrArg (fun f => f g x) hl
-    simp only [coboundary, LinearMap.coe_mk, AddHom.coe_mk, Representation.dual_apply,
-      LinearMap.sub_apply, Module.Dual.transpose_apply, LinearMap.comp_apply, extCocycle] at this
-    exact this.symm
-  let ψ' : M →ₗ[ZMod 2] ZMod 2 := ψ - ψ.comp (s.comp q) + l.comp q
-  have hinv : ∀ g m, ψ' (ρM g m) = ψ' m := by
-    intro g m
-    have hm0 : q (m - s (q m)) = 0 := by rw [map_sub, hs, sub_self]
-    have hfix := hZ g _ hm0
-    have h1 := hl' g (ρE g (q m))
-    rw [s16sp_extTwist_apply, s16sp_rep_inv_apply, map_sub] at h1
-    have hA : ψ (ρM g m) = ψ m - ψ (s (q m)) + ψ (ρM g (s (q m))) := by
-      have e : ρM g m = (m - s (q m)) + ρM g (s (q m)) := by
-        have : m = (m - s (q m)) + s (q m) := by abel
-        conv_lhs => rw [this]
-        rw [map_add, hfix]
-      rw [e, map_add, map_sub]
-    simp only [ψ', LinearMap.add_apply, LinearMap.sub_apply, LinearMap.comp_apply, hqρ, hA]
-    linear_combination (norm := abel_nf) h1
-  have h0 := hperf ψ' hinv
-  intro m hm
-  have := LinearMap.congr_fun h0 m
-  simpa [ψ', hm] using this
-
-theorem s16sp_extCocycle_mem (ρM : Representation (ZMod 2) G M) (ρE : Representation (ZMod 2) G E)
-    (q : M →ₗ[ZMod 2] E) (s : E →ₗ[ZMod 2] M) (hqρ : ∀ g m, q (ρM g m) = ρE g (q m))
-    (hs : ∀ x, q (s x) = x) (hZ : ∀ g m, q m = 0 → ρM g m = m) (ψ : M →ₗ[ZMod 2] ZMod 2) :
-    extCocycle ρM ρE s ψ ∈ Z1 (Representation.dual ρE) := by
-  intro g h
-  ext x
-  simp only [extCocycle, LinearMap.comp_apply, LinearMap.add_apply, Representation.dual_apply,
-    Module.Dual.transpose_apply]
-  rw [s16sp_extTwist_mul ρM ρE q s hqρ hs hZ, map_add]
-
 theorem s16sp_extCocycle_not_mem_B1 (ρM : Representation (ZMod 2) G M)
     (ρE : Representation (ZMod 2) G E) (q : M →ₗ[ZMod 2] E) (s : E →ₗ[ZMod 2] M)
     (hqρ : ∀ g m, q (ρM g m) = ρE g (q m)) (hs : ∀ x, q (s x) = x)
@@ -104,7 +24,7 @@ theorem s16sp_extCocycle_not_mem_B1 (ρM : Representation (ZMod 2) G M)
     (ψ : M →ₗ[ZMod 2] ZMod 2) {z : M} (hz : q z = 0) (hψz : ψ z = 1) :
     extCocycle ρM ρE s ψ ∉ B1 (Representation.dual ρE) := by
   intro h
-  have hz0 := s16sp_extCocycle_mem_B1 ρM ρE q s hqρ hs hZ hperf ψ h z hz
+  have hz0 := Quasithin.extCocycle_mem_B1 ρM ρE q s hqρ hs hZ hperf ψ h z hz
   rw [hψz] at hz0
   exact one_ne_zero hz0
 

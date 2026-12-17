@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinL34Ti
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinL34Cfg
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34Out
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -256,7 +257,7 @@ theorem finG1Syl_holds :
     FinG1Syl := by
   intro G₀ _ hL A₀ hcard hel hTI
   obtain ⟨ψ⟩ :=
-    CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hL
+    EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hL
   let ι : G₀ →* Equiv.Perm (Fin 42) := S.subtype.comp ψ.toMonoidHom
   have hι : Function.Injective ι := by
     intro a b h
@@ -268,7 +269,7 @@ theorem finG1Syl_holds :
     exact hιS a
   have hcardA : Nat.card (A₀.map ι) = 4 := by
     rw [Subgroup.card_map_of_injective hι, hcard]
-  have helA : IsElemAbelian 2 (A₀.map ι) := W183L34.isElemAbelian_map ι hel
+  have helA : IsElemAbelian 2 (A₀.map ι) := KC.FixBoundK.isElemAbelian_map ι hel
   have hrange : ι.range = S := by
     ext g
     constructor

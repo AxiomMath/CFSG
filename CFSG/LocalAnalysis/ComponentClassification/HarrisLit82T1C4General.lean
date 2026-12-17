@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C4Spin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -10,15 +11,6 @@ open CFSG Subgroup Assembly.LowTwoRank CFSG.ComponentClassification.UnbalancedLa
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_fusionZStar_of_mem_center {X : Type*} [Group X] {x : X} (hx : x ∈ center X) :
-    x ∈ Open.fusionZStar X := by
-  unfold Open.fusionZStar
-  rw [mem_comap, mem_center_iff]
-  intro g
-  obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective g
-  rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-    mem_center_iff.mp hx g₀]
 
 section Certified
 
@@ -34,7 +26,7 @@ theorem false_of_general (hI : C3Inputs) (h54 : Harris82Lemma54) (h58 : Harris82
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hzc : (⟨z, hzL⟩ : ↥L) ∈ center ↥L := mem_center_of_le_centralizer hL.1 hzL
   have hz' : orderOf (⟨z, hzL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hz
-  have hzZ : (⟨z, hzL⟩ : ↥L) ∈ Open.fusionZStar ↥L := mem_fusionZStar_of_mem_center hzc
+  have hzZ : (⟨z, hzL⟩ : ↥L) ∈ Open.fusionZStar ↥L := F3.mem_fusionZStar_of_mem_center hzc
   obtain ⟨u', hu'2, hu'Z, J₁, J₂, hJ₁, hJ₂, -, huJ₁, hs₁, ⟨τ₂, n₂, hlie₂⟩, hzJ₂⟩ :=
     h54 ↥L hL.2.2 p hp hp2 hM τ n f hlie h5 hpsl ⟨z, hzL⟩ hz' hzZ
   set u : G := (u' : G) with hudef
@@ -50,15 +42,15 @@ theorem false_of_general (hI : C3Inputs) (h54 : Harris82Lemma54) (h58 : Harris82
       IsTwoComponentIn (J.map L.subtype) (centralizer {z} ⊓ centralizer {u}) := by
     intro J hJ
     have h1 := L35.isTwoComponentIn_map_of_injective L.subtype L.subtype_injective hJ
-    rw [map_subtype_centralizer_mem] at h1
+    rw [LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer] at h1
     exact isTwoComponentIn_inf_of_subnormal hL.1 hL.2.1 (centralizer {u}) h1
   let eJ₁ : ↥J₁ ≃* ↥(J₁.map L.subtype) := J₁.equivMapOfInjective _ L.subtype_injective
   let eJ₂ : ↥J₂ ≃* ↥(J₂.map L.subtype) := J₂.equivMapOfInjective _ L.subtype_injective
   have hs₁' : IsSLTwoOver (p ^ f) (↥(J₁.map L.subtype) ⧸ pPrimeCore 2 ↥(J₁.map L.subtype)) :=
-    isSLTwoOver_of_mulEquiv' (QuotientGroup.congr _ _ eJ₁ (pPrimeCore_map_iso 2 eJ₁)) hs₁
+    OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso (QuotientGroup.congr _ _ eJ₁ (pPrimeCore_map_iso 2 eJ₁)) hs₁
   obtain ⟨eZ₂⟩ := nonempty_fusionZStar_equiv eJ₂
   have hlie₂' : Blueprint.LieModel (↥(J₂.map L.subtype) ⧸ Open.fusionZStar ↥(J₂.map L.subtype))
-      τ₂ n₂ p f := GSThmB.OddQuot.lieModel_of_equiv eZ₂ hlie₂
+      τ₂ n₂ p f := Blueprint.LieModel.of_mulEquiv eZ₂ hlie₂
   have huJ₁' : u ∈ J₁.map L.subtype := ⟨u', huJ₁, rfl⟩
   have finish : ∀ z₂ : G, orderOf z₂ = 2 → u ≠ z₂ → u * z₂ = z₂ * u →
       centralizer ({z} : Set G) ⊓ centralizer {u} = centralizer {u} ⊓ centralizer {z₂} →

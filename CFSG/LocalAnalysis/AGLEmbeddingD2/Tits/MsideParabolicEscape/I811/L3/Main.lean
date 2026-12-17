@@ -132,7 +132,7 @@ theorem overgroupOddIndex_SL3 (hq : Nat.card F % 3 = 2) (h5 : 5 ≤ Nat.card F)
     have hWs : Group.IsSolvable W := by
       set e := W.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
       exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact S3AmalgamBound.OvergroupA5.isPSolvable_of_isSolvable Nat.prime_three hWs
+    exact HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three hWs
   have hidx : W'.index = W.index := Subgroup.index_map_equiv W (MulAut.conj g)
   have hodd : Odd (Nat.card F ^ 2 + Nat.card F + 1) := by
     have : Even (Nat.card F ^ 2 + Nat.card F) := by

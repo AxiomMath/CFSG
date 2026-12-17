@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec3Facts533
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec3L3ExcCoords
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec3L3Semi
 import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
+import CFSG.Shared.Quasithin.Vol2.Ch5Sec3Statements
 
 public section
 
@@ -227,7 +228,7 @@ theorem isSolvable_M12_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4)
     have hgN : g ∈ Subgroup.normalizer (sec53S T L : Set G) := by rw [hN]; exact hg
     have h1 : C.ι (τ (0, 1)) ∈ sec53ZS T L := by
       rw [hτ]
-      exact conj_mem_centerOf hgN ((C.center _).mpr ⟨1, rfl⟩)
+      exact F112R.St84.u4q_conj_mem_centerOf hgN ((C.center _).mpr ⟨1, rfl⟩)
     obtain ⟨c, hc⟩ := (C.center _).mp h1
     rw [C.inj hc]
   have hD1 : derivedSeriesOf X 1 ≤ C.linSub X := by
@@ -318,7 +319,7 @@ theorem pCoreOf_M12_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4)
     normalizer_le_normalizer_pCoreOf 2 L (hXL g hg)
   have hTX : T ≤ X := by
     rw [← hN]
-    exact le_normalizer_sec53S hyp
+    exact Sec53F.T_le_normalizer_S hyp
   apply le_antisymm
   · intro x hx
     have hxT : x ∈ T :=
@@ -329,7 +330,7 @@ theorem pCoreOf_M12_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4)
       have hxN : x ∈ Subgroup.normalizer (sec53S T L : Set G) := by rw [hN]; exact hxX
       have h1 : C.ι (τ (0, 1)) ∈ sec53ZS T L := by
         rw [hτ]
-        exact conj_mem_centerOf hxN ((C.center _).mpr ⟨1, rfl⟩)
+        exact F112R.St84.u4q_conj_mem_centerOf hxN ((C.center _).mpr ⟨1, rfl⟩)
       obtain ⟨c, hc⟩ := (C.center _).mp h1
       rw [C.inj hc]
     have hPX : ∀ g ∈ X, ∀ y ∈ pCoreOf 2 X, g * y * g⁻¹ ∈ pCoreOf 2 X := fun g hg y hy =>
@@ -400,7 +401,7 @@ theorem centerOf_K_eq_bot_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4)
   obtain ⟨F, _, _, _, -, -, C, -, -, -⟩ := exists_sCoords_F4 h527 hyp hty hf
   have hsup := sup_sec53_F4 h527 hyp hty hf
   have hV₁K : pCoreOf 2 L ≤ oTwoUpper H :=
-    (le_sup_left.trans hsup.le).trans (sec53S_le_K_F4 h527 hyp)
+    (le_sup_left.trans hsup.le).trans (Sec53F.sec53S_le_K_F4 h527 hyp)
   obtain ⟨hzK, hzc⟩ := Subgroup.mem_inf.mp hz
   have hzC : z ∈ Subgroup.centralizer (pCoreOf 2 (oTwoUpper H) : Set G) :=
     Subgroup.centralizer_le

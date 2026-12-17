@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HMathieuStd
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -86,7 +87,7 @@ theorem κC_eq_zero_iff {x : Fin 24 → ZMod 2} (hx : x ∈ C) : κC x = 0 ↔ x
       intro j
       have := congrFun h j
       rw [κC_apply, Pi.zero_apply] at this
-      exact zmod2_eq_of_add this
+      exact CFSG.zmod2_eq_of_add_eq_zero this
     rcases zmod2_cases (ψ x 5) with h5 | h5
     · left
       refine eq_zero_of_mem_C_of_ψ_eq_zero hx (funext fun i => ?_)
@@ -146,7 +147,7 @@ theorem mem_zpowers_allOnes (m : G6.PermMod 24) :
     rfl
   ker_iff m hm := by
     change Multiplicative.ofAdd (κC (Multiplicative.toAdd m)) = 1 ↔ _
-    rw [mem_zpowers_allOnes, ← κC_eq_zero_iff ((mem_golayC_iff m).1 hm)]
+    rw [mem_zpowers_allOnes, ← κC_eq_zero_iff ((H158N.mem_golay_iff' m).1 hm)]
     exact ⟨fun h => congrArg Multiplicative.toAdd h, fun h => congrArg Multiplicative.ofAdd h⟩
 
 theorem permAct_allOnes (σ : Equiv.Perm (Fin 24)) : G6.permAct 24 σ (G6.allOnes 24) = G6.allOnes 24 :=
@@ -186,7 +187,7 @@ theorem code23_std
     (h : MathieuCode23 L ⊤ ⊥) :
     ∃ e : V ≃* W11, L.map (congrHom e) = (rhoC11 mog23 inf_le_left).range := by
   obtain ⟨x, hx⟩ := h
-  obtain ⟨τ, hτ, hτ0, -⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x (x + 1) (by
+  obtain ⟨τ, hτ, hτ0, -⟩ := Monster.Schur.autPerm_maps_two' x (x + 1) (by
     intro h
     have := congrArg Fin.val h
     simp [Fin.val_add] at this
@@ -354,7 +355,7 @@ theorem code22_std
     (h : MathieuCode22 L ⊤ ⊥) :
     ∃ e : V ≃* W10, L.map (congrHom e) = (rhoC10 mog22 mog22_le_mog22plus).range := by
   obtain ⟨x, y, hxy, hr⟩ := h
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x y hxy
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' x y hxy
   have hC := (preserves_iff_of_mem hτ).2
   have hn : ∀ m, m ∈ golayC ⊓ pairKer x y ↔ G6.permAct 24 τ⁻¹ m ∈ golayC ⊓ pairKer 0 1 := by
     intro m
@@ -396,5 +397,26 @@ theorem code22_std
       simpa [hτ0] using this
     · have := congrArg τ hσy
       simpa [hτ1] using this
+
+end CFSG.Quasithin.H.Mathieu
+
+end
+
+namespace CFSG.Quasithin.H.Mathieu
+open CFSG.Monster.Code
+open scoped Matrix
+
+public theorem lift22_κC22 {x : Fin 24 → ZMod 2} (hx : x ∈ C) (hx01 : x 0 + x 1 = 0) :
+    lift22 (κC22 x) = x ∨ lift22 (κC22 x) = x + Ω := by
+  have hd : lift22 (κC22 x) - x ∈ C := C.sub_mem (lift22_mem _) hx
+  have hd01 : (lift22 (κC22 x) - x) 0 + (lift22 (κC22 x) - x) 1 = 0 := by
+    simp only [Pi.sub_apply]
+    linear_combination lift22_pair (κC22 x) - hx01
+  have hk : κC22 (lift22 (κC22 x) - x) = 0 := by
+    rw [map_sub, κC22_lift22]
+    exact sub_self _
+  rcases (κC22_eq_zero_iff hd hd01).1 hk with h | h
+  · exact Or.inl (sub_eq_zero.1 h)
+  · exact Or.inr (sub_eq_iff_eq_add'.1 h)
 
 end CFSG.Quasithin.H.Mathieu

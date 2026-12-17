@@ -2,19 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleChar2
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleB
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.ComponentClassification.Sol76.Sig
 
 open CFSG Subgroup CFSG.ComponentClassification.FooteLit CFSG.Assembly.LowTwoRank
-
-theorem fixedSubgroup_conj_eq_centralizer {T : Type} [Group T] (y : T) :
-    FixedCommutingProduct.fixedSubgroup (MulAut.conj y) = centralizer ({y} : Set T) := by
-  ext g
-  change MulAut.conj y g = g ↔ _
-  rw [MulAut.conj_apply, mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 theorem twoComponentsQuasisimpleAt_of_fixed {T : Type} [Group T] [Finite T]
     (hZ : center T = ⊥) (h : CatLeaf.FixedTwoComponentsQuasisimple T) :
@@ -35,7 +29,7 @@ theorem twoComponentsQuasisimpleAt_of_fixed {T : Type} [Group T] [Finite T]
     rw [hZ, mem_bot] at hyZ
     rw [hyZ, orderOf_one] at hy2
     norm_num at hy2
-  have heq := fixedSubgroup_conj_eq_centralizer y
+  have heq := OddStandard.AltStdSec.lookup_fixedSubgroup_conj y
   have hKF : K ≤ FixedCommutingProduct.fixedSubgroup (MulAut.conj y) := heq ▸ hK.1
   have hKp : IsPComponent 2 (K.subgroupOf (FixedCommutingProduct.fixedSubgroup (MulAut.conj y))) :=
     heq ▸ hK.2
@@ -65,7 +59,7 @@ section Certified
 theorem twoComponentsQuasisimpleAt_of_oddLieType {T : Type} [Group T] [Finite T]
     (hT : IsSimpleGroup T) (hna : ∃ a b : T, a * b ≠ b * a) (h : Blueprint.OddLieType T) :
     TwoComponentsQuasisimpleAt T :=
-  twoComponentsQuasisimpleAt_of_fixed (FooteLit.center_eq_bot_of_isSimpleGroup hna)
+  twoComponentsQuasisimpleAt_of_fixed (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)
     (CatLeaf.fixedTwoComponentsQuasisimple_of_oddLieType hna h)
 
 theorem singleComponentQuasisimpleAt_classical_of_clean

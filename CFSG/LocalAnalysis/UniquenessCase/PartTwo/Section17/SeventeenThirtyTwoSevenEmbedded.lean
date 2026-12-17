@@ -49,7 +49,7 @@ theorem exists_elemAbelian_fortyNine_le_of_is3D4
   · exact CFSG.SectionRank.isElemAbelian_map
       (UC6S846.isElemAbelian_of_disjoint_ker π Q hQdisj (by rw [hQmap]; exact hPel)) _
   · rw [Subgroup.card_map_of_injective L.subtype_injective,
-      ← UC6S846.card_map_of_disjoint_ker π Q hQdisj, hQmap, hPcard]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hPcard]
 
 theorem mem_centralizer_barImage_of_mem_centOverO2 {M L : Subgroup G} (hLM : L ≤ M)
     (hMN : M ≤ Subgroup.normalizer (L : Set G)) {y : G} (hy : y ∈ F08.CentOverO2 M L)
@@ -61,14 +61,14 @@ theorem mem_centralizer_barImage_of_mem_centOverO2 {M L : Subgroup G} (hLM : L �
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLM)
       (hMN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
-      (UC22.uc22p21c_isPGroup_pCoreOf L)
+      (Quasithin.H13.I1277.pcore_isPGroup L)
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
   obtain ⟨m, hmL, rfl⟩ := UC22.uc22p21c_mem_barImage.1 hz
   have hmem : (⟨y, hyM⟩ * m * ⟨y, hyM⟩⁻¹ * m⁻¹ : ↥M) ∈ CFSG.pCore 2 ↥M :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := M)
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := M)
       (⟨y, hyM⟩ * m * ⟨y, hyM⟩⁻¹ * m⁻¹ : ↥M)).1
-      (by simpa using hcore ((mem_centOverO2_iff.mp hy).2 m hmL))
+      (by simpa using hcore ((Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hy).2 m hmL))
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥M)
       (⟨y, hyM⟩ * m * ⟨y, hyM⟩⁻¹ * m⁻¹) = 1 := by
     rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk']
@@ -112,7 +112,7 @@ theorem one_lt_pRank_normalizer_of_is3D4
     rw [Subgroup.orderOf_coe]
     exact hyE
   have hyC : y ∈ F08.CentOverO2 M L := hC3le yE.2
-  have hyM : y ∈ M := (mem_centOverO2_iff.mp hyC).1
+  have hyM : y ∈ M := (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyC).1
   let ybar : Bar2 M := QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨y, hyM⟩
   have hyordM : orderOf (⟨y, hyM⟩ : ↥M) = 3 := by
     rw [← Subgroup.orderOf_coe]
@@ -266,9 +266,9 @@ theorem one_lt_pRank_normalizer_of_is3D4
     have h := pow_orderOf_eq_one z'
     rwa [hz'_ord] at h
   have hy'el : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers y') :=
-    CFSG.Open.isElemAbelian_zpowers hy'p
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy'p
   have hz'el : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers z') :=
-    CFSG.Open.isElemAbelian_zpowers hz'p
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz'p
   have hy'card : Nat.card (Subgroup.zpowers y') = 3 ^ 1 := by
     rw [Nat.card_zpowers, hy'_ord]
     norm_num
@@ -381,7 +381,7 @@ theorem one_lt_pRank_normalizer_of_is3D4
       exact mem_normalizer_subgroupOf_of_mem_normalizer (Subgroup.mem_subgroupOf.mp hy).2
     · intro hy
       exact Subgroup.mem_subgroupOf.mpr
-        ⟨y.2, mem_normalizer_of_mem_normalizer_subgroupOf hXM hy⟩
+        ⟨y.2, ggMem_normalizer_of_mem_normalizer_subgroupOf hXM hy⟩
   have hYmap : (Y.subgroupOf M).map M.subtype = Y :=
     Subgroup.map_subgroupOf_eq_of_le (inf_le_left : Y ≤ M)
   have hrankY : CFSG.Open.pRank 3 Y = CFSG.Open.pRank 3 (Y.subgroupOf M) := by

@@ -76,17 +76,6 @@ theorem prime_card_of_comm {G : Type*} [Group G] [IsSimpleGroup G] (hc : ∀ a b
   have : IsMulCommutative G := ⟨⟨hc⟩⟩
   exact (Group.is_simple_iff_prime_card.1 inferInstance)
 
-theorem commutator_eq_top_of_simple_card {G : Type*} [Group G] [IsSimpleGroup G]
-    (hp : ¬ (Nat.card G).Prime) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    refine hp (prime_card_of_comm fun a b => ?_)
-    have : ⁅a, b⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h] at this
-    exact commutatorElement_eq_one_iff_mul_comm.1 (Subgroup.mem_bot.1 this)
-  · exact h
-
 theorem factorization_two_le_one {m : ℕ} (h0 : 0 < m) (h : m ≤ 2) : m.factorization 2 ≤ 1 := by
   interval_cases m
   · simp
@@ -186,7 +175,7 @@ theorem coreStmt_of_model (n : ℕ) (c : FCCert) (hc : c.ok n = true) {S : Type*
   have hS : Nat.card S = c.ctx.chP.order n := by
     rw [Nat.card_congr e.toEquiv, hcP]
   rw [card_mulAut_eq hcenter, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Finsupp.add_apply, hcN, hS]
+    add_apply, hcN, hS]
   omega
 
 end CFSG.ComponentClassification.SolMax.SwapP2.ExactFin

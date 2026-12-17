@@ -13,23 +13,6 @@ section Cover
 variable {B : Type*} [Group B] [Finite B]
 
 omit [Finite B] in
-theorem le_perfectResidualOf_of_perfect' {H Q : Subgroup B} (hQH : Q ≤ H) (hQ : ⁅Q, Q⁆ = Q) :
-    Q ≤ perfectResidualOf H := by
-  have hQ' : ⁅Q.subgroupOf H, Q.subgroupOf H⁆ = Q.subgroupOf H := by
-    apply Subgroup.map_injective H.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hQH, hQ]
-  have hd : ∀ n : ℕ, Q.subgroupOf H ≤ Subgroup.derivedSeries H n := by
-    intro n
-    induction n with
-    | zero => exact le_top
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ← hQ']
-      exact Subgroup.commutator_mono ih ih
-  intro q hq
-  refine ⟨⟨q, hQH hq⟩, ?_, rfl⟩
-  exact Subgroup.mem_iInf.mpr fun n => hd n (Subgroup.mem_subgroupOf.mpr hq)
-
-omit [Finite B] in
 theorem pow_dvd_card_of_le_sup {p k : ℕ} {D N V : Subgroup B} [N.Normal]
     (hN : Nat.Coprime p (Nat.card N)) (hV : V ≤ D ⊔ N) (hk : p ^ k ∣ Nat.card V) :
     p ^ k ∣ Nat.card D := by

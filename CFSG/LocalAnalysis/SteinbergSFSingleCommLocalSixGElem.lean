@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixGAstar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,16 +35,10 @@ theorem comm_mul_right_mem_iff' {Z : Subgroup G} {m y w : G} (hmZ : m ∈ normal
     rwa [mul_inv_cancel_right] at h3
   · exact fun h2 => mul_mem h2 h1
 
-theorem mem_normalizer_of_map_eq [Finite G] {S : Subgroup G} {g : G}
-    (hg : S.map (MulAut.conj g).toMonoidHom = S) : g ∈ normalizer (S : Set G) :=
-  mem_normalizer_of_conj_le fun s hs => by
-    rw [← hg]
-    exact ⟨s, hs, rfl⟩
-
 theorem mem_normalizer_closure_sq [Finite G] {S : Subgroup G} {g : G}
     (hg : g ∈ normalizer (S : Set G)) :
     g ∈ normalizer ((closure {x : G | ∃ y ∈ S, x = y * y} : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_le fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   have hle : (closure {x : G | ∃ y ∈ S, x = y * y}).map (MulAut.conj g).toMonoidHom ≤
       closure {x : G | ∃ y ∈ S, x = y * y} := by
     rw [MonoidHom.map_closure]
@@ -50,17 +48,6 @@ theorem mem_normalizer_closure_sq [Finite G] {S : Subgroup G} {g : G}
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   exact hle ⟨a, ha, rfl⟩
-
-theorem conj_mem_of_sup {X Y S : Subgroup G} {g : G} (hX : ∀ x ∈ X, g * x * g⁻¹ ∈ S)
-    (hY : ∀ y ∈ Y, g * y * g⁻¹ ∈ S) {z : G} (hz : z ∈ X ⊔ Y) : g * z * g⁻¹ ∈ S := by
-  have hle : X ⊔ Y ≤ S.comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun x hx => by simpa using hX x hx) (fun y hy => by simpa using hY y hy)
-  simpa using hle hz
-
-theorem conj_inv_mem {Z : Subgroup G} {g z : G} (hg : g ∈ normalizer (Z : Set G)) (hz : z ∈ Z) :
-    g⁻¹ * z * g ∈ Z := by
-  have := (mem_normalizer_iff.mp (inv_mem hg) z).mp hz
-  rwa [inv_inv] at this
 
 end General
 
@@ -164,13 +151,13 @@ theorem mem_zpowers_t (h : FCHyp L K n φ t) {b : G} (hb : b ∈ zpowers t) : b 
 theorem X_le_normalizer_Bstar (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
     𝐗[i.swap] ≤ normalizer (𝐁⋆[i] : Set G) := fun x hx =>
-  mem_normalizer_of_conj_le fun _ hb => conj_mem_of_sup
+  mem_normalizer_of_forall fun _ hb => conj_mem_of_sup
     (fun m hm => by
       have h1 := comm_mem_swap (comm_P₂_X h i hne hbot (SixF.M_le_P₂ h i hm) hx)
       have h2 : x * m * x⁻¹ * m⁻¹ * m ∈ 𝐁⋆[i] :=
-        mul_mem (K_le_Bstar h i h1) (mem_sup_left hm)
+        mul_mem (K_le_Bstar h i h1) (Subgroup.mem_sup_left hm)
       rwa [inv_mul_cancel_right] at h2)
-    (fun k hk => mem_sup_right (conj_R_mem_Ks h _ (X_le_R h _ hx) hk)) hb
+    (fun k hk => Subgroup.mem_sup_right (conj_R_mem_Ks h _ (X_le_R h _ hx) hk)) hb
 
 theorem T₂_le_normalizer_Bstar (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
@@ -190,7 +177,7 @@ theorem comm_t_Astar_mem_Bstar (h : FCHyp L K n φ t) (i : Axis)
   have hBX : 𝐁⋆[i] ⊔ 𝐗[i.swap] ≤ normalizer (𝐁⋆[i] : Set G) :=
     (Astar_eq h i).ge.trans ((Astar_le_T₂ h i hne hbot).trans (T₂_le_normalizer_Bstar h i hne hbot))
   refine comm_mem_sup hBX
-    (fun b hb => comm_mem_of_mem_right (t_mem_normalizer_Bstar h i hne hbot) hb)
+    (fun b hb => commK_mem (t_mem_normalizer_Bstar h i hne hbot) hb)
     (fun z hz => ?_) a ((Astar_eq h i).le ha)
   have h1 := kappa_E_mem_A h _ (X_le_E h _ (inv_mem hz))
   have e : t * z * t⁻¹ * z⁻¹ = t⁻¹ * (z⁻¹⁻¹ * t * z⁻¹) := by
@@ -240,21 +227,9 @@ theorem comm_T₂_mem_Bstar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i],
       (comm_mem_swap (comm_zpowers_mem h hb htt))))
     ((Astar_sup_t h i hne hbot).1.ge hx) ((Astar_sup_t h i hne hbot).1.ge hy)
 
-omit [Finite K] in
-theorem relIndex_ne_zero_of_finite (H K' : Subgroup G) : H.relIndex K' ≠ 0 := fun h0 => by
-  have := relIndex_mul_card H K'
-  rw [h0, zero_mul] at this
-  exact Nat.card_pos.ne this
-
-omit [Finite G] [Finite K] in
-theorem four_le_card_K (h : FCHyp L K n φ t) : 4 ≤ Nat.card K := by
-  rw [h.setup.card_K]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h.setup.two_le
-
 omit [Finite G] in
 theorem two_mul_lt (h : FCHyp L K n φ t) : 2 * Nat.card K ^ 6 < Nat.card K ^ 7 := by
-  have hq := four_le_card_K h
+  have hq := FCHyp.four_le_card h
   have hpos : 0 < Nat.card K ^ 6 := pow_pos Nat.card_pos 6
   calc 2 * Nat.card K ^ 6 < Nat.card K * Nat.card K ^ 6 := Nat.mul_lt_mul_of_pos_right
         (by omega) hpos
@@ -272,7 +247,7 @@ theorem mem_L_of_mem_elem (h : FCHyp L K n φ t) (i : Axis)
     (M_le_normalizer_K_swap h i hne hbot), Set.mem_mul] at hyM
   obtain ⟨m, hm, k, hk, rfl⟩ := hyM
   rw [comm_mul_right_mem_iff' (M_le_normalizer_K_swap h i hne hbot hm)
-    (comm_mem_of_mem_right (t_mem_normalizer_K h _) hk)] at hc
+    (commK_mem (t_mem_normalizer_K h _) hk)] at hc
   exact mul_mem (F_le_L _ (mem_F_of_comm_t_mem_K h i hne hbot hm hc)) (K_le_L _ hk)
 
 theorem relIndex_M_sup_K_le (h : FCHyp L K n φ t) (i : Axis)
@@ -288,7 +263,7 @@ theorem relIndex_M_sup_K_le (h : FCHyp L K n φ t) (i : Axis)
     rw [inf_of_le_left hZY, card_M_sup_K h i hne hbot, hY] at this
     exact Nat.eq_of_mul_eq_mul_right (pow_pos Nat.card_pos 6) (this.trans (by ring))
   exact (relIndex_le_of_le_right hXY
-    (relIndex_ne_zero_of_finite (𝐌₀[i] ⊔ 𝐊[i.swap]) Y)).trans hidx.le
+    (Quasithin.Stroth.s1_relIndex_ne_zero (𝐌₀[i] ⊔ 𝐊[i.swap]) Y)).trans hidx.le
 
 theorem card_le_of_inf_le_L (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) {X : Subgroup G}
@@ -313,7 +288,7 @@ theorem relIndex_Astar_le (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) {E : Subgroup G} (hET : E ≤ 𝐓₂[i.swap]) :
     𝐀⋆[i].relIndex E ≤ 2 :=
   (relIndex_le_of_le_right hET
-    (relIndex_ne_zero_of_finite 𝐀⋆[i] 𝐓₂[i.swap])).trans (relIndex_Astar_T₂ h i hne hbot).le
+    (Quasithin.Stroth.s1_relIndex_ne_zero 𝐀⋆[i] 𝐓₂[i.swap])).trans (relIndex_Astar_T₂ h i hne hbot).le
 
 theorem card_le_two_mul (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) {E : Subgroup G} (hET : E ≤ 𝐓₂[i.swap]) :
@@ -348,7 +323,7 @@ theorem card_le_of_not_le_Astar (h : FCHyp L K n φ t) (i : Axis)
     (hM2 : ∀ x ∈ 𝐌₀[i], x * x ∈ 𝐔[i]) {E : Subgroup G} (hET : E ≤ 𝐓₂[i.swap])
     (helem : ∀ x ∈ E, ∀ y ∈ E, x * y * x⁻¹ * y⁻¹ ∈ 𝐊[i.swap] ∧ x * x ∈ 𝐊[i.swap])
     (hEA : ¬ E ≤ 𝐀⋆[i]) : Nat.card E ≤ 2 * Nat.card K ^ 6 := by
-  obtain ⟨e, he, heA⟩ := IsConcreteLE.not_le_iff_exists.mp hEA
+  obtain ⟨e, he, heA⟩ := not_le_iff_exists_mem_notMem.mp hEA
   exact (card_le_two_mul h i hne hbot hET).trans (Nat.mul_le_mul_left _
     (card_le_of_inf_le_L h i hne hbot (elem_inf_Astar h i hne hbot hM2 helem)
       (inf_le_L_of_elem h i hne hbot hM2 helem he
@@ -401,7 +376,7 @@ theorem mem_H_of_sq_mem_K (h : FCHyp L K n φ t) (i : Axis)
     group
   have h1 : t * e * t⁻¹ * e⁻¹ ∈ 𝐊[i.swap] := by
     rw [key]
-    exact mul_mem (conj_inv_mem heK (elem_Bstar h i hne hbot hM2 hb hb).2) (inv_mem hee)
+    exact mul_mem (conj_inv_mem_of_mem_normalizer heK (elem_Bstar h i hne hbot hM2 hb hb).2) (inv_mem hee)
   have e2 : t * (e * t) * t⁻¹ * (e * t)⁻¹ = t * e * t⁻¹ * e⁻¹ := by group
   have hbK := mem_Ks_of_comm_t_mem_K h i hne hbot hb (e2 ▸ h1)
   have e3 : e = e * t * t⁻¹ := by group
@@ -415,7 +390,7 @@ theorem le_Bstar_or_le_H (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
     E ≤ 𝐁⋆[i] ∨ E ≤ 𝐇 := by
   by_contra hcon
   rw [not_or] at hcon
-  obtain ⟨e, he, heB⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
+  obtain ⟨e, he, heB⟩ := not_le_iff_exists_mem_notMem.mp hcon.1
   apply hcon.2
   have htB := t_mem_normalizer_Bstar h i hne hbot
   have hT : ∀ x ∈ E, x ∈ 𝐁⋆[i] ∨ x * t ∈ 𝐁⋆[i] := fun x hx =>
@@ -434,8 +409,6 @@ theorem le_Bstar_or_le_H (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
     have e5 : y = e * (e⁻¹ * y) := by group
     rw [e5]
     exact mul_mem heH (Ks_le_H h h2)
-
-theorem K_le_H (h : FCHyp L K n φ t) (k : Axis) : 𝐊[k] ≤ 𝐇 := (K_le_Ks h k).trans (Ks_le_H h)
 
 theorem elem_H (h : FCHyp L K n φ t) (k : Axis) {x y : G} (hx : x ∈ 𝐇) (hy : y ∈ 𝐇) :
     x * y * x⁻¹ * y⁻¹ ∈ 𝐊[k] ∧ x * x ∈ 𝐊[k] :=

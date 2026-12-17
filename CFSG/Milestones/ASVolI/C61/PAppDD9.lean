@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDD9
 public import CFSG.Milestones.ASVolI.C61.PAppDD8
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -50,7 +53,7 @@ theorem card_S_eq : Nat.card S = 2 * Nat.card (baum S) := by
 
 theorem card_Γ_ge (hT : IsPGroup 2 T) (hne : M₀ ≠ T) :
     8 * Nat.card (baum S) ≤ Nat.card ↥(T ⊓ Subgroup.normalizer (M₀ : Set G)) := by
-  obtain ⟨y, hyT, hyN, hyM⟩ := exists_mem_normalizer_not_mem hT m.hMT hne
+  obtain ⟨y, hyT, hyN, hyM⟩ := exists_normalizer_gt hT m.hMT hne
   have hle : M₀ ≤ T ⊓ Subgroup.normalizer (M₀ : Set G) := le_inf m.hMT Subgroup.le_normalizer
   have hlt : Nat.card M₀ < Nat.card ↥(T ⊓ Subgroup.normalizer (M₀ : Set G)) := by
     refine lt_of_le_of_ne (Subgroup.card_le_of_le hle) fun h => ?_
@@ -138,7 +141,7 @@ theorem card_normalizer_pair
   set N := T ⊓ Subgroup.normalizer ((F.A4 i ⊔ pCoreOf 2 H : Subgroup G) : Set G) with hN
   have hBN : baum S ≤ N := by
     refine le_inf ((inf_le_left : baum S ≤ S).trans (m.hSM.trans m.hMT)) fun b hb => ?_
-    exact mem_normalizer_sup_of (GMate.B_le_normalizer_A4 (m := m) C F i hb) (GMate.B_le_normalizer_A4 (m := m) C F 0 hb)
+    exact mem_normalizer_sup_of_mem (GMate.B_le_normalizer_A4 (m := m) C F i hb) (GMate.B_le_normalizer_A4 (m := m) C F 0 hb)
   have hγN' : (γ : G) ∈ N := ⟨γ.2.1, hγN⟩
   have hlt : Nat.card (baum S) < Nat.card N := by
     refine lt_of_le_of_ne (Subgroup.card_le_of_le hBN) fun h => ?_

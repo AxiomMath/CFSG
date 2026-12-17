@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.CertOvergroup
 public import CFSG.Quasithin.Background.F1Amalgam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,31 +16,11 @@ section Transport
 
 variable {G H : Type*} [Group G] [Group H]
 
-private theorem map_symm_map (φ : G ≃* H) (M : Subgroup G) :
-    (M.map φ.toMonoidHom).map φ.symm.toMonoidHom = M := by
-  ext g
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    simpa using hm
-  · intro hg
-    exact ⟨φ g, ⟨g, hg, rfl⟩, by simp⟩
-
-theorem isTwoLocal_map (φ : G ≃* H) {M : Subgroup G} (h : IsTwoLocal M) :
-    IsTwoLocal (M.map φ.toMonoidHom) := by
-  obtain ⟨P, hP, hPp, rfl⟩ := h
-  refine ⟨P.map φ.toMonoidHom, ?_, hPp.map _, ?_⟩
-  · intro hbot
-    apply hP
-    exact (Subgroup.map_eq_bot_iff_of_injective P
-      (show Function.Injective φ.toMonoidHom from φ.injective)).1 hbot
-  · exact Subgroup.map_equiv_normalizer_eq P φ
-
 theorem isTwoLocal_map_iff (φ : G ≃* H) {M : Subgroup G} :
     IsTwoLocal (M.map φ.toMonoidHom) ↔ IsTwoLocal M := by
   refine ⟨fun h => ?_, isTwoLocal_map φ⟩
   have := isTwoLocal_map φ.symm h
-  rwa [map_symm_map] at this
+  rwa [map_symm_map_mulEquiv] at this
 
 theorem isMaximalTwoLocal_map (φ : G ≃* H) {M : Subgroup G} (h : IsMaximalTwoLocal M) :
     IsMaximalTwoLocal (M.map φ.toMonoidHom) := by
@@ -51,7 +33,7 @@ theorem isMaximalTwoLocal_map (φ : G ≃* H) {M : Subgroup G} (h : IsMaximalTwo
     refine ⟨φ g, hle ⟨g, hg, rfl⟩, by simp⟩
   have h5 := h2 _ h3 h4
   have h6 : M' = (M'.map φ.symm.toMonoidHom).map φ.toMonoidHom := by
-    have := map_symm_map φ.symm M'
+    have := map_symm_map_mulEquiv φ.symm M'
     simpa using this.symm
   rw [h6, h5]
 
@@ -82,7 +64,7 @@ theorem IsYAmalgamPair.map (φ : G ≃* H) {T M₁ M₂ : Subgroup G} (h : IsYAm
         rw [hN]
         exact ⟨g, hg, rfl⟩
       have hM6 : M = (M.map φ.symm.toMonoidHom).map φ.toMonoidHom := by
-        have := map_symm_map φ.symm M
+        have := map_symm_map_mulEquiv φ.symm M
         simpa using this.symm
       rcases (hiff _).1 ⟨hM0, hN0⟩ with h1 | h1
       · left; rw [hM6, h1]
@@ -264,7 +246,7 @@ theorem OvergroupData.Extra.recog [Finite G] (e : d.Extra) {T' M₁ M₂ : Subgr
   have hh := IsYAmalgamPair.map φ h
   have hT'φ : T'.map φ.toMonoidHom = d.T := by
     rw [hT'map]
-    exact map_symm_map (MulAut.conj k) d.T
+    exact map_symm_map_mulEquiv (MulAut.conj k) d.T
   rw [hT'φ] at hh
   have hinf := e.inf_eq_T hh
   have hinf' : (M₁ ⊓ M₂).map φ.toMonoidHom = d.T := by

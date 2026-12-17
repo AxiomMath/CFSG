@@ -8,6 +8,10 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 public import CFSG.RankThree.PartTwo.Census.Exceptional.TwistedE6
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -18,24 +22,13 @@ open scoped MatrixGroups Matrix
 open TauCeti CFSG.TauCetiBridge CFSG.RankThree.PartTwo.Census.Exceptional
   CFSG.RankThree.PartTwo.Census CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Timmesfeld.FieldBonus.Orth (c3 u1 c3_pow_three c3_ne_one c3_pow_commute_u1)
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
-  (orderThreeHom pow_three_eq_one_of_multiplicative_zmod)
+open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3 (orderThreeHom)
 
 namespace TwE6FourRankAux
 
 section Char2
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem two_eq_zero_of_natCard (h4 : Nat.card F = 4) : (2 : F) = 0 := by
-  have h1 : addOrderOf (1 : F) ∣ 4 := by
-    have := addOrderOf_dvd_natCard (1 : F)
-    rwa [h4] at this
-  have h2 : (4 : ℕ) • (1 : F) = 0 := addOrderOf_dvd_iff_nsmul_eq_zero.1 h1
-  have h3 : (4 : F) = 0 := by simpa using h2
-  have h5 : (2 : F) * 2 = 0 := by rw [← h3]; norm_num
-  exact mul_self_eq_zero.1 h5
 
 theorem exists_sq_add_add_one (h4 : Nat.card F = 4) : ∃ w : F, w ≠ 0 ∧ w ^ 2 + w + 1 = 0 := by
   classical
@@ -228,9 +221,6 @@ section Four
 
 variable {G : Type} [Group G]
 
-theorem card_multiplicative_zmod_three : Nat.card (Multiplicative (ZMod 3)) = 3 := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 3) ≃ ZMod 3), Nat.card_zmod]
-
 noncomputable def fourHom (x₁ x₂ x₃ x₄ : G) (h₁ : x₁ ^ 3 = 1) (h₂ : x₂ ^ 3 = 1)
     (h₃ : x₃ ^ 3 = 1) (h₄ : x₄ ^ 3 = 1) (c₁₂ : Commute x₁ x₂) (c₁₃ : Commute x₁ x₃)
     (c₁₄ : Commute x₁ x₄) (c₂₃ : Commute x₂ x₃) (c₂₄ : Commute x₂ x₄) (c₃₄ : Commute x₃ x₄) :
@@ -304,7 +294,7 @@ theorem four_range_facts (x₁ x₂ x₃ x₄ : G) (h₁ : x₁ ^ 3 = 1) (h₂ :
           (pow_three_eq_one_of_multiplicative_zmod _))
       rw [← map_pow, hs3, map_one]
   · rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
-    simp only [Nat.card_prod, card_multiplicative_zmod_three]
+    simp only [Nat.card_prod, wreath_card_zmod_three]
     norm_num
   · intro a ha
     obtain ⟨s, rfl⟩ := MonoidHom.mem_range.1 ha

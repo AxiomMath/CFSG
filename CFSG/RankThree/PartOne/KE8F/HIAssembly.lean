@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE8F.HIOuter
 public import CFSG.RankThree.PartOne.KE8F.HIInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -81,7 +82,7 @@ theorem hI_E8 (F : E8P4Frame K L ℓ f p) (hf : 1 ≤ f) (hK : Nat.card K = ℓ 
   have : Fact p.Prime := ⟨hp⟩
   have hinj : Function.Injective
       (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .E8 K) :=
     A.comap (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) = A := by

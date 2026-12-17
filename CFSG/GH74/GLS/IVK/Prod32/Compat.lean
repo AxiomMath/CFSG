@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.SLSign
 public import CFSG.GH74.GLS.IVK.Prod32.Out
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -23,7 +26,7 @@ theorem congr_sq {K : Subgroup H} (ê : ↥K ≃* SpecialLinearGroup (Fin 2) F) 
       MulAut.conj (ê ⟨p, hp⟩) := by
   apply MulEquiv.ext
   intro b
-  rw [MulAut.mul_apply, congr_apply_eq, congr_apply_eq, MulEquiv.symm_apply_apply, MulAut.conj_apply]
+  rw [MulAut.mul_apply, congr_apply', congr_apply', MulEquiv.symm_apply_apply, MulAut.conj_apply]
   have h2 : K.normalizerMonoidHom ⟨x, hx⟩ (K.normalizerMonoidHom ⟨x, hx⟩ (ê.symm b)) =
       ⟨p, hp⟩ * ê.symm b * ⟨p, hp⟩⁻¹ := by
     apply Subtype.ext
@@ -68,7 +71,7 @@ theorem fixes_of_fieldTriv {K : Subgroup H} (ê : ↥K ≃* SpecialLinearGroup (
         _ = P⁻¹ * (P * SpecialLinearGroup.toGL b * P⁻¹) * (G * G) := by rw [hG2 b]
         _ = SpecialLinearGroup.toGL b * (P⁻¹ * (G * G)) := by group
     exact congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) h3
-  obtain ⟨μ, hμ⟩ := CFSG.GH74.GLS.IVK.exists_smul_one_of_commute_sl _ hcomm
+  obtain ⟨μ, hμ⟩ := exists_smul_one_of_commute_sl _ hcomm
   have hμ0 : μ ≠ 0 := by
     intro h0
     have hdet : IsUnit (((P⁻¹ * (G * G) : GL (Fin 2) F)) : Matrix (Fin 2) (Fin 2) F) :=
@@ -99,7 +102,7 @@ theorem fixes_of_fieldTriv {K : Subgroup H} (ê : ↥K ≃* SpecialLinearGroup (
     rw [hG1]; exact hGP
   have hαp : α (ê ⟨p, hp⟩) = ê ⟨p, hp⟩ := SpecialLinearGroup.toGL_injective hα1
   have h4 : α (ê ⟨p, hp⟩) = ê ⟨x * p * x⁻¹, (Subgroup.mem_normalizer_iff.mp hx p).mp hp⟩ := by
-    rw [hα, congr_apply_eq, MulEquiv.symm_apply_apply]
+    rw [hα, congr_apply', MulEquiv.symm_apply_apply]
     congr 1
   rw [h4] at hαp
   have := ê.injective hαp
@@ -130,7 +133,7 @@ theorem not_fixes_of_bad {K : Subgroup H} (ê : ↥K ≃* SpecialLinearGroup (Fi
     rw [hord, sq]; exact hα2
   have hαk : α (ê ⟨p, hp⟩) = ê ⟨p, hp⟩ := by
     have h4 : α (ê ⟨p, hp⟩) = ê ⟨x * p * x⁻¹, (Subgroup.mem_normalizer_iff.mp hx p).mp hp⟩ := by
-      rw [hα, congr_apply_eq, MulEquiv.symm_apply_apply]
+      rw [hα, congr_apply', MulEquiv.symm_apply_apply]
       congr 1
     rw [h4]
     congr 1
@@ -168,7 +171,7 @@ theorem compat_fieldTriv (hS : Setting H K₁ K₂ z) (ê₁ : ↥K₁ ≃* Spec
     ¬ ((coordHom K₂ ê₂ hF₂ ⟨x, hS.normalizer₁₂ hx⟩).2 ≠ 1 ∧
         (coordHom K₂ ê₂ hF₂ ⟨x, hS.normalizer₁₂ hx⟩).1 ≠ 1) := by
   rintro ⟨hσ, hε⟩
-  obtain ⟨p₁, hp₁, p₂, hp₂, hxx⟩ := (mem_sup_of_comm hS.comm (x * x)).mp hx2
+  obtain ⟨p₁, hp₁, p₂, hp₂, hxx⟩ := (mem_sup_iff_of_comm' hS.comm (x * x)).mp hx2
   have hxp₁ : ∀ y ∈ K₁, x * (x * y * x⁻¹) * x⁻¹ = p₁ * y * p₁⁻¹ := by
     intro y hy
     have hc := hS.comm y hy p₂ hp₂

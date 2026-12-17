@@ -7,6 +7,7 @@ public import Certificates.Kernel.Co2Cen.Img
 public import Certificates.Kernel.Co2Cen.Tree
 public import Certificates.Kernel.Co2JRank.Facts
 public import CFSG.Certificates.Kernel.Co2Cen.Glue
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem W_eq : genMon Co2JRank.WG = matGrp wGenWords :=
 
 theorem WGx_eq {i : ℕ} (hi : i < 5) : WGx i = Co2JRank.WG i := by
   unfold WGx
-  rw [selN_eq, ite_eq_left (blt_iff.2 hi)]
+  rw [selN_eq, ite_eq_left (CFSG.blt_eq_true.2 hi)]
 
 theorem wg_sq : ∀ i < 5, MatP 22 (Co2JRank.WG i) * MatP 22 (Co2JRank.WG i) = 1 := fun i hi => by
   rw [← WGx_eq hi]
@@ -327,19 +328,6 @@ theorem odd_facts : (∃ x ∈ Cm, x ^ 3 = 1 ∧ x * repMat 1 = repMat 1 * x ∧
     ∃ x ∈ Cm, x ^ 7 = 1 ∧ x * repMat 1 = repMat 1 * x ∧
       ∃ w ∈ matGrp wGenWords, w * x ≠ x * w :=
   ⟨odd_of (wordK_mem_Cm xW_lt.1) odd3, odd_of (wordK_mem_Cm xW_lt.2) odd7⟩
-
-theorem wFacts : WFacts where
-  comm _ hx _ hy := w_comm hx hy
-  sq _ hx := w_sq hx
-  card := card_W
-  cases _ hx := w_cases hx
-  card_typeAB := card_typeAB
-  closed _ hx hc ht := mem_W_of_type hx hc ht
-  le := W_le_P1
-  center hc _ hx hz := center_P1 hc hx hz
-  cent := card_cent_W
-  odd3 := odd_facts.1
-  odd7 := odd_facts.2
 
 end CertificateChecks.KernelSpor.Co2Cen
 

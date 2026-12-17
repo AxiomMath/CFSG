@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12SurvGen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8YCfgFin
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 
 open Subgroup Matrix CFSG CFSG.Open CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem center_eq_bot_of_simple {Y : Type} [Group Y] (hs : IsSimpleGroup Y)
-    (hns : ¬ Group.IsSolvable Y) : center Y = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (center Y) with h | h
-  · exact h
-  · exfalso
-    apply hns
-    refine Group.isSolvable_of_comm (G := Y) (fun a b => ?_)
-    have : a ∈ center Y := h ▸ Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 this b).symm
 
 section Det
 
@@ -42,7 +33,7 @@ theorem mono_transpose_mul_self (σ : Equiv.Perm (Fin 4)) (ε : Fin 4 → K)
   · by_cases h : i = j
     · subst h
       simp only [↓reduceIte, Matrix.one_apply_eq]
-      exact pm_mul_self (hε i)
+      exact sq_sign (hε i)
     · have h' : ¬ σ i = σ j := fun h' => h (σ.injective h')
       simp [h', Matrix.one_apply_ne h]
   · intro k _ hk
@@ -102,12 +93,12 @@ theorem cellAbs_lieModel_L43 : CellAbs (fun (Y : Type) [Group Y] => LieModel Y .
   intro A _ _ zb Sb Vb J hfr hJ hnc hF
   exfalso
   obtain ⟨hs, hcfg⟩ := hfr.sylCfg hJ hnc
-  exact not_sylCfgOf_L43 hs (not_isSolvable_quot_of_quasisimple hJ.1) hF hcfg
+  exact not_sylCfgOf_L43 hs (EvenSporadicStandard.Induction.Hyp.not_isSolvable_cq_of_isQuasisimple hJ.1) hF hcfg
 
 theorem cellAbs_lieModel_U43 : CellAbs (fun (Y : Type) [Group Y] => LieModel Y .PSU 4 3 1) := by
   intro A _ _ zb Sb Vb J hfr hJ hnc hF
   exfalso
   obtain ⟨hs, hcfg⟩ := hfr.sylCfg hJ hnc
-  exact not_sylCfgOf_U43 hs (not_isSolvable_quot_of_quasisimple hJ.1) hF hcfg
+  exact not_sylCfgOf_U43 hs (EvenSporadicStandard.Induction.Hyp.not_isSolvable_cq_of_isQuasisimple hJ.1) hF hcfg
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

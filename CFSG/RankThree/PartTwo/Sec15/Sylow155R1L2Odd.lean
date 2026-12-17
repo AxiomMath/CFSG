@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2FixedPointBound
 import CFSG.Holt.Fixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -86,19 +87,6 @@ private theorem mem_inner_of_isPGroup_two {G : Type} [Group G]
   rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h3
   exact h3
 
-private theorem conj_injective_of_center_eq_bot {G : Type*} [Group G]
-    (h : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxc : x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : x * g * x⁻¹ = g := by
-      simpa [MulAut.conj_apply] using DFunLike.congr_fun hx g
-    calc g * x = (x * g * x⁻¹) * x := by rw [hg]
-      _ = x * g := by group
-  rwa [h, Subgroup.mem_bot] at hxc
-
 private theorem res1AutCent_psl_two_odd {n : ℕ} (hn : Odd n) :
     Res1AutCent (PSL2 (GaloisField 2 n)) := by
   intro α V y hy3 _ _ hV _ hyV v hv
@@ -117,7 +105,7 @@ private theorem res1AutCent_psl_two_odd {n : ℕ} (hn : Odd n) :
     exact hn
   have hρ : Function.Injective
       (MulAut.conj : PSL2 (GaloisField 2 n) →* MulAut (PSL2 (GaloisField 2 n))) :=
-    conj_injective_of_center_eq_bot (psl2_center_eq_bot _)
+    conj_injective_of_center_bot (psl2_center_eq_bot _)
   let V₀ : Subgroup (PSL2 (GaloisField 2 n)) := V.comap MulAut.conj
   have hV₀ : IsPGroup 2 V₀ :=
     hV.of_injective ((MulAut.conj : PSL2 (GaloisField 2 n) →* _).subgroupComap V)

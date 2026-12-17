@@ -13,25 +13,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem sylow_top_of_central {z : G} {S : Subgroup G} (hz : IsCentralInvolution z)
-    (hS : CFSG.ABGLocalTools.IsSylowOf 2 S (centralizer ({z} : Set G))) :
-    CFSG.ABGLocalTools.IsSylowOf 2 S ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨_, S', hzS', hzc⟩ := hz
-  have hS'le : (S' : Subgroup G) ≤ centralizer ({z} : Set G) := fun s hs =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (hzc s hs)
-  have hS'G : CFSG.ABGLocalTools.IsSylowOf 2 (S' : Subgroup G) ⊤ := by
-    rw [CFSG.ABGLocalTools.isSylowOf_iff]
-    refine ⟨le_top, S'.isPGroup, ?_⟩
-    rw [Subgroup.relIndex_top_right]
-    exact S'.not_dvd_index
-  have hS'C := hS'G.of_le hS'le le_top
-  have h1 := hS.card_eq
-  have h2 := hS'C.card_eq
-  have h3 := hS'G.card_eq
-  refine CFSG.ABGLocalTools.isSylowOf_of_card le_top ?_
-  rw [h1, ← h2, h3]
-
 theorem pRank_eq_of_sylow_top {S : Subgroup G} (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) :
     pRank 2 ↥S = pRank 2 G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

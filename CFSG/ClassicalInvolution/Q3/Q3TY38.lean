@@ -74,7 +74,7 @@ theorem minus_fixed_of_nodes_ge3_3 (hMFZ : Gaps.FundNoncentral 3) {u : ℕ}
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < u + 3 + 5 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < u + 3 + 5 - 1), 2 ≤ a →
       ∃ b, ∃ hb : b < u + 3 + 5 - 1, 2 ≤ b ∧
         DNodes3.Adj (⟨a, h⟩ : Fin (u + 3 + 5 - 1)) ⟨b, hb⟩ := by
@@ -140,7 +140,7 @@ theorem minus_fixed_of_nodes_ge3_3 (hMFZ : Gaps.FundNoncentral 3) {u : ℕ}
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map
       (locAut hΩ.conjInvariant htz).toMonoidHom = locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]
@@ -266,7 +266,7 @@ theorem minus_fixed_of_nodes_ge3_3 (hMFZ : Gaps.FundNoncentral 3) {u : ℕ}
       have hperf' : ⁅rankOne (minusDatum (u + 3 + 5) hirr).rootGroup k,
           rankOne (minusDatum (u + 3 + 5) hirr).rootGroup k⁆ =
           rankOne (minusDatum (u + 3 + 5) hirr).rootGroup k :=
-        le_antisymm (commutator_self_le _) hperf
+        le_antisymm (Subgroup.commutator_le_self _) hperf
       intro l hl
       have h2' : ⁅(rankOne (minusDatum (u + 3 + 5) hirr).rootGroup k).map
           (MulAut.conj x').toMonoidHom, (rankOne (minusDatum (u + 3 + 5) hirr).rootGroup k).map

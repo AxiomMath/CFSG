@@ -55,7 +55,7 @@ theorem kGroup_B_inclusion_g4
     have hquot : ∀ (N : Subgroup Y) (_ : N.Normal), N ≠ ⊥ →
         CentralTwoBInclusion.Property (Y ⧸ N) := by
       intro N _ hN
-      exact ih _ (hn ▸ MinimalBCenter.quotient_card_lt N hN) (Y ⧸ N) rfl (Gen4.quotient N hg)
+      exact ih _ (hn ▸ card_quotient_lt_of_ne_bot N hN) (Y ⧸ N) rfl (Gen4.quotient N hg)
         (hY.quotient N)
     have hK : CFSG.Assembly.KProper (fun X : Type => Blueprint.Catalog X ∧ Gen4 X) Y := by
       intro K L _ _ _ hsimple _

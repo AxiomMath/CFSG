@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A7ModA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarPt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3CardSeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A67Cyc
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -13,22 +16,13 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W] [Finite W] {A L T : Subgroup (MulAut W)}
 
-theorem s16t3_exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  have h := (CFSG.Walter.W67.card_sup_mul_card_inf_of_commute H K hcomm).2
-  have hx' : x ∈ ((H ⊔ K : Subgroup G) : Set G) := hx
-  rw [h] at hx'
-  obtain ⟨h, hh, k, hk, hk'⟩ := hx'
-  exact ⟨h, hh, k, hk, hk'⟩
-
 theorem s16t3_normal_of_sup_of_commute {G : Type*} [Group G] {N K A : Subgroup G}
     (hNA : N ≤ A) (hNK : N ⊔ K = A)
     (hcomm : ∀ n ∈ N, ∀ k ∈ K, n * k = k * n) : (N.subgroupOf A).Normal := by
   rw [Subgroup.normal_subgroupOf_iff hNA]
   intro x a hx ha
   have ha' : a ∈ N ⊔ K := by rw [hNK]; exact ha
-  obtain ⟨n, hn, k, hk, rfl⟩ := s16t3_exists_mul_of_mem_sup_of_commute hcomm ha'
+  obtain ⟨n, hn, k, hk, rfl⟩ := CFSG.mem_sup_of_comm hcomm ha'
   have hkx : k * x * k⁻¹ = x := by
     rw [← hcomm x hx k hk, mul_assoc, mul_inv_cancel, mul_one]
   have hconj : (n * k) * x * (n * k)⁻¹ = n * x * n⁻¹ := by
@@ -37,11 +31,6 @@ theorem s16t3_normal_of_sup_of_commute {G : Type*} [Group G] {N K A : Subgroup G
       _ = n * x * n⁻¹ := by rw [hkx]
   rw [hconj]
   exact N.mul_mem (N.mul_mem hn hx) (N.inv_mem hn)
-
-private theorem s16t3_mulAut_congr_conj {G H : Type*} [Group G] [Group H] (φ : G ≃* H)
-    (x : G) : MulAut.congr φ (MulAut.conj x) = MulAut.conj (φ x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 omit [Finite W] in
 theorem s16t3_exists_injective_perm_seven_ext {L N : Subgroup (MulAut W)} (hLN : L ≤ N)
@@ -92,44 +81,13 @@ theorem s16t3_exists_injective_perm_seven_ext {L N : Subgroup (MulAut W)} (hLN :
       = MulAut.conj l
     rw [show ((⟨⟨(l : MulAut W), hLN l.2⟩, l.2⟩ : ↥(L.subgroupOf N)) : ↥N) =
         (↑(⟨⟨(l : MulAut W), hLN l.2⟩, l.2⟩ : ↥(L.subgroupOf N)) : ↥N) from rfl,
-      MulAut.conjNormal_val, s16t3_mulAut_congr_conj]
+      MulAut.conjNormal_val, congr_conj_eq]
     rfl
   show eAut.symm ((MulAut.congr e) (ψ ⟨(l : MulAut W), hLN l.2⟩)) = (e l : Equiv.Perm (Fin 7))
-  rw [hψl, s16t3_mulAut_congr_conj]
+  rw [hψl, congr_conj_eq]
   rw [show MulAut.conj (e l) = eAut (e l) from by
     rw [show eAut (e l) = c (e l) from rfl, MulAut.conjNormal_val]]
   exact MulEquiv.symm_apply_apply eAut (e l)
-
-private theorem s16t3_mem_of_odd_order_of_relIndex_le_two {G : Type*} [Group G] [Finite G]
-    {L N : Subgroup G} (hLN : (L.subgroupOf N).Normal) (h : L.relIndex N ≤ 2)
-    {x : G} (hxN : x ∈ N) (hx : Odd (orderOf x)) : x ∈ L := by
-  set x' : ↥N := ⟨x, hxN⟩ with hx'
-  set q : ↥N ⧸ L.subgroupOf N := QuotientGroup.mk' (L.subgroupOf N) x' with hq
-  have hq_dvd : orderOf q ∣ L.relIndex N := by
-    rw [Subgroup.relIndex]
-    exact orderOf_dvd_natCard q
-  have hq2 : orderOf q ∣ 2 := by
-    have hpos : 0 < L.relIndex N := by
-      rw [Subgroup.relIndex]
-      exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-    rcases (by omega : L.relIndex N = 1 ∨ L.relIndex N = 2) with h1 | h2
-    · rw [h1] at hq_dvd
-      exact Nat.dvd_one.mp hq_dvd ▸ one_dvd 2
-    · rwa [h2] at hq_dvd
-  have hqx : orderOf q ∣ orderOf x := by
-    apply orderOf_dvd_of_pow_eq_one
-    have hx'ord : (x' : ↥N) ^ orderOf x = 1 := by
-      rw [← show orderOf (x' : ↥N) = orderOf x from (Subgroup.orderOf_coe x').symm]
-      exact pow_orderOf_eq_one _
-    calc q ^ orderOf x = QuotientGroup.mk' (L.subgroupOf N) ((x' : ↥N) ^ orderOf x) := by
-          rw [hq, ← map_pow]
-      _ = 1 := by rw [hx'ord, map_one]
-  have hq1 : orderOf q = 1 := by
-    have hcop : Nat.Coprime 2 (orderOf x) := hx.coprime_two_left
-    have hd := Nat.dvd_gcd hq2 hqx
-    rw [hcop.gcd_eq_one] at hd
-    exact Nat.dvd_one.mp hd
-  exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff x').mp (orderOf_eq_one_iff.mp hq1))
 
 theorem s16t3_exists_sylow_le_alt_seven {L N P : Subgroup (MulAut W)}
     (hLN : L ≤ N) (hNnorm : N ≤ Subgroup.normalizer (L : Set (MulAut W)))
@@ -254,7 +212,7 @@ theorem s16t3_exists_J_alt7_aux (h : ThreeNat A L T) (h7 : Nat.card ↥(irrSet L
     rw [hNKsup, hNKbot, Subgroup.card_bot, mul_one] at hA
     rw [h.sylow.card_eq, hA, Nat.factorization_mul (Nat.card_pos (α := ↥N)).ne'
         (Nat.card_pos (α := ↥K)).ne',
-      Finsupp.add_apply, pow_add, (hTNsyl.card_eq).symm, (hTKsyl.card_eq).symm]
+      add_apply, pow_add, (hTNsyl.card_eq).symm, (hTKsyl.card_eq).symm]
   have hTleJ : T ≤ J₁ ⊔ J₂ := by
     have hcomm : ∀ h ∈ T ⊓ N, ∀ k ∈ T ⊓ K, h * k = k * h :=
       fun h hh k hk => hNcomm h hh.2 k hk.2
@@ -295,7 +253,7 @@ theorem s16t3_exists_J_alt7_aux (h : ThreeNat A L T) (h7 : Nat.card ↥(irrSet L
   · intro g hg hg3
     have hcomm : ∀ h ∈ J₁, ∀ k ∈ J₂, h * k = k * h :=
       fun h hh k hk => hNcomm h (hJ₁le hh) k (hJ₂leK hk)
-    obtain ⟨j₁, hj₁, j₂, hj₂, hgjk⟩ := s16t3_exists_mul_of_mem_sup_of_commute hcomm hg
+    obtain ⟨j₁, hj₁, j₂, hj₂, hgjk⟩ := CFSG.mem_sup_of_comm hcomm hg
     obtain ⟨m, hm⟩ := (IsPGroup.iff_card (p := 3) (G := Subgroup.zpowers g)).1 hg3
     have horder : orderOf g = 3 ^ m := by rw [← Nat.card_zpowers]; exact hm
     have hgpow : g ^ 3 ^ m = 1 := (orderOf_dvd_iff_pow_eq_one).1 (by rw [horder])
@@ -315,7 +273,7 @@ theorem s16t3_exists_J_alt7_aux (h : ThreeNat A L T) (h7 : Nat.card ↥(irrSet L
         (by norm_num : ¬ (2 : ℕ) ∣ 3)
           (Nat.prime_two.dvd_of_dvd_pow (even_iff_two_dvd.mp he |>.trans hdvd))
     have hj₁L : j₁ ∈ L :=
-      s16t3_mem_of_odd_order_of_relIndex_le_two hLNsub hrel (hJ₁le hj₁) hoddj
+      s16t3_a6mod_mem_of_odd_order_of_relIndex_le_two hLNsub hrel (hJ₁le hj₁) hoddj
     refine ⟨⟨j₁, hj₁L⟩, j₂, hgjk, hJ₂leK hj₂, ?_⟩
     have hdvd : orderOf ((e ⟨j₁, hj₁L⟩ : alternatingGroup (Fin 7)) :
         Equiv.Perm (Fin 7)) ∣ 3 ^ m := by

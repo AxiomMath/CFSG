@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ChainDet
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ChainKerDim
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.PmOfKerdims
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

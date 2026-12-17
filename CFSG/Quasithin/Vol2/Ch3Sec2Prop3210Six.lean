@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.AutOnCard
 public import CFSG.Quasithin.Vol2.Ch3Sec2Prop3210
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem327C
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,8 +22,8 @@ theorem thompsonJ_isWeaklyClosedIn : IsWeaklyClosedIn (thompsonJ T) T := by
   have h1 : conjSubgroup (thompsonJ T) g = thompsonJ (T.map (MulAut.conj g⁻¹).toMonoidHom) :=
     (GammaExtra.thompsonJ_map_equiv (MulAut.conj g⁻¹) T).symm
   have h2 : thompsonJ (T.map (MulAut.conj g⁻¹).toMonoidHom) ≤ thompsonJ T := by
-    refine GammaExtra.thompsonJ_le fun A hA => GammaExtra.le_thompsonJ
-      ⟨(GammaExtra.le_thompsonJ hA).trans (h1 ▸ hg), hA.2.1, fun B hB hBe => ?_⟩
+    refine Setup.Campbell.thompsonJ_le_of_forall fun A hA => B6.le_thompsonJ
+      ⟨(B6.le_thompsonJ hA).trans (h1 ▸ hg), hA.2.1, fun B hB hBe => ?_⟩
     have := hA.2.2 (B.map (MulAut.conj g⁻¹).toMonoidHom) (Subgroup.map_mono hB)
       ((GammaExtra.isElemAbelian_map_equiv_iff (MulAut.conj g⁻¹)).mpr hBe)
     rwa [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective] at this
@@ -109,13 +110,6 @@ theorem vplus_isTI (h327 : Stmt3_2_7C) (h : FSU G T L V₀) (hV : IsVplus T L V�
     · exact absurd ⟨hne, Or.inl hcase⟩ hnot
     · exact absurd ⟨hne, Or.inr ⟨hcomm, ((open CFSG.Blueprint in Iff.rfl)).mpr hiv⟩⟩ hnot
 
-omit [Finite G] in
-theorem mem_conjugate_iff {H : Subgroup G} {t x : G} :
-    x ∈ CFSG.conjugate H t ↔ t * x * t⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map_equiv]
-  simp
-
 theorem le_normalizer_vplus (h327 : Stmt3_2_7C) (h : FSU G T L V₀) (hV : IsVplus T L V₀ Vp)
     {U : Subgroup G} (hU : U ≤ Vp) (hU1 : U ≠ ⊥) :
     Subgroup.normalizer (conjClosure L T : Set G) ⊓ Subgroup.normalizer (U : Set G) ≤
@@ -125,7 +119,7 @@ theorem le_normalizer_vplus (h327 : Stmt3_2_7C) (h : FSU G T L V₀) (hV : IsVpl
   have hTI := vplus_isTI h327 h hV m hmM hmV
   obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hU1
   have h1 : (u : G) ∈ Vp ⊓ CFSG.conjugate Vp m := by
-    refine ⟨hU u.2, mem_conjugate_iff.mpr (hU ?_)⟩
+    refine ⟨hU u.2, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (hU ?_)⟩
     exact (Subgroup.mem_normalizer_iff.mp hmU u).mp u.2
   rw [hTI, Subgroup.mem_bot] at h1
   exact hu1 (Subtype.ext h1)
@@ -162,7 +156,7 @@ theorem fusion (h323 : Stmt3_2_3) (h3228 : Stmt3_2_2_eight) (h327 : Stmt3_2_7C)
   obtain ⟨a, haA, ha1⟩ := hA1
   have hTI := vplus_isTI h327 h hV n hnM hnV
   have h1 : n⁻¹ * a * n ∈ Vp ⊓ CFSG.conjugate Vp n := by
-    refine ⟨hB ?_, mem_conjugate_iff.mpr ?_⟩
+    refine ⟨hB ?_, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_⟩
     · rw [← hnA, mem_conjSet_iff]
       simpa [mul_assoc] using haA
     · rw [show n * (n⁻¹ * a * n) * n⁻¹ = a by group]
@@ -235,15 +229,15 @@ theorem card_fixV_autOn (V R : Subgroup G) [IsMulCommutative ↥V]
     constructor
     · intro hv r hr
       have h1 := hv (conjAct V ⟨r, hRN hr⟩)
-        ((CFSG.QuasithinUnique.Setup.mem_autOn_iff).mpr ⟨⟨r, hRN hr⟩, hr, rfl⟩)
+        ((CGT.PushingUpLit.BHS.mem_autOn_iff).mpr ⟨⟨r, hRN hr⟩, hr, rfl⟩)
       have h2 := congrArg Subtype.val h1
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply] at h2
+      rw [F95gens_conjAct_apply] at h2
       calc r * v = r * v * r⁻¹ * r := by group
         _ = v * r := by rw [h2]
     · intro hv φ hφ
-      obtain ⟨⟨r, hrN⟩, hr, rfl⟩ := (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mp hφ
+      obtain ⟨⟨r, hrN⟩, hr, rfl⟩ := (CGT.PushingUpLit.BHS.mem_autOn_iff).mp hφ
       apply Subtype.ext
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+      rw [F95gens_conjAct_apply]
       show r * v * r⁻¹ = v
       rw [hv r hr, mul_inv_cancel_right]
   let e : ↥(fixV (autOn R V)) ≃ ↥(V ⊓ Subgroup.centralizer (R : Set G)) :=
@@ -303,7 +297,7 @@ theorem exists_offender (h323 : Stmt3_2_3) (h3228 : Stmt3_2_2_eight) (h : FSU G 
   have hc1 : Nat.card R' = Nat.card R :=
     Subgroup.card_map_of_injective (MulAut.conj c).injective
   have hVc : Vp.map (MulAut.conj c).toMonoidHom = Vp :=
-    GammaExtra.map_conj_eq_self_of_mem_normalizer hcN
+    map_conj_eq_of_mem_normalizer' hcN
   have hc2 : Nat.card ↥(R' ⊓ Subgroup.centralizer (Vp : Set G)) =
       Nat.card ↥(R ⊓ Subgroup.centralizer (Vp : Set G)) := by
     have := map_conj_inf_centralizer R Vp c
@@ -327,7 +321,7 @@ theorem exists_offender (h323 : Stmt3_2_3) (h3228 : Stmt3_2_2_eight) (h : FSU G 
     apply hR'C
     intro r hr
     have h1 : conjAct Vp ⟨r, hR'N hr⟩ ∈ autOn R' Vp :=
-      (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mpr ⟨⟨r, hR'N hr⟩, hr, rfl⟩
+      (CGT.PushingUpLit.BHS.mem_autOn_iff).mpr ⟨⟨r, hR'N hr⟩, hr, rfl⟩
     rw [hA, Subgroup.mem_bot] at h1
     exact A4.conjAct_eq_one_iff.mp h1
   have hR'e : IsElemAbelian 2 R' := (GammaExtra.isElemAbelian_map_equiv_iff _).mpr hRe
@@ -336,12 +330,12 @@ theorem exists_offender (h323 : Stmt3_2_3) (h3228 : Stmt3_2_2_eight) (h : FSU G 
     exact setLike_mul_comm ha hb
   have hAe : IsElemAbelian2 (autOn R' Vp) := by
     refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-    · obtain ⟨x, hx, rfl⟩ := (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mp ha
-      obtain ⟨y, hy, rfl⟩ := (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mp hb
+    · obtain ⟨x, hx, rfl⟩ := (CGT.PushingUpLit.BHS.mem_autOn_iff).mp ha
+      obtain ⟨y, hy, rfl⟩ := (CGT.PushingUpLit.BHS.mem_autOn_iff).mp hb
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (hR'ab _ hx _ hy)
-    · obtain ⟨x, hx, rfl⟩ := (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mp ha
+    · obtain ⟨x, hx, rfl⟩ := (CGT.PushingUpLit.BHS.mem_autOn_iff).mp ha
       rw [← map_pow]
       have : x ^ 2 = 1 := Subtype.ext (by simpa using hR'e.2 _ hx)
       rw [this, map_one]

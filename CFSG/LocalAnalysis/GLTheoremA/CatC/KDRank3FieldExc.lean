@@ -29,7 +29,7 @@ theorem kdRank3Field_E6 (q : PrimePower) (hv : (LieTypeIndex.E6 q).Valid) :
   set d : TypeE6LieIndex := ⟨⟨.E6 q, hv⟩, (LieTypeIndex.isTypeE6_iff _).2 trivial⟩ with hd
   have hfin : Finite (CFSGIndex.lie ⟨.E6 q, hv⟩).Group := Finite.of_equiv S e.toEquiv
   have : Finite (FixedPointCandidate d.steinberg) := hfin
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d.1
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d.1
   have : Fintype d.1.fixedField := Fintype.ofFinite _
   have hchar' : d.1.characteristic = p := hchar
   have hq : Fintype.card d.1.fixedField = p ^ q.exponent := by
@@ -59,7 +59,7 @@ theorem kdRank3Field_E7 (q : PrimePower) (hv : (LieTypeIndex.E7 q).Valid) :
   set d : TypeE7LieIndex := ⟨⟨.E7 q, hv⟩, (LieTypeIndex.isTypeE7_iff _).2 trivial⟩ with hd
   have hfin : Finite (CFSGIndex.lie ⟨.E7 q, hv⟩).Group := Finite.of_equiv S e.toEquiv
   have : Finite (FixedPointCandidate d.steinberg) := hfin
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d.1
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d.1
   have : Fintype d.1.fixedField := Fintype.ofFinite _
   have hchar' : d.1.characteristic = p := hchar
   have hq : Fintype.card d.1.fixedField = p ^ q.exponent := by
@@ -70,7 +70,7 @@ theorem kdRank3Field_E7 (q : PrimePower) (hv : (LieTypeIndex.E7 q).Valid) :
   have hC : commutator ↥(e7Data_valid.minGroup d.1.fixedField) = ⊤ :=
     (CFSG.LieType.CurtisTits.isQuasisimple_e7 d.1.fixedField).1.commutator_eq_top
   obtain ⟨ρ, hinj, hcomm, hcen⟩ := exists_commuting_minuscule_SL2 e7Data_valid d.1.fixedField
-    neighbour_cartan_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
+    StandardType.AutSt.exists_nbr_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
       ![0, 0, 0, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 0, 1]] (by decide +kernel)
   have h1 := card_mul_le_localRank_of_commuting_SL2 (K := d.1.fixedField) hp hp2 hq
     (fun i => (toQuot (e7Embed d) hC).comp (ρ i))
@@ -94,7 +94,7 @@ theorem kdRank3Field_twistedE6 (q : PrimePower) (hv : (LieTypeIndex.twistedE6 q)
     ⟨⟨.twistedE6 q, hv⟩, (LieTypeIndex.isTypeTwistedE6_iff _).2 trivial⟩ with hd
   have hfin : Finite (CFSGIndex.lie ⟨.twistedE6 q, hv⟩).Group := Finite.of_equiv S e.toEquiv
   have : Finite (FixedPointCandidate d.steinberg) := hfin
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d.1
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d.1
   have : Fintype d.1.fixedField := Fintype.ofFinite _
   have hchar' : d.1.characteristic = p := hchar
   have hq : Fintype.card d.1.fixedField = p ^ q.exponent := by

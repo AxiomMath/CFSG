@@ -25,7 +25,7 @@ theorem perfect_comap_of_not_dvd_index {E S : Type*} [Group E] [Group S] [Finite
       _ = ⁅H.comap π, H.comap π⁆ ⊔ π.ker := Subgroup.comap_map_eq π _
   by_contra hle
   have hkD : ¬ π.ker ≤ ⁅H.comap π, H.comap π⁆ := fun h => hle (hsup.le.trans (sup_le le_rfl h))
-  obtain ⟨z, hz, hzD⟩ := IsConcreteLE.not_le_iff_exists.1 hkD
+  obtain ⟨z, hz, hzD⟩ := not_le_iff_exists_mem_notMem.1 hkD
   have hkey : ∀ (k : ℕ) (g₀ : E), g₀⁻¹ * z ^ k * g₀ ∈ H.comap π →
       g₀⁻¹ * z ^ k * g₀ = z ^ k := fun k g₀ _ => by
     rw [mul_assoc, ← Subgroup.mem_center_iff.1 (Subgroup.pow_mem _ (hker hz) k) g₀,
@@ -142,7 +142,7 @@ theorem isTypeWithCenter_layer_cover_of_quasisimple {E S : Type} [Group E] [Grou
     simpa using h4
   have hcore := HardMathSupport.Dickson.I271.glaPPrimeCore_eq_bot_of_normal_quasisimple
     Nat.prime_three le_rfl hCn hqCh hp3 hcent
-  have hlayer : GLAPLayer 3 Ch = Ch := glaPLayer_eq_of_unique_glaPComponent
+  have hlayer : GLAPLayer 3 Ch = Ch := HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq
     (HardMathSupport.Dickson.I271.glaPComponent_of_normal_quasisimple le_rfl hCn hqCh hcore)
     fun J hJ => HardMathSupport.Dickson.I271.eq_of_glaPComponent_of_normal_quasisimple
       Nat.prime_three le_rfl hCn hqCh hcore hcent hJ

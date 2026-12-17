@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7L22b
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinA
 public import CFSG.Quasithin.Vol2.Ch12Sec7L24
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,41 +21,19 @@ namespace S127
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem conj_mem_centralizer_V {V : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) v).1 hv
-    simpa using this
-  have h := hc _ hv'
-  calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * v := by group
-
-omit [Finite G] in
 theorem le_normalizer_inf_centralizer_V {M V X : Subgroup G} (hXM : X ≤ M)
     (hXV : X ≤ Subgroup.normalizer (V : Set G)) :
     X ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
   have key : ∀ x ∈ X, ∀ c ∈ M ⊓ Subgroup.centralizer (V : Set G),
       x * c * x⁻¹ ∈ M ⊓ Subgroup.centralizer (V : Set G) := fun x hx c hc =>
     ⟨M.mul_mem (M.mul_mem (hXM hx) hc.1) (M.inv_mem (hXM hx)),
-      conj_mem_centralizer_V (hXV hx) hc.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hXV hx) hc.2⟩
   intro x hx
   rw [Subgroup.mem_normalizer_iff]
   intro c
   refine ⟨key x hx c, fun hc => ?_⟩
   have := key x⁻¹ (X.inv_mem hx) _ hc
   rwa [show x⁻¹ * (x * c * x⁻¹) * x⁻¹⁻¹ = c by group] at this
-
-theorem R2_le_M {T L V : Subgroup G} (h : Hyp1271 G T L V) :
-    R2 T L V ≤ Subgroup.normalizer (L : Set G) := by
-  have hLT : L ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
-    sup_le Subgroup.le_normalizer h.hyp.normalizes
-  intro r hr
-  have hr1 : r ∈ L ⊔ pCoreOf 2 (L ⊔ T) := ((pCoreOf_le 2 _) hr).1
-  exact sup_le Subgroup.le_normalizer ((pCoreOf_le 2 _).trans hLT) hr1
 
 theorem eq_V2_of_corank_le_two (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2)
     (h10 : Lemma12_7_10) {T L V : Subgroup G} {t : G} (hS : Setting1273 G T L V t)
@@ -67,7 +49,7 @@ theorem eq_V2_of_corank_le_two (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h2 : Lem
   have := hcomm
   have hV2 := isPGroup_V hS.hyp
   have hVe : IsElemAbelian 2 V := ⟨hcomm, fun v hv => sq_eq_one_of_mem hS.hyp.hyp hv⟩
-  have hBe : IsElemAbelian 2 B := B2F.isElemAbelian_mono hBV hVe
+  have hBe : IsElemAbelian 2 B := Fan86.Sigma3.elem_mono hBV hVe
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hS.hyp.hyp.irrPlus.2.2.1
   have hLM : L ≤ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer
   have hcardB : Nat.card V = 2 ^ mQuot V B * Nat.card B := card_eq_two_pow_mul hV2 hBV
@@ -124,7 +106,7 @@ theorem eq_V2_of_corank_le_two (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h2 : Lem
       have h1 : l * d * l⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
         rw [hcr]
         exact Subgroup.mul_mem _ hc.2 hrV
-      have h2 := conj_mem_centralizer_V (Subgroup.inv_mem _ hlN) h1
+      have h2 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hlN) h1
       rwa [show l⁻¹ * (l * d * l⁻¹) * l⁻¹⁻¹ = d by group] at h2
     obtain ⟨-, -, -, -, ⟨hV2line, -, -, -, hR2C, -⟩, -, -⟩ := h2 G T L V hS.hyp
     have hCr := hR2C r hr hrV
@@ -204,7 +186,7 @@ theorem eq_V2_of_corank_le_two (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h2 : Lem
             _ = i * b * i⁻¹ := by rw [← hcx]; group
         have hib : i * b * i⁻¹ = b := hdx.symm.trans hdb
         have hyb : y ⟨b, hbV⟩ = ⟨b, hbV⟩ := Subtype.ext (by rw [hiy]; exact hib)
-        have hfix : (⟨b, hbV⟩ : ↥V) ∈ fixV (Subgroup.zpowers y) := mem_fixV_zpowers.2 hyb
+        have hfix : (⟨b, hbV⟩ : ↥V) ∈ fixV (Subgroup.zpowers y) := mem_fixV_zpowers_iff_apply.2 hyb
         rw [hUy]
         exact ⟨⟨b, hbV⟩, hfix, rfl⟩
       have := Subgroup.card_le_of_le hBU
@@ -231,7 +213,7 @@ theorem not_le_M (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) {T L V : Subgroup G} {t
   have hxLT : x ∈ L1 T L V ⊔ T := by
     rw [hL1T]
     exact ⟨hXH hxX, hXM hxX⟩
-  obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup hS.hyp.hyp.sylow.1 hTL1 hxLT
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hS.hyp.hyp.sylow.1 hTL1 hxLT
   have hcop : Nat.Coprime (2 ^ k) (orderOf x) := by
     rw [hx5]
     exact Nat.Coprime.pow_left _ (by norm_num)

@@ -86,7 +86,7 @@ theorem primePart_eq_iff_contains_sylow {group : Type*} [Group group] [Finite gr
 theorem primePart_mul (prime first second : ℕ) (first_ne : first ≠ 0) (second_ne : second ≠ 0) :
     primePart prime (first * second) = primePart prime first * primePart prime second := by
   unfold primePart
-  rw [Nat.factorization_mul first_ne second_ne, Finsupp.add_apply, pow_add]
+  rw [Nat.factorization_mul first_ne second_ne, add_apply, pow_add]
 
 theorem primePart_card_mul_index {group : Type*} [Group group] [Finite group]
     (prime : ℕ) (subgroup : Subgroup group) :
@@ -100,26 +100,5 @@ theorem primePart_card_mul_index {group : Type*} [Group group] [Finite group]
     exact ne_of_gt (Nat.card_pos (α := group)) card_eq.symm
   rw [← primePart_mul prime (Nat.card subgroup) subgroup.index subgroup_ne index_ne,
     subgroup.card_mul_index]
-
-theorem eq_top_of_contains_sylow_for_every_prime {group : Type*}
-    [Group group] [Finite group] (subgroup : Subgroup group)
-    (contains : ∀ prime : ℕ, Nat.Prime prime →
-      ∃ sylow : Sylow prime group, (sylow : Subgroup group) ≤ subgroup) :
-    subgroup = ⊤ := by
-  have group_nonzero : Nat.card group ≠ 0 := ne_of_gt Nat.card_pos
-  have subgroup_nonzero : Nat.card subgroup ≠ 0 := ne_of_gt Nat.card_pos
-  have full_divides : Nat.card group ∣ Nat.card subgroup := by
-    apply (Nat.factorization_le_iff_dvd group_nonzero subgroup_nonzero).mp
-    intro prime
-    by_cases prime_is_prime : Nat.Prime prime
-    · have : Fact (Nat.Prime prime) := ⟨prime_is_prime⟩
-      obtain ⟨sylow, sylow_le⟩ := contains prime prime_is_prime
-      have divides := Subgroup.card_dvd_of_le sylow_le
-      rw [sylow.card_eq_multiplicity] at divides
-      exact (prime_is_prime.pow_dvd_iff_le_factorization subgroup_nonzero).mp divides
-    · rw [Nat.factorization_eq_zero_of_not_prime _ prime_is_prime]
-      exact Nat.zero_le _
-  exact subgroup.eq_top_of_card_eq
-    (Nat.dvd_antisymm subgroup.card_subgroup_dvd_card full_divides)
 
 end CFSG.OrderReductions.PrimePart

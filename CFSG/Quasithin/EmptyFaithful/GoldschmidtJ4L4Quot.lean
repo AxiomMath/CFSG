@@ -11,27 +11,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 
 variable {Y X : Type*} [Group Y] [Group X]
 
-theorem map_le_normalizer_map {H P B : Subgroup Y} (π : ↥H →* X)
-    (hPB : P ≤ Subgroup.normalizer (B : Set Y)) :
-    (P.subgroupOf H).map π ≤
-      Subgroup.normalizer (((B.subgroupOf H).map π : Subgroup X) : Set X) := by
-  have key : ∀ p ∈ P.subgroupOf H, ∀ x ∈ (B.subgroupOf H).map π,
-      π p * x * (π p)⁻¹ ∈ (B.subgroupOf H).map π := by
-    intro p hp x hx
-    obtain ⟨b, hb, rfl⟩ := hx
-    refine ⟨p * b * p⁻¹, ?_, by simp only [map_mul, map_inv]⟩
-    have hp' : (p : Y) ∈ P := Subgroup.mem_subgroupOf.1 hp
-    have hb' : (b : Y) ∈ B := Subgroup.mem_subgroupOf.1 hb
-    exact Subgroup.mem_subgroupOf.2 ((Subgroup.mem_normalizer_iff.1 (hPB hp') b).1 hb')
-  rintro _ ⟨p, hp, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key p hp x
-  · intro hx
-    have := key p⁻¹ ((P.subgroupOf H).inv_mem hp) _ hx
-    simpa [mul_assoc] using this
-
 theorem exists_alt8_image {H B : Subgroup Y} (π : ↥H →* X) (hker : IsPGroup 2 π.ker)
     (hBH : B ≤ H) (f : ↥B →* alternatingGroup (Fin 8)) (hf : Function.Surjective f)
     (hfker : f.ker = CFSG.Open.pCore 2 ↥B) [Finite Y] :

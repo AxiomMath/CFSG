@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Assemble
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.ConjCCard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.ECoreCentralizers
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -35,7 +36,7 @@ theorem typeC_data
   rcases isConj_epsA_or_epsC_of_sq_eq_one π ζ hπ hker hζc hζo hy2 hy1 hyz with hA | hC
   · exfalso
     have hK : Nat.card (Subgroup.centralizer ({π y} : Set NativeSporadic.Co1)) = 89181388800 :=
-      (card_centralizer_eq_of_isConj hA).trans card_centralizer_epsA
+      (natCard_centralizer_eq_of_isConj hA).trans card_centralizer_epsA
     by_cases hf : ∃ c : C, c * y * c⁻¹ = ζ * y
     · obtain ⟨c, hc⟩ := hf
       rw [card_centralizer_eq_of_fused π hπ ζ hker hζc hζo hc, hK] at hcard
@@ -47,7 +48,7 @@ theorem typeC_data
     by_contra hf
     have hf' : ∀ c : C, c * y * c⁻¹ ≠ ζ * y := fun c hc => hf ⟨c, hc⟩
     have hK : Nat.card (Subgroup.centralizer ({π y} : Set NativeSporadic.Co1)) = 389283840 :=
-      (card_centralizer_eq_of_isConj hC).trans card_centralizer_epsC
+      (natCard_centralizer_eq_of_isConj hC).trans card_centralizer_epsC
     rw [card_centralizer_eq_two_mul_of_not_fused π hπ ζ hker hζc hζo hf', hK] at hcard
     omega
 

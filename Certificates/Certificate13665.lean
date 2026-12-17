@@ -6,7 +6,6 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
 public import CFSG.Sporadic.Co1Block.PermCheckInputs
 public meta import CFSG.Sporadic.Co1Block.PermData
 public meta import CFSG.Sporadic.Schreier.Co1StabFix
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 public meta import Certificates.Data.CFSGNative.Co1.Data
@@ -21,7 +20,6 @@ public import CFSG.Sporadic.Schreier.Co1OrbEnum
 public import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public import CFSG.Sporadic.Schreier.Co1XSet
 public import CFSG.Sporadic.Schreier.Co1SplitCheckInputs
-public meta import CFSG.Sporadic.Schreier.Co1ElemThreeCheck
 public import CFSG.Sporadic.Schreier.Co1StabCheckInputs
 public meta import CFSG.Sporadic.Schreier.Co1OrbEnumCheck
 public meta import CFSG.Sporadic.Schreier.Co1StabData
@@ -55,14 +53,6 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.Monster.AxisCount.HSIdentBaby
-import CFSG.Monster.AxisCount.HSIdentRec0
-import CFSG.Monster.AxisCount.HSIdentRec1
-import CFSG.Monster.AxisCount.HSIdentRec2
-import CFSG.Monster.AxisCount.HSIdentRec3
-import CFSG.Monster.AxisCount.HSIdentRec4
-import CFSG.Monster.AxisCount.HSIdentRec5
-import CFSG.Monster.AxisCount.HSIdentRec6
-import CFSG.Monster.AxisCount.HSIdentRec7
 import CFSG.Monster.AxisCount.HSIdentSmall
 import CFSG.Quasithin.Background.Basic
 import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -71,13 +61,8 @@ import CFSG.RankThree.PartOne.Assembly
 import CFSG.RankThree.PartOne.CTP.StrongPSylow
 import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S12.InputsBase
-import CFSG.Sporadic.Bridge.M11CheckInputs
 import CFSG.Sporadic.FischerOddCore.Basic
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.Schreier.LyFixedSet
@@ -87,15 +72,15 @@ import CFSG.Sporadic.SmallOddCore.CentSpec
 import CFSG.Sporadic.ThSchreier.ThSchreierCase
 import CFSG.YGroups.DCE.B433Check
 import Certificates.Certificate10027
-import Certificates.Certificate10107
-import Certificates.Certificate10108
-import Certificates.Certificate10110
-import Certificates.Certificate10111
 import Certificates.Certificate16018
 import Certificates.Certificate2323
 import Certificates.Certificate6006
-import Certificates.Certificate8026Base
 import Certificates.Certificate9124
+import CFSG.YGroups.Y443.Native.BrayWords
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.Shared.Certificates.Kernel.Co1ThreeK.GlueQ
 
 public section
 

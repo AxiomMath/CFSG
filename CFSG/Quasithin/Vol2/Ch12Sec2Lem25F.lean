@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -176,10 +177,6 @@ theorem m12_m34_comm : m12 * m34 = m34 * m12 := by
   unfold M12 M34
   decide +kernel
 
-theorem orderOf_eq_three {K : Type*} [Group K] {g : K} (hg : g ^ 3 = 1) (hg1 : g ≠ 1) :
-    orderOf g = 3 :=
-  orderOf_eq_prime hg hg1
-
 theorem M12_mulVec_zero (x : Fin 5 → ZMod 2) : (M12 *ᵥ x) 0 = x 0 := by
   simp [M12, Matrix.mulVec, dotProduct, Fin.sum_univ_five]
 
@@ -210,9 +207,6 @@ section Pair
 
 variable {K : Type*} [Group K]
 
-theorem pow_mod_three' {g : K} (hg : g ^ 3 = 1) (k : ℕ) : g ^ k = g ^ (k % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div k 3, pow_add, pow_mul, hg, one_pow, mul_one]
-
 @[expose] def pairMap (a b : K) (q : Fin 3 × Fin 3) : K := a ^ (q.1 : ℕ) * b ^ (q.2 : ℕ)
 
 @[expose] def pairSubgroup (a b : K) (hab : a * b = b * a) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
@@ -223,7 +217,7 @@ theorem pow_mod_three' {g : K} (hg : g ^ 3 = 1) (k : ℕ) : g ^ k = g ^ (k % 3) 
     refine ⟨(⟨(q.1 + r.1 : ℕ) % 3, Nat.mod_lt _ (by norm_num)⟩,
       ⟨(q.2 + r.2 : ℕ) % 3, Nat.mod_lt _ (by norm_num)⟩), ?_⟩
     simp only [pairMap]
-    rw [← pow_mod_three' ha, ← pow_mod_three' hb, pow_add, pow_add]
+    rw [← pow_mod_three ha, ← pow_mod_three hb, pow_add, pow_add]
     have hc : Commute a b := hab
     calc a ^ (q.1 : ℕ) * a ^ (r.1 : ℕ) * (b ^ (q.2 : ℕ) * b ^ (r.2 : ℕ)) =
         a ^ (q.1 : ℕ) * (a ^ (r.1 : ℕ) * b ^ (q.2 : ℕ)) * b ^ (r.2 : ℕ) := by group
@@ -236,7 +230,7 @@ theorem pow_mod_three' {g : K} (hg : g ^ 3 = 1) (k : ℕ) : g ^ k = g ^ (k % 3) 
     refine ⟨(⟨(3 - q.1 : ℕ) % 3, Nat.mod_lt _ (by norm_num)⟩,
       ⟨(3 - q.2 : ℕ) % 3, Nat.mod_lt _ (by norm_num)⟩), ?_⟩
     simp only [pairMap]
-    rw [← pow_mod_three' ha, ← pow_mod_three' hb]
+    rw [← pow_mod_three ha, ← pow_mod_three hb]
     have hc : Commute a b := hab
     rw [_root_.mul_inv_rev, ← ((hc.pow_left _).pow_right _).inv_inv.eq]
     have ha' : a ^ (3 - (q.1 : ℕ)) = (a ^ (q.1 : ℕ))⁻¹ := by

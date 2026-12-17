@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -157,7 +158,7 @@ theorem cOf_mul_R [Finite G] {r s : G} (hr : r ∈ Rsub t Q A) (hs : s ∈ Rsub 
 theorem mem_At_of_cOf [Finite G] {r : G} (hr : r ∈ Rsub t Q A) (h : cOf ψ t k r = 0) :
     r ∈ A ⊔ zpowers t := by
   have hNA := hC.mem_NA_of_cOf_eq_zero hS hinv (mem_Rsub.1 hr).1 h
-  obtain ⟨b, hb, x, hx, rfl⟩ := exists_mul_of_mem_sup_normalizer hC.PT_le_normalizer hNA
+  obtain ⟨b, hb, x, hx, rfl⟩ := exists_mul_of_sup hC.PT_le_normalizer hNA
   have hxc : ∀ q ∈ Q, x * q = q * x := by
     intro q hq
     have h1 := (mem_Rsub.1 hr).2 q hq
@@ -173,7 +174,7 @@ theorem mem_At_of_cOf [Finite G] {r : G} (hr : r ∈ Rsub t Q A) (h : cOf ψ t k
   · have hyQ : y ∈ Q := hS.mem_Q_of_mem_P hy (mem_centralizer_iff.2 fun q hq =>
       (hxy ▸ hxc q hq).symm)
     rw [hxy]
-    exact mem_sup_left (mul_mem hb (hC.level.Q_le hyQ))
+    exact Subgroup.mem_sup_left (mul_mem hb (hC.level.Q_le hyQ))
   · have hyQ : y ∈ Q := by
       refine hS.mem_Q_of_mem_P hy (mem_centralizer_iff.2 fun q hq => ?_)
       have h1 := hxc q hq
@@ -187,7 +188,7 @@ theorem mem_At_of_cOf [Finite G] {r : G} (hr : r ∈ Rsub t Q A) (h : cOf ψ t k
           _ = q * y * t := (mul_assoc _ _ _).symm
       exact (mul_right_cancel this).symm
     rw [hxy, ← mul_assoc]
-    exact mul_mem (mem_sup_left (mul_mem hb (hC.level.Q_le hyQ))) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left (mul_mem hb (hC.level.Q_le hyQ))) (Subgroup.mem_sup_right (mem_zpowers t))
 
 omit hS hC in
 theorem dl_At {b x : G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hb : b ∈ A) (hx : x ∈ A) :
@@ -294,13 +295,13 @@ theorem cOf_inv_R [Finite G] {r : G} (hr : r ∈ Rsub t Q A) : cOf ψ t k r⁻¹
   have h := hC.cOf_mul_R hS hinv (inv_mem hr) hr
   rw [inv_mul_cancel, cOf_one hS] at h
   have := congrArg (· + cOf ψ t k r) h
-  simp only [zero_add, add_assoc, v6_add_self, add_zero] at this
+  simp only [zero_add, add_assoc, CPrime.add_self_V6, add_zero] at this
   exact this.symm
 
 theorem decomp_R [Finite G] {r s : G} (hr : r ∈ Rsub t Q A) (hs : s ∈ Rsub t Q A)
     (h : cOf ψ t k r = cOf ψ t k s) : ∃ z ∈ A ⊔ zpowers t, r = s * z := by
   refine ⟨s⁻¹ * r, hC.mem_At_of_cOf hS hinv (mul_mem (inv_mem hs) hr) ?_, by group⟩
-  rw [hC.cOf_mul_R hS hinv (inv_mem hs) hr, hC.cOf_inv_R hS hinv hs, h, v6_add_self]
+  rw [hC.cOf_mul_R hS hinv (inv_mem hs) hr, hC.cOf_inv_R hS hinv hs, h, CPrime.add_self_V6]
 
 omit hinv in
 theorem conj_mem_R [Finite G] {x : G} (hx : x ∈ P) {r : G} (hr : r ∈ Rsub t Q A) :
@@ -411,7 +412,7 @@ theorem layer_one [Finite G] (hM4 : HomEndModZero ε)
       (hR1 z (hRAt hz)) (hαA _), ← hFψ, heu, hez _ (hαA _), hcoordα, ← hS.rad.ψ_add, add_smul]
   have ht1 : ∀ x ∈ A, dl t x ^ 2 ^ (k - 1 - 1) = ψ (coord ψ (x ^ 2 ^ (k - 1))) := by
     intro x hx
-    have h := (hC.pi_dl_At hS hinv (mem_sup_right (mem_zpowers t) : t ∈ A ⊔ zpowers t))
+    have h := (hC.pi_dl_At hS hinv (Subgroup.mem_sup_right (mem_zpowers t) : t ∈ A ⊔ zpowers t))
     have hq := hC.level.pow_mem_Q hC.k_pos hx
     have e1 : dl t x = x⁻¹ * x⁻¹ := by
       have := (dl_At hinv hC.level.comm (one_mem A) hx).2

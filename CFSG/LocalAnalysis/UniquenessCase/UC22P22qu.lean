@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ql
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qo
 public import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,10 +17,6 @@ open CFSG.Blueprint (LieModel)
 open CFSG.ASVolI.ChIJK (IsWeaklyClosedIn)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem uc22p22qu_M_le_normalizer_R (M : Subgroup G) : M ≤ normalizer (pCoreOf 2 M : Set G) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M
 
 theorem uc22p22qu_Q_le (D : Data G) {p : ℕ} {L : Subgroup G}
     (hfrob : CFSG.Open.uniqueFourIsFrobenius
@@ -31,7 +29,7 @@ theorem uc22p22qu_Q_le (D : Data G) {p : ℕ} {L : Subgroup G}
   have hXKV : CFSG.Open.uniqueFourPrimeCore p D.M ⊔ centralizer (L : Set G) =
       CFSG.Open.pCoreOf 2 D.M ⊔ centralizer (L : Set G) := hfrob.2.2.2.2.2.1
   have hDN : centralizer (L : Set G) ≤ normalizer (pCoreOf 2 D.M : Set G) := fun d hd =>
-    uc22p22qu_M_le_normalizer_R D.M (hDM hd)
+    AGLEmbeddingD2.le_normalizer_twoCore D.M (hDM hd)
   have hq' : q ∈ pCoreOf 2 D.M ⊔ centralizer (L : Set G) := by
     rw [← hXKV]
     exact Subgroup.mem_sup_left hq
@@ -78,9 +76,9 @@ theorem uc22p22qu_Dd_odd (D : Data G) {p : ℕ} {L : Subgroup G}
     have := Nat.le_of_dvd hkpos (orderOf_dvd_of_pow_eq_one h)
     omega
   have htD : d ^ k ∈ centralizer (L : Set G) := Subgroup.pow_mem _ hd k
-  have hR2 : IsPGroup 2 (pCoreOf 2 D.M) := uc22p22qh_isPGroup_pCoreOf D.M
+  have hR2 : IsPGroup 2 (pCoreOf 2 D.M) := Quasithin.H13.I1277.pcore_isPGroup D.M
   have htR : ∀ w ∈ pCoreOf 2 D.M, d ^ k * w * (d ^ k)⁻¹ ∈ pCoreOf 2 D.M := fun w hw =>
-    uc22p22qh_conj_mem_pCoreOf (hDM htD) hw
+    Quasithin.H13.kzPCoreOfConj_kz3 (hDM htD) hw
   obtain ⟨w, hwR, hw1, htw⟩ := uc22p22q_exists_fixed_involution ht2 hR2 hfrob.1 htR
   exact hw1 (hfpf _ htD ht1 w hwR htw)
 
@@ -166,7 +164,7 @@ theorem uc22p22qu_P1Q_normal (D : Data G) (hstd : Sigma23Std D) {p : ℕ} {P P�
   have hnorm : D.M ⊓ normalizer ((P ⊓ UC6.inftyOf (centralizer (P₀ : Set G)) : Subgroup G) : Set G) ≤
       normalizer (((P ⊓ UC6.inftyOf (centralizer (P₀ : Set G))) ⊓ N : Subgroup G) : Set G) := by
     rintro n ⟨hnM, hnP⟩
-    exact inf_normalizer_le_normalizer_inf ⟨hnP, uc22p22qk_mem_normalizer fun k hk => hNn n hnM k hk⟩
+    exact inf_normalizer_le_normalizer_inf ⟨hnP, mem_normalizer_of_forall_conj_mem fun k hk => hNn n hnM k hk⟩
   rcases hirrP _ inf_le_left hnorm with h | h
   · exact Or.inl h
   · exact Or.inr (inf_eq_left.1 h)

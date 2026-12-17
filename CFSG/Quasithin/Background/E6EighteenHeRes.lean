@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.Quasithin.Background.GoldschmidtTDE68Bar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -73,50 +74,12 @@ theorem exists_lift_comm_of_perfect (r : ↥(Subgroup.normalizer (L : Set Y)))
 
 end Bar
 
-theorem le_centralizer_of_perfect_of_card_le_four' {G : Type} [Group G] [Finite G]
-    {X Z : Subgroup G} (hX : ⁅X, X⁆ = X) (hXZ : X ≤ Subgroup.normalizer (Z : Set G))
-    (hZ : Nat.card Z ≤ 4) : X ≤ Subgroup.centralizer (Z : Set G) := by
-  classical
-  set N := Subgroup.normalizer (Z : Set G) with hNdef
-  let ρ : N →* Equiv.Perm Z := (MulAut.toPerm Z).comp Z.normalizerMonoidHom
-  set X' : Subgroup N := X.subgroupOf N with hX'def
-  have hX'map : X'.map N.subtype = X := by
-    rw [hX'def, Subgroup.subgroupOf_map_subtype]
-    exact inf_eq_left.2 hXZ
-  have hX' : ⁅X', X'⁆ = X' := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_commutator, hX'map, hX]
-  set H := X'.map ρ with hHdef
-  have hH : ⁅H, H⁆ = H := by rw [hHdef, ← Subgroup.map_commutator, hX']
-  obtain ⟨n, hn⟩ := (Equiv.Perm.isSolvable (α := Z) hZ).solvable
-  have hle : ∀ k, H ≤ Subgroup.derivedSeries (Equiv.Perm Z) k := by
-    intro k
-    induction k with
-    | zero => exact le_top
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ← hH]
-      exact Subgroup.commutator_mono ih ih
-  have hbot : H = ⊥ := eq_bot_iff.2 (hn ▸ hle n)
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  have hρ : ρ ⟨x, hXZ hx⟩ = 1 := by
-    have h : ρ ⟨x, hXZ hx⟩ ∈ H := ⟨⟨x, hXZ hx⟩, hx, rfl⟩
-    rw [hbot] at h
-    exact h
-  have h1 : ρ ⟨x, hXZ hx⟩ ⟨z, hz⟩ = ⟨z, hz⟩ := by rw [hρ]; rfl
-  have h2 : x * z * x⁻¹ = z := by
-    have h3 : ((Z.normalizerMonoidHom ⟨x, hXZ hx⟩ ⟨z, hz⟩ : Z) : G) = z := congrArg Subtype.val h1
-    rwa [Subgroup.normalizerMonoidHom_apply_apply_coe] at h3
-  calc z * x = x * z * x⁻¹ * x := by rw [h2]
-    _ = x * z := by group
-
 theorem le_centralizer_of_perfect_of_index_le_two {G : Type} [Group G] [Finite G]
     {V U X : Subgroup G} (hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hUV : U ≤ V)
     (hU4 : Nat.card U ≤ 4) (hidx : U.relIndex V ≤ 2) (hX : ⁅X, X⁆ = X)
     (hXV : X ≤ Subgroup.normalizer (V : Set G)) (hXU : X ≤ Subgroup.normalizer (U : Set G)) :
     X ≤ Subgroup.centralizer (V : Set G) := by
-  have hC := le_centralizer_of_perfect_of_card_le_four' hX hXU hU4
+  have hC := le_centralizer_of_perfect hX hXU hU4
   have hcos : ∀ y ∈ X, ∀ v ∈ V, y * v * y⁻¹ * v⁻¹ ∈ U := by
     intro y hy v hv
     have hyv : y * v * y⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 (hXV hy) v).1 hv

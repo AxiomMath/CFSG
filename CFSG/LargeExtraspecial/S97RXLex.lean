@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S97RXExt
 public import CFSG.LargeExtraspecial.S97RXSR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -56,11 +59,11 @@ theorem Pair111.card_Lbar_le_two_mul_stab {k' : G} (P : Pair111 S g A h k k') {w
   have hshift : ∀ l ∈ S.Lbar k, (l : S.Qt ≃ₗ[ZMod 2] S.Qt) w ≠ w →
       (l : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w + S.cl (k * S.z * k⁻¹) := by
     intro l hl hlw
-    rcases mem_span_cl_iff.mp (P.cfg.inc.apply_sub_mem_span P.mem hl hwA) with h0 | h1
+    rcases mem_span_singleton_iff.mp (P.cfg.inc.apply_sub_mem_span P.mem hl hwA) with h0 | h1
     · exact absurd (sub_eq_zero.mp h0) hlw
     · rw [← h1]
       abel
-  have ha0 : S.cl (k * S.z * k⁻¹) ≠ 0 := cl_conj_z_ne_zero S P.memQ P.ne
+  have ha0 : S.cl (k * S.z * k⁻¹) ≠ 0 := Setting.cl_conj_z_ne_zero S P.memQ P.ne
   have hne : w + S.cl (k * S.z * k⁻¹) ≠ w := fun h0 => ha0 (by
     have := congrArg (· - w) h0
     simpa using this)
@@ -158,7 +161,7 @@ theorem card_le_two_mul_of_map_eq (hodd : Odd (Nat.card (center (S9.Q97 S k m)))
   have hwA : S.cl (((y : G) * k) * S.z * ((y : G) * k)⁻¹) ∈ S.clSub A := by
     have hmem : ((y : G) * k) * S.z * ((y : G) * k)⁻¹ ∈ A := by
       rw [← hAy]
-      exact mem_map_conj_iff.mpr (by
+      exact mem_map_conj_iff'.mpr (by
         rw [show (y : G)⁻¹ * ((y : G) * k * S.z * ((y : G) * k)⁻¹) * y = k * S.z * k⁻¹ by group]
         exact P.mem)
     exact S.cl_mem_clSub hmem (conj_mem_QG' S y.2 P.memQ)
@@ -208,7 +211,7 @@ theorem map_eq_of_ne_bot (hmax : ∀ h' k' (m' : S.M), BadPair S g A h' k' m' �
   calc A.map (MulAut.conj (y : G)).toMonoidHom =
         (A.map (MulAut.conj ((y : G)⁻¹)).toMonoidHom).map (MulAut.conj (y : G)).toMonoidHom := by
         rw [hA']
-    _ = A := by simpa using map_conj_inv_map_conj A ((y : G)⁻¹)
+    _ = A := by simpa using conj_conj_inv A ((y : G)⁻¹)
 
 theorem card_le_two_mul_of_ne_bot (hmax : ∀ h' k' (m' : S.M), BadPair S g A h' k' m' →
       Nat.card (Ebar S k' ((m' : G) * k')) ≤ Nat.card (Ebar S k ((m : G) * k)))
@@ -239,7 +242,7 @@ theorem X97_eq_of_inf_eq_bot (hmax : ∀ h' k' (m' : S.M), BadPair S g A h' k' m
     rw [hc, card_bot] at h1
     exact absurd (lt_of_lt_of_le h2 h1) (by norm_num)
   have hmem' : ((y : G) * k) * S.z * ((y : G) * k)⁻¹ ∈ A.map (MulAut.conj (y : G)).toMonoidHom :=
-    mem_map_conj_iff.mpr (by
+    mem_map_conj_iff'.mpr (by
       rw [show (y : G)⁻¹ * ((y : G) * k * S.z * ((y : G) * k)⁻¹) * y = k * S.z * k⁻¹ by group]
       exact P.mem)
   have P₁ : Pair111 S g A (y : G) k ((y : G) * k) :=
@@ -247,7 +250,7 @@ theorem X97_eq_of_inf_eq_bot (hmax : ∀ h' k' (m' : S.M), BadPair S g A h' k' m
   have hLyk : S.Lbar ((y : G) * k) ≤ S9.X97 S k m := by
     rw [Lbar_mul S y k]
     rintro _ ⟨l, hl, rfl⟩
-    exact mul_mem (mul_mem hx (mem_sup_left hl)) (inv_mem hx)
+    exact mul_mem (mul_mem hx (Subgroup.mem_sup_left hl)) (inv_mem hx)
   have hle : S9.X97 S k y ≤ S9.X97 S k m := sup_le le_sup_left hLyk
   have hEE : Ebar S k ((m : G) * k) ≤ Ebar S k ((y : G) * k) := by
     intro e he
@@ -278,9 +281,9 @@ theorem sup_eq_top_of_X97_eq {y : S.M} (hx : S.ρ y ∈ S9.X97 S k m)
       T97 S k m k ⊔ conjSubgroup (pi97 S k m ⟨S.ρ y, hx⟩) (T97 S k m k) := by
     rw [Subgroup.map_le_iff_le_comap, subgroupOf_sup le_sup_left hLyk]
     refine sup_le (fun v hv => ?_) (fun v hv => ?_)
-    · exact mem_sup_left (pi97_mem_T97 (mem_subgroupOf.mp hv))
+    · exact Subgroup.mem_sup_left (pi97_mem_T97 (mem_subgroupOf.mp hv))
     · have hv' := (mem_Lbar_mul_iff S y k).mp (mem_subgroupOf.mp hv)
-      refine mem_sup_right (mem_conjSubgroup.mpr ?_)
+      refine Subgroup.mem_sup_right (mem_conjSubgroup.mpr ?_)
       have h1 := pi97_mem_T97 (S := S) (k := k) (m := m) (j := k)
         (x := (⟨S.ρ y, hx⟩ : ↥(S9.X97 S k m))⁻¹ * v * ⟨S.ρ y, hx⟩)
         (by simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hv')

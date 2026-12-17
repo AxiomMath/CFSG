@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutBasic
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotO2
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotOuterFusion
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfectW
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -69,13 +72,13 @@ theorem exists_isCoreLeviDecomp_repXC [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card 
   | 0 =>
     have hd := (isCoreLeviDecomp_stdRepC_zero (k := k) hf hk hK hσ).map
       (MulAut.conj (relWeylC σ relWordTX))
-    rw [← centralizer_conj_eq_map] at hd
+    rw [← Assembly.Dichotomy.centralizer_conj_eq] at hd
     rw [repXC_eq_conj (apply_apply_eq hK hσ) 0]
     exact ⟨_, hd⟩
   | 1 =>
     have hd := (isCoreLeviDecomp_stdRepC_one (k := k) hf hk hK hσ).map
       (MulAut.conj (relWeylC σ relWordUX))
-    rw [← centralizer_conj_eq_map] at hd
+    rw [← Assembly.Dichotomy.centralizer_conj_eq] at hd
     rw [repXC_eq_conj (apply_apply_eq hK hσ) 1]
     exact ⟨_, hd⟩
 
@@ -90,13 +93,13 @@ theorem exists_isCoreLeviDecomp_repYC [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card 
   | 0 =>
     have hd := (isCoreLeviDecomp_stdRepC_zero (k := k) hf hk hK hσ).map
       (MulAut.conj (relWeylC σ relWordTY))
-    rw [← centralizer_conj_eq_map] at hd
+    rw [← Assembly.Dichotomy.centralizer_conj_eq] at hd
     rw [repYC_eq_conj (apply_apply_eq hK hσ) 0]
     exact ⟨_, hd⟩
   | 1 =>
     have hd := (isCoreLeviDecomp_stdRepC_one (k := k) hf hk hK hσ).map
       (MulAut.conj (relWeylC σ relWordUY))
-    rw [← centralizer_conj_eq_map] at hd
+    rw [← Assembly.Dichotomy.centralizer_conj_eq] at hd
     rw [repYC_eq_conj (apply_apply_eq hK hσ) 1]
     exact ⟨_, hd⟩
 
@@ -107,7 +110,7 @@ theorem thetaJ_le_leviX [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
   match κ with
   | 0 =>
     refine subgroupOf_le_map_conj (relWeylC σ relWordTX) fun x hx => ?_
-    refine mem_inf.2 ⟨mem_map_conj_iff.1 (thetaRankOneGroup_le_map_relWordTX _ hx), ?_⟩
+    refine mem_inf.2 ⟨mem_map_conj_iff'.1 (thetaRankOneGroup_le_map_relWordTX _ hx), ?_⟩
     exact mul_mem (mul_mem (inv_mem (relWeylC σ relWordTX).2)
       (thetaRankOneGroup_le_C0 hf hk hK hσ hx)) (relWeylC σ relWordTX).2
   | 1 =>
@@ -119,7 +122,7 @@ theorem thetaJ_le_leviX [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
         (thetaRankOneGroup_le_C0 hf hk hK hσ hx)) (relWeylC σ relWordUX).2
     have hL : ((relWeylC σ relWordUX : graphFixedRootGroup TwistTag.E6 K σ) :
         ModGL TwistTag.E6.tag K)⁻¹ * x * (relWeylC σ relWordUX) ∈ E6Pilot.yLeviF4 K :=
-      mem_map_conj_iff.1 (thetaRankOneGroup_le_map_relWordUX _ hx)
+      mem_map_conj_iff'.1 (thetaRankOneGroup_le_map_relWordUX _ hx)
     exact ⟨hL, hC⟩
 
 theorem shortJ_le_leviY [CharP K 2] (hk : Nat.card k = 2 ^ f)
@@ -131,7 +134,7 @@ theorem shortJ_le_leviY [CharP K 2] (hk : Nat.card k = 2 ^ f)
   match κ with
   | 0 =>
     refine subgroupOf_le_map_conj (relWeylC σ relWordTY) fun x hx => ?_
-    refine mem_inf.2 ⟨mem_map_conj_iff.1 (shortRankOneGroup_le_map_relWordTY _ hx), ?_⟩
+    refine mem_inf.2 ⟨mem_map_conj_iff'.1 (shortRankOneGroup_le_map_relWordTY _ hx), ?_⟩
     exact mul_mem (mul_mem (inv_mem (relWeylC σ relWordTY).2)
       (shortRankOneGroup_le_C0 (apply_apply_eq hK hσ) hσι hx)) (relWeylC σ relWordTY).2
   | 1 =>
@@ -143,7 +146,7 @@ theorem shortJ_le_leviY [CharP K 2] (hk : Nat.card k = 2 ^ f)
         (shortRankOneGroup_le_C0 (apply_apply_eq hK hσ) hσι hx)) (relWeylC σ relWordUY).2
     have hL : ((relWeylC σ relWordUY : graphFixedRootGroup TwistTag.E6 K σ) :
         ModGL TwistTag.E6.tag K)⁻¹ * x * (relWeylC σ relWordUY) ∈ E6Pilot.yLeviF4 K :=
-      mem_map_conj_iff.1 (shortRankOneGroup_le_map_relWordUY _ hx)
+      mem_map_conj_iff'.1 (shortRankOneGroup_le_map_relWordUY _ hx)
     exact ⟨hL, hC⟩
 
 theorem w1C_le_shortJ [CharP K 2] (σ : K →+* K) : w1C k σ ≤ shortJ k σ := fun _ hx =>
@@ -158,28 +161,28 @@ variable {f : ℕ} {k K : Type} [Field k] [Field K] [Algebra k K]
 theorem lieModel_leviX_zero (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     LieModel (leviX σ 0) .PSU 6 2 f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     (((su6Levi σ).subgroupOf _).equivMapOfInjective (MulAut.conj (relWeylC σ relWordTX)).toMonoidHom
       (MulAut.conj _).injective) (lieModel_su6Levi_subgroupOf hf hk hK hσ)
 
 theorem lieModel_leviX_one (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     LieModel (leviX σ 1) .PSp 3 2 f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     (((uLevi σ).subgroupOf _).equivMapOfInjective (MulAut.conj (relWeylC σ relWordUX)).toMonoidHom
       (MulAut.conj _).injective) (lieModel_uLevi_subgroupOf hf hk hK hσ)
 
 theorem lieModel_leviY_zero (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     LieModel (leviY σ 0) .PSU 6 2 f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     (((su6Levi σ).subgroupOf _).equivMapOfInjective (MulAut.conj (relWeylC σ relWordTY)).toMonoidHom
       (MulAut.conj _).injective) (lieModel_su6Levi_subgroupOf hf hk hK hσ)
 
 theorem lieModel_leviY_one (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     LieModel (leviY σ 1) .PSp 3 2 f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     (((uLevi σ).subgroupOf _).equivMapOfInjective (MulAut.conj (relWeylC σ relWordUY)).toMonoidHom
       (MulAut.conj _).injective) (lieModel_uLevi_subgroupOf hf hk hK hσ)
 
@@ -273,7 +276,7 @@ theorem centralizer_thetaJ (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
     centralizer (thetaJ k σ : Set (graphFixedRootGroup TwistTag.E6 K σ)) =
       (su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ) := by
   have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
-  rw [thetaJ, centralizer_subgroupOf (thetaRankOneGroup_le_C0 (by omega) hk hK hσ),
+  rw [thetaJ, StandardSubgroupAPI.centralizer_subgroupOf (thetaRankOneGroup_le_C0 (by omega) hk hK hσ),
     ← inf_subgroupOf_right, centralizer_thetaRankOneGroup_inf_eq hf2 hk hK hσ]
 
 theorem step7_X (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f) (hK : Nat.card K = (2 ^ f) ^ 2)
@@ -327,10 +330,10 @@ theorem step7_Y (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f) (hK : Nat.card K = (2 
   set L₁ := (omegaMinusLevi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ) with hL₁
   have hX''eq : X'' = (w1C k σ).map (MulAut.conj (c * d)).toMonoidHom := by
     have h1 : X'' = X₀.map (MulAut.conj c).toMonoidHom := by
-      rw [hX₀, E6Pilot.map_conj_map_conj_eq_conj_mul, mul_inv_cancel]
+      rw [hX₀, Subgroup.map_conj_map_conj, mul_inv_cancel]
       ext x
       simp
-    rw [h1, hd, E6Pilot.map_conj_map_conj_eq_conj_mul]
+    rw [h1, hd, Subgroup.map_conj_map_conj]
   refine ⟨L₁.map (MulAut.conj (c * d)).toMonoidHom, ?_,
     ⟨(L₁.equivMapOfInjective _ (MulAut.conj (c * d)).injective).symm⟩⟩
   rw [hX''eq]
@@ -364,7 +367,7 @@ theorem exists_conj_eq_mul_repYC_twistedE6 (hset : StandardSetting G L) [CharP K
     {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     ∃ (κ : Fin 2) (h : G), h⁻¹ * t * h = t * (e.symm (repYC (apply_apply_eq hK hσ) κ) : G) := by
-  have htC := EPilot.mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨κ, h, hh⟩ := exists_conj_eq_mul_repXC_twistedE6 hset hf hk hK σ hσ e hperf hξ ht hKt
   obtain ⟨c, hc⟩ := isConj_iff.1 (isConj_repXC_repYC (apply_apply_eq hK hσ) κ)
   exact ⟨κ, _, conj_eq_mul_of_conj e htC hh hc⟩

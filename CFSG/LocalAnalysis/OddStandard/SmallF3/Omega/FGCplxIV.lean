@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGFixMem
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGCyc4
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK4Core
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFShapes
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -35,14 +36,14 @@ theorem fg_cent_typeIV (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V 
   have hperf : Group.IsPerfect ↥⁅fixSub (simAct Q ρ), fixSub (simAct Q ρ)⁆ :=
     (ff_isQuasisimple_of_simple hsn.1 hsn.2).1
   have hcard : ¬ Nat.card ↥⁅fixSub (simAct Q ρ), fixSub (simAct Q ρ)⁆ ∣ 11232 := by
-    rw [ff_card_model_psl2 hlie]
+    rw [ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine hlie]
     norm_num
   have hcplx : FGCplx Q.polarBilin (ρ : V ≃ₗ[ZMod 3] V).toLinearMap (-1) := by
     have h := fg_cplx_of_similitude hρ hρρ
     simpa using h
   have hB : Q.polarBilin.Nondegenerate := QuadraticMap.nondegenerate_polar_iff.mpr hQ
   have ha := fg_ha_of_component hQ h2 (fun E _ hE => ff_simple_of_lieModel_psl2 hE) hLM hJ hΩ
-    (fg_comm_le_self _) hperf hAJ
+    (Subgroup.commutator_le_self _) hperf hAJ
   refine fg_card_le_two_of_le_zpowers (fg_mk_sq_eq_one hρρ) (fun a haA => ?_)
   obtain ⟨γ, α, β, rfl, hγ⟩ := fg_cplx_lifts hQ hdim hcplx hsn.1 hsn.2 hcard (ha a haA)
   rcases fg_cplx_neg_class hB hcplx hγ with h | h

@@ -190,16 +190,4 @@ theorem commute_of_torsion_commute {G : Type*} [Group G] {p : ℕ} [hp : Fact p.
   calc y * γ = (y * γ * y⁻¹) * y := by group
     _ = γ * y := by rw [h12]
 
-theorem inv_mul_mul_mem_zpowers {G : Type*} [Group G] [Finite G] {w r : G}
-    (h : w * r * w⁻¹ ∈ Subgroup.zpowers r) : w⁻¹ * r * w ∈ Subgroup.zpowers r := by
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 h
-  have hpos : 0 < orderOf w := orderOf_pos w
-  have h1 := pow_conj_zpow hj.symm (orderOf w - 1) 1
-  have h2 : w ^ (orderOf w - 1) = w⁻¹ := by
-    refine eq_inv_of_mul_eq_one_right ?_
-    rw [← pow_succ', Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
-  rw [h2, zpow_one, inv_inv] at h1
-  rw [h1]
-  exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers r) _
-
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKF64iiNPC

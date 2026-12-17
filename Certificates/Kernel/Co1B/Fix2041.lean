@@ -18,7 +18,6 @@ open CFSG.KC.Co1F2 CFSG.KC.Co1B CFSG.KD.Co1B CertificateChecks.KernelCo1Cover
 
 theorem trA_chk : Nat.beq (trK 24 (getL oneK IRS 23)) TA = true := by quickRfl
 theorem trC_chk : Nat.beq (trK 24 (getL oneK IRS 51)) TC = true := by quickRfl
-theorem tr1_chk : Nat.beq (trK 24 R0) T1 = true := by quickRfl
 
 theorem fixA_chk : Nat.beq (fixTabK TA CV.F 117) 2280 = true := by
   rw [← fixTabP_eq]

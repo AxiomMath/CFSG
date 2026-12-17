@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact12617LieW
 public import CFSG.LieType.BorelTits.Symplectic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -108,11 +109,6 @@ theorem le_perp_of_finrank_eq_one {L : Submodule F (Fin 2 ⊕ Fin 2 → F)}
   have hd' : d • (u : Fin 2 ⊕ Fin 2 → F) = b := by simpa using congrArg Subtype.val hd
   rw [← hc', ← hd', (spForm 2 F).smul_left, (spForm 2 F).smul_right, spForm_self, mul_zero,
     mul_zero]
-
-theorem commutator_mem_of_mem {G : Type*} [Group G] (S : Subgroup G) {x y : G} (hx : x ∈ S)
-    (hy : y ∈ S) : ⁅x, y⁆ ∈ S := by
-  rw [commutatorElement_def]
-  exact S.mul_mem (S.mul_mem (S.mul_mem hx hy) (S.inv_mem hx)) (S.inv_mem hy)
 
 theorem false_of_flag {B : Subgroup ↥(StatedSp 2 F)}
     (hBiso : quasithinO2QuotientIso B ↥(alternatingGroup (Fin 6)))

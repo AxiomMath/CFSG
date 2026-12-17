@@ -22,7 +22,7 @@ theorem no5PumpupAt_of_BM (hBM : NoOrderSixtyFiveBM) : No5PumpupAt := by
     (Nat.card_congr eC.toEquiv).trans No5.card_co1
   have hC : Nonempty (PSimple 5 J ≃* (TauCeti.CFSGIndex.sporadic .Co1).Group) := ⟨eC⟩
   obtain ⟨i2, ⟨eY⟩⟩ :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.isCatalogGroup_of_isKGroup_of_surjective
+    IsKGroup.isCatalogGroup_of_surjective
       hK (⊤ : Subgroup Y) hnab (Subgroup.topEquiv (G := Y)).toMonoidHom
       (Subgroup.topEquiv (G := Y)).surjective
   cases i2 with

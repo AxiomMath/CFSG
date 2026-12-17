@@ -41,7 +41,7 @@ theorem factorization_eq_of_surjective_ker_not_dvd {p : ℕ} {A B : Type*} [Grou
         _ = Nat.card B := Subgroup.card_top
     rw [h, hq]
   rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hker, add_zero]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hker, add_zero]
 
 theorem factorization_eq_of_forall_isPGroup_zpowers_mem {p : ℕ} (hp : p.Prime) {H K : Subgroup G}
     (hHK : H ≤ K) (hmem : ∀ x ∈ K, IsPGroup p (Subgroup.zpowers x) → x ∈ H) :

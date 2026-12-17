@@ -4,6 +4,10 @@ public import CFSG.CGT.Foote81L6.NBar
 public import CFSG.CGT.Foote81L6.E64Fix
 public import CFSG.CGT.Foote81L6.T0Sylow
 public import CFSG.Quasithin.Background.FixVZPowersMem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -51,9 +55,9 @@ theorem card_Z : Nat.card ↥(D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁)) = 16 
     ((inf_le_inf (zpowers_le.2 D.b₀_mem) (zpowers_le.2 D.b₁_mem)).trans D.B₀_inf_B₁.le)
   have hA : D.A ⊓ (zpowers D.b₀ ⊔ zpowers D.b₁) = ⊥ :=
     eq_bot_iff.2 ((inf_le_inf_left _ hBle).trans D.A_inf_B.le)
-  rw [card_sup_of_le_normalizer (le_normalizer_of_comm fun x hx y hy => D.A_comm_B x hx y (hBle hy))
+  rw [inv_card_sup (le_normalizer_of_elementwise_commute fun x hx y hy => D.A_comm_B x hx y (hBle hy))
       hA,
-    card_sup_of_le_normalizer (le_normalizer_of_comm fun x hx y hy => D.B₀_comm_B₁ x
+    inv_card_sup (le_normalizer_of_elementwise_commute fun x hx y hy => D.B₀_comm_B₁ x
       (zpowers_le.2 D.b₀_mem hx) y (zpowers_le.2 D.b₁_mem hy)) hb₀b₁,
     D.card_A, Nat.card_zpowers, Nat.card_zpowers, D.b₀_order, D.b₁_order]
   norm_num
@@ -78,8 +82,8 @@ theorem mem_Z_of_fix {E : Subgroup G} (hE : IsE64 T E) {d₀ d₁ : G} (hd₀ : 
     rcases D.eq_one_or_b₁_of_fix_E64 hE hd₁ hd₁m hv₁ e1 with h | h <;> rw [h]
     · exact one_mem _
     · exact mem_zpowers _
-  exact mul_mem (mem_sup_left hαA) (mul_mem (mem_sup_right (mem_sup_left hz₀))
-    (mem_sup_right (mem_sup_right hz₁)))
+  exact mul_mem (Subgroup.mem_sup_left hαA) (mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left hz₀))
+    (Subgroup.mem_sup_right (Subgroup.mem_sup_right hz₁)))
 
 section NBar
 
@@ -151,8 +155,8 @@ theorem fix_iff_mem_Z {d₀ d₁ : G}
       (exists_moved_of_ρ_ne_one (isTransvectionWith_d₀ D hF hd₀ hd₀F).2) (mem_inf.1 hd₁).1
       (exists_moved_of_ρ_ne_one (isTransvectionWith_d₁ D hF hd₁ hd₁F).2) v.2 h0 h1
   · intro hv
-    have h0 := comm_of_mem_T₁_of_mem_Z D (D.B₀B₁_le_T₁ (mem_sup_left (mem_inf.1 hd₀).1)) hv
-    have h1 := comm_of_mem_T₁_of_mem_Z D (D.B₀B₁_le_T₁ (mem_sup_right (mem_inf.1 hd₁).1)) hv
+    have h0 := comm_of_mem_T₁_of_mem_Z D (D.B₀B₁_le_T₁ (Subgroup.mem_sup_left (mem_inf.1 hd₀).1)) hv
+    have h1 := comm_of_mem_T₁_of_mem_Z D (D.B₀B₁_le_T₁ (Subgroup.mem_sup_right (mem_inf.1 hd₁).1)) hv
     exact ⟨by rw [h0, mul_inv_cancel_right], by rw [h1, mul_inv_cancel_right]⟩
 
 theorem card_fix_d₀_d₁ {d₀ d₁ : G}
@@ -210,14 +214,14 @@ theorem π_mem_of_mem_T₁ [Finite G] {d₀ d₁ : G}
   obtain ⟨-, -, hB₀, hB₁⟩ := D.E64_decomp hF
   have hR₀ : w₀ ∈ D.B₀ ⊓ normalizer ((F ⊓ D.B₀ : Subgroup G) : Set G) := by
     have : Finite ↥(F ⊓ D.B₀) := Nat.finite_of_card_ne_zero (by rw [hB₀.2.2]; norm_num)
-    refine mem_inf.2 ⟨hw₀, TStruct.mem_normalizer_of_forall_conj_mem fun r hr => ?_⟩
+    refine mem_inf.2 ⟨hw₀, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun r hr => ?_⟩
     obtain ⟨hrF, hrB⟩ := mem_inf.1 hr
     rw [← hconj₀ r hrB]
     exact mem_inf.2 ⟨(mem_normalizer_iff.1 x.2 r).1 hrF,
       by rw [hconj₀ r hrB]; exact mul_mem (mul_mem hw₀ hrB) (inv_mem hw₀)⟩
   have hR₁ : w₁ ∈ D.B₁ ⊓ normalizer ((F ⊓ D.B₁ : Subgroup G) : Set G) := by
     have : Finite ↥(F ⊓ D.B₁) := Nat.finite_of_card_ne_zero (by rw [hB₁.2.2]; norm_num)
-    refine mem_inf.2 ⟨hw₁, TStruct.mem_normalizer_of_forall_conj_mem fun r hr => ?_⟩
+    refine mem_inf.2 ⟨hw₁, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun r hr => ?_⟩
     obtain ⟨hrF, hrB⟩ := mem_inf.1 hr
     rw [← hconj₁ r hrB]
     exact mem_inf.2 ⟨(mem_normalizer_iff.1 x.2 r).1 hrF,

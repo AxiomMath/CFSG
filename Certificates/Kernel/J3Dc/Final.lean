@@ -11,6 +11,7 @@ public import CFSG.Sporadic.Schreier.PairJ3CertInputs
 import all CFSG.Sporadic.Schreier.PairJ3CertInputs
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Spor.RawSound
+import CFSG.Shared.Certificates.Kernel.Census.J3.Text
 
 set_option maxRecDepth 100000
 
@@ -44,13 +45,6 @@ theorem dc_ok : dcCheck C D = true := by
   unfold dcCheck
   rw [glob, pts, orbs, chunks_ok]
   rfl
-
-theorem strong_eq {k : Nat} (hk : k < 5) :
-    j3StrongArrs[k]! = CFSG.KS.Raw.unpack 6156 13 (CertificateChecks.KernelCensus.J3S.F k) := by
-  have h := CFSG.KC.Misc.HexFlat.hexTable_sound CertificateChecks.KernelCensus.J3S.all
-  rw [← CertificateChecks.KernelCensus.J3S.eq] at h
-  rw [j3StrongArrs, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]
-  exact h k hk
 
 theorem lc_eq {l : Nat} (hl : l < 2) :
     J.lc.getD l 0 = CertificateChecks.KernelCensus.J3S.F l := by

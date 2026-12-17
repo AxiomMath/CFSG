@@ -64,7 +64,7 @@ theorem s7f_acts_of_mem_M [Finite G] (h78 : Asc82Lemma78) (h710c : Asc82Lemma710
     exact hn
   obtain ⟨σ, -, hσ⟩ := hφ.2.2.2.1 n hn'
   refine ⟨σ, fun v hv => ?_⟩
-  have hφB : φ (permVec σ v) ∈ B := (hφ.2.2.1 _).mpr ⟨_, isEvenVec_permVec σ hv, rfl⟩
+  have hφB : φ (permVec σ v) ∈ B := (hφ.2.2.1 _).mpr ⟨_, permVec_even σ hv, rfl⟩
   have hkc : k * φ (permVec σ v) = φ (permVec σ v) * k :=
     (Subgroup.mem_centralizer_iff.mp hk.2 _ hφB).symm
   calc k * n * φ v * (k * n)⁻¹ = k * (n * φ v * n⁻¹) * k⁻¹ := by group

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G118CanonNineF2TensorPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,9 +21,6 @@ open scoped TensorProduct
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_self_eq_zero'' (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 by decide, zero_smul]
-
 theorem sq_eq_add_of_cube (c : GLV V) (h3 : c ^ 3 = 1) (hfix : ∀ v : V, c v = v → v = 0)
     (v : V) : c (c v) = c v + v := by
   have hc3 : c (c (c v)) = v := by
@@ -30,7 +29,7 @@ theorem sq_eq_add_of_cube (c : GLV V) (h3 : c ^ 3 = 1) (hfix : ∀ v : V, c v = 
     simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] using h
   have h0 : c (c v) + c v + v = 0 := hfix _ (by rw [map_add, map_add, hc3]; abel)
   calc c (c v) = c (c v) + c v + v + (c v + v) := by
-        rw [add_assoc (c (c v)) (c v) v, add_assoc, add_self_eq_zero'' (c v + v), add_zero]
+        rw [add_assoc (c (c v)) (c v) v, add_assoc, add_self_V (c v + v), add_zero]
     _ = c v + v := by rw [h0, zero_add]
 
 @[expose] noncomputable def tensorMap (β : ↥(permCore 5) →ₗ[ZMod 2] V) (c : GLV V) :
@@ -101,7 +100,7 @@ theorem tensorMap_bijective (B : Submodule (ZMod 2) V) (hβinj : Function.Inject
     rw [map_add, tensorMap_w1, tensorMap_w2] at ht
     have h1 : β a₁ = c (β a₂) :=
       (eq_neg_of_add_eq_zero_left ht).trans
-        (neg_eq_of_add_eq_zero_left (add_self_eq_zero'' (c (β a₂))))
+        (neg_eq_of_add_eq_zero_left (add_self_V (c (β a₂))))
     have hmem : β a₁ ∈ B ⊓ conjSub c B := by
       refine Submodule.mem_inf.2 ⟨?_, ?_⟩
       · rw [← hrange]

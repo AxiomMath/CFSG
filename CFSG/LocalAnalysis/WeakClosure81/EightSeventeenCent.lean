@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightFourteen
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationCounting
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,7 +30,7 @@ theorem Sit813.conj_mul_conj_of_comm_mem_oTwoMod (h : Sit813 V H T i A L K)
     (hc : ∀ k ∈ K, c * k * c⁻¹ * k⁻¹ ∈ oTwoMod (cGrp H T) K) {k u : G} (hk : k ∈ K)
     (hu : u ∈ uGrp V K) : c * (k * u * k⁻¹) * c⁻¹ = k * (c * u * c⁻¹) * k⁻¹ := by
   have hcU : c ∈ normalizer (uGrp V K : Set G) :=
-    mem_normalizer_conjClosure_of_mem_normalizers hcV hcK
+    mem_normalizer_conjClosure_of_mem_normalizer_A hcV hcK
   have hu' : c * u * c⁻¹ ∈ uGrp V K := (Subgroup.mem_normalizer_iff.mp hcU u).mp hu
   have hw : k * (c * u * c⁻¹) * k⁻¹ ∈ uGrp V K :=
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V K hk) _).mp hu'
@@ -145,7 +146,7 @@ theorem Sit813.centralizes_V_of_comm_mem_oTwoMod (h : Sit813 V H T i A L K)
   obtain ⟨e, heU₁, heD, hcfix⟩ := hexe
   obtain ⟨F, hF, hFfin, hcard, φ, ψ, hφ, hψ, hker, heq⟩ := hnat
   have hcU : c ∈ normalizer (uGrp V K : Set G) :=
-    mem_normalizer_conjClosure_of_mem_normalizers hcV hcK
+    mem_normalizer_conjClosure_of_mem_normalizer_A hcV hcK
   have hV₁ : ∀ v₁ ∈ v1Grp V H T A K, c * v₁ = v₁ * c := by
     intro v₁ hv₁
     by_cases hv₁1 : v₁ = 1
@@ -170,7 +171,7 @@ theorem Sit813.centralizes_V_of_comm_mem_oTwoMod (h : Sit813 V H T i A L K)
         apply Multiplicative.toAdd.injective
         simpa using h0
       exact (hker ⟨e, heU₁⟩).mp this
-    obtain ⟨g, hg⟩ := sl2_exists_mulVec_eq hb ha
+    obtain ⟨g, hg⟩ := exists_SL_mulVec_eq hb ha
     obtain ⟨k, hk⟩ := hφ g
     have hkU₁ : (k : G) * e * (k : G)⁻¹ ∈ u1Grp V H T A K :=
       (Subgroup.mem_normalizer_iff.mp (Sit813.k_le_normalizer_u1Grp k.2) e).mp heU₁

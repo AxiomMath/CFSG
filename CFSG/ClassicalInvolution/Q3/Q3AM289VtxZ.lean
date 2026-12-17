@@ -50,7 +50,7 @@ theorem hyp51At_z_of_three_members [IsSimpleGroup G] (hbad : BadStd8 Ω K J S R 
   have hne : z ≠ t := fun e => by
     have : IsUniqueInvolution J z := e ▸ hstd.ht
     exact hstd.hJ.2.1 (hnt K hstd.stand.mem J ⟨hstd.hJ.1, z, hstd.hz, this⟩)
-  have helem := T8T.isElemAbelian_closure_three hstd.hz.sq hstd.ht.sq hu₁.sq hzt hcz hct
+  have helem := ConnectedA2.isElemAbelian_closure_triple hstd.hz.sq hstd.ht.sq hu₁.sq hzt hcz hct
   have hts : t ≠ s := fun e => hind (e ▸ Subgroup.subset_closure (by simp))
   have hsz : s ≠ z := fun e => hind (e ▸ Subgroup.subset_closure (by simp))
   have htsz : t * s ≠ z := fun e => by

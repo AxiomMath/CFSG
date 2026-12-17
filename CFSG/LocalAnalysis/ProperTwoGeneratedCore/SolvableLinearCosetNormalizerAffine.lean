@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerAffine
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerSingerAffine
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,15 +17,6 @@ open scoped IsMulCommutative
 variable {G : Type*} [Group G]
 
 @[expose] def involutionDisplacement (u x : G) : G := u * (x * u * x⁻¹)
-
-theorem mul_comm_of_mul_self_eq_one {U : Subgroup G} (hUsq : ∀ x ∈ U, x * x = 1) {x y : G}
-    (hx : x ∈ U) (hy : y ∈ U) : x * y = y * x := by
-  have hxy := hUsq (x * y) (U.mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_left (hUsq x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_left (hUsq y hy)
-  have h : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_left hxy
-  rw [mul_inv_rev, hx', hy'] at h
-  exact h.symm
 
 theorem le_normalizer_centralizer {U : Subgroup G} :
     Subgroup.normalizer (U : Set G) ≤
@@ -124,7 +116,7 @@ theorem sup_le_translate_normalizer {U : Subgroup G} {u : G}
     rintro _ ⟨v, hv, rfl⟩
     change b * (u * v) = u * v * b
     rw [← mul_assoc, ← (hcomm b hb).eq, mul_assoc, mul_assoc,
-      mul_comm_of_mul_self_eq_one hUsq hb hv]
+      comm_of_sq hUsq hb hv]
 
 theorem translation_iff_mem_centralizer {U : Subgroup G} [IsElementaryAbelian 2 U] {u : G}
     (hu : u * u = 1)
@@ -242,7 +234,7 @@ theorem translation_subgroup_structure [Finite G] {U : Subgroup G} {u : G} (hu :
   have huC : u ∈ Subgroup.centralizer (U : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun x hx => (hcomm x hx).symm.eq
   have hUC : U ≤ Subgroup.centralizer (U : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_iff.mpr fun y hy => mul_comm_of_mul_self_eq_one hUsq hy hx
+    Subgroup.mem_centralizer_iff.mpr fun y hy => comm_of_sq hUsq hy hx
   have hEC : Subgroup.zpowers u ⊔ U ≤ Subgroup.centralizer ({u} : Set G) := by
     refine sup_le ?_ fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (hcomm x hx).symm.eq
     rw [Subgroup.zpowers_le]

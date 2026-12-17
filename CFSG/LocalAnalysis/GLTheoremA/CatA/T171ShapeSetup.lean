@@ -4,7 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeDefs
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -176,7 +177,7 @@ theorem card_le_of_twoLocal (hcfg : S171.Cfg Ω p B x L) (hmax : S171.MaxG p B)
     have hbC : b ∈ Subgroup.centralizer (L : Set Ω) := Subgroup.zpowers_le.2 hxCL hb
     exact Subgroup.mem_centralizer_iff.1 hbC a (hEL ha)
   have hsupE : IsElemAbelian p (E ⊔ Subgroup.zpowers x) :=
-    IsElemAbelian.sup_of_commute hE (isElemAbelian_zpowers hxp) hcommEx
+    IsElemAbelian.sup_of_commute hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) hcommEx
   have hxCU : x ∈ Subgroup.centralizer (U : Set Ω) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu

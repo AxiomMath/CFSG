@@ -67,3 +67,12 @@ structure MemberData where
 ]
 
 end CFSG.OddStandard.SmallF3.HarrisU33.GH23Data
+
+end
+
+namespace CertificateChecks.KernelMisc.GH23Lat
+open CFSG.OddStandard.SmallF3.HarrisU33.GH23Data
+
+public theorem members_length : members.length = 41 := rfl
+
+end CertificateChecks.KernelMisc.GH23Lat

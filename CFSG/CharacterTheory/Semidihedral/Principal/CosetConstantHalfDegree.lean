@@ -281,7 +281,7 @@ theorem central_involution_coset_constant_half_degree {C V : Type*} [Group C] [F
   have hone : ∀ u ∈ N, ρ.character u = Module.finrank ℂ V → u = 1 := by
     intro u hu htr
     apply hfaith u hu
-    refine CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank (ρ u)
+    refine BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank (ρ u)
       (orderOf_pos u).ne' ?_ htr
     rw [← map_pow, pow_orderOf_eq_one, map_one]
   have hinv : ∀ j : Fin 2, ∀ c : C, E j ≤ (E j).comap (ρ c) :=

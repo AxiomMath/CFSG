@@ -149,7 +149,7 @@ theorem odd_core_image_le_of_full_odd_core_cover [Finite G]
     exact CFSG.ComponentClassification.OddCore.odd_card E
   have hodd : Odd (Nat.card (V ⊔ oddCore G : Subgroup G)) := by
     rw [sup_comm]
-    exact CFSG.ComponentClassification.OddCore.odd_card_sup _ _
+    exact GH74.GLS.SP.Local.zstar_odd_card_sup _ _
       (CFSG.ComponentClassification.OddCore.odd_card G) hVodd
   exact le_sup_left.trans
     (CFSG.ComponentClassification.OddCore.maximal G _ hnormal hodd)

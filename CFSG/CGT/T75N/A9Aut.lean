@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,14 +41,14 @@ theorem card_modEq_inf_fixSub {p n : ℕ} [Fact p.Prime] (σ : MulAut N) (hσ : 
     rw [h1]
     ext x
     simp [← map_pow, hσ]
-  have hmod := Perm.card_compl_support_modEq hτ
-  have hfix : ∀ y : ↥S, y ∈ τ.supportᶜ ↔ σ y.1 = y.1 := by
+  have hmod := Perm.card_compl_supportFinset_modEq hτ
+  have hfix : ∀ y : ↥S, y ∈ τ.supportFinsetᶜ ↔ σ y.1 = y.1 := by
     intro y
-    rw [Finset.mem_compl, Perm.mem_support, not_not]
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
     constructor
     · intro h; exact congrArg Subtype.val h
     · intro h; exact Subtype.ext h
-  have hcard : (τ.supportᶜ).card = Nat.card ↥(S ⊓ fixSub σ) := by
+  have hcard : (τ.supportFinsetᶜ).card = Nat.card ↥(S ⊓ fixSub σ) := by
     rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
     exact Nat.card_congr
       { toFun := fun x => ⟨x.1.1, x.1.2, (hfix x.1).1 x.2⟩
@@ -72,19 +74,13 @@ variable {N : Type} [CommGroup N]
 theorem nrm_apply (u : MulAut N) (x : N) :
     nrm u x = x * u x * (u ^ 2) x * (u ^ 3) x * (u ^ 4) x := rfl
 
-theorem apply_comm_of_comm {w u : MulAut N} (h : w * u = u * w) (k : ℕ) (y : N) :
-    w ((u ^ k) y) = (u ^ k) (w y) := by
-  have h1 : w * u ^ k = u ^ k * w := (Commute.pow_right (show Commute w u from h) k).eq
-  have := congrArg (fun m : MulAut N => m y) h1
-  simpa using this
-
 theorem nrm_comm {w u : MulAut N} (h : w * u = u * w) (x : N) :
     nrm u (w x) = w (nrm u x) := by
   have h1 : ∀ y, w (u y) = u (w y) := fun y => by
-    simpa using apply_comm_of_comm h 1 y
-  have h2 : ∀ y, w ((u ^ 2) y) = (u ^ 2) (w y) := fun y => apply_comm_of_comm h 2 y
-  have h3 : ∀ y, w ((u ^ 3) y) = (u ^ 3) (w y) := fun y => apply_comm_of_comm h 3 y
-  have h4 : ∀ y, w ((u ^ 4) y) = (u ^ 4) (w y) := fun y => apply_comm_of_comm h 4 y
+    simpa using pow_apply_comm h 1 y
+  have h2 : ∀ y, w ((u ^ 2) y) = (u ^ 2) (w y) := fun y => pow_apply_comm h 2 y
+  have h3 : ∀ y, w ((u ^ 3) y) = (u ^ 3) (w y) := fun y => pow_apply_comm h 3 y
+  have h4 : ∀ y, w ((u ^ 4) y) = (u ^ 4) (w y) := fun y => pow_apply_comm h 4 y
   simp only [nrm_apply, map_mul, h1, h2, h3, h4]
 
 theorem nrm_self {u : MulAut N} (hu5 : u ^ 5 = 1) (x : N) : nrm u (u x) = nrm u x := by
@@ -232,7 +228,7 @@ theorem trivial_on_Usub {u w : MulAut N} (hu : u ≠ 1) (hu5 : u ^ 5 = 1)
 theorem pow_five_eq_one {u : MulAut N} (h2 : ∀ a : N, a * a = 1) {d : ℕ}
     (hN : Nat.card N = 2 ^ d) (hd : d ≤ 6) {k : ℕ} (hk : u ^ 5 ^ k = 1) : u ^ 5 = 1 := by
   have hpow : ∀ a : N, a ^ 2 = 1 := fun a => by rw [pow_two]; exact h2 a
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) hpow hN
   have hcard : Nat.card (MulAut N) = ∏ i : Fin d, (2 ^ d - 2 ^ (i : ℕ)) := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]

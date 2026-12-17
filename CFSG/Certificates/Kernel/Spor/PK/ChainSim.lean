@@ -45,7 +45,7 @@ theorem maskL_mask (NL : Nat) : maskL NL (mask NL) = List.range NL := by
   rw [List.filter_eq_self]
   intro l hl
   have hl' : l < NL := List.mem_range.mp hl
-  simp [mask_eq, Nat.testBit_two_pow_sub_one, hl']
+  simp [Raw.Orb.mask_eq', Nat.testBit_two_pow_sub_one, hl']
 
 private theorem foldl_testBit (P : Nat → Bool) (L : List Nat) (M l : Nat) :
     (L.foldl (fun M i => if P i = true then M ||| 1 <<< i else M) M).testBit l =
@@ -124,7 +124,7 @@ theorem levels_eq (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w)
     rw [strictB_eq, bfs_eq hn16 hw hb hLV, strictB_eq, ih hbs']
     rfl
 
-private theorem recBS_ok {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w)
+public theorem recBS_ok {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w)
     (hs : GoodBS n F s) :
     RecOK n w s.pts.length (fun k => s.pts.getD k 0) (posBS w s)
       (fun k => if k < s.pts.length then enc w (BS.trans F s k) n else 0)
@@ -146,7 +146,7 @@ private theorem recBS_ok {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16) 
     · rename_i hx
       have := List.idxOf_lt_length_iff.mpr hx
       omega
-    · rw [mask_eq]
+    · rw [Raw.Orb.mask_eq']
       have := Nat.two_pow_pos w
       omega
   · intro k _
@@ -167,12 +167,12 @@ theorem lcnt_recBS {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16) (hw : 
     (hs : GoodBS n F s) (LV : Nat) : lcnt (recBS n w F s LV) = s.pts.length :=
   lcnt_recOf (recBS_ok hn16 hw hs)
 
-private theorem lpos_recBS {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16)
+public theorem lpos_recBS {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16)
     (hw : n + 1 < 2 ^ w) (hs : GoodBS n F s) (LV : Nat) {p : Nat} (hp : p < n) :
     lpos w (mask w) (n * w) (recBS n w F s LV) p = posBS w s p :=
   lpos_recOf (recBS_ok hn16 hw hs) hp
 
-private theorem lpt_recBS {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16)
+public theorem lpt_recBS {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16)
     (hw : n + 1 < 2 ^ w) (hs : GoodBS n F s) (LV : Nat) {k : Nat} (hk : k < n) :
     lpt w (mask w) (recBS n w F s LV) k = s.pts.getD k 0 :=
   lpt_recOf (recBS_ok hn16 hw hs) hk
@@ -253,7 +253,7 @@ theorem coverOK_iff {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16) (hw :
       exact ⟨fun _ => hmem, fun _ => ⟨hidx, rfl⟩⟩
     · rename_i hmem
       have h2 : ¬ (mask w < s.pts.length) := by
-        rw [mask_eq]
+        rw [Raw.Orb.mask_eq']
         have := Nat.two_pow_pos w
         omega
       rw [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
@@ -275,14 +275,6 @@ theorem coverOK_iff {F : Nat → Nat → Nat} {s : BS} (hn16 : n < 2 ^ 16) (hw :
         omega
       rw [strictB_eq, bAnd_eq]
       exact (key p hp).mpr (h p hp hip)
-
-theorem lget_eq (Ls : List Nat) (i : Nat) : lget Ls i = Ls.getD i 0 := by
-  induction Ls generalizing i with
-  | nil => simp [lget]
-  | cons S Ls ih =>
-    cases i with
-    | zero => rfl
-    | succ j => exact (ih j).trans List.getD_cons_succ.symm
 
 end CFSG.KS.PK
 

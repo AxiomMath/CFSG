@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Model
 public import CFSG.LocalAnalysis.WeakClosure81.W16LKInput
 public import CFSG.LocalAnalysis.WeakClosure81.W16QTIX
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -143,7 +144,7 @@ theorem w16l_card_map_sup_root {Q Λ : Type} [Group Q] [Finite Q] [Group Λ] (ρ
       exact congrArg e (Subtype.ext (Subgroup.mem_center_iff.mp hxcen (y : Q)))
     have hx1 : e ⟨x, hxL⟩ = 1 := by
       have h := hxcenter
-      rw [CFSG.CGT.Timmesfeld75.center_sl2_eq_bot (F := F), Subgroup.mem_bot] at h
+      rw [RankThree.PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot (K := F), Subgroup.mem_bot] at h
       exact h
     have hsub : (⟨x, hxL⟩ : ↥L) = 1 := e.injective (by rw [hx1, map_one])
     exact congrArg Subtype.val hsub

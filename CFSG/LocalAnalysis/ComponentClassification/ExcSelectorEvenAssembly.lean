@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenE6
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenTriality
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -21,11 +22,6 @@ theorem noSmallComponent_adjointGroup_even {τ : Tag}
   · exact even_E6_noSmall hf hK β hβ2 hβ1 hL hLn
   · exact even_GFE_noSmall (Or.inr (Or.inr (Or.inl rfl))) hf hG2 hK β hβ2 hβ1 hL hLn
   · exact even_GFE_noSmall (Or.inr (Or.inr (Or.inr rfl))) hf hG2 hK β hβ2 hβ1 hL hLn
-
-theorem two_le_of_three_le_two_pow {f : ℕ} (h : 3 ≤ 2 ^ f) : 2 ≤ f := by
-  by_contra hf
-  push Not at hf
-  interval_cases f <;> norm_num at h
 
 theorem noSmallComponent_of_model_even {W : Type} [Group W] {t : StatedLieTag} {f : ℕ}
     (hW : ChevalleyExceptionalModel W t 2 f) : NoSmallComponent W := by

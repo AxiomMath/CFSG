@@ -70,24 +70,24 @@ private theorem cube_mono_eq_one_of_mem_alternating (hcard : Nat.card Kˣ = 3)
       show a j * a j * a j = 1
       simpa [pow_three, mul_assoc] using hunit (a j)
     · have hsign : Equiv.Perm.sign σ = 1 := Equiv.Perm.mem_alternatingGroup.mp hσ
-      have hsupp_ge : 2 ≤ σ.support.card := Equiv.Perm.two_le_card_support_of_ne_one hσ1
-      have hsupp_le : σ.support.card ≤ 3 := by
-        simpa using Finset.card_le_univ σ.support
-      have hsupp_ne_two : σ.support.card ≠ 2 := by
+      have hsupp_ge : 2 ≤ σ.supportFinset.card := Equiv.Perm.two_le_card_supportFinset_of_ne_one hσ1
+      have hsupp_le : σ.supportFinset.card ≤ 3 := by
+        simpa using Finset.card_le_univ σ.supportFinset
+      have hsupp_ne_two : σ.supportFinset.card ≠ 2 := by
         intro h2
-        have hswap : σ.IsSwap := Equiv.Perm.card_support_eq_two.mp h2
+        have hswap : σ.IsSwap := Equiv.Perm.card_supportFinset_eq_two.mp h2
         rw [hswap.sign_eq] at hsign
         norm_num at hsign
-      have hsupp3 : σ.support.card = 3 := by
-        have hne1 : σ.support.card ≠ 1 := Equiv.Perm.card_support_ne_one σ
+      have hsupp3 : σ.supportFinset.card = 3 := by
+        have hne1 : σ.supportFinset.card ≠ 1 := Equiv.Perm.card_supportFinset_ne_one σ
         omega
-      have hcyc : σ.IsThreeCycle := card_support_eq_three_iff.mp hsupp3
-      have hsupp_univ : σ.support = Finset.univ := by
+      have hcyc : σ.IsThreeCycle := card_supportFinset_eq_three_iff.mp hsupp3
+      have hsupp_univ : σ.supportFinset = Finset.univ := by
         apply Finset.eq_univ_of_card
         rw [hsupp3, Fintype.card_fin]
       funext j
       have hnodup : ([j, σ j, σ (σ j)] : List (Fin 3)).Nodup :=
-        hcyc.nodup_iff_mem_support.mpr (by rw [hsupp_univ]; exact Finset.mem_univ j)
+        hcyc.nodup_iff_mem_supportFinset.mpr (by rw [hsupp_univ]; exact Finset.mem_univ j)
       have hlist_univ : ([j, σ j, σ (σ j)] : List (Fin 3)).toFinset = Finset.univ := by
         apply Finset.eq_univ_of_card
         rw [List.toFinset_card_of_nodup hnodup, Fintype.card_fin]

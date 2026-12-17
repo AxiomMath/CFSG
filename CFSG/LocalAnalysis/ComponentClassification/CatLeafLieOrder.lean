@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -50,18 +51,6 @@ theorem prime_dvd_held {p : ℕ} (hp : p.Prime) (h : p ∣ 4030387200) :
         (hp.dvd_of_dvd_pow h7)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp
       h17))))
-
-theorem prime_dvd_L34 {p : ℕ} (hp : p.Prime) (h : p ∣ 20160) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := by
-  rw [show (20160 : ℕ) = 2 ^ 6 * 3 ^ 2 * 5 * 7 by norm_num] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h7
-  · rcases (Nat.Prime.dvd_mul hp).mp h with h | h5
-    · rcases (Nat.Prime.dvd_mul hp).mp h with h2 | h3
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2))
-      · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp
-          (hp.dvd_of_dvd_pow h3)))
-    · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h5)))
-  · exact Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h7)))
 
 theorem le_five_of_choose_le {n : ℕ} (h : n * (n - 1) / 2 ≤ 10) : n ≤ 5 := by
   by_contra hn

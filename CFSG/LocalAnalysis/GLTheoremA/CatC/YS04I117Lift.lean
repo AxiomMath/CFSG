@@ -20,6 +20,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -27,7 +28,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (isElemAbelian_of_forall)
 open CFSG.ComponentClassification.PerfectAutomorphisms
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
@@ -94,46 +94,14 @@ theorem card_le_of_normalizes_quotient {G : Type} [Group G] [Finite G] {B N : Su
   exact Nat.pow_le_pow_right (by norm_num) (h1.trans (h2.trans (h3.trans h4)))
 
 
-theorem card_comap_eq {H K : Type*} [Group H] [Group K] [Finite H] (f : H →* K) (L : Subgroup K)
-    (hL : L ≤ f.range) : Nat.card (L.comap f) = Nat.card L * Nat.card f.ker := by
-  let g : ↥(L.comap f) →* ↥L := (f.comp (L.comap f).subtype).codRestrict L fun x => x.2
-  have hrange : g.range = ⊤ := by
-    refine eq_top_iff.2 fun y _ => ?_
-    obtain ⟨h, hh⟩ := hL y.2
-    exact ⟨⟨h, by rw [Subgroup.mem_comap, hh]; exact y.2⟩, Subtype.ext hh⟩
-  have hker : g.ker = f.ker.subgroupOf (L.comap f) := by
-    ext x
-    simp only [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, g]
-    constructor
-    · intro h
-      exact congrArg Subtype.val h
-    · intro h
-      exact Subtype.ext h
-  have hsplit : Nat.card ↥(L.comap f) = Nat.card g.range * Nat.card g.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv]
-  rw [hsplit, hker, hrange, Subgroup.card_top]
-  congr 1
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (fun x hx => by
-    rw [Subgroup.mem_comap]; rw [MonoidHom.mem_ker] at hx; rw [hx]; exact L.one_mem)).toEquiv
-
-private theorem glaPPrimeCoreOf_le_self (p : ℕ) (J : Subgroup G) : GLAPPrimeCoreOf p J ≤ J := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
 theorem card_oqSub (p : ℕ) (J : Subgroup G) : Nat.card (oqSub p J) = Nat.card (GLAPPrimeCoreOf p J) :=
   Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-    ((glaPPrimeCoreOf_le_self p J).trans Subgroup.le_normalizer)).toEquiv
+    ((HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p J).trans Subgroup.le_normalizer)).toEquiv
 
 theorem not_dvd_card_oqSub [Finite G] (J : Subgroup G) : ¬ 3 ∣ Nat.card (oqSub 3 J) := by
   rw [card_oqSub]
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1
     (i183_coprime_card_glaPPrimeCoreOf Nat.prime_three J)
-
-theorem card_eq_range_mul_ker {H K : Type*} [Group H] [Group K] [Finite H] (f : H →* K) :
-    Nat.card H = Nat.card f.range * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
 
 theorem card_mul_le_card_actImage [Finite G] {B J : Subgroup G}
     (hB : GLAIsBmax 3 B) (hBJ : B ≤ Subgroup.normalizer (J : Set G))
@@ -168,7 +136,7 @@ theorem card_mul_le_card_actImage [Finite G] {B J : Subgroup G}
   let f : ↥B' →* MulAut (PSimple 3 J) := φ.comp B'.subtype
   let β : ↥B' →* WQ 3 J := (QuotientGroup.mk' (oqSub 3 J)).comp B'.subtype
   have hBab : ∀ x y : ↥B', x * y = y * x := fun x y =>
-    Subtype.ext (Subtype.ext (isElemAbelian_commute hB.1 (Subgroup.mem_subgroupOf.1 x.2)
+    Subtype.ext (Subtype.ext (RankThreeUC.S15.tiPair_comm hB.1 (Subgroup.mem_subgroupOf.1 x.2)
       (Subgroup.mem_subgroupOf.1 y.2)))
   have hB3 : ∀ x : ↥B', x ^ 3 = 1 := fun x =>
     Subtype.ext (Subtype.ext (hB.1.2 _ (Subgroup.mem_subgroupOf.1 x.2)))
@@ -245,12 +213,12 @@ theorem card_mul_le_card_actImage [Finite G] {B J : Subgroup G}
     have h7 : (b : ↥B') = 1 := hβinj (h1.trans (map_one β).symm)
     exact (Subgroup.mem_bot).2 (Prod.ext h6 (Subtype.ext h7))
   have hĒ : IsElemAbelian 3 μ.range := by
-    refine isElemAbelian_of_forall ?_ ?_
+    refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
     · rintro _ ⟨u, rfl⟩ _ ⟨v, rfl⟩
       rw [← map_mul, ← map_mul]
       congr 1
       refine Prod.ext (Subtype.ext ?_) (Subtype.ext (hBab _ _))
-      exact isElemAbelian_commute hF u.1.2 v.1.2
+      exact RankThreeUC.S15.tiPair_comm hF u.1.2 v.1.2
     · rintro _ ⟨u, rfl⟩
       rw [← map_pow]
       have h1 : u ^ 3 = 1 := by
@@ -302,7 +270,7 @@ theorem card_mul_le_card_actImage [Finite G] {B J : Subgroup G}
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBJ).toEquiv
   have hX₁r : X₁ ≤ f.range := hrange ▸ hX₁
   have hc1 : Nat.card B₁ = Nat.card X₁ * Nat.card f.ker := card_comap_eq f X₁ hX₁r
-  have hc2 : Nat.card ↥B' = Nat.card f.range * Nat.card f.ker := card_eq_range_mul_ker f
+  have hc2 : Nat.card ↥B' = Nat.card f.range * Nat.card f.ker := card_le_card_mul_of_hom f
   have hkpos : 0 < Nat.card f.ker := Nat.card_pos
   rw [hcardĒ, hc1, ← hB'card, hc2, hrange] at hle
   have : Nat.card F * Nat.card X₁ * Nat.card f.ker ≤ Nat.card (actImage 3 J B) * Nat.card f.ker := by
@@ -310,15 +278,5 @@ theorem card_mul_le_card_actImage [Finite G] {B J : Subgroup G}
           rw [mul_assoc]
       _ ≤ _ := hle
   exact Nat.le_of_mul_le_mul_right this hkpos
-
-theorem isElemAbelian_map_equiv {A B : Type} [Group A] [Group B] {p : ℕ} (f : A ≃* B)
-    {E : Subgroup A} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f.toMonoidHom) := by
-  refine isElemAbelian_of_forall ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    change f x * f y = f y * f x
-    rw [← map_mul, ← map_mul, isElemAbelian_commute hE hx hy]
-  · rintro _ ⟨x, hx, rfl⟩
-    change f x ^ p = 1
-    rw [← map_pow, hE.2 x hx, map_one]
 
 end CFSG.LocalAnalysis.GLTheoremA

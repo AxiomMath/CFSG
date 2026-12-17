@@ -86,7 +86,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Timmesfeld.ARS.CaseEFrame
 public import CFSG.Timmesfeld.ARS.CaseMLevi
 public import CFSG.Timmesfeld.ARS.Sec12Center
@@ -97,6 +96,8 @@ public import CFSG.Timmesfeld.Transvection.ModelPoints
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -116,10 +117,6 @@ open CFSG.StandardType.LieKnownR2.Short
 open CFSG.QuasithinUnique.B113Lie.Sp (sprad mem_rad rep_mem_of_mem_stabilizer)
 open CFSG.Timmesfeld.ARS.CaseM
   (IsTransGroup spTrans spNil spNil_inl spNil_inr mem_rootGroup_pos_iff mem_rootGroup_neg_iff)
-
-private theorem l10ss1_inner_map_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K')
-    {R : Subgroup K} (h : GGRootNormInner R) : GGRootNormInner (R.map e.toMonoidHom) :=
-  ggRootNormInner_map_mulEquiv e h
 
 private theorem l10ss1c_mem_of_map_eq {G : Type*} [Group G] {H : Subgroup G} {φ : MulAut G}
     (h : H.map φ.toMonoidHom = H) {x : G} : φ x ∈ H ↔ x ∈ H := by
@@ -272,7 +269,7 @@ private theorem l10ss1c_pCore_spLine_mulVec_eq_self {n : ℕ} {F : Type} [Field 
       CFSG.Timmesfeld.Transvection.ModelRank.spLine a :=
     CFSG.Timmesfeld.Transvection.ModelRank.normalizer_eq_spLine ha hT
   have hrs : r ∈ CFSG.Timmesfeld.Transvection.ModelRank.spLine a := by
-    have h1 := GGRootNorm.pCoreOf_le (Subgroup.normalizer (T : Set (StatedSp n F))) hr
+    have h1 := RCKC1.rckGL1_pCoreOf_le (Subgroup.normalizer (T : Set (StatedSp n F))) hr
     rwa [hN] at h1
   obtain ⟨μ, _hμne, hμ⟩ := hrs
   have hpow : ∀ m : ℕ, mat n F (r ^ m) *ᵥ a = (μ ^ m) • a := by
@@ -282,7 +279,7 @@ private theorem l10ss1c_pCore_spLine_mulVec_eq_self {n : ℕ} {F : Type} [Field 
     | succ m ih =>
         rw [pow_succ, map_mul, ← Matrix.mulVec_mulVec, hμ, Matrix.mulVec_smul, ih, smul_smul,
           ← pow_succ']
-  obtain ⟨k, hk⟩ := (GGRootNorm.isPGroup_pCoreOf
+  obtain ⟨k, hk⟩ := (ASVolI.burnsideI23x_pCoreOf_isPGroup
     (Subgroup.normalizer (T : Set (StatedSp n F)))).exists_pow_pow_eq_one ⟨r, hr⟩
   have hk' : r ^ 2 ^ k = 1 := by
     have h := congrArg Subtype.val hk
@@ -321,14 +318,6 @@ private theorem l10ss1c_scalar_eq {n : ℕ} {F : Type} [Field F]
   rcases smul_eq_zero.mp h0 with h | h
   · exact sub_eq_zero.mp h
   · exact absurd h ha
-
-private theorem l10ss1c_spJ_mulVec_single {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (b : Fin n ⊕ Fin n) :
-    spJ n F *ᵥ Pi.single b 1 = Pi.single b.swap 1 := by
-  ext k
-  rcases b with i | i <;> rcases k with k | k <;>
-    simp [spJ, Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.fromBlocks,
-      Matrix.one_apply, CharTwo.neg_eq, eq_comm]
 
 private theorem l10ss1c_std_dot_J_single {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (a b : Fin n ⊕ Fin n) :
@@ -1059,6 +1048,6 @@ theorem ggRootNormInner_sp {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
       have hσ' : fieldSp n F σ = 1 := by rw [hσ]; exact map_one (fieldSp n F)
       refine ⟨s, ?_⟩
       rw [hyA, hσ', mul_one]
-  exact l10ss1_inner_map_mulEquiv (MulAut.conj u) h0
+  exact ggRootNormInner_map_mulEquiv (MulAut.conj u) h0
 
 end CFSG.StandardType.LieKnownR2.PSp

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Coord
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,40 +18,6 @@ open scoped commutatorElement
       φ.ker = center K → ∀ z : K', orderOf z = f →
         (∃ S : Sylow f K', z ∈ (S : Subgroup K') ∧ ∀ s ∈ (S : Subgroup K'), z * s = s * z) →
           ∃ w : K, orderOf w = f ∧ φ w = z
-
-theorem isoInvariant_isCatalogGroup' : CFSG.KCore.IsoInvariant (@CFSG.Open.IsCatalogGroup) := by
-  intro X Y _ _ e h
-  obtain ⟨i, ⟨f⟩⟩ := h
-  exact ⟨i, ⟨e.trans f⟩⟩
-
-theorem commutatorElement_central_mul_left {G : Type*} [Group G] {a : G} (ha : a ∈ center G)
-    (x y : G) : ⁅a * x, y⁆ = ⁅x, y⁆ := by
-  have h1 : a * (x * y * x⁻¹) = (x * y * x⁻¹) * a := (Subgroup.mem_center_iff.mp ha _).symm
-  have h2 : a * (x * y * x⁻¹) * a⁻¹ = x * y * x⁻¹ := mul_inv_eq_iff_eq_mul.mpr h1
-  calc ⁅a * x, y⁆ = (a * (x * y * x⁻¹) * a⁻¹) * y⁻¹ := by
-        rw [commutatorElement_def]
-        group
-    _ = ⁅x, y⁆ := by rw [h2]; rfl
-
-theorem commutatorElement_central_mul_right {G : Type*} [Group G] {a : G} (ha : a ∈ center G)
-    (x y : G) : ⁅x, a * y⁆ = ⁅x, y⁆ := by
-  have h1 : a * (x * y * x⁻¹ * y⁻¹) = (x * y * x⁻¹ * y⁻¹) * a :=
-    (Subgroup.mem_center_iff.mp ha _).symm
-  have h2 : a * (x * y * x⁻¹ * y⁻¹) * a⁻¹ = x * y * x⁻¹ * y⁻¹ := mul_inv_eq_iff_eq_mul.mpr h1
-  have h3 : x * a = a * x := (Subgroup.mem_center_iff.mp ha x)
-  calc ⁅x, a * y⁆ = x * a * y * x⁻¹ * (y⁻¹ * a⁻¹) := by
-        simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-    _ = a * (x * y * x⁻¹ * y⁻¹) * a⁻¹ := by rw [h3]; group
-    _ = ⁅x, y⁆ := by rw [h2]; rfl
-
-theorem center_eq_bot_of_quasisimple_simple {C : Type*} [Group C] (hq : CFSG.IsQuasisimple C)
-    (hs : IsSimpleGroup C) : center C = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center C) with h | h
-  · exact h
-  · exfalso
-    have : IsSimpleGroup (C ⧸ center C) := hq.2.1
-    have hsub : Subsingleton (C ⧸ center C) := QuotientGroup.subsingleton_iff.mpr h
-    exact not_subsingleton _ hsub
 
 theorem lift_component (hI : GL83I66Two) {f : ℕ} (hf : f.Prime) (hf5 : 5 ≤ f)
     {Γ V : Type} [Group Γ] [Finite Γ] [Group V] (hΓ : CFSG.Open.IsKGroup Γ) (φ : Γ →* V)
@@ -83,7 +51,7 @@ theorem lift_component (hI : GL83I66Two) {f : ℕ} (hf : f.Prime) (hf5 : 5 ≤ f
       have e₁ : m₁ = (m₁ * k₁⁻¹) * k₁ := by group
       have e₂ : m₂ = (m₂ * k₂⁻¹) * k₂ := by group
       rw [e₁, e₂, commutatorElement_central_mul_left (hker hmk₁),
-        commutatorElement_central_mul_right (hker hmk₂)]
+        comm_central_mul_right (hker hmk₂)]
       exact Subgroup.commutator_mem_commutator hk₁ hk₂
   have hKφ : ∀ k : K, φ k ∈ C := fun k => by
     have := Subgroup.mem_map_of_mem φ k.2
@@ -95,7 +63,7 @@ theorem lift_component (hI : GL83I66Two) {f : ℕ} (hf : f.Prime) (hf5 : 5 ≤ f
     have : (c : V) ∈ K.map φ := by rw [hKmap]; exact c.2
     obtain ⟨k, hk, hkc⟩ := Subgroup.mem_map.mp this
     exact ⟨⟨k, hk⟩, Subtype.ext hkc⟩
-  have hCbot : center C = ⊥ := center_eq_bot_of_quasisimple_simple hCq hCs
+  have hCbot : center C = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hCq hCs
   have hkerK : φK.ker = center K := by
     apply le_antisymm
     · intro k hk
@@ -120,7 +88,7 @@ theorem lift_component (hI : GL83I66Two) {f : ℕ} (hf : f.Prime) (hf5 : 5 ≤ f
     (isQuasisimple_iff_of_surjective (Subgroup.isPerfect_iff.mpr hKperf) φK hsurj
       (le_of_eq hkerK)).mpr hCq
   have hKgrp : CFSG.Open.IsKGroup K :=
-    CFSG.KCore.KGroupNonab.subgroup isoInvariant_isCatalogGroup' hΓ K
+    CFSG.KCore.KGroupNonab.subgroup GLTheoremA.H248.isoInvariant_isCatalogGroup hΓ K
   refine ⟨K, hKperf, hKmap, fun z hz hord hcen => ?_⟩
   obtain ⟨w, hw, hwz⟩ := hI K f hf hf5 hKgrp hKq C φK hsurj hkerK ⟨z, hz⟩
     (by rw [orderOf_mk]; exact hord) hcen

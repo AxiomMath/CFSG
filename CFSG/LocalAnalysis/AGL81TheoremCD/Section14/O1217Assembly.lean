@@ -70,7 +70,7 @@ private theorem Hyp1417.exists_normalizing_not_centralizing (h : Hyp1417 G M q p
         _ < p * p := Nat.mul_lt_mul_of_pos_left h.hp.one_lt (Nat.Prime.pos h.hp)
     rw [hEq] at hlt
     exact lt_irrefl _ hlt
-  obtain ⟨b, hbE, hbA⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hAE hAne)
+  obtain ⟨b, hbE, hbA⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hAE hAne)
   have hbo : orderOf b = p :=
     orderOf_eq_prime (by simpa using h.elem.2 b hbE) (by
       intro hb1

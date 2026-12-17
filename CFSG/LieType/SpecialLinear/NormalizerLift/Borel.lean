@@ -93,7 +93,7 @@ theorem isUpperGL_of_stdAut_zero_mapsTo (A : GL (Fin n) F) (σ : F ≃+* F)
         have hval := congrArg Units.val hcGL
         simp only [Units.val_mul, SpecialLinearGroup.coe_GL_coe_matrix] at hval ⊢
         rw [hval, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-          CFSG.QuasithinUnique.K1.coe_mul_coe_inv, Matrix.one_mul]
+          ClassicalInvolution.Balance.StrongBalance.val_mul_val_inv', Matrix.one_mul]
       change (A : Matrix (Fin n) (Fin n) F) *ᵥ
         (((c : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *ᵥ w) =
         ((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *ᵥ

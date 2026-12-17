@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.OmegaMinusType
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

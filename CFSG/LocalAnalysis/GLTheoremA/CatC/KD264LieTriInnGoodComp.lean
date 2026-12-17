@@ -74,7 +74,7 @@ theorem rankOne_perfect_dvd_three {ta : Fin τ.rank → Lˣ}
     le_antisymm (hf2 (Subgroup.isPerfect_iff.1 hperfC)) hf1
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom ta) i =
       (CFSG.LieType.Chevalley.rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom ta) i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -112,7 +112,7 @@ theorem splitFrame_perfect_dvd_three {ta : Fin τ.rank → Lˣ}
   have : CharP L r := hchar
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ := split_exists_hom S hT i hν hψ hΨ π hπ hr hchar he hq
   have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom ta) i :=
     le_antisymm (hf2 hperf) hf1
   obtain ⟨y, z, hy3, hyz, -⟩ := exists_pair_SL (L := ↥(fixSubfield σQ)) hν

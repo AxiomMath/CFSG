@@ -138,7 +138,7 @@ theorem ggEndNodeElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hcA : ∀ (a : LargeEvenOmega (LargeEvenQMinus (k + 1) b c)) (ha : a ∈ A),
       ((conjOmega hgO a : LargeEvenOmega (LargeEvenQMinus (k + 1) b c)) :
         GL (LargeEvenMinusIdx (k + 1)) K) =
-      blockInl (TauCeti.diagGL
+      blockInl (Matrix.GeneralLinearGroup.diagonal
         (pairedUnits fun j => χ j ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩)) := by
     intro a ha
     have h1 := hχ ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩
@@ -148,7 +148,7 @@ theorem ggEndNodeElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hPT : IsPairTorus (minusSplit k) (Sum.elim (pairedUnits u₀) 1) ζ := isPairTorus_minus hζ2
   have hx₀' : x₀ = ⟨(a₀ : GL _ K), Subgroup.mem_map_of_mem _ ha₀A⟩ := Subtype.ext ha₀.symm
   have hct : ((conjOmega hgO a₀ : LargeEvenOmega (LargeEvenQMinus (k + 1) b c)) :
-      GL (LargeEvenMinusIdx (k + 1)) K) = blockInl (TauCeti.diagGL (pairedUnits u₀)) := by
+      GL (LargeEvenMinusIdx (k + 1)) K) = blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits u₀)) := by
     rw [hcA a₀ ha₀A, ← hx₀']
     congr 3
     funext j
@@ -163,7 +163,7 @@ theorem ggEndNodeElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       y ∈ Subgroup.centralizer
         ({conjOmega hgO a₀} : Set (LargeEvenOmega (LargeEvenQMinus (k + 1) b c))) ↔
         (y : GL (LargeEvenMinusIdx (k + 1)) K) ∈
-          Subgroup.centralizer ({TauCeti.diagGL (Sum.elim (pairedUnits u₀) 1)} :
+          Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits u₀) 1)} :
             Set (GL (LargeEvenMinusIdx (k + 1)) K)) := by
     intro y
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
@@ -172,7 +172,7 @@ theorem ggEndNodeElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hcentB : ∀ {π : Equiv.Perm (Fin (k + 1) ⊕ Fin (k + 1))},
       pairedUnits u₀ ∘ ⇑π⁻¹ = pairedUnits u₀ →
       blockInl (TauCeti.permutationGL (k := K) π) ∈
-        Subgroup.centralizer ({TauCeti.diagGL (Sum.elim (pairedUnits u₀) 1)} :
+        Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits u₀) 1)} :
           Set (GL (LargeEvenMinusIdx (k + 1)) K)) := by
     intro π hπ
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp
@@ -215,7 +215,7 @@ theorem ggEndNodeElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         Matrix (LargeEvenMinusIdx (k + 1)) (LargeEvenMinusIdx (k + 1)) K)
         (Sum.inl (Sum.inl (Fin.last k))) (Sum.inl (Sum.inl (Fin.last k)))) h1
     simp only [hct, OneMemClass.coe_one, Units.val_one, Matrix.one_apply_eq, coe_blockInl,
-      Matrix.fromBlocks_apply₁₁, TauCeti.diagGL_coe, Matrix.diagonal_apply_eq, pairedUnits,
+      Matrix.fromBlocks_apply₁₁, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply_eq, pairedUnits,
       Sum.elim_inl, hu₀, Pi.mulSingle_eq_same] at h2
     exact hζ1 (Units.ext h2)
   · rw [hlay]

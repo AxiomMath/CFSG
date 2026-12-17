@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxChain
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,77 +16,16 @@ open CFSG Subgroup CFSG.LocalCores CFSG.ComponentClassification.FooteLit
 
 variable {X : Type} [Group X]
 
-theorem centralizer_zpowers_eq' (a : X) :
-    centralizer ((zpowers a : Subgroup X) : Set X) = centralizer ({a} : Set X) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem mem_normalizer_zpowers_of_commute {a b : X} (hab : a * b = b * a) :
-    b ∈ normalizer ((zpowers a : Subgroup X) : Set X) := by
-  have hy : ∀ y : X, y ∈ zpowers a → b * y * b⁻¹ = y := by
-    intro y hy
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-    have hc : Commute b (a ^ k) := Commute.zpow_right (show Commute a b from hab).symm k
-    rw [hc.eq, mul_inv_cancel_right]
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro h
-    rw [hy y h]
-    exact h
-  · intro h
-    have h1 := hy _ h
-    have e : y = b * y * b⁻¹ := by
-      calc y = b⁻¹ * (b * y * b⁻¹) * b := by group
-        _ = b⁻¹ * (b * (b * y * b⁻¹) * b⁻¹) * b := by rw [h1]
-        _ = b * y * b⁻¹ := by group
-    rw [e]
-    exact h
-
-theorem centralizer_le_normalizer' (A : Subgroup X) :
-    centralizer (A : Set X) ≤ normalizer (A : Set X) := by
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    rw [(mem_centralizer_iff.mp hc a ha).symm, mul_inv_cancel_right]
-    exact ha
-  · intro ha
-    have h1 := (mem_centralizer_iff.mp hc _ ha).symm
-    have e : a = c * a * c⁻¹ := by
-      calc a = c⁻¹ * (c * a * c⁻¹) * c := by group
-        _ = c⁻¹ * (c * (c * a * c⁻¹)) := by rw [mul_assoc c⁻¹, h1]
-        _ = c * a * c⁻¹ := by group
-    rw [e]
-    exact ha
-
 variable [Finite X]
-
-theorem normalizer_ne_top_of_isPGroup [IsSimpleGroup X] (hna : ∃ a b : X, a * b ≠ b * a)
-    {A : Subgroup X} (hA : A ≠ ⊥) (hA2 : IsPGroup 2 A) : normalizer (A : Set X) ≠ ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro h
-  have hn : A.Normal := normalizer_eq_top_iff.mp h
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal A with h1 | h1
-  · exact hA h1
-  · have hX2 : IsPGroup 2 X := by
-      subst h1
-      exact hA2.of_equiv Subgroup.topEquiv
-    have : Nontrivial X := by
-      obtain ⟨a, b, hab⟩ := hna
-      exact ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-    have hZ := hX2.center_nontrivial
-    rw [center_eq_bot_of_isSimpleGroup hna] at hZ
-    exact (not_nontrivial_iff_subsingleton.mpr inferInstance) hZ
 
 theorem isKGroupCat_centralizer_sup [IsSimpleGroup X] (hna : ∃ a b : X, a * b ≠ b * a)
     (hK : Assembly.KProper Blueprint.Catalog X) {A : Subgroup X} {x : X} (hA : A ≠ ⊥)
     (hA2 : IsPGroup 2 A) (hxA : x ∈ normalizer (A : Set X)) :
     SectionRank.IsKGroupCat ↥(centralizer (A : Set X) ⊔ zpowers x) := by
-  refine UnbalancedCorr.isKGroupCat_of_ne_top hK fun h => ?_
-  apply normalizer_ne_top_of_isPGroup hna hA hA2
+  refine EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK fun h => ?_
+  apply normalizer_ne_top_of_simple hna hA hA2
   rw [eq_top_iff, ← h]
-  exact sup_le (centralizer_le_normalizer' A) (zpowers_le.mpr hxA)
+  exact sup_le (centralizer_le_normalizer_self A) (zpowers_le.mpr hxA)
 
 structure MaxSetting (X : Type) [Group X] [Finite X] (n : ℕ) : Prop where
   nonab : ∃ a b : X, a * b ≠ b * a
@@ -125,7 +68,7 @@ theorem invAt_zpowers (hN1 : TwoGroupAltCoverExclusion) (hS : MaxSetting X n) {K
   obtain ⟨m, hm, hnm, ⟨e⟩⟩ := halt M hM hmove
   obtain ⟨hza, hza2⟩ := zpowers_facts ha
   have hZO := exact_of_cover hN1 hS _ hza hza2 M hM m hm (by have := hS.nine; omega) ⟨e⟩
-  have hC := centralizer_zpowers_eq' a
+  have hC := centralizer_zpowers' a
   have hAlt : SolAltLit.IsAltTwoComponent a M m := by
     refine ⟨ha, hC ▸ hM.1, ?_, ⟨(QuotientGroup.quotientMulEquivOfEq hZO.symm).trans e⟩⟩
     have h := hM.2
@@ -171,24 +114,24 @@ theorem good_zpowers_of_commute (hPump : Sol78.AlternatingPumpUpInput)
   have ha2 : a ^ 2 = 1 := by rw [← ha, pow_orderOf_eq_one]
   have hb2 : b ^ 2 = 1 := by rw [← hb, pow_orderOf_eq_one]
   obtain ⟨h1, h2⟩ := good_sup_zpowers hKq hzb2 (zpowers_le.mpr hbQ) hza2 haQ
-    (mem_normalizer_zpowers_of_commute hab.symm) (by rw [ha2]; exact one_mem _) hst hinv
+    (mem_normalizer_zpowers_of_mul_eq_mul hab.symm) (by rw [ha2]; exact one_mem _) hst hinv
   have hP2 : IsPGroup 2 ↥(zpowers b ⊔ zpowers a) := by
     have := IsPGroup.to_sup_of_normal_right' hza2 hzb2
-      (zpowers_le.mpr (mem_normalizer_zpowers_of_commute hab.symm))
+      (zpowers_le.mpr (mem_normalizer_zpowers_of_mul_eq_mul hab.symm))
     rwa [sup_comm] at this
   have hPQ : zpowers b ⊔ zpowers a ≤ coreActionKernel K :=
     sup_le (zpowers_le.mpr hbQ) (zpowers_le.mpr haQ)
   have halt := altAt_of_invAt hKq hP2 hPQ hS.odd eK h1 h2
   have hbnA : b ∉ zpowers a := by
     intro h
-    rcases UnbalancedGS.OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers
+    rcases mem_zpowers_involution
       (by rw [← pow_two, ha2]) h with h' | h'
     · rw [h', orderOf_one] at hb; omega
     · exact heq h'.symm
   rw [sup_comm] at h1 halt
   obtain ⟨hst', halt'⟩ := altAt_of_sup_zpowers hPump hKq hza2 (zpowers_le.mpr haQ) hzb2 hbQ
-    (mem_normalizer_zpowers_of_commute hab) (by rw [hb2]; exact one_mem _) hbnA hS.nine
-    (kGroup_of_setting hS _ _ hza hza2 (mem_normalizer_zpowers_of_commute hab))
+    (mem_normalizer_zpowers_of_mul_eq_mul hab) (by rw [hb2]; exact one_mem _) hbnA hS.nine
+    (kGroup_of_setting hS _ _ hza hza2 (mem_normalizer_zpowers_of_mul_eq_mul hab))
     (fun T hT m hm hm9 e => exact_of_cover hN1 hS _ (fun h => hza (eq_bot_iff.mpr
       (h ▸ le_sup_left))) (by rwa [sup_comm]) T hT m hm hm9 e) h1 halt
   exact ⟨hst', invAt_zpowers hN1 hS ha eK halt'⟩
@@ -214,20 +157,6 @@ theorem not_le_coreActionKernel_self {K : Subgroup X}
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
   exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hcomm])
-
-omit [Finite X] [IsSimpleGroup X] in
-theorem ne_bot_of_isQuasisimple_coreQuot {J : Subgroup X}
-    (hq : IsQuasisimple (↥J ⧸ pPrimeCore 2 ↥J)) : J ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  apply hab
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  have ha : a = 1 := Subtype.ext ((mem_bot).mp a.2)
-  have hb : b = 1 := Subtype.ext ((mem_bot).mp b.2)
-  rw [ha, hb]
 
 omit [IsSimpleGroup X] in
 theorem isTwoComponentIn_of_conjClosure {C J K₁ : Subgroup X} (hJE : J ≤ twoLayerIn C)
@@ -256,7 +185,7 @@ theorem isTwoComponentIn_of_conjClosure {C J K₁ : Subgroup X} (hJE : J ≤ two
   obtain ⟨e, he, hxe⟩ := Set.mem_iUnion₂.mp hx
   obtain ⟨j, hj, rfl⟩ := hxe
   have hEN := twoLayerIn_le_normalizer hK₁C.1 hK₁C.2
-  have h1 := conj_mem_coreActionKernel (hEN (inv_mem he)) (hJK hj)
+  have h1 := FooteLit.conj_mem_coreActionKernel (hEN (inv_mem he)) (hJK hj)
   simpa [MulAut.conj_apply] using h1
 
 theorem twoLayerIn_top_eq_top (hna : ∃ a b : X, a * b ≠ b * a) {x : X} (hx : orderOf x = 2) :
@@ -381,7 +310,7 @@ theorem nonempty_fusionZStar_equiv_of_solomonLt (hPump : Sol78.AlternatingPumpUp
   have hyN : (y : X) ∈ normalizer (K : Set X) := (mem_coreActionKernel.mp y.2).1
   have hKφ : K.map φ.toMonoidHom = K := mem_normalizer_iff_map_conj_eq.mp hyN
   have h1 := Sol76.isTwoComponentIn_map φ hK₁
-  rw [map_conjClosure, map_layerAt φ hKφ, Sol76.map_twoLayerIn, Sol76.map_centralizer] at h1
+  rw [map_conjClosure, map_layerAt φ hKφ, Sol76.map_twoLayerIn, map_centralizer_subgroup] at h1
   obtain ⟨hK₁C, hmove⟩ := isTwoComponentIn_of_conjClosure hstT h1
   obtain ⟨hJp, hJq, hJZ, ⟨eJ⟩⟩ := layerAt_facts hKq hTy2 (hTyS.trans hSQ)
   obtain ⟨-, heq⟩ := card_fusionZStar_quot_le hstT hJp hJq hK₁C hmove

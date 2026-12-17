@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MatrixFieldTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
+public import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 
@@ -13,17 +14,6 @@ open scoped MatrixGroups
 universe u
 
 variable {K : Type u} [Field K]
-
-theorem linearCover_sl_center_eq_bot [CharP K 2] :
-    Subgroup.center (SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  apply le_antisymm _ bot_le
-  intro A hA
-  obtain ⟨r, hr, hscalar⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr1 : r = 1 := CharTwo.sq_inj.mp (by simpa using hr)
-  apply Subgroup.mem_bot.mpr
-  apply Subtype.ext
-  change A.val = (1 : Matrix (Fin 2) (Fin 2) K)
-  simpa [hr1, Matrix.scalar] using hscalar.symm
 
 @[expose] def linearCover_pslEquivSL [CharP K 2] :
     ProjectiveSpecialLinearGroup (Fin 2) K ≃* SpecialLinearGroup (Fin 2) K :=

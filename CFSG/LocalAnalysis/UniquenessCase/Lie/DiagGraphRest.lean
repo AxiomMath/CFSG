@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.Lie.DiagGraphSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverBender
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.DiagAssembly
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -76,18 +78,18 @@ theorem uc22pdiag_classPres_of_innDiagField {S : Type} [Group S] [Finite S] [IsS
   refine uc22pdiag_ClassPres_mul ?_ ?_
   · rcases h₁ with ⟨x, rfl⟩ | ⟨n, K, _, _, e, c, hK, hc⟩ | ⟨n, K, _, _, e, c, hK, hc⟩
     · exact uc22pdiag_ClassPres_conj x
-    · have : CharP K 2 := uc22pwlie_charP_two hK
+    · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       exact uc22pdiag_ClassPres_of_congr e ψ₁ (uc22pdiag_classPres_L_conj (by norm_num) c _ hc)
     · exact (uc22pdiag_false_of_U3 hT h7 hK e).elim
   · rcases h₂ with ⟨n, K, _, _, e, σ, hK, hσ⟩ | ⟨n, K, _, _, e, σ, hK, hσ⟩ | ⟨n, K, _, _, e, σ, hK, -, -⟩ |
       ⟨n, K, _, _, e, σ, hK, hσ⟩ | ⟨a, K, _, _, e, σ, hK, -⟩ | ⟨n, K, _, _, e, σ, hK, hσ⟩ |
       ⟨n, K, _, _, σq, e, σ, hK, hσq, -, -⟩ | ⟨a, K, _, _, e, σ, hK, hσ⟩ | ⟨rfl, -⟩
-    · have : CharP K 2 := uc22pwlie_charP_two hK
+    · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       exact uc22pdiag_ClassPres_of_congr e ψ₂ (uc22pdiag_classPres_L_field (by norm_num) σ _ hσ)
-    · have : CharP K 2 := uc22pwlie_charP_two hK
+    · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       exact uc22pdiag_ClassPres_of_congr e ψ₂ (uc22pdiag_classPres_L_field (by norm_num) σ _ hσ)
     · exact (uc22pdiag_false_of_U3 hT h7 hK e).elim
-    · have : CharP K 2 := uc22pwlie_charP_two hK
+    · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       exact uc22pdiag_ClassPres_of_congr e ψ₂ (uc22pdiag_classPres_Sp4_field σ _ hσ)
     · exact (uc22pdiag_false_of_Sz hT h7 hK e).elim
     ·
@@ -96,13 +98,13 @@ theorem uc22pdiag_classPres_of_innDiagField {S : Type} [Group S] [Finite S] [IsS
           have h1 := Finite.one_lt_card (α := K)
           rw [hK] at h1
           interval_cases n <;> simp_all
-        obtain rfl := CFSG.ComponentClassification.UnbalancedCatalog.ringEquiv_eq_refl_of_card_two
+        obtain rfl := ringEquiv_eq_refl_of_card_two
           (by simpa using hK) σ
         refine uc22pdiag_ClassPres_of_id e ψ₂ fun x => ?_
         obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
         obtain ⟨g', hg', hφ⟩ := hσ g
         rw [hφ, show g' = g from Subtype.ext
-          (hg'.trans (CFSG.ComponentClassification.UnbalancedCatalog.units_map_entrywise_refl_k _))]
+          (hg'.trans (ComponentClassification.UnbalancedCatalog.units_map_entrywise_refl _))]
       · have hL : LieModel S .G2 0 2 n := Or.inr (Or.inl ⟨rfl, by decide,
           ⟨Nat.prime_two, by omega, rfl, by calc 3 ≤ 2 ^ 2 := by norm_num
             _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn⟩, K, inferInstance, inferInstance, hK, ⟨e⟩⟩)
@@ -118,7 +120,7 @@ theorem uc22pdiag_classPres_of_innDiagField {S : Type} [Group S] [Finite S] [IsS
       exact uc22pdiag_ClassPres_of_all (uc22pdiag_all_triD4 hL) hT ψ₂
     ·
       rcases Nat.eq_zero_or_pos a with rfl | ha
-      · obtain rfl := CFSG.ComponentClassification.UnbalancedCatalog.ringEquiv_eq_refl_of_card_two
+      · obtain rfl := ringEquiv_eq_refl_of_card_two
           (by simpa using hK) σ
         refine uc22pdiag_ClassPres_of_id e ψ₂ fun x => ?_
         obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
@@ -149,7 +151,7 @@ theorem uc22pdiag_dvd_L3 {M : Type} [Group M] [Finite M] {n : ℕ} (h : LieModel
 theorem uc22pdiag_dvd_Sp4 {M : Type} [Group M] [Finite M] {n : ℕ} (h : LieModel M .PSp 2 2 n) (hn : 2 < n) :
     2 ^ 7 ∣ Nat.card M := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h.statedClassicalModel (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [Nat.card_congr e.toEquiv]
   refine Dvd.dvd.trans ?_ (Subgroup.card_subgroup_dvd_card (SymplecticFlag.projUnipotent 2 K))
   rw [SymplecticFlag.card_projUnipotent (by norm_num), hK, ← pow_mul]

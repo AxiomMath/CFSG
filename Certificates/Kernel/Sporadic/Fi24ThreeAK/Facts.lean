@@ -27,12 +27,18 @@ theorem S0_testBit {y : Nat} (h : S0.testBit y = true) : y ∈ reps := by
   revert h
   interval_cases y <;> decide
 
-theorem F3_testBit {x : Nat} (h : F3.testBit x = true) : x = 0 ∨ x = 73618 ∨ x = 305530 := by
-  change ((1 : Nat) ||| ((1 <<< 73618) ||| (1 <<< 305530))).testBit x = true at h
+theorem F3_testBit_gen {x a b : Nat}
+    (h : (Nat.lor (nat_lit 1) (Nat.lor (Nat.shiftLeft (nat_lit 1) a)
+      (Nat.shiftLeft (nat_lit 1) b))).testBit x = true) :
+    x = 0 ∨ x = a ∨ x = b := by
+  change ((1 : Nat) ||| ((1 <<< a) ||| (1 <<< b))).testBit x = true at h
   rw [Nat.testBit_or, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft] at h
   simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
     Nat.testBit_one_eq_true_iff_self_eq_zero] at h
   omega
+
+theorem F3_testBit {x : Nat} (h : F3.testBit x = true) : x = 0 ∨ x = 73618 ∨ x = 305530 :=
+  F3_testBit_gen (a := nat_lit 73618) (b := nat_lit 305530) (by unfold F3 at h; exact h)
 
 theorem cover_fact {x : Nat} (hx : x < 306936) (h0 : x ≠ 0) (h1 : x ≠ 73618) (h2 : x ≠ 305530) :
     ∃ w : List Nat, (∀ l ∈ w, l ∈ ev) ∧ wN NW w x ∈ reps := by

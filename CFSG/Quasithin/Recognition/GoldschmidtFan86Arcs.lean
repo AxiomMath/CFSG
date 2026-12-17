@@ -76,3 +76,11 @@ theorem singGe_succ_iff (n : ℕ) : SingGe Γ G (n + 1) ↔ ¬ SingLe Γ G n := 
     exact h ⟨k, hk1, by omega, hk⟩
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG.Quasithin.Fan86.P59
+open SimpleGraph
+variable {V : Type*} {Γ : SimpleGraph V}
+
+end CFSG.Quasithin.Fan86.P59

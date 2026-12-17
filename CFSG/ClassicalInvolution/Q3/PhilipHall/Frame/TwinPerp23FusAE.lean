@@ -66,7 +66,7 @@ theorem perm_involutive_of_cent {n : ℕ} (hn : n = 5 ∨ n = 6) (ι : Fin 4 ↪
       have := congrArg (fun f : Equiv.Perm (Fin n) => f (ι i)) hc
       simpa using this
     rw [embedPerm_apply, embedPerm_of_not_mem ι d₁ hy] at e1
-    exact TwinDisc.AE5.d1_fixed_free i (ι.injective (σ.injective e1))
+    exact TwinThinPf.d₁_ne i (ι.injective (σ.injective e1))
   set c := localPerm ι σ hmap with hcdef
   have hspec : ∀ i, σ (ι i) = ι (c i) := localPerm_spec ι σ hmap
   have hcomm_c : ∀ a ∈ L, c * a.perm = a.perm * c := by

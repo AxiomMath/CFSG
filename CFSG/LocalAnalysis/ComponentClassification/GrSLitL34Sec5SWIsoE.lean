@@ -39,7 +39,7 @@ theorem sup_zpowers_inf_withKernel {J E₁ : Subgroup G} {f : G} (hE₁ : IsElem
     apply hfK
     have heq := Subgroup.eq_of_le_of_card_ge
       (inf_le_left : (E₁ ⊔ zpowers f) ⊓ withKernel J ≤ E₁ ⊔ zpowers f) h.ge
-    have hfF : f ∈ E₁ ⊔ zpowers f := mem_sup_right (mem_zpowers f)
+    have hfF : f ∈ E₁ ⊔ zpowers f := Subgroup.mem_sup_right (mem_zpowers f)
     rw [← heq] at hfF
     exact (mem_inf.mp hfF).2
   have h2 := two_mul_le_of_dvd_ne hdvd hne Nat.card_pos
@@ -112,7 +112,7 @@ theorem mem_kVals
   · have hm := mulM_lt hk0 hk0
     have e1 : wordPerm (tg (mulM (k, 0, 0) (k, 0, 0)).1) = wordPerm (tg 0) := by
       rw [← q_nfM D.hQ hm, ← nfM_mul D.hQ hk0 hk0, map_mul, q_nfM D.hQ hk0, ← hψw, ← map_mul,
-        show (⟨w, hw⟩ : ↥S) * ⟨w, hw⟩ = 1 from Subtype.ext hw2, map_one, wordPerm_tg_zero']
+        show (⟨w, hw⟩ : ↥S) * ⟨w, hw⟩ = 1 from Subtype.ext hw2, map_one, CFSG.ComponentClassification.GrSLit.L34Facts.wordPerm_tg_zero]
     exact tg_injective hm (by norm_num) e1
   · have hm := betaYM_lt ht hi hk0
     have hc : D.ψ ⟨f, hf⟩ * D.ψ ⟨w, hw⟩ = D.ψ ⟨w, hw⟩ * D.ψ ⟨f, hf⟩ := by

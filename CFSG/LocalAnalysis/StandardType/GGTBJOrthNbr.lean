@@ -19,6 +19,7 @@ import CFSG.LocalAnalysis.StandardType.GGSignedCoordRefl
 public import CFSG.RankThree.PartOne.KC.OrthogonalSplitCompletion
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermSpPlaneFrameDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermUniBlocks
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -66,7 +67,7 @@ theorem ggTBJOrthNbr_rowR5O1
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ GGTBRowR5O1 p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggO1Row_labelAll_adjoint hp hlab hs.1 hs.2))
+    (fun lab hlab hs => tm_labelAll_guard (ggO1Row_labelAll_adjoint hp hlab hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hK
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, m, n, k, _, _, _, b, c, e, hlift, hm, hn, hk,
     hbc, hpq, hIc⟩ := largeEvenRawDatum_exists hraw
@@ -112,7 +113,7 @@ theorem ggTBJOrthNbr_rowR5O2
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ GGTBRowR5O2 p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggO2Row_labelAll_adjoint hs.1 hs.2))
+    (fun lab hlab hs => tm_labelAll_guard (ggO2Row_labelAll_adjoint hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hK
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, m, n, k, _, _, b, c, e, hlift, hk, hn, hbc,
     hm, hme, hpn, hI⟩ := largeEvenRawDatum_exists hraw
@@ -157,7 +158,7 @@ theorem ggTBJOrthNbr_rowOmPlusMinus
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ lab.tag = .D ∧ 4 ≤ lab.rank ∧ p ∣ 2 ^ lab.n - 1)
-    (fun lab _ hs => nbrC_labelAll_guard
+    (fun lab _ hs => tm_labelAll_guard
       (ggOmPlusRow_labelAll_adjoint (ggLabQFour_of_dvd_pow_sub_one hp hs.1 hs.2.2.2) hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hK
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, m, n, k, _, _, e, hlift, hk, hn, hm, hpn,
@@ -208,7 +209,7 @@ theorem ggTBJOrthNbr_rowOmPlusPlusEven
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ lab.tag = .D ∧ 4 ≤ lab.rank ∧ Even lab.rank ∧
       p ∣ 2 ^ lab.n + 1)
-    (fun lab _ hs => nbrC_labelAll_guard (ggOmPlusPlusRowEven_labelAll_adjoint hs.1 hs.2))
+    (fun lab _ hs => tm_labelAll_guard (ggOmPlusPlusRowEven_labelAll_adjoint hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hK
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, m, n, k, _, _, e, hlift, hk, hn, hm, hmo, hpn,
     hI⟩ := largeEvenRawDatum_exists hraw
@@ -258,7 +259,7 @@ theorem ggTBJOrthNbr_rowOmPlusPlusOdd
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ lab.tag = .D ∧ 4 ≤ lab.rank ∧ Odd lab.rank ∧
       p ∣ 2 ^ lab.n + 1)
-    (fun lab _ hs => nbrC_labelAll_guard (ggOmPlusPlusRowOdd_labelAll_adjoint hs.1 hs.2))
+    (fun lab _ hs => tm_labelAll_guard (ggOmPlusPlusRowOdd_labelAll_adjoint hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hK
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, m, n, k, _, _, e, hlift, hk, hn, hm, hme, hpn,
     hI⟩ := largeEvenRawDatum_exists hraw

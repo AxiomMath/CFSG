@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.ExcAssembly
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.LinUnitBasic
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.FixedGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

@@ -11,43 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Q
 open CFSG.Blueprint CFSG.Quasithin.A4 CFSG.Quasithin.H13.Ch4 CFSG.Quasithin.CosetGraph
 open scoped commutatorElement Pointwise
 
-private theorem fixesA_of_centralizes_nsbodd {G : Type} [Group G] {T L I K : Subgroup G}
-    {m n j : ℕ} {α : ↥K →* GL (Fin n) (ZMod 2)}
-    {β : ↥(uZero I K) →* Multiplicative (Fin j → Fin n → ZMod 2)}
-    (hequi : ∀ (x : ↥K) (u v : ↥(uZero I K)), (v : G) = x * u * (x : G)⁻¹ → ∀ i : Fin j,
-      Multiplicative.toAdd (β v) i =
-        ((α x : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec
-          (Multiplicative.toAdd (β u) i))
-    (hV2 : ∀ a : Fin n, a.val < m → ∃ v : ↥(uZero I K), (v : G) ∈ vV T L ∧
-      ∃ i : Fin j, Multiplicative.toAdd (β v) i = Pi.single a 1)
-    (y : ↥K) (hy : ∀ v ∈ vV T L, v * (y : G) = (y : G) * v) :
-    FixesA m ((α y : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) := by
-  intro a ha
-  obtain ⟨v, hvV, i, hi⟩ := hV2 a ha
-  have hconj : (v : G) = (y : G) * (v : G) * (y : G)⁻¹ := by
-    rw [← hy (v : G) hvV, mul_inv_cancel_right]
-  have h := hequi y v v hconj i
-  rw [hi] at h
-  exact h.symm
-
-private theorem lowerBlock2_pow_nsbodd {n m : ℕ} (h : n = m + 2) (g : GL (Fin n) (ZMod 2))
-    (hg : FixesA m (g : Matrix (Fin n) (Fin n) (ZMod 2))) (k : ℕ) :
-    FixesA m ((g ^ k : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) ∧
-      lowerBlock2 h ((g ^ k : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) =
-        lowerBlock2 h (g : Matrix (Fin n) (Fin n) (ZMod 2)) ^ k := by
-  induction k with
-  | zero =>
-    simp only [pow_zero, Units.val_one]
-    exact ⟨fixesA_one m, lowerBlock2_one h⟩
-  | succ k ih =>
-    obtain ⟨ih1, ih2⟩ := ih
-    have hmul : ((g ^ (k + 1) : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) =
-        ((g ^ k : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *
-          (g : Matrix (Fin n) (Fin n) (ZMod 2)) := by
-      rw [pow_succ, Units.val_mul]
-    rw [hmul]
-    exact ⟨fixesA_mul ih1 hg, by rw [lowerBlock2_mul h ih1 hg, ih2, pow_succ]⟩
-
 private theorem eq_one_of_sq_pow_odd_nsbodd {D : Matrix (Fin 2) (Fin 2) (ZMod 2)} {d : ℕ}
     (hD : D * D = 1) (hd : Odd d) (hpow : D ^ d = 1) : D = 1 := by
   obtain ⟨e, rfl⟩ := hd
@@ -111,7 +74,7 @@ private theorem eq_one_of_block_nsbodd {n m : ℕ} (h : n = m + 2) (g : GL (Fin 
   have hcomm := comm_of_conj_nsbodd hED hτ1 hor
   have hDD := block_two_commute _ τ hττ hτ1 ⟨_, hDE⟩ hcomm
   have hDpow : lowerBlock2 h (g : Matrix (Fin n) (Fin n) (ZMod 2)) ^ orderOf g = 1 := by
-    have h1 := (lowerBlock2_pow_nsbodd h g hg (orderOf g)).2
+    have h1 := (lowerBlock2_pow_nsbk h g hg (orderOf g)).2
     rw [pow_orderOf_eq_one, Units.val_one, lowerBlock2_one h] at h1
     exact h1.symm
   have hD1 := eq_one_of_sq_pow_odd_nsbodd hDD hodd hDpow
@@ -139,7 +102,7 @@ theorem oddKGamma_of (h31 : Lemma31) (h35 : Lemma35KR) : OddKGamma := by
   have hyC : ∀ v ∈ vV T L, v * (y : G) = (y : G) * v := fun v hv => by
     rw [hyx]; exact hxC v hv
   have hFixg : FixesA m ((α y : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) :=
-    fixesA_of_centralizes_nsbodd hequi hV2 y hyC
+    fixesA_of_centralizes_nsbk hequi hV2 y hyC
   have hoddg : Odd (orderOf (α y : GL (Fin n) (ZMod 2))) := by
     have hoy : orderOf y = orderOf x := by
       rw [← hyx]; exact (Subgroup.orderOf_coe y).symm
@@ -167,7 +130,7 @@ theorem oddKGamma_of (h31 : Lemma31) (h35 : Lemma35KR) : OddKGamma := by
         (∃ s : ↥K, (s : G) ∈ pCoreOf 2 I ∧ α s = r) →
           FixesA m (r : Matrix (Fin n) (Fin n) (ZMod 2)) := by
       rintro r ⟨s, hs, rfl⟩
-      exact fixesA_of_centralizes_nsbodd hequi hV2 s
+      exact fixesA_of_centralizes_nsbk hequi hV2 s
         (Subgroup.mem_centralizer_iff.mp (hRC (hRlt.le hs)))
     have hSC : ∀ r : GL (Fin n) (ZMod 2),
         (∃ s : ↥K, (s : G) ∈ pCoreOf 2 I ∧ α s = r) →

@@ -3,26 +3,13 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNotLarge23.Orders
 import CFSG.Blueprint.LieModelAPI
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KNL23
 
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
-
-theorem not_three_dvd_suzuki_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  generalize q ^ 2 = q2 at hq2 ⊢
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h <;> omega
-  · omega
 
 theorem knl_sz {Q : Type} [Group Q] [Finite Q] {a : ℕ}
     (hQ : IsSz Q a) (N : Subgroup Q) [N.Normal] {n : ℕ} (hn : 3 ≤ n) :

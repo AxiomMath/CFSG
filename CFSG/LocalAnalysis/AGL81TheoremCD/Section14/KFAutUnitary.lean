@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.Unitary
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 import CFSG.CharacterTheory.Wreathed.SimpleOddIndexQuotient
 import CFSG.LocalAnalysis.UniquenessCase.UC6K35Red2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -55,7 +56,7 @@ theorem autMAt_unitary {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
       hNK (by rw [hTmap]; exact inf_le_left.trans hPN)
   let ρ : X →* MulAut ↥K := MulAut.conjNormal (G := X) (H := K)
   have hρinj : Function.Injective ρ :=
-    CFSG.Wreathed.SimpleOddIndexQuotient.conjNormal_injective_of_centralizer_eq_bot K hKC
+    conjNormal_injective_of_centralizer K hKC
   refine autMAt_of_card_le_nine hp5 ?_ (T.isPGroup.map K.subtype) (by rw [hTmap]; exact hPK)
     (by rw [hTmap]; exact inf_le_left.trans hPN) hNle
     (SEFive.good_unitary hd hO hN e).2

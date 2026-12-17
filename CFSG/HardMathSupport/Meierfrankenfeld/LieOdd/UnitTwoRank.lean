@@ -105,7 +105,7 @@ theorem card_Rr_le (hc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hs : ∀ x �
   have := h.finite
   have : Fintype (Rr h B) := Fintype.ofFinite _
   have : Nonempty (HypIndex 2 0) := ⟨Sum.inl 0⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h (by norm_num : (3 : ℕ) ≠ 2)
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h (by norm_num : (3 : ℕ) ≠ 2)
   have h4 : (4 : K) ≠ 0 := by
     rw [show (4 : K) = 2 * 2 by norm_num]; exact mul_ne_zero h2 h2
   have hcard4 : Fintype.card (HypIndex 2 0) = 4 := by

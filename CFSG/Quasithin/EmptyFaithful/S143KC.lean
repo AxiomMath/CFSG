@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143KB
 public import CFSG.Quasithin.EmptyFaithful.S143FK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,12 +38,12 @@ theorem Counter.commutator_rOf_Ac_mem {t : G} (htT : t ∈ T) (htRQ : t ∉ rOf 
   have hRiTwo : rOf T M ≤ iTwo T M := pCoreOf_le 2 (iTwo T M)
   have hAN : c.Ac hrW hrV hr2 ≤
       Subgroup.normalizer (conjSubgroup (c.Ac hrW hrV hr2) t : Set G) := fun γ hγ => by
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine mem_normalizer_of_both (fun y hy => ?_) (fun y hy => ?_)
     · exact c.conjAc_conj_mem hrW hrV hr2 htT (hAiTwo hγ) hy
     · have := c.conjAc_conj_mem hrW hrV hr2 htT ((iTwo T M).inv_mem (hAiTwo hγ)) hy
       simpa using this
   have hcomm : ∀ a ∈ c.Ac hrW hrV hr2, ∀ b ∈ c.Ac hrW hrV hr2, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb
+    comm_of_sq (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb
   rw [← c.Ac_sup_conj hrW hrV hr2 htT htRQ, ← SetLike.mem_coe,
     Subgroup.coe_mul_of_left_le_normalizer_right _ _ hAN] at hρ
   obtain ⟨a₀, ha₀, a', ha', rfl⟩ := Set.mem_mul.mp hρ
@@ -258,12 +259,12 @@ theorem Setup.isYMat_cmat {y : G} (hyH : y ∈ mcOf T)
     rw [← Subgroup.mem_centralizer_iff.mp hyH z hS.z_mem]; group
   have haQ : a ∈ qOf T := c.wOfU_le_qOf (Hyp1281Two.VZ_le_wOfU c.h1281 hS.a_V)
   have hrQ : r ∈ qOf T := c.wOfU_le_qOf hrW
-  have h1 := hS.coords_x3_of_mem_Q (conj_mem_of_mem_normalizer hyN hS.a_A)
+  have h1 := hS.coords_x3_of_mem_Q (conj_mem_of_norm hyN hS.a_A)
     ((Subgroup.mem_normalizer_iff.mp (hQn hyH) a).mp haQ)
-  have h2 := hS.coords_x3_of_mem_Q (conj_mem_of_mem_normalizer hyN (c.r_mem_Ac hrW hrV hr2))
+  have h2 := hS.coords_x3_of_mem_Q (conj_mem_of_norm hyN (c.r_mem_Ac hrW hrV hr2))
     ((Subgroup.mem_normalizer_iff.mp (hQn hyH) r).mp hrQ)
   have hfA : y * r1 * y⁻¹ * r1⁻¹ ∈ c.Ac hrW hrV hr2 :=
-    (c.Ac hrW hrV hr2).mul_mem (conj_mem_of_mem_normalizer hyN hS.r1_A)
+    (c.Ac hrW hrV hr2).mul_mem (conj_mem_of_norm hyN hS.r1_A)
       ((c.Ac hrW hrV hr2).inv_mem hS.r1_A)
   have hf3 := hS.coords_x3_of_mem_Q hfA (c.commutator_Ac_mem_qOf hrW hrV hr2 hyH hyN hS.r1_A)
   have e3 : y * r1 * y⁻¹ = (y * r1 * y⁻¹ * r1⁻¹) * r1 := by group

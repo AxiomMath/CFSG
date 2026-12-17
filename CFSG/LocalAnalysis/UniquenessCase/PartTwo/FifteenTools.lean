@@ -145,7 +145,7 @@ theorem s15_Tools_mSub_S (D : Data G) {V₀ V L : Subgroup G}
   set W₁ := conjSubgroup (wSub V₀ V hV L) x with hW₁def
   set W₂ := conjSubgroup (wSub V₀ V hV L) y with hW₂def
   set 𝒲' : Set (Subgroup G) := {X | X ∈ 𝒲 ∧ X ≠ W₁ ∧ X ≠ W₂} with h𝒲'def
-  have hV₁V : V₁ ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV₁V : V₁ ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have hXV : ∀ X ∈ 𝒲, X ≤ V := by
     rintro X ⟨m, hm, rfl⟩
     exact s15_Tools_conj_wSub_le D h.hyp125 hV hm
@@ -204,7 +204,7 @@ theorem s15_Tools_le_mQuot (D : Data G) {V₀ V L : Subgroup G}
         mSub (v1Sub D.M V₀ V hV L) ≤ E3.mQuot V U := by
   have h151 := h.hyp151
   have hV2 : IsPGroup 2 V := hV.isPGroup
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h151.hyp125 hV
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h151.hyp125 hV
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V := sup_le (preTil_le V₀ V hV _) hV1V
   have hA : gamma15 D.M V₀ V hV L + mSub (v1Sub D.M V₀ V hV L) ≤ E3.mQuot V U := by
     have h1 := s15_Tools_inf_conj_eq_bot D h hV hUV hU D.M.one_mem
@@ -255,7 +255,7 @@ theorem s15_Tools_inf_centralizer_eq_bot (D : Data G) {V₀ V L : Subgroup G}
   have hK : rankThreeIsMaxTwoLocal (conjSubgroup D.M g) :=
     UC6.isMaxTwoLocal_conj (show IsMaxTwoLocalSubgroup D.M from D.maxLocal) g
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have hb2 : ∃ n : ℕ, b ^ (2 ^ n) = 1 := by
     refine ⟨1, ?_⟩
     have := (E3.isElemAbelian_conjSubgroup hV g).2 b (E3.conjSubgroup_mono_left g hWV hbA)
@@ -275,7 +275,7 @@ theorem s15_Tools_orbit_mem (D : Data G) {V₀ V L : Subgroup G} (_h : Hyp125 D 
     (wSub V₀ V hV L).mul_mem hc2 ((wSub V₀ V hV L).inv_mem hw)
   have hcV : e⁻¹ * w * e * w⁻¹ ∈ V := preTil_le V₀ V hV _ hc3
   have hwV : w ∈ V := preTil_le V₀ V hV _ hw
-  have hcomm := B2F.isElemAbelian_comm hV hcV hwV
+  have hcomm := RankThreeTheoremC.parity_comm hV hcV hwV
   have key : w⁻¹ * (e⁻¹ * w * e) = e⁻¹ * w * e * w⁻¹ := by
     calc w⁻¹ * (e⁻¹ * w * e) = w⁻¹ * ((e⁻¹ * w * e * w⁻¹) * w) := by group
       _ = w⁻¹ * (w * (e⁻¹ * w * e * w⁻¹)) := by rw [hcomm]
@@ -289,15 +289,15 @@ theorem s15_Tools_mSub_le_delta (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154
     (hEN : E ≤ normalizer (wSub V₀ V hV L : Set G))
     (hE : ∀ e ∈ E, ∀ w ∈ wSub V₀ V hV L, e * w * e⁻¹ * w⁻¹ ∈ v1Sub D.M V₀ V hV L)
     (hW : ¬ wSub V₀ V hV L ≤ conjSubgroup D.M g) : mSub E ≤ delta15 D.M V₀ V hV L := by
-  obtain ⟨w, hwW, hwg⟩ := IsConcreteLE.not_le_iff_exists.1 hW
+  obtain ⟨w, hwW, hwg⟩ := not_le_iff_exists_mem_notMem.1 hW
   have hcb := s15_Tools_inf_centralizer_eq_bot D h hV hB hwg
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have hBV : B ≤ conjSubgroup V g := hB ▸ E3.conjSubgroup_mono_left g hWV
   have hE2 : IsPGroup 2 E :=
     ((E3.isElemAbelian_conjSubgroup hV g).isPGroup.to_le hBV).to_le hEB
   have hF2 : IsPGroup 2 ↥(v1Sub D.M V₀ V hV L ⊓ wSub V₀ V hV L) :=
-    hV.isPGroup.to_le (inf_le_left.trans (s15_Infra_v1Sub_le h.hyp151.hyp125 hV))
+    hV.isPGroup.to_le (inf_le_left.trans (s15_LP_v1Sub_le h.hyp151.hyp125 hV))
   have horbit : ∀ e ∈ E, w⁻¹ * (e⁻¹ * w * e) ∈ v1Sub D.M V₀ V hV L ⊓ wSub V₀ V hV L := by
     intro e he
     have hc1 := hE e⁻¹ (E.inv_mem he) w hwW
@@ -310,7 +310,7 @@ theorem s15_Tools_mSub_le_delta (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154
     have h2 : x ∈ B ⊓ centralizer ({w} : Set G) := Subgroup.mem_inf.2 ⟨hEB hx'.1, hx'.2⟩
     rw [hcb] at h2
     exact h2
-  rw [h1, s15_FiveTen_mQuot_bot_eq_rk, s15_FiveTen_mQuot_bot_eq_rk] at hmq
+  rw [h1, WeakClosure81.nineStep6b_mQuot_bot, WeakClosure81.nineStep6b_mQuot_bot] at hmq
   exact hmq
 
 theorem s15_Tools_mem_conj_of_mQuot_lt (D : Data G) {V₀ V L : Subgroup G}
@@ -322,11 +322,11 @@ theorem s15_Tools_mem_conj_of_mQuot_lt (D : Data G) {V₀ V L : Subgroup G}
   by_contra hwg
   have hcb := s15_Tools_inf_centralizer_eq_bot D h hV hB hwg
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have hBV : B ≤ conjSubgroup V g := hB ▸ E3.conjSubgroup_mono_left g hWV
   have hB2 : IsPGroup 2 B := (E3.isElemAbelian_conjSubgroup hV g).isPGroup.to_le hBV
   have hF2 : IsPGroup 2 ↥(v1Sub D.M V₀ V hV L ⊓ wSub V₀ V hV L) :=
-    hV.isPGroup.to_le (inf_le_left.trans (s15_Infra_v1Sub_le h.hyp151.hyp125 hV))
+    hV.isPGroup.to_le (inf_le_left.trans (s15_LP_v1Sub_le h.hyp151.hyp125 hV))
   have horbit : ∀ e ∈ Dd, w⁻¹ * (e⁻¹ * w * e) ∈ v1Sub D.M V₀ V hV L ⊓ wSub V₀ V hV L := by
     intro e he
     have hc1 := hfix e⁻¹ (Dd.inv_mem he)

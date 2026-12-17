@@ -108,7 +108,7 @@ theorem le_normalizer_W : (S : Subgroup G) ≤ Subgroup.normalizer (W : Set G) :
     have hηeq : η = η₀ := huniq η hηG fun m hm U hU => hinv m (hMS₀ hm) U hU
     subst hηeq
     intro s hs
-    obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow S₀ S
+    obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S
     have hU_S : ∀ U ∈ η, U ≤ (S : Subgroup G) := fun U hU =>
       (hWη ▸ le_iSup₂ (f := fun V (_ : V ∈ η) => V) U hU : U ≤ W).trans C.hd.hWS
     have hback : ∀ {A : Subgroup G}, A ≤ (S : Subgroup G) →
@@ -122,9 +122,9 @@ theorem le_normalizer_W : (S : Subgroup G) ≤ Subgroup.normalizer (W : Set G) :
       rwa [conjSub_eq_self_of_mem hs] at h
     have h2 : ∀ U ∈ η, conjSub x⁻¹ U ∈ η := hwc x⁻¹ fun U hU => hback (hU_S U hU)
     have e1 : conjSub (x⁻¹ * s) W = W := by
-      rw [hWη]; exact AschTight.Sec7.conjSub_iSup_eq_of_forall_mem h1
+      rw [hWη]; exact AschTight.S1911.conjSub_iSup_eq h1
     have e2 : conjSub x⁻¹ W = W := by
-      rw [hWη]; exact AschTight.Sec7.conjSub_iSup_eq_of_forall_mem h2
+      rw [hWη]; exact AschTight.S1911.conjSub_iSup_eq h2
     have e3 : conjSub x W = W := by
       conv_lhs => rw [← e2]
       exact conjSub_conjSub_inv x W

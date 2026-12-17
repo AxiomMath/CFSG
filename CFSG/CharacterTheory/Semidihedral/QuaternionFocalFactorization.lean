@@ -6,6 +6,9 @@ public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.Dihedral.BrauerSuzuki
 public import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -159,11 +162,8 @@ theorem focal_abelianization_index (n : ℕ) (hn : 4 ≤ n) (S : Sylow 2 H)
   rw [← Subgroup.inf_subgroupOf_right (commutator H) (S : Subgroup H), inf_comm, hfocal]
   exact originalQuaternion_index n hn S f
 
-theorem oddCore_eq_twoPrimeCore : oddCore H = pPrimeCore 2 H := by
-  rw [oddCore_eq_piCore, pPrimeCore_eq_piCore]
-
 theorem oddCore_le_oddGenerated [Finite H] : oddCore H ≤ oddGenerated H := by
-  rw [oddCore_eq_twoPrimeCore, oddGenerated_eq_primeResidual_two]
+  rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore, oddGenerated_eq_primeResidual_two]
   intro x hx
   apply pPrime_element_mem_primeResidual
   intro hdvd
@@ -381,7 +381,7 @@ theorem originalInvolution_mod_oddCore_ne_one [Finite H]
   intro heq
   have hmem : originalInvolution n S f ∈ oddCore H := (QuotientGroup.eq_one_iff _).mp heq
   have hdvd := (oddCore H).orderOf_dvd_natCard hmem
-  rw [originalInvolution_order n hn S f, oddCore_eq_twoPrimeCore] at hdvd
+  rw [originalInvolution_order n hn S f, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] at hdvd
   exact (Nat.prime_two.coprime_iff_not_dvd.mp
     (pPrimeCore_coprime_card (p := 2))) hdvd
 
@@ -395,18 +395,6 @@ theorem original_quaternion_focal_involution_central_in_original_odd_core_quotie
     originalInvolution_central_mod_oddCore n hn S f hfocal⟩
 
 
-theorem centralizer_zpowers_eq_singleton (t : H) :
-    Subgroup.centralizer ((Subgroup.zpowers t : Subgroup H) : Set H) =
-      Subgroup.centralizer {t} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-theorem oddCore_quotient_eq_bot [Finite H] : oddCore (H ⧸ oddCore H) = ⊥ := by
-  rw [CFSG.oddCore_eq_piCore (H ⧸ oddCore H)]
-  let e := QuotientGroup.quotientMulEquivOfEq (CFSG.oddCore_eq_piCore H)
-  apply (Subgroup.map_eq_bot_iff_of_injective _ (f := e.toMonoidHom) e.injective).mp
-  rw [LocalCores.piCore_map_mulEquiv]
-  exact LocalCores.prime_set_core_quotient {q : Nat.Primes | q.val ≠ 2}
-
 theorem originalCentralizer_map_eq_top [Finite H]
     (n : ℕ) (hn : 4 ≤ n) (S : Sylow 2 H) (f : SemidihedralGroup n ≃* S)
     (hfocal : (S : Subgroup H) ⊓ commutator H = originalQuaternion n S f) :
@@ -418,12 +406,12 @@ theorem originalCentralizer_map_eq_top [Finite H]
       rw [Nat.card_zpowers, originalInvolution_order n hn S f]
       norm_num)
   have hodd : ¬ 2 ∣ Nat.card (oddCore H) := by
-    rw [oddCore_eq_twoPrimeCore]
+    rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
     exact Nat.prime_two.coprime_iff_not_dvd.mp (pPrimeCore_coprime_card (p := 2))
   have h := Local.map_centralizer_eq_of_coprime 2 (oddCore H) hodd
     (Subgroup.zpowers t) hA
-  rw [centralizer_zpowers_eq_singleton, MonoidHom.map_zpowers,
-    centralizer_zpowers_eq_singleton] at h
+  rw [centralizer_zpowers_om, MonoidHom.map_zpowers,
+    centralizer_zpowers_om] at h
   rw [h]
   exact Subgroup.centralizer_eq_top_iff_subset.mpr (Set.singleton_subset_iff.mpr
     (originalInvolution_central_mod_oddCore n hn S f hfocal))
@@ -491,14 +479,14 @@ theorem originalCentralizer_oddCore [Finite H]
   have hcop : Nat.Coprime 2 (Nat.card φ.ker) := by
     rw [hker]
     have hR : Nat.Coprime 2 (Nat.card (oddCore H)) := by
-      rw [oddCore_eq_twoPrimeCore]
+      rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
       exact pPrimeCore_coprime_card (p := 2)
     apply hR.coprime_dvd_right
     rw [← Subgroup.card_map_of_injective C.subtype_injective,
       Subgroup.subgroupOf_map_subtype]
     exact Subgroup.card_dvd_of_le inf_le_left
   have hcoremap := Local.pPrimeCore_map_eq_of_coprime_ker 2 φ hsurj hcop
-  rw [← oddCore_eq_twoPrimeCore, ← oddCore_eq_twoPrimeCore, oddCore_quotient_eq_bot] at hcoremap
+  rw [← ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore, ← ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore, SeitzReduction.F4Pilot.oddCore_quotient_eq_bot] at hcoremap
   have hle : oddCore C ≤ φ.ker := (Subgroup.map_eq_bot_iff _).mp hcoremap
   have hkerle : φ.ker ≤ oddCore C := by
     exact (le_sSup ⟨inferInstance, Nat.coprime_two_left.mp hcop⟩ : φ.ker ≤ oddCore C)

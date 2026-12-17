@@ -42,7 +42,7 @@ theorem nonempty_mulEquiv_sl2_of_mem_funSet {X : Type} [Group X] [Finite X] [IsS
     · obtain ⟨a, _, b, _, hab⟩ := F14.exists_noncommuting_map_of_equiv_sl2 ψ hψk eR
       exact ⟨ψ a, ψ b, hab⟩
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.CGT.Timmesfeld75.center_eq_bot_of_simple_nonabelian X hnc
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian X hnc
   have hL2 : ¬ IsL2Over17 (X ⧸ Subgroup.center X) (p ^ f) := by
     intro h2
     exact PartTwo.Inputs1719.k_LieModelNotL2_holds (X ⧸ Subgroup.center X) t n p f (p ^ f) hp2

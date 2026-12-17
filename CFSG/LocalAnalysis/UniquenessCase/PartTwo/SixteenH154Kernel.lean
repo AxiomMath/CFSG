@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34Unique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,29 +13,15 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_card_map_mul_card_inf_ker {H N : Type*} [Group H] [Group N]
-    (f : H →* N) (E : Subgroup H) :
-    Nat.card ↥(E.map f) * Nat.card ↥(E ⊓ f.ker) = Nat.card ↥E := by
-  have h1 : Nat.card ↥(f.ker.subgroupOf E) * Nat.card ↥(E.map f) = Nat.card ↥E := by
-    have h := Subgroup.card_ker_mul_card_range (f.domRestrict E)
-    rw [MonoidHom.ker_domRestrict, MonoidHom.domRestrict_range] at h
-    exact h
-  have h2 : Nat.card ↥(f.ker.subgroupOf E) = Nat.card ↥(E ⊓ f.ker) := by
-    rw [← Subgroup.inf_subgroupOf_left (H := f.ker) (K := E)]
-    exact Nat.card_congr
-      (Subgroup.subgroupOfEquivOfLe (inf_le_left : E ⊓ f.ker ≤ E)).toEquiv
-  rw [h2, mul_comm] at h1
-  exact h1
-
 private theorem s16h_card_le_mul_card_comap {H N : Type*} [Group H] [Group N]
     (f : H →* N) (E : Subgroup H) (K : Subgroup N) {k : ℕ}
     (h : Nat.card ↥(E.map f) ≤ k * Nat.card ↥(E.map f ⊓ K)) :
     Nat.card ↥E ≤ k * Nat.card ↥(E ⊓ K.comap f) := by
   have hA : Nat.card ↥E = Nat.card ↥(E.map f) * Nat.card ↥(E ⊓ f.ker) :=
-    (s16h_card_map_mul_card_inf_ker f E).symm
+    (EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker f E).symm
   have hB : Nat.card ↥(E ⊓ K.comap f)
       = Nat.card ↥(E.map f ⊓ K) * Nat.card ↥(E ⊓ f.ker) := by
-    have h1 := s16h_card_map_mul_card_inf_ker f (E ⊓ K.comap f)
+    have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker f (E ⊓ K.comap f)
     have hker : (E ⊓ K.comap f) ⊓ f.ker = E ⊓ f.ker := by
       rw [inf_assoc]
       congr 1

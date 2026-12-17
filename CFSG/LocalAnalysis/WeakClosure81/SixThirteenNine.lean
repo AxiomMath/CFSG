@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixNine
 public import CFSG.LocalAnalysis.WeakClosure81.SixSix
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -13,11 +14,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem conjSubgroup_inv_le_iff (B M : Subgroup G) (g : G) :
-    conjSubgroup B g⁻¹ ≤ M ↔ B ≤ conjSubgroup M g :=
-  (E3.le_conjSubgroup_iff_inv_le g).symm
 
 theorem six_nine_one_core_of_isE {M V₀ V H S A K : Subgroup G}
     (hV : IsElemAbelian 2 V) (hV₀ : V₀ ≤ V)
@@ -32,7 +28,7 @@ theorem six_nine_one_core_of_isE {M V₀ V H S A K : Subgroup G}
     V₀ ≠ ⊥ ∧ ∃ g ∈ K, InCalO1 k M V₀ V g := by
   obtain ⟨hAS, x, hAx, hmx⟩ := hA
   have hAi : E3.mQuot V A ≤ 0 := (E3.mQuot_conj_eq hV hAV hAx).trans_le hmx.le
-  have hAab : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAV hV
+  have hAab : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAV hV
   have hAK : A ≤ K := (E3.card_le_of_isE hS hAS hAab hK).1
   have hijk : 0 + k ≤ k := by omega
   set Q := E3.cClos V k (pCoreOf 2 K) with hQ
@@ -82,7 +78,7 @@ theorem six_nine_one_core_of_isE {M V₀ V H S A K : Subgroup G}
     have hcx : t * c = c * t := (Subgroup.mem_centralizer_iff.1 hc) t (Set.mem_singleton t)
     rw [← hcx]
     simpa using htV₀
-  have hA2 : IsPGroup 2 A := (B2F.isPGroup_of_isElemAbelian hV).to_le hAV
+  have hA2 : IsPGroup 2 A := (G92.isPGroup_two_of_elem hV).to_le hAV
   have hAne : ¬ A ≤ pCoreOf 2 K := by
     intro hAle
     have hAB : B = A := inf_eq_left.2 hAle
@@ -141,7 +137,7 @@ theorem six_nine_one_core_of_isE {M V₀ V H S A K : Subgroup G}
       (heC_of_Q (hE_le_Q he)) b (hBginv_le_W hb))).symm
   have hBg_le_M : conjSubgroup B g ≤ M := hBg_le_CGE.trans hCGE
   have hBginv_le_M : conjSubgroup B g⁻¹ ≤ M := hBginv_le_CGE.trans hCGE
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hnotVg : ¬ conjSubgroup V g ≤ M :=
     not_conjSubgroup_le_normalizer_of_not_isPGroup hV2 hAV hM hgnon2
   have hnotVMg : ¬ V ≤ conjSubgroup M g :=

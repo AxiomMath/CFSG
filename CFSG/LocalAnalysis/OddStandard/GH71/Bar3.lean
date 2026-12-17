@@ -13,12 +13,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem odd_card_of_isPGroup_three {Q : Subgroup G} (hQ : IsPGroup 3 ↥Q) : Odd (Nat.card Q) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := hQ.exists_card_eq
-  rw [hk]
-  exact Odd.pow (by decide)
-
 omit [Finite G] in
 theorem mem_commutator_barIn {S H : Subgroup G} (hSH : S ≤ H) {a : G} (ha : a ∈ ⁅S, S⁆)
     (haH : a ∈ H) :
@@ -79,10 +73,10 @@ theorem not_inf_centralizer_U_le (h : Ctx71 G z S U u) (hB0 : SpecB0) {H P : Sub
   set N₀ := P ⊓ pPrimeCoreOf 2 H with hN₀
   have hUH : U ≤ H := h.U_le.trans hSH
   have hU2 : IsPGroup 2 ↥U := h.S2.to_le h.U_le
-  have hN₀odd : Odd (Nat.card N₀) := odd_card_of_le inf_le_right (odd_card_pPrimeCoreOf' H)
+  have hN₀odd : Odd (Nat.card N₀) := odd_card_of_le inf_le_right (L52Two.odd_card_O H)
   have hUN : U ≤ normalizer (N₀ : Set G) := fun a ha =>
     inf_normalizer_le_normalizer_inf
-      ⟨hSP (h.U_le ha), le_normalizer_pPrimeCoreOf' H (hUH ha)⟩
+      ⟨hSP (h.U_le ha), Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H (hUH ha)⟩
   have htriv : ∀ a ∈ U, ∀ k ∈ P, k⁻¹ * (a * k * a⁻¹) ∈ N₀ := by
     intro a ha k hk
     refine ⟨P.mul_mem (P.inv_mem hk) ((mem_normalizer_iff.mp (hSP (h.U_le ha)) k).mp hk), ?_⟩
@@ -102,7 +96,7 @@ theorem not_inf_centralizer_U_le (h : Ctx71 G z S U u) (hB0 : SpecB0) {H P : Sub
     exact ⟨_, hmem, rfl⟩
   have hne : barIn H P ≠ ⊥ := fun hb => by rw [hb, Subgroup.card_bot] at hcard; omega
   have hPO : ¬ P ≤ pPrimeCoreOf 2 H := fun hPO => hne ((IVK812.barIn_eq_bot_iff hPH).mpr hPO)
-  obtain ⟨k, hk, hkO⟩ := IsConcreteLE.not_le_iff_exists.mp hPO
+  obtain ⟨k, hk, hkO⟩ := not_le_iff_exists_mem_notMem.mp hPO
   obtain ⟨n, hn, hkn⟩ := exists_centralized_in_coset hU2 hN₀odd hUN htriv hk
   apply hkO
   have h1 : k * n ∈ pPrimeCoreOf 2 H := hle ⟨P.mul_mem hk hn.1, hkn⟩

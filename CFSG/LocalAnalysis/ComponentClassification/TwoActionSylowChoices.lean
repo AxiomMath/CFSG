@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionOddIntersection
 public import CFSG.LocalAnalysis.ComponentClassification.SubgroupOddCoreNormalizer
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +27,7 @@ theorem centralizes {G : Type*} [Group G] [Finite G] (acting intersection fixed 
   have hodd : Odd (Nat.card ((componentClassificationOddCore intersection).map intersection.subtype)) := by
     rw [Subgroup.card_map_of_injective intersection.subtype_injective]
     exact OddCore.odd_card intersection
-  exact TwoActionOddIntersection.two_in_odd_eq_bot ⁅acting, fixed⁆
+  exact two_in_odd_eq_bot ⁅acting, fixed⁆
     ((componentClassificationOddCore intersection).map intersection.subtype) (htwo.to_le hle) hodd
       ((Subgroup.commutator_mono le_rfl hfixed).trans hcommutator)
 
@@ -69,7 +71,7 @@ theorem extend {G : Type*} [Group G] [Finite G] (ambient acting : Subgroup G)
   have hlocalTwo : IsPGroup 2 localImage := insideSylow.isPGroup.map localAmbient.subtype
   have hlocalNormalizes : (sylow : Subgroup product) ≤ Subgroup.normalizer (localImage : Set product) := by
     intro actor hactor
-    apply (CommutingComponentFamily.normalizer_iff_conjugate_eq _ actor).mpr
+    apply (mem_normalizer_iff_map_eq _ actor).mpr
     have hmap := congrArg (Subgroup.map localAmbient.subtype) (hinsideInvariant (⟨actor, hactor⟩ : (sylow : Subgroup product)))
     rw [Subgroup.map_map]
     rw [Subgroup.map_map] at hmap

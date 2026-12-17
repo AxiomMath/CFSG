@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Aut
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Transport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -123,15 +124,6 @@ end Part2
 
 section Part3
 
-theorem eq_one_of_sq_eq_one_of_odd {H : Type*} [Group H] [Finite H]
-    (hodd : Odd (Nat.card H)) {x : H} (hx : x * x = 1) : x = 1 := by
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx)
-  have hc : orderOf x ∣ Nat.card H := orderOf_dvd_natCard x
-  have hcop : Nat.Coprime 2 (Nat.card H) := Nat.coprime_two_left.2 hodd
-  have : orderOf x ∣ Nat.gcd 2 (Nat.card H) := Nat.dvd_gcd h2 hc
-  rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at this
-  exact this
-
 variable (h : GomiU42Setup B e t J₀ E₂) (hL : LayerOut e t J₀)
 
 include h in
@@ -169,7 +161,7 @@ theorem odd_card_center_Kt : Odd (Nat.card (center ↥(Kt J₀))) := by
     Subtype.ext (by
       change π₁q e x * π₁q e x = 1
       rw [← map_mul, hxsq, map_one])
-  have h1 := eq_one_of_sq_eq_one_of_odd hL.odd_Q_inf_R hsq'
+  have h1 := eq_one_of_mul_self_of_odd_card_group hL.odd_Q_inf_R hsq'
   have h1' : π₁q e x = 1 := congrArg Subtype.val h1
   have hxe : x ∈ zpowers e := (QuotientGroup.eq_one_iff _).1 h1'
   have hx1 := h.eq_one_of_mem_zpowers_e_of_sq hxe hxsq
@@ -239,7 +231,7 @@ include h hL in
 theorem card_Ex : Nat.card ↥(E₂.map (π₂q e)) = 2 ^ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := h.elementary
-  rw [GomiU42Setup.card_map_of_injOn _ E₂ (π₂_injOn_two h hL (IsElementaryAbelian.isPGroup 2 E₂)), h.card_E₂]
+  rw [card_subgroup_map_eq_of_injOn _ E₂ (π₂_injOn_two h hL (IsElementaryAbelian.isPGroup 2 E₂)), h.card_E₂]
 
 include h in
 theorem mem_normalizer_Ex :
@@ -267,8 +259,8 @@ theorem inf_centralizer_Ex :
     obtain ⟨x, hx, rfl⟩ := hyE
     have hcomm : π₂q e x * π₂q e t = π₂q e t * π₂q e x := mem_centralizer_singleton_iff.1 hyC
     have hP := h.isPGroup_sup
-    have hxP : x ∈ E₂ ⊔ zpowers t := mem_sup_left hx
-    have htP : t ∈ E₂ ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have hxP : x ∈ E₂ ⊔ zpowers t := Subgroup.mem_sup_left hx
+    have htP : t ∈ E₂ ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     have hxt : x * t = t * x := by
       apply π₂_injOn_two h hL hP (mul_mem hxP htP) (mul_mem htP hxP)
       rw [map_mul, map_mul]
@@ -285,7 +277,7 @@ theorem card_inf_Ex :
       2 ^ 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := h.elementary
-  rw [inf_centralizer_Ex h hL, GomiU42Setup.card_map_of_injOn _ _
+  rw [inf_centralizer_Ex h hL, card_subgroup_map_eq_of_injOn _ _
     (π₂_injOn_two h hL ((IsElementaryAbelian.isPGroup 2 E₂).to_le (inf_le_left : E₂ ⊓
       centralizer ({t} : Set B) ≤ E₂))), h.card_inf]
 

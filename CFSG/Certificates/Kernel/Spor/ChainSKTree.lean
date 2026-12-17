@@ -16,7 +16,7 @@ theorem treePt_facts {n r root k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PA
     PTS k < n ∧ POS (PTS k) = k ∧ (k = 0 → PTS k = root) ∧
       (k ≠ 0 → PAR k < k ∧ LAB k < r ∧ STEP (LAB k) (PTS (PAR k)) = PTS k) := by
   unfold treePt at h
-  simp only [strictB_v, bAnd_iff] at h
+  simp only [KC.C690.gcSB, bAnd_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, fun hk => ?_, fun hk => ?_⟩
   · subst hk

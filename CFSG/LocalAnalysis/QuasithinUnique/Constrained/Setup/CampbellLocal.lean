@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellStruct2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellTr
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -27,7 +29,7 @@ theorem Adm.le {H Y : Subgroup G} (h : Adm H Y) : Y ≤ H := by
 
 theorem Adm.isElemAbelian {H Y : Subgroup G} (h : Adm H Y) : CFSG.Open.IsElemAbelian 2 Y := by
   obtain ⟨A, hA, hYA⟩ := h
-  exact isElemAbelian_mono hA.2.1 hYA
+  exact RankThree.S4Free.isElemAbelian_of_le hA.2.1 hYA
 
 theorem adm_tr {S₀ Y : Subgroup G} (α : S₀ ≃* S₀) (g : G) [Finite G] (h : Adm S₀ Y) :
     Adm (cj S₀ g) (tr S₀ α g Y) := by
@@ -46,7 +48,7 @@ theorem sylow_inf_centralizer_Vmod [Finite G] [Finite k] (h : IsNatBase S ρ (Ec
   apply le_antisymm
   · rintro a ⟨haS, hac⟩
     have hρ : ρ a = 1 := by
-      apply eq_one_of_forall_smul_eq'
+      apply eq_one_of_forall_smul_vec
       intro w
       obtain ⟨v, hv, hψ⟩ := h.ψ_Vmod_surj (Multiplicative.ofAdd w)
       have hva : (v : G) * a = a * v := Subgroup.mem_centralizer_iff.mp hac v hv
@@ -75,13 +77,13 @@ theorem Fcore_eq_Vmod_sup_cent [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) 
         refine sup_le_sup_left ?_ _
         rintro w ⟨hwA, hwF⟩
         refine ⟨hwF, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-        exact (isElemAbelian_iff.mp hA.2.1).1 y (hYA hy) w hwA
+        exact (B6.isElemAbelian_iff.mp hA.2.1).1 y (hYA hy) w hwA
   · exact sup_le (Vmod_le_Ecore.trans h.Ecore_le_Fcore) inf_le_left
 
 theorem not_sylow_le_core [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ) :
     ∃ s ∈ (S : Subgroup G), s ∉ CFSG.pCore 2 G := by
   obtain ⟨A, hA, hAQ⟩ := h.exists_max_outside
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   exact ⟨a, hA.1 haA, haQ⟩
 
 theorem sylow_not_core_comm_Vmod [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ) {s : G}
@@ -104,7 +106,7 @@ theorem Vmod_inf_centralizer_of_not_le [Finite G] [Finite k] (h : IsSeed S ρ (E
     {Y : Subgroup G} (hY : Y ≤ (S : Subgroup G)) (hYQ : ¬ Y ≤ CFSG.pCore 2 G) :
     Vmod G ⊓ Subgroup.centralizer (Y : Set G) = Zfix S := by
   apply le_antisymm
-  · obtain ⟨y, hyY, hyQ⟩ := IsConcreteLE.not_le_iff_exists.mp hYQ
+  · obtain ⟨y, hyY, hyQ⟩ := not_le_iff_exists_mem_notMem.mp hYQ
     rintro v ⟨hv, hvc⟩
     exact h.sylow_not_core_comm_Vmod (hY hyY) hyQ hv (Subgroup.mem_centralizer_iff.mp hvc y hyY)
   · rintro z ⟨hzV, hzc⟩

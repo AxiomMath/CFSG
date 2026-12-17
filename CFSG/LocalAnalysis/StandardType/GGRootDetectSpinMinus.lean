@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRootDetectSpinPlus
 public import CFSG.LieType.Universal.Spin.Twisted.Datum
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -28,13 +29,6 @@ theorem isCoordFrame_minusFrame (b c : K) :
     · exact polar_quadMinus_single_inr_inl n K b c v m
     · exact polar_quadMinus_single_inl n K b c v m
 
-theorem minus_b_ne_zero [Finite K] [CharP K 2] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  rintro rfl
-  obtain ⟨r, hr⟩ := isSquare_of_charTwo' c
-  apply hirr r
-  rw [zero_mul, add_zero, _root_.sq, hr, CharTwo.add_self_eq_zero]
-
 theorem map_mulVec_of_fixed {ι : Type} [Fintype ι] (A : Matrix ι ι K) (φ : K ≃+* K)
     {v : ι → K} (hv : ∀ k, φ (v k) = v k) : A.map φ *ᵥ v = fun k => φ ((A *ᵥ v) k) := by
   funext k
@@ -47,7 +41,7 @@ theorem detect_short [Finite K] [CharP K 2] {b c : K} (hirr : ∀ s : K, s ^ 2 +
     (i : Fin (n - 1)) (σ₀ : Bool) (N : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) K) (φ : K ≃+* K)
     (h : ∀ z ∈ (twShortRoot n hirr i σ₀).range, spinMatrix (quadMinus n K b c) z * N =
       N * glFieldEquiv _ φ (spinMatrix (quadMinus n K b c) z)) : φ = 1 := by
-  have hb := minus_b_ne_zero hirr
+  have hb := ne_zero_of_irr hirr
   have hφb : φ b ≠ 0 := (map_ne_zero φ).mpr hb
   obtain ⟨u, hu⟩ : ∃ u : Vm n K, u = minusVec n i σ₀ := ⟨_, rfl⟩
   have hu' : u = Pi.single (minusIdx i σ₀) 1 := by

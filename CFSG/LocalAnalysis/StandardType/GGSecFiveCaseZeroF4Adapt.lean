@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroF4Dual
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialStab
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -191,7 +192,7 @@ private lemma permMap_swap_apply (hd : GGCZDual e φ) (hb : ∀ i, b i = e i)
         b (Equiv.swap i j k) := by
       intro k
       change ZS.permMap p b (Equiv.swap i j) (b k) = b (Equiv.swap i j k)
-      rw [ZS.permMap_apply_basis]
+      rw [HdRo7C.hdRo7CGenAux_permMap_apply]
     refine Module.Basis.ext b fun k => ?_
     rw [hbasic k]
     simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smulRight_apply, hb]
@@ -237,7 +238,7 @@ private lemma diagMap_sgn_apply (hd : GGCZDual e φ) (hb : ∀ i, b i = e i) (i 
         V →ₗ[ZMod p] V) (b k) = ((if k = i then -1 else 1 : (ZMod p)ˣ) : ZMod p) • b k := by
       intro k
       change ZS.diagMap p b (fun j => if j = i then -1 else 1) (b k) = _
-      rw [ZS.diagMap_apply_basis]
+      rw [ZS.wMon_diagMap_apply]
     refine Module.Basis.ext b fun k => ?_
     rw [hbasic k]
     simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smulRight_apply,
@@ -288,7 +289,7 @@ private lemma ggCZHalfVec_phi (hd : GGCZDual e φ) (k : Fin 4) :
 
 private lemma ggCZHalfForm_pairing (hp2 : p ≠ 2) (hd : GGCZDual e φ) :
     ggCZHalfForm (p := p) φ (ggCZHalfVec (p := p) e) = 2 := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hw2 : ∀ k, ggCZHalfW (p := p) k * ggCZHalfW (p := p) k = 1 := by
     intro k
     fin_cases k <;> simp [ggCZHalfW]
@@ -343,7 +344,7 @@ private lemma ggCZHalfRefl_phi_e_one_ne (hp2 : p ≠ 2) (hd : GGCZDual e φ)
     (hb : ∀ i, b i = e i) (k : Fin 4) :
     φ k (ggCZHalfRefl hp2 hd (b 1)) ≠ 0 := by
   rw [ggCZHalfRefl_phi_e_one hp2 hd hb k]
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hinv : (2 : ZMod p)⁻¹ ≠ 0 := inv_ne_zero h2
   have hmul : (2 : ZMod p)⁻¹ * -1 = -2⁻¹ := by rw [mul_neg, mul_one]
   have h1m : (1 : ZMod p) - 2⁻¹ = 2⁻¹ := by
@@ -555,7 +556,7 @@ private lemma ggCZB3_of_S (hp2 : p ≠ 2) (hd : GGCZDual e φ) (hb : ∀ i, b i 
     exact ZMod.neg_one_ne_one hcoord
   have hr_eq : r = ZS.diagMap p b (ggCZSignVec i) := by
     refine b.ext' fun k => ?_
-    rw [ZS.diagMap_apply_basis]
+    rw [ZS.wMon_diagMap_apply]
     rw [hb k, hrw (e k)]
     by_cases hki : k = i
     · rw [hki]
@@ -579,7 +580,7 @@ private lemma ggCZB3_of_RD (hp2 : p ≠ 2) (hd : GGCZDual e φ) (hb : ∀ i, b i
       (fun k => if k = i ∨ k = j then (if ε = 1 then 1 else -1) else 1) *
       ZS.permMap p b (Equiv.swap i j) := by
     refine b.ext' fun k => ?_
-    rw [mul_apply_eq_comp, ZS.permMap_apply_basis, ZS.diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, ZS.wMon_diagMap_apply]
     simp only [hb]
     rw [hrw (e k)]
     by_cases hki : k = i
@@ -616,7 +617,7 @@ private lemma ggCZ_not_H (hp2 : p ≠ 2) (hd : GGCZDual e φ) (hb : ∀ i, b i =
     have h1 : (1 : ZMod p) = 1 + 2⁻¹ := sub_eq_iff_eq_add.mp hcoord
     have h1' : (1 : ZMod p) + 0 = 1 + 2⁻¹ := by simpa using h1
     exact (add_left_cancel h1').symm
-  exact inv_ne_zero (zmod_two_ne_zero hp2) h2inv
+  exact inv_ne_zero (two_ne_zero_of_ne_two hp2) h2inv
 
 theorem ggCZWF4_refl_fix_mem_closure [Finite V] (hp2 : p ≠ 2) (hd : GGCZDual e φ)
     (hb : ∀ i, b i = e i) {r : V ≃ₗ[ZMod p] V} (hr : r ∈ ggCZWF4 p e φ) (hrr : GGLinRefl r)

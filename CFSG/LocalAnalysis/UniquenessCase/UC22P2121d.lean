@@ -10,6 +10,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,9 +39,9 @@ theorem uc22p2121d_pRank_mulAut_l2 {X : Type} [Group X] [Finite X] {n p : ℕ} (
     (hp2 : p ≠ 2) :
     CFSG.Open.pRank p (⊤ : Subgroup (MulAut X)) ≤ 2 ∧
       (¬ p ∣ n → CFSG.Open.pRank p (⊤ : Subgroup (MulAut X)) ≤ 1) := by
-  obtain ⟨hs, hnonab⟩ := CFSG.ComponentClassification.HarrisLit.L415.simple_nonabelian_of_lieModel hX
+  obtain ⟨hs, hnonab⟩ := ComponentClassification.GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hX
   have := hs
-  have hZ := GL83.I713.center_eq_bot_of_simple hnonab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   have hm : CFSG.Open.StatedClassicalModel X .PSL 2 2 n := hX.statedClassicalModel (by decide)
   have hX1 := CFSG.QuasithinUnique.Id2519.pRank_le_one_psl_two_even hm hp hp2
   obtain ⟨⟨-, hn1, -⟩, K, _, _, hK, ⟨e⟩⟩ := hm
@@ -57,12 +59,5 @@ theorem uc22p2121d_pRank_mulAut_l2 {X : Type} [Group X] [Finite X] {n p : ℕ} (
   rcases (Nat.Prime.dvd_mul hp).1 (h.trans hdvd) with h' | h'
   · exact hpn h'
   · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (h'.trans (Nat.gcd_dvd_left 2 _)))
-
-theorem uc22p2121d_not_three_dvd_two_pow_add_one {n : ℕ} (hn : Even n) : ¬ 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨r, rfl⟩ := hn
-  have h4 : 2 ^ (r + r) = 4 ^ r := by rw [← two_mul, pow_mul]; norm_num
-  have h41 : 4 ^ r % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-  rw [h4]
-  omega
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

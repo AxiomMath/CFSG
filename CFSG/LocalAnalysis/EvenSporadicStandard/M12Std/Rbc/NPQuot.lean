@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPLayer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPGen
+public import CFSG.CharacterTheory.Wreathed.ReducedNoncentralInvolutionSupport
 
 public section
 
@@ -24,7 +25,7 @@ theorem coe_conjOn (D : Subgroup G) {n : G} (hn : n ∈ normalizer (D : Set G)) 
 @[expose] noncomputable def conjOddQuot (D : Subgroup G) {n : G}
     (hn : n ∈ normalizer (D : Set G)) : OddQuot D ≃* OddQuot D :=
   QuotientGroup.congr (CFSG.oddCore ↥D) (CFSG.oddCore ↥D) (conjOn D hn)
-    (map_oddCore_mulEquiv (conjOn D hn))
+    (ComponentClassification.AschbacherTheorem3.map_oddCore_equiv (conjOn D hn))
 
 theorem conjOddQuot_oddProj (D : Subgroup G) {n : G} (hn : n ∈ normalizer (D : Set G))
     (d : ↥D) : conjOddQuot D hn (oddProj D d) = oddProj D (conjOn D hn d) :=

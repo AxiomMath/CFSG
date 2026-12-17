@@ -31,16 +31,16 @@ theorem sl2_frobenius_lang {k : Type} [Field k] [IsAlgClosed k]
     change Matrix.GeneralLinearGroup.det (F h) = Matrix.GeneralLinearGroup.det h
     rw [hh', map_mul, hxdet, mul_one]
   let t : Fin 2 → kˣ := fun i => if i = 0 then (Matrix.GeneralLinearGroup.det h)⁻¹ else 1
-  let D : GL (Fin 2) k := TauCeti.diagGL t
+  let D : GL (Fin 2) k := Matrix.GeneralLinearGroup.diagonal t
   have hDfix : F D = D := by
-    change Matrix.GeneralLinearGroup.map Fr (TauCeti.diagGL t) = TauCeti.diagGL t
+    change Matrix.GeneralLinearGroup.map Fr (Matrix.GeneralLinearGroup.diagonal t) = Matrix.GeneralLinearGroup.diagonal t
     rw [TauCeti.map_diagGL]
     congr 1
     funext i
     dsimp only [t]
     split_ifs <;> simp only [map_inv, hdetfix, map_one]
   have hDdet : Matrix.GeneralLinearGroup.det D = (Matrix.GeneralLinearGroup.det h)⁻¹ := by
-    change Matrix.GeneralLinearGroup.det (TauCeti.diagGL t) = _
+    change Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.diagonal t) = _
     rw [TauCeti.det_diagGL]
     simp [t]
   let YGL := D * h

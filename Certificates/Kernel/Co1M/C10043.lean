@@ -6,7 +6,6 @@ public import CFSG.Monster.GMS.S365NativeInputs
 public import Certificates.Kernel.Co1M.Orb98280
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Co1.Module.OddFacts
-public import Certificates.Certificate10073Base
 
 public section
 
@@ -38,11 +37,6 @@ theorem c10043_neg :
       !orbMemK 98280 (lk CertificateChecks.KernelVec.Co1.S 32) 17 1 &&
       !(labK 24 == 3) && labK 24 == 1) = true := by
   quickRfl
-
-open Certificates in
-open CFSG.Monster.GMS.S365 in
-theorem c10043 :
-    eightCheck = true := c10043_eight
 
 end CertificateChecks.KernelCo1M
 

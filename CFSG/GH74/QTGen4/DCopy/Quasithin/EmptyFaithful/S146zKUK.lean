@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zKUK
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S146F7
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S146F9
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -43,7 +45,7 @@ theorem IsDec12.commutator_uK_ne_bot_F4 (S : Setting146 G T M) (h5 : Stage1461Fi
   have hUZ : ∀ y ∈ conjClosure (VZ T M) H, ∀ z ∈ quasithinOmegaOneCenter T, y * z = z * y :=
     fun y hy z hz => hHC y (hUH hy) z hz
   have hKU : uK T M H ≤ conjClosure (VZ T M) H :=
-    S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _)
+    commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _)
 
   have hZK : quasithinOmegaOneCenter T ≤ uK T M H := by
     have h1 := (Z_le_commutator_of_isDecP h5 S hred (h.toIsDecP hred)).1

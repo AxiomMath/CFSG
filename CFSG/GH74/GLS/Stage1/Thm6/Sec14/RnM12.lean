@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage1.Thm6.M12Facts.RFacts
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.Asc03
 public import CFSG.GH74.GLS.Stage1.Thm6.Adapters
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.RnFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -76,22 +78,13 @@ theorem card_filter_R (P : NF → Prop) (Q : ↥(Cz a b) → Prop)
     obtain ⟨p, hp, rfl⟩ := (mem_sub_iff h closed_pR).1 hr
     exact ⟨⟨p, hp, (hPQ p hp).1 hQ⟩, rfl⟩
 
-theorem mem_normalizer_of_conj_mem {C' : Type} [Group C'] {K : Subgroup C'} {g : C'}
-    (h1 : ∀ r ∈ K, g * r * g⁻¹ ∈ K) (h2 : ∀ r ∈ K, g⁻¹ * r * g ∈ K) :
-    g ∈ Subgroup.normalizer (K : Set C') := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  refine ⟨h1 r, fun hr => ?_⟩
-  have := h2 _ hr
-  simpa [mul_assoc] using this
-
 include h in
 theorem norm_of_conj {P : NF → Prop} (hP : NFClosed P)
     (hc : ∀ p q, P q → P (nfMul (nfMul p q) (nfInv p))) {s : ↥(Cz a b)} (hs : (s : G) ∈ S) :
     s ∈ Subgroup.normalizer (((nfSub h P hP).subgroupOf (Cz a b) : Subgroup ↥(Cz a b)) :
       Set ↥(Cz a b)) := by
   have hsi : ((s⁻¹ : ↥(Cz a b)) : G) ∈ S := S.inv_mem hs
-  refine mem_normalizer_of_conj_mem (fun r hr => ?_) (fun r hr => ?_)
+  refine mem_normalizer_of_conj' (fun r hr => ?_) (fun r hr => ?_)
   · exact conj_mem_nfSub h hP hc (s : G) hs (r : G) hr
   · have := conj_mem_nfSub h hP hc ((s⁻¹ : ↥(Cz a b)) : G) hsi (r : G) hr
     simpa [Subgroup.mem_subgroupOf] using this
@@ -226,15 +219,6 @@ theorem rcfg (hS : Sec13.Sylow2In S ⊤) :
         exact or_congr (νC_inj h).eq_iff (νC_inj h).eq_iff),
       Nat.card_eq_fintype_card, Fintype.card_subtype]
     exact cent_card p hp
-
-theorem normal_zpowers_of_central {C' : Type} [Group C'] {z : C'} (hz : ∀ g : C', g * z = z * g) :
-    (Subgroup.zpowers z).Normal :=
-  ⟨fun n hn g => by
-    obtain ⟨k, rfl⟩ := hn
-    have h1 : g * z ^ k = z ^ k * g := (Commute.zpow_right (show Commute g z from hz g) k).eq
-    have : g * z ^ k * g⁻¹ = z ^ k := by rw [h1]; group
-    rw [this]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers z) k⟩
 
 include h in
 theorem νC_central (g : ↥(Cz a b)) : g * νC h zNF = νC h zNF * g := by
@@ -459,9 +443,6 @@ theorem hsing_A (hF2 : ∀ g ∈ Cz a b, g * x * g⁻¹ ∉ Subgroup.closure ({a
 
 variable [Finite G]
 
-theorem oddCore_eq_pPrimeCore_two' (X : Type*) [Group X] : CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  simp only [CFSG.oddCore, CFSG.pPrimeCore, Nat.coprime_two_left]
-
 include h in
 theorem Cz_ne_top (hK : IsKProperSimple G) : Cz a b ≠ ⊤ := by
   obtain ⟨hs, hn, -⟩ := isKProperSimple_iff.1 hK
@@ -491,7 +472,7 @@ theorem normal_of_m12 (h91 : IVK_9_1) (hKC : IsKGroupNative ↥(Cz a b)) (hS : S
   have hKY : IsKGroupNative (↥(Cz a b) ⧸ Subgroup.zpowers (νC h zNF)) :=
     SectionRank.IsKGroupCat.quotient hKC _
   have hodd0 : CFSG.pPrimeCore 2 ↥(Cz a b) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two']; exact hO
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]; exact hO
   have hoddY := pPrimeCore_quot_eq_bot c.z_sq c.z_ne c.z_central hodd0
   have hodd := pPrimeCoreOf_normal_eq_bot
     (N := commutator (↥(Cz a b) ⧸ Subgroup.zpowers (νC h zNF))) hoddY

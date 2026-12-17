@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16LBDefs
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPShape
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -35,16 +36,16 @@ private theorem w16l_comap_fusionOddCore_eq {X Y : Type} [Group X] [Finite X]
     have hcard := Subgroup.card_ker_mul_card_range f
     rw [hrange, hker] at hcard
     rw [← hcard]
-    exact hodd.mul (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore Y)
+    exact hodd.mul (CGT.Timmesfeld75.odd_card_fusionOddCore Y)
   have hHle : H ≤ fusionOddCore X :=
-    CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hHodd
+    EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hHodd
   have hOle : fusionOddCore X ≤ H := by
     have : ((fusionOddCore X).map ψ).Normal :=
       Subgroup.Normal.map inferInstance ψ hψ
     have hodd' : Odd (Nat.card ((fusionOddCore X).map ψ)) :=
-      Odd.of_dvd_nat (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore X)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X)
         (Subgroup.card_map_dvd (fusionOddCore X) ψ)
-    have hle := CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore
+    have hle := EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd
       (N := (fusionOddCore X).map ψ) hodd'
     intro x hx
     exact Subgroup.mem_comap.mpr (hle (Subgroup.mem_map_of_mem ψ hx))

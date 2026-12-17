@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Solomon73.YamakiModel
 public import Certificates.Certificate550751
+import Certificates.Kernel.Misc.YamakiBicom.Checks
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public section
 
@@ -10,9 +12,6 @@ namespace CFSG.ClassicalInvolution.Solomon73.Yamaki
 open CFSG.Open Matrix
 
 section Bicommutant
-
-theorem bicomExpand_holds : BicomExpand :=
-  Certificates.certificate550751.1
 
 theorem bicomCommute_holds : BicomCommute :=
   Certificates.certificate550751.2
@@ -42,7 +41,7 @@ private theorem mulVec_bicomTermsVec (hX : ∀ i ∈ bicomLetters, Commute X (ya
 theorem eq_bicomMat
     (hX : ∀ i ∈ bicomLetters, Commute X (yamakiMat i)) :
     X = bicomMat fun k => X *ᵥ bicomGen k := by
-  obtain ⟨hlet, hexp⟩ := bicomExpand_holds
+  obtain ⟨hlet, hexp⟩ := KD.YamakiBicom.ch550751_expand
   ext r j
   have hl : ∀ t ∈ bicomTerms (finSumFinEquiv j), ∀ i ∈ t.2, i ∈ bicomLetters :=
     hlet (finSumFinEquiv j)
@@ -62,10 +61,6 @@ theorem commute_yamakiMat_eight
     exact hX i hi
   rw [← hXe] at h8
   exact h8
-
-private theorem spMat_yamakiSp (i : Fin 12) :
-    spMat (yamakiSp i) = yamakiMat i :=
-  rfl
 
 theorem commute_yamakiSp_eight
     {g : StatedSp 3 (ZMod 2)}
@@ -197,10 +192,6 @@ theorem lift_w13_of {x : Fin 12 → G} (hinv : ∀ i, x i * x i = 1)
     _ = x 9 * x 9 * (x 11 * x 11) := by simp only [mul_assoc]
     _ = 1 := by rw [hinv, hinv, one_mul]
 
-private theorem mul_self_eq_one_of_hom {A B : Type*} [Group A] [Group B] (f : A →* B) {g : A}
-    (hg : g * g = 1) : f g * f g = 1 := by
-  rw [← map_mul, hg, map_one]
-
 end GroupLemmas
 
 section Generators
@@ -243,12 +234,12 @@ theorem yamakiPre_mul_self (i : Fin 12) : yamakiPre ν θ i * yamakiPre ν θ i 
   by_cases h : i = 11
   · subst h
     rw [yamakiPre_eleven]
-    exact mul_self_eq_one_of_hom (H.subtype.comp θ.symm.toMonoidHom)
-      (g := ⟨yamakiSp 11, yamakiSp_mem_Hhat (Or.inr (Or.inr rfl))⟩)
+    exact LargeExtraspecial.AS35QCo.map_sq_of (H.subtype.comp θ.symm.toMonoidHom)
+      (a := ⟨yamakiSp 11, yamakiSp_mem_Hhat (Or.inr (Or.inr rfl))⟩)
       (Subtype.ext (yamakiSp_mul_self 11))
   · rw [yamakiPre_of_ne ν θ h]
-    exact mul_self_eq_one_of_hom (N.subtype.comp ν.symm.toMonoidHom)
-      (g := ⟨yamakiSp i, yamakiSp_mem_N0_of_ne h⟩) (Subtype.ext (yamakiSp_mul_self i))
+    exact LargeExtraspecial.AS35QCo.map_sq_of (N.subtype.comp ν.symm.toMonoidHom)
+      (a := ⟨yamakiSp i, yamakiSp_mem_N0_of_ne h⟩) (Subtype.ext (yamakiSp_mul_self i))
 
 variable {ν θ}
 

@@ -198,10 +198,6 @@ theorem Coord.mem_Z_of_comm_Wt [Finite G] (C : Coord S Z H) (hS : Special S Z)
   rw [← h1]
   group
 
-theorem vec_add_self (v : Fin 5 → ZMod 2) : v + v = 0 := by
-  funext k
-  exact (by decide : ∀ c : ZMod 2, c + c = 0) (v k)
-
 theorem pair_eq_of_add_eq_zero {m m' : Pair} (h : m + m' = 0) : m = m' := by
   calc m = m + (m' + m') := by rw [pair_add_self, add_zero]
     _ = (m + m') + m' := by rw [add_assoc]
@@ -214,7 +210,7 @@ theorem Coord.Ψ_eq_of_proj_eq (C : Coord S Z H) (hS : Special S Z)
     rw [← C.Ψ_mul hS ha.1 hb.1]
     exact C.Ψ_mem_img hS ((hS.Wt t).mul_mem ha hb) (S.mul_mem ha.1 hb.1)
   have h0 : π (C.Ψ a + C.Ψ b) = 0 := by
-    rw [map_add, h, vec_add_self]
+    rw [map_add, h, pact_add_self]
   exact pair_eq_of_add_eq_zero (hinj _ hm h0)
 
 theorem sq_mul_eq (hS : Special S Z) {a b : G} (ha : a ∈ S) (hb : b ∈ S) :
@@ -391,7 +387,7 @@ theorem Coord.Z_le_fixS (C : Coord S Z H) (hS : Special S Z)
 theorem proj_inj {N : AddSubgroup Pair} {π : Pair →+ (Fin 5 → ZMod 2)}
     (hinj : ∀ m ∈ N, π m = 0 → m = 0) {m m' : Pair} (hm : m ∈ N) (hm' : m' ∈ N)
     (h : π m = π m') : m = m' :=
-  pair_eq_of_add_eq_zero (hinj _ (N.add_mem hm hm') (by rw [map_add, h, vec_add_self]))
+  pair_eq_of_add_eq_zero (hinj _ (N.add_mem hm hm') (by rw [map_add, h, pact_add_self]))
 
 theorem inj_pair2 {a b : Pair} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
     Function.Injective

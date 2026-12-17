@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.OuterInvolutionRankFour
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.OuterInvolutionRankThree
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -14,53 +17,6 @@ open scoped commutatorElement
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem commutator_le_of_relIndex_eq_two {H K : Subgroup G} (h2 : H.relIndex K = 2) :
-    ⁅K, K⁆ ≤ H := by
-  have hsq : ∀ a ∈ K, a * a ∈ H := fun a ha =>
-    mem_subgroupOf.1 (Subgroup.mul_self_mem_of_index_two (H := H.subgroupOf K) h2 ⟨a, ha⟩)
-  rw [commutator_le]
-  intro a ha b hb
-  have e : ⁅a, b⁆ = (a * a) * ((a⁻¹ * b) * (a⁻¹ * b)) * (b⁻¹ * b⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem (mul_mem (hsq a ha) (hsq _ (mul_mem (inv_mem ha) hb))) (hsq _ (inv_mem hb))
-
-theorem mul_comm_of_inf_centralizer_eq_bot [Finite G] {A : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (A : Set G)) (hx2 : x * x = 1)
-    (hC : A ⊓ centralizer ({x} : Set G) = ⊥) : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
-  have hconj : ∀ b ∈ A, x * b * x⁻¹ ∈ A := fun b hb => (mem_normalizer_iff.1 hx b).1 hb
-  let φ : A → A := fun b => ⟨(b : G)⁻¹ * (x * b * x⁻¹), mul_mem (inv_mem b.2) (hconj b b.2)⟩
-  have hinj : Function.Injective φ := by
-    intro b b' hbb
-    have e : (b : G)⁻¹ * (x * b * x⁻¹) = (b' : G)⁻¹ * (x * b' * x⁻¹) := congrArg Subtype.val hbb
-    have e1 : (b' : G) * (b : G)⁻¹ * x = x * ((b' : G) * (b : G)⁻¹) := by
-      calc (b' : G) * (b : G)⁻¹ * x = b' * ((b : G)⁻¹ * (x * b * x⁻¹)) * x * (b : G)⁻¹ := by
-            group
-        _ = b' * ((b' : G)⁻¹ * (x * b' * x⁻¹)) * x * (b : G)⁻¹ := by rw [e]
-        _ = x * ((b' : G) * (b : G)⁻¹) := by group
-    have hc : (b' : G) * (b : G)⁻¹ ∈ A ⊓ centralizer ({x} : Set G) :=
-      mem_inf.2 ⟨mul_mem b'.2 (inv_mem b.2), mem_centralizer_singleton_iff.2 e1⟩
-    rw [hC, mem_bot, mul_inv_eq_one] at hc
-    exact Subtype.ext hc.symm
-  have hsurj := Finite.injective_iff_surjective.1 hinj
-  have hinv : ∀ a ∈ A, x * a * x⁻¹ = a⁻¹ := by
-    intro a ha
-    obtain ⟨b, hb⟩ := hsurj ⟨a, ha⟩
-    have e : a = (b : G)⁻¹ * (x * b * x⁻¹) := (congrArg Subtype.val hb).symm
-    rw [e, hxinv]
-    calc x * ((b : G)⁻¹ * (x * b * x)) * x = x * (b : G)⁻¹ * x * b * (x * x) := by group
-      _ = x⁻¹ * (b : G)⁻¹ * x⁻¹ * b := by rw [hx2, mul_one, hxinv]
-      _ = ((b : G)⁻¹ * (x * b * x))⁻¹ := by group
-  intro a ha b hb
-  have h1 := hinv (a * b) (mul_mem ha hb)
-  rw [show x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) by group, hinv a ha, hinv b hb,
-    mul_inv_rev] at h1
-  calc a * b = (b⁻¹ * a⁻¹)⁻¹ := by group
-    _ = (a⁻¹ * b⁻¹)⁻¹ := by rw [h1]
-    _ = b * a := by group
 
 end Generic
 
@@ -97,7 +53,7 @@ theorem quotientCenterConjHom_of_mem (X : Subgroup G) (a : X) :
 theorem mem_centralizer_of_quotientCenterConjHom_eq_one {X : Subgroup G} (hX : ⁅X, X⁆ = X)
     {x : normalizer (X : Set G)} (hx : quotientCenterConjHom X x = 1) :
     (x : G) ∈ centralizer (X : Set G) := by
-  have hXp : Group.IsPerfect X := (Common.isPerfect_subgroup_iff_commutator_eq X).2 hX
+  have hXp : Group.IsPerfect X := (isPerfect_iff_commutator_eq X).2 hX
   have hc : ∀ a : X, X.normalizerMonoidHom x a * a⁻¹ ∈ center X := by
     intro a
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
@@ -196,7 +152,7 @@ theorem perfect_le_sup_of_le_normalizer {G₁ G₂ M : Subgroup G}
     obtain ⟨a₁, ha₁, c₁, hc₁, e₁⟩ := exists_mul_centralizer_of_le_normalizer h hG₁ ψ₁ hM hM₁ hx
     obtain ⟨a₂, ha₂, c₂, hc₂, e₂⟩ := exists_mul_centralizer_of_le_normalizer h hG₂ ψ₂ hM hM₂ hx
     have h12 : a₁ * a₂ = a₂ * a₁ := hcomm a₁ ha₁ a₂ ha₂
-    refine ⟨a₁ * a₂, mul_mem (mem_sup_left ha₁) (mem_sup_right ha₂), (a₁ * a₂)⁻¹ * x,
+    refine ⟨a₁ * a₂, mul_mem (Subgroup.mem_sup_left ha₁) (Subgroup.mem_sup_right ha₂), (a₁ * a₂)⁻¹ * x,
       mem_inf.2 ⟨?_, ?_⟩, by group⟩
     ·
       have e : (a₁ * a₂)⁻¹ * x = a₂⁻¹ * c₁ := by rw [e₁]; group
@@ -217,7 +173,7 @@ theorem perfect_le_sup_of_le_normalizer {G₁ G₂ M : Subgroup G}
   intro x hx y hy
   obtain ⟨g, hg, c, hc, rfl⟩ := hdec x hx
   obtain ⟨g', hg', c', hc', rfl⟩ := hdec y hy
-  rw [commutatorElement_mul_mul_eq_of_commute (hcen c hc g' hg') (hab c hc c' hc')
+  rw [commutatorElement_mul_mul_eq (hcen c hc g' hg') (hab c hc c' hc')
     (hcen c' hc' g hg)]
   rw [commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hg hg') (inv_mem hg)) (inv_mem hg')
@@ -273,7 +229,7 @@ theorem mem_normalizer_of_conj_mem_normalizer (hS : Setting h L η t Q T) {G₁ 
     rw [← hS.range_diagonalHom_eq_L hperf ψ hcommD]
     rintro _ ⟨a, rfl⟩
     rw [Common.diagonalHom_apply]
-    exact mul_mem (mem_sup_left a.2) (mem_sup_right (hG₂' ▸ Common.conj_mem_map_conj_inv t a.2))
+    exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right (hG₂' ▸ Common.conj_mem_map_conj_inv t a.2))
   set C₀ : Subgroup G := centralizer (G₁ : Set G) ⊓ centralizer (G₂ : Set G) with hC₀
   have hmemG₂ : ∀ a ∈ G₁, t * a * t⁻¹ ∈ G₂ := fun a ha => ⟨a, ha, rfl⟩
   have hmemG₁ : ∀ b ∈ G₂, t⁻¹ * b * t ∈ G₁ := by
@@ -340,8 +296,8 @@ theorem mem_normalizer_of_conj_mem_normalizer (hS : Setting h L η t Q T) {G₁ 
   set A' : Subgroup G := G₁.map (MulAut.conj g).toMonoidHom with hA'
   have hA'perf : ⁅A', A'⁆ = A' := by rw [hA', ← map_commutator, hperf]
   have hA't : A'.map (MulAut.conj t⁻¹).toMonoidHom = G₂.map (MulAut.conj g).toMonoidHom := by
-    rw [hS.t_inv, hA', SeitzReduction.F4Pilot.map_conj_map_conj_toMonoidHom, hG₂, ← hy,
-      SeitzReduction.F4Pilot.map_conj_map_conj_toMonoidHom,
+    rw [hS.t_inv, hA', Subgroup.map_conj_map_conj, hG₂, ← hy,
+      Subgroup.map_conj_map_conj,
       show g * (g⁻¹ * t * g) = t * g by group]
   have hcommD' : ⁅A', A'.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥ := by
     rw [hA't, hA', ← map_commutator, hcomm12, Subgroup.map_bot]
@@ -412,7 +368,7 @@ theorem center_eq_ker_diagonalHom (_hS : Setting h L η t Q T) {A : Subgroup G}
 theorem isQuasisimple_of_diagonal (hS : Setting h L η t Q T) {A : Subgroup G} (hA : ⁅A, A⁆ = A)
     (hcomm : ⁅A, A.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥)
     (hδ : (Common.diagonalHom A t hcomm).range = L) : CFSG.Open.IsQuasisimple A :=
-  ⟨((Common.isPerfect_subgroup_iff_commutator_eq A).2 hA).commutator_eq_top,
+  ⟨((isPerfect_iff_commutator_eq A).2 hA).commutator_eq_top,
     hS.isSimpleGroup_quotient_center (hS.quotientCenterEquivOfDiagonal hcomm hδ)⟩
 
 theorem map_conj_le_centralizer_of_commutator (hS : Setting h L η t Q T) {A : Subgroup G}

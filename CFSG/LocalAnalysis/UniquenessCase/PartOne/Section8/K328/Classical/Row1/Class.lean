@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -60,19 +62,6 @@ private theorem k328r1c_finrank_sum {F V : Type*} [Field F] [AddCommGroup V] [Mo
   rw [htop, finrank_top, Fin.sum_univ_three] at this
   exact this.symm
 
-private theorem k328r1c_hom_trivial {G : Type*} [Group G] {X : Subgroup G} (hperf : ⁅X, X⁆ = X)
-    {A : Type*} [CommGroup A] (f : ↥X →* A) (x : ↥X) : f x = 1 := by
-  have hle : ⁅X, X⁆ ≤ f.ker.map X.subtype := by
-    refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-    refine Subgroup.mem_map.2 ⟨⁅(⟨a, ha⟩ : ↥X), (⟨b, hb⟩ : ↥X)⁆, ?_, rfl⟩
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.2 (mul_comm _ _)
-  have hx : (x : G) ∈ f.ker.map X.subtype := hle (by rw [hperf]; exact x.2)
-  obtain ⟨k, hk, hkx⟩ := hx
-  have : k = x := Subtype.ext hkx
-  rw [← this]
-  exact hk
-
 private theorem k328r1c_pow_finrank {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] {G : Type*} [Group G] {X : Subgroup G} (hperf : ⁅X, X⁆ = X)
     (ρ : ↥X →* Module.End F V) (t : ↥X) (μ : F) (hcomm : ∀ x, ρ x * ρ t = ρ t * ρ x) :
@@ -98,7 +87,7 @@ private theorem k328r1c_pow_finrank {F V : Type*} [Field F] [AddCommGroup V] [Mo
           simp
         rw [this, map_mul] }
   have hδ : δ t = 1 := by
-    have := congrArg Units.val (k328r1c_hom_trivial hperf δ.toHomUnits t)
+    have := congrArg Units.val (eq_one_of_commutator_eq_self hperf δ.toHomUnits t)
     simpa using this
   have hres : (ρ t).restrict (fun v hv => hmaps t v hv) = μ • LinearMap.id := by
     ext v
@@ -179,10 +168,6 @@ private theorem k328r1c_field_facts {F : Type} [Field F] [Fintype F] (hF : Finty
     exact hω1 (by linear_combination hω3 - ω * h)
   · intro h
     exact one_ne_zero (by linear_combination hω - h - ω * h2)
-
-private theorem k328r1c_exists_gl {F : Type} [Field F] (M : Matrix (Fin 4) (Fin 4) F)
-    (h : M.det = 1) : ∃ g : GL (Fin 4) F, (g : Matrix (Fin 4) (Fin 4) F) = M :=
-  ⟨((Matrix.isUnit_iff_isUnit_det M).2 (by rw [h]; exact isUnit_one)).unit, IsUnit.unit_spec _⟩
 
 private theorem k328r1c_conj_of_comm {F : Type} [Field F] {z w : GL (Fin 4) F}
     {g : Matrix (Fin 4) (Fin 4) F} (hdet : g.det = 1)

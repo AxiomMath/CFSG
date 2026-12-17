@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79KTypeLnCenter
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma13a
 public import CFSG.RankThree.PartTwo.Sec21.FF79KFacts13
 import CFSG.RankThree.PartTwo.Sec21.HeringFFLInner
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,22 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79.TLn
 
 open CFSG CFSG.RankThree.PartTwo.Sec21
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
-
-private theorem sylowOf_card {G : Type} [Group G] [Finite G] {H P : Subgroup G}
-    (h : IsSylowOf 3 P H) : Nat.card P = 3 ^ (Nat.card H).factorization 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨hle, hp, hcop⟩ := h
-  obtain ⟨a, ha⟩ := hp.exists_card_eq
-  have h1 := Subgroup.relIndex_mul_card P H
-  rw [inf_of_le_left hle, ha] at h1
-  have hne : P.relIndex H ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h1
-    exact Nat.card_pos.ne' h1.symm
-  have hf : (P.relIndex H).factorization 3 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hcop)
-  rw [← h1, Nat.factorization_mul hne (by positivity), Finsupp.add_apply, hf,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same, zero_add, ha]
 
 theorem liftData_of_equiv {G : Type} [Group G] [Finite G] {J P : Subgroup G}
     (hq : CFSG.IsQuasisimple ↥J) (hP : IsSylowOf 3 P J)
@@ -49,7 +34,7 @@ theorem liftData_of_equiv {G : Type} [Group G] [Finite G] {J P : Subgroup G}
     have hZ0 : (Nat.card Z).factorization 3 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hcop)
-    rw [hJ, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hZ0,
+    rw [hJ, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hZ0,
       add_zero]
   let Pj : Subgroup ↥J := P.subgroupOf J
   have hPj3 : IsPGroup 3 Pj := hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hP.1).symm
@@ -124,8 +109,8 @@ theorem exists_liftData
     Nat.Coprime.coprime_dvd_right hZ (by norm_num)
   obtain ⟨e'⟩ : Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃*
       Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) := by
-    obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Hering214.exists_mulEquiv_projectiveSL_of_psl_two_one hm
-    have := Hering214.charP_two_of_natCard_eq_two hK
+    obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one hm
+    have := charP_two_of_card_two hK
     exact ⟨e.trans (MulEquiv.ofBijective (Hering214.embedTwo K n)
       (embedTwo_bijective hK hn)).symm⟩
   rcases hn with rfl | rfl

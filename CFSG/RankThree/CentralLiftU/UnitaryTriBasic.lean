@@ -357,28 +357,6 @@ theorem mem_hypUnitriangular_of_support {X : hypSU h r ε}
   have := hX x y hne h0
   omega
 
-theorem conj_apply_of_isLinePerm {ι : Type*} [Fintype ι] [DecidableEq ι] {g : GL ι K}
-    {σ : Equiv.Perm ι} (hg : IsLinePerm σ (g : Matrix ι ι K)) (X : Matrix ι ι K) (a b : ι) :
-    ((g : Matrix ι ι K) * X * ((g⁻¹ : GL ι K) : Matrix ι ι K)) (σ a) (σ b) =
-      (g : Matrix ι ι K) (σ a) a * X a b * ((g : Matrix ι ι K) (σ b) b)⁻¹ := by
-  have hginv := hg.inv
-  have h1 : ((g⁻¹ : GL ι K) : Matrix ι ι K) b (σ b) = ((g : Matrix ι ι K) (σ b) b)⁻¹ := by
-    have hmul : (((g⁻¹ : GL ι K) : Matrix ι ι K) * (g : Matrix ι ι K)) b b = 1 := by
-      rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq]
-    rw [Matrix.mul_apply, Finset.sum_eq_single (σ b)] at hmul
-    · exact eq_inv_of_mul_eq_one_left hmul
-    · intro c _ hc
-      rw [hg.apply_eq_zero (x := b) (y := c) hc, mul_zero]
-    · simp
-  rw [Matrix.mul_apply, Finset.sum_eq_single b]
-  · rw [Matrix.mul_apply, Finset.sum_eq_single a, h1]
-    · intro c _ hca
-      rw [hg.apply_eq_zero (x := c) (y := σ a) (fun h => hca (σ.injective h).symm), zero_mul]
-    · simp
-  · intro d _ hdb
-    rw [hginv.apply_eq_zero (x := σ b) (y := d) (by simpa using hdb), mul_zero]
-  · simp
-
 theorem conj_apply_hypSU {g X : hypSU h r ε} {σ : Equiv.Perm (HypIndex r ε)}
     (hg : IsLinePerm σ ((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K))
     (a b : HypIndex r ε) :
@@ -387,7 +365,7 @@ theorem conj_apply_hypSU {g X : hypSU h r ε} {σ : Equiv.Perm (HypIndex r ε)}
       ((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) (σ a) a *
         ((X : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) a b *
         (((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) (σ b) b)⁻¹ := by
-  rw [← conj_apply_of_isLinePerm hg]
+  rw [← CentralLiftSO.Sp.conj_apply_of_isLinePerm hg]
   rfl
 
 theorem conj_mem_hypUnitriangular {g X : hypSU h r ε} {σ : Equiv.Perm (HypIndex r ε)}

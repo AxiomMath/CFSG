@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocClass
 public import CFSG.Assembly.Defs
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocQ
+import Certificates.Kernel.S63K.I21111
 
 public section
 
@@ -53,7 +54,7 @@ theorem D4O.exists_comm {v : D} (hv : D4O v) :
   have hs : validR (mulR (mulR uGens[k]! locEQ.El[i]!) (mulR uGens[k]! locEQ.El[i]!)) = true :=
     validR_mulR (size_of_validR huy) huy
   have hrs := repE_mul (repE_mul hg hrep) (repE_mul hg hrep)
-  have hginv : (uGH k)⁻¹ = uGH k := inv_eq_of_mul_eq_one_right (uGens_hyp' k hk).2
+  have hginv : (uGH k)⁻¹ = uGH k := inv_eq_of_mul_eq_one_right (CertificateChecks.KernelS63.I21111.uGens_hyp' k hk).2
   have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
   have e : uGH k * v * (uGH k)⁻¹ * v⁻¹ = uGH k * v * (uGH k * v) := by
     rw [hginv, hvinv, mul_assoc (uGH k * v) (uGH k) v]

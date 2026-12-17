@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DWFldSymplectic
 public import CFSG.LargeExtraspecial.DWFldOrth
 public import CFSG.LargeExtraspecial.DWInsMain
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -26,8 +27,8 @@ theorem dw2FieldInput_of (h : DW2RootSL2Input) : DW2FieldInput := by
   · exact false_of_lieModel_POmegaPlus hf hX hD
   · exact false_of_lieModel_POmegaMinus hf hX hD
   · obtain ⟨F, _, _, hF, φ, hφ, g, hg⟩ := h X t f hf hexc hX D hD
-    have := charP_two_of_card_eq hF
-    obtain ⟨s, hs0, hs1⟩ := exists_ne_zero_ne_one_of_card hF hf
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
+    obtain ⟨s, hs0, hs1⟩ := burnsideI23x_exists_ne_zero_one hF hf
     exact not_isTransClass34_of_sl2 hD hs0 hs1 φ hφ hg
 
 end CFSG.LargeExtraspecial.DW

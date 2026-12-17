@@ -13,14 +13,6 @@ open scoped commutatorElement Pointwise
 
 section Abstract
 
-private theorem s15_semiBot_commutator_subgroupOf {X : Type*} [Group X] {B P Q : Subgroup X}
-    (hP : P ≤ B) (hQ : Q ≤ B) :
-    ⁅P.subgroupOf B, Q.subgroupOf B⁆ = (⁅P, Q⁆).subgroupOf B := by
-  apply Subgroup.map_injective B.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hP,
-    Subgroup.map_subgroupOf_eq_of_le hQ,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le hP hQ)]
-
 end Abstract
 
 section Concrete
@@ -54,7 +46,7 @@ theorem s15_semiBot_awHom_kappa (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
       (s15_Infra_le_v1Sub D.M V₀ V h.isElemAbelian L)
       ((s15Psi h (y : ↥(nBar D.M V₀ V h.isElemAbelian L))) w)
   have hg₀ : ((y : ↥(nBar D.M V₀ V h.isElemAbelian L)) : G) ∈ stabTil V₀ V :=
-    s15_Three_M_le_stabTil h
+    s16h_le_stabTil h
       (s15_Three_nBar_le_M h (y : ↥(nBar D.M V₀ V h.isElemAbelian L)).2)
   have hg₁ : ((y : ↥(nBar D.M V₀ V h.isElemAbelian L)) : G) ∈
       stabTil (v1Sub D.M V₀ V h.isElemAbelian L) V :=
@@ -175,7 +167,7 @@ theorem s15_semiBot_conj_mem_map_awHom (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
     rw [← hy, s15AWHom_apply]; rfl
   rw [haval]
   have hg₀ : (g : G) ∈ stabTil V₀ V :=
-    s15_Three_M_le_stabTil h (s15_Three_nBar_le_M h g.2)
+    s16h_le_stabTil h (s15_Three_nBar_le_M h g.2)
   have hbP' : (b : MulAut (Vtil V₀ V h.isElemAbelian)) ∈ P :=
     Subgroup.mem_subgroupOf.1 hbP
   have hnM : s15Psi h g ∈ Mbar D.M V₀ V h.isElemAbelian :=
@@ -243,7 +235,7 @@ theorem s15_semiBot_false_of_pair (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
       ((Q.subgroupOf (barSub V₀ V h.isElemAbelian L)).map (s15AWHom h1217 h)).map
         (s15AW h).subtype⁆ = ⊥ := by
     rw [← Subgroup.map_commutator, ← Subgroup.map_commutator,
-      s15_semiBot_commutator_subgroupOf hPL hQL, hPQ, Subgroup.bot_subgroupOf,
+      rcs_commutator_subgroupOf hPL hQL, hPQ, Subgroup.bot_subgroupOf,
       Subgroup.map_bot, Subgroup.map_bot]
   have hB : ⁅((Q.subgroupOf (barSub V₀ V h.isElemAbelian L)).map (s15AWHom h1217 h)).map
         (s15AW h).subtype,
@@ -252,7 +244,7 @@ theorem s15_semiBot_false_of_pair (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
       ((Q.subgroupOf (barSub V₀ V h.isElemAbelian L)).map (s15AWHom h1217 h)).map
         (s15AW h).subtype := by
     rw [← Subgroup.map_commutator, ← Subgroup.map_commutator,
-      s15_semiBot_commutator_subgroupOf hQL hQL, hQ]
+      rcs_commutator_subgroupOf hQL hQL, hQ]
   exact s15_semiBot_noTransv (s15_Three_wStar_exp h) hAB hB
     (s15_semiBot_commSub_top_map_awHom h1217 h hPL hWP)
     (s15_semiBot_commSub_top_map_awHom h1217 h hQL hWQ) ht

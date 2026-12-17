@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBRoots
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBCQ
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -57,7 +60,7 @@ theorem goodK_of_mem_tbL (hinv : letterInvCheck () = true) (hsyl : SylFact)
     rw [← hydef] at hgx
     have hy : y ∈ tbL := by
       rw [hydef]; exact tbL.mul_mem (tbL.mul_mem (tbL.inv_mem hg) hx) hg
-    have hy3 : y ^ 3 = 1 := by rw [hydef, conj_pow_inv, hx3]; group
+    have hy3 : y ^ 3 = 1 := by rw [hydef, Wreathed.BrauerWong.inv_conj_pow, hx3]; group
     have hy1 : y ≠ 1 := by
       intro h
       apply hx1
@@ -92,7 +95,7 @@ theorem goodK_of_mem_tbL (hinv : letterInvCheck () = true) (hsyl : SylFact)
     simpa [mul_assoc] using this
 
 theorem factorization_Gmat : (Nat.card Gmat).factorization 3 = 20 := by
-  have : Finite Gmat := finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hpos : Nat.card Gmat ≠ 0 := Nat.card_pos.ne'
   have h20 : 3 ^ 20 ∣ Nat.card Gmat := by
     rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder]
@@ -107,7 +110,7 @@ theorem factorization_Gmat : (Nat.card Gmat).factorization 3 = 20 := by
 theorem exists_conj_mem_tbL (h : SylFact) {x : Gmat} (hx : orderOf x = 3) :
     ∃ g : Gmat, g * x * g⁻¹ ∈ tbL := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite Gmat := finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨P⟩ : Nonempty (Sylow 3 tbL) := inferInstance
   have hPcard : Nat.card (P : Subgroup tbL) = 3 ^ 20 := by
     rw [P.card_eq_multiplicity, factorization_tbL h]
@@ -125,7 +128,7 @@ theorem goodK_of_pow_three (hinv : letterInvCheck () = true) (hsyl : SylFact)
     (hroots : rootsOK () = true) (hfib : ∀ k < 4, FibreRoots k) (ht3 : ∀ k < 4, tG k ^ 3 = 1)
     (hgood : ∀ c ∈ rootClaims, RootGood c) {x : Gmat} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) :
     GoodK x := by
-  have : Finite Gmat := finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hx : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   obtain ⟨g, hg⟩ := exists_conj_mem_tbL hsyl hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := by rw [conj_pow, hx3]; group

@@ -41,6 +41,8 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -70,20 +72,6 @@ theorem bitB_iff (s q : ℕ) : bitB s q = true ↔ s.testBit q = true := by
     exact Nat.and_one_is_mod _
   rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff, ← e, bitB]
   exact ⟨Nat.eq_of_beq_eq_true, fun h => by rw [h]; rfl⟩
-
-theorem testBit_set (s p q : ℕ) :
-    (Nat.lor s (Nat.shiftLeft 1 p)).testBit q = true ↔ s.testBit q = true ∨ q = p := by
-  have e : Nat.lor s (Nat.shiftLeft 1 p) = s ||| 2 ^ p := by
-    rw [← one_mul (2 ^ p), ← Nat.shiftLeft_eq]
-    rfl
-  rw [e, Nat.testBit_lor, Bool.or_eq_true, Nat.testBit_two_pow, decide_eq_true_iff]
-  exact or_congr Iff.rfl eq_comm
-
-theorem testBit_one_shiftLeft (p q : ℕ) : (Nat.shiftLeft 1 p).testBit q = true ↔ q = p := by
-  have e : Nat.shiftLeft 1 p = 2 ^ p := by
-    rw [← one_mul (2 ^ p), ← Nat.shiftLeft_eq]
-    rfl
-  rw [e, Nat.testBit_two_pow, decide_eq_true_iff, eq_comm]
 
 theorem fixPts_spec {A : ℕ → ℕ} {L c : ℕ} : ∀ {bs : List ℕ},
     List.rec (motive := fun _ => Bool) true

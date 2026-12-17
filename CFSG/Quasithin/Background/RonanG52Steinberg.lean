@@ -63,16 +63,18 @@ theorem higman_matrix :
   Matrix.toLin' (Matrix.vecMulVec vSt wSt)
 
 theorem St_eq_toLin' (g : Perm (Fin 6)) : St g = Matrix.toLin' (kronHom g) :=
-  LinearMap.ext fun x => (St_apply g x).trans (Matrix.toLin'_apply _ _).symm
+  LinearMap.ext fun x => (St_apply g x).trans (Matrix.mulVecLin_apply _ _).symm
 
 theorem sum_St_conj_P₂ :
     ∑ p ∈ pList.toFinset, St p ∘ₗ φSt ∘ₗ St p⁻¹ = LinearMap.id := by
   have h1 : ∀ p : Perm (Fin 6), St p ∘ₗ φSt ∘ₗ St p⁻¹ =
       Matrix.toLin' (kronHom p * Matrix.vecMulVec vSt wSt * kronHom p⁻¹) := by
     intro p
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, St_eq_toLin', St_eq_toLin', φSt, LinearMap.comp_assoc]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, St_eq_toLin', St_eq_toLin', φSt,
+      LinearMap.comp_assoc]
+    simp only [Matrix.toLin'_apply']
   simp only [h1]
-  rw [← map_sum, List.sum_toFinset _ pList_nodup, higman_matrix, Matrix.toLin'_one]
+  rw [← map_sum, List.sum_toFinset _ pList_nodup, higman_matrix, Matrix.toLin'_apply', Matrix.mulVecLin_one]
 
 section Transport
 
@@ -87,7 +89,7 @@ theorem sum_conj_transport_P₂ (ψ : (Fin 16 → ZMod 2) ≃ₗ[ZMod 2] V)
   obtain ⟨y, rfl⟩ := ψ.surjective x
   have h := LinearMap.congr_fun sum_St_conj_P₂ y
   simp only [LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.id_apply] at h ⊢
-  simp only [LinearEquiv.coe_coe, hψ, LinearEquiv.symm_apply_apply]
+  simp only [LinearEquiv.coe_toLinearMap, hψ, LinearEquiv.symm_apply_apply]
   rw [← map_sum, h]
 
 theorem projective_of_equiv_St (e : Representation.Equiv St τ) :

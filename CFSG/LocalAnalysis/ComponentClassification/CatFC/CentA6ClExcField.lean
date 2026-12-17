@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddExc
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Witness
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem a6_exc_field_false (hO : LieOrderFormulasInput) {t : StatedLieTag} {τ :
   obtain ⟨E⟩ := odd_field_component_equiv hp hp2 he hKe δ hδ hαg hα
     (X := ↥(fixedSubgroup α)) (MulEquiv.refl _) hDc
   have hk := card_fixSubfield_of_sq_pow hp he hKe δ hδ
-  have h3 := three_le_pow_of_odd_prime hp hp2 he
+  have h3 := three_le_prime_pow hp hp2 he
   have hadm : StatedLieAdmissible t 0 p e := by
     rcases htτ with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact ⟨hp, he, rfl, h3⟩

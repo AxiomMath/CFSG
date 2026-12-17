@@ -16,10 +16,6 @@ section CtA2a
 
 variable {G : Type} [Group G] [Finite G] (D : SPLNot1 G)
 
-private theorem Ict_le_L (hs : SPLSetup D.toSPLNot0) : D.Ict ≤ pLayerOf 2 D.Ct :=
-  CFSG.GH74.GLS.Stage1.Thm2.Recip.le_pLayerOf_of_isPCompIn_inf (s := D.z) (t := D.t)
-    hs.syl.z_inv (mem_centralizer_singleton_iff.mpr (z_comm_t' D hs)) (I_comp D hs)
-
 private theorem Aprime_norm (hs : SPLSetup D.toSPLNot0) {i : G} (hi : i ∈ D.Ict) {a : G}
     (ha : a ∈ pLayerOf 2 D.Ct ⊓ D.Act) : i * a * i⁻¹ ∈ pLayerOf 2 D.Ct ⊓ D.Act := by
   have hiL : i ∈ pLayerOf 2 D.Ct := Ict_le_L D hs hi

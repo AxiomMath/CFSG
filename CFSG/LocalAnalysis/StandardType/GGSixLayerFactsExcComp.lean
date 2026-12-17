@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.HighestRoot.CentChevalleyCenter
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -51,7 +52,7 @@ theorem commutator_componentRootSpan_eq {t : Kˣ} (ht : (t : K) ^ 2 ≠ 1) :
 theorem isQuasisimple_componentRootSpan_of_sq_ne_one {t : Kˣ} (ht : (t : K) ^ 2 ≠ 1) :
     CFSG.IsQuasisimple (componentRootSpan K χ i) := by
   have hperf : Group.IsPerfect (componentRootSpan K χ i) :=
-    LayerFacts.ggIsPerfect_of_commutator_eq (commutator_componentRootSpan_eq ht)
+    isPerfect_of_comm_eq (commutator_componentRootSpan_eq ht)
   obtain ⟨⟨α, hα⟩, rfl⟩ := Quotient.exists_rep i
   have : Nontrivial (componentRootSpan K χ ⟦⟨α, hα⟩⟧) := by
     refine (Subgroup.nontrivial_iff_ne_bot _).2 fun h => ?_

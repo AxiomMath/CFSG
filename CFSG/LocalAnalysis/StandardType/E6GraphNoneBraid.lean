@@ -106,15 +106,12 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneF4InnerVBasic
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Monster.B.Geometry.CoxeterWords
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -135,7 +132,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -185,13 +181,13 @@ public import CFSG.RankThree.PartTwo.Census.Exceptional.TrialityD4
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import CFSG.Timmesfeld.Outcome
+public import Certificates.Certificate7014
 
 public section
 
@@ -204,10 +200,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 section Generic
 
 variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
-
-theorem pinnedX_one_mul_self (α : Fin τ.rank → ℤ) :
-    pinnedX τ K α 1 * pinnedX τ K α 1 = 1 := by
-  rw [← pinnedX_add, CharTwo.add_self_eq_zero, pinnedX_zero]
 
 private theorem xUnit_yUnit_braid (i : Fin τ.rank) :
     xUnit τ K i 1 * yUnit τ K i 1 * xUnit τ K i 1 =
@@ -223,11 +215,11 @@ private theorem pinnedX_braid {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
   obtain ⟨w, j, rfl⟩ := isRoot_iff_exists_smul_single.1 hα
   set n := canonicalRep (coxeterSystem τ) K w
   have hx : pinnedX τ K (w • (Pi.single j 1 : Fin τ.rank → ℤ)) 1 = n * xUnit τ K j 1 * n⁻¹ := by
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.canonicalRep_conj_pinnedX_two
+    rw [← QuasithinUnique.K1.canonicalRep_conj_charTwo
       w (IsRoot.basis j) 1, pinnedX_single]
   have hy : pinnedX τ K (-(w • (Pi.single j 1 : Fin τ.rank → ℤ))) 1 = n * yUnit τ K j 1 * n⁻¹ := by
     rw [← smul_neg,
-      ← CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.canonicalRep_conj_pinnedX_two
+      ← QuasithinUnique.K1.canonicalRep_conj_charTwo
         w (IsRoot.neg (IsRoot.basis j)) (1 : K), pinnedX_neg_single]
   rw [hx, hy]
   have := xUnit_yUnit_braid (τ := τ) (K := K) j
@@ -241,13 +233,6 @@ end Generic
 section E6
 
 variable {L : Type} [Field L] [CharP L 2]
-
-omit [CharP L 2] in
-theorem commute_pinnedX {α β : Fin TwistTag.E6.tag.rank → ℤ}
-    (hα : IsRoot TwistTag.E6.tag α) (hβ : IsRoot TwistTag.E6.tag β)
-    (hne : α ≠ β) (hne' : α ≠ -β) (hnr : ¬ IsRoot TwistTag.E6.tag (α + β)) (c d : L) :
-    Commute (pinnedX TwistTag.E6.tag L α c) (pinnedX TwistTag.E6.tag L β d) :=
-  CFSG.RankThree.PartOne.commute_pinnedX_of_not_isRoot (Or.inr (Or.inl rfl)) hα hβ hne hne' hnr c d
 
 omit
   [CharP L 2]
@@ -293,8 +278,8 @@ theorem nRoot_mul_self {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot Twi
   rw [nRoot_eq' hα]
   set x := pinnedX TwistTag.E6.tag L α 1
   set y := pinnedX TwistTag.E6.tag L (-α) 1
-  have hx : x * x = 1 := pinnedX_one_mul_self _
-  have hy : y * y = 1 := pinnedX_one_mul_self _
+  have hx : x * x = 1 := SeitzReduction.EPilot.pinnedX_mul_self _
+  have hy : y * y = 1 := SeitzReduction.EPilot.pinnedX_mul_self _
   calc (y * x * y) * (y * x * y) = y * x * (y * y) * x * y := by group
     _ = y * (x * x) * y := by rw [hy, mul_one]; group
     _ = 1 := by rw [hx, mul_one, hy]
@@ -304,8 +289,8 @@ private theorem nRoot_conj {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot
       pinnedX TwistTag.E6.tag L (-α) 1 := by
   set x := pinnedX TwistTag.E6.tag L α 1
   set y := pinnedX TwistTag.E6.tag L (-α) 1
-  have hx : x * x = 1 := pinnedX_one_mul_self _
-  have hy : y * y = 1 := pinnedX_one_mul_self _
+  have hx : x * x = 1 := SeitzReduction.EPilot.pinnedX_mul_self _
+  have hy : y * y = 1 := SeitzReduction.EPilot.pinnedX_mul_self _
   have hb : x * y * x = y * x * y := pinnedX_braid hα
   have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
   have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
@@ -322,8 +307,8 @@ theorem nRoot_ne {α β : Fin TwistTag.E6.tag.rank → ℤ}
     (hne : α ≠ β) (hne' : α ≠ -β) (hp : ¬ IsRoot TwistTag.E6.tag (α + β))
     (hm : ¬ IsRoot TwistTag.E6.tag (α + -β)) : nRoot (L := L) α ≠ nRoot β := by
   intro h
-  have c1 := commute_pinnedX (L := L) hα.1 hβ hne hne' hp 1 1
-  have c2 := commute_pinnedX (L := L) hα.1 (IsRoot.neg hβ) hne' (by rw [neg_neg]; exact hne) hm 1 1
+  have c1 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (E := L) hα.1 hβ hne hne' hp 1 1
+  have c2 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (E := L) hα.1 (IsRoot.neg hβ) hne' (by rw [neg_neg]; exact hne) hm 1 1
   have hc : Commute (nRoot (L := L) β) (pinnedX TwistTag.E6.tag L α 1) :=
     ((c1.symm.mul_left c2.symm).mul_left c1.symm)
   have h1 := nRoot_conj (L := L) hα.1

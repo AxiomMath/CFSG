@@ -37,7 +37,7 @@ theorem qTwo_gen2
         J.map (MulAut.conj n).toMonoidHom := by
   intro y K' hnbr hA
   obtain ⟨hM⟩ := qTwoNbr_recognition hG hm hL hEn hFrameL hFm hLB hPJ hTCJ hnbr hA
-  exact qTwoNbr_gen hM (qTwoNbr_comp_transport hM) (qTwoNbr_fourBlock hM)
+  exact qTwoNbrH_K_le_joinSup hM (qTwoNbr_comp_transport hM) (qTwoNbr_fourBlock hM)
     (qTwoNbr_normalTransport hG.1.1.1.2.1 hM)
 
 end CFSG.StandardType.QTwo

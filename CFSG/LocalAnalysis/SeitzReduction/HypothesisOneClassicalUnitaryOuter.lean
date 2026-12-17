@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearDelt
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearOuter
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIUnitaryRigid
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenUnitaryComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,7 +18,6 @@ open Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial UnitaryHigher
   CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.Assembly.LowTwoRank (StatedSp)
-open CFSG.ComponentClassification.RankTwoHypIIY (eq_one_or_eq_of_mem_zpowers)
 open CFSG.ComponentClassification.UnbalancingLocal.EvenUnitaryComponents
   (conj_injective_primeFormP)
 open CFSG.ComponentClassification.RankTwoHypIIUnitary (exists_fixed_gram
@@ -69,7 +69,7 @@ theorem involutionCriterion_primeFormFieldHom_of_perfect (hn : 3 ≤ n)
       ((C : Matrix (Fin n) (Fin n) K) = 1 ∧ n = 2 * r + 1))
     (σ : K ≃+* K) (hσ : ∀ x, σ x = h.bar x) :
     InvolutionCriterion (primeFormFieldHom h hC σ) := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have := h.finite
   have : CharP K 2 := h.charP
@@ -108,7 +108,7 @@ theorem involutionCriterion_primeFormFieldHom_of_perfect (hn : 3 ≤ n)
 theorem involutionCriterion_primeFormFieldHom_five_two (hf : f = 1) {C : GL (Fin 5) K}
     (hC : IsPrimeFormGram C) (hC1 : (C : Matrix (Fin 5) (Fin 5) K) = 1) (σ : K ≃+* K)
     (hσ : ∀ x, σ x = h.bar x) : InvolutionCriterion (primeFormFieldHom h hC σ) := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have := h.finite
   have : CharP K 2 := h.charP
@@ -185,7 +185,7 @@ theorem mul_self_eq_one_of_fixedRestrict_eq_one {σ : K ≃+* K} (hσ : ∀ x, �
     rw [pow_two]
     change σ (σ x) = x
     rw [hσ, hσ, h.bar_bar]
-  rcases eq_one_or_eq_of_mem_zpowers hσ2 (mem_zpowers_of_fixedRestrict_eq_one h hσ hφ) with
+  rcases mem_zpowers_of_sq hσ2 (mem_zpowers_of_fixedRestrict_eq_one h hσ hφ) with
     rfl | rfl
   · exact mul_one 1
   · rw [← pow_two, hσ2]
@@ -194,7 +194,7 @@ theorem involutionCriterion_primeFormFieldHom_of_even (hn : 4 ≤ n) (heven : Ev
     (hnf : ¬(n = 4 ∧ f = 1)) {C : GL (Fin n) K} (hC : IsPrimeFormGram C)
     (hC1 : (C : Matrix (Fin n) (Fin n) K) = 1) (σ : K ≃+* K) (hσ : ∀ x, σ x = h.bar x) :
     InvolutionCriterion (primeFormFieldHom h hC σ) := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have := h.finite
   have : CharP K 2 := h.charP

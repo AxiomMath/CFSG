@@ -46,14 +46,6 @@ theorem usup_ne_bot (hC : CentHyp (puAmalgam h.le)) {α β : Vtx (puAmalgam h.le
   rw [heq]
   exact stab_le_normalizer_qv _ α
 
-omit [Fintype F] hφ in
-theorem card_usup_eq_of_edge {α β δ ρ : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
-    (hαβ : (puAmalgam h.le).treeGraph.Adj α β) (hδ : IsMVtx _ δ)
-    (hδρ : (puAmalgam h.le).treeGraph.Adj δ ρ) :
-    Nat.card ↥(Usup (puAmalgam h.le) δ ρ) = Nat.card ↥(Usup (puAmalgam h.le) α β) := by
-  obtain ⟨g, rfl, rfl⟩ := exists_smul_edge_of_isMVtx _ hα hαβ hδ hδρ
-  rw [usup_smul, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 theorem critR_eq_usup_of_card (hC : CentHyp (puAmalgam h.le)) {α α' : Vtx (puAmalgam h.le)}
     (hc : IsCritical (puAmalgam h.le) α α')
     (hq : Nat.card ↥(Usup (puAmalgam h.le) α' (geo _ α' α 1)) = Fintype.card F) :
@@ -131,7 +123,7 @@ theorem qv_le_normalizer_usup {α β : Vtx (puAmalgam h.le)}
     (hαβ : (puAmalgam h.le).treeGraph.Adj α β) :
     Qv (puAmalgam h.le) β ≤
       Subgroup.normalizer (Usup (puAmalgam h.le) α β : Set (puAmalgam h.le).Universal) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   have hgα : g • α = α := (mem_stab _).mp (qv_le_stab_of_adj _ hαβ.symm hg)
   have hgβ : g • β = β := (mem_stab _).mp (qv_le_stab _ β hg)
   rw [← usup_smul, hgα, hgβ]
@@ -210,11 +202,6 @@ section Normal
 
 variable {G : Type*} [Group G]
 
-theorem conjCl_le_of_le_normalizer {H K N : Subgroup G} (hKN : K ≤ N)
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) : conjCl H K ≤ N :=
-  iSup₂_le fun _ hg => (Subgroup.map_mono hKN).trans
-    (map_conj_eq_of_mem_normalizer (hHN hg)).le
-
 end Normal
 
 section Crit
@@ -246,7 +233,7 @@ theorem not_commutator_conjCl_le_zm (hC : CentHyp (puAmalgam h.le))
   rw [xm_eq_zm h hfull hα, stab_eq_ltil_sup_qv h hfull hα]
   refine sup_le (le_normalizer_sup_of_commutator_le
     ((ltil_le_stab h α).trans (stab_le_normalizer_zm _ α)) (hγL.trans le_sup_right)) ?_
-  refine le_normalizer_sup ?_ ((qv_le_stab _ α).trans (stab_le_normalizer_zm _ α))
+  refine A1a.le_normalizer_sup ?_ ((qv_le_stab _ α).trans (stab_le_normalizer_zm _ α))
   exact (qv_le_stab_of_dist_le_two _ h.hyp20 hα hd2.le).trans (stab_le_normalizer_zm _ _)
 
 theorem commutator_conjCl_le_dloc_of_le (hC : CentHyp (puAmalgam h.le))
@@ -305,7 +292,7 @@ theorem commutator_conjCl_le_dloc_of_le (hC : CentHyp (puAmalgam h.le))
   set V' := conjCl (stab (puAmalgam h.le) γ) (ZM (puAmalgam h.le) α') with hV'
   set C := ⁅Subgroup.zpowers x, V'⁆ with hCdef
   have hV'γ : V' ≤ Vv (puAmalgam h.le) γ :=
-    conjCl_le_of_le_normalizer (by
+    L441.conjCl_le_of_le_normalizer' (by
         rw [← zv_of_isMVtx _ hα']
         exact zv_le_vv h (by rw [SimpleGraph.dist_comm]; exact hdα'γ.le))
       (stab_le_normalizer_vv h γ)

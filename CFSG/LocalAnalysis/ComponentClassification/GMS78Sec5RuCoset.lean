@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuInvol
+import CFSG.Certificates.Kernel.GMS78RuSoundS
 
 public section
 
@@ -71,10 +72,10 @@ theorem mem_invList {r : Lin8} (hr : r ∈ glList) (h2 : ∀ s, linApply r (linA
   have hne : r ≠ linId := by
     rintro rfl
     obtain ⟨s, hs⟩ := h1
-    exact hs (RuSimCode.linApply_linId s)
+    exact hs (KC.GMS.Snd.linApply_id s)
   have hcomp : linComp r r = linId := by
     refine lin8_ext fun t => ?_
-    rw [RuSimCode.linApply_linComp, h2, RuSimCode.linApply_linId]
+    rw [RuSimCode.linApply_linComp, h2, KC.GMS.Snd.linApply_id]
   simp [hne, hcomp]
 
 theorem fin8_xor_cancel_pair : ∀ a b : Fin 8, a ^^^ b ^^^ a ^^^ b = 0 := by
@@ -203,7 +204,7 @@ theorem exists_comm_mem (hNC : normalizer (R : Set G) ⊓ centralizer (gmsA L T 
       exact mul_mem hx2 (hM.normA y hyN _ (inv_mem hx2))
     have h1 := (hM.ker _ (mul_mem (hxR' k hk) hk)).mpr hmem
     rw [hM.mul _ (hxR' k hk) _ hk, hxR k hk] at h1
-    exact RuQCode.nat_eq_of_xor_eq_zero h1
+    exact Nat.eq_of_xor_eq_zero h1
   have hfixB : maskApply (adMat RuQCode.tvB) (μ k) = μ k := by
     have e1 : k * (y * k * y⁻¹) = x * y ^ 2 * x⁻¹ * (y ^ 2)⁻¹ := by
       rw [hkdef, pow_two]
@@ -213,7 +214,7 @@ theorem exists_comm_mem (hNC : normalizer (R : Set G) ⊓ centralizer (gmsA L T 
       exact mul_mem (hM.normA x hxN _ hy2) (inv_mem hy2)
     have h1 := (hM.ker _ (mul_mem hk (hyR' k hk))).mpr hmem
     rw [hM.mul _ hk _ (hyR' k hk), hyR k hk] at h1
-    exact (RuQCode.nat_eq_of_xor_eq_zero h1).symm
+    exact (Nat.eq_of_xor_eq_zero h1).symm
   obtain ⟨n, hn, hn₁, hn₂⟩ := RuQCode.exists_image_eq_of_commute RuQCode.tvB_mem RuQCode.tvA_mem
     (Ne.symm RuQCode.tvA_ne_tvB) RuQCode.linComp_tvA_tvB.symm (hM.lt k hk) hfixB hfixA
   obtain ⟨w, hw, rfl⟩ := hM.surj n hn

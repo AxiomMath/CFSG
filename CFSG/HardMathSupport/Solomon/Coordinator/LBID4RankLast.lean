@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LBID4RankWitt
 public import CFSG.HardMathSupport.Solomon.Coordinator.LBID4RankSplit
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -105,7 +107,7 @@ theorem exists_hyperbolic_partner {R : Submodule K V} (hR : NDeg Q R) {r : V} (h
   have hr''R : (polar Q r r')⁻¹ • r' ∈ R := R.smul_mem _ hr'R
   generalize (polar Q r r')⁻¹ • r' = r'' at h1 hr''R
   refine ⟨r'' - Q r'' • r, R.sub_mem hr''R (R.smul_mem _ hrR), ?_, ?_⟩
-  · rw [q_sub, q_smul, hQr, polar_smul_right, polar_comm _ r'' r, h1, smul_eq_mul]
+  · rw [q_sub, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQr, polar_smul_right, polar_comm _ r'' r, h1, smul_eq_mul]
     ring
   · rw [polar_sub_right, polar_smul_right, h1, polar_self_eq, hQr, smul_eq_mul]
     ring
@@ -115,7 +117,7 @@ theorem q_sub_three_eq_zero {x y₀ y₁ y₂ : V} (a b c : K) (hx : Q x = 0) (h
     (h1 : Q y₁ = 0) (h2 : Q y₂ = 0) (hx0 : polar Q x y₀ = 0) (hx1 : polar Q x y₁ = 0)
     (hx2 : polar Q x y₂ = 0) (h01 : polar Q y₀ y₁ = 0) (h02 : polar Q y₀ y₂ = 0)
     (h12 : polar Q y₁ y₂ = 0) : Q (x - a • y₀ - b • y₁ - c • y₂) = 0 := by
-  simp only [q_sub, q_smul, polar_sub_left, polar_smul_left, polar_smul_right, hx, h0, h1, h2,
+  simp only [q_sub, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_sub_left, polar_smul_left, polar_smul_right, hx, h0, h1, h2,
     hx0, hx1, hx2, h01, h02, h12, smul_eq_mul]
   ring
 
@@ -216,7 +218,7 @@ theorem exists_frame_last_split (hB : (polarBilin Q).Nondegenerate)
       ((lastPlane F0 F1 F2).smul_mem _ hr₂R)⟩
   · rw [q_add, hQr, hQr₂, hrr₂]
     ring
-  · rw [q_add, q_smul, q_smul, hQr, hQr₂, polar_smul_left, polar_smul_right, hrr₂, smul_eq_mul,
+  · rw [q_add, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQr, hQr₂, polar_smul_left, polar_smul_right, hrr₂, smul_eq_mul,
       smul_eq_mul]
     linear_combination hω3
   · simp only [polar_add_left, polar_add_right, polar_smul_right, hrr, hrr₂, hr₂r, hr₂r₂,

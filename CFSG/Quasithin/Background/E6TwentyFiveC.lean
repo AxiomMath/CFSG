@@ -48,7 +48,7 @@ theorem apply_eq_of_mem_factor {s : ℕ} {Y : Fin s → Subgroup (MulAut W)}
         have hc := hYcomm i j hij y hy z hz
         show y * z * y⁻¹ = z
         rw [hc, mul_inv_cancel_right]
-    have h1 := Asc81c.commSub_map_conj (Y j) y
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj (Y j) y
     rw [hYj, hVi j] at h1
     have h2 : y v ∈ (Vs j).map y.toMonoidHom := ⟨v, hv, rfl⟩
     rw [← h1] at h2
@@ -327,7 +327,7 @@ theorem e625SLeTwo_of (hLie : E625SLeTwoLie) : E625SLeTwo := by
       rfl
     have hkerk : ¬ p ∣ Nat.card ↥(Bk ⊓ Subgroup.centralizer (V : Set G)) := by
       have hgC : (g : G) ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-        B2F.le_normalizer_centralizer le_rfl hgN
+        B6.le_normalizer_centralizer le_rfl hgN
       have heq : Bk ⊓ Subgroup.centralizer (V : Set G) =
           (B ⊓ Subgroup.centralizer (V : Set G)).map (MulAut.conj (g : G)).toMonoidHom := by
         ext x
@@ -552,7 +552,7 @@ theorem e625SLeTwo_of (hLie : E625SLeTwoLie) : E625SLeTwo := by
     (hfixo i₁ i₂ (Ne.symm hi₂₁) P₁ hP₁N hP₁Y a₁ ha₁P)
     (hnotfix i₂ P₂ hP₂N hP₂Y hP₂C a₂ ha₂P ha₂1)
   have h4 : CFSG.Open.pRank p (Subgroup.normalizer (U : Set G)) ≤ 2 :=
-    (A1b.pRank_le_evenRank hp hp2 ⟨U, hU.2.1, hV2.to_le hU.1, rfl⟩).trans h.qtke.2.2
+    (RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 ⟨U, hU.2.1, hV2.to_le hU.1, rfl⟩).trans h.qtke.2.2
   omega
 
 end Main

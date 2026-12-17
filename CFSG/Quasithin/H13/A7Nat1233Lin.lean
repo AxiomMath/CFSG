@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A7Nat1233LinB51
 public import CFSG.Quasithin.H13.A7Nat1233LinCover
 public import CFSG.Quasithin.H13.A7Nat1233LinCode
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -87,7 +89,7 @@ theorem insp1233KLin_of (h1222 : Stmt12_2_2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   set W := omegaOneCenterOf (pCoreOf 2 (K ⊔ hyp.Q)) with hWdef
-  have hWe : IsElemAbelian 2 W := B2F.isElemAbelian_omegaOneCenterOf _
+  have hWe : IsElemAbelian 2 W := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have : IsMulCommutative ↥W := hWe.1
   obtain ⟨hKW, hVKW, hker, hirr, hnat, h20⟩ :=
     lin_alt8 h1222 hC27 h51 hyp hS hzV hz1 hzZ hC28 hK hlt hTK hKM hVK h4 hWdef
@@ -115,9 +117,9 @@ theorem insp1233KLin_of (h1222 : Stmt12_2_2)
     rwa [← this]
   have hzfix : (⟨z, hVW hzV⟩ : ↥W) ∈ fixV Ks := by
     intro x hx
-    obtain ⟨g, hgK, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hx
+    obtain ⟨g, hgK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     apply Subtype.ext
-    rw [QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     have hgz : (g : G) * z = z * g := mem_centralizer_singleton_iff.1 (hKH hgK)
     show (g : G) * z * (g : G)⁻¹ = z
     rw [hgz, mul_inv_cancel_right]
@@ -129,7 +131,7 @@ theorem insp1233KLin_of (h1222 : Stmt12_2_2)
   obtain ⟨π, Φ, hπs, hΦ⟩ :=
     LinCover.exists_mulEquiv_coreMod_eight hW2 hnat inf_le_left hirr.2.2.1 hZ1
   have hπb : Function.Bijective π := hπs.bijective_of_nat_card_le (by
-    rw [h20, card_alternatingGroup1527d 8 (by norm_num)]
+    rw [h20, Vol2.Ch10.SecA.card_alt 8 (by norm_num)]
     norm_num [Nat.factorial])
   set ψ := MulEquiv.ofBijective π hπb with hψ
   have hψπ : ∀ y, π (ψ.symm y) = y := fun y => ψ.apply_symm_apply y
@@ -217,7 +219,7 @@ theorem insp1233KLin_of (h1222 : Stmt12_2_2)
     exact (mem_normalizer_iff.1 (hKzV k₇.2) _).1 huV
   obtain ⟨σ, hσA, hσS, s₀, hs₀, hσs₀⟩ :=
     LinCode.exists_translation_permMod hS16 hjS hSev hγ₇o hgS
-  obtain ⟨g, hgK, hg⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 (π ⟨σ, hσA⟩).2
+  obtain ⟨g, hgK, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (π ⟨σ, hσA⟩).2
   have hπσ : π ⟨σ, hσA⟩ = InternalSec.autOnHom hKW ⟨g, hgK⟩ := by
     apply Subtype.ext
     rw [← hg]

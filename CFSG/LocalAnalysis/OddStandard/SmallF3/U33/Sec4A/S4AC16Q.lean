@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,16 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem c16N_comm_mul_of_abelian {A : Subgroup G} {t : G}
-    (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hAt : ∀ f ∈ A, ⁅f, t⁆ ∈ A)
-    {a b : G} (ha : a ∈ A) (hb : b ∈ A) : ⁅a * b, t⁆ = ⁅a, t⁆ * ⁅b, t⁆ := by
-  have hbA : ⁅b, t⁆ ∈ A := hAt b hb
-  have haA : ⁅a, t⁆ ∈ A := hAt a ha
-  have hconj : a * ⁅b, t⁆ * a⁻¹ = ⁅b, t⁆ := by
-    rw [hA a ha (⁅b, t⁆) hbA, mul_assoc, mul_inv_cancel, mul_one]
-  rw [commutatorElement_mul_left_eq_conj_mul, hconj]
-  exact (hA (⁅a, t⁆) haA (⁅b, t⁆) hbA).symm
 
 theorem c16_norm_onto [Finite G] {Y K : Subgroup G} {t : G}
     (hY : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a) (hKY : K ≤ Y) (hcomm : ∀ f ∈ Y, ⁅f, t⁆ ∈ K)
@@ -34,7 +25,7 @@ theorem c16_norm_onto [Finite G] {Y K : Subgroup G} {t : G}
         simp
       map_mul' := fun a b => by
         apply Subtype.ext
-        exact c16N_comm_mul_of_abelian hY (fun f hf => hKY (hcomm f hf)) a.2 b.2 }
+        exact c16_comm_mul_of_abelian hY (fun f hf => hKY (hcomm f hf)) a.2 b.2 }
   have hcard_ker : Nat.card φ.ker = Nat.card K := by
     apply Nat.card_congr
     refine

@@ -73,7 +73,7 @@ theorem invol_of_commuting (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hqq 
       blockEmb K p f 4 2 0 (by norm_num) b * (g * blockEmb K p f 4 2 0 (by norm_num) l * g⁻¹) =
         (g * blockEmb K p f 4 2 0 (by norm_num) l * g⁻¹) * blockEmb K p f 4 2 0 (by norm_num) b) :
     suMat (g * rootInvSU K p f (by norm_num : 2 ≤ 4) * g⁻¹) = BD 1 (-1) := by
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hK9 : Nat.card K = 9 := by rw [hK, hqq]; norm_num
   set θ : Su K p f 2 →* Su K p f 4 :=
     (MulAut.conj g).toMonoidHom.comp (blockEmb K p f 4 2 0 (by norm_num)) with hθ
@@ -148,7 +148,7 @@ theorem y1c : Y1cStmt := by
   have hqq : (3 : ℕ) ^ 1 = 3 := by norm_num
   have hq3 : (3 : ℕ) ^ 1 % 4 = 3 := by norm_num
   have h2 : (2 : GaloisField 3 (2 * 1)) ≠ 0 :=
-    CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+    RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨g₁, hg₁⟩ := (mem_longRootSetU_iff (K := GaloisField 3 (2 * 1)) (p := 3) (f := 1)
     (by norm_num : 2 ≤ 4)).mp hR
   obtain ⟨g₂, hg₂⟩ := (mem_longRootSetU_iff (K := GaloisField 3 (2 * 1)) (p := 3) (f := 1)

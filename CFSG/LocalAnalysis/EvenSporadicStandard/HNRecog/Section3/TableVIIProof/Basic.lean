@@ -11,32 +11,18 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] {a z : G}
 
-theorem tableVII_orderOf_of_isConj_a (h : IsF5Type a z) {x : G} (hx : IsConj a x) :
-    orderOf x = 2 := by
-  obtain ⟨c, hc⟩ := hx
-  rw [← SemiconjBy.orderOf_eq (c : G) hc, h.orderOf_a]
-
-theorem tableVII_orderOf_of_isConj_z (h : IsF5Type a z) {x : G} (hx : IsConj z x) :
-    orderOf x = 2 := by
-  obtain ⟨c, hc⟩ := hx
-  rw [← SemiconjBy.orderOf_eq (c : G) hc, h.orderOf_z]
-
-theorem tableVII_sq_of_isConj_a (h : IsF5Type a z) {x : G} (hx : IsConj a x) : x ^ 2 = 1 := by
-  rw [← tableVII_orderOf_of_isConj_a h hx]
-  exact pow_orderOf_eq_one x
-
 private theorem tableVII_basic_z_sq (h : IsF5Type a z) : z ^ 2 = 1 := by
   rw [← h.orderOf_z]
   exact pow_orderOf_eq_one z
 
 theorem tableVII_mem_Gx_of_orb2A (h : IsF5Type a z) {x t : G} (hx : IsConj a x)
     (ht : t ∈ orb2A a x) : t ∈ Gx x :=
-  mem_Gx_of_isConj_mul (tableVII_sq_of_isConj_a h (IsConj.refl a)) (tableVII_basic_z_sq h) hx
+  mem_Gx_of_isConj_mul (lines_sq_eq_one h (IsConj.refl a)) (tableVII_basic_z_sq h) hx
     ht.1 (Or.inl ht.2)
 
 theorem tableVII_mem_Gx_of_orb2B (h : IsF5Type a z) {x t : G} (hx : IsConj a x)
     (ht : t ∈ orb2B a z x) : t ∈ Gx x :=
-  mem_Gx_of_isConj_mul (tableVII_sq_of_isConj_a h (IsConj.refl a)) (tableVII_basic_z_sq h) hx
+  mem_Gx_of_isConj_mul (lines_sq_eq_one h (IsConj.refl a)) (tableVII_basic_z_sq h) hx
     ht.1 (Or.inr ht.2)
 
 theorem tableVII_star (h : IsF5Type a z) (hPar : ParityFacts a z) (hT5 : TableVFacts a z)
@@ -44,9 +30,9 @@ theorem tableVII_star (h : IsF5Type a z) (hPar : ParityFacts a z) (hT5 : TableVF
     t ∈ orb2A a a ∩ orb2A a c ∨ t ∈ orb2B a z a ∩ orb2B a z c := by
   obtain ⟨hca, hcne, hodd, -⟩ := hc
   obtain ⟨hta, htc'⟩ := mem_Gxy.1 htc
-  have ha2 : a ^ 2 = 1 := tableVII_sq_of_isConj_a h (IsConj.refl a)
-  have hc2 : c ^ 2 = 1 := tableVII_sq_of_isConj_a h hca
-  have ht2 : t ^ 2 = 1 := tableVII_sq_of_isConj_a h ht
+  have ha2 : a ^ 2 = 1 := lines_sq_eq_one h (IsConj.refl a)
+  have hc2 : c ^ 2 = 1 := lines_sq_eq_one h hca
+  have ht2 : t ^ 2 = 1 := lines_sq_eq_one h ht
   have haa : a * a = 1 := by rw [← pow_two, ha2]
   have hat : Commute a t := mem_Gx.1 hta
   have hne : t ≠ a := by
@@ -75,7 +61,7 @@ theorem tableVII_star (h : IsF5Type a z) (hPar : ParityFacts a z) (hT5 : TableVF
   have hbase : t ∈ tab5Base a := ⟨ht, by rw [hord]; exact even_two⟩
   have hconj : IsConj (a * t) (c * t) := by
     by_contra hnc
-    have hev := hPar.even_of_not_conj c t hca (tableVII_orderOf_of_isConj_a h ht) htc hnc
+    have hev := hPar.even_of_not_conj c t hca (perp_orderOf_of_isConj_a h ht) htc hnc
     exact (Nat.not_even_iff_odd.2 hodd) hev
   obtain ⟨i, hi⟩ := hT5.partition.cover t hbase
   fin_cases i

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.RankThree.PartTwo.KFacts.K73Lines
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.RankThree.Asc83Table.E9
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -124,12 +126,6 @@ theorem exists_mem_of_fixed_of_pow_three {A : Subgroup G}
     rw [← hAD]
     exact (le_sup_right : D ≤ A ⊔ D) (Subgroup.mem_zpowers _)
   exact ⟨d, d.2, hdAmem, hdq⟩
-
-theorem mulAut_pow_apply_eq {S : Type*} [Group S] {φ : MulAut S} {x : S} (hx : φ x = x)
-    (n : ℕ) : (φ ^ n) x = x := by
-  induction n with
-  | zero => rw [pow_zero, MulAut.one_apply]
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hx, ih]
 
 theorem mem_zpowers_of_thetaQuotMulAut_eq_one {A : Subgroup G} {c a : G}
     (hyp : Sec8.Hyp81 G A c L a) {y : G} (hy : y ∈ Subgroup.normalizer (L : Set G))
@@ -332,7 +328,7 @@ theorem exists_mem_inducedAutHom_eq_conj_of_fixed {A : Subgroup G} {c a : G} {R 
     intro y hy
     obtain ⟨i, j, hij⟩ := hA y hy
     have h1 : inducedAutHom L e ⟨y, hAL hy⟩ x = x := by
-      rw [hij, MulAut.mul_apply, mulAut_pow_apply_eq hσx, mulAut_pow_apply_eq hBx]
+      rw [hij, MulAut.mul_apply, Quasithin.F112Crit.autPow_apply_eq hσx, Quasithin.F112Crit.autPow_apply_eq hBx]
     rw [inducedAutHom_apply, MulAut.congr_apply, MulEquiv.trans_apply,
       MulEquiv.trans_apply] at h1
     have h2 := congrArg e.symm h1

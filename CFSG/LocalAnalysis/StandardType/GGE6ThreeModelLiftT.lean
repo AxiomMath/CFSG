@@ -121,11 +121,6 @@ theorem exists_tFrame (h3 : 3 ∣ 2 ^ n + 1) {g : ModGL Tag.E6 Ω} (hL : IsLang 
   · intro i
     exact (Classical.choose_spec (exists_nb_lift hn hK σ hσ Fr hFr h3 hL i)).2
 
-private theorem mulAut_conj_apply' {R : Type} [Group R] (φ : MulAut R) (r : R) :
-    φ * MulAut.conj r * φ⁻¹ = MulAut.conj (φ r) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 private theorem twE6_weylElt_conj_zetaVec {ζ : Ωˣ} (hζ : ζ ^ 3 = 1)
     (i : Fin 6) (x : Fin Tag.E6.rank → ZMod 3) :
     weylElt Tag.E6 Ω i 1 * rootDiagUnit Tag.E6 (zetaVec ζ hζ x) *
@@ -150,32 +145,6 @@ private theorem rgrpConjAut_baseChange (c : ↥(graphFixedRootGroup TwistTag.E6 
     rfl
   rw [← h1, rgrpConjAut_apply_baseChange]
   exact RecipeExcLang.twConj_of_mem_C0 σ c
-
-private theorem baseChange_rgrpConjAut (x : ↥(TwistedDiag.Rgrp Ω Fr))
-    (c : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) :
-    baseChangeGL (τ := Tag.E6) (algebraMap K Ω)
-        ((((rgrpConjAut hn hK σ hσ Fr hFr x c :
-            ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) : ModGL TwistTag.E6.tag K) :
-          ModGL Tag.E6 K)) =
-      (x : ModGL Tag.E6 Ω) *
-        baseChangeGL (τ := Tag.E6) (algebraMap K Ω)
-          (((c : ModGL TwistTag.E6.tag K) : ModGL Tag.E6 K)) *
-        (x : ModGL Tag.E6 Ω)⁻¹ := by
-  set w := (twInndiagEquivRgrp hn hK σ hσ Fr hFr).symm x with hw
-  have hxw : twInndiagEquivRgrp hn hK σ hσ Fr hFr w = x := MulEquiv.apply_symm_apply _ _
-  let xT : ModGL TwistTag.E6.tag Ω := (x : ModGL Tag.E6 Ω)
-  have hvalT : baseChangeGL (algebraMap K Ω) (w : ModGL TwistTag.E6.tag K) = xT := by
-    change baseChangeGL (algebraMap K Ω) (w : ModGL TwistTag.E6.tag K) = (x : ModGL Tag.E6 Ω)
-    rw [← hxw]
-    exact (twInndiagEquivRgrp_apply hn hK σ hσ Fr hFr w).symm
-  show baseChangeGL (algebraMap K Ω)
-      (((rgrpConjAut hn hK σ hσ Fr hFr x c :
-          ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) : ModGL TwistTag.E6.tag K)) =
-    xT * baseChangeGL (algebraMap K Ω) (c : ModGL TwistTag.E6.tag K) * xT⁻¹
-  rw [show rgrpConjAut hn hK σ hσ Fr hFr x = RecipeExcLang.twConj K σ w from rfl]
-  rw [RecipeExcLang.coe_twConj]
-  rw [map_mul, map_mul, map_inv]
-  rw [hvalT]
 
 theorem tFrame_weyl (h3 : 3 ∣ 2 ^ n + 1) {g : ModGL Tag.E6 Ω} (hL : IsLang Fr g) {ζ : Ωˣ} (hζ : ζ ^ 3 = 1)
     (_hζo : orderOf ζ = 3) {D : FrameData ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)}
@@ -325,7 +294,7 @@ theorem tFrame_weyl (h3 : 3 ∣ 2 ^ n + 1) {g : ModGL Tag.E6 Ω} (hL : IsLang Fr
       rw [map_mul, map_inv]
       rw [show MulAut.conj (D.ad x (D.nb i)) =
           D.ad x * MulAut.conj (D.nb i) * (D.ad x)⁻¹ from
-        (mulAut_conj_apply' (D.ad x) (D.nb i)).symm]
+        (mul_conj_mul_inv (D.ad x) (D.nb i)).symm]
       rw [show MulAut.conj (D.nb i) *
             (D.ad x * MulAut.conj (D.nb i) * (D.ad x)⁻¹)⁻¹ =
           MulAut.conj (D.nb i) * D.ad x * (MulAut.conj (D.nb i))⁻¹ * (D.ad x)⁻¹ by group,

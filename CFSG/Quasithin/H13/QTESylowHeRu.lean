@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.QTESylowJ2
 public import CFSG.Quasithin.H13.LocDblOddHe
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.Quasithin.H13.LocDblRuCheck
+import Certificates.Kernel.He7030.Final
+import Certificates.Kernel.Ru7032.Cover
 
 public section
 
@@ -135,7 +137,7 @@ open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.Sporadic.He CFSG.Quasithin.H13.Lo
 theorem he_overgroups :
     ∃ R : Subgroup J, Nat.card R = 2 ^ 10 ∧ ¬ 2 ∣ R.index ∧
       ∀ Y : Subgroup J, R ≤ Y → Y ≠ ⊤ → ∃ v ∈ [138240, 138240, 21504], Nat.card Y ∣ v := by
-  have hb : OddIndexBound ↥J [138240, 138240, 21504] := oddIndexBound_He_group
+  have hb : OddIndexBound ↥J [138240, 138240, 21504] := KD.He7030.oddIndexBound_He_groupK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥J) 2 (n := 10)
     (by rw [card_J]; norm_num)
@@ -184,7 +186,7 @@ open CFSG.Sporadic.Ru.Native (ruData)
 theorem ru_overgroups :
     ∃ R : Subgroup (J ruData), Nat.card R = 2 ^ 14 ∧ ¬ 2 ∣ R.index ∧
       ∀ Y : Subgroup (J ruData), R ≤ Y → Y ≠ ⊤ → ∃ v ∈ [245760, 344064], Nat.card Y ∣ v :=
-  ⟨RuCov.ruS, RuCert.ru_S_card, by rw [RuCert.ru_S_index]; decide, RuCert.ru_over_dvd⟩
+  ⟨RuCov.ruS, KD.Ru7032.card_S, by rw [RuCert.ru_S_index]; decide, RuCert.ru_over_dvd⟩
 
 theorem ru_orders_not_dvd : ∀ v ∈ [245760, 344064], ∀ q : ℕ, q.Prime → 5 ≤ q →
     ¬ 2 ^ 14 * q ^ 2 ∣ v := by

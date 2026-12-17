@@ -391,7 +391,7 @@ theorem exists_eq_zeroBlock_of_isComponentOf
       exact mul_comm_of_offDiag_eq_zero
         (fun x y hxy => hypBlock_zeroCoords_eq_one_of_empty (ε := ε) hε hS (hJle' hu).2 hxy)
         (fun x y hxy => hypBlock_zeroCoords_eq_one_of_empty (ε := ε) hε hS (hJle' hv).2 hxy)
-    exact LinSemisimple.false_of_isQuasisimple_of_commute hJ.2.2 hcomm
+    exact RootPlaneA.false_of_isQuasisimple_of_comm hJ.2.2 hcomm
   refine ⟨S, hSne, ?_⟩
   have hQ := isQuasisimple_hypBlock_zeroCoords (h := h) hp hpq hε hSne
   have hJeq : J = hypBlock h (zeroCoords (ε := ε) S) :=

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxThreeCent
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxEightJ
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveN
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxTwoA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem inf_centralizer_le_zpowers_of_three [Finite X]
     (hto : orderOf t = 2) (htQ : t ∈ Q) (hst : s * t = t * s)
     (hgC : ∀ y : X, y * s = s * y → g * y * g⁻¹ ∈ H)
     (hd4 : ∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-      6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card)
+      6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card)
     (hxs : x * s = s * x) (hxC : ∀ y ∈ Q, y * s = s * y → x * y = y * x) {a : ℕ}
     (hxa : orderOf x = 3 ^ a) (hψx : ρ ⟨g * x * g⁻¹, hHN (hgC x hxs)⟩ ≠ 1) :
     Q ⊓ centralizer ({s} : Set X) ≤ zpowers t := by
@@ -74,7 +75,7 @@ theorem inf_centralizer_le_zpowers_of_three [Finite X]
       fun y => hHN (hgC y ((hyC y).mp y.2).2)
   let φC : ↥C →* Perm (Fin 9) := ρ.comp ι
   have hφC : ∀ y : ↥C, φC y = ρ ⟨g * y * g⁻¹, hHN (hgC y ((hyC y).mp y.2).2)⟩ := fun y => rfl
-  have hφ6 : ∀ y : ↥C, y ≠ 1 → 6 ≤ (φC y).support.card := by
+  have hφ6 : ∀ y : ↥C, y ≠ 1 → 6 ≤ (φC y).supportFinset.card := by
     intro y hy1
     rw [hφC]
     exact hd4 y ((hyC y).mp y.2).1 ((hyC y).mp y.2).2 (fun h => hy1 (Subtype.ext h)) _
@@ -84,7 +85,7 @@ theorem inf_centralizer_le_zpowers_of_three [Finite X]
     rw [MonoidHom.mem_ker] at hy
     by_contra hy1
     have h1 := hφ6 y hy1
-    rw [hy, Perm.support_one, Finset.card_empty] at h1
+    rw [hy, Perm.supportFinset_one, Finset.card_empty] at h1
     omega
   have hYu : φC.range ≤ centralizer ({u} : Set (Perm (Fin 9))) := by
     rintro _ ⟨y, rfl⟩
@@ -100,7 +101,7 @@ theorem inf_centralizer_le_zpowers_of_three [Finite X]
       _ = g * (x * (y : X)) * g⁻¹ := by rw [h1]
       _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
   have hY2 : IsPGroup 2 φC.range := hC2.of_equiv (MonoidHom.ofInjective hinj)
-  have hY6 : ∀ z ∈ φC.range, z ≠ 1 → 6 ≤ z.support.card := by
+  have hY6 : ∀ z ∈ φC.range, z ≠ 1 → 6 ≤ z.supportFinset.card := by
     rintro _ ⟨y, rfl⟩ hz
     exact hφ6 y (fun h => hz (by rw [h, map_one]))
   have hYcard := card_le_two_of_centralizer_three hu3 hYu hY2 hY6
@@ -136,10 +137,10 @@ theorem signalizerNineEightKernelCentralizerInput_holds
       (mem_centralizer_iff.mpr fun y hy => ((hyC y).mp hy).2)
   set B := C ⊔ zpowers s with hBdef
   have hB2 : IsPGroup 2 B :=
-    hC2.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self hs2) (zpowers_le.mpr hsNC)
+    hC2.to_sup_of_normal_left' (isPGroup_two_zpowers_of_mul_self hs2) (zpowers_le.mpr hsNC)
   have hBN : B ≤ normalizer (M : Set X) := sup_le hCN (zpowers_le.mpr (hHN hsH))
   set σ := ρ ⟨s, hHN hsH⟩ with hσdef
-  have h8 : σ.support.card = 8 := card_support_eq_eight_of_mem_alternatingGroup hρs2 h5 hsA
+  have h8 : σ.supportFinset.card = 8 := card_support_eq_eight_of_mem_alternatingGroup hρs2 h5 hsA
   have hbB : ∀ b : Perm (Fin 9), b * σ = σ * b →
       ∀ (y : X) (hy : y ∈ B), b * ρ ⟨y, hBN hy⟩ = ρ ⟨y, hBN hy⟩ * b := by
     intro b hbσ
@@ -176,7 +177,7 @@ theorem signalizerNineEightKernelCentralizerInput_holds
       rw [hxk, hρx₁]
   set σ₀ : Perm (Fin 9) := SixGen.permOf [(0, 1), (2, 3), (4, 5), (6, 7)] with hσ₀def
   have hσ₀2 : σ₀ * σ₀ = 1 := by decide
-  have hσ₀8 : σ₀.support.card = 8 := by decide
+  have hσ₀8 : σ₀.supportFinset.card = 8 := by decide
   have hct : σ.cycleType = σ₀.cycleType := by
     rw [SixGen.cycleType_of_mul_self (k := 4) hρs2 (by norm_num) h8,
       SixGen.cycleType_of_mul_self (k := 4) hσ₀2 (by norm_num) hσ₀8]
@@ -192,7 +193,7 @@ theorem signalizerNineEightKernelCentralizerInput_holds
   have hc₁A : c₁ ∈ alternatingGroup (Fin 9) := by rw [Perm.mem_alternatingGroup]; decide
   have hc₂A : c₂ ∈ alternatingGroup (Fin 9) := by rw [Perm.mem_alternatingGroup]; decide
   have hc₁₂ : c₁ * c₂ * (c₁ * c₂) = 1 := by decide
-  have hc₁₂4 : (c₁ * c₂).support.card = 4 := by decide
+  have hc₁₂4 : (c₁ * c₂).supportFinset.card = 4 := by decide
   have hconj : ∀ c : Perm (Fin 9), c ^ 3 = 1 → c ≠ 1 → c * σ₀ = σ₀ * c →
       c ∈ alternatingGroup (Fin 9) → π * c * π⁻¹ ∈ alternatingGroup (Fin 9) ∧
         π * c * π⁻¹ * σ = σ * (π * c * π⁻¹) ∧ orderOf (π * c * π⁻¹) = 3 := by
@@ -212,16 +213,16 @@ theorem signalizerNineEightKernelCentralizerInput_holds
     rw [show π * (c₁ * c₂) * π⁻¹ * (π * (c₁ * c₂) * π⁻¹) =
       π * (c₁ * c₂ * (c₁ * c₂)) * π⁻¹ by group, hc₁₂]
     group
-  have hb₁₂4 : (π * (c₁ * c₂) * π⁻¹).support.card = 4 := by
-    rw [Perm.card_support_conj]
+  have hb₁₂4 : (π * (c₁ * c₂) * π⁻¹).supportFinset.card = 4 := by
+    rw [Perm.card_supportFinset_conj]
     exact hc₁₂4
   obtain ⟨x₁, hx₁M, hx₁B, ⟨a₁, hx₁a⟩, hx₁ρ⟩ := hlift _ hb₁A hb₁σ hb₁3
   obtain ⟨x₂, hx₂M, hx₂B, ⟨a₂, hx₂a⟩, hx₂ρ⟩ := hlift _ hb₂A hb₂σ hb₂3
   have hxs : ∀ x ∈ centralizer (B : Set X), x * s = s * x := fun x hx =>
-    (mem_centralizer_iff.mp hx s (mem_sup_right (mem_zpowers s))).symm
+    (mem_centralizer_iff.mp hx s (Subgroup.mem_sup_right (mem_zpowers s))).symm
   have hxC : ∀ x ∈ centralizer (B : Set X), ∀ y ∈ Q, y * s = s * y → x * y = y * x :=
     fun x hx y hyQ hys =>
-      (mem_centralizer_iff.mp hx y (mem_sup_left ((hyC y).mpr ⟨hyQ, hys⟩))).symm
+      (mem_centralizer_iff.mp hx y (Subgroup.mem_sup_left ((hyC y).mpr ⟨hyQ, hys⟩))).symm
   have hto : orderOf t = 2 := S₀.pair.1.1
   have hCt : centralizer ({t} : Set X) ≤ H := hCQ t htQ hto
   have hts : t = g * s * g⁻¹ := by rw [← hgs]; group
@@ -274,7 +275,7 @@ theorem signalizerNineEightKernelCentralizerInput_holds
       exact orderOf_eq_one_iff.mp hj
     · rw [hj, pow_succ] at hodd
       exact absurd hodd (by simp [Nat.odd_mul])
-  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).support.card = 4 := by rw [hfρ, hb₁₂4]
+  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).supportFinset.card = 4 := by rw [hfρ, hb₁₂4]
   have hfs : f * s = s * f := hxs f hfB
   have hft : g * f * g⁻¹ * t = t * (g * f * g⁻¹) := by
     rw [hts]

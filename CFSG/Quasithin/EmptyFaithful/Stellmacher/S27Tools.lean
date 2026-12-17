@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasFin
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,15 +14,6 @@ open CFSG.Open Equiv
 section Index
 
 variable {G : Type*} [Group G]
-
-theorem relIndex_inf_eq_relIndex_sup {K Q : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (Q : Set G)) :
-    (K ⊓ Q).relIndex K = Q.relIndex (K ⊔ Q) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hK
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hK
-  rw [Subgroup.inf_relIndex_left]
-  exact Nat.card_congr
-    (QuotientGroup.quotientInfEquivProdNormalizerQuotient K Q hK).toEquiv
 
 end Index
 
@@ -143,24 +136,13 @@ end Odd
 
 section Perm5
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  rw [Nat.card_perm] at h
-  have e : Nat.card (Fin 5) = 5 := by simp
-  rw [e, show Nat.factorial 5 = 120 from rfl] at h
-  omega
-
-theorem card_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, show Nat.card (Fin 5) = 5 by simp]
-  rfl
-
 theorem perm5_eq_top_of_normal_of_card_eight (K P : Subgroup (Perm (Fin 5))) [K.Normal]
     (hPK : P ≤ K) (hP : Nat.card P = 8) : K = ⊤ := by
   have hK : K ≠ ⊥ := by
     rintro rfl
     rw [le_bot_iff.mp hPK, Subgroup.card_bot] at hP
     omega
-  have h60 : 60 ∣ Nat.card K := card_alternatingGroup_five ▸
+  have h60 : 60 ∣ Nat.card K := card_alternatingGroup_fin_five ▸
     Subgroup.card_dvd_of_le (CFSG.Quasithin.F53.normal_ge_alt5 K hK)
   have h8 : 8 ∣ Nat.card K := hP ▸ Subgroup.card_dvd_of_le hPK
   have h120 : Nat.card K ∣ 120 := card_perm_five ▸ Subgroup.card_subgroup_dvd_card K

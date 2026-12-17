@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34QaFacts
 public import CFSG.RankThree.GF2n.Tim79a34Lemma13
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -76,7 +78,7 @@ theorem strothCaseI_false {M V Q P H : Subgroup G} {n : ℕ}
     have hu1 : ((Additive.toMul (ψ w₁) : ↥(wOf V H)) : G) ≠ 1 :=
       fun h => hw₀ (hinj w₁ 0 (h.trans h0.symm))
     have ha1 : cfg.aG ≠ 1 := fun h => cfg.ne (hinj a 0 (h.trans h0.symm))
-    have heq := l13_eq_of_natCard_two hVW
+    have heq := eq_of_card_two hVW
       (Subgroup.mem_inf.mpr ⟨huV, (Additive.toMul (ψ w₁)).2⟩)
       (Subgroup.mem_inf.mpr ⟨qpCfg_aG_mem_V cfg, (Additive.toMul (ψ a)).2⟩) hu1 ha1
     exact hw₁a (hinj w₁ a heq)

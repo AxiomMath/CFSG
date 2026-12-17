@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPrimeSylowFixed
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairHullRegularComplement
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiScalar
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem exists_conj_mem_of_isSylowOf {ℓ : ℕ} [Fact ℓ.Prime] {H S : Subgrou
   obtain ⟨P, hP⟩ := hz.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H P PH
   have hmem : g * ⟨a, haH⟩ * g⁻¹ ∈ (PH : Subgroup H) := by
-    rw [← hg, coe_smul_sylow']
+    rw [← hg, Glauberman.sylow_smul_subgroup_eq_map_conj]
     exact ⟨⟨a, haH⟩, hP (Subgroup.mem_zpowers _), rfl⟩
   refine ⟨g, g.2, ?_⟩
   rw [← hPH]
@@ -256,7 +257,7 @@ theorem exists_scalar_lift_of_exclusion
       exact orderOf_map_dvd ρ _
   have hRh2 : IsPGroup r (rightConjugate Rg g⁻¹) := (R.isPGroup.map H.subtype).map _
   have hRhH : rightConjugate Rg g⁻¹ ≤ H := fun w hw => by
-    rw [mem_rightConjugate_iff', inv_inv] at hw
+    rw [ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem, inv_inv] at hw
     have := H.mul_mem (H.mul_mem hgH ((Subgroup.map_subtype_le _) hw)) (H.inv_mem hgH)
     rwa [show g * (g⁻¹ * w * g) * g⁻¹ = w by group] at this
   have hAH : Subgroup.zpowers a' ≤ H := Subgroup.zpowers_le.mpr ha'H
@@ -280,7 +281,7 @@ theorem exists_scalar_lift_of_exclusion
   refine ⟨g⁻¹, H.inv_mem hgH, Subgroup.zpowers a', Subgroup.zpowers_le.mpr ha'JX, inferInstance,
     by rw [Nat.card_zpowers, ha'ord], Subgroup.zpowers_le.mpr ?_, hfixA, ?_⟩
   · refine Subgroup.mem_normalizer_iff.mpr fun w => ?_
-    rw [mem_rightConjugate_iff', mem_rightConjugate_iff', inv_inv,
+    rw [ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem, ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem, inv_inv,
       show g⁻¹ * (a' * w * a'⁻¹) * g =
         (c * x₀) ^ v * (g⁻¹ * w * g) * ((c * x₀) ^ v)⁻¹ by rw [ha'def]; group]
     exact Subgroup.mem_normalizer_iff.mp haN _

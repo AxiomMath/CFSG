@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3DichComm
 public import CFSG.ClassicalInvolution.Q3.TL3S8Std
 public import CFSG.ClassicalInvolution.Asc77.AscThmABasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -44,7 +45,7 @@ theorem mem_centralizer_layer_of_mem_center {A : Subgroup Y} (hA : CFSG.IsCompon
     by_cases hKA : K = A
     · subst hKA
       exact (hz y hy)
-    · exact (AscThmA.mul_comm_of_ne hK hA hKA hy hzA)
+    · exact (LocalAnalysis.GLTheoremA.commute_of_comp_ne hK hA hKA hy hzA)
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy))
@@ -140,16 +141,6 @@ theorem TightDatum.commute_of_normal_two (hd : TightDatum R S t) {N : Subgroup Y
   rw [hcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
   exact this
 
-theorem q8_cases (x : QuaternionGroup 2) :
-    x = 1 ∨ x = QuaternionGroup.a 2 ∨ x * x = QuaternionGroup.a 2 := by
-  revert x
-  decide
-
-theorem q8_central_sq : QuaternionGroup.a 2 * QuaternionGroup.a 2 = (1 : QuaternionGroup 2) := by
-  decide
-
-theorem q8_a2_ne : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by decide
-
 theorem q8_pair :
     (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.a 1 = QuaternionGroup.a 2 ∧
     (QuaternionGroup.xa 0 : QuaternionGroup 2) * QuaternionGroup.xa 0 = QuaternionGroup.a 2 ∧
@@ -161,11 +152,11 @@ theorem TightDatum.q8_center (hd : TightDatum R S t) (e : ↥(S : Subgroup R) �
     (((e.symm (QuaternionGroup.a 2) : ↥(S : Subgroup R)) : ↥R) : Y) = t := by
   set u : ↥(S : Subgroup R) := e.symm (QuaternionGroup.a 2) with hu
   have hu2 : u * u = 1 := by
-    rw [hu, ← map_mul, q8_central_sq, map_one]
+    rw [hu, ← map_mul, q8_a2_sq, map_one]
   have hu1 : u ≠ 1 := by
     rw [hu]
     intro h
-    exact q8_a2_ne (by simpa using congrArg e h)
+    exact q8_ne (by simpa using congrArg e h)
   have hord : orderOf (((u : ↥R) : Y)) = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · rw [pow_two]

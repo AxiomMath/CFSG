@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Layer
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieRes
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -11,10 +14,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Sol
   CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.UniquenessMaximal
   CFSG.HardMathSupport.Dickson.Sec6.I923
 
-theorem isQuasisimple_of_open_up34 {Q : Type} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨h.1⟩, h.2, exists_not_comm_of_quasisimple h⟩
-
 theorem exists_component_of_isLThreeFour {S : Type} [Group S] [Finite S] {β : MulAut S}
     (hβ : PerfectInLayer β) {I : Subgroup S} (hI : GLAPComponent 3 (fixSubgroup β) I)
     (hT : IsLThreeFour (barOf 3 I)) :
@@ -22,9 +21,9 @@ theorem exists_component_of_isLThreeFour {S : Type} [Group S] [Finite S] {β : M
   have hle : I ≤ GLALayer (fixSubgroup β) := hβ I hI.1 (glaPComponent_perfect hI)
   obtain ⟨hcomp, -⟩ := glaPComponent_isComponent_of_le_layer hI hle
   refine ⟨hcomp, ?_⟩
-  have hq : CFSG.IsQuasisimple ↥I := isQuasisimple_of_open_up34 hcomp.2.2
+  have hq : CFSG.IsQuasisimple ↥I := Quasithin.E2.isQuasisimple_of_open hcomp.2.2
   obtain ⟨hsimp, hnab⟩ := isSimpleGroup_of_isLThreeFour hT
-  have hZ : Subgroup.center (barOf 3 I) = ⊥ := up34_center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center (barOf 3 I) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   set N : Subgroup ↥I := GLAPPrimeCore 3 ↥I with hN
   have hNn : N.Normal := GLAPPrimeCore.normal 3 ↥I
   have hNZ : N ≤ Subgroup.center ↥I := by
@@ -56,7 +55,7 @@ theorem exists_component_of_isLThreeFour {S : Type} [Group S] [Finite S] {β : M
     rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hz'
     exact hz'
   have hNeq : N = Subgroup.center ↥I := le_antisymm hNZ hZN
-  exact IsLThreeFour.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hNeq) hT
+  exact I28_8.isLThreeFour_of_equiv (QuotientGroup.quotientMulEquivOfEq hNeq) hT
 
 theorem noL34Layer_of_components {S : Type} [Group S] [Finite S] {β : MulAut S}
     (hβ : PerfectInLayer β)

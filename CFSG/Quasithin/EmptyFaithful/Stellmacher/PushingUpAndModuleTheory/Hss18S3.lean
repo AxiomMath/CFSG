@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS3L30
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S3Vertex
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModSecIrred
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -70,7 +71,7 @@ theorem hss18S3_holds (G : Type) [Group G] [Finite G] :
   set B : Subgroup (Perm (Fin 3)) := (A.subgroupOf X).map θ with hB
   have hAX : A ≤ X := hA.1.trans h.le_self
   have hBcard : Nat.card B = (A ⊓ pCoreOf 2 X).relIndex A := by
-    rw [hB, card_map_subgroupOf_eq_relIndex θ hker hAX, Subgroup.inf_relIndex_left]
+    rw [hB, card_map_subgroupOf_eq θ hker hAX, Subgroup.inf_relIndex_left]
   have hBne : B ≠ ⊥ := by
     intro h1
     apply hAQ

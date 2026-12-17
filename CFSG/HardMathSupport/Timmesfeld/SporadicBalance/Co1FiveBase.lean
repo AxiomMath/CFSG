@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.AbelianSylow
 public import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public import Certificates.Data.CFSGNative.Timmesfeld.Co1Five
 public import Certificates.Certificate13671
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +61,7 @@ theorem hB_all (hG : GOK) :
 
 theorem hT0 (hG : GOK) :
     GLAPPrimeCoreOf 5 (Subgroup.centralizer ((A0 hG : Subgroup ↥GA) : Set ↥GA)) = ⊥ := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   obtain ⟨hbot, hcard⟩ := leaf_bot hG (τ := 0) (by norm_num)
   have hr : leafR.getD 0 0 = 1 := rfl
   rw [hr, mul_one] at hcard
@@ -78,11 +80,11 @@ theorem hT0 (hG : GOK) :
 
 theorem oPrimeCoreTrivialAt_GA (hG : GOK) :
     OPrimeCoreTrivialAt 5 ↥GA := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   intro s hs
   obtain ⟨c, a, hca⟩ := fusion_exists hG s hs
   refine (gLAPPrimeCoreOf_centralizer_conj c s).1 ?_
-  have hs' : orderOf (c * s * c⁻¹) = 5 := by rw [orderOf_conj_eq, hs]
+  have hs' : orderOf (c * s * c⁻¹) = 5 := by rw [Monster.GMS.orderOf_conj_aux, hs]
   rw [hca] at hs' ⊢
   exact gLAPPrimeCoreOf_eq_bot_of_elemAbelian Nat.prime_five (A0_elemAbelian hG)
     (⟨_, rfl⟩ : φ hG (Multiplicative.ofAdd a) ∈ A0 hG) hs' (hB_all hG) (hT0 hG)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalTraceZeroAction
+public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Reflection
 
 public noncomputable section
 

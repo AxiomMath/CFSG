@@ -90,7 +90,7 @@ theorem sec53b_card_QB_inf_Wt_sp (h34 : Stroth34Statement)
       Nat.card_congr (Equiv.subtypeEquivRight fun e => (hVsub_mem e).symm)
     have hQcard : Nat.card ↥(Vt M (LB M Q B) B Z t) =
         Nat.card Z * Nat.card (M₀.img (Vt M (LB M Q B) B Z t)) :=
-      M₀.card_eq hVQ sec39_Z_le_Vt
+      M₀.card_eq hVQ aux_Z_le_Vt
     have hVcard' : Nat.card ↥Vsub = Nat.card Z ^ (2 * m) := by
       rw [hVcardImg]
       refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_
@@ -118,7 +118,7 @@ theorem sec53b_card_QB_inf_Wt_sp (h34 : Stroth34Statement)
         exact ⟨hx, hxB⟩
     have hinfimg : M₀.img ((Q ⊓ QB B) ⊓ Vt M (LB M Q B) B Z t) =
         M₀.img (Q ⊓ QB B) ⊓ M₀.img (Vt M (LB M Q B) B Z t) :=
-      quadModel_img_inf M₀ (le_inf hc.Z_le_Q hc.Z_le_QB.1) sec39_Z_le_Vt inf_le_left hVQ
+      quadModel_img_inf M₀ (le_inf hc.Z_le_Q hc.Z_le_QB.1) aux_Z_le_Vt inf_le_left hVQ
     have hset : ∀ e, e ∈ U ⊓ Vsub ↔ e ∈ M₀.img (Vt M (LB M Q B) B Z t ⊓ QB B) := by
       intro e
       rw [Submodule.mem_inf, hUmem, hVsub_mem, hsetV]
@@ -134,7 +134,7 @@ theorem sec53b_card_QB_inf_Wt_sp (h34 : Stroth34Statement)
       have h1 : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB B) =
           Nat.card Z * Nat.card (M₀.img (Vt M (LB M Q B) B Z t ⊓ QB B)) :=
         M₀.card_eq ((inf_le_left : Vt M (LB M Q B) B Z t ⊓ QB B ≤ _).trans hVQ)
-          (le_inf sec39_Z_le_Vt hc.Z_le_QB.1)
+          (le_inf aux_Z_le_Vt hc.Z_le_QB.1)
       rw [hVQB] at h1
       refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_
       rw [← h1, ← pow_succ', show 2 * m - 1 + 1 = 2 * m by omega]

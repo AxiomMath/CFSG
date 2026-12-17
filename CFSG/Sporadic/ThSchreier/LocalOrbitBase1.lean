@@ -15,6 +15,7 @@ public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import Certificates.Data.CFSGNative.Th.Certificate
 public import CFSG.Sporadic.Th.Max3.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 @[expose] public section
 
@@ -29,7 +30,7 @@ theorem smul_toVec {R : Array V4} {g : J} (hR : IsRows R g⁻¹) (v : V4) :
 
 theorem inv_smul_mem_of_finite {g : J} {S : Set RowV} (hS : S.Finite) (h : ∀ v ∈ S, g • v ∈ S)
     {v : RowV} (hv : v ∈ S) : g⁻¹ • v ∈ S :=
-  CFSG.Sporadic.Th.inv_smul_mem_of_subset_of_finite hS h v hv
+  CFSG.inv_smul_mem_of_finite hS h v hv
 
 theorem localX_mem_H : localX ∈ localH := Subgroup.subset_closure (Set.mem_insert _ _)
 

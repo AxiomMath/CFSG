@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,24 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 namespace F6
 
 variable {D : Type*} [Group D] [Finite D] {G₁ G₂ : Subgroup D}
-
-omit [Finite D] in
-theorem mem_normalizer_conj {S : Subgroup D} {t g : D}
-    (h : t⁻¹ * g * t ∈ Subgroup.normalizer (S : Set D)) :
-    g ∈ Subgroup.normalizer ((S.map (MulAut.conj t).toMonoidHom : Subgroup D) : Set D) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    refine ⟨(t⁻¹ * g * t) * s * (t⁻¹ * g * t)⁻¹,
-      (Subgroup.mem_normalizer_iff.mp h s).mp hs, by group⟩
-  · rintro ⟨s, hs, hsx⟩
-    refine ⟨(t⁻¹ * g * t)⁻¹ * s * (t⁻¹ * g * t), ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ h) s).mp hs
-      simpa using this
-    · calc t * ((t⁻¹ * g * t)⁻¹ * s * (t⁻¹ * g * t)) * t⁻¹ = g⁻¹ * (t * s * t⁻¹) * g := by group
-        _ = x := by rw [hsx]; group
 
 theorem eq_bot_of_le_pCoreOf_of_normalizes (h : IsGoldschmidtTriple G₁ G₂)
     (hQ : Open.pCore 2 D = ⊥) {D₂ : Subgroup D} (hD₂ : IsSylowIn 3 D₂ G₂) {S : Subgroup D}
@@ -47,7 +32,7 @@ theorem eq_bot_of_le_pCoreOf_of_normalizes (h : IsGoldschmidtTriple G₁ G₂)
   obtain ⟨a, ha⟩ := exists_card_inf_eq h
   have hD₂card : Nat.card D₂ = 3 := by
     rw [hD₂.card_eq, card_right h, ha, Nat.factorization_mul (by norm_num) (by positivity),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
       Nat.Prime.factorization Nat.prime_two]
     simp
   have hD₂Q : D₂ ≤ Subgroup.normalizer (Q₂ : Set D) := hD₂.le.trans hQn
@@ -65,7 +50,7 @@ theorem eq_bot_of_le_pCoreOf_of_normalizes (h : IsGoldschmidtTriple G₁ G₂)
     exact Subgroup.eq_bot_of_card_eq _ hk
   set M := D₂ ⊔ Q₂ with hMdef
   have hMcard : Nat.card M = 3 * Nat.card Q₂ := by
-    have h1 := A4.relIndex_sup_eq_of_le_normalizer' (D := Q₂) (T := D₂) hD₂Q
+    have h1 := relIndex_sup_of_le_normalizer_ctl (D := Q₂) (T := D₂) hD₂Q
     have h2 := Subgroup.relIndex_mul_card (H := Q₂) (K := D₂ ⊔ Q₂)
     have h3 := Subgroup.relIndex_mul_card (H := Q₂) (K := D₂)
     rw [inf_eq_left.mpr le_sup_right, h1] at h2
@@ -119,7 +104,7 @@ theorem eq_bot_of_le_pCoreOf_of_normalizes (h : IsGoldschmidtTriple G₁ G₂)
   have hnormR : ∀ g : D, (g ∈ Subgroup.normalizer (S : Set D) ∧
       t⁻¹ * g * t ∈ Subgroup.normalizer (S : Set D)) →
       g ∈ Subgroup.normalizer (R : Set D) :=
-    fun g hg => mem_normalizer_sup hg.1 (mem_normalizer_conj hg.2)
+    fun g hg => mem_normalizer_sup' hg.1 (mem_normalizer_map_conj_of_mem_normalizer hg.2)
   have htR : t ∈ Subgroup.normalizer (R : Set D) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, hR, Subgroup.map_sup]
     change St ⊔ St.map (MulAut.conj t).toMonoidHom = S ⊔ St
@@ -178,7 +163,7 @@ theorem eq_bot_of_characteristic (h : IsGoldschmidtTriple G₁ G₂) (hQ : Open.
   obtain ⟨D₂, hD₂, -⟩ := exists_isSylowIn_ge 3 (H := G₂) bot_le
     (IsPGroup.of_card (n := 0) (by simp))
   refine eq_bot_of_le_pCoreOf_of_normalizes h hQ hD₂ hS ?_ hSn
-  have h1 := normalizer_le_normalizer_map_of_characteristic (S.subgroupOf (pCoreOf 2 G₂))
+  have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map (S.subgroupOf (pCoreOf 2 G₂))
   rw [Subgroup.map_subgroupOf_eq_of_le hS] at h1
   exact hD₂.le.trans ((le_normalizer_pCoreOf 2 G₂).trans h1)
 
@@ -195,7 +180,7 @@ theorem normal_sup_pCoreOf (h : IsGoldschmidtTriple G₁ G₂) [hXn : X.Normal]
     (hL₁ : twoResidual G₁ ≤ X) : (X ⊔ pCoreOf 2 G₂).Normal := by
   rw [← Subgroup.normalizer_eq_top_iff, ← top_le_iff, ← sup_eq_top_of_twoResidual_le h hL₁]
   refine sup_le (le_sup_left.trans Subgroup.le_normalizer) fun g hg => ?_
-  exact mem_normalizer_sup ((Subgroup.normalizer_eq_top_iff.mpr hXn).ge (Subgroup.mem_top g))
+  exact mem_normalizer_sup' ((Subgroup.normalizer_eq_top_iff.mpr hXn).ge (Subgroup.mem_top g))
     (le_normalizer_pCoreOf 2 G₂ hg)
 
 theorem isSylowTwoOf_pCoreOf_sup (h : IsGoldschmidtTriple G₁ G₂) [hXn : X.Normal]
@@ -410,7 +395,7 @@ theorem f6_13_three (h : IsGoldschmidtTriple G₁ G₂) (hQ : Open.pCore 2 D = �
   obtain ⟨a3, ha3⟩ := exists_card_inf_eq h
   have hD₂card : Nat.card D₂ = 3 := by
     rw [hD₂.card_eq, card_right h, ha3, Nat.factorization_mul (by norm_num) (by positivity),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
       Nat.Prime.factorization Nat.prime_two]
     simp
   obtain ⟨d, hdD, hd1⟩ : ∃ d ∈ D₂, d ≠ 1 := by
@@ -538,7 +523,7 @@ theorem f6_14 (h : IsGoldschmidtTriple G₁ G₂)
     Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (le_normalizer_twoResidual ⊤))
   have hcomm : ∀ {G : Subgroup D}, ⁅pCoreOf 2 G, twoResidual G⁆ = ⊥ := by
     intro G
-    exact commutator_eq_bot_of_odd (X := twoResidual ⊤) (twoResidual_mono le_top) hL
+    exact commutator_eq_bot_of_odd (X := twoResidual ⊤) (E1.twoResidual_mono le_top) hL
   have hcent : ∀ {G : Subgroup D}, twoResidual G ≤
       Subgroup.centralizer (pCoreOf 2 G : Set D) := by
     intro G l hl
@@ -577,7 +562,7 @@ theorem f6_14 (h : IsGoldschmidtTriple G₁ G₂)
     exact le_bot_iff.mp this
   have hQ₁n : Q₁ ≤ Subgroup.normalizer (Q₂ : Set D) := hQ₁T.trans (hTn inf_le_right)
   have hcard : Nat.card ↥(Q₁ ⊔ Q₂) = Nat.card Q₁ * Nat.card Q₂ := by
-    have h1 := A4.relIndex_sup_eq_of_le_normalizer' (D := Q₂) (T := Q₁) hQ₁n
+    have h1 := relIndex_sup_of_le_normalizer_ctl (D := Q₂) (T := Q₁) hQ₁n
     have h2 := Subgroup.relIndex_mul_card (H := Q₂) (K := Q₁ ⊔ Q₂)
     have h3 := Subgroup.relIndex_mul_card (H := Q₂) (K := Q₁)
     rw [inf_eq_left.mpr le_sup_right, h1] at h2
@@ -647,3 +632,84 @@ theorem f6_14 (h : IsGoldschmidtTriple G₁ G₂)
 end F6
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.St84.Setup
+open CFSG.Quasithin
+open CFSG.Quasithin.F6 (sqClosure sqClosure_le normalizer_le_normalizer_sqClosure)
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem sqClosure_eq_bot_iff {A : Subgroup G} :
+    sqClosure A = ⊥ ↔ ∀ x ∈ A, x ^ 2 = 1 := by
+  constructor
+  · intro h x hx
+    have hmem : x ^ 2 ∈ sqClosure A := Subgroup.subset_closure ⟨x, hx, rfl⟩
+    rwa [h, Subgroup.mem_bot] at hmem
+  · intro h
+    refine le_antisymm ?_ bot_le
+    rw [sqClosure, Subgroup.closure_le]
+    rintro x ⟨a, ha, rfl⟩
+    exact Subgroup.mem_bot.mpr (h a ha)
+
+end CFSG.Quasithin.St84.Setup
+
+namespace CFSG.Quasithin.St84.Setup
+open CFSG.Quasithin
+open CFSG.Quasithin.F6 (sqClosure sqClosure_le normalizer_le_normalizer_sqClosure)
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem sqClosure_mono {A B : Subgroup G} (h : A ≤ B) : sqClosure A ≤ sqClosure B := by
+  rw [sqClosure, sqClosure, Subgroup.closure_le]
+  rintro x ⟨a, ha, rfl⟩
+  exact Subgroup.subset_closure ⟨a, h ha, rfl⟩
+
+end CFSG.Quasithin.St84.Setup
+
+namespace CFSG.Quasithin.St84.Setup
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.F6 (sqClosure sqClosure_le normalizer_le_normalizer_sqClosure)
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem isElemAbelian_of_sqClosure_eq_bot {A : Subgroup G}
+    (h : sqClosure A = ⊥) : IsElemAbelian 2 A := by
+  have hsq := sqClosure_eq_bot_iff.mp h
+  exact ⟨⟨⟨fun a b => (Commute.of_orderOf_dvd_two
+    (fun g : A => orderOf_dvd_of_pow_eq_one (Subtype.ext (hsq g g.2))) a b).eq⟩⟩, hsq⟩
+
+end CFSG.Quasithin.St84.Setup
+
+namespace CFSG.Quasithin.St84.Setup
+open CFSG.Quasithin
+open CFSG.Quasithin.F6 (sqClosure sqClosure_le normalizer_le_normalizer_sqClosure)
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem sqClosure_sup_eq_right_of_central {H K : Subgroup G}
+    (hHK : H ≤ Subgroup.centralizer (K : Set G)) (hH : sqClosure H = ⊥) :
+    sqClosure (H ⊔ K) = sqClosure K := by
+  refine le_antisymm ?_ (sqClosure_mono le_sup_right)
+  rw [sqClosure, Subgroup.closure_le]
+  rintro x ⟨a, ha, rfl⟩
+  have ha' : a ∈ ((H ⊔ K : Subgroup G) : Set G) := ha
+  rw [Subgroup.coe_mul_of_left_le_normalizer_right H K
+    (hHK.trans (Subgroup.centralizer_le_normalizer _))] at ha'
+  obtain ⟨h, hh, k, hk, rfl⟩ := Set.mem_mul.mp ha'
+  have hcomm : k * h = h * k := Subgroup.mem_centralizer_iff.mp (hHK hh) k hk
+  have hh2 : h * h = 1 := by
+    have := sqClosure_eq_bot_iff.mp hH h hh
+    simpa [pow_two] using this
+  have hsq : (h * k) ^ 2 = k * k := by
+    rw [pow_two]
+    calc (h * k) * (h * k) = h * (k * h) * k := by group
+      _ = h * (h * k) * k := by rw [hcomm]
+      _ = (h * h) * (k * k) := by group
+      _ = k * k := by rw [hh2, one_mul]
+  rw [hsq]
+  exact Subgroup.subset_closure ⟨k, hk, by rw [pow_two]⟩
+
+end CFSG.Quasithin.St84.Setup

@@ -22,13 +22,6 @@ theorem exists_noncentral_of_series {G₂ U N : Subgroup G} {n : ℕ}
   | central hs _ _ ih => exact ih hn
   | noncentral hs hnc _ _ => exact ⟨_, _, hs, hnc⟩
 
-theorem prime_dvd_seventy_two {q : ℕ} (hq : q.Prime) (h : q ∣ 72) : q = 2 ∨ q = 3 := by
-  have h72 : (72 : ℕ) = 2 ^ 3 * 3 ^ 2 := by norm_num
-  rw [h72] at h
-  rcases (Nat.Prime.dvd_mul hq).mp h with h1 | h1
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h1))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp (hq.dvd_of_dvd_pow h1))
-
 theorem not_quotIso_perm_three {H U L N A : Subgroup G} (hAH : A ≤ H) (hAe : ∀ a ∈ A, a * a = 1)
     (hL : IsNormalIn H U L) (hcA : cSecIn A L N = A ⊓ pCoreOf 2 H)
     (hrk : 2 ≤ secRank A (A ⊓ pCoreOf 2 H))

@@ -7,10 +7,10 @@ public import CFSG.Sporadic.Bridge.M23SurjInputs
 public import CFSG.Sporadic.Bridge.M24SurjInputs
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Bridge.TwoGen
-public import CFSG.Sporadic.M23.M23Group
-public import CFSG.Sporadic.Presentation.M23
-public import CFSG.Sporadic.Presentation.M24Exact
 public import CFSG.Sporadic.Schreier.M23
+public meta import CFSG.Certificates.CosetTablePresented
+public import CFSG.Sporadic.Presentation.Common
+public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 

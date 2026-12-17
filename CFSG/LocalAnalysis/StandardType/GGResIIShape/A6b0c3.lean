@@ -76,9 +76,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
  (5, [[1, 4, 1, 5, 1, 4], [2, 3, 5, 0, 0, 0], [3, 1, 2, 2, 6, 3], [4, 6, 5, 4, 5, 6], [5, 4, 1, 5, 4, 2], [6, 2, 4, 6, 2, 5]], .tri (3, [0, 6]) 1),
  (6, [[4, 2, 4, 6, 4, 2], [1, 6, 4, 2, 6, 3], [5, 2, 4, 5, 1, 4], [2, 5, 3, 1, 3, 5], [6, 1, 2, 3, 5, 6], [3, 4, 1, 5, 6, 0]], .tri (3, [0, 6, 0, 6]) 1)]
 
-theorem hsymm : ∀ i j, (CartanMatrix.A 6) i j = (CartanMatrix.A 6) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.A_isSymm 6) j i
-
 theorem hdet : (CartanMatrix.A 6).det = 7 := by rw [CartanMatrix.A_det]; norm_num
 
 theorem hadj : adj * CartanMatrix.A 6 = (7 : ℤ) • (1 : Matrix (Fin 6) (Fin 6) ℤ) := by decide
@@ -99,7 +96,7 @@ theorem hsubB7 : GGSubBCheck 7 (CartanMatrix.A 6) 0 3 kappa7 4 subB7 := by
   unfold GGSubBCheck; decide +kernel
 
 theorem ok : GGResIIShapeOK (CartanMatrix.A 6) 0 3 := by
-  refine ggResII_shape_ok hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
+  refine ggResII_shape_ok A6b0c1.hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
   · intro q hq hq2 _ hd
     simp only [exc, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl | rfl

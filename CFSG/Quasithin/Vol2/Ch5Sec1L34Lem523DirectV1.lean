@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectVZ
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectNat
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,29 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.B
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L V H B D D₃ Z₁ : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem mem_sup_of_comm_decomp {W₁ W₂ : Subgroup G}
-    (hc : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a) {x : G} (hx : x ∈ W₁ ⊔ W₂) :
-    ∃ a ∈ W₁, ∃ b ∈ W₂, a * b = x := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ W₁, ∃ b ∈ W₂, a * b = x}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', W₁.mul_mem ha ha', b * b', W₂.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [hc a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      one_mem' := ⟨1, W₁.one_mem, 1, W₂.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, W₁.inv_mem ha, b⁻¹, W₂.inv_mem hb, ?_⟩
-        exact (hc a⁻¹ (W₁.inv_mem ha) b⁻¹ (W₂.inv_mem hb)).trans (mul_inv_rev a b).symm }
-  have hle : W₁ ⊔ W₂ ≤ P :=
-    sup_le (fun a ha => ⟨a, ha, 1, W₂.one_mem, mul_one a⟩)
-      (fun b hb => ⟨1, W₁.one_mem, b, hb, one_mul b⟩)
-  obtain ⟨a, ha, b, hb, h⟩ := hle hx
-  exact ⟨a, ha, b, hb, h⟩
 
 omit [Finite G] in
 theorem conj_mem_commVL' {VZ : Subgroup G} {ℓ : G} (hVZ : ℓ ∈ Subgroup.normalizer (VZ : Set G))
@@ -111,15 +91,6 @@ theorem normalizes_of_irreducible {N : Subgroup G} {z : G} (hz : z ∈ N) (hz1 :
     · exact h
   rw [← hY]
   exact normalizer_conjClosure_of_centralizes (Subgroup.zpowers z) ht hzp
-
-omit [Finite G] in
-theorem commVL_le_VZ {VZ : Subgroup G} (hVZ : ∀ ℓ ∈ L, ∀ x ∈ VZ, ℓ * x * ℓ⁻¹ ∈ VZ) :
-    ⁅VZ, L⁆ ≤ VZ := by
-  rw [Subgroup.commutator_le]
-  intro x hx l hl
-  rw [commutatorElement_def]
-  have := VZ.mul_mem hx (hVZ l hl x⁻¹ (VZ.inv_mem hx))
-  simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem le_normalizer_inf_centralizer_nat {W : Subgroup G} (hW : IsNatModCh5 L W n) :
@@ -209,7 +180,7 @@ theorem T_le_normalizer_VZ (h : Hyp5_1_14 G T M L V H B D n) :
   have hTL : t ∈ Subgroup.normalizer (L : Set G) :=
     h.hyp.toHyp5_0_1.normal (h.hyp.toHyp5_0_1.T_le ht)
   refine normalizer_conjClosure_of_centralizes _ hTL (fun k hk => ?_)
-  have hkC := Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_inf T hk).2 t ht
+  have hkC := Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hk).2 t ht
   rw [hkC, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem exists_natural_z (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stmt5_1_14_first)
@@ -238,7 +209,7 @@ theorem exists_natural_z (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stm
   have hzVL : z ∈ VL := V₂_le_commVL s h5114 hF (le_conjClosure Z₁ D₃ hz)
   have hTz : ∀ t ∈ T, t * z * t⁻¹ = z := fun t ht => by
     have hkC := Subgroup.mem_centralizer_iff.mp
-      (quasithinOmegaOneCenter_le_inf T (s.Z₁_le_Z hz)).2 t ht
+      (SzF53B2.B2Base.zb_le_S T (s.Z₁_le_Z hz)).2 t ht
     rw [hkC, mul_assoc, mul_inv_cancel, mul_one]
   have hTVL : T ≤ Subgroup.normalizer (VL : Set G) := by
     intro t ht
@@ -265,7 +236,7 @@ theorem exists_natural_z (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stm
       have e : ℓ⁻¹ * (ℓ * x * ℓ⁻¹) * ℓ⁻¹⁻¹ = x := by group
       rwa [e] at h1
   have hVZab : ∀ a ∈ VZ, ∀ b ∈ VZ, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_isMulCommutative (isElemAbelian_VZ s.hyp).1 ha hb
+    v_comm (isElemAbelian_VZ s.hyp).1 ha hb
   have hVLVZ : VL ≤ VZ := commVL_le_VZ hVZn
   rcases hn.2 with hA | hB
   ·
@@ -280,7 +251,7 @@ theorem exists_natural_z (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stm
     have hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a := fun a ha b hb =>
       hVZab a (hW₁VZ ha) b (hW₂VZ hb)
     have hzsup : z ∈ W₁ ⊔ W₂ := hsup.ge hzVL
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm_decomp hcomm hzsup
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hcomm hzsup
     have hS₁ : ∀ g ∈ T ⊓ L, ∀ x ∈ W₁, g * x * g⁻¹ ∈ W₁ := fun g hg x hx =>
       (Subgroup.mem_normalizer_iff.mp (hW₁L hg.2) x).mp hx
     have hS₂ : ∀ g ∈ T ⊓ L, ∀ x ∈ W₂, g * x * g⁻¹ ∈ W₂ := fun g hg x hx =>

@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.StandardType.GGResE6DepRank
 import CFSG.LieType.Chevalley.WeylRoots
 import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -48,13 +49,6 @@ theorem ggR1Da_exists_cartanTree {ι : Type} {M : CoxeterMatrix ι}
   · exact ggR1Da_key e _ _ hMG ggIntCartan_G₂ S2MathFi1451.cartanTree_G₂
 
 end Tree
-
-private theorem ggR1Da_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
 
 theorem ggR1_datum_of_tableBPos
     {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {G : Type} [Group G] [Finite G]
@@ -132,7 +126,7 @@ theorem ggR1E8_det
   rw [hM] at hC
   have hle : ∀ i j : Fin 8, i ≠ j → CoxeterMatrix.E₈ i j ≤ 3 := fun i j hij =>
     GGIsWeylMatrixE.le_three (M := CoxeterMatrix.E₈)
-      (Or.inr (Or.inr ⟨Equiv.refl _, ggR1Da_reindex_refl _⟩)) i j hij
+      (Or.inr (Or.inr ⟨Equiv.refl _, ggHLT_coxeter_reindex_refl _⟩)) i j hij
   have hCE : C = CartanMatrix.E 8 := GGIntCartan.eq_of_le_three hC h1 hle
   subst hCE
   rw [CartanMatrix.E_det (by norm_num : 3 ≤ 8), show (9 : ℤ) - ((8 : ℕ) : ℤ) = 1 by norm_num]

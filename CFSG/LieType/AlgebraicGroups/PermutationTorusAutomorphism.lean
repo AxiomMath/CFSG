@@ -104,8 +104,7 @@ theorem permutationTorusBialgEquiv_coe
     (hσ : ∀ i : ι,
       σ (MonoidAlgebra.single (Multiplicative.ofAdd (Finsupp.single i 1)) 1) =
         MonoidAlgebra.single (Multiplicative.ofAdd (Finsupp.single (π i) 1)) 1) :
-    (permutationTorusBialgEquiv π σ hσ : PermutationTorus k ι →ₐc[k] PermutationTorus k ι) =
-      σ := by
+    (permutationTorusBialgEquiv π σ hσ).toBialgHom = σ := by
   exact BialgHom.ext fun x =>
     BialgEquiv.ofBijective_apply σ (bijective_permutationTorusAut π σ hσ) x
 
@@ -117,7 +116,7 @@ theorem bijective_mapDomain_permutationTorusAut
         MonoidAlgebra.single (Multiplicative.ofAdd (Finsupp.single (π i) 1)) 1) :
     Function.Bijective (BialgHom.mapDomain (A := k) σ) := by
   let e := permutationTorusBialgEquiv π σ hσ
-  have he : (e : PermutationTorus k ι →ₐc[k] PermutationTorus k ι) = σ :=
+  have he : e.toBialgHom = σ :=
     permutationTorusBialgEquiv_coe π σ hσ
   have h := (BialgEquiv.mapDomainMulEquiv (A := k) e).bijective
   have hfun : ((BialgEquiv.mapDomainMulEquiv (A := k) e :

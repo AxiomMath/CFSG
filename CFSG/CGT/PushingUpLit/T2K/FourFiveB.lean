@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.FourFiveA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,16 +11,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.Open CFSG.Quasithin CFSG.CGT.PushingUpLit.
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L M T A : Subgroup G} {n : ℕ}
-
-theorem card_sl2_field {F : Type} [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
 
 @[expose] def ActsAs (L : Subgroup G) (a l : G) : Prop :=
   ∀ v ∈ blockU L, a * v * a⁻¹ = l * v * l⁻¹
@@ -154,7 +145,7 @@ theorem odd_index_range_rho : Odd H.rho.range.index := by
   have hq : Nat.card (GaloisField 2 n) = 2 ^ n :=
     GaloisField.card 2 n (by have := H.block.two_le; omega)
   have h1 := Subgroup.index_mul_card H.rho.range
-  rw [H.card_range_rho, card_sl2_field, hq] at h1
+  rw [H.card_range_rho, card_specialLinearGroup_two, hq] at h1
   have hpos : 0 < 2 ^ n := by positivity
   have h2 : H.rho.range.index = (2 ^ n) ^ 2 - 1 := by
     apply Nat.eq_of_mul_eq_mul_right hpos

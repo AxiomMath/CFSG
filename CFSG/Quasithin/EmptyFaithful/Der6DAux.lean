@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs5
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Background.C1PackS15212B
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -30,7 +31,7 @@ theorem inf_le_pCoreOf' (hT : IsSylowTwoOf T H) (φ : OTwoQuot H ≃* S152N.W3) 
   have h3 : (QuotientGroup.mk ⟨y, hyH⟩ : OTwoQuot H) ^ 3 = 1 := by
     rw [← QuotientGroup.mk_pow]
     exact (mk_eq_one_iff_mem_pCoreOf (⟨y, hyH⟩ ^ 3 : ↥H)).mpr (pow_three_mem_pCoreOf φ hyK)
-  exact (mk_eq_one_iff_mem_pCoreOf ⟨y, hyH⟩).mp (eq_one_of_pow_two_pow_of_pow_three' h2 h3)
+  exact (mk_eq_one_iff_mem_pCoreOf ⟨y, hyH⟩).mp (eq_one_of_pow_two_pow_of_pow_three h2 h3)
 
 theorem xi_of_iso (hsyl : IsSylowTwoOf T H) (hTop : (pCoreOf 2 H) ≠ ⊥)
     (φ : OTwoQuot H ≃* S152N.W3) : IsXi T (oTwoUpper H) := by
@@ -38,7 +39,7 @@ theorem xi_of_iso (hsyl : IsSylowTwoOf T H) (hTop : (pCoreOf 2 H) ≠ ⊥)
   have hpK : pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H :=
     S152Y.pCoreOf_eq_inf_of_normalizer hKH (le_normalizer_oTwoUpper H)
   have hsup : oTwoUpper H ⊔ T = H := oTwoUpper_sup_eq_of_sylow hsyl
-  refine ⟨(C1Pack153.oTwoUpper_idem' H).symm, hsyl.1.trans (le_normalizer_oTwoUpper H), ?_, 3,
+  refine ⟨(S15221.oTwoUpper_idem_eq H).symm, hsyl.1.trans (le_normalizer_oTwoUpper H), ?_, 3,
     Nat.prime_three, by norm_num, ?_, Or.inl ?_, ?_⟩
   · rw [hsup]
     exact hTop
@@ -262,7 +263,7 @@ theorem not_autCyclic (hT : quasithinIsSylowTwo T) (hsyl : IsSylowTwoOf T H)
     have hwD : (b ^ k)⁻¹ * a ∈ D := D.mul_mem (D.inv_mem (D.pow_mem hbD k)) haD
     obtain ⟨j, hj⟩ := hD2 ⟨_, hwD⟩
     have hj' : ((b ^ k)⁻¹ * a) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-    have hw1 := eq_one_of_pow_two_pow_of_pow_three' hj' hw3
+    have hw1 := eq_one_of_pow_two_pow_of_pow_three hj' hw3
     calc a = b ^ k * ((b ^ k)⁻¹ * a) := by group
       _ = b ^ k := by rw [hw1, mul_one]
   have hpX : 3 ∣ Nat.card (oTwoUpper H) := by
@@ -278,7 +279,7 @@ theorem not_autCyclic (hT : quasithinIsSylowTwo T) (hsyl : IsSylowTwoOf T H)
     intro t ht
     have ht' : t ∈ pCoreOf 2 (oTwoUpper H) ⊔ (T ⊓ Subgroup.normalizer (P : Set G)) := by
       rw [← hTeq]; exact ht
-    obtain ⟨q, hq, s, hs, rfl⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer hTN).1 ht'
+    obtain ⟨q, hq, s, hs, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).1 ht'
     have hqH : q ∈ pCoreOf 2 H := (hpK ▸ hq : q ∈ oTwoUpper H ⊓ pCoreOf 2 H).2
     have hq1 : ψ ⟨q, hKH (hpK ▸ hq : q ∈ oTwoUpper H ⊓ pCoreOf 2 H).1⟩ = 1 :=
       (piW_eq_one_iff φ _).mpr hqH

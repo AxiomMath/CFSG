@@ -35,13 +35,13 @@ theorem inE {t : Array ℕ} {p : ℕ} (ht : R t p) : inCert (cE ()) t = memK 240
   have b := certL_bound 240 2 CEP CEE CER CEL
   unfold inCert
   rw [any_congr_of_mem memE, ht.1]
-  exact any_eqA_unpack hw b.1 b.2.1 (ptPerm (all_of_chunks 60 4 c12643ptES)) ht.2
+  exact CFSG.KC.Misc.ArrEnum.any_eqA_unpack' hw b.1 b.2.1 (ptPerm (all_of_chunks 60 4 c12643ptES)) ht.2
 
 theorem inD {t : Array ℕ} {p : ℕ} (ht : R t p) : inCert (cD ()) t = memK 60 (lget DP) p := by
   have b := certL_bound 60 2 DP DE DR DL
   unfold inCert
   rw [any_congr_of_mem memD, ht.1]
-  exact any_eqA_unpack hw b.1 b.2.1 (ptPerm (all_of_chunks 60 1 c12643ptDS)) ht.2
+  exact CFSG.KC.Misc.ArrEnum.any_eqA_unpack' hw b.1 b.2.1 (ptPerm (all_of_chunks 60 1 c12643ptDS)) ht.2
 
 @[expose] noncomputable def lnK (p : ℕ) : Bool :=
   Nat.beq p I || (List.range 6).any fun j => (List.range 5).any fun e => Nat.beq p (pw (LNP j) e)

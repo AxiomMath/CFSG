@@ -8,28 +8,6 @@ namespace CFSG.Quasithin.C116Two
 
 open CFSG.QuasithinUnique CFSG.Open
 
-theorem charP_two_of_card {F : Type} [Field F] [Fintype F] {n : ℕ} (_hn : 1 ≤ n)
-    (hcard : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  obtain ⟨p, hc⟩ := CharP.exists F
-  obtain ⟨m, hp, hm⟩ := FiniteField.card F p
-  have hdvd : p ∣ 2 ^ n := by
-    rw [← hcard, hm]
-    exact dvd_pow_self p (PNat.ne_zero m)
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  exact hc
-
-theorem addMap_zero_aut {N : Type} [AddCommGroup N] (g : MulAut (Multiplicative N)) :
-    addMap g 0 = 0 := by
-  simp [addMap]
-
-theorem addMap_injective_aut {N : Type} [AddCommGroup N] (g : MulAut (Multiplicative N)) :
-    Function.Injective (addMap g) := by
-  intro x y h
-  have h' : g (Multiplicative.ofAdd x) = g (Multiplicative.ofAdd y) :=
-    Multiplicative.toAdd.injective h
-  exact Multiplicative.ofAdd.injective (MulEquiv.injective g h')
-
 theorem semilinear_unique {F : Type} [Field F] {σ τ : F ≃+* F}
     {g : MulAut (Multiplicative (Fin 2 → F))} (hσ : IsSemilinear σ g) (hτ : IsSemilinear τ g) :
     σ = τ := by
@@ -40,7 +18,7 @@ theorem semilinear_unique {F : Type} [Field F] {σ τ : F ≃+* F}
   have hy : addMap g (Pi.single 0 1 : Fin 2 → F) ≠ 0 := by
     intro h0
     apply hne
-    apply addMap_injective_aut g
+    apply lines_addMap_inj g
     rw [h0, addMap_zero_aut]
   ext c
   have h1 := hσ c (Pi.single 0 1 : Fin 2 → F)
@@ -84,7 +62,7 @@ theorem card_involutions_le_two (F : Type) [Field F] [Finite F] :
   have : Fact p.Prime := ⟨hp⟩
   let : Algebra (ZMod p) F := ZMod.algebra F p
   let toAlg : (F ≃+* F) → (F ≃ₐ[ZMod p] F) := fun σ =>
-    AlgEquiv.ofRingEquiv (f := σ)
+    AlgEquiv.ofCommutes (e := σ)
       (fun x => RingHom.congr_fun (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod p) F))
         (algebraMap (ZMod p) F)) x)
   have hinv : ∀ σ : F ≃+* F, (∀ c, σ (σ c) = c) → toAlg σ ^ 2 = 1 := by

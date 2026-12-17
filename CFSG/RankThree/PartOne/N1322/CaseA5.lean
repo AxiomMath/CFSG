@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.N1322.Core
 public import CFSG.RankThree.PartOne.N1322.CaseBasic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.RankThree.PartOne.N1322.CoreDefs
 
 public section
 
@@ -12,8 +15,6 @@ open scoped Matrix
 open CFSG.RepresentationTheory
 
 variable {K : Type*} [Field K]
-
-theorem A5_pow : ∀ σ : alternatingGroup (Fin 5), σ ^ 2 = 1 ∨ σ ^ 3 = 1 ∨ σ ^ 5 = 1 := by decide +kernel
 
 theorem case3_false {p : ℕ} [Fact p.Prime] {d : CoreData (ZMod p)} (h : CoreHyp d)
     {H : Subgroup (GL (Fin 3) (ZMod p))} (hHX : H ≤ d.X) (e : H ≃* alternatingGroup (Fin 5))
@@ -87,7 +88,7 @@ theorem case3_false {p : ℕ} [Fact p.Prime] {d : CoreData (ZMod p)} (h : CoreHy
     rw [MulEquiv.orderOf_eq, ← hord]
     exact Subgroup.orderOf_mk _ _
   have hdiv : d.n ∣ 2 ∨ d.n ∣ 3 ∨ d.n ∣ 5 := by
-    rcases A5_pow (e ⟨a₁ * a₂, hmem⟩) with hp | hp | hp
+    rcases alt_five_orders (e ⟨a₁ * a₂, hmem⟩) with hp | hp | hp
     · left; rw [← hord']; exact orderOf_dvd_of_pow_eq_one hp
     · right; left; rw [← hord']; exact orderOf_dvd_of_pow_eq_one hp
     · right; right; rw [← hord']; exact orderOf_dvd_of_pow_eq_one hp

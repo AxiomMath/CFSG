@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E55D
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -17,8 +20,6 @@ variable {A : Type*} [Group A]
 
 theorem s3_inv : ∀ α γ : Equiv.Perm (Fin 3), α * α = 1 → α ≠ 1 → γ * γ * γ = 1 → γ ≠ 1 →
     α * γ⁻¹ * α⁻¹ = γ := by decide +kernel
-
-theorem perm3_pow_six : ∀ x : Equiv.Perm (Fin 3), x ^ 6 = 1 := by decide +kernel
 
 theorem sq_eq_one_of_pow {α : Type*} [Group α] (h6 : ∀ x : α, x ^ 6 = 1) {x : α} {k : ℕ}
     (h : x ^ 2 ^ k = 1) : x * x = 1 := by
@@ -93,7 +94,7 @@ theorem core_comm {N₁ N₂ : Subgroup A} (hcomm : ∀ a ∈ N₁, ∀ b ∈ N�
     (hinf : N₁ ⊓ N₂ = ⊥) (e : ↥N₁ ≃* Equiv.Perm (Fin 3)) {c : A} (hc : c ∈ N₁) (hc3 : c ^ 3 = 1)
     (hc1 : c ≠ 1) {ρ : A} (hρ : ρ ∈ N₁ ⊔ N₂) {k k' : ℕ} (hk : ρ ^ 2 ^ k = 1)
     (hk' : (c * ρ * c⁻¹ * ρ⁻¹) ^ 2 ^ k' = 1) : c * ρ * c⁻¹ * ρ⁻¹ = 1 := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := S153E55.mem_sup_of_comm hcomm hρ
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm hρ
   have hb' : ∀ x ∈ N₁, b * x = x * b := fun x hx => (hcomm x hx b hb).symm
   have hak : a ^ 2 ^ k = 1 := by
     have hcm : Commute a b := hcomm a ha b hb
@@ -110,7 +111,7 @@ theorem core_comm {N₁ N₂ : Subgroup A} (hcomm : ∀ a ∈ N₁, ∀ b ∈ N�
       rw [← map_pow]
       have : (⟨a, ha⟩ : ↥N₁) ^ 2 ^ k = 1 := Subtype.ext hak
       rw [this, map_one]
-    have h2 := sq_eq_one_of_pow perm3_pow_six h1
+    have h2 := sq_eq_one_of_pow perm_three_pow_six h1
     rw [← map_mul] at h2
     have h3 := e.injective (h2.trans (map_one e).symm)
     simpa using congrArg Subtype.val h3

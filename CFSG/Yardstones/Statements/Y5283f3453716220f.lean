@@ -38,7 +38,6 @@ public import CFSG.ClassicalInvolution.Q3.RankThreeBootstrap
 public import CFSG.ClassicalInvolution.Uniform.U3Datum
 public import CFSG.ClassicalInvolution.Uniform.UExact
 public import CFSG.ClassicalInvolution.Uniform.UThm2
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.RankThree.PartOne.S10.Defs
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2

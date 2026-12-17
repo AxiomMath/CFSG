@@ -15,6 +15,7 @@ open CategoryTheory
 universe u
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
+omit [IsAlgClosed k] in
 theorem torus_identityComponent_fixedCoordinate_three
     (T : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (hT : TauCeti.torusCommHopfAlgProperty k T)
     (h3 : (3 : k) ≠ 0) (σ : T →ₐc[k] T) (hσ : (σ.comp σ).comp σ = BialgHom.id k T) :
@@ -69,6 +70,7 @@ theorem torus_identityComponent_fixedCoordinate_three
       (TauCeti.FiniteTypeCommHopfAlgCat.identityComponent (fixedCoordinate T σ)).obj
       ((TauCeti.smoothCommHopfAlgProperty_iff _).mpr hXsmooth)
 
+omit [IsAlgClosed k] in
 theorem reductive_identityComponent_fixedCoordinate_torus_three
     (T : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (hT : TauCeti.torusCommHopfAlgProperty k T)
     (h3 : (3 : k) ≠ 0) (σ : T →ₐc[k] T) (hσ : (σ.comp σ).comp σ = BialgHom.id k T) :

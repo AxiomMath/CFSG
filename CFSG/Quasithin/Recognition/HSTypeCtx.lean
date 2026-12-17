@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.HSType16c
 public import CFSG.Quasithin.Recognition.HSType15f
 public import CFSG.Quasithin.Recognition.HSType16b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -114,26 +115,26 @@ theorem exists_hsCtx
   obtain ⟨j, hjL₂, hjL₁, hjj, hij⟩ := M.exists_j_of_i h hsmemH hsnotK hss hg₀ hg hgNN hx3 hx'N
     hπx' hi2 hixG hyN hyst hyalt
   have hiI₀ : (i : G) ∈ I₀ := by
-    rw [hI₀, mem_map_conj_iff]
+    rw [hI₀, mem_map_conj_iff']
     exact M.mem_pre.mpr ⟨hyN, hyalt⟩
   have hiL₂ : (i : G) ∉ L₂ := by
     intro hm
-    rw [hL₂, mem_map_conj_iff] at hm
+    rw [hL₂, mem_map_conj_iff'] at hm
     exact hyl (M.π_mem_of_mem_pre hm hyN)
   have hL₂I₀ : L₂ ≤ I₀ := Subgroup.map_mono (M.pre_mono lamS_le_alt)
   have hI₀cases : ∀ w ∈ I₀, w ∈ L₂ ∨ ∃ a ∈ L₂, ∃ b ∈ L₂, w = a * i * b := by
     intro w hw
-    rw [hI₀, mem_map_conj_iff] at hw
+    rw [hI₀, mem_map_conj_iff'] at hw
     rcases M.mem_pre_alt_cases (y := ⟨g⁻¹ * i * g, hyN⟩) hyst hyalt hyl hw with
       h1 | ⟨a, ha, b, hb, hab⟩
     · left
-      rw [hL₂, mem_map_conj_iff]
+      rw [hL₂, mem_map_conj_iff']
       exact h1
     · right
       refine ⟨g * a * g⁻¹, ?_, g * b * g⁻¹, ?_, ?_⟩
-      · rw [hL₂, mem_map_conj_iff, show g⁻¹ * (g * a * g⁻¹) * g = a by group]
+      · rw [hL₂, mem_map_conj_iff', show g⁻¹ * (g * a * g⁻¹) * g = a by group]
         exact ha
-      · rw [hL₂, mem_map_conj_iff, show g⁻¹ * (g * b * g⁻¹) * g = b by group]
+      · rw [hL₂, mem_map_conj_iff', show g⁻¹ * (g * b * g⁻¹) * g = b by group]
         exact hb
       · calc w = g * (g⁻¹ * w * g) * g⁻¹ := by group
           _ = g * (a * (g⁻¹ * i * g) * b) * g⁻¹ := by rw [hab]

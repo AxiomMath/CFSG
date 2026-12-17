@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec3Odd
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Timmesfeld.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,8 +59,8 @@ theorem Sec3.sq_mul_mem_conjSubgroup_normIn (hS : Sec3 T T₁) {y d e : G} (hy :
     (d * e) ^ 2 ∈ conjSubgroup y (normIn T T₁) := by
   have heX : e ∈ T ⊔ T₁ := conjSubgroup_le_of_le_of_mem le_sup_left hy he
   have hM := hS.cfg.isElemAbelian_cfgM
-  have hee : e * e = 1 := elemAbelian_mul_self (isElemAbelian_conjSubgroup hS.cfg.wc.1 y) he
-  have hdd : d * d = 1 := elemAbelian_mul_self hM hd
+  have hee : e * e = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hS.cfg.wc.1 y) he
+  have hdd : d * d = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hM hd
   have hei : e⁻¹ = e := inv_eq_of_mul_eq_one_right hee
   have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd
   have hsq : (d * e) ^ 2 = d * (e * d * e⁻¹) := by
@@ -96,8 +97,8 @@ theorem Sec3.orderOf_mul_cases (hS : Sec3 T T₁) {d e : G} (hd : d ∈ classDIn
     · exact cases_of_sq_mem_conjSubgroup hT hy
         (conjSubgroup_mono (normIn_le T T₁) (hS.sq_mul_mem_conjSubgroup_normIn hy hey heM hdM))
   · by_cases heM : e ∈ cfgM T T₁
-    · have hdd : d * d = 1 := elemAbelian_mul_self (isElemAbelian_conjSubgroup hT x) hdx
-      have hee : e * e = 1 := elemAbelian_mul_self hM heM
+    · have hdd : d * d = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hT x) hdx
+      have hee : e * e = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hM heM
       have hde : d * e = (e * d)⁻¹ := by
         rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hdd, inv_eq_of_mul_eq_one_right hee]
       refine cases_of_sq_mem_conjSubgroup hT hx ?_
@@ -128,7 +129,7 @@ theorem pCoreOf_le_normalizer_of_isWC (hT : IsWC T) (hTU : T ≤ U) :
   intro o ho
   have hUO := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 U
   have hS : IsPGroup 2 ↥(T ⊔ pCoreOf 2 U) :=
-    (isPGroup_two_of_isElemAbelian hT.1).to_sup_of_normal_right'
+    (Quasithin.G92.isPGroup_two_of_elem hT.1).to_sup_of_normal_right'
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 U)
       (hTU.trans hUO)
   have hle : conjSubgroup o T ≤ T ⊔ pCoreOf 2 U := by
@@ -158,7 +159,7 @@ theorem conjSubgroup_inf_pCoreOf_ne_bot (hT : IsWC T) (hTU : T ≤ U)
   have hcomm : ⁅pCoreOf 2 U, T⁆ ≤ T ⊓ pCoreOf 2 U := by
     rw [Subgroup.commutator_le]
     intro o ho t ht
-    refine ⟨comm_mem_of_mem_normalizer (pCoreOf_le_normalizer_of_isWC hT hTU ho) ht, ?_⟩
+    refine ⟨commutator_mem_of_normalizes (pCoreOf_le_normalizer_of_isWC hT hTU ho) ht, ?_⟩
     have h1 : t * o⁻¹ * t⁻¹ ∈ pCoreOf 2 U :=
       ((Subgroup.mem_normalizer_iff.1 (hUO (hTU ht))) o⁻¹).1 ((pCoreOf 2 U).inv_mem ho)
     have e : ⁅o, t⁆ = o * (t * o⁻¹ * t⁻¹) := by
@@ -170,9 +171,9 @@ theorem conjSubgroup_inf_pCoreOf_ne_bot (hT : IsWC T) (hTU : T ≤ U)
   have hconjO : conjSubgroup h (pCoreOf 2 U) = pCoreOf 2 U :=
     mem_normalizer_iff_conjSubgroup_eq.1 (hUO hh)
   have e : conjSubgroup h T ⊓ pCoreOf 2 U = conjSubgroup h (T ⊓ pCoreOf 2 U) := by
-    rw [conjSubgroup_inf, hconjO]
+    rw [RankThree.GF2n.conjSubgroup_inf, hconjO]
   rw [e]
-  exact fun hb => hne (conjSubgroup_eq_bot_iff.1 hb)
+  exact fun hb => hne (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 hb)
 
 theorem normIn_conjSubgroup_ne_bot_of_pCoreOf (hT : IsWC T) (hTU : T ≤ U)
     (hO : ⁅pCoreOf 2 U, T⁆ ≠ ⊥) {h g : G} (hh : h ∈ U) (hg : g ∈ U) :

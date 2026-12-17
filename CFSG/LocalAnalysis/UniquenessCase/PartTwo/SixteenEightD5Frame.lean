@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12d
 public import CFSG.Quasithin.Background.A1bPGroups
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -32,32 +34,10 @@ variable {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)}
   {K : Fin 4 → Subgroup (MulAut W)} {Z : Fin 4 → Subgroup W}
 
 omit [Finite W] in
-private theorem s16e_d5_mem_fixV_zpowers {x : MulAut W} {v : W} :
-    v ∈ fixV (Subgroup.zpowers x) ↔ x v = v := by
-  constructor
-  · intro h
-    exact h x (Subgroup.mem_zpowers x)
-  · intro h y hy
-    have hle : Subgroup.zpowers x ≤ MulAction.stabilizer (MulAut W) v := by
-      rw [Subgroup.zpowers_le]
-      exact h
-    exact hle hy
-
-omit [Finite W] in
 private theorem s16e_d5_toMonoidHom_mul (g h : MulAut W) :
     g.toMonoidHom.comp h.toMonoidHom = (g * h).toMonoidHom := by
   ext v
   rfl
-
-omit [Finite W] in
-private theorem s16e_d5_map_mul (U : Subgroup W) (g h : MulAut W) :
-    (U.map g.toMonoidHom).map h.toMonoidHom = U.map (h * g).toMonoidHom := by
-  rw [Subgroup.map_map, s16e_d5_toMonoidHom_mul]
-
-omit [Finite W] in
-private theorem s16e_d5_one_toMonoidHom :
-    (1 : MulAut W).toMonoidHom = MonoidHom.id W :=
-  MonoidHom.ext fun _ => rfl
 
 theorem s16e_d5_Frame.card_Z (hfr : s16e_d5_Frame L K Z) (i : Fin 4) :
     Nat.card ↥(Z i) = 4 := by
@@ -104,7 +84,7 @@ theorem s16e_d5_Frame.no_fix (hfr : s16e_d5_Frame L K Z) (i : Fin 4) {x : MulAut
     exact Subgroup.mem_zpowers x
   have hzj : z ∈ Z j := by
     rw [hfr.Z_eq j, ← hj]
-    exact s16e_d5_mem_fixV_zpowers.mpr hxz
+    exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.mpr hxz
   have hdisj : Disjoint (Z i) (Z j) := hfr.Z_indep.pairwiseDisjoint hji.symm
   have hmem : z ∈ Z i ⊓ Z j := Subgroup.mem_inf.mpr ⟨hz, hzj⟩
   rw [disjoint_iff.mp hdisj] at hmem
@@ -153,7 +133,7 @@ theorem s16e_d5_Frame.trans (hfr : s16e_d5_Frame L K Z) {A : Subgroup (MulAut W)
   classical
   let O : Set (Fin 4) := {k | ∃ g ∈ A, (Z i).map g.toMonoidHom = Z k}
   have hiO : i ∈ O :=
-    ⟨1, A.one_mem, by rw [s16e_d5_one_toMonoidHom, Subgroup.map_id]⟩
+    ⟨1, A.one_mem, by rw [s16t3_toMonoidHom_one, Subgroup.map_id]⟩
   let U₁ : Subgroup W := ⨆ k, ⨆ (_ : k ∈ O), Z k
   let U₂ : Subgroup W := ⨆ k, ⨆ (_ : k ∉ O), Z k
   have hmemO : ∀ (g : MulAut W) (hg : g ∈ A) {k k' : Fin 4}, k ∈ O →
@@ -161,16 +141,16 @@ theorem s16e_d5_Frame.trans (hfr : s16e_d5_Frame L K Z) {A : Subgroup (MulAut W)
     intro g hg k k' hk hmap
     obtain ⟨h, hhA, hh⟩ := hk
     refine ⟨g * h, A.mul_mem hg hhA, ?_⟩
-    rw [← s16e_d5_map_mul (Z i) h g, hh, hmap]
+    rw [← map_map_mulAut (Z i) h g, hh, hmap]
   have hnotO : ∀ (g : MulAut W) (hg : g ∈ A) {k k' : Fin 4}, k ∉ O →
       (Z k).map g.toMonoidHom = Z k' → k' ∉ O := by
     intro g hg k k' hk hmap hk'
     obtain ⟨h, hhA, hh⟩ := hk'
     apply hk
     refine ⟨(g⁻¹) * h, A.mul_mem (A.inv_mem hg) hhA, ?_⟩
-    rw [← s16e_d5_map_mul (Z i) h (g⁻¹), hh]
-    rw [← hmap, s16e_d5_map_mul (Z k) g (g⁻¹)]
-    rw [inv_mul_cancel, s16e_d5_one_toMonoidHom, Subgroup.map_id]
+    rw [← map_map_mulAut (Z i) h (g⁻¹), hh]
+    rw [← hmap, map_map_mulAut (Z k) g (g⁻¹)]
+    rw [inv_mul_cancel, s16t3_toMonoidHom_one, Subgroup.map_id]
   have hstab1 : StableUnder A U₁ := by
     intro g hg u hu
     have hmaple : U₁.map g.toMonoidHom ≤ U₁ := by

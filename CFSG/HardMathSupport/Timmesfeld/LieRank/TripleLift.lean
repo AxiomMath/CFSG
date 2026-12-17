@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.TripleCoverLift
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -67,9 +68,6 @@ theorem conj_eq_inv_of {n u : X} (h : n * u = u ^ 2 * n) (hu : u ^ 3 = 1) :
     exact hu
   rw [this]
 
-theorem conj_eq_self_of {n v : X} (h : n * v = v * n) : n * v * n⁻¹ = v := by
-  rw [mul_inv_eq_iff_eq_mul, h]
-
 end
 
 variable {L X : Type} [Group L] [Finite L] [Group X]
@@ -98,17 +96,17 @@ theorem four_le_pRank_of_cover (φ : L →* X) (hφ : Function.Surjective φ)
     all_goals try first
       | exact absurd (hx.trans hy.symm) hne
     ·
-      exact (hpair c₀₁.symm h₀ (conj_eq_self_of s₁) (conj_eq_inv_of s₀ h₀) hy hx).symm
+      exact (hpair c₀₁.symm h₀ (conj_eq_of_comm s₁) (conj_eq_inv_of s₀ h₀) hy hx).symm
     ·
-      exact (hpair c₀₂.symm h₀ (conj_eq_self_of t₂) (conj_eq_inv_of t₀ h₀) hy hx).symm
+      exact (hpair c₀₂.symm h₀ (conj_eq_of_comm t₂) (conj_eq_inv_of t₀ h₀) hy hx).symm
     ·
-      exact hpair c₀₁.symm h₀ (conj_eq_self_of s₁) (conj_eq_inv_of s₀ h₀) hx hy
+      exact hpair c₀₁.symm h₀ (conj_eq_of_comm s₁) (conj_eq_inv_of s₀ h₀) hx hy
     ·
-      exact (hpair c₁₂.symm h₁ (conj_eq_self_of t₂) (conj_eq_inv_of t₁ h₁) hy hx).symm
+      exact (hpair c₁₂.symm h₁ (conj_eq_of_comm t₂) (conj_eq_inv_of t₁ h₁) hy hx).symm
     ·
-      exact hpair c₀₂.symm h₀ (conj_eq_self_of t₂) (conj_eq_inv_of t₀ h₀) hx hy
+      exact hpair c₀₂.symm h₀ (conj_eq_of_comm t₂) (conj_eq_inv_of t₀ h₀) hx hy
     ·
-      exact hpair c₁₂.symm h₁ (conj_eq_self_of t₂) (conj_eq_inv_of t₁ h₁) hx hy
+      exact hpair c₁₂.symm h₁ (conj_eq_of_comm t₂) (conj_eq_inv_of t₁ h₁) hx hy
   have hcomm : ∀ x ∈ E.comap φ, ∀ y ∈ E.comap φ, x * y = y * x := fun x hx y hy =>
     TripleCoverLift.commute_of_mem_closure hφ hker hSpair hx hy
   have hSE : S ⊆ E := Subgroup.subset_closure

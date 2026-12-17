@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Malle.E27Lie.Outer.ClassicalFieldXAbs
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public section
 
@@ -15,16 +17,6 @@ open CFSG.HardMathSupport.Lang.Coordinator
 section Field
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem card_cubeRoots_le : Nat.card {y : F // y ^ 3 = 1} ≤ 3 := by
-  classical
-  have h : Nat.card {y : F // y ^ 3 = 1} = (Polynomial.nthRootsFinset 3 (1 : F)).card := by
-    rw [← Nat.card_eq_finsetCard]
-    exact Nat.card_congr (Equiv.subtypeEquivRight fun y =>
-      (Polynomial.mem_nthRootsFinset (by norm_num) (1 : F)).symm)
-  rw [h, Polynomial.nthRootsFinset_def]
-  exact (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots 3 1)
 
 theorem apply_eq_self_of_pow_three (σ : F ≃+* F) (h4 : Nat.card (fixSubfield σ) = 4) {y : F}
     (hy : y ^ 3 = 1) : σ y = y := by
@@ -142,30 +134,6 @@ theorem card_normOneScalars_dvd_three [Finite F] (h : UnitaryFieldData ℓ f F) 
     have := Nat.one_le_pow n 3 (by norm_num)
     omega
 
-theorem card_gramSU_one_two {K : Type} [Field K] {e : ℕ} (h : UnitaryFieldData 2 e K) :
-    Nat.card (gramSU h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) =
-      (2 ^ e) ^ 3 * ((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 + 1) := by
-  have hfin : Finite K := h.finite
-  have : Fintype K := Fintype.ofFinite K
-  have h1 : ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := Units.val_one
-  have hB : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).IsSymm :=
-    gramForm_isSymm h (by simp)
-  have hBl : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).SeparatingLeft :=
-    gramForm_separatingLeft h (by simp)
-  have hSU := (CFSG.LinearGroups.unitary_full_group_order h hB hBl
-    (Module.finrank_fin_fun K) (by norm_num)).2.1
-  rw [h1, card_gramSU]
-  have hIcc : Finset.Icc 2 3 = {2, 3} := by decide
-  rw [hIcc, Finset.prod_pair (by norm_num)] at hSU
-  have hr1 : 1 ≤ (2 ^ e) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  have : ((Nat.card (sesqSpecialUnitaryGroup (gramForm h (1 : Matrix (Fin 3) (Fin 3) K))) : ℕ) :
-      ℤ) = (((2 ^ e) ^ 3 * ((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 + 1) : ℕ) : ℤ) := by
-    rw [hSU]
-    push_cast [Nat.cast_sub hr1]
-    norm_num
-    ring
-  exact_mod_cast this
-
 theorem twentySeven_dvd_fixed_PSU_three_eight [Finite F] (h : UnitaryFieldData ℓ f F)
     (hℓ : ℓ = 2) (hf : f = 3) {σ : F ≃+* F} (hσ : orderOf σ = 3) :
     27 ∣ Nat.card (CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup
@@ -267,7 +235,7 @@ theorem twentySeven_dvd_fixed_PSU_three_eight [Finite F] (h : UnitaryFieldData �
     refine Subtype.ext (Units.ext (Matrix.ext fun i j => ?_))
     exact (((g : GL (Fin 3) (fixSubfield σ)) : Matrix (Fin 3) (Fin 3) (fixSubfield σ)) i j).2
   have h27 : 27 ∣ Nat.card (subfieldSU h h₀ hbar 3).range := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_gramSU_one_two h₀]
+    rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, CGT.PushingUpLit.CGT6X.K7a.card_gramSU_one h₀]
     norm_num
   exact twentySeven_dvd_card_eqLocus_of_twist _ (normOneScalars_le_center h _ 3)
     (card_normOneScalars_dvd_three h) σS (primeFormFieldHom h (isPrimeFormGram_one (n := 3)) σ)
@@ -278,25 +246,6 @@ end Unitary
 section Final
 
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem exists_fixed_three_subgroup_of_dvd_U38 {K : Type} [Group K] [Finite K] (u : MulAut K)
-    (h : 27 ∣ Nat.card (fixedSubgroup u)) :
-    ∃ Q : Subgroup K, (∀ x ∈ Q, u x = x) ∧ IsPGroup 3 Q ∧ 27 ≤ Nat.card Q := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 3 ↥(fixedSubgroup u)))
-  refine ⟨(P : Subgroup ↥(fixedSubgroup u)).map (fixedSubgroup u).subtype, ?_, ?_, ?_⟩
-  · rintro _ ⟨y, -, rfl⟩
-    exact y.2
-  · exact P.isPGroup.map _
-  · rw [Subgroup.card_map_of_injective (fixedSubgroup u).subtype_injective,
-      Sylow.card_eq_multiplicity P]
-    have h3 : 3 ^ 3 ∣ Nat.card (fixedSubgroup u) := by simpa using h
-    have hne : Nat.card (fixedSubgroup u) ≠ 0 := Nat.card_pos.ne'
-    have : 3 ≤ (Nat.card (fixedSubgroup u)).factorization 3 :=
-      (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hne).1 h3
-    calc 27 = 3 ^ 3 := by norm_num
-      _ ≤ 3 ^ (Nat.card (fixedSubgroup u)).factorization 3 :=
-        Nat.pow_le_pow_right (by norm_num) this
 
 variable {ℓ f : ℕ} {F : Type} [Field F] [Finite F]
 
@@ -316,7 +265,7 @@ theorem exists_fixed_three_subgroup_PSU_three_eight (h : UnitaryFieldData ℓ f 
   have hσp : σ ^ 3 = 1 := by rw [hσdef, ← map_pow, hβ3, map_one]
   have hσord : orderOf σ = 3 := orderOf_eq_prime hσp hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    unitary_prime_semilinear_field_descent' h hn hne hp hp2 β hβord σ hσdef.symm hσord
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne hp hp2 β hβord σ hσdef.symm hσord
   set u := primeFormConjHom h ((1 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) M with hu
   set fσ := primeFormFieldHom h (isPrimeFormGram_one (n := 3)) σ with hfσ
   have hβu : β * u = u * fσ := by
@@ -337,11 +286,11 @@ theorem exists_fixed_three_subgroup_PSU_three_eight (h : UnitaryFieldData ℓ f 
   have h27 : 27 ∣ Nat.card (fixedSubgroup fσ) :=
     twentySeven_dvd_fixed_PSU_three_eight h hℓ hf hσord
   have hcard : Nat.card (fixedSubgroup fσ) = Nat.card (fixedSubgroup β) :=
-    card_fixedSubgroup_eq_of_intertwine u fσ β fun x => by
+    LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine u fσ β fun x => by
       have := congrArg (fun g : MulAut _ => g x) hβu
       simpa only [MulAut.mul_apply] using this
   have : Finite (primeFormP h ((1 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) := inferInstance
-  exact exists_fixed_three_subgroup_of_dvd_U38 β (hcard ▸ h27)
+  exact exists_fixed_three_subgroup_of_dvd β (hcard ▸ h27)
 
 theorem unitary_three_eight_false (h : UnitaryFieldData ℓ f F) (hn : 3 ≤ 3)
     (hne : ¬(3 = 3 ∧ ℓ ^ f = 2)) (hq0 : ℓ ^ (f / 3) = 2)

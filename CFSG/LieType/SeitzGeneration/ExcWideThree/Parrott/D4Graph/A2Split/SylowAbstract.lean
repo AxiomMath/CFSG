@@ -2,6 +2,11 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -11,64 +16,11 @@ section SupNormalForm
 
 variable {G : Type*} [Group G]
 
-theorem range_monoidHomSubgroup {H K : Subgroup G} (hK : K ≤ Subgroup.normalizer (H : Set G)) :
-    (SemidirectProduct.monoidHomSubgroup hK).range = H ⊔ K := by
-  apply le_antisymm
-  · rintro _ ⟨y, rfl⟩
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left y.left.2) (Subgroup.mem_sup_right y.right.2)
-  · refine sup_le (fun h hh => ⟨SemidirectProduct.inl ⟨h, hh⟩, ?_⟩)
-      (fun k hk => ⟨SemidirectProduct.inr ⟨k, hk⟩, ?_⟩)
-    · simp [SemidirectProduct.monoidHomSubgroup]
-    · simp [SemidirectProduct.monoidHomSubgroup]
-
-theorem exists_mul_of_mem_sup {H K : Subgroup G} (hK : K ≤ Subgroup.normalizer (H : Set G)) {x : G}
-    (hx : x ∈ H ⊔ K) : ∃ a ∈ H, ∃ b ∈ K, x = a * b := by
-  rw [← range_monoidHomSubgroup hK] at hx
-  obtain ⟨y, rfl⟩ := hx
-  exact ⟨y.left, y.left.2, y.right, y.right.2, rfl⟩
-
-theorem card_subgroupOf_of_le {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
-theorem card_sup_of_le_normalizer [Finite G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G))
-    (hHK : H ⊓ K = ⊥) : Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
-  have hinj : Function.Injective (SemidirectProduct.monoidHomSubgroup hK) := by
-    rw [injective_iff_map_eq_one]
-    intro y hy
-    have h1 : (y.left : G) * y.right = 1 := hy
-    have hl : (y.left : G) ∈ H ⊓ K := by
-      refine ⟨y.left.2, ?_⟩
-      rw [eq_inv_of_mul_eq_one_left h1]
-      exact K.inv_mem y.right.2
-    rw [hHK, Subgroup.mem_bot] at hl
-    have hr : (y.right : G) = 1 := by
-      rw [hl, one_mul] at h1
-      exact h1
-    ext
-    · exact hl
-    · exact hr
-  rw [← range_monoidHomSubgroup hK, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,
-    SemidirectProduct.card]
-
 end SupNormalForm
 
 section Sylow
 
 variable {G : Type*} [Group G]
-
-theorem inv_mul_conj_mul (φ : MulAut G) (g : G) :
-    φ⁻¹ * MulAut.conj g * φ = MulAut.conj (φ⁻¹ g) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply_self]
-
-theorem normal_range_conj : (MulAut.conj : G →* MulAut G).range.Normal := by
-  refine ⟨fun n hn φ => ?_⟩
-  obtain ⟨g, rfl⟩ := hn
-  refine ⟨φ g, ?_⟩
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem mem_normalizer_map_conj [Finite G] (α : MulAut G) (S : Subgroup G)
     (hαS : ∀ x ∈ S, α x ∈ S) : α ∈ Subgroup.normalizer
@@ -126,7 +78,7 @@ theorem card_le_of_isPGroup_of_fixed [Finite G] {p : ℕ} [hp : Fact p.Prime]
     {R : Subgroup G} (hR : IsPGroup p R) (hRα : ∀ x ∈ R, α x = x) : Nat.card R ≤ p * m := by
   classical
   set Inn := (MulAut.conj : G →* MulAut G).range with hInn
-  have hInnN : Inn.Normal := normal_range_conj
+  have hInnN : Inn.Normal := mulAut_conj_range_normal
   set Z := Subgroup.zpowers α with hZ
   have hα1 : α ≠ 1 := fun h => hαout (h ▸ one_mem _)
   have hcardZ : Nat.card Z = p := by rw [Nat.card_zpowers, orderOf_eq_prime hαp hα1]
@@ -140,7 +92,7 @@ theorem card_le_of_isPGroup_of_fixed [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
   set A := Inn ⊔ Z with hA
   have hcardA : Nat.card A = Nat.card G * p := by
-    rw [card_sup_of_le_normalizer hZA (inf_zpowers_eq_bot hαp hαout le_rfl), hcardInn, hcardZ]
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZA (inf_zpowers_eq_bot hαp hαout le_rfl), hcardInn, hcardZ]
   set IS := S.map (MulAut.conj : G →* MulAut G) with hIS
   have hISInn : IS ≤ Inn := Subgroup.map_le_range _ _
   have hZIS : Z ≤ Subgroup.normalizer (IS : Set (MulAut G)) :=
@@ -149,14 +101,14 @@ theorem card_le_of_isPGroup_of_fixed [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (Nat.card_congr (Subgroup.equivMapOfInjective S _ hinj).toEquiv).symm
   set P := IS ⊔ Z with hP
   have hcardP : Nat.card P = Nat.card S * p := by
-    rw [card_sup_of_le_normalizer hZIS (inf_zpowers_eq_bot hαp hαout hISInn), hcardIS, hcardZ]
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZIS (inf_zpowers_eq_bot hαp hαout hISInn), hcardIS, hcardZ]
   have hPA : P ≤ A := sup_le_sup_right hISInn _
   have hG0 : Nat.card G ≠ 0 := Nat.card_pos.ne'
   have hfacA : (Nat.card A).factorization p = (Nat.card G).factorization p + 1 := by
-    rw [hcardA, Nat.factorization_mul hG0 hp.out.ne_zero, Finsupp.add_apply,
+    rw [hcardA, Nat.factorization_mul hG0 hp.out.ne_zero, add_apply,
       hp.out.factorization_self]
   have hPsyl : Nat.card (P.subgroupOf A) = p ^ (Nat.card A).factorization p := by
-    rw [card_subgroupOf_of_le hPA, hcardP, hS, hfacA, pow_succ]
+    rw [natCard_subgroupOf hPA, hcardP, hS, hfacA, pow_succ]
   set PS : Sylow p A := Sylow.ofCard (P.subgroupOf A) hPsyl
   set IR := R.map (MulAut.conj : G →* MulAut G) with hIR
   have hIRInn : IR ≤ Inn := Subgroup.map_le_range _ _
@@ -167,13 +119,13 @@ theorem card_le_of_isPGroup_of_fixed [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (Nat.card_congr (Subgroup.equivMapOfInjective R _ hinj).toEquiv).symm
   set RZ := IR ⊔ Z with hRZ
   have hcardRZ : Nat.card RZ = Nat.card R * p := by
-    rw [card_sup_of_le_normalizer (hZN _ hαIR) (inf_zpowers_eq_bot hαp hαout hIRInn), hcardIR,
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot (hZN _ hαIR) (inf_zpowers_eq_bot hαp hαout hIRInn), hcardIR,
       hcardZ]
   have hRZA : RZ ≤ A := sup_le_sup_right hIRInn _
   have hRZp : IsPGroup p (RZ.subgroupOf A) := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hR
     refine IsPGroup.of_card (n := k + 1) ?_
-    rw [card_subgroupOf_of_le hRZA, hcardRZ, hk, pow_succ]
+    rw [natCard_subgroupOf hRZA, hcardRZ, hk, pow_succ]
   obtain ⟨Q, hQ⟩ := hRZp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq A PS Q
   have hmemQ : ∀ x : MulAut G, x ∈ RZ → (g : MulAut G)⁻¹ * x * g ∈ P := by
@@ -187,7 +139,7 @@ theorem card_le_of_isPGroup_of_fixed [Finite G] {p : ℕ} [hp : Fact p.Prime]
     simpa [mul_assoc] using h2
   have hnormal : ∀ x ∈ P, ∃ s ∈ S, ∃ k : ℤ, x = MulAut.conj s * α ^ k := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hZIS hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup hZIS hx
     obtain ⟨s, hs, rfl⟩ := ha
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact ⟨s, hs, k, rfl⟩

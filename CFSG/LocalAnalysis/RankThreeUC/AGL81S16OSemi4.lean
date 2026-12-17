@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OSemi1
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OSemi3
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OTs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem semi_plane_false (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hθ : θ �
         rw [Module.finrank_fintype_fun_eq_card]
         simp
       omega
-    · simp [Φ, LinearMap.mem_ker, polarBilin_apply_apply]
+    · simp [Φ, LinearMap.mem_ker, polarBilin_apply_apply, polar_comm _ w x, polar_comm _ u x]
   have hPσ : ∀ x ∈ P, σ x ∈ P := by
     intro x hx
     obtain ⟨hxw, hxu⟩ := (hPmem x).mp hx
@@ -107,7 +108,7 @@ theorem semi_plane_false (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hθ : θ �
     rw [hz]
     exact P.add_mem (P.smul_mem _ hz₁P) (P.smul_mem _ hz₂P)
   have hzQ : quadMinus 3 F b c z = 0 := by
-    rw [hz, QuadraticMap.map_add (quadMinus 3 F b c), map_smul_eq_sq, map_smul_eq_sq,
+    rw [hz, QuadraticMap.map_add (quadMinus 3 F b c), ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq,
       polar_smul_left_eq, polar_smul_right_eq]
     linear_combination hbin
   have hzY : z ∉ Y := by
@@ -131,7 +132,7 @@ theorem semi_plane_false (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hθ : θ �
   have hYQ : ∀ y ∈ Y, quadMinus 3 F b c y = 0 := by
     intro y hy
     obtain ⟨a, a', rfl⟩ := (hYmem y).mp hy
-    rw [QuadraticMap.map_add (quadMinus 3 F b c), map_smul_eq_sq, map_smul_eq_sq,
+    rw [QuadraticMap.map_add (quadMinus 3 F b c), ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq,
       polar_smul_left_eq, polar_smul_right_eq, hw, hu, hwu]
     ring
   have hYB : ∀ y ∈ Y, polar (quadMinus 3 F b c) y z = 0 := by
@@ -145,7 +146,7 @@ theorem semi_plane_false (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hθ : θ �
     intro x hx
     obtain ⟨y, hy, s, hs, rfl⟩ := Submodule.mem_sup.mp hx
     obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp hs
-    rw [QuadraticMap.map_add (quadMinus 3 F b c), hYQ y hy, map_smul_eq_sq, hzQ,
+    rw [QuadraticMap.map_add (quadMinus 3 F b c), hYQ y hy, ClassicalGroups.Orthogonal.map_smul_eq_sq, hzQ,
       polar_smul_right_eq, hYB y hy]
     ring
   obtain ⟨U, hTU, -, hUdim⟩ := exists_ts_span hirr
@@ -155,7 +156,7 @@ theorem semi_plane_false (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hθ : θ �
   have hle : (Y ⊔ Submodule.span F {z} : Submodule F (OW F)) ≤ U := fun x hx => hTU x hx
   have h1 := Submodule.finrank_mono hle
   have hlt : Y < (Y ⊔ Submodule.span F {z} : Submodule F (OW F)) :=
-    IsConcreteLE.lt_iff_le_and_exists.mpr
+    lt_iff_le_and_exists_mem_notMem.mpr
       ⟨le_sup_left, z, Submodule.mem_sup_right (Submodule.mem_span_singleton_self z), hzY⟩
   have h2 := Submodule.finrank_lt_finrank_of_lt hlt
   omega

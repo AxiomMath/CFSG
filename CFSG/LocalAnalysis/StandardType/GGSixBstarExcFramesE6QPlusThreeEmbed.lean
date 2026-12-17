@@ -41,7 +41,7 @@ theorem card_NFix_eqpN [IsAlgClosure K L]
   have : Fintype K := Fintype.ofFinite K
   have hq0 : (Nat.card K : L) = 0 := by
     rw [Nat.card_eq_fintype_card, ← map_natCast (algebraMap K L) (Fintype.card K),
-      FiniteField.cast_card_eq_zero K, map_zero]
+      Nat.cast_card_eq_zero K, map_zero]
   rw [card_NFix_gen Fr e6W0 hq hFr, card_centralizer_e6W0]
   rw [natCard_eqpTorus (Fr := Fr) hFr hq0 hq1]
 

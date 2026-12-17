@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisCoreDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniPosCover
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedACore
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs
 open CFSG.Open CFSG.AGLEmbedding CFSG.ClassicalGroups.UnitaryFlag
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open scoped Pointwise
-
-theorem primePower_p_eq_two_of_card_four {q : TauCeti.PrimePower} (hq : q.card = 4) :
-    q.p = 2 := by
-  have hpd : q.p ∣ 2 ^ 2 := by
-    rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← hq, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hpd)
 
 theorem card_hypSU_two_one_four {K : Type} [Field K] (h : UnitaryFieldData 2 2 K) {r : ℕ}
     (hr : r = 2) : Nat.card (hypSU h r 1) = 267219763200000 := by

@@ -64,7 +64,7 @@ theorem exists_mem_diagonalFieldActorSet {g : ModGL τ K} (hg : g ∈ S) {a : Fi
     group
   have hα : S.map α.toMonoidHom = S := by
     rw [e, ← Subgroup.map_map, ← Subgroup.map_map, hδS, hda,
-      map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hg)]
   refine ⟨mulAutRestrict S α hα, ⟨g, hg, a, ha, δ, hδ, fun x => ?_⟩, fun x => ?_⟩ <;>
     rw [coe_mulAutRestrict, hαx]
 

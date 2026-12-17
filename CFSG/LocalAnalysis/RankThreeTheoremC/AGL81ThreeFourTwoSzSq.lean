@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoFiveBase
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoFiveSz
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupSz32Loc
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -23,32 +26,10 @@ section OuterProd
 
 variable {L : Type*} [Group L]
 
-private theorem simpleCentreless_of_nonabelian [IsSimpleGroup L]
-    (hLnab : ∃ a b : L, a * b ≠ b * a) : SimpleCentreless L := by
-  obtain ⟨a, b, hab⟩ := hLnab
-  refine ⟨fun N _ => IsSimpleGroup.eq_bot_or_eq_top_of_normal N, fun z hz => ?_, ⟨a, ?_⟩⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-    · have hz' : z ∈ Subgroup.center L := Subgroup.mem_center_iff.mpr fun g => (hz g).symm
-      rwa [h, Subgroup.mem_bot] at hz'
-    · have ha : a ∈ Subgroup.center L := h ▸ Subgroup.mem_top a
-      exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-  · rintro rfl
-    exact hab (by rw [one_mul, mul_one])
-
-private theorem mem_inner_prod_of_fstHom_sndHom [Finite L] (φ : presSub L)
-    (h1 : fstHom φ ∈ inner L) (h2 : sndHom φ ∈ inner L) :
-    (φ : MulAut (L × L)) ∈ inner (L × L) := by
-  obtain ⟨a, ha⟩ := h1
-  obtain ⟨b, hb⟩ := h2
-  refine ⟨(a, b), MulEquiv.ext fun x => ?_⟩
-  obtain ⟨s, t⟩ := x
-  rw [presSub_apply, ← ha, ← hb]
-  simp [MulAut.conj_apply]
-
 theorem isSolvable_outer_prod_self_of_comm [Finite L] [IsSimpleGroup L]
     (hLnab : ∃ a b : L, a * b ≠ b * a) (hOut : ∀ a b : Outer L, a * b = b * a) :
     Group.IsSolvable (Outer (L × L)) := by
-  have hS : SimpleCentreless L := simpleCentreless_of_nonabelian hLnab
+  have hS : SimpleCentreless L := Hyp111.simpleCentreless_of_simple hLnab
   set P : Subgroup (MulAut (L × L)) := presSub L with hP
   have hIP : inner (L × L) ≤ P := by
     rintro _ ⟨g, rfl⟩
@@ -82,7 +63,7 @@ theorem isSolvable_outer_prod_self_of_comm [Finite L] [IsSimpleGroup L]
     apply Subtype.ext
     simp only [Subgroup.coe_mul, QuotientGroup.mk'_apply]
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-    have h := mem_inner_prod_of_fstHom_sndHom
+    have h := Hyp111.mem_inner_of_fstHom_sndHom
       ((⟨φ, hφ⟩ * ⟨ψ, hψ⟩ : P)⁻¹ * (⟨ψ, hψ⟩ * ⟨φ, hφ⟩))
       (by rw [map_mul, map_inv, map_mul, map_mul]; exact hcomm _ _)
       (by rw [map_mul, map_inv, map_mul, map_mul]; exact hcomm _ _)
@@ -212,13 +193,6 @@ end Factors
 section Entry
 
 
-private theorem isSz32Type_of_mulEquiv' {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .suzuki 2)
-    {A : Type} [Group A] (e : A ≃* (TauCeti.CFSGIndex.lie d).Group) : IsSz32Type 5 A := by
-  obtain ⟨d, hv⟩ := d
-  have hd' : d = .suzuki 2 := hd
-  subst hd'
-  exact ⟨rfl, hv, ⟨e⟩⟩
-
 private theorem factor_data {A : Type} [Group A] [Finite A] (hA : IsSz32Type 5 A) {Y : Type}
     [Group Y] [Finite Y] (R : Sylow 5 Y) (ι : A →* Y) (hι : Function.Injective ι)
     (hRι : (R : Subgroup Y) ≤ normalizer (ι.range : Set Y)) :
@@ -281,7 +255,7 @@ private theorem szSq_inf_isSolvable {A : Type} [Group A] [Finite A] [IsSimpleGro
       CFSG.Open.GLBWeakCore 5 (R : Subgroup Y) else CFSG.Open.GLBCore 5 1 E) ≤ Y₀) :
     Group.IsSolvable (K ⊓ Y₀ : Subgroup Y) := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hS : SimpleCentreless A := simpleCentreless_of_nonabelian hAnab
+  have hS : SimpleCentreless A := Hyp111.simpleCentreless_of_simple hAnab
   set e' : K ≃* A × A := e.trans MulEquiv.prodComm with he'
   obtain ⟨P₁, z₁, hz₁P, hz₁5, hz₁R, hP₁⟩ := factor_data hA R (fstEmb e) (fstEmb_injective e)
     (sylow_le_normalizer_range_fstEmb hS R e)
@@ -329,8 +303,8 @@ private theorem szSq_inf_isSolvable {A : Type} [Group A] [Finite A] [IsSimpleGro
       rw [orderOf_injective _ (fstEmb_injective e') z₂, hz₂5]
     have h2X : 1 + 1 ≤ CFSG.Open.pRank 5 X :=
       le_openPRank_sup_of_commute (by norm_num)
-        (CFSG.Open.isElemAbelian_zpowers (hz₁o ▸ pow_orderOf_eq_one (fstEmb e z₁)))
-        (CFSG.Open.isElemAbelian_zpowers (hz₂o ▸ pow_orderOf_eq_one (fstEmb e' z₂)))
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hz₁o ▸ pow_orderOf_eq_one (fstEmb e z₁)))
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hz₂o ▸ pow_orderOf_eq_one (fstEmb e' z₂)))
         hcomm12 hbot12 (by rw [Nat.card_zpowers, hz₁o, pow_one])
         (by rw [Nat.card_zpowers, hz₂o, pow_one]) le_rfl
     have hRX : (R : Subgroup Y) ≤ centralizer (X : Set Y) := by
@@ -419,7 +393,7 @@ theorem threeFourTwoSzSq_holds : ThreeFourTwoSzSq := by
   obtain ⟨hAfin, hAs, hAnab, -⟩ := sz32_finite_simple_outer hd (MulEquiv.refl _)
   have := hAfin
   have := hAs
-  have hA : IsSz32Type 5 (TauCeti.CFSGIndex.lie d).Group := isSz32Type_of_mulEquiv' hd
+  have hA : IsSz32Type 5 (TauCeti.CFSGIndex.lie d).Group := isSz32Type_of_mulEquiv hd
     (MulEquiv.refl _)
   have hZA : center (TauCeti.CFSGIndex.lie d).Group = ⊥ :=
     CFSG.ComponentClassification.Helpers.center_eq_bot _ hAnab

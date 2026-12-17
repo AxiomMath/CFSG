@@ -34,7 +34,7 @@ theorem exists_uniCover
   classical
   obtain ⟨d, hd, ⟨e₀⟩⟩ := hF
   have hL : IsComponentOf (⊤ : Subgroup ↥Y) ⊤ :=
-    CFSG.LocalAnalysis.GLTheoremA.isComponentOf_top_of_isQuasisimple hY
+    Goldschmidt.isComponentOf_top_of hY
   let eT : ↥(⊤ : Subgroup ↥Y) ≃* ↥Y := Subgroup.topEquiv
   have hcT : (Subgroup.center ↥(⊤ : Subgroup ↥Y)).map eT.toMonoidHom = Subgroup.center ↥Y :=
     Subgroup.map_center_eq eT
@@ -62,7 +62,7 @@ theorem exists_uniCover
   have hfin : I₀.Finite := (Set.finite_Icc 1 r).subset hI₀
   obtain ⟨I, rfl⟩ : ∃ I : Finset ℕ, (↑I : Set ℕ) = I₀ := ⟨hfin.toFinset, hfin.coe_toFinset⟩
   have hIne : I.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     exact hne' (eq_top_iff.mpr fun y _ => (hJ y).mpr fun i hi => absurd hi (by simp))
   obtain ⟨t, htI, htmax⟩ : ∃ t ∈ I, ∀ i ∈ I, i ≤ t :=

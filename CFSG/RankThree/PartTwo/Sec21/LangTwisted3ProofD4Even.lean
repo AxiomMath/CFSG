@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofGammaInner
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTriality2PglMain
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -41,7 +43,7 @@ theorem kF89D4SecondCentY0Even_holds : KF89D4SecondCentY0Even := by
       (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul])
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
-  obtain ⟨μ, hμ⟩ := exists_cube_root_unit (L := AlgebraicClosure K)
+  obtain ⟨μ, hμ⟩ := exists_sq_add_self_add_one (L := AlgebraicClosure K)
   set Fr := iterateFrobenius (AlgebraicClosure K) 2 n with hFrdef
   have hFr : ∀ c, Fr c = c ^ 2 ^ n := fun c => iterateFrobenius_def 2 n c
   have hFrμ : Fr (μ : AlgebraicClosure K) = (μ : AlgebraicClosure K) := by

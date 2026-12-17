@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusFamAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallO8mCurtis
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusNFNW
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -118,7 +120,7 @@ private theorem w135c2_omfMRefl_commute {n : ℕ} {π : Equiv.Perm (Fin (n - 1))
     have hx : (Pi.single j x : Vm n K) = x • Pi.single j 1 := by
       rw [← Pi.single_smul']; simp
     rw [hx]
-    simp only [LinearEquiv.coe_coe, mul_apply_eq_comp, map_smul, key j]
+    simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, map_smul, key j]
   exact congrArg (fun f : Vm n K →ₗ[K] Vm n K => f v) hlin
 
 private theorem w135c2_omfMRefl_twShortRoot {n : ℕ} (hn : 4 ≤ n)
@@ -210,27 +212,16 @@ private theorem w135c2_omfMRefl_le_comap_posUnipotent {n : ℕ} (hn : 4 ≤ n)
   exact Subgroup.mem_iSup_of_mem γ <| Subgroup.mem_iSup_of_mem hγ
     (w135c2_omfMRefl_mem_minusRootGroup hn hirrQ γ hx)
 
-private theorem w135c2_omfMRefl_eq_zero_or_one {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 := by rwa [Fintype.card_eq_nat_card]
-  have huniv : ({0, 1} : Finset K) = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [hcard]; simp [zero_ne_one]
-  have hx : x ∈ ({0, 1} : Finset K) := by rw [huniv]; exact Finset.mem_univ x
-  simpa using hx
-
 private theorem w135c2_omfMRefl_c_eq_one {K : Type} [Field K] [Finite K] {b c : K}
     (hK : Nat.card K = 2) (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : c = 1 := by
-  rcases w135c2_omfMRefl_eq_zero_or_one hK c with h | h
+  rcases eq_zero_or_one_of_card_two hK c with h | h
   · exact absurd h (by simpa using hirrQ 0)
   · exact h
 
 private theorem w135c2_omfMRefl_b_eq_one {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hK : Nat.card K = 2) (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b = 1 := by
   have hc : c = 1 := w135c2_omfMRefl_c_eq_one hK hirrQ
-  rcases w135c2_omfMRefl_eq_zero_or_one hK b with h | h
+  rcases eq_zero_or_one_of_card_two hK b with h | h
   · exfalso
     apply hirrQ 1
     rw [h, hc]

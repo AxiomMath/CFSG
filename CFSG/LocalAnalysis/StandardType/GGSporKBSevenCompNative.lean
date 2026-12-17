@@ -1,6 +1,5 @@
 module
 
-public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenJ
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenJQuasi
 public import CFSG.LocalAnalysis.StandardType.GGSporKBSevenCompAt
 public import CFSG.LocalAnalysis.StandardType.GGSporKBMTransportA
@@ -9,7 +8,10 @@ public import CFSG.HardMathSupport.Dickson.BMRows.CensusB7
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenCensus
 public import CFSG.Sporadic.Bridge.BBound
-public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenElements
+import Certificates.Kernel.BabyMonster.B7JParts
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenJParts
+public import Certificates.Certificate16962
+import CFSG.Shared.Certificates.Kernel.B433Alt.Bound
 
 public section
 
@@ -71,8 +73,8 @@ private theorem isQuasisimple_of_assembly {J : Type*} [Group J]
 theorem jB7_facts :
     jB7 ≤ Subgroup.centralizer {xB7} ∧ CFSG.IsQuasisimple ↥jB7 ∧
       Nat.card ↥(Subgroup.center ↥jB7) = 2 ∧ Nat.card ↥jB7 = 40320 := by
-  have hE := b7E_parts
-  have hP := b7J_parts
+  have hE := CertificateChecks.KernelBM.B7EParts.b7EParts
+  have hP := CertificateChecks.KernelBM.B7JParts.b7JParts
   have hclos : Subgroup.closure ({yB7, eB7} : Set NativeSporadic.B) =
       Subgroup.closure ({uB7, vB7} : Set NativeSporadic.B) := by
     apply le_antisymm
@@ -139,8 +141,8 @@ theorem bSevenComp_of_conj_class {K : Type} [Group K] [Finite K] {x₀ : K}
 
 theorem bSevenComp_native : BSevenComp NativeSporadic.B := by
   obtain ⟨hJle, hJq, hJz, hJcard⟩ := jB7_facts
-  refine bSevenComp_of_conj_class b7E_parts.order_x
-    (fun x hx => bSeven_isConj b7E_parts.order_x hx) hJle hJq hJz hJcard
+  refine bSevenComp_of_conj_class CertificateChecks.KernelBM.B7EParts.b7EParts.order_x
+    (fun x hx => bSeven_isConj CertificateChecks.KernelBM.B7EParts.b7EParts.order_x hx) hJle hJq hJz hJcard
     (fun x hx => CFSG.HardMathSupport.Dickson.BMRows.card_centralizer_seven_B_dvd x hx)
     (fun x hx => ?_)
   have h1 := BSeven.oPrimeCoreLeTwoAt_B_seven x hx

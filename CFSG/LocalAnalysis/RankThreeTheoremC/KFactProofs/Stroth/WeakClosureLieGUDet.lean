@@ -10,19 +10,18 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -122,9 +121,9 @@ theorem exists_injective_isom_statedGU_det {q : ℕ} (hq : q = p₀ ^ f) [Finite
     have := LinearMap.ext_basis e e
       (B := ((stdHerm h n).comp e.equivFun.toLinearMap).compl₂ e.equivFun.toLinearMap) (B' := B)
       fun i j => by
-        simp only [LinearMap.compl₂_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+        simp only [LinearMap.compl₂_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
         rw [Module.Basis.equivFun_apply, Module.Basis.equivFun_apply, Module.Basis.repr_self,
-          Module.Basis.repr_self, Finsupp.single_eq_pi_single, Finsupp.single_eq_pi_single,
+          Module.Basis.repr_self, Finsupp.coe_single, Finsupp.coe_single,
           stdHerm_single, he]
     intro x y
     have h' := congrArg (fun C : S.V →ₛₗ[h.bar] S.V →ₗ[L] L => C x y) this

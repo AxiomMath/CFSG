@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiPi3
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiOrb
 public import CFSG.ClassicalInvolution.Solomon73
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -145,15 +147,13 @@ theorem card_coord {X : Set G} (hX : X ⊆ Y.A) : (Y.coord X).card = X.ncard := 
 
 end YData
 
-theorem add_add_self_zmod2 : ∀ a b : ZMod 2, a + b + a = b := by decide
-
 theorem conj_vec_gen (u w : Fin 6 → ZMod 2) (π : Perm (Fin 6)) :
     (⟨u, π⟩ : Wr 6) * ⟨w, 1⟩ * (⟨u, π⟩ : Wr 6)⁻¹ = ⟨pact π w, 1⟩ := by
   rw [mk_inv, mk_mul_mk, mk_mul_mk, mul_one, mul_inv_cancel]
   congr 1
   rw [← pact_mul, mul_inv_cancel, pact_one]
   funext i
-  exact add_add_self_zmod2 _ _
+  exact StandardType.FF81.CentE6.add_add_self _ _
 
 theorem wMu_mem_Wsub : wMu ∈ Wsub := by show wsum wMu = 0; decide
 

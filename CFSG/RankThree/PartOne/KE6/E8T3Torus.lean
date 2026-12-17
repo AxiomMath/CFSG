@@ -32,7 +32,7 @@ theorem mem_ker_monomialHom_iff_forall_E8 (N : Matrix (Fin Tag.E8.rank) (Fin Tag
       simp [Finset.sum_apply, Pi.single_apply]
     rw [hμ, Matrix.mulVec_sum, rootChar_sum]
     refine Finset.prod_eq_one fun j _ => ?_
-    rw [Matrix.mulVec_smul, rootChar_zsmul, hcol, h, Pi.one_apply, one_zpow]
+    rw [Matrix.mulVec_smul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hcol, h, Pi.one_apply, one_zpow]
   · intro h
     funext j
     rw [← hcol, h, Pi.one_apply]
@@ -46,7 +46,7 @@ theorem rootChar_scalar_sub {q : ℕ}
   have : (Matrix.scalar (Fin Tag.E8.rank) (q : ℤ)) *ᵥ μ = (q : ℤ) • μ := by
     ext i
     rw [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
-  rw [this, rootChar_zsmul, zpow_natCast]
+  rw [this, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
 
 theorem e8T3_mem_fixed_iff_ker {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)
     (M : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ) (a : Fin Tag.E8.rank → Lˣ) :

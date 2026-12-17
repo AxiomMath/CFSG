@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Pair
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem6Lv
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -31,7 +34,7 @@ namespace Setting
     rw [(KGH91.isDualPairing S.C₁ S.C₂ S.dual).1 a ha.1 b hb.1 c₀ S.hc₀, ha.2, hb.2, add_zero]⟩
   one_mem' := ⟨V₁.one_mem, by simp [KGH91.pairing, S.C₁.E_one]⟩
   inv_mem' {a} ha := by
-    have hV := Sec121Thm.isElemAbelian_of_isPrimeReduced S.hyp.le S.hyp.reduced
+    have hV := S126L1b.isElemAbelian_of_reduced S.hyp.le S.hyp.reduced
     have ha2 : a⁻¹ = a := by
       have h := hV.2 a (S.le₁ ha.1)
       rw [pow_two] at h
@@ -48,7 +51,7 @@ namespace Setting
       add_zero]⟩
   one_mem' := ⟨V₂.one_mem, by simp [KGH91.pairing, S.C₂.E_one]⟩
   inv_mem' {c} hc := by
-    have hV := Sec121Thm.isElemAbelian_of_isPrimeReduced S.hyp.le S.hyp.reduced
+    have hV := S126L1b.isElemAbelian_of_reduced S.hyp.le S.hyp.reduced
     have hc2 : c⁻¹ = c := by
       have h := hV.2 c (S.le₂ hc.1)
       rw [pow_two] at h
@@ -61,7 +64,7 @@ variable [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ} {a₀ c₀ : G}
   (S : Setting T L V V₁ V₂ n a₀ c₀)
 include S
 
-theorem hVe : IsElemAbelian 2 V := Sec121Thm.isElemAbelian_of_isPrimeReduced S.hyp.le S.hyp.reduced
+theorem hVe : IsElemAbelian 2 V := S126L1b.isElemAbelian_of_reduced S.hyp.le S.hyp.reduced
 
 theorem inv_eq {x : G} (hx : x ∈ V) : x⁻¹ = x := by
   have h := S.hVe.2 x hx
@@ -192,13 +195,13 @@ theorem exists_commutator₁ {a : G} (ha : a ∈ S.W₁) :
   have hxa' : (x + S.C₁.E a) ⬝ᵥ S.C₂.E c₀ = 0 := by
     rw [add_dotProduct, hx', (S.mem_W₁).mp ha |>.2, add_zero]
   obtain ⟨g, hg, hgx⟩ := PairStab.exists_mulVec S.one_add (by have := S.three_le; omega) S.hxy
-    hx' hxa' hx0 (fun h => hxa (VecStab.eq_of_add_eq_zero h))
+    hx' hxa' hx0 (fun h => hxa (vec_eq_of_add_eq_zero h))
   obtain ⟨l, hl, hlg⟩ := S.exists_mem_lv hg
   have hb := S.inv_mem_W₁ hx'
   refine ⟨S.C₁.inv x, hb, l, hl, ?_⟩
   apply S.C₁.inj a ((S.mem_W₁).mp ha).1 _ (V₁.mul_mem hb.1 (S.C₁.conj_mem l hb.1))
   rw [S.C₁.map_mul _ hb.1 _ (S.C₁.conj_mem l hb.1), S.C₁.conj l _ hb.1, hlg, S.C₁.E_inv, hgx,
-    ← add_assoc, VecStab.add_self, zero_add]
+    ← add_assoc, inv_add_self_fin, zero_add]
 
 theorem exists_commutator₂ {c : G} (hc : c ∈ S.W₂) :
     ∃ d ∈ S.W₂, ∃ l ∈ Sec1216Lv.lv L (a₀ * c₀), c = d * (l * d * l⁻¹) := by
@@ -207,13 +210,13 @@ theorem exists_commutator₂ {c : G} (hc : c ∈ S.W₂) :
   have hyc' : (y + S.C₂.E c) ⬝ᵥ S.C₁.E a₀ = 0 := by
     rw [add_dotProduct, hy', dotProduct_comm, (S.mem_W₂).mp hc |>.2, add_zero]
   obtain ⟨g, hg, hgy⟩ := PairStab.exists_dual S.one_add (by have := S.three_le; omega) S.hxy
-    hy' hyc' hy0 (fun h => hyc (VecStab.eq_of_add_eq_zero h))
+    hy' hyc' hy0 (fun h => hyc (vec_eq_of_add_eq_zero h))
   obtain ⟨l, hl, hlg⟩ := S.exists_mem_lv hg
   have hd := S.inv_mem_W₂ hy
   refine ⟨S.C₂.inv y, hd, l, hl, ?_⟩
   apply S.C₂.inj c ((S.mem_W₂).mp hc).1 _ (V₂.mul_mem hd.1 (S.C₂.conj_mem l hd.1))
   rw [S.C₂.map_mul _ hd.1 _ (S.C₂.conj_mem l hd.1), S.C₂.conj l _ hd.1, S.dual, hlg, S.C₂.E_inv,
-    hgy, ← add_assoc, VecStab.add_self, zero_add]
+    hgy, ← add_assoc, inv_add_self_fin, zero_add]
 
 theorem W₁_le_lv : S.W₁ ≤ Sec1216Lv.lv L (a₀ * c₀) := by
   intro a ha

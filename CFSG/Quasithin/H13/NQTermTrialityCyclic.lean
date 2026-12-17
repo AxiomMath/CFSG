@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQTermCommonSylow
 public import CFSG.Quasithin.SteinbergCDEvenFixedThreeFreeBorel
 public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -103,7 +105,7 @@ theorem even_triality_common_sylow_odd_subgroup_normalizer_action_is_cyclic
   have hUc : (U : Subgroup (graphFixedRootGroup TwistTag.D4 K σ'.toRingHom)) =
       ((graphFixedPosUnipotent TwistTag.D4 K σ'.toRingHom).subgroupOf
         (graphFixedRootGroup TwistTag.D4 K σ'.toRingHom)).map (MulAut.conj c).toMonoidHom := by
-    rw [← hc, coe_smul_sylow_eq_map, hP₀]
+    rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hP₀]
   have hdat := (threeFreeBorelDatum_fixed TwistTag.D4 K σ').map (MulAut.conj c)
   rw [← hUc] at hdat
   obtain ⟨-, -, hcomm, hfix⟩ := hdat.commute_of_permutable A hAodd hA3 hAU
@@ -113,7 +115,7 @@ theorem even_triality_common_sylow_odd_subgroup_normalizer_action_is_cyclic
         MulAut (graphFixedRootGroup TwistTag.D4 K σ'.toRingHom)).range,
         ∀ a ∈ A, α a = a := by
     rintro α ⟨hαΓ, g, rfl⟩ a ha
-    exact hfix g (mem_normalizer_of_map_conj_eq hαΓ.2) (mem_normalizer_of_map_conj_eq hαΓ.1) a ha
+    exact hfix g (mem_normalizer_of_map_conj_eq' hαΓ.2) (mem_normalizer_of_map_conj_eq' hαΓ.1) a ha
   refine ⟨hcomm, hinner, ?_⟩
   obtain ⟨-, -, ⟨Θ, -, -, hΘker, -⟩, hcyc, hcard, -⟩ :=
     even_triality_exact_automorphism_normal_form hf K hK σ' hσ

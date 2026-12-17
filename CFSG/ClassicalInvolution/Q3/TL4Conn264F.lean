@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn264D
 public import CFSG.ClassicalInvolution.Q3.TL4Conn264M
 public import CFSG.ClassicalInvolution.Q3.TL4Conn264O
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2AEC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,9 +27,6 @@ theorem exists_xMem_of_mem_restrictFamily {G : Type} [Group G] {Ω : Set (Subgro
   obtain ⟨M', hM', hM'X, rfl⟩ := hM
   obtain ⟨L, hL, rfl⟩ := mem_secFam_iff.mp hM'
   exact ⟨L, hL, hM'X, rfl⟩
-
-theorem exists_ne_zero_ne : ∀ v : Fin 3 → ZMod 2, ∃ w : Fin 3 → ZMod 2, w ≠ 0 ∧ w ≠ v := by
-  decide
 
 theorem eq_one_of_mem_center_of_e8 {G : Type} [Group G] [Finite G] {E : Subgroup G}
     (hE : E8Struct ⊤ E) {c : G} (hc : ∀ g : G, g * c = c * g) (hcE : c ∈ E) : c = 1 := by
@@ -241,7 +240,7 @@ theorem TightStd8R.false_of_aeIdent_secOrb (hs : TightStd8R 3 n Rd Sd z J S R T 
       exists_quad (by omega : 2 ≤ γ₁.card) (by omega : 2 ≤ γ₂.card) hd.symm
     exact hs.false_of_meet_labels hE hD (by omega) I.φ I.ker_le hKX hJX hβ hlK hlJ
       (by rw [h1, Finset.card_pair hpq]) (Or.inr (by rw [h2, h1]))
-      (le_normalizer_of_comm (AE.comm_memBar_of_disjoint hd.symm b₁ b₂))
+      (q_normalizes_of_comm (AE.comm_memBar_of_disjoint hd.symm b₁ b₂))
       (I.label_surj β hβ true)
 
 theorem TightStd8R.false_of_e64_secOrb (hs : TightStd8R 3 n Rd Sd z J S R T W t)
@@ -291,7 +290,7 @@ theorem TightStd8R.false_of_e29_secOrb (hs : TightStd8R 3 n Rd Sd z J S R T W t)
   · obtain ⟨β, hβm, hc, hc₂⟩ := affinePlanes_exists_meet_compl γ₁ hγ₁ γ₂ hγ₂ hd.symm
     have hβ := SecIdE2.card_of_mem_e29Sets hβm
     exact hs.false_of_meet_labels hE hD (by norm_num) I.φ I.ker_le hKX hJX hβ hlK hlJ hc
-      (Or.inr hc₂) (le_normalizer_of_comm (AE.comm_memBar_of_disjoint hd.symm b₁ b₂))
+      (Or.inr hc₂) (q_normalizes_of_comm (AE.comm_memBar_of_disjoint hd.symm b₁ b₂))
       (I.label_surj β hβm hβ true)
 
 theorem tightC264E2_of (h4 : Thm4RBelow 3 n) (hLC : TightLambdaCommR 3 n) : TightC264E2 n := by

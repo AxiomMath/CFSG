@@ -2,7 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuY2Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRu
-public import Certificates.Certificate4163
+import Certificates.Kernel.LocalQT.Quot.F4163
 
 public section
 
@@ -11,10 +11,6 @@ namespace CFSG.Quasithin.A312Ru
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Ch1.SporLat
 open CFSG.QuasithinUnique.Ch1.SporLat.RuCert CFSG.QuasithinUnique.Ch1.SporLat.Ru
 open CFSG.Sporadic.Ru.Native (ruData)
-
-theorem ru_oddGen_cert :
-    OddGenOK ruData.n ruQuotL2 ruQuot2 ruQuot2Words :=
-  Certificates.certificate4163
 
 section Quot
 
@@ -153,9 +149,9 @@ theorem ru_Y2_quot
     (N : Subgroup (ruCtx.Y 2)) [N.Normal] (hp : IsPGroup 2 (ruCtx.Y 2 ⧸ N)) :
     Nat.card (ruCtx.Y 2 ⧸ N) ≤ 1 := by
   have hj : 2 < ruCtx.J := by rw [ru_J]; norm_num
-  refine quot_card_le_one_of_oddGen ruCtx hj ruB (base_lt ru_facts) (base_property ru_facts)
+  refine quot_card_le_one_of_oddGen ruCtx hj ruB (base_lt CFSG.Sporadic.Ru.ruFacts) (base_property CFSG.Sporadic.Ru.ruFacts)
     ruQuot2 ruQuot2Words ?_ N hp
   rw [ru_quotL2]
-  exact ru_oddGen_cert
+  exact KD.LQT.C4163.odd_ok
 
 end CFSG.Quasithin.A312Ru

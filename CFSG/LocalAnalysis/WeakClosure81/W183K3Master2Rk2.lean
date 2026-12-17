@@ -82,13 +82,13 @@ theorem w183k3m2_false_of_rank_two (rows : Br3Rows)
     (hrank : mRank A = 2) : False := by
   have hi : 2 ≤ m - i₀ - 1 := by have := hc.hmi; omega
   have hcard : Nat.card ↥A = 4 :=
-    w183k3m2_card_eq_four_of_mRank_eq_two (hc.h131.isElemAb A hA) hrank
+    w183_master2_card_eq_four_of_mRank_eq_two (hc.h131.isElemAb A hA) hrank
   have h4 : 4 ≤ Nat.card ↥A := by rw [hcard]
   have hn := w183k3m2_mem_normalizer hc htwo hall hA
   have hm₁ : mOf A (A ⊓ Subgroup.centralizer (L₁ : Set (LGL 2 V))) ≤ 2 :=
-    (w183k3m2_mOf_le_mRank inf_le_left).trans (le_of_eq hrank)
+    (w183_master2_mOf_le_mRank inf_le_left).trans (le_of_eq hrank)
   have hm₂ : mOf A (A ⊓ Subgroup.centralizer (L₂ : Set (LGL 2 V))) ≤ 2 :=
-    (w183k3m2_mOf_le_mRank inf_le_left).trans (le_of_eq hrank)
+    (w183_master2_mOf_le_mRank inf_le_left).trans (le_of_eq hrank)
   have hc₂ : IsCover3 ↥L₂ := htwo.isCover3_swap ⟨htwo.quasi₁, hZ, hshape.symm⟩
   obtain ⟨-, hconfig⟩ := br3_I2_member_free rows hc.h131 hc.vfix hi htwo hshape.symm hc₂.2.2
     hA h4 hn.1 hn.2 hm₁ hm₂

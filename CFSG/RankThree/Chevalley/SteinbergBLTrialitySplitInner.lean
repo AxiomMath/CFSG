@@ -50,6 +50,10 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -114,7 +118,7 @@ theorem odd_card_commutator_of_invariant_prod
   set b : B := ⟨MulAut.conj x, hB ⟨x, rfl⟩⟩
   set M : Subgroup B := centralizer ({b} : Set B)
   have hfix : ∀ m ∈ M, (m : MulAut C) x = x := fun m hm =>
-    apply_eq_of_commute_conj hinj (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hm))
+    apply_eq_of_commute hinj (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hm))
   set β : C →* B := (MulAut.conj : C →* MulAut C).codRestrict B fun c => hB ⟨c, rfl⟩
   have hβinj : Function.Injective β := fun c d h => hinj (congrArg Subtype.val h)
   have hXM : X.map β ≤ M := by
@@ -129,7 +133,7 @@ theorem odd_card_commutator_of_invariant_prod
     refine ⟨(m : MulAut C) z, hXinv _ (hfix m m.2) z hz, Subtype.ext ?_⟩
     change MulAut.conj ((m : MulAut C) z) =
       (m : MulAut C) * ((n : B) : MulAut C) * (m : MulAut C)⁻¹
-    rw [← mulAut_conj_conj_inv,
+    rw [← Fischer.mul_conj_mul_inv,
       show MulAut.conj z = ((n : B) : MulAut C) from congrArg Subtype.val hzn]
   have : Q.Normal := hQnormal
   let eQ : X ≃* Q := (Subgroup.equivMapOfInjective X β hβinj).trans
@@ -304,10 +308,10 @@ theorem exists_torus_coords_of_pow_eq_one {K : Type} [Field K] [Finite K] {σ : 
   have hb : ab.2 ^ p = 1 := by rw [← Prod.pow_snd, hab1, Prod.snd_one]
   obtain ⟨u, hu⟩ := (Submonoid.mem_powers_iff _ _).1
     ((isOfFinOrder_of_finite _).mem_powers_iff_mem_zpowers.2
-      (mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hζ' ha))
+      (mem_zpowers_of_pow_eq_one hp.pos hζ' ha))
   obtain ⟨v, hv⟩ := (Submonoid.mem_powers_iff _ _).1
     ((isOfFinOrder_of_finite _).mem_powers_iff_mem_zpowers.2
-      (mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hζ hb))
+      (mem_zpowers_of_pow_eq_one hp.pos hζ hb))
   refine ⟨u, v, ?_⟩
   rw [hu, hv, ← heT]
   change y = ((eT ab : graphFixedRootTorus TwistTag.D4 K σ.toRingHom) : ModGL TwistTag.D4.tag K)
@@ -371,8 +375,8 @@ theorem triality_odd_card_commutator_split_inner {ℓ f : ℕ} (hℓ : ℓ.Prime
   have hF : Function.Injective F := Subtype.val_injective.comp (MulAut.conj g).injective
   have hmap : (centralizer ({x} : Set 𝒞)).map F =
       𝒞 ⊓ Subgroup.centralizer {rootDiagUnit TwistTag.D4.tag a} := by
-    rw [hFdef, ← Subgroup.map_map, map_conj_centralizer_singleton_eq,
-      map_subtype_centralizer_singleton, huv.trans ha]
+    rw [hFdef, ← Subgroup.map_map, map_conj_cen,
+      map_subtype_centralizer, huv.trans ha]
   set b : B := ⟨MulAut.conj x, hB ⟨x, rfl⟩⟩
   set S := inSubgroup (aschbacherSolvableCore p) (centralizer ({b} : Set B))
   have hSM : S ≤ centralizer ({b} : Set B) := Subgroup.map_subtype_le _
@@ -380,7 +384,7 @@ theorem triality_odd_card_commutator_split_inner {ℓ f : ℕ} (hℓ : ℓ.Prime
     Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val
       (hE.is_comm.comm (⟨b, htE⟩ : E) ⟨e, he⟩)).symm
   have hfixM : ∀ m ∈ centralizer ({b} : Set B), (m : MulAut 𝒞) x = x :=
-    fun m hm => apply_eq_of_commute_conj hinj
+    fun m hm => apply_eq_of_commute hinj
       (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hm))
   have hgenY : ∀ s ∈ S, ∀ e ∈ E, ∃ c ∈ centralizer ({x} : Set 𝒞),
       MulAut.conj c = ((⁅s, e⁆ : B) : MulAut 𝒞) := by
@@ -404,7 +408,7 @@ theorem triality_odd_card_commutator_split_inner {ℓ f : ℕ} (hℓ : ℓ.Prime
   ·
     obtain ⟨φ, hφ⟩ := exists_injective_of_map_le F hF (hmap.trans hMH).le
     refine odd_card_commutator_of_invariant_prod hinj hB x le_rfl
-      (fun η hη z hz => apply_mem_centralizer_of_apply_eq hη hz) (eT.symm.toMonoidHom.comp φ)
+      (fun η hη z hz => apply_mem_centralizer hη hz) (eT.symm.toMonoidHom.comp φ)
       (eT.symm.injective.comp hφ) hp hp3 (IsElementaryAbelian.isPGroup p E) hEM hSM ?_
     rw [Subgroup.commutator_le]
     intro s hs e he
@@ -419,7 +423,7 @@ theorem triality_odd_card_commutator_split_inner {ℓ f : ℕ} (hℓ : ℓ.Prime
         rw [commutatorElement_def]
         exact mul_mem (mul_mem (mul_mem hu hv) (inv_mem hu)) (inv_mem hv)
     have hfixR := aschbacherSolvableCore_fixes_quasisimple hinj hp hB x hRY
-      (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hRq
+      (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hRq
     refine odd_card_commutator_of_invariant_prod hinj hB x inf_le_left
       (fun η hη z hz => apply_mem_centralizer_derived_of_apply_eq hη hz)
       (eT.symm.toMonoidHom.comp φ) (eT.symm.injective.comp hφ) hp hp3
@@ -435,7 +439,7 @@ theorem triality_odd_card_commutator_split_inner {ℓ f : ℕ} (hℓ : ℓ.Prime
       rw [hce, show ((⁅s, e⁆ : B) : MulAut 𝒞) =
         ⁅(s : MulAut 𝒞), (e : MulAut 𝒞)⁆ from map_commutatorElement B.subtype s e]
       exact commutatorElement_apply_of_fixed (hfixR s hs r hr)
-        (hfixR s hs _ (apply_mem_commutator_centralizer_of_apply_eq he' hr))
+        (hfixR s hs _ (HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer he' hr))
     rw [MulAut.conj_apply] at h1
     exact (mul_inv_eq_iff_eq_mul.1 h1).symm
 
@@ -502,9 +506,9 @@ theorem triality_thetaT_eq_bot_split {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
       have hu : ψ u ^ p = 1 := by
         rw [← map_pow, show u ^ p = 1 from
           Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hPpow u u.2), map_one]
-      exact Subgroup.mem_prod.2 ⟨mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hζ'
+      exact Subgroup.mem_prod.2 ⟨mem_zpowers_of_pow_eq_one hp.pos hζ'
         (by rw [← Prod.pow_fst, hu, Prod.fst_one]),
-        mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hζ (by rw [← Prod.pow_snd, hu, Prod.snd_one])⟩
+        mem_zpowers_of_pow_eq_one hp.pos hζ (by rw [← Prod.pow_snd, hu, Prod.snd_one])⟩
     · have h1 : Nat.card T = p * p := by
         rw [hTdef, Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod,
           Nat.card_zpowers, Nat.card_zpowers, hζ, hζ']
@@ -547,8 +551,8 @@ theorem triality_thetaT_eq_bot_split {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
       ⟨isRoot_single _ i₀, by rw [rootChar_pi_single, hai a ha]⟩
     have hmap : (centralizer ({u} : Set 𝒞)).map F =
         𝒞 ⊓ Subgroup.centralizer {rootDiagUnit TwistTag.D4.tag a} := by
-      rw [hFdef, ← Subgroup.map_map, map_conj_centralizer_singleton_eq,
-        map_subtype_centralizer_singleton,
+      rw [hFdef, ← Subgroup.map_map, map_conj_cen,
+        map_subtype_centralizer,
         show ((g * u * g⁻¹ : 𝒞) : ModGL TwistTag.D4.tag K) = rootDiagUnit TwistTag.D4.tag a
           from hFu.trans ha]
     rcases hcase with ⟨hker, -⟩ |
@@ -625,9 +629,9 @@ theorem triality_thetaT_eq_bot_split {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hv hw) (inv_mem hv)) (inv_mem hw)
   have hfix₁ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₁ (hRY u₁)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₁
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₁
   have hfix₂ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₂ (hRY u₂)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₂
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₂
   rw [eq_bot_iff]
   intro s hs
   have hmem : ∀ a ∈ E, a ≠ 1 → s ∈ inSubgroup (aschbacherSolvableCore p)

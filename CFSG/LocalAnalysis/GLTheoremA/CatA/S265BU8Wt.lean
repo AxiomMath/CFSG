@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BU8Comb
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BU8Cube
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BU8Proj
 public import CFSG.HardMathSupport.Dickson.Bal207.UniFrame
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -15,13 +16,6 @@ open CFSG.LocalAnalysis.GLTheoremA.HDescUniRes
 open Matrix
 
 variable {K : Type} [Field K]
-
-private theorem pow_three_of_diagonal {n : ℕ} {A : GL (Fin n) K} {δ : Fin n → K} (hA : A ^ 3 = 1)
-    (hd : (A : Matrix (Fin n) (Fin n) K) = diagonal δ) (l : Fin n) : δ l ^ 3 = 1 := by
-  have e := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) l l) hA
-  simp only [Units.val_pow_eq_pow_val, hd, diagonal_pow, diagonal_apply_eq, Units.val_one,
-    one_apply_eq, Pi.pow_apply] at e
-  exact e
 
 theorem exists_four_eigen (h : UnitaryFieldData 2 3 K) {n : ℕ} (hn : n = 5 ∨ n = 6)
     {σ : K ≃+* K} (hσ : orderOf σ = 3) {E₀ : Subgroup (MulAut (primeFormP h (idGram K n)))}
@@ -63,7 +57,7 @@ theorem exists_four_eigen (h : UnitaryFieldData 2 3 K) {n : ℕ} (hn : n = 5 ∨
   have hd3 : ∀ c l, d c l ^ 3 = 1 := fun c => by
     have e := conj_pow (a := P⁻¹) (b := (L c : GL (Fin n) K)) (i := 3)
     rw [inv_inv, ← Subgroup.coe_pow, hL3, Subgroup.coe_one, mul_one, inv_mul_cancel] at e
-    exact pow_three_of_diagonal e (hD c)
+    exact diagonal_apply_pow_three_eq_one e (hD c)
   have hd0 : ∀ c l, d c l ≠ 0 := fun c l h0 => by simpa [h0] using hd3 c l
   obtain ⟨i, j, hij, hdij⟩ := exists_eq_weight_of_isotropic h (ι := E₀)
     (X := fun c => (L c : GL (Fin n) K)) (R := P⁻¹) (inv_mem hPU) (d := d)

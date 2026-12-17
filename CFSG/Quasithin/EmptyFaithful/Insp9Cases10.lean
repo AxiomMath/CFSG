@@ -62,7 +62,7 @@ theorem exists_normal_psl_of_psigma {D : Type} [Group D] {p : ℕ} (hp : p.Prime
       omega
   have hqQ : CFSG.IsQuasisimple ↥Q := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
   have hZQ : Subgroup.center ↥Q = ⊥ :=
-    CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
   have hidxQ : Q.index ∣ 2 := by
     let ψ := pGammaL2FieldProjection K A
     have hL : pGammaL2LinearKernel K A ≤ Q := by
@@ -98,7 +98,7 @@ theorem exists_normal_psl_of_psigma {D : Type} [Group D] {p : ℕ} (hp : p.Prime
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc').1, ?_, ?_, ?_⟩
   · rw [Subgroup.index_map_of_bijective e.symm.bijective]
     exact hidxQ
-  · rw [CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc', Subgroup.card_bot]
+  · rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc', Subgroup.card_bot]
   · rw [Subgroup.card_map_of_injective e.symm.injective]
     exact hcardQ
 

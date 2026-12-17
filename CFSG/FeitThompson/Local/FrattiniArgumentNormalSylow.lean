@@ -4,6 +4,8 @@ public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.Data.Nat.Factorization.Defs
 public import Mathlib.SetTheory.Cardinal.Finite
 import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 open Pointwise Subgroup
 
@@ -15,10 +17,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {X : Type*} [Group X] {p : ℕ} {R P : Subgroup X}
-
-theorem conj_smul_eq_map_conj (x : X) (P : Subgroup X) :
-    MulAut.conj x • P = P.map (MulAut.conj x) := by
-  rw [pointwise_smul_def]; rfl
 
 theorem mem_normalizer_iff_conj_smul_eq {x : X} :
     x ∈ normalizer (P : Set X) ↔ MulAut.conj x • P = P := by
@@ -38,9 +36,6 @@ theorem conj_smul_le_of_normal [R.Normal] (x : X) (hPR : P ≤ R) : MulAut.conj 
   rintro y ⟨a, ha, rfl⟩
   exact ‹R.Normal›.conj_mem a (hPR ha) x
 
-theorem natCard_subgroupOf_of_le (h : P ≤ R) : Nat.card (P.subgroupOf R) = Nat.card P :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 variable [Fact p.Prime] [R.Normal]
 
 theorem exists_mem_normalizer_mul_mem [Finite X] (hPR : P ≤ R)
@@ -52,8 +47,8 @@ theorem exists_mem_normalizer_mul_mem [Finite X] (hPR : P ≤ R)
     rw [hQ, natCard_conj_smul, hP]
   obtain ⟨r, hr⟩ := exists_conj_smul_eq (G := R) (p := p)
     (P := Q.subgroupOf R) (Q := P.subgroupOf R)
-    (by rw [natCard_subgroupOf_of_le hQR, hQcard])
-    (by rw [natCard_subgroupOf_of_le hPR, hP])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hQR, hQcard])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPR, hP])
   have key : MulAut.conj (r : X) • Q = P := by
     have := congrArg (fun K : Subgroup R => K.map R.subtype) hr
     simpa [map_subtype_conj_smul, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hQR,

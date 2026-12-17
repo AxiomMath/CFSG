@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A1a
 public import CFSG.Open.GeneralizedFittingSelfCentralizingMilestoneDefs
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -137,7 +138,7 @@ theorem isNilpotent_of_pResidual_le_centralizer {K : Type*} [Group K] [Finite K]
       exact Subgroup.zpowers_le.mpr hpow (mem_zpowers_pow_iff.mpr hcop)
     have hOnormal := hOn
     obtain ⟨Y, hY⟩ : ∃ Y : Subgroup K, Y = Subgroup.centralizer (O : Set K) := ⟨_, rfl⟩
-    have hYn : Y.Normal := hY ▸ A1a.normal_centralizer_of_normal O
+    have hYn : Y.Normal := hY ▸ normal_centralizer_of_normal O
     have hYnil : Group.IsNilpotent Y := by
       have hcen : ∀ y : Y, ¬ p ∣ orderOf (y : K) → y ∈ Subgroup.center Y := by
         intro y hy

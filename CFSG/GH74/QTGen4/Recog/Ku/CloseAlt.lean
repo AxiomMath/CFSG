@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.CloseAltB
 public import CFSG.Quasithin.Recognition.HSTypeS5Rec
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -168,11 +169,11 @@ theorem alt_four_or_five_of_klein
     let f7 : C ≃* alternatingGroup (Fin 7) := eQ.symm.trans h7
     have hfz : orderOf (f7 z) = 2 := by rw [MulEquiv.orderOf_eq, hz]
     obtain ⟨g, hg⟩ := aSeven_involutions_conjugate (f7 z) a7t
-      (isInvolution_of_orderOf_eq_two hfz) a7t_involution
+      (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hfz) a7t_involution
     have h24 : (24 : ℕ) = 4 := by
       rw [← a7t_centralizer_card, ← hg]
       change Nat.card (Subgroup.centralizer {(MulAut.conj g) (f7 z)}) = 4
-      rw [card_centralizer_map, card_centralizer_map, hcen z hz]
+      rw [card_centralizer_map_equiv, card_centralizer_map_equiv, hcen z hz]
     norm_num at h24
   ·
     obtain ⟨p, fexp, hp, hpodd, hf0, hKcard⟩ := hK
@@ -198,8 +199,8 @@ theorem alt_four_or_five_of_klein
       have hu2C : orderOf (u : C) = 2 := by rw [Subgroup.orderOf_coe, hu]
       have hcC : Nat.card (Subgroup.centralizer ({eP u} : Set (PSL2 K))) =
           Nat.card ↥(L' ⊓ Subgroup.centralizer ({(u : C)} : Set C)) := by
-        rw [card_centralizer_map]
-        exact card_centralizer_subtype L' u.2
+        rw [card_centralizer_map_equiv]
+        exact EvenSporadicStandard.HSStd.Zassenhaus.card_centralizer_subtype L' u.2
       have hd4 : Nat.card ↥(L' ⊓ Subgroup.centralizer ({(u : C)} : Set C)) ∣ 4 := by
         have := Subgroup.card_dvd_of_le
           (inf_le_right : L' ⊓ Subgroup.centralizer ({(u : C)} : Set C) ≤

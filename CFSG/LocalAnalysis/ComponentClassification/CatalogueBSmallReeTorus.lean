@@ -15,8 +15,7 @@ namespace CFSG.ComponentClassification.CatalogueBSmallRee
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 open CFSG.Walter.Ree.Model
 open CFSG.ComponentClassification.CatalogueBFixedCentralQuotient
-open CFSG.LocalAnalysis.ComponentInitial (isQuasisimple_congr quasisimple_subnormal_subgroups
-  p_component_isomorphism_transport)
+open CFSG.LocalAnalysis.ComponentInitial (isQuasisimple_congr p_component_isomorphism_transport)
 
 theorem projectiveSpecialLinear_two_nonabelian (K : Type) [Field K] [Finite K]
     (h2 : Nat.card K ≠ 2) (h3 : Nat.card K ≠ 3) :
@@ -54,7 +53,7 @@ theorem pComponent_quasisimple_of_isSimpleGroup {S : Type*} [Group S] [Finite S]
       exact hxy (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)
   have hJnt := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial hJ
   obtain ⟨-, -, hJsub, -, -⟩ := hJ
-  rcases quasisimple_subnormal_subgroups hquasi hJsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hquasi hJsub with h | h
   · subst h
     exact (isQuasisimple_congr Subgroup.topEquiv).2 hquasi
   · rw [hZ] at h

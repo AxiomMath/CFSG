@@ -38,6 +38,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,40 +57,15 @@ def baerAdd (m : ℕ) (g h : H) : H := g * h * ⁅h, g⁆ ^ m
 theorem baerAdd_def (m : ℕ) (g h : H) : baerAdd m g h = g * h * ⁅h, g⁆ ^ m := by
   rw [baerAdd]
 
-theorem commute_of_mem_center {z : H} (hz : z ∈ Subgroup.center H) (a : H) : Commute z a :=
-  (Subgroup.mem_center_iff.mp hz a).symm
-
-theorem commutator_mul_right (hcen : ∀ x y : H, ⁅x, y⁆ ∈ Subgroup.center H) (a b c : H) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  have hbc := Subgroup.mem_center_iff.mp (hcen a c) b
-  calc ⁅a, b⁆ * b * ⁅a, c⁆ * b⁻¹ = ⁅a, b⁆ * (b * ⁅a, c⁆) * b⁻¹ := by simp only [mul_assoc]
-    _ = ⁅a, b⁆ * (⁅a, c⁆ * b) * b⁻¹ := by rw [hbc]
-    _ = ⁅a, b⁆ * ⁅a, c⁆ := by group
-
-theorem commutator_mul_left (hcen : ∀ x y : H, ⁅x, y⁆ ∈ Subgroup.center H) (a b c : H) :
-    ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, Subgroup.mem_center_iff.mp (hcen b c) a,
-    mul_inv_cancel_right]
-  exact Subgroup.mem_center_iff.mp (hcen a c) _
-
-theorem commutator_eq_one_of_mem_center_right {z : H} (hz : z ∈ Subgroup.center H) (a : H) :
-    ⁅a, z⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz a)
-
-theorem commutator_eq_one_of_mem_center_left {z : H} (hz : z ∈ Subgroup.center H) (a : H) :
-    ⁅z, a⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz a).symm
-
 theorem commutator_baerAdd_left (m : ℕ) (hcen : ∀ x y : H, ⁅x, y⁆ ∈ Subgroup.center H)
     (g h f : H) : ⁅baerAdd m g h, f⁆ = ⁅g, f⁆ * ⁅h, f⁆ := by
-  rw [baerAdd_def, commutator_mul_left hcen, commutator_mul_left hcen,
-    commutator_eq_one_of_mem_center_left (Subgroup.pow_mem _ (hcen h g) m) f, mul_one]
+  rw [baerAdd_def, cm_left hcen, cm_left hcen,
+    commutatorElement_eq_one_of_mem_center_left (Subgroup.pow_mem _ (hcen h g) m) f, mul_one]
 
 theorem commutator_baerAdd_right (m : ℕ) (hcen : ∀ x y : H, ⁅x, y⁆ ∈ Subgroup.center H)
     (f g h : H) : ⁅f, baerAdd m g h⁆ = ⁅f, g⁆ * ⁅f, h⁆ := by
-  rw [baerAdd_def, commutator_mul_right hcen, commutator_mul_right hcen,
-    commutator_eq_one_of_mem_center_right (Subgroup.pow_mem _ (hcen h g) m) f, mul_one]
+  rw [baerAdd_def, cm_right hcen, cm_right hcen,
+    StandardType.commutatorElement_center_right (Subgroup.pow_mem _ (hcen h g) m) f, mul_one]
 
 theorem baerAdd_assoc (m : ℕ) (hcen : ∀ x y : H, ⁅x, y⁆ ∈ Subgroup.center H) (g h f : H) :
     baerAdd m (baerAdd m g h) f = baerAdd m g (baerAdd m h f) := by

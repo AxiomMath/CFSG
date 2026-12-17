@@ -83,7 +83,7 @@ theorem c23ne_card_imgTil {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbeli
   have hsum := s15_Infra_mSub_eq_rk_imgTil_add (c23neY V K₁ K₂) V V₀ hV h.pf.le
   rw [inf_eq_right.2 hYle, hrk.1, hrk.2] at hsum
   have hrk1 : rk ↥(imgTil (c23neY V K₁ K₂) V hV V₀) = 1 := by omega
-  rw [CFSG.Quasithin.card_eq_two_pow (s15_Infra_vtil_sq_eq_one (c23neY V K₁ K₂) V hV)
+  rw [CFSG.Quasithin.card_eq_two_pow (s15_LP_vtil_sq_eq_one (c23neY V K₁ K₂) V hV)
     (imgTil (c23neY V K₁ K₂) V hV V₀), hrk1]
   norm_num
 
@@ -102,9 +102,9 @@ theorem c23ne_sup_inf_blocks {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAb
       wSub V₀ V hV L ⊓ wSub V₀ V hV (conjSubgroup L x) = V₀ := by
   refine ⟨?_, ?_⟩
   · unfold wSub
-    rw [← s16c167_twenty_two_preTil_sup V₀ V hV, h.ctx.core.sup_eq, preTil_top]
+    rw [← TwelveSeventeen.preTil_sup V₀ V hV, h.ctx.core.sup_eq, preTil_top]
   · unfold wSub
-    rw [← s16c167_twenty_two_preTil_inf V₀ V hV, h.ctx.core.inf_eq, preTil_bot,
+    rw [← s16c167_preTil_inf V₀ V hV, h.ctx.core.inf_eq, preTil_bot,
       inf_eq_right.2 h.pf.le]
 
 theorem c23ne_perm_blocks {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V} {x : G}

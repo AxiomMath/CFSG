@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.SevenFourEight.ImageThreeTransp
 public import CFSG.OddTranspositions.PartThree.SixThreeGlobal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,7 +32,7 @@ theorem pow_eq_one_of_conj_inv_of_mem_center {X : Type} [Group X] {K : Subgroup 
   have hzodd : Odd (orderOf (QuotientGroup.mk' K z)) :=
     (hodd.of_dvd_nat (orderOf_pow_dvd (x := x * y) j)).of_dvd_nat
       (orderOf_map_dvd (QuotientGroup.mk' K) ((x * y) ^ j))
-  have hz1 := CFSG.Timmesfeld.Bridge.OddTransp.eq_one_of_mul_self_of_odd hzbar hzodd
+  have hz1 := eq_one_of_mul_self_of_odd_orderOf hzbar hzodd
   rw [← map_mul, ← map_pow]
   exact hz1
 
@@ -63,7 +64,7 @@ theorem threeTransp_DstarH_oddCore
     have hsq : ((x : ↥(Halpha D hC.alpha) ⧸ CFSG.oddCore ↥(Halpha D hC.alpha)) *
         (y : ↥(Halpha D hC.alpha) ⧸ CFSG.oddCore ↥(Halpha D hC.alpha))) ^ 2 = 1 := by
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_pow,
-        (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hx2 hy2).mp hxy, QuotientGroup.mk_one]
+        (commute_iff_sq_eq_one hx2 hy2).mp hxy, QuotientGroup.mk_one]
     rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hsq) with h | h
     · rw [h]; exact Set.mem_insert _ _
     · rw [h]; exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)

@@ -12,6 +12,7 @@ import CFSG.Mathlib.RingTheory.TensorDomainAlgClosed
 import CFSG.Mathlib.RingTheory.PrimeChainStabilize
 import CFSG.Mathlib.RingTheory.FiniteFlatRankBound
 public import TauCeti.RingTheory.Smooth.GeometricallyReduced
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,16 +24,6 @@ universe u
 namespace CFSG.LieType.AlgebraicGroups.UniformCenter
 
 variable {k : Type u} [Field k]
-
-theorem commutatorElement_mul_mul {G : Type*} [Group G] (x y z w : G)
-    (hz : ∀ g, Commute z g) (hw : ∀ g, Commute w g) : ⁅x * z, y * w⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : z * (y * w) * z⁻¹ = y * w := by rw [(hz (y * w)).eq, mul_inv_cancel_right]
-  have h2 : w * x⁻¹ * w⁻¹ = x⁻¹ := by rw [(hw x⁻¹).eq, mul_inv_cancel_right]
-  calc x * z * (y * w) * (x * z)⁻¹ * (y * w)⁻¹
-      = x * (z * (y * w) * z⁻¹) * x⁻¹ * (w⁻¹ * y⁻¹) := by group
-    _ = x * y * (w * x⁻¹ * w⁻¹) * y⁻¹ := by rw [h1]; group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h2]
 
 theorem faithfullyFlat_tensorProductMap {A B C D : Type u} [CommRing A] [CommRing B]
     [CommRing C] [CommRing D] [Algebra k A] [Algebra k B] [Algebra k C] [Algebra k D]
@@ -130,7 +121,7 @@ theorem exists_commutator_lift {H K : CommHopfAlgCat.{u} k} (q : H ⟶ K)
       have e1 : g₁' = g₁ * (g₁⁻¹ * g₁') := by group
       have e2 : g₂' = g₂ * (g₂⁻¹ * g₂') := by group
       rw [e1, e2]
-      exact commutatorElement_mul_mul _ _ _ _ (hcen h1) (hcen h2)
+      exact commutator_mul_zpow_central _ _ _ _ (hcen h1) (hcen h2)
     have hev : ∀ (F : K ⊗[k] K →ₐ[k] A) (u v : WithConv (K →ₐ[k] A)),
         F = Algebra.TensorProduct.productMap u.ofConv v.ofConv →
           F (TauCeti.HopfAlgebra.commutatorAlgHom (R := k) (H := K) x) = ⁅u, v⁆.ofConv x := by
@@ -240,9 +231,10 @@ theorem mapValue_iterForget (n : ℕ) :
   rw [h1, h2, mul_one]
 
 theorem ker_iterComm_succ_le (n : ℕ) :
-    RingHom.ker (iterComm H (n + 1)).ofConv ≤ RingHom.ker (iterComm H n).ofConv := by
+    RingHom.ker (iterComm H (n + 1)).ofConv.toRingHom ≤
+      RingHom.ker ((iterComm H n).ofConv).toRingHom := by
   intro a ha
-  rw [RingHom.mem_ker] at ha ⊢
+  rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at ha ⊢
   have h := congrArg (fun g : WithConv (H →ₐ[k] iterAlg H n) => g.ofConv a)
     (mapValue_iterForget H n)
   simp only [AlgHom.mapValue_apply, WithConv.ofConv_toConv, AlgHom.comp_apply] at h
@@ -290,7 +282,7 @@ theorem exists_injective_iterComm [FiniteRingKrullDim H] (hdom : ∀ n, IsDomain
       (TauCeti.HopfAlgebra.points (R := k) (H := H) (CommAlgCat.of k k)), g.val.ofConv a = 0) →
         a = 0) :
     ∃ N, Function.Injective (iterComm H N).ofConv := by
-  let I : ℕ → Ideal H := fun n => RingHom.ker (iterComm H n).ofConv
+  let I : ℕ → Ideal H := fun n => RingHom.ker ((iterComm H n).ofConv).toRingHom
   have hanti : Antitone I := antitone_nat_of_succ_le (ker_iterComm_succ_le H)
   have hprime : ∀ n, (I n).IsPrime := fun n => by
     have := hdom n
@@ -304,7 +296,7 @@ theorem exists_injective_iterComm [FiniteRingKrullDim H] (hdom : ∀ n, IsDomain
     · rw [hN n h]
       exact ha
   rw [← hev, AlgHom.mapValue_apply, WithConv.ofConv_toConv, AlgHom.comp_apply,
-    RingHom.mem_ker.1 han, map_zero]
+    show (iterComm H n).ofConv a = 0 from RingHom.mem_ker.1 han, map_zero]
 
 end Injective
 

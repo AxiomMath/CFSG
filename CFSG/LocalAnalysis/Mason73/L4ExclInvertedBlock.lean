@@ -69,13 +69,6 @@ section Blocks
 
 variable {K : Type} [Field K] {m : ℕ}
 
-theorem mul_blockMat_apply_of_not_mem {k i : ℕ} (M : Matrix (Fin m) (Fin m) K)
-    (B : Matrix (Fin k) (Fin k) K) (a : Fin m) {b : Fin m}
-    (hb : ¬ (i ≤ b.val ∧ b.val < i + k)) : (M * blockMat m i B) a b = M a b := by
-  rw [Matrix.mul_apply]
-  simp_rw [fun l => blockMat_apply_of_not_mem_right B l hb]
-  simp [Matrix.one_apply]
-
 theorem blockMat_mul_apply_of_not_mem {k i : ℕ} (B : Matrix (Fin k) (Fin k) K)
     (M : Matrix (Fin m) (Fin m) K) {a : Fin m} (ha : ¬ (i ≤ a.val ∧ a.val < i + k))
     (b : Fin m) : (blockMat m i B * M) a b = M a b := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbW4d2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbW4a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbW4d1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -29,12 +30,6 @@ theorem w4_conj_mul {p b r : G} (hr : r * p = p * r) : r * (p * b) * r⁻¹ = p 
   calc r * (p * b) * r⁻¹ = (r * p) * b * r⁻¹ := by group
     _ = (p * r) * b * r⁻¹ := by rw [hr]
     _ = p * (r * b * r⁻¹) := by group
-
-omit [Finite G] in
-theorem w4_inv_comm {r x : G} (h : r * x = x * r) : r⁻¹ * x = x * r⁻¹ := by
-  calc r⁻¹ * x = r⁻¹ * (x * r) * r⁻¹ := by group
-    _ = r⁻¹ * (r * x) * r⁻¹ := by rw [h]
-    _ = x * r⁻¹ := by group
 
 omit [Finite G] in
 theorem w4_step {g a b r : G} (hrt : r * t = t * r) (hrτ : r * tau = tau * r)
@@ -107,8 +102,8 @@ theorem w4_O_conj_tau
   have hρt := w4_rho_t hc4
   have hρτ := w4_rho_tau hc4
   have s1 := w4_step hρt hρτ hae.symm hbe.symm
-  have s2 := w4_step (w4_inv_comm hρt) (w4_inv_comm hρτ) hae.symm hbe.symm
-  have hnO := (p0_normal_O t tau x₁ x₂).2
+  have s2 := w4_step (inv_comm_of_comm hρt) (inv_comm_of_comm hρτ) hae.symm hbe.symm
+  have hnO := (L34.O_normal_M t tau x₁ x₂).2
   have hg₁O := hnO rho hρM g hg
   have hg₂O := hnO rho⁻¹ hρM' g hg
   have hnV := hc.normal_V.2
@@ -120,7 +115,7 @@ theorem w4_O_conj_tau
     (w4_O_cent_V hc hg ha₂)
   have hτ := w4_triple_tau hbe.symm s1.1 s1.2 s2.2 (w4_O_cent_V hc hg₁O hb₂)
     (w4_O_cent_V hc hg ha₁) (w4_O_cent_V hc hg hb₁) (w4_O_cent_V hc hg hb₂)
-    (S4A.t_mul_self hc4.hyp) (w4_t_comm_V hc4 ha₁).symm (w4_tau_comm_V hc4 ha₁).symm
+    (p12a_hyp_t_sq hc4.hyp) (w4_t_comm_V hc4 ha₁).symm (w4_tau_comm_V hc4 ha₁).symm
   have hna : a * (rho * a * rho⁻¹) * (rho⁻¹ * a * rho⁻¹⁻¹) = 1 := by
     rw [inv_inv]; exact w4_rho_norm hca ha
   have hnb : b * (rho * b * rho⁻¹) * (rho⁻¹ * b * rho⁻¹⁻¹) = 1 := by
@@ -149,7 +144,7 @@ theorem w4_O_conj_tau
   have hvt : v = t * (rho * a * rho⁻¹) := by
     refine mul_left_cancel (a := tau) ?_
     calc tau * v = t * tau * (rho * a * rho⁻¹) := hve
-      _ = (tau * t) * (rho * a * rho⁻¹) := by rw [w4_t_comm_tau hc4]
+      _ = (tau * t) * (rho * a * rho⁻¹) := by rw [p12a_t_comm_tau hc4]
       _ = tau * (t * (rho * a * rho⁻¹)) := by group
   have htV : t ∈ fourGrp x₁ x₂ := by
     have : t = v * (rho * a * rho⁻¹)⁻¹ := by rw [hvt]; group

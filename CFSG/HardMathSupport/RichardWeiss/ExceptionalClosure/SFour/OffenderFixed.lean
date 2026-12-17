@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.Offende
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.OffenderMax
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.BlockBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem commutator_ne_bot_of_fixed_vector {S L : Subgroup G}
   have hML : L ⊔ S ≤ Subgroup.normalizer (L : Set G) :=
     sup_le (fun y hy => Subgroup.le_normalizer hy) hSL
   have hXn : ∀ m ∈ L ⊔ S, ∀ y ∈ ⁅blockV S L, L⁆, m * y * m⁻¹ ∈ ⁅blockV S L, L⁆ :=
-    fun m hm y hy => conj_mem_commutator' (hMV hm) (hML hm) hy
+    fun m hm y hy => conj_mem_commutator_of_normalizer (hMV hm) (hML hm) hy
   have hVS : blockV S L ≤ S :=
     (CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le _).trans hA.twoCore_le
   have hUV : ⁅blockV S L, L⁆ ≤ blockV S L := by
@@ -109,7 +110,7 @@ theorem commutator_ne_bot_of_fixed_vector {S L : Subgroup G}
   have hzS : z ∈ S := hVS hzV
   obtain ⟨A0, hA0⟩ := CFSG.Quasithin.exists_isMaxElemAbelian S
   have hzJ : z ∈ thompsonJ S := by
-    have hzAm : z ∈ A0 := mem_of_commute_isMaxElemAbelian hA0 hzS hz2 (hcentA A0 hA0)
+    have hzAm : z ∈ A0 := CGT.PushingUpLit.T2K.mem_of_isMaxElemAbelian hA0 hzS hz2 (hcentA A0 hA0)
     have hA0J : A0 ≤ thompsonJ S := le_iSup₂_of_le A0 hA0 le_rfl
     exact hA0J hzAm
   have hzcent : ∀ j ∈ thompsonJ S, j * z = z * j := by

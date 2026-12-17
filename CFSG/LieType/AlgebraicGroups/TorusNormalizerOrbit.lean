@@ -89,16 +89,17 @@ theorem exists_eq_cocharacterOfAddHom [IsAlgClosed k] {M : Type u} [CommRing M]
   let πa : M →ₐ[k] MonoidAlgebra k X := π
   have hsurj : Function.Surjective πa := hπ
   let e := Ideal.quotientKerAlgEquivOfSurjective hsurj
-  have hk : ∀ a ∈ RingHom.ker πa, (μ : M →ₐ[k] LaurentPolynomial k) a = 0 := fun a ha =>
+  have hk : ∀ a ∈ RingHom.ker (πa : M →+* MonoidAlgebra k X),
+      (μ : M →ₐ[k] LaurentPolynomial k) a = 0 := fun a ha =>
     hμ a (RingHom.mem_ker.mp ha)
   let μa : MonoidAlgebra k X →ₐ[k] LaurentPolynomial k :=
-    (Ideal.Quotient.liftₐ (RingHom.ker πa) (μ : M →ₐ[k] LaurentPolynomial k) hk).comp
-      e.symm.toAlgHom
+    (Ideal.Quotient.liftₐ (RingHom.ker (πa : M →+* MonoidAlgebra k X))
+      (μ : M →ₐ[k] LaurentPolynomial k) hk).comp e.symm.toAlgHom
   have hμa : ∀ h : M, μa (π h) = μ h := by
     intro h
-    change Ideal.Quotient.liftₐ (RingHom.ker πa) (μ : M →ₐ[k] LaurentPolynomial k) hk
-      (e.symm (πa h)) = μ h
-    have he : e.symm (πa h) = Ideal.Quotient.mk (RingHom.ker πa) h := by
+    change Ideal.Quotient.liftₐ (RingHom.ker (πa : M →+* MonoidAlgebra k X))
+      (μ : M →ₐ[k] LaurentPolynomial k) hk (e.symm (πa h)) = μ h
+    have he : e.symm (πa h) = Ideal.Quotient.mk (RingHom.ker (πa : M →+* MonoidAlgebra k X)) h := by
       rw [AlgEquiv.symm_apply_eq]
       rfl
     rw [he]
@@ -133,7 +134,7 @@ theorem exists_eq_cocharacterOfAddHom [IsAlgClosed k] {M : Type u} [CommRing M]
     simp only [cocharacterOfAddHom, BialgHom.comp_apply, Equiv.apply_symm_apply]
   rw [h1, hF]
   simp only [additiveToLaurentBialg, F, μb, BialgHom.comp_apply, BialgHom.ofAlgHom_apply, hμa,
-    BialgEquiv.toBialgHom_eq_coe, BialgEquiv.coe_toBialgHom, BialgEquiv.symm_apply_apply]
+    BialgEquiv.toBialgHom_eq_ofClass, BialgHom.coe_ofClass, BialgEquiv.symm_apply_apply]
 
 section Normalizer
 
@@ -223,12 +224,12 @@ theorem finite_setOf_conj_cocharacterOfAddHom [IsAlgClosed k]
   let X := Multiplicative (ULift.{u} (Fin n) →₀ ℤ)
   let _ : DecidableEq X := Classical.decEq X
   let A : X → Submodule k E := fun χ =>
-    TauCeti.DiagonalizableGroup.weightSpace E (π : M →ₗc[k] MonoidAlgebra k X) χ
+    TauCeti.DiagonalizableGroup.weightSpace E (π.toCoalgHom : M →ₗc[k] MonoidAlgebra k X) χ
   have hA : DirectSum.IsInternal A :=
-    TauCeti.DiagonalizableGroup.isInternal_weightSpace E (π : M →ₗc[k] MonoidAlgebra k X)
+    TauCeti.DiagonalizableGroup.isInternal_weightSpace E (π.toCoalgHom : M →ₗc[k] MonoidAlgebra k X)
   have hSfin : Set.Finite {χ : X | A χ ≠ ⊥} :=
     TauCeti.DiagonalizableGroup.finite_setOf_weightSpace_ne_bot (V := E)
-      (π := (π : M →ₗc[k] MonoidAlgebra k X))
+      (π := (π.toCoalgHom : M →ₗc[k] MonoidAlgebra k X))
   let S := {χ : X // A χ ≠ ⊥}
   let _ : Fintype S := hSfin.fintype
   let U : S → Submodule k E := fun χ => A χ.1

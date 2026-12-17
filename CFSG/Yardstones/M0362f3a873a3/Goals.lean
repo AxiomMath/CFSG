@@ -8,18 +8,11 @@ public import CFSG.Milestones.CTSS_sporadic_standard_centerless_M12_J2_and_other
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.OfYamada
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YCoreHolds
 public import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
 namespace CFSG.Yardstones.M0362f3a873a3
-
-theorem altStdBalancedOrder2InnerSmall_holds :
-    CFSG.OddStandard.AltStdSec.AltStdBalancedOrder2InnerSmall :=
-  CFSG.OddStandard.AltStdSmall4.CTOdd.altStdBalancedOrder2InnerSmall_holds
-
-theorem shapeTwoSmallNine_holds :
-    CFSG.OddStandard.AltStdSec.ShapeTwoSmallNine :=
-  CFSG.OddStandard.AltStdSmall4.CTOdd.shapeTwoSmallNine_holds
 
 theorem shapeTwoTenNoSwapPartnerNoCentral_holds :
     CFSG.OddStandard.AltStdSec.ShapeTwoTenNoSwapPartnerNoCentralStdHS :=
@@ -55,10 +48,6 @@ theorem hsSection5_holds :
     (CFSG.Yardstones.M1442643da6f2.citPart2_of_models
       CFSG.Milestones.cl_lit_classical_involution_theorem_models)
 
-theorem haradaHNRecognition_holds :
-    CFSG.EvenSporadicStandard.TwoHS.HaradaHNRecognitionKP :=
-  CFSG.EvenSporadicStandard.HNRecog.haradaHNRecognitionKP_holds
-
 theorem gh312Fixed_holds :
     CFSG.EvenSporadicStandard.TwoHS.GH312Fixed :=
   CFSG.EvenSporadicStandard.TwoHS.GH312.gh312Fixed_of_gh74
@@ -85,7 +74,7 @@ theorem oddLieThm187bResidualL2Ree_holds :
       CFSG.Milestones.cl_lit_gh74_sectional_two_rank_four_models
       CFSG.Milestones.cl_lit_classical_involution_theorem_models)
     (CFSG.OddStandard.L2Ree.ree_half CFSG.EvenSporadicStandard.J1Std.walterAbelian_of_milestone
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       CFSG.TauCetiBridge.typewiseBridges)
 
 theorem oddLieThm187bResidualHigherRank_holds :

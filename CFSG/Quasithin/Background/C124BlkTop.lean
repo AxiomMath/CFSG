@@ -26,3 +26,19 @@ theorem commV_autI_eq_top (hV : IsElemAbelian 2 V) {L : Subgroup G}
   exact hx
 
 end CFSG.Quasithin.C124
+
+end
+
+namespace CFSG.Quasithin.H13.U3.GC137
+open Subgroup
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.A6.A6L74.commV_autI_eq_top_of_commutator {L V : Subgroup G} (hV : IsElemAbelian 2 V)
+    (hLN : L ≤ normalizer (V : Set G)) (hVL : ⁅V, L⁆ = V) :
+    commV (autI hV L) = ⊤ :=
+  CFSG.Quasithin.C124.commV_autI_eq_top hV hLN hVL
+
+end CFSG.Quasithin.H13.U3.GC137

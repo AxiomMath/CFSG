@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourJNative
 public import CFSG.Quasithin.Vol2.Ch3xC58NSMPBAlt5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -114,9 +116,9 @@ theorem isBlock2_of_chi0Block (h113 : Bridge.AsB113With CFSG.SectionRank.IsKGrou
     hnotKC (hKLJ.trans h)
   have hLM : ¬ L ≤ M := fun h => hKM (hKL'.trans h)
   rcases hB42 X T L hX hSQ hT hL hULV hJN hnotLJ ⟨7, hm, by norm_num, hLalt⟩ with hchi | hexc
-  · have hNL : ⁅L, thompsonJ T⁆ ≤ L := C1GN.commutator_le_of_le_normalizer hJN
+  · have hNL : ⁅L, thompsonJ T⁆ ≤ L := commutator_le_left_of_le_normalizer hJN
     have hLN' : L ≤ Subgroup.normalizer ((⁅L, thompsonJ T⁆ : Subgroup G) : Set G) :=
-      A3.le_normalizer_commutator_left L (thompsonJ T)
+      Subgroup.normalizer_commutator_ge_left L (thompsonJ T)
     have hEq : ⁅L, thompsonJ T⁆ = L :=
       C1GN.isShort2_eq_of_isAltQuotient hL.1 hm (by norm_num) hLalt hNL hLN' hnotLJ
     have hchi0 : IsChi0Block X L :=

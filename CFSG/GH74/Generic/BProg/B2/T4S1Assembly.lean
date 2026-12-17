@@ -40,7 +40,7 @@ theorem mem_of_mul_self_of_out16 (hG : Gen4 N) {H : Subgroup N} [H.Normal] (hs :
   set A : Subgroup N := Subgroup.zpowers v with hAdef
   have hA : CFSG.IsElementaryAbelian 2 ↥A := by
     have hA' : CFSG.IsElementaryAbelian 2 ↥A := by
-      refine WeakSigGen.isElementaryAbelian_of_forall ?_ ?_
+      refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
       · intro a ha b hb
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -230,7 +230,7 @@ theorem controlsFusion (hInv : PuL5InvE8) {x : G} {K A M P Q H : Subgroup G}
   have hAel : CFSG.IsElementaryAbelian 2 ↥A := hs.src.2.1
   have hBy : ∀ b ∈ conjugate A m, b * (g⁻¹ * y * g) = (g⁻¹ * y * g) * b := by
     intro b hb
-    have hb' : m * b * m⁻¹ ∈ A := T4Basic.mem_conjugate_iff.1 hb
+    have hb' : m * b * m⁻¹ ∈ A := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hb
     have hcomm : (m * b * m⁻¹) * a = a * (m * b * m⁻¹) :=
       congrArg Subtype.val ((IsMulCommutative.is_comm (M := ↥A)).comm ⟨_, hb'⟩ ⟨a, haA⟩)
     rw [← hma]

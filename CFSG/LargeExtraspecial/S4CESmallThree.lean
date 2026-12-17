@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S4CESmallTool
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -71,7 +73,7 @@ theorem exists_generators {G H : Type*} [Group G] [Group H] [Finite G] (f : G �
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (hexp xb) hxb
   have hlt : R < R ⊔ R' :=
-    lt_of_le_of_ne le_sup_left fun he => hyb (he ▸ mem_sup_right (mem_zpowers yb))
+    lt_of_le_of_ne le_sup_left fun he => hyb (he ▸ Subgroup.mem_sup_right (mem_zpowers yb))
   have hsup : R ⊔ R' = ⊤ := by
     have h1 := card_dvd_of_le (le_top : R ⊔ R' ≤ ⊤)
     rw [card_top, hk] at h1

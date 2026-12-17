@@ -6,6 +6,9 @@ import CFSG.ClassicalInvolution.Asc77.AscE187Img
 import CFSG.ClassicalInvolution.Asc77.AscT7BSylow
 import CFSG.ClassicalInvolution.ModelFacts.Orth15SSec
 import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -238,7 +241,7 @@ theorem Triple.hyp51At (hT : Triple Ω z J₁ J₂ J₃ v₁ v₂ v₃ R₁ R₂
     rcases hc with rfl | rfl
     · exact hT.h₁₂
     · exact B.mul_mem hT.h₁₂ hT.hzB
-  have hcc : c * c = 1 := Lemma52Proof.mul_self_eq_one_of_mem hT.hB hcB
+  have hcc : c * c = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hT.hB hcB
   have hc2 : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_zpowers_of_sq_eq_one hcc
   have hcomm_c : ∀ x : G, v₁ * x = x * v₁ → v₂ * x = x * v₂ → z * x = x * z → c * x = x * c := by
     intro x h1 h2 hz
@@ -265,7 +268,7 @@ theorem Triple.hyp51At (hT : Triple Ω z J₁ J₂ J₃ v₁ v₂ v₃ R₁ R₂
   have hm : v₃ ∈ exactCore c J₃ :=
     ((isSylow2In_exactCore_iff hΩ hc2 hT.mem₃ hJ₃t.2).mpr ⟨hT.syl₃, hR₃c⟩).1 hT.v₃R
   have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hc1
+    not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hc1
   have hv₁M' : v₁ ∈ trivialOnQuot M' :=
     twin_le_trivialOnQuot hΩ hT.mem₁ hM'Ω (fun h => hM'₁ h.symm) hT.uniq₁ hM'u
       (hT.syl₁.1 hT.v₁R)
@@ -337,10 +340,6 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (S
   {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}
 
 omit [Finite G] in
-theorem pow_mul_pow_self_of_mul_self {x : G} (hx : x * x = 1) (i : ℕ) : x ^ i * x ^ i = 1 := by
-  rw [← pow_add, ← two_mul, pow_mul, sq, hx, one_pow]
-
-omit [Finite G] in
 theorem mem_closure_three {x y w : G} (hxy : Commute x y) (hxw : Commute x w) (hyw : Commute y w)
     (hx : x * x = 1) (hy : y * y = 1) (hw : w * w = 1) {g : G}
     (hg : g ∈ Subgroup.closure ({x, y, w} : Set G)) :
@@ -410,9 +409,9 @@ theorem exists_sylow_triple (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃)
   set Z₁ := Subgroup.zpowers u₁ with hZ₁
   set Z₂ := Subgroup.zpowers u₂ with hZ₂
   set Z₃ := Subgroup.zpowers u₃ with hZ₃
-  have p₁ : IsPGroup 2 ↥Z₁ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₁.2
-  have p₂ : IsPGroup 2 ↥Z₂ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₂.2
-  have p₃ : IsPGroup 2 ↥Z₃ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₃.2
+  have p₁ : IsPGroup 2 ↥Z₁ := isPGroup_zpowers_of_orderOf_four h.hu₁.2
+  have p₂ : IsPGroup 2 ↥Z₂ := isPGroup_zpowers_of_orderOf_four h.hu₂.2
+  have p₃ : IsPGroup 2 ↥Z₃ := isPGroup_zpowers_of_orderOf_four h.hu₃.2
   have cm : ∀ {a b : G}, a * b = b * a → Commutes (Subgroup.zpowers a) (Subgroup.zpowers b) := by
     intro a b hab x hx y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -514,10 +513,10 @@ theorem exists_triple (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
       c₁₃ := c13
       c₂₃ := c23
       hB := h.isElemAbelian_B
-      hzB := T7B.mem_closure_snd
+      hzB := mem_closure_snd
       hz1 := h.hz.ne_one
-      h₁₂ := T7B.mem_closure_fst
-      h₂₃ := T7B.mem_closure_thd
+      h₁₂ := mem_closure_fst
+      h₂₃ := mem_closure_thd
       hgen := le_rfl }⟩
 
 end Setting
@@ -591,3 +590,27 @@ theorem hyp22Hyp51u_of_fourthTwin (hres : TwinSqAlphaRows p) (h4 : Hyp22FourthTw
 end Residual
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.C22P
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Balance
+open CFSG.ClassicalInvolution.Balance.Bootstrap
+open CFSG.ClassicalInvolution.Asc77.ExactLayer
+set_option linter.unusedSectionVars false
+variable {p : ℕ} {f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {K' : Subgroup G} {K₃ : Subgroup G} {z : G} {u₁ : G} {u₂ : G} {u₃ : G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.S22.mem_tqMembers_of_twin (hs : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) {M : Subgroup G}
+    (hM : M ∈ twinSet Ω K) (hMK : M ≠ K) (hMK' : M ≠ K') : M ∈ tqMembers Ω (u₁ * u₂) := by
+  have hΩ : HypOmegaMod p f Ω := hs.stand.hyp
+  have hzM : IsUniqueInvolution M z := isUniqueInvolution_of_mem_twinSet hs.hz hM
+  have h1 : u₁ ∈ trivialOnQuot M :=
+    T7J.twin_le_trivialOnQuot hΩ hs.stand.mem hM.1 (Ne.symm hMK) hs.hz hzM hs.hu₁.1
+  have h2 : u₂ ∈ trivialOnQuot M :=
+    T7J.twin_le_trivialOnQuot hΩ hs.hK'.1 hM.1 (Ne.symm hMK') hs.hzK' hzM hs.hu₂.1
+  exact ⟨hM.1, Subgroup.mul_mem _ h1 h2⟩
+
+end CFSG.ClassicalInvolution.Asc77.C22P

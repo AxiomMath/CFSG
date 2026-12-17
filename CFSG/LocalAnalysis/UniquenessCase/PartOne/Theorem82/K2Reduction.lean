@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811
 public import CFSG.Sporadic.SmallOddCore.J3Aut
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K5Small
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 set_option linter.unusedSectionVars false
 
@@ -63,9 +64,9 @@ theorem card_outer_psp43_le_two :
     CFSG.Quasithin.SimsF5.card_mulAut_of_mulEquiv_PSp43 (MulEquiv.refl _)
   have hconj : Function.Injective (MulAut.conj : CFSG.GH74.Exceptional.PSp43 →*
       MulAut CFSG.GH74.Exceptional.PSp43) :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.conj_injective_of_center_eq_bot center_PSp43_eq_bot
+    conj_injective_of_center_bot center_PSp43_eq_bot
   have hinner : Nat.card (innAut CFSG.GH74.Exceptional.PSp43) = 25920 := by
-    rw [← card_PSp43]
+    rw [← CFSG.LieType.Multipliers.U42.card_PSp43]
     exact (Nat.card_congr (MonoidHom.ofInjective hconj).toEquiv).symm
   have hcard : Nat.card (MulAut CFSG.GH74.Exceptional.PSp43) =
       Nat.card (Outer CFSG.GH74.Exceptional.PSp43) * 25920 := by

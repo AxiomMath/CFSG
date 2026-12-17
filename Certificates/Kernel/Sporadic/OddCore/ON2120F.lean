@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.Sporadic.OddCore.ON2120B
+import CFSG.Init.GetElem
 
 public section
 
@@ -16,8 +17,6 @@ open CFSG.KS.TW CFSG.KS.PW CertificateChecks.KernelSpor.ON3 CFSG.KS
 open CFSG.KC.Enum hiding pcomp
 open CertificateChecks.KernelSpor.ON2119
 
-theorem blocks_size : Data.quotientBlocks.size = 120 := by decide +kernel
-
 theorem blocks_two : ∀ i < Data.quotientBlocks.size, Data.quotientBlocks[i]!.size = 2 := by
   decide +kernel
 
@@ -31,7 +30,7 @@ theorem blocks_distinct : ∀ u < 2 * Data.quotientBlocks.size, ∀ v < u,
 theorem bPos_get {t e : Nat} (ht : t < 120) (he : e < 2) :
     bPos[(Data.quotientBlocks[t]!)[e]!]! = t := by
   have h := (blockPos_spec blocks_two blocks_lt blocks_distinct).2 (2 * t + e)
-    (by rw [blocks_size]; omega)
+    (by rw [CFSG.ONSchreier.qblocks_size]; omega)
   have e1 : bpt Data.quotientBlocks (2 * t + e) = (Data.quotientBlocks[t]!)[e]! := by
     unfold bpt
     congr 2 <;> omega
@@ -72,7 +71,7 @@ theorem blk_of {g : Array Nat} {F : Nat → Nat} {o : Nat} (hg : Good g F) (h : 
     simpa only [Bool.and_eq_true, decide_eq_true_eq, and_assoc] using this
   have hpt : ∀ i < 120, ∀ e < 2, (Data.quotientBlocks[i]!)[e]! < 245520 := by
     intro i hi e he
-    have := blocks_lt (2 * i + e) (by rw [blocks_size]; omega)
+    have := blocks_lt (2 * i + e) (by rw [CFSG.ONSchreier.qblocks_size]; omega)
     unfold bpt at this
     have e1 : (2 * i + e) / 2 = i := by omega
     have e2 : (2 * i + e) % 2 = e := by omega
@@ -83,8 +82,8 @@ theorem blk_of {g : Array Nat} {F : Nat → Nat} {o : Nat} (hg : Good g F) (h : 
   have htab : ∀ i < 120, (bTab g)[i]! = bw o i := by
     intro i hi
     unfold bTab blockTab
-    rw [getElem!_pos _ i (by simp [blocks_size]; exact hi), Array.getElem_map,
-      ← getElem!_pos _ i (by rw [blocks_size]; exact hi), (hval i hi).1]
+    rw [getElem!_pos _ i (by simp [CFSG.ONSchreier.qblocks_size]; exact hi), Array.getElem_map,
+      ← getElem!_pos _ i (by rw [CFSG.ONSchreier.qblocks_size]; exact hi), (hval i hi).1]
     obtain ⟨ht, h0, -⟩ := hb i hi
     unfold inBlock at h0
     simp only [Bool.or_eq_true, beq_iff_eq] at h0
@@ -95,8 +94,8 @@ theorem blk_of {g : Array Nat} {F : Nat → Nat} {o : Nat} (hg : Good g F) (h : 
   unfold blockImgOK
   rw [allBelowN_iff]
   intro i hi
-  rw [blocks_size] at hi
-  rw [htab i hi, (hval i hi).1, (hval i hi).2, blocks_size]
+  rw [CFSG.ONSchreier.qblocks_size] at hi
+  rw [htab i hi, (hval i hi).1, (hval i hi).2, CFSG.ONSchreier.qblocks_size]
   obtain ⟨ht, h0, h1⟩ := hb i hi
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨⟨ht, h0⟩, h1⟩
@@ -125,10 +124,6 @@ theorem good_lw {lwr : List (List Nat)} (hl : lwr.length = 3) {j : Nat} (hj : j 
   have h := good_posArr hA_good (lwr.getD j [])
   rwa [mwords_size] at h
 
-theorem get3_0 {α : Type} [Inhabited α] (x y z : α) : #[x, y, z][0]! = x := rfl
-theorem get3_1 {α : Type} [Inhabited α] (x y z : α) : #[x, y, z][1]! = y := rfl
-theorem get3_2 {α : Type} [Inhabited α] (x y z : α) : #[x, y, z][2]! = z := rfl
-
 theorem ex_0 (a : Nat) : ex a 0 = a / 16 := ite_eq_left rfl
 theorem ex_1 (a : Nat) : ex a 1 = a / 4 % 4 := (ite_eq_right (by decide)).trans (ite_eq_left rfl)
 theorem ex_2 (a : Nat) : ex a 2 = a % 4 := (ite_eq_right (by decide)).trans (ite_eq_right (by decide))
@@ -141,9 +136,9 @@ theorem good_cand {lwr : List (List Nat)} (hl : lwr.length = 3) (a : Nat) {j : N
   rw [e]
   unfold candImgs
   interval_cases j
-  · rw [get3_0, ex_0]; rw [ex_0] at hc; exact hc
-  · rw [get3_1, ex_1]; rw [ex_1] at hc; exact hc
-  · rw [get3_2, ex_2]; rw [ex_2] at hc; exact hc
+  · rw [CFSG.get3_0, ex_0]; rw [ex_0] at hc; exact hc
+  · rw [CFSG.get3_1, ex_1]; rw [ex_1] at hc; exact hc
+  · rw [CFSG.get3_2, ex_2]; rw [ex_2] at hc; exact hc
 
 theorem cands_size (lw : Array (Array Nat)) (a : Nat) : (candImgs lw a).size = 3 := rfl
 

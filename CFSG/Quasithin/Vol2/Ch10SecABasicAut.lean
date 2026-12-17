@@ -15,19 +15,6 @@ section Internal
 
 variable {G : Type} [Group G]
 
-theorem coe_conjAct_apply' {V : Subgroup G} (g : Subgroup.normalizer (V : Set G)) (v : ↥V) :
-    ((conjAct V g v : ↥V) : G) = g * v * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl g) v
-
-theorem mem_autOn_iff' {X V : Subgroup G} {φ : MulAut ↥V} :
-    φ ∈ autOn X V ↔ ∃ g : Subgroup.normalizer (V : Set G), (g : G) ∈ X ∧ conjAct V g = φ :=
-  CFSG.Quasithin.AutOn.mem_autOn_iff
-
-theorem autOn_sup_eq {V X Y : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G))
-    (hY : Y ≤ Subgroup.normalizer (V : Set G)) :
-    autOn (X ⊔ Y) V = autOn X V ⊔ autOn Y V :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hX hY
-
 theorem commV_autOn_eq {V X : Subgroup G} [IsMulCommutative ↥V]
     (hXV : X ≤ Subgroup.normalizer (V : Set G)) :
     commV (autOn X V) = (⁅V, X⁆).subgroupOf V :=
@@ -49,7 +36,7 @@ theorem autOn_conjugate {V X : Subgroup G} {t : G} (ht : t ∈ Subgroup.normaliz
   constructor
   · intro hφ
     obtain ⟨g, hg, rfl⟩ := mem_autOn_iff'.mp hφ
-    rw [mem_conjugate_iff] at hg
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hg
     set n : Subgroup.normalizer (V : Set G) := ⟨t, ht⟩ * g * ⟨t, ht⟩⁻¹ with hn
     refine ⟨conjAct V n, mem_autOn_iff'.mpr ⟨n, hg, rfl⟩, ?_⟩
     rw [MulEquiv.coe_toMonoidHom, conj_conjAct]
@@ -59,7 +46,7 @@ theorem autOn_conjugate {V X : Subgroup G} {t : G} (ht : t ∈ Subgroup.normaliz
   · rintro ⟨ψ, hψ, rfl⟩
     obtain ⟨g, hg, rfl⟩ := mem_autOn_iff'.mp hψ
     refine mem_autOn_iff'.mpr ⟨⟨t, ht⟩⁻¹ * g * ⟨t, ht⟩, ?_, ?_⟩
-    · rw [mem_conjugate_iff]
+    · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hg
     · rw [MulEquiv.coe_toMonoidHom, conj_conjAct]
 
@@ -69,14 +56,14 @@ theorem subgroupOf_conjugate {V W : Subgroup G} {t : G}
       (W.subgroupOf V).map (conjAct V ⟨t, ht⟩)⁻¹.toMonoidHom := by
   have hinv : ∀ v : ↥V, (((conjAct V ⟨t, ht⟩)⁻¹ v : ↥V) : G) = t⁻¹ * v * t := by
     intro v
-    rw [← map_inv, coe_conjAct_apply']
+    rw [← map_inv, H13.Ch4.G2Ru.conjAct_apply_coe]
     simp
   ext v
-  rw [Subgroup.mem_subgroupOf, mem_conjugate_iff]
+  rw [Subgroup.mem_subgroupOf, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro hv
     refine ⟨conjAct V ⟨t, ht⟩ v, ?_, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, coe_conjAct_apply']
+    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, H13.Ch4.G2Ru.conjAct_apply_coe]
       exact hv
     · show ((conjAct V ⟨t, ht⟩)⁻¹ * conjAct V ⟨t, ht⟩) v = v
       rw [inv_mul_cancel, MulAut.one_apply]
@@ -154,10 +141,6 @@ theorem directSumOfCopies_map_conj {D : FFModel} {H : Subgroup (MulAut V)} {U : 
   · rw [← hsup, Subgroup.map_sup, Subgroup.map_bot, Subgroup.map_iSup]
   · have h := realizesVia_map_conj (hreal i) σ
     rwa [Subgroup.map_bot] at h
-
-theorem commV_map_conj (H : Subgroup (MulAut V)) (σ : MulAut V) :
-    commV (H.map (MulAut.conj σ).toMonoidHom) = (commV H).map σ.toMonoidHom :=
-  CFSG.Quasithin.commV_map_conj_eq H σ
 
 end Transport
 

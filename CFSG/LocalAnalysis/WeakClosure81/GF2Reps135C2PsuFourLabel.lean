@@ -14,6 +14,7 @@ import CFSG.HardMathSupport.U4FF.ClassFinalRep
 import CFSG.HardMathSupport.U4FF.ClassRank
 import CFSG.HardMathSupport.U4FF.ClassRankF2
 import CFSG.HardMathSupport.U4FF.ClassSingle
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +47,7 @@ private theorem w135c2_psu_four_natural_of_singleN
     exact Lbl.dim_eq_four_of_singleN hSN
   have h2n : 2 * n ∣ d := Lbl.SingleN.two_mul_dvd hSN hinv
   have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
-  obtain ⟨ι⟩ := ClassFinal.exists_ringHom_of_dvd hK' hDcard h2n
+  obtain ⟨ι⟩ := exists_ringHom_of_dvd hK' hDcard h2n
   let : Algebra K (EndRing ρ) := ι.toAlgebra
   let b : Module.Basis (Fin 4) (EndRing ρ) (Additive S) :=
     Module.finBasisOfFinrankEq _ _ h4
@@ -58,7 +59,7 @@ private theorem w135c2_psu_four_natural_of_singleN
       (matRep (u4MatHomE b (RingHom.id (EndRing ρ)))) := by
     rw [matRep_u4MatHomE]
     exact Φ'
-  have hmap : ∀ x : ↥L, ((R x : GL (Fin 4) (EndRing ρ)) :
+  have hmap : ∀ x : ↥L, (Units.val (R x) :
       Matrix (Fin 4) (Fin 4) (EndRing ρ)).map (algebraMap (EndRing ρ) (EndRing ρ)) =
       u4MatHomE b (RingHom.id (EndRing ρ)) (η x) := fun x => by
     rw [hRval x, u4MatHomE_apply, Algebra.algebraMap_self]

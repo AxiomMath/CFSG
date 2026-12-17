@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma35
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Statement
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,16 +37,6 @@ theorem centralizerJoin_map_le (N : Subgroup B) (U L : Subgroup N) :
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact congrArg Subtype.val hxC'
 
-theorem isElemAbelian_subgroupOf {E : Subgroup B} (hE : IsElemAbelian 2 E) (N : Subgroup B) :
-    IsElemAbelian 2 (E.subgroupOf N) := CFSG.Open.IsElemAbelian.subgroupOf hE N
-
-theorem map_subgroupOf {N V : Subgroup B} (hVN : V ≤ N) : (V.subgroupOf N).map N.subtype = V := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hVN]
-
-theorem card_subgroupOf_of_le {N V : Subgroup B} (hVN : V ≤ N) :
-    Nat.card (V.subgroupOf N) = Nat.card V :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVN).toEquiv
-
 variable [Finite B]
 
 theorem lemma_3_5_sub (hK : AschbacherKnownGroupFacts) {L U : Subgroup B}
@@ -63,16 +55,16 @@ theorem lemma_3_5_sub (hK : AschbacherKnownGroupFacts) {L U : Subgroup B}
   set L' := L.subgroupOf N with hL'def
   set U' := U.subgroupOf N with hU'def
   have : L'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hLN).mpr le_rfl
-  have hmapL : L'.map N.subtype = L := map_subgroupOf hLN
-  have hmapU : U'.map N.subtype = U := map_subgroupOf hUL
+  have hmapL : L'.map N.subtype = L := map_subgroupOf_subtype hLN
+  have hmapU : U'.map N.subtype = U := map_subgroupOf_subtype hUL
   have hLq' : CFSG.Open.IsQuasisimple L' :=
-    Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hLN) hLq
+    Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN) hLq
   have hr' : CFSG.Open.pRank 2 L' ≤ 1 := by
     have h := CFSG.SectionRank.pRank_le_map (by norm_num : 1 < 2) N.subtype N.subtype_injective L'
     rw [hmapL] at h
     exact h.trans hr
-  have hU' : IsFourGroup U' := ⟨isElemAbelian_subgroupOf hU.1 N, by
-    rw [card_subgroupOf_of_le hUL, hU.2]⟩
+  have hU' : IsFourGroup U' := ⟨LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hU.1 N, by
+    rw [toAConfig_aux_card hUL, hU.2]⟩
   have hgen' : ¬ L' ≤ centralizerJoin U' L' := by
     intro h
     apply hgen
@@ -123,23 +115,23 @@ theorem lemma_3_5_sub (hK : AschbacherKnownGroupFacts) {L U : Subgroup B}
       apply Subtype.ext
       exact ((Subgroup.mem_centralizer_iff.mp (hEX y.2)) _ x.2)
     have hE''el : IsElemAbelian 2 E'' := by
-      have h := CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hE.1 N) π
+      have h := CFSG.SectionRank.isElemAbelian_map (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hE.1 N) π
       have heq : (E.subgroupOf N).map π = E'' := by
         rw [hE''def, MonoidHom.range_comp, Subgroup.range_subtype]
       rwa [heq] at h
     have hE''card : Nat.card E'' = 2 ^ 2 := by
       rw [hE''def, ← Nat.card_congr (MonoidHom.ofInjective (hinj hEN hEf)).toEquiv,
-        card_subgroupOf_of_le hEN, hE.2]
+        toAConfig_aux_card hEN, hE.2]
       norm_num
     have := CFSG.SectionRank.le_pRank (by norm_num) hE''C hE''el hE''card
     omega
   · intro V hVN hV hV8
     have h3V : 3 ≤ CFSG.Open.pRank 2 (V.subgroupOf N) :=
-      CFSG.SectionRank.le_pRank (by norm_num) le_rfl (isElemAbelian_subgroupOf hV N)
-        (by rw [card_subgroupOf_of_le hVN, hV8]; norm_num)
+      CFSG.SectionRank.le_pRank (by norm_num) le_rfl (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hV N)
+        (by rw [toAConfig_aux_card hVN, hV8]; norm_num)
     obtain ⟨W', hW'V, hW', hLW'⟩ := h4 (V.subgroupOf N) h3V
     refine ⟨W'.map N.subtype, ?_, ?_, ?_⟩
-    · rw [← map_subgroupOf hVN]
+    · rw [← map_subgroupOf_subtype hVN]
       exact Subgroup.map_mono hW'V
     · refine ⟨CFSG.SectionRank.isElemAbelian_map hW'.1 N.subtype, ?_⟩
       rw [Subgroup.card_map_of_injective N.subtype_injective, hW'.2]

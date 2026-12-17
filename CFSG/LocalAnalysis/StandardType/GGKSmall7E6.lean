@@ -74,7 +74,7 @@ theorem ggDepED4UpCfg_of_aligned_dep (hFix : GGTBFixInput) (hFixK : GGTBFixNbrIn
       · exact ⟨Sum.inr a, rfl⟩
   have hAK' : ggAutomizer K Bs = Subgroup.closure (Set.range ΦK) := by
     rw [hAK, ← hAKrange]
-  have hcart := l05nEU_cartan_of_reindex e hCLcartan hML
+  have hcart := e6Cartan_reindex e hCLcartan hML
   have hdep : ¬ LinearIndependent (ZMod 3) (fun i : Λ => h (Sum.inl i)) := by
     intro hli
     apply hno
@@ -93,7 +93,7 @@ theorem ggDepED4UpCfg_of_aligned_dep (hFix : GGTBFixInput) (hFixK : GGTBFixNbrIn
         (((CoxeterMatrix.E₆).reindexGroupEquiv e₁).symm)).trans f₁⟩
   have hx1 : (⟨x, hx⟩ : ↥Bs) ≠ 1 := by
     intro h1
-    exact l05nDD1_x_ne_one hH (by simpa using congrArg Subtype.val h1)
+    exact l6aF_x_ne_one hH (by simpa using congrArg Subtype.val h1)
   have hxVne : xV ≠ 0 := by
     intro h0
     apply hx1

@@ -51,7 +51,7 @@ theorem concl828_aux {V U X : Subgroup G} {h : G}
     intro x hx
     have hx1 := hconj x hx
     have hx2 := hconj x⁻¹ (X.inv_mem hx)
-    refine B6.mem_normalizer_of_forall_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine r5e_mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
     · rw [B6.mem_conjSub] at hy ⊢
       have h1 := (Subgroup.mem_normalizer_iff.mp (hXV hx1) _).mp hy
       have e : h⁻¹ * (x * y * x⁻¹) * h =

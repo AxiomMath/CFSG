@@ -36,7 +36,7 @@ theorem fourA : fourCheck 22 kChainA kGensA kFourWordsA 4000 = true := by
     (by decide : (kFourWordsA.map (evalCodes kGensA)).length = M22H1RA.CS.length)
     (fun i hi => hri i (lt_of_lt_of_eq hi (by decide))) kOffA kPosA cnt
     (fun j hj => allN_spec kRA j hj)
-  have h3 := ord_all szOK' (reps := kFourWordsA.map (evalCodes kGensA)) (e := 4) (by decide)
+  have h3 := KernelLC.ExcGlue.ord_all szOK' (reps := kFourWordsA.map (evalCodes kGensA)) (e := 4) (by decide)
     (fun i hi => hri i hi) kOA (by norm_num)
   unfold fourCheck listTables
   rw [h1, h2, h3]
@@ -62,7 +62,7 @@ theorem fourO1 : fourCheck 22 kChainO1 kGensO1 kFourWordsO1 4000 = true := by
     (by decide : (kFourWordsO1.map (evalCodes kGensO1)).length = M22H1RO1.CS.length)
     (fun i hi => hri i (lt_of_lt_of_eq hi (by decide))) kOffO1 kPosO1 cnt
     (fun j hj => allN_spec kRO1 j hj)
-  have h3 := ord_all szOK' (reps := kFourWordsO1.map (evalCodes kGensO1)) (e := 4) (by decide)
+  have h3 := KernelLC.ExcGlue.ord_all szOK' (reps := kFourWordsO1.map (evalCodes kGensO1)) (e := 4) (by decide)
     (fun i hi => hri i hi) kOO1 (by norm_num)
   unfold fourCheck listTables
   rw [h1, h2, h3]
@@ -88,7 +88,7 @@ theorem fourO2 : fourCheck 22 kChainO2 kGensO2 kFourWordsO2 4000 = true := by
     (by decide : (kFourWordsO2.map (evalCodes kGensO2)).length = M22H1RO2.CS.length)
     (fun i hi => hri i (lt_of_lt_of_eq hi (by decide))) kOffO2 kPosO2 cnt
     (fun j hj => allN_spec kRO2 j hj)
-  have h3 := ord_all szOK' (reps := kFourWordsO2.map (evalCodes kGensO2)) (e := 4) (by decide)
+  have h3 := KernelLC.ExcGlue.ord_all szOK' (reps := kFourWordsO2.map (evalCodes kGensO2)) (e := 4) (by decide)
     (fun i hi => hri i hi) kOO2 (by norm_num)
   unfold fourCheck listTables
   rw [h1, h2, h3]
@@ -98,7 +98,7 @@ theorem autData_eq : autData = true := by
   have hA : kChainA.check = true := (chainK_check (by decide) (by decide) chainKA).1
   have hO1 : kChainO1.check = true := (chainK_check (by decide) (by decide) chainKO1).1
   have hO2 : kChainO2.check = true := (chainK_check (by decide) (by decide) chainKO2).1
-  have hc := commT_of_commK imgZ imgA kZcomm
+  have hc := SporSch.MOC.commT_of_commK' imgZ imgA kZcomm
   have hs : m22Certificate.sift (evalCodes gensA zWordA) 0 = false := by
     rw [m22Certificate, chainK_sift_eq (by decide) (by decide) chainQ imgZ kZcn]
     simpa using kZsift
@@ -108,12 +108,12 @@ theorem autData_eq : autData = true := by
 
 theorem img_ab {wd : List ℤ} (hw : abOK wd = true) :
     imageList (evalCodes gensM wd) = (unpack 22 5 (ab wd)).toList :=
-  abWordK_rep szOK' imgA imgB pA pB hw
+  SporSch.MOC.abWordK_rep' szOK' imgA imgB pA pB hw
 
 theorem ord_of {g : Equiv.Perm (Fin 22)} {P : Nat} (hg : imageList g = (unpack 22 5 P).toList)
     (h : inv2K P = true) : ordTest 22 2 (toTable g) = true := by
-  obtain ⟨hc, ho⟩ := and_of_bAnd h
-  exact ordTest_of_ordIs szOK' hg hc (by norm_num) ho
+  obtain ⟨hc, ho⟩ := SporSch.CodesImg.bAnd_true h
+  exact SporSch.MOC.ordTest_of_ordIs' szOK' hg hc (by norm_num) ho
 
 theorem compT_toTable (g h : Equiv.Perm (Fin 22)) :
     compT 22 (toTable g) (toTable h) = toTable (g * h) :=
@@ -124,13 +124,13 @@ theorem e8Data_eq : e8Data = true := by
   have i1 : imageList e1 = (unpack 22 5 (ab wordE1)).toList := img_ab kA1
   have i2 : imageList e2 = (unpack 22 5 (ab wordE2)).toList := img_ab kA2
   have i3 : imageList e3 = (unpack 22 5 (ab wordE3)).toList := img_ab kA3
-  have i12 := mulK_rep szOK' i1 i2
-  have i13 := mulK_rep szOK' i1 i3
-  have i23 := mulK_rep szOK' i2 i3
-  have i123 := mulK_rep szOK' i12 i3
+  have i12 := SporSch.MOC.mulK_rep' szOK' i1 i2
+  have i13 := SporSch.MOC.mulK_rep' szOK' i1 i3
+  have i23 := SporSch.MOC.mulK_rep' szOK' i2 i3
+  have i123 := SporSch.MOC.mulK_rep' szOK' i12 i3
   unfold e8Data e8Check
   simp only [compT_toTable]
-  rw [commT_of_commK i1 i2 kC12, commT_of_commK i1 i3 kC13, commT_of_commK i2 i3 kC23,
+  rw [SporSch.MOC.commT_of_commK' i1 i2 kC12, SporSch.MOC.commT_of_commK' i1 i3 kC13, SporSch.MOC.commT_of_commK' i2 i3 kC23,
     ord_of i1 kO1, ord_of i2 kO2, ord_of i3 kO3, ord_of i12 kO12, ord_of i13 kO13,
     ord_of i23 kO23, ord_of i123 kO123]
   rfl
@@ -138,10 +138,10 @@ theorem e8Data_eq : e8Data = true := by
 theorem foursData_eq : foursData = true := by
   have il1 : imageList l1 = (unpack 22 5 (ab wordL1)).toList := img_ab kAL1
   have il2 : imageList l2 = (unpack 22 5 (ab wordL2)).toList := img_ab kAL2
-  have c1 := mulK_rep szOK' (mulK_rep szOK' (mulK_rep szOK' il1 imgRO0) (invK_rep il1 kPL1))
-    (invK_rep imgRO0 kPR0)
-  have c2 := mulK_rep szOK' (mulK_rep szOK' (mulK_rep szOK' il2 imgRO1) (invK_rep il2 kPL2))
-    (invK_rep imgRO1 kPR1)
+  have c1 := SporSch.MOC.mulK_rep' szOK' (SporSch.MOC.mulK_rep' szOK' (SporSch.MOC.mulK_rep' szOK' il1 imgRO0) (SporSch.MOC.invK_rep' il1 kPL1))
+    (SporSch.MOC.invK_rep' imgRO0 kPR0)
+  have c2 := SporSch.MOC.mulK_rep' szOK' (SporSch.MOC.mulK_rep' szOK' (SporSch.MOC.mulK_rep' szOK' il2 imgRO1) (SporSch.MOC.invK_rep' il2 kPL2))
+    (SporSch.MOC.invK_rep' imgRO1 kPR1)
   unfold foursData
   rw [ord_of c1 kF1, ord_of c2 kF2]
   rfl

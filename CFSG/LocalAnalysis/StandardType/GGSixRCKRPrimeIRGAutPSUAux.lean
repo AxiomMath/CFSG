@@ -27,10 +27,6 @@ theorem irgU_ringEquiv_commute_unitaryInvolution {F : Type} [Field F] [Finite F]
       CFSG.LieType.BorelTits.unitaryInvolution F p f (φ c) := by
   simp [iterateFrobenius_def, map_pow]
 
-theorem irgU_map_longRootMatrix {F : Type} [Field F] {n : ℕ} (φ : F ≃+* F) (i : Fin n) (c : F) :
-    (longRootMatrix i c).map φ = longRootMatrix i (φ c) := by
-  simp [longRootMatrix, Matrix.map_add, Matrix.map_one]
-
 theorem irgU_traceZero_preserved {F : Type} [Field F] (σ : F ≃+* F) (φ : F ≃+* F)
     (hφ : ∀ c, φ (σ c) = σ (φ c)) {c : F} (hc : c ∈ traceZero σ) : φ c ∈ traceZero σ := by
   rw [mem_traceZero] at hc ⊢

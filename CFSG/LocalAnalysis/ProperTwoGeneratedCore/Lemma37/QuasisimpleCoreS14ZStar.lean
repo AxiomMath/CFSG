@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS14Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -134,7 +136,7 @@ theorem exists_cover_of_isolated (hz : FourGen Q z) (h : Setting J Q B) {w : J}
         ((m : J) * z * (m : J)⁻¹ * z⁻¹)⁻¹ * ((m : J) * z)⁻¹⁻¹ := by
       simp only [Subgroup.coe_mul, hzMdef]
       group
-    rw [heq, Setting.conj_eq_of_mem_center ((Subgroup.center J).inv_mem hc)]
+    rw [heq, conj_of_central ((Subgroup.center J).inv_mem hc)]
     exact (Subgroup.center J).inv_mem hc
   have hzord : orderOf zbar = 2 := by
     rw [hzbar, Subgroup.orderOf_mk]
@@ -170,7 +172,7 @@ theorem exists_cover_of_isolated (hz : FourGen Q z) (h : Setting J Q B) {w : J}
       intro h1
       apply hz.ne_centralElt h
       calc z = (m : J) * ((m : J)⁻¹ * z * m) * (m : J)⁻¹ := by group
-        _ = centralElt J := by rw [h1, Setting.conj_eq_of_mem_center h.centralElt_mem_center]
+        _ = centralElt J := by rw [h1, conj_of_central h.centralElt_mem_center]
     rw [hπ, quasiCenterMk_eq_iff]
     rcases hTz _ hxT hxx hx1 hxe with h1 | h1 <;> rw [h1]
     · rw [hzMdef, inv_mul_cancel]
@@ -182,7 +184,7 @@ theorem exists_cover_of_isolated (hz : FourGen Q z) (h : Setting J Q B) {w : J}
   refine ⟨((K ⊔ Subgroup.zpowers (π zM)).comap π).map M.subtype, ?_, ?_⟩
   · intro t htM ht2
     obtain ⟨m, hmM, hm⟩ := exists_conj_mem_of_card_le hTM hT2 hSyl
-      (Subgroup.zpowers_le.mpr htM) (isPGroup_zpowers_of_orderOf_eq_two ht2)
+      (Subgroup.zpowers_le.mpr htM) (isPGroup_zpowers_of_two ht2)
     have hxT : m⁻¹ * t * m ∈ T := hm t (Subgroup.mem_zpowers t)
     refine ⟨⟨t, htM⟩, ?_, rfl⟩
     change π ⟨t, htM⟩ ∈ K ⊔ Subgroup.zpowers (π zM)
@@ -197,7 +199,7 @@ theorem exists_cover_of_isolated (hz : FourGen Q z) (h : Setting J Q B) {w : J}
     by_cases hxe : m⁻¹ * t * m = centralElt J
     · have hte : t ∈ Subgroup.center J := by
         rw [show t = m * (m⁻¹ * t * m) * m⁻¹ by group, hxe,
-          Setting.conj_eq_of_mem_center h.centralElt_mem_center]
+          conj_of_central h.centralElt_mem_center]
         exact h.centralElt_mem_center
       rw [(quasiCenterMk_eq_one_iff (w := w) ⟨t, htM⟩).mpr hte]
       exact Subgroup.one_mem _
@@ -229,7 +231,7 @@ theorem exists_cover_of_isolated (hz : FourGen Q z) (h : Setting J Q B) {w : J}
     have hyy' : π y * π y = 1 := by
       rw [← map_mul, hπ, quasiCenterMk_eq_one_iff, Subgroup.coe_mul, hyy]
       exact h.centralElt_mem_center
-    rcases eq_one_or_conj_of_mem_sup (fun k hk => CFSG.Adapters.odd_orderOf_of_mem_oddCore hk)
+    rcases eq_one_or_conj_of_mem_sup (fun k hk => OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hk)
       hzz1 hy hyy' with h1 | ⟨g, hg⟩
     · rw [hπ, quasiCenterMk_eq_one_iff] at h1
       have := h.mul_self_of_mem_center h1

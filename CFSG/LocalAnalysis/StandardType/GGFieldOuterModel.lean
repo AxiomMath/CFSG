@@ -56,20 +56,6 @@ private theorem ggFieldOuterModel_modelEquiv_apply
   simp only [ggFieldOuterModel_modelEquiv, MulEquiv.trans_apply, e]
   rfl
 
-private theorem ggFieldOuterModel_ker_eq_center
-    {U G : Type*} [Group U] [Group G] (ψ : U →* G)
-    (hker : ψ.ker ≤ Subgroup.center U)
-    (hC : Subgroup.centralizer (ψ.range : Set G) = ⊥) :
-    ψ.ker = Subgroup.center U := by
-  refine le_antisymm hker fun z hz => ?_
-  rw [MonoidHom.mem_ker]
-  have hcent : ψ z ∈ Subgroup.centralizer (ψ.range : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨y, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz y]
-  rw [hC, Subgroup.mem_bot] at hcent
-  exact hcent
-
 theorem ggBs_four_le_card {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L : Subgroup G} (h : GGThmIHyp p B x L) (hB : GGBstar p B Bs) : p ^ 4 ≤ Nat.card Bs := by
   obtain ⟨-, -, -, -, -, hbeta, hsstar, -⟩ := h
@@ -102,7 +88,7 @@ theorem ggFieldOuterInvAt_of_modelData
   have hC' : Subgroup.centralizer (ψ.range : Set G) = ⊥ := by
     rw [hctx.range_eq]; exact s1.1
   have hψ : ψ.ker = Subgroup.center (ggU t n f).K :=
-    ggFieldOuterModel_ker_eq_center ψ hctx.2.2.2.2.1.2 hC'
+    ggOuterInv_ker_eq_center_of_centralizer ψ hctx.2.2.2.2.1.2 hC'
   let Θ : C ≃* ↥(ggG0 p B x L D J) :=
     (ggFieldOuterModel_modelEquiv ψ π hπ (hπker.trans hψ.symm)).trans
       (MulEquiv.subgroupCongr hctx.range_eq)

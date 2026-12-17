@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.C25Core
 public import CFSG.Quasithin.Background.A3Structure313Core
 public import CFSG.Quasithin.Background.A3Structure39Odd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,52 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Nati
 section SL2
 
 variable {F : Type*} [Field F]
-
-theorem sl2_eq_one_or_neg_one (h2 : (2 : F) ≠ 0) (A : Matrix.SpecialLinearGroup (Fin 2) F)
-    (hA : A * A = 1) :
-    (A : Matrix (Fin 2) (Fin 2) F) = 1 ∨ (A : Matrix (Fin 2) (Fin 2) F) = -1 := by
-  have hA' : (A : Matrix (Fin 2) (Fin 2) F) * (A : Matrix (Fin 2) (Fin 2) F) = 1 := by
-    simpa using congrArg (fun B : Matrix.SpecialLinearGroup (Fin 2) F =>
-      (B : Matrix (Fin 2) (Fin 2) F)) hA
-  have hdet : (A : Matrix (Fin 2) (Fin 2) F).det = 1 := A.2
-  rw [Matrix.det_fin_two] at hdet
-  have e00 : A 0 0 * A 0 0 + A 0 1 * A 1 0 = 1 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hA' 0) 0
-  have e01 : A 0 0 * A 0 1 + A 0 1 * A 1 1 = 0 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hA' 0) 1
-  have e10 : A 1 0 * A 0 0 + A 1 1 * A 1 0 = 0 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hA' 1) 0
-  have e11 : A 1 0 * A 0 1 + A 1 1 * A 1 1 = 1 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hA' 1) 1
-  by_cases hs : A 0 0 + A 1 1 = 0
-  · exfalso
-    apply h2
-    linear_combination (A 0 0) * hs - e00 - hdet
-  · have hb : A 0 1 = 0 := by
-      have : A 0 1 * (A 0 0 + A 1 1) = 0 := by linear_combination e01
-      exact (mul_eq_zero.1 this).resolve_right hs
-    have hc : A 1 0 = 0 := by
-      have : A 1 0 * (A 0 0 + A 1 1) = 0 := by linear_combination e10
-      exact (mul_eq_zero.1 this).resolve_right hs
-    have haa : A 0 0 * A 0 0 = 1 := by rw [hb, hc] at e00; simpa using e00
-    have had : A 0 0 * A 1 1 = 1 := by rw [hb, hc] at hdet; simpa using hdet
-    have ha0 : A 0 0 ≠ 0 := fun h => by rw [h] at haa; simp at haa
-    have hd : A 1 1 = A 0 0 := by
-      have : A 0 0 * (A 1 1 - A 0 0) = 0 := by linear_combination had - haa
-      have := (mul_eq_zero.1 this).resolve_left ha0
-      linear_combination this
-    have hmat : (A : Matrix (Fin 2) (Fin 2) F) = Matrix.of ![![A 0 0, 0], ![0, A 0 0]] := by
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, hd]
-    rcases mul_self_eq_one_iff.1 haa with h1 | h1
-    · left
-      rw [hmat, h1]
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
-    · right
-      rw [hmat, h1]
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
 
 theorem sl2_two_involutions (h2 : (2 : F) ≠ 0) {A B : Matrix.SpecialLinearGroup (Fin 2) F}
     (hA : A * A = 1) (hB : B * B = 1) (hA1 : A ≠ 1) (hB1 : B ≠ 1) : A = B := by
@@ -156,7 +111,7 @@ theorem no_sl2_quotient (S : Setting Gi L SI U) {K : Subgroup G} (hLK : L ≤ K)
       have : e₂ (QuotientGroup.mk' (CFSG.oddCore ↥(modO2Image Gi K)) x) = 1 := hx
       exact e₂.injective (by simpa using this)
     have hxo : x ∈ CFSG.oddCore ↥(modO2Image Gi K) := (QuotientGroup.eq_one_iff x).1 h1
-    have hodd := A38.odd_card_oddCore ↥(modO2Image Gi K)
+    have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥(modO2Image Gi K)
     have hdvd : orderOf x ∣ Nat.card (CFSG.oddCore ↥(modO2Image Gi K)) :=
       Subgroup.orderOf_dvd_natCard _ hxo
     exact Odd.of_dvd_nat hodd hdvd

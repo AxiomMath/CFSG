@@ -62,6 +62,7 @@ import CFSG.RankThree.PartOne.KF4.EvenDescent
 import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
 import Certificates.Kernel.J4Count.Cent11Base
 import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -81,7 +82,7 @@ theorem X_le_cenS_J {n : ℕ} {b : G} {J B : Subgroup G} (S : Setup14 n b J B) :
   have hI : ((X ⊓ J).subgroupOf J).Normal := ⟨fun u hu h => by
     rw [Subgroup.mem_subgroupOf] at hu ⊢
     show (h : G) * u * (h : G)⁻¹ ∈ X ⊓ J
-    exact ⟨L14.Opp_conj_mem (hJc h.2) hu.1, J.mul_mem (J.mul_mem h.2 hu.2) (J.inv_mem h.2)⟩⟩
+    exact ⟨m42_Opp_conj_mem (hJc h.2) hu.1, J.mul_mem (J.mul_mem h.2 hu.2) (J.inv_mem h.2)⟩⟩
   have hcen : (X ⊓ J).subgroupOf J ≤ Subgroup.center ↥J := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups S.hq hI with htop | hcen
     · exfalso
@@ -97,7 +98,7 @@ theorem X_le_cenS_J {n : ℕ} {b : G} {J B : Subgroup G} (S : Setup14 n b J B) :
   have hxc : x ∈ Cen b := L14.Opp_le 3 _ hx
   have hmem : ∀ j ∈ J, x * j * x⁻¹ * j⁻¹ ∈ X ⊓ J := fun j hj => by
     refine ⟨?_, J.mul_mem (S.hJn x hxc j hj) (J.inv_mem hj)⟩
-    have h2 := X.mul_mem hx (L14.Opp_conj_mem (hJc hj) (X.inv_mem hx))
+    have h2 := X.mul_mem hx (m42_Opp_conj_mem (hJc hj) (X.inv_mem hx))
     simpa [mul_assoc] using h2
   have hcomm : ∀ j ∈ J, ∀ k ∈ J, (x * j * x⁻¹ * j⁻¹) * k = k * (x * j * x⁻¹ * j⁻¹) :=
     fun j hj k hk => by
@@ -175,7 +176,7 @@ theorem J_eq_OUpp {n : ℕ} {b : G} {J B : Subgroup G} (S : Setup14 n b J B)
         J.subgroupOf (Cen b) := by
       refine Subgroup.normalClosure_le_normal ?_
       rintro z ⟨k, hk⟩
-      exact CFSG.ComponentClassification.AS76b.mem_of_two_element_of_odd_index hidx hk
+      exact mem_of_pow_two_pow_eq_one hidx hk
     exact Subgroup.mem_subgroupOf.mp (hle hg)
 
 namespace PCtx

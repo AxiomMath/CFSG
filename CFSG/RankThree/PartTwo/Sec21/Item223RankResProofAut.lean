@@ -28,7 +28,7 @@ theorem adjointG2_even_card_le_nine {K : Type} [Field K] [Finite K] [CharP K 2] 
   have hZ := CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   let φ : adjointGroup .G2 K ≃* cayleyGroup K :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans e.symm
-  have := cayleyGroup_card_le_nine (F.map φ.toMonoidHom) (Sec4.isElemAbelian_map _ hF)
+  have := cayleyGroup_card_le_nine (F.map φ.toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF)
   rwa [Subgroup.card_map_of_injective φ.injective] at this
 
 end Item223RankResProof
@@ -40,7 +40,7 @@ theorem rankAutG2_holds : ∀ (X : Type) [Group X] (n : ℕ),
   intro X _ n hX
   have hn := (CFSG.Quasithin.B42G2Id.exists_cayleyGroup_of_chevalleyExceptionalModel hX).1
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.LieType.Chevalley.nonempty_mulEquiv_adjointGroup .G2 hX.2
-  have : CharP K 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine Sec4.pRank_three_le_of_card_le (Sec4.card_le_of_mulEquiv_mulAut e fun B hB => ?_)
   obtain ⟨ec⟩ := CFSG.Quasithin.B42G2Id.nonempty_cayleyGroup_mulEquiv_adjointQuotient hK hn
   have hZ := CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)

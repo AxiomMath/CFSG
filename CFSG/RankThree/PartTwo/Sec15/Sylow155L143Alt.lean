@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155L143Abs
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.Perm.Cycle.Concrete
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -15,7 +17,7 @@ section Perm
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 private theorem exists_cycleType_eq_replicate_three {σ : Perm α} (h : σ ^ 3 = 1) :
-    ∃ k : ℕ, σ.cycleType = Multiset.replicate k 3 ∧ σ.support.card = 3 * k := by
+    ∃ k : ℕ, σ.cycleType = Multiset.replicate k 3 ∧ σ.supportFinset.card = 3 * k := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine ⟨σ.cycleType.card, cycleType_of_pow_prime_eq_one h, ?_⟩
   have hsum := sum_cycleType σ
@@ -23,16 +25,16 @@ private theorem exists_cycleType_eq_replicate_three {σ : Perm α} (h : σ ^ 3 =
   omega
 
 private theorem isConj_of_pow_three_of_card_support_eq {σ τ : Perm α} (hσ : σ ^ 3 = 1)
-    (hτ : τ ^ 3 = 1) (h : σ.support.card = τ.support.card) : IsConj σ τ := by
+    (hτ : τ ^ 3 = 1) (h : σ.supportFinset.card = τ.supportFinset.card) : IsConj σ τ := by
   obtain ⟨k, hk, hk'⟩ := exists_cycleType_eq_replicate_three hσ
   obtain ⟨l, hl, hl'⟩ := exists_cycleType_eq_replicate_three hτ
   rw [isConj_iff_cycleType_eq, hk, hl, show k = l by omega]
 
 private theorem card_support_eq_three_or_six {σ : Perm α} (hα : Fintype.card α < 9)
-    (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1) : σ.support.card = 3 ∨ σ.support.card = 6 := by
+    (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1) : σ.supportFinset.card = 3 ∨ σ.supportFinset.card = 6 := by
   obtain ⟨k, -, hk⟩ := exists_cycleType_eq_replicate_three h3
-  have hle : σ.support.card ≤ Fintype.card α := Finset.card_le_univ _
-  have hne : σ.support.card ≠ 0 := fun h0 => h1 (card_support_eq_zero.mp h0)
+  have hle : σ.supportFinset.card ≤ Fintype.card α := Finset.card_le_univ _
+  have hne : σ.supportFinset.card ≠ 0 := fun h0 => h1 (card_supportFinset_eq_zero.mp h0)
   omega
 
 end Perm
@@ -46,13 +48,6 @@ theorem L143Row.of_isConj_alternating {α : Type*} [Fintype α] [DecidableEq α]
     Subtype.ext (by rw [MulAut.conjNormal_apply]; exact hc)
   rwa [hx]
 
-private theorem eq_one_or_eq_or_eq_sq_of_mem_zpowers {G : Type*} [Group G] {x y : G}
-    (hx : x ^ 3 = 1) (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [zpow_eq_zpow_emod' k hx]
-  have hk : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk with h | h | h <;> rw [h] <;> simp
-
 private theorem l143Row_alternating_of_data {α : Type*} [Fintype α] [DecidableEq α]
     {x y s : Perm α} (h : sign x = 1 ∧ x ^ 3 = 1 ∧ sign y = 1 ∧ sign s = 1 ∧ y * x = x * y ∧
       y ^ 3 = 1 ∧ y ≠ 1 ∧ y ≠ x ∧ y ≠ x ^ 2 ∧ s * y * s⁻¹ = y⁻¹) :
@@ -61,16 +56,16 @@ private theorem l143Row_alternating_of_data {α : Type*} [Fintype α] [Decidable
   refine Or.inl ⟨⟨y, mem_alternatingGroup.mpr hy⟩, ⟨s, mem_alternatingGroup.mpr hs⟩,
     Subtype.ext hyx, Subtype.ext hy3, ?_, Subtype.ext hsy⟩
   intro hmem
-  rcases eq_one_or_eq_or_eq_sq_of_mem_zpowers (Subtype.ext hx3) hmem with h | h | h
+  rcases mem_zpowers_cube (Subtype.ext hx3) hmem with h | h | h
   · exact hy1 (congrArg Subtype.val h)
   · exact hyx1 (congrArg Subtype.val h)
   · exact hyx2 (congrArg Subtype.val h)
 
 private theorem l143Rows_alternating_of_data {α : Type*} [Fintype α] [DecidableEq α]
     (hα : Fintype.card α < 9) (x₁ y₁ s₁ x₂ y₂ s₂ : Perm α)
-    (h₁ : x₁.support.card = 3 ∧ sign x₁ = 1 ∧ x₁ ^ 3 = 1 ∧ sign y₁ = 1 ∧ sign s₁ = 1 ∧
+    (h₁ : x₁.supportFinset.card = 3 ∧ sign x₁ = 1 ∧ x₁ ^ 3 = 1 ∧ sign y₁ = 1 ∧ sign s₁ = 1 ∧
       y₁ * x₁ = x₁ * y₁ ∧ y₁ ^ 3 = 1 ∧ y₁ ≠ 1 ∧ y₁ ≠ x₁ ∧ y₁ ≠ x₁ ^ 2 ∧ s₁ * y₁ * s₁⁻¹ = y₁⁻¹)
-    (h₂ : x₂.support.card = 6 ∧ sign x₂ = 1 ∧ x₂ ^ 3 = 1 ∧ sign y₂ = 1 ∧ sign s₂ = 1 ∧
+    (h₂ : x₂.supportFinset.card = 6 ∧ sign x₂ = 1 ∧ x₂ ^ 3 = 1 ∧ sign y₂ = 1 ∧ sign s₂ = 1 ∧
       y₂ * x₂ = x₂ * y₂ ∧ y₂ ^ 3 = 1 ∧ y₂ ≠ 1 ∧ y₂ ≠ x₂ ∧ y₂ ≠ x₂ ^ 2 ∧ s₂ * y₂ * s₂⁻¹ = y₂⁻¹) :
     L143Rows (alternatingGroup α) := by
   intro x hx3 hx1

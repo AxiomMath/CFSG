@@ -5,6 +5,9 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.NormThreeGram
 public import CFSG.CharacterTheory.Semidihedral.Principal.FullPrimePartBlock
 public import CFSG.CharacterTheory.Semidihedral.Principal.CentralQuotientRegular
 public import CFSG.CharacterTheory.TwoRankLowerBound.VirtualNormOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.CharacterConjugateInverse
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,10 +21,6 @@ variable {G : Type*} [Group G]
 
 @[expose] noncomputable def inversionTwist (u : G) (ℓ : ℕ) (i : ℤ) : Subgroup.zpowers u → ℂ :=
   fun x => 1 - cyclicLinearCharacter u ℓ i x
-
-theorem cyclicLinearCharacter_zero_apply (u : G) (ℓ : ℕ) (x : Subgroup.zpowers u) :
-    cyclicLinearCharacter u ℓ 0 x = 1 := by
-  simp [cyclicLinearCharacter]
 
 theorem inversionTwist_one {u : G} {ℓ : ℕ} (hu : orderOf u = ℓ) (i : ℤ) :
     inversionTwist u ℓ i 1 = 0 := by
@@ -45,17 +44,7 @@ theorem characterPairing_inversionTwist (f : G → ℂ) {u : G} {ℓ : ℕ} (hu 
   rw [← mul_sub, ← Finset.sum_sub_distrib]
   congr 1
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [cyclicLinearCharacter_zero_apply]
-  ring
-
-theorem characterPairing_sum_left {H : Type*} [Group H] [Fintype H] {ι : Type*}
-    (s : Finset ι) (c : ι → ℂ) (F : ι → H → ℂ) (h : H → ℂ) :
-    characterPairing (fun x => ∑ i ∈ s, c i * F i x) h =
-      ∑ i ∈ s, c i * characterPairing (F i) h := by
-  unfold characterPairing
-  simp only [Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => ?_
+  rw [cyclicLinearCharacter_zero]
   ring
 
 end Pairing
@@ -161,43 +150,6 @@ section Labels
 
 variable [Fintype G]
 
-theorem characterPairing_label_label (basis : FiniteIrreducibleCharacterBasis G)
-    (x y : basis.index) :
-    characterPairing (basis.representation x).character (basis.representation y).character =
-      if x = y then 1 else 0 := by
-  rw [characterPairing_irreducible _ _ (basis.irreducible x) (basis.irreducible y)]
-  by_cases h : x = y
-  · subst h
-    simp
-  · have h' : (basis.representation x).character ≠ (basis.representation y).character :=
-      fun hc => h (basis.distinct hc)
-    simp [h, h']
-
-theorem exists_conj_label (basis : FiniteIrreducibleCharacterBasis G) (x : basis.index) :
-    ∃ x' : basis.index, ∀ g, (basis.representation x').character g =
-      starRingEnd ℂ ((basis.representation x).character g) := by
-  let data : FiniteComplexRepresentation G :=
-    { vector := Module.Dual ℂ (basis.representation x).vector
-      representation := (basis.representation x).representation.dual }
-  have hchar : ∀ g, data.character g = starRingEnd ℂ ((basis.representation x).character g) := by
-    intro g
-    change (basis.representation x).representation.dual.character g = _
-    rw [Representation.char_dual, finite_character_conjugate_inverse]
-  have hself : characterPairing (basis.representation x).character
-      (basis.representation x).character = 1 := by
-    rw [characterPairing_label_label]
-    simp
-  have hnorm : characterPairing data.character data.character = 1 := by
-    rw [← hself]
-    unfold characterPairing
-    congr 1
-    refine Finset.sum_congr rfl fun g _ => ?_
-    change (basis.representation x).representation.dual.character g *
-      (basis.representation x).representation.dual.character g⁻¹ = _
-    rw [Representation.char_dual, Representation.char_dual, inv_inv, mul_comm]
-  obtain ⟨x', hx'⟩ := character_norm_one_basis_character basis data hnorm
-  exact ⟨x', fun g => by rw [hx', hchar]⟩
-
 end Labels
 
 section SingularClasses
@@ -258,7 +210,7 @@ theorem exists_isConj_pow_mul_of_dvd_orderOf {ℓ : ℕ} [Fact ℓ.Prime] (P : S
     rw [commute_zpow_iff hu hk1] at hc
     rw [show (P : Set G) = (Subgroup.zpowers u : Set G) by rw [← hPu]; rfl]
     exact CFSG.LyonsUnitaryFour.mem_centralizer_zpowers_of_commute hc
-  · rw [orderOf_conj_eq]
+  · rw [Monster.GMS.orderOf_conj_aux]
     exact (Nat.Prime.coprime_iff_not_dvd hp).mp hb
   · refine isConj_iff.mpr ⟨g, ?_⟩
     rw [hujk, hk, ← habz]
@@ -937,8 +889,8 @@ theorem prime_order_sylow_inversion_normalizer_exact_principal_block_family
       starRingEnd ℂ ((basis.representation (b k)).character g) =
         (basis.representation (b k)).character g := by
     intro k
-    obtain ⟨a', ha'⟩ := exists_conj_label basis a
-    obtain ⟨b', hb'⟩ := exists_conj_label basis (b k)
+    obtain ⟨a', ha'⟩ := CyclicInversion.exists_conj_label basis a
+    obtain ⟨b', hb'⟩ := CyclicInversion.exists_conj_label basis (b k)
     have hfun : (fun g => 1 + (δ : ℂ) * (basis.representation a').character g -
         δ * (basis.representation b').character g) =
         fun g => 1 + (δ : ℂ) * (basis.representation a).character g -
@@ -951,7 +903,7 @@ theorem prime_order_sylow_inversion_normalizer_exact_principal_block_family
     have hδ0 : (δ : ℂ) ≠ 0 := by rcases hδ with rfl | rfl <;> norm_num
     have haa : a' = a := by
       have h := hpair a
-      simp only [characterPairing_one_add_sub_left, characterPairing_label_label] at h
+      simp only [characterPairing_one_add_sub_left, KleinFourColumns.pairing_basis] at h
       have hba : b k ≠ a := (hb k).2.2
       simp only [hba, ↓reduceIte] at h
       by_contra hne
@@ -965,7 +917,7 @@ theorem prime_order_sylow_inversion_normalizer_exact_principal_block_family
         linear_combination (-1 : ℂ) * h
     have hbb : b' = b k := by
       have h := hpair (b k)
-      simp only [characterPairing_one_add_sub_left, characterPairing_label_label, haa] at h
+      simp only [characterPairing_one_add_sub_left, KleinFourColumns.pairing_basis, haa] at h
       have hab : a ≠ b k := fun h' => (hb k).2.2 h'.symm
       simp only [hab, ↓reduceIte] at h
       by_contra hne

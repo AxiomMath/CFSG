@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3Quasi
 public import CFSG.LocalAnalysis.WeakClosure81.W19ModE
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,52 +18,6 @@ open scoped commutatorElement
 open W183K3
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem w183K3Img2_hasQuotShape_of_mulEquiv {K L L' : Subgroup G} (e : ↥L ≃* ↥L')
-    (hK : ∀ l : ↥L, (l : G) ∈ K ↔ (e l : G) ∈ K) {P : ∀ (X : Type) [Group X], Prop}
-    (hQ : HasQuotShape L K P) : HasQuotShape L' K P := by
-  obtain ⟨X, hX, φ, hφs, hφk, hPX⟩ := hQ
-  refine ⟨X, hX, φ.comp e.symm.toMonoidHom, hφs.comp e.symm.surjective, ?_, hPX⟩
-  intro k
-  change φ (e.symm k) = 1 ↔ (k : G) ∈ K
-  rw [hφk (e.symm k)]
-  have h := hK (e.symm k)
-  rwa [show e (e.symm k) = k from e.apply_symm_apply k] at h
-
-omit [Finite G] in
-theorem w183K3Img2_isComponentModN_map {K H L : Subgroup G} (e : G ≃* G)
-    (hK : K.map e.toMonoidHom = K) (hH : H.map e.toMonoidHom = H)
-    (h : IsComponentModN K H L) : IsComponentModN K H (L.map e.toMonoidHom) := by
-  have hfe : Function.Injective e.toMonoidHom := fun a _b hab => e.injective (by simpa using hab)
-  refine ⟨h.1, ?_, ?_, ?_, ?_⟩
-  · intro k hk
-    have hk' : e.symm k ∈ K := by
-      rw [← hK] at hk
-      obtain ⟨k', hk'K, hk'eq⟩ := Subgroup.mem_map.1 hk
-      have hkk : k' = e.symm k := by
-        rw [← hk'eq]
-        change k' = e.symm (e k')
-        rw [e.symm_apply_apply]
-      rwa [hkk] at hk'K
-    exact Subgroup.mem_map.2 ⟨e.symm k, h.2.1 hk', by simp⟩
-  · rintro x ⟨l, hl, rfl⟩
-    rw [← hH]
-    exact Subgroup.mem_map_of_mem e.toMonoidHom (h.2.2.1 hl)
-  · have hsub := h.2.2.2.1.map e.toMonoidHom
-    rwa [hH] at hsub
-  · refine w183K3Img2_hasQuotShape_of_mulEquiv
-      (Subgroup.equivMapOfInjective L e.toMonoidHom hfe) ?_ h.2.2.2.2
-    intro l
-    constructor
-    · intro hl
-      rw [Subgroup.coe_equivMapOfInjective_apply, ← hK]
-      exact Subgroup.mem_map_of_mem e.toMonoidHom hl
-    · intro hl
-      rw [Subgroup.coe_equivMapOfInjective_apply, ← hK] at hl
-      obtain ⟨k, hkK, hkeq⟩ := Subgroup.mem_map.1 hl
-      have hkl : k = l := e.injective hkeq
-      rwa [hkl] at hkK
 
 omit [Finite G] in
 theorem w183K3Img2_quot_of_shape {J E : Subgroup G} (M : ModDataE J E) {K A : Subgroup G}
@@ -109,30 +65,6 @@ theorem w183K3Img2_quot_of_shape {J E : Subgroup G} (M : ModDataE J E) {K A : Su
     rw [hψ'coe l, hψ l]
   rw [hρj]
   exact (hZ (Subgroup.inclusion hAJ l)).symm
-
-theorem w183K3Img2_mem_sup_of_comm {W : Type} [Group W] {S C : Subgroup W}
-    (hc : ∀ s ∈ S, ∀ c ∈ C, s * c = c * s) {x : W} :
-    x ∈ S ⊔ C ↔ ∃ y ∈ S, ∃ z ∈ C, y * z = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-    · rintro y (hy | hy)
-      · exact ⟨y, hy, 1, C.one_mem, by simp⟩
-      · exact ⟨1, S.one_mem, y, hy, by simp⟩
-    · exact ⟨1, S.one_mem, 1, C.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      refine ⟨y₁ * y₂, S.mul_mem hy₁ hy₂, z₁ * z₂, C.mul_mem hz₁ hz₂, ?_⟩
-      have h := hc y₂ hy₂ z₁ hz₁
-      calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by simp only [mul_assoc]
-        _ = y₁ * (z₁ * y₂) * z₂ := by rw [h]
-        _ = y₁ * z₁ * (y₂ * z₂) := by simp only [mul_assoc]
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      refine ⟨y⁻¹, S.inv_mem hy, z⁻¹, C.inv_mem hz, ?_⟩
-      calc y⁻¹ * z⁻¹ = (z * y)⁻¹ := by rw [mul_inv_rev]
-        _ = (y * z)⁻¹ := by rw [← hc y hy z hz]
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
 
 theorem w183K3Img2_quasi_of_quot {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
     {A Z' : Subgroup (LGL 2 W)} {X : Type} [Group X]
@@ -208,7 +140,7 @@ theorem w183K3Img2_quasi_of_quot {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
     obtain ⟨a, ha⟩ := hθs x
     have hmem : (a : LGL 2 W) ∈ A' ⊔ Z' := (le_of_eq hAsup) a.2
     obtain ⟨a', ha', z, hz, haz⟩ :=
-      (w183K3Img2_mem_sup_of_comm (fun s hs c hc => (hZc c hc s (hA'A hs)).symm)).mp hmem
+      (mem_sup_of_forall_commute (fun s hs c hc => (hZc c hc s (hA'A hs)).symm)).mp hmem
     have ha'A : a' ∈ A := hA'A ha'
     have hzA : z ∈ A := hZA hz
     have hae : (⟨a, a.2⟩ : ↥A) = ⟨a', ha'A⟩ * ⟨z, hzA⟩ :=
@@ -236,12 +168,6 @@ theorem w183K3Img2_quasi_of_quot {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   · exact hAsup
   · exact hquasi.1
   · exact hquasi.2
-
-private theorem w183K3Img2_le_normalizer_of_comm {W : Type} [Group W] {A B : Subgroup W}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ Subgroup.normalizer (A : Set W) := by
-  refine Subgroup.le_normalizer_iff.mpr fun b hb a ha => ?_
-  have h1 : b * a * b⁻¹ = a := by rw [← h a ha b hb]; group
-  rwa [h1]
 
 theorem w183K3Img2_map_subgroupOf_eq_bot_or_le {W : Type} [Group W] {A B Z : Subgroup W}
     {X : Type} [Group X] (_hBA : B ≤ A) (hZB : Z ≤ B)
@@ -294,7 +220,7 @@ noncomputable def w183K3Img2_center_quot_iso {W : Type} [AddCommGroup W] [Module
     obtain ⟨a, ha⟩ := hθs x
     have hmem : (a : LGL 2 W) ∈ A' ⊔ Z' := (le_of_eq hA) a.2
     obtain ⟨a', ha', z, hz, haz⟩ :=
-      (w183K3Img2_mem_sup_of_comm (fun s hs c hc => (hZc c hc s (hA'A hs)).symm)).mp hmem
+      (mem_sup_of_forall_commute (fun s hs c hc => (hZc c hc s (hA'A hs)).symm)).mp hmem
     have ha'A : a' ∈ A := hA'A ha'
     have hzA : z ∈ A := hZA hz
     have hae : (⟨a, a.2⟩ : ↥A) = ⟨a', ha'A⟩ * ⟨z, hzA⟩ :=
@@ -337,19 +263,19 @@ theorem w183K3Img2_commutator_sup_sup_le {W : Type} [Group W] {A B Z : Subgroup 
   have hT_A : T ≤ Subgroup.normalizer (A : Set W) := by
     rw [show T = A ⊔ B ⊔ Z from rfl]
     exact sup_le (sup_le Subgroup.le_normalizer
-      (w183K3Img2_le_normalizer_of_comm hAB))
-      (w183K3Img2_le_normalizer_of_comm hAZ)
+      (W183K3.w183K3Dyn_le_normalizer_of_comm hAB))
+      (W183K3.w183K3Dyn_le_normalizer_of_comm hAZ)
   have hT_B : T ≤ Subgroup.normalizer (B : Set W) := by
     rw [show T = A ⊔ B ⊔ Z from rfl]
     exact sup_le (sup_le
-      (w183K3Img2_le_normalizer_of_comm fun b hb a ha => (hAB a ha b hb).symm)
+      (W183K3.w183K3Dyn_le_normalizer_of_comm fun b hb a ha => (hAB a ha b hb).symm)
       Subgroup.le_normalizer)
-      (w183K3Img2_le_normalizer_of_comm hBZ)
+      (W183K3.w183K3Dyn_le_normalizer_of_comm hBZ)
   have hT_Z : T ≤ Subgroup.normalizer (Z : Set W) := by
     rw [show T = A ⊔ B ⊔ Z from rfl]
     exact sup_le (sup_le
-      (w183K3Img2_le_normalizer_of_comm fun z hz a ha => (hAZ a ha z hz).symm)
-      (w183K3Img2_le_normalizer_of_comm fun z hz b hb => (hBZ b hb z hz).symm))
+      (W183K3.w183K3Dyn_le_normalizer_of_comm fun z hz a ha => (hAZ a ha z hz).symm)
+      (W183K3.w183K3Dyn_le_normalizer_of_comm fun z hz b hb => (hBZ b hb z hz).symm))
       Subgroup.le_normalizer
   have hAn : (A.subgroupOf T).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hAT).mpr hT_A

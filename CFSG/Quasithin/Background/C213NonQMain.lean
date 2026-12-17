@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C213NonQType
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.C213NonQCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -162,7 +163,7 @@ theorem mem_cComp_top (h36 : A36Statement Q) (h37 : A37Statement Q) (h39 : A39St
     rcases h34 with ⟨-, -, -, h, -⟩ | ⟨h, -⟩ <;> exact h
   have hFodd : Odd (Nat.card (CFSG.fittingSubgroup ↥K)) := by
     rw [h36K.2.1.1]
-    exact A37.odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hFL := fitting_le_of_case34 hK h36K h34 hFM hL hLK hKL
   have hRF := fitting_le_centralizer hK hFodd (hFL.trans hLM₀) hO hRO
   have hRK := le_normalizer_of_centralizes h37 hK hgF hRF

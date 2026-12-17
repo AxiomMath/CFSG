@@ -43,7 +43,7 @@ theorem Ks_z0_cases (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h
   have hz₀z₀ : z₀ * z₀ = 1 := h10.sq_V hz.mem_V
   have hzz₀ : d.z * z₀ = z₀ * d.z := (hz.cen hd.s56_z_mem_E).symm
   have hmem : ((k (z0V hz) : ↥d.s56V) : G) ∈ Zz d z₀ :=
-    Ks_Zzs_forward h49 hd hz h10 h17 h18 hk (z0V hz) (mem_sup_right (mem_zpowers z₀))
+    Ks_Zzs_forward h49 hd hz h10 h17 h18 hk (z0V hz) (Subgroup.mem_sup_right (mem_zpowers z₀))
   have hkz : k (zV h49 hd) = zV h49 hd := Ks_fixes_z h49 hd hz h10 h17 hk
   rcases (CFSG.LocalAnalysis.EvenBN.Tits.N.mem_sup_zpowers_iff hzz hz₀z₀ hzz₀ _).1 hmem with
     h | h | h | h
@@ -79,7 +79,7 @@ theorem card_W1s (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 
       · exact Or.inr h
     · rintro (rfl | rfl)
       · exact ⟨1, one_smul _ _⟩
-      · exact ⟨⟨star d d.t, hU0W (mem_sup_right (mem_zpowers _))⟩, star_t_z0 h49 hd hz⟩
+      · exact ⟨⟨star d d.t, hU0W (Subgroup.mem_sup_right (mem_zpowers _))⟩, star_t_z0 h49 hd hz⟩
   have hne : z0V hz ≠ zV h49 hd * z0V hz := by
     intro h
     have : zV h49 hd = 1 := by

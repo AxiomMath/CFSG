@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finite.Basic
 import CFSG.FeitThompson.OddOrder.FreeActionKernelCongruence
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -32,18 +35,10 @@ theorem card_eq_relIndex_mul_card_of_le (hNA : N ≤ A) :
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNA).toEquiv] at h
   rw [Subgroup.relIndex, h]
 
-theorem card_quotient_subgroupOf_eq_relIndex (A N : Subgroup H) :
-    Nat.card (↥A ⧸ N.subgroupOf A) = N.relIndex A := by
-  rw [Subgroup.relIndex, Subgroup.index_eq_card]
-
 theorem mk_subgroupOf_eq_mk_iff [(N.subgroupOf A).Normal] {x y : H} (hx : x ∈ A) (hy : y ∈ A) :
     (QuotientGroup.mk (⟨x, hx⟩ : A) : ↥A ⧸ N.subgroupOf A) = QuotientGroup.mk ⟨y, hy⟩
       ↔ x⁻¹ * y ∈ N := by
   rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]; simp
-
-theorem mk_subgroupOf_eq_one_iff [(N.subgroupOf A).Normal] {x : H} (hx : x ∈ A) :
-    (QuotientGroup.mk (⟨x, hx⟩ : A) : ↥A ⧸ N.subgroupOf A) = 1 ↔ x ∈ N := by
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
 
 theorem mk_subgroupOf_zpow [(N.subgroupOf A).Normal] {x : H} (hx : x ∈ A) (k : ℤ) :
     (QuotientGroup.mk (⟨x, hx⟩ : A) : ↥A ⧸ N.subgroupOf A) ^ k =
@@ -66,9 +61,9 @@ theorem orderOf_mk_subgroupOf (hp : p.Prime) [(N.subgroupOf A).Normal] (hidx : N
     {x : H} (hx : x ∈ A) (hxN : x ∉ N) :
     orderOf (QuotientGroup.mk (⟨x, hx⟩ : A) : ↥A ⧸ N.subgroupOf A) = p := by
   have hcard : Nat.card (↥A ⧸ N.subgroupOf A) = p := by
-    rw [card_quotient_subgroupOf_eq_relIndex, hidx]
+    rw [card_section, hidx]
   have hne : (QuotientGroup.mk (⟨x, hx⟩ : A) : ↥A ⧸ N.subgroupOf A) ≠ 1 := fun h =>
-    hxN ((mk_subgroupOf_eq_one_iff hx).1 h)
+    hxN ((qmk_eq_one_iff hx).1 h)
   have hdvd := hcard ▸ orderOf_dvd_natCard (QuotientGroup.mk (⟨x, hx⟩ : A) : ↥A ⧸ N.subgroupOf A)
   rcases hp.eq_one_or_self_of_dvd _ hdvd with h | h
   · exact absurd (orderOf_eq_one_iff.1 h) hne
@@ -78,7 +73,7 @@ theorem exists_zpow_inv_mul_mem (hp : p.Prime) [(N.subgroupOf A).Normal]
     (hidx : N.relIndex A = p) {x : H} (hx : x ∈ A) (hxN : x ∉ N) {y : H} (hy : y ∈ A) :
     ∃ k : ℤ, (x ^ k)⁻¹ * y ∈ N := by
   have hcard : Nat.card (↥A ⧸ N.subgroupOf A) = p := by
-    rw [card_quotient_subgroupOf_eq_relIndex, hidx]
+    rw [card_section, hidx]
   have : Finite (↥A ⧸ N.subgroupOf A) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact hp.ne_zero)
   have htop : Subgroup.zpowers (QuotientGroup.mk (⟨x, hx⟩ : A) : ↥A ⧸ N.subgroupOf A) = ⊤ :=
@@ -93,7 +88,7 @@ theorem exists_zpow_inv_mul_mem (hp : p.Prime) [(N.subgroupOf A).Normal]
 theorem prime_dvd_of_zpow_mem (hp : p.Prime) [(N.subgroupOf A).Normal] (hidx : N.relIndex A = p)
     {x : H} (hx : x ∈ A) (hxN : x ∉ N) {k : ℤ} (hk : x ^ k ∈ N) : (p : ℤ) ∣ k := by
   have h1 : (QuotientGroup.mk (⟨x, hx⟩ : A) : ↥A ⧸ N.subgroupOf A) ^ k = 1 := by
-    rw [mk_subgroupOf_zpow hx, mk_subgroupOf_eq_one_iff]; exact hk
+    rw [mk_subgroupOf_zpow hx, qmk_eq_one_iff]; exact hk
   have h2 := orderOf_dvd_iff_zpow_eq_one.2 h1
   rwa [orderOf_mk_subgroupOf hp hidx hx hxN] at h2
 
@@ -165,7 +160,7 @@ theorem of_dvd_sub [(N.subgroupOf A).Normal] (hb : ActsAsZPowOn b A N m)
 theorem not_dvd [(N.subgroupOf A).Normal] (hidx : N.relIndex A = p)
     (hbN : b • N = N) (hnle : ¬ A ≤ N) (hb : ActsAsZPowOn b A N m) : ¬ (p : ℤ) ∣ m := by
   intro hdvd
-  obtain ⟨x, hx, hxN⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨x, hx, hxN⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have h0 : ActsAsZPowOn b A N 0 :=
     hb.of_dvd_sub (by rw [hidx, sub_zero]; exact hdvd)
   exact hxN (mem_of_apply_mem hbN (actsAsZPowOn_zero_iff.1 h0 x hx))
@@ -175,7 +170,7 @@ end ActsAsZPowOn
 theorem exists_actsAsZPowOn (hp : p.Prime) [(N.subgroupOf A).Normal] (hidx : N.relIndex A = p)
     (hbA : b • A = A) (hbN : b • N = N) : ∃ m : ℤ, ActsAsZPowOn b A N m := by
   have hcard : Nat.card (↥A ⧸ N.subgroupOf A) = p := by
-    rw [card_quotient_subgroupOf_eq_relIndex, hidx]
+    rw [card_section, hidx]
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (↥A ⧸ N.subgroupOf A) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact hp.ne_zero)
@@ -211,7 +206,7 @@ theorem not_le_succ (hp : p.Prime) (hc : IsPrimeFactorChain p Hc n) {i : ℕ} (h
 
 theorem exists_mem_not_mem (hp : p.Prime) (hc : IsPrimeFactorChain p Hc n) {i : ℕ} (hi : i < n) :
     ∃ x ∈ Hc i, x ∉ Hc (i + 1) :=
-  IsConcreteLE.not_le_iff_exists.1 (hc.not_le_succ hp hi)
+  not_le_iff_exists_mem_notMem.1 (hc.not_le_succ hp hi)
 
 theorem card_eq_pow (hc : IsPrimeFactorChain p Hc n) {i : ℕ} (hi : i ≤ n) :
     Nat.card (Hc i) = p ^ (n - i) := by
@@ -435,7 +430,7 @@ theorem isPGroup_chainKernel (hp : p.Prime) (hc : IsPrimeFactorChain p Hc n) :
   choose t₀ ht₀ ht₀' using fun i : Fin n => hc.exists_mem_not_mem hp i.2
   obtain ⟨e, he⟩ := exists_card_chainCosetTuples_eq_pow hc t₀ ht₀
   have hdvd : Nat.card (chainKernel Hc n) ∣ Nat.card ↥(chainCosetTuples hc.le_succ t₀ ht₀) :=
-    card_dvd_card_of_forall_stabilizer_eq_bot
+    card_dvd_of_stabilizer_eq_bot
       (stabilizer_chainCosetTuples_eq_bot hp hc ht₀ ht₀')
   rw [he] at hdvd
   obtain ⟨k, _, hk⟩ := (Nat.dvd_prime_pow hp).1 hdvd

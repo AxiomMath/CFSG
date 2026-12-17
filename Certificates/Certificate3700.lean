@@ -17,10 +17,10 @@ open CFSG.EvenSmallLie.UnitarySix.YamadaN2
 
 set_option maxRecDepth 100000
 
-private theorem kGenCheck_eq_true_0 : kGenCheck = true := by
+public theorem kGenCheck_eq_true_0 : kGenCheck = true := by
   decide +kernel
 
-private theorem commValid_eq_true_1 : commValid = true := by
+public theorem commValid_eq_true_1 : commValid = true := by
   decide +kernel
 
 end CertificateChecks.Batch3700

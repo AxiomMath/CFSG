@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,19 +20,12 @@ theorem sec11c_mem_oTwoRes {X : Subgroup G} {x : G} (hx : x ∈ X) (ho : Odd (or
     x ∈ oTwoRes X :=
   Subgroup.subset_closure ⟨hx, ho⟩
 
-theorem sec11c_oTwoRes_le (X : Subgroup G) : oTwoRes X ≤ X :=
-  (Subgroup.closure_le X).2 (fun _ hx => hx.1)
-
-theorem sec11c_orderOf_conj (r x : G) : orderOf (r * x * r⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj r).toMonoidHom (MulAut.conj r).injective x
-  simpa using h
-
 theorem sec11c_conj_mem_oTwoRes {X : Subgroup G} {r : G} (hr : ∀ x ∈ X, r * x * r⁻¹ ∈ X)
     {y : G} (hy : y ∈ oTwoRes X) : r * y * r⁻¹ ∈ oTwoRes X := by
   induction hy using Subgroup.closure_induction with
   | mem x hx =>
     refine sec11c_mem_oTwoRes (hr x hx.1) ?_
-    rw [sec11c_orderOf_conj]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hx.2
   | one => simp
   | mul x y _ _ hx hy =>
@@ -41,17 +36,6 @@ theorem sec11c_conj_mem_oTwoRes {X : Subgroup G} {r : G} (hr : ∀ x ∈ X, r * 
     have h : r * x⁻¹ * r⁻¹ = (r * x * r⁻¹)⁻¹ := by group
     rw [h]
     exact Subgroup.inv_mem _ hx
-
-theorem sec11c_cent_pair (t z : G) :
-    centralizer ((zpowers t ⊔ zpowers z : Subgroup G) : Set G) =
-      centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G) := by
-  have h : (zpowers t ⊔ zpowers z : Subgroup G) = Subgroup.closure ({t, z} : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union]
-    rfl
-  rw [h, Subgroup.centralizer_closure]
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_inf, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
 
 theorem sec11c_fixed_coset [Finite G] {d : G} (hd : IsPGroup 2 (zpowers d)) {N : Subgroup G}
     (hN : Odd (Nat.card N)) (hdN : ∀ m ∈ N, d * m * d⁻¹ ∈ N) {v : G}

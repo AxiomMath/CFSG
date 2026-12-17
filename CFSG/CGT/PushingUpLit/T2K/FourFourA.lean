@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.T2K.Inputs
 public import CFSG.CGT.PushingUpLit.T2K.Transvection
 public import CFSG.RankThree.PartOne.S12.Sec15Final
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.CGT.PushingUpLit.T2K
 
 open CFSG CFSG.RankThree.PartOne CFSG.Open CFSG.Assembly
 open scoped commutatorElement
-
-theorem mem_map_conj_iff {G : Type} [Group G] (g : G) (X : Subgroup G) (x : G) :
-    x ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem normalizer_zpowers_eq_centralizer_of_sq {G : Type} [Group G] {z : G} (hz : z ^ 2 = 1)
     (hz1 : z ≠ 1) :
@@ -28,7 +22,7 @@ theorem normalizer_zpowers_eq_centralizer_of_sq {G : Type} [Group G] {z : G} (hz
     have h1 : c * z * c⁻¹ ∈ Subgroup.zpowers z :=
       (Subgroup.mem_normalizer_iff.1 hc z).1 (Subgroup.mem_zpowers z)
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h1
-    rcases zpow_eq_one_or_self hz k with h2 | h2
+    rcases rankBound_zpow_cases hz k with h2 | h2
     · exfalso
       apply hz1
       have : c * z * c⁻¹ = 1 := hk.symm.trans h2
@@ -81,7 +75,7 @@ include h
 
 theorem le_normalizer_centralizer (hE1 : FooteNonsolvableSimple) :
     M ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) := fun _ hm =>
-  mem_normalizer_centralizer (h.normal hE1 hm)
+  LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (h.normal hE1 hm)
 
 theorem odd_inf_conj {g : G} (hg : g ∉ M) :
     Odd (Nat.card ↥(Subgroup.centralizer (L : Set G) ⊓
@@ -99,7 +93,7 @@ theorem odd_inf_conj {g : G} (hg : g ∉ M) :
   have hcomL : ∀ l ∈ L, l * (u : G) = (u : G) * l := fun l hl =>
     Subgroup.mem_centralizer_iff.1 u.2.1 l hl
   have hconj : g⁻¹ * (u : G) * g ∈ Subgroup.centralizer (L : Set G) :=
-    (mem_map_conj_iff g _ _).1 u.2.2
+    (mem_conj_map_iff g _ _).1 u.2.2
   have hcomL' : ∀ l ∈ L, (g * l * g⁻¹) * (u : G) = (u : G) * (g * l * g⁻¹) := by
     intro l hl
     have h1 := Subgroup.mem_centralizer_iff.1 hconj l hl
@@ -142,7 +136,7 @@ theorem normalizer_centralizer_eq (hE1 : FooteNonsolvableSimple)
   have heq : (Subgroup.centralizer (L : Set G)).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer (L : Set G) := by
     ext x
-    rw [mem_map_conj_iff]
+    rw [mem_conj_map_iff]
     have := Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * x * g)
     simpa [mul_assoc] using this
   rw [heq, inf_idem] at hodd

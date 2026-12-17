@@ -156,7 +156,7 @@ theorem c23ne_step1 (h : C23NeO2 M V₀ V N₁ N₂ Y g) (h0 : conjSubgroup V₀
   have hV := h.pair.elem
   have hUV : V ⊓ conjSubgroup M g ≤ V := inf_le_left
   have hmeq : E3.mQuot V (V ⊓ conjSubgroup M g) = E3.mQuot V (conjSubgroup M g) :=
-    c23a_o2_mQuot_inf_left V _
+    WeakClosure81.mQuot_inf_left V _
   have hV₀g : conjSubgroup V₀ g ≤ conjSubgroup N₁ g := by
     rw [← h.pair'.inf]; exact inf_le_left
   have hnotU : ¬ V ≤ V ⊓ conjSubgroup M g := fun hle => h.notLe' (hle.trans inf_le_right)

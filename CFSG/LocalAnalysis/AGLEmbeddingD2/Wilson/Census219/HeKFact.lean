@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.SylowExp
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.Facts
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res7ProofCensus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ set_option linter.unusedSectionVars false
 
 theorem he_centralizer_map :
     (centralizer ({heY} : Set heP)).map heP.subtype = heTcQ := by
-  rw [CFSG.AGLEmbeddingD2.Wilson.ThreeCore.map_subtype_centralizer, heTcQ_eq, centralizerIn]
+  rw [map_subtype_centralizer_eq, heTcQ_eq, centralizerIn]
   rfl
 
 theorem he_layer :
@@ -43,7 +44,7 @@ theorem card_centralizer_heP (y : heP) :
     Nat.card ↥(centralizer ({y} : Set heP)) =
       Nat.card ↥(centralizerIn heP (y : Perm (Fin 8330))) := by
   rw [← Subgroup.card_map_of_injective (f := heP.subtype) heP.subtype_injective,
-    CFSG.AGLEmbeddingD2.Wilson.ThreeCore.map_subtype_centralizer, centralizerIn]
+    map_subtype_centralizer_eq, centralizerIn]
 
 theorem he_pow_three {y : heP} {k : ℕ} (hy : y ^ 3 ^ k = 1) : y ^ 3 = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -98,7 +99,7 @@ theorem ks219He : KS219He := by
           = Nat.card ↥((centralizer ({x} : Set X)).map φ.toMonoidHom) :=
             (Subgroup.card_map_of_injective φ.injective).symm
         _ = Nat.card ↥(centralizer ({φ x} : Set heP)) := by
-            rw [Proving.centralizer_map_mulEquiv_wilson φ x]
+            rw [map_centralizer_singleton_eq φ x]
         _ = Nat.card ↥(centralizerIn heP (φ x : Perm (Fin 8330))) := card_centralizer_heP _
         _ = 504 := by rw [hφ]; exact card_cent_B
     rw [hcard] at h27

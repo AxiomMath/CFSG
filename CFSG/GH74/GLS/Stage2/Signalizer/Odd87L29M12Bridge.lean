@@ -27,6 +27,10 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Stmt43E
 import CFSG.GH74.GLS.Stage2.Signalizer.Stmt5
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma45c
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -104,7 +108,7 @@ theorem twoNilp_centralizer_pair_of_m12 {x y : G} {K : Subgroup G} {q : ℕ}
   have hJtn : Jt.Normal := Subgroup.Normal.map hJn π hπs
   obtain ⟨eJ, -⟩ :=
     CFSG.ComponentClassification.UnbalancedCorr.exists_restriction_quotient_equiv_of_subnormal
-      (Jx_le_centralizer x) hJsub
+      (Prop28.Jx_le_cen x) hJsub
   obtain ⟨F, hF, hFin, hFq, ⟨e₀⟩⟩ := hJL
   have hFq' : Nat.card F = q := hFq
   let e : ↥Jt ≃* IVK.L2 F := eJ.symm.trans e₀
@@ -182,13 +186,13 @@ theorem twoNilp_centralizer_pair_of_m12 {x y : G} {K : Subgroup G} {q : ℕ}
       exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers]; exact hi)
     have hnN : zpowers (n : G) ≤ N := (zpowers_le).mpr n.2
     have hnR : (n : G) ∈ oPrimeResidualOf 2 N :=
-      le_oPrimeResidualOf_of_isPGroup' hnN hnP (Subgroup.mem_zpowers _)
+      P34NS.le_oPrimeResidualOf_of_isPGroup hnN hnP (Subgroup.mem_zpowers _)
     have hnQ : (n : G) ∈ pPrimeCoreOf 2 N ⊔ (zpowers x ⊔ (K ⊔ zpowers y)) := by
       have h1 : (n : G) ∈ oPrimeResidualOf 2 N ⊔ pPrimeCoreOf 2 N := Subgroup.mem_sup_left hnR
       rw [hRO, sup_assoc] at h1
       exact h1
     have hnQ' : n ∈ (pPrimeCoreOf 2 N ⊔ (zpowers x ⊔ (K ⊔ zpowers y))).subgroupOf N := hnQ
-    rw [Subgroup.subgroupOf_sup (TwoThin.pPrimeCoreOf_le N) hQN, hOe] at hnQ'
+    rw [Subgroup.subgroupOf_sup (Bender.Thm2.L128.pPrimeCoreOf_le N) hQN, hOe] at hnQ'
     have hcQ : c ∈ ((zpowers x ⊔ (K ⊔ zpowers y)).subgroupOf N).map π := by
       have h1 := Subgroup.mem_map_of_mem π hnQ'
       rw [Subgroup.map_sup] at h1
@@ -207,7 +211,7 @@ theorem twoNilp_centralizer_pair_of_m12 {x y : G} {K : Subgroup G} {q : ℕ}
     have hcomm : ∀ a ∈ ((zpowers x).subgroupOf N).map π,
         ∀ b ∈ ((K ⊔ zpowers y).subgroupOf N).map π, a * b = b * a :=
       fun a ha b _ => (Subgroup.mem_center_iff.mp (hacen a ha) b).symm
-    obtain ⟨a, ha, b, hb, hcab⟩ := exists_mul_of_mem_sup_of_commute_aux hcomm hcQ
+    obtain ⟨a, ha, b, hb, hcab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hcQ
     obtain ⟨p', hp', rfl⟩ := Subgroup.mem_map.mp hb
     have hbJ : ∀ t ∈ Jt, π p' * t = t * π p' := by
       intro t ht
@@ -222,7 +226,7 @@ theorem twoNilp_centralizer_pair_of_m12 {x y : G} {K : Subgroup G} {q : ℕ}
           _ = a * (π p' * t) := by group
       exact (mul_left_cancel h3).symm
     have hPnorm : ∀ p ∈ K ⊔ zpowers y, ∀ k ∈ K, p * k * p⁻¹ ∈ K := by
-      have hyn : y ∈ normalizer (K : Set G) := P27M12.mem_normalizer_of_involution hy2' hKy
+      have hyn : y ∈ normalizer (K : Set G) := normalizer_of_stable hy2' hKy
       have hPn : K ⊔ zpowers y ≤ normalizer (K : Set G) :=
         sup_le Subgroup.le_normalizer ((zpowers_le).mpr hyn)
       intro p hp k hk

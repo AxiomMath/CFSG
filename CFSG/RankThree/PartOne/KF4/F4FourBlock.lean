@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF4.Lattice4
 public import CFSG.RankThree.PartOne.KF4.F4ThreeBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -273,7 +274,7 @@ theorem f4Four_card_Z (Fr : L →+* L) {q : ℕ} (hFr : ∀ x, Fr x = x ^ q) {�
   have : Finite ↥(fixedBlockTuples (weylMatrix f4W4) Fr
       (f4FourCols f4FourB f4FourA '' {i : Fin Tag.F4.rank | (i : ℕ) < 2})) :=
     Nat.finite_of_card_ne_zero (by rw [hB]; exact hne)
-  rw [f4FourZ, card_sup_of_inf_eq_bot' (f4Four_inf_eq_bot Fr), hA, hB]
+  rw [f4FourZ, card_sup_of_inf_eq_bot_E6 (f4Four_inf_eq_bot Fr), hA, hB]
   exact (sq _).symm
 
 omit [IsAlgClosed L] in
@@ -331,10 +332,10 @@ theorem f4Four_two_torsion_card (Fr : L →+* L) :
     have hc : a.1 * b.1 ∈ fixedCharTuples (weylMatrix f4W4) Fr :=
       mul_mem a.2.1 b.2.1
     have hcA : rootChar (a.1 * b.1) f4FourA = 1 := by
-      rw [CTTorus.rootChar_mul, ← hA, ← sq]
+      rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ← hA, ← sq]
       exact CTTorus.rootChar_pow_eq_one (hsq a.1 a.2.2) _
     have hcB : rootChar (a.1 * b.1) f4FourB = 1 := by
-      rw [CTTorus.rootChar_mul, ← hB, ← sq]
+      rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ← hB, ← sq]
       exact CTTorus.rootChar_pow_eq_one (hsq a.1 a.2.2) _
     have hfix := mem_fixedCharTuples_iff.1 hc
     have hcA' : rootChar (a.1 * b.1) f4FourA' = 1 := by

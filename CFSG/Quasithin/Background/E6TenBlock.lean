@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.C2Aux
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.Quasithin.Background.F6SolvableQuotient
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellShort
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -29,14 +31,14 @@ theorem autCent_of_borel {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort
   obtain ⟨F, hFfield, hFfin, hFcard, α, hαs, hαk, β, hβs, hβk, hβe⟩ := hlin
   have hFfinite : Finite F := Finite.of_fintype F
   have hcardF : Nat.card F = 2 ^ m := by rw [Nat.card_eq_fintype_card, hFcard]
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hcardF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcardF
   obtain ⟨P, hP, hBP⟩ := hB
   have hBL : B ≤ L := hBP ▸ inf_le_left
   have hPL : P ≤ L := hP.1
   have hQP : pCoreOf 2 L ≤ P := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hP
   have hker : ∀ x : ↥L, x ∈ α.ker ↔ (x : X) ∈ pCoreOf 2 L := fun x => by
     rw [hαk]
-    exact AppC.mem_pCore_iff_mem_blockQ x
+    exact ModA5.mem_pCore_iff_mem_blockQ' x
   have hperf : commutator ↥L = ⊤ := by
     have hq3 := hS.2.2.2.1
     have hcard4 : 4 ≤ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
@@ -62,7 +64,7 @@ theorem autCent_of_borel {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort
     rw [hmap, Subgroup.comap_top, QuotientGroup.ker_mk'] at h
     exact h.symm
   set P' : Subgroup ↥L := P.subgroupOf L with hP'def
-  have hP' : IsSylowTwoOf P' (⊤ : Subgroup ↥L) := isSylowTwoOf_subgroupOf_top hP
+  have hP' : IsSylowTwoOf P' (⊤ : Subgroup ↥L) := isSylowTwoOf_top_subgroupOf hP
   have hkerP' : α.ker ≤ P' := fun x hx => hQP ((hker x).1 hx)
   have hPbar : IsSylowTwoOf (P'.map α) (⊤ : Subgroup (SL2 F)) :=
     isSylowTwoOf_map_surjective α hαs hP'
@@ -99,7 +101,7 @@ theorem autCent_of_borel {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort
       rw [hc_apply]
       group
   have hα₁B : (Subgroup.normalizer (P' : Set ↥L)).map α₁ = Tplus F := by
-    have := map_normalizer_eq_of_ker_le α₁ hα₁s (hα₁k ▸ hkerP')
+    have := normalizer_map_of_ker_le α₁ hα₁s (hα₁k ▸ hkerP')
     rw [this, hα₁P, normalizer_Uplus]
   set Bn : Subgroup ↥L := Subgroup.normalizer (P' : Set ↥L) with hBn
   have hBn_map : Bn.map L.subtype = B := by
@@ -181,7 +183,7 @@ theorem autCent_of_borel {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort
   let ζ : ↥L → (Fin 2 → F) := fun l => Multiplicative.toAdd (β (zU l))
   have hzUmul : ∀ l l' : ↥L, zU (l * l') = zU l * cj l (zU l') := fun l l' => Subtype.ext (by
     show s * ((l : X) * (l' : X)) * s⁻¹ * ((l : X) * (l' : X))⁻¹ = _
-    exact zel_mul s l l')
+    exact comm_mul_eq s l l')
   have hζ : ∀ l l' : ↥L, ζ (l * l') = ζ l + (α l : Matrix (Fin 2) (Fin 2) F).mulVec (ζ l') := by
     intro l l'
     show Multiplicative.toAdd (β (zU (l * l'))) = _
@@ -277,12 +279,12 @@ theorem autCent_of_borel {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort
       map_one' := Subtype.ext (by simp)
       map_mul' := fun l l' => Subtype.ext (by
         show s * ((l : X) * (l' : X)) * s⁻¹ * ((l : X) * (l' : X))⁻¹ = _
-        rw [zel_mul, hcent l l', mul_inv_cancel_right]
+        rw [comm_mul_eq, hcent l l', mul_inv_cancel_right]
         rfl) }
   have hZcomm : ∀ u v : ↥(blockZ L), u * v = v * u := fun u v => Subtype.ext (by
     have hu : (u : X) ∈ blockU L := (inf_le_left : blockZ L ≤ blockU L) u.2
     have hv : (v : X) ∈ blockQ L :=
-      C1.blockU_le_blockQ hS ((inf_le_left : blockZ L ≤ blockU L) v.2)
+      H13.Ch4.G2Ru.blockU_le_blockQ hS ((inf_le_left : blockZ L ≤ blockU L) v.2)
     exact C1.blockU_comm hS _ hu _ hv)
   have hωker : commutator ↥L ≤ ω.ker := by
     rw [commutator_def, Subgroup.commutator_le]

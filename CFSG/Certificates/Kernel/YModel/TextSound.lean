@@ -6,6 +6,7 @@ public import Mathlib.Data.List.Basic
 import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
+import all Init.Data.String.Slice.Numeric
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.ENatToNat
@@ -27,6 +28,10 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.String.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Char
 
 public section
 
@@ -36,13 +41,6 @@ open CFSG.KC CFSG.KC.YModel
 
 theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
-
-theorem blt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false :=
-  Bool.eq_false_iff.mpr fun h' => h (Nat.blt_eq.mp h')
-
-theorem brec_and {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
 
 @[expose] def dval (ds : List Nat) : Nat := ds.foldl (fun v d => v * 10 + (d - 48)) 0
 
@@ -101,10 +99,6 @@ theorem or_shl_shr (a b s w : Nat) : (a ||| (b <<< (s + w))) >>> w = (a >>> w) |
   · rw [decide_eq_false h, decide_eq_false (by omega)]
     simp
 
-theorem or_shl_shr' (a b w : Nat) : (a ||| (b <<< w)) >>> w = (a >>> w) ||| b := by
-  have := or_shl_shr a b 0 w
-  rwa [Nat.zero_add, Nat.shiftLeft_zero] at this
-
 theorem gv_mod (w cur j : Nat) (rest : List Nat) (hj : j < 32) : gv w cur j rest % 2 ^ w = cur % 2 ^ w := by
   apply Nat.eq_of_testBit_eq
   intro i
@@ -127,9 +121,9 @@ theorem tokEnd_spec {w lines : Nat} {C : Nat → List Nat} {E : Nat → Nat} {nl
         k (L + 1) 0 (lhead (C (L + 1))) 0 (ltail (C (L + 1))) = true) := by
   unfold tokEnd at h
   simp only [strictB_eq] at h
-  obtain ⟨h1, h⟩ := brec_and h
-  obtain ⟨_, h⟩ := brec_and h
-  obtain ⟨h3, h⟩ := brec_and h
+  obtain ⟨h1, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨_, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := KS.SporSch.Pf.band_t h
   have hx : x = cur % 2 ^ w := by
     have := Nat.eq_of_beq_eq_true h3
     rw [this]
@@ -143,7 +137,7 @@ theorem tokEnd_spec {w lines : Nat} {C : Nat → List Nat} {E : Nat → Nat} {nl
       have : Nat.beq (Nat.succ j) 32 = true := by rw [Nat.beq_eq]; exact hj
       rw [this] at h
       dsimp only at h
-      obtain ⟨h4, h5⟩ := brec_and h
+      obtain ⟨h4, h5⟩ := KS.SporSch.Pf.band_t h
       exact ⟨Nat.eq_of_beq_eq_true h4, h5⟩
     · intro hj
       have : Nat.beq (Nat.succ j) 32 = false := by
@@ -155,10 +149,10 @@ theorem tokEnd_spec {w lines : Nat} {C : Nat → List Nat} {E : Nat → Nat} {nl
       exact h
   · subst hnl
     dsimp only at h
-    obtain ⟨h4, h⟩ := brec_and h
-    obtain ⟨h5, h⟩ := brec_and h
-    obtain ⟨_, h⟩ := brec_and h
-    obtain ⟨_, h⟩ := brec_and h
+    obtain ⟨h4, h⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨h5, h⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨_, h⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨_, h⟩ := KS.SporSch.Pf.band_t h
     exact ⟨Nat.blt_eq.mp h4, Nat.eq_of_beq_eq_true h5, h⟩
 
 theorem decRun_cons (w lines sgn : Nat) (C : Nat → List Nat) (E : Nat → Nat) (c : Nat)
@@ -211,9 +205,9 @@ theorem decRun_step {w lines sgn : Nat} {C : Nat → List Nat} {E : Nat → Nat}
         exact Or.inr (Or.inr (Or.inl ⟨Nat.eq_of_beq_eq_true h32, h⟩))
     · rw [h45] at h
       dsimp only at h
-      obtain ⟨h1, h⟩ := brec_and h
-      obtain ⟨h2, h⟩ := brec_and h
-      obtain ⟨h3, h⟩ := brec_and h
+      obtain ⟨h1, h⟩ := KS.SporSch.Pf.band_t h
+      obtain ⟨h2, h⟩ := KS.SporSch.Pf.band_t h
+      obtain ⟨h3, h⟩ := KS.SporSch.Pf.band_t h
       exact Or.inr (Or.inl ⟨Nat.eq_of_beq_eq_true h45, Nat.le_of_ble_eq_true h1,
         Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, h⟩)
   · rw [hd] at h
@@ -394,7 +388,7 @@ theorem line_run {w lines sgn : Nat} {C : Nat → List Nat} {E : Nat → Nat} :
           refine ⟨lhead rest, 0, ltail rest, by decide, ?_, hk⟩
           rw [hshift]
           unfold gv
-          rw [show 32 - j = 1 by omega, Nat.mul_one, or_shl_shr', hz, Nat.zero_or, Nat.sub_zero,
+          rw [show 32 - j = 1 by omega, Nat.mul_one, lor_shl_shr, hz, Nat.zero_or, Nat.sub_zero,
             joinW_head]
         · refine ⟨cur >>> w, j + 1, rest, by omega, ?_, (hk rfl).2 hj1⟩
           rw [hshift]
@@ -483,9 +477,6 @@ theorem decRun_lines {w lines sgn : Nat} {C : Nat → List Nat} {E : Nat → Nat
       rw [show L + (i + 1) = L + 1 + i by omega]
       simpa using this
 
-theorem charOfNat_toNat {x : Nat} (hx : x < 128) : (Char.ofNat x).toNat = x := by
-  simp [Char.ofNat, Char.ofNatAux, Nat.isValidChar, (by omega : x < 55296), Char.toNat]
-
 theorem charOfNat_beq {x y : Nat} (hx : x < 128) (hy : y < 128) :
     (Char.ofNat x == Char.ofNat y) = (x == y) := by
   by_cases h : x = y
@@ -525,14 +516,6 @@ theorem splitOnP_lines {α : Type} (p : α → Bool) {s : α} (hs : p s = true) 
       splitOnP_lines p hs ls (fun l' hl' => h l' (List.mem_cons_of_mem _ hl'))]
     rfl
 
-theorem toNat!_of {s : String} {v : Nat} (h : s.toNat? = some v) : s.toNat! = v := by
-  unfold String.toNat? String.Slice.toNat? at h
-  unfold String.toNat! String.Slice.toNat!
-  split at h
-  · rw [ite_eq_left ‹_›]
-    exact Option.some.inj h
-  · exact absurd h (by simp)
-
 theorem ofDigitChars_map (ds : List Nat) (hd : ∀ d ∈ ds, IsDig d) :
     Nat.ofDigitChars 10 (ds.map Char.ofNat) 0 = dval ds := by
   rw [Nat.ofDigitChars_eq_foldl, List.foldl_map, show '0'.toNat = 48 from rfl]
@@ -544,7 +527,7 @@ theorem ofDigitChars_map (ds : List Nat) (hd : ∀ d ∈ ds, IsDig d) :
     rw [List.foldl_cons, List.foldl_cons]
     have hd0 := hd d List.mem_cons_self
     unfold IsDig at hd0
-    rw [charOfNat_toNat (x := d) (by omega), Nat.mul_comm]
+    rw [charOfNat_toNat (c := d) (by omega), Nat.mul_comm]
     exact ih (fun x hx => hd x (List.mem_cons_of_mem _ hx)) _
 
 theorem tok_value {p : List Nat} {x : Nat} (h : TokOK x p) :
@@ -557,7 +540,7 @@ theorem tok_value {p : List Nat} {x : Nat} (h : TokOK x p) :
   have := hd d hdm
   unfold IsDig at this
   apply CFSG.KS.SporSch.LyTxt.isDigit_of
-  rw [charOfNat_toNat (x := d) (by omega), Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq]
+  rw [charOfNat_toNat (c := d) (by omega), Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq]
   omega
 
 theorem foldl_push (ps : List String) (acc : Array Nat) (h : ∀ p ∈ ps, p.isEmpty = false) :
@@ -569,11 +552,6 @@ theorem foldl_push (ps : List String) (acc : Array Nat) (h : ∀ p ∈ ps, p.isE
     rw [List.foldl_cons, ite_eq_right (by simp [h p List.mem_cons_self]),
       ih _ (fun q hq => h q (List.mem_cons_of_mem _ hq))]
     simp
-
-theorem isEmpty_ofList (l : List Char) : (String.ofList l).isEmpty = l.isEmpty := by
-  cases l with
-  | nil => rfl
-  | cons c l => simp
 
 theorem mem_intercalate_sep {α : Type} {s x : α} : ∀ ts : List (List α),
     x ∈ [s].intercalate ts → x = s ∨ ∃ t ∈ ts, x ∈ t
@@ -627,7 +605,7 @@ theorem parseNats_line {sgn w : Nat} {C : Nat → List Nat} {E : Nat → Nat} {L
     ← htoks, List.map_map, foldl_push _ _ (fun p hp => by
       obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
       obtain ⟨e, he, rfl⟩ := List.getElem_of_mem hq
-      rw [Function.comp_apply, isEmpty_ofList]
+      rw [Function.comp_apply, ofList_isEmpty]
       simpa using (htok e he).1)]
   apply Array.ext
   · simp [hlen]
@@ -650,7 +628,7 @@ theorem digits_map {p : List Nat} (hd : ∀ d ∈ p, IsDig d) : ∀ c ∈ p.map 
   have := hd d hdm
   unfold IsDig at this
   apply CFSG.KS.SporSch.LyTxt.isDigit_of
-  rw [charOfNat_toNat (x := d) (by omega), Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq]
+  rw [charOfNat_toNat (c := d) (by omega), Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq]
   omega
 
 theorem tokS_int {sgn L x : Nat} {p : List Nat} (h : TokS sgn L x p) (hL : sgn ≤ L) :
@@ -689,9 +667,9 @@ theorem parseInts_line {sgn w : Nat} {C : Nat → List Nat} {E : Nat → Nat} {L
       String.ofList) ∘ List.map Char.ofNat) p = some (String.ofList (p.map Char.ofNat)).toInt! := by
     intro p hp
     obtain ⟨e, he, rfl⟩ := List.getElem_of_mem hp
-    simp only [Function.comp_apply, isEmpty_ofList]
+    simp only [Function.comp_apply, ofList_isEmpty]
     rw [ite_eq_right (by simpa using (htok e he).chars.1)]
-  rw [List.filterMap_congr hf, List.filterMap_eq_map']
+  rw [List.filterMap_congr rfl hf, List.filterMap_eq_map']
   apply List.ext_getElem
   · simp [hlen]
   · intro i h1 h2
@@ -720,7 +698,7 @@ theorem textLines_eq {sgn w : Nat} {C : Nat → List Nat} {E : Nat → Nat} {bs 
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hl
       simpa using ((hc i hi).1 x hx).2)]
   rw [List.map_append, List.map_append, List.filter_append]
-  simp only [List.map_cons, List.map_nil, List.filter_cons, isEmpty_ofList]
+  simp only [List.map_cons, List.map_nil, List.filter_cons, ofList_isEmpty]
   simp only [List.isEmpty_nil, Bool.not_true, Bool.false_eq_true, ↓reduceIte, List.filter_nil,
     List.append_nil]
   rw [List.filter_eq_self.mpr, List.map_map]
@@ -729,7 +707,7 @@ theorem textLines_eq {sgn w : Nat} {C : Nat → List Nat} {E : Nat → Nat} {bs 
   obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hs
   obtain ⟨l', hl', rfl⟩ := List.mem_map.mp hl
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hl'
-  rw [isEmpty_ofList]
+  rw [ofList_isEmpty]
   simpa using (hc i hi).2
 
 theorem parsePerms_of_decBind {bs : List Nat} {w lines : Nat} {C : Nat → List Nat} {E : Nat → Nat}
@@ -738,8 +716,8 @@ theorem parsePerms_of_decBind {bs : List Nat} {w lines : Nat} {C : Nat → List 
       ((List.range lines).map fun L =>
         Array.ofFn (n := E L) (fun i => fieldAt w (joinW w (C L)) i.val)).toArray := by
   unfold decBind at h
-  obtain ⟨-, h⟩ := brec_and h
-  obtain ⟨-, h⟩ := brec_and h
+  obtain ⟨-, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨-, h⟩ := KS.SporSch.Pf.band_t h
   obtain ⟨ls, hlen, hbs, hls⟩ := decRun_lines lines bs 0 (by omega) h (Or.inr hl)
   unfold CFSG.YGroups.ModelNative.parsePerms
   rw [textLines_eq hbs hls]
@@ -762,8 +740,8 @@ theorem chain_of_decBind {bs : List Nat} {w lines : Nat} {C : Nat → List Nat} 
         ((List.range (lines - 1)).map fun L =>
           (List.range (E (L + 1))).map fun i => decI (fieldAt w (joinW w (C (L + 1))) i)).toArray := by
   unfold decBind at h
-  obtain ⟨-, h⟩ := brec_and h
-  obtain ⟨-, h⟩ := brec_and h
+  obtain ⟨-, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨-, h⟩ := KS.SporSch.Pf.band_t h
   obtain ⟨ls, hlen, hbs, hls⟩ := decRun_lines lines bs 0 (by omega) h (Or.inr hl)
   unfold CFSG.YGroups.ModelNative.chainBase CFSG.YGroups.ModelNative.chainWords
   rw [textLines_eq hbs hls]

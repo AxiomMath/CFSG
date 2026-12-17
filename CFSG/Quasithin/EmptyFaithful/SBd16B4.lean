@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd16Gen
 public import CFSG.Quasithin.EmptyFaithful.SBd14Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -108,7 +109,7 @@ theorem RestHyp.V₁_transitive (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : 
             _ = (x * (d⁻¹ * x * d)) * (d⁻¹ * (d⁻¹ * x * d) * d) := by rw [c3]
     by_contra hP1
     refine hdfix P hPV hP1 hconjP
-  have hkl := SBd16.mem_klein_four hV4 hsq hx hx₁V hx1 hx₁1 hx₁x.symm
+  have hkl := mem_klein_four hV4 hsq hx hx₁V hx1 hx₁1 hx₁x.symm
   have hx₂eq : d⁻¹ * (d⁻¹ * x * d) * d = x * (d⁻¹ * x * d) := by
     have h1 : x * (d⁻¹ * x * d) * (d⁻¹ * (d⁻¹ * x * d) * d) = 1 := hP
     have e1 : (x * (d⁻¹ * x * d)) * (x * (d⁻¹ * x * d)) = 1 := by

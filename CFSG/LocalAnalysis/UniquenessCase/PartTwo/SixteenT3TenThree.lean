@@ -25,7 +25,7 @@ theorem s16t_ten_false_of_direct_three (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subg
   classical
   have hY : S16tBlocks X Y (dParam 3) := hYT.blocks
   have hY2 : S16tBlocks X Y 2 := by
-    simpa only [s16c1610_dParam_three] using hY
+    simpa only [s16n9b_dParam_three] using hY
   have hcard : Fintype.card ι = 4 := hY.card
   have hAY : ∀ a ∈ A, ∀ s, (Y s).map a.toMonoidHom = Y s := hYT.norm
   have hBcomm : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := hB2.1
@@ -36,7 +36,7 @@ theorem s16t_ten_false_of_direct_three (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subg
     intro hall
     exact hUt (eq_top_iff.mpr (by rw [← hY.sup]; exact iSup_le hall))
   obtain ⟨i, hi⟩ := not_forall.mp hnotall
-  have hrki : rk ↥(Y i) = 2 := (hY.rank i).trans s16c1610_dParam_three
+  have hrki : rk ↥(Y i) = 2 := (hY.rank i).trans s16n9b_dParam_three
   have hYinf : Y i ⊓ Ut ≠ ⊥ :=
     s16c1610_inf_ne_bot_of_rkIdx_lt hT (by rw [hrki]; omega)
   obtain hUtbot | ⟨u, hu, hu1⟩ := Subgroup.bot_or_exists_ne_one (Y i ⊓ Ut)
@@ -246,9 +246,9 @@ theorem s16t_no_calOStar_of_case168_10_three (D : Data G) (hin : In10 D) (h1217 
   obtain ⟨Ut, B, hBM, hB1, hB2, hUt, hk, hA3, hA4, hA5⟩ :=
     s16c1610_directData_of_calOStar D hc.setting.hyp16.hyp125 hO
   obtain ⟨Y, hY⟩ := s16t_ten_blocks_of_case168_10 D h1217 hc (Or.inl rfl) h10
-  have hk1 : D.k = 1 := Data.k_eq_one_of_three_mem D hin.hSg hin.h1219
+  have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hin.hSg hin.h1219
     (by rw [h10.2.2.2.1]; exact Set.mem_singleton 3)
-  exact s16t_ten_false_of_direct_three (s15_Infra_vtil_sq_eq_one V₀ V hV) h10.2.2.2.2
+  exact s16t_ten_false_of_direct_three (s15_LP_vtil_sq_eq_one V₀ V hV) h10.2.2.2.2
     (fun m hm a ha => s16t_fstarBar_conj_mem D hV hm ha) hY hBM hB1 hB2 hUt (hk.trans hk1.le)
     hA3 hA4 hA5
 
@@ -261,7 +261,7 @@ theorem s16t_out10_of_case168_10_three (D : Data G) (hin : In10 D) (h1217 : R121
     (h153 : R15_3Small D) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hc : Counterex16 D V₀ V L hV) (h10 : Case168_10At D V₀ V hV L 3) : Out10 D V₀ V hV := by
   have hk : D.k = 1 :=
-    Data.k_eq_one_of_three_mem D hin.hSg hin.h1219
+    s16c13beta_main_k_eq_one D hin.hSg hin.h1219
       (by rw [h10.2.2.2.1]; exact Set.mem_singleton 3)
   have h1 := s16t_one_lt_mBar_of_three D h1217 h153 hc
   exact s16c1610_out10_of_no_calOStar D hin.hx hin.h61 hin.h127 hin.h1114 hin.h162

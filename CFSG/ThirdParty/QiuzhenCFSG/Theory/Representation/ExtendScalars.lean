@@ -3,6 +3,7 @@ module
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.Algebra.Module.Torsion.Field
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SubrepresentationLattice
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.RepEquiv
@@ -348,87 +349,10 @@ public def extendScalars_comp {F'' : Type*} [Field F''] [Algebra F' F''] [Algebr
   ext x
   simp only [extendScalars_apply, TensorProduct.AlgebraTensorModule.curry_apply,
     restrictScalars_comp, TensorProduct.curry_apply, coe_restrictScalars, coe_comp,
-    LinearEquiv.coe_coe, Function.comp_apply, baseChange_tmul,
+    LinearEquiv.coe_toLinearMap, Function.comp_apply, baseChange_tmul,
     TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul, one_smul])
 
 end extendScalarsRep
-
-/-- Scalar extension preserves invariant subspaces when the finite group order is
-nonzero in both coefficient fields. -/
-public theorem invariants_extendScalars_eq_baseChange_of_card_ne_zero
-    {G : Type*} [Group G] [Finite G] {F : Type*} [Field F]
-    {F' : Type*} [Field F'] [Algebra F F'] {V : Type*}
-    [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    (hF : (Nat.card G : F) ≠ 0) (hF' : (Nat.card G : F') ≠ 0) :
-    Representation.invariants (Theory.Representation.extendScalars F' ρ) =
-      (Representation.invariants ρ).baseChange F' := by
-  classical
-  let _ : Fintype G := Fintype.ofFinite G
-  let _ : Invertible (Fintype.card G : F) := by
-    simpa [Nat.card_eq_fintype_card] using invertibleOfNonzero hF
-  let _ : Invertible (Fintype.card G : F') := by
-    simpa [Nat.card_eq_fintype_card] using invertibleOfNonzero hF'
-  let S : Submodule F V := Representation.invariants ρ
-  let S' : Submodule F' (F' ⊗[F] V) :=
-    Representation.invariants (Theory.Representation.extendScalars F' ρ)
-  let avg : V →ₗ[F] V := Representation.averageMap ρ
-  let avgS : V →ₗ[F] ↥S :=
-    avg.codRestrict S (Representation.averageMap_invariant (ρ := ρ))
-  let avg' : F' ⊗[F] V →ₗ[F'] F' ⊗[F] V :=
-    Representation.averageMap (Theory.Representation.extendScalars F' ρ)
-  let avgS' : F' ⊗[F] V →ₗ[F'] ↥S' :=
-    avg'.codRestrict S'
-      (Representation.averageMap_invariant (ρ := Theory.Representation.extendScalars F' ρ))
-  have havg_eq : avg' = LinearMap.baseChange F' avg := by
-    ext a
-    simp [avg', avg, Representation.averageMap, GroupAlgebra.average,
-      Theory.Representation.extendScalars_apply, map_sum, TensorProduct.AlgebraTensorModule.curry_apply]
-    rw [Finset.smul_sum]
-    simp_rw [TensorProduct.smul_tmul']
-    rw [TensorProduct.tmul_sum]
-    simp [Algebra.smul_def]
-  have havgS_subtype : S.subtype.comp avgS = avg := by
-    ext v
-    rfl
-  have havgS_proj_apply (v : S) : avgS (S.subtype v) = v := by
-    apply Subtype.ext
-    change avg (S.subtype v) = S.subtype v
-    exact Representation.averageMap_id (ρ := ρ) v v.2
-  have havgS'_subtype : S'.subtype.comp avgS' = avg' := by
-    ext v
-    rfl
-  have havgS'_proj_apply (v : S') : avgS' (S'.subtype v) = v := by
-    apply Subtype.ext
-    change avg' (S'.subtype v) = S'.subtype v
-    exact Representation.averageMap_id (ρ := Theory.Representation.extendScalars F' ρ) v v.2
-  have hrange_avg : LinearMap.range avg = S := by
-    rw [← havgS_subtype, LinearMap.range_comp]
-    rw [LinearMap.range_eq_of_proj havgS_proj_apply, Submodule.map_top, Submodule.range_subtype]
-  have hrange_avg' : LinearMap.range avg' = S' := by
-    rw [← havgS'_subtype, LinearMap.range_comp]
-    rw [LinearMap.range_eq_of_proj havgS'_proj_apply, Submodule.map_top,
-      Submodule.range_subtype]
-  have hbc_comp :
-      (LinearMap.baseChange F' S.subtype).comp (LinearMap.baseChange F' avgS) =
-        LinearMap.baseChange F' avg := by
-    rw [← LinearMap.baseChange_comp, havgS_subtype]
-  have hbc_proj_eq :
-      (LinearMap.baseChange F' avgS).comp (LinearMap.baseChange F' S.subtype) =
-        LinearMap.id := by
-    ext c
-    exact congrArg (fun x => (1 : F') ⊗ₜ[F] x) (havgS_proj_apply c)
-  have hbc_surj : Function.Surjective (LinearMap.baseChange F' avgS) := by
-    intro a
-    refine ⟨(LinearMap.baseChange F' S.subtype) a, ?_⟩
-    simpa using DFunLike.congr_fun hbc_proj_eq a
-  have hrange_avg_bc :
-      LinearMap.range (LinearMap.baseChange F' avg) = S.baseChange F' := by
-    rw [← hbc_comp, LinearMap.range_comp]
-    rw [LinearMap.range_eq_top.2 hbc_surj, Submodule.map_top, Submodule.baseChange]
-  calc
-    S' = LinearMap.range avg' := hrange_avg'.symm
-    _ = LinearMap.range (LinearMap.baseChange F' avg) := by rw [havg_eq]
-    _ = S.baseChange F' := hrange_avg_bc
 
 
 end CFSG.Theory.Representation

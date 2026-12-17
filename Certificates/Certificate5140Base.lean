@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.GH74.KGroups.L34TablesBase
 public import CFSG.GH74.Uniqueness.SU.KI1r4L34ModelInputs
 import CFSG.Certificates.Kernel.PermCent.CVSound
 import Certificates.Kernel.PermCent.K5140
@@ -26,8 +25,6 @@ private theorem cOf_mul (a b : Pm) : cOf (a * b) = cOf a * cOf b :=
 
 private theorem cOf_inv (a : Pm) : cOf a⁻¹ = (cOf a)⁻¹ :=
   ev_injective (by rw [ev_inv, ev_cOf, ev_cOf])
-
-private theorem cOf_one' : cOf (1 : Pm) = 1 := ev_injective (by rw [ev_cOf, ev_one])
 
 private theorem foldl_inv {α β : Type*} (p : α → Prop) (f : List α → β → List α) :
     ∀ (L : List β) (acc : List α), (∀ acc, ∀ b ∈ L, (∀ x ∈ acc, p x) → ∀ x ∈ f acc b, p x) →
@@ -95,7 +92,7 @@ private theorem bfs_map (gens : List Pm) : ∀ (n : ℕ) (seen front : List Pm),
 
 private theorem s0_map : s0list.map cOf = sC := by
   unfold s0list sC gS
-  rw [bfs_map, List.map_singleton, cOf_one']
+  rw [bfs_map, List.map_singleton, Certificates.cOf_one']
 
 end CertificateChecks.Batch5140
 

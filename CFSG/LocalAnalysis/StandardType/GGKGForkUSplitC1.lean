@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHypFrame
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHypTorus
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflSp
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -61,7 +62,7 @@ private theorem ggKGUc_monomial_data {n r p : ℕ} {K : Type} [Field K]
   have key : ∀ i : Fin r, ∃ j : Fin r, ∃ ε : ZMod p, (ε = 1 ∨ ε = -1) ∧
       ∀ f f', g * ι f * g⁻¹ = ι f' → toAdd (f' j) = ε * toAdd (f i) := by
     intro i
-    obtain ⟨y, hy⟩ := ReflSp.exists_ne_zero_col ((g : hypSU h r 0) : GL (HypIndex r 0) K)
+    obtain ⟨y, hy⟩ := ggKGOmM_exists_ne_zero_col ((g : hypSU h r 0) : GL (HypIndex r 0) K)
       (Sum.inl i)
     have hdiag : ∀ f f', g * ι f * g⁻¹ = ι f' →
         hypEntries ζ (fun k => toAdd (f k)) (Sum.inl i) =

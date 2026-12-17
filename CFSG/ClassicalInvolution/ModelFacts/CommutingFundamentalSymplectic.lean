@@ -36,7 +36,7 @@ theorem eq_top_of_forall_pair_le (hn : 2 ≤ n) (H' : Subgroup (StatedSp n K))
           TauCeti.GLSymplecticFin.differenceShortRootHom_apply, toAdd_ofAdd]
       change equivStatedSp n K _ ∈ H'
       rw [key, ← shortBlock_sl2Upper hij c]
-      exact h i j hij (shortBlock_range_le_suppGroup hij ⟨_, rfl⟩)
+      exact h i j hij (Models.SymplecticPairs.shortBlock_range_le hij ⟨_, rfl⟩)
     · intro c
       have key : equivStatedSp n K (TauCeti.GLSymplecticFin.positiveLongRootTransvectionUnit r c) =
           elt (.positiveLong r) c := by

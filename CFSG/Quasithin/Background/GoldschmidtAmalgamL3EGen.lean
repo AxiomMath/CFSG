@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3EBasic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -44,9 +48,9 @@ theorem exists_swap (c : Ctx A B z V) {a : D} (haA : a ∈ A) (haT : a ∉ A ⊓
   have hle : A ⊓ B ≤ conjSub a (A ⊓ B) := fun τ hτ => by
     rw [mem_conjSub]; exact hconj τ hτ
   have heq : A ⊓ B = conjSub a (A ⊓ B) :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
   have hkN : a ∈ Subgroup.normalizer ((A ⊓ B : Subgroup D) : Set D) :=
-    mem_normalizer_of_conjSub_eq heq.symm
+    SBc13.mem_normalizer_of_conjSub_eq_self heq.symm
   apply c.not_normal_T_left
   intro g hg
   rcases coset_decomp c.hyp.gold.relIndex_left haA haT ha2T hg with
@@ -176,7 +180,7 @@ end Gen
 omit [Finite D] in
 theorem Ctx.U_comm (c : Ctx A B z V) {u u' : D} (hu : u ∈ conjClosure V B)
     (hu' : u' ∈ conjClosure V B) : u * u' = u' * u :=
-  isElemAbelian_comm c.hyp.abelian hu hu'
+  StandardType.a8nr_comm_of_mem c.hyp.abelian hu hu'
 
 omit [Finite D] in
 theorem Ctx.U_sq (c : Ctx A B z V) {u : D} (hu : u ∈ conjClosure V B) : u * u = 1 := by
@@ -217,7 +221,7 @@ theorem z₁_ne_z : g.z₁ ≠ z := by
   intro h
   apply g.a_not_T
   refine inf_normalizer_zpowers_le c.hyp.gold c.hyp.natural ⟨g.a_mem, ?_⟩
-  exact mem_normalizer_zpowers_of_mul_comm (mul_eq_of_conj_eq h)
+  exact normalizer_zpowers_of_commute (CFSG.commute_of_conj_eq h)
 
 theorem z₂_ne_z : g.z₂ ≠ z := by
   intro h
@@ -402,12 +406,12 @@ theorem T_conj_u₀ {t : D} (ht : t ∈ A ⊓ B) : ∃ v ∈ V, t * g.u₀ * t�
 
 theorem comm01_ne : ⁅g.u₀, g.u₁⁆ ≠ 1 := by
   intro h01
-  have h01' : g.u₀ * g.u₁ = g.u₁ * g.u₀ := comm_eq_one_iff.mp h01
+  have h01' : g.u₀ * g.u₁ = g.u₁ * g.u₀ := commutatorElement_eq_one_iff_mul_comm.mp h01
   have h20 : g.u₂ * g.u₀ = g.u₀ * g.u₂ := by
-    have e := conj_comm g.a⁻¹ g.u₀ g.u₁
+    have e := conj_commutatorElement_eq g.a⁻¹ g.u₀ g.u₁
     simp only [inv_inv, g.ainv_conj_u₀, g.ainv_conj_u₁, h01] at e
     have e' : ⁅g.u₂, g.u₀⁆ = 1 := by simpa using e.symm
-    exact (comm_eq_one_iff.mp e').symm.symm
+    exact (commutatorElement_eq_one_iff_mul_comm.mp e').symm.symm
   have hVK : ∀ v ∈ V, v ∈ coreIn (pCoreOf 2 A ⊓ pCoreOf 2 B) B := fun v hv =>
     c.M_le_K (c.V_le_M hv)
   have hu₀K : g.u₀ ∈ coreIn (pCoreOf 2 A ⊓ pCoreOf 2 B) B :=
@@ -447,7 +451,7 @@ theorem τ_not_Q : g.τ ∉ pCoreOf 2 A := by
   intro hτ
   apply g.a_not_T
   have h1 : g.a⁻¹ * g.τ * g.a ∈ pCoreOf 2 A := by
-    simpa using pCoreOf_conj_mem (A.inv_mem g.a_mem) hτ
+    simpa using EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (A.inv_mem g.a_mem) hτ
   have h2 : g.a * g.t' = g.a⁻¹ * g.τ * g.a := by
     calc g.a * g.t' = g.a⁻¹ * (g.a * g.a * g.t') := by group
       _ = g.a⁻¹ * (g.τ * g.a) := by rw [g.swap]
@@ -468,7 +472,7 @@ theorem fix_tau {v : D} (hv : v ∈ V) (hfix : g.τ * v * g.τ⁻¹ = v) : v = 1
   rw [← c.hyp.natural.centralizer_eq]
   have hz : g.τ * z = z * g.τ :=
     Subgroup.mem_centralizer_iff.mp c.hyp.natural.z_mem.2 g.τ g.τ_mem
-  have hv' : g.τ * v = v * g.τ := mul_eq_of_conj_eq hfix
+  have hv' : g.τ * v = v * g.τ := CFSG.commute_of_conj_eq hfix
   have hz₁₂ : g.τ * g.z₁ = g.z₁ * g.τ ∧ g.τ * g.z₂ = g.z₂ * g.τ := by
     have key : ∀ x y : D, g.τ * x = x * g.τ → g.τ * y = y * g.τ → g.τ * (x * y) = (x * y) * g.τ :=
       fun x y hx hy => by
@@ -524,22 +528,22 @@ end Gen
 
 theorem Ctx.comm_V_mul_left (c : Ctx A B z V) {v u y : D} (hv : v ∈ V) (hu : u ∈ pCoreOf 2 A)
     (hy : y ∈ pCoreOf 2 A) : ⁅v * u, y⁆ = ⁅u, y⁆ := by
-  have h1 : ⁅v, y⁆ = 1 := comm_eq_one_iff.mpr (c.V_comm hv hy)
+  have h1 : ⁅v, y⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (c.V_comm hv hy)
   have hQ : ⁅u, y⁆ ∈ pCoreOf 2 A := by
     simp only [commutatorElement_def]
     exact (pCoreOf 2 A).mul_mem ((pCoreOf 2 A).mul_mem ((pCoreOf 2 A).mul_mem hu hy)
       ((pCoreOf 2 A).inv_mem hu)) ((pCoreOf 2 A).inv_mem hy)
-  rw [comm_mul_left, h1, mul_one]
+  rw [commutatorElement_mul_left_eq_conj_mul, h1, mul_one]
   exact conj_eq_of_comm (c.V_comm hv hQ)
 
 theorem Ctx.comm_V_mul_right (c : Ctx A B z V) {v u y : D} (hv : v ∈ V) (hu : u ∈ pCoreOf 2 A)
     (hy : y ∈ pCoreOf 2 A) : ⁅y, v * u⁆ = ⁅y, u⁆ := by
-  have h1 : ⁅y, v⁆ = 1 := comm_eq_one_iff.mpr (c.V_comm hv hy).symm
+  have h1 : ⁅y, v⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (c.V_comm hv hy).symm
   have hQ : ⁅y, u⁆ ∈ pCoreOf 2 A := by
     simp only [commutatorElement_def]
     exact (pCoreOf 2 A).mul_mem ((pCoreOf 2 A).mul_mem ((pCoreOf 2 A).mul_mem hy hu)
       ((pCoreOf 2 A).inv_mem hy)) ((pCoreOf 2 A).inv_mem hu)
-  rw [comm_mul_right, h1, one_mul]
+  rw [commutatorElement_mul_right', h1, one_mul]
   exact conj_eq_of_comm (c.V_comm hv hQ)
 
 omit [Finite D] in
@@ -555,14 +559,14 @@ theorem comm12 : ⁅g.u₁, g.u₂⁆ = z := by
   obtain ⟨v₂, hv₂, h₂⟩ := g.swap_u₁
   obtain ⟨v₃, hv₃, h₃⟩ := g.swap_u₂
   have hfix : g.τ * ⁅g.u₁, g.u₂⁆ * g.τ⁻¹ = ⁅g.u₁, g.u₂⁆ := by
-    rw [conj_comm, h₂, h₃, c.comm_V_mul_left hv₂ g.u₂_mem_Q
+    rw [conj_commutatorElement_eq, h₂, h₃, c.comm_V_mul_left hv₂ g.u₂_mem_Q
       ((pCoreOf 2 A).mul_mem (c.U_le_Q (c.V_le_U hv₃)) g.u₁_mem_Q),
       c.comm_V_mul_right hv₃ g.u₁_mem_Q g.u₂_mem_Q, ← commutatorElement_inv]
     exact c.inv_eq_self hxV
   have hne : ⁅g.u₁, g.u₂⁆ ≠ 1 := by
     intro h1
     apply g.comm01_ne
-    have e := conj_comm g.a g.u₀ g.u₁
+    have e := conj_commutatorElement_eq g.a g.u₀ g.u₁
     rw [g.a_conj_u₀, g.a_conj_u₁, h1] at e
     simpa using e
   rcases g.fix_tau hxV hfix with h | h
@@ -570,12 +574,12 @@ theorem comm12 : ⁅g.u₁, g.u₂⁆ = z := by
   · exact h
 
 theorem comm01 : ⁅g.u₀, g.u₁⁆ = g.z₂ := by
-  have e := conj_comm g.a⁻¹ g.u₁ g.u₂
+  have e := conj_commutatorElement_eq g.a⁻¹ g.u₁ g.u₂
   rw [inv_inv, g.ainv_conj_u₁, g.ainv_conj_u₂, g.comm12, g.ainv_conj_z] at e
   exact e.symm
 
 theorem comm20 : ⁅g.u₂, g.u₀⁆ = g.z₁ := by
-  have e := conj_comm g.a g.u₁ g.u₂
+  have e := conj_commutatorElement_eq g.a g.u₁ g.u₂
   rw [g.a_conj_u₁, g.a_conj_u₂, g.comm12] at e
   exact e.symm
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Group
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,28 +13,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.Stage2
 open Subgroup Matrix
 
 variable {G : Type*} [Group G]
-
-theorem exists_conj_le_of_not_dvd [Finite G] {p : ℕ} [Fact p.Prime] {P M A : Subgroup G}
-    (hAP : A ≤ P) (hA : IsPGroup p A) (hindex : ¬ p ∣ (M.subgroupOf P).index) :
-    ∃ y ∈ P, A.map (MulAut.conj y).toMonoidHom ≤ M := by
-  obtain ⟨S₀⟩ := (inferInstance : Nonempty (Sylow p (M.subgroupOf P)))
-  have hS₁p : IsPGroup p ((S₀ : Subgroup (M.subgroupOf P)).map (M.subgroupOf P).subtype) :=
-    S₀.isPGroup.map _
-  have hS₁i : ¬ p ∣ ((S₀ : Subgroup (M.subgroupOf P)).map (M.subgroupOf P).subtype).index := by
-    rw [Subgroup.index_map_subtype]
-    exact fun h => ((Nat.Prime.dvd_mul Fact.out).1 h).elim (Sylow.not_dvd_index S₀) hindex
-  have hSM : (hS₁p.toSylow hS₁i : Subgroup P) ≤ M.subgroupOf P := by
-    rw [IsPGroup.toSylow_coe]
-    exact Subgroup.map_subtype_le _
-  obtain ⟨c, -, hc⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow ⊤ (hS₁p.toSylow hS₁i)
-    le_top (A.subgroupOf P) le_top (hA.of_equiv (Subgroup.subgroupOfEquivOfLe hAP).symm)
-  refine ⟨c, c.2, ?_⟩
-  rintro _ ⟨a, ha, rfl⟩
-  have h1 : (MulAut.conj c).toMonoidHom (⟨a, hAP ha⟩ : P) ∈
-      (A.subgroupOf P).map (MulAut.conj c).toMonoidHom :=
-    Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 ha)
-  have h2 := Subgroup.mem_subgroupOf.1 (hSM (hc h1))
-  exact h2
 
 variable (W : Subgroup G) (φ : W ≃* Multiplicative (Fin 12 → ZMod 2))
 
@@ -134,22 +115,6 @@ theorem inf_centralizer_le_W {A : Subgroup G} (hA : IsPGroup 2 A)
     A ⊓ centralizer (W : Set G) ≤ W :=
   hN1 _ inf_le_right (hA.to_le inf_le_left)
 
-theorem commute_of_sq_eq_one {A : Subgroup G} (hsq : ∀ x ∈ A, x * x = 1) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ A) : a * b = b * a := by
-  have h := hsq _ (A.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h).symm
-    _ = b * a := by rw [_root_.mul_inv_rev, ha', hb']
-
-theorem isPGroup_of_sq_eq_one {A : Subgroup G} (hsq : ∀ x ∈ A, x * x = 1) : IsPGroup 2 A :=
-  fun x => ⟨1, by rw [pow_one, sq]; exact Subtype.ext (hsq x x.2)⟩
-
-theorem conj_eq_of_mem_centralizer {t w : G} (h : w ∈ centralizer ({t} : Set G)) :
-    t * w * t⁻¹ = w := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at h
-  rw [← h, mul_inv_cancel_right]
-
 theorem card_le_of_le_centralizer [Finite G] {t : G} {TH : Subgroup G} {TC : Subgroup GL12}
     (hTHi : ¬ 2 ∣ (TH.subgroupOf (centralizer ({t} : Set G))).index)
     (hTHc : TH ≤ centralizer ({t} : Set G)) (hTHN : TH ≤ NW W)
@@ -161,7 +126,7 @@ theorem card_le_of_le_centralizer [Finite G] {t : G} {TH : Subgroup G} {TC : Sub
     (E : Subgroup G) (hE : E ≤ centralizer ({t} : Set G)) (hsq : ∀ x ∈ E, x * x = 1) :
     Nat.card E ≤ B := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨h, -, hle⟩ := exists_conj_le_of_not_dvd (p := 2) hE (isPGroup_of_sq_eq_one hsq) hTHi
+  obtain ⟨h, -, hle⟩ := exists_conj_le_of_not_dvd (p := 2) hE (isPGroup_of_mul_self hsq) hTHi
   set E' := E.map (MulAut.conj h).toMonoidHom with hE'
   have hcard : Nat.card E' = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.conj h).injective
@@ -170,9 +135,9 @@ theorem card_le_of_le_centralizer [Finite G] {t : G} {TH : Subgroup G} {TC : Sub
     rw [← map_mul, hsq e he, map_one]
   have hE'N : E' ≤ NW W := hle.trans hTHN
   rw [← hcard, card_eq_card_rhoImg_mul hE'N]
-  have hAW := inf_centralizer_le_W (W := W) (isPGroup_of_sq_eq_one hsq') hN1
+  have hAW := inf_centralizer_le_W (W := W) (isPGroup_of_mul_self hsq') hN1
   have hk := card_inf_centralizer_le (φ := φ) hE'N hAW
-    (fun a ha b hb => commute_of_sq_eq_one hsq' ha hb) (Z := fixM (rhoG W φ t : Mat12))
+    (fun a ha b hb => comm_of_sq hsq' ha hb) (Z := fixM (rhoG W φ t : Mat12))
     (fun w hw => (mem_fixM_rhoG_iff htN w).2 (conj_eq_of_mem_centralizer (hTHc (hle hw))))
   by_cases hbot : rhoImg W φ E' = ⊥
   · rw [hbot, Subgroup.card_bot, one_mul]

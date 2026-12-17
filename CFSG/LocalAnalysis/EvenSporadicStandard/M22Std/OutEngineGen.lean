@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutEngineData
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,7 +44,7 @@ theorem AutSylowWith.of_sylow (hP : IsoInv P) {Y : Type} [Group Y] [Finite (MulA
   have hS_eq : S₀.map (MulAut.congr c).toMonoidHom = S := by
     ext β
     rw [mem_map_phi (MulAut.congr c), congr_self_symm_apply, hmem]
-  have W' := SylowWitness.map' c (MulAut.congr c) (congr_conj c) (congr_apply_mk c) W
+  have W' := SylowWitness.map' c (MulAut.congr c) (congr_conj' c) (congr_apply_mk c) W
   rw [hS_eq] at W'
   exact ⟨c t, F.map c.toMonoidHom, W', hP c E⟩
 
@@ -59,7 +60,7 @@ theorem AutSylowWith.of_mulEquiv (hP : IsoInv P) {X Y : Type} [Group X] [Group Y
     rwa [this]
   obtain ⟨t, F, W, E⟩ := h S' hS'p hS'idx
   refine ⟨e t, F.map e.toMonoidHom, ?_, hP e E⟩
-  have h1 := SylowWitness.map' e φ (congr_conj e) (congr_apply_mk e) W
+  have h1 := SylowWitness.map' e φ (congr_conj' e) (congr_apply_mk e) W
   have h2 : S'.map φ.toMonoidHom = S := by
     ext β
     rw [mem_map_phi φ, show S' = S.map φ.symm.toMonoidHom from rfl, Subgroup.mem_map_equiv,

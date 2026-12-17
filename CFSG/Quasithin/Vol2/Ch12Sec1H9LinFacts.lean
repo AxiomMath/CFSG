@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Lin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,18 +44,6 @@ theorem commOn_eq_bot {X : Subgroup (MulAut W)} {U : Subgroup W} (h : commOn X U
   rw [h, Subgroup.mem_bot, mul_inv_eq_one] at this
   exact this
 
-theorem zpowers_eq_of_sq {s : MulAut W} (hs : s ^ 2 = 1) {x : MulAut W}
-    (hx : x ∈ Subgroup.zpowers s) : x = 1 ∨ x = s := by
-  obtain ⟨k, rfl⟩ := hx
-  have h2 : s ^ (2 : ℤ) = 1 := by exact_mod_cast hs
-  rcases Int.even_or_odd' k with ⟨j, rfl | rfl⟩
-  · left
-    show s ^ (2 * j) = 1
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    show s ^ (2 * j + 1) = s
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem commOn_zpowers {s : MulAut W} (hs : s ^ 2 = 1) (U : Subgroup W) :
     commOn (Subgroup.zpowers s) U = U.map (commHom s) := by
   apply le_antisymm
@@ -72,14 +61,14 @@ theorem card_fix_mul_card_commOn [Finite W] {s : MulAut W} (hs : s ^ 2 = 1) (U :
       Nat.card U := by
   let f : ↥U →* W := (commHom s).comp U.subtype
   have hker : Nat.card f.ker = Nat.card ↥(fixV (Subgroup.zpowers s) ⊓ U) := Nat.card_congr
-    { toFun := fun u => ⟨u.1, Subgroup.mem_inf.mpr ⟨H.mem_fixV_zpowers_iff.mpr (by
+    { toFun := fun u => ⟨u.1, Subgroup.mem_inf.mpr ⟨mem_fixV_zpowers_iff_apply.mpr (by
         have := u.2
         rw [MonoidHom.mem_ker] at this
         exact mul_inv_eq_one.mp this), u.1.2⟩⟩
       invFun := fun w => ⟨⟨w.1, (Subgroup.mem_inf.mp w.2).2⟩, by
         rw [MonoidHom.mem_ker]
         show s w.1 * (w.1 : W)⁻¹ = 1
-        rw [H.mem_fixV_zpowers_iff.mp (Subgroup.mem_inf.mp w.2).1, mul_inv_cancel]⟩
+        rw [mem_fixV_zpowers_iff_apply.mp (Subgroup.mem_inf.mp w.2).1, mul_inv_cancel]⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   have hrange : f.range = U.map (commHom s) := by
@@ -90,7 +79,7 @@ theorem commOn_le_fix (hexp : ∀ w : W, w ^ 2 = 1) {s : MulAut W} (hs : s ^ 2 =
     (U : Subgroup W) : commOn (Subgroup.zpowers s) U ≤ fixV (Subgroup.zpowers s) := by
   rw [commOn_zpowers hs]
   rintro _ ⟨u, -, rfl⟩
-  rw [H.mem_fixV_zpowers_iff, commHom_apply, map_mul, map_inv, ← MulAut.mul_apply, ← pow_two, hs,
+  rw [mem_fixV_zpowers_iff_apply, commHom_apply, map_mul, map_inv, ← MulAut.mul_apply, ← pow_two, hs,
     MulAut.one_apply]
   have h1 := hexp (s u * u⁻¹)
   rw [pow_two, mul_eq_one_iff_eq_inv] at h1
@@ -165,7 +154,7 @@ theorem card_fixV_of_not_mem [Finite W] (hyp : H9Hyp n M L T W₁ W₂) {m : Mul
     rw [← MulAut.mul_apply, ← pow_two, hm2, MulAut.one_apply]
   symm
   refine Nat.card_congr
-    { toFun := fun a => ⟨a.1 * m a.1, H.mem_fixV_zpowers_iff.mpr (by
+    { toFun := fun a => ⟨a.1 * m a.1, mem_fixV_zpowers_iff_apply.mpr (by
         rw [map_mul, hmm, mul_comm])⟩
       invFun := fun w => ⟨(exists_decomp hyp w.1).choose,
         (exists_decomp hyp w.1).choose_spec.1⟩
@@ -175,7 +164,7 @@ theorem card_fixV_of_not_mem [Finite W] (hyp : H9Hyp n M L T W₁ W₂) {m : Mul
     exact (decomp_unique hyp ha a.2 hc (hW₁₂ _ a.2) h.symm).1
   · obtain ⟨ha, c, hc, h⟩ := (exists_decomp hyp w.1).choose_spec
     set a := (exists_decomp hyp w.1).choose
-    have hw := H.mem_fixV_zpowers_iff.mp w.2
+    have hw := mem_fixV_zpowers_iff_apply.mp w.2
     rw [h, map_mul] at hw
     have h1 := decomp_unique hyp (map_W₂_of_not_mem hyp hm hmL hm2 hc) ha (hW₁₂ a ha) hc
       (by rw [mul_comm]; exact hw)
@@ -361,14 +350,14 @@ theorem eq_one_of_fix₂ (hyp : H9Hyp n M L T W₁ W₂) (hβ : IsDualH9 L W₁ 
       rintro _ ⟨y, hy, u, hu, rfl⟩
       obtain ⟨k, rfl⟩ := hy
       have hyu : (x ^ k) u = u := by
-        have := (H.mem_fixV_zpowers_iff (x := x) (v := u)).mpr (h u hu)
+        have := (mem_fixV_zpowers_iff_apply (g := x) (v := u)).mpr (h u hu)
         exact this _ ⟨k, rfl⟩
       rw [hyu, mul_inv_cancel]
       exact Subgroup.one_mem _
     rw [hbot, Subgroup.mem_bot] at hg
     rw [hg]
     exact pairing_one_right hβ ha
-  exact H.mem_fixV_zpowers_iff.mp h1
+  exact mem_fixV_zpowers_iff_apply.mp h1
 
 theorem card_le_two_of_commOn [Finite W] (hyp : H9Hyp n M L T W₁ W₂) (hβ : IsDualH9 L W₁ W₂ β)
     (hcard : ∀ U : Subgroup W, U ≤ W₂ →
@@ -492,7 +481,7 @@ theorem big_of_not_le (hyp : H9Hyp n M L T W₁ W₂) {X : Subgroup (MulAut W)} 
   · have hle : fixV X ≤ fixV (Subgroup.zpowers x) := fun w hw y hy => by
       obtain ⟨k, rfl⟩ := hy
       have hw' : x w = w := hw x hx
-      exact (H.mem_fixV_zpowers_iff (x := x)).mpr hw' _ ⟨k, rfl⟩
+      exact (mem_fixV_zpowers_iff_apply (g := x)).mpr hw' _ ⟨k, rfl⟩
     have h1 := Subgroup.card_le_of_le hle
     rw [hfix] at h1
     rw [card_W_eq hyp]
@@ -567,13 +556,13 @@ theorem lemH9Axes_holds : LemH9Axes := by
     by_contra h
     push Not at h
     exact hb₀1 (hyp.faith b₀ (hBL hb₀) fun w hw =>
-      H.mem_fixV_zpowers_iff.mp (Subgroup.mem_inf.mp (h w hw)).1)
+      mem_fixV_zpowers_iff_apply.mp (Subgroup.mem_inf.mp (h w hw)).1)
   have hBK := card_le_of_eval_injective (X := B) (K := K) (v₀ := v₀)
     (fun x hx hxv => by
       by_contra hx1
       apply hv₀U
       rw [hU, ← (hfix x hx b₀ hb₀ hx1 hb₀1).1]
-      exact Subgroup.mem_inf.mpr ⟨H.mem_fixV_zpowers_iff.mpr hxv, hv₀⟩)
+      exact Subgroup.mem_inf.mpr ⟨mem_fixV_zpowers_iff_apply.mpr hxv, hv₀⟩)
     (fun x hx => by
       by_cases hx1 : x = 1
       · rw [hx1, MulAut.one_apply, mul_inv_cancel]

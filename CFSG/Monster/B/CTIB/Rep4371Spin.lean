@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.CTIB.Rep4371Lines
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -162,7 +163,7 @@ theorem blkM_shatQ
   by_cases h : s = t'
   · subst h
     rw [ite_eq_left rfl, mul_one, ite_eq_left ht']
-  · rw [ite_eq_right (fun h' => h (tIdx_injective h').symm), mul_zero,
+  · rw [ite_eq_right (fun h' => h (tIdx_injective h')), mul_zero,
       ite_eq_right (fun h' => h (spinIdx_injective (h'.trans ht'.symm)))]
 
 theorem Rr_apply (i j : SpinIdx) : Rq rStar i j =
@@ -272,7 +273,7 @@ theorem repr_rhoV_blk_span
     obtain ⟨t, rfl⟩ := hx
     simp_rw [Module.Basis.repr_self, Finsupp.single_apply]
     rw [Finset.sum_eq_single t (fun u _ hu => by
-      rw [ite_eq_right (fun h' => hu (tIdx_injective h').symm), mul_zero])
+      rw [ite_eq_right (fun h' => hu (tIdx_injective h')), mul_zero])
       (fun h' => absurd (Finset.mem_univ t) h'), ite_eq_left rfl, mul_one]
     rfl
   | zero =>
@@ -305,7 +306,7 @@ theorem blkM_one : blkM 1 = 1 := by
   rw [blkM, map_one, FunLike.coe_one_eq_id, id_eq, Module.Basis.repr_self, Finsupp.single_apply,
     Matrix.one_apply]
   by_cases h : t = s
-  · rw [ite_eq_left (congrArg tIdx h), ite_eq_left h.symm]
-  · rw [ite_eq_right (fun h' => h (tIdx_injective h')), ite_eq_right (fun h' => h h'.symm)]
+  · rw [ite_eq_left (congrArg tIdx h.symm), ite_eq_left h.symm]
+  · rw [ite_eq_right (fun h' => h (tIdx_injective h').symm), ite_eq_right (fun h' => h h'.symm)]
 
 end CFSG.Monster.B.CTIB

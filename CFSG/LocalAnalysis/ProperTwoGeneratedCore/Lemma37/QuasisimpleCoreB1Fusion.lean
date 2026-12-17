@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB1Closure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -136,7 +137,7 @@ theorem isConj_mk_or_of_ne_one (hb : CaseB1 Q B T L M)
     (by rw [hb.commutator_eq_top]; exact Subgroup.mem_top _)
   rw [coe_sylow] at hgS
   have hy2 : orderOf (g⁻¹ * hb.dRefl j * g) = 2 :=
-    (Assembly.orderOf_inv_mul_mul g _).trans (hb.orderOf_dRefl j)
+    (orderOf_conj_inv g _).trans (hb.orderOf_dRefl j)
   have hym : ¬ IsMixedInv (g⁻¹ * hb.dRefl j * g) := by
     rw [isMixedInv_inv_mul_mul_iff]
     exact hb.not_isMixedInv_of_mem_D (hb.dRefl_mem_D j)
@@ -227,7 +228,7 @@ theorem exists_isConj_mk_dRefl (hb : CaseB1 Q B T L M) :
     ∃ i : ZMod M, IsConj (u : J ⧸ Subgroup.center J) (hb.dRefl i) := by
   obtain ⟨g, hgS, hgu⟩ := hb.exists_inv_mul_mk_mul_ne
   have hgD := hb.inv_mul_mk_mul_mem_D hgS
-  rcases hb.eq_mk_or_exists_sr hgD ((Assembly.orderOf_inv_mul_mul _ _).trans hb.orderOf_mk) with
+  rcases hb.eq_mk_or_exists_sr hgD ((orderOf_conj_inv _ _).trans hb.orderOf_mk) with
     h | ⟨i, hi⟩
   · exact absurd h hgu
   · exact ⟨i, isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]; exact hb.eq_dRefl hgD hi⟩⟩

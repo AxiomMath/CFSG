@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Clifford
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -187,23 +190,6 @@ theorem Abar_normalized {A W : Subgroup M} (hAn : A.Normal) (hW : W ≤ centrali
     have e : r⁻¹ * (r * a * r⁻¹) * r⁻¹⁻¹ = a := by group
     rwa [e] at this
 
-theorem conj_eq_of_comm {x c : M} (h : x * c = c * x) : c * x * c⁻¹ = x :=
-  mul_inv_eq_iff_eq_mul.mpr h.symm
-
-theorem conj_mem_center {B : Subgroup M} {x z : M} (hx : x ∈ normalizer (B : Set M))
-    (hz : z ∈ B ⊓ centralizer (B : Set M)) : x * z * x⁻¹ ∈ B ⊓ centralizer (B : Set M) := by
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hx z).mp hz.1, ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  have hb' : x⁻¹ * b * x ∈ B := by
-    refine (Subgroup.mem_normalizer_iff.mp hx _).mpr ?_
-    have e : x * (x⁻¹ * b * x) * x⁻¹ = b := by group
-    rw [e]; exact hb
-  have h1 := Subgroup.mem_centralizer_iff.mp hz.2 _ hb'
-  have e1 : b * (x * z * x⁻¹) = x * ((x⁻¹ * b * x) * z) * x⁻¹ := by group
-  have e2 : x * z * x⁻¹ * b = x * (z * (x⁻¹ * b * x)) * x⁻¹ := by group
-  rw [e1, e2, h1]
-
 theorem mem_normalizer_sup_normal {R U Y : Subgroup M} (hY : Y.Normal)
     (hU : R ≤ normalizer (U : Set M)) : R ≤ normalizer ((U ⊔ Y : Subgroup M) : Set M) := by
   have fwd : ∀ r ∈ R, ∀ h ∈ U ⊔ Y, r * h * r⁻¹ ∈ U ⊔ Y := by
@@ -237,7 +223,7 @@ theorem even_branch [Finite M] {p : ℕ} [Fact p.Prime] {T A S B : Subgroup M}
   have hZT : A ⊓ centralizer (A : Set M) ≤ T := hZA.trans hS.leT
   have hZc : A ⊓ centralizer (A : Set M) ≤ centralizer (A : Set M) := inf_le_right
   have hBZA : ⁅B, A ⊓ centralizer (A : Set M)⁆ ≤ B ⊓ centralizer (B : Set M) := by
-    refine hK _ hZA ((le_top).trans (normalizer_top_of_normal hZn)) ?_ ?_
+    refine hK _ hZA ((le_top).trans (gmi_top_le_normalizer hZn)) ?_ ?_
     · rw [comm_Z_eq_bot A]; exact Subgroup.commutator_bot_right B
     · have h1 : ⁅B ⊓ centralizer (B : Set M), A ⊓ centralizer (A : Set M)⁆ ≤
           A ⊓ centralizer (A : Set M) := Subgroup.commutator_le_right _ _
@@ -265,11 +251,11 @@ theorem even_branch [Finite M] {p : ℕ} [Fact p.Prime] {T A S B : Subgroup M}
   have hCW : ∀ c ∈ centralizer ((A ⊓ centralizer (A : Set M) : Subgroup M) : Set M),
       ∀ w ∈ (A ⊓ centralizer (A : Set M)) ⊓ (B ⊓ centralizer (B : Set M)), c * w * c⁻¹ = w := by
     intro c hc w hw
-    exact conj_eq_of_comm (Subgroup.mem_centralizer_iff.mp hc w (hWZ hw))
+    exact conj_eq_self_of_mul_eq (Subgroup.mem_centralizer_iff.mp hc w (hWZ hw))
   have hBW : ∀ b ∈ B, ∀ w ∈ (A ⊓ centralizer (A : Set M)) ⊓ (B ⊓ centralizer (B : Set M)),
       b * w * b⁻¹ = w := by
     intro b hb w hw
-    exact conj_eq_of_comm (Subgroup.mem_centralizer_iff.mp (hWB hw).2 b hb).symm
+    exact conj_eq_self_of_mul_eq (Subgroup.mem_centralizer_iff.mp (hWB hw).2 b hb).symm
   have hBnorm : B ≤ normalizer (Abar A _ hWc : Set M) := fun b hb =>
     Abar_normalized hAn hWc (hBW b hb)
   have hCnorm : centralizer ((A ⊓ centralizer (A : Set M) : Subgroup M) : Set M) ≤

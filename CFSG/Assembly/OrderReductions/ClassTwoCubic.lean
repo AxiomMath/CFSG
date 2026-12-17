@@ -17,6 +17,8 @@ public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import CFSG.Assembly.OrderReductions.AlternatingPairing
 public import CFSG.Assembly.OrderReductions.ClassTwoPairing
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -56,7 +58,7 @@ theorem abelianizationAutomorphism_commutes {group : Type*} [Group group]
     (element : Additive (Group.Abelianization group)) :
     (abelianizationAutomorphism first).toAdditive ((abelianizationAutomorphism second).toAdditive element) =
       (abelianizationAutomorphism second).toAdditive ((abelianizationAutomorphism first).toAdditive element) := by
-  obtain ⟨original, equal⟩ := abelianization_surjective (Additive.toMul element)
+  obtain ⟨original, equal⟩ := abelianization_of_surjective (Additive.toMul element)
   change Group.Abelianization.map first.toMonoidHom (Group.Abelianization.map second.toMonoidHom (Additive.toMul element)) =
     Group.Abelianization.map second.toMonoidHom (Group.Abelianization.map first.toMonoidHom (Additive.toMul element))
   rw [← equal, Group.Abelianization.map_of, Group.Abelianization.map_of, Group.Abelianization.map_of,
@@ -140,3 +142,11 @@ theorem cubic_trivial_differences_abelian {actors group : Type*} [CommGroup acto
     exact (inv_mul_eq_one.mp fixed).symm
 
 end CFSG.OrderReductions.ClassTwoCubic
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Sp44
+open CFSG.Open
+open Subgroup
+
+end CFSG.LocalAnalysis.WeakClosure81.Sp44

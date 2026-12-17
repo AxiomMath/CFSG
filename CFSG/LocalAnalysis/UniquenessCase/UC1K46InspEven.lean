@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K462Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -40,7 +42,7 @@ theorem transvection_ne_one {c : K} (hc : c ≠ 0) :
   intro h
   have h01 := congrFun (congrFun (congrArg (fun x : SL(2, K) =>
     (x : Matrix (Fin 2) (Fin 2) K)) h) 0) 1
-  simp [SpecialLinearGroup.transvection_coe] at h01
+  simp at h01
   exact hc h01
 
 theorem isPGroup_multiplicative [CharP K 2] : IsPGroup 2 (Multiplicative K) := by
@@ -73,20 +75,6 @@ theorem U0_ne_bot : U0 K ≠ ⊥ := by
   exact transvection_ne_one K one_ne_zero (Subgroup.mem_bot.1 ht)
 
 variable [CharP K 2]
-
-theorem center_eq_bot : Subgroup.center SL(2, K) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  obtain ⟨r, hr, hrx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hx
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    rcases sq_eq_one_iff.1 hr with h | h
-    · exact h
-    · simpa [CharTwo.neg_eq] using h
-  have hs : (Matrix.scalar (Fin 2) (1 : K) : Matrix (Fin 2) (Fin 2) K) = 1 := by
-    ext i j; simp [Matrix.scalar_apply]
-  rw [hr1, hs] at hrx
-  exact Subtype.ext hrx.symm
 
 omit [CharP K 2] in
 theorem diag2_mul (a b : K) (ha : a ≠ 0) (hb : b ≠ 0) :
@@ -421,7 +409,7 @@ theorem insp2L2_holds : Insp2L2 := by
     have : Fintype K := Fintype.ofFinite K
     have hKc : CharP K 2 :=
       charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-    have hcenter := InspEven.center_eq_bot K
+    have hcenter := center_sl_eq_bot K
     have hinj : Function.Injective
         (QuotientGroup.mk' (Subgroup.center SL(2, K)) : SL(2, K) →* PSL(2, K)) := by
       rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']

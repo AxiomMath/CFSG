@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityUnita
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHsyl
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalUnitaryLagrangian
 import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -99,7 +100,7 @@ theorem commutator_fixedSubgroup_graphFieldAut_le :
   obtain ⟨s', hs', hgs'⟩ := exists_mem_center_graphFieldSL_eq h (g := g') hy
   have hc : graphFieldSL h m ⁅g, g'⁆ = ⁅g, g'⁆ := by
     rw [map_commutatorElement, hgs, hgs',
-      CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hs hs']
+      commutatorElement_mul_central' hs hs']
   have hu := unitary_of_graphFieldSL_eq h hc
   obtain ⟨A, hA⟩ := (mem_range_toSL_iff h).2 hu
   refine ⟨unitaryProj h m A, ?_⟩

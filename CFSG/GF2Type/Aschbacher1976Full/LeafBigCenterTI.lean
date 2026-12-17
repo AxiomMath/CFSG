@@ -5,6 +5,8 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LieType.BorelTits.Basic
 import CFSG.Dihedral.DisconnectedInvolutionGraph.CyclicRootTI
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCConjugate
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,16 +15,6 @@ namespace CFSG.GF2Type.Aschbacher1976Full.LeafBigCenter
 open Subgroup CFSG CFSG.LocalAnalysis.GorensteinLyons
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem orderOf_conj_eq (g z : G) : orderOf (g * z * g⁻¹) = orderOf z := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj g) z
-  rwa [MulAut.conj_apply] at h
-
-omit [Finite G] in
-theorem conjugate_one_eq (A : Subgroup G) : conjugate A 1 = A := by
-  ext x
-  simp [mem_conjugate_iff_conj_mem]
 
 theorem involution_eq_of_isCyclic {A : Subgroup G} (hA : IsCyclic A) {z y : G} (hzA : z ∈ A)
     (hyA : y ∈ A) (hz2 : orderOf z = 2) (hy2 : orderOf y = 2) : y = z := by
@@ -54,7 +46,7 @@ theorem normalizer_le_centralizer_of_isCyclic {A : Subgroup G} (hA : IsCyclic A)
   intro g hg
   have hgz : g * z * g⁻¹ ∈ A := (mem_normalizer_iff.mp hg z).mp hzA
   have heq : g * z * g⁻¹ = z :=
-    involution_eq_of_isCyclic hA hzA hgz hz2 ((orderOf_conj_eq g z).trans hz2)
+    involution_eq_of_isCyclic hA hzA hgz hz2 ((ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g z).trans hz2)
   exact mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp heq)
 
 theorem ti_of_bigCenter {Y : Subgroup G} (hY : IsCyclic Y) (hY2 : IsPGroup 2 Y) {z : G}
@@ -83,9 +75,9 @@ theorem ti_of_bigCenter {Y : Subgroup G} (hY : IsCyclic Y) (hY2 : IsPGroup 2 Y) 
   have hug : (u : G) ∈ conjugate Y g := (Subgroup.mem_inf.mp u.2).2
   have hzu : (u : G) = z := involution_eq_of_isCyclic hY hzY huY hz2 hu'
   have hzg : z ∈ conjugate Y g := hzu ▸ hug
-  have hgz : g * z * g⁻¹ ∈ Y := mem_conjugate_iff_conj_mem.mp hzg
+  have hgz : g * z * g⁻¹ ∈ Y := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hzg
   have heq : g * z * g⁻¹ = z :=
-    involution_eq_of_isCyclic hY hzY hgz hz2 ((orderOf_conj_eq g z).trans hz2)
+    involution_eq_of_isCyclic hY hzY hgz hz2 ((ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g z).trans hz2)
   exact hN g (mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp heq))
 
 theorem exists_order_four_of_isCyclic {Y : Subgroup G} (hY : IsCyclic Y) (hY2 : IsPGroup 2 Y)
@@ -129,7 +121,7 @@ theorem centralizer_le_normalizer_fz (z : G) :
   have : (generalizedFitting ↥(Hz z)).Characteristic :=
     (CFSG.LocalCores.generalized_fitting_characteristic (G := ↥(Hz z))).1
   exact (Subgroup.le_normalizer).trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (generalizedFitting ↥(Hz z)))
 
 end CFSG.GF2Type.Aschbacher1976Full.LeafBigCenter

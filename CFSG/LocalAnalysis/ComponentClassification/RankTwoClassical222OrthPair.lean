@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Orth
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222PairTorus
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222PairRoot
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

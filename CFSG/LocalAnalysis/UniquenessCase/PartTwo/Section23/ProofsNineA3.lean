@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.SL2OddSplitTorus
 public import CFSG.GroupTheory.CoprimeCentralizerTransport
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.Section2.CoprimeTools
 public import CFSG.Walter.Bender1970.S2.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -219,7 +220,7 @@ theorem S23_9_AdjData.commutator_twoSubgroup (a : S23_9_AdjData D Ch c hV d b hb
   have hRleS : R ≤ S := by
     change ⁅P, S⁆ ≤ S
     rw [Subgroup.commutator_comm]
-    exact CFSG.Walter.commutator_zpowers_le_of_mem_normalizer hbS
+    exact commutator_zpowers_le_of_mem_normalizer hbS
   have hR2 : IsPGroup 2 R := IsPGroup.to_le hSp hRleS
   have hbR : b ∈ Subgroup.normalizer (R : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -291,7 +292,7 @@ theorem S23_9_AdjData.not_le_ker {K : Type} [Field K] [Finite K] [CharP K 2]
     (hz1 : z ≠ 1) (hzsq : z * z = 1) :
     ¬ barImage D.M R ≤ d.rep.ker := by
   have hXM : a.X ≤ D.M :=
-    a.hXK.trans ((CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_Hinf_le _).trans inf_le_left)
+    a.hXK.trans ((uc22s209_hinf_le _).trans inf_le_left)
   let qM : ↥D.M →* Bar2 D.M := QuotientGroup.mk' (CFSG.pCore 2 ↥D.M)
   let incl : ↥a.X →* ↥D.M := Subgroup.inclusion hXM
   let ψ : ↥a.X →* Bar2 D.M := qM.comp incl
@@ -383,8 +384,8 @@ theorem S23_9_AdjData.barImage_normalizer (a : S23_9_AdjData D Ch c hV d b hb r)
     (hbR : b ∈ Subgroup.normalizer (R : Set G)) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨b, c.hBM hb⟩ ∈
       Subgroup.normalizer (barImage D.M R : Set (Bar2 D.M)) := by
-  have h := CFSG.GroupTheory.map_subgroupOf_le_normalizer (M := D.M)
-    (B := Subgroup.zpowers b) (X := R) (f := QuotientGroup.mk' (CFSG.pCore 2 ↥D.M))
+  have h := Quasithin.J4L4.map_le_normalizer_map (H := D.M)
+    (P := Subgroup.zpowers b) (B := R) (π := QuotientGroup.mk' (CFSG.pCore 2 ↥D.M))
     (Subgroup.zpowers_le.mpr hbR)
   have hbP : QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨b, c.hBM hb⟩ ∈
       ((Subgroup.zpowers b).subgroupOf D.M).map
@@ -454,7 +455,7 @@ theorem s23_9_A3_of (D : Data G) (Ch : Choice2011 G) : S23_9_A3 D Ch := by
     a.commutator_image_involution hS hmap hSbarsq hR hRleS hcomm
   have hRnt : ¬ barImage D.M R ≤ d.rep.ker := a.not_le_ker e hRleX hzR hz1 hzsq
   have hXM : a.X ≤ D.M :=
-    a.hXK.trans ((CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_Hinf_le _).trans inf_le_left)
+    a.hXK.trans ((uc22s209_hinf_le _).trans inf_le_left)
   let qM : ↥D.M →* Bar2 D.M := QuotientGroup.mk' (CFSG.pCore 2 ↥D.M)
   let bbar : Bar2 D.M := qM ⟨b, c.hBM hb⟩
   let T : Subgroup (Bar2 D.M) := barImage D.M R

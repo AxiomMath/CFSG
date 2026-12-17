@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Layer
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBSeven
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinBasic
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public noncomputable section
 
@@ -56,7 +58,7 @@ theorem pi_injOn_KBar (hL : LLayer hs π) {a b : ↥(layer (MBar (w ^ (orderOf w
     (hb : (b : MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ∈
       KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j)) (hab : π a = π b) : a = b := by
   have hK := hs.lieModel_KBar hL.h412
-  have := isSimpleGroup_of_lieModel_psl2 hK
+  have := Blueprint.LieModel.isSimpleGroup_psl_two hK
   obtain ⟨u, v, huv⟩ := nonabelian_of_lieModel_psl2 hK
   have hZ : center ↥(KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j)) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
@@ -122,7 +124,7 @@ theorem rho_t_conj (hL : LLayer hs π) :
     ∃ c ∈ PSL3Four.R, ((hL.rho (hs.setup.tBar i j) : PSL3Four.R) : Equiv.Perm (Fin 42)) =
       c * PSL3Four.r₂ * c⁻¹ := by
   obtain ⟨h2, hS⟩ := hL.rho_t_facts
-  refine conj_r₂_of_card_ge h2 hS ((le_card_of_lieModel_psl2 hs.p_ne_two hs.sixteen_dvd
+  refine conj_r₂_of_card_ge h2 hS ((Hin.le_card_of_lieModel_psl2_sixteen hs.p_ne_two hs.sixteen_dvd
     (hs.lieModel_KBar hL.h412)).trans hL.le_card_centralizer_rho_t)
 
 theorem card_centralizer_rho_t (hL : LLayer hs π) :
@@ -175,7 +177,7 @@ theorem card_layer_inf_centralizer (hL : LLayer hs π)
       · have h1 := congrArg Subtype.val hab
         simp only at h1
         exact Subtype.ext (Subtype.ext h1)
-    · refine (le_card_of_lieModel_psl2 hs.p_ne_two hs.sixteen_dvd
+    · refine (Hin.le_card_of_lieModel_psl2_sixteen hs.p_ne_two hs.sixteen_dvd
         (hs.lieModel_KBar hL.h412)).trans ?_
       refine Nat.card_le_card_of_injective (fun k : ↥(KBar L (w ^ (orderOf w / 2) * t ^ i *
         z ^ j)) => (⟨ψ ⟨k, hL.KBar_le k.2⟩, MonoidHom.mem_range.mpr ⟨_, rfl⟩⟩ : ψ.range))
@@ -221,7 +223,7 @@ theorem seven (hL : LLayer hs π)
   obtain ⟨m, -, ⟨e⟩⟩ := hs.setup.dihedral
   have hm := hs.factorization_card_KBar hL.h412 e
   rw [hK, show (168 : ℕ) = 2 ^ 3 * 21 by norm_num, Nat.factorization_mul (by norm_num)
-    (by norm_num), Finsupp.add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
+    (by norm_num), add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)] at hm
   subst hm
   exact ⟨hK, hp7, hf, ⟨e⟩⟩

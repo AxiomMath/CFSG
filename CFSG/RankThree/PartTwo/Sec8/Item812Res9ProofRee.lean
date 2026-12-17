@@ -45,12 +45,6 @@ theorem mem_normalizer_zpowers_of_commute {D : Type*} [Group D] {y t : D} (h : C
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh'
   exact (h.zpow_left j).eq
 
-theorem zpowers_ne_bot_isPGroup_two {D : Type*} [Group D] {t : D} (ht1 : t ≠ 1)
-    (ht2 : t ^ 2 = 1) : Subgroup.zpowers t ≠ ⊥ ∧ IsPGroup 2 (Subgroup.zpowers t) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨fun h => ht1 (Subgroup.zpowers_eq_bot.mp h), IsPGroup.of_card (n := 1) ?_⟩
-  rw [Nat.card_zpowers, orderOf_eq_prime ht2 ht1, pow_one]
-
 section Model
 
 
@@ -125,7 +119,7 @@ private theorem twoLocalThree_tits (hk : Nat.card k = 2) :
 theorem twoLocalThree_reeGamma_of_one_le {b : ℕ} (hb : 1 ≤ b)
     (hk : Nat.card k = 2 ^ (2 * b + 1)) : TwoLocalThree (ReeTag.F4.reeGamma k b) := by
   set Γ := ReeTag.F4.reeGamma k b with hΓ
-  have : IsSimpleGroup Γ := CFSG.RankThree.PartOne.Sec66T.isSimpleGroup_reeGamma_F4' hb hk
+  have : IsSimpleGroup Γ := StandardType.gff_isSimpleGroup_reeGamma hb hk
   have hZ : Subgroup.center Γ = ⊥ := ReeTag.large_Ree_fixed_group_center_trivial b k hk
   obtain ⟨y, hy3, hiso⟩ := ReeF4Cent2Proof.reeF4CentThreeSome_holds b k hb hk
   have h3 : 3 ∣ Nat.card Γ := hy3 ▸ orderOf_dvd_natCard y
@@ -171,14 +165,14 @@ theorem kF89ReeTwoLocal_holds : KF89ReeTwoLocal := by
     have hT := CFSG.LieType.Simplicity.titsData k hk2
     have hperf : Group.IsPerfect (commutator R) := hT.isPerfect hk2
     have heq : perfectResidual R = commutator R :=
-      le_antisymm (Item812Res8.perfectResidual_le_commutator R)
-        (Item87Res2Proof.le_perfectResidual_of_isPerfect hperf)
+      le_antisymm (LocalAnalysis.UniquenessCase.UC22.uc22p21c_perfectResidual_le_commutator R)
+        (Sec4.Res4Seven.le_perfectResidual_of_isPerfect hperf)
     exact TwoLocalThree.of_mulEquiv
       ((Item812Res8.perfectResidualCongr eR).symm.trans (MulEquiv.subgroupCongr heq))
       (twoLocalThree_tits hk2)
   · have hperf : Group.IsPerfect (ReeTag.F4.reeGamma k b) :=
       ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hk⟩
-    have htop := KFacts.perfectResidual_eq_top_of_isPerfect hperf
+    have htop := LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hperf
     exact TwoLocalThree.of_mulEquiv ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)
       (twoLocalThree_reeGamma_of_one_le hb hk)
 

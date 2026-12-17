@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.ComplementDefs
 public import Mathlib.GroupTheory.Commutator.Basic
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Tactic.Group
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76F316Prod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem concl316_map (φ : G ≃* G) {N : Subgroup G}
       rwa [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq] at hs2
     have hc : centralizer ({φ.toMonoidHom s} : Set G) =
         (centralizer ({s} : Set G)).map φ.toMonoidHom := by
-      have h1 := Sol76.map_centralizer φ (zpowers s)
+      have h1 := map_centralizer_subgroup φ (zpowers s)
       rw [MonoidHom.map_zpowers, zpowers_eq_closure, centralizer_closure, zpowers_eq_closure,
         centralizer_closure] at h1
       exact h1.symm
@@ -107,7 +108,7 @@ theorem exists_mem_kStarComponents_of_mem_coreActionKernel (hq : QuasisimpleTwoP
   obtain ⟨hL2, hLsup, -, -, hLr⟩ := pump_facts hL hsL hs2
   obtain ⟨hK₀2, hK₀sup, -, -, -⟩ := pump_facts hK₀ hsK₀ hs2
   have hYperf : ⁅twoLayerIn (L ⊓ Cs), twoLayerIn (L ⊓ Cs)⁆ = twoLayerIn (L ⊓ Cs) :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hL2.1 hL2.2
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL2.1 hL2.2
   have hYK₀ : twoLayerIn (L ⊓ Cs) ≤ K₀ := by
     rw [heq]
     exact hK₀2.1.trans inf_le_left
@@ -141,7 +142,7 @@ theorem kStarComponents_subset_of_mem_of_mem (hq : QuasisimpleTwoPartInput)
   obtain ⟨hJw2, hJwsup, -, -, hJwr⟩ := pump_facts hJ hwJ hw2
   obtain ⟨hJ'w2, hJ'wsup, -, -, -⟩ := pump_facts hJ' hwJ' hw2
   have hYperf : ⁅twoLayerIn (J ⊓ Cw), twoLayerIn (J ⊓ Cw)⁆ = twoLayerIn (J ⊓ Cw) :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hJw2.1 hJw2.2
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJw2.1 hJw2.2
   have hYJ' : twoLayerIn (J ⊓ Cw) ≤ J' := by
     rw [heq]
     exact hJ'w2.1.trans inf_le_left

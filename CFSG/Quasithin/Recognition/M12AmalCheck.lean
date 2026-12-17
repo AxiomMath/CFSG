@@ -112,14 +112,6 @@ theorem genG_coe (k : ℕ) (hk : k < 5) :
     ((genG k : ↥CFSG.Open.quasithinM12) : Perm (Fin 12)) = genP k := by
   simp [genG, hk]
 
-theorem wordProd_congr {G : Type*} [Group G] {x y : ℕ → G} (w : List (ℕ × Bool))
-    (h : ∀ l ∈ w, x l.1 = y l.1) : wordProd x w = wordProd y w := by
-  induction w with
-  | nil => rfl
-  | cons l w ih =>
-    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
-    rw [h l (by simp), ih (fun l' hl' => h l' (by simp [hl']))]
-
 theorem wordProd_invW {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × Bool)) :
     wordProd x (invW w) = (wordProd x w)⁻¹ := by
   induction w with

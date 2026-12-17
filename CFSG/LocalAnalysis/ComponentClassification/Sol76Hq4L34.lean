@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Row
 public import CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverRanksL34
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aInvol
 public import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,17 +15,6 @@ open CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverRanksTwo (toProjSL toProjSL_s
   toProjSL_eq_one_iff)
 open CFSG.Assembly.RankThreeEven (projSL)
 open CFSG.LieType.Steinberg.CentralExt
-
-theorem card_centralizer_mulEquiv {S T : Type*} [Group S] [Group T] (e : S ≃* T) (x : S) :
-    Nat.card (centralizer ({x} : Set S)) = Nat.card (centralizer ({e x} : Set T)) := by
-  refine Nat.card_congr (e.toEquiv.subtypeEquiv fun y => ?_)
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    change e y * e x = e x * e y
-    rw [← map_mul, ← map_mul, h]
-  · intro h
-    exact e.injective (by rw [map_mul, map_mul]; exact h)
 
 section PSL3
 
@@ -100,12 +90,12 @@ end PSL3
 theorem four_le_factorization_centralizer_of_L34 {S : Type} [Group S] [Finite S]
     (hL : LieModel S .PSL 3 2 2) {x : S} (hx2 : x * x = 1) (hx1 : x ≠ 1) :
     4 ≤ (Nat.card (centralizer ({x} : Set S))).factorization 2 := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := (GriessNative.classical_of_lieModel hL (by decide)).2
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := (LieModel.statedClassicalModel hL (by decide)).2
   have : CharP K 2 := GriessNative.charP_two_of_card (by norm_num) hK rfl
   let e' : S ≃* projSL 3 K := e.trans (RankThree.PartTwo.KFacts.KS44.projSLEquivStatedProj K).symm
   have hdvd := card_sq_dvd_card_centralizer_psl3 (x := e' x)
     (by rw [← map_mul, hx2, map_one]) (fun h => hx1 (e'.injective (by rw [h, map_one])))
-  rw [hK, ← card_centralizer_mulEquiv e'] at hdvd
+  rw [hK, ← card_centralizer_congr e'] at hdvd
   exact (Nat.prime_two.pow_dvd_iff_le_factorization Nat.card_pos.ne').mp
     (by norm_num at hdvd ⊢; exact hdvd)
 
@@ -122,14 +112,14 @@ theorem centralFour_L34
   have hu1 : u ≠ 1 := by rintro rfl; rw [orderOf_one] at hu; omega
   have hv1 : v ≠ 1 := by rintro rfl; rw [orderOf_one] at hv; omega
   have hrow : GriessAll.GriessRow (Q ⧸ center Q) .PSL 3 2 2 :=
-    GriessClassical.psl_row (GriessNative.classical_of_lieModel hL (by decide))
+    GriessClassical.psl_row (LieModel.statedClassicalModel hL (by decide))
   have hodd : (¬ 2 ∣ (genericOrders .PSL 3 2 2).1 ∧ ¬ 2 ∣ (genericOrders .PSL 3 2 2).2) ∨
       (¬ 2 ∣ (exceptionalOrders .PSL 3 2 2).1 ∧ ¬ 2 ∣ (exceptionalOrders .PSL 3 2 2).2) :=
     Or.inl (by decide)
   have h4 := card_omegaCenter_le_four_of_griessRow hQ hrow hodd
   refine ⟨?_, fun x hx hxZ => ?_⟩
   ·
-    obtain ⟨K, _, _, hK, ⟨e⟩⟩ := (GriessNative.classical_of_lieModel hL (by decide)).2
+    obtain ⟨K, _, _, hK, ⟨e⟩⟩ := (LieModel.statedClassicalModel hL (by decide)).2
     have : CharP K 2 := GriessNative.charP_two_of_card (by norm_num) hK rfl
     let e' : Q ⧸ center Q ≃* projSL 3 K :=
       e.trans (RankThree.PartTwo.KFacts.KS44.projSLEquivStatedProj K).symm

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7K
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -28,7 +31,7 @@ theorem commutator_prod_eq {G : Type*} [Group G] {A B : Subgroup G}
     (hc' : c' ∈ B) (hm : m ∈ B) :
     (c * c')⁻¹ * (n * m) * (c * c') * (n * m)⁻¹ =
       (c⁻¹ * n * c * n⁻¹) * (c'⁻¹ * m * c' * m⁻¹) := by
-  have e := CFSG.GroupTheory.commutatorElement_mul_of_commute hcomm (A.inv_mem hc) hn
+  have e := commutatorElement_mul_ch615 hcomm (A.inv_mem hc) hn
     (B.inv_mem hc') hm
   have h1 : (c * c')⁻¹ = c⁻¹ * c'⁻¹ := by
     rw [mul_inv_rev]
@@ -245,7 +248,7 @@ theorem Data.Hyp.W_eq_ZQ_sup : d.W = Data.ZQ h hKU hf ⊔ d.tc (Data.ZQ h hKU hf
     rwa [h.t_conj_conj] at this
   have hq'Z : q' ∈ d.tc (Data.ZQ h hKU hf) := (h.mem_tc).2 htq'Z
   rw [hwqq]
-  exact mul_mem (mem_sup_left hqZ) (mem_sup_right hq'Z)
+  exact mul_mem (Subgroup.mem_sup_left hqZ) (Subgroup.mem_sup_right hq'Z)
 
 include h hKU in
 theorem Data.Hyp.mem_B₁_of_mem_D₁ {n m : G} (hx : n * m ∈ d.D₁)
@@ -258,9 +261,9 @@ theorem Data.Hyp.mem_B₁_of_mem_D₁ {n m : G} (hx : n * m ∈ d.D₁)
     have hW := ((Data.Hyp.mem_UA₁_iff.1 (Subgroup.mem_inf.1 hx).1).2 _ hcA).1
     rw [commutator_prod_eq (fun a ha b hb => h.comm_Nn_tcNn hKU hf ha hb) hcN hn.2 hc' hm.2,
       h.W_eq_ZQ_sup hKU hf] at hW
-    obtain ⟨z, hz, z', hz', hzz⟩ := KProd.exists_mul_of_mem_sup_of_comm (fun a ha b hb =>
+    obtain ⟨z, hz, z', hz', hzz⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb =>
       h.comm_Nn_tcNn hKU hf (h.ZQ_le_Nn hKU hf ha) (h.tc_mono (h.ZQ_le_Nn hKU hf) hb)) hW
-    obtain ⟨e1, -⟩ := eq_of_mul_eq_mul_of_inf_eq_bot (h.Nn_inf_tcNn hKU hf)
+    obtain ⟨e1, -⟩ := eq_of_mul_eq_mul (h.Nn_inf_tcNn hKU hf)
       (mul_mem (mul_mem (mul_mem (inv_mem hcN) hn.2) hcN) (inv_mem hn.2))
       (h.ZQ_le_Nn hKU hf hz)
       (mul_mem (mul_mem (mul_mem (inv_mem hc') hm.2) hc') (inv_mem hm.2))
@@ -295,7 +298,7 @@ theorem Data.Hyp.D₁_eq_B₁_sup_tc : d.D₁ = Data.B₁ h hKU hf ⊔ d.tc (Dat
     have htmB : d.t * m * d.t ∈ Data.B₁ h hKU hf :=
       h.mem_B₁_of_mem_D₁ hKU hf hx' ⟨h.t_conj_mem_P hm.1, (h.mem_tc).1 hm.2⟩
         ⟨h.t_conj_mem_P hn.1, h.t_conj_mem_tcNn hKU hf hn.2⟩
-    exact mul_mem (mem_sup_left hnB) (mem_sup_right ((h.mem_tc).2 htmB))
+    exact mul_mem (Subgroup.mem_sup_left hnB) (Subgroup.mem_sup_right ((h.mem_tc).2 htmB))
   have hcard : Nat.card ↥(Data.B₁ h hKU hf ⊔ d.tc (Data.B₁ h hKU hf)) = 2 ^ 14 := by
     rw [← Nat.card_congr (KProd.prodEquivSup _ _ (h.comm_B₁_tcB₁ hKU hf)
       (h.B₁_inf_tcB₁ hKU hf)).toEquiv, Nat.card_prod, Data.card_tc, h.card_B₁ hKU hf]
@@ -322,7 +325,7 @@ theorem Data.Hyp.mem_B₁_sup_W_iff {x : G} (hx : x ∈ d.D₁) :
       rw [← hD]
       exact hx
     obtain ⟨b, hb, c', hc', rfl⟩ :=
-      KProd.exists_mul_of_mem_sup_of_comm (h.comm_B₁_tcB₁ hKU hf) hx'
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (h.comm_B₁_tcB₁ hKU hf) hx'
     have hc'N : c' ∈ d.tc (Data.Nn h hKU hf) := h.tc_mono (h.B₁_le_Nn hKU hf) hc'
     have hcen : ∀ y ∈ d.tc (Data.B₁ h hKU hf), c' * y = y * c' := by
       intro y hy
@@ -349,16 +352,16 @@ theorem Data.Hyp.mem_B₁_sup_W_iff {x : G} (hx : x ∈ d.D₁) :
       rwa [h.t_conj_conj] at this
     have hc'W : c' ∈ d.W := by
       rw [h.W_eq_ZQ_sup hKU hf]
-      exact mem_sup_right ((h.mem_tc).2 htcZ)
-    exact mul_mem (mem_sup_left hb) (mem_sup_right hc'W)
+      exact Subgroup.mem_sup_right ((h.mem_tc).2 htcZ)
+    exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hc'W)
   · intro hxBW y hy
-    obtain ⟨b, hb, w, hw, rfl⟩ := KProd.exists_mul_of_mem_sup_of_comm
+    obtain ⟨b, hb, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha w hw => (h.W_comm_P hKU hw (h.B₁_le_Q hKU hf ha).1).symm) hxBW
     have hy' : y ∈ Data.B₁ h hKU hf ⊔ d.tc (Data.B₁ h hKU hf) := by
       rw [← hD]
       exact hy
     obtain ⟨b', hb', c', hc', rfl⟩ :=
-      KProd.exists_mul_of_mem_sup_of_comm (h.comm_B₁_tcB₁ hKU hf) hy'
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (h.comm_B₁_tcB₁ hKU hf) hy'
     have hwy : w * (b' * c') = (b' * c') * w :=
       h.W_comm_P hKU hw (Data.Hyp.D₁_le_P (d := d) hy)
     have hcb : c' * b⁻¹ * c'⁻¹ = b⁻¹ := by

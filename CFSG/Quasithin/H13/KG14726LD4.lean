@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.KG14726LSylow
 public import CFSG.Quasithin.H13.KG14726CPar
 public import CFSG.Quasithin.Vol2.RootDataD4
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -48,14 +49,6 @@ theorem mem_centerOf_Q0_of_centralizer
     exact hcU y (hQU hy)
   exact ⟨hsc ⟨hgP, hgCQ⟩, hgCQ⟩
 
-theorem isSimpleGroup_specialLinear_two_charTwo {F : Type*} [Field F] [CharP F 2]
-    (hF : 4 ≤ Nat.card F) : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have hc : center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-    rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center, scalars_two_eq_bot]
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hF
-  exact ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-
 theorem exists_prime_mem_perfectCore_P0
     {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ3 : σ.toRingHom ^ 3 = 1)
     (hU : IsPGroup 2 ↥(graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom)) {f : ℕ}
@@ -72,7 +65,7 @@ theorem exists_prime_mem_perfectCore_P0
   obtain ⟨R, -, -, -, hMP, hsimple, -⟩ := levi_package σ fa0 hU
     (CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four hL4)
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2)
-      ↥(orbitField TwistTag.D4 K σ.toRingHom fa0)) := isSimpleGroup_specialLinear_two_charTwo hL4
+      ↥(orbitField TwistTag.D4 K σ.toRingHom fa0)) := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo hL4
   have hRinj : Function.Injective R := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal R.ker with h | h
     · exact (MonoidHom.ker_eq_bot_iff R).mp h

@@ -159,3 +159,16 @@ theorem wordGL_mem_Nvis : ∀ (w : List ℕ), (∀ g ∈ w, 1 ≤ g ∧ g < 15) 
 theorem frameRep_zero : frameRep 0 = twoΩCls := dec_seed
 
 end CFSG.Monster.VisCert
+
+end
+
+namespace CFSG.Monster.Schur
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.VisCert
+
+public theorem kGenN_eq {j : ℕ} (hj : j < 15) : kGenN j = kGen ⟨j, hj⟩ := by
+  simp [kGenN, hj]
+
+end CFSG.Monster.Schur

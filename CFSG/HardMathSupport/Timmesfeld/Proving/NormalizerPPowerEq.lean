@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6_Normalizes
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -18,7 +19,7 @@ theorem normalizes_of_pPower_noncentral_elt {X : Type} [Group X] [Finite X] {p :
   by_contra hyn
   have hLc := i116n_isComponentOf_of_glaPComponent hO hL
   have hL' : IsComponentOf (GLBConj y L) ⊤ :=
-    CFSG.Quasithin.F918V5G.isComponentOf_map_conj hLc (m := y⁻¹) trivial
+    CGT.Foote82.BranchAAux.isComponentOf_conj hLc (g := y⁻¹) trivial
   rcases CFSG.Quasithin.F918V5G.isComponentOf_eq_or_commute hLc hL' with h | hcomm
   · exact hyn (mem_normalizer_iff_gLBConj_eq.2 h.symm)
   · set x' : X := y⁻¹ * x * y with hx'

@@ -19,11 +19,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 section Orders
 
-theorem card_eq_of_isSporadic1522 {X : Type} [Group X] {s : TauCeti.SporadicName} {n : ℕ}
-    (hn : Nat.card (NativeSporadic.Carrier s) = n) (h : IsSporadic s X) : Nat.card X = n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, hn]
-
 theorem not_isSporadic_quotient1522 {L : Type} [Group L] (N : Subgroup L) [N.Normal]
     (hL : Nat.card L = 7920) {s : TauCeti.SporadicName} {n : ℕ}
     (hn : Nat.card (NativeSporadic.Carrier s) = n) (hlt : 7920 < n) : ¬ IsSporadic s (L ⧸ N) := by
@@ -32,11 +27,6 @@ theorem not_isSporadic_quotient1522 {L : Type} [Group L] (N : Subgroup L) [N.Nor
   have h2 : Nat.card (L ⧸ N) ∣ Nat.card L := N.index_dvd_card
   rw [h1, hL] at h2
   exact absurd (Nat.le_of_dvd (by norm_num) h2) (by omega)
-
-theorem card_nativeM23_1522
-    : Nat.card NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans CFSG.M23.M23Group.card_M23
 
 theorem card_statedSL_two1522 (n : ℕ) [NeZero n] (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = 2) : Nat.card (StatedSL n K) = ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
@@ -153,7 +143,7 @@ theorem m11TypesDisjoint1522_of_orders
         (s := .M12) (CFSG.Sporadic.Mathieu.card_M12) (by norm_num) h
     · exact not_isSporadic_quotient1522 (Subgroup.center ↥L) h7920
         (s := .M22) (CFSG.Sporadic.Mathieu.card_M22) (by norm_num) h
-    · exact not_isSporadic_quotient1522 (Subgroup.center ↥L) h7920 (s := .M23) card_nativeM23_1522
+    · exact not_isSporadic_quotient1522 (Subgroup.center ↥L) h7920 (s := .M23) Sporadic.Schreier.m23_card
         (by norm_num) h
     · exact not_isSporadic_quotient1522 (Subgroup.center ↥L) h7920
         (s := .M24) (CFSG.Sporadic.Mathieu.card_M24) (by norm_num) h
@@ -169,3 +159,11 @@ theorem m11TypesDisjoint1522_of_orders
       simp [Fin.prod_univ_five]
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Blueprint
+open CFSG.Quasithin
+
+end CFSG.Quasithin.H13

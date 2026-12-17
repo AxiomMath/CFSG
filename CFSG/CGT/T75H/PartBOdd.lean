@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.T75H.PartBFrattini
 public import CFSG.CGT.T75H.CoprimeFour
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,20 +32,6 @@ structure OddAct (N : Subgroup G) (ℓ α β : G) : Prop where
 
 @[expose] def Jc (N : Subgroup G) (ℓ γ : G) : Set G :=
   {j | j ∈ invertedSet N ℓ ∧ γ * j = j * γ}
-
-theorem conj_mem_closure_of {S : Set G} {x : G} (hS : ∀ s ∈ S, x * s * x⁻¹ ∈ Subgroup.closure S)
-    {m : G} (hm : m ∈ Subgroup.closure S) : x * m * x⁻¹ ∈ Subgroup.closure S := by
-  induction hm using Subgroup.closure_induction with
-  | mem s hs => exact hS s hs
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    have : x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ha
 
 section Bridge
 
@@ -148,17 +136,6 @@ theorem conj_mem_invertedSet {N : Subgroup G} {ℓ x j : G} (hxℓ : ℓ * x = x
     _ = x * (ℓ * j * ℓ⁻¹) * x⁻¹ := by group
     _ = (x * j * x⁻¹)⁻¹ := by rw [hj.2]; group
 
-theorem mem_normalizer_of_invol {K : Subgroup G} {t : G} (htt : t * t = 1)
-    (h : ∀ k ∈ K, t * k * t⁻¹ ∈ K) : t ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h k, fun hk => ?_⟩
-  have := h _ hk
-  have e : t * (t * k * t⁻¹) * t⁻¹ = k := by
-    calc t * (t * k * t⁻¹) * t⁻¹ = (t * t) * k * (t * t)⁻¹ := by group
-      _ = k := by rw [htt]; group
-  rwa [e] at this
-
 theorem Jc_inv {N : Subgroup G} {ℓ γ j : G} (hj : j ∈ Jc N ℓ γ) : j⁻¹ ∈ Jc N ℓ γ := by
   refine ⟨invertedSet_inv hj.1, ?_⟩
   have h1 : γ * j = j * γ := hj.2
@@ -202,15 +179,15 @@ theorem closure_inverted_eq (h : OddAct N ℓ α β) :
     have hModd : Odd (Nat.card M) := h.odd_card_of_le hMN
     have hJM : invertedSet N ℓ ⊆ M := Subgroup.subset_closure
     have hMℓ : ∀ m ∈ M, ℓ * m * ℓ⁻¹ ∈ M := fun m hm =>
-      conj_mem_closure_of (fun j hj => by
+      fiveInv_conj_closure (fun j hj => by
         have hinv : ℓ * j * ℓ⁻¹ = j⁻¹ := hj.2
         rw [hinv]
         exact Subgroup.inv_mem _ (hJM hj)) hm
     have hMα : ∀ m ∈ M, α * m * α⁻¹ ∈ M := fun m hm =>
-      conj_mem_closure_of (fun j hj =>
+      fiveInv_conj_closure (fun j hj =>
         hJM (conj_mem_invertedSet h.comm_ℓα h.normα hj)) hm
     have hMβ : ∀ m ∈ M, β * m * β⁻¹ ∈ M := fun m hm =>
-      conj_mem_closure_of (fun j hj =>
+      fiveInv_conj_closure (fun j hj =>
         hJM (conj_mem_invertedSet h.comm_ℓβ h.normβ hj)) hm
     have hBW := le_sup_fixed_of_commuting_involutions hModd h.αα h.ββ h.comm_αβ h.α1 h.β1
       h.αβ hMα hMβ
@@ -223,7 +200,7 @@ theorem closure_inverted_eq (h : OddAct N ℓ α β) :
       · exact hJM (hJcX _ hj)
       · exact hJM (hJcX _ hj)
     have hXℓ : ∀ x ∈ X, ℓ * x * ℓ⁻¹ ∈ X := fun x hx =>
-      conj_mem_closure_of (fun j hj => by
+      fiveInv_conj_closure (fun j hj => by
         have hinv : ℓ * j * ℓ⁻¹ = j⁻¹ := by
           rcases hj with (hj | hj) | hj <;> exact hj.1.2
         rw [hinv]
@@ -255,7 +232,7 @@ theorem closure_inverted_eq (h : OddAct N ℓ α β) :
           _ = (ℓ * γ) * k * ℓ⁻¹ := by group
           _ = (γ * ℓ) * k * ℓ⁻¹ := by rw [hγℓ]
           _ = γ * (ℓ * k * ℓ⁻¹) := by group
-      have hnorm : ℓ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_invol h.ℓℓ hKℓ
+      have hnorm : ℓ ∈ Subgroup.normalizer (K : Set G) := normalizer_of_stable h.ℓℓ hKℓ
       have hdec := (CFSG.ABGLocalTools.odd_fixed_mul_inverted hKodd h.orderOf_ℓ hnorm).1
       have hcmem : c ∈ (K : Set G) := hc
       rw [hdec] at hcmem
@@ -339,12 +316,12 @@ theorem closure_Jc_split (hN : IsPGroup 3 N) (hℓℓ : ℓ * ℓ = 1) (hℓ1 : 
   have hJcN : Jc N ℓ e ⊆ (N : Set G) := fun j hj => hj.1.1
   have hN'N : N' ≤ N := (Subgroup.closure_le N).2 hJcN
   have hN'ℓ : ∀ n ∈ N', ℓ * n * ℓ⁻¹ ∈ N' := fun n hn =>
-    conj_mem_closure_of (fun j hj => by
+    fiveInv_conj_closure (fun j hj => by
       have : ℓ * j * ℓ⁻¹ = j⁻¹ := hj.1.2
       rw [this]
       exact Subgroup.inv_mem _ (Subgroup.subset_closure hj)) hn
   have hN'f : ∀ n ∈ N', f * n * f⁻¹ ∈ N' := fun n hn =>
-    conj_mem_closure_of (fun j hj => by
+    fiveInv_conj_closure (fun j hj => by
       refine Subgroup.subset_closure ⟨conj_mem_invertedSet hfℓ hNf hj.1, ?_⟩
       have hej : e * j = j * e := hj.2
       have hfe : f * e = e * f := hef.symm

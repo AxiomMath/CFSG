@@ -18,7 +18,7 @@ variable {Y : Type} [Group Y]
 
 theorem J_pSimple {K : Subgroup Y} (π : ↥K ≃* alternatingGroup (Fin 10))
     {σ : alternatingGroup (Fin 10)}
-    (hσc : ((σ : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).support.card = 3)
+    (hσc : ((σ : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).supportFinset.card = 3)
     {J : Subgroup Y}
     (hJ : J = ((altFix (σ : Equiv.Perm (Fin 10))).comap π.toMonoidHom).map K.subtype) :
     GLAPPrimeCore 3 ↥J = ⊥ ∧ Nonempty (↥J ⧸ Subgroup.center ↥J ≃* alternatingGroup (Fin 7)) ∧

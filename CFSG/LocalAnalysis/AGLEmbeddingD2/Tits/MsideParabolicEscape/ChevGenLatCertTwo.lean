@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenLatCert
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParC4Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -222,7 +223,7 @@ theorem twoParLat_of_latCert {A : Subgroup (Perm (Fin n))} (c : LatCert (Perm (F
     intro g hg
     have hgA : g ∈ A := hLA (Subgroup.subset_closure hg)
     have hgP : (⟨g, hgA⟩ : ↥A) ∈ P := Subgroup.mem_subgroupOf.2 (Subgroup.subset_closure hg)
-    obtain ⟨j, hj⟩ := exists_orderOf_two_pow (hexp g hg)
+    obtain ⟨j, hj⟩ := RankThree.PartOne.TCF.exists_orderOf_two_pow (hexp g hg)
     refine ⟨⟨g, hgA⟩, Subgroup.subset_closure ⟨hgP, j, ?_⟩, rfl⟩
     rw [← hj, ← Subgroup.orderOf_coe]
   have hP1p := hpElt L₁ hL1A hexp1

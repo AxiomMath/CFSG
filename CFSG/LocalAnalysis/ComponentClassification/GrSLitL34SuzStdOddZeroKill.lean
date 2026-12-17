@@ -17,16 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem map_mulAut_mul {Y : Type} [Group Y] (H : Subgroup Y) (A B : MulAut Y) :
-    H.map (A * B).toMonoidHom = (H.map B.toMonoidHom).map A.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private theorem isComponent_map_conj {Y : Type} [Group Y] {L : Subgroup Y}
-    (hL : IsComponent L) (y : Y) :
-    IsComponent (L.map (MulAut.conj y).toMonoidHom) :=
-  CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj y) hL
-
 private theorem map_conj_eq_of_commute {Y : Type} [Group Y] [Finite Y] {D : Subgroup Y} {y : Y}
     (hy : ∀ d ∈ D, d * y = y * d) :
     D.map (MulAut.conj y).toMonoidHom = D := by
@@ -57,8 +47,8 @@ private theorem conj_pair_images {Y : Type} [Group Y] [Finite Y] {D L M : Subgro
     rw [hmap]
     intro hbot
     exact hL' ((Subgroup.map_eq_bot_iff_of_injective (⁅D,L'⁆) (MulAut.conj y).injective).mp hbot)
-  exact ⟨(hchar _ (isComponent_map_conj hL y)).mp (key L ((hchar L hL).mpr (Or.inl rfl))),
-    (hchar _ (isComponent_map_conj hM y)).mp (key M ((hchar M hM).mpr (Or.inr rfl)))⟩
+  exact ⟨(hchar _ (RankThree.PartTwo.Sec4.dmr_conj_isComponent hL y)).mp (key L ((hchar L hL).mpr (Or.inl rfl))),
+    (hchar _ (RankThree.PartTwo.Sec4.dmr_conj_isComponent hM y)).mp (key M ((hchar M hM).mpr (Or.inr rfl)))⟩
 
 private theorem map_eq_of_fixes {Y : Type} [Group Y] {A : MulAut Y} {L M : Subgroup Y}
     (hLM : L ≠ M) (hA : L.map A.toMonoidHom = L)
@@ -79,13 +69,13 @@ private theorem map_inv_eq_of_fixes {Y : Type} [Group Y] {A : MulAut Y} {L M : S
     L.map (A⁻¹).toMonoidHom = L ∧ M.map (A⁻¹).toMonoidHom = M := by
   constructor
   · refine Subgroup.map_injective (f := A.toMonoidHom) A.injective ?_
-    rw [← map_mulAut_mul]
+    rw [← LocalAnalysis.RankThreeTheoremC.map_mul_aut]
     rw [show A * A⁻¹ = 1 by simp]
     rw [hL]
     change L.map (MonoidHom.id Y) = L
     rw [Subgroup.map_id]
   · refine Subgroup.map_injective (f := A.toMonoidHom) A.injective ?_
-    rw [← map_mulAut_mul]
+    rw [← LocalAnalysis.RankThreeTheoremC.map_mul_aut]
     rw [show A * A⁻¹ = 1 by simp]
     rw [hM]
     change M.map (MonoidHom.id Y) = M
@@ -96,13 +86,13 @@ private theorem map_inv_eq_of_swaps {Y : Type} [Group Y] {A : MulAut Y} {L M : S
     L.map (A⁻¹).toMonoidHom = M ∧ M.map (A⁻¹).toMonoidHom = L := by
   constructor
   · refine Subgroup.map_injective (f := A.toMonoidHom) A.injective ?_
-    rw [← map_mulAut_mul]
+    rw [← LocalAnalysis.RankThreeTheoremC.map_mul_aut]
     rw [show A * A⁻¹ = 1 by simp]
     rw [hM]
     change L.map (MonoidHom.id Y) = L
     rw [Subgroup.map_id]
   · refine Subgroup.map_injective (f := A.toMonoidHom) A.injective ?_
-    rw [← map_mulAut_mul]
+    rw [← LocalAnalysis.RankThreeTheoremC.map_mul_aut]
     rw [show A * A⁻¹ = 1 by simp]
     rw [hL]
     change M.map (MonoidHom.id Y) = M
@@ -121,7 +111,7 @@ private theorem map_conj_commutatorElement_eq {Y : Type} [Group Y] {L M : Subgro
     congr 1
     rw [commutatorElement_def, map_mul MulAut.conj, map_mul MulAut.conj,
       map_mul MulAut.conj, map_inv, map_inv]
-  rw [hcomm, map_mulAut_mul, map_mulAut_mul, map_mulAut_mul]
+  rw [hcomm, LocalAnalysis.RankThreeTheoremC.map_mul_aut, LocalAnalysis.RankThreeTheoremC.map_mul_aut, LocalAnalysis.RankThreeTheoremC.map_mul_aut]
   rcases hu with hA | hA <;> rcases hv with hB | hB
   · have hMA := map_eq_of_fixes hLM hA hu'
     have hAi := map_inv_eq_of_fixes hA hMA
@@ -181,7 +171,7 @@ theorem false_of_l34ZeroSwappedBar_of_mem_commutator {x b : G}
   let π : ↥Cb →* (↥Cb ⧸ O) := QuotientGroup.mk' O
   let Yx : Subgroup ↥Cb := Y.subgroupOf Cb
   let Lx : Subgroup (↥Cb ⧸ O) := L.map (MulAut.conj (π ⟨x, hxb⟩)).toMonoidHom
-  have hLxcomp : IsComponent Lx := isComponent_map_conj hLcomp _
+  have hLxcomp : IsComponent Lx := RankThree.PartTwo.Sec4.dmr_conj_isComponent hLcomp _
   have hLM : L ≠ Lx := fun h' => hLne h'.symm
   have hcent : ∀ h' ∈ Yx.map π, ∀ d ∈ (P.subgroupOf Cb).map π, d * h' = h' * d := by
     rintro _ ⟨u, hu, rfl⟩ d hd
@@ -192,7 +182,7 @@ theorem false_of_l34ZeroSwappedBar_of_mem_commutator {x b : G}
   have hxX : x ∈ Cb := hYb hxYmem
   have hxYx : (⟨x, hxX⟩ : ↥Cb) ∈ ⁅Yx, Yx⁆ := by
     change (⟨x, hxX⟩ : ↥Cb) ∈ ⁅Y.subgroupOf Cb, Y.subgroupOf Cb⁆
-    rw [CFSG.GroupTheory.commutator_subgroupOf_eq hYb hYb]
+    rw [qd46_commutator_subgroupOf hYb hYb]
     exact hxY
   have hxH : π ⟨x, hxX⟩ ∈ ⁅Yx.map π, Yx.map π⁆ := by
     have h := Subgroup.mem_map_of_mem π hxYx
@@ -337,7 +327,7 @@ private theorem false_of_isComponent_fixed {x b v : G} {hxb : x ∈ centralizer 
   let Lx : Subgroup (↥Cb ⧸ O) := L.map (MulAut.conj (π ⟨x, hxb⟩)).toMonoidHom
   let vX : ↥Cb := ⟨v, hvX⟩
   let vbar : ↥Cb ⧸ O := π vX
-  have hLxcomp : IsComponent Lx := isComponent_map_conj (Y := ↥Cb ⧸ O) hLcomp _
+  have hLxcomp : IsComponent Lx := RankThree.PartTwo.Sec4.dmr_conj_isComponent (A := ↥Cb ⧸ O) hLcomp _
   have hvfix' : L.map (MulAut.conj vbar).toMonoidHom = L := hvfix
   let Cg : Subgroup G := Cb ⊓ centralizer ({v} : Set G)
   have hPcompCg : IsComponent (P.subgroupOf Cg) :=
@@ -357,7 +347,7 @@ private theorem false_of_isComponent_fixed {x b v : G} {hxb : x ∈ centralizer 
           simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy).eq)⟩
   have hPcompCx : IsComponent ((P.subgroupOf Cb).subgroupOf Cx) := by
     have h :=
-      (CFSG.GH74.E2.isComponent_subgroupOf_iff (K := P) (M := Cg) (H := Cb) inf_le_left).2 hPcompCg
+      (GH74.GLS.LU.Local.isComponent_subgroupOf_iff' (K := P) (M := Cg) (H := Cb) inf_le_left).2 hPcompCg
     rwa [hCx] at h
   have hvX2 : vX ^ 2 = 1 := by
     rw [pow_two]
@@ -408,7 +398,7 @@ theorem false_of_l34ZeroSwappedBar_of_four {x b : G} {hxb : x ∈ centralizer ({
   let O : Subgroup ↥Cb := pPrimeCore 2 ↥Cb
   let π : ↥Cb →* (↥Cb ⧸ O) := QuotientGroup.mk' O
   let Lx : Subgroup (↥Cb ⧸ O) := L.map (MulAut.conj (π ⟨x, hxb⟩)).toMonoidHom
-  have hLxcomp : IsComponent Lx := isComponent_map_conj (Y := ↥Cb ⧸ O) hLcomp _
+  have hLxcomp : IsComponent Lx := RankThree.PartTwo.Sec4.dmr_conj_isComponent (A := ↥Cb ⧸ O) hLcomp _
   have hLM : L ≠ Lx := fun h' => hLne h'.symm
   have hUne : U ≠ ⊥ := by
     intro hbot
@@ -456,7 +446,7 @@ theorem false_of_l34ZeroSwappedBar_of_four {x b : G} {hxb : x ∈ centralizer ({
       have hac2 : (aG * c) * (aG * c) = 1 := hU2 (aG * c) hacU
       have hvfix : L.map (MulAut.conj (π ⟨aG * c, hacX⟩)).toMonoidHom = L := by
         have hprod : (⟨aG * c, hacX⟩ : ↥Cb) = ⟨aG, haX⟩ * ⟨c, hcX⟩ := rfl
-        rw [hprod, map_mul, map_mul MulAut.conj, map_mulAut_mul, hpc_swap]
+        rw [hprod, map_mul, map_mul MulAut.conj, LocalAnalysis.RankThreeTheoremC.map_mul_aut, hpc_swap]
         exact hpa.2.resolve_right fun hcon =>
           hLM (Subgroup.map_injective (f := (MulAut.conj (π ⟨aG, haX⟩)).toMonoidHom)
             (MulAut.conj (π ⟨aG, haX⟩)).injective (hpa_swap.trans hcon.symm))

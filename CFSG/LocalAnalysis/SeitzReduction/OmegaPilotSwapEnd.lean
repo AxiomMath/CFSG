@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapParam
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapFamily
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNotLongRoot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -52,7 +56,7 @@ theorem isSimpleGroup_modelToG {H : Subgroup P} (hH : IsSimpleGroup H) :
 
 theorem center_modelToG_eq_bot {H : Subgroup P} (hH : center H = ⊥) :
     center (modelToG e H) = ⊥ :=
-  F4Pilot.center_eq_bot_congr (UnitaryPilot.modelToGEquiv e H) hH
+  center_eq_bot_congr (UnitaryPilot.modelToGEquiv e H) hH
 
 theorem exists_ne_one_mem_modelToG {H₁ H₂ H₃ : Subgroup P}
     (h : ∃ x : P, x ≠ 1 ∧ x ∈ H₁ ∧ x ∈ H₂ ∧ x ∈ H₃) :
@@ -64,21 +68,6 @@ theorem exists_ne_one_mem_modelToG {H₁ H₂ H₃ : Subgroup P}
   rw [← e.apply_symm_apply x, h', map_one]
 
 end Transport
-
-theorem commutator_eq_self_of_isQuasisimple_open {Y : Type*} [Group Y] {D : Subgroup Y}
-    (h : CFSG.Open.IsQuasisimple D) : ⁅D, D⁆ = D := by
-  have : Group.IsPerfect D := ⟨h.1⟩
-  exact isPerfect_iff.mp this
-
-theorem exists_ne_ne_fin {n : ℕ} (hn : 3 ≤ n) (i j : Fin n) : ∃ k : Fin n, k ≠ i ∧ k ≠ j := by
-  classical
-  obtain ⟨k, -, hk⟩ : ∃ k ∈ (Finset.univ : Finset (Fin n)), k ∉ ({i, j} : Finset (Fin n)) :=
-    Finset.exists_mem_notMem_of_card_lt_card (by
-      have h := Finset.card_insert_le i ({j} : Finset (Fin n))
-      rw [Finset.card_singleton] at h
-      rw [Finset.card_univ, Fintype.card_fin]
-      omega)
-  exact ⟨k, fun h => hk (by simp [h]), fun h => hk (by simp [h])⟩
 
 section TorusPerp
 
@@ -199,9 +188,9 @@ theorem false_of_swapCase_omega_minus (hset : SeitzSetting G L) {f : ℕ}
     (hP : SwapPairExclusion
       (matrixProjectiveDerived (coordinateQuadMinus n K (one_le_of_five_le hn) b c))) :
     False := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   set X : Fin (n - 1) → Subgroup G :=
     fun k => modelToG e (minusPairTorus (K := K) (one_le_of_five_le hn) b c k) with hXdef
   set D : Fin (n - 1) → Subgroup G :=
@@ -231,7 +220,7 @@ theorem false_of_swapCase_omega_minus (hset : SeitzSetting G L) {f : ℕ}
     (fun a a' h => UnitaryPilot.modelToG_mono e (minusPairTorus_le_minusPairPerp _ b c h))
     (fun a a' h => by rw [hO']; exact isSimpleGroup_modelToG e (hO.isSimpleGroup a a' h))
     (fun a a' h => by rw [hO']; exact center_modelToG_eq_bot e (hO.center_eq_bot a a' h))
-    (exists_ne_ne_fin (by omega))
+    (exists_ne_ne (by omega))
     (fun a a' a'' h1 h2 h3 => by
       rw [hO', hO', ← UnitaryPilot.modelToG_sup]
       exact UnitaryPilot.modelToG_mono e (hO.le_sup a a' a'' h1 h2 h3))
@@ -264,7 +253,7 @@ theorem false_of_swapRow_omega_minus (hset : SeitzSetting G L) {f : ℕ}
     (hP : SwapPairExclusion
       (matrixProjectiveDerived (coordinateQuadMinus n K (one_le_of_five_le hn) b c))) :
     False := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   refine false_of_swapCase_omega_minus hset hKc hq hn hirr e ht hKt (m := m) (f' := f')
     (fun k htX => ?_) hO hP
   obtain ⟨hcomp, -, -⟩ := neighbour_standard_minusPairTorus_of_seitzSetting hset hKc hq hn hirr
@@ -274,7 +263,7 @@ theorem false_of_swapRow_omega_minus (hset : SeitzSetting G L) {f : ℕ}
       (modelToG e (minusPairTorus (K := K) (one_le_of_five_le hn) b c k) : Set G)))
         ⟨t, htX⟩) ^ 2 = 1 := by
     rw [← map_pow, sq, LinearPilot.mk_mul_mk_eq_one ht htX, map_one]
-  exact swapCase_of_neighbourOvergroupOmega hs (commutator_eq_self_of_isQuasisimple_open hcomp.2.2)
+  exact swapCase_of_neighbourOvergroupOmega hs (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2)
     (ne_bot_of_isQuasisimple hcomp.2.2) (hHR8 k htX) hr
 
 end Minus

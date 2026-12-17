@@ -12,8 +12,6 @@ import CFSG.GroupTheory.Fitting.LayerTopBot
 import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
-import CFSG.OddTranspositions.AlmostSimple
-import CFSG.OddTranspositions.Disconnected
 import CFSG.OddTranspositions.TheoremTwo.ImageConnected
 import CFSG.OddTranspositions.WreathQuotient
 import CFSG.Sporadic.Th.Max3.Data
@@ -32,7 +30,7 @@ variable {G : Type} [Group G] [Finite G] {D : Set G}
 private theorem odd_orderOf_of_mem_rBlock {ε : Set G} {x : G} (hx : x ∈ rBlock D ε) :
     Odd (orderOf x) := by
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  have h := (CFSG.ABGLocalTools.odd_card_oddCore (H := Halpha D ε)).of_dvd_nat
+  have h := (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := Halpha D ε)).of_dvd_nat
     (Subgroup.orderOf_dvd_natCard _ hy)
   simpa [Subgroup.orderOf_coe] using h
 

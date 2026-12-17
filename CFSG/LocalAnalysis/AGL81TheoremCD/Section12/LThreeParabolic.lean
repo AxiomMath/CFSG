@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieLinCent
 public import CFSG.GroupTheory.PCore.CommutingBalance
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenRankTwoSL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,14 +41,6 @@ private theorem isSylowOf_map_mulEquiv {A B : Type*} [Group A] [Group B] [Finite
   have hindex : (P.map e.toMonoidHom).index = P.index := by
     simp
   rwa [hindex]
-
-private theorem exists_sylow_eq_of_isSylowOf_top {A : Type*} [Group A] [Finite A] {p : ℕ}
-    [Fact p.Prime] {P : Subgroup A} (hP : CFSG.ABGLocalTools.IsSylowOf p P ⊤) :
-    ∃ T : Sylow p A, (T : Subgroup A) = P := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff] at hP
-  obtain ⟨-, hpg, hdvd⟩ := hP
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hpg.toSylow hdvd, IsPGroup.toSylow_coe hpg hdvd⟩
 
 private theorem isMaxParabolicP_projStabilizer_flagSpace {p d : ℕ} [Fact p.Prime]
     (hd : 1 ≤ d) (hdn : d < 3) :
@@ -205,7 +198,7 @@ private theorem isMaxParabolicP_top_of_sylowNormalizer_le {p d : ℕ} [Fact p.Pr
     CFSG.GH74.GLS.Stage2.Signalizer.IsMaxParabolicP p
       (⊤ : Subgroup (LinearFlag.projectiveSL 3 (ZMod p))) Y := by
   classical
-  obtain ⟨T, hT⟩ := exists_sylow_eq_of_isSylowOf_top hU
+  obtain ⟨T, hT⟩ := RankThree.PartTwo.Sec9.exists_sylow_coe_eq hU
   have hnorm : Subgroup.normalizer (T : Set (LinearFlag.projectiveSL 3 (ZMod p))) ≤ Y := by
     change Subgroup.normalizer ((T : Subgroup (LinearFlag.projectiveSL 3 (ZMod p))) :
       Set (LinearFlag.projectiveSL 3 (ZMod p))) ≤ Y
@@ -292,7 +285,7 @@ private theorem radical_sub_one_sq {p d : ℕ} [Fact p.Prime]
     ((g : Matrix (Fin 3) (Fin 3) (ZMod p)) - 1) *
       ((g : Matrix (Fin 3) (Fin 3) (ZMod p)) - 1) = 0 := by
   obtain ⟨hg1, hg2⟩ := hg
-  refine CFSG.QuasithinUnique.B113Lie.Lin.matrix_eq_of_mulVec ?_
+  refine matrix_eq_of_forall_mulVec ?_
   intro v
   rw [← Matrix.mulVec_mulVec, Matrix.zero_mulVec]
   have hmem : ((g : Matrix (Fin 3) (Fin 3) (ZMod p)) - 1) *ᵥ v ∈
@@ -420,7 +413,7 @@ private theorem centralizer_pCore_le_projStabilizer_flagSpace {p d : ℕ} [Fact 
         (Subgroup.centralizer (CFSG.GH74.GLS.Bg.Op p P :
           Set (LinearFlag.projectiveSL 3 (ZMod p)))).subgroupOf P := by
       rw [← CFSG.GH74.GLS.Stage2.Signalizer.Odd87.CentralQuotient.Op_subgroupOf]
-      exact CFSG.centralizer_subgroupOf_eq _ _
+      exact l937z_df_centralizer_subgroupOf _ _
         (CFSG.GH74.GLS.Stage2.Signalizer.Odd87.CentralQuotient.Op_le P)
     rw [hcent] at hx
     exact Subgroup.mem_subgroupOf.mp hx

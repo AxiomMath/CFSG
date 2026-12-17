@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146G2
 public import CFSG.Quasithin.EmptyFaithful.S146A2
 public import CFSG.Quasithin.EmptyFaithful.S146G1
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,7 +35,7 @@ theorem IsRedCE.le_oTwoPIn {T M H PQ : Subgroup G} {p : ℕ} (h : IsRedCE T M H 
     rw [← hzw, ← map_pow]
     exact h1
   have hWle : (PQ.subgroupOf H).map π ≤ CFSG.pCore p (OTwoQuot H) :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hWn hWp
+    SteinbergCC.le_pCore_of_normal_of_isPGroup hWn hWp
   intro x hx
   exact mem_oTwoPIn_of_mem_pCore (hPQH hx)
     (hWle (Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr hx)))
@@ -45,7 +46,7 @@ theorem IsRedCE.oTwoUpper_le_pq {T M H PQ : Subgroup G} {p : ℕ} (h : IsRedCE T
   have hTH : T ≤ H := h.isHTM.1.1
   refine oTwoUpper_le_of_pow_mem fun x hx => ?_
   rw [h.eq] at hx
-  exact exists_pow_mem_of_mem_sup_two hT2 (hTH.trans h.normal) hx
+  exact exists_two_pow_mem_of_mem_sup hT2 (hTH.trans h.normal) hx
 
 theorem stage14611H2_of (h2 : Stage1461Two) : Stage14611H2 := by
   intro G _ _ T M S H PQ p hred hmax hp3 H₀ H₁ H₂ t hdec u hu1 huZ hT₀u

@@ -63,9 +63,9 @@ theorem false_of_inverts {L : Subgroup (MulAut W)} (hcard : Nat.card W = 2 ^ 12)
     ext v
     constructor
     · intro hv
-      exact ⟨fun b hb => hv b (hB₀B hb), (HatA6.mem_fixV_zpowers_iff).2 (hv t htA)⟩
+      exact ⟨fun b hb => hv b (hB₀B hb), (Vol2.Ch10.SecB.KL7.mem_fixV_zp).2 (hv t htA)⟩
     · rintro ⟨hv0, hvt⟩ b hb
-      have hvt' : t v = v := (HatA6.mem_fixV_zpowers_iff).1 hvt
+      have hvt' : t v = v := (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 hvt
       by_cases hb0 : b ∈ B₀
       · exact hv0 b hb0
       · have ht22 : t * t = 1 := by rw [← pow_two]; exact hAe.2 t htA
@@ -116,7 +116,7 @@ theorem threeA7Exclusion2F_holds : ThreeA7Exclusion2F := by
   classical
   obtain ⟨e⟩ := he
   have hperf : Group.IsPerfect ↥L := hq.1
-  have hL : L ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hL : L ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
   have hV : ∀ w : W, w ^ 2 = 1 := fun w => by rw [pow_two]; exact hW w
   have hZodd : Odd (Nat.card (Subgroup.center ↥L)) := by
     by_contra hev
@@ -177,20 +177,20 @@ theorem threeA7Exclusion2F_holds : ThreeA7Exclusion2F := by
     have hinv : ∀ g ∈ L, ∀ u ∈ fixV (Subgroup.zpowers (zL : MulAut W)),
         g u ∈ fixV (Subgroup.zpowers (zL : MulAut W)) := by
       intro g hg u hu
-      rw [mem_fixV_zpowers] at hu ⊢
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hu ⊢
       have := congrArg (fun m : MulAut W => m u) (hzcomm ⟨g, hg⟩)
       simp only [MulAut.mul_apply] at this
       rw [← this, hu]
     rcases hirr.2 _ hinv with h | h
     · intro w hw
-      have hmem : w ∈ fixV (Subgroup.zpowers (zL : MulAut W)) := mem_fixV_zpowers.2 hw
+      have hmem : w ∈ fixV (Subgroup.zpowers (zL : MulAut W)) := Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 hw
       rw [h, Subgroup.mem_bot] at hmem
       exact hmem
     · exfalso
       apply hz1
       ext w
       have hmem : w ∈ fixV (Subgroup.zpowers (zL : MulAut W)) := by rw [h]; trivial
-      exact mem_fixV_zpowers.1 hmem
+      exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hmem
   have hker1 : ∀ g : ↥L, redHom L e g = 1 → g ∈ Subgroup.center ↥L := fun g hg =>
     (redHom_eq_one_iff L e g).1 hg
   have hZ3' : ∀ g ∈ Subgroup.center ↥L, g ^ 3 = 1 := by
@@ -207,7 +207,7 @@ theorem threeA7Exclusion2F_holds : ThreeA7Exclusion2F := by
   have hbig := card_gt_of_fusion hW hx5' hx1' hyx' (hzcomm x).symm (hzcomm y).symm hz3 hzf
   have h27 : (Nat.card ↥L).factorization 3 = 3 := by
     rw [hL7560, show (7560 : ℕ) = 3 ^ 3 * 280 from rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have h9 := card_mod_nine_of hperf h27 hcen hz3 hz1 hzf

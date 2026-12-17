@@ -30,6 +30,7 @@ import CFSG.LocalAnalysis.StandardType.GGF4ThreeSCCubeHolds
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrCoxOrder
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
 import CFSG.LocalAnalysis.StandardType.GGNSJoinJA2TBJ
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -109,7 +110,7 @@ theorem nsRestEnnolaLab_cases {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
   ·
     exact Or.inl ⟨_, _, _, _, _, GGTBTorRowAt.d (Or.inr ⟨ht, hpn, hodd⟩),
       Or.inl (Or.inr ⟨r, Equiv.refl _, by simp only at hr; omega,
-        (ggCoxeterMatrix_reindex_refl _).symm⟩), by simp only at hr ⊢; omega⟩
+        (ggBCDE_reindex_refl _).symm⟩), by simp only at hr ⊢; omega⟩
   ·
     simp only at ht hr3 hpn hn hr
     subst hn
@@ -117,7 +118,7 @@ theorem nsRestEnnolaLab_cases {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
     subst hp3
     rcases hr with rfl | rfl
     · refine Or.inl ⟨_, _, _, _, _, GGTBTorRowAt.aInd (Or.inr ht) (by decide : ¬ 3 ∣ 3 + 1) ?_,
-        Or.inl (Or.inl ⟨3, Equiv.refl _, le_rfl, (ggCoxeterMatrix_reindex_refl _).symm⟩), le_rfl⟩
+        Or.inl (Or.inl ⟨3, Equiv.refl _, le_rfl, (ggBCDE_reindex_refl _).symm⟩), le_rfl⟩
       simp [ggTorM, ht]
     · exact Or.inr ⟨ht, rfl, rfl, hpn⟩
   ·
@@ -128,15 +129,15 @@ theorem nsRestEnnolaLab_cases {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
   · rcases hE with ⟨ht, hr, hev, hpn⟩ | ⟨ht, hpn⟩ | ⟨ht, -⟩
     ·
       exact Or.inl ⟨_, _, _, _, _, GGTBTorRowAt.d (Or.inl ⟨ht, Or.inr ⟨hpn, hev⟩⟩),
-        Or.inl (Or.inr ⟨r, Equiv.refl _, hr, (ggCoxeterMatrix_reindex_refl _).symm⟩),
+        Or.inl (Or.inr ⟨r, Equiv.refl _, hr, (ggBCDE_reindex_refl _).symm⟩),
         by simp only at hr ⊢; omega⟩
     ·
       exact Or.inl ⟨_, _, _, _, _, GGTBTorRowAt.e7 ht (dvd_mul_of_dvd_right hpn _),
-        Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩)),
+        Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩)),
         by norm_num⟩
     ·
       exact Or.inl ⟨_, _, _, _, _, GGTBTorRowAt.e8Three ht hp3,
-        Or.inr (Or.inr (Or.inr ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩)),
+        Or.inr (Or.inr (Or.inr ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩)),
         by norm_num⟩
 
 theorem weylOfType_of_torData {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p.Prime]
@@ -252,7 +253,7 @@ theorem nsBaseFrame_twA5Three
     rw [pow_succ]
     exact ⟨2 ^ g, by omega⟩
   exact nsBaseFrame_of_torData hp (by norm_num) hBs hcfg.2.1.2.2.2 hN hodd hpq (ggIntCartan_A 5)
-    (Or.inl (Or.inl ⟨5, Equiv.refl _, by norm_num, (ggCoxeterMatrix_reindex_refl _).symm⟩))
+    (Or.inl (Or.inl ⟨5, Equiv.refl _, by norm_num, (ggBCDE_reindex_refl _).symm⟩))
     (by norm_num) hTor (orderOf_eq_prime (hBs.2 x hxBs) hS.2.2.1) hFix
 
 section Inputs

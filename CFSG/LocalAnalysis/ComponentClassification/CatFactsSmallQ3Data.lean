@@ -3,9 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3A8Data
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallIndexTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallNoNilp
-public import Certificates.Certificate2007
-public import Certificates.Certificate2013
-public import Certificates.Certificate2014
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.Census.CatFacts.C2014
 
 public section
 
@@ -79,7 +78,7 @@ noncomputable def q3Data {K₀ : Type} [Group K₀] (e : K₀ ≃* alternatingGr
           simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
             decide_eq_false_iff_not]
           exact ⟨hxo ▸ pow_orderOf_eq_one x, fun h1 => by rw [h1, orderOf_one] at hxo; omega⟩
-        obtain ⟨k, hk, hks⟩ := exists_conj_of_admCheck QA8_ok adm_ok
+        obtain ⟨k, hk, hks⟩ := exists_conj_of_admCheck QA8_ok CertificateChecks.KernelCatFacts.adm2014
           ((mem_elemsT QS8 QS8_ok s).2 hs) hs2 hsP hx5 (mem_centralizer_singleton_iff.1 hx.2)
         exact ⟨k, admConj_mem k hk, hks⟩
       L := QL8.originalSubgroup

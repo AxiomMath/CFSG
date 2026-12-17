@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E6EighteenHeE68
 public import CFSG.Quasithin.Background.E6EighteenC
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -167,7 +168,7 @@ theorem e618Stmt_of_heCtx
   have hV2 : IsPGroup 2 V := h.isPGroup_V
   have hUV : U ≤ V := hU.1
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   set H := Subgroup.centralizer (U : Set G) with hHdef
   set Q := T ⊓ Subgroup.centralizer (V : Set G) with hQdef
   have hLq : CFSG.IsQuasisimple ↥L := BenderBranch.isQuasisimple_of_isComponentIn hL
@@ -252,7 +253,7 @@ theorem e618Stmt_of_heCtx
     refine le_antisymm ?_ ?_
     · exact (CFSG.SectionRank.pRank_mono (by norm_num)
         (hLU'.trans (Subgroup.centralizer_le_normalizer _))).trans
-        ((A1b.pRank_le_evenRank Nat.prime_three (by norm_num)
+        ((RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num)
           ⟨U', hU'1, hV2.to_le hU'V, rfl⟩).trans h.qtke.2.2)
     · exact CFSG.SectionRank.le_pRank (by norm_num) hEL hE3 (by rw [hE9]; norm_num)
   have hq : QTKECore G := qtkeCore_of_cat h.nonabelian h.qtke
@@ -260,14 +261,14 @@ theorem e618Stmt_of_heCtx
       U' ⊓ CFSG.conjugate U' t ≠ ⊥ := by
     intro t ht
     refine ⟨inf_le_left.trans hU'V, fun h0 => ?_⟩
-    have h1 := mQuot_inf_le (U := U') (U' := CFSG.conjugate U' t) hV2
+    have h1 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U') (U' := CFSG.conjugate U' t) hV2
     rw [h0, mQuot_conjugate ht] at h1
     omega
   have hrank : ∀ t ∈ Subgroup.normalizer (V : Set G), CFSG.Open.pRank 3
       (Subgroup.centralizer ((U' ⊓ CFSG.conjugate U' t : Subgroup G) : Set G)) ≤ 2 := by
     intro t ht
     exact (CFSG.SectionRank.pRank_mono (by norm_num) (Subgroup.centralizer_le_normalizer _)).trans
-      ((A1b.pRank_le_evenRank Nat.prime_three (by norm_num)
+      ((RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num)
         ⟨_, (hU₁ t ht).2, hV2.to_le (hU₁ t ht).1, rfl⟩).trans h.qtke.2.2)
   have hcomp : ∀ t ∈ Subgroup.normalizer (V : Set G),
       IsComponentIn L (Subgroup.centralizer ((U' ⊓ CFSG.conjugate U' t : Subgroup G) : Set G)) := by
@@ -287,7 +288,7 @@ theorem e618Stmt_of_heCtx
       hVc _ (hU₁V hw) _ (hU'V hu)
     have hL2 : Id2519.IsTwoComponentIn L (H₁ ⊓ Subgroup.centralizer (U' : Set G)) := by
       rw [inf_eq_right.2 hCH₁]
-      exact Id2519.isTwoComponentIn_of_isComponentIn hLc' (two_dvd_card_of_isQuasisimple hLq)
+      exact Id2519.isTwoComponentIn_of_isComponentIn hLc' (E68Proof.two_dvd_card_of_quasisimple hLq)
     obtain ⟨K, hK2, hLK, hKn, -, hKq⟩ := hI31 G H₁ U' L hK1 hU'H₁ (hV2.to_le hU'V) hL2 hm3
     have hKc : IsComponentIn K H₁ := Id2519.isComponentIn_of_mem_cComp hK2.1 hKq
     have hU'NK : U' ≤ Subgroup.normalizer (K : Set G) :=
@@ -316,8 +317,8 @@ theorem e618Stmt_of_heCtx
     intro t ht
     have h1 := isComponentIn_conjugate'
       (hcomp t⁻¹ ((Subgroup.normalizer (V : Set G)).inv_mem ht)) t
-    rwa [BenderBranch.conjugate_inf, BenderBranch.conjugate_conjugate, inv_mul_cancel,
-      BenderBranch.conjugate_one, inf_comm (CFSG.conjugate U' t) U'] at h1
+    rwa [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel,
+      ComponentClassification.LiteratureLocal.conjugate_one', inf_comm (CFSG.conjugate U' t) U'] at h1
   have hnorm : ∀ t ∈ T, CFSG.conjugate L t = L := by
     intro t ht
     have htN : t ∈ Subgroup.normalizer (V : Set G) := h.normal ht
@@ -328,7 +329,7 @@ theorem e618Stmt_of_heCtx
     have hc' : L ≤ Subgroup.centralizer ((CFSG.conjugate L t : Subgroup G) : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc
     set Et := CFSG.conjugate E t with hEtdef
-    have hEtL : Et ≤ CFSG.conjugate L t := BenderBranch.conjugate_mono hEL t
+    have hEtL : Et ≤ CFSG.conjugate L t := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hEL t
     have hEt3 : IsElemAbelian 3 Et :=
       CFSG.SectionRank.isElemAbelian_map hE3 (MulAut.conj t⁻¹).toMonoidHom
     have hne' : ¬ Et ≤ E := by
@@ -337,16 +338,16 @@ theorem e618Stmt_of_heCtx
         le_inf (hle.trans hEL) (hEtL.trans (Subgroup.le_centralizer_iff.1 hc'))
       have h2 := Subgroup.card_le_of_le h1
       have h3 := card_inf_centralizer_le_card_center L
-      rw [hEtdef, BenderBranch.card_conjugate, hE9] at h2
+      rw [hEtdef, LocalAnalysis.GorensteinLyons.card_conjugate_wc, hE9] at h2
       rcases hLA7.2 with h4 | h4 <;> omega
     have h3 := three_le_pRank_of_commuting_E (p := 3) hc' (hcomp t htN).1 (hconjc t htN).1 hEL
       hEtL hE3 hEt3 (by rw [hE9]; norm_num) hne'
     have := hrank t htN
     omega
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := fun t ht =>
-    BenderBranch.conjugate_eq_iff_mem_normalizer.1 (hnorm t ht)
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 (hnorm t ht)
   have hTU' : T ≤ Subgroup.normalizer (U' : Set G) :=
-    B2F.le_normalizer_inf h.normal (B2F.le_normalizer_centralizer hTL)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.normal (B6.le_normalizer_centralizer hTL)
   exact hU'M (e6_13 h311 h hU'V hU'1 hU'Γ.2.2.2 hTU')
 
 end E6

@@ -3,6 +3,8 @@ module
 import CFSG.RankThree.Classical.EvenSurvivingScalarRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec17.Item17TailData
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,40 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section OmegaTwo
 
 variable {G : Type*} [Group G]
-
-theorem mul_pow_of_commutator_central {x y z : G} (hyx : y * x = x * y * z)
-    (hzx : z * x = x * z) (hzy : z * y = y * z) (n : ℕ) :
-    (x * y) ^ n = x ^ n * y ^ n * z ^ (∑ i ∈ Finset.range n, i) := by
-  have hz : ∀ m : ℕ, y ^ m * x = x * y ^ m * z ^ m := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      calc y ^ (m + 1) * x = y * (y ^ m * x) := by rw [pow_succ', mul_assoc]
-        _ = y * (x * y ^ m * z ^ m) := by rw [ih]
-        _ = (y * x) * y ^ m * z ^ m := by group
-        _ = x * y * z * y ^ m * z ^ m := by rw [hyx]
-        _ = x * y * (z * y ^ m) * z ^ m := by group
-        _ = x * y * (y ^ m * z) * z ^ m := by
-            rw [(Commute.pow_right (show Commute z y from hzy) m).eq]
-        _ = x * y ^ (m + 1) * z ^ (m + 1) := by rw [pow_succ', pow_succ']; group
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    set t := ∑ i ∈ Finset.range n, i with ht
-    have hzxt : Commute (z ^ t) x := Commute.pow_left hzx _
-    have hzyt : Commute (z ^ (n + t)) y := Commute.pow_left hzy _
-    rw [Finset.sum_range_succ, ← ht]
-    calc (x * y) ^ (n + 1) = (x * y) ^ n * (x * y) := pow_succ _ _
-      _ = x ^ n * y ^ n * z ^ t * (x * y) := by rw [ih]
-      _ = x ^ n * y ^ n * (z ^ t * x) * y := by group
-      _ = x ^ n * y ^ n * (x * z ^ t) * y := by rw [hzxt.eq]
-      _ = x ^ n * (y ^ n * x) * z ^ t * y := by group
-      _ = x ^ n * (x * y ^ n * z ^ n) * z ^ t * y := by rw [hz n]
-      _ = x ^ (n + 1) * y ^ n * z ^ (n + t) * y := by rw [pow_succ, pow_add]; group
-      _ = x ^ (n + 1) * y ^ n * (z ^ (n + t) * y) := by group
-      _ = x ^ (n + 1) * y ^ n * (y * z ^ (n + t)) := by rw [hzyt.eq]
-      _ = x ^ (n + 1) * y ^ (n + 1) * z ^ (t + n) := by rw [pow_succ, add_comm n t]; group
 
 theorem dvd_sum_range_id {p : ℕ} (hp : Odd p) : p ∣ ∑ i ∈ Finset.range p, i := by
   have h := Finset.sum_range_id_mul_two p
@@ -116,10 +84,6 @@ section Data
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L Y₀ Y₁ S : Subgroup G}
   {p : ℕ} {P : Subgroup G} {w : G} {Q : Subgroup G} {s : G}
 
-omit [Finite G] in
-theorem isElemAbelian_of_le {E F : Subgroup G} (hF : CFSG.Assembly.IsElemAbelian p F)
-    (hEF : E ≤ F) : CFSG.Assembly.IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hF hEF
-
 theorem inf_zpowers_eq_bot_of_prime {H : Subgroup G} {x : G} (hp : p.Prime) (hx : orderOf x = p)
     (hxH : x ∉ H) : H ⊓ Subgroup.zpowers x = ⊥ := by
   have hdvd : Nat.card (H ⊓ Subgroup.zpowers x : Subgroup G) ∣ p := by
@@ -159,7 +123,7 @@ theorem Sec17Y1.not_card_cube (h : Sec17Y1 G A c L Y₀ Y₁ S p P) {E : Subgrou
 omit [Finite G] in
 theorem yI_one (Y₁ : Subgroup G) (w : G) : yI Y₁ w 1 = Y₁ := by
   simp only [yI, Nat.sub_self, pow_zero]
-  exact map_conj_one Y₁
+  exact LieType.Steinberg.map_conj_one Y₁
 
 end Data
 

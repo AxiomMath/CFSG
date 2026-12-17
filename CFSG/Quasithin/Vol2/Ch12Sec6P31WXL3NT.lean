@@ -8,20 +8,6 @@ public section
 
 namespace CFSG.Quasithin.H13.P31X
 
-theorem l3_odd_of_three_dvd_two_pow_add_one {j : ℕ} (h : 3 ∣ 2 ^ j + 1) : Odd j := by
-  rcases Nat.even_or_odd j with ⟨k, hk⟩ | hodd
-  · exfalso
-    subst hk
-    have h4 : (2 : ℕ) ^ (k + k) = 4 ^ k := by
-      rw [← two_mul, pow_mul]
-      norm_num
-    have hmod : 4 ^ k % 3 = 1 := by
-      rw [Nat.pow_mod]
-      norm_num
-    rw [h4] at h
-    omega
-  · exact hodd
-
 theorem l3_not_dvd_two_pow_sub_one {n p j : ℕ} (hn : Even n) (_hp : p.Prime) (hp5 : 5 ≤ p)
     (hpn : p ∣ 2 ^ (n / 2) + 1) (hj : Odd j) : ¬ p ∣ 2 ^ j - 1 := by
   intro hdiv

@@ -63,7 +63,7 @@ theorem outer_inv_classes
       map_one]
     rfl
   obtain ⟨f, hf, hfB, hf2, -⟩ := M.exists_lift_inv e Out21.A6.tFrob_mem_autA6
-    AutA6.tFrob_mul_self AutA6.tFrob_not_mem_m10
+    CFSG.QuasithinUnique.A6Facts.tFrob_mul_self AutA6.tFrob_not_mem_m10
   obtain ⟨d, hd, hdB, hd2, -⟩ := M.exists_lift_inv e AutA6.dInv_mem_autA6
     AutA6.dInv_mul_self AutA6.dInv_not_mem_m10
   have hfd : ∀ y : M.GP, (y : G) ∉ M.GB → (y : G) * y = 1 →
@@ -74,13 +74,13 @@ theorem outer_inv_classes
     intro y hyB hy2
     obtain ⟨hA, h2, hm⟩ := hρinv y hyB hy2
     refine ⟨fun hs => ?_, fun hs => ?_⟩
-    · exact hclass y hyB hy2 _ Out21.A6.tFrob_mem_autA6 AutA6.tFrob_mul_self
+    · exact hclass y hyB hy2 _ Out21.A6.tFrob_mem_autA6 CFSG.QuasithinUnique.A6Facts.tFrob_mul_self
         AutA6.tFrob_not_mem_m10 f hf (AutA6.out_classes_s6 hA h2 hm hs)
     · exact hclass y hyB hy2 _ AutA6.dInv_mem_autA6 AutA6.dInv_mul_self
         AutA6.dInv_not_mem_m10 d hd (AutA6.out_classes_d hA h2 hm hs)
   have hx5 : A6Models.tAdd * A6Models.tSq * A6Models.tInv ∈ A6Models.psl29 :=
-    mul_mem (mul_mem Out21.A6.tAdd_mem_psl29 Out21.A6.tSq_mem_psl29) Out21.A6.tInv_mem_psl29
-  obtain ⟨y5, hy5GB, hy5o, hy5c, -⟩ := M.exists_comm_five_of_ρ e d hx5 x5_pow_five x5_ne_one
+    mul_mem (mul_mem Out21.A6.tAdd_mem_psl29 Out21.A6.tSq_mem_psl29) A6Fusion.tInv_mem
+  obtain ⟨y5, hy5GB, hy5o, hy5c, -⟩ := M.exists_comm_five_of_ρ e d hx5 CertificateChecks.Batch17010.x5_pow_five_2 CertificateChecks.Batch17010.x5_ne_one_3
     (by rw [hd]; exact AutA6.dInv_comm)
   have hdz : ¬ IsConj M.z d := M.not_isConj_z_of_comm_five hy5GB hy5o hy5c
   obtain ⟨hjH, hjK, hj2, -, hjz⟩ := M.jel_spec
@@ -426,10 +426,10 @@ theorem lemma_J27_10
   set Cs := Subgroup.centralizer ({s} : Set G)
   have hle : ruH M.T ⊓ Cs ≤ Cs := inf_le_right
   have hcard : Nat.card ((ruH M.T ⊓ Cs).subgroupOf Cs) = 2 ^ 8 := by
-    rw [card_subgroupOf_of_le hle, M.centralizer_H_eq hs hs1,
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hle, M.centralizer_H_eq hs hs1,
       M.card_centralizer_S (M.mem_S0.mp hs).1 (M.not_mem_V_of_S0 hs hs1)]
   have h8 : 2 ^ 8 ∣ Nat.card Cs := by
-    rw [← hcard, card_subgroupOf_of_le hle]
+    rw [← hcard, GH74.GLS.TwoThin.card_subgroupOf_eq hle]
     exact Subgroup.card_dvd_of_le hle
   have h9 := M.not_dvd_card_centralizer hs hs1
   have hfac : (Nat.card Cs).factorization 2 = 8 := by
@@ -444,3 +444,52 @@ theorem lemma_J27_10
 end RuDataM
 
 end CFSG.Quasithin.RuType
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_card_sH {G : Type} [Group G] [Finite G] (M : RuDataM G) {s : G}
+    (hs : s ∈ M.S0) (hs1 : s ≠ 1) :
+    Nat.card {x : G // IsConj s x ∧ x ∈ ruH M.T} = 960 := by
+  let _ : MulAction (ruH M.T) G := MulAction.compHom G ((MulAut.conj).comp (ruH M.T).subtype)
+  have hsmul : ∀ (l : ruH M.T) (x : G), l • x = (l : G) * x * (l : G)⁻¹ := fun _ _ => rfl
+  have hsH : s ∈ ruH M.T := M.S0_le_H hs
+  have horb : MulAction.orbit (ruH M.T) s = {u : G | IsConj s u ∧ u ∈ ruH M.T} := by
+    ext u
+    simp only [MulAction.mem_orbit_iff, hsmul]
+    show _ ↔ IsConj s u ∧ u ∈ ruH M.T
+    constructor
+    · rintro ⟨l, rfl⟩
+      exact ⟨isConj_iff.mpr ⟨l, rfl⟩, mul_mem (mul_mem l.2 hsH) (inv_mem l.2)⟩
+    · rintro ⟨hsu, huH⟩
+      obtain ⟨⟨h, hh, rfl⟩, -, -⟩ := M.lemma_J27_8 hs hs1 huH hsu
+      exact ⟨⟨h, hh⟩, rfl⟩
+  have hstab : MulAction.stabilizer (ruH M.T) s =
+      (ruH M.T ⊓ Subgroup.centralizer ({s} : Set G)).subgroupOf (ruH M.T) := by
+    ext l
+    rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
+      Subgroup.mem_centralizer_singleton_iff]
+    constructor
+    · intro h
+      refine ⟨l.2, ?_⟩
+      calc (l : G) * s = ((l : G) * s * (l : G)⁻¹) * l := by group
+        _ = s * (l : G) := by rw [h]
+    · rintro ⟨-, h⟩
+      calc (l : G) * s * (l : G)⁻¹ = s * (l : G) * (l : G)⁻¹ := by rw [h]
+        _ = s := by group
+  have hstabcard : Nat.card (MulAction.stabilizer (ruH M.T) s) = 2 ^ 8 := by
+    rw [hstab, GH74.GLS.TwoThin.card_subgroupOf_eq inf_le_left, M.centralizer_H_eq hs hs1,
+      M.card_centralizer_S (M.mem_S0.mp hs).1 (M.not_mem_V_of_S0 hs hs1)]
+  have hcard : Nat.card (MulAction.orbit (ruH M.T) s) = 960 := by
+    rw [Nat.card_congr (MulAction.orbitEquivQuotientStabilizer (ruH M.T) s)]
+    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
+      (MulAction.stabilizer (ruH M.T) s)
+    rw [hstabcard, M.toRuData.card_H] at h
+    omega
+  rw [← hcard, horb]
+  rfl
+
+end CFSG.ASVolI

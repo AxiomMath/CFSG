@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.PermCent.Sp6BTwin
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem layS7 : (((elemsC sp6CentQ2).drop (7 * 576)).take 576).all subP = true :
   decide +kernel
 
 theorem layC_sub : ∀ x ∈ layC, x ∈ layR := by
-  have hall := CFSG.Certificates.Kernel.PkEnum.all_of_chunks (elemsC sp6CentQ2) subP 576 8 laySlen
+  have hall := all_of_keyChunks (elemsC sp6CentQ2) subP 576 8 laySlen
     fun j hj =>
       match j, hj with
     | 0, _ => layS0

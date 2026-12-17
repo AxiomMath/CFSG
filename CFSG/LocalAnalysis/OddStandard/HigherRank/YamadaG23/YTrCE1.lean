@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutInvGL32
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem centExt_card_of_secProp_gl32 {G : Type} [Group G] [Finite G] {N K : Subg
   obtain ⟨e⟩ := hP
   have hcardquot : Nat.card (↥N ⧸ K.subgroupOf N) = 168 :=
     (Nat.card_congr e.toEquiv).trans
-      CFSG.OddStandard.SmallF3.HarrisU33.Outside.card_GL32
+      card_GL_three_two
   have hcardK : Nat.card ↥(K.subgroupOf N) = Nat.card ↥K :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKN).toEquiv
   calc Nat.card ↥N = Nat.card (↥N ⧸ K.subgroupOf N) * Nat.card ↥(K.subgroupOf N) :=

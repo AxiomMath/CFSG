@@ -91,7 +91,7 @@ theorem ap_E_simple {β : MulAut H} {Z K : Subgroup H} {z₀ : H} (hd : FF79APDa
     exact hx1 (congrArg Subtype.val h2)
   have hu0o : orderOf u0 = 3 := orderOf_eq_prime hu03 hu01
   have hu0N : u0 ∈ Nor V1 := by
-    refine L41.mem_nor_of_forall fun y hy => ?_
+    refine StandardType.GGFF.mem_nor_of_conj_mem fun y hy => ?_
     obtain ⟨_, ⟨b, hb, rfl⟩, rfl⟩ := hy
     have hxv := hVx (b : H) hb
     have h1 : ((ρK ⟨x * (b : H) * x⁻¹, hVK hxv⟩ : ↥C0) : H) =
@@ -136,7 +136,7 @@ theorem ap_E_simple {β : MulAut H} {Z K : Subgroup H} {z₀ : H} (hd : FF79APDa
       refine e34_center_layer_trivial hO hS (hTE htT) fun w _ => ?_
       exact (Subgroup.mem_center_iff.mp (hd.Z_central htZ) w)
     have hgN : (g : H) ∈ Nor V1 := by
-      refine L41.mem_nor_of_forall fun y hy => ?_
+      refine StandardType.GGFF.mem_nor_of_conj_mem fun y hy => ?_
       have := hDc (g : H) hgD y (hV1le hy)
       have h2 : (g : H) * y * (g : H)⁻¹ = y := by
         rw [← this]; group

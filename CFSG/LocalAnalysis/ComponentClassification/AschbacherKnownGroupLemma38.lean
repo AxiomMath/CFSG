@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.TwoGroupAction
 public import CFSG.Walter.W67.CentralExt
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
 public import CFSG.Open.AschbacherComponentTypeTheorem5MilestoneDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -268,7 +270,7 @@ theorem two_le_pRank_centralizer_of_inner [Finite G] {A : Subgroup G}
 theorem even_card_of_isQuasisimple {K : Type*} [Group K] [Finite K]
     (hK : Open.IsQuasisimple K) : Even (Nat.card K) := by
   by_contra hodd
-  exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
     (CatalogueBAlternating.quasisimple_iff_native.2 hK)
     (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.1 hodd))
 
@@ -350,10 +352,10 @@ theorem quasisimple_of_comparable [Finite G] {A : Subgroup G}
   have hcinj : Function.Injective c := (MulAut.conj (g : G)).injective
   have hU₀S : U₀ ≤ (S₀ : Subgroup A).map A.subtype := by
     rintro _ ⟨x, hx, rfl⟩
-    exact hconjS x (mem_sup_left hx)
+    exact hconjS x (Subgroup.mem_sup_left hx)
   have hU₁S : U₁ ≤ (S₀ : Subgroup A).map A.subtype := by
     rintro _ ⟨x, hx, rfl⟩
-    exact hconjS x (mem_sup_right hx)
+    exact hconjS x (Subgroup.mem_sup_right hx)
   have hU₀c : ¬ IsCyclic U₀ := fun h => hT₀ ((R₀.equivMapOfInjective c hcinj).isCyclic.2 h)
   have hU₁c : ¬ IsCyclic U₁ := fun h => hT₁ ((R₁.equivMapOfInjective c hcinj).isCyclic.2 h)
   have hUcomm : ∀ x ∈ U₀, ∀ y ∈ U₁, x * y = y * x := by
@@ -466,7 +468,7 @@ theorem exists_centralized_fourGroup {P : Type*} [Group P] [Finite P] (hP : IsPG
   have hZmem : ∀ y : P, y ∈ Z ↔ y = 1 ∨ y = z := by
     intro y
     constructor
-    · exact RankOne.mem_zpowers_of_sq hz2
+    · exact mem_zpowers_of_sq hz2
     · rintro (h | h) <;> rw [h]
       · exact one_mem _
       · exact mem_zpowers _
@@ -601,7 +603,7 @@ theorem lemma_3_8 (hK : AschbacherKnownGroupFacts) {G : Type} [Group G] [Finite 
         (fun h => h₂ (congrArg Subtype.val h)) (fun h => hne (congrArg Subtype.val h))
     have hA2 : 2 ≤ Open.pRank 2 A := by
       have hEG : IsFourGroup (E.map P.subtype) :=
-        ⟨Lemma35.isElemAbelian_map ⟨hEab, hEexp⟩ P.subtype,
+        ⟨RankTwoSporadic.isElemAbelian_map ⟨hEab, hEexp⟩ P.subtype,
           by rw [card_map_of_injective P.subtype_injective, hEcard]⟩
       refine two_le_pRank_of_fourGroup hEG ?_
       rintro _ ⟨e, he, rfl⟩

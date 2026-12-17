@@ -7,6 +7,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 

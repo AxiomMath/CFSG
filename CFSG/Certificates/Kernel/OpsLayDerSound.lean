@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.OpsLayFillSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.DerDefs
 import CFSG.Certificates.Kernel.CosetLat.MatEnc
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Shared.Certificates.Kernel.Spor.OrdSound
 
 public section
 

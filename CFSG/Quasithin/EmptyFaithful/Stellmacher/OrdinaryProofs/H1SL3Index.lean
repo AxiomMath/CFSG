@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.H1SL3Avg
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 

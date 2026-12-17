@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TWWFrameD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -55,7 +57,7 @@ theorem exists_frameOfLayer (e : ZMod 3 ≃+* F) (L : TwistedLayer H) (lb : SL(2
     exact hθl.comp (slMap_injective e 2)
   have hB1 : L.lbZ.range.map θ0 = U ⟨m + 1, by omega⟩ := by
     rw [← MonoidHom.range_comp, hL1, ← MonoidHom.comp_assoc,
-      range_comp_of_surjective _ (slMap_surjective e 2), MonoidHom.range_comp]
+      ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e 2), MonoidHom.range_comp]
     exact hθU
   have hB2 : L.S.map θ0 = U ⟨m + 2, by omega⟩ := by
     rw [hL2]
@@ -89,12 +91,12 @@ theorem exists_frameOfLayer (e : ZMod 3 ≃+* F) (L : TwistedLayer H) (lb : SL(2
     · show Function.Injective ((ρZ k).comp _) ∧ ((ρZ k).comp _).range = _
       rw [hρZ0 k hk]
       exact ⟨(hFA ⟨k.val, by omega⟩).2.comp (slMap_injective e.symm 2), by
-        rw [range_comp_of_surjective _ (slMap_surjective e.symm 2)]
+        rw [ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e.symm 2)]
         exact (hFA ⟨k.val, by omega⟩).1⟩
     · show Function.Injective ((ρZ k).comp _) ∧ ((ρZ k).comp _).range = _
       rw [hρZ1 k hk]
       refine ⟨hιA'.comp (slMap_injective e.symm 2), ?_⟩
-      rw [range_comp_of_surjective _ (slMap_surjective e.symm 2), MonoidHom.range_comp]
+      rw [ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e.symm 2), MonoidHom.range_comp]
       have hk' : (⟨k.val, by omega⟩ : Fin (m + 4 - 1)) = ⟨m + 1, by omega⟩ :=
         Fin.ext (by have := k.2; simp only; omega)
       rw [hk']

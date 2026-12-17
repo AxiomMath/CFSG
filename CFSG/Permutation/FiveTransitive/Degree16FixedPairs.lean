@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree16
 public import CFSG.Permutation.FiveTransitive.Degree15FourTuples
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -48,10 +49,10 @@ private theorem sylow_prime_fixed_pair_bound
         exact hp) (by
           rw [hcard, hgorder]
           rcases hpCases with rfl | rfl <;> norm_num)
-    have hgsupport : g.support.card = p := by
+    have hgsupport : g.supportFinset.card = p := by
       rw [← hgcycle.orderOf, hgorder]
     rw [Degree15.card_fixedBy_subgroup_perm, hcard]
-    change 16 - g.support.card = 16 - p
+    change 16 - g.supportFinset.card = 16 - p
     rw [hgsupport]
   let T := Fin 2 ↪ X
   have hfixedPair (a : A) :
@@ -298,10 +299,10 @@ theorem five_point_stabilizer_card_cases_after_fixed_pairs
     rw [show 524160 = 13 * 40320 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hkne),
-      Finsupp.add_apply, (show Nat.Prime 13 by norm_num).factorization,
+      add_apply, (show Nat.Prime 13 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hkne,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hkNot13]
     norm_num
@@ -363,7 +364,7 @@ theorem five_point_stabilizer_card_cases_after_fixed_pairs
     have hS11card : Nat.card S11 = 11 := by
       rw [S11.card_eq_multiplicity, hPcard,
         Nat.factorization_mul (by norm_num) hkne,
-        Finsupp.add_apply,
+        add_apply,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num),
         hkFactorization11]
       norm_num

@@ -170,7 +170,7 @@ theorem ggDepE_relation {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Mo
             rw [ha]
             simp only [Pi.smul_apply, smul_eq_mul]
           show (a • d₀) i = l i
-          rw [Finsupp.smul_apply, smul_eq_mul, hd₀i i]
+          rw [smul_apply, smul_eq_mul, hd₀i i]
           exact hi.symm
       · intro l hl
         rw [Submodule.mem_span_singleton] at hl

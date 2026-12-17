@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.LocalGz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Orbits
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -10,29 +11,15 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private theorem isConj_iff_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a x)
-    (b : G) : IsConj x b ↔ IsConj a b :=
-  ⟨fun h => hx.trans h, fun h => hx.symm.trans h⟩
-
-private theorem orb2A_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a x) (y : G) :
-    orb2A x y = orb2A a y := by
-  ext b
-  simp only [orb2A, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨(isConj_iff_of_isConj hx b).mp h1, (isConj_iff_of_isConj hx (y * b)).mp h2⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨(isConj_iff_of_isConj hx b).mpr h1, (isConj_iff_of_isConj hx (y * b)).mpr h2⟩
-
 private theorem orb2B_eq_of_isConj {G : Type} [Group G] {a z x : G} (hx : IsConj a x) (y : G) :
     orb2B x z y = orb2B a z y := by
   ext b
   simp only [orb2B, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨h1, h2⟩
-    exact ⟨(isConj_iff_of_isConj hx b).mp h1, h2⟩
+    exact ⟨(gamma_isConj_iff hx b).mp h1, h2⟩
   · rintro ⟨h1, h2⟩
-    exact ⟨(isConj_iff_of_isConj hx b).mpr h1, h2⟩
+    exact ⟨(gamma_isConj_iff hx b).mpr h1, h2⟩
 
 private theorem orb4A_eq_of_isConj {G : Type} [Group G] {a z x : G} (hx : IsConj a x) (y : G) :
     orb4A x z y = orb4A a z y := by
@@ -40,44 +27,20 @@ private theorem orb4A_eq_of_isConj {G : Type} [Group G] {a z x : G} (hx : IsConj
   simp only [orb4A, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨h1, h2⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mp h1, h2⟩
+    exact ⟨(gamma_isConj_iff hx c).mp h1, h2⟩
   · rintro ⟨h1, h2⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mpr h1, h2⟩
-
-private theorem orb4B_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a x) (y : G) :
-    orb4B x y = orb4B a y := by
-  ext c
-  simp only [orb4B, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mp h1,
-      (isConj_iff_of_isConj hx ((y * c) ^ 2)).mp h2⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mpr h1,
-      (isConj_iff_of_isConj hx ((y * c) ^ 2)).mpr h2⟩
-
-private theorem orb6A_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a x) (y : G) :
-    orb6A x y = orb6A a y := by
-  ext c
-  simp only [orb6A, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨h1, h2, h3⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mp h1, h2,
-      (isConj_iff_of_isConj hx ((y * c) ^ 3)).mp h3⟩
-  · rintro ⟨h1, h2, h3⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mpr h1, h2,
-      (isConj_iff_of_isConj hx ((y * c) ^ 3)).mpr h3⟩
+    exact ⟨(gamma_isConj_iff hx c).mpr h1, h2⟩
 
 private theorem orb3A_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a x) :
     orb3A x x = orb3A a x := by
   ext c
   simp only [orb3A, Set.mem_ofPred_eq]
-  rw [orb2A_eq_of_isConj hx x, orb2A_eq_of_isConj hx c]
+  rw [AutGamma.orb2A_rep hx x, AutGamma.orb2A_rep hx c]
   constructor
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mp h1, h2, h3⟩
+    exact ⟨(gamma_isConj_iff hx c).mp h1, h2, h3⟩
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mpr h1, h2, h3⟩
+    exact ⟨(gamma_isConj_iff hx c).mpr h1, h2, h3⟩
 
 private theorem oddSet_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a x) :
     oddSet x x = oddSet a x := by
@@ -85,11 +48,11 @@ private theorem oddSet_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj 
   simp only [oddSet, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨h1, h2, h3, t, h4, h5⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mp h1, h2, h3, t,
-      (isConj_iff_of_isConj hx t).mp h4, h5⟩
+    exact ⟨(gamma_isConj_iff hx c).mp h1, h2, h3, t,
+      (gamma_isConj_iff hx t).mp h4, h5⟩
   · rintro ⟨h1, h2, h3, t, h4, h5⟩
-    exact ⟨(isConj_iff_of_isConj hx c).mpr h1, h2, h3, t,
-      (isConj_iff_of_isConj hx t).mpr h4, h5⟩
+    exact ⟨(gamma_isConj_iff hx c).mpr h1, h2, h3, t,
+      (gamma_isConj_iff hx t).mpr h4, h5⟩
 
 private theorem orb5A_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a x) :
     orb5A x x = orb5A a x := by
@@ -97,9 +60,9 @@ private theorem orb5A_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a
   simp only [orb5A, Set.mem_ofPred_eq, oddSet_eq_of_isConj hx]
   constructor
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨h1, h2, fun t ht htc => h3 t ((isConj_iff_of_isConj hx t).mpr ht) htc⟩
+    exact ⟨h1, h2, fun t ht htc => h3 t ((gamma_isConj_iff hx t).mpr ht) htc⟩
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨h1, h2, fun t ht htc => h3 t ((isConj_iff_of_isConj hx t).mp ht) htc⟩
+    exact ⟨h1, h2, fun t ht htc => h3 t ((gamma_isConj_iff hx t).mp ht) htc⟩
 
 private theorem orb5E_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a x) :
     orb5E x x = orb5E a x := by
@@ -107,9 +70,9 @@ private theorem orb5E_eq_of_isConj {G : Type} [Group G] {a x : G} (hx : IsConj a
   simp only [orb5E, Set.mem_ofPred_eq, oddSet_eq_of_isConj hx]
   constructor
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨h1, h2, fun t ht htc => h3 t ((isConj_iff_of_isConj hx t).mpr ht) htc⟩
+    exact ⟨h1, h2, fun t ht htc => h3 t ((gamma_isConj_iff hx t).mpr ht) htc⟩
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨h1, h2, fun t ht htc => h3 t ((isConj_iff_of_isConj hx t).mp ht) htc⟩
+    exact ⟨h1, h2, fun t ht htc => h3 t ((gamma_isConj_iff hx t).mp ht) htc⟩
 
 private theorem mem_gammaSet_of_mem_orb2A {G : Type} [Group G] {a z x y : G}
     (h : y ∈ orb2A a x) : y ∈ gammaSet a z x := by
@@ -168,7 +131,7 @@ theorem oddInv_gamma_of_inv {G : Type} [Group G] {a z : G} (hCls : GzClassFacts 
       obtain ⟨i, hi⟩ := (hT5 x z hx (IsConj.refl z)).partition.cover y hybase
       fin_cases i
       · simp only [tab5Set] at hi
-        rw [orb2A_eq_of_isConj hx x] at hi
+        rw [AutGamma.orb2A_rep hx x] at hi
         exact mem_gammaSet_of_mem_orb2A hi
       · simp only [tab5Set] at hi
         rw [orb2B_eq_of_isConj hx x] at hi
@@ -177,10 +140,10 @@ theorem oddInv_gamma_of_inv {G : Type} [Group G] {a z : G} (hCls : GzClassFacts 
         rw [orb4A_eq_of_isConj hx x] at hi
         exact mem_gammaSet_of_mem_orb4A hi
       · simp only [tab5Set] at hi
-        rw [orb4B_eq_of_isConj hx x] at hi
+        rw [gamma_orb4B_eq hx x] at hi
         exact mem_gammaSet_of_mem_orb4B hi
       · simp only [tab5Set] at hi
-        rw [orb6A_eq_of_isConj hx x] at hi
+        rw [gamma_orb6A_eq hx x] at hi
         exact mem_gammaSet_of_mem_orb6A hi
     ·
       have hoddxy : Odd (orderOf (x * y)) := Nat.not_even_iff_odd.mp heven

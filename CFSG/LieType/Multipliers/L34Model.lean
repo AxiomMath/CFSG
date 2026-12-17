@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Multipliers.L34Check
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import Certificates.Kernel.Multipliers.L34Facts
 
 public section
 
@@ -236,7 +237,7 @@ theorem closure_genX : closure (Set.range genX) = ⊤ := by
 
 theorem isPresentation_genX
     : IsPresentation genX (wordSet rels) := by
-  obtain ⟨hfin, hle⟩ := cyclic_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelL34.cyclic_card_le
   exact IsPresentation.of_card_le lift_genX_rels closure_genX (hle.trans card_PSL3_ge)
 
 section FieldChange

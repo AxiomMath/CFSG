@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FusionModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_12Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,27 +28,12 @@ theorem isFourSubgroup_subgroupOf {G : Type} [Group G] {K E : Subgroup G} (hEK :
   refine ⟨⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩
   · have ha : ((a : K) : G) ∈ E := a.2
     have hb : ((b : K) : G) ∈ E := b.2
-    exact Subtype.ext (Subtype.ext (isElemAbelian_mul_comm hE.1 ha hb))
+    exact Subtype.ext (Subtype.ext (IsElemAbelian.comm hE.1 ha hb))
   · have hx' : (x : G) ∈ E := hx
     have h2 : (x : G) ^ 2 = 1 := hE.1.2 _ hx'
     exact Subtype.ext h2
   · rw [← hE.2]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv
-
-theorem isSylowTwoOf_map_range {G W : Type*} [Group G] [Group W] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* W) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hS.le).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
 
 theorem card_le_eight_of_dvd {G : Type*} [Group G] [Finite G] {X : Subgroup G}
     (hX : IsPGroup 2 X) (hdvd : Nat.card X ∣ 360) : Nat.card X ≤ 8 := by
@@ -60,38 +48,6 @@ theorem card_le_eight_of_dvd {G : Type*} [Group G] [Finite G] {X : Subgroup G}
   have h16 : 2 ^ 4 ∣ 2 ^ j := pow_dvd_pow 2 hj4
   have := h16.trans hdvd
   norm_num at this
-
-theorem conj_conj_inv {W : Type*} [Group W] (E : Subgroup W) (b : W) :
-    (E.map (MulAut.conj b).toMonoidHom).map (MulAut.conj b⁻¹).toMonoidHom = E := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj b⁻¹).toMonoidHom.comp (MulAut.conj b).toMonoidHom = MonoidHom.id W := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      MonoidHom.id_apply]
-    group
-  rw [this, Subgroup.map_id]
-
-theorem conj_inv_conj {W : Type*} [Group W] (E : Subgroup W) (b : W) :
-    (E.map (MulAut.conj b⁻¹).toMonoidHom).map (MulAut.conj b).toMonoidHom = E := by
-  simpa using conj_conj_inv E b⁻¹
-
-theorem conj_conj {W : Type*} [Group W] (E : Subgroup W) (a b : W) :
-    (E.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      E.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem mem_conjugate_iff' {G : Type*} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
 
 theorem exists_swap {R F E₁ E₂ : Subgroup (Perm (Fin 10))}
     (hPnorm : ∀ a ∈ autA6, ∀ x ∈ psl29, a * x * a⁻¹ ∈ psl29)
@@ -137,7 +93,7 @@ theorem exists_swap {R F E₁ E₂ : Subgroup (Perm (Fin 10))}
   · have h1 : (E₂.map (MulAut.conj b⁻¹).toMonoidHom).map (MulAut.conj b).toMonoidHom =
         ((E₁.map (MulAut.conj b⁻¹).toMonoidHom).map (MulAut.conj pg).toMonoidHom).map
           (MulAut.conj b).toMonoidHom := by rw [key]
-    rw [conj_inv_conj, conj_conj, conj_conj] at h1
+    rw [conj_inv_conj, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj] at h1
     exact h1
 
 variable {G : Type} [Group G] [Finite G]
@@ -153,7 +109,7 @@ theorem fusion_of_hom {H K S : Subgroup G}
   · refine ⟨1, S.one_mem, ?_⟩
     rw [← hE]
     ext x
-    rw [mem_conjugate_iff']
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     simp
   have hconjK : ∀ (h : ↥H) (k : ↥K), (h : G) * k * (h : G)⁻¹ ∈ K := fun h k =>
     (Subgroup.mem_normalizer_iff.mp (hHK h.2) k).mp k.2
@@ -175,7 +131,7 @@ theorem fusion_of_hom {H K S : Subgroup G}
     rw [hιr] at h1
     rw [h1, hK]
   have hR : IsSylowTwoOf ((S.subgroupOf H).map ρ) autA6 := by
-    have := isSylowTwoOf_map_range hS ρ
+    have := Quasithin.A38c7.isSylowTwoOf_map_hom_range hS ρ
     rwa [hρ] at this
   have hSK2 : IsPGroup 2 ↥(S ⊓ K) := hS.isPGroup.to_le inf_le_left
   have hSKcard : Nat.card ↥(S ⊓ K) = 8 := by
@@ -239,7 +195,7 @@ theorem fusion_of_hom {H K S : Subgroup G}
   refine ⟨(s' : G)⁻¹, S.inv_mem hsS, ?_⟩
   have hsK : ∀ e : ↥K, (s' : G) * e * (s' : G)⁻¹ ∈ K := hconjK s'
   ext x
-  rw [mem_conjugate_iff']
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   simp only [inv_inv]
   constructor
   · intro hx2

@@ -94,7 +94,7 @@ theorem sigma2Print_ofSetup (hS : RankThreeUC.Standing G) (S : RankThreeUC.Setup
   have hmem : p ∈ (PartTwo.Three.dataOfSetup hS S).sig2 := ⟨hpA, Q, hw, hB⟩
   obtain ⟨h5, hsolv, P₀, hP₀Q, hcard, hweak, hlayer, hnot, hfrob, hN⟩ := hB
   refine ⟨(Q : Subgroup G), P₀, ⟨hmem, uc22p22q_isSylowOf_of_sylow Q hQM, hP₀Q, hcard,
-    fun hle => hnot ((uc22p22q_layer_le _).trans hle)⟩, h5, hsolv, fun g hg => hweak g hg, hlayer, hnot,
+    fun hle => hnot ((RankThreeTheoremC.rankThreeLayer_le _).trans hle)⟩, h5, hsolv, fun g hg => hweak g hg, hlayer, hnot,
     uc22p22q_frobenius_of_product hfrob, hN⟩
 
 theorem uc22p22q_normalizer_le_of_noncyclic (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : p ∈ D.sig)
@@ -131,11 +131,11 @@ theorem uc22p22q_r613defAt_of (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1
   refine ⟨⟨by omega, hsolv, hwc, ?_, hL, ?_⟩, hcent⟩
   · refine (gamma_le_iff 1 p _ D.M).2 fun X hXP₁ hX1 => ?_
     have hXne : X ≠ ⊥ := uc22p22qv_ne_bot_of_pRank hpP hX1
-    have hXel : IsElemAbelian p X := uc22p22n_isElemAbelian_of_le hXP₁ hel
+    have hXel : IsElemAbelian p X := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hXP₁ hel
     have hXM : X ≤ D.M := (hXP₁.trans inf_le_left).trans hH.sylow.le
     by_cases hcyc : IsCyclic X
     · have hXcard : Nat.card X = p := by
-        obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := p)).1 (uc22p22e_isPGroup_of_elem hXel)
+        obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := p)).1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hXel)
         have hk1 : k ≤ 1 :=
           (CFSG.SectionRank.le_pRank hpP.one_lt le_rfl hXel hk).trans
             (CFSG.SectionRank.pRank_le_one_of_isCyclic hpP hcyc)
@@ -147,7 +147,7 @@ theorem uc22p22q_r613defAt_of (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1
       rintro rfl
       have hP₀L : X ≤ rankThreeLayer (centralizer (X : Set G)) := hid ▸ (hXP₁.trans inf_le_right)
       have hLC : rankThreeLayer (centralizer (X : Set G)) ≤ centralizer (X : Set G) :=
-        uc22p22q_layer_le _
+        RankThreeTheoremC.rankThreeLayer_le _
       have hcard : Nat.card X = p := hXcard
       have hz : ∀ z ∈ X, z = 1 := by
         intro z hz

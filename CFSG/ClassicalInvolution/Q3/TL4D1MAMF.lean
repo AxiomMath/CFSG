@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAMC
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +61,7 @@ theorem pairVec_comm (j k : Fin n) : pairVec j k = pairVec k j := add_comm _ _
 theorem vbar_conj (p : Fin n → ZMod 2) (z : AEQ n) :
     vbar n p * z * (vbar n p)⁻¹ = vbar n (p + actV (permBar n z) p) * z := by
   have hinv : (vbar n p)⁻¹ = vbar n p :=
-    inv_eq_of_mul_eq_one_right (by rw [← vbar_add, add_self_vec, vbar_zero])
+    inv_eq_of_mul_eq_one_right (by rw [← vbar_add, inv_add_self_fin, vbar_zero])
   rw [vbar_add, ← conj_vbar (g := z) rfl, hinv]
   group
 
@@ -92,7 +96,7 @@ theorem permBar_eq_one_of_conj (hn : 5 ≤ n) {P : Subgroup (Perm (Fin n))}
     by_contra h
     push Not at h
     exact hτ1 (Equiv.ext h)
-  have hττ : τ (τ a) = a := apply_apply_of_mul_self hτ2 a
+  have hττ : τ (τ a) = a := sigma_sq_apply hτ2 a
   have hgM : vbar n (pairVec a (τ a)) ∈ aeBarOver P := vbar_mem_aeBarOver (sum_pairVec a (τ a))
   have hgw : vbar n (pairVec a (τ a)) * w = w * vbar n (pairVec a (τ a)) := by
     have h1 := conj_vbar hτw (pairVec a (τ a))

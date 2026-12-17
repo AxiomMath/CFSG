@@ -15,17 +15,17 @@ open CFSG CFSG.Monster CFSG.Monster.B CFSG.Monster.B.Classical CFSG.Monster.B.Cl
   CFSG.Fischer
 open scoped LinearAlgebra.Projectivization
 
-private theorem mask_ofMask_orbMasks_0 :
+public theorem mask_ofMask_orbMasks_0 :
     ∀ i : Fin 3, ∀ m ∈ orbMasks i, mask (ofMask m : Finset (Fin 21)) = m := by
   decide +kernel
 
-private theorem orbMasks_nodup_1 : ∀ i : Fin 3, (orbMasks i).Nodup := by
+public theorem orbMasks_nodup_1 : ∀ i : Fin 3, (orbMasks i).Nodup := by
   decide +kernel
 
-private theorem card_O_2 : ∀ i : Fin 3, (orbMasks i).length = 56 := by
+public theorem card_O_2 : ∀ i : Fin 3, (orbMasks i).length = 56 := by
   decide +kernel
 
-private theorem orbMasks_disjoint_3 : ∀ i j : Fin 3, i ≠ j → ∀ m ∈ orbMasks i, m ∉ orbMasks j := by
+public theorem orbMasks_disjoint_3 : ∀ i j : Fin 3, i ≠ j → ∀ m ∈ orbMasks i, m ∉ orbMasks j := by
   decide +kernel
 
 set_option maxHeartbeats 8000000 in

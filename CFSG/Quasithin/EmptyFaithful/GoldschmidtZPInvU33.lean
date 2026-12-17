@@ -8,6 +8,8 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.Quasithin.Background.F2Equiv
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -30,15 +32,6 @@ theorem u33_central_involution_unique : ∀ i < 32, ∀ j < 32,
       u33TelTab.getD i [] = u33TelTab.getD j [] := by
   decide +kernel
 
-theorem u33_permL_gen (k : ℕ) (hk : k < 5) :
-    permL (u33PresHom (u33GenPG k)) = u33GenTab.getD k [] := by
-  rw [u33PresHom_genPG, u33_genTab_eq k hk]
-
-theorem u33_permL_comm {g h : U33G} (hc : g * h = h * g) :
-    compL (permL (u33PresHom g)) (permL (u33PresHom h)) =
-      compL (permL (u33PresHom h)) (permL (u33PresHom g)) := by
-  rw [compL_permL, compL_permL, ← map_mul, ← map_mul, hc]
-
 theorem centralInvTab_tel
     {v : U33G} (hv : v ∈ u33Data.T)
     (hc : ∀ t ∈ u33Data.T, t * v = v * t) (h2 : v ^ 2 = 1) (h1 : v ≠ 1) :
@@ -50,8 +43,8 @@ theorem centralInvTab_tel
       · exact u33Data.a_mem_T
       · exact u33Data.b_mem_T
       · exact u33Data.s_mem_T
-    have := u33_permL_comm (hc _ hgT)
-    rw [u33_permL_gen k (by omega), permL_Tel i] at this
+    have := R3c14.permL_comm_of_comm (hc _ hgT)
+    rw [R3c14.permL_gen k (by omega), permL_Tel i] at this
     exact this.symm
   · rw [← permL_Tel i, compL_permL, autId_eq, ← map_mul, ← pow_two, h2, map_one]
   · rw [← permL_Tel i, autId_eq, Ne, permL_eq_iff]
@@ -60,11 +53,11 @@ theorem centralInvTab_tel
 
 theorem zpUniq_u33G :
     ZPUniq U33G := by
-  have : Finite U33G := u33Pres_finite_card_le.1
-  refine zpUniq_of_sylow (center_eq_bot_of_simple isSimpleGroup_u33Pres card_u33Pres
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
+  refine zpUniq_of_sylow (center_eq_bot_of_card_simple isSimpleGroup_u33Pres card_u33Pres
     (by norm_num) (by norm_num)) u33Data.T u33_syl.1 u33_syl.2 ?_
   intro c d hc hd hc2 hd2 hc1 hd1
-  rw [mem_centerOf_iff] at hc hd
+  rw [AGLEmbedding.mem_centerOf_iff_commute] at hc hd
   obtain ⟨i, rfl, hi⟩ := centralInvTab_tel hc.1 (fun t ht => hc.2 t ht) hc2 hc1
   obtain ⟨j, rfl, hj⟩ := centralInvTab_tel hd.1 (fun t ht => hd.2 t ht) hd2 hd1
   have h := u33_central_involution_unique i i.2 j j.2 hi hj

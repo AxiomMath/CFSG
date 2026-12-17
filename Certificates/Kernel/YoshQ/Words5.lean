@@ -149,7 +149,7 @@ theorem w_cv : cvCheckOn ((Y.RL.map (tabN 14 5)).toArray) = true := by
   have hk' : k < Y.RL.length := by
     rw [hl]
     exact List.mem_range.1 hk
-  rw [getElem!_map_tabN hk']
+  rw [CFSG.KC.YoshQ.getElem!_mapTabN hk']
   simp only [commT, tblW_tabN, compT_tabN' dims14, tblEq_tabN' dims14]
   exact h
 

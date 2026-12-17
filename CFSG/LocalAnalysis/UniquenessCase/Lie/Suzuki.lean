@@ -5,6 +5,7 @@ import CFSG.RankThree.S4Free.SuzukiEight
 import CFSG.RankThree.PartTwo.KFacts.AutSz
 public import CFSG.LieType.SteinbergBRSuzukiNormalizer
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -28,15 +29,10 @@ theorem uc22pwr1_sz_T_eq : suzukiT a K = (uc22pwr1_szD a K).range := by
   rw [coe_suzukiT]
   rfl
 
-theorem uc22pwr1_sz_isCyclic_T [Finite K] : IsCyclic (suzukiT a K) := by
-  rw [uc22pwr1_sz_T_eq]
-  exact isCyclic_of_surjective (uc22pwr1_szD a K).rangeRestrict
-    (uc22pwr1_szD a K).rangeRestrict_surjective
-
 @[expose] noncomputable def uc22pwr1_sz_sylow [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Sylow 2 (suzukiGroup a K) :=
   haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  (CFSG.LieType.SteinbergBR.isPGroup_suzukiU hK).toSylow
+  (AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK).toSylow
     (CFSG.LieType.SteinbergBR.not_two_dvd_index_suzukiU hK)
 
 theorem uc22pwr1_sz_sylow_coe [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
@@ -45,7 +41,7 @@ theorem uc22pwr1_sz_sylow_coe [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
 
 theorem uc22pwr1_sz_normalizer [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     normalizer (suzukiU a K : Set (suzukiGroup a K)) = suzukiB a K := by
-  refine le_antisymm (fun g hg => ?_) (CFSG.RankThree.S4Free.Suzuki.suzukiB_le_normalizer_suzukiU hK)
+  refine le_antisymm (fun g hg => ?_) (Quasithin.H.Sz.suzukiB_le_normalizer hK)
   have h := CFSG.RankThree.S4Free.Suzuki.normalizer_eq_map_suzukiB hK
     (MulEquiv.refl (suzukiGroup a K)) (S := suzukiU a K) (g := 1) (fun x => by simp)
   rw [h] at hg
@@ -58,12 +54,12 @@ theorem uc22pwr1_datum_suzuki [Finite K] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (
     UC22pwR1Datum (suzukiGroup a K) (suzukiU a K) (2 * a + 1) := by
   have hstr := suzuki_borel_structure hK
   have hTcard : Nat.card (suzukiT a K) = 2 ^ (2 * a + 1) - 1 := hstr.2.2.1
-  have hBN := CFSG.RankThree.S4Free.Suzuki.suzukiB_le_normalizer_suzukiU hK
+  have hBN := Quasithin.H.Sz.suzukiB_le_normalizer hK
   have hTB : suzukiT a K ≤ suzukiB a K := suzukiT_le_suzukiB a K
   have hodd : Odd (2 ^ (2 * a + 1) - 1) := by
     have he : Even (2 ^ (2 * a + 1)) := Nat.even_pow.2 ⟨even_two, by omega⟩
     exact Nat.Even.sub_odd Nat.one_le_two_pow he odd_one
-  refine ⟨suzukiT a K, suzukiWElt a K, uc22pwr1_sz_isCyclic_T, hTcard ▸ hodd, hstr.2.2.2.1,
+  refine ⟨suzukiT a K, suzukiWElt a K, ShultStronglyClosedTI.SuzukiModel.isCyclic_suzukiT, hTcard ▸ hodd, hstr.2.2.2.1,
     fun p _ hp => hTcard ▸ hp, by rw [pow_two]; exact suzukiWElt_mul_self, ?_, ?_, ?_⟩
   · intro t ht _
     have ht' : t ∈ Set.range (suzukiDElt a K) := by rw [← coe_suzukiT]; exact ht
@@ -77,9 +73,9 @@ theorem uc22pwr1_datum_suzuki [Finite K] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (
     · exact mul_mem (mul_mem (Subgroup.mem_sup_left (hBN hb)) hW)
         (Subgroup.mem_sup_left (hBN (suzukiU_le_suzukiB a K hx)))
   · intro ψ hψ
-    have : CharP K 2 := uc22pwlie_charP_two hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨g, σ, hψσ⟩ := CFSG.RankThree.PartTwo.KFacts.exists_conj_mul_szFieldAut ha hK ψ
-    obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow σ
+    obtain ⟨i, hi⟩ := exists_frob_pow σ
     have hσU1 : ∀ τ : RingAut K, ∀ x ∈ suzukiU a K,
         CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.szFieldAut a K τ x ∈ suzukiU a K := by
       intro τ x hx

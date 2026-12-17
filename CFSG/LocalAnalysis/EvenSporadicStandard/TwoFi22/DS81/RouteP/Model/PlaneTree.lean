@@ -32,7 +32,7 @@ theorem PlaneTripleFacts.of_tripleOK {pa pb : Array ℕ} {T : TripleTree}
     simp only [tripleEdge, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
       decide_eq_true_eq, and_assoc] at h1
     exact h1
-  · have h1 := allIn_zero_iff.1 (allIn_zero_iff.1 (allIn_zero_iff.1 hcover u hu) v hv) w hw
+  · have h1 := CFSG.KS.TW.allIn_iff.1 (CFSG.KS.TW.allIn_iff.1 (CFSG.KS.TW.allIn_iff.1 hcover u hu) v hv) w hw
     simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq,
       and_assoc] at h1
     rcases h1 with ((h | h) | h) | h

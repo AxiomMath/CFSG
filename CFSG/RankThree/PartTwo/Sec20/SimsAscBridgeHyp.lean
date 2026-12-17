@@ -7,6 +7,7 @@ import CFSG.GroupTheory.Fitting.SelfCentralizingComponent
 import CFSG.GroupTheory.Fitting.MulEquiv
 import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofAsc1411
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_mulEquiv_of_minimal (hG₀ : Minimal (CoverYR M X T c) G₀) :
   have hcov : G₀ ⊔ K₀ = YR := hG₀.prop.2.2
   set Φ : ↥G₀ →* ↥YR ⧸ CFSG.pPrimeCore 3 ↥YR := π.comp (Subgroup.inclusion hGYR) with hΦ
   have hGK₀ : G₀ ≤ Subgroup.normalizer (K₀ : Set G) :=
-    hGYR.trans (Res6.le_normalizer_inSubgroup_pPrimeCore 3 YR)
+    hGYR.trans (Late.le_normalizer_inSubgroup_pPrimeCore 3 YR)
   have hΦs : Function.Surjective Φ := by
     intro z
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective _ z
@@ -199,7 +200,7 @@ theorem centralizer_yAlpha_eq_bot
     rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at ha
     exact ha
   have hle : C ≤ CFSG.pPrimeCore 3 (↥YR ⧸ CFSG.pPrimeCore 3 ↥YR) :=
-    le_sSup ⟨hCn, Res6.coprime_card_of_isPGroup Nat.prime_three (by norm_num) hC2⟩
+    le_sSup ⟨hCn, coprime_card_of_isPGroup Nat.prime_three (by norm_num) hC2⟩
   rwa [CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3, le_bot_iff] at hle
 
 theorem generalizedFitting_eq_yAlpha

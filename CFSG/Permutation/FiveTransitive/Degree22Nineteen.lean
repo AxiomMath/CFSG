@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree22LongPrimes
 public import CFSG.Permutation.FiveTransitive.Degree19LongPrimeNormalizers
 public import CFSG.Permutation.FiveTransitive.Degree19FiveNormalizer
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -18,10 +19,10 @@ theorem factorization_nineteen_mul
     (19 * a * h).factorization 19 = 1 := by
   rw [Nat.mul_assoc,
     Nat.factorization_mul (by norm_num) (Nat.mul_ne_zero ha hh),
-    Finsupp.add_apply,
+    add_apply,
     (show Nat.Prime 19 by norm_num).factorization,
     Finsupp.single_eq_same,
-    Nat.factorization_mul ha hh, Finsupp.add_apply,
+    Nat.factorization_mul ha hh, add_apply,
     Nat.factorization_eq_zero_of_not_dvd ha19,
     Nat.factorization_eq_zero_of_not_dvd hh19]
   norm_num
@@ -144,10 +145,10 @@ theorem five_point_stabilizer_card_mod_nineteen
         norm_num) (by
           rw [hcard, hgorder]
           norm_num)
-    have hgsupport : g.support.card = 19 := by
+    have hgsupport : g.supportFinset.card = 19 := by
       rw [← hgcycle.orderOf, hgorder]
     rw [Degree15.card_fixedBy_subgroup_perm, hcard]
-    change 22 - g.support.card = 3
+    change 22 - g.supportFinset.card = 3
     rw [hgsupport]
   have hP3 : MulAction.IsMultiplyPretransitive P X 3 := by
     let : MulAction.IsMultiplyPretransitive P X 5 := hP5

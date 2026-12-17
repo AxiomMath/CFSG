@@ -11,27 +11,6 @@ open CFSG.Assembly (IsElemAbelian)
 open CFSG.ComponentClassification.PerfectAutomorphisms
 open scoped commutatorElement
 
-theorem isPerfect_of_simple_noncomm {K : Type*} [Group K] (hs : IsSimpleGroup K)
-    (h : ∃ a b : K, a * b ≠ b * a) : Group.IsPerfect K := by
-  refine Group.isPerfect_def.2 ?_
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator K) with h1 | h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator K :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rwa [h1, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-  · exact h1
-
-theorem isPerfect_of_mulEquiv {K L : Type*} [Group K] [Group L] (e : K ≃* L)
-    (h : Group.IsPerfect K) : Group.IsPerfect L := by
-  refine Group.isPerfect_def.2 ?_
-  have h1 : commutator K = ⊤ := Group.isPerfect_def.1 h
-  have h2 : (commutator K).map e.toMonoidHom = commutator L := by
-    unfold commutator
-    rw [Subgroup.map_commutator, Subgroup.map_top, MonoidHom.range_eq_top.2 e.surjective]
-  rw [← h2, h1, Subgroup.map_top, MonoidHom.range_eq_top.2 e.surjective]
-
 section Cover
 
 variable {X : Type} [Group X]

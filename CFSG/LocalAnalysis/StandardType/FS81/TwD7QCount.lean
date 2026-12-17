@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD7QCountAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -13,7 +14,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 private theorem card_zb {G : Type} [Group G] {β : G} (hord : orderOf β = 3) :
     Nat.card ↥(TwD7Q.zb β) = 3 := by
-  rw [TwD7Q.zb, card_subgroupOf_eq (TwD7Q.zpowers_le_cen β), Nat.card_zpowers, hord]
+  rw [TwD7Q.zb, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (TwD7Q.zpowers_le_cen β), Nat.card_zpowers, hord]
 
 private theorem zb_le_of_mem {G : Type} [Group G] {β : G} {Y : Subgroup ↥(TwD7Q.cen β)}
     (hβY : (⟨β, TwD7Q.self_mem_cen β⟩ : ↥(TwD7Q.cen β)) ∈ Y) : TwD7Q.zb β ≤ Y := by
@@ -44,7 +45,7 @@ private theorem card_map_pr_mul_three {G : Type} [Group G] [Finite G] {β : G}
       rw [Subgroup.mem_subgroupOf, TwD7Q.zb, Subgroup.mem_subgroupOf] at hy
       exact (TwD7Q.pr_eq_one_iff _).mpr hy
   have hcardker : Nat.card ↥(((TwD7Q.pr β).comp Y.subtype).ker) = 3 := by
-    rw [hker, card_subgroupOf_eq hzbY, card_zb hord]
+    rw [hker, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hzbY, card_zb hord]
   have h := Subgroup.card_ker_mul_card_range ((TwD7Q.pr β).comp Y.subtype)
   rw [hcardker, MonoidHom.range_comp, Subgroup.range_subtype, Nat.mul_comm] at h
   exact h
@@ -84,7 +85,7 @@ private theorem card_normalizer_inf_centralizer_eq_three_mul_card_normalizer_quo
   have hYcard : Nat.card ↥((Subgroup.normalizer (B.span : Set G) ⊓
         TwD7Q.cen (B.b 0 * B.b 1)).subgroupOf (TwD7Q.cen (B.b 0 * B.b 1))) =
       Nat.card ↥(Subgroup.normalizer (B.span : Set G) ⊓ TwD7Q.cen (B.b 0 * B.b 1)) :=
-    card_subgroupOf_eq inf_le_right
+    LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf inf_le_right
   rw [himg, hYcard] at hmap
   exact hmap.symm.trans (Nat.mul_comm _ _)
 
@@ -134,7 +135,7 @@ private theorem card_centralizer_eq_three_mul_card_centralizer_quot
   have hYcard : Nat.card ↥((Subgroup.centralizer (B.span : Set G)).subgroupOf
         (TwD7Q.cen (B.b 0 * B.b 1))) =
       Nat.card ↥(Subgroup.centralizer (B.span : Set G)) :=
-    card_subgroupOf_eq hCEcen
+    LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hCEcen
   rw [himg, hYcard] at hmap
   exact hmap.symm.trans (Nat.mul_comm _ _)
 

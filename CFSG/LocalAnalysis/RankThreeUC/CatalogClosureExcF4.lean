@@ -243,7 +243,7 @@ theorem not_rankThreeUC_of_F4Two {G : Type} [Group G] [Finite G] (hS : Standing 
   obtain ⟨-, hm⟩ := h
   have hm2 : UntwistedChevalleyModel G .F4 2 := by simpa using hm
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hm
-  have : CharP K 2 := charP_two_of_card (f := 1) (by simpa using hK)
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow (k := 1) (by simpa using hK)
   intro hUC
   let e2 : AdjointQuotient .F4 K ≃* adjointGroup .F4 K :=
     (QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot

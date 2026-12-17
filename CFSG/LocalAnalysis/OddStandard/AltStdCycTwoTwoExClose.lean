@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoTwoExGlue
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecOverBase
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecOverSwap
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -60,15 +63,15 @@ theorem caseIIIAt_of_wreathPair_of_exact
   have hSc : 5 ≤ n - S.card := by omega
   have hsec := exactShape_section_three hex e hS3 hSc ht
   have hKcat : CFSG.SectionRank.IsKGroupCat (Sec G (corr (X := G) e (altSub S))) :=
-    isKGroupCat_sec (isKGroupCat_of_kProper hS.kProper)
+    isKGroupCat_sec (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper hS.kProper)
       (centralizer_ne_top_of_exists_ne_one hS (exists_ne_one_of_card_ge_three e (by omega)))
   have hO := oddCore_sec_eq_bot (corr (X := G) e (altSub S))
   obtain ⟨f₁, f₂, hf₁, hf₂, hcomm, hswap⟩ := exists_sec_pair e (by omega) hH hS3 ht
   obtain ⟨eB⟩ := exists_equiv_corr_altSub (X := G) e Sᶜ
   have hm : Sᶜ.card = n - S.card := card_compl_fin S
   have hcardB : Nat.card ↥(corr (X := G) e (altSub Sᶜ)) = (n - S.card).factorial / 2 := by
-    rw [card_eq_of_equiv_alt (by omega) eB, hm]
-  have hcen : center ↥(corr (X := G) e (altSub Sᶜ)) = ⊥ := center_eq_bot_of_alt (by omega) eB
+    rw [card_of_alt (by omega) eB, hm]
+  have hcen : center ↥(corr (X := G) e (altSub Sᶜ)) = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) eB
   let Φ := f₁.noncommCoprod f₂ (fun a b => hcomm a b)
   have hΦ : Function.Injective Φ := by
     rw [injective_iff_map_eq_one]
@@ -193,7 +196,7 @@ theorem false_of_conj_fixes_of_cent (T : Shape G L Q n z u) (θ : L ≃* alterna
     exact not_J_z T.std θ T.hn T.cyc T.card ((J_conj g⁻¹).1 (by rw [inv_inv]; exact hJ))
   · push Not at hD
     exact false_of_fixes_pair hn hH hw2 (fun a ha b hb => hD a ha b hb) hwH hwH'
-      (by rw [card_centralizer_conj, card_centralizer_eq_of_cent T hC])
+      (by rw [card_centralizer_inv_mul_mul_eq, card_centralizer_eq_of_cent T hC])
 
 theorem mem_subStab_of_swap_of_cent (htri : ExactShapeTrichotomy)
     (T : Shape G L Q n z u) (θ : L ≃* alternatingGroup (Fin n))

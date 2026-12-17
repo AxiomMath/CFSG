@@ -19,6 +19,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Ly
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Th
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.B
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.M
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -67,7 +69,7 @@ theorem chevConclusion_of_offender (hFF : FFChevModuleTheorem) (X : Type) [Group
     have := CFSG.LocalCores.isQuasisimple_nontrivial hLq
     exact (Subgroup.nontrivial_iff_ne_bot L).mp inferInstance
   obtain ⟨hLq', ⟨e⟩⟩ :=
-    CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hKq f hf0
+    Setup.Family.quasisimple_range_centerQuotientEquiv hKq f hf0
   rw [hrange] at hLq' e
   set H : Subgroup (MulAut V) := L ⊔ E
   have hLH : L ≤ H := le_sup_left
@@ -115,7 +117,7 @@ theorem chevConclusion_of_offender (hFF : FFChevModuleTheorem) (X : Type) [Group
     exact hNorm2 N hNn hN2
   have hF : CFSG.Open.quasithinGenFitting H = L := by
     refine C124.quasithinGenFitting_eq_of_two_group_quot hLH (fun y hy l hl =>
-      (Subgroup.mem_normalizer_iff.mp (hHN hy) l).mp hl) (.inl (B1Red.isQuasisimple_to_open hLq'))
+      (Subgroup.mem_normalizer_iff.mp (hHN hy) l).mp hl) (.inl (GLTheoremA.T263.DX.open_of_native hLq'))
       (fun y hy => ?_) hpCoreOf
     have hmem : y ∈ ((L ⊔ E : Subgroup (MulAut V)) : Set (MulAut V)) := hy
     rw [Subgroup.coe_mul_of_right_le_normalizer_left L E hEN] at hmem
@@ -137,14 +139,6 @@ section Core
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem omegaOneCenterOf_le_centralizer' (T : Subgroup X) :
-    omegaOneCenterOf T ≤ Subgroup.centralizer (T : Set X) := by
-  unfold omegaOneCenterOf omegaOneOf
-  refine (Subgroup.closure_le _).2 fun x hx => ?_
-  have hx1 : x ∈ T ⊓ Subgroup.centralizer (T : Set X) := hx.1
-  exact hx1.2
-
-omit [Finite X] in
 theorem pCore_le_gnC {T : Subgroup X} (hQT : CFSG.pCore 2 X ≤ T) :
     CFSG.pCore 2 X ≤ gnC T := by
   have hn : (Subgroup.centralizer (CFSG.pCore 2 X : Set X)).Normal := Subgroup.normal_centralizer
@@ -152,7 +146,7 @@ theorem pCore_le_gnC {T : Subgroup X} (hQT : CFSG.pCore 2 X ≤ T) :
     refine Subgroup.normalClosure_le_normal (fun z hz => ?_)
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
     intro o ho
-    exact Subgroup.mem_centralizer_iff.mp (omegaOneCenterOf_le_centralizer' T hz) o (hQT ho)
+    exact Subgroup.mem_centralizer_iff.mp (Der6A.omegaOneCenterOf_le_centralizer T hz) o (hQT ho)
   intro o ho
   rw [gnC, Subgroup.mem_centralizer_iff]
   intro v hv
@@ -203,19 +197,6 @@ theorem exists_isMaxElemAbelian_comm_ne_bot {T : Subgroup X} (hQT : CFSG.pCore 2
   rw [h3]
   exact T.mul_mem (hQT h2) (hA.1 ha)
 
-theorem thompsonJ_le_self' {Y : Type} [Group Y] (T : Subgroup Y) : thompsonJ T ≤ T :=
-  iSup₂_le fun _ hA => hA.1
-
-theorem pCoreOf_top_eq_pCore' (Y : Type) [Group Y] :
-    pCoreOf 2 (⊤ : Subgroup Y) = CFSG.pCore 2 Y := by
-  unfold CFSG.Open.pCoreOf
-  rw [← CFSG.pCore_map_iso 2 (Subgroup.topEquiv (G := Y)).symm, Subgroup.map_map]
-  have : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := Y)).symm.toMonoidHom =
-      MonoidHom.id Y := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
-
 theorem core_ii (hFF : FFChevModuleTheorem) (hXK : CFSG.Open.IsKGroup X)
     (hC : CharTwo (⊤ : Subgroup X)) {T : Subgroup X} (hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T)
     {K : Subgroup (X ⧸ CFSG.pCore 2 X)} (hKq : CFSG.IsQuasisimple ↥K)
@@ -227,7 +208,7 @@ theorem core_ii (hFF : FFChevModuleTheorem) (hXK : CFSG.Open.IsKGroup X)
     FFChevConclusion (↥K ⧸ Subgroup.center ↥K) := by
   classical
   have hOT : CFSG.pCore 2 X ≤ T := by
-    rw [← pCoreOf_top_eq_pCore']
+    rw [← ASVolI.burnsideB2d_pCoreOf_top]
     exact hQT
   have hVT : gnV T ≤ T := gnV_le_of_le hC hQT
   have hV : IsElemAbelian 2 (gnV T) := isElemAbelian_gnV_of_le hC hQT
@@ -261,10 +242,10 @@ theorem core_ii (hFF : FFChevModuleTheorem) (hXK : CFSG.Open.IsKGroup X)
     rw [h, Subgroup.mem_bot] at this
     exact this
   obtain ⟨hKq', ⟨e⟩⟩ :=
-    CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hKq (θ.comp K.subtype) hθK
+    Setup.Family.quasisimple_range_centerQuotientEquiv hKq (θ.comp K.subtype) hθK
   obtain ⟨A, hA, hAK⟩ := exists_isMaxElemAbelian_comm_ne_bot hOT hJ
   have hAN : A.map π ≤ Subgroup.normalizer (K : Set _) := (Subgroup.map_mono hA.1).trans hTK
-  have hKA : ⁅K, A.map π⁆ = K := commutator_eq_of_ne_bot hKq hAN hAK
+  have hKA : ⁅K, A.map π⁆ = K := Setup.Layer.comm_eq_of_quasisimple hKq hAN hAK
   have hAst : (A.map π).map θ = A.map (QuotientGroup.mk' (gnC T)) := by
     rw [Subgroup.map_map]
     rfl
@@ -317,28 +298,6 @@ end Cover
 section Transfer
 
 variable {G : Type} [Group G]
-
-theorem subgroupOf_normalizer_map_subtype (M : Subgroup G) (S : Subgroup ↥M) :
-    (Subgroup.normalizer ((S.map M.subtype : Subgroup G) : Set G)).subgroupOf M =
-      Subgroup.normalizer (S : Set ↥M) := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  have key : ∀ s : ↥M, (s : G) ∈ (S.map M.subtype : Subgroup G) ↔ s ∈ S := fun s =>
-    ⟨fun ⟨t, ht, hts⟩ => by rwa [← Subtype.ext hts], fun hs => ⟨s, hs, rfl⟩⟩
-  constructor
-  · intro h s
-    rw [← key, h (s : G), ← key]
-    rfl
-  · intro h y
-    constructor
-    · rintro ⟨t, ht, rfl⟩
-      exact ⟨x * t * x⁻¹, (h t).1 ht, rfl⟩
-    · rintro ⟨t, ht, hty⟩
-      have hyM : y = ((x⁻¹ * t * x : ↥M) : G) := by
-        have : (t : G) = (x : G) * y * (x : G)⁻¹ := hty
-        simp [this, mul_assoc]
-      refine ⟨x⁻¹ * t * x, (h _).2 ?_, hyM.symm⟩
-      simpa [mul_assoc] using ht
 
 theorem isCharIn_map_subtype {M Γ : Subgroup G} (hΓM : Γ ≤ M) {S : Subgroup ↥M}
     (hST : S ≤ Γ.subgroupOf M) (hch : (S.subgroupOf (Γ.subgroupOf M)).Characteristic) :
@@ -427,7 +386,7 @@ theorem lemma96_of_ffChev (hFF : FFChevModuleTheorem) : Lemma96 := by
     rw [← Subgroup.map_subgroupOf_eq_of_le hΓM, h', Subgroup.map_bot]
   have hC : CharTwo (⊤ : Subgroup ↥M) := by
     intro x hx
-    rw [pCoreOf_top_eq_pCore'] at hx ⊢
+    rw [ASVolI.burnsideB2d_pCoreOf_top] at hx ⊢
     obtain ⟨-, hxc⟩ := hx
     have hmem : (x : G) ∈ M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) := by
       refine Subgroup.mem_inf.mpr ⟨x.2, ?_⟩
@@ -439,7 +398,7 @@ theorem lemma96_of_ffChev (hFF : FFChevModuleTheorem) : Lemma96 := by
     have : w = x := Subtype.ext hwx
     rwa [← this]
   have hQT : pCoreOf 2 (⊤ : Subgroup ↥M) ≤ T := by
-    rw [pCoreOf_top_eq_pCore']
+    rw [ASVolI.burnsideB2d_pCoreOf_top]
     intro w hw
     exact Subgroup.mem_subgroupOf.mpr (hD.clause_c ⟨w, hw, rfl⟩)
   have hΓK' : ⁅T.map (QuotientGroup.mk' (CFSG.pCore 2 ↥M)), K⁆ = K := hΓK
@@ -454,10 +413,10 @@ theorem lemma96_of_ffChev (hFF : FFChevModuleTheorem) : Lemma96 := by
     · intro h
       exact hS0 ((Subgroup.map_eq_bot_iff_of_injective _ M.subtype_injective).mp h)
     · show K ≤ ((Subgroup.normalizer ((S.map M.subtype : Subgroup G) : Set G)).subgroupOf M).map _
-      rw [subgroupOf_normalizer_map_subtype]
+      rw [normalizer_subtype_eq]
       exact hKS
   exact core_ii hFF hXK hC hQT hKq hTK
-    (key _ (CFSG.QuasithinUnique.Setup.thompsonJ_ne_bot hT2 hTne) (thompsonJ_le_self' T)
+    (key _ (CFSG.QuasithinUnique.Setup.thompsonJ_ne_bot hT2 hTne) (S152Fin.thompsonJ_le_left T)
       (CFSG.QuasithinUnique.Setup.characteristic_thompsonJ T))
     (key _ (CFSG.QuasithinUnique.Setup.omegaOneCenterOf_ne_bot hT2 hTne)
       (CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le T)

@@ -30,66 +30,6 @@ open CFSG CFSG.Assembly
 open Polynomial CFSG.RankThree.PartOne.KCPrimary CFSG.LocalAnalysis.ComponentInitial
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple CFSG.RankThree.CALinearPrimary
 
-private lemma linShape_recipeEquiv_conj
-    {K : Type} [Field K] {N : ℕ} {d : GL (Fin N) K} {δ' : MulAut (PSLg N K)}
-    (hd : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K))
-        (fun h h' => (h' : GL (Fin N) K) = d * h * d⁻¹) δ') :
-    MulAut.congr (CFSG.StandardType.TypeA.recipeEquiv N K) δ' =
-      LinearFlag.conjAut N K d := by
-  apply MulEquiv.ext
-  intro x
-  obtain ⟨g, rfl⟩ := LinearFlag.proj_surjective N K x
-  set h : LargeEvenSLGroup (Fin N) K := (CFSG.StandardType.TypeA.slKerEquiv N K).symm g
-  have hg : (CFSG.StandardType.TypeA.slKerEquiv N K) h = g :=
-    MulEquiv.apply_symm_apply _ _
-  have hmem : d * (h : GL (Fin N) K) * d⁻¹ ∈ LargeEvenSLGroup (Fin N) K := by
-    rw [CFSG.StandardType.TypeA.mem_largeEvenSLGroup_iff,
-      ← Matrix.GeneralLinearGroup.val_det_apply]
-    rw [map_mul, map_mul, map_inv]
-    have hdet : Matrix.GeneralLinearGroup.det (h : GL (Fin N) K) = 1 := by
-      apply Units.ext
-      rw [Matrix.GeneralLinearGroup.val_det_apply,
-        CFSG.StandardType.TypeA.mem_largeEvenSLGroup_iff.mp h.2]
-      rfl
-    rw [hdet, mul_one, mul_inv_cancel]
-    rfl
-  let h' : LargeEvenSLGroup (Fin N) K := ⟨d * (h : GL (Fin N) K) * d⁻¹, hmem⟩
-  have hrel : (h' : GL (Fin N) K) = d * h * d⁻¹ := rfl
-  have h1 : δ' (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) =
-      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h' := hd h h' hrel
-  have h2 : (CFSG.StandardType.TypeA.slKerEquiv N K) h' =
-      (ComponentClassification.CatalogueBHigherLinearAction.slConjugation N K d)
-        ((CFSG.StandardType.TypeA.slKerEquiv N K) h) := by
-    apply Subtype.ext
-    simp only [CFSG.StandardType.TypeA.coe_slKerEquiv,
-      LinearFlag.coe_slConjugation]
-    rfl
-  have hx : LinearFlag.proj N K g =
-      (CFSG.StandardType.TypeA.recipeEquiv N K)
-        (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) := by
-    rw [← hg, ← CFSG.StandardType.TypeA.recipeEquiv_mk h]
-  rw [hx]
-  calc (MulAut.congr (CFSG.StandardType.TypeA.recipeEquiv N K) δ')
-        ((CFSG.StandardType.TypeA.recipeEquiv N K)
-          (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h))
-      = (CFSG.StandardType.TypeA.recipeEquiv N K)
-          (δ' (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h)) := by
-        simp [MulAut.congr_apply, MulEquiv.trans_apply]
-    _ = (CFSG.StandardType.TypeA.recipeEquiv N K)
-          (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h') := by rw [h1]
-    _ = LinearFlag.proj N K ((CFSG.StandardType.TypeA.slKerEquiv N K) h') :=
-        CFSG.StandardType.TypeA.recipeEquiv_mk h'
-    _ = LinearFlag.proj N K
-          ((ComponentClassification.CatalogueBHigherLinearAction.slConjugation N K d)
-            ((CFSG.StandardType.TypeA.slKerEquiv N K) h)) := by rw [h2]
-    _ = LinearFlag.conjAut N K d
-          (LinearFlag.proj N K ((CFSG.StandardType.TypeA.slKerEquiv N K) h)) :=
-        (LinearFlag.conjAut_proj d _).symm
-    _ = LinearFlag.conjAut N K d
-          ((CFSG.StandardType.TypeA.recipeEquiv N K)
-            (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h)) := by
-        rw [CFSG.StandardType.TypeA.recipeEquiv_mk]
-
 private lemma linShape_specialFactor_image_ne
     {K : Type} [Field K] [Finite K] {N : ℕ} {d : GL (Fin N) K}
     (hsq : Squarefree (minpoly K (glA d : Module.End K (Fin N → K))))
@@ -121,7 +61,7 @@ private lemma linShape_specialFactor_image_ne
           (Fin N → K) →ₗ[K] (Fin N → K)) = (c : K) • 1
         rw [hzmat]
         ext w i
-        simp [Matrix.toLin'_apply, Matrix.scalar_apply, Matrix.mulVec_diagonal]
+        simp [Matrix.toLin'_apply', Matrix.scalar_apply, Matrix.mulVec_diagonal]
       rw [hz']
       rfl
     calc (slGL N K x : Module.End K (Fin N → K)) v
@@ -290,9 +230,9 @@ theorem linShape_rank_support
       have hgl : (glA d : Module.End K (Fin N → K)) ^ 3 = (u : K) • 1 := by
         have h1 : ((glA d : LinearMap.GeneralLinearGroup K (Fin N → K)) :
             Module.End K (Fin N → K)) = Matrix.toLin' (d : Matrix (Fin N) (Fin N) K) := rfl
-        rw [h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hu]
+        rw [h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hu]
         ext v i
-        simp [Matrix.GeneralLinearGroup.coe_scalar, Matrix.toLin'_apply, Matrix.scalar_apply,
+        simp [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
           Matrix.mulVec_diagonal]
       rw [map_sub, map_pow, aeval_X, aeval_C, Algebra.algebraMap_eq_smul_one, hgl, sub_self]
     exact h1.trans h2
@@ -405,7 +345,7 @@ theorem linShape_rank_support
       have h1 := (CFSG.Assembly.isComponentOf_iff_open).mpr
         (CFSG.LocalAnalysis.GLTheoremA.T263.SD.Lin.isComponentOf_map_specialFactor (A := d)
           hsq hh hgood)
-      have h2 := CFSG.StandardType.isComponentOf_map_mulEquiv' canon.symm h1
+      have h2 := SporadicShape.gk1_isComponentOf_map_mulEquiv canon.symm h1
       rwa [hcomap] at h2
     have hcomp_h₂ : IsComponentOf
         (Subgroup.map canon.symm.toMonoidHom
@@ -415,7 +355,7 @@ theorem linShape_rank_support
       have h1 := (CFSG.Assembly.isComponentOf_iff_open).mpr
         (CFSG.LocalAnalysis.GLTheoremA.T263.SD.Lin.isComponentOf_map_specialFactor (A := d)
           hsq hh₂ hgood₂)
-      have h2 := CFSG.StandardType.isComponentOf_map_mulEquiv' canon.symm h1
+      have h2 := SporadicShape.gk1_isComponentOf_map_mulEquiv canon.symm h1
       rwa [hcomap] at h2
     have heq : Subgroup.map (LinearFlag.proj N K) (specialFactor d h) =
         Subgroup.map (LinearFlag.proj N K) (specialFactor d (X - C (u₀ / (lam a : K)))) :=

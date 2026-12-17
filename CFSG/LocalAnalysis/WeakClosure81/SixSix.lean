@@ -105,7 +105,7 @@ theorem mBarGT_conj (M V₀ V : Subgroup G) (g : G) (n : ℕ) :
           ((g⁻¹ * m * g) * (g⁻¹ * m * g)) :=
         (centralizesMod_sq_conj V₀ V m g).2 hC2
       have hh := h1 (g⁻¹ * m * g) hm' hC' hC2'
-      rw [← centMod_conj_card V₀ V m g, ← E3.card_conjSubgroup V g]
+      rw [← centMod_conj_card V₀ V m g, ← S153E.card_conjSubgroup153 V g]
       exact hh
     · have hodd' : ∀ m' ∈ conjSubgroup M g,
           CentralizesMod (conjSubgroup V₀ g) (conjSubgroup V g) (m' * m') →
@@ -116,7 +116,7 @@ theorem mBarGT_conj (M V₀ V : Subgroup G) (g : G) (n : ℕ) :
           (centralizesMod_sq_conj' V₀ V m' g).1 hc
         exact (centralizesMod_conj' V₀ V m' g).2 (hodd (g * m' * g⁻¹) hm hc')
       have hh := h2 hodd'
-      rw [← E3.card_conjSubgroup V₀ g, ← E3.card_conjSubgroup V g]
+      rw [← S153E.card_conjSubgroup153 V₀ g, ← S153E.card_conjSubgroup153 V g]
       exact hh
   · rintro ⟨h1, h2⟩
     refine ⟨fun m' hm' hC hC2 => ?_, fun hodd => ?_⟩
@@ -126,7 +126,7 @@ theorem mBarGT_conj (M V₀ V : Subgroup G) (g : G) (n : ℕ) :
       have hC2' : CentralizesMod V₀ V ((g * m' * g⁻¹) * (g * m' * g⁻¹)) :=
         (centralizesMod_sq_conj' V₀ V m' g).1 hC2
       have hh := h1 (g * m' * g⁻¹) hm hC' hC2'
-      rw [centMod_conj'_card V₀ V m' g, E3.card_conjSubgroup V g]
+      rw [centMod_conj'_card V₀ V m' g, S153E.card_conjSubgroup153 V g]
       exact hh
     · have hodd' : ∀ m ∈ M, CentralizesMod V₀ V (m * m) → CentralizesMod V₀ V m := by
         intro m hm hc
@@ -137,7 +137,7 @@ theorem mBarGT_conj (M V₀ V : Subgroup G) (g : G) (n : ℕ) :
           (centralizesMod_sq_conj V₀ V m g).2 hc
         exact (centralizesMod_conj V₀ V m g).1 (hodd (g⁻¹ * m * g) hm' hc')
       have hh := h2 hodd'
-      rw [E3.card_conjSubgroup V₀ g, E3.card_conjSubgroup V g]
+      rw [S153E.card_conjSubgroup153 V₀ g, S153E.card_conjSubgroup153 V g]
       exact hh
 
 theorem mBar_conj (M V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) (hV₀ : V₀ ≤ V)
@@ -215,7 +215,7 @@ theorem oneFirst_of_lt_mBar {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (hV
         simpa using h))
   have h2 : 2 ^ (n + 1) * Nat.card U ≤ Nat.card V :=
     (Nat.mul_le_mul_left _ hcardU).trans hcard
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hpow := E3.card_eq_two_pow_mul hV2 hUleV
   rw [hpow] at h2
   have hle1 : 2 ^ (n + 1) ≤ 2 ^ (E3.mQuot V U) :=

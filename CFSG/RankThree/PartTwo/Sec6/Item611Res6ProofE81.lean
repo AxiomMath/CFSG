@@ -106,7 +106,7 @@ theorem le_sup_thetaQuotCentralizer (h45 : Sec4.Item4_5) (h49 : Sec4.Item4_9)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hDab := hD.1
-  have hD3 : IsPGroup 3 D := Sec5.isPGroup_of_isElemAbelian hDab
+  have hD3 : IsPGroup 3 D := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hDab
   obtain ⟨hDN, hUab, hU4⟩ := mem_fourGroups_iff.mp hU.1
   have hU2 : IsPGroup 2 U := IsPGroup.of_card (n := 2) (by rw [hU4]; norm_num)
   have hAL := le_normalizer_of_mem_thetaComponentsAt h45 hst.toTheoremFourHyp hA3 hdA hd1
@@ -115,7 +115,7 @@ theorem le_sup_thetaQuotCentralizer (h45 : Sec4.Item4_5) (h49 : Sec4.Item4_9)
   have hDH : D ≤ H := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hDab.1.is_comm.comm ⟨x, hx⟩ ⟨d, hdD⟩))
   have hH4 : SectionFourHyp H :=
-    hst.toTheoremFourHyp.sectionFourHyp (centralizer_ne_top_of_ne_one hst.toTheoremFourHyp hd1)
+    hst.toTheoremFourHyp.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hd1)
   have h3Z : 3 ∣ Nat.card (Subgroup.center H) := by
     set d' : H := ⟨d, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
     have hd'3 : orderOf d' = 3 := by

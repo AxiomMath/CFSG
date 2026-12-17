@@ -8,22 +8,13 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime]
-
-private theorem ocg_two_ne_zero (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
-    ((ZMod.natCast_eq_zero_iff 2 p).mp h))
-
-private theorem ocg_three_ne_zero (hp3 : p ≠ 3) : (3 : ZMod p) ≠ 0 := by
-  intro h
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).mp
-    ((ZMod.natCast_eq_zero_iff 3 p).mp h))
 
 private theorem ocg_sq_sub_ne_zero {κ : ZMod p} {m : ℕ}
     (hm8 : (m : ZMod p) ^ 8 ≠ κ ^ 4) : (m : ZMod p) ^ 2 - κ ≠ 0 := by
@@ -91,7 +82,7 @@ private theorem ocg_conic_off_axes (hp : p ≠ 2) {k : ZMod p} {m : ℕ}
     (hm0 : (m : ZMod p) ≠ 0) (hsub : 1 - k * (m : ZMod p) ^ 2 ≠ 0)
     (hadd : 1 + k * (m : ZMod p) ^ 2 ≠ 0) :
     ∃ s t : ZMod p, s ≠ 0 ∧ t ≠ 0 ∧ s ^ 2 + k * t ^ 2 = 1 := by
-  have h2 : (2 : ZMod p) ≠ 0 := ocg_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   refine ⟨(1 - k * (m : ZMod p) ^ 2) / (1 + k * (m : ZMod p) ^ 2),
     (2 * (m : ZMod p)) / (1 + k * (m : ZMod p) ^ 2), ?_, ?_, ?_⟩
   · exact div_ne_zero hsub hadd
@@ -102,7 +93,7 @@ private theorem ocg_conic_off_axes (hp : p ≠ 2) {k : ZMod p} {m : ℕ}
 private theorem ocg_conic_snd (hp : p ≠ 2) {k : ZMod p} {m : ℕ}
     (hm0 : (m : ZMod p) ≠ 0) (hadd : 1 + k * (m : ZMod p) ^ 2 ≠ 0) :
     ∃ s t : ZMod p, t ≠ 0 ∧ s ^ 2 + k * t ^ 2 = 1 := by
-  have h2 : (2 : ZMod p) ≠ 0 := ocg_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   refine ⟨(1 - k * (m : ZMod p) ^ 2) / (1 + k * (m : ZMod p) ^ 2),
     (2 * (m : ZMod p)) / (1 + k * (m : ZMod p) ^ 2), ?_, ?_⟩
   · exact div_ne_zero (mul_ne_zero h2 hm0) hadd
@@ -206,9 +197,9 @@ theorem exists_threeMinus_scalars (hp : p ≠ 2) (hp3 : p ≠ 3) (hp5 : p ≠ 5)
   have hm0 : (m : ZMod p) ≠ 0 := by
     rcases hm123 with h | h | h
     · rw [h, Nat.cast_one]; exact one_ne_zero
-    · rw [h]; simpa using ocg_two_ne_zero hp
-    · rw [h]; simpa using ocg_three_ne_zero hp3
-  have h2 : (2 : ZMod p) ≠ 0 := ocg_two_ne_zero hp
+    · rw [h]; simpa using two_ne_zero_of_ne_two hp
+    · rw [h]; simpa using three_ne_zero_zmod hp3
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have h8 : (8 : ZMod p) ≠ 0 := by
     have : (8 : ZMod p) = (2 : ZMod p) ^ 3 := by norm_num
     rw [this]; exact pow_ne_zero 3 h2
@@ -243,7 +234,7 @@ theorem exists_conic_point_ne_zero (hp : p ≠ 2) (hp3 : p ≠ 3) {k : ZMod p} (
   have hm0 : (m : ZMod p) ≠ 0 := by
     rcases hm12 with h | h
     · rw [h, Nat.cast_one]; exact one_ne_zero
-    · rw [h]; simpa using ocg_two_ne_zero hp
+    · rw [h]; simpa using two_ne_zero_of_ne_two hp
   exact ocg_conic_off_axes hp hm0 hsub hadd
 
 theorem exists_conic_point_snd_ne_zero (hp3 : p ≠ 3) {k : ZMod p} (hk : k ≠ 0) :
@@ -267,7 +258,7 @@ theorem exists_conic_point_snd_ne_zero (hp3 : p ≠ 3) {k : ZMod p} (hk : k ≠ 
     have hm0 : (m : ZMod p) ≠ 0 := by
       rcases hm12 with h | h
       · rw [h, Nat.cast_one]; exact one_ne_zero
-      · rw [h]; simpa using ocg_two_ne_zero hp2
+      · rw [h]; simpa using two_ne_zero_of_ne_two hp2
     exact ocg_conic_snd hp2 hm0 hadd
 
 end CFSG.StandardType.ZS

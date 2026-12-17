@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111E16
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
 
 public section
 
@@ -39,5 +40,26 @@ theorem agl81ElevenTwelveAtA6_of (h115 : AGL81ElevenFiveAt G)
   · have h1 := card_of_isAltTwoP_three hA
     have h2 := AGLEmbedding.card_of_isLinThreeFour hL34
     omega
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.AGLEmbedding
+open CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111
+open CFSG.RankThreeCoreUniqueness.Helpers
+variable {G : Type} [Group G] [Finite G]
+
+public theorem AGL81CfgData.nineThreeList (h9 : AGL81NineCompetitorQ G) (hS : Setting G) {p : ℕ}
+    {P : Sylow p G} {M H Q : Subgroup G} {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}
+    (hd : AGL81CfgData p P M H Q K) : NineThreeListGroup p ↥K := by
+  have hk := hd.kbar
+  subst hk
+  obtain ⟨H₁, R₁, hesc⟩ := hd.escape
+  have hne : d1KBar p M H ≠ ⊥ := fun h => hd.not_le_X0 (by rw [h]; exact bot_le)
+  exact (h9 (aglGlobal_of_setting hS) p P M H (muAt_of_escape hesc) hd.maxH hd.not_le
+    (exists_component_of_d1KBar_ne_bot hne) Q H hd.base hd.le_H hd.maxH hd.not_le hd.le_H
+    (aglCovers_self H _)).1.list hne
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

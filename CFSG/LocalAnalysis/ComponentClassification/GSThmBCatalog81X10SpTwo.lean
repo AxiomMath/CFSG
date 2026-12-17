@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10Sp4Fd
 public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,36 +18,11 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 namespace X10Sp4
 
-theorem eq_of_pow_mul_eq {p a b A B : ℕ} (hp : p.Prime) (hA : ¬ p ∣ A) (hB : ¬ p ∣ B)
-    (h : p ^ a * A = p ^ b * B) : a = b ∧ A = B := by
-  have key : ∀ {a b A B : ℕ}, ¬ p ∣ A → p ^ a * A = p ^ b * B → ¬ a < b := by
-    intro a b A B hA h hab
-    obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hab
-    rw [show p ^ (a + c + 1) * B = p ^ a * (p * (p ^ c * B)) by ring] at h
-    exact hA ⟨p ^ c * B, Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos a) h⟩
-  have hab : a = b := by
-    rcases lt_trichotomy a b with hlt | heq | hgt
-    · exact absurd hlt (key hA h)
-    · exact heq
-    · exact absurd hgt (key hB h.symm)
-  subst hab
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos a) h⟩
-
 theorem not_dvd_sub_one {p x : ℕ} (hp : p.Prime) (hx : p ∣ x) (hx1 : 1 ≤ x) : ¬ p ∣ x - 1 := by
   intro h
   have h1 := Nat.dvd_sub hx h
   rw [show x - (x - 1) = 1 by omega] at h1
   exact hp.one_lt.ne' (Nat.dvd_one.mp h1)
-
-theorem cofactor_lt {q : ℕ} (hq : 2 ≤ q) : (q ^ 2 - 1) * (q ^ 4 - 1) < (q ^ 4) ^ 2 - 1 := by
-  have h4 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ (by omega)
-  have e : (q ^ 4) ^ 2 - 1 = (q ^ 4 + 1) * (q ^ 4 - 1) := by
-    zify [h4, Nat.one_le_pow 2 (q ^ 4) (by omega)]
-    ring
-  rw [e]
-  have h24 : q ^ 2 ≤ q ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have h16 : 2 ^ 4 ≤ q ^ 4 := Nat.pow_le_pow_left hq 4
-  exact Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
 
 theorem false_of_psp_eq_sl {p f g c : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hg : 1 ≤ g)
     (hc : c = 1 ∨ c = 2)
@@ -105,7 +84,7 @@ theorem eq_two_mul_of_fixed_psp [Finite K] {p f' f : ℕ} (hp : p.Prime) (hp2 : 
     (hM : IsPComponent 2 (M.subgroupOf (fixOf α)))
     (hMm : Blueprint.LieModel (↥M ⧸ pPrimeCore 2 ↥M) .PSp 2 p f) : f' = 2 * f := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hq3 : 3 ≤ p ^ f := by omega
   have hZ := two_mul_card_of_lieModel_psp hp2 hMm
   have h5K : 5 ≤ Nat.card K := by
@@ -137,7 +116,7 @@ theorem eq_two_mul_of_fixed_psp [Finite K] {p f' f : ℕ} (hp : p.Prime) (hp2 : 
     omega
   obtain ⟨A, σ, hα, hσ2, ⟨d, hd⟩, -, hfield⟩ :=
     (CatalogueBSymplecticRepresentation.odd_symplectic_automorphism_semilinear_representation
-      (GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hK) le_rfl).2.2 α hα2 hα1
+      (ringChar_ne_two_of_card hp hp2 hK) le_rfl).2.2 α hα2 hα1
   rw [hα] at hMX hM hα1
   by_cases hσ : σ = 1
   ·
@@ -150,10 +129,10 @@ theorem eq_two_mul_of_fixed_psp [Finite K] {p f' f : ℕ} (hp : p.Prime) (hp2 : 
       have hO : pPrimeCore 2 ↥M = ⊥ := by
         rw [← pPrimeCore_map_iso 2 e.symm, pPrimeCore_SL2 h2 (by omega), Subgroup.map_bot]
       have h3 := hcM hO
-      rw [Nat.card_congr e.toEquiv, card_SL2, hK] at h3
+      rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, hK] at h3
       exact false_of_psp_eq_sl hp hp2 hf hf' (Or.inr rfl) (by rw [← h3]; exact Nat.mul_comm _ _)
     · have h3 := hcM (hOs h1.2.1)
-      rw [h1.2.2, card_SL2, hK] at h3
+      rw [h1.2.2, card_specialLinearGroup_two, hK] at h3
       exact false_of_psp_eq_sl hp hp2 hf hf' (Or.inl rfl) (by rw [← h3, one_mul])
     · have h3 := hcM (hOs h1.1)
       rw [h1.2] at h3
@@ -202,7 +181,7 @@ theorem cf81X10RowSpTwo :
     (L.equivMapOfInjective _ (fixedSubgroup α).subtype_injective).trans
       ((L.map (fixedSubgroup α).subtype).equivMapOfInjective e.toMonoidHom e.injective)
   exact eq_two_mul_of_fixed_psp hp hp2 hf' hF hf h5 hα₀2 hα₀1 hMX hM
-    (LieType.CurtisTits.lieModel_of_mulEquiv
+    (Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eL (pPrimeCore_map_iso 2 eL)) hLm)
 
 end X10Sp4

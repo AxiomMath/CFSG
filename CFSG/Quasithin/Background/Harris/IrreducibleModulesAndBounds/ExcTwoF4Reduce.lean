@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.ExcTh
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeModel
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.LieType.Steinberg.CentralExt.GriessReeF4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -85,7 +87,7 @@ theorem false_of_twistedF4_of_rank {f : ℕ} (_hodd : Odd f) (hf3 : 3 ≤ f) {r 
   have hZL : Subgroup.center ↥L = ⊥ :=
     center_eq_bot_of_hopf_subsingleton' h.L_comp.2.2 (MulEquiv.refl _) hMsub
   have hZX : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ := by
-    refine center_eq_bot_of_mulEquiv_generic
+    refine GorensteinWalter.center_eq_bot_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZL).trans QuotientGroup.quotientBot) hZL
   have hAut := card_le_two_pow_of_inner hZX hinn (rank_transport eΓ (hrank K a hfa hK))
   have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK, hfa]

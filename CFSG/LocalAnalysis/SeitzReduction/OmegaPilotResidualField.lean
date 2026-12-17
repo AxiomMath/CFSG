@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFusion
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotInnerActionCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityResidual
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -141,7 +142,7 @@ theorem exists_eq_or_eq_mul_of_normalizerAut_mem_inner (e : L ≃* matrixProject
     ∃ l ∈ L, s = l ∨ s = l * t := by
   obtain ⟨p, hp⟩ := hin
   have hLt : L ≤ centralizer ({t} : Set G) :=
-    SeitzQ2.le_centralizer_singleton_of_mem_centralizer (mem_centralizer_of_inf_eq hKt)
+    le_centralizer_of_mem_centralizer (mem_centralizer_of_inf_eq hKt)
   refine ⟨e.symm p, (e.symm p).2, LinearPilot.eq_or_eq_mul_of_conj_eq' hLt ht hKt hs (e.symm p).2
     fun y hy => ?_⟩
   have h1 := E6Pilot.coe_symm_normalizerAut_apply e ⟨s, hCN hs⟩ (e ⟨y, hy⟩)

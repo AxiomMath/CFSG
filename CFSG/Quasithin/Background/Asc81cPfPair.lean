@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.Asc81cPfOrd3
 public import CFSG.Quasithin.Background.Asc81cPfOdd3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -17,7 +20,7 @@ section Sub
 
 theorem mParam_le_mParam {G G' : Subgroup (MulAut W)} (h : G' ≤ G) :
     E3.mParam G ≤ E3.mParam G' := by
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   have hrk : ∀ K : Subgroup W, rkIdx K ≤ rk W := fun K => by
     have := rk_add_rkIdx K
     omega
@@ -72,35 +75,6 @@ theorem card_eq_three_or_seven_le (hW : ∀ w : W, w ^ 2 = 1) {G X : Subgroup (M
     have := Nat.pow_le_pow_right (by norm_num : 0 < 2) h5
     omega
 
-open scoped Pointwise in
-theorem card_sup_of_le_normalizer {Γ : Type*} [Group Γ] {X Y : Subgroup Γ}
-    (hXN : X ≤ Subgroup.normalizer (Y : Set Γ)) (hXY : X ⊓ Y = ⊥) :
-    Nat.card ↥(X ⊔ Y) = Nat.card X * Nat.card Y := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right X Y hXN
-  let f : ↥X × ↥Y → ↥(X ⊔ Y) := fun p =>
-    ⟨p.1 * p.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-      have h1 : (a : Γ) * b = a' * b' := congrArg Subtype.val hab
-      have h2 : (a' : Γ)⁻¹ * a = b' * (b : Γ)⁻¹ := by
-        calc (a' : Γ)⁻¹ * a = (a' : Γ)⁻¹ * (a * b) * (b : Γ)⁻¹ := by group
-          _ = (a' : Γ)⁻¹ * (a' * b') * (b : Γ)⁻¹ := by rw [h1]
-          _ = b' * (b : Γ)⁻¹ := by group
-      have h3 : (a' : Γ)⁻¹ * a ∈ X ⊓ Y := ⟨X.mul_mem (X.inv_mem a'.2) a.2, h2 ▸
-        Y.mul_mem b'.2 (Y.inv_mem b.2)⟩
-      rw [hXY, Subgroup.mem_bot] at h3
-      have ha : a = a' := Subtype.ext (inv_mul_eq_one.1 h3).symm
-      have hb : b = b' := Subtype.ext (by
-        rw [ha] at h1
-        exact mul_left_cancel h1)
-      rw [ha, hb]
-    · rintro ⟨g, hg⟩
-      have hg' : g ∈ ((X : Set Γ) * (Y : Set Γ)) := by rw [← hset]; exact hg
-      obtain ⟨a, ha, b, hb, rfl⟩ := hg'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
-
 end Sub
 
 section Pair
@@ -144,14 +118,14 @@ theorem pair_theorem (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp102 G X)
   induction N using Nat.strong_induction_on with
   | _ N ih =>
   intro G X Y hN hX hY hY7
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   set G' := X ⊔ Y with hG'
   have hG'G : G' ≤ G := sup_le hX.1.1 hY.1.1
   have hX' : Hyp102 G' X := hyp102_of_le hX hG'G le_sup_left
   have hY' : Hyp102 G' Y := hyp102_of_le hY hG'G le_sup_right
   set Δ : Set (Subgroup (MulAut W)) := {Z | ∃ g ∈ G', Z = Y.map (MulAut.conj g).toMonoidHom}
     with hΔ
-  have hYΔ : Y ∈ Δ := ⟨1, G'.one_mem, by rw [map_conj_one]⟩
+  have hYΔ : Y ∈ Δ := ⟨1, G'.one_mem, by rw [map_conj_one_mulAut]⟩
   have hcard : ∀ Z ∈ Δ, Nat.card Z = Nat.card Y := by
     rintro Z ⟨g, -, rfl⟩
     exact (Nat.card_congr (Subgroup.equivMapOfInjective Y _
@@ -211,7 +185,7 @@ theorem pair_theorem (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp102 G X)
       have := Nat.dvd_gcd h1 h2
       simpa using this
     exact Subgroup.eq_bot_of_card_eq _ h3
-  rw [card_sup_of_le_normalizer hXN' hbot, hX3, hY7']
+  rw [OddTranspositions.PartThree.Nine.card_sup_eq_mul hXN' hbot, hX3, hY7']
 
 end Pair
 

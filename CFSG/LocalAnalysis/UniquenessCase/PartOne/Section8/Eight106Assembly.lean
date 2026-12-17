@@ -15,6 +15,9 @@ public import CFSG.Adapters.StatedPSLTwo
 public import CFSG.GroupTheory.PRankLeOfSylowLe
 public import CFSG.GroupTheory.Fitting.LayerProjection
 import CFSG.LocalAnalysis.UniquenessCase.UC6M591Da
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -101,20 +104,6 @@ private lemma ne_zero_of_two_pow_modEq_neg_one {p n : ℕ} (hp : p.Prime) (hp2 :
 
 private lemma two_le_of_even_of_ne_zero {n : ℕ} (hn : Even n) (hn0 : n ≠ 0) : 2 ≤ n := by
   obtain ⟨k, rfl⟩ := hn
-  omega
-
-private lemma centralizer_ne_top_of_card_eq_three {D : Data G} {B : Subgroup G}
-    (hB : Nat.card B = 3) : centralizer (B : Set G) ≠ ⊤ := by
-  have : IsSimpleGroup G := D.standing.simple
-  intro hX
-  have hBZ : B ≤ Subgroup.center G := Subgroup.centralizer_eq_top_iff_subset.mp hX
-  have hZ : Subgroup.center G = ⊥ := by
-    apply TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative
-    intro hcomm
-    obtain ⟨a, b, hab⟩ := D.standing.nonab
-    exact hab (hcomm.is_comm.comm a b)
-  rw [hZ, le_bot_iff] at hBZ
-  rw [hBZ, Subgroup.card_bot] at hB
   omega
 
 private lemma rank_bound_of_evenRank_eq_three (he : evenRank G = 3) :
@@ -374,18 +363,6 @@ private lemma normalizerK_le_DM {D : Data G} {p : ℕ} [Fact p.Prime]
   have hFr := CFSG.GH74.GLS.Balance.t59_frattini hNX hNn hQin
   exact hFr.trans (sup_le hKleM (inf_le_right.trans hNQ))
 
-omit [Finite G] in
-private lemma commutator_le_inf_of_mutual_normalizer {A B : Subgroup G}
-    (hAB : A ≤ normalizer (B : Set G)) (hBA : B ≤ normalizer (A : Set G)) :
-    ⁅A, B⁆ ≤ A ⊓ B := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-  · rw [show a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) by group]
-    exact mul_mem ha ((Subgroup.mem_normalizer_iff.mp (hBA hb) _).mp (inv_mem ha))
-  · exact mul_mem ((Subgroup.mem_normalizer_iff.mp (hAB ha) _).mp hb) (inv_mem hb)
-
 private lemma V_le_centralizer_F {D : Data G} {X V : Subgroup G}
     (hX2 : pCoreOf 2 X = ⊥) (hV2 : IsPGroup 2 V)
     (hV_le_X : V ≤ X) (hXinfM_norm_V : X ⊓ D.M ≤ normalizer (V : Set G))
@@ -398,7 +375,7 @@ private lemma V_le_centralizer_F {D : Data G} {X V : Subgroup G}
   have hF_norm_V : CFSG.fittingSubgroupOf X ≤ normalizer (V : Set G) := by
     exact hF_le_inf.trans hXinfM_norm_V
   have hcomm : ⁅V, CFSG.fittingSubgroupOf X⁆ ≤ V ⊓ CFSG.fittingSubgroupOf X :=
-    commutator_le_inf_of_mutual_normalizer hV_norm_F hF_norm_V
+    commutator_le_inf_of_le_normalizer hV_norm_F hF_norm_V
   have hVinfF : V ⊓ CFSG.fittingSubgroupOf X = ⊥ := by
     exact V_inf_fittingSubgroupOf_eq_bot hX2 hV2
   rw [hVinfF] at hcomm
@@ -416,7 +393,7 @@ private lemma kOf8103_facts {D : Data G} {L P B : Subgroup G} {p n : ℕ} [Fact 
     isPerfect_derInf8 (L ⊓ centralizer (B : Set G))
   have hpK : p ∣ Nat.card (F08.KOf8103 L B) := dvd_card_of_isL2 hn0 hB.2.2 hpn
   exact ⟨(Subgroup.map_subtype_le _).trans inf_le_right, hKleM,
-    CFSG.GroupTheory.commutator_eq_self_of_isPerfect_subgroup, hpK,
+    Subgroup.commutator_eq_self, hpK,
     normalizerK_le_DM hMp hKleM hpK hp⟩
 
 private lemma false_of_component {D : Data G} (hK1 : KU45Lines) (hK2 : KU45Syl3)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ConstrainedStructure3Det
 import CFSG.ClassicalInvolution.Q3.Lift
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -157,7 +158,7 @@ private theorem exists_coord_center_quotient
     Nonempty (↥D ⧸ Subgroup.center ↥D ≃* Multiplicative (Fin 2 → ZMod 3)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcard := card_center_quotient_eq_nine (D := D) hidx
-  refine CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  refine nonempty_mulEquiv_of_elementary
     (comm_center_quotient (D := D) hcl) (pow_three_center_quotient (D := D) hexp) ?_
   rw [hcard]
   norm_num

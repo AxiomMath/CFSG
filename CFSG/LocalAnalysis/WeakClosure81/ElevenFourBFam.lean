@@ -183,7 +183,7 @@ theorem pCoreOf_le_cStarIn (h : IsBHSFamily K Q 𝒢) (hQ : IsSylowOf 2 Q K)
     (hne : cStarIn K Q ≠ K) {E : Subgroup G} (hE : E ∈ 𝒢) : pCoreOf 2 E ≤ cStarIn K Q := by
   have hS : IsSylowOf 2 (Q ⊓ E) E := h.isSylowOf_inf hQ hE
   obtain ⟨T, hT⟩ := CFSG.CGT.PushingUpLit.sylow_of_isSylowOf hS
-  have h1 : pCore 2 ↥E ≤ (T : Subgroup ↥E) := CFSG.fitting_pCore_le_sylow T
+  have h1 : pCore 2 ↥E ≤ (T : Subgroup ↥E) := BenderSuzuki.External.hkt_pCore_le_sylow T
   rw [hT] at h1
   have h2 : pCoreOf 2 E ≤ Q ⊓ E := by
     rw [pCoreOf]

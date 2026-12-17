@@ -106,7 +106,7 @@ theorem rootSL2_not_mem_codeComponent (hS : NegLangTwo S) {c : Finset (ExcRaw.Ro
   have : CharP L 2 := hS.charP
   have hN := d.rootSL2_mem_normalizer hS k
   have hw2 : rootSL2 .F4 L (d.γ k) WSL * rootSL2 .F4 L (d.γ k) WSL = 1 :=
-    rootWeylSL2_mul_self_of_charTwo (d.γ k)
+    LangRat.rootSL2_WSL_mul_self (d.γ k)
   have hRH : codeComponent S d.γ c ≤ H := by
     rw [hR]
     exact Subgroup.commutator_le_self H

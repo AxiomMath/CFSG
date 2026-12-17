@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofTransport
 import CFSG.RankThree.PartTwo.Sec21.LangTwisted3ProofD4Even
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -87,7 +90,7 @@ theorem d4_trichotomy {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] {
     refine ⟨h * fieldActor σ ε g, ?_⟩
     have e1 : fieldActor (t := TwistTag.D4) σ ε * MulAut.conj g =
         MulAut.conj (fieldActor σ ε g) * fieldActor σ ε := by
-      rw [← mul_mulAutConj_mul_inv, inv_mul_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, inv_mul_cancel_right]
     have e2 : fieldActor (t := TwistTag.D4) σ ε * fieldActor σ δ = 1 := by
       rw [← fieldActor_mul, hinv, fieldActor_one]
     rw [map_mul]
@@ -183,7 +186,7 @@ theorem kF89OmegaFixInvD4_of (h45 : Sec4.Item4_5) (hFix : KF89D4FixInv)
   have hx3 := h3 x hxA
   obtain ⟨hm1, K, _, _, σ, hK, hσ, ⟨E⟩⟩ := Item812Res7.exists_trialityD4_model hD
   have hZ := exceptional_fixed_center_trivial TwistTag.D4 K σ
-  have hinj := Item812Res7.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hm'1 : 1 ≤ m' := Item86ResProof.one_le_of_isGammaIndex hdm
   have hmm : m' = m := Item86ResProof.eq_of_isGammaType hm'1 hm1
     (Item86ResProof.isGammaType_of_isGammaIndex hdm) (Or.inr (Or.inl hD))
@@ -260,7 +263,7 @@ theorem kF89OmegaFixInvD4_of (h45 : Sec4.Item4_5) (hFix : KF89D4FixInv)
     have hcard : Nat.card (Le ⧸ aschbacherSolvableCore 3 Le) =
         2 ^ (3 * m') * ((2 ^ (3 * m')) ^ 2 - 1) := by
       rw [← hres, hC, inSubgroup, Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-        KFacts.perfectResidual_eq_top_of_isPerfect
+        LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect
           (hperf.ofSurjective (f := (Subgroup.topEquiv).symm.toMonoidHom)
             (MulEquiv.surjective _)),
         Subgroup.card_top, Subgroup.card_top]
@@ -272,7 +275,7 @@ theorem kF89OmegaFixInvD4_of (h45 : Sec4.Item4_5) (hFix : KF89D4FixInv)
       exact Nat.Even.sub_odd h1 h2 odd_one
     exact (Item86ResProof.sigD4_of_isoTrialityD4 hm'1 hD).profile.ne_of_ne hodd2
       (by omega) hcard
-  have hτw₀ : ρ ⟨x, hxA⟩ w₀ = w₀ := Item812Res7.apply_eq_of_commute_conj hinj hττc
+  have hτw₀ : ρ ⟨x, hxA⟩ w₀ = w₀ := apply_eq_of_commute hinj hττc
   obtain ⟨v, hv1, hv2, hτv, hvw⟩ : ∃ v : graphFixedRootGroup TwistTag.D4 K σ.toRingHom,
       v ≠ 1 ∧ v ^ 2 = 1 ∧ ρ ⟨x, hxA⟩ v = v ∧ v * w₀ = w₀ * v := by
     rcases Nat.even_or_odd m' with hev | hodd

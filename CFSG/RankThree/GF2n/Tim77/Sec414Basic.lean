@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -28,11 +29,6 @@ theorem sec414_dihedral_mul_pow {s r : G} (hs : s * s = 1) (hsr : s * r * s = r�
     rw [← conj_pow, hs', hsr, inv_pow]
   exact mul_inv_eq_iff_eq_mul.mp h
 
-theorem sec414_dihedral_left_inv {x y : G} (hx : x * x = 1) (hy : y * y = 1) :
-    x * (x * y) * x = (x * y)⁻¹ := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy,
-    ← mul_assoc, hx, one_mul]
-
 theorem sec414_dihedral_right_inv {x y : G} (hx : x * x = 1) (hy : y * y = 1) :
     y * (x * y) * y = (x * y)⁻¹ := by
   rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy,
@@ -40,7 +36,7 @@ theorem sec414_dihedral_right_inv {x y : G} (hx : x * x = 1) (hy : y * y = 1) :
 
 theorem sec414_dihedral_pow_even {x y : G} (hx : x * x = 1) (hy : y * y = 1) (k : ℕ) :
     x * (x * y) ^ (2 * k) = ((x * y) ^ k)⁻¹ * x * (x * y) ^ k := by
-  rw [two_mul, pow_add, ← mul_assoc, sec414_dihedral_mul_pow hx (sec414_dihedral_left_inv hx hy),
+  rw [two_mul, pow_add, ← mul_assoc, sec414_dihedral_mul_pow hx (EvenSporadicStandard.HNRecog.Section3.fiveE_conj_inv_of_mul_self_eq_one hx hy),
     mul_assoc]
 
 theorem sec414_dihedral_pow_odd {x y : G} (hx : x * x = 1) (hy : y * y = 1) (k : ℕ) :

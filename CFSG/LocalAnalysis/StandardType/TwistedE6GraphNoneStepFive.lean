@@ -19,12 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 
 abbrev L2 : Type := AlgebraicClosure (ZMod 2)
 
-theorem isElemAbelian_range {G M : Type*} [Group G] [Group M] {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) (φ : E →* M) : CFSG.Open.IsElemAbelian p φ.range := by
-  have h := (hE.comap E.subtype_injective).map φ
-  rw [Subgroup.comap_subtype, Subgroup.subgroupOf_self] at h
-  rwa [MonoidHom.range_eq_map]
-
 
 section L
 
@@ -59,7 +53,7 @@ private lemma exists_involution_negating_roots (Fr : L →+* L)
       (hdx hαr.1 hka)).symm
   · rw [map_mul, map_mul, hFx, hFx, cm, cm, hnx hαr.1, hnx (IsRoot.neg hαr.1), hs, hs, neg_neg]
     exact (nRoot_eq' (L := L) hαr.1).symm
-  · rw [cm, cm, hPx hαr.1, hPx (IsRoot.neg hαr.1), rho_neg]
+  · rw [cm, cm, hPx hαr.1, hPx (IsRoot.neg hαr.1), LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.permLattice_neg_aux]
     intro h
     exact nRoot_ne (L := L) hαr hβr.1 hne hne' hp hmr h.symm
   · exact nRoot_mul_self (L := L) hαr.1
@@ -91,18 +85,18 @@ private lemma exists_involution_negating_rho_roots (Fr : L →+* L)
   have cm : ∀ (u y y' : ModGL TwistTag.E6.tag L), u * (y * y') * u⁻¹ =
       (u * y * u⁻¹) * (u * y' * u⁻¹) := fun u y y' => by group
   have hc : Commute (x α) (x (-β)) :=
-    commute_pinnedX (L := L) hαr.1 (IsRoot.neg hβr.1) hne'
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (E := L) hαr.1 (IsRoot.neg hβr.1) hne'
       (fun h => hne (h.trans (neg_neg _))) hmr 1 1
   refine ⟨x α * x (-β), mul_mem (hadj _) (hadj _), ?_, ?_, ?_, ?_⟩
   · exact ((hdx hαr.1 hka).mul_right (hdx (IsRoot.neg hβr.1) hkρ')).symm
-  · rw [map_mul, hFx, hFx, cm, hnx hαr.1, hnx (IsRoot.neg hβr.1), hs, hs, rho_neg, neg_neg,
-      ← hβ, rho_rho]
+  · rw [map_mul, hFx, hFx, cm, hnx hαr.1, hnx (IsRoot.neg hβr.1), hs, hs, LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.permLattice_neg_aux, neg_neg,
+      ← hβ, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
     exact hc.eq.symm
-  · rw [cm, hPx hαr.1, hPx (IsRoot.neg hβr.1), rho_neg, ← hβ, rho_rho]
+  · rw [cm, hPx hαr.1, hPx (IsRoot.neg hβr.1), LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.permLattice_neg_aux, ← hβ, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
     intro h
     exact pinnedX_mul_ne (L := L) hαr hβr hne h.symm
-  · rw [hc.symm.mul_mul_mul_comm, show x α * x α = 1 from pinnedX_one_mul_self _,
-      show x (-β) * x (-β) = 1 from pinnedX_one_mul_self _, one_mul]
+  · rw [hc.symm.mul_mul_mul_comm, show x α * x α = 1 from SeitzReduction.EPilot.pinnedX_mul_self _,
+      show x (-β) * x (-β) = 1 from SeitzReduction.EPilot.pinnedX_mul_self _, one_mul]
 
 private theorem exists_z0g (Fr : L →+* L) (m : ModGL TwistTag.E6.tag L) (s : V6 → V6)
     (hs : (∀ v, s v = -v) ∨ (∀ v, s v = -permLattice TwistTag.E6.perm v))
@@ -132,7 +126,7 @@ private lemma rootDiagUnit_cube_mem_graphFixedRootGroup {K : Type} [Field K] [Fi
         TwE6.edge σ.toRingHom (x ^ 3) := by
       rw [map_pow, mul_pow, inv_pow, inv_mul_cancel_right]
     rw [e]
-    exact mul_mem (pow_mem hx 3) (TwE6.edge_pow_three_mem (TwE6.sigma_sigma hK hσ) x)
+    exact mul_mem (pow_mem hx 3) (TwE6.edge_pow_three_mem (LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ) x)
   obtain ⟨s, hs, hseq⟩ := hb3
   have h := TwE6.rootDiagUnit_cartanChar_mem (t := TwistTag.E6) (K := K)
     (σ := σ.toRingHom) hs
@@ -204,8 +198,8 @@ private lemma permLattice_of_weylAct_inversions [IsAlgClosed L] [CharP L 2]
     (∀ v : V6, permLattice TwistTag.E6.perm (wt ω • v) = -v) ∨
       (∀ v : V6, permLattice TwistTag.E6.perm (wt ω • v) = -permLattice TwistTag.E6.perm v) := by
   rcases wt_cases (wt ω) hw with h | h
-  · exact Or.inr fun v => by rw [h, rho_neg]
-  · exact Or.inl fun v => by rw [h, rho_neg, rho_rho]
+  · exact Or.inr fun v => by rw [h, LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.permLattice_neg_aux]
+  · exact Or.inl fun v => by rw [h, LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.permLattice_neg_aux, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
 
 private lemma diagramMap_mul_weylWord_conj_pinnedX [CharP L 2]
     (ω : List (Fin TwistTag.E6.tag.rank)) :

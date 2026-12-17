@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Out1L12LA
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +42,7 @@ theorem aor_l12_normal [Finite S] (hS : IsPGroup 2 S) {t u : S} (h : L12Main S t
   have : Group.IsNilpotent S := hS.isNilpotent
   have hMlt' : M < Subgroup.normalizer (M : Set S) :=
     Group.normalizerCondition_of_isNilpotent M hMlt
-  obtain ⟨s, hs_norm, hs_notM⟩ := _root_.IsConcreteLE.exists_of_lt hMlt'
+  obtain ⟨s, hs_norm, hs_notM⟩ := _root_.exists_mem_notMem_of_lt hMlt'
   have hN_le_M : L12N t ≤ M := by
     intro n hn
     rw [hM_iff]
@@ -82,7 +83,7 @@ theorem aor_l12_normal [Finite S] (hS : IsPGroup 2 S) {t u : S} (h : L12Main S t
       group
     rw [← SemiconjBy.orderOf_eq t hsem]
     exact hu₁_ord
-  rcases aor_l12_zpowers_four hu₁_ord (h_a t htM) htu₁_ord with htu | htu
+  rcases eq_or_eq_inv_of_orderOf_four hu₁_ord (h_a t htM) htu₁_ord with htu | htu
   ·
     exfalso
     have hu₁_comm : u₁ * t = t * u₁ := by

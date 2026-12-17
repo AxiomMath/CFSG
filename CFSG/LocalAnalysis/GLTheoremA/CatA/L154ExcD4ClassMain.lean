@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatTypeDet
 public import CFSG.LocalAnalysis.StandardType.GGLayerNotExcThreeAtTwoKac
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcTD4Class
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcTwoPartDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -97,7 +98,7 @@ theorem l154d4_e6_of_form (S : LangSetup τ L p) {a : Fin τ.rank → Lˣ}
       exact largeEvenMarking_mono (fun _ _ _ _ _ _ h => Or.inl h)
         (l154td4_e6_marking_inner hf (card_frobeniusFixedField_pow hf) hj hqi)
     · have : Finite (K2 L 2 f) := finite_frobeniusFixedField (by omega)
-      have := certificate123_of_kernel
+      have := Certificates.certificate123
       have hL := hstd.stdLayer_eq_range_of_rho (f := f) h1
       have hpsi : psi2 τ L 2 f = (baseChangeGL (frobeniusFixedField L 2 (2 * f)).subtype).comp
           (e6Iota τ L f) := rfl
@@ -124,9 +125,9 @@ theorem l154d4_excl_e6Class {τ : Tag} (S : LangSetup τ L p₀) {p : ℕ} (hp :
     (hqi : CFSG.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))
     (h6 : L154E6Class a i) : L154D4ExclClass S i := by
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap ha1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := l154_rootDiagUnit_pow hap
-  have hle := l154_compRank_le (componentRoots (rootCharHom a) i)
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+  have hle := CFSG.HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (componentRoots (rootCharHom a) i)
   have h6r := h6.1
   cases τ with
   | G2 =>
@@ -211,8 +212,8 @@ theorem l154d4_dispatch_E6 (S : LangSetup Tag.E6 L p₀) {a : Fin Tag.E6.rank �
       twistInner (componentRoots (rootCharHom a) i) (S.ρ : (Fin Tag.E6.rank → ℤ) → _))) :
     L154D4ExclClass S i := by
   have hℓp : ringChar L ≠ 3 := by rw [ringChar.eq L 2]; norm_num
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hcls.pow
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow
   rcases l154_shape_E6 S hcls.prime hpL hTp i hA1 with hD | hE
   · by_cases hinner : twistInner (componentRoots (rootCharHom a) i)
         ((S.ρ : (Fin Tag.E6.rank → ℤ) → _)^[componentOrbitLength S.ρ
@@ -252,8 +253,8 @@ theorem l154d4_dispatch_E7 (S : LangSetup Tag.E7 L p₀) {a : Fin Tag.E7.rank �
     (hE6 : ¬ L154E6Class a i) :
     L154D4ExclClass S i := by
   have hℓp : ringChar L ≠ 3 := by rw [ringChar.eq L 2]; norm_num
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
-  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hcls.pow
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
+  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow
   rcases l154_shape_E7 S hcls.prime hpL hTp i hA1 with hD | hE
   · have hnot4 : ¬ compRank (componentRoots (rootCharHom a) i) = 4 := fun h4 =>
       CFSG.StandardType.ExcThreeAtTwo.not_d4Shape_of_three_E7 S hpL hTp i
@@ -286,8 +287,8 @@ theorem l154d4_dispatch_E8 (S : LangSetup Tag.E8 L p₀) {a : Fin Tag.E8.rank �
     (hE6 : ¬ L154E6Class a i) :
     L154D4ExclClass S i := by
   have hℓp : ringChar L ≠ 3 := by rw [ringChar.eq L 2]; norm_num
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
-  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hcls.pow
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
+  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow
   rcases l154_shape_E8 S hcls.prime hpL hTp i hA1 with hD | hE
   · have hnot4 : ¬ compRank (componentRoots (rootCharHom a) i) = 4 := fun h4 =>
       CFSG.StandardType.ExcThreeAtTwo.not_d4Shape_of_three_E8 S hpL hTp i
@@ -329,8 +330,8 @@ theorem l154d4_class_holds : L154D4Class := by
   by_contra hcon
   refine l154d4_false_of_excl ?_ hD4
   have hℓp : ringChar L ≠ 3 := by rw [ringChar.eq L 2]; norm_num
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hcls.pow
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow
   by_cases hA1 : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL41UA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,16 +35,16 @@ theorem l41_uy_unique (h : L41GPh11 t L S x₁ x₂ lam rho) {W' Y₁ : Subgroup
       (fun s hs => ⟨h.toCtx0.le_invCent hs, hSW' hs⟩) inf_le_left
       (hW'p.to_le inf_le_right) h.toCtx0.relIndex_odd
   have htS : t ∈ S := l41_e8_t_mem_S h.toL41GPh1
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have hfour : 4 ≤ Nat.card ↥(Y₁ ⊓ centralizer ({t} : Set G)) :=
-    l41_four_le_card_inf_cent_of_card_sixteen hY₁e hY₁c
+    Omega.local_four_le_card_inf_cent_of_card_sixteen hY₁e hY₁c
       (fun e he => hY₁n.2 t (hSW' htS) e he) ht2
   have hno : ∀ g : G, ∀ e ∈ Y₁, g * t * g⁻¹ ≠ e := by
     intro g e he hge
     refine l41_no_e16_cent_conj h.toL41GPh1 hY₁e hY₁c g ?_
     intro y hy
     rw [hge, Subgroup.mem_centralizer_singleton_iff]
-    exact l41_e8_comm hY₁e hy he
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY₁e hy he
   have d : L41EData t S W' Y₁ := ⟨hSW', hcent, hY₁n, hY₁e, hfour, hno⟩
   have hY₁N : Y₁ ≤ l41N t x₁ x₂ := d.le_N h.toL41GPh2
   have hVeq : W' ⊓ l41N t x₁ x₂ = l41V S t x₁ x₂ :=
@@ -73,14 +74,14 @@ theorem l41_uy_normal (h : L41GPh11 t L S x₁ x₂ lam rho) {W' : Subgroup G}
     exact Subgroup.mem_inf
   have hKW' : K ≤ W' := fun x hx => ((hKmem x).mp hx).1
   have hVK : l41V S t x₁ x₂ ≤ K := fun v hv =>
-    (hKmem v).mpr ⟨hVW' hv, mem_normalizer_of_conj_mem (fun y hy => hVN v hv y hy)⟩
+    (hKmem v).mpr ⟨hVW' hv, HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun y hy => hVN v hv y hy)⟩
   have hYK : l41Y t x₁ x₂ rho ≤ K := hYV.trans hVK
   have hKN : ∀ k ∈ K, ∀ y ∈ l41Y t x₁ x₂ rho, k * y * k⁻¹ ∈ l41Y t x₁ x₂ rho :=
     fun k hk y hy => (Subgroup.mem_set_normalizer_iff.mp ((hKmem k).mp hk).2 y).mp hy
   have hKeq : K = W' := by
     by_contra hne
     have hlt : K < W' := lt_of_le_of_ne hKW' hne
-    obtain ⟨w, hwW', hwK, hwnot⟩ := exists_mem_normalizer_not_mem hW'p hlt
+    obtain ⟨w, hwW', hwK, hwnot⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hW'p hlt
     have hwK' : ∀ x, x ∈ K ↔ w * x * w⁻¹ ∈ K := Subgroup.mem_set_normalizer_iff.mp hwK
     obtain ⟨Yw, hYw⟩ : ∃ Yw : Subgroup G,
         Yw = (l41Y t x₁ x₂ rho).map (MulAut.conj w).toMonoidHom := ⟨_, rfl⟩
@@ -110,7 +111,7 @@ theorem l41_uy_normal (h : L41GPh11 t L S x₁ x₂ lam rho) {W' : Subgroup G}
     have hYweq : Yw = l41Y t x₁ x₂ rho :=
       l41_uy_unique h (hW'p.to_le hKW') hVK hYwK hYwe hYwc
     have hwN : w ∈ normalizer ((l41Y t x₁ x₂ rho : Subgroup G) : Set G) := by
-      refine mem_normalizer_of_conj_mem (fun y hy => ?_)
+      refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun y hy => ?_)
       have hmem : w * y * w⁻¹ ∈ Yw := (hYwmem _).mpr ⟨y, hy, rfl⟩
       rwa [hYweq] at hmem
     exact hwnot ((hKmem w).mpr ⟨hwW', hwN⟩)
@@ -124,7 +125,7 @@ theorem l41_uy_odd_index (h : L41GPh11 t L S x₁ x₂ lam rho) :
   obtain ⟨𝒮, h𝒮⟩ := h.normalizerFacts.V_pGroup.exists_le_sylow
   have hn := l41_uy_normal h (show IsPGroup 2 (𝒮 : Subgroup G) from 𝒮.isPGroup) h𝒮
   have hle : (𝒮 : Subgroup G) ≤ normalizer ((l41Y t x₁ x₂ rho : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_of_conj_mem (fun y hy => hn.2 g hg y hy)
+    fun g hg => HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun y hy => hn.2 g hg y hy)
   exact fun h2 => 𝒮.not_dvd_index (h2.trans (Subgroup.index_dvd_of_le hle))
 
 theorem l41_uy_of (h : L41GPh11 t L S x₁ x₂ lam rho) : L41UniqueYFact t S x₁ x₂ rho :=

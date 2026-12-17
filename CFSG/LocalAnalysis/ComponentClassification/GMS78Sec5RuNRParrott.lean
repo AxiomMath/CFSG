@@ -3,8 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNRParrottCore
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSModelFast
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuJTrans
-public import Certificates.Certificate15117
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Certificates.Kernel.GMS78RuP.Codes
+import CFSG.Certificates.Kernel.GMS78RuSoundS
+import Certificates.Kernel.GMS78.P117
+public import Certificates.Data.GMS78RuSPrimeCheck
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,10 +19,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools
 open CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuQ CFSG.GMS78RuS CFSG.GMS78RuSP RuSModel
 
 namespace RuNR
-
-theorem mem_allPt {p : Pt} : p ∈ allPt ↔ p.1 < 256 := by
-  obtain ⟨c, t, d⟩ := p
-  simp [allPt, all8]
 
 theorem pMul_eq {p q : Pt} (hp : p.1 < 256) (hq : q.1 < 256) : pMul p q = sMul true p q :=
   sMulF_eq true hp hq
@@ -52,28 +53,15 @@ theorem inCX_iff {p : Pt} : inCX p = true ↔ ∀ x ∈ xPts, pMul p x = pMul x 
   simp [inCX]
 
 theorem mem_jPts {p : Pt} : p ∈ jPts ↔ p.1 < 256 ∧ inJ p = true := by
-  simp [jPts, mem_allPt]
+  simp [jPts, KC.GMS.P117.mem_allPt]
 
 theorem cmt_iff {q p : Pt} : cmt q p = true ↔ pMul p q = pMul q p := by
   simp [cmt]
 
-theorem decPt_encPt {p : Pt} (hp : p.1 < 256) : decPt (encPt p) = p := by
-  obtain ⟨c, t, d⟩ := p
-  have ht := t.isLt
-  have hd := d.isLt
-  simp only [decPt, encPt, Prod.mk.injEq]
-  refine ⟨by omega, ?_, ?_⟩ <;> ext <;> simp [fin8Of] <;> omega
-
-theorem encPt_lt {p : Pt} (hp : p.1 < 256) : encPt p < 16384 := by
-  have ht := p.2.1.isLt
-  have hd := p.2.2.isLt
-  simp only [encPt]
-  omega
-
 theorem jMem_eq {p : Pt} (hp : p.1 < 256) : jMem p = inJ p := by
-  have hi := encPt_lt hp
+  have hi := KC.GMS.P117.encPt_lt hp
   simp only [jMem, jArr, Array.getD_eq_getD_getElem?, Array.getElem?_map, Array.getElem?_range, hi,
-    ite_true, Option.map_some, Option.getD_some, decPt_encPt hp]
+    ite_true, Option.map_some, Option.getD_some, KC.GMS.P117.decPt_encPt hp]
 
 theorem cntC_eq (q : Pt) : cntC q = (allPt.filter (cmt q)).length :=
   List.countP_eq_length_filter
@@ -86,18 +74,18 @@ section Cert
 
 
 theorem checkA_spec : inJ aPt = true ∧ inCX aPt = false ∧ sqPt aPt = onePt := by
-  have h := (Certificates.certificate15117).1
+  have h := (CertificateChecks.KernelGMS78.SD.checks15117).1
   simp only [checkA, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
 theorem checkCa_spec : cntC aPt = 1024 := by
-  have h := (Certificates.certificate15117).2.1
+  have h := (CertificateChecks.KernelGMS78.SD.checks15117).2.1
   rw [checkCa_def, beq_iff_eq] at h
   exact h
 
 theorem checkCx_spec : ∀ x ∈ jPts, inCX x = false → sqPt x = onePt →
     jPts.countP (cmt x) ≤ 128 := by
-  have h := (Certificates.certificate15117).2.2.1
+  have h := (CertificateChecks.KernelGMS78.SD.checks15117).2.2.1
   simp only [checkCx, List.all_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq] at h
   intro x hx hcx hsq
   rcases h x hx with (h1 | h1) | h1
@@ -108,7 +96,7 @@ theorem checkCx_spec : ∀ x ∈ jPts, inCX x = false → sqPt x = onePt →
 
 theorem checkF1_spec : ∀ y ∈ allPt, cmt aPt y = true → jMem (sqPt y) = true → jMem y = false →
     evenD y.2.2 = false → ∃ j ∈ jPts, cmt aPt j = true ∧ sqPt (pMul y j) = onePt := by
-  have h := (Certificates.certificate15117).2.2.2.1
+  have h := (CertificateChecks.KernelGMS78.SD.checks15117).2.2.2.1
   simp only [checkF1, List.all_eq_true, List.any_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     Bool.and_eq_true, beq_iff_eq] at h
   intro y hy h1 h2 h3 h4
@@ -127,7 +115,7 @@ theorem checkF3_spec : inJ cPt = true ∧ inCX cPt = false ∧ ∀ k ∈ jPts, i
     sqPt (pMul k cPt) = onePt → ∃ u ∈ allPt, cmt (pMul k cPt) u = true ∧
       jMem (sqPt u) = true ∧ jMem u = false ∧ evenD u.2.2 = false ∧
         ∀ j ∈ jPts, cmt (pMul k cPt) j = true → sqPt (pMul u j) ≠ onePt := by
-  have h := (Certificates.certificate15117).2.2.2.2.1
+  have h := (CertificateChecks.KernelGMS78.SD.checks15117).2.2.2.2.1
   simp only [checkF3, Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true, List.mem_filter,
     List.any_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -141,7 +129,7 @@ theorem checkF3_spec : inJ cPt = true ∧ inCX cPt = false ∧ ∀ k ∈ jPts, i
     · exact h10
 
 theorem checkJd_spec : ∀ d ∈ ([0, 1, 4, 5] : List (Fin 8)), ∃ j ∈ jPts, j.2.2 = d := by
-  have h := (Certificates.certificate15117).2.2.2.2.2
+  have h := (CertificateChecks.KernelGMS78.SD.checks15117).2.2.2.2.2
   simpa [checkJd] using h
 
 end Cert
@@ -166,10 +154,6 @@ theorem jPts_nodup : jPts.Nodup := allPt_nodup.filter _
 theorem sMul_snd_snd (ε : Bool) (p q : Pt) : (sMul ε p q).2.2 = dMul p.2.2 q.2.2 := rfl
 
 theorem onePt_mul : sMul true onePt onePt = onePt := by decide
-
-theorem dCode_zero : dCode 0 = linId := rfl
-
-theorem dCode_fix_one : ∀ d : Fin 8, linApply (dCode d) 1 = 1 := by decide
 
 end RuNR
 
@@ -211,14 +195,6 @@ theorem Φ_sq_eq_one_iff {p : Pt} (hp : p.1 < 256) : Φ p ^ 2 = 1 ↔ sqPt p = o
 
 end Dictionary
 
-omit [Group G] in
-theorem linApply_linId' : ∀ t : Fin 8, linApply linId t = t := by decide
-
-theorem pp_one : (0 :: RuQCode.ppOf 1) = ([0, 1, 2, 3] : List ℕ) := rfl
-
-theorem comm_eq_one_iff' {v x : G} : v * x * v⁻¹ * x⁻¹ = 1 ↔ v * x = x * v := by
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-
 theorem comm_eq_iff' {v x z : G} : v * x * v⁻¹ * x⁻¹ = z ↔ v * x = z * (x * v) := by
   rw [mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul, mul_assoc]
 
@@ -231,8 +207,8 @@ theorem Φ_mem_R_iff {p : Pt} : Φ p ∈ R ↔ p.2.2 = 0 := by
   constructor
   · intro h
     have h1 : ∀ b ∈ gmsA L T, ν (Φ p * b * (Φ p)⁻¹) = linApply linId (ν b) := fun b hb => by
-      rw [hM.central _ h b hb, mul_inv_cancel_right, linApply_linId']
-    exact dCode_injective _ _ ((hM.code_unique (hΦ.code p) h1).trans dCode_zero.symm)
+      rw [hM.central _ h b hb, mul_inv_cancel_right, KC.GMS.Snd.linApply_id]
+    exact dCode_injective _ _ ((hM.code_unique (hΦ.code p) h1).trans RuN.dCode_zero.symm)
   · intro h
     obtain ⟨c, t, d⟩ := p
     simp only at h
@@ -242,7 +218,7 @@ theorem Φ_mem_R_iff {p : Pt} : Φ p ∈ R ↔ p.2.2 = 0 := by
 omit hΦ in
 theorem code_of_mem_R {x : G} (hx : x ∈ R) :
     ∀ b ∈ gmsA L T, ν (x * b * x⁻¹) = linApply (dCode 0) (ν b) := fun b hb => by
-  rw [hM.central _ hx b hb, mul_inv_cancel_right, dCode_zero, linApply_linId']
+  rw [hM.central _ hx b hb, mul_inv_cancel_right, RuN.dCode_zero, KC.GMS.Snd.linApply_id]
 
 theorem exists_Φ_of_mem_R {x : G} (hx : x ∈ R) : ∃ p : Pt, p.1 < 256 ∧ p.2.2 = 0 ∧ Φ p = x :=
   hΦ.surj x (le_normalizer hx) 0 (code_of_mem_R hM hx)
@@ -334,7 +310,7 @@ theorem card_inf_centralizer_eq {S : Subgroup G}
       Φ '' (((allPt.filter (cmt q)).toFinset : Finset Pt) : Set Pt) := by
     ext x
     simp only [SetLike.mem_coe, mem_inf, mem_centralizer_singleton_iff, Set.mem_image,
-      List.mem_toFinset, List.mem_filter, mem_allPt, cmt_iff]
+      List.mem_toFinset, List.mem_filter, KC.GMS.P117.mem_allPt, cmt_iff]
     constructor
     · rintro ⟨hxS, hxc⟩
       obtain ⟨p, hp, rfl⟩ := (hS x).mp hxS
@@ -343,7 +319,7 @@ theorem card_inf_centralizer_eq {S : Subgroup G}
       exact ⟨(hS _).mpr ⟨p, hp, rfl⟩, (Φ_mul_comm_iff hΦ hp hq).mpr hc⟩
   have hinj : Set.InjOn Φ (((allPt.filter (cmt q)).toFinset : Finset Pt) : Set Pt) := by
     intro p hp p' hp' h
-    simp only [Finset.mem_coe, List.mem_toFinset, List.mem_filter, mem_allPt] at hp hp'
+    simp only [Finset.mem_coe, List.mem_toFinset, List.mem_filter, KC.GMS.P117.mem_allPt] at hp hp'
     exact Φ_inj hΦ hp.1 hp'.1 h
   change Nat.card ((S ⊓ centralizer ({Φ q} : Set G) : Subgroup G) : Set G) = _
   rw [Nat.card_coe_set_eq, hset, hinj.ncard_image, Set.ncard_coe_finset,
@@ -475,7 +451,7 @@ theorem Φ_mul_inv_mem_R (hM : Sec3.SzR.MaskCoords L T R μ ν)
   have h1 := hΦ.code q _ hb'
   rw [show Φ q * ((Φ q)⁻¹ * b * Φ q) * (Φ q)⁻¹ = b by group] at h1
   rw [show Φ p * (Φ q)⁻¹ * b * (Φ p * (Φ q)⁻¹)⁻¹ = Φ p * ((Φ q)⁻¹ * b * Φ q) * (Φ p)⁻¹ by group,
-    hΦ.code p _ hb', hd, ← h1, linApply_linId']
+    hΦ.code p _ hb', hd, ← h1, KC.GMS.Snd.linApply_id]
 
 theorem Φ_mem_iff_evenD (hM : Sec3.SzR.MaskCoords L T R μ ν)
     (hΦ : Sec3.SzR.SModel L T R μ ν true Φ)
@@ -547,22 +523,9 @@ theorem conj_mem_of_ker_eq {H J : Subgroup G} {A : Type*} [Group A] {σ : H →*
   rw [hσ] at h2
   exact mem_subgroupOf.mp h2
 
-theorem conj_mem_centralizer_of_mem_normalizer {X : Subgroup G} {k c : G}
-    (hk : k ∈ normalizer (X : Set G)) (hc : c ∈ centralizer (X : Set G)) :
-    k * c * k⁻¹ ∈ centralizer (X : Set G) := by
-  rw [mem_centralizer_iff] at hc ⊢
-  intro x hx
-  have hx' : k⁻¹ * x * k ∈ X := by
-    have := (mem_normalizer_iff.mp (inv_mem hk) x).mp hx
-    simpa using this
-  have h1 := hc _ hx'
-  calc x * (k * c * k⁻¹) = k * ((k⁻¹ * x * k) * c) * k⁻¹ := by group
-    _ = k * (c * (k⁻¹ * x * k)) * k⁻¹ := by rw [h1]
-    _ = k * c * k⁻¹ * x := by group
-
 theorem factorization_two (n : ℕ) (hn : ¬ 2 ∣ n) (k : ℕ) : (2 ^ k * n).factorization 2 = k := by
   have hn0 : n ≠ 0 := fun h => hn (h ▸ dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hn0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hn0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hn, add_zero]
 
@@ -803,7 +766,7 @@ theorem false_of_sModel_true (hRp : IsPGroup 2 R)
       rwa [inv_inv] at this
     have ha'X : k⁻¹ * Φ aPt * k ∉ centralizer (X : Set G) := fun h => by
       apply haX
-      have := RuNR.conj_mem_centralizer_of_mem_normalizer (hXH hkH) h
+      have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hXH hkH) h
       rwa [show k * (k⁻¹ * Φ aPt * k) * k⁻¹ = Φ aPt by group] at this
     have ha'2 : (k⁻¹ * Φ aPt * k) ^ 2 = 1 := by
       rw [show (k⁻¹ * Φ aPt * k) ^ 2 = k⁻¹ * Φ aPt ^ 2 * k by rw [pow_two, pow_two]; group, ha2]
@@ -844,7 +807,7 @@ theorem false_of_sModel_true (hRp : IsPGroup 2 R)
       by_contra h
       rw [Bool.not_eq_false] at h
       exact hyK ((hpar p hp).mpr h)
-    obtain ⟨j, hj, hjc, hjsq⟩ := RuNR.checkF1_spec p (RuNR.mem_allPt.mpr hp) h1 h2 h3 h4
+    obtain ⟨j, hj, hjc, hjsq⟩ := RuNR.checkF1_spec p (KC.GMS.P117.mem_allPt.mpr hp) h1 h2 h3 h4
     obtain ⟨hj256, hjJ⟩ := RuNR.mem_jPts.mp hj
     refine ⟨Φ j, mem_inf.mpr ⟨(hJiff j hj256).mpr hjJ, mem_centralizer_singleton_iff.mpr
       ((RuNR.Φ_mul_comm_iff hΦ hj256 hA256).mpr (RuNR.cmt_iff.mp hjc))⟩, ?_⟩
@@ -872,7 +835,7 @@ theorem false_of_sModel_true (hRp : IsPGroup 2 R)
     group
   obtain ⟨u, hu, huc, hu2, huJ, hue, hu3⟩ :=
     hF3 q (RuNR.mem_jPts.mpr ⟨hq, hqJ⟩) hqX hc2
-  have hu256 := RuNR.mem_allPt.mp hu
+  have hu256 := KC.GMS.P117.mem_allPt.mp hu
   have hu2' : (sqPt u).1 < 256 := RuNR.pMul_lt hu256 hu256
   refine RuNR.false_of_transport (fun y => y ∉ K) hJn hodd hSH hS2 hmax hF1 hh (u := Φ u)
     (mem_inf.mpr ⟨(hS _).mpr ⟨u, hu256, rfl⟩, ?_⟩) ?_ ?_ ?_ ?_
@@ -909,7 +872,7 @@ theorem mem_plane_conj_iff {n : G} (hnN : n ∈ normalizer (R : Set G)) {f : G}
       maskApply (adMat s) m ∈ 0 :: RuQCode.ppOf (linApply s t) := by
     intro s hs t m hm
     rcases List.mem_cons.mp hm with rfl | hm
-    · rw [RuQCode.maskApply_zero]
+    · rw [RuN.maskApply_zero]
       exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ (RuQCode.ppOf_equiv hs hm)
   have hfA' : n⁻¹ * f * n ∈ gmsA L T := hM.inv_conj_mem hnN hfA

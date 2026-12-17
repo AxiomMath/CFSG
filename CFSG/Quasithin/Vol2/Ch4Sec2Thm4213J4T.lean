@@ -6,6 +6,11 @@ import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213C2
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4D
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4E
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,25 +23,6 @@ namespace NoJ4
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem coe_mem_pCoreOf_iff {X : Subgroup G} (x : ↥X) :
-    (x : G) ∈ pCoreOf 2 X ↔ x ∈ CFSG.pCore 2 ↥X := CFSG.mem_openPCoreOf_iff x
-
-theorem mem_normalizer_commutator_of {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have h : ⁅A, B⁆ ≤ (⁅A, B⁆).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap]
-    have e : (MulAut.conj g).toMonoidHom ⁅a, b⁆ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.mp hA a).mp ha)
-      ((Subgroup.mem_normalizer_iff.mp hB b).mp hb)
-  exact Subgroup.mem_normalizer_fintype fun z hz => by simpa using h hz
-
 theorem pCoreOf_LH_le_pCoreOf (hBlk : J4BlockFacts) {T M L I H K : Subgroup G}
     (c : Conf4212 G T M L I H K)
     (h6 : C48Case6 H (pCoreOf 2 I) (H ⊓ M) (perfectCore (L ⊓ H)) ⁅reducedAggregate (L ⊔ T), L⁆
@@ -45,12 +31,12 @@ theorem pCoreOf_LH_le_pCoreOf (hBlk : J4BlockFacts) {T M L I H K : Subgroup G}
   rw [← v_eq hBlk c h6]
   have hRLT : reducedAggregate (L ⊔ T) ≤ L ⊔ T := by
     rw [← c.omega_eq]
-    exact (omegaOneCenterOf_le _).trans (pCoreOf_le 2 _)
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans (pCoreOf_le 2 _)
   have hVL : ⁅reducedAggregate (L ⊔ T), L⁆ ≤ L :=
     commutator_le_right_of_le_normalizer (hRLT.trans
       (_root_.sup_le Subgroup.le_normalizer (c.hyp421.T_le.trans c.normal)))
   have hVO : ⁅reducedAggregate (L ⊔ T), L⁆ ≤ L ⊓ pCoreOf 2 (L ⊔ T) :=
-    le_inf hVL (c.V_le_omega.trans (omegaOneCenterOf_le _))
+    le_inf hVL (c.V_le_omega.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _))
   refine hVO.trans (le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
     ((pCoreOf_isPGroup 2 (L ⊔ T)).to_le inf_le_right))
   intro y hy
@@ -73,7 +59,7 @@ theorem exists_modO2_equiv_compat (hBlk : J4BlockFacts) {T M L I H K : Subgroup 
   have hfs : Function.Surjective f := by
     intro q
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, ha, o, ho, hao⟩ := (mem_sup_of_le_normalizer hLHn).mp (c.L_le y.2)
+    obtain ⟨a, ha, o, ho, hao⟩ := (mem_sup_iff_mul_of_le_normalizer hLHn).mp (c.L_le y.2)
     refine ⟨⟨a, ha⟩, ?_⟩
     rw [hf, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     have hoL : o ∈ L := pCoreOf_le 2 L ho
@@ -83,11 +69,11 @@ theorem exists_modO2_equiv_compat (hBlk : J4BlockFacts) {T M L I H K : Subgroup 
       rw [← hao]
       group
     rw [e]
-    exact (coe_mem_pCoreOf_iff (X := L) ⟨o, hoL⟩).mp ho
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := L) ⟨o, hoL⟩).mp ho
   have hker : f.ker = CFSG.pCore 2 ↥LH := by
     ext x
     rw [MonoidHom.mem_ker, hf, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, ← coe_mem_pCoreOf_iff, ← coe_mem_pCoreOf_iff,
+      QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523,
       Subgroup.coe_inclusion]
     exact ⟨fun h => inf_pCoreOf_le L H ⟨x.2, h⟩, fun h => hEL h⟩
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
@@ -125,7 +111,7 @@ theorem centralizerSection_le {L T : Subgroup G} (hT : IsPGroup 2 ↥T)
       intro z
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective z
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-        ← coe_mem_pCoreOf_iff]
+        ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
       have h1 := hc.2.2.2 (y⁻¹ : ↥L) (y⁻¹ : ↥L).2
       have e : (((y * ⟨c, hcL⟩)⁻¹ * (⟨c, hcL⟩ * y) : ↥L) : G) =
           c⁻¹ * (((y⁻¹ : ↥L) : G) * c * ((y⁻¹ : ↥L) : G)⁻¹ * c⁻¹) * c := by
@@ -136,12 +122,12 @@ theorem centralizerSection_le {L T : Subgroup G} (hT : IsPGroup 2 ↥T)
         h1
       simpa using this
     rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hmem
-    exact (coe_mem_pCoreOf_iff (X := L) ⟨c, hcL⟩).mpr hmem
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := L) ⟨c, hcL⟩).mpr hmem
   have hC2 : IsPGroup 2 ↥C := by
     rintro ⟨c, hc⟩
     have hcLT : c ∈ L ⊔ T := hc.1
     rw [sup_comm] at hcLT
-    obtain ⟨t, ht, l, hl, rfl⟩ := (mem_sup_of_le_normalizer hTL).mp hcLT
+    obtain ⟨t, ht, l, hl, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hTL).mp hcLT
     have key : ∀ n : ℕ, ∃ l' ∈ L, (t * l) ^ n = t ^ n * l' := by
       intro n
       induction n with
@@ -241,7 +227,7 @@ theorem exists_inner_of_m24
   have h2 := hφ (QuotientGroup.mk y')
   rw [← hy₀, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at h2
   have h3 : φ (QuotientGroup.mk y') = QuotientGroup.mk (σ y') := QuotientGroup.congr_mk _ _ _ _ _
-  rw [h3, QuotientGroup.eq, ← coe_mem_pCoreOf_iff] at h2
+  rw [h3, QuotientGroup.eq, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h2
   have e4 : (((σ y')⁻¹ * (y₀ * y' * y₀⁻¹) : ↥L) : G) =
       (t * ((y₀⁻¹ : ↥L) : G) * y * ((y₀⁻¹ : ↥L) : G)⁻¹ * t⁻¹)⁻¹ * y := by
     simp only [hy', Subgroup.coe_mul, Subgroup.coe_inv, σ, MulEquiv.coe_mk, Equiv.coe_fn_mk]
@@ -272,8 +258,8 @@ theorem isE2_of_l5 {T M L I H K : Subgroup G} (c : Conf4212 G T M L I H K)
   have hNle : N ≤ CFSG.pCore 2 ↥LH := le_sSup ⟨hN, hN2⟩
   have e1 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
   have e2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥LH)
-  have hc1 : Nat.card (↥LH ⧸ N) = 9999360 := F420.card_of_l52 hNQ
-  have hc2 : Nat.card (↥LH ⧸ CFSG.pCore 2 ↥LH) = 9999360 := F420.card_of_l52 hL52
+  have hc1 : Nat.card (↥LH ⧸ N) = 9999360 := StatedAPI.card_of_statedClassicalModel_psl_five_two hNQ
+  have hc2 : Nat.card (↥LH ⧸ CFSG.pCore 2 ↥LH) = 9999360 := StatedAPI.card_of_statedClassicalModel_psl_five_two hL52
   rw [hc1] at e1
   rw [hc2] at e2
   have hNP : N = CFSG.pCore 2 ↥LH :=
@@ -324,7 +310,7 @@ theorem le_sup_pCoreOf
     ·
       refine le_antisymm (fun y hy => ?_) (le_inf (pCoreOf_le 2 L) hOC)
       obtain ⟨a, ha, o, ho, rfl⟩ :=
-        (mem_sup_of_le_normalizer (hLHL.trans (le_normalizer_pCoreOf 2 L))).mp (c.L_le hy.1)
+        (mem_sup_iff_mul_of_le_normalizer (hLHL.trans (le_normalizer_pCoreOf 2 L))).mp (c.L_le hy.1)
       have haC : a ∈ Subgroup.centralizer (E : Set G) := by
         have := (Subgroup.centralizer (E : Set G)).mul_mem hy.2
           ((Subgroup.centralizer (E : Set G)).inv_mem (hOC ho))
@@ -336,7 +322,7 @@ theorem le_sup_pCoreOf
     ·
       change t ∈ Subgroup.normalizer (E : Set G)
       rw [← hVE]
-      exact mem_normalizer_commutator_of (hRN (Subgroup.mem_sup_right ht)) (hTL ht)
+      exact mem_normalizer_commutator (hRN (Subgroup.mem_sup_right ht)) (hTL ht)
 
 end NoJ4
 

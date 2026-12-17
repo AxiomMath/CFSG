@@ -76,93 +76,6 @@ private theorem CFSG.section10_mbeta_isHall_of_mbetaSubgroup_isHall
     · exact section10_prime_not_dvd_maximal_index_of_mem_beta hM
         (by simpa [π] using hpβ) hpM
 
-omit [Group G] [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_generatorRank_le_primeRank_of_isPGroup_local
-    {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
-    (hRp : IsPGroup p R) (hRcomm : IsMulCommutative R) :
-    generatorRank R ≤ primeRank p R := by
-  let T : Set ℕ :=
-    {n : ℕ | ∃ A : Subgroup R, IsPGroup p A ∧ IsMulCommutative A ∧
-      n ≤ generatorRank A}
-  have hTbdd : BddAbove T := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
-    exact hnA.trans <| (section10_generatorRank_le_natCard_pre A).trans
-      (Subgroup.card_le_card_group A)
-  have htop_p : IsPGroup p (⊤ : Subgroup R) := by
-    simpa using hRp.to_subgroup (⊤ : Subgroup R)
-  have htop_comm : IsMulCommutative (⊤ : Subgroup R) := by
-    let : IsMulCommutative R := hRcomm
-    infer_instance
-  have hgen_le_top : generatorRank R ≤ generatorRank (⊤ : Subgroup R) := by
-    rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
-    exact le_of_eq (Group.rank_congr (Subgroup.topEquiv : (⊤ : Subgroup R) ≃* R)).symm
-  have hmem : generatorRank R ∈ T := ⟨⊤, htop_p, htop_comm, hgen_le_top⟩
-  simpa [primeRank, T] using (le_csSup hTbdd hmem)
-
-omit [Group G] [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_groupRank_le_primeRank_of_isPGroup_local
-    {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
-    (hRp : IsPGroup p R) :
-    groupRank R ≤ primeRank p R := by
-  let U : Set ℕ := {n : ℕ | ∃ q : ℕ, Nat.Prime q ∧ n ≤ primeRank q R}
-  have hUbdd : BddAbove U := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨q, _hq, hnq⟩
-    exact hnq.trans (section10_primeRank_le_natCard_pre (q := q) R)
-  by_cases hU : U.Nonempty
-  · have hsSup_mem : sSup U ∈ U := Nat.sSup_mem hU hUbdd
-    rcases hsSup_mem with ⟨q, hq, hsSup_le⟩
-    let : Fact q.Prime := ⟨hq⟩
-    have hqrank_le : primeRank q R ≤ primeRank p R := by
-      by_cases hT :
-          {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧
-              n ≤ generatorRank A}.Nonempty
-      · have hTbdd : BddAbove
-            {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧
-              n ≤ generatorRank A} := by
-          refine ⟨Nat.card R, ?_⟩
-          intro n hn
-          rcases hn with ⟨A, _hAq, _hAcomm, hnA⟩
-          exact hnA.trans <| (section10_generatorRank_le_natCard_pre A).trans
-            (Subgroup.card_le_card_group A)
-        have hsT_mem : sSup
-            {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧
-              n ≤ generatorRank A} ∈
-            {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧
-              n ≤ generatorRank A} :=
-          Nat.sSup_mem hT hTbdd
-        rcases hsT_mem with ⟨A, hAq, hAcomm, hsT_le⟩
-        have hAp : IsPGroup p A := hRp.to_subgroup A
-        have hgen_le_p : generatorRank A ≤ primeRank p R :=
-          (section10_generatorRank_le_primeRank_of_isPGroup_local
-              (R := A) (p := p) hAp hAcomm).trans
-            (by simpa using section8_primeRank_le_of_subgroup (G := R) A p)
-        rw [primeRank]
-        exact hsT_le.trans hgen_le_p
-      · have hTempty :
-          {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧
-              n ≤ generatorRank A} = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
-        rw [primeRank, hTempty]
-        simp
-    rw [groupRank]
-    exact hsSup_le.trans hqrank_le
-  · have hUempty : U = ∅ := Set.not_nonempty_iff_eq_empty.mp hU
-    have hSet :
-        {n : ℕ | ∃ q : ℕ, Nat.Prime q ∧ n ≤ primeRank q R} = ∅ := by
-      simpa [U] using hUempty
-    rw [groupRank, hSet]
-    simp
-
-omit [Group G] [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_groupRank_le_two_of_primeRank_le_two_of_isPGroup_local
-    {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
-    (hRp : IsPGroup p R) (hrank : primeRank p R ≤ 2) :
-    groupRank R ≤ 2 :=
-  (section10_groupRank_le_primeRank_of_isPGroup_local (R := R) (p := p) hRp).trans hrank
-
 omit [IsMinCE G] in
 public theorem CFSG.section10_sylow_narrow_of_not_mem_alpha
     {M : Subgroup G} {p : Nat.Primes} (hpα : p ∉ section10AlphaPrimes M)
@@ -179,9 +92,9 @@ public theorem CFSG.section10_sylow_narrow_of_not_mem_alpha
           (p := p.val) (R := M) hthree
     exact hpα ⟨hpM, by omega⟩
   have hprankP_le : primeRank p.val (P : Subgroup M) ≤ 2 :=
-    (section8_primeRank_le_of_subgroup (G := M) (P : Subgroup M) p.val).trans hprankM_le
+    (CFSG.primeRank_le_of_subgroup (R := M) (P : Subgroup M) p.val).trans hprankM_le
   have hgrankP_le : groupRank (P : Subgroup M) ≤ 2 :=
-    section10_groupRank_le_two_of_primeRank_le_two_of_isPGroup_local
+    CFSG.groupRank_le_two_of_primeRank_le_two_of_isPGroup
       (R := (P : Subgroup M)) (p := p.val) P.isPGroup hprankP_le
   exact ⟨P.isPGroup, Or.inl hgrankP_le⟩
 
@@ -193,7 +106,7 @@ public theorem CFSG.section10_isNarrowPGroup_of_equiv
   intro hS
   refine ⟨hS.1.of_equiv e.symm, ?_⟩
   rcases hS.2 with hsmall | hsplit
-  · exact Or.inl ((section10_groupRank_le_of_equiv_pre e.symm).trans hsmall)
+  · exact Or.inl ((CFSG.groupRank_le_of_equiv e.symm).trans hsmall)
   · rcases hsplit with ⟨S₀, S₁, hS₀card, hS₁cyc, hdisjS, hcentS⟩
     let R₀ : Subgroup R := S₀.map e.symm.toMonoidHom
     let R₁ : Subgroup R := S₁.map e.symm.toMonoidHom
@@ -277,7 +190,7 @@ private theorem CFSG.section10_sylow_narrow_of_mem_alpha_not_mem_beta
     intro hpIdeal
     exact hpβ ⟨hpα, hpIdeal⟩
   have hrankG : 2 < primeRank p.val G :=
-    hpα.2.trans_le (section8_primeRank_le_of_subgroup (G := G) M p.val)
+    hpα.2.trans_le (CFSG.primeRank_le_of_subgroup (R := G) M p.val)
   obtain ⟨S₀, hS₀narrow⟩ :
       ∃ S : Sylow p.val G, IsNarrowPGroup p.val (S : Subgroup G) := by
     by_contra hnone
@@ -339,7 +252,7 @@ public theorem CFSG.section10_normalPComplements_of_not_mem_beta
     IsMinCE.proper_subgroups_solvable M (lt_top_iff_ne_top.2 hM.1)
   have : Group.IsSolvable M := hMsolv
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hp_dvd_M : p.val ∣ Nat.card M := by
     simpa [subgroupPrimeSet] using hpM
   let P : Sylow p.val M := Classical.choice (Sylow.nonempty (p := p.val) (G := M))

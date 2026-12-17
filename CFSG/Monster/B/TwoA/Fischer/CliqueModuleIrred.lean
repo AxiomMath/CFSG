@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Mathieu.M22
+import CFSG.Mathlib.Data.Multiset.Fintype
 
 public section
 
@@ -12,37 +13,9 @@ namespace CFSG.Monster.B.TwoA.Fischer
 open CFSG.Sporadic.Mathieu
 open scoped commutatorElement
 
-theorem m22a_mul_m22b_ne : m22a * m22b ≠ m22b * m22a := fun h => by
-  have h' := congrArg Subtype.val h
-  revert h'
-  decide
-
 theorem not_forall_mul_comm_M22 :
     ¬∀ g h : CFSG.Blueprint.NativeSporadic.M22, g * h = h * g := fun h =>
   m22a_mul_m22b_ne (h _ _)
-
-theorem commutator_M22 :
-    commutator CFSG.Blueprint.NativeSporadic.M22 = ⊤ := by
-  have := fam_m22_simplicity.2.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (commutator CFSG.Blueprint.NativeSporadic.M22) with h | h
-  · refine absurd (fun g g' => ?_) not_forall_mul_comm_M22
-    have hc : ⁅g, g'⁆ ∈ commutator CFSG.Blueprint.NativeSporadic.M22 := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top g')
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hc
-  · exact h
-
-theorem center_M22 :
-    Subgroup.center CFSG.Blueprint.NativeSporadic.M22 = ⊥ := by
-  have := fam_m22_simplicity.2.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center CFSG.Blueprint.NativeSporadic.M22) with h | h
-  · exact h
-  · refine absurd (fun g g' => ?_) not_forall_mul_comm_M22
-    have hg : g ∈ Subgroup.center CFSG.Blueprint.NativeSporadic.M22 := h ▸ Subgroup.mem_top g
-    exact (Subgroup.mem_center_iff.1 hg g').symm
 
 section Small
 
@@ -53,12 +26,6 @@ theorem natCard_units_end :
       (2 ^ Module.finrank (ZMod 2) X - 2 ^ (i : ℕ)) := by
   rw [Nat.card_congr (Units.mapEquiv (LinearMap.toMatrixAlgEquiv
     (Module.finBasis (ZMod 2) X)).toMulEquiv).toEquiv, Matrix.card_GL_field, ZMod.card]
-
-theorem not_eleven_dvd_prod {s : ℕ} (hs : s ≤ 9) : ¬11 ∣ ∏ i : Fin s, (2 ^ s - 2 ^ (i : ℕ)) := by
-  intro h
-  obtain ⟨i, -, hi⟩ := (Prime.dvd_finsetProd_iff (Nat.prime_iff.1 (by norm_num)) _).1 h
-  have key : ∀ s : Fin 10, ∀ i : Fin s, ¬11 ∣ 2 ^ (s : ℕ) - 2 ^ (i : ℕ) := by decide
-  exact key ⟨s, by omega⟩ i hi
 
 theorem rep_eq_one_of_finrank_le (hX : Module.finrank (ZMod 2) X ≤ 9)
     (ρ : Representation (ZMod 2) CFSG.Blueprint.NativeSporadic.M22 X)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Kern
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem msPair_facts {G₀ R₀ : Subgroup G} (hMS : IsMSPair G₀ R₀) :
       rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h3 with h | h
       · exact hP.2.2 h
       · exact hodd h
-    exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_two_le_of_isSylowTwoOf hPG).trans hP.1)
+    exact le_pCoreOf_of_le_normalizer 2 ((F53Push.pCoreOf_le_of_sylow hPG).trans hP.1)
       (hH'lt.le.trans (le_normalizer_pCoreOf 2 G₀)) (pCoreOf_isPGroup 2 G₀)
   · refine ⟨hRG, hOR, fun r => ?_⟩
     obtain ⟨e⟩ := hE
@@ -69,7 +70,7 @@ theorem centralizer_U_le {R₀ : Subgroup G} (hMS : IsMSPair G₀ R₀)
   set Y := G₀ ⊓ Subgroup.centralizer (centerOf (c134Q G₀ L) : Set G) with hY
   have hGY : G₀ ≤ Subgroup.normalizer (Y : Set G) := fun g hg =>
     mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (mem_normalizer_centralizer_of_mem (H.le_normalizer_U hg))
+      (mem_normalizer_centralizer_of_mem_normalizer (H.le_normalizer_U hg))
   have hLN : (L.subgroupOf G₀).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer H.le]
     exact H.norm

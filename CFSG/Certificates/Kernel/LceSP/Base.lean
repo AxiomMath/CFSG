@@ -5,28 +5,17 @@ public import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_10
 
 public section
 
 namespace CFSG.Certificates.LceP
 
 open CFSG.KC CFSG.KC.LceS CFSG.KC.Loop
-
-theorem andB_iff (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem orB_iff (a b : Bool) : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem letB_eq (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by
-  cases v <;> rfl
-
-theorem strictN_eq (v : ℕ) (k : ℕ → ℕ) : strictN v k = k v := by
-  cases v <;> rfl
-
-theorem brec_eq {α : Sort*} (a b : α) (c : Bool) :
-    Bool.rec (motive := fun _ => α) a b c = if c = true then b else a := by
-  cases c <;> rfl
 
 theorem allRec_iff (f : ℕ → Bool) : ∀ n,
     Nat.rec (motive := fun _ => Bool) true (fun q acc => andB acc (f q)) n = true ↔
@@ -35,7 +24,7 @@ theorem allRec_iff (f : ℕ → Bool) : ∀ n,
   | n + 1 => by
     change andB (Nat.rec (motive := fun _ => Bool) true (fun q acc => andB acc (f q)) n) (f n) =
       true ↔ _
-    rw [andB_iff, allRec_iff f n]
+    rw [Co1D.andB_iff, allRec_iff f n]
     constructor
     · rintro ⟨h1, h2⟩ q hq
       rcases Nat.lt_succ_iff_lt_or_eq.mp hq with h | rfl
@@ -51,7 +40,7 @@ theorem allRec2_iff (f : ℕ → Bool) : ∀ n,
   | n + 1 => by
     change andB (f n) (Nat.rec (motive := fun _ => Bool) true (fun q acc => andB (f q) acc) n) =
       true ↔ _
-    rw [andB_iff, allRec2_iff f n]
+    rw [Co1D.andB_iff, allRec2_iff f n]
     constructor
     · rintro ⟨h2, h1⟩ q hq
       rcases Nat.lt_succ_iff_lt_or_eq.mp hq with h | rfl
@@ -67,7 +56,7 @@ theorem anyRec_iff (f : ℕ → Bool) : ∀ n,
   | n + 1 => fun h => by
     change orB (Nat.rec (motive := fun _ => Bool) false (fun q acc => orB acc (f q)) n) (f n) =
       true at h
-    rcases (orB_iff _ _).1 h with h1 | h1
+    rcases (Co1D.orB_iff _ _).1 h with h1 | h1
     · obtain ⟨q, hq, h2⟩ := anyRec_iff f n h1
       exact ⟨q, by omega, h2⟩
     · exact ⟨n, by omega, h1⟩
@@ -81,7 +70,7 @@ theorem hintLoop (F : ℕ → ℕ → Bool) (m sh : ℕ) : ∀ k, k ≤ m → �
     change andB (F (Nat.sub m (Nat.succ k)) H) (Nat.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
       (fun k ih H => andB (F (Nat.sub m (Nat.succ k)) H) (ih (Nat.shiftRight H sh))) k
         (Nat.shiftRight H sh)) = true at h
-    rw [andB_iff] at h
+    rw [Co1D.andB_iff] at h
     obtain ⟨h1, h2⟩ := h
     rcases t with _ | t
     · simpa using h1
@@ -95,47 +84,9 @@ theorem hintLoop (F : ℕ → ℕ → Bool) (m sh : ℕ) : ∀ k, k ≤ m → �
       rw [e1, e2] at this
       exact this
 
-theorem two_pow_eight_mul (k : ℕ) : 2 ^ (8 * k) = 256 ^ k := by
-  rw [pow_mul]
-  norm_num
-
-theorem wLet_eq (W i : ℕ) : wLet W i = W / 256 ^ i % 256 := by
-  change W >>> (8 * i) &&& 255 = _
-  have h : (255 : ℕ) = 2 ^ 8 - 1 := by norm_num
-  rw [h, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, two_pow_eight_mul]
-
 theorem wLet_lt (W i : ℕ) : wLet W i < 256 := by
-  rw [wLet_eq]
+  rw [Co1D.wLet_eq]
   exact Nat.mod_lt _ (by norm_num)
-
-theorem byte_add_high {W B i n : ℕ} (hi : i < n) :
-    (W + B * 256 ^ n) / 256 ^ i % 256 = W / 256 ^ i % 256 := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hi
-  have e : B * 256 ^ (i + d + 1) = 256 ^ i * (256 * (B * 256 ^ d)) := by ring
-  rw [e, Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_mod_self_left]
-
-theorem byte_concat {A B p i : ℕ} (hA : A < 256 ^ p) :
-    (A + B * 256 ^ p) / 256 ^ i % 256 =
-      if i < p then A / 256 ^ i % 256 else B / 256 ^ (i - p) % 256 := by
-  split_ifs with hi
-  · exact byte_add_high hi
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hi)
-    have e : (A + B * 256 ^ p) / 256 ^ (p + j) = B / 256 ^ j := by
-      rw [pow_add, ← Nat.div_div_eq_div_mul, Nat.mul_comm B, Nat.add_mul_div_left _ _ (by positivity),
-        Nat.div_eq_of_lt hA, Nat.zero_add]
-    rw [e, Nat.add_sub_cancel_left]
-
-theorem land_mask (x k : ℕ) : Nat.land x (Nat.sub (Nat.shiftLeft 1 k) 1) = x % 2 ^ k := by
-  change x &&& ((1 <<< k) - 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod]
-
-theorem land1 (x : ℕ) : Nat.land x 1 = x % 2 := Nat.and_one_is_mod x
-
-theorem shr_eq (x k : ℕ) : Nat.shiftRight x k = x / 2 ^ k := Nat.shiftRight_eq_div_pow x k
-
-theorem lor_shl {a b k : ℕ} (ha : a < 2 ^ k) : Nat.lor a (Nat.shiftLeft b k) = a + b * 2 ^ k := by
-  change a ||| b <<< k = _
-  rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt ha, Nat.shiftLeft_eq, Nat.add_comm]
 
 section Values
 
@@ -156,7 +107,7 @@ theorem bv_zero (W : ℕ) : bv gen W 0 = 1 := rfl
 
 theorem bv_eq (W n : ℕ) :
     bv gen W n = ((List.range n).map fun i => lv gen (W / 256 ^ i % 256)).prod := by
-  simp only [bv, wLet_eq]
+  simp only [bv, Co1D.wLet_eq]
 
 theorem bv_concat {A B p q : ℕ} (hA : A < 256 ^ p) :
     bv gen (A + B * 256 ^ p) (p + q) = bv gen A p * bv gen B q := by
@@ -165,12 +116,12 @@ theorem bv_concat {A B p q : ℕ} (hA : A < 256 ^ p) :
   · apply List.map_congr_left
     intro i hi
     rw [List.mem_range] at hi
-    rw [byte_concat hA]
+    rw [Co1D.byte_concat hA]
     simp only [hi, ↓reduceIte]
   · apply List.map_congr_left
     intro j _
     have hj : ¬p + j < p := by omega
-    simp only [Function.comp_apply, byte_concat hA, hj, ↓reduceIte, Nat.add_sub_cancel_left]
+    simp only [Function.comp_apply, Co1D.byte_concat hA, hj, ↓reduceIte, Nat.add_sub_cancel_left]
 
 theorem bv_one {c : ℕ} (hc : c < 256) : bv gen c 1 = lv gen c := by
   simp [bv_eq, Nat.mod_eq_of_lt hc]
@@ -198,12 +149,12 @@ theorem invOK_spec {INV INV8 L : ℕ} (h : invOK INV INV8 L = true) :
       (L ≤ c → c = 255 → inv16 INV c = 255) ∧
       (L ≤ c → c ≠ 255 → inv16 INV c = 65535) := by
   unfold invOK at h
-  obtain ⟨hL, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hL2, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨-, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨-, hloop⟩ := (andB_iff _ _).1 h
+  obtain ⟨hL, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hL2, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨-, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨-, hloop⟩ := (Co1D.andB_iff _ _).1 h
   rw [Nat.blt_eq] at hL
-  rw [Nat.beq_eq, land1] at hL2
+  rw [Nat.beq_eq, SlpM.chk_land] at hL2
   refine ⟨hL, hL2, fun c hc => ?_⟩
   have hc' := (allRec2_iff (fun c => Bool.rec (motive := fun _ => Bool)
       (Bool.rec (motive := fun _ => Bool)
@@ -213,16 +164,16 @@ theorem invOK_spec {INV INV8 L : ℕ} (h : invOK INV INV8 L = true) :
       (andB (Nat.beq (inv16 INV c) (Nat.xor c (nat_lit 1)))
         (Nat.beq (wLet INV8 c) (Nat.xor c (nat_lit 1))))
       (Nat.blt c L)) (nat_lit 256)).1 hloop c hc
-  rw [brec_eq, brec_eq] at hc'
+  rw [bool_rec_eq, bool_rec_eq] at hc'
   refine ⟨fun hcL => ?_, fun hcL hc255 => ?_, fun hcL hc255 => ?_⟩
   · rw [ite_eq_left (by simpa using hcL)] at hc'
-    simp only [andB_iff, Nat.beq_eq] at hc'
+    simp only [Co1D.andB_iff, Nat.beq_eq] at hc'
     exact hc'
   · rw [ite_eq_right (by simpa using hcL), ite_eq_left (by simpa using hc255)] at hc'
-    simp only [andB_iff, Nat.beq_eq] at hc'
+    simp only [Co1D.andB_iff, Nat.beq_eq] at hc'
     exact hc'.1
   · rw [ite_eq_right (by simpa using hcL), ite_eq_right (by simpa using hc255)] at hc'
-    simp only [andB_iff, Nat.beq_eq] at hc'
+    simp only [Co1D.andB_iff, Nat.beq_eq] at hc'
     exact hc'.1
 
 theorem lettersOK_spec {INV INV8 L W n : ℕ} (hinv : invOK INV INV8 L = true)
@@ -267,7 +218,7 @@ theorem freeRed_spec {INV INV8 L W n : ℕ} (hinv : invOK INV INV8 L = true)
         (andB (Nat.blt 0 (freeRed INV8 W i))
           (Nat.beq (Nat.land (freeRed INV8 W i) 255) (Nat.succ (wLet INV8 (wLet W i))))))
       (freeRed INV8 W i) (Nat.beq (wLet W i) 255) := rfl
-    rw [e, brec_eq, bv_succ, ← hlv, hl]
+    rw [e, bool_rec_eq, bv_succ, ← hlv, hl]
     split_ifs with h255
     · rw [Nat.beq_eq] at h255
       rw [h255, lv_255, mul_one]
@@ -275,7 +226,7 @@ theorem freeRed_spec {INV INV8 L W n : ℕ} (hinv : invOK INV INV8 L = true)
     · rw [Nat.beq_eq] at h255
       have hxL : wLet W i < L := hx.resolve_right h255
       obtain ⟨-, h8⟩ := (hc _ (wLet_lt W i)).1 hxL
-      rw [h8, brec_eq]
+      rw [h8, bool_rec_eq]
       have hpush : ∃ l' : List ℕ, Nat.add (Nat.mul (enc l) 256) (Nat.succ (wLet W i)) = enc l' ∧
           (∀ x ∈ l', x < L) ∧ lval gen l' = lval gen l * lv gen (wLet W i) := by
         refine ⟨wLet W i :: l, rfl, ?_, lval_cons gen _ _⟩
@@ -284,7 +235,7 @@ theorem freeRed_spec {INV INV8 L W n : ℕ} (hinv : invOK INV INV8 L = true)
         · exact hxL
         · exact hlL x hx'
       split_ifs with hcond
-      · simp only [andB_iff, Nat.blt_eq, Nat.beq_eq] at hcond
+      · simp only [Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq] at hcond
         obtain ⟨hpos, htop⟩ := hcond
         rcases l with _ | ⟨y, l'⟩
         · exact absurd hpos (by simp [enc])
@@ -322,7 +273,7 @@ theorem strip_spec (W : ℕ) : ∀ i, (strip W i).1 < 256 ^ (strip W i).2 ∧
         (Nat.lor (strip W i).1 (Nat.shiftLeft (wLet W i) (Nat.mul 8 (strip W i).2)),
           Nat.succ (strip W i).2)
         ((strip W i).1, (strip W i).2) (Nat.beq (wLet W i) 255) := rfl
-    rw [e, brec_eq, bv_succ, ← h2]
+    rw [e, bool_rec_eq, bv_succ, ← h2]
     split_ifs with h255
     · rw [Nat.beq_eq] at h255
       rw [h255, lv_255, mul_one]
@@ -346,7 +297,7 @@ theorem strip_spec (W : ℕ) : ∀ i, (strip W i).1 < 256 ^ (strip W i).2 ∧
 theorem rot_eq {r n s : ℕ} (hr : r < 256 ^ n) (hs : s ≤ n) :
     rot r n s = r / 256 ^ s + r % 256 ^ s * 256 ^ (n - s) := by
   unfold rot
-  rw [land_mask, shr_eq]
+  rw [land_mask, sh_div]
   change r / 2 ^ (8 * s) ||| (r % 2 ^ (8 * s)) <<< (8 * (n - s)) = _
   have hA : r / 2 ^ (8 * s) < 2 ^ (8 * (n - s)) := by
     rw [two_pow_eight_mul, two_pow_eight_mul, Nat.div_lt_iff_lt_mul (by positivity), ← pow_add,
@@ -375,12 +326,12 @@ theorem wRel_sound {INV INV8 L W n r m : ℕ} (hinv : invOK INV INV8 L = true)
     (h : wRel INV INV8 W n r m = true) (hr : r < 2 ^ (8 * m)) (h1 : bv gen r m = 1) :
     bv gen W n = 1 := by
   unfold wRel at h
-  simp only [andB_iff, orB_iff, Nat.beq_eq] at h
+  simp only [Co1D.andB_iff, Co1D.orB_iff, Nat.beq_eq] at h
   obtain ⟨hlet, -, hfr | hrot⟩ := h
   · exact freeRed_zero gen hinv hlet hfr
   · unfold isRelRot at hrot
     change andB (Nat.beq (strip W n).2 m) (isRot r m (strip W n).1) = true at hrot
-    simp only [andB_iff, Nat.beq_eq] at hrot
+    simp only [Co1D.andB_iff, Nat.beq_eq] at hrot
     obtain ⟨hk, hrot⟩ := hrot
     obtain ⟨s, hs, hseq⟩ := anyRec_iff _ m hrot
     rw [Nat.beq_eq] at hseq
@@ -393,7 +344,7 @@ theorem wSub_sound {INV W n s m : ℕ} (h : wSub INV W n s m = true) :
   unfold wSub at h
   change andB (lettersOK INV W n) (andB (sentOK W n)
     (andB (Nat.beq (strip W n).1 s) (Nat.beq (strip W n).2 m))) = true at h
-  simp only [andB_iff, Nat.beq_eq] at h
+  simp only [Co1D.andB_iff, Nat.beq_eq] at h
   obtain ⟨-, -, h⟩ := h
   rw [← (strip_spec gen W n).2, h.1, h.2]
 
@@ -402,3 +353,32 @@ end Free
 end CFSG.Certificates.LceP
 
 end
+
+namespace CFSG.Certificates.McLLab
+open CFSG.KC
+
+public theorem mkK_spec {c s : ℕ} (hc : c < 65536) :
+    Bind.kCnt (Bind.mkK c s) = c ∧ Bind.kStk (Bind.mkK c s) = s := by
+  have e : Bind.mkK c s = c + s * 2 ^ 16 := lor_shl (o := 16) (by norm_num; omega)
+  constructor
+  · change Nat.land (Bind.mkK c s) 65535 = c
+    rw [land_lit _ 16 65535 (by norm_num), e]
+    omega
+  · change Nat.shiftRight (Bind.mkK c s) 16 = s
+    rw [sh_div, e]
+    omega
+
+end CFSG.Certificates.McLLab
+
+namespace CFSG.Certificates.LceP.HeL
+open CFSG.KC
+open CFSG.KC.LceS
+open CFSG.KC.Loop
+open CFSG.Certificates.LceP
+
+public theorem wLen_lt (E : ℕ) : wLen E < 1024 := by
+  unfold wLen
+  rw [land_lit _ 10 1023 (by norm_num)]
+  exact Nat.mod_lt _ (by norm_num)
+
+end CFSG.Certificates.LceP.HeL

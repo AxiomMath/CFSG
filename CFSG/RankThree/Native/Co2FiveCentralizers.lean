@@ -1,6 +1,7 @@
 module
 
-public import CFSG.RankThree.Native.Co2FiveCheck
+import CFSG.Certificates.Kernel.Co2Five.LitStructures
+public import Certificates.Certificate8121
 
 public noncomputable section
 
@@ -12,24 +13,24 @@ open scoped commutatorElement
 
 theorem rep_co2FiveLine (j : Fin 31) :
     Rep 2300 (co2FiveLineArr j) (co2FiveLine j) :=
-  co2Five_structures.line_rep j
+  Certificates.certificate8121.line_rep j
 
 theorem co2FiveQ_spec :
     (∀ x, x ∈ co2FiveQ ↔ ∃ k < co2FiveQCert.pts.size,
       permOfArr 2300 co2FiveQCert.pts[k]! = x) ∧
     Nat.card co2FiveQ = 125 ∧ ∀ k < co2FiveQCert.pts.size,
       Rep 2300 co2FiveQCert.pts[k]! (permOfArr 2300 co2FiveQCert.pts[k]!) :=
-  ⟨co2Five_structures.q_enum, co2Five_structures.card_Q, co2Five_structures.q_rep⟩
+  ⟨Certificates.certificate8121.q_enum, Certificates.certificate8121.card_Q, Certificates.certificate8121.q_rep⟩
 
 theorem co2FiveQ_le_P :
     co2FiveQ ≤ co2P :=
-  co2Five_structures.q_le_P
+  Certificates.certificate8121.q_le_P
 
 theorem card_co2FiveQ : Nat.card co2FiveQ = 125 :=
-  co2Five_structures.card_Q
+  Certificates.certificate8121.card_Q
 
 theorem exponent_co2FiveQ : Monoid.exponent co2FiveQ = 5 :=
-  co2Five_structures.exponent_Q
+  Certificates.certificate8121.exponent_Q
 
 theorem co2FiveQ_pow_five {g : Equiv.Perm (Fin 2300)}
     (hg : g ∈ co2FiveQ) : g ^ 5 = 1 := by
@@ -41,7 +42,7 @@ theorem co2FiveQ_lines :
     {H : Subgroup (Equiv.Perm (Fin 2300)) | H ≤ co2FiveQ ∧ Nat.card H = 5} =
         Set.range (fun j : Fin 31 => Subgroup.zpowers (co2FiveLine j)) ∧
       Function.Injective (fun j : Fin 31 => Subgroup.zpowers (co2FiveLine j)) :=
-  co2Five_structures.lines
+  Certificates.certificate8121.lines
 
 theorem zpowers_co2FiveLine_mem (j : Fin 31) :
     Subgroup.zpowers (co2FiveLine j) ≤ co2FiveQ ∧ Nat.card (Subgroup.zpowers (co2FiveLine j)) = 5 := by
@@ -59,19 +60,12 @@ theorem orderOf_co2FiveLine (j : Fin 31) :
   rw [← Nat.card_zpowers]
   exact (zpowers_co2FiveLine_mem j).2
 
-theorem factorization_card_co2P_five :
-    (Nat.card co2P).factorization 5 = 3 := by
-  rw [card_co2P, show (42305421312000 : ℕ) = 5 ^ 3 * 338443370496 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem co2FiveTransporter_spec
     (j : Fin 31) :
     co2FiveTransporter j ∈ co2P ∧
       co2FiveTransporter j * co2FiveLine (co2FiveRepLine (co2FiveRecordOf j)) *
         (co2FiveTransporter j)⁻¹ = co2FiveLine j :=
-  co2Five_structures.transporter j
+  Certificates.certificate8121.transporter j
 
 theorem co2FiveRecordOf_eq_zero_iff (j : Fin 31) : co2FiveRecordOf j = 0 ↔ (j : ℕ) = 0 := by
   unfold co2FiveRecordOf
@@ -81,44 +75,39 @@ theorem co2FiveRecordOf_eq_zero_iff (j : Fin 31) : co2FiveRecordOf j = 0 ↔ (j 
 
 theorem co2FiveC0_eq :
     co2FiveC0 = Subgroup.centralizer {co2FiveLine 0} ⊓ co2P :=
-  co2Five_structures.c0_eq
+  Certificates.certificate8121.c0_eq
 
 theorem co2FiveC0_le_centralizer :
     co2FiveC0 ≤ Subgroup.centralizer {co2FiveLine 0} := by
-  rw [co2Five_structures.c0_eq]
+  rw [Certificates.certificate8121.c0_eq]
   exact inf_le_left
 
 theorem card_co2FiveC0 : Nat.card co2FiveC0 = 3000 :=
-  co2Five_structures.card_C0
+  Certificates.certificate8121.card_C0
 
 theorem co2FiveC0_exists_rep {x : Equiv.Perm (Fin 2300)}
     (hx : x ∈ co2FiveC0) : ∃ i < co2FiveC0Cert.pts.size, Rep 2300 co2FiveC0Cert.pts[i]! x := by
-  obtain ⟨i, hi, rfl⟩ := (co2Five_structures.c0_enum x).1 hx
-  exact ⟨i, hi, co2Five_structures.c0_rep i hi⟩
-
-theorem co2FiveAGenArrs_eq : co2FiveAGenArrs = co2FiveQGenArrs := rfl
-
-theorem co2FiveA_eq_Q : co2FiveA = co2FiveQ := by
-  rw [co2FiveA, co2FiveQ, co2FiveAGenArrs_eq]
+  obtain ⟨i, hi, rfl⟩ := (Certificates.certificate8121.c0_enum x).1 hx
+  exact ⟨i, hi, Certificates.certificate8121.c0_rep i hi⟩
 
 theorem co2FiveA_le_C0 : co2FiveA ≤ co2FiveC0 :=
-  co2Five_structures.a_le_C0
+  Certificates.certificate8121.a_le_C0
 
 theorem co2FiveA_normal : (co2FiveA.subgroupOf co2FiveC0).Normal :=
-  co2Five_structures.a_normal
+  Certificates.certificate8121.a_normal
 
 theorem card_co2FiveA : Nat.card co2FiveA = 125 := by
-  rw [co2FiveA_eq_Q]
+  rw [Co2FiveLit.co2FiveA_eq_Q]
   exact card_co2FiveQ
 
 theorem exponent_co2FiveA : Monoid.exponent co2FiveA = 5 := by
-  rw [co2FiveA_eq_Q]
+  rw [Co2FiveLit.co2FiveA_eq_Q]
   exact exponent_co2FiveQ
 
 theorem co2FiveCentA_eq :
     Subgroup.centralizer (co2FiveA : Set (Equiv.Perm (Fin 2300))) ⊓ co2FiveC0 =
       Subgroup.zpowers (co2FiveLine 0) :=
-  co2Five_structures.centA_eq
+  Certificates.certificate8121.centA_eq
 
 theorem card_co2FiveCentA :
     Nat.card (Subgroup.centralizer (co2FiveA : Set (Equiv.Perm (Fin 2300))) ⊓ co2FiveC0 :
@@ -127,25 +116,25 @@ theorem card_co2FiveCentA :
 
 theorem co2FiveCentA_le_A :
     Subgroup.centralizer (co2FiveA : Set (Equiv.Perm (Fin 2300))) ⊓ co2FiveC0 ≤ co2FiveA := by
-  rw [co2FiveCentA_eq, Subgroup.zpowers_le, co2FiveA_eq_Q]
+  rw [co2FiveCentA_eq, Subgroup.zpowers_le, Co2FiveLit.co2FiveA_eq_Q]
   exact co2FiveLine_mem_Q 0
 
 theorem co2FiveC1_eq :
     co2FiveC1 = Subgroup.centralizer {co2FiveLine 1} ⊓ co2P :=
-  co2Five_structures.c1_eq
+  Certificates.certificate8121.c1_eq
 
 theorem card_co2FiveC1 : Nat.card co2FiveC1 = 600 :=
-  co2Five_structures.card_C1
+  Certificates.certificate8121.card_C1
 
 theorem card_co2FiveD : Nat.card co2FiveD = 60 :=
-  co2Five_structures.card_D
+  Certificates.certificate8121.card_D
 
 theorem co2FiveD_isSimpleGroup : IsSimpleGroup co2FiveD :=
-  co2Five_structures.d_simple
+  Certificates.certificate8121.d_simple
 
 theorem co2FiveD_nonabelian :
     ∃ g ∈ co2FiveD, ∃ h ∈ co2FiveD, g * h ≠ h * g :=
-  co2Five_structures.d_nonabelian
+  Certificates.certificate8121.d_nonabelian
 
 theorem co2FiveD_le_C1 : co2FiveD ≤ co2FiveC1 := by
   rw [co2FiveD, Subgroup.commutator_le]
@@ -157,7 +146,7 @@ theorem co2FiveD_le_C1 : co2FiveD ≤ co2FiveC1 := by
 theorem co2FiveCentD_eq :
     Subgroup.centralizer (co2FiveD : Set (Equiv.Perm (Fin 2300))) ⊓ co2FiveC1 =
       Subgroup.zpowers (co2FiveLine 1) :=
-  co2Five_structures.centD_eq
+  Certificates.certificate8121.centD_eq
 
 theorem card_co2FiveCentD :
     Nat.card (Subgroup.centralizer (co2FiveD : Set (Equiv.Perm (Fin 2300))) ⊓ co2FiveC1 :
@@ -187,7 +176,7 @@ theorem R3E_Co2_full_five_centralizer_structures :
       Subgroup.zpowers (co2FiveLine 1) ∧
     Nat.card (Subgroup.centralizer (co2FiveD : Set (Equiv.Perm (Fin 2300))) ⊓ co2FiveC1 :
       Subgroup (Equiv.Perm (Fin 2300))) = 5 :=
-  ⟨⟨co2FiveQ_le_P, co2Five_structures.q_sylow, card_co2FiveQ, exponent_co2FiveQ⟩,
+  ⟨⟨co2FiveQ_le_P, Certificates.certificate8121.q_sylow, card_co2FiveQ, exponent_co2FiveQ⟩,
     co2FiveQ_lines, co2FiveTransporter_spec, co2FiveRecordOf_eq_zero_iff, co2FiveC0_eq,
     card_co2FiveC0, co2FiveA_le_C0, co2FiveA_normal, card_co2FiveA, exponent_co2FiveA,
     card_co2FiveCentA, co2FiveCentA_le_A, co2FiveC1_eq, card_co2FiveC1, co2FiveD_isSimpleGroup,

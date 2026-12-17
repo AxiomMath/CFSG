@@ -32,25 +32,6 @@ theorem map_eq_one_of_simple [IsSimpleGroup X] (hna : ∃ a b : X, a * b ≠ b *
     rw [map_mul, map_mul, mul_comm]
   · exact (h ▸ mem_top g : g ∈ f.ker)
 
-theorem center_eq_bot_of_simple [IsSimpleGroup X] (hna : ∃ a b : X, a * b ≠ b * a) :
-    center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    exact absurd (mem_center_iff.mp (h ▸ mem_top b) a) hab
-
-theorem commutator_eq_top_of_simple [IsSimpleGroup X] (hna : ∃ a b : X, a * b ≠ b * a) :
-    _root_.commutator X = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (_root_.commutator X) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have hc : ⁅a, b⁆ ∈ _root_.commutator X := by
-      rw [_root_.commutator_def]
-      exact commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hab hc
-  · exact h
-
 theorem closure_isConj_eq_top [IsSimpleGroup X] {d : X} (hd : d ≠ 1) :
     closure {g | IsConj d g} = ⊤ := by
   have hn : (closure {g | IsConj d g}).Normal := by
@@ -115,14 +96,6 @@ theorem false_of_case3 [IsSimpleGroup X] (hna : ∃ a b : X, a * b ≠ b * a) {D
   rw [hdv, toLinEquiv_orthTransvectionGL]
 
 variable {Y : Type*} [Group Y]
-
-theorem isSubnormal_trans {A B C : Subgroup X} (h1 : IsSubnormal A B) (h2 : IsSubnormal B C) :
-    IsSubnormal A C :=
-  h1.trans h2
-
-theorem isSubnormal_map (f : X →* Y) {A B : Subgroup X} (h : IsSubnormal A B) :
-    IsSubnormal (A.map f) (B.map f) :=
-  h.map f
 
 theorem isQuasisimple_map (f : X →* Y) (hf : Function.Injective f) {K : Subgroup X}
     (hK : CFSG.Open.IsQuasisimple K) : CFSG.Open.IsQuasisimple (K.map f) := by

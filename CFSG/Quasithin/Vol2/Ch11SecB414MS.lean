@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB414MQ
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -62,11 +64,11 @@ include hF
 
 theorem inv_eq_sq (c : Fˣ) : ((c⁻¹ : Fˣ) : F) = (c : F) ^ 2 := by
   rw [Units.val_inv_eq_inv_val, inv_eq_iff_eq_inv]
-  exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ']; exact pow_three_eq_one hF c.ne_zero)
+  exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ']; exact pow_three_eq_one_of_card_four hF c.ne_zero)
 
 theorem fac_eq_pow (c : Fˣ) (k : ℕ) (i j : Fin 3) :
     (c : F) ^ k * dgv (c : F) i * dgv ((c⁻¹ : Fˣ) : F) j = (c : F) ^ (facE k i j % 3) := by
-  have h3 : (c : F) ^ 3 = 1 := pow_three_eq_one hF c.ne_zero
+  have h3 : (c : F) ^ 3 = 1 := pow_three_eq_one_of_card_four hF c.ne_zero
   have hmod : ∀ n : ℕ, (c : F) ^ n = (c : F) ^ (n % 3) := fun n => by
     conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, h3, one_pow, one_mul]
   rw [← hmod, inv_eq_sq hF, facE]
@@ -74,7 +76,7 @@ theorem fac_eq_pow (c : Fˣ) (k : ℕ) (i j : Fin 3) :
 
 theorem fixed_iff {ν : Fˣ} (hν : ν ≠ 1) (k : ℕ) (M : Matrix (Fin 3) (Fin 3) F) :
     twAdj k (dgHom ν) M = M ↔ ∀ i j, facE k i j % 3 ≠ 0 → M i j = 0 := by
-  have h3 := pow_three_eq_one hF ν.ne_zero
+  have h3 := pow_three_eq_one_of_card_four hF ν.ne_zero
   have hν1 : (ν : F) ≠ 1 := fun h => hν (Units.ext h)
   constructor
   · intro h i j hij

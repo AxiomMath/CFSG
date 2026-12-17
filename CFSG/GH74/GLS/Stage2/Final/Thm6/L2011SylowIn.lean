@@ -16,16 +16,6 @@ section Basic
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_isSylowOf_of_le {K T : Subgroup G} (hT : IsPGroup 2 ↥T) (hTK : T ≤ K) :
-    ∃ P : Subgroup G, IsSylowOf 2 P K ∧ T ≤ P := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' : IsPGroup 2 ↥(T.subgroupOf K) := hT.of_equiv (Subgroup.subgroupOfEquivOfLe hTK).symm
-  obtain ⟨Q, hQ⟩ := hT'.exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hTK hx⟩, hQ (Subgroup.mem_subgroupOf.2 hx), rfl⟩
-
 theorem card_barOf_eq {z : G} {S R : Subgroup G} (hS2 : IsPGroup 2 ↥S) (hSC : S ≤ Cen z) (hR : R ≤ S) :
     Nat.card ↥(barOf z R) = Nat.card ↥R := by
   have hRC : R ≤ Cen z := hR.trans hSC
@@ -34,7 +24,7 @@ theorem card_barOf_eq {z : G} {S R : Subgroup G} (hS2 : IsPGroup 2 ↥S) (hSC : 
     rw [injective_iff_map_eq_one]
     intro a ha
     have h1 : (a : ↥(Cen z)) ∈ pPrimeCore 2 ↥(Cen z) := (QuotientGroup.eq_one_iff _).1 ha
-    have hodd := P34.odd_orderOf_of_mem_pPrimeCore h1
+    have hodd := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' h1
     have haS : ((a : ↥(Cen z)) : G) ∈ S := hR (Subgroup.mem_subgroupOf.1 a.2)
     obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.1 hS2) ⟨((a : ↥(Cen z)) : G), haS⟩
     have hoa : orderOf (a : ↥(Cen z)) = 2 ^ j := by
@@ -64,7 +54,7 @@ theorem card_S_le {z : G} {S : Subgroup G} (hS : IsSylowOf 2 S (Cen z)) (hidx : 
   obtain ⟨m, hm⟩ := hR2.exists_card_eq
   have h2 : Nat.card ↥(RC S z) ∣ Nat.card ↥(LBar z) := by
     rw [← card_barOf_eq hS2 hSC hRS]
-    exact Subgroup.card_dvd_of_le (barOf_mono' (inf_le_right : RC S z ≤ LC z))
+    exact Subgroup.card_dvd_of_le (L2012.barOf_mono (inf_le_right : RC S z ≤ LC z))
   have hLpos : Nat.card ↥(LBar z) ≠ 0 := Nat.card_pos.ne'
   have hm' : m ≤ (Nat.card ↥(LBar z)).factorization 2 := by
     rw [hm] at h2
@@ -99,12 +89,12 @@ theorem sylowIn20_of (hCF : CFTypeAut) (h20b : Coprime20b) (hcore : CentCoreProp
   have htC : zc z g ∈ Cen z := hctx.S_le_Cen hg.t_mem
   have htCJ : zc z g ∈ CJ := ⟨⟨zc z g, hJ.t_mem⟩, Subgroup.mem_subgroupOf.2 htC, rfl⟩
   have hLcard : Nat.card ↥(LBar z) = Nat.card ↥(IVK.Ez (mkH (J0 z g) ⟨z, hJ.z_mem⟩)) := by
-    have hq1 : Nat.card ↥L₁ = q * (q ^ 2 - 1) := IVK.Proofs2.card_of_hasSL2Model hP.sl₁
-    have hq2 : Nat.card ↥L₂ = q * (q ^ 2 - 1) := IVK.Proofs2.card_of_hasSL2Model hP.sl₂
+    have hq1 : Nat.card ↥L₁ = q * (q ^ 2 - 1) := IVK.Proofs2.Ivk93Adapt.card_eq_of_hasSL2Model hP.sl₁
+    have hq2 : Nat.card ↥L₂ = q * (q ^ 2 - 1) := IVK.Proofs2.Ivk93Adapt.card_eq_of_hasSL2Model hP.sl₂
     have hq1' : Nat.card ↥(barIn (J0 z g) K₁) = q * (q ^ 2 - 1) :=
-      IVK.Proofs2.card_of_hasSL2Model hconcl.sl₁
+      IVK.Proofs2.Ivk93Adapt.card_eq_of_hasSL2Model hconcl.sl₁
     have hq2' : Nat.card ↥(barIn (J0 z g) K₂) = q * (q ^ 2 - 1) :=
-      IVK.Proofs2.card_of_hasSL2Model hconcl.sl₂
+      IVK.Proofs2.Ivk93Adapt.card_eq_of_hasSL2Model hconcl.sl₂
     have hprodL := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute L₁ L₂ hP.prod.2.1).1
     have hprodE := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (barIn (J0 z g) K₁)
       (barIn (J0 z g) K₂) hconcl.comm).1
@@ -127,7 +117,7 @@ theorem sylowIn20_of (hCF : CFTypeAut) (h20b : Coprime20b) (hcore : CentCoreProp
       rw [hm]; exact Nat.mul_div_cancel_left m Nat.card_pos
     have hv := hconcl.val2
     rw [hdiv] at hv
-    rw [hm, Nat.factorization_mul Nat.card_pos.ne' hmpos, Finsupp.add_apply, hv]
+    rw [hm, Nat.factorization_mul Nat.card_pos.ne' hmpos, add_apply, hv]
   have hA4 : Nat.card ↥(barIn (J0 z g) (Cen z)) ∣ Nat.card ↥CJ := by
     have h1 : Nat.card ↥(barIn (J0 z g) (Cen z)) ∣ Nat.card ↥((Cen z).subgroupOf (J0 z g)) :=
       Subgroup.card_map_dvd _ _
@@ -149,7 +139,7 @@ theorem sylowIn20_of (hCF : CFTypeAut) (h20b : Coprime20b) (hcore : CentCoreProp
     have h3 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h1
     omega
   have hTp : IsPGroup 2 ↥(zpowers (zc z g)) := hS.isPGroup.to_le (Subgroup.zpowers_le.2 hg.t_mem)
-  obtain ⟨S₀, hS₀, htS₀⟩ := exists_isSylowOf_of_le (K := CJ) hTp (Subgroup.zpowers_le.2 htCJ)
+  obtain ⟨S₀, hS₀, htS₀⟩ := OddStandard.ONanRec.exists_isSylowOf_of_le' (K := CJ) hTp (Subgroup.zpowers_le.2 htCJ)
   have hcardS₀ : Nat.card ↥S₀ = 2 ^ (Nat.card ↥CJ).factorization 2 := hS₀.card_eq
   have hvle : (Nat.card ↥CJ).factorization 2 ≤ (Nat.card ↥(Cen z)).factorization 2 :=
     (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.Uniqueness.SU.SU13TB1Main
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -15,7 +17,7 @@ theorem false_of_oc_eq (hz : orderOf z = 2) (e : Elts G z) (l : Lem232 z e) (hE 
     (hoc : oc (centralizer ({e.s₁} : Set G)) = zpowers e.s₁)
     (h3 : 3 ^ 5 ∣ Nat.card (centralizer ({e.s₂} : Set G))) : False := by
   obtain ⟨E, Es, hs₁E, hEEs, hE27, hEab, hEsp, hEs81, hEsz, hmax, huniq, hcentE⟩ := hE.ex
-  have hz_sq : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have hz_sq : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hXz : ∀ g : G, g * e.s₁ = e.s₁ * g → g * z = z * g := by
     intro g hg
     obtain ⟨c, k, hc, hcz, hk, hgck⟩ := l.a g hg
@@ -38,7 +40,7 @@ theorem false_of_oc_eq (hz : orderOf z = 2) (e : Elts G z) (l : Lem232 z e) (hE 
     have := mem_centralizer_iff.mp hx e.s₁ hs₁E
     exact this.symm
   have hzCE : z ∈ centralizer (E : Set G) := by
-    rw [hCE]; exact mem_sup_right (mem_zpowers z)
+    rw [hCE]; exact Subgroup.mem_sup_right (mem_zpowers z)
   have hNE : normalizer (E : Set G) ≤ centralizer ({z} : Set G) := by
     intro g hg
     have hgz : g * z * g⁻¹ ∈ centralizer (E : Set G) := by
@@ -52,11 +54,11 @@ theorem false_of_oc_eq (hz : orderOf z = 2) (e : Elts G z) (l : Lem232 z e) (hE 
         _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [this]
         _ = (g * z * g⁻¹) * y := by group
     rw [hCE] at hgz
-    obtain ⟨a, ha, b, hb, hab⟩ := SU1.mem_sup_of_commute (A := E) (B := zpowers z)
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm (H := E) (K := zpowers z)
       (fun a ha b hb => by
         obtain ⟨n, rfl⟩ := hb
         exact (Commute.zpow_right (show Commute a z from (mem_centralizer_iff.mp hzCE a ha)) n).eq) hgz
-    have hord : orderOf (g * z * g⁻¹) = 2 := by rw [orderOf_conj_eq]; exact hz
+    have hord : orderOf (g * z * g⁻¹) = 2 := by rw [GLS.C3.Layer1.Thm1.orderOf_conj_eq]; exact hz
     have hb' : b = 1 ∨ b = z := by
       obtain ⟨n, rfl⟩ := hb
       beta_reduce
@@ -90,7 +92,7 @@ theorem false_of_oc_eq (hz : orderOf z = 2) (e : Elts G z) (l : Lem232 z e) (hE 
       · rw [hbz] at hab
         have hcom : a * z = z * a := mem_centralizer_iff.mp hzCE a ha
         have hsq0 : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
-          rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hord
+          rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hord
         have hsq : a * a = 1 := by
           rw [← hab] at hsq0
           calc a * a = a * a * (z * z) := by rw [hz_sq, mul_one]

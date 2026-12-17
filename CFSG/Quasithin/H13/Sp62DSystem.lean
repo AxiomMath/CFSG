@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6Statements
 public import CFSG.LieType.SteinbergBRMulEquivCores
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,19 +35,10 @@ variable {E : Subgroup G}
 theorem quasithinO2QuotientIso_subgroupOf {L : Subgroup G} (hLE : L ≤ E) (Q : Type*) [Group Q] :
     quasithinO2QuotientIso (L.subgroupOf E) Q ↔ quasithinO2QuotientIso L Q := by
   rw [H13.quasithinO2QuotientIso_iff, H13.quasithinO2QuotientIso_iff]
-  have he := CFSG.LieType.SteinbergBR.pCore_map_equiv 2 (Subgroup.subgroupOfEquivOfLe hLE)
+  have he := pCore_map_iso 2 (Subgroup.subgroupOfEquivOfLe hLE)
   let f : (↥(L.subgroupOf E) ⧸ CFSG.pCore 2 ↥(L.subgroupOf E)) ≃* (↥L ⧸ CFSG.pCore 2 ↥L) :=
     QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hLE) he
   exact ⟨fun ⟨φ⟩ => ⟨f.symm.trans φ⟩, fun ⟨φ⟩ => ⟨f.trans φ⟩⟩
-
-theorem map_subtype_subgroupOf {A : Subgroup G} (hA : A ≤ E) :
-    (A.subgroupOf E).map E.subtype = A := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hA]
-
-theorem inf_subgroupOf' (A B : Subgroup G) :
-    (A ⊓ B).subgroupOf E = A.subgroupOf E ⊓ B.subgroupOf E := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
 
 theorem isMaxSubgroupIn_map_iff (X Y : Subgroup ↥E) :
     IsMaxSubgroupIn X Y ↔ IsMaxSubgroupIn (X.map E.subtype) (Y.map E.subtype) := by
@@ -56,16 +48,16 @@ theorem isMaxSubgroupIn_map_iff (X Y : Subgroup ↥E) :
     refine ⟨(Subgroup.map_lt_map_iff_of_injective hinj).2 hlt, fun W hXW hWY => ?_⟩
     have hWE : W ≤ E := hWY.trans (Subgroup.map_subtype_le _)
     have h1 : X ≤ W.subgroupOf E := by
-      rw [← Subgroup.map_subtype_le_map_subtype, map_subtype_subgroupOf hWE]
+      rw [← Subgroup.map_subtype_le_map_subtype, map_subgroupOf_subtype hWE]
       exact hXW
     have h2 : W.subgroupOf E ≤ Y := by
-      rw [← Subgroup.map_subtype_le_map_subtype, map_subtype_subgroupOf hWE]
+      rw [← Subgroup.map_subtype_le_map_subtype, map_subgroupOf_subtype hWE]
       exact hWY
     rcases hmax _ h1 h2 with h | h
     · left
-      rw [← h, map_subtype_subgroupOf hWE]
+      rw [← h, map_subgroupOf_subtype hWE]
     · right
-      rw [← h, map_subtype_subgroupOf hWE]
+      rw [← h, map_subgroupOf_subtype hWE]
   · rintro ⟨hlt, hmax⟩
     refine ⟨(Subgroup.map_lt_map_iff_of_injective hinj).1 hlt, fun W hXW hWY => ?_⟩
     rcases hmax _ ((Subgroup.map_subtype_le_map_subtype).2 hXW)
@@ -87,10 +79,10 @@ theorem IsDSystemIn.isDSystem {D : DType} {Es : Fin 3 → Subgroup G} (h : IsDSy
   have hT : Es 0 ⊓ Es 1 ⊓ Es 2 ≤ E := inf_le_left.trans (inf_le_left.trans (hle 0))
   have hTsub : (Es 0).subgroupOf E ⊓ (Es 1).subgroupOf E ⊓ (Es 2).subgroupOf E =
       (Es 0 ⊓ Es 1 ⊓ Es 2).subgroupOf E := by
-    rw [inf_subgroupOf', inf_subgroupOf']
+    rw [inf_subgroupOf_eq, inf_subgroupOf_eq]
   have hmapT : ((Es 0).subgroupOf E ⊓ (Es 1).subgroupOf E ⊓ (Es 2).subgroupOf E).map E.subtype =
       Es 0 ⊓ Es 1 ⊓ Es 2 := by
-    rw [hTsub, map_subtype_subgroupOf hT]
+    rw [hTsub, map_subgroupOf_subtype hT]
   refine ⟨fun hD => (quasithinO2QuotientIso_subgroupOf (hle 0) _).2 (h.d1A3 hD),
     fun hD => ?_, (quasithinO2QuotientIso_subgroupOf (hle 1) _).2 h.d2one,
     (quasithinO2QuotientIso_subgroupOf (hle 2) _).2 h.d2two, fun i => ?_, ?_, ?_, ?_, ?_⟩
@@ -100,7 +92,7 @@ theorem IsDSystemIn.isDSystem {D : DType} {Es : Fin 3 → Subgroup G} (h : IsDSy
   ·
     obtain ⟨h1, h2, h3⟩ := h.d3sylow i
     refine ⟨?_, ?_, ?_⟩
-    · rw [← Subgroup.map_subtype_le_map_subtype, hmapT, map_subtype_subgroupOf (hle i)]
+    · rw [← Subgroup.map_subtype_le_map_subtype, hmapT, map_subgroupOf_subtype (hle i)]
       exact h1
     · have e := (Subgroup.equivMapOfInjective
         ((Es 0).subgroupOf E ⊓ (Es 1).subgroupOf E ⊓ (Es 2).subgroupOf E) E.subtype hinj)
@@ -109,23 +101,23 @@ theorem IsDSystemIn.isDSystem {D : DType} {Es : Fin 3 → Subgroup G} (h : IsDSy
     · have := Subgroup.relIndex_map_map_of_injective
         ((Es 0).subgroupOf E ⊓ (Es 1).subgroupOf E ⊓ (Es 2).subgroupOf E)
         ((Es i).subgroupOf E) hinj
-      rw [hmapT, map_subtype_subgroupOf (hle i)] at this
+      rw [hmapT, map_subgroupOf_subtype (hle i)] at this
       rw [← Subgroup.relIndex, ← this]
       exact h3
   ·
     intro i j k hij hik hjk
     obtain ⟨hne, hiff⟩ := h.d3max i j k hij hik hjk
     have hij' : (Es i).subgroupOf E ⊓ (Es j).subgroupOf E = (Es i ⊓ Es j).subgroupOf E :=
-      (inf_subgroupOf' _ _).symm
+      (inf_subgroupOf_eq _ _).symm
     have hik' : (Es i).subgroupOf E ⊓ (Es k).subgroupOf E = (Es i ⊓ Es k).subgroupOf E :=
-      (inf_subgroupOf' _ _).symm
+      (inf_subgroupOf_eq _ _).symm
     have hmij : ((Es i).subgroupOf E ⊓ (Es j).subgroupOf E).map E.subtype = Es i ⊓ Es j := by
-      rw [hij', map_subtype_subgroupOf (inf_le_left.trans (hle i))]
+      rw [hij', map_subgroupOf_subtype (inf_le_left.trans (hle i))]
     have hmik : ((Es i).subgroupOf E ⊓ (Es k).subgroupOf E).map E.subtype = Es i ⊓ Es k := by
-      rw [hik', map_subtype_subgroupOf (inf_le_left.trans (hle i))]
+      rw [hik', map_subgroupOf_subtype (inf_le_left.trans (hle i))]
     refine ⟨fun heq => hne (by rw [← hmij, ← hmik, heq]), fun X => ?_⟩
     have key := hiff (X.map E.subtype)
-    rw [isMaxSubgroupIn_map_iff, map_subtype_subgroupOf (hle i)]
+    rw [isMaxSubgroupIn_map_iff, map_subgroupOf_subtype (hle i)]
     constructor
     · rintro ⟨hTX, hmax⟩
       have hTX' : Es 0 ⊓ Es 1 ⊓ Es 2 ≤ X.map E.subtype := by
@@ -149,8 +141,8 @@ theorem IsDSystemIn.isDSystem {D : DType} {Es : Fin 3 → Subgroup G} (h : IsDSy
       exact hTX
   ·
     apply Subgroup.map_injective hinj
-    rw [Subgroup.map_sup, Subgroup.map_sup, map_subtype_subgroupOf (hle 0),
-      map_subtype_subgroupOf (hle 1), map_subtype_subgroupOf (hle 2), ← MonoidHom.range_eq_map,
+    rw [Subgroup.map_sup, Subgroup.map_sup, map_subgroupOf_subtype (hle 0),
+      map_subgroupOf_subtype (hle 1), map_subgroupOf_subtype (hle 2), ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
   ·
     intro N hN hNT
@@ -194,7 +186,7 @@ theorem IsDSystemIn.isDSystem {D : DType} {Es : Fin 3 → Subgroup G} (h : IsDSy
       have hc : Nat.card ↥(pCoreOf 2 ((Es 0).subgroupOf E)) = Nat.card ↥(pCoreOf 2 (Es 0)) := by
         rw [pCoreOf, pCoreOf, Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
           Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-        have he := CFSG.LieType.SteinbergBR.pCore_map_equiv 2 e0
+        have he := pCore_map_iso 2 e0
         rw [← he, Subgroup.card_map_of_injective e0.injective]
       rw [hc]
       exact h1

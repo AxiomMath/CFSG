@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.ThmB52
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.JLocalAimg
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.ThmB51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -30,7 +33,7 @@ private theorem exists_core_max_not_commute_partnerJ (h : IsSeed S ρ (Ecore G) 
   have hfJ : f ∈ CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) :=
     fp_le_thompsonJ_core h hp hFQ hf
   refine CFSG.Quasithin.BlueprintB2.mem_centerTorsion_iff.mpr
-    ⟨hfJ, fun k hk => ?_, (isElemAbelian_iff.mp hp.isElemAbelian_fp).2 f hf⟩
+    ⟨hfJ, fun k hk => ?_, (Quasithin.B6.isElemAbelian_iff.mp hp.isElemAbelian_fp).2 f hf⟩
   have hcent : CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) ≤
       Subgroup.centralizer (({f} : Set G)) := by
     refine thompsonJ_le_of_forall fun A₀ hA₀ a ha => ?_
@@ -38,7 +41,7 @@ private theorem exists_core_max_not_commute_partnerJ (h : IsSeed S ρ (Ecore G) 
     intro y hy
     rw [Set.mem_singleton_iff] at hy
     rw [hy]
-    exact (mul_comm_of_commutator_eq_bot (hall A₀ hA₀) ha hf).symm
+    exact (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot (hall A₀ hA₀) ha hf).symm
   exact (Subgroup.mem_centralizer_iff.mp (hcent hk) f (Set.mem_singleton f)).symm
 
 theorem Hone_le_normalizer_Fcore_sup (h : IsSeed S ρ (Ecore G) ψ)
@@ -66,7 +69,7 @@ theorem Hone_le_normalizer_Fcore_sup (h : IsSeed S ρ (Ecore G) ψ)
   have hTnorm : ∀ t ∈ CFSG.Quasithin.thompsonJ (S : Subgroup G),
       t ∈ Subgroup.normalizer ((Fcore G ⊔ Fp : Subgroup G) : Set G) := by
     intro t ht
-    refine mem_normalizer_sup_of_commutator (mem_normalizer_of_normal _ t) fun w hw => ?_
+    refine mem_normalizer_sup_of_commutator (Quasithin.A10.mem_normalizer_of_normal _ t) fun w hw => ?_
     have h1 : ⁅t, w⁆ ∈ (⁅CFSG.Quasithin.thompsonJ (S : Subgroup G), Fp⁆ : Subgroup G) :=
       Subgroup.commutator_mem_commutator ht hw
     rw [hTFa] at h1
@@ -74,7 +77,7 @@ theorem Hone_le_normalizer_Fcore_sup (h : IsSeed S ρ (Ecore G) ψ)
   have hAnorm : ∀ y ∈ cj A g⁻¹,
       y ∈ Subgroup.normalizer ((Fcore G ⊔ Fp : Subgroup G) : Set G) := by
     intro y hy
-    refine mem_normalizer_sup_of_commutator (mem_normalizer_of_normal _ y) fun w hw => ?_
+    refine mem_normalizer_sup_of_commutator (Quasithin.A10.mem_normalizer_of_normal _ y) fun w hw => ?_
     exact hcjA (Subgroup.commutator_mem_commutator hy hw)
   have hJsup : Subgroup.normalizer ((Fcore G ⊔ Fp : Subgroup G) : Set G) ⊔
       CFSG.pCore 2 G = ⊤ := by
@@ -83,7 +86,7 @@ theorem Hone_le_normalizer_Fcore_sup (h : IsSeed S ρ (Ecore G) ψ)
     have hne : ℓ ≠ ρ g • ℓ := fun e => hgM ((mem_Mnorm_iff hℓ).mpr e.symm)
     refine h.sup_core_eq_top hne ?_ ?_
     · rw [← hℓ, ← hmapA]
-      exact Subgroup.map_mono fun a ha => hTnorm a (maxElem_le_thompsonJ hA ha)
+      exact Subgroup.map_mono fun a ha => hTnorm a (Quasithin.B6.le_thompsonJ hA ha)
     · rw [rootGrp_smul_eq_map, ← hℓ, ← hmapA]
       rintro _ ⟨u, ⟨a, ha, rfl⟩, rfl⟩
       refine ⟨g * a * g⁻¹, hAnorm _ ?_, by simp [MulAut.conj_apply, map_mul, map_inv]⟩
@@ -105,7 +108,7 @@ private theorem commutator_core_sup_eq (h : IsSeed S ρ (Ecore G) ψ)
     refine commutator_sup_le (N := CFSG.Quasithin.thompsonJ (S : Subgroup G))
       (fun n hn v hv => mem_of_central_conj hZaCent hn hv) (Fcore_le_JS h)
       hp.fp_le_thompsonJ ?_ ?_
-    · rw [commutator_eq_bot_of_commute fun r hr f hf =>
+    · rw [ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun r hr f hf =>
         (Fcore_commute_thompsonJ_core hf hr)]
       exact bot_le
     · rw [← hTFa]
@@ -115,7 +118,7 @@ private theorem commutator_core_sup_eq (h : IsSeed S ρ (Ecore G) ψ)
     have hA₀S := h.max_core_facts.1 A₀ hA₀Q
     have e : ⁅A₀, Fp⁆ = Zp := (hp.commA A₀ hA₀S).resolve_left hA₀ne
     rw [← e]
-    exact Subgroup.commutator_mono (maxElem_le_thompsonJ hA₀Q) le_sup_right
+    exact Subgroup.commutator_mono (Quasithin.B6.le_thompsonJ hA₀Q) le_sup_right
   exact le_antisymm hupper hlower
 
 private theorem Hone_le_normalizer_zp (hH1 : Hone S ≤

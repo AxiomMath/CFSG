@@ -3,19 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 import CFSG.LocalAnalysis.StandardType.ZS.AbsIrred
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] {n : ℕ}
-
-private lemma two_ne_zero_zmod (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hpdiv : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  rcases (Nat.dvd_prime Nat.prime_two).mp hpdiv with hp1 | hp2
-  · exact (Fact.out : p.Prime).ne_one hp1
-  · exact hp hp2
 
 private lemma equivFun_diagMap (b : Module.Basis (Fin n) (ZMod p) U)
     (d : Fin n → (ZMod p)ˣ) (w : U) :
@@ -57,7 +51,7 @@ private lemma range_signChange_eq_span (hp : p ≠ 2)
     LinearMap.range (((diagMap p b (fun j => if j = i then (-1 : (ZMod p)ˣ) else 1) :
       U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) - (LinearMap.id : U →ₗ[ZMod p] U)) =
       Submodule.span (ZMod p) {b i} := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hcalc : (-(2 * (-((2 : ZMod p)⁻¹)))) = 1 := by
     field_simp [h2]
   apply le_antisymm
@@ -94,7 +88,7 @@ theorem irreducible_of_signed_le (hp : p ≠ 2) (b : Module.Basis (Fin n) (ZMod 
     have hmem : (2 * b.equivFun w i) • b i ∈ W := by
       rw [← hdiff]
       exact W.sub_mem hwW (hW s hsA w hwW)
-    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
     have hc : (2 : ZMod p) * b.equivFun w i ≠ 0 := mul_ne_zero h2 hi
     have hbi : b i ∈ W := by
       have h := W.smul_mem ((2 * b.equivFun w i)⁻¹) hmem
@@ -102,7 +96,7 @@ theorem irreducible_of_signed_le (hp : p ≠ 2) (b : Module.Basis (Fin n) (ZMod 
     have hb : ∀ j, b j ∈ W := by
       intro j
       have h := hW (permMap p b (Equiv.swap i j)) (hperm (Equiv.swap i j)) (b i) hbi
-      rwa [permMap_apply_basis, Equiv.swap_apply_left] at h
+      rwa [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left] at h
     have hle : Submodule.span (ZMod p) (Set.range b) ≤ W :=
       Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact hb j)
     rw [b.span_eq] at hle

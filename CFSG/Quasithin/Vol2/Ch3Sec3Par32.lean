@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Par32S6
 public import CFSG.Quasithin.Vol2.Ch3Sec3Mod32
 public import CFSG.GH74.M12.HypGroup
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphismsSupport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -290,9 +294,9 @@ theorem parabolic_gen [Finite G] {Γ : Type} [Group Γ] [Finite Γ] {T L : Subgr
   have hcore2 : CFSG.Open.pCore 2 ↥P = R.subgroupOf P :=
     le_antisymm (hcore _ (CFSG.LieType.BorelTits.pCore_normal 2)
       (CFSG.LieType.BorelTits.pCore_isPGroup 2)) (CFSG.LieType.BorelTits.le_pCore 2 hNn hRp)
-  refine ⟨CFSG.Quasithin.A4.oTwoUpper_oTwoUpper P, hTP.trans (le_normalizer_oTwoUpper P), ?_,
+  refine ⟨Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' P, hTP.trans (le_normalizer_oTwoUpper P), ?_,
     ⟨(QuotientGroup.quotientMulEquivOfEq hcore1).trans ψ⟩, ?_, hRT⟩
-  · rw [sup_comm, ← CFSG.Quasithin.F6.twoResidual_eq_oTwoUpper]
+  · rw [sup_comm, ← twoResidual_eq_oTwoUpper_bridge]
     exact CFSG.Quasithin.sup_twoResidual_eq hTsyl
   · rw [pCoreOf, hcore2]
     exact Subgroup.map_subgroupOf_eq_of_le hRP
@@ -449,7 +453,7 @@ theorem insp3_3_32Par_holds
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 L (L ⊔ T) le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hTL))
-  have hUQ : blockU L ≤ qL L T := (C1.blockU_le_blockQ hshort).trans hOQ
+  have hUQ : blockU L ≤ qL L T := (Ch4.G2Ru.blockU_le_blockQ hshort).trans hOQ
   have hZ : blockZ L = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -460,7 +464,7 @@ theorem insp3_3_32Par_holds
   have hQe : IsElemAbelian 2 (qL L T) := by
     have hΦ := h.frattini_qL_le_tC h38 h39 hshort hTL
     rw [hTC] at hΦ
-    refine Lem3328.isElemAbelian_of_frattini_eq_bot
+    refine ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) ?_
     rw [eq_bot_iff]
     intro x hx
@@ -504,7 +508,7 @@ theorem insp3_3_32Par_holds
   have hAH : alternatingGroup (Fin 6) ≤ f.range := fun s hs => by
     obtain ⟨ℓ, hℓ, e⟩ := hρL s hs
     exact ⟨⟨ℓ, Subgroup.mem_sup_left hℓ⟩, e⟩
-  have hH := eq_alternatingGroup_or_eq_top hAH
+  have hH := eq_alt_or_top hAH
   have hT9 : Nat.card T ≤ 2 ^ 9 := by
     let fT : ↥T →* Equiv.Perm (Fin 6) := ρ.comp (Subgroup.inclusion (le_sup_right.trans hLTN))
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup fT.ker
@@ -731,7 +735,7 @@ theorem insp3_3_32Par_holds
       constructor
       · rintro ⟨a, ha, rfl⟩
         have ha' : (a : MulAut ↥(vPlus L T)) ∈ autOn T (vPlus L T) := ha
-        obtain ⟨g, hgT, hga⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp ha'
+        obtain ⟨g, hgT, hga⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp ha'
         have hgLT : (g : G) ∈ L ⊔ T := Subgroup.mem_sup_right hgT
         have e : a = f₁ ⟨g, hgLT⟩ := by
           apply Subtype.ext
@@ -743,7 +747,7 @@ theorem insp3_3_32Par_holds
       · rintro ⟨x, hx, rfl⟩
         refine ⟨f₁ x, ?_, hφ x⟩
         show (f₁ x : MulAut ↥(vPlus L T)) ∈ autOn T (vPlus L T)
-        exact CFSG.QuasithinUnique.Setup.mem_autOn_iff.mpr ⟨⟨x, hLTV x.2⟩, hx, rfl⟩
+        exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨x, hLTV x.2⟩, hx, rfl⟩
     have hpre : pre ρ hLTN aBar2 = preimageA2 T L φ := by
       ext g
       constructor

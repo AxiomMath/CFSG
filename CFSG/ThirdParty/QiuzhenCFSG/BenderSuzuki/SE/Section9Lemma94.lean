@@ -8,6 +8,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Action
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.X.ConjugationFamily
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 namespace CFSG
 end CFSG
@@ -72,11 +73,11 @@ public theorem normalizerIn_eq_inf_of_fixedPoints_card_eq_two
     have hnM : n ∈ M := hWM hn.1
     have hnAlpha : n • alpha = alpha := by
       apply MulAction.mem_stabilizer_iff.mp
-      simpa [alpha, baseCoset_stabilizer M] using hnM
+      simpa [alpha, MulAction.stabilizer_quotient M] using hnM
     have hnBetaFixed :
         (n • beta) ∈ fixedPointsOfSubgroup X
           (conjugateCosetSpace M) U :=
-      smul_mem_fixedPointsOfSubgroup_of_mem_normalizer hn.2 hbeta
+      fixedPoints_smul_of_mem_normalizer hn.2 hbeta
     let nBeta : theorem4bFixedPoints M U := ⟨n • beta, hnBetaFixed⟩
     have hnBetaNeAlpha : nBeta ≠ alphaFixed := by
       intro h
@@ -178,7 +179,7 @@ private theorem factorization_subgroupOf_eq_of_eq_sup_coprime_normal
     have hdiv : Nat.card (f.ker.map NB.subtype) ∣ Nat.card TB :=
       Subgroup.card_dvd_of_le hkerMapLe
     rw [show Nat.card TB = Nat.card T by
-      simpa [TB] using natCard_subgroupOf_eq T B hTB, hmapCard] at hdiv
+      simpa [TB] using rankThree_card_subgroupOf_eq T B hTB, hmapCard] at hdiv
     exact hdiv
   have hkerCop : Nat.Coprime p (Nat.card f.ker) :=
     Nat.Coprime.of_dvd_right hkerCardDvd hTcop
@@ -192,18 +193,18 @@ private theorem factorization_subgroupOf_eq_of_eq_sup_coprime_normal
       rw [hNBcard]
     _ = (Nat.card (NB ⧸ f.ker)).factorization p := by
       rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne')]
-      simp only [Finsupp.add_apply]
+      simp only [add_apply]
       rw [Nat.factorization_eq_zero_of_not_dvd
         ((Fact.out : Nat.Prime p).coprime_iff_not_dvd.mp hkerCop)]
       simp
     _ = (Nat.card (B ⧸ TB)).factorization p := by rw [hquotCard]
     _ = (Nat.card (B ⧸ TB) * Nat.card TB).factorization p := by
       rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne')]
-      simp only [Finsupp.add_apply]
+      simp only [add_apply]
       rw [show (Nat.card TB).factorization p = 0 by
         apply Nat.factorization_eq_zero_of_not_dvd
         apply (Fact.out : Nat.Prime p).coprime_iff_not_dvd.mp
-        simpa [TB, natCard_subgroupOf_eq T B hTB] using hTcop]
+        simpa [TB, rankThree_card_subgroupOf_eq T B hTB] using hTcop]
       simp
     _ = (Nat.card B).factorization p := by rw [hBcard]
 
@@ -276,7 +277,7 @@ private theorem exists_ambient_sylow_of_full_normalizer_factorization
       hKNW hNENW hNWnormK hKcop hsup
   have hfacNE_NW : (Nat.card NE).factorization p =
       (Nat.card NW).factorization p := by
-    simpa [natCard_subgroupOf_eq NE NW hNENW] using hfacNEraw
+    simpa [rankThree_card_subgroupOf_eq NE NW hNENW] using hfacNEraw
   have hNEE : NE ≤ E := by
     exact inf_le_left
   have hPANE : PA ≤ NE := by
@@ -309,7 +310,7 @@ private theorem exists_ambient_sylow_of_full_normalizer_factorization
   have hPNWcard : Nat.card PNW = p ^ (Nat.card NW).factorization p := by
     calc
       Nat.card PNW = Nat.card PA := by
-        simpa [PNW] using natCard_subgroupOf_eq PA NW hPANW
+        simpa [PNW] using rankThree_card_subgroupOf_eq PA NW hPANW
       _ = p ^ (Nat.card E).factorization p := hPAcard
       _ = p ^ (Nat.card NE).factorization p := by rw [hfacNE_E]
       _ = p ^ (Nat.card NW).factorization p := by rw [hfacNE_NW]
@@ -362,13 +363,13 @@ private theorem exists_ambient_sylow_of_full_normalizer_factorization
           exact (Subgroup.mem_normalizer_iff.mp hnPA (x : X)).mpr hxConj
     have hnormCard : Nat.card (Subgroup.normalizer (PW : Set W)) = Nat.card NW := by
       rw [hnormEq]
-      simpa using natCard_subgroupOf_eq NW W (by simp [NW, normalizerIn])
+      simpa using rankThree_card_subgroupOf_eq NW W (by simp [NW, normalizerIn])
     have hPWcard : Nat.card PW = Nat.card PNW := by
       calc
         Nat.card PW = Nat.card PA := by
-          simpa [PW] using natCard_subgroupOf_eq PA W hPAW
+          simpa [PW] using rankThree_card_subgroupOf_eq PA W hPAW
         _ = Nat.card PNW := by
-          simpa [PNW] using (natCard_subgroupOf_eq PA NW hPANW).symm
+          simpa [PNW] using (rankThree_card_subgroupOf_eq PA NW hPANW).symm
     have hfacSNW : (Nat.card PNW).factorization p =
         (Nat.card NW).factorization p := by
       simpa [SNW] using section8_factorization_card_sylow SNW
@@ -415,7 +416,7 @@ private theorem section9_cyclic_extremal_normalizer_factor
   have hVNcard : Nat.card VN = p ^ (Nat.card N).factorization p := by
     calc
       Nat.card VN = Nat.card V := by
-        simpa [VN] using natCard_subgroupOf_eq V N hVN
+        simpa [VN] using rankThree_card_subgroupOf_eq V N hVN
       _ = p ^ (Nat.card V).factorization p :=
         section8_card_eq_prime_pow_factorization_of_isPGroup hVp
       _ = p ^ (Nat.card N).factorization p := by
@@ -777,18 +778,11 @@ public theorem ii1Lemma44Ambient
       _ = y := by simpa using hxyg
   simpa using heY
 
-private theorem section9_normalizer_conjBy
-    {G : Type u} [Group G] (H : Subgroup G) (g : G) :
-    Subgroup.normalizer (H.conjBy g : Set G) =
-      (Subgroup.normalizer (H : Set G)).conjBy g := by
-  simpa [Subgroup.conjBy] using
-    (Subgroup.map_equiv_normalizer_eq H (MulAut.conj g)).symm
-
 private theorem section9_normalizerIn_conjBy
     {G : Type u} [Group G] (H U : Subgroup G) (g : G) :
     normalizerIn (H.conjBy g) (U.conjBy g) =
       (normalizerIn H U).conjBy g := by
-  rw [normalizerIn, normalizerIn, section9_normalizer_conjBy]
+  rw [normalizerIn, normalizerIn, External.normalizer_conjBy]
   simpa [Subgroup.conjBy] using
     (Subgroup.map_inf_eq H (Subgroup.normalizer (U : Set G))
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm
@@ -919,9 +913,9 @@ public theorem lemma_9_4
     (Subgroup.normal_subgroupOf_iff_le_normalizer hW.le_M).mp
       hW.normal_in_M
   have hWg : W.conjBy g = W :=
-    section11_conjBy_eq_of_mem_normalizer (hWnorm hgM)
+    conjBy_eq_of_mem_normalizer_local (hWnorm hgM)
   have hDg : D.conjBy g = D :=
-    section11_conjBy_eq_of_mem_normalizer (Subgroup.le_normalizer hgD)
+    conjBy_eq_of_mem_normalizer_local (Subgroup.le_normalizer hgD)
   have hEg : E.conjBy g = E := by
     change (W ⊓ D).conjBy g = W ⊓ D
     rw [Subgroup.conjBy,
@@ -948,7 +942,7 @@ public theorem lemma_9_4
     have : Group.IsNilpotent U' :=
       IsPGroup.isNilpotent (G := U') (p := p) hU'p
     have hsubnormal : (U1.subgroupOf U').IsSubnormal :=
-      section8_isSubnormal_of_normalizerCondition
+      isSubnormal_of_normalizerCondition
         Group.normalizerCondition_of_isNilpotent (U1.subgroupOf U')
     have hEq' := hM.proposition84_normalizerIn_eq_pPrimeCore_mul
       htM d83 h84 hU'V hU1ne hU1U' hsubnormal hIU1 hW
@@ -1003,7 +997,7 @@ public theorem lemma_9_4
       _ = p ^ (Nat.card E).factorization p := Sylow.card_eq_multiplicity P
   have hU'subcard : Nat.card (U'.subgroupOf E) =
       p ^ (Nat.card E).factorization p := by
-    simpa [natCard_subgroupOf_eq U' E hU'E] using hU'card
+    simpa [rankThree_card_subgroupOf_eq U' E hU'E] using hU'card
   let P' : Sylow p E := Sylow.ofCard (U'.subgroupOf E) hU'subcard
   have hP'map : (P' : Subgroup E).map E.subtype = U' := by
     change (U'.subgroupOf E).map E.subtype = U'

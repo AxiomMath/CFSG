@@ -1,6 +1,5 @@
 module
 
-public import CFSG.Quasithin.Recognition.CertU33Pres
 public import CFSG.Quasithin.Recognition.CertChain
 public import Certificates.Data.CFSGNative.YGroups.ExactCheck
 public import Certificates.Data.CFSGNative.Schreier.Check
@@ -9,6 +8,7 @@ public meta import Certificates.Data.CFSGNative.Schreier.Check
 public import CFSG.Quasithin.Recognition.CertU33PermInputs
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -34,14 +34,6 @@ open CFSG.CosetTable CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certifica
       List.formPerm [3, 7, 18] * List.formPerm [4, 16, 23] * List.formPerm [5, 8, 20] *
       List.formPerm [9, 26, 15] * List.formPerm [14, 21, 24] * List.formPerm [17, 25, 19]
 
-theorem u33Chain_check :
-    u33Gens.size = 5 ∧ CFSG.YGroups.ModelNative.permsOK 28 u33Gens = true ∧
-    u33Gens.size ≤ u33Strong.size ∧ (∀ i < u33Gens.size, u33Strong[i]! = u33Gens[i]!) ∧
-    rawChainOK 28 (u33Strong.extract 0 u33Gens.size) u33Strong (u33Base.map Fin.val).toArray
-      u33RawWords 1 = true ∧
-    rawOrbitSizes 28 u33Strong (u33Base.map Fin.val).toArray = [28, 27, 2, 4] :=
-  Certificates.certificate8080
-
 theorem u33Gens_rep : ∀ i : Fin 5, ∀ x : Fin 28, (u33Gens[(i : ℕ)]!)[(x : ℕ)]! = (u33Img i x : ℕ) := by
   decide +kernel
 
@@ -63,14 +55,14 @@ private theorem u33Base_nodup : u33Base.Nodup := by decide
 
 theorem permOfArr_u33Gens
     (k : Fin 5) : permOfArr 28 u33Gens[(k : ℕ)]! = u33Img k := by
-  obtain ⟨hsz, hperms, -⟩ := u33Chain_check
+  obtain ⟨hsz, hperms, -⟩ := Certificates.certificate8080
   have hinv : isInvA 28 u33Gens[(k : ℕ)]! (invCand 28 u33Gens[(k : ℕ)]!) = true :=
     allLt_spec hperms (by rw [hsz]; exact k.2)
   exact (rep_permOfArr hinv).1.unique (u33Gens_rep k)
 
 theorem range_u33PresHom : u33PresHom.range = Subgroup.closure
     {g | ∃ k < u33Gens.size, permOfArr 28 u33Gens[k]! = g} := by
-  obtain ⟨hsz, -⟩ := u33Chain_check
+  obtain ⟨hsz, -⟩ := Certificates.certificate8080
   rw [MonoidHom.range_eq_map, ← PresentedGroup.closure_range_of
     {r : FreeGroup (Fin 5) | r ∈ u33PresRels.map FreeGroup.mk}, MonoidHom.map_closure]
   congr 1
@@ -85,8 +77,8 @@ theorem range_u33PresHom : u33PresHom.range = Subgroup.closure
 theorem card_u33Perm :
     Nat.card (Subgroup.closure {g | ∃ k < u33Gens.size, permOfArr 28 u33Gens[k]! = g} :
       Subgroup (Equiv.Perm (Fin 28))) = 6048 := by
-  obtain ⟨-, -, hOS, hSO, hchain, horb⟩ := u33Chain_check
-  have hc := card_closure_permOfArr_of_rawChainOK (n := 28) (by norm_num) (O := u33Gens)
+  obtain ⟨-, -, hOS, hSO, hchain, horb⟩ := Certificates.certificate8080
+  have hc := EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 28) (by norm_num) (O := u33Gens)
     (S := u33Strong) (W := u33RawWords) u33Base_nodup (chunks := 1) (by norm_num) hOS hSO hchain
   rw [horb] at hc
   rw [hc]
@@ -94,7 +86,7 @@ theorem card_u33Perm :
 
 theorem card_u33Pres :
     Nat.card (PG 5 u33PresRels) = 6048 := by
-  obtain ⟨hfin, hle⟩ := u33Pres_finite_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C8081.card_le
   have h1 : Nat.card u33PresHom.range ≤ Nat.card (PG 5 u33PresRels) :=
     Nat.card_le_card_of_surjective _ u33PresHom.rangeRestrict_surjective
   rw [range_u33PresHom, card_u33Perm] at h1
@@ -102,7 +94,7 @@ theorem card_u33Pres :
 
 theorem u33PresHom_injective :
     Function.Injective u33PresHom := by
-  obtain ⟨hfin, hle⟩ := u33Pres_finite_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C8081.card_le
   have hbij : Function.Bijective u33PresHom.rangeRestrict :=
     u33PresHom.rangeRestrict_surjective.bijective_of_nat_card_le (by
       rw [range_u33PresHom, card_u33Perm]; exact hle)
@@ -113,7 +105,7 @@ theorem u33Pres_mulEquiv_perm :
     Nonempty (PG 5 u33PresRels ≃*
     (Subgroup.closure {g | ∃ k < u33Gens.size, permOfArr 28 u33Gens[k]! = g} :
       Subgroup (Equiv.Perm (Fin 28)))) := by
-  obtain ⟨hfin, hle⟩ := u33Pres_finite_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C8081.card_le
   exact ⟨(MulEquiv.ofBijective u33PresHom.rangeRestrict
     (u33PresHom.rangeRestrict_surjective.bijective_of_nat_card_le (by
       rw [range_u33PresHom, card_u33Perm]; exact hle))).trans

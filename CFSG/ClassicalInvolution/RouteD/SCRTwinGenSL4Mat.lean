@@ -123,7 +123,7 @@ theorem coe_block_mul (B B' : SL(2, F)) :
     ((b0 B * b2 B' : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
       dMat (B : Matrix (Fin 2) (Fin 2) F) B' := by
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_blockSL, coe_blockSL,
-    CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4.blockMat_four_zero,
+    ModelFacts.L6C.blockMat_four_zero,
     CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4.blockMat_four_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [dMat, Matrix.mul_apply, Fin.sum_univ_four]
@@ -144,7 +144,7 @@ theorem blockSL_zero_neg_mul (B B' : SL(2, F)) :
 
 theorem coe_b0_neg_one : ((b0 (-1) : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
     !![-1, 0, 0, 0; 0, -1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] := by
-  rw [coe_blockSL, CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4.blockMat_four_zero]
+  rw [coe_blockSL, ModelFacts.L6C.blockMat_four_zero]
   ext k l
   fin_cases k <;> fin_cases l <;> simp
 

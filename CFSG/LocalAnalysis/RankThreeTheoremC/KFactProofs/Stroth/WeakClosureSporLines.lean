@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureVacuous
 public import CFSG.RankThree.PartOne.Q1327S.Square
 import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,32 +46,6 @@ theorem WCOn.of_conj_order_p [Fact p.Prime]
   · rw [hg]
     intro hzb
     exact hbA (hzb ▸ Subgroup.mem_zpowers b)
-
-theorem exists_zpowers_eq_of_card_eq [Fact p.Prime] {A : Subgroup K} (hA : Nat.card A = p) :
-    ∃ x : K, orderOf x = p ∧ A = Subgroup.zpowers x := by
-  have hAbot : A ≠ ⊥ := by
-    rintro rfl
-    rw [Subgroup.card_bot] at hA
-    exact (Fact.out : p.Prime).one_lt.ne hA
-  obtain ⟨⟨x, hxA⟩, hx1'⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hAbot
-  have hx1 : x ≠ 1 := fun h1 => hx1' (Subtype.ext h1)
-  have hxp : x ^ p = 1 := by
-    have := pow_card_eq_one' (G := A) (x := ⟨x, hxA⟩)
-    rw [hA] at this
-    exact congrArg Subtype.val this
-  have hord : orderOf x = p := orderOf_eq_prime hxp hx1
-  refine ⟨x, hord, (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hxA) ?_).symm⟩
-  rw [hA, Nat.card_zpowers, hord]
-
-theorem zpowers_eq_of_mem_ne_one [Fact p.Prime] {A : Subgroup K} (hA : Nat.card A = p) {u : K}
-    (hu : u ∈ A) (hu1 : u ≠ 1) : A = Subgroup.zpowers u := by
-  have hup : u ^ p = 1 := by
-    have := pow_card_eq_one' (G := A) (x := ⟨u, hu⟩)
-    rw [hA] at this
-    exact congrArg Subtype.val this
-  have hord : orderOf u = p := orderOf_eq_prime hup hu1
-  exact (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hu) (by
-    rw [hA, Nat.card_zpowers, hord])).symm
 
 theorem WCOn.of_sylow_lines [Fact p.Prime] (P₀ : Sylow p K)
     (h : ∀ A : Subgroup K, A ≤ (P₀ : Subgroup K) → Nat.card A = p →
@@ -123,8 +99,8 @@ theorem not_isMulCommutative_of_order_count [Fact p.Prime] {P : Subgroup K} {k m
 theorem WCOn.of_conj_elements [Fact p.Prime]
     (h : ∀ x y : K, orderOf x = p → orderOf y = p → ∃ k : K, k * x * k⁻¹ = y) : WCOn p K := by
   refine WCOn.of_conj_order_p fun A B hA hB => ?_
-  obtain ⟨x, hx, rfl⟩ := exists_zpowers_eq_of_card_eq hA
-  obtain ⟨y, hy, rfl⟩ := exists_zpowers_eq_of_card_eq hB
+  obtain ⟨x, hx, rfl⟩ := exists_gen_of_card_prime hA
+  obtain ⟨y, hy, rfl⟩ := exists_gen_of_card_prime hB
   obtain ⟨k, hk⟩ := h x y hx hy
   refine ⟨k, ?_⟩
   rw [MonoidHom.map_zpowers]
@@ -264,7 +240,7 @@ theorem WCOn.of_square_witness [Fact p.Prime] {x y h : K} (hx : x ^ p = 1) (hy :
     rw [hhy]
     exact Subgroup.mul_mem _ (Subgroup.pow_mem _ hxQ _) (Subgroup.pow_mem _ hyQ _)
   have hnorm : h ∈ Subgroup.normalizer (Subgroup.closure ({x, y} : Set K) : Set K) :=
-    mem_normalizer_of_conj_le (conj_closure_le hx' hy')
+    mem_normalizer_of_forall_conj_mem (conj_closure_le hx' hy')
   refine WCOn.of_sylow_normalizer P₀ fun A hAP hA => ?_
   rw [hP₀] at hAP
   refine ⟨h, by rw [hP₀]; exact hnorm, fun heq => ?_⟩
@@ -356,7 +332,7 @@ theorem WCOn.of_plane_fusion [Fact p.Prime] {s t : K} (hs : s ^ p = 1) (ht : t ^
   refine WCOn.of_sylow_lines P₀ fun A hAP hA => ?_
   rw [hP₀] at hAP
   rw [hP₀]
-  obtain ⟨y, hyord, hAy⟩ := exists_zpowers_eq_of_card_eq hA
+  obtain ⟨y, hyord, hAy⟩ := exists_gen_of_card_prime hA
   have hyA : y ∈ A := hAy ▸ Subgroup.mem_zpowers y
   have hz : ⁅s, t⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 hst
   obtain ⟨i, j, k, hi, hj, -, hij⟩ := CFSG.SectionRank.LocalWitness.mem_closure_normalForm hp.pos hs
@@ -554,28 +530,6 @@ theorem WCOn.of_selfcentralizing_in_sylow [Fact p.Prime] {D P : Subgroup K}
   have hle : P ≤ D := fun x hx =>
     hC x hx fun d hd => congrArg Subtype.val (hcomm.is_comm.comm ⟨x, hx⟩ ⟨d, hDP hd⟩)
   exact absurd (Subgroup.card_le_of_le hle) (not_le.2 hlt)
-
-theorem card_centralizer_subgroup {G' : Type*} [Group G'] (H : Subgroup G') (y : H) :
-    Nat.card (Subgroup.centralizer ({y} : Set H)) =
-      Nat.card ((Subgroup.centralizer ({(y : G')} : Set G') ⊓ H : Subgroup G') : Type _) := by
-  have hmap : (Subgroup.centralizer ({y} : Set H)).map H.subtype =
-      Subgroup.centralizer ({(y : G')} : Set G') ⊓ H := by
-    ext z
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-      Set.mem_singleton_iff, forall_eq, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact ⟨congrArg Subtype.val hw, w.2⟩
-    · rintro ⟨hz1, hz2⟩
-      exact ⟨⟨z, hz2⟩, Subtype.ext hz1, rfl⟩
-  rw [← hmap, Subgroup.card_map_of_injective H.subtype_injective]
-
-theorem factorization_eq_of_dvd {N a : ℕ} (hp : p.Prime) (hN : N ≠ 0) (h2 : p ^ a ∣ N)
-    (h3 : ¬ p ^ (a + 1) ∣ N) : N.factorization p = a := by
-  have h1 := (hp.pow_dvd_iff_le_factorization hN).1 h2
-  have h4 : ¬ a + 1 ≤ N.factorization p := fun h =>
-    h3 ((hp.pow_dvd_iff_le_factorization hN).2 h)
-  omega
 
 theorem card_sylow_eq_pow {N a : ℕ} (hN : Nat.card K = N) (hp : p.Prime) (h2 : p ^ a ∣ N)
     (h3 : ¬ p ^ (a + 1) ∣ N) (P : Sylow p K) : Nat.card (P : Subgroup K) = p ^ a := by

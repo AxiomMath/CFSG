@@ -3,8 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeC
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ThThreeTc
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ThThreeCp
-public import Certificates.Certificate9522
-public import Certificates.Certificate9523
+import Certificates.Kernel.MatCert.Glue
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ThThreeInputs
 
 public section
 
@@ -20,11 +20,11 @@ instance finite_carrier_Th_three : Finite (NativeSporadic.Carrier .Th) :=
 
 theorem tcGenDatum_Th_three :
     TCGenDatum NativeSporadic.Th 3 :=
-  tcGenDatum_of_zcheck (D := thTzSpec) Nat.prime_three Certificates.certificate9522
+  tcGenDatum_of_zcheck (D := thTzSpec) Nat.prime_three CertificateChecks.KernelMC.thTz
 
 theorem coverPointDatum_Th_three :
     CoverPointDatum NativeSporadic.Th 3 :=
-  coverPointDatum_of_zcheck (D := thCzSpec) Nat.prime_three Certificates.certificate9523
+  coverPointDatum_of_zcheck (D := thCzSpec) Nat.prime_three CertificateChecks.KernelMC.thCz
 
 theorem sporCaseThreePrimeData_Th_three :
     SporCaseThreePrimeData (NativeSporadic.Carrier .Th) 3 :=

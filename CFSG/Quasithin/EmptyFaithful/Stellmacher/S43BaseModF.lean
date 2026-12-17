@@ -112,9 +112,6 @@ theorem m17_mem_of_cob
   exact m17_mem_of_principal hφ hC w u (crossed_principal_of_closure m17act hcoc {m17A, m17B}
     m17_closure u (by rintro s (rfl | rfl); exacts [hu1.symm, hu2.symm]))
 
-theorem m17_swap02_mem : swap (0 : Fin 5) 2 ∈ S5That :=
-  Subgroup.subset_closure (Set.mem_insert _ _)
-
 theorem m17_swap13_mem : swap (1 : Fin 5) 3 ∈ S5That :=
   Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
 
@@ -135,7 +132,7 @@ theorem m17_data
     fun l t g ht hl => by
       rw [← crossed_word m17act hcoc, m17_equivariant hφ hw ht g _ hl]
   refine ⟨fun l hl => crossed_relator m17act hcoc m17A m17B l (m17rels_one l hl), ?_⟩
-  exact ⟨key _ _ m17A m17_swap02_mem m17_conj_a.1, key _ _ m17B m17_swap02_mem m17_conj_b.1,
+  exact ⟨key _ _ m17A swap02_mem_S5That m17_conj_a.1, key _ _ m17B swap02_mem_S5That m17_conj_b.1,
     key _ _ m17A m17_swap13_mem m17_conj_a.2, key _ _ m17B m17_swap13_mem m17_conj_b.2⟩
 
 include hA in

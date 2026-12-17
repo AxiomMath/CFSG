@@ -10,30 +10,6 @@ namespace CFSG.Quasithin.G11.SzG11S.Two.Om4
 open CFSG.Assembly.LowTwoRank Matrix
 open LinearMap (BilinForm)
 
-theorem isometry_of_mem_omega {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (Q : (ι → K) → K) {g : GL ι K} (hg : g ∈ StatedOmega Q) (v : ι → K) :
-    Q ((g : Matrix ι ι K) *ᵥ v) = Q v := by
-  let Iso : Subgroup (GL ι K) :=
-    { carrier := {A | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v}
-      one_mem' := fun v => by simp
-      mul_mem' := fun {A B} hA hB v => by
-        rw [Units.val_mul, ← Matrix.mulVec_mulVec, hA, hB]
-      inv_mem' := fun {A} hA v => by
-        have h := hA (((A⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-        rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Matrix.one_mulVec] at h
-        exact h.symm }
-  have hS : Subgroup.closure {A : GL ι K | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v} ≤ Iso :=
-    (Subgroup.closure_le Iso).2 (fun A hA => hA)
-  have hΩ : StatedOmega Q ≤ Iso := by
-    unfold StatedOmega
-    refine (Subgroup.commutator_mono hS hS).trans ?_
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [commutatorElement_def]
-    exact Iso.mul_mem (Iso.mul_mem (Iso.mul_mem ha hb) (Iso.inv_mem ha)) (Iso.inv_mem hb)
-  exact hΩ hg v
-
 abbrev Idx : Type := Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2
 
 theorem idx_ext {K : Type} {u u' : Idx → K} (h0 : u (.inl 0) = u' (.inl 0))

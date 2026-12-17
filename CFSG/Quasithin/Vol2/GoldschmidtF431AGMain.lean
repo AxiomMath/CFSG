@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
 public import CFSG.Quasithin.Background.Ordering
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 section
 
@@ -14,18 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_le_of_isSylowTwoOf [Finite G] {A B X : Subgroup G} (hA : IsSylowTwoOf A X)
-    (hAB : A ≤ B) (hBX : B ≤ X) (hB : IsPGroup 2 B) : A = B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := Subgroup.relIndex_mul_relIndex A B X hAB hBX
-  have hA' : ¬ 2 ∣ A.relIndex X := F7.isSylowTwoOf_odd_relIndex hA
-  have hodd : ¬ 2 ∣ A.relIndex B := fun hd => hA' (h1 ▸ hd.mul_right _)
-  obtain ⟨n, hn⟩ := hB.index (A.subgroupOf B)
-  have hn' : A.relIndex B = 2 ^ n := hn
-  rcases n with _ | n
-  · exact le_antisymm hAB (Subgroup.relIndex_eq_one.mp hn')
-  · exact absurd (hn' ▸ dvd_pow_self 2 (Nat.succ_ne_zero n)) hodd
 
 theorem eq_of_inf_normalizer_le [Finite G] {D Q : Subgroup G} (hQ : IsPGroup 2 Q) (hDQ : D ≤ Q)
     (h : Q ⊓ Subgroup.normalizer (D : Set G) ≤ D) : D = Q := by
@@ -55,21 +44,6 @@ theorem eq_of_inf_normalizer_le [Finite G] {D Q : Subgroup G} (hQ : IsPGroup 2 Q
   refine le_antisymm hDQ fun y hy => ?_
   have : (⟨y, hy⟩ : ↥Q) ∈ D.subgroupOf Q := by rw [htop]; trivial
   simpa [Subgroup.mem_subgroupOf] using this
-
-theorem le_normalizer_sup {N A B : Subgroup G} (hA : N ≤ Subgroup.normalizer (A : Set G))
-    (hB : N ≤ Subgroup.normalizer (B : Set G)) :
-    N ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ N, conjSub g (A ⊔ B) ≤ A ⊔ B := by
-    intro g hg
-    have h1 : ∀ C : Subgroup G, g ∈ Subgroup.normalizer (C : Set G) → conjSub g C ≤ C := by
-      intro C hC x hx
-      rw [mem_conjSub] at hx
-      have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-      have := (Subgroup.mem_normalizer_iff.mp hC (g⁻¹ * x * g)).mp hx
-      rwa [e] at this
-    rw [conjSub_sup]
-    exact sup_le_sup (h1 A (hA hg)) (h1 B (hB hg))
-  exact fun g hg => F7.mem_normalizer_of_conj_le (key g hg) (key g⁻¹ (N.inv_mem hg))
 
 theorem exists_pow_mem_sup_pCoreOf [Finite G] {N R : Subgroup G} (hRN : R ≤ N)
     (hNR : N ≤ Subgroup.normalizer (R : Set G)) {x : G} (hx : x ∈ R ⊔ pCoreOf 2 N) :
@@ -107,13 +81,13 @@ theorem pCoreOf_normalizer_le_of_isAGMember [Finite G] {T D : Subgroup G} (hT : 
   obtain ⟨hDT, hD1, hsyl, hi, hCD, hRC, hRD⟩ := hD
   set N := Subgroup.normalizer (D : Set G) with hN
   set R := oddCoreIn N with hR
-  have hRN : R ≤ N := oddCoreIn_le N
-  have hNR : N ≤ Subgroup.normalizer (R : Set G) := le_normalizer_oddCoreIn N
+  have hRN : R ≤ N := E3.oddCoreIn_le N
+  have hNR : N ≤ Subgroup.normalizer (R : Set G) := E3.le_normalizer_oddCoreIn N
   have hYN : pCoreOf 2 N ≤ N := pCoreOf_le 2 N
   have hNY : N ≤ Subgroup.normalizer (pCoreOf 2 N : Set G) := le_normalizer_pCoreOf 2 N
   have hQN : R ⊔ pCoreOf 2 N ≤ N := sup_le hRN hYN
   have hQnorm : ((R ⊔ pCoreOf 2 N).subgroupOf N).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hQN).mpr (le_normalizer_sup hNR hNY)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hQN).mpr (le_normalizer_sup' hNR hNY)
   have hQ := hi (R ⊔ pCoreOf 2 N) le_sup_left hQN hQnorm fun x hx =>
     exists_pow_mem_sup_pCoreOf hRN hNR hx
   intro y hy
@@ -167,10 +141,6 @@ variable {K : Type*} [Group K]
 theorem conjSub_le_self {g : K} {H : Subgroup K} (hg : g ∈ H) : conjSub g H ≤ H := by
   rintro _ ⟨y, hy, rfl⟩
   exact H.mul_mem (H.mul_mem hg hy) (H.inv_mem hg)
-
-theorem mem_normalizer_of_conjSub_eq {g : K} {H : Subgroup K} (h : conjSub g H = H) :
-    g ∈ Subgroup.normalizer (H : Set K) :=
-  F7.mem_normalizer_of_conj_le h.le (by rw [← h, conjSub_conjSub_inv, h])
 
 theorem conjSub_eq_of_le [Finite K] {g h : K} {H : Subgroup K} (hle : conjSub g H ≤ conjSub h H) :
     conjSub g H = conjSub h H := by

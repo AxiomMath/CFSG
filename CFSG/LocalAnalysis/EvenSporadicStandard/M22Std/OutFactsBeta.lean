@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsRho
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsTab
-public import Certificates.Certificate24801
+import Certificates.Kernel.Co2Chain.M22Beta24801
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM22Tests
+public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsCheck
 
 public section
 
@@ -36,7 +38,7 @@ end AutTab
 section Beta
 
 theorem betaArr_valid : validA 24 betaArr = true := by
-  have h := (Certificates.certificate24801 : autA betaArr = true)
+  have h := (CertificateChecks.KernelCo2Chain.M22Beta.check : autA betaArr = true)
   simp only [autA, Bool.and_eq_true] at h
   exact h.1.1
 
@@ -44,7 +46,7 @@ theorem betaArr_apply (j : Fin 24) : (permOfArr 24 betaArr j : ℕ) = betaArr[(j
   ((rep_of_validA betaArr_valid) j).symm
 
 theorem betaPerm_mem : permOfArr 24 betaArr ∈ AutPerm :=
-  mem_AutPerm_of_autA Certificates.certificate24801
+  mem_AutPerm_of_autA CertificateChecks.KernelCo2Chain.M22Beta.check
 
 theorem betaPerm_zero : permOfArr 24 betaArr 0 = 1 := by
   refine Fin.ext ?_
@@ -112,5 +114,18 @@ theorem betaAut_not_inner : betaAut ∉ innerImage (Carrier .M22) ⊤ := by
 end
 
 end Beta
+
+end CFSG.EvenSporadicStandard.M22Std
+
+end
+
+namespace CFSG.EvenSporadicStandard.M22Std
+open CFSG.EvenSporadicStandard.M22Std.TabCheck
+open CFSG.Blueprint.NativeSporadic
+set_option linter.unusedSectionVars false
+
+public theorem conj_injective_m22 :
+    Function.Injective (MulAut.conj : Carrier .M22 → MulAut (Carrier .M22)) :=
+  fun y z h => tab_injective (by rw [← autTab_conj, ← autTab_conj, h])
 
 end CFSG.EvenSporadicStandard.M22Std

@@ -3,6 +3,8 @@ module
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Walter.Bender1970.S2.Layer
 public import CFSG.Walter.Bender1970.S2.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -22,7 +24,7 @@ variable {X : Type*} [Group X] [Finite X]
 omit [Finite X] in
 theorem oStar_normal : (oStar X).Normal := by
   have : (generalizedFittingSubgroupOf (⊤ : Subgroup (X ⧸ pPrimeCore 2 X))).Normal :=
-    normal_of_isNormalIn_top' (generalizedFittingSubgroupOf_isNormalIn ⊤)
+    normal_of_isNormalIn_top (generalizedFittingSubgroupOf_isNormalIn ⊤)
   exact Subgroup.Normal.comap inferInstance _
 
 omit [Finite X] in
@@ -39,7 +41,7 @@ theorem le_oStar_of_isPGroup (hX : IsAStar X) {P : Subgroup X} (hP : IsPGroup 2 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set q := QuotientGroup.mk' (pPrimeCore 2 X)
   set F := generalizedFittingSubgroupOf (⊤ : Subgroup (X ⧸ pPrimeCore 2 X))
-  have hFn : F.Normal := normal_of_isNormalIn_top' (generalizedFittingSubgroupOf_isNormalIn ⊤)
+  have hFn : F.Normal := normal_of_isNormalIn_top (generalizedFittingSubgroupOf_isNormalIn ⊤)
   intro x hx
   show q x ∈ F
   obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
@@ -112,8 +114,8 @@ theorem centralizer_sylow_le_normalizer {X : Type*} [Group X] [Finite X]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd := odd_card_center_of_isQuasisimple hE.2.2 (hY.subgroup E)
   obtain ⟨⟨x, hxT, hxE⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (sylow_inf_ne_bot_of_isSubnormal T (isSubnormal_of_isComponentOf hE)
-      (IsQuasisimple.two_dvd_card hE.2.2))
+    (sylow_inf_ne_bot_of_isSubnormal T (GorensteinWalter.isSubnormal_of_isComponentOf_top_local hE)
+      (GorensteinWalter.quasisimple_even_card hE.2.2))
   have hx1' : x ≠ 1 := fun h => hx1 (Subtype.ext h)
   intro c hc
   set E' := E.map (MulAut.conj c).toMonoidHom with hE'def
@@ -188,17 +190,6 @@ section OddFitting
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem normalizer_le_normalizer_map_of_characteristic {A : Subgroup X} (D : Subgroup A)
-    [D.Characteristic] : Subgroup.normalizer (A : Set X) ≤
-      Subgroup.normalizer ((D.map A.subtype : Subgroup X) : Set X) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => conj_mem_map_of_characteristic hg hx, fun hx => ?_⟩
-  have h1 := conj_mem_map_of_characteristic (Subgroup.inv_mem _ hg) hx
-  simpa [mul_assoc] using h1
-
 theorem odd_card_oddCoreOf (A : Subgroup X) : Odd (Nat.card (oddCoreOf A)) := by
   rw [oddCoreOf, Subgroup.card_map_of_injective A.subtype_injective]
   exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
@@ -217,8 +208,8 @@ theorem oddFitting_le_sup_commutator (hX : IsAStar X) {t : X} (T : Sylow 2 X)
   have hTC : (T : Subgroup X) ≤ C := fun s hs =>
     Subgroup.mem_centralizer_singleton_iff.mpr (setLike_mul_comm hs htT)
   have hTU : (T : Subgroup X) ≤ Subgroup.normalizer (U : Set X) :=
-    (hTC.trans (le_normalizer_of_isNormalIn (fittingSubgroupOf_isNormalIn C))).trans
-      (normalizer_le_normalizer_map_of_characteristic (pPrimeCore 2 FC))
+    (hTC.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (fittingSubgroupOf_isNormalIn C))).trans
+      (fit3_normalizer_le_of_characteristic (pPrimeCore 2 FC))
   have hUodd : Odd (Nat.card U) := odd_card_oddCoreOf FC
   have hUsolv : Group.IsSolvable U := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hUodd
   have hcop : Nat.Coprime (Nat.card (T : Subgroup X)) (Nat.card U) := by

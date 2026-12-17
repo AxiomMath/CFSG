@@ -29,7 +29,7 @@ theorem Ivk73Cfg.pPrimeCore_eq_center
     (h : Ivk73Cfg N L K Q) : pPrimeCore 2 ↥K = center ↥K := by
   have hnt : Nontrivial (↥K ⧸ pPrimeCore 2 ↥K) := CFSG.LocalCores.isQuasisimple_nontrivial h.K_u2.1
   have hle : pPrimeCore 2 ↥K ≤ center ↥K := by
-    rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple h.K_quasi (pPrimeCore 2 ↥K) with
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy h.K_quasi (pPrimeCore 2 ↥K) with
       hle | htop
     · exact hle
     · exfalso
@@ -56,7 +56,7 @@ theorem Ivk73Cfg.smallSource
   rcases hc with hL2 | hA
   · obtain ⟨-, -, -, q, hq5, hqodd, -, hP⟩ := Generic.S45.LAlt.hasL2Model_data hL2
     obtain ⟨p, f, hp, hf, ⟨hq5', hqo'⟩, hmodel⟩ := hP (fun x => 5 ≤ x ∧ Odd x) ⟨hq5, hqodd⟩
-    refine Or.inl ⟨p, f, hp, ?_, hf, hq5', LieType.CurtisTits.lieModel_of_mulEquiv e hmodel, hodd⟩
+    refine Or.inl ⟨p, f, hp, ?_, hf, hq5', LieModel.of_mulEquiv e hmodel, hodd⟩
     rintro rfl
     have h2 : Even (2 ^ f) := (Nat.even_pow.2 ⟨even_two, by omega⟩)
     exact (Nat.not_even_iff_odd.2 hqo') h2
@@ -79,8 +79,8 @@ theorem Ivk73Cfg.exists_hsrc
         Nonempty (↥K ⧸ center ↥K ≃* alternatingGroup (Fin 7)) ∨
         CFSG.Assembly.LowTwoRank.StatedClassicalModel (↥K ⧸ center ↥K) .PSL 3 2 2) := by
   rcases h.smallSource with ⟨p, f, -, hp2, -, -, hmodel, -⟩ | ⟨hA, -⟩ | h34
-  · exact ⟨p, f, hp2, Or.inl (Generic.S45.LQ.stated_of_lieModel_PSL hmodel)⟩
+  · exact ⟨p, f, hp2, Or.inl (Generic.BProg.B2.T4.T4OutCore.stated_PSL hmodel)⟩
   · exact ⟨3, 1, by norm_num, Or.inr (Or.inl hA)⟩
-  · exact ⟨3, 1, by norm_num, Or.inr (Or.inr (Generic.S45.LQ.stated_of_lieModel_PSL h34))⟩
+  · exact ⟨3, 1, by norm_num, Or.inr (Or.inr (Generic.BProg.B2.T4.T4OutCore.stated_PSL h34))⟩
 
 end CFSG.GH74.GLS.IVK

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSevenOne
 import CFSG.Foundations.SteinbergCADefinitionNodes
 import CFSG.GroupTheory.Fitting.LayerTopBot
 import CFSG.LieType.HighestRoot.CentChevalleyToral
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -99,7 +100,7 @@ theorem exists_perfect_onto_a9_le_component {X : Type} [Group X] [Finite X]
     exact congrArg (Subgroup.map Hs.subtype) (Subgroup.isPerfect_iff.mp
       (CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_isPerfect (G := ↥Hs)))
   have hJle : J ≤ Subgroup.derivedSeries X n :=
-    CFSG.LieType.HighestRoot.le_derivedSeries_of_isPerfect
+    le_derivedSeries_of_isPerfect
       (Subgroup.isPerfect_iff.mpr hJperf) n
   have hJleL : J ≤ L := hJle.trans hderiv
   let I : Subgroup ↥L := J.subgroupOf L

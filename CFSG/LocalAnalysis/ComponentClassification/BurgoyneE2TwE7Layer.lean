@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ExcE7Tw
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -12,23 +13,6 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley
   CFSG.ClassicalInvolution.Q3 CFSG.LieType.HighestRoot CFSG.LieType.Steinberg.Adjoint
   CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
 open scoped commutatorElement Pointwise
-
-theorem commutator_le_of_eq_mul {G : Type*} [Group G] {H A N : Subgroup G}
-    (hN : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N) (hAH : A ≤ H)
-    (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hH : ∀ h ∈ H, ∃ a ∈ A, ∃ n ∈ N, h = a * n) :
-    ⁅H, H⁆ ≤ N := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨a₁, ha₁, n₁, hn₁, rfl⟩ := hH x hx
-  obtain ⟨a₂, ha₂, n₂, hn₂, rfl⟩ := hH y hy
-  have hcomm : a₁ * a₂ * a₁⁻¹ = a₂ := by rw [hA a₁ ha₁ a₂ ha₂]; group
-  have e : ⁅a₁ * n₁, a₂ * n₂⁆ = (a₁ * (n₁ * (a₂ * (n₂ * n₁⁻¹) * a₂⁻¹)) * a₁⁻¹) *
-      ((a₁ * a₂ * a₁⁻¹) * n₂⁻¹ * a₂⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e, hcomm]
-  exact mul_mem (hN a₁ (hAH ha₁) _ (mul_mem hn₁ (hN a₂ (hAH ha₂) _ (mul_mem hn₂ (inv_mem hn₁)))))
-    (hN a₂ (hAH ha₂) _ (inv_mem hn₂))
 
 
 variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [IsAlgClosed k] [CharP k p]

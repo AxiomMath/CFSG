@@ -191,7 +191,7 @@ theorem succ_le_twoLocalRank_of_outside {G : Type} [Group G] [Finite G] {H : Sub
   set U' : Subgroup G := U.map H.subtype with hU'
   have hE'ab : CFSG.Open.IsElemAbelian 3 E' := CFSG.StandardType.TableB.isElemAbelian_map hE _
   have hE'H : E' ≤ H := Subgroup.map_subtype_le E
-  have hX : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) := isElemAbelian_zpowers hx3
+  have hX : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3
   have hcomm : ∀ a ∈ E', ∀ b ∈ Subgroup.zpowers x, a * b = b * a := by
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -238,7 +238,7 @@ theorem succ_le_twoLocalRank_of_outside {G : Type} [Group G] [Finite G] {H : Sub
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact ((Commute.zpow_right (show Commute (u : G) x from hxcomm u u.2) k)).eq
   have h := CFSG.StandardType.TableB.card_le_of_twoLocal Nat.prime_three hTL hle
-    (CFSG.StandardType.TableB.isElemAbelian_sup hE'ab hX hcomm)
+    (HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hE'ab hX hcomm)
   rw [hcard] at h
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
 

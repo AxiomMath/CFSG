@@ -128,7 +128,7 @@ theorem exists_mulEquiv_conj_fieldAutT_of_minus (hn : 1 ≤ n)
     intro v
     have h1 := congrArg (fun F : QuadraticForm K (Fin (2 * n) → K) => F (matrixLinearIso M v))
       hagree
-    simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h1
+    simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at h1
     rw [Units.val_one, one_mul, ← h1]
   refine ⟨CFSG.RankThree.PartOne.KCOrthogonalDescent.matrixProjectiveSimilarityEquiv Q
     (coordinateQuadMinus n K hn (b : K) (c : K)) M 1 hiso, fun x => ?_⟩
@@ -174,7 +174,7 @@ theorem false_of_component_of_statedSp_omega {X : Type} [Group X] [Finite X] {F 
   have hDtop := F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hD
   let eD : D ≃* X := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
   obtain ⟨htt, -, -⟩ := OmegaPilot.lieModel_POmega_two_unique_classicalOrSuzuki_of_card_eq
-    hs hDm (Or.inl (by decide)) (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hmX) rfl
+    hs hDm (Or.inl (by decide)) (LieModel.of_mulEquiv eD.symm hmX) rfl
   rcases hs with rfl | rfl <;> exact absurd htt (by decide)
 
 end TypeDet

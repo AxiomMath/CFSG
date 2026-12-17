@@ -56,12 +56,6 @@ theorem unitary_blk {x y : K} (hxy : h.bar x * y = 1) :
   fin_cases i <;> fin_cases j <;>
     simp [blk, stdG, uStar, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply, hxy, hyx]
 
-omit h in
-theorem det_X1 (l : K) : (X1 l).det = l ^ 4 := by
-  rw [Matrix.det_succ_row_zero]
-  simp [X1, Fin.sum_univ_succ, Matrix.det_succ_row_zero, Matrix.submatrix, Fin.succAbove]
-  ring
-
 theorem eq_map_commutator (hp2 : p ≠ 2) (P : GL (Fin 4) K)
     (hP : uStar h (P : Matrix (Fin 4) (Fin 4) K) * (P : Matrix (Fin 4) (Fin 4) K) = stdG)
     {l : K} (hl0 : l ≠ 0) {A : GL (Fin 4) K} {α : MulAut (StatedProj (StatedSU 4 (p ^ f) K))}
@@ -73,7 +67,7 @@ theorem eq_map_commutator (hp2 : p ≠ 2) (P : GL (Fin 4) K)
     J' = (⁅C, C⁆ : Subgroup (unitarySU p f K 4)).map (thU p f K) := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨i, hi⟩ := exists_sq_eq_neg_one h hp2
   have hi0 : i ≠ 0 := by
     rintro rfl

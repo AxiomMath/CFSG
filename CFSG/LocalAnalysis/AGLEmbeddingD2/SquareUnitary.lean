@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeRoots
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.ThreeQ
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 import all CFSG.LieType.Universal.Unitary.Roots
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,16 +20,6 @@ open CFSG.SectionRank CFSG.SectionRank.ClassicalEven CFSG.Assembly.LowTwoRank
 local notation "A₅" => alternatingGroup (Fin 5)
 
 section Generic
-
-theorem two_pow_mod_three_of_even {f : ℕ} (hf : Even f) : 2 ^ f % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_odd {f : ℕ} (hf : Odd f) : 2 ^ f % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 variable {G : Type*} [Group G]
 
@@ -528,13 +522,6 @@ theorem one_lt_two_pow : 1 < 2 ^ f := by
 
 omit [CharP F 2] in
 include hF in
-theorem four_le_card : 4 ≤ Nat.card F := by
-  have := one_lt_two_pow hF
-  rw [hF]
-  nlinarith
-
-omit [CharP F 2] in
-include hF in
 theorem exists_order_three : ∃ ω : Fˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hd : 3 ∣ Nat.card F - 1 := by
@@ -543,7 +530,7 @@ theorem exists_order_three : ∃ ω : Fˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
       norm_num
     rw [hF, h4]
     simpa using Nat.sub_dvd_pow_sub_pow 4 1 f
-  obtain ⟨ω, hω⟩ := SquareLinear.exists_orderOf_eq_three hd
+  obtain ⟨ω, hω⟩ := exists_unit_orderOf_three hd
   exact ⟨ω, by rw [← hω, pow_orderOf_eq_one], fun h => by
     rw [h, orderOf_one] at hω
     omega⟩
@@ -554,20 +541,13 @@ theorem unitaryInvolution_eq_pow_of_pow_three {ω : Fˣ} (hω3 : ω ^ 3 = 1) :
 
 theorem unitaryInvolution_eq_self_of_pow_three {ω : Fˣ} (hω3 : ω ^ 3 = 1) (hf : Even f) :
     unitaryInvolution F 2 f (ω : F) = ω := by
-  rw [unitaryInvolution_eq_pow_of_pow_three hω3, two_pow_mod_three_of_even hf, pow_one]
+  rw [unitaryInvolution_eq_pow_of_pow_three hω3, two_pow_mod_three_even hf, pow_one]
 
 theorem unitaryInvolution_eq_inv_of_pow_three {ω : Fˣ} (hω3 : ω ^ 3 = 1) (hf : Odd f) :
     unitaryInvolution F 2 f (ω : F) = ((ω⁻¹ : Fˣ) : F) := by
-  rw [unitaryInvolution_eq_pow_of_pow_three hω3, two_pow_mod_three_of_odd hf]
+  rw [unitaryInvolution_eq_pow_of_pow_three hω3, two_pow_mod_three_odd hf]
   congr 1
   rw [eq_inv_iff_mul_eq_one, ← pow_succ, hω3]
-
-include hF in
-theorem exists_norm_eq_of_fixed' (x : F) (hx : unitaryInvolution F 2 f x = x) :
-    ∃ b, unitaryInvolution F 2 f b * b = x := by
-  by_cases hx0 : x = 0
-  · exact ⟨0, by simp [hx0]⟩
-  · exact CFSG.ClassicalGroups.Unitary.exists_norm_eq_of_fixed hF hx hx0
 
 include hF in
 theorem exists_mem_levelTorus (a : Fin (n / 2)) (c : Fˣ)
@@ -590,7 +570,7 @@ theorem exists_mem_levelTorus (a : Fin (n / 2)) (c : Fˣ)
       unfold tFun
       rw [dite_eq_right hk, ite_eq_left he]
     · obtain ⟨g, -, hg⟩ :=
-        exists_heisGen_mem_rankOne hσ hζ (exists_norm_eq_of_fixed' hF) hk he c
+        exists_heisGen_mem_rankOne hσ hζ (LocalAnalysis.UniquenessCase.UC22.uc22pwsu3_hnorm hF) hk he c
       refine ⟨g, heisGen_mem_levelTorus hk he c hg, ?_⟩
       rw [mat_apply, hg]
       unfold tFun
@@ -623,7 +603,7 @@ theorem realThreeOver_torus_su {Y : Type*} [Group Y] {π : SU (unitaryInvolution
   obtain ⟨x, hxH, hxm, hx3, hx1⟩ :=
     exists_levelTorus_order_three hF a ω hω3 hω1 (fun h => absurd ha h)
   have hxL : x ∈ rankOne (rootDatum hF n).rootGroup a :=
-    levelTorus_le_rankOne hσ hζ (exists_norm_eq_of_fixed' hF) a hxH
+    levelTorus_le_rankOne hσ hζ (LocalAnalysis.UniquenessCase.UC22.uc22pwsu3_hnorm hF) a hxH
   have hperf : ⁅rankOne (rootDatum hF n).rootGroup a, rankOne (rootDatum hF n).rootGroup a⁆ =
       rankOne (rootDatum hF n).rootGroup a := by
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) :=
@@ -632,7 +612,7 @@ theorem realThreeOver_torus_su {Y : Type*} [Group Y] {π : SU (unitaryInvolution
       Group.IsPerfect.ofSurjective
         (f := (rankOneShortEquiv (hσ := hσ) ha).symm.toMonoidHom)
         (rankOneShortEquiv (hσ := hσ) ha).symm.surjective
-    exact commutator_eq_self_of_isPerfect hperfL
+    exact RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hperfL
   refine ⟨x, by rw [hperf]; exact hxL,
     hBJ (le_sup_left (a := ⨆ k, levelTorus (unitaryInvolution F 2 f) k)
       (le_iSup (levelTorus (unitaryInvolution F 2 f)) a hxH)), hx3, ?_, levelWeyl hσ ζ a,
@@ -661,7 +641,7 @@ theorem isCyclic_of_isPGroup_three_rankOne (hf : Even f) (i : Fin (n / 2))
     (hP : P ≤ rankOne (rootDatum hF n).rootGroup i) (h3 : IsPGroup 3 P) : IsCyclic P := by
   have hσ := unitaryInvolution_involutive hF
   have h2 := one_lt_two_pow hF
-  have hmod := two_pow_mod_three_of_even hf
+  have hmod := two_pow_mod_three_even hf
   have h4 : 4 ≤ 2 ^ f := by
     obtain ⟨k, hk⟩ := hf
     rcases Nat.eq_zero_or_pos k with rfl | hk0
@@ -814,7 +794,7 @@ theorem three_le_pRank_su_six {ζ : traceZero (unitaryInvolution F 2 f)} (hζ : 
     obtain ⟨h, hhH, hhm, hh3, hh1⟩ :=
       exists_levelTorus_order_three hF a ω hω3 hω1 (fun hh => absurd ha1 hh)
     have haL : h ∈ rankOne (rootDatum hF n).rootGroup a :=
-      levelTorus_le_rankOne hσ hζ (exists_norm_eq_of_fixed' hF) a hhH
+      levelTorus_le_rankOne hσ hζ (LocalAnalysis.UniquenessCase.UC22.uc22pwsu3_hnorm hF) a hhH
     have hhJ : π h ∈ J := hBJ (le_sup_left (a := ⨆ i, levelTorus (unitaryInvolution F 2 f) i)
       (le_iSup (levelTorus (unitaryInvolution F 2 f)) a hhH))
     obtain ⟨g, hgΛ, hgJ, hg3, hgc, w, hwL, hwg⟩ := Rc
@@ -946,7 +926,7 @@ theorem three_le_pRank_su {n f : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2
     exact Fin.ext (by omega)
   rcases Nat.even_or_odd f with hfe | hfo
   ·
-    have hmod : 2 ^ f % 3 = 1 := two_pow_mod_three_of_even hfe
+    have hmod : 2 ^ f % 3 = 1 := two_pow_mod_three_even hfe
     have hre : ¬ 3 ∣ 2 ^ f + 1 := by omega
     have hρ3 := hρ3_of (Or.inr hre)
     have hπ3 := hπ3_of (Or.inr hre)
@@ -975,7 +955,7 @@ theorem three_le_pRank_su {n f : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2
         exact false_of_hasSubquotient_of_isCyclic (fun P hP h3P =>
           isCyclic_of_isPGroup_three_rankOne hF hfe i hP h3P) hM
   ·
-    have hmod : 2 ^ f % 3 = 2 := two_pow_mod_three_of_odd hfo
+    have hmod : 2 ^ f % 3 = 2 := two_pow_mod_three_odd hfo
     have hq3 : 3 ∣ 2 ^ f + 1 := by omega
     have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
     have hone : ∀ i : Fin (rootDatum hF n).rank,

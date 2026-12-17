@@ -9,6 +9,9 @@ public import CFSG.CGT.Foote82.T66.Proof511SylJ3
 public import CFSG.CGT.Foote82.T66.Proof511SylMcL
 public import CFSG.Milestones.CL_LIT_GH74_sectional_two_rank_four
 public import CFSG.CGT.Foote82.T66.Proof511SylLie
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,7 +64,7 @@ theorem caseIILemma511a_holds
       intro g
       have := congrArg Subtype.val (Subgroup.mem_center_iff.mp hcen ⟨(g : GLV V), h.le_J g.2⟩)
       exact Subtype.ext this
-    rw [center_eq_bot_of_simple hLn, Subgroup.mem_bot] at hcLc
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLn, Subgroup.mem_bot] at hcLc
     have hc1 : c = 1 := congrArg Subtype.val hcLc
     rw [hc1, orderOf_one] at hc3
     exact absurd hc3 (by norm_num)

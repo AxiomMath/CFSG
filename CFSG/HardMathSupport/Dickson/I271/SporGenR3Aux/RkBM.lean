@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.HNOddCore.FiveF
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SporRec
+import Certificates.Kernel.LocalQT.SR.Th
 
 public section
 
@@ -51,7 +52,7 @@ theorem rkBM_rkAut_of_simple {C : Type} [Group C] [Finite C] {p : ℕ} (hp : p.P
     · have := Nat.one_lt_pow two_ne_zero hp.one_lt
       omega
     · exact Nat.Prime.not_prime_pow (le_refl 2) (h ▸ hpr)
-  have hZ := center_eq_bot_of_isSimpleGroup hnab
+  have hZ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have ho := hOut C hsimple hnab X ⟨b⟩
   exact rkAut_of_simple hp hZ (rkBM_coprime hp hp2 ho Nat.card_pos) ⟨E₀, hE₀, hc₀⟩
 
@@ -63,7 +64,7 @@ theorem rkBM_center_eq_bot (hSpM : SporadicMultipliers) {K : Type} [Group K] [Fi
     (hq : CFSG.Open.IsQuasisimple K) {s : TauCeti.SporadicName}
     (e : K ⧸ Subgroup.center K ≃* (TauCeti.CFSGIndex.sporadic s).Group)
     (hm : sporadicMultiplierOrder s = 1) : Subgroup.center K = ⊥ := by
-  have hd := card_center_dvd_multiplier hSpM hq s e
+  have hd := Solomon.Coordinator.card_center_dvd_mult hSpM hq s e
   rw [hm, Nat.dvd_one] at hd
   exact Subgroup.eq_bot_of_card_eq _ hd
 
@@ -73,7 +74,7 @@ section Th
 
 theorem rkAut_Th_native (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges) :
     RkAut 3 NativeSporadic.Th := by
-  obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Th_elementary_three_rank_four
+  obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.th_elem
   exact rkBM_rkAut_of_simple (C := NativeSporadic.Th) Nat.prime_three (by norm_num) hOut
     (hBr .Th).some (CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th
       CFSG.Sporadic.Th.th_kernel_facts) hE (by norm_num : 2 ≤ 4) hc

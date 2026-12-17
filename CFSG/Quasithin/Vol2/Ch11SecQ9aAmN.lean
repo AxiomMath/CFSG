@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aAmF
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch11SecSFacts4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 
 public section
 
@@ -67,7 +69,7 @@ theorem exists_card_eq_of_SL2 {Q : Type} [Group Q] [Finite Q] {B : Subgroup Q}
     (CFSG.pCore_isPGroup : IsPGroup 2 ↥(CFSG.pCore 2 ↥B))
   refine ⟨a, ?_⟩
   rw [(CFSG.pCore 2 ↥B).card_eq_card_quotient_mul_card_subgroup, Nat.card_congr e.toEquiv,
-    C11P9A.card_SL2_four hF, ha, mul_comm]
+    card_sl2_four hF, ha, mul_comm]
 
 theorem card_ne_of_l34 (a : ℕ) : 2 ^ a * 60 ≠ 20160 := by
   intro h
@@ -84,7 +86,7 @@ theorem parabRadical_l34 {Q : Type} [Group Q] [Finite Q] (hQ : IsPSL 3 2 2 Q) {S
     CFSG.QuasithinUnique.Setup.X7a.even_rank_two_residual_linear hQ hS
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have hQc : Nat.card Q = 20160 := by
-    rw [Nat.card_congr φ.toEquiv, C11P9A.card_projectiveSL_four hK4]
+    rw [Nat.card_congr φ.toEquiv, HardMathSupport.Curtis.NaturalModuleCensus.AltIb.card_projectiveSL_three_of_card_four hK4]
   obtain ⟨hB1, hBp, hSB, hBsl⟩ := hB
   have hBt : B ≠ ⊤ := by
     rintro rfl

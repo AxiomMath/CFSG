@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseBabySchreier
 public import CFSG.Monster.B.CTIB.ComponentsSeventeen
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -33,7 +35,7 @@ theorem benderType_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
     BenderType X n 3 ((2 ^ n + 1) / Nat.gcd 3 (2 ^ n + 1)) := by
   obtain ⟨e⟩ := exists_mulEquiv_psu3_of_lieModel_PSU3 h
   have hmodel : PSU3Model n = CFSG.Open.PSU3 2 n := CFSG.Models.benderPSU3Model_eq_psu3 n
-  exact .unitary n (two_le_of_lieModel_PSU3 h) (e.trans (MulEquiv.subgroupCongr hmodel.symm))
+  exact .unitary n (UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h) (e.trans (MulEquiv.subgroupCongr hmodel.symm))
 
 theorem card_outer_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
     Nat.card (Outer X) = 2 * n * Nat.gcd 3 (2 ^ n + 1) := by
@@ -83,7 +85,7 @@ theorem on_outer_fixed_centralizer
   have hγ2 : orderOf γ = 2 := (Sporadic.orderOf_congr Θ α).trans hα
   have hγout : γ ∉ (MulAut.conj : Pv →* MulAut Pv).range :=
     fun hb => hout ((Sporadic.congr_mem_inner_iff Θ α).1 hb)
-  have hγγ : γ * γ = 1 := Sporadic.mul_self_eq_one_of_orderOf_eq_two hγ2
+  have hγγ : γ * γ = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hγ2
   have hz : γ zP = zP := by
     rw [← hΘt]
     change Θ (α (Θ.symm (Θ t))) = Θ t
@@ -118,11 +120,11 @@ theorem on_outer_U3_false
   have hn := d.type.1
   have hSD : Nat.card S ∣ 460815505920 := by
     obtain ⟨e⟩ := hON
-    rw [← CFSG.Sporadic.ON.card_ON]
+    rw [← CFSG.Sporadic.ON.card_ON_eq]
     change Nat.card S ∣ Nat.card (NativeSporadic.Carrier .ONan)
     rw [← Nat.card_congr e.toEquiv]
     exact Subgroup.card_subgroup_dvd_card S
-  have h3 : 3 * n ≤ 9 := le_of_two_pow_dvd (h := 900030285) (by decide)
+  have h3 : 3 * n ≤ 9 := StandardType.ggAKFG_le_of_two_pow_dvd (c := 900030285) (by decide)
     ((two_pow_dvd_card_of_T_U3 d.type).trans (hSD.trans (by norm_num)))
   have hn3 : n = 3 := by
     have : n ≤ 3 := by omega
@@ -161,7 +163,7 @@ open CFSG.Sporadic.ONOddCore
   (cti_on_involution_local_components_projective_linear_quotient_order) in
 theorem on_benderFree :
     BenderFixedRootFree .ONan := by
-  refine ⟨fun D _ _ hD hs n α S d => ?_, sporadicFixedRootFreeOf_of_card CFSG.Sporadic.ON.card_ON
+  refine ⟨fun D _ _ hD hs n α S d => ?_, sporadicFixedRootFreeOf_of_card CFSG.Sporadic.ON.card_ON_eq
     fun _ _ _ hX => not_dvd_of_check_Sz hX (e := 9) (h := 900030285) (by norm_num) (by decide)
       (by decide)⟩
   obtain ⟨hSs, hnab⟩ := simple_of_T_U3 d.type
@@ -240,7 +242,7 @@ theorem fi22_benderFree :
           fun Y _ => Nat.card (Y ⧸ center Y) ∈ ({174182400, 1451520} : Set ℕ) := by
     intro G _ _ hG hGs β hβ2 hβ B hB
     rcases fi22OuterComponentsInput_holds G hGs β
-        (Sporadic.mul_self_eq_one_of_orderOf_eq_two hβ2) hβ B hB with h | h <;> simp [h]
+        (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ B hB with h | h <;> simp [h]
   refine ⟨sporadicFixedRootFreeOf_of_card_quotient_center (fun _ _ _ _ hX =>
       ⟨(simple_of_T_U3 hX).1, (simple_of_T_U3 hX).2, ?_, ?_⟩) hin hout,
     sporadicFixedRootFreeOf_of_card_quotient_center (fun _ _ _ _ hX =>
@@ -299,7 +301,7 @@ theorem fi24prime_benderFree :
           Nat.card (Y ⧸ center Y) ∈ ({4089470473293004800, 9196830720} : Set ℕ) := by
     intro G _ _ hG hGs β hβ2 hβ B hB
     rcases fi24primeOuterComponentsInput_holds G hGs β
-        (Sporadic.mul_self_eq_one_of_orderOf_eq_two hβ2) hβ B hB with h | h <;> simp [h]
+        (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ B hB with h | h <;> simp [h]
   refine ⟨sporadicFixedRootFreeOf_of_card_quotient_center (fun _ _ _ _ hX =>
       ⟨(simple_of_T_U3 hX).1, (simple_of_T_U3 hX).2, ?_, ?_⟩) hin hout,
     sporadicFixedRootFreeOf_of_card_quotient_center (fun _ _ _ _ hX =>

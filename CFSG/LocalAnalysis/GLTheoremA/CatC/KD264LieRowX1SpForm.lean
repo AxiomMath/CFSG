@@ -5,6 +5,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -18,14 +20,6 @@ abbrev stdMat (n : ℕ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2) :=
 
 noncomputable def stdForm (n : ℕ) : LinearMap.BilinForm (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) :=
   Matrix.toBilin' (stdMat n)
-
-theorem zmod2_add_self_eq_zero (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
-theorem zmod2_neg_eq (x : ZMod 2) : -x = x := by
-  revert x
-  decide
 
 theorem stdMat_mulVec_inl (n : ℕ) (w : Fin n ⊕ Fin n → ZMod 2) (i : Fin n) :
     (stdMat n *ᵥ w) (Sum.inl i) = w (Sum.inr i) := by
@@ -50,7 +44,7 @@ theorem stdForm_isAlt (n : ℕ) : (stdForm n).IsAlt := by
   rw [stdForm_apply]
   refine Finset.sum_eq_zero (fun i _ => ?_)
   rw [mul_comm (v (Sum.inr i)) (v (Sum.inl i))]
-  exact zmod2_add_self_eq_zero _
+  exact two_add_self _
 
 theorem stdForm_symm (n : ℕ) (v w : Fin n ⊕ Fin n → ZMod 2) :
     stdForm n v w = stdForm n w v := by
@@ -78,13 +72,8 @@ theorem stdForm_nondeg (n : ℕ) : (stdForm n).Nondegenerate :=
   ⟨fun v hv => stdForm_sepLeft n v hv,
     fun w hw => stdForm_sepLeft n w (fun v => by rw [stdForm_symm]; exact hw v)⟩
 
-theorem stdForm_finrank (n : ℕ) :
-    Module.finrank (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) = 2 * n := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
-  ring
-
 theorem exists_stdIso (n : ℕ) :
-    Nonempty (StatedSp n (ZMod 2) ≃* LinearMap.BilinForm.isometryGroup (stdForm n)) := by
+    Nonempty (StatedSp n (ZMod 2) ≃* LinearMap.isometryGroup (stdForm n)) := by
   let inst : @Module (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) _ AddCommGroup.toAddCommMonoid :=
     Pi.module _ _ _
   have hfd : FiniteDimensional (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) := Module.Finite.pi
@@ -93,7 +82,7 @@ theorem exists_stdIso (n : ℕ) :
       (K := ZMod 2) (V := Fin n ⊕ Fin n → ZMod 2) (f := stdForm n)
       (stdForm_nondeg n) (stdForm_isAlt n)
   have hmn : m = n := by
-    have h1 := stdForm_finrank n
+    have h1 := finrank_sp n
     have h2 : Module.finrank (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) = 2 * m := hm
     omega
   subst hmn

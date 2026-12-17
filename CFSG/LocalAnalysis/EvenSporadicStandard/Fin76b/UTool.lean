@@ -90,12 +90,12 @@ theorem two_mul_card_le_cent {U : Subgroup G} {t : G} (ht2 : t * t = 1) (ht1 : t
     · have hlt : zpowers t < H := lt_of_le_of_ne (zpowers_le.2 htH) (fun h => hzt h.symm.le)
       obtain ⟨H', ⟨hH'1, hH'2⟩, hmax⟩ := (wellFounded_gt (α := Subgroup G)).has_min
         {K : Subgroup G | zpowers t ≤ K ∧ K < H} ⟨zpowers t, le_rfl, hlt⟩
-      obtain ⟨b, hbH, hbH'⟩ := IsConcreteLE.exists_of_lt hH'2
+      obtain ⟨b, hbH, hbH'⟩ := exists_mem_notMem_of_lt hH'2
       have hH''le : H' ⊔ zpowers b ≤ H := sup_le hH'2.le (zpowers_le.2 hbH)
       have hH'' : H' ⊔ zpowers b = H := by
         by_contra hne
         exact hmax (H' ⊔ zpowers b) ⟨hH'1.trans le_sup_left, lt_of_le_of_ne hH''le hne⟩
-          (lt_of_le_of_ne le_sup_left (fun h => hbH' (h ▸ mem_sup_right (mem_zpowers b))))
+          (lt_of_le_of_ne le_sup_left (fun h => hbH' (h ▸ Subgroup.mem_sup_right (mem_zpowers b))))
       have htH' : t ∈ H' := zpowers_le.1 hH'1
       have hH'U : H' ≤ U := hH'2.le.trans hHU
       have hcardlt : Nat.card H' < n := hn ▸ Subgroup.card_lt_of_lt hH'2

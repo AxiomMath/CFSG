@@ -22,18 +22,18 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq
   carrier := {v | ∀ i, b.repr v (Sum.inl i) = (L *ᵥ fun j => b.repr v (Sum.inr j)) i}
   add_mem' := by
     intro u v hu hv i
-    simp only [Set.mem_ofPred_eq, map_add, Finsupp.add_apply] at *
+    simp only [Set.mem_ofPred_eq, map_add, add_apply] at *
     rw [hu i, hv i, ← Pi.add_apply (L *ᵥ _), ← mulVec_add]
     rfl
   zero_mem' := by
     intro i
-    simp only [map_zero, Finsupp.zero_apply]
+    simp only [map_zero, zero_apply]
     show (0 : K) = (L *ᵥ (0 : κ → K)) i
     rw [mulVec_zero]
     rfl
   smul_mem' := by
     intro c v hv i
-    simp only [Set.mem_ofPred_eq, map_smul, Finsupp.smul_apply, smul_eq_mul] at *
+    simp only [Set.mem_ofPred_eq, map_smul, smul_apply, smul_eq_mul] at *
     rw [hv i]
     have : (fun j => c * b.repr v (Sum.inr j)) = c • fun j => b.repr v (Sum.inr j) := rfl
     rw [this, mulVec_smul, Pi.smul_apply, smul_eq_mul]
@@ -51,9 +51,9 @@ theorem isCompl_graphSub (b : Module.Basis (ι ⊕ κ) K E) (L : Matrix ι κ K)
     have h0 : (fun j => b.repr v (Sum.inr j)) = 0 := funext h2
     refine b.ext_elem fun i => ?_
     rcases i with i | j
-    · rw [(mem_graphSub b L v).1 hvC i, h0, mulVec_zero, map_zero, Finsupp.zero_apply]
+    · rw [(mem_graphSub b L v).1 hvC i, h0, mulVec_zero, map_zero, zero_apply]
       rfl
-    · rw [h2 j, map_zero, Finsupp.zero_apply]
+    · rw [h2 j, map_zero, zero_apply]
   · refine Submodule.eq_top_iff'.2 fun v => ?_
     set y : κ → K := fun j => b.repr v (Sum.inr j)
     set c : E := b.equivFun.symm (Sum.elim (L *ᵥ y) y)
@@ -62,7 +62,7 @@ theorem isCompl_graphSub (b : Module.Basis (ι ⊕ κ) K E) (L : Matrix ι κ K)
     have hcy : (fun j => b.repr c (Sum.inr j)) = y := funext fun j => by rw [hc]; rfl
     have hcC : c ∈ graphSub b L := fun i => by rw [hcy, hc]; rfl
     have hvA : v - c ∈ A := (hA _).2 fun j => by
-      rw [map_sub, Finsupp.sub_apply, hc]
+      rw [map_sub, sub_apply, hc]
       exact sub_self _
     have : v = (v - c) + c := by abel
     rw [this]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L104Cent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Dg
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,7 +59,7 @@ theorem sec10L104_oddK0_le_centralizer [Finite G] (hK0 : Asc82Lemma10K0)
     have h := (hK0 G t L S z K1 K2 hctx).1
     rw [← sup_assoc, ← h]
     exact hxK0
-  obtain ⟨n, hn, k, hk, hxnk⟩ := exists_mul_of_mem_sup_of_commute hcOK hxO
+  obtain ⟨n, hn, k, hk, hxnk⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcOK hxO
   have hnN : n ∈ oddCoreIn (secK0 t z) := hOle hn
   have hkN : k ∈ oddCoreIn (secK0 t z) := by
     have h : k = n⁻¹ * x := by rw [hxnk]; group
@@ -66,7 +67,7 @@ theorem sec10L104_oddK0_le_centralizer [Finite G] (hK0 : Asc82Lemma10K0)
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hnN) hxN
   have hkcQ : ∀ q ∈ secQ K1 K2, k * q = q * k := by
     intro q hq
-    have hqK : q ∈ K1 ⊔ K2 := twoCoreIn_le_self (K1 ⊔ K2) hq
+    have hqK : q ∈ K1 ⊔ K2 := twoCoreIn_le (K1 ⊔ K2) hq
     have h1 : q * k⁻¹ * q⁻¹ ∈ oddCoreIn (secK0 t z) :=
       CFSG.ClassicalInvolution.Balance.conj_mem_oddCoreIn (X := secK0 t z) (hK0le hqK)
         (Subgroup.inv_mem _ hkN)
@@ -77,12 +78,12 @@ theorem sec10L104_oddK0_le_centralizer [Finite G] (hK0 : Asc82Lemma10K0)
     have hcomm2 : k * q * k⁻¹ * q⁻¹ ∈ secQ K1 K2 :=
       Subgroup.mul_mem _ (sec10L104_conj_Q k hk q hq) (Subgroup.inv_mem _ hq)
     have h1' : k * q * k⁻¹ * q⁻¹ = 1 :=
-      sec10L104_eq_one_of_odd_two (sec10L104_odd_orderOf hcomm1) (sec10L104_two_pow_Q hcomm2)
+      sec123_eq_one_of_odd_two (sec10L104_odd_orderOf hcomm1) (sec10L104_two_pow_Q hcomm2)
     calc k * q = (k * q * k⁻¹ * q⁻¹) * (q * k) := by group
       _ = q * k := by rw [h1', one_mul]
   have hkZ : k ∈ zpowers z := sec10L104_cent_Q hP5 hC5 hpsp hctx k hk hkcQ
   have hk1 : k = 1 := by
-    refine sec10L104_eq_one_of_odd_two (sec10L104_odd_orderOf hkN) ⟨1, ?_⟩
+    refine sec123_eq_one_of_odd_two (sec10L104_odd_orderOf hkN) ⟨1, ?_⟩
     have hdvd : orderOf k ∣ 2 := (orderOf_dvd_of_mem_zpowers hkZ).trans (by rw [hz2])
     simpa using orderOf_dvd_iff_pow_eq_one.mp hdvd
   rw [hxnk, hk1, mul_one]
@@ -106,7 +107,7 @@ theorem sec10L104_decomp [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma36)
     have h := (hK0 G t L S z K1 K2 hctx).1
     rw [← sup_assoc, ← h]
     exact hx
-  obtain ⟨n, hn, k, hk, hxnk⟩ := exists_mul_of_mem_sup_of_commute hcOK hxO
+  obtain ⟨n, hn, k, hk, hxnk⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcOK hxO
   exact ⟨n, hOle hn, k, hk, hxnk⟩
 
 end CFSG.OddStandard.SmallF3.Omega

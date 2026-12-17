@@ -70,8 +70,8 @@ theorem ka6syl_mem_of_commute {G : Type*} [Group G] [Finite G] (hrank : CFSG.pRa
     have hEq : B = B ⊔ zpowers y := by
       refine Subgroup.eq_of_le_of_card_ge le_sup_left ?_
       rw [hn, hBc, hn4]
-    exact hyB (hEq ▸ mem_sup_right (mem_zpowers y))
-  have := CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two _ hE hn
+    exact hyB (hEq ▸ Subgroup.mem_sup_right (mem_zpowers y))
+  have := RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two _ hE hn
   omega
 
 theorem exists_central_conj_mem_comm {G : Type} [Group G] [Finite G] {z : G}
@@ -84,7 +84,7 @@ theorem exists_central_conj_mem_comm {G : Type} [Group G] [Finite G] {z : G}
   have hzp : IsPGroup 2 (zpowers z) :=
     IsPGroup.of_card (by rw [Nat.card_zpowers, hz.1, pow_one])
   obtain ⟨T0, -, hT0p, hzT0, k, hkK, hkA⟩ := ka6syl_sylow_conj (K := J ⊔ zpowers z)
-    (zpowers_le.mpr (mem_sup_right (mem_zpowers z))) (hAJ.trans le_sup_left) hzp
+    (zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers z))) (hAJ.trans le_sup_left) hzp
     (CFSG.IsElementaryAbelian.isPGroup 2 ↥A)
   obtain ⟨T, hT0T⟩ := hT0p.exists_le_sylow
   obtain ⟨g, hgT, hgc⟩ := ka6syl_central_conj hz T

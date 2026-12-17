@@ -82,7 +82,7 @@ theorem exists_layer_component_ggBeta {G : Type} [Group G] [Finite G] {B Bs : Su
     rw [← hcompat, h]
     rfl
   · rw [hFix, largeEvenLayer_map_of_injective f hfinj]
-    exact isComponentOf_map_of_injective f hfinj hEcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective f hfinj hEcomp
 
 theorem not_isInner_of_pow_three_eq_scalar (hKd : UnitaryFieldData 2 n K) {M : GL (Fin 6) K}
     {l : Kˣ} (hM3 : M ^ 3 = GeneralLinearGroup.scalar (Fin 6) l) (hl : ∀ c : Kˣ, c ^ 3 ≠ l) :
@@ -298,7 +298,7 @@ theorem stepTwoB_of_marking
         TableBUD.mem_primeFormUnitary_of_pow_eq_one hKd hpq (by norm_num)
           (TableBUD.mem_guSet_of_mem_primeFormUnitary hKd hyu) (c := (c : K))
           (by rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar,
-            TableBUD.scalar_mul_eq_smul]) hc
+            scalar_mul_eq_smul_mat]) hc
       have hy''A : TableB.projConj (unitarySU 2 n K 6) ⟨GeneralLinearGroup.scalar (Fin 6) c * y',
           hy''N⟩ ∈ Ab := by
         have : (⟨GeneralLinearGroup.scalar (Fin 6) c * y', hy''N⟩ :

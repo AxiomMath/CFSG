@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S4.ModCoreZ
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -20,29 +27,6 @@ private theorem closureIn_eq_sSup (I H : Subgroup G) :
   · exact iSup₂_le fun g hg => le_sSup ⟨g, hg, rfl⟩
   · exact sSup_le fun X ⟨g, hg, hX⟩ => hX ▸ le_biSup (fun g => GLBConj g I) hg
 
-omit [Finite G] in
-private theorem mem_normalizer_sSup_of_perm {S : Set (Subgroup G)} {g : G}
-    (h1 : ∀ X ∈ S, GLBConj g X ∈ S) (h2 : ∀ X ∈ S, GLBConj g⁻¹ X ∈ S) :
-    g ∈ Subgroup.normalizer ((sSup S : Subgroup G) : Set G) := by
-  have key : ∀ g' : G, (∀ X ∈ S, GLBConj g' X ∈ S) → GLBConj g' (sSup S) ≤ sSup S := by
-    intro g' hg'
-    unfold GLBConj
-    rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun X hX => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (hg' X hX)
-  rw [mem_normalizer_iff_gLBConj_eq]
-  refine le_antisymm (key g h1) ?_
-  have h' := CFSG.LocalAnalysis.GLTheoremB.gLBConj_mono g (key g⁻¹ h2)
-  rwa [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at h'
-
-omit [Finite G] in
-private theorem mem_normalizer_inf {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq] at *
-  rw [gLBConj_inf, hX, hY]
-
 private def cmSub (N Z : Subgroup G) : Subgroup G where
   carrier := {g | g ∈ Subgroup.normalizer (N : Set G) ∧ ∀ z ∈ Z, ⁅z, g⁆ ∈ N}
   one_mem' := ⟨Subgroup.one_mem _, fun z _ => by
@@ -56,7 +40,7 @@ private def cmSub (N Z : Subgroup G) : Subgroup G where
   inv_mem' := by
     rintro a ⟨ha, hZa⟩
     refine ⟨Subgroup.inv_mem _ ha, fun z hz => ?_⟩
-    rw [commutatorElement_inv_right]
+    rw [comm_inv_right_eq]
     have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ ha) ⁅z, a⁆⁻¹).1
       (N.inv_mem (hZa z hz))
     simpa [inv_inv] using this
@@ -80,37 +64,6 @@ private theorem commutator_sSup_sSup_le {N : Subgroup G} {𝒳 𝒴 : Set (Subgr
   exact commutator_le_of_forall_gen h𝒳 fun X hX => by
     rw [Subgroup.commutator_comm]
     exact h X hX Y hY
-
-omit [Finite G] in
-private theorem commutator_le_of_le_normalizer {N X : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (N : Set G)) : (⁅X, N⁆ : Subgroup G) ≤ N := by
-  refine Subgroup.commutator_le.2 fun x hx n hn => ?_
-  have h1 : x * n * x⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.1 (hX hx) n).1 hn
-  rw [commutatorElement_def]
-  exact N.mul_mem h1 (N.inv_mem hn)
-
-omit [Finite G] in
-private theorem pow_mul_mem {N : Subgroup G} {t z : G}
-    (ht : t ∈ Subgroup.normalizer (N : Set G)) (hz : z ∈ N) (m : ℕ) :
-    ∃ z' ∈ N, (t * z) ^ m = t ^ m * z' := by
-  induction m with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨z', hz', h⟩ := ih
-    have htm : t ^ m ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ ht m
-    refine ⟨((t ^ m)⁻¹ * z * t ^ m) * z', N.mul_mem ?_ hz', ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ htm) z).1 hz
-      simpa using this
-    · rw [pow_succ', h]
-      group
-
-private theorem not_dvd_card_of_isPGroup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {S : Subgroup G} (hS : IsPGroup 2 S) : ¬ p ∣ Nat.card S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hS.exists_card_eq
-  rw [hk]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
 
 private theorem exists_conj_le_map_sylow {Y R : Subgroup G} (S₀ : Sylow 2 ↥Y) (hRY : R ≤ Y)
     (hR : IsPGroup 2 R) :
@@ -190,7 +143,7 @@ private theorem exists_invariant_two_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p 
   have hWY : W ≤ Y := hWdef ▸ sup_le hS₁Y (hOQ.trans hQY)
   have hQW : Q ≤ Subgroup.normalizer (W : Set G) := by
     intro q hq
-    apply CFSG.LocalAnalysis.GLTheoremA.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     have hle : W ≤ W.comap (MulAut.conj q).toMonoidHom := by
       refine hWdef.le.trans (sup_le (fun s hs => ?_) (fun o ho => ?_))
@@ -216,7 +169,7 @@ private theorem exists_invariant_two_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p 
       _ = W := mem_normalizer_iff_gLBConj_eq.1 (hYW hy)
   have hAW : A ≤ Subgroup.normalizer (W : Set G) := by
     intro a ha
-    apply CFSG.LocalAnalysis.GLTheoremA.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     have hle : W ≤ W.comap (MulAut.conj a).toMonoidHom := by
       refine hWdef.le.trans (sup_le (fun s hs => ?_) (fun o ho => ?_))
@@ -236,7 +189,7 @@ private theorem exists_invariant_two_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p 
     exact hle hw
   have hWp : ¬ p ∣ Nat.card W := by
     have := not_dvd_card_sup_of_le_normalizer hp (A := O) (B := S₁)
-      (fun s hs => hYO (hS₁Y hs)) hO (not_dvd_card_of_isPGroup_two hp hp2 hS₁2)
+      (fun s hs => hYO (hS₁Y hs)) hO (out1517_of_bar_aux_not_dvd_card hp hp2 hS₁2)
     rwa [sup_comm, ← hWdef] at this
   obtain ⟨P, hP⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_sylow_normalized (r := 2) (p := p)
     hAW hAp hWp
@@ -295,9 +248,9 @@ theorem exists_two_subgroup_le_closureIn_sup {p : ℕ} (hp : p.Prime) (hp2 : p �
       exact CFSG.HardMathSupport.Solomon.LocalBalance.mem_normalizer_of_ne hp hX (hconj L' hL')
         hXL hg
   have hKH : sSup 𝓛 ≤ Subgroup.normalizer (H : Set G) :=
-    fun k hk => mem_normalizer_sSup (fun X hX => hKnorm X (hconj X (hLH X hX)) hk)
+    fun k hk => sk_mem_normalizer_sSup (fun X hX => hKnorm X (hconj X (hLH X hX)) hk)
   have hKM : sSup 𝓛 ≤ Subgroup.normalizer (M : Set G) :=
-    fun k hk => mem_normalizer_sSup (fun X hX => hKnorm X (hconj X hX.1) hk)
+    fun k hk => sk_mem_normalizer_sSup (fun X hX => hKnorm X (hconj X hX.1) hk)
   have hHK : H ≤ sSup 𝓛 := hLHM ▸ le_sup_left
   have hHM : H ≤ Subgroup.normalizer (M : Set G) := hHK.trans hKM
   have hperm𝓗 : ∀ a ∈ A, ∀ X ∈ 𝓗, GLBConj a X ∈ 𝓗 := by
@@ -309,9 +262,9 @@ theorem exists_two_subgroup_le_closureIn_sup {p : ℕ} (hp : p.Prime) (hp2 : p �
     have := hperm𝓗 a⁻¹ (A.inv_mem ha) _ hmem
     rwa [gLBConj_gLBConj, mul_inv_cancel, gLBConj_one] at this
   have hAH : A ≤ Subgroup.normalizer (H : Set G) := fun a ha =>
-    mem_normalizer_sSup_of_perm (hperm𝓗 a ha) (hperm𝓗 a⁻¹ (A.inv_mem ha))
+    MovingAround.Inputs141.mem_normalizer_sSup (hperm𝓗 a ha) (hperm𝓗 a⁻¹ (A.inv_mem ha))
   have hAM : A ≤ Subgroup.normalizer (M : Set G) := fun a ha =>
-    mem_normalizer_sSup_of_perm (hperm𝓜 a ha) (hperm𝓜 a⁻¹ (A.inv_mem ha))
+    MovingAround.Inputs141.mem_normalizer_sSup (hperm𝓜 a ha) (hperm𝓜 a⁻¹ (A.inv_mem ha))
   have hcommHM : (⁅H, M⁆ : Subgroup G) ≤ O := by
     refine commutator_sSup_sSup_le (fun X hX => (hLC X (hLH X hX)).trans hCN)
       (fun X hX => (hLC X hX.1).trans hCN) fun X hX Y hY => ?_
@@ -331,12 +284,12 @@ theorem exists_two_subgroup_le_closureIn_sup {p : ℕ} (hp : p.Prime) (hp2 : p �
         rintro X (rfl | rfl) Y (rfl | rfl)
         · rw [Subgroup.commutator_comm]
           exact hcommHM
-        · exact commutator_le_of_le_normalizer (hMC.trans hCN)
+        · exact CGT.PushingUpLit.BHS6.commutator_le_of_le_normalizer (hMC.trans hCN)
         · rw [Subgroup.commutator_comm]
-          exact commutator_le_of_le_normalizer (hHC.trans hCN)
-        · exact commutator_le_of_le_normalizer Subgroup.le_normalizer)
+          exact CGT.PushingUpLit.BHS6.commutator_le_of_le_normalizer (hHC.trans hCN)
+        · exact CGT.PushingUpLit.BHS6.commutator_le_of_le_normalizer Subgroup.le_normalizer)
     rwa [sSup_pair, sSup_pair] at this
-  have hTp : ¬ p ∣ Nat.card T := not_dvd_card_of_isPGroup_two hp hp2 hT2
+  have hTp : ¬ p ∣ Nat.card T := out1517_of_bar_aux_not_dvd_card hp hp2 hT2
   have hstep1 : ¬ (⁅T, L⁆ : Subgroup G) ≤ O := by
     intro hTL
     have hb : ∀ b ∈ B, (⁅T, GLBConj b L⁆ : Subgroup G) ≤ O := by
@@ -360,9 +313,9 @@ theorem exists_two_subgroup_le_closureIn_sup {p : ℕ} (hp : p.Prime) (hp2 : p �
   have hTO' : T ≤ Subgroup.normalizer (O : Set G) :=
     (hTKs.trans (sSup_le fun X hX => hLC X hX)).trans hCN
   have hTN : T ≤ Subgroup.normalizer ((M ⊔ O : Subgroup G) : Set G) :=
-    fun t ht => mem_normalizer_sup (hTM ht) (hTO' ht)
+    fun t ht => mem_normalizer_sup_of_mem (hTM ht) (hTO' ht)
   have hHN : H ≤ Subgroup.normalizer ((M ⊔ O : Subgroup G) : Set G) :=
-    fun h hh => mem_normalizer_sup (hHM hh) (hCN (hHC hh))
+    fun h hh => mem_normalizer_sup_of_mem (hHM hh) (hCN (hHC hh))
   have hHON : H ⊔ O ≤ Subgroup.normalizer ((M ⊔ O : Subgroup G) : Set G) :=
     sup_le hHN (le_sup_right.trans Subgroup.le_normalizer)
   have hTYM : T ≤ ((H ⊔ O) ⊓ (T ⊔ (M ⊔ O))) ⊔ M := by
@@ -389,10 +342,10 @@ theorem exists_two_subgroup_le_closureIn_sup {p : ℕ} (hp : p.Prime) (hp2 : p �
     inf_le_left.trans (sup_le (hHC.trans hCN) Subgroup.le_normalizer)
   have hYQ : (H ⊔ O) ⊓ (T ⊔ (M ⊔ O)) ≤
       Subgroup.normalizer ((((H ⊔ O) ⊓ (T ⊔ (M ⊔ O))) ⊓ (M ⊔ O) : Subgroup G) : Set G) :=
-    fun y hy => mem_normalizer_inf (Subgroup.le_normalizer hy) (hHON hy.1)
+    fun y hy => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy) (hHON hy.1)
   have hAY : A ≤ Subgroup.normalizer (((H ⊔ O) ⊓ (T ⊔ (M ⊔ O)) : Subgroup G) : Set G) :=
-    fun a ha => mem_normalizer_inf (mem_normalizer_sup (hAH ha) (hAO ha))
-      (mem_normalizer_sup (hAT ha) (mem_normalizer_sup (hAM ha) (hAO ha)))
+    fun a ha => WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_sup_of_mem (hAH ha) (hAO ha))
+      (mem_normalizer_sup_of_mem (hAT ha) (mem_normalizer_sup_of_mem (hAM ha) (hAO ha)))
   have hcomm : ∀ q ∈ ((H ⊔ O) ⊓ (T ⊔ (M ⊔ O))) ⊓ (M ⊔ O),
       ∀ y ∈ (H ⊔ O) ⊓ (T ⊔ (M ⊔ O)), ⁅q, y⁆ ∈ O := fun q hq y hy =>
     hcommMO (Subgroup.commutator_mem_commutator hq.2 hy.1)
@@ -407,7 +360,7 @@ theorem exists_two_subgroup_le_closureIn_sup {p : ℕ} (hp : p.Prime) (hp2 : p �
       have : orderOf t = 2 ^ k := by rw [← Subgroup.orderOf_mk t ht]; exact hk
       rw [← this]
       exact pow_orderOf_eq_one t
-    obtain ⟨z', hz', hpow⟩ := pow_mul_mem (N := M ⊔ O) (hTN ht) hz (2 ^ k)
+    obtain ⟨z', hz', hpow⟩ := exists_pow_mul_eq_pow_mul (N := M ⊔ O) (hTN ht) hz (2 ^ k)
     refine ⟨k, Subgroup.pow_mem _ hy _, ?_⟩
     rw [hpow, hk', one_mul]
     exact hz'

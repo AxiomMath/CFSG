@@ -14,24 +14,6 @@ open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
-theorem le_M_of_le (S : Setting G) {P : Subgroup G} (hP : IsPGroup 2 P) (hQP : S.QG ≤ P) :
-    P ≤ S.M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hzP : S.z ∈ P := hQP S.z_mem_QG
-  have : Nontrivial P := ⟨⟨⟨S.z, hzP⟩, 1, fun h => S.z_ne_one (congrArg Subtype.val h)⟩⟩
-  have := hP.center_nontrivial
-  obtain ⟨⟨c, hcZ⟩, hc1⟩ := exists_ne (1 : center P)
-  have hcomm : ∀ x ∈ P, (c : G) * x = x * c := fun x hx =>
-    congrArg Subtype.val ((mem_center_iff.mp hcZ ⟨x, hx⟩).symm)
-  have hcz : (c : G) * S.z = S.z * c := hcomm _ hzP
-  have hcM : (c : G) ∈ S.M := S.mem_M_iff.mpr hcz
-  have hcQ : (c : G) ∈ S.QG := S.mem_QG_of_commute hcM fun y hy => hcomm y (hQP hy)
-  rcases S.eq_one_or_z_of_commute hcQ (fun y hy => hcomm y (hQP hy)) with h | h
-  · exact absurd (Subtype.ext (Subtype.ext h)) hc1
-  · intro x hx
-    rw [S.mem_M_iff, ← h]
-    exact (hcomm x hx).symm
-
 namespace IxSetup
 
 variable (T : IxSetup S)
@@ -68,7 +50,7 @@ theorem exists_conj_mem_M0 (hS : S.SixHyp) {a : G} (ha : a ∈ S.M) (haa : a * a
   have hP : IsPGroup 2 (S.QG ⊔ zpowers a : Subgroup G) :=
     S.isPGroup_QG.to_sup_of_normal_left' ha2 haQ
   obtain ⟨T₂, hT₂⟩ := hP.exists_le_sylow
-  have hT₂M : (T₂ : Subgroup G) ≤ S.M := le_M_of_le S T₂.isPGroup (le_sup_left.trans hT₂)
+  have hT₂M : (T₂ : Subgroup G) ≤ S.M := Setting.le_M_of_isPGroup S T₂.isPGroup (le_sup_left.trans hT₂)
   have haT : a ∈ (T₂ : Subgroup G) := hT₂ (le_sup_right (a := S.QG) (mem_zpowers a))
   set U : Subgroup G := (T₂ : Subgroup G) ⊓ T.M0 with hU
   have haU : a ∉ U := fun h => haζ ((T.mem_M0.mp (mem_inf.mp h).2).2)

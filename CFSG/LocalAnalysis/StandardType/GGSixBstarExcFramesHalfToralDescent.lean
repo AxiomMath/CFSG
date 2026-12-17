@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfMaxDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylow
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -27,7 +28,7 @@ theorem bigElemAbelianToralBar_of_finite {τ : Tag} {p M : ℕ} (hp : p.Prime) (
     have : Finite A := Nat.finite_of_card_ne_zero (lt_of_lt_of_le (pow_pos hp.pos _) hcard).ne'
     exact Set.toFinite _
   obtain ⟨K₁, hK₁, -, hq, hdesc⟩ := exists_descent_subgroup (ℓ := 2) (r := p) hp2.symm
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hA hAfin ∅ hM
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hA hAfin ∅ hM
   have : Finite K₁ := hK₁
   set ι := K₁.subtype
   have hA₁C : A.comap (baseChangeGL ι) ≤ adjointGroup τ K₁ := comap_le_adjointGroup ι hdesc
@@ -79,7 +80,7 @@ theorem exists_conj_torusGroup_of_weylX [Finite K] {p : ℕ} (hp : p.Prime)
       fun x hx => Subtype.ext ((Subgroup.coe_pow _ x p).trans (hpow _ hx))⟩
   have hEcard : Nat.card E = Nat.card A := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv
   obtain ⟨k, hk⟩ := TableBF4.exists_conj_le_of_not_dvd_index hp hidx
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hcard' : Nat.card (E.map (MulAut.conj k).toMonoidHom) = Nat.card A := by
     rw [Subgroup.card_map_of_injective (MulAut.conj k).injective, hEcard]
   rcases TableBExc.le_torusPow_or_card_lt_of_le_weylX hp hpq hdet hV hS

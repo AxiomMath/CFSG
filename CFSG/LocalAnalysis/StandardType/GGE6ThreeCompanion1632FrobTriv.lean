@@ -20,19 +20,6 @@ open CFSG.LieType.AlgebraicGroups
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private lemma ltrb1f1_closure_rootDiagUnit_eq_torusGroup {Omega : Type} [Field Omega]
-    [IsAlgClosed Omega] [CharP Omega 2]
-    (τ : Tag) :
-    Subgroup.closure (Set.range (fun b : Fin τ.rank → Omegaˣ => rootDiagUnit τ b)) =
-      torusGroup τ Omega := by
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.closure_le]
-    rintro _ ⟨b, rfl⟩
-    exact rootDiagUnit_mem_torusGroup (τ := τ) b
-  · intro g hg
-    obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (τ := τ) hg
-    exact Subgroup.subset_closure ⟨l, rfl⟩
-
 private lemma ltrb1f1_map_step_torusGroup_le {Omega : Type} [Field Omega] [IsAlgClosed Omega]
     [CharP Omega 2]
     {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
@@ -80,29 +67,9 @@ private lemma ltrb1f1_map_step_connectedCentralizer_le {Omega : Type} [Field Ome
     exact (ltrb1f1_map_step_torusGroup_le ρ).trans le_sup_left
   · exact (ltrb1f1_map_step_rootSpan_le ρ).trans le_sup_right
 
-private lemma ltrb1f1_two_pow_mod_three_of_dvd_sub {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
-    2 ^ n % 3 = 1 := by
-  obtain ⟨k, hk⟩ := h
-  have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hk' : 2 ^ n = 3 * k + 1 := by omega
-  rw [hk', Nat.add_comm, Nat.add_mul_mod_self_left]
-
-private lemma ltrb1f1_two_pow_mod_three_of_dvd_add {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
-    2 ^ n % 3 = 2 := by
-  obtain ⟨k, hk⟩ := h
-  have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hk1 : 1 ≤ k := by omega
-  have hk' : 2 ^ n = 3 * (k - 1) + 2 := by omega
-  rw [hk', Nat.add_comm, Nat.add_mul_mod_self_left]
-
 private lemma ltrb1f1_pow_eq_self_of_mod_one {M : Type*} [Group M] {x : M} (hx : x ^ 3 = 1)
     {q : ℕ} (hq : q % 3 = 1) : x ^ q = x := by
   rw [pow_eq_pow_mod (n := 3) q hx, hq, pow_one]
-
-private lemma ltrb1f1_pow_eq_inv_of_mod_two {M : Type*} [Group M] {x : M} (hx : x ^ 3 = 1)
-    {q : ℕ} (hq : q % 3 = 2) : x ^ q = x⁻¹ := by
-  rw [pow_eq_pow_mod (n := 3) q hx, hq]
-  exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; simpa using hx)
 
 private lemma ltrb1f1_rootChar_pow_three {Omega : Type} [Field Omega] [IsAlgClosed Omega]
     [CharP Omega 2]
@@ -124,7 +91,7 @@ private lemma ltrb1f1_weylStep_mem_stabilizer {Omega : Type} [Field Omega] [IsAl
   rw [mem_rootCharStabilizerSubgroup]
   refine rootChar_smul_eq_of_forall_isRoot ?_
   intro α hα
-  rw [ht α, rootChar_zsmul, ρ.frob_roots α hα,
+  rw [ht α, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, ρ.frob_roots α hα,
     ρ.setup.frob.rootChar_eq ρ.a ρ.a_torus α hα, ρ.q_eq]
   have h3 : rootChar ρ.a α ^ 3 = 1 := ltrb1f1_rootChar_pow_three ρ α
   cases htw : ρ.row.tw with
@@ -139,7 +106,7 @@ private lemma ltrb1f1_weylStep_mem_stabilizer {Omega : Type} [Field Omega] [IsAl
     have hq2 : (2 ^ lab.n) % 3 = 2 := by
       have h := hq; rw [htw] at h; simpa using h.symm
     have hpow : rootChar ρ.a α ^ (2 ^ lab.n) = (rootChar ρ.a α)⁻¹ :=
-      ltrb1f1_pow_eq_inv_of_mod_two h3 hq2
+      pow_eq_inv_of_cube h3 hq2
     simp only [↓reduceIte]
     rw [hpow, zpow_neg, zpow_one, inv_inv]
 
@@ -343,7 +310,7 @@ theorem frobeniusTrivialOn_of_geom_three
         exact ((Option.some.injEq _ _).mp h').symm
       rw [htw]
       simp only [Bool.false_eq_true, ↓reduceIte]
-      exact (ltrb1f1_two_pow_mod_three_of_dvd_sub h3).symm
+      exact (mod_three_eq_one_of_dvd_sub_one h3).symm
     · have htw : ρ.row.tw = true := by
         have h := ρ.row.type_eq
         simp only [ggKacTypeOfLabel, htwE6] at h
@@ -352,7 +319,7 @@ theorem frobeniusTrivialOn_of_geom_three
         exact ((Option.some.injEq _ _).mp h').symm
       rw [htw]
       simp only [↓reduceIte]
-      exact (ltrb1f1_two_pow_mod_three_of_dvd_add h3).symm
+      exact (mod_three_of_dvd_two_pow_add_one h3).symm
   exact frobeniusTrivialAt_of_weylStep ρ j hW hBr hHG hN hab hq
 
 end CFSG.StandardType.S2MathAs1E6Companion1625

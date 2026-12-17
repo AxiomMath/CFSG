@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F918F1
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,23 +10,11 @@ namespace CFSG.Quasithin.G11.Harris.Ln2
 
 open Matrix CFSG.Quasithin.JonesParshall
 
-theorem det_fin_four' {K : Type*} [CommRing K] (M : Matrix (Fin 4) (Fin 4) K) : M.det =
-    M 0 0 * (M 1 1 * (M 2 2 * M 3 3 - M 2 3 * M 3 2) - M 1 2 * (M 2 1 * M 3 3 - M 2 3 * M 3 1)
-      + M 1 3 * (M 2 1 * M 3 2 - M 2 2 * M 3 1))
-    - M 0 1 * (M 1 0 * (M 2 2 * M 3 3 - M 2 3 * M 3 2) - M 1 2 * (M 2 0 * M 3 3 - M 2 3 * M 3 0)
-      + M 1 3 * (M 2 0 * M 3 2 - M 2 2 * M 3 0))
-    + M 0 2 * (M 1 0 * (M 2 1 * M 3 3 - M 2 3 * M 3 1) - M 1 1 * (M 2 0 * M 3 3 - M 2 3 * M 3 0)
-      + M 1 3 * (M 2 0 * M 3 1 - M 2 1 * M 3 0))
-    - M 0 3 * (M 1 0 * (M 2 1 * M 3 2 - M 2 2 * M 3 1) - M 1 1 * (M 2 0 * M 3 2 - M 2 2 * M 3 0)
-      + M 1 2 * (M 2 0 * M 3 1 - M 2 1 * M 3 0)) := by
-  simp [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.succAbove]
-  ring
-
 theorem wedgeMat4_quad {K : Type*} [Field K] (M : Matrix (Fin 4) (Fin 4) K) (x : Fin 6 → K) :
     (wedgeMat4 M *ᵥ x) 0 * (wedgeMat4 M *ᵥ x) 5 - (wedgeMat4 M *ᵥ x) 1 * (wedgeMat4 M *ᵥ x) 4
       + (wedgeMat4 M *ᵥ x) 2 * (wedgeMat4 M *ᵥ x) 3 =
     M.det * (x 0 * x 5 - x 1 * x 4 + x 2 * x 3) := by
-  rw [det_fin_four']
+  rw [det_fin_four]
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_six, wedgeMat4, pr4, Matrix.of_apply]
   simp
   ring
@@ -42,14 +32,12 @@ theorem wedgeMat4_quad {K : Type*} [Field K] (M : Matrix (Fin 4) (Fin 4) K) (x :
 theorem f6_apply (x y : Fin 6 → ZMod 2) :
     f6 x y = x 0 * y 5 + x 5 * y 0 + x 1 * y 4 + x 4 * y 1 + x 2 * y 3 + x 3 * y 2 := rfl
 
-theorem two_eq_zero_zmod : (2 : ZMod 2) = 0 := rfl
-
 theorem q6_add (x y : Fin 6 → ZMod 2) : q6 (x + y) = q6 x + q6 y + f6 x y := by
   simp only [q6, f6_apply, Pi.add_apply]; ring
 
 theorem f6_self (x : Fin 6 → ZMod 2) : f6 x x = 0 := by
   rw [f6_apply]
-  linear_combination (x 0 * x 5 + x 1 * x 4 + x 2 * x 3) * two_eq_zero_zmod
+  linear_combination (x 0 * x 5 + x 1 * x 4 + x 2 * x 3) * zmod_two_two
 
 theorem f6_comm (x y : Fin 6 → ZMod 2) : f6 x y = f6 y x := by
   simp only [f6_apply]; ring
@@ -71,7 +59,7 @@ theorem q6_wedgeMat4 (M : Matrix (Fin 4) (Fin 4) (ZMod 2)) (hM : M.det = 1)
   rw [hM, one_mul] at h
   simp only [q6]
   linear_combination h + ((wedgeMat4 M *ᵥ x) 1 * (wedgeMat4 M *ᵥ x) 4 - x 1 * x 4) *
-    two_eq_zero_zmod
+    zmod_two_two
 
 theorem f6_wedgeMat4 (M : Matrix (Fin 4) (Fin 4) (ZMod 2)) (hM : M.det = 1)
     (x y : Fin 6 → ZMod 2) : f6 (wedgeMat4 M *ᵥ x) (wedgeMat4 M *ᵥ y) = f6 x y := by

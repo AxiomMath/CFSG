@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.Orbit
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.Sub
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -32,21 +33,6 @@ theorem noNormalTwo_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
   have h1 := h (P.map e.toMonoidHom) (hP.map _ e.surjective) (hP2.map _)
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
 
-theorem not_noNormalTwo_dihedralGroup_six : ¬ NoNormalTwo (DihedralGroup 6) := by
-  intro h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc := DihedralGroup.center_eq_closure_of_even_ne_two (n := 6) (by decide) (by decide)
-  have h2 : IsPGroup 2 (Subgroup.center (DihedralGroup 6)) := by
-    rw [hc]
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, DihedralGroup.orderOf_r]
-    decide
-  have hb := h _ inferInstance h2
-  rw [hc] at hb
-  have h1 : (DihedralGroup.r ((6 / 2 : ℕ) : ZMod 6) : DihedralGroup 6) = 1 :=
-    Subgroup.mem_bot.mp (hb ▸ Subgroup.mem_zpowers _)
-  exact absurd h1 (by decide)
-
 end Aux
 
 section Excl
@@ -63,7 +49,7 @@ theorem false_of_conclG (hR : RowClassAEmpty) {M : Subgroup G}
   set L := genFittingFStar G with hLdef
   set X := omegaGen (aStar Ψ M) with hXdef
   have : IsSimpleGroup ↥L := hF.1
-  have hLn : L.Normal := genFittingFStar_normal G
+  have hLn : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have hCL : Subgroup.centralizer (L : Set G) = ⊥ := centralizer_eq_bot_of_fStarSimple hF
   have hMΨ : M ∈ Ψ := CoreAssembly.mem_conjClass_self M
   obtain ⟨J, zM, zJ, hv⟩ := not_aEmpty_iff.mp hA
@@ -121,7 +107,7 @@ theorem false_of_conclG (hR : RowClassAEmpty) {M : Subgroup G}
     have := conjSub_mono (n := (x : G)) hMX
     rwa [conjSub_eq_self_of_mem x.2] at this
   have hΨX : TypeRHyp (CoreAssembly.conjClass (M.subgroupOf X)) :=
-    typeRHyp_of_subset (hΨ.restrict X) hsubX (TL4.conjInvariant_conjClass _)
+    typeRHyp_of_subset (hΨ.restrict X) hsubX (Asc77.conjInvariant_conjClass _)
   obtain ⟨l, hl, hlJ⟩ := hsub J hv.mem
   have hlX : l ∈ X := hLX hl
   have hJX : J ≤ X := by
@@ -148,7 +134,7 @@ theorem aEmpty_lOrbit (hR : RowClassAEmpty) {m : ℕ} {Y : Type} [Group Y] [Fini
   set Ψ := lOrbit L M with hΨdef
   set H := omegaGen Ψ with hHdef
   have : IsSimpleGroup ↥L := hF.1
-  have hLn : L.Normal := genFittingFStar_normal Y
+  have hLn : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC := centralizer_eq_bot_of_fStarSimple hF
   have hΨΦ : Ψ ⊆ Φ := lOrbit_subset hc.hyp.hyp.conjInvariant hM
   obtain ⟨J, zM, zJ, hv⟩ := not_aEmpty_iff.mp hA
@@ -196,7 +182,7 @@ theorem aEmpty_lOrbit (hR : RowClassAEmpty) {m : ℕ} {Y : Type} [Group Y] [Fini
       rintro _ ⟨N, hN, hNH, rfl⟩
       exact ⟨N, hΨΦ hN, hNH, rfl⟩
     have hΨH : TypeRHyp (CoreAssembly.conjClass (M.subgroupOf H)) :=
-      typeRHyp_of_subset (hc.hyp.restrict H) hsubΦ (TL4.conjInvariant_conjClass _)
+      typeRHyp_of_subset (hc.hyp.restrict H) hsubΦ (Asc77.conjInvariant_conjClass _)
     have hJH : J ≤ H := le_omegaGen hv.mem
     have hJmem : J.subgroupOf H ∈ CoreAssembly.conjClass (M.subgroupOf H) := by
       rw [hcls]

@@ -136,14 +136,14 @@ theorem exists_elemAbelian_three_pow_five_of_cube_eq_one
   have hg3 : g ^ 3 = 1 := by
     refine LinearMap.ext fun v => ?_
     have h1 : (g ^ 3) v = (Bm ^ 3) *ᵥ v := by
-      simp [g, pow_succ, Matrix.mulVec_mulVec, Matrix.toLin'_apply,
+      simp [g, pow_succ, Matrix.mulVec_mulVec, Matrix.toLin'_apply', 
         Matrix.mul_assoc]
     rw [h1, hBm3, Matrix.one_mulVec]
     rfl
   have hiso : ∀ v w, gramForm hfd J (g v) (g w) = gramForm hfd J v w := by
     intro v w
     have := (gramForm_isometry_iff hfd J Bm).mpr (by rw [hbar]; exact hBunit)
-    simpa [g, Matrix.toLin'_apply] using this v w
+    simpa [g, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this v w
   obtain ⟨b, μ, hbμ, hbo⟩ :=
     CFSG.RankThree.PartOne.KCUnitaryPlane.exists_orthonormal_common_eigenbasis hfd hζ h3
       (gramForm_isSymm hfd hJherm) (gramForm_separatingLeft hfd hJdet) (ι := Unit)
@@ -154,7 +154,7 @@ theorem exists_elemAbelian_three_pow_five_of_cube_eq_one
   have hb'j : ∀ j, b' j = b (e.symm j) := fun j => by simp [b']
   have heig : ∀ j, Bm *ᵥ b' j = μ' j • b' j := fun j => by
     have := hbμ () (e.symm j)
-    simpa [g, Matrix.toLin'_apply, hb'j, μ'] using this
+    simpa [g, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb'j, μ'] using this
   have hortho : ∀ i j, gramForm hfd J (b' i) (b' j) = if i = j then 1 else 0 := fun i j => by
     have := hbo (e.symm i) (e.symm j)
     simpa [hb'j, e.symm.injective.eq_iff] using this
@@ -181,7 +181,7 @@ theorem exists_elemAbelian_three_pow_five_of_cube_eq_one
       | zero => simp
       | succ n ih =>
         rw [pow_succ, mul_apply_eq_comp]
-        have hg1 : g (b' j) = μ' j • b' j := by simpa [g, Matrix.toLin'_apply] using heig j
+        have hg1 : g (b' j) = μ' j • b' j := by simpa [g, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using heig j
         rw [hg1, map_smul, ih, smul_smul, pow_succ, mul_comm]
     have h1 := hpow 3
     rw [hg3] at h1
@@ -256,8 +256,8 @@ theorem exists_elemAbelian_three_pow_five_of_cube_eq_one
     obtain ⟨t, ht3, htp, rfl⟩ := hTchar A hA
     let d : Fin 6 → K := fun i => (t i : K)
     have hd : ∀ i, hfd.bar (d i) * d i = 1 := fun i =>
-      CFSG.RankThree.PartOne.KCUnitaryPlane.bar_eq_inv_of_pow_eq_one hfd h3
-        (μ := (t i : K)) (by simpa using congrArg Units.val (ht3 i))
+      GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one hfd h3
+        (z := (t i : K)) (by simpa using congrArg Units.val (ht3 i))
     let M : Matrix (Fin 6) (Fin 6) K := Qm * Matrix.diagonal d * Qm⁻¹
     have hdetM : M.det = 1 := by
       have h1 : M.det = ∏ i, d i := by

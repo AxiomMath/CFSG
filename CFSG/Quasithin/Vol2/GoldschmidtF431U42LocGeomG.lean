@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocGeomD
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocCollapse2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocX1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -61,7 +63,7 @@ theorem normalizer_of_comm {u : G} (hPtu : D.Pt u) (huV : u ∈ D.V2) (hnp : ¬ 
     (hmem : h * u * h⁻¹ * u⁻¹ ∈ Subgroup.zpowers D.t) :
     h ∈ Subgroup.normalizer (D.V2 : Set G) := by
   have hht : h * D.t = D.t * h := Subgroup.mem_centralizer_singleton_iff.1 hh
-  rcases mem_zpowers_two D.ht2 hmem with h1 | h1
+  rcases mem_zpowers_involution D.ht2 hmem with h1 | h1
   · have : h * u * h⁻¹ = u := by
       calc h * u * h⁻¹ = (h * u * h⁻¹ * u⁻¹) * u := by group
         _ = u := by rw [h1, one_mul]
@@ -91,7 +93,7 @@ variable [Finite G]
 theorem GeomData.centralizer_le_normalizer :
     Subgroup.centralizer ({D.t} : Set G) ≤ Subgroup.normalizer (D.V2 : Set G) := by
   have hz : ∀ x ∈ Subgroup.zpowers D.t, x = 1 ∨ x = D.t := fun x hx =>
-    mem_zpowers_two D.ht2 hx
+    mem_zpowers_involution D.ht2 hx
   have hmemH : ∀ x ∈ D.V2, x ∈ Subgroup.centralizer ({D.t} : Set G) := fun x hx => D.mem_H hx
   have hNc : ∀ n ∈ Subgroup.zpowers D.t, ∀ h ∈ Subgroup.centralizer ({D.t} : Set G),
       n * h = h * n := by

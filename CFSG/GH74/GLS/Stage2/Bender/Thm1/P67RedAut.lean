@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67N2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -55,7 +56,7 @@ theorem N2Cfg.exists_triple {Y : Type} [Group Y] [Finite Y] {r : ℕ} {V Z : Sub
       calc r = r ^ 1 := (pow_one r).symm
         _ < r ^ 2 := Nat.pow_lt_pow_right hr.one_lt (by norm_num)
     omega
-  obtain ⟨b, hbV, hbnot⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨b, hbV, hbnot⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hbr : b ^ r = 1 := elemPow_eq_one_of_isElementaryAbelian b hbV
   have hab : a * b = b * a := setLike_mul_comm ha hbV
   have hZcard1 : Nat.card ↥Z ≠ 1 := fun h => hZbot (Subgroup.card_eq_one.mp h)
@@ -86,23 +87,10 @@ theorem noN2_of_triples {Y : Type} [Group Y] [Finite Y]
     hcfg.exists_triple
   exact h r s a b y hr hs hr2 hs2 hrs har hbr hys ha1 hbnot hy1 hab hay hby
 
-theorem mulAut_conj_injective_of_center_bot {Y : Type*} [Group Y]
-    (hcenter : Subgroup.center Y = ⊥) : Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun φ : MulAut Y => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.mp this).symm
-  rw [hcenter] at hmem
-  exact Subgroup.mem_bot.mp hmem
-
 theorem mulAut_odd_order_inner {Y : Type} [Group Y] [Finite Y] (hcenter : Subgroup.center Y = ⊥)
     (hcard : Nat.card (MulAut Y) ≤ 2 * Nat.card Y) (φ : MulAut Y) (hφ : Odd (orderOf φ)) :
     ∃ g : Y, φ = MulAut.conj g := by
-  have hinj := mulAut_conj_injective_of_center_bot hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   set I : Subgroup (MulAut Y) := (MulAut.conj : Y →* MulAut Y).range with hI
   have hIcard : Nat.card ↥I = Nat.card Y :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
@@ -134,7 +122,7 @@ theorem noN2_of_inner_triples {Y : Type} [Group Y] [Finite Y] (hcenter : Subgrou
     (h : ∀ (r s : ℕ) (a b y : Y), r.Prime → s.Prime → Odd r → Odd s → r ≠ s →
       a ^ r = 1 → b ^ r = 1 → y ^ s = 1 → a ≠ 1 → b ∉ Subgroup.zpowers a → y ≠ 1 →
       a * b = b * a → a * y = y * a → b * y = y * b → False) : NoN2 Y := by
-  have hinj := mulAut_conj_injective_of_center_bot hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   refine noN2_of_triples ?_
   intro r s a b y hr hs hr2 hs2 hrs har hbr hys ha1 hbnot hy1 hab hay hby
   have hodd : ∀ (φ : MulAut Y) (n : ℕ), Odd n → φ ^ n = 1 → ∃ g : Y, φ = MulAut.conj g :=

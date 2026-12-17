@@ -14,32 +14,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
 
 section Inner
 
-theorem ggClosure_xm_simple_eq_top {τ : Tag} {D : MinData τ} (hV : D.Valid) (k : Type*)
-    [Field k] :
-    Subgroup.closure {g | ∃ (i : Fin τ.rank) (c : k),
-      g = hV.xm k (Pi.single i 1) c ∨ g = hV.xm k (-Pi.single i 1) c} = ⊤ := by
-  set S := Subgroup.closure {g | ∃ (i : Fin τ.rank) (c : k),
-    g = hV.xm k (Pi.single i 1) c ∨ g = hV.xm k (-Pi.single i 1) c}
-  have hn : ∀ i, hV.nm k i ∈ S := fun i =>
-    mul_mem (mul_mem (Subgroup.subset_closure ⟨i, _, Or.inl rfl⟩)
-      (Subgroup.subset_closure ⟨i, _, Or.inr rfl⟩)) (Subgroup.subset_closure ⟨i, _, Or.inl rfl⟩)
-  have hx : ∀ γ, IsRoot τ γ → ∀ c : k, hV.xm k γ c ∈ S := by
-    intro γ hγ
-    induction hγ with
-    | basis j => exact fun c => Subgroup.subset_closure ⟨j, c, Or.inl rfl⟩
-    | @reflect i v hv ih =>
-      intro c
-      obtain ⟨σ, hσ, h⟩ := hV.nm_conj_xm k hv i
-      have e : hV.xm k (reflect τ i v) c = hV.nm k i * hV.xm k v (σ * c) * (hV.nm k i)⁻¹ := by
-        rw [h, ← mul_assoc, hσ.mul_self, one_mul]
-      rw [e]
-      exact mul_mem (mul_mem (hn i) (ih _)) (inv_mem (hn i))
-  rw [eq_top_iff, ← hV.iSup_rootGroup k]
-  refine iSup₂_le fun γ hγ => ?_
-  intro g hg
-  obtain ⟨c, rfl⟩ := (hV.mem_rootGroup k).1 hg
-  exact hx γ hγ c
-
 theorem ggPsiInnerDiag_E6_two_exists_centralizing {G : Type} [Group G] {n : ℕ}
     (ψ : (ggU .E6 n 1).K →* G) (hker : ψ.ker ≤ Subgroup.center (ggU .E6 n 1).K) {c : G}
     (hc : GGPsiInnerDiag (ggU .E6 n 1).D ψ c) :
@@ -78,7 +52,7 @@ theorem ggPsiInnerDiag_E6_two_exists_centralizing {G : Type} [Group G] {n : ℕ}
   refine ⟨g, hg, ?_⟩
   change c * g ∈ Subgroup.centralizer (ψ'.range : Set G)
   have hT : (Subgroup.centralizer ({c * g} : Set G)).comap ψ' = ⊤ := by
-    rw [eq_top_iff, ← ggClosure_xm_simple_eq_top e6Data_valid (GaloisField 2 1)]
+    rw [eq_top_iff, ← LieType.Steinberg.Isogeny.closure_xm_simple_eq_top e6Data_valid (GaloisField 2 1)]
     rw [Subgroup.closure_le]
     rintro z ⟨i, t, hz⟩
     rcases hz with rfl | rfl

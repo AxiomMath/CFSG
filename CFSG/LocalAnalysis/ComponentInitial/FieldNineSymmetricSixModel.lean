@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.Perm.Cycle.Concrete
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -190,7 +191,7 @@ theorem closure_blockImages_eq_top {H : Subgroup (Perm (Fin 6))} (h₁ : blockIm
     (hi : blockImageI ∈ H) (hι : blockImageInversion ∈ H) (hσ : swap 0 1 ∈ H) : H = ⊤ := by
   set c : Perm (Fin 6) := List.formPerm [0, 1, 4, 2, 5, 3] with hc
   have hcyc : c.IsCycle := List.isCycle_formPerm (by decide) (by decide)
-  have hsupp : c.support = Finset.univ := by decide
+  have hsupp : c.supportFinset = Finset.univ := by decide
   have hc0 : c 0 = 1 := by decide
   have htop := Equiv.Perm.closure_cycle_adjacent_swap hcyc hsupp 0
   rw [hc0] at htop

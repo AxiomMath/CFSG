@@ -2,6 +2,8 @@ module
 
 public import Certificates.Certificate4029
 public import CFSG.Sporadic.J4.QT2LocBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -28,7 +30,7 @@ theorem pentData_map_cm (m : ↥J) {V : Subgroup ↥J} {y : ↥J} (h : PentData 
     show m * a * m⁻¹ * (m * a * m⁻¹) = 1
     calc m * a * m⁻¹ * (m * a * m⁻¹) = m * (a * a) * m⁻¹ := by group
       _ = 1 := by rw [hsq a ha]; group
-  · have e := normalizer_map_equiv_eq (MulAut.conj m) V
+  · have e := CFSG.normalizer_map_equiv (MulAut.conj m) V
     change cm m y ∈ Subgroup.normalizer ((V.map (MulAut.conj m).toMonoidHom : Subgroup ↥J) :
       Set ↥J)
     rw [e]

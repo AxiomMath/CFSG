@@ -88,7 +88,7 @@ theorem card_tBlock (k : Fin 3) : (tBlock k).card = 4 := by
     exact blockPt_ne_nine k r hr.symm
   rw [tBlock, Finset.card_insert_of_notMem h9, card_block]
 
-theorem support_toP (i j k : Fin 3) : (toP i j k).support =
+theorem support_toP (i j k : Fin 3) : (toP i j k).supportFinset =
     (if i = 0 then ∅ else block 0) ∪ (if j = 0 then ∅ else block 1) ∪
       (if k = 0 then ∅ else block 2) := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> decide +kernel
@@ -131,7 +131,7 @@ theorem mem_atilde_iff {x : Perm (Fin 10)} : x ∈ atilde ↔ ∃ i j k : Fin 3,
   rfl
 
 theorem card_support_of_mem_atilde {x : Perm (Fin 10)} (hx : x ∈ atilde) (h1 : x ≠ 1) :
-    x.support.card = 3 ∨ x.support.card = 6 ∨ x.support.card = 9 := by
+    x.supportFinset.card = 3 ∨ x.supportFinset.card = 6 ∨ x.supportFinset.card = 9 := by
   obtain ⟨i, j, k, rfl⟩ := mem_atilde_iff.mp hx
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
     first
@@ -177,7 +177,7 @@ private theorem commute_of_mem_atilde {a b : Perm (Fin 10)} (ha : a ∈ atilde) 
     add_comm k' k]
 
 private theorem cycleType_of_support_three_or_six {x : Perm (Fin 10)} (h3 : x ^ 3 = 1)
-    (hne : x ≠ 1) (hsupp : x.support.card = 3 ∨ x.support.card = 6) :
+    (hne : x ≠ 1) (hsupp : x.supportFinset.card = 3 ∨ x.supportFinset.card = 6) :
     x.cycleType = {3} ∨ x.cycleType = {3, 3} := by
   have hord : orderOf x = 3 :=
     orderOf_eq_prime (hp := ⟨Nat.prime_three⟩) h3 hne
@@ -272,15 +272,15 @@ private theorem eq_swap_mul_swap_of_apply {a b c d : Fin 10}
 private theorem maps_other_pair_of_sq_one {a b c d : Fin 10}
     (_hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (_hcd : c ≠ d)
     {v : Perm (Fin 10)} (hv2 : v ^ 2 = 1)
-    (hT : ∀ x, x ∈ v.support ↔ x = a ∨ x = b ∨ x = c ∨ x = d)
+    (hT : ∀ x, x ∈ v.supportFinset ↔ x = a ∨ x = b ∨ x = c ∨ x = d)
     (hva : v a = b) (hvb : v b = a) :
     v c = d ∧ v d = c := by
   have hvv : ∀ x, v (v x) = x := fun x => sq_one_apply_apply hv2 x
   constructor
-  · have hc_s : c ∈ v.support := by rw [hT]; exact Or.inr (Or.inr (Or.inl rfl))
-    have hc_mem : v c ∈ v.support := Equiv.Perm.apply_mem_support.mpr hc_s
+  · have hc_s : c ∈ v.supportFinset := by rw [hT]; exact Or.inr (Or.inr (Or.inl rfl))
+    have hc_mem : v c ∈ v.supportFinset := Equiv.Perm.apply_mem_supportFinset.mpr hc_s
     rw [hT] at hc_mem
-    have hc_ne : v c ≠ c := by simpa [Equiv.Perm.mem_support] using hc_s
+    have hc_ne : v c ≠ c := by simpa [Equiv.Perm.mem_supportFinset_iff] using hc_s
     rcases hc_mem with e | e | e | e
     · have hcb : c = b := by rw [← hvv c, e, hva]
       exact (hbc hcb.symm).elim
@@ -288,10 +288,10 @@ private theorem maps_other_pair_of_sq_one {a b c d : Fin 10}
       exact (hac hca.symm).elim
     · exact (hc_ne e).elim
     · exact e
-  · have hd_s : d ∈ v.support := by rw [hT]; exact Or.inr (Or.inr (Or.inr rfl))
-    have hd_mem : v d ∈ v.support := Equiv.Perm.apply_mem_support.mpr hd_s
+  · have hd_s : d ∈ v.supportFinset := by rw [hT]; exact Or.inr (Or.inr (Or.inr rfl))
+    have hd_mem : v d ∈ v.supportFinset := Equiv.Perm.apply_mem_supportFinset.mpr hd_s
     rw [hT] at hd_mem
-    have hd_ne : v d ≠ d := by simpa [Equiv.Perm.mem_support] using hd_s
+    have hd_ne : v d ≠ d := by simpa [Equiv.Perm.mem_supportFinset_iff] using hd_s
     rcases hd_mem with e | e | e | e
     · have hdb : d = b := by rw [← hvv d, e, hva]
       exact (hbd hdb.symm).elim
@@ -302,21 +302,21 @@ private theorem maps_other_pair_of_sq_one {a b c d : Fin 10}
 
 private theorem eq_doubleTransposition_of_sq_one_support {a b c d : Fin 10}
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
-    {v : Perm (Fin 10)} (hv2 : v ^ 2 = 1) (hv : v.support = {a, b, c, d}) :
+    {v : Perm (Fin 10)} (hv2 : v ^ 2 = 1) (hv : v.supportFinset = {a, b, c, d}) :
     v = swap a b * swap c d ∨ v = swap a c * swap b d ∨ v = swap a d * swap b c := by
   classical
-  have hT : ∀ x, x ∈ v.support ↔ x = a ∨ x = b ∨ x = c ∨ x = d := by
+  have hT : ∀ x, x ∈ v.supportFinset ↔ x = a ∨ x = b ∨ x = c ∨ x = d := by
     intro x; rw [hv]; simp
   have hfix : ∀ x, ¬ (x = a ∨ x = b ∨ x = c ∨ x = d) → v x = x := by
     intro x hx
-    have hx' : x ∉ v.support := by rwa [hT]
-    simpa [Equiv.Perm.mem_support, not_not] using hx'
+    have hx' : x ∉ v.supportFinset := by rwa [hT]
+    simpa [Equiv.Perm.mem_supportFinset_iff, not_not] using hx'
   have hvv : ∀ x, v (v x) = x := fun x => sq_one_apply_apply hv2 x
   have ha : v a ≠ a := by
-    have : a ∈ v.support := by rw [hT]; exact Or.inl rfl
-    simpa [Equiv.Perm.mem_support] using this
-  have hva_mem : v a ∈ v.support :=
-    Equiv.Perm.apply_mem_support.mpr (Equiv.Perm.mem_support.mpr ha)
+    have : a ∈ v.supportFinset := by rw [hT]; exact Or.inl rfl
+    simpa [Equiv.Perm.mem_supportFinset_iff] using this
+  have hva_mem : v a ∈ v.supportFinset :=
+    Equiv.Perm.apply_mem_supportFinset.mpr (Equiv.Perm.mem_supportFinset_iff.mpr ha)
   rw [hT] at hva_mem
   rcases hva_mem with h | h | h | h
   · exact (ha h).elim
@@ -328,7 +328,7 @@ private theorem eq_doubleTransposition_of_sq_one_support {a b c d : Fin 10}
   · have hvc : v c = a := by
       have := hvv a
       rwa [h] at this
-    have hT_acbd : ∀ x, x ∈ v.support ↔ x = a ∨ x = c ∨ x = b ∨ x = d := by
+    have hT_acbd : ∀ x, x ∈ v.supportFinset ↔ x = a ∨ x = c ∨ x = b ∨ x = d := by
       intro x; rw [hT]; simp [or_left_comm]
     have hfix_acbd : ∀ x, ¬ (x = a ∨ x = c ∨ x = b ∨ x = d) → v x = x := by
       intro x hx
@@ -339,7 +339,7 @@ private theorem eq_doubleTransposition_of_sq_one_support {a b c d : Fin 10}
   · have hvd : v d = a := by
       have := hvv a
       rwa [h] at this
-    have hT_adbc : ∀ x, x ∈ v.support ↔ x = a ∨ x = d ∨ x = b ∨ x = c := by
+    have hT_adbc : ∀ x, x ∈ v.supportFinset ↔ x = a ∨ x = d ∨ x = b ∨ x = c := by
       intro x; rw [hT]; simp [or_comm, or_left_comm]
     have hfix_adbc : ∀ x, ¬ (x = a ∨ x = d ∨ x = b ∨ x = c) → v x = x := by
       intro x hx
@@ -366,7 +366,7 @@ private theorem tBlock_eq_insert (k : Fin 3) :
     · left; rfl
 
 private theorem eq_kv_of_sq_one_support {k : Fin 3} {v : Perm (Fin 10)}
-    (hv2 : v ^ 2 = 1) (hv : v.support = tBlock k) :
+    (hv2 : v ^ 2 = 1) (hv : v.supportFinset = tBlock k) :
     v = kv1 k ∨ v = kv2 k ∨ v = kv3 k := by
   have h := eq_doubleTransposition_of_sq_one_support
     (a := blockPt k 0) (b := blockPt k 1) (c := blockPt k 2) (d := 9)
@@ -402,7 +402,7 @@ private theorem kleinV_eq_kleinVK (k : Fin 3) : kleinV k = kleinVK k := by
         (Subgroup.subset_closure (by right; rfl))
 
 theorem mem_kleinV_iff {k : Fin 3} {v : Perm (Fin 10)} :
-    v ∈ kleinV k ↔ v = 1 ∨ (v ^ 2 = 1 ∧ v.support = tBlock k) := by
+    v ∈ kleinV k ↔ v = 1 ∨ (v ^ 2 = 1 ∧ v.supportFinset = tBlock k) := by
   rw [kleinV_eq_kleinVK]
   constructor
   · rintro (rfl | rfl | rfl | rfl)
@@ -463,7 +463,7 @@ theorem mem_normalizer_kleinV {k : Fin 3} {g : Perm (Fin 10)}
       refine ⟨?_, ?_⟩
       · rw [conj_pow, hu2, mul_one]
         simp
-      · rw [Equiv.Perm.support_conj, hus, himage]
+      · rw [Equiv.Perm.supportFinset_conj, hus, himage]
   have himage := himage_of g hg
   have hg' : ∀ i ∈ tBlock k, g⁻¹ i ∈ tBlock k := by
     intro i hi
@@ -676,7 +676,7 @@ theorem exists_le_kleinV {W : Subgroup (Perm (Fin 10))}
       _ = kleinV 2 := by simpa [c, csh] using map_sh_kThree
 
 theorem exists_mem_card_support_three_or_nine {B : Subgroup (Perm (Fin 10))} (hB : B ≤ atilde)
-    (hcard : Nat.card B = 9) : ∃ x ∈ B, x.support.card = 3 ∨ x.support.card = 9 := by
+    (hcard : Nat.card B = 9) : ∃ x ∈ B, x.supportFinset.card = 3 ∨ x.supportFinset.card = 9 := by
   let c : MulAut (Perm (Fin 10)) := MulAut.conj sh
   have hB' : B.map c.toMonoidHom ≤ eTwentySeven := by
     calc B.map c.toMonoidHom ≤ atilde.map c.toMonoidHom := Subgroup.map_mono hB
@@ -687,12 +687,12 @@ theorem exists_mem_card_support_three_or_nine {B : Subgroup (Perm (Fin 10))} (hB
     CFSG.RankThree.PartTwo.KFacts.K412.exists_support_card_of_card_nine hB' hcard'
   obtain ⟨b, hbB, rfl⟩ := Subgroup.mem_map.mp hb'B
   refine ⟨b, hbB, ?_⟩
-  have hsupp : (c b).support.card = b.support.card := Equiv.Perm.card_support_conj
+  have hsupp : (c b).supportFinset.card = b.supportFinset.card := Equiv.Perm.card_supportFinset_conj
   rw [← hsupp]
   exact hb'supp
 
 theorem isSylowOf_atilde {x : Perm (Fin 10)} (hx : x ∈ atilde)
-    (hsupp : x.support.card = 3 ∨ x.support.card = 6) :
+    (hsupp : x.supportFinset.card = 3 ∨ x.supportFinset.card = 6) :
     CFSG.ABGLocalTools.IsSylowOf 3 atilde (centralizer ({x} : Set (Perm (Fin 10)))) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hle : atilde ≤ centralizer ({x} : Set (Perm (Fin 10))) := by
@@ -704,7 +704,7 @@ theorem isSylowOf_atilde {x : Perm (Fin 10)} (hx : x ∈ atilde)
     exact (commute_of_mem_atilde hx hy).eq
   have hne : x ≠ 1 := by
     intro h
-    rw [h, Equiv.Perm.support_one, Finset.card_empty] at hsupp
+    rw [h, Equiv.Perm.supportFinset_one, Finset.card_empty] at hsupp
     omega
   have h3 : x ^ 3 = 1 := isElemAbelian_atilde.2 x hx
   have hcyc : x.cycleType = {3} ∨ x.cycleType = {3, 3} :=
@@ -734,25 +734,8 @@ theorem mem_altOff_iff {s : Finset (Fin 10)} {x : Perm (Fin 10)} :
     x ∈ altOff s ↔ x ∈ alternatingGroup (Fin 10) ∧ ∀ a ∈ s, x a = a := by
   simp [altOff, fixingSubgroup, fixingSubmonoid]
 
-private theorem mem_normalizer_atilde_of_conj_gens {g : Perm (Fin 10)}
-    (ha : g * pa * g⁻¹ ∈ atilde) (hb : g * pb * g⁻¹ ∈ atilde)
-    (hc : g * pc * g⁻¹ ∈ atilde) :
-    g ∈ normalizer (atilde : Set (Perm (Fin 10))) := by
-  have hle : atilde.map (MulAut.conj g).toMonoidHom ≤ atilde := by
-    rw [atilde, MonoidHom.map_closure, Subgroup.closure_le]
-    rintro a ⟨b, hb', rfl⟩
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb'
-    rcases hb' with rfl | rfl | rfl
-    · exact ha
-    · exact hb
-    · exact hc
-  have heq : atilde.map (MulAut.conj g).toMonoidHom = atilde := by
-    apply Subgroup.eq_of_le_of_card_ge hle
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
-
 private theorem exists_block_eq_support_of_card_three {x : Perm (Fin 10)} (hx : x ∈ atilde)
-    (hsupp : x.support.card = 3) : ∃ i : Fin 3, x.support = block i := by
+    (hsupp : x.supportFinset.card = 3) : ∃ i : Fin 3, x.supportFinset = block i := by
   obtain ⟨i, j, k, rfl⟩ := mem_atilde_iff.mp hx
   fin_cases i <;> fin_cases j <;> fin_cases k
   all_goals
@@ -770,12 +753,12 @@ open CFSG.RankThree.PartTwo.KFacts.KP2
 open CFSG.GH74.Uniqueness.SU.SU13.TA.L10
 
 private theorem nine_not_mem_support_of_mem_atilde {x : Perm (Fin 10)} (hx : x ∈ atilde) :
-    (9 : Fin 10) ∉ x.support := by
+    (9 : Fin 10) ∉ x.supportFinset := by
   obtain ⟨i, j, k, rfl⟩ := mem_atilde_iff.mp hx
-  simpa [Equiv.Perm.mem_support] using toP_apply_nine i j k
+  simpa [Equiv.Perm.mem_supportFinset_iff] using toP_apply_nine i j k
 
 private theorem block_subset_support_of_moves {k : Fin 3} {x : Perm (Fin 10)}
-    (hx : x ∈ atilde) (hmoves : ∃ a ∈ block k, x a ≠ a) : block k ⊆ x.support := by
+    (hx : x ∈ atilde) (hmoves : ∃ a ∈ block k, x a ≠ a) : block k ⊆ x.supportFinset := by
   obtain ⟨i, j, l, rfl⟩ := mem_atilde_iff.mp hx
   fin_cases k <;> fin_cases i <;> fin_cases j <;> fin_cases l
   all_goals
@@ -798,8 +781,8 @@ private theorem not_commute_of_mem_kleinV_of_moves_block {k : Fin 3} {x v : Perm
   rw [mem_kleinV_iff] at hv
   rcases hv with rfl | ⟨hv2, hvs⟩
   · exact hv1 rfl
-  have hblock_sub : block k ⊆ x.support := block_subset_support_of_moves hx hmoves
-  have hinter : x.support ∩ tBlock k = block k := by
+  have hblock_sub : block k ⊆ x.supportFinset := block_subset_support_of_moves hx hmoves
+  have hinter : x.supportFinset ∩ tBlock k = block k := by
     ext a
     rw [Finset.mem_inter, mem_tBlock_iff]
     constructor
@@ -811,20 +794,20 @@ private theorem not_commute_of_mem_kleinV_of_moves_block {k : Fin 3} {x v : Perm
   have hvx : v * x * v⁻¹ = x := by
     rw [hcomm.eq]
     group
-  have hmap : Finset.map (Equiv.toEmbedding v) x.support = x.support := by
-    rw [← Equiv.Perm.support_conj, hvx]
+  have hmap : Finset.map (Equiv.toEmbedding v) x.supportFinset = x.supportFinset := by
+    rw [← Equiv.Perm.supportFinset_conj, hvx]
   obtain ⟨b, hb, hvb⟩ := exists_mem_block_not_mem_block_of_mem_kleinV
     (k := k) (v := v) (mem_kleinV_iff.mpr (Or.inr ⟨hv2, hvs⟩)) hv1
-  have hb_supp : b ∈ x.support := hblock_sub hb
-  have hvb_supp : v b ∈ x.support := by
-    have hmem : v b ∈ Finset.map (Equiv.toEmbedding v) x.support :=
+  have hb_supp : b ∈ x.supportFinset := hblock_sub hb
+  have hvb_supp : v b ∈ x.supportFinset := by
+    have hmem : v b ∈ Finset.map (Equiv.toEmbedding v) x.supportFinset :=
       Finset.mem_map.mpr ⟨b, hb_supp, rfl⟩
     rwa [hmap] at hmem
   have hvb_T : v b ∈ tBlock k := by
     by_contra h
     have hfix : v (v b) = v b := by
-      have hnot : v b ∉ v.support := by rwa [hvs]
-      simpa [Equiv.Perm.mem_support, not_not] using hnot
+      have hnot : v b ∉ v.supportFinset := by rwa [hvs]
+      simpa [Equiv.Perm.mem_supportFinset_iff, not_not] using hnot
     have hv2b : v (v b) = b := by
       have := congrArg (fun f : Perm (Fin 10) => f b) hv2
       simpa [pow_two] using this
@@ -888,40 +871,40 @@ private theorem coprime_card_kleinV_inf (k : Fin 3) (Y : Subgroup (Perm (Fin 10)
 
 private theorem kleinV_inf_le_relPPrimeCore {k : Fin 3} {x : Perm (Fin 10)}
     {Y : Subgroup (Perm (Fin 10))} (hx : x ∈ atilde)
-    (hsupp : x.support.card = 6)
+    (hsupp : x.supportFinset.card = 6)
     (hYx : Y ≤ centralizer ({x} : Set (Perm (Fin 10))))
-    (hdisj : Disjoint (block k) x.support) :
+    (hdisj : Disjoint (block k) x.supportFinset) :
     (kleinV k ⊓ Y) ≤ CFSG.Open.relPPrimeCore 3 Y := by
-  have h9 : (9 : Fin 10) ∉ x.support := nine_not_mem_support_of_mem_atilde hx
-  have hdisjT : Disjoint x.support (tBlock k) := by
+  have h9 : (9 : Fin 10) ∉ x.supportFinset := nine_not_mem_support_of_mem_atilde hx
+  have hdisjT : Disjoint x.supportFinset (tBlock k) := by
     rw [Finset.disjoint_left]
     intro a ha hb
     rw [mem_tBlock_iff] at hb
     rcases hb with rfl | hb
     · exact h9 ha
     · exact (Finset.disjoint_left.mp hdisj) hb ha
-  have hcard : x.support.card + (tBlock k).card = Fintype.card (Fin 10) := by
+  have hcard : x.supportFinset.card + (tBlock k).card = Fintype.card (Fin 10) := by
     rw [hsupp, card_tBlock]
     simp
-  have hcompl : x.supportᶜ = tBlock k :=
+  have hcompl : x.supportFinsetᶜ = tBlock k :=
     Finset.compl_eq_of_disjoint_of_card_add_eq hdisjT (by simpa using hcard)
-  have hpres : ∀ y ∈ Y, Finset.map (Equiv.toEmbedding y) x.support = x.support := by
+  have hpres : ∀ y ∈ Y, Finset.map (Equiv.toEmbedding y) x.supportFinset = x.supportFinset := by
     intro y hy
     have hcomm : y * x = x * y :=
       Subgroup.mem_centralizer_singleton_iff.mp (hYx hy)
     have hconj : y * x * y⁻¹ = x := by rw [hcomm]; group
-    rw [← Equiv.Perm.support_conj, hconj]
+    rw [← Equiv.Perm.supportFinset_conj, hconj]
   have hnormalizer : Y ≤ normalizer (kleinV k : Set (Perm (Fin 10))) := by
     intro y hy
     apply mem_normalizer_kleinV
     have hpresY := hpres y hy
-    have hiff : ∀ a, a ∈ x.support ↔ y a ∈ x.support := by
+    have hiff : ∀ a, a ∈ x.supportFinset ↔ y a ∈ x.supportFinset := by
       intro a
-      have h := (Finset.mem_map' (Equiv.toEmbedding y) (s := x.support) (a := a))
+      have h := (Finset.mem_map' (Equiv.toEmbedding y) (s := x.supportFinset) (a := a))
       rw [hpresY] at h
       exact h.symm
     intro a ha
-    have ha' : a ∉ x.support := by
+    have ha' : a ∉ x.supportFinset := by
       rwa [← hcompl, Finset.mem_compl] at ha
     rw [← hcompl, Finset.mem_compl]
     intro hya
@@ -935,7 +918,7 @@ private theorem kleinV_inf_le_relPPrimeCore {k : Fin 3} {x : Perm (Fin 10)}
   exact ⟨inf_le_right, hNnorm, hcardN⟩
 
 theorem le_relPPrimeCore_of_card_support {x : Perm (Fin 10)} (hx : x ∈ atilde)
-    (hsupp : x.support.card = 6 ∨ x.support.card = 9) {Y : Subgroup (Perm (Fin 10))}
+    (hsupp : x.supportFinset.card = 6 ∨ x.supportFinset.card = 9) {Y : Subgroup (Perm (Fin 10))}
     (hYx : Y ≤ centralizer ({x} : Set (Perm (Fin 10))))
     {W : Subgroup (Perm (Fin 10))} (hWY : W ≤ Y)
     (hW : atilde ≤ normalizer (W : Set (Perm (Fin 10))))
@@ -943,12 +926,12 @@ theorem le_relPPrimeCore_of_card_support {x : Perm (Fin 10)} (hx : x ∈ atilde)
     W ≤ CFSG.Open.relPPrimeCore 3 Y := by
   obtain ⟨k, hWV⟩ := exists_le_kleinV hW hcop
   have hWN : W ≤ kleinV k ⊓ Y := le_inf hWV hWY
-  by_cases hdisj : Disjoint (block k) x.support
-  · have h6 : x.support.card = 6 := by
+  by_cases hdisj : Disjoint (block k) x.supportFinset
+  · have h6 : x.supportFinset.card = 6 := by
       rcases hsupp with h6 | h9
       · exact h6
       · exfalso
-        have hsub : block k ⊆ x.supportᶜ := by
+        have hsub : block k ⊆ x.supportFinsetᶜ := by
           intro a ha
           rw [Finset.mem_compl]
           intro hxa
@@ -962,7 +945,7 @@ theorem le_relPPrimeCore_of_card_support {x : Perm (Fin 10)} (hx : x ∈ atilde)
       apply hdisj
       rw [Finset.disjoint_left]
       intro a ha hxa
-      exact h ⟨a, ha, by simpa [Equiv.Perm.mem_support] using hxa⟩
+      exact h ⟨a, ha, by simpa [Equiv.Perm.mem_supportFinset_iff] using hxa⟩
     have hbot : kleinV k ⊓ centralizer ({x} : Set (Perm (Fin 10))) = ⊥ :=
       kleinV_inf_centralizer_eq_bot_of_moves_block hx hmoves
     have hNbot : kleinV k ⊓ Y = ⊥ := by
@@ -990,15 +973,15 @@ private theorem not_mem_zpowers_of_disjoint_support {σ τ : Perm (Fin 10)}
     (hdisj : Disjoint σ τ) (hτ1 : τ ≠ 1) : τ ∉ Subgroup.zpowers σ := by
   intro h
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-  have hsub : τ.support ⊆ σ.support := by
+  have hsub : τ.supportFinset ⊆ σ.supportFinset := by
     rw [← hk]
-    exact Equiv.Perm.support_zpow_le σ k
-  have hnonempty : τ.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    exact Equiv.Perm.supportFinset_zpow_subset σ k
+  have hnonempty : τ.supportFinset.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h0
-    exact hτ1 (Equiv.Perm.support_eq_empty_iff.mp h0)
+    exact hτ1 (Equiv.Perm.supportFinset_eq_empty_iff.mp h0)
   obtain ⟨a, ha⟩ := hnonempty
-  exact (Finset.disjoint_left.mp hdisj.disjoint_support) (hsub ha) ha
+  exact (Finset.disjoint_left.mp hdisj.disjoint_supportFinset) (hsub ha) ha
 
 private theorem zpowers_inf_zpowers_eq_bot_of_not_mem {G : Type*} [Group G] [Finite G]
     {σ τ : G} {p : ℕ} [Fact p.Prime] (hσ : orderOf σ = p) (hτ : orderOf τ = p)
@@ -1120,7 +1103,7 @@ private theorem exists_noncyclic_five_01 :
   · show (c5 3 4 5 6 7) * (c5 0 1 2 8 9) = (c5 0 1 2 8 9) * (c5 3 4 5 6 7)
     ext x; fin_cases x <;> decide +kernel
   · refine not_mem_zpowers_of_disjoint_support (σ := c5 3 4 5 6 7) ?_ ?_
-    · rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    · rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
       decide +kernel
     · decide +kernel
 
@@ -1146,7 +1129,7 @@ private theorem exists_noncyclic_five_02 :
   · show (c5 6 7 8 3 4) * (c5 0 1 2 5 9) = (c5 0 1 2 5 9) * (c5 6 7 8 3 4)
     ext x; fin_cases x <;> decide +kernel
   · refine not_mem_zpowers_of_disjoint_support (σ := c5 6 7 8 3 4) ?_ ?_
-    · rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    · rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
       decide +kernel
     · decide +kernel
 
@@ -1172,7 +1155,7 @@ private theorem exists_noncyclic_five_10 :
   · show (c5 0 1 2 6 7) * (c5 3 4 5 8 9) = (c5 3 4 5 8 9) * (c5 0 1 2 6 7)
     ext x; fin_cases x <;> decide +kernel
   · refine not_mem_zpowers_of_disjoint_support (σ := c5 0 1 2 6 7) ?_ ?_
-    · rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    · rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
       decide +kernel
     · decide +kernel
 
@@ -1198,7 +1181,7 @@ private theorem exists_noncyclic_five_12 :
   · show (c5 6 7 8 0 1) * (c5 3 4 5 2 9) = (c5 3 4 5 2 9) * (c5 6 7 8 0 1)
     ext x; fin_cases x <;> decide +kernel
   · refine not_mem_zpowers_of_disjoint_support (σ := c5 6 7 8 0 1) ?_ ?_
-    · rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    · rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
       decide +kernel
     · decide +kernel
 
@@ -1224,7 +1207,7 @@ private theorem exists_noncyclic_five_20 :
   · show (c5 0 1 2 3 4) * (c5 6 7 8 5 9) = (c5 6 7 8 5 9) * (c5 0 1 2 3 4)
     ext x; fin_cases x <;> decide +kernel
   · refine not_mem_zpowers_of_disjoint_support (σ := c5 0 1 2 3 4) ?_ ?_
-    · rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    · rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
       decide +kernel
     · decide +kernel
 
@@ -1250,13 +1233,13 @@ private theorem exists_noncyclic_five_21 :
   · show (c5 3 4 5 0 1) * (c5 6 7 8 2 9) = (c5 6 7 8 2 9) * (c5 3 4 5 0 1)
     ext x; fin_cases x <;> decide +kernel
   · refine not_mem_zpowers_of_disjoint_support (σ := c5 3 4 5 0 1) ?_ ?_
-    · rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    · rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
       decide +kernel
     · decide +kernel
 
 theorem exists_noncyclic_five {x y : Perm (Fin 10)} (hx : x ∈ atilde) (hy : y ∈ atilde)
-    (hxs : x.support.card = 3) (hys : y.support.card = 3) (hne : x.support ≠ y.support) :
-    ∃ E : Subgroup (Perm (Fin 10)), E ≤ altOff x.support ⊔ altOff y.support ∧ IsPGroup 5 E ∧
+    (hxs : x.supportFinset.card = 3) (hys : y.supportFinset.card = 3) (hne : x.supportFinset ≠ y.supportFinset) :
+    ∃ E : Subgroup (Perm (Fin 10)), E ≤ altOff x.supportFinset ⊔ altOff y.supportFinset ∧ IsPGroup 5 E ∧
       ¬ IsCyclic E := by
   obtain ⟨i, hi⟩ := exists_block_eq_support_of_card_three hx hxs
   obtain ⟨j, hj⟩ := exists_block_eq_support_of_card_three hy hys
@@ -1340,7 +1323,7 @@ private theorem not_mem_iff_of_fixes {s : Finset (Fin 10)} {f : Perm (Fin 10)}
     exact hfz (by rw [hfix z hz]; exact hz)
 
 private theorem preserve_block_of_mem_centralizer {x : Perm (Fin 10)} {i : Fin 3}
-    (hxi : x.support = block i) {Y : Subgroup (Perm (Fin 10))}
+    (hxi : x.supportFinset = block i) {Y : Subgroup (Perm (Fin 10))}
     (hYx : Y ≤ centralizer ({x} : Set (Perm (Fin 10)))) :
     ∀ y ∈ Y, ∀ z : Fin 10, z ∈ block i ↔ y z ∈ block i := by
   intro y hy z
@@ -1348,7 +1331,7 @@ private theorem preserve_block_of_mem_centralizer {x : Perm (Fin 10)} {i : Fin 3
     Subgroup.mem_centralizer_singleton_iff.mp (hYx hy)
   have hconj : y * x * y⁻¹ = x := by rw [hcomm]; group
   have hmap : Finset.map (Equiv.toEmbedding y) (block i) = block i := by
-    rw [← hxi, ← Equiv.Perm.support_conj, hconj]
+    rw [← hxi, ← Equiv.Perm.supportFinset_conj, hconj]
   have h := (Finset.mem_map' (Equiv.toEmbedding y) (s := block i) (a := z))
   rw [hmap] at h
   exact h.symm
@@ -1360,12 +1343,12 @@ open Equiv Equiv.Perm Subgroup
 open CFSG.GH74.Uniqueness.SU.SU13.TA.L10
 
 private theorem pow_apply_mem_support {f : Perm (Fin 10)} (z : Fin 10)
-    (hz : z ∈ f.support) (n : ℕ) : (f ^ n) z ∈ f.support := by
+    (hz : z ∈ f.supportFinset) (n : ℕ) : (f ^ n) z ∈ f.supportFinset := by
   induction n with
   | zero => simpa using hz
   | succ n ih =>
       rw [pow_succ']
-      exact Equiv.Perm.apply_mem_support.mpr ih
+      exact Equiv.Perm.apply_mem_supportFinset.mpr ih
 
 private def restrictHom {i : Fin 3} (Y : Subgroup (Perm (Fin 10)))
     (hpres : ∀ y ∈ Y, ∀ z : Fin 10, z ∈ block i ↔ y z ∈ block i) :
@@ -1381,22 +1364,22 @@ private theorem restrictHom_apply {i : Fin 3} {Y : Subgroup (Perm (Fin 10))}
     ((restrictHom Y hpres y) ⟨z, hz⟩ : Fin 10) = (y : Perm (Fin 10)) z := rfl
 
 private theorem eq_mul_pow_inv_of_action {i : Fin 3} {x y σ : Perm (Fin 10)} {e : ℕ}
-    (hxi : x.support = block i) (hσfix : ∀ z ∈ block i, σ z = z)
-    (he : ∀ t ∈ x.support, y t = (x ^ e) t)
+    (hxi : x.supportFinset = block i) (hσfix : ∀ z ∈ block i, σ z = z)
+    (he : ∀ t ∈ x.supportFinset, y t = (x ^ e) t)
     (hy_alpha : ∀ z : Fin 10, z ∉ block i → y z = σ z) :
     y * (x ^ e)⁻¹ = σ := by
   apply Equiv.ext
   intro z
   by_cases hz : z ∈ block i
-  · have hz_supp : z ∈ x.support := by rwa [hxi]
+  · have hz_supp : z ∈ x.supportFinset := by rwa [hxi]
     have hxez_mem : (x ^ e) z ∈ block i := by
       have := pow_apply_mem_support z hz_supp e
       rwa [hxi] at this
     have hinvz_mem : (x ^ e)⁻¹ z ∈ block i := by
       rw [← inv_pow]
-      have hz_inv : z ∈ (x⁻¹).support := by rwa [Equiv.Perm.support_inv]
+      have hz_inv : z ∈ (x⁻¹).supportFinset := by rwa [Equiv.Perm.supportFinset_inv]
       have := pow_apply_mem_support z hz_inv e
-      rwa [Equiv.Perm.support_inv, hxi] at this
+      rwa [Equiv.Perm.supportFinset_inv, hxi] at this
     have hy_inv : y ((x ^ e)⁻¹ z) = (x ^ e) ((x ^ e)⁻¹ z) := by
       rw [hxi] at he
       exact he _ hinvz_mem
@@ -1405,8 +1388,8 @@ private theorem eq_mul_pow_inv_of_action {i : Fin 3} {x y σ : Perm (Fin 10)} {e
       _ = z := by simp
       _ = σ z := by rw [hσfix z hz]
   · have hxfix : x z = z := by
-      have hz' : z ∉ x.support := by rwa [hxi]
-      simpa [Equiv.Perm.mem_support, not_not] using hz'
+      have hz' : z ∉ x.supportFinset := by rwa [hxi]
+      simpa [Equiv.Perm.mem_supportFinset_iff, not_not] using hz'
     have hxez : (x ^ e) z = z := Equiv.Perm.pow_apply_eq_self_of_apply_eq_self hxfix e
     have hinvz : (x ^ e)⁻¹ z = z := by
       rw [Equiv.Perm.inv_eq_iff_eq]
@@ -1416,7 +1399,7 @@ private theorem eq_mul_pow_inv_of_action {i : Fin 3} {x y σ : Perm (Fin 10)} {e
       _ = σ z := hy_alpha z hz
 
 private theorem mem_of_jordan_image {i : Fin 3} {x σ : Perm (Fin 10)}
-    {Y : Subgroup (Perm (Fin 10))} (hx : x ∈ atilde) (hxi : x.support = block i)
+    {Y : Subgroup (Perm (Fin 10))} (hx : x ∈ atilde) (hxi : x.supportFinset = block i)
     (hAY : atilde ≤ Y) (hYx : Y ≤ centralizer ({x} : Set (Perm (Fin 10))))
     (φ : ↥Y →* Perm {z : Fin 10 // z ∉ block i})
     (hφ : ∀ (y : ↥Y) (z : Fin 10) (hz : z ∉ block i),
@@ -1455,7 +1438,7 @@ private theorem mem_of_jordan_image {i : Fin 3} {x σ : Perm (Fin 10)}
   exact Y.mul_mem y.2 (Y.inv_mem (hAY (Subgroup.pow_mem atilde hx e)))
 
 private theorem altOff_le_of_transitive_on_compl {i : Fin 3} {x : Perm (Fin 10)}
-    (hx : x ∈ atilde) (hxi : x.support = block i) {Y : Subgroup (Perm (Fin 10))}
+    (hx : x ∈ atilde) (hxi : x.supportFinset = block i) {Y : Subgroup (Perm (Fin 10))}
     (hAY : atilde ≤ Y) (hYx : Y ≤ centralizer ({x} : Set (Perm (Fin 10))))
     (htrans : ∀ a b : Fin 10, a ∉ block i → b ∉ block i → ∃ y ∈ Y, y a = b) :
     altOff (block i) ≤ Y := by
@@ -1580,13 +1563,13 @@ private theorem orbit_contains_tBlock_of_failure {l : Fin 3} {W Y : Subgroup (Pe
     · exact h
   obtain ⟨w, hwW, hw1⟩ := hW_nonid
   have hwV : w ∈ kleinV l := hWV hwW
-  have hw_supp : w.support = tBlock l := (mem_kleinV_iff.mp hwV).resolve_left hw1 |>.2
+  have hw_supp : w.supportFinset = tBlock l := (mem_kleinV_iff.mp hwV).resolve_left hw1 |>.2
   have hw9_mem : w 9 ∈ block l := by
-    have h9supp : (9 : Fin 10) ∈ w.support := by
+    have h9supp : (9 : Fin 10) ∈ w.supportFinset := by
       rw [hw_supp]
       exact nine_mem_tBlock l
-    have hw9ne : w 9 ≠ 9 := by simpa [Equiv.Perm.mem_support] using h9supp
-    have hw9supp : w 9 ∈ w.support := Equiv.Perm.apply_mem_support.mpr h9supp
+    have hw9ne : w 9 ≠ 9 := by simpa [Equiv.Perm.mem_supportFinset_iff] using h9supp
+    have hw9supp : w 9 ∈ w.supportFinset := Equiv.Perm.apply_mem_supportFinset.mpr h9supp
     rw [hw_supp, mem_tBlock_iff] at hw9supp
     rcases hw9supp with h9eq | hb
     · exact (hw9ne h9eq).elim
@@ -1661,7 +1644,7 @@ private theorem orbit_smul_atilde {Y : Subgroup (Perm (Fin 10))} (hAY : atilde �
   obtain ⟨y, hy⟩ := hz
   have ha9 : a 9 = 9 := by
     have := nine_not_mem_support_of_mem_atilde ha
-    simpa [Equiv.Perm.mem_support, not_not] using this
+    simpa [Equiv.Perm.mem_supportFinset_iff, not_not] using this
   have ha9inv : a⁻¹ 9 = 9 := by
     rw [Equiv.Perm.inv_eq_iff_eq]
     exact ha9.symm
@@ -1673,7 +1656,7 @@ private theorem orbit_smul_atilde {Y : Subgroup (Perm (Fin 10))} (hAY : atilde �
   rw [ha9inv, hy]
 
 private theorem transitive_on_compl_of_failure {i l : Fin 3} {x : Perm (Fin 10)}
-    {W Y : Subgroup (Perm (Fin 10))} (hx : x ∈ atilde) (hxi : x.support = block i)
+    {W Y : Subgroup (Perm (Fin 10))} (hx : x ∈ atilde) (hxi : x.supportFinset = block i)
     (hli : l ≠ i) (hWY : W ≤ Y) (hWV : W ≤ kleinV l) (hWne : W ≠ ⊥)
     (hYx : Y ≤ centralizer ({x} : Set (Perm (Fin 10)))) (hAY : atilde ≤ Y)
     (hnotnorm : ¬ Y ≤ normalizer (kleinV l : Set (Perm (Fin 10)))) :
@@ -1718,10 +1701,10 @@ private theorem transitive_on_compl_of_failure {i l : Fin 3} {x : Perm (Fin 10)}
       _ = b := hy2
 
 theorem le_relPPrimeCore_or_altOff_le {x : Perm (Fin 10)} (hx : x ∈ atilde)
-    (hsupp : x.support.card = 3) {Y : Subgroup (Perm (Fin 10))} (hAY : atilde ≤ Y)
+    (hsupp : x.supportFinset.card = 3) {Y : Subgroup (Perm (Fin 10))} (hAY : atilde ≤ Y)
     (hYx : Y ≤ centralizer {x}) :
     (∀ W : Subgroup (Perm (Fin 10)), W ≤ Y → atilde ≤ normalizer (W : Set (Perm (Fin 10))) →
-      Nat.Coprime (Nat.card W) 3 → W ≤ CFSG.Open.relPPrimeCore 3 Y) ∨ altOff x.support ≤ Y := by
+      Nat.Coprime (Nat.card W) 3 → W ≤ CFSG.Open.relPPrimeCore 3 Y) ∨ altOff x.supportFinset ≤ Y := by
   obtain ⟨i, hi⟩ := exists_block_eq_support_of_card_three hx hsupp
   by_cases hcore : ∀ W : Subgroup (Perm (Fin 10)), W ≤ Y →
       atilde ≤ normalizer (W : Set (Perm (Fin 10))) → Nat.Coprime (Nat.card W) 3 →
@@ -1737,10 +1720,10 @@ theorem le_relPPrimeCore_or_altOff_le {x : Perm (Fin 10)} (hx : x ∈ atilde)
     have hmoves : ∃ a ∈ block i, x a ≠ a := by
       refine ⟨blockPt i 0, ?_, ?_⟩
       · exact blockPt_mem i 0
-      · have hmem : blockPt i 0 ∈ x.support := by
+      · have hmem : blockPt i 0 ∈ x.supportFinset := by
           rw [hi]
           exact blockPt_mem i 0
-        simpa [Equiv.Perm.mem_support] using hmem
+        simpa [Equiv.Perm.mem_supportFinset_iff] using hmem
     have hbot : kleinV i ⊓ centralizer ({x} : Set (Perm (Fin 10))) = ⊥ :=
       kleinV_inf_centralizer_eq_bot_of_moves_block hx hmoves
     have hli : l ≠ i := by

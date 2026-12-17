@@ -189,7 +189,7 @@ theorem i271h_pRank_sub_one_le {B E : Subgroup X} (hB : IsElemAbelian p B) (hEB 
     (hE : Nat.card B ≤ p * Nat.card E) :
     CFSG.Open.pRank p B - 1 ≤ CFSG.Open.pRank p E := by
   have hp := (Fact.out : p.Prime)
-  have hEel : IsElemAbelian p E := elem_mono hB hEB
+  have hEel : IsElemAbelian p E := IsElemAbelian.mono hB hEB
   obtain ⟨j, hj⟩ := exists_card_eq_pow hEel
   have hjr : j ≤ CFSG.Open.pRank p E := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hEel hj
   have h1 : p ^ CFSG.Open.pRank p B ≤ p ^ (j + 1) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OmegaF2.ConfigB
 public import CFSG.LieType.SeitzGeneration.OmegaF2.ConfigA
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -13,12 +14,6 @@ open Matrix QuadraticMap CFSG.ClassicalGroups.Orthogonal
 
 variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {k : Subfield K}
   {Q₀ : QuadraticForm k (Fin d → k)}
-
-private theorem configC_solve2 {a b A B C D : K} (h1 : a * A + b * B = 0)
-    (h2 : a * C + b * D = 0) (hdet : A * D - B * C ≠ 0) : a = 0 ∧ b = 0 := by
-  have ha : a * (A * D - B * C) = 0 := by linear_combination D * h1 - B * h2
-  have hb : b * (A * D - B * C) = 0 := by linear_combination A * h2 - C * h1
-  exact ⟨(mul_eq_zero.mp ha).resolve_right hdet, (mul_eq_zero.mp hb).resolve_right hdet⟩
 
 private theorem configC_coeff_five {x y w c₁ c₂ : Fin d → K}
     (hind : LinearIndependent K ![x, y, w, c₁, c₂]) {a b c e f : K}

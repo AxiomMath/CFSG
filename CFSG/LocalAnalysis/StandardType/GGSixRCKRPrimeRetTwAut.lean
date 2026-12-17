@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcDiagramAutomorphisms
 public import CFSG.LocalAnalysis.StandardType.GGFamTrivialRoots
 public import CFSG.LieType.Chevalley.SignKernelSimpleWeyl
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -18,15 +19,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp CFSG.LieType.Steinberg.Adjoint
   CFSG.Timmesfeld CFSG.HardMathSupport.Timmesfeld.RootAut
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
-
-private theorem rckTwAut_iform_single_single_E6
-    (i j : Fin Tag.E6.rank) :
-    CFSG.LieType.Steinberg.Adjoint.iform (Pi.single i 1 : Fin Tag.E6.rank → ℤ)
-      (Pi.single j 1) = Tag.E6.cartan i j := by
-  rw [rckIo_iform_single_left_eq_E6]
-  rw [Finset.sum_eq_single j (fun k _ hk => by simp [hk])
-    (fun h => absurd (Finset.mem_univ j) h)]
-  simp
 
 private theorem rckTwAut_isRootComponent_E6 :
     IsRootComponent ({γ : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 γ}) := by
@@ -93,18 +85,6 @@ private theorem rckTwAut_simpleRoots_E6 :
     rw [← compRank_eq_card hΨ, rckTwAut_compRank_E6]
   exact Finset.eq_of_subset_of_card_le hsub (by rw [hcard_simple, hcard_image])
 
-private theorem rckTwAut_permLattice_symm_apply (π : Equiv.Perm (Fin Tag.E6.rank))
-    (v : Fin Tag.E6.rank → ℤ) :
-    permLattice (τ := Tag.E6) π.symm (permLattice (τ := Tag.E6) π v) = v := by
-  ext j
-  simp [permLattice, Function.comp_apply]
-
-private theorem rckTwAut_permLattice_apply_symm (π : Equiv.Perm (Fin Tag.E6.rank))
-    (v : Fin Tag.E6.rank → ℤ) :
-    permLattice (τ := Tag.E6) π (permLattice (τ := Tag.E6) π.symm v) = v := by
-  ext j
-  simp [permLattice, Function.comp_apply]
-
 private theorem rckTwAut_permLattice_neg (π : Equiv.Perm (Fin Tag.E6.rank))
     (v : Fin Tag.E6.rank → ℤ) :
     permLattice (τ := Tag.E6) π (-v) = -permLattice (τ := Tag.E6) π v := by
@@ -116,34 +96,8 @@ private theorem rckTwAut_permLattice_one (v : Fin Tag.E6.rank → ℤ) :
   ext j
   simp [permLattice, ← Equiv.Perm.inv_def 1, inv_one]
 
-private theorem rckTwAut_iform_permLattice_E6
-    {π : Equiv.Perm (Fin Tag.E6.rank)}
-    (hπ : ∀ i j, Tag.E6.cartan (π i) (π j) = Tag.E6.cartan i j)
-    (x y : Fin Tag.E6.rank → ℤ) :
-    CFSG.LieType.Steinberg.Adjoint.iform (permLattice (τ := Tag.E6) π x)
-      (permLattice (τ := Tag.E6) π y) = CFSG.LieType.Steinberg.Adjoint.iform x y := by
-  have hB : ∀ i j, Tag.E6.symmetrizedCartan (π i) (π j) = Tag.E6.symmetrizedCartan i j := by
-    intro i j
-    rw [rckIo_symmetrizedCartan_eq_E6, rckIo_symmetrizedCartan_eq_E6]
-    exact hπ i j
-  simp only [CFSG.LieType.Steinberg.Adjoint.iform, permLattice, Function.comp_apply]
-  rw [← Equiv.sum_comp π (fun i => ∑ j, x (π.symm i) * Tag.E6.symmetrizedCartan i j *
-    y (π.symm j))]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Equiv.sum_comp π (fun j => x (π.symm (π i)) *
-    Tag.E6.symmetrizedCartan (π i) j * y (π.symm j))]
-  simp [hB]
-
 private theorem rckTwAut_excDiagramSigmaE6_eq_perm :
     excDiagramSigmaE6 = TwistTag.E6.perm := rfl
-
-private theorem rckTwAut_permLattice_e6Rho_involutive (v : Fin Tag.E6.rank → ℤ) :
-    permLattice (τ := Tag.E6) TwistTag.E6.perm
-      (permLattice (τ := Tag.E6) TwistTag.E6.perm v) = v := by
-  ext j
-  simp only [permLattice, Function.comp_apply]
-  congr 1
-  fin_cases j <;> decide
 
 private theorem rckTwAut_isIsometry_comp {Ψ : Set (Fin Tag.E6.rank → ℤ)}
     {f g : (Fin Tag.E6.rank → ℤ) → Fin Tag.E6.rank → ℤ}
@@ -214,9 +168,9 @@ theorem rckTw_aut_E6
   have hσM : ∀ i j, Tag.E6.cartan (σe i) (σe j) = Tag.E6.cartan i j := by
     intro i j
     change Tag.E6.cartan (σ i) (σ j) = Tag.E6.cartan i j
-    rw [← rckTwAut_iform_single_single_E6 (σ i) (σ j), ← hσ i, ← hσ j,
+    rw [← RankThree.Lattice.iform_single_single_E6' (σ i) (σ j), ← hσ i, ← hσ j,
       hf'.iform_eq (Pi.single i 1) (IsRoot.basis i) (Pi.single j 1) (IsRoot.basis j),
-      rckTwAut_iform_single_single_E6 i j]
+      RankThree.Lattice.iform_single_single_E6' i j]
   have hwe : ∀ i, w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) = α (Pi.single (σ i) 1) := by
     intro i
     have hmem : w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) ∈ Ψ :=
@@ -243,7 +197,7 @@ theorem rckTw_aut_E6
       · intro γ _
         exact rckTwAut_permLattice_apply_symm σe γ
     · intro γ _ δ _
-      exact rckTwAut_iform_permLattice_E6 hσM γ δ
+      exact GGSixE6Two.e6au_iform_perm hσM γ δ
     · intro γ _
       exact rckTwAut_permLattice_neg σe γ
   have hw_smul : IsIsometry Ψ (fun γ => w⁻¹ • γ) := by
@@ -318,7 +272,7 @@ private theorem rckTwAut_weyl_transport_converse
     intro γ hγ
     have h1 : iform (τ := Tag.E6) (ι γ) (ι γ) = iform γ γ := hform_ι γ hγ γ hγ
     have h2 : iform (τ := Tag.E6) (ι γ) (ι γ) = 2 :=
-      rckIo_iform_self_eq_two_sl (Or.inr (Or.inl rfl)) (hmaps_ι hγ)
+      HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) (hmaps_ι hγ)
     rw [h2] at h1
     exact h1.symm
   have hrefl : ∀ {γ₀ : Fin τ.rank → ℤ}, γ₀ ∈ Ψ' → ∀ v,
@@ -334,7 +288,7 @@ private theorem rckTwAut_weyl_transport_converse
     intro γ₀ hγ₀ v
     have hcp : corootPair γ₀ v = iform γ₀ v := by
       have := corootPair_mul hγ₀ v
-      rw [rckIo_iform_self_eq_two_sl (Or.inr (Or.inl rfl)) hγ₀] at this
+      rw [HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) hγ₀] at this
       omega
     rw [rootReflection_smul hγ₀, hcp]
   have hgen : ∀ γ₀ ∈ Ψ', ∀ γ ∈ Ψ',

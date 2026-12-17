@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionCentre
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankSetup
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +41,7 @@ theorem ExtremalObstruction.centralizer_not_le_of_mem_center (hS : Setting G) {p
   have hPsyl : CFSG.ABGLocalTools.IsSylowOf p (P : Subgroup G) (centralizer ({z} : Set G)) :=
     ⟨P.subtype hPC, by rw [Sylow.coe_subtype, map_subgroupOf_eq_of_le hPC]⟩
   have hNz : normalizer ((zpowers z : Subgroup G) : Set G) ≤ M :=
-    (le_sup_normalizer_of_isSylowOf (normalizer_zpowers_le_normalizer_centralizer z)
+    (le_sup_normalizer_of_isSylowOf (normalizer_zpowers_le_normalizer_centralizer' z)
       hPsyl).trans (sup_le hCM (normalizer_sylow_le hS hp hM))
   exact hDM (hND.trans hNz)
 

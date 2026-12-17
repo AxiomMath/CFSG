@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6CoreLift
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64A
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2
 
 public section
 
@@ -22,14 +24,7 @@ theorem exists_conj_normalizer_gen (hΩ : HypOmegaGen Ω) (hN : Odd (Nat.card N)
     (hUN : ∀ u ∈ U, QuotientGroup.mk' N u ∈
       Subgroup.normalizer ((K.map (QuotientGroup.mk' N) : Subgroup (G ⧸ N)) : Set (G ⧸ N))) :
     ∃ n ∈ N, U ≤ Subgroup.normalizer ((conjSub n K : Subgroup G) : Set G) := by
-  exact E187C.exists_conj_normalizer_of hΩ.conjInvariant (fun hK hL h => Q3T6.exists_conj_of_map_eq_gen hΩ hN hK hL h) hN hK hU2 hUN
-
-theorem exists_lift_USet_gen (hΩ' : HypOmegaGen (quotFamily Ω N)) (hN : Odd (Nat.card N))
-    {J : Subgroup G} (hJ : J ∈ Ω) {Ub : Subgroup (G ⧸ N)} (hUb : Ub ∈ USet (quotFamily Ω N))
-    (hUbJ : Ub ≤ J.map (QuotientGroup.mk' N)) :
-    ∃ U ∈ USet Ω, U ≤ J ∧ U.map (QuotientGroup.mk' N) = Ub := by
-  exact E187C.exists_lift_USet_of (fun hU => Sec6Gen.exists_data_of_mem_USet hΩ' hU)
-    (fun hK hJ hA h4 hAK hAJ => Sec6Gen.eq_of_le_of_le hΩ' hK hJ hA h4 hAK hAJ) hN hJ hUb hUbJ
+  exact E187C.exists_conj_normalizer_of hΩ.conjInvariant (fun hK hL h => T3CII.exists_conj_of_map_eq_gen hΩ hN hK hL h) hN hK hU2 hUN
 
 theorem aEmpty_quotFamily_gen (hΩ : HypOmegaGen Ω) (hΩ' : HypOmegaGen (quotFamily Ω N))
     (hN : Odd (Nat.card N)) (hA : ∀ J ∈ Ω, AEmpty Ω J) :
@@ -41,7 +36,7 @@ theorem aEmpty_quotFamily_gen (hΩ : HypOmegaGen Ω) (hΩ' : HypOmegaGen (quotFa
   beta_reduce at hJbstar hJbnbr hzKb hzJb ⊢
   have hstar0 := hJbstar
   obtain ⟨-, hne, Ub, hUb, hUbJ, hUbN⟩ := hstar0
-  obtain ⟨U, hU, hUJ, hUmap⟩ := exists_lift_USet_gen hΩ' hN hJ hUb hUbJ
+  obtain ⟨U, hU, hUJ, hUmap⟩ := C25J.exists_lift_USet_gen hΩ' hN hJ hUb hUbJ
   have hU2 : IsPGroup 2 U := Sec6Gen.isPGroup_of_mem_USet hΩ hU
   obtain ⟨n, hn, hUn⟩ := exists_conj_normalizer_gen hΩ hN hK hU2 (fun u hu =>
     hUbN (hUmap ▸ Subgroup.mem_map_of_mem _ hu))

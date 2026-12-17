@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedRankAux
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedRankForm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

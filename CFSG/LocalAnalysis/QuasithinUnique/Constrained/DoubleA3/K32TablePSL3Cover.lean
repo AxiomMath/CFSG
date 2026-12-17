@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableBound2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecGroup
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -67,15 +68,6 @@ theorem k32cov_center_eq_pCore {K N : Type} [Group K] [Group N] (hq : CFSG.IsQua
       rw [h2 (e.symm a), h2 (e.symm b)]
     exact hab (e.symm.injective h1)
 
-theorem k32cov_two_pow_factorization {N k i : ℕ} (h : N = 2 ^ k * i) (hi : Odd i) :
-    2 ^ N.factorization 2 = 2 ^ k := by
-  have hi0 : i ≠ 0 := hi.pos.ne'
-  have hnd : ¬ 2 ∣ i := by
-    have := Nat.odd_iff.mp hi
-    omega
-  rw [h, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hi0]
-  simp [Nat.factorization_eq_zero_of_not_dvd hnd, Nat.Prime.factorization_pow Nat.prime_two]
-
 theorem k32cov_card_projectiveSL_three {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
     Nat.card (LinearFlag.projectiveSL 3 F) = 2 ^ 6 * 315 := by
   rw [Nat.card_congr (CFSG.QuasithinUnique.Id2519.projectiveSLEquivStatedProj 3 F).toEquiv,
@@ -105,7 +97,7 @@ theorem k32ExclPSL3Cover_of_bound
   have e2 : K ⧸ Subgroup.center K ≃* LinearFlag.projectiveSL 3 F :=
     (QuotientGroup.quotientMulEquivOfEq hZK).trans e1
   have h2part : 2 ^ (Nat.card (LinearFlag.projectiveSL 3 F)).factorization 2 = 2 ^ 6 :=
-    k32cov_two_pow_factorization hcardN (by decide)
+    k32_two_pow_factorization hcardN (by decide)
   refine k32_noDatum_of_quot2 hq.1 e2 (hB F hF4) ?_ ?_
   · rw [h2part]; norm_num
   · rw [h2part]; norm_num

@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.PMData
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.QuatAlg
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -83,7 +87,7 @@ theorem exists_presentation {r : ℕ} (hr : 4 ≤ r) {Q U : Subgroup G}
       show r - 1 = (r - 2) + 1 by omega]
     ring
   have hpow : ((e.symm (QuaternionGroup.a 1) : ↥Q) : G) ^ 2 ^ (r - 2) = z := by
-    rw [hzA, ← Subgroup.coe_pow, ← map_pow e.symm, QSub.Alg.a_pow, mul_one, QSub.Alg.nn_eq]
+    rw [hzA, ← Subgroup.coe_pow, ← map_pow e.symm, a_pow_nat, mul_one, QSub.Alg.nn_eq]
   have hr₀U : ((e.symm (QuaternionGroup.xa 0) : ↥Q) : G) ∉ U := by
     rw [hUeq, QSub.mem_xc_iff e]
     rintro ⟨i, hi⟩
@@ -97,9 +101,9 @@ theorem exists_presentation {r : ℕ} (hr : 4 ≤ r) {Q U : Subgroup G}
         (e.symm (QuaternionGroup.xa 0) : ↥Q)⁻¹ = (e.symm (QuaternionGroup.a 1) : ↥Q)⁻¹ := by
       apply e.injective
       simp only [map_mul, map_inv, MulEquiv.apply_symm_apply]
-      rw [QuaternionGroup.xa_mul_a, QSub.Alg.inv_xa, QuaternionGroup.xa_mul_xa, QSub.Alg.inv_a]
+      rw [QuaternionGroup.xa_mul_a, inv_xa, QuaternionGroup.xa_mul_xa, inv_a]
       congr 1
-      linear_combination QSub.Alg.n_add_n (n := 2 ^ (r - 2))
+      linear_combination n_add_n (n := 2 ^ (r - 2))
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using congrArg Subtype.val h
   have hxx : (QuaternionGroup.xa 0 * QuaternionGroup.xa 0 : QuaternionGroup (2 ^ (r - 2))) =
       QuaternionGroup.a (2 ^ (r - 2)) := by
@@ -195,7 +199,7 @@ theorem exists_order_four (hr : 4 ≤ r) {x : G} (hxS : x ∈ (S : Subgroup G)) 
   obtain ⟨w, hwQ, hwx, hww⟩ := exists_comm_sq_eq hr e hd.inf_le_inf_core hd.isCyclic_inf
     hd.relIndex_inf hd.toTightSylowDataR.mem_inf hI.sq hI.ne_one
     (hd.toTightSylowDataR.le_normalizer_inf hxS) hx2 hx
-  exact ⟨w, hwQ, hwx, hww, QSub.Alg.orderOf_eq_four_of_mul_self hww hI.sq hI.ne_one⟩
+  exact ⟨w, hwQ, hwx, hww, orderOf_y_eq_four hww hI.sq hI.ne_one⟩
 
 end TightSylowDataTR
 

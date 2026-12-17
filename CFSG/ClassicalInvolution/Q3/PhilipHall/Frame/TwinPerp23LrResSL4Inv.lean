@@ -11,18 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc.Res
 open CFSG.CGT.PushingUpLit.SolKNA CFSG.CGT.PushingUpLit.SolKNA.PSL4Twin
 open scoped MatrixGroups
 
-theorem isSolvable_gl_two_three :
-    Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) := by
-  have hcard : Nat.card (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) = 48 := by
-    rw [Matrix.card_GL_field]
-    simp [Fin.prod_univ_two, ZMod.card]
-  exact CFSG.SignalizerFunctor.Helpers.two_prime_order_solvable _ 2 3 Nat.prime_two
-    Nat.prime_three fun r hr hdvd => by
-      rw [hcard, show (48 : ℕ) = 2 ^ 4 * 3 by norm_num] at hdvd
-      rcases (Nat.Prime.dvd_mul hr).mp hdvd with h | h
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h))
-      · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h)
-
 def topLeft (A : Matrix (Fin 4) (Fin 4) (ZMod 3)) : Matrix (Fin 2) (Fin 2) (ZMod 3) :=
   !![A 0 0, A 0 1; A 1 0, A 1 1]
 

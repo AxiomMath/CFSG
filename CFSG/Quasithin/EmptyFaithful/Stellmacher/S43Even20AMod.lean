@@ -20,11 +20,6 @@ private theorem mem_S5SylF_of_trivF : ∀ σ : Perm (Fin 5), σ 4 = 4 →
     σ ∈ S5SylF := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-private theorem fix_of_fourF : ∀ σ : Perm (Fin 5), σ 4 = 4 → ∀ w : orth.W,
-    (∀ b ∈ S5SylF, orth.act b w = w) → orth.act σ w = w := by
-  decide +kernel
-
 private theorem swap_not_memF : swap (0 : Fin 5) 1 ∉ S5SylF := by
   decide +kernel
 

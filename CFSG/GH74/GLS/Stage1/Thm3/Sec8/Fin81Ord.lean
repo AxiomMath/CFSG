@@ -2,18 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelDisjoint
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Ref
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81
 
 open CFSG.GH74.GLS.Stage2.Final.ModelArith
-
-theorem v2_two_pow_mul_odd {m r : ℕ} (hr : Odd r) : (2 ^ m * r).factorization 2 = m := by
-  rw [Nat.factorization_mul (by positivity) hr.pos.ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.mpr hr) (even_iff_two_dvd.mpr h))]
-  simp
 
 theorem v2_ordA3 {q : ℕ} (hq : q % 8 = 5) : (CFSG.Open.ordA 3 q).factorization 2 = 7 := by
   obtain ⟨k, rfl⟩ : ∃ k, q = 8 * k + 5 := ⟨q / 8, by omega⟩
@@ -47,7 +42,7 @@ theorem v2_ordA3 {q : ℕ} (hq : q % 8 = 5) : (CFSG.Open.ordA 3 q).factorization
       rw [h, e2, e3, e4]; ring
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) h4
   rw [key]
-  exact v2_two_pow_mul_odd (((hq.mul ha).mul hb).mul (ha.mul hc))
+  exact factorization_two_pow_mul_odd (((hq.mul ha).mul hb).mul (ha.mul hc))
 
 theorem v2_ordTwistedA3 {q : ℕ} (hq : q % 8 = 3) :
     (CFSG.Open.ordTwistedA 3 q).factorization 2 = 7 := by
@@ -81,7 +76,7 @@ theorem v2_ordTwistedA3 {q : ℕ} (hq : q % 8 = 3) :
       rw [h, e2, e3, e4]; ring
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) h4
   rw [key]
-  exact v2_two_pow_mul_odd (((hq.mul ha).mul hb).mul (ha.mul hc))
+  exact factorization_two_pow_mul_odd (((hq.mul ha).mul hb).mul (ha.mul hc))
 
 theorem v2_card_model_psl {Gs : Type} [Group Gs] {p f : ℕ} (_hp : p.Prime)
     (hq8 : p ^ f % 8 = 5) (hL : CFSG.Blueprint.LieModel Gs .PSL 4 p f) :

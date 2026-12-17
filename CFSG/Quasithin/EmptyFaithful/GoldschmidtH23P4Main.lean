@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.LRedNoBorel
 public import CFSG.Foundations.SteinbergCADefinitionNodes
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Card
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Rows
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,17 +31,6 @@ namespace CFSG.Quasithin.H23P4
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Quasithin
 open scoped Pointwise commutatorElement
-
-theorem odd_orderOf_of_isPGroup_five {G : Type} [Group G] {Y : Subgroup G} (hY : IsPGroup 5 Y) :
-    ∀ y ∈ Y, Odd (orderOf y) := by
-  intro y hy
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hY) ⟨y, hy⟩
-  have h1 : orderOf y = 5 ^ k := by
-    rw [← Subgroup.orderOf_coe (⟨y, hy⟩ : ↥Y)] at hk
-    exact hk
-  rw [h1]
-  exact Odd.pow (by decide)
 
 theorem lemma15123FiveInputV_of_rows (rows : P4Rows) (h2c : Five2cTrivial) :
     Lemma15123FiveInputV := by

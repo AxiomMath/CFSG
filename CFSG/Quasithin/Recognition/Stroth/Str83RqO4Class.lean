@@ -8,6 +8,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str83Moufang
 import CFSG.Quasithin.Recognition.St84.SetupOf
 import CFSG.Quasithin.Background.F7E1
 import CFSG.GroupTheory.WielandtProductBasic
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
 
 public section
 
@@ -77,32 +78,6 @@ private theorem relIndex_eq_of_cosetTrans {M A B : Subgroup G} (hM : M ≤ A)
       exact Subgroup.mem_subgroupOf.mpr (by simpa using hmb)
   have hmain := Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)
   simpa [Subgroup.relIndex, Subgroup.index] using hmain
-
-private theorem eq_pCoreOf_sup_of_le {E W K : Subgroup G} (hE : E = pCoreOf 2 E ⊔ K)
-    (hKW : K ≤ W) (hWE : W ≤ E) : W = pCoreOf 2 W ⊔ K := by
-  refine le_antisymm (fun w hw => ?_) (sup_le (pCoreOf_le 2 W) hKW)
-  have hKN : K ≤ normalizer (pCoreOf 2 E : Set G) :=
-    (hKW.trans hWE).trans (le_normalizer_pCoreOf 2 E)
-  have hwE : w ∈ pCoreOf 2 E ⊔ K := by rw [← hE]; exact hWE hw
-  obtain ⟨s, hs, k, hk, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hKN).mp hwE
-  have hsW : s ∈ W := by
-    have := mul_mem hw (inv_mem (hKW hk))
-    rwa [mul_inv_cancel_right] at this
-  exact mul_mem (mem_sup_left (F7.pCoreOf_inf_le hWE ⟨hs, hsW⟩)) (mem_sup_right hk)
-
-omit [Finite G] in
-private theorem pow_not_mem_of_sq_mem {H : Subgroup G} {y : G} (hy : y ∉ H)
-    (hy2 : y ^ 2 ∈ H) : ∀ m : ℕ, Odd m → y ^ m ∉ H := by
-  intro m hm
-  obtain ⟨k, rfl⟩ := hm
-  have hpow : y ^ (2 * k + 1) = (y ^ 2) ^ k * y := by
-    rw [pow_succ, pow_mul]
-  rw [hpow]
-  intro hmem
-  apply hy
-  have hk : (y ^ 2) ^ k ∈ H := H.pow_mem hy2 k
-  convert H.mul_mem (H.inv_mem hk) hmem using 1
-  group
 
 omit [Finite G] in
 theorem ArcL.normIn_Gw_zero_one (hX : t.ArcL X) :
@@ -743,7 +718,7 @@ private theorem isSylowTwoOf_of_normalizer_le {U C X : Subgroup G} (hUC : U ≤ 
     (hsyl : IsSylowTwoOf U X) : IsSylowTwoOf U C := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS, hUS⟩ := A4.exists_isSylowTwoOf_ge hUC hU
+  obtain ⟨S, hS, hUS⟩ := Loc442Q.exists_sylowTwo_ge hUC hU
   have hSU : S ≤ U := by
     by_contra hSU
     have hlt : U.subgroupOf S < ⊤ := by
@@ -755,7 +730,7 @@ private theorem isSylowTwoOf_of_normalizer_le {U C X : Subgroup G} (hUC : U ≤ 
       exact Subgroup.mem_subgroupOf.mp hx'
     have : Group.IsNilpotent ↥S := hS.2.1.isNilpotent
     have hnc : NormalizerCondition ↥S := Group.normalizerCondition_of_isNilpotent
-    obtain ⟨x, hxN, hxU⟩ := _root_.IsConcreteLE.exists_of_lt (hnc (U.subgroupOf S) hlt)
+    obtain ⟨x, hxN, hxU⟩ := _root_.exists_mem_notMem_of_lt (hnc (U.subgroupOf S) hlt)
     have hxS : (x : G) ∈ S := x.2
     have hxNorm : (x : G) ∈ normalizer (U : Set G) := by
       have hxsub : x ∈ (normalizer (U : Set G)).subgroupOf S := by
@@ -814,8 +789,8 @@ private theorem ArcLMax.arcL_of_char
   have hCnormP : normalizer (P : Set G) ≤ normalizer (C : Set G) := by
     have : (C.subgroupOf P).Characteristic := hCchar
     have hmap : (C.subgroupOf P).map P.subtype = C := Subgroup.map_subgroupOf_eq_of_le hCP
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := P) (K := C.subgroupOf P)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := P) (K := C.subgroupOf P)
     rwa [hmap] at h
   have hKC : t.K ≤ normalizer (C : Set G) := hKN.trans hCnormP
   obtain ⟨s, hsM0, -, hsx, -, -⟩ :=
@@ -856,8 +831,8 @@ private theorem ArcLMax.normalizer_pX_le_MX_one
   have hCnormP : normalizer (P : Set G) ≤ normalizer (C : Set G) := by
     have : (C.subgroupOf P).Characteristic := hCchar
     have hmap : (C.subgroupOf P).map P.subtype = C := Subgroup.map_subgroupOf_eq_of_le hCP
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := P) (K := C.subgroupOf P)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := P) (K := C.subgroupOf P)
     rwa [hmap] at h
   have hMXeq : t.MX C 1 = t.MX X 1 :=
     ArcLMax.MX_eq_of_char (t := t) hfr hX hpair hCP hCne hCchar hM1norm
@@ -918,29 +893,6 @@ theorem ArcLMax.noCharNormal
     norm_num at h ⊢
     exact h
   omega
-
-theorem exists_arcLMax (hX : t.ArcL X) (hX2 : IsPGroup 2 X) :
-    ∃ Y, t.ArcLMax Y ∧ t.MX X 1 ≤ t.MX Y 1 := by
-  classical
-  have : Finite (Subgroup G) :=
-    Finite.of_injective (fun H : Subgroup G => (H : Set G)) (by
-      intro H K h
-      exact Subgroup.ext (fun x => by simpa using Set.ext_iff.mp h x))
-  let S : Set (Subgroup G) :=
-    {Y | t.ArcL Y ∧ IsPGroup 2 Y ∧ t.MX X 1 ≤ t.MX Y 1}
-  have hSne : S.Nonempty := ⟨X, hX, hX2, le_rfl⟩
-  obtain ⟨Y, hYS, hYmax⟩ := (Set.toFinite S).exists_maximalFor
-    (f := fun Y : Subgroup G => Nat.card (t.MX Y 1)) S hSne
-  obtain ⟨hYclass, hY2, hXY⟩ := hYS
-  refine ⟨Y, ?_, hXY⟩
-  simp only [IsArcClassMax]
-  refine ⟨hYclass, hY2, ?_⟩
-  intro Z hZclass hZ2 hYZ
-  have hZS : Z ∈ S := ⟨hZclass, hZ2, hXY.trans hYZ⟩
-  have hcardY : Nat.card (t.MX Y 1) ≤ Nat.card (t.MX Z 1) :=
-    Subgroup.card_le_of_le hYZ
-  have hcardZ : Nat.card (t.MX Z 1) ≤ Nat.card (t.MX Y 1) := hYmax hZS hcardY
-  exact le_of_eq (Subgroup.eq_of_le_of_card_ge hYZ hcardZ).symm
 
 theorem exists_arcSzMax {X : Subgroup G} (hX : t.ArcSz X) (hX2 : IsPGroup 2 X) :
     ∃ Y, t.ArcSzMax Y ∧ t.MX X 0 ≤ t.MX Y 0 := by

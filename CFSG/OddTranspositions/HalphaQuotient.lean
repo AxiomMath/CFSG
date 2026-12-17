@@ -190,3 +190,16 @@ theorem solvableRadical_quotient_H (hC : HypothesisC (G := G) D) :
   CFSG.SignalizerFunctorTheorem.Nonsolvable.solvableRadical_quotient
 
 end CFSG.OddTranspositions
+
+end
+
+namespace CFSG.OddTranspositions.PartThree.Nine
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.Bridge
+open CFSG.Timmesfeld.Bridge.Asc72
+variable {G : Type} [Group G] [Finite G] {D : Set G}
+
+public theorem setup_DstarH (hC : HypothesisC D) : Setup (Halpha D hC.alpha) (DstarH hC) :=
+  ⟨DstarH_isClass hC, DstarH_isOddTransp hC, DstarH_closure_eq_top hC⟩
+
+end CFSG.OddTranspositions.PartThree.Nine

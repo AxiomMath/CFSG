@@ -2,18 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.J4Q.RepQT
 public import CFSG.Sporadic.J4.QT2ANative
+import CFSG.Init.Data.Char.Basic
 
 public section
 
 namespace CFSG.KC.J4Q
 
 open CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT2A
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem char_le_iff (a b : Char) : a ≤ b ↔ a.toNat ≤ b.toNat := by
-  rw [Char.le_def, UInt32.le_iff_toNat_le]
-  rfl
 
 theorem w5_char (ch : Char) :
     (if 'a' ≤ ch ∧ ch ≤ 'e' then some ((ch.toNat - 'a'.toNat + 1 : Nat) : Int)

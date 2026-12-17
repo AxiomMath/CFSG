@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.HeldB.OuterCentQuot
 public import CFSG.Sporadic.HeldB.OuterClass
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -10,28 +11,6 @@ namespace CFSG.Sporadic.HeldB
 open CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Certificates.Native Pointwise
 open scoped commutatorElement
-
-theorem injective_of_card_range {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (h : Nat.card f.range = Nat.card G) : Function.Injective f := by
-  rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.card_eq_one]
-  have h1 := Subgroup.card_mul_index f.ker
-  rw [Subgroup.index_ker, h] at h1
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans (one_mul _).symm)
-
-theorem commutator_le_of_relIndex_two {M : Type*} [Group M] {C D : Subgroup M}
-    (h : D.relIndex C = 2) : ⁅C, C⁆ ≤ D := by
-  have hidx : (D.subgroupOf C).index = 2 := h
-  rw [Subgroup.commutator_le]
-  intro g hg k hk
-  have hinv : ∀ a : C, (a⁻¹ ∈ D.subgroupOf C ↔ a ∈ D.subgroupOf C) := fun a =>
-    Subgroup.inv_mem_iff _
-  let a : C := ⟨g, hg⟩
-  let b : C := ⟨k, hk⟩
-  have hab : ⁅a, b⁆ ∈ D.subgroupOf C := by
-    rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two hidx,
-      Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx, hinv, hinv]
-    tauto
-  exact Subgroup.mem_subgroupOf.1 hab
 
 theorem card_heOuterC_ge :
     15120 ≤ Nat.card heOuterC := by

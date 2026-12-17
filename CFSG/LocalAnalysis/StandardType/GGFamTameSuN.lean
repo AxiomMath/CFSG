@@ -134,7 +134,7 @@ private theorem famSuN_quasisimple_or_small
         exact hQ32 (by rw [hQ]; exact h)
       have hQS := hqsC hne
       rw [le_antisymm hf1 (hf2 hQS.1)]
-      exact isQuasisimple_range_of_ker_le_center hQS f hfker
+      exact GH74.Generic.S1.isQuasisimple_range_of_ker hQS f hfker
 
 theorem langFamTame_suN
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]

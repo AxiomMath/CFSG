@@ -84,7 +84,7 @@ theorem card_centralizerJ_of_qH_eq_sigma2 (h : Tim79a.ParrottHyp z) {σ₂ : ↥
       exact Subgroup.mem_subgroupOf.mp hj'
     exact Subgroup.mem_centralizer_singleton_iff.mp
       (centerIn_le_centralizer_of_conjZ_eq_one (z := z)
-        (conjZ_eq_one_of_qH_eq_sigma2 (z := z) D h hq₂) hjZ)
+        (conjZ_sigma2_of_qH (z := z) D h hq₂) hjZ)
   have hcenter_leNine : Subgroup.center (J z) ≤ centralizerJ (sigma2Nine (z := z) D) := by
     intro j hj
     rw [mem_centralizerJ_iff]
@@ -144,7 +144,7 @@ theorem mul_self_eq_of_mem_J_inf_centralizer_sigma1Nine_of_not_mem_centerIn
     rw [hZN] at hx
     exact (Subgroup.mem_centralizer_singleton_iff.mp
       (centerIn_le_centralizer_of_conjZ_eq_one (z := z) (x := σ₂)
-        (conjZ_eq_one_of_qH_eq_sigma2 (z := z) D h hq₂) hx)).symm
+        (conjZ_sigma2_of_qH (z := z) D h hq₂) hx)).symm
   rcases forall_commute_or_mul_self_eq_of_pow_three_eq_one hidx hZ2 hz hcommN hσN hσ3 hσZ
     with hcentral | hsq
   · exfalso

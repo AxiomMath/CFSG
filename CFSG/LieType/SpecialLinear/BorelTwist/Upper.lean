@@ -150,7 +150,7 @@ theorem slFieldAut_hdiag (σ : F ≃+* F) (s : Fin m) (u : Fˣ) :
     CatalogueBHigherLinearField.slFieldAut (Fin (m + 1)) F σ (hdiag m F s u) =
       hdiag m F s (Units.map σ.toMonoidHom u) := by
   apply Subtype.ext
-  rw [slFieldAut_matrix, hdiag_matrix, hdiag_matrix]
+  rw [slFieldAut_matrix, hdiag_coe', hdiag_coe']
   ext i j
   simp only [Matrix.map_apply, Matrix.diagonal_apply]
   split_ifs <;> simp

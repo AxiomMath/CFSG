@@ -3,6 +3,15 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,73 +41,6 @@ theorem noncyclic_pow_half {X : Type*} [Group X] [Finite X] {m : ℕ} (hcard : N
 section QG
 
 variable {m : ℕ} [NeZero m]
-
-theorem m_ne_zero : ((m : ℕ) : ZMod (2 * m)) ≠ 0 := by
-  intro h
-  rw [ZMod.natCast_eq_zero_iff] at h
-  have := Nat.le_of_dvd (NeZero.pos m) h
-  have := NeZero.pos m
-  omega
-
-theorem two_mul_eq_zero_iff (i : ZMod (2 * m)) : i + i = 0 ↔ i = 0 ∨ i = (m : ZMod (2 * m)) := by
-  constructor
-  · intro h
-    have h2 : ((2 * i.val : ℕ) : ZMod (2 * m)) = 0 := by
-      have e1 : ((2 * i.val : ℕ) : ZMod (2 * m)) = (i.val : ZMod (2 * m)) + (i.val : ZMod (2 * m)) := by
-        push_cast
-        exact two_mul _
-      rw [e1, ZMod.natCast_zmod_val]
-      exact h
-    rw [ZMod.natCast_eq_zero_iff] at h2
-    have hm : m ∣ i.val := (Nat.mul_dvd_mul_iff_left (by norm_num : 0 < 2)).1 h2
-    have hlt : i.val < 2 * m := ZMod.val_lt i
-    obtain ⟨c, hc⟩ := hm
-    have hc2 : c < 2 := by
-      by_contra hcon
-      have hcon' : 2 ≤ c := not_lt.1 hcon
-      have : m * 2 ≤ m * c := Nat.mul_le_mul_left m hcon'
-      omega
-    interval_cases c
-    · left
-      have : i.val = 0 := by omega
-      exact (ZMod.val_eq_zero i).1 this
-    · right
-      have h3 : i.val = m := by omega
-      have h4 : ((i.val : ℕ) : ZMod (2 * m)) = (m : ZMod (2 * m)) := by rw [h3]
-      rwa [ZMod.natCast_zmod_val] at h4
-  · rintro (rfl | rfl)
-    · simp
-    · have h5 : ((m + m : ℕ) : ZMod (2 * m)) = 0 := by
-        have : m + m = 2 * m := by omega
-        rw [this]
-        exact ZMod.natCast_self (2 * m)
-      push_cast at h5
-      exact h5
-
-theorem a_m_ne_one : (a (m : ZMod (2 * m)) : QuaternionGroup m) ≠ 1 := by
-  intro h
-  have h' : (a (m : ZMod (2 * m)) : QuaternionGroup m) = a 0 := h
-  have h'' := a.inj h'
-  exact m_ne_zero h''
-
-theorem sq_eq_one_iff (x : QuaternionGroup m) : x * x = 1 ↔ x = 1 ∨ x = a (m : ZMod (2 * m)) := by
-  cases x with
-  | a i =>
-    rw [a_mul_a]
-    have h1 : (1 : QuaternionGroup m) = a 0 := rfl
-    rw [h1]
-    simp only [a.injEq]
-    exact two_mul_eq_zero_iff i
-  | xa i =>
-    rw [xa_mul_xa]
-    constructor
-    · intro h
-      exfalso
-      have h' : (a ((m : ZMod (2 * m)) + i - i) : QuaternionGroup m) = a 0 := h
-      have h'' := a.inj h'
-      apply m_ne_zero (m := m)
-      simpa using h''
-    · rintro (h | h) <;> cases h
 
 def rotSub (m : ℕ) : Subgroup (QuaternionGroup m) where
   carrier := {x | ∃ i, x = a i}
@@ -136,26 +78,6 @@ theorem card_zpowers_a1 : Nat.card (Subgroup.zpowers (a 1 : QuaternionGroup m)) 
 
 theorem card_quat : Nat.card (QuaternionGroup m) = 4 * m := by
   rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
-omit [NeZero m] in
-theorem xa_inv_conj (i j : ZMod (2 * m)) : xa i * a j * (xa i)⁻¹ = (a j)⁻¹ := by
-  have h1 : (xa i : QuaternionGroup m)⁻¹ = xa ((m : ZMod (2 * m)) + i) := rfl
-  rw [h1, xa_mul_a, xa_mul_xa]
-  have h2 : (a j : QuaternionGroup m)⁻¹ = a (-j) := rfl
-  rw [h2]
-  congr 1
-  have h3 : ((m : ZMod (2 * m)) + ((m : ZMod (2 * m)) + i) - (i + j)) =
-      ((m : ZMod (2 * m)) + m) - j := by ring
-  rw [h3]
-  have h4 : ((m : ZMod (2 * m)) + m) = 0 := by
-    have : ((m + m : ℕ) : ZMod (2 * m)) = 0 := by
-      have e : m + m = 2 * m := by omega
-      rw [e]
-      exact ZMod.natCast_self (2 * m)
-    push_cast at this
-    exact this
-  rw [h4]
-  ring
 
 end QG
 
@@ -253,40 +175,12 @@ theorem gq_of_equiv {G : Type*} [Group G] {Q : Subgroup G} {m : ℕ} [NeZero m] 
         obtain ⟨j, hj⟩ := mem_zpowers_a1.1 hy'
         let yq : ↥Q := ⟨y, hyQ⟩
         have : e (xq * yq * xq⁻¹) = e yq⁻¹ := by
-          rw [map_mul, map_mul, map_inv, map_inv, hi, hj, xa_inv_conj]
+          rw [map_mul, map_mul, map_inv, map_inv, hi, hj, CGT.PushingUpLit.SolKNA.R4.xa_conj_a]
         exact congrArg Subtype.val (e.injective this)
 
 section Arith
 
 variable {G : Type*} [Group G]
-
-theorem card_mul_relIndex_of_le {A B : Subgroup G} (hle : A ≤ B) :
-    Nat.card ↥A * A.relIndex B = Nat.card ↥B := by
-  have h1 : Nat.card ↥(A.subgroupOf B) = Nat.card ↥A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  have h2 := Subgroup.card_mul_index (A.subgroupOf B)
-  rw [h1] at h2
-  rw [Subgroup.relIndex]
-  simpa using h2
-
-theorem exists_generator_of_cyclic {W : Subgroup G} (hWc : IsCyclic ↥W) :
-    ∃ g ∈ W, W = Subgroup.zpowers g := by
-  obtain ⟨⟨g, hg⟩, hgg⟩ := hWc.exists_generator
-  refine ⟨g, hg, ?_⟩
-  apply le_antisymm
-  · intro w hw
-    obtain ⟨k, hk⟩ := hgg ⟨w, hw⟩
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-  · rw [Subgroup.zpowers_le]; exact hg
-
-theorem isCyclic_of_le {A B : Subgroup G} (hle : A ≤ B) (hB : IsCyclic ↥B) : IsCyclic ↥A := by
-  have : IsCyclic ↥(A.subgroupOf B) := Subgroup.isCyclic _
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hle).toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe hle).surjective
-
-theorem relIndex_ne_zero' [Finite G] (W P : Subgroup G) : W.relIndex P ≠ 0 := by
-  rw [Subgroup.relIndex]
-  exact Subgroup.index_ne_zero_of_finite
 
 theorem two_mul_card_inf [Finite G] {P Q W : Subgroup G} (hPQ : P ≤ Q)
     (hW : IsCyclic ↥W) (hWi : W.relIndex Q = 2) (hP : ¬ IsCyclic ↥P) :
@@ -297,38 +191,12 @@ theorem two_mul_card_inf [Finite G] {P Q W : Subgroup G} (hPQ : P ≤ Q)
   have h3 : W.relIndex P ≠ 1 := by
     intro h
     rw [Subgroup.relIndex_eq_one] at h
-    exact hP (isCyclic_of_le h hW)
-  have h4 : W.relIndex P ≠ 0 := relIndex_ne_zero' W P
+    exact hP (isCyclic_of_le_of_isCyclic h hW)
+  have h4 : W.relIndex P ≠ 0 := relIndex_ne_zero_of_finite' W P
   have h5 : W.relIndex P = 2 := by omega
-  have h6 := card_mul_relIndex_of_le (A := W ⊓ P) (B := P) inf_le_right
+  have h6 := ComponentClassification.AutL2Facts.card_mul_relIndex (A := W ⊓ P) (B := P) inf_le_right
   rw [h1, h5] at h6
   omega
-
-theorem pow_four_eq (g : G) : g ^ 4 = (g * g) * (g * g) := by
-  simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-
-theorem mem_sup_of_commute' {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : G}
-    (hy : y ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hnorm : A ≤ Subgroup.normalizer (B : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      have : a * b * a⁻¹ = b := by rw [hc a ha b hb]; group
-      rwa [this]
-    · intro hb
-      have h1 := hc a ha _ hb
-      have : a * b * a⁻¹ = b := by
-        calc a * b * a⁻¹ = a⁻¹ * (a * (a * b * a⁻¹)) := by group
-          _ = a⁻¹ * ((a * b * a⁻¹) * a) := by rw [h1]
-          _ = b := by group
-      rwa [this] at hb
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hnorm
-  have hy' : y ∈ (↑(A ⊔ B) : Set G) := hy
-  rw [hset] at hy'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hy'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 end Arith
 
@@ -352,7 +220,7 @@ theorem two_mul_card_mul_card_le {G : Type*} [Group G] [Finite G] {S₁ Q V : Su
   have hXp : IsPGroup 2 (↥S₁ ⧸ Q.subgroupOf S₁) :=
     hS₁.of_surjective (QuotientGroup.mk' (Q.subgroupOf S₁)) (QuotientGroup.mk'_surjective _)
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card).1 hXp
-  obtain ⟨g, hgV, hgen⟩ := exists_generator_of_cyclic hV
+  obtain ⟨g, hgV, hgen⟩ := exists_eq_zpowers_of_isCyclic hV
   have hord : orderOf (φ ⟨g, hgV⟩) = Nat.card ↥V := by
     rw [orderOf_injective φ hφ]
     have : orderOf (⟨g, hgV⟩ : ↥V) = orderOf g := Subgroup.orderOf_mk g hgV
@@ -385,9 +253,9 @@ theorem GQ.card_of_normal_maxCyclic {G : Type*} [Group G] [Finite G] {Q : Subgro
     (hWn : ∀ x ∈ Q, ∀ w ∈ W, x * w * x⁻¹ ∈ W) : 2 * Nat.card ↥W = Nat.card ↥Q := by
   obtain ⟨M, hMQ, hMc, hzM, hM4, hMi, hM⟩ := hQ.ex
   have hQM : Nat.card ↥M * 2 = Nat.card ↥Q := by
-    have := card_mul_relIndex_of_le hMQ
+    have := ComponentClassification.AutL2Facts.card_mul_relIndex hMQ
     rwa [hMi] at this
-  obtain ⟨g, hgW, hgen⟩ := exists_generator_of_cyclic hWc
+  obtain ⟨g, hgW, hgen⟩ := exists_eq_zpowers_of_isCyclic hWc
   by_cases hgM : g ∈ M
   · have hWM : W ≤ M := by rw [hgen, Subgroup.zpowers_le]; exact hgM
     have : M = W := hWmax M hWM hMQ hMc
@@ -454,7 +322,7 @@ theorem GQ.card_of_normal_maxCyclic {G : Type*} [Group G] [Finite G] {Q : Subgro
       rcases hy2 y hy with h | h <;> rw [h]
       · simp
       · exact hzz
-    obtain ⟨c, hcM, hcgen⟩ := exists_generator_of_cyclic hMc
+    obtain ⟨c, hcM, hcgen⟩ := exists_eq_zpowers_of_isCyclic hMc
     have hc4 : c ^ 4 = 1 := hM4' c hcM
     have hMcard : Nat.card ↥M = orderOf c := by
       rw [hcgen, Nat.card_zpowers]
@@ -470,10 +338,10 @@ theorem no_cyclic_in_central_prod {G : Type*} [Group G] {z : G} {P₁ P₂ V : S
     (hP₂ : ∀ x ∈ P₂, x ^ (2 ^ (k - 1)) = 1 ∨ x ^ (2 ^ (k - 1)) = z)
     (hV : IsCyclic ↥V) (hVcard : Nat.card ↥V = 2 ^ k) (hVP : V ≤ P₁ ⊔ P₂) (hVP₁ : V ⊓ P₁ = ⊥) :
     False := by
-  obtain ⟨g, hgV, hgen⟩ := exists_generator_of_cyclic hV
+  obtain ⟨g, hgV, hgen⟩ := exists_eq_zpowers_of_isCyclic hV
   have hord : orderOf g = 2 ^ k := by
     rw [← hVcard, hgen, Nat.card_zpowers]
-  obtain ⟨p₁, hp₁, p₂, hp₂, hg⟩ := mem_sup_of_commute' h12 (hVP hgV)
+  obtain ⟨p₁, hp₁, p₂, hp₂, hg⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h12 (hVP hgV)
   have hcomm : p₁ * p₂ = p₂ * p₁ := h12 p₁ hp₁ p₂ hp₂
   have hpow : g ^ (2 ^ (k - 1)) = p₁ ^ (2 ^ (k - 1)) * p₂ ^ (2 ^ (k - 1)) := by
     rw [hg]
@@ -494,18 +362,11 @@ theorem no_cyclic_in_central_prod {G : Type*} [Group G] {z : G} {P₁ P₂ V : S
   have h5 : 2 ^ (k - 1) < 2 ^ k := Nat.pow_lt_pow_right (by norm_num) (by omega)
   omega
 
-theorem cyclic_comm {G : Type*} [Group G] {W : Subgroup G} (hW : IsCyclic ↥W) :
-    ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
-  obtain ⟨g, hg, hgen⟩ := exists_generator_of_cyclic hW
-  rw [hgen]
-  rintro a ⟨i, rfl⟩ b ⟨j, rfl⟩
-  exact (Commute.zpow_zpow_self g i j).eq
-
 theorem GQ.not_isCyclic {G : Type*} [Group G] {Q : Subgroup G} {z : G} (hQ : GQ Q z) :
     ¬ IsCyclic ↥Q := by
   intro hc
   obtain ⟨M, hMQ, hMc, hzM, hM4, hMi, hM⟩ := hQ.ex
-  have hcomm := cyclic_comm hc
+  have hcomm := commute_of_isCyclic hc
   have hne : ∃ x ∈ Q, x ∉ M := by
     by_contra hcon
     push Not at hcon
@@ -513,7 +374,7 @@ theorem GQ.not_isCyclic {G : Type*} [Group G] {Q : Subgroup G} {z : G} (hQ : GQ 
     have h1 : M.relIndex Q = 1 := Subgroup.relIndex_eq_one.2 this
     omega
   obtain ⟨x, hxQ, hxM⟩ := hne
-  obtain ⟨y, hyM, hygen⟩ := exists_generator_of_cyclic hMc
+  obtain ⟨y, hyM, hygen⟩ := exists_eq_zpowers_of_isCyclic hMc
   have hyo : orderOf y = Nat.card ↥M := by rw [hygen, Nat.card_zpowers]
   have hy2 : y * y ≠ 1 := by
     intro h
@@ -533,9 +394,9 @@ theorem GQ.not_isCyclic {G : Type*} [Group G] {Q : Subgroup G} {z : G} (hQ : GQ 
 theorem mem_of_pow_four_eq_one {G : Type*} [Group G] [Finite G] {W V : Subgroup G} (hW : IsCyclic ↥W)
     (hV : V ≤ W) (hV2 : IsPGroup 2 ↥V) (hV4 : 4 ≤ Nat.card ↥V) {w : G} (hw : w ∈ W)
     (hw4 : w ^ 4 = 1) : w ∈ V := by
-  have hVc : IsCyclic ↥V := isCyclic_of_le hV hW
+  have hVc : IsCyclic ↥V := isCyclic_of_le_of_isCyclic hV hW
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card).1 hV2
-  obtain ⟨a, haV, hagen⟩ := exists_generator_of_cyclic hVc
+  obtain ⟨a, haV, hagen⟩ := exists_eq_zpowers_of_isCyclic hVc
   have hao : orderOf a = 2 ^ j := by rw [← hj, hagen, Nat.card_zpowers]
   have hj2 : 2 ≤ j := by
     by_contra hcon
@@ -569,15 +430,6 @@ theorem mem_of_pow_four_eq_one {G : Type*} [Group G] [Finite G] {W V : Subgroup 
   have hwK : w ∈ Subgroup.zpowers c := Subgroup.mem_subgroupOf.1 hwH
   exact (Subgroup.zpowers_le.2 hcV) hwK
 
-theorem mem_sup_of_le_normalizer' {G : Type*} [Group G] {A B : Subgroup G}
-    (hnorm : A ≤ Subgroup.normalizer (B : Set G)) {y : G} (hy : y ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hnorm
-  have hy' : y ∈ (↑(A ⊔ B) : Set G) := hy
-  rw [hset] at hy'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hy'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem commute_of_involution_mem_sup {G : Type*} [Group G] [Finite G] {z u : G}
     {W₁ W₂ V₁ V₂ : Subgroup G} (hz2 : z * z = 1)
     (hW₁c : IsCyclic ↥W₁) (hW₂c : IsCyclic ↥W₂)
@@ -598,7 +450,7 @@ theorem commute_of_involution_mem_sup {G : Type*} [Group G] [Finite G] {z u : G}
       have h1 := hn₁ b⁻¹ (inv_mem hb) _ ha
       have e : b⁻¹ * (b * a * b⁻¹) * b⁻¹⁻¹ = a := by group
       rwa [e] at h1
-  obtain ⟨b, hb, a, ha, hba⟩ := mem_sup_of_le_normalizer' hnorm (sup_comm W₁ W₂ ▸ hu)
+  obtain ⟨b, hb, a, ha, hba⟩ := mem_sup_of_normalizer hnorm (sup_comm W₁ W₂ ▸ hu)
   set w₁ := b * a * b⁻¹ with hw₁
   have hw₁W : w₁ ∈ W₁ := hn₁ b hb a ha
   have huw : u = w₁ * b := by rw [hba, hw₁]; group
@@ -610,7 +462,7 @@ theorem commute_of_involution_mem_sup {G : Type*} [Group G] [Finite G] {z u : G}
     have : ε = w₂ * (w₁ * w₂⁻¹ * w₁⁻¹) := by rw [hε]; group
     rw [this]
     exact mul_mem hw₂W (hn₂ w₁ hw₁W w₂⁻¹ (inv_mem hw₂W))
-  have hεc : ε * w₁ = w₁ * ε := cyclic_comm hW₁c ε hεW₁ w₁ hw₁W
+  have hεc : ε * w₁ = w₁ * ε := commute_of_isCyclic hW₁c ε hεW₁ w₁ hw₁W
   have hu2' : ε * (w₁ * w₁) * (w₂ * w₂) = 1 := by
     have e1 : w₂ * w₁ = ε * w₁ * w₂ := by rw [hε]; group
     calc ε * (w₁ * w₁) * (w₂ * w₂) = ε * w₁ * (w₁ * w₂ * w₂) := by group
@@ -649,7 +501,7 @@ theorem commute_of_involution_mem_sup {G : Type*} [Group G] [Finite G] {z u : G}
   constructor
   · intro c hc
     have h1 : w₁ * c = c * w₁ := hV₂c w₁ hw₁V c hc
-    have h2 : c * w₂ = w₂ * c := cyclic_comm hW₂c c hc w₂ hw₂W
+    have h2 : c * w₂ = w₂ * c := commute_of_isCyclic hW₂c c hc w₂ hw₂W
     rw [huw]
     calc c * (w₁ * w₂) = (c * w₁) * w₂ := by group
       _ = (w₁ * c) * w₂ := by rw [h1]
@@ -657,7 +509,7 @@ theorem commute_of_involution_mem_sup {G : Type*} [Group G] [Finite G] {z u : G}
       _ = w₁ * (w₂ * c) := by rw [h2]
       _ = w₁ * w₂ * c := by group
   · intro c hc
-    have h1 : c * w₁ = w₁ * c := cyclic_comm hW₁c c hc w₁ hw₁W
+    have h1 : c * w₁ = w₁ * c := commute_of_isCyclic hW₁c c hc w₁ hw₁W
     have h2 : w₂ * c = c * w₂ := hV₁c w₂ hw₂V c hc
     rw [huw]
     calc c * (w₁ * w₂) = (c * w₁) * w₂ := by group
@@ -720,7 +572,7 @@ theorem conj_inf_bot {G : Type*} [Group G] {z h : G} {P Q V₁ V : Subgroup G}
 theorem GQ.eight_le_card {G : Type*} [Group G] {Q : Subgroup G} {z : G} (hQ : GQ Q z) :
     8 ≤ Nat.card ↥Q := by
   obtain ⟨M, hMQ, hMc, hzM, hM4, hMi, hM⟩ := hQ.ex
-  have := card_mul_relIndex_of_le hMQ
+  have := ComponentClassification.AutL2Facts.card_mul_relIndex hMQ
   rw [hMi] at this
   omega
 
@@ -754,7 +606,7 @@ theorem four_elems {G : Type*} [Group G] [Finite G] {U : Subgroup G} {z u : G}
 
 theorem cyclic_comap_conj {G : Type*} [Group G] (H : Subgroup G) (hH : IsCyclic ↥H) (g : G) :
     IsCyclic ↥(H.comap (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨a, haH, hgen⟩ := exists_generator_of_cyclic hH
+  obtain ⟨a, haH, hgen⟩ := exists_eq_zpowers_of_isCyclic hH
   have hpow : ∀ k : ℤ, (g⁻¹ * a * g) ^ k = g⁻¹ * a ^ k * g := by
     intro k
     have := map_zpow (MulAut.conj g⁻¹) a k

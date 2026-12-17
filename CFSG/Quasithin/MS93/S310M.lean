@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S310A
 public import CFSG.Quasithin.MS93.S310Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -35,13 +36,6 @@ open scoped commutatorElement
 namespace S310
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
-
-theorem stab_le_normalizer_bSub (h : PUHyp M T L) (δ : Vtx (puAmalgam h.le)) :
-    stab _ δ ≤ Subgroup.normalizer (S5.bSub h.le L δ : Set (puAmalgam h.le).Universal) := by
-  have hLn : (L.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
-  rw [← S5B.bSub_smul h.le hLn, (mem_stab _).1 hg]
 
 theorem exists_setup (h : PUHyp M T L) {F : Type} [Field F]
     {a : ↥(stab (puAmalgam h.le) (baseA _)) →* ↥(StatedSp 2 F)} (ha : Function.Surjective a)
@@ -121,13 +115,13 @@ theorem s310m_of (hcore : S310mCore) : S310m := by
   have hαδ : (puAmalgam h.le).treeGraph.Adj (baseA _) (geo _ (baseA (puAmalgam h.le)) α' 1) :=
     adj_geo_one _ (by omega)
   have hδ : ¬ IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 1) :=
-    (isMVtx_iff_of_adj _ hαδ).1 (isMVtx_baseA _)
+    (isMVtx_iff_of_adj _ hαδ).1 (PU.isMVtx_baseA _)
   have hδα' : (puAmalgam h.le).treeGraph.dist (geo _ (baseA (puAmalgam h.le)) α' 1) α' = 3 := by
     rw [dist_geo_right _ (by omega), hd]
   have hyδ : y ∈ Qv _ (geo _ (baseA (puAmalgam h.le)) α' 1) :=
     zm_le_qv_of_dist_lt _ hα' (by rw [SimpleGraph.dist_comm, hδα', hb]; norm_num) hyZ
   have hyst : y ∈ stab _ (baseA (puAmalgam h.le)) :=
-    qv_le_stab_of_isMVtx _ hyp (isMVtx_baseA _) hαδ hyδ
+    qv_le_stab_of_isMVtx _ hyp (PU.isMVtx_baseA _) hαδ hyδ
   have hy2 : ∃ e : ℕ, y ^ 2 ^ e = 1 := by
     obtain ⟨e, he⟩ := isPGroup_qv _ hyp hδ ⟨y, hyδ⟩
     exact ⟨e, by simpa using congrArg Subtype.val he⟩
@@ -141,7 +135,7 @@ theorem s310m_of (hcore : S310mCore) : S310m := by
     refine iSup_le fun g' => ?_
     rw [← zm_smul]
     have hγ : IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 2) := isMVtx_geo_two _ hyp hb0 hc
-    refine (zm_le_qv_of_dist_lt _ ((isMVtx_smul _ _ _).2 hγ) ?_).trans (qv_le_stab _ _)
+    refine (zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ _ _).2 hγ) ?_).trans (qv_le_stab _ _)
     have hgα : (g' : (puAmalgam h.le).Universal) • baseA (puAmalgam h.le) = baseA _ :=
       (mem_stab _).1 g'.2
     have hαγ : (puAmalgam h.le).treeGraph.dist (baseA _) (geo _ (baseA (puAmalgam h.le)) α' 2) =
@@ -152,13 +146,13 @@ theorem s310m_of (hcore : S310mCore) : S310m := by
           geo _ (baseA (puAmalgam h.le)) α' 2) ((g' : (puAmalgam h.le).Universal) • baseA _) := by
           rw [hgα]
       _ = (puAmalgam h.le).treeGraph.dist (geo _ (baseA (puAmalgam h.le)) α' 2) (baseA _) :=
-          dist_smul _ _ _ _
+          PU.dist_smul _ _ _ _
       _ < critDist (puAmalgam h.le) := by rw [SimpleGraph.dist_comm, hαγ, hb]; norm_num
   have hLA := puTrans_le_stab h.le L (baseA (puAmalgam h.le))
   have hVB : V ⊓ B ≤ stab _ (baseA (puAmalgam h.le)) := inf_le_left.trans hVA
   have hVBn : stab _ (baseA (puAmalgam h.le)) ≤
       Subgroup.normalizer ((V ⊓ B : Subgroup _) : Set _) :=
-    S310.le_normalizer_inf hAV hAB
+    le_normalizer_inf' hAV hAB
   have hyW : ∀ w ∈ V, y * w * y⁻¹ * w⁻¹ ∈ V ⊓ B := by
     intro w hw
     have hwV : y * w * y⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 (hAV hyst) w).1 hw
@@ -167,7 +161,7 @@ theorem s310m_of (hcore : S310mCore) : S310m := by
     have hc1 : ⁅w, y⁆ ∈ ⁅V, ZM _ α'⁆ := Subgroup.commutator_mem_commutator hw hyZ
     have := inv_mem (hcore' hc1)
     rwa [commutatorElement_inv, commutatorElement_def] at this
-  have hcore2 := S310.commutator_le_of_two_elt_baseA h hVA hVB (hLA.trans hAV) (hLA.trans hVBn)
+  have hcore2 := S59.commutator_le_of_elt_baseA h hVA hVB (hLA.trans hAV) (hLA.trans hVBn)
     hyst hy2 hyQ (hVBn hyst) hyW
   exact S310.not_commutator_le_of_nat h ha hnat hcore2
 

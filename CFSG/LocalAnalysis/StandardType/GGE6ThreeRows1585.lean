@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGB36Defs
 public import CFSG.LocalAnalysis.StandardType.GGSixJNotA6CycX
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,7 +32,7 @@ theorem ggE6ThreeI1Rank_of_simultaneousCyclic1585
         (hEelem.1.is_comm.comm (⟨e, he⟩ : E) (⟨y, hyE⟩ : E))
   have hcyc : IsCyclic E :=
     h L J y E labL labJ hL hJ hpair hhL hhJ hy (hEelem.2 y hyE) hyE hcomp hcomm hfix hmark
-  exact le_zpowers_of_isCyclic_of_pow_eq_one Nat.prime_three hcyc hEelem.2 hyE hy
+  exact le_zpowers_of_isCyclic Nat.prime_three hcyc hEelem.2 hyE hy
 
 @[expose] def GGE6ThreeR1Labels1585 (labL labJ : LargeEvenLabel) : Prop :=
   let n := labL.n

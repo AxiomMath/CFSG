@@ -6,6 +6,9 @@ public import Certificates.Kernel.HN1408.TabXCntFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XCentSpec
 import CFSG.Certificates.Kernel.Common.ForallChunks
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Init.Prelude
 
 public section
 
@@ -130,8 +133,8 @@ theorem norm_gen {Et : Nat → Nat} (h : xcNorm Et = true) {l k : Nat} (hl : l <
         (pc (G l) (Et (Nat.succ (Nat.add 8 (Nat.add (Nat.mul 4 l) (Nat.mul 2 k)))))) = true := by
   unfold xcNorm at h
   have h1 := allN_spec h l hl
-  simp only [strictB_app] at h1
-  exact mkA (allN_spec h1 k hk)
+  simp only [CFSG.KS.Raw.strictB_eq] at h1
+  exact SporSch.Pf.band_t (allN_spec h1 k hk)
 
 theorem conj_pair {u c e e' : Equiv.Perm (Fin 1408)} (he : e ∈ nC) (he' : e' ∈ nC)
     (h1 : u * c = e * u) (h2 : c * u = u * e') : u * c * u⁻¹ ∈ nC ∧ u⁻¹ * c * u ∈ nC := by
@@ -167,7 +170,7 @@ theorem norm_nC (hP : Nat.card ↥P1408 = 177408000) :
 
 theorem repC_repT {c : Nat} (hq : fd (CzInv.R c) 0 < 1280) (hq' : fd (CzInv.R c) 1 < 24) :
     RepC (repT CzInv.R c) (CzInv.repE c) := by
-  rw [repT.eq_1, TabX.strictN_eq']
+  rw [repT.eq_1, CFSG.KS.PF.strictN_eqP]
   exact repC_pc (t0P_spec hq).2 (t1P_spec hq').2
 
 theorem good_gen {Et Rc : Nat → Nat} {r : Nat} (h : xcGood Et Rc r = true) :
@@ -177,11 +180,11 @@ theorem good_gen {Et Rc : Nat → Nat} {r : Nat} (h : xcGood Et Rc r = true) :
       commP (pc (G 0) (Et (Nat.add (Nat.add 16 (Nat.mul 5 r)) 3))) (repT Rc (good r)) = true ∧
       commP (pc (G 1) (Et (Nat.add (Nat.add 16 (Nat.mul 5 r)) 4))) (repT Rc (good r)) = true := by
   unfold xcGood at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, f⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, f⟩ := SporSch.Pf.band_t h
   exact ⟨a, b, c, d, f⟩
 
 theorem scan_gen {Et Rc : Nat → Nat} {r : Nat} (h : xcScan Et Rc r = true) :
@@ -189,7 +192,7 @@ theorem scan_gen {Et Rc : Nat → Nat} {r : Nat} (h : xcScan Et Rc r = true) :
       (Et (Nat.add (Nat.add 16 (Nat.mul 5 r)) 1)) (Et (Nat.add (Nat.add 16 (Nat.mul 5 r)) 2))
       (repT Rc (good r))) = true := by
   unfold xcScan at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact h
 
 theorem cutRow_of {Et : Nat → Nat} {K₀ K₁ K₂ R A B : Nat}
@@ -199,8 +202,8 @@ theorem cutRow_of {Et : Nat → Nat} {K₀ K₁ K₂ R A B : Nat}
     (h2 : commB A B K₂ (pt A (pt B 0)) (pt A (pt B 1)) = true) :
     inZ Et R (pt A (pt B 0)) (pt A (pt B 1)) = true := by
   unfold cutRow at h
-  simp only [strictB_app] at h
-  rcases mkIf h with ⟨-, h⟩ | ⟨hf, -⟩
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  rcases bIf_cases h with ⟨-, h⟩ | ⟨hf, -⟩
   · exact h
   · rw [h0, h1, h2] at hf
     exact absurd hf (by decide)
@@ -216,18 +219,16 @@ theorem inZ_of {Et : Nat → Nat} {R g0 g1 : Nat} (h : inZ Et R g0 g1 = true) :
       !(bIf(isBase g0 g1 (pt Zk 0) (pt Zk 1), true,
         isBase g0 g1 (pt Zk (pt R 0)) (pt Zk (pt R 1))))) = true := by
     refine Orb.allN_iff.2 fun k hk => ?_
-    simp only [strictB_app]
+    simp only [CFSG.KS.Raw.strictB_eq]
     obtain ⟨a, b⟩ := hne k hk
     rw [Bool.eq_false_iff.2 a, Bool.eq_false_iff.2 b]
     rfl
   rw [ha] at h
   exact absurd h (by decide)
 
-theorem nC_le' : nC ≤ P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408))) := nC_le
-
 theorem central_eP {k : Nat} (hk : k < 8) : ∀ x ∈ nC, eP k * x = x * eP k := by
   intro x hx
-  refine (commute_of_mem_closure (a := eP k) ?_ hx).symm
+  refine (mul_comm_of_mem_closure (a := eP k) ?_ hx).symm
   intro y hy
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
   rcases hy with rfl | rfl
@@ -253,9 +254,9 @@ theorem hii_rep (hP : Nat.card ↥P1408 = 177408000) {r c : Nat} (hr : r < 6) (h
   have s2 := eP_spec b2
   have hs := scan_gen (Et := E) (Rc := CzInv.R) (scan_all r hr)
   intro g hg hcent
-  have k0 := hcent _ s0.1 (comm_of_commP s0.2 hR g0)
-  have k1 := hcent _ s1.1 (comm_of_commP s1.2 hR g1)
-  have k2 := hcent _ s2.1 (comm_of_commP s2.2 hR g2)
+  have k0 := hcent _ s0.1 (AK.comm_of_commP s0.2 hR g0)
+  have k1 := hcent _ s1.1 (AK.comm_of_commP s1.2 hR g1)
+  have k2 := hcent _ s2.1 (AK.comm_of_commP s2.2 hR g2)
   obtain ⟨i, hi, j, hj, rfl⟩ := (mem_iff hP).1 hg
   have hev : ∀ y (hy : y < 1408), pt (T0 i) (pt (T1 j) y) = ((t0P i * t1P j) ⟨y, hy⟩).val :=
     fun y hy => ev_eq hi hj hy
@@ -302,8 +303,8 @@ theorem ha1_rep (hP : Nat.card ↥P1408 = 177408000) {r c : Nat} (hr : r < 6) (h
   have hu2 : elemW xU2 ∈ P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408))) := by
     rw [← closure_u hP]
     exact subset_closure (by simp)
-  have d1 := decomp_u hP hu1 s3.1 (comm_of_commP (repC_pc repC_u1 s3.2) hR g3)
-  have d2 := decomp_u hP hu2 s4.1 (comm_of_commP (repC_pc repC_u2 s4.2) hR g4)
+  have d1 := decomp_u hP hu1 s3.1 (AK.comm_of_commP (repC_pc repC_u1 s3.2) hR g3)
+  have d2 := decomp_u hP hu2 s4.1 (AK.comm_of_commP (repC_pc repC_u2 s4.2) hR g4)
   have hN : ∀ g ∈ closure ({elemW xU1, elemW xU2} : Set (Equiv.Perm (Fin 1408))), ∀ n ∈ nC,
       g * n * g⁻¹ ∈ nC := by
     rw [closure_u hP]
@@ -327,12 +328,6 @@ theorem foldr_add (g : Nat → Nat) : ∀ (L : List Nat) (s : Nat),
     rw [List.foldr_cons, foldr_add g L s, List.map_cons, List.sum_cons]
     ring
 
-theorem range_sum (g : Nat → Nat) : ∀ n, ((List.range n).map g).sum = ∑ i ∈ Finset.range n, g i
-  | 0 => by simp
-  | n + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, range_sum g n, Finset.sum_range_succ]
-    simp
-
 theorem cntRow_eq (R A s : Nat) :
     cntRow R A s = s + ((Finset.range 24).filter fun j =>
       commB A (T1 j) R (pt A (pt (T1 j) 0)) (pt A (pt (T1 j) 1)) = true).card := by
@@ -341,9 +336,9 @@ theorem cntRow_eq (R A s : Nat) :
       fun j s => s + (if commB A (T1 j) R (pt A (pt (T1 j) 0)) (pt A (pt (T1 j) 1)) = true
         then 1 else 0) := by
     funext j s
-    rw [TabX.strictN_eq']
+    rw [CFSG.KS.PF.strictN_eqP]
     cases commB A (T1 j) R (pt A (pt (T1 j) 0)) (pt A (pt (T1 j) 1)) <;> rfl
-  rw [cntRow.eq_1, Orb.foldN_eq, hf, foldr_add, range_sum, Finset.card_filter]
+  rw [cntRow.eq_1, Orb.foldN_eq, hf, foldr_add, list_sum_range, Finset.card_filter]
 
 theorem czSet_sum (F : Nat → Nat → Bool) : ∀ n, (TabX.czSet T0 T1 F n).card =
     ∑ i ∈ Finset.range n, ((Finset.range 24).filter fun j => F (T0 i) (T1 j) = true).card
@@ -358,8 +353,8 @@ theorem cntC_eq (R : Nat) :
       fun i s => s + ((Finset.range 24).filter fun j =>
         commB (T0 i) (T1 j) R (pt (T0 i) (pt (T1 j) 0)) (pt (T0 i) (pt (T1 j) 1)) = true).card := by
     funext i s
-    rw [TabX.strictN_eq', cntRow_eq]
-  rw [TabX.czCnt_eq, czSet_sum, cntC.eq_1, Orb.foldN_eq, hf, foldr_add, range_sum, zero_add]
+    rw [CFSG.KS.PF.strictN_eqP, cntRow_eq]
+  rw [TabX.czCnt_eq, czSet_sum, cntC.eq_1, Orb.foldN_eq, hf, foldr_add, list_sum_range, zero_add]
 
 theorem card_rep (hP : Nat.card ↥P1408 = 177408000) {c : Nat} (hq : fd (CzInv.R c) 0 < 1280)
     (hq' : fd (CzInv.R c) 1 < 24) :

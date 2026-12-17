@@ -107,12 +107,9 @@ theorem NTwo_map (e : G ≃* G') : (NTwo G).map e.toMonoidHom = NTwo G' :=
   sSup_map_equiv G (fun _ _ N => N.Normal ∧ IsCommProd A4 N)
     (fun _ _ _ _ e _ hN => ⟨hN.1.map e.toMonoidHom e.surjective, hN.2.map e⟩) e
 
-theorem layer_map_equiv (e : G ≃* G') : (layer G).map e.toMonoidHom = layer G' :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
-
 theorem EPlus_map (e : G ≃* G') : (EPlus G).map e.toMonoidHom = EPlus G' := by
   unfold EPlus
-  rw [Subgroup.map_sup, Subgroup.map_sup, NOne_map, NTwo_map, layer_map_equiv]
+  rw [Subgroup.map_sup, Subgroup.map_sup, NOne_map, NTwo_map, SmallF3.Omega.ff_layer_map]
 
 theorem NOne_map_aut (φ : MulAut G) : (NOne G).map φ.toMonoidHom = NOne G := NOne_map φ
 

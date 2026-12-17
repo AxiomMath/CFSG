@@ -7,14 +7,17 @@ import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
 import CFSG.LocalAnalysis.EvenSmallLie.Setup
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.SeitzReduction
 
 open Subgroup CFSG.Open
-open CFSG.ComponentClassification.M12Cover.CyclicKernel
-  (eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two)
 open CFSG.ComponentClassification.PerfectAutomorphisms (hom_eq_id_of_central_displacement)
 
 section TwoSubgroups
@@ -40,7 +43,7 @@ theorem card_le_two_of_card_inf_centralizer_le_two {S : Subgroup X} (hS : IsPGro
     refine ⟨(z : S).2, mem_centralizer_singleton_iff.2 ?_⟩
     exact (congrArg Subtype.val (mem_center_iff.1 z.2 ⟨t, htS⟩)).symm
   rw [hCeq] at hzC
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht hzC with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hzC with h1 | h1
   · exact absurd (Subtype.ext (Subtype.ext h1)) hz
   · have hSC : S ≤ S ⊓ centralizer ({t} : Set X) := fun s hs => by
       refine ⟨hs, mem_centralizer_singleton_iff.2 ?_⟩
@@ -134,7 +137,7 @@ theorem exists_conj_eq_of_forall_card_le_two {K : Subgroup X}
     simpa [MulAut.smul_def, MulAut.conj_apply] using h2
   rw [hSu] at hmem
   refine ⟨k, k.2, ?_⟩
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two huK2 hmem with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements huK2 hmem with h1 | h1
   · exfalso
     have : tK = 1 := by
       calc tK = k⁻¹ * (k * tK * k⁻¹) * k := by group
@@ -149,7 +152,7 @@ section Inheritance
 
 variable {H : Type*} [Group H] [Finite H]
 
-private theorem isQuasisimple_native_of_open {Q : Type*} [Group Q]
+public theorem isQuasisimple_native_of_open {Q : Type*} [Group Q]
     (hQ : CFSG.Open.IsQuasisimple Q) : CFSG.IsQuasisimple Q :=
   ⟨⟨hQ.1⟩, hQ.2,
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
@@ -338,9 +341,9 @@ theorem standardComponentIsStandard_map_oddCore {t : H} (ht : orderOf t = 2) {D 
     rw [mem_normalizer_iff]
     intro x
     constructor
-    · exact fun hx => CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer hh hx
+    · exact fun hx => conj_mem_centralizer_of_mem_normalizer hh hx
     · intro hx
-      have h1 := CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer (inv_mem hh) hx
+      have h1 := conj_mem_centralizer_of_mem_normalizer (inv_mem hh) hx
       rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at h1
   have hNKD : normalizer (K : Set (H ⧸ oddCore H)) ≤ normalizer (Dbar : Set _) := by
     intro h hh
@@ -467,11 +470,6 @@ theorem inheritance_subgroupOf {H : Subgroup G} {t : G} (htH : t ∈ H)
     standardComponentIsStandard_map_oddCore ht' hDt' hDn' hDq' hsyl'⟩
 
 omit [Finite G] in
-theorem mem_centralizer_of_le_centralizer_singleton {X : Subgroup G} {t : G}
-    (hXt : X ≤ centralizer ({t} : Set G)) : t ∈ centralizer (X : Set G) :=
-  mem_centralizer_iff.2 fun _ hx => mem_centralizer_singleton_iff.1 (hXt hx)
-
-omit [Finite G] in
 theorem layer_centralizer_normalized {L X : Subgroup G} {t : G}
     (hLt : centralizer ({t} : Set G) ≤ normalizer (L : Set G)) {c : G}
     (hc : c ∈ centralizer (X : Set G) ⊓ centralizer ({t} : Set G)) {d : G}
@@ -516,7 +514,7 @@ theorem standard_inheritance {L : Subgroup G} (hL : standardComponentIsStandard 
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
   have hDY : D ≤ L ⊓ centralizer (X : Set G) := hD ▸ map_subtype_le _
   refine inheritance_subgroupOf htX ht (hDY.trans inf_le_right)
-    (hDY.trans (inf_le_left.trans (le_centralizer_of_mem_centralizer htC)))
+    (hDY.trans (inf_le_left.trans (le_centralizer_singleton_of_mem htC)))
     (fun c hc d hd => ?_) hDq hsyl
   rw [hD] at hd ⊢
   exact layer_centralizer_normalized

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzF53MNatL2
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem isSec_inf_centralizer_oTwoRes {X Z : Subgroup G} (hZ : IsElemAbelian 2 Z
     have := conj_mem_inf_centralizer_oTwoRes hXN (X.inv_mem hg) hh
     simpa [mul_assoc] using this
   comm := fun x hx y hy => by
-    have h1 := isMulCommutative_subgroup_iff.mp hZ.1 x hx y hy
+    have h1 := wsup_isMulCommutative_iff.mp hZ.1 x hx y hy
     have : x * y * x⁻¹ * y⁻¹ = 1 := by
       rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]; exact h1
     rw [this]; exact Subgroup.one_mem _

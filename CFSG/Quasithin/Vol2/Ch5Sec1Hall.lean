@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Borel
 public import CFSG.Quasithin.Vol2.Ch5LieQuot
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -110,32 +112,6 @@ theorem inf_sup_le_sup_inf {P W E : Subgroup G} (hPW : P ≤ W)
     have := W.mul_mem (W.inv_mem (hPW hp)) hxW
     simpa using this
   exact Subgroup.mul_mem_sup hp ⟨heW, he⟩
-
-theorem inf_eq_bot_of_odd_of_isPGroup {P U : Subgroup G} (hP : IsPGroup 2 P)
-    (hU : Odd (Nat.card U)) : P ⊓ U = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (Subgroup.disjoint_of_coprime_natCard ?_).eq_bot
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp hP
-  rw [hm]
-  exact Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr hU)
-
-theorem isHallTwoPrimeOf_map_conj {U X : Subgroup G} (hU : Lin2.IsHallTwoPrimeOf U X) {y : G}
-    (hy : y ∈ X) : Lin2.IsHallTwoPrimeOf (U.map (MulAut.conj y).toMonoidHom) X := by
-  obtain ⟨hUX, hodd, k, hk⟩ := hU
-  have hinj : Function.Injective (MulAut.conj y).toMonoidHom := (MulAut.conj y).injective
-  have hc : Nat.card (U.map (MulAut.conj y).toMonoidHom) = Nat.card U :=
-    Subgroup.card_map_of_injective hinj
-  have hle : U.map (MulAut.conj y).toMonoidHom ≤ X := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact X.mul_mem (X.mul_mem hy (hUX hu)) (X.inv_mem hy)
-  refine ⟨hle, hc ▸ hodd, k, ?_⟩
-  have h1 := Subgroup.relIndex_mul_card (U.map (MulAut.conj y).toMonoidHom) X
-  have h2 := Subgroup.relIndex_mul_card U X
-  rw [inf_eq_left.mpr hle, hc] at h1
-  rw [inf_eq_left.mpr hUX, hk] at h2
-  have hpos : 0 < Nat.card U := Nat.card_pos
-  rw [← h2] at h1
-  exact Nat.eq_of_mul_eq_mul_right hpos h1
 
 theorem exists_isHallTwoPrimeOf_of_isSolvable {X : Subgroup G} (hX : Group.IsSolvable ↥X) :
     ∃ D : Subgroup G, Lin2.IsHallTwoPrimeOf D X := by
@@ -265,7 +241,7 @@ theorem lemma_5_1_5_two (h : Hyp5_0_1 G T M L n) (h331 : Stmt3_3_1) (hR : L2Rank
   have hWY : W ≤ Y := by
     rw [hW]
     exact sup_le hPY hUY
-  have hPU : P ⊓ U = ⊥ := inf_eq_bot_of_odd_of_isPGroup hP2 hU.2.1
+  have hPU : P ⊓ U = ⊥ := inf_eq_bot_of_two hP2 hU.2.1
   have hoddW : Odd (P.relIndex W) := by
     have := Subgroup.relIndex_mul_relIndex P W Y hPW hWY
     exact hoddY.of_dvd_nat (Dvd.intro _ this)
@@ -284,9 +260,9 @@ theorem lemma_5_1_5_two (h : Hyp5_0_1 G T M L n) (h331 : Stmt3_3_1) (hR : L2Rank
   have hUE' : U ≤ E' := by
     rw [hUx, hE']
     exact Subgroup.map_mono inf_le_right
-  have hPx : P.map (MulAut.conj x).toMonoidHom = P := map_conj_eq_of_mem_normalizer (hYP hxY)
+  have hPx : P.map (MulAut.conj x).toMonoidHom = P := map_conj_eq_of_mem_normalizer' (hYP hxY)
   have hYx : Y.map (MulAut.conj x).toMonoidHom = Y :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hxY)
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hxY)
   have hE'Y : E' ≤ Y := by
     rw [← hYx, hE']
     exact Subgroup.map_mono hEY
@@ -310,12 +286,12 @@ theorem lemma_5_1_5_two (h : Hyp5_0_1 G T M L n) (h331 : Stmt3_3_1) (hR : L2Rank
   obtain ⟨y, hyP, hDy⟩ := exists_mem_conj_of_complements hPB hBN hP2 hoddB inf_le_left hBEP hBE
     hD'.1 hDP hDs
   have hyHM : y ∈ H ⊓ M := hPHM hyP
-  refine ⟨U.map (MulAut.conj y).toMonoidHom, isHallTwoPrimeOf_map_conj hU hyHM, ?_⟩
+  refine ⟨U.map (MulAut.conj y).toMonoidHom, Vol2.Ch11.SecC.isHallTwoPrimeOf_conj hU hyHM, ?_⟩
   obtain ⟨E'', hE''⟩ : ∃ E'' : Subgroup G, E'' = E'.map (MulAut.conj y).toMonoidHom := ⟨_, rfl⟩
   have hBy : Bl.map (MulAut.conj y).toMonoidHom = Bl :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hPB hyP))
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (hPB hyP))
   have hYy : Y.map (MulAut.conj y).toMonoidHom = Y :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hPY hyP))
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (hPY hyP))
   have hD'' : D = Bl ⊓ E'' := by
     rw [hDy, Subgroup.map_inf _ _ _ (hinj y), hBy, hE'']
   have hE''Y : E'' ≤ Y := by

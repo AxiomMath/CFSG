@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearInnerFixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -116,7 +118,7 @@ theorem step142LowerGenHJ_of
   intro G _ _ A c L h ⟨φ⟩
   have hspor := Sec13.sporadicModels131
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 hspor h.toSec13Data
-    (center_eq_bot_of_mulEquiv φ hspor.2.2.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.2.2.2)
     (not_isLThreePi_of_mulEquiv φ Item148PtRes2.not_isoLThreePi_J2)
   exact sSup_autThetaQuot_eq_top_of_inner h hAc
     (sSup_eq_top_of_mulEquiv_J2 Sec4.Sporadic.rank3II_4_15 CFSG.Sporadic.J2.isSimpleGroup_J2 hord

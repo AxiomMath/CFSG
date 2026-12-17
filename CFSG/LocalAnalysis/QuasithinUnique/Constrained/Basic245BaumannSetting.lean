@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBaumann
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatSetting
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -86,7 +92,7 @@ theorem oddOrderSubgroup_top_eq (hLs : IsShort2 L) (hHLR : H = L ⊔ R) (hR2 : I
   apply le_antisymm
   · refine oddOrderSubgroup_le_of_pow_mem fun h _ => ?_
     have hh : (h : G) ∈ L ⊔ R := hHLR ▸ h.2
-    obtain ⟨k, hk⟩ := C1.exists_pow_mem_of_mem_sup hR2 hRN hh
+    obtain ⟨k, hk⟩ := exists_pow_mem hR2 hRN hh
     exact ⟨k, Subgroup.mem_subgroupOf.mpr (by simpa using hk)⟩
   · intro l hl
     set N₀ := oddOrderSubgroup (⊤ : Subgroup ↥H) with hN₀
@@ -131,10 +137,10 @@ theorem exists_natQuotSetting [Fintype F] [CharP F 2] (hF : 2 < Fintype.card F) 
   have hRH : R ≤ H := hmin.1.le
   have hHN : H ≤ normalizer (L : Set G) := by
     rw [hHLR]; exact sup_le Subgroup.le_normalizer hRN
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLs).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLs).trans (Campbell.blockQ_le_self L)
   have hUH : blockU L ≤ H := hUL.trans hLH
   have hH2 : ∀ g ∈ H, ∃ k : ℕ, g ^ 2 ^ k ∈ L := fun g hg =>
-    C1.exists_pow_mem_of_mem_sup hR2 hRN (hHLR ▸ hg)
+    exists_pow_mem hR2 hRN (hHLR ▸ hg)
   have hCent : H ⊓ centralizer (blockU L : Set G) = pCoreOf 2 H :=
     C1.inf_centralizer_blockU_eq hLs hLH hHN hH2
   obtain ⟨ρ, φ, hφs, hφk, hφe, hρL⟩ := exists_rho_phi hF D hHN hHLR hR2 hRH hLH
@@ -142,7 +148,7 @@ theorem exists_natQuotSetting [Fintype F] [CharP F 2] (hF : 2 < Fintype.card F) 
   have hcentV : ∀ y : ↥H, y ∈ centralizer (((blockU L).subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
       (y : G) ∈ pCoreOf 2 H := by
     intro y
-    rw [mem_centralizer_subgroupOf_iff hUH, ← hCent]
+    rw [mem_centralizer_subgroupOf_iff_coe_mem hUH, ← hCent]
     exact ⟨fun hy => ⟨y.2, hy⟩, fun hy => hy.2⟩
   refine ⟨K.subgroupOf H, ρ, φ.comp (Subgroup.subgroupOfEquivOfLe hUH).toMonoidHom, ?_, hρL⟩
   refine
@@ -163,7 +169,7 @@ theorem exists_natQuotSetting [Fintype F] [CharP F 2] (hF : 2 < Fintype.card F) 
       have := Subgroup.map_mono (f := H.subtype) hRY
       rwa [Subgroup.map_subgroupOf_eq_of_le hRH] at this
     have hYH : Y.map H.subtype < H := by
-      refine lt_of_le_of_ne (map_subtype_le_self Y) fun h => ?_
+      refine lt_of_le_of_ne (Subgroup.map_subtype_le Y) fun h => ?_
       apply (lt_top_iff_ne_top.mp hY)
       refine top_unique fun x _ => ?_
       have hx : (x : G) ∈ Y.map H.subtype := by rw [h]; exact x.2
@@ -175,7 +181,7 @@ theorem exists_natQuotSetting [Fintype F] [CharP F 2] (hF : 2 < Fintype.card F) 
   · have hVn : ((blockU L).subgroupOf H).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hUH).mpr fun g hg => C1.mem_normalizer_blockU (hHN hg)
     refine ⟨le_top, top_le_iff.mpr (Subgroup.normalizer_eq_top_iff.mpr hVn), ?_, ?_⟩
-    · refine ⟨GammaExtra.isMulCommutative_iff_forall.mpr fun a ha b hb => ?_, fun x hx => ?_⟩
+    · refine ⟨wsup_isMulCommutative_iff.mpr fun a ha b hb => ?_, fun x hx => ?_⟩
       · exact Subtype.ext ((C1.elemAb2_blockU hLs).1 _ (Subgroup.mem_subgroupOf.mp ha) _
           (Subgroup.mem_subgroupOf.mp hb))
       · exact Subtype.ext (by
@@ -188,20 +194,20 @@ theorem exists_natQuotSetting [Fintype F] [CharP F 2] (hF : 2 < Fintype.card F) 
         obtain ⟨k, hk⟩ := hDpow d d.2
         have hkQ : (((d : ↥H) ^ 2 ^ k : ↥H) : G) ∈ pCoreOf 2 H := (hcentV _).mp hk
         rw [Subgroup.coe_pow] at hkQ
-        obtain ⟨j, hj⟩ := C1.exists_pow_eq_one_of_isPGroup
+        obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one
           (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H) hkQ
         refine ⟨k + j, Subtype.ext (Subtype.ext ?_)⟩
         rw [Subgroup.coe_pow, Subgroup.coe_pow]
         show (((d : ↥H) : G)) ^ 2 ^ (k + j) = 1
         rw [pow_add, pow_mul]
         exact hj
-      have hD₀H : D'.map H.subtype ≤ H := map_subtype_le_self D'
+      have hD₀H : D'.map H.subtype ≤ H := Subgroup.map_subtype_le D'
       have hD₀N : H ≤ normalizer ((D'.map H.subtype : Subgroup G) : Set G) := by
-        rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hD₀H, subgroupOf_map_subtype_self]
+        rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hD₀H, map_subtype_subgroupOf_eq]
         exact hDnormal
       have hD₀2 : IsPGroup 2 (D'.map H.subtype) :=
         hD2.of_equiv (D'.equivMapOfInjective H.subtype H.subtype_injective)
-      have hle := le_pCoreOf_of_normalizes hD₀H hD₀N hD₀2
+      have hle := GroupTheory.le_pCoreOf_of_le_normalizer' hD₀H hD₀N hD₀2
       intro d hd
       exact (hcentV d).mpr (hle ⟨d, hd, rfl⟩)
   · intro A
@@ -223,10 +229,10 @@ theorem exists_natQuotSetting [Fintype F] [CharP F 2] (hF : 2 < Fintype.card F) 
     · intro hv
       have h1 : (Subgroup.subgroupOfEquivOfLe hUH v) ∈ φ.ker := hv
       rw [hφk, D.ker_β, Subgroup.mem_subgroupOf] at h1
-      rw [Subgroup.mem_subgroupOf, mem_centralizer_subgroupOf_iff hLH]
+      rw [Subgroup.mem_subgroupOf, mem_centralizer_subgroupOf_iff_coe_mem hLH]
       exact h1.2
     · intro hv
-      rw [Subgroup.mem_subgroupOf, mem_centralizer_subgroupOf_iff hLH] at hv
+      rw [Subgroup.mem_subgroupOf, mem_centralizer_subgroupOf_iff_coe_mem hLH] at hv
       show (Subgroup.subgroupOfEquivOfLe hUH v) ∈ φ.ker
       rw [hφk, D.ker_β, Subgroup.mem_subgroupOf]
       exact ⟨(Subgroup.subgroupOfEquivOfLe hUH v).2, hv⟩

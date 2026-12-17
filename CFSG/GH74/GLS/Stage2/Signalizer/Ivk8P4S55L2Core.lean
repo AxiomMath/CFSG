@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Step
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Even
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Tr3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,11 +30,11 @@ theorem stepL2_core (hE1 : CrossE1) (hf : Hyp89 p ρ K a) {r : ℕ} (hr : r.Prim
   have hpf : Fact p.Prime := ⟨hf.prime⟩
   obtain ⟨f, hf1, hmod⟩ := hL
   obtain ⟨-, -, -, hq3, F₀, hF₀field, hF₀fin, hcard, ⟨e0⟩⟩ := AutL2Facts.lieModel_psl2_data hmod
-  have : CharP F₀ r := charP_of_card_eq_pow hr hf1 hcard
+  have : CharP F₀ r := ASVolI.burnsideTA11_charP_of_card hr hf1 hcard
   obtain ⟨y, hy⟩ := hf.l2_inner hE1 hr hr2 hrp ⟨f, hf1, hmod⟩
   have hno := hf.no_invariant_of_E1 hE1 hr hr2 hrp ⟨hr, hr2, Or.inl ⟨f, hf1, hmod⟩⟩
   have hcen := center_quot_trivial hf e0
-  have hinj := conj_inj_of_centerless hcen
+  have hinj := conj_injective_of hcen
   have hy1' : y ≠ 1 := by
     rintro rfl
     exact hf.bAutN_ne_one (by rw [hy, map_one])

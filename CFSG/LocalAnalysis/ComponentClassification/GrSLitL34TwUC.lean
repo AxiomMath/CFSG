@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwKleinB
-public import Certificates.Certificate33209
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.L34Tw.Final
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -42,9 +44,9 @@ private theorem V_inv : ∀ c ∈ V, ∀ d, qmulC c d = (0, 0, false) → d ∈ 
 theorem codeSet_ne_UC {X : Subgroup WrE} (hXP : X ≤ Pw) (hN : N0w ≤ X) (hX : GoodX X) :
     codeSet X ≠ UC := by
   intro hUC
-  obtain ⟨t, htP, hcost, htt, hgt', hzt', hcomm56, htg⟩ := Certificates.certificate33209
-  have hg2 : g₅ * g₅ = 1 := sq_g5
-  have hg62 : g₆ * g₆ = 1 := sq_g6
+  obtain ⟨t, htP, hcost, htt, hgt', hzt', hcomm56, htg⟩ := CertificateChecks.KernelLC.L34Tw.facts33209
+  have hg2 : g₅ * g₅ = 1 := CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅
+  have hg62 : g₆ * g₆ = 1 := CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆
   have hzz : (g₅ * g₆) * (g₅ * g₆) = 1 := by
     calc (g₅ * g₆) * (g₅ * g₆) = g₅ * (g₆ * g₅) * g₆ := by group
       _ = g₅ * (g₅ * g₆) * g₆ := by rw [← hcomm56]
@@ -104,7 +106,7 @@ theorem codeSet_ne_UC {X : Subgroup WrE} (hXP : X ≤ Pw) (hN : N0w ≤ X) (hX :
   have hCD : C * D = D * C := by rw [hC, hD]; exact mk_comm _ _ _ _ hzt'.symm hgz'
   have hA1 : A ≠ 1 := fun h => hg1 (by rw [hA] at h; exact congrArg WrE.a h)
   have hBA : B ∉ zpowers A := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers hA2 h with h | h
+    rcases mem_zpowers_involution hA2 h with h | h
     · exact hg1 (by rw [hB] at h; exact congrArg WrE.a h)
     · exact htg (by rw [hA, hB] at h; exact congrArg WrE.b h)
   have hQ : zpowers B ⊔ zpowers A ≤ noSwapA (zpowers g₅) :=
@@ -113,7 +115,7 @@ theorem codeSet_ne_UC {X : Subgroup WrE} (hXP : X ≤ Pw) (hN : N0w ≤ X) (hX :
   have hCQ : C ∉ zpowers B ⊔ zpowers A := fun h => by
     have := (hQ h).2
     rw [hC] at this
-    rcases eq_one_or_eq_of_mem_zpowers hg2 this with h | h
+    rcases mem_zpowers_involution hg2 this with h | h
     · exact ht1 h
     · exact htg h
   have hE8 := isEightGroup_of_three hA2 hB2 hC2 hAB hAC hBC hA1 hBA hCQ

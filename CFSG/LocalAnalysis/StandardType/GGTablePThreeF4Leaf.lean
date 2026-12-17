@@ -10,12 +10,6 @@ namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly
 
-private theorem inLambda2_C_three {n : ℕ} (hn : 1 ≤ n) : LargeEvenInLambda2 ⟨.C, 3, n⟩ := by
-  unfold LargeEvenInLambda2
-  refine ⟨hn, by norm_num, ?_⟩
-  intro h
-  norm_num at h
-
 private theorem tag_rank_of_ggLabelIso_C3 {lab : LargeEvenLabel} {n : ℕ}
     (h : GGLabelIso lab ⟨.C, 3, n⟩) : (lab.tag = .B ∨ lab.tag = .C) ∧ lab.rank = 3 := by
   rcases h with h | h | h | h | h | h | h | h
@@ -27,19 +21,6 @@ private theorem tag_rank_of_ggLabelIso_C3 {lab : LargeEvenLabel} {n : ℕ}
   · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
   · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
   · exact absurd (congrArg LargeEvenLabel.tag h.1) (by simp)
-
-private theorem exists_label_hasLabel_of_marking {J : Type} [Group J] {P : LargeEvenMarkProp J}
-    (h : LargeEvenMarking J P) :
-    ∃ (lab : LargeEvenLabel) (R : Type) (_ : Group R) (I F : Set (MulAut R))
-      (θ : J ⧸ Subgroup.center J ≃* R),
-      LargeEvenInLambda2 lab ∧ P lab R I F θ ∧ GGHasLabel lab (J ⧸ Subgroup.center J) := by
-  obtain ⟨-, lab, hlab, hraw⟩ := h
-  obtain ⟨R, hR, I, F, hQ⟩ := largeEvenRawDatum_exists hraw
-  obtain ⟨-, _, θ, hP⟩ := hQ
-  refine ⟨lab, R, hR, I, F, θ, hlab, hP, ?_⟩
-  refine largeEvenRawDatum_mono (fun R _ I F h => ?_) hraw
-  obtain ⟨-, -, θ', -⟩ := h
-  exact ⟨θ'⟩
 
 section F4LeafCerts
 
@@ -69,7 +50,7 @@ private theorem f4_cell_label_BC
   rcases hcompX with ⟨J', hJ'comp, hJ'ne⟩ | hC3
   · exact absurd (huniq J' hJ'comp) hJ'ne
   · have hlamC := inLambda2_C_three hlabX.1
-    obtain ⟨lab, R, hR, I, F, θ, hlab, hP, hHas⟩ := exists_label_hasLabel_of_marking hmarkJ
+    obtain ⟨lab, R, hR, I, F, θ, hlab, hP, hHas⟩ := uniLeaf_exists_label_of_marking hmarkJ
     have hIso := ggLabelRigidInput_holds lab ⟨.C, 3, labX.n⟩ (↥J ⧸ Subgroup.center ↥J)
       hlab hlamC hHas hC3
     exact ⟨lab, R, hR, I, F, θ, hlab, hP, tag_rank_of_ggLabelIso_C3 hIso⟩

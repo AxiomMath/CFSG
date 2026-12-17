@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrLin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrR2UniConj
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -12,19 +14,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
 section Decomp
-
-theorem mem_iff_of_aut_mem {Y : Type*} [Group Y] [Finite Y] {S : Subgroup Y} {φ : MulAut Y}
-    (hφ : ∀ w ∈ S, φ w ∈ S) (w : Y) : w ∈ S ↔ φ w ∈ S := by
-  refine ⟨hφ w, fun hw => ?_⟩
-  have hle : S.map φ.toMonoidHom ≤ S := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact hφ z hz
-  have heq : S.map φ.toMonoidHom = S :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective φ.injective])
-  rw [← heq] at hw
-  obtain ⟨z, hz, hzw⟩ := hw
-  have : z = w := φ.injective hzw
-  rwa [← this]
 
 variable {p f : ℕ} {K : Type} [Field K] {r ε : ℕ} {h : UnitaryFieldData p f K}
 
@@ -81,7 +70,7 @@ theorem autScalarTorus_hypPSU (h : UnitaryFieldData 2 f K) (hr : 1 ≤ r) (hε :
     exact commutator_mem_hypProjUnitriangular hε hb hc
   · intro α _
     obtain ⟨s, y, d, hy, hα⟩ := exists_aut_decomp_diagonal hr hε hn hq α
-    obtain ⟨j, hj⟩ := exists_pow_two_of_ringEquiv (y : SemiGL (HypIndex r ε) K).right
+    obtain ⟨j, hj⟩ := exists_frob_pow (y : SemiGL (HypIndex r ε) K).right
     refine ⟨hypProj h r ε s, semilinearAutHom h hr hε y, 2 ^ j, hα, fun w => ?_, fun b hb => ?_⟩
     · rw [hS₁]
       exact mem_iff_of_aut_mem (fun w hw => aut_mem_hypProjUnitriangular hr hε hy hw) w

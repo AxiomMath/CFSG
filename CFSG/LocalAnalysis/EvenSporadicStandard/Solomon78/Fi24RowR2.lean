@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi24TwoBCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,17 +13,6 @@ open CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime
 open CFSG.Sporadic.Fi24 (R J JR tR xb jR jR_mem_JR)
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem zpowers_involution_cases {G : Type*} [Group G] {t x : G} (htt : t * t = 1)
-    (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, htt]
-  have hm : m = 2 * (m / 2) + m % 2 := (Int.mul_ediv_add_emod m 2).symm
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left
-    rw [hm, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 section Small
 
@@ -56,11 +47,7 @@ theorem fi24_twoB_centralizer {c : R} (hc : c * c = 1)
       exact h0
     exact (hcent p hpJ hpz).symm
   obtain ⟨-, -, -, -, -, hC⟩ := twoB_facts_checked
-  exact zpowers_involution_cases zR_mul_zR (hC c hc hP)
-
-theorem fi24_ci_r2 {z : R} (hzz : z * z = 1)
-    (hc : ∀ y ∈ JR, y * zR = zR * y → z * y = y * z) : z = 1 ∨ z = zR :=
-  fi24_twoB_centralizer hzz hc
+  exact mem_zpowers_involution zR_mul_zR (hC c hc hP)
 
 theorem fi24_ol_r2 {w : R} (hwJ : w ∉ JR) (hww : w * w = 1) :
     ¬ ∀ y ∈ JR, y * zR = zR * y → y * w = w * y := by

@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.CharacteristicSL2LayerSylow
 public import CFSG.ClassicalInvolution.Asc77.AscSix66Aux
 public import CFSG.ClassicalInvolution.Asc77.AscSixEta
 public import CFSG.ClassicalInvolution.AschTight.Sec19Targets2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,20 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
-
-theorem exists_conjSub_eq_of_isSylow2In [Finite G] {P V₁ V₂ : Subgroup G} (h₁ : IsSylow2In V₁ P)
-    (h₂ : IsSylow2In V₂ P) : ∃ x ∈ P, conjSub x V₁ = V₂ := by
-  obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow (G := ↥P) (AscL62.sylowOfIsSylow2In'' h₁)
-    (AscL62.sylowOfIsSylow2In'' h₂)
-  refine ⟨(x : G), x.2, ?_⟩
-  have hV₁x : conjSub (x : G) V₁ ≤ P := by
-    have := conjSub_mono (n := (x : G)) h₁.1
-    rwa [conjSub_eq_self_of_mem x.2] at this
-  have h1 : (conjSub (x : G) V₁).subgroupOf P = V₂.subgroupOf P := by
-    rw [← conjSub_subgroupOf P x V₁]
-    exact hx
-  have h2 := Subgroup.subgroupOf_inj.mp h1
-  rwa [inf_eq_left.mpr hV₁x, inf_eq_left.mpr h₂.1] at h2
 
 theorem exists_uniqueInvolution (hΩ : HypOmegaGen Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     ∃ z : G, IsUniqueInvolution K z :=
@@ -70,9 +57,9 @@ theorem isQuatSub_of_mem_RSet [Finite G] (hΩ : HypOmegaGen Ω) {R : Subgroup G}
   rcases CFSG.TwoRankLowerBound.Helpers.rank_one_two_group_cyclic_or_quaternion ↥R hRJ.2.1 hrank
     with hcyc | ⟨e, he, hiso⟩
   · exfalso
-    obtain ⟨x, -, hx⟩ := exists_conjSub_eq_of_isSylow2In hRJ hP
+    obtain ⟨x, -, hx⟩ := Thompson.exists_conj_of_isSylow2In hRJ hP
     have hcycP : IsCyclic ↥P := hx ▸ AscL62.isCyclic_conjSub x hcyc
-    exact hPnc ⟨⟨fun a b => Subtype.ext (AscL62.cyclic_comm hcycP a.2 b.2)⟩⟩
+    exact hPnc ⟨⟨fun a b => Subtype.ext (mul_comm_of_isCyclic hcycP a.2 b.2)⟩⟩
   · exact ⟨e - 2, by omega, hiso⟩
 
 theorem eight_le_of_mem_RSet [Finite G] (hΩ : HypOmegaGen Ω) {R : Subgroup G}
@@ -159,3 +146,43 @@ theorem comm_le_oddCore_of_twin [Finite G] (hΩ : HypOmegaGen Ω) {K J : Subgrou
   exact h3 (le_antisymm h2 h1)
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T6.Mu
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem omegaNbr_subset_omegaStarNbr (hΩ : HypOmegaGen Ω) (K : Subgroup G) :
+    omegaNbr Ω K ⊆ omegaStarNbr Ω K := by
+  rintro J ⟨hJ, hJK, R, hR, hRJ, hRN⟩
+  obtain ⟨U, hUR, hUc, hcard⟩ := (Sec6Gen.isQuatSub_of_mem_RSet hΩ hR).exists_cyclic_index_two
+  have hrel : U.relIndex R = 2 := by
+    have h1 := Subgroup.relIndex_mul_card U R
+    rw [inf_eq_left.mpr hUR, hcard] at h1
+    have hU0 : 0 < Nat.card U := Nat.card_pos
+    exact Nat.eq_of_mul_eq_mul_right hU0 h1
+  exact ⟨hJ, hJK, U, ⟨R, hR, hUR, hUc, hrel⟩, hUR.trans hRJ, hUR.trans hRN⟩
+
+end CFSG.ClassicalInvolution.Q3.Q3T6.Mu
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {R : Subgroup G}
+
+public theorem exists_mem_USet_le_gen (hΩ : HypOmegaGen Ω) {J : Subgroup G} (hJ : J ∈ Ω) :
+    ∃ U ∈ USet Ω, U ≤ J := by
+  obtain ⟨R, hR, hRJ, -⟩ := exists_mem_RSet_ge hJ (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup G))
+    bot_le
+  obtain ⟨U, hUR, hc, hcard⟩ := (Sec6Gen.isQuatSub_of_mem_RSet hΩ hR).exists_cyclic_index_two
+  exact ⟨U, mem_USet_of_natCard hJ hRJ hUR hc hcard, hUR.trans hRJ.1⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE

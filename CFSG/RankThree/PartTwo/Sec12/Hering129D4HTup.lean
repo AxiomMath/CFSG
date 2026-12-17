@@ -29,19 +29,14 @@ theorem tup_zero_eq : tup ζ (0 : Exp3) = 1 := by
   funext i
   simp [tup]
 
-theorem tup_add (hζ3 : ζ ^ 3 = 1) (β γ : Exp3) : tup ζ (β + γ) = tup ζ β * tup ζ γ := by
-  funext i
-  simp only [tup, Pi.mul_apply, Pi.add_apply]
-  exact (pow_val_add hζ3 (β i) (γ i)).symm
-
 theorem tup_neg (hζ3 : ζ ^ 3 = 1) (β : Exp3) : tup ζ (-β) = (tup ζ β)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
-  rw [← tup_add hζ3, neg_add_cancel, tup_zero_eq]
+  rw [← LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape.tup_add hζ3, neg_add_cancel, tup_zero_eq]
 
 theorem tup_pow_eq (hζ3 : ζ ^ 3 = 1) (β : Exp3) (k : ℕ) : tup ζ β ^ k = tup ζ (k • β) := by
   induction k with
   | zero => rw [pow_zero, zero_smul, tup_zero_eq]
-  | succ k ih => rw [pow_succ, ih, succ_nsmul, tup_add hζ3]
+  | succ k ih => rw [pow_succ, ih, succ_nsmul, LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape.tup_add hζ3]
 
 theorem pow_val_zpow (hζ3 : ζ ^ 3 = 1) (a : ZMod 3) (z : ℤ) :
     (ζ ^ a.val) ^ z = ζ ^ (a * (z : ZMod 3)).val := by
@@ -54,7 +49,7 @@ theorem pow_val_zpow (hζ3 : ζ ^ 3 = 1) (a : ZMod 3) (z : ℤ) :
 theorem rootDiagUnit_tup_add (hζ3 : ζ ^ 3 = 1) (β γ : Exp3) :
     rootDiagUnit TwistTag.D4.tag (tup ζ (β + γ)) =
       rootDiagUnit TwistTag.D4.tag (tup ζ β) * rootDiagUnit TwistTag.D4.tag (tup ζ γ) := by
-  rw [tup_add hζ3, rootDiagUnit_mul]
+  rw [LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape.tup_add hζ3, rootDiagUnit_mul]
 
 theorem rootDiagUnit_tup_neg (hζ3 : ζ ^ 3 = 1) (β : Exp3) :
     rootDiagUnit TwistTag.D4.tag (tup ζ (-β)) = (rootDiagUnit TwistTag.D4.tag (tup ζ β))⁻¹ := by
@@ -63,7 +58,7 @@ theorem rootDiagUnit_tup_neg (hζ3 : ζ ^ 3 = 1) (β : Exp3) :
 
 theorem rootDiagUnit_tup_pow (hζ3 : ζ ^ 3 = 1) (β : Exp3) (k : ℕ) :
     rootDiagUnit TwistTag.D4.tag (tup ζ β) ^ k = rootDiagUnit TwistTag.D4.tag (tup ζ (k • β)) := by
-  rw [← tup_pow_eq hζ3, rootDiagUnit_pow']
+  rw [← tup_pow_eq hζ3, StandardType.SmallExcC12.rootDiagUnit_pow_eq]
 
 end TupAlg
 

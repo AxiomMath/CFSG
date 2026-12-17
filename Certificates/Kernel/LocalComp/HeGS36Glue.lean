@@ -4,6 +4,8 @@ public import Certificates.Kernel.LocalComp.HeGS36
 public import Certificates.Kernel.LocalComp.HeFixBind
 public import Certificates.Kernel.SporSch.HeT.B2114
 public import CFSG.Certificates.Kernel.L34KSnd.Tab
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -52,7 +54,7 @@ theorem kw {w : List Nat} (hw : ∀ j ∈ w, j < 9) :
     heGSKTab w = unpack 8330 14 (K w) ∧ cn (K w) = true := by
   refine ⟨wordTabS_unpack hid hidA w (fun k hk => parts.1 k (hw k hk)) (fun k hk => ?_),
     canonK_wordTabK hid w fun k hk => parts.1 k (hw k hk)⟩
-  rw [heGSC0Tabs, ofFn_get _ (hw k hk)]
+  rw [heGSC0Tabs, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (hw k hk)]
   exact (CertificateChecks.KernelSporSch.HeB14.C0_word (hw k hk)).1
 
 theorem hw {w : List Nat} (hw : ∀ j ∈ w, j < 9) : hfCTab w = unpack 8330 14 (H w) :=
@@ -60,7 +62,7 @@ theorem hw {w : List Nat} (hw : ∀ j ∈ w, j < 9) : hfCTab w = unpack 8330 14 
 
 theorem pow_eq {p : Nat} (hp : cn p = true) :
     ∀ e, heGS36Pow (unpack 8330 14 p) e = unpack 8330 14 (powK 8330 14 p e)
-  | 0 => by rw [heGS36Pow, idTab_eq, hidA]; rfl
+  | 0 => by rw [heGS36Pow, CFSG.KC.SuzCentreK.idTab_eq_idA, hidA]; rfl
   | e + 1 => by
     rw [heGS36Pow, pow_eq hp e, cmp hp (canonK_powK hid hp e)]
     rfl
@@ -220,7 +222,7 @@ theorem i5Tab : heGSInit[5]!.1 = unpack 8330 14 i5 := by
   have k0 := kw (w := heDWords.getD 0 []) (by decide)
   have e : heGSInit[5]!.1 = comp 8330 (comp 8330 heGSGTab (heGSKTab (heDWords.getD 0 [])))
       (invCand 8330 heGSGTab) := by
-    rw [heGSInit, ofFn_get _ (by decide)]
+    rw [heGSInit, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by decide)]
     rfl
   rw [e, gTab, (invEqK_sound cparts.2.2.2).1, k0.1, cmp parts.2.2.2.2.1 k0.2,
     cmp (cnpc parts.2.2.2.2.1 k0.2) parts.2.2.2.2.2]
@@ -241,7 +243,7 @@ theorem check :
         idTab 8330 := by
   have hE := kE
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at hE
-  have hidT : idTab 8330 = unpack 8330 14 (pidn 8330 14) := by rw [idTab_eq, hidA]
+  have hidT : idTab 8330 = unpack 8330 14 (pidn 8330 14) := by rw [CFSG.KC.SuzCentreK.idTab_eq_idA, hidA]
   refine ⟨?_, ?_, fun p hp => ?_, ?_, ?_⟩
   · rw [cTab, kd1.1, heT1_eq, cmp parts.2.2.1 kd1.2, cmp cnW.1 parts.2.2.1,
       Nat.eq_of_beq_eq_true cparts.1]

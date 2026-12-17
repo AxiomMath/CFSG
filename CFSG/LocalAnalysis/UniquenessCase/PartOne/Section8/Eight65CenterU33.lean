@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25OddA
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Conj
 public import CFSG.LocalAnalysis.ComponentInitial.ParabolicLocalCharacteristicTransfer
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.OuterLie
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -329,8 +330,8 @@ theorem u33_card_centralizer_sylow_three
     have hbridge : (Subgroup.centralizer (Qsub : Set ↥P)).map P.subtype =
         P ⊓ Subgroup.centralizer (CFSG.SignalizerFunctorTheorem.NonLocalExc.Psub :
           Set (Equiv.Perm (Fin 28))) := by
-      have h := CFSG.LocalAnalysis.ComponentInitial.map_centralizer_subgroupOf
-        (G := Equiv.Perm (Fin 28)) (P := P)
+      have h := map_subtype_centralizer_subgroupOf_eq_inf
+        (X := Equiv.Perm (Fin 28)) (H := P)
         (Q := CFSG.SignalizerFunctorTheorem.NonLocalExc.Psub) hPsub_le
       rw [inf_comm] at h
       simpa [Qsub] using h
@@ -391,7 +392,7 @@ theorem u33_centralizer_sylow_three
             rw [himg]
       _ = Nat.card ((Subgroup.centralizer ((P : Subgroup X) : Set X)).map
             e.toMonoidHom) := by
-            rw [CFSG.GF2Type.Smith1979W3.Cert690.map_centralizer_mulEquiv]
+            rw [centralizer_image_mulEquiv]
       _ = Nat.card (Subgroup.centralizer ((P : Subgroup X) : Set X)) := by
             rw [Subgroup.card_map_of_injective e.injective]
   rw [← hcent]

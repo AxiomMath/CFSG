@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityLinear
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,13 +27,13 @@ theorem outerRigid_field_std {k : Type} [Field k] [Finite k] {σ : k ≃+* k} (h
     have hcτ : fieldAut 3 k σ * MulAut.conj g = MulAut.conj g * fieldAut 3 k σ :=
       Subgroup.mem_centralizer_iff.mp (hNC hn) (fieldAut 3 k σ) (Set.mem_singleton _)
     have hconj : MulAut.conj ((fieldAut 3 k σ) g) = MulAut.conj g := by
-      rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv (fieldAut 3 k σ) g, hcτ]
+      rw [← Fischer.mul_conj_mul_inv (fieldAut 3 k σ) g, hcτ]
       group
     have hτg : (fieldAut 3 k σ) g = g :=
       (CFSG.RankThree.PartTwo.KFacts.L34.conj_injective hk) hconj
     have hγg : γ g = g := hf g hτg
     have hconjγ : γ * MulAut.conj g * γ⁻¹ = MulAut.conj g := by
-      rw [CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv γ g, hγg]
+      rw [Fischer.mul_conj_mul_inv γ g, hγg]
     have hcomm : γ * MulAut.conj g = MulAut.conj g * γ := by
       calc γ * MulAut.conj g = (γ * MulAut.conj g * γ⁻¹) * γ := by group
         _ = MulAut.conj g * γ := by rw [hconjγ]

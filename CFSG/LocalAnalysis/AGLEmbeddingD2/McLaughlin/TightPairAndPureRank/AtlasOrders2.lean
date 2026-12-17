@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverThreeRank
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherLinTwo
 public import CFSG.GH74.KGroups.PSLN
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenLinear
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -38,6 +39,6 @@ theorem card_of_isL5Two {X : Type} [Group X] (h : IsL5Two X) : Nat.card X = 9999
   have e2 := CFSG.RankThree.PartTwo.Sec4.Census.pslEquivProjSL 5 (GaloisField 2 1)
   have e3 := CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.slEquivProjSL (n := 5) (by norm_num)
   rw [Nat.card_congr (e1.trans (e2.trans e3.symm)).toEquiv,
-    CFSG.RankThree.PartTwo.Census.card_SL_five_two]
+    card_SL_five_two]
 
 end CFSG.AGLEmbeddingD2.McLaughlin

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Parrott.SpinAction
 public import CFSG.RankThree.GF2n.Parrott.PSp43Model
 public import Certificates.Certificate946007
 public import Mathlib.GroupTheory.SemidirectProduct
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -19,10 +20,6 @@ local notation "P45" => Equiv.Perm (Fin 45)
 local notation "Q45" => QP45.originalSubgroup
 local notation "A45" => QA45.originalSubgroup
 local notation "GL8" => Matrix.GeneralLinearGroup (Fin 8) (ZMod 2)
-
-theorem f45_sq : f45 * f45 = 1 := Certificates.certificate946007.f_sq
-
-theorem f45_inv : f45⁻¹ = f45 := inv_eq_of_mul_eq_one_right f45_sq
 
 theorem f45_conj_x : f45 * x45 * f45 = x45 := by
   have h := (CFSG.Certificates.schreierPermEq_eq_true_iff
@@ -123,13 +120,8 @@ theorem evalW_mem_Q (w : List Bool) : evalW x45 y45 w ∈ Q45 := by
       · simpa [evalW] using Subgroup.mul_mem Q45 x45_mem_Q ih
       · simpa [evalW] using Subgroup.mul_mem Q45 y45_mem_Q ih
 
-theorem psi_s43_eq (i : Fin 45) : psi (s43 i) = tauPerm i := by
-  ext j
-  rw [psi_s43]
-  rfl
-
 theorem psi_xElt : psi U42.xElt = x45 := by
-  rw [show U42.xElt = s43 0 from rfl, psi_s43_eq]
+  rw [show U42.xElt = s43 0 from rfl, CFSG.ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq]
   rfl
 
 theorem psi_yElt : psi U42.yElt = y45 := by
@@ -137,7 +129,7 @@ theorem psi_yElt : psi U42.yElt = y45 := by
   change ((U42.bIdx).map (fun i => psi (s43 i))).prod = _
   rw [U42.bIdx]
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  rw [psi_s43_eq, psi_s43_eq, psi_s43_eq, psi_s43_eq]
+  rw [CFSG.ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq, CFSG.ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq, CFSG.ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq, CFSG.ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq]
   simp [mul_assoc]
 
 theorem coe_psp43EquivP (g : PSp43) : (psp43EquivP g : P45) = psi g := rfl
@@ -156,11 +148,11 @@ theorem psp43EquivP_evalW (w : List Bool) :
   rw [coe_psp43EquivP, CFSG.GH74.KGroups.map_evalW, psi_xElt, psi_yElt]
 
 theorem conj_x_mem_Q : f45 * x45 * f45⁻¹ ∈ Q45 := by
-  rw [f45_inv, f45_conj_x]
+  rw [Quasithin.H13.F431.U42Aut.f45_inv, f45_conj_x]
   exact x45_mem_Q
 
 theorem conj_y_mem_Q : f45 * y45 * f45⁻¹ ∈ Q45 := by
-  rw [f45_inv, f45_conj_y]
+  rw [Quasithin.H13.F431.U42Aut.f45_inv, f45_conj_y]
   exact evalW_mem_Q conjWordY
 
 theorem conj_mem_Q (q : Q45) : f45 * (q : P45) * f45⁻¹ ∈ Q45 := by
@@ -188,13 +180,13 @@ theorem conj_mem_Q (q : Q45) : f45 * (q : P45) * f45⁻¹ ∈ Q45 := by
     change f45 * (f45 * (q : P45) * f45⁻¹) * f45⁻¹ = (q : P45)
     calc f45 * (f45 * (q : P45) * f45⁻¹) * f45⁻¹
         = (f45 * f45) * (q : P45) * (f45⁻¹ * f45⁻¹) := by group
-      _ = (q : P45) := by simp [f45_sq, f45_inv]
+      _ = (q : P45) := by simp [f45_mul_self, Quasithin.H13.F431.U42Aut.f45_inv]
   right_inv q := by
     apply Subtype.ext
     change f45 * (f45 * (q : P45) * f45⁻¹) * f45⁻¹ = (q : P45)
     calc f45 * (f45 * (q : P45) * f45⁻¹) * f45⁻¹
         = (f45 * f45) * (q : P45) * (f45⁻¹ * f45⁻¹) := by group
-      _ = (q : P45) := by simp [f45_sq, f45_inv]
+      _ = (q : P45) := by simp [f45_mul_self, Quasithin.H13.F431.U42Aut.f45_inv]
   map_mul' q r := by
     apply Subtype.ext
     change f45 * ((q : P45) * (r : P45)) * f45⁻¹ =
@@ -210,7 +202,7 @@ theorem alpha_mul_alpha : alpha * alpha = 1 := by
   change f45 * (f45 * (q : P45) * f45⁻¹) * f45⁻¹ = (q : P45)
   calc f45 * (f45 * (q : P45) * f45⁻¹) * f45⁻¹
       = (f45 * f45) * (q : P45) * (f45⁻¹ * f45⁻¹) := by group
-    _ = (q : P45) := by simp [f45_sq, f45_inv]
+    _ = (q : P45) := by simp [f45_mul_self, Quasithin.H13.F431.U42Aut.f45_inv]
 
 inductive C2 : Type
   | e
@@ -284,10 +276,10 @@ theorem fpow_e : fpow C2.e = 1 := rfl
 theorem fpow_t : fpow C2.t = f45 := rfl
 
 theorem fpow_mul_self (b : C2) : fpow b * fpow b = 1 := by
-  cases b <;> simp [fpow, f45_sq]
+  cases b <;> simp [fpow, f45_mul_self]
 
 theorem fpow_inv (b : C2) : (fpow b)⁻¹ = fpow b := by
-  cases b <;> simp [fpow, f45_inv]
+  cases b <;> simp [fpow, Quasithin.H13.F431.U42Aut.f45_inv]
 
 theorem fpow_mul (b c : C2) : fpow (b * c) = fpow b * fpow c := by
   rw [C2.mul_eq]
@@ -299,14 +291,14 @@ theorem fpow_mul (b c : C2) : fpow (b * c) = fpow b * fpow c := by
   | t =>
     cases c with
     | e => change fpow C2.t = fpow C2.t * fpow C2.e; rw [fpow_e, fpow_t]; simp
-    | t => change fpow C2.e = fpow C2.t * fpow C2.t; rw [fpow_e, fpow_t]; simp [f45_sq]
+    | t => change fpow C2.e = fpow C2.t * fpow C2.t; rw [fpow_e, fpow_t]; simp [f45_mul_self]
 
 theorem fpow_mem_A (b : C2) : fpow b ∈ A45 := by
   cases b <;> simp [fpow, f45_mem_A]
 
 theorem alphaHom_apply_coe (b : C2) (q : Q45) :
     ((alphaHom b q : Q45) : P45) = fpow b * (q : P45) * (fpow b)⁻¹ := by
-  cases b <;> simp [alphaHom, alphaFun, fpow, alpha, f45_inv]
+  cases b <;> simp [alphaHom, alphaFun, fpow, alpha, Quasithin.H13.F431.U42Aut.f45_inv]
 
 abbrev QAct : Type := Q45 ⋊[alphaHom] C2
 
@@ -379,24 +371,18 @@ theorem toQA_injective : Function.Injective toQA := by
   · simp [fpow] at hv
     exact SemidirectProduct.ext hv rfl
 
-theorem card_Q45 : Nat.card Q45 = 25920 := by
-  rw [card_group QP45 QP45_ok, QP45_valid.2]
-
-theorem card_A45 : Nat.card A45 = 51840 := by
-  rw [card_group QA45 QA45_ok, QA45_valid.2]
-
 theorem card_QAct : Nat.card QAct = 51840 := by
-  rw [SemidirectProduct.card, card_Q45, card_C2]
+  rw [SemidirectProduct.card, OddStandard.SmallF3.Omega.card_QP45, card_C2]
 
 theorem toQA_bijective : Function.Bijective toQA :=
-  Function.Injective.bijective_of_nat_card_le toQA_injective (by rw [card_A45, card_QAct])
+  Function.Injective.bijective_of_nat_card_le toQA_injective (by rw [card_QA45, card_QAct])
 
 theorem toQA_surjective : Function.Surjective toQA := toQA_bijective.2
 
 @[expose] noncomputable def QAEquiv : QAct ≃* A45 :=
   MulEquiv.ofBijective toQAMonoidHom
     (Function.Surjective.bijective_of_nat_card_le toQA_surjective
-      (by rw [card_QAct, card_A45]))
+      (by rw [card_QAct, card_QA45]))
 
 theorem QAEquiv_apply (p : QAct) : QAEquiv p = toQA p := rfl
 
@@ -438,7 +424,7 @@ theorem conjBeta_xElt : conjBeta U42.xElt = evalW U42.xElt U42.yElt conjWordX :=
   rw [psp43EquivP_xElt]
   have halpha : alpha ⟨x45, x45_mem_Q⟩ = ⟨evalW x45 y45 conjWordX, evalW_mem_Q conjWordX⟩ := by
     apply Subtype.ext
-    rw [alpha_apply, f45_inv, f45_conj_x]
+    rw [alpha_apply, Quasithin.H13.F431.U42Aut.f45_inv, f45_conj_x]
     simp [conjWordX, evalW]
   rw [halpha, MulEquiv.symm_apply_eq, psp43EquivP_evalW]
 
@@ -447,7 +433,7 @@ theorem conjBeta_yElt : conjBeta U42.yElt = evalW U42.xElt U42.yElt conjWordY :=
   rw [psp43EquivP_yElt]
   have halpha : alpha ⟨y45, y45_mem_Q⟩ = ⟨evalW x45 y45 conjWordY, evalW_mem_Q conjWordY⟩ := by
     apply Subtype.ext
-    rw [alpha_apply, f45_inv, f45_conj_y]
+    rw [alpha_apply, Quasithin.H13.F431.U42Aut.f45_inv, f45_conj_y]
   rw [halpha, MulEquiv.symm_apply_eq, psp43EquivP_evalW]
 
 theorem rho_evalW (w : List Bool) :
@@ -699,7 +685,7 @@ def equivProd : SpinExtA ≃ V × A45 where
   right_inv p := by cases p; rfl
 
 theorem card : Nat.card SpinExtA = 2 ^ 8 * 51840 := by
-  rw [Nat.card_congr equivProd, Nat.card_prod, Nat.card_fun, Nat.card_zmod, card_A45]
+  rw [Nat.card_congr equivProd, Nat.card_prod, Nat.card_fun, Nat.card_zmod, card_QA45]
   norm_num
 
 end SpinExtA

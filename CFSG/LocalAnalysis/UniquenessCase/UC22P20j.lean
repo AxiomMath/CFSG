@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.Late.GammaZero
 import CFSG.RankThree.PartTwo.Sec13.Statements
 import CFSG.RankThree.PartTwo.Sec18.Notation
 import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -252,25 +255,6 @@ theorem uc22p20jSplitUnit.N2J_le (hbn : IsBNPair B N S) (hS : uc22p20jSplitUnit 
   rintro x ⟨s, hs, g, hg, u, hu, rfl⟩
   exact hS.conj_le_of_mem_Jset hbn hUY hs hg u hu
 
-theorem uc22p20j_mem_sup_of_le_normalizer {N K : Subgroup X} (hK : K ≤ normalizer (N : Set X)) {x : X}
-    (hx : x ∈ N ⊔ K) : ∃ n ∈ N, ∃ k ∈ K, x = n * k := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, K.one_mem, by simp⟩
-    · exact ⟨1, N.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, N.one_mem, 1, K.one_mem, by simp⟩
-  | mul a b _ _ iha ihb =>
-    obtain ⟨n₁, hn₁, k₁, hk₁, rfl⟩ := iha
-    obtain ⟨n₂, hn₂, k₂, hk₂, rfl⟩ := ihb
-    refine ⟨n₁ * (k₁ * n₂ * k₁⁻¹), N.mul_mem hn₁ ?_, k₁ * k₂, K.mul_mem hk₁ hk₂, by group⟩
-    exact (Subgroup.mem_normalizer_iff.1 (hK hk₁) n₂).1 hn₂
-  | inv a _ ih =>
-    obtain ⟨n, hn, k, hk, rfl⟩ := ih
-    refine ⟨k⁻¹ * n⁻¹ * k⁻¹⁻¹, ?_, k⁻¹, K.inv_mem hk, by group⟩
-    exact (Subgroup.mem_normalizer_iff.1 (hK (K.inv_mem hk)) n⁻¹).1 (N.inv_mem hn)
-
 theorem uc22p20j_N2J_conj (_hS : uc22p20jSplitUnit p B N U) {J : Set (WeylGroup B N)} {b : X} (hb : b ∈ B) :
     ∀ x ∈ uc22p20jN2J B N U J, b * x * b⁻¹ ∈ uc22p20jN2J B N U J := by
   have hBP : ∀ s : WeylGroup B N, b ∈ parabolic B N {s} := fun s =>
@@ -371,7 +355,7 @@ theorem uc22p20j_sandwich_abstract [Finite X] (hbn : IsBNPair B N S) (hS : uc22p
     have hψ : Function.Surjective ψ := by
       intro q
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-      obtain ⟨n, hn, k, hk, hxe⟩ := uc22p20j_mem_sup_of_le_normalizer hBnorm (hPle x.2)
+      obtain ⟨n, hn, k, hk, hxe⟩ := exists_mul_of_sup hBnorm (hPle x.2)
       refine ⟨⟨k, hk⟩, ?_⟩
       show QuotientGroup.mk (Subgroup.inclusion hBP ⟨k, hk⟩) = QuotientGroup.mk x
       rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -419,19 +403,6 @@ theorem uc22p20jSplitUnit.N2J_single_le (hbn : IsBNPair B N S) (hS : uc22p20jSpl
   subst hss
   exact hS.conj_le_of_mem_Jset hbn hUY hs hg u hu
 
-theorem uc22p20j_mem_normalizer_of_conj_le [Finite X] {H : Subgroup X} {g : X}
-    (h : ∀ u ∈ H, g * u * g⁻¹ ∈ H) : g ∈ normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  have hinj : Function.Injective (fun u : H => (⟨g * u * g⁻¹, h u u.2⟩ : H)) := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simpa using this
-  obtain ⟨u, hu⟩ := Finite.surjective_of_injective hinj ⟨g * x * g⁻¹, hx⟩
-  have : g * (u : X) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hu
-  have hux : (u : X) = x := by simpa using this
-  rw [← hux]; exact u.2
 end Unit
 
 section Transport
@@ -489,12 +460,12 @@ theorem uc22p20j_exists_splitUnit {B N : Subgroup Z} [(cartan B N).Normal]
     refine ⟨hUB, ?_, hnormB, hpel, ?_, hUp⟩
     · intro b hb
       have hb' : b ∈ U₀ ⊔ (B ⊓ N) := by rw [hUH]; exact hb
-      obtain ⟨u, hu, h, hh, rfl⟩ := uc22p20j_mem_sup_of_le_normalizer
+      obtain ⟨u, hu, h, hh, rfl⟩ := exists_mul_of_sup
         (inf_le_left.trans hBnorm) hb'
       refine ⟨h, hh, h⁻¹ * u * h, ?_, by group⟩
       simpa using hnormB h⁻¹ (B.inv_mem (Subgroup.mem_inf.1 hh).1) u hu
     · intro g hg
-      have := uc22p20j_mem_normalizer_of_conj_le hg
+      have := mem_normalizer_of_forall hg
       rwa [← hUU₀, hUnorm] at this
   · have : (U₀.subgroupOf B).Normal := hUn
     have : Group.IsSolvable (U₀.subgroupOf B) := by

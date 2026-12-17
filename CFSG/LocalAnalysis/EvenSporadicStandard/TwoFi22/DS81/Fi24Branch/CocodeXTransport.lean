@@ -14,15 +14,12 @@ section Equiv
 
 variable {V W : Type} [CommGroup V] [CommGroup W] (e : V ≃* W)
 
-theorem congrHom_apply_equiv (g : MulAut V) (v : V) : congrHom e g (e v) = e (g v) := by
-  rw [Quasithin.H.congrHom_apply, MulEquiv.symm_apply_apply]
-
 theorem invariant_map {T : Subgroup (MulAut V)} {U : Subgroup V}
     (h : ∀ g ∈ T, ∀ u ∈ U, g u ∈ U) :
     ∀ g ∈ T.map (congrHom e), ∀ w ∈ U.map e.toMonoidHom, g w ∈ U.map e.toMonoidHom := by
   rintro _ ⟨g, hg, rfl⟩ _ ⟨u, hu, rfl⟩
   refine ⟨g u, h g hg u hu, ?_⟩
-  exact (congrHom_apply_equiv e g u).symm
+  exact (LocalAnalysis.UniquenessCase.PartTwo.S18.e_congrHom_apply e g u).symm
 
 theorem conj_invariant_map {T S : Subgroup (MulAut V)}
     (h : ∀ g ∈ T, ∀ s ∈ S, g * s * g⁻¹ ∈ S) :
@@ -58,7 +55,7 @@ theorem HomVanishX.of_map {T P : Subgroup (MulAut V)} {U : Subgroup V}
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨k, hk', rfl⟩
     have e2 : congrHom e a * congrHom e k * (congrHom e a)⁻¹ = congrHom e (a * k * a⁻¹) := by
       rw [map_mul, map_mul, map_inv]
-    rw [e2, hψ', hψ', congrHom_apply_equiv]
+    rw [e2, hψ', hψ', LocalAnalysis.UniquenessCase.PartTwo.S18.e_congrHom_apply]
     exact ⟨(ψ (a * k * a⁻¹))⁻¹ * a (ψ k), h2 a ha k hk', by simp⟩
 
 end Equiv

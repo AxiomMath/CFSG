@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419CoverCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419Spor
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419L3Four
 public import CFSG.Adapters.StatedQuasisimple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -12,8 +15,8 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1419
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.RankThree.PerfectCover
 open CFSG.HardMathSupport.Solomon.Coordinator (SL3EpsOfChar)
 open CFSG.HardMathSupport.Solomon.Coordinator.YS08 (IsL3Kind)
-open CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char
-  (sl_quot_card card_center_transfer card_eq_pow_of_charP center_statedSU_eq sl3Equiv)
+open CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char (sl_quot_card card_eq_pow_of_charP
+  center_statedSU_eq sl3Equiv)
 
 theorem l3u3_exists_sl3 {X : Type} [Group X] (h : catalogIs X l3u3Index) :
     ∃ (H : Type) (_ : Group H), SL3EpsOfChar 2 H ∧ Nonempty (H ⧸ Subgroup.center H ≃* X) := by
@@ -84,18 +87,6 @@ theorem l3u3_exists_sl3 {X : Type} [Group X] (h : catalogIs X l3u3Index) :
       · simp [l3u3Index, onLie, hr] at hi
     | _ => simp [l3u3Index, onLie] at hi
 
-theorem finite_of_sl3EpsOfChar {p : ℕ} {H : Type} [Group H] (hH : SL3EpsOfChar p H) : Finite H := by
-  rcases hH with ⟨K, hF, hfin, -, -, ⟨e⟩⟩ | ⟨K, hF, hfin, q, -, -, -, -, ⟨e⟩⟩
-  · exact Finite.of_equiv _ e.toEquiv.symm
-  · exact Finite.of_equiv _ e.toEquiv.symm
-
-theorem card_mult_zmod (a : ℕ) : Nat.card (Multiplicative (ZMod a)) = a :=
-  (Nat.card_congr Multiplicative.ofAdd.symm).trans (Nat.card_zmod a)
-
-theorem card_prod_zmod (a b : ℕ) :
-    Nat.card (Multiplicative (ZMod a) × Multiplicative (ZMod b)) = a * b := by
-  rw [Nat.card_prod, card_mult_zmod, card_mult_zmod]
-
 theorem not_nine_of_dvd_48 {x : ℕ} (hx : x ∣ 48) : ¬ 9 ∣ x := fun h => by
   have := Nat.dvd_trans h hx
   norm_num at this
@@ -104,7 +95,7 @@ theorem griess_card_dvd_PSL (f : ℕ) :
     Nat.card (CFSG.Blueprint.Multiplier.generic .PSL 3 2 f ×
       CFSG.Blueprint.Multiplier.exceptional .PSL 3 2 f) ∣ 48 := by
   simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional]
-  rw [Nat.card_prod, card_prod_zmod, card_prod_zmod]
+  rw [Nat.card_prod, card_multiplicative_zmod_prod, card_multiplicative_zmod_prod]
   have hg : CFSG.Blueprint.Multiplier.genericOrders .PSL 3 2 f = (Nat.gcd 3 (2 ^ f - 1), 1) := by
     simp [CFSG.Blueprint.Multiplier.genericOrders]
   have he : (CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 3 2 f).1 *
@@ -125,7 +116,7 @@ theorem griess_card_dvd_PSU (j : ℕ) :
     Nat.card (CFSG.Blueprint.Multiplier.generic .PSU 3 2 j ×
       CFSG.Blueprint.Multiplier.exceptional .PSU 3 2 j) ∣ 48 := by
   simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional]
-  rw [Nat.card_prod, card_prod_zmod, card_prod_zmod]
+  rw [Nat.card_prod, card_multiplicative_zmod_prod, card_multiplicative_zmod_prod]
   have hg : CFSG.Blueprint.Multiplier.genericOrders .PSU 3 2 j = (Nat.gcd 3 (2 ^ j + 1), 1) := by
     simp [CFSG.Blueprint.Multiplier.genericOrders]
   have he : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 3 2 j = (1, 1) := by
@@ -187,7 +178,7 @@ theorem i1419CoverL3U3_holds : I1419CoverL3U3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hperf : Group.IsPerfect C := ⟨hC.1⟩
   obtain ⟨H, hH, hsl, ⟨eHL⟩⟩ := l3u3_exists_sl3 hcat
-  have : Finite H := finite_of_sl3EpsOfChar hsl
+  have : Finite H := HardMathSupport.Dickson.Sec6.BM2.finite_of_sl3EpsOfChar hsl
   have hnot9 : ¬ 9 ∣ Nat.card (hopfMultiplier (C ⧸ Subgroup.center C)) := by
     rcases hsl with ⟨K, hF, hfin, hchar, hmod, ⟨e⟩⟩ | ⟨K, hF, hfin, q, hchar, hcardK, hq3, hq2, ⟨e⟩⟩
     · obtain ⟨k, hk1, hkr⟩ := card_eq_pow_of_charP K 2
@@ -201,7 +192,7 @@ theorem i1419CoverL3U3_holds : I1419CoverL3U3 := by
   have hpgrp : IsPGroup 3 (center C) := isPGroup_three_center_of_pPrimeCore_eq_bot hcore
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hpgrp
   have hdvd : Nat.card (center C) ∣ Nat.card (hopfMultiplier (C ⧸ center C)) :=
-    card_center_dvd_hopf hperf
+    EvenBN.UnitaryFiveTwo.card_center_dvd_card_hopfMultiplier_of_perfect hperf
   have hk1 : k ≤ 1 := by
     by_contra h2
     apply hnot9

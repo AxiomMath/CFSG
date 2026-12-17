@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.L32A767f
 public import CFSG.Quasithin.H13.L32A764d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,10 +25,6 @@ theorem mem_normalizer_oTwoUpper_of_forall {X : Subgroup G} {g : G}
   | one => simp
   | mul x y _ _ ihx ihy => simpa [mul_assoc] using (oTwoUpper X).mul_mem ihx ihy
   | inv x _ ih => simpa [mul_assoc] using (oTwoUpper X).inv_mem ih
-
-omit [Finite G] in
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
 
 theorem pCoreOf_L_le_T (h : Hyp147 G T L V) (h13322 : Stmt13_3_2_two) : pCoreOf 2 L ≤ T :=
   (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans le_sup_left)
@@ -60,7 +61,7 @@ theorem pCoreOf_kz_ne_bot (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
     have h2 := hK h1
     rwa [h0] at h2
   have hc := Nat.card_le_card_of_surjective π hπs
-  rw [card_sl24, hKb, Subgroup.card_bot] at hc
+  rw [CFSG.Quasithin.H13.L32A.card_SL_two_F4, hKb, Subgroup.card_bot] at hc
   omega
 
 theorem eq_one_of_mem_dK_of_odd (h : Hyp147 G T L V) (hMod : StmtL32NModule)
@@ -76,7 +77,7 @@ theorem eq_one_of_mem_dK_of_odd (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   have hOT := pCoreOf_kz_le_T h h63
   have hODM : pCoreOf 2 (kz T V) ≤ dK T V ⊓ M := le_inf pCoreOf_kz_le_dK (hOT.trans hTL)
   have hXN : mK T V ⊓ M ≤ Subgroup.normalizer ((dK T V ⊓ M : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_inf_of_mem (mK_le_normalizer_dK hg.1)
+    fun g hg => mem_normalizer_inf_of (mK_le_normalizer_dK hg.1)
       (Subgroup.le_normalizer hg.2)
   have hXY : mK T V ⊓ M ≤ Subgroup.normalizer (Y : Set G) :=
     hXN.trans (normalizer_le_normalizer_oTwoUpper _)
@@ -84,7 +85,7 @@ theorem eq_one_of_mem_dK_of_odd (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   have hKY : kz T V ≤ Subgroup.normalizer (Y : Set G) := by
     intro k hk
     refine mem_normalizer_oTwoUpper_of_forall fun x hx hxo => ?_
-    refine mem_oTwoUpper_of_odd ?_ (by rwa [orderOf_conj_eq])
+    refine mem_oTwoUpper_of_odd ?_ (by rwa [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq])
     have hc : x⁻¹ * k * x⁻¹⁻¹ * k⁻¹ ∈ pCoreOf 2 (kz T V) := (inv_mem hx.1 : x⁻¹ ∈ dK T V).2 k hk
     rw [inv_inv] at hc
     rw [show k * x * k⁻¹ = x * (x⁻¹ * k * x * k⁻¹) by group]
@@ -97,7 +98,7 @@ theorem eq_one_of_mem_dK_of_odd (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     obtain ⟨p, hp, y', hy', rfl⟩ := hw
     obtain ⟨n, hn⟩ := (pCoreOf_isPGroup 2 L) ⟨p, hp⟩
     have hpn : p ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    obtain ⟨y'', hy'', e⟩ := pow_mul_mem_of_le_normalizer (hP hp) hy' (2 ^ n)
+    obtain ⟨y'', hy'', e⟩ := CFSG.pow_mul_mem_of_normalizes (hP hp) hy' (2 ^ n)
     exact ⟨n, by rw [e, hpn, one_mul]; exact hy''⟩
   have hLY : L ≤ Subgroup.normalizer (Y : Set G) := by
     intro l hl
@@ -105,7 +106,7 @@ theorem eq_one_of_mem_dK_of_odd (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     have hc := comm_mem_pCoreOf_L_of_odd h hMod h63 h13322 (inv_mem hx.1) (inv_mem hx.2)
       (by rwa [orderOf_inv]) l hl
     rw [inv_inv] at hc
-    refine hPY (mem_oTwoUpper_of_odd ?_ (by rwa [orderOf_conj_eq]))
+    refine hPY (mem_oTwoUpper_of_odd ?_ (by rwa [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]))
     rw [show l * x * l⁻¹ = x * (x⁻¹ * l * x * l⁻¹) by group]
     exact mul_mem (Subgroup.mem_sup_right (mem_oTwoUpper_of_odd hx hxo))
       (Subgroup.mem_sup_left hc)
@@ -167,7 +168,7 @@ theorem inf_dK_le_T (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_
     rw [this] at hx
     exact hqp.one_lt.ne hx
   have hXN : mK T V ⊓ M ≤ Subgroup.normalizer ((dK T V ⊓ M : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_inf_of_mem (mK_le_normalizer_dK hg.1)
+    fun g hg => mem_normalizer_inf_of (mK_le_normalizer_dK hg.1)
       (Subgroup.le_normalizer hg.2)
   have hDO : dK T V ⊓ M ≤ pCoreOf 2 (mK T V ⊓ M) :=
     le_pCoreOf_of_le_normalizer 2 (inf_le_inf (fun d hd => hd.1) le_rfl) hXN hp

@@ -103,7 +103,7 @@ theorem centralIndex_l3 [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) :
     CentralIndex (projectiveSL 3 K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  have hU : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+  have hU : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   refine centralIndex_of_sylow hU fun x hx hidx => ?_
   obtain ⟨u, hu, rfl⟩ := hx
   obtain ⟨s, hs, hsx⟩ := exists_ne_zero_commute_of_hom (P := projUnitriangular 3 K) (tvHom (K := K)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Monster.GMS.LeechOddSetup
 public import CFSG.Monster.GMS.Facts.Section4Coh
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,7 +49,7 @@ theorem typeSet_zero_conj
     have hpH := (mem_inf_iff_vec I hG hw hY L hpQ).2 (by rw [hpv]; exact hvV)
     have hb1 : bil₀ (L.vec p) (L.vec q₂) = 1 := by
       rw [hpv, CFSG.Sporadic.Co1.Module.bil₀_comm]
-      rcases CFSG.Sporadic.Co1.Module.zmod2_cases (bil₀ (L.vec q₂) v) with h0 | h1
+      rcases zmod2_cases (bil₀ (L.vec q₂) v) with h0 | h1
       · exact absurd h0 hbil
       · exact h1
     have hcomm : ⁅p, q₂⁆ = w := (L.comm_eq_z_iff hpQ h₂.1).2 hb1
@@ -83,7 +86,7 @@ theorem exists_conj_typeSet_zero
   set t₁ := h₀ * t * h₀⁻¹ with ht₁
   have ht₁H : t₁ ∈ Subgroup.centralizer ({b} : Set G) ⊓ Subgroup.centralizer ({x} : Set G) :=
     mul_mem (mul_mem hh₀ ht) (inv_mem hh₀)
-  have ht₁2 : orderOf t₁ = 2 := by rw [ht₁, orderOf_conj_eq]; exact ht2
+  have ht₁2 : orderOf t₁ = 2 := by rw [ht₁, orderOf_conj_aux]; exact ht2
   have ht₁a : IsConj a t₁ := hta.trans (isConj_iff.2 ⟨h₀, rfl⟩)
   by_cases hQ : t₁ ∈ leechQ w
   · exact ⟨h₀, hh₀, S365.mem_typeSet_zero_of_isConj I hG hw L hQ ht₁a⟩

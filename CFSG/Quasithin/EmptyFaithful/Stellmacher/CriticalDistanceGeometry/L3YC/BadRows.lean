@@ -112,7 +112,7 @@ theorem bad_case_rows (h11 : StageLemma14111) (h113 : StageLemma14113) (hQ : qua
       have := isSylowTwoOf_centralizer_conj hSylu (hTS ht'T)
       rwa [hsw'] at this
   refine ⟨c₀, hc₀1, hc₀2, hc₀Q, hLc, hSyl, fun hnn => ?_⟩
-  exact exists_component_row_ne hQ hs hnab h37 h38 h39 h312 (pCoreOf_centralizer_ne_bot hc₀1 hc₀2)
+  exact exists_component_row_ne hQ hs hnab h37 h38 h39 h312 (H13.L32A.pCoreOf_centralizer_ne_bot hc₀1 hc₀2)
     hSyl hLc (lFamily_of_ctx c hSL) hSL hnn
 
 end Stellmacher.CD.L3YC

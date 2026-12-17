@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxProj
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Steps
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -34,8 +37,8 @@ theorem le_sSup_moved {P : Subgroup W} (hP : ⁅P, P⁆ = P) (hPE : P ≤ layer 
       · exact hK.1
   have hEn : layer W ≤ normalizer (D : Set W) := by
     intro e he
-    have h := mem_normalizer_sSup
-      (S := {K : Subgroup W | IsComponent K ∧ ¬ P ≤ centralizer (K : Set W)}) (g := e)
+    have h := mem_normalizer_sSup_of_forall
+      (S := {K : Subgroup W | IsComponent K ∧ ¬ P ≤ centralizer (K : Set W)}) (n := e)
       (fun K hK => layer_le_normalizer hK.1 he)
     exact h
   have hCP : C ≤ centralizer (P : Set W) := by
@@ -45,7 +48,7 @@ theorem le_sSup_moved {P : Subgroup W} (hP : ⁅P, P⁆ = P) (hPE : P ≤ layer 
   rw [← hP, commutator_le]
   intro p₁ hp₁ p₂ hp₂
   have hp₁' : p₁ ∈ D ⊔ C := hEDC ▸ hPE hp₁
-  obtain ⟨d, hd, c, hc, rfl⟩ := Sol76.exists_mul_of_mem_sup_normalizer hCn hp₁'
+  obtain ⟨d, hd, c, hc, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hCn hp₁'
   have hcp : c * p₂ = p₂ * c := ((mem_centralizer_iff.mp (hCP hc)) p₂ hp₂).symm
   have e : ⁅d * c, p₂⁆ = d * (p₂ * d⁻¹ * p₂⁻¹) := by
     rw [commutatorElement_def]
@@ -62,18 +65,6 @@ end Layer
 section Moved
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_oddCoreIn_of_odd {P N : Subgroup G} (hNP : N ≤ P) (hNn : P ≤ normalizer (N : Set G))
-    (hN : Odd (Nat.card N)) : N ≤ oddCoreIn P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn : (N.subgroupOf P).Normal := (normal_subgroupOf_iff_le_normalizer hNP).mpr hNn
-  have hc : Nat.Coprime 2 (Nat.card (N.subgroupOf P)) := by
-    rw [Nat.card_congr (subgroupOfEquivOfLe hNP).toEquiv]
-    exact Nat.coprime_two_left.mpr hN
-  have h : N.subgroupOf P ≤ pPrimeCore 2 ↥P := le_sSup ⟨hn, hc⟩
-  intro x hx
-  exact ⟨⟨x, hNP hx⟩, h (mem_subgroupOf.mpr hx), rfl⟩
 
 theorem commutator_mem_oddCoreIn_of_le {Y M J : Subgroup G} (hM : IsTwoComponentIn M Y)
     (hJ : J ≤ coreActionKernel M) {j m : G} (hj : j ∈ J) (hm : m ∈ M) :
@@ -178,9 +169,9 @@ theorem exists_moved_both {Y P J : Subgroup G} (hPY : P ≤ twoLayerIn Y) (hJY :
       exact Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥Y))
     exact h1.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
   have hn : P ≤ normalizer ((P ⊓ oddCoreIn Y : Subgroup G) : Set G) := by
-    refine fun q hq => mem_normalizer_inf (le_normalizer hq) ?_
+    refine fun q hq => mem_normalizer_inf_of_mem (le_normalizer hq) ?_
     exact Sol76.le_normalizer_oddCoreIn Y (hPY' hq)
-  exact le_oddCoreIn_of_odd inf_le_left hn hodd (mem_inf.mpr ⟨hc, hcO⟩)
+  exact FooteLit.le_oddCoreIn inf_le_left hn hodd (mem_inf.mpr ⟨hc, hcO⟩)
 
 end Moved
 

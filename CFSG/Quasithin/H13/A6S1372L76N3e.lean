@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtSp62Base
 public import CFSG.Quasithin.H13.GoldschmidtI51
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -18,9 +19,9 @@ theorem not_seven_dvd_card_centralizer {X : Type} [Group X]
     ¬ 7 ∣ Nat.card ↥(Subgroup.centralizer ({d} : Set X)) := by
   obtain ⟨φ⟩ := nonempty_mulEquiv_statedSp_of_lieModel hX
   have hd' : orderOf (φ d) = 2 := (MulEquiv.orderOf_eq φ d).trans hd
-  rw [← card_centralizer_map_equiv φ d]
+  rw [← card_centralizer_equiv φ d]
   obtain ⟨i, g, hg⟩ := exists_conj_of_sylow_classes SH_isPGroup SH_index exists_conj_of_mem_SH hd'
-  rw [hg, card_centralizer_conj, centralizer_tH_eq, card_XH]
+  rw [hg, card_centralizer_conj24650, centralizer_tH_eq, card_XH]
   fin_cases i <;> decide
 
 theorem false_of_c3System {G : Type} [Group G] [Finite G]

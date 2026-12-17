@@ -75,9 +75,9 @@ theorem omegaZJ22_le_of_isMax {T R A : Subgroup G} (hA : CFSG.Quasithin.IsMaxEle
 
 theorem pCoreOf_le_of_inClassG {S H : Subgroup G} (hSH : S ≤ H)
     (hG : InClassG ↥S ↥H (Subgroup.inclusion hSH)) : pCoreOf 2 H ≤ S := by
-  rw [← map_pCore]
+  rw [← QuasithinUnique.Setup.Lift.map_pCore_eq_pCoreOf]
   rintro _ ⟨y, hy, rfl⟩
-  obtain ⟨s, hs⟩ := pCore_le_range hG hy
+  obtain ⟨s, hs⟩ := CGT.PushingUp.pCore_le_range hG hy
   rw [← hs]
   exact s.2
 

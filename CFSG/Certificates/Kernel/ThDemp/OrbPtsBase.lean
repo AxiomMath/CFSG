@@ -31,19 +31,14 @@ theorem mem_lgetL : ∀ (l : List (List ℕ)) (i : ℕ) (r : ℕ), r ∈ lgetL l
     obtain ⟨w', hw', hr⟩ := mem_lgetL l i r h
     exact ⟨w', by simp [hw'], hr⟩
 
-theorem regBelow_sound {a r : ℕ} (h : regBelow a r = true) : 0 < a ∧ a < r := by
-  unfold regBelow at h
-  obtain ⟨h1, h2⟩ := Unfold.andB_split h
-  exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2⟩
-
 theorem word_sound (n : ℕ) : ∀ w : List ℕ, List.rec (motive := fun _ => Bool) true
     (fun r _ ih2 => andB (regBelow r n) ih2) w = true → ∀ r ∈ w, 0 < r ∧ r < n
   | [], _ => by simp
   | a :: t, h => by
-    obtain ⟨h3, h4⟩ := Unfold.andB_split h
+    obtain ⟨h3, h4⟩ := Spec.andB_split h
     intro r hr
     rcases List.mem_cons.mp hr with rfl | hr
-    · exact regBelow_sound h3
+    · exact FwdSlp.regBelow_spec h3
     · exact word_sound n t h4 r hr
 
 theorem words_sound (n : ℕ) : ∀ ws : List (List ℕ), List.rec (motive := fun _ => Bool) true
@@ -52,7 +47,7 @@ theorem words_sound (n : ℕ) : ∀ ws : List (List ℕ), List.rec (motive := fu
     ∀ w ∈ ws, ∀ r ∈ w, 0 < r ∧ r < n
   | [], _ => by simp
   | a :: t, h => by
-    obtain ⟨h3, h4⟩ := Unfold.andB_split h
+    obtain ⟨h3, h4⟩ := Spec.andB_split h
     intro w hw
     rcases List.mem_cons.mp hw with rfl | hw
     · exact word_sound n w h3
@@ -67,7 +62,7 @@ theorem exists_word (hJ : RegJ D J) : ∀ w : List ℕ, (∀ r ∈ w, 0 < r ∧ 
   | r :: w, h => by
     obtain ⟨x, hx⟩ := hJ r (h r (by simp)).1 (h r (by simp)).2
     obtain ⟨g, hg⟩ := exists_word hJ w (fun r' hr' => h r' (by simp [hr']))
-    exact ⟨x * g, by rw [mat_mul', hx, hg, List.map_cons, List.prod_cons]⟩
+    exact ⟨x * g, by rw [CFSG.KC.Th.Spec.FwdRel.mat_mul, hx, hg, List.map_cons, List.prod_cons]⟩
 
 theorem wordR_lt (hrm : D.rm = 2 ^ 248 - 1) : ∀ (w : List ℕ) (X : ℕ), X < 2 ^ 1280 →
     wordR D (cR 5) X w < 2 ^ 1280
@@ -75,7 +70,7 @@ theorem wordR_lt (hrm : D.rm = 2 ^ 248 - 1) : ∀ (w : List ℕ) (X : ℕ), X < 
   | r :: w, X, _ => by
     have e : wordR D (cR 5) X (r :: w) = wordR D (cR 5) (mulB (cR 5) D.rm X (D.RB r)) w := by
       change strictN _ _ = _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       rfl
     rw [e]
     refine wordR_lt hrm w _ ?_
@@ -89,7 +84,7 @@ theorem pt_lt (hrm : D.rm = 2 ^ 248 - 1) {i : ℕ} (hw : lgetL O.words i ≠ [])
   rw [e]
   have e2 : wordR D (cR 5) (U0 D) (r :: w) = wordR D (cR 5) (mulB (cR 5) D.rm (U0 D) (D.RB r)) w := by
     change strictN _ _ = _
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     rfl
   rw [e2]
   refine wordR_lt hrm w _ ?_
@@ -149,7 +144,7 @@ theorem orbit_nine :
         obtain ⟨ih1, ih2⟩ := ih p hp (by omega)
         obtain ⟨m, hm⟩ := mem_orbit_iff.mp ih2
         rw [e, hrm, cR_eq]
-        refine ⟨lil_mulB (M' := 𝕄 d⁻¹) (by rw [← hdm]; exact mat_mul_inv d) ih1, ?_⟩
+        refine ⟨lil_mulB (M' := 𝕄 d⁻¹) (by rw [← hdm]; exact CFSG.KC.Th.Spec.FwdRel.mat_mul_inv d) ih1, ?_⟩
         refine mem_orbit_iff.mpr ⟨(⟨d, hd⟩ : C.Dg)⁻¹ * m, ?_⟩
         rw [mul_smul, hm, sp_mulB, ← hdm, ← inv_smul_eq]
         rfl
@@ -162,7 +157,7 @@ theorem orbit_nine :
       obtain ⟨j, hj, G, hG⟩ := hedge q hq' g hg
       rw [hrm, cR_eq] at hG
       have hl := lil_mulB (P := ptAt (qStack D O) q) (N := gen D g) (M' := 𝕄 d⁻¹)
-        (by rw [← hdm]; exact mat_mul_inv d) (hQ' q hq').1
+        (by rw [← hdm]; exact CFSG.KC.Th.Spec.FwdRel.mat_mul_inv d) (hQ' q hq').1
       have e := sp_eq_of_combChk hG hl (hQ' j hj).1
       refine ⟨j, Finset.mem_range.mpr hj, ?_⟩
       change sp (ptAt (qStack D O) j) = d⁻¹ • sp (ptAt (qStack D O) q)
@@ -223,7 +218,7 @@ theorem ncard_fix_nine (x : C.Dg) (hx : 𝕄 (x : J) = pkMat (chainEl D O.x5)) :
         sp (ptAt (qStack D O) k) := hxq
       exact (Act.smul_eq_self_iff _ _).mp h'
     have hlx := lil_mulB (P := ptAt (qStack D O) k) (N := chainEl D O.x5) (M' := 𝕄 (x : J)⁻¹)
-      (by rw [← hx]; exact mat_mul_inv _) (hl k hk')
+      (by rw [← hx]; exact CFSG.KC.Th.Spec.FwdRel.mat_mul_inv _) (hl k hk')
     refine (Act.keyL_eq (hl k hk') hlx ?_)
     rw [sp_mulB, hfx']
   refine (Set.ncard_le_ncard hsub (Set.Finite.image _ (Finset.finite_toSet _))).trans ?_

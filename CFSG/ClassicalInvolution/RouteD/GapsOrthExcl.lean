@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Phan.Standard
 public import CFSG.ClassicalInvolution.Phan.StandardPair
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LinearAlgebra.DesarguesianPlanes.SteinbergRecognition
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -30,16 +31,6 @@ theorem card_Su_three {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
     Nat.card (Phan.Su K p f 3) = (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := by
   obtain ⟨P₃, hP₃⟩ := exists_wittMatrix hK 3
   rw [← Nat.card_congr (conjEquiv P₃ hP₃).toEquiv, card_SU_three hK]
-
-theorem card_SL_three {K : Type} [Field K] [Finite K] :
-    Nat.card SL(3, K) = Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) := by
-  rw [LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num),
-    show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
-
-theorem card_eq_range_mul_ker {G X : Type} [Group G] [Group X] (θ : G →* X) :
-    Nat.card G = Nat.card θ.range * Nat.card θ.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup θ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange θ).toEquiv]
 
 theorem not_linear_and_unitary {K K' X : Type} [Field K] [Finite K] [Field K'] [Finite K']
     {p f : ℕ} [Fact p.Prime] [CharP K' p] [Group X] (hK : Nat.card K = p ^ f)

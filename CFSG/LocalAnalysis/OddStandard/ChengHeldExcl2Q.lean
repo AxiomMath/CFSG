@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl2Gen
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl2Aux
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl2Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +56,7 @@ theorem Q_le_centralizer_W : d.Q ≤ centralizer (K.c.W : Set G) := fun u hu => 
 theorem mem_qwSub_iff {x : G} : x ∈ qwSub K.c ↔ ∃ u ∈ d.Q, ∃ w ∈ K.c.W, x = u * w := by
   refine ⟨fun hx => exists_mul_of_mem_sup_of_le_centralizer K.Q_le_centralizer_W hx, ?_⟩
   rintro ⟨u, hu, w, hw, rfl⟩
-  exact mul_mem (mem_sup_left hu) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hw)
 
 theorem W_le_S : K.c.W ≤ d.S := fun _ hw => hw.1
 
@@ -105,7 +106,7 @@ theorem qw_relIndex_two :
   obtain ⟨y, hy⟩ := K.exists_rep Kind.graph
   obtain ⟨hyX, hyQS, hact⟩ := K.c.rep_mem Kind.graph y hy
   have hyP : y ∈ d.X ⊓ centralizer (K.c.V : Set G) := ⟨hyX, K.graph_mem_centralizer_V hy⟩
-  have hy2 : y * y ∈ qwSub K.c := mem_sup_left (K.c.sq_mem_Q K.hα K.h K.hP K.hQ Kind.graph hyX hact)
+  have hy2 : y * y ∈ qwSub K.c := Subgroup.mem_sup_left (K.c.sq_mem_Q K.hα K.h K.hP K.hQ Kind.graph hyX hact)
   have hBQS := K.qwSub_le_QS
   rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
   refine ⟨⟨y, hyP⟩, fun b => ?_⟩
@@ -131,7 +132,7 @@ theorem qw_relIndex_two :
 
 theorem t_mem_centralizer_V :
     K.c.t ∈ centralizer (K.c.V : Set G) :=
-  K.qwSub_le_centralizer_V (mem_sup_right (K.c.t_mem_W K.h K.hP K.hQ K.hα))
+  K.qwSub_le_centralizer_V (Subgroup.mem_sup_right (K.c.t_mem_W K.h K.hP K.hQ K.hα))
 
 theorem comm_t_of_mem_qwSub {b : G} (hb : b ∈ qwSub K.c) : b * K.c.t = K.c.t * b := by
   obtain ⟨u, hu, w, hw, rfl⟩ := K.mem_qwSub_iff.1 hb
@@ -343,8 +344,8 @@ theorem Q_le_zpowers_t
     rw [orderOf_pow_of_dvd (by norm_num) (by rw [hord8]; norm_num), hord8]
   have hqu : u₀ ^ 4 = d.q := by
     have hcyc : IsCyclic d.Q := d.Q_isCyclic K.h
-    exact eq_of_orderOf_two_of_isCyclic hcyc (pow_mem hu₀Q 4) (d.q_mem_Q K.h) hord2 d.q_ord
-  have hu₀B : u₀ ∈ B := mem_sup_left hu₀Q
+    exact sec64_unique_inv hcyc (pow_mem hu₀Q 4) (d.q_mem_Q K.h) hord2 d.q_ord
+  have hu₀B : u₀ ∈ B := Subgroup.mem_sup_left hu₀Q
   have hb₁ : m * u₀ * m⁻¹ ∈ B := hB'B ▸ ⟨u₀, hu₀B, rfl⟩
   obtain ⟨u₁, hu₁, w₁, hw₁, hbe⟩ := K.mem_qwSub_iff.1 hb₁
   have hw4 : w₁ ^ 4 = 1 := K.c.W_pow_four K.hα K.h K.hP K.hQ w₁ hw₁

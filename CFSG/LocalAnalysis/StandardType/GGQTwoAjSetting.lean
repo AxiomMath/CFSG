@@ -23,7 +23,7 @@ theorem ggQ2_ajOfSetting {G : Type} [Group G] [Finite G] (hP : GGStdSubPrimeInpu
   have hJq : CFSG.Assembly.IsQuasisimple ↥J := hStdSub.1.2.2.2.2.2.1.2.2
   have hJJ : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hJq
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hIDAll.1
+    ggInnerDiagOn_le_normalizer hIDAll.1
   have hcomm : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBsabel.1.is_comm.comm (⟨a, ha⟩ : ↥Bs) ⟨b, hb⟩)
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=

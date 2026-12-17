@@ -39,7 +39,7 @@ theorem comp_fix_baum (hV : ∀ v : V, v ^ 2 = 1) (hF : FiveFive P T M ℰ)
     mem_normalizer_of_le_iSup hF hE (by rw [hF.iSup_eq]; exact hXle hx)
   have hne : ∃ A ∈ 𝒜, ¬ A ≤ centSub (commV E) :=
     exists_not_le_centSub hXdef (not_commV_le_fixV hF hXle hXne hXT hE)
-  have hXst : X ≤ stabSub (commV E) := hXN.trans (normalizer_commV_le_stabSub E)
+  have hXst : X ≤ stabSub (commV E) := hXN.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hXA : ∀ A ∈ 𝒜, A ≤ X := fun A hA => hXdef ▸ le_iSup₂ (f := fun A (_ : A ∈ 𝒜) => A) A hA
   have key : (∃ w ∈ commV E, w ∉ fixV E ∧ w ∈ fixV X) ∧
       ∀ Q : Subgroup (MulAut V), IsPGroup 2 ↥Q →
@@ -77,7 +77,7 @@ theorem baum_le_genD (hV : ∀ v : V, v ^ 2 = 1) (hF : FiveFive P T M ℰ)
   · exact (mem_fixV.mp (hfix (CFSG.Quasithin.fixV_anti hXle hv))) t ht
   · obtain ⟨-, hQ⟩ := comp_fix_baum hV hF hXdef hoff hX2 hXle hXne hXT hE
     obtain ⟨hQN, hres⟩ := hQ Q hQ2 hQP hXQ hfix
-    have htst : t ∈ stabSub (commV E) := (normalizer_commV_le_stabSub E) (hQN ht)
+    have htst : t ∈ stabSub (commV E) := (Quasithin.d321p_normalizer_le_stabSub_commV E) (hQN ht)
     have hmem : resHom (commV E) ⟨t, htst⟩ ∈ autSub Q (commV E) :=
       mem_autSub.mpr ⟨⟨t, htst⟩, ht, rfl⟩
     obtain ⟨x, hxX, hx⟩ := mem_autSub.mp (hres hmem)

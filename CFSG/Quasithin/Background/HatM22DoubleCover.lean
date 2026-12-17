@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.PerfectCentralExtensionUnique
 public import CFSG.Quasithin.Background.SmithB45HM22Cover
+import Certificates.Kernel.MatCC.M22.TabCheck
+import Certificates.Kernel.Multipliers.M22Cov
 
 public section
 
@@ -37,11 +39,11 @@ theorem isCyclic_ker_of_perfect
       (CFSG.Quasithin.HM22.isPresentation_m22)
       CFSG.Sporadic.Recognition.M22Multiplier.m22Comm
       (CFSG.Sporadic.Recognition.M22Multiplier.lift_m22CommWord
-        CFSG.Sporadic.Recognition.M22Multiplier.m22TabCheck_eq_true)
+        CertificateChecks.KernelM22Tab.m22TabCheck_true)
       (N := 12)
       (CFSG.Sporadic.Recognition.M22Multiplier.lift_m22B11
-        CFSG.Sporadic.Recognition.M22Multiplier.m22TabCheck_eq_true)
-      CFSG.Sporadic.Recognition.M22Multiplier.cover_bounds
+        CertificateChecks.KernelM22Tab.m22TabCheck_true)
+      CertificateChecks.KernelM22Cov.bounds
       (by norm_num [CFSG.Sporadic.Mathieu.card_M22]) g hg hgker
   have hle : f.ker ≤ g.ker := by
     intro x hx

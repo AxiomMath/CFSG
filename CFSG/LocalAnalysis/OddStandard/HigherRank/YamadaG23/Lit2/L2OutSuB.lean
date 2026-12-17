@@ -2,17 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Odd
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Subgroup CFSG.Blueprint.Multiplier CFSG.ComponentClassification.HarrisLit.T1.P54
-
-private lemma l2out_pow_eq_one_of_dvd_zmod {a N : ℕ} (h : a ∣ N)
-    (x : Multiplicative (ZMod a)) : x ^ N = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, (ZMod.natCast_eq_zero_iff _ _).mpr h, zero_mul]
 
 theorem l2out_center_surj (hG : GriessNativeTable) {B : Type} [Group B]
     (hq : CFSG.IsQuasisimple B) (hL : CFSG.Blueprint.LieModel (B ⧸ center B) .PSU 4 3 1) :
@@ -38,7 +34,7 @@ theorem l2out_center_dvd_four_cyclic (hG : GriessNativeTable) {B : Type} [Group 
     (hO : CFSG.oddCore B = ⊥) : Nat.card (center B) ∣ 4 ∧ IsCyclic (center B) := by
   obtain ⟨ψ, hψ⟩ := l2out_center_surj hG hq hL
   have hcardP : Nat.card (generic .PSU 4 3 1 × exceptional .PSU 4 3 1) = 36 := by
-    rw [card_generic_prod_exceptional]
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     decide
   have hdvd36 : Nat.card (center B) ∣ 36 := by
     rw [← hcardP]
@@ -94,8 +90,8 @@ theorem l2out_center_dvd_four_cyclic (hG : GriessNativeTable) {B : Type} [Group 
       rw [hb']
       exact map_one ψ
     have hexc : ψ ((1, 1), (d, e)) = 1 := by
-      have hd3 : d ^ 3 = 1 := l2out_pow_eq_one_of_dvd_zmod (by decide) d
-      have he3 : e ^ 3 = 1 := l2out_pow_eq_one_of_dvd_zmod (by decide) e
+      have hd3 : d ^ 3 = 1 := pow_eq_one_of_dvd_zmod (by decide) d
+      have he3 : e ^ 3 = 1 := pow_eq_one_of_dvd_zmod (by decide) e
       let X : generic .PSU 4 3 1 × exceptional .PSU 4 3 1 := ((1, 1), (d, e))
       have h3 : X ^ 3 = 1 := by
         change ((1, 1), (d, e)) ^ 3 = 1

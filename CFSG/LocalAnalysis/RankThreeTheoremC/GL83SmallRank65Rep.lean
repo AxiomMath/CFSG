@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65GLTwo
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,15 +50,6 @@ private theorem gl65rep_comm_of_aut {f : ℕ} (hf : f.Prime) {A : Type*} [Group 
   let _ : Module (ZMod f) (Additive A) := AddCommGroup.zmodModule (n := f) fun x => by
     rw [show x = Additive.ofMul (Additive.toMul x) from rfl, ← ofMul_pow, hexp, ofMul_one]
   exact gl65rep_comm_aux hf hcard hR ρ r s
-
-private theorem gl65rep_closure_comm {G : Type*} [Group G] {S : Set G}
-    (h : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) : ∀ a ∈ closure S, ∀ b ∈ closure S, a * b = b * a := by
-  have h1 : closure S ≤ centralizer S := (closure_le _).2 fun a ha =>
-    mem_centralizer_iff.2 fun b hb => h b hb a ha
-  intro a ha b hb
-  have h2 := h1 ha
-  rw [← centralizer_closure] at h2
-  exact (mem_centralizer_iff.1 h2 b hb).symm
 
 private def gl65rep_commHom {G : Type*} [Group G] (hcl : ∀ a b : G, ⁅a, b⁆ ∈ center G) (v : G) :
     G →* center G :=
@@ -106,7 +100,7 @@ private theorem gl65rep_card_quotient_center_le {G : Type*} [Group G] [Finite G]
     exact Nat.le_of_mul_le_mul_right h4 hpos
   let B : Subgroup G := closure (insert v (center G : Set G))
   have hB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := by
-    refine gl65rep_closure_comm fun a ha b hb => ?_
+    refine GroupTheory.TwoWeights.closure_comm fun a ha b hb => ?_
     rcases ha with rfl | ha <;> rcases hb with rfl | hb
     · rfl
     · exact mem_center_iff.1 hb _
@@ -122,7 +116,7 @@ private theorem gl65rep_card_quotient_center_le {G : Type*} [Group G] [Finite G]
   have hvw : v * w = w * v := (gl65rep_mem_ker_commHom hcl v w).1 hwK
   let A : Subgroup G := closure (insert w (insert v (center G : Set G)))
   have hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-    refine gl65rep_closure_comm fun a ha b hb => ?_
+    refine GroupTheory.TwoWeights.closure_comm fun a ha b hb => ?_
     rcases ha with rfl | rfl | ha <;> rcases hb with rfl | rfl | hb
     · rfl
     · exact hvw.symm
@@ -169,16 +163,9 @@ private theorem gl65rep_card_quotient_center_le {G : Type*} [Group G] [Finite G]
   have : c ≤ 2 := (Nat.pow_le_pow_iff_right hf1).1 hAcard
   omega
 
-private theorem gl65rep_aut_mem_center {G : Type*} [Group G] (φ : MulAut G) {z : G}
-    (hz : z ∈ center G) : φ z ∈ center G := by
-  rw [mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨h, rfl⟩ := φ.surjective g
-  rw [← map_mul, ← map_mul, hz h]
-
 private def gl65rep_centerAut {G : Type*} [Group G] (φ : MulAut G) : MulAut (center G) where
-  toFun z := ⟨φ z, gl65rep_aut_mem_center φ z.2⟩
-  invFun z := ⟨φ.symm z, gl65rep_aut_mem_center φ.symm z.2⟩
+  toFun z := ⟨φ z, mulAut_mem_center φ z.2⟩
+  invFun z := ⟨φ.symm z, mulAut_mem_center φ.symm z.2⟩
   left_inv z := Subtype.ext (φ.symm_apply_apply z)
   right_inv z := Subtype.ext (φ.apply_symm_apply z)
   map_mul' x y := Subtype.ext (map_mul φ (x : G) (y : G))
@@ -273,25 +260,6 @@ private def gl65rep_conjAct {X : Type*} [Group X] (D R : Subgroup X)
     (hRD : R ≤ normalizer (D : Set X)) : R →* MulAut D :=
   MonoidHom.mk' (fun r => gl65rep_conjAut D r (hRD r.2)) fun a b =>
     MulEquiv.ext fun d => Subtype.ext <| by simp [gl65rep_conjAut, mul_assoc]
-
-private theorem gl65rep_card_comm_le {X : Type*} [Group X] [Finite X] {f : ℕ} (hf : f.Prime)
-    {D : Subgroup X} (hD : IsPGroup f D) (hexp : ∀ d ∈ D, d ^ f = 1)
-    (hrk : CFSG.Open.pRank f D ≤ 2) (E : Subgroup D) (hE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) :
-    Nat.card E ≤ f ^ 2 := by
-  have : Fact f.Prime := ⟨hf⟩
-  have hel : IsElemAbelian f E :=
-    ⟨⟨⟨fun a b => Subtype.ext (hE a a.2 b b.2)⟩⟩, fun x _ => Subtype.ext (hexp x x.2)⟩
-  have hel' : IsElemAbelian f (E.map D.subtype) :=
-    CFSG.SectionRank.isElemAbelian_map hel D.subtype
-  have hED : E.map D.subtype ≤ D := by
-    rintro _ ⟨x, -, rfl⟩
-    exact x.2
-  have hcard : Nat.card (E.map D.subtype) = Nat.card E :=
-    Subgroup.card_map_of_injective Subtype.val_injective
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (hD.to_le hED)
-  have hk2 : k ≤ 2 := (CFSG.SectionRank.le_pRank hf.one_lt hED hel' hk).trans hrk
-  rw [← hcard, hk]
-  exact Nat.pow_le_pow_right hf.pos hk2
 
 theorem gl65_commutator_le_centralizer_of_exponent {X : Type} [Group X] [Finite X] {f : ℕ}
     (hf : f.Prime) (hf2 : f ≠ 2) (hf3 : f ≠ 3) {D R : Subgroup X} (hD : IsPGroup f D)

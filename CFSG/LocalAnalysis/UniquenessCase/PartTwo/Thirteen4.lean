@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Thirteen2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Thirteen4Q
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Thirteen4a
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -94,7 +97,7 @@ theorem s13_engine (D : Data G) (hS : Setting13 D) (hSig : SigmaStd D) (hThin : 
       have hinner : ∀ J : Subgroup (Bar2 D.M), CFSG.IsComponent J →
           y ∈ J ⊔ Subgroup.centralizer (J : Set (Bar2 D.M)) := by
         intro J hJ
-        obtain ⟨K, hK, rfl⟩ := s13_exists_calC_of_component D.M hJ
+        obtain ⟨K, hK, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
         exact s13_barImage_le_sup_centralizer (s13_le_of_mem_calC hK) (hall K hK) hy
       exact s13_mem_Ep_of_inner hns hp1 hr hrk ⟨1, by rw [pow_one]; exact hyr⟩ hinner
     exact s13_engine_case_centralizer D hS hSig hp hr hr2 hYM hY hg hN hYE hS0
@@ -124,7 +127,7 @@ theorem s13_step (D : Data G) (hS : Setting13 D) (hSig : SigmaStd D)
     (hno : Even n → ∀ r : ℕ, r.Prime → r ∣ 2 ^ s - 1 →
       ∀ K ∈ calC D.M, ¬ (IsL2 (Bar2 K) r ∨ IsSz (Bar2 K) r)) : False := by
   obtain ⟨r, hr, hrd⟩ := s13_exists_prime_dvd hs1
-  have h7 : 7 ≤ r := s13_seven_le_of_dvd hs hr hrd
+  have h7 : 7 ≤ r := seven_le_of_prime_dvd_two_pow_sub_one hs hr hrd
   have hrX : r ∣ Nat.card (Bar2 L) := s13_dvd_card_of_isL2_or_isSz hLn hsn hr hrd
   obtain ⟨X, hXL, hXc⟩ := s13_exists_subgroup_of_dvd_card_bar hr hrX
   have huniq := hS.hyp131.uniq L hL n hLn s hs hsn r hr hrd X hXL hXc
@@ -133,8 +136,8 @@ theorem s13_step (D : Data G) (hS : Setting13 D) (hSig : SigmaStd D)
   obtain ⟨hall, hnu⟩ := s13_inner_all D hS h133 hL hLn hs hsn hr hrd hXL hXc hg hY
     (fun hev K hK => hno hev r hr hrd K hK)
   have hYc : Nat.card ↥(X.map (MulAut.conj g).toMonoidHom) = r :=
-    (s13_card_map_conj X g).trans hXc
-  have hN := s13_normalizer_map_conj_le g huniq.1
+    (card_map_mulAutConj X g).trans hXc
+  have hN := normalizer_map_conj_le g huniq.1
   exact s13_engine D hS hSig hThin hCyc hrk3 hr h7 hY hYc hg hN hall hnu
 
 theorem s13_claim_odd (D : Data G) (hS : Setting13 D)
@@ -154,7 +157,7 @@ theorem s13_claim_all (D : Data G) (hS : Setting13 D)
   obtain ⟨s, hs, hs1, hsn⟩ := s13_exists_odd_divisor hpow
   refine s13_step D hS hSig hThin hCyc hrk3 h133 hL hLn hs hs1 hsn ?_
   intro _ r hr hrd K hK hshape
-  have h7 : 7 ≤ r := s13_seven_le_of_dvd hs hr hrd
+  have h7 : 7 ≤ r := seven_le_of_prime_dvd_two_pow_sub_one hs hr hrd
   have hr2 : r ≠ 2 := by omega
   exact s13_not_isPowTwo_of_prime hr hr2 (hnoOdd K hK r hshape (hr.odd_of_ne_two hr2))
 

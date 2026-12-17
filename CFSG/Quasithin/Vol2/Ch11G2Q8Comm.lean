@@ -62,9 +62,6 @@ theorem g2Act_x0 (w : Ix3 → F) :
     Sum.elim_inl, Sum.elim_inr, Matrix.head_cons, Matrix.tail_cons]
   congr 1 <;> funext k <;> fin_cases k <;> simp [CharTwo.sub_eq_add]
 
-theorem exists_third (i j : Fin 3) : ∃ k : Fin 3, k ≠ i ∧ k ≠ j := by
-  fin_cases i <;> fin_cases j <;> decide
-
 theorem commutant_cayley (T : (Ix3 → F) →+ (Ix3 → F))
     (hT : ∀ (g : ↥(cayleyGroup F)) (x : Ix3 → F), T (g2Act g x) = g2Act g (T x)) :
     ∃ c : F, ∀ x, T x = c • x := by
@@ -90,14 +87,14 @@ theorem commutant_cayley (T : (Ix3 → F) →+ (Ix3 → F))
     simpa [Pi.single_apply, hij, Ne.symm hij] using h
   have hA0 : ∀ i j, i ≠ j → T (eu j 1) (.inr i) = 0 := by
     intro i j hij
-    obtain ⟨k, hki, hkj⟩ := exists_third i j
+    obtain ⟨k, hki, hkj⟩ := Wreathed.ConditionalFirstFourierRows.exists_third i j
     have h1 := congrFun (hA i j hij 1) (.inr j)
     have h2 := congrFun (hA i k (Ne.symm hki) 1) (.inr j)
     simp [Ne.symm hkj] at h1 h2
     rw [← h1, h2]
   have hB0 : ∀ i j, i ≠ j → T (ev i 1) (.inl j) = 0 := by
     intro i j hij
-    obtain ⟨k, hki, hkj⟩ := exists_third i j
+    obtain ⟨k, hki, hkj⟩ := Wreathed.ConditionalFirstFourierRows.exists_third i j
     have h1 := congrFun (hB i j hij 1) (.inl i)
     have h2 := congrFun (hB k j hkj 1) (.inl i)
     simp [Ne.symm hki] at h1 h2
@@ -114,7 +111,7 @@ theorem commutant_cayley (T : (Ix3 → F) →+ (Ix3 → F))
     intro j j'
     by_cases hjj : j = j'
     · rw [hjj]
-    obtain ⟨i, hij, hij'⟩ := exists_third j j'
+    obtain ⟨i, hij, hij'⟩ := Wreathed.ConditionalFirstFourierRows.exists_third j j'
     have h1 := congrFun (hA' i j hij 1) (.inl i)
     have h2 := congrFun (hA' i j' hij' 1) (.inl i)
     simp at h1 h2
@@ -123,7 +120,7 @@ theorem commutant_cayley (T : (Ix3 → F) →+ (Ix3 → F))
     intro i i'
     by_cases hii : i = i'
     · rw [hii]
-    obtain ⟨j, hji, hji'⟩ := exists_third i i'
+    obtain ⟨j, hji, hji'⟩ := Wreathed.ConditionalFirstFourierRows.exists_third i i'
     have h1 := congrFun (hB' i j (Ne.symm hji) 1) (.inr j)
     have h2 := congrFun (hB' i' j (Ne.symm hji') 1) (.inr j)
     simp at h1 h2
@@ -132,11 +129,11 @@ theorem commutant_cayley (T : (Ix3 → F) →+ (Ix3 → F))
   set d := T (ev 0 1) (.inr 0) with hddef
   have hu : ∀ i t, T (eu i t) = eu i (t * c) := by
     intro i t
-    obtain ⟨j, hji, -⟩ := exists_third i i
+    obtain ⟨j, hji, -⟩ := Wreathed.ConditionalFirstFourierRows.exists_third i i
     rw [hA' i j (Ne.symm hji) t, hcu j 0]
   have hv : ∀ j t, T (ev j t) = ev j (t * d) := by
     intro j t
-    obtain ⟨i, hij, -⟩ := exists_third j j
+    obtain ⟨i, hij, -⟩ := Wreathed.ConditionalFirstFourierRows.exists_third j j
     rw [hB' i j hij t, hcv i 0]
   have hcd : c = d := by
     have h := hT (g2X ![1, 0, 0]) (ev 0 1)

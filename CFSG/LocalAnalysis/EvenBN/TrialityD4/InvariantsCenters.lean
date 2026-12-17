@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Invariants
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,7 +27,7 @@ theorem comm_D_F (b : d.Γ₀) (c e : d.Γ) (f g : d.Γ₀) (c' e' : d.Γ) (f' g
   have h1 : ⁅d.x₂ b * d.x₃ c * (d.x₄ e * d.x₅ f * d.x₆ g), d.x₃ c'⁆ = d.x₆ (d.tr (c' * e)) := by
     have hy : d.x₅ f * d.x₆ g ∈ d.Y := mul_mem (d.x₅_mem_Y f) (d.x₆_mem_Y g)
     have hwc : ⁅d.x₄ e * d.x₅ f * d.x₆ g, d.x₃ c'⁆ = d.x₆ (d.tr (c' * e)) := by
-      rw [← commutatorElement_inv, mul_assoc, commutatorElement_mul_right_conj, d.comm₃₄,
+      rw [← commutatorElement_inv, mul_assoc, commutatorElement_mul_right', d.comm₃₄,
         d.comm_eq_one_of_M_Y (d.F_le_M (d.x₃_mem_F c')) hy, mul_one, mul_inv_cancel, mul_one,
         d.x₆_inv]
     have h23 : ⁅d.x₂ b * d.x₃ c, d.x₃ c'⁆ = 1 := by
@@ -32,24 +36,24 @@ theorem comm_D_F (b : d.Γ₀) (c e : d.Γ) (f g : d.Γ₀) (c' e' : d.Γ) (f' g
         commutatorElement_eq_one_iff_commute.2 (d.commute₂₃ b c')]
       group
     rw [commutatorElement_mul_left_eq_conj_mul, hwc, h23, mul_one,
-      mul_mul_inv_eq_of_commute ((mem_centralizer_iff.1 (d.S_le_centralizer_V
+      twDec_conj_eq_of_commute ((mem_centralizer_iff.1 (d.S_le_centralizer_V
         (mul_mem (d.U₂_le_S (d.x₂_mem_U₂ b)) (d.U₃_le_S (d.x₃_mem_U₃ c)))) _ (d.x₆_mem_V _)).symm)]
   have hV : ⁅d.x₂ b * d.x₃ c * (d.x₄ e * d.x₅ f * d.x₆ g),
       d.x₄ e' * d.x₅ f' * d.x₆ g'⁆ ∈ d.V := by
     rw [d.comm_D_W b c hw e' f' g']
     exact d.x₆_mem_V _
-  rw [commutatorElement_mul_right_conj, h1, mul_mul_inv_eq_of_commute
+  rw [commutatorElement_mul_right', h1, twDec_conj_eq_of_commute
     ((mem_centralizer_iff.1 (d.S_le_centralizer_V (d.U₃_le_S (d.x₃_mem_U₃ c'))) _ hV).symm),
     d.comm_D_W b c hw e' f' g', d.x₆_add, d.x₆_add, d.x₆_add]
 
 theorem comm_x₂_W (b : d.Γ₀) (e : d.Γ) (f g : d.Γ₀) :
     ⁅d.x₂ b, d.x₄ e * d.x₅ f * d.x₆ g⁆ = d.x₆ (b * f) := by
   have h25 : ⁅d.x₂ b, d.x₅ f * d.x₆ g⁆ = d.x₆ (b * f) := by
-    rw [commutatorElement_mul_right_conj, d.comm₂₅,
+    rw [commutatorElement_mul_right', d.comm₂₅,
       commutatorElement_eq_one_iff_commute.2 (d.commute₂₆ b g), mul_one, mul_inv_cancel, mul_one]
-  rw [mul_assoc, commutatorElement_mul_right_conj, h25,
+  rw [mul_assoc, commutatorElement_mul_right', h25,
     commutatorElement_eq_one_iff_commute.2 (d.commute₂₄ b e), one_mul,
-    mul_mul_inv_eq_of_commute (d.commute₄₆ e _)]
+    twDec_conj_eq_of_commute (d.commute₄₆ e _)]
 
 theorem comm_D_D_formula (b : d.Γ₀) (c e : d.Γ) (f g b' : d.Γ₀) (c' e' : d.Γ) (f' g' : d.Γ₀) :
     ⁅d.x₂ b * d.x₃ c * (d.x₄ e * d.x₅ f * d.x₆ g),
@@ -66,13 +70,13 @@ theorem comm_D_D_formula (b : d.Γ₀) (c e : d.Γ) (f g b' : d.Γ₀) (c' e' : 
         commutatorElement_eq_one_iff_commute.2 (commute_of_add d.x₂_add b b')]
       group
     rw [commutatorElement_mul_left_eq_conj_mul, hwc, h23, mul_one,
-      mul_mul_inv_eq_of_commute ((mem_centralizer_iff.1 (d.S_le_centralizer_V
+      twDec_conj_eq_of_commute ((mem_centralizer_iff.1 (d.S_le_centralizer_V
         (mul_mem (d.U₂_le_S (d.x₂_mem_U₂ b)) (d.U₃_le_S (d.x₃_mem_U₃ c)))) _ (d.x₆_mem_V _)).symm)]
   have hV : ⁅d.x₂ b * d.x₃ c * (d.x₄ e * d.x₅ f * d.x₆ g),
       d.x₃ c' * (d.x₄ e' * d.x₅ f' * d.x₆ g')⁆ ∈ d.V := by
     rw [d.comm_D_F]
     exact d.x₆_mem_V _
-  rw [mul_assoc (d.x₂ b'), commutatorElement_mul_right_conj, h2, mul_mul_inv_eq_of_commute
+  rw [mul_assoc (d.x₂ b'), commutatorElement_mul_right', h2, twDec_conj_eq_of_commute
     ((mem_centralizer_iff.1 (d.S_le_centralizer_V (d.U₂_le_S (d.x₂_mem_U₂ b'))) _ hV).symm),
     d.comm_D_F, ← d.x₆_add]
 
@@ -89,14 +93,14 @@ theorem comm_S_W {s : X} (hs : s ∈ d.S) (e : d.Γ) (f g : d.Γ₀) :
   have hn : d.x₄ (d.nfc s).2.2.2.1 * d.x₅ (d.nfc s).2.2.2.2.1 * d.x₆ (d.nfc s).2.2.2.2.2 ∈ d.W :=
     mul_mem (mul_mem (d.x₄_mem_W _) (d.x₅_mem_W _)) (d.x₆_mem_W _)
   have h1 : ⁅d.x₁ (d.nfc s).1, d.x₄ e * d.x₅ f * d.x₆ g⁆ = d.x₅ (d.tr ((d.nfc s).1 * e)) := by
-    rw [mul_assoc, commutatorElement_mul_right_conj, d.comm₁₄,
-      commutatorElement_mul_right_conj,
+    rw [mul_assoc, commutatorElement_mul_right', d.comm₁₄,
+      commutatorElement_mul_right',
       commutatorElement_eq_one_iff_commute.2 (d.commute₁₅ _ f),
       commutatorElement_eq_one_iff_commute.2 (d.commute₁₆ _ g)]
     group
   conv_lhs => rw [d.eq_nf_of_mem_S hs]
   rw [commutatorElement_mul_left_eq_conj_mul, d.comm_D_W _ _ hn, h1,
-    mul_mul_inv_eq_of_commute (d.commute₁₆ _ _)]
+    twDec_conj_eq_of_commute (d.commute₁₆ _ _)]
 
 theorem x₆_mul_x₅_eq_one_iff {A B : d.Γ₀} : d.x₆ A * d.x₅ B = 1 ↔ A = 0 ∧ B = 0 := by
   constructor
@@ -174,8 +178,8 @@ theorem exists_of_le_W {Z₀ T : Subgroup X} (hZW : Z₀ ≤ d.W) (hZ : q ^ 2 < 
       exact ⟨z, by rw [← hψ, hz, toAdd_ofAdd]⟩
     · rintro ⟨z, rfl⟩
       exact ⟨z, rfl⟩
-  have hcardZ := card_eq_card_range_mul_card_ker ψ
-  rw [← card_toAddSubgroup'_eq] at hcardZ
+  have hcardZ := GLTheoremA.CatB.card_eq_range_mul_ker ψ
+  rw [← card_toAdd] at hcardZ
   have hker : Nat.card ψ.ker ≤ q := by
     calc Nat.card ψ.ker ≤ Nat.card d.Γ₀ := by
           refine Nat.card_le_card_of_injective (fun z => (d.nfc (z : X)).2.2.2.2.2)
@@ -358,7 +362,7 @@ theorem mul_eq_zero_of_comm₁₂_mem_W {a : d.Γ} {b : d.Γ₀} (h : ⁅d.x₁ 
 
 theorem comm_x₂_mem_W_of_comm_mem_W {t n : X} {b : d.Γ₀} (ht : t ∈ d.S) (hn : n ∈ d.F)
     (h : ⁅t, d.x₂ b * n⁆ ∈ d.W) : ⁅t, d.x₂ b⁆ ∈ d.W := by
-  rw [commutatorElement_mul_right_conj] at h
+  rw [commutatorElement_mul_right'] at h
   exact (mul_mem_cancel_right ((mem_normalizer_iff.1 (d.S_le_normalizer_W
     (d.U₂_le_S (d.x₂_mem_U₂ b))) _).1 (d.commutator_S_F (commutator_mem_commutator ht hn)))).1 h
 
@@ -402,7 +406,7 @@ theorem mem_M_of_commute_M {t z : X} (ht : t ∈ d.S) (hz : z ∈ d.M) (ha : (d.
       (d.x₄ (d.nfc t).2.2.2.1 * d.x₅ (d.nfc t).2.2.2.2.1 * d.x₆ (d.nfc t).2.2.2.2.2))) := by
     conv_lhs => rw [d.eq_nf_of_mem_S ht]
     group
-  rw [ht', commutatorElement_mul_right_conj,
+  rw [ht', commutatorElement_mul_right',
     commutatorElement_eq_one_iff_commute.2 (commute_of_add d.x₁_add _ _), one_mul] at h1
   have h2 : ⁅d.x₁ (d.nfc z).1, d.x₂ (d.nfc t).2.1 * (d.x₃ (d.nfc t).2.2.1 *
       (d.x₄ (d.nfc t).2.2.2.1 * d.x₅ (d.nfc t).2.2.2.2.1 * d.x₆ (d.nfc t).2.2.2.2.2))⁆ ∈ d.W := by
@@ -544,7 +548,7 @@ theorem card_le_of_le_F_of_not_le_W {Z₀ T : Subgroup X} (hZF : Z₀ ≤ d.F) (
         change Multiplicative.ofAdd (d.nfc ((t : X) * t')).1 = _
         rw [d.nfc_fst_mul (hTS t.2) (hTS t'.2)]
         rfl }
-  have hcard := card_eq_card_range_mul_card_ker φ
+  have hcard := GLTheoremA.CatB.card_eq_range_mul_ker φ
   have hrange : Nat.card φ.range ≤ q := by
     have hfix : ∀ y : φ.range, d.σ (Multiplicative.toAdd (y : Multiplicative d.Γ) /
         (d.nfc z₀).2.2.1) = Multiplicative.toAdd (y : Multiplicative d.Γ) / (d.nfc z₀).2.2.1 := by
@@ -648,7 +652,7 @@ theorem le_W_of_large_centralizer {Z₀ T : Subgroup X} (hZS : Z₀ ≤ d.S)
   · exact hFcase hF hZ hTS hTZ hT
   exfalso
   obtain ⟨z, hzZ, hzF⟩ := Set.not_subset.1 hF
-  rcases le_or_le_of_forall_mem_or_mem (E := Z₀) (A := d.D) (B := d.M) (fun z hz =>
+  rcases le_or_le_of_forall_mem_or (K := Z₀) (A := d.D) (B := d.M) (fun z hz =>
     d.mem_D_or_mem_M_of_mul_self_mem_W (hZS hz) (by rw [hZ2 z hz]; exact one_mem _)) with hD | hM
   · have hb : (d.nfc z).2.1 ≠ 0 := fun h => hzF (d.mem_F_of_mem_D_of_nfc_snd (hD hzZ) h)
     exact absurd (d.card_le_of_commute_D_of_ne hTS (hD hzZ) hb fun t ht => hTZ t ht z hzZ)

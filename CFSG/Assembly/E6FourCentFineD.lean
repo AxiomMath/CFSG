@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.E6FourFineComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTypeA
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -42,10 +43,10 @@ theorem e6Four_D4_fine {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup Tag.E
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one
       Nat.prime_five hap h1
   have hpL : ((5 : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne
+    famComp_natCast_ne_zero_of_ringChar_ne
       Nat.prime_five hℓp
   have hTp : rootDiagUnit Tag.E6 a ^ 5 = 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hE6 := e6FixDNAll_proved
   obtain ⟨v, hv, hρ'⟩ := S.d4_pinnedT_of_prime Nat.prime_five hpL facts_E6 kacCount_E6_four
     (by decide) (by decide)

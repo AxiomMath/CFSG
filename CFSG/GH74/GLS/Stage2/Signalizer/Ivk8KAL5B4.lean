@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL5Out
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAProjFix
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,12 +59,12 @@ theorem kaL5B4_exists_frame (hK : ringChar F ≠ 2) {B : GL (Fin 5) F} (hB : B *
   have hDd : (D : Matrix (Fin 5) (Fin 5) F) = kaL5B4Mat F := by
     rw [hD, kaL5B4Mat]
     ext a c
-    rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, h4, map_smul, Module.Basis.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, h4, map_smul, Module.Basis.repr_self,
+      smul_apply, Finsupp.single_apply, diagonal_apply]
     by_cases hac : a = c
     · subst hac
       simp
-    · simp [hac, Ne.symm hac]
+    · simp [hac]
   refine ⟨P, ?_⟩
   have hDe : D = kaL5B4GL F := Units.ext hDd
   rw [← hDe, ← hPD]
@@ -343,13 +344,13 @@ theorem kaL5B4_normalizes (h2 : (2 : F) ≠ 0) :
 
 theorem kaL5B4_perfect : ⁅(kaL5B4Phi F).range, (kaL5B4Phi F).range⁆ = (kaL5B4Phi F).range := by
   have hP : Group.IsPerfect SL(4, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
     Group.isPerfect_def.mp hP]
 
 theorem kaL5B4_quasisimple : CFSG.IsQuasisimple SL(4, F) := by
   have hperf : Group.IsPerfect SL(4, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := F) (n := 4) (by omega)
       (Or.inl (by norm_num))
@@ -371,52 +372,6 @@ end Struct
 section Fix
 
 variable {F : Type} [Field F]
-
-theorem kaL5B4_fix_scalar {n : ℕ} (A : GL (Fin n) F) (g : SL(n, F))
-    (h : conjAut n F A (proj n F g) = proj n F g) :
-    ∃ μ : F, (g : Matrix (Fin n) (Fin n) F) =
-      μ • (A.val * (g : Matrix (Fin n) (Fin n) F) * A⁻¹.val) := by
-  rw [conjAut_proj, proj_eq_proj_iff] at h
-  obtain ⟨c, -, hc⟩ := mem_scalars.1 h
-  refine ⟨(c : F), ?_⟩
-  set S := ComponentClassification.CatalogueBHigherLinearAction.slConjugation n F A g with hS
-  have hSmat : (S : Matrix (Fin n) (Fin n) F) =
-      A.val * (g : Matrix (Fin n) (Fin n) F) * A⁻¹.val := by
-    rw [hS, coe_slConjugation]
-  have hscal : (Matrix.scalar (Fin n) (c : F) : Matrix (Fin n) (Fin n) F) = (c : F) • 1 := by
-    rw [smul_one_eq_diagonal, Matrix.scalar_apply]
-  calc (g : Matrix (Fin n) (Fin n) F) = ((S * (S⁻¹ * g) : SL(n, F)) : Matrix (Fin n) (Fin n) F) :=
-        congrArg Subtype.val (mul_inv_cancel_left S g).symm
-    _ = (S : Matrix (Fin n) (Fin n) F) * ((S⁻¹ * g : SL(n, F)) : Matrix (Fin n) (Fin n) F) :=
-        Matrix.SpecialLinearGroup.coe_mul _ _
-    _ = _ := by rw [hc, hscal, hSmat, Matrix.mul_smul, Matrix.mul_one]
-
-theorem kaL5B4_commute_single {n : ℕ} (A : GL (Fin n) F) {i j : Fin n} (hij : i ≠ j)
-    (g : SL(n, F)) (hg : (g : Matrix (Fin n) (Fin n) F) = 1 + Matrix.single i j 1)
-    (h : conjAut n F A (proj n F g) = proj n F g) :
-    Commute (Matrix.single i j (1 : F)) A.val := by
-  obtain ⟨μ, hμ⟩ := kaL5B4_fix_scalar A g h
-  set N : Matrix (Fin n) (Fin n) F := Matrix.single i j 1 with hN
-  have hN0 : N ≠ 0 := by
-    intro h0
-    have := congrFun (congrFun h0 i) j
-    simp [hN] at this
-  have hN2 : N * N = 0 := by
-    rw [hN, Matrix.single_mul_single_of_ne (1 : F) i j i hij.symm 1]
-  set Nt : Matrix (Fin n) (Fin n) F := A.val * N * A⁻¹.val with hNt
-  have hNt2 : Nt * Nt = 0 := by
-    calc Nt * Nt = A.val * (N * (A⁻¹.val * A.val) * N) * A⁻¹.val := by
-          simp only [hNt, Matrix.mul_assoc]
-      _ = 0 := by rw [Units.inv_mul, Matrix.mul_one, hN2, Matrix.mul_zero, Matrix.zero_mul]
-  rw [hg, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Units.mul_inv] at hμ
-  have hμ1 : μ = 1 :=
-    ka_proj_scalar_eq_one N Nt hN0 hN2 hNt2 1 1 μ (by simpa only [one_smul] using hμ)
-  rw [hμ1, one_smul] at hμ
-  have hNN : N = Nt := add_left_cancel hμ
-  show N * A.val = A.val * N
-  calc N * A.val = Nt * A.val := by rw [← hNN]
-    _ = A.val * N * (A⁻¹.val * A.val) := by simp only [hNt, Matrix.mul_assoc]
-    _ = A.val * N := by rw [Units.inv_mul, Matrix.mul_one]
 
 theorem kaL5B4_has_transvection {i j : Fin 5} (hi : i ≠ 4) (hj : j ≠ 4) (c : F) :
     kaL5B4Has (Matrix.transvection i j c) 1 := by
@@ -550,7 +505,7 @@ theorem kaL5B4_hfix [Finite F] :
   let T : Fˣ →* MulAut (projectiveSL 5 F) := (conjAut 5 F).comp kaL5B4TorHom
   have hle : P' ≤ T.range := by
     intro e he
-    have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hp hp2 hP' he
+    have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hp hp2 hP' he
     let N : Matrix (Fin 5) (Fin 5) F := Matrix.single 0 1 1
     have hN0 : N ≠ 0 := by
       intro h0
@@ -564,7 +519,7 @@ theorem kaL5B4_hfix [Finite F] :
         Commute (Matrix.single i j (1 : F)) A.val := by
       intro i j hij hi hj
       obtain ⟨g, hg, hgL⟩ := kaL5B4_root_mem hij hi hj (1 : F)
-      exact kaL5B4_commute_single A hij g hg (hfixP _ he _ hgL)
+      exact kaL5B3_commute_single A hij g hg (hfixP _ he _ hgL)
     obtain ⟨u, hu⟩ := kaL5B4_conj_tor A _ _ (kaL5B4_diag_of_commute A.val hA)
     exact ⟨u, hu.symm⟩
   have : IsCyclic ↥T.range := isCyclic_of_surjective T.rangeRestrict T.rangeRestrict_surjective
@@ -586,11 +541,6 @@ theorem kaL5B4_main [Finite F] (hodd : ringChar F ≠ 2) : KAAll (conjAut 5 F (k
   · intro c hc ho
     exact ka_odd_mem_map_cent_pl5 (kaL5B4GL F) (kaL5B4GL_mul_self F) (mem_fixSub.1 hc) ho
 
-theorem kaL5B4_congr_eq_mul {Y : Type} [Group Y] (e α : MulAut Y) :
-    MulAut.congr e α = e * α * e⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 end Main
 
 theorem kaL5B4_thm : KAL5B4 := by
@@ -600,7 +550,7 @@ theorem kaL5B4_thm : KAL5B4 := by
     (kaL5B4_main hodd)
   have key : MulAut.congr (conjAut 5 F P : projectiveSL 5 F ≃* projectiveSL 5 F)
       (conjAut 5 F (kaL5B4GL F)) = conjAut 5 F (P * kaL5B4GL F * P⁻¹) := by
-    rw [kaL5B4_congr_eq_mul, map_mul, map_mul, map_inv]
+    rw [congr_self_eq, map_mul, map_mul, map_inv]
   rwa [key] at h'
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

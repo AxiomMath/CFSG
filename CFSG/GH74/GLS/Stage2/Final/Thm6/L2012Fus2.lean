@@ -78,7 +78,7 @@ theorem Bsub_odd : ∀ b ∈ Bsub z g, Odd (orderOf b) := by
   have := MulEquiv.orderOf_eq (MulAut.conj g) a
   simp only [MulAut.conj_apply] at this
   rw [this]
-  exact odd_orderOf_of_mem_pPrimeCoreOf (F := Cen z) ha
+  exact LU.Local.odd_orderOf_pPrimeCoreOf (X := Cen z) ha
 
 omit [Finite G] in
 theorem conj_mem_Bsub {x : G} (hx : x * (g * z * g⁻¹) = (g * z * g⁻¹) * x) :
@@ -117,7 +117,7 @@ theorem F_inf_Bsub {k : Kind} {M : Subgroup G} (h11 : Lemma20_11) (hF : Fail20 G
   obtain ⟨a, ha, rfl⟩ := mem_Bsub.1 hxB
   have hxA : g * a * g⁻¹ ∈ Ag z g⁻¹ := by
     show g * a * g⁻¹ ∈ conjugate (OddCore z) g⁻¹
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using ha
   have : g * a * g⁻¹ ∈ F20 z ⊓ Ag z g⁻¹ := ⟨hxF, hxA⟩
   rw [hbot] at this

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoprime
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ControlCore
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,23 +20,6 @@ variable {G : Type} [Group G]
 theorem ggAssemblyIsSubnormal_iff {K L : Subgroup G} (hKL : K ≤ L) :
     CFSG.Assembly.IsSubnormal K L ↔ (K.subgroupOf L).IsSubnormal :=
   CFSG.Assembly.IsSubnormal.iff_subgroupOf hKL
-
-theorem ggIsPGroup_zpowers {p : ℕ} {e : G} (he : e ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers e) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  rw [pow_one, Subgroup.coe_pow, OneMemClass.coe_one, ← hn, ← zpow_natCast, ← zpow_mul,
-    mul_comm, zpow_mul, zpow_natCast, he, one_zpow]
-
-theorem ggExists_ne_one_of_card {p : ℕ} (hp : p.Prime) {E : Subgroup G}
-    (hEcard : Nat.card E = p ^ 2) : ∃ e ∈ E, e ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hbot : E = ⊥ := (Subgroup.eq_bot_iff_forall E).mpr hcon
-  rw [hbot, Subgroup.card_bot] at hEcard
-  have h1 : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hp.one_lt
-  omega
 
 end Basic
 

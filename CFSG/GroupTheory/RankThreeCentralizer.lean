@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 import CFSG.GroupTheory.SubgroupCardMul
 import CFSG.GroupTheory.Commutator.SupNormalizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

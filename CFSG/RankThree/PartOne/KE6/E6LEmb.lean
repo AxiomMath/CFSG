@@ -38,7 +38,7 @@ theorem m27Emb_injective {τ : Tag} [M27Ok τ] {K : Type} [Field K] :
 
 theorem m27Emb_basis {τ : Tag} [M27Ok τ] {K : Type} [Field K] (a : Fin e6Data.d) :
     m27Emb τ K (Finsupp.single a 1) = rootVec τ K (m27Root τ a) := by
-  rw [m27Emb_single, rootVec_eq_single_of_isRoot (m27_isRoot M27Ok.isE7E8 a)]
+  rw [m27Emb_single, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (m27_isRoot M27Ok.isE7E8 a)]
   rfl
 
 theorem xOp_rootVec_E78 {τ : Tag} [M27Ok τ] {K : Type} [Field K] (i : Fin τ.rank) (c : K)

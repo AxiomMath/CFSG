@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KA5L.Final
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.RankThree.PartOne.KE.E7ThreeLayerProof
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -223,13 +224,13 @@ theorem exists_a5Layer_sigma_of_aut (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f)
         (parabolicRoots Tag.E7 (a5Nodes Tag.E7)) : Set (ModGL Tag.E7 L))) := by
     refine ⟨fun _ => hfinP, fun _ => hqP, fun _ => ?_, fun _ => ?_, fun _ => ?_,
       fun _ y hy hyR u hu => ?_, fun y hy hc => hcentP y hy (fun u hu => hc () u hu)⟩
-    · rw [hP'eq]; exact (commutator_le_self_subgroup Γ').trans inf_le_left
-    · rw [hP'eq]; exact (commutator_le_self_subgroup Γ').trans inf_le_right
+    · rw [hP'eq]; exact (Subgroup.commutator_le_self Γ').trans inf_le_left
+    · rw [hP'eq]; exact (Subgroup.commutator_le_self Γ').trans inf_le_right
     · rw [hP'eq]
-      exact ((commutator_le_self_subgroup Γ').trans inf_le_left).trans
+      exact ((Subgroup.commutator_le_self Γ').trans inf_le_left).trans
         (rootSpan_le_adjointGroup L _)
     · rw [hP'eq] at hu ⊢
-      exact conj_mem_commutator_of_normalizes (hnormΓ y hy hyR) hu
+      exact commutator_conj_mem (hnormΓ y hy hyR) hu
   set c₀ : ModGL Tag.E7 L →* ModGL Tag.E7 L := (MulAut.conj V).toMonoidHom with hc₀def
   have hc₀app : ∀ x, c₀ x = V * x * V⁻¹ := fun x => by simp [c₀, MulAut.conj_apply]
   have htr := SigmaFactor.transport Fr hFrbij v n hroots hstd

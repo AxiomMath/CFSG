@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153WJFin
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.F1Models
 public import Certificates.Data.A5
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_12
 
 public section
 
@@ -24,8 +25,8 @@ theorem exists_embed_s5 {Y : Type} [Group Y] [Finite Y]
     ∃ π : Y →* Perm (Fin 5), Function.Injective π ∧
       (oTwoUpper (⊤ : Subgroup Y)).map π = alternatingGroup (Fin 5) := by
   obtain ⟨e⟩ := Vol2.Ch10.SecB.C11AmS.nonempty_equiv_aFive hpsl
-  have hn := oTwoUpper_top_normal (Y := Y)
-  obtain ⟨π, hπ1, hπ2⟩ := CFSG.RankThree.PartOne.TerminalPerm.exists_pi_of_equiv
+  have hn := L34Br.oTwoUpper_top_normal' (Y := Y)
+  obtain ⟨π, hπ1, hπ2⟩ := OddStandard.Seitz77.exists_perm_hom_of_equiv_alt
     (Γ := (⊤ : Subgroup Y)) e le_top (fun g _ y hy => hn.conj_mem y hy g)
   refine ⟨π.comp (Subgroup.topEquiv (G := Y)).symm.toMonoidHom, ?_, ?_⟩
   · rw [injective_iff_map_eq_one]
@@ -51,10 +52,6 @@ theorem exists_embed_s5 {Y : Type} [Group Y] [Finite Y]
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem isElemAbelian_map_two {Y : Type*} [Group Y] (f : X →* Y) {A : Subgroup X}
-    (hA : IsElemAbelian 2 A) : IsElemAbelian 2 (A.map f) := CFSG.Open.IsElemAbelian.map hA _
-
 theorem card_map_le_four
     (hpsl : IsPSL 2 2 2 ↥(oTwoUpper (⊤ : Subgroup (X ⧸ CFSG.pCore 2 X))))
     {A : Subgroup X} (hA : IsElemAbelian 2 A) :
@@ -65,7 +62,7 @@ theorem card_map_le_four
     (nonabelian_of_isPSL hpsl)
   obtain ⟨π, hπi, -⟩ := exists_embed_s5 hpsl hC
   have h := W153.card_le_four_of_isElemAbelian_perm5 _
-    (isElemAbelian_map_two π (isElemAbelian_map_two (QuotientGroup.mk' (CFSG.pCore 2 X)) hA))
+    (ComponentClassification.GMS78.isElemAbelian_map π (ComponentClassification.GMS78.isElemAbelian_map (QuotientGroup.mk' (CFSG.pCore 2 X)) hA))
   rwa [Subgroup.card_map_of_injective hπi] at h
 
 theorem exists_le_map_sup_conj

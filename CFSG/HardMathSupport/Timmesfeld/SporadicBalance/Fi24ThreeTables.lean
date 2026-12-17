@@ -83,9 +83,6 @@ theorem rep_clsTab (k : Fin 306936) : Rep 306936 (clsTab ctx k) (cls k) := by
     ← getElem!_pos _ i hi', h, UInt32.toNat_ofNat', Nat.mod_eq_of_lt]
   exact lt_trans (idx_lt _ hi) (by norm_num)
 
-theorem letters_size_eq : CFSG.Sporadic.Fi24.letters.size = 26 := by
-  rw [CFSG.Sporadic.Fi24.letters_size, CFSG.Sporadic.Fi24.actionFacts.words_size]
-
 theorem rep_letter {l : ℕ} (hl : l < CFSG.Sporadic.Fi24.letters.size) :
     Rep 306936 CFSG.Sporadic.Fi24.letters[l]! (pairG CFSG.Sporadic.Fi24.gs l) :=
   CFSG.Sporadic.Fi24.rep_pairG_all l hl

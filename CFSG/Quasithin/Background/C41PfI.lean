@@ -39,24 +39,6 @@ theorem exists_elemAbelian_sq {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p
   rw [hEc, Nat.card_zpowers, ha]
   ring
 
-theorem exists_elemAbelian_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {p k : ℕ}
-    (h : ∃ E : Subgroup Y, IsElemAbelian p E ∧ Nat.card ↥E = p ^ k) :
-    ∃ E : Subgroup X, IsElemAbelian p E ∧ Nat.card ↥E = p ^ k := by
-  obtain ⟨E, hE, hEc⟩ := h
-  refine ⟨E.map e.symm.toMonoidHom, ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩, ?_⟩
-  · obtain ⟨x', hx', hxx⟩ := x.2
-    obtain ⟨y', hy', hyy⟩ := y.2
-    apply Subtype.ext
-    show (x : X) * y = y * x
-    rw [← hxx, ← hyy, ← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hE.1.is_comm.comm ⟨x', hx'⟩ ⟨y', hy'⟩)
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hE.2 x hx, map_one]
-  · rw [← hEc]
-    exact Nat.card_congr (Subgroup.equivMapOfInjective E e.symm.toMonoidHom
-      e.symm.injective).toEquiv.symm
-
 end Generic
 
 section Alt

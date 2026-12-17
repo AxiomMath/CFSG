@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151V8
 public import CFSG.Quasithin.EmptyFaithful.S152He15A
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -37,7 +39,7 @@ theorem eq_one_of_mem_inf_of_odd {L L' : Subgroup G} {e : ↥L →* SLt 3}
     intro g
     obtain ⟨l, rfl⟩ := hs.surj g
     have h1 : l * ⟨y, hyL⟩ * l⁻¹ * ⟨y, hyL⟩⁻¹ ∈ CFSG.pCore 2 ↥L := by
-      rw [mem_pCore_iff]
+      rw [szN4_mem_pCore_iff]
       have := hc (Subgroup.commutator_mem_commutator l.2 hyL')
       simpa [commutatorElement_def] using this
     rw [← hs.ker, MonoidHom.mem_ker] at h1
@@ -50,7 +52,7 @@ theorem eq_one_of_mem_inf_of_odd {L L' : Subgroup G} {e : ↥L →* SLt 3}
     have : (⟨y, hyL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := by
       rw [← hs.ker]
       exact hcen
-    exact (mem_pCore_iff _).mp this
+    exact (szN4_mem_pCore_iff _).mp this
   obtain ⟨j, hj⟩ := (pCoreOf_isPGroup 2 L) ⟨y, hyO⟩
   have hy2 : y ^ 2 ^ j = 1 := congrArg Subtype.val hj
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
@@ -124,7 +126,7 @@ theorem exists_three_element_moving_v1 (hK : KnownFacts15122Types)
   have hoy₀ : orderOf y₀ = 3 := orderOf_eq_prime hy₀3 hy₀1
   have h3L : 3 ∣ Nat.card L := hoy₀ ▸ hdvd
   have hYN : oPrimeResidualOf 3 (M ⊓ L) ≤ Subgroup.normalizer (V₂ : Set G) :=
-    (oPrimeResidualOf_mono1516 3 (inf_le_inf_left M hLG)).trans (hS.y_facts hc.small).1.2.2.2
+    (S152U.oPrimeResidualOf_mono_aux 3 (inf_le_inf_left M hLG)).trans (hS.y_facts hc.small).1.2.2.2
   have hy₀Y : y₀ ∈ oPrimeResidualOf 3 (M ⊓ L) := Subgroup.subset_closure ⟨hy₀ML, k, hk⟩
   have hy₀N : y₀ ∈ Subgroup.normalizer (V₂ : Set G) := hYN hy₀Y
   refine ⟨t₀ * y₀ * t₀⁻¹, ?_, ?_, ?_, h3L⟩
@@ -182,7 +184,7 @@ theorem v1_normalizer_le_normalizer (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hCnorm : ((Subgroup.centralizer (V₁ : Set G)).subgroupOf
       (Subgroup.normalizer (V₁ : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCN).mpr fun n hn =>
-      s151v_mem_normalizer_centralizer hn
+      mem_normalizer_centralizer_of_mem hn
   have hLN : L ∈ cComp (Subgroup.normalizer (V₁ : Set G)) :=
     cComp_mem_of_subnormal (A3.subnormal_of_normal hCN hCnorm) hLC
   have hLN' : L ≤ Subgroup.normalizer (V₁ : Set G) := hLV₁.trans hCN
@@ -209,7 +211,7 @@ theorem v1_normalizer_le_normalizer (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have hmemL' : ∀ g, g ∈ L' ↔ n⁻¹ * g * n ∈ L := by
       intro g
       rw [hL'eq]
-      exact A38.mem_map_conj
+      exact burnsideJ27_mem_map_conj
     have hnV : ∀ v ∈ V₁, n⁻¹ * v * n ∈ V₁ := fun v hv => by
       have := (Subgroup.mem_normalizer_iff.mp
         ((Subgroup.normalizer (V₁ : Set G)).inv_mem hnN) v).mp hv

@@ -93,11 +93,6 @@ theorem scan2015W_sound (C : C15) : ∀ (ws : List (List Nat × List Nat)) (l : 
         simp only [scan2015W, hs, Bool.and_eq_true] at h
         exact ⟨t15_of_t15W h.1, scan2015W_sound C ws l h.2⟩
 
-theorem all2015_take_drop {α : Type*} {p : α → Bool} {l : List α} (k : Nat)
-    (h₁ : (l.take k).all p = true) (h₂ : (l.drop k).all p = true) : l.all p = true := by
-  rw [← List.take_append_drop k l, List.all_append, h₁, h₂]
-  rfl
-
 deriving instance DecidableEq for StV
 
 @[expose] def c2015L : C15 := ⟨lit2015A, lit2015P, lit2015L, lit2015S, lit2015C⟩

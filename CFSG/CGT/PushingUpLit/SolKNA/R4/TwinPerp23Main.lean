@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,12 +33,6 @@ end Inputs
 
 section Main
 
-theorem isPGroup_quaternion (k : ℕ) : IsPGroup 2 (QuaternionGroup (2 ^ k)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine IsPGroup.of_card (n := k + 2) ?_
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-  ring
-
 theorem exists_pow_mem_oddCoreIn {Y : Type} [Group Y] {J : Subgroup Y}
     (h2 : IsPGroup 2 (↥J ⧸ classicalInvolutionOddCore ↥J)) {x : Y} (hx : x ∈ J) :
     ∃ k : ℕ, x ^ 2 ^ k ∈ oddCoreIn J := by
@@ -53,7 +48,7 @@ theorem isPGroup_quot_of_member (h : PerpHypR r n Y R S t) {J : Subgroup Y}
     (hJ : J ∈ CoreAssembly.conjClass (tightCore R)) :
     IsPGroup 2 (↥J ⧸ classicalInvolutionOddCore ↥J) := by
   obtain ⟨e⟩ := h.quotEquiv hJ
-  exact (isPGroup_quaternion (r - 2)).of_equiv e.symm
+  exact (quaternion_power_two_isPGroup (r - 2)).of_equiv e.symm
 
 end Main
 

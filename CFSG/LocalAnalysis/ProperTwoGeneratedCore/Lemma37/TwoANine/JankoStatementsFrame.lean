@@ -154,3 +154,14 @@ structure JankoFrame (G : Type) [Group G] (z : G) where
     IsTwoANine (centralizer ({z} : Set G)) → Nonempty (JankoFrame G z)
 
 end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFrame
+open Subgroup
+variable {G : Type} [Group G] {z : G} (fr : JankoFrame G z)
+
+public theorem t_mul_z : fr.t * z = z * fr.t :=
+  mem_centralizer_singleton_iff.mp fr.t_mem
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFrame

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421LQ2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421LQ3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421LQ4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421LQ5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -25,14 +27,14 @@ include E hcfg
 theorem false_of_LQ (hc : centerOf L = ⊥) {x : G} (hx : x ∈ T) (hxS : x ∉ S) {a : G} (haT : a ∈ T)
     (haS : a ∉ S) (ha2 : a ^ 2 = 1) (hacent : ∀ y ∈ lin2Z L (thompsonJ S), a * y = y * a) {g z : G}
     (hz : z ∈ lin2Z L (thompsonJ S)) (hg : a = g⁻¹ * z * g) : False := by
-  have haR : a ∉ thompsonJ S := fun h => haS (thompsonJ_le_self S h)
+  have haR : a ∉ thompsonJ S := fun h => haS (Setup.Campbell.thompsonJ_le_self' S h)
   set Z := lin2Z L (thompsonJ S) with hZdef
   have hZR : Z = centerOf (thompsonJ S) :=
     ((lin2Z_cases (Z := Z) rfl).resolve_right fun h => h.1 hc).2
   have hZle : Z ≤ thompsonJ S := hZR ▸ inf_le_left
   have ha1 : a ≠ 1 := fun h => haR (by rw [h]; exact one_mem _)
   have haZg : a ∈ conjR Z g := mem_conjR_iff'.2 ⟨z, hz, hg⟩
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hp2R : IsPGroup 2 ↥(thompsonJ S) := hcfg.sylowT.isPGroup.to_le hRT
   obtain ⟨hZel, hZcard, -⟩ := E.Zbasic hcfg hZdef
   have hTIZ := E.ZTI hcfg hZdef
@@ -125,14 +127,14 @@ theorem false_of_LQ (hc : centerOf L = ⊥) {x : G} (hx : x ∈ T) (hxS : x ∉ 
     exact eq_of_le_of_card_le' hle (by rw [card_conjR])
   have hWN : W ≤ Subgroup.normalizer (V : Set G) := fun w hw => conjR_eq_self_iff.1 (hWV w hw)
   have hW2 : IsPGroup 2 ↥W := hp2R.to_le hWR
-  have hP2 : IsPGroup 2 ↥(W ⊔ V) := isPGroup_sup_of_le_normalizer hWN hW2 hp2V
+  have hP2 : IsPGroup 2 ↥(W ⊔ V) := H13.GM22.CaseA3.isPGroup_sup_two hWN hW2 hp2V
   have hWVle : W ⊓ V ≤ Z := by
     intro y hy
     have := E.inf_R_le_centerOf hcfg hx hxS haT haS hVel haV
       (show y ∈ V ⊓ thompsonJ S from ⟨hy.2, hWR hy.1⟩)
     rwa [← hZR] at this
   have hcardP : 2 ^ (3 * n) ≤ Nat.card (W ⊔ V : Subgroup G) := by
-    have h1 := card_sup_mul_card_inf hWN
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hWN
     have h2 : Nat.card (W ⊓ V : Subgroup G) ≤ 2 ^ n :=
       (Subgroup.card_le_of_le hWVle).trans (le_of_eq hZcard)
     have h3 : 2 ^ (2 * n) * 2 ^ (2 * n) ≤ Nat.card W * Nat.card V :=
@@ -254,10 +256,10 @@ theorem false_of_LQ (hc : centerOf L = ⊥) {x : G} (hx : x ∈ T) (hxS : x ∉ 
     have hinf' : Z' ⊓ conjR Z' w₀ = ⊥ := fusionIsTI_iff_conjR.1 hTIZ' w₀ hY₀ne
     have hY₀V : conjR Z' w₀ ≤ V := hYV w₀ hw₀W
     have hN : Z' ≤ Subgroup.normalizer (conjR Z' w₀ : Set G) :=
-      le_normalizer_of_commute fun y hy w hw => IsElemAbelian.comm hVel (hY₀V hy) (hZ'V hw)
+      le_normalizer_of_elementwise_commute fun y hy w hw => IsElemAbelian.comm hVel (hY₀V hy) (hZ'V hw)
     have hZ'card : Nat.card Z' = 2 ^ n := by rw [hZ'def, card_conjR, hZcard]
     have hcardsup : Nat.card (Z' ⊔ conjR Z' w₀ : Subgroup G) = Nat.card V := by
-      have h1 := card_sup_mul_card_inf hN
+      have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
       rw [hinf', Subgroup.card_bot, mul_one, hZ'card, card_conjR Z' w₀, hZ'card] at h1
       rw [h1, hVcard, hUcard, ← pow_add]
       congr 1
@@ -268,7 +270,7 @@ theorem false_of_LQ (hc : centerOf L = ⊥) {x : G} (hx : x ∈ T) (hxS : x ∉ 
     exact sup_le hZ'X
       (le_iSup (fun s : ↥(thompsonJ S) => conjR Z' (s : G)) ⟨w₀, hWR hw₀W⟩)
   have hRNW : thompsonJ S ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_of_conj_mem fun r hr w hw => conj_mem_Wsub hZle hacent' hcommR hr hw
+    le_normalizer_of_forall_conj fun r hr w hw => conj_mem_Wsub hZle hacent' hcommR hr hw
   have hRP' : thompsonJ S ≤ Subgroup.normalizer ((W ⊔ V : Subgroup G) : Set G) := by
     by_cases hXeq : X = W ⊔ V
     · intro r hr

@@ -7,36 +7,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134EvenClassical
 public import CFSG.Quasithin.EmptyFaithful.SBc17Sp4
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.Quasithin.H13.Ch4.T425C27
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.SmithC27 CFSG.Quasithin.SBc17
-
-open Polynomial in
-theorem pow_three_eq_one_of_pow_three_pow {K : Type} [Field K] [CharP K 3]
-    (A : Matrix (Fin 3) (Fin 3) K) (k : ℕ) (hA : A ^ (3 ^ k) = 1) : A ^ 3 = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 : (X - 1 : K[X]) ^ (3 ^ k) = X ^ (3 ^ k) - 1 := by
-    simpa using sub_pow_char_pow (R := K[X]) (p := 3) (X : K[X]) 1 k
-  have h2 : (X - 1 : K[X]) ^ 3 = X ^ 3 - 1 := by
-    simpa using sub_pow_char (R := K[X]) (p := 3) (X : K[X]) 1
-  have hN : (A - 1) ^ (3 ^ k) = 0 := by
-    have := congrArg (Polynomial.aeval A) h1
-    simpa [hA, map_pow, map_sub] using this
-  have hcp : (A - 1).charpoly = X ^ 3 := by
-    have h := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent ⟨3 ^ k, hN⟩
-    rw [Fintype.card_fin] at h
-    exact sub_eq_zero.mp (IsNilpotent.eq_zero h)
-  have hN3 : (A - 1) ^ 3 = 0 := by
-    have := Matrix.aeval_self_charpoly (A - 1)
-    rw [hcp] at this
-    simpa using this
-  have := congrArg (Polynomial.aeval A) h2
-  simp only [map_pow, map_sub, aeval_X, map_one] at this
-  rw [hN3] at this
-  exact sub_eq_zero.mp this.symm
 
 open CFSG.Assembly.LowTwoRank CFSG.LinearGroups.UnitaryThreeOverNine in
 theorem two_le_pRank_of_isPSU_three_three {X : Type} [Group X] [Finite X] (h : IsPSU 3 3 1 X) :
@@ -70,12 +48,6 @@ theorem two_le_pRank_of_isPSU_three_three {X : Type} [Group X] [Finite X] (h : I
   have hdvd := hord ▸ orderOf_dvd_of_pow_eq_one hg3
   have := Nat.le_of_dvd (by norm_num) (dvd_trans h9 hdvd)
   omega
-
-theorem eq_or_dvd_of_dvd_pow_mul {r p a m : ℕ} (hr : r.Prime) (hp : p.Prime)
-    (h : r ∣ p ^ a * m) : r = p ∨ r ∣ m := by
-  rcases (Nat.Prime.dvd_mul hr).mp h with h1 | h1
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr hp).mp (hr.dvd_of_dvd_pow h1))
-  · exact Or.inr h1
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -167,7 +139,7 @@ theorem false_of_g2 (hG : IsG2Block K)
   have h3 := c.three_dvd hC27 (s := 7) (by norm_num) fun r hr hrd => by
     have h1 : r ∣ 2 ^ 6 * (3 ^ 3 * 7) := by
       have hle := Subgroup.card_dvd_of_le
-        (autOn_mono' (V := omegaOneCenterOf (pCoreOf 2 (K ⊔ R))) (Y' := K ⊔ R)
+        (autOn_mono' (V := omegaOneCenterOf (pCoreOf 2 (K ⊔ R))) (B := K ⊔ R)
           (c.J_le_K.trans le_sup_left))
       have := hrd.trans hle
       rwa [hg2.1] at this

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLieTwoA
 public import CFSG.Quasithin.Vol2.GoldschmidtF431NFSpecial
 public import CFSG.Quasithin.EmptyFaithful.S1421Inputs
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieLev
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -17,23 +18,6 @@ open Matrix Subgroup CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
 
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
 
-theorem mem_normalizer_sup {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ {g : G}, g ∈ Subgroup.normalizer (A : Set G) →
-      g ∈ Subgroup.normalizer (B : Set G) → ∀ y ∈ A ⊔ B, g * y * g⁻¹ ∈ A ⊔ B := by
-    intro g hA hB y hy
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · exact mem_sup_left ((Subgroup.mem_normalizer_iff.1 hA a).1 ha)
-      · exact mem_sup_right ((Subgroup.mem_normalizer_iff.1 hB b).1 hb)
-    exact hle hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key hA hB y, fun hy => ?_⟩
-  have := key (inv_mem hA) (inv_mem hB) _ hy
-  simpa [mul_assoc] using this
-
 theorem P_le_A1_sup_A2 : miyamotoP h ≤ miyamotoA1 h ⊔ miyamotoA2 h := by
   intro g hg
   obtain ⟨a, b, c, d, hb, hd, rfl⟩ := (mem_P h).1 hg
@@ -43,7 +27,7 @@ theorem P_le_A1_sup_A2 : miyamotoP h ≤ miyamotoA1 h ⊔ miyamotoA2 h := by
   have e : miyamotoXGL h a b c d =
       miyamotoXGL h a 0 c d * ((miyamotoXGL h a 0 c d)⁻¹ * miyamotoXGL h a b c d) := by group
   rw [e]
-  exact mul_mem (mem_sup_right hv) (mem_sup_left hu)
+  exact mul_mem (Subgroup.mem_sup_right hv) (Subgroup.mem_sup_left hu)
 
 theorem normalizer_A1_inf_A2_le {g : GL (Fin 4) K}
     (h1 : g ∈ Subgroup.normalizer (miyamotoA1 h : Set (GL (Fin 4) K)))
@@ -52,7 +36,7 @@ theorem normalizer_A1_inf_A2_le {g : GL (Fin 4) K}
   have hP : miyamotoP h = miyamotoA1 h ⊔ miyamotoA2 h :=
     le_antisymm (P_le_A1_sup_A2 h) (sup_le (miyamotoA1_le_P h) (miyamotoA2_le_P h))
   rw [hP]
-  exact mem_normalizer_sup h1 h2
+  exact mem_normalizer_sup' h1 h2
 
 theorem Pt_inf_Ln_le_normalizer_Psy : Pt h ⊓ Ln h ≤ Subgroup.normalizer (Psy h : Set (Xg h)) := by
   intro g hg

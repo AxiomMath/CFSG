@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.G64PermCore
 public import CFSG.Quasithin.Background.G64Conclusion
 public import CFSG.Quasithin.Background.G64RankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,7 +19,7 @@ theorem card_symDn_mod {n : ℕ} (hn : 1 ≤ n) :
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((Subgroup.zpowers (G6.allOnes n) ⊓ G6.coreMod n).subgroupOf (G6.coreMod n))
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv, Explicit.card_dnZ hn,
-    Explicit.card_coreMod hn] at h
+    CGT.PushingUpLit.CGT6.nrec_card_coreMod hn] at h
   show Nat.card (↥(G6.coreMod n) ⧸ (Subgroup.zpowers (G6.allOnes n) ⊓
     G6.coreMod n).subgroupOf (G6.coreMod n)) = _
   split_ifs at h ⊢ with he
@@ -33,13 +34,13 @@ theorem sq_eq_one_of_card_two (hV2 : ∀ v : V, v ^ 2 = 1) {x : MulAut V}
     (hx : Nat.card (commV (Subgroup.zpowers x)) = 2) : x ^ 2 = 1 := by
   obtain ⟨w, hw, hw1⟩ := exists_ne_one_of_card_two hx
   refine sq_eq_one_of_rankOne hV2 (w := w) fun v => ?_
-  exact eq_one_or_eq_of_card_two hx hw hw1 (G6.mem_commV_of_mem (Subgroup.mem_zpowers x) v)
+  exact eq_one_or_eq_of_card_two hx hw hw1 (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers x) v)
 
 theorem ne_one_of_card_two {x : MulAut V} (hx : Nat.card (commV (Subgroup.zpowers x)) = 2) :
     x ≠ 1 := by
   rintro rfl
   have : commV (Subgroup.zpowers (1 : MulAut V)) = ⊥ := by
-    rw [eq_bot_iff, G6.commV_le_iff]
+    rw [eq_bot_iff, FixVLat.commV_le_iff]
     intro y hy v
     rw [Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot] at hy
     rw [hy]
@@ -51,7 +52,7 @@ theorem isSwap_of_symNat (hV2 : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 5 ≤ n)
     {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : Perm (Fin n) →* ↥H}
     (h : (FFModel.symDn n).RealizesVia H U Z π) {σ : Perm (Fin n)}
     (hσ : Nat.card (commV (Subgroup.zpowers ((π σ : ↥H) : MulAut V))) = 2) : σ.IsSwap := by
-  have hinj := RealizesVia.injective_of_faithful' (symDn_faithful hn) h
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful hn) h
   have hσ1 : σ ≠ 1 := by
     rintro rfl
     rw [map_one] at hσ
@@ -76,7 +77,7 @@ theorem conclusion_of_sym [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {G : Subgroup 
   obtain ⟨π₀, hπ₀⟩ := hK
   set π : Perm (Fin n) →* ↥K := π₀ with hπdef
   have hπ : (FFModel.symDn n).RealizesVia K ⊤ C π := hπ₀
-  have hinj : Function.Injective π := RealizesVia.injective_of_faithful' (symDn_faithful hn5) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful hn5) hπ
   set θ : ↥K ≃* Perm (Fin n) := (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm with hθ
   have hπθ : ∀ x : ↥K, π (θ x) = x := fun x =>
     (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).apply_symm_apply x

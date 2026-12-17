@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP2That
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,24 +12,6 @@ open CFSG.Quasithin.H13.F431.U42 (Y P45 L0S x45 y45 sT repL_sT sT_mem sT_zero sT
   gen_conj zero_mem_L0S sY sY_mem_T)
 open CFSG.ComponentClassification.CatFactsSmall.PSp43 (QA45 QP45 f45)
 open scoped Pointwise
-
-theorem conj_mem_closure_of {H : Type*} [Group H] {S : Set H} {g : H}
-    (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S) {h : H} (hh : h ∈ Subgroup.closure S) :
-    g * h * g⁻¹ ∈ Subgroup.closure S := by
-  refine Subgroup.closure_induction (p := fun x _ => g * x * g⁻¹ ∈ Subgroup.closure S)
-    hS ?_ ?_ ?_ hh
-  · simp only [mul_one, mul_inv_cancel]
-    exact Subgroup.one_mem _
-  · intro x y _ _ hx hy
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by
-      simp only [mul_assoc, inv_mul_cancel_left]
-    rw [this]
-    exact Subgroup.mul_mem _ hx hy
-  · intro x _ hx
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by
-      simp only [mul_inv_rev, inv_inv, mul_assoc]
-    rw [this]
-    exact Subgroup.inv_mem _ hx
 
 theorem tpL_check : ∀ i < 45, comp (comp f45L (tpL i)) f45L = tpL (f45L.getD i 0) := by
   decide +kernel
@@ -128,7 +111,7 @@ theorem VA_isPGroup :
 
 theorem P2h_conj_VA {g : Ah} (hg : g ∈ P2h) {h : Ah}
     (hh : h ∈ VA) : g * h * g⁻¹ ∈ VA := by
-  refine conj_mem_closure_of (S := {g | ∃ p : Fin 45, p ∈ L0S ∧ g = sA p}) ?_ hh
+  refine conj_mem_closure_of (A := {g | ∃ p : Fin 45, p ∈ L0S ∧ g = sA p}) ?_ hh
   rintro _ ⟨p, hp, rfl⟩
   rw [sA_conj]
   refine Subgroup.subset_closure ⟨(g : P45) p, ?_, rfl⟩

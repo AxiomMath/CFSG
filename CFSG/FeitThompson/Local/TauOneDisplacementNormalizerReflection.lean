@@ -14,6 +14,7 @@ import CFSG.FeitThompson.Local.SinglePrimeOrbitFixedLine
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -53,7 +54,7 @@ theorem FTS_tau_one_displacement_normalizer_reflection
   have hRcP : R ≤ centralizer (P : Set G) := hRCE.trans inf_le_right
   have hRT : R ≤ T := (hRcP.trans (centralizer_le_normalizer _)).trans hNT
   have hPT : P ≤ T := le_normalizer.trans hNT
-  have hQV : (⁅V, R⁆ : Subgroup G) ≤ V := commutator_le_left_of_le_normalizer hRnormV
+  have hQV : (⁅V, R⁆ : Subgroup G) ≤ V := comm_le_of_le_normalizer hRnormV
   have hQM : (⁅V, R⁆ : Subgroup G) ≤ M := (hQV.trans hVS).trans (sigmaCore_le M)
   have hQT : (⁅V, R⁆ : Subgroup G) ≤ T := hQV.trans hVT
   have hQpg : IsPGroup q ↥(⁅V, R⁆ : Subgroup G) := (IsPGroup.of_card hVcard).to_le hQV

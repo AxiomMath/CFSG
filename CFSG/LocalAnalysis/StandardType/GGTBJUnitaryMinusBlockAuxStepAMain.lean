@@ -352,6 +352,6 @@ theorem exists_le_weightPairBlock_of_isComponentOf
   have hcomm : ∀ u ∈ J, ∀ v ∈ J, u * v = v * u := fun u hu v hv =>
     mul_comm_of_offDiag_eq_zero (fun a b hab => hdiag u hu a b hab)
       (fun a b hab => hdiag v hv a b hab)
-  exact LinSemisimple.false_of_isQuasisimple_of_commute hJ.2.2 hcomm
+  exact RootPlaneA.false_of_isQuasisimple_of_comm hJ.2.2 hcomm
 
 end CFSG.StandardType.SuSplitRootGen

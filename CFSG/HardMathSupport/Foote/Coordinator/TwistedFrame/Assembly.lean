@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Plane
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -95,8 +96,8 @@ theorem commute_of_mem_centralizer_twoFrames (ψA : M₁ →* G) (ψB : M₂ →
     exact hcomm x z
   have hcomm' : ∀ x y, Commute (ψB x) (ψA y) := fun x y => (hcomm y x).symm
   have hBA : ¬ p ∣ Nat.card ↥(ψB.range ⊓ ψA.range) := by rwa [inf_comm]
-  obtain ⟨_, ⟨u, rfl⟩, _, ⟨v, rfl⟩, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hy
-  obtain ⟨_, ⟨u', rfl⟩, _, ⟨v', rfl⟩, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hy'
+  obtain ⟨_, ⟨u, rfl⟩, _, ⟨v, rfl⟩, rfl⟩ := s16c1610_mem_sup_of_commute hc hy
+  obtain ⟨_, ⟨u', rfl⟩, _, ⟨v', rfl⟩, rfl⟩ := s16c1610_mem_sup_of_commute hc hy'
   have swap : ∀ {s : M₁} {t : M₂}, Commute (ψA s * ψB t) (ψA a * ψB b) →
       Commute (ψB t * ψA s) (ψB b * ψA a) := fun {s t} h => by
     rw [← (hcomm s t).eq, ← (hcomm a b).eq]
@@ -411,7 +412,7 @@ theorem closure_centralizers_eq_top_of_twoFrames (ψA : M₁ →* G) (ψB : M₂
     exact ((hcomm a b).zpow_left i).zpow_right j
   have heE' := heE
   rw [hEg] at heE'
-  obtain ⟨_, ⟨i, hi0⟩, _, ⟨j, hj0⟩, hce⟩ := exists_mul_of_mem_sup_of_commute hzc heE'
+  obtain ⟨_, ⟨i, hi0⟩, _, ⟨j, hj0⟩, hce⟩ := s16c1610_mem_sup_of_commute hzc heE'
   simp only at hi0 hj0
   rw [← hi0, ← hj0] at hce
   have hi : orderOf (a ^ i) = p := by

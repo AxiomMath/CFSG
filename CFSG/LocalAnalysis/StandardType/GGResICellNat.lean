@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGResICell
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -192,14 +194,6 @@ theorem cast_sumR (f : ℕ → ℕ) (m : ℕ) :
 
 end Res
 
-theorem beqT {a b : ℕ} (h : a = b) : Nat.beq a b = true := by rw [Nat.beq_eq]; exact h
-
-theorem beqF {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · rw [Nat.beq_eq] at hb
-    exact absurd hb h
-
 section Formal
 
 variable (q : ℕ) (N : ℕ) (TN : List (List ℕ))
@@ -277,9 +271,9 @@ theorem fUnit_get {M : ℕ} (k l : Fin (M + 1)) :
     (ggFUnit k : Vector (ZMod q) (M + 1)).get l = (nth (unitN (M + 1) k.val) l.val : ZMod q) := by
   rw [ggFUnit, Vector.get_ofFn, unitN, nth, nthD_ofA _ _ _ _ _ l.isLt, zero_add]
   by_cases h : l = k
-  · rw [ite_eq_left h, beqT (by rw [h])]
+  · rw [ite_eq_left h, beq_t (by rw [h])]
     exact Nat.cast_one.symm
-  · rw [ite_eq_right h, beqF (fun h' => h (Fin.ext h'))]
+  · rw [ite_eq_right h, nbeqF (fun h' => h (Fin.ext h'))]
     exact Nat.cast_zero.symm
 
 omit hT in
@@ -288,9 +282,9 @@ theorem fDUnit_get {M : ℕ} (k l : Fin M) :
     (ggFDUnit k : Vector (ZMod q) M).get l = (nth (unitN M k.val) l.val : ZMod q) := by
   rw [ggFDUnit, Vector.get_ofFn, unitN, nth, nthD_ofA _ _ _ _ _ l.isLt, zero_add]
   by_cases h : l = k
-  · rw [ite_eq_left h, beqT (by rw [h])]
+  · rw [ite_eq_left h, beq_t (by rw [h])]
     exact Nat.cast_one.symm
-  · rw [ite_eq_right h, beqF (fun h' => h (Fin.ext h'))]
+  · rw [ite_eq_right h, nbeqF (fun h' => h (Fin.ext h'))]
     exact Nat.cast_zero.symm
 
 theorem refl_get (k : Fin N) {Z : Vector (ZMod q) (N + 1)} {z : List ℕ}
@@ -298,10 +292,10 @@ theorem refl_get (k : Fin N) {Z : Vector (ZMod q) (N + 1)} {z : List ℕ}
     (ggFRefl T k Z).get l = (nth (reflN q N TN k.val z) l.val : ZMod q) := by
   rw [ggFRefl, Vector.get_ofFn, reflN, nth, nthD_ofA _ _ _ _ _ l.isLt, zero_add]
   by_cases h : l = k.castSucc
-  · rw [ite_eq_left h, beqT (by rw [h]; rfl)]
+  · rw [ite_eq_left h, beq_t (by rw [h]; rfl)]
     change _ = ((subq q _ _ : ℕ) : ZMod q)
     rw [cast_subq, dot_eq (hT k) hZ, ← hZ l]
-  · rw [ite_eq_right h, beqF (fun h' => h (Fin.ext (by rw [h']; rfl)))]
+  · rw [ite_eq_right h, nbeqF (fun h' => h (Fin.ext (by rw [h']; rfl)))]
     exact hZ l
 
 theorem word_get (ws : List (Fin N)) {Z : Vector (ZMod q) (N + 1)} {z : List ℕ}
@@ -328,10 +322,10 @@ theorem dRefl_get (j : Fin N) {c : Vector (ZMod q) N} {c' : List ℕ}
     (ggFDRefl T j c).get o = (nth (dReflN q N TN j.val c') o.val : ZMod q) := by
   rw [ggFDRefl, Vector.get_ofFn, dReflN, nth, nthD_ofA _ _ _ _ _ o.isLt, zero_add]
   by_cases h : o = j
-  · rw [ite_eq_left h, beqT (by rw [h])]
+  · rw [ite_eq_left h, beq_t (by rw [h])]
     change _ = ((subq q _ _ : ℕ) : ZMod q)
     rw [cast_subq, dualAt_eq hT hc, ← hc o]
-  · rw [ite_eq_right h, beqF (fun h' => h (Fin.ext h'))]
+  · rw [ite_eq_right h, nbeqF (fun h' => h (Fin.ext h'))]
     exact hc o
 
 theorem dWordRev_get (ws : List (Fin N)) {c : Vector (ZMod q) N} {c' : List ℕ}
@@ -457,9 +451,9 @@ theorem cast_brec {q m : ℕ} (a c : Fin m) :
     (((Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.beq a.val c.val) : ℕ)) : ZMod q) =
       if a = c then 1 else 0 := by
   by_cases h : a = c
-  · rw [ite_eq_left h, beqT (by rw [h])]
+  · rw [ite_eq_left h, beq_t (by rw [h])]
     exact Nat.cast_one
-  · rw [ite_eq_right h, beqF (fun h' => h (Fin.ext h'))]
+  · rw [ite_eq_right h, nbeqF (fun h' => h (Fin.ext h'))]
     exact Nat.cast_zero
 
 theorem ggGensWord_cons {n : ℕ} (F : List (Fin (n + 1) × List (Fin (n + 1)))) (jl : List (Fin n))

@@ -74,7 +74,7 @@ theorem Counter.gen {u : G} (huU : u ∈ uOfL22 T M) (huW : u ∉ Hyp1281Two.wOf
       rw [map_mul, map_inv, hphi, mul_inv_cancel]
     have h2 : (⟨γ, hγ⟩ * ⟨w, hw⟩⁻¹ : ↥(yOfL22 T M ⊔ uOfL22 T M)) ∈
         CFSG.Open.pCore 2 ↥(yOfL22 T M ⊔ uOfL22 T M) := hker ▸ h1
-    exact (mem_pCore_iff _).mp h2
+    exact (szN4_mem_pCore_iff _).mp h2
   rcases perm3_words _ _ ha2 ha1 hb3 hb1 (phiI h ⟨γ, hγ⟩) with hx | hx | hx | hx | hx | hx
   · exact ⟨1, Or.inl rfl, key 1 (Subgroup.one_mem _) (by rw [hx]; exact (map_one _).symm)⟩
   · exact ⟨u, Or.inr (Or.inl rfl), key u huI hx⟩

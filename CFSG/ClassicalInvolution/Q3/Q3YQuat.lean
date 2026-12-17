@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsLift
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,13 +42,13 @@ theorem IsClassicalMember3.exists_quaternion_pair_sq (h : IsClassicalMember3 L z
   have hfac : (Nat.card L).factorization 2 = 3 := by
     have h24 : (24 : ℕ).factorization 2 = 3 := by
       have : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two]
       simp [Nat.Prime.factorization Nat.prime_three]
     have hm : (Nat.card (classicalInvolutionOddCore L)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd fun hd =>
         (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr hd)
-    rw [hLcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, h24, hm]
+    rw [hLcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, h24, hm]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hzp : IsPGroup 2 (Subgroup.zpowers z') :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz'2, pow_one])
@@ -66,7 +69,7 @@ theorem IsClassicalMember3.exists_quaternion_pair_sq (h : IsClassicalMember3 L z
     exact orderOf_eq_one_iff.mp hk
   have hQsub : (Q : Subgroup L).map ρ ≤ sl2ThreeQ := by
     rintro _ ⟨q, hq, rfl⟩
-    refine mem_sl2ThreeQ_iff.mpr (sl2Three_pow_four_of_pow_eight _ ?_)
+    refine mem_sl2ThreeQ_iff.mpr (Q3T6.exponent_aux _ ?_)
     have h1 : q ^ 8 = 1 := by
       have h2 : (⟨q, hq⟩ : (Q : Subgroup L)) ^ Nat.card (Q : Subgroup L) = 1 := pow_card_eq_one'
       have h3 : q ^ Nat.card (Q : Subgroup L) = 1 := congrArg Subtype.val h2

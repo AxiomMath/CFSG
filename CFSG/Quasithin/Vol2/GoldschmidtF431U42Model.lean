@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Geom
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Setting
 public import CFSG.LieType.Multipliers.U42
 import CFSG.Adapters.LieModelSimple
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -28,10 +29,6 @@ theorem nonempty_mulEquiv_Y {X : Type} [Group X]
   obtain ⟨e⟩ := CFSG.LieType.Multipliers.U42.nonempty_mulEquiv_PSp43 h
   exact ⟨e.trans eY.symm⟩
 
-theorem isSimpleGroup_of_lieModel_PSU_four_two {X : Type} [Group X]
-    (h : CFSG.Blueprint.LieModel X .PSU 4 2 1) : IsSimpleGroup X :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-
 theorem f431ModelFacts_psu : F431ModelFacts .PSU 4 1 := by
   intro D _ h
   obtain ⟨e⟩ := CFSG.LieType.Multipliers.U42.nonempty_mulEquiv_PSp43 h
@@ -39,7 +36,7 @@ theorem f431ModelFacts_psu : F431ModelFacts .PSU 4 1 := by
     rw [Nat.card_congr e.toEquiv, CFSG.LieType.Multipliers.U42.card_PSp43]
   have hfin : Finite D := Nat.finite_of_card_ne_zero (by omega)
   refine ⟨hfin, ?_⟩
-  have : IsSimpleGroup D := isSimpleGroup_of_lieModel_PSU_four_two h
+  have : IsSimpleGroup D := EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four h
   rcases (inferInstance : (Subgroup.center D).Normal).eq_bot_or_eq_top with hb | ht
   · exact hb
   · exfalso

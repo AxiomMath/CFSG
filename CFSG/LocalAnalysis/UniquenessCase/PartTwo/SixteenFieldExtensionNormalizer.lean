@@ -6,6 +6,7 @@ import CFSG.ClassicalGroups.Symplectic.InvariantForm
 import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8SimMult
 public import CFSG.Quasithin.Background.RealizesFaithful
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,7 +38,7 @@ theorem pSubgroup_le_of_sp4_natural_of_centralizer_eq_bot
     rcases hK with h4 | h8
     · exact charP_of_card_eq_prime_pow (p := 2) (f := 2) (by
         rw [← Nat.card_eq_fintype_card, h4]; norm_num)
-    · exact s16g_charP_two h8
+    · exact charP_two_of_card_eight h8
   have : CharP K 2 := hchar
   have hfour : ∃ s : Finset K, s.card = 4 := by
     have hcard : 4 ≤ (Finset.univ : Finset K).card := by

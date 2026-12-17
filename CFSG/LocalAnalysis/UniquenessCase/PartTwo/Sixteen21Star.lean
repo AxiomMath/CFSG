@@ -14,16 +14,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Sixteen21
 
-private theorem one_le_pRank_of_dvd_card {Q : Type*} [Group Q] [Finite Q] (J : Subgroup Q)
-    {r : ℕ} (hr : r.Prime) (hd : r ∣ Nat.card J) : 1 ≤ CFSG.Open.pRank r J := by
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' r hd
-  have hx' : orderOf (x : Q) = r := (Subgroup.orderOf_coe x).trans hx
-  refine CFSG.SectionRank.le_pRank (p := r) (H := J) (E := Subgroup.zpowers (x : Q)) (k := 1)
-    hr.one_lt (Subgroup.zpowers_le.2 x.2) ?_ ?_
-  · exact CFSG.Open.isElemAbelian_zpowers (by rw [← hx']; exact pow_orderOf_eq_one (x : Q))
-  · rw [Nat.card_zpowers, hx', pow_one]
-
 theorem card_le_four_of_hyp16 {D : Data G} {V₀ V : Subgroup G} (h : Hyp16 D V₀ V) :
     Nat.card V₀ ≤ 4 := by
   have hV₀ : IsPGroup 2 V₀ := h.hyp125.pairFacts.elemAbelian₀.isPGroup
@@ -87,7 +77,7 @@ theorem commute_of_mem_v1Sub {D : Data G} {V₀ V L : Subgroup G} (hV : IsElemAb
     (hu : u ∈ v1Sub D.M V₀ V hV L) : x * u = u * x := by
   have hMs : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-  have huV : u ∈ V := s15_Infra_v1Sub_le h.hyp125 hV hu
+  have huV : u ∈ V := s15_LP_v1Sub_le h.hyp125 hV hu
   have hxstab : x ∈ stabTil V₀ V := hMs (h.le hx)
   have hfix := s15_Core_imgTil_v1Sub_le_fixV h (m := (1 : G)) D.M.one_mem
   have hmem : mkTil V₀ V hV (IntMod.mk hV ⟨u, huV⟩) ∈

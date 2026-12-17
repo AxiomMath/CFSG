@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116TwoStarKF
 public import CFSG.RankThree.Theta.TwoStarComponents
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,7 +58,7 @@ theorem pCore_le_twoFitting (H : Subgroup G) :
 theorem pCore_theta_le_pCore (C : Subgroup G) :
     inSubgroup (CFSG.pCore 2) (inSubgroup (aschbacherSolvableCore 3) C) ≤
       inSubgroup (CFSG.pCore 2) C :=
-  SteinbergBY.le_inSubgroup_pCore (SteinbergBY.isPGroup_inSubgroup_pCore 2 _)
+  SteinbergBY.le_inSubgroup_pCore (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _)
     ((SteinbergBY.inSubgroup_pCore_le 2 _).trans (Sec6.theta_le C))
     ((Subgroup.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta C)).trans
       (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2 _))
@@ -113,7 +115,7 @@ theorem mem_pCore_of_theta {c : G} {V : Subgroup G} (hV : CFSG.Assembly.IsElemAb
   have hθN := le_normalizer_twoFitting_pCore C
   have hθθ : θc ≤ Subgroup.normalizer (F₂ : Set G) ⊓ Subgroup.normalizer (O : Set G) :=
     le_inf (Subgroup.le_normalizer.trans (KFTools.normalizer_le_normalizer_twoFitting θc))
-      (SteinbergBY.le_normalizer_inSubgroup_pCore 2 θc)
+      (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 θc)
   have hF₂θ : F₂ ≤ θc := KFTools.inSubgroup_twoFitting_le θc
   let M : Subgroup G :=
     { carrier := {f | f ∈ Subgroup.normalizer (O : Set G) ∧ u * f * u⁻¹ * f⁻¹ ∈ O}
@@ -140,7 +142,7 @@ theorem mem_pCore_of_theta {c : G} {V : Subgroup G} (hV : CFSG.Assembly.IsElemAb
       refine ⟨(hθθ (hF₂θ hfF)).2, ?_⟩
       set P := inSubgroup (CFSG.pCore 2) (C ⊓ Subgroup.centralizer ({v} : Set G))
       have hfP : f ∈ Subgroup.normalizer (P : Set G) :=
-        SteinbergBY.le_normalizer_inSubgroup_pCore 2 _ ⟨hθC (hF₂θ hfF), hfv⟩
+        LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ ⟨hθC (hF₂θ hfF), hfv⟩
       have huP := hu v hv hv1
       have h1 : u * f * u⁻¹ * f⁻¹ ∈ P := by
         have := (Subgroup.mem_normalizer_iff.mp hfP u⁻¹).mp (P.inv_mem huP)
@@ -149,8 +151,8 @@ theorem mem_pCore_of_theta {c : G} {V : Subgroup G} (hV : CFSG.Assembly.IsElemAb
         exact P.mul_mem huP this
       have h2 : u * f * u⁻¹ * f⁻¹ ∈ F₂ :=
         F₂.mul_mem ((Subgroup.mem_normalizer_iff.mp ((hθθ huθ).1) f).mp hfF) (F₂.inv_mem hfF)
-      obtain ⟨n, hn⟩ := TwoStarComponents.exists_pow_two_pow_eq_one
-        (SteinbergBY.isPGroup_inSubgroup_pCore 2 _) h1
+      obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one
+        (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _) h1
       exact mem_pCore_of_mem_twoFitting h2 hn
   have huF : u ∈ F₂ := KFTools.mem_inSubgroup_twoFitting_of_commutator_mem
     (isSolvable_inSubgroup_theta C) huθ fun v hv => (hF₂M hv).2
@@ -159,8 +161,8 @@ theorem mem_pCore_of_theta {c : G} {V : Subgroup G} (hV : CFSG.Assembly.IsElemAb
     have hV1 : V = ⊥ := (Subgroup.eq_bot_iff_forall V).mpr h
     rw [hV1, Subgroup.card_bot] at hV9
     norm_num at hV9
-  obtain ⟨n, hn⟩ := TwoStarComponents.exists_pow_two_pow_eq_one
-    (SteinbergBY.isPGroup_inSubgroup_pCore 2 _) (hu v₀ hv₀V hv₀1)
+  obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one
+    (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _) (hu v₀ hv₀V hv₀1)
   exact pCore_theta_le_pCore C (mem_pCore_of_mem_twoFitting huF hn)
 
 theorem zpowers_sup_eq_of_mem {A : Subgroup G} [IsElementaryAbelian 3 A] (hA27 : Nat.card A = 27)
@@ -233,7 +235,7 @@ theorem commutator_le_pCore_of_theta {A : Subgroup G} (hA : CFSG.Assembly.IsElem
   have hPC : P ≤ C := (SteinbergBY.inSubgroup_pCore_le 2 _).trans inf_le_left
   have hCSt : C ≤ St := le_normalizer_twoFitting_pCore C
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
-    hACy.trans (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _)
+    hACy.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _)
   have hPA : ⁅P, A⁆ ≤ P := Subgroup.le_normalizer_iff_commutator_le_left.mp hAP
   have hθC : θc ≤ C := Sec6.theta_le C
   have hOθ : O ≤ θc := SteinbergBY.inSubgroup_pCore_le 2 θc
@@ -243,8 +245,8 @@ theorem commutator_le_pCore_of_theta {A : Subgroup G} (hA : CFSG.Assembly.IsElem
     intro w hw
     have hwF : w ∈ F₂ := KFTools.mem_inSubgroup_twoFitting_of_commutator_mem
       (isSolvable_inSubgroup_theta C) (h1 hw) (hPAS hw).2
-    obtain ⟨n, hn⟩ := TwoStarComponents.exists_pow_two_pow_eq_one
-      (SteinbergBY.isPGroup_inSubgroup_pCore 2 _) (hPA hw)
+    obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one
+      (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _) (hPA hw)
     exact pCore_theta_le_pCore C (mem_pCore_of_mem_twoFitting hwF hn)
   by_cases hkE : k ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers y
   ·
@@ -259,7 +261,7 @@ theorem commutator_le_pCore_of_theta {A : Subgroup G} (hA : CFSG.Assembly.IsElem
       have hker : ¬ 3 ∣ Nat.card π.ker := by
         rw [hπ, QuotientGroup.ker_mk', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOC).toEquiv]
         intro h3
-        obtain ⟨m, hm⟩ := (SteinbergBY.isPGroup_inSubgroup_pCore 2 θc).exists_card_eq
+        obtain ⟨m, hm⟩ := (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 θc).exists_card_eq
         rw [hm] at h3
         have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
           (Nat.prime_three.dvd_of_dvd_pow h3)
@@ -315,15 +317,15 @@ theorem commutator_le_pCore_of_theta {A : Subgroup G} (hA : CFSG.Assembly.IsElem
       have hqe : q * e * q⁻¹ * (e : G)⁻¹ ∈ O := by
         have hP' : q * e * q⁻¹ * (e : G)⁻¹ ∈ P := by
           have := (Subgroup.mem_normalizer_iff.mp
-            (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _ hey) q⁻¹).mp (P.inv_mem hq)
+            (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ hey) q⁻¹).mp (P.inv_mem hq)
           have e' : q * e * q⁻¹ * (e : G)⁻¹ = q * ((e : G) * q⁻¹ * (e : G)⁻¹) := by group
           rw [e']
           exact P.mul_mem hq this
         have hF' : q * e * q⁻¹ * (e : G)⁻¹ ∈ F₂ :=
           F₂.mul_mem ((Subgroup.mem_normalizer_iff.mp (hCSt (hPC hq)).1 _).mp heF)
             (F₂.inv_mem heF)
-        obtain ⟨n, hn⟩ := TwoStarComponents.exists_pow_two_pow_eq_one
-          (SteinbergBY.isPGroup_inSubgroup_pCore 2 _) hP'
+        obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one
+          (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _) hP'
         exact mem_pCore_of_mem_twoFitting hF' hn
       set o := (e : G)⁻¹ * v with ho_def
       have hvo : v = e * o := by rw [ho_def, mul_inv_cancel_left]

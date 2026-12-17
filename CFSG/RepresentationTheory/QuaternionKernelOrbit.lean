@@ -458,22 +458,6 @@ theorem conj_acts_trivially_of_quaternion_quotients [Finite Γ]
       (Subgroup.mem_set_normalizer_iff.mp hxT t).mp ht
     exact fun u hu => hTU (x * t * x⁻¹) hxT' u hu
 
-theorem mulAut_zpow_apply_eq_of_apply_eq {H K : Type*} [Group H] [Group K]
-    (φ : H →* K) (c : MulAut H) (hc : ∀ s : H, φ (c s) = φ s)
-    (k : ℤ) (s : H) : φ ((c ^ k) s) = φ s := by
-  let S : Subgroup (MulAut H) :=
-    { carrier := {d | ∀ s : H, φ (d s) = φ s}
-      one_mem' := by intro s; simp
-      mul_mem' := by
-        rintro d e hd he s
-        rw [MulAut.mul_apply]
-        exact (hd (e s)).trans (he s)
-      inv_mem' := by
-        rintro d hd s
-        have := hd (d⁻¹ s)
-        simpa using this.symm }
-  exact Subgroup.zpow_mem (K := S) hc k s
-
 theorem normalizerMonoidHom_zpow_apply_coe {T : Subgroup Γ} {x : Γ}
     (hxT : x ∈ Subgroup.normalizer (T : Set Γ)) (k : ℤ) (s : ↥T) :
     (((Subgroup.normalizerMonoidHom T ⟨x, hxT⟩) ^ k) s : Γ) =
@@ -544,7 +528,7 @@ theorem acts_trivially_of_quaternion_quotients [Finite Γ]
     let c : MulAut ↥T := Subgroup.normalizerMonoidHom T xN
     have hc : ∀ s : ↥T, φ (c s) = φ s := hφconj
     have hcpow : ∀ k : ℤ, ∀ s : ↥T, φ ((c ^ k) s) = φ s :=
-      fun k s => mulAut_zpow_apply_eq_of_apply_eq φ c hc k s
+      fun k s => trace_zpow_invariant φ c hc k s
     have hcoe_cpow : ∀ (k : ℤ) (s : ↥T),
         (((c ^ k) s : ↥T) : Γ) = x ^ k * (s : Γ) * (x ^ k)⁻¹ := by
       intro k s

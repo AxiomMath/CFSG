@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.Quasithin.Background.C1PackNat
 public import CFSG.Quasithin.Background.C1PackSolvBasic
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofAlt
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -46,7 +48,7 @@ theorem pSp4CentThree_all (p : ℕ) [Fact p.Prime] (hp : 3 < p)
   have hp' : p.Prime := Fact.out
   set K := GaloisField p 1
   have hKc : Nat.card K = p := by rw [GaloisField.card p 1 one_ne_zero, pow_one]
-  have h2 : (2 : K) ≠ 0 := Item228Census2Proof.two_ne_zero_galoisField (by omega)
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two (by omega)
   have h3 : (3 : K) ≠ 0 := three_ne_zero_galoisField (by omega)
   set G := StatedSp 2 K with hG
   have hZ4 : ∀ u : Kˣ, GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) u ∈ G → u ^ 4 = 1 := by
@@ -135,7 +137,7 @@ theorem seitz_projSp (p : ℕ) [Fact p.Prime] (hp : 3 < p) (D : Subgroup (projSp
   have hKc : Nat.card K = p := by rw [GaloisField.card p 1 one_ne_zero, pow_one]
   have h3 : (3 : K) ≠ 0 := three_ne_zero_galoisField (by omega)
   have hK : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-    exact CFSG.LieType.SeitzGeneration.exists_ne_zero_one (by rw [hKc]; omega)
+    exact exists_ne_zero_ne_one_of_three_le_card (by rw [hKc]; omega)
   let φ : projSp 2 K ≃* StatedProj (StatedSp 2 K) :=
     (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage (StatedSp 2 K)).symm
   have hE : ∀ x ∈ D.map φ.toMonoidHom, ∀ y ∈ D.map φ.toMonoidHom, x * y = y * x := by

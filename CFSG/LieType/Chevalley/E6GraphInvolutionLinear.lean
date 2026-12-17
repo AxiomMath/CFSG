@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.E6GraphInvolutionForms
 public import CFSG.LieType.Chevalley.E6GraphLeviIntersections
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -154,7 +155,7 @@ theorem det_eq_one_of_congr (h2 : (2 : k) = 0) {D : Matrix (Fin 6) (Fin 6) k}
     B.2, T.2, one_mul] at e
   have e' : (D.det * D.det - 1) * (antiId k).det = 0 := by linear_combination e
   rcases mul_eq_zero.1 e' with h1 | h1
-  · exact eq_one_of_mul_self_eq_one_of_two_eq_zero h2 (sub_eq_zero.1 h1)
+  · exact eq_one_of_mul_self_eq_one_char_two h2 (sub_eq_zero.1 h1)
   · exact absurd h1 det_antiId_ne_zero
 
 theorem exists_conj_of_congr

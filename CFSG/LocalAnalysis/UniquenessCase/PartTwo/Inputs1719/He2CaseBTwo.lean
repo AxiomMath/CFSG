@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.He2CaseA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.InFSqSolvableCalN
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 

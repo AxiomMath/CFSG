@@ -11,6 +11,8 @@ public import CFSG.LieType.SeitzGeneration.OutdiagParabolic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -18,12 +20,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.PSLOuter
 
 open Subgroup Matrix CFSG.Open CFSG.LieType.Seitz CFSG.LieType.SeitzGeneration
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-private lemma matrix_scalar_eq_smul_one {K : Type*} [Semiring K] {m : Type*}
-    [Fintype m] [DecidableEq m] (a : K) :
-    Matrix.scalar m a = a • (1 : Matrix m m K) := by
-  ext i j
-  by_cases h : i = j <;> simp [Matrix.scalar_apply, h]
 
 private lemma conjActionGL_eq_neg_of_mem_thetaSpace {F : Type} [Field F] {n : ℕ}
     {D : GL (Fin n) F} (hD2 : D * D = 1)
@@ -520,32 +516,6 @@ theorem closure_fixed_conjAut_eq_top {F : Type} [Field F] [Finite F] {n : ℕ}
     Subgroup.map_top_of_surjective (proj n F) (proj_surjective n F)] at h
   exact h
 
-private lemma det_one_add_eq_one_of_cube_zero {K : Type*} [Field K] [Finite K] {n : ℕ}
-    [Nonempty (Fin n)] (hK : ringChar K ≠ 2) {N : Matrix (Fin n) (Fin n) K} (hN : N ^ 3 = 0) :
-    (1 + N).det = 1 := by
-  classical
-  let ℓ := ringChar K
-  have hℓ : ℓ.Prime := CharP.char_is_prime K ℓ
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  have : CharP K ℓ := ringChar.charP K
-  have : CharP (Matrix (Fin n) (Fin n) K) ℓ :=
-    charP_of_injective_algebraMap (algebraMap K (Matrix (Fin n) (Fin n) K)).injective ℓ
-  have hℓ2 : ℓ ≠ 2 := hK
-  have hℓ3 : 3 ≤ ℓ := by
-    have h2 := hℓ.two_le
-    omega
-  have hNℓ : N ^ ℓ = 0 := by
-    obtain ⟨k, hk⟩ : ∃ k, ℓ = 3 + k := ⟨ℓ - 3, by omega⟩
-    rw [hk, pow_add, hN, Matrix.zero_mul]
-  have hXℓ : (1 + N) ^ ℓ = 1 := by
-    rw [add_pow_char_of_commute ℓ (Commute.one_left N), hNℓ, add_zero, one_pow]
-  have hdetpow : (1 + N).det ^ ℓ = 1 := by
-    rw [← Matrix.det_pow, hXℓ, Matrix.det_one]
-  have hzero : ((1 + N).det - 1) ^ ℓ = 0 := by
-    rw [sub_pow_char_of_commute ℓ (Commute.one_right _), hdetpow, one_pow, sub_self]
-  have hsub : (1 + N).det - 1 = 0 := (pow_eq_zero_iff (by omega : ℓ ≠ 0)).mp hzero
-  exact sub_eq_zero.mp hsub
-
 private lemma inv_transpose_conj_eq_of_isometry {F : Type} [Field F] {n : ℕ}
     {Φ : Matrix (Fin n) (Fin n) F} (hΦ : Φ.det ≠ 0)
     {g : Matrix (Fin n) (Fin n) F} (hg : g.det ≠ 0)
@@ -678,7 +648,7 @@ theorem planeGen_of_graph_orth_conj {F : Type} [Field F] [Finite F] {n : ℕ} (h
   have hconj : conjAut n F A' = MulAut.conj (proj n F gs) * conjAut n F A *
       (MulAut.conj (proj n F gs))⁻¹ := by
     rw [show A' = SpecialLinearGroup.toGL gs * A * (SpecialLinearGroup.toGL gs)⁻¹ from rfl]
-    rw [map_mul, map_mul, map_inv, CFSG.LieType.SeitzGeneration.conjAut_toGL]
+    rw [map_mul, map_mul, map_inv, RankFourTheoremC.l212in_conjAut_toGL]
   have hfixA' : ∀ x : projectiveSL n F, conjAut n F A' x = x →
       ∃ y : projectiveSL n F, conjAut n F A y = y ∧
         x = proj n F gs * y * (proj n F gs)⁻¹ := by

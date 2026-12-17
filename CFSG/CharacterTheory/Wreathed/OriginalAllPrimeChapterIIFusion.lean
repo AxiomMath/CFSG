@@ -5,6 +5,10 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.InvolutionCentralizer
 public import CFSG.GroupTheory.ABGDGroups.WreathedDGroups
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.LocalAnalysis.ABGTheoremB.SettingAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.GroupTheory.QuasiDihedralFusion.Basic
 
 public section
 
@@ -79,31 +83,6 @@ section Automizer
 
 variable {Γ : Type*} [Group Γ]
 
-theorem normalizerMonoidHom_eq_one_iff (V : Subgroup Γ) (y : Subgroup.normalizer (V : Set Γ)) :
-    V.normalizerMonoidHom y = 1 ↔ (y : Γ) ∈ Subgroup.centralizer (V : Set Γ) := by
-  rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker]
-  rfl
-
-theorem three_dvd_automizerIndex_of_mem [Finite Γ] (V : Subgroup Γ) {y : Γ}
-    (hyN : y ∈ Subgroup.normalizer (V : Set Γ)) (hyC : y ∉ Subgroup.centralizer (V : Set Γ))
-    (hy3 : y ^ 3 ∈ Subgroup.centralizer (V : Set Γ)) : 3 ∣ automizerIndex V := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [automizerIndex_eq_card_range]
-  let y' : Subgroup.normalizer (V : Set Γ) := ⟨y, hyN⟩
-  let ψ : V.normalizerMonoidHom.range := ⟨V.normalizerMonoidHom y', y', rfl⟩
-  have hψ : orderOf ψ = 3 := by
-    apply orderOf_eq_prime
-    · apply Subtype.ext
-      change V.normalizerMonoidHom y' ^ 3 = 1
-      rw [← map_pow, normalizerMonoidHom_eq_one_iff]
-      exact hy3
-    · intro h
-      apply hyC
-      rw [← normalizerMonoidHom_eq_one_iff V y']
-      exact congrArg Subtype.val h
-  rw [← hψ]
-  exact orderOf_dvd_natCard ψ
-
 theorem exists_mem_of_three_dvd_automizerIndex [Finite Γ] (V : Subgroup Γ)
     (h3 : 3 ∣ automizerIndex V) :
     ∃ y ∈ Subgroup.normalizer (V : Set Γ), y ∉ Subgroup.centralizer (V : Set Γ) ∧
@@ -112,7 +91,7 @@ theorem exists_mem_of_three_dvd_automizerIndex [Finite Γ] (V : Subgroup Γ)
   rw [automizerIndex_eq_card_range] at h3
   obtain ⟨⟨ψ, y, rfl⟩, hψ⟩ := exists_prime_orderOf_dvd_card' 3 h3
   refine ⟨y, y.2, fun hy => ?_, ?_⟩
-  · have h1 : V.normalizerMonoidHom y = 1 := (normalizerMonoidHom_eq_one_iff V y).mpr hy
+  · have h1 : V.normalizerMonoidHom y = 1 := (normalizerMonoidHom_eq_one_iff_mem_centralizer V y).mpr hy
     have h2 : (⟨V.normalizerMonoidHom y, y, rfl⟩ : V.normalizerMonoidHom.range) = 1 :=
       Subtype.ext h1
     rw [h2, orderOf_one] at hψ
@@ -123,36 +102,22 @@ theorem exists_mem_of_three_dvd_automizerIndex [Finite Γ] (V : Subgroup Γ)
     have h2 : V.normalizerMonoidHom (y ^ 3) = 1 := by
       rw [map_pow]
       exact congrArg Subtype.val h1
-    exact (normalizerMonoidHom_eq_one_iff V (y ^ 3)).mp h2
+    exact (normalizerMonoidHom_eq_one_iff_mem_centralizer V (y ^ 3)).mp h2
 
 end Automizer
-
-theorem isSylowOf_of_le (P : Sylow 2 G) {K : Subgroup G} (hPK : (P : Subgroup G) ≤ K) :
-    IsSylowOf 2 (P : Subgroup G) K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact isSylowOf_iff.mpr ⟨hPK, P.isPGroup, fun hdvd =>
-    P.not_dvd_index (hdvd.trans (Subgroup.relIndex_dvd_index_of_le hPK))⟩
-
-theorem mem_normalizer_of_conj_mem {J : Subgroup G} {g : G}
-    (h : ∀ y ∈ J, g * y * g⁻¹ ∈ J) : g ∈ Subgroup.normalizer (J : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem isSolvable_of_isDGroupData {H : Type} [Group H] [Finite H] {K : Subgroup H}
     (hK : IsDGroupData K) {n : ℕ} (hW : HasWreathedSylow H n) : Group.IsSolvable H := by
   obtain ⟨hK', hW'⟩ := CFSG.ABGDGroups.isDGroupData_quotient_oddCore hK hW
   obtain ⟨U, hUn, -, ⟨eU⟩, -, -, -, ⟨e3⟩⟩ := CFSG.ABGDGroups.wreathed_dGroup_structure
-    (SimpleOddIndexQuotient.actual_oddCore_quotient_eq_bot H) hK' hW'
+    (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H) hK' hW'
   have : Group.IsSolvable U := Group.isSolvable_of_comm fun a b =>
     eU.injective (by rw [map_mul, map_mul, mul_comm])
   have : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
   have : Group.IsSolvable ((H ⧸ CFSG.oddCore H) ⧸ U) :=
     Group.isSolvable_of_surjective (f := e3.symm.toMonoidHom) e3.symm.surjective
   have : Group.IsSolvable (H ⧸ CFSG.oddCore H) := Group.isSolvable_of_subgroup_quotient U
-  have : Group.IsSolvable (CFSG.oddCore H) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_oddCore H)
+  have : Group.IsSolvable (CFSG.oddCore H) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)
   exact Group.isSolvable_of_subgroup_quotient (CFSG.oddCore H)
 
 theorem sylow_le_of_normal_of_isQDGroup (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
@@ -174,7 +139,7 @@ theorem sylow_le_of_normal_of_isQDGroup (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     have hmem : (⟨_, hXH hxX⟩ : H) ∈ CFSG.oddCore H := (QuotientGroup.eq_one_iff _).mp h1
     have hdvd := Subgroup.orderOf_dvd_natCard (CFSG.oddCore H) hmem
     rw [Subgroup.orderOf_mk, hxorder] at hdvd
-    exact (Nat.not_even_iff_odd.mpr (odd_card_oddCore H)) (even_iff_two_dvd.mpr hdvd)
+    exact (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)) (even_iff_two_dvd.mpr hdvd)
   have hle := hmin _ (hX'n.map π (QuotientGroup.mk'_surjective _)) hXb1
   have hSb := hSL ((S.subtype hSH).mapSurjective (QuotientGroup.mk'_surjective _))
   intro s hs
@@ -203,7 +168,7 @@ theorem sylow_le_of_normal_of_isQDGroup (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     rw [← Subgroup.orderOf_mk _ ho]
     exact orderOf_dvd_natCard _
   have h3 := Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (odd_card_oddCore H))) h1 h2
+    (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H))) h1 h2
   rw [orderOf_eq_one_iff] at h3
   have h4 : (⟨s, hSH hs⟩ : H) ∈ X' := (QuotientGroup.eq_one_iff _).mp h3
   exact h4
@@ -309,7 +274,7 @@ theorem wreathedSetting_normal_contains_three [IsSimpleGroup G] (n : ℕ) (hn : 
   obtain ⟨y, hyN, hyC, hy3⟩ := exists_mem_of_three_dvd_automizerIndex (U.subgroupOf H)
     (by rw [h6]; norm_num)
   rw [← Subgroup.subgroupOf_normalizer_eq (hUS.trans hSH)] at hyN
-  rw [centralizer_subgroupOf (hUS.trans hSH)] at hyC hy3
+  rw [subgroupOf_centralizer_eq (hUS.trans hSH)] at hyC hy3
   set g : G := (y : G)
   have hgH : g ∈ H := y.2
   have hgS : ((g • S : Sylow 2 G) : Subgroup G) ≤ X := by
@@ -319,9 +284,9 @@ theorem wreathedSetting_normal_contains_three [IsSimpleGroup G] (n : ℕ) (hn : 
     have h := (Subgroup.mem_normalizer_iff.mp (hHX hgH) _).mp (hSX hz)
     rwa [show g * (g⁻¹ * z * g) * g⁻¹ = z by group] at h
   obtain ⟨k, hkX, hconj⟩ :=
-    (isSylowOf_of_le S hSX).exists_mem_conj (isSylowOf_of_le (g • S) hgS)
+    (GH74.GLS.Stage1.Thm3.Sec8.Fin81.ModelCfg.isSylowOf_of_le S hSX).exists_mem_conj (GH74.GLS.Stage1.Thm3.Sec8.Fin81.ModelCfg.isSylowOf_of_le (g • S) hgS)
   have hkg : k⁻¹ * g ∈ Subgroup.normalizer ((S : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro s hs
     have hs' : g * s * g⁻¹ ∈ ((g • S : Sylow 2 G) : Subgroup G) := by
       rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
@@ -343,7 +308,7 @@ theorem wreathedSetting_normal_contains_three [IsSimpleGroup G] (n : ℕ) (hn : 
   have hgU : ∀ u ∈ U, g * u * g⁻¹ ∈ U := fun u hu =>
     (Subgroup.mem_normalizer_iff.mp hyN u).mp hu
   have hxN : x ∈ Subgroup.normalizer (U : Set G) :=
-    mem_normalizer_of_conj_mem fun u hu => (hact u hu) ▸ hgU u hu
+    mem_normalizer_of_forall_conj_mem fun u hu => (hact u hu) ▸ hgU u hu
   have hxC : x ∉ Subgroup.centralizer (U : Set G) := by
     intro hx
     apply hyC
@@ -391,11 +356,11 @@ theorem wreathedSetting_normal_contains_three [IsSimpleGroup G] (n : ℕ) (hn : 
     rw [← Subgroup.subgroupOf_normalizer_eq hTX]
     exact hxNT
   have hx'C : (⟨x, hxX⟩ : X) ∉ Subgroup.centralizer ((T.subgroupOf X : Subgroup X) : Set X) := by
-    rw [centralizer_subgroupOf hTX]
+    rw [subgroupOf_centralizer_eq hTX]
     exact hxCT
   have hx'3 : (⟨x, hxX⟩ : X) ^ 3 ∈
       Subgroup.centralizer ((T.subgroupOf X : Subgroup X) : Set X) := by
-    rw [centralizer_subgroupOf hTX, Subgroup.mem_subgroupOf, Subgroup.coe_pow]
+    rw [subgroupOf_centralizer_eq hTX, Subgroup.mem_subgroupOf, Subgroup.coe_pow]
     exact hx3T
   exact three_dvd_automizerIndex_of_mem (T.subgroupOf X) hx'N hx'C hx'3
 

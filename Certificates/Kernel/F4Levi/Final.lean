@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.F4Gamma.Sound
 public import CFSG.LocalAnalysis.StandardType.GGF4TwoRootAsProof
 import all CFSG.LieType.Simplicity.TitsBits
 import all CFSG.Certificates.Kernel.F4SaltSound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem hasBitsS_rA : HasBitsS (ZMod 2) rAE (saltOf (sBits 3)) := by
 
 theorem gen_mem {l : ℕ} (hl : l < 6) : (letterOfCode (lvC l)).elt (ZMod 2) ∈ Lv2 := by
   have h := beq_iff_eq.1 (CFSG.KC.F4Gamma.allN_true gen_ok l hl)
-  simp only [genN, strictN_eq] at h
+  simp only [genN, KS.Ord.strictN_eqO] at h
   have e := toNat_eq_one h
   rw [Bool.and_eq_true] at e
   have hX := hasBitsS_letS (K := ZMod 2) (lvC l)
@@ -83,20 +84,17 @@ theorem gD_spec {k : ℕ} (hk : k < 4) :
 
 noncomputable def eE (i : ℕ) : F42C := wordElt gD (ew.getD i [])
 
-theorem blt_lt {a b : ℕ} (h : Nat.blt a b = true) : a < b := by
-  rwa [Nat.blt_eq] at h
-
 theorem el_row {i m n : ℕ} (h : (elN gs es ew nx m i == n) = true) (hm : m = 81) (hn : n = 1)
     {j : ℕ} (hj : i = j) : (∀ k ∈ ew.getD j [], k < 4) ∧ HasBits (ZMod 2) (eE j) (es.getD j 0) ∧
       ∀ k < 4, nx.getD (4 * j + k) 0 < 81 ∧
         HasBits (ZMod 2) (eE j * gD k) (es.getD (nx.getD (4 * j + k) 0) 0) := by
   subst hm hn hj
   have h := beq_iff_eq.1 h
-  simp only [elN, strictN_eq] at h
+  simp only [elN, KS.Ord.strictN_eqO] at h
   have h1' := toNat_eq_one (Nat.eq_one_of_mul_eq_one_right h)
   have h2' := toNat_eq_one (Nat.eq_one_of_mul_eq_one_left h)
   rw [Bool.and_eq_true] at h2'
-  have hl : ∀ k ∈ ew.getD i [], k < 4 := fun k hk => blt_lt (List.all_eq_true.1 h1' k hk)
+  have hl : ∀ k ∈ ew.getD i [], k < 4 := fun k hk => lt_of_blt (List.all_eq_true.1 h1' k hk)
   have hb : HasBits (ZMod 2) (eE i) (es.getD i 0) :=
     hasBits_of_eqSL (CFSG.KC.F4Gamma.hasBitsS_prodS _ fun k hk => (gD_spec (hl k hk)).2) h2'.1
   refine ⟨hl, hb, fun k hk => ?_⟩
@@ -178,7 +176,7 @@ theorem es_inj {i j : ℕ} (hi : i < 81) (hj : j < 81)
   have hl := es_length
   have hlt : ∀ m < 81, es.getD m 0 < 2 ^ 2704 := fun m hm => by
     rw [List.getD_eq_getElem _ _ (by rw [hl]; exact hm)]
-    exact blt_lt (List.all_eq_true.1 es_lt _ (List.getElem_mem _))
+    exact lt_of_blt (List.all_eq_true.1 es_lt _ (List.getElem_mem _))
   have hi' : i < es.length := by rw [hl]; exact hi
   have hj' : j < es.length := by rw [hl]; exact hj
   rw [Nat.mod_eq_of_lt (hlt i hi), Nat.mod_eq_of_lt (hlt j hj),
@@ -221,7 +219,7 @@ theorem D3_le : D3 ≤ Lv2 := by
 
 theorem factorization_three_sp6' : (1451520 : ℕ).factorization 3 = 4 := by
   have h : (1451520 : ℕ) = 3 ^ 4 * 17920 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -233,9 +231,6 @@ theorem D3_sylow : IsSylowOf 3 D3 (Lv2) := by
   norm_num
 
 noncomputable abbrev rep (j : ℕ) : F42C := eE (ra.getD j 0)
-
-theorem card_u26' : Fintype.card {p : Fin 52 // CFSG.KD.F4Inv.u26.testBit p = true} = 26 := by
-  decide +kernel
 
 theorem rep0_not : ¬IsConj rAE (rep 0) := by
   have eA : endo rAE = toEnd (ZMod 2) rAB := hasBits_rAE
@@ -252,7 +247,7 @@ theorem rep0_not : ¬IsConj rAE (rep 0) := by
     have h2 := finrank_map_add_finrank_ker_inf (endo (rep 0) - 1)
       (coordSub (ZMod 2) CFSG.KD.F4Inv.u26)
     have h3 := finrank_coordSub_le (K := ZMod 2) CFSG.KD.F4Inv.u26
-    rw [card_u26'] at h3
+    rw [CFSG.KC.F4Inv.card_u26] at h3
     have hl := k0_length.1
     omega
   intro h
@@ -291,14 +286,14 @@ theorem cv_row {i n : ℕ} (h : (cvN es cw cl ri ra i == n) = true) (hn : n = 1)
   subst hn hj
   have h := beq_iff_eq.1 h
   unfold cvN at h
-  rw [strictN_eq] at h
+  rw [KS.Ord.strictN_eqO] at h
   by_cases h1 : (eqS (saltOf (es.getD i 0)) oneS || !eqS (mulS (mulS (saltOf (es.getD i 0))
       (saltOf (es.getD i 0))) (saltOf (es.getD i 0))) oneS) = true
   · rw [Bool.or_eq_true] at h1
     rcases h1 with h1 | h1
     · exact Or.inl h1
     · exact Or.inr (Or.inl (by simpa using h1))
-  · rw [ite_eq_right h1, strictN_eq] at h
+  · rw [ite_eq_right h1, KS.Ord.strictN_eqO] at h
     have h2' := toNat_eq_one (Nat.eq_one_of_mul_eq_one_right h)
     rw [Bool.and_eq_true, Nat.blt_eq] at h2'
     exact Or.inr (Or.inr ⟨h2'.1, h2'.2, toNat_eq_one (Nat.eq_one_of_mul_eq_one_left h)⟩)

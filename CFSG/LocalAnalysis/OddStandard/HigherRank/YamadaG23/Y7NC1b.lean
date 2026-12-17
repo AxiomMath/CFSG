@@ -81,14 +81,14 @@ theorem y7n_case1_rank (h : NtTwo t g P U S F M) (h1 : NtOne t g U S U0 P0 g0)
         have hFle : conjSub t (E ⊓ conjSub t U0) ≤ U0 := by
           have hle' : conjSub t (E ⊓ conjSub t U0) ≤ conjSub t (conjSub t U0) :=
             Subgroup.map_mono (f := (MulAut.conj t).toMonoidHom) inf_le_right
-          rwa [conjSub_conjSub_of_sq hW.t_sq U0] at hle'
+          rwa [conjSub_self_conjSub_of_sq_one hW.t_sq U0] at hle'
         have hFel : IsElemAbelian 2 (conjSub t (E ⊓ conjSub t U0)) := by
           simpa only [conjSub] using
             (hel.mono inf_le_left).map (MulAut.conj t).toMonoidHom
         have hFeq : conjSub t (E ⊓ conjSub t U0) = centEl U g ⊔ zpowers g0 :=
           (y7n_c1_U0_rank h h1 hFle hFel).2 hFcard
         have hcongr := congrArg (conjSub t) hFeq
-        rwa [conjSub_conjSub_of_sq hW.t_sq (E ⊓ conjSub t U0)] at hcongr
+        rwa [conjSub_self_conjSub_of_sq_one hW.t_sq (E ⊓ conjSub t U0)] at hcongr
       rw [hdecomp, hEU0, hEt]
   · obtain ⟨x, hxE, hxP0⟩ : ∃ x, x ∈ E ∧ x ∉ P0 := by
       by_contra hcon
@@ -110,7 +110,7 @@ theorem y7n_case1_rank (h : NtTwo t g P U S F M) (h1 : NtOne t g U S U0 P0 g0)
           exact (y7n_c1_U0_rank h h1 hE' hel').1
         · intro v hv
           have htv : t * v * t⁻¹ ∈ U0 := by
-            rw [← conjSub_conjSub_of_sq hW.t_sq U0]
+            rw [← conjSub_self_conjSub_of_sq_one hW.t_sq U0]
             exact (mem_conjSub_iff' t (conjSub t U0) _).mpr ⟨v, hv, rfl⟩
           have hnorm := y7n_Q_normalizes_V hW hyP0 htv
           have hxv : x * v * x⁻¹ = y * (t * v * t⁻¹) * y⁻¹ := by

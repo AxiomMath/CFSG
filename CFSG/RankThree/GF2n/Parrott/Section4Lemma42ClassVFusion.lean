@@ -18,6 +18,8 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.E2TenEight
 public import CFSG.RankThree.Holt.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -184,7 +186,7 @@ theorem exists_fusion_elements_of_class_v (h : Tim79a.ParrottHyp z)
   have hgg : (x * j₁ * x⁻¹ * j₁⁻¹) * (x * j₁ * x⁻¹ * j₁⁻¹) = z := by
     have hne1 : ¬ (x * j₁ * x⁻¹ * j₁⁻¹) * (x * j₁ * x⁻¹ * j₁⁻¹) = 1 := fun hgg =>
       hq₁' ((mul_self_eq_one_iff_q_eq_zero D h P hP hg₁ hπg₁.symm).1 hgg)
-    exact (CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hz2
+    exact (eq_one_or_eq_of_mem_zpowers_two hz2
       (sq_mem_zpowers_z h hg₁)).resolve_left hne1
   have hcc : (x * j₂ * x⁻¹ * j₂⁻¹) * (x * j₂ * x⁻¹ * j₂⁻¹) = 1 :=
     (mul_self_eq_one_iff_q_eq_zero D h P hP hc hπc.symm).2 hq₂'
@@ -361,7 +363,7 @@ theorem exists_fusion_conj (h : Tim79a.ParrottHyp z) (P : GL8)
       _ = (x * z) * a * (g₁ * b * g₁⁻¹) := by rw [hg₁x, hconj_a]
       _ = x * (a * (z * (g₁ * b * g₁⁻¹))) := by
           rw [mul_assoc x z a, hzJ a haJ]; group
-  rcases (CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hz2 hu) with hu1 | huz
+  rcases (eq_one_or_eq_of_mem_zpowers_two hz2 hu) with hu1 | huz
   · have e2 := hy₂ _ rfl hu
     rw [hu1, mul_one] at e2
     refine ⟨⟨g₁, hρmem₁, hy₁⟩, ⟨j₂, hρmem₂, e2⟩, ⟨g₁ * j₂, hρmem₃, ?_⟩⟩
@@ -489,7 +491,7 @@ theorem exists_fusion_subgroup_of_class_v (h : Tim79a.ParrottHyp z)
       commute_of_commute_of_fixDimV_eq_four h hZ hxH hxx hV hcJ ha.2 hxc.symm hax.symm
     obtain ⟨Sz, Sc, Szc⟩ := exists_fusion_conj D h P hP hxH hxq hg₁J hj₂J hcJ hρg₁ hρj₂ hxg₁ hxc
       hg₁x hj₂x ha.2 hax hac
-    rcases mem_closure_pair_four hzz hcc hzc hb with rfl | rfl | rfl | rfl
+    rcases closure_pair_subset hzz hcc hzc hb with rfl | rfl | rfl | rfl
     · exact ⟨1, one_mem _, by simp⟩
     · exact Sz
     · exact Sc

@@ -21,35 +21,11 @@ open scoped commutatorElement Pointwise Matrix
 variable {W : Type} [CommGroup W] [Finite W] {G X D : Subgroup (MulAut W)} {s : MulAut W}
   {Y : Subgroup W} {n : ℕ}
 
-private theorem w1369_commutator_eq_self_of_isQuasisimple {B : Type*} [Group B]
-    {K : Subgroup B} (hq : CFSG.Open.IsQuasisimple K) : ⁅K, K⁆ = K := by
-  have : Group.IsPerfect ↥K := ⟨hq.1⟩
-  exact Subgroup.commutator_eq_self
-
 private abbrev w1369_phiHom (b : MulAut W) : W →* W :=
   MonoidHom.mk' (fun w => b w * w⁻¹) (by
     intro x y
     simp only [map_mul, mul_inv_rev]
     ac_rfl)
-
-omit [Finite W] in
-private theorem w1369_zpowers_stabilizes {U : Subgroup W} {g : MulAut W}
-    (hg2 : g * g = 1) (hg : ∀ u ∈ U, g u ∈ U) :
-    ∀ x ∈ Subgroup.zpowers g, ∀ u ∈ U, x u ∈ U := by
-  have hgU : g ∈ stabSub U := by
-    rw [mem_stabSub]
-    intro v
-    constructor
-    · intro hv
-      have hgg : g (g v) = v := by
-        have := congrArg (fun f : MulAut W => f v) hg2
-        simpa [MulAut.mul_apply] using this
-      rw [← hgg]
-      exact hg (g v) hv
-    · exact hg v
-  have hle : Subgroup.zpowers g ≤ stabSub U := Subgroup.zpowers_le.mpr hgU
-  intro x hx u hu
-  exact (mem_stabSub.mp (hle hx) u).2 hu
 
 omit [Finite W] in
 private theorem w1369_commSub_le_of_compl {C C' : Subgroup W} {K : Subgroup (MulAut W)}
@@ -178,7 +154,7 @@ private theorem w1369_axis_le_of_minimal (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std13
   have hMnontriv : commSub M (Subgroup.zpowers e) ≠ ⊥ := by
     intro hbot
     have hMfix : M ≤ fixV (Subgroup.zpowers e) := commSub_eq_bot_iff.mp hbot
-    have htriv : ∀ m ∈ M, e m = m := fun m hm => mem_fixV_zpowers_iff.mp (hMfix hm)
+    have htriv : ∀ m ∈ M, e m = m := fun m hm => Quasithin.mem_fixV_zpowers_iff_apply.mp (hMfix hm)
     have he_cent : e ∈ centSub M := mem_centSub.mpr htriv
     have hzle : Subgroup.zpowers e ≤ centSub M := Subgroup.zpowers_le.mpr he_cent
     have hle : ⁅K, Subgroup.zpowers e⁆ ≤ centSub M := by
@@ -218,7 +194,7 @@ private theorem w1369_axis_le_of_minimal (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std13
   have heq : commSub M (Subgroup.zpowers e) = commSub ⊤ (Subgroup.zpowers e) :=
     eq_of_le_of_rk_le hw2 (commSub_mono le_top le_rfl) (by rw [hrkWe]; exact hrkMe)
   have hMe_le_M : commSub M (Subgroup.zpowers e) ≤ M :=
-    commSub_le_of_invariant (w1369_zpowers_stabilizes he2 hMe_stab)
+    commSub_le_of_invariant (w1369_zpowers_mem_of_mem he2 hMe_stab)
   rw [← heq]
   exact hMe_le_M
 
@@ -259,7 +235,7 @@ theorem Std139.lemmaF (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
       (∀ e ∈ D, e ≠ 1 → commSub ⊤ (Subgroup.zpowers e) ≤ commSub ⊤ K ⊓ Y) ∧
       KXIrr K X (commSub ⊤ K) := by
   classical
-  have hKperf : ⁅K, K⁆ = K := w1369_commutator_eq_self_of_isQuasisimple hK.2.2
+  have hKperf : ⁅K, K⁆ = K := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hK.2.2
   have hKX : ∀ k ∈ K, ∀ x ∈ X, k * x = x * k := Std139.component_commutes_X S hK
   have hKne : K ≠ ⊥ := by
     intro hbot
@@ -362,7 +338,7 @@ theorem Std139.lemmaF (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
         _ = e ((e⁻¹ * k * e) c) := rfl
         _ = e c := by rw [hc _ hconj]
     have hzstab : ∀ y ∈ Subgroup.zpowers e, ∀ c ∈ fixV K, y c ∈ fixV K :=
-      w1369_zpowers_stabilizes he2 hCe
+      w1369_zpowers_mem_of_mem he2 hCe
     have hcommCe : commSub (fixV K) (Subgroup.zpowers e) ≤ fixV K :=
       commSub_le_of_invariant hzstab
     have hcommCeU : commSub (fixV K) (Subgroup.zpowers e) ≤ commSub ⊤ K :=

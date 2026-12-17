@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsElevenEight
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2InvertsGenSpec
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2ModelHom
+import CFSG.Shared.LocalAnalysis.ComponentClassification.J2CoverAut
 
 public section
 
@@ -18,8 +19,8 @@ theorem k_J2InvertsGen_of_model
   have := hKn
   obtain ⟨e0⟩ := hK
   let θ : ↥K ≃* ↥P := e0.trans nativeEquivP
-  let ρ : Y →* Equiv.Perm (Fin 315) := j2Cover_autModel.embed K θ
-  have hρK : ∀ s : ↥K, ρ s = θ s := fun s => j2Cover_autModel.embed_coe K θ s
+  let ρ : Y →* Equiv.Perm (Fin 315) := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel.embed K θ
+  have hρK : ∀ s : ↥K, ρ s = θ s := fun s => ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel.embed_coe K θ s
   have hρa2 : ρ a * ρ a = 1 := by rw [← map_mul, ha2, map_one]
   have hρa1 : ρ a ≠ 1 := by
     intro h
@@ -29,7 +30,7 @@ theorem k_J2InvertsGen_of_model
   have hρord : orderOf (ρ a) = 2 := orderOf_eq_prime (by rw [pow_two, hρa2]) hρa1
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hcls, -⟩ :=
     CFSG.ComponentClassification.J2Cover.ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
-  obtain ⟨r, hr, c, hc, e⟩ := hcls (ρ a) (j2Cover_autModel.embed_mem K θ a) hρord
+  obtain ⟨r, hr, c, hc, e⟩ := hcls (ρ a) (ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel.embed_mem K θ a) hρord
   obtain ⟨x₀, hx₀, g₀, hg₀, hord, hgen⟩ := hM r hr
   let x₁ : ↥P := ⟨c * x₀ * c⁻¹, P.mul_mem (P.mul_mem hc hx₀) (P.inv_mem hc)⟩
   let g₁ : ↥P := ⟨c * g₀ * c⁻¹, P.mul_mem (P.mul_mem hc hg₀) (P.inv_mem hc)⟩

@@ -45,7 +45,7 @@ theorem step153PushCoreR_of_P (hobs : Claim153ObsR) (h146 : Item146S14)
     exact (P ⊔ S).mul_mem (Subgroup.mem_sup_left (show y ∈ P from ⟨hyTS, hy⟩))
       (Subgroup.mem_sup_right hs)
   have hSP : S ≤ Subgroup.normalizer (P : Set G) :=
-    Late.le_normalizer_inf ((le_sup_right : S ≤ T ⊔ S).trans Subgroup.le_normalizer) hSY
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((le_sup_right : S ≤ T ⊔ S).trans Subgroup.le_normalizer) hSY
   have hsup : S ⊔ P ∈ scriptQ A (lB A) :=
     Sec14.sup_mem_scriptQ_of_item146 hR.toSec14Std.isE27 (h146 G A c L hR.toSec14Std)
       hS.prop.1.1 hPQ hSP

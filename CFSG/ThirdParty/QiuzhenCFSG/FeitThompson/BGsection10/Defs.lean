@@ -95,7 +95,7 @@ public theorem CFSG.section10_le_normalizer_malpha_of_le
     {M X : Subgroup G} (hXle : X ≤ M) :
     X ≤ Subgroup.normalizer (section10Malpha M : Set G) := by
   change X ≤ Subgroup.normalizer (piCoreIn (section10AlphaPrimes M) M : Set G)
-  exact section8_le_normalizer_piCoreIn_of_le_normalizer
+  exact CFSG.le_normalizer_piCoreIn_of_le_normalizer
     (G := G) (π := section10AlphaPrimes M) (H := M) (P := X)
     (hXle.trans Subgroup.le_normalizer)
 
@@ -224,3 +224,45 @@ public instance CFSG.section10MsigmaSubgroup_characteristic (M : Subgroup G) :
   infer_instance
 
 end Notation
+
+section
+open CFSG
+open scoped Pointwise
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Finite G] [IsMinCE G] in
+public theorem CFSG.section12_ambient_sylow_le
+    {M : Subgroup G} {p : Nat.Primes} (P : Sylow p.val M) :
+    section10AmbientSylowSubgroup M P ≤ M := by
+  intro x hx
+  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
+  exact y.property
+
+end
+
+section
+open CFSG
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Finite G] [IsMinCE G] in
+public theorem CFSG.section11_ambientSylow_isPGroup
+    {q : Nat.Primes} (H : Subgroup G) (Q : Sylow q.val H) :
+    IsPGroup q.val (section10AmbientSylowSubgroup H Q) := by
+  change IsPGroup q.val ((Q : Subgroup H).map H.subtype)
+  exact IsPGroup.map (p := q.val) (H := (Q : Subgroup H)) Q.isPGroup H.subtype
+
+end
+
+section
+open CFSG
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Finite G] [IsMinCE G] in
+public theorem CFSG.section11_ambientSylow_le
+    {q : Nat.Primes} (H : Subgroup G) (Q : Sylow q.val H) :
+    section10AmbientSylowSubgroup H Q ≤ H := by
+  intro x hx
+  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
+  exact y.2
+
+end

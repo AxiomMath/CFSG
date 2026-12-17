@@ -11,10 +11,6 @@ namespace CFSG.KS.SporSch.M24
 
 open CFSG.KS.Raw CFSG.KC.Co1B CFSG.Sporadic.Co1Schreier.Native CFSG.RankThree.PartOne.SPOR
 
-private theorem bIf_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem centreOK_unpack (A B X p : Nat) :
     co1SylowCentreOK (unpack 24 24 A) (unpack 24 24 B) (unpack 24 24 X) (unpack 24 24 p) =
       cenPtK A B X p := by
@@ -42,7 +38,7 @@ theorem centreOK_unpack (A B X p : Nat) :
       exact ⟨k, hk, by simpa using he⟩
   have hn : ∀ c : Bool, (if c = true then false else true) = !c := fun c => by cases c <;> rfl
   unfold co1SylowCentreOK cenPtK
-  simp only [mul_unpackW, hb, hpow, bIf_eq, hn, hany]
+  simp only [mul_unpackW, hb, hpow, Orb.bIf_eq, hn, hany]
   cases eqK (mulWK p A) (mulWK A p) <;> cases eqK (mulWK p B) (mulWK B p) <;>
     cases CFSG.KC.Enum.allN 5 (fun k => !eqK p (powWK X k)) <;> simp
 
@@ -59,7 +55,7 @@ theorem cenK_sound {A B X N : Nat} {P : Nat → Nat} (PAR LAB : Nat → Nat)
     rw [Nat.zero_add, getElem!_pos _ k (by simp [bfsTree, hkN])]
     simp [bfsTree]
   have h1 := MatL.allN_iff.1 h k hkN
-  rw [MatL.strictB_eq] at h1
+  rw [KC.C690.gcSB] at h1
   dsimp only
   rw [hp, centreOK_unpack]
   exact h1

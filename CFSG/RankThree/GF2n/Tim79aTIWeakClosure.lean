@@ -60,7 +60,7 @@ theorem weaklyClosedIn_normalizer_of_centralizer_eq {G : Type} [Group G] [Finite
   by_contra hne
   have hUel : Assembly.IsElemAbelian 2 (conjSubgroup g V) := hel.map (MulAut.conj g).toMonoidHom
   have hUTI : IsTI (conjSubgroup g V) := isTI_conjSubgroup hTI g
-  have hcard : Nat.card (conjSubgroup g V) = Nat.card V := card_conjSubgroup g V
+  have hcard : Nat.card (conjSubgroup g V) = Nat.card V := Stroth80.natCard_conjSubgroup g V
   have hbot : V ⊓ conjSubgroup g V = ⊥ := inf_conjSubgroup_eq_bot_of_isTI hTI hne
   by_cases hVU : V ≤ Subgroup.normalizer ((conjSubgroup g V : Subgroup G) : Set G)
   · have hUV : conjSubgroup g V ≤ V := by
@@ -77,7 +77,7 @@ theorem weaklyClosedIn_normalizer_of_centralizer_eq {G : Type} [Group G] [Finite
       rw [hbot, Subgroup.mem_bot, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h0
       exact h0
     exact hne (Subgroup.eq_of_le_of_card_ge hUV hcard.ge)
-  · obtain ⟨v, hv, hvN⟩ := IsConcreteLE.not_le_iff_exists.mp hVU
+  · obtain ⟨v, hv, hvN⟩ := not_le_iff_exists_mem_notMem.mp hVU
     have hle := card_le_card_inf_normalizer hel hUel hUTI hgN hv hvN
     have hVL : V ⊓ Subgroup.normalizer ((conjSubgroup g V : Subgroup G) : Set G) = V :=
       Subgroup.eq_of_le_of_card_ge inf_le_left (hcard.symm.le.trans hle)

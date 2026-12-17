@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering233iFaithful
 public import CFSG.RankThree.PartTwo.Sec21.Hering233iCriticalInv
 import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartTwo
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -72,7 +73,7 @@ theorem linearOutcome_of_e16 {G : Type} [Group G] [Finite G]
       pRank_le_localRank_of_centralizes hp hp2 ht hDt
     have h2 := hlocal p hp hp3
     have h3 : CFSG.pRank p D = CFSG.pRank p DG :=
-      CFSG.RankThree.PartTwo.pRank_congr_mulEquiv hp.one_lt
+      ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.one_lt
         (D.equivMapOfInjective L.subtype L.subtype_injective)
     have hD2 : CFSG.pRank p D ≤ 2 := by omega
     exact linearOutcome_of_criticalAt hK₀ hp3 hpS hD hD2

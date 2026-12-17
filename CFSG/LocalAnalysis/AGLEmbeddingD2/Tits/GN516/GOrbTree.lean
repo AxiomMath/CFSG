@@ -30,7 +30,7 @@ private theorem map_mem_edgeSet {G : Type*} [Group G] [MulAction G V]
     (hadj : ∀ (g : G) (u v : V), T.Adj (g • u) (g • v) ↔ T.Adj u v) (g : G) {e : Sym2 V}
     (he : e ∈ T.edgeSet) : Sym2.map (fun x : V => g • x) e ∈ T.edgeSet := by
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     rw [Sym2.map_mk, SimpleGraph.mem_edgeSet]
     exact (hadj g a b).2 ((SimpleGraph.mem_edgeSet T).1 he)
 
@@ -55,7 +55,7 @@ omit [Fintype V] [DecidableEq V] [DecidableRel T.Adj] in
 private theorem exists_adj_of_mem_edgeSet {e : Sym2 V} (he : e ∈ T.edgeSet) :
     ∃ u v, T.Adj u v ∧ e = s(u, v) := by
   induction e using Sym2.ind with
-  | h a b => exact ⟨a, b, (SimpleGraph.mem_edgeSet T).1 he, rfl⟩
+  | mk a b => exact ⟨a, b, (SimpleGraph.mem_edgeSet T).1 he, rfl⟩
 
 theorem orbit_subset_of_adj (hT : T.IsTree) {G : Type*} [Group G] [Finite G] [MulAction G V]
     (hG : IsPGroup 2 G) (hadj : ∀ (g : G) (u v : V), T.Adj (g • u) (g • v) ↔ T.Adj u v)

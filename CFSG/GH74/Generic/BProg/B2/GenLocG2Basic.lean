@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911G2
 import CFSG.Walter.FinalNative
 import CFSG.GH74.Generic.BProg.B1.PilotS4Facts
 import CFSG.GH74.Generic.BProg.B2.FixFourS45
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -14,28 +16,6 @@ namespace CFSG.GH74.Generic.BProg.B2
 open CFSG Subgroup CFSG.GH74.Generic.BProg CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 namespace GenLocG2Basic
-
-theorem centralizer_sup_eq_top_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {z z' : A}
-    (h : centralizer ({e z} : Set B) ⊔ centralizer ({e z'} : Set B) = ⊤) :
-    centralizer ({z} : Set A) ⊔ centralizer ({z'} : Set A) = ⊤ := by
-  have hc : ∀ w : A, centralizer ({e w} : Set B) ≤ (centralizer ({w} : Set A)).map e.toMonoidHom := by
-    intro w y hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    show e.symm y ∈ centralizer ({w} : Set A)
-    rw [mem_centralizer_singleton_iff] at hy ⊢
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy.eq
-  rw [eq_top_iff]
-  intro x _
-  have hx : e x ∈ centralizer ({e z} : Set B) ⊔ centralizer ({e z'} : Set B) := by rw [h]; trivial
-  have h1 : centralizer ({e z} : Set B) ⊔ centralizer ({e z'} : Set B) ≤
-      (centralizer ({z} : Set A) ⊔ centralizer ({z'} : Set A)).map e.toMonoidHom := by
-    rw [Subgroup.map_sup]
-    exact sup_le_sup (hc z) (hc z')
-  obtain ⟨y, hy, hyx⟩ := h1 hx
-  have : y = x := e.injective hyx
-  rwa [this] at hy
 
 theorem eq_of_sq_eq_one_of_isCyclic {Q : Type*} [Group Q] [IsCyclic Q] {x y : Q}
     (hx : x * x = 1) (hy : y * y = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
@@ -55,18 +35,6 @@ theorem eq_of_sq_eq_one_of_isCyclic {Q : Type*} [Group Q] [IsCyclic Q] {x y : Q}
   obtain ⟨l, hl⟩ := key b hy hy1
   rw [zpow_eq_zpow_iff_modEq]
   exact Int.modEq_iff_dvd.2 ⟨l - m, by linarith⟩
-
-theorem congr_mem_range_conj_iff {A B : Type} [Group A] [Group B] (e : A ≃* B) (α : MulAut A) :
-    MulAut.congr e α ∈ (MulAut.conj : B →* MulAut B).range ↔
-      α ∈ (MulAut.conj : A →* MulAut A).range := by
-  constructor
-  · rintro ⟨y, hy⟩
-    refine ⟨e.symm y, MulEquiv.ext fun x => ?_⟩
-    have := congrArg (fun φ : MulAut B => e.symm (φ (e x))) hy
-    simpa [MulAut.congr_apply, MulAut.conj_apply] using this
-  · rintro ⟨g, rfl⟩
-    refine ⟨e g, MulEquiv.ext fun x => ?_⟩
-    simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem mem_fixedIn_zpowers {J : Type} [Group J] (σ : MulAut J) (x : J) :
     x ∈ fixedIn J (zpowers σ) ↔ σ x = x := by
@@ -118,7 +86,7 @@ theorem g2_sup_centralizer_eq_top (hf : 2 ≤ f) (hJ : LieModel J .G2 0 3 f) {z 
     (by omega) hJ
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   have hadm : StatedLieAdmissible .G2 0 3 f := ⟨hp, by omega, rfl, by omega⟩
-  refine GenLocG2Basic.centralizer_sup_eq_top_of_equiv ψ ?_
+  refine LocalAnalysis.WeakClosure81.centralizer_sup_eq_top_of_mulEquiv ψ ?_
   refine CFSG.ClassicalInvolution.G2D4Models.g2CentralizersGenerate_of_nonToral
     (CFSG.ClassicalInvolution.G2D4Models.g2NonToralGenerate_all) (by norm_num) hq hadm (ψ z) (ψ z')
     ?_ ?_ ?_ ?_ ?_ ?_
@@ -143,7 +111,7 @@ theorem g2_mul_mem_inn (hf : 1 ≤ f) (hJ : LieModel J .G2 0 3 f) {σ σ' : MulA
   let Θ' : MulAut J →* H := Θ.comp (MulAut.congr e).toMonoidHom
   have hker : ∀ α : MulAut J, Θ' α = 1 ↔ α ∈ (MulAut.conj : J →* MulAut J).range := by
     intro α
-    rw [← GenLocG2Basic.congr_mem_range_conj_iff e α, ← hΘ]
+    rw [← congr_mem_range_iff e α, ← hΘ]
     rfl
   have h1 : Θ' σ ≠ 1 := fun h => h₁ ((hker σ).1 h)
   have h2 : Θ' σ' ≠ 1 := fun h => h₂ ((hker σ').1 h)
@@ -170,7 +138,7 @@ theorem g2_outer_fixed_qShape4 (hf : 3 ≤ f) (hodd : Odd f) (hJ : LieModel J .G
   have hα2 : (MulAut.congr e σ) ^ 2 = 1 := by rw [sq, ← map_mul, hσ, map_one]
   have hnot : MulAut.congr e σ ∉ (MulAut.conj : CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.G2g F →*
       MulAut (CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.G2g F)).range :=
-    fun h => hout ((GenLocG2Basic.congr_mem_range_conj_iff e σ).1 h)
+    fun h => hout ((congr_mem_range_iff e σ).1 h)
   rcases CFSG.LieType.AlgebraicGroups.G2_three_involution_inner_quadratic_or_exceptional
       (by omega) hcard hα2 with
     ⟨g, a, hαg⟩ | ⟨e', he', hKe, δ, hδ, g, a, hαg⟩ | ⟨b, g, hfb, hαb⟩
@@ -227,7 +195,7 @@ theorem g2_sup_centralizer_fixed_eq_top (hf : 3 ≤ f) (hodd : Odd f) (hJ : LieM
       _ = d * ((g : J)⁻¹ * y * (g : J)) := by group
   have hy' : y = (g : J) * ((g : J)⁻¹ * y * (g : J)) * (g : J)⁻¹ := by group
   rw [hy']
-  exact mul_mem (mul_mem (mem_sup_right g.2) (mem_sup_left hcd)) (mem_sup_right (inv_mem g.2))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_right g.2) (Subgroup.mem_sup_left hcd)) (Subgroup.mem_sup_right (inv_mem g.2))
 
 end G2
 

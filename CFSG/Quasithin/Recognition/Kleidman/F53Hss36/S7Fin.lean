@@ -14,8 +14,6 @@ private theorem d_ex : ∀ y : Perm (Fin 5), y 4 ≠ 4 →
   decide +kernel
 
 
-theorem S5g_mem : S5g ∈ S5Syl := Subgroup.subset_closure (Or.inl rfl)
-
 theorem swap02_mem : swap (0 : Fin 5) 2 ∈ S5Syl := Subgroup.subset_closure (Or.inr rfl)
 
 theorem eq_top_of_wordSet (gens : List (Perm (Fin 5))) (k : ℕ)

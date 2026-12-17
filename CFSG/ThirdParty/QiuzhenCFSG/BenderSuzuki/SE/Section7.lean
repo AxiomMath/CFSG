@@ -106,7 +106,7 @@ public theorem theorem4bSection7F_conjBy_eq_D
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective]
   rw [← MulAction.stabilizer_smul_eq_stabilizer_map_conj]
   rw [← MulAction.stabilizer_smul_eq_stabilizer_map_conj]
-  rw [hgbeta, hgzbeta, baseCoset_stabilizer, inf_comm]
+  rw [hgbeta, hgzbeta, MulAction.stabilizer_quotient, inf_comm]
 
 /-- Theta has the same cardinality on `F` and the conjugate `D` appearing in
 Proposition 7.4(d)(4). -/
@@ -617,7 +617,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73_exists_swap_normalizing_twoP
       (M := (⊤ : Subgroup X)) (z := t0)
       (beta := (QuotientGroup.mk 1 : conjugateCosetSpace M))
       ht0 (Subgroup.mem_top t0)
-    simpa [D, theorem4bSection7D, baseCoset_stabilizer, ht0Base] using hnorm
+    simpa [D, theorem4bSection7D, MulAction.stabilizer_quotient, ht0Base] using hnorm
   obtain ⟨x, hxNorm⟩ :=
     corollary64_exists_conjugate_involution_normalizing_sylow
       hDodd ht0 ht0NormD d.data.hp hQsyl
@@ -627,7 +627,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73_exists_swap_normalizing_twoP
       (QuotientGroup.mk 1 : conjugateCosetSpace M) =
         QuotientGroup.mk 1 := by
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer]
+    rw [MulAction.stabilizer_quotient]
     exact x.property.1
   have hxBeta : (x : X) • beta = beta :=
     MulAction.mem_stabilizer_iff.mp x.property.2
@@ -635,7 +635,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73_exists_swap_normalizing_twoP
       (QuotientGroup.mk 1 : conjugateCosetSpace M) =
         QuotientGroup.mk 1 := by
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer]
+    rw [MulAction.stabilizer_quotient]
     exact M.inv_mem x.property.1
   have hxInvBeta : (x : X)⁻¹ • beta = beta := by
     apply MulAction.mem_stabilizer_iff.mp
@@ -658,107 +658,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73_exists_swap_normalizing_twoP
           (QuotientGroup.mk 1 : conjugateCosetSpace M) := by rw [ht0Beta]
       _ = QuotientGroup.mk 1 := hxInvBase
 
-theorem theorem4bIsSylowSubgroupOf_of_le_section7
-    {X : Type u} [Group X] [Finite X] {p : ℕ}
-    {P E D : Subgroup X}
-    (hp : Nat.Prime p)
-    (hPsyl : theorem4bIsSylowSubgroupOf p P D)
-    (hPE : P ≤ E) (hED : E ≤ D) :
-    theorem4bIsSylowSubgroupOf p P E := by
-  classical
-  let : Fact p.Prime := ⟨hp⟩
-  rcases hPsyl with ⟨PD, hP⟩
-  let ED : Subgroup D := E.subgroupOf D
-  have hPDle : (PD : Subgroup D) ≤ ED := by
-    intro x hx
-    change (x : X) ∈ E
-    apply hPE
-    rw [hP]
-    exact Subgroup.mem_map_of_mem D.subtype hx
-  let PED : Sylow p ED := PD.subtype hPDle
-  let e : ED ≃* E := Subgroup.subgroupOfEquivOfLe hED
-  let PE : Sylow p E := PED.mapSurjective (f := e.toMonoidHom) e.surjective
-  refine ⟨PE, ?_⟩
-  apply le_antisymm
-  · intro x hxP
-    rw [hP] at hxP
-    rcases Subgroup.mem_map.mp hxP with ⟨xD, hxPD, rfl⟩
-    apply Subgroup.mem_map.mpr
-    let xED : ED := ⟨xD, hPDle hxPD⟩
-    refine ⟨e xED, ?_, rfl⟩
-    have hxPED : xED ∈ PED := by
-      exact hxPD
-    simpa [PE] using
-      (Subgroup.mem_map_of_mem e.toMonoidHom hxPED)
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨xE, hxPE, rfl⟩
-    have hxPE' : xE ∈ (PED : Subgroup ED).map e.toMonoidHom := by
-      simpa [PE] using hxPE
-    rcases Subgroup.mem_map.mp hxPE' with ⟨xED, hxPED, hx⟩
-    change (xED : D) ∈ (PD : Subgroup D) at hxPED
-    rw [hP]
-    apply Subgroup.mem_map.mpr
-    refine ⟨(xED : D), hxPED, ?_⟩
-    change (xED : X) = (xE : X)
-    calc
-      (xED : X) = (e xED : X) := by rfl
-      _ = (xE : X) := congrArg (fun y : E => (y : X)) hx
-
-/-- Equal-order ambient groups have the same Sylow size, so a Sylow subgroup
-of one that lies in the other is Sylow in the other. -/
-theorem theorem4bIsSylowSubgroupOf_of_card_eq_section7
-    {X : Type u} [Group X] [Finite X] {p : ℕ}
-    {P D F : Subgroup X}
-    (hp : Nat.Prime p)
-    (hPsyl : theorem4bIsSylowSubgroupOf p P F)
-    (hPD : P ≤ D) (hcard : Nat.card D = Nat.card F) :
-    theorem4bIsSylowSubgroupOf p P D := by
-  let : Fact p.Prime := ⟨hp⟩
-  rcases hPsyl with ⟨PF, hP⟩
-  have hPcard : Nat.card P = p ^ (Nat.card F).factorization p := by
-    rw [hP, Subgroup.card_map_of_injective F.subtype_injective]
-    exact Sylow.card_eq_multiplicity PF
-  have hPDcard : Nat.card (P.subgroupOf D) =
-      p ^ (Nat.card D).factorization p := by
-    rw [natCard_subgroupOf_eq P D hPD, hPcard, hcard]
-  let PD : Sylow p D := Sylow.ofCard (P.subgroupOf D) hPDcard
-  refine ⟨PD, ?_⟩
-  have hmap : (P.subgroupOf D).map D.subtype = P := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPD]
-  simpa [PD] using hmap.symm
-
-/-- Inside a fixed ambient subgroup, Sylow status is determined by subgroup
-cardinality. -/
-theorem theorem4bIsSylowSubgroupOf_of_subgroup_card_eq_section7
-    {X : Type u} [Group X] [Finite X] {p : ℕ}
-    {P Q E : Subgroup X}
-    (hp : Nat.Prime p)
-    (hPsyl : theorem4bIsSylowSubgroupOf p P E)
-    (hQE : Q ≤ E) (hcard : Nat.card Q = Nat.card P) :
-    theorem4bIsSylowSubgroupOf p Q E := by
-  let : Fact p.Prime := ⟨hp⟩
-  rcases hPsyl with ⟨PE, hP⟩
-  have hPcard : Nat.card P = p ^ (Nat.card E).factorization p := by
-    rw [hP, Subgroup.card_map_of_injective E.subtype_injective]
-    exact Sylow.card_eq_multiplicity PE
-  have hQEcard : Nat.card (Q.subgroupOf E) =
-      p ^ (Nat.card E).factorization p := by
-    rw [natCard_subgroupOf_eq Q E hQE, hcard, hPcard]
-  let QE : Sylow p E := Sylow.ofCard (Q.subgroupOf E) hQEcard
-  refine ⟨QE, ?_⟩
-  change Q = (Q.subgroupOf E).map E.subtype
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQE]
-
-public theorem theorem4bIsSylowSubgroupOf_le_section7
-    {X : Type u} [Group X] {p : ℕ} {P E : Subgroup X}
-    (h : theorem4bIsSylowSubgroupOf p P E) : P ≤ E := by
-  rcases h with ⟨Q, hQ⟩
-  rw [hQ]
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨q, hq, rfl⟩
-  exact q.property
-
-private theorem lemma73_D_conjBy_eq_F
+public theorem lemma73_D_conjBy_eq_F
     {X : Type u} [Group X] [Finite X] {M : Subgroup X}
     {z a : X} {beta : conjugateCosetSpace M}
     (ha0 : a • (QuotientGroup.mk 1 : conjugateCosetSpace M) = beta)
@@ -769,7 +669,7 @@ private theorem lemma73_D_conjBy_eq_F
   rw [Subgroup.conjBy, Subgroup.map_inf _ _ _ (MulAut.conj a).injective]
   conv_lhs =>
     lhs
-    rw [← baseCoset_stabilizer M]
+    rw [← MulAction.stabilizer_quotient M]
   rw [← MulAction.stabilizer_smul_eq_stabilizer_map_conj]
   rw [← MulAction.stabilizer_smul_eq_stabilizer_map_conj]
   rw [ha0, hab]
@@ -800,11 +700,11 @@ private theorem lemma73_tripleStabilizer_conjBy_eq_E
   rw [← MulAction.stabilizer_smul_eq_stabilizer_map_conj]
   rw [← MulAction.stabilizer_smul_eq_stabilizer_map_conj]
   rw [← MulAction.stabilizer_smul_eq_stabilizer_map_conj]
-  rw [hgamma, hdelta, hgsdelta, baseCoset_stabilizer]
+  rw [hgamma, hdelta, hgsdelta, MulAction.stabilizer_quotient]
 
 /-- Transport a swapping involution between two Sylow subgroups of a pointwise
 pair stabilizer. -/
-private theorem lemma73_transport_swap_between_sylows
+public theorem lemma73_transport_swap_between_sylows
     {X Omega : Type u} [Group X] [Finite X] [MulAction X Omega]
     {p : ℕ} {E P Q : Subgroup X} {alpha beta : Omega} {t : X}
     (hp : Nat.Prime p)
@@ -871,40 +771,11 @@ private theorem lemma73_transport_swap_between_sylows
       _ = (x : X)⁻¹ • alpha := by rw [htBeta]
       _ = alpha := hxInvAlpha
 
-private theorem lemma73_isInvolution_subtype
-    {G : Type u} [Group G] {H : Subgroup G} {x : G}
-    (hxH : x ∈ H) (hx : IsInvolution x) :
-    IsInvolution (⟨x, hxH⟩ : H) :=
-  IsInvolution.subtype hx hxH
-
-private theorem lemma73_exists_involution_conjugator_mem
-    {G : Type u} [Group G] [Finite G] (F : Subgroup G) {s t : G}
-    (hsF : s ∈ F) (htF : t ∈ F)
-    (hs : IsInvolution s) (ht : IsInvolution t)
-    (hst : s ≠ t) (hodd : Odd (orderOf (s * t))) :
-    ∃ r : F, IsInvolution (r : G) ∧
-      rightConjugateElem s (r : G) = t := by
-  let sF : F := ⟨s, hsF⟩
-  let tF : F := ⟨t, htF⟩
-  have hsFI : IsInvolution sF := lemma73_isInvolution_subtype hsF hs
-  have htFI : IsInvolution tF := lemma73_isInvolution_subtype htF ht
-  have hstF : sF ≠ tF := by
-    intro h
-    exact hst (congrArg Subtype.val h)
-  have hoddF : Odd (orderOf (sF * tF)) := by
-    rw [← Subgroup.orderOf_coe]
-    exact hodd
-  obtain ⟨r, hr, hconj⟩ :=
-    exists_involution_conjugator_of_odd_product hsFI htFI hstF hoddF
-  refine ⟨r, ?_, ?_⟩
-  · exact IsInvolution.map_of_injective hr F.subtype Subtype.val_injective
-  · exact congrArg Subtype.val hconj
-
 /-- The Proposition 4.4/Lemma 3.2 local package: if an involution `z` in
 `M` normalizes `P` but `N_X(P)` is not contained in `M`, then an outside
 involution `s` in `N_X(P)` is conjugate to `z` by an involution of
 `N_X(P)`. -/
-private theorem lemma73_normalizer_outside_involution
+public theorem lemma73_normalizer_outside_involution
     {X : Type u} [Group X] [Finite X] {M P : Subgroup X} {z : X}
     (hM : IsStronglyEmbedded M) (hzM : z ∈ M) (hz : IsInvolution z)
     (hzP : z ∈ Subgroup.normalizer (P : Set X))
@@ -945,14 +816,14 @@ private theorem lemma73_normalizer_outside_involution
       (s := (⟨z, hzP⟩ : N)) (t := sN)
       hzM hzN hsNnot hsN
   obtain ⟨uN, huN, hconj⟩ :=
-    lemma73_exists_involution_conjugator_mem N
+    exists_involution_conjugator_mem N
       (s := z) (t := (sN : X)) hzP sN.property hz hsNX hzs hodd
   refine ⟨(sN : X), (uN : X), hsNX, hsNotM, sN.property, huN,
     uN.property, hconj⟩
 
 /-- The normalizer-growth consequence needed in the hard branch of Lemma 7.3.
 It is independent of the involution and fixed-point data. -/
-private theorem lemma73_normalizer_not_le_of_not_sylow_F
+public theorem lemma73_normalizer_not_le_of_not_sylow_F
     {X : Type u} [Group X] [Finite X] {M : Subgroup X}
     {z : X} {beta : conjugateCosetSpace M} {p : ℕ} {P : Subgroup X}
     (hp : Nat.Prime p)
@@ -1028,7 +899,7 @@ public theorem lemma73_triple_transport
       _ = x • gamma := by rw [hsGamma]
       _ = alpha := hxGamma
   have hs'M : s' ∈ M := by
-    rw [← baseCoset_stabilizer M]
+    rw [← MulAction.stabilizer_quotient M]
     exact MulAction.mem_stabilizer_iff.mpr hs'Alpha
   obtain ⟨t, ht, htM, htAlpha, _htBeta⟩ :=
     hM.corollary64_exists_swap hzM hz hbetaNe
@@ -1037,7 +908,7 @@ public theorem lemma73_triple_transport
       ht htM hs'M hs' hzM hz
   have hdAlpha : d • alpha = alpha := by
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer]
+    rw [MulAction.stabilizer_quotient]
     exact hdD.1
   have hstabBeta : MulAction.stabilizer X beta = rightConjugate M t := by
     rw [← htAlpha]
@@ -1111,7 +982,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73
       exact inf_le_left
     have hQsylE : theorem4bIsSylowSubgroupOf d.data.p Q E := by
       simpa [E] using
-        (theorem4bIsSylowSubgroupOf_of_le_section7 d.data.hp hQsylD hQE hED)
+        (theorem4bIsSylowSubgroupOf_of_between d.data.hp hQsylD hQE hED)
     obtain ⟨t, ht, htNorm, htAlpha, htBeta⟩ :=
       hM.theorem4b_lemma73_exists_swap_normalizing_twoPoint_sylow
         d hbetaNe hQsylD
@@ -1119,7 +990,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73
       have hDM : D ≤ M := by
         change theorem4bSection7D M beta ≤ M
         exact inf_le_left
-      simpa [alpha, baseCoset_stabilizer] using hED.trans hDM
+      simpa [alpha, MulAction.stabilizer_quotient] using hED.trans hDM
     have hEbeta : E ≤ MulAction.stabilizer X beta := by
       have hDbeta : D ≤ MulAction.stabilizer X beta := by
         change theorem4bSection7D M beta ≤ MulAction.stabilizer X beta
@@ -1141,7 +1012,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73
         dsimp [alpha]
         have hzStab : d.data.z ∈ MulAction.stabilizer X
             (QuotientGroup.mk 1 : conjugateCosetSpace M) := by
-          rw [baseCoset_stabilizer]
+          rw [MulAction.stabilizer_quotient]
           exact d.data.hzM
         exact MulAction.mem_stabilizer_iff.mp hzStab
       have hba : beta = alpha := (huniq beta hfix).trans
@@ -1180,7 +1051,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73
     have hzAlpha : d.data.z • alpha = alpha := by
       dsimp [alpha]
       exact MulAction.mem_stabilizer_iff.mp (by
-        rw [baseCoset_stabilizer M]
+        rw [MulAction.stabilizer_quotient M]
         exact d.data.hzM)
     let gamma : conjugateCosetSpace M := u • alpha
     have hsGamma : s • gamma = gamma := by
@@ -1208,7 +1079,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73
           QuotientGroup.mk 1 := by
         simpa [gamma, alpha] using hgamma
       have huM : u ∈ M := by
-        rw [← baseCoset_stabilizer M]
+        rw [← MulAction.stabilizer_quotient M]
         exact MulAction.mem_stabilizer_iff.mpr huFix
       apply hsNotM
       rw [← hzu]
@@ -1229,7 +1100,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73
     have hPalpha : P ≤ MulAction.stabilizer X alpha := by
       change P ≤ MulAction.stabilizer X
         (QuotientGroup.mk 1 : conjugateCosetSpace M)
-      rw [baseCoset_stabilizer M]
+      rw [MulAction.stabilizer_quotient M]
       exact (hPE.trans hED).trans hDM
     have hPgamma : P ≤ MulAction.stabilizer X gamma := by
       simpa [gamma] using
@@ -1297,7 +1168,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma73
     have hEalpha : E ≤ MulAction.stabilizer X alpha := by
       change E ≤ MulAction.stabilizer X
         (QuotientGroup.mk 1 : conjugateCosetSpace M)
-      rw [baseCoset_stabilizer M]
+      rw [MulAction.stabilizer_quotient M]
       exact hED.trans hDM
     have hEbeta : E ≤ MulAction.stabilizer X beta := by
       have hDbeta : D ≤ MulAction.stabilizer X beta := by
@@ -1332,7 +1203,7 @@ public theorem theorem4b_section7_sylow_contains_oddCore
     exact le_top
   let QO : Subgroup O := QD.subgroupOf O
   have hQOcard : Nat.card QO = p ^ (Nat.card O).factorization p := by
-    rw [natCard_subgroupOf_eq QD O hQO]
+    rw [rankThree_card_subgroupOf_eq QD O hQO]
     change Nat.card (Q : Subgroup D) = _
     rw [Sylow.card_eq_multiplicity Q]
     have hOcard : Nat.card O = Nat.card D := by

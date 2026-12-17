@@ -9,6 +9,7 @@ public import CFSG.LieType.SeitzGeneration.HeisTorusU87Arith
 public import CFSG.Monster.B.E6.StdF4RadicalRoots
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartOne.KD4L.TrialityEquiv
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -103,21 +104,6 @@ theorem d4t2out_smul_zeta (w : WeylGroup Tag.E6) (t : Fin Tag.E6.rank) :
       exact h5
   exact (key _ d4t2out_cartan_zeta).2 t
 
-theorem d4t2out_rootChar_smul {L : Type} [Field L] (a : Fin Tag.E6.rank → Lˣ)
-    (v : WeylGroup Tag.E6) (x : Fin Tag.E6.rank → ℤ) :
-    rootChar a (v • x) =
-      ∏ k, rootChar a (v • (Pi.single k 1 : Fin Tag.E6.rank → ℤ)) ^ x k := by
-  have hx : x = ∑ k, x k • (Pi.single k 1 : Fin Tag.E6.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hx, Finset.smul_sum]
-  change rootCharHom a (Multiplicative.ofAdd
-    (∑ k, v • (x k • (Pi.single k 1 : Fin Tag.E6.rank → ℤ)))) = _
-  rw [ofAdd_sum, map_prod]
-  refine Finset.prod_congr rfl fun k _ => ?_
-  rw [smul_comm v (x k), ofAdd_zsmul, map_zpow]
-  rfl
-
 section Search
 
 
@@ -128,9 +114,9 @@ theorem d4t2out_no_weyl {π : Equiv.Perm (Fin Tag.E6.rank)} (hπ : π ∈ d4t2ou
       (w₀ • (Pi.single 0 1 : Fin Tag.E6.rank → ℤ)) 5 + 1)
     (h5 : (3 : ℤ) ∣ (w₀ • (Pi.single 5 1 : Fin Tag.E6.rank → ℤ)) 0 +
       (w₀ • (Pi.single 5 1 : Fin Tag.E6.rank → ℤ)) 5 + 1) : False := by
-  obtain ⟨k, hk, hkb⟩ := RootCertificate.exists_root_eq e6Certificate_check
+  obtain ⟨k, hk, hkb⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check
     (IsRoot.smul (IsRoot.basis (0 : Fin Tag.E6.rank)) w₀)
-  obtain ⟨m, hm, hmb⟩ := RootCertificate.exists_root_eq e6Certificate_check
+  obtain ⟨m, hm, hmb⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check
     (IsRoot.smul (IsRoot.basis (5 : Fin Tag.E6.rank)) w₀)
   have hJ : ∀ j ∈ ([1, 2, 3, 4] : List (Fin Tag.E6.rank)), j ∈ d4Set Tag.E6 := by
     intro j hj
@@ -275,17 +261,6 @@ theorem d4t2out_three_dvd {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
 
 end Search
 
-theorem d4t2out_center_eq_bot {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hex : e x ∈ Subgroup.center H := Subgroup.mem_center_iff.2 fun y => by
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hx) y']
-  rw [h, Subgroup.mem_bot] at hex
-  rw [Subgroup.mem_bot]
-  exact e.injective (hex.trans (map_one e).symm)
-
 section Rho
 
 
@@ -376,7 +351,7 @@ theorem d4t2out_layer_equiv {L : Type} [Field L] [IsAlgClosed L] {ℓ f : ℕ} [
       exact hKc
     have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
       center_graphFixedRootGroup_eq_bot σ.surjective
-    refine ⟨?_, d4t2out_center_eq_bot eP hZ⟩
+    refine ⟨?_, GorensteinWalter.center_eq_bot_of_mulEquiv eP hZ⟩
     rcases hstd.he with rfl | rfl
     · obtain ⟨φ⟩ := catEquiv_trialityD4_of_field ⟨ℓ, f, Fact.out, hf⟩
         (TauCeti.LieTypeIndex.valid_trialityD4 _) K hKc' σ fun c => by rw [hσ, pow_one, hqc]
@@ -633,7 +608,7 @@ theorem d4t2out_rootSpan_model_quasisimple {L : Type} [Field L] [IsAlgClosed L] 
         (Units.map (entrywiseHom (iterateFrobenius L ℓ f)))).equivMapOfInjective
           (MulAut.conj nv).toMonoidHom (MulAut.conj nv).injective
     exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hqsQ, ⟨e.symm.trans eQ⟩,
-      d4t2out_center_eq_bot e.symm hZQ⟩
+      GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hZQ⟩
   exact hqs
 
 theorem d4t2out_rationalComponent_equiv {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
@@ -655,7 +630,7 @@ theorem d4t2out_rationalComponent_equiv {L : Type} [Field L] [IsAlgClosed L] {p�
           TauCeti.LieTypeIndex.valid_trialityD4 _⟩).Group) ∧
       Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) = ⊥ := by
   have hqs := d4t2out_rootSpan_model_quasisimple S hS hf hq h3q hT hap i v hΨ hall hρ hnin
-  rw [rationalComponent_eq_of_layer S i hρ hqs.1]
+  rw [Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs.1]
   exact hqs.2
 
 theorem twE6ComponentType_rational_of_outer_d4

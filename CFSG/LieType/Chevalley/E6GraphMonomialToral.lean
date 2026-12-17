@@ -17,21 +17,6 @@ theorem E6_perm_perm : ∀ i : Fin 6, TwistTag.E6.perm (TwistTag.E6.perm i) = i 
   intro i
   fin_cases i <;> rfl
 
-theorem E6_perm_symm_eq : TwistTag.E6.perm.symm = TwistTag.E6.perm :=
-  Equiv.ext fun i => by
-    rw [Equiv.symm_apply_eq]
-    exact (E6_perm_perm i).symm
-
-theorem permLattice_permLattice_E6
-    (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm v) = v := by
-  have h := permLattice_symm_permLattice TwistTag.E6.perm v
-  rwa [E6_perm_symm_eq] at h
-
-theorem diagramMap_E6_inv :
-    (diagramMap TwistTag.E6 K)⁻¹ = diagramMap TwistTag.E6 K :=
-  inv_eq_of_mul_eq_one_right diagramMap_E6_mul_self
-
 theorem mapsRootLines_diagramMap_conj
     {n : ModGL TwistTag.E6.tag K}
     {w : WeylGroup TwistTag.E6.tag} (h : MapsRootLines n w) :
@@ -40,7 +25,7 @@ theorem mapsRootLines_diagramMap_conj
   intro α hα
   obtain ⟨c, hc⟩ := h (permLattice TwistTag.E6.perm α) (hα.permLattice TwistTag.E6.cartan_perm)
   refine ⟨c, ?_⟩
-  rw [diagramMap_E6_inv, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+  rw [E6SecondGraphFull.diagramMap_E6_inv, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     diagramMap_rootVec _ _ α hα, hc, map_smul,
     diagramMap_rootVec _ _ _ (IsRoot.smul (hα.permLattice TwistTag.E6.cartan_perm) w),
     weylTwist_smul, E6_perm_symm_eq]
@@ -69,7 +54,7 @@ theorem smul_permLattice_involutive
     have e : (⟨n, hn⟩ * ⟨_, hPN⟩ : monomialSubgroup TwistTag.E6.tag K) = 1 := Subtype.ext h1
     have := congrArg (weylQuotientHom TwistTag.E6.tag K) e
     rwa [map_mul, map_one, weylQuotientHom_diagramMap_conj] at this
-  rw [← weylTwist_smul_permLattice, ← mul_smul, h2, one_smul, permLattice_permLattice_E6]
+  rw [← weylTwist_smul_permLattice, ← mul_smul, h2, one_smul, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
 
 @[expose] def invertedRoots
     (w : WeylGroup TwistTag.E6.tag) : Set (Fin TwistTag.E6.tag.rank → ℤ) :=
@@ -144,7 +129,7 @@ theorem E6_graph_monomial_involution_toral_conjugacy
       intro n hn hnP hm
       by_cases hne : invertedRoots (weylQuotientHom TwistTag.E6.tag k ⟨n, hn⟩) = ∅
       · exact ⟨1, one_mem _, n, hn, by group, hnP, hne⟩
-      obtain ⟨β, hβ⟩ := Set.nonempty_iff_ne_empty.2 hne
+      obtain ⟨β, hβ⟩ := Set.ne_empty_iff_nonempty.1 hne
       obtain ⟨y, hyL, n₁, hn₁, hy, hπ₁⟩ :=
         E6_graph_inverted_root_SL2_rotation k hk hn hnP hβ.1 hβ.2
       have hyC : y ∈ adjointGroup TwistTag.E6.tag k :=
@@ -194,9 +179,9 @@ theorem E6_graph_monomial_involution_toral_conjugacy
     refine eq_of_smul_eq_smul (α := Fin TwistTag.E6.tag.rank → ℤ) fun x => ?_
     rw [one_smul]
     have hx := hu (permLattice TwistTag.E6.perm x)
-    rw [permLattice_permLattice_E6] at hx
-    rw [← permLattice_permLattice_E6 x, mul_smul, mul_smul, weylTwist_smul_permLattice,
-      permLattice_permLattice_E6]
+    rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm] at hx
+    rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm x, mul_smul, mul_smul, weylTwist_smul_permLattice,
+      HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
     exact hx
   obtain ⟨w₀, h, hh, he⟩ := monomialSubgroup_le_torusWeylCosets hn''N
   have hw₀ : weylQuotientHom TwistTag.E6.tag k ⟨n'', hn''N⟩ = w₀ := weylQuotientHom_eq (by

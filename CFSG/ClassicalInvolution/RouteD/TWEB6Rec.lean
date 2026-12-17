@@ -182,10 +182,10 @@ theorem recognition_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t 
   have hKJ : ∀ a (h : a < 6), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by b6_idx)) (by b6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by b6_idx)) (by b6_idx)
   have hmemz : ∀ a (h : a < 6), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 6), 2 ≤ a →
       ∃ b, ∃ hb : b < 6, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin 6) ⟨b, hb⟩ := by
     intro a h ha
@@ -223,9 +223,9 @@ theorem recognition_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t 
   obtain ⟨W4, hW4⟩ := hN4
   obtain ⟨W5, hW5⟩ := hN5
   have hn4N : ¬ Commutes N (nd.J ⟨4, by omega⟩) := fun h =>
-    not_commutes_of_linearBlockStandardPair hW4 (commutes_symm h)
+    not_commutes_of_linearBlockStandardPair hW4 (Commutes.symm h)
   have hn5N : ¬ Commutes N (nd.J ⟨5, by omega⟩) := fun h =>
-    not_commutes_of_linearBlockStandardPair hW5 (commutes_symm h)
+    not_commutes_of_linearBlockStandardPair hW5 (Commutes.symm h)
   have hN4ne : N ≠ nd.J ⟨4, by omega⟩ := fun h => ne_of_linearBlockStandardPair hW4 h.symm
   have hNlayer : IsLayerMember c N :=
     IsLayerMember.of_not_commutes c hNz (hmemz 4 (by omega) (by omega)) hN4ne hn4N
@@ -261,10 +261,10 @@ theorem recognition_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t 
   have hβJ : ∀ a (h : a < 6), 3 ≤ a → Commutes β (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h1]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by b6_idx)) (by b6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by b6_idx)) (by b6_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map
       (locAut hΩ.conjInvariant htz).toMonoidHom = locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]
@@ -291,7 +291,7 @@ theorem recognition_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t 
     fun a ha => hlinz (a + 2) (by omega) (a + 3) (by omega) (by omega) (by omega) (by b6_idx)
   have hcomm : ∀ a b, a + 1 < b → b ≤ 2 → Commutes (R a) (R b) := fun a b hab hb =>
     hcommz (a + 2) (by omega) (b + 2) (by omega) (by omega) (by omega)
-      (nd.commutes_of_not_adj (fin_ne_of_val_ne (by b6_idx)) (by b6_idx))
+      (nd.commutes_of_not_adj (Fin.ne_of_val_ne (by b6_idx)) (by b6_idx))
   have hM : ∀ a ≤ 2, Commutes RM (R a) := fun a ha => hMcomm (a + 2) (by omega) (by omega)
   have hne : Rtw ≠ R 2 := by
     intro h
@@ -299,7 +299,7 @@ theorem recognition_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t 
     have h2' : nd.J ⟨5, by omega⟩ = nd.J ⟨2 + 2, by omega⟩ :=
       c.eq_of_locImg_eq (hmemz _ _ (by omega)) (hmemz _ _ (by omega))
         (by rw [(hRz 5 (by omega) (by omega)).2, (hRz (2 + 2) (by omega) (by omega)).2, h'])
-    exact nd.ne_J hΩ (fin_ne_of_val_ne (by simp)) h2'
+    exact nd.ne_J hΩ (Fin.ne_of_val_ne (by simp)) h2'
   have hfix : ∀ a, 1 ≤ a → a ≤ 2 → ∀ y ∈ R a, σ (θ y) = θ y := fun a ha1 ha2 y hy =>
     hfixnode (a + 2) (by omega) (by omega) (hβJ (a + 2) (by omega) (by omega)) _
       (by rw [(hRz (a + 2) (by omega) (by omega)).2]; exact ⟨y, hy, rfl⟩)
@@ -342,7 +342,7 @@ theorem recognition_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t 
         Commutes ((Rz a).map (spinAction (quadOdd 6 (GaloisField p f))))
           ((Rz b).map (spinAction (quadOdd 6 (GaloisField p f)))) := fun a ha b hb ha2 hb2 hab hn =>
       (cq.commutes_iff (hRf' a ha ha2)).mpr (hcommz a ha b hb ha2 hb2
-        (nd.commutes_of_not_adj (fin_ne_of_val_ne hab) hn))
+        (nd.commutes_of_not_adj (Fin.ne_of_val_ne hab) hn))
     have ad : ∀ a (ha : a < 6) b (hb : b < 6) (ha2 : 2 ≤ a) (hb2 : 2 ≤ b),
         DNodes.Adj (⟨a, ha⟩ : Fin 6) ⟨b, hb⟩ →
         ModelAdj (scalars (GaloisField p f) (Fin 6 ⊕ Fin 6 ⊕ Unit → GaloisField p f))

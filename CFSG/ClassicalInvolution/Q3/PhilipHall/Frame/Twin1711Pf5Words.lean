@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Pack
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -11,10 +12,6 @@ theorem getD_map' {α β : Type} (f : α → β) (l : List α) (n : ℕ) (d : α
     (l.map f).getD n (f d) = f (l.getD n d) := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
   cases l[n]? <;> simp
-
-theorem getD_default' {α : Type} (l : List α) (n : ℕ) (d : α) (h : l.length ≤ n) :
-    l.getD n d = d := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none h]
 
 @[expose] def permW {n : ℕ} (G : ℕ → Equiv.Perm (Fin n)) (w : List ℕ) : Equiv.Perm (Fin n) :=
   (w.map G).prod

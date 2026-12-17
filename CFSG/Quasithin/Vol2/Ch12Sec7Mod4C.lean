@@ -5,6 +5,11 @@ import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
 import all CFSG.Quasithin.Vol2.Ch12Sec2Ident
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.LawfulXor.Basic_2
 
 public section
 
@@ -29,15 +34,11 @@ theorem decF_eq_zero_iff (c : ℕ) : decF c = 0 ↔ c % 4 = 0 := by
   · intro h
     exact congrArg (fun x : F4 => (x.code : ℕ)) h
   · intro h
-    apply f4_ext
+    apply F112R.St84.Heis.F4.ext_code
     apply Fin.ext
     exact h
 
 theorem mod_four_lt (c : ℕ) : c % 4 < 4 := Nat.mod_lt _ (by norm_num)
-
-theorem xor_xor_cancel (a b c : ℕ) : (a ^^^ b) ^^^ (a ^^^ c) = b ^^^ c := by
-  rw [Nat.xor_assoc, ← Nat.xor_assoc b, Nat.xor_comm b a, Nat.xor_assoc a b c,
-    ← Nat.xor_assoc a a, Nat.xor_self, Nat.zero_xor]
 
 theorem det_blk_matOf (B : B6) : (blk (matOf B)).det = decF (det2 B) := by
   rw [Matrix.det_fin_two, det2, decF_xor (sV_lt_64 _ (mod_four_lt _) _ (by omega))
@@ -57,7 +58,7 @@ theorem mem_StatedSL_of_det {A : Matrix.GeneralLinearGroup (Fin 2) F4}
 theorem card_StatedSL2 : Nat.card (CFSG.Assembly.LowTwoRank.StatedSL 2 F4) = 60 := by
   rw [← Nat.card_congr
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F4).toEquiv,
-    Matrix.card_SL_field, card_F4]
+    Matrix.card_SL_field, CFSG.Fischer.F4.card]
   decide
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
@@ -71,7 +72,7 @@ theorem stab1_sub {B : B6} (hB : B ∈ stab1) :
     rwa [show wV 1 = 2 from rfl, h1] at this
   refine ⟨hB.1, fun c hc => ?_⟩
   rcases (mem_pt1_iff c (pt1_lt c hc)).1 hc with rfl | rfl | rfl | rfl
-  · exact B6.app_zero B
+  · exact KS.C7214.app_zero B
   · exact h1
   · exact h2
   · rw [show (3 : ℕ) = 1 ^^^ 2 from rfl, B6.app_xor, h1, h2]
@@ -118,7 +119,7 @@ theorem card_autOn_C
   rw [Nat.card_congr e]
   have e2 : {B : B6 // B ∈ stab1} ≃ ↥stab1.toFinset := Equiv.subtypeEquivRight fun B => by simp
   rw [Nat.card_congr e2, Nat.card_eq_finsetCard, List.toFinset_card_of_nodup stab1_nodup,
-    cert4_card_stab1]
+    CFSG.KP.C7214.c4]
 
 section Quot
 
@@ -185,7 +186,7 @@ theorem isNaturalSection_Vt
         (L ⊓ Subgroup.centralizer (C.subG pt1 pt1_zero pt1_xor : Set G)))
       (CFSG.Assembly.LowTwoRank.StatedSL 2 F4) := by
   set A := L ⊓ Subgroup.centralizer (C.subG pt1 pt1_zero pt1_xor : Set G) with hA
-  have hAN : A ≤ Subgroup.normalizer (V : Set G) := inf_le_left.trans (L_le_normalizer h)
+  have hAN : A ≤ Subgroup.normalizer (V : Set G) := inf_le_left.trans (L5.le_normalizer_V h)
   refine ⟨hAN, (blkSL hC).comp (autOnSurj hAN),
     (blkSL_bijective hC).2.comp (autOnSurj_surjective hAN), ?_, quotMap C,
     quotMap_surjective C, ?_, ?_⟩
@@ -194,7 +195,7 @@ theorem isNaturalSection_Vt
     rw [mem_ker_quotMap, Subgroup.mem_subgroupOf, C.mem_subG]
   · intro a u v huv
     have hv : v = conjAct V ⟨a, hAN a.2⟩ u :=
-      Subtype.ext (by rw [huv, conjAct_val, Subgroup.coe_inv])
+      Subtype.ext (by rw [huv, SimsF5.tr_conjAct_apply, Subgroup.coe_inv])
     have ha := (mem_autOn_inf_centralizer_pt1 hC _).1 (conjAct_mem_autOn a.2 (hAN a.2))
     obtain ⟨hgm, hfix⟩ := stab1_sub ha
     obtain ⟨h1, h2⟩ := matOf_col0 (B := C.cB (conjAct V ⟨a, hAN a.2⟩)) (by
@@ -204,11 +205,6 @@ theorem isNaturalSection_Vt
       (blk (matOf (C.cB (conjAct V ⟨a, hAN a.2⟩)))).mulVec fun i => decV (C.cd u) i.succ
     rw [hv, C.cd_apply, ← matOf_mulVec hgm (C.cd_lt u), blk_mulVec h1 h2]
 
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem conj_mem_of_le_normalizer {A W : Subgroup G} (hA : A ≤ Subgroup.normalizer (W : Set G))
-    {x w : G} (hx : x ∈ A) (hw : w ∈ W) : x * w * x⁻¹ ∈ W :=
-  (Subgroup.mem_normalizer_iff.1 (hA hx) w).1 hw
-
 omit [Finite G] in
 theorem dc_app_mem_of_stab1 {C : Coding ↥V}
     (hC : IdentL C (autOn L V)) {W : Subgroup G}
@@ -217,7 +213,7 @@ theorem dc_app_mem_of_stab1 {C : Coding ↥V}
     (hB : B ∈ stab1) : (C.dc (B.app c) : G) ∈ W := by
   obtain ⟨a, rfl⟩ := hC.2 B (stab1_sub hB).1
   obtain ⟨x, hx, hxA, rfl⟩ := mem_autOn'.1 ((mem_autOn_inf_centralizer_pt1 hC a).2 hB)
-  have hm := conj_mem_of_le_normalizer hAW hxA hcW
+  have hm := conj_mem_of_normalizes hAW hxA hcW
   have e := cd_conj C hx (C.dc c)
   rw [C.cd_dc c hc] at e
   rw [← e, C.dc_cd]
@@ -233,7 +229,7 @@ theorem le_of_comm_codes
       obtain ⟨g, hg, hd⟩ := List.mem_flatMap.1 hd
       obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hd
       have hc' := List.mem_range.1 hc
-      exact ⟨xor_lt_64' hc' (B6.app_lt (gm6_valid g (stab1_sub hg).1) c), hW g hg c hc'⟩)
+      exact ⟨Certificates.Kernel.RouteCK.xor_lt64 hc' (B6.app_lt (KP.C7215.gm6_valid g (stab1_sub hg).1) c), hW g hg c hc'⟩)
   intro v hv
   have hd := (hspan _ (mem_of_spanHas cert4_comm_span _ (List.mem_range.2 (C.cd_lt ⟨v, hv⟩)))).2
   rw [C.dc_cd] at hd
@@ -253,7 +249,7 @@ theorem le_sup_of_not_le
       · refine ⟨pt1_lt d hd, le_sup_right (a := W) ?_⟩
         exact (C.mem_subG (C.dc d)).2 (by rw [C.cd_dc d (pt1_lt d hd)]; exact hd)
       · obtain ⟨g, hg, rfl⟩ := List.mem_map.1 hd
-        exact ⟨B6.app_lt (gm6_valid g (stab1_sub hg).1) _, le_sup_left (b := C.subG pt1 pt1_zero
+        exact ⟨B6.app_lt (KP.C7215.gm6_valid g (stab1_sub hg).1) _, le_sup_left (b := C.subG pt1 pt1_zero
           pt1_xor) (dc_app_mem_of_stab1 hC hAW (C.cd_lt w) hcW hg)⟩)
   intro v hv
   have hd := (hspan _ (mem_of_spanHas (cert4_irr_t _ (List.mem_range.2 (C.cd_lt w)) hw) _
@@ -288,7 +284,7 @@ theorem isIndecomposable_Vt
     norm_num at this
   have hnorm : V₁ ≤ Subgroup.normalizer (V₂ : Set G) := by
     intro x hx
-    apply normalizer_of_maps
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     have hxw : x * w = w * x := by
       have := mul_comm (⟨x, h1V hx⟩ : ↥V) ⟨w, h2V hw⟩
@@ -320,7 +316,7 @@ theorem isIndecomposable_Vt
       have hgy := dc_app_mem_of_stab1 hC hAY (C.cd_lt _) hyc hg
       have e : c ^^^ g.app c = C.cd ⟨y, hYV hy⟩ ^^^ g.app (C.cd ⟨y, hYV hy⟩) := by
         rw [hcd, B6.app_xor, hcx, xor_xor_cancel]
-      rw [e, C.dc_xor (C.cd_lt _) (B6.app_lt (gm6_valid g (stab1_sub hg).1) _), Subgroup.coe_mul]
+      rw [e, C.dc_xor (C.cd_lt _) (B6.app_lt (KP.C7215.gm6_valid g (stab1_sub hg).1) _), Subgroup.coe_mul]
       exact Y.mul_mem hyc hgy
     rw [eq_bot_iff]
     intro x hx

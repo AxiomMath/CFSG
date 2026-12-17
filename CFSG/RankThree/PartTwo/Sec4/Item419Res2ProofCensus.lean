@@ -8,6 +8,12 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res3ProofTools
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Models.PGLOrders
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 
 public section
 
@@ -224,44 +230,24 @@ theorem wreathFacts_alt9 :
     WreathFacts (fun i => (⟨z9 i, z9_mem i⟩ : alternatingGroup (Fin 9))) ⟨tt 9, tt9_mem⟩ :=
   wreathFacts_perm9.subtype z9_mem tt9_mem
 
-theorem card_alt9 : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
-theorem factorization_card_alt9 : (Nat.card (alternatingGroup (Fin 9))).factorization 3 = 4 := by
-  rw [card_alt9, show (181440 : ℕ) = 3 ^ 4 * 2240 by norm_num,
-    factorization_three_pow_mul 4 (by norm_num)]
-
 theorem card_wreathW_alt9 :
     Nat.card (wreathW (fun i => (⟨z9 i, z9_mem i⟩ : alternatingGroup (Fin 9)))
       ⟨tt 9, tt9_mem⟩) = 81 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hle := card_le_of_isPGroup (isPGroup_wreathW wreathFacts_alt9)
-  rw [factorization_card_alt9] at hle
+  rw [Sec8.Item812Res5.factorization_card_A9] at hle
   have := le_card_wreathW wreathFacts_alt9
   norm_num at hle
   omega
 
-theorem isSimpleGroup_projSU_three_three : IsSimpleGroup (projSU 3 3 1) :=
-  CFSG.RankThree.PartTwo.Sec19.Step1911EndProof.isSimpleGroup_projSU_three_three
-
-theorem center_eq_bot_of_simple {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hY : ¬ (Nat.card Y).Prime) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative Y :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b : b ∈ _) a)⟩⟩
-    exact hY (Group.is_simple_iff_prime_card.mp inferInstance)
-
 theorem center_eq_bot_of_projSU_three_three {X : Type*} [Group X] (e : X ≃* projSU 3 3 1) :
     Subgroup.center X = ⊥ := by
-  have := isSimpleGroup_projSU_three_three
-  have hZ : Subgroup.center (projSU 3 3 1) = ⊥ := center_eq_bot_of_simple (by
-    rw [CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSU_three_three,
+  have := CFSG.RankThree.PartTwo.Sec19.Step1911EndProof.isSimpleGroup_projSU_three_three
+  have hZ : Subgroup.center (projSU 3 3 1) = ⊥ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by
+    rw [PGLModel.card_projSU_three_three,
       show (6048 : ℕ) = 2 * 3024 by norm_num]
     exact Nat.not_prime_mul (by norm_num) (by norm_num))
-  exact Sec4.Item434SmallTwoIII.center_eq_bot_of_mulEquiv e.symm hZ
+  exact center_eq_bot_congr e.symm hZ
 
 noncomputable def subgroupEquivImage {G M : Type*} [Group G] [Group M] {L K : Subgroup G}
     (hKL : K ≤ L) (e : L ≃* M) : K ≃* (K.subgroupOf L).map e.toMonoidHom :=
@@ -277,7 +263,7 @@ theorem false_of_wreath_U33 {H : Type*} [Group H] [Finite H] {z : Fin 3 → H} {
   refine false_of_wreath hf hW h3 (K := (K.subgroupOf L).map e.toMonoidHom) ?_
     (center_eq_bot_of_projSU_three_three (eK.symm.trans eU)) hs ?_
   · rw [← Nat.card_congr eK.toEquiv, Nat.card_congr eU.toEquiv,
-      CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSU_three_three]
+      PGLModel.card_projSU_three_three]
     norm_num
   · rintro _ ⟨k, hk, rfl⟩
     exact hsK k (Subgroup.mem_subgroupOf.mp hk)
@@ -345,7 +331,7 @@ theorem a6_of_alt9
       · exact h1
       · rw [h1] at h
         exact absurd h (by decide)
-    refine false_of_wreath_U33 wreathFacts_alt9 card_wreathW_alt9 factorization_card_alt9 hKL e
+    refine false_of_wreath_U33 wreathFacts_alt9 card_wreathW_alt9 Sec8.Item812Res5.factorization_card_A9 hKL e
       eU (s := ⟨π, Equiv.Perm.mem_alternatingGroup.mpr hsign⟩)
       (by rw [← Subgroup.orderOf_coe]; exact hπo) ?_
     intro k hk
@@ -384,7 +370,7 @@ theorem a6_of_sp62
     set f : L ≃* Census.Carrier.Sp6Two.H6 := e.trans Sec4.Item434SmallTwoIII.sp62Equiv with hf
     set φ : MulAut L := L.normalizerMonoidHom ⟨a, haL⟩ with hφ
     have hZ : Subgroup.center Census.Carrier.Sp6Two.H6 = ⊥ :=
-      Sec4.Item434SmallTwoIII.center_eq_bot_of_mulEquiv Sec4.Item434SmallTwoIII.sp62Equiv
+      center_eq_bot_congr Sec4.Item434SmallTwoIII.sp62Equiv
         Sec8.Item812Res3.isYModel_projSp_three_two.1
     have hinj : Function.Injective
         (MulAut.conj : Census.Carrier.Sp6Two.H6 →* MulAut Census.Carrier.Sp6Two.H6) := by
@@ -451,7 +437,7 @@ theorem a6_of_j3
   · exfalso
     obtain ⟨eU⟩ := hU
     rw [Nat.card_congr eU.toEquiv,
-      CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSU_three_three] at hdvd
+      PGLModel.card_projSU_three_three] at hdvd
     rcases hcard with h | h <;> rw [h] at hdvd <;> norm_num at hdvd
   · exfalso
     have h8' := h8.trans hdvd
@@ -465,7 +451,7 @@ theorem nonempty_quot_center_J3 {L : Type*} [Group L]
   · obtain ⟨e⟩ := hL
     have := CFSG.Sporadic.J3.isSimpleGroup_J3
     have hJ : Subgroup.center CFSG.Blueprint.NativeSporadic.J3 = ⊥ :=
-      center_eq_bot_of_simple (by
+      EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by
         rw [CFSG.Sporadic.J3.card_J3, show (50232960 : ℕ) = 2 * 25116480 by norm_num]
         exact Nat.not_prime_mul (by norm_num) (by norm_num))
     have hZ : Subgroup.center L = ⊥ := by

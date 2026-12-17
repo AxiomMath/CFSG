@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +47,7 @@ theorem card_Hs
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hW : ∀ w : ↥(Ut T L V z), w ^ 2 = 1 := fun w =>
     Subtype.ext ((s.elemAbelian_Ut h1222).2 _ w.2)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b : ↥(Ut T L V z) => mul_comm a b) hW hd
   rw [(s.Hs_eq_top h1222 h37 h38 h39 hU).1, Subgroup.card_top,
     Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv, Matrix.card_GL_field,
@@ -162,7 +163,7 @@ theorem eight_le_card_map_cTil
         exact S127.Mod.conjAct_mem_autOn hr (hRN hr)
       obtain ⟨u, huN, huU, hur⟩ := S127.Mod.mem_autOn'.1 hmem
       have h1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨_, hkV⟩ : ↥V) : G)) hur
-      simp only [S127.Mod.conjAct_val] at h1
+      simp only [SimsF5.tr_conjAct_apply] at h1
       have h2 : ((k : ↥((V ⊓ cT).subgroupOf H)) : G) * u *
           ((k : ↥((V ⊓ cT).subgroupOf H)) : G)⁻¹ = u := by
         have h2' := congrArg (fun φ : MulAut ↥U => ((φ ⟨u, huU⟩ : ↥U) : G)) hk

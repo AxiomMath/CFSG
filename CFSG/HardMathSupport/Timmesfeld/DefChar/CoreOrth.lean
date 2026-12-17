@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreA
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterOrth
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreC
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -1200,7 +1204,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework_pp (hZ : Subgroup.center G = ⊥) {p
     (huniq : ∀ α : MulAut G, (orderOf α).Coprime p → (∀ q ∈ Gen ∪ T, α q = q) → α = 1)
     (H : Subgroup (MulAut G)) (hH : innerAut G ≤ H) (x : MulAut G) (hx : x = MulAut.conj g) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({x} : Set (MulAut G))) = ⊥ := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set X := H ⊓ Subgroup.centralizer ({x} : Set (MulAut G)) with hX
   have hmemX : ∀ q ∈ Gen ∪ T, (MulAut.conj q : MulAut G) ∈ X := by
     intro q hq
@@ -1224,7 +1228,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework_pp (hZ : Subgroup.center G = ⊥) {p
       have hcq := hmemX q (Or.inl hq)
       have h2 : (MulAut.conj q : MulAut G) * (MulAut.conj s)⁻¹ * (MulAut.conj q)⁻¹ ∈
           GLAPPrimeCoreOf p X := by
-        have := conj_mem_gLAPPrimeCoreOf (inv_mem hs) hcq
+        have := LocalAnalysis.GLTheoremB.mem_gLAPPrimeCoreOf_conj (inv_mem hs) hcq
         simpa [mul_assoc] using this
       have h3 := mul_mem hs h2
       have he : (MulAut.conj s : MulAut G) * ((MulAut.conj q : MulAut G) *
@@ -1255,12 +1259,12 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework_pp (hZ : Subgroup.center G = ⊥) {p
   intro q hq
   have hcq := hmemX q hq
   have h2 : (MulAut.conj q : MulAut G) * α⁻¹ * (MulAut.conj q)⁻¹ ∈ GLAPPrimeCoreOf p X := by
-    have := conj_mem_gLAPPrimeCoreOf (inv_mem hα) hcq
+    have := LocalAnalysis.GLTheoremB.mem_gLAPPrimeCoreOf_conj (inv_mem hα) hcq
     simpa [mul_assoc] using this
   have h3 := mul_mem hα h2
   have he : α * ((MulAut.conj q : MulAut G) * α⁻¹ * (MulAut.conj q)⁻¹) =
       MulAut.conj (α q * q⁻¹) := by
-    have := mul_conj_mul_inv_eq α q
+    have := Fischer.mul_conj_mul_inv α q
     rw [map_mul, map_inv, ← this]
     group
   rw [he] at h3
@@ -1952,10 +1956,10 @@ theorem innerCoreFree_of_orthModel {S : Type} [Group S] [Finite S] (hS : IsSimpl
     have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
     rw [CharP.cast_eq_zero_iff K p] at this
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 this)
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hS hnab
+  have hZ : Subgroup.center S = ⊥ := sd_center_eq_bot_of_simple hS hnab
   obtain ⟨g, rfl⟩ := hx
   have hord : orderOf g = p := by
-    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_eq_bot hZ) g]
+    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_bot hZ) g]
     exact hxo
   have hord0 : orderOf (e g) = p := by rw [MulEquiv.orderOf_eq e g]; exact hord
   obtain ⟨s0, c, hcc, hg0, hG, hG1⟩ := exists_lift hQ hp2 (e g) hord0
@@ -2346,10 +2350,10 @@ theorem innerCoreFree_PSp_two {T : Type} [Group T] [Finite T] (hS : IsSimpleGrou
     have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
     rw [CharP.cast_eq_zero_iff K ℓ] at this
     exact hℓ2 ((Nat.prime_dvd_prime_iff_eq hprime.1 Nat.prime_two).1 this)
-  have hZ : Subgroup.center T = ⊥ := center_eq_bot_of_simple hS hnab
+  have hZ : Subgroup.center T = ⊥ := sd_center_eq_bot_of_simple hS hnab
   obtain ⟨g, rfl⟩ := hx
   have hord : orderOf g = ℓ := by
-    rw [← orderOf_injective (MulAut.conj : T →* MulAut T) (conj_injective_of_center_eq_bot hZ) g]
+    rw [← orderOf_injective (MulAut.conj : T →* MulAut T) (conj_injective_of_center_bot hZ) g]
     exact hxo
   have hord0 : orderOf (e g) = ℓ := by rw [MulEquiv.orderOf_eq e g]; exact hord
   have : NeZero 2 := ⟨by norm_num⟩

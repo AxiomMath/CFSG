@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.Spor.BaseMask
 public import CFSG.Certificates.Kernel.Spor.MulHSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -13,7 +16,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.PEnum CFSG.KS.MulH
 theorem bsort_inj {n w m b c cnt : Nat} {T KS KSI : Nat → Nat}
     (hs : ∀ i < cnt, bsortPtK n w m b c cnt T KS KSI i = true) :
     ∀ a < cnt, ∀ a' < cnt, bkeyK n w m b c (T a) = bkeyK n w m b c (T a') → a = a' := by
-  refine inj_of_sortH (T := fun i => bkeyK n w m b c (T i)) (S := r32 KS) (SI := r32 KSI)
+  refine inj_of_sort (T := fun i => bkeyK n w m b c (T i)) (S := r32 KS) (SI := r32 KSI)
     fun i hi => ?_
   have h := hs i hi
   unfold bsortPtK at h
@@ -24,8 +27,6 @@ theorem bsort_inj {n w m b c cnt : Nat} {T KS KSI : Nat → Nat}
   refine ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, fun hc => ?_⟩
   simp only [Nat.blt_eq.mpr hc, ↓reduceIte] at h3
   exact Nat.blt_eq.mp h3
-
-theorem bmS_shl (k : Nat) : Nat.shiftLeft (nat_lit 1) k = 2 ^ k := Nat.one_shiftLeft k
 
 theorem bmS_testBit_lor_shl (M q p : Nat) :
     (Nat.lor M (Nat.shiftLeft (nat_lit 1) q)).testBit p = (M.testBit p || decide (q = p)) := by
@@ -171,7 +172,7 @@ theorem memberK_spec {w m b c cnt : Nat} {T I : Nat → Nat} {o k : Nat}
   unfold distinctK at h2
   rw [Nat.blt_eq, Orb.foldN_eq] at h2
   obtain ⟨hd1, hd2, -⟩ := bmS_dist cnt (fun e => r32 I (o + e)) _
-    (fun e M => by rw [Orb.strictN_eq, Orb.nIf_eq, Orb.hasBit_eq]; rfl) _ h2
+    (fun e M => by rw [QMdlK.strictN_q, KC.SlpM.chk_nIf, PK.hasBit_eq]; rfl) _ h2
   have hr : ∀ e < 2 ^ k, e ∈ List.range (Nat.shiftLeft (nat_lit 1) k) := fun e he =>
     List.mem_range.2 (by rw [bmS_shl]; exact he)
   refine ⟨Nat.eq_of_beq_eq_true h1, fun e he => hd1 e (hr e he),
@@ -231,8 +232,8 @@ theorem extK_spec {I GS CM : Nat → Nat} {IM o go k on nc : Nat}
   simp only [Orb.strictB_eq] at h
   set M := maskK I o (Nat.shiftLeft (nat_lit 1) k) with hM
   have e := Nat.eq_of_beq_eq_true h
-  rw [← bmS_shl, Orb.hasBit_eq] at hsM
-  rw [Orb.hasBit_eq] at hs
+  rw [← bmS_shl, PK.hasBit_eq] at hsM
+  rw [PK.hasBit_eq] at hs
   have hCs : (foldN k (fun j C => Nat.land C (CM (r32 GS (Nat.add go j))))
       (Nat.xor IM (Nat.land IM M))).testBit s = true := by
     rw [Orb.foldN_eq, bmS_and_foldr]
@@ -240,7 +241,7 @@ theorem extK_spec {I GS CM : Nat → Nat} {IM o go k on nc : Nat}
     · change (IM ^^^ (IM &&& M)).testBit s = true
       rw [Nat.testBit_xor, Nat.testBit_and, hs, hsM]
       rfl
-    · rw [← Orb.hasBit_eq]
+    · rw [← PK.hasBit_eq]
       exact hc j (List.mem_range.1 hj)
   have hUs : (coverK I on nc (Nat.succ k) M).testBit s = true := by
     have e2 := congrArg (fun x => Nat.testBit x s) e
@@ -252,15 +253,15 @@ theorem extK_spec {I GS CM : Nat → Nat} {IM o go k on nc : Nat}
   obtain ⟨hh, hmem, h1, h2⟩ := bmS_cover M
     (fun h => maskK I (Nat.add on (Nat.mul h (Nat.shiftLeft (nat_lit 1) (Nat.succ k))))
       (Nat.shiftLeft (nat_lit 1) (Nat.succ k))) _
-    (fun h U => by rw [Orb.strictN_eq, Orb.nIf_eq]) s _ hUs
+    (fun h U => by rw [QMdlK.strictN_q, KC.SlpM.chk_nIf]) s _ hUs
   refine ⟨hh, List.mem_range.1 hmem, fun q hq => ?_, ?_⟩
-  · rw [← bmS_shl, Orb.hasBit_eq] at hq
-    rw [← bmS_shl, Orb.hasBit_eq]
+  · rw [← bmS_shl, PK.hasBit_eq] at hq
+    rw [← bmS_shl, PK.hasBit_eq]
     have e3 := congrArg (fun x => Nat.testBit x q) h1
     change (M &&& _).testBit q = M.testBit q at e3
     rw [Nat.testBit_and, hq, Bool.true_and] at e3
     exact e3
-  · rw [← bmS_shl, Orb.hasBit_eq]
+  · rw [← bmS_shl, PK.hasBit_eq]
     exact h2
 
 end CFSG.KS.BaseMask

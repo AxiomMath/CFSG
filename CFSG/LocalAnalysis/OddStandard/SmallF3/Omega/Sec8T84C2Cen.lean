@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C6Str
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarCentralizer
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A3Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -104,7 +106,7 @@ theorem HCtx.exists_equiv_cent {G : Type} [Group G] {E B : Subgroup G} {u : MulA
         Subgroup.inclusion_injective le_sup_right, hdisj⟩
   have hψsurj : Function.Surjective ψ := by
     intro x
-    obtain ⟨a, ha, v, hv, hax⟩ := A3.exists_mul_of_comm hAcomm x.2
+    obtain ⟨a, ha, v, hv, hax⟩ := exists_mul_of_mem_sup_of_comm hAcomm x.2
     refine ⟨(⟨a, ha⟩, ⟨v, hv⟩), ?_⟩
     apply Subtype.ext
     show (a : MulAut ↥E) * (v : MulAut ↥E) = (x : MulAut ↥E)
@@ -131,7 +133,7 @@ theorem oddNormal_fusionOddCore {Γ : Type} [Group Γ] [Finite Γ] (H : Subgroup
     exact Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥H) * p' * (⟨h, hh⟩ : ↥H)⁻¹,
       (CFSG.Open.fusionOddCore_normal ↥H).conj_mem p' hp' (⟨h, hh⟩ : ↥H), by simp⟩
   · rw [Subgroup.card_map_of_injective H.subtype_injective]
-    exact CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd ↥H
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore ↥H
 
 theorem commutator_mem_of_central {Γ : Type} [Group Γ] [Finite Γ] (H : Subgroup Γ) {u : Γ}
     (hu : u ∈ H)

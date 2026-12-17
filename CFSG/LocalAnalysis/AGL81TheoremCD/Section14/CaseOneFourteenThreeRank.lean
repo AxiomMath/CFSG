@@ -16,6 +16,7 @@ import CFSG.Literature.GL52Group
 import CFSG.Quasithin.Background.S1549CA0
 import CFSG.Models.PGLOrders
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -374,7 +375,7 @@ private theorem false_of_isA11Star
       Subgroup.card_map_of_injective A.subtype_injective]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
   have hDnorm : N₁ ≤ Subgroup.normalizer (D : Set G) :=
-    hNA.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    hNA.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pPrimeCore 3 ↥A))
   have hcomm : ⁅E, Subgroup.zpowers f⁆ ≤ D := by
     refine CFSG.GroupTheory.commutator_zpowers_le_of_forall_mem
@@ -714,7 +715,7 @@ private theorem le_normalizer_oTwoZStar_of_le_normalizer_J {Q J : Subgroup G}
       (K := Subgroup.center (threeStar J)) (inferInstance)
   have hmap : H.map J.subtype = oTwoZStar J := rfl
   rw [← hmap]
-  exact hQ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic H)
+  exact hQ.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map H)
 
 private theorem inf_A_le_center_of_l34 {_N₁ A Q₀ S X ZQ : Subgroup G}
     (hJSL : IsSL34Star J) (hQeq : Q = Q₀ ⊔ S) (hS_eq : S = Q ⊓ J)
@@ -963,7 +964,7 @@ private theorem four_le_pRank_of_l34 {N₁ A E F : Subgroup G}
       Subgroup.card_map_of_injective A.subtype_injective]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
   have hDnorm : N₁ ≤ Subgroup.normalizer (D : Set G) :=
-    hNA.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    hNA.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pPrimeCore 3 ↥A))
   have hcomm : ⁅E, F⁆ ≤ D := by
     rw [Subgroup.commutator_le]

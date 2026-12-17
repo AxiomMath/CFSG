@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.OmegaMinusFixedCard
 public import CFSG.ClassicalGroups.Orthogonal.OmegaPlusFixedCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

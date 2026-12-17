@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAutDHR7
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,8 +55,8 @@ theorem not_normal_neighbour_E8_of_le_highTorusLine {G : Type} [Group G] [Finite
     {D : Subgroup G} (hDe : D = ((e7Levi K).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hf1 : 1 ≤ f := by omega
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
@@ -89,7 +91,7 @@ theorem not_normal_neighbour_E8_split {G : Type} [Group G] [Finite G] {L : Subgr
     {D : Subgroup G} (hDe : D = ((e7Levi K).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

@@ -21,7 +21,7 @@ theorem exists_normalized_sylow_two {Y : Type*} [Group Y] [Finite Y] {N W : Subg
   have : (P : Subgroup ↥N).Characteristic := Sylow.characteristic_of_normal P inferInstance
   refine ⟨(P : Subgroup ↥N).map N.subtype, Subgroup.map_subtype_le _,
     P.isPGroup.map _, ?_, ?_⟩
-  · exact hW.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+  · exact hW.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   · intro u hu ⟨k, hk⟩
     have hp : IsPGroup 2 (Subgroup.zpowers (⟨u, hu⟩ : ↥N)) := by
       refine IsPGroup.iff_orderOf.2 fun ⟨x, hx⟩ => ?_

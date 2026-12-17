@@ -3,6 +3,8 @@ module
 import CFSG.RankThree.PartTwo.Sec21.Item229Pre
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,7 +32,7 @@ theorem inf_eq_bot_of_simple {G : Type*} [Group G] {K N : Subgroup G} [IsSimpleG
         (Subgroup.inclusion_injective hKN')
     obtain ⟨x, hx, y, hy, hxy⟩ := hnc
     have hperf : Group.IsPerfect K :=
-      isPerfect_of_isSimpleGroup ⟨⟨x, hx⟩, ⟨y, hy⟩, fun h => hxy (congrArg Subtype.val h)⟩
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ⟨⟨x, hx⟩, ⟨y, hy⟩, fun h => hxy (congrArg Subtype.val h)⟩
     have : Nontrivial K := IsSimpleGroup.toNontrivial
     exact Group.IsPerfect.not_isSolvable K hsol
 

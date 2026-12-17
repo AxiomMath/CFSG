@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Ree.TitsSylowLocalSchreier
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 

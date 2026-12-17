@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.ZS.ExcMatrices
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -131,12 +132,6 @@ theorem toMatrix_coe_mul (x y : V ≃ₗ[K] V) :
     LinearMap.toMatrix f f ((x * y : V ≃ₗ[K] V) : V →ₗ[K] V) =
       LinearMap.toMatrix f f (x : V →ₗ[K] V) * LinearMap.toMatrix f f (y : V →ₗ[K] V) := by
   rw [LinearEquiv.coe_toLinearMap_mul, LinearMap.toMatrix_mul]
-
-theorem eq_of_toMatrix_eq {x y : V ≃ₗ[K] V}
-    (h : LinearMap.toMatrix f f (x : V →ₗ[K] V) = LinearMap.toMatrix f f (y : V →ₗ[K] V)) :
-    x = y := by
-  apply LinearEquiv.toLinearMap_injective
-  exact (LinearMap.toMatrix f f).injective h
 
 theorem orderOf_toMatrix (x : V ≃ₗ[K] V) :
     orderOf (LinearMap.toMatrix f f (x : V →ₗ[K] V)) = orderOf x := by
@@ -310,3 +305,17 @@ theorem isRefl_of_toMatrix_eq_diagSignMat (hp : p ≠ 2) {n : ℕ}
 end Refl
 
 end CFSG.StandardType.ZS
+
+end
+
+namespace CFSG.StandardType.ZS.FourThreeData
+variable {p : ℕ} [Fact p.Prime]
+
+public lemma zs4h_conj_pij01 :
+    pijMat (1 : Fin 4) (2 : Fin 4) (1 : ZMod p) * pijMat (0 : Fin 4) (1 : Fin 4) 1 *
+      pijMat (1 : Fin 4) (2 : Fin 4) 1 = pijMat 0 2 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_four, pijMat]
+
+end CFSG.StandardType.ZS.FourThreeData

@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S218Uc
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -38,7 +40,7 @@ theorem uc22s218k_exists_lift {L : Subgroup G} {Eb Qb : Subgroup (Bar2 L)}
   have hdisj : Disjoint (Q ⊓ Eb.comap π) π.ker := hQdisj.mono_left inf_le_left
   refine ⟨Q ⊓ Eb.comap π, Q, inf_le_left, hQp, hEmap, hQmap, ?_, ?_⟩
   · exact (UC6S846.isElemAbelian_of_disjoint_ker π _ hdisj (by rw [hEmap]; exact hEb)).map _
-  · rw [card_map_of_injective L.subtype_injective, ← UC6S846.card_map_of_disjoint_ker π _ hdisj,
+  · rw [card_map_of_injective L.subtype_injective, ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π _ hdisj,
       hEmap, hEc]
 
 theorem uc22s218k_exists_centralizer_lift {L : Subgroup G} {P : Subgroup ↥L} (hP : IsPGroup 3 P)
@@ -74,7 +76,7 @@ theorem uc22s218k_conclusion76_hyps {L M E : Subgroup G} {n p : ℕ} (hLM : L �
   have hO : IsPGroup 2 (pCoreOf 2 L) := UC6S846.isPGroup_pCoreOf L
   have hOL : pCoreOf 2 L ≤ L := map_subtype_le _
   have hLO : L ≤ normalizer (pCoreOf 2 L : Set G) :=
-    le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf L)
+    le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)
   have hyp : IsPGroup p (zpowers y) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hyo, pow_one])
   obtain ⟨w, hwL, hwC⟩ := uc22s218u_exists_conj_commute hp hp2 Nat.prime_three (by norm_num) hO
@@ -120,8 +122,8 @@ theorem uc22s218k_conclusion76_hyps {L M E : Subgroup G} {n p : ℕ} (hLM : L �
       exact orderOf_dvd_of_pow_eq_one h2
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h3))
   refine ⟨?_, fun X hXE hXc => ?_⟩
-  · have h1 := UC6S846.le_pRank' hp (zpowers_le.2 (mem_inf.2 ⟨hy'M, hwC⟩))
-      (isElemAbelian_zpowers hy'p) (k := 1) (by rw [Nat.card_zpowers, hy'o, pow_one])
+  · have h1 := GLTheoremA.S11.y10xE_le_pRank hp (zpowers_le.2 (mem_inf.2 ⟨hy'M, hwC⟩))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy'p) (k := 1) (by rw [Nat.card_zpowers, hy'o, pow_one])
     omega
   obtain ⟨x, hxX, hx1⟩ := X.bot_or_exists_ne_one.resolve_left fun h => by
     rw [h, card_bot] at hXc
@@ -144,11 +146,11 @@ theorem uc22s218k_conclusion76_hyps {L M E : Subgroup G} {n p : ℕ} (hLM : L �
   obtain ⟨w', hw'L, hw'C⟩ := uc22s218u_exists_conj_commute (L := L ⊓ centralizer (X : Set G))
     (O := pCoreOf 2 L ⊓ centralizer (X : Set G)) hp hp2 hp hp2 (hO.to_le inf_le_left)
     (inf_le_inf_right _ hOL)
-    (fun l hl => uc22s218u_mem_normalizer_inf (hLO (mem_inf.1 hl).1)
+    (fun l hl => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLO (mem_inf.1 hl).1)
       (le_normalizer (mem_inf.1 hl).2))
     hzp (zpowers_le.2 (mem_inf.2 ⟨hzL, hzC⟩))
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy'o, pow_one]))
-    (uc22s218u_mem_normalizer_inf (hML hy'M) (le_normalizer hy'C))
+    (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hML hy'M) (le_normalizer hy'C))
     (fun l hl => mem_inf.2 ⟨hy'L l (mem_inf.1 hl).1,
       mul_mem (mul_mem (mul_mem hy'C (mem_inf.1 hl).2) (inv_mem hy'C)) (inv_mem (mem_inf.1 hl).2)⟩)
   set z₁ : G := w' * z * w'⁻¹ with hz₁
@@ -174,7 +176,7 @@ theorem uc22s218k_conclusion76_hyps {L M E : Subgroup G} {n p : ℕ} (hLM : L �
     sup_le (zpowers_le.2 (mem_inf.2 ⟨hLM (mem_inf.1 hz₁LC).1,
         centralizer_le_normalizer _ (mem_inf.1 hz₁LC).2⟩))
       (zpowers_le.2 (mem_inf.2 ⟨hy'M, centralizer_le_normalizer _ hy'C⟩))
-  have := UC6S846.le_pRank' hp hEN hEel hEc
+  have := GLTheoremA.S11.y10xE_le_pRank hp hEN hEel hEc
   omega
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

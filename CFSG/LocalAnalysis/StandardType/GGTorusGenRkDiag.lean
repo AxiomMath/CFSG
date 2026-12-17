@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUAct
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryDvdAct
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeANormal
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -41,7 +42,7 @@ theorem mem_diagImage_of_commute_pTorsion
     have h01 : (0 : ℕ) = 1 := by rw [← hdvd, hmod]
     exact Nat.zero_ne_one h01
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hφ.field hp hpq
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζnorm : ζ ^ (2 ^ n + 1) = 1 := by
     obtain ⟨k, hk⟩ := hpq
     rw [hk, pow_mul, hζ.pow_eq_one, one_pow]
@@ -93,7 +94,7 @@ theorem mem_diagImage_of_commute_pTorsion_coprime
     have h01 : (0 : ℕ) = 1 := by rw [← hdvd, hmod]
     exact Nat.zero_ne_one h01
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hφ.field hp hpq
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have hζnorm : ζ ^ (2 ^ n + 1) = 1 := by
     obtain ⟨k, hk⟩ := hpq

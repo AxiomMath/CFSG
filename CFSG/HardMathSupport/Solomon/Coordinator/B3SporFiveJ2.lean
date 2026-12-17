@@ -33,7 +33,7 @@ theorem gLAPPrimeCoreOf_j2FiveC_eq_bot (i : Fin 6) :
       have := hDs
       obtain ⟨g, hg, h, hh, hne⟩ := hnonab
       exact (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
-        (isQuasisimple_of_isSimpleGroup ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩)
+        (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩)
     refine gLAPPrimeCoreOf_eq_bot_of_isQuasisimple Nat.prime_five hDC
       (fun g hg d hd => Subgroup.mem_subgroupOf.1
         (hDn.conj_mem ⟨d, hDC hd⟩ (Subgroup.mem_subgroupOf.2 hd) ⟨g, hg⟩)) hDq

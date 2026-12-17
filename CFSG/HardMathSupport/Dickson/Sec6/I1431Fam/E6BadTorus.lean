@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.MinusculeCentrallyClosed
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -113,42 +115,6 @@ theorem card_ker_torus_zeta_le (ζ : Fˣ) (hζ : orderOf ζ = 3) :
     exact Subtype.ext (Multiplicative.toAdd.injective h')
   exact (Nat.card_le_card_of_injective f hf).trans hScard.le
 
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] {E X : Subgroup G}
-    (h : ∀ e ∈ E, ∀ y ∈ X, e * y * e⁻¹ ∈ X) : E ≤ Subgroup.normalizer (X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact fun hy => h g hg y hy
-  · intro hy
-    have := h g⁻¹ (E.inv_mem hg) _ hy
-    simpa [mul_assoc] using this
-
-theorem map_le_normalizer_map {G H : Type*} [Group G] [Group H] (f : G →* H) {E X : Subgroup G}
-    (h : E ≤ Subgroup.normalizer (X : Set G)) :
-    E.map f ≤ Subgroup.normalizer ((X.map f : Subgroup H) : Set H) := by
-  rintro _ ⟨e, he, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have hc : ∀ e ∈ E, ∀ y ∈ X, e * y * e⁻¹ ∈ X := fun e he y hy =>
-    (Subgroup.mem_normalizer_iff.1 (h he) y).1 hy
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨e * y * e⁻¹, hc e he y hy, by simp⟩
-  · rintro ⟨y', hy', hz⟩
-    refine ⟨e⁻¹ * y' * e, ?_, ?_⟩
-    · simpa using hc e⁻¹ (E.inv_mem he) y' hy'
-    · have : f y' = f e * z * (f e)⁻¹ := hz
-      simp only [map_mul, map_inv, this]
-      group
-
-theorem card_multiplicative_pi_zmod_three :
-    Nat.card (Multiplicative (Fin Tag.E6.rank → ZMod 3)) = 3 ^ 6 := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin Tag.E6.rank → ZMod 3) ≃ _)]
-  rw [Nat.card_eq_fintype_card]
-  simp [ZMod.card]
-  rfl
-
 theorem three_pow_five_le_card_image (ζ : Fˣ) (hζ : orderOf ζ = 3) :
     3 ^ 5 ≤ Nat.card (((minTorus e6Data_valid F).comp (zeta3Pi ζ hζ)).range.map (e6Isogeny F)) := by
   set τ := (minTorus e6Data_valid F).comp (zeta3Pi ζ hζ) with hτ
@@ -157,7 +123,7 @@ theorem three_pow_five_le_card_image (ζ : Fˣ) (hζ : orderOf ζ = 3) :
   rw [hmap]
   have hprod := Subgroup.card_ker_mul_card_range ((e6Isogeny F).comp τ)
   have hker := card_ker_torus_zeta_le (F := F) ζ hζ
-  rw [card_multiplicative_pi_zmod_three] at hprod
+  rw [StandardType.NoOffE6Three.card_multiplicative_pi_zmod] at hprod
   have hpos : 0 < Nat.card ((e6Isogeny F).comp τ).range := Nat.card_pos
   by_contra hlt
   push Not at hlt
@@ -168,16 +134,6 @@ theorem three_pow_five_le_card_image (ζ : Fˣ) (hζ : orderOf ζ = 3) :
       _ < 3 * 3 ^ 5 := by omega
       _ = 3 ^ 6 := by norm_num
   omega
-
-theorem isElemAbelian_range_of_pow_three {A G : Type*} [CommGroup A] [Group G] (f : A →* G)
-    (h : ∀ a : A, a ^ 3 = 1) : IsElemAbelian 3 f.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ : (∃ x, f x = a.1) ∧ ∃ y, f y = b.1 := ⟨a.2, b.2⟩
-    apply Subtype.ext
-    show a.1 * b.1 = b.1 * a.1
-    rw [← hx, ← hy, ← map_mul, ← map_mul, mul_comm]
-  · rintro _ ⟨x, rfl⟩
-    rw [← map_pow, h, map_one]
 
 theorem pow_three_multiplicative_pi (n : ℕ) (a : Multiplicative (Fin n → ZMod 3)) : a ^ 3 = 1 := by
   apply Multiplicative.toAdd.injective
@@ -197,7 +153,7 @@ theorem e6_even_witness (h2 : (2 : F) = 0) (ζ : Fˣ) (hζ : orderOf ζ = 3) :
     e6Data_valid.rootGroup F (Pi.single e6Node0 1 : Fin Tag.E6.rank → ℤ) with hX
   have hXnorm : ((minTorus e6Data_valid F).comp (zeta3Pi ζ hζ)).range ≤
       Subgroup.normalizer (X : Set (e6Data_valid.minGroup F)) := by
-    refine le_normalizer_of_conj_mem fun e he y hy => ?_
+    refine le_normalizer_of_forall_conj fun e he y hy => ?_
     obtain ⟨x, rfl⟩ := he
     obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup F).1 hy
     have := minTorus_conj_xm e6Data_valid F (zeta3Pi ζ hζ x) (IsRoot.basis e6Node0) c
@@ -206,7 +162,7 @@ theorem e6_even_witness (h2 : (2 : F) = 0) (ζ : Fˣ) (hζ : orderOf ζ = 3) :
       ∈ X
     rw [this]
     exact e6Data_valid.xm_mem_rootGroup F _ _
-  refine ⟨X.map (e6Isogeny F), ?_, ?_, map_le_normalizer_map _ hXnorm⟩
+  refine ⟨X.map (e6Isogeny F), ?_, ?_, transfer_normalizer _ hXnorm⟩
   · intro hbot
     have hmem : e6Isogeny F (e6Data_valid.xm F (Pi.single e6Node0 1) 1) ∈ X.map (e6Isogeny F) :=
       ⟨_, e6Data_valid.xm_mem_rootGroup F _ _, rfl⟩
@@ -261,7 +217,7 @@ theorem e6_odd_witness (h2 : (2 : F) ≠ 0) (ζ : Fˣ) (hζ : orderOf ζ = 3) :
   set X : Subgroup (e6Data_valid.minGroup F) := Subgroup.zpowers g₀ with hX
   have hXnorm : ((minTorus e6Data_valid F).comp (zeta3Pi ζ hζ)).range ≤
       Subgroup.normalizer (X : Set (e6Data_valid.minGroup F)) := by
-    refine le_normalizer_of_conj_mem fun e he y hy => ?_
+    refine le_normalizer_of_forall_conj fun e he y hy => ?_
     obtain ⟨x, rfl⟩ := he
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     have hcomm : Commute ((minTorus e6Data_valid F).comp (zeta3Pi ζ hζ) x) g₀ := by
@@ -270,7 +226,7 @@ theorem e6_odd_witness (h2 : (2 : F) ≠ 0) (ζ : Fˣ) (hζ : orderOf ζ = 3) :
     have := (hcomm.zpow_right n).eq
     rw [this, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers_iff.2 ⟨n, rfl⟩
-  refine ⟨X.map (e6Isogeny F), ?_, ?_, map_le_normalizer_map _ hXnorm⟩
+  refine ⟨X.map (e6Isogeny F), ?_, ?_, transfer_normalizer _ hXnorm⟩
   · intro hbot
     have hmem : e6Isogeny F g₀ ∈ X.map (e6Isogeny F) :=
       ⟨_, Subgroup.mem_zpowers g₀, rfl⟩

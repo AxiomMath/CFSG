@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.LocalQT.J2Frob
 public import CFSG.Certificates.Kernel.LocalQTTcPSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.LocalQTTcPProved
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem frobK_sound {n w : ℕ} {G GI : List ℕ} {xw gw : List ℤ} (h : frobK 
   obtain ⟨hl, hz⟩ := CFSG.KC.LQT.TCK.gensTc_sound G GI hg
   obtain ⟨X, XI, h1, hX⟩ := CFSG.KC.LQT.TCP.wordP_sound hn hnw hidn hl hz xw _ h
   obtain ⟨Gx, GxI, h2, hGx⟩ := CFSG.KC.LQT.TCP.wordP_sound hn hnw hidn hl hz gw _ h1
-  rw [CFSG.KC.LQT.TCK.sB, CFSG.KC.LQT.TCK.sB, CFSG.KC.LQT.TCK.sB] at h2
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h2
   obtain ⟨c1, h2⟩ := CFSG.KC.LQT.TCK.bAnd_true h2
   obtain ⟨c2, h2⟩ := CFSG.KC.LQT.TCK.bAnd_true h2
   obtain ⟨c3, c4⟩ := CFSG.KC.LQT.TCK.bAnd_true h2
@@ -67,12 +68,6 @@ theorem frobK_sound {n w : ℕ} {G GI : List ℕ} {xw gw : List ℤ} (h : frobK 
     obtain ⟨g', h1', -, h3'⟩ := hXY
     exact eqA_of_beq h1.1 h1'.inv.1 h2.1 h3'.1 c4
 
-theorem count_eq {α : Type} (l : List α) :
-    List.rec (motive := fun _ => ℕ) (nat_lit 0) (fun _ _ ih => Nat.succ ih) l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons _ _ ih => simp [ih]
-
 theorem pcK_spec {n w N : ℕ} {G GI : List ℕ} {E : ℕ → ℕ} {targets : List ℕ} :
     ∀ {data : List (ℕ × ℕ × List (List ℤ) × List (ℤ × ℤ))}, pcK n w N G GI E data targets = true →
     ∀ e ∈ data, e.2.2.1.length = 2 ∧ e.1 < N ∧ e.2.1 < N ∧
@@ -92,7 +87,7 @@ theorem pcK_spec {n w N : ℕ} {G GI : List ℕ} {E : ℕ → ℕ} {targets : Li
     obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h4
     obtain ⟨h7, h8⟩ := (bAnd_iff _ _).1 h6
     rcases List.mem_cons.1 he with rfl | he
-    · rw [count_eq] at h1
+    · rw [m11_lenRec] at h1
       rw [Nat.blt_eq] at h3 h5
       exact ⟨Nat.eq_of_beq_eq_true h1, h3, h5, h7⟩
     · exact pcK_spec h8 e he

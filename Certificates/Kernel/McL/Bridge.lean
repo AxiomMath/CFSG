@@ -4,6 +4,7 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import Certificates.Kernel.McL.G1
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import Certificates.Kernel.McL.RelatorsB
+import CFSG.Certificates.Kernel.McLDceGroup
 
 public section
 
@@ -53,15 +54,12 @@ theorem lift_fgc {K : Type*} [Group K] (y : ℕ → K) {W n : ℕ} (h : ∀ i < 
   have e : wLet W i % 4 = wLet W i := by omega
   split_ifs <;> first | omega | simp [fgc, e]
 
-theorem th_andB_iff (a b : Bool) : Th.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [Th.andB]
-
 theorem memb_sound {H : Type*} [Group H] (z : ℕ → H) {e c : ℕ}
     (hm : McL.Dce.membWordOK e c = true) (hlet : ∀ i < LceS.wLen e, wLet (LceS.wWord e) i < 4)
     (h1 : ival z (LceS.wWord e) (LceS.wLen e) = 1) :
     z c ∈ Subgroup.closure (z '' {j | j < 4 ∧ j ≠ c}) := by
   dsimp only [McL.Dce.membWordOK] at hm
-  rw [th_andB_iff, th_andB_iff] at hm
+  rw [McLD.andB_iff, McLD.andB_iff] at hm
   obtain ⟨hn, h0, hr⟩ := hm
   have hn' : 0 < LceS.wLen e := by
     rw [← Nat.blt_eq]
@@ -117,9 +115,6 @@ theorem φ1_gen1 : ∀ c < 4, φ1 (gen1 c) = yv gP c := by
   congr 1
   exact Nat.mod_eq_of_lt hc
 
-theorem gens_eq : Sporadic.mclPresentation.generatorCount = 2 :=
-  Sporadic.mclPresentation_generatorCount
-
 theorem b_pow5 : gP 1 ^ 5 = 1 := by
   have h := (tc_ok 1 (by norm_num)).2
   rw [bval_eq_list _ _ _ [2, 2, 2, 2, 2] (by decide)] at h
@@ -136,7 +131,7 @@ theorem le_of_ab {L : Subgroup Sporadic.mclPresentation.Group} (ha : gP 0 ∈ L)
   rw [eq_top_iff, ← KB.closure_tcGen Sporadic.mclPresentation, Subgroup.closure_le]
   rintro _ ⟨g, hg, rfl⟩
   have hg' : g < 2 := by
-    rw [← gens_eq]
+    rw [← TauCeti.Sporadic.mclPresentation_generatorCount]
     exact hg
   interval_cases g
   · exact ha

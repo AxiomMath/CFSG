@@ -90,7 +90,7 @@ theorem e7_four_perx_special_def (hD4 : D4TranspositionLayer Tag.E7) (F : E7Four
     · rw [Matrix.mulVec_neg, dotProduct_neg, horth α hα, neg_zero]
   have hS : ∀ α ∈ rootCharKernel b, IsRoot Tag.E7 α := fun α hα => hα.1
   have hSn : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hHN := torus_sup_union_le_normalizers (L := L) hτ hroots hrootsA horth'
   have hPQ : PD ≤ rootSpan .E7 L (rootCharKernel b) := by
     rw [hkerS, rootSpan_union_eq]

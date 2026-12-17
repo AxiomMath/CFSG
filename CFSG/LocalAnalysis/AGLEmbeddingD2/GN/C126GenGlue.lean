@@ -26,7 +26,7 @@ theorem isChiBlock_conjSub {H T K : Subgroup G} (hT : T ≤ H) (hK : IsChiBlock 
   refine ⟨IsBlock2.conjByElt_of_mem hb (hT ht), ?_⟩
   rcases htype with ⟨n, hn, hlin⟩ | ⟨m, hm, hm3, halt⟩
   · exact Or.inl ⟨n, hn, Lin2.IsLin2Type.map_equiv hlin (MulAut.conj t)⟩
-  · exact Or.inr ⟨m, hm, hm3, L238.IsAltType.map_equiv halt (MulAut.conj t)⟩
+  · exact Or.inr ⟨m, hm, hm3, AppCS2.isAltType_map_equiv halt (MulAut.conj t)⟩
 
 theorem blocksGen_of_oneBlock {H T : Subgroup G} (hF : CharTwo H) (hT : IsSylowTwoOf T H)
     (h : OneBlockGen H T) : BlocksGen H T := by
@@ -60,7 +60,7 @@ theorem blocksGen_of_oneBlock {H T : Subgroup G} (hF : CharTwo H) (hT : IsSylowT
   have hNH : conjJoin T K ≤ H :=
     CFSG.QuasithinUnique.A5.G3.conjJoin_le_of_le hT.1 hK.1.2.1
   have hTN : T ≤ Subgroup.normalizer (conjJoin T K : Set G) :=
-    CFSG.QuasithinUnique.A5.G3.le_normalizer_conjJoin' T K
+    Lin2.S_le_normalizer_conjJoin' T K
   have hHsup : T ⊔ conjJoin T K = H := by
     rw [← conjClosure_eq_conjJoin]
     exact hH.symm

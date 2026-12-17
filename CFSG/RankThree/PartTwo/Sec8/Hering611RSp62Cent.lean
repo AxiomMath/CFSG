@@ -143,7 +143,7 @@ theorem kF611Sp62Cent_holds : KF611Sp62Cent := by
   by_cases hγ1 : γ = 1
   · exfalso
     subst hγ1
-    have hsimple : IsSimpleGroup Kb := Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hK
+    have hsimple : IsSimpleGroup Kb := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hK
     have hCtop : Subgroup.centralizer ({1} : Set Kb) = ⊤ := by
       rw [Subgroup.centralizer_eq_top_iff_subset]
       intro x hx

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabOrderFour
 public import CFSG.ClassicalInvolution.RouteD.NoG2D4Model
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,7 +30,7 @@ theorem g2_exists_commuting_charts (hp2 : p ≠ 2) (he : 1 ≤ e) {γ : Fin Tag.
   have hodd : Odd (Nat.card F) := by
     rw [GaloisField.card p e (by omega)]
     exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   obtain ⟨a, ha, hne1, hγa⟩ := exists_signKernel_g2 hK2 hγ
   obtain ⟨α, β, -, hker, -, hcomm, -⟩ := g2_toral_data hodd ha hne1
   have hγmem : γ ∈ ({α, -α, β, -β} : Set (Fin Tag.G2.rank → ℤ)) := hker ▸ hγa

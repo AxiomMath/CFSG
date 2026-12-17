@@ -25,8 +25,6 @@ theorem e3_val (a : Fin 3) : (e3 a : ℕ) = a := rfl
 theorem e3_injective : Function.Injective e3 := fun a b h =>
   Fin.ext (by simpa [e3_val] using congrArg Fin.val h)
 
-theorem e3_ne {a b : Fin 3} (hab : a ≠ b) : e3 a ≠ e3 b := e3_injective.ne hab
-
 theorem blockSel_mul_coordIncl (a b : Fin 3) :
     blockSel K 5 3 0 * coordIncl K a b = coordIncl K (e3 a) (e3 b) := by
   have key : ∀ (t : Fin 3) (k : Fin 5), ∑ j : Fin 3,
@@ -53,16 +51,16 @@ theorem blockMat_coordEmbed (a b : Fin 3) (X : Matrix (Fin 2) (Fin 2) K) :
 
 theorem mem_blk_e3_iff (hU : UnitaryFieldData 2 f K) {a b : Fin 3} (hab : a ≠ b)
     (g : GL (Fin 3) K) :
-    blockGL (F := K) 5 0 (by omega) g ∈ blk hU (e3_ne hab) ↔ g ∈ blk hU hab := by
+    blockGL (F := K) 5 0 (by omega) g ∈ blk hU (CTP.e3_ne hab) ↔ g ∈ blk hU hab := by
   constructor
   · intro hg
-    obtain ⟨X, hX, hgX⟩ := (mem_blk_iff (e3_ne hab)).mp hg
+    obtain ⟨X, hX, hgX⟩ := (mem_blk_iff (CTP.e3_ne hab)).mp hg
     refine (mem_blk_iff hab).mpr ⟨X, hX, ?_⟩
     apply blockMat_injective (m := 5) (i := 0) (by omega)
     rw [← coe_blockGL (by omega : 0 + 3 ≤ 5), hgX, blockMat_coordEmbed]
   · intro hg
     obtain ⟨X, hX, hgX⟩ := (mem_blk_iff hab).mp hg
-    refine (mem_blk_iff (e3_ne hab)).mpr ⟨X, hX, ?_⟩
+    refine (mem_blk_iff (CTP.e3_ne hab)).mpr ⟨X, hX, ?_⟩
     rw [coe_blockGL (by omega : 0 + 3 ≤ 5), hgX, blockMat_coordEmbed]
 
 theorem blockGL_mem_unitarySU (hU : UnitaryFieldData 2 f K) {g : GL (Fin 3) K}
@@ -116,7 +114,7 @@ theorem scalar_eq_one_of_entry (hU : UnitaryFieldData 2 f K) (A : ↥(unitarySU 
 
 theorem emb3_mem_Bk_iff (hU : UnitaryFieldData 2 f K) {a b : Fin 3} (hab : a ≠ b)
     (A : ↥(unitarySU 2 f K 3)) :
-    emb3 hU A ∈ Bk hU (e3_ne hab) ↔ (A : GL (Fin 3) K) ∈ blk hU hab := by
+    emb3 hU A ∈ Bk hU (CTP.e3_ne hab) ↔ (A : GL (Fin 3) K) ∈ blk hU hab := by
   rw [mem_Bk_iff, coe_emb3]
   exact mem_blk_e3_iff hU hab _
 
@@ -140,7 +138,7 @@ theorem theta3_injective (hU : UnitaryFieldData 2 f K) : Function.Injective (the
 theorem theta3_mem_Jfun_iff (hU : UnitaryFieldData 2 f K) {a b : Fin 3} (hab : a ≠ b)
     (A : ↥(unitarySU 2 f K 3)) :
     theta3 hU A ∈ Jfun hU (e3 a) (e3 b) ↔ (A : GL (Fin 3) K) ∈ blk hU hab := by
-  rw [theta3_apply, Jfun_of_ne hU (e3_ne hab), mem_map_projU_iff]
+  rw [theta3_apply, Jfun_of_ne hU (CTP.e3_ne hab), mem_map_projU_iff]
   constructor
   · rintro ⟨z, hz, hzB⟩
     have h4a : (4 : Fin 5) ≠ e3 a := fun h => by
@@ -157,7 +155,7 @@ theorem theta3_mem_Jfun_iff (hU : UnitaryFieldData 2 f K) {a b : Fin 3} (hab : a
       omega
     have hz1 : z = 1 := by
       apply scalar_eq_one_of_entry hU A hz
-      obtain ⟨X, -, hX⟩ := (mem_blk_iff (e3_ne hab)).mp ((mem_Bk_iff hU (e3_ne hab)).mp hzB)
+      obtain ⟨X, -, hX⟩ := (mem_blk_iff (CTP.e3_ne hab)).mp ((mem_Bk_iff hU (CTP.e3_ne hab)).mp hzB)
       have e1 := congrFun (congrFun hX 4) 4
       rw [coordEmbed_apply_of_not_mem_left h4a h4b] at e1
       rw [e1]
@@ -295,9 +293,9 @@ theorem theta3_mem_torusBar_iff (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2 ^ f 
     rw [coe_emb3, coe_tSU, ← hdA, blockGL_diagU]
 
 theorem Bk_e3_le_range (hU : UnitaryFieldData 2 f K) {a b : Fin 3} (hab : a ≠ b) :
-    Bk hU (e3_ne hab) ≤ (emb3 hU).range := by
+    Bk hU (CTP.e3_ne hab) ≤ (emb3 hU).range := by
   intro y hy
-  obtain ⟨X, hX, hyX⟩ := (mem_blk_iff (e3_ne hab)).mp ((mem_Bk_iff hU (e3_ne hab)).mp hy)
+  obtain ⟨X, hX, hyX⟩ := (mem_blk_iff (CTP.e3_ne hab)).mp ((mem_Bk_iff hU (CTP.e3_ne hab)).mp hy)
   have hg : (Units.map (coordEmbedHom K a b hab) X : GL (Fin 3) K) ∈ blk hU hab :=
     (mem_blk_iff hab).mpr ⟨X, hX, rfl⟩
   refine ⟨⟨_, blk_le_unitarySU hab hg⟩, ?_⟩
@@ -314,7 +312,7 @@ theorem Kbar_eq_range (hU : UnitaryFieldData 2 f K) (hf2 : 2 ≤ f) :
 
 theorem Jfun_e3_le_range (hU : UnitaryFieldData 2 f K) {a b : Fin 3} (hab : a ≠ b) :
     Jfun hU (e3 a) (e3 b) ≤ (theta3 hU).range := by
-  rw [Jfun_of_ne hU (e3_ne hab), theta3, MonoidHom.range_comp]
+  rw [Jfun_of_ne hU (CTP.e3_ne hab), theta3, MonoidHom.range_comp]
   exact Subgroup.map_mono (Bk_e3_le_range hU hab)
 
 theorem torusBar_inf_Kbar (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2 ^ f + 1) (hf2 : 2 ≤ f) :

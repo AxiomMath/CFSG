@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerFive
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Five
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerE1Assembly
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -71,12 +72,6 @@ theorem InnerD8Config.diag_mem_commutator (c : InnerD8Config L t)
 
 end Diag
 
-theorem exists_alt6_orderOf_eq_five : ∃ a : alternatingGroup (Fin 6), orderOf a = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 3 4, by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide⟩, ?_⟩
-  exact orderOf_eq_prime (by decide) (by decide)
-
 section Assembly
 
 
@@ -90,7 +85,7 @@ theorem hsInnerB4_of_five (hC : CatE16)
     HSInnerB4 := by
   intro G _ _ L hS t htL ht2 hin S z n hf c hρ
   have e : FiveEnv c := ⟨hS.2.1, htL, ht2, hin, ⟨S, z, n, hf⟩, hρ⟩
-  obtain ⟨a, ha⟩ := exists_alt6_orderOf_eq_five
+  obtain ⟨a, ha⟩ := exists_orderOf_five_alternating_six
   set f₀ : G := ((c.eL₁.symm a : ↥c.L₁) : G) with hf₀def
   have hf₀ : f₀ ∈ c.L₁ := (c.eL₁.symm a).2
   have h5 : orderOf f₀ = 5 := by

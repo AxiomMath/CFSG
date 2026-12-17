@@ -90,7 +90,7 @@ theorem l812_coreA7' [Finite G] (hG : C3Hyp G) (hNV : B_thm2_p812_NV7') {x y : G
         intro u hu
         rw [Subgroup.mem_centralizer_iff]
         intro b hb
-        obtain ⟨u', hu', q, hq, hbuq⟩ := CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute hUQcomm (hBX hb)
+        obtain ⟨u', hu', q, hq, hbuq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hUQcomm (hBX hb)
         have h1 : u * u' = u' * u :=
           (C3.Layer1.Back.forall_of_isElementaryAbelian hU4.2.1).1 u hu u' hu'
         have h2 : u * q = q * u := hUQcomm u hu q hq

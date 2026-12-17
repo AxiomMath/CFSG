@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W13616a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.H13.A5W1622p
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -50,7 +51,7 @@ theorem isMSPair_of_F4 (h1222 : Stmt12_2_2_F4)
       rw [Nat.card_zpowers, pow_one]
       exact orderOf_eq_prime (S.elemAbelian_V.2 _ S.v12_mem_V) S.v12_ne_one
     intro h
-    have hvO := le_pCoreOf_of_normalizes hle hN h2 (Subgroup.mem_zpowers _)
+    have hvO := GroupTheory.le_pCoreOf_of_le_normalizer' hle hN h2 (Subgroup.mem_zpowers _)
     rw [h, Subgroup.mem_bot] at hvO
     exact S.v12_ne_one hvO
   have hSQ : SQTKGroup ↥H :=
@@ -68,7 +69,7 @@ theorem isMSPair_of_F4 (h1222 : Stmt12_2_2_F4)
     calc k * S.z = (k * S.z * k⁻¹) * k := by group
       _ = S.z * k := by rw [h1]
   refine ⟨⟨hSQ, hchar, K₀, hK₀, hset, hRk⟩, Or.inl ⟨S.Tv, hlt, hsylH.2.2, ?_⟩, ?_⟩
-  · exact (F6.pCoreOf_eq_self_of_isPGroup hsylH.2.1).symm
+  · exact (EmptyFaithfulMultiple.L1547.pCoreOf_eq_self hsylH.2.1).symm
   · intro C hCT hC hCc hHC
     exact S.not_le_normalizer_of_characteristic_F4 h1222 h517 h132two h132fsu h132A5 h331 h1327 h37
       h39 hK₀G hK₀ hTK₀ hz hCT hC hCc (le_sup_left.trans hHC)
@@ -87,7 +88,7 @@ theorem c134_data_of_F4 (h132 : ASInputs.AS_C_1_32_F4) (h134 : C134L32Corr_F4) {
     ⟨n, F, _, _, α, hFn, hα⟩
   ·
     exfalso
-    have := SBc11.card_of_isPSU_three_three hG2.2.1
+    have := Vol2.Ch11.SecA.card_of_isPSU_three hG2.2.1
     omega
   ·
     exfalso

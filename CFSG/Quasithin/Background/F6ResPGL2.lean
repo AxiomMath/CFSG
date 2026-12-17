@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F6NQShapes
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -32,7 +34,7 @@ theorem false_of_kleinFour_commute
   have : Finite (PGL2 K) := finite_pgl2
   set V' := V.map e.toMonoidHom
   have hV'4 : Nat.card V' = 4 := by rw [Subgroup.card_map_of_injective e.injective, hV4]
-  have hVK : IsKleinFour V' := isKleinFour_of_card_four_of_mul_self hV'4 (by
+  have hVK : IsKleinFour V' := ABGTheoremB.isKleinFour_of_card_four' hV'4 (by
     rintro ⟨_, v, hv, rfl⟩
     apply Subtype.ext
     simp only [MulEquiv.coe_toMonoidHom, Subgroup.coe_mul, Subgroup.coe_one]
@@ -57,7 +59,7 @@ theorem centralizer_le_of_kleinFour
   have : Finite (PGL2 K) := finite_pgl2
   set V' := V.map e.toMonoidHom
   have hV'4 : Nat.card V' = 4 := by rw [Subgroup.card_map_of_injective e.injective, hV4]
-  have hVK : IsKleinFour V' := isKleinFour_of_card_four_of_mul_self hV'4 (by
+  have hVK : IsKleinFour V' := ABGTheoremB.isKleinFour_of_card_four' hV'4 (by
     rintro ⟨_, v, hv, rfl⟩
     apply Subtype.ext
     simp only [MulEquiv.coe_toMonoidHom, Subgroup.coe_mul, Subgroup.coe_one]
@@ -308,7 +310,7 @@ theorem mod_twentyfour_of_isGoldCaseIII
     push Not at hall
     have hcyc : IsCyclic V :=
       (Subgroup.subgroupOfEquivOfLe (fun v hv => hall v hv)).isCyclic.mp (Subgroup.isCyclic _)
-    have hK4 : IsKleinFour V := isKleinFour_of_card_four_of_mul_self (card_kleinOf e₂)
+    have hK4 : IsKleinFour V := ABGTheoremB.isKleinFour_of_card_four' (card_kleinOf e₂)
       (fun x => Subtype.ext (mul_self_of_mem_kleinOf e₂ x.2))
     exact hK4.not_isCyclic hcyc
   have hvG : v ∈ G₁ := hVG₁ hvV

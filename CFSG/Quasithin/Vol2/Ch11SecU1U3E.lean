@@ -98,7 +98,7 @@ theorem commutator_leviCU (hp5 : 5 ≤ p) (hF : Nat.card F = p ^ 2) :
 theorem comm_of_mem_centralizer_leviSL (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2)
     {a b : PSU3F p F} (ha : a ∈ Subgroup.centralizer (leviSL hF : Set (PSU3F p F)))
     (hb : b ∈ Subgroup.centralizer (leviSL hF : Set (PSU3F p F))) : a * b = b * a := by
-  have h2 := two_ne_zero_u hp2 hF
+  have h2 := A312U3.two_ne_zero_of_card_sq hp2 hF
   have hz := zcU_mem_leviSL hF
   have haB : a ∈ leviCU hF :=
     mem_leviCU_of_commute_z hp2 hF (Subgroup.mem_centralizer_iff.mp ha _ hz).symm

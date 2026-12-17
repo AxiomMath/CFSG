@@ -69,7 +69,7 @@ theorem ggCommonJSpSplit_component_block {K : Type} [Field K] [Finite K] {f p r 
   have hoddS : Odd (orderOf (diagSp K r t : StatedSp r K)) := by
     rw [← orderOf_injective (Subgroup.subtype (StatedSp r K))
       (Subgroup.subtype_injective (StatedSp r K))]
-    exact ggTBJSpB_odd_orderOf_diagSp t
+    exact odd_orderOf_diagSp t
   obtain ⟨ε, hε, hJε⟩ :=
     CFSG.StandardType.ClassicalBlocks.exists_isPrimAdjIdemIn_isComponentOf_glBlockCentralizer_Sp
       (diagSp K r t) hoddS J hJ'
@@ -248,7 +248,7 @@ theorem ggCommonJSpSplit_component_block {K : Type} [Field K] [Finite K] {f p r 
         · rw [h0, mul_zero]
         · exact absurd h1 ha
     obtain ⟨n1, hrank1, ⟨eiso⟩⟩ :=
-      blockGroup_iso_Sp_one (K := K) b hbSp (ggTBJSpB_odd_orderOf_diagSp t) hε hbε
+      blockGroup_iso_Sp_one (K := K) b hbSp (odd_orderOf_diagSp t) hε hbε
     have hn1 : n1 = m := by
       have h2 : 2 * n1 = 2 * m := by rw [hrank1, hfinrank]
       omega
@@ -455,7 +455,7 @@ theorem ggCommonJSpSplit_component_block {K : Type} [Field K] [Finite K] {f p r 
       · exact hlam0_ne (h.symm.trans h2)
       · exact hlam0_ne (inv_eq_one.mp (h.symm.trans h2))
     · obtain ⟨d, mm, E, hEfield, hEfin, hd, hEcard, hrank, hdeg, ⟨eiso⟩⟩ :=
-        blockGroup_iso_Sp_linear b hbSp (ggTBJSpB_odd_orderOf_diagSp t) hε he1 hstar
+        ClassicalBlocks.ggJS1_linear_strong b hbSp (odd_orderOf_diagSp t) hε he1 hstar
           (fun h => hstar_ne h.symm) hεsum
       let : Field E := hEfield
       let : Fintype E := hEfin
@@ -528,7 +528,7 @@ theorem ggCommonJSpSplit_component_block {K : Type} [Field K] [Finite K] {f p r 
         intro s hs
         rw [Set.mem_singleton_iff] at hs
         subst hs
-        exact ggTBJSpB_odd_orderOf_diagSp t
+        exact odd_orderOf_diagSp t
       have hdeg1 : blockDegree A e1 = 1 :=
         CFSG.StandardType.TableCRes.blockDegree_eq_one_of_pow_eq_pow (p := p)
           (ι := Fin r ⊕ Fin r) (F := K) hp hpqK' hS hodd_b hpow he1

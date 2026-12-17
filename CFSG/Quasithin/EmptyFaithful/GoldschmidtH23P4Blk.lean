@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4BlkF
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4BlkG
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -29,7 +32,7 @@ theorem comm_eq_bot_of_block_of_perfect {G : Type} [Group G] [Finite G] {L Y : S
       (fun n hn g hg => Subgroup.commutator_mem_commutator hn hg) hcM
   have hS4 : ∀ l ∈ L, ⁅l, y⁆ ∈ ⁅blockU L, L⁆ :=
     commutator_mem_of_perfect (N := blockU L) (M := ⁅blockU L, L⁆) hperf hyN'
-      (fun g hg m hm => conj_mem_commutator (le_normalizer_of_forall h.normU hg)
+      (fun g hg m hm => conj_mem_commutator_of_mem_normalizer_D4 (CFSG.le_normalizer_of_conj h.normU hg)
         (Subgroup.le_normalizer hg) hm)
       (fun n hn g hg => Subgroup.commutator_mem_commutator hn hg) hS3
   have hS1 : ∀ u ∈ blockU L, ⁅y, u⁆ ∈ blockZ L := h.comm_mem_Z hperf hyk hd hd'

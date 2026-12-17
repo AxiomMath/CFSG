@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveC
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36U
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,46 +12,46 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup Equiv
 
 theorem card_support_of_three_fix {r : ℕ} {τ σy σj : Perm (Fin r)}
-    (hy : ∀ v, v ∉ τ.support → σy v = v) (hj : σj.support ⊆ τ.supportᶜ)
+    (hy : ∀ v, v ∉ τ.supportFinset → σy v = v) (hj : σj.supportFinset ⊆ τ.supportFinsetᶜ)
     (hjA : σj ∈ alternatingGroup (Fin r)) (hj2 : σj * σj = 1)
-    (h5 : r - τ.support.card = 5) (h3 : (σy * σj).supportᶜ.card = 3) :
-    σj.support.card = 4 ∧ σy.support.card + 7 = r := by
+    (h5 : r - τ.supportFinset.card = 5) (h3 : (σy * σj).supportFinsetᶜ.card = 3) :
+    σj.supportFinset.card = 4 ∧ σy.supportFinset.card + 7 = r := by
   classical
-  have hyτ : σy.support ⊆ τ.support := by
+  have hyτ : σy.supportFinset ⊆ τ.supportFinset := by
     intro v hv
     by_contra hvτ
-    exact (Perm.mem_support.mp hv) (hy v hvτ)
+    exact (Perm.mem_supportFinset_iff.mp hv) (hy v hvτ)
   have hdisj : σy.Disjoint σj := by
-    rw [Perm.disjoint_iff_disjoint_support]
+    rw [Perm.disjoint_iff_disjoint_supportFinset]
     exact Finset.disjoint_of_subset_left hyτ
       (Finset.disjoint_of_subset_right hj disjoint_compl_right)
-  have hmul := hdisj.card_support_mul
-  have hτle : τ.support.card ≤ r := by
-    have := Finset.card_le_univ τ.support
+  have hmul := hdisj.card_supportFinset_mul
+  have hτle : τ.supportFinset.card ≤ r := by
+    have := Finset.card_le_univ τ.supportFinset
     rwa [Fintype.card_fin] at this
-  have hsle : (σy * σj).support.card ≤ r := by
-    have := Finset.card_le_univ (σy * σj).support
+  have hsle : (σy * σj).supportFinset.card ≤ r := by
+    have := Finset.card_le_univ (σy * σj).supportFinset
     rwa [Fintype.card_fin] at this
-  have hcompl : (σy * σj).supportᶜ.card = r - (σy * σj).support.card := by
+  have hcompl : (σy * σj).supportFinsetᶜ.card = r - (σy * σj).supportFinset.card := by
     rw [Finset.card_compl, Fintype.card_fin]
-  have hjle : σj.support.card ≤ 5 := by
+  have hjle : σj.supportFinset.card ≤ 5 := by
     have h1 := Finset.card_le_card hj
     rw [Finset.card_compl, Fintype.card_fin] at h1
     omega
-  have hyle : σy.support.card ≤ τ.support.card := Finset.card_le_card hyτ
-  have hev : 2 ∣ σj.support.card := Perm.two_dvd_card_support (by rw [sq]; exact hj2)
-  have h4 : σj.support.card ≠ 0 → 4 ≤ σj.support.card := by
+  have hyle : σy.supportFinset.card ≤ τ.supportFinset.card := Finset.card_le_card hyτ
+  have hev : 2 ∣ σj.supportFinset.card := Perm.two_dvd_card_supportFinset (by rw [sq]; exact hj2)
+  have h4 : σj.supportFinset.card ≠ 0 → 4 ≤ σj.supportFinset.card := by
     intro h0
     refine four_le_card_support_of_mem_alternatingGroup hjA hj2 fun h1 => h0 ?_
-    rw [h1, Perm.support_one, Finset.card_empty]
+    rw [h1, Perm.supportFinset_one, Finset.card_empty]
   obtain ⟨k, hk⟩ := hev
-  rcases Nat.eq_zero_or_pos σj.support.card with h0 | hpos
+  rcases Nat.eq_zero_or_pos σj.supportFinset.card with h0 | hpos
   · omega
   · have := h4 hpos.ne'
     omega
 
 theorem false_of_orderOf_seven_commute {m : ℕ} (hm : m < 14) {σ π : Perm (Fin m)}
-    (hσ : σ * σ = 1) (hfix : m - σ.support.card < 7) (hπ : orderOf π = 7)
+    (hσ : σ * σ = 1) (hfix : m - σ.supportFinset.card < 7) (hπ : orderOf π = 7)
     (hc : π * σ = σ * π) : False := by
   classical
   have h7 : Nat.Prime 7 := by norm_num
@@ -227,7 +228,7 @@ theorem IsPermAction.image_eq_of_le (hρ : IsPermAction θ ρ) [Finite X] {L : S
     rintro w ⟨hw, hwk⟩
     exact hk w hw hwk
   have hcardL := card_eq_of_alt (by omega) θL
-  have hk₁ := card_eq_card_map_mul_card_inf_ker' ρ L'
+  have hk₁ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ L'
   have hLs : Nat.card L' = Nat.card L := Nat.card_congr (subgroupOfEquivOfLe hLN).toEquiv
   have hOs : Nat.card O' = Nat.card (coreNOf L) :=
     Nat.card_congr (subgroupOfEquivOfLe ((map_subtype_le _).trans hLN)).toEquiv
@@ -263,11 +264,11 @@ theorem IsPermAction.image_eq_of_le (hρ : IsPermAction θ ρ) [Finite X] {L : S
     exact h1.2
 
 theorem apply_eq_of_mem_cak_of_onto [Finite X] {L : Subgroup X}
-    (hLN : L ≤ normalizer (M : Set X)) {τ : Perm (Fin r)} (h4 : 4 ≤ r - τ.support.card)
+    (hLN : L ≤ normalizer (M : Set X)) {τ : Perm (Fin r)} (h4 : 4 ≤ r - τ.supportFinset.card)
     (hsurj : ∀ b ∈ fixAlt τ, ∃ (z : X) (hz : z ∈ L), ρ ⟨z, hLN hz⟩ = (b : Perm (Fin r)))
     (hO : ∀ (z : X) (hz : z ∈ L), z ∈ coreNOf L → ρ ⟨z, hLN hz⟩ = 1)
     {g : X} (hgN : g ∈ normalizer (M : Set X)) (hgL : g ∈ UnbalancedLayer.coreActionKernel L)
-    {v : Fin r} (hv : v ∉ τ.support) : ρ ⟨g, hgN⟩ v = v := by
+    {v : Fin r} (hv : v ∉ τ.supportFinset) : ρ ⟨g, hgN⟩ v = v := by
   refine apply_eq_of_commute_fixAlt h4 (fun b hb => ?_) hv
   obtain ⟨z, hz, hzb⟩ := hsurj b hb
   have h1 := (UnbalancedLayer.mem_coreActionKernel.mp (inv_mem hgL)).2 z hz
@@ -337,7 +338,7 @@ theorem IsPermAction.exists_conj_of_cover (hρ : IsPermAction θ ρ) [Finite X] 
     group
   have hδ : σ⁻¹ * ρ ⟨g, hgM⟩ = 1 := by
     refine eq_one_of_commute_fixAlt (τ := 1) (by simp)
-      (by rw [Perm.support_one, Finset.card_empty]; omega) fun b _ => ?_
+      (by rw [Perm.supportFinset_one, Finset.card_empty]; omega) fun b _ => ?_
     obtain ⟨x, hx, hxb⟩ := hsurj b
     rw [← hxb]
     have h1 := hcomm x hx
@@ -351,8 +352,8 @@ theorem IsPermAction.exists_conj_of_cover (hρ : IsPermAction θ ρ) [Finite X] 
 
 theorem false_of_alt_seven_of_four {H : Type*} [Group H] [Finite H] {r m : ℕ}
     (φ : H →* Perm (Fin r)) (φ₁ : H →* Perm (Fin m)) (hm : m < 14) {σ : Perm (Fin m)}
-    (hσ2 : σ * σ = 1) (hσ7 : m - σ.support.card < 7) (hφ₁σ : ∀ h, φ₁ h * σ = σ * φ₁ h)
-    {τ : Perm (Fin r)} (h7 : r - τ.support.card = 7)
+    (hσ2 : σ * σ = 1) (hσ7 : m - σ.supportFinset.card < 7) (hφ₁σ : ∀ h, φ₁ h * σ = σ * φ₁ h)
+    {τ : Perm (Fin r)} (h7 : r - τ.supportFinset.card = 7)
     (hφτ : ∀ h, φ h ∈ (fixAlt τ).map (alternatingGroup (Fin r)).subtype)
     (hsurj : ∀ b ∈ fixAlt τ, ∃ h, φ h = (b : Perm (Fin r)))
     (hker : ∀ h, φ h = 1 → Odd (orderOf h)) {j : H} (hj2 : j * j = 1) (hj1 : φ₁ j ≠ 1) :

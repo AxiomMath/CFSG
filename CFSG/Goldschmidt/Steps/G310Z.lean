@@ -3,6 +3,11 @@ module
 public import CFSG.Goldschmidt.Steps.G310
 public import CFSG.Goldschmidt.Steps.G310ZJ2
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,10 +33,10 @@ theorem centralizer_le_of_typeII
   have hCp : IsPGroup p C := by
     rintro ⟨c, hcLP, hcC⟩
     have hc' : c ∈ P ⊔ L := by rwa [sup_comm]
-    obtain ⟨q, hq, l, hl, rfl⟩ := exists_mul_of_mem_sup hPL hc'
+    obtain ⟨q, hq, l, hl, rfl⟩ := gmh_exists_mul_of_mem_sup hPL hc'
     obtain ⟨n, hn⟩ := hPp ⟨q, hq⟩
     have hqn : q ^ p ^ n = 1 := by simpa using congrArg Subtype.val hn
-    obtain ⟨l', hl', hpow⟩ := exists_pow_mul_eq (hPL hq) hl (p ^ n)
+    obtain ⟨l', hl', hpow⟩ := pow_mul_mem_of_mem_normalizer (hPL hq) hl (p ^ n)
     rw [hqn, one_mul] at hpow
     refine ⟨n, Subtype.ext ?_⟩
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
@@ -42,17 +47,17 @@ theorem centralizer_le_of_typeII
   have hLPn : L ⊔ P ≤ Subgroup.normalizer ((L ⊔ P : Subgroup M) : Set M) :=
     Subgroup.le_normalizer
   have hPC : P ≤ Subgroup.normalizer (C : Set M) :=
-    le_normalizer_inf (le_sup_right.trans hLPn)
-      (hPL.trans (normalizer_le_normalizer_centralizer' L))
+    le_normalizer_inf_of_le (le_sup_right.trans hLPn)
+      (hPL.trans (normalizer_le_centralizer_normalizer L))
   have hAL : A ≤ Subgroup.normalizer (L : Set M) := fun a ha =>
     mem_normalizer_of_mem hO hS hL.1 (le_normalClosureIn_top A ha)
   have hAC : A ≤ Subgroup.normalizer (C : Set M) :=
-    le_normalizer_inf (le_normalizer_sup hAL hAP)
-      (hAL.trans (normalizer_le_normalizer_centralizer' L))
+    le_normalizer_inf_of_le (le_normalizer_sup' hAL hAP)
+      (hAL.trans (normalizer_le_centralizer_normalizer L))
   have hR := hPp.to_sup_of_normal_right' hCp hPC
   have hRle : P ⊔ C ≤ layerII A ⊔ P :=
     sup_le le_sup_right (inf_le_left.trans (sup_le_sup_right (le_layerII hL) _))
-  have heq := eq_of_le_layerII_sup hO hS hp hp2 hP hRle hR (le_normalizer_sup hAP hAC) le_sup_left
+  have heq := eq_of_le_layerII_sup hO hS hp hp2 hP hRle hR (le_normalizer_sup' hAP hAC) le_sup_left
   exact le_sup_right.trans heq.le
 
 theorem isSimpleGroup_of_typeII
@@ -104,11 +109,11 @@ theorem isMulCommutative_of_le_typeII
   have hab : IsMulCommutative ↥((T : Subgroup L).map L.subtype) := by
     rw [hy]
     have hAL : IsMulCommutative ↥(A ⊓ L) :=
-      ⟨⟨fun a b => Subtype.ext (mul_comm_of_isMulCommutative hS.2.1 a.2.1 b.2.1)⟩⟩
-    exact CFSG.Goldschmidt.isMulCommutative_map hAL _
+      ⟨⟨fun a b => Subtype.ext (szb_comm_of_isMulComm hS.2.1 a.2.1 b.2.1)⟩⟩
+    exact isMulCommutative_map_conjSub hAL _
   have hST : S ≤ (T : Subgroup L).map L.subtype := fun s hs =>
     ⟨⟨s, hSL hs⟩, hT (show (⟨s, hSL hs⟩ : L) ∈ S.comap L.subtype from hs), rfl⟩
-  exact ⟨⟨fun a b => Subtype.ext (mul_comm_of_isMulCommutative hab (hST a.2) (hST b.2))⟩⟩
+  exact ⟨⟨fun a b => Subtype.ext (szb_comm_of_isMulComm hab (hST a.2) (hST b.2))⟩⟩
 
 end Core
 
@@ -154,7 +159,7 @@ theorem le_normalizer_zj_of_typeII
       rwa [show o = ⟨y, hYH y.2⟩ from Subtype.ext hoy] at ho
   have hOYn : (O.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hOY).mpr
-      (hYH.trans (le_normalizer_oddCoreOf H))
+      (hYH.trans (Completion.le_normalizer_oddCoreOf H))
   have hOYodd : Odd (Nat.card (O.subgroupOf Y)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOY).toEquiv]
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (not_two_dvd_card_oddCoreOf H))
@@ -260,7 +265,7 @@ theorem oddCoreOf_le_normalizer_zj
     exact fun h => (Nat.not_even_iff_odd.mpr (hp.odd_of_ne_two hp2).pow) (even_iff_two_dvd.mpr h)
   have hFO : F ≤ O := le_oddCoreOf_of_normalizer hFH hHF hFodd
   have hsylPO := (fusionIsSylowIn_of_maximal_sigN hS.1 hA hp hp2 hP).1
-  have hPO : P ≤ Subgroup.normalizer (O : Set G) := hPH.trans (le_normalizer_oddCoreOf H)
+  have hPO : P ≤ Subgroup.normalizer (O : Set G) := hPH.trans (Completion.le_normalizer_oddCoreOf H)
   have hodd : Odd (Nat.card (P ⊔ O : Subgroup G)) :=
     Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp
       (not_two_dvd_card_sup hp hp2 hPp hPO (not_two_dvd_card_oddCoreOf H)))

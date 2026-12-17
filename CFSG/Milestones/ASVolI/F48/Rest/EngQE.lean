@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.F48.Rest.Eng
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -67,8 +69,8 @@ theorem burnsideF48t_qe_of_core {Q : Subgroup D → Prop} (hcore : burnsideF48t_
     have hf12 : ∀ (t : D) (h : t ∈ P1 ⊓ P2), f₁ ⟨t, h.1⟩ = f₂ ⟨t, h.2⟩ := fun t h =>
       h12β (θ t) _ _
     have hfgen : f₁.range ⊔ f₂.range = ⊤ := by
-      rw [show f₁.range = β.φ1.range from burnsideF48s_e_range_comp _ _,
-        show f₂.range = β.φ2.range from burnsideF48s_e_range_comp _ _]
+      rw [show f₁.range = β.φ1.range from range_comp_mulEquiv _ _,
+        show f₂.range = β.φ2.range from range_comp_mulEquiv _ _]
       exact β.gen
     have hfinj : Function.Injective f₁ := hβ.1.comp r₁.injective
     obtain ⟨x, hx, hxa⟩ := hpre hM1 a
@@ -123,11 +125,11 @@ theorem burnsideF48t_qe_of_core {Q : Subgroup D → Prop} (hcore : burnsideF48t_
     have hf12 : ∀ (t : D) (h : t ∈ P1 ⊓ P2), f₁ ⟨t, h.1⟩ = f₂ ⟨t, h.2⟩ := fun t h =>
       (h12β (θ t) _ _).symm
     have hfgen : f₁.range ⊔ f₂.range = ⊤ := by
-      rw [show f₁.range = β.φ2.range from burnsideF48s_e_range_comp _ _,
-        show f₂.range = β.φ1.range from burnsideF48s_e_range_comp _ _, sup_comm]
+      rw [show f₁.range = β.φ2.range from range_comp_mulEquiv _ _,
+        show f₂.range = β.φ1.range from range_comp_mulEquiv _ _, sup_comm]
       exact β.gen
     have hfinj : Function.Injective f₁ := hβ.2.2.comp r₁.injective
-    have haK' := burnsideF48s_e_conj_inv_mem haK
+    have haK' := conj_inv_mem_of_conj_mem haK
     obtain ⟨x, hx, hxb⟩ := hpre hM2 b
     obtain ⟨y, hy, hya⟩ := hpre hM1 a
     have hx2 : x ∉ P2 := fun h => hbM (hxb ▸ (hmemθ hM1 x).2 h)

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfectV
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionClass
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatAlt
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -134,26 +135,6 @@ end Classes
 
 section Transport
 
-theorem exists_perfect_le_of_mulEquiv_of_forall' {G : Type*} [Group G] {L : Subgroup G}
-    {C : Type*} [Group C] (e : L ≃* C)
-    (hC : ∀ w : C, orderOf w = 2 → ∃ P : Subgroup C, ⁅P, P⁆ = P ∧ w ∈ P ∧
-      P ≤ centralizer ({w} : Set C)) :
-    ∀ w ∈ L, orderOf w = 2 → ∃ P : Subgroup G, ⁅P, P⁆ = P ∧ w ∈ P ∧ P ≤ L ∧
-      P ≤ centralizer ({w} : Set G) := by
-  intro w hwL hw
-  set φ : C →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
-  have hwC : orderOf (e ⟨w, hwL⟩) = 2 := by
-    rw [MulEquiv.orderOf_eq, orderOf_mk, hw]
-  obtain ⟨P, hP, hwP, hPc⟩ := hC _ hwC
-  have hφw : φ (e ⟨w, hwL⟩) = w := by simp [hφdef]
-  refine ⟨P.map φ, by rw [← map_commutator, hP], ⟨_, hwP, hφw⟩, ?_, ?_⟩
-  · rintro _ ⟨p, -, rfl⟩
-    exact (e.symm p).2
-  · rintro _ ⟨p, hp, rfl⟩
-    have h := (mem_centralizer_singleton_iff.1 (hPc hp)).map φ
-    rw [mem_centralizer_singleton_iff, ← hφw]
-    exact h
-
 variable {f : ℕ} {k K : Type} [Field k] [Field K] [Algebra k K]
 
 theorem exists_perfect_le_of_mulEquiv_twistedE6 {G : Type*} [Group G] {L : Subgroup G}
@@ -161,7 +142,7 @@ theorem exists_perfect_le_of_mulEquiv_twistedE6 {G : Type*} [Group G] {L : Subgr
     {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) (e : L ≃* graphFixedRootGroup TwistTag.E6 K σ) :
     ∀ w ∈ L, orderOf w = 2 → ∃ P : Subgroup G, ⁅P, P⁆ = P ∧ w ∈ P ∧ P ≤ L ∧
       P ≤ centralizer ({w} : Set G) :=
-  exists_perfect_le_of_mulEquiv_of_forall' e fun _ hw =>
+  exists_perfect_le_of_mulEquiv_of_forall e fun _ hw =>
     exists_perfect_le_centralizer_of_orderOf_eq_two_twistedE6 (k := k) hf hk hK hσ hw
 
 theorem conj_not_mem_of_mulEquiv_twistedE6 {G : Type} [Group G] [Finite G] {L : Subgroup G}
@@ -176,7 +157,7 @@ theorem conj_not_mem_of_mulEquiv_twistedE6 {G : Type} [Group G] [Finite G] {L : 
     ⟨⟨5, derivedSeries_outer_eq_bot_of_mulEquiv e
       ((exceptional_fixed_root_group_Schreier TwistTag.E6 K σE).1 rfl)⟩⟩
   have hZ : center L = ⊥ :=
-    F4Pilot.center_eq_bot_congr e.symm (exceptional_fixed_center_trivial TwistTag.E6 K σE)
+    center_eq_bot_congr e.symm (exceptional_fixed_center_trivial TwistTag.E6 K σE)
   exact F4Pilot.conj_not_mem_of_forall_perfect hset hOut hZ hperf htC ht g
 
 end Transport

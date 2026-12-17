@@ -44,6 +44,7 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -618,11 +619,6 @@ theorem testBit_byteOfRow (x : Row) (j : ℕ) :
     testBit_byteOf x _ (Nat.mod_lt _ (by norm_num))]
   congr 1
   omega
-
-theorem get!_mk_ofFn {N : ℕ} (f : Fin N → UInt8) {i : ℕ} (hi : i < N) :
-    (ByteArray.mk (Array.ofFn f)).get! i = f ⟨i, hi⟩ := by
-  show (Array.ofFn f)[i]! = f ⟨i, hi⟩
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
 
 theorem payload_bit (n : ℕ) (Ms : Array Mat) {g k j : ℕ} (hg : g < Ms.size) (hk : k < n)
     (hj : j < 4416) :

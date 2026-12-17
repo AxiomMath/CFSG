@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SmithB45HatA6MonoData
 public import CFSG.Quasithin.Background.SmithB42Alt6Conj
 public import CFSG.Quasithin.Background.SmithB45HatA6Nine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -62,7 +64,7 @@ theorem aY_mem_fourY (k : Bool) : aY ∈ fourY k := Subgroup.subset_closure (by 
 theorem bY_mem_fourY (k : Bool) : bY k ∈ fourY k := Subgroup.subset_closure (by simp)
 
 theorem card_fourY_ge (k : Bool) : 4 ≤ Nat.card (fourY k) := by
-  have h := B42Alt6.length_le_card (fourY k) [1, aY, bY k, aY * bY k]
+  have h := list_length_le_card (fourY k) [1, aY, bY k, aY * bY k]
     (by cases k <;> decide) (by
       intro x hx
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -492,7 +494,7 @@ theorem false_of_pair (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42Ty
   have hidx' : (fixV (H.map (MulAut.conj (g : MulAut V)).toMonoidHom)).index ≤ 16 := by
     have e1 := (fixV (H.map (MulAut.conj (g : MulAut V)).toMonoidHom)).card_mul_index
     have e2 := (fixV H).card_mul_index
-    rw [HatA6.card_fixV_conj] at e1
+    rw [QuasithinUnique.B42A57.card_fixV_map_conj] at e1
     have hpos : 0 < Nat.card (fixV H) := Nat.card_pos
     have : (fixV (H.map (MulAut.conj (g : MulAut V)).toMonoidHom)).index = (fixV H).index :=
       Nat.eq_of_mul_eq_mul_left hpos (e1.trans e2.symm)
@@ -596,11 +598,6 @@ theorem false_of_pair (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42Ty
     (congrArg Subtype.val huv) hw1 (fun y hy => hcov ⟨y, hy⟩) hidx
   simpa using hLzn ⟨l, hl⟩ 1 x
 
-omit [Finite V] in
-theorem index_fixV_map_conj (B : Subgroup (MulAut V)) (l : MulAut V) :
-    (fixV (B.map (MulAut.conj l).toMonoidHom)).index = (fixV B).index :=
-  CFSG.Quasithin.ConjTransport.index_fixV_map_conj B l
-
 theorem false_of_four (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42TypeHatA6 ↥L)
     (hcard : Nat.card V = 2 ^ 12) {A : Subgroup (MulAut V)} (hAL : A ≤ L)
     (hAe : IsElemAbelian2 A) (hA4 : Nat.card A = 4) (hidx : (fixV A).index ≤ 16) : False := by
@@ -694,7 +691,7 @@ theorem false_of_four (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42Ty
     · exact hb0L
   have hidx2 : (fixV (Subgroup.closure ({((u : ↥L) : MulAut V), ((v : ↥L) : MulAut V)} :
       Set (MulAut V)))).index ≤ 16 := by
-    rw [hcl, index_fixV_map_conj]
+    rw [hcl, B45Exc.HSRu.index_fixV_map_conj]
     exact (Subgroup.index_antitone (B1.fixV_le_fixV hle)).trans hidx
   exact false_of_pair hV hHyp hP hcard e k hπu hπv hu2 hv2 huv hidx2
 

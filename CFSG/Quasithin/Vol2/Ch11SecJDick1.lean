@@ -44,6 +44,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -53,64 +54,6 @@ open Matrix
 open scoped Matrix
 
 variable {F : Type*} [Field F]
-
-theorem det_smul_one_add_smul (M : Matrix (Fin 2) (Fin 2) F) (a b : F) :
-    (a • (1 : Matrix (Fin 2) (Fin 2) F) + b • M).det =
-      a ^ 2 + a * b * M.trace + b ^ 2 * M.det := by
-  rw [Matrix.det_fin_two, Matrix.det_fin_two, Matrix.trace_fin_two]
-  simp
-  ring
-
-theorem mul_self_eq_trace (M : Matrix (Fin 2) (Fin 2) F) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
-theorem exists_eq_of_commute {M X : Matrix (Fin 2) (Fin 2) F}
-    (hM : ∀ c : F, M ≠ c • (1 : Matrix (Fin 2) (Fin 2) F)) (hX : X * M = M * X) :
-    ∃ a b : F, X = a • (1 : Matrix (Fin 2) (Fin 2) F) + b • M := by
-  have e : ∀ i j, (X * M) i j = (M * X) i j := fun i j => by rw [hX]
-  have e00 := e 0 0
-  have e01 := e 0 1
-  have e10 := e 1 0
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10
-  by_cases h01 : M 0 1 = 0
-  · by_cases h10 : M 1 0 = 0
-    · have hd : M 0 0 - M 1 1 ≠ 0 := by
-        intro hd
-        apply hM (M 0 0)
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp [h01, h10]
-        linear_combination -hd
-      have hx01 : X 0 1 = 0 := by
-        have : X 0 1 * (M 0 0 - M 1 1) = 0 := by rw [h01] at e01; linear_combination -e01
-        exact (mul_eq_zero.1 this).resolve_right hd
-      have hx10 : X 1 0 = 0 := by
-        have : X 1 0 * (M 0 0 - M 1 1) = 0 := by rw [h10] at e10; linear_combination e10
-        exact (mul_eq_zero.1 this).resolve_right hd
-      refine ⟨X 0 0 - (X 0 0 - X 1 1) / (M 0 0 - M 1 1) * M 0 0,
-        (X 0 0 - X 1 1) / (M 0 0 - M 1 1), ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [h01, h10, hx01, hx10]
-      field_simp
-      ring
-    · refine ⟨X 0 0 - X 1 0 / M 1 0 * M 0 0, X 1 0 / M 1 0, ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
-      · field_simp
-        linear_combination e00
-      · field_simp
-      · field_simp
-        linear_combination e10
-  · refine ⟨X 0 0 - X 0 1 / M 0 1 * M 0 0, X 0 1 / M 0 1, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-    · field_simp
-    · field_simp
-      linear_combination -e00
-    · field_simp
-      linear_combination -e01
 
 theorem det_ne_zero_of_orderOf [Finite F] [CharP F 2] {y : GL (Fin 2) F} (hy : y ≠ 1)
     (hodd : Odd (orderOf y)) (hcop : Nat.Coprime (orderOf y) (Nat.card F - 1)) {a b : F}
@@ -176,7 +119,7 @@ theorem det_ne_zero_of_orderOf [Finite F] [CharP F 2] {y : GL (Fin 2) F} (hy : y
       linear_combination h3 + h2
     have hy2 : y ^ 2 = 1 := by
       apply Units.ext
-      rw [Units.val_pow_eq_pow_val, Units.val_one, pow_two, ← hY, mul_self_eq_trace, hτ, hδ]
+      rw [Units.val_pow_eq_pow_val, Units.val_one, pow_two, ← hY, cayley_hamilton_two, hτ, hδ]
       ext i j
       fin_cases i <;> fin_cases j <;> simp
       all_goals linear_combination -h2

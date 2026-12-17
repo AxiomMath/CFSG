@@ -16,7 +16,7 @@ public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.J1.Vec
 public import CFSG.Sporadic.Schreier.PairMcLCertInputs
-public import Certificates.Certificate2240
+import Certificates.Kernel.SporSch.Pair.McLCert
 
 public noncomputable section
 
@@ -24,9 +24,6 @@ namespace CFSG.Sporadic.Schreier
 
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.Schreier.PairText
-
-theorem mclCertOK_eq : mclCertOK = true :=
-  Certificates.certificate2240
 
 theorem mclCertOK_parts :
     mclVectors.size = 275 ∧ (∀ i < 275, CFSG.Sporadic.J1.Native.wfV 3 21 mclVectors[i]! = true) ∧
@@ -39,7 +36,7 @@ theorem mclCertOK_parts :
     mclMerges.map (fun m => m.2.length) =
       [273, 273] ∧
     ∀ m ∈ mclMerges, ∀ t ∈ m.2, t.1 < 2 ∧ t.2.1 < 275 ∧ t.2.2 < 275 := by
-  have h := mclCertOK_eq
+  have h := CertificateChecks.KernelSporSch.PMcLCert.facts
   simp only [mclCertOK, mclCertOKWith, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq,
     List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, -⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h

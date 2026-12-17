@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofCross
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofL3Aut
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census4ProofCore
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofL3Type
+import CFSG.Mathlib.Algebra.Group.Even
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -159,7 +162,7 @@ theorem census228L3TypeUniOdd_holds : Census228L3TypeUniOdd := by
   have hb3 : b ^ 3 = 1 := hAmax.prop.2 b hbA
   have hm2 := two_le_of_even hm0 hme
   obtain ⟨eK⟩ := hcfg.equiv
-  have hβ3 := thetaQuotMulAut_pow_three hbN hb3
+  have hβ3 := Sec11.KS11LieProof.thetaQuotMulAut_pow_three hbN hb3
   rcases hiso with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   ·
     have hmem : inducedAutHom X e ⟨b, hbN⟩ ∈ (psuConj hF).range := by

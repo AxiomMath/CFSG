@@ -5,6 +5,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Data.HashMap.Lemmas
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -66,12 +67,6 @@ theorem found_indexMap {es : Array (List ℕ)} {y : List ℕ} :
     | some s =>
       obtain ⟨h1, h2⟩ := indexMap_get? hm
       simp [h1, h2]
-
-theorem all_range_of {n : ℕ} {f : ℕ → Bool} (h : ∀ t < n, f t = true) :
-    (List.range n).all f = true := by
-  rw [List.all_eq_true]
-  intro t ht
-  exact h t (List.mem_range.1 ht)
 
 theorem closedCheck_of {mul : List ℕ → List ℕ → List ℕ} {gens : List (List ℕ)}
     {es : Array (List ℕ)}

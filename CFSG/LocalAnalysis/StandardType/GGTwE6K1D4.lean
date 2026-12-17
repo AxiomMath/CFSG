@@ -6,7 +6,6 @@ public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 public import CFSG.Blueprint.Catalog
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24LineLang
@@ -20,7 +19,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Re
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
@@ -50,7 +48,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -83,7 +80,6 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
 import CFSG.Goldschmidt.Steps.G37Core
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Basic
@@ -131,8 +127,8 @@ import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
 import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
 import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 

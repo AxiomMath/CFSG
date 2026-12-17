@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111WeakCore
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111AltSixIrred
 public import CFSG.Goldschmidt.Steps.Sec82e
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -158,7 +161,7 @@ theorem agl81ElevenElevenCfg_of (h7 : AGL81ElevenSevenCfgThree G) (hX : AGL81Nin
   obtain ⟨-, hXr, hJ0, hAJ⟩ := h7 hS P M H Q K hσ hd hnc L hL hLn hno
   have hJX : jZero H L ≤ X := by
     refine hJ0.resolve_right fun h => ?_
-    have h1 := Hyp111.card_of_isLinThreeFour h
+    have h1 := AGLEmbedding.card_of_isLinThreeFour h
     rw [card_of_isAltTwoP_three hA6] at h1
     norm_num at h1
   have hAJ' := hAJ hJX

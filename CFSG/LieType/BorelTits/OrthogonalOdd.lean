@@ -6,6 +6,7 @@ public import CFSG.LieType.BorelTits.Anisotropic
 public import CFSG.LieType.BorelTits.IsotropicKernel
 public import CFSG.LieType.BorelTits.CentralQuotient
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem det_eq_one_of_isometry [FiniteDimensional K V] (hσ : F.σ = RingEquiv.r
     obtain ⟨q, rfl⟩ := e.surjective ψ
     obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective L q
     refine LinearMap.ext fun l => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       Submodule.mapQ_apply, LinearMap.id_apply]
     simp only [he, LinearMap.dualMap_apply, LinearMap.restrict_apply, hφ]
     exact hg l v
@@ -143,7 +144,7 @@ theorem sub_mem_of_isotropic_fixed [FiniteDimensional K V] (hρ : IsIsometric Φ
     rw [← hA₁perp]
     intro z hz
     have h1 := hρ g (ρ g⁻¹ z) w
-    rw [rep_apply_inv_apply] at h1
+    rw [rep_apply_rep_inv] at h1
     rw [Φ.polar.β_sub_right, h1, ← Φ.polar.β_sub_left]
     exact hw _ (hA₁fix g⁻¹ (inv_mem hg) z hz)
   by_cases hvw : Φ.polar.β v w = 0
@@ -193,7 +194,7 @@ theorem apply_mem_of_det_eq_one [FiniteDimensional K V] {A L : Submodule K V}
     (hgA : ∀ v ∈ Φ.polar.perp A, g v ∈ Φ.polar.perp A) : ∀ v ∈ L, g v ∈ L := by
   have hLperp : Φ.polar.perp L = L := Φ.polar.perp_eq_self_of_two_mul_finrank hL hLd
   have hLA : L ≤ Φ.polar.perp A := hL.trans (Φ.polar.perp_antitone hAL)
-  obtain ⟨e, heL, heA⟩ : ∃ e ∈ L, e ∉ A := IsConcreteLE.exists_of_lt
+  obtain ⟨e, heL, heA⟩ : ∃ e ∈ L, e ∉ A := exists_mem_notMem_of_lt
     (lt_of_le_of_ne hAL fun h => by rw [h] at hrank; omega)
   have hLe : L = A ⊔ K ∙ e := (Submodule.eq_of_le_of_finrank_eq
     (sup_le hAL ((Submodule.span_singleton_le_iff_mem _ _).mpr heL))
@@ -310,7 +311,7 @@ theorem holds_of_quadForm [Finite H] [Finite V] (p : ℕ) [Fact p.Prime] [CharP 
         have := hXrank (k + 1) (by omega)
         rw [← h, hXrank k (by omega)] at this
         omega
-      obtain ⟨x, hx, hxk⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨x, hx, hxk⟩ := exists_mem_notMem_of_lt hlt
       have hQx : Φ.Q x = 0 := Φ.Q_eq_zero_of_polar_self h2 (hXiso (k + 1) hx x hx)
       have hXk1 : X (k + 1) = X k ⊔ K ∙ x := by
         refine (Submodule.eq_of_le_of_finrank_eq
@@ -342,7 +343,7 @@ theorem holds_of_quadForm [Finite H] [Finite V] (p : ℕ) [Fact p.Prime] [CharP 
           Submodule.smul_mem_iff _ (neg_ne_zero.mpr hyv)] at this
         exact hxk this
       ·
-        obtain ⟨y, hy, hyX⟩ := IsConcreteLE.exists_of_lt
+        obtain ⟨y, hy, hyX⟩ := exists_mem_notMem_of_lt
           (lt_of_le_of_ne (hXiso (k + 1)) (Ne.symm hne))
         obtain ⟨h, hhU, hh⟩ := hU y hy
         have hmem : Φ.polar.β x v • y ∈ X (k + 1) := by
@@ -418,8 +419,8 @@ theorem holds_statedOmega_of_quadForm {ι : Type} [Fintype ι] [DecidableEq ι] 
     (isIsometric_natRep_statedOmega Φ) (natRep_injective _) (fun h => ?_)
     (fun x y hx hxy => ?_)
   · have : natRep (StatedOmega Φ.Q) h = Matrix.toLin' ((h : GL ι K) : Matrix ι ι K) :=
-      LinearMap.ext fun v => by rw [natRep_apply, Matrix.toLin'_apply]
-    rw [this, LinearMap.det_toLin']
+      LinearMap.ext fun v => by rw [natRep_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [this, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact det_eq_one_of_mem_statedOmega Φ.Q h.2
   · obtain ⟨A, hA, hAv⟩ := exists_mem_statedOmega_eichler Φ h2 hι hx hxy
     exact ⟨⟨A, hA⟩, fun v => by rw [natRep_apply]; exact hAv v⟩

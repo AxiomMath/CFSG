@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusLi
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusUni
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsLie
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutFieldG2
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -36,11 +38,6 @@ theorem overgroupLocal_of_lieModel_g2 {Y : Type} [Group Y] [Finite Y] {f : ℕ}
   exact overgroupLocal_of_g2 e
 
 end G2
-
-theorem primePower_eq_of_card_eq' {q : TauCeti.PrimePower} {ℓ : ℕ} (hℓ : ℓ.Prime)
-    (h : q.card = ℓ) : q.p = ℓ ∧ q.exponent = 1 := by
-  rw [TauCeti.PrimePower.card_def] at h
-  exact (Nat.Prime.pow_eq_iff hℓ).1 h
 
 section Main
 
@@ -72,7 +69,7 @@ theorem lieOut_of_index (hNL : ChevalleySubfieldNonLocalized) (I : LieOutInputs)
   cases d with
   | A r q =>
     change q.p = 2 at hd
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hd] at h
     exact lieOut_of_model_psl I hp hp5 hx hxp hαinn h
   | twistedA r q =>
@@ -121,7 +118,7 @@ theorem lieOut_of_index (hNL : ChevalleySubfieldNonLocalized) (I : LieOutInputs)
       omega
     have hL : LieModel (↥L ⧸ Subgroup.center ↥L) .G2 0 2 q.exponent :=
       (lieModel_untwisted_iff untwistedTag_G2).mpr ⟨rfl,
-        CFSG.RankThree.PartOne.Sec66T.admissible_G2 hm, GaloisField q.p q.exponent, inferInstance,
+        CFSG.Open.StatedAPI.statedLieAdmissible_G2_two hm, GaloisField q.p q.exponent, inferInstance,
         inferInstance, hK.trans hcard, ⟨e.trans b.symm⟩⟩
     exact lieOut_of_model_g2 hNL I hp hp5 hx hxp hαinn hL
   | _ => exact hd.elim
@@ -151,14 +148,14 @@ theorem lieOut_diag_or_concl (hNL : ChevalleySubfieldNonLocalized) (I : LieOutIn
     · obtain ⟨dd, hv⟩ := d
       simp only at hd
       subst hd
-      obtain ⟨hp7, hf⟩ := primePower_eq_of_card_eq' Nat.prime_seven hq7
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp7, hf⟩ := primePower_eq_of_card Nat.prime_seven hq7
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp7, hf] at h
       exact false_of_psl_seven hp hp5 h hαp hαinn
     · obtain ⟨dd, hv⟩ := d
       simp only at hd
       subst hd
-      obtain ⟨hp3, hf⟩ := primePower_eq_of_card_eq' Nat.prime_three hq3
+      obtain ⟨hp3, hf⟩ := primePower_eq_of_card Nat.prime_three hq3
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp3, hf] at h
       exact false_of_psu_three_three hp hp5 hnab h hαp hαinn

@@ -12,8 +12,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLif
 public import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -54,7 +56,7 @@ theorem cl24_oddLie_glCentralizer {n : ℕ} {K : Type} [Field K] [Finite K] {p f
     exact cl24_of_component_equiv
       (CatalogueBProjectiveQuadratic.matrixCentralizerQuadraticEquiv A lambda hsq)
       (fun M hM => cl24_oddLie_GL hp (j := 2 * f) (by omega)
-        (by rw [OddInner.card_extension, hK, ← pow_mul, mul_comm]) hm hM) hL
+        (by rw [HarrisLit.T1.P51Q.card_quadExt, hK, ← pow_mul, mul_comm]) hm hM) hL
 
 theorem cl24_oddLie_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) (hadm : StatedLieAdmissible .PSL n p f)
@@ -70,7 +72,7 @@ theorem cl24_oddLie_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {p f : �
       have hn2 : n = 2 := by omega
       have h3' : p ^ f ≠ 3 := fun h => hadm.2.2.2.2 (by rw [hn2, h])
       rw [hK]
-      exact OddInner.five_le_pow hp hp2 hf h3'
+      exact five_le_pow_of_ne_three hp hp2 hf h3'
     · exact Or.inl h3
   have hne : innerDiagonalAction n K A ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hA

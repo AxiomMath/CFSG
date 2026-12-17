@@ -145,7 +145,7 @@ theorem frattini_inv_iff {g : MulAut Q} (hg : g ^ 3 = 1) (x : Q) :
 @[expose] noncomputable def aV (a : MulAut Q) (ha : a ^ 3 = 1) : MulAut (Q ⧸ frattini Q) :=
   quotAut a (frattini Q) (frattini_inv_iff ha)
 
-private theorem V_sq [Finite Q] (hQ : IsPGroup 2 Q) (x : Q ⧸ frattini Q) : x * x = 1 := by
+public theorem V_sq [Finite Q] (hQ : IsPGroup 2 Q) (x : Q ⧸ frattini Q) : x * x = 1 := by
   induction x using QuotientGroup.induction_on with
   | H g =>
     rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
@@ -480,3 +480,17 @@ theorem BPair.exists_gens (hQ : IsPGroup 2 Q) (h4 : FourGen Q) (h : BPair Q a b)
   exact frattini_nongenerating hCtop
 
 end CFSG.GH74.E2
+
+end
+
+namespace CFSG.GH74.E2.Q8
+open Subgroup
+variable {X : Type*} [Group X] [Finite X]
+
+public theorem V_comm (hX : IsPGroup 2 X) (v w : X ⧸ frattini X) : v * w = w * v := by
+  have hi : ∀ z : X ⧸ frattini X, z⁻¹ = z := fun z => inv_eq_of_mul_eq_one_right (V_sq hX z)
+  calc v * w = (v * w)⁻¹ := (hi (v * w)).symm
+    _ = w⁻¹ * v⁻¹ := mul_inv_rev v w
+    _ = w * v := by rw [hi v, hi w]
+
+end CFSG.GH74.E2.Q8

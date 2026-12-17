@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 import CFSG.Quasithin.Vol2.Ch6SL2Aut
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_conj_of_unitriangular {F : Type} [Field F] [Finite F] [CharP F 2]
       ((θ B : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![1, ν * s; 0, 1]) :
     ∃ P : SL(2, F), ∀ B : SL(2, F), θ B = P * B * P⁻¹ := by
   classical
-  obtain ⟨M, σ, hM⟩ := CFSG.Quasithin.H13.exists_conj_map_of_mulAut_ch6 θ
+  obtain ⟨M, σ, hM⟩ := H.Om4.exists_eq_conj_map θ
   have hMM : ((M⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
       (M : Matrix (Fin 2) (Fin 2) F) = 1 := by
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one]

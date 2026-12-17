@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitEndPair
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartOne
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -54,7 +55,7 @@ theorem false_of_isKleinFour_le_sylow_of_noCommuting
     · rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
       have hu2 : u ^ 2 = 1 := Subtype.ext (by
         rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-        exact sq_eq_one_of_isKleinFour hU hu)
+        exact kleinFour_sq hU hu)
       show ((factor u : R) : G) ^ 2 = 1
       rw [← SubgroupClass.coe_pow, ← map_pow, hu2, map_one, OneMemClass.coe_one]
   have hUW : ∀ u ∈ U, ∀ w ∈ W, u * w = w * u := fun u hu w hw => hcomm u (hUA hu) w (hWR hw)

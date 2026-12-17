@@ -113,9 +113,6 @@ theorem commute_of_mem_dihedralLift_range {m m' : ℕ} [NeZero m] [NeZero m'] {u
   · exact (((h4.mul_right (h3.pow_right _)).mul_left
       ((h2.pow_left _).mul_right (h1.pow_pow _ _)))).eq
 
-theorem zc_eq {a : ℕ} (ha : 1 ≤ a) : zc a = r ((2 ^ (a - 1) : ℕ) : ZMod (2 ^ a)) := by
-  rw [← rho_pow ha, r_one_pow]
-
 theorem eq_zc_or_sr_of_orderOf_eq_two {a : ℕ} (ha : 1 ≤ a) {d : DihedralGroup (2 ^ a)}
     (hd : orderOf d = 2) : d = zc a ∨ ∃ i, d = sr i := by
   rcases d with i | i

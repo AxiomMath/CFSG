@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Tits83.GlueMoufang
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem comm_ofRankTwo (D : RankTwoSystem X 8) :
       simp only [commutatorElement_def]
       group
     rw [heq]
-    refine _root_.IsConcreteLE.le_iff.mp (iSup₂_le fun t ht => ?_)
+    refine _root_.IsMemLE.le_iff_mem_imp_mem.mp (iSup₂_le fun t ht => ?_)
       ((win (ofRankTwoU D) (2 * k + 1) (j - 1)).inv_mem hconj)
     have ht' : t ∈ Set.Ioo (2 * k) j := Set.mem_Ioo.2 (by
       simp only [Set.mem_Icc] at ht
@@ -118,7 +119,7 @@ theorem comm_ofRankTwo (D : RankTwoSystem X 8) :
       simp only [commutatorElement_def]
       group
     rw [heq]
-    refine _root_.IsConcreteLE.le_iff.mp (iSup₂_le fun t ht => ?_) hconj
+    refine _root_.IsMemLE.le_iff_mem_imp_mem.mp (iSup₂_le fun t ht => ?_) hconj
     have ht' : t ∈ Set.Ioo (2 * k + 1) j := Set.mem_Ioo.2 (by
       simp only [Set.mem_Icc] at ht
       omega)

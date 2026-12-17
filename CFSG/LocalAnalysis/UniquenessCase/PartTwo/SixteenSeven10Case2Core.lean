@@ -82,7 +82,7 @@ theorem s16c1610_out10_of_case2_core (D : Data G) (hin : In10 D) {V₀ V L : Sub
   exact s16c1610_out10_of_normal_prime D hin.hx hin.h61 hin.h127 hin.h1114 hin.h1214 hin.h162
     hin.h139 h125 (Or.inl rfl)
     (s16c1610_k_lt_dParam_three D hin.hSg hin.h1219 (by rw [hσ]; simp)) (hXK.trans hKM) hXcard
-    hXnorm (by rw [s16c1610_dParam_three]; omega) hnot
+    hXnorm (by rw [s16n9b_dParam_three]; omega) hnot
 
 end Certified
 

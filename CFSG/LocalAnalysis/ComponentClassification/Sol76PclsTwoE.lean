@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44RankTwoX
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylMain
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4O82
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -56,7 +59,7 @@ theorem three_le_pRank_of_relRootGroup
   set η := e.toMonoidHom.comp (QuotientGroup.mk' (center Q)) with hηdef
   have hη : Function.Surjective η := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hker : η.ker = center Q := ker_quotientMap e
-  have h2 : IsPGroup 2 η.ker := hker ▸ isPGroup_center_of_pPrimeCore_eq_bot hO
+  have h2 : IsPGroup 2 η.ker := hker ▸ OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   obtain ⟨F, hFmap, hFker, hFsup⟩ :=
     TwistedE6LeviCover.exists_split_relRootGroup η hη hker.le h2 hr
   obtain ⟨hWc, hW2⟩ := RelativeRoots.relRootGroup_elementary hr
@@ -149,7 +152,7 @@ theorem three_le_pRank_of_O82
       exact hP.abelian.sq_eSub _ ha)
     have hA : CFSG.IsElementaryAbelian 2 A :=
       { toIsMulCommutative :=
-          ⟨⟨fun a b => Subtype.ext (DoubleCoverLift.mul_comm_of_sq_eq_one hA2 a.2 b.2)⟩⟩
+          ⟨⟨fun a b => Subtype.ext (FooteLit.commute_of_sq_eq_one hA2 a.2 b.2)⟩⟩
         exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
           Subtype.ext (hA2 a a.2) }
     have hcard : Nat.card A = 2 ^ 7 := by
@@ -161,7 +164,7 @@ theorem three_le_pRank_of_O82
       rw [← map_pow, hA2 a ha, map_one]
     have hA' : CFSG.IsElementaryAbelian 2 A' :=
       { toIsMulCommutative :=
-          ⟨⟨fun a b => Subtype.ext (DoubleCoverLift.mul_comm_of_sq_eq_one hA'2 a.2 b.2)⟩⟩
+          ⟨⟨fun a b => Subtype.ext (FooteLit.commute_of_sq_eq_one hA'2 a.2 b.2)⟩⟩
         exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
           Subtype.ext (hA'2 a a.2) }
     have hcard' : Nat.card A' = 2 ^ 7 := by

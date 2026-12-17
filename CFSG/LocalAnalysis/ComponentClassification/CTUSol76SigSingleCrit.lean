@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleB
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,7 +15,7 @@ variable {T : Type} [Group T] [Finite T]
 theorem card_quot_center_mul_dvd_card_of_commute {X Y : Subgroup T} (hXY : ⁅X, Y⁆ = ⊥) :
     Nat.card (↥X ⧸ center ↥X) * Nat.card (↥Y ⧸ center ↥Y) ∣ Nat.card T := by
   have hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x := fun x hx y hy =>
-    sig_mul_comm_of_commutator_eq_bot hXY hx hy
+    commute_of_commutator_eq_bot hXY hx hy
   have h1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute X Y hc).1
   have hX := Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥X)
   have hY := Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥Y)
@@ -63,8 +64,8 @@ theorem singleComponentCleanAt_of_solvable {P : (S : Type) → [Group S] → Pro
   obtain ⟨y, hyY, hy2⟩ := exists_orderOf_eq_two_of_pRank ((by norm_num : 1 ≤ 2).trans hYr)
   have hsolv := h T hT hP y X hy2 (hXc y hyY hy2) hXq hXr
   have hYC : Y ≤ centralizer (X : Set T) := fun g hg => mem_centralizer_iff.mpr fun x hx =>
-    sig_mul_comm_of_commutator_eq_bot hXY hx hg
+    commute_of_commutator_eq_bot hXY hx hg
   have : Group.IsSolvable ↥Y := Group.isSolvable_of_isSolvable_injective (inclusion_injective hYC)
-  exact sig_not_isSolvable_of_isQuasisimple hYq this
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hYq this
 
 end CFSG.ComponentClassification.Sol76.Sig

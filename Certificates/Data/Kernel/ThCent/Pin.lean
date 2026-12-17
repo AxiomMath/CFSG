@@ -48,3 +48,11 @@ universe u
 end CFSG.KC.ThCent
 
 end
+
+namespace CFSG.KD.ThCent.L
+open CFSG.KC.ThCent
+
+public theorem strictF_eq7 {α : Sort _} (y : Nat) (k : Nat → α) : strictF y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KD.ThCent.L

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.Degree24FiveCodeTwoDoubleCount
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -16,7 +17,7 @@ abbrev OrderFiveSupportElements
     (P : Subgroup (Equiv.Perm X)) (d : ℕ) :=
   {u : P //
     orderOf u = 5 ∧
-      (u.1 : Equiv.Perm X).support.card = d}
+      (u.1 : Equiv.Perm X).supportFinset.card = d}
 
 abbrev OrderFiveSupportFixesEmbedding
     (X : Type) [Fintype X] [DecidableEq X]
@@ -32,7 +33,7 @@ abbrev LocalOrderFiveSupportElements
   {u : fixingSubgroup P s //
     orderOf u = 5 ∧
       ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = d)}
+        Equiv.Perm X).supportFinset.card = d)}
 
 noncomputable def localOrderFiveSupportEquiv
     (X : Type) [Fintype X] [DecidableEq X]
@@ -84,16 +85,16 @@ noncomputable def localOrderFiveElementsSupportEquiv
       ∀ u : fixingSubgroup P s,
         orderOf u = 5 →
           ((((u : fixingSubgroup P s) : P) :
-              Equiv.Perm X).support.card = 10) ∨
+              Equiv.Perm X).supportFinset.card = 10) ∨
             ((((u : fixingSubgroup P s) : P) :
-              Equiv.Perm X).support.card = 15)) :
+              Equiv.Perm X).supportFinset.card = 15)) :
     {u : fixingSubgroup P s // orderOf u = 5} ≃
       LocalOrderFiveSupportElements X P s 10 ⊕
         LocalOrderFiveSupportElements X P s 15 where
   toFun u :=
     if hTen :
         ((((u.1 : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card = 10) then
+          Equiv.Perm X).supportFinset.card = 10) then
       Sum.inl ⟨u.1, ⟨u.2, hTen⟩⟩
     else
       Sum.inr
@@ -107,7 +108,7 @@ noncomputable def localOrderFiveElementsSupportEquiv
     apply Subtype.ext
     by_cases hTen :
         ((((u.1 : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card = 10)
+          Equiv.Perm X).supportFinset.card = 10)
     · simp [hTen]
     · simp [hTen]
   right_inv z := by
@@ -115,7 +116,7 @@ noncomputable def localOrderFiveElementsSupportEquiv
     · simp [u.2.2]
     · have hTen :
           ((((u.1 : fixingSubgroup P s) : P) :
-            Equiv.Perm X).support.card ≠ 10) := by
+            Equiv.Perm X).supportFinset.card ≠ 10) := by
         rw [u.2.2]
         norm_num
       simp [hTen]
@@ -135,8 +136,8 @@ private noncomputable def orderFiveSupportFixesEmbeddingConjEquiv
           change
             ((((g : P) : Equiv.Perm X) *
               (u.1.1 : P) *
-              ((g : P) : Equiv.Perm X)⁻¹).support.card) = d
-          rw [Equiv.Perm.card_support_conj]
+              ((g : P) : Equiv.Perm X)⁻¹).supportFinset.card) = d
+          rw [Equiv.Perm.card_supportFinset_conj]
           exact u.1.2.2⟩⟩,
       Set.conj_mem_fixingSubgroup
         (smul_range_fiveEmbedding g e) u.2⟩
@@ -149,8 +150,8 @@ private noncomputable def orderFiveSupportFixesEmbeddingConjEquiv
           change
             ((((g⁻¹ : P) : Equiv.Perm X) *
               (u.1.1 : P) *
-              ((g⁻¹ : P) : Equiv.Perm X)⁻¹).support.card) = d
-          rw [Equiv.Perm.card_support_conj]
+              ((g⁻¹ : P) : Equiv.Perm X)⁻¹).supportFinset.card) = d
+          rw [Equiv.Perm.card_supportFinset_conj]
           exact u.1.2.2⟩⟩,
       by
         apply Set.conj_mem_fixingSubgroup
@@ -294,9 +295,9 @@ theorem order_five_mem_five_stabilizer_support_eq_ten_or_fifteen
     (u : fixingSubgroup P s)
     (huorder : orderOf u = 5) :
     ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = 10) ∨
+        Equiv.Perm X).supportFinset.card = 10) ∨
       ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = 15) := by
+        Equiv.Perm X).supportFinset.card = 15) := by
   classical
   let g : Equiv.Perm X := (u : P)
   have hgorder : orderOf g = 5 := by
@@ -329,10 +330,10 @@ theorem order_five_mem_five_stabilizer_support_eq_ten_or_fifteen
           (MulAction.fixedBy X (u : P)) := by
         rw [← Nat.card_coe_set_eq,
           Nat.card_eq_fintype_card]
-  have hsupportLe : g.support.card ≤ 19 := by
+  have hsupportLe : g.supportFinset.card ≤ 19 := by
     have huSupportLe :
         (((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card ≤ 19 := by
+          Equiv.Perm X).supportFinset.card ≤ 19 := by
       rw [Degree15.card_fixedBy_subgroup_perm,
         hcard] at hfixedAtLeast
       omega
@@ -344,16 +345,16 @@ theorem order_five_mem_five_stabilizer_support_eq_ten_or_fifteen
       have hfour : 4 ≤ k + 1 := by
         omega
       have htwenty :
-          20 ≤ g.support.card := by
+          20 ≤ g.supportFinset.card := by
         calc
           20 = 4 * 5 := by norm_num
           _ ≤ (k + 1) * 5 :=
             Nat.mul_le_mul_right 5 hfour
-          _ = g.support.card := hsum
+          _ = g.supportFinset.card := hsum
       omega
     omega
   rcases hkCases with hkOne | hkTwo | hkThree
-  · have hsupport : g.support.card = 5 := by
+  · have hsupport : g.supportFinset.card = 5 := by
       omega
     exact False.elim
       (hnotAlt
@@ -371,14 +372,14 @@ theorem order_five_mem_five_stabilizer_support_eq_ten_or_fifteen
             rw [hgOne, orderOf_one] at hgorder
             norm_num at hgorder)
           (by
-            change g.support.card ≤ 7
+            change g.supportFinset.card ≤ 7
             omega)))
   · left
     simpa only [g] using
-      (show g.support.card = 10 by omega)
+      (show g.supportFinset.card = 10 by omega)
   · right
     simpa only [g] using
-      (show g.support.card = 15 by omega)
+      (show g.supportFinset.card = 15 by omega)
 
 theorem sylow_five_card_eq_five_of_card_eq_five_mul
     (G : Type) [Group G] [Fintype G]
@@ -390,7 +391,7 @@ theorem sylow_five_card_eq_five_of_card_eq_five_mul
   have hfactorization :
       (5 * m).factorization 5 = 1 := by
     rw [Nat.factorization_mul (by norm_num) hm,
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 5 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hnotFive]
@@ -588,9 +589,9 @@ theorem five_point_stabilizer_card_ne_fifteen_and_ne_one_hundred_forty
         (u : fixingSubgroup P s)
         (hu : orderOf u = 5) :
         ((((u : fixingSubgroup P s) : P) :
-            Equiv.Perm X).support.card = 10) ∨
+            Equiv.Perm X).supportFinset.card = 10) ∨
           ((((u : fixingSubgroup P s) : P) :
-            Equiv.Perm X).support.card = 15) :=
+            Equiv.Perm X).supportFinset.card = 15) :=
       order_five_mem_five_stabilizer_support_eq_ten_or_fifteen
         X P hcard h5 hnotAlt s hs u hu
     have hPartition :=

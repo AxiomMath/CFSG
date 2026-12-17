@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1RegularMain
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterDataCartan
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterStepLevel
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1PushUpStep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +33,7 @@ theorem outerData_le_of_complement {G : Type*} [Group G] [Finite G] {U H X₁ X�
   have hψX₂ : ∀ w ∈ U, w⁻¹ * (d⁻¹ * w * d) ∈ X₂ := by
     intro w hw
     rw [← hsup₂, sup_comm] at hw
-    obtain ⟨a, ha, b, hb, rfl⟩ := ncyc_exists_mul_of_mem_sup htX₂ hw
+    obtain ⟨a, ha, b, hb, rfl⟩ := gmh_exists_mul_of_mem_sup htX₂ hw
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp ha
     have hdtn : d⁻¹ * t ^ n * d = t ^ n := by
       have hc : Commute d (t ^ n) := (Commute.zpow_right hdt n)
@@ -105,7 +108,7 @@ theorem outerData_eq_one_of_conj_eq (h : U3Start G L f t T)
     rw [hA₁card]
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h.two_le
-  obtain ⟨b₁, hb₁, b₂, hb₂, h1, h2', h12⟩ := exists_two_ne_one h2
+  obtain ⟨b₁, hb₁, b₂, hb₂, h1, h2', h12⟩ := exists_two_ne_one_of_two_lt h2
   obtain ⟨b', hb', hb'1, hbb'⟩ : ∃ b' ∈ szA₁ (szT₁ L T), b' ≠ 1 ∧ b' ≠ b := by
     by_cases hb₁b : b₁ = b
     · exact ⟨b₂, hb₂, h2', fun e => h12 (hb₁b.trans e.symm)⟩
@@ -144,10 +147,10 @@ theorem outerData_isSylowOf (h : U3Start G L f t T)
   have hTU2 : IsPGroup 2 (T ⊔ u3C1U L T R₂ t : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' h.isPGroup hU2 (hTY.trans hYU)
   rw [sup_comm] at hTU2
-  obtain ⟨P, hP, hUTP⟩ := exists_isSylowOf_le_of_isPGroup (sup_le u3C1U_le_normalizer hTY) hTU2
+  obtain ⟨P, hP, hUTP⟩ := LocalAnalysis.RankThreeTheoremC.zje_exists_isSylowOf_ge (sup_le u3C1U_le_normalizer hTY) hTU2
   have hPA2 : IsPGroup 2 (P ⊓ normalizer (szA L T t : Set G) : Subgroup G) :=
     hP.isPGroup.to_le inf_le_left
-  obtain ⟨a, -, ha⟩ := exists_conj_mem_of_isSylowOf hsyl inf_le_right hPA2
+  obtain ⟨a, -, ha⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hsyl inf_le_right hPA2
   have hPAcard : Nat.card (P ⊓ normalizer (szA L T t : Set G) : Subgroup G) ≤
       Nat.card (T ⊔ R₂ : Subgroup G) := by
     have hle : (P ⊓ normalizer (szA L T t : Set G)).map (MulAut.conj a⁻¹).toMonoidHom ≤
@@ -223,7 +226,7 @@ theorem outerData_fix (h : U3Start G L f t T)
   have hzA : w⁻¹ * (d⁻¹ * w * d) ∈ normalizer (szA L T t : Set G) := by
     rw [← h.u3C1U_inf_normalizer_szA hS2 hR] at hzR₁; exact (mem_inf.mp hzR₁).2
   have hσz := h.exists_conj_t_eq_of_mem_szA hS2 hR hinv hzU.1
-    ((mem_normalizer_iff.mp hzA t).mp (mem_sup_right (mem_zpowers t)))
+    ((mem_normalizer_iff.mp hzA t).mp (Subgroup.mem_sup_right (mem_zpowers t)))
   have h1 := U3C1.mul_conj_t_mem hR.le hR.comm (hR.le hσz)
     (fun s hs => h.conj_R₂_mem_u3C1U hS2 hR hinv hw hs) (fun a ha => conj_szA₁_of_mem_u3C1U hw ha)
     (conj_t_mem_self w) (conj_t_mem_self (w⁻¹ * (d⁻¹ * w * d)))
@@ -249,7 +252,7 @@ theorem outerData_fix (h : U3Start G L f t T)
     exact mul_mem h1 hσz
   have hwR := h.mem_szR_of_conj_t_mem_u3C1U hS2 hR hw hrA
   obtain ⟨w', hw', z', hz', rfl⟩ := exists_mul_of_mem_szR hR hwR
-  rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz' with hz1 | hz1
+  rcases mem_zpowers_of_sq hR.t_sq hz' with hz1 | hz1
   · left; rw [hz1, mul_one]; exact hw'
   · right
     rw [hz1, show t⁻¹ * (w' * t) = t⁻¹ * w' * t⁻¹⁻¹ by group]
@@ -338,7 +341,7 @@ theorem outerData_one {R₂ D V : Subgroup G} {d : G}
     obtain ⟨n, hnT₁, hnD⟩ := hC.conj s hs
     have hm := hmN (n⁻¹ * s) (mul_mem (inv_mem (szT₁_le_left L T hnT₁)) hs) hnD
     have hn : n ∈ normalizer (U₁ : Set G) :=
-      Subgroup.le_normalizer (hHU₁ (mem_sup_left hnT₁))
+      Subgroup.le_normalizer (hHU₁ (Subgroup.mem_sup_left hnT₁))
     rw [show s = n * (n⁻¹ * s) by group]
     exact mul_mem hn hm
   obtain ⟨e, heD, heA, hefpf⟩ := hC.fpf

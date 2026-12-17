@@ -70,12 +70,9 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure314Defs
@@ -83,9 +80,7 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -106,7 +101,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -169,26 +163,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.HeldB.Common
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -200,9 +182,24 @@ public import Certificates.Certificate3136
 public import Certificates.Certificate3137
 public import Certificates.Certificate3176
 public import Certificates.Certificate3179
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -218,7 +215,7 @@ theorem e6NotAll24Census_of_OA
     E6NotAll24Census := by
   intro K _ _ _ hK _ E hE hEc hED hEi hER hA
   have hcube : E6CenCube K E := ⟨hE, hEc, hED, hEi, hER, hA⟩
-  have hK4 : 4 ≤ Nat.card K := e6Cen_four_le_card hK
+  have hK4 : 4 ≤ Nat.card K := four_le_card_of_three_dvd hK
   obtain ⟨ω, h3, h1⟩ : ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hcard : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K

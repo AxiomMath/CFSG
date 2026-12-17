@@ -121,3 +121,31 @@ theorem eq_of_acts (hs : SAFacts) {u v : Equiv.Perm (Fin 360)}
 end CFSG.EvenSmallLie.OmegaEight
 
 end
+
+namespace CFSG.KC.O8P
+open Subgroup
+open CFSG.EvenSmallLie.OmegaEight
+
+public theorem gen9_sq (hs : SAFacts) : gen 9 * gen 9 = 1 := by
+  have m9 : gen 9 ∈ sylowT := gen_mem_sylowT (l := 4) (by norm_num)
+  have a9 : Acts (gen 9) (saMat (saGen 4)) := acts_gen hs (l := 4) (by norm_num)
+  have a := acts_mul a9 a9
+  rw [hs.closed _ (hs.gens 4 (by norm_num)).1 4 (by norm_num),
+    show saMul (saGen 4) 4 = 0 by decide +kernel, hs.id0] at a
+  exact eq_of_acts hs (mul_mem m9 m9) (one_mem _) idCode_lt a acts_one
+
+end CFSG.KC.O8P
+
+namespace CertificateChecks.KernelO8
+open CFSG.EvenSmallLie.OmegaEight
+set_option maxRecDepth 400000
+
+public theorem eqΩ {u v : Equiv.Perm (Fin 360)} (hu : u ∈ omegaT) (hv : v ∈ omegaT) {M : ℕ}
+    (au : Acts u M) (av : Acts v M) : u = v := by
+  have h : omegaRes ⟨u, hu⟩ = omegaRes ⟨v, hv⟩ := by
+    refine Equiv.ext fun j => Fin.ext ?_
+    rw [omegaRes_apply_val, omegaRes_apply_val]
+    exact (au j j.2).2.trans (av j j.2).2.symm
+  exact congrArg Subtype.val (omegaRes_injective h)
+
+end CertificateChecks.KernelO8

@@ -68,7 +68,7 @@ theorem B_inf_centMod {B : Subgroup G} {x : G} {L : Subgroup G} (hBe : IsElemAbe
     Subgroup.zpowers_le.2 ⟨hxB, mem_centMod_of_mem_centralizer hxL⟩
   refine le_antisymm ?_ hxY
   set Y := B ⊓ centModSubgroup 3 L with hY
-  have hYp : IsPGroup 3 ↥Y := (isPGroup_of_isElemAbelian hBe).to_le inf_le_left
+  have hYp : IsPGroup 3 ↥Y := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBe).to_le inf_le_left
   have hYc : IsCyclic ↥Y := hcyc Y (fun g hg => centMod_iff.2 hg.2) hYp
   have hcard : Nat.card ↥Y ∣ 3 := by
     rw [← IsCyclic.exponent_eq_card]

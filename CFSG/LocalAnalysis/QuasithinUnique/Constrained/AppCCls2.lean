@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCls1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -19,19 +23,6 @@ theorem comm_of_sq {v u : G} (h : (v * u) ^ 2 = 1) (hv : v ^ 2 = 1) (hu : u ^ 2 
   rw [mul_inv_rev, hv', hu'] at h2
   exact h2.symm
 
-omit [Finite G] in
-theorem eq_one_or_of_mem_zpowers {v x : G} (hv : v ^ 2 = 1) (hx : x ∈ Subgroup.zpowers v) :
-    x = 1 ∨ x = v := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hv2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two]; exact hv
-  have key : v ^ n = v ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
-    rw [zpow_add, zpow_mul, hv2, one_zpow, mul_one]
-  rw [key]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
-
 @[expose] def Yv (S L : Subgroup G) (v : G) : Subgroup G :=
   (blockU L ⊓ Subgroup.centralizer ({v} : Set G)) ⊔ blockD S L ⊔ Subgroup.zpowers v
 
@@ -43,7 +34,7 @@ include C m
 omit m in
 theorem V_comm {a b : G} (ha : a ∈ conjR (blockU L) x) (hb : b ∈ conjR (blockU L) x) :
     a * b = b * a :=
-  B2F.isElemAbelian_comm (V_elem (x := x) C) ha hb
+  LocalAnalysis.RankThreeTheoremC.parity_comm (V_elem (x := x) C) ha hb
 
 omit m in
 theorem V_sq {a : G} (ha : a ∈ conjR (blockU L) x) : a ^ 2 = 1 := (V_elem (x := x) C).2 a ha
@@ -63,9 +54,9 @@ theorem X'_spec {v : G} (hv : v ∈ conjR (blockU L) x) (hπ : C.P.pf v = swap 0
   have hvN : v ∈ Subgroup.normalizer (L : Set G) := C.hSN (m.V_le_S C hv)
   have hcomm : ∀ a ∈ blockU L ⊓ Subgroup.centralizer ({v} : Set G), ∀ d ∈ blockD S L,
       a * d = d * a := fun a ha d hd => C.U_comm_D ha.1 hd
-  refine ⟨B2F.isElemAbelian_sup_of_commute (B2F.isElemAbelian_mono inf_le_left C.hU)
+  refine ⟨B2F.isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left C.hU)
     (m.D_elem C) hcomm, ?_⟩
-  have h := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h := card_sup_mul_card_inf_of_comm hcomm
   have hinf : (blockU L ⊓ Subgroup.centralizer ({v} : Set G)) ⊓ blockD S L = ⊥ := by
     refine eq_bot_iff.2 fun y hy => ?_
     have : y ∈ blockU L ⊓ blockD S L := ⟨hy.1.1, hy.2⟩
@@ -101,12 +92,12 @@ theorem Yv_isMax {v : G} (hv : v ∈ conjR (blockU L) x) (hπ : C.P.pf v = swap 
   have hcomm2 : ∀ a ∈ X', ∀ b ∈ Subgroup.zpowers v, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.1 (hzp hb) a ha
   have hzpe : IsElemAbelian 2 (Subgroup.zpowers v) :=
-    B2F.isElemAbelian_mono (Subgroup.zpowers_le.2 hv) (V_elem (x := x) C)
+    Fan86.Sigma3.elem_mono (Subgroup.zpowers_le.2 hv) (V_elem (x := x) C)
   have hYe : IsElemAbelian 2 (Yv S L v) :=
     B2F.isElemAbelian_sup_of_commute hXe hzpe hcomm2
   have hinf : X' ⊓ Subgroup.zpowers v = ⊥ := by
     refine eq_bot_iff.2 fun y hy => ?_
-    rcases eq_one_or_of_mem_zpowers hv2 hy.2 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hv2 hy.2 with h | h
     · rw [h]; exact one_mem _
     · exfalso
       have hvQ : v ∈ pCoreOf 2 H := hXQ (h ▸ hy.1)
@@ -116,7 +107,7 @@ theorem Yv_isMax {v : G} (hv : v ∈ conjR (blockU L) x) (hπ : C.P.pf v = swap 
   have hcardz : Nat.card ↥(Subgroup.zpowers v) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime hv2 (pf_ne_one C hπ)
-  have hY := B2F.card_sup_mul_card_inf_of_commute hcomm2
+  have hY := card_sup_mul_card_inf_of_comm hcomm2
   rw [hinf, Subgroup.card_bot, mul_one, hcardz, hXc] at hY
   have hYcard : Nat.card ↥(Yv S L v) = 16 * Nat.card ↥(blockD S L) := by
     show Nat.card ↥(X' ⊔ Subgroup.zpowers v) = _
@@ -191,7 +182,7 @@ theorem Yv_le {A : Subgroup G} (hA : IsMaxElemAbelian S A)
     have ht1 : swap (0 : Fin 5) 1 ∈ C.P.im A := (hty _).2 (Or.inr rfl)
     obtain ⟨a, haA, hpa⟩ := (C.P.mem_im_pf hAN).1 ht1
     obtain ⟨v', hv', u', hu', d', hd', rfl, hpv'⟩ :=
-      m.exists_vud C (hA.1 haA) (by rw [hpa]; exact t1_mem_Eset)
+      m.exists_vud C (hA.1 haA) (by rw [hpa]; exact A5.StdCfg.cert14951_swap_zero_one_mem_Eset)
     have hvu : v' * u' ∈ A := by
       have := mul_mem haA (inv_mem (hD hd'))
       simpa [mul_assoc] using this

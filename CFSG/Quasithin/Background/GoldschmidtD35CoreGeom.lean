@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtD35CoreOrbit
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -62,10 +63,6 @@ theorem indep_transport {i j k i' j' k' : Fin 6} {g : V ≃ₗ[F] V}
   convert hw using 1
   funext a
   fin_cases a <;> simp [e₁, e₂, e₃, Units.smul_def]
-
-theorem vec3_eq_snoc {M : Type*} (a b c : M) : ![a, b, c] = Fin.snoc ![a, b] c := by
-  funext i
-  fin_cases i <;> rfl
 
 theorem IsSixOrbit.linearIndependent_three [FiniteDimensional F V] (hV : Module.finrank F V = 3)
     (hO : IsSixOrbit L pt)

@@ -11,10 +11,6 @@ namespace CFSG.KS.RouteP
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.MonsterConv.Perm CFSG.KC.Benes CFSG.KC.Fi24Net
   CFSG.KC.RouteP CFSG.KS.Fi24Net CFSG.KC.PopF
 
-theorem memS_land (a b N : Nat) : memS (Nat.land a b) N = (memS a N && memS b N) := by
-  unfold memS
-  rw [nland, Nat.testBit_and]
-
 theorem pos_lt {N : Nat} (hN : N < 920808) : N % 3 * 524288 + N / 3 < 1572864 := by
   have := Nat.mod_lt N (by decide : 3 > 0)
   have h2 : N % 3 * 524288 ≤ 2 * 524288 := Nat.mul_le_mul_right _ (by omega)
@@ -22,7 +18,7 @@ theorem pos_lt {N : Nat} (hN : N < 920808) : N % 3 * 524288 + N / 3 < 1572864 :=
 
 theorem memS_ones {N : Nat} (hN : N < 920808) : memS (ones (nat_lit 1572864)) N = true := by
   unfold memS
-  rw [testBit_onesW]
+  rw [KDense.InitAux.testBit_ones']
   exact decide_eq_true (pos_lt hN)
 
 theorem memS_mk3 {a b c : Nat} (ha : Small a) (hb : Small b) {N : Nat} (hN : N < 920808) :
@@ -116,7 +112,7 @@ theorem eq_of_sepS {N M : Nat} (hN : N < 920808) (hM : M < 920808)
 theorem fixR_succ (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (z : Int) (n : Nat) :
     fixR NW KA KB z (n + 1) = Nat.land (fixR NW KA KB z n) (eqS (sepS n) (imgS NW KA KB z (sepS n))) := by
   change strictN (fixR NW KA KB z n) (fun t => Nat.land t (eqS (sepS n) (imgS NW KA KB z (sepS n)))) = _
-  exact strictN_eq' _ _
+  exact Ord.strictN_eqO _ _
 
 theorem memS_fixR (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (z : Int) {N : Nat} (hN : N < 920808) :
     ∀ n, memS (fixR NW KA KB z n) N = true ↔

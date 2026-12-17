@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.L32ASk5
 public import CFSG.Quasithin.H13.L32A74
 public import CFSG.Quasithin.H13.U3S1347F
 public import CFSG.Quasithin.H13.L32ASk1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -44,51 +48,6 @@ structure Ctx711 (T L V H V₂ H₂ : Subgroup G) (z a l p : G) : Prop where
   inc : ¬ H₂ ≤ l1 T L V ⊔ T
   inc' : ¬ l1 T L V ⊔ T ≤ H₂
   cls : ∀ Y : Subgroup G, T ≤ Y → Y ≤ H → Y = T ∨ Y = l1 T L V ⊔ T ∨ Y = H₂ ∨ Y = H
-
-omit [Finite G] in
-theorem mul_pow_mul_inv_mem' {N : Subgroup G} {n g : G} (hn : n ∈ N)
-    (hg : g ∈ Subgroup.normalizer (N : Set G)) : ∀ k : ℕ, (n * g) ^ k * (g ^ k)⁻¹ ∈ N := by
-  intro k
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have e : (n * g) ^ (k + 1) * (g ^ (k + 1))⁻¹ =
-        ((n * g) ^ k * (g ^ k)⁻¹) * (g ^ k * n * (g ^ k)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    refine N.mul_mem ih ?_
-    exact (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (N : Set G)).pow_mem hg k) n).mp hn
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer' {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-      simpa using this
-    have h1 := hc _ hx'
-    calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * x := by group
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hx' : g * x * g⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-    have h1 := hc _ hx'
-    calc x * c = g⁻¹ * ((g * x * g⁻¹) * (g * c * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * c * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
-      _ = c * x := by group
-
-omit [Finite G] in
-theorem L2_le_L (L V₂ : Subgroup G) : L₁Of L V₂ ≤ L :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1.1
 
 omit [Finite G] in
 theorem L2_le_NV2 (L V₂ : Subgroup G) : L₁Of L V₂ ≤ Subgroup.normalizer (V₂ : Set G) :=
@@ -203,7 +162,7 @@ theorem L1T_le_M : l1 T L V ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
 theorem TV₂ : T ≤ Subgroup.normalizer (V₂ : Set G) := C.hV2.2.2.1
 
 theorem syl {X : Subgroup G} (hTX : T ≤ X) : IsSylowTwoOf T X :=
-  isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow hTX
+  isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow hTX
 
 theorem T2 : IsPGroup 2 T := C.S.hyp.fsu.sylow.1
 
@@ -341,7 +300,7 @@ theorem H₂_le_d1 : H₂ ≤ d1 T L H₂ V₂ :=
 theorem mem_d1 {d : G} (hd : d ∈ d1 T L H₂ V₂) :
     ∃ l' ∈ L₁Of L V₂, ∃ y ∈ oTwoUpper H₂, ∃ t ∈ T, d = l' * y * t := by
   have hTN : T ≤ Subgroup.normalizer ((oTwoUpper H₂ ⊔ L₁Of L V₂ : Subgroup G) : Set G) :=
-    fun _ ht => F6.mem_normalizer_sup (C.TY ht) (C.T_le_NL2 ht)
+    fun _ ht => mem_normalizer_sup' (C.TY ht) (C.T_le_NL2 ht)
   obtain ⟨e, he, t, ht, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hTN).mp hd
   rw [sup_comm] at he
   obtain ⟨l', hl', y, hy, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes C.Y_le_NL2).mp he
@@ -356,7 +315,7 @@ theorem L2T_idx : T.relIndex (L₁Of L V₂ ⊔ T) = 3 := by
   have hsyl : IsSylowTwoOf (T ⊓ i2 T V V₂) (i2 T V V₂) :=
     A4.isSylowTwoOf_inf_normal (C.syl (le_sup_right : T ≤ i2 T V V₂ ⊔ T)) le_sup_left
       (sup_le Subgroup.le_normalizer hTN)
-  rw [← hIT, U3.relIndex_sup_eq hTN, inf_comm]
+  rw [← hIT, burnsideF429_relIndex_sup hTN, inf_comm]
   exact U3.relIndex_eq_three_of_quot C.I2_S3 hsyl
 
 theorem cent_L2T_le : (L₁Of L V₂ ⊔ T) ⊓ Subgroup.centralizer (V₂ : Set G) ≤ T := by
@@ -364,7 +323,7 @@ theorem cent_L2T_le : (L₁Of L V₂ ⊔ T) ⊓ Subgroup.centralizer (V₂ : Set
   set C' := (L₁Of L V₂ ⊔ T) ⊓ Subgroup.centralizer (V₂ : Set G) with hC'
   have hTC : T ≤ Subgroup.normalizer (C' : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (Subgroup.mem_sup_right ht),
-      mem_normalizer_centralizer' (C.TV₂ ht)⟩
+      mem_normalizer_centralizer_of_mem_normalizer (C.TV₂ ht)⟩
   have hle : C' ⊔ T ≤ L₁Of L V₂ ⊔ T := sup_le inf_le_left le_sup_right
   have hm := Subgroup.relIndex_mul_relIndex T (C' ⊔ T) (L₁Of L V₂ ⊔ T) le_sup_right hle
   rw [C.L2T_idx] at hm
@@ -380,7 +339,7 @@ theorem cent_L2T_le : (L₁Of L V₂ ⊔ T) ⊓ Subgroup.centralizer (V₂ : Set
     obtain ⟨k, hk⟩ := C.T2 ⟨t, ht⟩
     have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hpow : l ^ 2 ^ k ∈ C' := by
-      have := mul_pow_mul_inv_mem' hc (hTC ht) (2 ^ k)
+      have := mul_pow_mul_inv_mem hc (hTC ht) (2 ^ k)
       rwa [hk', inv_one, mul_one, ← hct] at this
     have hcop : Nat.Coprime (2 ^ k) (orderOf l) :=
       (Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)).coprime_dvd_right
@@ -395,7 +354,7 @@ theorem Y_le_aD : oTwoUpper H₂ ≤ aD T L H₂ V₂ := le_inf (Y_le_d1 T L H�
 
 theorem d1_le_NaD : d1 T L H₂ V₂ ≤ Subgroup.normalizer (aD T L H₂ V₂ : Set G) := fun _ hg =>
   Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-    mem_normalizer_centralizer' (C.d1_le_NV2 hg)⟩
+    mem_normalizer_centralizer_of_mem_normalizer (C.d1_le_NV2 hg)⟩
 
 theorem aD_eq : aD T L H₂ V₂ = oTwoUpper H₂ ⊔ (aD T L H₂ V₂ ⊓ T) := by
   refine le_antisymm (fun d hd => ?_) (sup_le C.Y_le_aD inf_le_left)
@@ -443,9 +402,9 @@ theorem aD_idx : (aD T L H₂ V₂ ⊓ T).relIndex (aD T L H₂ V₂) = 3 := by
     le_antisymm (inf_le_inf_left _ inf_le_right)
       (le_inf inf_le_left (le_inf (inf_le_left.trans C.Y_le_aD) inf_le_right))
   calc P.relIndex (aD T L H₂ V₂) = P.relIndex (oTwoUpper H₂ ⊔ P) := by rw [← hA]
-    _ = (oTwoUpper H₂ ⊓ P).relIndex (oTwoUpper H₂) := U3.relIndex_sup_eq hPY
+    _ = (oTwoUpper H₂ ⊓ P).relIndex (oTwoUpper H₂) := burnsideF429_relIndex_sup hPY
     _ = (oTwoUpper H₂ ⊓ T).relIndex (oTwoUpper H₂) := by rw [hYP]
-    _ = T.relIndex (oTwoUpper H₂ ⊔ T) := (U3.relIndex_sup_eq C.TY).symm
+    _ = T.relIndex (oTwoUpper H₂ ⊔ T) := (burnsideF429_relIndex_sup C.TY).symm
     _ = 3 := by rw [C.YT, C.idx]
 
 theorem aD_syl : IsSylowTwoOf (aD T L H₂ V₂ ⊓ T) (aD T L H₂ V₂) := by
@@ -497,7 +456,7 @@ theorem aD_nn : ¬ aD T L H₂ V₂ ≤ Subgroup.normalizer ((aD T L H₂ V₂ �
   have h1 : aD T L H₂ V₂ ⊓ T ≤ pCoreOf 2 (aD T L H₂ V₂) :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left h (C.T2.to_le inf_le_right)
   have hN : H₂ ≤ Subgroup.normalizer (aD T L H₂ V₂ : Set G) := C.H₂_le_d1.trans C.d1_le_NaD
-  have h2 : pCoreOf 2 (aD T L H₂ V₂) ≤ pCoreOf 2 H₂ := U3.pCoreOf_le_pCoreOf C.aD_le_H₂ hN
+  have h2 : pCoreOf 2 (aD T L H₂ V₂) ≤ pCoreOf 2 H₂ := S1549D.pCoreOf_le_pCoreOf_of_normalizes C.aD_le_H₂ hN
   have hOT : pCoreOf 2 H₂ ≤ T := pCoreOf_le_of_le C.S.hyp C.TH₂
   have h3 : (pCoreOf 2 H₂).relIndex T = 2 := U3.relIndex_pCoreOf_T C.H₂_S3 C.TH₂ C.idx hOT
   have hm := Subgroup.relIndex_mul_relIndex _ _ _ (h1.trans h2) hOT

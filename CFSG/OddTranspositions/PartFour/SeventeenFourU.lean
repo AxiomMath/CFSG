@@ -5,6 +5,7 @@ public import CFSG.OddTranspositions.PartFour.RootGroupU
 public import CFSG.OddTranspositions.PartFour.SeventeenFourTorus
 public import CFSG.OddTranspositions.PartFour.UnitaryLine
 public import CFSG.OddTranspositions.PartFour.UnitaryPlaneSL2
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -59,7 +60,7 @@ private theorem seventeenFourU_ncard_blockImage_le (h89 : PartThree.Lemma8_9)
   have hbD : QuotientGroup.mk' (CFSG.solvableRadical (Halpha D hC.alpha)) b ∈ imageClass hC :=
     ⟨b, (mem_DstarH_iff hC).mpr ⟨β, hβ, hb0⟩, rfl⟩
   have hcls := imageClass_eq_setOf_isConj hC hs
-  have hVq := ncard_Vmem_of_isUnitaryTransvection (center_eq_bot_quotient_H hC) hd hut
+  have hVq := ncard_Vmem_of_isUnitaryTransvection (PartThree.center_Hbar_eq_bot hC) hd hut
     (show _ ∈ {y | IsConj s y} by rw [← hcls]; exact hbD)
   rw [← hcls, ncard_Vmem_eq h89 h113 hC hrad hW hn3 hMZ hHns hβ (b := b) hb0] at hVq
   have hβpos : 0 < β.ncard := (Set.ncard_pos (Set.toFinite _)).mpr ⟨b0, hb0⟩
@@ -81,7 +82,7 @@ theorem blockLine_eq_insert_orbit_of_isUnitaryTransvection
     blockLine D hC.alpha β =
         insert hC.alpha ((fun x => cimg x β) '' (Malpha D hC.alpha : Set G)) ∧
       ((fun x => cimg x β) '' (Malpha D hC.alpha : Set G)).ncard = (2 ^ f) ^ 2 := by
-  have hZ := center_eq_bot_quotient_H hC
+  have hZ := PartThree.center_Hbar_eq_bot hC
   have hf := pos_of_isUnitaryTransvection hut
   have hcls := imageClass_eq_setOf_isConj hC hs
   obtain ⟨K0, hgen, hconj, hord⟩ := exists_subgroup_of_isUnitaryTransvection hZ (by omega) hut

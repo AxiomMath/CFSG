@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec13
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem eq_of_mem_zpowers_of_pow_three {H : Type*} [Group H] {u x : H} (hu : u ^ 3 = 1)
-    (hx : x ∈ Subgroup.zpowers u) : x = 1 ∨ x = u ∨ x = u ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hk : u ^ k = u ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul, show u ^ (3 : ℤ) = 1 by exact_mod_cast hu, one_zpow, mul_one]
-  rw [hk]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  rcases (show k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 by omega) with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero u)
-  · exact Or.inr (Or.inl (zpow_one u))
-  · exact Or.inr (Or.inr (by norm_cast))
 
 section E9
 
@@ -142,7 +129,7 @@ theorem sq_apply_eq_inv [Finite B] (h9 : Nat.card B = 9) {σ : MulAut B}
     rw [e1, show τ u = u⁻¹ from hu, map_inv]
   rw [hIeq] at hσu
   have hτu : τ u = u := by
-    rcases eq_of_mem_zpowers_of_pow_three (pow_three_eq_one hB u) hσu with h | h | h
+    rcases mem_zpowers_cube (pow_three_eq_one hB u) hσu with h | h | h
     · exact absurd ((MulEquiv.map_eq_one_iff σ).mp h) hu1
     · rw [hτ, MulAut.mul_apply, h, h]
     · rw [hτ, MulAut.mul_apply, h, map_pow, h, ← pow_mul,
@@ -271,13 +258,13 @@ theorem exists_inv_of_sq_eq_one [Finite B] (h9 : Nat.card B = 9) {Q : Subgroup (
     rw [eq_inv_iff_mul_eq_one, ← pow_succ, pow_three_eq_one hB]
   have hu2 : u ^ 2 = u⁻¹ := by
     rw [eq_inv_iff_mul_eq_one, ← pow_succ, pow_three_eq_one hB]
-  rcases eq_of_mem_zpowers_of_pow_three (pow_three_eq_one hB v) htv with h1 | h1 | h1
+  rcases mem_zpowers_cube (pow_three_eq_one hB v) htv with h1 | h1 | h1
   · exact hv1 ((MulEquiv.map_eq_one_iff t).mp h1)
-  · rcases eq_of_mem_zpowers_of_pow_three (pow_three_eq_one hB u) htu with h2 | h2 | h2
+  · rcases mem_zpowers_cube (pow_three_eq_one hB u) htu with h2 | h2 | h2
     · exact hu1 ((MulEquiv.map_eq_one_iff t).mp h2)
     · exact ht1 (eq_of_agree huv (by rw [h2, MulAut.one_apply]) (by rw [h1, MulAut.one_apply]))
     · exact hts (eq_of_agree huv (by rw [h2, hu, hu2]) (by rw [h1, hv]))
-  · rcases eq_of_mem_zpowers_of_pow_three (pow_three_eq_one hB u) htu with h2 | h2 | h2
+  · rcases mem_zpowers_cube (pow_three_eq_one hB u) htu with h2 | h2 | h2
     · exact hu1 ((MulEquiv.map_eq_one_iff t).mp h2)
     · obtain ⟨b, hb⟩ := hno (s * t) (Q.mul_mem hsQ htQ)
       exact hb (apply_eq_inv_of_agree hB huv (by rw [MulAut.mul_apply, h2, hu])

@@ -12,29 +12,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.StandardType.LineU
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem conjN_eq_self_of_diag {d n : ℕ} {K : Type} [Field K]
-    (D : GL (Fin d) K)
-    (hD : D ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K)))
-    {t v : Fin d → K}
-    (hDt : (D : Matrix (Fin d) (Fin d) K) = diagonal t)
-    (s : ↥(unitarySU 2 n K d))
-    (hs : ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) :
-    conjN D hD s = s := by
-  refine Subtype.ext ?_
-  rw [coe_conjN]
-  have hcomm : D * (s : GL (Fin d) K) = (s : GL (Fin d) K) * D := by
-    refine Units.ext ?_
-    simp only [Units.val_mul]
-    rw [hDt, hs]
-    exact Matrix.commute_diagonal t v
-  rw [hcomm]
-  group
-
-private theorem normalizerMonoidHom_apply_coe {G : Type*} [Group G] (L : Subgroup G)
-    (g : Subgroup.normalizer (L : Set G)) (l : L) :
-    ((L.normalizerMonoidHom g l : L) : G) = (g : G) * (l : G) * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe L g l
-
 theorem torus_lift_mem_E_six_one
     {p : ℕ} {K : Type} [Field K]
     {M : Type} [Group M] [Finite M] {L' E : Subgroup M}
@@ -76,7 +53,7 @@ theorem torus_lift_mem_E_six_one
     intro e he
     obtain ⟨t, D, hD, hDt, hact⟩ := hdiag ⟨e, he⟩
     set ℓ' : L' := L'.normalizerMonoidHom ⟨e, hE he⟩ ℓ with hℓ'def
-    have hconj : conjN D hD s = s := conjN_eq_self_of_diag D hD hDt s hv
+    have hconj : conjN D hD s = s := GGQ2CentPort.conjN_eq_self_of_diag D hD hDt s hv
     have h1 := hact s ℓ hℓ
     rw [hconj] at h1
     have hπ : (QuotientGroup.mk' Z) ℓ' = (QuotientGroup.mk' Z) ℓ := by
@@ -94,7 +71,7 @@ theorem torus_lift_mem_E_six_one
     have heq : ℓ' = ℓ :=
       CFSG.LieType.CentralExt.eq_of_pElement hker_le_center hnotdvd hπ hℓ'p hℓp
     have hcoe : ((ℓ' : L') : M) = e * (ℓ : M) * e⁻¹ :=
-      normalizerMonoidHom_apply_coe L' ⟨e, hE he⟩ ℓ
+      nmh_coe L' ⟨e, hE he⟩ ℓ
     have hconjE : e * (ℓ : M) * e⁻¹ = (ℓ : M) := by
       rw [← hcoe, heq]
     calc e * (ℓ : M) = (e * (ℓ : M) * e⁻¹) * e := by group

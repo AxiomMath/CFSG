@@ -8,6 +8,8 @@ public import CFSG.Certificates.Kernel.OpsMcertNSound
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.LyThreeInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -107,7 +109,7 @@ theorem phi_inj {X Y : Nat} (hX : Cn X) (hY : Cn Y) (h : φ X = φ Y) : X = Y :=
   refine CFSG.KS.SporSch.LyM.canon_ext hX hY fun i hi j hj => ?_
   have e := congrFun (congrFun h ⟨i, hi⟩) ⟨j, hj⟩
   simp only [CFSG.KS.SporSch.LyM.ordMat_apply] at e
-  exact CFSG.KS.SporSch.LyM.eq_of_cast (CFSG.KS.SporSch.LyM.canon_ent hX hi hj)
+  exact CFSG.twNat_eq (CFSG.KS.SporSch.LyM.canon_ent hX hi hj)
     (CFSG.KS.SporSch.LyM.canon_ent hY hi hj) e
 
 theorem fold_mul : ∀ (vs : List Nat) (X : Nat), Cn X → (∀ v ∈ vs, Cn v) →

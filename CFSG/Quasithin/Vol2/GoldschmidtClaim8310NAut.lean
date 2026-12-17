@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7Base
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837B
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -75,11 +78,11 @@ theorem claim8310N_of' (h37 : Vol2Native.A37ForSQTKCat) :
     conjSub_mem_cComp_of_mem hKc (Subgroup.inv_mem _ hsGz)
   have hne : K ≠ K' := fun h => hsN (by
     have h1 : conjByElt s⁻¹ K = K := hK'eq.trans h.symm
-    simpa using (Subgroup.normalizer (K : Set G)).inv_mem (A38.map_conj_eq_iff.mp h1))
+    simpa using (Subgroup.normalizer (K : Set G)).inv_mem (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1))
   have hcommKK' := (Vol2Native.lemma_1_2_1_two hKl h37 hPGz hKc hK'c hne).1
-  have hK'NK : K' ≤ Subgroup.normalizer (K : Set G) := Ch837.le_normalizer_of_commutator_le
+  have hK'NK : K' ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_commutator_le_self
     (hcommKK'.trans (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K)))
-  have hKNK' : K ≤ Subgroup.normalizer (K' : Set G) := Ch837.le_normalizer_of_commutator_le
+  have hKNK' : K ≤ Subgroup.normalizer (K' : Set G) := le_normalizer_of_commutator_le_self
     (by
       rw [Subgroup.commutator_comm]
       exact hcommKK'.trans (inf_le_right.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K')))
@@ -90,7 +93,7 @@ theorem claim8310N_of' (h37 : Vol2Native.A37ForSQTKCat) :
   have hKzNK' : ch83Kz T L z ≤ Subgroup.normalizer (K' : Set G) := by
     rw [hKz]; exact sup_le hKNK' Subgroup.le_normalizer
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  obtain ⟨eA⟩ := Ch8310.a5_of_sl24 hF
+  obtain ⟨eA⟩ := S153D.nonempty_SL_two_four_equiv_alt_five hF
   have eK : ↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5) := eF.trans eA
   obtain ⟨eKK'⟩ := Ch837.nonempty_quot_conjugate_equiv K s
   have eK' : ↥K' ⧸ CFSG.pCore 2 ↥K' ≃* alternatingGroup (Fin 5) := eKK'.symm.trans eK
@@ -134,7 +137,7 @@ theorem claim8310N_of' (h37 : Vol2Native.A37ForSQTKCat) :
     have hrange : ψ.range = (J.subgroupOf Y).map π := by
       rw [hψ, MonoidHom.range_comp, Subgroup.inclusion_range]
     have hker : ψ.ker = CFSG.pCore 2 ↥J := by
-      rw [← Vol2.Ch10.SecA.subgroupOf_pCoreOf,
+      rw [← subgroupOf_pCoreOf_eq,
         ← Vol2.Ch10.SecA.inf_pCoreOf_eq_of_normal hJKz hKzJ]
       ext j
       rw [MonoidHom.mem_ker, hψ, MonoidHom.comp_apply, hπdef, QuotientGroup.mk'_apply,
@@ -145,7 +148,7 @@ theorem claim8310N_of' (h37 : Vol2Native.A37ForSQTKCat) :
         (QuotientGroup.quotientKerEquivRange ψ)).trans (MulEquiv.subgroupCongr hrange)
     have e2 : ↥((J.subgroupOf Y).map π) ≃* alternatingGroup (Fin 5) := e1.symm.trans eJ
     have hab : ∃ a b : ↥((J.subgroupOf Y).map π), a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := Vol2Native.A312L.Seven.alt5_nonabelian
+      obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
       refine ⟨e2.symm a, e2.symm b, fun h => hab ?_⟩
       simpa using congrArg e2 h
     refine ⟨e2.isSimpleGroup, hab, ?_, ⟨e2⟩⟩
@@ -153,7 +156,7 @@ theorem claim8310N_of' (h37 : Vol2Native.A37ForSQTKCat) :
     have h2 : (Subgroup.centralizer ({z} : Set G)).comap Y.subtype = ⊤ :=
       Subgroup.subgroupOf_eq_top.mpr hYGz
     rw [h2] at h1
-    exact (Vol2.Ch11.SecB.isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
+    exact (LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
   have hpowY : ∀ y ∈ Y, ∃ k : ℕ, y ^ 2 ^ k ∈ ch83Kz T L z :=
     B6.isTwoQuotient_of_sup_eq hS2 hYN (sup_comm _ _)
   have hsecQ : Vol2.Ch11.SecB.SecAll (↥Y ⧸ Nb) P := by
@@ -180,7 +183,7 @@ theorem claim8310N_of' (h37 : Vol2Native.A37ForSQTKCat) :
 
   have hE : ASInputs.E111Hyp ↥Y 2 := by
     intro H₁ K₁ _ _ hsn hsimple hnab B hB hBI
-    have hsn' : H₁.IsSubnormal := Vol2.Ch11.SecB.isSubnormal_of_open hsn Subgroup.IsSubnormal.top
+    have hsn' : H₁.IsSubnormal := LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open hsn Subgroup.IsSubnormal.top
     obtain ⟨e⟩ := hsecY H₁ (K₁.subgroupOf H₁) hsn' hsimple hnab
     exact Ch8310Aut.nParam_sup_le_two_of_psl24 hnab
       (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hPSLA) hB hBI

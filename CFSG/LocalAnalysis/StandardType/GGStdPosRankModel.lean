@@ -48,7 +48,7 @@ theorem ggKGPos_statedModel_psl {G : Type} [Group G] {m f : ℕ} {F : Type} [Fie
       intro l'
       obtain ⟨w, rfl⟩ := ψ.rangeRestrict_surjective l'
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hv w]
-  exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv
     (CFSG.LieType.CurtisTits.centerQuotientEquivOfSurjective ψ.rangeRestrict
       ψ.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hker) hZ)
     (SpecialLinear.statedClassicalModel_center_quotient m F hadm hF)

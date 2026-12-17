@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQBasis
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDInter
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -97,9 +98,6 @@ variable (d : Data G)
 
 end Data
 
-theorem conj_mul_conj (x y c : G) : x * (y * c * y⁻¹) * x⁻¹ = (x * y) * c * (x * y)⁻¹ := by
-  group
-
 namespace Hyp
 
 variable {d : Data G} (h : Hyp d)
@@ -139,11 +137,11 @@ theorem basG_mem [Finite G] {d₀ : G} (hd₀ : d₀ ∈ d.D₄) (j : Fin 8) : d
 
 theorem conj_basG_u₁ (d₀ : G) (j : Fin 8) :
     d.u₁ * d.basG d₀ j * d.u₁⁻¹ = d.basG d₀ ⟨(j : ℕ) ^^^ 1, by fin_cases j <;> decide⟩ := by
-  fin_cases j <;> simp only [Data.basG, conj_mul_conj, h.u₁_mul_xs] <;> rfl
+  fin_cases j <;> simp only [Data.basG, conj_id_two, h.u₁_mul_xs] <;> rfl
 
 theorem conj_basG_u₂ (d₀ : G) (j : Fin 8) :
     d.u₂ * d.basG d₀ j * d.u₂⁻¹ = d.basG d₀ ⟨(j : ℕ) ^^^ 2, by fin_cases j <;> decide⟩ := by
-  fin_cases j <;> simp only [Data.basG, conj_mul_conj, h.u₂_mul_xs] <;> rfl
+  fin_cases j <;> simp only [Data.basG, conj_id_two, h.u₂_mul_xs] <;> rfl
 
 theorem xs_mem_L (k : Fin 4) : d.xs k ∈ d.L := h.Λ_le_L (h.X₁_le_Λ (h.xs_mem k))
 
@@ -182,9 +180,9 @@ theorem t_conj_basG_hi {d₀ : G} (hθ : d₀⁻¹ * d.t * d₀ * d.t = d.a₀) 
   have hxt : x * d.t = d.t * x := h.comm_of_mem_L (h.xs_mem_L _)
   have htd : d.t * d₀ * d.t⁻¹ = d₀ * d.a₀ := by
     rw [← hθ, h.t_inv]; group
-  calc d.t * (x * d₀ * x⁻¹) * d.t⁻¹ = (d.t * x) * d₀ * (d.t * x)⁻¹ := conj_mul_conj _ _ _
+  calc d.t * (x * d₀ * x⁻¹) * d.t⁻¹ = (d.t * x) * d₀ * (d.t * x)⁻¹ := conj_id_two _ _ _
     _ = (x * d.t) * d₀ * (x * d.t)⁻¹ := by rw [hxt]
-    _ = x * (d.t * d₀ * d.t⁻¹) * x⁻¹ := (conj_mul_conj _ _ _).symm
+    _ = x * (d.t * d₀ * d.t⁻¹) * x⁻¹ := (conj_id_two _ _ _).symm
     _ = x * d₀ * x⁻¹ * (x * d.a₀ * x⁻¹) := by rw [htd]; group
 
 theorem D₄_comm' [Finite G] : ∀ a ∈ d.D₄, ∀ b ∈ d.D₄, a * b = b * a :=

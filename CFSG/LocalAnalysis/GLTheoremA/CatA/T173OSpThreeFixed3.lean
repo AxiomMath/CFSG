@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OSpThreeFixed2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -40,7 +42,7 @@ private theorem not_isotropic_of_eq_quad [CharP F 2] {d : ↥(StatedSp ℓ F)}
     (hWeq : W = primaryComponent (spEnd d) (X ^ 2 + X + 1)) : False := by
   have hW3ne : primaryComponent (spEnd d) (X ^ 2 + X + 1) ≠ ⊥ := by rwa [← hWeq]
   obtain ⟨s', hs', hs0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW3ne
-  have hnd := nondegenerate_normKer (three_ne_zero_of_charP_two (F := F)) hd3
+  have hnd := nondegenerate_normKer (three_ne_zero_char_two (K := F)) hd3
   rw [← primaryComponent_quad_eq_normKer] at hnd
   have h1' : (⟨s', hs'⟩ : ↥(primaryComponent (spEnd d) (X ^ 2 + X + 1))) = 0 := by
     refine hnd.1 ⟨s', hs'⟩ fun y => ?_
@@ -187,7 +189,7 @@ private theorem inf_fixed_eq_bot [CharP F 2] (hF : Nat.card F = 2)
     rw [hK]
     exact Subgroup.commutator_mem_commutator htu htv
   have hκE : κ ∈ innerClosure A d ⊔ A :=
-    Subgroup.mem_sup_left (le_closureIn_self _ _ hκK)
+    Subgroup.mem_sup_left (T173S.le_closureIn_self _ _ hκK)
   have hκW : ∀ w ∈ W, spEnd κ w ∈ W := fun w hw => hWE κ hκE w hw
   have hmove : spEnd κ u - u = v := by
     have h := spEnd_commutator_transvection huv u
@@ -252,9 +254,9 @@ private theorem linearIndependent_pair_of_moved [CharP F 2] (hF : Nat.card F = 2
     LinearIndependent F ![r, spEnd d r] := by
   rw [LinearIndependent.pair_iff]
   intro c c' hcc
-  rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF c with
+  rcases eq_zero_or_one_of_card_two hF c with
     rfl | rfl <;>
-    rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF c'
+    rcases eq_zero_or_one_of_card_two hF c'
       with rfl | rfl
   · exact ⟨rfl, rfl⟩
   · rw [zero_smul, zero_add, one_smul] at hcc
@@ -287,7 +289,7 @@ private theorem card_bound_of_invariant_isotropic [CharP F 2] (hF : Nat.card F =
   have hWE' : ∀ g ∈ A, ∀ w ∈ W,
       CFSG.LieType.BorelTits.natRep (StatedSp ℓ F) g w ∈ W := fun g hg w hw =>
     hWA g hg w hw
-  have hpK : (3 : F) ≠ 0 := three_ne_zero_of_charP_two (F := F)
+  have hpK : (3 : F) ≠ 0 := three_ne_zero_char_two (K := F)
   have hdiv2 : ∀ i : ℕ, 0 < i → i < 2 → ¬ 3 ∣ Nat.card F ^ i - 1 := by
     intro i _ hi
     obtain rfl : i = 1 := by omega
@@ -374,7 +376,7 @@ private theorem quad_perp_eq_of_lagrangian [CharP F 2] {d : ↥(StatedSp ℓ F)}
       (∀ r ∈ W, spForm ℓ F v r = 0) → v ∈ W := by
   refine mem_of_perp_of_lagrangian hWle3 ?_ hWiso ?_
   · intro y hy h
-    have hnd := nondegenerate_normKer (three_ne_zero_of_charP_two (F := F)) hd3
+    have hnd := nondegenerate_normKer (three_ne_zero_char_two (K := F)) hd3
     rw [← primaryComponent_quad_eq_normKer] at hnd
     have h1 := hnd.1 ⟨y, hy⟩ fun x => by
       have := h x.1 x.2
@@ -419,9 +421,9 @@ private theorem exists_pow_of_action_on_pair [CharP F 2] (hF : Nat.card F = 2)
     rw [← hspanW]
     intro w hw
     exact hspanle hw
-  rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF c with
+  rcases eq_zero_or_one_of_card_two hF c with
     rfl | rfl <;>
-    rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF c'
+    rcases eq_zero_or_one_of_card_two hF c'
       with rfl | rfl
   · exfalso
     have h0 : spEnd x r = 0 := by simpa using hcc'.symm

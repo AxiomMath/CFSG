@@ -27,7 +27,7 @@ theorem numFactW_m11
   refine numFactW_of_not_dvd_aut (fun L _ _ _ ⟨e⟩ hdvd => ?_)
   have hcard : Nat.card (NativeSporadic.Carrier .M11) = 7920 := CFSG.Sporadic.Mathieu.card_M11
   have hcen : Subgroup.center (NativeSporadic.Carrier .M11) = ⊥ :=
-    CFSG.Sporadic.Schreier.m11_center_eq_bot'
+    ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   have hA : Nat.card (MulAut L) ≤ 7920 := by
     have h : Nat.card (MulAut (NativeSporadic.Carrier .M11)) ≤
         Nat.card (NativeSporadic.Carrier .M11) := CFSG.Sporadic.Schreier.m11_mulAut_card
@@ -36,7 +36,7 @@ theorem numFactW_m11
     exact h
   obtain ⟨hZ, hL⟩ := card_quotient_center_of_equiv e hcen
   have hinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
-    rw [← MonoidHom.ker_eq_bot_iff, Insp7.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, qtwoDB40_ker_conj, hZ]
   have : Finite (MulAut L) :=
     Finite.of_injective (fun f : MulAut L => (f : L → L)) DFunLike.coe_injective
   have hB : Nat.card L ≤ Nat.card (MulAut L) := Nat.card_le_card_of_injective _ hinj
@@ -49,7 +49,7 @@ theorem numFactW_m22
     : NumFactW Insp7.M22Fam := by
   have : Finite (NativeSporadic.Carrier .M22) := inferInstanceAs (Finite ↥NativeSporadic.M22)
   refine numFactW_of_model_big_inv (X := NativeSporadic.Carrier .M22)
-    CFSG.Sporadic.Schreier.m22_center_eq_bot' fun t ht => ?_
+    H13.J4.center_M22 fun t ht => ?_
   let t' : ↥NativeSporadic.M22 := t
   have h := Insp7.m22_involution_centralizer_card (t' : Equiv.Perm (Fin 22)) t'.2
     (by rw [Subgroup.orderOf_coe]; exact ht)
@@ -64,7 +64,7 @@ theorem numFactW_m23
     : NumFactW Insp7.M23Fam := by
   have : Finite (NativeSporadic.Carrier .M23) := inferInstanceAs (Finite ↥NativeSporadic.M23)
   refine numFactW_of_model_big_inv (X := NativeSporadic.Carrier .M23)
-    CFSG.Sporadic.Schreier.m23_center_eq_bot' fun t ht => ?_
+    ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot fun t ht => ?_
   let t' : ↥NativeSporadic.M23 := t
   have h := Insp7.m23_involution_centralizer_card (t' : Equiv.Perm (Fin 23)) t'.2
     (by rw [Subgroup.orderOf_coe]; exact ht)

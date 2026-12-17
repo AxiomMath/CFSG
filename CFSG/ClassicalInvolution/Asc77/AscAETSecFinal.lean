@@ -18,7 +18,6 @@ public import CFSG.ClassicalInvolution.Asc77.AscThmABasic
 public import CFSG.ClassicalInvolution.Asc77.TwinLookup
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64Main
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4Model
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 
 public section
 

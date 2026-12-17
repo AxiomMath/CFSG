@@ -106,3 +106,13 @@ theorem no_nonidentity_scalar_of_isSimpleGroup
 end Burnside.ScalarKernel
 
 end CFSG
+
+end
+
+namespace CFSG.KC.WordPts
+
+public theorem getD_mem {B : List (List ℤ)} {i : ℕ} (hi : i < B.length) : B.getD i [] ∈ B := by
+  rw [List.getD_eq_getElem _ _ hi]
+  exact List.getElem_mem hi
+
+end CFSG.KC.WordPts

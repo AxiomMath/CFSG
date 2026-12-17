@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeADefs
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeACover
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeAFi24
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem ker_yMc_le
     rw [h, Subgroup.mem_bot] at hmem
     exact hne hmem
   exact ker_le_ker_of_isSimpleGroup
-    (commutator_eq_top_of_commutator_eq y442_commutator_commutator) (yMc hG) yJ yJ_surjective
+    (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect y442_commutator_commutator) (yMc hG) yJ yJ_surjective
     card_ker_yJ_le.2 hΦ
 
 end CFSG.HardMathSupport.Dickson.I271.TabMThreeA

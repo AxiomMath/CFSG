@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516QCoord
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,7 +42,7 @@ theorem sup_inf_centralizer_le [Finite G] (hS : Setting516 T L D R)
     obtain ⟨l, hl, t, ht, rfl⟩ := hx
     obtain ⟨a, ha⟩ := hS.isPGroup ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := pow_mul_mem_of_mem_normalizer hl (hTN ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTN ht) (2 ^ a)
     rw [hta, mul_one] at he
     have hC : (l * t) ^ 2 ^ a ∈ Subgroup.centralizer (N : Set G) :=
       Subgroup.pow_mem _ hxC _
@@ -95,7 +98,7 @@ theorem snd_eq_zero_iff (hSL : S ≤ L) (x : ↥N) :
   constructor
   · intro h0 s hs
     have hsS : ((autHom hLN ⟨s, hSL hs⟩ : ↥(autOn L N)) : MulAut ↥N) ∈ autOn S N :=
-      mem_autOn_iff.mpr ⟨⟨s, hSN hs⟩, hs, rfl⟩
+      Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hSN hs⟩, hs, rfl⟩
     obtain ⟨b, hb⟩ := (hc.sylow _).mp hsS
     have h1 := hc.toAdd_Y_conj (hSL hs) x
     rw [hb, coe_unipSL] at h1
@@ -111,12 +114,12 @@ theorem snd_eq_zero_iff (hSL : S ≤ L) (x : ↥N) :
   · intro h
     obtain ⟨b, hb⟩ : ∃ s : ↥(autOn L N), ψ s = unipSL 1 := ⟨ψ.symm (unipSL 1), by simp⟩
     have hbS : ((b : ↥(autOn L N)) : MulAut ↥N) ∈ autOn S N := (hc.sylow b).mpr ⟨1, hb⟩
-    obtain ⟨s, hs, hsb⟩ := mem_autOn_iff.mp hbS
+    obtain ⟨s, hs, hsb⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hbS
     have hsx : Y (((b : ↥(autOn L N)) : MulAut ↥N) x) = Y x := by
       have h1 : ((s : G) * x * (s : G)⁻¹) * (x : G)⁻¹ ∈ Subgroup.centralizer (L : Set G) :=
         h s hs
       have h2 : (((b : ↥(autOn L N)) : MulAut ↥N) x : G) = s * x * (s : G)⁻¹ := by
-        rw [← hsb, conjAct_apply_coe]
+        rw [← hsb, Ch4.G2Ru.conjAct_apply_coe]
       have h3 : Y (((b : ↥(autOn L N)) : MulAut ↥N) x * x⁻¹) = 1 := by
         rw [hc.ker, Subgroup.coe_mul, Subgroup.coe_inv, h2]
         exact h1
@@ -131,7 +134,7 @@ theorem snd_eq_zero_iff (hSL : S ≤ L) (x : ↥N) :
 theorem upper {g : G} (hg : g ∈ L) (hgS : g ∈ Subgroup.normalizer (S : Set G)) :
     (ψ (autHom hc.le_normalizer ⟨g, hg⟩) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 :=
   upper_of_mem_normalizer ψ hc.sylow _
-    (conjAct_mem_normalizer_autOn ⟨g, hc.le_normalizer hg⟩ hgS)
+    (S15223P4.B.conjAct_mem_normalizer_autOn ⟨g, hc.le_normalizer hg⟩ hgS)
 
 theorem toAdd_Y_line {g : G} (hg : g ∈ L) (hgS : g ∈ Subgroup.normalizer (S : Set G)) (x : ↥N)
     (hx : (Multiplicative.toAdd (Y x)) 1 = 0) :
@@ -156,18 +159,18 @@ theorem exists_mem_borel [Finite G] {T : Subgroup G} (hc : QCoord L N (T ⊓ L) 
     ∃ (g : G) (hg : g ∈ borelL T L),
       (ψ (autHom hc.le_normalizer ⟨g, hg.1⟩) : Matrix (Fin 2) (Fin 2) F) 0 0 = c := by
   have hLN := hc.le_normalizer
-  obtain ⟨g', hg'L, hg'⟩ := mem_autOn_iff.mp (ψ.symm (diagSL hc0)).2
+  obtain ⟨g', hg'L, hg'⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm (diagSL hc0)).2
   set g : G := (g' : G) with hgdef
   have hψg : ψ (autHom hLN ⟨g, hg'L⟩) = diagSL hc0 := by
     have : autHom hLN ⟨g, hg'L⟩ = ψ.symm (diagSL hc0) := Subtype.ext hg'
     rw [this, MulEquiv.apply_symm_apply]
   have hgN : g ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj_mem fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have hsL : s ∈ L := (Subgroup.mem_inf.mp hs).2
     have hgs : g * s * g⁻¹ ∈ L := L.mul_mem (L.mul_mem hg'L hsL) (L.inv_mem hg'L)
     refine Subgroup.mem_inf.mpr ⟨?_, hgs⟩
     have hsS : ((autHom hLN ⟨s, hsL⟩ : ↥(autOn L N)) : MulAut ↥N) ∈ autOn (T ⊓ L) N :=
-      mem_autOn_iff.mpr ⟨⟨s, hLN hsL⟩, hs, rfl⟩
+      Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLN hsL⟩, hs, rfl⟩
     obtain ⟨b, hb⟩ := (hc.sylow _).mp hsS
     have hgsb : ψ (autHom hLN ⟨g * s * g⁻¹, hgs⟩) = unipSL (c ^ 2 * b) := by
       have : (autHom hLN ⟨g * s * g⁻¹, hgs⟩ : ↥(autOn L N)) =
@@ -210,7 +213,7 @@ theorem exists_mem_D [Finite G] {T D : Subgroup G} (hc : QCoord L N (T ⊓ L) F 
     rw [← map_mul]
     rfl
   have hsS : ((autHom hLN ⟨s, hsL⟩ : ↥(autOn L N)) : MulAut ↥N) ∈ autOn (T ⊓ L) N :=
-    mem_autOn_iff.mpr ⟨⟨s, hLN hsL⟩, hs, rfl⟩
+    Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLN hsL⟩, hs, rfl⟩
   obtain ⟨b, hb⟩ := (hc.sylow _).mp hsS
   have h1 := (upper_mul (hc.upper hδL hδN) (hc.upper hsL hsN)).2
   rw [← map_mul, ← hmul, hgc, hb, coe_unipSL] at h1

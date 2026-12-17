@@ -84,7 +84,7 @@ theorem exists_actSL_eq_slConjugation [Finite G] [Finite K]
   have hg' : descendAut 3 K (slConjugation 3 K g) = descendAut 3 K τ := hg
   have hρ : descendAut 3 K ((slConjugation 3 K g)⁻¹ * τ) = 1 := by
     rw [map_mul, map_inv, hg', inv_mul_cancel]
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) (n := 3)
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := 3)
     le_rfl
   have h1 : (slConjugation 3 K g)⁻¹ * τ = 1 := by
     apply KFacts.eq_one_of_forall_mul_inv_mem_center

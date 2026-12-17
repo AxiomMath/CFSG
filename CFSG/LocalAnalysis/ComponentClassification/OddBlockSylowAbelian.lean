@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockPairSylowOmega
 public import CFSG.LocalAnalysis.ComponentClassification.BlockReversedMutualEven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -33,7 +35,7 @@ theorem fixed_factor {G : Type*} [Group G] [Finite G]
   obtain ⟨factor, hfactor⟩ := htwo.nonempty_fixed_point_of_prime_not_dvd_card Index hodd.not_two_dvd_nat
   refine ⟨factor.val, factor.property, ?_⟩
   intro actor hactor
-  apply (CommutingComponentFamily.normalizer_iff_conjugate_eq _ actor).mpr
+  apply (mem_normalizer_iff_map_eq _ actor).mpr
   have hfixed := MulAction.mem_fixedPoints.mp hfactor (⟨actor, hactor⟩ : acting)
   exact congrArg Subtype.val hfixed
 
@@ -148,7 +150,7 @@ theorem forward {G : Type*} [Group G] [Finite G]
     rw [UniversalOrbitBlock.conjugate_conjugate, inv_mul_cancel, UniversalOrbitBlock.conjugate_one]
   rw [hfirstBack, hotherBack] at hpair
   have habJoin := (hpair restricted otherSylow).1
-  have habImage := BlockPairSylowOmega.abelian_of_le le_sup_left habJoin
+  have habImage := abelian_of_le le_sup_left habJoin
   rw [hrestricted] at habImage
   apply isMulCommutative_iff.mpr
   intro left right

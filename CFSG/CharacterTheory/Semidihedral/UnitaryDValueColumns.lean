@@ -33,7 +33,7 @@ theorem false_of_exceptional_columns (hpair : D.PrincipalPair) (h : ℕ) (hh : 3
   obtain ⟨ideal, hmax, hchar⟩ := exists_maximal_ideal_residue_three
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
-  obtain ⟨principal, hprincipal⟩ := exists_principal_label basis
+  obtain ⟨principal, hprincipal⟩ := Principal.FiveKernel.exists_principal_label basis
   obtain ⟨χ₁, ψ, hχ₁deg, hψdeg, hψx, hψodd⟩ := hpair basis
   set B := coefficientBlock basis (localizedComplexIntegerRing ideal) principal with hB
   set χ : basis.index → G → ℂ := fun c => (basis.representation c).character with hχ

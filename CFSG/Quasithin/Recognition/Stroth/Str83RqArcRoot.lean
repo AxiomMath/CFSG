@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqArc
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqRoot
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 

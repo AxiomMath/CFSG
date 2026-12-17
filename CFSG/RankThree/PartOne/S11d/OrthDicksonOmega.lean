@@ -62,3 +62,87 @@ theorem omegaGroup_le_orthDerived [Finite K] [CharP K 2] [FiniteDimensional K V]
   exact Subgroup.relIndex_eq_one.mp (by omega)
 
 end CFSG.RankThree.PartOne.FieldFix
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+open scoped commutatorElement
+open Module
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal (reflect reflect_conj regular_quadMinus toLinEquiv toLinEquiv_apply statedOmega_eq_comap)
+
+public theorem k328r3c_dickson {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V]
+    [FiniteDimensional K V] [CharP K 2] {Q : QuadraticForm K V}
+    (hQ : (polarBilin Q).Nondegenerate)
+    (hT : ∃ T : Submodule K V, finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
+    {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {a : V} (ha : Q a ≠ 0) :
+    g ∈ CFSG.RankThree.Classical2.orthDerived Q ∨
+      g * CFSG.ClassicalGroups.Orthogonal.reflect Q a ∈ CFSG.RankThree.Classical2.orthDerived Q := by
+  let _ : Invertible (Q a) := invertibleOfNonzero ha
+  have hr := TauCeti.QuadraticMap.reflection_mem_orthogonalGroup Q a
+  have hmul := CFSG.RankThree.OrthogonalInvolutions.natCast_finrank_commSpace_mul hQ hg hr
+  rw [CFSG.RankThree.OrthogonalInvolutions.finrank_commSpace_reflection hQ a, Nat.cast_one] at hmul
+  rw [CFSG.ClassicalGroups.Orthogonal.reflect_eq_reflection]
+  have hΩ := CFSG.RankThree.PartOne.FieldFix.omegaGroup_le_orthDerived hQ hT
+  by_cases hev : Even (finrank K (CFSG.RankThree.OrthogonalInvolutions.commSpace g))
+  · exact Or.inl (hΩ ⟨hg, hev⟩)
+  · refine Or.inr (hΩ ⟨mul_mem hg hr, ?_⟩)
+    rw [← ZMod.natCast_eq_zero_iff_even, hmul, ← Nat.cast_one, ← Nat.cast_add,
+      ZMod.natCast_eq_zero_iff_even, Nat.even_add_one]
+    exact hev
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open Subgroup
+open Module
+open QuadraticMap
+open CFSG.RankThree.Classical2 (orthDerived)
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem nm_mem_orthDerived_of_pow_eq_one {V : Type*} [AddCommGroup V] [Module K V]
+    [FiniteDimensional K V] {Q : QuadraticForm K V} (hQ : (polarBilin Q).Nondegenerate)
+    (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) {p : ℕ} (hodd : Odd p)
+    {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hgp : g ^ p = 1) :
+    g ∈ orthDerived Q := by
+  refine CFSG.RankThree.PartOne.FieldFix.omegaGroup_le_orthDerived hQ hT
+    (CFSG.RankThree.OrthogonalInvolutions.mem_omegaGroup.mpr ⟨hg, ?_⟩)
+  have h2 : ∀ z : Multiplicative (ZMod 2), z ^ 2 = 1 := by decide
+  have hz : CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ ⟨g, hg⟩ = 1 := by
+    have hzp : (CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ ⟨g, hg⟩) ^ p = 1 := by
+      rw [← map_pow]
+      have : (⟨g, hg⟩ : ↥(TauCeti.QuadraticMap.orthogonalGroup Q)) ^ p = 1 := Subtype.ext hgp
+      rw [this, map_one]
+    obtain ⟨k, hk⟩ := hodd
+    have : (CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ ⟨g, hg⟩) ^ (2 * k + 1) =
+        CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ ⟨g, hg⟩ := by
+      rw [pow_succ, pow_mul, h2, one_pow, one_mul]
+    rw [← this, ← hk]
+    exact hzp
+  rw [CFSG.RankThree.OrthogonalInvolutions.dicksonHom_apply, ← ofAdd_zero,
+    Multiplicative.ofAdd.injective.eq_iff, ZMod.natCast_eq_zero_iff_even] at hz
+  exact hz
+
+end CFSG.SeitzReduction.SymplecticPilot
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public theorem bmdual_finrank_commSpace_toLinEquiv {ι : Type} [Fintype ι] [DecidableEq ι]
+    (F : Type) [Field F] (A : GL ι F) :
+    Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace
+        (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι F A)) =
+      (((A : Matrix ι ι F) - 1)).rank := by
+  unfold CFSG.RankThree.OrthogonalInvolutions.commSpace
+  have h1 : ((CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι F A : (ι → F) ≃ₗ[F] (ι → F)) :
+      (ι → F) →ₗ[F] (ι → F)) = (A : Matrix ι ι F).mulVecLin := by
+    apply LinearMap.ext
+    intro v
+    exact CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply A v
+  have h2 : (A : Matrix ι ι F).mulVecLin - 1 =
+      ((A : Matrix ι ι F) - 1).mulVecLin := by
+    apply LinearMap.ext
+    intro v
+    simp
+  rw [h1, h2, Matrix.range_mulVecLin, Matrix.finrank_span_range_col]
+
+end CFSG.StandardType.ClassicalPosition

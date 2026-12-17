@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergBTNoninnerLocalCore
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenE7E8AllOrders
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -75,7 +77,7 @@ theorem even_E7_E8_noninner_prime_field_descent_and_local_core_trivial (τ : Tag
     rw [← hkσ, orderOf_one] at hσp
     exact hp.one_lt.ne hσp
   set T := fr ^ d with hTdef
-  have hT : ∀ c, T c = c ^ (2 ^ d) := ringAut_pow_apply_of_frobenius hfr d
+  have hT : ∀ c, T c = c ^ (2 ^ d) := pow_apply_eq_pow_of_frobenius hfr d
   have hTj : T ^ j = σ := by rw [hTdef, ← pow_mul, hkσ]
   have hTord : orderOf T = p := by
     rw [hTdef, orderOf_pow_of_dvd (by omega) (by rw [hord, ← hdp]; exact Dvd.intro p rfl), hord,
@@ -85,7 +87,7 @@ theorem even_E7_E8_noninner_prime_field_descent_and_local_core_trivial (τ : Tag
     rw [← hTj, ← pow_mul, pow_eq_self_of_mod_eq_one hTord (by rw [mul_comm]; exact hr)]
   have hβ : α' ^ r = MulAut.conj (((List.range r).map fun i =>
       (entrywiseAdjointAut τ σ ^ i) x).prod) * entrywiseAdjointAut τ T := by
-    rw [hxσ, conj_mul_pow, ← entrywiseAdjointAut_pow, hσr]
+    rw [hxσ, conj_mul_pow_aut, ← entrywiseAdjointAut_pow, hσr]
   have hβp : (MulAut.conj (((List.range r).map fun i =>
       (entrywiseAdjointAut τ σ ^ i) x).prod) * entrywiseAdjointAut τ T) ^ p = 1 := by
     rw [← hβ, ← pow_mul, mul_comm, pow_mul, hα'pow, one_pow]

@@ -1,29 +1,14 @@
 module
 
 public import CFSG.GroupTheory.WeirSylow.Symplectic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
 open CFSG.Open CFSG.GroupTheory.WeirSylow Module
-
-private theorem spBlock_exists_hom {G : Type*} [Group G] {H : Subgroup G} {g : G} (hg : g ∈ H)
-    {n : ℕ} [NeZero n] (hn : orderOf g = n) :
-    ∃ ρ : Multiplicative (ZMod n) →* H, Function.Injective ρ ∧
-      ∀ c, ((ρ c : H) : G) ∈ Subgroup.zpowers g := by
-  have hcard : Nat.card (Multiplicative (ZMod n)) = Nat.card (Subgroup.zpowers g) := by
-    rw [Nat.card_zpowers, hn, Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-  let e := mulEquivOfCyclicCardEq hcard
-  exact ⟨(Subgroup.inclusion (Subgroup.zpowers_le.2 hg)).comp e.toMonoidHom,
-    (Subgroup.inclusion_injective (Subgroup.zpowers_le.2 hg)).comp e.injective,
-    fun c => (e c).2⟩
-
-private theorem spBlock_conj_inv_of_mem {G : Type*} [Group G] {J g : G}
-    (hJ : J * g * J⁻¹ = g⁻¹) {x : G} (hx : x ∈ Subgroup.zpowers g) :
-    J * x * J⁻¹ = x⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← conj_zpow, hJ, inv_zpow]
 
 private theorem spBlock_fac (q f : ℕ) (hq : 0 < q) :
     (q ^ f + 1) * (q ^ f - 1) = q ^ (2 * f) - 1 := by
@@ -111,7 +96,7 @@ theorem exists_spBlock_split (K : Type) [Field K] {L : Type} [Field L] [Algebra 
   · show finrank K (L × L) = 2 * finrank K L
     rw [Module.finrank_prod, two_mul]
   · simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_inv]
-    exact spBlock_conj_inv_of_mem hJg (hrange c)
+    exact w16g_conj_inv_of_mem_zpowers hJg (hrange c)
 
 theorem exists_spBlock_aniso (K : Type) [Field K] [Fintype K] {L : Type} [Field L] [Algebra K L]
     [Finite L] {f : ℕ} (hf : 0 < f) (hfL : finrank K L = 2 * f) {m : ℕ} [NeZero m]
@@ -187,6 +172,6 @@ theorem exists_spBlock_aniso (K : Type) [Field K] [Fintype K] {L : Type} [Field 
     (by rw [orderOf_toModuleAut, hζ])
   refine ⟨S₀, ρ, ⟨Jlin, hJmem⟩, hS₀, rfl, hρ, fun c => Subtype.ext ?_⟩
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_inv]
-  exact spBlock_conj_inv_of_mem hJg (hrange c)
+  exact w16g_conj_inv_of_mem_zpowers hJg (hrange c)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure

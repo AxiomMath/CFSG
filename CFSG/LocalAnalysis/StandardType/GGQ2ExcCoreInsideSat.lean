@@ -37,7 +37,7 @@ private theorem rootChar_corootProd
     simp [rootChar]
   · intro x s hx ih hδ
     rw [Finset.prod_insert hx, Finset.prod_insert hx,
-      CFSG.LieType.Chevalley.rootChar_mul_tuple,
+      ClassicalInvolution.ModelFacts.Levi.rootChar_mul,
       ih (fun y hy => hδ y (Finset.mem_insert_of_mem hy))]
     congr 1
     rw [corootTupleHom_apply]
@@ -50,15 +50,6 @@ private theorem pow_three_zpow {G : Type*} [CommGroup G] {c : G} (hc : c ^ 3 = 1
   have h : (c ^ m) ^ ((3 : ℕ) : ℤ) = 1 := by
     rw [← zpow_mul, mul_comm, zpow_mul, h3, one_zpow]
   rwa [zpow_natCast] at h
-
-private theorem corootPair_neg_right_of_isRoot
-    {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    (v : Fin τ.rank → ℤ) :
-    corootPair β (-v) = -corootPair β v := by
-  rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.corootPair_eq_sum hβ (-v),
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.corootPair_eq_sum hβ v,
-    ← Finset.sum_neg_distrib]
-  exact Finset.sum_congr rfl fun i _ => by rw [Pi.neg_apply]; ring
 
 private theorem satWitness_corootPair_mul_eq
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
@@ -79,10 +70,10 @@ private theorem satWitness_corootPair_mul_eq
     intro j
     obtain ⟨l, hl | hl⟩ := d.exists_eq (Pi.single j 1) (IsRoot.basis j)
     · rw [hl]; exact hroot l
-    · rw [hl, corootPair_neg_right_of_isRoot (d.isRoot i)]
+    · rw [hl, LocalAnalysis.GLTheoremA.I167.exc_card_pos_odd_aux2 (d.isRoot i)]
       have hterm : ∀ a, w.n i a * corootPair (d.γ (w.b a)) (-(d.γ l))
           = -(w.n i a * corootPair (d.γ (w.b a)) (d.γ l)) := by
-        intro a; rw [corootPair_neg_right_of_isRoot (d.isRoot (w.b a))]; ring
+        intro a; rw [LocalAnalysis.GLTheoremA.I167.exc_card_pos_odd_aux2 (d.isRoot (w.b a))]; ring
       rw [Finset.sum_congr rfl (fun a _ => hterm a), Finset.sum_neg_distrib, ← hroot l]
       ring
   calc w.e * corootPair (d.γ i) v

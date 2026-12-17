@@ -52,7 +52,7 @@ theorem lieModel_map_plusAnisoPerp {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hm : 3 
     CFSG.Blueprint.LieModel D .POmegaMinus (m + 1) 2 f ∧ Group.IsSolvable (Outer D) := by
   subst hDe
   set ψ := LinearPilot.mapSymmMulEquiv e (plusAnisoPerp (K := K) m b c) with hψ
-  exact ⟨lieModel_of_mulEquiv ψ.symm (lieModel_plusAnisoPerp hKc hm hirr),
+  exact ⟨Blueprint.LieModel.of_mulEquiv ψ.symm (lieModel_plusAnisoPerp hKc hm hirr),
     isSolvable_outer_of_mulEquiv_minus (by omega) (LinearPilot.one_le_of_card_eq_two_pow hKc) hKc
       hirr (ψ.trans (plusAnisoPerpProjEquiv hm hirr))⟩
 

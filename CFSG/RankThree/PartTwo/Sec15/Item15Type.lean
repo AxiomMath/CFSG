@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS15Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec15
 section Generic
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-theorem pCore_two_le_pPrimeCore_three : CFSG.pCore 2 Y ≤ CFSG.pPrimeCore 3 Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_sSup ⟨CFSG.pCore_normal (p := 2) (G := Y), ?_⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := Y))
-  rw [hn]
-  exact Nat.Coprime.pow_right _ (by norm_num)
 
 theorem pPrimeCore_three_eq_pCore_two
     (h : CFSG.pPrimeCore 3 (Y ⧸ CFSG.pCore 2 Y) = ⊥) :
@@ -80,18 +74,10 @@ section Simple
 
 variable {K : Type*} [Group K]
 
-theorem center_eq_bot_of_isSimpleGroup (hK : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a) :
-    Subgroup.center K = ⊥ := by
-  rcases (inferInstance : (Subgroup.center K).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-
 theorem not_isTripleCover_of_isSimpleGroup (hK : IsSimpleGroup K)
     (hnab : ∃ a b : K, a * b ≠ b * a) {Y : Type*} [Group Y] : ¬ Sec4.IsTripleCover K Y := by
   rintro ⟨h3, -⟩
-  rw [center_eq_bot_of_isSimpleGroup hK hnab, Subgroup.card_bot] at h3
+  rw [sd_center_eq_bot_of_simple hK hnab, Subgroup.card_bot] at h3
   norm_num at h3
 
 theorem isEmpty_mulEquiv_prod_of_isSimpleGroup (hK : IsSimpleGroup K) {H₁ H₂ : Type*}
@@ -170,16 +156,6 @@ theorem img148_eq_bot_of_le {X : Subgroup G} (hX : X ≤ pPrimeCoreOf 3 Y) :
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact Subgroup.mem_subgroupOf.mpr (hX (Subgroup.mem_subgroupOf.mp hx))
 
-theorem img148_sup {X X' : Subgroup G} (hX : X ≤ Y ⊔ A) (hX' : X' ≤ Y ⊔ A) :
-    img148 A Y (X ⊔ X') = img148 A Y X ⊔ img148 A Y X' := by
-  unfold img148
-  rw [← Subgroup.map_sup]
-  congr 1
-  apply Subgroup.map_injective (Y ⊔ A).subtype_injective
-  rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hX, inf_eq_left.mpr hX',
-    inf_eq_left.mpr (sup_le hX hX')]
-
 theorem img148_comm (hAab : IsMulCommutative A) (x y : ↥(img148 A Y A)) : x * y = y * x := by
   obtain ⟨_, ⟨a, ha, rfl⟩⟩ := x
   obtain ⟨_, ⟨b, hb, rfl⟩⟩ := y
@@ -195,12 +171,6 @@ theorem img148_comm (hAab : IsMulCommutative A) (x y : ↥(img148 A Y A)) : x * 
 end Img
 
 section Transport
-
-theorem IsLThreeEpsAt.of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X') {p f : ℕ}
-    [Fact p.Prime] (h : IsLThreeEpsAt X p f) : IsLThreeEpsAt X' p f := by
-  rcases h with ⟨⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
-  · exact Or.inl ⟨e.symm.trans φ⟩
-  · exact Or.inr ⟨hq, ⟨e.symm.trans φ⟩⟩
 
 theorem isLThreeEpsAt_of_isoLThreePi {X : Type} [Group X] {p e : ℕ} [Fact p.Prime]
     (hq : 2 < p ^ e) (h : Sec4.IsoLThreePi X p e) : IsLThreeEpsAt X p e := by
@@ -247,7 +217,7 @@ theorem exists_lA_of_isSimpleGroup_img148 (h148 : Item148 A LB) {Y : Subgroup G}
       exact ⟨c', hc', L', hL', ⟨e.symm.trans φ⟩⟩
     · obtain ⟨φ⟩ := hφ
       exact (hA7.false (e.symm.trans φ)).elim
-    · exact (hL3 p f (IsLThreeEpsAt.of_mulEquiv e hL3')).elim
+    · exact (hL3 p f (Main148.isLThreeEpsAt_congr148 e hL3')).elim
     · exact (not_isTripleCover_of_isSimpleGroup hXs hXnab h3A6).elim
     · obtain ⟨φ⟩ := hφ
       exact (hA5.false (e.symm.trans φ)).elim
@@ -274,7 +244,7 @@ theorem exists_lA_of_isSimpleGroup_img148 (h148 : Item148 A LB) {Y : Subgroup G}
       calc 2 < 2 ^ 3 := by norm_num
         _ ≤ 2 ^ (3 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact (hL3 2 (3 * n) (IsLThreeEpsAt.of_mulEquiv e (isLThreeEpsAt_of_isoLThreePi hq hiso))).elim
+    exact (hL3 2 (3 * n) (Main148.isLThreeEpsAt_congr148 e (isLThreeEpsAt_of_isoLThreePi hq hiso))).elim
   ·
     obtain ⟨hφ, -⟩ := h6
     obtain ⟨φ⟩ := hφ
@@ -308,7 +278,7 @@ theorem exists_lA_of_isSimpleGroup_img148 (h148 : Item148 A LB) {Y : Subgroup G}
     have key : ∀ J : Subgroup G, J ≤ Y → img148 A Y J = ⊥ →
         ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Y (J ⊔ A)) p f → False := by
       intro J hJY hJ p f hZ
-      rw [img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
+      rw [Sec14.img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
       obtain ⟨a, b, hab⟩ := hPGL _ p f hZ
       exact hab (img148_comm hAab a b)
     rcases hbot with h | h

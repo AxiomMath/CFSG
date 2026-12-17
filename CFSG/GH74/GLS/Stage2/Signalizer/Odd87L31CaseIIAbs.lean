@@ -105,29 +105,4 @@ theorem l31c_exists_perfect {G : Type} [Group G] [Finite G] {J : Subgroup G}
     have : Group.IsPerfect ↥((perfectResidual ↥J).map J.subtype) := Group.IsPerfect.map J.subtype
     exact Group.IsPerfect.not_isSolvable _
 
-theorem l31c_zpowers_two {G : Type} [Group G] {z : G} (hzz : z * z = 1) {w : G}
-    (hw : w ∈ zpowers z) : w = 1 ∨ w = z := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hzz
-  rw [zpow_eq_zpow_emod m hz2]
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
-theorem l31c_isDihedral_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsDihedral B) : IsDihedral A := by
-  obtain ⟨m, k, hm, hk, ⟨e'⟩⟩ := h
-  exact ⟨m, k, hm, hk, ⟨e.trans e'⟩⟩
-
-theorem l31c_mem_conjMap_iff {G : Type} [Group G] (c : G) (K : Subgroup G) (y : G) :
-    y ∈ K.map (MulAut.conj c⁻¹).toMonoidHom ↔ ∃ x ∈ K, y = c⁻¹ * x * c := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, by simp⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, by simp⟩
-
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

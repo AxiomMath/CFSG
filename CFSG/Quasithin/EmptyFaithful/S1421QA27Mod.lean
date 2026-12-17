@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S63CD4A
 public import CFSG.LargeExtraspecial.S63CD4Iso
 public import CFSG.Quasithin.EmptyFaithful.S1421QA27Gen
+import Certificates.Kernel.S63K.I21111
 
 public section
 
@@ -12,15 +13,12 @@ namespace S1421QA27
 
 open CFSG.LargeExtraspecial.S63 CFSG.Open CFSG.LieType.BorelTits Subgroup
 
-theorem finite_trialityGroup8 : Finite ↥trialityGroup8 :=
-  Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
-
 section Aux
 
 
 theorem pCoreOf_centralizer_d4z_le :
     pCoreOf 2 (centralizer ({d4z} : Set ↥trialityGroup8)) ≤ d4Q := by
-  have hfin := finite_trialityGroup8
+  have hfin := CertificateChecks.KernelS63.I21111.finite_d4
   set P := centralizer ({d4z} : Set ↥trialityGroup8) with hP
   have hQP : d4Q ≤ P := d4Q_le_centralizer
   have hQ2 : IsPGroup 2 ↥d4Q := IsPGroup.of_card (n := 9) (by rw [card_d4Q]; norm_num)
@@ -66,7 +64,7 @@ theorem d4_irred_aux (K Q W : Subgroup ↥trialityGroup8) (hK : Nat.card ↥K = 
     (hQn : ∀ k ∈ K, ∀ q ∈ Q, k * q * k⁻¹ ∈ Q) (hQ : Nat.card ↥Q = 512) (hzW : d4z ∈ W)
     (hWQ : W ≤ Q) (hW : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W) :
     W = zpowers d4z ∨ W = Q := by
-  have hfin := finite_trialityGroup8
+  have hfin := CertificateChecks.KernelS63.I21111.finite_d4
   set P := centralizer ({d4z} : Set ↥trialityGroup8) with hP
   have hKP : K ≤ P := fun k hk => mem_centralizer_singleton_iff.mpr (hKz k hk)
   have hKeq : K = P :=
@@ -156,7 +154,7 @@ theorem d4_irred_of_card {Y : Type*} [Group Y] (e : Y ≃* ↥trialityGroup8) (K
     have hle : K.map e'.toMonoidHom ≤ centralizer ({d4t} : Set ↥trialityGroup8) := by
       intro k' hk'
       exact mem_centralizer_singleton_iff.mpr (he' ▸ hKz' k' hk')
-    have hfin := finite_trialityGroup8
+    have hfin := CertificateChecks.KernelS63.I21111.finite_d4
     have h1 := Subgroup.card_le_of_le hle
     have h2 := card_centralizer_d4t_le
     omega

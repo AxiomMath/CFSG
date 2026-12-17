@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.TcRes.MaskSound
 public import Certificates.Data.Kernel.TcRes.C3
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -301,7 +303,7 @@ theorem trecOK_iff (PGs LF : ℕ → ℕ) (a0 b0 e a b : ℕ) : trecOK PGs LF a0
     (CFSG.TcRes.TK.andB (Nat.beq a a0) (Nat.beq b b0)) (Nat.beq ((e >>> 16) &&& 63) 0) = true ↔ _
   rw [strictB_eq]
   cases h : Nat.beq ((e >>> 16) &&& 63) 0
-  · have h' := beq_eq_false.1 h
+  · have h' := beqF_iff.1 h
     simp only [andB_eq_true, blt_eq_true, h', false_and, ne_eq, not_false_eq_true,
       true_and, false_or]
   · have h' := beq_eq_true.1 h

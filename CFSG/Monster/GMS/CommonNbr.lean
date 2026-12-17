@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.GMS.Fi23LocalSlice
 public import CFSG.Monster.GMS.S37Four
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -29,7 +31,7 @@ theorem fi22_exists_commuting_pair :
   have hsq : (a * conjPt subRoot) * (a * conjPt subRoot) = 1 := by
     rw [← pow_two, ← orderOf_a_conjPt_sub]; exact pow_orderOf_eq_one _
   have hcomm : a * conjPt subRoot = conjPt subRoot * a :=
-    mul_comm_of_mul_self_eq_one (G := J) haa hqq hsq
+    mul_comm_of_mul_self_eq_one (X := J) haa hqq hsq
   refine ⟨⟨a, a_mem_D⟩, ⟨_, hq⟩, ?_, ?_⟩
   · intro h
     have h' : a = conjPt subRoot := Subtype.mk.inj h
@@ -120,7 +122,7 @@ theorem isConj_twoB_of_commuting_star
       (isTwoACls_of_mem_twoANbr htA hB (mem_twoANbr_of_mem_localClass I hG hb hx hbx ht hf))
       (isTwoACls_of_mem_twoANbr htA hB (mem_twoANbr_of_mem_localClass I hG hb hx hbx ht hf'))
       hc hne'.1 hne'.2
-  obtain ⟨g, hg, hcase⟩ := hB.tableV.cover (f * f') hfC' (orderOf_eq_two_of_mul_self hsq hne1) hnet
+  obtain ⟨g, hg, hcase⟩ := hB.tableV.cover (f * f') hfC' (orderOf_eq_two' hsq hne1) hnet
   have hgA : ∀ y, g * (f * f') * g⁻¹ = y → IsConj t y := fun y e => by
     rw [← e]
     exact (htA.symm.trans hA).trans (isConj_conj_self g (f * f'))

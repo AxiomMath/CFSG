@@ -207,7 +207,7 @@ theorem Ctx.sp_points_core (h34 : Stroth34Statement) (hRoot : Stroth310RootState
   have hperp := stroth310Perp_of_34 h34 G M Q Z B hc n t hs hnotQB
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   let D := hc.natCommData ht hchi.1 hchi.2
   have : Nonempty (Fin m ⊕ Fin m) := ⟨Sum.inl ⟨0, by omega⟩⟩
   obtain ⟨nn, γ, M₀, h, θ, hθ⟩ :=
@@ -254,7 +254,7 @@ theorem Ctx.sp_points_core (h34 : Stroth34Statement) (hRoot : Stroth310RootState
     refine map_subgroupOf_eq_LspGL_of_commFlag (N := hc.CN t) (L := LB M Q B) (B := B)
       (W := Vt M (LB M Q B) B Z t ⊓ QB B) φ hφ hker (fun x hx => hx.1) (le_Rt (LB M Q B) ht)
       ψ hψ hVR hZV hBV inf_le_left (le_inf hZV (hc.Z_le_QB).1)
-      (fun y hy => exists_mul_of_mem_sup (fun b hb z hz => by
+      (fun y hy => LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun b hb z hz => by
         have := hc.conj_Z_of_mem_Q (hc.le hb) hz
         calc b * z = (b * z * b⁻¹) * b := by group
           _ = z * b := by rw [this]) hy) hu0 hBiff hW (fun r => ?_)
@@ -264,7 +264,7 @@ theorem Ctx.sp_points_core (h34 : Stroth34Statement) (hRoot : Stroth310RootState
     obtain ⟨ĉ, hĉ, hĉC, b, hb, hne⟩ := hyp
     refine spForm_ne_zero_of_commData D φ hφ ψ hψ hVR hBV
       (fun b' hb' => (hBiff (secVec ψ b')).mp ⟨b', hb', rfl⟩) (fun c hcC => ?_) hĉ hĉC hb hne
-    obtain ⟨c₁, hc₁, z, hz, hcz⟩ := exists_mul_of_mem_sup (fun x hx z hz => by
+    obtain ⟨c₁, hc₁, z, hz, hcz⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun x hx z hz => by
       have := hc.conj_Z_of_mem_Q ((hc.conj_of_mem (hc.Rt_le_M t r.2)).le hx) hz
       calc x * z = (x * z * x⁻¹) * x := by group
         _ = z * x := by rw [this]) hcC

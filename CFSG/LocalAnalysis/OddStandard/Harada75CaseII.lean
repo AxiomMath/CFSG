@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Harada75Normal
 public import CFSG.LocalAnalysis.OddStandard.Harada75Dual
 public import CFSG.LocalAnalysis.OddStandard.Harada75Pres
+import CFSG.Shared.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -12,13 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {S : Type} [Group S]
-
-private theorem caseII_card_le_finset {G : Type} [Group G] [Finite G] (U : Subgroup G)
-    (F : Finset G) (hF : ∀ x ∈ U, x ∈ F) : Nat.card U ≤ F.card := by
-  have h1 : (U : Set G) ⊆ (F : Set G) := fun x hx => hF x hx
-  have h2 := Set.ncard_le_ncard h1 (Finset.finite_toSet F)
-  rw [Set.ncard_coe_finset] at h2
-  rwa [← Nat.card_coe_set_eq] at h2
 
 private theorem caseII_hCA [Finite S] {A E : Subgroup S} (h : Cfg S A E)
     (hcard : Nat.card ↥(A ⊓ E) = 2) {z : S} (hAE : ∀ x ∈ A ⊓ E, x = 1 ∨ x = z) {a : S}
@@ -159,7 +154,7 @@ theorem noE32_of_caseII {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S) {A E
   have hz2 : z * z = 1 := h.E_sq z hzE
   have hzA : z ∈ A := h.A_cent z fun a _ => (hzc a).symm
   have hAE : ∀ x ∈ A ⊓ E, x = 1 ∨ x = z :=
-    eq_one_or_eq_of_card_two hcard (u := z) (Subgroup.mem_inf.mpr ⟨hzA, hzE⟩) hz1
+    eq_one_or_eq_of_card_two hcard (g := z) (Subgroup.mem_inf.mpr ⟨hzA, hzE⟩) hz1
   have hAB : ∀ x : S, (x ∈ A ∧ x ∈ E) ↔ (x = 1 ∨ x = z) := by
     intro x
     constructor
@@ -179,7 +174,7 @@ theorem noE32_of_caseII {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S) {A E
   obtain ⟨f₁, hf₁A, hf₁1, hf₁z⟩ : ∃ f₁ ∈ A, f₁ ≠ 1 ∧ f₁ ≠ z := by
     by_contra hne
     push Not at hne
-    have hle := caseII_card_le_finset A ({1, z} : Finset S) (by
+    have hle := dual_card_le_finset A ({1, z} : Finset S) (by
       intro x hx
       by_cases hx1 : x = 1
       · simp [hx1]
@@ -191,7 +186,7 @@ theorem noE32_of_caseII {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S) {A E
       ∃ f₂ ∈ A, f₂ ≠ 1 ∧ f₂ ≠ z ∧ f₂ ≠ f₁ ∧ f₂ ≠ f₁ * z := by
     by_contra hne
     push Not at hne
-    have hle := caseII_card_le_finset A ({1, z, f₁, f₁ * z} : Finset S) (by
+    have hle := dual_card_le_finset A ({1, z, f₁, f₁ * z} : Finset S) (by
       intro x hx
       by_cases hx1 : x = 1
       · simp [hx1]

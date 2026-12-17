@@ -48,52 +48,6 @@ open scoped MatrixGroups
 
 universe u
 
-/-- `L` normalizes `N` when `N` is normal in `L`. -/
-private theorem le_normalizer_of_isNormalIn_local
-    {G : Type u} [Group G]
-    {L N : Subgroup G} (hN : IsNormalIn N L) :
-    L ≤ Subgroup.normalizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact hN.2 x hx y hy
-  · intro hy
-    have hxinv : x⁻¹ ∈ L := L.inv_mem hx
-    have h := hN.2 x⁻¹ hxinv (x * y * x⁻¹) hy
-    simpa [mul_assoc] using h
-
-/-- The Fitting subgroup of a subgroup is normal in that subgroup. -/
-private theorem fittingSubgroupOf_isNormalIn_local
-    {G : Type u} [Group G] (A : Subgroup G) :
-    IsNormalIn (fittingSubgroupOf (G := G) A) A := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
-    rw [← hfx]
-    change (f : G) ∈ A
-    simp
-  · intro h hh k hk
-    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
-    rw [← hfk]
-    have hconj : (⟨h, hh⟩ : ↥A) * f * (⟨h, hh⟩ : ↥A)⁻¹ ∈ fittingSubgroup (↥A) := by
-      exact (fittingSubgroup_normal (G := ↥A)).conj_mem (n := f) hf (g := ⟨h, hh⟩)
-    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥A) * f * (⟨h, hh⟩ : ↥A)⁻¹, hconj, ?_⟩
-    rw [hfk]
-    simp
-    exact hfk
-
-/-- The Fitting subgroup of a subgroup is nilpotent (as an ambient
-subgroup). -/
-private theorem fittingSubgroupOf_isNilpotent_local
-    {G : Type u} [Group G] [Finite G] (H : Subgroup G) :
-    Group.IsNilpotent (↥(fittingSubgroupOf H)) := by
-  change Group.IsNilpotent (↥((fittingSubgroup (↥H)).map H.subtype))
-  have : Group.IsNilpotent (fittingSubgroup (↥H)) := by infer_instance
-  exact Group.nilpotent_of_mulEquiv
-    (Subgroup.equivMapOfInjective (fittingSubgroup (↥H)) H.subtype H.subtype_injective)
-
 /-- The Fitting subgroup of a subgroup of `PΓL₂(K)` containing the canonical
 `PSL₂(K)` layer is trivial. -/
 private theorem pGammaL2_fittingSubgroup_eq_bot_of_contains_psl
@@ -121,7 +75,7 @@ private theorem pGammaL2_fittingSubgroup_eq_bot_of_contains_psl
   let F : Subgroup (PGammaL2 K) := fittingSubgroupOf A
   let L : Subgroup (PGammaL2 K) := pGammaL2PSLRange K
   let : L.Normal := pGammaL2PSLRange_normal K hK hcard
-  have hFnormA : IsNormalIn F A := fittingSubgroupOf_isNormalIn_local A
+  have hFnormA : IsNormalIn F A := fittingSubgroupOf_isNormalIn A
   have hFnil : Group.IsNilpotent (↥F) := fittingSubgroupOf_isNilpotent_local A
   have hFleA : F ≤ A := hFnormA.1
   -- `F ∩ L = ⊥`: a normal nilpotent subgroup of the simple layer is trivial

@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEndCfg
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltY
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltStab
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -116,14 +118,8 @@ section Invol
 
 variable {n : ℕ} {a b c d : Fin n}
 
-private theorem altIH_sign (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin n) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  rfl
-
 private def altIHt (hab : a ≠ b) (hcd : c ≠ d) : alternatingGroup (Fin n) :=
-  ⟨Equiv.swap a b * Equiv.swap c d, altIH_sign hab hcd⟩
+  ⟨Equiv.swap a b * Equiv.swap c d, swap_mul_swap_mem hab hcd⟩
 
 private theorem altIHt_coe (hab : a ≠ b) (hcd : c ≠ d) :
     (altIHt hab hcd : Equiv.Perm (Fin n)) = Equiv.swap a b * Equiv.swap c d := rfl
@@ -154,13 +150,6 @@ private theorem altIHt_ne_one (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c) (h
   rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hac had, Equiv.swap_apply_left] at h1
   exact hab h1.symm
 
-private theorem altIH_comm_swap {σ : Equiv.Perm (Fin n)} (ha : σ a = a) (hb : σ b = b) :
-    σ * Equiv.swap a b = Equiv.swap a b * σ := by
-  have h := Equiv.swap_apply_apply σ a b
-  rw [ha, hb] at h
-  calc σ * Equiv.swap a b = (σ * Equiv.swap a b * σ⁻¹) * σ := by group
-    _ = Equiv.swap a b * σ := by rw [← h]
-
 private theorem altIHt_comm (hab : a ≠ b) (hcd : c ≠ d) {σ : alternatingGroup (Fin n)}
     (hσ : σ ∈ altStabilizer n {a, b, c, d}) : σ * altIHt hab hcd = altIHt hab hcd * σ := by
   rw [mem_altStabilizer_iff] at hσ
@@ -171,7 +160,7 @@ private theorem altIHt_comm (hab : a ≠ b) (hcd : c ≠ d) {σ : alternatingGro
   apply Subtype.ext
   show (σ : Equiv.Perm (Fin n)) * (Equiv.swap a b * Equiv.swap c d) =
     (Equiv.swap a b * Equiv.swap c d) * (σ : Equiv.Perm (Fin n))
-  rw [← mul_assoc, altIH_comm_swap ha hb, mul_assoc, altIH_comm_swap hc hd, mul_assoc]
+  rw [← mul_assoc, cbz_comm_swap ha hb, mul_assoc, cbz_comm_swap hc hd, mul_assoc]
 
 end Invol
 
@@ -348,11 +337,6 @@ private theorem altIHK_card (hcd : c ≠ d) (hn : 7 ≤ n) :
 
 end Transport
 
-private theorem altIH_isKGroup {V : Type} [CommGroup V] {G K : Subgroup (MulAut V)}
-    (hG : CFSG.IsKGroup ↥G) (hKG : K ≤ G) : CFSG.IsKGroup ↥K :=
-  isKGroup_of_surjective (isKGroup_subgroup hG (K.subgroupOf G))
-    (Subgroup.subgroupOfEquivOfLe hKG).toMonoidHom (Subgroup.subgroupOfEquivOfLe hKG).surjective
-
 theorem EndCfg4.natSection_stab_two {V : Type} [CommGroup V] [Finite V]
     {G T Y : Subgroup (MulAut V)} (h : EndCfg4 G T Y) (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ}
     (hm : 7 ≤ m) (hodd : Odd m) (hY : YAlt Y m) {L : Subgroup (MulAut V)} (hLG : L ≤ G)
@@ -405,7 +389,7 @@ theorem EndCfg4.natSection_stab_two {V : Type} [CommGroup V] [Finite V]
   have hsmaller : Smaller (altIHG θ c d) G :=
     Or.inl (lt_of_lt_of_le (Subgroup.card_lt_of_lt hlt) (Subgroup.card_le_of_le hLG))
   obtain ⟨X, hYX, hXGs, hXsub, hcases⟩ :=
-    h.ih V hV (altIHG θ c d) hsmaller (altIH_isKGroup h.kgroup hGsG) _ Y hadm
+    h.ih V hV (altIHG θ c d) hsmaller (cbvIsKGroup h.kgroup hGsG) _ Y hadm
   have hYnt : Nontrivial ↥Y := by
     have : Nontrivial (alternatingGroup (Fin m)) :=
       alternatingGroup.nontrivial_of_three_le_card (by simp; omega)

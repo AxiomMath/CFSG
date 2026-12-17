@@ -4,15 +4,13 @@ public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveChart
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveAdjoin
 import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveForm
 import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveModelHyp
+import CFSG.Shared.OddTranspositions.PartThree.Twelve.TenFiveMultQuad
 
 public section
 
 namespace CFSG.OddTranspositions.PartThree
 
 open CFSG.Timmesfeld.Bridge Matrix
-
-private lemma FiveAdjoin.a_ne_zero {k : ℕ} {ε π : Bool} (A : FiveAdjoin k ε π) : A.a ≠ 0 :=
-  fun h => A.sign_a.1 (by rw [h]; simp [fiveForm])
 
 theorem FiveAdjoin.exists_j_eq {k : ℕ} {ε π : Bool} (A : FiveAdjoin k ε π)
     {w : Fin (k + 2) → ZMod 5} (hw : fiveForm (k + 1) (ε == π) w A.a = 0) : ∃ x, A.j x = w := by

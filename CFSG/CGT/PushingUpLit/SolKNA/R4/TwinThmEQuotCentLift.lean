@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEQuotCentConj
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWQuotCentPf
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,10 +25,6 @@ section QuotCentLift
 variable {r : ℕ} {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
 
-theorem quotCent_inf_sylow_eq {S : Sylow 2 G} {M R' : Subgroup G} (hR' : IsSylow2In R' M)
-    (hR'S : R' ≤ (S : Subgroup G)) : M ⊓ (S : Subgroup G) = R' :=
-  hR'.eq_of_le (S.isPGroup.to_le inf_le_right) inf_le_left (le_inf hR'.1 hR'S)
-
 theorem MinCex.quotCent_sup_inf_eq_bot (c : MinCex r Ω K S R W H) (hN2 : IsPGroup 2 ↥N)
     (hNc : N ≤ Subgroup.center G) (hmeet : ∀ J ∈ Ω, J ⊓ N = ⊥) {M J R₁ R₂ : Subgroup G}
     (hM : M ∈ dstarComp Ω K) (hJ : J ∈ KPerp Ω M) (hR₁ : R₁ ∈ RSet Ω) (hR₁M : R₁ ≤ M)
@@ -36,7 +33,7 @@ theorem MinCex.quotCent_sup_inf_eq_bot (c : MinCex r Ω K S R W H) (hN2 : IsPGro
   by_contra hne
   have hΩ := c.stand.hyp
   have hMΩ : M ∈ Ω := quotCent_mem_of_mem_dstarComp c.stand.mem hM
-  obtain ⟨e, he, he1, he2⟩ := AscE186.exists_involution_of_ne_bot (hN2.to_le inf_le_right) hne
+  obtain ⟨e, he, he1, he2⟩ := exists_involution_of_isPGroup (hN2.to_le inf_le_right) hne
   have hcen : ∀ g : G, g * e = e * g := Subgroup.mem_center_iff.mp (hNc he.2)
   obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution hΩ hMΩ
   rcases hJ with hJM | hJn
@@ -121,10 +118,10 @@ theorem MinCex.quotCent_exists_lift (c : MinCex r Ω K S R W H)
     rwa [hbot, Subgroup.mem_bot] at h
   have hyW : y ∈ W := by
     rcases hcomm with hcm | hR₂R₁
-    · obtain ⟨a, ha, b, hb, hyab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcm hy
+    · obtain ⟨a, ha, b, hb, hyab⟩ := ModelFacts.TG3.mem_sup_of_commutes hcm hy
       have hUR₁ : M ⊓ W ≤ R₁ := fun x hx => by
         have : x ∈ M ⊓ (S : Subgroup G) := ⟨hx.1, hWS hx.2⟩
-        rwa [quotCent_inf_sylow_eq hR₁syl hR₁S] at this
+        rwa [TwinThmEW.inf_sylow_eq hR₁syl hR₁S] at this
       have hacomm : ∀ x ∈ M ⊓ W, a * x = x * a := by
         intro x hx
         have h1 := hycomm x hx.2
@@ -142,7 +139,7 @@ theorem MinCex.quotCent_exists_lift (c : MinCex r Ω K S R W H)
       have hJW : J ⊓ W ∈ USet Ω := inf_W_mem_USet' hΩ hWmem hWS hJΩ hR₂ hR₂J hR₂S
       have hUR₂ : J ⊓ W ≤ R₂ := fun x hx => by
         have : x ∈ J ⊓ (S : Subgroup G) := ⟨hx.1, hWS hx.2⟩
-        rwa [quotCent_inf_sylow_eq hR₂syl hR₂S] at this
+        rwa [TwinThmEW.inf_sylow_eq hR₂syl hR₂S] at this
       have hbcomm : ∀ x ∈ J ⊓ W, b * x = x * b := by
         intro x hx
         have h1 := hycomm x hx.2

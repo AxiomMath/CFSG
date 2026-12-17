@@ -19,16 +19,12 @@ section B56QS
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem commV_bot' : commV (⊥ : Subgroup (MulAut W)) = ⊥ :=
-  CFSG.Quasithin.LRed10.commV_bot
-
-omit [Finite W] in
 theorem sub_central_or_eq {G A : Subgroup (MulAut W)} (hq : CFSG.IsQuasisimple ↥G) (hAG : A ≤ G)
     (hn : G ≤ Subgroup.normalizer (A : Set (MulAut W))) :
     (∀ a ∈ A, ∀ g ∈ G, a * g = g * a) ∨ A = G := by
   have hN : (A.subgroupOf G).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hAG).mpr hn
-  rcases qs_normal_le_center_or_top hq (A.subgroupOf G) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (A.subgroupOf G) with h | h
   · left
     intro a ha g hg
     have := Subgroup.mem_center_iff.mp (h (show (⟨a, hAG ha⟩ : ↥G) ∈ A.subgroupOf G from ha))

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BWc
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62Coord
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,7 +11,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62B
 
 open CFSG CFSG.Open CFSG.LocalCores Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC.Lemma213 (cjComp)
-open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62 (mem_normalizer_of_conj_mem)
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P : Subgroup Y} {x z : Y}
 
@@ -117,7 +117,7 @@ theorem Cfg.moved_family (h : Cfg p P x z)
       · intro a b ha hb
         rw [show g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) by group]
         exact mul_mem ha hb
-    exact fun g hg => mem_normalizer_of_conj_mem (hconj g hg)
+    exact fun g hg => mem_normalizer_of_forall_conj_mem (hconj g hg)
   · calc p ^ Nat.card (Moved P) = ∏ i, Nat.card (U i) := hprod.symm
       _ ≤ Nat.card (⨆ i, U i : Subgroup Y) * ∏ i, Nat.card (centralPart (K i) (U i)) := hE2
       _ = Nat.card (⨆ i, U i : Subgroup Y) := by rw [hprod1, mul_one]

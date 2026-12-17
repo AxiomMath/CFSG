@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RU419Odd
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LRowL2ON
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusOrders
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
 
 public section
 
@@ -32,7 +35,7 @@ theorem noCfgU419_of_j4_arith [Finite X] {M : ℕ} (hM : Nat.card X ∣ M) (h19 
   have hm := hc.odd
   rcases (show m = 3 ∨ m = 5 ∨ m = 7 ∨ 9 ≤ m by obtain ⟨j, rfl⟩ := hm; have := hc.one_lt; omega)
     with rfl | rfl | rfl | h9
-  · rw [Item419Res3.card_projSU_three_two_three] at hd
+  · rw [PGLModel.card_projSU_three_eight] at hd
     exact h19 ((show (19 : ℕ) ∣ 5515776 by norm_num).trans hd)
   · exact h331 (dvd_card_projSU_three_two_five.trans hd)
   · exact h127 (dvd_card_projSU_three_two_seven.trans hd)
@@ -63,7 +66,7 @@ theorem rowsU419One : RowsU419One := by
     set F := GaloisField 3 e with hF
     have hcard : Nat.card F = 3 ^ e := GaloisField.card 3 e (by omega)
     rcases (show e = 1 ∨ 2 ≤ e by omega) with rfl | he2
-    · have hc := RonanK432.card_psl2_mul_gcd F
+    · have hc := Item434RowsProof.SeitzL2.card_psl2_mul_gcd F
       rw [hcard] at hc
       norm_num at hc
       refine noCfgU419_of_two_pow_nine (M := 24) ?_ (by decide)
@@ -80,7 +83,7 @@ theorem rowsU419One : RowsU419One := by
       intro α Y m hc
       have := hc.isPerfect
       obtain ⟨π, hπ, hker⟩ := hc.cover
-      exact Ronan148L.rowU3_L2char3 hs (Census.exists_ne_of_isQuasisimple hq)
+      exact Ronan148L.rowU3_L2char3 hs (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
         (φ.trans (projSLEquivPSL F)) hc.pow_three hc.ne_one hc.le_autFix hc.isSubnormal hc.odd
         hc.one_lt π hπ hker
   · exact noCfgU419_projSL_two hp3 φ
@@ -89,7 +92,7 @@ theorem noCfgU419_on : NoCfgU419 (Blueprint.NativeSporadic.Carrier .ONan) := by
   have : Finite (Blueprint.NativeSporadic.Carrier .ONan) :=
     Nat.finite_of_card_ne_zero (by
       show Nat.card Blueprint.NativeSporadic.ON ≠ 0
-      rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+      rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   have hs : IsSimpleGroup (Blueprint.NativeSporadic.Carrier .ONan) :=
     CFSG.Sporadic.ON.isSimpleGroup_ON
   intro α Y m hc
@@ -150,13 +153,13 @@ theorem rowsU419Five : RowsU419Five := by
     · have : Finite (Blueprint.NativeSporadic.Carrier .ONan) :=
         Nat.finite_of_card_ne_zero (by
           show Nat.card Blueprint.NativeSporadic.ON ≠ 0
-          rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+          rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
       have : Nontrivial (Blueprint.NativeSporadic.Carrier .ONan) := by
         rw [← Finite.one_lt_card_iff_nontrivial]
         show 1 < Nat.card Blueprint.NativeSporadic.ON
-        rw [CFSG.Sporadic.ON.card_ON]; norm_num
+        rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num
       have hQ : Subgroup.center (Blueprint.NativeSporadic.Carrier .ONan) = ⊥ :=
-        RonanK429.center_eq_bot_of_isSimpleGroup CFSG.Sporadic.ON.isSimpleGroup_ON
+        center_eq_bot_of_simple' CFSG.Sporadic.ON.isSimpleGroup_ON
           (exists_ne_of_isExtOf hq hext)
       exact noCfgU419_of_isExtOf hq hext hQ noCfgU419_on
 

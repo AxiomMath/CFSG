@@ -38,9 +38,9 @@ theorem kernelRootWitness_G2
   have hlen : g2SignReps.length = 2 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact WitCert.kernelRootWitness_of_check g2Certificate_check g2WitCert0_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.g2Certificate_check g2WitCert0_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check g2Certificate_check g2WitCert1_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.g2Certificate_check g2WitCert1_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
 
 end CFSG.LieType.Chevalley

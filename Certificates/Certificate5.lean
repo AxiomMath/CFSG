@@ -1,6 +1,10 @@
 module
 
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Tactic.Echelon.Zsqrtd
 import Mathlib.Tactic.Inclusion.Extension.Core.Core
@@ -25,16 +29,5 @@ public section
 open Equiv
 
 namespace Certificates
-
-open Equiv in
-theorem certificate5 :
-      ∀ t : Equiv.Perm (Fin 4), t.support.card = 4 → t ^ 2 ≠ 1 →
-        ∃ u v : Equiv.Perm (Fin 4),
-          u.support.card = 4 ∧ u ^ 2 ≠ 1 ∧
-          v.support.card = 4 ∧ v ^ 2 ≠ 1 ∧
-            (t * u * v).support.card = 2 := by
-  intro t ht ht2
-  revert t ht ht2
-  decide +kernel
 
 end Certificates

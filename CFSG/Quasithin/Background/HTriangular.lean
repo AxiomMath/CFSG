@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HTriPermute
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherInvariant
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 

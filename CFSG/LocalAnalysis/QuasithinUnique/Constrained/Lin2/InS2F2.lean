@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InData
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2E1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -75,10 +78,10 @@ theorem comm_x_t_mem_R1 : x₀ * t * x₀⁻¹ * t⁻¹ ∈ AppE.R1 S L := by
 
 theorem conjR_conjR_x_t :
     conjR (conjR (blockU L) x₀) t = conjR (blockU (conjR L t)) x₀ := by
-  rw [DoubleA3.blockU_conjR, conjR_conjR, conjR_conjR]
+  rw [YG.DoubleA3.blockU_conjR, conjR_conjR, conjR_conjR]
   have hc := O.comm_x_t_mem_R1
   have hcN : x₀ * t * x₀⁻¹ * t⁻¹ ∈ Subgroup.normalizer (blockU L : Set G) :=
-    mem_normalizer_blockU_of (conjR_eq_self_iff.1 (AppE.mem_R1_iff.1 hc).2)
+    C1.mem_normalizer_blockU (conjR_eq_self_iff.1 (AppE.mem_R1_iff.1 hc).2)
   have e : x₀ * t = (x₀ * t * x₀⁻¹ * t⁻¹) * (t * x₀) := by group
   rw [e, ← conjR_conjR, conjR_eq_of_mem_normalizer hcN]
 
@@ -103,7 +106,7 @@ theorem UT3_R₁ : UT3 (thompsonJ S ⊓ L) (blockU L) (conjR (blockU L) x₀) W 
       have hNQ : (baum S ⊓ Subgroup.centralizer (blockU L : Set G)) ≤
           Subgroup.normalizer ((conjSubgroup (blockU L) x₀ : Subgroup G) : Set G) :=
         inf_le_left.trans (rk.B_le_normU_conj hxN)
-      obtain ⟨u', hu', q', hq', hr⟩ := (mem_sup_iff_of_le_normalizer hNQ).1 hrB
+      obtain ⟨u', hu', q', hq', hr⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hNQ).1 hrB
       have hu'L : u' ∈ L := (hU'R₁ hu').2
       have hq'L : q' ∈ L := by
         have : u'⁻¹ * r ∈ L := L.mul_mem (L.inv_mem hu'L) hrL
@@ -113,9 +116,9 @@ theorem UT3_R₁ : UT3 (thompsonJ S ⊓ L) (blockU L) (conjR (blockU L) x₀) W 
           Subgroup.centralizer (L : Set G)) := kf.Q_eq ▸ hq'
       have hNE : ((baum S ⊓ Subgroup.centralizer (blockU L : Set G)) ⊓
           Subgroup.centralizer (L : Set G)) ≤ Subgroup.normalizer (blockU L : Set G) := by
-        refine le_normalizer_of_commute fun a ha b hb => ?_
+        refine le_normalizer_of_elementwise_commute fun a ha b hb => ?_
         exact Subgroup.mem_centralizer_iff.1 hb.2 a (blockU_le L ha)
-      obtain ⟨u, hu, c, hc, hq⟩ := (mem_sup_iff_of_le_normalizer hNE).1 hq''
+      obtain ⟨u, hu, c, hc, hq⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hNE).1 hq''
       have hcL : c ∈ L := by
         have : u⁻¹ * q' ∈ L := L.mul_mem (L.inv_mem (blockU_le L hu)) hq'L
         rw [hq] at this
@@ -159,7 +162,7 @@ theorem UT3_R₂ : UT3 (thompsonJ S ⊓ conjR L t) (blockU (conjR L t))
   have h := O.UT3_R₁.conj t
   have e1 : conjR (thompsonJ S ⊓ L) t = thompsonJ S ⊓ conjR L t := by
     rw [conjR_inf, thompsonJ_normalized (Subgroup.le_normalizer O.base.ht)]
-  have e2 : conjR (blockU L) t = blockU (conjR L t) := (DoubleA3.blockU_conjR L t).symm
+  have e2 : conjR (blockU L) t = blockU (conjR L t) := (YG.DoubleA3.blockU_conjR L t).symm
   rw [e1, O.conjR_conjR_x_t, e2] at h
   exact h
 

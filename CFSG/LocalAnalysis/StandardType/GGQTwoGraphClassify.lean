@@ -2,27 +2,20 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphClassD
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphClassE
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
 namespace CFSG.StandardType
 
-private lemma ggQ2g_D_offdiag {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
-    CartanMatrix.D m i j = -1 ∨ CartanMatrix.D m i j = 0 := by
-  rw [CartanMatrix.D, Matrix.of_apply]
-  simp only [hij, ite_false]
-  split_ifs <;> omega
-
 private lemma ggQ2g_D_tail {m : ℕ} (hm : 5 ≤ m) (j : Fin m) (hj : j.val ≠ 0) :
-    CartanMatrix.D m ⟨0, by omega⟩ j ≠ 0 ↔ j.val = 1 := by
-  have hne : (⟨0, by omega⟩ : Fin m) ≠ j := fun h => hj (by rw [← h])
-  rw [CartanMatrix.D, Matrix.of_apply]
-  simp only [hne, ite_false]
+    (CartanMatrix.D m).submatrix Fin.rev Fin.rev ⟨0, by omega⟩ j ≠ 0 ↔ j.val = 1 := by
+  rw [D_apply']
   split_ifs <;> simp_all <;> omega
 
 private theorem ggQ2g_coxeter_of_D {ι : Type} (M : CoxeterMatrix ι) (C : Matrix ι ι ℤ)
     (hC : GGIntCartan M C) {n : ℕ} (e : Fin n ≃ ι)
-    (he : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j) :
+    (he : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j) :
     M = (ggCoxeterMatrixD n).reindex e := by
   ext a b
   obtain ⟨i, rfl⟩ := e.surjective a
@@ -33,8 +26,8 @@ private theorem ggQ2g_coxeter_of_D {ι : Type} (M : CoxeterMatrix ι) (C : Matri
     simp
   · rw [ite_eq_right hij]
     have hne : e i ≠ e j := fun h => hij (e.injective h)
-    have h1 := he i j
-    have h2 := he j i
+    have h1 : C (e i) (e j) = CartanMatrix.D n i.rev j.rev := he i j
+    have h2 : C (e j) (e i) = CartanMatrix.D n j.rev i.rev := he j i
     have hij' := ggQ2g_D_offdiag hij
     have hji' := ggQ2g_D_offdiag (Ne.symm hij)
     rcases hC.2 (e i) (e j) hne with ⟨hm, hc, -⟩ | ⟨hm, hc, -⟩ | ⟨hm, hp, hn1, hn2⟩ |
@@ -55,9 +48,9 @@ private theorem ggQ2g_coxeter_of_D {ι : Type} (M : CoxeterMatrix ι) (C : Matri
 theorem ggQ2g_classify {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e₀ c : D.ι) (hce : c ≠ e₀)
     (hcl : ∃! d, d ≠ c ∧ D.cartan c d ≠ 0) {k : ℕ} (hk : 2 ≤ k)
     (f : Fin (2 * k) ≃ {i // i ≠ e₀})
-    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D (2 * k) i j) :
+    (hf : ∀ i j, D.cartan (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) :
     (∃ e : Fin (2 * k + 1) ≃ D.ι,
-        (∀ i j, D.cartan (e i) (e j) = CartanMatrix.D (2 * k + 1) i j) ∧
+        (∀ i j, D.cartan (e i) (e j) = (CartanMatrix.D (2 * k + 1)).submatrix Fin.rev Fin.rev i j) ∧
         D.coxeter = (ggCoxeterMatrixD (2 * k + 1)).reindex e ∧
         e₀ = e ⟨0, by omega⟩ ∧ (c = e ⟨2 * k - 1, by omega⟩ ∨ c = e ⟨2 * k, by omega⟩)) ∨
     (k = 3 ∧ ∃ e : Fin 7 ≃ D.ι, (∀ i j, D.cartan (e i) (e j) = CartanMatrix.E 7 i j) ∧
@@ -88,7 +81,7 @@ theorem ggQ2g_classify {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e₀ c : D.ι) 
 theorem ggQ2g_leaf_of_D {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e₀ c : D.ι) (hce : c ≠ e₀)
     (hcl : ∃! d, d ≠ c ∧ D.cartan c d ≠ 0) {k : ℕ} (hk : 2 ≤ k)
     (f : Fin (2 * k) ≃ {i // i ≠ e₀})
-    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D (2 * k) i j) :
+    (hf : ∀ i j, D.cartan (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) :
     ∃! d, d ≠ e₀ ∧ D.cartan e₀ d ≠ 0 := by
   rcases ggQ2g_classify D e₀ c hce hcl hk f hf with
     ⟨e, hecart, -, he0, -⟩ | ⟨-, e, hecart, he0, -⟩

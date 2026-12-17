@@ -11,9 +11,6 @@ open CFSG.KC.Ord
 section
 variable {RB : Nat → Nat} {mul : Nat → Nat → Nat} {ONE L : Nat}
 
-theorem strictN_eqF (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem andB_ble_blt (lo i hi : Nat) :
     andB (Nat.ble lo i) (Nat.blt i hi) = decide (lo ≤ i ∧ i < hi) := by
   have e1 : Nat.ble lo i = decide (lo ≤ i) := Bool.eq_iff_iff.2 (by simp [Nat.ble_eq])
@@ -31,7 +28,7 @@ theorem andB_ble_blt (lo i hi : Nat) :
 theorem segProd_cons (lo hi : Nat) (x : Nat × Bool) (l : List (Nat × Bool)) (i acc : Nat) :
     segProd RB mul ONE L lo hi (x :: l) i acc =
       segProd RB mul ONE L lo hi l (i + 1) (segStep RB mul ONE L lo hi i x acc) :=
-  strictN_eqF _ _
+  KS.Ord.strictN_eqO _ _
 
 theorem segStep_out {lo hi i : Nat} (h : ¬(lo ≤ i ∧ i < hi)) (x : Nat × Bool) (acc : Nat) :
     segStep RB mul ONE L lo hi i x acc = acc := by

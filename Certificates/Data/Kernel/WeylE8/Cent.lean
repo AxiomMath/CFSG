@@ -62,3 +62,9 @@ open CFSG.KC.Enum CFSG.KS
 end CFSG.KLC.E8
 
 end
+
+namespace CFSG.KLC.E8
+
+public theorem notB'_eq (b : Bool) : notB' b = !b := by cases b <;> rfl
+
+end CFSG.KLC.E8

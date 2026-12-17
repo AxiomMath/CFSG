@@ -14,9 +14,6 @@ section Fix
 
 variable {W : Type} [CommGroup W]
 
-theorem fixV_anti {X Y : Subgroup (MulAut W)} (h : X ≤ Y) : fixV Y ≤ fixV X :=
-  fun _ hv x hx => hv x (h hx)
-
 theorem mem_fixV_closure {S : Set (MulAut W)} {v : W} :
     v ∈ fixV (Subgroup.closure S) ↔ ∀ s ∈ S, s v = v := by
   constructor
@@ -31,19 +28,6 @@ theorem mem_fixV_closure {S : Set (MulAut W)} {v : W} :
       calc a⁻¹ v = a⁻¹ (a v) := by rw [ha]
         _ = v := by simp
 
-theorem mem_fixV_zpowers {g : MulAut W} {v : W} : v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem fixV_sup (X Y : Subgroup (MulAut W)) : fixV (X ⊔ Y) = fixV X ⊓ fixV Y :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq X Y
-
-theorem fixV_bot : fixV (⊥ : Subgroup (MulAut W)) = ⊤ := by
-  ext v
-  simp only [Subgroup.mem_top, iff_true]
-  intro x hx
-  rw [Subgroup.mem_bot.1 hx]
-  rfl
-
 variable [Finite W]
 
 omit [Finite W] in
@@ -54,7 +38,7 @@ theorem index_fixV_closure_le (l : List (MulAut W)) :
   | nil =>
     have : (Subgroup.closure {x : MulAut W | x ∈ ([] : List (MulAut W))}) = ⊥ := by
       simp
-    rw [this, fixV_bot]
+    rw [this, CGT.PushingUpLit.CGT6.fixV_bot]
     simp
   | cons x l ih =>
     have hcl : Subgroup.closure {y : MulAut W | y ∈ x :: l} =
@@ -63,20 +47,15 @@ theorem index_fixV_closure_le (l : List (MulAut W)) :
       congr 1
       ext y
       simp
-    rw [hcl, fixV_sup, List.map_cons, List.prod_cons]
+    rw [hcl, LocalAnalysis.RankThreeUC.fixV_sup_RT, List.map_cons, List.prod_cons]
     exact Subgroup.index_inf_le.trans (Nat.mul_le_mul le_rfl ih)
-
-omit [Finite W] in
-theorem index_fixV_conj (h g : MulAut W) :
-    (fixV (Subgroup.zpowers (h * g * h⁻¹))).index = (fixV (Subgroup.zpowers g)).index :=
-  CFSG.Quasithin.FixVLat.index_fixV_zpowers_conj h g
 
 theorem index_fixV_pow_le (g : MulAut W) (m : ℕ) :
     (fixV (Subgroup.zpowers (g ^ m))).index ≤ (fixV (Subgroup.zpowers g)).index := by
   have : Subgroup.zpowers (g ^ m) ≤ Subgroup.zpowers g := by
     rw [Subgroup.zpowers_le]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers g) m
-  exact Subgroup.index_antitone (fixV_anti this)
+  exact Subgroup.index_antitone (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti this)
 
 theorem index_fixV_mul_le (g h : MulAut W) :
     (fixV (Subgroup.zpowers (g * h))).index ≤
@@ -84,8 +63,8 @@ theorem index_fixV_mul_le (g h : MulAut W) :
   have hle : fixV (Subgroup.zpowers g) ⊓ fixV (Subgroup.zpowers h) ≤
       fixV (Subgroup.zpowers (g * h)) := by
     intro v hv
-    rw [Subgroup.mem_inf, mem_fixV_zpowers, mem_fixV_zpowers] at hv
-    rw [mem_fixV_zpowers, MulAut.mul_apply, hv.2, hv.1]
+    rw [Subgroup.mem_inf, Vol2.Ch10.SecB.KL7.mem_fixV_zp, Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hv
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, MulAut.mul_apply, hv.2, hv.1]
   exact (Subgroup.index_antitone hle).trans Subgroup.index_inf_le
 
 theorem index_fixV_eq_two_pow (hW : ∀ w : W, w * w = 1) (X : Subgroup (MulAut W)) :
@@ -115,7 +94,7 @@ theorem two_pow_orderOf_le_index_fixV (hW : ∀ w : W, w * w = 1) {p : ℕ} [hp 
       Nat.card (fixV (Subgroup.zpowers g)) := by
     apply Nat.card_congr
     exact Equiv.subtypeEquivRight fun w => by
-      rw [MulAction.mem_fixedPoints, mem_fixV_zpowers]
+      rw [MulAction.mem_fixedPoints, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       constructor
       · intro h
         exact h ⟨g, Subgroup.mem_zpowers g⟩
@@ -148,7 +127,7 @@ theorem two_pow_orderOf_le_index_fixV (hW : ∀ w : W, w * w = 1) {p : ℕ} [hp 
     apply hnw
     ext w
     have : w ∈ fixV (Subgroup.zpowers g) := by rw [hm]; trivial
-    rw [mem_fixV_zpowers] at this
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at this
     simpa using this
   obtain ⟨a, ha⟩ : ∃ a : ℕ, Nat.card (fixV (Subgroup.zpowers g)) = 2 ^ a := by
     have hpf : IsPGroup 2 (fixV (Subgroup.zpowers g)) := by
@@ -178,26 +157,6 @@ theorem two_pow_orderOf_le_index_fixV (hW : ∀ w : W, w * w = 1) {p : ℕ} [hp 
   exact Nat.pow_le_pow_right (by norm_num) (Nat.le_of_dvd (by omega) hord)
 
 end Fix
-
-theorem orderOf_two_zmod_7 : orderOf (2 : ZMod 7) = 3 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-theorem orderOf_two_zmod_11 : orderOf (2 : ZMod 11) = 10 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-theorem orderOf_two_zmod_17 : orderOf (2 : ZMod 17) = 8 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-theorem orderOf_two_zmod_19 : orderOf (2 : ZMod 19) = 18 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
 
 theorem orderOf_two_zmod_23 : orderOf (2 : ZMod 23) = 11 := by
   rw [orderOf_eq_iff (by norm_num)]

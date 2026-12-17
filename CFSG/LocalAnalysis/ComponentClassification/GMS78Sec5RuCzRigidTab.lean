@@ -3,6 +3,9 @@ module
 public import Certificates.Data.GMS78RuCzRigidCheck
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.AutETableSound
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzSign
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -14,27 +17,9 @@ open CFSG.EvenSporadicStandard.Fin76b.AutETable (tab ix tab_getD ix_tab Realizes
 
 namespace RigidTab
 
-theorem getElem!_eq_getD (a : Array ℕ) (i : ℕ) : a[i]! = a.getD i 0 := by
-  by_cases h : i < a.size
-  · rw [getElem!_pos a i h, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h]
-    rfl
-  · rw [getElem!_neg a i h, Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega)]
-    rfl
-
-theorem getElem!_eq_getD' (a : Array (Array ℕ)) (i : ℕ) : a[i]! = a.getD i #[] := by
-  by_cases h : i < a.size
-  · rw [getElem!_pos a i h, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h]
-    rfl
-  · rw [getElem!_neg a i h, Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega)]
-    rfl
-
 theorem getD_map_range {α : Type} {m k : ℕ} (f : ℕ → α) (d : α) (hk : k < m) :
     ((Array.range m).map f).getD k d = f k := by
   simp [Array.getD_eq_getD_getElem?, hk]
-
-theorem size_compA (n : ℕ) (t u : Array ℕ) : (compA n t u).size = n := by simp [compA]
-
-theorem size_idA (n : ℕ) : (idA n).size = n := by simp [idA]
 
 variable {np : ℕ} {gs : Array (Array ℕ)} {ps : List ℕ} {c : ArrCert}
 
@@ -78,7 +63,7 @@ theorem ptPerm_inj (hps : ∀ p ∈ ps, p < np) (h : enumOK np gs ps c = true) {
 
 theorem leftIdx_get {n : ℕ} {k i : ℕ} (hi : i < n) :
     (leftIdx n c k)[i]! = (c.edges[i]!)[k]! := by
-  rw [getElem!_eq_getD, leftIdx, tab_getD _ hi, ix, getElem!_eq_getD, getElem!_eq_getD']
+  rw [bangA, leftIdx, tab_getD _ hi, ix, bangA, KC.SLOm.getElem!_eq_getD']
 
 theorem tabRow_spec (hps : ∀ p ∈ ps, p < np) (h : enumOK np gs ps c = true) {n : ℕ}
     (hn : c.pts.size = n) :
@@ -95,10 +80,10 @@ theorem tabRow_spec (hps : ∀ p ∈ ps, p < np) (h : enumOK np gs ps c = true) 
       exact ⟨hb, rfl⟩
     · obtain ⟨hp, hl, e⟩ := ptPerm_tree h (Nat.pos_of_ne_zero ha0) (hn ▸ han)
       obtain ⟨ih1, ih2⟩ := tabRow_spec hps h hn f c.par[a]! (by omega) (by omega) b hb
-      have e1 : ix c.par a = c.par[a]! := by rw [ix, getElem!_eq_getD]
-      have e2 : ix c.lab a = c.lab[a]! := by rw [ix, getElem!_eq_getD]
+      have e1 : ix c.par a = c.par[a]! := by rw [ix, bangA]
+      have e2 : ix c.lab a = c.lab[a]! := by rw [ix, bangA]
       simp only [tabRow, ha0, ↓reduceIte, e1, e2]
-      rw [compA_get hb, getD_map_range _ _ hl, leftIdx_get ih1]
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hb, getD_map_range _ _ hl, leftIdx_get ih1]
       obtain ⟨he1, he2⟩ := ptPerm_edge h (by rw [hn]; exact ih1) hl
       exact ⟨hn ▸ he1, by rw [he2, ih2, e, mul_assoc]⟩
 
@@ -108,7 +93,7 @@ theorem tabOf_spec (hps : ∀ p ∈ ps, p < np) (h : enumOK np gs ps c = true) {
       ptPerm np c (AutETable.mt (tabOf n c gs.size) a b) = ptPerm np c a * ptPerm np c b := by
   have e : AutETable.mt (tabOf n c gs.size) a b =
       (tabRow n c ((Array.range gs.size).map (leftIdx n c)) n a)[b]! := by
-    rw [AutETable.mt, tabOf, getD_map_range _ _ ha, getElem!_eq_getD]
+    rw [AutETable.mt, tabOf, getD_map_range _ _ ha, bangA]
   rw [e]
   exact tabRow_spec hps h hn n a ha ha b hb
 
@@ -152,7 +137,7 @@ theorem ptPerm_gIdx (h : enumOK np gs ps c = true) {k : ℕ} (hk : k < gs.size) 
     gIdx c k < c.pts.size ∧ ptPerm np c (gIdx c k) = permOfArr np gs[k]! := by
   have h0 := arrCertOK_pos (enumOK_arr h)
   have e : gIdx c k = (c.edges[0]!)[k]! := by
-    rw [gIdx, ix, getElem!_eq_getD, getElem!_eq_getD']
+    rw [gIdx, ix, bangA, KC.SLOm.getElem!_eq_getD']
   rw [e]
   obtain ⟨h1, h2⟩ := ptPerm_edge h h0 hk
   exact ⟨h1, by rw [h2, ptPerm_zero h, mul_one]⟩

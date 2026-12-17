@@ -12,11 +12,6 @@ namespace CFSG.LayerSimpleOrCube
 
 open CFSG.LocalCores
 
-private lemma exists_noncomm_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun hh => hab (e.injective (by rw [map_mul, map_mul, hh]))⟩
-
 theorem simple_or_cube_layer {X : Type} [Group X] [Finite X] (hO : pPrimeCore 3 X = ⊥)
     (hab : ∀ P : Sylow 3 X, ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) (β : MulAut ↥(layer X))
     (hβ : β ^ 3 = 1) {O J : Subgroup ↥(layer X)}
@@ -47,10 +42,10 @@ theorem simple_or_cube_layer {X : Type} [Group X] [Finite X] (hO : pPrimeCore 3 
     intro i
     have hQ : IsQuasisimple i.1 := i.2.1
     have hnabQ : ∃ a b : i.1 ⧸ (⊥ : Subgroup i.1), a * b ≠ b * a :=
-      exists_noncomm_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq (hZ i)) hQ.2.2
+      exists_noncomm_of_mulEquiv' (QuotientGroup.quotientMulEquivOfEq (hZ i)) hQ.2.2
     have hnab1 : ∃ a b : i.1, a * b ≠ b * a :=
-      exists_noncomm_of_mulEquiv (QuotientGroup.quotientBot (G := i.1)) hnabQ
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_of_mulEquiv
+      exists_noncomm_of_mulEquiv' (QuotientGroup.quotientBot (G := i.1)) hnabQ
+    obtain ⟨x, y, hxy⟩ := exists_noncomm_of_mulEquiv'
       (Subgroup.subgroupOfEquivOfLe (component_le_layer i.2)).symm hnab1
     have hxyL : (x : ↥(layer X)) * (y : ↥(layer X)) ≠
         (y : ↥(layer X)) * (x : ↥(layer X)) := by

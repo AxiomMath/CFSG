@@ -33,13 +33,6 @@ theorem eq_bot_of_pow_four {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
         exact absurd ((Subgroup.mem_center_iff.mp (by rw [hc]; exact Subgroup.mem_top b)) a) hne
     exact (Subgroup.nontrivial_iff_ne_bot (Subgroup.center S)).mp hZnt hZ
 
-theorem center_eq_bot_of_isSimpleGroup {T : Type*} [Group T] [IsSimpleGroup T]
-    (hT : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · obtain ⟨a, b, hne⟩ := hT
-    exact absurd ((Subgroup.mem_center_iff.mp (by rw [h]; exact Subgroup.mem_top b)) a) hne
-
 theorem ker_eq_ker {H S T : Type*} [Group H] [Group S] [Group T] {f : H →* S}
     (hf : Function.Surjective f) (hfk : f.ker ≤ Subgroup.center H)
     (hS : ∀ N : Subgroup S, N.Normal → (∀ x ∈ N, x ^ 4 = 1) → N = ⊥) {ψ : H →* T}

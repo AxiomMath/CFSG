@@ -2,7 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporMcL27
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporMcL9Lift
-public import Certificates.Certificate9561
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.Item434.McLFacts
+public import Certificates.Data.Item434SporMcL9
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,17 +15,11 @@ open CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.
 open CFSG.Sporadic.Schreier (mclP)
 open CFSG.RankThree.PartTwo.Sec4.Item434SporGen
 
-theorem mcl9_check : mcl9Check = true :=
-  Certificates.certificate9561
-
 theorem conj_eq_of_eqA {q t w : Array ℕ} {g h k : mclP} (hq : Rep 275 q (g : Equiv.Perm (Fin 275)))
     (hqi : Rep 275 (invCand 275 q) (g : Equiv.Perm (Fin 275))⁻¹)
     (ht : Rep 275 t (h : Equiv.Perm (Fin 275))) (hw : Rep 275 w (k : Equiv.Perm (Fin 275)))
     (hc : eqA 275 (conjN 275 q t) w = true) : g * h * g⁻¹ = k :=
   Subtype.ext (eq_of_eqA (rep_conjN hq hqi ht) hw hc)
-
-theorem sq_eq_inv_of_cube {Y : Type*} [Group Y] {x : Y} (hx : x ^ 3 = 1) : x ^ 2 = x⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hx)
 
 theorem exists_klein_basis :
     ∃ (s t h : mclP) (e : Fin 4 → mclP), (∀ a, e a ∈ mclD) ∧
@@ -32,7 +29,7 @@ theorem exists_klein_basis :
       (t * e 0 * t⁻¹ = e 0 ∧ t * e 1 * t⁻¹ = (e 1)⁻¹ ∧ t * e 2 * t⁻¹ = e 2 ∧
         t * e 3 * t⁻¹ = (e 3)⁻¹) ∧
       h * e 1 * h⁻¹ = e 0 * e 2 ^ 2 * e 3 ^ 2 := by
-  have hc := mcl9_check
+  have hc := CertificateChecks.KernelItem434.mcl9_ok
   simp only [mcl9Check, Bool.and_eq_true] at hc
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hsift, c1⟩, c2⟩, c3⟩, c4⟩, c5⟩, c6⟩, c7⟩, c8⟩, c9⟩, c10⟩ := hc
   have hs : ∀ k < 3, mclSift (mcl9Arr k) = true := fun k hk => allLt_spec hsift hk
@@ -52,7 +49,7 @@ theorem exists_klein_basis :
     with hhM
   set eM : ℕ → mclP := fun a => prodM (mcl9Code a) with heM
   have hcube : ∀ a, eM a ^ 3 = 1 := fun a => isElemAbelian_mclD.2 _ (prodM_mem _)
-  have hsq : ∀ a, eM a ^ 2 = (eM a)⁻¹ := fun a => sq_eq_inv_of_cube (hcube a)
+  have hsq : ∀ a, eM a ^ 2 = (eM a)⁻¹ := fun a => pow_two_eq_inv (hcube a)
   have rE : ∀ a, Rep 275 (mcl9E a) (eM a : Equiv.Perm (Fin 275)) := fun a =>
     rep_mclDProd (mcl9Code a)
   set prodE : ℕ → mclP := fun u =>
@@ -169,7 +166,7 @@ theorem exists_lift_e81
     (by rw [htt, hx 2]; exact ht2) (by rw [htt, hx 3]; exact ht3)
     (by rw [hhh, hx 1, hx 0, hx 2, hx 3]; exact hh)
   refine ⟨Subgroup.closure (Set.range x), ?_, ?_, ?_⟩
-  · refine isElemAbelian_closure_of_comm ?_ ?_
+  · refine Item434SporE81.isElemAbelian_closure_of_comm ?_ ?_
     · rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
       exact hcommY a b
     · rintro _ ⟨a, rfl⟩

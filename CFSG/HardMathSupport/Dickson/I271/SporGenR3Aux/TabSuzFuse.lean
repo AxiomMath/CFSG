@@ -1,8 +1,10 @@
 module
 
-public import Certificates.Certificate17320
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzDefs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzThree
+import Certificates.Kernel.SuzFuse17320.Facts
+public import Certificates.Data.TabSuzFuse
+public meta import Certificates.Data.TabSuzFuse
 
 public section
 
@@ -40,7 +42,7 @@ theorem fuseCheck_parts :
         (xAArr (levels ())) = true) ∧
       (fuseCls[k]! ≠ 0 → eqA 1782 (conjA 1782 (fuseArr (levels ()) k) (dElts ())[k]!)
         (xBArr (levels ())) = true) := by
-  have h : fuseCheck () = true := Certificates.certificate17320
+  have h : fuseCheck () = true := CertificateChecks.KernelSuzFuse17320.fuse_ok
   simp only [fuseCheck, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨ha1, ha2⟩, ha3⟩, ha4⟩, hb1⟩, hb2⟩, hb3⟩, hb4⟩, -⟩, -⟩, hall⟩ := h
   refine ⟨⟨ha1, ha2, ha3, ha4⟩, ⟨hb1, hb2, hb3, hb4⟩, fun k hk hk0 => ?_⟩

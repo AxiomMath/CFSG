@@ -5,6 +5,9 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Q47KRunSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic_2
 
 public section
 
@@ -24,10 +27,6 @@ open CertificateChecks.KernelLC CertificateChecks.KernelLC.Step44Check
 
 @[expose] noncomputable def transPK (F k T : Nat) : Bool :=
   formPK F T && allN k fun i => Nat.beq (pg 7 (mask 7) T (2 ^ i)) (2 ^ i)
-
-theorem unpack_get47 {P p : Nat} (hp : p < 64) : (unpack 64 7 P)[p]! = pg 7 (mask 7) P p := by
-  unfold unpack
-  rw [getElem!_pos _ p (by rw [Array.size_ofFn]; exact hp), Array.getElem_ofFn]
 
 theorem transEl_of_pk {form : Array Nat} {F T k : Nat} (hk : k ≤ 6)
     (hF : ∀ x < 128, form[x]! = pg 1 (mask 1) F x) (h : transPK F k T = true) :
@@ -207,15 +206,11 @@ theorem kRun : (Nat.beq (runK 64 7 2 Q47Y.G 200).length 168 &&
     Nat.beq (runK 64 7 3 (PK q47U1Gens 7) 100).length 8 &&
     Nat.beq (runK 64 7 3 (PK q47U2Gens 7) 100).length 8) = true := by quickRfl
 
-theorem allN_of47 {n : Nat} {f : Nat → Bool} (h : ∀ i < n, f i = true) : allN n f = true := by
-  rw [allN_eq', List.all_eq_true]
-  exact fun i hi => h i (List.mem_range.1 hi)
-
 theorem matAll_of {L : List Nat} {M : List (List Nat)} {N d : Nat} {MP : Nat → Nat}
     (hMP : ∀ i, MP i = L.getD i 0) (hN : L.length = N) (h : (L.map (matOf d) == M) = true) :
     (allN N fun i => matOf d (MP i) == M[i]!) = true := by
   have e := eq_of_beq h
-  refine allN_of47 fun i hi => ?_
+  refine Raw.allN_of_forall fun i hi => ?_
   have hM : i < M.length := by rw [← e, List.length_map]; omega
   have hL : i < (L.map (matOf d)).length := by rw [List.length_map]; omega
   have hg : L.getD i 0 = L[i] := List.getD_eq_getElem _ _ (by omega)
@@ -226,8 +221,6 @@ theorem matAll_of {L : List Nat} {M : List (List Nat)} {N d : Nat} {MP : Nat →
   Nat.rec (motive := fun _ => Nat → Nat → Bool) (fun _ _ => true)
     (fun _ ih i b => strictB (f i) fun x =>
       !(b.testBit x) && strictB (b ||| 1 <<< x) fun b' => ih (i + 1) b') n
-
-theorem strictB_q47 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem distGo_spec {f : Nat → Nat} : ∀ n i b, distGo f n i b = true → ∀ j, i ≤ j → j < i + n →
     b.testBit (f j) = false ∧ ∀ j', i ≤ j' → j' < j → f j' ≠ f j := by
@@ -240,7 +233,7 @@ theorem distGo_spec {f : Nat → Nat} : ∀ n i b, distGo f n i b = true → ∀
         (!(b.testBit (f i)) && distGo f n (i + 1) (b ||| 1 <<< f i)) := by
       change strictB (f i) (fun x => !(b.testBit x) &&
         strictB (b ||| 1 <<< x) fun b' => distGo f n (i + 1) b') = _
-      simp only [strictB_q47]
+      simp only [CFSG.KS.PF.strictB_eqP]
     rw [e, Bool.and_eq_true, Bool.not_eq_true'] at h
     by_cases hj : j = i
     · subst hj
@@ -258,7 +251,7 @@ theorem distGo_spec {f : Nat → Nat} : ∀ n i b, distGo f n i b = true → ∀
 
 theorem pairs_of_distGo {N : Nat} (f : Nat → Nat) (h : distGo f N 0 0 = true) :
     (allN N fun i => allN i fun j => CFSG.KLie.CT.notB (Nat.beq (f i) (f j))) = true := by
-  refine allN_of47 fun i hi => allN_of47 fun j hj => ?_
+  refine Raw.allN_of_forall fun i hi => Raw.allN_of_forall fun j hj => ?_
   have hne := (distGo_spec N 0 0 h i (by omega) (by omega)).2 j (by omega) hj
   cases hb : Nat.beq (f i) (f j)
   · rfl
@@ -277,7 +270,7 @@ theorem headRest_of {L : List Nat} {N d : Nat} {T MP : Nat → Nat} {scal : List
   rw [Bool.and_eq_true, List.all_eq_true] at h
   unfold headRestK
   rw [h.1]
-  refine allN_of47 fun i hi => ?_
+  refine Raw.allN_of_forall fun i hi => ?_
   rcases i with _ | j
   · rfl
   · have hg : L.getD (j + 1) 0 = L[j + 1] := List.getD_eq_getElem _ _ (by omega)
@@ -371,7 +364,7 @@ theorem addK_of_addBK {t : Nat} (h : addBK t = true) : addK t = true := by
     rw [hv', ← Nat.xor_assoc, hb _ huw i hi, ih _ hw (by omega) u hu,
       hb (v ^^^ 2 ^ i) (by omega) i hi, Nat.xor_assoc]
   unfold addK
-  refine allN_of47 fun u hu => allN_of47 fun v hv => ?_
+  refine Raw.allN_of_forall fun u hu => Raw.allN_of_forall fun v hv => ?_
   exact Nat.beq_eq.mpr (key v hv u hu)
 
 theorem kAddB : ((List.range 6).all (fun k => allN (SZ k) fun j => addBK (TR k j)) &&
@@ -388,8 +381,8 @@ theorem kAdd : ((List.range 6).all (fun k => allN (SZ k) fun j => addK (TR k j))
   have h := kAddB
   simp only [Bool.and_eq_true, List.all_eq_true] at h ⊢
   obtain ⟨⟨⟨hT, h2⟩, h3⟩, h4⟩ := h
-  refine ⟨⟨⟨fun k hk => allN_of47 fun j hj => addK_of_addBK (allN_spec (hT k hk) j hj),
-    allN_of47 fun k hk => ?_⟩, allN_of47 fun k hk => ?_⟩, allN_of47 fun k hk => ?_⟩
+  refine ⟨⟨⟨fun k hk => Raw.allN_of_forall fun j hj => addK_of_addBK (allN_spec (hT k hk) j hj),
+    Raw.allN_of_forall fun k hk => ?_⟩, Raw.allN_of_forall fun k hk => ?_⟩, Raw.allN_of_forall fun k hk => ?_⟩
   · have e := allN_spec h2 k hk
     rw [Bool.and_eq_true] at e ⊢
     exact ⟨addK_of_addBK e.1, addK_of_addBK e.2⟩
@@ -417,18 +410,6 @@ theorem kB32 : (bndK 32 6 q47Rep32 K32.REP &&
     (allN 4 fun i => bndK 64 7 (kListG q47M32 i) (K32.GK i)) && bndK 64 7 q47C32 K32.CP) = true := by
   quickRfl
 
-theorem mulA47 {n w a b c : Nat} (ha : PP n w a) (hc : PP n w c) :
-    mul n w (mul n w a b) c = mul n w a (mul n w b c) := by
-  obtain ⟨hn, hw, -, -⟩ := CFSG.KS.PF.canon_facts ha.1
-  obtain ⟨-, -, -, hcc⟩ := CFSG.KS.PF.canon_facts hc.1
-  have hn32 : n < 2 ^ 32 := by omega
-  have hw0 := CFSG.KS.PF.w_pos hw
-  unfold mul
-  refine CFSG.KS.PF.eq_of_fields hw0 (CFSG.KS.PF.pcomp_shr _ _ hn32 hw0)
-    (CFSG.KS.PF.pcomp_shr _ _ hn32 hw0) fun i hi => ?_
-  rw [CFSG.KS.PF.pg_pcomp hn32 hi, CFSG.KS.PF.pg_pcomp hn32 (hcc i hi), CFSG.KS.PF.pg_pcomp hn32 hi,
-    CFSG.KS.PF.pg_pcomp hn32 hi]
-
 theorem mulId47 {n w a : Nat} (ha : PP n w a) : mul n w a (pidn n w) = a := by
   obtain ⟨hn, hw, hsh, -⟩ := CFSG.KS.PF.canon_facts ha.1
   have hn32 : n < 2 ^ 32 := by omega
@@ -445,7 +426,7 @@ variable {n w z : Nat} (hz : PP n w z) (hzz : mul n w z z = pidn n w)
 include hz hzz
 
 theorem zRel47_back {x y : Nat} (hy : PP n w y) (h : x = mul n w y z) : mul n w x z = y := by
-  rw [h, mulA47 hy hz, hzz, mulId47 hy]
+  rw [h, CFSG.KC.Q47K.mulK_assoc hy hz, hzz, mulId47 hy]
 
 theorem zRel47_symm {x y : Nat} (hy : PP n w y) (h : zRel47 n w z x y) : zRel47 n w z y x := by
   rcases h with e | e
@@ -458,14 +439,14 @@ theorem zRel47_trans {x y t : Nat} (ht : PP n w t) (h1 : zRel47 n w z x y)
   · exact Or.inl (e1.trans e2)
   · exact Or.inr (e1.trans e2)
   · exact Or.inr (by rw [e1, e2])
-  · exact Or.inl (by rw [e1, e2, mulA47 ht hz, hzz, mulId47 ht])
+  · exact Or.inl (by rw [e1, e2, CFSG.KC.Q47K.mulK_assoc ht hz, hzz, mulId47 ht])
 
 omit hzz in
 theorem zRel47_left {x y c : Nat} (hc : PP n w c) (h : zRel47 n w z x y) :
     zRel47 n w z (mul n w c x) (mul n w c y) := by
   rcases h with e | e
   · exact Or.inl (by rw [e])
-  · exact Or.inr (by rw [e, mulA47 hc hz])
+  · exact Or.inr (by rw [e, CFSG.KC.Q47K.mulK_assoc hc hz])
 
 omit hzz in
 theorem zRel47_right {x y b : Nat} (hb : PP n w b) (hy : PP n w y)
@@ -473,7 +454,7 @@ theorem zRel47_right {x y b : Nat} (hb : PP n w b) (hy : PP n w y)
     zRel47 n w z (mul n w x b) (mul n w y b) := by
   rcases h with e | e
   · exact Or.inl (by rw [e])
-  · exact Or.inr (by rw [e, mulA47 hy hb, ← hbz, ← mulA47 hy hz])
+  · exact Or.inr (by rw [e, CFSG.KC.Q47K.mulK_assoc hy hb, ← hbz, ← CFSG.KC.Q47K.mulK_assoc hy hz])
 
 theorem prodAll_of_basis {R : Nat → Nat} (hR : ∀ v < 64, PP n w (R v)) (h0 : R 0 = pidn n w)
     (hc : ∀ i < 6, mul n w (R (2 ^ i)) z = mul n w z (R (2 ^ i)))
@@ -495,7 +476,7 @@ theorem prodAll_of_basis {R : Nat → Nat} (hR : ∀ v < 64, PP n w (R v)) (h0 :
   have e1 := hb _ (lt_trans hw hv) i hi
   rw [hv'] at e1
   have s1 := zRel47_left hz (hR u hu) (zRel47_symm hz hzz (hR v hv) e1)
-  rw [← mulA47 (hR u hu) hB] at s1
+  rw [← CFSG.KC.Q47K.mulK_assoc (hR u hu) hB] at s1
   have s2 := zRel47_right hz hB (hR _ huw) (hc i hi) (ih _ hw (by omega) u hu)
   have s3 := hb _ huw i hi
   rw [Nat.xor_assoc, hv'] at s3
@@ -503,10 +484,6 @@ theorem prodAll_of_basis {R : Nat → Nat} (hR : ∀ v < 64, PP n w (R v)) (h0 :
   exact zRel47_trans hz hzz (hR _ hx) s1 (zRel47_trans hz hzz (hR _ hx) s2 s3)
 
 end zRel
-
-theorem andB_eq47 (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq47 (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
 
 @[expose] noncomputable def repBK (n w : Nat) (REP : Nat → Nat) (NQ : Nat) (TQ : Nat → Nat)
     (z : Nat) (form : Array Nat) : Bool :=
@@ -529,18 +506,18 @@ theorem repK_of_repBK {n w : Nat} {REP : Nat → Nat} {NQ : Nat} {TQ : Nat → N
     (h : repBK n w REP NQ TQ z form = true) : repK n w REP NQ TQ z form = true := by
   unfold repBK at h
   unfold repK
-  simp only [andB_eq47, Bool.and_eq_true] at h ⊢
+  simp only [KernelCo1B.andB_eq_and, Bool.and_eq_true] at h ⊢
   obtain ⟨⟨hzz, hc, hb⟩, h1, h2, h4, h5⟩ := h
   refine ⟨h1, h2, ?_, h4, h5⟩
   have key := prodAll_of_basis hz (Nat.eq_of_beq_eq_true hzz) hR (Nat.eq_of_beq_eq_true h1)
     (fun i hi => Nat.eq_of_beq_eq_true (allN_spec hc i hi)) (fun u hu i hi => by
       have e := allN_spec (allN_spec hb u hu) i hi
-      simp only [strictB_q47, orB_eq47, Bool.or_eq_true] at e
+      simp only [CFSG.KS.PF.strictB_eqP, CFSG.KC.HeAutK.oB_eq, Bool.or_eq_true] at e
       rcases e with e | e
       · exact Or.inl (Nat.eq_of_beq_eq_true e)
       · exact Or.inr (Nat.eq_of_beq_eq_true e))
-  refine allN_of47 fun u hu => allN_of47 fun v hv => ?_
-  simp only [strictB_q47, orB_eq47, Bool.or_eq_true]
+  refine Raw.allN_of_forall fun u hu => Raw.allN_of_forall fun v hv => ?_
+  simp only [CFSG.KS.PF.strictB_eqP, CFSG.KC.HeAutK.oB_eq, Bool.or_eq_true]
   rcases key v hv u hu with e | e
   · exact Or.inl (Nat.beq_eq.mpr e)
   · exact Or.inr (Nat.beq_eq.mpr e)
@@ -568,14 +545,6 @@ theorem kRep32 : repK 32 6 K32.REP K32.NQ K32.TQ K32.PZ q47Form = true := by
   have hsz : szOK 32 6 = true := by decide
   exact repK_of_repBK (fun v hv => PP_of_permOK hsz
     (hB v (by rw [Nat.eq_of_beq_eq_true hr.1]; exact hv)).2) (PP_of_permOK hsz hb.1.1.1.1.1.2) hr.2
-
-theorem idMul47 {n w a : Nat} (ha : PP n w a) : mul n w (pidn n w) a = a := by
-  obtain ⟨hn, hw, hsh, hcc⟩ := CFSG.KS.PF.canon_facts ha.1
-  have hn32 : n < 2 ^ 32 := by omega
-  have hw0 := CFSG.KS.PF.w_pos hw
-  unfold mul
-  refine CFSG.KS.PF.eq_of_fields hw0 (CFSG.KS.PF.pcomp_shr _ _ hn32 hw0) hsh fun i hi => ?_
-  rw [CFSG.KS.PF.pg_pcomp hn32 hi, CFSG.KS.PF.pg_pidn hn hw (hcc i hi)]
 
 def addN47 (L : List Nat) (y : Nat) : List Nat := if y ∈ L then L else L ++ [y]
 
@@ -703,7 +672,7 @@ theorem ri47_step (hS : ∀ y, S y → ∀ k < ng, S (mul n w (G k) y)) {st : Li
       fun j hj k hk => ?_, f3 _ h5⟩
     · rcases f5 y hy with hy | ⟨k, hk, rfl⟩
       · exact h1 y hy
-      · exact hS _ (h1 _ (getD_mem hlt)) k (List.mem_range.1 hk)
+      · exact hS _ (h1 _ (CFSG.getD_mem hlt)) k (List.mem_range.1 hk)
     · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
       · rw [f2 j (by omega)]
         exact f3 _ (h3 j hj k hk)
@@ -728,27 +697,6 @@ theorem runK_in47 (hS : ∀ y, S y → ∀ k < ng, S (mul n w (G k) y)) (h0 : S 
   have h := ri47_run hS h0 fuel
   exact ⟨h.1, h.2.1, h.2.2.2.2⟩
 
-theorem runK_closed47 {fuel : Nat} (hf : (runK n w ng G fuel).length ≤ fuel) :
-    ∀ y ∈ runK n w ng G fuel, ∀ k < ng, mul n w (G k) y ∈ runK n w ng G fuel := by
-  rw [runK_iter47] at hf ⊢
-  have hI := ri47_run (n := n) (w := w) (ng := ng) (G := G) (S := fun _ => True)
-    (fun _ _ _ _ => trivial) trivial fuel
-  have hc := rkF_count47 (n := n) (w := w) (ng := ng) (G := G) ([pidn n w], 0) rfl fuel
-  generalize (rkF47 n w ng G)^[fuel] ([pidn n w], 0) = st at hI hf hc ⊢
-  obtain ⟨-, -, h2, h3, -⟩ := hI
-  have hlen : st.2 = st.1.length := by
-    rcases hc with h | h
-    · omega
-    · by_contra hne
-      have e := congrArg Prod.snd h
-      unfold rkF47 at e
-      rw [ite_eq_left (lt_of_le_of_ne h2 hne)] at e
-      simp at e
-  intro y hy k hk
-  obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hy
-  have := h3 j (by omega) k hk
-  rwa [List.getD_eq_getElem _ _ hj] at this
-
 end RI
 
 @[expose] noncomputable def subOK47 (n w ng : Nat) (G : Nat → Nat) (SL : List Nat)
@@ -764,7 +712,7 @@ theorem runK_sub47 {n w ng fuel fuel' : Nat} {G : Nat → Nat} {SL : List Nat}
     (runK n w ng G fuel).length = (runK n w SL.length (fun i => G (SL.getD i 0)) fuel').length ∧
     ∀ x, memK (runK n w ng G fuel) x = memK (runK n w SL.length (fun i => G (SL.getD i 0)) fuel') x := by
   unfold subOK47 at h
-  simp only [andB_eq47, Bool.and_eq_true] at h
+  simp only [KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨hs, hf', hf, hm⟩ := h
   generalize hL' : runK n w SL.length (fun i => G (SL.getD i 0)) fuel' = L' at hf' hf hm ⊢
   have hsi : ∀ i < SL.length, SL.getD i 0 < ng ∧ PP n w (G (SL.getD i 0)) := fun i hi => by
@@ -774,7 +722,7 @@ theorem runK_sub47 {n w ng fuel fuel' : Nat} {G : Nat → Nat} {SL : List Nat}
   have hPid := PP.id (n := n) (w := w) hsz
   have hfl' := Nat.le_of_ble_eq_true hf'
   have hfl := Nat.le_of_ble_eq_true hf
-  have cl' := runK_closed47 (hL' ▸ hfl')
+  have cl' := CFSG.KC.Q47K.runK_closed (hL' ▸ hfl')
   rw [hL'] at cl'
   obtain ⟨pp', nd', id'⟩ := runK_in47 (n := n) (w := w) (ng := SL.length)
     (G := fun i => G (SL.getD i 0)) (S := PP n w) (fun y hy k hk => (hsi k hk).2.mul hy) hPid fuel'
@@ -782,8 +730,8 @@ theorem runK_sub47 {n w ng fuel fuel' : Nat} {G : Nat → Nat} {SL : List Nat}
   have mon : ∀ x ∈ L', ∀ y ∈ L', mul n w x y ∈ L' := by
     have := (runK_in47 (n := n) (w := w) (ng := SL.length) (G := fun i => G (SL.getD i 0))
       (S := fun x => ∀ y ∈ L', mul n w x y ∈ L') (fun x hx k hk y hy => by
-        rw [mulA47 (hsi k hk).2 (pp' y hy)]
-        exact cl' _ (hx y hy) k hk) (fun y hy => by rw [idMul47 (pp' y hy)]; exact hy) fuel').1
+        rw [CFSG.KC.Q47K.mulK_assoc (hsi k hk).2 (pp' y hy)]
+        exact cl' _ (hx y hy) k hk) (fun y hy => by rw [CFSG.KC.Q47K.mulK_id (pp' y hy)]; exact hy) fuel').1
     rw [hL'] at this
     exact this
   have hG : ∀ k < ng, G k ∈ L' := fun k hk => by
@@ -793,21 +741,13 @@ theorem runK_sub47 {n w ng fuel fuel' : Nat} {G : Nat → Nat} {SL : List Nat}
   obtain ⟨hsub, nd, idL⟩ := runK_in47 (n := n) (w := w) (ng := ng) (G := G) (S := (· ∈ L'))
     (fun y hy k hk => mon _ (hG k hk) _ hy) id' fuel
   have hle : (runK n w ng G fuel).length ≤ L'.length := nd.length_le_of_subset hsub
-  have cl := runK_closed47 (n := n) (w := w) (ng := ng) (G := G) (le_trans hle hfl)
+  have cl := CFSG.KC.Q47K.runK_closed (n := n) (w := w) (ng := ng) (G := G) (le_trans hle hfl)
   have hsup := (runK_in47 (n := n) (w := w) (ng := SL.length) (G := fun i => G (SL.getD i 0))
     (S := (· ∈ runK n w ng G fuel)) (fun y hy k hk => cl y hy _ (hsi k hk).1) idL fuel').1
   rw [hL'] at hsup
   refine ⟨le_antisymm hle (nd'.length_le_of_subset hsup), fun x => ?_⟩
   rw [memK_eq, memK_eq]
   exact decide_eq_decide.2 ⟨fun hx => hsub x hx, fun hx => hsup x hx⟩
-
-theorem allN_congr47 {N : Nat} {f g : Nat → Bool} (h : ∀ i < N, f i = g i) :
-    allN N f = allN N g := by
-  rw [allN_eq', allN_eq']
-  apply Bool.eq_iff_iff.2
-  simp only [List.all_eq_true, List.mem_range]
-  exact ⟨fun h1 i hi => by rw [← h i hi]; exact h1 i hi,
-    fun h1 i hi => by rw [h i hi]; exact h1 i hi⟩
 
 theorem modelYK_congr47 {n w gNE NX gE NE gF NF gD gY : Nat}
     {GNE TX GE TE GF TF GD GY CP : Nat → Nat} {LL LL' LK LK' : Nat → List Nat}
@@ -816,12 +756,12 @@ theorem modelYK_congr47 {n w gNE NX gE NE gF NF gD gY : Nat}
     modelYK n w gNE GNE NX TX gE GE NE TE gF GF NF TF gD GD LL gY GY CP LK =
       modelYK n w gNE GNE NX TX gE GE NE TE gF GF NF TF gD GD LL' gY GY CP LK' := by
   unfold modelYK
-  rw [allN_congr47 (N := 4) (f := fun c => allN gY fun y => memK (LK c) (conj 64 7 (CP c) (GY y)))
+  rw [CFSG.KC.U43Case.allN_congr (n := 4) (f := fun c => allN gY fun y => memK (LK c) (conj 64 7 (CP c) (GY y)))
     (g := fun c => allN gY fun y => memK (LK' c) (conj 64 7 (CP c) (GY y)))
-    fun c hc => allN_congr47 fun y _ => h c hc _,
-    allN_congr47 (N := 4) (f := fun l => allN gD fun k => memK (LL l) (GD k))
+    fun c hc => CFSG.KC.U43Case.allN_congr fun y _ => h c hc _,
+    CFSG.KC.U43Case.allN_congr (n := 4) (f := fun l => allN gD fun k => memK (LL l) (GD k))
     (g := fun l => allN gD fun k => memK (LL' l) (GD k))
-    fun l hl => allN_congr47 fun k _ => hL l hl _]
+    fun l hl => CFSG.KC.U43Case.allN_congr fun k _ => hL l hl _]
 
 @[expose] noncomputable def subPts47 (m : MD) (k : ModelK) (S : List (List Nat)) (c : Nat) :
     List Nat :=
@@ -849,7 +789,7 @@ theorem runsModel_of47 {n w : Nat} {m : MD} {k : ModelK} {GY : Nat → Nat}
     {S SK : List (List Nat)} (h : runsMS47 n w m k GY S SK = true) :
     (runsB m k && modelB n w m k GY) = true := by
   unfold runsMS47 at h
-  simp only [andB_eq47, Bool.and_eq_true] at h
+  simp only [KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨hS, hK, ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   have e : ∀ c < 4, (kefPts m k c).length = (subPts47 m k S c).length ∧
       ∀ x, memK (kefPts m k c) x = memK (subPts47 m k S c) x := fun c hc =>
@@ -860,10 +800,10 @@ theorem runsModel_of47 {n w : Nat} {m : MD} {k : ModelK} {GY : Nat → Nat}
   unfold runsB modelB
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, ?_⟩, ?_⟩, ?_⟩
-  · refine (allN_congr47 (N := 4) (f := fun i => Nat.beq (kPts m k i).length 24)
+  · refine (CFSG.KC.U43Case.allN_congr (n := 4) (f := fun i => Nat.beq (kPts m k i).length 24)
       (g := fun i => Nat.beq (subKP47 k SK i).length 24) fun i hi => ?_).trans h4
     simp only [(eK i hi).1]
-  · refine (allN_congr47 (N := 4) (f := fun c => Nat.beq (kefPts m k c).length 168)
+  · refine (CFSG.KC.U43Case.allN_congr (n := 4) (f := fun c => Nat.beq (kefPts m k c).length 168)
       (g := fun c => Nat.beq (subPts47 m k S c).length 168) fun c hc => ?_).trans h5
     simp only [(e c hc).1]
   · exact (modelYK_congr47 (fun i hi => (eK i hi).2) fun c hc => (e c hc).2).trans h6

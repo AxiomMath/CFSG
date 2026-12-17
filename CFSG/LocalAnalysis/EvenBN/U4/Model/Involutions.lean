@@ -144,7 +144,7 @@ theorem miyamoto_involutions {x : GL (Fin 4) K} (hx : x ∈ gramSU h (miyamotoJ4
       exact ⟨hA, hQ⟩
     obtain ⟨k, hk, e⟩ := hmem
     have hkS : k ∈ gramSU h (miyamotoJ4 K) :=
-      sup_le (miyamotoI1_le_SU h) (miyamotoN1_le_gramSU h) hk
+      sup_le (miyamotoI1_le_gramSU h) (miyamotoN1_le_gramSU h) hk
     refine ⟨g₁ * g₂ * k⁻¹, hSU (inv_mem hkS), Or.inr ?_⟩
     rw [← hyx, ← e]
     group

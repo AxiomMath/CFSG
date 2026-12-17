@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.Alt7FourRep
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -40,8 +42,8 @@ theorem rep4 [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) (hρ : Fun
       ∃ E : Subgroup G, E ≤ L ∧ Nat.card E = 9 ∧ ∀ e ∈ E, ∀ t ∈ T₁, (∀ v ∈ ℓ, ρ t v = v) →
         e * t * e⁻¹ ∈ T₁ ∧ ∀ v ∈ ℓ, ρ (e * t * e⁻¹) v = v := by
   classical
-  have := isSimpleGroup_alt7
-  obtain ⟨hq, -, -, -⟩ := isQuasisimple_of_mulEquiv center_alt7 exists_ne_comm_alt7 eL
+  have := alt7_simple
+  obtain ⟨hq, -, -, -⟩ := isQuasisimple_of_mulEquiv center_alt7 alt7_nonab eL
   have HL : Alt7Hyp ↥L := Alt7Hyp.of_mulEquiv eL HA
   have hfa := fun {l₁ l₂ : G} (h1 : l₁ ∈ L) (h2 : l₂ ∈ L) (h : ∀ u ∈ U, ρ l₁ u = ρ l₂ u) =>
     faithful_on ρ eL hUc hUUL hU0 h1 h2 h
@@ -99,7 +101,7 @@ theorem rep4 [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) (hρ : Fun
       rw [← this, hRBeq]
     · have hbot : ⁅L, A⁆ = ⊥ := by
         by_contra hne
-        exact hLA (commutator_eq_of_ne_bot hq hAΓ hne)
+        exact hLA (QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hAΓ hne)
       have hcent : A ≤ Subgroup.centralizer (L : Set G) := by
         rw [Subgroup.commutator_comm] at hbot
         exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 hbot

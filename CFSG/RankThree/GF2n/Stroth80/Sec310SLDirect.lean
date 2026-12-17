@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310SLTransv
 public import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -9,24 +11,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG.Open
 open scoped Matrix
-
-private theorem sld_det_one_add_vecMulVec {m : ℕ} {K : Type} [Field K] (u f : Fin m → K) :
-    (1 + Matrix.vecMulVec u f).det = 1 + f ⬝ᵥ u := by
-  have h : Matrix.vecMulVec u f = Matrix.replicateCol Unit u * Matrix.replicateRow Unit f := by
-    ext a b
-    simp [Matrix.vecMulVec_apply, Matrix.mul_apply, Matrix.replicateCol, Matrix.replicateRow]
-  rw [h, Matrix.det_one_add_replicateCol_mul_replicateRow]
-
-private theorem sld_exists_row_of_dual {m : ℕ} {K : Type} [Field K] (φ : (Fin m → K) →ₗ[K] K) :
-    ∃ r : Fin m → K, ∀ x : Fin m → K, r ⬝ᵥ x = φ x := by
-  refine ⟨fun j => φ (Pi.single j 1), fun x => ?_⟩
-  have hx : x = ∑ j, x j • (Pi.single j (1 : K) : Fin m → K) := by
-    ext k
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_rhs => rw [hx]
-  rw [map_sum]
-  simp only [dotProduct, map_smul, smul_eq_mul]
-  exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 
 private def SldCentre {m : ℕ} {K : Type} [Field K] (X : Subgroup (GL (Fin m) K))
     (v : Fin m → K) : Prop :=
@@ -78,7 +62,7 @@ private theorem sldCentre_add {m : ℕ} {K : Type} [Field K] {X : Subgroup (GL (
         Submodule.mem_map_of_mem (Submodule.mem_span_singleton_self w)
       rw [hφp] at h1
       exact (Submodule.mem_bot K).mp h1
-    obtain ⟨r, hr⟩ := sld_exists_row_of_dual φ
+    obtain ⟨r, hr⟩ := elat_row_of_dual φ
     have hg'v : ((φ v)⁻¹ • r) ⬝ᵥ v = 1 := by
       rw [smul_dotProduct, hr, smul_eq_mul, inv_mul_cancel₀ hφv]
     have hg'w : ((φ v)⁻¹ • r) ⬝ᵥ w = 0 := by
@@ -99,7 +83,7 @@ theorem eq_statedSL_of_full_centre {K : Type} [Field K] [Finite K] {m : ℕ} (hm
     rw [hgen, Subgroup.closure_le]
     rintro g ⟨v, f, -, -, hfv, hg, -⟩
     refine StatedAPI.mem_statedSL_of_det ?_
-    rw [hg, sld_det_one_add_vecMulVec, hfv, add_zero]
+    rw [hg, det_one_add_vecMulVec_eq, hfv, add_zero]
   have hdet : ∀ g ∈ X, (g : Matrix (Fin m) (Fin m) K).det = 1 := fun g hg =>
     StatedAPI.det_of_mem_statedSL (hX1 hg)
   have hex : ∀ g : Λ, ∃ f : Fin m → K,
@@ -109,7 +93,7 @@ theorem eq_statedSL_of_full_centre {K : Type} [Field K] [Finite K] {m : ℕ} (hm
   have hFdot : ∀ g : Λ, F g ⬝ᵥ u = 0 := by
     intro g
     have h1 := hdet _ (hΛX g.2)
-    rw [hF g, sld_det_one_add_vecMulVec] at h1
+    rw [hF g, det_one_add_vecMulVec_eq] at h1
     linear_combination h1
   let Φ : Λ → {f : Fin m → K // f ⬝ᵥ u = 0} := fun g => ⟨F g, hFdot g⟩
   have hΦinj : Function.Injective Φ := by

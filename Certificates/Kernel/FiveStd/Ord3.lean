@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.FiveStdKSylConjSound
 public import Certificates.Kernel.FiveStd.DiagGlue
 public import Certificates.Kernel.FiveStd.Syl
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem r3_codes : (ppE (decE 30751) (decE 78799) 3 3).map codeE = ppK 30751 787
 theorem conj_rep3 {g : E} (hg : validE g = true) (h3 : powE g 3 = oneE) (h1 : g ≠ oneE) :
     ∃ k, 3 ≤ k ∧ k < 5 ∧ ∃ c, validE c = true ∧ g = conjE c (decE (RP.getD k 0)) := by
   have hfact : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have h5 : Fact (Nat.Prime 5) := fact5
+  have h5 : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
   have hM := Mat.model_ιF (F := ZMod 5)
   have hgen := (clsOK_spec (clsF_eq 0 ▸ cls_ok 0 (by norm_num))).1
   have hK := card_vSub hM (fun l => decE (f20 G l))

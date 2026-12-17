@@ -2,6 +2,9 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCharacterFamily
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,20 +20,7 @@ section Basic
 
 variable {U : Type*} [Group U]
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 @[simp] theorem zmod_two_val_one : (1 : ZMod 2).val = 1 := rfl
-
-theorem pow_val_add_of_sq_eq_one {g : U} (hg : g ^ 2 = 1) (a b : ZMod 2) :
-    g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · rw [show (1 + 1 : ZMod 2) = 0 by decide, ZMod.val_zero, pow_zero, ZMod.val_one, pow_one,
-      ← pow_two, hg]
 
 theorem sq_eq_one_of_isElementaryAbelian [IsElementaryAbelian 2 U] (g : U) : g ^ 2 = 1 :=
   Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (IsElementaryAbelian.exponent_dvd_p 2 U) g
@@ -52,7 +42,7 @@ variable [IsElementaryAbelian 2 U]
   map_mul' v w := by
     let _ : CommGroup U := IsMulCommutative.instCommGroup
     simp only [toAdd_mul, Pi.add_apply,
-      pow_val_add_of_sq_eq_one (sq_eq_one_of_isElementaryAbelian _)]
+      pow_val_add_two (sq_eq_one_of_isElementaryAbelian _)]
     ac_rfl
 
 theorem coordHom_apply (x : Fin 3 → U) (v : Coords) :
@@ -119,8 +109,8 @@ theorem independent_of_ne {x : Fin 3 → U} (h0 : x 0 ≠ 1) (h1 : x 1 ≠ 1) (h
     Independent x := by
   have hinv : ∀ g : U, g⁻¹ = g := inv_eq_self_of_isElementaryAbelian
   intro a b c habc
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;>
-    rcases zmod_two_cases c with rfl | rfl <;>
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
+    rcases zmod2_cases c with rfl | rfl <;>
     simp only [ZMod.val_zero, ZMod.val_one, pow_zero, pow_one, one_mul, mul_one] at habc
   · exact ⟨rfl, rfl, rfl⟩
   · exact absurd habc h2
@@ -181,34 +171,20 @@ theorem nonempty_mulAut_mulEquiv_GL {A : Type*} [Group A] [Finite A] [IsElementa
     exact Nat.pow_right_injective (le_refl 2) hpow
   exact ⟨hm ▸ eMatrix⟩
 
-theorem card_mulAut_eq_168 {A : Type*} [Group A] [Finite A] [IsElementaryAbelian 2 A]
-    (hcard : Nat.card A = 8) : Nat.card (MulAut A) = 168 := by
-  obtain ⟨e⟩ := nonempty_mulAut_mulEquiv_GL (A := A) (n := 3) (by rw [hcard]; norm_num)
-  rw [Nat.card_congr e.toEquiv, Matrix.card_GL_field, ZMod.card]
-  simp [Fin.prod_univ_succ]
-
 end Automorphisms
 
 section Existence
 
 variable {U : Type*} [Group U] [IsElementaryAbelian 2 U]
 
-theorem exists_not_mem_finset_of_card_lt {V : Type*} [Finite V] (s : Finset V)
-    (h : s.card < Nat.card V) : ∃ x : V, x ∉ s := by
-  classical
-  let _ := Fintype.ofFinite V
-  obtain ⟨e, -, he⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := s) (t := Finset.univ)
-    (by rwa [Finset.card_univ, ← Nat.card_eq_fintype_card])
-  exact ⟨e, he⟩
-
 theorem exists_independent (hcard : Nat.card U = 8) : ∃ x : Fin 3 → U, Independent x := by
   classical
   have : Finite U := Nat.finite_of_card_ne_zero (by omega)
-  obtain ⟨x0, hx0⟩ := exists_not_mem_finset_of_card_lt ({1} : Finset U) (by
+  obtain ⟨x0, hx0⟩ := exists_avoid ({1} : Finset U) (by
     rw [hcard, Finset.card_singleton]; omega)
-  obtain ⟨x1, hx1⟩ := exists_not_mem_finset_of_card_lt ({1, x0} : Finset U) (by
+  obtain ⟨x1, hx1⟩ := exists_avoid ({1, x0} : Finset U) (by
     rw [hcard]; exact (Finset.card_le_two).trans_lt (by omega))
-  obtain ⟨x2, hx2⟩ := exists_not_mem_finset_of_card_lt ({1, x0, x1, x0 * x1} : Finset U) (by
+  obtain ⟨x2, hx2⟩ := exists_avoid ({1, x0, x1, x0 * x1} : Finset U) (by
     rw [hcard]; exact (Finset.card_le_four).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx0 hx1 hx2
   refine ⟨![x0, x1, x2], independent_of_ne ?_ ?_ ?_ ?_ ?_ ?_ ?_⟩ <;>
@@ -307,7 +283,7 @@ theorem exists_transvection_basis (hcard : Nat.card U = 8) {a : MulAut U} (ha1 :
     calc e₀ = e₀ * w₀ * w₀ := by rw [mul_assoc, hsq, mul_one]
       _ = w₀ * w₀ := by rw [← h]
       _ = 1 := hsq w₀
-  obtain ⟨z₁, hz₁⟩ := exists_not_mem_finset_of_card_lt ({1, e₀, w₀, e₀ * w₀} : Finset U) (by
+  obtain ⟨z₁, hz₁⟩ := exists_avoid ({1, e₀, w₀, e₀ * w₀} : Finset U) (by
     rw [hcard]; exact (Finset.card_le_four).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz₁
   obtain ⟨hz1, hz0, hzw, hz0w⟩ := hz₁

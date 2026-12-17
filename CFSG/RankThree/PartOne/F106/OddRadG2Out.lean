@@ -5,6 +5,14 @@ public import CFSG.RankThree.PartOne.S11c.Sec66G2
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldChevalleyG2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.RankThree.Native.DerivedGenerators
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -18,7 +26,7 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevall
 open CFSG.ComponentClassification.UnbalancedCatalog (even_G2_exact_automorphism_normal_form)
 open CFSG.Open (signalizerFixedSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristic)
-open CFSG.QuasithinUnique.Id2519 (isSimpleGroup_adjointGroup_g2 g2Two_derived)
+open CFSG.QuasithinUnique.Id2519 (g2Two_derived)
 
 set_option linter.unusedSectionVars false
 
@@ -41,7 +49,7 @@ theorem oddRadConcl_G2_entrywise {K : Type} [Field K] [Finite K] (σ : K ≃+* K
       rw [hk]
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) hd2
-    have := isSimpleGroup_adjointGroup_g2 hk3
+    have := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hk3
     rw [card_radical_residual_of_simple_perfect
       (CFSG.LieType.Steinberg.Adjoint.isPerfect_g2_of_three_le_card (fixSubfield σ) hk3)]
     exact odd_one
@@ -50,7 +58,7 @@ theorem oddRadConcl_G2_entrywise {K : Type} [Field K] [Finite K] (σ : K ≃+* K
     have hnc := g2Two_derived_nonabelian hk2
     have _ := hs
     have hper : Group.IsPerfect ↥(commutator ↥(adjointGroup .G2 (fixSubfield σ))) :=
-      isPerfect_of_simple_nonabelian hnc
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
     rw [card_radical_residual_of_simple_commutator hs hper]
     exact odd_one
 
@@ -86,12 +94,12 @@ theorem oddRadConcl_G2 {K : Type} [Field K] [Finite K] {m : ℕ} (hm : 2 ≤ m)
   have hp5 : (5 : ℕ).Prime := by norm_num
   by_cases hinn : β ∈ (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)).range
   · obtain ⟨t, rfl⟩ := hinn
-    have hsimple : IsSimpleGroup (adjointGroup .G2 K) := isSimpleGroup_adjointGroup_g2 hk3
+    have hsimple : IsSimpleGroup (adjointGroup .G2 K) := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hk3
     have hnc : ∃ a b : adjointGroup .G2 K, a * b ≠ b * a :=
-      exists_noncomm_of_perfect
+      exists_ne_comm_of_isPerfect
         (CFSG.LieType.Steinberg.Adjoint.isPerfect_g2_of_three_le_card K hk3)
-    have hc := center_eq_bot_of_simple_nonabelian hnc
-    have htord : orderOf t = 5 := by rw [← orderOf_conj_eq hc t]; exact hβ
+    have hc := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
+    have htord : orderOf t = 5 := by rw [← LocalAnalysis.UniquenessCase.UC22.orderOf_conj_eq_of_center_eq_bot hc t]; exact hβ
     have h5 : 5 ∣ Nat.card (adjointGroup .G2 K) := htord ▸ orderOf_dvd_natCard t
     rw [card_adjointGroup_G2] at h5
     have h5K : ¬ 5 ∣ Nat.card K := by
@@ -100,7 +108,7 @@ theorem oddRadConcl_G2 {K : Type} [Field K] [Finite K] {m : ℕ} (hm : 2 ≤ m)
       have := (Nat.prime_five.dvd_of_dvd_pow h)
       omega
     unfold OddRadConcl
-    rw [eqLocus_conj_eq_centralizer t]
+    rw [eqLocus_mulAut_conj t]
     rcases five_dvd_sub_or_add_of_dvd_ordG2 Nat.card_pos h5K h5 with h | h
     · exact oddRad_G2_split h t htord
     · exact oddRad_G2_qplus h t htord
@@ -127,7 +135,7 @@ theorem oddRadAt_smallModel_g2 : OddRadAt (SmallModel .G2) := by
   intro T _ _ _ hS β hβ
   obtain ⟨n, f, hadm, hM, -⟩ := hS
   obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := exists_adjoint_equiv untwistedTag_G2 hM
-  have hf : 2 ≤ f := two_le_of_admissible_G2 hadm
+  have hf : 2 ≤ f := Quasithin.LieOver.lo1_two_le_of_g2 hadm
   exact oddRadConcl_of_mulEquiv e (fun β' hβ' => oddRadConcl_G2 hf hKcard β' hβ') β hβ
 
 end CFSG.RankThree.PartOne.F106

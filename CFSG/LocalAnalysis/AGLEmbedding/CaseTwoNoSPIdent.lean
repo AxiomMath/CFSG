@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoCompetitorAux
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

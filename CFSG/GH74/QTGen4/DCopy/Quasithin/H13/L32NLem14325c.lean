@@ -39,7 +39,7 @@ theorem relIndex_inf_conj_F4 (h12810 : Lemma12_8_10_F4) :
     constructor
     · rintro ⟨hxN, h1⟩
       refine Subgroup.mem_inf.mpr ⟨hx, C.zUg_le hx,
-        L14332.normalizer_le_normalizer_centerOf _ hxN, fun u hu => ?_⟩
+        normalizer_le_normalizer_centerOf_self _ hxN, fun u hu => ?_⟩
       exact (L128A.HatU.rho_eq_one_iff D ⟨x, hxN⟩).mp h1 u hu
     · intro h1
       obtain ⟨-, ⟨-, -, h2⟩⟩ := Subgroup.mem_inf.mp h1
@@ -47,12 +47,12 @@ theorem relIndex_inf_conj_F4 (h12810 : Lemma12_8_10_F4) :
   rw [L128A.HatU.card_img_eq_relIndex D hN hker]
 
   have hgI : g ∈ Subgroup.normalizer (ZI : Set G) :=
-    L14332.normalizer_le_normalizer_centerOf _ (le_normalizer_conjClosure _ _ C.gP)
+    normalizer_le_normalizer_centerOf_self _ (le_normalizer_conjClosure _ _ C.gP)
   have hconj : CFSG.conjugate (ZI ⊔ fsuV1 T V) g = ZI ⊔ CFSG.conjugate (fsuV1 T V) g := by
     unfold CFSG.conjugate
     rw [Subgroup.map_sup]
     congr 1
-    have := conjugate_eq_of_mem_normalizer hgI
+    have := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hgI
     unfold CFSG.conjugate at this
     exact this
   have hZ0 : centerOf (fsuU T V) ⊓ CFSG.conjugate (fsuU T V) g = ZI ⊔ fsuV1 T V := by

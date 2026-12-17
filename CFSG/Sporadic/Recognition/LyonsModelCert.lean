@@ -4,15 +4,13 @@ module
 
 public import Certificates.Certificate6110
 public import CFSG.Sporadic.Recognition.LyonsModelStage
+import Certificates.Kernel.LyModel.Tab
 
 public section
 
 namespace CFSG.Sporadic.Recognition.LyonsSims.Ly0
 
 open Equiv Equiv.Perm Subgroup
-
-theorem tabCheck_eq_true : tabCheck = true :=
-  Certificates.certificate6110.1
 
 theorem coverCheck_eq_true : coverCheck = true :=
   Certificates.certificate6110.2.1
@@ -33,7 +31,7 @@ theorem cp3Fact_of_certificate : Cp3Fact :=
   Certificates.certificate6110.2.2.2.2.2.2
 
 theorem modelChecks_of_certificate : ModelChecks :=
-  ⟨tabCheck_eq_true, coverCheck_eq_true, structCheck_eq_true, cp1Check_eq_true,
+  ⟨CertificateChecks.KernelLyModel.tabCheck_true, coverCheck_eq_true, structCheck_eq_true, cp1Check_eq_true,
     invCheck_eq_true, markCheck_eq_true, cp3Fact_of_certificate⟩
 
 variable {G : Type} [Group G] [Finite G] {t : G}

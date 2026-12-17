@@ -37,6 +37,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Omega8Assembly
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.OddTwoImages
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRKill3
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OneImageOdd
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

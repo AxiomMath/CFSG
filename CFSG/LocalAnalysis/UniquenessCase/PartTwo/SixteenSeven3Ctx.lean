@@ -150,7 +150,7 @@ theorem s16c167_calABar_nonempty_of_le_conj (D : Data G) (hx : DataExt D) (h61 :
       rw [E3.sParam_conj hV g⁻¹ hXel,
         s16c167_sParam_eq_mBar D hx h61 h111 h16 hm]
       exact hlt
-    exact (E3.e3_6 hXel hB le_rfl hs (B2F.isPGroup_of_isElemAbelian hV)).1.symm
+    exact (E3.e3_6 hXel hB le_rfl hs (G92.isPGroup_two_of_elem hV)).1.symm
   exact ⟨_, s16c167_barSub_mem_calABar_of_le hV rfl hXM hXst hXel hX1 hall⟩
 
 @[expose] def Insp1613U (D : Data G) (V : Subgroup G) : Prop :=

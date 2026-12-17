@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Model
 public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -138,7 +140,7 @@ theorem mem_isoSub_iff {g : MulAut W} :
     show StatedQuadPlus 2 S.K (S.vec (S.ofVec v)) = StatedQuadPlus 2 S.K v
     rw [S.vec_ofVec]
 
-private theorem smulAutHom_injective : Function.Injective (smulAutHom S) := by
+public theorem smulAutHom_injective : Function.Injective (smulAutHom S) := by
   rw [injective_iff_map_eq_one]
   intro c hc
   change smulAut S c = 1 at hc
@@ -179,7 +181,7 @@ theorem scalarSub_inf_isoSub : scalarSub S ⊓ isoSub S = ⊥ := by
   rw [hc1]
   exact map_one (smulAutHom S)
 
-private theorem card_isometryCore {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+public theorem card_isometryCore {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) :
     Nat.card (CFSG.MatrixModel.isometryCore Q₀) =
       Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) := by
@@ -195,16 +197,7 @@ private theorem card_isometryCore {ι K : Type} [Fintype ι] [DecidableEq ι] [F
   rw [h, key]
   exact Subgroup.card_map_of_injective (MulEquiv.injective _)
 
-private theorem cast_prod {q : ℕ} (hq : 1 ≤ q) (m : ℕ) :
-    ((∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) : ℕ) : ℤ) =
-      ∏ i ∈ Finset.Icc 1 m, ((q : ℤ) ^ (2 * i) - 1) := by
-  rw [Nat.cast_prod]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq)]
-  push_cast
-  ring
-
-private theorem card_isoCore_quadPlus (m : ℕ) :
+public theorem card_isoCore_quadPlus (m : ℕ) :
     Nat.card (CFSG.MatrixModel.isometryCore (StatedQuadPlus (m + 1) S.K)) =
       2 * Nat.card S.K ^ (m * (m + 1)) * (Nat.card S.K ^ (m + 1) - 1) *
         ∏ i ∈ Finset.Icc 1 m, (Nat.card S.K ^ (2 * i) - 1) := by
@@ -214,7 +207,7 @@ private theorem card_isoCore_quadPlus (m : ℕ) :
   rw [(CFSG.ClassicalInvolution.card_singular_and_orthogonalGroup_quadPlus
     (K := S.K) m).2]
   rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat,
-    Nat.cast_sub (Nat.one_le_pow _ _ hq), cast_prod hq]
+    Nat.cast_sub (Nat.one_le_pow _ _ hq), crossExcCl_cast_prod hq]
   push_cast
   ring
 
@@ -225,29 +218,11 @@ theorem card_isoSub (hK : Nat.card S.K = 8) : Nat.card (isoSub S) = 508032 := by
   rw [card_isoCore_quadPlus S 1, hK, Finset.Icc_self, Finset.prod_singleton]
   norm_num
 
-private theorem card_sup_of_commute_of_inf_eq_bot {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hd : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hcomm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype hcomm) := by
-    refine (MonoidHom.noncommCoprod_injective A.subtype B.subtype hcomm).2 ?_
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hd
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  calc Nat.card ↥(A ⊔ B)
-      = Nat.card (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range := by
-        rw [hrange]
-    _ = Nat.card (↥A × ↥B) := (Nat.card_congr (Equiv.ofInjective _ hinj)).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
-
 theorem card_scalarSub_sup_isoSub (hK : Nat.card S.K = 8) :
     Nat.card (scalarSub S ⊔ isoSub S : Subgroup (MulAut W)) = 7 * 508032 := by
   have hcomm : ∀ a ∈ scalarSub S, ∀ b ∈ isoSub S, a * b = b * a :=
     fun a ha b hb => scalarSub_commute S ha ((mem_isoSub_iff S).mp hb).1
-  rw [card_sup_of_commute_of_inf_eq_bot hcomm (scalarSub_inf_isoSub S),
+  rw [CFSG.card_sup_of_comm hcomm (scalarSub_inf_isoSub S),
     card_scalarSub S hK, card_isoSub S hK]
 
 end OmegaModel

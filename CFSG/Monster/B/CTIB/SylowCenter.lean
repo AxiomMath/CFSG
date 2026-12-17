@@ -2,15 +2,10 @@ module
 
 public import CFSG.Monster.B.CTIB.FourClasses
 public import CFSG.Monster.B.CTIB.HInner
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
@@ -19,26 +14,20 @@ public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate3061
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate16022
 public import Certificates.Certificate3027
 public import Certificates.Certificate16951
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -53,23 +42,6 @@ open CFSG.Sporadic.Co2Inv (co2_involution_input)
 local notation "MatB" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
 local notation "βr" s => ((betaRow Dyadic.betaS s : MatBˣ) : MatB)
 
-theorem map_center_map_of_injective {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) (K : Subgroup G) :
-    ((Subgroup.center K).map K.subtype).map f =
-      (Subgroup.center (K.map f)).map (K.map f).subtype := by
-  ext x
-  rw [CFSG.Monster.mem_map_center_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨hyK, hc⟩ := CFSG.Monster.mem_map_center_iff.1 hy
-    refine ⟨⟨y, hyK, rfl⟩, ?_⟩
-    rintro _ ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hc z hz]
-  · rintro ⟨⟨y, hy, rfl⟩, h⟩
-    refine ⟨y, CFSG.Monster.mem_map_center_iff.2 ⟨hy, fun z hz => hf ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact h (f z) ⟨z, hz, rfl⟩
-
 theorem natCard_Sbp_eq :
     Nat.card Sbp = Nat.card Cbar :=
   Nat.card_congr (MulEquiv.inv' Cbar).toEquiv.symm
@@ -82,8 +54,8 @@ theorem natCard_Sbp_two_part :
 theorem factorization_natCard_Sbp :
     (Nat.card Sbp).factorization 2 = 41 := by
   obtain ⟨m, hm, h⟩ := natCard_Sbp_two_part
-  rw [h, Nat.factorization_mul (by positivity) hm.pos.ne', Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [h, Nat.factorization_mul (by positivity) hm.pos.ne', add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd hm.not_two_dvd_nat, smul_eq_mul, mul_one, add_zero]
 
 theorem natCard_sylow_two
@@ -96,7 +68,7 @@ theorem exists_sylow_two_center_xs :
     ∃ T : Sylow 2 Sbp,
     (Subgroup.center (T : Subgroup Sbp)).map (T : Subgroup Sbp).subtype =
       Subgroup.zpowers xs := by
-  have : Finite Cbar := Dyadic.finite_Cbar
+  have : Finite Cbar := CFSG.Monster.B.instFiniteCbar
   obtain ⟨P⟩ : Nonempty (Sylow 2 Jbar) := inferInstance
   obtain ⟨S₀, -, hZ⟩ := short_centralizer_quotient_sylow_two.1 P
   have hcard : Nat.card ((S₀ : Subgroup Cbar).map (MulEquiv.inv' Cbar).toMonoidHom) =
@@ -107,7 +79,7 @@ theorem exists_sylow_two_center_xs :
     show op xbar⁻¹ = op xbar
     rw [inv_eq_of_mul_eq_one_right xbar_mul_self]
   refine ⟨Sylow.ofCard _ hcard, ?_⟩
-  rw [Sylow.coe_ofCard, ← map_center_map_of_injective (f := (MulEquiv.inv' Cbar).toMonoidHom)
+  rw [Sylow.coe_ofCard, ← map_center_map_subtype (f := (MulEquiv.inv' Cbar).toMonoidHom)
     (MulEquiv.inv' Cbar).injective, hZ, MonoidHom.map_zpowers, hx]
 
 theorem le_centralizer_of_center_eq {T : Subgroup Sbp} {z : Sbp}
@@ -115,7 +87,7 @@ theorem le_centralizer_of_center_eq {T : Subgroup Sbp} {z : Sbp}
     T ≤ Subgroup.centralizer {z} := by
   intro y hy
   have hz : z ∈ (Subgroup.center T).map T.subtype := h ▸ Subgroup.mem_zpowers z
-  exact Subgroup.mem_centralizer_singleton_iff.2 ((CFSG.Monster.mem_map_center_iff.1 hz).2 y hy)
+  exact Subgroup.mem_centralizer_singleton_iff.2 ((Quasithin.SteinbergBQ.mem_map_center_subtype.1 hz).2 y hy)
 
 theorem sylow_two_center
     (T : Sylow 2 Sbp) : ∃ z : Sbp, orderOf z = 2 ∧
@@ -131,7 +103,7 @@ theorem sylow_two_center
   have hconj : IsConj (g * xs * g⁻¹) xs := isConj_iff.2 ⟨g⁻¹, by group⟩
   refine ⟨g * xs * g⁻¹, ?_, by rw [rank_beta_conj hconj, rank_xs], hconj, ?_⟩
   · rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, orderOf_xs]
-  · rw [hcoe, ← map_center_map_of_injective (f := (MulAut.conj g).toMonoidHom)
+  · rw [hcoe, ← map_center_map_subtype (f := (MulAut.conj g).toMonoidHom)
       (MulAut.conj g).injective, hT₀, MonoidHom.map_zpowers]
     rfl
 
@@ -152,7 +124,7 @@ theorem isConj_xs_of_le_centralizer
     rw [← hsup]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have htZ : t ∈ (Subgroup.center (T : Subgroup Sbp)).map (T : Subgroup Sbp).subtype :=
-    CFSG.Monster.mem_map_center_iff.2
+    Quasithin.SteinbergBQ.mem_map_center_subtype.2
       ⟨htT, fun y hy => Subgroup.mem_centralizer_singleton_iff.1 (hT hy)⟩
   obtain ⟨z, hz2, hzr, hzc, hZ⟩ := sylow_two_center T
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hZ ▸ htZ)
@@ -297,7 +269,7 @@ theorem native_B_sylow_two_center :
       by rw [rank_iotaEquiv_symm]; exact hzr, ?_⟩
     · rw [← natCard_sylow_two T', hT', Subgroup.card_map_of_injective iotaS_spec.1]
     · apply Subgroup.map_injective (f := iotaS) iotaS_spec.1
-      rw [map_center_map_of_injective iotaS_spec.1, ← hT', hZ, MonoidHom.map_zpowers,
+      rw [map_center_map_subtype iotaS_spec.1, ← hT', hZ, MonoidHom.map_zpowers,
         ← iotaEquiv_apply, MulEquiv.apply_symm_apply]
   · let T' : Sylow 2 Sbp := Sylow.ofCard _ (natCard_map_iotaS T)
     have hT' : (T' : Subgroup Sbp) = (T : Subgroup NativeSporadic.B).map iotaS :=

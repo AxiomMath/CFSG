@@ -13,18 +13,13 @@ variable {G : Type} [Group G] [Finite G]
   {M Q Z B : Subgroup G} [(Q.subgroupOf M).Normal]
   {K : Type} [Field K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
 
-omit [Finite G] [(Q.subgroupOf M).Normal] in
-theorem Z_le_Q_of_ctx (hc : Ctx M Q Z B) : Z ≤ Q := by
-  rw [hc.hyp.hZ, cen_eq]
-  exact inf_le_left
-
 theorem piPre_cmComm_eq_sup_comm [Finite K]
     (hc : Ctx M Q Z B) (hD : GlobalModelData M Q Z γ M₀)
     (φ : ↥(H0 M Z) →* (M₀.E ≃ₗ[K] M₀.E))
     (hφπ : ∀ (m : ↥(H0 M Z)) (x : G), x ∈ Q →
       M₀.π ((m : G) * x * (m : G)⁻¹) = φ m (M₀.π x)) :
     piPre M₀ (cmComm M Q Z B K γ M₀ φ) = Z ⊔ ⁅Q, XbarPre M Q Z B⁆ := by
-  have hZQ : Z ≤ Q := Z_le_Q_of_ctx hc
+  have hZQ : Z ≤ Q := Ctx.Z_le_Q hc
   refine le_antisymm ?_ ?_
   · intro x hx
     obtain ⟨hxQ, hxV⟩ := hx

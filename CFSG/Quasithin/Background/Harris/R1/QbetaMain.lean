@@ -46,18 +46,18 @@ theorem D_mem_Z_aux (C : FamCtx K1 L2 S Zs (Fin 5)) (hpt : C.D.pt = 4)
   have hVA' : Zs ⊔ conjSub g Zs ≤ conjSub g (vBeta K1 L2 S Zs) ⊓ pCoreOf 2 (L2 ⊔ S) := by
     refine le_inf ?_ h.V_le_Q
     calc Zs ⊔ conjSub g Zs = conjSub g (Zs ⊔ conjSub g Zs) :=
-          (F7.conjSub_eq_of_mem_normalizer (h.hVN h.hg)).symm
+          (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.hVN h.hg)).symm
       _ ≤ conjSub g (vBeta K1 L2 S Zs) := conjSub_mono g h.V_le_W
   obtain ⟨a1, ha1, a2, ha2, hgen⟩ := exists_two_gen hVA' h4 (h.card_A' hW32)
   have hK1 : ⁅K1, K1⁆ = K1 := perfect_of_mem_cComp C.h.cComp_mem
   have hK1D : K1 ≤ Subgroup.normalizer
       ((C.kerM ⊓ S ⊓ Subgroup.centralizer (vBeta K1 L2 S Zs : Set G) : Subgroup G) : Set G) := by
     rw [hMeq]
-    refine F7.le_normalizer_inf (le_sup_left.trans C.sup_le_normalizer_kerM) (fun k hk => ?_)
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_left.trans C.sup_le_normalizer_kerM) (fun k hk => ?_)
     have hWc : conjSub k (vBeta K1 L2 S Zs) = vBeta K1 L2 S Zs :=
-      F7.conjSub_eq_of_mem_normalizer
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer'
         (le_normalizer_conjClosure (conjClosure Zs L2) (K1 ⊔ S) (Subgroup.mem_sup_left hk))
-    apply Vert.mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     rw [← conjSub_centralizer, hWc]
   have hK1Z : ∀ k ∈ K1, ∀ s ∈ Zs, k * s = s * k := fun k hk s hs =>
     (Subgroup.mem_centralizer_iff.mp (C.h.K1_cent_Z hk) s hs).symm
@@ -117,7 +117,7 @@ theorem hker_of_five (hL24 : IsL2Quot 2 (OTwoQuot K1)) (C5 : F112J2.FiveCtx K1 L
   have h1 : C5.D.θ k = 1 := Subtype.ext hk
   have h2 : k ∈ C5.D.θ.ker := h1
   rw [ker_theta_eq hL24 C5.D.θ C5.D.surj] at h2
-  exact (SplitAux.mem_pCoreOf_iff_mem_pCore k).mpr h2
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k).mpr h2
 
 theorem hsurj_of_five (C5 : F112J2.FiveCtx K1 L2 S Zs) :
     ∀ τ : Equiv.Perm (Fin 5), Equiv.Perm.sign τ = 1 → τ 4 = 4 → τ * τ = 1 →

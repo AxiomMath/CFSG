@@ -7,6 +7,11 @@ public import CFSG.LieType.Chevalley.ExactG2FiniteOrder
 public import CFSG.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 public import CFSG.Timmesfeld.Orders.Classical
 import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -29,41 +34,9 @@ theorem not_kOrder_6048 : ¬ KOrder 6048 := by
       omega
     interval_cases p <;> omega
 
-theorem card_psu_three_three {M : Type} [Group M]
-    (hM : CFSG.Assembly.LowTwoRank.StatedClassicalModel M .PSU 3 3 1) : Nat.card M = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three hM
-
-theorem g2Two_derived
-    {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
-    IsSimpleGroup ↥(commutator ↥(adjointGroup .G2 k)) ∧
-      Nat.card ↥(commutator ↥(adjointGroup .G2 k)) = 6048 := by
-  have hLie := CFSG.Quasithin.EmptyFaithfulMultiple.g2TwoDerivedUnitaryTransport_holds k hk
-  rcases hLie with ⟨-, hM⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · obtain ⟨-, hsimple⟩ := CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ 3 3 1 hM
-    have hcard := card_psu_three_three hM
-    have hDM : (commutator ↥(adjointGroup .G2 k)).map (adjointGroup .G2 k).subtype =
-        ⁅adjointGroup .G2 k, adjointGroup .G2 k⁆ := by
-      rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-        Subgroup.range_subtype]
-    let eD : ↥(commutator ↥(adjointGroup .G2 k)) ≃*
-        ↥⁅adjointGroup .G2 k, adjointGroup .G2 k⁆ :=
-      ((commutator ↥(adjointGroup .G2 k)).equivMapOfInjective _
-        (adjointGroup .G2 k).subtype_injective).trans (MulEquiv.subgroupCongr hDM)
-    have := hsimple
-    exact ⟨eD.isSimpleGroup, by rw [Nat.card_congr eD.toEquiv, hcard]⟩
-  all_goals exact absurd h0 (by norm_num)
-
 end Small
 
 section Components
-
-theorem isSimpleGroup_adjointGroup_g2
-    {k : Type} [Field k] [Finite k] (hk : 3 ≤ Nat.card k) :
-    IsSimpleGroup ↥(adjointGroup .G2 k) := by
-  have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card k hk
-  have hZ : Subgroup.center ↥(adjointGroup .G2 k) = ⊥ := center_adjointGroup_eq_bot
-  exact CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv hq
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
 
 theorem g2_not_hasKComponent
     {k : Type} [Field k] [Finite k] {m : ℕ} (hm : 1 ≤ m)
@@ -71,15 +44,15 @@ theorem g2_not_hasKComponent
   rcases Nat.lt_or_ge 1 m with hm2 | hm1
   ·
     have hsimple : IsSimpleGroup ↥(adjointGroup .G2 k) := by
-      refine isSimpleGroup_adjointGroup_g2 ?_
+      refine Quasithin.H13.isSimpleGroup_adjointGroup_G2 ?_
       rw [hk]
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
     obtain ⟨-, h2, -⟩ := exact_G2_finite_order k (q := 2 ^ m) hk
     refine not_hasKComponent_of_isSimpleGroup (b := 2 * m)
       (m := ((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1)) (by omega)
-      (Nat.odd_mul.mpr ⟨CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hm (by norm_num),
-        CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hm (by norm_num)⟩) ?_
+      (Nat.odd_mul.mpr ⟨odd_pow_sub_one_two_pow hm (by norm_num),
+        odd_pow_sub_one_two_pow hm (by norm_num)⟩) ?_
     rw [h2]
     ring
   ·
@@ -108,7 +81,7 @@ theorem g2Even_core
   have h1 : HasKComponent ↥(fixSubgroup α) := by
     rw [hαdef]
     exact hasKComponent_fixSubgroup_of_intertwine e a _
-      (mulAut_congr_apply_self e a) h0
+      (mulAut_congr_apply_apply e a) h0
   by_cases hα1 : α = 1
   ·
     rw [hα1] at h1
@@ -126,7 +99,7 @@ theorem g2Even_core
       CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
         Nat.prime_two (by omega) hF
     have hσ : ∀ c, (φ₀ ^ m) c = c ^ 2 ^ m :=
-      CFSG.LocalAnalysis.ComponentInitial.ringAut_pow_apply_of_sq hφ₀ m
+      ringAut_pow_apply_of_sq hφ₀ m
     obtain ⟨β, ψ, hβ, hψ, -⟩ := hδ (φ₀ ^ m).toRingHom fun c => by
       rw [show f / 2 = m by omega]
       exact hσ c
@@ -158,3 +131,26 @@ theorem tabIdentFor_g2Even
     hs.hasKComponent_fix).elim
 
 end CFSG.QuasithinUnique.Id2519
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.QuasithinUnique.Id2519 (g2Two_derived)
+open scoped commutatorElement
+
+public theorem g2Two_derived_nonabelian
+    {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
+    ∃ a b : ↥(commutator ↥(adjointGroup .G2 k)), a * b ≠ b * a := by
+  obtain ⟨hs, hcard⟩ := g2Two_derived hk
+  by_contra hcon
+  push Not at hcon
+  have : IsSimpleGroup ↥(commutator ↥(adjointGroup .G2 k)) := hs
+  let _ : CommGroup ↥(commutator ↥(adjointGroup .G2 k)) :=
+    { (inferInstance : Group ↥(commutator ↥(adjointGroup .G2 k))) with mul_comm := hcon }
+  have hp := IsSimpleGroup.prime_card (α := ↥(commutator ↥(adjointGroup .G2 k)))
+  rw [hcard] at hp
+  exact absurd hp (by norm_num)
+
+end CFSG.SignalizerFunctorTheorem.CatalogBridge

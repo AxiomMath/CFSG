@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.GroupTheory.SylowComap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_isSylowOf_le_normalizer_of_rhoL {G : Type} [Group G] [Finite G]
       (hmem ⟨b, hb⟩ j).1 hj, ?_⟩
     show ((Subgroup.normalizerMonoidHom J (Subgroup.inclusion hBN ⟨b, hb⟩) j : ↥J) : G) =
       b * (j : G) * b⁻¹
-    rw [rhoL_mk_coe]
+    rw [actN_mk_coe]
     simp
   intro b hb
   rw [Subgroup.mem_normalizer_iff]

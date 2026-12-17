@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatC5OmegaInv
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatDefs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -47,7 +48,7 @@ theorem false_of_orth_data {S : Type} [Group S] [Finite S] [IsSimpleGroup S] {K 
     have hP' : ProperFixedComponent σ (L'.map (fixedSubgroup σ).subtype) := by
       refine ⟨hP.1, map_subtype_le L', ?_, fun htop => hσ1 ?_⟩
       · rw [hLL]
-        exact CatLeafProof.isPComponent_two_of_isComponent hL'
+        exact GH74.E2.isPComponent_two_of_component hL'
       · have hF : fixedSubgroup σ = ⊤ := top_le_iff.mp (htop ▸ map_subtype_le L')
         ext x
         have hx : x ∈ fixedSubgroup σ := hF ▸ mem_top x

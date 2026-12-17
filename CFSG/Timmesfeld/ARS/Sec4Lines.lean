@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec4Defs
 public import CFSG.Timmesfeld.ARS.Sec3Lines
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112ClassA
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
 
 public section
 
@@ -9,68 +11,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ggQ2xKDd_B_prev {n : ℕ} {i j : Fin n} (hij : j.val + 1 = i.val) :
-    CartanMatrix.B n i j ≠ 0 := by
-  have hne : i ≠ j := by intro h'; rw [h'] at hij; omega
-  rw [CartanMatrix.B, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_right (by omega), ite_eq_left hij]
-  decide
-
-private lemma ggQ2xKDd_B_next {n : ℕ} {i j : Fin n} (hij : i.val + 1 = j.val) :
-    CartanMatrix.B n i j ≠ 0 := by
-  have hne : i ≠ j := by intro h'; rw [h'] at hij; omega
-  rw [CartanMatrix.B, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_left hij]
-  split_ifs <;> decide
-
-private lemma ggQ2xKDd_B_succ (m : ℕ) (i j : Fin m) :
-    CartanMatrix.B (m + 1) (Fin.succ i) (Fin.succ j) = CartanMatrix.B m i j := by
-  rw [CartanMatrix.B, CartanMatrix.B, Matrix.of_apply, Matrix.of_apply]
-  simp only [Fin.val_succ, Fin.succ_inj]
-  split_ifs <;> omega
-
-private lemma ggQ2xKDd_B_castSucc (m : ℕ) (i j : Fin m) :
-    CartanMatrix.B (m + 1) (Fin.castSucc i) (Fin.castSucc j) = CartanMatrix.A m i j := by
-  rw [CartanMatrix.B, CartanMatrix.A, Matrix.of_apply, Matrix.of_apply]
-  simp only [Fin.val_castSucc, Fin.castSucc_inj]
-  split_ifs <;> omega
-
-private lemma ggQ2xKDd_B_cast {m n : ℕ} (h : m = n) (i j : Fin m) :
-    CartanMatrix.B n (Fin.cast h i) (Fin.cast h j) = CartanMatrix.B m i j := by
-  subst h
-  rfl
-
-private lemma ggQ2xKDd_C_prev {n : ℕ} {i j : Fin n} (hij : j.val + 1 = i.val) :
-    CartanMatrix.C n i j ≠ 0 := by
-  have hne : i ≠ j := by intro h'; rw [h'] at hij; omega
-  rw [CartanMatrix.C, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_right (by omega), ite_eq_left hij]
-  split_ifs <;> decide
-
-private lemma ggQ2xKDd_C_next {n : ℕ} {i j : Fin n} (hij : i.val + 1 = j.val) :
-    CartanMatrix.C n i j ≠ 0 := by
-  have hne : i ≠ j := by intro h'; rw [h'] at hij; omega
-  rw [CartanMatrix.C, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_left hij]
-  decide
-
-private lemma ggQ2xKDd_C_succ (m : ℕ) (i j : Fin m) :
-    CartanMatrix.C (m + 1) (Fin.succ i) (Fin.succ j) = CartanMatrix.C m i j := by
-  rw [CartanMatrix.C, CartanMatrix.C, Matrix.of_apply, Matrix.of_apply]
-  simp only [Fin.val_succ, Fin.succ_inj]
-  split_ifs <;> omega
-
-private lemma ggQ2xKDd_C_castSucc (m : ℕ) (i j : Fin m) :
-    CartanMatrix.C (m + 1) (Fin.castSucc i) (Fin.castSucc j) = CartanMatrix.A m i j := by
-  rw [CartanMatrix.C, CartanMatrix.A, Matrix.of_apply, Matrix.of_apply]
-  simp only [Fin.val_castSucc, Fin.castSucc_inj]
-  split_ifs <;> omega
-
-private lemma ggQ2xKDd_C_cast {m n : ℕ} (h : m = n) (i j : Fin m) :
-    CartanMatrix.C n (Fin.cast h i) (Fin.cast h j) = CartanMatrix.C m i j := by
-  subst h
-  rfl
 
 private lemma ggQ2xKDd_B_det_apply (m : ℕ) (hm : 0 < m) :
     ((Int.castRingHom (ZMod 3)).mapMatrix (CartanMatrix.B m)).det = 2 := by
@@ -123,7 +63,7 @@ private theorem ggQ2xKDd_B_zero_witness {n : ℕ} (hn : 1 ≤ n) (a₀ : Fin n)
     rw [he_val, hp, Fin.succAbove_zero]
     simp
   rw [hi, hj, ggQ2xKDd_B_cast hcast]
-  exact ggQ2xKDd_B_succ (n - 1) i j
+  exact pcc_cartanB_succ (n - 1) i j
 
 private theorem ggQ2xKDd_C_witness {n : ℕ} (hn : 1 ≤ n) (a₀ : Fin n)
     (h : a₀.val = n - 1) :

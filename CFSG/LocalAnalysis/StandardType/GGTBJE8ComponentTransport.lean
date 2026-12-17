@@ -24,7 +24,7 @@ theorem ggE8_component_transport {G H : Type} [Group G] [Group H] {C : Subgroup 
     (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hJC).1 hJ
   let J₁ : Subgroup ↥C' := (J.subgroupOf C).map φ.toMonoidHom
   have hJ₁ : CFSG.IsComponent J₁ :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent φ hJcomp
+    LocalCores.isComponent_map_mulEquiv φ hJcomp
   let J' : Subgroup H := J₁.map C'.subtype
   have hJ'le : J' ≤ C' := Subgroup.map_subtype_le J₁
   have hsub : J'.subgroupOf C' = J₁ := by

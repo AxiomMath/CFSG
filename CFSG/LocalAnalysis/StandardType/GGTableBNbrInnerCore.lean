@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTransport
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -81,19 +84,6 @@ theorem exists_ne_one_forall_comm_of_pGroup {M : Type*} [Group M] [Finite M] {p 
   calc φ * b = φ * b * φ⁻¹ * φ := by group
     _ = b * φ := by rw [h]
 
-theorem inv_conj_mem_of_conj_mem {M : Type*} [Group M] [Finite M] {Y : Subgroup M} {c : M}
-    (h : ∀ φ ∈ Y, c * φ * c⁻¹ ∈ Y) {φ : M} (hφ : φ ∈ Y) : c⁻¹ * φ * c ∈ Y := by
-  let f : Y → Y := fun χ => ⟨c * χ * c⁻¹, h χ χ.2⟩
-  have hf : Function.Injective f := by
-    intro χ₁ χ₂ h12
-    apply Subtype.ext
-    have h' : c * (χ₁ : M) * c⁻¹ = c * χ₂ * c⁻¹ := congrArg Subtype.val h12
-    simpa using h'
-  obtain ⟨χ, hχ⟩ := (Finite.injective_iff_surjective.mp hf) ⟨φ, hφ⟩
-  have e : φ = c * χ * c⁻¹ := (congrArg Subtype.val hχ).symm
-  rw [e]
-  simp [mul_assoc]
-
 theorem ggTorusNbr_of_ggTorusIrred {p r : ℕ} (hp : p.Prime) {R : Type} [Group R]
     {I : Set (MulAut R)} (h : GGTorusIrred p r R I) : GGTorusNbr p r R I := by
   have := Fact.mk hp
@@ -118,7 +108,7 @@ theorem ggTorusNbr_of_ggTorusIrred {p r : ℕ} (hp : p.Prime) {R : Type} [Group 
       have : 1 < p ^ 3 := Nat.one_lt_pow (by norm_num) hp.one_lt
       omega
     obtain ⟨a, ha, ha1, hac⟩ :=
-      exists_ne_one_forall_comm_of_pGroup (isPGroup_of_isElemAbelian hA) hA1 hYA hYp
+      exists_ne_one_forall_comm_of_pGroup (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA) hA1 hYA hYp
     have haA' : a ∈ A' := ⟨ha, Subgroup.mem_centralizer_iff.mpr hac⟩
     rw [hbot] at haA'
     exact ha1 (Subgroup.mem_bot.mp haA')
@@ -137,16 +127,9 @@ theorem normalizerMonoidHom_mul_ggGamma (K : Subgroup G) {Bs : Subgroup G}
       ggGamma K hN ⟨(g : G) * b * (g : G)⁻¹, hgb⟩ := by
   ext l
   rw [← map_inv]
-  simp only [MulAut.mul_apply, ggGamma_coe, normalizerMonoidHom_coe]
+  simp only [MulAut.mul_apply, ggGamma_coe, CFSG.nmh_coe]
   push_cast
   group
-
-theorem normalizerMonoidHom_of_mem (K : Subgroup G) (n : K) :
-    K.normalizerMonoidHom ⟨(n : G), Subgroup.le_normalizer n.2⟩ = MulAut.conj n := by
-  ext l
-  rw [normalizerMonoidHom_coe, MulAut.conj_apply]
-  push_cast
-  rfl
 
 theorem conj_mul_normalizerMonoidHom (K : Subgroup G) (n : K)
     (g : Subgroup.normalizer (K : Set G)) :
@@ -154,7 +137,7 @@ theorem conj_mul_normalizerMonoidHom (K : Subgroup G) (n : K)
       K.normalizerMonoidHom ⟨(n : G) * g * (n : G)⁻¹,
         Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.le_normalizer n.2) g.2)
           (Subgroup.inv_mem _ (Subgroup.le_normalizer n.2))⟩ := by
-  rw [← normalizerMonoidHom_of_mem, ← map_inv, ← map_mul, ← map_mul]
+  rw [← s16h_e3_normalizerMonoidHom_conj, ← map_inv, ← map_mul, ← map_mul]
   rfl
 
 variable [Finite G]

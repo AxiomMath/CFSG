@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bInvol
 public import CFSG.Quasithin.Background.SmithB42G2TenProd
 public import CFSG.Quasithin.Background.SmithB42G2Rank
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -170,17 +171,6 @@ section General
 
 variable {k : Type*} [Field k]
 
-theorem rank_fromBlocks_one_zero' (r s : ℕ) :
-    (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) k) 0 0
-      (0 : Matrix (Fin s) (Fin s) k)).rank = r := by
-  classical
-  have h : (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) k) 0 0
-      (0 : Matrix (Fin s) (Fin s) k)) =
-      Matrix.diagonal (Sum.elim (fun _ : Fin r => (1 : k)) (fun _ : Fin s => (0 : k))) := by
-    rw [← Matrix.fromBlocks_diagonal, Matrix.diagonal_one, Matrix.diagonal_zero]
-  rw [h, Matrix.rank_diagonal, Fintype.card_subtype, Finset.card_filter, Fintype.sum_sum_type]
-  simp
-
 theorem rank_map_ringHom {L : Type*} [Field L] (φ : k →+* L) {m : Type*} [Fintype m]
     [DecidableEq m] (A : Matrix m m k) : (A.map φ).rank = A.rank := by
   classical
@@ -195,7 +185,7 @@ theorem rank_map_ringHom {L : Type*} [Field L] (φ : k →+* L) {m : Type*} [Fin
         e e).map φ := by rw [h]
   simp only [Matrix.map_mul, ← Matrix.submatrix_map, Matrix.fromBlocks_map,
     Matrix.map_one _ (map_zero φ) (map_one φ), Matrix.map_zero _ (map_zero φ)] at h1
-  rw [hE, h1, Matrix.rank_submatrix, rank_fromBlocks_one_zero']
+  rw [hE, h1, Matrix.rank_submatrix, rank_fromBlocks_one_zero]
 
 theorem rank_map_sub_one {L : Type*} [Field L] (φ : k →+* L) {m : Type*} [Fintype m]
     [DecidableEq m] (A : Matrix m m k) : (A.map φ - 1).rank = (A - 1).rank := by
@@ -216,6 +206,7 @@ theorem finrank_map_le_rank_pivotRep (h : IsPivot R ι S) (g : G) (V : Submodule
     refine ⟨(pivotRep h g - 1).mulVec x, ⟨x, rfl⟩, ?_⟩
     simp only [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.mulVec_sub,
       sec_mulVec_pivotRep]
+  rw [← Matrix.finrank_range_mulVecLin]
   exact (Submodule.finrank_mono hle).trans (Submodule.finrank_map_le _ _)
 
 end General
@@ -256,6 +247,7 @@ theorem two_le_rank_repQ [Finite F] {z : ↥(cayleyGroup F)} (hz : z * z = 1) (h
   have hle : Module.finrank F (LinearMap.ker N) ≤ 4 := by
     rw [hker, hpow] at hcard
     exact (Nat.pow_le_pow_iff_right hq).mp hcard
+  rw [← Matrix.finrank_range_mulVecLin]
   change 2 ≤ Module.finrank F (LinearMap.range N)
   omega
 
@@ -574,8 +566,7 @@ theorem eight_le_rank_repSt [Finite F] {z : ↥(cayleyGroup F)} (hz : z * z = 1)
     rfl
   have hmtop : Module.finrank F ((⊤ : Submodule F (Ix3 × LIdx → F)).map
       (repQ z ⊗ₖ repLie z - 1).mulVecLin) = (repQ z ⊗ₖ repLie z - 1).rank := by
-    rw [Submodule.map_top]
-    rfl
+    rw [Submodule.map_top, Matrix.finrank_range_mulVecLin]
   have hpiv := finrank_map_le_rank_pivotRep isPivot_st z (stSub F)
     (fun w hw => ⟨fun π => w π.1, secSt_restrict hw⟩)
   have e : repQL z = repQ z ⊗ₖ repLie z := rfl

@@ -19,7 +19,7 @@ theorem two_le_pRank_of_commute {D : Subgroup G} {x y : G} (hx : x ∈ D) (hy : 
       (x := (⟨x, hx⟩ : D)) (y := ⟨y, hy⟩) (by rw [Subgroup.orderOf_mk]; exact hx2)
       (by rw [Subgroup.orderOf_mk]; exact hy2) (Subtype.ext hxy)
       (fun h => hne (congrArg Subtype.val h))
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two V hV (by rw [hVcard]; norm_num)
+  exact RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two V hV (by rw [hVcard]; norm_num)
 
 theorem exists_commuting_involutions {D : Subgroup G} (h : 2 ≤ CFSG.pRank 2 ↥D) :
     ∃ x ∈ D, ∃ y ∈ D, orderOf x = 2 ∧ orderOf y = 2 ∧ x ≠ y ∧ x * y = y * x := by

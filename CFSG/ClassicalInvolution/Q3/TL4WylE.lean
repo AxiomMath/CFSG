@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdDatum
 public import CFSG.ClassicalInvolution.Q3.TL4SecOrbit
 public import CFSG.ClassicalInvolution.Q3.TL4WylD
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -16,27 +17,6 @@ open CFSG.ClassicalInvolution.Disconnected (DConnected dAdj)
   (∀ B ∈ omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R), ∀ v : Y,
     IsUniqueInvolution B v → t * v ∈ Subgroup.center Y) ∧
     (omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R)).ncard = 3
-
-theorem exists_third_of_ncard_eq_three {α : Type*} {s : Set α} (hs : s.ncard = 3) {a b : α}
-    (ha : a ∈ s) (hb : b ∈ s) (hab : a ≠ b) :
-    ∃ c ∈ s, c ≠ a ∧ c ≠ b ∧ ∀ x ∈ s, x = a ∨ x = b ∨ x = c := by
-  have hsub : ({a, b} : Set α) ⊆ s := by
-    intro x hx
-    rcases hx with rfl | rfl
-    · exact ha
-    · exact hb
-  have h1 : (s \ {a, b}).ncard = 1 := by
-    rw [Set.ncard_sdiff hsub, hs, Set.ncard_pair hab]
-  obtain ⟨c, hc⟩ := Set.ncard_eq_one.mp h1
-  have hcm : c ∈ s \ {a, b} := by rw [hc]; rfl
-  refine ⟨c, hcm.1, fun h => hcm.2 (Or.inl h), fun h => hcm.2 (Or.inr h), fun x hx => ?_⟩
-  by_cases hxab : x ∈ ({a, b} : Set α)
-  · rcases hxab with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-  · have : x ∈ s \ {a, b} := ⟨hx, hxab⟩
-    rw [hc] at this
-    exact Or.inr (Or.inr this)
 
 section Leaves
 
@@ -115,7 +95,7 @@ theorem tightSecFrameR_of_plus {n : ℕ} (hA : CIT3Below n) (hP : TightBelowRPlu
   refine ⟨?_, ?_⟩
   · rw [hu0]
     exact hcen _ (hadj 0 1 (by decide)) _ (hu 1)
-  · exact exists_third_of_ncard_eq_three hcard (hadj 0 1 (by decide)) (hadj 0 2 (by decide))
+  · exact exists_third_of_ncard_three hcard (hadj 0 1 (by decide)) (hadj 0 2 (by decide))
       (hinj.ne (by decide))
 
 end Cit3

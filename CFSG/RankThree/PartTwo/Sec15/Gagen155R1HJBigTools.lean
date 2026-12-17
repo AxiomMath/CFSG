@@ -17,7 +17,7 @@ theorem big152_of_isTripleCover_on [Finite G] {Y : Subgroup G}
     (h : Sec4.IsTripleCover (↥Y ⧸ CFSG.pCore 2 ↥Y) CFSG.Blueprint.NativeSporadic.ON) :
     Big152 Y := by
   unfold Big152
-  rw [KFacts.card_of_isTripleCover h, CFSG.Sporadic.ON.card_ON]
+  rw [card_of_isTripleCover h, CFSG.Sporadic.ON.card_ON_eq]
   norm_num
 
 theorem big152_of_surjective {K : Subgroup G} {H : Type*} [Group H] (f : ↥K →* H)
@@ -50,7 +50,7 @@ theorem big152_of_map_isTripleCover_alt6 [Finite G] {K Y : Subgroup G} (hKY : K 
     exact ⟨⟨(m : G), Subgroup.mem_subgroupOf.mp hm⟩, Subtype.ext hmy⟩
   refine big152_of_surjective f hf (fun N hN hNp => ?_) ?_
   · exact Proof153Twin3.eq_bot_of_isTripleCover h hNp
-  · rw [KFacts.card_of_isTripleCover h, card_alternatingGroup_six]
+  · rw [card_of_isTripleCover h, card_alternatingGroup_six]
     norm_num
 
 end CFSG.RankThree.PartTwo.Sec15

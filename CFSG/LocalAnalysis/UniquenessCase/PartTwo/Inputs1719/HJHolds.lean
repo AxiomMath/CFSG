@@ -66,7 +66,7 @@ theorem k_HJGammaOne_holds :
   have hA''el : IsElemAbelian2 A'' :=
     (CFSG.Quasithin.FixVLat.isElemAbelian2_map_iff_of_injective
       (MulAut.conj g⁻¹).injective).2
-      ((CFSG.Quasithin.FixVLat.isElemAbelian2_map_congr_iff ψ).2 hA)
+      ((RankThree.S4Free.Stell.isElemAbelian2_map_congr_iff ψ).2 hA)
   have hA''eq := (hE16 A'' hA''T hA''el).2 hA''16
   obtain ⟨l, hl, hlv⟩ := hjGamma_facts A'' hA''eq
   have e0 : (A'.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A' := by
@@ -200,7 +200,7 @@ theorem k_HJLineScalars_holds :
       exact h1
     have hJ0 : thompsonJ (hjT1 ⊓ hjL0) = hjA1 ⊔ hjA2 := by
       rw [← hJ]
-      refine B6.thompsonJ_eq_of_le ?_ inf_le_left
+      refine QuasithinUnique.GammaExtra.thompsonJ_eq_of_le ?_ inf_le_left
       rw [hJ]
       exact sup_le (le_inf (hA1T0.trans hT0T1) (hA1T0.trans hT0L))
         (le_inf (hA2T0.trans hT0T1) (hA2T0.trans hT0L))

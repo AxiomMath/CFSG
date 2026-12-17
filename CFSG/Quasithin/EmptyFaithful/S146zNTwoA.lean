@@ -19,7 +19,7 @@ theorem mIdx_centralizerMod_zpowers_le {Z U A₁ D : Subgroup G} {x : G}
     (hxA : ∀ a ∈ A₁, a * x = x * a) (hDx : ∀ d ∈ D, d * x * d⁻¹ * x⁻¹ ∈ A₁) :
     mIdx U (centralizerMod Z U (Subgroup.zpowers x)) ≤ mIdx U D + 1 := by
   classical
-  have hUp2 : IsPGroup 2 U := isPGroup_of_isElemAbelian hUab
+  have hUp2 : IsPGroup 2 U := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hDp2 : IsPGroup 2 D := hUp2.to_le hDU
   set Y : Subgroup G := Subgroup.zpowers x with hY
   have hYcard : Nat.card Y ≤ 2 := by
@@ -77,7 +77,7 @@ theorem mIdx_centralizerMod_zpowers_le {Z U A₁ D : Subgroup G} {x : G}
     have h1 : mIdx U CU ≤ mIdx U CD := ThreeC.mIdx_anti_of_le (X := U) hCDle
     have h2 : mIdx U CD = mIdx U D + mIdx D CD := ThreeC.mIdx_add hUp2 hDU (inf_le_left : CD ≤ D)
     omega
-  have hYp2 : IsPGroup 2 Y := isPGroup_of_isElemAbelian hYab
+  have hYp2 : IsPGroup 2 Y := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hYab
   have hmD : mIdx D CD ≤ 1 := by
     have e1 := HypF98.relIndex_eq_two_pow_mIdx (Y := CD) hDp2
     have e2 := HypF98.relIndex_eq_two_pow_mIdx (Y := Y ⊓ Subgroup.centralizer (D : Set G)) hYp2
@@ -153,7 +153,7 @@ theorem input14624Two_of_a6rk (h : Input14624A6Rk) : Input14624Two := by
   have hA₁U := hF98.A₁_le_Uγ (g := g)
   have hx2 : x ^ 2 = 1 := hXab.2 x hxX
   have hxA : ∀ a ∈ F8.A₁ (quasithinOmegaOneCenter T) (g : G), a * x = x * a := fun a ha =>
-    isElemAbelian_comm hXab (hA₁U ha) hxX
+    StandardType.a8nr_comm_of_mem hXab (hA₁U ha) hxX
   have hDx : ∀ d ∈ F8.DH (VZ T M) (quasithinOmegaOneCenter T) (mcOf T) (g : G),
       d * x * d⁻¹ * x⁻¹ ∈ F8.A₁ (quasithinOmegaOneCenter T) (g : G) := fun d hd =>
     hd.2.2 x hxX

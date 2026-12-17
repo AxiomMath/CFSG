@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.Definitions.LocalTypesIIThroughV
 public import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 public import CFSG.FeitThompson.Local.PowerCentralizerTiCriterion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson
 
@@ -18,7 +20,7 @@ variable {G G' : Type*} [Group G] [Group G']
 theorem image_conj_image (e : G ≃* G') (z : G) (D : Set G) :
     MulAut.conj (e z) '' (e '' D) = e '' (MulAut.conj z '' D) := by
   rw [Set.image_image, Set.image_image]
-  refine Set.image_congr' fun x => ?_
+  refine Set.image_congr' rfl fun x => ?_
   simp [MulAut.conj_apply]
 
 theorem map_normalizer_image (e : G ≃* G') (D : Set G) :
@@ -36,24 +38,6 @@ theorem map_normalizer_image (e : G ≃* G') (D : Set G) :
     refine e.injective.image_injective ?_
     rw [← image_conj_image e (e.symm y) D]
     simpa using hy
-
-theorem map_normalizer_coe (e : G ≃* G') (A : Subgroup G) :
-    (Subgroup.normalizer (A : Set G)).map (e : G →* G')
-      = Subgroup.normalizer ((A.map (e : G →* G') : Subgroup G') : Set G') := by
-  rw [map_normalizer_image, Subgroup.coe_map]
-  rfl
-
-theorem map_centralizer_coe (e : G ≃* G') (A : Subgroup G) :
-    (Subgroup.centralizer (A : Set G)).map (e : G →* G')
-      = Subgroup.centralizer ((A.map (e : G →* G') : Subgroup G') : Set G') := by
-  rw [Subgroup.coe_map, show ((e : G →* G')) = e.toMonoidHom from rfl, map_centralizer]
-  rfl
-
-theorem map_centralizer_singleton (e : G ≃* G') (x : G) :
-    (Subgroup.centralizer {x}).map (e : G →* G') = Subgroup.centralizer {e x} := by
-  have h := map_centralizer e ({x} : Set G)
-  rw [Set.image_singleton] at h
-  exact h
 
 theorem map_map_subtype_comm' (e : G ≃* G') (M : Subgroup G) (K : Subgroup M) :
     (K.map M.subtype).map (e : G →* G')
@@ -190,7 +174,7 @@ theorem IsFrobeniusType.map [Finite G] [Finite G'] {E : Subgroup G} (h : IsFrobe
       obtain ⟨x, hx, rfl⟩ := hy
       have hx1 : x ≠ 1 := fun hcx => hy1 (by simp [hcx])
       rw [_root_.MonoidHom.coe_ofClass] at *
-      rw [← map_centralizer_singleton, ← Subgroup.map_inf _ _ _ e.injective]
+      rw [← inv_map_centralizer, ← Subgroup.map_inf _ _ _ e.injective]
       exact Subgroup.map_mono (hcent x hx hx1)
   · obtain ⟨E₀, hle, hexp, hcent⟩ := h.exists_exponent_eq
     refine ⟨E₀.map (e : G →* G'), Subgroup.map_mono hle, ?_, ?_⟩
@@ -201,7 +185,7 @@ theorem IsFrobeniusType.map [Finite G] [Finite G'] {E : Subgroup G} (h : IsFrobe
       obtain ⟨x, hx, rfl⟩ := hy
       have hx1 : x ≠ 1 := fun hcx => hy1 (by simp [hcx])
       rw [_root_.MonoidHom.coe_ofClass] at *
-      rw [← hH, ← map_centralizer_singleton, ← Subgroup.map_inf _ _ _ e.injective,
+      rw [← hH, ← inv_map_centralizer, ← Subgroup.map_inf _ _ _ e.injective,
         hcent x hx hx1, Subgroup.map_bot]
 
 theorem isFrobeniusType_map_subgroupOf_of_eq [Finite G] [Finite G'] {K : Subgroup G}
@@ -274,7 +258,7 @@ theorem IsWitnessedPConfiguration.map [Finite G] [Finite G'] {M E W₁ W₂ : Su
     obtain ⟨x, hx, rfl⟩ := hy
     have hx1 : x ≠ 1 := fun hcx => hy1 (by simp [hcx])
     rw [_root_.MonoidHom.coe_ofClass] at *
-    rw [← hcomm, ← map_centralizer_singleton, ← Subgroup.map_inf _ _ _ e.injective,
+    rw [← hcomm, ← inv_map_centralizer, ← Subgroup.map_inf _ _ _ e.injective,
       hc.inf_centralizer_eq_W₂ x hx hx1]
   · rw [← Subgroup.map_sup]; exact hc.isInternalDirectProduct_sup.map e
   · rw [← Subgroup.map_sup, ← image_cyclicTIset]

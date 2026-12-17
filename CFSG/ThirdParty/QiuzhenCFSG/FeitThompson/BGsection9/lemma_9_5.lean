@@ -6,6 +6,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_20_c
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.corollary_4_19
 import Mathlib.GroupTheory.Schreier
 import Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -66,7 +69,7 @@ private theorem CFSG.section9_c95_scn_prime_dvd_card
     (hA : A ∈ scnPrimeSubgroups 3 p G) :
     p ∣ Nat.card G := by
   exact
-    section9_c93_prime_dvd_card_of_nontrivial_pSubgroup
+    CFSG.section9_t91_prime_dvd_card_of_nontrivial_pSubgroup
       (G := G) (p := p) (B := A)
       (section9_c95_scn_isPGroup hA) (section9_c95_scn_nontrivial hA)
 
@@ -198,7 +201,7 @@ private theorem CFSG.section9_c95_exists_prime_ne_p_of_three_le_groupRank_and_p_
     refine ⟨Nat.card R, ?_⟩
     intro n hn
     rcases hn with ⟨q, _hqprime, hnq⟩
-    exact hnq.trans (section9_c92_primeRank_le_natCard (p := q) R)
+    exact hnq.trans (CFSG.primeRank_le_natCard (p := q) R)
   have hSnonempty : S.Nonempty := by
     refine ⟨0, ?_⟩
     exact ⟨p, Fact.out, Nat.zero_le _⟩
@@ -267,7 +270,7 @@ private theorem CFSG.section9_c95_hypothesis7_1_of_scn
     Hypothesis7_1 A := by
   let : IsMulCommutative A := section9_c95_scn_isMulCommutative hA
   exact
-    proposition_7_5 (G := G) (p := p)
+    CFSG.proposition_7_5_core (G := G) (p := p)
       (section9_c95_scn_prime_dvd_card hA)
       (section9_c95_scn_isPGroup hA)
       (Or.inr (section9_c95_scn_three_mem_scn_two hA))
@@ -289,7 +292,7 @@ private theorem CFSG.section9_c95_normalizer_le_of_star_normalizer_le
   classical
   obtain ⟨Q, hQ, hNQ_le_M⟩ := hQnorm
   have hres :=
-    theorem_7_4 (G := G) (A := A) (P := R) hHyp hq hRproper
+    CFSG.theorem_7_4_core (G := G) (A := A) (P := R) hHyp hq hRproper
       hAsubnormal hRπ htrans
   have hfactor :
       ((Subgroup.normalizer (R : Set G) : Subgroup G) : Set G) =
@@ -320,7 +323,7 @@ private theorem CFSG.section9_c95_normalizer_ne_top_of_pi_singleton_of_ne_bot
   intro hnorm_top
   have hQnorm : Q.Normal := Subgroup.normalizer_eq_top_iff.mp hnorm_top
   have hQ_ne_top : Q ≠ ⊤ :=
-    section8_ne_top_of_isPiSubgroup_singleton_ne_bot hQπ hQ_ne_bot
+    CFSG.ne_top_of_isPiSubgroup_singleton_ne_bot hQπ hQ_ne_bot
   let : IsSimpleGroup G := IsMinCE.simple
   rcases (haveI := hQnorm; IsSimpleGroup.eq_bot_or_eq_top_of_normal Q) with hQbot | hQtop
   · exact hQ_ne_bot hQbot
@@ -347,7 +350,7 @@ private theorem CFSG.section9_c95_normalizer_le_of_contains_unique_seed
   exact section9_c92_le_unique_maximal_of_le hD_le_NQ hNQproper hMuniq
 
 omit [IsMinCE G] in
-private theorem CFSG.section9_c95_pSubgroup_le_pCore_of_nilpotent
+public theorem CFSG.section9_c95_pSubgroup_le_pCore_of_nilpotent
     {p : ℕ} [Fact p.Prime] {R : Type*} [Group R] [Finite R]
     [Group.IsNilpotent R] {B : Subgroup R} (hBp : IsPGroup p B) :
     B ≤ pCore p R := by
@@ -391,7 +394,7 @@ private theorem CFSG.section9_c95_exists_star_containing_fitting_qCore
     have hCoreGp : IsPGroup q.val CoreG := by
       simpa [CoreG] using
         IsPGroup.map (p := q.val) (H := CoreM) hCoreMp M.subtype
-    exact section8_isPiSubgroup_singleton_of_isPGroup hCoreGp
+    exact CFSG.isPiSubgroup_singleton_of_isPGroup hCoreGp
   have hCoreMchar : CoreM.Characteristic := by
     have : F.Characteristic := fittingSubgroup_characteristic
     have : (pCore q.val F).Characteristic :=
@@ -400,13 +403,13 @@ private theorem CFSG.section9_c95_exists_star_containing_fitting_qCore
       (G := M) F (pCore q.val F)
   have hM_norm_CoreG : M ≤ Subgroup.normalizer (CoreG : Set G) := by
     have hnormM_le :=
-      section9_normalizer_le_normalizer_map_subtype_of_characteristic
-        (G := G) (H := M) (K := CoreM)
+      CFSG.normalizer_le_normalizer_map_characteristic
+        (G := G) (L := M) (K := CoreM)
     exact Subgroup.le_normalizer.trans (by simpa [CoreG] using hnormM_le)
   have hCoreG_fam : CoreG ∈ section7HFamily (⊤ : Subgroup G) R ({q} : Set Nat.Primes) := by
     exact ⟨le_top, hCoreGπ, hR_le_M.trans hM_norm_CoreG⟩
   obtain ⟨Q, hQ, hCore_le_Q⟩ :=
-    section8_exists_mem_section7HStarFamily_of_mem_family hCoreG_fam
+    CFSG.exists_mem_section7HStarFamily_of_mem_family hCoreG_fam
   exact ⟨Q, hQ, by simpa [CoreG, CoreM, F] using hCore_le_Q⟩
 
 private theorem CFSG.section9_c95_exists_unique_seed_le_fitting_qCore
@@ -521,11 +524,11 @@ private theorem CFSG.section9_c95_scn_sylow_normalizer_le_high_fitting_rank
     rw [Subgroup.subgroupOf_self]
     infer_instance
   have hAsubnormalA : IsSubnormalIn A A :=
-    section8_isSubnormalIn_of_normal_subgroupOf (G := G) (A := A) (P := A) le_rfl
+    CFSG.isSubnormalIn_of_normal_subgroupOf (G := G) (A := A) (P := A) le_rfl
   have hAπsub : IsPiSubgroup (subgroupPrimeSet A) A := by
     have hAπsingle :
         IsPiSubgroup (G := G) ({⟨p, Fact.out⟩} : Set Nat.Primes) A :=
-      section8_isPiSubgroup_singleton_of_isPGroup (section9_c95_scn_isPGroup hA)
+      CFSG.isPiSubgroup_singleton_of_isPGroup (section9_c95_scn_isPGroup hA)
     simpa [hAπ] using hAπsingle
   have hcoreA_le_M :
       piCoreIn (subgroupPrimeSet A)ᶜ (Subgroup.centralizer (A : Set G)) ≤ M :=
@@ -543,13 +546,13 @@ private theorem CFSG.section9_c95_scn_sylow_normalizer_le_high_fitting_rank
     intro hPtop
     exact hM.1 (top_le_iff.mp (by simpa [hPtop] using hP_le_M))
   have hAsubnormalP : IsSubnormalIn A (P : Subgroup G) :=
-    section8_isSubnormalIn_of_normal_subgroupOf (G := G) (A := A)
+    CFSG.isSubnormalIn_of_normal_subgroupOf (G := G) (A := A)
       (P := (P : Subgroup G)) hAP
   have hPπ : IsPiSubgroup (subgroupPrimeSet A) (P : Subgroup G) := by
     have hPπsingle :
         IsPiSubgroup (G := G) ({⟨p, Fact.out⟩} : Set Nat.Primes)
           (P : Subgroup G) :=
-      section8_isPiSubgroup_singleton_of_isPGroup P.isPGroup
+      CFSG.isPiSubgroup_singleton_of_isPGroup P.isPGroup
     simpa [hAπ] using hPπsingle
   have hcentP_le_M : Subgroup.centralizer ((P : Subgroup G) : Set G) ≤ M := by
     exact
@@ -590,12 +593,12 @@ private theorem CFSG.section9_c95_normalizer_le_of_global_sylow_star_seed
   have hS_fam : S ∈ section7HFamily (⊤ : Subgroup G) R ({q} : Set Nat.Primes) := by
     refine ⟨le_top, ?_, hR_norm_S⟩
     rw [← hS_eq]
-    exact section8_isPiSubgroup_singleton_of_isPGroup Sg.isPGroup
+    exact CFSG.isPiSubgroup_singleton_of_isPGroup Sg.isPGroup
   obtain ⟨Q, hQ, hS_le_Q⟩ :=
-    section8_exists_mem_section7HStarFamily_of_mem_family hS_fam
+    CFSG.exists_mem_section7HStarFamily_of_mem_family hS_fam
   have hQ_eq_S : Q = S := by
     have hQp : IsPGroup q.val Q :=
-      section8_isPGroup_of_isPiSubgroup_singleton
+      CFSG.isPGroup_of_isPiSubgroup_singleton
         hQ.1.2.1
     have hSg_le_Q : (Sg : Subgroup G) ≤ Q := by
       simpa [hS_eq] using hS_le_Q
@@ -631,11 +634,11 @@ private theorem CFSG.section9_c95_scn_sylow_normalizer_le_of_global_sylow_seed
     rw [Subgroup.subgroupOf_self]
     infer_instance
   have hAsubnormalA : IsSubnormalIn A A :=
-    section8_isSubnormalIn_of_normal_subgroupOf (G := G) (A := A) (P := A) le_rfl
+    CFSG.isSubnormalIn_of_normal_subgroupOf (G := G) (A := A) (P := A) le_rfl
   have hAπsub : IsPiSubgroup (subgroupPrimeSet A) A := by
     have hAπsingle :
         IsPiSubgroup (G := G) ({⟨p, Fact.out⟩} : Set Nat.Primes) A :=
-      section8_isPiSubgroup_singleton_of_isPGroup (section9_c95_scn_isPGroup hA)
+      CFSG.isPiSubgroup_singleton_of_isPGroup (section9_c95_scn_isPGroup hA)
     simpa [hAπ] using hAπsingle
   have hcoreA_le_M :
       piCoreIn (subgroupPrimeSet A)ᶜ (Subgroup.centralizer (A : Set G)) ≤ M :=
@@ -653,13 +656,13 @@ private theorem CFSG.section9_c95_scn_sylow_normalizer_le_of_global_sylow_seed
     intro hPtop
     exact hM.1 (top_le_iff.mp (by simpa [hPtop] using hP_le_M))
   have hAsubnormalP : IsSubnormalIn A (P : Subgroup G) :=
-    section8_isSubnormalIn_of_normal_subgroupOf (G := G) (A := A)
+    CFSG.isSubnormalIn_of_normal_subgroupOf (G := G) (A := A)
       (P := (P : Subgroup G)) hAP
   have hPπ : IsPiSubgroup (subgroupPrimeSet A) (P : Subgroup G) := by
     have hPπsingle :
         IsPiSubgroup (G := G) ({⟨p, Fact.out⟩} : Set Nat.Primes)
           (P : Subgroup G) :=
-      section8_isPiSubgroup_singleton_of_isPGroup P.isPGroup
+      CFSG.isPiSubgroup_singleton_of_isPGroup P.isPGroup
     simpa [hAπ] using hPπsingle
   have hcentP_le_M : Subgroup.centralizer ((P : Subgroup G) : Set G) ≤ M := by
     exact
@@ -701,7 +704,7 @@ private theorem CFSG.section9_c95_scn_sylow_normalizer_le_of_normal_sylow_in_max
         (G := G) hM (S : Subgroup M) hS_ne_bot
   have hNormSG_le_M : Subgroup.normalizer (SG : Set G) ≤ M := le_of_eq hNormSG_eq
   obtain ⟨Sg, hSg_eq⟩ :=
-    section9_sylow_map_subtype_of_normalizer_le (G := G) (p := q.val) (M := M)
+    CFSG.exists_sylow_eq_map_of_normalizer_le (G := G) (p := q.val) (M := M)
       S hNormSG_le_M
   have hM_norm_SG : M ≤ Subgroup.normalizer (SG : Set G) := by
     rw [hNormSG_eq]
@@ -831,9 +834,9 @@ private theorem CFSG.section9_c95_low_rank_singleton_of_pPrime_fitting_centraliz
   classical
   let F : Subgroup M := fittingSubgroup M
   have hMproper : M ≠ ⊤ := hM.1
-  have hMsolv : Group.IsSolvable M := section9_solvable_of_proper_subgroup hMproper
+  have hMsolv : Group.IsSolvable M := CFSG.solvable_of_proper_subgroup hMproper
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hP_le_M : (P : Subgroup G) ≤ M :=
     Subgroup.le_normalizer.trans hNormP_le_M
   obtain ⟨S, hS_map_eq⟩ :=
@@ -1027,7 +1030,7 @@ private theorem CFSG.section9_c95_sylow_normalizer_commutator_ne_bot
     intro x hxP
     exact ⟨Subgroup.le_normalizer hxP, hP_le_cent hxP⟩
   exact section9_c95_no_normal_p_complement_of_prime_dvd_card
-    (G := G) hpG (theorem_1_18 (G := G) p P hP_le_center)
+    (G := G) hpG (CFSG.hasNormalPComplement_of_sylow_le_center_normalizer (G := G) p P hP_le_center)
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section9_c95_sylow_commutator_le_sylow
@@ -1055,9 +1058,9 @@ private theorem CFSG.section9_c95_exists_normal_sylow_ne_p_of_low_fitting_rank
     intro hMbot
     exact hA_ne_bot (le_bot_iff.mp (hA_le_M.trans (le_of_eq hMbot)))
   let : Nontrivial M := (Subgroup.nontrivial_iff_ne_bot M).2 hM_ne_bot
-  have hMsolv : Group.IsSolvable M := section9_solvable_of_proper_subgroup hM.1
+  have hMsolv : Group.IsSolvable M := CFSG.solvable_of_proper_subgroup hM.1
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   obtain ⟨n, series, primes, htop, hbot, hchar, _hmono, hfac⟩ :=
     theorem_4_20_c (G := M) hMsolv hModd (Or.inr hFrank)
   let Bad : ℕ → Prop := fun k => ∃ hk : k < n + 1, series ⟨k, hk⟩ = ⊥
@@ -1168,7 +1171,7 @@ private theorem CFSG.section9_c95_exists_normal_sylow_ne_p_of_low_fitting_rank
     have hAM_le_F : AM ≤ fittingSubgroup M := hAM_le_S.trans hS_le_F
     have hpRank_ge :
         3 ≤ primeRank p (fittingSubgroup M) :=
-      section9_c94_primeRank_at_least_three_of_generatorRank_subgroup
+      CFSG.section9_t91_primeRank_at_least_three_of_generatorRank_subgroup
         (G := M) (q := p) hAM_le_F hAMp hAMcomm hAMgen
     have : 3 ≤ 2 := hpRank_ge.trans hpRankF
     omega
@@ -1296,7 +1299,7 @@ private theorem CFSG.section9_c95_exists_centralizer_escape_maximal
     intro y hyB hyne
     by_contra hnot_le
     have hCy_ne_top : Subgroup.centralizer ({y} : Set G) ≠ ⊤ :=
-      section9_c92_centralizer_singleton_ne_top hyne
+      CFSG.centralizer_singleton_ne_top_of_ne_one hyne
     obtain ⟨L, hL⟩ := section9_exists_maximalSubgroupsContaining_of_ne_top
       (G := G) hCy_ne_top
     have hL_ne_M : L ≠ M := by
@@ -1328,18 +1331,18 @@ private theorem CFSG.section9_c95_exists_omega1_scn_data
   have hAgen : 3 ≤ generatorRank A := section9_c95_scn_generatorRank_at_least_three hA
   have hΩA_sub_elem : IsElementaryAbelian p ΩA_sub := by
     let : IsMulCommutative A := hAcomm
-    simpa [ΩA_sub] using section9_c92_omega1_isElementaryAbelian_of_commutative
+    simpa [ΩA_sub] using IsElementaryAbelian.omega₁_of_isMulCommutative
       (p := p) A
   have hΩAelem : IsElementaryAbelian p ΩA := by
     let : IsElementaryAbelian p ΩA_sub := hΩA_sub_elem
     simpa [ΩA, ΩA_sub] using
-      section9_c92_isElementaryAbelian_map_of_injective
+      IsElementaryAbelian.map
         (p := p) (A := ΩA_sub) A.subtype
   have hΩA_sub_card :
       Nat.card ΩA_sub = Nat.card (A ⧸ frattini A) := by
     let : IsMulCommutative A := hAcomm
     simpa [ΩA_sub] using
-      section9_c92_omega1_card_eq_card_quotient_frattini_of_commutative
+      CFSG.omega₁_card_eq_card_quotient_frattini_of_commutative_local
         (p := p) A
   have hquotA_rank : 3 ≤ generatorRank (A ⧸ frattini A) :=
     hAgen.trans (generatorRank_le_generatorRank_quotient_frattini (p := p) A)
@@ -1350,17 +1353,17 @@ private theorem CFSG.section9_c95_exists_omega1_scn_data
       p ^ 3 ≤ p ^ generatorRank (A ⧸ frattini A) := by
         exact Nat.pow_le_pow_right (Nat.Prime.pos (Fact.out : Nat.Prime p)) hquotA_rank
       _ ≤ Nat.card (A ⧸ frattini A) := by
-        exact section9_c92_elementaryAbelian_card_ge_pow_generatorRank
+        exact CFSG.elementaryAbelian_card_ge_pow_generatorRank_local
           (p := p) (A ⧸ frattini A)
   have hΩA_sub_gen : 3 ≤ generatorRank ΩA_sub := by
     let : IsElementaryAbelian p ΩA_sub := hΩA_sub_elem
     exact
-      section9_c94_generatorRank_at_least_three_of_elementaryAbelian_card_ge_p_cubed
+      CFSG.section9_t91_generatorRank_at_least_three_of_elementaryAbelian_card_ge_p_cubed
         (p := p) (by simpa [hΩA_sub_card] using hpow_le_quotA)
   have hΩAgen : 3 ≤ generatorRank ΩA := by
     have hgen_eq : generatorRank ΩA = generatorRank ΩA_sub := by
       simpa [ΩA, ΩA_sub] using
-        section9_c92_generatorRank_map_injective_eq
+        CFSG.section9_t91_generatorRank_map_injective_eq
           (A := ΩA_sub) A.subtype A.subtype_injective
     simpa [hgen_eq] using hΩA_sub_gen
   have hΩAnoncyclic : ¬ IsCyclic ΩA := by
@@ -1453,7 +1456,7 @@ private theorem CFSG.section9_c95_inf_pPrime_fitting_maximal_groupRank_le_two
       exact Group.rank_congr (Subgroup.subgroupOfEquivOfLe (H := B) (K := M) hB_le_M)
     simpa [hgen_eq] using hBgen
   have hqRankF : 3 ≤ primeRank q.val (fittingSubgroup M) :=
-    section9_c94_primeRank_at_least_three_of_generatorRank_subgroup
+    CFSG.section9_t91_primeRank_at_least_three_of_generatorRank_subgroup
       (G := M) (q := q.val) hBM_le_F hBMp hBMcomm hBMgen
   have hBunique : B ∈ section9UniqueSubgroups G :=
     lemma_9_4 (G := G) (p := q.val) (M := M) hM hqRankF
@@ -1461,18 +1464,6 @@ private theorem CFSG.section9_c95_inf_pPrime_fitting_maximal_groupRank_le_two
   exact
     (section9_not_unique_of_le_two_distinct_maximal hM hL hB_le_M hB_le_L hL_ne_M)
       hBunique
-
-omit [IsMinCE G] in
-private theorem CFSG.section9_c95_generatorRank_le_card
-    (H : Type*) [Group H] [Finite H] :
-    generatorRank H ≤ Nat.card H := by
-  let : Fintype H := Fintype.ofFinite H
-  obtain ⟨S, hS_card, _hS_top⟩ := Group.rank_spec H
-  calc
-    generatorRank H = Group.rank H := generatorRank_eq_group_rank H
-    _ = S.card := by rw [← hS_card]
-    _ ≤ Fintype.card H := by simpa using Finset.card_le_univ S
-    _ = Nat.card H := by simp [Nat.card_eq_fintype_card]
 
 omit [IsMinCE G] in
 private theorem CFSG.section9_c95_primeRank_le_card
@@ -1484,13 +1475,13 @@ private theorem CFSG.section9_c95_primeRank_le_card
     refine ⟨Nat.card R, ?_⟩
     intro n hn
     rcases hn with ⟨A, _hAq, _hAcomm, hnA⟩
-    exact hnA.trans ((section9_c95_generatorRank_le_card A).trans (Subgroup.card_le_card_group A))
+    exact hnA.trans ((CFSG.generatorRank_le_natCard_local A).trans (Subgroup.card_le_card_group A))
   by_cases hS : S.Nonempty
   · have hsSup_mem : sSup S ∈ S := Nat.sSup_mem hS hSbdd
     rcases hsSup_mem with ⟨A, _hAq, _hAcomm, hsSup_le⟩
     rw [primeRank]
     exact hsSup_le.trans
-      ((section9_c95_generatorRank_le_card A).trans (Subgroup.card_le_card_group A))
+      ((CFSG.generatorRank_le_natCard_local A).trans (Subgroup.card_le_card_group A))
   · have hSempty : S = ∅ := Set.not_nonempty_iff_eq_empty.mp hS
     have hSet :
         {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧
@@ -1513,118 +1504,11 @@ private theorem CFSG.section9_c95_primeRank_le_groupRank
   simpa [groupRank, S] using (le_csSup hSbdd hmem)
 
 omit [IsMinCE G] in
-private theorem CFSG.section9_c95_generatorRank_le_of_equiv
+public theorem CFSG.section9_c95_generatorRank_le_of_equiv
     {R S : Type*} [Group R] [Finite R] [Group S] [Finite S] (e : R ≃* S) :
     generatorRank S ≤ generatorRank R := by
   rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
   exact le_of_eq (Group.rank_congr e).symm
-
-omit [IsMinCE G] in
-private theorem CFSG.section9_c95_primeRank_le_of_equiv
-    {R S : Type*} [Group R] [Finite R] [Group S] [Finite S]
-    (q : ℕ) (e : R ≃* S) :
-    primeRank q S ≤ primeRank q R := by
-  let T : Set ℕ :=
-    {n : ℕ | ∃ A : Subgroup S, IsPGroup q A ∧ IsMulCommutative A ∧ n ≤ generatorRank A}
-  have hTbdd : BddAbove T := by
-    refine ⟨Nat.card S, ?_⟩
-    intro n hn
-    rcases hn with ⟨A, _hAq, _hAcomm, hnA⟩
-    exact hnA.trans ((section9_c95_generatorRank_le_card A).trans (Subgroup.card_le_card_group A))
-  by_cases hT : T.Nonempty
-  · have hsSup_mem : sSup T ∈ T := Nat.sSup_mem hT hTbdd
-    rcases hsSup_mem with ⟨A, hAq, hAcomm, hsSup_le⟩
-    let A' : Subgroup R := A.map e.symm.toMonoidHom
-    have hA'q : IsPGroup q A' := IsPGroup.map (p := q) (H := A) hAq e.symm.toMonoidHom
-    have hA'comm : IsMulCommutative A' := by
-      let : IsMulCommutative A := hAcomm
-      infer_instance
-    have hgen_le : generatorRank A ≤ generatorRank A' := by
-      let eA : A ≃* A' := Subgroup.equivMapOfInjective A e.symm.toMonoidHom e.symm.injective
-      exact section9_c95_generatorRank_le_of_equiv (R := A') (S := A) eA.symm
-    have hmem : generatorRank A ∈
-        {n : ℕ | ∃ B : Subgroup R, IsPGroup q B ∧ IsMulCommutative B ∧ n ≤ generatorRank B} :=
-      ⟨A', hA'q, hA'comm, hgen_le⟩
-    have hprimeRank : generatorRank A ≤ primeRank q R := by
-      simpa [primeRank] using le_csSup
-        (show BddAbove {n : ℕ | ∃ B : Subgroup R, IsPGroup q B ∧ IsMulCommutative B ∧
-            n ≤ generatorRank B} from
-          ⟨Nat.card R, by
-            intro n hn
-            rcases hn with ⟨B, _hBq, _hBcomm, hnB⟩
-            exact hnB.trans ((section9_c95_generatorRank_le_card B).trans
-              (Subgroup.card_le_card_group B))⟩)
-        hmem
-    rw [primeRank]
-    exact hsSup_le.trans hprimeRank
-  · have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
-    have hSet :
-        {n : ℕ | ∃ A : Subgroup S, IsPGroup q A ∧ IsMulCommutative A ∧
-          n ≤ generatorRank A} = ∅ := by
-      simpa [T] using hTempty
-    rw [primeRank, hSet]
-    simp
-
-omit [IsMinCE G] in
-private theorem CFSG.section9_c95_groupRank_le_of_equiv
-    {R S : Type*} [Group R] [Finite R] [Group S] [Finite S] (e : R ≃* S) :
-    groupRank S ≤ groupRank R := by
-  let U : Set ℕ := {n : ℕ | ∃ q : ℕ, Nat.Prime q ∧ n ≤ primeRank q S}
-  have hUbdd : BddAbove U := by
-    refine ⟨Nat.card S, ?_⟩
-    intro n hn
-    rcases hn with ⟨q, _hq, hnq⟩
-    exact hnq.trans (section9_c95_primeRank_le_card S q)
-  by_cases hU : U.Nonempty
-  · have hsSup_mem : sSup U ∈ U := Nat.sSup_mem hU hUbdd
-    rcases hsSup_mem with ⟨q, hq, hsSup_le⟩
-    have hqle : primeRank q S ≤ groupRank R :=
-      (section9_c95_primeRank_le_of_equiv (R := R) (S := S) q e).trans
-        (section9_c95_primeRank_le_groupRank (R := R) hq)
-    rw [groupRank]
-    exact hsSup_le.trans hqle
-  · have hUempty : U = ∅ := Set.not_nonempty_iff_eq_empty.mp hU
-    have hSet :
-        {n : ℕ | ∃ q : ℕ, Nat.Prime q ∧ n ≤ primeRank q S} = ∅ := by
-      simpa [U] using hUempty
-    rw [groupRank, hSet]
-    simp
-
-omit [IsMinCE G] in
-private theorem CFSG.section9_c95_chiefFactor_isPFactor_of_solvable
-    {H : Type*} [Group H] [Finite H] (hsolv : Group.IsSolvable H) (cf : ChiefFactor H) :
-    ∃ p : ℕ, p.Prime ∧ cf.IsPFactor p := by
-  classical
-  have : Group.IsSolvable H := hsolv
-  have : cf.V.Normal := cf.isChief.normal_K
-  let π : H →* H ⧸ cf.V := QuotientGroup.mk' cf.V
-  let Uq : Subgroup (H ⧸ cf.V) := cf.U.map π
-  have hmin := chiefFactor_quotient_minimal (G := H) cf
-  have hUq_min :
-      Uq.Normal ∧ Uq ≠ ⊥ ∧
-        (∀ K : Subgroup (H ⧸ cf.V), K.Normal → K ≤ Uq → K ≠ ⊥ → K = Uq) := by
-    simpa [π, Uq] using hmin
-  have : Uq.Normal := hUq_min.1
-  have : IsMinimalNormal Uq := {
-    minimal := by
-      intro K _ hKU
-      by_cases hK : K = ⊥
-      · exact Or.inl hK
-      · exact Or.inr (hUq_min.2.2 K inferInstance hKU hK)
-  }
-  have : Group.IsSolvable (H ⧸ cf.V) := by infer_instance
-  have : Group.IsSolvable Uq := by infer_instance
-  obtain ⟨p, hp, hUq_elem⟩ :=
-    minimalNormal_solvable_exists_isElementaryAbelian (G := H ⧸ cf.V) (M := Uq)
-  have : Fact p.Prime := ⟨hp⟩
-  have hUq_p : IsPGroup p Uq := by
-    let : IsElementaryAbelian p Uq := hUq_elem
-    exact IsElementaryAbelian.isPGroup p Uq
-  let : (cf.V.subgroupOf cf.U).Normal :=
-    Subgroup.Normal.subgroupOf (G := H) (hH := cf.isChief.normal_K) cf.U
-  let e : cf.U ⧸ cf.V.subgroupOf cf.U ≃* Uq :=
-    quotientSubgroupRangeEquiv cf.U cf.V
-  exact ⟨p, hp, hUq_p.of_equiv e.symm⟩
 
 omit [IsMinCE G] in
 private theorem CFSG.section9_c95_exists_fixedPoint_not_le_centralizer
@@ -1650,7 +1534,7 @@ private theorem CFSG.section9_c95_exists_fixedPoint_not_le_centralizer
   have hsup :
       (⨆ (Y : Subgroup Ω) (_ : IsCyclic (Ω ⧸ Y)),
         fixedPointSubgroup (↥Y) D) = ⊤ := by
-    simpa using proposition_1_16_b (G := D) (A := Ω) p hDcop hΩnoncyclic
+    simpa using CFSG.iSup_fixedPointSubgroup_cyclicQuot_eq_top_of_noncyclic_abelian_pGroup_action (G := D) (A := Ω) p hDcop hΩnoncyclic
   have hD_map_top : (⊤ : Subgroup D).map D.subtype = D := by
     ext x
     simp
@@ -1855,7 +1739,7 @@ private theorem CFSG.section9_c95_pgroup_centralizes_of_centralizes_chiefFactors
     exact MonoidHom.normal_ker (MulDistribMulAction.toMulAut (G := ↥R_I) (M := K_I))
   have hquot_pi :
       IsPiGroup π (R_I ⧸ fixingSubgroupOf (↥R_I) K_I (Set.univ : Set K_I)) :=
-    lemma_1_9 (G := K_I) (A := R_I) π
+    CFSG.isPiGroup_quotient_fixingSubgroup_of_stabilizesNormalSeries (G := K_I) (A := R_I) π
       (by infer_instance) hKpi hstab hker_normal
   have hquot_p :
       IsPGroup p (R_I ⧸ fixingSubgroupOf (↥R_I) K_I (Set.univ : Set K_I)) :=
@@ -2013,7 +1897,7 @@ private theorem CFSG.section9_c95_pPrime_fitting_le_centralizer_sylow_commutator
     section9_not_unique_of_le hB_le_ΩA hΩAproper hΩAnot
   have hBelem : IsElementaryAbelian p B := by
     let : IsElementaryAbelian p ΩA := hΩAelem
-    exact section9_c92_isElementaryAbelian_of_le (p := p) hB_le_ΩA
+    exact CFSG.isElementaryAbelian_of_le (p := p) hB_le_ΩA
   have hB_in_M : B ∈ section9ElementaryAbelianPSubgroupsIn p M :=
     ⟨hB_le_M, hBelem⟩
   obtain ⟨y, hyB, hy_ne, L, hLcont_y, hL_ne_M⟩ :=
@@ -2047,7 +1931,7 @@ private theorem CFSG.section9_c95_pPrime_fitting_le_centralizer_sylow_commutator
         (G := G) (p := p) P hNormP_le_M hNormP_le_L
   have hI_ne_top : I ≠ ⊤ :=
     section9_proper_of_le_maximal (H := I) (M := M) inf_le_left hMmax
-  have hI_solv : Group.IsSolvable I := section9_solvable_of_proper_subgroup hI_ne_top
+  have hI_solv : Group.IsSolvable I := CFSG.solvable_of_proper_subgroup hI_ne_top
   have hK_le_I : K ≤ I := by
     exact le_inf (inf_le_left.trans hD_le_M) inf_le_right
   have hI_le_normK : I ≤ Subgroup.normalizer (K : Set G) := by
@@ -2076,7 +1960,7 @@ private theorem CFSG.section9_c95_pPrime_fitting_le_centralizer_sylow_commutator
     section9_c95_subgroupOf_le_derived_of_le_ambientDerived
       (G := G) (I := I) (R := P₀) hP₀_le_derived_I
   have hI_odd : Odd (Nat.card I) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card I)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card I)
   have hP₀_cent_K : P₀ ≤ Subgroup.centralizer (K : Set G) :=
     section9_c95_pgroup_centralizes_of_centralizes_chiefFactors
       (G := G) (p := p) (I := I) (K := K) (R := P₀)
@@ -2084,7 +1968,7 @@ private theorem CFSG.section9_c95_pPrime_fitting_le_centralizer_sylow_commutator
       (by
         intro cf hcfU
         obtain ⟨q, hq, hcf_p⟩ :=
-          section9_c95_chiefFactor_isPFactor_of_solvable hI_solv cf
+          CFSG.chiefFactor_isPFactor_of_solvable hI_solv cf
         let : Fact q.Prime := ⟨hq⟩
         let K_I : Subgroup I := K.subgroupOf I
         have : K_I.Normal := by
@@ -2093,7 +1977,7 @@ private theorem CFSG.section9_c95_pPrime_fitting_le_centralizer_sylow_commutator
           let eK : K_I ≃* K :=
             Subgroup.subgroupOfEquivOfLe (H := K) (K := I) hK_le_I
           exact
-            (section9_c95_groupRank_le_of_equiv (R := K) (S := K_I) eK.symm).trans
+            (CFSG.groupRank_le_of_equiv (R := K) (S := K_I) eK.symm).trans
               hKrank
         have hKI_primeRank : primeRank q K_I ≤ 2 :=
           (section9_c95_primeRank_le_groupRank (R := K_I) hq).trans hKI_rank
@@ -2134,7 +2018,7 @@ public theorem CFSG.lemma_9_5
   let F : Subgroup M := fittingSubgroup M
   have hMmax : M ∈ section9MaximalSubgroups G := hMcont.1
   have hMproper : M ≠ ⊤ := hMmax.1
-  have hMsolv : Group.IsSolvable M := section9_solvable_of_proper_subgroup hMproper
+  have hMsolv : Group.IsSolvable M := CFSG.solvable_of_proper_subgroup hMproper
   have hA_le_M : A ≤ M := by
     have hA_le_C : A ≤ Subgroup.centralizer (A : Set G) :=
       (Subgroup.le_centralizer_iff_isMulCommutative (K := A)).2
@@ -2249,18 +2133,18 @@ public theorem CFSG.lemma_9_5
   have hAgen : 3 ≤ generatorRank A := section9_c95_scn_generatorRank_at_least_three hA
   have hΩA_sub_elem : IsElementaryAbelian p ΩA_sub := by
     let : IsMulCommutative A := hAcomm
-    simpa [ΩA_sub] using section9_c92_omega1_isElementaryAbelian_of_commutative
+    simpa [ΩA_sub] using IsElementaryAbelian.omega₁_of_isMulCommutative
       (p := p) A
   have hΩAelem : IsElementaryAbelian p ΩA := by
     let : IsElementaryAbelian p ΩA_sub := hΩA_sub_elem
     simpa [ΩA, ΩA_sub] using
-      section9_c92_isElementaryAbelian_map_of_injective
+      IsElementaryAbelian.map
         (p := p) (A := ΩA_sub) A.subtype
   have hΩA_sub_card :
       Nat.card ΩA_sub = Nat.card (A ⧸ frattini A) := by
     let : IsMulCommutative A := hAcomm
     simpa [ΩA_sub] using
-      section9_c92_omega1_card_eq_card_quotient_frattini_of_commutative
+      CFSG.omega₁_card_eq_card_quotient_frattini_of_commutative_local
         (p := p) A
   have hquotA_rank : 3 ≤ generatorRank (A ⧸ frattini A) :=
     hAgen.trans (generatorRank_le_generatorRank_quotient_frattini (p := p) A)
@@ -2271,17 +2155,17 @@ public theorem CFSG.lemma_9_5
       p ^ 3 ≤ p ^ generatorRank (A ⧸ frattini A) := by
         exact Nat.pow_le_pow_right (Nat.Prime.pos (Fact.out : Nat.Prime p)) hquotA_rank
       _ ≤ Nat.card (A ⧸ frattini A) := by
-        exact section9_c92_elementaryAbelian_card_ge_pow_generatorRank
+        exact CFSG.elementaryAbelian_card_ge_pow_generatorRank_local
           (p := p) (A ⧸ frattini A)
   have hΩA_sub_gen : 3 ≤ generatorRank ΩA_sub := by
     let : IsElementaryAbelian p ΩA_sub := hΩA_sub_elem
     exact
-      section9_c94_generatorRank_at_least_three_of_elementaryAbelian_card_ge_p_cubed
+      CFSG.section9_t91_generatorRank_at_least_three_of_elementaryAbelian_card_ge_p_cubed
         (p := p) (by simpa [hΩA_sub_card] using hpow_le_quotA)
   have hΩAgen : 3 ≤ generatorRank ΩA := by
     have hgen_eq : generatorRank ΩA = generatorRank ΩA_sub := by
       simpa [ΩA, ΩA_sub] using
-        section9_c92_generatorRank_map_injective_eq
+        CFSG.section9_t91_generatorRank_map_injective_eq
           (A := ΩA_sub) A.subtype A.subtype_injective
     simpa [hgen_eq] using hΩA_sub_gen
   have hΩAnoncyclic : ¬ IsCyclic ΩA := by
@@ -2317,7 +2201,7 @@ public theorem CFSG.lemma_9_5
         ⟨hΩA_le_M, hΩAelem⟩ hΩAnoncyclic (Or.inl hcentralizers)
   obtain ⟨xΩ, hxΩ, hxΩ_ne, hxΩ_cent_not_le_M⟩ := hcentralizer_escape
   have hCx_ne_top : Subgroup.centralizer ({xΩ} : Set G) ≠ ⊤ :=
-    section9_c92_centralizer_singleton_ne_top hxΩ_ne
+    CFSG.centralizer_singleton_ne_top_of_ne_one hxΩ_ne
   obtain ⟨Mstar, hMstar_cont_x⟩ :=
     section9_exists_maximalSubgroupsContaining_of_ne_top hCx_ne_top
   have hMstar_ne_M : Mstar ≠ M := by

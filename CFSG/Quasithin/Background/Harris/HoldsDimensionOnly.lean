@@ -6,7 +6,6 @@ public import CFSG.Quasithin.Background.Harris.Alt6.Final
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.CoverOdd
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.OddWrappers
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.Final
-public import CFSG.Quasithin.Background.Harris.G2.Final
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Route3D4
 public import CFSG.Quasithin.Background.Harris.L3.Final
 public import CFSG.Quasithin.Background.Harris.Ln2.Final4
@@ -18,6 +17,8 @@ public import CFSG.Quasithin.Background.Harris.Routing.IMBCases
 public import CFSG.Quasithin.Background.Harris.Routing.LieExclusions
 public import CFSG.Quasithin.Background.Harris.Routing.Small
 public import CFSG.Quasithin.Background.Harris.Sp4.Final
+public import CFSG.Quasithin.Background.Harris.G2.Main
+public import CFSG.Quasithin.Background.Harris.G2.U33Main
 
 public section
 
@@ -118,9 +119,9 @@ theorem g93StmtDimensionOnly_holds :
       (oneCompFor_famOddL2
         (oneCompFor_famOddL2Small_of L3.oneCompFor_famL3 Alt6.oneCompFor_famAlt6)
         oneCompFor_famOddL2Big)
-      oneCompFor_famOddL3 (oneCompFor_famOddU3 G2.oneCompFor_famU33 oneCompFor_famOddU3Big)
+      oneCompFor_famOddL3 (oneCompFor_famOddU3 CFSG.Quasithin.G11.Harris.G2.oneCompFor_famU33_main oneCompFor_famOddU3Big)
       (L2.oneCompFor_famL2_of_cases L2.case6_holds L2.case7_holds L2.case16_holds) L3.oneCompFor_famL3 oneCompFor_famU3 Sp4.oneCompFor_famSp4
-      G2.oneCompFor_famG2 oneCompFor_fam3D4 oneCompFor_fam2F4 oneCompFor_famSz
+      CFSG.Quasithin.G11.Harris.G2.oneCompFor_famG2_main oneCompFor_fam3D4 oneCompFor_fam2F4 oneCompFor_famSz
       oneCompFor_famTits_of_smith Ln2.oneCompFor_famLn2_four Ln2.oneCompFor_famLn2_five ?_
       (oneCompFor_famCoverSL3 L3.oneCompFor_famCoverSL3Two
         CFSG.Quasithin.Background.Harris.OrdinaryProofs.oneCompFor_famCoverSU3Two

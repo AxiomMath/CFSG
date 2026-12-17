@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -77,13 +78,11 @@ theorem emb_nsmul (hbc : b * c = c * b) (hb : b ^ 5 = 1) (hc : c ^ 5 = 1)
   | zero => simp [emb]
   | succ k ih => rw [succ_nsmul, emb_add hbc hb hc, ih, pow_succ]
 
-theorem val_one_five : (1 : ZMod 5).val = 1 := rfl
-
 theorem emb_e1 : emb b c ((1 : ZMod 5), (0 : ZMod 5)) = b := by
-  simp [emb, val_one_five]
+  simp [emb, CFSG.val_one_five]
 
 theorem emb_e2 : emb b c ((0 : ZMod 5), (1 : ZMod 5)) = c := by
-  simp [emb, val_one_five]
+  simp [emb, CFSG.val_one_five]
 
 @[expose] def lin (A : Matrix (Fin 2) (Fin 2) (ZMod 5)) (v : ZMod 5 × ZMod 5) :
     ZMod 5 × ZMod 5 :=
@@ -170,7 +169,7 @@ theorem exists_conj_pow_three {G : Type*} [Group G] {b c x₁ x₂ : G} (hbc : b
         x₁ * (x₂ ^ k.val * c * (x₂ ^ k.val)⁻¹) * x₁⁻¹ := by group
     rw [e1, hc2, h1c]
     simp only [hA, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.empty_val', Matrix.cons_val_fin_one, Tv.emb, Tv.val_one_five, pow_one]
+      Matrix.empty_val', Matrix.cons_val_fin_one, Tv.emb, CFSG.val_one_five, pow_one]
     rw [← Tv.pow_eq_pow_val hb l]
     have := hcomm 1 l
     rwa [pow_one] at this

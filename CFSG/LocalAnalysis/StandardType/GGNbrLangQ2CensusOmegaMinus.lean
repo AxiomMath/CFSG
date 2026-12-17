@@ -97,7 +97,7 @@ private theorem q2cOM_torusLift {p : ℕ} {lab : LargeEvenLabel}
   obtain ⟨K, i1, i2, hK, b, c, hbc, hQ'⟩ := hQ
   refine ⟨K, i1, i2, hK, b, c, hbc, hQ', ?_⟩
   intro hpq
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hpqK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpq
   exact TableBSymp.ggTorusLift_omegaMinus (K := K) (m := l - 1) hp hp2 hpqK (by omega) b c
 
@@ -138,7 +138,7 @@ theorem q2cOM_block_structure {p d m : ℕ} {lab : LargeEvenLabel}
     dsimp only [Φ]
     exact QuadraticMap.copy_eq _ _ _
   have hcharF : CharP F 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   have hscal : (LargeEvenScalars (LargeEvenMinusIdx (l - 1)) F).subgroupOf
       (LargeEvenOmega (LargeEvenQMinus (l - 1) b c)) = ⊥ :=
     TableBOrth.scalars_subgroupOf_omegaMinus_eq_bot (K := F) (m := l - 1) b c
@@ -163,10 +163,10 @@ theorem q2cOM_block_structure {p d m : ℕ} {lab : LargeEvenLabel}
       Subgroup.centralizer
         ({s} : Set (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (l - 1) b c)))) := by
     rw [← hs]
-    exact ggAutFixedSubgroup_mulAut_conj s
+    exact D4Inner.four_ggAutFixed_conj s
   have hconj : Function.Injective
       (MulAut.conj : (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (l - 1) b c))) →* _) :=
-    CFSG.mulAut_conj_injective hZR
+    conj_injective_of_center_bot hZR
   have hord : orderOf u = orderOf s := by
     rw [← hs]
     exact orderOf_injective _ hconj s
@@ -198,7 +198,7 @@ theorem q2cOM_block_structure {p d m : ℕ} {lab : LargeEvenLabel}
           Subgroup.centralizer
             ({sΩ} : Set ↥(LargeEvenOmega (LargeEvenQMinus (l - 1) b c))) := by
       dsimp only [sΩ]
-      exact CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv e s
+      exact Walter.map_centralizer_singleton_mulEquiv e s
     rw [hcentmap] at hmap
     exact hmap
   have hcenter : (Subgroup.center ↥J).map (e.subgroupMap J).toMonoidHom =

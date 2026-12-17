@@ -54,7 +54,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
@@ -63,7 +62,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -175,7 +175,7 @@ theorem g2_exists_short
     (hstrong : ∀ r ∈ R₁, r * r = 1 → ∀ g ∈ adjointGroup Tag.G2 F,
       g * r * g⁻¹ ∈ posUnipotent Tag.G2 F → g * r * g⁻¹ ∈ R₁)
     {F₀ : F} (hF₀ : F₀ ≠ 0) (hz : X g2c F₀ ∈ R₁) : ∃ s : F, s ≠ 0 ∧ X g2u s ∈ R₁ := by
-  obtain ⟨ω, hω0, hω1⟩ := CFSG.QuasithinUnique.K1.exists_ne_zero_one hF4
+  obtain ⟨ω, hω0, hω1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hF4
   have hpos : ∀ q ∈ posUnipotent Tag.G2 F, ∀ r ∈ R₁, q * r * q⁻¹ ∈ R₁ := fun q hq r hr =>
     hnorm q (posUnipotent_le_adjointGroup hq) (Subgroup.le_normalizer hq) r hr
   have htor : ∀ (i : Fin Tag.G2.rank) (t : Fˣ), ∀ r ∈ R₁,

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.MonoN0Hyp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -14,10 +16,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 variable {n : ℕ}
 
 namespace MonoN0Hyp
-
-private theorem monoSwap_isSign_ne_zero {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) (i : Fin k) :
-    s i ≠ 0 := by
-  rcases hs i with h | h <;> rw [h] <;> decide
 
 private theorem monoSwap_commute_mat_iff {A B : GL (Fin (n + 1)) (ZMod 3)} :
     Commute A B ↔ Commute (A : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3))
@@ -776,7 +774,7 @@ theorem exists_swap_mem (hn : 4 ≤ n) {p : Fin (n + 1)} (hp : p ≠ 0)
     rw [hperm]
     have hfun : (fun j => s (ρ j) * r j) = fun _ => (1 : ZMod 3) := by
       funext j
-      exact mul_self_of_ne_zero (monoSwap_isSign_ne_zero hs (ρ j))
+      exact sign_sq (isSign_ne_zero hs (ρ j))
     rw [hfun]
     rfl
   refine ⟨g' * C, Xg.mul_mem hg'X hCX, ?_⟩

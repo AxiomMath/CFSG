@@ -6,6 +6,7 @@ public import Certificates.Kernel.Tits8074.GrpChk
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
 public import CFSG.Certificates.Kernel.Tits8074Aut
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Core
 
 public section
 
@@ -140,7 +141,7 @@ theorem walk_append {z : Nat} : ∀ (A B : List (List Nat × Nat)) (q : Nat),
     rw [List.cons_append]
     change bAnd(_, bAnd(_, walk L z (A ++ B) (Nat.succ q))) = true ↔
       bAnd(_, bAnd(_, walk L z A (Nat.succ q))) = true ∧ _
-    rw [band_true, band_true, band_true, band_true, walk_append A B, List.length_cons,
+    rw [CFSG.band_true, CFSG.band_true, CFSG.band_true, CFSG.band_true, walk_append A B, List.length_cons,
       show Nat.succ q + A.length = q + (A.length + 1) by omega]
     tauto
 
@@ -183,7 +184,7 @@ theorem E_good : nGood E = 216 := by
 
 theorem E_letters : ∀ e ∈ E, ∀ c ∈ e.1, c < 24 := by
   have h := xs
-  simp only [band_true] at h
+  simp only [CFSG.band_true] at h
   have hE' : lx E = true := by
     unfold lx at h ⊢
     simp only [E, allL_append]
@@ -248,13 +249,13 @@ theorem b_pow : gl 2 ^ 3 = 1 := by
     | succ d ih =>
       rw [pow_succ']
       exact rep_compA rep_titsPermB ih
-  exact eq_of_eqA (hp 3) rep_idA titsPair_check.2.2.2.2.2.2.2.2.2.2.2.1
+  exact eq_of_eqA (hp 3) rep_idA Batch8077.titsPair_check_0.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem b_ne_one : gl 2 ≠ 1 := by
   rw [gl_two]
   intro h
   have e := (eqA_iff rep_titsPermB rep_idA).2 h
-  rw [titsPair_check.2.2.2.2.2.2.2.2.2.2.2.2.1] at e
+  rw [Batch8077.titsPair_check_0.2.2.2.2.2.2.2.2.2.2.2.2.1] at e
   exact Bool.false_ne_true e
 
 theorem a_conj : ∃ g ∈ P, g * gl zc * g⁻¹ = gl 0 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ44c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -156,7 +157,7 @@ theorem zpowers_b5el_le_H : Subgroup.zpowers M.b5el ≤ ruH M.T :=
 theorem zpowers_le_normalizer_Q5 :
     Subgroup.zpowers M.b5el ≤ Subgroup.normalizer (M.Q5 M.b5el_mem_H : Set G) := by
   intro g hg
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine A4.mem_normalizer_of_conj_mem fun x hx => ?_
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
   have hgb : M.b5el ^ i * M.b5el * (M.b5el ^ i)⁻¹ = M.b5el ^ 1 * 1 := by group
   exact M.conj_mem_Q5 M.b5el_mem_H (M.zpowers_b5el_le_H hg) (one_mem _) hgb hx
@@ -173,7 +174,7 @@ theorem B5Q5_le_H : M.B5Q5 ≤ ruH M.T := sup_le M.Q5_le_H M.zpowers_b5el_le_H
 
 theorem Agrp_conj_B5Q5 {y x : G} (hy : y ∈ M.Agrp)
     (hx : x ∈ M.B5Q5) : y * x * y⁻¹ ∈ M.B5Q5 := by
-  refine conj_mem_sup_of (fun q hq => Subgroup.mem_sup_left (M.Agrp_conj_Q5 hy hq))
+  refine LocalAnalysis.EvenBN.Sp4.BothTrivialSlice.conj_mem_of_sup (fun q hq => Subgroup.mem_sup_left (M.Agrp_conj_Q5 hy hq))
     (fun z hz => ?_) hx
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   obtain ⟨k, q, hq, hk⟩ := M.Agrp_conj_b5el_Q5 hy
@@ -183,11 +184,11 @@ theorem Agrp_conj_B5Q5 {y x : G} (hy : y ∈ M.Agrp)
 
 theorem Agrp_le_normalizer_B5Q5 :
     M.Agrp ≤ Subgroup.normalizer (M.B5Q5 : Set G) :=
-  fun _ hy => mem_normalizer_of_conj_mem fun _ hx => M.Agrp_conj_B5Q5 hy hx
+  fun _ hy => A4.mem_normalizer_of_conj_mem fun _ hx => M.Agrp_conj_B5Q5 hy hx
 
 theorem Agrp_le_normalizer_Q5 :
     M.Agrp ≤ Subgroup.normalizer (M.Q5 M.b5el_mem_H : Set G) :=
-  fun _ hy => mem_normalizer_of_conj_mem fun _ hx => M.Agrp_conj_Q5 hy hx
+  fun _ hy => A4.mem_normalizer_of_conj_mem fun _ hx => M.Agrp_conj_Q5 hy hx
 
 noncomputable abbrev TF : Subgroup G :=
   M.Agrp ⊔ M.Q5 M.b5el_mem_H
@@ -340,7 +341,7 @@ theorem card_Agrp_inf_Q5 :
   exact h.symm.trans (by norm_num)
 
 theorem card_TF : Nat.card M.TF = 2 ^ 12 := by
-  have h := card_sup_mul_inf_of_normalizes M.Agrp_le_normalizer_Q5
+  have h := card_sup_mul_card_inf_of_normalizes M.Agrp_le_normalizer_Q5
   rw [M.card_Agrp_inf_Q5, M.card_Agrp, card_Q5 M.b5el_mem_H M.orderOf_b5el] at h
   have h' : Nat.card ↥(M.Agrp ⊔ M.Q5 M.b5el_mem_H) * 2 ^ 8 = 2 ^ 12 * 2 ^ 8 := by
     rw [h]
@@ -365,7 +366,7 @@ theorem Agrp_inf_B5Q5 :
   exact ⟨hxA, hq⟩
 
 theorem card_B5Q5 : Nat.card M.B5Q5 = 2 ^ 9 * 5 := by
-  have h := card_sup_mul_inf_of_normalizes M.zpowers_le_normalizer_Q5
+  have h := card_sup_mul_card_inf_of_normalizes M.zpowers_le_normalizer_Q5
   have hinf : Subgroup.zpowers M.b5el ⊓ M.Q5 M.b5el_mem_H = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
@@ -384,7 +385,7 @@ theorem card_B5Q5 : Nat.card M.B5Q5 = 2 ^ 9 * 5 := by
   exact h.trans (by norm_num)
 
 theorem card_F1 : Nat.card M.F1 = 2 ^ 12 * 5 := by
-  have h := card_sup_mul_inf_of_normalizes M.Agrp_le_normalizer_B5Q5
+  have h := card_sup_mul_card_inf_of_normalizes M.Agrp_le_normalizer_B5Q5
   rw [M.Agrp_inf_B5Q5, M.card_Agrp_inf_Q5, M.card_Agrp, M.card_B5Q5] at h
   have h' : Nat.card ↥(M.Agrp ⊔ M.B5Q5) * 2 ^ 8 = 2 ^ 12 * 5 * 2 ^ 8 := by
     rw [h]

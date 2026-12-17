@@ -38,18 +38,15 @@ import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC22P218c
 import CFSG.Models.Transport
 import CFSG.Quasithin.Background.B216Quotient
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.G2Relaxed
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 import CFSG.Quasithin.EmptyFaithful.S14117Rank
 import CFSG.Quasithin.EmptyFaithful.S152N11
 import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatTen
 import CFSG.RankThree.PartOne.KC.OrthogonalHighWittFixedSpace
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 import CFSG.RankThree.PartOne.S11d.OutEsix
 import CFSG.RankThree.SteinbergR3ELinearTwoOddFieldFixed
@@ -71,7 +68,7 @@ theorem uc22s2112r34_sig_of_le_pRank {D : Data G} (hσ : UC6S846.SigmaStd D) {L 
     p ∈ D.sig ∧ IsStronglyPEmbedded p D.M := by
   obtain ⟨E, hEL, hEel, hEc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hp h4
   have hpσ : p ∈ D.sig :=
-    hσ.four_mem p hp hp2 (UC6S846.le_pRank' hp (hEL.trans hL.1.le) hEel hEc)
+    hσ.four_mem p hp hp2 (GLTheoremA.S11.y10xE_le_pRank hp (hEL.trans hL.1.le) hEel hEc)
   exact ⟨hpσ, UC6S846.sp_of_mem_sig hσ (UC6S846.not_solvable_of_mem_calC hL) hpσ⟩
 
 theorem uc22s2112r34_not_isL2Over17 {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime)
@@ -132,7 +129,7 @@ theorem uc22s2112r34_inner_of_kFieldAutOdd (hKF1 : KFieldAutOdd) {D : Data G}
   have hp2Y : p ^ 2 ∣ Nat.card ↥Y := hEc ▸ Subgroup.card_dvd_of_le hEY
   have hpY : p ∣ Nat.card ↥Y := (dvd_pow_self p two_ne_zero).trans hp2Y
   have hrank : 2 ≤ Open.pRank p (signalizerFixedSubgroup (inducedBarInfAutHom L ⟨b, hb⟩)) :=
-    UC6S846.le_pRank' hp (hEY.trans hY) hEel hEc
+    GLTheoremA.S11.y10xE_le_pRank hp (hEY.trans hY) hEel hEc
   have := hYs
   refine uc22s2112r34_false_of_fixed hKF7 hH c hL.1.le hpσ hMs hbB hb (hbr ▸ hr) (hbr ▸ hrN)
     hpN hrank hY ?_ (MonoidHom.id ↥Y) Function.surjective_id hpY ?_

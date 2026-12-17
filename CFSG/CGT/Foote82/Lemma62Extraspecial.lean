@@ -14,7 +14,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 variable {G L K : Subgroup (GLV V)} {s : GLV V} {p : ℕ}
 
 omit [Finite V] in
-private theorem mem_fixedSpace_zpowers_iff {g : GLV V} {v : V} :
+public theorem mem_fixedSpace_zpowers_iff {g : GLV V} {v : V} :
     v ∈ fixedSpace (Subgroup.zpowers g) ↔ g v = v := by
   constructor
   · intro h
@@ -25,27 +25,10 @@ private theorem mem_fixedSpace_zpowers_iff {g : GLV V} {v : V} :
     exact MulAction.mem_stabilizer_iff.1 this
 
 omit [Finite V] in
-private theorem glv_mul_apply (a b : GLV V) (v : V) : (a * b) v = a (b v) := rfl
-
-omit [Finite V] in
 private theorem glv_inv_apply_of_apply_eq {a : GLV V} {v : V} (h : a v = v) : a⁻¹ v = v := by
   have : a⁻¹ v = a⁻¹ (a v) := by rw [h]
   rw [this]
   exact (LinearEquiv.symm_apply_apply a v)
-
-private theorem card_sup_le_mul {M : Type*} [Group M] [Finite M] {H N : Subgroup M}
-    (h : H ≤ Subgroup.normalizer (N : Set M)) :
-    Nat.card ↥(H ⊔ N) ≤ Nat.card H * Nat.card N := by
-  have hsurj : Function.Surjective (fun x : H × N =>
-      (⟨x.1 * x.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left x.1.2)
-        (Subgroup.mem_sup_right x.2.2)⟩ : ↥(H ⊔ N))) := by
-    rintro ⟨z, hz⟩
-    have hz' : z ∈ ((H ⊔ N : Subgroup M) : Set M) := hz
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right H N h] at hz'
-    obtain ⟨a, ha, b, hb, rfl⟩ := hz'
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  calc Nat.card ↥(H ⊔ N) ≤ Nat.card (H × N) := Nat.card_le_card_of_surjective _ hsurj
-    _ = Nat.card H * Nat.card N := Nat.card_prod _ _
 
 private theorem eq_one_of_inv_eq_self {M : Type*} [Group M] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {x : M} (hx : x ^ p = 1) (h : x⁻¹ = x) : x = 1 := by
@@ -101,7 +84,7 @@ theorem Core62.centralizes_fixedSpace (hc : Core62 G L K s p) {e : GLV V} (he : 
       _ = s * e⁻¹ := by group
   have hsv : e (s v) = s v := by
     have h := congrArg (fun f : GLV V => f v) hes
-    simp only [glv_mul_apply] at h
+    simp only [BAS.glv_mul_apply] at h
     rw [h, glv_inv_apply_of_apply_eq hv]
   have hwe : e (s v - v) = s v - v := by rw [map_sub, hsv, hv]
   have hwc : s v - v ∈ commSpace (Subgroup.zpowers s) ⊤ :=
@@ -116,7 +99,7 @@ theorem Core62.centralizes_fixedSpace (hc : Core62 G L K s p) {e : GLV V} (he : 
       rintro _ ⟨l, hl, rfl⟩
       rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff]
       show (l * e * l⁻¹) (s v - v) = s v - v
-      rw [glv_mul_apply, glv_mul_apply, hL l⁻¹ (L.inv_mem hl), hwe, hL l hl]
+      rw [BAS.glv_mul_apply, BAS.glv_mul_apply, hL l⁻¹ (L.inv_mem hl), hwe, hL l hl]
     exact fun m hm => MulAction.mem_stabilizer_iff.1 (hle hm)
   have hLK : ∀ l ∈ L, ∀ k ∈ K, l * k * l⁻¹ ∈ K := Subgroup.le_normalizer_iff.1 hc.conf.L_le
   have hM₀K : M₀ ≤ K := by
@@ -153,7 +136,7 @@ private theorem Core62.false_of_pow_four_le (hc : Core62 G L K s p) (h4 : p ^ 4 
     rw [hfrat, hK, Subgroup.card_bot] at h1
     have := hp.two_le
     omega
-  obtain ⟨k₀, hk₀K, hk₀⟩ := _root_.IsConcreteLE.exists_of_lt (frat_lt hc.pgroup hKne)
+  obtain ⟨k₀, hk₀K, hk₀⟩ := _root_.exists_mem_notMem_of_lt (frat_lt hc.pgroup hKne)
   obtain ⟨d₀, hd₀, hinv₀⟩ := hc.exists_inverted k₀ hk₀K
   have hk₁K : k₀ * d₀ ∈ K := K.mul_mem hk₀K (frat_le K hd₀)
   have hk₁ : k₀ * d₀ ∉ frat K := fun h => hk₀ (by
@@ -166,7 +149,7 @@ private theorem Core62.false_of_pow_four_le (hc : Core62 G L K s p) (h4 : p ^ 4 
     have hnorm : Subgroup.zpowers k₁ ≤ Subgroup.normalizer (frat K : Set (GLV V)) :=
       Subgroup.zpowers_le.2 (normalizer_le_normalizer_frat K (Subgroup.le_normalizer hk₁K))
     calc Nat.card ↥(Subgroup.zpowers k₁ ⊔ frat K)
-        ≤ Nat.card (Subgroup.zpowers k₁) * Nat.card (frat K) := card_sup_le_mul hnorm
+        ≤ Nat.card (Subgroup.zpowers k₁) * Nat.card (frat K) := card_sup_le_mul_of_le_normalizer hnorm
       _ = p * p := by rw [Nat.card_zpowers, hord, hfrat]
       _ = p ^ 2 := (sq p).symm
   have hcomm_mem : ∀ k ∈ K, ⁅k₁, k⁆ ∈ frat K := fun k hk => by
@@ -271,7 +254,7 @@ private theorem Core62.false_of_pow_four_le (hc : Core62 G L K s p) (h4 : p ^ 4 
     calc Nat.card A ≤ Nat.card ↥(Subgroup.zpowers k₁ ⊔ Subgroup.zpowers k₂) :=
           Subgroup.card_le_of_le hAsub
       _ ≤ Nat.card (Subgroup.zpowers k₁) * Nat.card (Subgroup.zpowers k₂) :=
-          card_sup_le_mul hnorm
+          card_sup_le_mul_of_le_normalizer hnorm
       _ = p * orderOf k₂ := by rw [Nat.card_zpowers, Nat.card_zpowers, hord]
       _ ≤ p * p := Nat.mul_le_mul_left _ hk₂p
       _ = p ^ 2 := (sq p).symm

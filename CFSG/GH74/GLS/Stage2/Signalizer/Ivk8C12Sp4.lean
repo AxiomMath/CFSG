@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12SpMono
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -108,7 +109,7 @@ theorem spaS_mul_self : (spaS : StatedSp 2 K) * spaS = 1 := by
   rw [monoS_mul, kpermS_sq, ← monoS_one_eq]
   congr 1
   funext k
-  exact pm_mul_self (spEa_pm k)
+  exact sq_sign (spEa_pm k)
 
 theorem spsS_mul_self : (spsS : StatedSp 2 K) * spsS = 1 := by
   apply Subtype.ext
@@ -117,7 +118,7 @@ theorem spsS_mul_self : (spsS : StatedSp 2 K) * spsS = 1 := by
   rw [monoS_mul, kpermS_sq, ← monoS_one_eq]
   congr 1
   funext k
-  exact pm_mul_self (spEs_pm k)
+  exact sq_sign (spEs_pm k)
 
 theorem spaS_inv : (spaS : StatedSp 2 K)⁻¹ = spaS := inv_eq_of_mul_eq_one_right spaS_mul_self
 

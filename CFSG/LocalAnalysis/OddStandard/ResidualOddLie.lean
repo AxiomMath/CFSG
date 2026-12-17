@@ -7,6 +7,7 @@ import CFSG.GroupTheory.NonabelianSimpleOrderSixty
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.OddStandard.Glue
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI_2
 
 public section
 
@@ -20,7 +21,7 @@ theorem pPrimeCore_le_center_of_quasisimple {L : Type*} [Group L] [Finite L]
     (hq : CFSG.IsQuasisimple L) (heven : 2 ∣ Nat.card L) :
     CFSG.pPrimeCore 2 L ≤ Subgroup.center L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+  rcases LocalCores.quasisimple_normal_subgroups hq
       (CFSG.pPrimeCore_normal (p := 2) (G := L)) with htop | hle
   · exfalso
     have h1 := CFSG.pPrimeCore_coprime_card (p := 2) (G := L)
@@ -35,10 +36,6 @@ theorem sixty_le_card_of_standard {G : Type} [Group G] [Finite G] {L : Subgroup 
   obtain ⟨-, hsimple, hna⟩ := hq
   exact (CFSG.GroupTheory.nonabelian_simple_order_at_least_sixty hsimple hna).trans
     (Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _))
-
-theorem card_eq_of_statedPSL_two_eight {X : Type} [Group X]
-    (h : Assembly.LowTwoRank.StatedClassicalModel X .PSL 2 2 3) : Nat.card X = 504 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_eight h
 
 end Residual
 

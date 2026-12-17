@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bE8Tc
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bTables4
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bPackK
 import CFSG.LocalAnalysis.StandardType.GGLevTwoS3aDict
+import CFSG.Shared.LocalAnalysis.StandardType.GGLevTwoS3bPackK
 
 public section
 
@@ -12,20 +13,6 @@ namespace CFSG.StandardType.LevTwo
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33d
 open CFSG.LieType.RootSystem
-
-theorem levTwoS3b_bfsMask_eq_bfsG (perms : List (List ℕ)) : ∀ (f : ℕ) (q : List ℕ) (v : ℕ),
-    levTwoS3b_bfsMask perms f q v =
-      E8K.bfsG (fun b => perms.map (fun p => p.getD b 0)) Nat.testBit f q v := by
-  intro f
-  induction f with
-  | zero => intro q v; simp [levTwoS3b_bfsMask, E8K.bfsG]
-  | succ f ih =>
-    intro q v
-    cases q with
-    | nil => simp [levTwoS3b_bfsMask, E8K.bfsG]
-    | cons b rest =>
-      simp only [levTwoS3b_bfsMask, E8K.bfsG]
-      exact ih _ _
 
 private theorem e8NK_lt' : E8K.e8NK >>> 1920 = 0 := by decide +kernel
 
@@ -53,7 +40,7 @@ theorem levTwoS3b_e8_bfsMask_K (m f : ℕ) (q : List ℕ) (v : ℕ) :
     levTwoS3b_bfsMask (levTwoS3b_e8_permsOf m) f q v =
       E8K.bfsG (E8K.imgK (E8K.e8NK :: (levTwoS3b_nodesOf m).map (fun x => E8K.e8PK.getD x 0)))
         E8K.bitB f q v := by
-  rw [levTwoS3b_bfsMask_eq_bfsG, E8K.bitB_eq, funext (levTwoS3b_e8_permsOf_img m)]
+  rw [f4_bfsMask_eq, E8K.bitB_eq, funext (levTwoS3b_e8_permsOf_img m)]
 
 theorem levTwoS3t_coversWith_K {ι : Type} (reflPerm : (ι → ℤ) → List ℕ) (cl : List (ℕ × ℕ))
     (rep : Fin cl.length → ι → ℤ) (perms : List (List ℕ)) (img : ℕ → List ℕ)
@@ -75,7 +62,7 @@ theorem levTwoS3t_coversWith_K {ι : Type} (reflPerm : (ι → ℤ) → List ℕ
       T'.map (fun a => (cl.getD a.1 (0, 0)).1) := by
     rw [List.map_map]
     rfl
-  simp only [levTwoS3t_coversWith, E8K.covG, List.nil_append, levTwoS3b_bfsMask_eq_bfsG,
+  simp only [levTwoS3t_coversWith, E8K.covG, List.nil_append, f4_bfsMask_eq,
     E8K.bitB_eq, List.all_map]
   rw [hf, hr]
   rfl

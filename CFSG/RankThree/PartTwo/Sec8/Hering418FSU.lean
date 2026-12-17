@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.KFacts.K72SLPiCTri
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofSU3Kind
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FDich
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FSplit
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -32,7 +38,7 @@ theorem dichotomy_suThreeSixOdd {G : Type} [Group G] [Finite G] {L : Subgroup G}
   obtain ⟨k, hk, ⟨m, rfl⟩, ho, F, hFf, hFfin, hF, ⟨φ⟩⟩ := hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hm1 : 1 ≤ m := by omega
-  have hq : 2 ^ (3 * m) % 3 = 2 := two_pow_mod_three_of_odd' ho
+  have hq : 2 ^ (3 * m) % 3 = 2 := two_pow_mod_three_odd ho
   have hm3 : 3 ∣ 2 ^ (3 * m) + 1 := by omega
   have hn3 : 3 ≤ 3 * m := by omega
   have hSL : Sec4.IsSLThreePiAt (L ⧸ aschbacherSolvableCore 3 L) (2 ^ (3 * m)) :=
@@ -85,7 +91,7 @@ theorem dichotomy_suThreeSixOdd {G : Type} [Group G] [Finite G] {L : Subgroup G}
   · intro F' hF' hFN
     have hle : F'.map φ' ≤ (KFacts.psuConj hU).range := by
       rintro _ ⟨σ, hσ, rfl⟩
-      exact KFacts.commutator_le_psuConj_range hU hq2 (KFacts.map_mem_commutator φ' (hFN hσ))
+      exact KFacts.commutator_le_psuConj_range hU hq2 (map_mem_commutator φ' (hFN hσ))
     have := Sec21.Item223CensusProof.card_le_nine_of_le_psuConj_range h3 (F'.map φ')
       (hF'.map φ') hle
     rwa [Subgroup.card_map_of_injective hφ'] at this
@@ -95,25 +101,18 @@ theorem dichotomy_suThreeSixOdd {G : Type} [Group G] [Finite G] {L : Subgroup G}
     · exact Or.inl ⟨hii x hx (Or.inr h), fun hk => hff x hx hk (hii x hx (Or.inr h))⟩
     · exact Or.inr ⟨hff x hx (Or.inl h), Or.inl h⟩
 
-theorem pow_apply_eq_of_apply_eq {X : Type*} [Group X] {α : MulAut X} {u : X} (h : α u = u)
-    (j : ℕ) : (α ^ j) u = u := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    rw [pow_succ, MulAut.mul_apply, h, ih]
-
 theorem kF418OuterOn_suThreeSixOdd : KF418OuterOn (fun X _ => IsSUThreeSixOdd X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa hbk
   obtain ⟨k, hk, ⟨m, rfl⟩, ho, F, hFf, hFfin, hF, ⟨φ⟩⟩ := hl
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hβ : Sec4.InducesOuterTheta b L := by
     rcases hbk with h | h
     · exact KFacts.InducesStdKind.inducesOuterTheta (k := .field) L h (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta (k := .graphField) L h (by decide)
   have hm1 : 1 ≤ m := by omega
-  have hq : 2 ^ (3 * m) % 3 = 2 := two_pow_mod_three_of_odd' ho
+  have hq : 2 ^ (3 * m) % 3 = 2 := two_pow_mod_three_odd ho
   have hm3 : 3 ∣ 2 ^ (3 * m) + 1 := by omega
   have hIso : Sec8.IsoSUThree (L ⧸ aschbacherSolvableCore 3 L) (2 ^ (3 * m)) :=
     ⟨F, hFf, hFfin, hF, ⟨φ⟩⟩
@@ -214,7 +213,7 @@ theorem kF418OuterOn_suThreeSixOdd : KF418OuterOn (fun X _ => IsSUThreeSixOdd X)
   obtain ⟨i, -, x, hx⟩ := hOTC c.beta c.alpha hcomm c.beta_pow_three c.alpha_pow_three hβ.2
   have hτu : (c.beta ^ i * c.alpha) u = u := by
     rw [MulAut.mul_apply, hαu]
-    exact pow_apply_eq_of_apply_eq hβu i
+    exact Quasithin.F112Crit.autPow_apply_eq hβu i
   have hτ3 : (c.beta ^ i * c.alpha) ^ 3 = 1 := by
     rw [(hcomm.pow_left i).mul_pow, c.alpha_pow_three, mul_one, ← pow_mul, mul_comm, pow_mul,
       c.beta_pow_three, one_pow]

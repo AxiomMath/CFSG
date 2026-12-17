@@ -14,13 +14,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
   CFSG.LocalAnalysis.WeakClosure81
 open scoped commutatorElement
 
-private theorem s16c1610_commutator_prod {A B : Type} [Group A] [Group B]
-    (hA : _root_.commutator A = ⊤) (hB : _root_.commutator B = ⊤) :
-    _root_.commutator (A × B) = ⊤ := by
-  rw [_root_.commutator, ← Subgroup.top_prod_top, Subgroup.commutator_prod_prod,
-    show ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤ from hA,
-    show ⁅(⊤ : Subgroup B), (⊤ : Subgroup B)⁆ = ⊤ from hB]
-
 variable {G : Type} [Group G] [Finite G]
 
 section Certified
@@ -38,7 +31,7 @@ theorem s16c1610_out10_of_case7 (D : Data G) (hin : In10 D) {V₀ V L : Subgroup
     rwa [rk_top] at h9
   exact s16c1610_out10_of_normal_prime D hin.hx hin.h61 hin.h127 hin.h1114 hin.h1214 hin.h162
     hin.h139 h125 (Or.inr rfl) (s16c1610_k_lt_dParam_seven D) hXM hXcard hXnorm
-    (by rw [s16c1610_dParam_seven, hrk]; omega)
+    (by rw [s16n9b_dParam_seven, hrk]; omega)
     (s16c1610_not_concl614_of_rk_odd (by rw [hrk]; decide))
 
 theorem s16c1610_out10_of_case9 (D : Data G) (hin : In10 D) {V₀ V L : Subgroup G}
@@ -49,7 +42,7 @@ theorem s16c1610_out10_of_case9 (D : Data G) (hin : In10 D) {V₀ V L : Subgroup
   have hQ : Subgroup.center (↥(lBar V₀ V hV L) × ↥(lBar V₀ V hV L)) = ⊥ := by
     rw [Subgroup.center_prod, center_eq_bot_of_isL3 hL3, Subgroup.bot_prod_bot]
   have hP : _root_.commutator (↥(lBar V₀ V hV L) × ↥(lBar V₀ V hV L)) = ⊤ :=
-    s16c1610_commutator_prod (s16c1610_commutator_of_isL3 hL3) (s16c1610_commutator_of_isL3 hL3)
+    commutator_prod_eq_top (s16c1610_commutator_of_isL3 hL3) (s16c1610_commutator_of_isL3 hL3)
   obtain ⟨X, -, hXM, hXcard, hXnorm, hXc⟩ :=
     s16c1610_center_fstar (Mb := Mbar D.M V₀ V hV) (p := 7) hQ e
   obtain ⟨N, hNF, hNcard, hNn⟩ :=
@@ -70,7 +63,7 @@ theorem s16c1610_out10_of_case9 (D : Data G) (hin : In10 D) {V₀ V L : Subgroup
     exact (hXc n (hNF hn) x hx).symm
   exact s16c1610_out10_of_normal_prime D hin.hx hin.h61 hin.h127 hin.h1114 hin.h1214 hin.h162
     hin.h139 h125 (Or.inr rfl) (s16c1610_k_lt_dParam_seven D) hXM hXcard hXnorm
-    (by rw [s16c1610_dParam_seven]; omega) hnot
+    (by rw [s16n9b_dParam_seven]; omega) hnot
 
 end Certified
 

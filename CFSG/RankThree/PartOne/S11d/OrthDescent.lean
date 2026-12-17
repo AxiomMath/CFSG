@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.Sec66Orth
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalSubfieldBY
 
 public section
 

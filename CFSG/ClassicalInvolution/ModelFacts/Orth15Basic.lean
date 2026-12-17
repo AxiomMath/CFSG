@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.StrongPowOrthElem
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Basic
 public import CFSG.ClassicalInvolution.Asc77.AscE189OrthV
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.ClassicalInvolution.ModelFacts.Orth15
 
 open CFSG.ClassicalGroups.Orthogonal CFSG.ClassicalGroups.Orthogonal.Small
   CFSG.ClassicalInvolution.Balance.StrongBalance.Orth QuadraticMap
-
-theorem two_ne_zero_of_odd_card {F : Type*} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  classical
-  have := Fintype.ofFinite F
-  intro h2
-  have hc : ringChar F = 2 := by
-    have h : ((2 : ℕ) : F) = 0 := by exact_mod_cast h2
-    have hd := (ringChar.spec F 2).mp h
-    rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h1
-    · exact absurd h1 CharP.ringChar_ne_one
-    · exact h1
-  have h0 := (FiniteField.even_card_iff_char_two (F := F)).mp hc
-  rw [Nat.card_eq_fintype_card] at hodd
-  have h1 := Nat.odd_iff.mp hodd
-  omega
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
 
@@ -262,7 +247,7 @@ theorem exists_smul_of_commute_elemOn (hodd : Odd (Nat.card F)) {S : Submodule F
     (hS : PolarNondegOn Q S) (h3 : 3 ≤ Module.finrank F S) {g : V ≃ₗ[F] V}
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hgS : ∀ x, x ∈ S ↔ g x ∈ S)
     (hcomm : ∀ h ∈ elemOn Q S, g * h = h * g) : ∃ c : F, ∀ x ∈ S, g x = c • x := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := nb_two_ne_zero_of_odd_card hodd
   have hQ' : (polarBilin (Q.restrict S)).Nondegenerate := nondegenerate_polarBilin_restrict hS
   have hA : HasAnisoPerp (Q.restrict S) := hasAnisoPerp_of_three_le_finrank hQ' h3
   obtain ⟨P, he, hf⟩ := CFSG.ClassicalInvolution.Asc77.exists_hypPair_le hodd hS h3

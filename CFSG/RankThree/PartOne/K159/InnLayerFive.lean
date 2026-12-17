@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.K159.InnLayerComb
 public import CFSG.RankThree.PartOne.S12.Sec1510FiveDefs
 public import CFSG.RankThree.PartOne.S15K.RowFive
 import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -71,8 +73,8 @@ theorem perfect_le_sup_of_commute {I C Y₀ : Subgroup G} {e : G}
         rw [Subgroup.commutator_def]
         refine (Subgroup.closure_le _).2 ?_
         rintro _ ⟨y₁, hy₁, y₂, hy₂, rfl⟩
-        obtain ⟨i₁, hi₁, d₁, hd₁, h₁⟩ := PlaneCommuting.exists_mul_of_mem_sup hIC (hYIC hy₁)
-        obtain ⟨i₂, hi₂, d₂, hd₂, h₂⟩ := PlaneCommuting.exists_mul_of_mem_sup hIC (hYIC hy₂)
+        obtain ⟨i₁, hi₁, d₁, hd₁, h₁⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hIC (hYIC hy₁)
+        obtain ⟨i₂, hi₂, d₂, hd₂, h₂⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hIC (hYIC hy₂)
         have hi₁S : i₁ ∈ SY := ⟨hi₁, d₁, hd₁, h₁ ▸ hy₁⟩
         have hi₂S : i₂ ∈ SY := ⟨hi₂, d₂, hd₂, h₂ ▸ hy₂⟩
         rw [h₁, h₂, PlaneCommuting.commutatorElement_mul_mul hIC ⟨i₁, hi₁⟩ ⟨i₂, hi₂⟩
@@ -88,8 +90,8 @@ theorem perfect_le_sup_of_commute {I C Y₀ : Subgroup G} {e : G}
     · refine Subgroup.commutator_le.2 fun i₁ hi₁ i₂ hi₂ => ?_
       obtain ⟨d₁, hd₁, hy₁⟩ := hi₁.2
       obtain ⟨d₂, hd₂, hy₂⟩ := hi₂.2
-      obtain ⟨π₁, hπ₁, c₁, hc₁, e₁⟩ := PlaneCommuting.exists_mul_of_mem_sup hPC (hYPC hy₁)
-      obtain ⟨π₂, hπ₂, c₂, hc₂, e₂⟩ := PlaneCommuting.exists_mul_of_mem_sup hPC (hYPC hy₂)
+      obtain ⟨π₁, hπ₁, c₁, hc₁, e₁⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPC (hYPC hy₁)
+      obtain ⟨π₂, hπ₂, c₂, hc₂, e₂⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPC (hYPC hy₂)
       have hn₁ : i₁ = π₁ * (c₁ * d₁⁻¹) := by
         calc i₁ = (i₁ * d₁) * d₁⁻¹ := by group
           _ = (π₁ * c₁) * d₁⁻¹ := by rw [e₁]
@@ -212,7 +214,7 @@ theorem layerInner_of_central [Finite G] {p : ℕ} (hp : p.Prime) {E I : Subgrou
   have hzC : (z : G) ∈ Subgroup.centralizer (thetaLayer p e : Set G) := z.2.2
   have hzo' : orderOf (z : G) = p := by rw [Subgroup.orderOf_coe]; exact hzo
   have hY₀C : ∀ a ∈ Y₀, ∀ b ∈ C, a * b = b * a := fun a ha b hb => hIC a (hY₀I ha) b hb
-  obtain ⟨y, hy, d, hd, hzyd⟩ := PlaneCommuting.exists_mul_of_mem_sup hY₀C (hLeW hzL)
+  obtain ⟨y, hy, d, hd, hzyd⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hY₀C (hLeW hzL)
   have hyZ : y ∈ Y₀ ⊓ Subgroup.centralizer (Y₀ : Set G) := by
     refine ⟨hy, ?_⟩
     show y ∈ Subgroup.centralizer (Y₀ : Set G)

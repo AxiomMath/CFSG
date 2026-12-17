@@ -48,29 +48,6 @@ section Scalar
 namespace AltData
 
 omit [Finite G] in
-theorem mem_sup_of_forall_commute {S T : Subgroup G} (hc : ∀ a ∈ S, ∀ b ∈ T, a * b = b * a)
-    {x : G} (hx : x ∈ S ⊔ T) : ∃ a ∈ S, ∃ b ∈ T, x = a * b := by
-  rw [← Subgroup.closure_eq S, ← Subgroup.closure_eq T, ← Subgroup.closure_union] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ a ∈ S, ∃ b ∈ T, x = a * b) ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, T.one_mem, by simp⟩
-    · exact ⟨1, S.one_mem, x, hx, by simp⟩
-  · exact ⟨1, S.one_mem, 1, T.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-    refine ⟨a * a', S.mul_mem ha ha', b * b', T.mul_mem hb hb', ?_⟩
-    have := hc a' ha' b hb
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← this]
-      _ = a * a' * (b * b') := by group
-  · rintro _ _ ⟨a, ha, b, hb, rfl⟩
-    refine ⟨a⁻¹, S.inv_mem ha, b⁻¹, T.inv_mem hb, ?_⟩
-    have := hc a⁻¹ (S.inv_mem ha) b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-      _ = a⁻¹ * b⁻¹ := by
-        have h2 := hc a⁻¹ (S.inv_mem ha) b⁻¹ (T.inv_mem hb)
-        exact h2.symm
-
-omit [Finite G] in
 theorem not_sq_of_orderOf_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {g a : ZMod p}
     (hg : orderOf g = p - 1) (hga : g = a ^ 2) : False := by
   have hp : p.Prime := Fact.out
@@ -110,8 +87,8 @@ theorem exists_zpow_eq (h : AltScalar p K X c₀ c₁ s g) (hX : IsMulCommutativ
   have hc : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (isMulCommutative_iff.1 hX ⟨a, ha⟩ ⟨b, hb⟩)
   rw [h.span] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := AltData.mem_sup_of_forall_commute (S := Subgroup.zpowers c₀)
-    (T := Subgroup.zpowers c₁) (fun a ha b hb => hc a (h.span ▸ Subgroup.mem_sup_left ha) b
+  obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := Subgroup.zpowers c₀)
+    (C := Subgroup.zpowers c₁) (fun a ha b hb => hc a (h.span ▸ Subgroup.mem_sup_left ha) b
       (h.span ▸ Subgroup.mem_sup_right hb)) hx
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb

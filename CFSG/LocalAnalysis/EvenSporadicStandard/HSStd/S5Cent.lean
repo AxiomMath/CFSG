@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Aut
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,10 +21,6 @@ variable {G : Type*} [Group G] {L : Subgroup G} {W X : Type*} [Group W] [Group X
 theorem AutModelData.rhoC_apply (hC : centralizer ({t} : Set G) ≤ normalizer (L : Set G))
     (x : centralizer ({t} : Set G)) : D.rhoC hC x = D.rho ⟨x, hC x.2⟩ := rfl
 
-theorem le_centralizer_of_mem_centralizer (ht : t ∈ centralizer (L : Set G)) :
-    L ≤ centralizer ({t} : Set G) := fun l hl =>
-  mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 ht l hl)
-
 section Cent
 
 variable (hC : centralizer ({t} : Set G) ≤ normalizer (L : Set G))
@@ -37,7 +35,7 @@ theorem rhoC_eq_one_iff (x : centralizer ({t} : Set G)) :
 
 omit hker in
 theorem rhoC_of_mem (l : L) :
-    D.rhoC hC ⟨l, le_centralizer_of_mem_centralizer ht l.2⟩ = D.ι (D.θ l) :=
+    D.rhoC hC ⟨l, le_centralizer_singleton_of_mem ht l.2⟩ = D.ι (D.θ l) :=
   D.rho_of_mem l
 
 include ht in
@@ -49,12 +47,12 @@ theorem rhoC_mem_range_iff (x : centralizer ({t} : Set G)) :
   constructor
   · rintro ⟨y, hy⟩
     obtain ⟨l, rfl⟩ := D.θ.surjective y
-    have h1 : D.rhoC hC (⟨l, le_centralizer_of_mem_centralizer ht l.2⟩⁻¹ * x) = 1 := by
+    have h1 : D.rhoC hC (⟨l, le_centralizer_singleton_of_mem ht l.2⟩⁻¹ * x) = 1 := by
       rw [map_mul, map_inv, rhoC_of_mem D hC ht l, hy, inv_mul_cancel]
     have h2 := (rhoC_eq_one_iff D hC hker _).1 h1
     obtain ⟨j, hj⟩ := mem_zpowers_iff.1 h2
     have hx : (x : G) = (l : G) * t ^ j := by
-      have : ((⟨l, le_centralizer_of_mem_centralizer ht l.2⟩⁻¹ * x : centralizer
+      have : ((⟨l, le_centralizer_singleton_of_mem ht l.2⟩⁻¹ * x : centralizer
           ({t} : Set G)) : G) = (l : G)⁻¹ * x := rfl
       rw [this] at hj
       calc (x : G) = (l : G) * ((l : G)⁻¹ * x) := by group
@@ -64,7 +62,7 @@ theorem rhoC_mem_range_iff (x : centralizer ({t} : Set G)) :
       (Subgroup.mem_sup_right (zpow_mem (mem_zpowers t) j))
   · intro hx
     obtain ⟨β, hβ, j, hj⟩ := (mem_sup_zpowers_iff hcomm).1 hx
-    have hmul : x = (⟨β, le_centralizer_of_mem_centralizer ht hβ⟩ : centralizer
+    have hmul : x = (⟨β, le_centralizer_singleton_of_mem ht hβ⟩ : centralizer
         ({t} : Set G)) * ⟨t ^ j, zpow_mem (mem_centralizer_singleton_iff.2 rfl) j⟩ :=
       Subtype.ext hj
     rw [hmul, map_mul, htk, mul_one]

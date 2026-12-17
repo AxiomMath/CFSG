@@ -138,7 +138,7 @@ theorem hdRo7CKCoordAux_rankUpper (hRig : GGLabelRigidInput)
   have hBsN_J : Bs ≤ Subgroup.normalizer (J : Set G) := by
     rw [hJlayer]
     refine le_normalizer_of_map_conj_le (fun g hg => map_conj_largeEvenLayer_le ?_)
-    exact mem_normalizer_inf_centralizer (hBsN_L hg) (hBs_cent_D hg)
+    exact l94_normalizes_inf (hBsN_L hg) (hBs_cent_D hg)
   let g : ↥Bs →* MulAut ↥J :=
     (Subgroup.normalizerMonoidHom J).comp (Subgroup.inclusion hBsN_J)
   have hker_le_C : Nat.card ↥g.ker ≤ Nat.card ↥(Bs ⊓ Subgroup.centralizer (J : Set G)) := by

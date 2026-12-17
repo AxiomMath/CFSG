@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdCent
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverTwo
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLModPSL
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeAMono
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -58,7 +60,7 @@ theorem card_le_mul_card_heart [Finite K] [Finite L'] (hM : Model φ) (hpq : p �
       (htA a).ratio_pow hM.field hd hM.ker (hAp a a.2) k i0
     obtain ⟨D, hD⟩ := exists_diagSU hM.field hpq hpow h1
     exact ⟨D, _, hD, hpow, actsDiagU_unique hM.surj
-      (actsDiagU_mul_const (htA a) (inv_ne_zero (hne a i0))) (actsDiagU_conj hD)⟩
+      (actsDiagU_mul_const (htA a) (inv_ne_zero (hne a i0))) (LineU.actsDiagU_conj hD)⟩
   have hc1 := card_range_mul_card_ker χ
   have hc2 : Nat.card χ.range ≤ p :=
     (Subgroup.card_le_of_le hrange).trans (card_rootsOfUnity K p)
@@ -82,7 +84,7 @@ theorem conj_mem_heart_of_normalizes [Finite K] (hM : Model φ) (hK : Nat.card K
   classical
   obtain ⟨g, rfl⟩ := hM.surj w
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hM.field hp hpq
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have hpv : ∀ k l m : Fin d, TypeA.ggPairVec k l ζ m ^ p = 1 := fun k l m =>
     TypeA.pow_ggPairVec hζ.pow_eq_one m
@@ -142,7 +144,7 @@ theorem ggTableBModuleSCr_unitary
   classical
   intro L' _ _ ψ hψ hker hperf A hA hAI hr h3 hsc
   have := Fact.mk hp
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hrank : ggUnitaryTorusRank p d = d - 3 := by simp [ggUnitaryTorusRank, hpd]
   rw [hrank] at hr
   have hcard : p ^ (d / p + 2) ≤ Nat.card A := card_ge_of_dvd hp hp2 hd hpd hnd hr h3
@@ -183,7 +185,7 @@ theorem ggTableBModuleSCr_unitary
     have h2 : ActsDiagU φ (MulAut.conj (φ D₁)) (fun _ => (1 : K)) := by
       rw [he₁]
       exact actsDiagU_one φ
-    have h3' := (actsDiagU_conj (φ := φ) hD₁).ratio_eq hM.field hd3 hM.ker h2 i0 i2
+    have h3' := (LineU.actsDiagU_conj (φ := φ) hD₁).ratio_eq hM.field hd3 hM.ker h2 i0 i2
     rw [TypeA.rootT_left, TypeA.rootT_other ζ (Ne.symm hi02) (Ne.symm hi12)] at h3'
     simp only [inv_one, mul_one] at h3'
     exact hζ1 h3'

@@ -4,6 +4,8 @@ module
 public import Certificates.Kernel.OmegaEight.SB3873GK
 public import Certificates.Kernel.OmegaEight.SB3873L
 public import CFSG.Certificates.Kernel.O8.SBCenLSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -32,7 +34,7 @@ theorem mulK_low (F : ℕ → ℕ) (z : ℕ) :
     ∀ c d, c < 65536 → d < 65536 → extMulF 65536 mulK F z c d = sMulG sActRow sMtRow c d := by
   intro c d hc hd
   unfold extMulF
-  simp only [cen_nIf, cen_blt, decide_eq_true_eq, hc, hd, ↓reduceIte]
+  simp only [CFSG.nIf_eq, CFSG.blt_eq_decide, decide_eq_true_eq, hc, hd, ↓reduceIte]
   rfl
 
 @[expose] def CenBL (k m z : ℕ) (Q B : List ℕ) : Prop :=
@@ -49,7 +51,7 @@ theorem CenBF_of_L {k m z : ℕ} {Q B : List ℕ} (h : CenBL k m z Q B) : CenBF 
   intro s hs
   by_cases h8 : s < 8
   · have := h.1 s h8
-    simp only [cen_strictB] at this ⊢
+    simp only [CFSG.KC.C690.gcSB] at this ⊢
     rw [blk_eq (mulK_low _ _) sqFacts (by decide) _ h8] at this
     exact this
   · exact h.2 s (by omega) hs

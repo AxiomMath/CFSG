@@ -4,6 +4,11 @@ public import CFSG.LieType.SeitzGeneration.QuasiHigh2
 public import CFSG.LieType.SeitzGeneration.QuasiHigh3Linear
 public import CFSG.LieType.SeitzGeneration.SingerTorusLinear
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeHeisOuter
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -19,31 +24,6 @@ open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 section Cover
 
 variable {G K : Type*} [Group G] [Group K]
-
-theorem hom_eq_of_mk_eq (hG : commutator G = ⊤) (f₁ f₂ : G →* K)
-    (h : ∀ g, ((f₁ g : K) : K ⧸ Subgroup.center K) = ((f₂ g : K) : K ⧸ Subgroup.center K)) :
-    f₁ = f₂ := by
-  have hz : ∀ g, (f₁ g)⁻¹ * f₂ g ∈ Subgroup.center K := fun g => QuotientGroup.eq.1 (h g)
-  let δ : G →* Subgroup.center K :=
-    { toFun := fun g => ⟨(f₁ g)⁻¹ * f₂ g, hz g⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun a b => by
-        apply Subtype.ext
-        have hza := Subgroup.mem_center_iff.mp (hz a) ((f₁ b)⁻¹)
-        change (f₁ (a * b))⁻¹ * f₂ (a * b) = (f₁ a)⁻¹ * f₂ a * ((f₁ b)⁻¹ * f₂ b)
-        calc (f₁ (a * b))⁻¹ * f₂ (a * b)
-            = ((f₁ b)⁻¹ * ((f₁ a)⁻¹ * f₂ a)) * f₂ b := by
-              rw [map_mul, map_mul]; group
-          _ = (f₁ a)⁻¹ * f₂ a * ((f₁ b)⁻¹ * f₂ b) := by
-              rw [hza]; group }
-  have hle : commutator G ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
-  rw [hG] at hle
-  ext g
-  have h1 : δ g = 1 := hle (Subgroup.mem_top g)
-  have h2 : (f₁ g)⁻¹ * f₂ g = 1 := congrArg Subtype.val h1
-  exact inv_mul_eq_one.1 h2
 
 theorem seitzHyperGamma_eq_top_of_cover (hG : commutator G = ⊤) (φ : G →* K)
     (hφ : Function.Surjective φ) {p : ℕ} (hp : p.Prime) {E : Subgroup (MulAut K)}
@@ -138,16 +118,6 @@ section Field
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem map_slConjugation (σ : F ≃+* F) (M : GL (Fin n) F) (B : SpecialLinearGroup (Fin n) F) :
-    SpecialLinearGroup.map σ.toRingHom (slConjugation n F M B) =
-      slConjugation n F (GeneralLinearGroup.map (σ : F →+* F) M)
-        (SpecialLinearGroup.map σ.toRingHom B) := by
-  apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, slConjugation_matrix, slConjugation_matrix,
-    SpecialLinearGroup.map_apply_coe, ← map_inv, QuasiHigh3.coe_GLmap, QuasiHigh3.coe_GLmap,
-    Matrix.map_mul, Matrix.map_mul]
-  rfl
-
 theorem map_eq_of_mem_slSub (σ : F ≃+* F) {B : SpecialLinearGroup (Fin n) F}
     (hB : B ∈ slSub n (semilinearFixedSubfield σ)) :
     SpecialLinearGroup.map σ.toRingHom B = B := by
@@ -204,7 +174,7 @@ theorem seitzHyperGamma_eq_top_linear_field
   let G : GL (Fin (m + 1)) F := GeneralLinearGroup.scalar (Fin (m + 1)) (Units.mk0 μ hμ0) * x
   have hGcoe : (G : Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
       μ • (x : Matrix (Fin (m + 1)) (Fin (m + 1)) F) := by
-    rw [Units.val_mul, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul]
+    rw [Units.val_mul, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
     rfl
   have hGconj : conjAut (m + 1) F G = conjAut (m + 1) F x := by
     rw [map_mul, conjAut_scalar, one_mul]
@@ -219,7 +189,7 @@ theorem seitzHyperGamma_eq_top_linear_field
     rw [hGcoe]
     exact hM₀
   have hGM' : G * GeneralLinearGroup.map (σ : F →+* F) M = M :=
-    Units.ext (by rw [Units.val_mul, QuasiHigh3.coe_GLmap]; exact hGM)
+    Units.ext (by rw [Units.val_mul, coe_GLmap]; exact hGM)
   have hpair := pairSL_closure (k := k) hp hp2 hKk hn M
     (slConjugation_map_ne_of_unit σ hk G hGns M hGM)
   have hf1 : fieldAut (m + 1) F σ ≠ 1 := fun h' => hσout 1 (by rw [h', map_one])
@@ -248,7 +218,7 @@ theorem seitzHyperGamma_eq_top_linear_field
       fun h' => ?_⟩
     · change slConjugation (m + 1) F G (SpecialLinearGroup.map σ.toRingHom
         (slConjugation (m + 1) F M B)) = slConjugation (m + 1) F M B
-      rw [map_slConjugation, map_eq_of_mem_slSub σ hB, ← MulAut.mul_apply, ← map_mul, hGM']
+      rw [StandardType.kgLangTorALinCoreAux_map_slConjugation, map_eq_of_mem_slSub σ hB, ← MulAut.mul_apply, ← map_mul, hGM']
     · rw [he₂β, MulAut.mul_apply, fieldAut_proj, conjAut_proj]
       rfl
 
@@ -281,7 +251,7 @@ theorem comm_of_comm_of_mul_eq_one {n : ℕ} {g S C : Matrix (Fin n) (Fin n) F} 
 theorem singerTorusGen_three [Finite F] (hF : 4 < Nat.card F) (h3 : 3 ∣ Nat.card F - 1) :
     SingerTorusGen F 3 := by
   intro c hc H hdiag hcomm
-  obtain ⟨ω, hω⟩ := exists_primitiveRoot_of_dvd_card_sub_one Nat.prime_three h3
+  obtain ⟨ω, hω⟩ := RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd Nat.prime_three h3
   have hω1 : ω ≠ 1 := hω.ne_one (by norm_num)
   have hω2 : ω ^ 2 + ω + 1 = 0 := by
     have h1 := hω.geom_sum_eq_zero (by norm_num : 1 < 3)
@@ -317,7 +287,7 @@ theorem eq_top_of_comap_conjUnit {p : ℕ} {H : Subgroup (SpecialLinearGroup (Fi
   rw [eq_top_iff]
   intro g _
   have h1 : conjUnit P⁻¹ g ∈ H.comap (conjUnit P) := h ▸ Subgroup.mem_top _
-  rwa [Subgroup.mem_comap, heisGen_conjUnit_conjUnit_inv] at h1
+  rwa [Subgroup.mem_comap, conjUnit_conjUnit_inv] at h1
 
 theorem closure_comm_heis_eq_top {p : ℕ} (hp : p.Prime) (hT : TorusFourierGen F p)
     (hSg : SingerTorusGen F p) {ω c : F} (hω : IsPrimitiveRoot ω p) {x y : GL (Fin p) F}
@@ -358,7 +328,7 @@ theorem closure_comm_heis_eq_top {p : ℕ} (hp : p.Prime) (hT : TorusFourierGen 
       exact hc0 hμ.symm
     set x' : GL (Fin p) F := GeneralLinearGroup.scalar (Fin p) (Units.mk0 μ hμ0)⁻¹ * x with hx'
     have hx'coe : (x' : Matrix (Fin p) (Fin p) F) = μ⁻¹ • (x : Matrix (Fin p) (Fin p) F) := by
-      rw [hx', Units.val_mul, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul]
+      rw [hx', Units.val_mul, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
       simp
     have hxx' : (x : Matrix (Fin p) (Fin p) F) = μ • (x' : Matrix (Fin p) (Fin p) F) := by
       rw [hx'coe, smul_smul, mul_inv_cancel₀ hμ0, one_smul]
@@ -431,7 +401,7 @@ theorem exists_heis_pair_of_irreducible [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp 
   have hz₀pM : (z₀ : Matrix (Fin n) (Fin n) F) ^ p = 1 := by
     rw [← Units.val_pow_eq_pow_val, hz₀p, Units.val_one]
   obtain ⟨ξ, v, -, hv0, hzv⟩ := exists_eigenvector_of_pow_eq_one hp.pos
-    (exists_primitiveRoot_of_dvd_card_sub_one hp hpq) hn0 hz₀pM
+    (RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp hpq) hn0 hz₀pM
   have hz₀ns : ∀ a : F, (z₀ : Matrix (Fin n) (Fin n) F) ≠ a • 1 := by
     intro a ha
     obtain ⟨u, hu⟩ := exists_scalarGL_of_gl_coe_eq_smul hn0 ha
@@ -447,7 +417,7 @@ theorem exists_heis_pair_of_irreducible [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp 
     have h1 := qcomm_pow_eq_one (A := z') (B := z₀) (mul_scalarGL_comm ζ) (mul_scalarGL_comm c')
       hζ hc'
     rw [← map_pow] at h1
-    exact CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2.scalarGL_injective hn0
+    exact scalar_injective_fin hn0
       (by rw [h1, map_one])
   have hζ1 : ζ ≠ 1 := by
     intro h1
@@ -476,7 +446,7 @@ theorem exists_heis_pair_of_irreducible [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp 
     let W : Submodule F (Fin n → F) :=
       LinearMap.ker (Matrix.toLin' ((z₀ : Matrix (Fin n) (Fin n) F) - ξ • 1))
     have hW : ∀ w, w ∈ W ↔ (z₀ : Matrix (Fin n) (Fin n) F) *ᵥ w = ξ • w := fun w => by
-      simp [W, LinearMap.mem_ker, Matrix.toLin'_apply, sub_eq_zero]
+      simp [W, LinearMap.mem_ker, Matrix.toLin'_apply', sub_eq_zero]
     have hWs : LiftStable E W := by
       intro A hA w hw
       have hAK := mem_of_conjAut_mem_of_sup_eq hn hgen hK hz₀K hz'K rfl rfl hA
@@ -502,7 +472,7 @@ theorem exists_heis_pair_of_irreducible [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp 
   have hrel : (z₀ : Matrix (Fin n) (Fin n) F) * z' = (ζ : F) • ((z' : Matrix (Fin n) (Fin n) F) *
       z₀) := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2.coe_eq_smul_of_eq_scalar_mul hζ
   have hz'p : (z' : Matrix (Fin n) (Fin n) F) ^ p = (c' : F) • 1 := by
-    rw [← Units.val_pow_eq_pow_val, hc', scalarGL_coe_eq_smul]
+    rw [← Units.val_pow_eq_pow_val, hc', LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one]
   refine ⟨?_, z', z₀, ζ, c', he''E, hz'1, hz₀E, hē₀, hω, hz'p, hz₀pM, hrel⟩
   have hzvk : ∀ k : ℕ, (z₀ : Matrix (Fin n) (Fin n) F) *ᵥ
       (((z' ^ k : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *ᵥ v) =
@@ -514,7 +484,7 @@ theorem exists_heis_pair_of_irreducible [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp 
         Matrix (Fin n) (Fin n) F) * (z₀ : Matrix (Fin n) (Fin n) F)) := by
       have h3 := congrArg (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F)) h1
       simp only [Units.val_mul] at h3
-      rw [← map_pow, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul] at h3
+      rw [← map_pow, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul] at h3
       exact h3
     rw [Matrix.mulVec_mulVec, h2, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec, hzv,
       Matrix.mulVec_smul, smul_smul]
@@ -548,15 +518,15 @@ theorem exists_heis_pair_of_irreducible [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp 
       by_cases hk : (k : ℕ) + 1 < p
       · exact Submodule.subset_span ⟨⟨(k : ℕ) + 1, hk⟩, rfl⟩
       · have hkp : (k : ℕ) + 1 = p := by omega
-        rw [hkp, hc', scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+        rw [hkp, hc', LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
         exact W.smul_mem _ hvW
     exact fun w hw => hle hw
   have hKs : ∀ c : Fˣ, GeneralLinearGroup.scalar (Fin n) c ∈ stabGL W := by
     intro c
     refine ⟨fun w hw => ?_, fun w hw => ?_⟩
-    · rw [scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+    · rw [LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
       exact W.smul_mem _ hw
-    · rw [← map_inv, scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+    · rw [← map_inv, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
       exact W.smul_mem _ hw
   have hz₀S : z₀ ∈ stabGL W :=
     ⟨hz₀W, inv_mulVec_mem_of_pow_scalar hp.pos (c := 1) (by rw [hz₀p, map_one]) hz₀W⟩

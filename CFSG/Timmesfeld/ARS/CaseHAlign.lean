@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.RankOne.SL2
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,17 +18,11 @@ variable {E : Type*} [Field E]
     simp only [zero_mul, zero_sub, mul_inv_cancel₀ ha]
     exact CharTwo.neg_eq 1⟩
 
-theorem val_upperElt (b : E) : (upperElt E b).1 = !![1, b; 0, 1] := rfl
-
-theorem val_lowerElt (b : E) : (lowerElt E b).1 = !![1, 0; b, 1] := rfl
-
 theorem val_mElt [CharP E 2] (a : E) (ha : a ≠ 0) : (mElt a ha).1 = !![0, a; a⁻¹, 0] := rfl
-
-theorem val_mul (x y : SpecialLinearGroup (Fin 2) E) : (x * y).1 = x.1 * y.1 := rfl
 
 theorem upperElt_mul_lowerElt_mul_upperElt [CharP E 2] (b c : E) :
     (upperElt E b * lowerElt E c * upperElt E b).1 = !![1 + b * c, b * b * c; c, 1 + b * c] := by
-  rw [val_mul, val_mul, val_upperElt, val_lowerElt, Matrix.mul_fin_two, Matrix.mul_fin_two]
+  rw [coe_sl_mul, coe_sl_mul, val_upperElt, val_lowerElt, Matrix.mul_fin_two, Matrix.mul_fin_two]
   congr 1
   ring_nf
   simp [CharTwo.two_eq_zero]
@@ -40,7 +35,7 @@ theorem upperElt_mul_lowerElt_inv_mul_upperElt [CharP E 2] (a : E) (ha : a ≠ 0
 
 theorem mElt_mul_self [CharP E 2] (a : E) (ha : a ≠ 0) : mElt a ha * mElt a ha = 1 := by
   apply Subtype.ext
-  rw [val_mul, val_mElt, Matrix.mul_fin_two]
+  rw [coe_sl_mul, val_mElt, Matrix.mul_fin_two]
   show _ = (1 : Matrix (Fin 2) (Fin 2) E)
   rw [Matrix.one_fin_two]
   congr 1
@@ -51,7 +46,7 @@ theorem mElt_conj_upperElt [CharP E 2] (a : E) (ha : a ≠ 0) (r : E) :
   have hinv : (mElt a ha)⁻¹ = mElt a ha := inv_eq_of_mul_eq_one_right (mElt_mul_self a ha)
   rw [hinv]
   apply Subtype.ext
-  rw [val_mul, val_mul, val_mElt, val_upperElt, val_lowerElt, Matrix.mul_fin_two,
+  rw [coe_sl_mul, coe_sl_mul, val_mElt, val_upperElt, val_lowerElt, Matrix.mul_fin_two,
     Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ha, mul_comm, mul_left_comm]
@@ -60,7 +55,7 @@ theorem entry_eq_zero_of_conj (x : SpecialLinearGroup (Fin 2) E) {c d : E} (hc :
     (h : x * upperElt E c * x⁻¹ = lowerElt E d) : x.1 0 0 = 0 := by
   have h' : x * upperElt E c = lowerElt E d * x := by rw [← h]; group
   have e := congrArg (fun g : SpecialLinearGroup (Fin 2) E => g.1 0 1) h'
-  simp only [val_mul, val_upperElt, val_lowerElt] at e
+  simp only [CFSG.coe_sl_mul, val_upperElt, val_lowerElt] at e
   simp [Matrix.mul_apply, Fin.sum_univ_two] at e
   rcases e with e | e
   · exact e

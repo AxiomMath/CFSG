@@ -15,18 +15,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s15_Six_mem_stabSub_of_map {U : Type} [CommGroup U] {A : Subgroup U} {φ : MulAut U}
-    (h : A.map φ.toMonoidHom = A) : φ ∈ stabSub A := by
-  intro u
-  constructor
-  · intro hu
-    rw [← h] at hu
-    obtain ⟨a, ha, hau⟩ := Subgroup.mem_map.1 hu
-    exact φ.injective hau ▸ ha
-  · intro hu
-    rw [← h]
-    exact Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-
 theorem s15_Six_card_dvd_of_two_summands {U : Type} [CommGroup U] [Finite U]
     (hsq : ∀ a : U, a * a = 1) {A B : Subgroup U}
     (hA : Nat.card A = 8) (hB : Nat.card B = 8) (hinf : A ⊓ B = ⊥) (hsup : A ⊔ B = ⊤)
@@ -48,9 +36,9 @@ theorem s15_Six_card_dvd_of_two_summands {U : Type} [CommGroup U] [Finite U]
         hAB
     · exact h
   let f₁ : S →* stabSub A := ((X.subtype).comp S.subtype).codRestrict (stabSub A)
-    fun φ => s15_Six_mem_stabSub_of_map (hSA φ)
+    fun φ => s16e_twoO_mem_stabSub (hSA φ)
   let f₂ : S →* stabSub B := ((X.subtype).comp S.subtype).codRestrict (stabSub B)
-    fun φ => s15_Six_mem_stabSub_of_map (hSB φ)
+    fun φ => s16e_twoO_mem_stabSub (hSB φ)
   let ι : S →* MulAut A × MulAut B := ((resHom A).comp f₁).prod ((resHom B).comp f₂)
   have hinj : Function.Injective ι := by
     rw [injective_iff_map_eq_one]
@@ -98,7 +86,7 @@ theorem s15_Six_map_mem_wStarConj {D : Data G} {V₀ V L : Subgroup G}
     Z.map e.toMonoidHom ∈ wStarConj D.M V₀ V hV L := by
   obtain ⟨m, hm, rfl⟩ := hZ
   have hm_st : m ∈ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h hV) hm
+    le_stabTil h.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h hV) hm
   have he' : (actTil (v1Sub D.M V₀ V hV L) V hV ⟨m, hm_st⟩)⁻¹ ∈
       Mbar D.M (v1Sub D.M V₀ V hV L) V hV :=
     Subgroup.inv_mem _ (actTil_mem_barSub _ V hV hm hm_st)
@@ -120,7 +108,7 @@ theorem s15_Six_card_mbar_dvd (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgrou
   rw [sSup_pair] at hsup
   have hsq : ∀ a : vStar D.M V₀ V hV L, a * a = 1 := fun a => by
     rw [← pow_two]
-    exact s15_Infra_vtil_sq_eq_one _ V hV a
+    exact s15_LP_vtil_sq_eq_one _ V hV a
   have hpg : ∀ Z : Subgroup (vStar D.M V₀ V hV L), IsPGroup 2 Z := fun Z =>
     isPGroup_two_of_sq_eq_one fun a => Subtype.ext (by simpa [pow_two] using hsq a.1)
   have hcard : ∀ Z ∈ wStarConj D.M V₀ V hV L, Nat.card Z = 8 := fun Z hZ => by

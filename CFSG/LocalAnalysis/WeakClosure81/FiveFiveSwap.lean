@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FiveFiveBase
 public import CFSG.LocalAnalysis.WeakClosure81.FiveFiveSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,20 +13,13 @@ open CFSG.Quasithin CFSG.Open Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem b5_FiveFiveSwap_conj_mem_of_normal_subgroupOf {X N : Subgroup G} (hNX : N ≤ X)
-    (hN : (N.subgroupOf X).Normal) {g n : G} (hg : g ∈ X) (hn : n ∈ N) : g * n * g⁻¹ ∈ N := by
-  have h := hN.conj_mem ⟨n, hNX hn⟩ (Subgroup.mem_subgroupOf.2 hn) ⟨g, hg⟩
-  rw [Subgroup.mem_subgroupOf] at h
-  simpa using h
-
-omit [Finite G] in
 theorem mul_comm_of_inf_eq_bot_of_normal {X S T : Subgroup G} (hSX : S ≤ X) (hTX : T ≤ X)
     (hS : (S.subgroupOf X).Normal) (hT : (T.subgroupOf X).Normal) (hdis : S ⊓ T = ⊥) {s t : G}
     (hs : s ∈ S) (ht : t ∈ T) : s * t = t * s := by
   have hs' : t * s⁻¹ * t⁻¹ ∈ S :=
-    b5_FiveFiveSwap_conj_mem_of_normal_subgroupOf hSX hS (hTX ht) (inv_mem hs)
+    b5_FiveFiveAb_conj_mem hSX hS (hTX ht) (inv_mem hs)
   have ht' : s * t * s⁻¹ ∈ T :=
-    b5_FiveFiveSwap_conj_mem_of_normal_subgroupOf hTX hT (hSX hs) ht
+    b5_FiveFiveAb_conj_mem hTX hT (hSX hs) ht
   have hc : s * t * s⁻¹ * t⁻¹ = 1 := by
     have hmemS : s * t * s⁻¹ * t⁻¹ ∈ S := by
       have heq : s * t * s⁻¹ * t⁻¹ = s * (t * s⁻¹ * t⁻¹) := by group
@@ -50,17 +44,17 @@ theorem conjSubgroup_le_and_normal {H X S : Subgroup G} (hXH : X ≤ H)
     have hxa : a * x * a⁻¹ ∈ S := mem_conjSubgroup_iff.1 hx
     have hmem : a * x * a⁻¹ ∈ X := hSX hxa
     have hconj : a⁻¹ * (a * x * a⁻¹) * a⁻¹⁻¹ ∈ X :=
-      b5_FiveFiveSwap_conj_mem_of_normal_subgroupOf hXH hX (inv_mem ha) hmem
+      b5_FiveFiveAb_conj_mem hXH hX (inv_mem ha) hmem
     have heq : a⁻¹ * (a * x * a⁻¹) * a⁻¹⁻¹ = x := by group
     rwa [heq] at hconj
   · refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     rw [mem_conjSubgroup_iff] at hn ⊢
     have hgX : a * (g : G) * a⁻¹ ∈ X :=
-      b5_FiveFiveSwap_conj_mem_of_normal_subgroupOf hXH hX ha g.2
+      b5_FiveFiveAb_conj_mem hXH hX ha g.2
     have hnS : a * (n : G) * a⁻¹ ∈ S := hn
     have hconjS : (a * (g : G) * a⁻¹) * (a * (n : G) * a⁻¹) * (a * (g : G) * a⁻¹)⁻¹ ∈ S :=
-      b5_FiveFiveSwap_conj_mem_of_normal_subgroupOf hSX hS hgX hnS
+      b5_FiveFiveAb_conj_mem hSX hS hgX hnS
     have heq : a * ((g * n * g⁻¹ : ↥X) : G) * a⁻¹ =
         (a * (g : G) * a⁻¹) * (a * (n : G) * a⁻¹) * (a * (g : G) * a⁻¹)⁻¹ := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -137,7 +131,7 @@ theorem le_M_of_not_mem_normalizer {H M A X S : Subgroup G} (h : Sec5Hyp H M A)
       refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact ⟨mul_mem (mul_mem g.2 hn.1) (inv_mem (s := S) (x := (g : G)) g.2),
-        b5_FiveFiveSwap_conj_mem_of_normal_subgroupOf hS'X hS'n (hSX g.2) hn.2⟩
+        b5_FiveFiveAb_conj_mem hS'X hS'n (hSX g.2) hn.2⟩
     have : W.Normal := hWn
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal W with hW | hW
     · ext x

@@ -46,9 +46,9 @@ theorem D1PhaseThree.false_of_coprime_block (h : D1PhaseThree p P M H R)
   set zb := QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨z, hzK.2⟩ with hzb
   have hzS : z ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     localGroup_le_normalizer_pCoreOf 2 H hzK.1
-  have hzbS := mem_normalizer_barM hzK.2 hzS
+  have hzbS := LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzK.2 hzS
   have hzbL : zb ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hzK.2 hzL
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzK.2 hzL
   have hzbp : zb ^ p = 1 := by
     have h1 : (⟨z, hzK.2⟩ : ↥M) ^ p = 1 := Subtype.ext (by simp [← hzp, pow_orderOf_eq_one])
     rw [hzb, ← map_pow, h1, map_one]

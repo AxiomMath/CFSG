@@ -20,23 +20,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.Steinbe
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem torus_conj_pinnedX {β α : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hα : IsRoot τ α)
-    (c : Kˣ) (z : K) :
-    rootTorusSL2 τ K β c * pinnedX τ K α z * (rootTorusSL2 τ K β c)⁻¹ =
-      pinnedX τ K α (((c ^ (2 * iform β α / iform β β) : Kˣ) : K) * z) := by
-  obtain ⟨-, hdH, -, -, hv, hH, -, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ K hβ
-  obtain ⟨a, ha, -⟩ := hH _ (hdH c)
-  have h1 := (hv c).2 α hα
-  rw [ha] at h1
-  change rootDiag a (rootVec τ K α) = _ at h1
-  rw [rootDiag_rootVec a hα] at h1
-  have hne : rootVec τ K α ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hα]
-    exact Finsupp.single_ne_zero.2 one_ne_zero
-  have h2 := smul_left_injective K hne h1
-  rw [ha, rootDiagUnit_conj_pinnedX a hα]
-  congr 2
-
 theorem exponent_of_Deg1 {α : Fin τ.rank → ℤ} (hα : α ∈ Deg1 τ) :
     2 * iform (highRoot τ) α / iform (highRoot τ) (highRoot τ) = 1 := by
   rw [iform_highRoot_apply, iform_highRoot_apply, (CoordAux.mem_Deg1.1 hα).2,
@@ -113,3 +96,61 @@ theorem exists_scalarTorus (τ : Tag) (K : Type) [Field K] {c : K} (hc : c ≠ 0
   · exact (ScalarTorusAux.Qθ_le_scalGood (Units.mk0 c hc) hq).2
 
 end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {F : Type} [Field F]
+
+public theorem torus_comm_pinnedX {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (h0 : α (iθ τ) = 0)
+    (c : Fˣ) (z : F) :
+    rootTorusSL2 τ F (highRoot τ) c * pinnedX τ F α z =
+      pinnedX τ F α z * rootTorusSL2 τ F (highRoot τ) c := by
+  have h := ScalarTorusAux.torus_conj_pinnedX (isRoot_highRoot τ) hα c z
+  rw [iform_highRoot_apply τ α, h0, mul_zero, mul_zero, Int.zero_ediv, zpow_zero, Units.val_one,
+    one_mul] at h
+  exact mul_inv_eq_iff_eq_mul.1 h
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisActAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {F : Type} [Field F]
+
+public theorem comm_torus {l : ModGL τ F} (hl : l ∈ Lθ τ F) (c : Fˣ) :
+    l * rootTorusSL2 τ F (highRoot τ) c = rootTorusSL2 τ F (highRoot τ) c * l := by
+  obtain ⟨-, hdH, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ F (isRoot_highRoot τ)
+  have hle : Lθ τ F ≤ Subgroup.centralizer {rootTorusSL2 τ F (highRoot τ) c} := by
+    refine sup_le (fun t ht => ?_) ((Subgroup.closure_le _).2 ?_)
+    · rw [Subgroup.mem_centralizer_iff]
+      rintro _ rfl
+      exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup (hdH c))
+        (torusGroup_le_diagonalGroup ht)
+    · rintro _ ⟨j, hj, s, rfl | rfl⟩
+      · rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
+        rintro _ rfl
+        rw [← pinnedX_single]
+        exact CoordsAux.torus_comm_pinnedX (isRoot_single τ j)
+          (Pi.single_eq_of_ne (Ne.symm (show j ≠ iθ τ from hj)) 1) c s
+      · rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
+        rintro _ rfl
+        rw [← pinnedX_neg_single]
+        refine CoordsAux.torus_comm_pinnedX (isRoot_neg_single τ j) ?_ c s
+        rw [Pi.neg_apply, Pi.single_eq_of_ne (Ne.symm (show j ≠ iθ τ from hj)) 1, neg_zero]
+  exact ((Subgroup.mem_centralizer_iff.1 (hle hl)) _ rfl).symm
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisActAux

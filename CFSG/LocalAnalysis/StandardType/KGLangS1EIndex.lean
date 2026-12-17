@@ -7,6 +7,7 @@ import CFSG.Quasithin.Vol2.Ch12Sec8OneFlag
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBasic
 import CFSG.Quasithin.Background.F9Basic
 import CFSG.Quasithin.H13.StatementsVocab
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -71,15 +72,6 @@ private lemma kgLangS1EIndexAux_prod_range_telescope {G : Type*} [Group G] (f : 
         _ = f 0 * (f (n + 1))⁻¹ := by
               rw [inv_mul_cancel, one_mul]
 
-private lemma kgLangS1EIndexAux_kgInducedAut_apply_mk {K R : Type*} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (α : MulAut K) (k : K) :
-    kgInducedAut θ α (θ (QuotientGroup.mk k)) = θ (QuotientGroup.mk (α k)) := by
-  change (MulAut.congr θ) ((centerQuotAut K) α) (θ (QuotientGroup.mk k)) =
-    θ (QuotientGroup.mk (α k))
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply]
-  rfl
-
 theorem kgLangS1E_index_lang {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [Finite G]
     (β : MulAut G) (N : Subgroup G) (hNab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a)
     (hβN : ∀ g, β g ∈ N ↔ g ∈ N)
@@ -120,7 +112,7 @@ theorem kgLangS1E_index_lang {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [Fini
   let Rδ : Subgroup G := δ.range.map N.subtype
   have hδKGle : δKG ≤ Rδ := Subgroup.map_mono hδKle
   have hδKidx : δK.relIndex δ.range ≤ p := by
-    have hdvd := CFSG.Quasithin.H13.relIndex_map_dvd δ (le_top : K ≤ ⊤)
+    have hdvd := relIndex_map_dvd δ (le_top : K ≤ ⊤)
     rw [Subgroup.map_top] at hdvd
     have hKidx : K.relIndex (⊤ : Subgroup N) ≤ p := by
       rw [Subgroup.relIndex_top_right]
@@ -128,7 +120,7 @@ theorem kgLangS1E_index_lang {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [Fini
       exact hidx
     have hpos : 0 < K.relIndex (⊤ : Subgroup N) :=
       Nat.pos_of_ne_zero
-        (CFSG.QuasithinUnique.Setup.Campbell.relIndex_ne_zero_of_finite K ⊤)
+        (relIndex_ne_zero_of_finite' K ⊤)
     exact (Nat.le_of_dvd hpos hdvd).trans hKidx
   have hδKGidx : δKG.relIndex Rδ ≤ p := by
     rw [show δKG.relIndex Rδ = δK.relIndex δ.range from
@@ -374,7 +366,7 @@ theorem kgLangS1E_of_model_index {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K R G
   have hπk : π k = hr₀⁻¹ := hkθ
   have hπα : π (α₀ k) = kgInducedAut θ α₀ hr₀⁻¹ := by
     change θ (QuotientGroup.mk (α₀ k)) = kgInducedAut θ α₀ hr₀⁻¹
-    rw [← kgLangS1EIndexAux_kgInducedAut_apply_mk θ α₀ k,
+    rw [← KGUniv.kgInducedAut_apply_mk θ α₀ k,
       show θ (QuotientGroup.mk k) = hr₀⁻¹ from hkθ]
   have hπc : π c = hr₀⁻¹ * (kgInducedAut θ α₀ hr₀⁻¹)⁻¹ := by
     dsimp [c]
@@ -397,7 +389,7 @@ theorem kgLangS1E_of_model_index {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K R G
   have hικ : ι (θ (QuotientGroup.mk (α₀ c))) = s⁻¹ * β s := by
     have h1 : θ (QuotientGroup.mk (α₀ c))
         = kgInducedAut θ α₀ (θ (QuotientGroup.mk c)) :=
-      (kgLangS1EIndexAux_kgInducedAut_apply_mk θ α₀ c).symm
+      (KGUniv.kgInducedAut_apply_mk θ α₀ c).symm
     rw [h1, show ι (kgInducedAut θ α₀ (θ (QuotientGroup.mk c)))
         = β (ι (θ (QuotientGroup.mk c))) from hβι _, hιθc, hβe]
   have hπeq : π (α₀ c) = π c := by

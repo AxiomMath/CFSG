@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S9Pgl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,7 +33,7 @@ theorem isConj_t_mul_of_card_7680 (hb : PAB G L t E W z) {ℓ : G} (hℓ : ℓ �
       intro y _
       rw [mem_centralizer_singleton_iff]
       simp
-    rw [this, inf_top_eq, card_eq_of_isSporadic_hs hL] at h3
+    rw [this, inf_top_eq, Outer.card_of_hs hL] at h3
     omega
   have hz2 : orderOf z = 2 := by
     have hzz : z ^ 2 = 1 := hb.E_ab.2 z hb.z_mem
@@ -188,8 +190,8 @@ theorem twisted_e4_false (hb : PAB G L t E W z) (a : PA8 L t E z) (hub : a.ub = 
       exact a.ub_nconj ((MonoidHom.map_isConj U.subtype hx).trans hg1.symm)
     have hsub : conjCommSet a.ub a.u ∪ cls ⊆ {g : G | g ∈ Cen a.u ∧ orderOf g = 2} := by
       rintro g (⟨hg1, hgu⟩ | ⟨x, hx, rfl⟩)
-      · exact ⟨mem_Cen.2 hgu.eq, (orderOf_eq_of_isConj' hg1).symm.trans a.ub_ord⟩
-      · exact ⟨x.2, (orderOf_eq_of_isConj' (MonoidHom.map_isConj U.subtype hx)).symm.trans
+      · exact ⟨mem_Cen.2 hgu.eq, (HNRecog.Section3.orderOf_eq_of_isConj_five hg1).symm.trans a.ub_ord⟩
+      · exact ⟨x.2, (HNRecog.Section3.orderOf_eq_of_isConj_five (MonoidHom.map_isConj U.subtype hx)).symm.trans
           hb.t_ord⟩
     have hle := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans hInv
     rw [Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _)] at hle

@@ -9,6 +9,8 @@ import CFSG.ClassicalInvolution.Orders.Twisted
 import CFSG.RankThree.PartOne.S12.ModelTransport
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.Models.PGLOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -101,7 +103,7 @@ theorem false_of_two_pow {m g M r : ℕ} (hg : g ∣ 3) (hr : Odd r) (hm : m * g
   by_cases hp2 : p = 2
   · subst hp2
     rw [h, ordTrialityD4_two_pow, mul_assoc] at hm
-    have hM := Timmesfeld.Orders.eq_of_two_pow_mul_odd ((odd_trialityOddPart hf).mul hgodd) hr hm
+    have hM := eq_of_pow_mul_odd ((odd_trialityOddPart hf).mul hgodd) hr hm
     subst hM
     exact h2 f hf rfl (Nat.eq_of_mul_eq_mul_left (by positivity) hm)
   · have hq3 : 3 ≤ p ^ f :=
@@ -233,7 +235,7 @@ theorem card_projSL {m e : ℕ} (hm : 1 ≤ m) (he : 1 ≤ e) :
     Nat.card (projSL m (GaloisField 2 e)) = ordA (m - 1) (2 ^ e) := by
   let φ : StatedProj (StatedSL m (GaloisField 2 e)) ≃* projSL m (GaloisField 2 e) :=
     (Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
-      (MulEquiv.subgroupCongr (PartOne.projImage_statedSL_eq_projSL m _))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL m _))
   rw [← Nat.card_congr φ.toEquiv, Timmesfeld.ClassicalOrders.card_statedProj_statedSL hm,
     GaloisField.card 2 e (by omega), ordA, Nat.sub_add_cancel hm, mul_comm (m - 1) m]
 
@@ -251,7 +253,7 @@ theorem card_projSp (m : ℕ) {e : ℕ} (he : 1 ≤ e) :
       (2 ^ e) ^ (m ^ 2) * ∏ j ∈ Finset.Icc 1 m, ((2 ^ e) ^ (2 * j) - 1) := by
   let φ : StatedProj (StatedSp m (GaloisField 2 e)) ≃* projSp m (GaloisField 2 e) :=
     (Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
-      (MulEquiv.subgroupCongr (PartOne.projImage_statedSp_eq_projSp m _))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSp m _))
   rw [← Nat.card_congr φ.toEquiv,
     Timmesfeld.ClassicalOrders.card_statedProj_statedSp_of_charTwo, GaloisField.card 2 e (by omega)]
 
@@ -268,11 +270,6 @@ theorem card_isoGTwoEven
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
   rw [Nat.card_congr e.toEquiv, Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hK]
 
-theorem card_projSU_four {b : ℕ} (hb : 1 ≤ b) :
-    Nat.card (projSU 4 2 b) =
-      (2 ^ b) ^ 6 * (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 + 1) * ((2 ^ b) ^ 4 - 1)) := by
-  rw [Sec21.card_projSU le_rfl hb, show (4 - 1 : ℕ) = 3 by rfl, Sec21.ordTwistedA_three_eq hb]
-
 theorem card_projOmegaMinus {b c : GaloisField 2 1}
     (hbc : ∀ s : GaloisField 2 1, s ^ 2 + b * s + c ≠ 0) :
     Nat.card (projOmegaMinus 3 (GaloisField 2 1) b c) = ordTwistedD 4 (2 ^ 1) := by
@@ -281,7 +278,7 @@ theorem card_projOmegaMinus {b c : GaloisField 2 1}
       GaloisField.card 2 1 one_ne_zero, b, c, hbc,
       ⟨((Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
         (MulEquiv.subgroupCongr
-          (PartOne.projImage_statedOmegaMinus_eq_projOmegaMinus 4 _ b c))).symm⟩⟩
+          (PGLModel.projImage_statedOmegaMinus 4 _ b c))).symm⟩⟩
   exact (Timmesfeld.card_statedClassicalModel_two hm).2.2.2.2 rfl
 
 theorem not_isList194_of_trialityD4
@@ -395,9 +392,6 @@ theorem false_of_isExtOf {G : Type} [Group G] {E L K H : Subgroup G} (hE : IsE27
   · rw [hk] at hdvd
     norm_num at hdvd
 
-theorem card_projSU_three_three : Nat.card (projSU 3 3 1) = 6048 :=
-  CFSG.PGLModel.card_projSU_three_three
-
 theorem card_of_isSmall194 {X : Type} [Group X] (hX : IsSmall194 X) :
     Nat.card X = 360 ∨ Nat.card X = 6048 := by
   rcases hX with h | h <;> obtain ⟨e⟩ := h
@@ -405,7 +399,7 @@ theorem card_of_isSmall194 {X : Type} [Group X] (hX : IsSmall194 X) :
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
     decide
   · right
-    rw [Nat.card_congr e.toEquiv, card_projSU_three_three]
+    rw [Nat.card_congr e.toEquiv, PGLModel.card_projSU_three_three]
 
 theorem not_isSmall194_of_trialityD4
     {X : Type} [Group X]

@@ -105,7 +105,7 @@ private theorem exists_conj_pairGroup_le_map {T : Subgroup X}
   exact map_baum_le_pairGroup hT2
     (fun t ht => by
       obtain ⟨s, hs, rfl⟩ := ht
-      exact CFSG.RankThree.PartOne.FIS.PermFacts.isSwap_conj (hS s hs) σ) hpair_le hbaum'
+      exact isSwap_conj' (hS s hs) σ) hpair_le hbaum'
 
 omit [Finite X] in
 private theorem sup_eq_top_of_isSylowTwoOf {L T : Subgroup X}
@@ -156,7 +156,7 @@ private theorem exists_char_normal_of_le_centerOf {C₁ T R₀ : Subgroup X}
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
     have hcR : c ∈ centerOf R₀ :=
-      CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf R₀ (hC₁R₀ hc)
+      RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le R₀ (hC₁R₀ hc)
     exact (Subgroup.mem_centralizer_iff.mp hcR.2 q (hQR₀ hq)).symm
   have hHD : ∀ k, H k ≤ D := by
     intro k h hh
@@ -333,7 +333,7 @@ private theorem exists_char_normal_of_s11_offender
     refine hpair.2.1.trans ?_
     exact Subgroup.closure_mono (fun x hx => ⟨hcenterTR₀ hx.1, hx.2⟩)
   have hC₁T : C₁ ≤ T :=
-    (hC₁R₀.trans (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self R₀)).trans hR₀T
+    (hC₁R₀.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le R₀)).trans hR₀T
   have hC₂T : C₂ ≤ T := hpair.2.2.2.2.1.trans (CFSG.Quasithin.C1GN.baum_le T)
   have hC₂charT : (C₂.subgroupOf T).Characteristic :=
     CFSG.Quasithin.C1GN.characteristic_subgroupOf_trans (CFSG.Quasithin.C1GN.baum_le T)

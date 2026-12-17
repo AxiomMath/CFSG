@@ -32,7 +32,7 @@ theorem exists_fixed_involution {F : Type} [Group F] [Finite F] (σ : F →* F)
       Nat.card (Subgroup.zpowers s) = 2 ^ (Nat.card F).factorization 2 := by
     intro s hs
     rw [Nat.card_zpowers, hs, hF, Nat.factorization_mul (by norm_num) hm0,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hm2,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hm2,
       Nat.Prime.factorization_self Nat.prime_two]
     simp
   have hconj : ∀ t w : F, orderOf t = 2 → orderOf w = 2 → ∃ f : F, f * t * f⁻¹ = w := by
@@ -192,23 +192,6 @@ theorem exists_lift_element {H : Type} [Group H] [Finite H] {Ē : Type} [Group �
   · rw [hp2]
     exact congrArg Subtype.val hζσ
 
-theorem mem_normalizer_of_conj_le {G : Type} [Group G] [Finite G] (U : Subgroup G) (y : G)
-    (h : ∀ a ∈ U, y * a * y⁻¹ ∈ U) : y ∈ Subgroup.normalizer (U : Set G) := by
-  have hle : U.map (MulAut.conj y).toMonoidHom ≤ U := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have heq : U.map (MulAut.conj y).toMonoidHom = U :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj y).injective).symm)
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨h a, fun ha => ?_⟩
-  rw [← heq] at ha
-  obtain ⟨a', ha', h'⟩ := ha
-  have : y * a' * y⁻¹ = y * a * y⁻¹ := h'
-  have : a' = a := by simpa using this
-  exact this ▸ ha'
-
 theorem inf_eq_bot_of_isPGroup_three {G : Type} [Group G] [Finite G] (N : Subgroup G)
     (U : Subgroup G) (hU : IsPGroup 3 U) (hN : ¬ 3 ∣ Nat.card N) : U ⊓ N = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
@@ -294,7 +277,7 @@ theorem exists_normalizing_coset {G : Type} [Group G] [Finite G] (N : Subgroup G
     have h3 : u = x⁻¹ * (x * u * x⁻¹) * x := by group
     rw [h3, h2] at hu
     simpa [mul_assoc] using hu
-  have := mem_normalizer_of_conj_le U (o * x)⁻¹ (by simpa using key)
+  have := GH74.GLS.C3.Layer1.Thm1L32.M12O.mem_normalizer_of_forall U (o * x)⁻¹ (by simpa using key)
   simpa using (Subgroup.inv_mem _ this)
 
 theorem ff79_lift_square {G : Type} [Group G] [Finite G] {L U : Subgroup G} (hUL : U ≤ L)
@@ -336,7 +319,7 @@ theorem ff79_lift_square {G : Type} [Group G] [Finite G] {L U : Subgroup G} (hUL
       map_mul' := fun l₁ l₂ => by apply Subtype.ext; simp [mul_assoc] }
   have hσ₀H : ∀ l ∈ H, σ₀ l ∈ H := by
     intro l hl
-    apply mem_normalizer_of_conj_le
+    apply GH74.GLS.C3.Layer1.Thm1L32.M12O.mem_normalizer_of_forall
     intro a ha
     have ha1 : b⁻¹ * a.1 * b ∈ U := hconjU' a.1 ha
     have hmem : (⟨b⁻¹ * a.1 * b, hUL ha1⟩ : ↥L) ∈ Ũ := ha1

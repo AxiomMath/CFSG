@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma113Callb
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Divisibility
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_6
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Orthogonality
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 namespace CFSG
 end CFSG
@@ -284,7 +285,7 @@ private lemma exists_nontrivial_scalar_rep_of_prime_power_class
     exact_mod_cast hsumComplex
   let triv : Representation ℂ G ℂ := Representation.trivial ℂ G ℂ
   have htrivIrr : triv.IsIrreducible :=
-    Theory.Character.trivial_complex_irreducible
+    trivial_complex_irreducible
   have htrivChar : Theory.Character.IsIrreducibleConjCharacter
       (Theory.Character.characterClassFunction triv) :=
     Theory.Character.isIrreducibleCharacter_characterClassFunction triv htrivIrr

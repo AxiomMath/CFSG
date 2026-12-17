@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGTorusDWeyl
 import CFSG.LocalAnalysis.StandardType.GGTBJTypeBFrameChange
 import CFSG.LocalAnalysis.StandardType.GGSignedPermCount
 import CFSG.LocalAnalysis.StandardType.GGTBWNormOrth
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -316,23 +317,6 @@ private noncomputable def DC {p : ℕ} (hp : p.Prime) (i0 : Fin 4) :
     Subgroup (MulAut (VC p i0)) :=
   (D3 p hp).map (MulAut.congr (coordMulEquiv p i0).symm).toMonoidHom
 
-private theorem mulAut_congr_apply_apply {M N : Type*} [Group M] [Group N]
-    (e : M ≃* N) (u : MulAut M) (x : M) :
-    MulAut.congr e u (e x) = e (u x) := by
-  simp [MulAut.congr_apply]
-
-private theorem mulAut_congr_symm_congr {M N : Type*} [Group M] [Group N]
-    (e : M ≃* N) (u : MulAut M) :
-    MulAut.congr e.symm (MulAut.congr e u) = u := by
-  refine MulEquiv.ext fun x => ?_
-  simp [MulAut.congr_apply, MulEquiv.trans_apply]
-
-private theorem mulAut_congr_congr_symm {M N : Type*} [Group M] [Group N]
-    (e : M ≃* N) (u : MulAut N) :
-    MulAut.congr e (MulAut.congr e.symm u) = u := by
-  refine MulEquiv.ext fun x => ?_
-  simp [MulAut.congr_apply, MulEquiv.trans_apply]
-
 private theorem mem_DC_iff {p : ℕ} (hp : p.Prime) (i0 : Fin 4)
     (x : MulAut (VC p i0)) :
     x ∈ DC hp i0 ↔ MulAut.congr (coordMulEquiv p i0) x ∈ D3 p hp := by
@@ -341,12 +325,12 @@ private theorem mem_DC_iff {p : ℕ} (hp : p.Prime) (i0 : Fin 4)
     have h : MulAut.congr (coordMulEquiv p i0) x = d := by
       rw [← hEq]
       simpa only [MulEquiv.coe_toMonoidHom] using
-        (mulAut_congr_congr_symm (coordMulEquiv p i0) d)
+        (congr_congr_symm (coordMulEquiv p i0) d)
     rw [h]
     exact hd
   · intro hx
     exact ⟨MulAut.congr (coordMulEquiv p i0) x, hx,
-      mulAut_congr_symm_congr _ _⟩
+      congr_symm_congr _ _⟩
 
 private theorem congr_sgnAutC {p : ℕ} (i0 : Fin 4) (a : CIdx i0) :
     MulAut.congr (coordMulEquiv p i0) (sgnAutC i0 a) =
@@ -596,24 +580,6 @@ private theorem HC_eq_DC {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (i0 : Fin 4) :
     HC hp hp2 i0 = DC hp i0 :=
   le_antisymm (HC_le_DC hp hp2 i0) (DC_le_HC hp hp2 i0)
 
-private theorem inv_conj_mem_of_forall_conj_mem {G : Type*} [Group G] {H : Subgroup G}
-    [Finite ↥H] {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    ∀ x ∈ H, g⁻¹ * x * g ∈ H := by
-  intro x hx
-  let F : ↥H → ↥H := fun y => ⟨g * y.1 * g⁻¹, h y.1 y.2⟩
-  have hinj : Function.Injective F := by
-    intro y z hyz
-    apply Subtype.ext
-    have h' := congrArg Subtype.val hyz
-    exact mul_left_cancel (mul_right_cancel h')
-  obtain ⟨y, hy⟩ := (Function.Injective.bijective_of_finite hinj).2 ⟨x, hx⟩
-  have hyval : y.1 = g⁻¹ * x * g := by
-    have h' : g * y.1 * g⁻¹ = x := by simpa [F] using congrArg Subtype.val hy
-    calc y.1 = g⁻¹ * (g * y.1 * g⁻¹) * g := by group
-      _ = g⁻¹ * x * g := by rw [h']
-  rw [← hyval]
-  exact y.2
-
 private theorem isSignedPerm_of_mem_D3 {p : ℕ} (hp : p.Prime) {u : MulAut (Fin 3 → Multiplicative (ZMod p))}
     (hu : u ∈ D3 p hp) : IsSignedPerm ⇑u := by
   have : Fact p.Prime := ⟨hp⟩
@@ -779,19 +745,19 @@ theorem exists_smul_mem_dCoordinateBlock_four_of_normalizes {p : ℕ} (hp : p.Pr
     have hxDC : x ∈ DC hp i0 := by
       rw [mem_DC_iff]
       dsimp [x]
-      rw [mulAut_congr_congr_symm]
+      rw [congr_congr_symm]
       exact hd
     have hx := hφDC x hxDC
     rw [mem_DC_iff] at hx
     have hxeq : MulAut.congr Θ x = d := by
       dsimp [x]
-      exact mulAut_congr_congr_symm Θ d
+      exact congr_congr_symm Θ d
     have heq : MulAut.congr Θ (φ * x * φ⁻¹) = Φ * d * Φ⁻¹ := by
       dsimp [Φ]
       rw [map_mul, map_mul, map_inv, hxeq]
     rwa [heq] at hx
   have hΦD3inv : ∀ d ∈ D3 p hp, Φ⁻¹ * d * Φ ∈ D3 p hp :=
-    inv_conj_mem_of_forall_conj_mem hΦD3
+    conj_inv_mem_of_conj_mem hΦD3
   have hSigned := normalize_signed_of_normalize_D3 hp hΦD3 hΦD3inv
   obtain ⟨w3, hw3, n, hc⟩ :=
     exists_isSignedPerm_pow hp hp2 (by norm_num : 3 ≤ 3) hSigned.1 hSigned.2
@@ -806,7 +772,7 @@ theorem exists_smul_mem_dCoordinateBlock_four_of_normalizes {p : ℕ} (hp : p.Pr
     have hwC_DC : wC ∈ DC hp i0 := by
       rw [mem_DC_iff]
       dsimp [wC]
-      rw [mulAut_congr_congr_symm]
+      rw [congr_congr_symm]
       exact hwE
     have hwC_HC : wC ∈ HC hp hp2 i0 := by rwa [HC_eq_DC hp hp2 i0]
     obtain ⟨w4, -, hw4_eq⟩ := Subgroup.mem_map.mp hwC_HC

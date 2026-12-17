@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.K133H.F4Weyl
 public import CFSG.RankThree.Chevalley.SteinbergCAF4SplitPrimeTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
 public import CFSG.LieType.Chevalley.LangRootArithmeticDet
+import CFSG.Shared.Monster.B.Geometry.F4Weyl
 
 public section
 
@@ -55,7 +56,7 @@ theorem pow_card_weyl_eq_one_of_mem_ggAutomizer
       g * x * g⁻¹ ∈ TableBExc.torusPow τ K p := fun x => Subgroup.mem_normalizer_iff.mp hgN x
   obtain ⟨w, hw⟩ := ExcFrames.exists_weyl_of_normalizes hnorm
   set t : (Fin τ.rank → ZMod p) → ↥(TableBExc.torusPow τ K p) := fun s =>
-    ⟨⟨ExcFrames.frameDiag ζ hζ s, CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup
+    ⟨⟨ExcFrames.frameDiag ζ hζ s, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (frameDiag_mem_torusGroup hfullp ζ hζ s)⟩,
       ExcFrames.mem_torusPow_iff_coe.mpr (frameDiag_mem_splitPow hfullp ζ hζ s)⟩ with ht
   have hφt : ∀ s, φ (t s) = t (TableBExc.torusAct τ p w s) := by
@@ -107,29 +108,6 @@ theorem rootChar_pow_eq_one {p : ℕ} {b : Fin τ.rank → Kˣ} (hb : ∀ j, b j
   refine Finset.prod_eq_one fun j _ => ?_
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb, one_zpow]
 
-theorem exists_eq_of_isComponentOf_subCoreFamily {L : Type} [Group L] [Finite L]
-    {H : Subgroup L} {β : Type} {S : β → Subgroup L} (hS : LayerCores.IsSubCoreFamily H S)
-    {X : Subgroup L} (hX : IsComponentOf X H) : ∃ c, X = S c := by
-  have hmap : H.map (MonoidHom.id L) = H := Subgroup.map_id H
-  obtain ⟨c, hc⟩ := LayerPDiv.exists_eq_map_of_isComponentOf_sub (MonoidHom.id L)
-    (by rw [MonoidHom.ker_id]; exact bot_le) hmap.le
-    (by rw [hmap, Subgroup.subgroupOf_self]; infer_instance)
-    (by rw [hmap]; exact Subgroup.commutator_le_self H) hS hX
-  exact ⟨c, by rw [hc, Subgroup.map_id]⟩
-
-theorem neg_mem_componentRoots' {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {i : KernelComponent χ} {α : Fin τ.rank → ℤ}
-    (hα : α ∈ componentRoots χ i) : -α ∈ componentRoots χ i := by
-  obtain ⟨hα', rfl⟩ := hα
-  have hneg : -α ∈ kernelRoots χ := ⟨IsRoot.neg hα'.1, chi_neg hα'.2⟩
-  refine ⟨hneg, (mk_eq_of_iform_ne_zero (α := ⟨α, hα'⟩) (β := ⟨-α, hneg⟩) ?_).symm⟩
-  change CFSG.LieType.Steinberg.Adjoint.iform α (-α) ≠ 0
-  have e : CFSG.LieType.Steinberg.Adjoint.iform α (-α) =
-      -CFSG.LieType.Steinberg.Adjoint.iform α α := by
-    simp [CFSG.LieType.Steinberg.Adjoint.iform, Finset.sum_neg_distrib]
-  rw [e]
-  exact neg_ne_zero.2 (iform_self_pos_of_isRoot hα'.1).ne'
-
 theorem torusPow_le_normalizer_comap_componentRootSpan {M : Type*} [CommGroup M]
     (χ : Multiplicative (Fin τ.rank → ℤ) →* M) (i : KernelComponent χ) (p : ℕ) :
     TableBExc.torusPow τ K p ≤ Subgroup.normalizer
@@ -151,7 +129,7 @@ theorem rootWeylOne_mem_componentRootSpan {M : Type*} [CommGroup M]
     exact le_iSup₂_of_le α hα le_rfl
   have h2 : CFSG.Blueprint.Chevalley.rootSubgroup τ K (-α) ≤ componentRootSpan K χ i := by
     show CFSG.Blueprint.Chevalley.rootSubgroup τ K (-α) ≤ rootSpan τ K (componentRoots χ i)
-    exact le_iSup₂_of_le (-α) (neg_mem_componentRoots' hα) le_rfl
+    exact le_iSup₂_of_le (-α) (ComponentClassification.ExcSelector.neg_mem_componentRoots hα) le_rfl
   exact sup_le h1 h2 h
 
 theorem rootChar_eq_one_of_commute_rootWeylOne [CharP K 2] {a : Fin τ.rank → Kˣ}
@@ -259,7 +237,7 @@ theorem exists_eq_comap_componentRootSpan [Finite K] [CharP K 2] {p : ℕ} (hp :
       famReflectionGroup ({l} : Set (Fin τ.rank → Kˣ)) :=
     ⟨0, famStabilizer_subset_closure_of_coprime hp _ hF hd⟩
   rw [LayerPDivExc.centralizer_singleton_eq_famCentralizer hv] at hL
-  exact exists_eq_of_isComponentOf_subCoreFamily
+  exact LayerPDivExc.exists_eq_of_isComponentOf_of_subCoreFamily
     (LayerPDivExc.isSubCoreFamily_famCentralizer _ ht hW') hL
 
 end Components
@@ -347,16 +325,6 @@ theorem le_seven_of_dvd_smooth {p : ℕ} (hp : p.Prime) {a b c d : ℕ}
   · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h7)
     omega
 
-theorem not_dvd_card_weyl_F4
-    {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ Nat.card (WeylGroup .F4) := by
-  rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
-  intro h
-  have h' : p ∣ 2 ^ 7 * 3 ^ 2 * 5 ^ 0 * 7 ^ 0 := by norm_num; exact h
-  have := le_seven_of_dvd_smooth hp h'
-  rcases (show p = 5 ∨ p = 7 by
-    interval_cases p <;> first | (left; rfl) | (right; rfl) | exact absurd hp (by norm_num))
-    with rfl | rfl <;> norm_num at h
-
 theorem not_dvd_card_weyl_E7
     {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) :
     ¬ p ∣ Nat.card (WeylGroup .E7) := by
@@ -388,20 +356,15 @@ theorem le_five_of_dvd_smooth {p : ℕ} (hp : p.Prime) {a b c : ℕ}
 
 theorem not_dvd_card_weyl_E6
     {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) : ¬ p ∣ Nat.card (WeylGroup .E6) := by
-  rw [NoOffExc.card_weyl_E6]
+  rw [HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6]
   intro h
   have h' : p ∣ 2 ^ 7 * 3 ^ 4 * 5 ^ 1 := by norm_num; exact h
   have := le_five_of_dvd_smooth hp h'
   omega
 
-theorem det_symmetrizedCartan_E6 : Tag.E6.symmetrizedCartan.det = 3 := by
-  rw [Tag.symmetrizedCartan, Matrix.det_mul, det_cartan_E6]
-  change (1 : Matrix (Fin 6) (Fin 6) ℤ).det * 3 = 3
-  rw [Matrix.det_one, one_mul]
-
 theorem isUnit_det_symmetrizedCartan_E6 {p : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) :
     IsUnit ((Tag.E6.symmetrizedCartan.det : ℤ) : ZMod p) := by
-  rw [det_symmetrizedCartan_E6, isUnit_iff_ne_zero, Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
+  rw [NoTvAut.det_symmetrizedCartan_E6, isUnit_iff_ne_zero, Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
   intro h
   have h' : p ∣ 3 := by exact_mod_cast h
   exact hp3 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).1 h')
@@ -412,7 +375,7 @@ section Tags
 theorem ggExcSplitWeylF4Input_holds : GGExcSplitWeylF4Input := by
   intro K _ _ _ p hp hp5 hpq
   have : Fact p.Prime := ⟨hp⟩
-  exact ggExcSplitWeylAdjAt_of_coprime hp (not_dvd_card_weyl_F4 hp hp5)
+  exact ggExcSplitWeylAdjAt_of_coprime hp (LocalAnalysis.RankFourTheoremC.crossExc_not_dvd_card_weylGroup_F4 hp hp5)
     (fun a _ => CFSG.RankThree.Chevalley.F4_rootDiagUnit_mem_torusGroup a)
     (ExcFrames.isUnit_det_symmetrizedCartan (Or.inl rfl) (by omega)) hpq
 

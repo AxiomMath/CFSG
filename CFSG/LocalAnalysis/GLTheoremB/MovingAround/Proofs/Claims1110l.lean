@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.ClassicalEA
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N5GammaOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,7 +43,7 @@ theorem exists_blocks_of_isometry (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} 
   have hℓiso : IsIsom (polarBilin Q) ℓ := isIsom_of_mem hℓO
   by_cases hℓ1 : ℓ = 1
   · subst hℓ1
-    refine ⟨⊥, bot_le, CFSG.SectionRank.isElemAbelian_bot p, one_mem _, ?_⟩
+    refine ⟨⊥, bot_le, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, one_mem _, ?_⟩
     refine ⟨0, Fin.elim0, Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0,
       fun i => i.elim0, ?_, ?_⟩
     · rw [Set.range_eq_empty, Subgroup.closure_empty]
@@ -139,7 +144,7 @@ theorem exists_blocks_of_isometry (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} 
     obtain ⟨hz1, hz2⟩ := Subgroup.mem_inf.1 hz
     exact Subgroup.mem_inf.2 ⟨hz2, hF'ptw hz1⟩
   refine ⟨F' ⊔ Subgroup.zpowers b, sup_le hF'O (Subgroup.zpowers_le.2 hbO),
-    IsElemAbelian.sup_of_commute hF'ea (OmegaFacts2.isElemAbelian_zpowers hbp) hcomm, ?_, ?_⟩
+    IsElemAbelian.sup_of_commute hF'ea (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hbp) hcomm, ?_, ?_⟩
   · have e : ℓ = b * ℓ' := by rw [hℓ', mul_inv_cancel_left]
     rw [e]
     exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers b)) (Subgroup.mem_sup_left hℓ'F')
@@ -169,7 +174,7 @@ theorem exists_blocks_of_isometry (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} 
       | succ j => exact horth' i j fun h => hij (by rw [h])
   · rw [Fin.range_cons, Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
       ← hcl', sup_comm]
-  · rw [card_sup_of_inf_eq_bot hcomm hinf, hcard', card_zpowers_of_prime hp hbp hb1, pow_succ]
+  · rw [reduce_card_sup hcomm hinf, hcard', card_zpowers_of_prime hp hbp hb1, pow_succ]
 
 theorem exists_conj_mem_of_maxEA (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {ℓ : V ≃ₗ[ZMod 2] V} (hℓO : ℓ ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -252,10 +257,10 @@ theorem exists_conj_mem_of_maxEA (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (
         intro w hw
         have hgw : g w ∈ W' (ι i) := hmapW i ▸ Submodule.mem_map_of_mem hw
         show polarBilin Q w ((g⁻¹ : V ≃ₗ[ZMod 2] V) x) = 0
-        rw [← hgiso w, apply_inv_apply]
+        rw [← hgiso w, lh_app_inv]
         exact hx _ hgw
       show g (b i ((g⁻¹ : V ≃ₗ[ZMod 2] V) x)) = (b' (ι i) ^ k i) x
-      rw [(hbl i).2.2.2.1 _ hx', apply_inv_apply, pow_apply_eq_self ((hbl' (ι i)).2.2.2.1 x hx)]
+      rw [(hbl i).2.2.2.1 _ hx', lh_app_inv, s12_mem_fixSpace_pow ((hbl' (ι i)).2.2.2.1 x hx)]
   refine ⟨g, hgO, ?_⟩
   have hmap : F.map (MulAut.conj g).toMonoidHom ≤ E₂ := by
     rw [hcl, MonoidHom.map_closure, Subgroup.closure_le]
@@ -333,7 +338,7 @@ theorem exists_elemAbelian_mem_of_isom {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     show g⁻¹ * (g * F ℓ * g⁻¹) * g⁻¹⁻¹ = F ℓ
     group⟩
   have hEF : E ≤ F.range := fun z hz => hFr z (hodd z (hEO' hz) (hEe.2 z hz))
-  refine ⟨E.comap F, OmegaFacts2.isElemAbelian_comap hFinj hEe, hFℓE, ?_⟩
+  refine ⟨E.comap F, UniquenessCase.PartTwo.s16g_isElemAbelian_comap hFinj hEe, hFℓE, ?_⟩
   have h1 : Nat.card ↥(E.comap F) = Nat.card ↥E := by
     conv_rhs => rw [← Subgroup.map_comap_eq_self hEF]
     exact (Subgroup.card_map_of_injective hFinj).symm
@@ -353,17 +358,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 open CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin
 open CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration (statedOmegaPlusEquiv statedOmegaMinusEquiv
   commutator_orthogonalGroup_eq_of_isometry_plus commutator_orthogonalGroup_eq_of_isometry_minus)
-
-theorem center_eq_bot_of_mulEquiv_d4up {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center Y := Subgroup.mem_center_iff.2 fun g => by
-    have h1 := Subgroup.mem_center_iff.1 hz (e.symm g)
-    have h2 := congrArg e h1
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
-  rw [h, Subgroup.mem_bot] at hz'
-  exact Subgroup.mem_bot.2 (e.injective (by rw [hz', map_one]))
 
 theorem exists_elemAbelian_fixSub_of_equiv {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [Module.Finite (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
@@ -393,7 +387,7 @@ theorem exists_elemAbelian_fixSub_of_equiv {V : Type} [AddCommGroup V] [Module (
     obtain ⟨y, hy⟩ := hinner σ (hE₀.2 σ hσ)
     exact ⟨y, hy.symm⟩
   have hS₀ : IsElemAbelian 5 (E₀.comap (MulAut.conj : K →* MulAut K)) :=
-    OmegaFacts2.isElemAbelian_comap hinj hE₀
+    UniquenessCase.PartTwo.s16g_isElemAbelian_comap hinj hE₀
   have hS₀c : Nat.card ↥(E₀.comap (MulAut.conj : K →* MulAut K)) = Nat.card ↥E₀ := by
     conv_rhs => rw [← Subgroup.map_comap_eq_self hE₀inn]
     exact (Subgroup.card_map_of_injective hinj).symm
@@ -426,7 +420,7 @@ theorem exists_elemAbelian_fixSub_of_isOmegaTwo {ε : Bool} {m : ℕ} (hm : 4 �
     exact exists_elemAbelian_fixSub_of_equiv (nondegenerate_polarBilin_quadPlus (n + 1) (ZMod 2)) h6
       (commutator_orthogonalGroup_eq_of_isometry_plus (K := ZMod 2) (Q := quadPlus (n + 1) (ZMod 2))
         (by omega) (LinearEquiv.refl _ _) fun v => rfl)
-      (φ.trans (statedOmegaPlusEquiv (by omega))) (center_eq_bot_of_mulEquiv_d4up φ hc.1) hinner hx hR
+      (φ.trans (statedOmegaPlusEquiv (by omega))) (GorensteinWalter.center_eq_bot_of_mulEquiv φ hc.1) hinner hx hR
   | false =>
     obtain ⟨φ⟩ := hK
     have h6 : 6 ≤ finrank (ZMod 2) (Fin (n + 1 - 1) ⊕ Fin (n + 1 - 1) ⊕ Fin 2 → ZMod 2) := by
@@ -438,7 +432,7 @@ theorem exists_elemAbelian_fixSub_of_isOmegaTwo {ε : Bool} {m : ℕ} (hm : 4 �
         (by decide : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0)) h6
       (commutator_orthogonalGroup_eq_of_isometry_minus (K := ZMod 2)
         (Q := quadMinus (n + 1) (ZMod 2) 1 1) (by omega) (LinearEquiv.refl _ _) fun v => rfl)
-      (φ.trans (statedOmegaMinusEquiv (by omega))) (center_eq_bot_of_mulEquiv_d4up φ hc.2) hinner hx hR
+      (φ.trans (statedOmegaMinusEquiv (by omega))) (GorensteinWalter.center_eq_bot_of_mulEquiv φ hc.2) hinner hx hR
 
 end Omega
 

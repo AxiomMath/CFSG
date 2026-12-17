@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgIso
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowCard
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowR27
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,27 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK429
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 
-
-theorem sixteen_dvd_of_odd {q : ℕ} (hq : Odd q) :
-    16 ∣ (q ^ 2 - 1) * (q ^ 3 - 1) ∧ 16 ∣ (q ^ 2 - 1) * (q ^ 3 + 1) := by
-  have hq1 : 1 ≤ q := hq.pos
-  have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq1
-  have h3 : 1 ≤ q ^ 3 := Nat.one_le_pow _ _ hq1
-  have h8 : 8 * (q : ZMod 16) = 8 := by
-    obtain ⟨m, rfl⟩ := hq
-    push_cast
-    ring_nf
-    have : (16 : ZMod 16) = 0 := rfl
-    calc (8 : ZMod 16) + (m : ZMod 16) * 16 = 8 + (m : ZMod 16) * 0 := by rw [this]
-      _ = 8 := by ring
-  have key : ∀ x : ZMod 16, 8 * x = 8 →
-      (x ^ 2 - 1) * (x ^ 3 - 1) = 0 ∧ (x ^ 2 - 1) * (x ^ 3 + 1) = 0 := by decide
-  obtain ⟨k1, k2⟩ := key _ h8
-  refine ⟨(ZMod.natCast_eq_zero_iff _ _).mp ?_, (ZMod.natCast_eq_zero_iff _ _).mp ?_⟩
-  · push_cast [Nat.cast_sub h2, Nat.cast_sub h3]
-    exact k1
-  · push_cast [Nat.cast_sub h2]
-    exact k2
 
 theorem sixteen_dvd_card_of_isoLThreePi {T : Type} [Group T] [Finite T] [Group.IsPerfect T]
     {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e) (h : IsoLThreePi T p e) : 16 ∣ Nat.card T := by
@@ -87,7 +68,7 @@ theorem sixteen_or_five_dvd_card_of_isType429
   rcases h with ⟨p, e, hp, he, h⟩ | h | h | h | h
   · exact Or.inl (sixteen_dvd_card_of_isoLThreePi he h)
   · obtain ⟨φ⟩ := h
-    rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+    rw [Nat.card_congr φ.toEquiv, card_altGroup (by norm_num)]
     right
     decide
   · obtain ⟨φ⟩ := h
@@ -117,7 +98,7 @@ theorem rowSOf429_three :
   intro hr
   obtain ⟨f⟩ := CFSG.AGLEmbedding.ReeModel.nonempty_reeGamma_equiv 1 le_rfl hr
   have hcard : Nat.card RonanK432.Ree27 = 10073444472 := by
-    rw [CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq RonanK432.card_ree27Field]
+    rw [SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 RonanK432.card_ree27Field]
     norm_num
   have hno : NoCfgS429 RonanK432.Ree27 :=
     noCfgS429_of_not_dvd_sixteen_five (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)

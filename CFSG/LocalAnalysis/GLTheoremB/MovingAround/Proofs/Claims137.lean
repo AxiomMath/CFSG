@@ -4,6 +4,15 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13h
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma137b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltInputs
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma118T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
 
 public section
 
@@ -220,42 +229,17 @@ section Joins
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) : x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA y, hB y]
-
-theorem card_eq_pow_of_dvd' {p : ℕ} [hp : Fact p.Prime] {Y S : Subgroup G}
-    (hS : IsPGroup p ↥S) (hSY : S ≤ Y)
-    (hdvd : p ^ (Nat.card ↥Y).factorization p ∣ Nat.card ↥S) :
-    Nat.card ↥S = p ^ (Nat.card ↥Y).factorization p := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hS
-  have hY0 : Nat.card ↥Y ≠ 0 := Nat.card_pos.ne'
-  have hkY : p ^ k ∣ Nat.card ↥Y := by
-    rw [← hk]
-    exact Subgroup.card_dvd_of_le hSY
-  have hk' : k ≤ (Nat.card ↥Y).factorization p :=
-    (Nat.Prime.pow_dvd_iff_le_factorization hp.out hY0).1 hkY
-  have hv : (Nat.card ↥Y).factorization p ≤ k := by
-    rw [hk] at hdvd
-    exact (Nat.pow_dvd_pow_iff_le_right hp.out.one_lt).1 hdvd
-  rw [hk]
-  congr 1
-  omega
-
 theorem factorization_card_sup {p : ℕ} [_hp : Fact p.Prime] {H L : Subgroup G}
     (hHL : H ≤ Subgroup.normalizer (L : Set G)) (hint : ¬ p ∣ Nat.card ↥(H ⊓ L)) :
     (Nat.card ↥(H ⊔ L)).factorization p =
       (Nat.card ↥H).factorization p + (Nat.card ↥L).factorization p := by
-  have h1 := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer hHL
+  have h1 := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hHL
   have h0a : Nat.card ↥(H ⊔ L) ≠ 0 := Nat.card_pos.ne'
   have h0b : Nat.card ↥(H ⊓ L) ≠ 0 := Nat.card_pos.ne'
   have h0c : Nat.card ↥H ≠ 0 := Nat.card_pos.ne'
   have h0d : Nat.card ↥L ≠ 0 := Nat.card_pos.ne'
   have h2 := congrArg (fun n => n.factorization p) h1
-  simp only [Nat.factorization_mul h0a h0b, Nat.factorization_mul h0c h0d, Finsupp.add_apply] at h2
+  simp only [Nat.factorization_mul h0a h0b, Nat.factorization_mul h0c h0d, add_apply] at h2
   have h3 : (Nat.card ↥(H ⊓ L)).factorization p = 0 :=
     Nat.factorization_eq_zero_of_not_dvd hint
   omega
@@ -288,7 +272,7 @@ theorem exists_sylow_join {p : ℕ} [hp : Fact p.Prime] (C : Subgroup G) (𝓛 :
       iSup₂_le fun L' hL' => hnorm L hL𝓛 L' (hS𝓛 hL')
     set CL : Subgroup G := L ⊓ C with hCL
     have hPHN : PH ≤ Subgroup.normalizer (CL : Set G) := fun x hx =>
-      mem_normalizer_inf (hHL (hPH hx).1) (Subgroup.le_normalizer (hPH hx).2)
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf (hHL (hPH hx).1) (Subgroup.le_normalizer (hPH hx).2)
     set K : Subgroup G := CL ⊔ PH with hK
     have hKN : K ≤ Subgroup.normalizer (CL : Set G) := sup_le Subgroup.le_normalizer hPHN
     obtain ⟨T, hTK, hPHT, hTp, hTd⟩ := Sec13h.sylow_inf_normal_dvd (G := G) K CL PH le_sup_left
@@ -300,14 +284,14 @@ theorem exists_sylow_join {p : ℕ} [hp : Fact p.Prime] (C : Subgroup G) (𝓛 :
       (pow_dvd_pow p hvL).trans hTd
     set X : Subgroup G := T ⊓ CL with hX
     have hPHX : PH ≤ Subgroup.normalizer (X : Set G) := fun x hx =>
-      mem_normalizer_inf (Subgroup.le_normalizer (hPHT hx)) (hPHN hx)
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hPHT hx)) (hPHN hx)
     have hbot : PH ⊓ X = ⊥ := by
       have h1 : PH ⊓ (H ⊓ L) = ⊥ :=
         isPGroup_inf_eq_bot_of_not_dvd hp.out hPHp (hint L hL𝓛 S hS𝓛 hLS)
       exact le_bot_iff.1 (h1 ▸ le_inf inf_le_left
         (le_inf (inf_le_left.trans (hPH.trans inf_le_left)) (inf_le_right.trans
           (inf_le_right.trans inf_le_left))))
-    have hcard := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer hPHX
+    have hcard := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hPHX
     rw [hbot, Subgroup.card_bot, mul_one] at hcard
     have hTsup : PH ⊔ X ≤ T := sup_le hPHT inf_le_left
     have hdvdT : p ^ ((Nat.card ↥H).factorization p + (Nat.card ↥L).factorization p) ∣
@@ -320,34 +304,9 @@ theorem exists_sylow_join {p : ℕ} [hp : Fact p.Prime] (C : Subgroup G) (𝓛 :
       (hPH.trans (inf_le_left.trans le_sup_left)))
     have hTC : T ≤ C := hTK.trans (sup_le inf_le_right (hPH.trans inf_le_right))
     have hv := factorization_card_sup hHL (hint L hL𝓛 S hS𝓛 hLS)
-    refine ⟨T, le_inf hTle hTC, hTp, card_eq_pow_of_dvd' hTp hTle ?_⟩
+    refine ⟨T, le_inf hTle hTC, hTp, card_eq_pow_of_dvd hTp hTle ?_⟩
     rw [hv]
     exact hdvdT
-
-omit [Finite G] in
-theorem isElemAbelian_sup {p : ℕ} {A B : Subgroup G} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) : IsElemAbelian p (A ⊔ B) := by
-  have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hA.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hCA : A ⊔ B ≤ Subgroup.centralizer (A : Set G) := sup_le
-    (fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy => hAc y hy x hx)
-    (fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy => hc y hy x hx)
-  have hCB : A ⊔ B ≤ Subgroup.centralizer (B : Set G) := sup_le
-    (fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy => (hc x hx y hy).symm)
-    (fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy => hBc y hy x hx)
-  have hAB : A ⊔ B ≤ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) :=
-    sup_le (Subgroup.le_centralizer_iff.1 hCA) (Subgroup.le_centralizer_iff.1 hCB)
-  refine isElemAbelian_of_comm_pow (fun x hx y hy => ?_) (fun x hx => ?_)
-  · exact Subgroup.mem_centralizer_iff.1 (hAB hy) x hx
-  · obtain ⟨a, ha, b, hb, rfl⟩ := Lemma137.mem_sup_of_comm hc x hx
-    rw [(show Commute a b from hc a ha b hb).mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
-
-theorem card_sup_of_comm {A B : Subgroup G} (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x)
-    (hbot : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hc).1
-  rwa [hbot, Subgroup.card_bot, mul_one] at h
 
 omit [Finite G] in
 theorem mod_comm_pow {p : ℕ} {E H : Subgroup G} (hE : IsElemAbelian p E)
@@ -403,7 +362,7 @@ theorem two_factor_card {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
   have hEH : E ≤ Subgroup.normalizer (H : Set G) := hEle.trans (sup_le Subgroup.le_normalizer hLH)
   set X : Subgroup G := (E ⊔ H) ⊓ L with hX
   have hHX : H ≤ Subgroup.normalizer (X : Set G) := fun h hh =>
-    mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_sup_right hh)) (hHL hh)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_sup_right hh)) (hHL hh)
   have hEHeq : E ⊔ H = H ⊔ X := by
     apply le_antisymm
     · intro y hy
@@ -419,8 +378,8 @@ theorem two_factor_card {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
     · exact sup_le le_sup_right inf_le_left
   have hHXinf : H ⊓ X = H ⊓ L := by
     rw [hX, ← inf_assoc, inf_of_le_left (le_sup_right : H ≤ E ⊔ H)]
-  have c1 := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer hEH
-  have c2 := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer hHX
+  have c1 := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hEH
+  have c2 := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hHX
   rw [← hEHeq, hHXinf] at c2
   have c3 : Nat.card ↥E * Nat.card ↥(H ⊓ L) = Nat.card ↥X * Nat.card ↥(E ⊓ H) := by
     have hH0 : 0 < Nat.card ↥H := Nat.card_pos
@@ -440,8 +399,8 @@ theorem two_factor_card {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
     rw [hF, Subgroup.card_map_of_injective X.subtype_injective]
     exact Sylow.card_eq_multiplicity P
   have hFp : IsPGroup p ↥F := IsPGroup.of_card hFc
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (Sec13h.isPGroup_of_isElemAbelian' hE)
-  obtain ⟨b, hb⟩ := IsPGroup.iff_card.1 ((Sec13h.isPGroup_of_isElemAbelian' hE).to_le (inf_le_left : E ⊓ H ≤ E))
+  obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
+  obtain ⟨b, hb⟩ := IsPGroup.iff_card.1 ((RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).to_le (inf_le_left : E ⊓ H ≤ E))
   have hv : (Nat.card ↥X).factorization p + b = a := by
     have h0X : Nat.card ↥X ≠ 0 := Nat.card_pos.ne'
     have h0N : Nat.card ↥(H ⊓ L) ≠ 0 := Nat.card_pos.ne'
@@ -449,15 +408,15 @@ theorem two_factor_card {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
         (Nat.card ↥X * Nat.card ↥(E ⊓ H)).factorization p := by rw [c3]
     rw [ha, hb] at h1
     rw [Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) h0N,
-      Nat.factorization_mul h0X (pow_ne_zero _ hp.out.ne_zero), Finsupp.add_apply,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hN, Nat.factorization_pow,
-      Nat.factorization_pow, Finsupp.smul_apply, Finsupp.smul_apply,
+      Nat.factorization_mul h0X (pow_ne_zero _ hp.out.ne_zero), add_apply,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hN, Nat.factorization_pow,
+      Nat.factorization_pow, smul_apply, smul_apply,
       Nat.Prime.factorization_self hp.out] at h1
     simp only [smul_eq_mul, mul_one, add_zero] at h1
     omega
   have hFbot : F ⊓ (H ⊓ L) = ⊥ := isPGroup_inf_eq_bot_of_not_dvd hp.out hFp hN
   have hFea : IsElemAbelian p F := by
-    refine isElemAbelian_of_comm_pow (fun x hx y hy => ?_) (fun x hx => ?_)
+    refine GLTheoremA.elemAbelian_of_comm_exp (fun x hx y hy => ?_) (fun x hx => ?_)
     · obtain ⟨h1, -⟩ := mod_comm_pow hE hEH (hFX hx).1 (hFX hy).1
       have hcL : x * y * x⁻¹ * y⁻¹ ∈ L :=
         L.mul_mem (L.mul_mem (L.mul_mem (hFX hx).2 (hFX hy).2) (L.inv_mem (hFX hx).2))
@@ -473,20 +432,6 @@ theorem two_factor_card {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
       rwa [hFbot, Subgroup.mem_bot] at h3
   refine ⟨F, hFX.trans inf_le_right, hFea, ?_⟩
   rw [ha, hb, hFc, ← hv, pow_add, mul_comm]
-
-theorem factorization_pow_mul {p : ℕ} (hp : p.Prime) (k v : ℕ) (hv : ¬ p ∣ v) :
-    (p ^ k * v).factorization p = k := by
-  have hv0 : v ≠ 0 := fun h => hv (h ▸ dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hv0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self hp,
-    Nat.factorization_eq_zero_of_not_dvd hv, smul_eq_mul, mul_one, add_zero]
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F :=
-  isElemAbelian_of_comm_pow
-    (fun x hx y hy => congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hFE hx⟩ ⟨y, hFE hy⟩))
-    (fun x hx => hE.2 x (hFE hx))
 
 omit [Finite G] in
 theorem gLBConj_le_sup_inf {H L K : Subgroup G} (hHL : H ≤ Subgroup.normalizer (L : Set G))
@@ -535,7 +480,7 @@ theorem two_factor_conj {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
     (he₂ : IsElemAbelian p E₂) (hc₁ : Nat.card ↥E₁ = mH * mL) (hc₂ : Nat.card ↥E₂ = mH * mL) :
     ∃ g ∈ H ⊔ L, GLBConj g E₁ = E₂ := by
   have hbotea : IsElemAbelian p (⊥ : Subgroup G) :=
-    isElemAbelian_of_comm_pow (fun x hx y hy => by
+    GLTheoremA.elemAbelian_of_comm_exp (fun x hx y hy => by
       rw [Subgroup.mem_bot] at hx hy; rw [hx, hy]) (fun x hx => by
       rw [Subgroup.mem_bot] at hx; rw [hx, one_pow])
   have hmH : 0 < mH := lt_of_lt_of_le Nat.card_pos (haH ⊥ bot_le hbotea)
@@ -547,10 +492,10 @@ theorem two_factor_conj {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
     obtain ⟨F, hFL, hFea, hFc⟩ := two_factor_card hHL hLH hN hE hEle
     obtain ⟨F', hF'H, hF'ea, hF'c⟩ := two_factor_card hLH hHL hN' hE (by rwa [sup_comm])
     have hEH : Nat.card ↥(E ⊓ H) = mH := (eq_of_mul_eq_mul_of_le
-      (haH _ inf_le_right (isElemAbelian_of_le hE inf_le_left)) (haL F hFL hFea) hmH hmL
+      (haH _ inf_le_right (l1110_isElemAbelian_of_le hE inf_le_left)) (haL F hFL hFea) hmH hmL
       (hFc.symm.trans hEc)).1
     have hEL : Nat.card ↥(E ⊓ L) = mL := (eq_of_mul_eq_mul_of_le
-      (haL _ inf_le_right (isElemAbelian_of_le hE inf_le_left)) (haH F' hF'H hF'ea) hmL hmH
+      (haL _ inf_le_right (l1110_isElemAbelian_of_le hE inf_le_left)) (haH F' hF'H hF'ea) hmL hmH
       (by rw [← hF'c, hEc, mul_comm])).1
     refine ⟨hEH, hEL, ?_⟩
     have hcomm : ∀ x ∈ E ⊓ H, ∀ y ∈ E ⊓ L, x * y = y * x := fun x hx y hy =>
@@ -559,21 +504,21 @@ theorem two_factor_conj {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
       have h1 : (E ⊓ H) ⊓ (E ⊓ L) ≤ E ⊓ (H ⊓ L) := le_inf (inf_le_left.trans inf_le_left)
         (le_inf (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right))
       have h2 : E ⊓ (H ⊓ L) = ⊥ :=
-        isPGroup_inf_eq_bot_of_not_dvd hp.out (Sec13h.isPGroup_of_isElemAbelian' hE) hN
+        isPGroup_inf_eq_bot_of_not_dvd hp.out (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) hN
       exact le_bot_iff.1 (h2 ▸ h1)
     have hle : (E ⊓ H) ⊔ (E ⊓ L) ≤ E := sup_le inf_le_left inf_le_left
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-    rw [card_sup_of_comm hcomm hbot, hEH, hEL, hEc]
+    rw [card_sup_of_commute_of_inf hcomm hbot, hEH, hEL, hEc]
   obtain ⟨hE₁H, hE₁L, hE₁eq⟩ := hsplit E₁ h₁ he₁ hc₁
   obtain ⟨hE₂H, hE₂L, hE₂eq⟩ := hsplit E₂ h₂ he₂ hc₂
   obtain ⟨h, hh, hhc⟩ := hcH (E₁ ⊓ H) (E₂ ⊓ H) inf_le_right inf_le_right
-    (isElemAbelian_of_le he₁ inf_le_left) (isElemAbelian_of_le he₂ inf_le_left) hE₁H hE₂H
+    (l1110_isElemAbelian_of_le he₁ inf_le_left) (l1110_isElemAbelian_of_le he₂ inf_le_left) hE₁H hE₂H
   obtain ⟨ℓ, hℓ, hℓc⟩ := hcL (E₁ ⊓ L) (E₂ ⊓ L) inf_le_right inf_le_right
-    (isElemAbelian_of_le he₁ inf_le_left) (isElemAbelian_of_le he₂ inf_le_left) hE₁L hE₂L
+    (l1110_isElemAbelian_of_le he₁ inf_le_left) (l1110_isElemAbelian_of_le he₂ inf_le_left) hE₁L hE₂L
   set N : Subgroup G := H ⊓ L with hNdef
   have hNn : H ⊔ L ≤ Subgroup.normalizer (N : Set G) := sup_le
-    (fun x hx => mem_normalizer_inf (Subgroup.le_normalizer hx) (hHL hx))
-    (fun x hx => mem_normalizer_inf (hLH hx) (Subgroup.le_normalizer hx))
+    (fun x hx => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hHL hx))
+    (fun x hx => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLH hx) (Subgroup.le_normalizer hx))
   have hsup : ∀ (g : G) (A B : Subgroup G), GLBConj g (A ⊔ B) = GLBConj g A ⊔ GLBConj g B :=
     fun g A B => Subgroup.map_sup A B _
   set E₁' : Subgroup G := GLBConj ℓ (GLBConj h E₁) with hE₁'
@@ -595,16 +540,16 @@ theorem two_factor_conj {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
       exact h2.trans (sup_le_sup_right inf_le_left _)
     · exact (inf_le_left : E₂ ⊓ L ≤ E₂).trans le_sup_left
     · exact hℓN.trans le_sup_right
-  have hE₁'p : IsPGroup p ↥E₁' := Sec13h.isPGroup_of_isElemAbelian'
+  have hE₁'p : IsPGroup p ↥E₁' := RankThreeTheoremC.isPGroup_of_openIsElemAbelian
     (sec9_isElemAbelian_gLBConj ℓ (sec9_isElemAbelian_gLBConj h he₁))
-  have hE₁'c : Nat.card ↥E₁' = Nat.card ↥E₂ := by rw [hE₁', sec9_card_gLBConj, sec9_card_gLBConj, hc₁, hc₂]
-  have hE₂p := Sec13h.isPGroup_of_isElemAbelian' he₂
+  have hE₁'c : Nat.card ↥E₁' = Nat.card ↥E₂ := by rw [hE₁', Input223.gLBConj_card, Input223.gLBConj_card, hc₁, hc₂]
+  have hE₂p := RankThreeTheoremC.isPGroup_of_openIsElemAbelian he₂
   have hE₂N : E₂ ⊓ N = ⊥ := isPGroup_inf_eq_bot_of_not_dvd hp.out hE₂p hN
-  have hcardW := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer (h₂.trans hNn)
+  have hcardW := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (h₂.trans hNn)
   rw [hE₂N, Subgroup.card_bot, mul_one] at hcardW
   obtain ⟨c, hcc⟩ := IsPGroup.iff_card.1 hE₂p
   have hE₂c : Nat.card ↥E₂ = p ^ (Nat.card ↥(E₂ ⊔ N)).factorization p := by
-    rw [hcardW, hcc, factorization_pow_mul hp.out c _ hN]
+    rw [hcardW, hcc, factorization_pow_mul' hp.out c _ hN]
   obtain ⟨z, hz, hzc⟩ := Sec13h.exists_conj_le_of_sylow (E₂ ⊔ N) E₂ E₁' le_sup_left hE₂c hE₁'le hE₁'p
   refine ⟨h * ℓ * z, (H ⊔ L).mul_mem ((H ⊔ L).mul_mem (Subgroup.mem_sup_left hh)
     (Subgroup.mem_sup_right hℓ)) ((sup_le h₂ (inf_le_left.trans le_sup_left)) hz), ?_⟩
@@ -612,16 +557,7 @@ theorem two_factor_conj {p : ℕ} [hp : Fact p.Prime] {H L : Subgroup G}
     rw [hE₁', gLBConj_gLBConj, gLBConj_gLBConj, mul_assoc]
   rw [h3]
   refine Subgroup.eq_of_le_of_card_ge hzc ?_
-  rw [sec9_card_gLBConj, hE₁'c]
-
-omit [Finite G] in
-theorem le_normalizer_iSup_finset {K : Subgroup G} (S : Finset (Subgroup G))
-    (h : ∀ L' ∈ S, K ≤ Subgroup.normalizer (L' : Set G)) :
-    K ≤ Subgroup.normalizer ((⨆ L' ∈ S, L' : Subgroup G) : Set G) := by
-  intro x hx
-  refine Subgroup.iInf_normalizer_le_normalizer_iSup _ (Subgroup.mem_iInf.2 fun L' => ?_)
-  refine Subgroup.iInf_normalizer_le_normalizer_iSup _ (Subgroup.mem_iInf.2 fun hL' => ?_)
-  exact h L' hL' hx
+  rw [Input223.gLBConj_card, hE₁'c]
 
 theorem conj_join {p : ℕ} [hp : Fact p.Prime] (𝓛 : Finset (Subgroup G))
     (hnorm : ∀ L ∈ 𝓛, ∀ L' ∈ 𝓛, L' ≤ Subgroup.normalizer (L : Set G))
@@ -639,7 +575,7 @@ theorem conj_join {p : ℕ} [hp : Fact p.Prime] (𝓛 : Finset (Subgroup G))
       Nat.card ↥E₂ = Nat.card ↥(⨆ L ∈ 𝓛, F L) → ∃ g ∈ ⨆ L ∈ 𝓛, L, GLBConj g E₁ = E₂) := by
   classical
   have hbotea : IsElemAbelian p (⊥ : Subgroup G) :=
-    isElemAbelian_of_comm_pow (fun x hx y hy => by
+    GLTheoremA.elemAbelian_of_comm_exp (fun x hx y hy => by
       rw [Subgroup.mem_bot] at hx hy; rw [hx, hy]) (fun x hx => by
       rw [Subgroup.mem_bot] at hx; rw [hx, one_pow])
   suffices key : ∀ S : Finset (Subgroup G), S ⊆ 𝓛 →
@@ -680,10 +616,10 @@ theorem conj_join {p : ℕ} [hp : Fact p.Prime] (𝓛 : Finset (Subgroup G))
       exact fun x hx y hy => Subgroup.mem_centralizer_iff.1 (h1 hy) x hx
     have hbot : F L ⊓ ES = ⊥ := by
       have h1 : F L ⊓ (H ⊓ L) = ⊥ := isPGroup_inf_eq_bot_of_not_dvd hp.out
-        (Sec13h.isPGroup_of_isElemAbelian' hFLea) hN
+        (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFLea) hN
       exact le_bot_iff.1 (h1 ▸ le_inf inf_le_left (le_inf (inf_le_right.trans ih1)
         (inf_le_left.trans hFLle)))
-    have hcard : Nat.card ↥(F L ⊔ ES) = Nat.card ↥(F L) * Nat.card ↥ES := card_sup_of_comm hcomm hbot
+    have hcard : Nat.card ↥(F L ⊔ ES) = Nat.card ↥(F L) * Nat.card ↥ES := card_sup_of_commute_of_inf hcomm hbot
     have haL : ∀ E : Subgroup G, E ≤ L → IsElemAbelian p E → Nat.card ↥E ≤ Nat.card ↥(F L) :=
       fun E hE hEe => hFLmax E hE hEe
     have hcL : ∀ E₁ E₂ : Subgroup G, E₁ ≤ L → E₂ ≤ L → IsElemAbelian p E₁ → IsElemAbelian p E₂ →
@@ -692,11 +628,11 @@ theorem conj_join {p : ℕ} [hp : Fact p.Prime] (𝓛 : Finset (Subgroup G))
       intro E₁ E₂ h₁ h₂ he₁ he₂ hc₁ hc₂
       exact hconj L hL𝓛 E₁ E₂ ⟨h₁, he₁, fun F' hF' hF'e => (hFLmax F' hF' hF'e).trans hc₁.ge⟩
         ⟨h₂, he₂, fun F' hF' hF'e => (hFLmax F' hF' hF'e).trans hc₂.ge⟩
-    refine ⟨sup_le_sup hFLle ih1, isElemAbelian_sup hFLea ih2 hcomm, ?_, ?_⟩
+    refine ⟨sup_le_sup hFLle ih1, RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hFLea ih2 hcomm, ?_, ?_⟩
     · intro E hE hEe
       obtain ⟨F', hF'L, hF'e, hEc⟩ := two_factor_card hHL hLH hN hEe (by rwa [sup_comm])
       rw [hEc, hcard, mul_comm (Nat.card ↥(F L))]
-      exact Nat.mul_le_mul (ih3 _ inf_le_right (isElemAbelian_of_le hEe inf_le_left))
+      exact Nat.mul_le_mul (ih3 _ inf_le_right (l1110_isElemAbelian_of_le hEe inf_le_left))
         (haL F' hF'L hF'e)
     · intro E₁ E₂ h₁ h₂ he₁ he₂ hc₁ hc₂
       rw [hcard, mul_comm] at hc₁ hc₂
@@ -715,7 +651,7 @@ theorem bound_join {p : ℕ} [hp : Fact p.Prime] (𝓛 : Finset (Subgroup G))
       Nat.card ↥E ≤ Nat.card ↥(⨆ L ∈ 𝓛, F L)) := by
   classical
   have hbotea : IsElemAbelian p (⊥ : Subgroup G) :=
-    isElemAbelian_of_comm_pow (fun x hx y hy => by
+    GLTheoremA.elemAbelian_of_comm_exp (fun x hx y hy => by
       rw [Subgroup.mem_bot] at hx hy; rw [hx, hy]) (fun x hx => by
       rw [Subgroup.mem_bot] at hx; rw [hx, one_pow])
   suffices key : ∀ S : Finset (Subgroup G), S ⊆ 𝓛 →
@@ -749,15 +685,15 @@ theorem bound_join {p : ℕ} [hp : Fact p.Prime] (𝓛 : Finset (Subgroup G))
       exact fun x hx y hy => Subgroup.mem_centralizer_iff.1 (h1 hy) x hx
     have hbot : F L ⊓ ES = ⊥ := by
       have h1 : F L ⊓ (H ⊓ L) = ⊥ := isPGroup_inf_eq_bot_of_not_dvd hp.out
-        (Sec13h.isPGroup_of_isElemAbelian' hFLea) hN
+        (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFLea) hN
       exact le_bot_iff.1 (h1 ▸ le_inf inf_le_left (le_inf (inf_le_right.trans ih1)
         (inf_le_left.trans hFLle)))
-    have hcard : Nat.card ↥(F L ⊔ ES) = Nat.card ↥(F L) * Nat.card ↥ES := card_sup_of_comm hcomm hbot
-    refine ⟨sup_le_sup hFLle ih1, isElemAbelian_sup hFLea ih2 hcomm, ?_⟩
+    have hcard : Nat.card ↥(F L ⊔ ES) = Nat.card ↥(F L) * Nat.card ↥ES := card_sup_of_commute_of_inf hcomm hbot
+    refine ⟨sup_le_sup hFLle ih1, RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hFLea ih2 hcomm, ?_⟩
     intro E hE hEe
     obtain ⟨F', hF'L, hF'e, hEc⟩ := two_factor_card hHL hLH hN hEe (by rwa [sup_comm])
     rw [hEc, hcard, mul_comm (Nat.card ↥(F L))]
-    exact Nat.mul_le_mul (ih3 _ inf_le_right (isElemAbelian_of_le hEe inf_le_left))
+    exact Nat.mul_le_mul (ih3 _ inf_le_right (l1110_isElemAbelian_of_le hEe inf_le_left))
       (hFLmax F' hF'L hF'e)
 
 omit [Finite G] in
@@ -765,7 +701,7 @@ theorem sup_inf_of_comm {A Y Z : Subgroup G} (hAZ : A ≤ Z) (hc : ∀ x ∈ A, 
     (A ⊔ Y) ⊓ Z = A ⊔ (Y ⊓ Z) := by
   apply le_antisymm
   · rintro x ⟨hx, hxZ⟩
-    obtain ⟨a, ha, y, hy, rfl⟩ := Lemma137.mem_sup_of_comm hc x hx
+    obtain ⟨a, ha, y, hy, rfl⟩ := sup_eq_mul_of_comm hc x hx
     have hyZ : y ∈ Z := by
       have : y = a⁻¹ * (a * y) := by group
       rw [this]
@@ -930,7 +866,7 @@ theorem istar_eq_iSup_compSet {p : ℕ} (hp : p.Prime) (M D : Subgroup G) :
   refine iSup₂_le fun g hg => ?_
   have h1 : Iof p M D ≤ GLBConj g⁻¹ (⨆ L ∈ compSet p M D, L) := by
     refine iSup₂_le fun L0 hL0 => ?_
-    have hc : GLAPComponent p M (GLBConj g L0) := glaPComponent_conj_mem hL0.1 hg
+    have hc : GLAPComponent p M (GLBConj g L0) := Inputs1115.glaPComponent_conj_of_mem hL0.1 hg
     have hle : GLBConj g L0 ≤ Istar p M D :=
       le_iSup₂_of_le (f := fun g (_ : g ∈ M) => GLBConj g (Iof p M D)) g hg
         (gLBConj_mono g (le_iSup₂_of_le (f := fun L (_ : GLAPComponent p M L ∧ ¬ barX p M (gammaStar p D) ≤
@@ -1030,14 +966,6 @@ theorem iSup_inf_le_core {p : ℕ} {M L : Subgroup G} (hL : GLAPComponent p M L)
   exact (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.mem_gLAPPrimeCoreOf_iff p M _).2
     ⟨y.2, (QuotientGroup.eq_one_iff _).1 h1⟩
 
-theorem not_dvd_card_of_isPGroup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup G}
-    (hX : IsPGroup 2 ↥X) : ¬ p ∣ Nat.card ↥X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hX
-  rw [hk]
-  intro hd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd))
-
 theorem not_dvd_card_iSup_inf {m p : ℕ} {M D : Subgroup G} (hP95 : Prop95) (hS : GLStanding G m p)
     (hPH : Prop95Hyp p M D) {L : Subgroup G} (hL : L ∈ compSet p M D) (S : Finset (Subgroup G))
     (hSsub : S ⊆ compSet p M D) (hLS : L ∉ S) : ¬ p ∣ Nat.card ↥((⨆ L' ∈ S, L') ⊓ L) := by
@@ -1045,12 +973,12 @@ theorem not_dvd_card_iSup_inf {m p : ℕ} {M D : Subgroup G} (hP95 : Prop95) (hS
   have hp2 : p ≠ 2 := hS.ne_two
   obtain ⟨hLcomp, hbl⟩ := istar_comp_facts hP95 hS hPH (mem_compSet.1 hL)
   have hZ : Subgroup.center ↥(barX p M L) = ⊥ :=
-    Prop139.center_bot_of_mulEquiv (quotEquivBarX hp hLcomp.1 hLcomp.2.1).symm
+    center_bot_of_mulEquiv (quotEquivBarX hp hLcomp.1 hLcomp.2.1).symm
       (center_quotient_eq_bot_of_block hp hp2 hLcomp hbl)
   have hle : (⨆ L' ∈ S, L') ⊓ L ≤ L ⊓ GLAPPrimeCoreOf p M :=
     le_inf inf_le_right (iSup_inf_le_core hLcomp hZ S
       (fun L' hL' => (istar_comp_facts hP95 hS hPH (mem_compSet.1 (hSsub hL'))).1) hLS)
-  exact not_dvd_card_of_isPGroup_two hp hp2
+  exact out1517_of_bar_aux_not_dvd_card hp hp2
     ((isPGroup_two_inf_glaPPrimeCoreOf hp hp2 hLcomp hbl).to_le hle)
 end Components
 
@@ -1062,7 +990,7 @@ theorem pow_dvd_card_of_not_dvd_index {p : ℕ} [_hp : Fact p.Prime] {X : Type*}
   have h0a : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have h0b : Nat.card ↥H ≠ 0 := Nat.card_pos.ne'
   have h2 : (Nat.card X).factorization p = H.index.factorization p + (Nat.card ↥H).factorization p := by
-    rw [← h1, Nat.factorization_mul h0a h0b, Finsupp.add_apply]
+    rw [← h1, Nat.factorization_mul h0a h0b, add_apply]
   rw [h2, Nat.factorization_eq_zero_of_not_dvd h, zero_add]
   exact Nat.ordProj_dvd _ _
 
@@ -1073,7 +1001,7 @@ theorem not_dvd_index_of_pow_dvd_card {p : ℕ} [hp : Fact p.Prime] {X : Type*} 
   have h0a : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have h0b : Nat.card ↥H ≠ 0 := Nat.card_pos.ne'
   have h2 : (Nat.card X).factorization p = H.index.factorization p + (Nat.card ↥H).factorization p := by
-    rw [← h1, Nat.factorization_mul h0a h0b, Finsupp.add_apply]
+    rw [← h1, Nat.factorization_mul h0a h0b, add_apply]
   have h3 : (Nat.card X).factorization p ≤ (Nat.card ↥H).factorization p :=
     (Nat.Prime.pow_dvd_iff_le_factorization hp.out h0b).1 h
   have h4 : 1 ≤ H.index.factorization p :=
@@ -1115,23 +1043,6 @@ section ConjMax
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem isPGroup_of_ea {p : ℕ} {E : Subgroup X} (hE : IsElemAbelian p E) : IsPGroup p ↥E :=
-  Sec13h.isPGroup_of_isElemAbelian' hE
-
-theorem card_comap_mk (V : Subgroup X) [V.Normal] (F : Subgroup (X ⧸ V)) :
-    Nat.card ↥(F.comap (QuotientGroup.mk' V)) = Nat.card ↥F * Nat.card ↥V := by
-  have h1 := (F.comap (QuotientGroup.mk' V)).index_mul_card
-  have h2 := F.index_mul_card
-  have h3 : (F.comap (QuotientGroup.mk' V)).index = F.index :=
-    Subgroup.index_comap_of_surjective F (QuotientGroup.mk'_surjective V)
-  have h4 : Nat.card X = Nat.card (X ⧸ V) * Nat.card ↥V :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup V
-  have h0 : F.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rw [h3] at h1
-  apply Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero h0)
-  rw [h1, h4, ← h2, mul_assoc]
-
-omit [Finite X] in
 theorem card_map_mk_of_isPGroup {p : ℕ} [hp : Fact p.Prime] (V : Subgroup X) [V.Normal]
     (hV : ¬ p ∣ Nat.card ↥V) {E : Subgroup X} (hE : IsPGroup p ↥E) :
     Nat.card ↥(E.map (QuotientGroup.mk' V)) = Nat.card ↥E := by
@@ -1161,24 +1072,24 @@ theorem conjMaxEA_of_quotient {p : ℕ} [hp : Fact p.Prime] (V : Subgroup X) [hV
     (hV : ¬ p ∣ Nat.card ↥V) (hY : ConjMaxEA p (X ⧸ V)) : ConjMaxEA p X := by
   intro E₁ E₂ hE₁ hE₂ hm₁ hm₂
   set π := QuotientGroup.mk' V with hπ
-  have hp₁ := isPGroup_of_ea hE₁
-  have hp₂ := isPGroup_of_ea hE₂
+  have hp₁ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₁
+  have hp₂ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₂
   have hc₁ := card_map_mk_of_isPGroup V hV hp₁
   have hc₂ := card_map_mk_of_isPGroup V hV hp₂
   have hlift : ∀ F : Subgroup (X ⧸ V), IsElemAbelian p F →
       ∃ P : Subgroup X, IsElemAbelian p P ∧ Nat.card ↥P = Nat.card ↥F := by
     intro F hF
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_of_ea hF)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hF)
     set Ft := F.comap π with hFt
     obtain ⟨P⟩ : Nonempty (Sylow p ↥Ft) := inferInstance
     set P' : Subgroup X := (P : Subgroup ↥Ft).map Ft.subtype with hP'
     have hP'Ft : P' ≤ Ft := by
       rintro _ ⟨y, -, rfl⟩
       exact y.2
-    have hFtc : Nat.card ↥Ft = p ^ k * Nat.card ↥V := by rw [hFt, card_comap_mk, hk]
+    have hFtc : Nat.card ↥Ft = p ^ k * Nat.card ↥V := by rw [hFt, card_comap_quot, hk]
     have hP'c : Nat.card ↥P' = p ^ k := by
       rw [hP', Subgroup.card_map_of_injective Ft.subtype_injective, Sylow.card_eq_multiplicity P,
-        hFtc, factorization_pow_mul hp.out k _ hV]
+        hFtc, factorization_pow_mul' hp.out k _ hV]
     have hP'p : IsPGroup p ↥P' := IsPGroup.of_card hP'c
     have hP'V : P' ⊓ V = ⊥ := isPGroup_inf_eq_bot_of_not_dvd hp.out hP'p hV
     have hkerP : ∀ z ∈ P', π z = 1 → z = 1 := by
@@ -1209,30 +1120,30 @@ theorem conjMaxEA_of_quotient {p : ℕ} [hp : Fact p.Prime] (V : Subgroup X) [hV
       ∀ F : Subgroup (X ⧸ V), IsElemAbelian p F → Nat.card ↥F ≤ Nat.card ↥(E.map π) := by
     intro E hE hm F hF
     obtain ⟨P, hPe, hPc⟩ := hlift F hF
-    rw [card_map_mk_of_isPGroup V hV (isPGroup_of_ea hE), ← hPc]
+    rw [card_map_mk_of_isPGroup V hV (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE), ← hPc]
     exact hm P hPe
   obtain ⟨y, hy⟩ := hY (E₁.map π) (E₂.map π) (CFSG.SectionRank.isElemAbelian_map hE₁ π)
     (CFSG.SectionRank.isElemAbelian_map hE₂ π) (hmax E₁ hE₁ hm₁) (hmax E₂ hE₂ hm₂)
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective V y
   set E₁' : Subgroup X := GLBConj x E₁ with hE₁'
   have hE₁'map : E₁'.map π = E₂.map π := by rw [hE₁', map_gLBConj]; exact hy
-  have hE₁'p : IsPGroup p ↥E₁' := isPGroup_of_ea (sec9_isElemAbelian_gLBConj x hE₁)
+  have hE₁'p : IsPGroup p ↥E₁' := RankThreeTheoremC.isPGroup_of_openIsElemAbelian (sec9_isElemAbelian_gLBConj x hE₁)
   have hcard12 : Nat.card ↥E₁ = Nat.card ↥E₂ := le_antisymm (hm₂ E₁ hE₁) (hm₁ E₂ hE₂)
-  have hE₁'c : Nat.card ↥E₁' = Nat.card ↥E₂ := by rw [hE₁', sec9_card_gLBConj, hcard12]
+  have hE₁'c : Nat.card ↥E₁' = Nat.card ↥E₂ := by rw [hE₁', Input223.gLBConj_card, hcard12]
   set W : Subgroup X := (E₂.map π).comap π with hW
   have hE₂W : E₂ ≤ W := Subgroup.le_comap_map π E₂
   have hE₁'W : E₁' ≤ W := by
     rw [hW, ← hE₁'map]
     exact Subgroup.le_comap_map π E₁'
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 hp₂
-  have hWc : Nat.card ↥W = p ^ j * Nat.card ↥V := by rw [hW, card_comap_mk, hc₂, hj]
+  have hWc : Nat.card ↥W = p ^ j * Nat.card ↥V := by rw [hW, card_comap_quot, hc₂, hj]
   have hE₂c : Nat.card ↥E₂ = p ^ (Nat.card ↥W).factorization p := by
-    rw [hWc, factorization_pow_mul hp.out j _ hV, hj]
+    rw [hWc, factorization_pow_mul' hp.out j _ hV, hj]
   obtain ⟨z, -, hz⟩ := Sec13h.exists_conj_le_of_sylow W E₂ E₁' hE₂W hE₂c hE₁'W hE₁'p
   refine ⟨x * z, ?_⟩
   rw [← gLBConj_gLBConj]
   refine Subgroup.eq_of_le_of_card_ge hz ?_
-  rw [sec9_card_gLBConj, hE₁'c]
+  rw [Input223.gLBConj_card, hE₁'c]
 
 omit [Finite X] in
 theorem ConjMaxEA.of_mulEquiv {p : ℕ} {Y : Type} [Group Y] (e : X ≃* Y) (h : ConjMaxEA p X) :
@@ -1317,8 +1228,8 @@ theorem conj_of_conjMaxEA {p : ℕ} {L : Subgroup G} (h : ConjMaxEA p ↥L) {E�
       (CFSG.SectionRank.isElemAbelian_map hF _)
     rwa [Subgroup.card_map_of_injective L.subtype_injective] at h1
   obtain ⟨x, hx⟩ := h (E₁.subgroupOf L) (E₂.subgroupOf L)
-    (CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_subgroupOf hE₁ L)
-    (CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_subgroupOf hE₂ L) (hmax E₁ hE₁L hm₁)
+    (IsElemAbelian.subgroupOf hE₁ L)
+    (IsElemAbelian.subgroupOf hE₂ L) (hmax E₁ hE₁L hm₁)
     (hmax E₂ hE₂L hm₂)
   refine ⟨x, x.2, ?_⟩
   have h2 := congrArg (Subgroup.map L.subtype) hx
@@ -1331,7 +1242,7 @@ theorem conjMaxEA_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hI102 : Input10
     (hpi : IsPiGroup p (↥L ⧸ CFSG.pCore 2 ↥L)) : ConjMaxEA p ↥L := by
   have : Fact p.Prime := ⟨hp⟩
   refine conjMaxEA_of_quotient (CFSG.pCore 2 ↥L)
-    (not_dvd_card_of_isPGroup_two hp hp2 (CFSG.pCore_isPGroup : IsPGroup 2 ↥(CFSG.pCore 2 ↥L))) ?_
+    (out1517_of_bar_aux_not_dvd_card hp hp2 (CFSG.pCore_isPGroup : IsPGroup 2 ↥(CFSG.pCore 2 ↥L))) ?_
   set Y := ↥L ⧸ CFSG.pCore 2 ↥L with hY
   have hZ : Subgroup.center Y = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
@@ -1383,7 +1294,7 @@ theorem subgroupOf_cm_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M L Γ : Subg
       unfold GLAPPrimeCoreOf pCoreOf
       rw [glaPPrimeCore_eq_pCore_two_of_block hp hp2 hL hbl]
     rw [h1]
-    exact Lemma137b.pCoreTwo_le_of_isSubnormal hsn
+    exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hsn
   have hOQ : pCoreOf 2 M ≤ GLAPPrimeCoreOf p M := p131_pCore_le_glaPPrime hp hp2 M
   ext x
   simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap, Subgroup.mem_inf]
@@ -1476,7 +1387,7 @@ theorem not_dvd_index_comp (h111 : Prop111Statement) (h1117 : Prop1117Statement)
       by_contra hn
       exact h134 (⟨h, hLI, hn⟩ : Cex134 G m p B M E A D T L)
     have hZ : Subgroup.center ↥Ab = ⊥ :=
-      Prop139.center_bot_of_mulEquiv (quotEquivBarX hp hLM hsn).symm
+      center_bot_of_mulEquiv (quotEquivBarX hp hLM hsn).symm
         (center_quotient_eq_bot_of_block hp hp2 hLcomp hbl)
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     rcases hαβ with ⟨k, hk, -, e, τ, hτ, hcard, hAct, -⟩ | ⟨n, hn, hβ'⟩
@@ -1566,7 +1477,7 @@ theorem core_le_pCore_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M L : Subgro
     unfold GLAPPrimeCoreOf pCoreOf
     rw [glaPPrimeCore_eq_pCore_two_of_block hp hp2 hL hbl]
   rw [h1]
-  exact Lemma137b.pCoreTwo_le_of_isSubnormal hL.2.1
+  exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hL.2.1
 
 @[expose] def commO (M O : Subgroup G) (hO : ∀ a ∈ M, ∀ o ∈ O, a * o * a⁻¹ ∈ O) (b : G) :
     Subgroup G where
@@ -1620,7 +1531,7 @@ theorem istar_join_data (h111 : Prop111Statement) (h1117 : Prop1117Statement)
     fun L _ L' _ x hx y hy => congrArg Subtype.val (hBel.1.is_comm.comm ⟨x, hx.1⟩ ⟨y, hy.1⟩)⟩
   intro L hL
   obtain ⟨-, -, -, -, hrk⟩ := (h133 h).2 L (mem_compSet.1 hL)
-  have hBLea : IsElemAbelian p (B ⊓ L) := isElemAbelian_of_le hBel inf_le_left
+  have hBLea : IsElemAbelian p (B ⊓ L) := l1110_isElemAbelian_of_le hBel inf_le_left
   obtain ⟨k, hk⟩ := Lemma118R.card_eq_pow_of_elemAb hBLea
   have hk' : CFSG.Open.pRank p (B ⊓ L) = k := Lemma118T.pRank_eq_of_isElemAbelian_card hBLea hk
   refine ⟨inf_le_right, hBLea, fun F hFL hFe => ?_⟩
@@ -1640,7 +1551,7 @@ theorem isMaxEA_inf_istar (h111 : Prop111Statement) (h1117 : Prop1117Statement)
   rw [← istar_eq_iSup_compSet hp M D] at hJle hJbound
   have hJB : (⨆ L ∈ compSet p M D, B ⊓ L) ≤ B ⊓ Istar p M D :=
     le_inf (iSup₂_le fun L _ => inf_le_left) hJle
-  refine ⟨inf_le_right, isElemAbelian_of_le hBel inf_le_left, fun F hF hFe => ?_⟩
+  refine ⟨inf_le_right, l1110_isElemAbelian_of_le hBel inf_le_left, fun F hF hFe => ?_⟩
   exact (hJbound F hF hFe).trans (Subgroup.card_le_of_le hJB)
 
 @[expose] def hatCent (M B I : Subgroup G) : Subgroup G :=
@@ -1789,19 +1700,19 @@ theorem core_hat {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
       exact Subgroup.card_dvd_of_le hPC
     exact (Nat.Prime.pow_dvd_iff_le_factorization hp.out hC0).1 h1
   have hSc : Nat.card ↥(Q ⊓ C) = p ^ (Nat.card ↥I).factorization p :=
-    Sec13h.card_eq_pow_of_dvd hSp hSI ((pow_dvd_pow p hvIC).trans hQd)
+    card_eq_pow_of_dvd hSp hSI ((pow_dvd_pow p hvIC).trans hQd)
   obtain ⟨E₀, hE₀I, hE₀ea, hE₀max⟩ := Sec13h.exists_max_ea (G := G) p I
   obtain ⟨g, hgI, hgS⟩ := Sec13h.exists_conj_le_of_sylow I (Q ⊓ C) E₀ hSI hSc hE₀I
-    (Sec13h.isPGroup_of_isElemAbelian' hE₀ea)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₀ea)
   set E : Subgroup G := GLBConj g E₀ with hE
   have hEmax : Sec13h.IsMaxEA p I E := by
     refine ⟨?_, sec9_isElemAbelian_gLBConj g hE₀ea, fun F hFI hFea => ?_⟩
     · have h1 := gLBConj_mono g hE₀I
       rwa [hIn g (hIM hgI)] at h1
-    · rw [hE, sec9_card_gLBConj]
+    · rw [hE, Input223.gLBConj_card]
       exact hE₀max F hFI hFea
   obtain ⟨y₀, hy₀I, hy₀⟩ := hConjI (B ⊓ I) E hBmax hEmax
-  have hOp : ¬ p ∣ Nat.card ↥O := not_dvd_card_of_isPGroup_two hp.out hp2 hO2
+  have hOp : ¬ p ∣ Nat.card ↥O := out1517_of_bar_aux_not_dvd_card hp.out hp2 hO2
   have hQO : Q ⊓ O = ⊥ := isPGroup_inf_eq_bot_of_not_dvd hp.out hQp hOp
   have hECh : ∀ e ∈ E, ∀ c ∈ Ch, e * c = c * e := by
     intro e he c hc
@@ -1817,10 +1728,10 @@ theorem core_hat {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
   have hFQ : F ≤ Q := sup_le (hgS.trans inf_le_left) (le_sup_right.trans hXQ)
   have hFp : IsPGroup p ↥F := hQp.to_le hFQ
   set N₀ : Subgroup G := I ⊓ O with hN₀
-  have hN₀p : ¬ p ∣ Nat.card ↥N₀ := not_dvd_card_of_isPGroup_two hp.out hp2 (hO2.to_le inf_le_right)
+  have hN₀p : ¬ p ∣ Nat.card ↥N₀ := out1517_of_bar_aux_not_dvd_card hp.out hp2 (hO2.to_le inf_le_right)
   have hFM : F ≤ M := sup_le (hgS.trans (inf_le_right.trans (hCI.trans hIM))) hChM
   have hFN : F ≤ Subgroup.normalizer (N₀ : Set G) := fun x hx => by
-    refine mem_normalizer_inf ?_ ?_
+    refine WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_ ?_
     · rw [Subgroup.mem_normalizer_iff]
       intro y
       constructor
@@ -1836,11 +1747,11 @@ theorem core_hat {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
         have h1 := hO x⁻¹ (M.inv_mem (hFM hx)) _ hy
         rwa [show x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y by group] at h1
   have hFN₀ : F ⊓ N₀ = ⊥ := isPGroup_inf_eq_bot_of_not_dvd hp.out hFp hN₀p
-  have hW := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer hFN
+  have hW := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hFN
   rw [hFN₀, Subgroup.card_bot, mul_one] at hW
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hFp
   have hFc : Nat.card ↥F = p ^ (Nat.card ↥(F ⊔ N₀)).factorization p := by
-    rw [hW, ha, factorization_pow_mul hp.out a _ hN₀p]
+    rw [hW, ha, factorization_pow_mul' hp.out a _ hN₀p]
   have hChy : GLBConj y₀ Ch ≤ Ch ⊔ N₀ := by
     intro z hz
     rw [mem_gLBConj] at hz

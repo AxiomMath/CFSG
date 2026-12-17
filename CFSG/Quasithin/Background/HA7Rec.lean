@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.HA7
 public import CFSG.Quasithin.Background.HSecTransfer
 public import CFSG.Quasithin.Background.B5FinS8Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -16,15 +19,6 @@ open CFSG.Open Matrix Equiv
 
 theorem isSimpleGroup_GL_four : IsSimpleGroup (GL (Fin 4) (ZMod 2)) :=
   isSimpleGroup_GL (MulEquiv.ofBijective B5FinS8.alphaHom B5FinS8.alphaHom_bijective)
-
-theorem card_GL_four : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 :=
-  card_GL (MulEquiv.ofBijective B5FinS8.alphaHom B5FinS8.alphaHom_bijective)
-
-theorem altLift7_last (σ : alternatingGroup (Fin 7)) :
-    ((altLift7 σ : alternatingGroup (Fin 8)) : Perm (Fin 8)) (Fin.last 7) = Fin.last 7 := by
-  rw [coe_altLift7, Equiv.Perm.viaEmbedding_apply_of_notMem]
-  rintro ⟨i, hi⟩
-  exact Fin.castSucc_ne_last i hi
 
 theorem exists_alpha_of_index {Γ' : Subgroup (GL (Fin 4) (ZMod 2))} (h8 : Γ'.index = 8) :
     ∃ α : ↥(alternatingGroup (Fin 8)) ≃* GL (Fin 4) (ZMod 2), ∀ σ, α (altLift7 σ) ∈ Γ' := by
@@ -71,7 +65,7 @@ theorem exists_alpha_of_index {Γ' : Subgroup (GL (Fin 4) (ZMod 2))} (h8 : Γ'.i
     · exfalso
       have hinj : Function.Injective (Perm.sign.comp f) := (MonoidHom.ker_eq_bot_iff _).mp hk
       have h1 := Nat.card_le_card_of_injective _ hinj
-      rw [card_GL_four, Nat.card_eq_fintype_card, Fintype.card_units_int] at h1
+      rw [card_GL_four_two, Nat.card_eq_fintype_card, Fintype.card_units_int] at h1
       omega
     · intro g
       have hg : g ∈ (Perm.sign.comp f).ker := hk ▸ Subgroup.mem_top g
@@ -80,14 +74,14 @@ theorem exists_alpha_of_index {Γ' : Subgroup (GL (Fin 4) (ZMod 2))} (h8 : Γ'.i
     f.codRestrict (alternatingGroup (Fin 8)) fun g => Equiv.Perm.mem_alternatingGroup.mpr (hsign g)
   have hf'inj : Function.Injective f' := fun g h e => hfinj (congrArg Subtype.val e)
   have hcard : Nat.card (GL (Fin 4) (ZMod 2)) = Nat.card (alternatingGroup (Fin 8)) := by
-    rw [card_GL_four, nat_card_alternatingGroup, Nat.card_fin]
+    rw [card_GL_four_two, nat_card_alternatingGroup, Nat.card_fin]
     rfl
   let φ := MulEquiv.ofBijective f' (hf'inj.bijective_of_nat_card_le hcard.ge)
   refine ⟨φ.symm, fun σ => hfix _ ?_⟩
   have h1 : f (φ.symm (altLift7 σ)) = ((altLift7 σ : alternatingGroup (Fin 8)) : Perm (Fin 8)) :=
     congrArg Subtype.val (φ.apply_symm_apply (altLift7 σ))
   rw [h1]
-  exact altLift7_last σ
+  exact H13.A6.A6L76R.altLift7_last' σ
 
 theorem a7Four_of_faithful {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)} {U : Subgroup V}
     (hA7 : Nonempty (↥H ≃* alternatingGroup (Fin 7))) (hU : ∀ h ∈ H, ∀ u ∈ U, h u ∈ U)
@@ -97,7 +91,7 @@ theorem a7Four_of_faithful {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)} {
   obtain ⟨eH⟩ := hA7
   have : Finite ↥U := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := ↥U) (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := ↥U) (p := 2)
     (fun a b => Subtype.ext (mul_comm (a : V) b))
     (fun a => Subtype.ext (by rw [Subgroup.coe_pow, sq, hsq _ a.2]; rfl)) hcard
   have hresinj : Function.Injective (resHom hU) := by
@@ -114,20 +108,20 @@ theorem a7Four_of_faithful {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)} {
       ((ρ h : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ
         Multiplicative.toAdd (e u) = Multiplicative.toAdd (e (resHom hU h u)) :=
     fun h u => CFSG.SectionRank.Ccomm.elemAutEquivGL_mulVec e (resHom hU h) u
-  have hH : Nat.card ↥H = 2520 := by rw [Nat.card_congr eH.toEquiv, card_A7]
+  have hH : Nat.card ↥H = 2520 := by rw [Nat.card_congr eH.toEquiv, card_alt7]
   have hΓ : Nat.card ρ.range = 2520 := by
     rw [← hH]
     exact (Nat.card_congr (MonoidHom.ofInjective hρinj).toEquiv).symm
   have h8 : ρ.range.index = 8 := by
     have := ρ.range.index_mul_card
-    rw [card_GL_four, hΓ] at this
+    rw [card_GL_four_two, hΓ] at this
     omega
   obtain ⟨α, hα⟩ := exists_alpha_of_index h8
   let κ : ↥(alternatingGroup (Fin 7)) →* ↥ρ.range :=
     (α.toMonoidHom.comp altLift7).codRestrict ρ.range hα
   have hκinj : Function.Injective κ := fun x y hxy =>
-    altLift7_injective (α.injective (congrArg Subtype.val hxy))
-  have hκ : Function.Bijective κ := hκinj.bijective_of_nat_card_le (by rw [hΓ, card_A7])
+    C124.YL.A7.altLift7_inj (α.injective (congrArg Subtype.val hxy))
+  have hκ : Function.Bijective κ := hκinj.bijective_of_nat_card_le (by rw [hΓ, card_alt7])
   let ψ' : ↥H ≃* ↥ρ.range := MonoidHom.ofInjective hρinj
   let π : ↥(alternatingGroup (Fin 7)) →* ↥H := ψ'.symm.toMonoidHom.comp κ
   have hπρ : ∀ σ, ρ (π σ) = α (altLift7 σ) := fun σ =>

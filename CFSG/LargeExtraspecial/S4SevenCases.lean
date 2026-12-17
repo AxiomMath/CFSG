@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S4SevenAMain
 public import CFSG.LargeExtraspecial.S4FiveMain
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -50,10 +51,10 @@ theorem naturalPair_of_spCase (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) 
 theorem naturalPair_of_a6Case (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     {ht : t ∈ S.Lbar g} {ht1 : t ≠ 1} {hVQ : ¬ V S g t ≤ S.Qa g}
     (hA : A6Case H C ht ht1 hVQ) : NaturalPair (RmodN S g t) (LmodN S g t) (aV ht) := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have hle := LmodN_le_spPointRadical H C ht ht1 hVQ
   have hlt : LmodN S g t < spPointRadical (beta H C ht ht1 hVQ) (aV ht) :=
-    lt_of_le_of_ne hle fun h => hA.tau_not_mem (h ▸ spTransvection_mem_U _ _)
+    lt_of_le_of_ne hle fun h => hA.tau_not_mem (h ▸ spTransvection_mem_spPointRadical _ _)
   have hcard : Nat.card (spPointRadical (beta H C ht ht1 hVQ) (aV ht)) =
       2 * Nat.card (LmodN S g t) := by
     have h1 := card_spPointRadical_le_two_mul H C ht ht1 hVQ

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMMult
 public import CFSG.Assembly.GL83StatedBridge
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3317A
 import CFSG.LieType.Multipliers.U42
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -70,7 +71,7 @@ private theorem card_griessHopfMultiplier_su5_proj (hF : Nat.card F = 2 ^ 2) :
 
 private theorem card_hopfMultiplier_su5 (hF : Nat.card F = 2 ^ 2) :
     Nat.card ↥(hopfMultiplier (LargeEvenSUGroup (Fin 5) F 2)) = 1 := by
-  rw [← CFSG.Quasithin.H13.L3317.card_hopfMultiplier_congr
+  rw [← OddStandard.ONanRec.B2.card_hopfMultiplier_congr
     (suTwoProjEquiv hF (n := 5) (by norm_num) (by norm_num))]
   rw [← Nat.card_congr
     (hopfMultiplierEquivGriess (LargeEvenProj (LargeEvenSUGroup (Fin 5) F 2))).toEquiv]
@@ -92,7 +93,7 @@ private theorem card_griessHopfMultiplier_su4_proj (hF : Nat.card F = 2 ^ 2) :
 
 private theorem card_hopfMultiplier_su4 (hF : Nat.card F = 2 ^ 2) :
     Nat.card ↥(hopfMultiplier (LargeEvenSUGroup (Fin 4) F 2)) = 2 := by
-  rw [← CFSG.Quasithin.H13.L3317.card_hopfMultiplier_congr
+  rw [← OddStandard.ONanRec.B2.card_hopfMultiplier_congr
     (suTwoProjEquiv hF (n := 4) (by norm_num) (by norm_num))]
   rw [← Nat.card_congr
     (hopfMultiplierEquivGriess (LargeEvenProj (LargeEvenSUGroup (Fin 4) F 2))).toEquiv]
@@ -160,7 +161,7 @@ private theorem card_ker_piRestrict_dvd (hcfg : Cfg173 3 S B N D K x)
     le_bot_iff.mp (hρk.trans (le_of_eq (center_su_two_eq_bot hF hn hn3)))
   let eρ : ↥(LargeEvenSUGroup (Fin n) F 2) ≃* ↥(M.piImg K) :=
     MulEquiv.ofBijective ρ ⟨(MonoidHom.ker_eq_bot_iff ρ).1 hρker, hρ⟩
-  rw [CFSG.Quasithin.H13.L3317.card_hopfMultiplier_congr eρ]
+  rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr eρ]
   exact CFSG.Quasithin.H13.L3317.card_ker_dvd_hopfMultiplier (piRestrict M hKS)
     (piRestrict_surjective M hKS) (piRestrict_ker_le_center M hKS)
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz10b
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -336,7 +337,7 @@ theorem card_le_three_mul_inf_conj_matrix_orthOut {K : Type} [Field K] [Finite K
   set H := OuterAutomorphisms.inner (matrixProjectiveDerived Q) with hHdef
   have : H.Normal := OuterAutomorphisms.inner_normal _
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hAE : A ≤ matrixProjectiveImage Q := htop ▸ le_top
   have hADH : A ⊓ D ≤ H := by
     rintro x ⟨hxA, hxD⟩
@@ -507,7 +508,7 @@ theorem le_glbCore_of_inner_sub_orthOut {X : Type} [Group X] [Finite X] {B B₁ 
   have hE'c : Nat.card E' = Nat.card F₀ := by
     rw [hE', Subgroup.card_map_of_injective B₁.subtype_injective, ← Subgroup.card_map_of_injective hρinj,
       Subgroup.map_comap_eq_self hF₀r]
-  have hE'el : IsElemAbelian 3 E' := GL83.CompFam.elem_mono hB₁ hE'B
+  have hE'el : IsElemAbelian 3 E' := IsElemAbelian.mono hB₁ hE'B
   have hmemE' : ∀ a : ↥E', ρ (Subgroup.inclusion hE'B a) ∈ F₀ := by
     rintro ⟨_, ⟨b, hb, rfl⟩⟩
     have : Subgroup.inclusion hE'B ⟨B₁.subtype b, ⟨b, hb, rfl⟩⟩ = b := Subtype.ext rfl
@@ -566,7 +567,7 @@ theorem le_glbCore_of_outer_of_data_orthOut {B : Subgroup X} (hB : IsElemAbelian
   have hAc : Nat.card A = 3 ^ CFSG.Open.pRank 3 B :=
     (InputsSeitz3.card_autIm hBN hC).trans (GL83.PiGen.card_eq_pow_pRank hB)
   set I := (MulAut.conj : ↥K →* MulAut ↥K).range with hIdef
-  obtain ⟨x, hxA, hxI⟩ := IsConcreteLE.not_le_iff_exists.1 hout
+  obtain ⟨x, hxA, hxI⟩ := not_le_iff_exists_mem_notMem.1 hout
   obtain ⟨n, hn, rfl⟩ := hxA
   have hnB : (n : X) ∈ B := Subgroup.mem_subgroupOf.1 hn
   obtain ⟨hαo, hbK⟩ := isOuterOfOrder_of_not_mem_inner_orthOut hB hnB n.2 hxI
@@ -576,7 +577,7 @@ theorem le_glbCore_of_outer_of_data_orthOut {B : Subgroup X} (hB : IsElemAbelian
   have hb1 : b ≠ 1 := fun h => hbK (h ▸ K.one_mem)
   have hbo : orderOf b = 3 := orderOf_eq_prime hb3 hb1
   have hZel : IsElemAbelian 3 (Subgroup.zpowers b) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4InnerExAux.isElemAbelian_zpowers hb3
+    Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hb3
   have hZc : Nat.card (Subgroup.zpowers b) = 3 ^ 1 := by rw [Nat.card_zpowers, hbo, pow_one]
   have hEXel : IsElemAbelian 3 (E.map K.subtype) := CFSG.SectionRank.isElemAbelian_map hEel _
   have hEXc : Nat.card (E.map K.subtype) = 3 ^ 5 := by
@@ -611,7 +612,7 @@ theorem le_glbCore_of_outer_of_data_orthOut {B : Subgroup X} (hB : IsElemAbelian
     exact h
   set B₁ := InputsSeitz3.autPre B K (A ⊓ I) with hB₁def
   have hB₁B : B₁ ≤ B := InputsSeitz3.autPre_le B K _
-  have hB₁el : IsElemAbelian 3 B₁ := GL83.CompFam.elem_mono hB hB₁B
+  have hB₁el : IsElemAbelian 3 B₁ := IsElemAbelian.mono hB hB₁B
   have hB₁N : B₁ ≤ Subgroup.normalizer (K : Set X) := by
     rintro _ ⟨m, -, rfl⟩
     exact m.2

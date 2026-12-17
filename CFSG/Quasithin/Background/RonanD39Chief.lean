@@ -127,7 +127,7 @@ theorem chief_bound {M T L : Subgroup (MulAut W)} {V : Subgroup W} (hD : D3Std M
   have hΛ : ∀ g : ↥M, ∀ l ∈ L.subgroupOf M, g * l * g⁻¹ ∈ L.subgroupOf M :=
     fun g l hl => hMn (g : MulAut W) g.2 (l : MulAut W) hl
   have hT : IsSylowTwoOf (T.subgroupOf M) (⊤ : Subgroup ↥M) :=
-    Z391.isSylowTwoOf_subgroupOf_top hD.hyp.sylow
+    isSylowTwoOf_subgroupOf_top'' hD.hyp.sylow
   have hAT₀ : A.subgroupOf M ≤ T.subgroupOf M := fun x hx => hAT hx
   have hAc : ∀ x ∈ A.subgroupOf M, ∀ y ∈ A.subgroupOf M, x * y = y * x :=
     fun x hx y hy => Subtype.ext (hA.2.2.1 _ hx _ hy)

@@ -21,8 +21,8 @@ theorem sup_le_range_diagonalHom_sup_zpowers {G : Type} [Group G] [Finite G] {A 
       (Common.diagonalHom A t hcomm).range ⊔ zpowers z := by
   set δ := Common.diagonalHom A t hcomm with hδdef
   set H : Subgroup G := δ.range ⊔ zpowers z with hH
-  have hδH : ∀ a : A, δ a ∈ H := fun a => mem_sup_left ⟨a, rfl⟩
-  have hzH : z ∈ H := mem_sup_right (mem_zpowers z)
+  have hδH : ∀ a : A, δ a ∈ H := fun a => Subgroup.mem_sup_left ⟨a, rfl⟩
+  have hzH : z ∈ H := Subgroup.mem_sup_right (mem_zpowers z)
   have hconj : ∀ a : A, ∀ b ∈ A, δ a * b * (δ a)⁻¹ = a * b * (a : G)⁻¹ := by
     intro a b hb
     have h1 := Common.commute_conj_of_commutator_eq_bot hcomm a.2 hb
@@ -93,14 +93,14 @@ theorem normalizer_Q_le_normalizer_L_sup_E (hS : Setting h L η t Q T) :
   obtain ⟨-, -, -, hNQ, -⟩ := hS.sec3_2
   have hB₂ : miyamotoB2 h L η t ≤
       normalizer ((L ⊔ miyamotoEG h L η Q : Subgroup G) : Set G) := fun b hb =>
-    Common.mem_normalizer_sup (hS.centralizer_le_normalizer (hS.B2_le_C hb))
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.centralizer_le_normalizer (hS.B2_le_C hb))
       (hS.H_le_normalizer_E (hS.M_le_H (hS.B2_le_M hb)))
   have hM : miyamotoM0 Q ≤ normalizer ((L ⊔ miyamotoEG h L η Q : Subgroup G) : Set G) := by
     rw [← hS.E_sup_B2]
     exact sup_le (le_sup_right.trans le_normalizer) hB₂
   intro g hg
   obtain ⟨c, hc, d, hd, rfl⟩ := hNQ g hg
-  refine mul_mem (Common.mem_normalizer_sup (hS.centralizer_le_normalizer (mem_inf.1 hc).2)
+  refine mul_mem (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.centralizer_le_normalizer (mem_inf.1 hc).2)
     (hS.H_le_normalizer_E (normalizer_le_normalizer_centerIn Q (mem_inf.1 hc).1))) (hM hd)
 
 theorem sup_eq_L_sup_E (hS : Setting h L η t Q T) {A : Subgroup G} (hA : ⁅A, A⁆ = A)
@@ -118,7 +118,7 @@ theorem sup_eq_L_sup_E (hS : Setting h L η t Q T) {A : Subgroup G} (hA : ⁅A, 
   · rw [← hδ]
     rintro _ ⟨a, rfl⟩
     rw [Common.diagonalHom_apply]
-    exact mul_mem (mem_sup_left a.2) (mem_sup_right (Common.conj_mem_map_conj_inv t a.2))
+    exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right (Common.conj_mem_map_conj_inv t a.2))
 
 theorem exists_mul_ne_L (hS : Setting h L η t Q T) : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x := by
   by_contra hcon

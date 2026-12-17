@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenSpCompFibre
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenSpGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -13,12 +14,7 @@ open CFSG.StandardType.ClassicalPosition
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply)
 open scoped commutatorElement
 
-private lemma permMatrix_apply_of_perm {K : Type} [Field K] {ι : Type} [DecidableEq ι]
-    (σ : Equiv.Perm ι) (a b : ι) : σ.permMatrix K a b = if σ a = b then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-  simp
-
-private lemma permutationGL_mem_block {K : Type} [Field K] {m : ℕ} (t : Fin m → Kˣ)
+public lemma permutationGL_mem_block {K : Type} [Field K] {m : ℕ} (t : Fin m → Kˣ)
     (v : Fin m ⊕ Fin m → K) (hv : ∀ a, v a = 0 ∨ v a = 1)
     (σ : Equiv.Perm (Fin m ⊕ Fin m))
     (hσt : ∀ a, diagSpEntry t (σ a) = diagSpEntry t a)
@@ -35,7 +31,7 @@ private lemma permutationGL_mem_block {K : Type} [Field K] {m : ℕ} (t : Fin m 
   · apply Units.ext
     rw [Units.val_mul, Units.val_mul, TauCeti.permutationGL_coe, hmat]
     ext a b
-    rw [Matrix.mul_diagonal, Matrix.diagonal_mul, permMatrix_apply_of_perm]
+    rw [Matrix.mul_diagonal, Matrix.diagonal_mul, ggTBJSpB_permMatrix_apply_of_perm]
     by_cases h : a = σ b
     · have h' : σ⁻¹ a = b := by
         calc σ⁻¹ a = σ⁻¹ (σ b) := by rw [h]
@@ -58,7 +54,7 @@ private lemma permutationGL_mem_block {K : Type} [Field K] {m : ℕ} (t : Fin m 
         simp [Matrix.sub_apply, hab]
     rw [hD, TauCeti.permutationGL_coe]
     ext a b
-    rw [Matrix.mul_diagonal, Matrix.diagonal_apply, permMatrix_apply_of_perm]
+    rw [Matrix.mul_diagonal, Matrix.diagonal_apply, ggTBJSpB_permMatrix_apply_of_perm]
     by_cases hab : a = b
     · subst hab
       by_cases hv0 : v a = 0
@@ -91,7 +87,7 @@ private lemma permutationGL_mem_block {K : Type} [Field K] {m : ℕ} (t : Fin m 
           rw [hv1, sub_self, mul_zero]
       rw [hleft]
 
-private lemma permSp_coe_GL {K : Type} [Field K] {m : ℕ} (π : Equiv.Perm (Fin m)) :
+public lemma permSp_coe_GL {K : Type} [Field K] {m : ℕ} (π : Equiv.Perm (Fin m)) :
     ((permSp K π : StatedSp m K) : GL (Fin m ⊕ Fin m) K) =
       TauCeti.permutationGL (Equiv.sumCongr π π) := by
   apply Units.ext
@@ -100,7 +96,7 @@ private lemma permSp_coe_GL {K : Type} [Field K] {m : ℕ} (π : Equiv.Perm (Fin
       Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)
   rw [mat_permSp, TauCeti.permutationGL_coe]
   ext a b
-  rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.spIncl_apply, permMatrix_apply_of_perm]
+  rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.spIncl_apply, ggTBJSpB_permMatrix_apply_of_perm]
   have hiff : (Equiv.sumCongr π π)⁻¹ a = b ↔ a = Sum.map π π b := by
     change (Equiv.sumCongr π π).symm a = b ↔ _
     rw [Equiv.symm_apply_eq, Equiv.sumCongr_apply]

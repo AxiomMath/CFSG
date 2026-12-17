@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2Next
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,18 +78,6 @@ section Basic
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_centralizer {A : Subgroup G} {κ : G} (hκ : κ ∈ normalizer (A : Set G)) {y : G}
-    (hy : y ∈ centralizer (A : Set G)) : κ * y * κ⁻¹ ∈ centralizer (A : Set G) := by
-  rw [mem_centralizer_iff]
-  intro a ha
-  have ha' : κ⁻¹ * a * κ ∈ A := by
-    have := (mem_normalizer_iff.1 (inv_mem hκ) a).1 ha
-    rwa [inv_inv] at this
-  have hc := mem_centralizer_iff.1 hy _ ha'
-  calc a * (κ * y * κ⁻¹) = κ * ((κ⁻¹ * a * κ) * y) * κ⁻¹ := by group
-    _ = κ * (y * (κ⁻¹ * a * κ)) * κ⁻¹ := by rw [hc]
-    _ = κ * y * κ⁻¹ * a := by group
-
 theorem A'_le_cstar {L : Subgroup G} {n : ℕ} {θ : L ≃* alternatingGroup (Fin n)} {hn : 8 ≤ n}
     {z : G} {k : ℕ} {A P A' : Subgroup G} (hs : StepData θ hn z k A P A') :
     A' ≤ RA θ hn z A ⊓ centralizer (A : Set G) :=
@@ -107,7 +96,7 @@ theorem KA_mem_normalizer (h : LevelDatum θ c.hn8 z k A) {κ : G} (hκ : κ ∈
   have key : ∀ κ ∈ KA L z A, ∀ y ∈ RA θ c.hn8 z A ⊓ centralizer (A : Set G),
       κ * y * κ⁻¹ ∈ RA θ c.hn8 z A ⊓ centralizer (A : Set G) := fun κ hκ y hy =>
     Subgroup.mem_inf.2 ⟨KA_conj_mem_RA c h hκ (Subgroup.mem_inf.1 hy).1,
-      conj_mem_centralizer (KA_le_normalizer hκ) (Subgroup.mem_inf.1 hy).2⟩
+      HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (KA_le_normalizer hκ) (Subgroup.mem_inf.1 hy).2⟩
   rw [mem_normalizer_iff]
   intro y
   refine ⟨key κ hκ y, fun hy => ?_⟩
@@ -138,7 +127,7 @@ theorem mem_Lfree (h : LevelDatum θ c.hn8 z k A) {m : G} (hmR : m ∈ RA θ c.h
   have h2 : (m ^ m') ^ 2 ^ s = 1 := by
     rw [← pow_mul, mul_comm, ← hmm', pow_orderOf_eq_one]
   have hE := mem_E_of_two_pow c h (pow_mem hmR m') (pow_mem hmA m') (pow_mem hmz m') h2
-  exact mem_Lfree_of_N0 c ⟨N0.C0_le_N0 c.hn8 hC0, hmz⟩ hm' (ModIso.E_le_L c.hn8 hE)
+  exact mem_Lfree_of_N0 c ⟨N0.C0_le_N0 c.hn8 hC0, hmz⟩ hm' (E_le_L c.hn8 hE)
 
 theorem exists_mul_eq (hs : StepData θ c.hn8 z k A P A') {d : G} (hdR : d ∈ RA θ c.hn8 z A)
     (hdA : d ∈ centralizer (A : Set G)) :
@@ -153,7 +142,7 @@ theorem exists_mul_eq (hs : StepData θ c.hn8 z k A P A') {d : G} (hdR : d ∈ R
     rw [betaHat_mul c h (inv_mem hxR) hdR, betaHat_inv c h hxR, hxd, inv_mul_cancel]
   obtain ⟨a, ha, haz⟩ := (betaHat_eq_one_iff c h (mul_mem (inv_mem hxR) hdR)).1 h1
   refine ⟨x * a, mul_mem hx (hs.A_le_A' ha), a⁻¹ * (x⁻¹ * d),
-    mul_mem (inv_mem (sup_le_RA c h (mem_sup_left ha))) (mul_mem (inv_mem hxR) hdR),
+    mul_mem (inv_mem (sup_le_RA c h (Subgroup.mem_sup_left ha))) (mul_mem (inv_mem hxR) hdR),
     mul_mem (inv_mem (hAC ha)) (mul_mem (inv_mem (hs.A'_le_centralizer hx)) hdA), haz,
     by group⟩
 

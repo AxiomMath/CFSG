@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -108,19 +109,10 @@ theorem conj_mem_radical_of_forall {j : Fin D.rank} (g : K)
   · rw [show g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) by group]
     exact mul_mem ha hb
 
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] (C R : Subgroup G)
-    (h : ∀ g ∈ C, ∀ r ∈ R, g * r * g⁻¹ ∈ R) : C ≤ Subgroup.normalizer (R : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h g hg y hy, fun hy => ?_⟩
-  have := h g⁻¹ (C.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
 theorem rootGroup_le_normalizer_radical (hext : SteinbergExtras D n H) {j : Fin D.rank}
     {δ : Fin D.rank → ℤ} (hδ : δ ∈ D.roots) (hδj : 0 ≤ δ j) :
     D.rootGroup δ ≤ Subgroup.normalizer (radical D j : Set K) := by
-  refine le_normalizer_of_conj_mem _ _ fun x hx r hr => ?_
+  refine le_normalizer_of_forward _ _ fun x hx r hr => ?_
   by_cases h0 : δ j = 0
   · exact conj_mem_radical_of_forall x (fun γ hγ y hy =>
       rootGroup_conj_mem_radical hext hδ h0 hγ.1 (by simpa using hγ.2) hx hy) hr
@@ -134,7 +126,7 @@ theorem borel_le_normalizer_radical
     (hext : SteinbergExtras D n H) (j : Fin D.rank) :
     borel D H ≤ Subgroup.normalizer (radical D j : Set K) := by
   refine sup_le (iSup_le fun k => ?_) (iSup₂_le fun δ hδ => ?_)
-  · refine le_normalizer_of_conj_mem _ _ fun h hh r hr => ?_
+  · refine le_normalizer_of_forward _ _ fun h hh r hr => ?_
     exact conj_mem_radical_of_forall h (fun γ hγ y hy =>
       rootGroup_le_radical hγ.1 (by simpa using hγ.2) (hct.H_conj_mem k γ hγ.1 h hh y hy)) hr
   · exact rootGroup_le_normalizer_radical hext hδ.1 (coord_nonneg_of_ht_pos hδ.1 hδ.2 j)

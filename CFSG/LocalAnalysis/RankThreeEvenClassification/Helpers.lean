@@ -3,6 +3,7 @@ module
 public import CFSG.Mathlib.GroupTheory.Basic
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -28,28 +29,10 @@ theorem pRank_le_card {G : Type u} [Group G] [Finite G]
     _ = Nat.card elementary := hcard.symm
     _ ≤ Nat.card subgroup := Subgroup.card_le_of_le hle
 
-theorem pRank_bddAbove {G : Type u} [Group G] [Finite G]
-    (prime : ℕ) (hprime : prime.Prime) (subgroup : Subgroup G) :
-    BddAbove {exponent | ∃ elementary : Subgroup G,
-      elementary ≤ subgroup ∧ IsElemAbelian prime elementary ∧
-        Nat.card elementary = prime ^ exponent} := by
-  refine ⟨Nat.card subgroup, ?_⟩
-  rintro exponent ⟨elementary, hle, _, hcard⟩
-  calc
-    exponent ≤ prime ^ exponent := exponent_le_prime_power prime hprime exponent
-    _ = Nat.card elementary := hcard.symm
-    _ ≤ Nat.card subgroup := Subgroup.card_le_of_le hle
-
 theorem pRank_mono {G : Type u} [Group G] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) {smaller larger : Subgroup G}
     (hle : smaller ≤ larger) : pRank prime smaller ≤ pRank prime larger :=
   CFSG.SectionRank.pRank_mono hprime.one_lt hle
-
-theorem pRank_attained {G : Type u} [Group G] [Finite G]
-    (prime : ℕ) (hprime : prime.Prime) (subgroup : Subgroup G) :
-    ∃ elementary : Subgroup G, elementary ≤ subgroup ∧ IsElemAbelian prime elementary ∧
-      Nat.card elementary = prime ^ pRank prime subgroup :=
-  CFSG.SectionRank.exists_pRank hprime.one_lt subgroup
 
 theorem evenRank_bddAbove (G : Type u) [Group G] [Finite G] :
     BddAbove {rank | ∃ (prime : ℕ) (subgroup : Subgroup G),
@@ -74,13 +57,13 @@ theorem evenRank_attained (G : Type u) [Group G] [Finite G]
   apply Nat.sSup_mem _ (evenRank_bddAbove G)
   by_contra hempty
   have hset := Set.not_nonempty_iff_eq_empty.mp hempty
-  simp only [evenRank, hset, csSup_empty, Nat.bot_eq_zero] at hpositive
+  simp only [evenRank, hset, sSup_empty, Nat.bot_eq_zero] at hpositive
   omega
 
 theorem prime_power_pRank_dvd_card {G : Type u} [Group G] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) (subgroup : Subgroup G) :
     prime ^ pRank prime subgroup ∣ Nat.card subgroup := by
-  obtain ⟨elementary, hle, _, hcard⟩ := pRank_attained prime hprime subgroup
+  obtain ⟨elementary, hle, _, hcard⟩ := PreuniquenessRankFour.Helpers.pRank_attained prime hprime subgroup
   rw [← hcard]
   exact Subgroup.card_dvd_of_le hle
 
@@ -98,7 +81,7 @@ theorem pRank_eq_zero_of_not_dvd {G : Type u} [Group G] [Finite G]
 theorem pRank_le_log_card {G : Type u} [Group G] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) (subgroup : Subgroup G) :
     pRank prime subgroup ≤ Nat.log prime (Nat.card subgroup) := by
-  obtain ⟨elementary, hle, _, hcard⟩ := pRank_attained prime hprime subgroup
+  obtain ⟨elementary, hle, _, hcard⟩ := PreuniquenessRankFour.Helpers.pRank_attained prime hprime subgroup
   apply Nat.le_log_of_pow_le hprime.one_lt
   rw [← hcard]
   exact Subgroup.card_le_of_le hle
@@ -190,3 +173,24 @@ theorem rank_three_has_proper_local (G : Type u) [Group G] [Finite G] [IsSimpleG
     twoLocal_ne_top hnonab subgroup hlocal, heq.trans hrank⟩
 
 end CFSG.RankThreeEvenClassification.Helpers
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof17Res11
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec18.card_le_three_of_pRank_le_one189 {K E : Subgroup G} (hK : CFSG.Open.pRank 3 K ≤ 1)
+    (hEK : E ≤ K) (hE : CFSG.Open.IsElemAbelian 3 E) : Nat.card E ≤ 3 := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hE3 : IsPGroup 3 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
+  obtain ⟨k, hk⟩ := hE3.exists_card_eq
+  have hkle : k ≤ CFSG.Open.pRank 3 K :=
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three K)
+      ⟨E, hEK, hE, hk⟩
+  rw [hk]
+  calc 3 ^ k ≤ 3 ^ 1 := Nat.pow_le_pow_right (by norm_num) (hkle.trans hK)
+    _ = 3 := by norm_num
+
+end CFSG.RankThree.PartTwo.Sec17.Proof17Res11

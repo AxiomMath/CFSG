@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.InP11OfStrongly
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.TwoQuotientTransfers
 public import CFSG.GroupTheory.StronglyEmbeddedTwoResidual
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFourBound
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -187,7 +188,7 @@ theorem seventeen_twentyone (D : Data G) (V₀ V : Subgroup G) (hV : Hyp125 D V�
     exact hk2 ((Data.k_eq_two_iff D).2 h)
   have hnt : ¬ F08.Thin8 L := by
     refine Inputs1719.not_thin_of_pRank_three ?_
-    rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [← SectionRank.pRank_coe_eq_openPRank]
     omega
   have hL1 : barSub V₀ V hV.isElemAbelian L ≠ ⊥ := by
     by_cases hV0 : V₀ = ⊥

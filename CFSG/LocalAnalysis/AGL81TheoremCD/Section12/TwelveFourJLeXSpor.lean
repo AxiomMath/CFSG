@@ -67,9 +67,7 @@ public import CFSG.LargeExtraspecial.S6SevenC
 public import CFSG.LargeExtraspecial.S8FusE
 public import CFSG.LargeExtraspecial.S8Lin
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroOrbitLines
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeIdent
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCarrierSimple
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCaseThreeAssembly
@@ -85,7 +83,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGTools
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma39
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -170,7 +167,7 @@ theorem false_of_perfect_surj_of_twelveCtx
   have hT : TwoLocalPhaseThree M H := h.twoLocalPhaseThree
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper
-      (CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
+      (RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
   have h85 : Asc81bEightFive :=
     asc81bEightFive_of_factorization
       CFSG.LocalAnalysis.RankThreeTheoremC.aschbacherLocalFactorization_proved
@@ -194,7 +191,7 @@ theorem false_of_perfect_surj_of_twelveCtx
       normalizer (((barM M V ⊔ ⊥) : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) : Set _) := by
     rw [sup_bot_eq, hPL]
     rintro x ⟨m, hm, rfl⟩
-    exact mem_normalizer_barM m.2 (hN (mem_subgroupOf.mp hm))
+    exact RankThreeTheoremC.TenThreeThree.mem_normalizer_barM m.2 (hN (mem_subgroupOf.mp hm))
   have hX : ¬ InClassXBlock L := (hT.nineThree_not_one hK h85 hNX hL').1
   have hSy := hT.not_isSylowTwoOf_inf hK h85 hNX hL'
   have h93c := hT.nineThree hK h93 hL'

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.DictExtraAux
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 @[expose] public section
 
@@ -69,7 +70,7 @@ theorem cSide_cent_elemAbelian_of_plane [Finite Q] (hE : IsExtraspecialPGroup 2 
     · exact y.2
     · exact z.2)
   have hzR : (z : C) ∈ Q ⊓ Subgroup.centralizer ({ρ} : Set C) :=
-    cSide_centerOf_le_cent hE ρ ((mem_centerOf_iff z).mpr hzcenter)
+    dictFix_centerOf_le_inf_centralizer_singleton hE ρ ((mem_centerOf_iff z).mpr hzcenter)
   have hER : E ≤ Q ⊓ Subgroup.centralizer ({ρ} : Set C) :=
     (Subgroup.closure_le (Q ⊓ Subgroup.centralizer ({ρ} : Set C))).mpr (by
       rintro t (rfl | rfl | rfl)

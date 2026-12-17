@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54GL
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54Card
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y56P
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -13,11 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private lemma mul_comm_of_isE {F : Type} [Group F] (hF : IsE 3 F) : ∀ a b : F, a * b = b * a := by
-  have : IsMulCommutative (⊤ : Subgroup F) := hF.1.1
-  exact fun a b => congrArg Subtype.val (mul_comm' (M := (⊤ : Subgroup F))
-    ⟨a, Subgroup.mem_top a⟩ ⟨b, Subgroup.mem_top b⟩)
 
 private def linearEquivToMulAut {F : Type} [CommGroup F] [Module (ZMod 2) (Additive F)]
     (E : Additive F ≃ₗ[ZMod 2] Additive F) : MulAut F where
@@ -31,19 +27,6 @@ private def linearEquivToMulAut {F : Type} [CommGroup F] [Module (ZMod 2) (Addit
 private lemma linearEquivToMulAut_apply {F : Type} [CommGroup F] [Module (ZMod 2) (Additive F)]
     (E : Additive F ≃ₗ[ZMod 2] Additive F) (x : F) :
     linearEquivToMulAut E x = (E (Additive.ofMul x)).toMul := rfl
-
-private lemma linIndep_pair {A : Type*} [AddCommGroup A] [Module (ZMod 2) A] {a b : A}
-    (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) : LinearIndependent (ZMod 2) ![a, b] := by
-  rw [LinearIndependent.pair_iff' ha]
-  intro u
-  have hu : u = 0 ∨ u = 1 := by
-    have h : u.val = 0 ∨ u.val = 1 := by have := u.val_lt; omega
-    rcases h with h | h
-    · left; exact (ZMod.val_eq_zero u).mp h
-    · right; rw [← ZMod.natCast_zmod_val u, h]; norm_num
-  rcases hu with rfl | rfl
-  · simpa using (Ne.symm hb)
-  · simpa using hab
 
 private lemma notMem_span_pair {A : Type*} [AddCommGroup A] [Module (ZMod 2) A] {a b c : A}
     (hc : c ≠ 0) (hac : c ≠ a) (hbc : c ≠ b) (habc : c ≠ a + b) :
@@ -70,7 +53,7 @@ private lemma exists_basis3 {A : Type*} [AddCommGroup A] [Module (ZMod 2) A]
     (hab : a ≠ b) (hnot : c ∉ Submodule.span (ZMod 2) (Set.range ![a, b])) :
     ∃ B : Basis (Fin 3) (ZMod 2) A, B 0 = a ∧ B 1 = b ∧ B 2 = c := by
   have hli3 : LinearIndependent (ZMod 2) ![a, b, c] := by
-    simpa using LinearIndependent.finSnoc (v := ![a, b]) (x := c) (linIndep_pair ha hb hab) hnot
+    simpa using LinearIndependent.finSnoc (v := ![a, b]) (x := c) (linearIndependent_pair_zmod_two ha hb hab) hnot
   exact ⟨basisOfLinearIndependentOfCardEqFinrank hli3 (by simp [hfin]), by simp, by simp, by simp⟩
 
 private theorem mulAut_triple {F : Type} [Group F] (hF : IsE 3 F)
@@ -79,7 +62,7 @@ private theorem mulAut_triple {F : Type} [Group F] (hF : IsE 3 F)
     (ha' : a' ≠ 1) (hb' : b' ≠ 1) (hc' : c' ≠ 1)
     (hab' : a' ≠ b') (hac' : a' ≠ c') (hbc' : b' ≠ c') (habc' : a' * b' ≠ c') :
     ∃ α : MulAut F, α a = a' ∧ α b = b' ∧ α c = c' := by
-  have hcomm := mul_comm_of_isE hF
+  have hcomm := isE_three_comm hF
   let : CommGroup F := { ‹Group F› with mul_comm := hcomm }
   have h2 : ∀ x : F, x ^ 2 = 1 := fun x => hF.1.2 x trivial
   let : Module (ZMod 2) (Additive F) := AddCommGroup.zmodModule (n := 2) fun x => by
@@ -113,31 +96,6 @@ private theorem mulAut_triple {F : Type} [Group F] (hF : IsE 3 F)
   · rw [linearEquivToMulAut_apply, ← hB0, Basis.equiv_apply, Equiv.refl_apply, hB0']; rfl
   · rw [linearEquivToMulAut_apply, ← hB1, Basis.equiv_apply, Equiv.refl_apply, hB1']; rfl
   · rw [linearEquivToMulAut_apply, ← hB2, Basis.equiv_apply, Equiv.refl_apply, hB2']; rfl
-
-private theorem isCoatom_subgroupOf_of_isMaximalIn {Γ : Type} [Group Γ] {V M : Subgroup Γ}
-    (h : IsMaximalIn V M) : IsCoatom (M.subgroupOf V) := by
-  rw [isCoatom_iff_ge_of_le]
-  refine ⟨?_, ?_⟩
-  · intro htop
-    apply h.1.2
-    intro x hx
-    have hmem : (⟨x, hx⟩ : ↥V) ∈ M.subgroupOf V := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.mp hmem
-  · intro K hKne hMK
-    by_contra hKM
-    obtain ⟨k, hkK, hkM⟩ := IsConcreteLE.not_le_iff_exists.mp hKM
-    let N : Subgroup Γ := K.map V.subtype
-    have hNV : N ≤ V := by rintro x ⟨y, -, rfl⟩; exact y.2
-    have hMN : M ≤ N := by
-      intro m hm
-      exact Subgroup.mem_map.mpr ⟨⟨m, h.1.1 hm⟩, hMK (Subgroup.mem_subgroupOf.mpr hm), rfl⟩
-    have hkN : ((k : ↥V) : Γ) ∈ N := Subgroup.mem_map.mpr ⟨k, hkK, rfl⟩
-    have hkM' : ((k : ↥V) : Γ) ∉ M := fun hm => hkM (Subgroup.mem_subgroupOf.mpr hm)
-    have hlt : M < N := lt_of_le_of_ne hMN fun heq => hkM' (heq ▸ hkN)
-    have hKN : N.subgroupOf V = K := by
-      rw [← Subgroup.comap_subtype]
-      exact K.comap_map_eq_self_of_injective Subtype.coe_injective
-    exact hKne (by rw [← hKN, h.2 N hlt hNV, Subgroup.subgroupOf_self])
 
 private def y56Conj (s : Setting3 G L) : ↥(normIn L s.fr.E) →* MulAut ↥s.fr.E :=
   (Subgroup.normalizerMonoidHom s.fr.E).comp (Subgroup.inclusion inf_le_right)
@@ -209,7 +167,7 @@ private lemma y56_h0_mem_normalizer_E {s : Setting3 G L} {e : Setting3.Ext s} (h
         hEneF
   simpa [conjSub] using Subgroup.mem_normalizer_iff_map_conj_eq.mpr hEfix
 
-private lemma y56_mem_Z_iff {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {u : G} :
+public lemma y56_mem_Z_iff {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {u : G} :
     u ∈ s.fr.Z ↔ u = 1 ∨ u = s.fr.z := by
   classical
   rw [SFrame.Z, mem_zpowers_iff_mem_range_orderOf, s3_z_order s (lfactsA_of_setting hH.hS hH.hZ s)]
@@ -253,7 +211,7 @@ theorem y56_S_le_NE {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl
   · exact (Subgroup.mem_inf.mp (y56_A_le_NE hH (s3_a₁_mem_A s))).2
-  · exact (Subgroup.mem_inf.mp (y56_A_le_NE hH (s3_b₁_mem_A s))).2
+  · exact (Subgroup.mem_inf.mp (y56_A_le_NE hH (b₁_mem_A s))).2
   · exact (Subgroup.mem_inf.mp (y56_A_le_NE hH (s3_a₂_mem_A s))).2
   · exact (Subgroup.mem_inf.mp (y56_A_le_NE hH (s3_b₂_mem_A s))).2
   · exact y56_h0_mem_normalizer_E hH
@@ -354,7 +312,7 @@ theorem y56_aut_surj {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e)
         intro h
         exact hzE1 (by simpa [MulAut.smul_def] using congrArg β.symm h)
       · intro hx
-        obtain ⟨β, hβ⟩ := gl_trans1 hE (a := zE) (a' := x) hzE1 hx
+        obtain ⟨β, hβ⟩ := mulAut_trans1 hE (a := zE) (a' := x) hzE1 hx
         exact ⟨β, by rwa [MulAut.smul_def]⟩
     have : Fintype ↥s.fr.E := Fintype.ofFinite _
     rw [Nat.card_coe_set_eq, horbit]

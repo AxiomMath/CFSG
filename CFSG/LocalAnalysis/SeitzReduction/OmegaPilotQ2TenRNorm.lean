@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldDataNorm
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFiveDescent
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -89,7 +90,7 @@ theorem exists_normalized_plusAnisoTorus_of_lieModel (hset : SeitzSetting G L) {
               φ d) := by
   set e' := e.trans (plusAnisoProjEquiv m hirr).symm with he'
   set D := modelToG e' (plusAnisoPerp (K := K) m b c) with hDdef
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨-, -, -, -, -, -, -, hZ⟩ :=
     neighbour_data_plusAnisoTorus (X := X) (D := D) hm hirr e' htC hX rfl
@@ -133,7 +134,7 @@ theorem exists_normalized_plusAnisoTorus_of_lieModel (hset : SeitzSetting G L) {
         (fixedSubgroup (Kc.normalizerMonoidHom ⟨_, hsN⟩)).subtype = Db.subgroupOf Kc := by
     rw [subgroupOf_map_subtype, inf_eq_left.mpr hDfix]
   have hεr := hqrange.trans hD'map.symm
-  have hD'm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hD'm := LieModel.of_mulEquiv
     ((MonoidHom.ofInjective hqinj).trans ((MulEquiv.subgroupCongr hεr).trans
       ((((Db.subgroupOf Kc).subgroupOf
           (fixedSubgroup (Kc.normalizerMonoidHom ⟨_, hsN⟩)))).equivMapOfInjective _

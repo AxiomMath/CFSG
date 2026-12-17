@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Complement
 import CFSG.FeitThompson.Foundations.CoprimeAbelianComplementsConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,10 +26,6 @@ theorem sup_inf_eq_of_sup_eq_top (hsup : A ⊔ H = ⊤) {K : Subgroup G} (hAK : 
     simpa using this
   exact Subgroup.mul_mem_sup ha ⟨hh, hhK⟩
 
-theorem inf_subgroupOf (X Y K : Subgroup G) :
-    (X ⊓ Y).subgroupOf K = X.subgroupOf K ⊓ Y.subgroupOf K := by
-  ext x; simp [Subgroup.mem_subgroupOf]
-
 variable [IsMulCommutative ↥A]
 
 theorem exists_mem_le_conj_smul [Finite G]
@@ -44,12 +41,12 @@ theorem exists_mem_le_conj_smul [Finite G]
   have hsupU : A' ⊔ U' = ⊤ := by
     rw [hA', hU', ← Subgroup.subgroupOf_sup hAK hUK, ← hK, Subgroup.subgroupOf_self]
   have hinfU : A' ⊓ U' = ⊥ := by
-    rw [hA', hU', ← inf_subgroupOf, hAU, Subgroup.bot_subgroupOf]
+    rw [hA', hU', ← CFSG.inf_subgroupOf, hAU, Subgroup.bot_subgroupOf]
   have hsupH : A' ⊔ H' = ⊤ := by
     rw [hA', hH', ← Subgroup.subgroupOf_sup hAK inf_le_right,
       sup_inf_eq_of_sup_eq_top hHsup hAK, Subgroup.subgroupOf_self]
   have hinfH : A' ⊓ H' = ⊥ := by
-    rw [hA', hH', ← inf_subgroupOf,
+    rw [hA', hH', ← CFSG.inf_subgroupOf,
       show A ⊓ (H ⊓ K) = ⊥ by rw [← inf_assoc, hHinf, bot_inf_eq], Subgroup.bot_subgroupOf]
   have hcompU : U'.IsComplement' A' := isComplement'_of_sup_eq_top_of_inf_eq_bot hsupU hinfU
   have hcompH : H'.IsComplement' A' := isComplement'_of_sup_eq_top_of_inf_eq_bot hsupH hinfH

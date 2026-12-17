@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbEight
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Basic
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.YuBasic
 public import CFSG.CGT.PushingUpLit.CGT6E.Emb55Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -74,8 +75,8 @@ theorem mul_mul_inv_mem_yuHol {A : Subgroup (MulAut V)} {u : V} {a b : MulAut V}
   have hbn : ∀ x ∈ A, b * x * b⁻¹ ∈ A := fun x hx =>
     A.mul_mem (A.mul_mem hb hx) (A.inv_mem hb)
   refine ⟨?_, ?_⟩
-  · have h1 : b u ∈ commV A := G6.apply_mem_commV hbn hu
-    have h2 : (b * a * b⁻¹) w * w⁻¹ ∈ commV A := G6.mem_commV_of_mem ha' w
+  · have h1 : b u ∈ commV A := Quasithin.commV_apply_mem_of_normalizes hbn hu
+    have h2 : (b * a * b⁻¹) w * w⁻¹ ∈ commV A := AGLEmbeddingD2.GN.mem_commV_gen' ha' w
     have e : (⟨w, b⟩ * ⟨u, a⟩ * ⟨w, b⟩⁻¹ : Hol V).left =
         b u * ((b * a * b⁻¹) w * w⁻¹)⁻¹ := by
       simp only [SemidirectProduct.mul_left, SemidirectProduct.mul_right,
@@ -151,19 +152,6 @@ theorem inClassX_yuHol_conjSub {B : Subgroup (MulAut V)} (x : MulAut V)
       (MulEquiv.subgroupCongr (yuHol_conjSub x B).symm)
   exact InClassX.of_mulEquiv e h
 
-omit [Finite V] in
-theorem map_conj_eq_self_of_mem' {H : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ H) :
-    H.map (MulAut.conj x).toMonoidHom = H := by
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)
-  · intro hz
-    refine ⟨x⁻¹ * z * x, H.mul_mem (H.mul_mem (H.inv_mem hx) hz) hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem trivial_of_conj_ne (hV : ∀ v : V, v ^ 2 = 1) {H B : Subgroup (MulAut V)} (hBH : B ≤ H)
     (hs : (B.subgroupOf H).IsSubnormal) (hc : InClassX ↥(yuHol B)) {x : MulAut V} (hx : x ∈ H)
     (hne : CGT6E.conjSub x B ≠ B) :
@@ -175,7 +163,7 @@ theorem trivial_of_conj_ne (hV : ∀ v : V, v ^ 2 = 1) {H B : Subgroup (MulAut V
     exact H.mul_mem (H.mul_mem hx (hBH hb)) (H.inv_mem hx)
   have hs' : ((CGT6E.conjSub x B).subgroupOf H).IsSubnormal := by
     have h1 := isSubnormal_map_conj x hs
-    rw [map_conj_eq_self_of_mem' hx] at h1
+    rw [s16n9b_map_conj_of_mem hx] at h1
     exact h1
   have hK : IsCharacteristicP 2 ↥(yuHol H) := isCharacteristicP_yuHol hV H
   have hX₁ : IsBlockOfInX (yuHol H) (yuHol B) := ⟨yuHol_mono hBH, isSubnormal_yuHol hs, hc⟩

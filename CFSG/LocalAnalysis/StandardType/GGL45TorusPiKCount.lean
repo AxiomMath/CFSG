@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGL45TorusHDefs
 public import CFSG.GroupTheory.CyclicModAbelianCommutators
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -363,7 +365,7 @@ theorem ggL45TorusKGHyp_card_mul_card_le {p : ℕ} {lab : LargeEvenLabel} {R : T
     Finite.of_surjective (QuotientGroup.mk' (Subgroup.center K))
       (QuotientGroup.mk'_surjective _)
   have : Finite R := Finite.of_equiv _ θ.toEquiv
-  have : Finite (MulAut R) := TableBSymp.finite_mulAut (R := R)
+  have : Finite (MulAut R) := finite_mulAut_82 (G := R)
   obtain ⟨hψp, hFA, hEelem, hEcard2, hD4, hInd, hψE, hSat, hRk, hP⟩ := hH
   obtain ⟨P, hPE, hEcardP, hPforall⟩ := hP
   obtain ⟨J, S, hJI, hJS, hJnorm, ⟨g0, hg0S, hg0cyc⟩, hSp⟩ := hcyc

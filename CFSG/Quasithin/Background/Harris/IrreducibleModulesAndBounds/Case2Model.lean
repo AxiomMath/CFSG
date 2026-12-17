@@ -55,7 +55,7 @@ theorem case2_model
     calc 2 ^ Module.finrank (ZMod 2) V ≤ 2 ^ 12 := Nat.pow_le_pow_right (by norm_num) hd
       _ < 2 ^ 30 := by norm_num
   have hV2 : ∀ v : Multiplicative V, v ^ 2 = 1 := fun v => by
-    rw [pow_two]; exact mul_self_eq_one_multiplicative v
+    rw [pow_two]; exact H13.NQBlock.multiplicative_mul_self v
   obtain ⟨π, hπ⟩ := hatM22SmallModules_holds (Multiplicative V) hV2 (toMulSub L) hHat hirr hcard
   have hc := CFSG.Quasithin.H.Mathieu.H12Pf.card_eq_of_realizesVia hπ
   rw [natCard_multiplicative, FieldFour.natCard_eq, Fintype.card_fin] at hc

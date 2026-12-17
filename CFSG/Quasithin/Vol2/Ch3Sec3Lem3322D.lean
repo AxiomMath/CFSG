@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3322C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,34 +34,10 @@ theorem map_conj_centralizer_le (g x : G) :
     _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
 
 omit [Finite G] in
-theorem exists_mul_of_mem_sup_comm {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hset : (B : Set G) * (A : Set G) = (A : Set G) * (B : Set G) := by
-    ext y
-    constructor
-    · rintro ⟨b, hb, a, ha, rfl⟩
-      exact ⟨a, ha, b, hb, hAB a ha b hb⟩
-    · rintro ⟨a, ha, b, hb, rfl⟩
-      exact ⟨b, hb, a, ha, (hAB a ha b hb).symm⟩
-  have h1 := A4.coe_sup_eq_mul_of_mul_comm hset
-  rw [← SetLike.mem_coe, h1] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx
-  exact ⟨a, ha, b, hb, rfl⟩
-
-omit [Finite G] in
-theorem commute_of_sq {g x : G} (hg : Odd (orderOf g)) (h : Commute (g ^ 2) x) : Commute g x := by
-  obtain ⟨k, hk⟩ := hg
-  have hg' : g = (g ^ 2) ^ (k + 1) := by
-    rw [← pow_mul, show 2 * (k + 1) = orderOf g + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [hg']
-  exact h.pow_left (k + 1)
-
-omit [Finite G] in
 theorem omegaOneCenter_comm (T : Subgroup G) {u v : G} (hu : u ∈ quasithinOmegaOneCenter T)
     (hv : v ∈ quasithinOmegaOneCenter T) : u * v = v * u := by
   have hZT : quasithinOmegaOneCenter T ≤ T := (Subgroup.closure_le _).2 fun x hx => hx.1.1
-  exact Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T (hZT hv)) u hu
+  exact Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T (hZT hv)) u hu
 
 end Tools
 
@@ -74,7 +52,7 @@ theorem pCoreOf_centralizer_ne_bot {z : G} (hz2 : orderOf z = 2) :
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 rfl)) ?_
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2, pow_one]))
-    rw [A7.normalizer_zpowers_eq_centralizer' hz2]
+    rw [normalizer_zpowers_eq hz2]
   intro hbot
   apply hz1
   have := hle (Subgroup.mem_zpowers z)
@@ -90,7 +68,7 @@ theorem isUniqueM_centralizer (h5 : Stmt3_3_5) (h : Hyp331 G T M L D) (hML : mPl
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact Subgroup.mem_centralizer_iff.1 hcL l hl
     · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T ht) c
+      exact (Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T ht) c
         hcZ).symm
   have hle := le_M h5 h hML hLT (pCoreOf_centralizer_ne_bot hc2)
   obtain ⟨-, hU, -⟩ := h5 G T M L h.toSetup331
@@ -110,7 +88,7 @@ theorem mem_M_of_conj_mem_centralizer (h5 : Stmt3_3_5) (h : Hyp331 G T M L D)
   have hM' : InM (Subgroup.centralizer ({g * c * g⁻¹} : Set G))
       (M.map (MulAut.conj g).toMonoidHom) := by
     refine ⟨quasithinIsMaxTwoLocal_map_conj h.maxM g, fun x hx => ?_⟩
-    rw [A38.mem_map_conj]
+    rw [burnsideJ27_mem_map_conj]
     apply hU.1.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
     calc g⁻¹ * x * g * c = g⁻¹ * (x * (g * c * g⁻¹)) * g := by group
@@ -175,7 +153,7 @@ theorem false_of_conj_eq_mul (h : Hyp331 G T M L D) (hc : Coord322 T L ψ)
     calc L.map f ≤ (thetaOf L).map f := Subgroup.map_mono (le_thetaOf_L h hc)
       _ ≤ thetaOf (L.map f) := map_thetaOf_le L f (MulAut.conj g).injective
       _ ≤ thetaOf (Subgroup.centralizer ({c * (e : G)} : Set G)) := by
-          apply A7.theta_mono
+          apply S153D.thetaOf_mono
           rw [← hgz]
           exact (Subgroup.map_mono hLz).trans (map_conj_centralizer_le g z)
       _ ≤ lTheta L e := hθ c hcZ hcL
@@ -205,7 +183,7 @@ theorem mem_M_of_conj_eq_mul (h5 : Stmt3_3_5) (h7 : Stmt3_3_7) (h14 : Stmt3_3_14
           Subgroup.map_mono (lTheta_le_thetaOf h hTL hc he heZ)
       _ ≤ thetaOf ((lTheta L (e : G)).map f) := map_thetaOf_le _ f (MulAut.conj g).injective
       _ ≤ thetaOf (Subgroup.centralizer ({c' * (e : G)} : Set G)) := by
-          apply A7.theta_mono
+          apply S153D.thetaOf_mono
           rw [← hgz]
           exact (Subgroup.map_mono hLθz).trans (map_conj_centralizer_le g _)
       _ ≤ lTheta L e := hθ c' hc'Z hc'L
@@ -231,12 +209,12 @@ theorem exists_of_mem_sup_zpowers {e : G} (heZ : e ∈ quasithinOmegaOneCenter T
     ∃ c ∈ quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G), x = c ∨ x = c * e := by
   have he2 : orderOf e = 2 := orderOf_eq_prime (sq_eq_one_of_mem_omegaOneCenter T heZ) he1
   have hzZ : Subgroup.zpowers e ≤ quasithinOmegaOneCenter T := Subgroup.zpowers_le.2 heZ
-  obtain ⟨c, hc, u, hu, rfl⟩ := exists_mul_of_mem_sup_comm
-    (A := quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G))
-    (B := Subgroup.zpowers e) (fun a ha b hb => omegaOneCenter_comm T (Subgroup.mem_inf.1 ha).1
+  obtain ⟨c, hc, u, hu, rfl⟩ := exists_mul_of_mem_sup'
+    (H := quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G))
+    (K := Subgroup.zpowers e) (fun a ha b hb => omegaOneCenter_comm T (Subgroup.mem_inf.1 ha).1
       (hzZ hb)) hx
   refine ⟨c, hc, ?_⟩
-  rcases A7.mem_zpowers_of_orderOf_two he2 hu with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_two he2 hu with rfl | rfl
   · left
     rw [mul_one]
   · right
@@ -288,8 +266,8 @@ theorem exists_eq_of_mem_omegaOneCenter (h : Hyp331 G T M L D) (hML : mPlus L T 
   have hZV : quasithinOmegaOneCenter T ≤ vPlus L T := le_conjClosure _ _
   have hxV : x ∈ ⁅vPlus L T, L⁆ ⊔
       quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G) := hdec ▸ hZV hx
-  obtain ⟨w, hw, c, hcC, rfl⟩ := exists_mul_of_mem_sup_comm (A := ⁅vPlus L T, L⁆)
-    (B := quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G))
+  obtain ⟨w, hw, c, hcC, rfl⟩ := exists_mul_of_mem_sup' (H := ⁅vPlus L T, L⁆)
+    (K := quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G))
     (fun u hu v hv => hVc u (hWV hu) v (hZV (Subgroup.mem_inf.1 hv).1)) hxV
   have hwZ : w ∈ quasithinOmegaOneCenter T := by
     have hw' : w = (w * c) * c⁻¹ := by group
@@ -442,7 +420,7 @@ theorem exists_conj_eq (h5 : Stmt3_3_5) (h7 : Stmt3_3_7) (h14 : Stmt3_3_14)
         show d ^ 2 * b = b * d ^ 2
         calc d ^ 2 * b = d ^ 2 * b * (d ^ 2)⁻¹ * d ^ 2 := by group
           _ = b * d ^ 2 := by rw [hsq]
-      have h3 : d * b = b * d := (commute_of_sq hodd hcomm).eq
+      have h3 : d * b = b * d := (Sec1216Gen.commute_of_sq hodd hcomm).eq
       apply hdb
       rw [h3, mul_inv_cancel_right]
     ·

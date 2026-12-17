@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -49,23 +50,18 @@ def gx (m : ℕ) : ℕ := 2 ^ m - (m + 1)
 
 theorem two_pow_ge (m : ℕ) : m + 1 ≤ 2 ^ m := Nat.lt_two_pow_self
 
-theorem two_pow_gt {m : ℕ} (h : 2 ≤ m) : m + 1 < 2 ^ m := by
-  induction m, h using Nat.le_induction with
-  | base => decide
-  | succ k hk ih => rw [pow_succ]; omega
-
 theorem gx_add (m : ℕ) : gx m + (m + 1) = 2 ^ m := Nat.sub_add_cancel (two_pow_ge m)
 
 theorem gx_eq_zero_iff (m : ℕ) : gx m = 0 ↔ m ≤ 1 := by
   constructor
   · intro h
     by_contra hm
-    have := two_pow_gt (show 2 ≤ m by omega)
+    have := succ_lt_two_pow (show 2 ≤ m by omega)
     unfold gx at h; omega
   · intro h; interval_cases m <;> simp [gx]
 
 theorem gx_ge_one {m : ℕ} (h : 2 ≤ m) : 1 ≤ gx m := by
-  have := two_pow_gt h
+  have := succ_lt_two_pow h
   unfold gx; omega
 
 theorem gx_two : gx 2 = 1 := by decide
@@ -78,11 +74,6 @@ theorem gx_ge_four {m : ℕ} (h : 3 ≤ m) : 4 ≤ gx m := by
     have := two_pow_ge k
     rw [pow_succ]
     omega
-
-theorem two_pow_gt_four {m : ℕ} (h : 4 ≤ m) : 2 * m + 2 < 2 ^ m := by
-  induction m, h using Nat.le_induction with
-  | base => decide
-  | succ k hk ih => rw [pow_succ]; omega
 
 theorem gx_le_one_imp {m : ℕ} (h : gx m ≤ 1) : m ≤ 2 := by
   by_contra hm

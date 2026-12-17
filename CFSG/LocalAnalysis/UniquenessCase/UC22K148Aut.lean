@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Lie
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22wi
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -323,7 +324,7 @@ theorem inducesInnerOn_trichotomy {L : Subgroup G} {K : Type} [Field K] [Finite 
   have key : a (B₁ * B₂) ∈ inner (antiSp K) := by
     rw [map_mul, hg₁, hg₂]
     refine ⟨g₁ * (minorAut K ^ n) g₂, ?_⟩
-    rw [map_mul, X7b.conj_apply_eq']
+    rw [map_mul, StandardType.conj_apply_mulAut]
     calc MulAut.conj g₁ * (minorAut K ^ n * MulAut.conj g₂ * (minorAut K ^ n)⁻¹)
         = MulAut.conj g₁ * (minorAut K ^ n * MulAut.conj g₂ * (minorAut K ^ n)⁻¹) *
             (minorAut K ^ n * minorAut K ^ n) := by

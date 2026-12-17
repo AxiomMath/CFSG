@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.G93ApplyRestrict
 public import CFSG.Quasithin.Background.G9StmtsModels
 public import CFSG.Quasithin.Background.G116IIIFStar
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -21,7 +22,7 @@ theorem isComponentOf_map_conj {Γ L : Subgroup (GLV V)} (hL : IsComponentOf L �
   set γ' : ↥Γ := ⟨γ, hγ⟩ with hγ'
   have hA : IsComponentOf A ⊤ := (isComponentOf_iff_subgroupOf.1 hL).2
   have hB : IsComponentOf (A.map (MulAut.conj γ').toMonoidHom) ⊤ :=
-    open_isComponentOf_top_map_conj hA γ'
+    LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hA γ'
   have hAmap : A.map Γ.subtype = L := Subgroup.map_subgroupOf_eq_of_le hLΓ
   have hBmap : (A.map (MulAut.conj γ').toMonoidHom).map Γ.subtype =
       L.map (MulAut.conj γ).toMonoidHom := by

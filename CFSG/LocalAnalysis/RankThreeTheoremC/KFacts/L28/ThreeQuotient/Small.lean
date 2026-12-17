@@ -11,28 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.L28.ThreeQuotient
 
 open CFSG.Open Subgroup
 
-theorem mem_normalizer_subgroupOf_iff {X : Type*} [Group X] {H K : Subgroup X} (hHK : H ≤ K)
-    (s : K) : s ∈ Subgroup.normalizer ((H.subgroupOf K : Subgroup K) : Set K) ↔
-      (s : X) ∈ Subgroup.normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    constructor
-    · intro hx
-      have := (h ⟨x, hHK hx⟩).1 (by simpa [Subgroup.mem_subgroupOf] using hx)
-      simpa [Subgroup.mem_subgroupOf] using this
-    · intro hx
-      have hxK : x ∈ K := by
-        have h1 : (s : X) * x * (s : X)⁻¹ ∈ K := hHK hx
-        have h2 : (s : X)⁻¹ * ((s : X) * x * (s : X)⁻¹) * (s : X) ∈ K :=
-          mul_mem (mul_mem (inv_mem s.2) h1) s.2
-        simpa [mul_assoc] using h2
-      have := (h ⟨x, hxK⟩).2 (by simpa [Subgroup.mem_subgroupOf] using hx)
-      simpa [Subgroup.mem_subgroupOf] using this
-  · intro h k
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    simpa using h k
-
 variable {X : Type} [Group X] [Finite X]
 
 namespace ShapeData
@@ -101,11 +79,11 @@ theorem false_of_le_J3 (K : Subgroup X) (e : K ≃* (TauCeti.CFSGIndex.sporadic 
   have hF := CFSG.AGLEmbedding.kFactJ3Sylow K ⟨e⟩ (S.subtype hSK)
   obtain ⟨s, hsN, -, hs⟩ := hF.singer
   have hsX : (s : X) ∈ Subgroup.normalizer ((S : Subgroup X) : Set X) :=
-    (mem_normalizer_subgroupOf_iff hSK s).1 hsN
+    (QuasithinUnique.Setup.Lift.mem_normalizer_subgroupOf_iff hSK s).1 hsN
   have hs2X : ((s ^ 2 : K) : X) ∈ Subgroup.normalizer (Q₀ : Set X) := by
     rw [Subgroup.coe_pow]
     exact hD.mem_normalizer (pow_mem hsX 2)
-  refine hs (Q₀.subgroupOf K) ?_ ?_ ((mem_normalizer_subgroupOf_iff (hD.le.trans hSK) _).2 hs2X)
+  refine hs (Q₀.subgroupOf K) ?_ ?_ ((QuasithinUnique.Setup.Lift.mem_normalizer_subgroupOf_iff (hD.le.trans hSK) _).2 hs2X)
   · intro x hx
     rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf]
     exact hD.le (Subgroup.mem_subgroupOf.1 hx)

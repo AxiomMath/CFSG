@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIFunct
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIInn
 public import CFSG.LocalAnalysis.StandardType.GGInndiagCommRestExc
 public import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,10 +29,6 @@ theorem centerQuotCongr_mk (Ψ : M ≃* M') {H : Subgroup M} {H' : Subgroup M'}
   change QuotientGroup.mk (((Ψ.subgroupMap H).trans (MulEquiv.subgroupCongr hH)) h) = _
   congr 1
   exact Subtype.ext hh.symm
-
-theorem congr_conj (τ : M ≃* M') (r : M) : MulAut.congr τ (MulAut.conj r) = MulAut.conj (τ r) := by
-  ext s
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem parentConj_transport (Ψ : M ≃* M') {P H : Subgroup M} {P' H' : Subgroup M'}
     (hP : P.map Ψ.toMonoidHom = P') (hH : H.map Ψ.toMonoidHom = H')
@@ -83,7 +80,7 @@ theorem chevParentID_congr (hK : Nat.card K = 2)
         exact hψ
       obtain ⟨x, rfl⟩ := hψ'
       refine Subgroup.subset_closure (Or.inl ?_)
-      rw [MulEquiv.coe_toMonoidHom, congr_conj]
+      rw [MulEquiv.coe_toMonoidHom, congr_conj']
       exact conj_mem_chevIDImage H' _
     · exact Subgroup.subset_closure (Or.inr (parentConj_transport Ψ hP hH hψ))
   exact hle ⟨φ, hφ, rfl⟩

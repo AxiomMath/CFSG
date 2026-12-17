@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.OrbRow.Cent
 public import CFSG.Certificates.Kernel.OrbRow.Sound
 public import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -47,12 +49,6 @@ theorem lettersK_sound {k lv : ℕ} : ∀ {wd : List ℕ}, lettersK k lv wd = tr
     · exact ⟨Nat.le_of_ble_eq_true h1, h2⟩
     · exact lettersK_sound h3 j hj
 
-private theorem cent_beq (a b : ℕ) : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-private theorem cent_blt (a b : ℕ) : Nat.blt a b = true ↔ a < b := by
-  rw [Nat.blt_eq]
-
 theorem memK_of_mem {x : ℕ} : ∀ {L : List ℕ}, x ∈ L → memK x L = true
   | [], h => absurd h List.not_mem_nil
   | y :: L, h => by
@@ -60,11 +56,11 @@ theorem memK_of_mem {x : ℕ} : ∀ {L : List ℕ}, x ∈ L → memK x L = true
       rfl
     rw [h', PK.bIf_eq]
     by_cases hxy : x = y
-    · rw [ite_eq_left ((cent_beq _ _).2 hxy)]
-    · rw [ite_eq_right (fun hb => hxy ((cent_beq _ _).1 hb))]
+    · rw [ite_eq_left ((nat_beq_iff _ _).2 hxy)]
+    · rw [ite_eq_right (fun hb => hxy ((nat_beq_iff _ _).1 hb))]
       exact memK_of_mem ((List.mem_cons.1 h).resolve_left hxy)
 
-private theorem cent_lenS : ∀ L : List ℕ, lenS L = L.length
+public theorem cent_lenS : ∀ L : List ℕ, lenS L = L.length
   | [] => rfl
   | _ :: L => congrArg Nat.succ (cent_lenS L)
 
@@ -81,9 +77,9 @@ theorem fixSetK_sound {n w m x : ℕ} {F : List ℕ} (h : fixSetK n w m x F = tr
   simp only [PK.bIf_eq] at h1
   by_cases hb : Nat.beq (pg w m x i) i = true
   · rw [ite_eq_left hb] at h1
-    exact ⟨fun _ => memK_sound h1, fun _ => (cent_beq _ _).1 hb⟩
+    exact ⟨fun _ => memK_sound h1, fun _ => (nat_beq_iff _ _).1 hb⟩
   · rw [ite_eq_right hb] at h1
-    refine ⟨fun he => absurd ((cent_beq _ _).2 he) hb, fun hF => ?_⟩
+    refine ⟨fun he => absurd ((nat_beq_iff _ _).2 he) hb, fun hF => ?_⟩
     rw [ite_eq_left (memK_of_mem hF)] at h1
     exact absurd h1 Bool.false_ne_true
 
@@ -92,7 +88,7 @@ theorem actFK_sound {w m x : ℕ} {B img : List ℕ} (h : actFK w m x B img = tr
   have h' : allN (lenS img)
       (fun t => Nat.beq (pg w m x (getS B t)) (getS B (getS img t))) = true := h
   rw [cent_lenS] at h'
-  exact (cent_beq _ _).1 (allN_spec h' t ht)
+  exact (nat_beq_iff _ _).1 (allN_spec h' t ht)
 
 theorem lvCommK_sound {n w m : ℕ} {S : List ℕ} {k lv x : ℕ} (h : lvCommK n w m S k lv x = true)
     {j : ℕ} (hj : lvOk k lv j) {i : ℕ} (hi : i < n) :
@@ -101,12 +97,12 @@ theorem lvCommK_sound {n w m : ℕ} {S : List ℕ} {k lv x : ℕ} (h : lvCommK n
   have h1 := allN_spec h j hjk
   simp only [PK.bIf_eq] at h1
   rw [ite_eq_left ((lvBit_iff _ _).2 hjb)] at h1
-  exact (cent_beq _ _).1 (allN_spec h1 i hi)
+  exact (nat_beq_iff _ _).1 (allN_spec h1 i hi)
 
 theorem powIdK_sound {n w m x e : ℕ} (h : powIdK n w m x e = true) {i : ℕ} (hi : i < n) :
     (pg w m x)^[e] i = i := by
   rw [← cent_fpow]
-  exact (cent_beq _ _).1 (allN_spec h i hi)
+  exact (nat_beq_iff _ _).1 (allN_spec h i hi)
 
 theorem movesK_sound {n w m x : ℕ} (h : movesK n w m x = true) : ∃ i < n, pg w m x i ≠ i := by
   have h' : Bool.rec (motive := fun _ => Bool) true false
@@ -115,14 +111,14 @@ theorem movesK_sound {n w m x : ℕ} (h : movesK n w m x = true) : ∃ i < n, pg
   refine Classical.byContradiction fun hc => ?_
   have hc' : ∀ i < n, pg w m x i = i := fun i hi =>
     Classical.byContradiction fun hne => hc ⟨i, hi, hne⟩
-  rw [ite_eq_left (PK.allN_iff.2 fun i hi => (cent_beq _ _).2 (hc' i hi))] at h'
+  rw [ite_eq_left (PK.allN_iff.2 fun i hi => (nat_beq_iff _ _).2 (hc' i hi))] at h'
   exact absurd h' Bool.false_ne_true
 
 inductive ActReach (act : ℕ → ℕ → ℕ) (k root : ℕ) : ℕ → Prop
   | root : ActReach act k root root
   | step {e j : ℕ} : ActReach act k root e → j < k → ActReach act k root (act j e)
 
-private theorem cent_getS_mem : ∀ {L : List ℕ} {t : ℕ}, t < L.length → getS L t ∈ L
+public theorem cent_getS_mem : ∀ {L : List ℕ} {t : ℕ}, t < L.length → getS L t ∈ L
   | [], t, ht => absurd ht (Nat.not_lt_zero t)
   | _ :: _, 0, _ => List.mem_cons_self
   | _ :: L, t + 1, ht => List.mem_cons_of_mem _ (cent_getS_mem (L := L) (by
@@ -148,16 +144,16 @@ private theorem cent_recK {act : ℕ → ℕ → ℕ} {k fw fm root cnt : ℕ} {
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   rw [PK.bIf_eq] at h1
   refine ⟨fun hd => ?_, fun hd => ?_, fun l hl => ?_⟩
-  · rw [ite_eq_left ((cent_beq _ _).2 hd)] at h1
-    exact (cent_beq _ _).1 h1
-  · rw [ite_eq_right (fun hb => hd ((cent_beq _ _).1 hb))] at h1
+  · rw [ite_eq_left ((nat_beq_iff _ _).2 hd)] at h1
+    exact (nat_beq_iff _ _).1 h1
+  · rw [ite_eq_right (fun hb => hd ((nat_beq_iff _ _).1 hb))] at h1
     obtain ⟨hp, h1⟩ := (bAnd_iff _ _).1 h1
     obtain ⟨hj, h1⟩ := (bAnd_iff _ _).1 h1
     obtain ⟨hdd, he⟩ := (bAnd_iff _ _).1 h1
-    exact ⟨_, _, (cent_blt _ _).1 hp, (cent_blt _ _).1 hj, (cent_beq _ _).1 hdd,
-      (cent_beq _ _).1 he⟩
+    exact ⟨_, _, (cent_blt _ _).1 hp, (cent_blt _ _).1 hj, (nat_beq_iff _ _).1 hdd,
+      (nat_beq_iff _ _).1 he⟩
   · obtain ⟨hq, hqe⟩ := (bAnd_iff _ _).1 (allN_spec h2 l hl)
-    exact ⟨_, (cent_blt _ _).1 hq, (cent_beq _ _).1 hqe⟩
+    exact ⟨_, (cent_blt _ _).1 hq, (nat_beq_iff _ _).1 hqe⟩
 
 private theorem cent_recsFrom {act : ℕ → ℕ → ℕ} {ord : ℕ → ℕ} {k fw fm root cnt : ℕ}
     {E RR : List ℕ} : ∀ {Es Rs : List ℕ} {i prev : ℕ},
@@ -174,7 +170,7 @@ private theorem cent_recsFrom {act : ℕ → ℕ → ℕ} {ord : ℕ → ℕ} {k
       refine ⟨rfl, ?_, List.Pairwise.nil, fun _ e he => absurd he List.not_mem_nil,
         fun t ht => absurd ht (Nat.not_lt_zero t)⟩
       rw [List.length_nil, Nat.add_zero]
-      exact (cent_beq _ _).1 h1
+      exact (nat_beq_iff _ _).1 h1
     | cons r Rt => exact absurd h2 Bool.false_ne_true
   | e :: Es, Rs, i, prev, h => by
     cases Rs with
@@ -195,7 +191,7 @@ private theorem cent_recsFrom {act : ℕ → ℕ → ℕ} {ord : ℕ → ℕ} {k
         exact hp (Nat.succ_ne_zero i) e' he'
       · intro hi e' he'
         have hlt : prev < ord e := by
-          rw [PK.bIf_eq, ite_eq_right (fun hb => hi ((cent_beq _ _).1 hb))] at h1
+          rw [PK.bIf_eq, ite_eq_right (fun hb => hi ((nat_beq_iff _ _).1 hb))] at h1
           exact (cent_blt _ _).1 h1
         rcases List.mem_cons.1 he' with rfl | he'
         · exact hlt

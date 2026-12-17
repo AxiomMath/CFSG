@@ -42,7 +42,7 @@ theorem centOK_of {L : List Nat} {GK : List Nat} {Z : Nat} (hL : gensArr L = (GK
   rw [hL, List.all_toArray, List.all_map, List.all_eq_true]
   intro g hg
   have hg' := List.all_eq_true.1 h g hg
-  rw [andB_eq] at hg'
+  rw [CertificateChecks.KernelCo1B.andB_eq_and] at hg'
   rw [Function.comp_apply, iotaA_K, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW,
     CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW, beq_unpack, beq_unpack]
   exact hg'
@@ -50,11 +50,11 @@ theorem centOK_of {L : List Nat} {GK : List Nat} {Z : Nat} (hL : gensArr L = (GK
 theorem centOK_Ke : centOK (gensArr gensKe) CFSG.Sporadic.Co1Patterson.Native.eRows = true := by
   have hsm := tri_small
   unfold triSmallK at hsm
-  simp only [andB_eq, Bool.and_eq_true] at hsm
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hsm
   obtain ⟨-, s3, -⟩ := hsm
   rw [CFSG.Sporadic.Co1Patterson.Native.eRows, repRows_eq]
   refine centOK_of gensArr_KeL ?_
-  simp only [andB_eq]
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and]
   exact s3
 
 theorem sub45_parts : (eqK (mulWK (mulWK AL (repK 6)) (mulWK AL (repK 6))) (repK 1) = true ∧
@@ -149,12 +149,6 @@ theorem orb4c_mem (X : Nat) : (ptSet orb4c).contains (unpackR 24 X) = mem4 X := 
 theorem orb4c_size : orb4c.c.pts.size = 34560 := by
   rw [orb4c, repRows_eq, treeT_eq, mkOrbT_size, recs4C_len]
 
-theorem sumN_congr {n : Nat} {F G : Nat → Nat} (h : ∀ c < n, F c = G c) : sumN n F = sumN n G := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [sumN_succ, sumN_succ, h n (by omega), ih fun c hc => h c (by omega)]
-
 theorem cnt_parts {c : Nat} (hc : c < 197) :
     cntK 12600 (fun i => memE (conjE i (repK 4))) c = getL 0 CN4 c ∧
       cntK 12600 (fun i => mem4 (conjE i (repK 8))) c = getL 0 CN8 c := by
@@ -179,7 +173,7 @@ theorem countE4 : countN orbE (repX 1) (repXi 1) (ptSet orbE) (repRows 4) = 45 :
   unfold countN
   rw [orbE_size', repRows_eq, List.filter_congr (q := fun i => memE (conjE i (repK 4))) (fun i hi => by
     rw [conjPt_E (List.mem_range.1 hi), orbE_mem]),
-    count_chunks _ (nc := 197) (by decide), sumN_congr fun c hc => (cnt_parts hc).1]
+    count_chunks _ (nc := 197) (by decide), KernelLC.Step44Check.sumN_congrV fun c hc => (cnt_parts hc).1]
   exact Nat.eq_of_beq_eq_true h1
 
 theorem countE8 : countN orbE (repX 1) (repXi 1) (ptSet orb4c) (repRows 8) = 25 := by
@@ -188,7 +182,7 @@ theorem countE8 : countN orbE (repX 1) (repXi 1) (ptSet orb4c) (repRows 8) = 25 
   unfold countN
   rw [orbE_size', repRows_eq, List.filter_congr (q := fun i => mem4 (conjE i (repK 8))) (fun i hi => by
     rw [conjPt_E (List.mem_range.1 hi), orb4c_mem]),
-    count_chunks _ (nc := 197) (by decide), sumN_congr fun c hc => (cnt_parts hc).2]
+    count_chunks _ (nc := 197) (by decide), KernelLC.Step44Check.sumN_congrV fun c hc => (cnt_parts hc).2]
   exact Nat.eq_of_beq_eq_true h2
 
 theorem countQ5 : countN orbQ (repX 0) (repXi 0) (ptSet orb4c) (repRows 5) = 9 := by
@@ -225,13 +219,13 @@ theorem suborb4 : suborbCheck4 = true := by
     fibre_small f9 (by rw [n9])⟩
   · rw [CFSG.Sporadic.Co1Patterson.Native.eRows, repRows_eq, repRows_eq, iotaA_K,
       CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq a1
+    exact CFSG.KC.Co1BSpin.beq_of_eqK a1
   · rw [CFSG.Sporadic.Co1Patterson.Native.eRows, repRows_eq, repRows_eq, iotaA_K,
       CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq a2
+    exact CFSG.KC.Co1BSpin.beq_of_eqK a2
   · rw [CFSG.Sporadic.Co1Patterson.Native.eRows, repRows_eq, repRows_eq, iotaA_K]
     simp only [CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq a3
+    exact CFSG.KC.Co1BSpin.beq_of_eqK a3
 
 theorem suborb5 : suborbCheck5 = true := by
   obtain ⟨-, ⟨m1, m2, m3⟩, -⟩ := sub45_parts

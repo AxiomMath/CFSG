@@ -18,7 +18,7 @@ theorem c23a_rk_le_two_of_le [Finite V] {L : Subgroup (MulAut V)} {E Z : Subgrou
   let φ : ↥L ≃* GL (Fin 3) (ZMod 2) :=
     (MulEquiv.ofBijective D.ρ ⟨D.inj, D.surj⟩).symm.trans
       (MulEquiv.ofBijective (Matrix.SpecialLinearGroup.toGL : SL3F2 →* GL (Fin 3) (ZMod 2))
-        c23a_toGL_bijective)
+        ComponentInitial.bijective_toGL_three_zmod_two)
   let A₀ : Subgroup ↥L := A.subgroupOf L
   let A₁ : Subgroup (GL (Fin 3) (ZMod 2)) := A₀.map φ.toMonoidHom
   have hsq : ∀ B ∈ A₁, B * B = 1 := by

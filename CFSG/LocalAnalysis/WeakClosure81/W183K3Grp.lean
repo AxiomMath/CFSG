@@ -147,15 +147,11 @@ theorem w183k3_comm_of_sq {W : Type*} [Group W] (ho : Odd (Nat.card ↥(Subgroup
   calc s * t = (s * t * s⁻¹) * s := by group
     _ = t * s := by rw [hst1]
 
-private lemma w183k3_finite_lgl : Finite (LGL 2 V) :=
-  Finite.of_injective (fun _e : LGL 2 V => fun v : V => _e v)
-    (fun _e _f h => LinearEquiv.ext (congrFun h))
-
 theorem W183K3.Br3TwoComp.odd_card_cent {Y T L₁ L₂ : Subgroup (LGL 2 V)}
     (h : Br3TwoComp Y T L₁ L₂) :
     Odd (Nat.card ↥(Y ⊓ Subgroup.centralizer (L₁ : Set (LGL 2 V)) ⊓
       Subgroup.centralizer (L₂ : Set (LGL 2 V)))) := by
-  have : Finite (LGL 2 V) := w183k3_finite_lgl
+  have : Finite (LGL 2 V) := w183_finite_lgl
   refine w183k3_odd_card_of_forall (W := LGL 2 V) ?_
   intro g hg k hgk
   rw [Subgroup.mem_inf] at hg

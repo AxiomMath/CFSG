@@ -5,6 +5,8 @@ public import CFSG.Monster.Xi.GreyIdentities
 public import CFSG.Monster.Spin.DyadicNormalizer
 import CFSG.Monster.FourierTriality
 public import CFSG.Monster.Spin.FourierPauli
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Init
 
 public noncomputable section
 
@@ -15,18 +17,11 @@ namespace CFSG.Monster.Xi
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin Matrix
 
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-private theorem add_self_fin6 (μ : Fin 6 → ZMod 2) : μ + μ = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  exact zmod2_add_self _
-
 private theorem add_add_cancel_fin6 (μ κ : Fin 6 → ZMod 2) : μ + (μ + κ) = κ := by
-  rw [← add_assoc, add_self_fin6, zero_add]
+  rw [← add_assoc, w6_add_self, zero_add]
 
 private theorem add_add_cancel_fin6' (ν μ : Fin 6 → ZMod 2) : ν + μ + μ = ν := by
-  rw [add_assoc, add_self_fin6, add_zero]
+  rw [add_assoc, w6_add_self, add_zero]
 
 private theorem sum_add_right' {M : Type*} [AddCommMonoid M] (f : (Fin 6 → ZMod 2) → M)
     (μ : Fin 6 → ZMod 2) : ∑ ν, f (ν + μ) = ∑ ν, f ν :=
@@ -59,7 +54,7 @@ theorem Dmat_comm (δ ε : Cocode) : Dmat δ * Dmat ε = Dmat ε * Dmat δ := by
   rw [Dmat_mul_Dmat, Dmat_mul_Dmat, add_comm]
 
 theorem Tmat_mul_self (a : C) : Tmat a * Tmat a = 1 := by
-  rw [Tmat_mul_Tmat, add_self_C', Tmat_zero]
+  rw [Tmat_mul_Tmat, Code.add_self_C, Tmat_zero]
 
 theorem Dmat_mul_self (δ : Cocode) : Dmat δ * Dmat δ = 1 := by
   rw [Dmat_mul_Dmat, add_self_cocode, Dmat_zero]
@@ -82,13 +77,9 @@ theorem DHstar_mul_Tg {η : Cocode} (hη : η ∈ Hstar) (μ : Fin 6 → ZMod 2)
     Dmat η * Tmat (greyC μ) = Tmat (greyC μ) * Dmat η := by
   rw [Dmat_mul_Tmat_eq, mem_Hstar_iff.1 hη μ, sgn_zero, one_smul]
 
-private theorem sum_sgn_qG_mul_aux : ∀ κ : Fin 6 → ZMod 2,
+public theorem sum_sgn_qG_mul_aux : ∀ κ : Fin 6 → ZMod 2,
     ∑ ν : Fin 6 → ZMod 2, sgn (qG ν) * sgn (qG (ν + κ)) = if κ = 0 then 64 else 0 := by
   decide +kernel
-
-theorem sum_sgn_qG_mul (κ : Fin 6 → ZMod 2) :
-    ∑ ν : Fin 6 → ZMod 2, sgn (qG ν) * sgn (qG (ν + κ)) = if κ = 0 then 64 else 0 :=
-  sum_sgn_qG_mul_aux κ
 
 theorem sum_sum_sgn_qG {V : Type*} [AddCommGroup V] [Module ℚ V]
     (X : (Fin 6 → ZMod 2) → V) :
@@ -101,7 +92,7 @@ theorem sum_sum_sgn_qG {V : Type*} [AddCommGroup V] [Module ℚ V]
     simp only [add_add_cancel_fin6]
   simp only [h1]
   rw [Finset.sum_comm]
-  simp only [← Finset.sum_smul, sum_sgn_qG_mul, ite_smul, zero_smul, Finset.sum_ite_eq',
+  simp only [← Finset.sum_smul, sum_sgn_qG_mul_aux, ite_smul, zero_smul, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
 
 theorem XiGamma_transpose : XiGammaᵀ = XiGamma := by
@@ -179,7 +170,7 @@ theorem Dg_mul_XiG (ν : Fin 6 → ZMod 2) :
   have hc : sgn (qG (μ + ν)) * sgn (qG ν) = sgn (qG μ) * sgn (bG μ ν) := by
     rw [← sgn_add, ← sgn_add, qG_add]
     congr 1
-    linear_combination qG ν * two_eq_zero'
+    linear_combination qG ν * zmod_two_two
   rw [hc]
 
 theorem Dmat_mul_XiGamma (δ : Cocode) : Dmat δ * XiGamma = XiGamma * Dmat δ := by
@@ -254,11 +245,9 @@ theorem conj_eq_of_mul_eq {X Y : Matrix SpinIdx SpinIdx ℚ} (h : X * Ximat = Xi
     Ximat⁻¹ * X * Ximat = Y := by
   rw [Matrix.mul_assoc, h, ← Matrix.mul_assoc, Ximat_inv_mul_self, Matrix.one_mul]
 
-private theorem two_ne_zero_rat : (2 : ℚ) ≠ 0 := two_ne_zero
-
 theorem trace_Tmat_mul_Dmat (a : C) (δ : Cocode) :
     trace (Tmat a * Dmat δ) = if a = 0 ∧ δ = 0 then 4096 else 0 := by
-  rw [← TDR_rat (a, δ), TDR_eq_qmatR, trace_qmatR two_ne_zero_rat]
+  rw [← TDR_rat (a, δ), TDR_eq_qmatR, trace_qmatR Spin.two_ne_zero_rat]
   simp only [sgnR_zero, one_mul]
 
 theorem trace_Tg_mul_Dg (μ ν : Fin 6 → ZMod 2) :
@@ -302,23 +291,19 @@ theorem trace_XiG : trace XiG = 512 := by
   simp only [h, Finset.sum_ite_eq', Finset.mem_univ, ite_true, smul_eq_mul]
   norm_num
 
-theorem trace_one_spin : trace (1 : Matrix SpinIdx SpinIdx ℚ) = 4096 := by
-  rw [trace_one, card_spinIdx]
-  norm_num
-
 theorem Ximat_ne_one : Ximat ≠ 1 := fun h => by
   have := trace_Ximat
-  rw [h, trace_one_spin] at this
+  rw [h, Parity.trace_one_spin] at this
   norm_num at this
 
 theorem XiGamma_ne_one : XiGamma ≠ 1 := fun h => by
   have := trace_XiGamma
-  rw [h, trace_one_spin] at this
+  rw [h, Parity.trace_one_spin] at this
   norm_num at this
 
 theorem XiG_ne_one : XiG ≠ 1 := fun h => by
   have := trace_XiG
-  rw [h, trace_one_spin] at this
+  rw [h, Parity.trace_one_spin] at this
   norm_num at this
 
 theorem orderOf_Ximat : orderOf Ximat = 3 := by

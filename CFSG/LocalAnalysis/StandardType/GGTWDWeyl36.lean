@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTWDCells36Orb
 public import CFSG.LocalAnalysis.StandardType.GGDepAThreeSurvivor
 public import CFSG.LocalAnalysis.StandardType.GGDepAThreeBasic
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -31,24 +32,6 @@ private theorem l05nDW_conjHom_eq {V : Type} [AddCommGroup V] [Module (ZMod 3) V
     (θ : V ≃ₗ[ZMod 3] GGDepAE 3 6)
     (m : Module.End (ZMod 3) (GGDepAE 3 6)) :
     l05nDW_conjHom θ m = θ.symm.toLinearMap.comp (m.comp θ.toLinearMap) := rfl
-
-private theorem l05nDW_form_apply {p N : ℕ} (f v : GGDepAE p N) :
-    ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot, smul_eq_mul]
-
-private theorem l05nDW_coe_pow {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (e : V ≃ₗ[ZMod 3] V) (n : ℕ) :
-    ((e ^ n : V ≃ₗ[ZMod 3] V) : V →ₗ[ZMod 3] V) = (e : V →ₗ[ZMod 3] V) ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, LinearEquiv.coe_toLinearMap_one, Module.End.one_eq_id]
-  | succ n ih => rw [pow_succ, pow_succ, LinearEquiv.coe_toLinearMap_mul, ih]
-
-private theorem l05nDW_linearEquiv_ext {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {e f : V ≃ₗ[ZMod 3] V}
-    (h : (e : V →ₗ[ZMod 3] V) = (f : V →ₗ[ZMod 3] V)) : e = f := by
-  apply LinearEquiv.coe_injective
-  funext v
-  exact congrArg (fun m : V →ₗ[ZMod 3] V => m v) h
 
 private theorem l05nDW_conj_mem {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (θ : V ≃ₗ[ZMod 3] GGDepAE 3 6)
@@ -268,19 +251,19 @@ private theorem l05nDW_survivor_two
     obtain ⟨c, f, hfc, hsi⟩ := hs'refl i
     refine ⟨θ.symm c, (ggDepAform f).comp θ.toLinearMap, ?_, ?_⟩
     · rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
-        l05nDW_form_apply, hfc]
+        lr7sv_form_apply, hfc]
     · intro v
       change (s i : V →ₗ[ZMod 3] V) v = v - ((ggDepAform f).comp θ.toLinearMap) v • θ.symm c
       rw [hs_conj i, l05nDW_conjHom_apply, hsi, l05nPT_refl_apply, map_sub, map_smul,
-        LinearEquiv.symm_apply_apply, LinearMap.comp_apply, l05nDW_form_apply]
+        LinearEquiv.symm_apply_apply, LinearMap.comp_apply, lr7sv_form_apply]
       rfl
   have hrel : ∀ i j, (s i * s j) ^ (CoxeterMatrix.E₆ i j) = 1 := by
     intro i j
     have hpow : LinearEquiv.toLinearMap ((s i * s j : V ≃ₗ[ZMod 3] V) ^
         (CoxeterMatrix.E₆ i j)) = 1 := by
-      rw [l05nDW_coe_pow, LinearEquiv.coe_toLinearMap_mul, hs_conj i, hs_conj j, ← map_mul,
+      rw [lr7sv_coe_pow, LinearEquiv.coe_toLinearMap_mul, hs_conj i, hs_conj j, ← map_mul,
         ← map_pow, hrel' i j, map_one]
-    exact l05nDW_linearEquiv_ext hpow
+    exact lr7sv_linearEquiv_ext hpow
   have hgen_s : ∀ z ∈ Set.range s', ∃ g ∈ Subgroup.closure (Set.range s),
       (g : V →ₗ[ZMod 3] V) = l05nDW_conjHom θ z := by
     rintro z ⟨i, rfl⟩
@@ -303,7 +286,7 @@ private theorem l05nDW_survivor_two
         obtain ⟨g', hg'mem, hg'eq⟩ := l05nDW_conj_mem (θ := θ) (S := Set.range s')
           (T := Set.range s) hgen_s (ggDepARefl (θ ha1) αa1') (hgen'mem _ hz0)
         have hgr : g' = ra1 := by
-          apply l05nDW_linearEquiv_ext
+          apply lr7sv_linearEquiv_ext
           rw [hg'eq, hconj_a1]
         rw [hg, ← hgr]
         exact hg'mem
@@ -311,7 +294,7 @@ private theorem l05nDW_survivor_two
         obtain ⟨g', hg'mem, hg'eq⟩ := l05nDW_conj_mem (θ := θ) (S := Set.range s')
           (T := Set.range s) hgen_s (ggDepARefl (θ ha2) αa2') (hgen'mem _ hz0)
         have hgr : g' = ra2 := by
-          apply l05nDW_linearEquiv_ext
+          apply lr7sv_linearEquiv_ext
           rw [hg'eq, hconj_a2]
         rw [hg, ← hgr]
         exact hg'mem

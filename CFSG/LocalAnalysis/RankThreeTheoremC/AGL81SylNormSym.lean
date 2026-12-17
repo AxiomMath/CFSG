@@ -35,7 +35,7 @@ theorem mulAut_perm_eq_one_of_wSup {n : ℕ} (h2 : CFSG.pCore 2 (Perm (Fin n)) =
       ·
         obtain rfl : n = 3 := by omega
         have htop : (⊤ : Subgroup (Perm (Fin 3))) ≤ wSup (Perm (Fin 3)) :=
-          le_wSup_of_normal_of_mulEquiv (N := ⊤) inferInstance Subgroup.topEquiv
+          le_wSup_of_normal_symThree (T := ⊤) inferInstance Subgroup.topEquiv
         have hWeq : wSup (Perm (Fin 3)) = ⊤ := le_antisymm le_top htop
         have hUi : ¬ 2 ∣ S.index := by
           rw [← Subgroup.relIndex_top_right S, ← hWeq]
@@ -52,7 +52,7 @@ theorem mulAut_perm_eq_one_of_wSup {n : ℕ} (h2 : CFSG.pCore 2 (Perm (Fin n)) =
             le_wSup_of_normal_of_isQuasisimple inferInstance
               ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
                 ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mpr
-                  (CFSG.CGT.PushingUpLit.BHS.isQuasisimple_alternatingGroup hn5')))
+                  (UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup hn5')))
           have hU2 : IsPGroup 2 ↥(S ⊓ alternatingGroup (Fin n)) := IsPGroup.to_inf_left hS
           have hSN : S ≤ Subgroup.normalizer (alternatingGroup (Fin n) : Set (Perm (Fin n))) := by
             rw [Subgroup.normalizer_eq_top]

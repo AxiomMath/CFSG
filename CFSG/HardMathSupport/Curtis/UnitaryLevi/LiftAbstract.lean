@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.LiftAct
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockCentGlue
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -31,37 +35,10 @@ variable {G Y : Type*} [Group G] [Group Y]
     rintro a ⟨p, hp, ha⟩
     exact ⟨p⁻¹, E.inv_mem hp, act_inv (hE hp) ha⟩
 
-theorem commutator_le_self' (H : Subgroup Y) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
-theorem exists_mul_of_mem_sup_of_commute {s t : Subgroup Y}
-    (hc : ∀ a ∈ s, ∀ b ∈ t, a * b = b * a) {x : Y} (hx : x ∈ s ⊔ t) :
-    ∃ a ∈ s, ∃ b ∈ t, a * b = x := by
-  let T : Subgroup Y :=
-    { carrier := {x | ∃ a ∈ s, ∃ b ∈ t, a * b = x}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', s.mul_mem ha ha', b * b', t.mul_mem hb hb', ?_⟩
-        have := hc a' ha' b hb
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [this]
-          _ = _ := by group
-      one_mem' := ⟨1, s.one_mem, 1, t.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, s.inv_mem ha, b⁻¹, t.inv_mem hb, ?_⟩
-        have := hc a ha b hb
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = _ := by rw [← this] }
-  have : s ⊔ t ≤ T := sup_le (fun a ha => ⟨a, ha, 1, t.one_mem, by simp⟩)
-    (fun b hb => ⟨1, s.one_mem, b, hb, by simp⟩)
-  exact this hx
-
 theorem exists_act_of_mem {Lb Pb D : Subgroup Y} (hPL : Pb ≤ Lb)
     (hDle : D ≤ Pb ⊔ Subgroup.centralizer (Lb : Set Y)) {y : Y} (hy : y ∈ D) :
     ∃ p ∈ Pb, Act Lb y p := by
-  obtain ⟨p, hp, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨p, hp, c, hc, rfl⟩ := mem_sup_of_comm
     (fun a ha b hb => (Subgroup.mem_centralizer_iff.1 hb a (hPL ha))) (hDle hy)
   refine ⟨p, hp, fun l hl => ?_⟩
   have h1 : l * c = c * l := Subgroup.mem_centralizer_iff.1 hc l hl
@@ -73,7 +50,7 @@ theorem exists_mem_commutator_actD {Lb Pb D : Subgroup Y} (hPL : Pb ≤ Lb) (hDp
     ∃ p' ∈ ⁅actD Lb Pb D hPL, actD Lb Pb D hPL⁆, p⁻¹ * p' ∈ ZL Lb := by
   obtain ⟨hpP, y, hy, hya⟩ := hp
   have hle : ⁅actD Lb Pb D hPL, actD Lb Pb D hPL⁆ ≤ Lb :=
-    (commutator_le_self' _).trans (fun q hq => hPL hq.1)
+    (Subgroup.commutator_le_self _).trans (fun q hq => hPL hq.1)
   have hsub : ⁅D, D⁆ ≤ actSub Lb ⁅actD Lb Pb D hPL, actD Lb Pb D hPL⁆ hle := by
     refine Subgroup.commutator_le.2 fun a ha b hb => ?_
     obtain ⟨pa, hpa, haa⟩ := exists_act_of_mem hPL hDle ha
@@ -89,7 +66,7 @@ theorem exists_mem_commutator_actD {Lb Pb D : Subgroup Y} (hPL : Pb ≤ Lb) (hDp
 
 theorem commutator_perfect_of_le_sup_center (H : Subgroup G)
     (h : H ≤ ⁅H, H⁆ ⊔ Subgroup.center G) : ⁅⁅H, H⁆, ⁅H, H⁆⁆ = ⁅H, H⁆ := by
-  refine le_antisymm (commutator_le_self' _) ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) ?_
   refine Subgroup.commutator_le.2 fun a ha b hb => ?_
   obtain ⟨n, hn, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (h ha)
   obtain ⟨n', hn', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (h hb)
@@ -104,24 +81,6 @@ theorem commutator_perfect_of_le_sup_center (H : Subgroup G)
       _ = ⁅n, n'⁆ := by rw [cz', commutatorElement_def]
   rw [e]
   exact Subgroup.commutator_mem_commutator hn hn'
-
-theorem commutator_mul_central {p q c c' : Y} (hcq : c * q = q * c)
-    (hc'p : c' * p = p * c') (hcc : c * c' = c' * c) :
-    ⁅p * c, q * c'⁆ = ⁅p, q⁆ := by
-  have h1 : c * (q * c') * c⁻¹ = q * c' := by
-    have : c * (q * c') = (q * c') * c := by
-      rw [← mul_assoc, hcq, mul_assoc, mul_assoc, hcc]
-    rw [this]; group
-  have h2 : c' * p⁻¹ * c'⁻¹ = p⁻¹ := by
-    have : c' * p⁻¹ = p⁻¹ * c' := by
-      have := congrArg (fun t => p⁻¹ * t * p⁻¹) hc'p
-      simp only [mul_assoc, inv_mul_cancel_left] at this
-      simpa [mul_assoc] using this.symm
-    rw [this]; group
-  calc ⁅p * c, q * c'⁆ = p * (c * (q * c') * c⁻¹) * p⁻¹ * (q * c')⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = p * q * (c' * p⁻¹ * c'⁻¹) * q⁻¹ := by rw [h1]; group
-    _ = ⁅p, q⁆ := by rw [h2, commutatorElement_def]
 
 theorem exists_lifted_abstract [Finite G] [Finite Y] (ρ : G →* Y) {Lb Pb D : Subgroup Y} {x : Y}
     (hPL : Pb ≤ Lb) (hρL : ∀ g, ρ g ∈ Lb) (hsurj : ∀ l ∈ Lb, ∃ g, ρ g = l)
@@ -167,7 +126,7 @@ theorem exists_lifted_abstract [Finite G] [Finite Y] (ρ : G →* Y) {Lb Pb D : 
     simpa using this
   have hperf : ⁅⁅Dt₁, Dt₁⁆, ⁅Dt₁, Dt₁⁆⁆ = ⁅Dt₁, Dt₁⁆ := commutator_perfect_of_le_sup_center _ hDt1
   set Dt : Subgroup G := ⁅Dt₁, Dt₁⁆ with hDt
-  have hDtD1 : Dt ≤ Dt₁ := commutator_le_self' _
+  have hDtD1 : Dt ≤ Dt₁ := Subgroup.commutator_le_self _
   obtain ⟨p, hpP, hxp⟩ := exists_act_of_mem hPL hDle hx
   have hpD1 : p ∈ D₁ := ⟨hpP, x, hx, hxp⟩
   obtain ⟨g0, hg0⟩ := hsurj p (hPL hpP)
@@ -295,7 +254,7 @@ theorem exists_lifted_abstract [Finite G] [Finite Y] (ρ : G →* Y) {Lb Pb D : 
       have hcomm : u * ρ ⁅a, b⁆ * u⁻¹ = ρ ⁅a, b⁆ := by
         have : u * ρ ⁅a, b⁆ * u⁻¹ = ⁅u * ρ a * u⁻¹, u * ρ b * u⁻¹⁆ := by
           rw [map_commutatorElement]; simp only [commutatorElement_def]; group
-        rw [this, ea, eb, commutator_mul_central (hcaL _ (hρL b)).symm
+        rw [this, ea, eb, comm_mul_comm (hcaL _ (hρL b)).symm
           (hcbL _ (hρL a)).symm (hcbL _ hca), map_commutatorElement]
       calc u * ρ ⁅a, b⁆ = (u * ρ ⁅a, b⁆ * u⁻¹) * u := by group
         _ = ρ ⁅a, b⁆ * u := by rw [hcomm]

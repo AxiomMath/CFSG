@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOD4FamDefs
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.Quasithin.SteinbergBSClifford
 import all CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -203,11 +204,6 @@ private lemma comap_inv_toMonoidHom_eq_map {X : Type*} [Group X] (α : MulAut X)
   · rintro ⟨q, hq, rfl⟩
     simpa using hq
 
-private lemma mulAut_smul_subgroup {X : Type*} [Group X] (α : MulAut X) (H : Subgroup X) :
-    α • H = H.map α.toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
-
 private lemma setStab_eq_comap_of_map_ambient {H₁ H₂ : Type*} [Group H₁] [Group H₂]
     {V₁ V₂ : Type*} (σ₁ : H₁ →* Equiv.Perm V₁) (σ₂ : H₂ →* Equiv.Perm V₂)
     (S₁ : Set V₁) (S₂ : Set V₂) (ψ : H₁ →* H₂) (E : V₁ → V₂)
@@ -324,7 +320,7 @@ private lemma modFamily_map_eq_smul [Finite G] {g : G}
       (L.normalizerMonoidHom ⟨g, hg⟩) • modFamily ρ L S
     rw [hstab T]
     refine Set.mem_smul_set.mpr ⟨_, ⟨Sylow.mapSurjective hψ T, rfl⟩, ?_⟩
-    rw [mulAut_smul_subgroup, hcomap]
+    rw [mulAut_smul_eq_map, hcomap]
   · rintro ⟨Q, ⟨T, rfl⟩, rfl⟩
     obtain ⟨T₁, hT₁⟩ := Sylow.mapSurjective_surjective hψ 2 T
     refine ⟨T₁, ?_⟩
@@ -332,7 +328,7 @@ private lemma modFamily_map_eq_smul [Finite G] {g : G}
       fixSet (permRep ρ L) (T₁ : Subgroup L)) =
       (L.normalizerMonoidHom ⟨g, hg⟩) •
         setStab (permRep ρ L) ((S : Set W) ∩ fixSet (permRep ρ L) (T : Subgroup L))
-    rw [hstab T₁, hT₁, mulAut_smul_subgroup, hcomap]
+    rw [hstab T₁, hT₁, mulAut_smul_eq_map, hcomap]
 
 theorem famBar_map [Finite G] {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
     (S : Submodule (ZMod 2) W) :
@@ -350,7 +346,7 @@ theorem famBar_map [Finite G] {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G
       (actionOnQuot L ⟨g, hg⟩) •
         Subgroup.map (QuotientGroup.mk' (Subgroup.center L)) H := by
     intro H
-    rw [mulAut_smul_subgroup, mulAut_smul_subgroup, Subgroup.map_map, Subgroup.map_map, hmk]
+    rw [mulAut_smul_eq_map, mulAut_smul_eq_map, Subgroup.map_map, Subgroup.map_map, hmk]
   rw [famBar, famBar, hmod]
   ext R
   constructor

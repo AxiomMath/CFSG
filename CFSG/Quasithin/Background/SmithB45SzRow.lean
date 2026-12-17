@@ -86,7 +86,7 @@ theorem fixV_rootImage (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     fixV (rootImage a K) =
       fixV (Subgroup.zpowers (natAut (suzukiGroup a K) (suzukiSElt a K 0 1))) := by
   ext x
-  rw [mem_fixV_rootImage_iff hK, mem_fixV_zpowers_iff]
+  rw [mem_fixV_rootImage_iff hK, mem_fixV_zpowers_iff_apply]
   constructor
   · rintro ⟨h0, h1⟩
     apply Multiplicative.toAdd.injective
@@ -113,7 +113,7 @@ theorem rk_rootImage (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     rk ↥(rootImage a K) = 2 * a + 1 := by
   unfold rk rootImage
   rw [Subgroup.card_map_of_injective (natAut_injective _),
-    CFSG.QuasithinUnique.Setup.Family.card_suzukiZ0 hK, Nat.padicValNat_def,
+    ShultStronglyClosedTI.SuzukiModel.card_suzukiZ0 hK, Nat.padicValNat_def,
     Nat.multiplicity_prime_pow]
 
 theorem isElemAbelian2_rootImage

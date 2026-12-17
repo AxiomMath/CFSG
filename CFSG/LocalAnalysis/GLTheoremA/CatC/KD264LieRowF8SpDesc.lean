@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreTransfer
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SpBlocks
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8LnLift
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSpRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -17,21 +19,6 @@ open CFSG.Open CFSG.ComponentClassification.OuterAutomorphisms CFSG.HardMathSupp
   CFSG.RankThree.CASymplecticSubfield CFSG.LocalAnalysis.GLTheoremA.KD264Lie.F8Ln
   CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Sp CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Transfer
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag CFSG.ComponentClassification.UnbalancedCatalog
-
-theorem charP_two_of_card_eight {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  obtain ⟨p, hchar, n, hp, hcard⟩ := FiniteField.card' K
-  have hpn : p ^ (n : ℕ) = 2 ^ 3 := by
-    rw [← hcard, ← Nat.card_eq_fintype_card, hK]
-    norm_num
-  have hp2 : p = 2 := by
-    have hdvd : p ∣ 2 ^ 3 := by
-      rw [← hpn]
-      exact dvd_pow_self p (PNat.ne_zero n)
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  exact hchar
 
 noncomputable def spFieldEquiv {F : Type} [Field F] (e : F ≃+* ZMod 2) (n : ℕ) :
     StatedSp n F ≃* StatedSp n (ZMod 2) :=
@@ -47,7 +34,7 @@ variable {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 theorem sp_quot_cyclic (hn : 3 ≤ n) :
     IsCyclic (MulAut (StatedProj (StatedSp n K)) ⧸ inner (StatedProj (StatedSp n K))) := by
   have : (inner (StatedProj (StatedSp n K))).Normal := inner_normal _
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   have hsurj : Function.Surjective
       ((QuotientGroup.mk' (inner (StatedProj (StatedSp n K)))).comp (fieldAut n K)) := by
     intro q
@@ -104,7 +91,7 @@ section Descent
 theorem exists_descent_sp {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     (b : MulAut (StatedProj (StatedSp n K))) (hb3 : b ^ 3 = 1)
     (hbout : b ∉ inner (StatedProj (StatedSp n K))) :
-    ∃ ι : ↥(LinearMap.BilinForm.isometryGroup (stdForm n)) →* StatedProj (StatedSp n K),
+    ∃ ι : ↥(LinearMap.isometryGroup (stdForm n)) →* StatedProj (StatedSp n K),
       Function.Injective ι ∧ (∀ v, b (ι v) = ι v) ∧ (∀ x, b x = x → x ∈ ι.range) := by
   classical
   have hchar : CharP K 2 := charP_two_of_card_eight hK
@@ -140,7 +127,7 @@ theorem exists_descent_sp {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Finite 
   obtain ⟨stdIso⟩ := exists_stdIso n
   have : NeZero n := ⟨by omega⟩
   let φ : StatedSp n (descentField σ) ≃* StatedSp n (ZMod 2) := spFieldEquiv e₀ n
-  let ι₁ : ↥(LinearMap.BilinForm.isometryGroup (stdForm n)) →* StatedProj (StatedSp n K) :=
+  let ι₁ : ↥(LinearMap.isometryGroup (stdForm n)) →* StatedProj (StatedSp n K) :=
     (subfieldSpProj n (descentField σ)).comp ((proj n (descentField σ)).comp
       (φ.symm.toMonoidHom.comp stdIso.symm.toMonoidHom))
   have hproj_inj : Function.Injective (proj n (descentField σ)) := by

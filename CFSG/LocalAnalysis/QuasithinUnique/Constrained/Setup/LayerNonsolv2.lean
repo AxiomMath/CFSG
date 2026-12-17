@@ -31,7 +31,7 @@ theorem offender_centralizes_core {H M : Subgroup (V ≃ₗ[k] V)} (hMH : M ≤ 
     (kerIn_subgroupOf_top M H).symm
   have hFnorm : ((kerIn M H).subgroupOf H).Normal := by
     rw [hsub]
-    exact kerIn_top_normal _
+    exact MinParabolic.instNormalKerIn _
   have e : ↥((kerIn M H).subgroupOf H) ≃* ↥(kerIn M H) := Subgroup.subgroupOfEquivOfLe hFH
   have : Group.IsNilpotent ↥(kerIn M H) := by
     refine (Group.isNilpotent_congr e).1 ?_

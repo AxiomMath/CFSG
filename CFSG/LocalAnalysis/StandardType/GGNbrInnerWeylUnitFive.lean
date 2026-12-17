@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylUnitaryCover
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreU
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHyperbolic
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -32,16 +33,6 @@ theorem ggSCNoLine_of_scWeylIrred {p r : ℕ} {R : Type} [Group R] (hp : p.Prime
       calc p = p ^ 1 := (pow_one p).symm
         _ < p ^ 3 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
     exact absurd h1 (not_le.mpr h2)
-
-theorem ggNbrCenter_eq_bot_of_simple_of_exists_noncomm {R : Type} [Group R] (hs : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    exfalso
-    apply hab
-    have ha : a ∈ Subgroup.center R := by rw [h]; trivial
-    exact (Subgroup.mem_center_iff.mp ha b).symm
 
 section Cover
 
@@ -110,7 +101,7 @@ theorem largeEvenLabelAll_noLine_unitFive {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   obtain ⟨K, i1, i2, hK, hQ'⟩ := hQ
   refine ⟨K, i1, i2, hK, hQ', fun hs hna => ⟨0, Or.inr rfl, ?_⟩⟩
-  have hZ := ggNbrCenter_eq_bot_of_simple_of_exists_noncomm hs hna
+  have hZ := center_eq_bot_of_simple' hs hna
   have hd6 : ((5 + 1 : ℕ), n) ≠ (6, 1) := fun he => by
     have h1 : n = 1 := congrArg Prod.snd he
     subst h1

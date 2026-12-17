@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22R82Four
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229KThin
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SlotsFourAssembly
 public import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBA6
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -25,7 +26,7 @@ theorem r8107_dataOfSetup4
     (r76Sig_dataOfSetup4 PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
       (PartOne.Section7.StronglyEmbeddedThree_of_KIB
         CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
           CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
           PartOne.Section7.KIB3Small_holds))

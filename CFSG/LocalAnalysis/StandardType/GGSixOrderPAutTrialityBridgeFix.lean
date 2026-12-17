@@ -9,6 +9,8 @@ public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -23,35 +25,9 @@ set_option linter.unusedSectionVars false
 
 section Groups
 
-theorem commutator_eq_top_of_simple {S : Type*} [Group S] (hs : IsSimpleGroup S)
-    (hnc : ∃ a b : S, a * b ≠ b * a) : commutator S = ⊤ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hm : ⁅a, b⁆ ∈ commutator S := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-    exact hab hm
-  · exact h
-
 theorem isQuasisimple_of_simple_noncomm {S : Type*} [Group S] (hs : IsSimpleGroup S)
     (hnc : ∃ a b : S, a * b ≠ b * a) : CFSG.Assembly.IsQuasisimple S :=
-  OrdPTriLayer.isQuasisimple_of_simple_perfect hs (commutator_eq_top_of_simple hs hnc)
-
-theorem isQuasisimple_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hG : CFSG.IsQuasisimple G) : CFSG.IsQuasisimple H := by
-  refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective (φ := e.toMonoidHom) hG
-    e.surjective ?_
-  obtain ⟨-, -, a, b, hab⟩ := hG
-  by_contra h
-  push Not at h
-  apply hab
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective _ a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ b
-  have hx : x = 1 := e.injective (by simpa using h x)
-  have hy : y = 1 := e.injective (by simpa using h y)
-  simp [hx, hy]
+  OrdPTriLayer.isQuasisimple_of_simple_perfect hs (ssexc_commutator_eq_top_of_simple hs hnc)
 
 end Groups
 
@@ -87,7 +63,7 @@ theorem exists_frob_of_orderOf_three (σ : K ≃+* K) (hσ : orderOf σ = 3) :
     | succ m ih => rw [Function.iterate_succ_apply', ih, hφ, ← pow_mul, ← pow_succ]
   have hTpow : ∀ (r : ℕ) (c : K), (T ^ r) c = c ^ ((2 ^ d) ^ r) := by
     intro r c
-    rw [hTdef, ← pow_mul, CFSG.LieType.Chevalley.ringEquiv_pow_apply, hit, pow_mul]
+    rw [hTdef, ← pow_mul, ringAut_pow_apply, hit, pow_mul]
   have hTord : orderOf T = 3 := by
     rw [hTdef, orderOf_pow' φ (by omega), hφord, Nat.gcd_eq_right ⟨3, hd3.symm⟩, ← hd3,
       Nat.mul_div_cancel_left _ (by omega)]
@@ -167,7 +143,7 @@ theorem ggD4GraphFixQuasisimpleInput_holds : GGD4GraphFixQuasisimpleInput := by
     ((MulEquiv.subgroupCongr (congrArg ggFix hθ)).trans (ggFixEquiv (K := K) 1)).trans
       (CFSG.RankThree.PartTwo.KFacts.d4FixedG2Equiv K h2)
   exact (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
-    (isQuasisimple_of_mulEquiv e.symm hG2)
+    (LocalCores.isQuasisimple_of_mulEquiv e.symm hG2)
 
 theorem ggD4GraphFieldFixQuasisimpleInput_holds : GGD4GraphFieldFixQuasisimpleInput := by
   intro K _ _ _ σ hσ

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpSplit
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSkewE
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,13 +63,13 @@ theorem nonsplitSelf_core {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
     intro v c
     rw [mem_spCent, coe_symSp, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul,
       Matrix.mul_smul, Matrix.smul_mul, symN_commute hJA hAA v]
-  have hoddy := odd_orderOf_of_mem hRodd hy
+  have hoddy := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hyt := hRi y hy
   obtain ⟨D, τ, rfl⟩ := CatalogueBSymplecticRepresentation.automorphism_standard hK hr y
   have hfix : ∀ g ∈ spCent r K A, (conjAut r K D * fieldAut r K τ) (proj r K g) = proj r K g :=
     fun g hg => fix_of_spCent hinj hRodd hRi hRc rfl le_rfl
       (fun f hf q hq' => mul_mem (mul_mem hf hq') (inv_mem hf)) hq hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple hq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
   set Dm := ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hDm
   have key : ∀ v : Fin r ⊕ Fin r → K, v ≠ 0 → τ = 1 ∧
       Dm * symN (M *ᵥ v) v = symN (M *ᵥ v) v * Dm := by
@@ -160,12 +163,12 @@ theorem skewNs_core {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1
         Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) = d • 1 := skewNs_mul_self d
   obtain ⟨L, hLF, hLn, hLq, hLp⟩ := exists_unitary_component hℓ hℓ2 hf hKc hr hrq
     (skewNsGsp_ne_scalar (by omega) hd0) hd hAA (skewNs_similitude d)
-  have hoddy := odd_orderOf_of_mem hRodd hy
+  have hoddy := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hyt := hRi y hy
   obtain ⟨D, τ, rfl⟩ := CatalogueBSymplecticRepresentation.automorphism_standard hK hr y
   have hfix : ∀ g ∈ L, (conjAut r K D * fieldAut r K τ) (proj r K g) = proj r K g :=
     fun g hg => fix_of_spCent hinj hRodd hRi hRc rfl hLF hLn hLq hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple hLq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq
   obtain ⟨a, b, hab⟩ := exists_norm_neg_one hcard hd0
   have hab' : (-a) ^ 2 - d * (-b) ^ 2 = -1 := by linear_combination hab
   set Dm := ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hDm

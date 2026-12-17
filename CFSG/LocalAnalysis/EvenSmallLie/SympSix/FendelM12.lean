@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.FendelLocal
 public import CFSG.GH74.M12.HypT2
 import CFSG.LocalAnalysis.ComponentClassification.M12CoverLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,9 +42,9 @@ theorem cj_central_involution
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set P' : Subgroup G12 := P.map CJ.subtype with hP'
   have hcard : Nat.card P' = 2 ^ (Nat.card G12).factorization 2 := by
-    rw [hP', card_map_of_injective CJ.subtype_injective, hP, card_G12, factorization_95040]
+    rw [hP', card_map_of_injective CJ.subtype_injective, hP, card_G12, EvenSporadicStandard.Co3Std.CentT.factorization_95040_two]
     norm_num
-  obtain ⟨g, hg⟩ := exists_conj_sylow_iff bfSylow (Sylow.ofCard P' hcard)
+  obtain ⟨g, hg⟩ := exists_conj_sylow bfSylow (Sylow.ofCard P' hcard)
   rw [Sylow.coe_ofCard, coe_bfSylow] at hg
   have hJP : zJ ∈ P := by
     have hn : (zpowers zJ).Normal := by
@@ -215,7 +218,7 @@ theorem mem_zpowers_fendelT1 {C0 : Type*} [Group C0] {z a t0 : C0}
     exact fendel_orderOf_t1 θ hD
   constructor
   · intro hh
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two ho hh with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ho hh with rfl | rfl
     · exact Or.inl rfl
     · exact Or.inr rfl
   · rintro (h1 | h1)
@@ -330,7 +333,7 @@ theorem fendel_bar_isConj [Finite C0] [Finite G] (hG : IsSimpleGroup G)
     IsConj (fendelSbar θ t0) (QuotientGroup.mk (fendelToH θ t0 y) : FendelHbar θ t0) := by
   have hyo : orderOf (y : C0) = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hya
-    rw [← hc, fendel_orderOf_conj, hD.orderOf_a]
+    rw [← hc, Monster.GMS.orderOf_conj_aux, hD.orderOf_a]
   have hys : IsConj s (θ y : G) := (fendel_fusion θ hG hD hθ y hyo).2 (Or.inr hya)
   have hyt : (θ y : G) * θ t0 = θ t0 * θ y :=
     (fendel_comm_iff θ _ _).2 (mem_centralizer_singleton_iff.1 y.2)
@@ -458,7 +461,7 @@ theorem fendel_hbar_simple
     have hzp : IsPGroup 2 (zpowers (n0 : FendelHbar θ t0)) :=
       (isPGroup_zpowers_iff _).2 ⟨1, by rw [Subgroup.orderOf_coe, hn0, pow_one]⟩
     obtain ⟨Q, hQ⟩ := hzp.exists_le_sylow
-    obtain ⟨g, hg⟩ := exists_conj_sylow_iff Pb Q
+    obtain ⟨g, hg⟩ := exists_conj_sylow Pb Q
     have hn1P : g⁻¹ * (n0 : FendelHbar θ t0) * g ∈ (Pb : Subgroup _) :=
       (hg _).1 (hQ (mem_zpowers _))
     have hn1N : g⁻¹ * (n0 : FendelHbar θ t0) * g ∈ N := by
@@ -498,7 +501,7 @@ theorem fendel_hbar_simple
     have hxo : orderOf (((x : (Pb : Subgroup (FendelHbar θ t0))) : FendelHbar θ t0)) = 2 := by
       rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hx]
     have hxs := fendel_pbar_central θ hD hθ hM Pb hPbX (x : (Pb : Subgroup (FendelHbar θ t0))).2 hxc
-      (fendel_mul_self_eq_one hxo) (fendel_ne_one hxo)
+      (mul_self_of_orderOf_eq_two hxo) (fendel_ne_one hxo)
     have hsbN : fendelSbar θ t0 ∈ N := hxs ▸ hxN
     have hXN : X ≤ N := by
       obtain ⟨Y, hYa, hYc⟩ := hM.gens
@@ -538,8 +541,8 @@ theorem fendel_hbar_simple
           _ = g * (fendelSbar θ t0 * (g⁻¹ * w * g)) * g⁻¹ := by rw [h3]
           _ = (g * fendelSbar θ t0 * g⁻¹) * w := by group
       have h3 : orderOf (g * fendelSbar θ t0 * g⁻¹) = 2 := by
-        rw [fendel_orderOf_conj, orderOf_fendelSbar θ hD hθ]
-      have h4 := fendel_pbar_central θ hD hθ hM Pb hPbX h1 h2 (fendel_mul_self_eq_one h3)
+        rw [Monster.GMS.orderOf_conj_aux, orderOf_fendelSbar θ hD hθ]
+      have h4 := fendel_pbar_central θ hD hθ hM Pb hPbX h1 h2 (mul_self_of_orderOf_eq_two h3)
         (fendel_ne_one h3)
       rw [mul_inv_eq_iff_eq_mul] at h4
       exact h4
@@ -703,7 +706,7 @@ theorem fendel_H_split
     exact ⟨r, hr, hrp⟩
   have hall : ∀ w : H, orderOf (π w) = 2 → orderOf w = 2 := by
     intro w hw
-    have hw2 : π (w * w) = 1 := by rw [map_mul, fendel_mul_self_eq_one hw]
+    have hw2 : π (w * w) = 1 := by rw [map_mul, mul_self_of_orderOf_eq_two hw]
     have hw1 : w ≠ 1 := fun h => fendel_ne_one hw (by rw [h, map_one])
     rcases (hπ1 _).1 hw2 with h | h
     · exact orderOf_eq_prime (by rw [pow_two]; exact Subtype.ext h) hw1
@@ -718,7 +721,7 @@ theorem fendel_H_split
           (show orderOf w ∣ 2 ^ 2 from orderOf_dvd_of_pow_eq_one hw4)
         exact ⟨k, hk⟩
       obtain ⟨Q, hQ⟩ := hwp.exists_le_sylow
-      obtain ⟨g, hg⟩ := exists_conj_sylow_iff P Q
+      obtain ⟨g, hg⟩ := exists_conj_sylow P Q
       obtain ⟨r, hrR, hr⟩ := hPθ _ ((hg w).1 (hQ (mem_zpowers w)))
       have hrr : (θ (r * r) : G) = θ t0 := by
         rw [fendel_mul, hr]

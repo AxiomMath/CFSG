@@ -64,8 +64,8 @@ theorem obl11_1_2StarZL2_of (hNF : NatFixedFacts) (h1102 : Stmt11_0_2) : Obl11_1
     have h2 : IsPGroup 2 ↥(T.subgroupOf (Subgroup.normalizer (fsuV T I : Set G))) :=
       h.sylow.1.of_equiv (Subgroup.subgroupOfEquivOfLe hTV).symm
     exact h2.map _
-  have hPR : autOn (T ⊓ L) (fsuV T I) ≤ autOn T (fsuV T I) := autOn_mono inf_le_left
-  have hRN := autOn_le_normalizer (V := fsuV T I) h.hyp.normal
+  have hPR : autOn (T ⊓ L) (fsuV T I) ≤ autOn T (fsuV T I) := SmithC27.autOn_mono' inf_le_left
+  have hRN := L1296.autOn_le_normalizer (V := fsuV T I) h.hyp.normal
   have hZ : ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf (fsuV T I),
       ∀ g ∈ autOn L (fsuV T I), g z = z := by
     rintro z hz _ ⟨⟨x, hx⟩, hxL, rfl⟩

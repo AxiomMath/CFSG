@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeAux
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

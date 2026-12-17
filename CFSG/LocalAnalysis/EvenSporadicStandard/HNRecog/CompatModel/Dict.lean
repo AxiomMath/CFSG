@@ -20,7 +20,7 @@ structure VertexIso {G : Type} [Group G] (d z : G) (Ψ : ↥(Gx d) ≃* ↥P1408
 theorem isConj_iff_of_isConj {H H' : Type} [Group H] [Group H'] (Ψ : H ≃* H') {x : H} {p : H'}
     (hp : IsConj p (Ψ x)) {t : H} : IsConj x t ↔ IsConj p (Ψ t) :=
   ⟨fun h => hp.trans (TwoHSData.isConj_map_mulEquiv Ψ h),
-    fun h => TwoHSData.isConj_of_map_mulEquiv Ψ (hp.symm.trans h)⟩
+    fun h => isConj_of_equiv Ψ (hp.symm.trans h)⟩
 
 theorem VertexIso.isConj_a_iff {G : Type} [Group G] {a z d : G} {Ψ : ↥(Gx d) ≃* ↥P1408}
     (hΨ : VertexIso d z Ψ) (hd : IsConj a d) (t : ↥(Gx d)) : IsConj a (t : G) ↔ In2A (Ψ t) :=

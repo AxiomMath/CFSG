@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviFam
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutRadical
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -92,50 +96,18 @@ theorem inf_eq_bot_of_commutes_of_card_six {L₁ L₂ : Subgroup G} (h6 : Nat.ca
   exact Subgroup.mem_bot.mpr (eq_one_of_central_of_card_six h6 hnc hz₁ fun l hl =>
     (hc l hl z hz₂).symm)
 
-theorem le_normalizer_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ Subgroup.normalizer (A : Set G) := fun b hb =>
-  Subgroup.mem_normalizer_fintype fun a ha => by
-    rw [← h a ha b hb, mul_inv_cancel_right]
-    exact ha
-
-omit [Finite G] in
-theorem le_normalizer_sup_of {A B X : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun x hx => by
-    rw [Subgroup.map_sup]
-    exact sup_le_sup (Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hx)).le
-      (Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hx)).le
-
-omit [Finite G] in
-theorem commute_sup_of {A B C : Subgroup G} (hA : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    (hB : ∀ b ∈ B, ∀ c ∈ C, b * c = c * b) : ∀ x ∈ A ⊔ B, ∀ c ∈ C, x * c = c * x := by
-  have hle : A ⊔ B ≤ Subgroup.centralizer (C : Set G) :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_iff.mpr fun c hc => (hA a ha c hc).symm)
-      (fun b hb => Subgroup.mem_centralizer_iff.mpr fun c hc => (hB b hb c hc).symm)
-  intro x hx c hc
-  exact (Subgroup.mem_centralizer_iff.mp (hle hx) c hc).symm
-
-theorem card_sup_le_mul {A B : Subgroup G} (h : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) ≤ Nat.card A * Nat.card B := by
-  have hc := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer h
-  have hpos : 0 < Nat.card (A ⊓ B : Subgroup G) := Nat.card_pos
-  calc Nat.card (A ⊔ B : Subgroup G) ≤ Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) :=
-        Nat.le_mul_of_pos_right _ hpos
-    _ = Nat.card A * Nat.card B := hc
-
 theorem card_sup_sup_of_commutes_of_card_six {L₁ L₂ L₃ : Subgroup G}
     (h₁ : Nat.card L₁ = 6) (h₂ : Nat.card L₂ = 6) (h₃ : Nat.card L₃ = 6)
     (hnc₁ : ∃ a ∈ L₁, ∃ b ∈ L₁, a * b ≠ b * a) (hnc₃ : ∃ a ∈ L₃, ∃ b ∈ L₃, a * b ≠ b * a)
     (h12 : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (h13 : ∀ a ∈ L₁, ∀ c ∈ L₃, a * c = c * a)
     (h23 : ∀ b ∈ L₂, ∀ c ∈ L₃, b * c = c * b) :
     Nat.card (L₁ ⊔ L₂ ⊔ L₃ : Subgroup G) = 216 := by
-  have c12 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
-    (le_normalizer_of_commute h12)
+  have c12 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (le_normalizer_of_commute' h12)
   rw [inf_eq_bot_of_commutes_of_card_six h₁ hnc₁ h12, Subgroup.card_bot, mul_one, h₁, h₂] at c12
-  have h123 := commute_sup_of h13 h23
-  have c3 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
-    (le_normalizer_of_commute h123)
+  have h123 := comm_sup_left h13 h23
+  have c3 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (le_normalizer_of_commute' h123)
   rw [inf_comm, inf_eq_bot_of_commutes_of_card_six h₃ hnc₃ fun c hc x hx => (h123 x hx c hc).symm,
     Subgroup.card_bot, mul_one, c12, h₃] at c3
   exact c3
@@ -231,7 +203,7 @@ theorem not_nine_dvd_card_borel_sup_rankOne_of
     le_normalizer_sup_radicals ({i} : Set (Fin D.rank)) fun j hj =>
       rankOne_le_normalizer_radical hext fun h => hj h.symm
   have hle : borel D H ⊔ L ≤ U ⊔ L := sup_le (hB.trans (le_of_eq (sup_comm _ _))) le_sup_right
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hLN
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hLN
   obtain ⟨m, hm⟩ : ∃ m, Nat.card U = 2 ^ m :=
     IsPGroup.iff_card.mp (sup_radicals_isPGroup hU2 ({i} : Set (Fin D.rank)))
   rw [hm, h6] at hcard
@@ -264,7 +236,7 @@ theorem exists_line_of_two_nodes (hext : SteinbergExtras D n H) (hH : ∀ k, H k
   have hLjU : Lj ≤ Subgroup.normalizer (U : Set K) :=
     le_normalizer_sup_radicals ({i, j} : Set (Fin D.rank)) fun k hk =>
       rankOne_le_normalizer_radical hext fun h => hk (by subst h; exact Set.mem_insert_of_mem _ rfl)
-  have hLjLi : Lj ≤ Subgroup.normalizer (Li : Set K) := le_normalizer_of_commute hc
+  have hLjLi : Lj ≤ Subgroup.normalizer (Li : Set K) := le_normalizer_of_commute' hc
   have hWN : (Li ⊔ Lj) ⊔ U ≤ Subgroup.normalizer ((U ⊔ Li : Subgroup K) : Set K) :=
     sup_le (sup_le (le_sup_right.trans Subgroup.le_normalizer)
       (le_normalizer_sup_of hLjU hLjLi)) (le_sup_left.trans Subgroup.le_normalizer)
@@ -275,17 +247,17 @@ theorem exists_line_of_two_nodes (hext : SteinbergExtras D n H) (hH : ∀ k, H k
     eq_bot_of_isPGroup_two_of_card_six h6i hnc inf_le_right
       ((le_inf hLiU Subgroup.le_normalizer).trans Subgroup.inf_normalizer_le_normalizer_inf)
       (hU2'.to_le inf_le_left)
-  have hcW := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hLiU
+  have hcW := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hLiU
   rw [hUL, Subgroup.card_bot, mul_one, hm, h6i] at hcW
   have hLL : Nat.card (Li ⊔ Lj : Subgroup K) ≤ 36 := by
-    have := card_sup_le_mul hLjLi
+    have := extq_card_sup_le hLjLi
     rwa [h6i, h6j] at this
   have hP : Nat.card ((Li ⊔ Lj) ⊔ U : Subgroup K) ≤ 2 ^ m * 36 := by
     rw [sup_comm (Li ⊔ Lj) U]
-    refine (card_sup_le_mul (sup_le hLiU hLjU)).trans ?_
+    refine (extq_card_sup_le (sup_le hLiU hLjU)).trans ?_
     rw [hm]
     exact Nat.mul_le_mul_left _ hLL
-  have hc' := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hc' := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hEA.trans hAW)
   rw [hcW, hE] at hc'
   have hWE : Nat.card ((U ⊔ Li) ⊔ E : Subgroup K) ≤ 2 ^ m * 36 :=
@@ -350,11 +322,6 @@ section Spin
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
 theorem three_le_four : 3 ≤ 4 := by norm_num
-
-omit [CharP F 2] in
-theorem finite_spinFour : Finite (spinGroup (quadPlus 4 F)) := by
-  have : NeZero 4 := ⟨by norm_num⟩
-  exact finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadPlus (n := 4) (K := F))
 
 theorem rankOne_spin_facts (hF : Nat.card F = 2) (i : Fin 4) :
     Nat.card (rankOne (plusDatum 4 F three_le_four).rootGroup i) = 6 ∧

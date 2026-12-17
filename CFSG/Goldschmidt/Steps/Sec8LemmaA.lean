@@ -6,6 +6,8 @@ import CFSG.Goldschmidt.Steps.Fusion
 import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,7 +84,7 @@ theorem le_normalizer_sup_oddCoreOf {N : Subgroup G}
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (hz b hb g hg)) (Subgroup.mem_sup_left hb)
     · rintro _ ⟨y, hy, rfl⟩
       exact Subgroup.mem_sup_right
-        ((Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreOf N hg) y).mp hy)
+        ((Subgroup.mem_normalizer_iff.mp (Completion.le_normalizer_oddCoreOf N hg) y).mp hy)
   intro g hg
   refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => hmap g hg ⟨x, hx, rfl⟩, fun hx => ?_⟩
   have := hmap g⁻¹ (N.inv_mem hg) ⟨_, hx, rfl⟩
@@ -106,36 +108,36 @@ theorem GLemmaA :
     have hnA := N3a G S A S hset.le hset.closed S.isPGroup hset.le hnS
     have hnC : n ∈ Subgroup.centralizer (A : Set G) := hNA ▸ ⟨hnN, hnA⟩
     rw [← hn]
-    simpa using conj_eq_of_mem_centralizer (Subgroup.inv_mem _ hnC) hb
+    simpa using pg1_cen_le (Subgroup.inv_mem _ hnC) hb
   have hz : ∀ b ∈ A, ∀ g ∈ N, g * b * g⁻¹ * b⁻¹ ∈ oddCoreOf N := by
     intro b hb g hg
     by_cases hb1 : b = 1
     · rw [hb1]
       simp
     exact commutator_mem_oddCoreOf (fusionIsSylowIn_of_le hSN) (hset.le hb)
-      (le_centralizer_singleton hset h4 hb) (mul_self_eq_one hset.elem hb) hb1
+      (le_centralizer_singleton hset h4 hb) (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem hb) hb1
       (hiso b hb) hg
   set Q := normalClosureIn N A with hQdef
   have hQN : Q ≤ N := normalClosureIn_le_self N A
   have hAQ : A ≤ Q := le_normalClosureIn hAN
   have hQle : Q ≤ A ⊔ oddCoreOf N :=
-    normalClosureIn_le (sup_le hAN (oddCoreOf_le N)) (le_normalizer_sup_oddCoreOf hz)
+    normalClosureIn_le (sup_le hAN (G310.oddCoreOf_le N)) (le_normalizer_sup_oddCoreOf hz)
       (inf_le_left.trans le_sup_left)
   have hQeq : Q = oddCoreOf Q ⊔ A := by
-    refine le_antisymm (fun q hq => ?_) (sup_le (oddCoreOf_le Q) hAQ)
+    refine le_antisymm (fun q hq => ?_) (sup_le (G310.oddCoreOf_le Q) hAQ)
     have hq' := hQle hq
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A (oddCoreOf N)
-      (hAN.trans (le_normalizer_oddCoreOf N))] at hq'
+      (hAN.trans (Completion.le_normalizer_oddCoreOf N))] at hq'
     obtain ⟨b, hb, y, hy, rfl⟩ := Set.mem_mul.mp hq'
     have hyQ : y ∈ Q := by simpa using Q.mul_mem (Q.inv_mem (hAQ hb)) hq
     have hyO : y ∈ oddCoreOf Q := by
-      refine le_oddCoreOf (N := Q ⊓ oddCoreOf N) inf_le_left (fun q hq => ?_) ?_ ⟨hyQ, hy⟩
-      · exact mem_normalizer_inf (Subgroup.le_normalizer hq)
-          (le_normalizer_oddCoreOf N (hQN hq))
+      refine Completion.le_oddCoreOf (N := Q ⊓ oddCoreOf N) inf_le_left (fun q hq => ?_) ?_ ⟨hyQ, hy⟩
+      · exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hq)
+          (Completion.le_normalizer_oddCoreOf N (hQN hq))
       · exact (odd_card_oddCoreOf N).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hb) (Subgroup.mem_sup_left hyO)
   refine ⟨hQeq, le_antisymm (fun n hn => ?_)
-    (sup_le ((oddCoreOf_le Q).trans hQN) (hNA ▸ inf_le_left))⟩
+    (sup_le ((G310.oddCoreOf_le Q).trans hQN) (hNA ▸ inf_le_left))⟩
   have hA2 : IsPGroup 2 A := S.isPGroup.to_le hset.le
   have hAnQ : Quasithin.conjSubgroup A n ≤ Q := by
     intro x hx

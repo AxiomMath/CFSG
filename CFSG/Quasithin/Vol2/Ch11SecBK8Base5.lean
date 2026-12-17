@@ -53,20 +53,6 @@ variable {K : Type} [Field K]
   map_one' := rfl
   map_mul' _ _ := rfl
 
-theorem le_normalizer_of_le {W W₁ W₂ : Subgroup G} (hW : IsMulCommutative ↥W) (h₁ : W₁ ≤ W)
-    (h₂ : W₂ ≤ W) : W₂ ≤ Subgroup.normalizer (W₁ : Set G) := by
-  intro y hy
-  refine Subgroup.mem_normalizer_iff.mpr fun g => ⟨fun hg => ?_, fun hg => ?_⟩
-  · rw [setLike_mul_comm (h₂ hy) (h₁ hg), mul_inv_cancel_right]
-    exact hg
-  · have h3 : (y * g * y⁻¹) * y = y * (y * g * y⁻¹) := setLike_mul_comm (h₁ hg) (h₂ hy)
-    have e : g = y * g * y⁻¹ := by
-      calc g = y⁻¹ * ((y * g * y⁻¹) * y) := by group
-        _ = y⁻¹ * (y * (y * g * y⁻¹)) := by rw [h3]
-        _ = y * g * y⁻¹ := by group
-    rw [e]
-    exact hg
-
 theorem exists_sumEquiv {W W₁ W₂ : Subgroup G} (hW : IsElemAbelian 2 W) (h₁ : W₁ ≤ W)
     (h₂ : W₂ ≤ W) (hinf : W₁ ⊓ W₂ = ⊥) (hsup : W₁ ⊔ W₂ = W)
     (e₁ : ↥W₁ ≃* StdMod (Fin 3) K) (j : ↥W₁ ≃* ↥W₂) :
@@ -119,7 +105,7 @@ theorem exists_sumEquiv {W W₁ W₂ : Subgroup G} (hW : IsElemAbelian 2 W) (h�
   have hsurj : Function.Surjective f := by
     intro w
     have hw : w.val ∈ ((W₁ ⊔ W₂ : Subgroup G) : Set G) := by rw [hsup]; exact w.val_mem
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left W₁ W₂ (le_normalizer_of_le hc h₁ h₂)]
+    rw [Subgroup.coe_mul_of_right_le_normalizer_left W₁ W₂ (RankThree.PartTwo.Sec17.le_normalizer_of_le_of_isMulCommutative hc h₁ h₂)]
       at hw
     obtain ⟨x₁, hx₁, x₂, hx₂, hx⟩ := Set.mem_mul.mp hw
     refine ⟨Multiplicative.ofAdd (Sum.elim (Multiplicative.toAdd (e₁ ⟨x₁, hx₁⟩))

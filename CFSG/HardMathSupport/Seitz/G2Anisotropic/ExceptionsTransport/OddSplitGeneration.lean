@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.G2VecAction
 public import CFSG.LieType.Chevalley.LangRootRankOne
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -68,7 +69,7 @@ theorem zr_Z_fixed : ∀ z ∈ Zg K, zr K * z * (zr K)⁻¹ = z := by
       (pinnedX .G2 K gR 1 * pinnedX .G2 K gC c * (pinnedX .G2 K gR 1)⁻¹) *
         (weylElt .G2 K iR 1)⁻¹ := by
     unfold zr; rw [xUnit_iR]; group
-  rw [e, conj_eq_of_mul_comm (commute_r_c 1 c).eq, nR_c]
+  rw [e, conj_eq_of_comm (commute_r_c 1 c).eq, nR_c]
 
 theorem Z_no_three_torsion (h3 : (3 : K) ≠ 0) :
     ∀ z ∈ Zg K, z ^ 3 = 1 → z = 1 := by

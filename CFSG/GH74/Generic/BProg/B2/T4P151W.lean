@@ -4,6 +4,18 @@ public import CFSG.GH74.Generic.BProg.B2.T4P151V
 public import CFSG.GH74.Generic.BProg.B2.Thm2Done
 public import CFSG.RankThree.PerfectCover.HopfCentralCovers
 public import CFSG.RankThree.PartOne.Q1327C.P5Arith
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Models.Blueprint
+import CFSG.Shared.GH74.Generic.BProg.B2.GenLocU4Ext
+import CFSG.Shared.GH74.Generic.BProg.B2.GenLocU4OutGenExt
+import CFSG.Shared.GH74.Generic.BProg.B2.GenLocU4Q2s
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -29,25 +41,6 @@ theorem map_conj_eq_of_mem_normalizer {x : X} (hx : x ∈ normalizer (L : Set X)
     have : x * (x⁻¹ * y * x) * x⁻¹ = y := by group
     rw [this]
     exact hy
-
-theorem mem_normalizer_of_map_conj_eq {x : X} (hx : L.map (MulAut.conj x).toMonoidHom = L) :
-    x ∈ normalizer (L : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have : (MulAut.conj x).toMonoidHom h ∈ L.map (MulAut.conj x).toMonoidHom := Subgroup.mem_map_of_mem _ hh
-    rw [hx] at this
-    simpa using this
-  · intro hh
-    rw [← hx] at hh
-    obtain ⟨l, hl, hlh⟩ := hh
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hlh
-    have : l = h := by
-      have h1 : x⁻¹ * (x * l * x⁻¹) * x = x⁻¹ * (x * h * x⁻¹) * x := by rw [hlh]
-      simpa [mul_assoc] using h1
-    rw [← this]
-    exact hl
 
 @[expose] noncomputable def normAct (L : Subgroup X) :
     ↥(normalizer (L : Set X)) →* MulAut (↥L ⧸ center ↥L) where
@@ -87,7 +80,7 @@ theorem inn_le_range_normAct :
 
 theorem tau_mem_range_normAct {σ : X} (hLσ : L.map (MulAut.conj σ).toMonoidHom = L) :
     tau hLσ ∈ (normAct L).range :=
-  ⟨⟨σ, mem_normalizer_of_map_conj_eq hLσ⟩, rfl⟩
+  ⟨⟨σ, mem_normalizer_of_map_conj_eq_self hLσ⟩, rfl⟩
 
 theorem sectional_range_normAct [Finite X] (hG4 : Gen4 X) : SectionalTwoRankLE ↥(normAct L).range 4 :=
   SectionalTwoRankLE.of_surjective (normAct L).rangeRestrict (MonoidHom.rangeRestrict_surjective _)
@@ -114,7 +107,7 @@ theorem shapeInCent_subgroupOf {H : Subgroup N} {t : N} {L : Subgroup N} (hs : S
   · have hmap : ((H.subgroupOf N') ⊓ centralizer ({⟨t, ht⟩} : Set ↥N')).map N'.subtype =
         H ⊓ centralizer ({t} : Set N) := by
       rw [Subgroup.map_inf_eq _ _ _ N'.subtype_injective, Subgroup.subgroupOf_map_subtype,
-        B3aG.map_subtype_centralizer, inf_eq_left.2 hH]
+        fi24OutR_map_centralizer, inf_eq_left.2 hH]
       ext z
       simp only [Subgroup.mem_inf]
       constructor
@@ -151,13 +144,13 @@ section Refine
 
 theorem puL4_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : PuL4 A) : PuL4 B := by
   obtain ⟨p, f, hp, hp2, hf, h3, ⟨h8, hm⟩ | ⟨h8, hm⟩⟩ := h
-  · exact ⟨p, f, hp, hp2, hf, h3, Or.inl ⟨h8, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩
-  · exact ⟨p, f, hp, hp2, hf, h3, Or.inr ⟨h8, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩
+  · exact ⟨p, f, hp, hp2, hf, h3, Or.inl ⟨h8, Blueprint.LieModel.of_mulEquiv e hm⟩⟩
+  · exact ⟨p, f, hp, hp2, hf, h3, Or.inr ⟨h8, Blueprint.LieModel.of_mulEquiv e hm⟩⟩
 
 theorem puL4m_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : PuL4m A) : PuL4m B := by
   obtain ⟨p, f, hp, hp2, hf, h3, ⟨h4, hm⟩ | ⟨h4, hm⟩⟩ := h
-  · exact ⟨p, f, hp, hp2, hf, h3, Or.inl ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩
-  · exact ⟨p, f, hp, hp2, hf, h3, Or.inr ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩
+  · exact ⟨p, f, hp, hp2, hf, h3, Or.inl ⟨h4, Blueprint.LieModel.of_mulEquiv e hm⟩⟩
+  · exact ⟨p, f, hp, hp2, hf, h3, Or.inr ⟨h4, Blueprint.LieModel.of_mulEquiv e hm⟩⟩
 
 variable {X : Type} [Group X] [Finite X] {L : Subgroup X} {σ : X}
 
@@ -173,7 +166,7 @@ theorem puL4m_of_vert (hG4 : Gen4 X) (hL : IsComponent L) (hσσ : σ * σ = 1)
     (Subgroup.map_le_range _ _).trans hHN
   have hs' := shapeInCent_subgroupOf hs _ hHN (tau_mem_range_normAct hLσ) hLN
   have hinj : Function.Injective (MulAut.conj : (↥L ⧸ center ↥L) →* MulAut (↥L ⧸ center ↥L)) :=
-    GenLocBasic.conj_injective_of_center_trivial (center_trivial_of_component hL)
+    conj_injective_of_center_trivial (center_trivial_of_component hL)
   set e : (↥L ⧸ center ↥L) ≃* ↥((MulAut.conj : (↥L ⧸ center ↥L) →* MulAut (↥L ⧸ center ↥L)).range.subgroupOf
       (normAct L).range) :=
     (MonoidHom.ofInjective hinj).trans (Subgroup.subgroupOfEquivOfLe hHN).symm with he
@@ -221,14 +214,14 @@ theorem pRank_four {L : Type} [Group L] [Finite L] {u₁ u₂ : L} (h₁ : u₁ 
     CFSG.IsElementaryAbelian 2 ↥(zpowers u₁ ⊔ zpowers u₂) ∧ pRank 2 ↥(zpowers u₁ ⊔ zpowers u₂) = 2 := by
   have hc₁₂ : ∀ h ∈ zpowers u₁, h * u₂ = u₂ * h := by
     intro h hh
-    obtain h' | h' := P151G.mem_zpowers_invol h₁ hh
+    obtain h' | h' := eq_one_or_eq_of_mem_zpowers_of_mul_self h₁ hh
     · rw [h']; simp
     · rw [h']; exact h₁₂
   have hEel : CFSG.IsElementaryAbelian 2 ↥(zpowers u₁ ⊔ zpowers u₂) :=
-    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (P151G.isElementaryAbelian_zpowers_invol h₁) h₂ hc₁₂
+    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (C3.Layer1.Thm1G33.elemAbelian_zpowers h₁) h₂ hc₁₂
   have hE4 : Nat.card ↥(zpowers u₁ ⊔ zpowers u₂) = 4 := P151G.card_four h₁ h₂ h₁₂ h₁1 h₂1 hne
   refine ⟨hEel, ?_⟩
-  have h1 := WeakSigGen.card_eq_two_pow_pRank hEel
+  have h1 := C3.Layer1.Back.card_eq_two_pow_pRank hEel
   rw [hE4] at h1
   have h2 : 2 ^ pRank 2 ↥(zpowers u₁ ⊔ zpowers u₂) = 2 ^ 2 := by rw [← h1]; norm_num
   exact Nat.pow_right_injective (le_refl 2) h2
@@ -246,7 +239,7 @@ theorem sup_centralizer_eq_top_of_gammaAct {L : Type} [Group L] [Finite L] {u₁
     obtain ⟨b, hbE', hb1⟩ := ShapeGenS13.exists_ne_one_of_one_le_pRank (E := E') (by omega)
     refine ⟨b, hbE', ?_⟩
     have hb1' : (b : L) ≠ 1 := fun h => hb1 (Subtype.ext h)
-    rcases P151G.mem_four h₁ h₂ h₁₂ b.2 with h | h | h | h
+    rcases Stage2.Local.P27.mem_sup_zpowers_invol h₁ h₂ h₁₂ b.2 with h | h | h | h
     · exact absurd h hb1'
     · rw [h]; exact hZ₁
     · rw [h]; exact hZ₂
@@ -255,7 +248,7 @@ theorem sup_centralizer_eq_top_of_gammaAct {L : Type} [Group L] [Finite L] {u₁
   refine eq_top_iff.2 (hsup.symm.le.trans ?_)
   refine iSup₂_le fun b hb => ?_
   obtain ⟨hbE, hbZ⟩ := hb
-  rcases P151G.mem_four h₁ h₂ h₁₂ hbE with rfl | rfl | rfl | rfl
+  rcases Stage2.Local.P27.mem_sup_zpowers_invol h₁ h₂ h₁₂ hbE with rfl | rfl | rfl | rfl
   · exact absurd (Subgroup.one_mem _) hbZ
   · exact le_sup_left.trans le_sup_left
   · exact le_sup_right.trans le_sup_left
@@ -279,10 +272,6 @@ theorem sup_centralizer_eq_top_of_genSect4 {L : Type} [Group L] [Finite L] (hS :
   exact sup_centralizer_eq_top_of_gammaAct h₁ h₂ h₁₂ h₁1 h₂1 hne hZ₁ hZ₂ hZ₁₂
     (hS _ α ⟨hEel, Or.inl hr⟩ hs)
 
-theorem gcd_four_of_mod_four {m : ℕ} (h : m % 4 = 2) : Nat.gcd 4 m = 2 := by
-  rw [Nat.gcd_rec, h]
-  rfl
-
 theorem card_hopfMultiplier_psl4 (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     {Y : Type} [Group Y] {p f : ℕ} (hp2 : p ≠ 2) (h4 : p ^ f % 4 = 3)
     (hm : CFSG.Models.LieModel Y .PSL 4 p f) : Nat.card (hopfMultiplier Y) = 2 := by
@@ -290,7 +279,7 @@ theorem card_hopfMultiplier_psl4 (hGA : CFSG.ComponentClassification.TBLit.Gries
   have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 4 p f = (1, 1) := by
     unfold CFSG.Blueprint.Multiplier.exceptionalOrders
     split <;> simp_all
-  rw [card_hopfMultiplier_of_griess hGA hm, hgen, hexc, gcd_four_of_mod_four (by omega)]
+  rw [card_hopfMultiplier_of_griess hGA hm, hgen, hexc, CFSG.ClassicalInvolution.gcd_four_of_mod_two (by omega)]
   rfl
 
 theorem card_hopfMultiplier_psu4 (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
@@ -300,7 +289,7 @@ theorem card_hopfMultiplier_psu4 (hGA : CFSG.ComponentClassification.TBLit.Gries
   have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 4 p f = (1, 1) := by
     unfold CFSG.Blueprint.Multiplier.exceptionalOrders
     split <;> simp_all
-  rw [card_hopfMultiplier_of_griess hGA hm, hgen, hexc, gcd_four_of_mod_four (by omega)]
+  rw [card_hopfMultiplier_of_griess hGA hm, hgen, hexc, CFSG.ClassicalInvolution.gcd_four_of_mod_two (by omega)]
   rfl
 
 theorem sylow_two_card_eq_two {M : Type} [Group M] (h : Nat.card M = 2) : ∀ S : Sylow 2 M, Nat.card S = 2 := by
@@ -335,12 +324,6 @@ theorem card_center_su4 {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card
     omega
   exact card_eq_two_of_mem_iff hz1 hz.center
 
-theorem nonempty_mulEquiv_centerQuot {L : Type} [Group L] (h1 : Nat.card ↥(center L) = 1) :
-    Nonempty (L ≃* L ⧸ center L) := by
-  have hbot : center L = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
-  refine ⟨MulEquiv.ofBijective (QuotientGroup.mk' (center L)) ⟨?_, QuotientGroup.mk'_surjective _⟩⟩
-  rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hbot]
-
 end Gen
 
 section Uni
@@ -349,16 +332,16 @@ section Uni
 theorem genSect4_su4
     {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f % 4 = 1) : GenSect4 ↥(StatedSU 4 (p ^ f) K) :=
-  fun _ _ _ α hA hs => GenLocU4Fam.su4Gen_of_classes hp hp2 hK hq (thm2Done_extStmt K p f)
-    (thm2Done_quatStmt K p f) (thm2Done_outerStmt K p f) α hA hs
+  fun _ _ _ α hA hs => GenLocU4Fam.su4Gen_of_classes hp hp2 hK hq (B3.S3T2A7Loc.su4ExtStmt K p f)
+    (B3.S3T2A7Loc.su4QuatStmt K p f) (B3.S3T2A7Loc.su4OuterStmt K p f) α hA hs
 
 theorem genSect4_psu4
     {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f % 4 = 1) :
     GenSect4 (StatedProj (StatedSU 4 (p ^ f) K)) :=
   fun _ _ _ α hA hs => GenLocU4Fam.gammaAct_projectiveSU4_of_su4 hp hp2 hK
-    (GenLocU4Fam.su4Gen_of_classes hp hp2 hK hq (thm2Done_extStmt K p f) (thm2Done_quatStmt K p f)
-      (thm2Done_outerStmt K p f)) α hA hs
+    (GenLocU4Fam.su4Gen_of_classes hp hp2 hK hq (B3.S3T2A7Loc.su4ExtStmt K p f) (B3.S3T2A7Loc.su4QuatStmt K p f)
+      (B3.S3T2A7Loc.su4OuterStmt K p f)) α hA hs
 
 theorem genSect4_of_puL4m
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
@@ -368,8 +351,8 @@ theorem genSect4_of_puL4m
     (by rw [QuotientGroup.ker_mk'])
   rw [QuotientGroup.ker_mk'] at hd
   obtain ⟨p, f, hp, hp2, -, h3, ⟨h4, hm⟩ | ⟨h4, hm⟩⟩ := h
-  · have hM := card_hopfMultiplier_psl4 hGA hp2 h4 (models_of_blueprint_of_ne_zero (by norm_num) hm)
-    obtain ⟨F, _, _, hF, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hm
+  · have hM := card_hopfMultiplier_psl4 hGA hp2 h4 (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)
+    obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hm
     have hF4 : Nat.card F % 4 = 3 := by rw [hF]; exact h4
     have h7 : 7 ≤ Nat.card F := by rw [hF]; omega
     rw [hM] at hd
@@ -388,8 +371,8 @@ theorem genSect4_of_puL4m
       obtain ⟨φ⟩ := (hopf_central_cover_consequences (L ⧸ center L)).2 hSyl L
         (Matrix.SpecialLinearGroup (Fin 4) F) hq hqS h2 (card_center_sl4 hF4) ⟨MulEquiv.refl _⟩ ⟨eS⟩
       exact GenSect4.of_mulEquiv φ.symm (genSect4_sl4 hF4 h7)
-  · have hM := card_hopfMultiplier_psu4 hGA hp2 h3 h4 (models_of_blueprint_of_ne_zero (by norm_num) hm)
-    obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GenLocU3.stated_PSU hm
+  · have hM := card_hopfMultiplier_psu4 hGA hp2 h3 h4 (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)
+    obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := T4OutCore.stated_PSU hm
     have : Fact p.Prime := ⟨hp⟩
     rw [hM] at hd
     rcases (Nat.dvd_prime Nat.prime_two).1 hd with h1 | h2
@@ -409,7 +392,7 @@ theorem vertL4_proved
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels) : VertL4 := by
   intro X _ _ hG4 _ σ hσ L hL _ hP4 hLσ hnt J hJ hJL hJT hJZ e₁ e₂ he₁ he₂ h₁ h₂ h₁₂ h₁1 h₂1 hne
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
-  have hJZo : Odd (Nat.card ↥(center ↥J)) := P151P.odd_card_center_of_noInvol hJZ
+  have hJZo : Odd (Nat.card ↥(center ↥J)) := odd_card_center_of_noInvol hJZ
   have hm := puL4m_of_vert hG4 hL hσσ hLσ hnt hJ hJL hJT hJZo hP4
   have hS : GenSect4 ↥L := genSect4_of_puL4m hGA hL.1 hm
   have hnc : ∀ (e : X) (he : e ∈ J), e * e = 1 → e ≠ 1 → (⟨e, hJL he⟩ : ↥L) ∉ center ↥L := by
@@ -443,7 +426,7 @@ open CFSG.Open (ordA ordTwistedA)
 theorem sixteen_dvd_card_of_qShape3 {Y : Type} [Group Y] (h : QShape3 Y) : 16 ∣ Nat.card Y := by
   obtain ⟨p, f, hp, hp2, hq, hm⟩ := h
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
-  have h8 : 8 ∣ (p ^ f) ^ 2 - 1 := PumpupOutOrders.eight_dvd_sq_sub_one hodd
+  have h8 : 8 ∣ (p ^ f) ^ 2 - 1 := Nat.eight_dvd_sq_sub_one_of_odd hodd
   have hodd3 : Odd ((p ^ f) ^ 3) := hodd.pow
   have hsub : p ^ f - 1 ∣ (p ^ f) ^ 2 - 1 := by simpa using Nat.sub_dvd_pow_sub_pow (p ^ f) 1 2
   rcases hm with hm | hm
@@ -475,7 +458,7 @@ end Orders
 
 theorem puG2_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : PuG2 A) : PuG2 B := by
   obtain ⟨f, hf, hm⟩ := h
-  exact ⟨f, hf, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
+  exact ⟨f, hf, Blueprint.LieModel.of_mulEquiv e hm⟩
 
 section G2
 
@@ -483,22 +466,22 @@ section G2
 theorem not_qShape3_of_qShape4 {Y : Type} [Group Y] (h3 : QShape3 Y) (h4 : QShape4 Y) : False := by
   obtain ⟨f, hf⟩ := h4
   obtain ⟨k, -, hcard⟩ := card_of_lieModel_twistedG2 hf
-  exact PumpupOutOrders.not_sixteen_dvd_ordRee k (hcard ▸ sixteen_dvd_card_of_qShape3 h3)
+  exact ComponentClassification.GSThmB.P211X.not_sixteen_dvd_ordRee k (hcard ▸ sixteen_dvd_card_of_qShape3 h3)
 
 theorem vertG2_proved : VertG2 := by
   intro X _ _ _ _ σ hσ L hL _ hP hLσ hnt J hJ hJL hJT hJZ _ _ _ _ _ _ _ _ _ _ _
   exfalso
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
-  have hJZo : Odd (Nat.card ↥(center ↥J)) := P151P.odd_card_center_of_noInvol hJZ
+  have hJZo : Odd (Nat.card ↥(center ↥J)) := odd_card_center_of_noInvol hJZ
   have hs := shapeInCent_of_vert hL hσσ hLσ hnt hJ hJL hJT hJZo
   have hinj : Function.Injective (MulAut.conj : (↥L ⧸ center ↥L) →* MulAut (↥L ⧸ center ↥L)) :=
-    GenLocBasic.conj_injective_of_center_trivial (center_trivial_of_component hL)
+    conj_injective_of_center_trivial (center_trivial_of_component hL)
   set eH := MonoidHom.ofInjective hinj with heH
   obtain ⟨f, hf3, hodd, hm⟩ := puG2Odd_of_shape _ _ _ hs (puG2_of_mulEquiv eH hP)
   by_cases hτ : tau hLσ ∈ (MulAut.conj : (↥L ⧸ center ↥L) →* MulAut (↥L ⧸ center ↥L)).range
   · exact PumpupTableExc.pumpupIn_g2 3 f Nat.prime_three (by norm_num) (by omega) _ _ _ _ hs hτ hm
   · have hm₀ : CFSG.Blueprint.LieModel (↥L ⧸ center ↥L) .G2 0 3 f :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eH.symm hm
+      Blueprint.LieModel.of_mulEquiv eH.symm hm
     have h4 := g2_outer_fixed_qShape4 hf3 hodd hm₀ (tau_sq hLσ hσσ) hτ
     have hfix : fixedIn (↥L ⧸ center ↥L) (zpowers (tau hLσ)) = fixTau hLσ := by
       ext y

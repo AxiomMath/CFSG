@@ -53,7 +53,7 @@ theorem exists_perm_of_memberPerm_of_aut (hn : 5 ≤ n)
   subst hα'
   exact TL4.Mdl117.beta_zBar_of_map_eq hn he
 
-private theorem exists_vec_of_permQ_eq {β₁ : MulAut ↥(TL4.Mdl117.GBar n)}
+public theorem exists_vec_of_permQ_eq {β₁ : MulAut ↥(TL4.Mdl117.GBar n)}
     (hβ₁ : ∀ g : ↥(TL4.Mdl117.GBar n),
       permQ n ((β₁ g : ↥(TL4.Mdl117.GBar n)) : AEQ n) = permQ n (g : AEQ n))
     (g : ↥(TL4.Mdl117.GBar n)) :

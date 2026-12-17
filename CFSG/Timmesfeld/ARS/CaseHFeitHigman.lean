@@ -302,10 +302,10 @@ theorem false_of_relations {n : Type*} [Fintype n] [DecidableEq n] (A A₂ J : M
     norm_num
   have hidem : IsIdempotentElem (Matrix.toLin' F) := by
     change Matrix.toLin' F * Matrix.toLin' F = Matrix.toLin' F
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hFF]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hFF]
   have htr := (LinearMap.IsIdempotentElem.isProj_range _ hidem).trace
-  rw [Matrix.trace_toLin'_eq, htF] at htr
-  have h7 : (7 * Module.finrank ℚ (LinearMap.range (Matrix.toLin' F)) : ℚ) = 146 := by
+  rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq, htF] at htr
+  have h7 : (7 * Module.finrank ℚ (LinearMap.range F.mulVecLin) : ℚ) = 146 := by
     rw [← htr]; norm_num
   norm_cast at h7
   omega

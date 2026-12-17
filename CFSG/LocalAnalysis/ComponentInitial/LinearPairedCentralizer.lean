@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public noncomputable section
 
@@ -84,16 +85,12 @@ theorem inv_slTransvection {i j : Fin m} (hij : i ≠ j) (c : k) :
   rw [coe_slTransvection, coe_slTransvection, transvection_mul_transvection_same i j hij,
     add_neg_cancel, transvection_zero]
 
-theorem transpose_transvection (i j : Fin m) (c : k) :
-    (transvection i j c)ᵀ = transvection j i c := by
-  rw [transvection, transpose_add, transpose_one, transpose_single, transvection]
-
 theorem pairedSLHom_slTransvection_coe {i j : Fin m} (hij : i ≠ j) (c : k) :
     ((pairedSLHom σ m (slTransvection hij c) : GL (Fin m ⊕ Fin m) k) :
       Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) k) =
       fromBlocks (transvection i j c) 0 0 (transvection j i (-σ c)) := by
   rw [pairedSLHom_coe, map_slTransvection, inv_slTransvection, coe_slTransvection,
-    coe_slTransvection, transpose_transvection]
+    coe_slTransvection, nat_transvection_transpose]
 
 theorem block_eqs_of_mem_centralizer {A : GL (Fin m ⊕ Fin m) k}
     (hA : A ∈ Subgroup.centralizer ((pairedSLHom σ m).range : Set (GL (Fin m ⊕ Fin m) k)))

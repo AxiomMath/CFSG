@@ -81,19 +81,6 @@ private lemma ltrv4c2_spanMarks_le_nodeSub {lab : LargeEvenLabel} {p : ℕ} (row
   fun v hv => Submodule.mem_sup.mpr
     ⟨v, Submodule.mem_sup.mpr ⟨v, hv, 0, zero_mem _, by simp⟩, 0, zero_mem _, by simp⟩
 
-private lemma ltrv4c2_zero_le_nodeSub {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p)
-    (ε q : ℤ) : zeroNodeLattice row ≤ nodeSub row ε q :=
-  fun v hv => Submodule.mem_sup.mpr
-    ⟨v, Submodule.mem_sup.mpr ⟨0, zero_mem _, v, hv, by simp⟩, 0, zero_mem _, by simp⟩
-
-private lemma ltrv4c2_defect_le_nodeSub {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p)
-    (ε q : ℤ) : nodeDefect row ε q ≤ nodeSub row ε q :=
-  fun v hv => Submodule.mem_sup.mpr ⟨0, zero_mem _, v, hv, by simp⟩
-
-private lemma ltrv4c2_marks_mem {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p) (ε q : ℤ) :
-    nodeMarks row ∈ nodeSub row ε q :=
-  ltrv4c2_spanMarks_le_nodeSub row ε q (Submodule.subset_span (Set.mem_singleton _))
-
 private lemma ltrv4c2_zero_mem {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p) (ε q : ℤ)
     (i : Fin row.diagram.marks.length) (hi : row.s.getD i.val 0 = 0) :
     (Pi.single i (1 : ℤ) : NodeLat row) ∈ nodeSub row ε q :=
@@ -173,7 +160,7 @@ private lemma ltrv4c2_R16 {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p) 
   have hz3 : row'.s.getD 3 0 = 0 := by rw [hs']; rfl
   have hz4 : row'.s.getD 4 0 = 0 := by rw [hs']; rfl
   have hz5 : row'.s.getD 5 0 = 0 := by rw [hs']; rfl
-  have hmarks : nodeMarks row' ∈ nodeSub row' ε q := ltrv4c2_marks_mem row' ε q
+  have hmarks : nodeMarks row' ∈ nodeSub row' ε q := ltrv4c1_marks_mem_nodeSub row' ε q
   have hZ : (2 : ℤ) • e2 + (2 : ℤ) • e3 + (3 : ℤ) • e4 + (2 : ℤ) • e5 ∈ nodeSub row' ε q :=
     add_mem (add_mem (add_mem
       (zsmul_mem (ltrv4c2_zero_mem row' ε q ⟨2, h2⟩ hz2) 2)
@@ -312,7 +299,7 @@ private lemma ltrv4c2_R4Opp {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p
   have hz2 : row'.s.getD 2 0 = 0 := by rw [hs']; rfl
   have hz3 : row'.s.getD 3 0 = 0 := by rw [hs']; rfl
   have hz4 : row'.s.getD 4 0 = 0 := by rw [hs']; rfl
-  have hmarks : nodeMarks row' ∈ nodeSub row' ε q := ltrv4c2_marks_mem row' ε q
+  have hmarks : nodeMarks row' ∈ nodeSub row' ε q := ltrv4c1_marks_mem_nodeSub row' ε q
   have hZ : e0 + e1 + (2 : ℤ) • e2 + (2 : ℤ) • e3 + (3 : ℤ) • e4 ∈ nodeSub row' ε q :=
     add_mem (add_mem (add_mem (add_mem
       (ltrv4c2_zero_mem row' ε q ⟨0, h0⟩ hz0)
@@ -392,7 +379,7 @@ private lemma ltrv4c2_R16Opp {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab 
   have hz3 : row'.s.getD 3 0 = 0 := by rw [hs']; rfl
   have hz4 : row'.s.getD 4 0 = 0 := by rw [hs']; rfl
   have hz5 : row'.s.getD 5 0 = 0 := by rw [hs']; rfl
-  have hmarks : nodeMarks row' ∈ nodeSub row' ε q := ltrv4c2_marks_mem row' ε q
+  have hmarks : nodeMarks row' ∈ nodeSub row' ε q := ltrv4c1_marks_mem_nodeSub row' ε q
   have hZ : (2 : ℤ) • e2 + (2 : ℤ) • e3 + (3 : ℤ) • e4 + (2 : ℤ) • e5 ∈ nodeSub row' ε q :=
     add_mem (add_mem (add_mem
       (zsmul_mem (ltrv4c2_zero_mem row' ε q ⟨2, h2⟩ hz2) 2)

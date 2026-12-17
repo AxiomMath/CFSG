@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC32f
 public import CFSG.Quasithin.Background.E6SevenThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_orderOf_normalizer_sylow {X : Type} [Group X] {n : ℕ} (hX : IsP
   have hdmN : dm a ∈ Subgroup.normalizer (Uplus F : Set (SL2 F)) := by
     rw [normalizer_Uplus]
     exact dm_mem_Tplus a
-  refine ⟨g * φ (dm a) * g⁻¹, mem_normalizer_of_conj_mem_fin fun q hq => ?_, ?_⟩
+  refine ⟨g * φ (dm a) * g⁻¹, mem_normalizer_of_forall_conj_mem fun q hq => ?_, ?_⟩
   · rw [hg, B6.mem_conjSub] at hq ⊢
     obtain ⟨u, hu, hue⟩ := Subgroup.mem_map.mp hq
     have e : g⁻¹ * (g * φ (dm a) * g⁻¹ * q * (g * φ (dm a) * g⁻¹)⁻¹) * g =
@@ -47,8 +48,8 @@ theorem exists_orderOf_normalizer_sylow {X : Type} [Group X] {n : ℕ} (hX : IsP
     exact Subgroup.mem_map.mpr ⟨_, (Subgroup.mem_normalizer_iff.mp hdmN u).mp hu, rfl⟩
   · have hdm1 : ∀ c : Fˣ, dm c = 1 ↔ c = 1 := fun c => ⟨fun h => by
         have := congrArg (fun M : SL2 F => (M : Matrix (Fin 2) (Fin 2) F) 0 0) h
-        simp only [E6.coe_dm', Matrix.SpecialLinearGroup.coe_one] at this
-        exact Units.ext (by simpa using this), fun h => by rw [h, E6.dm_one']⟩
+        simp only [CFSG.Quasithin.SBc5SL2.coe_dm, Matrix.SpecialLinearGroup.coe_one] at this
+        exact Units.ext (by simpa using this), fun h => by rw [h, SBc5SL2.dm_one]⟩
     have hdm : orderOf (dm a) = orderOf a :=
       orderOf_eq_orderOf_iff.mpr fun k => by rw [E6.dm_pow', hdm1]
     rw [show g * φ (dm a) * g⁻¹ = MulAut.conj g (φ (dm a)) from rfl, MulEquiv.orderOf_eq,
@@ -145,7 +146,7 @@ theorem mem_normalizer_of_inner [Finite Y] {N P S : Subgroup Y} {n : ℕ} (hN : 
   · have hkD : (⟨k, hk⟩ : ↥N) ∈ D :=
       ⟨⟨p, hp⟩, MulEquiv.ext fun m => Subtype.ext (hpk m m.2)⟩
     have hkQ := h hkD
-    refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have hsQ : (⟨s, hS.le hs⟩ : ↥N) ∈ Q := hs
     exact (Subgroup.mem_normalizer_iff.mp hkQ _).mp hsQ
 
@@ -202,7 +203,7 @@ theorem mk_l1_mem_normalizer_szS1 (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2) (h133
       Subgroup.normalizer (szS1 T H K : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
   obtain ⟨k₁, hk₁K, -, -, -, -, -, hk₁, -⟩ := C.decomp hA37 hy hy3
   have hk := C.mem_normalizer_szS1_of_inner h1222 h1332 h1334 hy hy3 hk₁K hk₁
-  refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
   rw [hk₁ s hs.2]
   exact (Subgroup.mem_normalizer_iff.mp hk s).mp hs
 

@@ -18,15 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.QuasithinUnique.Setup.X
 
 variable {K : Type} [Field K]
 
-theorem exists_projectiveSL_of_statedPSL {S : Type} [Group S] {n f : ℕ}
-    (hS : StatedClassicalModel S .PSL n 2 f) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ f ∧
-      Nonempty (S ≃* projectiveSL n K) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hS
-  exact ⟨K, inferInstance, inferInstance, hK, ⟨(e.trans
-    (projectiveSpecialLinearGroupEquivStatedProj n K).symm).trans
-      (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K)⟩⟩
-
 theorem two_dvd_card_of_statedPSL {S : Type} [Group S] {n f : ℕ}
     (hS : StatedClassicalModel S .PSL n 2 f) : 2 ∣ Nat.card S := by
   have hn : 2 ≤ n := hS.1.2.2.1

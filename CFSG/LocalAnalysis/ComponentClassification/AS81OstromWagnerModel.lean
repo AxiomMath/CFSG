@@ -146,9 +146,6 @@ theorem val_eq_val_of_slopePerm_eq_one {g : coll} (hg : slopePerm g = 1) (s : Op
   rw [mem_lineSet, hs] at hp hq
   exact hp.trans hq.symm
 
-theorem F4_cases : ∀ x : F4, x = 0 ∨ x = 1 ∨ x = F4.ω ∨ x = F4.ω * F4.ω := by
-  decide
-
 theorem eq_mul_of_additive {A : F4 → F4} (hadd : ∀ x y, A (x + y) = A x + A y)
     (hω : ∀ x, A (F4.ω * x) = F4.ω * A x) (x : F4) : A x = A 1 * x := by
   have h0 : A 0 = 0 := by

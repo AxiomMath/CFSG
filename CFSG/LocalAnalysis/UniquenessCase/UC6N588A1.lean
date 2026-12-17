@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs3
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,31 +15,14 @@ section Conjugation
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
-theorem conjugate_conjugate (H : Subgroup G) (a b : G) :
-    CFSG.conjugate (CFSG.conjugate H a) b = CFSG.conjugate H (a * b) := by
-  ext x
-  simp only [mem_conjugate_iff, mul_inv_rev, mul_assoc]
-
-theorem conjugate_one (H : Subgroup G) : CFSG.conjugate H 1 = H := by
-  ext x
-  simp [mem_conjugate_iff]
-
 theorem map_conj_conjugate (H : Subgroup G) (g : G) :
     (CFSG.conjugate H g).map (MulAut.conj g).toMonoidHom = H := by
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using mem_conjugate_iff.mp hy
+    simpa [MulAut.conj_apply] using ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy
   · intro hx
-    refine ⟨g⁻¹ * x * g, mem_conjugate_iff.mpr ?_, ?_⟩
+    refine ⟨g⁻¹ * x * g, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_, ?_⟩
     · simpa [mul_assoc] using hx
     · simp [MulAut.conj_apply, mul_assoc]
 
@@ -48,22 +32,12 @@ section Sylow
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-theorem exists_sylow_of_isSylowOf_top [Fact p.Prime] {S : Subgroup G} (hS : IsSylowOf p S ⊤) :
-    ∃ P : Sylow p G, (P : Subgroup G) = S := by
-  rw [isSylowOf_iff, Subgroup.relIndex_top_right] at hS
-  exact ⟨hS.2.1.toSylow hS.2.2, rfl⟩
-
-theorem isSylowOf_top_of_sylow [Fact p.Prime] (P : Sylow p G) :
-    IsSylowOf p (P : Subgroup G) ⊤ := by
-  rw [isSylowOf_iff, Subgroup.relIndex_top_right]
-  exact ⟨le_top, P.isPGroup, P.not_dvd_index⟩
-
 theorem exists_le_conjugate [Fact p.Prime] {S Q : Subgroup G} (hS : IsSylowOf p S ⊤)
     (hQ : IsPGroup p Q) : ∃ g : G, Q ≤ CFSG.conjugate S g := by
-  obtain ⟨P, rfl⟩ := exists_sylow_of_isSylowOf_top hS
+  obtain ⟨P, rfl⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hS
   obtain ⟨P', hP'⟩ := hQ.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P' P
-  refine ⟨g, fun x hx => mem_conjugate_iff.mpr ?_⟩
+  refine ⟨g, fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_⟩
   rw [← hg, Sylow.coe_subgroup_smul]
   exact ⟨x, hP' hx, by simp [MulAut.conj_apply]⟩
 
@@ -81,16 +55,11 @@ theorem pRank_conjugate (hp : 1 < p) (H : Subgroup G) (g : G) :
     rwa [map_conj_conjugate] at h
   · exact CFSG.SectionRank.pRank_le_map hp _ (MulAut.conj g⁻¹).injective H
 
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian p E) :
-    IsPGroup p E :=
-  fun y => ⟨1, Subtype.ext (by simpa using hE.2 y y.2)⟩
-
 theorem pRank_le_of_isSylowOf (hp : p.Prime) {S : Subgroup G} (hS : IsSylowOf p S ⊤)
     (H : Subgroup G) : CFSG.Open.pRank p H ≤ CFSG.Open.pRank p S := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨E, hEH, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt H
-  obtain ⟨g, hg⟩ := exists_le_conjugate hS (isPGroup_of_isElemAbelian hE)
+  obtain ⟨g, hg⟩ := exists_le_conjugate hS (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   rw [← pRank_conjugate hp.one_lt S g]
   exact CFSG.SectionRank.le_pRank hp.one_lt hg hE hcard
 
@@ -105,13 +74,6 @@ theorem pRank_le_one_of_isCyclic (hp : 1 < p) {H : Subgroup G} (hH : IsCyclic H)
     Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (by simpa using hE.2 x x.2)
   rw [← IsCyclic.exponent_eq_card, pow_one]
   exact Nat.le_of_dvd (by omega) hexp
-
-omit [Finite G] in
-theorem pow_eq_one_of_card {Z : Subgroup G} (hZ : Nat.card Z = p) {z : G} (hz : z ∈ Z) :
-    z ^ p = 1 := by
-  have h := Subgroup.orderOf_dvd_natCard Z hz
-  rw [hZ] at h
-  exact orderOf_dvd_iff_pow_eq_one.mp h
 
 omit [Finite G] in
 theorem isElemAbelian_of_card (hp : p.Prime) {Z : Subgroup G} (hZ : Nat.card Z = p) :
@@ -181,23 +143,23 @@ theorem conjugate_eq_of_le_isPGroup [Fact p.Prime] {S Z Q : Subgroup G}
   have h1 : CFSG.conjugate Z h⁻¹ = Z := by
     apply hwc
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
-    have := mem_conjugate_iff.mp (hh (hZQ hx))
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv] at hx
+    have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (hh (hZQ hx))
     simpa [mul_assoc] using this
   have h2 : CFSG.conjugate Z (g * h⁻¹) = Z := by
     apply hwc
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have hx' : h⁻¹ * x * h ∈ CFSG.conjugate Z g := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hx
-    have := mem_conjugate_iff.mp (hh (hgQ hx'))
+    have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (hh (hgQ hx'))
     simpa [mul_assoc] using this
   calc CFSG.conjugate Z g = CFSG.conjugate (CFSG.conjugate Z (g * h⁻¹)) h := by
-        rw [conjugate_conjugate, inv_mul_cancel_right]
+        rw [GF2Type.CenterFour.cj_conj_conj, inv_mul_cancel_right]
     _ = CFSG.conjugate Z h := by rw [h2]
     _ = CFSG.conjugate (CFSG.conjugate Z h⁻¹) h := by rw [h1]
-    _ = Z := by rw [conjugate_conjugate, inv_mul_cancel, conjugate_one]
+    _ = Z := by rw [GF2Type.CenterFour.cj_conj_conj, inv_mul_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
 
 theorem conjugate_eq_of_le_normalizer [Fact p.Prime] {S Z : Subgroup G} (hS : IsSylowOf p S ⊤)
     (hwc : IsWeaklyClosedIn Z S) (hZ : IsPGroup p Z) {g : G}

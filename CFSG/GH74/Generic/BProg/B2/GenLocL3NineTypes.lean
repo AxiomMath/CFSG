@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3NineBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -19,7 +20,7 @@ variable {K : Type} [Field K]
     y = LinearFlag.conjAut 3 K x}
   mul_mem' := by
     rintro _ _ ⟨x, hx, rfl⟩ ⟨x', hx', rfl⟩
-    exact ⟨x * x', by rw [Units.val_mul]; exact GenLocL3NFFrame.isDiag_mul' hx hx', by rw [map_mul]⟩
+    exact ⟨x * x', by rw [Units.val_mul]; exact isDiag_mul' hx hx', by rw [map_mul]⟩
   one_mem' := ⟨1, by rw [Units.val_one]; exact Matrix.isDiag_one, by rw [map_one]⟩
   inv_mem' := by
     rintro _ ⟨x, hx, rfl⟩
@@ -89,12 +90,12 @@ theorem mul_mem_diagSub_of_sameType [Finite K] (hK : Nat.card K = 9)
   · rw [h, h', pow_zero, mul_one, mul_one, LinearFlag.conjAut_mul_fieldAut_mul, hσσ, map_one, mul_one]
     refine ⟨_, ?_, rfl⟩
     rw [Units.val_mul]
-    exact GenLocL3NFFrame.isDiag_mul' (isDiag_diag3 u)
+    exact isDiag_mul' (isDiag_diag3 u)
       (GenLocL3NFFrame.isDiag_map_gl σ (isDiag_diag3 u'))
   · rw [h, h', pow_one, prod_eps1, hσσ, map_one, mul_one]
     refine ⟨_, ?_, rfl⟩
     rw [Units.val_mul]
-    exact GenLocL3NFFrame.isDiag_mul' (isDiag_diag3 u)
+    exact isDiag_mul' (isDiag_diag3 u)
       (GenLocL3NFFrame.isDiag_map_gl σ (GenLocL3NFFrame.isDiag_inverseTranspose (isDiag_diag3 u')))
 
 

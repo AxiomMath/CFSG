@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.RigidCenter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,9 +32,6 @@ theorem frS_comm'
   have h := frS_comm (i := k / 2) (j := l / 2) (by omega) (by omega) hkl (e := k % 2)
     (e' := l % 2) (by omega) (by omega)
   rwa [Nat.div_add_mod, Nat.div_add_mod] at h
-
-theorem sq_eq_imp {n m : ℕ} (h : n ^ 2 = m ^ 2) : n = m :=
-  Nat.pow_left_injective (by norm_num) h
 
 namespace LocalConfig
 

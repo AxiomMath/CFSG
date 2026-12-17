@@ -50,7 +50,7 @@ theorem commuting_basisWeightTorus_of_torsion
     have h := congrArg (fun e : V →ₗ[K] V => b.repr (e (b j)) i) (hA s hs)
     change b.repr (A (basisWeightTorus b wt s (b j))) i =
       b.repr (basisWeightTorus b wt s (A (b j))) i at h
-    rw [basisWeightTorus_basis, map_smul, map_smul, Finsupp.smul_apply,
+    rw [basisWeightTorus_basis, map_smul, map_smul, _root_.smul_apply,
       basisWeightTorus_apply, repr_basisDiagonal, smul_eq_mul] at h
     exact (mul_right_cancel₀ ha h).symm
   intro s
@@ -60,7 +60,7 @@ theorem commuting_basisWeightTorus_of_torsion
   ext i
   change b.repr (A (basisWeightTorus b wt s (b j))) i =
     b.repr (basisWeightTorus b wt s (A (b j))) i
-  rw [basisWeightTorus_basis, map_smul, map_smul, Finsupp.smul_apply,
+  rw [basisWeightTorus_basis, map_smul, map_smul, _root_.smul_apply,
     basisWeightTorus_apply, repr_basisDiagonal, smul_eq_mul]
   by_cases ha : b.repr (A (b j)) i = 0
   · rw [ha, mul_zero, mul_zero]

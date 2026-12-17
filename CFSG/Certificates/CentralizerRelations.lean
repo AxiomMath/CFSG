@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.CentralizerPresented
 public import CFSG.Certificates.CosetTableRelations
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,7 +22,7 @@ variable {m : ℕ}
 theorem commute_of_mk_commWord {rels : Set (FreeGroup (Fin m))} {a s : List (Fin m × Bool)}
     (h : PresentedGroup.mk rels (FreeGroup.mk (commWord a s)) = 1) :
     Commute (PresentedGroup.mk rels (FreeGroup.mk a)) (PresentedGroup.mk rels (FreeGroup.mk s)) := by
-  apply commute_of_comm_eq_one
+  apply commute_of_rel
   rw [← h, commWord, ← FreeGroup.mul_mk, ← FreeGroup.mul_mk, ← FreeGroup.mul_mk,
     ← FreeGroup.inv_mk, ← FreeGroup.inv_mk]
   simp only [map_mul, map_inv]

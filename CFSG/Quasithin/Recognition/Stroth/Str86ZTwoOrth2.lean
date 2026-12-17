@@ -27,7 +27,7 @@ theorem str86_u3H_eq_oTwoUpper_sup_q2 {L1 L2 S : Subgroup G}
   have hmap : (oTwoUpper (⊤ : Subgroup ↥H)).map π = ⊤ := by
     rw [← oTwoUpper_map π (⊤ : Subgroup ↥H),
       Subgroup.map_top_of_surjective π (QuotientGroup.mk'_surjective (pCore 2 ↥H))]
-    exact le_antisymm le_top (perfect_le_oTwoUpper le_top
+    exact le_antisymm le_top (B1Red.perfect_le_oTwoUpper' le_top
       (inferInstance : Group.IsPerfect ↥(⊤ : Subgroup (oTwoQuot ↥H))))
   have hsup : (⊤ : Subgroup ↥H) = oTwoUpper (⊤ : Subgroup ↥H) ⊔ pCore 2 ↥H := by
     have hcomap := Subgroup.comap_map_eq π (oTwoUpper (⊤ : Subgroup ↥H))

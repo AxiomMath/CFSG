@@ -8,6 +8,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 namespace CFSG.FeitThompson
 
@@ -22,7 +23,7 @@ variable {J H : Type*} [Group J] [Group H] [MulDistribMulAction J H]
 
 theorem mem_fixedPoints_subgroup_iff_le_stabilizer (Y : Subgroup J) (h : H) :
     h ∈ FixedPoints.subgroup Y H ↔ Y ≤ MulAction.stabilizer J h := by
-  simp only [FixedPoints.mem_subgroup, Subtype.forall, _root_.IsConcreteLE.le_iff,
+  simp only [FixedPoints.mem_subgroup, Subtype.forall, _root_.IsMemLE.le_iff_mem_imp_mem,
     MulAction.mem_stabilizer_iff]
   rfl
 
@@ -48,10 +49,6 @@ theorem fixedPoints_subgroup_le (Y : Subgroup J) :
     FixedPoints.subgroup J H ≤ FixedPoints.subgroup Y H := by
   rw [← fixedPoints_subgroup_top_eq]
   exact fixedPoints_subgroup_anti le_top
-
-theorem conj_smul_eq_map (g : J) (Y : Subgroup J) :
-    MulAut.conj g • Y = Y.map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]; rfl
 
 theorem smul_fixedPoints_subgroup_of_normal (D : Subgroup J) [D.Normal] (a : J) :
     a • FixedPoints.subgroup D H = FixedPoints.subgroup D H := by

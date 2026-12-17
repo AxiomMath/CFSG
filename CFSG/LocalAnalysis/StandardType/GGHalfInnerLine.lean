@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfEndNodes
 public import CFSG.LocalAnalysis.StandardType.GGHalfZpowers
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,42 +12,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear Matrix GGHalf
 
 namespace GGHalfCtx
-
-private theorem ggHalfInnerLine_zpow_mod {G : Type} [Group G] {g : G} (hg : g ^ 3 = 1) (k : ℤ) :
-    g ^ k = g ^ (k % 3) := by
-  have hg3 : g ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, _root_.zpow_natCast]
-    exact hg
-  conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-  rw [_root_.zpow_add, _root_.zpow_mul, hg3, _root_.one_zpow, mul_one]
-
-private theorem ggHalfInnerLine_zpow_eq_one_of_three_dvd {G : Type} [Group G] {g : G}
-    (hg : g ^ 3 = 1) {k : ℤ} (hk : (3 : ℤ) ∣ k) : g ^ k = 1 := by
-  have hg3 : g ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, _root_.zpow_natCast]
-    exact hg
-  obtain ⟨t, ht⟩ := hk
-  rw [ht, _root_.zpow_mul, hg3, _root_.one_zpow]
-
-private theorem ggHalfInnerLine_zpowers_zpow_eq_of_three {G : Type} [Group G] {g : G}
-    (hg : g ^ 3 = 1) {k : ℤ} (hk : ¬ (3 : ℤ) ∣ k) :
-    Subgroup.zpowers (g ^ k) = Subgroup.zpowers g := by
-  have hg3 : g ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, _root_.zpow_natCast]
-    exact hg
-  have hk3 : k % 3 = 1 ∨ k % 3 = 2 := by
-    have h0 : k % 3 ≠ 0 := fun h0 => hk (Int.dvd_of_emod_eq_zero h0)
-    omega
-  have hred : g ^ k = g ^ (k % 3) := ggHalfInnerLine_zpow_mod hg k
-  rcases hk3 with h | h
-  · have hk1 : g ^ k = g := by rw [hred, h, _root_.zpow_one]
-    rw [hk1]
-  · have hk2 : g ^ k = g⁻¹ := by
-      rw [hred, h]
-      apply eq_inv_of_mul_eq_one_left
-      rw [← hg]
-      group
-    rw [hk2, Subgroup.zpowers_inv]
 
 private theorem ggHalfInnerLine_emod_cases {k : ℤ} (hk : ¬ (3 : ℤ) ∣ k) :
     k % 3 = 1 ∨ k % 3 = 2 := by
@@ -59,7 +25,7 @@ private theorem ggHalfInnerLine_mixed {G : Type} [Group G] {a b z : G}
     Subgroup.zpowers z = Subgroup.zpowers (a * b) ∨
       Subgroup.zpowers z = Subgroup.zpowers (a * b ^ 2) := by
   have hzred : z = a ^ (J % 3) * b ^ (I % 3) := by
-    rw [hz, ggHalfInnerLine_zpow_mod ha J, ggHalfInnerLine_zpow_mod hb I]
+    rw [hz, zpow_emod_three ha J, zpow_emod_three hb I]
   have hJ3 : J % 3 = 1 ∨ J % 3 = 2 := ggHalfInnerLine_emod_cases hJ
   have hI3 : I % 3 = 1 ∨ I % 3 = 2 := ggHalfInnerLine_emod_cases hI
   have hab2 : Commute a (b ^ 2) := hab.pow_right 2
@@ -88,11 +54,11 @@ private theorem ggHalfInnerLine_mixed {G : Type} [Group G] {a b z : G}
     rw [hzred, hJ2, hI1]
     simp only [_root_.zpow_one]
     rw [← hsq]
-    exact ggHalfInnerLine_zpowers_zpow_eq_of_three (g := a * b ^ 2) hg2 (by norm_num)
+    exact zpowers_zpow_eq_of_three (g := a * b ^ 2) hg2 (by norm_num)
   · left
     rw [hzred, hJ2, hI2]
     rw [← hab.mul_zpow 2]
-    exact ggHalfInnerLine_zpowers_zpow_eq_of_three (g := a * b) hg1 (by norm_num)
+    exact zpowers_zpow_eq_of_three (g := a * b) hg1 (by norm_num)
 
 theorem nbr_line {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J K : Subgroup G} {m : ℕ} {y : G}
@@ -154,18 +120,18 @@ theorem nbr_line {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {
     exact (hcomm_vw.zpow_zpow j (a * i)).eq.symm
   by_cases hI : (3 : ℤ) ∣ a * i
   · left
-    have hwI : wElt φ₂ ^ (a * i) = 1 := ggHalfInnerLine_zpow_eq_one_of_three_dvd hw3 hI
+    have hwI : wElt φ₂ ^ (a * i) = 1 := zpow_eq_one_of_cube hw3 hI
     have hyv : y' = vElt φ₁ ^ j := by rw [hydecomp, hwI, mul_one]
     have hJ : ¬ (3 : ℤ) ∣ j := by
       intro hJd
-      have hvJ : vElt φ₁ ^ j = 1 := ggHalfInnerLine_zpow_eq_one_of_three_dvd hv3 hJd
+      have hvJ : vElt φ₁ ^ j = 1 := zpow_eq_one_of_cube hv3 hJd
       exact hy'ne (by rw [hyv, hvJ])
     calc Subgroup.zpowers y' = Subgroup.zpowers (vElt φ₁ ^ j) := by rw [hyv]
-      _ = Subgroup.zpowers (vElt φ₁) := ggHalfInnerLine_zpowers_zpow_eq_of_three hv3 hJ
+      _ = Subgroup.zpowers (vElt φ₁) := zpowers_zpow_eq_of_three hv3 hJ
       _ = Subgroup.zpowers y := by simpa only [vElt] using h.zpowers_y.symm
   · by_cases hJ : (3 : ℤ) ∣ j
     · exfalso
-      have hvJ : vElt φ₁ ^ j = 1 := ggHalfInnerLine_zpow_eq_one_of_three_dvd hv3 hJ
+      have hvJ : vElt φ₁ ^ j = 1 := zpow_eq_one_of_cube hv3 hJ
       have hyw : y' = wElt φ₂ ^ (a * i) := by rw [hydecomp, hvJ, one_mul]
       have hmem : y' ∈ Subgroup.zpowers x := by
         rw [h.zpowers_x, hyw]

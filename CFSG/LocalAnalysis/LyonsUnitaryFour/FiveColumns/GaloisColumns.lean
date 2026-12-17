@@ -58,7 +58,7 @@ theorem global_value_mul_pow_mod_five (basis : FiniteIrreducibleCharacterBasis G
       rw [mul_inv_rev, inv_inv, hself]
       exact ((centralizerSelf_commute z (y ^ j)).eq).symm
     rw [hpoint, characterSubsetProjection_character basis _ χ hχ,
-      characterSubsetProjection_apply'] at hloc
+      Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum] at hloc
     rw [show z * (y : G) ^ j = ((centralizerSelf z * y ^ j :
         Subgroup.centralizer (Subgroup.zpowers z : Set G)) : G) by
       rw [Subgroup.coe_mul, Subgroup.coe_pow]; rfl, ← hloc]

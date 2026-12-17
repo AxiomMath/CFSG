@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatSporadicSix
+import CFSG.Shared.Sporadic.Th.Certificate
+import CFSG.Shared.Sporadic.ThSchreier.ThSchreierCase
 
 public section
 
@@ -16,7 +18,7 @@ open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalCompone
 
 theorem one_le_of_lieModel_PSL {X : Type} [Group X] {m f : ℕ} (h : LieModel X .PSL m 2 f) :
     1 ≤ f :=
-  (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl h).1.2.1
+  (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h).1.2.1
 
 theorem false_of_monster_PSL (hMinn : MonsterInnerInput)
     (hMcomp : MonsterLocalComponentsInput) {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
@@ -97,7 +99,7 @@ theorem slmSporadicResidual_of_dvd {m f : ℕ} (hm : 4 ≤ m) (hf : 1 ≤ f)
   case He => exact gen _ Sporadic.He.fam_he_order.1 (by decide) (by decide)
   case Ru => exact gen _ Sporadic.Ru.card_Ru (by decide) (by decide)
   case Suz => exact gen _ Sporadic.Suz.card_Suz (by decide) (by decide)
-  case ONan => exact gen _ Sporadic.ON.card_ON (by decide) (by decide)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide) (by decide)
   case Co1 => exact gen _ Sporadic.Co1.card_Co1 (by decide) (by decide)
   case Co2 => exact gen _ Sporadic.Co2.card_Co2 (by decide) (by decide)
   case Co3 => exact gen _ Sporadic.Co3.card_Co3 (by decide) (by decide)
@@ -105,8 +107,8 @@ theorem slmSporadicResidual_of_dvd {m f : ℕ} (hm : 4 ≤ m) (hf : 1 ≤ f)
   case Fi23 => exact gen _ Sporadic.Fi23.card_Fi23 (by decide) (by decide)
   case Fi24Prime => exact gen _ Sporadic.Fi24.card_Fi24prime (by decide) (by decide)
   case HN => exact gen _ Sporadic.HN.card_HN (by decide) (by decide)
-  case Ly => exact gen _ Sporadic.Ly.card_Ly (by decide) (by decide)
-  case Th => exact gen _ Monster.Existence.Compat.card_nativeTh (by decide) (by decide)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide) (by decide)
+  case Th => exact gen _ Monster.Existence.natCard_Th_eq_monsterThOrder (by decide) (by decide)
   case B => exact gen _ Monster.Existence.card_nativeB (by decide) (by decide)
   case M => exact absurd rfl hs
 

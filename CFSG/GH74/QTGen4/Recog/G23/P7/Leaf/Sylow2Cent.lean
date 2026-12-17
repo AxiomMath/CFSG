@@ -23,7 +23,7 @@ theorem leafSylow2Cent
     have hlt : Q.subgroupOf R < ⊤ :=
       lt_top_iff_ne_top.mpr fun h => hne (le_antisymm hQR (Subgroup.subgroupOf_eq_top.mp h))
     obtain ⟨n, hnN, hnQ⟩ :=
-      _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (Q.subgroupOf R) hlt)
+      _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (Q.subgroupOf R) hlt)
     have hnN' : (n : G) ∈ Subgroup.normalizer (Q : Set G) := by
       have h : n ∈ (Subgroup.normalizer (Q : Set G)).subgroupOf R := by
         rw [Subgroup.subgroupOf_normalizer_eq hQR]

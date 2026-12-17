@@ -57,7 +57,6 @@ public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
 public import CFSG.LieType.Ree.SmallReeInvolutionComponents
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsCentModel
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
@@ -120,15 +119,11 @@ public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.StandardDefs
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentCore
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
@@ -141,17 +136,17 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate9124
-public import Certificates.Certificate919008
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 

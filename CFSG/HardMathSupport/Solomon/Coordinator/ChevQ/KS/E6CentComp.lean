@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6Model8Torus
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourIn
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTamePrime
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.ExactSU
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -24,11 +27,6 @@ open scoped MatrixGroups Matrix commutatorElement
 section Comp
 
 variable {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
-
-omit [IsAlgClosed L] [CharP L 2] in
-theorem pow_three_of_orderOf_three {ω : Lˣ} (hω : orderOf ω = 3) : ω ^ 3 = 1 := by
-  have := pow_orderOf_eq_one ω
-  rwa [hω] at this
 
 theorem Std8.a0_mem_torus (D : Std8 L) {ω : Lˣ} (hω : orderOf ω = 3) :
     rootDiagUnit Tag.E6 (a0 ω) ∈ D.S.D.torus := by
@@ -55,7 +53,7 @@ theorem Std8.hTame
     ∀ i : KernelComponent (rootCharHom (a0 ω)),
       CFSG.IsQuasisimple ↥(rationalComponent D.S.ρ D.S.Γ (rootCharHom (a0 ω)) i) ∨
         Group.IsSolvable ↥(rationalComponent D.S.ρ D.S.Γ (rootCharHom (a0 ω)) i) :=
-  langSetup_hTame_of_prime D.S Nat.prime_three TwE6InnerAbs.natCast_three_ne_zero_of_charTwo
+  LieSemisimple.langSetup_tame_of_prime D.S Nat.prime_three ggTw_cast_three_ne_zero
     (fun h => absurd h (by decide)) (D.a0_mem_torus hω) (a0_pow_three hω) (a0_ne_one hω)
 
 omit [CharP L 2] in
@@ -125,7 +123,7 @@ theorem Std8.rationalComponent_le_rootSpan (D : Std8 L) {ω : Lˣ}
       rootSpan Tag.E6 L (componentRoots (rootCharHom (a0 ω)) i) := by
   have h1 : rationalComponent D.S.ρ D.S.Γ (rootCharHom (a0 ω)) i ≤
       rationalSpan D.S.ρ D.S.Γ (rootCharHom (a0 ω)) i :=
-    commutator_le_self_of_subgroup _
+    Subgroup.commutator_le_self _
   refine h1.trans (inf_le_left.trans ?_)
   rw [D.rationalRoots_eq]
 
@@ -274,7 +272,7 @@ theorem Std8.dV_mem_iSup_rationalComponent (D : Std8 L) {ω : Lˣ} (hω : orderO
     funext j
     have h6 : ∏ b : Fin 6, u b ^ iform (b3 b) (Pi.single j 1) =
         ζ ^ (∑ b, k b * iform (b3 b) (Pi.single j 1)) := by
-      rw [← SmallQ3.prod_zpow_eq_zpow_sum]
+      rw [← prodZpowSum]
       refine Finset.prod_congr rfl fun b _ => ?_
       rw [hu]
       simp only
@@ -292,7 +290,7 @@ omit [CharP L 2] in
 theorem Std8.rationalComponent_le_Γ (D : Std8 L) {ω : Lˣ}
     (i : KernelComponent (rootCharHom (a0 ω))) :
     rationalComponent D.S.ρ D.S.Γ (rootCharHom (a0 ω)) i ≤ D.S.Γ := fun _ hx =>
-  ((D.mem_rationalSpan_iff i).1 (commutator_le_self_of_subgroup _ hx)).2
+  ((D.mem_rationalSpan_iff i).1 (Subgroup.commutator_le_self _ hx)).2
 
 omit [CharP L 2] in
 theorem Std8.map_Rc (D : Std8 L) {ω : Lˣ} (i : KernelComponent (rootCharHom (a0 ω))) :
@@ -309,19 +307,13 @@ noncomputable def Std8.RcEquiv (D : Std8 L) (ω : Lˣ)
   ((D.Rc ω i).equivMapOfInjective D.S.Γ.subtype D.S.Γ.subtype_injective).trans
     (MulEquiv.subgroupCongr (D.map_Rc i))
 
-theorem isLieQuot_of_mulEquiv_e6 {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z)
-    {P : TauCeti.LieTypeIndex → Prop} (h : IsLieQuot Y P) : IsLieQuot Z P := by
-  obtain ⟨d, hd, ⟨φ⟩⟩ := h
-  exact ⟨d, hd, ⟨(QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Z) e
-    (Subgroup.map_center_eq e)).symm.trans φ⟩⟩
-
 theorem Std8.Rc_quasisimple_lie
     (D : Std8 L) {ω : Lˣ} (hω : orderOf ω = 3) (i : KernelComponent (rootCharHom (a0 ω))) :
     CFSG.Open.IsQuasisimple ↥(D.Rc ω i) ∧
       IsLieQuot ↥(D.Rc ω i) OuterFourInAux.IsU3EightIndex := by
   obtain ⟨hq, hl⟩ := D.rationalComponent_quasisimple_lie hω i
-  exact ⟨CFSG.Open.IsQuasisimple.of_mulEquiv (D.RcEquiv ω i) (open_isQuasisimple hq),
-    isLieQuot_of_mulEquiv_e6 (D.RcEquiv ω i).symm hl⟩
+  exact ⟨CFSG.Open.IsQuasisimple.of_mulEquiv (D.RcEquiv ω i) (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq),
+    Dickson.Bal207.Glue.isLieQuot_congr (D.RcEquiv ω i).symm hl⟩
 
 omit [CharP L 2] in
 theorem Std8.Rc_commute (D : Std8 L) {ω : Lˣ} {i j : KernelComponent (rootCharHom (a0 ω))}

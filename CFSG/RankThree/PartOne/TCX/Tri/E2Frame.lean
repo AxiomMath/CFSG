@@ -47,7 +47,7 @@ theorem triNeg_conj_pinnedX [CharP L 2] {α : Fin TwistTag.D4.tag.rank → ℤ}
     triNeg L * pinnedX TwistTag.D4.tag L α c * (triNeg L)⁻¹ =
       pinnedX TwistTag.D4.tag L (-α) c := by
   have h2 : (2 : L) = 0 := by exact_mod_cast CharP.cast_eq_zero L 2
-  rw [triNeg, canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ hα, trialityOppositionWeyl_smul]
+  rw [triNeg, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ hα, trialityOppositionWeyl_smul]
 
 theorem triNeg_twistedTorus [IsAlgClosed L] (Fr : L →+* L) :
     twistedTorusOf (triNeg L) (twistHom TwistTag.D4 L Fr) =

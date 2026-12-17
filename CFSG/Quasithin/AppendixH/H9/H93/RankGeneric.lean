@@ -15,16 +15,6 @@ private theorem mQuot_conjAut {W : Type*} [CommGroup W] (g : MulAut W)
   unfold E3.mQuot conjAut
   rw [Subgroup.relIndex_map_map_of_injective X P (MulAut.conj g).injective]
 
-private theorem mem_centSub_zpowers_iff_apply {W : Type*} [CommGroup W] {x : MulAut W} {w : W} :
-    x ∈ centSub (Subgroup.zpowers w) ↔ x w = w := by
-  rw [mem_centSub]
-  constructor
-  · intro h
-    exact h w (Subgroup.mem_zpowers w)
-  · intro h u hu
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
-    rw [map_zpow, h]
-
 theorem gammaCheck_conjAut {W : Type*} [CommGroup W] (k : ℕ) (g : MulAut W)
     (P : Subgroup (MulAut W)) :
     E3.gammaCheck k (conjAut g P) = (E3.gammaCheck k P).map (g : MulAut W).toMonoidHom := by
@@ -61,27 +51,16 @@ theorem gammaCheck_eq_closure_stab {W : Type*} [CommGroup W] [Finite W] (k : ℕ
   · refine iSup_le fun X => iSup₂_le fun hX hk w hw => ?_
     refine Subgroup.subset_closure ?_
     have hXle : X ≤ P ⊓ centSub (Subgroup.zpowers w) :=
-      le_inf hX fun x hx => mem_centSub_zpowers_iff_apply.2 (hw x hx)
+      le_inf hX fun x hx => H.Coc24.mem_centSub_zpowers.2 (hw x hx)
     exact (E3.mQuot_mono hXle).trans hk
   · rw [Subgroup.closure_le]
     intro w hw
     have h1 : w ∈ fixV (P ⊓ centSub (Subgroup.zpowers w)) := fun x hx =>
-      mem_centSub_zpowers_iff_apply.1 (Subgroup.mem_inf.1 hx).2
+      H.Coc24.mem_centSub_zpowers.1 (Subgroup.mem_inf.1 hx).2
     have h2 : fixV (P ⊓ centSub (Subgroup.zpowers w)) ≤
         ⨆ (X : Subgroup (MulAut W)) (_ : X ≤ P) (_ : E3.mQuot P X ≤ k), fixV X :=
       le_iSup_of_le (P ⊓ centSub (Subgroup.zpowers w)) (le_iSup₂_of_le inf_le_left hw le_rfl)
     exact h2 h1
-
-theorem mem_fixV_zpowers {W : Type*} [CommGroup W] (g : MulAut W) (w : W) :
-    w ∈ fixV (Subgroup.zpowers g) ↔ g w = w := by
-  constructor
-  · intro h
-    exact h g (Subgroup.mem_zpowers g)
-  · intro h x hx
-    have hle : Subgroup.zpowers g ≤ MulAction.stabilizer (MulAut W) w := by
-      rw [Subgroup.zpowers_le]
-      exact h
-    exact hle hx
 
 theorem mem_fixV_range {W : Type*} [CommGroup W] {d : ℕ}
     (ρ : Multiplicative (Fin d → ZMod 2) →* MulAut W) (w : W) :
@@ -113,13 +92,13 @@ theorem gammaCheck_two_range {W : Type*} [CommGroup W] [Finite W]
     symm
     refine Nat.card_congr (Equiv.ofBijective
       (fun ε => ⟨ρ (Multiplicative.ofAdd ε.1),
-        Subgroup.mem_inf.2 ⟨⟨_, rfl⟩, mem_centSub_zpowers_iff_apply.2 ε.2⟩⟩) ⟨?_, ?_⟩)
+        Subgroup.mem_inf.2 ⟨⟨_, rfl⟩, H.Coc24.mem_centSub_zpowers.2 ε.2⟩⟩) ⟨?_, ?_⟩)
     · intro ε₁ ε₂ h
       apply Subtype.ext
       exact hρ (congrArg Subtype.val h)
     · rintro ⟨x, hxP, hxc⟩
       obtain ⟨e, rfl⟩ := hxP
-      exact ⟨⟨Multiplicative.toAdd e, mem_centSub_zpowers_iff_apply.1 hxc⟩, rfl⟩
+      exact ⟨⟨Multiplicative.toAdd e, H.Coc24.mem_centSub_zpowers.1 hxc⟩, rfl⟩
   have h := E3.card_eq_two_pow_mul hP
     (inf_le_left : ρ.range ⊓ centSub (Subgroup.zpowers w) ≤ ρ.range)
   rw [hcardP, hcardS] at h

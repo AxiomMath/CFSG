@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoRest
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThree
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeSp
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSymplectic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -15,11 +18,6 @@ namespace CorFourTwoTwo
 
 open TableB TypeA TwoThree CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem odd_orderOf_of_pow_three {G : Type*} [Group G] {g : G} (h : g ^ 3 = 1) :
-    Odd (orderOf g) := by
-  have h1 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one h
-  rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h2 | h2 <;> rw [h2] <;> decide
-
 theorem mem_range_conjAut_of_odd_two {d : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2) (hd : 3 ≤ d) {φ : MulAut (projectiveSL d K)}
     (hφ : Odd (orderOf φ)) : φ ∈ Set.range (conjAut d K) := by
@@ -28,7 +26,7 @@ theorem mem_range_conjAut_of_odd_two {d : ℕ} {K : Type} [Field K] [Finite K] [
       hd hφ)
   have hσ : σ = 1 := by
     ext x
-    rcases eq_zero_or_eq_one_of_card hK x with rfl | rfl <;> simp
+    rcases eq_zero_or_one_of_card_two hK x with rfl | rfl <;> simp
   exact ⟨A, by rw [hσ, map_one, mul_one]⟩
 
 theorem ggInnerDiagBound_psl_two {d : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -47,7 +45,7 @@ theorem recipeLinear_innerDiag_two {d N : ℕ} (hd : 3 ≤ d) (hN : N = 2) {Q : 
   refine ⟨K, inferInstance, inferInstance, hK, hQ, ?_⟩
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (le_refl 1) (by rw [hK, pow_one])
-  exact ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
       (ggTorusLift_zero (two_dvd_card_projectiveSL (by omega))),
     ggInnerDiagBound_of_mulEquiv (recipeEquiv d K) (fun _ hφ => congr_recipeEquiv_mem hφ)
       (fun _ hφ => mem_of_congr_recipeEquiv_mem hφ) (ggInnerDiagBound_psl_two hK hd 0)⟩

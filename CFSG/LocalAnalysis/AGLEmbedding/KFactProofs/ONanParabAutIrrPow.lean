@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrLevi
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrIso
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -83,7 +85,7 @@ theorem iff_of_mem_normalizer_map_conj
     ∀ z, z ∈ J ↔ α z ∈ J := by
   intro z
   have h := (Subgroup.mem_normalizer_iff.1 hα) (MulAut.conj z)
-  rw [aut_mul_conj_mul_inv, Subgroup.mem_map_iff_mem hinj, Subgroup.mem_map_iff_mem hinj] at h
+  rw [Fischer.mul_conj_mul_inv, Subgroup.mem_map_iff_mem hinj, Subgroup.mem_map_iff_mem hinj] at h
   exact h
 
 theorem exists_conj_mul_normalizes [Finite Y] (S₀ : Sylow 2 Y) {J : Subgroup Y}

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412GoldBender
 import CFSG.Goldschmidt.Steps.GoldTypeBender
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurReeJ1
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -43,7 +44,7 @@ theorem sec5g_psl2_of_sylow_card_four
     obtain ⟨u, hu, hu8⟩ := CFSG.ComponentClassification.WalterSchur.ordRee_eq_eight_mul m
     have h8 : Nat.card (T : Subgroup K) = 8 := by
       rw [T.card_eq_multiplicity, hcard, hu8,
-        CFSG.ComponentClassification.WalterSchur.factorization_two_eight_mul hu]
+        factorization_eight_mul_odd hu]
       norm_num
     omega
   · exfalso
@@ -54,7 +55,7 @@ theorem sec5g_psl2_of_sylow_card_four
         CFSG.Walter.J1Props.card_walterJ1]
     have h8 : Nat.card (T : Subgroup K) = 8 := by
       rw [T.card_eq_multiplicity, hc,
-        CFSG.ComponentClassification.WalterSchur.factorization_two_eight_mul
+        factorization_eight_mul_odd
           (⟨10972, by norm_num⟩ : Odd 21945)]
       norm_num
     omega

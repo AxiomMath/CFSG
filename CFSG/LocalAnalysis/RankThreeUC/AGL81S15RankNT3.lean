@@ -1,15 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
-
-theorem two_pow_add_one_eq_five_pow_aux1 (k : ℕ) : 5 ^ k % 24 = 1 ∨ 5 ^ k % 24 = 5 := by
-  induction k with
-  | zero => left; norm_num
-  | succ j ih => rw [pow_succ]; omega
 
 theorem two_pow_add_one_eq_five_pow_aux2 (n : ℕ) (hn : 3 ≤ n) :
     2 ^ n % 24 = 8 ∨ 2 ^ n % 24 = 16 := by
@@ -19,7 +15,7 @@ theorem two_pow_add_one_eq_five_pow_aux2 (n : ℕ) (hn : 3 ≤ n) :
 
 theorem two_pow_add_one_eq_five_pow {n k : ℕ} (hn : 1 ≤ n) (h : 2 ^ n + 1 = 5 ^ k) : n = 2 := by
   by_contra hne
-  have hk := two_pow_add_one_eq_five_pow_aux1 k
+  have hk := five_pow_mod_twentyFour k
   rw [← h] at hk
   rcases Nat.lt_or_ge n 3 with h3 | h3
   · interval_cases n
@@ -78,17 +74,6 @@ theorem exists_prime_rank_ge_four_aux3 {n m z q : ℕ} (hm : 5 ≤ m) (hq : q.Pr
   apply exists_prime_rank_ge_four_aux2 hm hq hgood
   exact fun hP => ⟨hP.1, hP.2.1⟩
 
-theorem exists_prime_rank_ge_four_aux4 (t : ℕ) :
-    2 ^ (2 * t + 1) % 5 = 2 ∨ 2 ^ (2 * t + 1) % 5 = 3 := by
-  have h4 : 4 ^ t % 5 = 1 ∨ 4 ^ t % 5 = 4 := by
-    induction t with
-    | zero => left; norm_num
-    | succ j ih => rw [pow_succ]; omega
-  have he : 2 ^ (2 * t + 1) = 2 * 4 ^ t := by
-    rw [pow_succ, pow_mul]; ring
-  rw [he]
-  omega
-
 theorem exists_prime_rank_ge_four (n m z : ℕ) (hn : 2 ≤ n) (hm5 : 5 ≤ m) (hm7 : m ≤ 7) :
     (m = 5 ∧ n = 2 ∧ ¬ 5 ∣ z) ∨
       ∃ q : ℕ, q.Prime ∧ q ∣ (if Even n then 2 ^ n + 1 else 2 ^ n - 1) ∧
@@ -120,7 +105,7 @@ theorem exists_prime_rank_ge_four (n m z : ℕ) (hn : 2 ≤ n) (hm5 : 5 ≤ m) (
   · exfalso
     rw [ite_eq_right hev] at hqN
     obtain ⟨t, rfl⟩ := Nat.not_even_iff_odd.mp hev
-    have h1 := exists_prime_rank_ge_four_aux4 t
+    have h1 := two_pow_two_mul_add_one_mod_five t
     have h2 : 1 ≤ 2 ^ (2 * t + 1) := Nat.one_le_two_pow
     generalize 2 ^ (2 * t + 1) = x at hqN h1 h2
     omega

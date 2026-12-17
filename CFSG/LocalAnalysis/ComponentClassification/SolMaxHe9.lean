@@ -111,7 +111,7 @@ theorem false_of_held_pump_outer
       ((eJc (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup (Fin 7)) : Perm (Fin 7)) y = y) :
     False := by
   have hsN : s ∈ normalizer (N : Set X) := mem_normalizer_iff_map_conj_eq.2 hfix
-  have hNperf : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
+  have hNperf : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
   have hJcN' : Jc ≤ N := by
     have h1 := hJcN
     rwa [hfix, sup_idem] at h1

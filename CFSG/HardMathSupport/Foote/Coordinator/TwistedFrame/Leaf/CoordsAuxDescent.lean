@@ -32,7 +32,7 @@ theorem desc {x : ModGL τ D.L} (hx : x ∈ Qθ τ D.L) :
     have := Lθ_conj_mem_Uθ (inv_mem D.g_mem) hy
     rwa [inv_inv] at this
   have hg1 : D.g⁻¹ * (1 : ModGL τ D.L) * D.g = 1 := by group
-  refine Qθ_induction (P := fun y => heisCoord τ D.L (D.g⁻¹ * y * D.g) ∈ 𝒮) ?_ ?_ ?_ ?_ ?_ x hx
+  refine IrredF4Aux.Aux5.Qθ_ind (P := fun y => heisCoord τ D.L (D.g⁻¹ * y * D.g) ∈ 𝒮) ?_ ?_ ?_ ?_ ?_ x hx
   · rw [hg1, heisCoord_one]
     exact zero_mem _
   · intro y z hy hz hPy hPz
@@ -49,7 +49,7 @@ theorem desc {x : ModGL τ D.L} (hx : x ∈ Qθ τ D.L) :
       rw [pinnedX_zero, hg1, heisCoord_one]
       exact zero_mem _
     · obtain ⟨h, hcent, hh⟩ := CoordsAux.exists_scalarTorus_central (τ := τ) (F := D.L) ht
-      have hx₁Q : pinnedX τ D.L β 1 ∈ Qθ τ D.L := pinnedX_mem_Qθ_of_mem_Deg1 hβ 1
+      have hx₁Q : pinnedX τ D.L β 1 ∈ Qθ τ D.L := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ 1
       obtain ⟨hhQ, hhc⟩ := hh _ hx₁Q
       have hcoord : heisCoord τ D.L (pinnedX τ D.L β t) =
           heisCoord τ D.L (h * pinnedX τ D.L β 1 * h⁻¹) := by
@@ -60,7 +60,7 @@ theorem desc {x : ModGL τ D.L} (hx : x ∈ Qθ τ D.L) :
           simp
         · simp [hγ]
       have hu : pinnedX τ D.L β t * (h * pinnedX τ D.L β 1 * h⁻¹)⁻¹ ∈ Uθ τ D.L :=
-        mul_inv_mem_Uθ_of_coord_eq (pinnedX_mem_Qθ_of_mem_Deg1 hβ t) hhQ hcoord
+        mul_inv_mem_Uθ_of_coord_eq (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ t) hhQ hcoord
       have hg : h * D.g = D.g * h := hcent D.g D.g_mem
       have hgi : h * D.g⁻¹ = D.g⁻¹ * h := hcent _ (inv_mem D.g_mem)
       have hg' : h⁻¹ * D.g = D.g * h⁻¹ := by
@@ -85,7 +85,7 @@ theorem desc {x : ModGL τ D.L} (hx : x ∈ Qθ τ D.L) :
       have hUQ : D.g⁻¹ * u * D.g ∈ Uθ τ D.L := hconjU _ hu
       rw [e2, (heisCoord_spec τ D.L).mul _ (Uθ_le_Qθ hUQ) _ hhQ₂,
         ((heisCoord_spec τ D.L).eq_zero_iff _ (Uθ_le_Qθ hUQ)).2 hUQ, zero_add, hhc₂]
-      have hKQ : pinnedX τ K β 1 ∈ Qθ τ K := pinnedX_mem_Qθ_of_mem_Deg1 hβ 1
+      have hKQ : pinnedX τ K β 1 ∈ Qθ τ K := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ 1
       have hκ : κ D (pinnedX τ K β 1) = heisCoord τ D.L (D.g⁻¹ * pinnedX τ D.L β 1 * D.g) := by
         unfold κ Ψ bc
         rw [baseChangeGL_pinnedX, map_one]

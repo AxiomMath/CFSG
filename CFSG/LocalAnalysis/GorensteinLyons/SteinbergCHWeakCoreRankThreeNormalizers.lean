@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBYDeltaWeakCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,7 +21,7 @@ theorem le_pRank_of_relIndex_eq [Finite G] {p : ℕ} (hp : p.Prime) {E D : Subgr
     (hDidx : D.relIndex E = p) : k ≤ CFSG.Open.pRank p D := by
   have := Fact.mk hp
   have hp1 := hp.one_lt
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian' hE).exists_card_eq
+  obtain ⟨n, hn⟩ := (IsElemAbelian.isPGroup hE).exists_card_eq
   obtain ⟨E', hE'E, -, hE'card⟩ := CFSG.SectionRank.exists_pRank hp1 E
   have hrank : CFSG.Open.pRank p E ≤ n := by
     have h1 := card_le_of_le hE'E
@@ -32,11 +36,6 @@ theorem le_pRank_of_relIndex_eq [Finite G] {p : ℕ} (hp : p.Prime) {E D : Subgr
     exact Nat.eq_of_mul_eq_mul_left hp.pos h1
   have h1 := CFSG.SectionRank.le_pRank hp1 le_rfl (isElemAbelian_of_le_elem hDE hE) hDcard
   omega
-
-theorem centralizer_singleton_le_normalizer_zpowers (f : G) :
-    centralizer ({f} : Set G) ≤ normalizer (zpowers f : Set G) := by
-  rw [← centralizer_closure, ← zpowers_eq_closure]
-  exact centralizer_le_normalizer _
 
 theorem rank_three_normalizer_intersection [Finite G] (hchar : IsCharacteristicPType G 2)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B W : Subgroup G} (hBel : IsElemAbelian p B)
@@ -67,13 +66,13 @@ theorem rank_three_normalizer_intersection [Finite G] (hchar : IsCharacteristicP
   have hQW : CFSG.inSubgroup (CFSG.pCore 2) (normalizer (U : Set G)) ≤ W := by
     refine le_of_forall_hyperplane_centralizer_le hp hEel hEne
       (hEU.trans (le_normalizer_inSubgroup_pCore 2 _))
-      (DeltaWeakCore.not_dvd_card_of_isPGroup_two hp hp2 (isPGroup_inSubgroup_pCore 2 _))
+      (ggNot_dvd_card_of_isPGroup_two hp hp2 (isPGroup_inSubgroup_pCore 2 _))
       fun D hDE hDidx => ?_
     have hD2 : 2 ≤ CFSG.Open.pRank p D := le_pRank_of_relIndex_eq hp hEel hE3 hDE hDidx
     exact inf_le_right.trans ((centralizer_le_normalizer _).trans (hDW D (hDE.trans hEB) hD2))
   obtain ⟨hle, hcharL⟩ := DeltaWeakCore.le_inSubgroup_pCore_and_isCharacteristicP (hchar _ hY)
     (inf_le_right : W ⊓ normalizer (U : Set G) ≤ _) (le_inf hQW (map_subtype_le _))
-  refine ⟨le_inf hEW hEU, le_inSubgroup_pCore_of_normal le_normalizer normal_in_normalizer hU2,
+  refine ⟨le_inf hEW hEU, RankThree.PartTwo.Sec21.Item211Lie2Proof.le_inSubgroup_pCore_of_normal' le_normalizer normal_in_normalizer hU2,
     hle, inSubgroup_pCore_ne_bot_of_isPLocal hY, hcharL, fun R hRW hRn hRodd => ?_⟩
   have hRO : R ⊓ CFSG.inSubgroup (CFSG.pCore 2) (W ⊓ normalizer (U : Set G)) = ⊥ := by
     obtain ⟨m, hm⟩ := (isPGroup_inSubgroup_pCore 2 (W ⊓ normalizer (U : Set G))).exists_card_eq
@@ -157,7 +156,7 @@ theorem actual_weak_core_rank_three_normalizer_intersections [Finite G] [IsSimpl
   have hU1 : zpowers f ≠ ⊥ := fun h => hf1 (zpowers_eq_bot.mp h)
   have hU2 : IsPGroup 2 (zpowers f) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, hf, pow_one])
-  have hCN := centralizer_singleton_le_normalizer_zpowers f
+  have hCN := ggSix_centralizer_le_normalizer_zpowers f
   have h1 := ((hmain hEB hE3 hU1 hU2 (hEf.trans hCN)).2.2.2.2.2 N hNW hNn hNodd).2
   exact le_bot_iff.mp (h1 ▸ inf_le_inf_left N hCN)
 

@@ -11,6 +11,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Plane
 public import Certificates.Data.ExceptionalSL3
+import Certificates.Kernel.Co1B.C2043
+import Certificates.Kernel.SporSch.Co1.ElemE
 
 @[expose] public section
 
@@ -24,19 +26,15 @@ open Matrix
 
 noncomputable abbrev xL : List ℕ := CFSG.Sporadic.Co1Block.certVecs.toList
 
-theorem certVecs_size : CFSG.Sporadic.Co1Block.certVecs.size = 98280 := by
-  unfold CFSG.Sporadic.Co1Block.certVecs CFSG.Monster.B.Co2.Native.hexTable
-  simp
-
 theorem mem_xL {x : ℕ} (hx : x ∈ xL) :
     ∃ i : Fin 98280, CFSG.Sporadic.Co1Block.certVecs[i.val]! = x := by
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
-  have hi' : i < 98280 := by rw [Array.length_toList, certVecs_size] at hi; exact hi
+  have hi' : i < 98280 := by rw [Array.length_toList, CertificateChecks.KernelCo1B.certVecs_size] at hi; exact hi
   refine ⟨⟨i, hi'⟩, ?_⟩
   simp [Array.length_toList ▸ hi]
 
 theorem certVecs_mem_xL (i : Fin 98280) : CFSG.Sporadic.Co1Block.certVecs[i.val]! ∈ xL := by
-  have hi : i.val < CFSG.Sporadic.Co1Block.certVecs.size := by rw [certVecs_size]; exact i.isLt
+  have hi : i.val < CFSG.Sporadic.Co1Block.certVecs.size := by rw [CertificateChecks.KernelCo1B.certVecs_size]; exact i.isLt
   rw [getElem!_pos CFSG.Sporadic.Co1Block.certVecs i.val hi]
   exact Array.getElem_mem_toList hi
 
@@ -57,7 +55,7 @@ theorem xL_maps
   exact this.symm
 
 theorem finite_GA : Finite ↥GA :=
-  Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
 
 theorem wf_iff (X : Rows) : wf X = true ↔ X.size = 24 ∧ ∀ x ∈ X, x < 2 ^ 24 := by
   simp only [CFSG.Sporadic.Co1Schreier.Native.wf, Bool.and_eq_true, beq_iff_eq]
@@ -416,7 +414,7 @@ theorem eltG_aGA_inj {x y : List ℕ} (hx : x ∈ expVecs 3 6) (hy : y ∈ expVe
 theorem eSplit : SplitData (Native.aGens ()) aGA where
   rep := aGens_rep
   wf := by
-    have hc := CFSG.Sporadic.Co1Schreier.e_check
+    have hc := CertificateChecks.KernelSporSch.Co1Elem.e
     unfold CFSG.Sporadic.Co1Schreier.Native.eCheck at hc
     rw [Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
     intro g hg
@@ -450,9 +448,9 @@ end E
 
 theorem factorization_card_GA :
     (Nat.card ↥(⊤ : Subgroup ↥GA)).factorization 3 = 9 := by
-  rw [Subgroup.card_top, card_GA_eq,
+  rw [Subgroup.card_top, Sporadic.Co1Schreier.card_GA,
     show (4157776806543360000 : ℕ) = 3 ^ 9 * 211236945920000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

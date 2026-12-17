@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Asc81cPfPair
 public import CFSG.Quasithin.Background.Asc81cPfTri
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,7 +36,7 @@ theorem card_dvd_card_inf_centralizer_mul_rk (hW : ∀ w : W, w ^ 2 = 1) (h : Hy
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, r = n := ⟨r.val, (ZMod.natCast_zmod_val r).symm⟩
     rw [map_natCast]
     exact map_natCast (conjRingEquiv h hy) n
-  let σ : Y → Gal(singerRing h/ZMod 2) := fun y => AlgEquiv.ofRingEquiv (hcomm y (hYN y.2))
+  let σ : Y → Gal(singerRing h/ZMod 2) := fun y => AlgEquiv.ofCommutes _ (hcomm y (hYN y.2))
   let φ : Y →* Gal(singerRing h/ZMod 2) :=
     { toFun := σ
       map_one' := AlgEquiv.ext fun f => Subtype.ext (by
@@ -121,11 +122,11 @@ theorem fixes_fixV_of_normalizes (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (
     (hYN : Y ≤ Subgroup.normalizer (X : Set (MulAut W))) (hnc : ¬ Commutes X Y) :
     ∀ y ∈ Y, ∀ c ∈ fixV X, y c = c := by
   intro y hy c hc
-  have h1 := fixV_stable_of_normalizer (hYN hy) hc
+  have h1 := fixV_apply_mem_of_mem_normalizer (hYN hy) hc
   have h2 : y c * c⁻¹ ∈ fixV X ⊓ commSub ⊤ X :=
     ⟨(fixV X).mul_mem h1 ((fixV X).inv_mem hc), commSub_le_of_normalizes hW hX hY hYN hnc
       (Subgroup.subset_closure ⟨y, hy, c, Subgroup.mem_top c, rfl⟩)⟩
-  rw [fixV_inf_commSub_eq_bot' hW hX.2.2.2.1, Subgroup.mem_bot] at h2
+  rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hX.2.2.2.1, Subgroup.mem_bot] at h2
   exact mul_inv_eq_one.1 h2
 
 end Normalize
@@ -192,7 +193,7 @@ theorem triple_seven (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hY : Hyp101 
     have hg : g = x₀ := by
       ext v
       have hv : v ∈ fixV X ⊔ commSub ⊤ X := by
-        rw [fixV_sup_commSub_eq_top' hW hX.2.2.2.1]
+        rw [EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hX.2.2.2.1]
         exact Subgroup.mem_top v
       obtain ⟨c, hc, w, hw, rfl⟩ := Subgroup.mem_sup.1 hv
       rw [map_mul, map_mul, hKS hgK c hc, hc x₀ hx₀, hx₀v w hw]
@@ -248,8 +249,8 @@ theorem triple_three_seven_three (hW : ∀ w : W, w ^ 2 = 1)
       rw [eq_bot_iff]
       intro v hv
       have h3 : v ∈ fixV Y' ⊓ commSub ⊤ Y' := ⟨h2 (h1 hv.1), hv.2⟩
-      rwa [fixV_inf_commSub_eq_bot' hW hY'.1.2.2.2.1] at h3
-    have h4 := card_sup_of_inf_eq_bot hbot
+      rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hY'.1.2.2.2.1] at h3
+    have h4 := card_sup_of_inf hbot
     rw [card_commSub hX.1, card_commSub hY'.1, hX3, hY'3, ← commSub_sup] at h4
     have hna : ∃ a ∈ X ⊔ Y', ∃ b ∈ X ⊔ Y', a * b ≠ b * a := by
       by_contra hall

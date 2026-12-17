@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152N2Lin
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,7 +33,7 @@ theorem klein_basis [Finite G] {T K : Subgroup G} (hT : IsPGroup 2 T) (hKT : K �
     intro h
     rw [h, Subgroup.card_bot] at hcard
     omega
-  obtain ⟨k₀, hk₀K, hk₀1, hk₀c⟩ := exists_central_of_normalized hT hKT hKn hK1
+  obtain ⟨k₀, hk₀K, hk₀1, hk₀c⟩ := harE16_exists_mem_center hT hKT hKn hK1
   obtain ⟨k₁', hk₁'1, hk₁'0⟩ : ∃ k : ↥K, k ≠ 1 ∧ k ≠ ⟨k₀, hk₀K⟩ := by
     by_contra h
     push Not at h

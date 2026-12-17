@@ -2,7 +2,6 @@ module
 
 public import Certificates.Kernel.Sporadic.OddCore.HN2089K
 public import CFSG.Certificates.Kernel.Spor.PrimSound
-public import CFSG.Certificates.Kernel.BfsPinSound
 import Mathlib.Tactic.IntervalCases
 import CFSG.Sporadic.Schreier.ONPermArr
 import CFSG.Certificates.Kernel.Common.Harness
@@ -258,12 +257,6 @@ theorem q_O : qPerms.size = 8 ∧ ∀ j < 8, qPerms[j]! = unpack 800 10 (HQQC.S 
 
 theorem k_O : colPerms.size = 11 ∧ ∀ j < 11, colPerms[j]! = unpack 256 9 (HQKC.S j) :=
   ⟨k_get.1, fun j hj => by rw [k_get.2 j hj, Nat.eq_of_beq_eq_true (allN_spec hkc j hj)]⟩
-
-theorem base_of {n w nb BP : Nat} {base : List (Fin n)} (hs : (base.map Fin.val).toArray.size = nb)
-    (h : allN nb (fun t => Nat.beq (pg w (mask w) BP t) ((base.map Fin.val).toArray[t]!)) = true) :
-    (base.map Fin.val).toArray.size = nb ∧
-      ∀ t < nb, (base.map Fin.val).toArray[t]! = pg w (mask w) BP t :=
-  ⟨hs, fun t ht => (Nat.eq_of_beq_eq_true (allN_spec h t ht)).symm⟩
 
 theorem chCV : chainCheck 800 (cvGens s4Perms) QData.cvWords QData.cvBase QData.cvSizes = true :=
   chainCheck_of cv_O (by decide +kernel) (by decide +kernel) (by simp only [cvD, Array.toArray_toList]) (by norm_num)

@@ -9,112 +9,17 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.Walter.Bender1970.S2.TwoSubgroup
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate43
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
 namespace CFSG.StandardType.ClassicalPosition.Block
 
 open CFSG.Assembly
-
-private lemma cc_hpair {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (S : Set (GL ι F)) (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ x ∈ Units.val '' S, ∀ y ∈ Units.val '' S, x * y = y * x := by
-  intro x hx y hy
-  rcases hx with ⟨s, hs, rfl⟩
-  rcases hy with ⟨s', hs', rfl⟩
-  simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F))
-    (hS s hs s' hs')
-
-private lemma cc_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (S : Set (GL ι F)) (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      a * b = b * a := by
-  intro a ha b hb
-  exact Algebra.adjoin_induction₂ (R := F) (A := Matrix ι ι F) (s := Units.val '' S)
-    (p := fun a b _ _ => a * b = b * a)
-    (fun x y hx hy => cc_hpair S hS x hx y hy)
-    (fun r₁ r₂ => by
-      rw [Algebra.algebraMap_eq_smul_one]
-      simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one])
-    (fun r x hx => by
-      rw [Algebra.algebraMap_eq_smul_one]
-      simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one])
-    (fun r x hx => by
-      rw [Algebra.algebraMap_eq_smul_one]
-      simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one])
-    (fun x y z hx hy hz hxz hyz => by rw [add_mul, mul_add, hxz, hyz])
-    (fun x y z hx hy hz hxy hxz => by rw [mul_add, add_mul, hxy, hxz])
-    (fun x y z hx hy hz hxz hyz => by
-      rw [mul_assoc, hyz, ← mul_assoc, hxz, mul_assoc])
-    (fun x y z hx hy hz hxy hxz => by
-      rw [← mul_assoc, hxy, mul_assoc, hxz, ← mul_assoc]) (x := a) (y := b) ha hb
-
-private lemma cc_adjoin_commute_S {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (S : Set (GL ι F)) (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (a : Matrix ι ι F) (ha : a ∈ Algebra.adjoin F (Units.val '' S))
-    (s : GL ι F) (hs : s ∈ S) :
-    a * (s : Matrix ι ι F) = (s : Matrix ι ι F) * a :=
-  cc_adjoin_comm S hS a ha (s : Matrix ι ι F)
-    (Algebra.subset_adjoin ⟨s, hs, rfl⟩)
-
-private lemma cc_mem_adjoin_commute {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι]
-    [Field F] (j : U →* GL ι F) (S : Set (GL ι F))
-    (x : U) (hx : x ∈ (Subgroup.centralizer S).comap j) :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S),
-      (j x : Matrix ι ι F) * a = a * (j x : Matrix ι ι F) := by
-  have hgen : Units.val '' S ⊆ Subalgebra.centralizer F {(j x : Matrix ι ι F)} := by
-    intro y hy
-    change y ∈ Subalgebra.centralizer F {(j x : Matrix ι ι F)}
-    rw [Subalgebra.mem_centralizer_iff]
-    intro g hg
-    rw [Set.mem_singleton_iff] at hg
-    subst hg
-    rcases hy with ⟨t, ht, rfl⟩
-    have hmem := (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_comap.mp hx)) t ht
-    have hm : (t : Matrix ι ι F) * (j x : Matrix ι ι F) =
-        (j x : Matrix ι ι F) * (t : Matrix ι ι F) := by
-      simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F)) hmem
-    exact hm.symm
-  have hA : Algebra.adjoin F (Units.val '' S) ≤ Subalgebra.centralizer F {(j x : Matrix ι ι F)} :=
-    Algebra.adjoin_le hgen
-  intro a ha
-  exact (Subalgebra.mem_centralizer_iff F).mp (hA ha) (j x) (Set.mem_singleton _)
-
-private lemma cc_inv_comm {R : Type} [Ring R] {x xi e : R} (hx : x * xi = 1)
-    (hxi : xi * x = 1) (hc : x * e = e * x) : xi * e = e * xi := by
-  calc xi * e = xi * e * (x * xi) := by rw [hx, mul_one]
-    _ = xi * (e * x) * xi := by noncomm_ring
-    _ = xi * (x * e) * xi := by rw [hc]
-    _ = xi * x * e * xi := by noncomm_ring
-    _ = e * xi := by rw [hxi]; noncomm_ring
-
-private lemma cc_blk_mul_inv {R : Type} [Ring R] (x xi e : R) (hx : x * xi = 1)
-    (hid : e * e = e) (hci : xi * e = e * xi) :
-    (x * e + (1 - e)) * (xi * e + (1 - e)) = 1 := by
-  have hxe : x * (xi * e) = e := by rw [← mul_assoc, hx, one_mul]
-  have hexi : e * (xi * e) = xi * e := by
-    calc e * (xi * e) = (e * xi) * e := by rw [mul_assoc]
-      _ = (xi * e) * e := by rw [← hci]
-      _ = xi * (e * e) := by rw [mul_assoc]
-      _ = xi * e := by rw [hid]
-  have hxe' : (x * e) * (xi * e) = e := by rw [mul_assoc, hexi, hxe]
-  noncomm_ring [hxe', hexi, hid]
-
-private lemma cc_blk_inv_mul {R : Type} [Ring R] (x xi e : R) (hxi : xi * x = 1)
-    (hid : e * e = e) (hc : x * e = e * x) :
-    (xi * e + (1 - e)) * (x * e + (1 - e)) = 1 := by
-  have hxe : xi * (x * e) = e := by rw [← mul_assoc, hxi, one_mul]
-  have hexi : e * (x * e) = x * e := by
-    calc e * (x * e) = (e * x) * e := by rw [mul_assoc]
-      _ = (x * e) * e := by rw [← hc]
-      _ = x * (e * e) := by rw [mul_assoc]
-      _ = x * e := by rw [hid]
-  have hxe' : (xi * e) * (x * e) = e := by rw [mul_assoc, hexi, hxe]
-  noncomm_ring [hxe', hexi, hid]
 
 private def cc_blkAux {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (x : GL ι F) (e : Matrix ι ι F) (hid : IsIdempotentElem e)
@@ -341,18 +246,6 @@ private lemma cc_conj_mem_glFixing {ι F : Type} [Fintype ι] [DecidableEq ι] [
     _ = ((1 - e) * (a : Matrix ι ι F)) * ((a⁻¹ : GL ι F) : Matrix ι ι F) := by rw [hae]
     _ = 1 - e := by rw [mul_assoc, Units.mul_inv, mul_one]
 
-private lemma cc_commutator_self {G : Type} [Group G] {L : Subgroup G}
-    (h : commutator ↥L = ⊤) : ⁅L, L⁆ = L := by
-  have hmap := Subgroup.map_subtype_commutator L
-  rw [h] at hmap
-  rw [← hmap]
-  ext x
-  constructor
-  · rintro ⟨y, -, rfl⟩
-    exact y.2
-  · intro hx
-    exact ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩
-
 private lemma cc_not_comm_of_quasisimple {Q : Type} [Group Q]
     (h : CFSG.Assembly.IsQuasisimple Q) : ¬ ∀ a b : Q, a * b = b * a := by
   intro hcomm
@@ -372,14 +265,6 @@ private lemma cc_not_comm_of_quasisimple {Q : Type} [Group Q]
   obtain ⟨x, y, hxy⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
   exact hxy (Subsingleton.elim x y)
 
-private lemma cc_subgroupOf_isSubnormal {G : Type} [Group G] {H K : Subgroup G}
-    (h : CFSG.Assembly.IsSubnormal H K) : (H.subgroupOf K).IsSubnormal := by
-  have hopen : CFSG.Open.IsSubnormal H K := by
-    induction h with
-    | refl H => exact CFSG.Open.IsSubnormal.refl H
-    | step hHM hnorm hMK ih => exact CFSG.Open.IsSubnormal.step hHM hnorm ih
-  exact CFSG.Open.IsSubnormal.subgroupOf hopen
-
 private lemma cc_gw_isQuasisimple {Q : Type} [Group Q]
     (h : CFSG.Assembly.IsQuasisimple Q) : CFSG.GorensteinWalter.IsQuasisimple Q := by
   have : Nontrivial (Q ⧸ Subgroup.center Q) := h.2.toNontrivial
@@ -389,7 +274,7 @@ private lemma cc_gw_isQuasisimple {Q : Type} [Group Q]
 
 private lemma cc_gw_isComponentOf {G : Type} [Group G] {L K : Subgroup G}
     (h : CFSG.Assembly.IsComponentOf L K) : CFSG.GorensteinWalter.IsComponentOf L K :=
-  ⟨h.1, cc_subgroupOf_isSubnormal h.2.1, cc_gw_isQuasisimple h.2.2⟩
+  ⟨h.1, fePSU_isSubnormal_subgroupOf_isSubnormal h.2.1, cc_gw_isQuasisimple h.2.2⟩
 
 theorem exists_isPrimStarIdemIn_isComponentOf_glBlockCentralizer
     {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
@@ -598,7 +483,7 @@ theorem exists_isPrimStarIdemIn_isComponentOf_glBlockCentralizer
     refine ⟨p, (hPprim p hpP).1, ?_⟩
     have hJGp : IsComponentOf J' (glBlockCentralizer j S p) :=
       CFSG.Assembly.IsComponentOf.of_le_of_le hcompN hp_le (hGpN p hpP)
-    have hJperf : ⁅J', J'⁆ = J' := cc_commutator_self hJ.2.2.1
+    have hJperf : ⁅J', J'⁆ = J' := commutator_self_eq_of_perfect hJ.2.2.1
     have hJleComm : J' ≤ ⁅glBlockCentralizer j S p, glBlockCentralizer j S p⁆ := by
       calc J' = ⁅J', J'⁆ := hJperf.symm
         _ ≤ ⁅glBlockCentralizer j S p, glBlockCentralizer j S p⁆ :=

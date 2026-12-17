@@ -49,7 +49,7 @@ theorem trialityD4_cover {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K
         (by simpa using hK) (fun c => by simpa using hσq c) hπ' hcen'
     · exact CFSG.LieType.Steinberg.CentralExt.TrialityClosed.triality_exists_section_of_central
         h3 hK hσq hπ' hcen'
-  refine ker_eq_bot_of_section π hcen (s'.comp eC.symm.toMonoidHom) fun g => ?_
+  refine LieType.Steinberg.CentralExt.SL2Closed.ker_eq_bot_of_section π hcen (s'.comp eC.symm.toMonoidHom) fun g => ?_
   exact eC.symm.injective (hs' (eC.symm g))
 
 end Cover

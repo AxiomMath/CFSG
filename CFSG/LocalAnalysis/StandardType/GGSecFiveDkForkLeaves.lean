@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsBasic
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsPairs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsWeyl
 import CFSG.LocalAnalysis.StandardType.GGSecFivePumpupRoots
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -43,10 +44,10 @@ private theorem GGDisjSuppV.apply_eq_zero {k : ℕ} {γ γ' : Fin k → ℤ} (h 
   have hzab : z = a ∨ z = b := by
     by_contra h
     push Not at h
-    exact hz (ggDPair_apply_of_ne h.1 h.2 s s')
+    exact hz (single_add_single_apply_of_ne h.1 h.2 s s')
   rcases hzab with rfl | rfl
-  · rw [hγ', ggDPair_apply_of_ne hac had u u']
-  · rw [hγ', ggDPair_apply_of_ne hbc hbd u u']
+  · rw [hγ', single_add_single_apply_of_ne hac had u u']
+  · rw [hγ', single_add_single_apply_of_ne hbc hbd u u']
 
 private theorem not_all_disj {k : ℕ} {γ₀ γ₁ γ₂ γ₃ : Fin k → ℤ} {x y : Fin k} {s t : ℤ}
     (h₀ : γ₀ = Pi.single x s + Pi.single y t)
@@ -99,9 +100,9 @@ private theorem pair_apply_ne_zero_iff {k : ℕ} {a b : Fin k} (hab : a ≠ b) {
   · intro hz
     by_contra h
     push Not at h
-    exact hz (ggDPair_apply_of_ne h.1 h.2 1 s)
+    exact hz (single_add_single_apply_of_ne h.1 h.2 1 s)
   · rintro (rfl | rfl)
-    · rw [ggDPair_apply_left hab]
+    · rw [single_add_single_apply_left hab]
       norm_num
     · rw [ggDPair_apply_right hab]
       rcases hs with rfl | rfl <;> norm_num
@@ -114,10 +115,10 @@ private theorem not_all_same {k : ℕ} {γ₁ γ₂ γ₃ : Fin k → ℤ}
   have hc : c = a ∨ c = b := by
     have h1c : γ₁ c ≠ 0 := by
       rcases h1f' with h | h
-      · rw [h, ggDPair_apply_left hcd]
+      · rw [h, single_add_single_apply_left hcd]
         norm_num
       · rw [h]
-        simp only [Pi.neg_apply, neg_ne_zero, ggDPair_apply_left hcd]
+        simp only [Pi.neg_apply, neg_ne_zero, single_add_single_apply_left hcd]
         norm_num
     rcases h1f with h | h
     · rw [h] at h1c
@@ -157,11 +158,11 @@ private theorem not_all_same {k : ℕ} {γ₁ γ₂ γ₃ : Fin k → ℤ}
           ggDPair_apply_right hab]
         rcases ht with rfl | rfl <;> norm_num
     · rcases h3f' with h | h
-      · rw [h, sub_eq_add_neg, ← Pi.single_neg, ggDPair_apply_left (Ne.symm hab)]
+      · rw [h, sub_eq_add_neg, ← Pi.single_neg, single_add_single_apply_left (Ne.symm hab)]
         norm_num
       · rw [h]
         simp only [Pi.neg_apply, neg_ne_zero, sub_eq_add_neg, ← Pi.single_neg,
-          ggDPair_apply_left (Ne.symm hab)]
+          single_add_single_apply_left (Ne.symm hab)]
         norm_num
   have e1 : γ₃ a + s * γ₃ b = 0 := by
     have h := ho13

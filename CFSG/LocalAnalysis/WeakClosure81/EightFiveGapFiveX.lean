@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapFiveY
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -18,7 +20,7 @@ theorem gap5X_exists_pi {X Y : Type} [Group X] [Finite X] [Group Y] {n : ℕ} (�
       ∀ y ∈ π.ker, ∃ x ∈ fusionOddCore X, ψ x = y := by
   classical
   have hker : ψ.ker ≤ fusionOddCore X :=
-    CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hodd
+    EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hodd
   let g₀ : X →* Perm (Fin n) :=
     e₀.toMonoidHom.comp (QuotientGroup.mk' (fusionOddCore X))
   have hg₀ : ψ.ker ≤ g₀.ker := by
@@ -50,16 +52,16 @@ theorem gap5X_exists_pi {X Y : Type} [Group X] [Finite X] [Group Y] {n : ℕ} (�
       rw [hπψ x, (QuotientGroup.eq_one_iff x).2 hx, map_one]
   have hπodd : Odd (Nat.card π.ker) := by
     rw [hker_eq]
-    exact Odd.of_dvd_nat (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore X)
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X)
       (Subgroup.card_map_dvd (fusionOddCore X) ψ)
   have hπmax : ∀ N : Subgroup Y, N.Normal → Odd (Nat.card N) → N ≤ π.ker := by
     intro N hNn hNodd
     have : (N.comap ψ).Normal := hNn.comap ψ
     have hcomap_odd : Odd (Nat.card (N.comap ψ)) := by
-      rw [CFSG.EvenSporadicStandard.Fin76b.natCard_comap_eq_card_ker_mul ψ hψ N]
+      rw [natCard_comap_eq_card_ker_mul ψ hψ N]
       exact hodd.mul hNodd
     have hle : N.comap ψ ≤ fusionOddCore X :=
-      CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hcomap_odd
+      EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hcomap_odd
     rw [hker_eq]
     calc N = (N.comap ψ).map ψ := (Subgroup.map_comap_eq_self_of_surjective hψ N).symm
       _ ≤ (fusionOddCore X).map ψ := Subgroup.map_mono hle
@@ -85,7 +87,7 @@ theorem gap5_X {X Y : Type} [Group X] [Finite X] [Group Y] {S Z₁ : Subgroup X}
   have hker : ψ.ker = Z₁ := Subgroup.ext fun x => by rw [MonoidHom.mem_ker, hψk]
   have hodd : Odd (Nat.card ψ.ker) := by
     rw [hker]
-    exact Odd.of_dvd_nat (odd_card_center_of_pCore_eq_bot hS.pCore_eq_bot)
+    exact Odd.of_dvd_nat (GroupTheory.odd_card_center_of_pCore hS.pCore_eq_bot)
       (Subgroup.card_dvd_of_le hZ₁)
   obtain ⟨d, hdd, hd1, hSd, hcl⟩ := barSituation_map_two hS h2 ψ hψ hodd
   obtain ⟨e₀⟩ := hn

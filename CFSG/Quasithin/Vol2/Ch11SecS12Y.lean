@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecS12F
 public import CFSG.Quasithin.Vol2.Ch11SecS12R
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_eigen_of_stab0 {A : SL(3, F)} (hA : A ∈ stab0 F) (hA3 : A ^ 3 =
       fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fin.sum_univ_three, h0, h1, h20, e11, e12, e21, e22]
       all_goals linear_combination (A.1 0 _) * h2
-    exact hA1 (eq_one_of_sq_of_cube hsq hA3)
+    exact hA1 (stepA_eq_one_of_sq_cube hsq hA3)
   have ht := trace_eq_one_of_cube hdet hB3 hB1
   simp only [leviMat, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at ht
@@ -153,7 +154,7 @@ theorem exists_fixed_of_mul (D : NatData3 n L K V V₁) (hV₁V : V₁ ≤ V) {a
   · have heq := D.equiv ⟨a * b, hab⟩ (D.ψ.symm (Multiplicative.ofAdd w))
     rw [MulEquiv.apply_symm_apply, natAct3_apply, toAdd_ofAdd, hθ, ← MulEquiv.eq_symm_apply] at heq
     have := congrArg Subtype.val heq
-    rwa [conjAct_coe_apply] at this
+    rwa [AutOn.coe_conjAct_apply] at this
 
 end Group
 

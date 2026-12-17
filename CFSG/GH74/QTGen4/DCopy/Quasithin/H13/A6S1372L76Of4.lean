@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76Of4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76Oe2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76W
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -32,7 +33,7 @@ theorem normal_of_natSL3_F4 (hNS : ¬ LieModel G .PSp 3 2 1)
   have hSQ : SQTKGroup ↥H :=
     sqtkGroup_of_pCoreOf_ne_bot S.h13.qtke S.h13.simple S.h13.nonabelian hH.1.2
   have hK₀ : K.subgroupOf H ∈ cComp (⊤ : Subgroup ↥H) := subgroupOf_mem_cComp hK
-  obtain ⟨r, hr, hrd, -⟩ := A3Facts.exists_prime_dvd_two_pow_sub_one hn3
+  obtain ⟨r, hr, hrd, -⟩ := exists_prime_dvd_two_pow_sub_one_ne_three hn3
   have hr2 : r ≠ 2 := by
     rintro rfl
     have h1 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)

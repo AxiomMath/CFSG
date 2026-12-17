@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.HESS.Node
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -43,9 +45,9 @@ theorem orderOf_a0 (hp : p.Prime) (hρ : IsPSL3Cover p A J ρ) {ζ : Kˣ} (hζ :
   have hw : diagSL (tSep ζ 0 1) (tSep01_prod ζ) ∈ Tor p K := KFOUT3.tSep_mem hζ (by decide)
   have : Fact p.Prime := ⟨hp⟩
   refine orderOf_eq_prime ?_ ?_
-  · rw [← map_pow, Tor_pow_eq_one hw, map_one]
+  · rw [← map_pow, KFOUT3.Tor_pow_eq_one hw, map_one]
   · intro h
-    have h1 := hρ.eq_of_map_eq hp (Tor_pow_eq_one hw) (one_pow p) (h.trans (map_one ρ).symm)
+    have h1 := hρ.eq_of_map_eq hp (KFOUT3.Tor_pow_eq_one hw) (one_pow p) (h.trans (map_one ρ).symm)
     have h2 := congrArg (fun y : SL3 K => KFOUT3.ent y 0 0) h1
     simp only [KFOUT3.diagSL_apply, ↓reduceIte, tSep01_zero] at h2
     have h3 : (ζ : K) = 1 := by simpa [KFOUT3.ent] using h2
@@ -81,7 +83,7 @@ theorem LineHyp.no_swap (hL : LineHyp p A c J f ρ) (hodd : 2 ^ f % 3 = 2) {i j 
   have hp2 : p ≠ 2 := by omega
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨ζ, hζ⟩ := hL.exists_zeta
-  obtain ⟨τ, hτ0, hτ1⟩ := exists_perm_zero_one i j hij
+  obtain ⟨τ, hτ0, hτ1⟩ := exists_perm_of_ne i j hij
   set ρ' := ρ.comp (MulAut.conj (permSL τ)).toMonoidHom with hρ'
   have hρ'c : IsPSL3Cover p A J ρ' := hL.cover.conjPerm τ
   set B := blkφ ρ' with hB

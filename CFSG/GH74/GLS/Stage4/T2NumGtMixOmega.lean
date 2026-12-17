@@ -79,29 +79,4 @@ theorem mx_Omega_u_card_le {N : T2N3 G} {u : G} {p n : ℕ} (h : T6CtxW N u p) (
   have hcard := rank_pSubgroup_K_gcd hp hp2 e₁ e₂ hodd₁ h₂ h₁ h.sec5.loc.K_comm hAK hAp hAexp
   rwa [hA, Subgroup.card_map_of_injective (MulAut.conj N.a).injective] at hcard
 
-omit [Finite G] in
-theorem mx_sec_image {Ω X R : Subgroup G} {V : Type} [AddCommGroup V]
-    (π : ↥Ω → V) (hπ0 : ∀ a, π a = 0 ↔ (a : G) ∈ X) (hπadd : ∀ a a', π (a * a') = π a + π a')
-    (hXR : X ≤ R) (hRΩ : R ≤ Ω) :
-    ∃ E : AddSubgroup V, (∀ r : ↥Ω, (r : G) ∈ R → π r ∈ E) ∧
-      (∀ v ∈ E, ∃ r : ↥Ω, (r : G) ∈ R ∧ π r = v) ∧ Nat.card ↥E * Nat.card ↥X = Nat.card ↥R := by
-  classical
-  let φ : Additive ↥R →+ V :=
-    AddMonoidHom.mk' (fun r => π ⟨r.toMul.1, hRΩ r.toMul.2⟩)
-      (fun a b => hπadd ⟨a.toMul.1, hRΩ a.toMul.2⟩ ⟨b.toMul.1, hRΩ b.toMul.2⟩)
-  have hker : Nat.card ↥φ.ker = Nat.card ↥X := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨x.1.toMul.1, (hπ0 _).1 x.2⟩
-        invFun := fun y => ⟨Additive.ofMul ⟨y.1, hXR y.2⟩, (hπ0 _).2 y.2⟩
-        left_inv := fun x => rfl
-        right_inv := fun y => rfl }
-  have h1 := AddSubgroup.card_ker_mul_card_range φ
-  have h2 : Nat.card (Additive ↥R) = Nat.card ↥R := Nat.card_congr Additive.toMul
-  refine ⟨φ.range, ?_, ?_, ?_⟩
-  · intro r hr
-    exact ⟨Additive.ofMul ⟨r.1, hr⟩, rfl⟩
-  · rintro v ⟨x, rfl⟩
-    exact ⟨⟨x.toMul.1, hRΩ x.toMul.2⟩, x.toMul.2, rfl⟩
-  · rw [← h2, ← h1, hker, mul_comm]
-
 end CFSG.GH74.GLS.Stage4.Rest

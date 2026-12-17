@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.M12.T1Q8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,7 +16,7 @@ theorem card_le_sixtyfour [Finite G] (hyp : Asc03Hyp G z) {S : Subgroup G} (hSH 
     (hS : IsPGroup 2 ↥S) : Nat.card ↥S ≤ 64 := by
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hS
   have hdvd : 2 ^ k ∣ 192 := by
-    rw [← hk, ← card_ascH' hyp]; exact Subgroup.card_dvd_of_le hSH
+    rw [← hk, ← AscModel.card_ascH hyp]; exact Subgroup.card_dvd_of_le hSH
   have hk6 : k ≤ 6 := by
     by_contra h
     push Not at h

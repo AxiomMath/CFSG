@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ExcPos.TwE6TTUnits
 public import CFSG.LieType.SeitzGeneration.ExcTorusRankTw
 import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 import CFSG.LocalAnalysis.StandardType.GGExcFieldRankTwE6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,33 +41,6 @@ theorem le_of_commutator_index_eq_three_pow {M : Type*} [Group M] {R C E : Subgr
   rw [hcop.gcd_eq_one, Nat.dvd_one] at hdvd
   have hy : y ∈ N := (QuotientGroup.eq_one_iff y).1 (orderOf_eq_one_iff.1 hdvd)
   simpa using Subgroup.mem_subgroupOf.mp hy
-
-theorem orderOf_ne_one_and_ne_two {p q : ℕ} (hp : p.Prime) (hq : 1 ≤ q) (h1 : ¬ p ∣ q - 1)
-    (h2 : ¬ p ∣ q + 1) : orderOf (q : ZMod p) ≠ 1 ∧ orderOf (q : ZMod p) ≠ 2 := by
-  have : Fact p.Prime := ⟨hp⟩
-  constructor
-  · rintro h
-    have hq1 : (q : ZMod p) = 1 := orderOf_eq_one_iff.1 h
-    have hzero : ((q - 1 : ℕ) : ZMod p) = 0 := by
-      rw [Nat.cast_sub hq, hq1, Nat.cast_one, sub_self]
-    exact h1 ((ZMod.natCast_eq_zero_iff (q - 1) p).1 hzero)
-  · rintro h
-    have hx2 : (q : ZMod p) ^ 2 = 1 := by
-      rw [← h]
-      exact pow_orderOf_eq_one _
-    have hfac : ((q : ZMod p) - 1) * ((q : ZMod p) + 1) = 0 := by
-      have hsq : ((q : ZMod p) - 1) * ((q : ZMod p) + 1) =
-          (q : ZMod p) ^ 2 - 1 := by ring
-      rw [hsq, hx2, sub_self]
-    rcases mul_eq_zero.1 hfac with hq1 | hqm
-    · have hq1' : (q : ZMod p) = 1 := sub_eq_zero.mp hq1
-      have hone : orderOf (q : ZMod p) = 1 := orderOf_eq_one_iff.2 hq1'
-      omega
-    · have hqm' : (q : ZMod p) = -1 := add_eq_zero_iff_eq_neg.mp hqm
-      have hzero : ((q + 1 : ℕ) : ZMod p) = 0 := by
-        rw [Nat.cast_add, Nat.cast_one, hqm']
-        abel
-      exact h2 ((ZMod.natCast_eq_zero_iff (q + 1) p).1 hzero)
 
 theorem degCountTw_le_three {e : ℕ} (h1 : e ≠ 1) (h2 : e ≠ 2) : degCountTw e ≤ 3 := by
   by_cases h0 : degCountTw e = 0

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Quot.Lift
 public import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.GroupLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -71,7 +73,7 @@ theorem isSubnormal_map_cq {L : Subgroup G} (hL : L ≤ cenM M U)
     (h : (L.subgroupOf (cenM M U)).IsSubnormal) :
     ((L.map (cq M)).subgroupOf (cenQ M U)).IsSubnormal := by
   have h1 : (L.subgroupOf (tildeU M U)).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hL (cenM_le_tildeU M U) h
+    fj_isSubnormal_subgroupOf_trans hL (cenM_le_tildeU M U) h
       (normal_cenM_tildeU M U).isSubnormal
   have h2 := isSubnormal_subgroupOf_map (cq M) (hL.trans (cenM_le_tildeU M U)) h1
   rwa [map_tildeU] at h2
@@ -96,13 +98,13 @@ theorem isSubnormal_lf {Q : Subgroup (CQ M)} (hQ : ⁅Q, Q⁆ = Q) (hQN : Q ≤ 
     exact ⟨fun hx => hx.1, fun hx => ⟨hx, x.2.1⟩⟩
   have hlfB : lf M Q ≤ B := by
     rw [lf_eq]
-    exact commutator_self_le B
+    exact Subgroup.commutator_le_self B
   have h2 : ((lf M Q).subgroupOf B).IsSubnormal := by
     have hn : (⁅B, B⁆.subgroupOf B).Normal := normal_commutator_subgroupOf B
     rw [lf_eq]
     exact hn.isSubnormal
   have h3 : ((lf M Q).subgroupOf (tildeU M U)).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hlfB hBU h2 (by rw [hBeq]; exact h1)
+    fj_isSubnormal_subgroupOf_trans hlfB hBU h2 (by rw [hBeq]; exact h1)
   exact CFSG.GroupTheory.isSubnormal_subgroupOf_of_le (cenM_le_tildeU M U) h3
 
 theorem isCompIn_map_cq {Z : Subgroup G} (hZM : Z ≤ M)
@@ -128,7 +130,7 @@ theorem isCompIn_map_cq {Z : Subgroup G} (hZM : Z ≤ M)
     le_inf (Subgroup.map_mono hZM) (map_le_centralizer M h.1)
   have h2 : ((Z.map (cq M)).subgroupOf
       (centralizer ((U.map (cq M) : Subgroup (CQ M)) : Set (CQ M)))).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hZq inf_le_right h1 hnorm.isSubnormal
+    fj_isSubnormal_subgroupOf_trans hZq inf_le_right h1 hnorm.isSubnormal
   exact isCompIn_of_subnormal (map_le_centralizer M h.1)
     (isQuasisimple_map_cq M hZM h.isQuasisimple) h2
 
@@ -150,7 +152,7 @@ theorem isCompIn_lf {Z : Subgroup (CQ M)} (hZM : Z ≤ M.map (cq M)) (hq : CFSG.
     exact Subgroup.Normal.subgroupOf ‹M.Normal› _
   have hlfC := lf_le_centralizer M U hZp hZN
   have h2 : ((lf M Z).subgroupOf (centralizer (U : Set G))).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans (le_inf (lf_le M Z) hlfC) inf_le_right h1
+    fj_isSubnormal_subgroupOf_trans (le_inf (lf_le M Z) hlfC) inf_le_right h1
       hnorm.isSubnormal
   exact isCompIn_of_subnormal hlfC
     (isQuasisimple_of_map_cq M (lf_le M Z) (commutator_lf M hZp hZM)

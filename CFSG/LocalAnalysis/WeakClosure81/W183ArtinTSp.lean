@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.Defs
 import CFSG.GH74.GLS.Stage2.Final.ModelArith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

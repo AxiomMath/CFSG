@@ -29,12 +29,6 @@ theorem permG : allN 2 (fun k => permOK 3510 12 (mask 12) (3510 * 12) (G k) (GI 
 
 theorem cnG : allN 2 (fun k => bAnd(Fi22X.cn (G k), Fi22X.cn (GI k))) = true := by quickRfl
 
-theorem szOK' : szOK 3510 12 = true := by quickRfl
-
-theorem idOK : idK 3510 12 (mask 12) = true := by quickRfl
-
-theorem cnId : Fi22X.cn (pidn 3510 12) = true := by quickRfl
-
 theorem gen_eq {k : Nat} (hk : k < 2) : fi22ChainGen k = unpack 3510 12 (G k) := Fi22G.gen_eq hk
 
 theorem gen_cn {k : Nat} (hk : k < 2) : Fi22X.cn (G k) = true ∧ Fi22X.cn (GI k) = true :=
@@ -53,7 +47,7 @@ theorem wordS_eq {S : Array (Array Nat)} {PS PSI : Nat → Nat}
       unpack 3510 12 (wordK 3510 12 (mask 12) (pidn 3510 12) PS PSI wd) := by
   refine (wordEqK_sound hS hp ?_).1
   rw [wordEqK]
-  simp only [szOK', hl]
+  simp only [KernelFi22Twist.szTX, hl]
   exact Nat.beq_refl _
 
 theorem word_eq {S : Array (Array Nat)} (hS : S.size = 2 ∧ ∀ j < 2, S[j]! = unpack 3510 12 (G j))

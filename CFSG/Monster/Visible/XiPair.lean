@@ -214,7 +214,7 @@ private theorem coloured_facts : ∀ k : Fin 6,
         lamHat (B (Fin.natAdd 6 k)) i + 8 * bitLift (colourGamma (B (Fin.natAdd 6 k)) i) := by
   decide +kernel
 
-private theorem B_natAdd_mem_H (k : Fin 6) : B (Fin.natAdd 6 k) ∈ H := by
+public theorem B_natAdd_mem_H (k : Fin 6) : B (Fin.natAdd 6 k) ∈ H := by
   fin_cases k
   · exact ⟨v₁, v₁_mem, rfl⟩
   · exact ⟨F4.α • v₁, H₆.smul_mem F4.α v₁_mem, rfl⟩

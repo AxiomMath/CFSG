@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315SzR2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -76,13 +77,13 @@ theorem rightConjugate_eq_or_inf_eq
       _ = h * (b * (h⁻¹ * r * h)) * h⁻¹ := by rw [hc]
       _ = h * b * h⁻¹ * r := by group
   have hgA : g ∈ normalizer (gmsA L T : Set G) :=
-    mem_normalizer_of_conj_mem_of_finite (hconjR g hg)
+    mem_normalizer_of_forall_conj_mem (hconjR g hg)
   have hgA' : g⁻¹ ∈ normalizer (gmsA L T : Set G) := inv_mem hgA
   have hAle : gmsA L T ≤ rightConjugate (gmsV L T) g ⊓ gmsV L T := by
     intro b hb
-    refine mem_inf.mpr ⟨?_, mem_sup_left hb⟩
+    refine mem_inf.mpr ⟨?_, Subgroup.mem_sup_left hb⟩
     rw [mem_rightConjugate_iff]
-    exact mem_sup_left ((mem_normalizer_iff.mp hgA b).mp hb)
+    exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hgA b).mp hb)
   by_cases hc : rightConjugate (gmsV L T) g ⊓ gmsV L T = gmsA L T
   · exact Or.inr hc
   left
@@ -128,7 +129,7 @@ theorem rightConjugate_eq_or_inf_eq
     obtain ⟨b, hb, hbw⟩ := hS.lemma313.exists_mul_mem hS.facts hS.sec3 hS.foundation hQ hw
     have e : w = (g⁻¹ * b⁻¹ * g) * (g⁻¹ * (b * (g * w * g⁻¹)) * g) := by group
     rw [e]
-    refine mul_mem (mem_sup_left ?_) (hQg _ (by simpa [mul_assoc] using hbw))
+    refine mul_mem (Subgroup.mem_sup_left ?_) (hQg _ (by simpa [mul_assoc] using hbw))
     have := (mem_normalizer_iff.mp hgA' _).mp (inv_mem hb)
     simpa [mul_assoc] using this
   exact eq_of_le_of_card_ge hle (by rw [rightConjugate_card])

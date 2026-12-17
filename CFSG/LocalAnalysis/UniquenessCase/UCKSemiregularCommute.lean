@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.Frattini.NormalConjugation
 public import CFSG.LocalAnalysis.UniquenessCase.UCKUnfaithful
 public import CFSG.RankThree.PartTwo.Sec4.Item420
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -26,7 +27,7 @@ private theorem exists_frattiniRep_ne_one_of_semiregular {E : Subgroup Γ} [E.No
   have hle : Q' ≤ Q ⊓ Subgroup.centralizer (E : Set Γ) := by
     intro t ht
     refine ⟨hQ'le ht, ?_⟩
-    exact CFSG.Quasithin.BlueprintB2.mem_centralizer_of_conjNormal_eq_one
+    exact mem_centralizer_of_conjNormal_eq_one
       (CFSG.RankThree.PartTwo.Sec4.frattiniRep_eq_one_of_coprime (q := 2) hE
         (MulAut.conjNormal (H := E)) t hq hq2
         (by
@@ -123,19 +124,6 @@ private theorem inf_centralizer_subgroupOf_eq_bot {M E : Subgroup G} (_hEM : E �
   exact Subtype.ext (Subgroup.mem_bot.mp hxbot)
 
 omit [Finite G] in
-private theorem mem_normalizer_subgroupOf {M Q : Subgroup G} {d : G} (hdM : d ∈ M)
-    (h : d ∈ Subgroup.normalizer (Q : Set G)) :
-    (⟨d, hdM⟩ : ↥M) ∈ Subgroup.normalizer (Q.subgroupOf M : Set ↥M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  constructor
-  · intro hx
-    exact (Subgroup.mem_normalizer_iff.mp h (x : G)).mp hx
-  · intro hx
-    exact (Subgroup.mem_normalizer_iff.mp h (x : G)).mpr hx
-
-omit [Finite G] in
 private theorem inf_centralizer_subgroupOf_eq_bot' {M Q E : Subgroup G} (_hQM : Q ≤ M)
     (hEM : E ≤ M) (h : Q ⊓ Subgroup.centralizer (E : Set G) = ⊥) :
     Q.subgroupOf M ⊓ Subgroup.centralizer (E.subgroupOf M : Set ↥M) = ⊥ := by
@@ -165,7 +153,7 @@ theorem commute_of_semiregular_normal_two_of_le {M E Q : Subgroup G} (hEM : E �
   have hdE' := inf_centralizer_subgroupOf_eq_bot hEM hdM hdE
   have hQ' : IsPGroup q ↥(Q.subgroupOf M) :=
     hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQM).symm
-  have hdQ' := mem_normalizer_subgroupOf hdM hdQ
+  have hdQ' := mem_normalizer_subgroupOf' hdM hdQ
   have hQE' := inf_centralizer_subgroupOf_eq_bot' hQM hEM hQE
   have hdM' : orderOf (⟨d, hdM⟩ : ↥M) = r := by
     simpa using (Subgroup.orderOf_coe ⟨d, hdM⟩).symm.trans hdr

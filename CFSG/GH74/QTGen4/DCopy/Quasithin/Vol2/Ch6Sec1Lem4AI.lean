@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4AI
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -48,7 +49,7 @@ theorem normalizer_le_and_isUniqueM_ch6_F4 (h432 : Stmt4_3_2_F4) (h : Hyp611 G T
     Subgroup.normalizer (V : Set G) ≤ M ∧
       IsUniqueM (Subgroup.normalizer (ch6Q T V : Set G)) M := by
   have hU := h.isUniqueM_F4 h432
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.isElemAbelian
   have hQ := h.centralizer_eq
   have hQ1 : ch6Q T V ≠ ⊥ := by rw [hQ]; exact h.maximal.1.2.2.2
   have hQ2 : IsPGroup 2 (ch6Q T V) := h.sylow.1.to_le inf_le_left
@@ -68,7 +69,7 @@ theorem oTwoFIn_le_ch6_F4 (h432 : Stmt4_3_2_F4) (hH11 : Ch6InH11) (h : Hyp611 G 
   have hV := h.isElemAbelian
   have hVQ : V ≤ ch6Q T V := fun v hv =>
     ⟨h.le_T hv, Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      (B2F.isElemAbelian_comm hV hw hv)⟩
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hV hw hv)⟩
   have hVS : V ≤ S := hVQ.trans hQS
   have hJ := h.thompsonJk_one_le_ch6 hH11 horth hVS hST hSL
   have hSM₁ : S ≤ M₁ := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hXT
@@ -102,7 +103,7 @@ theorem oTwoFIn_le_ch6_F4 (h432 : Stmt4_3_2_F4) (hH11 : Ch6InH11) (h : Hyp611 G 
     exact fun h2 => (Nat.not_even_iff_odd.mpr h1) (even_iff_two_dvd.mpr h2)
   have hSyl : IsSylowIn 2 S (S ⊔ K) := by
     refine ⟨le_sup_left, hS2, fun h2 => hodd ?_⟩
-    rw [relIndex_sup_eq_inf_ch6 hSK] at h2
+    rw [relIndex_sup_eq_relIndex_inf_of_normalizes hSK] at h2
     exact h2.trans (Subgroup.relIndex_dvd_of_le_left K hPK)
   have hsolv : Group.IsSolvable ↥(S ⊔ K) := by
     rw [sup_comm]

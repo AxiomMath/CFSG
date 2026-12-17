@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedModel
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedTrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -70,7 +71,7 @@ theorem FusedCtx.comps [Finite G] (hSp : IsPGroup 2 ↥(barOf z S)) :
     have hKΓ : K ≤ Stage1.Thm3.Sec8.layerSBar z S := (le_sSup hK).trans hLY
     have hK' : IsComponent (K.subgroupOf (Stage1.Thm3.Sec8.layerSBar z S)) :=
       ⟨(isQuasisimple_congr (Subgroup.subgroupOfEquivOfLe hKΓ)).2 hK.1, hK.2.subgroupOf⟩
-    have hK'' := isComponent_map_of_isComponent C.Ψ hK'
+    have hK'' := LocalCores.isComponent_map_mulEquiv C.Ψ hK'
     have hmem : (K.subgroupOf (Stage1.Thm3.Sec8.layerSBar z S)).map C.Ψ.toMonoidHom ∈
         ({C.E₁.subgroupOf C.X, C.E₂.subgroupOf C.X} : Set (Subgroup ↥C.X)) := by
       rw [← hc]; exact hK''
@@ -111,19 +112,6 @@ theorem FusedCtx.pull_conj (x : ↥C.X) (K : Subgroup Gs) :
     simp only [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf]
     rfl
   rw [h1, ← Subgroup.map_map, h2]
-
-omit [Finite Gs] in
-theorem map_conj_conj_of_sq {t : Gs} (ht : t * t = 1) (H : Subgroup Gs) :
-    (H.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj t).toMonoidHom.comp (MulAut.conj t).toMonoidHom = MonoidHom.id Gs := by
-    ext a
-    have hinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-    show t * (t * a * t⁻¹) * t⁻¹ = a
-    rw [hinv]
-    calc t * (t * a * t) * t = (t * t) * a * (t * t) := by group
-      _ = a := by rw [ht]; group
-  rw [this, Subgroup.map_id]
 
 theorem FusedCtx.swap_exists [Finite G] (hcen : Cen2 G z S) :
     ∃ s ∈ S, Swaps z s (C.pull C.E₁) (C.pull C.E₂) := by

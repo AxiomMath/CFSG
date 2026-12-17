@@ -52,10 +52,6 @@ theorem reflGp_map [Finite G] (M : GGQTwoAmbModel p Bs x y L H) (hp2 : p ≠ 2) 
       exact ⟨φ, ⟨hφA, ggIsReflection_of_eq_reflection hp2 M.model hg (hφt.trans ht_eq)⟩, hφt⟩
   rw [ggReflGp, reflGp, MonoidHom.map_closure, hST]
 
-private lemma model_nsmul' (M : GGQTwoAmbModel p Bs x y L H) (n : ℕ) (b : ↥Bs) :
-    M.model (n • Additive.ofMul b) = n • M.model (Additive.ofMul b) :=
-  (M.model.toAddMonoidHom).map_nsmul n (Additive.ofMul b)
-
 private lemma model_zsmul' (M : GGQTwoAmbModel p Bs x y L H) (n : ℤ) (b : ↥Bs) :
     M.model (n • Additive.ofMul b) = n • M.model (Additive.ofMul b) :=
   (M.model.toAddMonoidHom).map_zsmul n (Additive.ofMul b)
@@ -79,7 +75,7 @@ theorem zpowers_iff_span (M : GGQTwoAmbModel p Bs x y L H) (a b : ↥Bs) :
     rw [Submodule.mem_span_singleton] at h
     obtain ⟨k, hk⟩ := h
     rw [← ZMod.natCast_zmod_val k, Nat.cast_smul_eq_nsmul,
-      ← model_nsmul' M k.val d, ← ofMul_pow] at hk
+      ← model_nsmul M k.val d, ← ofMul_pow] at hk
     have h2 : Additive.ofMul (d ^ k.val) = Additive.ofMul c := M.model.injective hk
     have h3 : d ^ k.val = c := Additive.ofMul.injective h2
     rw [← h3]

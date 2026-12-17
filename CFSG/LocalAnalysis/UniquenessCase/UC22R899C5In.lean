@@ -24,7 +24,7 @@ theorem uc22r899c5_exists_centralizesBar {K : Subgroup G} {n p : ℕ} (hL2 : IsL
     ∃ C : Subgroup G, C ≤ B ∧ (∀ c ∈ C, CentralizesBar c K) ∧ Nat.card B ≤ p * Nat.card C := by
   let φ : ↥B →* MulAut (Bar2 K) := (UC6S846.rhoL K).comp (Subgroup.inclusion hBN)
   have hinj : Function.Injective (MulAut.conj : Bar2 K →* MulAut (Bar2 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot (uc22p22g_center_bot hL2)
+    conj_injective_of_center_bot (uc22p22g_center_bot hL2)
   have hpow : ∀ b : ↥B, φ b ^ p = 1 := by
     intro b
     rw [← map_pow]

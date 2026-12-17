@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGA11NbrDefs
 public import CFSG.LocalAnalysis.StandardType.GGA11J9Gen
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -99,15 +101,6 @@ private theorem a11nf_F0_T9_2 : F0 * T9 2 = T9 2 * F0 := by
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [F0mat, Fr, T9mat, Om, blk, idxIn, Matrix.mul_apply, Fin.sum_univ_succ]
-
-private theorem a11nf_h01 (z : F2) : z = 0 ∨ z = 1 := by
-  have hcard : Nat.card F2 = 2 := by
-    have := GaloisField.card 2 1 (by omega)
-    simpa using this
-  by_cases hz : z = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq z hz).trans (huniq 1 one_ne_zero).symm)
 
 private theorem a11nf_commute_one_add {n : Type*} [Fintype n] [DecidableEq n] {R : Type*} [Ring R]
     {A B : Matrix n n R} (hAB : A * B = 0) (hBA : B * A = 0) :
@@ -282,9 +275,6 @@ private theorem a11nf_g_eq_prod {i j : Fin 3} (hij : i ≠ j) (M : Matrix (Fin 3
     (fun p _ q _ => a11nf_Am_mul_Am (by simpa using hij) M p q)]
   exact a11nf_X8_coe hg
 
-private theorem a11nf_blk_pos (l : Fin 4) (t : Fin 3) : blk (pos l t) = l := by
-  fin_cases l <;> fin_cases t <;> decide
-
 private theorem a11nf_swap_apply_of_ne {a b x : Fin 12} (h1 : x ≠ a) (h2 : x ≠ b) :
     Equiv.swap a b x = x := by
   rw [Equiv.swap_apply_def]
@@ -293,15 +283,12 @@ private theorem a11nf_swap_apply_of_ne {a b x : Fin 12} (h1 : x ≠ a) (h2 : x �
 private theorem a11nf_swapBlocks_apply {l : Fin 4} {a : Fin 12}
     (hla : blk a ≠ l) (h3a : blk a ≠ 3) : swapBlocks l a = a := by
   have h1 : ∀ t : Fin 3, a ≠ pos l t := fun t h =>
-    hla (by rw [h]; exact a11nf_blk_pos l t)
+    hla (by rw [h]; exact blk_pos l t)
   have h2 : ∀ t : Fin 3, a ≠ pos 3 t := fun t h =>
-    h3a (by rw [h]; exact a11nf_blk_pos 3 t)
+    h3a (by rw [h]; exact blk_pos 3 t)
   simp only [swapBlocks, Equiv.Perm.mul_apply,
     a11nf_swap_apply_of_ne (h1 2) (h2 2), a11nf_swap_apply_of_ne (h1 1) (h2 1),
     a11nf_swap_apply_of_ne (h1 0) (h2 0)]
-
-private theorem a11nf_swapBlocks_three (a : Fin 12) : swapBlocks 3 a = a := by
-  simp [swapBlocks]
 
 private theorem a11nf_tvAt_eq_tv9 {l : Fin 4} {a b : Fin 12}
     (hla : blk a ≠ l) (h3a : blk a ≠ 3) (hlb : blk b ≠ l) (h3b : blk b ≠ 3) :
@@ -346,7 +333,7 @@ private theorem a11nf_factor_coh {G : Type} [Group G] {Φ : Fin 4 → SL 9 →* 
     Φ 3 (a11nf_factor i j M p) = Φ k (a11nf_factor i j M p) := by
   by_cases hp : p.1 ≠ p.2
   · rw [a11nf_factor, dite_eq_left hp]
-    rcases a11nf_h01 (a11nf_coef i j M p) with hc | hc
+    rcases F2_eq_zero_or_one (a11nf_coef i j M p) with hc | hc
     · rw [hc, SpecialLinearGroup.transvection_coeff_zero, map_one, map_one]
     · rw [hc]
       obtain ⟨h1, h2⟩ := a11nf_coef_cond (by rw [hc]; exact one_ne_zero)
@@ -488,34 +475,6 @@ private theorem a11nf_X8_coh {G : Type} [Group G] {Φ : Fin 4 → SL 9 →* G}
   exact a11nf_factor_coh hC (by fin_cases k <;> decide) (by fin_cases i <;> decide)
     (by fin_cases j <;> decide) (fun h => hki (Fin.castSucc_injective _ h).symm)
     (fun h => hkj (Fin.castSucc_injective _ h).symm) M p
-
-private theorem a11nf_centralizer_eq_of_zpowers_eq {G : Type} [Group G] {a b : G}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor <;> intro hg
-  · have hb : b ∈ Subgroup.zpowers a := by rw [h]; exact Subgroup.mem_zpowers b
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hb
-    intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    rw [hx, ← hn]
-    exact (Commute.zpow_left (hg a rfl) n).eq
-  · have ha : a ∈ Subgroup.zpowers b := by rw [← h]; exact Subgroup.mem_zpowers a
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp ha
-    intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    rw [hx, ← hn]
-    exact (Commute.zpow_left (hg b rfl) n).eq
-
-private theorem a11nf_exists_third (i j : Fin 3) (hij : i ≠ j) :
-    ∃ e : Fin 3, e ≠ i ∧ e ≠ j := by
-  fin_cases i <;> fin_cases j <;>
-    first
-      | exact absurd rfl hij
-      | exact ⟨0, by decide, by decide⟩
-      | exact ⟨1, by decide, by decide⟩
-      | exact ⟨2, by decide, by decide⟩
 
 private theorem a11nf_T9'_zero : T9' (0 : Fin 4) = T9 0 := rfl
 private theorem a11nf_T9'_one : T9' (1 : Fin 4) = T9 1 := rfl
@@ -670,7 +629,7 @@ theorem a11NbrFrobInput_holds : A11NbrFrobInput := by
     rw [Set.mem_singleton_iff] at hw
     rw [hw]
     obtain ⟨M, hM, hg⟩ := hgX8
-    obtain ⟨e, hei, hej⟩ := a11nf_exists_third i j hij
+    obtain ⟨e, hei, hej⟩ := exists_third i j hij
     have hXcoh : Φ 3 g = Φ e.castSucc g := a11nf_X8_coh hCoherent hij hei hej M hg
     have hdFk : d = Φ e.castSucc (a11nf_Fk3 e) := a11nf_coh_F0_Fk hCoherent e
     have hcomm : a11nf_Fk3 e * g = g * a11nf_Fk3 e :=
@@ -715,7 +674,7 @@ theorem a11NbrFrobInput_holds : A11NbrFrobInput := by
       have hcent : (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj (d ^ e)).toMonoidHom =
           Subgroup.centralizer ({y'} : Set G) := by
         rw [CFSG.LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton (d ^ e) x, hxconj,
-          a11nf_centralizer_eq_of_zpowers_eq hzc.symm]
+          centralizer_singleton_eq_of_zpowers_eq hzc.symm]
       rwa [hcent] at hmap
     have hK'comp : CFSG.Assembly.IsComponentOf K' (Subgroup.centralizer ({y'} : Set G)) :=
       (isComponentOf_of_isNeighborOf hStd (isNeighborOf_of_ggNbr hDJ hnb)).1
@@ -731,7 +690,7 @@ theorem a11NbrFrobInput_holds : A11NbrFrobInput := by
     have hJleK' : J ≤ K' := le_of_ggNbr hLB hI hDJ h7J hnb
     have hJq := hJcomp.2.2
     have hEq : L.map (MulAut.conj (d ^ e)).toMonoidHom = K' :=
-      CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_of_le hJq hLcomp' hK'comp
+      LieKnownR2.ExcPos.strictNbr_component_eq hJq hLcomp' hK'comp
         hJleLpow hJleK'
     rw [← hEq]
     exact hLpow

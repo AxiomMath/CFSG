@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSporBase
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP1SporTable
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -19,11 +21,6 @@ theorem factorial_div_two_ne {c N : ℕ} (hN : c < N.factorial / 2)
   · have h1 : N.factorial ≤ n.factorial := Nat.factorial_le (not_lt.1 hn)
     have h2 : N.factorial / 2 ≤ n.factorial / 2 := Nat.div_le_div_right h1
     omega
-
-theorem three_dvd_factorial_div_two {n : ℕ} (hn : 3 ≤ n) : 3 ∣ n.factorial / 2 := by
-  obtain ⟨k, hk⟩ := Nat.factorial_dvd_factorial hn
-  rw [hk, show Nat.factorial 3 = 2 * 3 by decide, mul_assoc, Nat.mul_div_cancel_left _ two_pos]
-  exact dvd_mul_right 3 k
 
 theorem not_cTypeOrder_of_rows {s : TauCeti.SporadicName} (hT : SporTable.TableExcl s)
     (hrow : ∀ c, (CatFC.SporadicInnerRow s c ∨ CatFC.SporadicOuterRow s c) →
@@ -80,7 +77,7 @@ theorem oddCore_fixed_eq_bot {s : TauCeti.SporadicName} (hfree : CatalogueU.Spor
     (e : S ≃* NativeSporadic.Carrier s) (σ : MulAut S) (hσ : orderOf σ = 2) :
     CFSG.oddCore (fixedSubgroup σ) = ⊥ :=
   oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hfree hna e) hσ
+    (HarrisLit.N36.mulAut_oddCore_eq_bot hfree hna e) hσ
 
 theorem false_of_rows (hMcard : Nat.card Open.MonsterY443Derived = Open.monsterOrder)
     {s : TauCeti.SporadicName} (hfree : CatalogueU.SporadicOddCoreFree s)

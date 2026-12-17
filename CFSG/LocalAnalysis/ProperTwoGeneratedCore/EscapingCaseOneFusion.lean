@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseOneEmbedding
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,17 +20,13 @@ structure CaseOneConfig (x : G) (J : Subgroup (EscapingQuotient x)) : Prop where
 
 theorem orderOf_mul_eq_two_of_commute {K : Type*} [Group K] {a b : K} (ha : orderOf a = 2)
     (hb : orderOf b = 2) (hab : Commute a b) (hne : a ≠ b) : orderOf (a * b) = 2 := by
-  have haa := mul_self_eq_one_of_orderOf_eq_two ha
-  have hbb := mul_self_eq_one_of_orderOf_eq_two hb
+  have haa := mul_self_of_orderOf_eq_two ha
+  have hbb := mul_self_of_orderOf_eq_two hb
   refine orderOf_eq_prime ?_ ?_
   · rw [pow_two, mul_assoc, ← mul_assoc b a b, ← hab.eq, mul_assoc, hbb, mul_one, haa]
   · intro h
     apply hne
     rw [← inv_eq_of_mul_eq_one_right h, inv_eq_of_mul_eq_one_right haa]
-
-theorem orderOf_mul_mul_inv {K : Type*} [Group K] (g a : K) :
-    orderOf (g * a * g⁻¹) = orderOf a := by
-  simpa only [MulAut.conj_apply] using (MulAut.conj g).orderOf_eq a
 
 theorem isConj_mul_left_of_commute {K : Type*} [Group K] {z a b : K}
     (hz : ∀ y : K, Commute y z) (h : IsConj a b) : IsConj (z * a) (z * b) := by
@@ -36,12 +34,6 @@ theorem isConj_mul_left_of_commute {K : Type*} [Group K] {z a b : K}
   refine isConj_iff.mpr ⟨c, ?_⟩
   rw [← hc, ← mul_assoc, (hz c).eq]
   group
-
-omit [Finite G] in
-theorem isConj_of_mem_involutionPointClass {z w : G} (hw : w ∈ involutionPointClass z) :
-    IsConj z w := by
-  obtain ⟨g, rfl⟩ := hw
-  exact isConj_iff.mpr ⟨g⁻¹, by simp [rightConjugateElem]⟩
 
 section Bar
 
@@ -59,7 +51,7 @@ theorem commute_escapingBar (y : EscapingQuotient x) : Commute y (escapingBar x)
   exact Commute.map h (escapingMk x)
 
 theorem escapingBar_mul_self (hx : orderOf x = 2) : escapingBar x * escapingBar x = 1 :=
-  mul_self_eq_one_of_orderOf_eq_two (escaping_orderOf_mk x (orderOf_escapingSelf hx))
+  mul_self_of_orderOf_eq_two (escaping_orderOf_mk x (orderOf_escapingSelf hx))
 
 omit [Finite G] in
 theorem eq_escapingSelf {a : Subgroup.centralizer ({x} : Set G)} (h : (a : G) = x) :
@@ -69,7 +61,7 @@ theorem eq_escapingSelf {a : Subgroup.centralizer ({x} : Set G)} (h : (a : G) = 
 theorem orderOf_bar_mul_mk (hx : orderOf x = 2) {a : Subgroup.centralizer ({x} : Set G)}
     (ha : orderOf a = 2) (hax : (a : G) ≠ x) : orderOf (escapingBar x * escapingMk x a) = 2 := by
   have hb := escapingBar_mul_self hx
-  have hā := mul_self_eq_one_of_orderOf_eq_two (escaping_orderOf_mk x ha)
+  have hā := mul_self_of_orderOf_eq_two (escaping_orderOf_mk x ha)
   refine orderOf_eq_prime ?_ ?_
   · calc (escapingBar x * escapingMk x a) ^ 2
         = escapingBar x * (escapingMk x a * escapingBar x) * escapingMk x a := by
@@ -80,8 +72,8 @@ theorem orderOf_bar_mul_mk (hx : orderOf x = 2) {a : Subgroup.centralizer ({x} :
       _ = 1 := by rw [hb, hā, one_mul]
   · intro h
     apply hax
-    refine escaping_eq_of_mk_eq_bar (mul_self_eq_one_of_orderOf_eq_two hx)
-      (mul_self_eq_one_of_orderOf_eq_two ha) ?_
+    refine escaping_eq_of_mk_eq_bar (mul_self_of_orderOf_eq_two hx)
+      (mul_self_of_orderOf_eq_two ha) ?_
     rw [← inv_eq_of_mul_eq_one_right h, inv_eq_of_mul_eq_one_right hb]
 
 end Bar
@@ -126,7 +118,7 @@ theorem not_mem_localInvolutionPointHull_of_mk_mem (hwJ : escapingMk x w ∈ J) 
       (J.comap (escapingMk x)).map (Subgroup.centralizer ({x} : Set G)).subtype := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro y ⟨hyw, hyM⟩
-    have hwy : IsConj (w : G) y := isConj_of_mem_involutionPointClass hyw
+    have hwy : IsConj (w : G) y := LinearChain.isConj_of_mem_pointClass hyw
     have hy2 : orderOf (⟨y, hyM⟩ : Subgroup.centralizer ({x} : Set G)) = 2 := by
       rw [Subgroup.orderOf_mk]
       exact order_two_of_mem_pointClass (by rwa [Subgroup.orderOf_coe]) hyw
@@ -207,9 +199,9 @@ theorem bar_mul_mk_not_mem : escapingBar x * escapingMk x w ∉ J := by
   obtain ⟨r₁, hr₁⟩ : ∃ r₁ : Subgroup.centralizer ({x} : Set G), (r₁ : G) = d * (r' : G) * d⁻¹ :=
     ⟨⟨_, hr₁M⟩, rfl⟩
   have hu₁2 : orderOf u₁ = 2 := by
-    rw [← Subgroup.orderOf_coe, hu₁, orderOf_mul_mul_inv, hx]
+    rw [← Subgroup.orderOf_coe, hu₁, Monster.GMS.orderOf_conj_aux, hx]
   have hr₁2 : orderOf r₁ = 2 := by
-    rw [← Subgroup.orderOf_coe, hr₁, orderOf_mul_mul_inv, Subgroup.orderOf_coe, hr'2]
+    rw [← Subgroup.orderOf_coe, hr₁, Monster.GMS.orderOf_conj_aux, Subgroup.orderOf_coe, hr'2]
   have hu₁J : escapingMk x u₁ ∈ J := by
     refine hmx u₁ hu₁2 (by rw [hu₁]; exact isConj_iff.mpr ⟨d, rfl⟩) ?_
     intro h
@@ -227,7 +219,7 @@ theorem bar_mul_mk_not_mem : escapingBar x * escapingMk x w ∉ J := by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hu₁, hr₁]
     group
   have hp2 : orderOf (u₁ * r₁) = 2 := by
-    rw [← Subgroup.orderOf_coe, hprod, orderOf_mul_mul_inv, Subgroup.orderOf_coe, hxr'2]
+    rw [← Subgroup.orderOf_coe, hprod, Monster.GMS.orderOf_conj_aux, Subgroup.orderOf_coe, hxr'2]
   have hwp : IsConj (w : G) ((u₁ * r₁ : Subgroup.centralizer ({x} : Set G)) : G) := by
     rw [hprod]
     exact hwxr'.trans (isConj_iff.mpr ⟨d, rfl⟩)

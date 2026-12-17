@@ -75,7 +75,7 @@ theorem exists_eq_conj_of_fix_perpLevi_of_exists (hτ : τ = .E7 ∨ τ = .E8) [
   have hfix : ∀ {x : ModGL τ K}, x ∈ rootSpan τ K (EPilot.perpRoots τ) →
       (g : ModGL τ K) * exactNormalAutGL τ K a σ ε x * (g : ModGL τ K)⁻¹ = x := by
     intro x hx
-    have hxC : x ∈ adjointGroup τ K := EPilot.rootSpan_le_adjointGroup' _ hx
+    have hxC : x ∈ adjointGroup τ K := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hx
     have e := congrArg Subtype.val (hβ ⟨x, hxC⟩ (mem_subgroupOf.2 hx))
     rw [hβψ] at e
     exact e
@@ -173,7 +173,7 @@ theorem exists_eq_conj_of_fix_perpLevi_of_exists (hτ : τ = .E7 ∨ τ = .E8) [
         exact EPilot.pinnedX_single_mem_perpLevi hj _)
     rw [exactNormalAutGL_pinnedX_single_E7_E8 hτ] at e
     rw [← conj_pinnedX_of_mem_torusGroup hh (IsRoot.smul (isRoot_single _ _) w),
-      ← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _), ← e]
+      ← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _), ← e]
     group
   have hw : ∀ j : Fin τ.rank, j ≠ highNode τ →
       w • (Pi.single j 1 : Fin τ.rank → ℤ) = Pi.single j 1 := fun j hj =>
@@ -203,7 +203,7 @@ theorem exists_eq_conj_of_fix_perpLevi_of_exists (hτ : τ = .E7 ∨ τ = .E8) [
       torusRootChar (rootDiagUnit τ l') (Pi.single j 1) = (l' j : K) := by
     intro j
     have e1 := conj_pinnedX_of_mem_torusGroup hh (isRoot_single τ j) 1
-    rw [rootDiagUnit_conj_pinnedX l' (isRoot_single τ j), EPilot.rootChar_single_eq] at e1
+    rw [rootDiagUnit_conj_pinnedX l' (isRoot_single τ j), RankThree.PartOne.KE.CTTorus.rootChar_single] at e1
     have e2 := pinnedX_injective τ K _ e1
     rw [mul_one, mul_one] at e2
     exact e2.symm

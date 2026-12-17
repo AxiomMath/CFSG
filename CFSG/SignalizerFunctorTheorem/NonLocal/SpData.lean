@@ -42,18 +42,6 @@ end Data
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spForm_single_inl (j : Fin r) (v : Fin r ⊕ Fin r → K) :
-    spForm r K (Pi.single (Sum.inl j) 1) v = v (Sum.inr j) := by
-  rw [spForm_apply]
-  simp [dotProduct, Pi.single_apply, CFSG.ClassicalInvolution.Models.SymplecticPairs.gram,
-    Matrix.fromBlocks_mulVec]
-
-theorem spForm_single_inr (j : Fin r) (v : Fin r ⊕ Fin r → K) :
-    spForm r K (Pi.single (Sum.inr j) 1) v = - v (Sum.inl j) := by
-  rw [spForm_apply]
-  simp [dotProduct, Pi.single_apply, CFSG.ClassicalInvolution.Models.SymplecticPairs.gram,
-    Matrix.fromBlocks_mulVec, Matrix.neg_mulVec]
-
 theorem exists_spForm_single (b : Fin r ⊕ Fin r) :
     ∃ ε : K, ε ≠ 0 ∧ ∀ v : Fin r ⊕ Fin r → K,
       spForm r K (Pi.single b 1) v = ε * v (Sum.swap b) := by

@@ -31,7 +31,7 @@ theorem abelianSylowDatum_ON_three :
     AbelianSylowDatum NativeSporadic.ON 3 := by
   refine abelianSylowDatum_of_absCheck (spec3 154) Nat.prime_three
     Certificates.certificate9590 qMat_det_unit_ON ?_
-  rw [CFSG.Sporadic.ON.card_ON]
+  rw [CFSG.Sporadic.ON.card_ON_eq]
   show ¬ 3 ^ 5 ∣ 460815505920
   norm_num
 
@@ -40,7 +40,7 @@ theorem sporadicAlphaData_ONan :
   have hOut : Nat.card (Outer (NativeSporadic.Carrier .ONan)) ≤ 2 :=
     Nat.le_of_dvd (by norm_num) (CFSG.Sporadic.SteinbergBI.cti_on_outer_order_divides_two
     ⟨MulEquiv.refl _⟩)
-  refine sporadicAlphaData_of_card CFSG.Sporadic.ON.card_ON (by norm_num) hOut ?_
+  refine sporadicAlphaData_of_card CFSG.Sporadic.ON.card_ON_eq (by norm_num) hOut ?_
   have hpf : Nat.primeFactors 460815505920 = {2, 3, 5, 7, 11, 19, 31} := by
     norm_num [Nat.primeFactors]
   rw [hpf]

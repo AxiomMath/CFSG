@@ -73,9 +73,9 @@ theorem i22fPermOK_spec {P R : Table} (h : i22fPermOK n P R = true) :
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   intro i hi
-  have a := allIn_eq_true.1 h1 i (Nat.zero_le _) hi
-  have b := allIn_eq_true.1 h2 i (Nat.zero_le _) hi
-  have c := allIn_eq_true.1 h3 i (Nat.zero_le _) hi
+  have a := KS.PK.mth_allIn_iff.1 h1 i (Nat.zero_le _) hi
+  have b := KS.PK.mth_allIn_iff.1 h2 i (Nat.zero_le _) hi
+  have c := KS.PK.mth_allIn_iff.1 h3 i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at a b c
   exact ⟨a.1, a.2, b, c⟩
 

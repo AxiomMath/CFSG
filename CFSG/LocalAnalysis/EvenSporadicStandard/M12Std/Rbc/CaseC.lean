@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.CaseB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Repeat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,13 +82,13 @@ theorem TopData.false_caseC_of_not_fiveALink (hUG : Induction.Balance.UHered G)
   have hux : u ∈ normalizer ((zpowers x : Subgroup G) : Set G) :=
     Subgroup.centralizer_le_normalizer _ (by rw [hzx]; exact hux')
   have hu2 : u ^ 2 ∈ zpowers x := by
-    rw [sq_eq_one_of_orderOf_eq_two hOu.inv]
+    rw [OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hOu.inv]
     exact one_mem _
   have hKc : IsCompIn (U (n - 2))
       (centralizer ((zpowers x ⊔ zpowers u : Subgroup G) : Set G)) := by
     rw [sup_comm, hD.jstar]
     exact isCompIn_jOf hD.facts hxt hD.xinv
-  have hx2 : IsPGroup 2 ↥(zpowers x) := isPGroup_zpowers_of_orderOf_eq_two hD.xinv
+  have hx2 : IsPGroup 2 ↥(zpowers x) := isPGroup_zpowers_of_two hD.xinv
   have hx1 : zpowers x ≠ ⊥ := by
     intro h
     have h1 := Subgroup.zpowers_eq_bot.1 h
@@ -112,7 +115,7 @@ theorem TopData.false_caseC_of_not_fiveALink (hUG : Induction.Balance.UHered G)
     rw [hD.jstar]
     exact (jOf_le_inf _ x).trans inf_le_left
   have hJu : (U (n - 2)).map (MulAut.conj u).toMonoidHom = U (n - 2) :=
-    Solomon78.mem_normalizer_iff_map_conj_eq.1 (Subgroup.centralizer_le_normalizer _
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.centralizer_le_normalizer _
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hJX) hOu.mem))
   have hcq : cqOrd (V 0) = cqOrd (U (n - 2)) := by
     rw [hV0]

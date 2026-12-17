@@ -7,6 +7,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Unimodular
 public import CFSG.RankThree.PartTwo.Census.Exceptional.E6E7
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Geck
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,7 +15,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremA
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
-open CFSG.RankThree.CentralCover (sl2Upper centralizer_le_normalizer_zpowers)
+open CFSG.RankThree.CentralCover (sl2Upper)
 open CFSG.RankThree.PartTwo.Census.Exceptional (orderOf_sl2Upper_one)
 open scoped MatrixGroups
 
@@ -32,7 +33,7 @@ private theorem liftDatum_of_six {S : Type*} [Group S] {F : Type*} [Field F]
     (fun i => hφ _) (fun i j hij A B => hcomm _ _ (fun h => hij (Fin.castSucc_injective 5 h)) A B)
     (U := Subgroup.zpowers (φ 5 (sl2Upper 1))) (fun h => hu1 (Subgroup.zpowers_eq_bot.1 h))
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])) fun i A => ?_
-  exact centralizer_le_normalizer_zpowers _ (Subgroup.mem_centralizer_singleton_iff.2
+  exact ggSix_centralizer_le_normalizer_zpowers _ (Subgroup.mem_centralizer_singleton_iff.2
     (hcomm _ _ (Fin.castSucc_ne_last i) A _))
 
 private theorem wit_of_liftDatum {G : Type} [Group G] [Finite G] (hL : ExcRank.LiftDatum G 4) :
@@ -70,7 +71,7 @@ theorem exists_twoLocal_five_exc :
     have hC : commutator ↥(e7Data_valid.minGroup d.1.fixedField) = ⊤ :=
       (CFSG.LieType.CurtisTits.isQuasisimple_e7 d.1.fixedField).1.commutator_eq_top
     obtain ⟨ρ, -, hcomm, hcen⟩ := exists_commuting_minuscule_SL2 e7Data_valid d.1.fixedField
-      neighbour_cartan_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
+      StandardType.AutSt.exists_nbr_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
         ![0, 0, 0, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 0, 1], ![2, 2, 3, 4, 3, 2, 1],
         ![0, 1, 1, 2, 1, 0, 0]] (by decide +kernel)
     have hL := liftDatum_of_six (ringChar_fixedField_eq_two hq')
@@ -79,7 +80,7 @@ theorem exists_twoLocal_five_exc :
       fun i j hij A B => by simp only [MonoidHom.comp_apply, ← map_mul, hcomm i j hij A B]
     exact wit_of_liftDatum (G := (TauCeti.CFSGIndex.lie ⟨.E7 q, hv⟩).Group) hL
   · let d : ValidLieTypeIndex := ⟨.E8 q, hv⟩
-    have := ExcRank.finite_fixedField d
+    have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
     have hq' : d.fieldOrder = 2 := by
       change (LieTypeIndex.E8 q).fieldOrder = 2
       rw [LieTypeIndex.fieldOrder_E8]

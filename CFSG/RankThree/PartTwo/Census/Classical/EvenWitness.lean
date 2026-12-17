@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Census.QuotientWitness
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -99,33 +104,12 @@ section Roots
 
 variable {K : Type} [Field K]
 
-theorem rootsOfUnity_pow_eq_one {r : ℕ} (x : rootsOfUnity r K) : x ^ r = 1 := by
-  apply Subtype.ext
-  rw [SubmonoidClass.coe_pow, OneMemClass.coe_one]
-  exact (mem_rootsOfUnity r (x : Kˣ)).mp x.2
-
 theorem card_fun_rootsOfUnity {r m : ℕ} (hr : Nat.card (rootsOfUnity r K) = r) :
     Nat.card (Fin m → rootsOfUnity r K) = r ^ m := by
   rw [Nat.card_fun, hr, Nat.card_fin]
 
-theorem card_rootsOfUnity_of_dvd [Finite K] {r : ℕ} (hr : r.Prime)
-    (hdvd : r ∣ Nat.card Kˣ) : Nat.card (rootsOfUnity r K) = r := by
-  have : Fact r.Prime := ⟨hr⟩
-  have : NeZero r := ⟨hr.ne_zero⟩
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' r hdvd
-  have hprim : IsPrimitiveRoot ζ r := hζ ▸ IsPrimitiveRoot.orderOf ζ
-  exact hprim.card_rootsOfUnity'
-
 end Roots
 
-
-theorem le_normalizer_of_conj_mem {H : Type} [Group H] {E P : Subgroup H}
-    (h : ∀ x ∈ E, ∀ y ∈ P, x * y * x⁻¹ ∈ P) : E ≤ Subgroup.normalizer (P : Set H) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  refine fun y => ⟨h x hx y, fun hy => ?_⟩
-  have := h x⁻¹ (inv_mem hx) _ hy
-  simpa [mul_assoc] using this
 
 theorem torusEntries_compLeft {G G' : Type*} [CommGroup G] [CommGroup G'] (φ : G →* G')
     {m n : ℕ} (s : Fin m → G) :
@@ -192,21 +176,10 @@ theorem diagonal_mul_transvection {ι : Type*} [Fintype ι] [DecidableEq ι] {i 
       rw [mul_assoc, mul_assoc, Units.inv_mul, mul_one]
     · simp [hab, h]
 
-theorem isElemAbelian_range {A H : Type*} [CommGroup A] [Group H] {p : ℕ}
-    (hA : ∀ a : A, a ^ p = 1) (φ : A →* H) : IsElemAbelian p φ.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨x, hx⟩ := a.2
-    obtain ⟨y, hy⟩ := b.2
-    apply Subtype.ext
-    change (a : H) * b = b * a
-    rw [← hx, ← hy, ← map_mul, ← map_mul, mul_comm]
-  · obtain ⟨v, rfl⟩ := hx
-    rw [← map_pow, hA, map_one]
-
 theorem le_localRank_PSL_torus [Finite K] [CharP K 2] {r m n : ℕ} (hr : r.Prime)
     (hrK : r ∣ Nat.card Kˣ) (hmn : m < n) (h1n : 1 < n) (hcen : m + 1 < n ∨ ¬ r ∣ n) :
     m ≤ localRank r (ProjectiveSpecialLinearGroup (Fin n) K) := by
-  have hμ := card_rootsOfUnity_of_dvd hr hrK
+  have hμ := Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hrK
   set incl := (rootsOfUnity r K).subtype
   set φ := (torusSL m n hmn K).comp (incl.compLeft (Fin m))
   have hφ : Function.Injective φ :=
@@ -222,7 +195,7 @@ theorem le_localRank_PSL_torus [Finite K] [CharP K 2] {r m n : ℕ} (hr : r.Prim
   have h01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, h1n⟩ := by simp
   set P := (rootSL h01 K).range
   refine le_localRank_quotient_of_le_normalizer _ hr (E := φ.range) (P := P)
-    (isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) φ)
+    (AGLEmbedding.P1Lie.isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) φ)
     ?_ ?_ ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv]
     exact card_fun_rootsOfUnity hμ
@@ -256,7 +229,7 @@ theorem le_localRank_PSL_torus [Finite K] [CharP K 2] {r m n : ℕ} (hr : r.Prim
     have h1 : rootSL h01 K (Multiplicative.ofAdd 1) ∈ P := ⟨_, rfl⟩
     have := (SpecialLinearGroup.transvection_mem_center_iff h01 (1 : K)).mp (hP h1)
     exact one_ne_zero this
-  · refine le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_conj ?_
     rintro _ ⟨s, rfl⟩ _ ⟨c, rfl⟩
     set d := incl.compLeft (Fin n) (torusEntries (rootsOfUnity r K) m n s)
     refine ⟨Multiplicative.ofAdd ((d ⟨0, by omega⟩ : K) * c.toAdd *
@@ -346,14 +319,6 @@ theorem swapBlock_map {n : ℕ} (φ : K →+* K) : (swapBlock n K).map φ = swap
   simp only [swapBlock, map_apply, of_apply]
   split_ifs <;> simp
 
-theorem one_add_mul_one_add [CharP K 2] {n : ℕ} {N : Matrix (Fin n) (Fin n) K}
-    (hN : N * N = 0) : (1 + N) * (1 + N) = 1 := by
-  have hNN : N + N = 0 := by
-    ext i j
-    simp only [Matrix.add_apply, Matrix.zero_apply, CharTwo.add_self_eq_zero]
-  rw [add_mul, mul_add, mul_add, one_mul, mul_one, one_mul, hN, add_zero, add_assoc, hNN,
-    add_zero]
-
 @[expose] def swapGL [CharP K 2] {n : ℕ} (hn : 2 ≤ n) : GL (Fin n) K :=
   ⟨1 + swapBlock n K, 1 + swapBlock n K, one_add_mul_one_add (swapBlock_mul_self hn),
     one_add_mul_one_add (swapBlock_mul_self hn)⟩
@@ -361,13 +326,6 @@ theorem one_add_mul_one_add [CharP K 2] {n : ℕ} {N : Matrix (Fin n) (Fin n) K}
 theorem coe_swapGL [CharP K 2] {n : ℕ} (hn : 2 ≤ n) :
     ((swapGL hn : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 + swapBlock n K :=
   rfl
-
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {x : K} (hx : x * x = 1) : x = 1 := by
-  have : (x - 1) * (x - 1) = 0 := by
-    have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-    linear_combination hx - (x - 1) * h2
-  have := mul_self_eq_zero.mp this
-  exact sub_eq_zero.mp this
 
 theorem swapGL_mem_statedSU [Finite K] {p f : ℕ} (h : UnitaryFieldData p f K) [CharP K 2]
     {n : ℕ} (hn : 2 ≤ n) : swapGL (K := K) hn ∈ StatedSU n (p ^ f) K := by
@@ -399,7 +357,7 @@ theorem le_localRank_statedSU_torus [Finite K] {p f : ℕ} (h : UnitaryFieldData
       show p ^ f * p ^ f - 1 = p ^ f * p ^ f - 1 * 1 by rw [mul_one],
       Nat.mul_self_sub_mul_self_eq]
     exact dvd_mul_of_dvd_left hrq _
-  have hμ := card_rootsOfUnity_of_dvd hr hrK
+  have hμ := Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hrK
   set μ := rootsOfUnity r K
   set incl := μ.subtype
   set u : (Fin (k + 1) → μ) →* (Fin n → μ) := (torusEntries μ (k + 2) n).comp (dupHom μ k)
@@ -439,7 +397,7 @@ theorem le_localRank_statedSU_torus [Finite K] {p f : ℕ} (h : UnitaryFieldData
   set Z := (StatedScalars (Fin n) K).subgroupOf (StatedSU n (p ^ f) K)
   set t : StatedSU n (p ^ f) K := ⟨swapGL hn2, swapGL_mem_statedSU h hn2⟩
   refine le_localRank_quotient_of_commute Z hr (E := ψ'.range)
-    (isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) ψ') ?_ ?_
+    (AGLEmbedding.P1Lie.isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) ψ') ?_ ?_
     (t := t) ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hψ').toEquiv]
     exact card_fun_rootsOfUnity hμ

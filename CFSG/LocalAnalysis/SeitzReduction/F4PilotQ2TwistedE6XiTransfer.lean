@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6UniqueMain
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Xi
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -37,7 +40,7 @@ theorem map_quotAut_perfectCore_centralizer {M : Type*} [Group M] [Finite M]
         ψ.toMonoidHom =
       (perfectCore (centralizer (B : Set M))).map (QuotientGroup.mk' (center M)) := by
   rw [map_perfectCore_centralizer_mk, map_perfectCore_centralizer_mk,
-    CFSG.Quasithin.map_perfectCore, map_centralizer_mulEquiv, h]
+    CFSG.Quasithin.map_perfectCore, map_centralizer_tri, h]
 
 theorem card_dvd_card_center_mul_card_map {H Q : Type*} [Group H] [Group Q] [Finite H]
     (f : H →* Q) (hf : f.ker ≤ center H) (S : Subgroup H) :
@@ -234,7 +237,7 @@ theorem mem_normalizer_or_dvd_of_quotAut_map_eq_two (hK : Nat.card K = 2)
         have h1 := Subgroup.comap_map_eq π (P ⊔ Ls.subgroupOf G₀)
         rw [hH, Subgroup.comap_top, hπ, QuotientGroup.ker_mk'] at h1
         exact h1.symm
-      exact eq_top_of_sup_center_eq_top_of_perfect' hsup
+      exact eq_top_of_sup_center_eq_top_of_perfect hsup
     have hLsle : Ls ≤ G₀.map (MulAut.conj y).toMonoidHom := by
       rintro _ ⟨l, hl, rfl⟩
       have haL : a ∈ L := (e.symm c).2
@@ -252,7 +255,7 @@ theorem mem_normalizer_or_dvd_of_quotAut_map_eq_two (hK : Nat.card K = 2)
     have heq : G₀.map (MulAut.conj y).toMonoidHom = G₀ :=
       (Subgroup.eq_of_le_of_card_ge hG₀le
         (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj y).injective))).symm
-    have hyN : y ∈ normalizer (G₀ : Set G) := mem_normalizer_iff_map_conj_toMonoidHom.2 heq
+    have hyN : y ∈ normalizer (G₀ : Set G) := mem_normalizer_iff_map.2 heq
     have haN : a ∈ normalizer (G₀ : Set G) := le_normalizer (hLG₀ (e.symm c).2)
     have hg : g = a * y⁻¹ := by
       rw [hy]
@@ -269,7 +272,7 @@ theorem mem_normalizer_or_dvd_of_quotAut_map_eq_two (hK : Nat.card K = 2)
     have h1 : Nat.card ((E.subgroupOf G₀).map π) = Nat.card (P.map π) := by
       rw [← hcore]
       exact (Subgroup.card_map_of_injective ψ.injective).symm
-    have h2 : Nat.card (P.map π) ∣ Nat.card P := natCard_map_dvd π P
+    have h2 : Nat.card (P.map π) ∣ Nat.card P := card_map_dvd_card π P
     have h3 : Nat.card P ∣
         Nat.card (centralizerPerfectCore (subgroupToG (e.trans (graphAutF4 K).symm) X₀)) := by
       have := Subgroup.card_dvd_of_le hPle
@@ -319,7 +322,7 @@ theorem mem_normalizer_or_dvd_of_eta_conjugate_two (hK : Nat.card K = 2)
   have hgL : L.map (MulAut.conj g⁻¹).toMonoidHom ≤ G₀ := by
     rintro _ ⟨l, hl, rfl⟩
     have h1 := hLM hl
-    rw [mem_conjugate_iff_of_mul] at h1
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at h1
     simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using h1
   refine mem_normalizer_or_dvd_of_quotAut_map_eq_two hK e X₀ hG₀ hgL ψ ?_
   rw [← map_coverConjugateQuotientCenterEquiv_symm g]

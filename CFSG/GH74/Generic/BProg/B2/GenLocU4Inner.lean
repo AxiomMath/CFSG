@@ -176,7 +176,7 @@ theorem gammaAct_su4_of_commuting_squares {p f : ℕ} (hp : p.Prime) (hp2 : p �
     rw [hS₁] at hs
     exact hs
   have hA₁ : CFSG.IsElementaryAbelian 2 ↥S₁ := by
-    refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
     · obtain ⟨x, hx, rfl⟩ := hS₁mem u hu
       obtain ⟨y, hy, rfl⟩ := hS₁mem v hv
       rw [← map_mul, ← map_mul, hcomm₀ x hx y hy]

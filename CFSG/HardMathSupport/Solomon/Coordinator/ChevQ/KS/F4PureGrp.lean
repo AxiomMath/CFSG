@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -9,66 +11,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSF4Pure
 open scoped commutatorElement
 
 namespace GrpAux
-
-theorem mem_sup_of_comm {K : Type*} [Group K] {P Q : Subgroup K}
-    (hc : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) {z : K} (hz : z ∈ P ⊔ Q) :
-    ∃ x ∈ P, ∃ y ∈ Q, z = x * y := by
-  let T : Subgroup K :=
-    { carrier := {z | ∃ x ∈ P, ∃ y ∈ Q, z = x * y}
-      mul_mem' := by
-        rintro _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩
-        refine ⟨x * x', P.mul_mem hx hx', y * y', Q.mul_mem hy hy', ?_⟩
-        have h := hc x' hx' y hy
-        calc x * y * (x' * y') = x * (y * x') * y' := by group
-          _ = x * (x' * y) * y' := by rw [← h]
-          _ = x * x' * (y * y') := by group
-      one_mem' := ⟨1, P.one_mem, 1, Q.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨x, hx, y, hy, rfl⟩
-        refine ⟨x⁻¹, P.inv_mem hx, y⁻¹, Q.inv_mem hy, ?_⟩
-        have h := hc x⁻¹ (P.inv_mem hx) y⁻¹ (Q.inv_mem hy)
-        calc (x * y)⁻¹ = y⁻¹ * x⁻¹ := by group
-          _ = x⁻¹ * y⁻¹ := h.symm }
-  have hP : P ≤ T := fun x hx => ⟨x, hx, 1, Q.one_mem, by simp⟩
-  have hQ : Q ≤ T := fun y hy => ⟨1, P.one_mem, y, hy, by simp⟩
-  exact (sup_le hP hQ) hz
-
-theorem normal_le_center_or_eq_top {G : Type*} [Group G] (hq : CFSG.Open.IsQuasisimple G)
-    (N : Subgroup G) [hN : N.Normal] : N ≤ Subgroup.center G ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple⟩ := hq
-  have hnorm : (N.map (QuotientGroup.mk' (Subgroup.center G))).Normal :=
-    Subgroup.Normal.map hN _ (QuotientGroup.mk'_surjective _)
-  rcases hsimple.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (Subgroup.center G))) with
-    h | h
-  · left
-    intro n hn
-    have hmem : QuotientGroup.mk' (Subgroup.center G) n ∈
-        N.map (QuotientGroup.mk' (Subgroup.center G)) := Subgroup.mem_map_of_mem _ hn
-    rw [h, Subgroup.mem_bot] at hmem
-    exact (QuotientGroup.eq_one_iff n).1 hmem
-  · right
-    have hcomm : commutator G ≤ N := by
-      rw [commutator_def]
-      refine Subgroup.commutator_le.2 fun g₁ _ g₂ _ => ?_
-      have hg₁ : QuotientGroup.mk' (Subgroup.center G) g₁ ∈
-          N.map (QuotientGroup.mk' (Subgroup.center G)) := by
-        rw [h]
-        trivial
-      obtain ⟨n, hn, hng⟩ := Subgroup.mem_map.1 hg₁
-      have hz : n⁻¹ * g₁ ∈ Subgroup.center G := QuotientGroup.eq.1 hng
-      have hzg : (n⁻¹ * g₁) * g₂ = g₂ * (n⁻¹ * g₁) := (Subgroup.mem_center_iff.1 hz g₂).symm
-      have hcomm' : ⁅g₁, g₂⁆ = n * (g₂ * n⁻¹ * g₂⁻¹) := by
-        have hg : g₁ = n * (n⁻¹ * g₁) := by group
-        rw [commutatorElement_def]
-        conv_lhs => rw [hg]
-        calc n * (n⁻¹ * g₁) * g₂ * (n * (n⁻¹ * g₁))⁻¹ * g₂⁻¹
-            = n * ((n⁻¹ * g₁) * g₂) * (n⁻¹ * g₁)⁻¹ * n⁻¹ * g₂⁻¹ := by group
-          _ = n * (g₂ * (n⁻¹ * g₁)) * (n⁻¹ * g₁)⁻¹ * n⁻¹ * g₂⁻¹ := by rw [hzg]
-          _ = n * (g₂ * n⁻¹ * g₂⁻¹) := by group
-      rw [hcomm']
-      exact N.mul_mem hn (hN.conj_mem _ (N.inv_mem hn) _)
-    rw [eq_top_iff, ← hperf]
-    exact hcomm
 
 theorem mem_of_le_zpowers {K : Type*} [Group K] [Finite K] {k : K} (hk3 : orderOf k = 3)
     {S : Subgroup K} (hS : S ≤ Subgroup.zpowers k) (hne : S ≠ ⊥) : k ∈ S := by
@@ -117,7 +59,7 @@ theorem mem_centralizer_of_le_sup {K : Type*} [Group K] [Finite K] (C D J : Subg
     simp [ψ, MulAut.conj_apply]
   have hrange : φ.range ≤ ψ.range := by
     rintro _ ⟨j, rfl⟩
-    obtain ⟨c, hc, d, hd, hjcd⟩ := mem_sup_of_comm hCD (hJle j.2)
+    obtain ⟨c, hc, d, hd, hjcd⟩ := i224_mem_sup_of_comm hCD (hJle j.2)
     refine ⟨⟨c, hc⟩, ?_⟩
     ext x
     rw [hψ, hφ, hjcd]
@@ -145,7 +87,7 @@ theorem mem_centralizer_of_le_sup {K : Type*} [Group K] [Finite K] (C D J : Subg
     have h5 := Nat.le_of_mul_le_mul_left h4 hpos
     omega
   have : φ.ker.Normal := MonoidHom.normal_ker φ
-  rcases normal_le_center_or_eq_top hJq φ.ker with hle | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hJq φ.ker with hle | htop
   ·
     have hS : J ⊓ Subgroup.centralizer (C : Set K) ≤ Subgroup.zpowers k := by
       intro s hs
@@ -195,7 +137,7 @@ theorem key_center {K : Type*} [Group K] [Finite K] (A B J : Subgroup K) (e k : 
   have hkB : k ∈ Subgroup.centralizer (B : Set K) :=
     GrpAux.mem_centralizer_of_le_sup B A J k n (fun b hb a ha => (hAB a ha b hb).symm)
       (by rwa [sup_comm] at hJle) hJq hkJ hk3 hZJ hJcard hBcard
-  obtain ⟨a, ha, b, hb, hab⟩ := GrpAux.mem_sup_of_comm hAB (hJle hkJ)
+  obtain ⟨a, ha, b, hb, hab⟩ := i224_mem_sup_of_comm hAB (hJle hkJ)
   have haZ : a ∈ Subgroup.zpowers e := by
     refine hAZ a ha (Subgroup.mem_centralizer_iff.2 fun a' ha' => ?_)
     have h1 : a' * k = k * a' := Subgroup.mem_centralizer_iff.1 hkA a' ha'

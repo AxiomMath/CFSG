@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415FusB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -32,7 +33,7 @@ theorem exists_conj_t_mul_beta (hKF : AutPSL2FusionInput) (hKC : AutPSL2Centrali
   obtain ⟨x, hxdef⟩ : ∃ x, x = g₀⁻¹ * z₁ * g₀ := ⟨_, rfl⟩
   have hxX : x ∈ closure {t, w ^ (orderOf w / 2), z} := by
     rw [hxdef]
-    exact L415.conj_mem_of_map_conj hX hz₁Y
+    exact conj_mem_of_map_conj hX hz₁Y
   have hx : g₀ * x * g₀⁻¹ = z₁ := by rw [hxdef]; group
   rcases hc.mem_X_cases hxX with h1 | h1
   · exfalso

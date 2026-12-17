@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs517
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -69,7 +72,7 @@ theorem inf_centralizerModO2_le_pCoreOf :
   have hLT := h.sup_le_normalizer
   have hZ := h.center_O2Q_eq_bot
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun g hg => ?_) ?_
-  · refine mem_normalizer_of_forall_conj_mem' fun c hc => ⟨?_, ?_⟩
+  · refine mem_normalizer_of_forall_conj_mem fun c hc => ⟨?_, ?_⟩
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hc.1) (Subgroup.inv_mem _ hg)
     · exact conj_mem_centralizerModO2 (hLT hg) hc.2
   · rintro ⟨c, hc1, hc2⟩
@@ -78,7 +81,7 @@ theorem inf_centralizerModO2_le_pCoreOf :
     obtain ⟨l, hl, t, ht, rfl⟩ := hcLT
     obtain ⟨k, hk⟩ := h.sylow.1 ⟨t, ht⟩
     have htk : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨l', hl', he⟩ := pow_mul_mem_of_mem_normalizer hl (h.T_le_normalizer ht) (2 ^ k)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (h.T_le_normalizer ht) (2 ^ k)
     rw [htk, mul_one] at he
     have hcC : (l * t) ^ 2 ^ k ∈ centralizerModO2 L := Subgroup.pow_mem _ hc2 _
     rw [he] at hcC
@@ -133,7 +136,7 @@ theorem borelL_le_normalizer_T_of_odd (hI : L2OddInnerFact) (hn : Odd n) :
     borelL T L ≤ Subgroup.normalizer (T : Set G) := by
   intro d hd
   have hQT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_le_of_isSylowTwoOf (h.isSylowTwoOf le_sup_right)
-  refine mem_normalizer_of_forall_conj_mem' fun t ht => ?_
+  refine mem_normalizer_of_forall_conj_mem fun t ht => ?_
   obtain ⟨l, hl, q, hq, rfl⟩ := h.exists_eq_mul_of_odd hI hn ht
   have h1 : d * l * d⁻¹ ∈ T ⊓ L := (Subgroup.mem_normalizer_iff.mp hd.2 l).mp hl
   have h2 : d * q * d⁻¹ ∈ pCoreOf 2 (L ⊔ T) :=
@@ -190,7 +193,7 @@ theorem D_le_centralizerModO2_of_odd (hI : L2OddInnerFact) (hL : L34SylowNormFac
     A4.isSylowTwoOf_inf_normal (hh.isSylowTwoOf hTH) (oTwoUpper_le H) (le_normalizer_oTwoUpper H)
   set π : ↥K →* O2Q K := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hS := isSylowTwoOf_map_hom' hTK π
+  have hS := A38c7.isSylowTwoOf_map_hom_range hTK π
   rw [MonoidHom.range_eq_top_of_surjective π hπs] at hS
   set S := ((T ⊓ K).subgroupOf K).map π with hSdef
   have hcop := h.coprime_card_D_of_odd hF hn

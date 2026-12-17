@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 import CFSG.GroupTheory.OddPrimeDvdOddOrderClosure
 import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
-
-private theorem conj_conj_eq_self {G : Type*} [Group G] {u : G} (hu : u * u = 1) (t : G) :
-    u * (u * t * u⁻¹) * u⁻¹ = t := by
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_left hu
-  rw [huinv]
-  calc u * (u * t * u) * u = (u * u) * t * (u * u) := by group
-    _ = t := by rw [hu, one_mul, mul_one]
 
 private theorem oUpperTwo_le_of_index_two {S : Type} [Group S] [Finite S]
     (hS : Nat.card S = 6) {N : Subgroup S}
@@ -264,7 +259,7 @@ theorem opp_top_of_card_eighteen {G : Type} [Group G] [Finite G] (hG : Nat.card 
       show u * ((u * t * u⁻¹) * t⁻¹) * u⁻¹ = ((u * t * u⁻¹) * t⁻¹)⁻¹
       rw [show u * ((u * t * u⁻¹) * t⁻¹) * u⁻¹
             = (u * (u * t * u⁻¹) * u⁻¹) * (u * t⁻¹ * u⁻¹) by group,
-          conj_conj_eq_self hu2' t]
+          conj_conj_of_sq hu2' t]
       group
     have hsne : (u * t * u⁻¹) * t⁻¹ ≠ 1 := by
       intro h
@@ -448,7 +443,7 @@ theorem opp_top_of_card_eighteen {G : Type} [Group G] [Finite G] (hG : Nat.card 
       rw [hd.2]
       exact D.inv_mem hd
     · intro hd
-      have hde : u * (u * d * u⁻¹) * u⁻¹ = d := conj_conj_eq_self hu2' d
+      have hde : u * (u * d * u⁻¹) * u⁻¹ = d := conj_conj_of_sq hu2' d
       rw [← hde, hd.2]
       exact D.inv_mem hd
   have hDsup_card : Nat.card (D ⊔ Subgroup.zpowers u : Subgroup G) = 6 := by

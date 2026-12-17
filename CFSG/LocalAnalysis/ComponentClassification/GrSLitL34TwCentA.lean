@@ -15,19 +15,6 @@ section Helpers
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem card_le_of_isSylowTwoIn' {D H Y : Subgroup G} (hD : IsSylowTwoIn D H)
-    (hYH : Y ≤ H) (hY : IsPGroup 2 Y) : Nat.card Y ≤ Nat.card D := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hDH, P, hP⟩ := hD
-  have hY' : IsPGroup 2 (Y.subgroupOf H) := hY.of_equiv (subgroupOfEquivOfLe hYH).symm
-  obtain ⟨Q, hQ⟩ := hY'.exists_le_sylow
-  have h1 : Nat.card Y = Nat.card (Y.subgroupOf H) :=
-    (Nat.card_congr (subgroupOfEquivOfLe hYH).toEquiv).symm
-  have h2 : Nat.card D = Nat.card (P : Subgroup ↥H) := by
-    rw [hP]; exact (Nat.card_congr (subgroupOfEquivOfLe hDH).toEquiv).symm
-  rw [h1, h2, Sylow.card_eq_multiplicity P, ← Sylow.card_eq_multiplicity Q]
-  exact Subgroup.card_le_of_le hQ
-
 private theorem inf_oddIn_eq_bot_of_syl' {M T : Subgroup G} (hT : IsSylowTwoIn T M) :
     T ⊓ oddIn M = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -47,14 +34,6 @@ private theorem eq_of_rho_eq' {B : Type*} [Group B] {M T : Subgroup G} (hT : IsS
   have h4 : ((m₁⁻¹ * m₂ : ↥M) : G) ∈ T ⊓ oddIn M := mem_inf.mpr ⟨h3, h2⟩
   rw [inf_oddIn_eq_bot_of_syl' hT, mem_bot] at h4
   exact inv_mul_eq_one.mp (Subtype.ext h4)
-
-omit [Finite G] in
-private theorem mem_imgT_iff' {M T : Subgroup G} {ρ : ↥M →* WrE} {z : WrE} :
-    z ∈ imgT T M ρ ↔ ∃ m : ↥M, (m : G) ∈ T ∧ ρ m = z := by
-  unfold imgT
-  rw [Subgroup.mem_map]
-  exact ⟨fun ⟨m, hm, e⟩ => ⟨m, mem_subgroupOf.mp hm, e⟩,
-    fun ⟨m, hm, e⟩ => ⟨m, mem_subgroupOf.mpr hm, e⟩⟩
 
 omit [Finite G] in
 private theorem comm_conj_of_comm {a d z g : G} (hg : g⁻¹ * a * g = d) (hz : z * d = d * z) :
@@ -79,7 +58,7 @@ theorem card_lt_of_le_centralizer (hMax : MaximalTwoComponentInput)
   have haT : a ∈ T := h.hST haS
   have hPN : P ≤ normalizer (J : Set G) :=
     hPa.trans (GrS5S.centralizer_le_normalizer_of_sec4 hMax h.hset)
-  have h1 : Nat.card P ≤ Nat.card S' := card_le_of_isSylowTwoIn' hSsyl hPN hP
+  have h1 : Nat.card P ≤ Nat.card S' := HSFLit.L34Inv.card_le_of_isSylowTwoIn hSsyl hPN hP
   have hSle : S' ≤ T ⊓ centralizer ({a} : Set G) :=
     le_inf h.hST fun s hs => mem_centralizer_singleton_iff.mpr (h.hcent s hs)
   have h2 : Nat.card S' ≤ Nat.card ↥(T ⊓ centralizer ({a} : Set G)) :=
@@ -87,8 +66,8 @@ theorem card_lt_of_le_centralizer (hMax : MaximalTwoComponentInput)
   have hlt : T ⊓ centralizer ({a} : Set G) < T := by
     refine lt_of_le_of_ne inf_le_left fun heq => ?_
     obtain ⟨z, hzX, hz⟩ := hC.a_noncentral (ρ ⟨a, haM⟩)
-      (mem_imgT_iff'.mpr ⟨⟨a, haM⟩, haT, rfl⟩) haA
-    obtain ⟨y, hyT, rfl⟩ := mem_imgT_iff'.mp hzX
+      (mem_imgT_iff_uu.mpr ⟨⟨a, haM⟩, haT, rfl⟩) haA
+    obtain ⟨y, hyT, rfl⟩ := mem_imgT_iff_uu.mp hzX
     have hyC : (y : G) ∈ centralizer ({a} : Set G) := by
       have : (y : G) ∈ T ⊓ centralizer ({a} : Set G) := by rw [heq]; exact hyT
       exact (mem_inf.mp this).2
@@ -102,7 +81,7 @@ theorem exists_d0 (h : TwHyp G a x J S' W K T t) (hρ : TwModel (normalizer (W :
     ∃ d : ↥(normalizer (W : Set G)), (d : G) ∈ T ∧ d * d = 1 ∧ IsD (ρ d) ∧
       ∀ y ∈ T, y * (d : G) = (d : G) * y := by
   obtain ⟨dd, hddX, hdc, hdD⟩ := hC.d_central
-  obtain ⟨d, hdT, rfl⟩ := mem_imgT_iff'.mp hddX
+  obtain ⟨d, hdT, rfl⟩ := mem_imgT_iff_uu.mp hddX
   refine ⟨d, hdT, ?_, hdD, fun y hyT => ?_⟩
   ·
     have h1 : ρ (d * d) = ρ 1 := by rw [map_mul, map_one]; exact hdD.2.1
@@ -111,7 +90,7 @@ theorem exists_d0 (h : TwHyp G a x J S' W K T t) (hρ : TwModel (normalizer (W :
     have hyM : y ∈ normalizer (W : Set G) := h.hTsyl.1 hyT
     have h1 : ρ (⟨y, hyM⟩ * d) = ρ (d * ⟨y, hyM⟩) := by
       rw [map_mul, map_mul]
-      exact hdc (ρ ⟨y, hyM⟩) (mem_imgT_iff'.mpr ⟨⟨y, hyM⟩, hyT, rfl⟩)
+      exact hdc (ρ ⟨y, hyM⟩) (mem_imgT_iff_uu.mpr ⟨⟨y, hyM⟩, hyT, rfl⟩)
     exact congrArg Subtype.val
       (eq_of_rho_eq' h.hTsyl hρ.ker_iff (mul_mem hyT hdT) (mul_mem hdT hyT) h1)
 

@@ -319,12 +319,12 @@ theorem card_elemAb_le [Finite Γ] (h : IsF20 U x v) {D : Subgroup Γ}
     have hDsub : D ≤ zpowers (u₀ * f₀) ⊔ D₀ := by
       intro d hd
       rcases hdich d hd with hdU | hdU
-      · exact mem_sup_right (Subgroup.mem_inf.2 ⟨hd, hdU⟩)
+      · exact Subgroup.mem_sup_right (Subgroup.mem_inf.2 ⟨hd, hdU⟩)
       · have hmem : (u₀ * f₀)⁻¹ * d ∈ D₀ := Subgroup.mem_inf.2 ⟨D.mul_mem (D.inv_mem hgD) hd, hdU⟩
         have : d = (u₀ * f₀) * ((u₀ * f₀)⁻¹ * d) := by group
         rw [this]
-        exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right hmem)
-    have hprod := card_sup_mul_card_inf' hgnorm
+        exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right hmem)
+    have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hgnorm
     have hg1 : u₀ * f₀ ≠ 1 := by
       intro e
       apply hgU
@@ -460,7 +460,7 @@ theorem card_elemAb_le_sup [Finite Γ] (h : IsF20 U x v) {Z₀ : Subgroup Γ}
   have hCN : Z₀ ⊔ P ≤ normalizer (P : Set Γ) := sup_le hZN Subgroup.le_normalizer
   have hDN : D ≤ normalizer (P : Set Γ) := hD.trans hCN
   have hCcard : Nat.card ↥(Z₀ ⊔ P) = Nat.card Z₀ * Nat.card P := by
-    have := card_sup_mul_card_inf' hZN
+    have := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hZN
     rw [hZinf, Subgroup.card_bot, mul_one] at this
     exact this
   have hrel : P.relIndex D * Nat.card ↥(P ⊓ D) = Nat.card D := Subgroup.relIndex_mul_card P D
@@ -490,7 +490,7 @@ theorem card_elemAb_le_sup [Finite Γ] (h : IsF20 U x v) {Z₀ : Subgroup Γ}
     rw [hD1card, heq] at hrel
     exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 16) (by linarith)
   have hDP : D ⊔ P = Z₀ ⊔ P := by
-    have hprod := card_sup_mul_card_inf' hDN
+    have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hDN
     rw [inf_comm, hD1card, heq] at hprod
     have hcard : Nat.card ↥(D ⊔ P) = Nat.card ↥(Z₀ ⊔ P) := by
       rw [hCcard]
@@ -500,7 +500,7 @@ theorem card_elemAb_le_sup [Finite Γ] (h : IsF20 U x v) {Z₀ : Subgroup Γ}
     exact Subgroup.eq_of_le_of_card_ge (sup_le hD le_sup_right) (by rw [hcard])
   have hZleD : Z₀ ≤ D := by
     intro z hz
-    have hzC : z ∈ D ⊔ P := by rw [hDP]; exact mem_sup_left hz
+    have hzC : z ∈ D ⊔ P := by rw [hDP]; exact Subgroup.mem_sup_left hz
     have hset := Subgroup.coe_mul_of_left_le_normalizer_right D P hDN
     have hz' : z ∈ ((D : Set Γ) * (P : Set Γ)) := by rw [← hset]; exact hzC
     obtain ⟨d, hd, p, hp, hdp⟩ := hz'
@@ -531,7 +531,7 @@ theorem card_elemAb_le_sup [Finite Γ] (h : IsF20 U x v) {Z₀ : Subgroup Γ}
       rw [mem_centralizer_iff]
       intro u hu
       exact (hZP a ha u (U_le_Pgrp U x v hu)).symm
-    have hprod := card_sup_mul_card_inf' hZNU
+    have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hZNU
     have hinf : Z₀ ⊓ U = ⊥ := by
       rw [eq_bot_iff, ← hZinf]
       exact inf_le_inf_left Z₀ (U_le_Pgrp U x v)
@@ -542,14 +542,14 @@ theorem card_elemAb_le_sup [Finite Γ] (h : IsF20 U x v) {Z₀ : Subgroup Γ}
 
 theorem gInv_mem_F (i : ℤ) : gInv x v i ∈ (zpowers x ⊔ zpowers v : Subgroup Γ) := by
   unfold gInv
-  exact mul_mem (mul_mem (mem_sup_left (zpow_mem (mem_zpowers x) i))
-    (mem_sup_right (pow_mem (mem_zpowers v) 2)))
-    (inv_mem (mem_sup_left (zpow_mem (mem_zpowers x) i)))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers x) i))
+    (Subgroup.mem_sup_right (pow_mem (mem_zpowers v) 2)))
+    (inv_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers x) i)))
 
 theorem exists_sq_Pgrp (h : IsF20 U x v) {u : Γ} (hu : u ∈ U) :
     ∃ p ∈ Pgrp U x v, p * p = u := by
   obtain ⟨i, a, ha, hsq⟩ := h.exists_square u hu
-  exact ⟨a * gInv x v i, mul_mem (mem_sup_left ha) (mem_sup_right (gInv_mem_F (x := x) (v := v) i)), hsq⟩
+  exact ⟨a * gInv x v i, mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (gInv_mem_F (x := x) (v := v) i)), hsq⟩
 
 end IsF20
 

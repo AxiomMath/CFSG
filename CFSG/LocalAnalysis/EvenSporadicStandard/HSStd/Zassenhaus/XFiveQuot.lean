@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.XFiveLemma
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,16 +39,6 @@ theorem pow_card_succ_eq {m : C} (hm : m ∈ M) : m ^ (Nat.card M + 1) = m := by
   have h : (⟨m, hm⟩ : M) ^ Nat.card M = 1 := pow_card_eq_one'
   have h2 : m ^ Nat.card M = 1 := congrArg Subtype.val h
   rw [pow_succ, h2, one_mul]
-
-omit [M.Normal] in
-theorem eq_one_of_mul_self_eq_one (hodd : Odd (Nat.card M)) {m : C} (hm : m ∈ M)
-    (h : m * m = 1) : m = 1 := by
-  obtain ⟨j, hj⟩ := hodd
-  have h1 := pow_card_succ_eq M hm
-  have h2 : m ^ (Nat.card M + 1) = (m * m) ^ (j + 1) := by
-    rw [← pow_two, ← pow_mul]; congr 1; omega
-  rw [h2, h, one_pow] at h1
-  exact h1.symm
 
 omit [M.Normal] in
 theorem exists_fixed_of_mk_fixed (hodd : Odd (Nat.card M)) (φ : MulAut C) (hφ : φ * φ = 1)
@@ -90,7 +83,7 @@ theorem fixed_of_mk_fixed (hodd : Odd (Nat.card M)) (φ : MulAut C) (hφ : φ * 
     have : m = m⁻¹ := by rw [← h1, h2]
     calc m * m = m * m⁻¹ := by rw [← this]
       _ = 1 := by group
-  have h4 := eq_one_of_mul_self_eq_one M hodd hmem h3
+  have h4 := eq_one_of_sq_of_mem_odd M hodd hmem h3
   have : (φ x)⁻¹ * x = 1 := h4
   have h5 := mul_eq_one_iff_eq_inv.1 this
   exact inv_inj.1 h5
@@ -101,16 +94,7 @@ section KGroup
 
 variable {G : Type} [Group G]
 
-theorem isKGroupCat_of_kProper_aux [Finite G]
-    (hK : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G)
-    {P : Subgroup G} (hP : P ≠ ⊤) : CFSG.SectionRank.IsKGroupCat P :=
-  CFSG.KCore.KProperNonab.kGroupAllSimple CFSG.SectionRank.catalog_isoInvariant
-    CFSG.SectionRank.catalog_containsAbelianSimple hK P hP
-
 end KGroup
-
-theorem a5_center_trivial :
-    ∀ a : alternatingGroup (Fin 5), (∀ b, a * b = b * a) → a = 1 := by decide +kernel
 
 theorem commute_mod_of_X5 (hC : CatE16) {G : Type} [Group G] [Finite G]
     (hKP : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G)
@@ -189,7 +173,7 @@ theorem commute_mod_of_X5 (hC : CatE16) {G : Type} [Group G] [Finite G]
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (hcommC b' (hAN b'.2) a ha')
-    have h1 := a5_center_trivial _ key
+    have h1 := alternatingGroup_five_center _ key
     exact eA.injective (by rw [h1, map_one])
   have hrange : ι.range = autCentralizer τ := by
     ext x
@@ -219,7 +203,7 @@ theorem commute_mod_of_X5 (hC : CatE16) {G : Type} [Group G] [Finite G]
         rw [mem_centralizer_singleton_iff]
         calc ((y * n : C) : G) * t = (t * ((y * n : C) : G) * t⁻¹) * t := by rw [hfix']
           _ = t * ((y * n : C) : G) := by group
-      obtain ⟨n0, hn0, a0, ha0, hn0a0⟩ := mem_sup_of_commute
+      obtain ⟨n0, hn0, a0, ha0, hn0a0⟩ := exists_mul_of_mem_sup'
         (fun x hx y hy => hcommC y (hAN hy) x hx) (hCt hyt)
       refine ⟨⟨a0, ha0⟩, ?_⟩
       rw [hιval, ← hy', QuotientGroup.eq, hMmem]

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
 public import CFSG.LocalAnalysis.SeitzReduction.Inheritance
 import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -52,7 +53,7 @@ theorem lieModel_quotient_center_map_oddCore_of_isQuasisimple {G : Type} [Group 
     LieModel (((D.subgroupOf H).map (QuotientGroup.mk' (oddCore H))) ⧸
       center ((D.subgroupOf H).map (QuotientGroup.mk' (oddCore H)))) t m p f := by
   obtain ⟨⟨e⟩, -⟩ := nonempty_quotient_center_mulEquiv_map_oddCore hDH hDq hne
-  exact LieType.CurtisTits.lieModel_of_mulEquiv e hDm
+  exact LieModel.of_mulEquiv e hDm
 
 theorem odd_card_center_map_subgroupOf_oddCore {G : Type} [Group G] [Finite G] {H D : Subgroup G}
     (hDH : D ≤ H) (hDq : CFSG.IsQuasisimple D) (hZD : Odd (Nat.card (center D)))
@@ -196,7 +197,7 @@ theorem SUmNeighbourAlternative.exact {Y : Type} [Group Y] [Finite Y] (hO : pPri
   · have hZ := E6Pilot.center_eq_bot_of_isComponent_of_odd hO hKc hZodd
     have hmodel : LieModel (Kc ⧸ center Kc) .PSL m 2 (2 * f) :=
       hlist.resolve_right (not_sumSmall_of_ne hmf)
-    exact ⟨hDKK, .inl ⟨hKt, hDK, hsK, ⟨hsN, hout⟩, hZ, LieType.CurtisTits.lieModel_of_mulEquiv
+    exact ⟨hDKK, .inl ⟨hKt, hDK, hsK, ⟨hsN, hout⟩, hZ, LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel⟩⟩
   · exact ⟨hDKK, .inr hswap⟩
 
@@ -247,21 +248,6 @@ theorem neighbour_overgroup_sum {m f : ℕ} (hm : 4 ≤ m) (hmf : (m, f) ≠ (4,
 section Seitz
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private theorem centralizer_ne_top_of_ne_bot'' (hG : IsSimpleGroup G)
-    (hnonab : ∃ a b : G, a * b ≠ b * a) {X : Subgroup G} (hX : X ≠ ⊥) :
-    centralizer (X : Set G) ≠ ⊤ := by
-  intro htop
-  obtain ⟨a, b, hab⟩ := hnonab
-  apply hX
-  rcases hG.eq_bot_or_eq_top_of_normal (center G) with hZ | hZ
-  · rw [eq_bot_iff, ← hZ]
-    intro x hx
-    rw [mem_center_iff]
-    intro g
-    exact (mem_centralizer_iff.mp (htop ▸ mem_top g) x hx).symm
-  · exact absurd (mem_center_iff.mp (hZ ▸ mem_top b) a) hab
 
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) {n : ℕ}
 
@@ -315,7 +301,7 @@ theorem neighbour_overgroup_unitaryRootTorus (hset : SeitzSetting G L)
     rw [Prod.mk.injEq] at h' ⊢
     omega
   exact neighbour_overgroup_sum (by omega) hmf hcat hset.standardSetting.kProper
-    (centralizer_ne_top_of_ne_bot'' hset.standardSetting.simple hset.standardSetting.nonab hXne)
+    (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b6_centralizer_ne_top hset.standardSetting.simple hset.standardSetting.nonab hXne)
     htX ht (hDC.trans inf_le_left) hDq hDm hZ hcomp hsyl hstd hnn
 
 end Seitz

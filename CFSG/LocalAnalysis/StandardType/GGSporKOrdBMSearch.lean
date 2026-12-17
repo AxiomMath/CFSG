@@ -55,63 +55,20 @@ theorem bmLieSearch_mono {ps : List ℕ} {N : ℕ}
   · exact Or.inl h1
   · exact Or.inr (h _ _ _ _ h1)
 
-private theorem lre6bsa_lieMin_markTag_le_markRank {lab : LargeEvenLabel}
-    (hl : LargeEvenInLambda2 lab) : lieMin (markTag lab) ≤ markRank lab := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [LargeEvenInLambda2] at hl <;> simp only [markTag, markRank]
-  all_goals first | (split_ifs <;> simp only [lieMin] <;> omega) | (simp only [lieMin]; omega)
-
-private theorem lre6bsa_markRank_zero_or_classical (lab : LargeEvenLabel) :
-    markRank lab = 0 ∨ markTag lab = .PSL ∨ markTag lab = .PSU ∨ markTag lab = .PSp ∨
-      markTag lab = .POmegaOdd ∨ markTag lab = .POmegaPlus ∨ markTag lab = .POmegaMinus := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [markTag, markRank]
-  all_goals first | (split_ifs <;> simp) | simp
-
-private theorem lre6bsa_markRank_le_lieExp_add_one {lab : LargeEvenLabel}
-    (hl : LargeEvenInLambda2 lab) :
-    markRank lab ≤ lieExp (markTag lab) (markRank lab) + 1 :=
-  le_lieExp_add_one (lre6bsa_lieMin_markTag_le_markRank hl) (lre6bsa_markRank_zero_or_classical lab)
-
-private theorem lre6bsa_one_le_markDeg {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) :
-    1 ≤ markDeg lab := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [LargeEvenInLambda2] at hl <;> simp only [markDeg]
-  all_goals first | (split_ifs <;> omega) | omega
-
-private theorem lre6bsa_lieAdm_markTag {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) :
-    lieAdm (markTag lab) (markChar lab) (markDeg lab) = true := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [LargeEvenInLambda2] at hl <;>
-    simp only [lieAdm, markTag, markChar, markDeg]
-  case twB2 =>
-    obtain ⟨-, -, hodd, h3⟩ := hl
-    rw [Nat.odd_iff] at hodd
-    simp [hodd, h3]
-  all_goals (split_ifs <;> rfl)
-
-private theorem lre6bsa_labOrd_eq_lieOrd_of_markTag_mem {lab : LargeEvenLabel}
-    (ht : markTag lab ∈ searchTags) :
-    labOrd lab = lieOrd (markTag lab) (markRank lab) (markChar lab ^ markDeg lab) := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [labOrd, markTag, markRank, markChar, markDeg]
-  all_goals first |
-    (exact absurd ht (by simp only [markTag, searchTags]; decide))
-
 theorem ordBM_search_label {N : ℕ} (hN : N ≠ 0) {C : StatedLieTag → ℕ → ℕ → ℕ → Bool}
     (hS : lieSearch [2] N C = true) {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab)
     (hchar : markChar lab = 2) (ht : markTag lab ∈ searchTags) (hd : labOrd lab ∣ N) :
     C (markTag lab) (markRank lab) (2 ^ markDeg lab)
       (lieOrd (markTag lab) (markRank lab) (2 ^ markDeg lab)) = true := by
-  have hmin : lieMin (markTag lab) ≤ markRank lab := lre6bsa_lieMin_markTag_le_markRank hl
+  have hmin : lieMin (markTag lab) ≤ markRank lab := gkL_lieMin_markTag_le_markRank hl
   have hle : markRank lab ≤ lieExp (markTag lab) (markRank lab) + 1 :=
-    lre6bsa_markRank_le_lieExp_add_one hl
+    gkL_markRank_le_lieExp_add_one hl
   have hadm : lieAdm (markTag lab) 2 (markDeg lab) = true := by
     rw [← hchar]
-    exact lre6bsa_lieAdm_markTag hl
-  have hf : 1 ≤ markDeg lab := lre6bsa_one_le_markDeg hl
+    exact gkL_lieAdm_markTag hl
+  have hf : 1 ≤ markDeg lab := gkL_one_le_markDeg hl
   have hlabOrd : labOrd lab = lieOrd (markTag lab) (markRank lab) (markChar lab ^ markDeg lab) :=
-    lre6bsa_labOrd_eq_lieOrd_of_markTag_mem ht
+    gkL_labOrd_eq_lieOrd_of_markTag_mem ht
   have hd' : lieOrd (markTag lab) (markRank lab) (2 ^ markDeg lab) ∣ N := by
     rw [← hchar, ← hlabOrd]
     exact hd
@@ -127,33 +84,15 @@ private theorem lre6bsb_factorization_of {N p k m : ℕ} (hN : N = p ^ k * m)
     Nat.multiplicity_mul (pow_ne_zero k hp.ne_zero) hm0,
     Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm, add_zero]
 
-private theorem lre6bsb_labOrd_twF4_eq {lab : LargeEvenLabel} (h : lab.tag = .twF4) :
-    labOrd lab = CFSG.Open.ordTwistedF4 (2 ^ lab.n) := by
-  obtain ⟨t, l, n⟩ := lab
-  subst h
-  rfl
-
-private theorem lre6bsb_twF4_facts {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab)
-    (h : lab.tag = .twF4) : 3 ≤ lab.n ∧ Odd lab.n := by
-  obtain ⟨t, l, n⟩ := lab
-  subst h
-  simp only [LargeEvenInLambda2] at hl
-  exact ⟨hl.2.2.2, hl.2.2.1⟩
-
-private theorem lre6bsb_pow_dvd_ordTwistedF4 (q : ℕ) : q ^ 12 ∣ CFSG.Open.ordTwistedF4 q := by
-  unfold CFSG.Open.ordTwistedF4
-  simp only [mul_assoc]
-  exact dvd_mul_right _ _
-
 theorem ordBM_twF4_B (lab : LargeEvenLabel) (hl : LargeEvenInLambda2 lab) (h : lab.tag = .twF4) :
     ¬ labOrd lab ∣ 4154781481226426191177580544000000 := by
   intro hdvd
-  obtain ⟨hn3, _hodd⟩ := lre6bsb_twF4_facts hl h
-  have hld : labOrd lab = CFSG.Open.ordTwistedF4 (2 ^ lab.n) := lre6bsb_labOrd_twF4_eq h
+  obtain ⟨hn3, _hodd⟩ := lr2os_twF4_facts hl h
+  have hld : labOrd lab = CFSG.Open.ordTwistedF4 (2 ^ lab.n) := gkL_labOrd_twF4_eq h
   rw [hld] at hdvd
   have h2dvd : 2 ^ (12 * lab.n) ∣ 4154781481226426191177580544000000 := by
     have hq : (2 ^ lab.n) ^ 12 = 2 ^ (12 * lab.n) := by rw [← pow_mul, mul_comm]
-    have h := lre6bsb_pow_dvd_ordTwistedF4 (2 ^ lab.n)
+    have h := lr2os_pow_dvd_ordTwistedF4 (2 ^ lab.n)
     rw [hq] at h
     exact h.trans hdvd
   have h42 : ¬ 2 ^ 42 ∣ 4154781481226426191177580544000000 := by decide +kernel
@@ -170,12 +109,12 @@ theorem ordBM_twF4_B (lab : LargeEvenLabel) (hl : LargeEvenInLambda2 lab) (h : l
 theorem ordBM_twF4_M (lab : LargeEvenLabel) (hl : LargeEvenInLambda2 lab) (h : lab.tag = .twF4) :
     ¬ labOrd lab ∣ 808017424794512875886459904961710757005754368000000000 := by
   intro hdvd
-  obtain ⟨hn3, _hodd⟩ := lre6bsb_twF4_facts hl h
-  have hld : labOrd lab = CFSG.Open.ordTwistedF4 (2 ^ lab.n) := lre6bsb_labOrd_twF4_eq h
+  obtain ⟨hn3, _hodd⟩ := lr2os_twF4_facts hl h
+  have hld : labOrd lab = CFSG.Open.ordTwistedF4 (2 ^ lab.n) := gkL_labOrd_twF4_eq h
   rw [hld] at hdvd
   have h2dvd : 2 ^ (12 * lab.n) ∣ 808017424794512875886459904961710757005754368000000000 := by
     have hq : (2 ^ lab.n) ^ 12 = 2 ^ (12 * lab.n) := by rw [← pow_mul, mul_comm]
-    have h := lre6bsb_pow_dvd_ordTwistedF4 (2 ^ lab.n)
+    have h := lr2os_pow_dvd_ordTwistedF4 (2 ^ lab.n)
     rw [hq] at h
     exact h.trans hdvd
   have h47 : ¬ 2 ^ 47 ∣ 808017424794512875886459904961710757005754368000000000 := by decide +kernel
@@ -200,9 +139,6 @@ theorem ordBM_factorization_M_three : (80801742479451287588645990496171075700575
     (by norm_num) (by norm_num) (by norm_num)
 theorem ordBM_factorization_M_five : (808017424794512875886459904961710757005754368000000000 : ℕ).factorization 5 = 9 :=
   lre6bsb_factorization_of (m := 413704921494790592453867471340395907586946236416)
-    (by norm_num) (by norm_num) (by norm_num)
-theorem ordBM_factorization_M_seven : (808017424794512875886459904961710757005754368000000000 : ℕ).factorization 7 = 6 :=
-  lre6bsb_factorization_of (m := 6868034788179354485685895374900855570432000000000)
     (by norm_num) (by norm_num) (by norm_num)
 theorem ordBM_factorization_M_thirteen : (808017424794512875886459904961710757005754368000000000 : ℕ).factorization 13 = 3 :=
   lre6bsb_factorization_of (m := 367782168773105542051187940355808264454144000000000)

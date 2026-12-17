@@ -3,6 +3,8 @@ module
 public import CFSG.Blueprint.Catalog
 import CFSG.LocalAnalysis.ComponentClassification.ExactGenPSp45Out
 import CFSG.Sporadic.Recognition.LyonsAmalgamExtAut
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem card_eq_two_mul_card_of_centralizer_eq_bot {G : Type*} [Group G] [Finite
     Nat.card G = 2 * Nat.card N := by
   have : Finite (G ⧸ N) := ((finite_iff_subgroup_quotient N).mp inferInstance).2
   have hinj : Function.Injective (MulAut.conjNormal : G →* MulAut N) :=
-    CFSG.Sporadic.Recognition.LyonsSims.conjNormal_injective_of_centralizer_eq_bot N hC
+    conjNormal_injective_of_centralizer N hC
   have hle : Nat.card G ≤ Nat.card (MulAut N) := Nat.card_le_card_of_injective _ hinj
   have hidx : Nat.card N * N.index = Nat.card G := N.card_mul_index
   have h2 : 2 ≤ N.index := by

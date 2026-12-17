@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S4FiveBeta
 public import CFSG.LargeExtraspecial.OrthoF2SpRadical
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +52,7 @@ theorem beta_aV_eq_zero_iff (y : Vt S g t) :
       by_contra h
       push Not at h
       exact hβ0 (LinearMap.ext h)
-    have hy1 := OrthoF2.zmod2_eq_one_of_ne_zero hy
+    have hy1 := zmod_two_eq_one hy
     rw [LinearMap.range_eq_top]
     intro c
     exact ⟨c • y, by rw [map_smul, hy1, smul_eq_mul, mul_one]⟩
@@ -84,7 +86,7 @@ theorem LmodN_le_spPointRadical :
     change ((e x : Vt S g t) : S.Qt) - x ∈ _
     rw [hes]
     exact this
-  · have h1 := LinearMap.BilinForm.mem_isometryGroup_iff.mp hiso (aV ht) v
+  · have h1 := LinearMap.mem_isometryGroup_iff.mp hiso (aV ht) v
     rw [hea] at h1
     rw [map_sub, h1, sub_self]
 
@@ -99,7 +101,7 @@ theorem card_LmodN_ge :
     intro e u hu
     have h1 := (LmodN_le_spPointRadical H H11 ht ht1 hVQ e.2)
     rw [LinearMap.mem_ker] at hu ⊢
-    rw [← h1.2.1, coe_subtype, LinearMap.BilinForm.mem_isometryGroup_iff.mp h1.1]
+    rw [← h1.2.1, coe_subtype, LinearMap.mem_isometryGroup_iff.mp h1.1]
     exact hu
   set ψ := restrictHom (LmodN S g t).subtype A hAinv with hψ
   have haA : aV ht ∈ A := LinearMap.mem_ker.mpr (beta_isAlt H H11 ht ht1 hVQ _)
@@ -111,7 +113,7 @@ theorem card_LmodN_ge :
   have hLp : IsPGroup 2 (LmodN S g t) := by
     rw [← range_resL H.conj_mem ht]
     exact (isPGroup_Lbar S H.conj_mem).of_surjective _ (resL H.conj_mem ht).rangeRestrict_surjective
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   obtain ⟨hcard, -⟩ := card_range_of_transvections hLp ψ _ hψc
   have hfix : finrank (ZMod 2) (fixSpaceOf ψ.range) ≤ 1 := by
     have hle : fixSpaceOf ψ.range ≤ (ZMod 2) ∙ (⟨aV ht, haA⟩ : A) := by
@@ -140,7 +142,7 @@ theorem card_LmodN_ge :
       by_contra h
       push Not at h
       exact hβ0 (LinearMap.ext h)
-    have hy1 := OrthoF2.zmod2_eq_one_of_ne_zero hy
+    have hy1 := zmod_two_eq_one hy
     rw [LinearMap.range_eq_top]
     intro c
     exact ⟨c • y, by rw [map_smul, hy1, smul_eq_mul, mul_one]⟩

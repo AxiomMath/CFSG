@@ -109,8 +109,8 @@ theorem exists_SL_of_linear [Finite F] (hF : Nat.card F = 4) (g : (Fin 2 → F) 
     have h1 : LinearMap.det gl ^ 2 ^ k = 1 := by
       rw [← map_pow, hgl, map_one]
     have h2 : LinearMap.det gl = (LinearMap.toMatrix' gl).det := by
-      conv_lhs => rw [← Matrix.toLin'_toMatrix' gl]
-      exact LinearMap.det_toLin' _
+      conv_lhs => rw [← LinearMap.mulVecLin_toMatrix' gl]
+      exact Matrix.det_mulVecLin _
     rw [← h2]
     have h0 : LinearMap.det gl ≠ 0 := by
       intro h
@@ -126,8 +126,8 @@ theorem exists_SL_of_linear [Finite F] (hF : Nat.card F = 4) (g : (Fin 2 → F) 
       norm_num
     rwa [hc, pow_one] at h4
   refine ⟨⟨LinearMap.toMatrix' gl, hdet⟩, fun q => ?_⟩
-  have := congrArg (fun f : (Fin 2 → F) →ₗ[F] (Fin 2 → F) => f q) (Matrix.toLin'_toMatrix' gl)
-  simp only [Matrix.toLin'_apply] at this
+  have := congrArg (fun f : (Fin 2 → F) →ₗ[F] (Fin 2 → F) => f q) (LinearMap.mulVecLin_toMatrix' gl)
+  simp only [Matrix.mulVecLin_apply] at this
   exact this.symm
 
 end CFSG.Quasithin.C124.YL.S2

@@ -7,7 +7,8 @@ public import CFSG.LieType.BorelTits.Matrix
 public import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.LieType.BorelTits.SpecialLinear
 import CFSG.RankThree.GF2n.Tim78Normal
-public import CFSG.Foundations
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -211,9 +212,6 @@ theorem fixSpace_ne_bot_ne_top {R : Subgroup Γ} (hR : R ≠ ⊥) (hR2 : IsPGrou
     have : v ∈ fixSpace R := htop ▸ Submodule.mem_top
     rw [this g hg, map_one, one_apply_eq_self]
 
-omit [Finite K] [CharP K 2] in
-theorem finrank_V : Module.finrank K V = 3 := Module.finrank_fin_fun K
-
 theorem isElemAbelian_pCore_of_isMaximalTwoLocal {M : Subgroup Γ} (hM : IsMaximalTwoLocal M) :
     Assembly.IsElemAbelian 2 (inSubgroup (pCore 2) M) := by
   classical
@@ -286,7 +284,7 @@ theorem isElemAbelian_pCore_of_isMaximalTwoLocal {M : Subgroup Γ} (hM : IsMaxim
     have hf2 : Module.finrank K W₂ ≤ 3 := (Submodule.finrank_le W₂).trans_eq finrank_V
     by_contra hne
     have hf2' : Module.finrank K W₂ < 3 := (Submodule.finrank_lt hne).trans_eq finrank_V
-    obtain ⟨y, hyW₂, hyW⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hyW₂, hyW⟩ := exists_mem_notMem_of_lt hlt
     obtain ⟨φ, hφy, hφW⟩ := exists_dual hyW
     have hker : ¬ LinearMap.ker φ ≤ W₂ := by
       intro hle

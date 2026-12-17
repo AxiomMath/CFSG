@@ -15,7 +15,6 @@ public import CFSG.Quasithin.Vol2.KGFactC31J2Data
 public import CFSG.Sporadic.Schreier.ImagePairs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.HeModelKSound
 public import CFSG.Certificates.Kernel.HexaKSound
 public import CFSG.Certificates.Kernel.SporSch.MathieuOCSound
@@ -63,15 +62,12 @@ theorem wordT_eq (wd : List Int) : wordT 315 gensT wd = tabP 315 9 (pw wd) :=
 
 theorem ppw' (wd : List Int) : PP 315 9 (pw wd) := PP_pword hsz ppG wd
 
-theorem strictN_eqJ (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem sumF_congrJ {f g : Nat → Nat} : ∀ m, (∀ a < m, f a = g a) → sumF m f = sumF m g
   | 0, _ => rfl
   | m + 1, h => by
     have e : ∀ r : Nat → Nat, sumF (m + 1) r = sumF m r + r m := fun r => by
       change strictN (sumF m r) (fun s' => Nat.add s' (r m)) = _
-      rw [strictN_eqJ]
+      rw [CFSG.KS.PF.strictN_eqP]
       rfl
     rw [e, e, sumF_congrJ m fun a ha => h a (by omega), h m (by omega)]
 

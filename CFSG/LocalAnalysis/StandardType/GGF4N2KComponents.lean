@@ -26,7 +26,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -64,6 +63,7 @@ public import CFSG.RankThree.PartOne.S12.Sec1322Inputs
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Shared.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -1892,8 +1892,8 @@ private lemma GGCentralImage_PSU_three_two_card
       (CFSG.LieType.BorelTits.unitaryInvolution Fq 2 2) 3) = ⊥
     have hcard_center : Nat.card (Subgroup.center ↥(CFSG.LieType.Universal.Unitary.SU
         (CFSG.LieType.BorelTits.unitaryInvolution Fq 2 2) 3)) = 1 := by
-      rw [CFSG.RankThree.PartOne.KFU.card_center_SU_three
-        (K := Fq) (f := 2) hFq (by norm_num)]
+      rw [LieType.Universal.Unitary.card_center_SU_three_of_card
+        (F := Fq) (f := 2) hFq (by norm_num)]
       norm_num
     exact Subgroup.eq_bot_of_card_eq
       (H := Subgroup.center ↥(CFSG.LieType.Universal.Unitary.SU
@@ -2016,7 +2016,7 @@ private lemma blockFour_toLin_inl {F : Type} [Field F]
       (Pi.single (e46 (Sum.inl i)) 1) =
       ∑ j : Fin 4, (g : Matrix (Fin 4) (Fin 4) F) j i •
         Pi.single (e46 (Sum.inl j)) 1 := by
-  rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+  rw [Matrix.SpecialLinearGroup.toLin'_apply,
     coe_blockFour, Matrix.mulVec_single_one]
   ext k
   obtain ⟨x, rfl⟩ := e46.surjective k
@@ -2028,7 +2028,7 @@ private lemma blockFour_toLin_inr {F : Type} [Field F]
     (Matrix.SpecialLinearGroup.toLin' (blockFour (K := F) g))
       (Pi.single (e46 (Sum.inr j)) 1) =
       Pi.single (e46 (Sum.inr j)) 1 := by
-  rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+  rw [Matrix.SpecialLinearGroup.toLin'_apply,
     coe_blockFour, Matrix.mulVec_single_one]
   ext k
   obtain ⟨x, rfl⟩ := e46.surjective k

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Lift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem le_O2Of_commutator_of_perm3 {Y : Type} [Group Y] [Finite Y] (hY : Nat.ca
     {W A : Subgroup Y} [hW : W.Normal] (e : (Y ⧸ W) ≃* Equiv.Perm (Fin 3))
     (hA : Nat.card ↥A = 3) (hWA : ⁅W, A⁆ = W) {y : Y} (hy2 : y * y = 1) (hyW : y ∉ W) :
     W ≤ O2Of ⁅(⊤ : Subgroup Y), Subgroup.zpowers y⁆ := by
-  have hN : (⁅(⊤ : Subgroup Y), Subgroup.zpowers y⁆).Normal := commutator_top_normal _
+  have hN : (⁅(⊤ : Subgroup Y), Subgroup.zpowers y⁆).Normal := normal_commutator_top _
   let π : Y →* Equiv.Perm (Fin 3) := e.toMonoidHom.comp (QuotientGroup.mk' W)
   have hπs : Function.Surjective π := e.surjective.comp (QuotientGroup.mk'_surjective W)
   have hπy2 : π y * π y = 1 := by rw [← map_mul, hy2, map_one]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwE6LangRank
 public import CFSG.LocalAnalysis.StandardType.GGSmallKGInputsTwE6Center
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6ThreeRound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_isElemAbelian_twistedE6 (hn : 1 ≤ n) {p : ℕ} (hp : p.Prime)
     Nat.finite_of_card_ne_zero (by rw [GaloisField.card 2 (2 * n) (by omega)]; positivity)
   have hdvd : p ∣ Nat.card (GaloisField 2 (2 * n))ˣ := by
     rw [card_units_galoisField hn]
-    exact hpq.trans (add_one_dvd_sq_sub_one _)
+    exact hpq.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _)
   obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' p hdvd
   have hζq : ζ ^ (2 ^ n + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hζ ▸ hpq)
   obtain ⟨T, hT, hcomm, hpow⟩ := exists_langTorus hn hζq

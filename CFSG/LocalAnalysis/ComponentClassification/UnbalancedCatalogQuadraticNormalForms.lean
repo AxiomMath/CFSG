@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,18 +14,15 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LocalAnalysis.ComponentIn
 
 variable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
 
-theorem polar_self_charTwo [CharP k 2] (Q : QuadraticForm k V) (x : V) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
-
 theorem even_finrank_of_charTwo [CharP k 2] [FiniteDimensional k V] (Q : QuadraticForm k V)
     (hQ : (polarBilin Q).Nondegenerate) : Even (finrank k V) :=
   LinearMap.BilinForm.IsAlt.even_finrank (fun x => by
     rw [polarBilin_apply_apply]
-    exact polar_self_charTwo Q x) hQ
+    exact polar_self_char_two Q x) hQ
 
 theorem nondegenerate_polarBilin_comp_subtype {Q : QuadraticForm k V} {S : Submodule k V}
     (hS : PolarNondegOn Q S) : (polarBilin (Q.comp S.subtype)).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx => ?_
+  refine nondegenerate_polarBilin fun x hx => ?_
   have h := hS x x.2 fun y hy => by
     have := hx ⟨y, hy⟩
     simpa [polar] using this
@@ -68,7 +67,7 @@ theorem exists_singular_of_three_le [Finite k] [CharP k 2] [FiniteDimensional k 
     simp only [polar_add_left, polar_smul_left_eq, polar_zero_left] at h1
     rw [polar_comm Q c b, hbc, mul_zero, add_zero] at h1
     exact mul_ne_zero ht0 hab h1
-  · rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, polar_smul_left_eq,
+  · rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_left_eq,
       polar_smul_right_eq, hac, hs, ht]
     linear_combination (s ^ 2 * t ^ 2) * (CharTwo.two_eq_zero : (2 : k) = 0)
 
@@ -124,21 +123,21 @@ theorem exists_hypPairs_normal [Finite k] [CharP k 2] [FiniteDimensional k V] :
           exact hiso u₀ hu₀S hu₀ (by rw [hs, mul_zero])
         have huS : s⁻¹ • u₀ ∈ S := S.smul_mem _ hu₀S
         have hu : Q (s⁻¹ • u₀) = 1 := by
-          rw [map_smul_eq_sq, hs]
+          rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hs]
           field_simp
         have hu0 : s⁻¹ • u₀ ≠ 0 := smul_ne_zero (inv_ne_zero hs0) hu₀
         obtain ⟨v, hvS, huv⟩ := hS.exists_polar_ne_zero huS hu0
         refine Or.inr ⟨0, rfl, Fin.elim0, s⁻¹ • u₀, v, fun i => i.elim0, fun i => i.elim0, huS,
           hvS, fun i => i.elim0, hu, huv, fun t ht => ?_⟩
         have hQ' : Q (t • (s⁻¹ • u₀) + v) = t ^ 2 + polar Q (s⁻¹ • u₀) v * t + Q v := by
-          rw [QuadraticMap.map_add Q, map_smul_eq_sq, hu, polar_smul_left_eq]
+          rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, hu, polar_smul_left_eq]
           ring
         have hz : t • (s⁻¹ • u₀) + v = 0 := by
           by_contra hne
           exact hiso _ (S.add_mem (S.smul_mem _ huS) hvS) hne (by rw [hQ', ht])
         apply huv
         rw [show v = -(t • (s⁻¹ • u₀)) from eq_neg_of_add_eq_zero_right hz, polar_neg_right,
-          polar_smul_right_eq, polar_self_charTwo, mul_zero, neg_zero]
+          polar_smul_right_eq, polar_self_char_two, mul_zero, neg_zero]
     ·
       obtain ⟨e, heS, he0, he⟩ := exists_singular_of_three_le hS (by omega)
       obtain ⟨f, hfS, hf, hef⟩ := exists_partner_of_polarNondegOn hS heS he he0
@@ -311,7 +310,7 @@ theorem exists_basis_of_hypPairs_plane [CharP k 2] [FiniteDimensional k V]
     have hvu : polar Q v u ≠ 0 := by rwa [polar_comm]
     have h1 := congrArg (fun z => polar Q z u) hg'
     have h2 := congrArg (fun z => polar Q z v) hg'
-    simp only [polar_add_left, polar_smul_left_eq, polar_self_charTwo, polar_zero_left,
+    simp only [polar_add_left, polar_smul_left_eq, polar_self_char_two, polar_zero_left,
       mul_zero, zero_add, add_zero] at h1 h2
     have g1 : g (.inr (.inr 1)) = 0 := (mul_eq_zero.1 h1).resolve_right hvu
     have g0 : g (.inr (.inr 0)) = 0 := (mul_eq_zero.1 h2).resolve_right hβ
@@ -331,9 +330,9 @@ theorem exists_basis_of_hypPairs_plane [CharP k 2] [FiniteDimensional k V]
     by rw [Basis.mk_apply]; rfl, by rw [Basis.mk_apply]; rfl, fun x y s t => ?_⟩
   simp only [Basis.mk_apply, hw, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val_zero,
     Matrix.cons_val_one]
-  have hvv : polar Q v v = 0 := polar_self_charTwo Q v
+  have hvv : polar Q v v = 0 := polar_self_char_two Q v
   rw [add_assoc, QuadraticMap.map_add Q, map_sum_hyp hP x y, polar_sum_hyp_eq_zero x y (hst s t),
-    QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, polar_smul_left_eq,
+    QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_left_eq,
     polar_smul_right_eq, hu]
   ring
 
@@ -460,7 +459,7 @@ theorem finite_even_regular_quadratic_normal_forms [Finite k] [CharP k 2] [Finit
       set s := b.repr w (.inr (.inr 0))
       set t := b.repr w (.inr (.inr 1))
       have hQw : s ^ 2 + polar Q u v * s * t + Q v * t ^ 2 = 0 := by
-        rw [← hw0, ← hw'', QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq,
+        rw [← hw0, ← hw'', QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq,
           polar_smul_left_eq, polar_smul_right_eq, hu]
         ring
       have ht : t = 0 := by

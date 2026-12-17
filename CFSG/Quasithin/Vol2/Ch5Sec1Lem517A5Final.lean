@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517Two
 public import CFSG.Quasithin.H13.NQCatLieOverRank1
 public import CFSG.Quasithin.H13.VolIC113
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512FFProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -81,7 +85,7 @@ omit [Finite G] in
 theorem conj_pow_succ (X : Subgroup G) (x : G) (j : ℕ) :
     (X.map (MulAut.conj (x ^ j)).toMonoidHom).map (MulAut.conj x).toMonoidHom =
       X.map (MulAut.conj (x ^ (j + 1))).toMonoidHom := by
-  rw [conj_map_conj_map, pow_succ']
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, pow_succ']
 
 omit [Finite G] in
 theorem parity_contra {x : G} (hodd : Odd (orderOf x)) (Q₀ : Subgroup G)
@@ -115,7 +119,7 @@ theorem Partner.conj_Q_eq (hp : hs.Partner P) {x : G}
   set f : Subgroup G → Subgroup G := fun X => X.map (MulAut.conj x).toMonoidHom with hfdef
   have hfinj : Function.Injective f := Subgroup.map_injective (MulAut.conj x).injective
   have hfmax : ∀ X, IsMaxElemAbelian T X → IsMaxElemAbelian T (f X) := fun X hX =>
-    isMax_conj hX (le_S_of_isMax hX) hx
+    isMax_conj hX (CGT.PushingUpLit.SYMB.le_baum_of_member hX) hx
   have hfsup : f Q ⊔ f P = baum T := conj_sup_eq hp.sup hx
   by_contra hne
   change f Q ≠ Q at hne
@@ -183,14 +187,14 @@ theorem false (hs : Setting T M L W F n) : False := by
       hs.QC_le_partner hQel hk hpart⟩
   apply hs.NS
   have hTS : IsSylowTwoOf T (Subgroup.normalizer (baum T : Set G)) :=
-    hs.hyp.isSylowTwoOf (T_le_normalizer_S T)
+    hs.hyp.isSylowTwoOf (CGT.PushingUpLit.BHS7.le_normalizer_baum T)
   rw [eq_oTwoUpper_sup_of_isSylowTwoOf' hTS]
   refine sup_le ?_ hs.hyp.T_le
   rw [oTwoUpper, Subgroup.closure_le]
   rintro x ⟨hxN, hxodd⟩
   apply hs.normalizer_Q_le
   have heq := hp.conj_Q_eq hxN hxodd
-  refine mem_normalizer_of_conj (fun q hq => ?_) fun q hq => ?_
+  refine mem_normalizer_of_conj' (fun q hq => ?_) fun q hq => ?_
   · rw [← heq]
     exact conj_mem_conj_map hq
   · rw [← heq, mem_conj_map] at hq
@@ -219,7 +223,7 @@ theorem stmt5_1_7_one_A5_of (he234 : E2.E23FourStatement) (h432 : Stmt4_3_2)
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hred.2.1
   have hWV : W ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hVT : V ≤ T := h.le_T_of_isCh5Module hV
-  have hWel : IsElemAbelian 2 W := A5Push.isElemAbelian_of_mul_self fun w hw => by
+  have hWel : IsElemAbelian 2 W := ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self fun w hw => by
     rw [← pow_two]; exact hred.2.2.1.2 w (hWV hw)
   have hJ' : ¬ thompsonJ T ≤ Subgroup.centralizer (V : Set G) := by
     intro hle
@@ -273,7 +277,7 @@ theorem stmt5_1_7_one_A5_of (he234 : E2.E23FourStatement) (h432 : Stmt4_3_2)
       _).mp ((blockU L).inv_mem hu)
   have hWU : W = blockU L := by
     have hLW : L ≤ Subgroup.normalizer (W : Set G) :=
-      le_normalizer_commutator_of hLV Subgroup.le_normalizer
+      A5.le_normalizer_commutator hLV Subgroup.le_normalizer
     rcases hshort.2.2.2.2.2 W (by rw [hZ]; exact bot_le) hWU' hLW with h1 | h1
     · exact absurd (h1.trans hZ) hV.2.2
     · exact h1

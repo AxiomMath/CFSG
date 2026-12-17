@@ -44,8 +44,6 @@ public import Certificates.Certificate116
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.Q3.ClassicalFundamentalModels
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinConvention
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -81,12 +79,6 @@ theorem diagOp_pow {k : Type*} [Field k] {d : ℕ} (f : Fin d → k) (m : ℕ) :
   | zero => rw [pow_zero, pow_zero, diagOp_one]
   | succ m ih => rw [pow_succ, pow_succ, ih, diagOp_mul]
 
-theorem endo_pow {τ : Tag} {D : MinData τ} (hV : D.Valid) (k : Type) [Field k]
-    (g : hV.minGroup k) (m : ℕ) : hV.endo k (g ^ m) = (hV.endo k g) ^ m := by
-  induction m with
-  | zero => exact hV.endo_one k
-  | succ m ih => rw [pow_succ, hV.endo_mul, ih, pow_succ]
-
 theorem pow_eq_one_of_mem_iSup_torus {τ : Tag} {D : MinData τ} (hV : D.Valid) (k : Type)
     [Field k] [Finite k] {j : ℕ} (hk : Nat.card k = 2 ^ j + 1) {g : hV.minGroup k}
     (hg : g ∈ ⨆ i, hV.torus k i) : g ^ (2 ^ j) = 1 := by
@@ -107,7 +99,7 @@ theorem pow_eq_one_of_mem_iSup_torus {τ : Tag} {D : MinData τ} (hV : D.Valid) 
     rw [Fintype.card_eq_nat_card, hk, Nat.add_sub_cancel] at h1
     simpa using h1
   apply hV.endo_injective k
-  rw [endo_pow, hμ, diagOp_pow, hμk, diagOp_one, hV.endo_one]
+  rw [ModelFacts.A2Isogeny.endo_pow_nat, hμ, diagOp_pow, hμk, diagOp_one, hV.endo_one]
 
 theorem centerExp_minuscule {τ : Tag} {D : MinData τ} (hV : D.Valid)
     (hA : TauCeti.IsFiniteType τ.cartan) (k : Type) [Field k] [Finite k] {j : ℕ}

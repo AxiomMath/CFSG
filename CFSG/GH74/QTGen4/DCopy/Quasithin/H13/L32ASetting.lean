@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32ASetting
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ARuOne
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma6
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

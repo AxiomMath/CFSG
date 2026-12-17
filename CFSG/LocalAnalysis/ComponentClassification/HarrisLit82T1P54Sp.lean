@@ -66,15 +66,6 @@ theorem sp_facts {m : ℕ} (hm : 1 ≤ m) (hK : 5 ≤ Nat.card K) (hodd : Odd (N
 variable {n : ℕ}
 
 omit [Finite K] in
-theorem conj_mem_complGroup {i c x : StatedSp n K} (hc : c * i = i * c)
-    (hx : x ∈ complGroup i) : c * x * c⁻¹ ∈ complGroup i := by
-  have hc' : c⁻¹ * i = i * c⁻¹ := (Commute.inv_left (show Commute c i from hc)).eq
-  intro v hv
-  rw [map_mul, map_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-    mem_complGroup.1 hx _ (mulVec_mem_minusSpace hc' hv), Matrix.mulVec_mulVec, ← map_mul,
-    mul_inv_cancel, map_one, Matrix.one_mulVec]
-
-omit [Finite K] in
 theorem normal_complGroup (h2 : (2 : K) ≠ 0) {L : Subgroup (StatedSp n K)} {i : StatedSp n K}
     (h : IsLongRootSp2 L i) :
     complGroup i ≤ centralizer {i} ∧ ((complGroup i).subgroupOf (centralizer {i})).Normal := by
@@ -86,8 +77,8 @@ theorem normal_complGroup (h2 : (2 : K) ≠ 0) {L : Subgroup (StatedSp n K)} {i 
   have hc'' : c⁻¹ * i = i * c⁻¹ := (Commute.inv_left (show Commute c i from hc')).eq
   rw [mem_normalizer_iff]
   intro x
-  refine ⟨conj_mem_complGroup hc', fun hx => ?_⟩
-  have h1 := conj_mem_complGroup hc'' hx
+  refine ⟨ClassicalInvolution.Q3.conj_mem_complGroup hc', fun hx => ?_⟩
+  have h1 := ClassicalInvolution.Q3.conj_mem_complGroup hc'' hx
   rwa [show c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x by group] at h1
 
 omit [Finite K] in
@@ -163,7 +154,7 @@ theorem concl_statedSp {m p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 1 ≤ 
         ⟨eC.symm.trans (longBlockEquivOne (K := K)).symm⟩⟩⟩
     · have hZC : (SymplecticHigher.spScalars m K).map eC.toMonoidHom =
           Open.fusionZStar ↥(complGroup u) := by
-        rw [Frame.fusionZStar_eq_center hOC, ← hZm]
+        rw [N36.fusionZStar_eq_center hOC, ← hZm]
         exact Subgroup.map_center_eq eC
       refine ⟨.PSp, m, Or.inl ⟨by decide, ⟨hp, hf, hm2, ?_⟩, K, inferInstance, inferInstance, hK,
         ⟨(QuotientGroup.congr _ _ eC hZC).symm⟩⟩⟩

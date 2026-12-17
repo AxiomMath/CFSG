@@ -239,7 +239,7 @@ theorem th_five_facts : ThFiveFacts := by
   have hcube : cubeOK5 ThS.c ThS.rm ThS.ONE (V5 94) (V5 105) C5 = true := by
     have := cube5_ok
     unfold cube5 at this
-    rwa [strictF_eq] at this
+    rwa [ThCent.L.strictF_eq7] at this
   obtain ⟨q1, q2, q3, q4⟩ := cubeOK5_sound hk hcube
   have hL := list_facts mat_R5 E5_length hc
     (by
@@ -247,7 +247,7 @@ theorem th_five_facts : ThFiveFacts := by
       refine all_of_chunkOK _ CFSG.KD.ThCent.L5.E 50 60 (by rw [E5_length]) (fun k hk' => ?_) i hi
       have := ch5_all k hk'
       unfold ch5 at this
-      rwa [strictF_eq] at this)
+      rwa [ThCent.L.strictF_eq7] at this)
     E5_regs dist5_ok (fun i => list5.words[i]!) (words_of_map E5_words)
     (fun i => list5.wit[i]!) (fun j => list5.inv[j]!) (wit_of_map E5_wit)
   have hP : ∀ i j k : ℕ, i < 8 → j < 8 → k < 8 →
@@ -261,7 +261,7 @@ theorem th_five_facts : ThFiveFacts := by
     intro i j k hi hj hk'
     have h1 := row5_all i hi
     unfold row5F at h1
-    rw [strictF_eq] at h1
+    rw [ThCent.L.strictF_eq7] at h1
     have h2 := List.all_eq_true.1 h1 (5 * j + k) (List.mem_range.2 (by omega))
     have e1 : (5 * j + k) / 5 = j := by omega
     have e2 : (5 * j + k) % 5 = k := by omega
@@ -286,7 +286,7 @@ theorem th_five_facts : ThFiveFacts := by
   · intro i j k hi hj hk' hijk
     have h1 := conj5_all i hi
     unfold conj5F at h1
-    rw [strictF_eq] at h1
+    rw [ThCent.L.strictF_eq7] at h1
     have h2 := List.all_eq_true.1 h1 (5 * j + k) (List.mem_range.2 (by omega))
     rcases Bool.or_eq_true_iff.1 h2 with h0 | h2
     · exact absurd (Nat.eq_of_beq_eq_true h0) (by omega)

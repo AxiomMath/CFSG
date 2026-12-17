@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +27,7 @@ theorem le_normalizer_zpowers_of_commute {v : G} {M : Subgroup G} (hc : ∀ x �
 theorem ThCyc.centralizer_conj_eq (H : ThCyc G L R t) (c : G) :
     centralizer ({c⁻¹ * t * c} : Set G) =
       L.map (MulAut.conj c⁻¹).toMonoidHom ⊔ zpowers (c⁻¹ * t * c) := by
-  have h1 := map_centralizer_singleton (MulAut.conj c⁻¹) t
+  have h1 := map_centralizer_singleton_eq (MulAut.conj c⁻¹) t
   have e : (MulAut.conj c⁻¹) t = c⁻¹ * t * c := by simp
   rw [e, H.centralizer_eq_zpowers, Subgroup.map_sup] at h1
   rw [← h1, ← e]
@@ -64,7 +66,7 @@ theorem ThCyc.card_eq_two_mul_card_inf (hM : M ≤ centralizer ({c⁻¹ * t * c}
   have hL'c : ∀ x ∈ L', x * v = v * x := fun x hx => by
     have : x ∈ centralizer ({v} : Set G) := by
       rw [hC]
-      exact mem_sup_left hx
+      exact Subgroup.mem_sup_left hx
     exact mem_centralizer_singleton_iff.1 this
   have hcomm : zpowers v ≤ centralizer (L' : Set G) := by
     rw [zpowers_le]
@@ -72,7 +74,7 @@ theorem ThCyc.card_eq_two_mul_card_inf (hM : M ≤ centralizer ({c⁻¹ * t * c}
   have hMeq : M = (M ⊓ L') ⊔ zpowers v := by
     refine le_antisymm (fun m hm => ?_) (sup_le inf_le_left (zpowers_le.2 hvM))
     have hm' : m ∈ L' ⊔ zpowers v := by rw [← hC]; exact hM hm
-    obtain ⟨l, hl, r, hr, rfl⟩ := exists_mul_of_mem_sup hcomm hm'
+    obtain ⟨l, hl, r, hr, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hcomm hm'
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     have hrM : v ^ k ∈ M := M.zpow_mem hvM k
     have hlM : l ∈ M := by
@@ -83,14 +85,14 @@ theorem ThCyc.card_eq_two_mul_card_inf (hM : M ≤ centralizer ({c⁻¹ * t * c}
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨⟨-, hxL⟩, hxv⟩ := hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hxv
-    rcases zpow_eq_one_or_self hv2 k with h | h
+    rcases rankBound_zpow_cases hv2 k with h | h
     · rw [h]
       exact one_mem _
     · have hvL' : v ∈ L' := by rw [← h]; exact hxL
       exact absurd hvL' (H.conj_not_mem c)
   have hnorm : (M ⊓ L') ≤ normalizer ((zpowers v : Subgroup G) : Set G) :=
     le_normalizer_zpowers_of_commute fun x hx => hL'c x hx.2
-  have hcard := SylowEnd.card_sup_mul_card_inf hnorm
+  have hcard := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hnorm
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hvo, ← hMeq] at hcard
   rw [hcard, mul_comm]
 
@@ -104,12 +106,12 @@ theorem ThCyc.card_le_of_le_centralizer_conj {m : ℕ}
 theorem ThCyc.card_sup_conj {K : Subgroup G} {c : G}
     (hc : ∀ x ∈ K, x * (c⁻¹ * t * c) = (c⁻¹ * t * c) * x)
     (hu : c⁻¹ * t * c ∉ K) : Nat.card ↥(K ⊔ zpowers (c⁻¹ * t * c)) = 2 * Nat.card K := by
-  have h := SylowEnd.card_sup_mul_card_inf (le_normalizer_zpowers_of_commute hc)
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (le_normalizer_zpowers_of_commute hc)
   have hinf : K ⊓ zpowers (c⁻¹ * t * c) = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨hxS, hxt⟩ := hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hxt
-    rcases zpow_eq_one_or_self (H.conj_sq c) k with h | h
+    rcases rankBound_zpow_cases (H.conj_sq c) k with h | h
     · rw [h]
       exact one_mem _
     · exact absurd (h ▸ hxS) hu
@@ -126,7 +128,7 @@ theorem ThCyc.card_lt_of_elementary
   have hvc : ∀ x ∈ E, x * v = v * x := fun x hx => mem_centralizer_singleton_iff.1 (hle hx)
   have hM : E ⊔ zpowers v ≤ centralizer ({v} : Set G) :=
     sup_le hle (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
-  have hvM : v ∈ E ⊔ zpowers v := mem_sup_right (mem_zpowers v)
+  have hvM : v ∈ E ⊔ zpowers v := Subgroup.mem_sup_right (mem_zpowers v)
   have hab' := SylowEnd.sup_zpowers_comm hvc hab
   have hsq' := SylowEnd.sup_zpowers_sq (H.conj_sq c) hvc hsq
   have h := H.card_le_of_le_centralizer_conj (m := 2 ^ 7) hM hvM fun Y hYM hYL =>
@@ -148,12 +150,12 @@ theorem ThCyc.card_le_of_abelian
 theorem ThCyc.card_sup_zpowers {S A B : Subgroup G} {z : G} (W : ThLocalIn L S A B z) :
     Nat.card ↥(S ⊔ zpowers t) = 2 * Nat.card S := by
   have hSc : ∀ x ∈ S, x * t = t * x := fun x hx => (H.comm_of_mem_L (W.S_le hx)).symm
-  have h := SylowEnd.card_sup_mul_card_inf (le_normalizer_zpowers_of_commute hSc)
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (le_normalizer_zpowers_of_commute hSc)
   have hinf : S ⊓ zpowers t = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨hxS, hxt⟩ := hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hxt
-    rcases zpow_eq_one_or_self H.sq_t k with h | h
+    rcases rankBound_zpow_cases H.sq_t k with h | h
     · rw [h]
       exact one_mem _
     · exact absurd (W.S_le (h ▸ hxS)) H.t_not_mem_L

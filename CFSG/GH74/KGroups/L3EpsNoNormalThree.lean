@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.KGroups.L3EpsUniSyl
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,10 +43,6 @@ end Center
 section Three
 
 variable {X X' : Type} [Group X] [Group X'] {p f : ℕ}
-
-theorem mulAut_conj_conj (φ : MulAut X) (x : X) : φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
 
 theorem no_normal_minus_three (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (h3 : p ^ f % 4 = 3)
     (hX : StatedClassicalModel X .PSL 3 p f) (hX' : StatedClassicalModel X' .PSU 3 p f)
@@ -117,7 +114,7 @@ theorem no_normal_minus_three (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (h3 : p ^ f % 4
     have hc' : MulAut.conj x * φ = φ * MulAut.conj x := congrArg Subtype.val hc
     have h2 : φ * MulAut.conj x * φ⁻¹ = MulAut.conj x := by
       rw [← hc', mul_assoc, mul_inv_cancel, mul_one]
-    rw [mulAut_conj_conj] at h2
+    rw [mul_conj_mul_inv] at h2
     exact conj_injective_model_lin hX h2
   obtain ⟨w, hwP, hwc, hφw⟩ := l3eps_sylow_aut (Or.inl rfl) hp2 h5 hX hP hPmax hφk hφfix
   have hwq : w ^ (p ^ f - 1) = 1 := by
@@ -146,5 +143,24 @@ theorem no_normal_minus_three (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (h3 : p ^ f % 4
   omega
 
 end Three
+
+end CFSG.GH74.KGroups.L3Eps
+
+end
+
+namespace CFSG.GH74.KGroups.L3Eps
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem conj_injective_projectiveSL :
+    Function.Injective (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)) := by
+  apply uc22s218_conj_injective
+  intro x hx
+  have : x ∈ Subgroup.center (projectiveSL 3 F) := Subgroup.mem_center_iff.2 hx
+  rw [center_projectiveSL_three_eq_bot (K := F), Subgroup.mem_bot] at this
+  exact this
 
 end CFSG.GH74.KGroups.L3Eps

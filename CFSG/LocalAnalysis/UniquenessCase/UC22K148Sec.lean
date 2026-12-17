@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xc
 import CFSG.Quasithin.SteinbergCFOneFactorFixedKernel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,6 @@ theorem isInvariant_map {H : Subgroup G} {W : Submodule (ZMod 2) V} (hW : CFSG.H
     (hg : ∀ h ∈ H, g⁻¹ * h * g ∈ H) : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ H (W.map (ρ g)) := by
   rintro h hh _ ⟨w, hw, rfl⟩
   refine ⟨ρ (g⁻¹ * h * g) w, hW _ (hg h hh) w hw, ?_⟩
-  change ρ g (ρ (g⁻¹ * h * g) w) = ρ h (ρ g w)
   rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, rep_apply_inv_apply]
 
 theorem modFix_mono_left {Z Z' : Submodule (ZMod 2) V} (h : Z ≤ Z') (D : Subgroup G) :
@@ -113,9 +113,6 @@ theorem mem_modFix_zpowers {s : G} {Z : Submodule (ZMod 2) V} (hZ : ∀ z ∈ Z,
     rw [this]
     exact Z.add_mem (hZ' _ (ih (Subgroup.zpow_mem_zpowers s _))) hinv
 
-theorem nsmul_two_eq_zero (w : V) : (2 : ℕ) • w = 0 := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2), show ((2 : ℕ) : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem modFix_zpowers_le_fixSub {s : G} (hs : Odd (orderOf s)) {X : Submodule (ZMod 2) V}
     (hX : ∀ x ∈ X, ρ s x = x) : P22x.modFix ρ X (Subgroup.zpowers s) ≤ fixSub ρ (Subgroup.zpowers s) := by
   intro v hv
@@ -133,7 +130,7 @@ theorem modFix_zpowers_le_fixSub {s : G} (hs : Odd (orderOf s)) {X : Submodule (
   have h1 := hpow (orderOf s)
   rw [pow_orderOf_eq_one, map_one, one_apply_eq_self, left_eq_add] at h1
   obtain ⟨j, hj⟩ := hs
-  rw [hj, add_nsmul, one_nsmul, mul_nsmul', nsmul_two_eq_zero, zero_add] at h1
+  rw [hj, add_nsmul, one_nsmul, mul_nsmul', k90ufp_two_nsmul, zero_add] at h1
   rw [← sub_eq_zero]
   exact h1
 

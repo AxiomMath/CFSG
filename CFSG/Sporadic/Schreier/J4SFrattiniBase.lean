@@ -11,6 +11,7 @@ public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.J4.Local
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
 public import CFSG.Sporadic.Schreier.J4SSylowBase1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -62,10 +63,10 @@ theorem frattini_F2five : frattini (Multiplicative (Fin 5 → ZMod 2)) = ⊥ := 
     refine ⟨fun h => ?_, fun M hM => ?_⟩
     · have : Multiplicative.ofAdd (Pi.single j (1 : ZMod 2)) ∈ Kj := h ▸ Subgroup.mem_top _
       simp [Kj] at this
-    · obtain ⟨b, hbM, hbK⟩ := IsConcreteLE.exists_of_lt hM
+    · obtain ⟨b, hbM, hbK⟩ := exists_mem_notMem_of_lt hM
       have hb1 : Multiplicative.toAdd b j = 1 := by
         have : Multiplicative.toAdd b j ≠ 0 := hbK
-        rcases zmod_two_cases (Multiplicative.toAdd b j) with h | h
+        rcases CFSG.zmod2_cases (Multiplicative.toAdd b j) with h | h
         · exact absurd h this
         · exact h
       rw [eq_top_iff]
@@ -75,7 +76,7 @@ theorem frattini_F2five : frattini (Multiplicative (Fin 5 → ZMod 2)) = ⊥ := 
       · have hcb : c * b⁻¹ ∈ Kj := by
           simp only [Kj, Subgroup.mem_mk, Submonoid.mem_mk, Subsemigroup.mem_mk, Set.mem_ofPred_eq,
             toAdd_mul, toAdd_inv, Pi.add_apply, Pi.neg_apply, hb1]
-          rcases zmod_two_cases (Multiplicative.toAdd c j) with h | h
+          rcases CFSG.zmod2_cases (Multiplicative.toAdd c j) with h | h
           · exact absurd h hc
           · rw [h]; decide
         exact (M.mul_mem_cancel_right (M.inv_mem hbM)).1 (hM.le hcb)

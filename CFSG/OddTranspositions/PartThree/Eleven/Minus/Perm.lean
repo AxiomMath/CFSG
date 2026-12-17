@@ -30,7 +30,7 @@ private theorem minusPerm_size : minusTable.size = 65 := by
   simp only [minusTableSizeCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1
 
-private theorem minusPerm_valid {i : ℕ} (hi : i < 65) : validA 65 minusTable[i]! = true := by
+public theorem minusPerm_valid {i : ℕ} (hi : i < 65) : validA 65 minusTable[i]! = true := by
   have h := minusPerm_table_parts.2.1
   simp only [minusTableValidCheck] at h
   exact allLt_spec h (i := i) hi
@@ -66,9 +66,6 @@ private theorem minusPerm_enum_size : (minusEnum ()).pts.size = 15600 := by
   simp only [minusEnumCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 
-private theorem minusPerm_base_lt : ∀ p ∈ minusBase, p < 65 := by
-  simp [minusBase]
-
 private theorem minusPerm_permsA : permsA 65 minusTable = Set.range minusRefl := by
   ext x
   constructor
@@ -86,7 +83,7 @@ theorem minusRefl_injective : Function.Injective minusRefl := by
   have hi := i.isLt
   have hj := j.isLt
   have hkey : keyA 65 minusBase minusTable[(i : ℕ)]! = keyA 65 minusBase minusTable[(j : ℕ)]! :=
-    keyA_eq (n := 65) (ps := minusBase) minusPerm_base_lt (minusPerm_valid hi) (minusPerm_valid hj)
+    keyA_eq (n := 65) (ps := minusBase) CertificateChecks.KernelMinusEnum.keysM (minusPerm_valid hi) (minusPerm_valid hj)
       (by simpa [minusRefl] using hij)
   have hk := minusPerm_key hi hj
   have hiff : (keyA 65 minusBase minusTable[(i : ℕ)]! ==
@@ -165,7 +162,7 @@ theorem minusEnum_spec :
       ∀ i < (minusEnum ()).pts.size, validA 65 (minusEnum ()).pts[i]! = true := by
   obtain ⟨hmem, -, hvalid⟩ :=
     enumOK_spec (n := 65) (gs := minusTable) (ps := minusBase) (c := minusEnum ())
-      minusPerm_base_lt minusPerm_enumOK
+      CertificateChecks.KernelMinusEnum.keysM minusPerm_enumOK
   refine ⟨?_, minusPerm_enum_size, hvalid⟩
   intro x
   rw [minusPerm, ← minusPerm_permsA]
@@ -174,7 +171,18 @@ theorem minusEnum_spec :
 theorem card_minusPerm : Nat.card minusPerm = 15600 := by
   obtain ⟨-, hcard, -⟩ :=
     enumOK_spec (n := 65) (gs := minusTable) (ps := minusBase) (c := minusEnum ())
-      minusPerm_base_lt minusPerm_enumOK
+      CertificateChecks.KernelMinusEnum.keysM minusPerm_enumOK
   rw [minusPerm, ← minusPerm_permsA, hcard, minusPerm_enum_size]
 
 end CFSG.OddTranspositions.PartThree
+
+end
+
+namespace CFSG.OddTranspositions.PartThree.EightSix
+open CFSG.Monster.B.Co2
+
+public theorem rep_minusTable (i : Fin 65) :
+    Rep 65 minusTable[(i : ℕ)]! (minusRefl i) :=
+  fun x => (minusRefl_apply i x).symm
+
+end CFSG.OddTranspositions.PartThree.EightSix

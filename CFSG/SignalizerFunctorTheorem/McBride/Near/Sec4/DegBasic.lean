@@ -16,12 +16,6 @@ theorem permDeg_prod_le (A B : Type*) [Group A] [Group B] [Finite A] [Finite B] 
     Equiv.Perm.sumCongrHom_injective.comp (Prod.map_injective.mpr ⟨hfA, hfB⟩)
   simpa using permDeg_le_of_injective F hF
 
-theorem permDeg_eq_zero_of_subsingleton (H : Type*) [Group H] [Subsingleton H] :
-    permDeg H = 0 := by
-  have : permDeg H ≤ Nat.card (Fin 0) :=
-    permDeg_le_of_injective (1 : H →* Equiv.Perm (Fin 0)) (fun a b _ => Subsingleton.elim a b)
-  simpa using this
-
 theorem permDeg_le_of_ker_eq {G Q Ω : Type*} [Group G] [Group Q] [Finite Ω] (π : G →* Q)
     (hπ : Function.Surjective π) (f : G →* Equiv.Perm Ω) (h : f.ker = π.ker) :
     permDeg Q ≤ Nat.card Ω := by

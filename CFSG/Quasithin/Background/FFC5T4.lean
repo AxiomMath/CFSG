@@ -43,7 +43,7 @@ theorem sym5_theta {L : Subgroup (MulAut V)} {W Z : Subgroup V} (hLW : ∀ g ∈
     {π : Equiv.Perm (Fin 5) →* ↥L} (h : (FFModel.symDn 5).RealizesVia L W Z π) :
     ∃ θ : Additive ↥W →+ E5, Function.Surjective θ ∧ (∀ w, θ w = 0 ↔ ((Additive.toMul w : ↥W) : V) ∈ Z) ∧
       ∀ σ w, θ (muW hLW (π σ) w) = muE σ (θ w) := by
-  obtain ⟨f₀, hfs, hfk, hfe⟩ := RealizesVia.secMap symDn_ker_five h
+  obtain ⟨f₀, hfs, hfk, hfe⟩ := RealizesVia.secMap B42L2.symDn_five_ker h
   let val : ↥W → (Fin 5 → ZMod 2) := fun u =>
     fun i => Multiplicative.toAdd (show G6.PermMod 5 from ((f₀ u : ↥(FFModel.symDn 5).sec) :
       (FFModel.symDn 5).Amb)) i

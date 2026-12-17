@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems143b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14332a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NThm144Big
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneModel
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_ctx14332_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
     (h14331 : Lemma14331One_F4) {T L V : Subgroup G} (h : Hyp14310One G T L V)
     (hlt : fsuV1 T V < centerOf (fsuU T V)) :
     ∃ (V₂ : Subgroup G) (g a : G) (D : HatModelU (fsuU T V)), Ctx14332 G T L V V₂ g a D := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have h1283 := lemma12_8_3_F4 h12213
   have h1284 := lemma12_8_4_F4 h1222 h37 h38 h39
@@ -35,7 +36,7 @@ theorem exists_ctx14332_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by
     rw [he] at hV1; omega
-  obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+  obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
   have hVU : V ≤ fsuU T V := le_conjClosure V _
   have hV₂U : V₂ ≤ fsuU T V := hV₂.1.1.trans hVU
   have haU : a ∈ fsuU T V := hV₂U haV₂

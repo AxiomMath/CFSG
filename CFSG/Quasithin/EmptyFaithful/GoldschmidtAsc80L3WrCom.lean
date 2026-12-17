@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3Wr
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80Gen
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

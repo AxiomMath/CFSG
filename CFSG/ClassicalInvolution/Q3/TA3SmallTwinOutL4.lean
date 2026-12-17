@@ -23,22 +23,6 @@ theorem trace_adjugate_two (X : Matrix (Fin 2) (Fin 2) F) : (adjugate X).trace =
   rw [adjugate_fin_two, trace_fin_two, trace_fin_two]
   simp [add_comm]
 
-theorem trace_blk4 (X Y : Matrix (Fin 2) (Fin 2) F) : (blk4 X Y).trace = X.trace + Y.trace := by
-  have h : (blk4 X Y).trace = (fromBlocks X 0 0 Y).trace := by
-    have := Equiv.sum_comp (finSumFinEquiv (m := 2) (n := 2)) (fun i => (blk4 X Y) i i)
-    simp only [Matrix.trace, Matrix.diag]
-    rw [← this]
-    apply Finset.sum_congr rfl
-    intro j _
-    simp [blk4, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.diagBlock, reindex_apply]
-  rw [h]
-  simp [Matrix.trace, Fintype.sum_sum_type, Matrix.fromBlocks]
-
-theorem blk4_transpose (X Y : Matrix (Fin 2) (Fin 2) F) : (blk4 X Y)ᵀ = blk4 Xᵀ Yᵀ := by
-  rw [blk4_eq_reindex, blk4_eq_reindex]
-  simp only [Matrix.coe_reindexAlgEquiv, Matrix.transpose_reindex, fromBlocks_transpose,
-    transpose_zero]
-
 theorem blk4_map (σ : F ≃+* F) (X Y : Matrix (Fin 2) (Fin 2) F) :
     (blk4 X Y).map σ = blk4 (X.map σ) (Y.map σ) := by
   rw [blk4_eq_reindex, blk4_eq_reindex]
@@ -63,26 +47,13 @@ theorem trace_blk4_companion (x : F) : (blk4 !![x, -1; 1, 0] 1).trace = x + 2 :=
   rw [trace_blk4]
   simp [trace_fin_two]
 
-theorem trace_map_two (σ : F ≃+* F) (X : Matrix (Fin 2) (Fin 2) F) :
-    (X.map σ).trace = σ X.trace := by
-  simp [trace_fin_two]
-
 theorem sMat_sq : (!![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) F) * !![0, 1; -1, 0] = -1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem sInv_sq : (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) F) * !![0, -1; 1, 0] = -1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem sInv_mul_sMat : (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) F) * !![0, 1; -1, 0] = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem sMat_mul_sInv : (!![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) F) * !![0, -1; 1, 0] = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem sInv_transpose : (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) F)ᵀ = !![0, 1; -1, 0] := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp
-
-theorem sMat_transpose : (!![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) F)ᵀ = !![0, -1; 1, 0] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
 
 theorem blkScalar_transpose (c d : F) : (blkScalar c d)ᵀ = blkScalar c d := by

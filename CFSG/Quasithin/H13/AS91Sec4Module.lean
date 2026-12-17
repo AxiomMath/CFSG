@@ -9,39 +9,6 @@ namespace CFSG.Quasithin.H13.AS91
 open Subgroup CFSG.Quasithin CFSG.Quasithin.HatM22 Module
 open CFSG.CharacterTheory.SteinbergBY (FieldFour)
 
-theorem le_center_or_eq_top_of_isQuasisimple {K : Type*} [Group K] (h : CFSG.IsQuasisimple K)
-    (N : Subgroup K) [N.Normal] : N ≤ center K ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := h
-  have hNm : (N.map (QuotientGroup.mk' (center K))).Normal :=
-    Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  rcases hsimple.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (center K))) with h0 | h1
-  · left
-    intro x hx
-    have : QuotientGroup.mk' (center K) x ∈ (⊥ : Subgroup (K ⧸ center K)) := h0 ▸ ⟨x, hx, rfl⟩
-    exact (QuotientGroup.eq_one_iff x).mp (Subgroup.mem_bot.mp this)
-  · right
-    have hNZ : N ⊔ center K = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (center K)) N
-      rw [h1, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hle : commutator K ≤ N := by
-      have e : commutator K = ⁅N ⊔ center K, N ⊔ center K⁆ := by rw [hNZ]; rfl
-      rw [e, Subgroup.commutator_sup_right, Subgroup.commutator_center_left, sup_bot_eq,
-        Subgroup.commutator_sup_left, Subgroup.commutator_center_right, sup_bot_eq]
-      exact Subgroup.commutator_le_left N N
-    rw [hperf.commutator_eq_top] at hle
-    exact top_le_iff.mp hle
-
-theorem isHat_of_mulEquiv {X Y S : Type} [Group X] [Group Y] [Group S] (e : X ≃* Y)
-    (h : IsHat X S) : IsHat Y S := by
-  obtain ⟨hq, hc, ⟨f⟩⟩ := h
-  refine ⟨CFSG.IsQuasisimple.of_mulEquiv e.symm hq, ?_, ⟨?_⟩⟩
-  · have h1 : Nat.card ((center X).map (e : X →* Y)) = Nat.card (center X) :=
-      Subgroup.card_map_of_injective e.injective
-    rw [Subgroup.map_center_eq e] at h1
-    rw [h1, hc]
-  · exact (QuotientGroup.congr (center X) (center Y) e (Subgroup.map_center_eq e)).symm.trans f
-
 variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U]
 
 @[expose] noncomputable def toMulAutHom (U : Type) [AddCommGroup U] [Module (ZMod 2) U] :
@@ -88,7 +55,7 @@ theorem realizes_of_irr (hHat : HatM22SmallModules) [Finite U] (L : Subgroup (U 
     (hcard : Nat.card U < 2 ^ 30) :
     (FFModel.nat hatM22Γ₀).Realizes (L.map (toMulAutHom U)) ⊤ ⊥ := by
   refine hHat (Multiplicative U) (fun v => ?_) (L.map (toMulAutHom U))
-    (isHat_of_mulEquiv (L.equivMapOfInjective _ toMulAutHom_injective) hL) ⟨bot_lt_top, ?_⟩
+    (H.Mathieu.H12Pf.isHat_of_mulEquiv (L.equivMapOfInjective _ toMulAutHom_injective) hL) ⟨bot_lt_top, ?_⟩
     (by rwa [Nat.card_congr Multiplicative.toAdd])
   · rw [pow_two]
     change Multiplicative.ofAdd (Multiplicative.toAdd v + Multiplicative.toAdd v) = 1
@@ -212,7 +179,7 @@ theorem eq_top_of_fixedPointFree (hHat : HatM22SmallModules) (hU : finrank (ZMod
     rw [injective_iff_map_eq_one]
     intro θ hθ
     have hθK : θ ∈ f.ker := hθ
-    rcases le_center_or_eq_top_of_isQuasisimple hL.1 f.ker with hc | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hL.1 f.ker with hc | htop
     · exact htriv θ hθK (hc hθK)
     · exfalso
       have hcard : Nat.card (center ↥L) = 3 := hL.2.1
@@ -242,7 +209,7 @@ theorem eq_top_of_fixedPointFree (hHat : HatM22SmallModules) (hU : finrank (ZMod
       apply hmapinj
       rw [heq, Submodule.map_subtype_top]
   have hHatW : IsHat ↥f.range (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
-    isHat_of_mulEquiv (MonoidHom.ofInjective hinj) hL
+    H.Mathieu.H12Pf.isHat_of_mulEquiv (MonoidHom.ofInjective hinj) hL
   have : Nontrivial ↥W' := Submodule.nontrivial_iff_ne_bot.mpr hW'0
   have : Module.Finite (ZMod 2) U := Module.Finite.of_finite
   have hcardU : Nat.card U = 2 ^ 12 := by

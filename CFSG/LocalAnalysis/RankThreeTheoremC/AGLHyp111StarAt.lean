@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111Config
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -96,7 +97,7 @@ theorem star_of_absorbsAt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M H Q R : Su
     intro htop
     exact hSR (le_antisymm (Subgroup.subgroupOf_eq_top.mp htop) hRS)
   have : Group.IsNilpotent S := hS2.isNilpotent
-  obtain ⟨x, hxN, hxR⟩ := _root_.IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxR⟩ := _root_.exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (R.subgroupOf S) (lt_top_iff_ne_top.mpr hlt))
   have hmapR : (R.subgroupOf S).map S.subtype = R := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hRS]

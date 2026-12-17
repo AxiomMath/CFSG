@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHypThreeSixteenFlatMarking
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummand
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -163,7 +164,7 @@ theorem ggSixRootCentralizerPiecesInput_of_summandsFlat (hKF : GGKGroupFusionLay
     exact absurd h2 (by norm_num)
   have hXK : CFSG.Open.IsKGroup (GGRCSNbar r) :=
     (CFSG.ComponentClassification.CatalogueKProper.proper_subgroup_open_isKGroup hctx.1.2.2.1 _
-      (ggStepTwo_centralizer_ne_top hctx.1.2.1 hr1)).quotient _
+      (centralizer_ne_top hctx.1.2.1 hr1)).quotient _
   obtain ⟨-, hE, hEcard, -⟩ := hch
   obtain ⟨hEel, hEc⟩ := ggBarE_elem_card hp hp2 hEr hE
   set Vb := ((ggM p B x L D J).subgroupOf (Subgroup.centralizer {r})).map

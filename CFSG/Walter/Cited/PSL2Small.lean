@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -9,23 +11,6 @@ namespace CFSG.Walter.Suzuki
 
 open scoped MatrixGroups
 open CFSG.GorensteinWalter
-
-theorem four_dvd_sq_sub_one {q : ℕ} (hq : Odd q) : 4 ∣ q ^ 2 - 1 := by
-  obtain ⟨k, rfl⟩ := hq
-  exact ⟨k * (k + 1), by
-    have : (2 * k + 1) ^ 2 = 4 * (k * (k + 1)) + 1 := by ring
-    omega⟩
-
-theorem eight_dvd_sq_sub_one {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
-  have := sq_mod_eight_of_odd hq
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq.pos
-  omega
-
-theorem factorization_two_twelve : (12 : ℕ).factorization 2 = 2 := by
-  rw [show (12 : ℕ) = 2 ^ 2 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
 
 theorem subsingleton_sylow_two_of_card_twelve {X : Type*} [Group X] [Finite X]
     (hX : Nat.card X = 12)

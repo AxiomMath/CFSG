@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem524
 public import CFSG.Quasithin.Background.Harris.F112S3Big.Defs
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522Bot
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 namespace CFSG.Quasithin.H13
@@ -67,8 +69,8 @@ theorem B_le_normalizer_Y_F4 (hF : L2TorusFact) (h510 : Stmt5_1_10_F4) (h331 : S
     exact fun b hb =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hBS hb, hh.normal (hBM hb)⟩
   have hBD : B ≤ Subgroup.normalizer (Dp : Set G) := fun b hb =>
-    mem_normalizer_of_le_of_isCyclic (hyp.isCyclic_D hF) hyp.Dp_le (hyp.notation59.2.2 hb)
-  exact le_normalizer_sup_of_le_of_le hBL hBD
+    mem_normalizer_of_le_cyclic (hyp.isCyclic_D hF) hyp.Dp_le (hyp.notation59.2.2 hb)
+  exact Ch4.CentK.le_normalizer_sup_centKU5 hBL hBD
 
 theorem Dp_not_le_normalizer_F4 (h311 : Theorem311Stmt) (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4)
     (hR : L2RankOneSylowFact) (hO : pCoreOf 2 (Dp ⊔ (L₂ ⊔ sec52S M H)) = ⊥) :
@@ -212,10 +214,10 @@ theorem hyp111_F4 (hF : L2TorusFact) (h311 : Theorem311Stmt) (h510 : Stmt5_1_10_
   have hQeq : (T ⊓ L) ⊔ Dp ⊔ S = Q₁ := hyp.sup_Y_eq_F4 h510 h331 hR
   have hTQ : T ≤ Subgroup.normalizer (Q₁ : Set G) := by
     rw [← hQeq]
-    exact le_normalizer_sup_of_le_of_le (hyp.T_le_normalizer_Y hF) hTS
+    exact Ch4.CentK.le_normalizer_sup_centKU5 (hyp.T_le_normalizer_Y hF) hTS
   have hBQ : B ≤ Subgroup.normalizer (Q₁ : Set G) := by
     rw [← hQeq]
-    exact le_normalizer_sup_of_le_of_le (hyp.B_le_normalizer_Y_F4 hF h510 h331 hR) hBS
+    exact Ch4.CentK.le_normalizer_sup_centKU5 (hyp.B_le_normalizer_Y_F4 hF h510 h331 hR) hBS
   have hMKQ : M ⊓ oTwoUpper H ≤ Subgroup.normalizer (Q₁ : Set G) := by
     rw [← hMKeq]
     exact sup_le hBQ (inf_le_left.trans hTQ)

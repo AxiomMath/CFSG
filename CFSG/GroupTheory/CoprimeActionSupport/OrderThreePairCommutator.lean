@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.CoprimeActionSupport.CoprimeAutomorphismFixedQuotientLift
 public import CFSG.GroupTheory.WielandtProductAux
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -29,22 +32,10 @@ private lemma map_apply_map_of_commute {P : Type*} [Group P] {α β : MulAut P}
   have h' := congrArg (fun e : MulAut P => e x) h.eq
   simpa [MulAut.mul_apply] using h'
 
-private lemma map_mem_center {P : Type*} [Group P] (α : MulAut P) {z : P}
-    (hz : z ∈ Subgroup.center P) : α z ∈ Subgroup.center P := by
-  have hmap : Subgroup.map (α : P →* P) (Subgroup.center P) = Subgroup.center P :=
-    (Subgroup.characteristic_iff_map_eq.mp Subgroup.centerCharacteristic) α
-  rw [← hmap]
-  exact Subgroup.mem_map_of_mem (α : P →* P) hz
-
-private lemma apply_apply_apply_of_pow_three {P : Type*} [Group P] {α : MulAut P}
-    (hα : α ^ 3 = 1) (x : P) : α (α (α x)) = x := by
-  have h := congrArg (fun e : MulAut P => e x) hα
-  simpa [pow_succ, MulAut.mul_apply] using h
-
 private lemma center_norm_fixed {P : Type*} [Group P]
     (α : MulAut (Subgroup.center P)) (hα : α ^ 3 = 1) (z : Subgroup.center P) :
     α (z * α z * α (α z)) = z * α z * α (α z) := by
-  have hα3 := apply_apply_apply_of_pow_three hα z
+  have hα3 := cC_cube hα z
   simp only [map_mul]
   rw [hα3]
   ac_rfl
@@ -105,7 +96,7 @@ private lemma center_pow_three_eq_one_of_no_fixed {P : Type*} [Group P] [Finite 
     dsimp [γ]
     rw [(hφψZ.pow_right 2).mul_pow, hφZ, hψ2pow, mul_one]
   have hψZ3 : ∀ y : Subgroup.center P, ψZ (ψZ (ψZ y)) = y := fun y =>
-    apply_apply_apply_of_pow_three hψZ y
+    cC_cube hψZ y
   have ha₁ : a₁ = 1 := by
     have hfixZ : φZ a₁ = a₁ := by
       simpa [a₁] using center_norm_fixed φZ hφZ z
@@ -213,9 +204,9 @@ private lemma exists_central_fixed_subgroup_of_fixed {P : Type*} [Group P]
     · rw [h]
       exact hzZ
     · rw [h]
-      exact map_mem_center β hzZ
+      exact mulAut_mem_center β hzZ
     · rw [h]
-      exact map_mem_center β (map_mem_center β hzZ)
+      exact mulAut_mem_center β (mulAut_mem_center β hzZ)
   have hαβz : α (β z) = β z := by
     calc α (β z) = β (α z) := map_apply_map_of_commute hαβ z
       _ = β z := by rw [hzfix]
@@ -257,7 +248,7 @@ private lemma exists_central_fixed_subgroup_of_fixed {P : Type*} [Group P]
         exact Subgroup.subset_closure (by simp [S])
       · rw [h]
         change β (β (β z)) ∈ N
-        rw [apply_apply_apply_of_pow_three hβ z]
+        rw [cC_cube hβ z]
         exact hzN
     intro n hn
     exact Subgroup.mem_comap.mp (hle hn)
@@ -302,7 +293,7 @@ private lemma quotientAut_pow_three {P : Type*} [Group P] [Finite P] (N : Subgro
           simp [pow_succ, MulAut.mul_apply]
       _ = QuotientGroup.mk (α (α (α x))) := by
           rw [quotientAut_mk, quotientAut_mk, quotientAut_mk]
-      _ = QuotientGroup.mk x := by rw [apply_apply_apply_of_pow_three hα]
+      _ = QuotientGroup.mk x := by rw [cC_cube hα]
       _ = (1 : MulAut (P ⧸ N)) (QuotientGroup.mk x) := by simp
 
 private lemma quotientAut_commute {P : Type*} [Group P] [Finite P] (N : Subgroup P)
@@ -389,7 +380,7 @@ private lemma pow_three_eq_one_of_psi_fixes {P : Type*} [Group P] {p : ℕ} [Fac
     rw [he2, map_mul, hψe2, hψw]
     rw [show e ^ 3 = e ^ 2 * e by rw [pow_succ]]
     group
-  have h3 : ψ (ψ (ψ w)) = w := apply_apply_apply_of_pow_three hψ w
+  have h3 : ψ (ψ (ψ w)) = w := cC_cube hψ w
   have h : w * e ^ 3 = w := he4.symm.trans h3
   have h' : w * e ^ 3 = w * 1 := by
     rw [mul_one]
@@ -421,7 +412,7 @@ private lemma pow_three_eq_one_of_phi_fixes {P : Type*} [Group P] {φ ψ : MulAu
       _ = wfun (φ (φ x)) * e := by rw [← hwφ, hφe]
   have htelescope : wfun x * wfun (φ x) * wfun (φ (φ x)) = 1 := by
     dsimp [wfun]
-    rw [apply_apply_apply_of_pow_three hφ x]
+    rw [cC_cube hφ x]
     group
   have he_central : ∀ y : P, y * e = e * y := fun y =>
     (Subgroup.mem_center_iff.mp heZ) y

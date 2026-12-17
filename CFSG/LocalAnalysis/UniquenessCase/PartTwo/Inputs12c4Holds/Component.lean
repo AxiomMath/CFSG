@@ -15,10 +15,6 @@ open CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem nonempty_centerQuot_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B) :=
-  ⟨QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (Subgroup.map_center_eq e)⟩
-
 private theorem isQuasisimple_autI_and_centerQuot {M V L : Subgroup G} (hVe : IsElemAbelian 2 V)
     (hMN : M ≤ normalizer (V : Set G)) (hP : pCoreOf 2 M ≤ centralizer (V : Set G))
     (hL : F12.IsComponentModO2 M L) (hLV : ⁅L, V⁆ ≠ ⊥) :
@@ -72,8 +68,8 @@ private theorem isQuasisimple_autI_and_centerQuot {M V L : Subgroup G} (hVe : Is
       Subgroup.comap_map_eq_self_of_injective L.subtype_injective _] at h
     exact h
   obtain ⟨e₁⟩ := he
-  obtain ⟨e₂⟩ := nonempty_centerQuot_mulEquiv (MulEquiv.subgroupCongr hrangeφbar).symm
-  obtain ⟨e₃⟩ := nonempty_centerQuot_mulEquiv
+  obtain ⟨e₂⟩ := psimple_equiv (MulEquiv.subgroupCongr hrangeφbar).symm
+  obtain ⟨e₃⟩ := psimple_equiv
     (QuotientGroup.quotientMulEquivOfEq hsub).symm
   exact ⟨e₂.trans (e₁.trans e₃)⟩
 

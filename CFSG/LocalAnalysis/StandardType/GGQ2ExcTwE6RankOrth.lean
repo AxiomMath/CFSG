@@ -15,29 +15,6 @@ namespace CFSG.StandardType.GGQ2Frame.ExcPlacement
 open CFSG CFSG.Assembly CFSG.StandardType
 open CFSG.Open (IsElemAbelian)
 
-private theorem gamma_card_eq_ggLAut_range {G : Type} [Group G] [Finite G]
-    {Bs J : Subgroup G} {R : Type} [Group R]
-    (hJperf : commutator ↥J = ⊤)
-    (θ : ↥J ⧸ Subgroup.center ↥J ≃* R)
-    (hN : Bs ≤ Subgroup.normalizer (J : Set G)) :
-    Nat.card (ggGamma J hN).range =
-      Nat.card ((ggLAut J θ).comp (Subgroup.inclusion hN)).range := by
-  let ψ : ↥Bs →* MulAut R := (ggLAut J θ).comp (Subgroup.inclusion hN)
-  have hker : ψ.ker = (ggGamma J hN).ker := by
-    ext b
-    constructor
-    · intro h
-      exact (ggGamma_eq_one_iff J hN b).mpr
-        (mem_centralizer_of_ggLAut_eq_one J θ hJperf h)
-    · intro h
-      exact ggLAut_eq_one_of_mem_centralizer J θ ((ggGamma_eq_one_iff J hN b).mp h)
-  have h1 := Subgroup.card_ker_mul_card_range ψ
-  have h2 := Subgroup.card_ker_mul_card_range (ggGamma J hN)
-  rw [hker] at h1
-  have : Finite ↥(ggGamma J hN).ker := Subtype.finite
-  have : Finite ↥ψ.ker := Subtype.finite
-  exact (Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans h2.symm)).symm
-
 private theorem false_of_actor_autR_bound_three {G : Type} [Group G] [Finite G]
     {Bs J : Subgroup G} {R : Type} [Group R] {I : Set (MulAut R)}
     (hJperf : commutator ↥J = ⊤)

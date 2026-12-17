@@ -12,17 +12,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_le_of_isPGroup {T P : Subgroup G} (hT : quasithinIsSylowTwo T) (hP : IsPGroup 2 P) :
-    Nat.card P ≤ Nat.card T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  let T' : Sylow 2 G := hT.1.toSylow hT.2
-  have h1 : Nat.card Q = Nat.card T' := by
-    rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
-  calc Nat.card P ≤ Nat.card Q := Subgroup.card_le_of_le hQ
-    _ = Nat.card T' := h1
-    _ = Nat.card T := rfl
-
 theorem normalizer_le_of_sylow {M Y T P O : Subgroup G}
     (hMY : M ≤ Subgroup.normalizer (Y : Set G)) (hU : IsUniqueM (Y ⊔ T) M) (hTM : T ≤ M)
     (hT2 : IsPGroup 2 T) (hPM : IsSylowTwoOf P M) (hO2 : IsPGroup 2 O) (hO1 : O ≠ ⊥)
@@ -54,7 +43,7 @@ theorem normalizer_le_of_sylow {M Y T P O : Subgroup G}
     exact hYO hy'
   have hO1' : O' ≠ ⊥ := by
     rwa [hO', Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj x).injective]
-  obtain ⟨M'', hM'', hNM''⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M'', hM'', hNM''⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (L := Subgroup.normalizer (O' : Set G)) ⟨O', hO1', hO2.map _, rfl⟩
   have hEq : M'' = M := hU.2 M'' ⟨hM'', (sup_le hYO' hTO).trans hNM''⟩
   have hNle : Subgroup.normalizer (O' : Set G) ≤ M := hEq ▸ hNM''
@@ -97,7 +86,7 @@ theorem sylow_normalizer (hJ : thompsonJ T ≤ sOf T K₁) (hU : IsUniqueM (yOf1
     (hSO : sOf T K₁ ≤ Subgroup.normalizer (O : Set G)) :
     IsSylowTwoOf (sOf T K₁) (Subgroup.normalizer (O : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hPN, hSP⟩ := A4.exists_isSylowTwoOf_ge hSO c.S_pgroup
+  obtain ⟨P, hPN, hSP⟩ := Loc442Q.exists_sylowTwo_ge hSO c.S_pgroup
   suffices hPS : P = sOf T K₁ by rw [← hPS]; exact hPN
   by_contra hne'
   have hne : sOf T K₁ ≠ P := fun h => hne' h.symm
@@ -108,7 +97,7 @@ theorem sylow_normalizer (hJ : thompsonJ T ≤ sOf T K₁) (hU : IsUniqueM (yOf1
     have h3 : ((sOf T K₁).subgroupOf T).index = 2 := c.wr.relIndex_S c.hT
     rw [h2, h3] at h1
     omega
-  have hPcard : Nat.card P ≤ Nat.card T := card_le_of_isPGroup c.hs.qtfe.sylow hPN.2.1
+  have hPcard : Nat.card P ≤ Nat.card T := H13.card_le_of_isPGroup_of_quasithinIsSylowTwo c.hs.qtfe.sylow hPN.2.1
   have hlt : Nat.card (sOf T K₁) < Nat.card P :=
     Subgroup.card_lt_of_lt (lt_of_le_of_ne hSP hne)
   obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hSP
@@ -136,14 +125,14 @@ theorem sylow_normalizer (hJ : thompsonJ T ≤ sOf T K₁) (hU : IsUniqueM (yOf1
   have hPS : P ≤ Subgroup.normalizer (sOf T K₁ : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hSP).1 hnormal
   have hT1 : T ≠ ⊥ := c.hs.qtfe.ne_bot
-  have hJT : thompsonJ (sOf T K₁) = thompsonJ T := B6.thompsonJ_eq_of_le hJ S_le_T
+  have hJT : thompsonJ (sOf T K₁) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJ S_le_T
   have hPM : P ≤ M := by
     have h1 : P ≤ Subgroup.normalizer (thompsonJ T : Set G) := by
       rw [← hJT]
       exact hPS.trans (normalizer_le_normalizer_thompsonJ _)
     exact (h1.trans (S1414.normalizer_thompsonJ_le_CGS c.hs.qtfe.sylow.1 hT1)).trans
       c.h1519.one_cgs
-  have hTMsyl : IsSylowTwoOf T M := isSylowTwoOf_of_le151 c.hs.qtfe.sylow c.y.data.T_le
+  have hTMsyl : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow c.y.data.T_le
   have hPsyl : IsSylowTwoOf P M := by
     refine ⟨hPM, hPN.2.1, ?_⟩
     have h1 := Subgroup.card_mul_index (P.subgroupOf M)

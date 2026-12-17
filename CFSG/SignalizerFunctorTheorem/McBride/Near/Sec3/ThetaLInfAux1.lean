@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -101,7 +102,7 @@ theorem step
       exact admits_bot _
   · have hle : iThetaU A X Y ≤ X := iThetaU_le
     have hDX' : cenIn X (A : Set Γ) ≤ iThetaU A X Y := dsub_le_iThetaU hP
-    have hcard : Nat.card ↥(iThetaU A X Y) < Nat.card ↥X := Thm211.card_lt_of_ne hle hθ
+    have hcard : Nat.card ↥(iThetaU A X Y) < Nat.card ↥X := card_lt_of_ne hle hθ
     have hnear : NearAsolvAction p A (iThetaU A X Y) :=
       Thm211.nearAsolvAction_of_le h hle (le_sup_right.trans admits_iThetaU)
     have hpairs : iPairsY A (iThetaU A X Y) Y = iPairsY A X Y := by

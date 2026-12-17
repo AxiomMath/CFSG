@@ -9,6 +9,8 @@ import CFSG.FeitThompson.Representations.EqualDegreeFamilyCoherence
 import CFSG.FeitThompson.Representations.SolvableFrobeniusKernelInducedIndexDegree
 import CFSG.FeitThompson.Representations.AbelianNormalDetectingRestrictionSplit
 import CFSG.FeitThompson.Local.FixedFreeComplementNilpotentSections
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -45,7 +47,7 @@ theorem relIndex_commutator_self_le_of_not_isCoherent :
 
 theorem relIndex_commutator_self_le_index_sq_of_not_isCoherent :
     (⁅H, H⁆ : Subgroup L).relIndex H ≤ 4 * H.index ^ 2 + 1 := by
-  rw [index_eq_natCard_of_isComplement'
+  rw [index_eq_card_of_isComplement'
     (isComplement'_of_mul_eq_univ_of_inf_eq_bot hmul hinf)]
   exact relIndex_commutator_self_le_of_not_isCoherent hodd hH hmul hinf hC τ hτiso hτ1 hnc
 

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm4.L96Gen4
 public import CFSG.GH74.GLS.Stage1.Thm4.L96C1
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Leaf
 public import CFSG.GH74.GLS.Stage1.Thm4.L97
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,12 +21,6 @@ theorem card_eq_two_mul_alt {K : Type} [Group K] {n : ℕ} (h : IsDoubleCoverOfA
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center K)
   rw [Nat.card_congr e.toEquiv, hc] at h1
   omega
-
-theorem card_alt_two_mul_factorial {n : ℕ} (hn : 2 ≤ n) :
-    2 * Nat.card (alternatingGroup (Fin n)) = n.factorial := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  exact Nat.mul_div_cancel' (Nat.dvd_factorial (by norm_num) hn)
 
 theorem isDoubleCoverOfAlt_unique {K : Type} [Group K] {n m : ℕ} (h : IsDoubleCoverOfAlt K n)
     (h' : IsDoubleCoverOfAlt K m) (hm : 8 ≤ m) : n = m := by

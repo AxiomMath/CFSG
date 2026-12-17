@@ -6,8 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartOne.HNB.UnitaryBridge
-public import Certificates.Certificate34002
 public import CFSG.Foundations.FactPrime
+import Certificates.Kernel.ExactGen.U35
+public import CFSG.LocalAnalysis.ComponentClassification.ExactGenU35Inputs
 
 public section
 
@@ -68,14 +69,14 @@ private theorem nonempty_psu3_mulEquiv_of_chain
 
 theorem nonempty_psu3_mulEquiv_i50
  : Nonempty (↥(CFSG.Open.PSU3 5 1) ≃* ↥i50) := by
-  have hc : ExactFin.u35FCCheck () = true := Certificates.certificate34002
+  have hc : ExactFin.u35FCCheck () = true := CertificateChecks.KernelEG.U35.check
   simp only [ExactFin.u35FCCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
   obtain ⟨⟨⟨⟨hok, hk6⟩, hS6⟩, hordP⟩, -⟩ := hc
   obtain ⟨hP, -, -, -, -, hcP, -⟩ := ExactFin.Ctx.sound 50 _ ((ExactFin.u35FC ()).ctx_ok 50 hok)
   exact nonempty_psu3_mulEquiv_of_chain _ hP hk6 hS6 hcP hordP
 
 theorem card_i50 : Nat.card i50 = 126000 := by
-  have hc : ExactFin.u35FCCheck () = true := Certificates.certificate34002
+  have hc : ExactFin.u35FCCheck () = true := CertificateChecks.KernelEG.U35.check
   simp only [ExactFin.u35FCCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
   obtain ⟨⟨⟨⟨hok, -⟩, -⟩, hordP⟩, -⟩ := hc
   obtain ⟨-, -, -, -, -, hcP, -⟩ := ExactFin.Ctx.sound 50 _ ((ExactFin.u35FC ()).ctx_ok 50 hok)
@@ -125,7 +126,7 @@ theorem exists_gens_i50 :
     ∃ σ : Fin 6 → Equiv.Perm (Fin 50),
       (∀ (k : Fin 6) (x : Fin 50), (σ k x : ℕ) = (smallPerms[(k : ℕ)]!)[(x : ℕ)]!) ∧
         Subgroup.closure (Set.range σ) = i50 := by
-  have hc : ExactFin.u35FCCheck () = true := Certificates.certificate34002
+  have hc : ExactFin.u35FCCheck () = true := CertificateChecks.KernelEG.U35.check
   simp only [ExactFin.u35FCCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
   obtain ⟨⟨⟨⟨hok, hk6⟩, hS6⟩, -⟩, -⟩ := hc
   obtain ⟨hP, -, -, -, -, -, -⟩ := ExactFin.Ctx.sound 50 _ ((ExactFin.u35FC ()).ctx_ok 50 hok)

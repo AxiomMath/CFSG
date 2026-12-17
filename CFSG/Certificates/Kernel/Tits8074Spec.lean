@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Tits8074Sound
 public import CFSG.Certificates.Kernel.Asc82Syl.Codes
 public import Certificates.Data.Kernel.Tits8074Grp
+import CFSG.Init.Core
 
 public section
 
@@ -25,13 +26,9 @@ theorem fixes_of {pre : List Nat} {c : Nat} (h : ∀ p ∈ pre, ap L c p = p) :
     fixes L pre c = true :=
   allL_iff.2 fun p hp => Nat.beq_eq_true_eq _ _ ▸ h p hp
 
-theorem bif_imp {c t : Bool} (h : bIf(c, t, true) = true) (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
 theorem cenZ_spec {z : Nat} (h : cenZ L z = true) :
     ∀ c ∈ codes, fixes L [0] c = true → ∀ p ∈ bs, ap L z (ap L c p) = ap L c (ap L z p) :=
-  fun c hc hf => commF_spec (bif_imp (allL_spec h c hc) hf)
+  fun c hc hf => commF_spec (CertificateChecks.KernelO8.bImp (allL_spec h c hc) hf)
 
 theorem orbK_spec {R : List (List Nat)} {pre : List Nat} {b : Nat} (h : orbK L R pre b = true) :
     (∀ u ∈ R, ∀ c ∈ u, ∀ p ∈ pre, ap L c p = p) ∧
@@ -43,7 +40,7 @@ theorem orbK_spec {R : List (List Nat)} {pre : List Nat} {b : Nat} (h : orbK L R
   rw [e, band_true] at h
   refine ⟨fun u hu c hc => fixes_spec (allL_spec (allL_spec h.1 u hu) c hc), ?_⟩
   intro u hu c hc hf
-  have ha := bif_imp (allL_spec (allL_spec h.2 u hu) c hc) (fixes_of hf)
+  have ha := CertificateChecks.KernelO8.bImp (allL_spec (allL_spec h.2 u hu) c hc) (fixes_of hf)
   have any_spec : ∀ {l : List (List Nat)}, (anyL l fun v => Nat.beq (ev L v b)
       (ap L c (ev L u b))) = true → ∃ v ∈ l, ev L v b = ap L c (ev L u b) := by
     intro l
@@ -54,7 +51,7 @@ theorem orbK_spec {R : List (List Nat)} {pre : List Nat} {b : Nat} (h : orbK L R
       have e1 : (anyL (v :: l) fun v => Nat.beq (ev L v b) (ap L c (ev L u b))) =
           bIf(Nat.beq (ev L v b) (ap L c (ev L u b)), true,
             anyL l fun v => Nat.beq (ev L v b) (ap L c (ev L u b))) := rfl
-      rw [e1, bif_true] at h1
+      rw [e1, CertificateChecks.MonsterExist.ShortKey.bRec_true] at h1
       rcases h1 with ⟨hv, -⟩ | ⟨-, hl⟩
       · exact ⟨v, List.mem_cons_self .., Nat.eq_of_beq_eq_true hv⟩
       · obtain ⟨w, hw, ew⟩ := ih hl
@@ -68,7 +65,7 @@ theorem pairK_spec {s : Nat} (h : pairK L s = true) :
       bAnd(Nat.beq (ap L s 0) 0, bAnd(Nat.beq (ap L s 3) 4, Nat.beq (ap L s 4) 3))) := rfl
   rw [e, band_true, band_true, band_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
-  exact ⟨fun c hc hf => Nat.eq_of_beq_eq_true (bif_imp (allL_spec h1 c hc) (fixes_of hf)),
+  exact ⟨fun c hc hf => Nat.eq_of_beq_eq_true (CertificateChecks.KernelO8.bImp (allL_spec h1 c hc) (fixes_of hf)),
     Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
 
 theorem zOne_spec {z s : Nat} {f : Nat → Nat} (h : zOne L z s f = true)

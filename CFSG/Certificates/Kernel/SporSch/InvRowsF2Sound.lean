@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.PairJ3InvSound
+import CFSG.Init.Data.Array.Set
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,9 +28,6 @@ private theorem bt_shiftLeft (i j : ℕ) : bt (1 <<< i) j = if i = j then 1 else
   unfold bt
   rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
   by_cases h : i = j <;> simp [h]
-
-private theorem add_self_two (y : ZMod 2) : y + y = 0 := by
-  fin_cases y <;> decide
 
 private theorem bt_fold (R : Array ℕ) (v k n : ℕ) :
     bt ((List.range n).foldl (fun acc j => if v.testBit j then acc ^^^ (R[j]?.getD 0) else acc) 0)
@@ -105,37 +105,24 @@ private theorem dot_shiftLeft (d : ℕ) {i : ℕ} (hi : i < d) (x : ℕ → ZMod
   rw [Finset.sum_ite_eq]
   simp [hi]
 
-private theorem get_bang (a : Array ℕ) (i : ℕ) : a[i]! = a[i]?.getD 0 := by
-  rw [getElem!_def]
-  cases a[i]? <;> rfl
-
 private theorem get_set (a : Array ℕ) {i : ℕ} (hi : i < a.size) (v k : ℕ) :
     (a.set! i v)[k]! = if i = k then v else a[k]! := by
-  rw [get_bang, get_bang, Array.set!, Array.getElem?_setIfInBounds]
+  rw [J4B.get!_eq, J4B.get!_eq, Array.set!, Array.getElem?_setIfInBounds]
   by_cases h : i = k
   · subst h; simp [hi]
   · simp [h]
 
-private theorem size_set (a : Array ℕ) (i v : ℕ) : (a.set! i v).size = a.size := by
-  simp [Array.set!]
-
 private theorem get_mulRows (d : ℕ) (X Y : Array ℕ) {i : ℕ} (hi : i < X.size) :
     (mulRows d X Y)[i]! = vecMulN d Y X[i]! := by
-  rw [get_bang, get_bang, mulRows, Array.getElem?_map]
+  rw [J4B.get!_eq, J4B.get!_eq, mulRows, Array.getElem?_map]
   simp [hi]
 
 private theorem get_idRows {d i : ℕ} (hi : i < d) : (idRows d)[i]! = 1 <<< i := by
-  rw [get_bang, idRows, Array.getElem?_ofFn]
+  rw [J4B.get!_eq, idRows, Array.getElem?_ofFn]
   simp [hi]
 
 private theorem size_idRows (d : ℕ) : (idRows d).size = d := by
   simp [idRows]
-
-private theorem arr_ext {d : ℕ} {a b : Array ℕ} (ha : a.size = d) (hb : b.size = d)
-    (h : ∀ i < d, a[i]! = b[i]!) : a = b := by
-  refine Array.ext (by omega) fun i h1 h2 => ?_
-  have := h i (by omega)
-  rwa [getElem!_pos a i h1, getElem!_pos b i h2] at this
 
 private theorem piv_fold (d c : ℕ) (a : Array ℕ) (l : List ℕ) (hl : ∀ i ∈ l, c ≤ i ∧ i < d)
     (piv : ℕ) (hp : piv ≠ d → c ≤ piv ∧ piv < d ∧ a[piv]!.testBit c = true) :
@@ -211,8 +198,8 @@ private theorem inv_init (hM : M.size = d) : Inv d M 0 (M, idRows d) where
   sz1 := hM
   sz2 := size_idRows d
   lin i hi := by
-    rw [get_idRows hi, vecMulN_shiftLeft d M hi, get_bang]
-  ker x h i hi := by simpa [get_bang] using h i hi
+    rw [get_idRows hi, vecMulN_shiftLeft d M hi, J4B.get!_eq]
+  ker x h i hi := by simpa [J4B.get!_eq] using h i hi
   col i _ j hj := absurd hj (Nat.not_lt_zero j)
 
 private theorem piv_exists {L : Array ℕ} (hL : mulRows d L M = idRows d) {c : ℕ} (hc : c < d)
@@ -232,7 +219,7 @@ private theorem piv_exists {L : Array ℕ} (hL : mulRows d L M = idRows d) {c : 
       · have e1 : x c = 1 := by simp [x]
         have e2 : x i = bt s.1[i]! c := by simp [x, hic, show i ≠ c by omega]
         have e3 : bt s.1[i]! i = 1 := by simp [bt, h.col i hi i hic]
-        rw [e1, e2, e3, mul_one, one_mul, add_self_two]
+        rw [e1, e2, e3, mul_one, one_mul, two_add_self]
       · intro j hj hne
         have hjd := Finset.mem_range.mp hj
         by_cases hjc : j < c
@@ -271,11 +258,11 @@ private theorem einv_swap {c : ℕ} (hc : c < d) {s : Array ℕ × Array ℕ} (h
   have g1 : ∀ k, ((s.1.set! p s.1[c]!).set! c s.1[p]!)[k]! =
       if c = k then s.1[p]! else if p = k then s.1[c]! else s.1[k]! := by
     intro k
-    rw [get_set _ (by rw [size_set]; have := h.sz1; omega), get_set _ (by have := h.sz1; omega)]
+    rw [get_set _ (by rw [size_set!']; have := h.sz1; omega), get_set _ (by have := h.sz1; omega)]
   have g2 : ∀ k, ((s.2.set! p s.2[c]!).set! c s.2[p]!)[k]! =
       if c = k then s.2[p]! else if p = k then s.2[c]! else s.2[k]! := by
     intro k
-    rw [get_set _ (by rw [size_set]; have := h.sz2; omega), get_set _ (by have := h.sz2; omega)]
+    rw [get_set _ (by rw [size_set!']; have := h.sz2; omega), get_set _ (by have := h.sz2; omega)]
   refine ⟨by simp [h.sz1], by simp [h.sz2], by rw [g1]; simp,
     by rw [g2]; simp, ?_, ?_, ?_⟩
   · intro i hi
@@ -426,7 +413,7 @@ theorem invRowsF2_mul_of_mul {d : ℕ} {M L : Array ℕ} (hM : M.size = d)
   rw [Nat.zero_add] at H
   rw [invRowsF2_fold]
   set s := (List.range' 0 d).foldl (fun s c => colA d c s) (M, idRows d)
-  refine arr_ext (by rw [mulRows, Array.size_map, H.sz2]) (size_idRows d) fun i hi => ?_
+  refine arr_eq_of_get (by rw [mulRows, Array.size_map, H.sz2]) (size_idRows d) fun i hi => ?_
   rw [get_mulRows d _ M (by rw [H.sz2]; exact hi), get_idRows hi, H.lin i hi]
   apply Nat.eq_of_testBit_eq
   intro j

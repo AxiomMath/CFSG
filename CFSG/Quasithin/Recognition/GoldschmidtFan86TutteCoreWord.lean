@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcWord
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcNF
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcAbelSq
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,7 +14,7 @@ variable {H : Type*} [Group H] {s : ℕ} {r l ξ : H} {Hs : ℕ → Subgroup H}
 theorem tx_mem_nonneg (h : IsTutteSys s r l ξ Hs) {c : ℕ} (hc : c ≤ s) {t : ℤ} (ht0 : 0 ≤ t)
     (htc : t ≤ c) : tx r l t ∈ Hs c := by
   rcases eq_or_lt_of_le ht0 with rfl | ht1
-  · rw [tx_zero]
+  · rw [Xvii.tx_zero]
     exact one_mem _
   · exact tx_int_mem h hc ht1 htc
 
@@ -40,7 +41,7 @@ theorem nfw_filter_zero (h : IsTutteSys s r l ξ Hs) {k : ℕ} (hk : k < s) (hab
       rintro e (rfl | rfl) <;> simp
     by_cases ht : t = 0
     · subst ht
-      simp [nfw, tx_zero, ih (-e) e' (hne e he) he']
+      simp [nfw, Xvii.tx_zero, ih (-e) e' (hne e he) he']
     · have ht1 : 1 ≤ t := by have := (hK t (List.mem_cons_self ..)).1; omega
       have hsq : tx r l t ^ 2 = 1 := by
         obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ t)

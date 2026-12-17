@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanE114QPair
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4Cov
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

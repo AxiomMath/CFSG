@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.StepC
 public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.LemmaZ
 public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.KeyLemma
 public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Reduced
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,24 +15,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_centralizer {X : Subgroup G} {k : G}
-    (hk : k ∈ Subgroup.centralizer (X : Set G)) : k ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : x * k = k * x := Subgroup.mem_centralizer_iff.1 hk x hx
-    have h1 : k * x * k⁻¹ = x := by rw [← this]; group
-    rw [h1]; exact hx
-  · intro hx
-    have hk' : k⁻¹ ∈ Subgroup.centralizer (X : Set G) := inv_mem hk
-    have : (k * x * k⁻¹) * k⁻¹ = k⁻¹ * (k * x * k⁻¹) :=
-      Subgroup.mem_centralizer_iff.1 hk' _ hx
-    have h1 : x = k⁻¹ * (k * x * k⁻¹) * k := by group
-    rw [h1, ← this]
-    simpa [mul_assoc] using hx
 
 theorem le_normalizer_jOf (S : Subgroup G) : S ≤ Subgroup.normalizer (jOf S : Set G) := by
   simpa [Sec7.tripleOf_zero] using Sec7.le_normalizer_tripleOf (Subgroup.le_normalizer (H := S)) 0
@@ -95,7 +79,7 @@ theorem fac_two_one {R S : Subgroup G} (h : Hyp R S) :
     refine ⟨k, ⟨?_, hk.2⟩, n, ⟨?_, hn.2⟩, rfl⟩
     · have hkZ : k ∈ Subgroup.centralizer (omegaOneZ S : Set G) :=
         Subgroup.centralizer_le (s := (omegaOneZ S : Set G)) hZU hk.1
-      exact mem_normalizer_of_mem_centralizer hkZ
+      exact sec32d_mem_normalizer_of_centralizer hkZ
     · have := Sec7.normalizer_le_normalizer_tripleOf (S ⊓ K) 1 hn.1
       rw [Sec7.tripleOf_one, hJeq] at this
       exact this
@@ -115,7 +99,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.I28_8
 theorem th1J1Factorization : Th1J1Factorization := by
   intro G _ _ R S hRs h3 h5 hO hSR hS2 hSidx i hi
   have h : Th1J1.Hyp R S := ⟨hRs, h3, h5, hO, hSR, hS2, hSidx⟩
-  rcases UniquenessMaximal.Sec7.fin_three_cases i with rfl | rfl | rfl
+  rcases fin3_cases i with rfl | rfl | rfl
   · exact Th1J1.fac_zero_one h
   · exact absurd rfl hi
   · exact Th1J1.fac_two_one h

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Transport
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Cfg
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_5
 
 public section
 
@@ -18,32 +22,6 @@ open scoped commutatorElement
 section StdTransport
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem subgroupOf_inf' (H A B : Subgroup G) :
-    (A ⊓ B).subgroupOf H = A.subgroupOf H ⊓ B.subgroupOf H := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
-
-omit [Finite G] in
-theorem subgroupOf_centralizer {H K : Subgroup G} (hKH : K ≤ H) :
-    (Subgroup.centralizer (K : Set G)).subgroupOf H =
-      Subgroup.centralizer ((K.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h k hk
-    apply Subtype.ext
-    simpa using h (k : G) hk
-  · intro h k hk
-    have := h ⟨k, hKH hk⟩ (Subgroup.mem_subgroupOf.2 hk)
-    simpa using congrArg Subtype.val this
-
-omit [Finite G] in
-theorem subgroupOf_inf_centralizer' {H L D : Subgroup G} (hDH : D ≤ H) :
-    (L ⊓ Subgroup.centralizer (D : Set G)).subgroupOf H =
-      L.subgroupOf H ⊓ Subgroup.centralizer ((D.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-  rw [subgroupOf_inf', subgroupOf_centralizer hDH]
 
 omit [Finite G] in
 theorem isComponentOf_subgroupOf {H Y K : Subgroup G} (hYH : Y ≤ H) (h : IsComponentOf K Y) :
@@ -77,8 +55,8 @@ theorem glaStdSubPre_subgroupOf {p : ℕ} {H B L D K : Subgroup G} {x : G} (hxH 
       (L.subgroupOf H ⊓ Subgroup.centralizer ((D.subgroupOf H : Subgroup ↥H) : Set ↥H)) := by
     rw [← hYeq]
     exact isComponentOf_subgroupOf hYH hKcomp
-  refine ⟨Subgroup.subgroupOf_mono H hDB, isElemAbelian_subgroupOf' H hDel,
-    by rw [card_subgroupOf' hDH, hDcard], Subgroup.mem_subgroupOf.2 hxD, ?_, hcomp, ?_⟩
+  refine ⟨Subgroup.subgroupOf_mono H hDB, RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf H hDel,
+    by rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hDH, hDcard], Subgroup.mem_subgroupOf.2 hxD, ?_, hcomp, ?_⟩
   · apply le_antisymm
     · exact I142N.le_GLALayer hcomp
     · refine I142N.GLALayer_le_of fun J hJ => ?_
@@ -87,7 +65,7 @@ theorem glaStdSubPre_subgroupOf {p : ℕ} {H B L D K : Subgroup G} {x : G} (hxH 
       have hle : J.map H.subtype ≤ K := hKlay ▸ I142N.le_GLALayer hJ'
       intro j hj
       exact Subgroup.mem_subgroupOf.2 (hle (Subgroup.mem_map_of_mem _ hj))
-  · rw [hDK, subgroupOf_inf', subgroupOf_centralizer hKH]
+  · rw [hDK, burnsideF4d_inf_subgroupOf, centralizer_subgroupOf' hKH]
 
 end StdTransport
 
@@ -109,7 +87,7 @@ theorem i265StdAt_of_fact (hF : FactS) (p : ℕ) : I265StdAt G p := by
   have hcyc : CycModSylow p L := IsSStarMax.cycMod hS
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hLc.1
   obtain ⟨T, hTC, hT2, hBT, hTT, hT0⟩ :=
-    exists_two_group_comm_eq hp hp2 (isPGroup_of_isElemAbelian hBel) hess
+    exists_two_group_comm_eq hp hp2 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel) hess
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := hTC.trans (S171.cx_le_normalizer hp hp2 hS)
   set H : Subgroup G := L ⊔ B ⊔ T with hH
   have hLH : L ≤ H := le_sup_left.trans le_sup_left
@@ -118,11 +96,11 @@ theorem i265StdAt_of_fact (hF : FactS) (p : ℕ) : I265StdAt G p := by
   have hHN : H ≤ Subgroup.normalizer (L : Set G) :=
     sup_le (sup_le Subgroup.le_normalizer hBN) hTN
   have hBx : B ≤ Subgroup.centralizer ({x} : Set G) := fun c hc =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hBel hc hxB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hBel hc hxB)
   have hHx : H ≤ Subgroup.centralizer ({x} : Set G) := sup_le (sup_le hLx hBx) hTC
   have hxH : x ∈ H := hBH hxB
   have hxL : x ∈ centModSubgroup p L := by
-    refine centMod_iff.1 (centMod_of_mem_centralizer ?_)
+    refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.1 (hLx hl)
@@ -138,18 +116,18 @@ theorem i265StdAt_of_fact (hF : FactS) (p : ℕ) : I265StdAt G p := by
       odd := hp2
       kgroup := CFSG.Open.IsKGroup.of_le hKx hHx
       comp := hcomp
-      normal := normal_subgroupOf hLH hHN
+      normal := normal_subgroupOf_of_le hLH hHN
       quasi := hq.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLH)
-      chev := T156.isChevSimple_congr (T156.psimpleIso (eL hp hLH).symm) hchev
+      chev := I141F.isChevSimple_congr' (T156.psimpleIso (eL hp hLH).symm) hchev
       gen := sup3_subgroupOf rfl
-      elem := isElemAbelian_subgroupOf' H hBel
-      two := isPGroup_subgroupOf' hT2 hTH
+      elem := RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf H hBel
+      two := MovingAround.Lemma114Layer.isPGroup_subgroupOf_of_le hT2 hTH
       bnorm := le_normalizer_subgroupOf hBH hTH hBT
       ne := comm_subgroupOf_ne_bot hBH hTH (by rw [hTT]; exact hT0)
       rank := by
-        refine (Nat.pow_le_pow_right hp.pos (twoLocalRank_subgroup hp H)).trans ?_
-        rw [card_subgroupOf' hBH, hBcard]
-      big := by rw [card_subgroupOf' hBH]; exact h4
+        refine (Nat.pow_le_pow_right hp.pos (S12.twoRank_le_top hp H)).trans ?_
+        rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hBH, hBcard]
+      big := by rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hBH]; exact h4
       cyc := cycModSylow_subgroupOf hp hLH hHN hcyc
       xB := Subgroup.mem_subgroupOf.2 hxB
       x1 := fun h => hx1 (congrArg Subtype.val h)
@@ -157,7 +135,7 @@ theorem i265StdAt_of_fact (hF : FactS) (p : ℕ) : I265StdAt G p := by
         have := Subgroup.mem_centralizer_singleton_iff.1 (hHx g.2)
         simpa using this.eq)
       centB := fun c hc => by
-        rw [centMod_subgroupOf_iff hp hLH hHN c, mem_zpowers_subgroupOf_iff]
+        rw [centMod_subgroupOf_iff hp hLH hHN c, smallSub_mem_zpowers_sub]
         exact hcm (c : G) (Subgroup.mem_subgroupOf.1 hc)
       inn := innDiagOn_subgroupOf hp hLH hHN hBH ((innDiagOn_iff hLc hq).1 hinn)
       std := glaStdSubPre_subgroupOf hxH hBH hLH hpre }

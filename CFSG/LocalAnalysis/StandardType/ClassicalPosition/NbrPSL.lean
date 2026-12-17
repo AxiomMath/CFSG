@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.StepACore
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.IDPSL
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.IDCommute
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.CompPSL
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.FreeModule.PID
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -17,56 +21,6 @@ namespace CFSG.StandardType.ClassicalPosition
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType CFSG.StandardType.S2MathFi1035Pos
 open scoped commutatorElement
-
-private lemma nbrPSL_mem_sup_central {U : Type} [Group U] {K Z : Subgroup U}
-    (hZ : Z ≤ Subgroup.center U) {x : U} : x ∈ K ⊔ Z ↔ ∃ k ∈ K, ∃ z ∈ Z, k * z = x := by
-  have : Z.Normal := Subgroup.normal_of_le_center hZ
-  exact Subgroup.mem_sup_of_normal_right
-
-private lemma nbrPSL_commutatorElement_mul_central_left {U : Type} [Group U]
-    {c : U} (hc : c ∈ Subgroup.center U) (g h : U) : ⁅g * c, h⁆ = ⁅g, h⁆ := by
-  have e : c * h * c⁻¹ = h := by
-    rw [← Subgroup.mem_center_iff.mp hc h, mul_inv_cancel_right]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc g * c * h * (c⁻¹ * g⁻¹) * h⁻¹ = g * (c * h * c⁻¹) * g⁻¹ * h⁻¹ := by group
-    _ = g * h * g⁻¹ * h⁻¹ := by rw [e]
-
-private lemma nbrPSL_commutatorElement_mul_central_right {U : Type} [Group U]
-    {c : U} (hc : c ∈ Subgroup.center U) (g h : U) : ⁅g, h * c⁆ = ⁅g, h⁆ := by
-  have e : g * c * g⁻¹ = c := by
-    rw [Subgroup.mem_center_iff.mp hc g, mul_inv_cancel_right]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc g * (h * c) * g⁻¹ * (c⁻¹ * h⁻¹)
-      = (g * h * g⁻¹) * (g * c * g⁻¹) * (c⁻¹ * h⁻¹) := by group
-    _ = (g * h * g⁻¹) * c * c⁻¹ * h⁻¹ := by rw [e]; group
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-private lemma nbrPSL_commutator_sup_central_le {U : Type} [Group U] {K Z : Subgroup U}
-    (hZ : Z ≤ Subgroup.center U) : ⁅K ⊔ Z, K ⊔ Z⁆ ≤ ⁅K, K⁆ := by
-  refine Subgroup.commutator_le.2 fun x hx y hy => ?_
-  obtain ⟨k, hk, z, hz, rfl⟩ := (nbrPSL_mem_sup_central hZ).1 hx
-  obtain ⟨k', hk', z', hz', rfl⟩ := (nbrPSL_mem_sup_central hZ).1 hy
-  rw [nbrPSL_commutatorElement_mul_central_left (hZ hz),
-    nbrPSL_commutatorElement_mul_central_right (hZ hz')]
-  exact Subgroup.commutator_mem_commutator hk hk'
-
-private lemma nbrPSL_perfect_le_of_le_sup_center {U : Type} [Group U] {J K Z : Subgroup U}
-    (hZ : Z ≤ Subgroup.center U) (hle : J ≤ K ⊔ Z) (hperf : commutator ↥J = ⊤) : J ≤ K := by
-  have : Z.Normal := Subgroup.normal_of_le_center hZ
-  have hmap2 : Subgroup.map (Subgroup.subtype J) (commutator ↥J) = ⁅J, J⁆ := by
-    have hc : commutator ↥J = ⁅(⊤ : Subgroup ↥J), ⊤⁆ := rfl
-    rw [hc, Subgroup.map_commutator]
-    rw [Subgroup.map_top, Subgroup.range_subtype]
-  have hJle : J ≤ ⁅J, J⁆ := by
-    intro x hx
-    have hx' : (⟨x, hx⟩ : ↥J) ∈ commutator ↥J := by rw [hperf]; trivial
-    have hxm : x ∈ Subgroup.map (Subgroup.subtype J) (commutator ↥J) :=
-      ⟨⟨x, hx⟩, hx', rfl⟩
-    rwa [hmap2] at hxm
-  have hcommK : ⁅K ⊔ Z, K ⊔ Z⁆ ≤ K := by
-    refine (nbrPSL_commutator_sup_central_le hZ).trans ?_
-    simpa using Subgroup.commutator_le_sup K K
-  exact hJle.trans ((Subgroup.commutator_mono hle hle).trans hcommK)
 
 private lemma nbrPSL_le_of_le_sup_center {U : Type} [Group U] {R K : Subgroup U}
     (hRK : R ≤ K ⊔ Subgroup.center U) (hsq : ∀ r ∈ R, r ^ 2 = 1)
@@ -326,52 +280,8 @@ private lemma nbrPSL_neighbourBlock
       _ = K'.map ψ := hK'map.symm
   have hleJK : J' ≤ K' ⊔ ψ.ker := Subgroup.map_le_map_iff.mp hmapJK
   have hperf : commutator ↥J' = ⊤ := hJ'comp.2.2.1
-  have hJK' : J' ≤ K' := nbrPSL_perfect_le_of_le_sup_center h2 hleJK hperf
+  have hJK' : J' ≤ K' := NbrLeaf.perfect_le_of_le_sup_center h2 hleJK hperf
   exact ⟨S_e, K', ε, hSe, hS_e, hodd_e, hK'comp, hK'map, hε, hK'block, hJK'⟩
-
-private lemma nbrPSL_commute_adjoin {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} {T : GL ι F} (hT : T ∈ Subgroup.centralizer S)
-    {ε : Matrix ι ι F} (hε : ε ∈ Algebra.adjoin F (Units.val '' S)) :
-    (T : Matrix ι ι F) * ε = ε * (T : Matrix ι ι F) := by
-  have hgen : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F ({(T : Matrix ι ι F)} : Set (Matrix ι ι F)) :
-        Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    exact congrArg (fun u : GL ι F => (u : Matrix ι ι F))
-      ((Subgroup.mem_centralizer_iff.mp hT) s hs).symm
-  have hA : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F ({(T : Matrix ι ι F)} : Set (Matrix ι ι F)) :=
-    Algebra.adjoin_le hgen
-  exact (Subalgebra.mem_centralizer_iff F).mp (hA hε) (T : Matrix ι ι F)
-    (Set.mem_singleton (T : Matrix ι ι F))
-
-private lemma nbrPSL_adjoin_commute {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    {a b : Matrix ι ι F} (ha : a ∈ Algebra.adjoin F (Units.val '' S))
-    (hb : b ∈ Algebra.adjoin F (Units.val '' S)) : a * b = b * a := by
-  have hgen : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F (Units.val '' S) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    obtain ⟨s', hs', rfl⟩ := hy
-    exact congrArg (fun u : GL ι F => (u : Matrix ι ι F)) ((hS s hs s' hs').eq).symm
-  have hA : Algebra.adjoin F (Units.val '' S) ≤ Subalgebra.centralizer F (Units.val '' S) :=
-    Algebra.adjoin_le hgen
-  have haC : a ∈ Subalgebra.centralizer F (Units.val '' S) := hA ha
-  refine Algebra.adjoin_induction (p := fun b _ => a * b = b * a) ?_ ?_ ?_ ?_ hb
-  · intro x hx
-    exact ((Subalgebra.mem_centralizer_iff F).mp haC x hx).symm
-  · intro r
-    exact (Algebra.commute_algebraMap_left r a).eq.symm
-  · intro x y _ _ ihx ihy
-    rw [mul_add, add_mul, ihx, ihy]
-  · intro x y _ _ ihx ihy
-    rw [← mul_assoc, ihx, mul_assoc, ihy, ← mul_assoc]
 
 private lemma nbrPSL_eJ_mul_eps
     {m f : ℕ} {S S_e : Set (GL (Fin (m + 1)) (GaloisField 2 f))} (hSe : S_e ⊆ S)
@@ -391,7 +301,7 @@ private lemma nbrPSL_eJ_mul_eps
   have hεA : ε ∈ Algebra.adjoin (GaloisField 2 f) (Units.val '' S) := hAe_le hε.1
   have hcommA : ∀ a ∈ Algebra.adjoin (GaloisField 2 f) (Units.val '' S),
       ∀ b ∈ Algebra.adjoin (GaloisField 2 f) (Units.val '' S), a * b = b * a :=
-    fun a ha b hb => nbrPSL_adjoin_commute hS ha hb
+    fun a ha b hb => o5b_adjoin_comm hS ha hb
   have heJε_mem : e_J * ε ∈ Algebra.adjoin (GaloisField 2 f) (Units.val '' S) :=
     Subalgebra.mul_mem _ heJ.1 hεA
   have heJε_idem : IsIdempotentElem (e_J * ε) := by
@@ -432,7 +342,7 @@ private lemma nbrPSL_eJ_mul_eps
             Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) * e_J) =
             e_J * ((Matrix.SpecialLinearGroup.toGL u :
               Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f))) :=
-          nbrPSL_commute_adjoin (S := S) huc heJ.1
+          commute_adjoin (S := S) huc heJ.1
         have h1 : e_J * (1 - ε) = e_J := by rw [mul_sub, mul_one, h0, sub_zero]
         have hmat_eJ : ((Matrix.SpecialLinearGroup.toGL u :
             Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) * e_J) = e_J := by
@@ -501,7 +411,7 @@ private lemma nbrPSL_blockDegree_K
   have hεA : ε ∈ Algebra.adjoin (GaloisField 2 f) (Units.val '' S) := hAe_le hε.1
   have hcommA : ∀ a ∈ Algebra.adjoin (GaloisField 2 f) (Units.val '' S),
       ∀ b ∈ Algebra.adjoin (GaloisField 2 f) (Units.val '' S), a * b = b * a :=
-    fun a ha b hb => nbrPSL_adjoin_commute hS ha hb
+    fun a ha b hb => o5b_adjoin_comm hS ha hb
   have heJε : e_J * ε = e_J := nbrPSL_eJ_mul_eps hSe hS heJ hε hJ' hK' hJK
   obtain ⟨Ke, hKeField, hKeAlg, hKefin, πe, hπe_surj, hπe_ker, hπe_fin⟩ :=
     exists_blockField (F := GaloisField 2 f) hS_e hodd_e hε
@@ -515,7 +425,7 @@ private lemma nbrPSL_blockDegree_K
   let : Finite KJ := hKJfin
   let φ : Algebra.adjoin (GaloisField 2 f) (Units.val '' S_e) →ₐ[GaloisField 2 f] KJ :=
     πJ.comp (Subalgebra.inclusion hAe_le)
-  have hker_le : RingHom.ker πe ≤ RingHom.ker φ := by
+  have hker_le : RingHom.ker πe.toRingHom ≤ RingHom.ker φ.toRingHom := by
     intro a ha
     rw [RingHom.mem_ker] at ha ⊢
     have haε : (a : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) * ε = 0 :=
@@ -530,46 +440,47 @@ private lemma nbrPSL_blockDegree_K
             rw [mul_assoc]
         _ = 0 := by rw [haε, zero_mul]
     exact (hπJ_ker (Subalgebra.inclusion hAe_le a)).mpr (by simpa using hae)
-  let lift : (Algebra.adjoin (GaloisField 2 f) (Units.val '' S_e) ⧸ RingHom.ker πe)
+  let lift : (Algebra.adjoin (GaloisField 2 f) (Units.val '' S_e) ⧸ RingHom.ker πe.toRingHom)
       →ₐ[GaloisField 2 f] Ke :=
-    Ideal.Quotient.liftₐ (RingHom.ker πe) πe (fun a ha => ha)
+    Ideal.Quotient.liftₐ (RingHom.ker πe.toRingHom) πe (fun a ha => ha)
   have hlift_surj : Function.Surjective lift := by
     intro x
     obtain ⟨a, rfl⟩ := hπe_surj x
-    exact ⟨Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe) a, by
-      rw [show lift (Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe) a) = πe a from
+    exact ⟨Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe.toRingHom) a, by
+      rw [show lift (Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe.toRingHom) a) = πe a from
         Ideal.Quotient.liftₐ_apply _ _ _ _]⟩
   have hlift_inj : Function.Injective lift := by
     intro x y hxy
-    obtain ⟨a, rfl⟩ := Ideal.Quotient.mkₐ_surjective (GaloisField 2 f) (RingHom.ker πe) x
-    obtain ⟨b, rfl⟩ := Ideal.Quotient.mkₐ_surjective (GaloisField 2 f) (RingHom.ker πe) y
-    rw [show lift (Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe) a) = πe a from
+    obtain ⟨a, rfl⟩ := Ideal.Quotient.mkₐ_surjective (GaloisField 2 f) (RingHom.ker πe.toRingHom) x
+    obtain ⟨b, rfl⟩ := Ideal.Quotient.mkₐ_surjective (GaloisField 2 f) (RingHom.ker πe.toRingHom) y
+    rw [show lift (Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe.toRingHom) a) = πe a from
         Ideal.Quotient.liftₐ_apply _ _ _ _,
-      show lift (Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe) b) = πe b from
+      show lift (Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe.toRingHom) b) = πe b from
         Ideal.Quotient.liftₐ_apply _ _ _ _] at hxy
-    have hab : a - b ∈ RingHom.ker πe := by
-      rw [RingHom.mem_ker, map_sub, hxy, sub_self]
-    have : Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe) a =
-        Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe) b := by
-      change Ideal.Quotient.mk (RingHom.ker πe) a = Ideal.Quotient.mk (RingHom.ker πe) b
+    have hab : a - b ∈ RingHom.ker πe.toRingHom := by
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, hxy, sub_self]
+    have : Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe.toRingHom) a =
+        Ideal.Quotient.mkₐ (GaloisField 2 f) (RingHom.ker πe.toRingHom) b := by
+      change Ideal.Quotient.mk (RingHom.ker πe.toRingHom) a =
+        Ideal.Quotient.mk (RingHom.ker πe.toRingHom) b
       rw [Ideal.Quotient.eq]
       exact hab
     exact this
-  let qe : (Algebra.adjoin (GaloisField 2 f) (Units.val '' S_e) ⧸ RingHom.ker πe)
+  let qe : (Algebra.adjoin (GaloisField 2 f) (Units.val '' S_e) ⧸ RingHom.ker πe.toRingHom)
       ≃ₐ[GaloisField 2 f] Ke :=
     AlgEquiv.ofBijective lift ⟨hlift_inj, hlift_surj⟩
   let ψ : Ke →ₐ[GaloisField 2 f] KJ :=
-    (Ideal.Quotient.liftₐ (RingHom.ker πe) φ hker_le).comp qe.symm.toAlgHom
+    (Ideal.Quotient.liftₐ (RingHom.ker πe.toRingHom) φ hker_le).comp qe.symm.toAlgHom
   have hψ_inj : Function.Injective ψ := by
     intro x y hxy
-    have hmem : x - y ∈ RingHom.ker ψ := by
-      rw [RingHom.mem_ker, map_sub, hxy, sub_self]
-    have hbot : RingHom.ker ψ = ⊥ := by
-      rcases Ideal.eq_bot_or_top (RingHom.ker ψ) with h | h
+    have hmem : x - y ∈ RingHom.ker ψ.toRingHom := by
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, hxy, sub_self]
+    have hbot : RingHom.ker ψ.toRingHom = ⊥ := by
+      rcases Ideal.eq_bot_or_top (RingHom.ker ψ.toRingHom) with h | h
       · exact h
       · exfalso
         have h1 : ψ (1 : Ke) = 0 := by
-          have : (1 : Ke) ∈ RingHom.ker ψ := by rw [h]; trivial
+          have : (1 : Ke) ∈ RingHom.ker ψ.toRingHom := by rw [h]; trivial
           rwa [RingHom.mem_ker] at this
         rw [map_one] at h1
         exact one_ne_zero h1
@@ -709,59 +620,6 @@ private lemma nbrPSL_rootVia
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at hy
     exact hy
 
-private lemma nbrPSL_mul_e_eq_smul {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {A : Subalgebra F (Matrix ι ι F)} {e : Matrix ι ι F} (he : IsPrimIdemIn A e)
-    (hdeg : blockDegree A e < 2) : ∀ a ∈ A, ∃ c : F, a * e = c • e := by
-  let M : Submodule F (Matrix ι ι F) := (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e)
-  have heM : e ∈ M := ⟨1, by simp, by rw [LinearMap.mulRight_apply, one_mul]⟩
-  have hne : (⟨e, heM⟩ : M) ≠ 0 := by
-    intro h
-    exact he.2.2.1 (by simpa using congrArg Subtype.val h)
-  have : Nontrivial M := ⟨⟨⟨e, heM⟩, 0, hne⟩⟩
-  have hpos : 0 < Module.finrank F M := Module.finrank_pos_iff.mpr inferInstance
-  have hlt : Module.finrank F M < 2 := hdeg
-  have hfin : Module.finrank F M = 1 := by omega
-  have hspan : M = Submodule.span F {e} :=
-    eq_span_singleton_of_mem_of_finrank_eq_one hfin heM he.2.2.1
-  intro a ha
-  have hae : a * e ∈ M := ⟨a, ha, by rw [LinearMap.mulRight_apply]⟩
-  rw [hspan] at hae
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hae
-  exact ⟨c, hc.symm⟩
-
-private lemma nbrPSL_finrank_lt_of_mul_eq {n : ℕ} {F : Type} [Field F]
-    {a b : Matrix (Fin n) (Fin n) F} (ha : IsIdempotentElem a) (hab : a * b = a)
-    (hba : b * a = a) (hne : a ≠ b) :
-    Module.finrank F (LinearMap.range (Matrix.toLin' a)) <
-      Module.finrank F (LinearMap.range (Matrix.toLin' b)) := by
-  have hle : LinearMap.range (Matrix.toLin' a) ≤ LinearMap.range (Matrix.toLin' b) := by
-    rintro _ ⟨y, rfl⟩
-    exact ⟨Matrix.toLin' a y, by rw [← Matrix.toLin'_mul_apply, hba]⟩
-  have hlt : LinearMap.range (Matrix.toLin' a) < LinearMap.range (Matrix.toLin' b) := by
-    refine lt_of_le_of_ne hle fun heq => hne ?_
-    apply Matrix.toLin'.injective
-    refine LinearMap.ext fun x => ?_
-    have hx : Matrix.toLin' b x ∈ LinearMap.range (Matrix.toLin' a) := by
-      rw [heq]
-      exact ⟨x, rfl⟩
-    obtain ⟨z, hz⟩ := hx
-    have h1 : Matrix.toLin' a (Matrix.toLin' b x) = Matrix.toLin' a x := by
-      rw [← Matrix.toLin'_mul_apply, hab]
-    have h2 : Matrix.toLin' a (Matrix.toLin' a z) = Matrix.toLin' a z := by
-      rw [← Matrix.toLin'_mul_apply, ha.eq]
-    rw [← h1, ← hz, h2]
-  exact Submodule.finrank_lt_finrank_of_lt hlt
-
-private lemma nbrPSL_eq_one_of_range_top {n : ℕ} {F : Type} [Field F]
-    {a : Matrix (Fin n) (Fin n) F} (ha : IsIdempotentElem a)
-    (htop : LinearMap.range (Matrix.toLin' a) = ⊤) : a = 1 := by
-  apply Matrix.toLin'.injective
-  refine LinearMap.ext fun x => ?_
-  obtain ⟨y, hy⟩ : x ∈ LinearMap.range (Matrix.toLin' a) := by
-    rw [htop]
-    trivial
-  rw [Matrix.toLin'_one, LinearMap.id_apply, ← hy, ← Matrix.toLin'_mul_apply, ha.eq]
-
 private lemma nbrPSL_glBlockCentralizer_le {m f : ℕ}
     {S S_e : Set (GL (Fin (m + 1)) (GaloisField 2 f))} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
     {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
@@ -779,15 +637,15 @@ private lemma nbrPSL_glBlockCentralizer_le {m f : ℕ}
       Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) * e =
       e * ((Matrix.SpecialLinearGroup.toGL u : GL (Fin (m + 1)) (GaloisField 2 f)) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) :=
-    nbrPSL_commute_adjoin (S := S_e) huc heSe
+    commute_adjoin (S := S_e) huc heSe
   refine Subgroup.mem_comap.mpr ⟨Subgroup.mem_centralizer_iff.mpr ?_, hufix⟩
   intro s hs
   have hsA : (s : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) ∈
       Algebra.adjoin (GaloisField 2 f) (Units.val '' S) := Algebra.subset_adjoin ⟨s, hs, rfl⟩
-  obtain ⟨c, hc⟩ := nbrPSL_mul_e_eq_smul he hdeg _ hsA
+  obtain ⟨c, hc⟩ := bmPSL_mul_e_eq_smul he hdeg _ hsA
   have hse : (s : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) * e =
       e * (s : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) :=
-    nbrPSL_adjoin_commute hS hsA he.1
+    o5b_adjoin_comm hS hsA he.1
   apply Units.ext
   rw [Units.val_mul, Units.val_mul]
   set G := ((Matrix.SpecialLinearGroup.toGL u : GL (Fin (m + 1)) (GaloisField 2 f)) :
@@ -909,7 +767,7 @@ theorem ggSixPSLPosExplicit_holds
     have hscal : ∀ s ∈ S, ∃ c : GaloisField 2 f,
         (s : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) = c • 1 := by
       intro s hs
-      obtain ⟨c, hc⟩ := nbrPSL_mul_e_eq_smul heJ hdegJ _ (Algebra.subset_adjoin ⟨s, hs, rfl⟩)
+      obtain ⟨c, hc⟩ := bmPSL_mul_e_eq_smul heJ hdegJ _ (Algebra.subset_adjoin ⟨s, hs, rfl⟩)
       rw [hone, Matrix.mul_one] at hc
       exact ⟨c, hc⟩
     apply h22
@@ -947,7 +805,7 @@ theorem ggSixPSLPosExplicit_holds
   refine ⟨kK, β'', ?_, hβ''root, nbrPSL_rootVia m f ψ h2 hK'map hcenK hrangeK u'' hR_eq⟩
   have hεA : ε ∈ Algebra.adjoin (GaloisField 2 f) (Units.val '' S) :=
     Algebra.adjoin_mono (Set.image_mono hSe) hε.1
-  have hεJ : ε * e_J = e_J := (nbrPSL_adjoin_commute hS hεA heJ.1).trans hJε
+  have hεJ : ε * e_J = e_J := (o5b_adjoin_comm hS hεA heJ.1).trans hJε
   have hne : e_J ≠ ε := by
     intro heq
     have hK'G : K' ≤ glBlockCentralizer Matrix.SpecialLinearGroup.toGL S_e ε := fun w hw => by
@@ -962,6 +820,6 @@ theorem ggSixPSLPosExplicit_holds
       exact hle (hK'G hw)
     apply hKne
     rw [← hK'map, ← hJ'map, le_antisymm hJK' hK'J']
-  have hlt := nbrPSL_finrank_lt_of_mul_eq heJ.2.1 hJε hεJ hne
+  have hlt := nbrPSUx_rank_lt heJ.2.1 hJε hεJ hne
   omega
 end CFSG.StandardType.ClassicalPosition

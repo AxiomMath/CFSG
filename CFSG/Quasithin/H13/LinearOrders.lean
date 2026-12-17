@@ -4,33 +4,15 @@ public import CFSG.Quasithin.H13.FiveMenu
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
 import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Blueprint
-
-theorem card_sl_zmod_two_flag {n : ℕ} (hn : 1 ≤ n) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) =
-      2 ^ (n * (n - 1) / 2) * ∏ j ∈ Finset.Icc 2 n, (2 ^ j - 1) := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq hn, Nat.card_zmod]
-
-theorem center_sl_zmod_two {n : ℕ} (hn : 1 ≤ n) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Subgroup.mem_bot]
-  have h01 : ∀ s : ZMod 2, s = 0 ∨ s = 1 := by decide
-  have hr1 : r = 1 := by
-    rw [Fintype.card_fin] at hr
-    rcases h01 r with h | h
-    · rw [h, zero_pow (by omega : n ≠ 0)] at hr
-      exact absurd hr zero_ne_one
-    · exact h
-  apply Subtype.ext
-  rw [← hA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
 theorem center_eq_bot_of_mulEquiv_sl {Q : Type*} [Group Q] {n : ℕ} (hn : 1 ≤ n)
     (e : Q ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) : Subgroup.center Q = ⊥ := by
@@ -41,17 +23,13 @@ theorem center_eq_bot_of_mulEquiv_sl {Q : Type*} [Group Q] {n : ℕ} (hn : 1 ≤
     intro g
     have := hz (e.symm g)
     rw [← e.apply_symm_apply g, ← map_mul, ← map_mul, this]
-  rw [center_sl_zmod_two hn, Subgroup.mem_bot] at h1
+  rw [center_SL_eq_bot hn, Subgroup.mem_bot] at h1
   rw [Subgroup.mem_bot]
   exact e.injective (h1.trans (map_one e).symm)
 
-theorem card_of_lieModel_psu_three_three {Q : Type} [Group Q] (h : LieModel Q .PSU 3 3 1) :
-    Nat.card Q = 6048 :=
-  CFSG.Blueprint.LieModel.card_psu_three_three h
-
 theorem nonempty_mulEquiv_alternating_eight_sl_four :
     Nonempty (alternatingGroup (Fin 8) ≃* Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) :=
-  nonempty_mulEquiv_sl_two_of_lieModel
+  Vol2.Ch11.OE2.nonempty_sl_of_lieModel
     ((CFSG.ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff
       (alternatingGroup (Fin 8))).2 ⟨MulEquiv.refl _⟩)
 

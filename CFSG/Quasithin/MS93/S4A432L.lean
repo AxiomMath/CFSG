@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S4A432K
 public import CFSG.Quasithin.MS93.ML3PairDual
 import CFSG.Quasithin.MS93.S45Vtx
 import CFSG.Quasithin.MS93.S45Path
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -32,7 +35,7 @@ theorem exists_map_eq_of_finrank_eq {P H : Submodule F (Fin 3 → F)}
         Matrix.mulVecLin ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) := by
     intro g
     ext x
-    simp [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    simp [Matrix.SpecialLinearGroup.toLin'_apply]
   rw [hlin, ← hg₁, ← hg₂, ← Submodule.map_comp, ← Matrix.mulVecLin_mul, ← coe_mul_SL3,
     inv_mul_cancel_right]
 
@@ -131,12 +134,12 @@ theorem exists_good_star {γ ν : Vtx 𝔛} (hγ : IsMVtx 𝔛 γ) (hγν : 𝔄
       exact (mem_commutator_iff_natVec hψ hZs u).mpr hy
     have hku : (k : 𝔘) * u * (k : 𝔘)⁻¹ ∈ Usup 𝔛 γ ν := hle ⟨u, hu, rfl⟩
     have hkuU : (k : 𝔘) * u * (k : 𝔘)⁻¹ ∈ Uloc h.le L γ :=
-      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) γ k.2)
+      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ k.2)
         u).mp u.2
     rw [usup_eq_commutator_uloc h c.full hγ hγν] at hku
     have h1 := (mem_commutator_iff_natVec hψ hTs ⟨_, hkuU⟩).mp hku
     rw [natVec_conj hψ k u ⟨_, hkuU⟩ rfl, hk] at h1
-    simpa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply] using h1
+    simpa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h1
 
 theorem stab_le_normalizer_pv_sup' (hb6 : 6 < critDist 𝔛) {γ ν μ : Vtx 𝔛} (hγ : IsMVtx 𝔛 γ)
     (hγν : 𝔄 γ ν) (hνμ : 𝔄 ν μ) (hμ : μ ∈ nablaSet h.le L γ) :
@@ -259,7 +262,7 @@ theorem false_of_ctx (hb6 : 6 < critDist 𝔛) : False := by
   have hgα : 𝔄 δ₃ (g • α₀) := by
     have := (adj_smul _ g β α₀).mpr hαβ.symm
     rwa [hgβ] at this
-  have hgαM : IsMVtx 𝔛 (g • α₀) := (isMVtx_smul _ g α₀).mpr hα
+  have hgαM : IsMVtx 𝔛 (g • α₀) := (PU.isMVtx_smul _ g α₀).mpr hα
   have hPα : Pv 𝔛 α₀ ≤ Pv 𝔛 (g • α₀) ⊔ Vv 𝔛 δ₂ := by
     intro x hx
     have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ Pv 𝔛 α₀ ⊔ Vv 𝔛 δ₂ :=
@@ -468,16 +471,16 @@ theorem false_of_ctx (hb6 : 6 < critDist 𝔛) : False := by
     have hZγε : ZM 𝔛 γ ≤ stab 𝔛 ε := ((zm_le_qv_self _ hγM hb0).trans
       (qv_le_qv _ h20 hγM hγτ)).trans (qv_le_stab_of_adj _ hτε)
     have hNn₁ : ZM 𝔛 ε ≤ Subgroup.normalizer ((⁅ZM 𝔛 ε, Qv 𝔛 γ⁆ : Subgroup 𝔘) : Set 𝔘) :=
-      le_normalizer_commutator Subgroup.le_normalizer (hZεs.trans (stab_le_normalizer_qv _ γ))
+      CFSG.le_normalizer_commutator_of Subgroup.le_normalizer (hZεs.trans (stab_le_normalizer_qv _ γ))
     have hNn₂ : ZM 𝔛 γ ≤ Subgroup.normalizer ((⁅ZM 𝔛 ε, Qv 𝔛 γ⁆ : Subgroup 𝔘) : Set 𝔘) :=
-      le_normalizer_commutator (hZγε.trans (stab_le_normalizer_zm _ ε))
+      CFSG.le_normalizer_commutator_of (hZγε.trans (stab_le_normalizer_zm _ ε))
         (hZγs.trans (stab_le_normalizer_qv _ γ))
     have hle : ⁅X, Qv 𝔛 γ⁆ ≤ ⁅ZM 𝔛 ε, Qv 𝔛 γ⁆ := by
-      refine commutator_sup_left_le (hA₁Z.trans hNn₁) hNn₂ (Subgroup.commutator_mono hA₁Z le_rfl) ?_
+      refine CFSG.commutator_sup_le_of (hA₁Z.trans hNn₁) hNn₂ (Subgroup.commutator_mono hA₁Z le_rfl) ?_
       rw [(Subgroup.commutator_eq_bot_iff_le_centralizer).mpr (zm_le_centralizer_qv _ h20 hγM)]
       exact bot_le
     rw [(c.three hγM hγτ hτε hεn).1] at hle
-    have hfinS := finite_stab h hγM
+    have hfinS := S310.finite_stab_of_isMVtx h hγM
     have hfinU : Finite ↥(Usup 𝔛 γ τ) := Finite.of_injective _ (Subgroup.inclusion_injective
       ((c.usup_le_uloc hγM hγτ).trans ((uloc_le_zm h c.full hγM).trans hZγs)))
     calc Nat.card ↥⁅X, Qv 𝔛 γ⁆ ≤ Nat.card ↥(Usup 𝔛 γ τ) := Subgroup.card_le_of_le hle
@@ -518,7 +521,7 @@ theorem false_of_ctx (hb6 : 6 < critDist 𝔛) : False := by
     have e : ⁅p, y⁆ = (p * y * p⁻¹) * y⁻¹ := by simp only [commutatorElement_def]
     rw [e]
     exact Subgroup.mul_mem _ ((Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le
-      (S4A.Uq_normal h) α₀ (hPγs hp)) y).mp hyU) (Subgroup.inv_mem _ hyU)
+      (S36.Uq_normal h) α₀ (hPγs hp)) y).mp hyU) (Subgroup.inv_mem _ hyU)
   have hall : ∀ z ∈ ZM 𝔛 α₀', ∀ x ∈ Pv 𝔛 α₀, ⁅x, z⁆ ∈ Uloc h.le L α₀ := by
     intro z hz x hx
     by_cases hxc : x ∈ Subgroup.centralizer (Pv 𝔛 γ : Set 𝔘)

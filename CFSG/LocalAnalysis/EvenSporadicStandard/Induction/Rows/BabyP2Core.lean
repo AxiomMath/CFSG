@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.BabyP2Gen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.BRowComponent
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -129,7 +130,7 @@ theorem overgroups_core {r : G} {K X : Subgroup G} (hKX : K ≤ X)
     rintro x hx _ ⟨y, hy, rfl⟩
     exact ⟨x * y, X.mul_mem hx hy, by group⟩
   have hOS : Nat.card ↥(X ⊓ H) * O.ncard = Nat.card X :=
-    CFSG.EvenSporadicStandard.Solomon78.card_inf_centralizer_mul_ncard_conj X r
+    card_inf_centralizer_mul_ncard_conj X r
   have hVeq : ({y | ∃ h ∈ (⊤ : Subgroup G), h * r * h⁻¹ = y} : Set G) = V := by
     ext y
     constructor
@@ -139,7 +140,7 @@ theorem overgroups_core {r : G} {K X : Subgroup G} (hKX : K ≤ X)
       obtain ⟨g, hg⟩ := hVcl y hy
       exact ⟨g, mem_top g, hg⟩
   have hGV : Nat.card H * V.ncard = Nat.card G := by
-    have h := CFSG.EvenSporadicStandard.Solomon78.card_inf_centralizer_mul_ncard_conj
+    have h := card_inf_centralizer_mul_ncard_conj
       (⊤ : Subgroup G) r
     rw [hVeq, top_inf_eq, Subgroup.card_top] at h
     exact h

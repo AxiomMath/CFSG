@@ -7,6 +7,7 @@ public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.Sporadic.J1
 public import CFSG.Sporadic.Mathieu.M11
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,19 +19,6 @@ namespace Fin257
 
 def ModelNum (N n : ℕ) : Prop :=
   ∃ a R : ℕ, (a = 3 ∨ a = 4) ∧ N = (2 ^ n) ^ a * R ∧ Odd R ∧ R < (2 ^ n) ^ (a + 2) ∧ 3 ∣ N
-
-theorem two_pow_mod_three (n : ℕ) : 2 ^ n % 3 = 1 ∨ 2 ^ n % 3 = 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ]; omega
-
-theorem sq_two_pow_mod_three (n : ℕ) : (2 ^ n) ^ 2 % 3 = 1 := by
-  rcases two_pow_mod_three n with h | h <;> simp [Nat.pow_mod, h]
-
-theorem three_dvd_sq_sub_one (n : ℕ) : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-  have h := sq_two_pow_mod_three n
-  have : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (Nat.two_pow_pos n)
-  omega
 
 theorem modelNum_L {N n : ℕ} (hn : 1 ≤ n)
     (hN : N = (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) / Nat.gcd 3 (2 ^ n - 1)) :
@@ -227,20 +215,6 @@ theorem l2two_order {s m R : ℕ} (hm : 1 ≤ m) (hR : Odd R)
   subst hsm
   exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos s) h⟩
 
-theorem not_three_dvd_suzuki {f : ℕ} (hf : Odd f) : ¬ 3 ∣ ordSuzuki (2 ^ f) := by
-  obtain ⟨a, rfl⟩ := hf
-  have h1 : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul]
-    simp [Nat.mul_mod, Nat.pow_mod]
-  unfold ordSuzuki
-  generalize 2 ^ (2 * a + 1) = q at h1 ⊢
-  have e1 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, h1]
-  have e2 : (q ^ 2 + 1) % 3 = 2 := by omega
-  have e3 : (q - 1) % 3 = 1 := by omega
-  have : q ^ 2 * (q ^ 2 + 1) * (q - 1) % 3 = 2 := by
-    rw [Nat.mul_mod, Nat.mul_mod (q ^ 2), e1, e2, e3]
-  omega
-
 namespace ModelNum
 
 variable {N n : ℕ}
@@ -304,18 +278,12 @@ theorem not_l2two (h : ModelNum N n) (hn : 2 ≤ n) {m : ℕ} (hm : 2 ≤ m)
 
 theorem not_suzuki (h : ModelNum N n) {f : ℕ} (hf : Odd f) (hN : N = ordSuzuki (2 ^ f)) :
     False := by
-  exact not_three_dvd_suzuki hf (hN ▸ h.three_dvd)
+  exact LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow hf (hN ▸ h.three_dvd)
 
 end ModelNum
 
 
 section Groups
-
-theorem charP_two_of_card {F : Type} [Field F] [Finite F] {f : ℕ} (hF : Nat.card F = 2 ^ f) :
-    CharP F 2 := by
-  have := Fintype.ofFinite F
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hF])
 
 theorem modelNum_psl_three {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
     (h : StatedClassicalModel X .PSL 3 2 n) : ModelNum (Nat.card X) n := by
@@ -330,7 +298,7 @@ theorem modelNum_psp_four {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
     (h : StatedClassicalModel X .PSp 2 2 n) : ModelNum (Nat.card X) n := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
   have e' : X ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp 2 F) := e
-  have := charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   refine modelNum_S hn ?_
   rw [Nat.card_congr e'.toEquiv, card_statedProj_statedSp_of_charTwo, hF]
   have : Finset.Icc 1 2 = {1, 2} := by decide

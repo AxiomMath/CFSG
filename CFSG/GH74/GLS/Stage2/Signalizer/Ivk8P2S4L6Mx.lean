@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Stmt813
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L4Aux
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8K0Act
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,8 +51,8 @@ theorem isL34_of_noncyclic (hKA : IVK_8_13_lift) {z : G} {k : Kind} {S M : Subgr
     ((isPGroup_Op p hp M).to_le (inf_le_left.trans inf_le_left))
     (fun x hx => ⟨hx.1.2, hx.2⟩)
     (fun x hx => (Subgroup.mem_centralizer_singleton_iff.1
-      (hMz ▸ Op_le p M hx.1.1 : x ∈ centralizer ({z} : Set G))).symm)
-    (fun c hc hcz => P2S4.mem_normalizer_inf3 (le_normalizer_Op p M (hMc' c hcz))
+      (hMz ▸ Bender.Thm2.Op_le' p M hx.1.1 : x ∈ centralizer ({z} : Set G))).symm)
+    (fun c hc hcz => P2S4.mem_normalizer_inf3 (Bender.Thm2.le_normalizer_Op' p M (hMc' c hcz))
       (Subgroup.le_normalizer hc.1) (Subgroup.le_normalizer hc.2))
     hPnc
   rcases hKA'.2 with ⟨x, hxP, hPx⟩ | ⟨hLie, -, -, -⟩
@@ -61,7 +62,7 @@ theorem isL34_of_noncyclic (hKA : IVK_8_13_lift) {z : G} {k : Kind} {S M : Subgr
     have h2 : Pbar I Q ≤ Pbar I (Op p M ⊓ H₀ ⊓ normalizer (I : Set G)) := by
       rintro e ⟨n, hn, rfl⟩
       exact ⟨n, hQP hn, rfl⟩
-    have h3 : IsCyclic ↥(Pbar I Q) := P2S4.isCyclic_of_le h2
+    have h3 : IsCyclic ↥(Pbar I Q) := kaL3_isCyclic_of_le h2
     obtain ⟨y, hyQ, hQy⟩ := K0.exists_gen_of_cyclic (J := I) (P := Q)
       (fun q hq => (hQ hq).1.2) h3
     have h4 : Q ≤ zpowers y ⊔ centralizer (J : Set G) := hQy.trans (sup_le_sup_left hCJ _)

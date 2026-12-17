@@ -165,8 +165,8 @@ private theorem hdRo7CKCoordAux_fixed_proj_iso
         (GaloisField 2 1)).subgroupOf
         (StatedSp (F.zeroSet c).card (GaloisField 2 1))) e ?_⟩
     rw [CFSG.LocalAnalysis.PowerTwoDegree.map_center_eq e,
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (F := GaloisField 2 1)
-        (m := (F.zeroSet c).card) hk1,
+      Timmesfeld.Transvection.center_statedSp_eq_bot (K := GaloisField 2 1)
+        (n := (F.zeroSet c).card) hk1,
       CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.statedScalars_subgroupOf_eq_bot
         hK]
 

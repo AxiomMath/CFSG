@@ -3,6 +3,11 @@ module
 public import CFSG.CGT.T75P.IdentGen
 public import CFSG.CGT.T75P.PermCent
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -13,46 +18,6 @@ open Equiv Equiv.Perm
 section AutCenter
 
 variable {Y : Type*} [Group Y]
-
-theorem map_center_eq_aux (α : MulAut Y) :
-    (Subgroup.center Y).map α.toMonoidHom = Subgroup.center Y := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := Subgroup.mem_center_iff.1 hx (α.symm g)
-    apply α.symm.injective
-    simpa using h1
-  · intro hy
-    refine ⟨α.symm y, Subgroup.mem_center_iff.2 fun g => ?_, by simp⟩
-    apply α.injective
-    simpa using (Subgroup.mem_center_iff.1 hy (α g))
-
-theorem mulAut_eq_one_of_forall_mem_center (hY : commutator Y = ⊤) (α : MulAut Y)
-    (h : ∀ x : Y, x⁻¹ * α x ∈ Subgroup.center Y) : α = 1 := by
-  let c : Y →* Subgroup.center Y :=
-    { toFun := fun x => ⟨x⁻¹ * α x, h x⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := by
-        intro x y
-        apply Subtype.ext
-        have hz := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by
-              rw [map_mul, mul_inv_rev]; group
-          _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [hz]
-          _ = (x⁻¹ * α x) * (y⁻¹ * α y) := by group }
-  have hker : commutator Y ≤ c.ker := Group.Abelianization.commutator_le_ker c
-  rw [hY] at hker
-  ext x
-  have hx : c x = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top x))
-  have h1 : x⁻¹ * α x = 1 := congrArg Subtype.val hx
-  have h2 : α x = x := by
-    calc α x = x * (x⁻¹ * α x) := by group
-      _ = x := by rw [h1, mul_one]
-  simpa using h2
 
 end AutCenter
 
@@ -78,7 +43,7 @@ theorem mulAut_eq_one_of_fixes_nine (hY : commutator Y = ⊤)
     exact (QuotientGroup.eq_one_iff y).1 h2
   have hrker : ∀ y : Y, r y = 1 → y ∈ Subgroup.center Y := fun y hy => hqker y (Subtype.ext hy)
   let ψ : Y ⧸ Subgroup.center Y ≃* Y ⧸ Subgroup.center Y :=
-    QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) α (map_center_eq_aux α)
+    QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) α (map_center_mulAut α)
   let σ : MulAut (alternatingGroup (Fin 9)) := (θ.symm.trans ψ).trans θ
   have hσ : ∀ y : Y, σ (q y) = θ (QuotientGroup.mk (α y)) := by
     intro y
@@ -98,7 +63,7 @@ theorem mulAut_eq_one_of_fixes_nine (hY : commutator Y = ⊤)
   have hTr : T'.map r ≤ H'.map r := Subgroup.map_mono hTH
   have hπ1 : π = 1 := by
     refine perm_centralizer_trivial (H'.map r) (T'.map r) hTr ?_ ?_ ?_ ?_
-    · rw [card_map_of_inf_ker_eq_bot r T' (by
+    · rw [Walter.Suzuki.card_map_of_inf_ker_eq_bot r T' (by
         rw [eq_bot_iff]
         intro y hy
         have h1 : y ∈ T' ⊓ Subgroup.center Y := ⟨hy.1, hrker y hy.2⟩
@@ -121,7 +86,7 @@ theorem mulAut_eq_one_of_fixes_nine (hY : commutator Y = ⊤)
       rfl
     rw [← hπσ]
     exact this
-  apply mulAut_eq_one_of_forall_mem_center hY
+  apply AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hY
   intro x
   have h1 : θ (QuotientGroup.mk (α x)) = θ (QuotientGroup.mk x) := by
     rw [← hσ]

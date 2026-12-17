@@ -49,45 +49,6 @@ theorem isComponent_map_pCore_of_mem_thetaComponents {L : Subgroup H}
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv η hq,
     hL.2.1.map (QuotientGroup.mk'_surjective _)⟩
 
-theorem eq_of_map_pCore_eq {L L' : Subgroup H}
-    (hL : L ∈ thetaComponents 3 H) (hL' : L' ∈ thetaComponents 3 H)
-    (h : L.map (QuotientGroup.mk' (CFSG.pCore 2 H)) =
-      L'.map (QuotientGroup.mk' (CFSG.pCore 2 H))) : L = L' := by
-  have hO2θ : CFSG.pCore 2 H ≤ aschbacherSolvableCore 3 H :=
-    (CFSG.RankThree.LocalRank.solvable_prime_complement_core_characterization
-      (H := H) Nat.prime_three).2.2.2.2.2.2 2 Nat.prime_two (by norm_num)
-  set N := CFSG.pCore 2 H with hN
-  set Θ := aschbacherSolvableCore 3 H with hΘ
-  set πN := QuotientGroup.mk' N with hπN
-  set πΘ := QuotientGroup.mk' Θ with hπΘ
-  let q : H ⧸ N →* H ⧸ Θ := QuotientGroup.map N Θ (MonoidHom.id H) hO2θ
-  have hq : ∀ x : H, q (πN x) = πΘ x := fun x =>
-    QuotientGroup.map_mk' N Θ (MonoidHom.id H) hO2θ x
-  have hmap : L.map πΘ = L'.map πΘ := by
-    apply le_antisymm
-    · rintro y ⟨x, hx, rfl⟩
-      have hx' : πN x ∈ L'.map πN := by
-        rw [← h]
-        exact Subgroup.mem_map_of_mem πN hx
-      obtain ⟨y, hy, hyx⟩ := hx'
-      refine ⟨y, hy, ?_⟩
-      have := congrArg q hyx
-      simpa [hq] using this
-    · rintro y ⟨x, hx, rfl⟩
-      have hx' : πN x ∈ L.map πN := by
-        rw [h]
-        exact Subgroup.mem_map_of_mem πN hx
-      obtain ⟨y, hy, hyx⟩ := hx'
-      refine ⟨y, hy, ?_⟩
-      have := congrArg q hyx
-      simpa [hq] using this
-  calc L = inSubgroup perfectResidual ((L.map πΘ).comap πΘ) :=
-        (CFSG.RankThree.perfectResidual_comap_map_of_mem_thetaComponents
-          Nat.prime_three hL).symm
-    _ = inSubgroup perfectResidual ((L'.map πΘ).comap πΘ) := by rw [hmap]
-    _ = L' := CFSG.RankThree.perfectResidual_comap_map_of_mem_thetaComponents
-        Nat.prime_three hL'
-
 theorem eq_or_eq_or_eq_of_isComponent {Q : Type*} [Group Q] [Finite Q]
     (h5 : CFSG.Open.pRank 5 (⊤ : Subgroup Q) ≤ 2)
     (hcomp : ∀ K : Subgroup Q, CFSG.IsComponent K →

@@ -44,7 +44,7 @@ theorem card_le₁ : Finite (PG (subsetOf 5 [0, 1, 2, 3]).length rels₁) ∧
   exact ⟨c1.1, c1.2.trans (by norm_num)⟩
 
 theorem card_le : Finite (PG 5 rels) ∧ Nat.card (PG 5 rels) ≤ 9196830720 := by
-  have h0 := XU62R0.t1
+  have h0 := CFSG.KBRoute.XU62R0.t1
   unfold CFSG.KBRoute.XU62R0.T1.ok at h0
   have c0 := card_le_of_index_restrict rels _ (genSub_index_le_of_tableOk rels t0 h0 (by norm_num)
     CFSG.KBRoute.XU62R0.top _ w0) card_le₁

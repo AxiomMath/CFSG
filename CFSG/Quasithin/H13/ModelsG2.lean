@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.ModelsG2Hom
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LieType.Steinberg.G2.Perfect
 public import CFSG.Quasithin.Background.G2UAdjoint
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -101,14 +102,6 @@ theorem g2ZornHom_mem_zornAut (σ : K ≃+* ZMod 3) (g : adjointGroup .G2 K) :
 
 variable [Finite K]
 
-theorem isSimpleGroup_adjointGroup_G2
-    (hK : 3 ≤ Nat.card K) :
-    IsSimpleGroup (adjointGroup .G2 K) := by
-  have h := (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K hK).2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq
-    (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K))).trans
-      QuotientGroup.quotientBot).symm.isSimpleGroup
-
 omit [Finite K] in
 theorem exists_mem_adjointGroup_glHom (σ : K ≃+* ZMod 3) :
     ∃ g : adjointGroup .G2 K, ((glHom σ g : GL (Fin 14) (ZMod 3)) :
@@ -141,12 +134,6 @@ theorem g2ZornHom_injective
     rw [g2ZornHom_apply] at h2
     rw [← hg, ← coe_adjointToZornStab, ← coe_zornCompress]
     exact h2
-
-theorem card_adjointGroup_G2_three
-    (hK : Nat.card K = 3) :
-    Nat.card (adjointGroup .G2 K) = 4245696 := by
-  rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hK]
-  decide
 
 noncomputable def adjointGroupG2EquivZornAut
     (σ : K ≃+* ZMod 3) (hK : Nat.card K = 3) :

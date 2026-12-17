@@ -24,35 +24,6 @@ variable {G : Type*} [Group G]
     rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf]
     exact (Subgroup.mem_normalizer_iff.mp hgU x).mp hx
 
-theorem le_normalizer_commutator (H Q : Subgroup G) :
-    H ≤ Subgroup.normalizer ((⁅H, Q⁆ : Subgroup G) : Set G) := by
-  have key : ∀ a ∈ H, ∀ y ∈ ⁅H, Q⁆, a * y * a⁻¹ ∈ ⁅H, Q⁆ := by
-    intro a ha y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨a', ha', x, hx, rfl⟩ := hy
-      have : a * ⁅a', x⁆ * a⁻¹ = ⁅a * a', x⁆ * ⁅a, x⁆⁻¹ := by
-        simp only [commutatorElement_def]; group
-      rw [this]
-      exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (H.mul_mem ha ha') hx)
-        (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator ha hx))
-    | one => simp only [mul_one, mul_inv_cancel]; exact Subgroup.one_mem _
-    | mul y z _ _ hy hz =>
-      have : a * (y * z) * a⁻¹ = (a * y * a⁻¹) * (a * z * a⁻¹) := by group
-      rw [this]
-      exact Subgroup.mul_mem _ hy hz
-    | inv y _ hy =>
-      have : a * y⁻¹ * a⁻¹ = (a * y * a⁻¹)⁻¹ := by group
-      rw [this]
-      exact Subgroup.inv_mem _ hy
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key a ha y, fun hy => ?_⟩
-  have h := key a⁻¹ (H.inv_mem ha) _ hy
-  have h2 : a⁻¹ * (a * y * a⁻¹) * a⁻¹⁻¹ = y := by group
-  rwa [h2] at h
-
 theorem not_mem_sup_commutator_of_odd_normal [Finite G] {Q U A C : Subgroup G} {u : G}
     (hUQ : U ≤ Q) (hQU : Q ≤ Subgroup.centralizer (U : Set G))
     (hQcomm : ∀ x ∈ Q, ∀ y ∈ Q, x * y * x⁻¹ * y⁻¹ ∈ U)

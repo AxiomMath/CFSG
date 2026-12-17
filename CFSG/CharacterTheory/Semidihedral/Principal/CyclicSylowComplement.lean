@@ -1,19 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Semidihedral.Principal
 
 open scoped Pointwise
-
-theorem hom_eq_one_of_odd_orderOf {H K : Type*} [Group H] [Group K] (hK : IsPGroup 2 K)
-    (f : H →* K) (x : H) (hx : Odd (orderOf x)) : f x = 1 := by
-  by_contra hne
-  have h2 : 2 ∣ orderOf (f x) := hK.dvd_orderOf hne
-  exact (Nat.not_even_iff_odd.mpr (hx.of_dvd_nat (orderOf_map_dvd f x)))
-    (even_iff_two_dvd.mpr h2)
 
 variable {H : Type*} [Group H] [Finite H]
 

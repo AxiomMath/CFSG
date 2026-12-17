@@ -140,3 +140,25 @@ theorem card_Ssd5 (hZ : Subgroup.center (hypPSU h 2 1) = ⊥) (B : Subgroup (hyp
 end Inj
 
 end CFSG.Quasithin.H13.F431.Un.OL5
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un.OL5
+open Matrix
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+open CFSG.Quasithin.H13.Sec53F.Unit
+open CFSG.Quasithin.H13.F431
+open CFSG.RankThree.PartOne.U5K
+open CFSG.Quasithin.H13.F431.Un
+variable {f : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData 2 f K)
+
+public theorem un5tg_fieldP_innM (σ : K ≃+* K) (g : hypSU hK 2 1) :
+    fieldP hK σ * innM hK g * (fieldP hK σ)⁻¹ = innM hK (fieldAut hK σ g) := by
+  have h := aut5_mul_cj5_mul_inv hK (fieldP hK σ) (hypProj hK 2 1 g)
+  rw [fieldP_apply] at h
+  exact h
+
+end CFSG.Quasithin.H13.F431.Un.OL5

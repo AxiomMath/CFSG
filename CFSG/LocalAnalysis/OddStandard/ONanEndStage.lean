@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ONanDefs
 public import CFSG.LocalAnalysis.OddStandard.ONanEndGpl
 public import CFSG.LocalAnalysis.OddStandard.ONanEndLocal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -36,13 +37,6 @@ def centralizerConjEquiv {G : Type*} [Group G] (k x : G) :
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
     group
-
-theorem card_centralizer_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (u : A) :
-    Nat.card (centralizer ({u} : Set A)) = Nat.card (centralizer ({e u} : Set B)) := by
-  apply Nat.card_congr
-  refine e.toEquiv.subtypeEquiv fun k => ?_
-  simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  exact ⟨fun h => h.map e, fun h => by simpa using h.map e.symm⟩
 
 
 theorem stageB2_of_loc {N Cm : Type} [Group N] [Group Cm]
@@ -117,7 +111,7 @@ theorem stageB2_of_loc {N Cm : Type} [Group N] [Group Cm]
     rw [Nat.card_congr e.toEquiv]
     exact hC.card
   have hcardH : Nat.card (centralizer ({(⟨f, hfH⟩ : H)} : Set H)) = 161280 := by
-    rw [card_centralizer_equiv φ]
+    rw [card_centralizer_congr φ]
     exact hN.card_cent _ (by rw [MulEquiv.orderOf_eq]; exact hfo)
   have hNG : ∀ u : G, orderOf u = 2 → ∀ S : Subgroup G, IsPGroup 2 S →
       S ≤ centralizer ({u} : Set G) →

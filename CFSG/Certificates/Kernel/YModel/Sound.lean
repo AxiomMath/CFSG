@@ -72,7 +72,7 @@ theorem relsOK_mem {k m : Nat} {Nf : Nat → Nat} : ∀ {rels : List (List Nat)}
   | r' :: rs, h, r, hr => by
     change andB (Nat.beq (wordAp k m Nf r' (MonsterConv.Perm.idP k)) (MonsterConv.Perm.idP k))
       (relsOK k m Nf rs) = true at h
-    obtain ⟨h1, h2⟩ := Sem.andB_eq h
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
     rcases List.mem_cons.mp hr with rfl | hr
     · exact Nat.eq_of_beq_eq_true h1
     · exact relsOK_mem h2 r hr

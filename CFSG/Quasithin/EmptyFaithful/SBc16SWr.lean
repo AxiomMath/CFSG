@@ -17,8 +17,8 @@ variable {D : Type} [Group D]
 
 instance normal_wrPerf (D' : Subgroup D) [D'.Normal] : (wrPerf D').Normal := by
   refine ⟨fun x hx w => ?_⟩
-  obtain ⟨hxr, hxl⟩ := R3.mem_wrPerf.mp hx
-  refine R3.mem_wrPerf.mpr ⟨by simp [hxr], fun z => ?_⟩
+  obtain ⟨hxr, hxl⟩ := F5.mem_wrPerf.mp hx
+  refine F5.mem_wrPerf.mpr ⟨by simp [hxr], fun z => ?_⟩
   have h1 : (w * x * w⁻¹).left z = w.left z * x.left (w.right⁻¹ * z) * (w.left z)⁻¹ := by
     simp [RegularWreathProduct.mul_left, RegularWreathProduct.inv_left, hxr]
   rw [h1]

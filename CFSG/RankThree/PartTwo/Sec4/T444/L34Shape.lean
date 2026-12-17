@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.Models.PGLSimple
 public import CFSG.RankThree.PartTwo.Sec4.T444.Lift
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -36,7 +37,7 @@ section Model
 
 theorem isPerfect_projSL : Group.IsPerfect (projSL 3 (GaloisField 2 2)) := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have : Group.IsPerfect (projectiveSL 3 (GaloisField 2 2)) :=
     Group.IsPerfect.ofSurjective (proj_surjective 3 _)
   exact Group.IsPerfect.ofSurjective
@@ -46,11 +47,8 @@ theorem isPerfect_projSL : Group.IsPerfect (projSL 3 (GaloisField 2 2)) := by
 theorem center_projSL_eq_bot : Subgroup.center (projSL 3 (GaloisField 2 2)) = ⊥ := by
   set e := KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2)
   have h := LinearThreeFourOuter.center_projectiveSL_three_eq_bot
-    KFacts.L34.card_galoisField_two_two
+    card_galoisField_two_two
   rw [← Subgroup.map_center_eq e.symm, h, Subgroup.map_bot]
-
-theorem isSimpleGroup_projSL : IsSimpleGroup (projSL 3 (GaloisField 2 2)) :=
-  CFSG.PGLModel.isSimpleGroup_projSL_of_two_le _ (by norm_num) (Or.inl (by norm_num)) (Or.inl (by norm_num))
 
 noncomputable def specialLinearQuotientCenterEquiv :
     Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2) ⧸
@@ -114,7 +112,7 @@ theorem exists_mulEquiv_projSL_of_isZ3L34OrHeisSL34 (hW : IsZ3L34OrHeisSL34 W)
     exact one_dvd 3
   ·
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     have : Group.IsPerfect V :=
       Group.IsPerfect.ofSurjective (f := eV.symm.toMonoidHom) eV.symm.surjective
     have hVN : V ≤ N := le_of_isPerfect_of_isSolvable_quotient hs

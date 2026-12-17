@@ -1,17 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S34Dec
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.FF84
 
 open Equiv Equiv.Perm Subgroup CFSG.LocalAnalysis.GLTheoremA.CatB
-
-theorem eq_one_of_cube_sq {H : Type*} [Group H] {p : H} (h3 : p ^ 3 = 1) (h2 : p * p = 1) :
-    p = 1 := by
-  calc p = p ^ 3 * (p * p)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; simp
 
 theorem closure_pair_eq_P0 {x y : A8} (hx : x ∈ a8P0) (hy : y ∈ a8P0) (hx3 : x ^ 3 = 1)
     (hx1 : x ≠ 1) (hyx : y ∉ zpowers x) : closure ({x, y} : Set A8) = a8P0 := by
@@ -49,9 +45,9 @@ theorem pow8_of_two_pow (z : Perm (Fin 8)) {n : ℕ} (h : z ^ (2 ^ n) = 1) : z ^
   have hcd : c ∣ 2 ^ n := (Equiv.Perm.dvd_of_mem_cycleType hc).trans h1
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hcd
   have hle : c ≤ 8 := by
-    have := Equiv.Perm.le_card_support_of_mem_cycleType hc
-    have h2 : (Equiv.Perm.support z).card ≤ 8 := by
-      simpa using Finset.card_le_univ (Equiv.Perm.support z)
+    have := Equiv.Perm.le_card_supportFinset_of_mem_cycleType hc
+    have h2 : (Equiv.Perm.supportFinset z).card ≤ 8 := by
+      simpa using Finset.card_le_univ (Equiv.Perm.supportFinset z)
     omega
   have hk3 : k ≤ 3 := by
     by_contra hk4
@@ -107,7 +103,7 @@ theorem eq_one_or_eq_a8t_of_comm {z : Perm (Fin 8)} (hc : z * a8c = a8c * z)
       rw [((hcd.pow_left i).pow_right j).mul_pow, ← pow_mul, mul_comm i 3, pow_mul, a8c_cube,
         one_pow, ← pow_mul, mul_comm j 3, pow_mul, a8d_cube, one_pow, one_mul]
     rw [h] at h2 ⊢
-    exact eq_one_of_cube_sq hp3 h2
+    exact eq_one_of_pow_three_of_mul_self hp3 h2
   · right
     have hpt : Commute (a8c ^ i * a8d ^ j) a8t :=
       ((a8c_comm_a8t.pow_left i).mul_left (a8d_comm_a8t.pow_left j))
@@ -122,7 +118,7 @@ theorem eq_one_or_eq_a8t_of_comm {z : Perm (Fin 8)} (hc : z * a8c = a8c * z)
         _ = p * (a8t * p) * a8t := by rw [hpt.eq]
         _ = (p * a8t) * (p * a8t) := by group
         _ = 1 := h2
-    have hp1 : a8c ^ i * a8d ^ j = 1 := eq_one_of_cube_sq hp3 hsq
+    have hp1 : a8c ^ i * a8d ^ j = 1 := eq_one_of_pow_three_of_mul_self hp3 hsq
     rw [h, hp1, one_mul]
 
 end CFSG.RankThree.PartTwo.Sec21.FF84

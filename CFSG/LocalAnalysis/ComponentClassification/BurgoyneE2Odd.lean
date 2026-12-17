@@ -35,12 +35,12 @@ theorem exists_innerDiag_of_odd_fix_rankOne (hτ : τ = .E6 ∨ τ = .E7 ∨ τ 
         (adjointGroup τ K).map (baseChangeGL (algebraMap K K)) := by
     intro B
     refine ⟨simpleRootSL2 τ K k B, simpleRootSL2_mem_adjointGroup _ B, ?_⟩
-    rw [baseChangeGL_simpleRootSL2, conjGL_one', one_mul, inv_one, mul_one]
+    rw [baseChangeGL_simpleRootSL2, RankThree.PartOne.KE.conjGL_one, one_mul, inv_one, mul_one]
   have hZ : ∀ η ∈ zpowers β, ∀ (u : adjointGroup τ K) (B : SL2 K),
       baseChangeGL (algebraMap K K) (u : ModGL τ K) = 1 * simpleRootSL2 τ K k
         (conjGL 1 (Matrix.SpecialLinearGroup.map (algebraMap K K) B)) * 1⁻¹ → η u = u := by
     intro η hη u B hu
-    rw [conjGL_one', one_mul, inv_one, mul_one, ← baseChangeGL_simpleRootSL2] at hu
+    rw [RankThree.PartOne.KE.conjGL_one, one_mul, inv_one, mul_one, ← baseChangeGL_simpleRootSL2] at hu
     have hu' : (u : ModGL τ K) = simpleRootSL2 τ K k B :=
       baseChangeGL_injective (algebraMap K K) hu
     have huL : u ∈ rankOne (adjDatum (rootOperatorFamily τ) K).rootGroup k := by
@@ -108,7 +108,7 @@ theorem rootPair_le_fixedSubgroup {K : Type} [Field K] {b : Fin τ.rank → Kˣ}
     (hu : (u : ModGL τ K) ∈ rootSubgroup τ K γ ⊔ rootSubgroup τ K (-γ)) :
     rootDiagAut τ K b u = u := by
   have hγ' : -γ ∈ rootCharKernel b :=
-    ⟨IsRoot.neg hγ.1, by rw [rootChar_neg', hγ.2, inv_one]⟩
+    ⟨IsRoot.neg hγ.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hγ.2, inv_one]⟩
   have hle : rootSubgroup τ K γ ⊔ rootSubgroup τ K (-γ) ≤ toralCentralizer τ K b :=
     le_trans (sup_le (le_iSup₂ (f := fun β (_ : β ∈ rootCharKernel b) => rootSubgroup τ K β)
       γ hγ) (le_iSup₂ (f := fun β (_ : β ∈ rootCharKernel b) => rootSubgroup τ K β) (-γ) hγ'))
@@ -123,11 +123,11 @@ theorem rankOne_le_fixedSubgroup_rootDiagAut' {K : Type} [Field K] {b : Fin τ.r
   change _ ∈ rankOneGroup (adjDatum (rootOperatorFamily τ) K) (Pi.single k 1) at hx
   rw [rankOneGroup_adjDatum _ (isRoot_single _ _), mem_subgroupOf] at hx
   refine rootPair_le_fixedSubgroup ⟨isRoot_single τ k, ?_⟩ hx
-  rw [rootChar_single', hk]
+  rw [RankThree.PartOne.KE.CTTorus.rootChar_single, hk]
 
 theorem rootDiagAut_eq_one_of_rootChar {K : Type} [Field K] {e : Fin τ.rank → Kˣ}
     (h : ∀ j, rootChar e (Pi.single j 1) = 1) : rootDiagAut τ K e = 1 := by
-  have he : e = 1 := funext fun j => by rw [← rootChar_single' e j, h j]; rfl
+  have he : e = 1 := funext fun j => by rw [← RankThree.PartOne.KE.CTTorus.rootChar_single e j, h j]; rfl
   rw [he]
   exact (rootDiagAutHom τ K).map_one
 

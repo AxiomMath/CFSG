@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Strong
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Excl
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,54 +41,6 @@ theorem card_commutator_zpowers_subgroupOf {W : Subgroup Γ} (hWHs : W ≤ Hs) (
   have h := map_subtype_commutator_zpowers (W.subgroupOf Hs) j
   rw [Subgroup.map_subgroupOf_eq_of_le hWHs] at h
   rw [← h, Subgroup.card_map_of_injective Hs.subtype_injective]
-
-theorem mem_normalizer_subgroupOf_iff_coe_mem {W : Subgroup Γ} (hWHs : W ≤ Hs) (g : ↥Hs) :
-    g ∈ normalizer ((W.subgroupOf Hs : Subgroup ↥Hs) : Set ↥Hs) ↔
-      (g : Γ) ∈ normalizer (W : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h n
-    by_cases hn : n ∈ Hs
-    · exact h ⟨n, hn⟩
-    · have hgn : (g : Γ) * n * (g : Γ)⁻¹ ∉ Hs := fun hc => hn (by
-        have e : n = (g : Γ)⁻¹ * ((g : Γ) * n * (g : Γ)⁻¹) * g := by group
-        rw [e]
-        exact Hs.mul_mem (Hs.mul_mem (Hs.inv_mem g.2) hc) g.2)
-      exact iff_of_false (fun hc => hn (hWHs hc)) (fun hc => hgn (hWHs hc))
-  · intro h n
-    exact h n
-
-theorem mem_centralizer_subgroupOf_iff_coe_mem {W : Subgroup Γ} (hWHs : W ≤ Hs) (g : ↥Hs) :
-    g ∈ centralizer ((W.subgroupOf Hs : Subgroup ↥Hs) : Set ↥Hs) ↔
-      (g : Γ) ∈ centralizer (W : Set Γ) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h w hw
-    exact congrArg Subtype.val (h ⟨w, hWHs hw⟩ hw)
-  · intro h w hw
-    exact Subtype.ext (h (w : Γ) hw)
-
-theorem map_subtype_normalizer_subgroupOf_eq_inf {W : Subgroup Γ} (hWHs : W ≤ Hs) :
-    (normalizer ((W.subgroupOf Hs : Subgroup ↥Hs) : Set ↥Hs)).map Hs.subtype =
-      normalizer (W : Set Γ) ⊓ Hs := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact ⟨(mem_normalizer_subgroupOf_iff_coe_mem hWHs g).1 hg, g.2⟩
-  · rintro ⟨hy, hyHs⟩
-    exact ⟨⟨y, hyHs⟩, (mem_normalizer_subgroupOf_iff_coe_mem hWHs ⟨y, hyHs⟩).2 hy, rfl⟩
-
-theorem map_subtype_centralizer_subgroupOf_eq_inf {W : Subgroup Γ} (hWHs : W ≤ Hs) :
-    (centralizer ((W.subgroupOf Hs : Subgroup ↥Hs) : Set ↥Hs)).map Hs.subtype =
-      centralizer (W : Set Γ) ⊓ Hs := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact ⟨(mem_centralizer_subgroupOf_iff_coe_mem hWHs g).1 hg, g.2⟩
-  · rintro ⟨hy, hyHs⟩
-    exact ⟨⟨y, hyHs⟩, (mem_centralizer_subgroupOf_iff_coe_mem hWHs ⟨y, hyHs⟩).2 hy, rfl⟩
 
 theorem card_imgIn_subgroupOf [Finite Γ] {W : Subgroup Γ} (hWHs : W ≤ Hs) :
     Nat.card (imgIn (W.subgroupOf Hs) (normalizer ((W.subgroupOf Hs : Subgroup ↥Hs) : Set ↥Hs))) =

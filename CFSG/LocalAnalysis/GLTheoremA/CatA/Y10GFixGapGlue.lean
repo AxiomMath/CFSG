@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualLeviGlue
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotUniqueGen
 public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.RankThree.PartOne.S11d.OrthSubfieldDickson
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -36,19 +38,10 @@ theorem ggFixDer_eq_of_subfieldGrp {f : MulAut R} {D : Subgroup R} (h : FR.Subfi
   calc D = ⁅D, D⁆ := hD.symm
     _ ≤ ⁅FP.fixSub f, FP.fixSub f⁆ := Subgroup.commutator_mono h.1 h.1
 
-theorem commutator_eq_self_of_mulEquiv {D : Subgroup R} {R' : Type} [Group R'] [IsSimpleGroup R']
-    (hna : ∃ a b : R', a * b ≠ b * a) (e : ↥D ≃* R') : ⁅D, D⁆ = D := by
-  have : Group.IsPerfect R' :=
-    TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative fun hc => by
-      obtain ⟨a, b, hab⟩ := hna
-      exact hab (isMulCommutative_iff.mp hc a b)
-  have : Group.IsPerfect ↥D := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact Subgroup.commutator_eq_self
-
 theorem nonempty_ggFixDer_equiv {f : MulAut R} {D : Subgroup R} (h : FR.SubfieldGrp f D)
     {R' : Type} [Group R'] [IsSimpleGroup R'] (hna : ∃ a b : R', a * b ≠ b * a) (e : ↥D ≃* R') :
     Nonempty (↥(ggFixDer f) ≃* R') := by
-  rw [ggFixDer_eq_of_subfieldGrp h (commutator_eq_self_of_mulEquiv hna e)]
+  rw [ggFixDer_eq_of_subfieldGrp h (perfect_of_equiv_simple hna e)]
   exact ⟨e⟩
 
 theorem isSolvable_ggFixSub_of_subfieldGrp {f : MulAut R} {D : Subgroup R} (h : FR.SubfieldGrp f D)
@@ -71,18 +64,12 @@ theorem innFree_of_ggRawInnField {p : ℕ} {I F : Set (MulAut R)} (h : GGRawInnF
   rintro f hf hord ⟨r, rfl⟩
   exact hF _ hf hord (hconj r)
 
-theorem exists_mul_ne_of_isPerfect (G : Type*) [Group G] [Nontrivial G] [Group.IsPerfect G] :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  exact Group.IsPerfect.not_isMulCommutative G (isMulCommutative_iff.mpr h)
-
 theorem exists_mul_ne_of_equiv_centerQuot {G H : Type*} [Group G] [Group H] [Nontrivial G]
     (hH : Group.IsPerfect H) (e : G ≃* H ⧸ Subgroup.center H) : ∃ a b : G, a * b ≠ b * a := by
   have := hH
   have : Group.IsPerfect G :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact exists_mul_ne_of_isPerfect G
+  exact exists_mul_ne_mul_of_perfect_nontrivial G
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10GField
 

@@ -21,17 +21,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public meta import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
-public meta import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public meta import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.Monster.Code.Weights
 public meta import CFSG.Monster.Code.Weights
-public meta import CFSG.Sporadic.M23.M23Group
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public meta import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import Certificates.Kernel.Sporadic.RawGen
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L68a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8Early
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L66In
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +60,7 @@ theorem sec9d_setting_conj (h : Sec8Base G t L S z g B) :
   h.toSec3SettingLB.conjugate g
 
 theorem sec9d_tg_order (h : Sec8Base G t L S z g B) : orderOf (g⁻¹ * t * g) = 2 := by
-  rw [orderOf_conjugate_eq t g, h.toSec3SettingLB.involution]
+  rw [GF2Type.CenterFour.orderOf_conj_eq' t g, h.toSec3SettingLB.involution]
 
 theorem sec9d_tg_mem_cent (h : Sec8Base G t L S z g B) :
     g⁻¹ * t * g ∈ centralizer (CFSG.conjugate L g : Set G) := by
@@ -95,7 +96,7 @@ theorem sec9d_tg_not_mem_B (hB8 : Asc82Sec8B) (h : Sec8Base G t L S z g B) :
 theorem sec9d_B_le_normalizer (h36 : Asc82Lemma36) (hB8 : Asc82Sec8B)
     (h : Sec8Base G t L S z g B) : B ≤ normalizer (CFSG.conjugate L g : Set G) := by
   intro b hb
-  apply mem_normalizer_of_conjugate_eq
+  apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
   exact conjugate_eq_self_of_lemma36 h36 (sec9d_setting_conj h) b
     (Subgroup.mem_centralizer_singleton_iff.mpr (sec9d_B_comm_tg hB8 h hb))
 

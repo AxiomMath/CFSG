@@ -10,15 +10,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open Finset
 open CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
 
-private theorem c2suar_labelStar_ne_of_natural {n : ℕ} (hn : 3 ≤ n) (j : Fin n)
-    (hj : (j : ℕ) = 1 ∨ (j : ℕ) + 1 = n) : labelStar j ≠ j := by
-  have hj0 : (j : ℕ) ≠ 0 := by omega
-  intro h
-  have h1 := congrArg Fin.val h
-  rw [labelStar_eq_of_ne_zero hj0] at h1
-  simp only at h1
-  omega
-
 private theorem c2suar_labelStar_ne_five {n : ℕ} (hn5 : n = 5) (j : Fin n)
     (hj : (j : ℕ) = 2 ∨ (j : ℕ) = 3) : labelStar j ≠ j := by
   have hj0 : (j : ℕ) ≠ 0 := by omega
@@ -45,7 +36,7 @@ theorem w135c2_psu_classify_three {n f s : ℕ} (hn : 3 ≤ n) (hnf : ¬ (n = 3 
   ·
     have hr₀ : ε r₀ ≠ ∅ := by
       rw [hεj]
-      exact Finset.singleton_ne_empty j
+      exact (Finset.singleton_nonempty j).ne_empty
     have hcard : (univ.filter fun r => ε r ≠ ∅).card ≤ 2 := by
       have hsub : (univ.filter fun r => ε r ≠ ∅) ⊆ {r₀} := by
         intro r hr

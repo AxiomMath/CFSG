@@ -39,7 +39,7 @@ theorem map_frobenius_eq_bar (h : UnitaryFieldData 2 1 F) {n : ℕ}
     (M : Matrix (Fin n) (Fin n) F) :
     M.map (frobeniusEquiv F 2 : F →+* F) = M.map h.bar := by
   ext i j
-  rw [Matrix.map_apply, Matrix.map_apply, RingEquiv.coe_toRingHom, frobeniusEquiv_apply,
+  rw [Matrix.map_apply, Matrix.map_apply, RingHom.coe_coe, frobeniusEquiv_apply,
     frobenius_def, h.bar_apply, pow_one]
 
 theorem mem_msigma_iff (h : UnitaryFieldData 2 1 F) (x : SL(4, F)) :
@@ -146,7 +146,7 @@ theorem exists_extend_msigma {F : Type} [Field F] [Finite F] [CharP F 2] (hF : N
     (θ : msigma F ≃* msigma F) :
     ∃ Θ : MulAut SL(4, F), (∀ x, Θ (sigmaSL F x) = sigmaSL F (Θ x)) ∧
       ∀ A : msigma F, Θ (A : SL(4, F)) = (θ A : SL(4, F)) := by
-  have h := unitaryFieldData_of_card_four hF
+  have h := StandardType.QTwo.qTwoNGB_ufd hF
   have hC : IsPrimeFormGram (revGL 4 F) := isPrimeFormGram_revGL
   obtain ⟨⟨A, φ⟩, hα⟩ := primeFormPsi_surjective h hC (by norm_num) (by norm_num)
     (((msigmaEquivP h).symm.trans θ).trans (msigmaEquivP h))

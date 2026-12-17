@@ -76,13 +76,6 @@ theorem get_map {a : Array Table} {f : Table → Table} {j : Nat} (hj : j < a.si
     (a.map f)[j]! = f a[j]! := by
   rw [getElem!_pos _ j (by simpa using hj), getElem!_pos _ j hj, Array.getElem_map]
 
-theorem map_eq_compT' {n : Nat} {P T : Table} (hT : T.size = n) :
-    T.map (fun t => P[t.toNat]!) = compT n P T := by
-  apply Array.ext (by simp [compT, hT])
-  intro i h1 h2
-  simp only [Array.getElem_map, compT, Array.getElem_ofFn]
-  rw [getElem!_pos T i (by simpa using h1)]
-
 theorem wordT_eqK {n w : Nat} (hid : idT n = tabT (unpack n w (pidn n w)))
     (hidc : canonK n w (mask w) (n * w) (pidn n w) = true) {gens : Int → Table} {G : Int → Nat} :
     ∀ wd : List Int, (∀ l ∈ wd, gens l = tabT (unpack n w (G l)) ∧
@@ -94,7 +87,7 @@ theorem wordT_eqK {n w : Nat} (hid : idT n = tabT (unpack n w (pidn n w)))
     obtain ⟨ih1, ih2⟩ := wordT_eqK hid hidc wd fun l' hl' => h l' (List.mem_cons_of_mem _ hl')
     obtain ⟨g1, g2⟩ := h l List.mem_cons_self
     have e : wordT n gens (l :: wd) = (wordT n gens wd).map (fun t => (gens l)[t.toNat]!) := rfl
-    rw [e, ih1, g1, map_eq_compT' (n := n) (by simp [tabT, unpack]), compT_unpack g2 ih2]
+    rw [e, ih1, g1, CFSG.KC.Ivk8N.map_eq_compT' (n := n) (by simp [tabT, unpack]), compT_unpack g2 ih2]
     exact ⟨rfl, canonK_pcomp g2 ih2⟩
 
 theorem genT {j : Nat} (hj : j < 5) : Ly243.genTabs[j]! = tabT (unpack 243 8 (GH.F j)) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.F112WSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem relIndex_pCoreOf_eq_six {L : Subgroup G} (hperm : Nonempty (oTwoQuot ↥
     unfold pCoreOf Subgroup.subgroupOf
     exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
   show ((pCoreOf 2 L).subgroupOf L).index = 6
-  rw [h3, Subgroup.index, ← perm3_card]
+  rw [h3, Subgroup.index, ← card_perm_three]
   exact Nat.card_congr e.toEquiv
 
 end Aut

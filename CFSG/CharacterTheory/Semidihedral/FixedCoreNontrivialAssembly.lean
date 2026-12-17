@@ -150,7 +150,7 @@ theorem fixed_core_nontrivial_of_cases
   have hBcard : Nat.card ((N t).map (C t).subtype) = Nat.card (N t) :=
     Subgroup.card_map_of_injective (C t).subtype_injective
   rw [hBcard] at h4B
-  have hprimes := trivial_fixed_core_odd_core_primes_divide_characteristic_orders G hGnonab
+  have hprimes := FixedCoreNontrivialPrimes.trivial_fixed_core_primes_aux G hGnonab
     hrecognition n hn S fS t ht hnonab hcentral hnc p f hp hpodd hf h9 hmodel hcov hY hA₀
   have hbodd : Odd (Nat.card (N t)) :=
     Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := C t))

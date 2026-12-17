@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31Ru
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_ref_of
     rcases hinv with ⟨g, hg, hgt⟩ | ⟨g, hg, hgt⟩
     · exact ⟨ruZ, Or.inl rfl, g, hg, hgt⟩
     · exact ⟨ruA0, Or.inr rfl, g, hg, hgt⟩
-  have hτP : τ ∈ ruP := by rcases hτ with rfl | rfl; exacts [ruZ_mem, ruA0_mem]
+  have hτP : τ ∈ ruP := by rcases hτ with rfl | rfl; exacts [ruZ_mem, EvenSporadicStandard.Induction.TMemRu.tmA0_mem]
   set e₁ := conjE e ⟨g, hg⟩ with he₁
   set τ₀ : G₀ := ⟨τ, hτP⟩
   set y₁ : G₀ := (⟨g, hg⟩ : G₀)⁻¹ * y₀ * ⟨g, hg⟩ with hy₁
@@ -133,7 +134,7 @@ theorem exists_ref_of
           (⟨g', hg'⟩ : G₀)⁻¹ * y₁ * ((⟨g', hg'⟩ : G₀)⁻¹)⁻¹ := by rw [inv_inv]
       rw [e1, conj_pow, hm]
       group
-  rcases prime_dvd_ru hp hp5 hpd with rfl | rfl | rfl | rfl
+  rcases primes_Ru hp hp5 hpd with rfl | rfl | rfl | rfl
   ·
     have h5 : y₁ ^ 5 ^ 3 = 1 := pow_eq_one_of_not_dvd hp hYk (m := 3)
       (by rw [card_G₀]; norm_num)

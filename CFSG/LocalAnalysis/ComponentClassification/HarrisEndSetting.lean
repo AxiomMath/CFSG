@@ -9,17 +9,27 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.CharacterTheory.Semidihedral.InvolutionFusion
 public import CFSG.CharacterTheory.Semidihedral.Local.LocalNormalizerQuotients
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitStatement412
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.FeitThompson.Local.FixedLineCharacteristicChainPrimeFactors
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -33,39 +43,6 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ} {S
   {w z : X} {V : Subgroup X} {i j : ℕ}
 
 namespace HarrisEnd
-
-theorem isQuasisimple_of_isSimpleGroup {D : Type*} [Group D] [IsSimpleGroup D]
-    (hnab : ∃ a b : D, a * b ≠ b * a) : IsQuasisimple D := by
-  have hc : center D = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center D) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have ha : a ∈ center D := by rw [h]; exact Subgroup.mem_top a
-      exact ((Subgroup.mem_center_iff.mp ha) b).symm
-  let e : D ⧸ center D ≃* D :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hcomm : commutator D = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator D) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have hmem : ⁅a, b⁆ ∈ commutator D :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-        at hmem
-      exact hmem
-    · exact h
-  refine ⟨⟨hcomm⟩, e.isSimpleGroup, e.symm hnab.choose, e.symm hnab.choose_spec.choose,
-    fun h => hnab.choose_spec.choose_spec (e.symm.injective ?_)⟩
-  rw [map_mul, map_mul, h]
-
-theorem isQuasisimple_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hG : IsQuasisimple G) : IsQuasisimple H :=
-  LocalCores.isQuasisimple_of_surjective hG e.toMonoidHom e.surjective (by
-    rw [(MonoidHom.ker_eq_bot_iff _).mpr e.injective]
-    exact bot_le)
 
 end HarrisEnd
 
@@ -247,7 +224,7 @@ theorem isSylowOf_map_T (hs : Setting46e t L p f S w z V i j) :
     rw [← isSylowOf_map_subtype_iff M, map_subtype_centralizer htM, subgroupOf_map_subtype,
       inf_of_le_left hTM]
     exact hT1
-  have hmap := HarrisLit.isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥M)) hT2
+  have hmap := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥M)) hT2
   have htt : (⟨t, htM⟩ : ↥M) * ⟨t, htM⟩ = 1 := by
     have ht2 : t ^ 2 = 1 := by
       rw [← hs.standing.config.orderOf_eq]
@@ -267,7 +244,7 @@ theorem exists_closure_card_le_four (hs : Setting46e t L p f S w z V i j)
   let π := QuotientGroup.mk' (pPrimeCore 2 ↥M)
   let T := zpowers t ⊔ (S ⊓ L) ⊔ zpowers w
   have hsyl := hs.isSylowOf_map_T
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowOf_ge hP2 hP
+  obtain ⟨Q, hQ, hPQ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hP2 hP
   obtain ⟨k, -, hk⟩ := hsyl.exists_mem_conj hQ
   let P₁ := P.map (MulAut.conj k⁻¹).toMonoidHom
   have hP₁T : P₁ ≤ (T.subgroupOf M).map π := by
@@ -304,7 +281,7 @@ theorem _root_.CFSG.ComponentClassification.HarrisLit.HarrisEnd.factorization_tw
     {G : Type*} [Group G] [Finite G] (N : Subgroup G) [N.Normal] (hN : Odd (Nat.card N)) :
     (Nat.card G).factorization 2 = (Nat.card (G ⧸ N)).factorization 2 := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, Nat.factorization_mul Nat.card_pos.ne'
-    Nat.card_pos.ne', Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+    Nat.card_pos.ne', add_apply, Nat.factorization_eq_zero_of_not_dvd
       (fun h => (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr h)), add_zero]
 
 theorem factorization_card_KBar (hs : Setting46e t L p f S w z V i j)
@@ -318,7 +295,7 @@ theorem factorization_card_KBar (hs : Setting46e t L p f S w z V i j)
     (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (Nat.prime_two.coprime_iff_not_dvd.mp
       pPrimeCore_coprime_card)))]
   have hD := hs.lemma45.isSylowOf_Dstar.card_eq
-  have hidx := relIndex_mul_card (inf_le_left : S ⊓ L ⊓ K ≤ S ⊓ L)
+  have hidx := FeitThompson.relIndex_mul_natCard (inf_le_left : S ⊓ L ⊓ K ≤ S ⊓ L)
   rw [hs.lemma45.relIndex_Dstar, Nat.card_congr e.toEquiv, DihedralGroup.nat_card, hD] at hidx
   have h2 : 2 ^ (Nat.card K).factorization 2 = 2 ^ m :=
     Nat.eq_of_mul_eq_mul_left (by norm_num) hidx
@@ -408,7 +385,7 @@ theorem not_lieModel_L4U4_of_isSimpleGroup (hs : Setting46e t L p f S w z V i j)
   obtain ⟨a, b, hab⟩ := nonabelian_of_lieModel_psl2 (hs.lieModel_KBar h412)
   have hEnab : ∃ a b : ↥E, a * b ≠ b * a := ⟨⟨a, hKE a.2⟩, ⟨b, hKE b.2⟩, fun h => hab
     (Subtype.ext (by have := congrArg Subtype.val h; simpa using this))⟩
-  have hEq : IsQuasisimple ↥E := HarrisEnd.isQuasisimple_of_isSimpleGroup hEnab
+  have hEq : IsQuasisimple ↥E := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hEnab
   have hcomp : IsComponent E :=
     ⟨hEq, (@normal_of_characteristic _ _ E LocalCores.layer_characteristic).isSubnormal⟩
   obtain ⟨J, hJ, hJE⟩ :=
@@ -458,7 +435,7 @@ theorem not_lieModel_L4U4_of_isSimpleGroup (hs : Setting46e t L p f S w z V i j)
     eO.trans (eO₂.trans ((QuotientGroup.quotientMulEquivOfEq hOE).trans QuotientGroup.quotientBot))
   have h2q : IsTwoQuasisimple ↥J :=
     ⟨ClassicalInvolution.LBalanceProof.isPerfect_of_isPComponent hJ,
-      HarrisEnd.isQuasisimple_of_mulEquiv eO'.symm hEq⟩
+      LocalCores.isQuasisimple_of_mulEquiv eO'.symm hEq⟩
   intro k hk
   have hno := h47 J hJ k hk
   refine ⟨fun hL => hno ⟨h2q, ↥E, inferInstance, Or.inl hL, ⟨eZ'⟩⟩,

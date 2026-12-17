@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.GLTheoremA.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -28,9 +29,9 @@ theorem exists_big_elem_abelian {Ω : Type} [Group Ω] [Finite Ω] {S E₀ : Sub
   have hcomm : ∀ a ∈ E₀, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := fun a _ b hb =>
     (Subgroup.mem_center_iff.1 (hCz hb) a)
   refine ⟨E₀ ⊔ Subgroup.zpowers x,
-    IsElemAbelian.sup_of_commute hE₀ (isElemAbelian_zpowers hx3) hcomm,
+    IsElemAbelian.sup_of_commute hE₀ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hcomm,
     sup_le_sup_right hE₀S _, ?_⟩
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hCN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
   rw [hC3] at h2
   have h3 : Nat.card ↥(E₀ ⊓ Subgroup.zpowers x) ≤
       Nat.card ↥(E₀ ⊓ Subgroup.centralizer (S : Set Ω)) :=

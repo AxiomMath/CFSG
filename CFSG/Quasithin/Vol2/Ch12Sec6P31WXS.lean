@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXF
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXL1
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31PropAFrame
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31PropAStar
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -45,12 +46,12 @@ theorem singleData_of_setting (h1229 : Lemma12_6_29) (h1222 : Stmt12_2_2) (F : F
       (isSolvable_sup_borel hsylTs.2.1 hTsN hSs))
   obtain ⟨r, hr, S, hSL, hSe, hS9, hSinv⟩ :=
     exists_inverting_pair h1222 F hH hL1H hTH h.T_normalizes_V₁
-  refine ⟨?_, hsylTs, hthree, hKn, star_mono (le_inf hH.hyp.normalizes hTH), hBM,
+  refine ⟨?_, hsylTs, hthree, hKn, L1233.star_mono (le_inf hH.hyp.normalizes hTH), hBM,
     not_le_star_M hKH hQM hIs.2.1,
-    star_mono (le_inf (F126.L1_le_L.trans Subgroup.le_normalizer) hL1H),
+    L1233.star_mono (le_inf (F126.L1_le_L.trans Subgroup.le_normalizer) hL1H),
     P31A.isSolvable_star (P31A.isSolvable_L1 h1222 F hH),
     S126P31.star_le_normalizer_star hL1H hTH (S126L19b.T_le_normalizer_L1 h1222 hH),
-    star_mono inf_le_left, ⟨r, hr, S, hSL, hSe, hS9, hSinv⟩⟩
+    L1233.star_mono inf_le_left, ⟨r, hr, S, hSL, hSe, hS9, hSinv⟩⟩
   exact threeRankLE2_of_noThree fun hA hB hC hAB hAC hBC hi hi' =>
     S126P31.false_of_three hH (pCoreOf_ne_bot h) hA hB hC hAB hAC hBC hi hi'
 

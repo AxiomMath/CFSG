@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GroupTheory.PCore.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -12,30 +14,6 @@ open Subgroup
 
 section QuotA
 variable {G : Type*} [Group G]
-
-theorem odd_card_oddCore_s27 [Finite G] : Odd (Nat.card (CFSG.oddCore G)) := by
-  have h2 : CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-    simp only [CFSG.oddCore, CFSG.pPrimeCore, Nat.coprime_two_left]
-  rw [h2]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := G))
-
-theorem le_oddCore_of_normal_odd {N : Subgroup G} (hN : N.Normal) (hodd : Odd (Nat.card N)) :
-    N ≤ CFSG.oddCore G :=
-  le_sSup ⟨hN, hodd⟩
-
-theorem card_comap_of_surjective_s27 {X Y : Type*} [Group X] [Group Y] [Finite X] {f : X →* Y}
-    (hf : Function.Surjective f) (L : Subgroup Y) :
-    Nat.card (L.comap f) = Nat.card f.ker * Nat.card L := by
-  have : Finite Y := Finite.of_surjective f hf
-  have h1 := card_mul_index (L.comap f)
-  rw [index_comap_of_surjective L hf] at h1
-  have h2 := card_mul_index L
-  have h3 : Nat.card X = Nat.card f.ker * Nat.card Y := by
-    rw [card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv, mul_comm]
-  have hidx : L.index ≠ 0 := index_ne_zero_of_finite
-  rw [h3, ← h2] at h1
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hidx) (by rw [h1]; ring)
 
 theorem perfect_odd_image_trivial [Finite G] {P : Subgroup G} (hP : ⁅P, P⁆ = P) {H : Type*}
     [Group H] (f : G →* H) (hodd : Odd (Nat.card (P.map f))) : P ≤ f.ker := by
@@ -48,24 +26,6 @@ theorem perfect_odd_image_trivial [Finite G] {P : Subgroup G} (hP : ⁅P, P⁆ =
     rw [not_subsingleton_iff_nontrivial] at h
     exact Group.IsPerfect.not_isSolvable (P.map f) hsolv
   exact (Subgroup.map_eq_bot_iff P).mp (Subgroup.eq_bot_of_subsingleton _)
-
-theorem oddCore_quotient_bot [Finite G] : CFSG.oddCore (G ⧸ CFSG.oddCore G) = ⊥ := by
-  set N := CFSG.oddCore G with hN
-  set K := CFSG.oddCore (G ⧸ N) with hK
-  have hsurj : Function.Surjective (QuotientGroup.mk' N) := QuotientGroup.mk'_surjective N
-  have hKnormal : K.Normal := CFSG.oddCore_normal _
-  have hcomapNormal : (K.comap (QuotientGroup.mk' N)).Normal := hKnormal.comap _
-  have hcard := card_comap_of_surjective_s27 hsurj K
-  have hodd : Odd (Nat.card (K.comap (QuotientGroup.mk' N))) := by
-    rw [hcard, QuotientGroup.ker_mk']
-    exact (odd_card_oddCore_s27 (G := G)).mul (odd_card_oddCore_s27 (G := G ⧸ N))
-  have hle : K.comap (QuotientGroup.mk' N) ≤ N := le_oddCore_of_normal_odd hcomapNormal hodd
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  have hg : g ∈ N := hle hx
-  rw [Subgroup.mem_bot]
-  exact (QuotientGroup.eq_one_iff g).mpr hg
 
 theorem exists_two_part_lift {H : Type*} [Group H] [Finite G] (f : G →* H) (c : G)
     (h2 : ∃ n : ℕ, orderOf (f c) = 2 ^ n) :
@@ -93,10 +53,6 @@ theorem exists_two_part_lift {H : Type*} [Group H] [Finite G] (f : G →* H) (c 
     obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     exact ⟨b, hb⟩
 
-theorem rangeEquiv_of_ker_eq {B C₁ C₂ : Type*} [Group B] [Group C₁] [Group C₂] (f₁ : B →* C₁)
-    (f₂ : B →* C₂) (h : f₁.ker = f₂.ker) : Nonempty (f₁.range ≃* f₂.range) :=
-  ⟨(QuotientGroup.quotientKerEquivRange f₁).symm.trans
-    ((QuotientGroup.quotientMulEquivOfEq h).trans (QuotientGroup.quotientKerEquivRange f₂))⟩
 end QuotA
 
 section
@@ -209,7 +165,7 @@ theorem exists_odd_pow_mem_of_mem_ker_qPi {x : M} (hx : x ∈ (qPi K).ker) :
   have hx' := (mem_ker_qPi K).1 hx
   have hdvd : orderOf (QuotientGroup.mk x : M ⧸ K) ∣ Nat.card (CFSG.oddCore (M ⧸ K)) :=
     Subgroup.orderOf_dvd_natCard _ hx'
-  refine ⟨orderOf (QuotientGroup.mk x : M ⧸ K), Odd.of_dvd_nat odd_card_oddCore_s27 hdvd, ?_⟩
+  refine ⟨orderOf (QuotientGroup.mk x : M ⧸ K), Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore hdvd, ?_⟩
   rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
   exact pow_orderOf_eq_one _
 
@@ -239,7 +195,7 @@ theorem card_ker_qPi :
 
 theorem oddCore_qPi_bot :
     CFSG.oddCore ((M ⧸ K) ⧸ CFSG.oddCore (M ⧸ K)) = ⊥ :=
-  oddCore_quotient_bot
+  SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
 
 theorem exists_pre_centralizer_qPi {t : M} (ht2 : t * t ∈ K) (ht : t ∉ (qPi K).ker)
     {y : (M ⧸ K) ⧸ CFSG.oddCore (M ⧸ K)} (hy : y ∈ centralizer ({qPi K t} : Set _)) :
@@ -250,7 +206,7 @@ theorem exists_pre_centralizer_qPi {t : M} (ht2 : t * t ∈ K) (ht : t ∉ (qPi 
   have hne : (QuotientGroup.mk t : M ⧸ K) ≠ 1 := fun h =>
     ht (le_ker_qPi K ((QuotientGroup.eq_one_iff t).1 h))
   have hord : orderOf (QuotientGroup.mk t : M ⧸ K) = 2 := orderOf_eq_prime hsq hne
-  have hcen := centralizer_map_of_odd (CFSG.oddCore (M ⧸ K)) odd_card_oddCore_s27 hord
+  have hcen := centralizer_map_of_odd (CFSG.oddCore (M ⧸ K)) GH74.GLS.SP.Local.zstar_odd_card_oddCore hord
   have hy' : y ∈ centralizer ({(QuotientGroup.mk (QuotientGroup.mk t : M ⧸ K) :
       (M ⧸ K) ⧸ CFSG.oddCore (M ⧸ K))} : Set _) := hy
   rw [hcen] at hy'

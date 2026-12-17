@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.SzN18Case
 public import CFSG.Quasithin.Background.C2Six
 public import CFSG.LieType.SteinbergBRUnitaryThreePerfect
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -51,29 +53,6 @@ theorem mem_of_orderOf_three [Finite G] {K R : Subgroup G}
   rw [← h1]
   exact K.pow_mem hj _
 
-theorem pCoreOf_le_sup [Finite G] {K R : Subgroup G}
-    (hRK : R ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ R) :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans le_sup_left)
-    ((sup_le Subgroup.le_normalizer hRK).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
-
-theorem charTwo_sup [Finite G] {K R : Subgroup G} (hRK : R ≤ Subgroup.normalizer (K : Set G))
-    (hR : IsPGroup 2 R) (hK : CharTwo K) : CharTwo (K ⊔ R) :=
-  CFSG.QuasithinUnique.CharTwo.sup_of_le_normalizer hK hR hRK
-
-theorem isNilpotent_subgroupOf {Y : Type*} [Group Y] (N K : Subgroup Y) [Group.IsNilpotent ↥N] :
-    Group.IsNilpotent ↥(N.subgroupOf K) := by
-  let ι : ↥(N.subgroupOf K) →* ↥N :=
-    { toFun := fun x => ⟨((x : ↥K) : Y), Subgroup.mem_subgroupOf.mp x.2⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  have hι : Function.Injective ι := fun x y h => by
-    have h1 := congrArg Subtype.val h
-    exact Subtype.ext (Subtype.ext h1)
-  exact Group.nilpotent_of_mulEquiv (MonoidHom.ofInjective hι).symm
-
 theorem three_dvd_card_SL {m : ℕ} (hm : 2 ≤ m) :
     3 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin m) (ZMod 2)) := by
   have : NeZero m := ⟨by omega⟩
@@ -119,7 +98,7 @@ theorem isQuasisimple_of_lt (h331 : Stmt3_3_1) (h129 : ASC129Statement G)
   have hCV : Subgroup.centralizer (V : Set G) ≤ H :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr S.v_mem)
   have hQMv : Q ≤ M ⊓ H := le_inf (inf_le_left.trans S.hTL) (inf_le_right.trans hCV)
-  obtain ⟨R, hR, hQR⟩ := A4.exists_isSylowTwoOf_ge hQMv hQ2
+  obtain ⟨R, hR, hQR⟩ := Loc442Q.exists_sylowTwo_ge hQMv hQ2
   have hR2 : IsPGroup 2 R := hR.2.1
   have hRH : R ≤ H := hR.1.trans inf_le_right
   have hRK : R ≤ Subgroup.normalizer (K : Set G) := hRH.trans hKn
@@ -128,16 +107,16 @@ theorem isQuasisimple_of_lt (h331 : Stmt3_3_1) (h129 : ASC129Statement G)
   have hXH : X ≤ H := sup_le hKH hRH
   have hXN : X ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hRK
   have hKc : CharTwo K := A4.charTwo_of_normal hKH hKn hchar
-  have hXc : CharTwo X := Sec1211Nq.charTwo_sup hRK hR2 hKc
+  have hXc : CharTwo X := zb_charTwo_sup hRK hR2 hKc
   have hKcX : K ∈ cComp X := by
     refine ⟨hK.1, hK.2.1, IsSubnormal.step hKX
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hXN) (IsSubnormal.refl X),
       fun K' hK'K hK'1 hK'p hsub => ?_⟩
     exact hK.2.2.2 K' hK'K hK'1 hK'p
-      (A3.subnormal_trans (A3.subnormal_of_le_of_le hsub hK'K.le hKX) hK.2.2.1)
+      (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_le_of_le hsub hK'K.le hKX) hK.2.2.1)
   have hX1 : pCoreOf 2 X ≠ ⊥ := by
     intro hb
-    have hO := Sec1211Nq.pCoreOf_le_sup hRK
+    have hO := pCoreOf_le_pCoreOf_sup_of_normalizer hRK
     rw [← hXdef, hb, le_bot_iff] at hO
     apply hK.1
     rw [eq_bot_iff]
@@ -221,7 +200,7 @@ theorem isQuasisimple_of_lt (h331 : Stmt3_3_1) (h129 : ASC129Statement G)
   have hFXle : (CFSG.fittingSubgroup (↥X ⧸ CFSG.pCore 2 ↥X)).subgroupOf Kb ≤ Fb := by
     have hn : ((CFSG.fittingSubgroup (↥X ⧸ CFSG.pCore 2 ↥X)).subgroupOf Kb).Normal :=
       CFSG.fittingSubgroup_normal.subgroupOf Kb
-    have hnil := Sec1211Nq.isNilpotent_subgroupOf
+    have hnil := subgroupOf_nilpotent
       (CFSG.fittingSubgroup (↥X ⧸ CFSG.pCore 2 ↥X)) Kb
     rw [hFbdef]
     unfold CFSG.fittingSubgroup
@@ -251,7 +230,7 @@ theorem isQuasisimple_of_lt (h331 : Stmt3_3_1) (h129 : ASC129Statement G)
       simpa using hmm.1
     · obtain ⟨hblk, h3, -⟩ := hLb ⟨0, hr0⟩
       have h3d : 3 ∣ Nat.card ↥(Lb ⟨0, hr0⟩) := by
-        have hc := C2Six.natCard_pCore_quotient_of_isAltType_three h3
+        have hc := Sec77.card_quot_of_isAltType_three h3
         have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
           (CFSG.pCore 2 ↥(Lb ⟨0, hr0⟩))
         rw [hc] at h1
@@ -356,7 +335,7 @@ theorem isQuasisimple_of_lt (h331 : Stmt3_3_1) (h129 : ASC129Statement G)
     exact ⟨a, Subtype.ext (by simpa using ha)⟩
   have : Group.IsNilpotent ↥Lv := hLv2.isNilpotent
   have hbot : Lv = ⊥ :=
-    CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable (Sec1216Lv.lv_perfect L (a₀ * c₀))
+    eq_bot_of_perfect_of_isSolvable (Sec1216Lv.lv_perfect L (a₀ * c₀))
   obtain ⟨a, haW, ha1⟩ := exists_ne_one_W₁ F (by omega)
   have := S.W₁_le_lv haW
   rw [← hLvdef, hbot, Subgroup.mem_bot] at this

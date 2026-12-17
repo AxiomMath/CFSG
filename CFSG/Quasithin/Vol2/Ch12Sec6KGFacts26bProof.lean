@@ -5,6 +5,8 @@ public import Certificates.Certificate7251
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Hat7
 import all Mathlib.GroupTheory.Perm.Cycle.Factors
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,7 +38,7 @@ theorem sign_w : Perm.sign w = -1 := by decide
 theorem cycleType_t0 : HatA7Loc.t0.cycleType = Multiset.replicate 2 2 := by decide
 theorem cycleType_c : HatA7Loc.c.cycleType = Multiset.replicate 1 3 := by decide
 theorem cycleType_d : HatA7Loc.d.cycleType = Multiset.replicate 2 3 := by decide
-theorem card_support_t0 : HatA7Loc.t0.support.card = 4 := by decide
+theorem card_support_t0 : HatA7Loc.t0.supportFinset.card = 4 := by decide
 theorem w_comm : w * HatA7Loc.d = HatA7Loc.d * w := by decide
 theorem jc_inv : jc * HatA7Loc.c * jc⁻¹ = HatA7Loc.c⁻¹ := by decide
 theorem jd_inv : jd * HatA7Loc.d * jd⁻¹ = HatA7Loc.d⁻¹ := by decide
@@ -75,7 +77,7 @@ theorem cycleType_of_pow {p : ℕ} [Fact p.Prime] (σ : A7) (hp : σ ^ p = 1) (h
   refine ⟨_, hct, fun h => h1 (Subtype.ext ?_), ?_⟩
   · rw [Multiset.card_eq_zero, Equiv.Perm.cycleType_eq_zero] at h
     exact h
-  · have h7 := (Finset.card_le_univ (σ : Perm (Fin 7)).support).trans_eq (Fintype.card_fin 7)
+  · have h7 := (Finset.card_le_univ (σ : Perm (Fin 7)).supportFinset).trans_eq (Fintype.card_fin 7)
     rw [← Equiv.Perm.sum_cycleType, hct, Multiset.sum_replicate, smul_eq_mul] at h7
     exact h7
 
@@ -96,7 +98,7 @@ theorem exists_conj_t0 (σ : A7) (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1) :
   have hc : IsConj (t0' : Perm (Fin 7)) (σ : Perm (Fin 7)) := by
     rw [Equiv.Perm.isConj_iff_cycleType_eq, hct, hm2]
     exact cycleType_t0
-  have hsupp : (t0' : Perm (Fin 7)).support.card + 2 ≤ Fintype.card (Fin 7) := by
+  have hsupp : (t0' : Perm (Fin 7)).supportFinset.card + 2 ≤ Fintype.card (Fin 7) := by
     rw [show (t0' : Perm (Fin 7)) = HatA7Loc.t0 from rfl, card_support_t0, Fintype.card_fin]
     norm_num
   obtain ⟨g, hg⟩ := isConj_iff.mp (alternatingGroup.isConj_of hc hsupp)
@@ -216,7 +218,7 @@ theorem card_eq_inf_ker_mul_map {Y : Type} [Group Y] (f : X →* Y) (K : Subgrou
   let g : ↥K →* Y := f.comp K.subtype
   have hrange : g.range = K.map f := by
     ext y
-    simp [g, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [g, Subgroup.mem_map]
   have hker : Nat.card g.ker = Nat.card ↥(K ⊓ f.ker) := by
     have e : g.ker = f.ker.subgroupOf K := by
       ext x
@@ -731,14 +733,6 @@ theorem clause3 (hX : IsHat X (alternatingGroup (Fin 7))) (hc : HatA7Loc.stmt) (
     (∀ x ∈ Subgroup.centralizer (E : Set X), (∃ n : ℕ, x ^ 2 ^ n = 1) → x ∈ A) ∧
     IsPGroup 3 S ∧ Nat.card S = 27 ∧ S ≤ Subgroup.normalizer (A : Set X)
 
-theorem mem_normalizer_of_forall {A : Subgroup X} {g : X} (h1 : ∀ x ∈ A, g * x * g⁻¹ ∈ A)
-    (h2 : ∀ x ∈ A, g⁻¹ * x * g ∈ A) : g ∈ Subgroup.normalizer (A : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
-
 theorem prop4_map (φ : MulAut X) {E : Subgroup X} (h : Prop4 E) :
     Prop4 (E.map φ.toMonoidHom) := by
   obtain ⟨A, S, hA2, hAC, hAmax, hS3, hS27, hSA⟩ := h
@@ -761,19 +755,13 @@ theorem prop4_map (φ : MulAut X) {E : Subgroup X} (h : Prop4 E) :
     have := hAmax _ hx' ⟨n, by rw [← map_pow, hn, map_one]⟩
     exact ⟨_, this, by simp⟩
   · rintro _ ⟨s, hs, rfl⟩
-    refine mem_normalizer_of_forall ?_ ?_
+    refine mem_normalizer_of_conj' ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩
       exact ⟨s * a * s⁻¹, (Subgroup.mem_normalizer_iff.mp (hSA hs) a).mp ha, by simp⟩
     · rintro _ ⟨a, ha, rfl⟩
       refine ⟨s⁻¹ * a * s, ?_, by simp⟩
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ (hSA hs)) a).mp ha
       simpa using this
-
-theorem eq_one_of_two_three {x : X} {n : ℕ} (h2 : x ^ 2 ^ n = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h2
-  have h1' : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hc : Nat.Coprime (2 ^ n) 3 := Nat.Coprime.pow_left n (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hc) h1')
 
 theorem prop4_c [Finite X] (hX : IsHat X (alternatingGroup (Fin 7))) (hc : HatA7Loc.stmt) :
     Prop4 ((Subgroup.zpowers c').comap (proj hX)) := by
@@ -861,7 +849,7 @@ theorem prop4_c [Finite X] (hX : IsHat X (alternatingGroup (Fin 7))) (hc : HatA7
         have := hn
         rw [hx', hcw.mul_pow, hw2, one_mul] at this
         exact this
-      have h4 : w⁻¹ * x = 1 := eq_one_of_two_three h1 (pow_three_center hX hζ)
+      have h4 : w⁻¹ * x = 1 := cube_two_pow_eq_one h1 (pow_three_center hX hζ)
       rw [hx', h4, mul_one]
       exact hwA
   have hc1c : (⟨c1, sign_c1⟩ : A7) * c' = c' * ⟨c1, sign_c1⟩ := Subtype.ext c1_c
@@ -902,18 +890,10 @@ theorem prop4_c [Finite X] (hX : IsHat X (alternatingGroup (Fin 7))) (hc : HatA7
     · refine ⟨1, ?_⟩
       rw [pow_one, conj_pow, hsqA a ha]
       group
-  refine ⟨A₀, S₀, hA2, hAC, hmax, hS3, hS27, fun s hs => mem_normalizer_of_forall
+  refine ⟨A₀, S₀, hA2, hAC, hmax, hS3, hS27, fun s hs => mem_normalizer_of_conj'
     (hconjA s hs) fun a ha => ?_⟩
   have := hconjA s⁻¹ (S₀.inv_mem hs) a ha
   simpa using this
-
-theorem card_hatA7 (hX : IsHat X (alternatingGroup (Fin 7))) : Nat.card X = 7560 := by
-  obtain ⟨e⟩ := hX.2.2
-  have hA7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-    norm_num [Nat.factorial]
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X),
-    Nat.card_congr e.toEquiv, hA7, hX.2.1]
 
 theorem prop4_d [Finite X] (hX : IsHat X (alternatingGroup (Fin 7))) (hc : HatA7Loc.stmt) :
     Prop4 ((Subgroup.zpowers d').comap (proj hX)) := by
@@ -924,7 +904,7 @@ theorem prop4_d [Finite X] (hX : IsHat X (alternatingGroup (Fin 7))) (hc : HatA7
   have hdvd : 3 ^ 3 ∣ Nat.card X := by rw [card_hatA7 hX]; norm_num
   obtain ⟨S, hS⟩ := Sylow.exists_subgroup_card_pow_prime 3 hdvd
   refine ⟨⊥, S, IsPGroup.of_bot, bot_le, fun x hx ⟨n, hn⟩ => ?_, IsPGroup.of_card hS,
-    by rw [hS]; norm_num, fun s _ => mem_normalizer_of_forall (fun y hy => ?_) (fun y hy => ?_)⟩
+    by rw [hS]; norm_num, fun s _ => mem_normalizer_of_conj' (fun y hy => ?_) (fun y hy => ?_)⟩
   · have hxd : (proj hX x : Perm (Fin 7)) * HatA7Loc.d = HatA7Loc.d * proj hX x := by
       have h1 := Subgroup.mem_centralizer_iff.mp hx y₀ hy₀E
       have h2 := congrArg (fun z => ((proj hX z : A7) : Perm (Fin 7))) h1
@@ -935,7 +915,7 @@ theorem prop4_d [Finite X] (hX : IsHat X (alternatingGroup (Fin 7))) (hc : HatA7
       rfl)
     have h1 : proj hX x = 1 := Subtype.ext (hc.2.2 _ (proj hX x).2 hxd h16)
     rw [Subgroup.mem_bot]
-    exact eq_one_of_two_three hn (pow_three_center hX ((proj_eq_one_iff hX x).mp h1))
+    exact cube_two_pow_eq_one hn (pow_three_center hX ((proj_eq_one_iff hX x).mp h1))
   · rw [Subgroup.mem_bot] at hy ⊢
     rw [hy]
     group

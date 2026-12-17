@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableBasi
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatSporadic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatSporadicSix
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableDefs
+import CFSG.Shared.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Shared.Sporadic.ThSchreier.ThSchreierCase
 
 public section
 
@@ -38,7 +40,7 @@ theorem sporadic_rows_co2 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
         SporadicInnerRow .Co2 (Nat.card (D ⧸ center D))) ∧
       (σ ∉ (MulAut.conj : S →* MulAut S).range →
         SporadicOuterRow .Co2 (Nat.card (D ⧸ center D))) := by
-  have h := SeitzReduction.UnitaryPilot.co2_false_of_fixed_component hS hna e hσ hD
+  have h := SeitzReduction.SporadicRefine.false_of_co2_component hS hna e hσ hD
   exact ⟨fun _ => h.elim, fun _ => h.elim⟩
 
 end Co2Row

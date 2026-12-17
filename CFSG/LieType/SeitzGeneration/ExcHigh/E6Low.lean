@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Classes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,12 +65,6 @@ theorem not_dvd_index_E6_of_dvd_sq_sub_one {p q : ℕ} (hp : p.Prime) (hp5 : 5 �
     omega
   · exact one_ne_zero h9
 
-theorem dvd_sq_sub_one_of_orderOf_dvd_two {p q : ℕ} (hq : 1 ≤ q)
-    (h : orderOf ((q : ℕ) : ZMod p) ∣ 2) : p ∣ q ^ 2 - 1 := by
-  have hsq : ((q : ℕ) : ZMod p) ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.1 h
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ hq), Nat.cast_pow,
-    Nat.cast_one, hsq, sub_self]
-
 section Certified
 
 
@@ -98,7 +93,7 @@ theorem seitzExcHighE6_of_orderOf_dvd_two (e : ℕ) (he : e ∣ 2) :
   rintro ⟨d, hv⟩ p hp hp2 hpd hex E hE hc ⟨hin, hF, ⟨hp5, q, hdq, -, hord⟩, hr, hn⟩
   obtain rfl : d = .E6 q := hdq
   refine absurd (normalizesRSubgroup_E6_of_dvd_sq_sub_one q hv hp hp5
-    (dvd_sq_sub_one_of_orderOf_dvd_two ?_ (hord ▸ he)) (IsPGroup.of_card hc) hin) hn
+    (excRest_dvd_sq_sub_one ?_ (hord ▸ he)) (IsPGroup.of_card hc) hin) hn
   rw [PrimePower.card_def]
   exact Nat.one_le_pow _ _ q.prime_p.pos
 

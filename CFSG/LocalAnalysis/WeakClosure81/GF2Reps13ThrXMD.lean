@@ -35,18 +35,7 @@ structure TetraFrame (A X Q : Subgroup (MulAut W)) (a : MulAut W)
   hrkc : rk ↥(c : Subgroup W) = 2
   hrkd : rk ↥(d : Subgroup W) = 2
 
-omit [Finite W] in
-private theorem w16g_mem_supp_zpow_coord {lam : s13IsoComps X → Additive ↥X →+ ZMod 3}
-    (hl : IsCoord X 3 lam) (q : ↥X) (U : s13IsoComps X) :
-    (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers (q : MulAut W)) ↔
-      lam U (Additive.ofMul q) ≠ 0 := by
-  have h1 : (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers (q : MulAut W)) ↔
-      commSub (U : Subgroup W) (Subgroup.zpowers (q : MulAut W)) ≠ ⊥ := by
-    simp only [s13Supp, Set.mem_ofPred_eq, U.2, true_and]
-  rw [h1]
-  exact (coord_ne_zero_iff hl q U).symm
-
-private theorem w16g_exists_zpowers_of_card_three {L : Subgroup (MulAut W)}
+public theorem w16g_exists_zpowers_of_card_three {L : Subgroup (MulAut W)}
     (hL : Nat.card ↥L = 3) : ∃ q : MulAut W, L = Subgroup.zpowers q := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have : IsCyclic ↥L := isCyclic_of_prime_card hL
@@ -179,7 +168,7 @@ theorem w16g_tetra_frame (h : HAb A X Q t 3) (hQ3 : Nat.card ↥Q = 3)
   obtain ⟨a, ha, hov2⟩ := hov
   have hSP : s13Supp X (Q.map (MulAut.conj a).toMonoidHom) =
       (fun U : Subgroup W => U.map a.toMonoidHom) '' s13Supp X Q :=
-    s13Supp_conj (X := X) (L := Q) (g := a) (h.hXA a ha)
+    w16g_s13Supp_conj (X := X) (L := Q) (g := a) (h.hXA a ha)
       (fun x hx => by simpa using h.hXA a⁻¹ (A.inv_mem ha) x hx)
   have he' : (s13Supp X (Q.map (MulAut.conj a).toMonoidHom)).ncard = 3 := by
     rw [hSP, Set.ncard_image_of_injective _ (Subgroup.map_injective a.injective)]

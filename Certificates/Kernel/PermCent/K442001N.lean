@@ -3,7 +3,8 @@ module
 public import Certificates.Data.Kernel.PermCent.P45Twin
 public import CFSG.Certificates.Kernel.PermCent.KGrpOddConjSound
 import Certificates.Kernel.PermCent.ClassCount
-import Certificates.Certificate2012
+import Certificates.Kernel.Sporadic.PSp45.Facts
+meta import CFSG.GH74.KGroups.NativeChecks2
 
 public section
 
@@ -66,7 +67,7 @@ theorem kM2 : decide (cntCentC (elemsC QP45) (cOf (Certificates.OmegaT0.yB ())) 
   decide +kernel
 
 theorem k442001N : n7C = true := by
-  have hQ : ValidSchreier QP45 := Certificates.certificate2012.1.1
+  have hQ : ValidSchreier QP45 := CertificateChecks.KernelSpor.PSp45.facts.1.1
   have h4 := List.mem_filter.1 kN4
   have h5 := List.mem_filter.1 kN5
   have hc := coverC_of_count QP45 hQ _ _ 45 270 kN1 kN2 kN3 (by decide) h4.1 h5.1 h4.2 h5.2

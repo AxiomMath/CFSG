@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22rb
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rc
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,11 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22p22r_commutator_le_self {X : Type*} [Group X] (H : Subgroup X) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 theorem uc22p22r_pgrp2210_holds (D : Data G) (Ch : Choice2011 G) :
     H1930 D → ∀ c : Ctx22b D Ch, ∀ q : ℕ, q.Prime → q ≠ 2 → ∀ Q : Subgroup G,
@@ -32,7 +28,7 @@ theorem uc22p22r_pgrp2210_holds (D : Data G) (Ch : Choice2011 G) :
   set R : Subgroup (Bar2 D.M) := CFSG.pCore q (Bar2 D.M) with hRdef
   have hRn : R.Normal := CFSG.pCore_normal
   have hRq : IsPGroup q ↥R := CFSG.pCore_isPGroup
-  have hQM : Q ≤ D.M := hQ.le.trans (uc22p21c_barPreimage_le _ _)
+  have hQM : Q ≤ D.M := hQ.le.trans (PartTwo.s13_barPreimage_le _ _)
   have hQq : IsPGroup q ↥Q := hQ.isPGroup
   set Q' : Subgroup ↥D.M := Q.subgroupOf D.M with hQ'
   have hQ'q : IsPGroup q ↥Q' := hQq.comap_subtype
@@ -139,8 +135,8 @@ theorem uc22p22r_pgrp2210_holds (D : Data G) (Ch : Choice2011 G) :
     have hP'cl : ⁅⁅P', P'⁆, P'⁆ = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      have hxP' : x ∈ P' := (uc22p22r_commutator_le_self P').trans' (Subgroup.commutator_mono
-        (uc22p22r_commutator_le_self P') le_rfl) hx
+      have hxP' : x ∈ P' := (Subgroup.commutator_le_self P').trans' (Subgroup.commutator_mono
+        (Subgroup.commutator_le_self P') le_rfl) hx
       have hπx : π x ∈ ⁅⁅Ps, Ps⁆, Ps⁆ := by
         have : π x ∈ (⁅⁅P', P'⁆, P'⁆).map π := ⟨x, hx, rfl⟩
         rw [Subgroup.map_commutator, Subgroup.map_commutator, hP'map] at this
@@ -187,7 +183,7 @@ theorem uc22p22r_pgrp2210_holds (D : Data G) (Ch : Choice2011 G) :
         have hxQ : (x : G) ∈ Q := hxQ'
         show (x : G) * (w : G) * (x : G)⁻¹ ∈ Q ⊓ centralizer (c.V : Set G)
         refine ⟨Q.mul_mem (Q.mul_mem hxQ hwW'.1) (Q.inv_mem hxQ), ?_⟩
-        exact (Subgroup.mem_normalizer_iff.1 (uc22p22r_le_normalizer_centralizer c.hVM x.2) _).1 hwW'.2
+        exact (Subgroup.mem_normalizer_iff.1 (le_normalizer_centralizer_of_le_normalizer c.hVM x.2) _).1 hwW'.2
       · rw [map_mul, map_mul, map_inv, hxr, hwy]
         simp
     have hWbne : Wb ≠ ⊥ := by

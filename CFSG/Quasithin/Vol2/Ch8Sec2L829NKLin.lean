@@ -65,7 +65,7 @@ theorem exists_vecMulVec_of_rank_le_one {K : Type*} [Field K] {m n : Type*} [Fin
     ∃ (a : m → K) (φ : n → K), A = Matrix.vecMulVec a φ := by
   classical
   have h1 : Module.finrank K (Submodule.span K (Set.range A.row)) ≤ 1 := by
-    rw [← Matrix.rank_eq_finrank_span_row]; exact h
+    rw [Matrix.finrank_span_range_row]; exact h
   obtain ⟨v, hv⟩ := finrank_le_one_iff.mp h1
   have hrow : ∀ i, ∃ c : K, c • (v : n → K) = A.row i := by
     intro i

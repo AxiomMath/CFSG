@@ -169,16 +169,12 @@ theorem formF_def (v c : ℕ) : formF v c =
     (kd v 6 * (rr c 12 + (rr c 4 + (rr c 8 + rr c 16))) +
     (kd v 8 * (rr c 16 + (rr c 12 + rr c 20)) + kd v 10 * (rr c 20 + rr c 16))))) := rfl
 
-theorem symmetrizedCartan_E6 (i j : Fin Tag.E6.rank) :
-    Tag.E6.symmetrizedCartan i j = Tag.E6.cartan i j := by
-  simp [Tag.symmetrizedCartan, Tag.symmetrizer]
-
 theorem iform_E6 (x y : Fin 6 → ℤ) : iform (τ := .E6) x y =
     2 * (x 0 * y 0 + x 1 * y 1 + x 2 * y 2 + x 3 * y 3 + x 4 * y 4 + x 5 * y 5) -
       (x 0 * y 2 + x 2 * y 0 + x 1 * y 3 + x 3 * y 1 + x 2 * y 3 + x 3 * y 2 + x 3 * y 4 +
         x 4 * y 3 + x 4 * y 5 + x 5 * y 4) := by
   unfold iform
-  simp only [symmetrizedCartan_E6]
+  simp only [TcRes.e6_sym]
   change ∑ i : Fin 6, ∑ j : Fin 6, x i * Tag.cartanE 6 i j * y j = _
   simp only [Fin.sum_univ_six]
   simp [Tag.cartanE]
@@ -343,7 +339,8 @@ theorem recsOK_sound {R : ℕ} {ws : List (List ℕ)} (h : recsOK R ws = true) :
       Bool.rec (motive := fun _ => ℕ) ih (Nat.lor (rkOf PL (codesOf r)) ih) (bitB PL p)) ws
 
 theorem repOK_eq (p : ℕ) (ws : List (List ℕ)) :
-    repOK p ws = forceN (1 <<< 133225 - 1) (fun F => Nat.beq F (repFold p ws)) := rfl
+    repOK p ws = forceN (Nat.sub (Nat.shiftLeft (nat_lit 1) (nat_lit 133225)) (nat_lit 1))
+      (fun F => Nat.beq F (repFold p ws)) := rfl
 
 theorem testBit_plOf {cs : List ℕ} {z : ℕ} (h : (plOf cs).testBit z = true) :
     ∃ c ∈ cs, posOf c = z := by
@@ -407,7 +404,8 @@ theorem repOK_sound {p : ℕ} {ws : List (List ℕ)} (h : repOK p ws = true)
     (hpos : ∀ r ∈ ws, ∀ c ∈ codesOf r, posOf c < 365) {y z : ℕ} (hy : y < 365) (hz : z < 365) :
     ∃ r ∈ ws, (∃ c ∈ codesOf r, posOf c = p) ∧ (∃ c ∈ codesOf r, posOf c = y) ∧
       (∃ c ∈ codesOf r, posOf c = z) := by
-  rw [repOK_eq, forceN_eq, Nat.beq_eq, Nat.one_shiftLeft] at h
+  rw [repOK_eq, forceN_eq, Nat.beq_eq] at h
+  rw [Nat.shiftLeft_eq', Nat.one_shiftLeft, Nat.sub_eq] at h
   have hk : (repFold p ws).testBit (365 * y + z) = true := by
     have e := Nat.testBit_two_pow_sub_one 133225 (365 * y + z)
     rw [h] at e

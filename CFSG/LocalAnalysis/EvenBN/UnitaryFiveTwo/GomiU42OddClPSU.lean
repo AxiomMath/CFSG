@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClPSUInner
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClPSUBar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +55,7 @@ theorem oddU42Shape_PSU : OddU42ShapePSU := by
   have hn : 3 ≤ n := hadm.2.2.1
   have := h.finite
   obtain ⟨hn4, hf1, -⟩ := u42_psu_concrete h hn (MulAut.congr ψ σ)
-    ((u42OrderOf_congr ψ σ).trans hσ) (hJ.congr ψ σ J)
+    ((orderOf_congr ψ σ).trans hσ) (hJ.congr ψ σ J)
   exact ⟨hn4, hf1⟩
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

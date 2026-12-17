@@ -49,7 +49,7 @@ theorem W1s_elemAb (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h0
     hCt u (IsF20.U_le_Pgrp _ _ _ hu)
   have htt : star d d.t * star d d.t = 1 := star_t_mul_self h49 hd
   have hxK : star d d.x₅ ∈ Ks d := star_x5_mem_Ks h49 hd
-  have htW : star d d.t ∈ W0s d := hU0W (mem_sup_right (mem_zpowers _))
+  have htW : star d d.t ∈ W0s d := hU0W (Subgroup.mem_sup_right (mem_zpowers _))
   have hcommV : ∀ a b : ↥d.s56V, a * b = b * a := fun a b => Subtype.ext (h10.comm_V a.2 b.2)
   have hsqV : ∀ a : ↥d.s56V, a * a = 1 := fun a => Subtype.ext (h10.sq_V a.2)
   have hW1K : W1s hz ≤ Ks d := (W1s_le_W0s hz).trans hWK

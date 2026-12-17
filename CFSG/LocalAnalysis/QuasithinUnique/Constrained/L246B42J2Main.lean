@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Perm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Dim
 public import CFSG.LocalAnalysis.SectionRank.SporadicCatalogBase
+import Certificates.Kernel.LocalQT.SV.C4127
 
 public section
 
@@ -51,7 +52,7 @@ theorem j2_frob
   have hy : PRep 315 j2FY (g * x * g⁻¹) := (hg.mul hx).mul hg.inv
   have hxy := hx.mul hy
   have hyx := hy.mul hx
-  have hh := j2_frob_check
+  have hh := KD.LQT.C4127.frob
   simp only [j2FrobOK, Bool.and_eq_true, Bool.not_eq_true'] at hh
   obtain ⟨⟨⟨h5, h1⟩, hc⟩, hrel⟩ := hh
   refine ⟨x, g, hxP, hgP, ?_, ?_, ?_, ?_⟩

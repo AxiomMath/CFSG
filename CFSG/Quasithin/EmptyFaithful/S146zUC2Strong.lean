@@ -24,7 +24,7 @@ theorem card_mul_card_fixV_le (hV : ∀ v : V, v ^ 2 = 1) {Γ L₁ L₂ : Subgro
     (Set.toFinite _) ⟨A, le_rfl, hA1⟩
   have hAmax : Nat.card ↥A * Nat.card ↥(fixV A) ≤ Nat.card ↥B * Nat.card ↥(fixV B) :=
     hmax A ⟨le_rfl, hA1⟩
-  have hBe : IsElemAbelian2 B := B6.isElemAbelian2_mono hA2 hBA
+  have hBe : IsElemAbelian2 B := CGT.PushingUpLit.BHS.isElemAbelian2_mono' hA2 hBA
   have hBoff : IsFFStarOffender Γ B := by
     refine ⟨hBA.trans hAΓ, hB0, hBe, fun B' hB' => ?_⟩
     by_cases hB'0 : B' = ⊥
@@ -32,7 +32,7 @@ theorem card_mul_card_fixV_le (hV : ∀ v : V, v ^ 2 = 1) {Γ L₁ L₂ : Subgro
       rw [B1.card_bot_mul_card_fixV]
       exact hlt.le.trans hAmax
     · exact hmax B' ⟨hB'.trans hBA, hB'0⟩
-  have hBJ : B ≤ L₁ ⊔ L₂ := hΓ ▸ B6.le_ffJ hBoff
+  have hBJ : B ≤ L₁ ⊔ L₂ := hΓ ▸ B19.le_ffJ hBoff
   have := S153M.not_strong_of_twoNat hV h hcomm hBJ hB0 hBe
   omega
 

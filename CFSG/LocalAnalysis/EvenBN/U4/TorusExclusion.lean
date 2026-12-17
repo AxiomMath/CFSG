@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.TorusPrelim
 public import CFSG.LocalAnalysis.EvenBN.U4.LayersTwoCenter
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,8 +14,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_inf mem_normalizer_sup
-  card_sup_mul_card_inf_eq)
 open scoped MatrixGroups
 
 theorem not_dvd_sec3_15 {q : ℕ} (hq : 4 ≤ q) :
@@ -193,15 +195,15 @@ theorem sec3_15 (hS : Setting h L η t Q T) {k₂ : Type} [Field k₂] [Fintype 
     hJM2.trans (hS.sec3_12_two.1.trans inf_le_left)
   have hJR : J ≤ normalizer (miyamotoRG h L η t Q : Set G) := fun j hj => by
     rw [← hS.F2_sup_V2]
-    exact mem_normalizer_sup (hJF2 hj) (hJV hj)
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hJF2 hj) (hJV hj)
   have hJF1 : J ≤ normalizer (miyamotoF1G h L η t : Set G) :=
     hJR.trans hS.normalizer_RG_le_normalizer_F1
   have hJI1 : J ≤ centralizer (miyamotoI1G h L η : Set G) :=
     hJI.trans (centralizer_le (SetLike.coe_subset_coe.2 hS.I1G_le_IG))
   have hJN : J ≤ normalizer (M : Set G) := fun j hj => hHM (mem_inf.2 ⟨hJF1 hj, hJI1 hj⟩)
   have hJW : J ≤ normalizer (𝓦 : Set G) := fun j hj =>
-    mem_normalizer_inf (hJR hj)
-      (mem_normalizer_centralizer (mem_normalizer_of_mem_centralizer' (hJI1 hj)))
+    mem_normalizer_inf_of_mem (hJR hj)
+      (mem_normalizer_centralizer_of_mem (mem_normalizer_of_mem_centralizer' (hJI1 hj)))
   have hJodd : ∀ j ∈ J, Odd (orderOf j) := by
     have hev : Even (2 ^ f) := Nat.even_pow.2 ⟨even_two, by have := hS.two_le; omega⟩
     have hodd : Odd (Nat.card J) := by
@@ -259,7 +261,7 @@ theorem sec3_15 (hS : Setting h L η t Q T) {k₂ : Type} [Field k₂] [Fintype 
     obtain ⟨hxD, hxJ⟩ := mem_inf.1 hx
     exact hJtriv x hxJ fun y hy => hS.commutator_mem_F_of_mem_DG (hD₀D hxD) (hJE hxJ) hy
   have hYcard : Nat.card (miyamotoD0G h L η ⊔ J : Subgroup G) = (2 ^ f + 1) * Nat.card J := by
-    have := card_sup_mul_card_inf_eq hJD₀
+    have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hJD₀
     rwa [hD₀J, card_bot, mul_one, hS.card_normOne] at this
   set d₁' : M := ⟨d₁, hd₁M⟩ with hd₁'
   have hd₁'1 : d₁' ≠ 1 := fun e => hd₁1 (congrArg Subtype.val e)
@@ -276,7 +278,7 @@ theorem sec3_15 (hS : Setting h L η t Q T) {k₂ : Type} [Field k₂] [Fintype 
   have hinner : ∀ y ∈ miyamotoD0G h L η ⊔ J, ∃ τ ∈ T₁, ∀ x ∈ M,
       y * x * y⁻¹ = τ * x * τ⁻¹ := by
     intro y hy
-    obtain ⟨d, hd, j, hj, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hJD₀ hy
+    obtain ⟨d, hd, j, hj, rfl⟩ := exists_mul_of_sup hJD₀ hy
     obtain ⟨τ, hτM, hτd, hτ⟩ := hJinner j hj
     have hdM : d ∈ M := hD₀M hd
     have hdd₁ : d * d₁ = d₁ * d := by
@@ -297,7 +299,7 @@ theorem sec3_15 (hS : Setting h L η t Q T) {k₂ : Type} [Field k₂] [Fintype 
     · exact hB
   obtain ⟨c, hcY, hc1, hcM⟩ :=
     Common.exists_ne_one_mem_centralizer_of_not_dvd hT₁N hYN hinner hdvd
-  obtain ⟨d, hd, j, hj, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hJD₀ hcY
+  obtain ⟨d, hd, j, hj, rfl⟩ := exists_mul_of_sup hJD₀ hcY
   set V := miyamotoF1G h L η t ⊓ centralizer ({d * j} : Set G) with hV
   have hZV : miyamotoZG h L η ≤ V := by
     intro z hz
@@ -308,7 +310,7 @@ theorem sec3_15 (hS : Setting h L η t Q T) {k₂ : Type} [Field k₂] [Fintype 
     rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
   have hMV : M ≤ normalizer (V : Set G) := by
     intro m hm
-    refine mem_normalizer_inf ((hMH.trans inf_le_left) hm) (le_normalizer ?_)
+    refine mem_normalizer_inf_of_mem ((hMH.trans inf_le_left) hm) (le_normalizer ?_)
     rw [mem_centralizer_singleton_iff]
     exact mem_centralizer_iff.1 hcM m hm
   have hV2 : IsPGroup 2 V :=

@@ -9,7 +9,6 @@ public meta import CFSG.Sporadic.Co1Block.IotaData
 public meta import CFSG.Sporadic.Co1Block.IotaBase
 public meta import CFSG.Sporadic.Co1Block.CentCheck
 public meta import CFSG.Sporadic.Schreier.Co1ChainCheck
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import CFSG.Sporadic.Schreier.Co1StabData
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base

@@ -4,6 +4,11 @@ public import CFSG.Goldschmidt.Steps.G53Tools
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.QCoreConjugate
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CyclicSubgroupCharacteristic
 public import CFSG.Goldschmidt.StatementsG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,13 +30,6 @@ structure Hyp54 (p : ℕ) (a : G) (H : Subgroup G) : Prop where
     qCoreOf H p ⊓ Subgroup.centralizer (qCoreOf H p : Set G)
   cyc : IsCyclic (qCoreOf H p ⊓ Subgroup.centralizer (qCoreOf H p : Set G) : Subgroup G)
 
-omit [Finite G] in
-theorem map_conj_centralizer (g : G) (K : Subgroup G) :
-    (Subgroup.centralizer (K : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((K.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [map_centralizer_mulEquiv, Subgroup.coe_map]
-  rfl
-
 theorem Hyp54.conj {p : ℕ} {a : G} {H : Subgroup G} (h : Hyp54 p a H) (g : G) :
     Hyp54 p (g * a * g⁻¹) (H.map (MulAut.conj g).toMonoidHom) := by
   have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
@@ -42,14 +40,14 @@ theorem Hyp54.conj {p : ℕ} {a : G} {H : Subgroup G} (h : Hyp54 p a H) (g : G) 
       Subgroup.centralizer (qCoreOf (H.map (MulAut.conj g).toMonoidHom) p : Set G) =
       (qCoreOf H p ⊓ Subgroup.centralizer (qCoreOf H p : Set G)).map
         (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.map_inf_eq _ _ _ hinj, map_conj_centralizer, hP]
+    rw [Subgroup.map_inf_eq _ _ _ hinj, ggMap_conj_centralizer, hP]
   refine ⟨isCoatom_map_conj g h.coatom, ?_, ?_, ?_, ?_⟩
-  · rw [← map_conj_centralizer_singleton]
+  · rw [← map_centralizer_conj]
     exact Subgroup.map_mono h.centralizer_le
   · rw [hP, ← hfa, ← MonoidHom.map_zpowers, ← Subgroup.map_commutator, Ne,
       Subgroup.map_eq_bot_iff_of_injective _ hinj]
     exact h.comm
-  · rw [hZ, ← map_conj_centralizer_singleton, hP, ← Subgroup.map_inf_eq _ _ _ hinj]
+  · rw [hZ, ← map_centralizer_conj, hP, ← Subgroup.map_inf_eq _ _ _ hinj]
     exact Subgroup.map_mono h.cent
   · rw [hZ]
     have := h.cyc
@@ -60,9 +58,9 @@ theorem Hyp54.conj {p : ℕ} {a : G} {H : Subgroup G} (h : Hyp54 p a H) (g : G) 
 theorem le_normalizer_center (H : Subgroup G) (p : ℕ) :
     H ≤ Subgroup.normalizer ((qCoreOf H p ⊓ Subgroup.centralizer (qCoreOf H p : Set G) :
       Subgroup G) : Set G) := fun _ hh =>
-  mem_normalizer_inf (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) hh)
-    (normalizer_le_normalizer_centralizer_subgroup _
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) hh))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) hh)
+    (normalizer_le_centralizer_normalizer _
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) hh))
 
 theorem normalizer_zpowers_eq (hsimple : IsSimpleGroup G) {p : ℕ} {a : G} {H : Subgroup G}
     (h : Hyp54 p a H) {y : G}
@@ -118,16 +116,16 @@ theorem mem_qCoreOf_of_conj_eq_inv (h37 : S_G37) {M A' H : Subgroup G}
   set D := qCoreOf H p ⊓ M with hDdef
   have hDp : IsPGroup p D := (qCoreOf_isPGroup H p).to_le inf_le_left
   have haD : a ∈ Subgroup.normalizer (D : Set G) :=
-    mem_normalizer_inf (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) haH)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) haH)
       (Subgroup.le_normalizer haM)
   set X := ⁅D, Subgroup.zpowers a⁆ with hXdef
   have hXD : X ≤ D := commutator_zpowers_le_of_mem_normalizer haD
   have hXC : M ⊓ Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (X : Set G) := by
     intro c hc
-    refine mem_normalizer_commutator (mem_normalizer_inf
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) (hCH hc.2))
+    refine mem_normalizer_commutator' (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) (hCH hc.2))
       (Subgroup.le_normalizer hc.1)) ?_
-    rw [← centralizer_zpowers_eq'] at hc
+    rw [← centralizer_zpowers_om] at hc
     exact Subgroup.centralizer_le_normalizer _ hc.2
   have hXa := G53.commutator_le_qCoreOf_of_isPGroup h37 hSS hA' haA ha1
     (hXD.trans inf_le_right) hXC hp hp2 (hDp.to_le hXD)
@@ -161,7 +159,7 @@ theorem zpowers_le_and_isSubnormal {K : Subgroup G} {w : G}
       ((Subgroup.zpowers w).subgroupOf (generalizedFittingSubgroupOf K)).IsSubnormal := by
   have hle : Subgroup.zpowers w ≤ CFSG.fittingSubgroupOf K := Subgroup.zpowers_le.mpr hw
   exact ⟨hle.trans le_sup_left, isSubnormal_subgroupOf_trans hle
-    (isSubnormal_of_nilpotent (CFSG.fittingSubgroupOf_isNilpotent K) _ hle)
+    (isSubnormal_of_nilpotent (OddStandard.HigherRank.YamadaG23.litFit_nilpotent K) _ hle)
     (isSubnormal_subgroupOf_of_isNormalIn (fittingSubgroupOf_isNormalIn_generalizedFitting K))⟩
 
 theorem isPGroup_of_pair (h37 : S_G37) {S : Sylow 2 G} {A : Subgroup G}
@@ -192,9 +190,9 @@ theorem isPGroup_of_pair (h37 : S_G37) {S : Sylow 2 G} {A : Subgroup G}
     exact hp.one_lt.ne hyo
   have hyne : a₁ * y * a₁⁻¹ ≠ y := conj_ne_self_of_conj_eq_inv hp hp2 hyo hyinv
   have hN₁ : H₁ ≤ Subgroup.normalizer (P₁ : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H₁ p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H₁ p)
   have hN₂ : H₂ ≤ Subgroup.normalizer (P₂ : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H₂ p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H₂ p)
   have hZN₁ := le_normalizer_center H₁ p
   have hZN₂ := le_normalizer_center H₂ p
   have hconj : ∀ {e x : G}, x * e = e * x → e * x * e⁻¹ = x := fun h => by
@@ -247,7 +245,7 @@ theorem isPGroup_of_pair (h37 : S_G37) {S : Sylow 2 G} {A : Subgroup G}
       (hyle (Subgroup.mem_zpowers y)).2))
   have ha₂D : a₂ ∈ Subgroup.normalizer
       ((P₂ ⊓ Subgroup.centralizer ({a₁} : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf (hN₂ (hAH₂ ha₂A))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hN₂ (hAH₂ ha₂A))
       (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm))
   obtain ⟨y₁, hy₁D, hy₁o, hy₁inv⟩ :=
     exists_orderOf_eq_conj_eq_inv hp (hP₂p.to_le inf_le_left) ha₂2 ha₂D hD
@@ -269,10 +267,10 @@ theorem isPGroup_of_pair (h37 : S_G37) {S : Sylow 2 G} {A : Subgroup G}
       (isSubnormal_subnormalHull hyF₁ hysn₁)
       (generalizedFitting_inf_centralizer_subnormalHull_le H₁ _)
       ((subnormalHull_le_sup_centralizer hyF₁ hysn₁).trans
-        ((sup_centralizer_le_normalizer _).trans hNy.le)) h₂.coatom (Or.inl hπ)
+        ((primary_centralizer_join_le_normalizer _).trans hNy.le)) h₂.coatom (Or.inl hπ)
       ⟨subnormalHull H₂ (Subgroup.zpowers y₁),
         (subnormalHull_le_sup_centralizer hy₁F₂ hy₁sn₂).trans
-          ((sup_centralizer_le_normalizer _).trans hNy₁.le),
+          ((primary_centralizer_join_le_normalizer _).trans hNy₁.le),
         subnormalHull_le_generalizedFitting hy₁F₂, isSubnormal_subnormalHull hy₁F₂ hy₁sn₂,
         generalizedFitting_inf_centralizer_subnormalHull_le H₂ _⟩).symm
   have hP₁1 : P₁ ≠ ⊥ := fun h => h₁.comm (by rw [← hP₁def, h]; exact Subgroup.commutator_bot_left _)
@@ -301,7 +299,7 @@ theorem G54_of (h28 : S_G28) (h37 : S_G37) : S_G54 := by
   have hAH : A ≤ H := fun x hx =>
     hCH (Subgroup.mem_centralizer_singleton_iff.mpr (hcommA x hx a haA))
   have hAP : A ≤ Subgroup.normalizer (qCoreOf H p : Set G) :=
-    hAH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p))
+    hAH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p))
   have hPodd : Odd (Nat.card (qCoreOf H p)) := by
     obtain ⟨k, hk⟩ := (qCoreOf_isPGroup H p).exists_card_eq
     rw [hk]
@@ -310,7 +308,7 @@ theorem G54_of (h28 : S_G28) (h37 : S_G37) : S_G54 := by
     (by rwa [Subgroup.commutator_comm] at hPa)
   have haD : a ∈ Subgroup.normalizer
       ((qCoreOf H p ⊓ Subgroup.centralizer (A₁ : Set G) : Subgroup G) : Set G) := by
-    refine mem_normalizer_inf (hAP haA) (Subgroup.le_normalizer ?_)
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAP haA) (Subgroup.le_normalizer ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     exact hcommA x (hA₁A hx) a haA

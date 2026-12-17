@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local3
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Base
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,8 +29,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.PartTwo.Sec15 CFSG.RankThree.PartTwo.Sec16
   CFSG.RankThree.PartTwo.Late
 open CFSG.ABGLocalTools (IsSylowOf)
-open CFSG.RankThree.PartTwo.Sec13.Item134SylowBarProof (exists_isSylowOf_le
-  exists_conj_of_isSylowOf)
+open CFSG.RankThree.PartTwo.Sec13.Item134SylowBarProof (exists_conj_of_isSylowOf)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
@@ -71,8 +71,8 @@ theorem commute_of_isPGroup {A R : Subgroup G} (hA3 : ∀ x ∈ A, x ^ 3 = 1)
     (h1617 : ∀ x ∈ Subgroup.normalizer (A : Set G), x ^ 3 = 1 → x ∈ A)
     (hR : IsPGroup 3 R) {x y : G} (hx : x ∈ R) (hy : y ∈ R) (hx3 : x ^ 3 = 1)
     (hy3 : y ^ 3 = 1) : x * y = y * x := by
-  obtain ⟨S, hS, hRS⟩ := exists_isSylowOf_le (le_top : R ≤ ⊤) hR
-  obtain ⟨S', hS', hAS'⟩ := exists_isSylowOf_le (le_top : A ≤ ⊤) hA
+  obtain ⟨S, hS, hRS⟩ := Ronan148D.exists_isSylowOf_ge (le_top : R ≤ ⊤) hR
+  obtain ⟨S', hS', hAS'⟩ := Ronan148D.exists_isSylowOf_ge (le_top : A ≤ ⊤) hA
   obtain ⟨g, -, hSg⟩ := exists_conj_of_isSylowOf hS' hS
   have key : ∀ z ∈ R, z ^ 3 = 1 → g⁻¹ * z * g ∈ A := by
     intro z hz hz3
@@ -98,14 +98,14 @@ theorem zpowers_eq_of_conj_mem_centralizer {A L : Subgroup G} {c : G} (h : Ctx16
     Subgroup.zpowers (g * c * g⁻¹) = Subgroup.zpowers c := by
   have hA : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [h.card_eq]; norm_num)
   have hA3 : ∀ x ∈ A, x ^ 3 = 1 := h.isElemAbelian.2
-  obtain ⟨S, hS, hAS⟩ := exists_isSylowOf_le h.A_le_centralizer hA
+  obtain ⟨S, hS, hAS⟩ := Ronan148D.exists_isSylowOf_ge h.A_le_centralizer hA
   set y := g * c * g⁻¹ with hy
   have hc3 : c ^ 3 = 1 := hA3 c h.mem_A
   have hyord : orderOf y = 3 := by
     rw [hy, show g * c * g⁻¹ = (MulAut.conj g) c from rfl, MulEquiv.orderOf_eq, h.orderOf_eq]
   have hyP : IsPGroup 3 (Subgroup.zpowers y) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hyord, pow_one])
-  obtain ⟨Q, hQ, hyQ⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr hg) hyP
+  obtain ⟨Q, hQ, hyQ⟩ := Ronan148D.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hg) hyP
   obtain ⟨m, hmC, hQm⟩ := exists_conj_of_isSylowOf hS hQ
   have hyS : y ∈ S.map (MulAut.conj m).toMonoidHom := hQm ▸ hyQ (Subgroup.mem_zpowers y)
   obtain ⟨w, hwS, hwy⟩ := hyS
@@ -146,7 +146,7 @@ theorem weaklyClosed_of_steps {A L : Subgroup G} {c : G} (h : Ctx169 G A c L)
   have hc3 : (g * c * g⁻¹) ^ 3 ^ 1 = 1 := by
     rw [pow_one, conj_pow, h.isElemAbelian.2 c h.mem_A, mul_one, mul_inv_cancel]
   exact zpowers_eq_of_conj_mem_centralizer h h1617 h1618
-    (Sec17.Proof175.mem_centralizer_of_mem_normalizer h.orderOf_eq hN hc3)
+    (mem_centralizer_of_mem_normalizer h.orderOf_eq hN hc3)
 
 theorem false_of_noncomm_quot {A L : Subgroup G} {c : G} (h : Ctx169 G A c L)
     (h1617 : ∀ x ∈ Subgroup.normalizer (A : Set G), x ^ 3 = 1 → x ∈ A) {M : Subgroup G}
@@ -235,23 +235,6 @@ theorem normalClosureSub_le_normalClosureIn (M : Subgroup G) (c : G) :
   rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hx
   rw [SetLike.mem_coe, Subgroup.mem_comap]
   exact (Subgroup.zpowers_le.mpr hc) hx
-
-theorem isCyclic_of_open_pRank_le_one {D : Subgroup G} (hD : CFSG.Open.pRank 3 D ≤ 1)
-    (P : Sylow 3 ↥D) : IsCyclic ↥(P : Subgroup ↥D) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact (IsPGroup 3 ↥(P : Subgroup ↥D)) := ⟨P.isPGroup⟩
-  by_contra hnc
-  obtain ⟨E, -, hcard, hel⟩ := CFSG.lemma_4_5_a (p := 3) (by norm_num) hnc
-  set E' : Subgroup G := (E.map (P : Subgroup ↥D).subtype).map D.subtype with hE'
-  have hE'D : E' ≤ D := Subgroup.map_subtype_le _
-  have hE'el : CFSG.Open.IsElemAbelian 3 E' :=
-    CFSG.SectionRank.isElemAbelian_map (CFSG.SectionRank.isElemAbelian_map
-      ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 E).mp hel) _) _
-  have hE'card : Nat.card E' = 3 ^ 2 := by
-    rw [hE', Subgroup.card_map_of_injective D.subtype_injective,
-      Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hcard]
-  have := CFSG.SectionRank.le_pRank (by norm_num) hE'D hE'el hE'card
-  omega
 
 end CFSG.RankThree.PartTwo.Sec16.Proof1622
 

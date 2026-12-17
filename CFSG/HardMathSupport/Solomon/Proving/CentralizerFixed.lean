@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Proving.CentralizerLift
 public import CFSG.HardMathSupport.Solomon.Proving.LowerFixed
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -142,7 +143,7 @@ theorem exists_elemAbelian_centralizer_fixed {G : Type*} [Group G] [Finite G] {p
     rw [hQmap]
     exact sup_le hCC hEC
   have hQp : IsPGroup p (C.subgroupOf X) :=
-    isPGroup_of_pow_eq_one hp (fun x hx => by
+    isPGroup_of_exp hp (fun x hx => by
       simpa using congrArg Subtype.val (hCxpow ⟨x, hx⟩))
   obtain ⟨P, hPE, hPcard, hPc⟩ :=
     exists_elemAbelian_centralizer_lift hp O hO (C.subgroupOf X) hQp (Cbar ⊔ Ebar) hJc hQJ

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -12,21 +14,17 @@ open CFSG.HardMathSupport.Solomon.Coordinator (c25Pre mem_c25Pre c25_mem_normali
   c25_isElemAbelian_sup_zpowers c25_exists_elemAbelian_lift_hom c25_isPGroup_of_elemAbelian
   c25_isElemAbelian_map fixSubgroup mem_fixSubgroup)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf barAut barAut_mk)
-open CFSG.LocalAnalysis.GLTheoremA (pQuotHom map_fixSubgroup_pQuotHom fixSubgroup_normalizerMonoidHom
-  chev_barAut_eq_one_iff_centMod i1431_isElemAbelian_zpowers coprime_card_inf_ker_pQuotHom
+open CFSG.LocalAnalysis.GLTheoremA (pQuotHom map_fixSubgroup_pQuotHom
+  fixSubgroup_normalizerMonoidHom chev_barAut_eq_one_iff_centMod coprime_card_inf_ker_pQuotHom
   chev_coe_normalizerMonoidHom)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem fixSubgroup_one_eq_top {Y : Type} [Group Y] : fixSubgroup (1 : MulAut Y) = ⊤ := by
-  ext y
-  simp [mem_fixSubgroup]
 
 theorem map_fixSubgroup_eq_top {K : Subgroup G} {c : G} (hc : c ∈ Subgroup.normalizer (K : Set G))
     (hcK : CentMod 3 K c) (hc3 : IsPGroup 3 (Subgroup.zpowers c)) :
     (fixSubgroup (K.normalizerMonoidHom ⟨c, hc⟩)).map (pQuotHom 3 K) = ⊤ := by
   rw [map_fixSubgroup_pQuotHom Nat.prime_three hc hc3,
-    (chev_barAut_eq_one_iff_centMod (p := 3) hc).2 hcK, fixSubgroup_one_eq_top]
+    (chev_barAut_eq_one_iff_centMod (p := 3) hc).2 hcK, kdc_fixSubgroup_one]
 
 omit [Finite G] in
 theorem mk_conj_eq {K : Subgroup G} {c : G} (hc : c ∈ Subgroup.normalizer (K : Set G))
@@ -36,26 +34,13 @@ theorem mk_conj_eq {K : Subgroup G} {c : G} (hc : c ∈ Subgroup.normalizer (K :
   rw [(chev_barAut_eq_one_iff_centMod (p := 3) hc).2 hcK, MulAut.one_apply] at h1
   exact h1.symm
 
-omit [Finite G] in
-theorem subgroupOf_map_subtype_eq {K : Subgroup G} (S₁ : Subgroup ↥K) :
-    (S₁.map K.subtype).subgroupOf K = S₁ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf]
-  constructor
-  · intro hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hx
-    have : y = x := Subtype.ext hyx
-    exact this ▸ hy
-  · intro hx
-    exact Subgroup.mem_map.2 ⟨x, hx, rfl⟩
-
 theorem exists_lift_centralized {K : Subgroup G} {c : G} (hc : c ∈ Subgroup.normalizer (K : Set G))
     (hcK : CentMod 3 K c) (hc3 : c ^ 3 = 1) {E : Subgroup (PQuot 3 K)} (hE : IsElemAbelian 3 E) :
     ∃ S : Subgroup G, S ≤ K ∧ S ≤ Subgroup.centralizer ({c} : Set G) ∧ IsElemAbelian 3 S ∧
       Nat.card S = Nat.card E ∧ (S.subgroupOf K).map (pQuotHom 3 K) = E := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hc3' : IsPGroup 3 (Subgroup.zpowers c) :=
-    c25_isPGroup_of_elemAbelian (i1431_isElemAbelian_zpowers hc3)
+    c25_isPGroup_of_elemAbelian (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hc3)
   set F : Subgroup K := fixSubgroup (K.normalizerMonoidHom ⟨c, hc⟩) with hF
   set f : ↥F →* PQuot 3 K := (pQuotHom 3 K).comp F.subtype with hf
   have hsurj : Function.Surjective f := by
@@ -95,7 +80,7 @@ theorem exists_lift_centralized {K : Subgroup G} {c : G} (hc : c ∈ Subgroup.no
     exact (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 h2)).2
   · rw [hS, Subgroup.card_map_of_injective K.subtype_injective, hS₁,
       Subgroup.card_map_of_injective F.subtype_injective, hS'card]
-  · rw [subgroupOf_map_subtype_eq, hS₁, Subgroup.map_map]
+  · rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq, hS₁, Subgroup.map_map]
     exact hS'map
 
 theorem rkY_of_centMod {K B : Subgroup G} (hrk : GLATwoLocalRank 3 ↥(K ⊔ B) ≤ 4)

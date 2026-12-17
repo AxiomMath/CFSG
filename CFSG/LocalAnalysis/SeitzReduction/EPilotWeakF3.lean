@@ -21,7 +21,7 @@ theorem eq_inf_sup_of_le_sup_of_le_normalizer {Λ R M : Subgroup G}
   have hrΛ : r ∈ Λ := by
     have : r * m * m⁻¹ ∈ Λ := mul_mem hx (inv_mem (hMΛ hm))
     simpa using this
-  exact mul_mem (mem_sup_left (mem_inf.2 ⟨hrΛ, hr⟩)) (mem_sup_right hm)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hrΛ, hr⟩)) (Subgroup.mem_sup_right hm)
 
 theorem perfectCore_eq_inf_sup_of_le_sup {C R M : Subgroup G}
     (hMR : M ≤ normalizer (R : Set G)) (hM : ⁅M, M⁆ = M) (hMC : M ≤ C)

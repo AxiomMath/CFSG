@@ -4,28 +4,16 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14SzClassical
 public import CFSG.Quasithin.Vol2.Ch11SecBL2OQ
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UA312
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Quasithin.Vol2.Ch11SecQ9bKGB
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecB
 
 open CFSG.Open CFSG.QuasithinUnique
-
-theorem three_dvd_two_pow_sq_sub_one (n : ℕ) : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-  have h4 : (2 ^ n) ^ 2 = 4 ^ n := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-  rw [h4]
-  simpa using Nat.sub_one_dvd_pow_sub_one 4 n
-
-theorem ordA_one_two_pow_eq {n : ℕ} (hn : 1 ≤ n) : ordA 1 (2 ^ n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  have h : Nat.gcd 2 (2 ^ n - 1) = 1 :=
-    Nat.coprime_two_left.mpr (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
-  unfold ordA
-  rw [show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton, show (1 + 1 : ℕ) = 2 by rfl, h, Nat.div_one]
-
-theorem three_dvd_ordG2 (n : ℕ) : 3 ∣ ordG2 (2 ^ n) := by
-  unfold ordG2
-  exact Dvd.dvd.mul_left (three_dvd_two_pow_sq_sub_one n) _
 
 theorem three_dvd_card_psl {K : Type} [Field K] [Finite K] {m : ℕ} (hm : 2 ≤ m) :
     3 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin m) K) := by
@@ -73,7 +61,7 @@ theorem false_of_alt_of_not_three {X : Type} [Group X] [Finite X] (f : K →* X)
     (hf : Function.Surjective f) {n : ℕ} (hn5 : 5 ≤ n) (hn8 : n ≤ 8)
     (e : X ≃* alternatingGroup (Fin n)) : False := by
   have hc : Nat.card X = n.factorial / 2 := by
-    rw [Nat.card_congr e.toEquiv, card_alt (by omega)]
+    rw [Nat.card_congr e.toEquiv, card_altGroup (by omega)]
   refine false_of_card_le_of_not_three hY hN hQ ψ hψ hYc f hf ?_ ?_ <;> rw [hc]
   · interval_cases n <;> decide
   · interval_cases n <;> decide
@@ -117,7 +105,7 @@ theorem false_of_psl2_of_not_three {X : Type} [Group X] [Finite X] (f : K →* X
     False := by
   have : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 2 p 1 h).2
   refine false_of_simple_of_three_dvd hY hN hQ ψ hψ hY3 f hf ?_
-  have h2 := two_mul_card_isPSL_two (by omega) h
+  have h2 := SecA.C11P9B.two_mul_card_of_isPSL2 (by omega) h
   have h3 : 3 ∣ p * (p ^ 2 - 1) := by
     have e : p * (p ^ 2 - 1) = (p - 1) * p * (p + 1) := by
       have h1 : 1 ≤ p := by omega
@@ -143,7 +131,7 @@ theorem false_of_psl22_of_not_three {X : Type} [Group X] [Finite X] (f : K →* 
     exact h1
   rw [(CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl,
     ordA_one_two_pow_eq hn]
-  exact Dvd.dvd.mul_left (three_dvd_two_pow_sq_sub_one n) _
+  exact Dvd.dvd.mul_left (three_dvd_sq_sub_one n) _
 
 omit hYc in
 theorem false_of_m22_of_not_three (hM : FactMathieuOrders) {X : Type} [Group X] [Finite X]

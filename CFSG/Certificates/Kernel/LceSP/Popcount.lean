@@ -6,6 +6,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -88,12 +89,6 @@ theorem swarMask_eq {b b2 m n : ℕ} (hb : 1 ≤ b) (hb2 : b2 = 2 * b) (hn : n =
     omega
   have e2 : 2 ^ n = (2 ^ (2 * b)) ^ m := by rw [hn, hb2, pow_mul]
   rw [e2, key, Nat.mul_div_cancel_left _ h4, Nat.mul_comm, hb2]
-
-theorem sum_pairs (f : ℕ → ℕ) : ∀ m, ∑ t ∈ range m, (f (2 * t) + f (2 * t + 1)) =
-    ∑ j ∈ range (2 * m), f j
-  | 0 => rfl
-  | m + 1 => by
-    rw [sum_range_succ, sum_pairs f m, Nat.mul_succ, sum_range_succ, sum_range_succ, Nat.add_assoc]
 
 theorem swarStep_rep {b b2 m n : ℕ} (hb : 1 ≤ b) (hb2 : b2 = 2 * b) (hn : n = b2 * m) (x : ℕ) :
     swarStep n b x = ∑ t ∈ range m,

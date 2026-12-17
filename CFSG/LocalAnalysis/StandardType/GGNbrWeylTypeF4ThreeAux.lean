@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGF4AutWeyl
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4
 public import CFSG.LocalAnalysis.StandardType.GGNbrWeylTypeDefs
 public import CFSG.LocalAnalysis.StandardType.GGLargeRowCard
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -18,17 +19,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB Multiplicative
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevalley
 open CFSG.LieType.SeitzGeneration CFSG.RankThree.CentralCover
-
-private theorem ggWTF4_congr_trans {G H I : Type} [Group G] [Group H] [Group I]
-    (f : G ≃* H) (g : H ≃* I) (u : MulAut G) :
-    MulAut.congr (f.trans g) u = MulAut.congr g (MulAut.congr f u) := by
-  ext x
-  simp only [ggMulAut_congr_apply, MulEquiv.trans_apply, MulEquiv.symm_trans_apply]
-
-private theorem ggWTF4_congr_congr_symm {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (f : MulAut H) : MulAut.congr e (MulAut.congr e.symm f) = f := by
-  ext x
-  simp only [ggMulAut_congr_apply, MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
 
 private theorem ggWTF4_induced_eq_automizer
     {p : ℕ} {R : Type} [Group R] {k : ℕ}
@@ -66,16 +56,16 @@ private theorem ggWTF4_induced_eq_automizer
         exact mul_left_cancel (mul_right_cancel (h1.trans hf))
     · obtain ⟨f, rfl⟩ := θ.surjective x
       change ((MulAut.congr θ v) (θ f) : R) = g * (θ f : R) * g⁻¹
-      rw [ggMulAut_congr_apply, MulEquiv.symm_apply_apply, hθ (v f), hθ f]
+      rw [szT_congr_apply, MulEquiv.symm_apply_apply, hθ (v f), hθ f]
       exact (hg f).symm
   · rw [ggAutomizer, Subgroup.closure_le]
     rintro φ ⟨g, -, hgN, hφ⟩
     refine Subgroup.mem_map.mpr ⟨MulAut.congr θ.symm φ, mem_ggTorusInduced.mpr ⟨g, fun f => ?_⟩,
-      ggWTF4_congr_congr_symm θ φ⟩
+      OddStandard.SmallF3.Omega.fk_congr_congr_symm θ φ⟩
     have h1 : (φ (θ f) : R) = g * τ f * g⁻¹ := by
       simpa only [hθ f] using hφ (θ f)
     have h2 : (θ (MulAut.congr θ.symm φ f) : R) = (φ (θ f) : R) := by
-      rw [ggMulAut_congr_apply, MulEquiv.symm_symm]
+      rw [szT_congr_apply, MulEquiv.symm_symm]
       exact congrArg Subtype.val (MulEquiv.apply_symm_apply θ (φ (θ f)))
     rw [← h1, ← h2]
     exact hθ _
@@ -89,7 +79,7 @@ theorem ggWTF4_coordFrameElt_adjointF4
     Nat.card_congr ((MonoidHom.ofInjective hτ).trans (MulEquiv.subgroupCongr hτE))
   have hk : k = 4 := Nat.pow_right_injective hp.two_le (by
     show p ^ k = p ^ 4
-    rw [← CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod k, hcardτ, hcardE])
+    rw [← SectionRank.OddCover.card_multiplicative_zmod k, hcardτ, hcardE])
   subst hk
   have : Fact p.Prime := ⟨hp⟩
   let L := FiniteField.Extension K 2 2
@@ -166,7 +156,7 @@ theorem ggWTF4_coordFrameElt_adjointF4
       have h1 : Ψ (Φ (CoxeterMatrix.F₄.simple i)) = Φ0 (CoxeterMatrix.F₄.simple i) :=
         Ψ.apply_symm_apply _
       exact congrArg (fun z : ↥(ggAutomizer ⊤ E) => (z : MulAut ↥E)) h1
-    rw [ggWTF4_congr_trans θ e (Φ (CoxeterMatrix.F₄.simple i)), h2]
+    rw [ksMulAut_congr_trans θ e (Φ (CoxeterMatrix.F₄.simple i)), h2]
     exact hΦ0 i
   refine ⟨fun i => (Φ (CoxeterMatrix.F₄.simple i) :
     MulAut (Multiplicative (Fin 4 → ZMod p))), fun i => ?_, Φ, fun i => rfl⟩
@@ -189,7 +179,7 @@ theorem ggWTF4_coordFrameElt_adjointF4
           F4AutWeyl.weylTorusAut L p (simple .F4 i) ((θ.trans e) f) := by
       intro f
       have h := DFunLike.congr_fun (hΦ i) ((θ.trans e) f)
-      rwa [ggMulAut_congr_apply, MulEquiv.symm_apply_apply] at h
+      rwa [szT_congr_apply, MulEquiv.symm_apply_apply] at h
     have h1 : Nat.card {f : Multiplicative (Fin 4 → ZMod p) //
         (Φ (CoxeterMatrix.F₄.simple i) :
           MulAut (Multiplicative (Fin 4 → ZMod p))) f = f} =
@@ -229,7 +219,7 @@ theorem ggWTF4_weylTypeW_F4_three
     GGTorusWeylTypeW 3 4 (TableBF4.RecipeGroup K) (TableBF4.RecipeID K) :=
   ggWTF4_weylTypeW_of_frame (M := CoxeterMatrix.F₄)
     (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, rfl⟩)))))
-    (by rw [l04fFRC_ord_card_coxeterF4]; norm_num) ggWTF4_weylFrameW_F4_three
+    (by rw [OrthF3.ct_oj_card_coxeterF4]; norm_num) ggWTF4_weylFrameW_F4_three
 
 end CFSG.StandardType
 

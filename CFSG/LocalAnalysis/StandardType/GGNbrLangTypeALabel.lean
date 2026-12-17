@@ -12,12 +12,6 @@ namespace NbrLangTypeA
 
 variable {K : Type*} [Group K]
 
-theorem ggMarkingAll_mono {Q Q' : LargeEvenMarkProp K}
-    (hQQ' : ∀ (lab : LargeEvenLabel) (R : Type) [Group R] (I F : Set (MulAut R))
-      (θ : K ⧸ Subgroup.center K ≃* R), Q lab R I F θ → Q' lab R I F θ)
-    (h : GGMarkingAll Q) : GGMarkingAll Q' := fun P hP =>
-  largeEvenMarking_mono (fun lab R _ I F θ hθ => ⟨hθ.1, hQQ' lab R I F θ hθ.2⟩) (h P hP)
-
 theorem ggMarkingAll_of_and {Q₁ Q₂ Q : LargeEvenMarkProp K} (h₁ : GGMarkingAll Q₁)
     (h₂ : GGMarkingAll Q₂)
     (h : ∀ (lab : LargeEvenLabel) (R : Type) [Group R] (I F : Set (MulAut R))

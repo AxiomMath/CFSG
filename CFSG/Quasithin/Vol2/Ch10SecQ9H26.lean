@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H20
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H21
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,20 +10,11 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem le_normalizer_of_conj {U N : Subgroup H} (h : ∀ u ∈ U, ∀ z ∈ N, u * z * u⁻¹ ∈ N) :
-    U ≤ Subgroup.normalizer (N : Set H) := by
-  intro u hu
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨h u hu z, fun hz => ?_⟩
-  have := h u⁻¹ (U.inv_mem hu) _ hz
-  rwa [show u⁻¹ * (u * z * u⁻¹) * u⁻¹⁻¹ = z by group] at this
-
 theorem le_normalizer_inf_centralizer {X S : Subgroup H}
     (hSX : S ≤ Subgroup.normalizer (X : Set H)) :
     X ≤ Subgroup.normalizer ((S ⊓ Subgroup.centralizer (X : Set H) : Subgroup H) : Set H) ∧
       S ≤ Subgroup.normalizer ((S ⊓ Subgroup.centralizer (X : Set H) : Subgroup H) : Set H) := by
-  refine ⟨le_normalizer_of_conj fun x hx a ha => ?_, le_normalizer_of_conj fun s hs a ha => ?_⟩
+  refine ⟨LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx a ha => ?_, LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun s hs a ha => ?_⟩
   · have hxa : x * a = a * x := Subgroup.mem_centralizer_iff.mp ha.2 x hx
     rw [hxa, mul_inv_cancel_right]
     exact ha

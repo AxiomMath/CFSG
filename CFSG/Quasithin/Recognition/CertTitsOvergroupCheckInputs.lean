@@ -1,17 +1,13 @@
 module
 
-public import CFSG.Sporadic.Schreier.TitsStabCheck
 public import CFSG.Sporadic.Schreier.TitsOrbit
 public import CFSG.Quasithin.Recognition.CertMergeTargets
 public import CFSG.Quasithin.Recognition.CertDataTitsOvergroup
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
-public meta import CFSG.Sporadic.Schreier.TitsActionCheck
 public meta import CFSG.Sporadic.Schreier.TitsOrbit
-public meta import CFSG.Sporadic.Schreier.TitsStabCheck
 public meta import CFSG.Certificates.NativeInvariantMerge
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.Schreier.Merge
@@ -19,6 +15,8 @@ public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public meta import CFSG.Quasithin.Recognition.CertMergeTargets
 public meta import CFSG.Quasithin.Recognition.CertDataTitsOvergroup
+public import CFSG.Sporadic.Schreier.TitsStabCheckInputs
+public meta import CFSG.Sporadic.Schreier.TitsStabCheckInputs
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieCorePlane3F4Defs
 public import CFSG.LocalAnalysis.StandardType.GGFamLabelAssembly
 public import CFSG.LocalAnalysis.StandardType.GGFamAssembly
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,7 +35,7 @@ theorem ggLieF4_gamma_eq_model
       (Or.inr rfl) Fr hFrK hbij
   have hperfFix : ⁅S.D.fix, S.D.fix⁆ = S.D.fix := by
     rw [hfix, ← Subgroup.map_commutator,
-      commutator_self_eq_of_commutator_top
+      commutator_self_eq_of_commutator_eq_top
         (CFSG.HardMathSupport.Timmesfeld.CrossChar.commutator_adjointGroup_F4_eq_top K)]
   have hmain : S.D.Γ = S.D.model := by
     have hmodel : S.D.model = S.D.fix.map (MulAut.conj S.D.g0⁻¹).toMonoidHom :=

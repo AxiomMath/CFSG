@@ -16,7 +16,7 @@ theorem unpack_powLK : ∀ (es : List Nat) (x : Nat), U (powLK x es) = es.foldl 
   | [], _ => rfl
   | e :: es, x => by
     have h : powLK x (e :: es) = strictN (powWK x e) (fun y => powLK y es) := rfl
-    rw [List.foldl_cons, h, MatL.strictN_eq, unpack_powLK es, unpack_powWK]
+    rw [List.foldl_cons, h, QMdlK.strictN_q, unpack_powLK es, unpack_powWK]
 
 theorem tgtPK_of {x : Nat} {es : List Nat} (h1 : U x ≠ one) (he : es.foldl pow (U x) = one) :
     tgtPK x es = true := by
@@ -36,7 +36,7 @@ theorem witPK_sound {P : Nat → Nat} {N p m x w : Nat} (h : witPK P N p m x w =
       witYP (U x) (U (P a)) (U (P ai)) (U (P b)) (U (P bi)) m ≠ one ∧
       pow (witYP (U x) (U (P a)) (U (P ai)) (U (P b)) (U (P bi)) m) p = one := by
   unfold witPK at h
-  simp only [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [C690.gcSB, C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨ha, hai, hb, hbi, hia, hib, hy1, hyp⟩ := h
   have hY : U (mulWK (mulWK x (mulWK (mulWK (P (fld16 w 0)) x) (P (fld16 w 1))))
       (powWK (mulWK (mulWK (P (fld16 w 2)) x) (P (fld16 w 3))) m)) =
@@ -59,19 +59,19 @@ theorem closPK_sound {P : Nat → Nat} {N : Nat} {es : List Nat} {p m : Nat} {R 
   unfold closPK at h
   have hall := MatL.allN_iff.1 h
   have hk' := hall k hk
-  rw [MatL.strictB_eq, MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, ht] at hk'
-  simp only [MatL.strictB_eq] at hk'
+  rw [C690.gcSB, C690.gcSB, C690.gcBA, Bool.and_eq_true, ht] at hk'
+  simp only [C690.gcSB] at hk'
   obtain ⟨hA, -⟩ := hk'
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hA
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at hA
   obtain ⟨hr0, hr, hc, hrr, hm⟩ := hA
   have hR := hall (R k) hr
-  rw [MatL.strictB_eq, MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true] at hR
+  rw [C690.gcSB, C690.gcSB, C690.gcBA, Bool.and_eq_true] at hR
   obtain ⟨-, hW⟩ := hR
   have hrr' : R (R k) = R k := Nat.eq_of_beq_eq_true hrr
   have hcond : (Nat.beq (R (R k)) (R k) && Nat.blt 0 (R k)) = true := by
     rw [hrr', Bool.and_eq_true, Nat.blt_eq]
     exact ⟨Nat.beq_refl _, hr0⟩
-  rw [MatL.bAnd_eq, hcond] at hW
+  rw [C690.gcBA, hcond] at hW
   simp only at hW
   refine ⟨R k, C k, hr, hc, ?_, hW⟩
   rw [mul_unpackW, mul_unpackW, Nat.eq_of_beq_eq_true hm]

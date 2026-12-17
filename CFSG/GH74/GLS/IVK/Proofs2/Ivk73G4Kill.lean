@@ -15,7 +15,7 @@ variable {N : Type} [Group N] [Finite N] {L K Q : Subgroup N}
 
 theorem Ivk73Cfg.center_L_eq_bot (h : Ivk73Cfg N L K Q) : center ↥L = ⊥ := by
   have := h.simple
-  exact LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup
+  exact HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
     (exists_noncomm_of_le_isQuasisimple h.K_le h.K_quasi)
 
 theorem Ivk73Cfg.false_of_rank_out

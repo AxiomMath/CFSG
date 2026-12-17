@@ -86,7 +86,7 @@ theorem i301ARow_m3 : I301ARow .m3 := by
   have hζt : TabMThreeA.zetaM hG ∈ centralizer ({t} : Set MGriess) :=
     mem_centralizer_singleton_iff.2 htζ.symm
   have h : GMSLeechCentralizer t := GMSLeechCentralizer.of_isConj gmsLeechCentralizer_xGriess htB
-  obtain ⟨L⟩ := exists_leechSystem co1ModuleUniqueness h
+  obtain ⟨L⟩ := exists_leechSystem CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness h
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co1.nonempty_mulEquiv
   have hrk4 : GLATwoLocalRank 3 NativeSporadic.Co1 ≤ 4 :=
     H1017.i1016Co1Fact_holds NativeSporadic.Co1 ⟨.sporadic .Co1, rfl, ⟨b⟩⟩

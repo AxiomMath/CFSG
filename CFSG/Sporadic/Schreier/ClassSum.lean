@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.ImagePairs
 public import CFSG.Sporadic.Schreier.ClassSpec
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -14,26 +15,9 @@ variable {n : ℕ}
 @[expose] noncomputable def tablePerm (n : ℕ) (T : Table) : Equiv.Perm (Fin n) :=
   Classical.epsilon fun g => Rep n T g
 
-theorem rep_unique {T : Table} {g h : Equiv.Perm (Fin n)} (hg : Rep n T g) (hh : Rep n T h) :
-    g = h := by
-  apply Equiv.ext
-  intro i
-  apply Fin.ext
-  have h1 := hg i.val i.isLt
-  have h2 := hh i.val i.isLt
-  rw [idx_of_lt _ i.isLt] at h1 h2
-  simpa using h1.symm.trans h2
-
 theorem tablePerm_eq {T : Table} {g : Equiv.Perm (Fin n)} (hg : Rep n T g) :
     tablePerm n T = g :=
-  rep_unique (Classical.epsilon_spec (p := fun g => Rep n T g) ⟨g, hg⟩) hg
-
-theorem sum_flatMap {α β : Type*} (f : α → List β) (g : β → ℕ) :
-    ∀ l : List α, ((l.flatMap f).map g).sum = (l.map fun a => ((f a).map g).sum).sum
-  | [] => rfl
-  | a :: l => by
-    rw [List.flatMap_cons, List.map_append, List.sum_append, sum_flatMap f g l, List.map_cons,
-      List.sum_cons]
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (Classical.epsilon_spec (p := fun g => Rep n T g) ⟨g, hg⟩) hg
 
 theorem sum_eq_classSum (H : Subgroup (Equiv.Perm (Fin n))) (p : Equiv.Perm (Fin n) → ℕ)
     (hp : ∀ c ∈ H, ∀ x, p (c * x * c⁻¹) = p x) (XG : List (Equiv.Perm (Fin n)))

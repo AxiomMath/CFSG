@@ -54,7 +54,7 @@ theorem Std20Frame.late_hzK' (d : Std20Frame K K' J S R R' W V z t) : IsUniqueIn
   exact hz'K'
 
 theorem Std20Frame.late_ne_inv (d : Std20Frame K K' J S R R' W V z t) : t ≠ z :=
-  aviol_ne_involution d.late_hΩ d.late_mem_K d.viol
+  AViol.ne_involution_gen d.late_hΩ d.late_mem_K d.viol
 
 private theorem Std20Frame.late_toF (d : Std20Frame K K' J S R R' W V z t) :
     Std20F K K' J S R R' W V z t :=

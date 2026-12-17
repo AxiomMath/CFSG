@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.LRed3Bridge
 public import CFSG.Quasithin.Background.InternalSecReal
 public import CFSG.Quasithin.Background.F918J3
 public import CFSG.CharacterTheory.Wreathed.PrimewisePerfectLift
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -97,7 +98,7 @@ theorem code_m22
   have hs := e.isSimpleGroup
   have hType : B45TypeSpor .M22 ↥(autSec (autSub L' V') ⊤
       ((V' ⊓ fixV (autIH (fsuV1 T V) I H (conjClosure K T))).subgroupOf V')) :=
-    ⟨center_eq_bot_of_isSimpleGroup hs (exists_noncomm_of_isQuasisimple hB4.2.2.1), ⟨e⟩⟩
+    ⟨sd_center_eq_bot_of_simple hs (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hB4.2.2.1), ⟨e⟩⟩
   have hexp : ∀ v : Sec (⊤ : Subgroup ↥V')
       ((V' ⊓ fixV (autIH (fsuV1 T V) I H (conjClosure K T))).subgroupOf V'), v ^ 2 = 1 := by
     intro v

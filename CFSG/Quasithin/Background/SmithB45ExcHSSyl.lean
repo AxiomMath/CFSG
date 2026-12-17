@@ -1,8 +1,10 @@
 module
 
-public import Certificates.Certificate260391
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSPerm
+import Certificates.Kernel.HS3850.UTGlue
+import Certificates.Kernel.LocalQT.SV.C4126
+public import Certificates.Data.SmithB45ExcHSData
 
 public section
 
@@ -11,13 +13,6 @@ namespace CFSG.Quasithin.B45Exc.HS
 open CFSG.Quasithin.B45Exc.Tab CFSG.Quasithin.H.Mathieu CFSG.QuasithinUnique.Setup.X1
   CFSG.QuasithinUnique.Bridge.HSExcl CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
-
-theorem hs_syl_checks :
-    hsUTab.check 4 = true ∧ hsUTab.forallGreedyI (fun _ => false) 6 [] = true ∧
-      hsUTab.forallGreedyI hsPred4 4 [] = true ∧ hsUTab.forallGreedyI hsPred5 5 [] = true ∧
-      hsGenWits.all (genWitOK hsGens hsUTab [hsA0A, hsA1A]) = true ∧
-      hsDimWits.all dimWitOK = true :=
-  Certificates.certificate260391
 
 noncomputable abbrev hsSylPerm (j : ℕ) : Equiv.Perm (Fin 3850) := tp 3850 (hsCentTbl (j + 1))
 
@@ -38,15 +33,15 @@ theorem pRep_hsSylGens :
   intro j hj
   have hj4 : j < 4 := by simpa [hsSylGens] using hj
   interval_cases j
-  · exact pRep_hsSP (hs_perm_check.2.2 1 (by simp))
-  · exact pRep_hsSP (hs_perm_check.2.2 2 (by simp))
-  · exact pRep_hsSP (hs_perm_check.2.2 3 (by simp))
-  · exact pRep_hsSP (hs_perm_check.2.2 4 (by simp))
+  · exact pRep_hsSP (KD.LQT.C4126.perm.2.2 1 (by simp))
+  · exact pRep_hsSP (KD.LQT.C4126.perm.2.2 2 (by simp))
+  · exact pRep_hsSP (KD.LQT.C4126.perm.2.2 3 (by simp))
+  · exact pRep_hsSP (KD.LQT.C4126.perm.2.2 4 (by simp))
 
 theorem hsS_rec :
     ∀ x ∈ hsS, ∃ k < 1024, Rep 3850 hsSylAl[k]! x := by
   rw [hsS_eq]
-  exact sylVerify_mem hs_syl_check hsSylPerm pRep_hsSylGens
+  exact sylVerify_mem KD.LQT.C4126.syl hsSylPerm pRep_hsSylGens
 
 
 theorem hsS_inv {x : Equiv.Perm (Fin 3850)} (hx : x ∈ hsS)
@@ -64,14 +59,14 @@ theorem hsS_inv {x : Equiv.Perm (Fin 3850)} (hx : x ∈ hsS)
     rw [hx, hsUInv, List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getElem?_map,
       List.getElem?_eq_getElem hi, hik, Option.map_some, Option.getD_some]
   refine ⟨i, by rw [hm]; exact hi, ?_⟩
-  have h := InvTab.rep_xs (by norm_num : 0 < 4) hs_syl_checks.1 (i := i) (by rw [hm]; exact hi)
+  have h := InvTab.rep_xs (by norm_num : 0 < 4) CertificateChecks.KernelHS3850.UT.facts.1 (i := i) (by rw [hm]; exact hi)
   rw [hxs] at h
   exact hrep.unique h
 
 theorem hsUFix_eq {i : ℕ} (hi : i < hsUTab.m) :
     (fixFinset (hsUTab.perm i)).card = hsUFix[i]! := by
   have hsz : i < hsUInv.size := hi
-  have h := InvTab.rep_xs (by norm_num : 0 < 4) hs_syl_checks.1 hi
+  have h := InvTab.rep_xs (by norm_num : 0 < 4) CertificateChecks.KernelHS3850.UT.facts.1 hi
   rw [← fixCountA_eq h]
   simp [hsUFix, hsUTab, InvTab.build, hsz]
 
@@ -81,7 +76,7 @@ theorem hs_syl_sound {pred : List ℕ → Bool} {k : ℕ}
     (hcard : Nat.card B = 2 ^ k) :
     ∃ l : List ℕ, hsUTab.IsChain l ∧ pred l = true ∧
       ∀ x, x ∈ B ↔ ∃ s ∈ hsUTab.subprodsI l, x = hsUTab.perm s :=
-  InvTab.forallGreedyI_sound (by norm_num) hs_syl_checks.1 h B hcomm hsq
+  InvTab.forallGreedyI_sound (by norm_num) CertificateChecks.KernelHS3850.UT.facts.1 h B hcomm hsq
     (fun x hx hx1 => hsS_inv (hBS hx) (hsq x hx) hx1) hcard
 
 theorem hs_syl_card_le (B : Subgroup (Equiv.Perm (Fin 3850)))
@@ -107,7 +102,7 @@ theorem hs_syl_card_le (B : Subgroup (Equiv.Perm (Fin 3850)))
   have hB'B : ∀ x ∈ B', x ∈ B := by
     rintro _ ⟨y, -, rfl⟩
     exact y.2
-  obtain ⟨l, -, hl, -⟩ := hs_syl_sound hs_syl_checks.2.1 B' (fun x hx => hBS (hB'B x hx))
+  obtain ⟨l, -, hl, -⟩ := hs_syl_sound CertificateChecks.KernelHS3850.UT.facts.2.1 B' (fun x hx => hBS (hB'B x hx))
     (fun x hx y hy => hcomm x (hB'B x hx) y (hB'B y hy)) (fun x hx => hsq x (hB'B x hx)) hcard
   exact absurd hl (by decide)
 
@@ -124,9 +119,9 @@ theorem hs_gen_of_mem {w : GenWit} (hw : w ∈ hsGenWits)
     ∃ G ∈ hsP, hsP ≤ Subgroup.closure ((B : Set (Equiv.Perm (Fin 3850))) ∪
       (fun y => G * y * G⁻¹) '' (B : Set (Equiv.Perm (Fin 3850)))) := by
   have hok : genWitOK hsGens hsUTab [hsA0A, hsA1A] w = true :=
-    List.all_eq_true.1 hs_syl_checks.2.2.2.2.1 w hw
+    List.all_eq_true.1 CertificateChecks.KernelHS3850.UT.facts.2.2.2.2.1 w hw
   have hreg : RegIn 3850 hsP hsGens := regIn_hsP
-  obtain ⟨G, hG, htgt⟩ := genWitOK_spec (by norm_num) hs_syl_checks.1 hreg hok
+  obtain ⟨G, hG, htgt⟩ := genWitOK_spec (by norm_num) CertificateChecks.KernelHS3850.UT.facts.1 hreg hok
   refine ⟨G, hG, ?_⟩
   have hsub : regSet hsUTab w.basis G ⊆ (B : Set (Equiv.Perm (Fin 3850))) ∪
       (fun y => G * y * G⁻¹) '' (B : Set (Equiv.Perm (Fin 3850))) := by
@@ -153,10 +148,10 @@ theorem hs_dim_of_mem {w : DimWit} (hw : w ∈ hsDimWits) :
       ∃ G ∈ hsP, G * hsUTab.perm w.c = hsUTab.perm w.c * G ∧
         (G * hsUTab.perm w.e * G⁻¹ * hsUTab.perm w.e') ^ 5 = 1 ∧
         G * hsUTab.perm w.e * G⁻¹ * hsUTab.perm w.e' ≠ 1 := by
-  have hok : dimWitOK w = true := List.all_eq_true.1 hs_syl_checks.2.2.2.2.2 w hw
+  have hok : dimWitOK w = true := List.all_eq_true.1 CertificateChecks.KernelHS3850.UT.facts.2.2.2.2.2 w hw
   simp only [dimWitOK, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq] at hok
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hd, hc⟩, he⟩, he'⟩, hfd⟩, hfc⟩, hfe⟩, hfe'⟩, hcomm⟩, hord⟩ := hok
-  have hT := hs_syl_checks.1
+  have hT := CertificateChecks.KernelHS3850.UT.facts.1
   refine ⟨hd, hc, he, he', (by rw [hsUFix_eq hd, hfd]), (by rw [hsUFix_eq hc, hfc]),
     (by rw [hsUFix_eq he]; exact hfe), (by rw [hsUFix_eq he']; exact hfe'), ?_⟩
   have hreg : RegIn 3850 hsP hsGens := regIn_hsP
@@ -176,12 +171,12 @@ theorem hs_syl_four (B : Subgroup (Equiv.Perm (Fin 3850)))
     (∃ x ∈ B, x ≠ 1 ∧ ((fixFinset x).card = 30 ∨ (fixFinset x).card = 46)) ∨
       ∃ G ∈ hsP, hsP ≤ Subgroup.closure ((B : Set (Equiv.Perm (Fin 3850))) ∪
         (fun y => G * y * G⁻¹) '' (B : Set (Equiv.Perm (Fin 3850)))) := by
-  obtain ⟨l, -, hl, hmem⟩ := hs_syl_sound hs_syl_checks.2.2.1 B hBS hcomm hsq hcard
+  obtain ⟨l, -, hl, hmem⟩ := hs_syl_sound CertificateChecks.KernelHS3850.UT.facts.2.2.1 B hBS hcomm hsq hcard
   have hB : ∀ s ∈ hsUTab.subprodsI l, hsUTab.perm s ∈ B := fun s hs => (hmem _).2 ⟨s, hs, rfl⟩
   simp only [hsPred4, Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
     beq_iff_eq, List.all_eq_true, List.contains_iff_mem] at hl
   rcases hl with ⟨s, hs, hsm, hfix⟩ | ⟨w, hw, hbasis⟩
-  · refine Or.inl ⟨hsUTab.perm s, hB s hs, InvTab.perm_ne_one (by norm_num) hs_syl_checks.1 hsm,
+  · refine Or.inl ⟨hsUTab.perm s, hB s hs, InvTab.perm_ne_one (by norm_num) CertificateChecks.KernelHS3850.UT.facts.1 hsm,
       ?_⟩
     rw [hsUFix_eq hsm]
     exact hfix
@@ -196,7 +191,7 @@ theorem hs_syl_five (B : Subgroup (Equiv.Perm (Fin 3850)))
         (fixFinset c).card = 350 ∧ ((fixFinset e).card = 170 ∨ (fixFinset e).card = 30) ∧
         ((fixFinset e').card = 170 ∨ (fixFinset e').card = 30) ∧
         ∃ G ∈ hsP, G * c = c * G ∧ (G * e * G⁻¹ * e') ^ 5 = 1 ∧ G * e * G⁻¹ * e' ≠ 1 := by
-  obtain ⟨l, -, hl, hmem⟩ := hs_syl_sound hs_syl_checks.2.2.2.1 B hBS hcomm hsq hcard
+  obtain ⟨l, -, hl, hmem⟩ := hs_syl_sound CertificateChecks.KernelHS3850.UT.facts.2.2.2.1 B hBS hcomm hsq hcard
   have hB : ∀ s ∈ hsUTab.subprodsI l, hsUTab.perm s ∈ B := fun s hs => (hmem _).2 ⟨s, hs, rfl⟩
   simp only [hsPred5, Bool.and_eq_true, List.any_eq_true, List.all_eq_true,
     List.contains_iff_mem] at hl

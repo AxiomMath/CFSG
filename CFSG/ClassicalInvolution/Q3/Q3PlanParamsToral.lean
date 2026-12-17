@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsComp
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalToral
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -10,8 +11,7 @@ namespace CFSG.ClassicalInvolution.Q3
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.Open (IsSubnormal)
-open CFSG.ClassicalInvolution.ModelFacts
-  (isQuasisimple_componentRootSpan_of_five_le open_isQuasisimple)
+open CFSG.ClassicalInvolution.ModelFacts (isQuasisimple_componentRootSpan_of_five_le)
 open scoped commutatorElement
 
 variable {τ : Tag} {K : Type} [Field K]
@@ -110,7 +110,7 @@ theorem commute_of_mem_inf_rootSpan (hK : ringChar K ≠ 2) (h5 : 5 ≤ Nat.card
     rootSpan_rootCharKernel_le_toralCentralizer a
   have hSn : IsSubnormal (J ⊓ rootSpan τ K (kernelRoots χ)) (rootSpan τ K (kernelRoots χ)) := by
     rw [← hSeq]
-    exact CFSG.ClassicalInvolution.ModelFacts.isSubnormal_inf hJs hSC
+    exact Open.IsSubnormal.inf_of_le hJs hSC
   have hsolv' : Group.IsSolvable ↥(J ⊓ rootSpan τ K (kernelRoots χ)) :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion (inf_le_left))
       (Subgroup.inclusion_injective inf_le_left)
@@ -122,7 +122,7 @@ theorem commute_of_mem_inf_rootSpan (hK : ringChar K ≠ 2) (h5 : 5 ≤ Nat.card
   have hZ : ⨆ i, componentRootSpan K χ i ≤ Subgroup.centralizer ({n} : Set (ModGL τ K)) := by
     refine iSup_le fun i => fun x hx => ?_
     have hq : CFSG.Open.IsQuasisimple (componentRootSpan K χ i) :=
-      open_isQuasisimple (isQuasisimple_componentRootSpan_of_five_le hK h5 χ i)
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_componentRootSpan_of_five_le hK h5 χ i)
     have hle := (hnorm i).1
     have hnormal : rootSpan τ K (kernelRoots χ) ≤
         Subgroup.normalizer (componentRootSpan K χ i : Set (ModGL τ K)) :=

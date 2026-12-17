@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31EBasis
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
 
 public section
 
@@ -69,9 +70,9 @@ theorem exists_basis_change {v w : Fin n → Γ} (hv : EBasis v) (hw : EBasis w)
     congr 1
     funext j
     exact hd j
-  have hPQ : P * Q = 1 := matrix_ext_mulVec fun x => eElt_injective hv (by
+  have hPQ : P * Q = 1 := mat_ext_mulVec fun x => eElt_injective hv (by
     rw [← Matrix.mulVec_mulVec, hPw, hQv, Matrix.one_mulVec])
-  have hQP : Q * P = 1 := matrix_ext_mulVec fun x => eElt_injective hw (by
+  have hQP : Q * P = 1 := mat_ext_mulVec fun x => eElt_injective hw (by
     rw [← Matrix.mulVec_mulVec, hQv, hPw, Matrix.one_mulVec])
   refine ⟨P, Q, hPQ, hQP, fun g hg hg' => ?_⟩
   apply eMat_eq hw ⟨g, hg'⟩

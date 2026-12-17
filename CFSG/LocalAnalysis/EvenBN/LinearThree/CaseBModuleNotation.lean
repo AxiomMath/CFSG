@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBModule
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -104,7 +109,7 @@ theorem commutator_preim_inf_le {q : ℕ} (w : WData d Vi q) {K : Type} [Field K
     have hW₁₂ : W₁ ≤ normalizer (W₂ : Set G) := by
       intro a ha
       refine mem_normalizer_fintype fun b hb => ?_
-      have hab := comm_of_isElemAbelian w.elem (hW₁ ha) (hW ▸ mem_sup_right hb)
+      have hab := RankThreeTheoremC.parity_comm w.elem (hW₁ ha) (hW ▸ Subgroup.mem_sup_right hb)
       rw [hab, mul_inv_cancel_right]
       exact hb
     have hp'W : p' ∈ (W₁ ⊔ W₂ : Subgroup G) := hW ▸ hpW
@@ -125,11 +130,11 @@ theorem commutator_preim_inf_le {q : ℕ} (w : WData d Vi q) {K : Type} [Field K
     have e1 : r'⁻¹ * (a * b) * r' = (r'⁻¹ * a * r') * (r'⁻¹ * b * r') := by group
     rw [e1, hb']
     have hc : (r'⁻¹ * a * r') * b = b * (r'⁻¹ * a * r') :=
-      comm_of_isElemAbelian w.elem (hW₁ ha') (hW ▸ mem_sup_right hb)
+      RankThreeTheoremC.parity_comm w.elem (hW₁ ha') (hW ▸ Subgroup.mem_sup_right hb)
     rw [hc, _root_.mul_inv_rev, show b⁻¹ * a⁻¹ * (b * (r'⁻¹ * a * r')) =
       a⁻¹ * (b⁻¹ * b) * (r'⁻¹ * a * r') by
         rw [show b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ from
-          (comm_of_isElemAbelian w.elem (hW ▸ mem_sup_right (inv_mem hb))
+          (RankThreeTheoremC.parity_comm w.elem (hW ▸ Subgroup.mem_sup_right (inv_mem hb))
             (hW₁ (inv_mem ha)))]
         group, inv_mul_cancel, mul_one]
     exact mul_mem (inv_mem ha) ha'
@@ -142,8 +147,8 @@ theorem commutator_preim_inf_le {q : ℕ} (w : WData d Vi q) {K : Type} [Field K
       hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, hσ₂, inv_mul_cancel])
     have hx : x = σ₂ (πQ x) * ((σ₂ (πQ x))⁻¹ * x) := by group
     have hy : y = σ₂ (πQ y) * ((σ₂ (πQ y))⁻¹ * y) := by group
-    rw [hx, hy, LieType.Steinberg.CentralExt.TorusLift.commutatorElement_mul_central_left (hz x),
-      LieType.Steinberg.CentralExt.TorusLift.commutatorElement_mul_central_right (hz y),
+    rw [hx, hy, commutatorElement_mul_center_left (hz x),
+      commutator_mul_central_right (hz y),
       ← map_commutatorElement]
     exact ⟨_, rfl⟩
   rintro c ⟨hc, hcW⟩
@@ -183,10 +188,6 @@ theorem map_conj_commutator_sup_le {Q R : Subgroup G} {g : G}
     (⁅Q, Q⁆ ⊔ R).map (MulAut.conj g).toMonoidHom ≤ ⁅Q, Q⁆ ⊔ R := by
   rw [Subgroup.map_sup, map_commutator]
   exact sup_le_sup (commutator_mono hQ hQ) hR
-
-theorem mem_normalizer_of_map_le {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ normalizer (H : Set G) :=
-  mem_normalizer_fintype fun x hx => h ⟨x, hx, rfl⟩
 
 omit [Finite G] in
 theorem map_conj_le_of_forall {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
@@ -427,7 +428,7 @@ theorem exists_caseB_notation (hf : 3 ≤ f) (w : WData d Vi (2 ^ f)) {K : Type}
       _ = y * x := by rw [h3, one_mul]
   have hperf : commutator (Matrix.SpecialLinearGroup (Fin 2) K) = ⊤ := by
     obtain ⟨μ, hμ⟩ := exists_unit_ne_one (K := K) (by omega)
-    exact Matrix.SL2.commutator_eq_top μ.ne_zero (sq_ne_one_of_charTwo hμ)
+    exact Matrix.SL2.commutator_eq_top μ.ne_zero (unit_ne_one_sq hμ)
   set PN : Subgroup w.N := σ.range.comap w.projBar
   have hPPN : P = PN.map w.N.subtype := rfl
   have hPNmap : PN.map w.projBar = σ.range :=
@@ -450,7 +451,7 @@ theorem exists_caseB_notation (hf : 3 ≤ f) (w : WData d Vi (2 ^ f)) {K : Type}
       exact (w.projBar_eq_one_iff _).mp this
     have e : p = (c : G) * ((c : G)⁻¹ * p) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (mem_sup_left hcP)) (hWM hcp)
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hcP)) (hWM hcp)
   have hM₂M₁ : M₂.map ct = M₁ := hmapmap M₁
   have hPtle : Pt ≤ M₁ ⊔ M₂ := by
     rw [hPtP]
@@ -557,7 +558,7 @@ theorem exists_caseB_notation (hf : 3 ≤ f) (w : WData d Vi (2 ^ f)) {K : Type}
       rw [hM₁W] at h1
       have e : m = (ℓ B)⁻¹⁻¹ * ((ℓ B)⁻¹ * m) := by group
       rw [e, inv_inv]
-      exact mul_mem (mem_sup_right ⟨B, rfl⟩) (mem_sup_left h1)
+      exact mul_mem (Subgroup.mem_sup_right ⟨B, rfl⟩) (Subgroup.mem_sup_left h1)
   ·
     rw [eq_bot_iff]
     rintro _ ⟨hx, ⟨B, rfl⟩⟩
@@ -579,10 +580,10 @@ theorem exists_caseB_notation (hf : 3 ≤ f) (w : WData d Vi (2 ^ f)) {K : Type}
     refine le_antisymm (sup_le (hM₁P.trans ?_) (hM₂Pt.trans ?_)) fun g hg => ?_
     · intro x hx
       obtain ⟨hxN, hxX⟩ := (mem_preim w _).mp hx
-      exact (mem_preim w _).mpr ⟨hxN, mem_sup_left hxX⟩
+      exact (mem_preim w _).mpr ⟨hxN, Subgroup.mem_sup_left hxX⟩
     · intro x hx
       obtain ⟨hxN, hxX⟩ := (mem_preim w _).mp hx
-      exact (mem_preim w _).mpr ⟨hxN, mem_sup_right hxX⟩
+      exact (mem_preim w _).mpr ⟨hxN, Subgroup.mem_sup_right hxX⟩
     · obtain ⟨hgN, hgX⟩ := (mem_preim w _).mp hg
       rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _ hXY, Set.mem_mul] at hgX
       obtain ⟨_, ⟨B, rfl⟩, y, hy, hxy⟩ := hgX

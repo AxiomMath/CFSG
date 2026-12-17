@@ -10,10 +10,6 @@ open CFSG.Quasithin CFSG.Quasithin.G6
 
 variable {n : ℕ}
 
-theorem perm_inv_apply_self (σ : Equiv.Perm (Fin n)) (x : Fin n) : σ⁻¹ (σ x) = x := by simp
-
-theorem perm_apply_inv_self (σ : Equiv.Perm (Fin n)) (x : Fin n) : σ (σ⁻¹ x) = x := by simp
-
 @[expose] def vcoord (v : ↥(coreMod n)) (i : Fin n) : ZMod 2 :=
   Multiplicative.toAdd (v : PermMod n) i
 
@@ -178,7 +174,7 @@ theorem sum_vcoord_add (hn : Odd n) (v : ↥(coreMod n)) (e : ZMod 2) :
     · exact hsum
   right_inv g := by
     funext q
-    induction q using Quotient.inductionOn' with
+    induction q using Quotient.inductionOn with
     | h x =>
       change descend A _ _ (orbOf A x) = g (orbOf A x)
       simp only [descend_orbOf, vcoord_mkEven, add_assoc, CharTwo.add_self_eq_zero, add_zero]

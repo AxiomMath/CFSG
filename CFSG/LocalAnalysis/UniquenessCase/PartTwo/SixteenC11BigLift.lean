@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Std
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,26 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16c11_big_lift_range_inclusion {H K : Subgroup G} (h : H ≤ K) :
-    (Subgroup.inclusion h).range = H.subgroupOf K := by
-  ext x
-  rw [MonoidHom.mem_range, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨m, rfl⟩
-    exact m.2
-  · intro hx
-    exact ⟨⟨(x : G), hx⟩, Subtype.ext rfl⟩
-
-private theorem s16c11_big_lift_perfect_le_map_derivedSeries {X Y : Type*} [Group X] [Group Y]
-    (ψ : X →* Y) {R : Subgroup Y} (hR : R ≤ ψ.range) (hRp : ⁅R, R⁆ = R) (n : ℕ) :
-    R ≤ (Subgroup.derivedSeries X n).map ψ := by
-  induction n with
-  | zero => rwa [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map]
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ← hRp]
-    exact Subgroup.commutator_mono ih ih
 
 theorem s16c11_le_barSub_centralizer_of_perfect (D : Data G) {V₀ V : Subgroup G}
     (hV : IsElemAbelian 2 V) (h : Hyp125 D V₀ V) (h4 : Nat.card V₀ ≤ 4)
@@ -65,10 +47,10 @@ theorem s16c11_le_barSub_centralizer_of_perfect (D : Data G) {V₀ V : Subgroup 
     (actTil V₀ V hV).comp (Subgroup.inclusion hMS)
   have hπrange : πM.range = Mbar D.M V₀ V hV := by
     change ((actTil V₀ V hV).comp (Subgroup.inclusion hMS)).range = barSub V₀ V hV D.M
-    simp only [barSub, MonoidHom.range_comp, s16c11_big_lift_range_inclusion hMS]
+    simp only [barSub, MonoidHom.range_comp, range_inclusion_eq hMS]
   intro q hq
   have hqder : q ∈ (Subgroup.derivedSeries ↥D.M k).map πM :=
-    s16c11_big_lift_perfect_le_map_derivedSeries πM (by rw [hπrange]; exact hQM) hQ k hq
+    le_map_derivedSeries πM (by rw [hπrange]; exact hQM) hQ k hq
   obtain ⟨m, hm, rfl⟩ := hqder
   have hmker : (m : G) ∈ centralizer (V₀ : Set G) := by
     have hm' := hder_le_ker hm
@@ -145,7 +127,7 @@ theorem s16c11_exists_pGroup_lift (D : Data G) {V₀ V : Subgroup G} (hV : IsEle
       (actTil V₀ V hV).comp (Subgroup.inclusion hBS)
     have hψrange : ψ.range = barSub V₀ V hV B := by
       change ((actTil V₀ V hV).comp (Subgroup.inclusion hBS)).range = barSub V₀ V hV B
-      simp only [barSub, MonoidHom.range_comp, s16c11_big_lift_range_inclusion hBS]
+      simp only [barSub, MonoidHom.range_comp, range_inclusion_eq hBS]
     let φ : ↥B →* ↥E := ψ.codRestrict E fun b => by
       rw [← hbar, ← hψrange]
       exact MonoidHom.mem_range.2 ⟨b, rfl⟩

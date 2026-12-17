@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2NSBL32Defs
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBV
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBC31B
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114Excl
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -25,28 +29,20 @@ structure LHCtx (K LH V : Subgroup G) : Prop where
   card_V : 512 ≤ Nat.card V
   card_s : Nat.card (ModO2 LH) = 168 ∨ Nat.card (ModO2 LH) = 20160
 
-theorem card_psl2_4 {Y : Type} [Group Y] (h : IsPSL 2 2 2 Y) : Nat.card Y = 60 := by
-  rw [C489.card_of_isPSL_two_two h]
-  norm_num
-
-theorem card_psl3 {Y : Type} [Group Y] (h : IsPSL 3 2 1 Y) : Nat.card Y = 168 := by
-  rw [C489.card_of_isPSL_two h]
-  decide
-
 theorem card_psl4 {Y : Type} [Group Y] (h : IsPSL 4 2 1 Y) : Nat.card Y = 20160 := by
   rw [C489.card_of_isPSL_two h]
   decide
 
 theorem isPGroup_of_isE2 {Y : Type} [Group Y] [Finite Y] {k : ℕ} (h : IsE2 k Y) :
     IsPGroup 2 Y :=
-  IsPGroup.iff_card.mpr ⟨k, C489.card_of_isE2 h⟩
+  IsPGroup.iff_card.mpr ⟨k, L4314Row.card_isE2 h⟩
 
 theorem isPGroup_of_special {Y : Type} [Group Y] [Finite Y] {a b : ℕ}
     (h : IsSpecial2Group a b Y) : IsPGroup 2 Y :=
   IsPGroup.iff_card.mpr ⟨a + b, C489.card_of_isSpecial2Group h⟩
 
 theorem isPGroup_of_z4 {Y : Type} [Group Y] [Finite Y] (h : IsZ4Cubed Y) : IsPGroup 2 Y :=
-  IsPGroup.iff_card.mpr ⟨6, by rw [C489.card_of_isZ4Cubed h]; norm_num⟩
+  IsPGroup.iff_card.mpr ⟨6, by rw [card_isZ4Cubed_kz3 h]; norm_num⟩
 
 omit [Finite G] in
 theorem card_V_of_natural {A V : Subgroup G} {N : Subgroup ↥A} {j : ℕ}
@@ -117,24 +113,24 @@ theorem case3_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
   obtain ⟨-, hext | hext | hext⟩ := h
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := card_psl2_4 hQ
+    have hy := L34Br.card_of_isPSL_two hQ
     obtain ⟨e, he⟩ := ratio_I K LH C.le_K C.pgroup_Z N (isPGroup_of_isE2 hN)
     rw [hy] at he
     exact false_of_not_dvd C.card_s he (by norm_num) (by norm_num)
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := C489.card_of_isAlt hQ
-    rw [C489.card_alt6] at hy
+    have hy := A6.L13825.card_of_isAlt hQ
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hy
     obtain ⟨e, he⟩ := ratio_I K LH C.le_K C.pgroup_Z N (isPGroup_of_isE2 hN)
     rw [hy] at he
     exact false_of_not_dvd C.card_s he (by norm_num) (by norm_num)
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := card_psl3 hQ
+    have hy := SBc11.card_of_isPSL_three_two hQ
     rcases C.card_s with hs | hs
     · have hsurv := card_V_le_I K LH V C.le_K C.pgroup_Z C.V_inf C.V_le C.V_pCore N
         (isPGroup_of_isE2 hN) (by rw [hy, hs])
-      rw [C489.card_of_isE2 hN] at hsurv
+      rw [L4314Row.card_isE2 hN] at hsurv
       have h2 : 512 ≤ Nat.card V := C.card_V
       norm_num at hsurv
       omega
@@ -149,14 +145,14 @@ theorem case4_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
   obtain ⟨-, hext | hext | hext⟩ := h
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := card_psl2_4 hQ
+    have hy := L34Br.card_of_isPSL_two hQ
     obtain ⟨e, he⟩ := ratio_D LH N (isPGroup_of_isE2 hN)
     rw [hy] at he
     exact false_of_not_dvd C.card_s he (by norm_num) (by norm_num)
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := C489.card_of_isAlt hQ
-    rw [C489.card_alt7] at hy
+    have hy := A6.L13825.card_of_isAlt hQ
+    rw [card_alt7] at hy
     obtain ⟨e, he⟩ := ratio_D LH N (isPGroup_of_isE2 hN)
     rw [hy] at he
     rcases C.card_s with hs | hs
@@ -167,10 +163,10 @@ theorem case4_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
       exact false_of_lt he (by norm_num)
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := card_psl3 hQ
+    have hy := SBc11.card_of_isPSL_three_two hQ
     rcases C.card_s with hs | hs
     · have hsurv := card_V_le_D C.V_le C.V_pCore N (isPGroup_of_isE2 hN) (by rw [hy, hs])
-      rw [C489.card_of_isE2 hN] at hsurv
+      rw [L4314Row.card_isE2 hN] at hsurv
       have h2 : 512 ≤ Nat.card V := C.card_V
       norm_num at hsurv
       omega
@@ -185,7 +181,7 @@ theorem case5_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
   obtain ⟨-, hext | hext | hext⟩ := h
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := C489.card_of_isHat_alt6 hQ
+    have hy := card_hat_six hQ
     obtain ⟨e, he⟩ := ratio_D LH N (isPGroup_of_isE2 hN)
     rw [hy] at he
     exact false_of_not_dvd C.card_s he (by norm_num) (by norm_num)
@@ -199,16 +195,16 @@ theorem case5_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
       exact false_of_div_pow_two (c := 120) (q := 3) he (by norm_num) (by norm_num)
         (by norm_num) (by norm_num) (by norm_num)
     · have hsurv := card_V_le_D C.V_le C.V_pCore N (isPGroup_of_isE2 hN) (by rw [hy, hs])
-      rw [C489.card_of_isE2 hN] at hsurv
+      rw [L4314Row.card_isE2 hN] at hsurv
       have h2 : 512 ≤ Nat.card V := C.card_V
       norm_num at hsurv
       omega
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := card_psl3 hQ
+    have hy := SBc11.card_of_isPSL_three_two hQ
     rcases C.card_s with hs | hs
     · have hsurv := card_V_le_D C.V_le C.V_pCore N (isPGroup_of_isE2 hN) (by rw [hy, hs])
-      rw [C489.card_of_isE2 hN] at hsurv
+      rw [L4314Row.card_isE2 hN] at hsurv
       have h2 : 512 ≤ Nat.card V := C.card_V
       norm_num at hsurv
       omega
@@ -236,7 +232,7 @@ theorem case6_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
     rw [hcc] at hext
     obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := card_psl3 hQ
+    have hy := SBc11.card_of_isPSL_three_two hQ
     rcases C.card_s with hs | hs
     · have hsurv := card_V_le_center_D C.V_le C.V_pCore C.V_cent N (isPGroup_of_special hN)
         (by rw [hy, hs])
@@ -266,21 +262,21 @@ theorem case7_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
   obtain ⟨-, hext | hext⟩ := h
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := card_psl3 hQ
+    have hy := SBc11.card_of_isPSL_three_two hQ
     obtain ⟨e, he⟩ := ratio_I K LH C.le_K C.pgroup_Z N (isPGroup_of_z4 hN)
     rw [hy] at he
     rcases C.card_s with hs | hs
     · have hsurv := card_V_le_I K LH V C.le_K C.pgroup_Z C.V_inf C.V_le C.V_pCore N
         (isPGroup_of_z4 hN) (by rw [hy, hs])
-      rw [C489.card_of_isZ4Cubed hN] at hsurv
+      rw [card_isZ4Cubed_kz3 hN] at hsurv
       have h2 : 512 ≤ Nat.card V := C.card_V
       omega
     · rw [hs] at he
       exact false_of_lt he (by norm_num)
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := C489.card_of_isAlt hQ
-    rw [C489.card_alt6] at hy
+    have hy := A6.L13825.card_of_isAlt hQ
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hy
     obtain ⟨e, he⟩ := ratio_I K LH C.le_K C.pgroup_Z N (isPGroup_of_isE2 hN)
     rw [hy] at he
     exact false_of_not_dvd C.card_s he (by norm_num) (by norm_num)
@@ -292,7 +288,7 @@ theorem case8_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
   obtain ⟨-, hext⟩ := h
   obtain ⟨N, hNn, hN, hQ⟩ := hext
   have := hNn
-  have hy := C489.card_of_isHat_alt6 hQ
+  have hy := card_hat_six hQ
   obtain ⟨e, he⟩ := ratio_D LH N (isPGroup_of_isE2 hN)
   rw [hy] at he
   exact false_of_not_dvd C.card_s he (by norm_num) (by norm_num)
@@ -304,7 +300,7 @@ theorem case9_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
   obtain ⟨-, hext | hext⟩ := h
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := card_psl3 hQ
+    have hy := SBc11.card_of_isPSL_three_two hQ
     obtain ⟨e, he⟩ := ratio_I K LH C.le_K C.pgroup_Z N (isPGroup_of_special hN)
     rw [hy] at he
     rcases C.card_s with hs | hs
@@ -318,7 +314,7 @@ theorem case9_false (H R M LH V K : Subgroup G) (hcc : conjClosure LH M = LH)
       exact false_of_lt he (by norm_num)
   · obtain ⟨N, hNn, hN, hQ⟩ := hext
     have := hNn
-    have hy := CFSG.Quasithin.SBc11.card_of_isPSU_three_three hQ
+    have hy := Vol2.Ch11.SecA.card_of_isPSU_three hQ
     obtain ⟨e, he⟩ := ratio_I K LH C.le_K C.pgroup_Z N (isPGroup_of_isE2 hN)
     rw [hy] at he
     rcases C.card_s with hs | hs
@@ -345,7 +341,7 @@ theorem notC31_holds : NotC31 := by
   have hmk : m ≤ k := hd.2.2.2.2.1
   have hPSL := hd.2.2.2.2.2.2.1
   have hsum := hd.2.2.2.2.2.2.2
-  have hcc := conjClosure_perfectCore hc
+  have hcc := NoJ4.conjClosure_LH hc
   obtain ⟨-, -, hLK', -, hZ2, hcases⟩ := h31
   have hLK : perfectCore (L ⊓ H) ≤ K := (le_conjClosure _ _).trans hLK'
   have hs : Nat.card (ModO2 (perfectCore (L ⊓ H))) = 168 ∨
@@ -360,7 +356,7 @@ theorem notC31_holds : NotC31 := by
   let C : LHCtx K (perfectCore (L ⊓ H)) ⁅reducedAggregate (L ⊔ T), L⁆ :=
     { le_K := hLK
       pgroup_Z := hZ2
-      V_le := V_le_perfectCore hc
+      V_le := Conf4212.V_le_LH hc
       V_pCore := V_le_pCoreOf hc
       V_cent := V_le_centralizer_pCoreOf hc
       V_inf := V_inf_centerOf hc (V_inf_centralizer hc m k (by omega) hsum)

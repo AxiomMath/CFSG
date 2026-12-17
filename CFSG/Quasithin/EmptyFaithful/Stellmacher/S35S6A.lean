@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ColMod
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35S6T
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35StdA3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,7 +30,7 @@ open S35.C56 S35.C56.Six
 theorem mem_Zv_of_fixed (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false)
     (hl : l ∈ nbrs β) {u : G} (hu : u ∈ Zv l)
     (hfix : ∀ p ∈ stab β ⊓ stab l, p * u * p⁻¹ * u⁻¹ = 1) : u ∈ Zv β := by
-  have hlt : vtype l = true := Std.vtype_nbr_S5 hβ hl
+  have hlt : vtype l = true := S34.cii_vtype_true hβ hl
   obtain ⟨g, hgQ, hgl⟩ := Set.not_subset.mp (Std.Q_not_le hS hβ hl)
   have hgs : g ∈ stab β ⊓ stab l :=
     ⟨pCoreOf_le 2 _ hgQ, Std.Qv_le_stab hS hl hgQ⟩
@@ -79,24 +81,24 @@ theorem false_of_CVQ_index (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = fal
   have horth : IsOrthSec (stab β) (S34.Cb β) (Vn β) := hS.orth β hβ
   have h16 := IsOrthSec.relIndex_eq horth
   have hCn := stab_le_normalizer_CVQ β
-  have hCbn : stab β ≤ Subgroup.normalizer (S34.Cb β : Set G) := S34.bl12_stab_le_normalizer_Cb β
+  have hCbn : stab β ≤ Subgroup.normalizer (S34.Cb β : Set G) := S34.stab_le_normalizer_Cb β
   have hCV : CVQ β ≤ Vn β := inf_le_left
   have hCbV : S34.Cb β ≤ Vn β := inf_le_left
   have hVn : stab β ≤ Subgroup.normalizer (Vn β : Set G) := Std.Vn_normal β
   have hsup : CVQ β ⊔ S34.Cb β = Vn β := by
     have hU : oTwoRes (stab β) ≤ Subgroup.normalizer ((CVQ β ⊔ S34.Cb β : Subgroup G) : Set G) :=
-      (oTwoRes_le _).trans (F1.le_normalizer_sup hCn hCbn)
+      (oTwoRes_le _).trans (A1a.le_normalizer_sup hCn hCbn)
     rcases horth.eq_or_eq_of_oTwoRes le_sup_right (sup_le hCV hCbV) hU with h | h
     · exfalso
       have hle : CVQ β ≤ S34.Cb β := h ▸ le_sup_left
-      have := Subgroup.relIndex_le_of_le_left (L := Vn β) hle (relIndex_ne_zero' _ _)
+      have := Subgroup.relIndex_le_of_le_left (L := Vn β) hle (Stroth.s1_relIndex_ne_zero _ _)
       omega
     · exact h
   have horth' : IsOrthSec (stab β) (CVQ β ⊓ S34.Cb β) (CVQ β) :=
     isModelSec_of_sup_eq horth hCV hCn hsup
   have hel := Std.Vn_isElemAbelian hS β
   have hcomm : ∀ x ∈ CVQ β, ∀ y ∈ CVQ β, x * y = y * x := fun x hx y hy =>
-    F7.isElemAbelian_comm hel (hCV hx) (hCV hy)
+    StandardType.a8nr_comm_of_mem hel (hCV hx) (hCV hy)
   have hsq : ∀ x ∈ CVQ β, x ^ 2 = 1 := fun x hx => isElemAbelian_pow_eq_one hel (hCV hx)
   have hCbL : ∀ c ∈ S34.Cb β, ∀ a ∈ oTwoRes (stab β), ⁅a, c⁆ = 1 := fun c hc a ha =>
     commutatorElement_eq_one_iff_mul_comm.mpr
@@ -111,7 +113,7 @@ theorem false_of_CVQ_index (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = fal
         exact Subgroup.mem_bot.mpr (commutatorElement_eq_one_iff_mul_comm.mpr this.symm))
       horth'
   have hU'n : stab β ≤ Subgroup.normalizer ((⁅CVQ β, oTwoRes (stab β)⁆ : Subgroup G) : Set G) :=
-    Col.le_normalizer_comm hCn (le_normalizer_oTwoRes (stab β))
+    le_normalizer_commutator_of hCn (le_normalizer_oTwoRes (stab β))
   have hU'C : ⁅CVQ β, oTwoRes (stab β)⁆ ≤ CVQ β := by
     rw [Subgroup.commutator_le]
     intro c hc a ha
@@ -131,7 +133,7 @@ theorem false_of_CVQ_index (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = fal
     rw [← h3, Subgroup.relIndex_self] at h16
     omega
   obtain ⟨l, hl, -⟩ := exists_arc hS hβ
-  have hlt : vtype l = true := Std.vtype_nbr_S5 hβ hl
+  have hlt : vtype l = true := S34.cii_vtype_true hβ hl
   have hl' : β ∈ nbrs l := Std.mem_nbrs_symm.mp hl
   have hsyl := sylow_stab_inf_left hS.glob.amalg hl
   have hPp : IsPGroup 2 ↥(stab β ⊓ stab l) := hsyl.2.1

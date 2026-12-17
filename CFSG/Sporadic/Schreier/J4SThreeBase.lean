@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SThreeDataBase
 public import CFSG.Sporadic.Schreier.J4SOuterBase
 public import CFSG.Sporadic.Schreier.J4SInvolutionBase
 public import CFSG.GroupActions.SubgroupStabilizerOuterBound
@@ -76,7 +75,7 @@ theorem card_centralizer_le_of_sylow [Finite G] {H Q N : Subgroup G} {p : ℕ} [
   let P : Sylow p H := Sylow.ofCard (Q.subgroupOf H) hQ'
   have hP : IsPGroup p (Subgroup.zpowers (⟨h, hh⟩ : H)) := IsPGroup.of_card (n := 1)
     (by rw [Nat.card_zpowers, Subgroup.orderOf_mk, ho, pow_one])
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow P hP
+  obtain ⟨g, hg⟩ := Schreier.Tits.exists_conj_mem_sylow P hP
   rw [Sylow.coe_ofCard, Subgroup.mem_subgroupOf] at hg
   set q := (g : G) * h * (g : G)⁻¹ with hqdef
   have hq : q ∈ Q := hg
@@ -190,7 +189,7 @@ theorem isPGroup_pointwise_of_core {N H : Subgroup G} {p : ℕ} [hp : Fact p.Pri
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hker
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.1 hran
   refine IsPGroup.of_card (n := a + b) ?_
-  rw [← card_ker_mul_card_range ρ, ha, hb, pow_add]
+  rw [← Semidihedral.AllPrime.SL2Sections.card_ker_mul_card_range ρ, ha, hb, pow_add]
 
 end Core
 

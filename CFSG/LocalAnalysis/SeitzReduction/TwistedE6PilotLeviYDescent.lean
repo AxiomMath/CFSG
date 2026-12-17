@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviYTwist
 public import CFSG.Timmesfeld.Orders.ClassicalOmega
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -255,13 +256,6 @@ theorem d4_sigma_mul_self (hσσ : ∀ c, σ (σ c) = c) : σ * σ = 1 :=
 omit [Finite K] [CharP K 2] in
 theorem d4_sigma_ne_one {ω : K} (hω : σ ω ≠ ω) : σ ≠ 1 := fun h => hω (by rw [h]; rfl)
 
-theorem d4_mem_commutator_subtype_iff {G : Type*} [Group G] {H : Subgroup G} {g : H} :
-    g ∈ commutator H ↔ (g : G) ∈ ⁅H, H⁆ := by
-  have h : H.subtype g ∈ (commutator H).map H.subtype ↔ g ∈ commutator H :=
-    Subgroup.mem_map_iff_mem H.subtype_injective
-  rw [Subgroup.map_subtype_commutator] at h
-  exact h.symm
-
 omit [CharP K 2] in
 theorem d4_descent_exists (hσσ : ∀ c, σ (σ c) = c) {ω : K} (hω : σ ω ≠ ω) :
     ∃ e : ↥(TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) ⊓ semilinCentralizer (d4Tau σ)) ≃*
@@ -336,7 +330,7 @@ theorem reflect_mem_semilinCentralizer {w : Fin 4 ⊕ Fin 4 → K} (hw : d4Tau �
       conv_lhs => rw [← hw]
       exact CFSG.ComponentClassification.UnbalancedCatalog.polar_semilinear (quadPlus_d4Tau σ) w x
     rw [reflect_apply hQ, reflect_apply hQ, map_sub, LinearMap.map_smulₛₗ, hw, hB,
-      RingEquiv.coe_toRingHom, map_div₀, ← hQ']
+      RingHom.coe_coe, map_div₀, ← hQ']
 
 variable (hσσ : ∀ c, σ (σ c) = c) {ω : K} (hω : σ ω ≠ ω)
 include hσσ hω

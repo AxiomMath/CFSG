@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -42,7 +45,7 @@ theorem card_map_eq_of_pRank_le {H : Type*} [Group H] [Finite H] {p : ℕ} (hp :
     (hAcard : Nat.card A = p ^ (a + b)) (ha : Open.pRank p (A ⊓ f.ker) ≤ a)
     (hb : Open.pRank p (⊤ : Subgroup H) ≤ b) : Nat.card (A.map f) = p ^ b := by
   have : Fact p.Prime := ⟨hp⟩
-  have hK : IsElemAbelian p (f.ker ⊓ A) := isElemAbelian_of_le_of_isElemAbelian hA inf_le_right
+  have hK : IsElemAbelian p (f.ker ⊓ A) := IsElemAbelian.mono hA inf_le_right
   have hM : IsElemAbelian p (A.map f) := elementary_abelian_map p hA f
   obtain ⟨i, hi⟩ := IsPGroup.iff_card.mp
     (fun y => ⟨1, Subtype.ext (by simpa using hK.2 y y.2)⟩ : IsPGroup p ↥(f.ker ⊓ A))
@@ -64,7 +67,7 @@ theorem not_le_range_conj_of_isCyclic {K : Type*} [Group K] [Finite K] {p : ℕ}
     {E : Subgroup (MulAut K)} (hE : IsElemAbelian p E) (hEcard : Nat.card E = p ^ 2) :
     ¬ E ≤ (MulAut.conj : K →* MulAut K).range := by
   intro hle
-  have hinj := mulAut_conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hJ : IsElemAbelian p (E.comap (MulAut.conj : K →* MulAut K)) := by
     refine ⟨isMulCommutative_iff.mpr fun a b => Subtype.ext (hinj ?_), fun x hx => hinj ?_⟩
     · have : IsMulCommutative E := hE.1
@@ -127,7 +130,7 @@ theorem ReducedNongeneration.inf_normalizer_zpowers_le_of_aut
   have hN := (normalizer_le_weakCore p hQR hQ2 (hC.trans (pRank_mono p hp le_sup_right))).trans
     h.weakCore_le
   rintro g ⟨hgL, hgN⟩
-  refine hN (mem_normalizer_sup_zpowers ?_ ?_)
+  refine hN (RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup ?_ ?_)
   · exact Subgroup.mem_sup_left
       ((Subgroup.mem_normalizer_iff.mp hgN t).mp (Subgroup.mem_zpowers t))
   · rw [Subgroup.mem_centralizer_iff.mp hzC g hgL, mul_inv_cancel_right]
@@ -220,7 +223,7 @@ theorem ReducedNongeneration.isCaseTwoGroup_of_not_le_of_aut
   obtain ⟨hsimple, hnonab, hcat, T, hTne, hTcyc⟩ := h.isSimpleGroup_of_isCyclic hX hL (hcyc L hL)
   obtain ⟨A, hAR, hA, hAcard⟩ := pRank_attained p hp (Rb : Subgroup Y)
   rw [h3] at hAcard
-  have hA' := isElemAbelian_subgroupOf hA (Subgroup.normalizer (L : Set Y))
+  have hA' := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hA (Subgroup.normalizer (L : Set Y))
   have hA'card : Nat.card (A.subgroupOf (Subgroup.normalizer (L : Set Y))) = p ^ (1 + 2) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hAR.trans hRL)).toEquiv, hAcard]
   have hker : Open.pRank p (A.subgroupOf (Subgroup.normalizer (L : Set Y)) ⊓

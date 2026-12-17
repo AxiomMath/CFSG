@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.FOC.PSLOuter
 public import CFSG.RankThree.PartOne.FOC.InnerCase
 public import CFSG.RankThree.PartOne.FOC.PSLSemisimple
 public import CFSG.RankThree.PartOne.FOC.Transfer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -25,7 +26,7 @@ theorem fieldInnerT_psl (h2 : PSLTwoOuter) {p n : ℕ} {K : Type} [Field K] [Fin
   intro hLR x β E hxp hβp hβx hβinn hE hxN hxnot hLie
   by_cases hβ : β ∈ innerAut (projectiveSL n K)
   · obtain ⟨b, hb⟩ := hβ
-    have hcen : Subgroup.center (projectiveSL n K) = ⊥ := center_eq_bot_of_nonab hs hnab
+    have hcen : Subgroup.center (projectiveSL n K) = ⊥ := center_eq_bot_of_simple' hs hnab
     obtain ⟨hbp, hfix, hbx⟩ := inner_case hcen hb hβp hβx
     rw [hfix] at hE
     exact hxnot (mem_sup_centralizer_of_component_psl hp hp5 hpK (by omega) hLR hbp hxp hbx hE)

@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.ConstrainedStructure3Aux
 import CFSG.Sporadic.Schreier.PairMcLOut
 public import CFSG.Sporadic.McL.Simple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -16,19 +18,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen
 
 open CFSG.Open Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-private theorem card_center_eq_card_inf_centralizer {G : Type*} [Group G] (H : Subgroup G) :
-    Nat.card (center H) = Nat.card (H ⊓ centralizer (H : Set G) : Subgroup G) := by
-  have h : (center H).map H.subtype = H ⊓ centralizer (H : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, mem_centralizer_iff.mpr fun t ht =>
-        congrArg Subtype.val (mem_center_iff.mp hy ⟨t, ht⟩)⟩
-    · rintro ⟨hxH, hxC⟩
-      exact ⟨⟨x, hxH⟩, mem_center_iff.mpr fun t =>
-        Subtype.ext (mem_centralizer_iff.mp hxC t t.2), rfl⟩
-  rw [← h, card_map_of_injective H.subtype_injective]
 
 theorem threeFourTwoNoneAt_of_normalizer_maximal {p : ℕ} {X : Type*} [Group X]
     (hX : IsSimpleGroup X) (hnab : ∃ a b : X, a * b ≠ b * a) (hout : Group.IsSolvable (Outer X))
@@ -56,7 +45,7 @@ theorem threeFourTwoNoneAt_of_normalizer_maximal {p : ℕ} {X : Type*} [Group X]
       mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_iff.mp hzC g g.2)
     rw [hZ, mem_bot] at h
     exact mem_bot.mpr (congrArg Subtype.val h)
-  obtain ⟨T, hT₀⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT₀⟩ := exists_sylow_inf_normal R K
   obtain ⟨h2, hZ, hsol, hmax⟩ := hTK T
   have h2' : 2 ≤ CFSG.Open.pRank p ((R : Subgroup Y) ⊓ K) := by
     rw [← hT₀]

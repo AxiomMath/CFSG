@@ -1,21 +1,15 @@
 module
 
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
 
-private theorem le_mul_right_of_one_le {x y : ℕ} (hy : 1 ≤ y) : x ≤ x * y :=
-  calc x = x * 1 := (Nat.mul_one x).symm
-    _ ≤ x * y := Nat.mul_le_mul (Nat.le_refl x) hy
-
 private theorem le_mul_left_of_one_le {x y : ℕ} (hy : 1 ≤ y) : x ≤ y * x :=
   calc x = 1 * x := (Nat.one_mul x).symm
     _ ≤ y * x := Nat.mul_le_mul hy (Nat.le_refl x)
-
-private theorem one_le_mul_of_one_le {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) : 1 ≤ a * b :=
-  Nat.le_trans ha (le_mul_right_of_one_le hb)
 
 private theorem le_prod3_of_one_le {a b c : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) :
     a ≤ a * b * c ∧ b ≤ a * b * c ∧ c ≤ a * b * c :=

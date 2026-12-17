@@ -132,7 +132,7 @@ theorem a6plane_hF {P : Sylow 3 G} {M : Subgroup G} {x : G} (hgen : IsGenericPoi
         exact mem_top _
       exact (mem_subgroupOf.mp hf').2
     obtain ⟨n, hnN, hnF₁⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have key : ∀ c ∈ normalizer ((F₁.subgroupOf F : Subgroup ↥F) : Set ↥F), ∀ u ∈ U,
         (c : G) * u * (c : G)⁻¹ ∈ U := by
       intro c hc u hu

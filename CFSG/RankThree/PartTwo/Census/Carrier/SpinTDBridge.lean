@@ -95,7 +95,7 @@ theorem exists_typeTwistedDGroupEquivStatedProj (r : ℕ) (q : PrimePower)
     intro x
     rw [ValidLieTypeIndex.mem_fixedField, iterateFrobenius_def,
       ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.twistedD (m + 1) q, hv⟩
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.twistedD (m + 1) q, hv⟩
   obtain ⟨ω, hω, hθω⟩ := exists_twist_root _ _ hS
   have h2 : (2 : ValidLieTypeIndex.Closure ⟨.twistedD (m + 1) q, hv⟩) = 0 :=
     two_eq_zero_of_charP ((show ValidLieTypeIndex.characteristic ⟨.twistedD (m + 1) q, hv⟩ = q.p
@@ -118,7 +118,7 @@ theorem statedClassicalModel_typeTwistedD_even (r : ℕ) (q : PrimePower)
   obtain ⟨b, c, hbc, ⟨φ⟩⟩ := Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj r q hv hp
   refine ⟨⟨q.prime_p, q.exponent_pos, hr⟩,
     ↥(ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩), inferInstance,
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, ?_, b, c, hbc, ⟨e.trans φ⟩⟩
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, ?_, b, c, hbc, ⟨e.trans φ⟩⟩
   rw [ValidLieTypeIndex.card_fixedField]
   simp [ValidLieTypeIndex.fieldOrder]
 

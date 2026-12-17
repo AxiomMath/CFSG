@@ -1,9 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3ZCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDWedge
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DOrb
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.K3603
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3603
+public import Certificates.Certificate3603
+import CFSG.Shared.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParF2
 
 public noncomputable section
 
@@ -14,24 +18,6 @@ open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer CFSG.RankThree.Native
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.UnitarySix.YamadaD
 open Matrix (mulVec)
 open scoped Matrix
-
-theorem toVec_xor (n a b : ℕ) : toVec n (a ^^^ b) = toVec n a + toVec n b := by
-  funext j
-  simp only [toVec, Nat.testBit_xor, Pi.add_apply, bz_xor]
-
-theorem eq_zero_of_toVec {n v : ℕ} (hv : v < 2 ^ n) (h : toVec n v = 0) : v = 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.zero_testBit]
-  by_cases hj : j < n
-  · have := congrFun h ⟨j, hj⟩
-    simp only [toVec, Pi.zero_apply] at this
-    cases hb : v.testBit j
-    · rfl
-    · rw [hb] at this
-      exact absurd this (by decide)
-  · exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hv (Nat.pow_le_pow_right (by norm_num)
-      (by omega)))
 
 theorem exists_toVec (n : ℕ) (v : Fin n → ZMod 2) : ∃ m < 2 ^ n, toVec n m = v := by
   set f : ℕ → Bool := fun j => if h : j < n then v ⟨j, h⟩ == 1 else false
@@ -66,13 +52,13 @@ theorem coordN_spec : kNP 1 = 0 ∧
     (∀ g ∈ chA1.grp, ∀ j < 5, kNP (wP chK1.gens[j]! * g * (wP chK1.gens[j]!)⁻¹) =
       bmulVec 8 8 (wedgeGensN.getD j #[]) (kNP g)) ∧
     ∀ v < 256, ∃ g ∈ chA1.grp, kNP g = v := by
-  have h0 := coordNGen_check
+  have h0 := CertificateChecks.KernelU6.Sec3.coordNGen_k
   unfold coordNGenCheck at h0
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h0
   obtain ⟨⟨h1, -⟩, h3⟩ := h0
   refine ⟨by rw [← kNA_eq rep_idA]; exact h1, ?_, ?_, ?_, ?_⟩
   · intro g hg w hw
-    obtain ⟨a, hX, h⟩ := coordN_check g hg
+    obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.coordN_k' g hg
     unfold coordNAt at h
     simp only [Bool.and_eq_true, beq_iff_eq] at h
     have := all_O_spec (p := fun s => kNA (compA 693 a s) == (kNA a ^^^ kNA s)) h.1.1 w hw
@@ -80,7 +66,7 @@ theorem coordN_spec : kNP 1 = 0 ∧
     rwa [kNA_eq (rep_compA hX (rep_wA_gens gensOK_chA1 hw)), kNA_eq hX,
       kNA_eq (rep_wA_gens gensOK_chA1 hw)] at this
   · intro g hg
-    obtain ⟨a, hX, h⟩ := coordN_check g hg
+    obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.coordN_k' g hg
     unfold coordNAt at h
     simp only [Bool.and_eq_true, beq_iff_eq] at h
     have h' := h.1.2
@@ -95,7 +81,7 @@ theorem coordN_spec : kNP 1 = 0 ∧
       rw [h5] at h'
       simpa using h'
   · intro g hg j hj
-    obtain ⟨a, hX, h⟩ := coordN_check g hg
+    obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.coordN_k' g hg
     unfold coordNAt at h
     simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
     have hjj := h.2 j hj
@@ -121,7 +107,7 @@ theorem coordN_spec : kNP 1 = 0 ∧
       rw [← he]
       interval_cases i <;> decide
     refine ⟨wP (coordNWit v), wP_mem_of_letters _ fun k hk => (hl k hk).1, ?_⟩
-    rw [← kNA_eq (rep_wA tabs_check _ fun k hk => (hl k hk).2)]
+    rw [← kNA_eq (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ fun k hk => (hl k hk).2)]
     exact h3 v hv
 
 theorem coordW_spec : (∀ g ∈ chA4.grp, ∀ h ∈ chA4.grp, kWP (g * h) = kWP g ^^^ kWP h) ∧
@@ -129,24 +115,24 @@ theorem coordW_spec : (∀ g ∈ chA4.grp, ∀ h ∈ chA4.grp, kWP (g * h) = kWP
     (∀ g ∈ chA4.grp, ∀ j < 3, kWP (wP chLam.gens[j]! * g * (wP chLam.gens[j]!)⁻¹) =
       bmulVec 4 4 (wedgeGensW.getD j #[]) (kWP g)) ∧
     ∀ v < 16, ∃ g ∈ chA4.grp, kWP g = v := by
-  have h3 := coordWGen_check
+  have h3 := CertificateChecks.KernelU6.Sec3.coordWGen_k
   unfold coordWGenCheck at h3
   simp only [List.all_eq_true, List.mem_range, beq_iff_eq] at h3
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro g hg h hh
-    obtain ⟨a, b, hX, hY, hab⟩ := coordWPair_check g hg h hh
+    obtain ⟨a, b, hX, hY, hab⟩ := CertificateChecks.KernelU6.Sec3.coordWPair_k' g hg h hh
     unfold coordWPairAt at hab
     simp only [beq_iff_eq] at hab
     rwa [kWA_eq (rep_compA hX hY), kWA_eq hX, kWA_eq hY] at hab
   · intro g hg h0
-    obtain ⟨a, hX, h⟩ := coordW_check g hg
+    obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.coordW_k' g hg
     unfold coordWAt at h
     simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq] at h
     rcases h.1 with h' | h'
     · rw [kWA_eq hX] at h'; exact absurd h0 h'
     · exact eq_one_of_eqA hX h'
   · intro g hg j hj
-    obtain ⟨a, hX, h⟩ := coordW_check g hg
+    obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.coordW_k' g hg
     unfold coordWAt at h
     simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
     have hjj := h.2 j hj
@@ -172,7 +158,7 @@ theorem coordW_spec : (∀ g ∈ chA4.grp, ∀ h ∈ chA4.grp, kWP (g * h) = kWP
       rw [← he]
       interval_cases i <;> decide
     refine ⟨wP (coordWWit v), wP_mem_of_letters _ fun k hk => (hl k hk).1, ?_⟩
-    rw [← kWA_eq (rep_wA tabs_check _ fun k hk => (hl k hk).2)]
+    rw [← kWA_eq (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ fun k hk => (hl k hk).2)]
     exact h3 v hv
 
 theorem kNP_mul : ∀ h ∈ chA1.grp, ∀ g ∈ chA1.grp, kNP (g * h) = kNP g ^^^ kNP h := by
@@ -256,7 +242,7 @@ theorem kappaN_mul : ∀ a ∈ sA₁ e, ∀ b ∈ sA₁ e, kappaN e (a * b) = ka
   obtain ⟨h, hh, rfl⟩ := mem_toG.1 hb
   rw [← map_mul, kappaN_iotaG, kappaN_iotaG, kappaN_iotaG]
   show toVec 8 (kNP ((g : Equiv.Perm (Fin 693)) * h)) = _
-  rw [kNP_mul _ hh _ hg, toVec_xor]
+  rw [kNP_mul _ hh _ hg, OmegaEight.NSplit.toVec_xorN]
 
 theorem kappaN_eq_zero_iff : ∀ a ∈ sA₁ e, kappaN e a = 0 ↔ a ∈ zpowers (sec3DData e t).z := by
   intro a ha
@@ -264,7 +250,7 @@ theorem kappaN_eq_zero_iff : ∀ a ∈ sA₁ e, kappaN e a = 0 ↔ a ∈ zpowers
   rw [kappaN_iotaG, show zpowers (sec3DData e t).z = toG e chZ.grp from toG_chZ.symm,
     iotaG_mem_toG, ← coordN_spec.2.2.1 _ hg]
   constructor
-  · exact eq_zero_of_toVec (kNP_lt g)
+  · exact YamadaPar.eq_zero_of_toVec_eq_zero (kNP_lt g)
   · intro h
     rw [h]
     funext j
@@ -323,11 +309,11 @@ theorem d_hom_wedge_A₄ : ∀ β : G → G → G,
     obtain ⟨h, hh, rfl⟩ := mem_toG.1 hb
     rw [← map_mul, kappaW_iotaG, kappaW_iotaG, kappaW_iotaG]
     show toVec 4 (kWP ((g : Equiv.Perm (Fin 693)) * h)) = _
-    rw [coordW_spec.1 _ hg _ hh, toVec_xor]
+    rw [coordW_spec.1 _ hg _ hh, OmegaEight.NSplit.toVec_xorN]
   · intro a ha h0
     obtain ⟨g, hg, rfl⟩ := mem_toG.1 ha
     rw [kappaW_iotaG] at h0
-    have := coordW_spec.2.1 _ hg (eq_zero_of_toVec (kWP_lt g) h0)
+    have := coordW_spec.2.1 _ hg (YamadaPar.eq_zero_of_toVec_eq_zero (kWP_lt g) h0)
     rw [show g = 1 from Subtype.ext this, map_one]
   · intro v
     obtain ⟨m, hm, rfl⟩ := exists_toVec 4 v

@@ -81,19 +81,9 @@ theorem vFwd_pow {x : G} (hx : x ∈ H) (n : ℕ) : vFwd φ (x ^ n) = (vFwd φ x
 
 theorem vPull_le {K' : Subgroup G'} : vPull φ K' ≤ H := fun _ hx => hx.1
 
-theorem mem_pCoreOf_iff {x : G} :
-    x ∈ pCoreOf 2 H ↔ ∃ hx : x ∈ H, (⟨x, hx⟩ : ↥H) ∈ Open.pCore 2 ↥H := by
-  unfold pCoreOf
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨hx, hy⟩
-    exact ⟨⟨x, hx⟩, hy, rfl⟩
-
 theorem vFwd_pCoreOf {x : G} (hx : x ∈ H) : x ∈ pCoreOf 2 H ↔ vFwd φ x ∈ pCoreOf 2 H' := by
   have e := map_pCore_mulEquiv 2 φ
-  rw [mem_pCoreOf_iff, mem_pCoreOf_iff]
+  rw [RonanD33.mem_pCoreOf, RonanD33.mem_pCoreOf]
   have hm := vFwd_mem φ hx
   have hφ : (⟨vFwd φ x, hm⟩ : ↥H') = φ ⟨x, hx⟩ := Subtype.ext (vFwd_of_mem φ hx)
   constructor

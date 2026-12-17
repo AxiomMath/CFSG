@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HMathieuO2Cert
 public import CFSG.Quasithin.Background.HMathieuStdO
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -41,8 +42,8 @@ theorem stabV_map_congrHom (e : V ≃* W) (L : Subgroup (MulAut V)) (v : V) :
 
 theorem O2Data.of_map [Finite V] [Finite W] (e : V ≃* W) {L : Subgroup (MulAut V)} {v : V}
     {N : ℕ} (h : O2Data (L.map (congrHom e)) (e v) N) : O2Data L v N := by
-  have := finite_mulAut V
-  have := finite_mulAut W
+  have := finite_mulAut_of_finite V
+  have := finite_mulAut_of_finite W
   set Y := perfectCore (stabV L v) with hYdef
   have hY : perfectCore (stabV (L.map (congrHom e)) (e v)) = Y.map (congrHom e) := by
     rw [stabV_map_congrHom, map_perfectCore]
@@ -123,8 +124,6 @@ theorem perfectCore_map_subgroupOf {G X : Type*} [Group G] [Group X] [Finite G] 
 
 theorem natCard_Wn (n : ℕ) : Nat.card (Wn n) = 2 ^ n := by
   rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
-theorem natCard_W10 : Nat.card W10 = 2 ^ 10 := natCard_Wn 10
 
 theorem natCard_W11 : Nat.card W11 = 2 ^ 11 := natCard_Wn 11
 
@@ -207,19 +206,19 @@ theorem stabV_img11_autPerm
 
 theorem perfectCore_img10_mog21
     : perfectCore (img10 mog21) = img10 mog21 := by
-  have := finite_mulAut W10
+  have := finite_mulAut_of_finite W10
   rw [img10, perfectCore_map_subgroupOf mog21_le_mog22plus,
     perfectCore_eq_self_of_perfect commutator_mog21]
 
 theorem perfectCore_img11_mog22
     : perfectCore (img11 mog22) = img11 mog22 := by
-  have := finite_mulAut W11
+  have := finite_mulAut_of_finite W11
   rw [img11, perfectCore_map_subgroupOf (inf_le_left.trans inf_le_left),
     perfectCore_eq_self_of_perfect commutator_mog22]
 
 theorem perfectCore_img11_mog22plus
     : perfectCore (img11 mog22plus) = img11 mog22 := by
-  have := finite_mulAut W11
+  have := finite_mulAut_of_finite W11
   rw [img11, perfectCore_map_subgroupOf inf_le_left, perfectCore_mog22plus, img11]
 
 theorem isSimpleGroup_img10_mog21
@@ -298,11 +297,6 @@ theorem SecCoords.exists_map_eq_of_realizesBy (c : SecCoords numer denom W)
 end Transport
 
 variable {V : Type*} [CommGroup V] {L : Subgroup (MulAut V)}
-
-theorem card_of_cocode22
-    (h : MathieuCocode22 L ⊤ ⊥) : Nat.card V = 2 ^ 10 := by
-  obtain ⟨e, -⟩ := cocode22_std h
-  rw [Nat.card_congr e.toEquiv]; exact natCard_W10
 
 theorem card_of_cocode23
     (h : MathieuCocode23 L ⊤ ⊥) :
@@ -413,7 +407,7 @@ theorem cocode23_o2_std
   · have := card_of_cocode22 ⟨x, y, hxy, (realizes_iff _ _ _ _).2 ⟨π, β, hRB⟩⟩
     rw [hcard.1] at this
     norm_num at this
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x j hxj
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' x j hxj
   obtain ⟨hn, hd⟩ := preserves_iff_of_mem hτ
   have hΓx : ∀ σ ∈ AutPerm ⊓ stab x, Preserves (G6.coreMod 24) golayC σ :=
     fun _ hσ => preserves_cocode hσ.1
@@ -451,7 +445,7 @@ theorem cocode24_o2_std
   · have := card_of_cocode22 ⟨x, y, hxy, (realizes_iff _ _ _ _).2 ⟨π, β, hRB⟩⟩
     rw [hcard.1] at this
     norm_num at this
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two i j hij
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' i j hij
   obtain ⟨hn, hd⟩ := preserves_iff_of_mem hτ
   have hΓ : ∀ σ ∈ AutPerm, Preserves (G6.coreMod 24) golayC σ := fun _ hσ => preserves_cocode hσ
   have hτ0' : τ⁻¹ i = 0 := by rw [← hτ0]; simp

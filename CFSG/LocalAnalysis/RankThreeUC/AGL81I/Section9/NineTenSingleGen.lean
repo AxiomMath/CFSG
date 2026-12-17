@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenSingle
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineTenOrbitGen
 import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -114,7 +115,7 @@ theorem pRank_component_of_two_le_pRank (h72 : KFactOmegaNotCentral) (h2 : KFact
     CFSG.Open.IsElemAbelian.sup_of_commute hAab hBab hcomm
   obtain ⟨d, hd⟩ := IsPGroup.iff_card.mp (CFSG.Open.IsElemAbelian.isPGroup hABab)
   have hdc : d + c = r + b := by
-    have hprod := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute hcomm
+    have hprod := card_sup_mul_card_inf_of_comm hcomm
     rw [hd, hc, hAcard, hBcard, ← pow_add, ← pow_add] at hprod
     exact Nat.pow_right_injective h.prime.two_le hprod
   have hd3 : d ≤ 3 :=
@@ -125,7 +126,7 @@ theorem pRank_component_of_two_le_pRank (h72 : KFactOmegaNotCentral) (h2 : KFact
   have hb_pos : 1 ≤ b := by
     obtain ⟨e, heJ, hord, -⟩ := h.exists_noncentral h72 hJ
     have hep : e ^ p = 1 := by simpa [hord] using pow_orderOf_eq_one e
-    have hEab : IsElemAbelian p (Subgroup.zpowers e) := CFSG.Open.isElemAbelian_zpowers hep
+    have hEab : IsElemAbelian p (Subgroup.zpowers e) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hep
     have hEcard : Nat.card (Subgroup.zpowers e) = p ^ 1 := by
       rw [Nat.card_zpowers, hord, pow_one]
     exact CFSG.SectionRank.le_pRank h.prime.one_lt (Subgroup.zpowers_le.mpr heJ) hEab hEcard

@@ -16,7 +16,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUD
 import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarLocal
 import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Small
 import CFSG.ClassicalInvolution.QuaternionStructure
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -58,7 +57,7 @@ theorem uc22s13xg_le_or_le_frattini {G : Type} [Group G] [Finite G] {N D K : Sub
     D ≤ K ∨ D ⊓ K ≤ inSubgroup frattini D := by
   have hFD : inSubgroup frattini D ≤ D := Subgroup.map_subtype_le _
   have hNF : N ≤ normalizer ((inSubgroup frattini D : Subgroup G) : Set G) :=
-    hND.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (frattini D))
+    hND.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (frattini D))
   have hNDK : N ≤ normalizer ((D ⊓ K : Subgroup G) : Set G) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff]
@@ -226,7 +225,7 @@ theorem uc22s13xg_comm_of_isPGroup {X : Type} [Group X] [Finite X] {n p : ℕ} [
     (hp2 : p ≠ 2) (hn : IsPowTwo n) (hX : IsL2 X n ∨ IsU3 X n) {A : Subgroup (MulAut X)}
     (hA : IsPGroup p A) {a b : MulAut X} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
   obtain ⟨hev, hZ, hOut⟩ := uc22s13xg_even_center_outer hn hX
-  have hinj := CFSG.RankThree.PartOne.conj_injective_of_center_eq_bot hZ
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   have hpodd : Odd p := hp.out.odd_of_ne_two hp2
   have hinn : ∀ α ∈ A, ∃ y : X, MulAut.conj y = α := fun α hα => by
     obtain ⟨k, hk⟩ := hA ⟨α, hα⟩
@@ -286,7 +285,7 @@ theorem uc22s13xg_le_of_alt1 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M H P D�
       rfl
     obtain ⟨-, hZ, -⟩ := uc22s13xg_even_center_outer hn hX
     have hmk : (QuotientGroup.mk (⟨(x' : G), hxL⟩ : ↥L) : Bar2 L) = 1 := by
-      apply CFSG.RankThree.PartOne.conj_injective_of_center_eq_bot hZ
+      apply LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
       rw [map_one, ← hfx, hker]
     rw [QuotientGroup.eq_one_iff] at hmk
     obtain ⟨k, hk⟩ := CFSG.pCore_isPGroup (p := 2) (G := ↥L) ⟨_, hmk⟩

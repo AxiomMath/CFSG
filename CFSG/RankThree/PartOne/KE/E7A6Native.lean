@@ -390,7 +390,7 @@ theorem e7a6Rep_injective : Function.Injective (e7a6Rep K) := by
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec_of_isRoot (K := K) w (isRoot_e7a6Weight j)
     have h0 := borel_apply_e7a6Vec_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hlt
-    rw [← hn j, ← rootVec_e7a6Weight, hne, ← hj', rootVec_e7a6Weight, Finsupp.smul_apply,
+    rw [← hn j, ← rootVec_e7a6Weight, hne, ← hj', rootVec_e7a6Weight, smul_apply,
       e7a6Vec_apply, ite_eq_left rfl, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w = 1 := eq_one_of_smul_e7a6Weight hw (smul_e7a6Weight_eq_of_not_lt hw hprec)

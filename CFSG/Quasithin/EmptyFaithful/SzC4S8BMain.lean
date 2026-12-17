@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzC4S8BVec
 public import CFSG.Quasithin.EmptyFaithful.SBc11Blocks
 public import CFSG.Quasithin.EmptyFaithful.SBc11MS
 public import CFSG.Quasithin.MS93.ASC134
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -107,7 +108,7 @@ theorem s8_case4_false_of_rigidAt (h113 : StageLemma14113)
   have hZN : ∀ g ∈ Subgroup.normalizer (c134Q I L : Set G),
       g ∈ Subgroup.normalizer ((centerOf (c134Q I L) : Subgroup G) : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hg, S153F.mem_normalizer_centralizer_of_mem_normalizer hg⟩
+      ⟨hg, mem_normalizer_centralizer_of_mem_normalizer hg⟩
   have hLZ : L ≤ Subgroup.normalizer ((centerOf (c134Q I L) : Subgroup G) : Set G) :=
     fun l hl => hZN l (hLQ hl)
   have hUZ : ⁅centerOf (c134Q I L), L⁆ ≤ centerOf (c134Q I L) :=
@@ -208,7 +209,7 @@ theorem s8_case4_false_of_rigidAt (h113 : StageLemma14113)
     calc l * s * c₀ * (l * s)⁻¹ = l * (s * c₀ * s⁻¹) * l⁻¹ := by group
       _ = c₀ := by rw [hsc, hlc]
   have hLU : ∀ l ∈ L, l ∈ Subgroup.normalizer ((⁅centerOf (c134Q I L), L⁆ : Subgroup G) : Set G) :=
-    fun l hl => S153H.mem_normalizer_commutator (hLZ hl) (Subgroup.le_normalizer hl)
+    fun l hl => cf_mem_normalizer_commutator (hLZ hl) (Subgroup.le_normalizer hl)
   have hUker : ∀ k ∈ L, (∀ u ∈ ⁅centerOf (c134Q I L), L⁆, k * u * k⁻¹ = u) →
       k ∈ pCoreOf 2 L := by
     intro k hk hkU
@@ -216,7 +217,7 @@ theorem s8_case4_false_of_rigidAt (h113 : StageLemma14113)
     have h2 : (⟨k, hk⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := by
       rw [← hmod.2]
       exact h1
-    exact (CFSG.QuasithinUnique.AppC.mem_pCore_iff_mem_blockQ (⟨k, hk⟩ : ↥L)).1 h2
+    exact (ModA5.mem_pCore_iff_mem_blockQ' (⟨k, hk⟩ : ↥L)).1 h2
   have hεΦ : ∀ l ∈ L, ∀ q ∈ c134Q I L,
       ε l * q * (ε l)⁻¹ = q ∨ ε l * q * (ε l)⁻¹ = c₀ * q := by
     intro l hl
@@ -275,7 +276,7 @@ theorem s8_case4_false_of_rigidAt (h113 : StageLemma14113)
     intro k hk l hl
     have hKk : l * k⁻¹ * l⁻¹ ∈ L ⊓ Subgroup.centralizer (c134Q I L : Set G) :=
       ⟨L.mul_mem (L.mul_mem hl (L.inv_mem hk.1)) (L.inv_mem hl),
-        S153F.conj_mem_centralizer_of_mem_normalizer (hLQ hl)
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLQ hl)
           ((Subgroup.centralizer (c134Q I L : Set G)).inv_mem hk.2)⟩
     have hcm : ⁅k, l⁆ = k * (l * k⁻¹ * l⁻¹) := by
       simp only [commutatorElement_def]
@@ -351,7 +352,7 @@ theorem s8_case4_false_of_rigidAt (h113 : StageLemma14113)
   obtain ⟨-, -, β, -, hβk, -⟩ := id hU
   have hεone : ∀ x ∈ L, ε x = 1 :=
     SzC4S8.cocycle_eq_one_of_odd_index
-      (fun l hl => S153H.mem_normalizer_commutator (hLZ hl) (Subgroup.le_normalizer hl))
+      (fun l hl => cf_mem_normalizer_commutator (hLZ hl) (Subgroup.le_normalizer hl))
       (fun a ha b hb => hZab a (hUZ ha) b (hUZ hb))
       (fun a ha => s8_sq_eq_one_of_mem hF2 hβk ha) inf_le_left hodd hfixU ε hεU hcoc hεM
   have hvL : ∀ l ∈ L, l * v * l⁻¹ = v := by

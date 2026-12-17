@@ -9,6 +9,10 @@ import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotBLift
 import CFSG.LocalAnalysis.StandardType.GGTBRowSignedFrameAux
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBNbrCompare
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.GGTBRowSignedFrameAux
 
 public section
 
@@ -192,7 +196,7 @@ theorem GGSecFiveBPermUniLFrame.not_mem_centralizer_map_blockSU
     intro k
     have h := congrFun (congrFun hdiag k) k
     simpa using h
-  obtain ⟨k, hki, hkj⟩ := LineU.exists_not_mem_two hn i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hn i j
   have hc1 : c = 1 := by
     have h := hentry k
     rw [Equiv.swap_apply_of_ne_of_ne hki hkj] at h
@@ -362,30 +366,6 @@ theorem commute_map_blockSU_of_disjoint (σ : ↥(unitarySU 2 f K n) →* G)
   rw [ublk_isBlockOn_mul_apply hST hs' ht' i j, ublk_isBlockOn_mul_apply hST.symm ht' hs' i j,
     add_comm (((s : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) i j)]
 
-theorem ublk_centralizer_map_conj (H : Subgroup G) (g : G) :
-    (Subgroup.centralizer (H : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hc
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨x, hx, rfl⟩
-    have := hc x hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * x * g⁻¹ * (g * c * g⁻¹) = g * (x * c) * g⁻¹ := by group
-      _ = g * (c * x) * g⁻¹ := by rw [this]
-      _ = g * c * g⁻¹ * (g * x * g⁻¹) := by group
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    rw [Subgroup.mem_centralizer_iff] at hy
-    intro x hx
-    have := hy (g * x * g⁻¹) ⟨x, hx, rfl⟩
-    calc x * (g⁻¹ * y * g) = g⁻¹ * ((g * x * g⁻¹) * y) * g := by group
-      _ = g⁻¹ * (y * (g * x * g⁻¹)) * g := by rw [this]
-      _ = g⁻¹ * y * g * x := by group
-
 theorem eta_ggConjAut_apply_of_permAut {g : G} (hg : g ∈ Subgroup.normalizer (Bs : Set G))
     {τ : Equiv.Perm (Fin n)} (hτ : MulAut.congr eta (ggConjAut Bs hg) = SpCoord.permAut τ)
     (b : ↥Bs) (j : Fin n) : eta (ggConjAut Bs hg b) (τ j) = eta b j := by
@@ -430,7 +410,7 @@ theorem ggBlockComm_map_conj {g : G} (hg : g ∈ Subgroup.normalizer (Bs : Set G
     (S : Set (Fin n)) :
     (ggBlockComm Bs eta S).map (MulAut.conj g).toMonoidHom = ggBlockComm Bs eta (τ '' S) := by
   have hB : Bs.map (MulAut.conj g).toMonoidHom = Bs := Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-  rw [ggBlockComm, ggBlockComm, Subgroup.map_commutator, ublk_centralizer_map_conj,
+  rw [ggBlockComm, ggBlockComm, Subgroup.map_commutator, shapeConj_map_centralizer,
     ggBsCoordZeroOn_map_conj hg hτ, hB]
 
 theorem ggBlockComm_image_map_conj {g : G} (hg : g ∈ Subgroup.normalizer (Bs : Set G))
@@ -456,18 +436,6 @@ theorem exists_mem_conjAut_eq_permAut_swap
     exact Subgroup.subset_closure ⟨a, b, hab, rfl⟩
   obtain ⟨g, hg, hgX, hgτ⟩ := exists_mem_of_mem_map_congr eta hmem
   exact ⟨g, hgX, hg, hgτ⟩
-
-theorem permAut_mem_aPermutationFull (τ : Equiv.Perm (Fin n)) :
-    SpCoord.permAut (p := p) τ ∈ aPermutationFull n p := by
-  refine Equiv.Perm.swap_induction_on (motive := fun τ : Equiv.Perm (Fin n) =>
-    SpCoord.permAut (p := p) τ ∈ aPermutationFull n p) τ ?_ ?_
-  · change ggSpSigned_permAutHom p n 1 ∈ aPermutationFull n p
-    rw [map_one]
-    exact Subgroup.one_mem _
-  · intro τ a b hab hτ
-    change ggSpSigned_permAutHom p n (Equiv.swap a b * τ) ∈ aPermutationFull n p
-    rw [map_mul]
-    exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨a, b, hab, rfl⟩) hτ
 
 theorem exists_mem_conjAut_eq_permAut
     (hA : (ggAutomizer X Bs).map (MulAut.congr eta).toMonoidHom = aPermutationFull n p)
@@ -557,22 +525,6 @@ theorem GGSecFiveBPermUniLFrame.sup_map_conj_eq
   hF.sup_map_conj_eq_of_perm hK hf hp hn (i0 := i0) (τ := Equiv.swap i0 j0)
     (by rw [Equiv.swap_apply_left]; exact hij.symm) hgX hg hτ hM
 
-private theorem ublk_exists_perm_of_mem_aPermutationFull {n p : ℕ}
-    {a : MulAut (Fin n → Multiplicative (ZMod p))} (ha : a ∈ aPermutationFull n p) :
-    ∃ τ : Equiv.Perm (Fin n), a = SpCoord.permAut τ := by
-  induction ha using Subgroup.closure_induction with
-  | mem a ha =>
-    obtain ⟨i, j, -, rfl⟩ := ha
-    exact ⟨Equiv.swap i j, rfl⟩
-  | one => exact ⟨1, by ext f k; rfl⟩
-  | mul a b _ _ iha ihb =>
-    obtain ⟨ρ, rfl⟩ := iha
-    obtain ⟨τ, rfl⟩ := ihb
-    exact ⟨ρ * τ, by ext f k; rfl⟩
-  | inv a _ iha =>
-    obtain ⟨ρ, rfl⟩ := iha
-    exact ⟨ρ⁻¹, by ext f k; rfl⟩
-
 private theorem ublk_diag_centralizes
     (hF : GGSecFiveBPermUniLFrame Bs X eta π σ χ)
     {t : ↥(unitarySU 2 f K n)} {v : Fin n → K}
@@ -617,10 +569,6 @@ private theorem ublk_permSUHom_swap_gl (hK : UnitaryFieldData 2 f K) (i j : Fin 
   rw [CFSG.SeitzReduction.UnitaryPilot.permSUHom_apply,
     CFSG.SeitzReduction.UnitaryPilot.coe_permSU, LineU.coe_permGL_matrix]
 
-private theorem ublk_pow_p_eq_one (z : Multiplicative (ZMod p)) : z ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 private theorem ublk_diagHom_swap_const {r : Fin n → Kˣ} {k l : Fin n}
     (hn : 3 ≤ n) {c : K}
     (h : (((diagHom n r * permGL (Equiv.swap k l) * (diagHom n r)⁻¹ *
@@ -631,7 +579,7 @@ private theorem ublk_diagHom_swap_const {r : Fin n → Kˣ} {k l : Fin n}
       diagonal (fun _ => c) := by
     rw [← ublk_diagHom_conj_swap_matrix k l r]
     exact h
-  obtain ⟨i, hik, hil⟩ := LineU.exists_not_mem_two hn k l
+  obtain ⟨i, hik, hil⟩ := exists_ne_ne hn k l
   have hc : c = 1 := by
     have h1 := congrFun (congrFun h' i) i
     simp only [Matrix.diagonal_apply_eq] at h1
@@ -732,7 +680,7 @@ theorem GGSecFiveBPermUniLFrame.permSUHom_swap_mem_normalizer [Finite G] {π : E
       apply eta.injective
       rw [map_pow, map_one]
       funext k
-      exact ublk_pow_p_eq_one (eta ⟨x, hx⟩ k)
+      exact ggTor_pow_m (eta ⟨x, hx⟩ k)
     have hxpow : (x : G) ^ p = 1 := by
       have h := congrArg (fun z : ↥Bs => (z : G)) hxp
       simpa using h
@@ -775,7 +723,7 @@ theorem GGSecFiveBPermUniLFrame.permSUHom_swap_mem_normalizer [Finite G] {π : E
   have hmemA : MulAut.congr eta (ggConjAut Bs hnorm) ∈ aPermutationFull n p := by
     rw [← hA]
     exact Subgroup.mem_map.mpr ⟨ggConjAut Bs hnorm, hgen, rfl⟩
-  obtain ⟨τ, hτ⟩ := ublk_exists_perm_of_mem_aPermutationFull hmemA
+  obtain ⟨τ, hτ⟩ := ulf_exists_perm_of_mem_aPermutationFull hmemA
   have hrel : ∀ x : ↥Bs, ∃ lam : Kˣ, ∀ p : Fin n,
       χ (eta (ggConjAut Bs hnorm x) p) = χ (eta x (ρ p)) * lam := by
     intro x
@@ -933,7 +881,7 @@ theorem GGSecFiveBPermUniLFrame.permSUHom_swap_mem_normalizer [Finite G] {π : E
       intro q
       rw [show ρ (ρ q) = (ρ * ρ) q from rfl, hρ2, Equiv.Perm.one_apply]
     have hlam1 : lam = 1 := by
-      obtain ⟨p0, hp0τ, hp0ρ⟩ := LineU.exists_not_mem_two hn (τ j) (ρ j)
+      obtain ⟨p0, hp0τ, hp0ρ⟩ := exists_ne_ne hn (τ j) (ρ j)
       have h0 := hlam p0
       rw [hη' p0, ite_eq_right hp0τ, map_one] at h0
       have hρp0 : ρ p0 ≠ j := by

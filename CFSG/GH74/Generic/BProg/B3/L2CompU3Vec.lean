@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S45.LUniVec
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -129,14 +130,14 @@ theorem exists_inner_d {T : Matrix (Fin 3) (Fin 3) K} {ε : K} (hε : h.bar ε =
     rw [← mulVec_mulVec, ← mulVec_mulVec, pairRot_isometry h hx hz hxz,
       pairRot_isometry h hx hz hxz]
   · rw [det_mul, pairRot_det h hx hz hxz, one_mul]
-  · apply matrix_ext_mulVec
+  · apply matrix_eq_of_mulVec_eq
     intro w
     simp only [← mulVec_mulVec]
     rw [hd (pairRot h x y *ᵥ (pairRot h x z *ᵥ (pairRot h x z *ᵥ w))), hd w]
     simp only [hc, map_sub, map_add, map_smul, smul_eq_mul, hx, hy, hz, hxy, hxz, hyz, hyx, hzx,
       hzy]
     module
-  · apply matrix_ext_mulVec
+  · apply matrix_eq_of_mulVec_eq
     intro w
     simp only [← mulVec_mulVec]
     rw [hd (T *ᵥ w), hd w]

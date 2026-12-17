@@ -33,13 +33,6 @@ theorem two_le_pRank_centralizer_aux_card_le {A B : Type} [Group A] [Group B] [F
         Nat.card_le_card_of_injective f hf
     _ = _ := Nat.card_prod _ _
 
-theorem two_le_pRank_centralizer_aux_card_pow {Z : Type} [Group Z] [Finite Z] {p : ℕ}
-    (hp : p.Prime) {E : Subgroup Z} (hE : IsElemAbelian p E) : ∃ k : ℕ, Nat.card E = p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact IsPGroup.iff_card.1 fun g => ⟨1, Subtype.ext (by
-    rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
-    exact hE.2 _ g.2)⟩
-
 theorem two_le_pRank_centralizer_aux_prod {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
     {p : ℕ} (hp : p.Prime) (H : Subgroup (A × B)) :
     CFSG.Open.pRank p H ≤ CFSG.Open.pRank p (H.map (MonoidHom.fst A B)) +

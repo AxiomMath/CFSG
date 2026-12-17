@@ -24,14 +24,6 @@ theorem genOrLoc_frame_five
     · exact Or.inr ⟨locE1_of_shapeE5 D hfs hD h8 hS, locE2_five D hfs hD.1, locE3_five D hfs⟩
     · exact Or.inl (rank3_gen card_K5 D hfs hD h8 hS)
 
-theorem isRank23_map_conj {J : Type} [Group J] (D : Subgroup (MulAut J)) (hD : IsRank23 ↥D)
-    (β : MulAut J) : IsRank23 ↥(D.map (MulAut.conj β).toMonoidHom) := by
-  have hinj : Function.Injective (MulAut.conj β).toMonoidHom := (MulAut.conj β).injective
-  let e := D.equivMapOfInjective (MulAut.conj β).toMonoidHom hinj
-  refine ⟨GenLocBasic.isEA_of_surjective hD.1 e.toMonoidHom e.surjective, ?_⟩
-  rw [← GenLocBasic.pRank_congr e]
-  exact hD.2
-
 theorem genLocSub_five : GenLocSub (LinearFlag.projectiveSL 3 K5) := by
   refine genLocSub_of_conj fun D hD => ?_
   obtain ⟨β, hβ⟩ := exists_conj_le_frameStab (p := 5) (f := 1) Nat.prime_five (by norm_num)
@@ -65,7 +57,7 @@ section PSL3
 
 theorem genLoc_psl3_five {J : Type} [Group J] {p f : ℕ} (h5 : p ^ f = 5)
     (hJ : LieModel J .PSL 3 p f) : GenLoc J := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := T4.T4OutCore.stated_PSL hJ
   let ψ : J ≃* LinearFlag.projectiveSL 3 F :=
     e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F))

@@ -14,6 +14,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267RankAut
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,14 +43,14 @@ theorem pRank_mulAut_le_of_cyclic {X : Type} [Group X] [Finite X] (hZ : Subgroup
     CFSG.Open.pRank p (⊤ : Subgroup (MulAut X)) ≤ n + 1 := by
   refine CFSG.SectionRank.pRank_le hp.one_lt fun E _ hE => ?_
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.LocalAnalysis.RankFourTheoremC.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have h1 : Nat.card (E.map Θ) ≤ p := by
     have : Finite ↥(E.map Θ) := Finite.of_surjective
       (fun e : ↥E => (⟨Θ e, Subgroup.mem_map_of_mem Θ e.2⟩ : ↥(E.map Θ)))
       (fun x => by
         obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 x.2
         exact ⟨⟨y, hy⟩, Subtype.ext hyx⟩)
-    refine CFSG.LocalAnalysis.RankFourTheoremC.card_le_of_isCyclic_of_pow_eq_one hp.pos
+    refine card_le_of_isCyclic hp.pos
       fun x => ?_
     obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 x.2
     apply Subtype.ext
@@ -66,7 +70,7 @@ theorem pRank_mulAut_le_of_cyclic {X : Type} [Group X] [Finite X] (hZ : Subgroup
       · rw [map_pow, hEK.2 _ hx, map_one]
     rw [← hFc]
     exact hX F hFel
-  have h3 := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Θ E
+  have h3 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Θ E
   calc Nat.card E = Nat.card (E.map Θ) * Nat.card ↥(E ⊓ Θ.ker) := h3.symm
     _ ≤ p * p ^ n := Nat.mul_le_mul h1 h2
     _ = p ^ (n + 1) := by rw [pow_succ, mul_comm]
@@ -98,7 +102,7 @@ theorem pRank_mulAut_adjointGroup_G2_le
       CFSG.RankThree.PartTwo.KFacts.g2_automorphism_normal_form h3 (hK4 h3) (K := K)
     set N := CFSG.ComponentClassification.OuterAutomorphisms.inner ↥(adjointGroup .G2 K) with hN
     have : IsCyclic (K ≃+* K) :=
-      CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+      fieldAut_isCyclic K
     have : IsCyclic (MulAut ↥(adjointGroup .G2 K) ⧸ N) := by
       refine isCyclic_of_surjective
         ((QuotientGroup.mk' N).comp (CFSG.RankThree.PartTwo.KFacts.g2FieldHom K)) fun y => ?_

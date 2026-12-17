@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBE6TwoTBSec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 
 public section
 
@@ -12,8 +15,7 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley Matrix
 open TableBExcTwo (reflHom reflHom_mulSingle reflHom_ofAdd reflCoeff reflCoeff_apply
   reflCoeff_single)
 open TableBExcTwoTB (nW nW_mem wAct map_conj_nW_rootSL2_range rootSL2_range_neg
-  rootSL2_eq_of_order_three S0_inv_eq_sq two_eq_zero_of_card_two zmod3_val_one zmod3_val_two
-  zmod3_mul_self_of_ne_zero zmod3_two_ne_zero zmod3_two_mul_eq_zero)
+  rootSL2_eq_of_order_three S0_inv_eq_sq zmod3_val_one zmod3_val_two)
 
 namespace TableBF4TwoTB
 
@@ -254,7 +256,7 @@ theorem conj_nWA_tGen (hK : Nat.card K = 2) {w : List (Fin Tag.F4.rank)}
     rfl
   · refine ⟨2, by decide, ?_⟩
     apply Subtype.ext
-    rw [h, S0_inv_eq_sq (two_eq_zero_of_card_two hK), map_pow, tC_apply, zmod3_val_two,
+    rw [h, S0_inv_eq_sq (HardMathSupport.Timmesfeld.CrossChar.two_eq_zero_of_card hK), map_pow, tC_apply, zmod3_val_two,
       Subgroup.coe_pow]
     rfl
 
@@ -293,7 +295,7 @@ theorem tGen_mem_of_tC_mem {a : Fin 4}
     (h : tC K a (Multiplicative.ofAdd k) ∈ E') : tGen K a ∈ E' := by
   have h1 : tC K a (Multiplicative.ofAdd k) ^ k.val = tGen K a := by
     rw [← map_pow, ← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_zmod_val,
-      zmod3_mul_self_of_ne_zero k hk]
+      zmod3_sq_eq_one k hk]
     exact tC_one a
   rw [← h1]
   exact E'.pow_mem h _
@@ -338,7 +340,7 @@ theorem irreducible_frame (hK : Nat.card K = 2) {w₁ w₂ : List (Fin Tag.F4.ra
     exact E'.mul_mem hxE (E'.inv_mem hc)
   have hcne : reflCoeff i v ≠ 0 := by
     rw [reflCoeff_apply]
-    exact mul_ne_zero zmod3_two_ne_zero hi
+    exact mul_ne_zero two_ne_zero_z3 hi
   have hS1 : tGen K i ∈ E' := tGen_mem_of_tC_mem hcne hc'
   have hcl₁ : ∀ a, tGen K a ∈ E' → tGen K (π₁ a) ∈ E' := by
     intro a ha
@@ -414,7 +416,7 @@ theorem schur_frame (hK : Nat.card K = 2) {w₁ w₂ : List (Fin Tag.F4.rank)}
     have hj := congrFun hinj j
     simp only [Pi.sub_apply, Pi.smul_apply, reflCoeff_apply, Pi.single_eq_same, smul_eq_mul,
       mul_one] at hj
-    apply zmod3_two_mul_eq_zero
+    apply quat_two_mul_eq_zero
     linear_combination hj
   have hdiag : ∀ a, fE (Pi.single a 1) = Pi.single a (c a) := by
     intro a

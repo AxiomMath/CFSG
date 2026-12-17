@@ -14,15 +14,9 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG
   CFSG.Monster.Visible CFSG.Monster.ScalarKernel CFSG.Monster.VisQuot CFSG.Monster.SpinLattice
   CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Census CFSG.Monster.Lifts
 
-theorem xor_left_cancel' {a b c : ℕ} (h : a ^^^ b = a ^^^ c) : b = c := by
-  have := congrArg (a ^^^ ·) h
-  simpa only [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] using this
-
 theorem xor_four (a p b : ℕ) : a ^^^ p ^^^ b ^^^ p = a ^^^ b := by
   rw [Nat.xor_assoc a p b, Nat.xor_comm p b, ← Nat.xor_assoc, Nat.xor_assoc _ p p, Nat.xor_self,
     Nat.xor_zero]
-
-theorem eq_zero_or_one {e : ℕ} (he : e < 2) : e = 0 ∨ e = 1 := by omega
 
 theorem bvec4_eq_zero : ∀ l < 16, bvec 4 l = 0 → l = 0 := by decide +kernel
 

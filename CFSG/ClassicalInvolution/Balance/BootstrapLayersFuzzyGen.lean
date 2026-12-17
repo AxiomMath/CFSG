@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzy
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayers
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -304,7 +305,7 @@ theorem isInvolutionMember_modOdd_of_isSectionMember {a z : G} {K : Subgroup G}
   have hperf : Group.IsPerfect ↥K := hK.perfect
   have hq' : CFSG.Open.IsQuasisimple (↥K ⧸ componentClassificationOddCore ↥K) := by
     obtain ⟨e'⟩ := hK.nonempty_equiv
-    exact Components.quasisimple_of_equiv e' (isQuasisimple_specialLinearGroup_two h4)
+    exact Open.IsQuasisimple.of_mulEquiv e' (isQuasisimple_specialLinearGroup_two h4)
   set C : Subgroup G := Subgroup.centralizer ({a} : Set G) with hC
   set ρ : ↥C →* OddQuot a := oddQuotMk a with hρ
   let K₀ : Subgroup ↥C := K.subgroupOf C
@@ -328,21 +329,21 @@ theorem isInvolutionMember_modOdd_of_isSectionMember {a z : G} {K : Subgroup G}
   have hperf₀ : Group.IsPerfect K₀ :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hq₀ : CFSG.Open.IsQuasisimple (↥K₀ ⧸ componentClassificationOddCore K₀) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore K₀) (componentClassificationOddCore K)
         e (OddCore.equiv_invariant e)) hq'
   have hKbarperf : Group.IsPerfect ↥(modOdd a K) := Group.IsPerfect.ofSurjective (f := r) hr
   have hKbarq : CFSG.Open.IsQuasisimple (↥(modOdd a K) ⧸
       componentClassificationOddCore (modOdd a K)) :=
-    Components.quasisimple_of_equiv (OddKernel.coreQuotientEquiv r hr hroddker).symm hq₀
+    Open.IsQuasisimple.of_mulEquiv (OddKernel.coreQuotientEquiv r hr hroddker).symm hq₀
   have hzC : z ∈ C := hKa hK.mem
   let z' : ↥C := ⟨z, hzC⟩
   have hz2 : z' * z' = 1 := Subtype.ext hK.sq
-  have hpg : IsPGroup 2 (Subgroup.zpowers z) := isPGroup_zpowers_of_mul_self_eq_one hK.sq
+  have hpg : IsPGroup 2 (Subgroup.zpowers z) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hK.sq
   have heq := imageModOddCore_centralizer hzC hpg
   have hsub' : IsSubnormal (modOdd a K) (Subgroup.centralizer {ρ z'}) := by
     have h2 := CFSG.ComponentClassification.LBalance.subnormal_subgroupOf hK.subnormal C
-    have h3 := Components.chain_map ρ h2
+    have h3 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map ρ h2
     have h4 : (((Subgroup.centralizer {z} ⊓ C).subgroupOf C).map ρ) =
         Subgroup.centralizer {ρ z'} := heq
     rwa [h4] at h3
@@ -450,3 +451,26 @@ theorem componentLayersAt_sec {A : Subgroup G} {S : Set G} (hp2 : p ≠ 2) (hq :
 end Layers
 
 end CFSG.ClassicalInvolution.Balance.Bootstrap
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.SecComp
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Balance
+open CFSG.ClassicalInvolution.Balance.Bootstrap
+open scoped commutatorElement
+variable {p : ℕ} {f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Φ : Set (Subgroup G)} {a : G}
+
+public theorem _root_.CFSG.ClassicalInvolution.NDB.S.secComponentHom_commute (hN : NormalizesLayer Φ a) (D : LocalLieSystemAt p f Φ a) {i j : Fin D.card}
+    (hij : i ≠ j) (x : (compModel D i).K) (y : (compModel D j).K) :
+    secComponentHom hN D i x * secComponentHom hN D j y =
+      secComponentHom hN D j y * secComponentHom hN D i x := by
+  have h1 := map_mul (sectionQuotientHom hN) (D.hom i x) (D.hom j y)
+  have h2 := map_mul (sectionQuotientHom hN) (D.hom j y) (D.hom i x)
+  have h3 := congrArg (sectionQuotientHom hN) (D.commute i j hij x y)
+  exact h1.symm.trans (h3.trans h2)
+
+end CFSG.ClassicalInvolution.Asc77.SecComp

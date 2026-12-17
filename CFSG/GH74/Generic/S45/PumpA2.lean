@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S45.PumpA1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,7 +36,7 @@ theorem S45Conf.ncard_R_ne_one (h : S45Conf x K T) :
     ({y : ↥T | (y : G) ∈ Pre x K ∧ y ≠ 1} : Set ↥T).ncard = 7 := by
   have h8 : ((((Pre x K).subgroupOf T : Subgroup ↥T) : Set ↥T)).ncard = 8 := by
     rw [← Nat.card_coe_set_eq]
-    have h2 := card_subgroupOf_eq (Pre x K) T
+    have h2 := natCard_subgroupOf_eq_inf (Pre x K) T
     rw [inf_comm] at h2
     exact h2.trans h.R_card
   have h1 : ({y : ↥T | (y : G) ∈ Pre x K ∧ y ≠ 1} : Set ↥T) =

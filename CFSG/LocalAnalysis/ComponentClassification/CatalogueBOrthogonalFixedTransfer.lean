@@ -54,25 +54,19 @@ theorem derivedEquiv_val (Q : QuadraticForm K (Fin d → K)) (A : matrixDerived 
 theorem derivedEquiv_symm_val (Q : QuadraticForm K (Fin d → K)) (B : orthogonalDerived Q) :
     ((derivedEquiv Q).symm B).val = matrixLinearIso.symm B.val.val := rfl
 
-theorem matrixLinearEquiv_scalar (c : Kˣ) (v : Fin d → K) :
-    matrixLinearEquiv (GeneralLinearGroup.scalar (Fin d) c) v = (c : K) • v := by
-  rw [matrixLinearEquiv_apply]
-  funext i
-  simp [GeneralLinearGroup.coe_scalar, Matrix.mulVec_diagonal]
-
 theorem matrixLinearIso_scalar_neg_one :
     matrixLinearIso (GeneralLinearGroup.scalar (Fin d) (-1 : Kˣ)) = LinearEquiv.neg K := by
   apply LinearEquiv.ext
   intro v
   change matrixLinearEquiv (GeneralLinearGroup.scalar (Fin d) (-1 : Kˣ)) v = -v
-  rw [matrixLinearEquiv_scalar]
+  rw [CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv]
   simp
 
 theorem scalar_mem_matrixIsometries_iff (Q : QuadraticForm K (Fin d → K))
     (hQ : ∃ v, Q v ≠ 0) (c : Kˣ) :
     GeneralLinearGroup.scalar (Fin d) c ∈ matrixIsometries Q ↔ c = 1 ∨ c = -1 := by
   rw [mem_matrixIsometries_iff]
-  simp only [matrixLinearEquiv_scalar, QuadraticMap.map_smul, smul_eq_mul]
+  simp only [CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv, QuadraticMap.map_smul, smul_eq_mul]
   constructor
   · intro hc
     obtain ⟨v, hv⟩ := hQ
@@ -207,15 +201,6 @@ theorem mulAutCongr_conjugation (Q : QuadraticForm K (Fin d → K))
   change projectiveEquiv Q hQ (matrixProjectiveConjugation Q g ((projectiveEquiv Q hQ).symm y)) = _
   rw [projectiveEquiv_conjugation, MulEquiv.apply_symm_apply]
 
-theorem fixedSubgroup_map_of_intertwining {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (α : MulAut G) (β : MulAut H) (h : ∀ x, e (α x) = β (e x)) :
-    (FixedCommutingProduct.fixedSubgroup α).map e.toMonoidHom =
-      FixedCommutingProduct.fixedSubgroup β := by
-  ext y
-  rw [Subgroup.mem_map_equiv]
-  change α (e.symm y) = e.symm y ↔ β y = y
-  rw [← e.apply_eq_iff_eq, h, e.apply_symm_apply]
-
 @[expose] def fixedEquivOfIntertwining {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (α : MulAut G) (β : MulAut H) (h : ∀ x, e (α x) = β (e x)) :
     FixedCommutingProduct.fixedSubgroup α ≃* FixedCommutingProduct.fixedSubgroup β :=
@@ -268,7 +253,7 @@ theorem eq_scalar_of_matrixLinearEquiv_apply (A : GL (Fin d) K) (b : Kˣ)
   apply matrixLinearIso.injective
   apply LinearEquiv.ext
   intro x
-  exact (h x).trans (matrixLinearEquiv_scalar b x).symm
+  exact (h x).trans (CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv b x).symm
 
 theorem matrixLinearEquiv_ne_smul_one (A : GL (Fin d) K)
     (hA : ∀ a : Kˣ, GeneralLinearGroup.scalar (Fin d) a ≠ A) (a : K) :
@@ -290,7 +275,7 @@ theorem coordinateSemilinearMap_sq_apply (g : coordinateSemilinearGroup d K) (c 
     rw [coordinateSemilinearGroup_mul_field, ← sq, hsigma]
   rw [← coordinateSemilinearMap_mul, coordinateSemilinearMap_eq_matrix (g * g) hright,
     coordinateSemilinearGroup_mul_matrix, hsquare]
-  exact matrixLinearEquiv_scalar c x
+  exact CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv c x
 
 variable [Finite K]
 

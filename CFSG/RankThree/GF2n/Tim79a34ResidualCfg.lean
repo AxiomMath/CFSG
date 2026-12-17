@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34C8Base
 public import CFSG.RankThree.GF2n.Tim79a34GammaSteps
 public import CFSG.RankThree.GF2n.Tim79a34SpOrder
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -93,12 +95,6 @@ theorem exists_spRad_of_mem_P {G : Type} [Group G] [Finite G] {M V Q P H : Subgr
     refine ⟨(y' : G), hy'V, (y' : G)⁻¹ * u, ?_, by group⟩
     exact Subgroup.mem_inf.mpr ⟨P.mul_mem (P.inv_mem (hc.V_le_P hy'V)) hu, h2⟩
 
-theorem eq_zero_or_one_gf2 (c : GaloisField 2 1) : c = 0 ∨ c = 1 := by
-  by_cases h : c = 0
-  · exact Or.inl h
-  · refine Or.inr (tw_eq_one_of_card_two ?_ h)
-    rw [GaloisField.card 2 1 one_ne_zero, pow_one]
-
 theorem mem_T_of_param {n : ℕ} {a : Fin n ⊕ Fin n → GaloisField 2 1}
     {T : Subgroup ↥(StatedSp n (GaloisField 2 1))} (hT : CaseM.IsTransGroup a T)
     {g : ↥(StatedSp n (GaloisField 2 1))} {w : Fin n ⊕ Fin n → GaloisField 2 1}
@@ -108,7 +104,7 @@ theorem mem_T_of_param {n : ℕ} {a : Fin n ⊕ Fin n → GaloisField 2 1}
   refine (hT.1 g).2 ⟨c, ?_⟩
   refine Matrix.ext_iff_mulVec.2 fun x => ?_
   rw [hmat x, spTrans_mulVec, hw, spForm_smul_left']
-  linear_combination (norm := module) vec_add_self ((e * spForm a x) • a)
+  linear_combination (norm := module) add_self_vec ((e * spForm a x) • a)
 
 theorem sp_classify_Y {n : ℕ} {a : Fin n ⊕ Fin n → GaloisField 2 1} (ha : a ≠ 0)
     (Y : Set (Fin n ⊕ Fin n → GaloisField 2 1))
@@ -123,24 +119,24 @@ theorem sp_classify_Y {n : ℕ} {a : Fin n ⊕ Fin n → GaloisField 2 1} (ha : 
     obtain ⟨v, hvY, hv0, hva⟩ := h
     have hva' : ∀ c : GaloisField 2 1, v ≠ c • a := by
       intro c hc
-      rcases eq_zero_or_one_gf2 c with rfl | rfl
+      rcases gf2_eq_zero_or_one c with rfl | rfl
       · exact hv0 (by rw [hc, zero_smul])
       · exact hva (by rw [hc, one_smul])
     obtain ⟨u, hau, hvu⟩ := exists_dual ha (hperp v hvY) hva'
-    have huv : spForm u v = 1 := (spForm_comm_charTwo v u).trans hvu
+    have huv : spForm u v = 1 := (tor_spForm_swap v u).trans hvu
     have key : ∀ z, spForm a z = 0 → spForm z v = 1 → z ∈ Y := by
       intro z hz hzv
       have h1 := hmove v hvY z hz
       rw [hzv, one_smul] at h1
-      have h2 : v + z + v = z := by rw [add_comm v z, add_assoc, vec_add_self, add_zero]
+      have h2 : v + z + v = z := by rw [add_comm v z, add_assoc, add_self_vec, add_zero]
       rw [← h2]
       exact hadd _ h1 _ hvY
     have hu : u ∈ Y := key u hau huv
     intro z hz
-    rcases eq_zero_or_one_gf2 (spForm z v) with h0 | h1
+    rcases gf2_eq_zero_or_one (spForm z v) with h0 | h1
     · have hzu : z + u ∈ Y := key (z + u) (by rw [spForm_add_right, hz, hau, add_zero])
         (by rw [spForm_add_left, h0, huv, zero_add])
-      have h2 : z + u + u = z := by rw [add_assoc, vec_add_self, add_zero]
+      have h2 : z + u + u = z := by rw [add_assoc, add_self_vec, add_zero]
       rw [← h2]
       exact hadd _ hzu _ hu
     · exact key z hz h1
@@ -213,7 +209,7 @@ theorem classify_abelian (cfg : ResCfg M V Q P H Φ ψ a T) (hX : xOf V H ≤ pR
         group
       rw [h2, hgx b, c8W_inv, ← c8W_add, hmat b, hb]
       congr 1
-      linear_combination (norm := module) vec_add_self b
+      linear_combination (norm := module) add_self_vec b
     rw [e1] at hx'
     have hwe : ∃ e' : GaloisField 2 1, w = e' • a := by
       rcases hY _ hx' with h | h

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec18.Item189ListBorel
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -103,11 +104,6 @@ theorem aut_apply_eq_or_inv189 {X : Type} [Group X] {x : X} (hx3 : orderOf x = 3
     rw [eq_inv_iff_mul_eq_one, ← zpow_add_one]
     exact e
 
-theorem pair_cases189 {α : Type*} {W W' U U' V : α} (hU : U = W ∨ U = W')
-    (hU' : U' = W ∨ U' = W') (hV : V = W ∨ V = W') (hne : U ≠ U') : V = U ∨ V = U' := by
-  rcases hU with rfl | rfl <;> rcases hU' with rfl | rfl <;> rcases hV with rfl | rfl <;>
-    simp_all
-
 theorem two_pow_dvd_orderOf_of_swap189 {X : Type} [Group X] [Finite X]
     (hB : BorelOrderThree189 X) {Z : Type} [Group Z] [IsCyclic Z] (Λ : MulAut X →* Z)
     (hΛ : Function.Surjective Λ) {k m : ℕ} (hm : Odd m) (hZ : Nat.card Z = 2 ^ k * m)
@@ -125,7 +121,7 @@ theorem two_pow_dvd_orderOf_of_swap189 {X : Type} [Group X] [Finite X]
   obtain ⟨W, W', hWW', hxW, hxW', hWfix⟩ := exists_fixed_pair189 hB hx3 hcard
   have hfix : ∀ V : Sylow 2 X, x ∈ Subgroup.normalizer ((V : Subgroup X) : Set X) →
       V = U ∨ V = U' := fun V hV =>
-    pair_cases189 (hWfix U hxU) (hWfix U' hxU') (hWfix V hV) hne
+    eq_or_eq_of_pair (hWfix U hxU) (hWfix U' hxU') (hWfix V hV) hne
   obtain ⟨w, hw⟩ := exists_sq_of_not_dvd_orderOf189 hm hZ hndvd
   have hconj : ∀ x' : X, orderOf x' = 3 → ∃ g : X, g * x' * g⁻¹ ∈ Subgroup.zpowers x :=
     fun x' hx' => exists_conj_mem_zpowers189 hB hcard hx3 hx'

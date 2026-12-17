@@ -7,16 +7,13 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.GroupTheory.SmallFixedTwoGroup
 
 open Subgroup
-
-private lemma mul_eq_one_or_z {T : Type*} [Group T] {z : T} (hz2 : z * z = 1) {a b : T}
-    (ha : a = 1 ∨ a = z) (hb : b = 1 ∨ b = z) : a * b = 1 ∨ a * b = z := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp [hz2]
 
 theorem sq_cases_of_card_sixteen {T : Type*} [Group T] [Finite T] (hcard : Nat.card T = 16)
     {z : T} (hz : z ∈ center T) (hz2 : z * z = 1) (hz1 : z ≠ 1)
@@ -95,7 +92,7 @@ theorem conj_cases_of_sq_cases {T : Type*} [Group T] {z : T} (hz : z ∈ center 
       _ = (g * h) * (g * h) * ((g * g) * (h * h)) := by group
   have hcz : g * h * g⁻¹ * h⁻¹ = 1 ∨ g * h * g⁻¹ * h⁻¹ = z := by
     rw [hc]
-    exact mul_eq_one_or_z hz2 (hsq (g * h)) (mul_eq_one_or_z hz2 (hsq g) (hsq h))
+    exact sqA_mul hz2 (hsq (g * h)) (sqA_mul hz2 (hsq g) (hsq h))
   have key : g * h * g⁻¹ = (g * h * g⁻¹ * h⁻¹) * h := by group
   rcases hcz with h1 | hz'
   · left; rw [h1, one_mul] at key; exact key

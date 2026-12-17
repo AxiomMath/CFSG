@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenMuSym
 public import CFSG.ClassicalInvolution.Uniform.U9G2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,42 +21,6 @@ section Comp
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 
-theorem exists_g2Comp_of_quotViol (hΩ : HypOmegaModU (.sl2 3 1) Ω) (D : OmegaLieU 3 1 Ω)
-    {K J : Subgroup G} {zK zJ a : G} (hQ : QuotViol Ω K J zK zJ a) :
-    ∃ (C : G2Comp Ω) (R S : Subgroup G2Model), R ∈ G2Fund ∧ S ∈ G2Fund ∧ K = R.map C.ψ ∧
-      J = S.map C.ψ := by
-  obtain ⟨i, R, hR, hKR⟩ := D.fundamental K hQ.mem_left
-  obtain ⟨j, S, hS, hJS⟩ := D.fundamental J hQ.mem_right
-  obtain rfl : j = i := by
-    by_contra hij
-    refine quotViol_false_of_commutes hQ ?_
-    rw [hKR, hJS]
-    rintro _ ⟨x, -, rfl⟩ _ ⟨y, -, rfl⟩
-    exact D.commute i j (Ne.symm hij) x y
-  have hQ' : QuotViol Ω (R.map (D.hom j)) (S.map (D.hom j)) zK zJ a := hKR ▸ hJS ▸ hQ
-  have hc : D.kind j = compModel 3 1 .G2 0 := D.kind_eq_g2_of_quotViol hΩ hR hS hQ'
-  have hker := castHom_ker_le_center hc (D.hom j) (D.ker_le_center j)
-  have hinj : Function.Injective (castHom hc (D.hom j)) :=
-    RouteD.G2D4.injective_of_ker_le_center (p := 3) (e := 1) (by norm_num) (Or.inl rfl) 0 le_rfl
-      _ hker
-  obtain ⟨R', hR', hRR'⟩ := exists_map_castHom hc (D.hom j) hR
-  obtain ⟨S', hS', hSS'⟩ := exists_map_castHom hc (D.hom j) hS
-  refine ⟨⟨castHom hc (D.hom j), hinj, ?_⟩, R', S', hR', hS', hKR.trans hRR'.symm,
-    hJS.trans hSS'.symm⟩
-  intro L hL
-  obtain ⟨l, T, hT, hLT⟩ := D.fundamental L hL
-  by_cases hlj : l = j
-  · subst hlj
-    obtain ⟨T', hT', hTT'⟩ := exists_map_castHom hc (D.hom l) hT
-    exact Or.inl ⟨T', hT', hLT.trans hTT'.symm⟩
-  · right
-    intro x hx y hy
-    rw [hLT] at hx
-    obtain ⟨x', -, rfl⟩ := hx
-    rw [range_castHom hc] at hy
-    obtain ⟨y', rfl⟩ := hy
-    exact D.commute l j hlj x' y'
-
 theorem mem_dstarComp_of_commutes_three (hΦ : HypOmegaGen Ω) {K M : Subgroup G} (hM : M ∈ Ω)
     (hc : Commutes M K) : M ∈ dstarComp Ω K := by
   by_cases hMK : M = K
@@ -64,8 +29,8 @@ theorem mem_dstarComp_of_commutes_three (hΦ : HypOmegaGen Ω) {K M : Subgroup G
   · have hcomm : ⁅M, K⁆ ≤ K := Subgroup.commutator_le.mpr fun x hx y hy => by
       rw [commutatorElement_eq_one_iff_mul_comm.mpr (hc x hx y hy)]
       exact K.one_mem
-    have hMN : M ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_commutator_le hcomm
-    obtain ⟨R, hR, hRM, -⟩ := exists_mem_RSet_ge hM (isPGroup_two_bot' (G := G)) bot_le
+    have hMN : M ≤ Subgroup.normalizer (K : Set G) := late_le_normalizer_of_comm_le hcomm
+    obtain ⟨R, hR, hRM, -⟩ := exists_mem_RSet_ge hM (isPGroup_two_bot (G := G)) bot_le
     have hnb : M ∈ omegaNbr Ω K := ⟨hM, hMK, R, hR, hRM.1, hRM.1.trans hMN⟩
     exact Relation.ReflTransGen.single
       ⟨hM, Or.inl (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΦ K hnb)⟩
@@ -88,7 +53,7 @@ theorem QuotViol.dstarConnected_of_split_three {z j a : G} (hgen : G2NonToralGen
     (hΦ : HypOmegaModU (.sl2 3 1) Ω) (D : OmegaLieU 3 1 Ω) {K J : Subgroup G}
     (h : QuotViol Ω K J z j a) : DStarConnected Ω := by
   have hΩg : HypOmegaGen Ω := hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) hΦ
-  obtain ⟨C, R, S, hR, hS, rfl, rfl⟩ := exists_g2Comp_of_quotViol hΦ D h
+  obtain ⟨C, R, S, hR, hS, rfl, rfl⟩ := Q3T6D.exists_g2Comp_of_quotViol hΦ D h
   refine dstarConnected_of_pivot h.mem_left fun M hMΩ => ?_
   rcases C.cover M hMΩ with ⟨R', hR', rfl⟩ | hc
   · exact QuotViol.mem_dstarComp_of_g2_three hgen hΦ C hR h hR' hMΩ

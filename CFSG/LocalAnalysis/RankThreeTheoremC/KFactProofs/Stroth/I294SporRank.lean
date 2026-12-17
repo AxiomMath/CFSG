@@ -3,21 +3,45 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294SporData
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.RankThree.PartOne.F106.ConvItems
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.B
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Co1
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Co2
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Co3
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi22
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi23
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi24prime
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.HN
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Ly
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.McL
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.ON
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Suz
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Th
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MonsterD2PRank
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCarrierSimple
+import Certificates.Kernel.LocalQT.SR.Co1
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Co3
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.Fi23
+import Certificates.Kernel.LocalQT.SR.HN
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
+public import CFSG.Certificates.Kernel.BabyMonster.E35B
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
+public import Certificates.Data.CFSGNative.SectionRank.Co1
+public meta import Certificates.Data.CFSGNative.SectionRank.Co1
+public import Certificates.Data.CFSGNative.SectionRank.Co2
+public meta import Certificates.Data.CFSGNative.SectionRank.Co2
+public import Certificates.Data.CFSGNative.SectionRank.Co3
+public meta import Certificates.Data.CFSGNative.SectionRank.Co3
+public import Certificates.Data.CFSGNative.SectionRank.Fi22
+public meta import Certificates.Data.CFSGNative.SectionRank.Fi22
+public import Certificates.Data.CFSGNative.SectionRank.Fi23
+public meta import Certificates.Data.CFSGNative.SectionRank.Fi23
+public import Certificates.Data.CFSGNative.SectionRank.HN
+public meta import Certificates.Data.CFSGNative.SectionRank.HN
+public import Certificates.Data.CFSGNative.SectionRank.Ly
+public meta import Certificates.Data.CFSGNative.SectionRank.Ly
+public import Certificates.Data.CFSGNative.SectionRank.McL
+public meta import Certificates.Data.CFSGNative.SectionRank.McL
+public import Certificates.Data.CFSGNative.SectionRank.ON
+public meta import Certificates.Data.CFSGNative.SectionRank.ON
+public import Certificates.Data.CFSGNative.SectionRank.Suz
+public meta import Certificates.Data.CFSGNative.SectionRank.Suz
+public import Certificates.Data.CFSGNative.SectionRank.Th
+public meta import Certificates.Data.CFSGNative.SectionRank.Th
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -69,7 +93,7 @@ theorem four_le_pRank_Gmat : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Gmat) := by
   have e : Gvis ⧸ rhoQvis ≃* NativeSporadic.Carrier .Co1 :=
     CFSG.Monster.Existence.Co1Bridge.visQuotEquivCo1
   have : Finite (NativeSporadic.Carrier .Co1) := Finite.of_equiv _ e.toEquiv
-  obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Co1_elementary_three_rank_four
+  obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.co1_elem
   have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Co1)) :=
     CFSG.SectionRank.le_pRank hp.one_lt le_top hE hc
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e,
@@ -85,7 +109,7 @@ end Monster
 theorem sporadicThreeRankThree_of_monster
     (hM : MonsterThreeRankFour) : SporadicThreeRankThree := by
   intro s _ hrank h4
-  have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   have small : s ∈ sporadicsThm3 → ¬ 3 ^ 4 ∣ sporadicOrder s → False := fun hs hn =>
     not_pow_four_dvd_of_carrier s hbr
       (by rw [card_carrier_eq_sporadicOrder hs]; exact hn) h4
@@ -104,21 +128,21 @@ theorem sporadicThreeRankThree_of_monster
   case J3 => rfl
   case J4 => exact (small (by decide) (by decide)).elim
   case HS => exact (small (by decide) (by decide)).elim
-  case McL => exact (big CFSG.SectionRank.McL_elementary_three_rank_four).elim
+  case McL => exact (big CertificateChecks.KernelLocalQT.mcl_elem).elim
   case He => exact (small (by decide) (by decide)).elim
   case Ru => exact (small (by decide) (by decide)).elim
-  case Suz => exact (big CFSG.SectionRank.Suz_elementary_three_rank_four).elim
-  case ONan => exact (big CFSG.SectionRank.ON_elementary_three_rank_four).elim
-  case Co1 => exact (big CFSG.SectionRank.Co1_elementary_three_rank_four).elim
-  case Co2 => exact (big CFSG.SectionRank.Co2_elementary_three_rank_four).elim
-  case Co3 => exact (big CFSG.SectionRank.Co3_elementary_three_rank_four).elim
-  case Fi22 => exact (big CFSG.SectionRank.Fi22_elementary_three_rank_four).elim
-  case Fi23 => exact (big CFSG.SectionRank.Fi23_elementary_three_rank_four).elim
+  case Suz => exact (big CertificateChecks.KernelLocalQT.suz_elem).elim
+  case ONan => exact (big CertificateChecks.KernelLocalQT.on_elem).elim
+  case Co1 => exact (big CertificateChecks.KernelLocalQT.co1_elem).elim
+  case Co2 => exact (big CertificateChecks.KernelLocalQT.co2_elem).elim
+  case Co3 => exact (big CertificateChecks.KernelLocalQT.co3_elem).elim
+  case Fi22 => exact (big CertificateChecks.KernelLocalQT.fi22_elem).elim
+  case Fi23 => exact (big CertificateChecks.KernelLocalQT.fi23_elem).elim
   case Fi24Prime => exact (big CFSG.SectionRank.Fi24prime_elementary_three_rank_four).elim
-  case HN => exact (big CFSG.SectionRank.HN_elementary_three_rank_four).elim
-  case Ly => exact (big CFSG.SectionRank.Ly_elementary_three_rank_four).elim
-  case Th => exact (big CFSG.SectionRank.Th_elementary_three_rank_four).elim
-  case B => exact (big CFSG.SectionRank.B_elementary_three_rank_four).elim
+  case HN => exact (big CertificateChecks.KernelLocalQT.hn_elem).elim
+  case Ly => exact (big CertificateChecks.KernelLocalQT.ly_elem).elim
+  case Th => exact (big CertificateChecks.KernelLocalQT.th_elem).elim
+  case B => exact (big CFSG.KC.BM.E35Group.elemAbelian_three_four_B).elim
   case M =>
     have := hM
     omega

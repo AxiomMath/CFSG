@@ -248,7 +248,7 @@ theorem image_supp_of_mem_closure {a : WeylGroup Tag.E6}
     refine Set.Subset.antisymm (by rintro _ ⟨x, hx, rfl⟩; exact hmaps x hx) fun x hx => ?_
     refine ⟨simple Tag.E6 j • x, hmaps x hx, ?_⟩
     simp only
-    rw [← mul_smul, simple_mul_simple_self, one_smul]
+    rw [← mul_smul, StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, one_smul]
   induction ha using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨j, rfl, hj⟩ := hx

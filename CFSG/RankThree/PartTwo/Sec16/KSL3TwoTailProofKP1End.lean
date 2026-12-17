@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.RankThree.PartTwo.Sec15.Item158StepsProofBlock
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterSmall
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -19,9 +20,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.LieType.SteinbergBR.Blo
 open ProofKS1623Parab
 
 variable {F : Type} [Field F]
-
-theorem card_galoisField_two_zero' : Nat.card (GaloisField 2 0) = 2 :=
-  CFSG.ProperTwoGeneratedCore.Lemma37.UnitaryOuter.card_galoisField_two_zero
 
 theorem card_radV : Nat.card (radV F) = Nat.card F ^ 2 := by
   rw [← Nat.card_congr (radUEquiv F).toEquiv]
@@ -122,7 +120,7 @@ theorem ks1624ParaKP1 : KS1624ParaKP1 := by
   have hF4m := Proof1624KS.four_le_card_galoisField hp hp3 hD
   have hm0 : m ≠ 0 := by
     intro h0
-    rw [h0, card_galoisField_two_zero'] at hF4m
+    rw [h0, card_galoisField_two_zero] at hF4m
     omega
   have hVbot : V ≠ ⊥ := by
     intro h

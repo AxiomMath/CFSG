@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoGammaXGraphLin
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.LocalAnalysis.StandardType.GGTPNDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -240,7 +242,7 @@ private lemma ggQ2tbc_card_Bs
   have hPcard : Nat.card ↥(Subgroup.zpowers x) = 3 := ggQ2tbc_P_card hS M
   have hcomm : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ (Bs ⊓ L : Subgroup G), Commute a b := by
     intro a ha b hb
-    exact commute_of_mem_of_isMulCommutative (A := Bs) hBsEA.1
+    exact commute_of_mem_of_isMulCommutative (E := Bs) hBsEA.1
       (Subgroup.zpowers_le.mpr M.hx ha) hb.1
   have hcard := CFSG.card_sup_eq_mul_of_commute (Subgroup.zpowers x) (Bs ⊓ L)
     hcomm (ggQ2tbc_P_inf hS M hM)
@@ -333,7 +335,7 @@ private lemma ggQ2tbc_exists_d
   have hDsup : D = Subgroup.zpowers x ⊔ Subgroup.zpowers (h : G) :=
     (Subgroup.eq_of_le_of_card_ge hle hcard).symm
   refine ⟨(h : G), hdD, h.2, hhL, hd1, hdP, ?_⟩
-  rw [hDsup, closure_pair_eq_sup]
+  rw [hDsup, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
 
 omit [Finite G] in
 private lemma ggQ2tbc_centralizer_eq {d : G} (hdD : d ∈ D)
@@ -499,21 +501,6 @@ private lemma ggQ2tbc_reflection_restrict
         (3 * Nat.card {y : ↥(Bs ⊓ L) // φ' y = y}) * 3 := by ring
       _ = 3 * Nat.card ↥(Bs ⊓ L) := hr2
   exact Nat.mul_left_cancel (by norm_num) h3
-
-omit [Finite G] in
-private lemma ggQ2tbc_mem_normalizer_inf {u : G} (huL : u ∈ L)
-    (huBs : u ∈ Subgroup.normalizer (Bs : Set G)) :
-    u ∈ Subgroup.normalizer ((Bs ⊓ L : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact ⟨(Subgroup.mem_normalizer_iff.mp huBs y).mp hy.1,
-      L.mul_mem (L.mul_mem huL hy.2) (L.inv_mem huL)⟩
-  · intro hy
-    refine ⟨(Subgroup.mem_normalizer_iff.mp huBs y).mpr hy.1, ?_⟩
-    have h := L.mul_mem (L.mul_mem (L.inv_mem huL) hy.2) huL
-    simpa [mul_assoc] using h
 
 private lemma ggQ2tbc_conj_mem_Bs
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull)

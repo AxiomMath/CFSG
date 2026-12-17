@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQBlockPrimeResidualCenter
 public import CFSG.Quasithin.H13.NQCatSubnormalCore
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -120,7 +121,7 @@ theorem prime_residual_subnormal_reduced_witness [Finite E] {p : ℕ} [hp : Fact
   set U : Subgroup E := NQBlock.omegaOneCenterOf p R with hUdef
   have hRn : R.Normal := CFSG.pCore_normal
   have hRp : IsPGroup p R := CFSG.pCore_isPGroup
-  have hQR : Q ≤ R := NQCat.map_pCore_le_pCore_of_isSubnormal' hX
+  have hQR : Q ≤ R := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal hX
   have haU : ⁅NQBlock.omegaOneCenterOf p Q, X⁆ ≠ ⊥ ↔ ⁅U, X⁆ ≠ ⊥ :=
     not_congr (NQBlock.prime_residual_subnormal_core_center_action hX hno hRp hQR)
   have hbc : (∃ V : Subgroup E, IsPrimeReduced p V ∧ ⁅V, X⁆ ≠ ⊥) ↔
@@ -154,7 +155,7 @@ theorem prime_residual_subnormal_reduced_witness [Finite E] {p : ℕ} [hp : Fact
     have hUR : ∀ u ∈ U, u ∈ R ∧ ∀ r ∈ R, r * u = u * r := fun u hu =>
       ⟨(mem_inf.mp (NQBlock.omegaOneCenterOf_le p R hu)).1,
         mem_centralizer_iff.mp (mem_inf.mp (NQBlock.omegaOneCenterOf_le p R hu)).2⟩
-    have hVe : CFSG.IsElementaryAbelian p V := isElementaryAbelian_iff.mpr
+    have hVe : CFSG.IsElementaryAbelian p V := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr
       ⟨fun a ha b hb => (hUR b (hVU hb)).2 a (hUR a (hVU ha)).1,
         fun a ha => NQBlock.pow_eq_one_of_mem_omegaOneCenterOf (hVU ha)⟩
     have hVp : IsPGroup p V := hRp.to_le fun v hv => (hUR v (hVU hv)).1
@@ -191,7 +192,7 @@ theorem prime_residual_subnormal_reduced_witness [Finite E] {p : ℕ} [hp : Fact
     obtain ⟨-, hYP⟩ :=
       CFSG.QuasithinUnique.Setup.Campbell.prime_residual_subnormal_p_signalizer_action hYs hnoY
         hPp fun y _ => by rw [normalizer_eq_top]; exact mem_top y
-    rw [CFSG.QuasithinUnique.Setup.Campbell.pCoreOf_eq] at hYP
+    rw [A7.pCoreOf_eq_map_cfsgPCore] at hYP
     have hYPc : ∀ y ∈ Y, ∀ r ∈ P, y * r = r * y := fun y hy r hr =>
       commute_of_commutator_mem_central_pCore hnoY hZY
         (fun z hz => hYP (commutator_mem_commutator hz hr)) y hy

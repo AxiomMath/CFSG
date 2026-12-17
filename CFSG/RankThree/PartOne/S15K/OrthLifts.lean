@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S12.Facts13
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessBridge
 public import CFSG.RankThree.PartOne.S12.Equivariance
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -53,7 +54,7 @@ theorem orth_lifts {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
       obtain ⟨a, b, hab⟩ := hnonab
       exact hab (Subgroup.mem_center_iff.mp (h0 ▸ Subgroup.mem_top b) a)
   have hTinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    KCOrthogonalD4.conj_injective_of_trivial_center hTcenter
+    conj_injective_of_center_bot hTcenter
   have hZ : lieGenerated p E ⊓ Subgroup.centralizer (lieGenerated p E : Set G) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx

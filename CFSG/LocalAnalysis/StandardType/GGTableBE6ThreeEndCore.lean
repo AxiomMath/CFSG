@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBE6ThreeEndWeyl
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeHat
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcEndNode
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviModel
+import CFSG.RankThree.PartOne.KE.CTTorusFixed
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_eq_pow_of_conj_pinnedX {ζ : Kˣ} (hζo : orderOf ζ = 3) {b : Fi
   have hbi : ∀ i, i ≠ highNode τ → b i = 1 := by
     intro i hi
     have h := hc i hi
-    rw [rootDiagUnit_conj_pinnedX b (isRoot_single τ i), TableBExc.rootChar_single,
+    rw [rootDiagUnit_conj_pinnedX b (isRoot_single τ i), RankThree.PartOne.KE.CTTorus.rootChar_single,
       mul_one] at h
     exact Units.ext (pinnedX_injective τ K _ h)
   have hb3' : b (highNode τ) ^ 3 = 1 := by
@@ -131,10 +132,10 @@ theorem autEndNode_of_le_monoHat [Finite K] [CharP K 2] {ζ : Kˣ} (hζo : order
     rw [highDiag, Pi.mulSingle_eq_same, Pi.one_apply] at h3
     rw [h3, orderOf_one] at hζo
     exact absurd hζo (by norm_num)
-  · rw [ggFix_conj, hlay]
+  · rw [ggFix_conj_eq_centralizer_aux, hlay]
     exact hcomp
   · rintro _ ⟨s, hs, rfl⟩
-    rw [ggFix_conj, hlay]
+    rw [ggFix_conj_eq_centralizer_aux, hlay]
     have hs3 : (s : ModGL .E6 K) ^ 3 = 1 := by
       have h := congrArg Subtype.val (hP3 s hs)
       simpa using h

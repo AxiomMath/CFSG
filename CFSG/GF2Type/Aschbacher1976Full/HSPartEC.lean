@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartECentF
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartEOrder
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -37,7 +39,7 @@ theorem mem_ZF_self (hset : HSSetting G z) {v : G} (hv : IsConj z v) : v ∈ ZF 
   obtain ⟨c, rfl⟩ := isConj_iff.mp hv
   have h1 : c⁻¹⁻¹ * z * c⁻¹ = c * z * c⁻¹ := by rw [inv_inv]
   show c * z * c⁻¹ ∈ CFSG.GF2Type.CenterFour.centerAt (c * z * c⁻¹)
-  rw [← h1, CFSG.GF2Type.CenterFour.centerAt_conj, Width.mem_conjugate_iff,
+  rw [← h1, CFSG.GF2Type.CenterFour.centerAt_conj, ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
     show c⁻¹ * (c⁻¹⁻¹ * z * c⁻¹) * c⁻¹⁻¹ = z by group]
   exact (Width.mem_centerAt_iff hD hz hF2).mpr hD.mem_z
 
@@ -85,7 +87,7 @@ theorem eq_one_of_odd_mem_centralizer (hset : HSSetting G z) (hV : HSV z T V) {u
     exact mul_inv_eq_iff_eq_mul.mpr (Subgroup.mem_centralizer_singleton_iff.mp (hZV hn)).symm
   · intro x
     have hxF : (x : G) ∈ Fz z := x.2
-    have hx' : u * (x : G) * u⁻¹ ∈ Fz z := Width.Fz_conj_mem huH hxF
+    have hx' : u * (x : G) * u⁻¹ ∈ Fz z := LeafQ8.Fz_conj_mem huH hxF
     refine ⟨⟨(x : G)⁻¹ * (u * (x : G) * u⁻¹), (Fz z).mul_mem ((Fz z).inv_mem hxF) hx'⟩, ?_, ?_⟩
     · have hmemC : (x : G)⁻¹ * (u * (x : G) * u⁻¹) ∈ Subgroup.centralizer (V : Set G) := by
         refine Subgroup.mem_centralizer_iff.mpr fun v hv => ?_
@@ -114,7 +116,7 @@ theorem eq_one_of_odd_mem_centralizer (hset : HSSetting G z) (hV : HSV z T V) {u
 
 theorem centralizer_isPGroup (hset : HSSetting G z) (hV : HSV z T V) :
     IsPGroup 2 ↥(Subgroup.centralizer (V : Set G)) :=
-  Shape.isPGroup_two_of_forall_odd fun u hodd =>
+  isPGroup_two_of_odd fun u hodd =>
     Subtype.ext (eq_one_of_odd_mem_centralizer hset hV u.2
       (by rw [Subgroup.orderOf_coe]; exact hodd))
 

@@ -73,7 +73,7 @@ theorem lup8f_frame0_eps
         exact IsPGroup.of_card (n := m)
           (by rw [Nat.card_zpowers, Subgroup.orderOf_coe z, hmz])
       exact Subgroup.mem_subgroupOf.mpr (C.contains_two (z : H') z.2 hzcent hz2)
-    · apply CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hNsub_le_center
+    · apply ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hNsub_le_center
       · intro a ha b hb
         have hcomm : b * a = a * b := Subgroup.mem_center_iff.mp ha b
         have h1 : a * b * a⁻¹ = b := by rw [← hcomm, mul_assoc, mul_inv_cancel, mul_one]
@@ -81,7 +81,7 @@ theorem lup8f_frame0_eps
       · exact hNsub2
   let eL : Pgrp ≃* ↥L := Subgroup.subgroupOfEquivOfLe le_sup_left
   have hq : CFSG.Open.IsQuasisimple Pgrp :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv eL hqL
+    Open.IsQuasisimple.of_mulEquiv eL hqL
   let centerL : Subgroup ↥L := Subgroup.center ↥L
   let g : Pgrp →* LargeEvenProj (LargeEvenSUGroup (Fin n) K 2) :=
     M.theta.toMonoidHom.comp ((QuotientGroup.mk' centerL).comp eL.toMonoidHom)

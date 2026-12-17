@@ -1,6 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenT
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -56,9 +66,9 @@ theorem unipA_conj (y : projectiveSL 3 F) :
   rw [mem_unipA]
   constructor
   · rintro ⟨u, hu, rfl⟩
-    exact ⟨_, ⟨u, hu, rfl⟩, by rw [← conj_map_eq]; rfl⟩
+    exact ⟨_, ⟨u, hu, rfl⟩, by rw [← conj_apply_eq]; rfl⟩
   · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-    exact ⟨u, hu, by rw [← conj_map_eq]; rfl⟩
+    exact ⟨u, hu, by rw [← conj_apply_eq]; rfl⟩
 
 theorem exists_eq_unipA {m : ℕ} (hF : Nat.card F = 2 ^ m)
     {Q : Subgroup (MulAut (projectiveSL 3 F))} (hQ : Q ≤ innerP F)
@@ -107,7 +117,7 @@ theorem exists_eq_conj_torus_of_unipA {α δ : MulAut (projectiveSL 3 F)} (hα :
     intro z hz
     have h1 := hZ _ (mem_centerA.2 ⟨z, hz, rfl⟩)
     have h2 : MulAut.conj ((δ⁻¹ * α * δ) z) = MulAut.conj z := by
-      rw [conj_map_eq]
+      rw [conj_apply_eq]
       calc δ⁻¹ * α * δ * MulAut.conj z * (δ⁻¹ * α * δ)⁻¹
           = δ⁻¹ * (α * (δ * MulAut.conj z * δ⁻¹)) * α⁻¹ * δ := by group
         _ = δ⁻¹ * ((δ * MulAut.conj z * δ⁻¹) * α) * α⁻¹ * δ := by rw [h1]
@@ -116,7 +126,7 @@ theorem exists_eq_conj_torus_of_unipA {α δ : MulAut (projectiveSL 3 F)} (hα :
   obtain ⟨u, hu, rfl⟩ := mem_unipA.1 hq
   have hU' : ∃ u ∈ projUnip F, (δ⁻¹ * α * δ) u * u⁻¹ ∉ projCenterW F := by
     refine ⟨u, hu, fun h => hU (mem_centerA.2 ⟨_, h, ?_⟩)⟩
-    rw [map_mul, map_inv, conj_map_eq, commutatorElement_def]
+    rw [map_mul, map_inv, conj_apply_eq, commutatorElement_def]
     group
   obtain ⟨v, b, hb, hv⟩ := exists_eq_conj_torus hodd hZ' hU'
   refine ⟨δ * MulAut.conj v, b, hb, ?_⟩
@@ -163,20 +173,11 @@ theorem mem_of_psi_mem
     {x : G} (hxA : x ∈ A) {k : ℕ} (hxk : x ^ 2 ^ k = 1) (hxS : ψ ⟨x, le_normalizer hxA⟩ ∈ S) :
     x ∈ P := by
   obtain ⟨p, hp, hpx⟩ := hSP _ hxS
-  obtain ⟨j, hj⟩ := exists_pow_eq_one_of_isPGroup hP2 hp
+  obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one hP2 hp
   have h1 : x ^ 2 ^ (k + j) = 1 := by rw [pow_add, pow_mul, hxk, one_pow]
   have h2 : p ^ 2 ^ (k + j) = 1 := by rw [add_comm, pow_add, pow_mul, hj, one_pow]
   rw [eq_of_psi_eq hψ hZ hxA (hPA hp) h1 h2 hpx.symm]
   exact hp
-
-omit [Finite F] [CharP F 2] in
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {y : G} (h : ∀ x ∈ H, y * x * y⁻¹ ∈ H) :
-    y ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  refine eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [card_map_of_injective (MulAut.conj y).injective]
 
 omit [Finite F] [CharP F 2] in
 theorem mem_normalizer_of_psi
@@ -187,9 +188,9 @@ theorem mem_normalizer_of_psi
     (hSP : ∀ s ∈ S, ∃ p : G, ∃ hp : p ∈ P, ψ ⟨p, le_normalizer (hPA hp)⟩ = s)
     {y : G} (hyN : y ∈ normalizer (A : Set G))
     (hy : ∀ s ∈ S, ψ ⟨y, hyN⟩ * s * (ψ ⟨y, hyN⟩)⁻¹ ∈ S) : y ∈ normalizer (P : Set G) := by
-  refine mem_normalizer_of_conj_mem fun p hp => ?_
+  refine mem_normalizer_of_forall_conj_mem fun p hp => ?_
   have hmem : y * p * y⁻¹ ∈ A := (mem_normalizer_iff.1 hyN p).1 (hPA hp)
-  obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hP2 hp
+  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hP2 hp
   refine mem_of_psi_mem hψ hZ hPA hP2 hSP hmem (k := k) ?_ ?_
   · rw [conj_pow, hk, mul_one, mul_inv_cancel]
   · have h1 : (⟨y * p * y⁻¹, le_normalizer hmem⟩ : normalizer (A : Set G)) =
@@ -227,7 +228,7 @@ theorem exists_conjAct_eq_torus (hA : standardComponentIsStandard A)
   have hψg := isActionHom_conjAct hψ g
   obtain ⟨P, hPA, hP2, hPS, hSP⟩ :=
     exists_two_lift_of_isPGroup hψ (unipA_le_innerP γ) (isPGroup_unipA hF γ)
-  have htight := AS76b.tightlyEmbedded_rightConjugate (AS76b.tightlyEmbedded_centralizer hA) g
+  have htight := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA) g
   have hPN : P ≤ normalizer (rightConjugate A g : Set G) := by
     intro p hp
     rw [← normalizer_rightConjugate_centralizer hA g]
@@ -237,10 +238,10 @@ theorem exists_conjAct_eq_torus (hA : standardComponentIsStandard A)
     exact (commute_centerA_unipA (mem_centerA.2 ⟨x0 F, x0_mem_projCenterW, rfl⟩)
       (hPS p hp)).symm
   have hPK : P ⊓ centralizer (A : Set G) = ⊥ :=
-    two_subgroup_of_odd_eq_bot _ _ hP2.to_inf_left hZ (inf_le_inf_right _ hPA)
+    two_in_odd_eq_bot _ _ hP2.to_inf_left hZ (inf_le_inf_right _ hPA)
   have hPKg : P ⊓ centralizer (rightConjugate A g : Set G) = ⊥ := by
     rw [centralizer_rightConjugate_eq]
-    exact two_subgroup_of_odd_eq_bot _ _ hP2.to_inf_left hKey (inf_le_inf_right _ hPA)
+    exact two_in_odd_eq_bot _ _ hP2.to_inf_left hKey (inf_le_inf_right _ hPA)
   set f₁ := ψ.comp (Subgroup.inclusion (hPA.trans le_normalizer)) with hf₁def
   set f₂ := (conjAct ψ g).comp (Subgroup.inclusion hPN) with hf₂def
   have hf₁ : Function.Injective f₁ := injective_comp_inclusion hψ _ hPK
@@ -371,7 +372,7 @@ theorem not_le_normalizer_of_torus [Group.IsPerfect (SL2 F)] (hA : standardCompo
     have h := leviLift_le_centralizer hψg hwN (fun s hs => by
       rw [hα]
       exact commute_torus_leviA b ε hs) hx
-    rw [mem_centralizer_zpowers_iff]
+    rw [BrauerLinearThree.mem_centralizer_zpowers_iff]
     exact (mem_centralizer_singleton_iff.1 h).symm
   have hLgT : Lg ≤ centralizer (T : Set G) := by
     intro x hx
@@ -395,14 +396,14 @@ theorem not_le_normalizer_of_torus [Group.IsPerfect (SL2 F)] (hA : standardCompo
       have h3 := (mem_normalizer_iff.1 (hRN hr) x⁻¹).1 (inv_mem hxA)
       have h4 := mul_mem hxA h3
       simpa [mul_assoc] using h4
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hR.isPGroup h1
-    have h5 := eq_one_of_odd_of_pow_two (odd_orderOf_of_mem hodd ⟨h2, hR.le h1⟩) hk
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hR.isPGroup h1
+    have h5 := eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hodd ⟨h2, hR.le h1⟩) hk
     rw [commutatorElement_eq_one_iff_mul_comm] at h5
     exact h5.symm
   have hRK : R ≤ rightConjugate (centralizer (A : Set G)) g := by
     intro r hr
     have hrN := hRN hr
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hR.isPGroup hr
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hR.isPGroup hr
     have hψk : (conjAct ψ g ⟨r, hrN⟩) ^ 2 ^ k = 1 := by
       rw [← psi_pow hrN]
       have h1 : (⟨r ^ 2 ^ k, pow_mem hrN _⟩ : normalizer (rightConjugate A g : Set G)) = 1 :=
@@ -425,8 +426,8 @@ theorem not_le_normalizer_of_torus [Group.IsPerfect (SL2 F)] (hA : standardCompo
     exact (hψg.eq_one_iff _).1 h1
   have hg' : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rwa [AS76b.normalizer_centralizer_eq hA]
-  have hodd2 := (AS76b.tightlyEmbedded_centralizer hA).2 g hg'
-  exact hR1 (two_subgroup_of_odd_eq_bot R _ hR.isPGroup hodd2 (le_inf hR.le hRK))
+  have hodd2 := (standardComponentIsStandard.tightlyEmbedded_centralizer hA).2 g hg'
+  exact hR1 (two_in_odd_eq_bot R _ hR.isPGroup hodd2 (le_inf hR.le hRK))
 
 theorem not_le_normalizer [Group.IsPerfect (SL2 F)] (hA : standardComponentIsStandard A)
     (hψ : IsActionHom A (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)).range ψ)
@@ -445,7 +446,7 @@ theorem not_le_normalizer [Group.IsPerfect (SL2 F)] (hA : standardComponentIsSta
     (hwodd : Odd (orderOf w)) (hwt₀ : w * t₀ = t₀ * w) :
     ¬ centralizer (zpowers w : Set G) ⊓ centralizer (T : Set G) ≤ normalizer (R : Set G) := by
   have ht₀2 : t₀ * t₀ = 1 := by rw [← sq]; exact hTe.2 t₀ ht₀
-  have htight := AS76b.tightlyEmbedded_rightConjugate (AS76b.tightlyEmbedded_centralizer hA) g
+  have htight := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA) g
   have hwN : w ∈ normalizer (rightConjugate A g : Set G) := by
     rw [← normalizer_rightConjugate_centralizer hA g]
     exact mem_normalizer_of_commute_of_mem htight (hTK ht₀) ht₀1 ht₀2 hwt₀

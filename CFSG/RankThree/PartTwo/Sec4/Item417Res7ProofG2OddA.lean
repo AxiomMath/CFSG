@@ -8,6 +8,7 @@ public import CFSG.LieType.BorelTits.UnitaryForm
 public import CFSG.Assembly.LowTwoRankDefs
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67A2Torus
 import CFSG.LieType.Steinberg.CentralExt.HermitianBasis
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus_2
 
 public section
 
@@ -71,8 +72,8 @@ theorem weylElt_r_conj_torusElt_a
       rootDiagUnit .G2 (fun j => if j = g2ia then s⁻¹ else s) := by
   rw [← canonicalRep_simple (coxeterSystem .G2) L g2ir, torusElt_eq_rootDiagUnit]
   refine ((rootDiagUnit_eq_conj_canonicalRep_iff _ _ (simple .G2 g2ir)).mpr
-    (rootChar_smul_eq_of_single fun i => ?_)).symm
-  rw [simple_smul, rootChar_g2, rootChar_g2]
+    (PartOne.KLR.rootChar_smul_eq_of_forall_single fun i => ?_)).symm
+  rw [simple_smul, PartOne.KFU.rootChar_g2, PartOne.KFU.rootChar_g2]
   have c0 : Tag.G2.cartan g2ia g2ia = 2 := by decide
   have c1 : Tag.G2.cartan g2ia g2ir = -1 := by decide
   have hne : g2ir ≠ g2ia := by decide

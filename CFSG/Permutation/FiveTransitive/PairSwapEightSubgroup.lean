@@ -3,23 +3,14 @@ module
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
 namespace CFSG
 
 namespace FiveTransitive.PairSwapEightSubgroup
-
-private theorem card_sup_le
-    {G : Type*} [CommGroup G] [Finite G] (H K : Subgroup G) :
-    Nat.card (H ⊔ K : Subgroup G) ≤ Nat.card H * Nat.card K := by
-  let f : H × K → (H ⊔ K : Subgroup G) := fun t =>
-    ⟨t.1.val * t.2.val, (H ⊔ K).mul_mem (Subgroup.mem_sup_left t.1.property) (Subgroup.mem_sup_right t.2.property)⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨g, hg⟩
-    obtain ⟨h, hh, k, hk, he⟩ := Subgroup.mem_sup.mp hg
-    exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext he⟩
-  simpa only [Nat.card_prod] using Nat.card_le_card_of_surjective f hf
 
 theorem card_closure_le_eight
     {G : Type*} [CommGroup G] [Finite G] (a p q : G)

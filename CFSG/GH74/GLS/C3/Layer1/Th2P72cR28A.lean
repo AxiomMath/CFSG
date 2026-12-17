@@ -9,6 +9,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1Transport
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +27,7 @@ theorem sq_mem_of_relIndex_le_two {T H : Subgroup G} (hidx : H.relIndex T ≤ 2)
   have h12 : H.relIndex T = 1 ∨ H.relIndex T = 2 := by omega
   rcases h12 with h | h
   · exact (Subgroup.relIndex_eq_one.1 h) (T.mul_mem hs hs)
-  · exact IVK.Proofs2.mul_self_mem_of_index_two h hs
+  · exact ovg_mul_self_mem h hs
 
 theorem relIndex_centralizer_le_two {T : Subgroup G} {a a' : G}
     (h : ∀ s ∈ T, s * a * s⁻¹ = a ∨ s * a * s⁻¹ = a') :
@@ -125,8 +128,8 @@ theorem mem_of_centralizes_of_card_eight {H : Type} [Group H] [Finite H] (hcard 
     apply hab
     have ha : a ∈ A := htop ▸ Subgroup.mem_top a
     have hb : b ∈ A := htop ▸ Subgroup.mem_top b
-    obtain ⟨u₁, hu₁, d₁, hd₁, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hcomm ha
-    obtain ⟨u₂, hu₂, d₂, hd₂, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hcomm hb
+    obtain ⟨u₁, hu₁, d₁, hd₁, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm ha
+    obtain ⟨u₂, hu₂, d₂, hd₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hb
     have hdd : d₁ * d₂ = d₂ * d₁ := by
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hd₁
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hd₂
@@ -178,7 +181,7 @@ theorem sq_mem_of_centralizes {T Q E : Subgroup G} (hQT : Q ≤ T)
     exact Nat.eq_of_mul_eq_mul_right hQpos this
   set Et : Subgroup ↥T := E.subgroupOf T with hEt
   have hEtc : Nat.card Et = Nat.card E := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hET).toEquiv
-  have hcardE := Thm1.card_eq_card_map_mul_card_inf_ker π Et
+  have hcardE := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π Et
   have hinf : Nat.card ↥(Et ⊓ π.ker) = Nat.card ↥(E ⊓ Q) := by
     have e1 : Et ⊓ Q.subgroupOf T = (E ⊓ Q).subgroupOf T := by
       ext g; simp [hEt, Subgroup.mem_subgroupOf]
@@ -332,7 +335,7 @@ theorem eq_of_normalizer_le_centralizer {T S : Subgroup G} {x : G} (hS : IsSylow
   have hYT : Y = T := hT.eq_of_le hTY hYC hY2
   apply hmT
   have : (m : G) ∈ T := by
-    rw [← hYT]; exact mem_sup_right (mem_zpowers _)
+    rw [← hYT]; exact Subgroup.mem_sup_right (mem_zpowers _)
   exact this
 
 end CFSG.GH74.GLS.Th2.R714

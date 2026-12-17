@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151V3
 public import CFSG.Quasithin.EmptyFaithful.S151U2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 
 public section
 
@@ -40,7 +41,7 @@ theorem s151uK_conj {L : Subgroup G} {l x : G} (hl : l ∈ L) (hx : x ∈ s151uK
   obtain ⟨hxL, hx⟩ := hx
   refine ⟨L.mul_mem (L.mul_mem hl hxL) (L.inv_mem hl), fun u hu => ?_⟩
   have hu' : l⁻¹ * u * l ∈ blockU L := by
-    have := (Subgroup.mem_normalizer_iff.mp (s151v_L_le_normalizer_blockU L (L.inv_mem hl)) u).mp hu
+    have := (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L (L.inv_mem hl)) u).mp hu
     simpa using this
   have hz := hx _ hu'
   have e : l * x * l⁻¹ * u * (l * x * l⁻¹)⁻¹ * u⁻¹ =
@@ -79,7 +80,7 @@ theorem s151uK_comm_mem {L : Subgroup G} (hsh : IsShort2 L)
       have := s151uK_conj (L.inv_mem hl) hx
       simpa [mul_assoc] using this
   have hN := hKn.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (QuotientGroup.mk'_surjective _)
-  rcases @CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple _ _ hq
+  rcases @HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy _ _ hq
       (((s151uK L).subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) hN with hcen | htop
   · intro x hx l hl
     have hxL : x ∈ L := hx.1
@@ -136,7 +137,7 @@ theorem s151u_delta_mem_K {L : Subgroup G} {a : G} (ha : a ∈ Subgroup.normaliz
   have hsL : a * l * a⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp ha l).mp hl
   refine ⟨L.mul_mem hsL (L.inv_mem hl), fun u hu => ?_⟩
   have hu' : l⁻¹ * u * l ∈ blockU L := by
-    have := (Subgroup.mem_normalizer_iff.mp (s151v_L_le_normalizer_blockU L (L.inv_mem hl)) u).mp hu
+    have := (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L (L.inv_mem hl)) u).mp hu
     simpa using this
   have hz1 := hc1 _ hu'
   have hz2 := hc1 u hu
@@ -163,9 +164,9 @@ theorem s151u_block_inner [Finite G] {L B : Subgroup G} {a : G}
   have hBL : B ≤ L := hB.1
   have haU : a ∈ Subgroup.normalizer (blockU L : Set G) := s151v_normalizer_le_normalizer_blockU L ha
   have hLQ : ∀ l ∈ L, ∀ t ∈ blockQ L, l * t * l⁻¹ ∈ blockQ L := fun l hl t ht =>
-    (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockQ L hl) t).mp ht
+    (Subgroup.mem_normalizer_iff.mp (ASInputs.C113.L_le_normalizer_blockQ L hl) t).mp ht
   have hLU : ∀ l ∈ L, ∀ t ∈ blockU L, l * t * l⁻¹ ∈ blockU L := fun l hl t ht =>
-    (Subgroup.mem_normalizer_iff.mp (s151v_L_le_normalizer_blockU L hl) t).mp ht
+    (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hl) t).mp ht
   have hZc : ∀ z ∈ blockZ L, ∀ l ∈ L, l * z * l⁻¹ = z := fun z hz l hl => s151v_blockZ_comm hz hl
   have hZU : blockZ L ≤ blockU L := s151v_blockZ_le_blockU L
   have hc1 : ∀ u ∈ blockU L, a * u * a⁻¹ * u⁻¹ ∈ blockZ L := by

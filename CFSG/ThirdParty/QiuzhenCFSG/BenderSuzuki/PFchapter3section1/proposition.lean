@@ -6,7 +6,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.lemma_5
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.proposition_1_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_5
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.theorem_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_10_12
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.Semidirect
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.lemma_3_3
@@ -184,192 +183,6 @@ private theorem typeA_same_square_quotient_eq
     _ = QuotientGroup.mk' (Subgroup.center U) y :=
       congrArg (QuotientGroup.mk' (Subgroup.center U)) hyEq.symm
 
-private theorem cubic_line_root_card
-    {K S : Type u} [Group K] [Group S] [Finite K] [Finite S]
-    [MulDistribMulAction K S]
-    (hSuzuki : IsSuzukiTwoGroup S)
-    (hKregular : ActionRegularOn K S (involutions S))
-    (hKcard : Nat.card K = Nat.card (Subgroup.center S) - 1)
-    (quotientAction : MulDistribMulAction K (S ⧸ Subgroup.center S))
-    (hquotientAction : ∀ k : K, ∀ x : S,
-      @SMul.smul K (S ⧸ Subgroup.center S) quotientAction.toSMul k
-          (QuotientGroup.mk' (Subgroup.center S) x) =
-        QuotientGroup.mk' (Subgroup.center S) (k • x))
-    (T : Subgroup (S ⧸ Subgroup.center S))
-    (hTinv : @IsXInvariantSubgroup K (S ⧸ Subgroup.center S)
-      _ _ quotientAction T)
-    (hTcard : Nat.card T = Nat.card (Subgroup.center S))
-    (s : S) (hs : IsInvolution s) :
-    Nat.card {x : T.comap (QuotientGroup.mk' (Subgroup.center S)) //
-      ((x : T.comap (QuotientGroup.mk' (Subgroup.center S))) : S) ^ 2 = s} =
-      Nat.card (Subgroup.center S) := by
-  classical
-  let qmap : S →* S ⧸ Subgroup.center S :=
-    QuotientGroup.mk' (Subgroup.center S)
-  let Plane : Subgroup S := T.comap qmap
-  let q := Nat.card (Subgroup.center S)
-  let : MulDistribMulAction K (S ⧸ Subgroup.center S) := quotientAction
-  have hPlaneInv : IsInvariant K S Plane := by
-    refine ⟨?_⟩
-    intro k x
-    change qmap x ∈ T ↔ qmap (k • x) ∈ T
-    rw [← hquotientAction k x]
-    exact hTinv k (qmap x)
-  let : IsInvariant K S Plane := hPlaneInv
-  have hPlaneCard : Nat.card Plane = q ^ 2 := by
-    have hcardQuotPlane :
-        Nat.card (Plane ⧸ qmap.ker.subgroupOf Plane) = Nat.card T := by
-      simpa [Plane, qmap] using
-        (card_quotient_subgroupOf_comap_eq
-          (f := qmap) (hf := QuotientGroup.mk'_surjective (Subgroup.center S))
-          (H := T))
-    have hcardKerPlane :
-        Nat.card (qmap.ker.subgroupOf Plane) = q := by
-      have hkerLe : qmap.ker ≤ Plane := Subgroup.ker_le_comap qmap T
-      calc
-        Nat.card (qmap.ker.subgroupOf Plane) = Nat.card qmap.ker :=
-          Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkerLe).toEquiv
-        _ = q := by simp [qmap, q, QuotientGroup.ker_mk']
-    calc
-      Nat.card Plane =
-          Nat.card (Plane ⧸ qmap.ker.subgroupOf Plane) *
-            Nat.card (qmap.ker.subgroupOf Plane) := by
-        simpa using
-          (Subgroup.card_eq_card_quotient_mul_card_subgroup
-            (s := qmap.ker.subgroupOf Plane))
-      _ = q * q := by rw [hcardQuotPlane, hcardKerPlane, hTcard]
-      _ = q ^ 2 := by ring
-  let CenterPlane := {x : Plane // (x : S) ∈ Subgroup.center S}
-  have hCenterPlaneCard : Nat.card CenterPlane = q := by
-    let centerToPlane : Subgroup.center S ≃ CenterPlane :=
-      { toFun := fun z =>
-          ⟨⟨(z : S), by
-            change qmap (z : S) ∈ T
-            have hzOne : qmap (z : S) = 1 :=
-              (QuotientGroup.eq_one_iff (z : S)).mpr z.property
-            rw [hzOne]
-            exact T.one_mem⟩, z.property⟩
-        invFun := fun z => ⟨((z : Plane) : S), z.property⟩
-        left_inv := by intro z; rfl
-        right_inv := by intro z; rfl }
-    exact (Nat.card_congr centerToPlane).symm
-  let NoncentralPlane := {x : Plane // (x : S) ∉ Subgroup.center S}
-  have hNoncentralCard : Nat.card NoncentralPlane = q ^ 2 - q := by
-    let : Fintype Plane := Fintype.ofFinite Plane
-    let : Fintype CenterPlane := Fintype.ofFinite CenterPlane
-    let : Fintype NoncentralPlane := Fintype.ofFinite NoncentralPlane
-    have hsplit := Fintype.card_subtype_compl
-      (fun x : Plane => (x : S) ∈ Subgroup.center S)
-    rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card,
-      Fintype.card_eq_nat_card, hPlaneCard, hCenterPlaneCard] at hsplit
-    omega
-  let Root := {x : Plane // (x : S) ^ 2 = s}
-  have hRootNoncentral : ∀ r : Root, (r.1 : S) ∉ Subgroup.center S := by
-    intro r hrCenter
-    have hrPow :=
-      (higmanTheorem_involutions_center hSuzuki).2
-        (⟨(r.1 : S), hrCenter⟩ : Subgroup.center S)
-    apply hs.ne_one
-    calc
-      s = (r.1 : S) ^ 2 := r.property.symm
-      _ = 1 := congrArg
-        (fun z : Subgroup.center S => ((z : S))) hrPow
-  have hFourth : ∀ x : S, x ^ 4 = 1 :=
-    (higmanTheorem_center_quotient_orders_and_exponent hSuzuki).2.2.2.2
-  have hSquareInvolution : ∀ x : NoncentralPlane,
-      IsInvolution ((x.1 : S) ^ 2) := by
-    intro x
-    have hsqNe : (x.1 : S) ^ 2 ≠ 1 := by
-      intro hsq
-      by_cases hxOne : (x.1 : S) = 1
-      · exact x.property (hxOne ▸ (Subgroup.center S).one_mem)
-      · have hxInv : (x.1 : S) ∈ involutions S := ⟨hxOne, hsq⟩
-        rw [(higmanTheorem_involutions_center hSuzuki).1] at hxInv
-        exact x.property hxInv.1
-    exact ⟨hsqNe, by
-      calc
-        ((x.1 : S) ^ 2) ^ 2 = (x.1 : S) ^ 4 := by group
-        _ = 1 := hFourth (x.1 : S)⟩
-  let squareActor (x : NoncentralPlane) : K :=
-    Classical.choose (hKregular.2 s hs ((x.1 : S) ^ 2) (hSquareInvolution x))
-  have squareActor_spec (x : NoncentralPlane) :
-      (x.1 : S) ^ 2 = squareActor x • s :=
-    (Classical.choose_spec
-      (hKregular.2 s hs ((x.1 : S) ^ 2) (hSquareInvolution x))).1
-  have squareActor_unique (x : NoncentralPlane) (k : K)
-      (hk : (x.1 : S) ^ 2 = k • s) : k = squareActor x := by
-    exact (Classical.choose_spec
-      (hKregular.2 s hs ((x.1 : S) ^ 2) (hSquareInvolution x))).2 k hk
-  let orbitRoot : K × Root → NoncentralPlane := fun kr =>
-    ⟨kr.1 • kr.2.1, by
-      intro hcenter
-      have hback : kr.1⁻¹ • (kr.1 • (kr.2.1 : S)) ∈ Subgroup.center S :=
-        (isXInvariantSubgroup_center K S kr.1⁻¹ (kr.1 • (kr.2.1 : S))).1 hcenter
-      have hrCenter : (kr.2.1 : S) ∈ Subgroup.center S := by
-        simpa [smul_smul] using hback
-      exact hRootNoncentral kr.2 hrCenter⟩
-  let unorbitRoot : NoncentralPlane → K × Root := fun x =>
-    (squareActor x, ⟨(squareActor x)⁻¹ • x.1, by
-      change ((squareActor x)⁻¹ • (x.1 : S)) ^ 2 = s
-      rw [← smul_pow', squareActor_spec x]
-      simp [smul_smul]⟩)
-  have horbitLeft : Function.LeftInverse unorbitRoot orbitRoot := by
-    intro kr
-    rcases kr with ⟨k, r⟩
-    have hsq : ((orbitRoot (k, r)).1 : S) ^ 2 = k • s := by
-      change (k • (r.1 : S)) ^ 2 = k • s
-      rw [← smul_pow', r.property]
-    have hk : squareActor (orbitRoot (k, r)) = k :=
-      (squareActor_unique (orbitRoot (k, r)) k hsq).symm
-    apply Prod.ext
-    · exact hk
-    · change (unorbitRoot (orbitRoot (k, r))).2 = r
-      apply Subtype.ext
-      apply Subtype.ext
-      change (squareActor (orbitRoot (k, r)))⁻¹ •
-          (k • (r.1 : S)) = (r.1 : S)
-      rw [hk]
-      simp [smul_smul]
-  have horbitRight : Function.RightInverse unorbitRoot orbitRoot := by
-    intro x
-    apply Subtype.ext
-    apply Subtype.ext
-    change squareActor x • (squareActor x)⁻¹ • (x.1 : S) = (x.1 : S)
-    simp [smul_smul]
-  let orbitEquiv : K × Root ≃ NoncentralPlane :=
-    Equiv.mk orbitRoot unorbitRoot horbitLeft horbitRight
-  have hcardEq : Nat.card K * Nat.card Root = q ^ 2 - q := by
-    calc
-      Nat.card K * Nat.card Root = Nat.card (K × Root) :=
-        (Nat.card_prod K Root).symm
-      _ = Nat.card NoncentralPlane := Nat.card_congr orbitEquiv
-      _ = q ^ 2 - q := hNoncentralCard
-  have hqTwo : 2 ≤ q := by
-    have hsCenter : s ∈ Subgroup.center S := by
-      have hsMem : s ∈ involutions S := hs
-      rw [(higmanTheorem_involutions_center hSuzuki).1] at hsMem
-      exact hsMem.1
-    have hsCenterNe : (⟨s, hsCenter⟩ : Subgroup.center S) ≠ 1 := by
-      intro h
-      exact hs.ne_one (congrArg (fun z : Subgroup.center S => (z : S)) h)
-    have hcenterNe : Subgroup.center S ≠ ⊥ := by
-      intro hbot
-      apply hsCenterNe
-      apply Subtype.ext
-      have hsBot : s ∈ (⊥ : Subgroup S) := by simpa [hbot] using hsCenter
-      simpa using hsBot
-    have hcardGt := (Subgroup.center S).one_lt_card_iff_ne_bot.mpr hcenterNe
-    have hq1lt : 1 < q := by simpa [q] using hcardGt
-    exact Nat.succ_le_of_lt hq1lt
-  have hcardRoot : Nat.card Root = q := by
-    rw [hKcard] at hcardEq
-    have hfactor : q ^ 2 - q = (q - 1) * q := by
-      rw [pow_two, Nat.sub_mul]
-      simp
-    rw [hfactor] at hcardEq
-    exact Nat.mul_left_cancel (Nat.sub_pos_of_lt hqTwo) hcardEq
-  simpa [Root, Plane, qmap, q] using hcardRoot
-
 private theorem cubic_full_root_card
     {K S : Type u} [Group K] [Group S] [Finite K] [Finite S]
     [MulDistribMulAction K S]
@@ -404,7 +217,7 @@ private theorem cubic_full_root_card
   have hRootNoncentral : ∀ r : Root, (r.1 : S) ∉ Subgroup.center S := by
     intro r hrCenter
     have hrPow :=
-      (higmanTheorem_involutions_center hSuzuki).2
+      (External.Higman.theorem1_involutions_center hSuzuki).2
         (⟨(r.1 : S), hrCenter⟩ : Subgroup.center S)
     apply hs.ne_one
     calc
@@ -412,7 +225,7 @@ private theorem cubic_full_root_card
       _ = 1 := congrArg
         (fun z : Subgroup.center S => (z : S)) hrPow
   have hFourth : ∀ x : S, x ^ 4 = 1 :=
-    (higmanTheorem_center_quotient_orders_and_exponent hSuzuki).2.2.2.2
+    (External.Higman.theorem1_center_quotient_orders_and_exponent hSuzuki).2.2.2.2
   have hSquareInvolution : ∀ x : NoncentralS, IsInvolution ((x.1 : S) ^ 2) := by
     intro x
     have hsqNe : (x.1 : S) ^ 2 ≠ 1 := by
@@ -420,7 +233,7 @@ private theorem cubic_full_root_card
       by_cases hxOne : (x.1 : S) = 1
       · exact x.property (hxOne ▸ (Subgroup.center S).one_mem)
       · have hxInv : (x.1 : S) ∈ involutions S := ⟨hxOne, hsq⟩
-        rw [(higmanTheorem_involutions_center hSuzuki).1] at hxInv
+        rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hxInv
         exact x.property hxInv.1
     exact ⟨hsqNe, by
       calc
@@ -479,7 +292,7 @@ private theorem cubic_full_root_card
   have hqTwo : 2 ≤ q := by
     have hsCenter : s ∈ Subgroup.center S := by
       have hsMem : s ∈ involutions S := hs
-      rw [(higmanTheorem_involutions_center hSuzuki).1] at hsMem
+      rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hsMem
       exact hsMem.1
     have hcenterNe : Subgroup.center S ≠ ⊥ := by
       intro hbot
@@ -561,7 +374,7 @@ private theorem cubic_linear_contradiction
   have hqTwo : 2 ≤ q := by
     have hsCenter : sS ∈ Z := by
       have hsMem : sS ∈ involutions S := hsSInv
-      rw [(higmanTheorem_involutions_center hSuzuki).1] at hsMem
+      rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hsMem
       exact hsMem.1
     have hZne : Z ≠ ⊥ := by
       intro hbot
@@ -592,12 +405,12 @@ private theorem cubic_linear_contradiction
           ⟨⟨(x : S), by
             have hx : (x : S) ∈
                 {z : S | z ∈ Subgroup.center S ∧ z ≠ 1} := by
-              rw [← (higmanTheorem_involutions_center hSuzuki).1]
+              rw [← (External.Higman.theorem1_involutions_center hSuzuki).1]
               exact x.property
             exact hx.1⟩, x.property.ne_one⟩
         invFun := fun z =>
           ⟨(z : S), by
-            rw [(higmanTheorem_involutions_center hSuzuki).1]
+            rw [(External.Higman.theorem1_involutions_center hSuzuki).1]
             exact ⟨z.1.property, z.property⟩⟩
         left_inv := by intro x; rfl
         right_inv := by intro z; rfl }
@@ -967,7 +780,7 @@ private theorem cubic_linear_contradiction
     SemidirectProduct.lift cToD pToD hsemiCompat
   let : MulDistribMulAction SD E :=
     MulDistribMulAction.compHom E sdToD
-  have hEdata := higmanTheorem_center_quotient_orders_and_exponent hSuzuki
+  have hEdata := External.Higman.theorem1_center_quotient_orders_and_exponent hSuzuki
   have hEcomm : IsMulCommutative E := by
     simpa [E, Z] using hEdata.1
   have hEpow : ∀ x : E, x ^ 2 = 1 := by
@@ -995,13 +808,13 @@ private theorem cubic_linear_contradiction
               (congrArg (fun z : S => (z : G)) hx),
             Subtype.ext hxInv.2.sq_eq_one⟩
         have hxMem : x ∈ involutions S := hxInvS
-        rw [(higmanTheorem_involutions_center hSuzuki).1] at hxMem
+        rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hxMem
         exact hxMem.1
     · intro hxCenter
       by_cases hxOne : x = 1
       · exact (congrArg (fun z : S => (z : G)) hxOne) ▸ Q0.one_mem
       · have hxMem : x ∈ involutions S := by
-          rw [(higmanTheorem_involutions_center hSuzuki).1]
+          rw [(External.Higman.theorem1_involutions_center hSuzuki).1]
           exact ⟨hxCenter, hxOne⟩
         have hxInvG : IsInvolution (x : G) :=
           ⟨fun hx => hxMem.ne_one (Subtype.ext hx),
@@ -1172,7 +985,7 @@ private theorem cubic_linear_contradiction
     · rw [hEcard]
       exact hcenterOne
     · rw [hEcard]
-      exact one_lt_pow' hcenterOne (by norm_num)
+      exact one_lt_pow hcenterOne (by norm_num)
   let : Nontrivial E :=
     Finite.one_lt_card_iff_nontrivial.mp hEcardGt
   let : Finite SD :=
@@ -1774,7 +1587,7 @@ private theorem cubic_fixed_root
         rw [hcComm]
         simp }
   have hRootCard : Nat.card Root = Nat.card (Subgroup.center S) := by
-    have hcard := cubic_line_root_card hSuzuki hKregular hKcard
+    have hcard := PFchapter1section3.lemma_5_cubic_line_root_card hSuzuki hKregular hKcard
       kAction hKquotient T hTinv hTcard s hs
     let rootEquiv : Root ≃
         {x : Plane // ((x : Plane) : S) ^ 2 = s} :=
@@ -1867,7 +1680,7 @@ private theorem cubic_fixed_roots_contradiction
     · simp [zS, hzOne]
     · have hzInv : zS ∈ involutions S :=
         ⟨hzOne, Subtype.ext (congrArg (fun z : CX => (z : G)) hzSqCX)⟩
-      rw [(higmanTheorem_involutions_center hSuzuki).1] at hzInv
+      rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hzInv
       exact hzInv.1
   have hquotEq : QuotientGroup.mk' Z (⟨x, hxS⟩ : S) =
       QuotientGroup.mk' Z (⟨y, hyS⟩ : S) := by
@@ -1893,7 +1706,7 @@ private theorem cubic_fixed_roots_contradiction
   have hxCenterS : (⟨x, hxS⟩ : S) ∈ Z :=
     (QuotientGroup.eq_one_iff _).mp hxQuotOne
   have hxSqOne : (⟨x, hxS⟩ : S) ^ 2 = 1 := by
-    have hcenterSq := (higmanTheorem_involutions_center hSuzuki).2
+    have hcenterSq := (External.Higman.theorem1_involutions_center hSuzuki).2
       ⟨⟨x, hxS⟩, hxCenterS⟩
     exact congrArg (fun z : Subgroup.center S => (z : S)) hcenterSq
   exact hsInv.ne_one <| by
@@ -2185,7 +1998,7 @@ private theorem cubic_order_five_contradiction
     have hqOne : q = 1 := by simpa [q] using hqPow
     have hsCenter : sS ∈ Z := by
       have hsMem : sS ∈ involutions S := hsSInv
-      rw [(higmanTheorem_involutions_center hSuzuki).1] at hsMem
+      rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hsMem
       exact hsMem.1
     have hZne : Z ≠ ⊥ := by
       intro hbot
@@ -2217,12 +2030,12 @@ private theorem cubic_order_five_contradiction
       { toFun := fun x =>
           ⟨⟨(x : S), by
             have hx : (x : S) ∈ {z : S | z ∈ Subgroup.center S ∧ z ≠ 1} := by
-              rw [← (higmanTheorem_involutions_center hSuzuki).1]
+              rw [← (External.Higman.theorem1_involutions_center hSuzuki).1]
               exact x.property
             exact hx.1⟩, x.property.ne_one⟩
         invFun := fun z =>
           ⟨(z : S), by
-            rw [(higmanTheorem_involutions_center hSuzuki).1]
+            rw [(External.Higman.theorem1_involutions_center hSuzuki).1]
             exact ⟨z.1.property, z.property⟩⟩
         left_inv := by intro x; rfl
         right_inv := by intro z; rfl }
@@ -2250,7 +2063,7 @@ private theorem cubic_order_five_contradiction
       Nat.card K = Nat.card Inv := Nat.card_congr orbitEquiv
       _ = Nat.card ZSharp := Nat.card_congr invCenterEquiv
       _ = q - 1 := hZSharpCard
-  rcases higmanTheorem_order_center_cube_two_summands
+  rcases External.Higman.theorem1_order_center_cube_two_summands
       hSuzuki hKcyclic hKfaithful hKregular hcardCube with
     ⟨quotientAction, U, Vline, hquotientAction,
       hUinv, hVinv, hUcard, hVcard, hUVinf, hUVsup⟩
@@ -2388,7 +2201,7 @@ private theorem cubic_order_five_contradiction
         @IsXInvariantSubgroup K E _ _ defaultKAction Y ∧
         Nat.card X = q ∧ Nat.card Y = q ∧ X ⊓ Y = ⊥ ∧
         (∀ c : P, c • X = X) ∧ (∀ c : P, c • Y = Y) := by
-    have hEdata := higmanTheorem_center_quotient_orders_and_exponent hSuzuki
+    have hEdata := External.Higman.theorem1_center_quotient_orders_and_exponent hSuzuki
     have hEcomm : IsMulCommutative E := by simpa [E, Z] using hEdata.1
     have hEpow : ∀ x : E, x ^ 2 = 1 := by simpa [E, Z] using hEdata.2.1
     let : IsElementaryAbelian 2 E :=
@@ -2560,7 +2373,7 @@ private theorem cubic_order_five_contradiction
         have hrCenter : rS ∈ Z :=
           (QuotientGroup.eq_one_iff rS).mp hOne
         have hrCenterSq : (⟨rS, hrCenter⟩ : Z) ^ 2 = 1 :=
-          (higmanTheorem_involutions_center hSuzuki).2 ⟨rS, hrCenter⟩
+          (External.Higman.theorem1_involutions_center hSuzuki).2 ⟨rS, hrCenter⟩
         apply hrSqNe
         exact congrArg (fun z : Z => (((z : Z) : S) : G)) hrCenterSq
       have hrbarFixed : ∀ c : P, c • rbar = rbar := by
@@ -3929,7 +3742,7 @@ public theorem proposition
       have hcenterLower : 2 ^ n ≤ Nat.card (Subgroup.center S) := by
         rw [← hFcard]
         exact Nat.card_le_card_of_injective centerMap hcenterMapInjective
-      rcases (higmanTheorem_center_quotient_orders_and_exponent
+      rcases (External.Higman.theorem1_center_quotient_orders_and_exponent
           hSuzuki).2.2.2.1 with hSquare | hCube
       · exact hSquare
       · have hqTwo : 2 ≤ 2 ^ n := by
@@ -3941,7 +3754,7 @@ public theorem proposition
             _ = Nat.card S := hCube.symm
             _ = (2 ^ n) ^ 2 := hSCard
         nlinarith [sq_nonneg ((2 ^ n : ℤ) - 1)]
-    rcases higmanTheorem_order_center_sq_typeA
+    rcases External.Higman.theorem1_order_center_sq_typeA_coordinates
         hSuzuki hKcyclic hKfaithful hKregular htypeACardCenterSquare with
       ⟨typeAN, _htypeAN, typeATheta, typeAPairLift, typeACocycle,
         typeAEK, typeAEQ, typeAEZ, _typeAPeriod, _typeAThetaNontrivial,
@@ -4293,7 +4106,7 @@ public theorem proposition
         · simp [hzOne]
         have hzInv : IsInvolution (z : S) := by
           have hzMem : (z : S) ∈ involutions S := by
-            rw [(higmanTheorem_involutions_center hSuzuki).1]
+            rw [(External.Higman.theorem1_involutions_center hSuzuki).1]
             exact ⟨z.property, hzOne⟩
           exact hzMem
         have hzInvG : IsInvolution ((z : S) : G) :=
@@ -4325,7 +4138,7 @@ public theorem proposition
       have hrNotCenter : rS ∉ Subgroup.center S := by
         intro hrCenter
         have hrPow : (⟨rS, hrCenter⟩ : Subgroup.center S) ^ 2 = 1 :=
-          (higmanTheorem_involutions_center hSuzuki).2
+          (External.Higman.theorem1_involutions_center hSuzuki).2
             ⟨rS, hrCenter⟩
         apply hch.1.2.2.1.ne_one
         calc
@@ -4539,13 +4352,13 @@ public theorem proposition
               ⟨fun hx => hxInv.2.ne_one (congrArg (fun z : S => (z : G)) hx),
                 Subtype.ext hxInv.2.sq_eq_one⟩
             have hxMem : x ∈ involutions S := hxInvS
-            rw [(higmanTheorem_involutions_center hSuzuki).1] at hxMem
+            rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hxMem
             exact hxMem.1
         · intro hxCenter
           by_cases hxOne : x = 1
           · exact (congrArg (fun z : S => (z : G)) hxOne) ▸ Q0.one_mem
           · have hxMem : x ∈ involutions S := by
-              rw [(higmanTheorem_involutions_center hSuzuki).1]
+              rw [(External.Higman.theorem1_involutions_center hSuzuki).1]
               exact ⟨hxCenter, hxOne⟩
             have hxInvG : IsInvolution (x : G) :=
               ⟨fun hx => hxMem.ne_one (Subtype.ext hx),
@@ -4674,14 +4487,14 @@ public theorem proposition
         by_cases hfSq : f ^ 2 = 1
         · simp [hfSq]
         · have hfFourth : f ^ 4 = 1 :=
-            (higmanTheorem_center_quotient_orders_and_exponent hSuzuki).2.2.2.2 f
+            (External.Higman.theorem1_center_quotient_orders_and_exponent hSuzuki).2.2.2.2 f
           have hfInv : IsInvolution (f ^ 2) := by
             refine ⟨hfSq, ?_⟩
             calc
               (f ^ 2) ^ 2 = f ^ 4 := by group
               _ = 1 := hfFourth
           have hmem : f ^ 2 ∈ involutions S := hfInv
-          rw [(higmanTheorem_involutions_center hSuzuki).1] at hmem
+          rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hmem
           exact hmem.1
       let squareFixed
           (y : fixedPointSubgroup P (S ⧸ Subgroup.center S)) :
@@ -4866,7 +4679,7 @@ public theorem proposition
       rcases hsurj (z : S) (z : S).property with ⟨c, a, b, hz⟩
       have hsqS : (z : S) ^ 2 = 1 :=
         congrArg (fun x : Subgroup.center S => (x : S))
-          ((higmanTheorem_involutions_center hSuzuki).2 z)
+          ((External.Higman.theorem1_involutions_center hSuzuki).2 z)
       have hsqG : ((z : S) : G) ^ 2 = 1 :=
         congrArg (fun x : S => (x : G)) hsqS
       have hcoordEq :
@@ -5218,13 +5031,13 @@ public theorem proposition
                 (congrArg (fun z : S => (z : G)) hx),
               Subtype.ext hxInv.2.sq_eq_one⟩
           have hxMem : x ∈ involutions S := hxInvS
-          rw [(higmanTheorem_involutions_center hSuzuki).1] at hxMem
+          rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hxMem
           exact hxMem.1
       · intro hxCenter
         by_cases hxOne : x = 1
         · exact (congrArg (fun z : S => (z : G)) hxOne) ▸ Q0.one_mem
         · have hxMem : x ∈ involutions S := by
-            rw [(higmanTheorem_involutions_center hSuzuki).1]
+            rw [(External.Higman.theorem1_involutions_center hSuzuki).1]
             exact ⟨hxCenter, hxOne⟩
           have hxInvG : IsInvolution (x : G) :=
             ⟨fun hx => hxMem.ne_one (Subtype.ext hx),
@@ -5319,8 +5132,8 @@ public theorem proposition
         apply (vmodWAut (QuotientGroup.mk vV) : F ≃+* F).symm.injective
         simpa using hbackward.symm
       let sigma : F ≃ₐ[FixedPoints.subfield P F] F :=
-        AlgEquiv.ofRingEquiv
-          (f := (vmodWAut (QuotientGroup.mk vV) : F ≃+* F))
+        AlgEquiv.ofCommutes
+          (e := (vmodWAut (QuotientGroup.mk vV) : F ≃+* F))
           (by
             intro r
             have htemp : algebraMap (FixedPoints.subfield P F) F r = (r : F) := rfl
@@ -5333,7 +5146,6 @@ public theorem proposition
         have htemp : (sigma : F ≃+* F) =
             (vmodWAut (QuotientGroup.mk vV) : F ≃+* F) := by
           dsimp [sigma]
-          rfl
         have htemp' : (sigma : F ≃+* F) = (rhoP p : F ≃+* F) := by
           calc
             (sigma : F ≃+* F) =
@@ -5450,7 +5262,7 @@ public theorem proposition
       let CX : Subgroup G := L ⊓ Q
       have hlocal := PFchapter1section3.proposition_1_c.{u, v}
         H D Q K V W Q0 S Q1 P t s hch.1 hind hPne hPV h2rank
-      have hlocalA := PFchapter1section3.proposition_1_a
+      have hlocalA := PFchapter1section3.proposition_1_a_restricted_action_obligation
         H D Q K V W Q0 S Q1 P t s hch.1 hPne hPV
       have hA1P : HypothesisA1 L ΩP HP DP QP tP := hlocalA.1
       have hcoreMem : ∀ n : L,
@@ -5745,7 +5557,7 @@ public theorem proposition
                         (congrArg (fun z : CX => (z : G)) hxOne),
                       Subtype.ext hxInv.2.sq_eq_one⟩
                   have hxMem : xCX ∈ involutions CX := hxInvCX
-                  rw [(higmanTheorem_involutions_center hCXSuzuki).1] at hxMem
+                  rw [(External.Higman.theorem1_involutions_center hCXSuzuki).1] at hxMem
                   exact hxMem.1
               have hxCenterCFX : xC ∈ Subgroup.center CFX := by
                 exact (Subgroup.centerCongr eCXCFX ⟨xCX, hxCenterCX⟩).property
@@ -5952,7 +5764,7 @@ public theorem proposition
         H D Q K V W Q0 S Q1 t hch.1.1 with hcomm | hSuzuki
     · exact Or.inl hcomm
     · right
-      rcases theorem1_abcdAlternatives_of_suzukiTwoGroup hSuzuki with
+      rcases External.Higman.theorem1b_abcdAlternatives hSuzuki with
         hA | hB | hC | hD
       · exact Or.inl (htransportA hA)
       · exact Or.inr <| Or.inl (htransportB hB)

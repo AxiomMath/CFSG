@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.A3Structure312Quotient
 public import CFSG.Quasithin.Background.A3Structure312Transport
 public import CFSG.Quasithin.Background.F918P1
 public import CFSG.Quasithin.Background.F9Eighteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_9
 
 public section
 
@@ -28,7 +31,7 @@ theorem map_mem_cComp_top_of_ne_bot {Q : Type*} [Group Q] (f : G →* Q)
     have hKsub : IsSubnormal (K'.comap f) ⊤ := A3.subnormal_top_comap f hK'sub
     set Y : Subgroup G := L ⊓ K'.comap f with hY
     have hYsub : IsSubnormal Y ⊤ :=
-      A3.subnormal_trans (A3.subnormal_inf_right (subnormal_of_mem_cComp hL)
+      LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_inf_right (subnormal_of_mem_cComp hL)
         (le_top : K'.comap f ≤ ⊤)) hKsub
     have hZsub : IsSubnormal (perfectCore Y) ⊤ := A3.subnormal_perfectCore hYsub
     have hZL : perfectCore Y ≤ L := (perfectCore_le Y).trans inf_le_left
@@ -293,7 +296,7 @@ theorem pCore_quotient_K₀_eq_bot (h : HypF918 T V L V₁ Vp H K)
   have hEtn : Et.Normal := hDn.comap _
   set E : Subgroup G := Et.map (conjClosure K T).subtype with hE
   have hEK : E ≤ conjClosure K T := Subgroup.map_subtype_le _
-  have hEsub : E.subgroupOf (conjClosure K T) = Et := map_subtype_subgroupOf' Et
+  have hEsub : E.subgroupOf (conjClosure K T) = Et := map_subtype_subgroupOf_eq Et
   have hKE : conjClosure K T ≤ Subgroup.normalizer (E : Set G) := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hEK).mp ?_
     rw [hEsub]
@@ -427,12 +430,6 @@ theorem map_subgroupOf_self_eq_range : (H.subgroupOf H).map φ = φ.range := by
   rw [Subgroup.subgroupOf_self, MonoidHom.range_eq_map]
 
 omit [Finite Γ] in
-theorem isQuotientOfSQTK_range (hH : SQTKGroup ↥H) : IsQuotientOfSQTKTC ↥φ.range :=
-  ⟨↥H, inferInstance, inferInstance,
-    fun p hp hp2 => hH.1 p hp hp2, hH.2,
-    φ.rangeRestrict, φ.rangeRestrict_surjective⟩
-
-omit [Finite Γ] in
 theorem isSylowTwoOf_map_subgroupOf {T : Subgroup G} (hT : IsSylowTwoOf T H) :
     IsSylowTwoOf ((T.subgroupOf H).map φ) ((H.subgroupOf H).map φ) := by
   have h1 : IsSylowTwoOf (T.subgroupOf H) (⊤ : Subgroup ↥H) :=
@@ -530,7 +527,7 @@ theorem hnt_of_irrSec (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure V
   intro hall
   have hIHN := h.conjClosure_le_normalizer_V₁ hIU
   have hIH := le_normalizer_conjClosure I H
-  obtain ⟨w, hwV, hwf⟩ := IsConcreteLE.not_le_iff_exists.mp (not_le_of_gt hsec)
+  obtain ⟨w, hwV, hwf⟩ := not_le_iff_exists_mem_notMem.mp (not_le_of_gt hsec)
   apply hwf
   refine ⟨hwV, fun a => ?_⟩
   obtain ⟨x, hx, hxa⟩ : ∃ x : ↥H, x ∈ (conjClosure K T).subgroupOf H ∧

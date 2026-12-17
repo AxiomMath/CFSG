@@ -129,19 +129,6 @@ theorem parabolicRadicalRoots_nodes16 :
     obtain ⟨hpos, hn⟩ := ((yLamAS_check.1 γ (mem_rootFinset.2 hγ)).2.1).1 h
     exact ⟨⟨hγ, hpos⟩, fun h' => hn (((yLamAS_check.1 γ (mem_rootFinset.2 hγ)).2.2).1 h'.1.2)⟩
 
-theorem image_smul_setOf_iform (w : WeylGroup .E6) (v : Fin Tag.E6.rank → ℤ) (P : ℤ → Prop) :
-    (fun γ => w • γ) '' {γ | IsRoot .E6 γ ∧ P (iform γ v)} =
-      {γ | IsRoot .E6 γ ∧ P (iform γ (w • v))} := by
-  ext γ
-  constructor
-  · rintro ⟨β, ⟨hβ, hP⟩, rfl⟩
-    exact ⟨IsRoot.smul hβ w, by rwa [iform_smul]⟩
-  · rintro ⟨hγ, hP⟩
-    refine ⟨w⁻¹ • γ, ⟨IsRoot.smul hγ w⁻¹, ?_⟩, smul_inv_smul w γ⟩
-    have e : iform (w⁻¹ • γ) v = iform γ (w • v) := by
-      rw [← iform_smul w, smul_inv_smul]
-    rwa [e]
-
 theorem e6RepWeyl_smul_yLamAS : e6RepWeyl 1 • yLamAS = yLam := by
   have h := e6RepWeyl_smul_e6ASFrame 1
   have hL : yLamAS = (e6ASFrame 1).sum := yLamAS_check.2
@@ -168,3 +155,18 @@ theorem image_e6RepWeyl_parabolicRoots_nodes16 :
   rfl
 
 end CFSG.SeitzReduction.E6Pilot
+
+end
+
+namespace CFSG.StandardType.GGSixE6Two
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.SeitzReduction
+open CFSG.LieType.Steinberg.Adjoint
+open scoped commutatorElement
+
+public theorem e6rz_level_le_two :
+    ∀ γ ∈ rootFinset .E6, iform γ E6Pilot.yLamAS ≤ 2 := by
+  decide +kernel
+
+end CFSG.StandardType.GGSixE6Two

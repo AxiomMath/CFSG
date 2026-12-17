@@ -18,19 +18,13 @@ theorem tZero_le : tZero G T ≤ T := by
   unfold tZero
   split_ifs
   · exact qSub_le
-  · exact (C1GN.omegaOneCenterOf_le_self (baum T)).trans (C1GN.baum_le T)
-
-omit [Finite Γ] in
-theorem conjSub_sup_eq (g : Γ) (A B : Subgroup Γ) :
-    A1b.conjSub g (A ⊔ B) = A1b.conjSub g A ⊔ A1b.conjSub g B := by
-  unfold A1b.conjSub
-  exact Subgroup.map_sup _ _ _
+  · exact (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (baum T)).trans (C1GN.baum_le T)
 
 theorem le_normalizer_tZero_sup (h : MinCex G T) {g : Γ} (hgG : g ∈ G)
     (hgT : A1b.conjSub g T = T) :
     g ∈ Subgroup.normalizer ((tZero G T ⊔ (G ⊓ Subgroup.centralizer (vSub G T : Set Γ)) :
       Subgroup Γ) : Set Γ) := by
-  refine BHS.mem_normalizer_of_conjSub_eq ?_
+  refine FourOneTools.mem_normalizer_of_conjSub_eq ?_
   have hVn : G ≤ Subgroup.normalizer (vSub G T : Set Γ) := le_normalizer_vSub G T
   have hT0 : A1b.conjSub g (tZero G T) = tZero G T := by
     have := conjSub_tZero h.charTwo h.sylow hgG
@@ -40,7 +34,7 @@ theorem le_normalizer_tZero_sup (h : MinCex G T) {g : Γ} (hgG : g ∈ G)
       Subgroup Γ) : Set Γ) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hgG,
       B6.le_normalizer_centralizer hVn hgG⟩
-  rw [conjSub_sup_eq, hT0, conjSub_eq_of_mem_normalizer hCn]
+  rw [RonanE111.wr_conjSub_sup, hT0, conjSub_eq_of_mem_normalizer hCn]
 
 omit [Finite Γ] in
 theorem le_normalizer_tZero_sup_of_comm {E : Subgroup Γ} (hEG : E ≤ G) (hT0 : tZero G T ≤ G)
@@ -106,7 +100,7 @@ theorem normalizer_tZero_lt (h : MinCex G T)
     rw [hR, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hCn] at haR'
     obtain ⟨t, ht, c, hc, hac⟩ := haR'
     refine mem_autOn_iff.mpr ⟨⟨t, hT0V ht⟩, ht, ?_⟩
-    have hca : conjAct (vSub G T) ⟨c, (hVn (hc.1))⟩ = 1 := (conjAct_eq_one_iff _ _).mpr hc.2
+    have hca : conjAct (vSub G T) ⟨c, (hVn (hc.1))⟩ = 1 := (Quasithin.conjAct_eq_one_iff''' _ _).mpr hc.2
     have hmul : a = ⟨t, hT0V ht⟩ * ⟨c, hVn hc.1⟩ := Subtype.ext hac.symm
     rw [hmul, map_mul, hca, mul_one]
   have := le_centralizer_vSub_of_isPGroup_autOn hT hRG hGn hR2

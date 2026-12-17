@@ -12,14 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma f3phi_inv {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {y : G}
-    (hy : y ∈ f4Y c.s) : f3phi c.s y⁻¹ = (f3phi c.s y)⁻¹ := by
-  have hmul := y54_phi_mul hH y hy y⁻¹ ((f4Y c.s).inv_mem hy)
-  have h1 : f3phi c.s (1 : G) = f3phi c.s y * f3phi c.s y⁻¹ := by simpa using hmul
-  have h0 : f3phi c.s (1 : G) = 1 := by simp [f3phi]
-  rw [h0] at h1
-  exact eq_inv_of_mul_eq_one_right h1.symm
-
 theorem y57_caseA (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hd : c.d ∈ M3 c.s) :
     IsElemAbelian 2 (M3 c.s) := by
   have hM : IsM3Cand c.s (M3 c.s) := y54_M3_cand c hH
@@ -45,7 +37,7 @@ theorem y57_caseA (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hd : c.d ∈ M3 c.s) :
       have hxY : (n * c.d * n⁻¹)⁻¹ * m ∈ f4Y c.s := hM.2.1 hxM
       have hφx : f3phi c.s ((n * c.d * n⁻¹)⁻¹ * m) = 1 := by
         rw [y54_phi_mul hH ((n * c.d * n⁻¹)⁻¹) ((f4Y c.s).inv_mem hndY) m hmY,
-          f3phi_inv hH hndY, hφnd, inv_mul_cancel]
+          y54_phi_inv_aux hH hndY, hφnd, inv_mul_cancel]
       have hxF : (n * c.d * n⁻¹)⁻¹ * m ∈ c.s.fr.F :=
         y54_M_inf_ker hH hM _ hxM hφx
       have hx2 : ((n * c.d * n⁻¹)⁻¹ * m) ^ 2 = 1 := y54_F_sq hH _ hxF

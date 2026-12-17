@@ -346,3 +346,16 @@ theorem point_psiWordCo
 end Psi
 
 end CFSG.LieType.AlgebraicGroups
+
+end
+
+namespace CFSG.LieType.AlgebraicGroups.FiniteConjugacy
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag}
+
+public theorem mapWord_comp {R S T : Type} [CommRing R] [CommRing S] [CommRing T]
+    (f : R →+* S) (g : S →+* T) (w : List (Letter τ × R)) :
+    mapWord g (mapWord f w) = mapWord (g.comp f) w := by
+  simp only [mapWord, List.map_map, Function.comp_def, RingHom.coe_comp]
+
+end CFSG.LieType.AlgebraicGroups.FiniteConjugacy

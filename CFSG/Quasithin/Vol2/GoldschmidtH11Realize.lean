@@ -13,19 +13,14 @@ open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 omit [Finite K] [CharP K 2] in
-theorem mem_statedSL_iff (γ : GL (Fin 2) K) :
-    γ ∈ StatedSL 2 K ↔ (γ : Matrix (Fin 2) (Fin 2) K).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
-omit [Finite K] [CharP K 2] in
 theorem toGL_mem_statedSL (γ₀ : SL(2, K)) : Matrix.SpecialLinearGroup.toGL γ₀ ∈ StatedSL 2 K := by
-  rw [mem_statedSL_iff]
+  rw [ComponentClassification.AutL2Facts.mem_statedSL_iff]
   exact γ₀.2
 
 omit [Finite K] [CharP K 2] in
 theorem exists_toGL_eq {γ : GL (Fin 2) K} (hγ : γ ∈ StatedSL 2 K) :
     ∃ γ₀ : SL(2, K), Matrix.SpecialLinearGroup.toGL γ₀ = γ :=
-  ⟨⟨(γ : Matrix (Fin 2) (Fin 2) K), (mem_statedSL_iff γ).mp hγ⟩, Units.ext rfl⟩
+  ⟨⟨(γ : Matrix (Fin 2) (Fin 2) K), (ComponentClassification.AutL2Facts.mem_statedSL_iff γ).mp hγ⟩, Units.ext rfl⟩
 
 theorem exists_equiv_of_realizes {V : Type} [CommGroup V] (L : Subgroup (MulAut V)) (a : ℕ)
     (hcard : Nat.card K = 2 ^ (2 * a))

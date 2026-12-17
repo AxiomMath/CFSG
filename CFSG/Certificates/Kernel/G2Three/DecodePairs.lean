@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Common.StrSplit
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Data.String.ToNat
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -24,24 +27,11 @@ open CFSG.RankThree.PartTwo.Census.Carrier.G2Three
 
 @[expose] def piecesOK (cs : List Char) : Bool := (cs.splitOn ';').all pieceOK
 
-theorem filter_digits' {ds : List Char} (hd : ∀ c ∈ ds, c.isDigit = true) :
-    ds.filter (· != '_') = ds := by
-  refine List.filter_eq_self.2 fun c hc => ?_
-  have h := hd c hc
-  have : c ≠ '_' := by
-    rintro rfl
-    exact absurd h (by decide)
-  simpa using this
-
 theorem toNat?_digits {ds : List Char} (hd : ∀ c ∈ ds, c.isDigit = true) (hne : ds ≠ []) :
     (String.ofList ds).toNat? = some (Nat.ofDigitChars 10 ds 0) := by
   have hn : (String.ofList ds).isNat = true :=
     String.isNat_of_isDigit (by simpa using hne) (by simpa using hd)
-  rw [String.toNat?_eq_some_ofDigitChars hn, String.toList_ofList, filter_digits' hd]
-
-theorem semi_eq : (";" : String) = String.singleton ';' := by decide
-
-theorem comma_eq : ("," : String) = String.singleton ',' := by decide
+  rw [String.toNat?_eq_some_ofDigitChars hn, String.toList_ofList, KS.SporSch.LyTxt.filter_digits hd]
 
 theorem piece_eq {q : List Char} (h : pieceOK q = true) :
     (match (String.ofList q).splitOn "," with
@@ -64,7 +54,7 @@ theorem decodePairs_ofList {cs : List Char} (h : piecesOK cs = true) :
     decodePairs (String.ofList cs) = (cs.splitOn ';').filterMap pairOf := by
   unfold decodePairs
   rw [semi_eq, CFSG.KC.Str.splitOn_ofList, List.filterMap_map]
-  apply List.filterMap_congr
+  refine List.filterMap_congr rfl ?_
   intro q hq
   exact piece_eq (List.all_eq_true.1 h q hq)
 

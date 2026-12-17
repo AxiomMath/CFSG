@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Prop27
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -72,7 +73,7 @@ theorem stmt12_2_27_four_F4 (hAsc : Asc94_M24He_L52Type_F4) (h1226 : Stmt12_2_6_
     intro v hv
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp (hVC hv) (z : G) hzV).symm
-  obtain ⟨ℓ, hℓ⟩ := hαs ⟨tr10, mem_statedSL_zmod_two tr10⟩
+  obtain ⟨ℓ, hℓ⟩ := hαs ⟨tr10, StatedAPI.mem_statedSL_zmod_two tr10⟩
   have hwmem : (ℓ : G) * z * (ℓ : G)⁻¹ ∈ blockU L :=
     (Subgroup.mem_normalizer_iff.mp (hLU ℓ.2) z).mp z.2
   have hβw : Multiplicative.toAdd (β ⟨_, hwmem⟩) = tr10M.mulVec (Pi.single 0 1) := by
@@ -123,7 +124,7 @@ theorem stmt12_2_27_four_F4 (hAsc : Asc94_M24He_L52Type_F4) (h1226 : Stmt12_2_6_
       hV.trans (by norm_num), (Assembly.LowTwoRank.StatedSL 4 (ZMod 2)).subtype.comp
         (α.comp (Subgroup.inclusion hNL)), ?_, ?_⟩
     · intro g
-      obtain ⟨l, hl⟩ := hαs ⟨g, mem_statedSL_zmod_two g⟩
+      obtain ⟨l, hl⟩ := hαs ⟨g, StatedAPI.mem_statedSL_zmod_two g⟩
       refine ⟨⟨l, hLV l.2⟩, ?_⟩
       have h1 : Subgroup.inclusion hNL ⟨(l : G), hLV l.2⟩ = l := Subtype.ext rfl
       show ((α (Subgroup.inclusion hNL ⟨(l : G), hLV l.2⟩) : GL (Fin 4) (ZMod 2))) = g

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.H2.AutA5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -312,12 +313,12 @@ theorem eq_top_of_forall_commutator_le_a5 {K : Type} [Group K] [Finite K]
     rwa [a5_card_W1] at h
   have hdvd : Nat.card H' ∣ 60 := by
     have h := Subgroup.card_subgroup_dvd_card H'
-    rwa [CFSG.EvenSporadicStandard.HSStd.InvCent.card_alt5] at h
+    rwa [card_alternatingGroup_fin_five] at h
   have hle : Nat.card H' ≤ 60 := Nat.le_of_dvd (by norm_num) hdvd
   have hpos : 0 < Nat.card H' := Nat.card_pos
   have h60 : Nat.card H' = 60 := by omega
   have htop : H' = ⊤ :=
-    Subgroup.eq_top_of_card_eq H' (by rw [h60, CFSG.EvenSporadicStandard.HSStd.InvCent.card_alt5])
+    Subgroup.eq_top_of_card_eq H' (by rw [h60, card_alternatingGroup_fin_five])
   rw [Subgroup.eq_top_iff']
   intro k
   have hk : ψ k ∈ H' := by

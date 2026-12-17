@@ -10,6 +10,11 @@ import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec6.Item68
 public import CFSG.RankThree.PartTwo.Sec21.Item21Late2Proof2120
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -65,9 +70,9 @@ theorem inducesTypeOn_two_gen (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     have hdc' : d ∉ Subgroup.zpowers c := fun h' => hcd
       (Item21Late2Proof.mem_zpowers_of_mem (h3 c hcA) h' hd1 (Subgroup.mem_zpowers c))
     have hB : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) = 9 :=
-      Item21LateProof.card_zpowers_sup_zpowers (hcomm c hcA d hdA) (h3 c hcA) (h3 d hdA) hc1 hdc'
+      HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm c hcA d hdA) (h3 c hcA) (h3 d hdA) hc1 hdc'
     have hB' : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers d : Subgroup G) = 9 :=
-      Item21LateProof.card_zpowers_sup_zpowers (hcomm a haA d hdA) (h3 a haA) (h3 d hdA) ha1 hda
+      HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm a haA d hdA) (h3 a haA) (h3 d hdA) ha1 hda
     have hle : Subgroup.zpowers c ⊔ Subgroup.zpowers d ≤ Subgroup.zpowers a ⊔ Subgroup.zpowers d :=
       sup_le (Subgroup.zpowers_le.mpr h) le_sup_right
     have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hB, hB'])
@@ -85,7 +90,7 @@ theorem inducesTypeOn_two_gen (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨haA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hXa⟩) ?_
     rw [Nat.card_zpowers, ha3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S X hXs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S X hXs)
       fun y hy => h3 y hy.1
   set T : Subgroup.normalizer (X : Set G) →* MulAut (lBar X) :=
     (Sec4.thetaQuotMulAut X).comp X.normalizerMonoidHom with hT
@@ -121,7 +126,7 @@ theorem inducesTypeOn_two_gen (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     exact ⟨y, hyD, fun z => hy z⟩
   obtain ⟨g, -, hdiag, -⟩ := Sec4.isTypeC_conj_std hPi hmod hD
   have hsc : ∀ (Y : GL (Fin 3) K) (v : Kˣ), Y * GeneralLinearGroup.scalar (Fin 3) v =
-      GeneralLinearGroup.scalar (Fin 3) v * Y := fun Y v => (SL3Lines.scalar_mul_comm v Y).symm
+      GeneralLinearGroup.scalar (Fin 3) v * Y := fun Y v => (km4_scalar_comm v Y).symm
   have hscal : ∀ (x : G) (hx : x ∈ A) (y : GL (Fin 3) K) (l : Kˣ),
       (∀ z, ψ (T ⟨x, hAL hx⟩ z) = ProjGenLinGroup.mk y * ψ z * (ProjGenLinGroup.mk y)⁻¹) →
       g⁻¹ * y * g = GeneralLinearGroup.scalar (Fin 3) l → x ∈ Subgroup.zpowers a := by
@@ -179,10 +184,10 @@ theorem inducesTypeOn_two_gen (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     have htd' : td = sd⁻¹ := eq_inv_of_mul_eq_one_right hsdtd
     by_cases hsc1 : sc = 1
     · exact hca (hscal c hcA yc lc hyc (by
-        rw [hgc, htc', hsc1, inv_one, SL3Lines.diagUnits_one_one_one, mul_one]))
+        rw [hgc, htc', hsc1, inv_one, Sec12.KS128Move.diagUnits_one, mul_one]))
     by_cases hsd1 : sd = 1
     · exact hda (hscal d hdA yd ld hyd (by
-        rw [hgd, htd', hsd1, inv_one, SL3Lines.diagUnits_one_one_one, mul_one]))
+        rw [hgd, htd', hsd1, inv_one, Sec12.KS128Move.diagUnits_one, mul_one]))
     have hk : sc * sd = 1 ∨ sc * sd * sd = 1 := by
       have hsc1' : (sc : K) ≠ 1 := fun h => hsc1 (Units.ext h)
       have hsd1' : (sd : K) ≠ 1 := fun h => hsd1 (Units.ext h)
@@ -221,7 +226,7 @@ theorem inducesTypeOn_two_gen (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
           _ = GeneralLinearGroup.scalar (Fin 3) (lc * ld) * diagUnits 1 (sc * sd) (tc * td) := by
               rw [hgc, hgd, Sec4.scalar_diagUnits_mul]
           _ = GeneralLinearGroup.scalar (Fin 3) (lc * ld) := by
-              rw [htc', htd', ← mul_inv, hk, inv_one, SL3Lines.diagUnits_one_one_one, mul_one]
+              rw [htc', htd', ← mul_inv, hk, inv_one, Sec12.KS128Move.diagUnits_one, mul_one]
       have hcda := hscal _ hxA _ _ hact hgl
       apply hnotin
       have e2 : c = (c * d) * d⁻¹ := by group
@@ -246,7 +251,7 @@ theorem inducesTypeOn_two_gen (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
                 diagUnits 1 (sc * sd * sd) (tc * td * td) := by
               rw [hgc, hgd, Sec4.scalar_diagUnits_mul, Sec4.scalar_diagUnits_mul]
           _ = GeneralLinearGroup.scalar (Fin 3) (lc * ld * ld) := by
-              rw [htc', htd', ← mul_inv, ← mul_inv, hk, inv_one, SL3Lines.diagUnits_one_one_one,
+              rw [htc', htd', ← mul_inv, ← mul_inv, hk, inv_one, Sec12.KS128Move.diagUnits_one,
                 mul_one]
       have hcda := hscal _ hxA _ _ hact hgl
       apply hnotin
@@ -259,20 +264,6 @@ theorem inducesTypeOn_two_gen (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     hgc
   exact ⟨hAL hcA, true, 2, f, K, inferInstance, hPi, hmod, e, yc, Sec4.mem_glPi_true _ _, htype,
     fun z => hyc z⟩
-
-theorem eq_of_two_pow_mul_eq {n m : ℕ} (h : 2 ^ n * (4 ^ n - 1) = 2 ^ m * (4 ^ m - 1)) :
-    n = m := by
-  have key : ∀ {n m : ℕ}, n < m → 2 ^ n * (4 ^ n - 1) < 2 ^ m * (4 ^ m - 1) := by
-    intro n m hnm
-    have h1 : 2 ^ n < 2 ^ m := Nat.pow_lt_pow_right (by norm_num) hnm
-    have h2 : 4 ^ n < 4 ^ m := Nat.pow_lt_pow_right (by norm_num) hnm
-    have h3 : 1 ≤ 4 ^ n := Nat.one_le_pow _ _ (by norm_num)
-    have h4 : 4 ^ n - 1 < 4 ^ m - 1 := by omega
-    exact Nat.mul_lt_mul'' h1 h4
-  rcases lt_trichotomy n m with hnm | hnm | hnm
-  · exact absurd h (key hnm).ne
-  · exact hnm
-  · exact absurd h (key hnm).ne'
 
 end Item2119End3Proof
 
@@ -310,9 +301,9 @@ theorem item2123Field_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h66 : Sec6.I
     have hdc' : d ∉ Subgroup.zpowers c := fun h' => hcd
       (Item21Late2Proof.mem_zpowers_of_mem (h3 c hcA) h' hd1 (Subgroup.mem_zpowers c))
     have hB : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) = 9 :=
-      Item21LateProof.card_zpowers_sup_zpowers (hcomm c hcA d hdA) (h3 c hcA) hd3 hc1 hdc'
+      HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm c hcA d hdA) (h3 c hcA) hd3 hc1 hdc'
     have hB' : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers d : Subgroup G) = 9 :=
-      Item21LateProof.card_zpowers_sup_zpowers (hcomm a haA d hdA) (h3 a haA) hd3 ha1 hda
+      HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm a haA d hdA) (h3 a haA) hd3 ha1 hda
     have hle : Subgroup.zpowers c ⊔ Subgroup.zpowers d ≤
         Subgroup.zpowers a ⊔ Subgroup.zpowers d :=
       sup_le (Subgroup.zpowers_le.mpr h) le_sup_right
@@ -333,13 +324,13 @@ theorem item2123Field_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h66 : Sec6.I
   have hLc : L ∈ thetaComponentsAt 3 c := lZeroStarAt_subset A c hpairs.2.2.1
   have hXa : X ∈ thetaComponentsAt 3 a := lZeroStarAt_subset A a hpairs'.2.2.1
   obtain ⟨K, hK, hIK⟩ := Sec14.exists_mem_thetaComponentsAt_le_residual h48
-    (hG4.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG4 ha1)) hE27 hcA haA hc1 hLc hIq
+    (hG4.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG4 ha1)) hE27 hcA haA hc1 hLc hIq
   obtain ⟨K', hK', hJK'⟩ := Sec14.exists_mem_thetaComponentsAt_le_residual h48
-    (hG4.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG4 hc1)) hE27 haA hcA ha1 hXa hJq
+    (hG4.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG4 hc1)) hE27 haA hcA ha1 hXa hJq
   have hZX : Subgroup.center (lBar X) = ⊥ :=
-    center_eq_bot_of_mulEquiv' eX (Item21Early2Proof.center_projSL_three_eq_bot hm0 hme)
+    GorensteinWalter.center_eq_bot_of_mulEquiv eX (Item21Early2Proof.center_projSL_three_eq_bot hm0 hme)
   have hZL : Subgroup.center (lBar L) = ⊥ :=
-    center_eq_bot_of_mulEquiv' eL (Item21Early2Proof.center_projSL_three_eq_bot hn0 hne)
+    GorensteinWalter.center_eq_bot_of_mulEquiv eL (Item21Early2Proof.center_projSL_three_eq_bot hn0 hne)
   have hKX : K = X := by
     by_contra hne'
     have h1 := le_thetaQuotCentralizer_of_ne hXa hK (Ne.symm hne')
@@ -352,15 +343,15 @@ theorem item2123Field_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h66 : Sec6.I
     Sec6.le_centralizer_of_mem_thetaComponentsAt hLc
   have hXC : X ≤ Subgroup.centralizer ({a} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt hXa
-  have hIL : I ≤ L := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
-  have hJX : J ≤ X := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hIL : I ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
+  have hJX : J ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hIJ : I ≤ J := Sec6.le_inSubgroup_perfectResidual_of_isPerfect
-    (Sec6.isPerfect_inSubgroup_perfectResidual _) (le_inf (hKX ▸ hIK) (hIL.trans hLC))
+    (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) (le_inf (hKX ▸ hIK) (hIL.trans hLC))
   have hJI : J ≤ I := Sec6.le_inSubgroup_perfectResidual_of_isPerfect
-    (Sec6.isPerfect_inSubgroup_perfectResidual _) (le_inf (hK'L ▸ hJK') (hJX.trans hXC))
+    (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) (le_inf (hK'L ▸ hJK') (hJX.trans hXC))
   have heq : I = J := le_antisymm hIJ hJI
   rw [heq, hJcard] at hIcard
-  obtain rfl := eq_of_two_pow_mul_eq hIcard
+  obtain rfl := eq_of_two_pow_mul_four_pow_sub_one_eq hIcard
   exact ⟨eX.trans eL.symm⟩
 
 

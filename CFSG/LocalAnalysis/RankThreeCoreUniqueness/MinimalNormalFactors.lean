@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -46,17 +48,6 @@ theorem distinct_minimal_normal_subgroups_disjoint
   have hsecondEq := hsecond.eq_of_le ⟨by infer_instance, hnontrivial⟩ inf_le_right
   exact hdistinct (hfirstEq.symm.trans hsecondEq)
 
-theorem automorphism_orbit_join_characteristic
-    {G : Type*} [Group G] (subgroup : Subgroup G) :
-    (⨆ automorphism : MulAut G, Subgroup.map automorphism.toMonoidHom subgroup).Characteristic := by
-  apply Subgroup.characteristic_iff_map_le.mpr
-  intro outerAutomorphism
-  rw [Subgroup.map_iSup]
-  apply iSup_le
-  intro innerAutomorphism
-  rw [Subgroup.map_map]
-  exact le_iSup_of_le (innerAutomorphism.trans outerAutomorphism) le_rfl
-
 theorem characteristically_simple_minimal_normal_isSimpleGroup
     {G : Type*} [Group G]
     (hcharacteristic : ∀ subgroup : Subgroup G, subgroup.Characteristic →
@@ -71,7 +62,7 @@ theorem characteristically_simple_minimal_normal_isSimpleGroup
     change Subgroup.map (MonoidHom.id G) minimalGroup ≤ orbitJoin at hbound
     simpa only [Subgroup.map_id] using hbound
   have horbitTop : orbitJoin = ⊤ := by
-    rcases hcharacteristic orbitJoin (automorphism_orbit_join_characteristic minimalGroup) with
+    rcases hcharacteristic orbitJoin (characteristic_iSup_map_mulAut minimalGroup) with
       hbottom | htop
     · exact False.elim (hminimal.prop.2 (le_bot_iff.mp (hbottom ▸ hbaseLe)))
     · exact htop
@@ -145,7 +136,7 @@ theorem finite_minimal_normal_perfect_has_simple_normal_factor
     let orbitJoin := ⨆ automorphism : MulAut minimalGroup,
       Subgroup.map automorphism.toMonoidHom simpleFactor
     have horbitTop : orbitJoin = ⊤ := by
-      rcases hcharacteristic orbitJoin (automorphism_orbit_join_characteristic simpleFactor) with
+      rcases hcharacteristic orbitJoin (characteristic_iSup_map_mulAut simpleFactor) with
         hbottom | htop
       · have hbound := le_iSup (fun automorphism : MulAut minimalGroup =>
           Subgroup.map automorphism.toMonoidHom simpleFactor) (MulEquiv.refl minimalGroup)

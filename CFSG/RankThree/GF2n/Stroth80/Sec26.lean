@@ -12,16 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_conj_iff {Z : Subgroup G} {g x : G} :
-    x ∈ Subgroup.normalizer ((conjSubgroup g Z : Subgroup G) : Set G) ↔
-      g⁻¹ * x * g ∈ Subgroup.normalizer (Z : Set G) := by
-  have h := Subgroup.map_normalizer_eq_of_bijective (f := (MulAut.conj g).toMonoidHom) Z
-    (MulAut.conj g).bijective
-  have e : Subgroup.normalizer ((conjSubgroup g Z : Subgroup G) : Set G) =
-      conjSubgroup g (Subgroup.normalizer (Z : Set G)) := h.symm
-  rw [e, mem_conjSubgroup]
-
 theorem exists_centralizes_of_fixes {M Q Z : Subgroup G} (hh : StrothHyp M Q Z) {g t : G}
     (htB : t ∈ conjSubgroup g Z) (ht1 : t ≠ 1)
     (hZN : ∀ z ∈ Z, z ∈ Subgroup.normalizer ((conjSubgroup g Z : Subgroup G) : Set G))

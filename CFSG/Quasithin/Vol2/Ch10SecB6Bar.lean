@@ -74,10 +74,6 @@ theorem nonempty_modO2_conjugate (X : Subgroup G) (g : G) :
   exact ⟨(QuotientGroup.congr (CFSG.pCore 2 ↥X) (CFSG.pCore 2 ↥(CFSG.conjugate X g)) e he).symm⟩
 
 omit [Finite G] in
-theorem modO2Image_mono' {H Y Z : Subgroup G} (h : Y ≤ Z) : modO2Image H Y ≤ modO2Image H Z :=
-  Subgroup.map_mono fun _ hx => h hx
-
-omit [Finite G] in
 theorem modO2Image_le_normalizer' {H A B : Subgroup G}
     (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
     modO2Image H A ≤ Subgroup.normalizer (modO2Image H B : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
@@ -85,17 +81,11 @@ theorem modO2Image_le_normalizer' {H A B : Subgroup G}
     fun a ha => Subgroup.le_normalizer_comap H.subtype (hAB ha)
   exact (Subgroup.map_mono h1).trans (Subgroup.le_normalizer_map _)
 
-omit [Finite G] in
-theorem isSylowTwoOf_modO2Image {H S : Subgroup G} (hS : IsSylowTwoOf S H) :
-    IsSylowTwoOf (modO2Image H S) ⊤ :=
-  isSylowTwoOf_top_map_of_surjective (isSylowTwoOf_top_subgroupOf hS)
-    (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) (QuotientGroup.mk'_surjective _)
-
 theorem modO2Image_pCoreOf_le {H X : Subgroup G} :
     modO2Image H (pCoreOf 2 X) ≤ pCoreOf 2 (modO2Image H X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    (modO2Image_mono' (CFSG.LieType.BorelTits.pCoreOf_le 2 X))
+    (L32A.modO2Image_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 X))
     (modO2Image_le_normalizer' (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)) ?_
   exact ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X).comap_of_injective _
     (Subgroup.subtype_injective H)).map _

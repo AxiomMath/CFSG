@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalGeneralBaseOrbits
+import CFSG.Mathlib.Data.Finset.Lattice.Lemmas
 
 public section
 
@@ -39,13 +40,6 @@ theorem card_orbit_representatives {m : ℕ} (V : Finset (ZMod m × ZMod m))
       exact ⟨J, hV6 J hJ, rfl⟩
   rw [himage, hinj.ncard_image, Set.ncard_coe_finset]
 
-theorem card_orbit_representatives_two_pow {n : ℕ} (V : Finset (ZMod (2 ^ n) × ZMod (2 ^ n)))
-    (hV6 : ∀ I ∈ V, (MulAction.orbit (dualGroup (2 ^ n)) I).ncard = 6)
-    (hVrep : ∀ I, (MulAction.orbit (dualGroup (2 ^ n)) I).ncard = 6 →
-      ∃! J, J ∈ V ∧ J ∈ MulAction.orbit (dualGroup (2 ^ n)) I) :
-    V.card = (2 ^ n - 1) * (2 ^ n - 2) / 6 := by
-  rw [card_orbit_representatives V hV6 hVrep, ncard_orbits_six]
-
 theorem two_pow_sub_one_mul_sub_two_div_six_pos {n : ℕ} (hn : 2 ≤ n) :
     0 < (2 ^ n - 1) * (2 ^ n - 2) / 6 := by
   have h4 : 4 ≤ 2 ^ n := by
@@ -61,7 +55,7 @@ theorem card_orbit_representatives_pos {n : ℕ} (hn : 2 ≤ n)
     (hVrep : ∀ I, (MulAction.orbit (dualGroup (2 ^ n)) I).ncard = 6 →
       ∃! J, J ∈ V ∧ J ∈ MulAction.orbit (dualGroup (2 ^ n)) I) :
     0 < V.card := by
-  rw [card_orbit_representatives_two_pow V hV6 hVrep]
+  rw [FlatComplete.card_reps V hV6 hVrep]
   exact two_pow_sub_one_mul_sub_two_div_six_pos hn
 
 end Orbits
@@ -75,11 +69,6 @@ theorem map_image_val_eq_replicate {α ι R : Type*} [DecidableEq ι] (d : ι �
   refine ⟨by rw [Multiset.card_map, Finset.card_val], fun y hy => ?_⟩
   obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
   exact hc x hx
-
-theorem union_val_of_disjoint {ι : Type*} [DecidableEq ι] {s t : Finset ι} (h : Disjoint s t) :
-    (s ∪ t).val = s.val + t.val := by
-  rw [← Finset.disjUnion_eq_union s t h]
-  rfl
 
 theorem card_and_degree_multiset {ι κ' γ R : Type*} [DecidableEq ι] (B : Finset ι) (d : ι → R)
     (q₁ q₂ q₃ q₄ q₅ : ι) (hq : [q₁, q₂, q₃, q₄, q₅].Nodup) (χ : κ' → ι) (J : Finset κ')

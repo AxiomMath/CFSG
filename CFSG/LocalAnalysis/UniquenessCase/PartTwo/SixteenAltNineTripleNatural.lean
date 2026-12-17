@@ -40,7 +40,7 @@ theorem s168e3_false_of_sum_three_alt_nine
     have h3le : 3 ≤ Nat.card (Subgroup.center Q) := Nat.le_of_dvd Nat.card_pos h3Z
     omega
   refine s168e3_false_of_sum_three_of_three_not_dvd_kBar c hcomp hsum htrans hs
-    (s16c167_cfg2_simple_alt (by norm_num) hAlt) hcover
+    (UCK.K332Route.isSimpleGroup_of_isAlt (by norm_num) hAlt) hcover
     (s168e3_three_not_dvd_kBar_of_alt_nine_to_eleven c hcomp
       (by norm_num : 9 ≤ 9) (by norm_num : 9 ≤ 11) hAlt)
     ?_ (by rw [hcard]; decide +kernel)

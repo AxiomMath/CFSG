@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagProj
 import CFSG.Walter.Bender1970.S2.Inner
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ALinDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Facts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,20 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
 open CFSG.LocalAnalysis.GLTheoremA.T173
 open scoped commutatorElement MatrixGroups
-
-private theorem charP_two_of_card {F : Type} [Field F] [Finite F] {n : ℕ} (_hn : 1 ≤ n)
-    (hF : Nat.card F = 2 ^ n) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨p', hp'⟩ := CharP.exists F
-  have hp'prime : p'.Prime := CharP.char_is_prime F p'
-  obtain ⟨m, -, hcard⟩ := FiniteField.card F p'
-  have hdvd : p' ∣ 2 ^ n := by
-    rw [← hF, Nat.card_eq_fintype_card, hcard]
-    exact dvd_pow_self p' m.pos.ne'
-  have h2 : p' ∣ 2 := hp'prime.dvd_of_dvd_pow hdvd
-  have : p' = 2 := (Nat.prime_dvd_prime_iff_eq hp'prime Nat.prime_two).mp h2
-  subst this
-  exact hp'
 
 private theorem psi_range_top {Ω : Type} [Group Ω] {S : Subgroup Ω} {d : ℕ} {F : Type}
     [Field F] {θ : ↥S ⧸ Subgroup.center ↥S ≃* LargeEvenProj (LargeEvenSLGroup (Fin d) F)}
@@ -190,7 +177,7 @@ theorem lin_K_shape {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K 
     ∃ I : Finset (Fin d), 2 ≤ I.card ∧
       ∀ k : Ω, k ∈ K ↔ ∃ u : ↥(LargeEvenSLGroup (Fin d) F),
         (P * (u : GL (Fin d) F) * P⁻¹) ∈ LinBlockSet d F I ∧ (ψ u : Ω) = k := by
-  have : CharP F 2 := charP_two_of_card (by omega) hF
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two (by omega) hF
   obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
   let ψ' : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* Ω :=
     (S.subtype.comp ψ).comp (CFSG.StandardType.InnerDiagA.slEquiv m F).toMonoidHom

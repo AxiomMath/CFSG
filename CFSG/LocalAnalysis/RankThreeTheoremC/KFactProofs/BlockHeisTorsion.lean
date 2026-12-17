@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Eigenspace.Zero
 public import Mathlib.Data.Nat.Choose.Dvd
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
 
 public section
 
@@ -181,8 +182,6 @@ theorem heis_nilpotent_pow_three_le {p : ℕ} (hp : p.Prime) [Finite S]
   rw [QuotientAddGroup.eq_zero_iff] at h1
   obtain ⟨z, hz⟩ := h1
   exact ⟨z, by rw [← hz]; exact (hP z).symm⟩
-
-theorem heis_end_mul_apply (f g : AddMonoid.End S) (x : S) : (f * g) x = f (g x) := rfl
 
 theorem heis_fixes_torsion_of_pow_eq_one [Finite S] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hexp : ∃ n : ℕ, ∀ x : S, p ^ n • x = 0)

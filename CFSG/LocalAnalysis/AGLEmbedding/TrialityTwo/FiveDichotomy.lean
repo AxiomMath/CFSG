@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.FiveQuadratic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -29,7 +31,7 @@ theorem false_of_fixed_of_solid (hK : Nat.card K = 2) (hV : finrank K V = 8)
     (hQ : ∀ x, (∀ y, polar Q x y = 0) → x = 0) (hφQ : ∀ x, Q (φ x) = Q x) (hφ5 : φ ^ 5 = 1)
     (hφ1 : φ ≠ 1) {v : V} (hv : v ≠ 0) (hφv : φ v = v) {U : Submodule K V}
     (hU4 : finrank K U = 4) (hUQ : ∀ x ∈ U, Q x = 0) (hUφ : ∀ x ∈ U, φ x ∈ U) : False := by
-  have h2 := two_eq_zero hK
+  have h2 := two_eq_zero_of_natCard_two hK
   have hC4 : finrank K (fixedSpace φ) = 4 := by
     refine finrank_fixedSpace_eq_four hK hV hφ5 hφ1 fun h => hv ?_
     have hvC : v ∈ fixedSpace φ := mem_fixedSpace.mpr hφv
@@ -56,7 +58,7 @@ theorem false_of_fixed_of_solid (hK : Nat.card K = 2) (hV : finrank K V = 8)
       refine (Submodule.eq_bot_iff U).mpr fun u hu => hQ u fun y => ?_
       have hy : y ∈ U ⊔ fixedSpace φ := by rw [hsup]; trivial
       obtain ⟨u', hu', c, hc, rfl⟩ := Submodule.mem_sup.mp hy
-      rw [polar_add_right, polar_eq_zero_of_forall hUQ hu hu', polar_comm, hUC u hu c hc,
+      rw [polar_add_right, polar_eq_zero_of_singular hUQ hu hu', polar_comm, hUC u hu c hc,
         add_zero]
     rw [hUbot, finrank_bot] at hU4
     omega
@@ -68,7 +70,7 @@ theorem false_of_fixed_of_solid (hK : Nat.card K = 2) (hV : finrank K V = 8)
     have hCbot : fixedSpace φ = ⊥ := by
       refine (Submodule.eq_bot_iff _).mpr fun c hc => hQ c fun y => ?_
       rw [← polar_normSum hφQ h2 hc y]
-      exact polar_eq_zero_of_forall hUQ (hUeq ▸ hc) (hUeq ▸ normSum_mem_fixedSpace hφ5 y)
+      exact polar_eq_zero_of_singular hUQ (hUeq ▸ hc) (hUeq ▸ normSum_mem_fixedSpace hφ5 y)
     rw [hCbot, finrank_bot] at hC4
     omega
 
@@ -126,7 +128,7 @@ theorem exists_solid_of_forall_fixed (hK : Nat.card K = 2) (hV : finrank K V = 8
     rw [pow_add, mul_apply_eq_comp, polar_pow_apply hφQ]
     exact hpolar d (by omega)
   have hUQ : ∀ x ∈ U, Q x = 0 := by
-    refine forall_mem_span_eq_zero ?_ ?_
+    refine q_eq_zero_of_mem_span ?_ ?_
     · rintro _ ⟨k, rfl⟩
       exact (map_pow_apply hφQ _ v).trans h0
     · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩

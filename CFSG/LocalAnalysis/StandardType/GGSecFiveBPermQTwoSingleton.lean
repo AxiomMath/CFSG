@@ -8,7 +8,6 @@ import CFSG.Quasithin.Background.G2SL2
 import CFSG.Quasithin.H13.A5X1367i
 import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineL2Line
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermLFrameSwap
-public import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Certificates.Kernel.LocalCompTits.Span
 import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
@@ -31,14 +30,11 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B216Quotient
 import CFSG.Quasithin.Background.B4Dual
 import CFSG.Quasithin.Background.B5CompB
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.B6Example
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Hyp
 import CFSG.Quasithin.Background.E2SolvTwo
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.E3Uniq
@@ -53,7 +49,6 @@ import CFSG.Quasithin.Background.InternalSecRealB
 import CFSG.Quasithin.Background.ThreePrimeGroup
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 import CFSG.Quasithin.EmptyFaithful.S14110
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.EmptyFaithful.S153D44
 import CFSG.Quasithin.EmptyFaithful.S153Nine
@@ -80,9 +75,20 @@ import CFSG.RankThree.Asc83Table.PermTables
 import CFSG.Sporadic.Schreier.M11
 import CFSG.Sporadic.Schreier.M22
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -118,7 +124,7 @@ theorem ggQTwoSingleton_map_conj {G : Type} [Group G] [Finite G] {n : ℕ}
   have hc : (ggBlockComm Bs eta {i, j} ⊓ centralizer (ggBlockComm Bs eta {j} : Set G)).map
         (MulAut.conj g).toMonoidHom =
       ggBlockComm Bs eta {τ i, τ j} ⊓ centralizer (ggBlockComm Bs eta {τ j} : Set G) := by
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ublk_centralizer_map_conj, hp, hs]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, shapeConj_map_centralizer, hp, hs]
   unfold ggQTwoSingleton
   by_cases hd : d = 0
   · simp only [ite_eq_left hd]

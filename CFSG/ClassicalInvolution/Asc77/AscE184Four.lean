@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscE184SecE
 public import CFSG.ClassicalInvolution.Asc77.AscT3Stmt
 public import CFSG.ClassicalInvolution.Asc77.AscE184SecC
 public import CFSG.ClassicalInvolution.Asc77.AscL62Lem33
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -62,7 +63,7 @@ theorem e18_4C (h69 : L6_9 p f) (h611 : L6_11 p f)
   have hnorm : Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer (sectionHull Ω A : Set G) :=
     le_normalizer_sectionHull hΩ
   have hSY : IsSylow2In ((S : Subgroup G) ⊓ sectionHull Ω A) (sectionHull Ω A) := by
-    have := isSylow2In_inf_of_le_normalizer hS hYC hnorm
+    have := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hS hYC hnorm
     rwa [inf_assoc, inf_eq_right.mpr hYC] at this
   have hEA : EtaAbelian Ω := EtaAbelian.of_l6_9 h69 hp hq hΩ
   have hEM : EtaMeet Ω := EtaMeet.of_l6_11 h611 hp hq hΩ
@@ -96,7 +97,7 @@ theorem e18_4C (h69 : L6_9 p f) (h611 : L6_11 p f)
       (c.cent_sectionFamily hA2 hKm) (sectionGood Ω A K) ⟨K, hKm, rfl, Relation.ReflTransGen.refl⟩
       (fun L _ L' hL' hg hadj => sectionGood_step hp hq hΩ hA2 hL' hg hadj)
       (fun L _ hg => c.sectionGood_le_H hg)
-      (h3s _ c.stand.below hp hq _ (natCard_lt_of_ne_top hYtop) _ hΛ)
+      (h3s _ c.stand.below hp hq _ (card_lt_of_ne_top hYtop) _ hΛ)
   exact fun x hx => c.normalizer_le_of_le hEA hEM hRY hYH (hnorm hx)
 
 end CFSG.ClassicalInvolution.Asc77

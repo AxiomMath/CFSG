@@ -10,11 +10,6 @@ namespace S2MathAs3_1619Final
 
 open CFSG CFSG.Assembly CFSG.StandardType CFSG.Open S2MathAs3_1615
 
-private lemma ltromt_congr_conj {H H' : Type} [Group H] [Group H'] (e : H ≃* H') (y : H) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext z
-  simp [MulAut.congr, MulAut.conj_apply, map_mul]
-
 private lemma ltromt_quotInner_map {H H' : Type} [Group H] [Group H'] (e : H ≃* H')
     (C : Subgroup H) (β : MulAut H) (β' : MulAut H') (hβ : MulAut.congr e β = β') :
     QuotientInner (C.map e.toMonoidHom) β' → QuotientInner C β := by
@@ -68,7 +63,7 @@ theorem classicalModelAction_of_mulEquiv {H H' : Type} [Group H] [Group H'] (e :
   have hC' : CFSG.Assembly.IsComponentOf (C.map e.toMonoidHom)
       (Subgroup.centralizer ({e x} : Set H')) := by
     rw [← hmap]
-    exact CFSG.StandardType.isComponentOf_map_mulEquiv e hC
+    exact SporadicShape.gk1_isComponentOf_map_mulEquiv e hC
   have hlab' : GGHasLabel (⟨.A, 1, 3⟩ : LargeEvenLabel)
       (↥(C.map e.toMonoidHom) ⧸ Subgroup.center ↥(C.map e.toMonoidHom)) :=
     CFSG.StandardType.ggHasLabel_quotCenter_of_mulEquiv
@@ -79,7 +74,7 @@ theorem classicalModelAction_of_mulEquiv {H H' : Type} [Group H] [Group H'] (e :
     change MulAut.conj (e y) (e w) ∈ C.map e.toMonoidHom
     simpa only [MulAut.conj_apply, map_mul, map_inv, MulEquiv.coe_toMonoidHom] using
       Subgroup.mem_map_of_mem e.toMonoidHom (hyC w hw)
-  exact ltromt_quotInner_map e C (MulAut.conj y) (MulAut.conj (e y)) (ltromt_congr_conj e y)
+  exact ltromt_quotInner_map e C (MulAut.conj y) (MulAut.conj (e y)) (CFSG.congr_conj' e y)
     (h (e x) hxne hxpow (C.map e.toMonoidHom) hC' hlab' (e y) hcomm' hpres')
 
 end S2MathAs3_1619Final

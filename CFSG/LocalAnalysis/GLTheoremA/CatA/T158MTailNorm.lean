@@ -35,7 +35,7 @@ private theorem bar_of_kGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X B L : 
   have hNc : ¬ p ∣ Nat.card N :=
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
   have hBp : IsPGroup p B := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2 g.1 g.2)⟩
-  refine ⟨isKGroup_quotient' hXK N, glaPPrimeCore_quotient_eq_bot hp,
+  refine ⟨Open.IsKGroup.quotient hXK N, glaPPrimeCore_quotient_eq_bot hp,
     isElemAbelian_barX hB, ?_, i112b_glaPComponent_of_isComponentOf
       (glaPPrimeCore_quotient_eq_bot hp) hL.2.2.1, ?_⟩
   · rw [rank_barX_of_isPGroup hp hBp hBX]
@@ -110,7 +110,7 @@ theorem t158NormConj_of (T : Tables112) (TL : TableL2) (TT : Tables112Types) (hE
   have hBel : IsElemAbelian 3 B := hh.hyp.1.2.2.1
   have hr : GLATwoLocalRank 3 ↥(⊤ : Subgroup X) ≤ CFSG.Open.pRank 3 B := by
     have h1 : 3 ^ GLATwoLocalRank 3 ↥(⊤ : Subgroup X) ≤ Nat.card B := hh.hyp.1.2.2.2.2.1
-    obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian Nat.prime_three hBel
+    obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow Nat.prime_three hBel
     have h2 : k ≤ CFSG.Open.pRank 3 B := CFSG.SectionRank.le_pRank (by norm_num) le_rfl hBel hk
     rw [hk] at h1
     exact ((Nat.pow_le_pow_iff_right (by norm_num)).mp h1).trans h2

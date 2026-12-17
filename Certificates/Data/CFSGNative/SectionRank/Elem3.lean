@@ -87,3 +87,16 @@ decreasing_by omega
 end Ops
 
 end CFSG.SectionRank.Native
+
+end
+
+namespace CFSG.GH74.Uniqueness.SU.K.R3
+open CFSG
+open CFSG.SectionRank
+open CFSG.SectionRank.Native
+variable {M : Type} {V : Type} {O : Ops M V} [Inhabited M]
+
+public theorem step_size (O : Ops M V) (R : Array M) (op : Op) : (O.step R op).size = R.size := by
+  cases op <;> simp [Ops.step, Array.set!]
+
+end CFSG.GH74.Uniqueness.SU.K.R3

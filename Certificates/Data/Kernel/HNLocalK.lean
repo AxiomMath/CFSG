@@ -212,3 +212,11 @@ open CFSG.KC.Ord CFSG.KC.Loop
 end CFSG.KC.HNLocal
 
 end
+
+namespace CFSG.KS.HNLocal.CenPf
+open CFSG.KC.HNLocal
+
+public theorem letB_eq (y : Nat) (k : Nat → Bool) : letB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KS.HNLocal.CenPf

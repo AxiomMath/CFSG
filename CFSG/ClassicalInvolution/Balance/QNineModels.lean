@@ -40,7 +40,7 @@ theorem fundamental_leviBlockImage_of_hasA2Pairs (hp2 : p ≠ 2) {t : StatedLieT
           (modelUniv t n p e Fact.out).D.rootGroup (-δ)) →
       LeviBlockImage p e (conjSub g ((modelUniv t n p e Fact.out).D.rootGroup γ ⊔
         (modelUniv t n p e Fact.out).D.rootGroup (-γ))) := fun δ W hW =>
-    Or.inl ⟨_, _, ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    Or.inl ⟨_, _, StandardType.ggLinearBlockPair_map_conj hW g⟩
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · obtain ⟨δ, -, -, W, hW⟩ := ModelFacts.exists_standardPair_partner_POmegaOdd p e n hadm hlong
     exact key δ W hW

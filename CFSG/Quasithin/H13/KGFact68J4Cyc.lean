@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.KGFact68SporCyc
 public import CFSG.Quasithin.H13.KGFact1468Spor
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -21,10 +22,8 @@ theorem isCyclic_center_of_map {G H : Type*} [Group G] [Group H] (ψ : G ≃* H)
   exact isCyclic_of_surjective (Subgroup.centerCongr eT).symm.toMonoidHom
     (Subgroup.centerCongr eT).symm.surjective
 
+set_option maxRecDepth 100000 in
 theorem fix_kgen : ∀ a < 2 ^ 11, (∀ i < 4, app11 generatorColumns[i]! a = a) → a = 0 ∨ a = 1 := by
-  decide +kernel
-
-theorem generatorColumns_lt : ∀ i < 4, ∀ j < 11, (generatorColumns[i]!)[j]?.getD 0 < 2 ^ 11 := by
   decide +kernel
 
 theorem center_S0_mem
@@ -52,7 +51,7 @@ theorem center_S0_mem
     have h2 : kgen i * η a * (kgen i)⁻¹ = η a := by
       rw [hza, hcomm _ hk, mul_inv_cancel_right]
     rw [h2] at h1
-    exact η_injOn (vecMulN_lt (generatorColumns_lt i hi) a) ha h1.symm
+    exact η_injOn (vecMulN_lt (J4.genCols_lt i hi) a) ha h1.symm
   rcases fix_kgen a ha hfix with rfl | rfl
   · left
     rw [← hza, η_zero]
@@ -100,7 +99,7 @@ theorem j4SylowCenterCyclic_holds :
     J4SylowCenterCyclic := by
   intro T
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J4J]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelJ4Hub.card_J']; norm_num)
   have : Finite (Carrier .J4) := Finite.of_equiv J (seedEquiv j4Facts.mat).symm.toEquiv
   have hS0 : IsSylowTwoOf (S0Sylow : Subgroup J) ⊤ :=
     K1.isSylowTwoOf_top_iff.mpr ⟨S0Sylow.isPGroup, S0Sylow.not_dvd_index⟩

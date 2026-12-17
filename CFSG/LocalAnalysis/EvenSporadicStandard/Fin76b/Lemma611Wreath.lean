@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611WreathC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma66
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -59,7 +64,7 @@ theorem exists_conj_of_quotient_conj {z α : K} (hz : z * z = 1) (hα : α * α 
     calc (k * z * k⁻¹) * (k * z * k⁻¹) = k * (z * z) * k⁻¹ := by group
       _ = 1 := by rw [hz]; group
   have hodd : Odd (orderOf (α * (k * z * k⁻¹))) :=
-    (odd_natCard_fusionOddCore K).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ ho)
+    (CGT.Timmesfeld75.odd_card_fusionOddCore K).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ ho)
   obtain ⟨g, hg⟩ := exists_conj_of_odd hα hz' hodd
   exact ⟨g * k, by rw [← hg]; group⟩
 
@@ -106,7 +111,7 @@ theorem exists_noncentral_small_commutator {z α t : K} {C : Subgroup K}
       _ = q (z * t * z⁻¹) := by rw [map_mul, map_mul, map_inv]
       _ = q t := by rw [hzt]
   have htM : q t ∈ N₁ ⊔ N₂ := by
-    apply commutator_le_of_index_two hidx
+    apply Wreathed.BrauerWong.commutator_le_of_index_two hidx
     have := Subgroup.map_derivedSeries_le_derivedSeries q 1
     rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at this
     exact this ⟨t, htcomm, rfl⟩
@@ -122,9 +127,9 @@ theorem exists_noncentral_small_commutator {z α t : K} {C : Subgroup K}
   obtain ⟨ζ, hζC, hζmem, hζq⟩ : ∃ ζ, ζ ∈ C ∧ ζ ∈ (zpowers α ⊔ zpowers t : Subgroup K) ∧
       q ζ = ζb := by
     rcases hζb with h | h
-    · exact ⟨α, hαC, mem_sup_left (mem_zpowers α), h.symm⟩
+    · exact ⟨α, hαC, Subgroup.mem_sup_left (mem_zpowers α), h.symm⟩
     · exact ⟨α * t, C.mul_mem hαC htC,
-        mul_mem (mem_sup_left (mem_zpowers α)) (mem_sup_right (mem_zpowers t)),
+        mul_mem (Subgroup.mem_sup_left (mem_zpowers α)) (Subgroup.mem_sup_right (mem_zpowers t)),
         by rw [map_mul, h]⟩
   have hαt' : α * t = t * α := htcent α hαC
   have hcent' : zpowers t ≤ centralizer (zpowers α : Set K) := by
@@ -137,8 +142,8 @@ theorem exists_noncentral_small_commutator {z α t : K} {C : Subgroup K}
   refine ⟨by rw [← hCb]; exact hC64, p, hpC, ?_, ζ, hζmem, ?_⟩
   · intro hp
     obtain ⟨a', ha', b', hb', hpab⟩ := exists_mul_of_mem_sup_of_le_centralizer hcent' hp
-    rcases mem_zpowers_sq_eq_one hα2 ha' with h1 | h1 <;>
-      rcases mem_zpowers_sq_eq_one ht2 hb' with h2 | h2
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hα2 ha' with h1 | h1 <;>
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hb' with h2 | h2
     · exact hp1 (by rw [hpab, h1, h2, mul_one, map_one])
     · exact hpt (by rw [hpab, h1, h2, one_mul])
     · exact hpa (by rw [hpab, h1, h2, mul_one])

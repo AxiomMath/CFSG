@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.Tables112
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,27 +11,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.Tables.Census
 open CFSG.Open CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 
 variable {G G' : Type} [Group G] [Group G']
-
-theorem normalizer_map_mulEquiv (e : G ≃* G') (P : Subgroup G) :
-    (Subgroup.normalizer (P : Set G)).map e.toMonoidHom =
-      Subgroup.normalizer ((P.map e.toMonoidHom : Subgroup G') : Set G') := by
-  ext y
-  simp only [Subgroup.mem_map_equiv, Subgroup.mem_normalizer_iff, map_mul, map_inv]
-  constructor
-  · intro H h'
-    exact H _
-  · intro H h
-    have := H (e h)
-    simpa using this
-
-theorem isTwoLocal_map (e : G ≃* G') {K : Subgroup G} (h : IsTwoLocal K) :
-    IsTwoLocal (K.map e.toMonoidHom) := by
-  obtain ⟨P, hP, hP2, rfl⟩ := h
-  exact ⟨P.map e.toMonoidHom, by rwa [Ne, Subgroup.map_eq_bot_iff_of_injective P e.injective],
-    hP2.map e.toMonoidHom, normalizer_map_mulEquiv e P⟩
-
-theorem isElemAbelian_map {p : ℕ} (e : G ≃* G') {E : Subgroup G} (h : IsElemAbelian p E) :
-    IsElemAbelian p (E.map e.toMonoidHom) := CFSG.SectionRank.isElemAbelian_map h _
 
 variable [Finite G] [Finite G']
 
@@ -41,10 +21,10 @@ theorem glaTwoLocalRank_congr {p : ℕ} (hp : 1 < p) (e : G ≃* G') :
   ext k
   constructor
   · rintro ⟨K', hK', rfl⟩
-    exact ⟨K'.map e.symm.toMonoidHom, isTwoLocal_map e.symm hK',
+    exact ⟨K'.map e.symm.toMonoidHom, Quasithin.H13.F431.Un.OL.isTwoLocal_map e.symm hK',
       pRank_map_mulEquiv hp e.symm K'⟩
   · rintro ⟨K, hK, rfl⟩
-    exact ⟨K.map e.toMonoidHom, isTwoLocal_map e hK, (pRank_map_mulEquiv hp e K)⟩
+    exact ⟨K.map e.toMonoidHom, Quasithin.H13.F431.Un.OL.isTwoLocal_map e hK, (pRank_map_mulEquiv hp e K)⟩
 
 theorem fieldBonus_of_mulEquiv {p : ℕ} (hp : 1 < p) (e : G ≃* G') (H : Subgroup (MulAut G))
     (h : FieldBonus G' p (H.map (MulAut.congr e).toMonoidHom)) : FieldBonus G p H := by
@@ -56,7 +36,7 @@ theorem fieldBonus_of_mulEquiv {p : ℕ} (hp : 1 < p) (e : G ≃* G') (H : Subgr
     simpa using this
   refine ⟨ψ, hψ, ?_, T'.map e.symm.toMonoidHom, ?_, hT2.map e.symm.toMonoidHom, ?_,
     E₁'.map e.symm.toMonoidHom, E₂'.map e.symm.toMonoidHom,
-    isElemAbelian_map e.symm ha1, isElemAbelian_map e.symm ha2, ?_, ?_, ?_, ?_, ?_⟩
+    LocalAnalysis.GLTheoremA.T123CB.isElemAbelian_map e.symm ha1, LocalAnalysis.GLTheoremA.T123CB.isElemAbelian_map e.symm ha2, ?_, ?_, ?_, ?_, ?_⟩
   · rintro ⟨g, hg⟩
     apply hni
     refine ⟨e g, fun t => ?_⟩
@@ -73,7 +53,7 @@ theorem fieldBonus_of_mulEquiv {p : ℕ} (hp : 1 < p) (e : G ≃* G') (H : Subgr
     simpa [MulAut.congr_symm_apply] using this
   · intro y hy
     obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.1 hy
-    rw [← normalizer_map_mulEquiv e.symm T']
+    rw [← map_normalizer_equiv e.symm T']
     exact Subgroup.mem_map.2 ⟨y', hn hy', rfl⟩
   · rw [Subgroup.card_map_of_injective e.symm.injective, hc1, glaTwoLocalRank_congr hp e]
   · rw [Subgroup.card_map_of_injective e.symm.injective, hc2,

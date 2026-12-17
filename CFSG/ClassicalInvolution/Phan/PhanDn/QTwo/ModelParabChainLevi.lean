@@ -24,8 +24,9 @@ private theorem qtt_chain_label_three (m b i : ℕ) (hglob : b + i + 3 ≤ m + 1
     intro h'
     have := congrArg Fin.val h'
     simp at this
-  have hD : CartanMatrix.D (m + 1) ⟨b + i, by omega⟩ ⟨b + i + 1, by omega⟩ = -1 := by
-    simp [CartanMatrix.D, Fin.ext_iff, show ¬ m + 1 ≤ 2 by omega]
+  have hD : CartanMatrix.D (m + 1) (⟨b + i, by omega⟩ : Fin (m + 1)).rev
+      (⟨b + i + 1, by omega⟩ : Fin (m + 1)).rev = -1 := by
+    simp [CartanMatrix.D, Fin.ext_iff, Fin.val_rev, show ¬ m + 1 ≤ 2 by omega]
     omega
   rw [CFSG.StandardType.ggCoxeterMatrixD_apply, ite_eq_right hne]
   simp [hD]

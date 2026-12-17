@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.OrderForm
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -92,27 +93,6 @@ theorem elementary_rank_le_kernel_rank_add_image_rank
     rintro element ⟨lift, rfl⟩
     exact ⟨lift, lift.property, rfl⟩
   omega
-
-theorem nonabelian_simple_isQuasisimple
-    (source : Type u) [Group source] [IsSimpleGroup source]
-    (hnonab : ∃ first second : source, first * second ≠ second * first) :
-    IsQuasisimple source := by
-  have hcommutator : commutator source = ⊤ := by
-    rcases (inferInstance : (commutator source).Normal).eq_bot_or_eq_top with hbot | htop
-    · have hcommutative := (commutator_eq_bot_iff source).mp hbot
-      obtain ⟨first, second, hnotCommute⟩ := hnonab
-      exact False.elim (hnotCommute ((isMulCommutative_iff.mp hcommutative) first second))
-    · exact htop
-  have hcenter : Subgroup.center source = ⊥ := by
-    rcases (inferInstance : (Subgroup.center source).Normal).eq_bot_or_eq_top with hbot | htop
-    · exact hbot
-    · have hcommutative := Subgroup.center_eq_top_iff.mp htop
-      obtain ⟨first, second, hnotCommute⟩ := hnonab
-      exact False.elim (hnotCommute ((isMulCommutative_iff.mp hcommutative) first second))
-  refine ⟨hcommutator, ?_⟩
-  let equivalence := (QuotientGroup.congr (Subgroup.center source) (⊥ : Subgroup source)
-    (MulEquiv.refl source) (by simpa using hcenter)).trans QuotientGroup.quotientBot
-  exact equivalence.isSimpleGroup
 
 theorem maximal_normal_quotient_isSimpleGroup
     {source : Type u} [Group source] (normal : Subgroup source) [normal.Normal]
@@ -1464,3 +1444,10 @@ theorem elementary_normalized_solvable_subgroup_le
     (solvable_intersecting_rank_four_forces_containment prime hprime sylow hsylow hcore hjoinRank)
 
 end CFSG.PreuniquenessRankFour.Helpers
+
+end
+
+namespace CFSG.AGLEmbeddingD2
+open CFSG.Open
+
+end CFSG.AGLEmbeddingD2

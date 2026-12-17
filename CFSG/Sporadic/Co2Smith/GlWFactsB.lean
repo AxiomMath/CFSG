@@ -70,11 +70,11 @@ theorem filter_spec {c : K} (hc : c ∈ C0c ⊓ Cz) (hx : c * x25K = x25K * c)
   obtain ⟨R, hR, hcR⟩ := exists_rows_D hc
   have hvR := validM_of_mem_glMkDcRows hR
   refine comm_of_commRows hcR e2K_val (glWFilter_spec R hR ?_ ?_ ?_ j hj)
-  · exact (comm_iff_rows hcR x25K_val hvR validM_glX25).1 hx
+  · exact (commute_iff_commRows hcR x25K_val hvR validM_glX25).1 hx
   · intro k hk
-    exact (comm_iff_rows hcR (jcElt_val _) hvR (validM_glJcR _)).1 (hJ k hk)
+    exact (commute_iff_commRows hcR (jcElt_val _) hvR (validM_glJcR _)).1 (hJ k hk)
   · intro k hk
-    exact (comm_iff_rows hcR (bQK_val hk) hvR
+    exact (commute_iff_commRows hcR (bQK_val hk) hvR
       (validM_glR fun l hl => by have := (glWb_spec.2.2.2.2 k hk).1 l hl; omega)).1 (hQ k hk)
 
 end Filter

@@ -100,7 +100,7 @@ theorem noLocalL33Outer_final
   have htcK : ∀ k ∈ K, t * k = k * t := fun k hk => mem_Cen.1 (hKC hk)
   let K' : Subgroup ↥(Cen t) := K.subgroupOf (Cen t)
   let eKK : ↥K' ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKC
-  have hsh' : ShapeL33 ↥K' := lieModel_of_mulEquiv eKK.symm hsh
+  have hsh' : ShapeL33 ↥K' := Blueprint.LieModel.of_mulEquiv eKK.symm hsh
   have hcen' : Subgroup.center ↥K' = ⊥ := by
     rw [eq_bot_iff]
     intro x hx

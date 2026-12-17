@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Inputs46
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma46
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma47
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,52 +21,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem relIndex_sup_eq_relIndex_inf_of_normalizes {H K : Subgroup G}
-    (hK : H ≤ normalizer (K : Set G)) : H.relIndex (H ⊔ K) = (H ⊓ K).relIndex K := by
-  have hKrel : K.relIndex (H ⊔ K) = (H ⊓ K).relIndex H := by
-    set NG : Subgroup G := normalizer (K : Set G)
-    have hHleNG : H ≤ NG := hK
-    have hKleNG : K ≤ NG := le_normalizer
-    have hHKleNG : H ⊔ K ≤ NG := sup_le hHleNG hKleNG
-    have : (K.subgroupOf NG).Normal :=
-      (normal_subgroupOf_iff_le_normalizer (H := K) (K := NG) hKleNG).2 le_rfl
-    calc K.relIndex (H ⊔ K)
-        = (K.subgroupOf NG).relIndex ((H ⊔ K).subgroupOf NG) :=
-          (relIndex_subgroupOf (H := K) (K := H ⊔ K) (L := NG) hHKleNG).symm
-      _ = (K.subgroupOf NG).relIndex ((H.subgroupOf NG) ⊔ (K.subgroupOf NG)) := by
-          rw [subgroupOf_sup (A := H) (A' := K) (B := NG) hHleNG hKleNG]
-      _ = (K.subgroupOf NG).relIndex (H.subgroupOf NG) :=
-          relIndex_sup_right (H := H.subgroupOf NG) (K := K.subgroupOf NG)
-      _ = ((H.subgroupOf NG) ⊓ (K.subgroupOf NG)).relIndex (H.subgroupOf NG) :=
-          (inf_relIndex_left (H := H.subgroupOf NG) (K := K.subgroupOf NG)).symm
-      _ = ((H ⊓ K).subgroupOf NG).relIndex (H.subgroupOf NG) := by
-          rw [show (H.subgroupOf NG) ⊓ (K.subgroupOf NG) = (H ⊓ K).subgroupOf NG by
-            ext x
-            simp [mem_subgroupOf]]
-      _ = (H ⊓ K).relIndex H := relIndex_subgroupOf (H := H ⊓ K) (K := H) (L := NG) hHleNG
-  have hmul : (H ⊓ K).relIndex H * H.relIndex (H ⊔ K) =
-      (H ⊓ K).relIndex K * (H ⊓ K).relIndex H := by
-    calc (H ⊓ K).relIndex H * H.relIndex (H ⊔ K) = (H ⊓ K).relIndex (H ⊔ K) :=
-          relIndex_mul_relIndex (H := H ⊓ K) (K := H) (L := H ⊔ K) inf_le_left le_sup_left
-      _ = (H ⊓ K).relIndex K * K.relIndex (H ⊔ K) :=
-          (relIndex_mul_relIndex (H := H ⊓ K) (K := K) (L := H ⊔ K) inf_le_right
-            le_sup_right).symm
-      _ = (H ⊓ K).relIndex K * (H ⊓ K).relIndex H := by rw [hKrel]
-  have hpos : 0 < (H ⊓ K).relIndex H := Nat.pos_of_ne_zero (by
-    dsimp [Subgroup.relIndex]
-    exact Subgroup.index_ne_zero_of_finite (H := (H ⊓ K).subgroupOf H))
-  exact Nat.eq_of_mul_eq_mul_left hpos (by rw [hmul, Nat.mul_comm])
-
-theorem card_sup_mul_inf_eq_mul_of_normalizes {H K : Subgroup G} (hK : H ≤ normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have h1 := relIndex_mul_card (H := H) (K := H ⊔ K)
-  have h2 := relIndex_mul_card (H := H ⊓ K) (K := K)
-  rw [inf_eq_left.mpr (le_sup_left : H ≤ H ⊔ K)] at h1
-  rw [inf_eq_left.mpr (inf_le_right : H ⊓ K ≤ K)] at h2
-  rw [relIndex_sup_eq_relIndex_inf_of_normalizes hK] at h1
-  rw [← h1, ← h2]
-  ring
 
 theorem not_two_dvd_relIndex_of_isSylowTwoIn {P J : Subgroup G} (hP : IsSylowTwoIn P J) :
     ¬ 2 ∣ P.relIndex J := by
@@ -90,12 +52,12 @@ theorem isSylowTwoIn_withKernel {S J : Subgroup G}
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   have hK₀N : K₀ ≤ normalizer (J : Set G) := fun c hc => (mem_coreActionKernel.mp hc).1
   have hNK₀ : normalizer (J : Set G) ≤ normalizer (K₀ : Set G) := fun n hn =>
-    mem_normalizer_of_map_le_self (by
+    mem_normalizer_of_map_le (by
       rintro _ ⟨k, hk, rfl⟩
       exact conj_mem_coreActionKernel hn hk)
   have hJK₀N : J ⊓ K₀ ≤ normalizer (J : Set G) := inf_le_left.trans le_normalizer
   have hNJK₀ : normalizer (J : Set G) ≤ normalizer ((J ⊓ K₀ : Subgroup G) : Set G) :=
-    fun n hn => inf_mem_normalizer hn (hNK₀ hn)
+    fun n hn => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hn (hNK₀ hn)
   have hP : IsSylowTwoIn P J := isSylowTwoIn_inf hS
   have hQ : IsSylowTwoIn Q K₀ := isSylowTwoIn_inf_of_normal hS hK₀N hNK₀
   have hZ : IsSylowTwoIn (S ⊓ (J ⊓ K₀)) (J ⊓ K₀) := isSylowTwoIn_inf_of_normal hS hJK₀N hNJK₀
@@ -104,7 +66,7 @@ theorem isSylowTwoIn_withKernel {S J : Subgroup G}
     simp only [hPdef, hQdef, mem_inf]
     tauto
   have hPQN : P ≤ normalizer (Q : Set G) := fun p hp =>
-    inf_mem_normalizer (le_normalizer (mem_inf.mp hp).1)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (mem_inf.mp hp).1)
       (hNK₀ (hSN (mem_inf.mp hp).1))
   have hJN : J ≤ normalizer (K₀ : Set G) := le_normalizer.trans hNK₀
   have hle : P ⊔ Q ≤ withKernel J := sup_le (inf_le_right.trans le_sup_left)
@@ -168,7 +130,7 @@ theorem exists_connected_eight {P Q Z V : Subgroup G}
     exact (mem_centralizer_singleton_iff.mp (h1 hy)).symm
   have hcen' : ∀ z ∈ Z, ∀ p ∈ P, z * p = p * z := fun z hz p hp => (hPQ p hp z (hZQ hz)).symm
   have hPN : P ≤ normalizer (Q : Set G) := fun p hp =>
-    mem_normalizer_of_forall_commute fun q hq => hPQ p hp q hq
+    normalizer_of_commute fun q hq => hPQ p hp q hq
   have hVE : ¬ E ≤ V := fun h => by
     have := card_le_of_le h
     rw [hE.2, hV4] at this
@@ -184,7 +146,7 @@ theorem exists_connected_eight {P Q Z V : Subgroup G}
     (hcen v hv u (hEPQ hu)).symm
   have hEA₁ : ∀ u ∈ E, ∀ v ∈ A₁, u * v = v * u :=
     commute_of_le_abelian hEV.1 le_sup_left
-      (sup_le le_sup_right (zpowers_le.mpr (mem_sup_left hwE)))
+      (sup_le le_sup_right (zpowers_le.mpr (Subgroup.mem_sup_left hwE)))
   have hrank : ∀ F : Subgroup G, IsEightGroup F → IsAbelianTwoOfRank 3 F := fun F hF =>
     hF.1.isAbelianTwoOfRank (by rw [hF.2])
   suffices h : ∃ F : Subgroup G, F ≤ P ∧ IsEightGroup F ∧ ∀ u ∈ A₁, ∀ v ∈ F, u * v = v * u by
@@ -228,7 +190,7 @@ theorem exists_connected_eight {P Q Z V : Subgroup G}
       F = V ⊔ zpowers p₁ → IsEightGroup F := by
     rintro F - p₁ hp₁ hp₁2 hp₁V rfl
     obtain ⟨hF, hFc⟩ := isElemTwo_sup_zpowers hV hp₁2 hp₁V fun e he =>
-      hcen e he p₁ (mem_sup_left hp₁)
+      hcen e he p₁ (Subgroup.mem_sup_left hp₁)
     exact ⟨hF, by rw [hFc, hV4]⟩
   obtain ⟨u₁, hu₁P, hu₁2, hu₁Z⟩ := hinv u hu huuZ
   by_cases hu₁V : u₁ ∈ V
@@ -268,7 +230,7 @@ theorem exists_connected_eight {P Q Z V : Subgroup G}
         refine sup_le (fun e he => ?_) (zpowers_le.mpr ?_)
         · rw [mem_centralizer_iff]
           intro y hy
-          exact (hcen e he y (sup_le hVP (zpowers_le.mpr hu₁P) hy |> mem_sup_left)).symm
+          exact (hcen e he y (sup_le hVP (zpowers_le.mpr hu₁P) hy |> Subgroup.mem_sup_left)).symm
         · rw [mem_centralizer_iff]
           intro y hy
           have hyC : V ⊔ zpowers u₁ ≤ centralizer ({w} : Set G) := sup_le
@@ -285,7 +247,7 @@ theorem exists_connected_eight {P Q Z V : Subgroup G}
 omit [Finite G] in
 theorem relIndex_zStarIn_eq {J : Subgroup G}
     (hL34 : IsL34Type (J ⧸ Open.fusionZStar J)) : (zStarIn J).relIndex J = 20160 := by
-  obtain ⟨e⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hL34
+  obtain ⟨e⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hL34
   have h1 : (zStarIn J).subgroupOf J = Open.fusionZStar J :=
     comap_map_eq_self_of_injective J.subtype_injective _
   rw [relIndex, h1, index, Nat.card_congr e.toEquiv, PSL3Four.card_S]
@@ -337,7 +299,7 @@ theorem l34Lemma46WStep_of_inputs
   obtain ⟨hAW, hA8, hWA⟩ := hrun
   have hGW : GWTwoBalanced G := gwTwoBalanced_of_locallyTwoBalanced hSol hLB
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have hS2 : IsPGroup 2 S := isPGroup_of_isSylowTwoIn hS
   set P : Subgroup G := S ⊓ J with hPdef
   set Q : Subgroup G := S ⊓ coreActionKernel J with hQdef
@@ -358,7 +320,7 @@ theorem l34Lemma46WStep_of_inputs
   obtain ⟨u, hu, v, hv, hu2, hv2, hu1, hv1, huv⟩ :=
     exists_two_involutions (hS2.to_le inf_le_left) hZcomm hnc
   have hvu : v ∉ zpowers u := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers hu2 h with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu2 h with h | h
     · exact hv1 h
     · exact huv h.symm
   obtain ⟨hV, hVc⟩ := isElemTwo_sup_zpowers (isElemTwo_zpowers hu2) hv2 hvu fun e he => by

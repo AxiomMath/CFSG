@@ -12,7 +12,6 @@ open CFSG CFSG.Quasithin CFSG.Certificates CFSG.Certificates.Native CFSG.Monster
   CFSG.Sporadic.Schreier.Tits
 open CFSG.KC.Enum CFSG.KS.Raw
 open CertificateChecks.KernelLocalQT CertificateChecks.KernelSporSch CertificateChecks.KernelMisc
-open CFSG.KS.Raw.Orb (unpack_get)
 
 namespace CertificateChecks.Batch8076
 
@@ -20,7 +19,6 @@ open CFSG CFSG.Quasithin CFSG.Certificates CFSG.Certificates.Native CFSG.Monster
   CFSG.Sporadic.Schreier.Tits
 open CFSG.KC.Enum CFSG.KS.Raw
 open CertificateChecks.KernelLocalQT CertificateChecks.KernelSporSch CertificateChecks.KernelMisc
-open CFSG.KS.Raw.Orb (unpack_get)
 
 private theorem arrs_eq : titsSFlagArrs = CFSG.QuasithinUnique.Setup.X6.TitsLat.titsSFlagArrs := rfl
 
@@ -75,7 +73,7 @@ private theorem titsOver_check_0 :
     rw [hcr] at hiE
     have hlt : titsOverReps[c]! < 8775 := by
       interval_cases c <;> decide
-    rw [arrs_eq, hW i hi, unpack_get hlt, ← Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec sl_eq i hi)] at he
+    rw [arrs_eq, hW i hi, KS.SporSch.unpack_getT hlt, ← Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec sl_eq i hi)] at he
     rw [he, Nat.beq_refl] at hiE
     exact absurd hiE Bool.false_ne_true
   · intro j hj

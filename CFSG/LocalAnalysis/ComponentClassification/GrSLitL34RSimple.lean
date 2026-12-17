@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -13,30 +14,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 namespace L34R
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-theorem pPrimeCore_eq_bot (hQ : IsQuasisimple Q) (hZ : IsPGroup 2 (center Q))
-    (h2 : 2 ∣ Nat.card Q) : pPrimeCore 2 Q = ⊥ := by
-  have hodd : Odd (Nat.card (pPrimeCore 2 Q)) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
-  rcases LocalCores.quasisimple_normal_subgroups hQ
-      (inferInstance : (pPrimeCore 2 Q).Normal) with h | h
-  · exfalso
-    rw [h, card_top] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-  · rw [eq_bot_iff]
-    intro x hx
-    rw [mem_bot]
-    obtain ⟨k, hk⟩ := hZ ⟨x, h hx⟩
-    have h1 : orderOf x ∣ 2 ^ k := by
-      apply orderOf_dvd_of_pow_eq_one
-      have := congrArg Subtype.val hk
-      simpa using this
-    have h2' : orderOf x ∣ Nat.card (pPrimeCore 2 Q) := by
-      have := orderOf_dvd_natCard (⟨x, hx⟩ : pPrimeCore 2 Q)
-      rwa [Subgroup.orderOf_mk] at this
-    have hcop : Nat.Coprime (2 ^ k) (Nat.card (pPrimeCore 2 Q)) :=
-      Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-    exact orderOf_eq_one_iff.mp
-      (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2')
 
 theorem exists_properFixedComponent (hQ : IsQuasisimple Q)
     (hZ : IsPGroup 2 (center Q))
@@ -78,7 +55,7 @@ theorem exists_properFixedComponent (hQ : IsQuasisimple Q)
     Sol78.centerQuotCongr eO
   obtain ⟨hmap, ⟨e₂⟩⟩ := CatLeaf.ProperFixedComponent.map eS
     (show CatLeaf.ProperFixedComponent σ₁ P₁ from ⟨hσ₁, hP₁F, hP₁, hP₁ne⟩)
-  exact ⟨_, _, hmap, LieType.CurtisTits.lieModel_of_mulEquiv (e₁.trans e₂) htype⟩
+  exact ⟨_, _, hmap, Blueprint.LieModel.of_mulEquiv (e₁.trans e₂) htype⟩
 
 end L34R
 

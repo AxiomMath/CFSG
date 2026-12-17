@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFSimOrth
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,17 +15,11 @@ open QuadraticMap
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem ff_zmod3_eq_one_or_two {a : ZMod 3} (ha : a ≠ 0) : a = 1 ∨ a = 2 := by
-  fin_cases a
-  · exact absurd rfl ha
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 private theorem ff_zmod3_two_nonzero (a c e : ZMod 3) (ha : a ≠ 0) (hc : c ≠ 0) (he : e ≠ 0)
     (hac : a ≠ c) : e = a ∨ e = c := by
-  rcases ff_zmod3_eq_one_or_two ha with rfl | rfl <;>
-    rcases ff_zmod3_eq_one_or_two hc with rfl | rfl <;>
-      rcases ff_zmod3_eq_one_or_two he with rfl | rfl <;>
+  rcases zmod_three_eq_one_or_two ha with rfl | rfl <;>
+    rcases zmod_three_eq_one_or_two hc with rfl | rfl <;>
+      rcases zmod_three_eq_one_or_two he with rfl | rfl <;>
         first
           | exact absurd rfl hac
           | exact Or.inl rfl

@@ -63,13 +63,6 @@ theorem exists_mem_inf_not_mem_centralizer_of_isComponent {P L : Subgroup X}
     refine hxcent ((Subgroup.mem_center_iff).mpr fun y => Subtype.ext ?_)
     exact Subgroup.mem_centralizer_iff.mp hxc (y : X) y.2
 
-private lemma le_centralizer_of_isComponent_of_ne {K L : Subgroup X}
-    (hK : CFSG.IsComponent K) (hL : CFSG.IsComponent L) (hne : K ≠ L) :
-    K ≤ Subgroup.centralizer (L : Set X) := by
-  rcases CFSG.LocalCores.distinct_components_commute hK hL with h | h
-  · exact absurd h hne
-  · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-
 omit [Finite X] in
 private lemma mulEquiv_mem_centralizer_map {L : Subgroup X} (e : X ≃* X) {y : X}
     (hy : y ∈ Subgroup.centralizer (L : Set X)) :
@@ -126,9 +119,9 @@ private lemma exists_conj_setup_of_not_mem_normalizer {P A L : Subgroup X}
       simpa [c] using hcs
     exact (Subgroup.mem_normalizer_iff_map_conj_eq).mpr h3
   have hcentL' : L ≤ Subgroup.centralizer (L' : Set X) :=
-    le_centralizer_of_isComponent_of_ne hL hL' (Ne.symm hL'ne)
+    RankThreeTheoremC.thc_le_centralizer hL hL' (Ne.symm hL'ne)
   have hcentL : L' ≤ Subgroup.centralizer (L : Set X) :=
-    le_centralizer_of_isComponent_of_ne hL' hL hL'ne
+    RankThreeTheoremC.thc_le_centralizer hL' hL hL'ne
   obtain ⟨x, hxPL, hxC⟩ := exists_mem_inf_not_mem_centralizer_of_isComponent hP h3' hL
   have hxL : x ∈ L := hxPL.2
   have hxcentL' : x ∈ Subgroup.centralizer (L' : Set X) := hcentL' hxL
@@ -244,16 +237,6 @@ private lemma mulAut_conj_mem_of_le_normalizer {R Q : Subgroup X}
   have hmap : Subgroup.map (MulAut.conj g).toMonoidHom R = R :=
     (Subgroup.mem_normalizer_iff_map_conj_eq).mp (hQR hg)
   exact hmap ▸ Subgroup.mem_map_of_mem _ hx
-
-omit [Finite X] in
-private lemma map_conj_map_conj_inv (M : Subgroup X) (g : X) :
-    Subgroup.map (MulAut.conj g).toMonoidHom
-      (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom M) = M := by
-  rw [Subgroup.map_conj_map_conj]
-  have hhom : MulAut.conj (g * g⁻¹) = (1 : X ≃* X) := by simp
-  rw [hhom]
-  have h1 : ((1 : X ≃* X).toMonoidHom : X →* X) = MonoidHom.id X := by ext x; simp
-  rw [h1, Subgroup.map_id]
 
 omit [Finite X] in
 private lemma sup_zpowers_eq_of_relIndex_three {A B : Subgroup X} (hAB : A ≤ B)
@@ -449,7 +432,7 @@ private lemma components_three_ne {P A L : Subgroup X} {t : X}
       calc Subgroup.map (MulAut.conj t).toMonoidHom L
           = Subgroup.map (MulAut.conj t).toMonoidHom
               (Subgroup.map (MulAut.conj t⁻¹).toMonoidHom L) := by rw [hm]
-        _ = L := map_conj_map_conj_inv L t
+        _ = L := map_conj_cancel L t
     have htNL : t ∈ Subgroup.normalizer (L : Set X) :=
       (Subgroup.mem_normalizer_iff_map_conj_eq).mpr hcs
     exact htA (hPeq ▸ Subgroup.mem_inf.mpr ⟨htP, htNL⟩)
@@ -473,11 +456,11 @@ private lemma components_three_ne {P A L : Subgroup X} {t : X}
       (L.map (MulAut.conj t⁻¹).toMonoidHom).map (MulAut.conj t⁻¹).toMonoidHom := by
     intro h
     have h1 : Subgroup.map (MulAut.conj t).toMonoidHom
-        (L.map (MulAut.conj t⁻¹).toMonoidHom) = L := map_conj_map_conj_inv L t
+        (L.map (MulAut.conj t⁻¹).toMonoidHom) = L := map_conj_cancel L t
     have h2 : Subgroup.map (MulAut.conj t).toMonoidHom
         ((L.map (MulAut.conj t⁻¹).toMonoidHom).map
           (MulAut.conj t⁻¹).toMonoidHom) = L.map (MulAut.conj t⁻¹).toMonoidHom :=
-      map_conj_map_conj_inv (L.map (MulAut.conj t⁻¹).toMonoidHom) t
+      map_conj_cancel (L.map (MulAut.conj t⁻¹).toMonoidHom) t
     rw [h] at h1
     exact hne1 (h2.symm.trans h1)
   exact ⟨hne1, hne2, hne3⟩
@@ -585,16 +568,16 @@ private lemma false_of_isCyclic_inf_centralizer_self {_P A L L1 L2 : Subgroup X}
     (hx3C : x3 ∉ Subgroup.centralizer (L2 : Set X))
     (hcyc : IsCyclic ↥(A ⊓ Subgroup.centralizer (L : Set X))) : False := by
   have hx2CL : x2 ∈ Subgroup.centralizer (L : Set X) :=
-    le_centralizer_of_isComponent_of_ne hL1 hL hL1ne hx2L1
+    RankThreeTheoremC.thc_le_centralizer hL1 hL hL1ne hx2L1
   have hx3CL : x3 ∈ Subgroup.centralizer (L : Set X) :=
-    le_centralizer_of_isComponent_of_ne hL2 hL hL2ne hx3L2
+    RankThreeTheoremC.thc_le_centralizer hL2 hL hL2ne hx3L2
   have hx3zp : x3 ∈ Subgroup.zpowers x2 :=
     mem_zpowers_of_pow_three_of_isCyclic
       (fun z hz => helem.2 z (Subgroup.mem_inf.mp hz).1) hcyc
       (Subgroup.mem_inf.mpr ⟨hx2A, hx2CL⟩) hx2ne
       (Subgroup.mem_inf.mpr ⟨hx3A, hx3CL⟩) hx3ne
   have hx3L1 : x3 ∈ L1 := Subgroup.zpowers_le.mpr hx2L1 hx3zp
-  exact hx3C (le_centralizer_of_isComponent_of_ne hL1 hL2 hL12 hx3L1)
+  exact hx3C (RankThreeTheoremC.thc_le_centralizer hL1 hL2 hL12 hx3L1)
 
 private lemma false_of_isCyclic_inf_centralizer_of_le_normalizer
     {P A L K L1 L2 : Subgroup X} {t x1 x2 : X}
@@ -618,7 +601,7 @@ private lemma false_of_isCyclic_inf_centralizer_of_le_normalizer
       (Subgroup.mem_normalizer_iff_map_conj_eq).mp htNL1
     have hmapL : Subgroup.map (MulAut.conj t).toMonoidHom L1 = L := by
       rw [hL1def]
-      exact map_conj_map_conj_inv L t
+      exact map_conj_cancel L t
     exact hL1ne (hmapL.symm.trans hmap).symm
   have hKneL2 : K ≠ L2 := by
     intro h
@@ -627,19 +610,19 @@ private lemma false_of_isCyclic_inf_centralizer_of_le_normalizer
       (Subgroup.mem_normalizer_iff_map_conj_eq).mp htNL2
     have hmapL : Subgroup.map (MulAut.conj t).toMonoidHom L2 = L1 := by
       rw [hL2def, hL1def]
-      exact map_conj_map_conj_inv _ t
+      exact map_conj_cancel _ t
     exact hL12 (hmapL.symm.trans hmap)
   have hx1CK : x1 ∈ Subgroup.centralizer (K : Set X) :=
-    le_centralizer_of_isComponent_of_ne hL hK hKneL.symm hx1L
+    RankThreeTheoremC.thc_le_centralizer hL hK hKneL.symm hx1L
   have hx2CK : x2 ∈ Subgroup.centralizer (K : Set X) :=
-    le_centralizer_of_isComponent_of_ne hL1 hK hKneL1.symm hx2L1
+    RankThreeTheoremC.thc_le_centralizer hL1 hK hKneL1.symm hx2L1
   have hx2zp : x2 ∈ Subgroup.zpowers x1 :=
     mem_zpowers_of_pow_three_of_isCyclic
       (fun z hz => helem.2 z (Subgroup.mem_inf.mp hz).1) hcyc
       (Subgroup.mem_inf.mpr ⟨hx1A, hx1CK⟩) hx1ne
       (Subgroup.mem_inf.mpr ⟨hx2A, hx2CK⟩) hx2ne
   have hx2L : x2 ∈ L := Subgroup.zpowers_le.mpr hx1L hx2zp
-  exact hx2C (le_centralizer_of_isComponent_of_ne hL hL1 hL1ne.symm hx2L)
+  exact hx2C (RankThreeTheoremC.thc_le_centralizer hL hL1 hL1ne.symm hx2L)
 
 theorem not_isCyclic_inf_centralizer_of_not_le_normalizer {P A L K : Subgroup X}
     (hX : UC22.InS3.UC327.Hyp327 X P A) (hPZ : Nonempty (↥P ≃* UC22.InS3.UC326.ZWr 1))
@@ -705,9 +688,9 @@ private lemma eq_of_isComponent_of_isCyclic_inf_centralizer {P A L : Subgroup X}
       refine (le_inf Subgroup.le_normalizer hPK).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     have hcentKL : K ≤ Subgroup.centralizer (L : Set X) :=
-      le_centralizer_of_isComponent_of_ne hK hL hne
+      RankThreeTheoremC.thc_le_centralizer hK hL hne
     have hcentLK : L ≤ Subgroup.centralizer (K : Set X) :=
-      le_centralizer_of_isComponent_of_ne hL hK (Ne.symm hne)
+      RankThreeTheoremC.thc_le_centralizer hL hK (Ne.symm hne)
     have hcomm : (P ⊓ L : Subgroup X) ≤
         Subgroup.centralizer ((P ⊓ K : Subgroup X) : Set X) := by
       intro x hx

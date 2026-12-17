@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TWS8Geo2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -327,7 +328,7 @@ theorem exists_fix [Finite F] (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Non
     (hA : Module.finrank F fr.perp < 4 ∨ NoTotSing Q fr.perp) {h : V ≃ₗ[F] V} (hh : h ∈ H)
     (hhW : ¬ ∀ x ∈ wPlane fr, h x ∈ wPlane fr) :
     ∃ k ∈ H, k fr.e₁ = fr.e₁ ∧ ¬ ∀ x ∈ wPlane fr, k x ∈ wPlane fr := by
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.ModelFacts.Orth15.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have step1 : ∃ h₁ ∈ H, (¬ ∀ x ∈ wPlane fr, h₁ x ∈ wPlane fr) ∧
       ∃ w ∈ wPlane fr, w ≠ 0 ∧ h₁ w ∈ wPlane fr := by
     by_cases hker : ∃ w ∈ wPlane fr, w ≠ 0 ∧ h w ∈ wPlane fr

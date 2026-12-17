@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicMathieu
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
 
 public section
 
@@ -14,7 +15,7 @@ theorem card_centralizer_involution_perm :
       Nat.card (centralizerIn NativeSporadic.M22 u) = 384 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -22,7 +23,7 @@ theorem card_centralizer_involution_perm :
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [← m22Certificate_originalSubgroup]
   intro u hu ho
-  obtain ⟨d, hd, hcard⟩ := CFSG.QuasithinUnique.Ch1.centralizer_card_of_reps hn m22Certificate hQ
+  obtain ⟨d, hd, hcard⟩ := GH74.Generic.S45.LAlt.card_centralizerIn_of_reps hn m22Certificate hQ
     (pairTables_spec hn hA hB) 1 (fun h hh => by simpa using hh)
     [(m22Rep1, m22CentQ1.originalSubgroup)]
     (by
@@ -37,7 +38,7 @@ theorem card_centralizer_involution_perm :
       subst hd
       refine ⟨hK1, ?_⟩
       dsimp only
-      rw [hsz, hKc1, m22Certificate_originalSubgroup, m22_card])
+      rw [hsz, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22])
     u (by simpa using hu) ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   subst hd

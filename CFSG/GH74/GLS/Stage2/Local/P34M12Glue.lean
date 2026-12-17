@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Step1
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Transport
 public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.GH74.GLS.Stage2.Local.P34M12Bar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,11 +26,6 @@ theorem piFun_of_mem (hCH : Cen z ≤ H) {x : HBar H} (hx : x ∈ barIn H (Cen z
     piFun H hCH x = cenToBar H hCH ⟨x, hx⟩ := by
   simp [piFun, hx]
 
-theorem sq_eq_one_of_orderOf_eq_two {M : Type*} [Group M] {g : M} (h : orderOf g = 2) : g * g = 1 := by
-  have := pow_orderOf_eq_one g
-  rw [h] at this
-  simpa [pow_two] using this
-
 theorem setup_of (hz2 : orderOf z = 2) (hzH : z ∈ H) (hCH : Cen z ≤ H) {a : CentralizerBar z}
     (hB : BarFacts (WBar z) (toBar z ⟨z, mem_Cen_self z⟩) a) :
     Setup (WBar z) (toBar z ⟨z, mem_Cen_self z⟩) a (barIn H (Cen z)) (piFun H hCH)
@@ -43,7 +39,7 @@ theorem setup_of (hz2 : orderOf z = 2) (hzH : z ∈ H) (hCH : Cen z ≤ H) {a : 
   have hzbC : mkH H ⟨z, hzH⟩ ∈ barIn H (Cen z) := by
     rw [← hCen]
     exact Subgroup.mem_centralizer_singleton_iff.2 rfl
-  refine ⟨hB, ?_, ?_, ?_, ?_, sq_eq_one_of_orderOf_eq_two hzb2, ?_, ?_⟩
+  refine ⟨hB, ?_, ?_, ?_, ?_, mul_self_of_orderOf_eq_two hzb2, ?_, ?_⟩
   · intro x hx y hy
     rw [piFun_of_mem hCH hx, piFun_of_mem hCH hy, piFun_of_mem hCH ((barIn H (Cen z)).mul_mem hx hy)]
     exact map_mul (cenToBar H hCH) ⟨x, hx⟩ ⟨y, hy⟩
@@ -56,7 +52,7 @@ theorem setup_of (hz2 : orderOf z = 2) (hzH : z ∈ H) (hCH : Cen z ≤ H) {a : 
     rw [piFun_of_mem hCH hx] at h1
     have h3 : (⟨x, hx⟩ : ↥(barIn H (Cen z))) * ⟨x, hx⟩ = 1 := Subtype.ext h2
     exact congrArg Subtype.val
-      (eq_one_of_odd_of_sq (odd_orderOf_of_cenToBar_eq_one H hCH ⟨x, hx⟩ h1) h3)
+      (eq_one_of_odd_of_mul_self (odd_orderOf_of_cenToBar_eq_one H hCH ⟨x, hx⟩ h1) h3)
   · intro x
     rw [← hCen, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   · rw [piFun_of_mem hCH hzbC]
@@ -134,7 +130,7 @@ theorem fuse_out_data (hCH : Cen z ≤ H) (hSC : S ≤ Cen z) {t : G} (htS : t �
     rw [← ht2]
     exact (Subgroup.orderOf_coe (⟨t, htH⟩ : ↥H)).symm
   have htb : mkH H ⟨t, htH⟩ ∈ barIn H (Cen z) := cenMk_mem H hCH ⟨t, htC⟩
-  refine ⟨mkH H ⟨t, htH⟩, htb, sq_eq_one_of_orderOf_eq_two (orderOf_mk_eq_two H htH2), ?_,
+  refine ⟨mkH H ⟨t, htH⟩, htb, mul_self_of_orderOf_eq_two (orderOf_mk_eq_two H htH2), ?_,
     ⟨⟨t, htH⟩, rfl, htc⟩⟩
   rw [piFun_of_mem hCH htb]
   intro hW
@@ -186,7 +182,7 @@ theorem ncard_le_seven (hS2 : IsPGroup 2 ↥S) (hSC : S ≤ Cen z) (hCH : Cen z 
     have hh₀2 : orderOf (h₀ : G) = 2 := orderOf_eq_prime (by rwa [pow_two]) hne
     have hh₀2H : orderOf h₀ = 2 := by rw [← hh₀2]; exact (Subgroup.orderOf_coe h₀).symm
     obtain ⟨s, hsu, hsconj⟩ := hcls
-    have hs2 : orderOf (s : G) = 2 := (orderOf_eq_of_isConj' hsconj).symm.trans hz2
+    have hs2 : orderOf (s : G) = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hsconj).symm.trans hz2
     have hs2H : orderOf s = 2 := by rw [← hs2]; exact (Subgroup.orderOf_coe s).symm
     obtain ⟨p, -, hp⟩ := exists_mem_core_conj H hs2H hh₀2H hsu.symm
     have hconj : IsConj (s : G) (h₀ : G) := by

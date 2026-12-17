@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieOrdNum
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieOrd
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -15,7 +16,7 @@ theorem lieSOrd_orderA {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow q)
   have hq2 := hq.two_le
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hGd : Nat.gcd (n + 1) (q - 1) ∣ q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) :=
-    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one q)).trans
+    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans
       (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) hmem)) _
   have hmul : Nat.gcd (n + 1) (q - 1) * orderA n q =
       q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) := Nat.mul_div_cancel' hGd
@@ -39,7 +40,7 @@ theorem lieSOrd_orderTwistedA {n q : ℕ} (hn : 2 ≤ n) (hq : IsPrimePow q)
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hfac : q + 1 ∣ (fun i => if Even i then q ^ i - 1 else q ^ i + 1) 2 := by
     show q + 1 ∣ (if Even 2 then q ^ 2 - 1 else q ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one q (by omega)
+    simpa using l154_dvd_sq_sub_one q (by omega)
   have hGd : Nat.gcd (n + 1) (q + 1) ∣ q ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hfac).trans

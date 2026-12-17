@@ -2,25 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtOmegaBigRoot
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtOmegaBigSpan
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.Quasithin.JonesParshall
-
-theorem w183_exists_ne_zero_one {K : Type} [Field K] [Finite K] {a : ℕ}
-    (hK : Nat.card K = 2 ^ a) (ha : 2 ≤ a) : ∃ l : K, l ≠ 0 ∧ l ≠ 1 := by
-  classical
-  by_contra h
-  have h' : ∀ l : K, l ≠ 0 → l = 1 := fun l hl => by_contra fun hne => h ⟨l, hl, hne⟩
-  have : Fintype K := Fintype.ofFinite K
-  have hle : Fintype.card K ≤ 2 := (Finset.card_le_card (s := Finset.univ)
-    (t := ({0, 1} : Finset K)) fun x _ => by by_cases hx : x = 0 <;> simp [hx, h' x]).trans
-    Finset.card_le_two
-  have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) ha
-  rw [← Nat.card_eq_fintype_card, hK] at hle
-  omega
 
 theorem w183_root_functional {K V : Type} [Field K] [CharP K 2] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} (hQ : (polarBilin Q).Nondegenerate)
@@ -68,7 +57,7 @@ theorem w183_h1_abstract {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Mod
   have : Fintype K := Fintype.ofFinite K
   have hF : Fintype.card K = 2 ^ a := by rw [← Nat.card_eq_fintype_card]; exact hK
   have : CharP K 2 := charP_of_card_eq_prime_pow hF
-  obtain ⟨l, hl0, hl1⟩ := w183_exists_ne_zero_one hK ha
+  obtain ⟨l, hl0, hl1⟩ := burnsideI23x_exists_ne_zero_one hK ha
   have hv : P'.e + P'.f ∈ P.perp := HypPair.mem_perp.mpr
     ⟨by rw [polar_add_right, hP.ee, hP.ef, add_zero],
       by rw [polar_add_right, hP.fe, hP.ff, add_zero]⟩

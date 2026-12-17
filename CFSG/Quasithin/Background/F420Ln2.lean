@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.F420Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -11,20 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open CFSG.QuasithinUnique.K1 CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem charP_two_of_card_two [Finite K] (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card, hK])
-
-theorem eq_zero_or_one_of_card_two [Finite K] (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hc : ({0, 1} : Finset K).card = Fintype.card K := by
-    rw [Finset.card_pair zero_ne_one, ← Nat.card_eq_fintype_card, hK]
-  have h := Finset.eq_univ_of_card _ hc
-  have hc' : c ∈ ({0, 1} : Finset K) := h ▸ Finset.mem_univ c
-  simpa using hc'
 
 @[expose] def rootZ (hn : 2 ≤ n) : SpecialLinearGroup (Fin n) K :=
   SpecialLinearGroup.transvection (i := (⟨0, by omega⟩ : Fin n)) (j := ⟨n - 1, by omega⟩)
@@ -46,7 +35,7 @@ theorem centralizer_projUnitriangular_of_card_two [Finite K] (hK : Nat.card K = 
         T = SpecialLinearGroup.transvection hlt.ne (1 : K) := ⟨_, rfl⟩
     have hT : proj n K T ∈ projUnitriangular n K := by
       rw [hTdef]
-      exact Subgroup.mem_map_of_mem _ (LinearFlag.transvection_mem_unitriangular hlt 1)
+      exact Subgroup.mem_map_of_mem _ (QuasithinUnique.K1.transvection_mem_unitriangular hlt 1)
     have h1 := hx _ hT
     have h2 : proj n K (g * T * g⁻¹) = proj n K T := by
       rw [map_mul, map_mul, h1, map_inv]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Facts
 public import CFSG.LocalAnalysis.GLTheoremA.S8.I1016Fi22
 public import CFSG.Sporadic.Bridge.Catalogue
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1017
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 open CFSG.LocalAnalysis.GLTheoremA.S8 CFSG.RankThree.PartTwo.Sec4.Census CFSG.SectionRank
   CFSG.SectionRank.Native CFSG.Blueprint CFSG.RankThree.PartTwo.Census
-
-private theorem comm_of_elemAbelian_fi {X : Type} [Group X] {p : ℕ} {E : Subgroup X}
-    (hE : IsElemAbelian p E) {x y : X} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have := hE.1
-  have := congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩)
-  simpa using this
 
 theorem attained_of_mulEquiv {p r : ℕ} {X K : Type} [Group X] [Group K] (φ : X ≃* K)
     (h : ∃ E T : Subgroup X, IsElemAbelian p E ∧ Nat.card E = p ^ r ∧ T ≠ ⊥ ∧ IsPGroup 2 T ∧
@@ -30,24 +25,13 @@ theorem attained_of_mulEquiv {p r : ℕ} {X K : Type} [Group X] [Group K] (φ : 
     · obtain ⟨_, x, hx, rfl⟩ := a
       obtain ⟨_, y, hy, rfl⟩ := b
       show φ x * φ y = φ y * φ x
-      rw [← map_mul, ← map_mul, comm_of_elemAbelian_fi hE hx hy]
+      rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE hx hy]
     · rintro _ ⟨x, hx, rfl⟩
       show φ x ^ p = 1
       rw [← map_pow, hE.2 x hx, map_one]
   · rw [Subgroup.card_map_of_injective φ.injective, hc]
   · exact fun h0 => hT ((Subgroup.map_eq_bot_iff_of_injective T φ.injective).1 h0)
   · exact (Subgroup.map_mono hET).trans (Subgroup.le_normalizer_map _)
-
-theorem isElemAbelian_map_subtype {X : Type} [Group X] {p : ℕ} {C : Subgroup X} {E : Subgroup C}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map C.subtype) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, hx, rfl⟩ := a
-    obtain ⟨_, y, hy, rfl⟩ := b
-    show (x : X) * y = y * x
-    exact congrArg Subtype.val (comm_of_elemAbelian_fi hE hx hy)
-  · rintro _ ⟨x, hx, rfl⟩
-    show (x : X) ^ p = 1
-    exact congrArg Subtype.val (hE.2 x hx)
 
 section Generic
 
@@ -95,14 +79,14 @@ theorem i1017FiTwoTwoAttained_holds : I1017FiTwoTwoAttained := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi22
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi22
   let ψ : NativeSporadic.Carrier .Fi22 ≃*
       (NativeSporadic.seedMonoid 3 77 1 fi22Lift.base.seedA fi22Lift.base.seedB)ˣ := MulEquiv.refl _
   have hlen : fi22Lift.base.outs.length = 4 := by
     have h := fi22Lift_covers
     simp only [liftCovers4, Bool.and_eq_true, beq_iff_eq] at h
     exact h.1.1.1.1.1.1.1.1.1.1
-  have key := attained_of_liftCheck (spec3 77) fi22Lift fi22Lift_check ((e.trans b.symm).trans ψ)
+  have key := attained_of_liftCheck (spec3 77) fi22Lift Certificates.certificate431001 ((e.trans b.symm).trans ψ)
   rw [hlen] at key
   exact key
 
@@ -112,13 +96,13 @@ theorem i1017CoverFiTwoTwo_holds : I1017CoverFiTwoTwo := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi22
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi22
   let ψ : NativeSporadic.Carrier .Fi22 ≃*
       (NativeSporadic.seedMonoid 3 77 1 fi22Lift.base.seedA fi22Lift.base.seedB)ˣ := MulEquiv.refl _
   have hk : (QuotientGroup.mk' (Subgroup.center H)).ker = Subgroup.center H :=
     QuotientGroup.ker_mk' _
   have h5 : 5 ≤ CFSG.Assembly.RankThreeEven.localRank 3 H := by
-    refine LiftCert.five_le_localRank_of_check' (spec3 77) fi22Lift fi22Lift_check fi22Lift_covers
+    refine LiftCert.five_le_localRank_of_check' (spec3 77) fi22Lift Certificates.certificate431001 fi22Lift_covers
       ((e.trans b.symm).trans ψ) (QuotientGroup.mk'_surjective _) hk.le ?_
     rw [hk, hZ]
   obtain ⟨U, hU2, hU1, E, hEN, hEe, hEc⟩ :=

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentSplit
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentPlanes
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentRotation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_pairs_commuting [FiniteDimensional (ZMod 2) V] (hQ : (polarBilin 
     have h1 : x P.a = P.b := ((hMmem P hP).2).symm
     have h2 : x P.b = P.a + P.b := by
       rw [(hMmem P hP).2]
-      refine eq_of_add_eq_zero' ?_
+      refine eq_of_add_eq_zero_V ?_
       calc x (x P.a) + (P.a + x P.a) = x (x P.a) + x P.a + P.a := by abel
         _ = 0 := hmem
     exact P.rot_comm_of_cyc hx h1 h2

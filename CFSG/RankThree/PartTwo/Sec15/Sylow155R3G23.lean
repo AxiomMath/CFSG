@@ -28,11 +28,6 @@ private theorem conj_injective_adjointG2 (K : Type) [Field K] [Finite K] :
       _ = x * y := by group
   rwa [CFSG.LieType.Chevalley.center_adjointGroup_eq_bot, Subgroup.mem_bot] at hx'
 
-private theorem card_adjointG2_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) :
-    Nat.card (adjointGroup Tag.G2 K) = 4245696 := by
-  rw [(CFSG.LieType.Chevalley.exact_G2_finite_order K hK).1]
-  norm_num
-
 private theorem false_of_commute_three_seven {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 3) {s t : adjointGroup Tag.G2 K} (hs : orderOf s = 3) (ht : orderOf t = 7)
     (hst : Commute s t) : False := by
@@ -70,7 +65,7 @@ private theorem false_of_commute_g2_three {K : Type} [Field K] [Finite K] (hK : 
   have hto : orderOf t = orderOf τ := by rw [← orderOf_injective _ hinj t, ht]
   have hst : s * t = t * s := hinj (by rw [map_mul, map_mul, hs, ht]; exact hστ)
   have ht1 : t ≠ 1 := fun h => hτ1 (by rw [← ht, h, map_one])
-  have hcard := card_adjointG2_three hK
+  have hcard := Quasithin.H13.card_adjointGroup_G2_three hK
   obtain ⟨p, hp, hpt⟩ := Nat.exists_prime_and_dvd (fun h => ht1 (orderOf_eq_one_iff.mp h))
   have h7 : 7 ∣ orderOf t := by
     rcases hτp p hp (by rw [← hto]; exact hpt) with rfl | rfl

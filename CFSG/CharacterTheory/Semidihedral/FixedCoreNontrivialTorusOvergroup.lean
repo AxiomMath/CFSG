@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusDickson
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -63,7 +64,7 @@ theorem le_normalizer_or_coordinateG_le
   have hnorm : (Nat.card Y₀ = m ∨ Nat.card Y₀ = 2 * m) →
       Y ≤ Subgroup.normalizer (Cb : Set (Equiv.Perm (Omega K))) := by
     intro hcard y hy
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     have hZY₀ : Cb.map (MulAut.conj y).toMonoidHom ≤ Y₀ := by
       rintro _ ⟨c, hc, rfl⟩
       exact hY₀n y hy c (hCY₀ hc)
@@ -85,7 +86,7 @@ theorem le_normalizer_or_coordinateG_le
           have hodd : Odd (orderOf (⟨c, hCY₀ hc⟩ : Y₀)) := by
             rw [Subgroup.orderOf_mk]
             exact hCodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard Cb hc)
-          exact Subgroup.mem_subgroupOf.mp (mem_of_index_two_of_odd hidx hodd)
+          exact Subgroup.mem_subgroupOf.mp (ABGTheoremB.mem_of_index_eq_two_of_odd hidx hodd)
         exact (Subgroup.eq_of_le_of_card_ge hCZ (by rw [hZcard, hCcard])).symm
     intro c hc
     have h1 : y * c * y⁻¹ ∈ Cb.map (MulAut.conj y).toMonoidHom := ⟨c, hc, rfl⟩

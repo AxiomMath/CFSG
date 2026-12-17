@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellExclusion
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -54,8 +55,8 @@ theorem absurd : False := by
     rw [hC₁inv a ha, ← centralizer_cj] at h2
     exact h2
   have hBP : ⁅B, Pminus S α g⁆ = ⊥ :=
-    commutator_eq_bot_of_commute fun b hb y hy =>
-      (isElemAbelian_iff.mp hBS.2.1).1 b hb y (Subgroup.mem_sup_left hy)
+    ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun b hb y hy =>
+      (B6.isElemAbelian_iff.mp hBS.2.1).1 b hb y (Subgroup.mem_sup_left hy)
   have hPg : cj (Pminus S α g) g = aimg (S : Subgroup G) α.symm (Fcore G) := by
     rw [Pminus, cj_cj, c.hg2, cj_one]
   have hBgFi : ⁅cj B g, aimg (S : Subgroup G) α.symm (Fcore G)⁆ = ⊥ := by
@@ -66,7 +67,7 @@ theorem absurd : False := by
   have hBgC : cj B g ≤ (S : Subgroup G) ⊓ Subgroup.centralizer
       ((aimg (S : Subgroup G) α.symm (Fcore G) : Subgroup G) : Set G) :=
     le_inf hBgS fun x hx => Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      (mul_comm_of_commutator_eq_bot hBgFi hx hw).symm
+      (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hBgFi hx hw).symm
   have hαBgQ : aimg (S : Subgroup G) α (cj B g) ≤ CFSG.pCore 2 G := by
     have h1 := aimg_mono (S := (S : Subgroup G)) (α := α) hBgC
     rw [aimg_centralizer hFiS, aimg_self, aimg_aimg_symm Fcore_le_sylow] at h1
@@ -102,17 +103,17 @@ theorem absurd : False := by
     Subgroup.mem_centralizer_iff.mp hy.2 x hx
   have hYx : ∀ x ∈ A, x ∉ CFSG.pCore 2 G → cj (Ysub S α g) x ≤ Ysub S α g ⊔ C₁ := by
     intro x hx hxQ
-    have hx2 : x ^ 2 = 1 := (isElemAbelian_iff.mp c.hA.2.1).2 x hx
+    have hx2 : x ^ 2 = 1 := (B6.isElemAbelian_iff.mp c.hA.2.1).2 x hx
     have hg2 : g ^ 2 = 1 := by rw [pow_two]; exact c.hg2
     have hcomm : ⁅cj (Ysub S α g) x, Ysub S α g⁆ = ⊥ := by
       have := (c.seed.mixed_conjugation_calculus α c.hV c.hV' c.hgH c.hgM hg2 c.hgH c.hgM hg2
-        (maxElem_le_thompsonJ c.hA hx) hxQ hx2).2.2.2.1
+        (B6.le_thompsonJ c.hA hx) hxQ hx2).2.2.2.1
       rw [Ysub, cj_cj]
       exact this
     refine maxElem_le_of_commute hYC₁max (cj_le_core hYQ x) (isElemAbelian_cj hYel x) ?_
     intro y hy u hu
     obtain ⟨y₁, hy₁, c₁, hc₁, rfl⟩ := mem_sup_of_commute hYC hu
-    have h1 : y * y₁ = y₁ * y := mul_comm_of_commutator_eq_bot hcomm hy hy₁
+    have h1 : y * y₁ = y₁ * y := RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hcomm hy hy₁
     have h2 : y * c₁ = c₁ * y := Subgroup.mem_centralizer_iff.mp (hC₁le x hx hc₁) y hy
     calc y * (y₁ * c₁) = (y * y₁) * c₁ := by group
       _ = (y₁ * y) * c₁ := by rw [h1]
@@ -122,7 +123,7 @@ theorem absurd : False := by
   have hYC₁le : ∀ a ∈ A, cj (Ysub S α g ⊔ C₁) a ≤ Ysub S α g ⊔ C₁ := by
     intro a ha
     by_cases haQ : a ∈ CFSG.pCore 2 G
-    · obtain ⟨x₀, hx₀, hx₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp c.hAQ
+    · obtain ⟨x₀, hx₀, hx₀Q⟩ := not_le_iff_exists_mem_notMem.mp c.hAQ
       have hy₀ : x₀⁻¹ * a ∈ A := mul_mem (A.inv_mem hx₀) ha
       have hy₀Q : x₀⁻¹ * a ∉ CFSG.pCore 2 G := by
         intro hQ
@@ -150,13 +151,13 @@ theorem absurd : False := by
     apply le_antisymm
     · rw [Subgroup.commutator_comm, Subgroup.commutator_comm B (Ysub S α g)]
       exact commutator_sup_of_commute hYC fun y hy w hw =>
-        (isElemAbelian_iff.mp hBS.2.1).1 y hy.1 w hw
+        (B6.isElemAbelian_iff.mp hBS.2.1).1 y hy.1 w hw
     · exact Subgroup.commutator_mono le_rfl le_sup_left
   have hBYne : ⁅B, Ysub S α g⁆ ≠ ⊥ := by
     intro hb
     apply hYB
     exact maxElem_le_of_commute hBQ hYQ hYel fun y hy b hb' =>
-      (mul_comm_of_commutator_eq_bot hb hb' hy).symm
+      (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hb hb' hy).symm
   have hYg : cj (Ysub S α g) g = aimg (S : Subgroup G) α.symm
       (cj (aimg (S : Subgroup G) α (Fcore G)) g) := by
     rw [Ysub, cj_cj, c.hg2, cj_one]
@@ -169,7 +170,7 @@ theorem absurd : False := by
     rw [aimg_commutator hBgS hUS, aimg_aimg_symm hPS]
   have hBgU : ⁅cj B g, aimg (S : Subgroup G) α.symm
       (cj (aimg (S : Subgroup G) α (Fcore G)) g)⁆ ≤ (S : Subgroup G) :=
-    commutator_le_of_le hBgS hUS
+    Subgroup.commutator_le_of_le hBgS hUS
   have hne : ⁅aimg (S : Subgroup G) α (cj B g),
       tr (S : Subgroup G) α g (Fcore G)⁆ ≠ ⊥ := by
     intro hb
@@ -200,7 +201,7 @@ theorem absurd : False := by
     calc ⁅B, Ysub S α g⁆ = cj (cj ⁅B, Ysub S α g⁆ g) g⁻¹ := cj_inv_cj.symm
       _ = cj (Zfix S) g⁻¹ := by rw [h9]
       _ = cj (Zfix S) g := by rw [c.g_inv]
-  obtain ⟨a₀, ha₀, ha₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp c.hAQ
+  obtain ⟨a₀, ha₀, ha₀Q⟩ := not_le_iff_exists_mem_notMem.mp c.hAQ
   have hcj : cj (cj (Zfix S) g) a₀ = cj (Zfix S) g := by
     rw [← hBYZ, ← hBY]
     calc cj ⁅B, Ysub S α g ⊔ C₁⁆ a₀ = ⁅cj B a₀, cj (Ysub S α g ⊔ C₁) a₀⁆ := cj_commutator

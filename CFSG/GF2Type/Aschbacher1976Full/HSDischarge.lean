@@ -22,8 +22,4 @@ theorem autStmt_holds : AutStmt := fun hset hV =>
   ⟨hsAut_surj gl3Stmt_holds hset hV, hsAut_card gl3Stmt_holds hset hV,
     fun _ _ hv hv' hvz hv'z => hsAut_transitive gl3Stmt_holds hset hV hv hv' hvz hv'z⟩
 
-theorem hs1Stmt_holds :
-    ∀ {G : Type} [Group G] [Finite G] {z : G}, HSSetting G z → HSS5 z →
-      CFSG.Quasithin.HSType.HSOne z := fun hset hS5 => hsOne_of_S5 hset hS5
-
 end CFSG.GF2Type.Aschbacher1976Full.HS

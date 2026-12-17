@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 public import CFSG.GroupTheory.SteinbergBKSemilinearFixedBasis
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -17,15 +19,6 @@ theorem apply_eq_of_mem_fixed {σ : K ≃+* K} {x : K} (hx : x ∈ semilinearFix
     σ x = x :=
   hx
 
-theorem add_one_dvd_sq_sub_one (Q₀ : ℕ) : Q₀ + 1 ∣ Q₀ ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos Q₀ with rfl | hQ
-  · simp
-  · refine ⟨Q₀ - 1, ?_⟩
-    have h0 : 1 ≤ Q₀ := hQ
-    have h1 : 1 ≤ Q₀ ^ 2 := Nat.one_le_pow _ _ hQ
-    zify [h0, h1]
-    ring
-
 theorem exists_primitiveRoot_fixed [Finite K] (h : UnitaryFieldData ℓ f K) {p : ℕ}
     (hp : p.Prime) {σ : K ≃+* K} {Q₀ : ℕ}
     (hK0 : Nat.card (semilinearFixedSubfield σ) = Q₀ ^ 2)
@@ -35,7 +28,7 @@ theorem exists_primitiveRoot_fixed [Finite K] (h : UnitaryFieldData ℓ f K) {p 
   set K₀ := semilinearFixedSubfield σ
   have hdvd : p ∣ Nat.card K₀ˣ := by
     rw [Nat.card_units, hK0]
-    exact hpQ.trans (add_one_dvd_sq_sub_one Q₀)
+    exact hpQ.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd Q₀)
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' p hdvd
   have hprim : IsPrimitiveRoot ((u : K₀) : K) p := by
     have h1 : IsPrimitiveRoot u p := hu ▸ IsPrimitiveRoot.orderOf u

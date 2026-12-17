@@ -12,27 +12,6 @@ open CFSG.Blueprint CFSG.LieType.Ree CFSG.Quasithin
 
 variable {X : Type} [Group X] {n : ℕ}
 
-theorem three_not_dvd_card (hX : IsSz n X) :
-    ¬ 3 ∣ Nat.card X := by
-  obtain ⟨-, a, -, K, _, _, rfl, hK, ⟨e⟩⟩ := hX
-  rw [Nat.card_congr e.toEquiv, suzuki_order hK]
-  have h1 : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  set q := 2 ^ (2 * a + 1) with hq
-  have h0 : 1 ≤ q := Nat.one_le_two_pow
-  have hsq : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, h1]
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h' | h'
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h' with h'' | h''
-    · have := Nat.mod_eq_zero_of_dvd h''
-      omega
-    · have := Nat.mod_eq_zero_of_dvd h''
-      omega
-  · have := Nat.mod_eq_zero_of_dvd h'
-    omega
-
 theorem isSimpleGroup (hX : IsSz n X) : IsSimpleGroup X := by
   obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := hX
   have := (suzuki_simple ha hK).2.2
@@ -102,7 +81,7 @@ theorem comm_of_sq_eq_one [Finite X] (hX : IsSz n X)
     have h1 : e (g * x * g⁻¹) * e (g * x * g⁻¹) = 1 := by
       rw [← map_mul, show g * x * g⁻¹ * (g * x * g⁻¹) = g * x ^ 2 * g⁻¹ by rw [pow_two]; group,
         hx2, mul_one, mul_inv_cancel, map_one]
-    rw [← huv, KGSz.suzukiSElt_sq hK, ← suzukiSElt_zero_zero hK (a := a), suzukiSElt_inj] at h1
+    rw [← huv, LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_sq hK, ← suzukiSElt_zero_zero hK (a := a), suzukiSElt_inj] at h1
     exact pow_eq_zero_iff (Nat.succ_ne_zero _) |>.mp h1.2
   have h2 : e (g * x * g⁻¹) * e (g * y * g⁻¹) = e (g * y * g⁻¹) * e (g * x * g⁻¹) := by
     rw [← huv, ← hcd, hu]
@@ -139,7 +118,7 @@ theorem exists_two_involutions [Finite X] (hX : IsSz n X)
   have hf2 : ∀ w, f w ^ 2 = 1 := by
     intro w
     have h1 : e.symm (suzukiSElt a K 0 w) ^ 2 = 1 := by
-      rw [pow_two, ← map_mul, KGSz.suzukiSElt_sq hK, zero_pow (Nat.succ_ne_zero _),
+      rw [pow_two, ← map_mul, LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_sq hK, zero_pow (Nat.succ_ne_zero _),
         suzukiSElt_zero_zero hK, map_one]
     rw [hf, show (g⁻¹ * e.symm (suzukiSElt a K 0 w) * g) ^ 2 =
       g⁻¹ * e.symm (suzukiSElt a K 0 w) ^ 2 * g by rw [pow_two, pow_two]; group, h1]

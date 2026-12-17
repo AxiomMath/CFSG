@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323C45
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323Sec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -55,7 +58,7 @@ theorem qData (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
   have hON : ∀ x ∈ L ⊔ T, x ∈ Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G) := fun x hx =>
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T) hx
   have hNQ : ∀ x ∈ L ⊔ T, x ∈ Subgroup.normalizer (c134Q (L ⊔ T) L : Set G) := fun x hx =>
-    mem_normalizer_commutator (hON x hx) (hLTN hx)
+    mem_normalizer_commutator_of_mem (hON x hx) (hLTN hx)
   have hQO : c134Q (L ⊔ T) L ≤ pCoreOf 2 (L ⊔ T) :=
     commutator_le_left_of_le_normalizer fun x hx => hON x (Subgroup.mem_sup_left hx)
   have hQL : c134Q (L ⊔ T) L ≤ L :=
@@ -67,12 +70,6 @@ theorem qData (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     (fun x hx => hNQ x (Subgroup.mem_sup_left hx))
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le hQO), Subgroup.commutator_mono hOLT le_rfl,
     fun x hx => hNQ x (Subgroup.mem_sup_left hx), fun x hx => hNQ x (Subgroup.mem_sup_right hx)⟩
-
-omit [Finite G] in
-theorem mem_normalizer_centerOf {Q : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (Q : Set G)) :
-    x ∈ Subgroup.normalizer (centerOf Q : Set G) :=
-  ChiefCount.mem_normalizer_inf hx (B2F.normalizer_le_normalizer_centralizer Q hx)
 
 theorem case2 (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set G))
     {α₂ : ↥L →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2))} (hα₂ : IsModO2Surj L α₂)

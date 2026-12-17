@@ -48,9 +48,6 @@ section Orbit
 
 variable (K : Type) [Field K] [CharP K ReeTag.G2.prime]
 
-theorem three_eq_zero_K : ((3 : ℕ) : K) = 0 :=
-  CharP.cast_eq_zero K ReeTag.G2.prime
-
 @[expose] def srVec (i : Fin 56) : RootModule ReeTag.G2.tag K :=
   vecOf ReeTag.G2.tag K (srOrbit.getD i [])
 
@@ -97,7 +94,7 @@ theorem eq_of_eq_on_srVec
   refine ext_posVec fun p hp => ?_
   have hp' : p < 14 := hp
   have e : posVec ReeTag.G2.tag K p = vecOf ReeTag.G2.tag K (srCombo (srSpan.getD p [])) := by
-    rw [← vecOf_normModVec (three_eq_zero_K K), hspan p hp']
+    rw [← vecOf_normModVec (ReeTag.g2_three_eq_zero K), hspan p hp']
     simp
   have hsum : ∀ cs : List (ℕ × ℤ), vecOf ReeTag.G2.tag K (srCombo cs) =
       (cs.map fun x => (x.2 : K) • vecOf ReeTag.G2.tag K (srOrbit.getD x.1 [])).sum := by
@@ -117,7 +114,7 @@ theorem one_add_entriesOp_srVec
       vecOf ReeTag.G2.tag K (srOrbit.getD (σ.getD i 0) []) := by
   simp only [srActCheck, List.all_eq_true, List.mem_range, beq_iff_eq] at hE
   rw [srVec, LinearMap.add_apply, one_apply_eq_self, entriesOp_vecOf E srOrbit_valid,
-    ← vecOf_append, ← vecOf_normModVec (three_eq_zero_K K), hE i i.2]
+    ← vecOf_append, ← vecOf_normModVec (ReeTag.g2_three_eq_zero K), hE i i.2]
 
 theorem constP_constProd (n : ℕ) :
     ∀ (fs : List (ℕ × ℤ)) (acc : List RootOps.PEntry), ConstP acc →
@@ -131,7 +128,7 @@ theorem constPinned_eq_one_add
     (constPinned ReeTag.G2.tag K L : Module.End K (RootModule ReeTag.G2.tag K)) =
       1 + entriesOp ReeTag.G2.tag K ((constProd ReeTag.G2.tag 3 [] L).map Prod.snd) := by
   have hnil : ConstP ([] : List RootOps.PEntry) := fun x hx => absurd hx List.not_mem_nil
-  have h := one_add_pOp_constProd (three_eq_zero_K K) L [] hnil hL 0 0
+  have h := one_add_pOp_constProd (ReeTag.g2_three_eq_zero K) L [] hnil hL 0 0
   rw [pOp_nil, add_zero, one_mul, pOp_eq_of_constP (constP_constProd 3 L [] hnil)] at h
   exact h.symm
 

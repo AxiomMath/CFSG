@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32AM50j
 public import CFSG.Quasithin.H13.L32AM50k
 public import CFSG.Quasithin.H13.L32AC40e
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,7 +28,7 @@ theorem Alt7.card_le_four {P : Subgroup (alternatingGroup (Fin 7))} (hP : ∀ x 
     exact hP x x.2)⟩
   obtain ⟨n, hn⟩ := hP2.exists_card_eq
   have hdvd : Nat.card P ∣ 2520 := by
-    rw [← Alt7.card_alt7]
+    rw [← card_alt7]
     exact Subgroup.card_subgroup_dvd_card P
   rw [hn] at hdvd ⊢
   have hn3 : n ≤ 3 := by
@@ -50,7 +53,7 @@ theorem Alt7.card_le_four {P : Subgroup (alternatingGroup (Fin 7))} (hP : ∀ x 
   have hodd : ∀ X : Subgroup (alternatingGroup (Fin 7)), Nat.card X = 8 → ¬ 2 ∣ X.index := by
     intro X hX
     have h1 := X.card_mul_index
-    rw [hX, Alt7.card_alt7] at h1
+    rw [hX, card_alt7] at h1
     rintro ⟨m, hm⟩
     omega
   obtain ⟨h, hh⟩ := exists_conj_map_eq_of_sylow (MonoidHom.id _) Function.surjective_id hP2
@@ -151,7 +154,7 @@ theorem card_range_le_mul (x : ↥H) {D A : Subgroup G}
     exact Subtype.ext (Subtype.ext h4)
   calc Nat.card (A5Mod.commHom (C.act x)).range
       ≤ Nat.card (κ.range.map (InternalSec.secMk (W.subgroupOf U))) := Subgroup.card_le_of_le h1
-    _ ≤ Nat.card κ.range := card_map_le' _ _
+    _ ≤ Nat.card κ.range := natCard_map_le _ _
     _ ≤ (D.subgroupOf U).index * Nat.card ((D.subgroupOf U).map κ) := h2
     _ ≤ D.relIndex U * Nat.card A := Nat.mul_le_mul_left _ h3
 
@@ -444,8 +447,8 @@ theorem mod50KIrr : Mod50KIrr := by
       rw [hEeq] at hc
       norm_num at hc
       omega
-    have hUp : IsPGroup 2 Uγ := isPGroup_of_isElemAbelian hUab
-    have hUHp : IsPGroup 2 (conjClosure V H) := isPGroup_of_isElemAbelian C.hF.F911_3
+    have hUp : IsPGroup 2 Uγ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
+    have hUHp : IsPGroup 2 (conjClosure V H) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' C.hF.F911_3
     have hDγ := C.hF.Dγ_eq_inf_pCoreOf N.setup
     have hm1 : mIdx Uγ (F8.Dγ V (fsuV1 T V) H (g : G)) = 2 := by
       have h1 := HypF98.relIndex_eq_two_pow_mIdx (Y := F8.Dγ V (fsuV1 T V) H (g : G)) hUp

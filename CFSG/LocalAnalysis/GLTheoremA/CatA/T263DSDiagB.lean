@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DSDiagA
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10FiCover
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -40,15 +42,6 @@ theorem t263_mem_normalizer_diagK_of {E J : Subgroup Y} {g : Y}
   have h := CFSG.LocalAnalysis.GLTheoremB.gLBConj_mono g (key g⁻¹ hgJ' hgE')
   rwa [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at h
 
-omit [Finite Y] in
-theorem t263_gLBConj_layer_le {X : Subgroup Y} {g : Y} (hg : g ∈ Subgroup.normalizer (X : Set Y)) :
-    GLBConj g (GLALayer X) ≤ GLALayer X := by
-  unfold GLALayer
-  unfold GLBConj
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun L hL => ?_
-  exact (Subgroup.map_le_iff_le_comap).1 (le_sSup (i25_isComponentOf_gLBConj hL hg))
-
 theorem t263_mem_normalizer_layer {X : Subgroup Y} {g : Y} (hg : g ∈ Subgroup.normalizer (X : Set Y)) :
     g ∈ Subgroup.normalizer (GLALayer X : Set Y) := by
   apply Subgroup.mem_normalizer_fintype
@@ -76,14 +69,14 @@ theorem T263DiagData.mem_normalizer {E J : Subgroup Y} {d : ↥J →* Y} (hd : T
     (hgK : g ∈ Subgroup.normalizer (diagK E J : Set Y)) (hgE : g ∈ Subgroup.centralizer (E : Set Y)) :
     g ∈ Subgroup.normalizer (d.range : Set Y) := by
   have hX : g ∈ Subgroup.normalizer ((diagK E J ⊓ Subgroup.centralizer (E : Set Y) : Subgroup Y) : Set Y) :=
-    CFSG.LocalAnalysis.GLTheoremB.mem_normalizer_inf hgK (Subgroup.le_normalizer hgE)
+    i183_mem_normalizer_inf hgK (Subgroup.le_normalizer hgE)
   have := t263_mem_normalizer_layer hX
   rwa [hd.layer] at this
 
 theorem T263DiagData.le_normalizer {p : ℕ} {E J : Subgroup Y} {d : ↥J →* Y} (hd : T263DiagData E J d)
     (hE : IsElemAbelian p E) : E ≤ Subgroup.normalizer (d.range : Set Y) := fun _g hg =>
   hd.mem_normalizer (t263_mem_normalizer_diagK hg)
-    (Subgroup.mem_centralizer_iff.2 fun _h hh => isElemAbelian_commute hE hh hg)
+    (Subgroup.mem_centralizer_iff.2 fun _h hh => RankThreeUC.S15.tiPair_comm hE hh hg)
 
 theorem t263_eq_bot_of_pGroup_coprime {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {N : Subgroup G} (hN : IsPGroup p ↥N) (hc : Nat.Coprime p (Nat.card ↥N)) : N = ⊥ := by
@@ -95,21 +88,6 @@ theorem t263_eq_bot_of_pGroup_coprime {G : Type*} [Group G] [Finite G] {p : ℕ}
     exact hp.ne_one (Nat.Coprime.eq_one_of_dvd hc (dvd_pow_self p h))
   rw [hn0, pow_zero] at hn
   exact Subgroup.eq_bot_of_card_eq N hn
-
-theorem t263_centerQuot_nonempty {G H : Type*} [Group G] [Group H] [Group.IsPerfect G] (φ : G →* H)
-    (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center G) :
-    Nonempty ((G ⧸ Subgroup.center G) ≃* (H ⧸ Subgroup.center H)) := by
-  have hc := CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel φ hφ hker
-  refine ⟨MulEquiv.ofBijective (QuotientGroup.map (Subgroup.center G) (Subgroup.center H) φ hc.ge) ⟨?_, ?_⟩⟩
-  · refine (injective_iff_map_eq_one _).2 fun a ha => ?_
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    rw [QuotientGroup.map_mk, QuotientGroup.eq_one_iff] at ha
-    rw [QuotientGroup.eq_one_iff, ← hc]
-    exact ha
-  · intro q
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨g, rfl⟩ := hφ h
-    exact ⟨QuotientGroup.mk g, by simp [QuotientGroup.map_mk]⟩
 
 omit [Finite Y] in
 theorem T263DiagData.center_eq {E J : Subgroup Y} {d : ↥J →* Y} (hd : T263DiagData E J d)
@@ -126,14 +104,14 @@ theorem T263DiagData.centerQuot_nonempty {E J : Subgroup Y} {d : ↥J →* Y} (h
     (hJq : CFSG.Open.IsQuasisimple ↥J) :
     Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* (↥d.range ⧸ Subgroup.center ↥d.range)) := by
   have : Group.IsPerfect ↥J := ⟨hJq.1⟩
-  refine t263_centerQuot_nonempty d.rangeRestrict d.rangeRestrict_surjective ?_
+  refine cqEquiv_of_cover d.rangeRestrict d.rangeRestrict_surjective ?_
   rw [MonoidHom.ker_rangeRestrict]
   exact hd.ker
 
 theorem T263DiagData.isPGroup_center {p : ℕ} (hp : p.Prime) {E J : Subgroup Y} {d : ↥J →* Y}
     (hd : T263DiagData E J d) (hJq : CFSG.Open.IsQuasisimple ↥J) (hcore : GLAPPrimeCore p ↥J = ⊥) :
     IsPGroup p ↥(Subgroup.center ↥d.range) := by
-  have hZ := isPGroup_center_of_pPrimeCore_eq_bot hp hcore
+  have hZ := HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center hp hcore
   rw [hd.center_eq hJq]
   exact hZ.map d.rangeRestrict
 
@@ -211,7 +189,7 @@ theorem T263DiagData.equivariant {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E J :
         _ = (z : Y) * ((t : Y) * ((z : Y)⁻¹ * d z)) := by rw [h1]
         _ = (z : Y) * (t : Y) * ((z : Y)⁻¹ * d z) := by group
     exact mul_right_cancel h3
-  have hZp : IsPGroup p ↥(Subgroup.center ↥J) := isPGroup_center_of_pPrimeCore_eq_bot hp hcore
+  have hZp : IsPGroup p ↥(Subgroup.center ↥J) := HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center hp hcore
   obtain ⟨a, ha⟩ := hZp ⟨z, hzc⟩
   have hza : z ^ (p ^ a) = 1 := congrArg Subtype.val ha
   have hup : (d z) ^ (p ^ a) = 1 := by rw [← map_pow, hza, map_one]

@@ -3,6 +3,11 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.NaturalDefs
 public import CFSG.CGT.PushingUpLit.BHS.SymNatThree
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -14,13 +19,6 @@ section Norm
 
 variable {V : Type*} [CommGroup V]
 
-theorem inv_eq_self_of_sq (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v⁻¹ = v :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two, hV])
-
-theorem apply_three_of_pow_three {d : MulAut V} (hd : d ^ 3 = 1) (v : V) : d (d (d v)) = v := by
-  have h := congrArg (fun f : MulAut V => f v) hd
-  simpa [pow_succ, MulAut.mul_apply] using h
-
 theorem norm_eq_one_of_mem_commV {d : MulAut V} (hd : d ^ 3 = 1) {w : V}
     (hw : w ∈ commV (Subgroup.zpowers d)) : w * d w * d (d w) = 1 := by
   let N : V →* V := MonoidHom.mk' (fun v => v * d v * d (d v)) fun x y => by
@@ -29,14 +27,14 @@ theorem norm_eq_one_of_mem_commV {d : MulAut V} (hd : d ^ 3 = 1) {w : V}
   have hN : ∀ v, N (d v) = N v := by
     intro v
     show d v * d (d v) * d (d (d v)) = v * d v * d (d v)
-    rw [apply_three_of_pow_three hd]
+    rw [apply_three hd]
     ac_rfl
   have hle : commV (Subgroup.zpowers d) ≤ N.ker := by
-    rw [G6.commV_le_iff]
+    rw [FixVLat.commV_le_iff]
     intro x hx v
     rw [MonoidHom.mem_ker, map_mul, map_inv, mul_inv_eq_one]
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rcases zpow_eq_one_or_self_or_sq hd k with h | h | h
+    rcases zpow_eq_of_pow_three hd k with h | h | h
     · rw [h, MulAut.one_apply]
     · rw [h]
       exact hN v
@@ -52,22 +50,17 @@ theorem eq_one_of_mem_commV_of_apply_eq (hV : ∀ v : V, v ^ 2 = 1) {d : MulAut 
 theorem eq_comm_of_mem_commV (hV : ∀ v : V, v ^ 2 = 1) {d : MulAut V} (hd : d ^ 3 = 1) {w : V}
     (hw : w ∈ commV (Subgroup.zpowers d)) : d (d w) * (d w)⁻¹ = w := by
   have h := norm_eq_one_of_mem_commV hd hw
-  rw [eq_inv_of_mul_eq_one_right h, inv_eq_self_of_sq hV, inv_eq_self_of_sq hV, mul_assoc,
+  rw [eq_inv_of_mul_eq_one_right h, inv_eq_self_of hV, inv_eq_self_of hV, mul_assoc,
     ← pow_two, hV, mul_one]
-
-theorem apply_mem_commV_zpowers {d : MulAut V} {w : V} (hw : w ∈ commV (Subgroup.zpowers d)) :
-    d w ∈ commV (Subgroup.zpowers d) :=
-  G6.apply_mem_commV (fun _ hx => Subgroup.mul_mem _ (Subgroup.mul_mem _
-    (Subgroup.mem_zpowers d) hx) (Subgroup.inv_mem _ (Subgroup.mem_zpowers d))) hw
 
 theorem apply_mem_commV_zpowers_conj {a : MulAut V} (h : MulAut V) {w : V}
     (hw : w ∈ commV (Subgroup.zpowers a)) : h w ∈ commV (Subgroup.zpowers (h * a * h⁻¹)) := by
   have hle : commV (Subgroup.zpowers a) ≤
       (commV (Subgroup.zpowers (h * a * h⁻¹))).comap h.toMonoidHom := by
-    rw [G6.commV_le_iff]
+    rw [FixVLat.commV_le_iff]
     intro x hx v
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have h1 := G6.mem_commV_of_mem (Subgroup.zpow_mem_zpowers (h * a * h⁻¹) k) (h v)
+    have h1 := AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.zpow_mem_zpowers (h * a * h⁻¹) k) (h v)
     have h2 : (h * a * h⁻¹) ^ k = h * a ^ k * h⁻¹ := by
       rw [← MulAut.conj_apply, ← map_zpow, MulAut.conj_apply]
     rw [h2] at h1
@@ -90,7 +83,7 @@ theorem apply_mem_commV_zpowers_conj {a : MulAut V} (h : MulAut V) {w : V}
 
 theorem commV_le_of_le_commLe {K : Subgroup (MulAut V)} {R : Subgroup V} (h : K ≤ commLe R) :
     commV K ≤ R :=
-  G6.commV_le_iff.2 fun _ hx v => h hx v
+  FixVLat.commV_le_iff.2 fun _ hx v => h hx v
 
 end Norm
 
@@ -156,11 +149,9 @@ theorem coreAct_pairVec (σ : Equiv.Perm (Fin n)) (a b : Fin n) :
   rw [vcoord_coreAct, vcoord_pairVec, vcoord_pairVec]
   simp only [Equiv.Perm.inv_eq_iff_eq]
 
-theorem coreMod_inv_eq (v : ↥(coreMod n)) : v⁻¹ = v := vcoord_ext fun m => vcoord_inv v m
-
 theorem coreAct_cyc_pairVec {i j k : Fin n} (hik : i ≠ k) (hjk : j ≠ k) :
     coreAct n (cyc i j k) (pairVec i k) * (pairVec i k)⁻¹ = pairVec i j := by
-  rw [coreAct_pairVec, cyc_apply_first hik hjk, cyc_apply_third, coreMod_inv_eq, pairVec_comm i k,
+  rw [coreAct_pairVec, cyc_apply_first hik hjk, cyc_apply_third, SmithC27.coreMod_inv_eq, pairVec_comm i k,
     pairVec_mul, pairVec_comm]
 
 theorem vcoord_comm_eq_zero {σ : Equiv.Perm (Fin n)} (u : ↥(coreMod n)) {m : Fin n}
@@ -233,16 +224,6 @@ theorem eq_one_or_pairVec {i j k : Fin n} (hij : i ≠ j) (hik : i ≠ k) (hjk :
 theorem cyc_apply_second {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) : cyc i j k j = i := by
   simp [cyc, Equiv.swap_apply_of_ne_of_ne hij.symm hjk]
 
-theorem exists_notMem_finset {s : Finset (Fin n)} (hs : s.card < n) : ∃ m, m ∉ s := by
-  have h : s.card < (Finset.univ : Finset (Fin n)).card := by simpa using hs
-  obtain ⟨m, -, hm⟩ := Finset.exists_mem_notMem_of_card_lt_card h
-  exact ⟨m, hm⟩
-
-theorem exists_ne_ne (h3 : 3 ≤ n) (a b : Fin n) : ∃ k, k ≠ a ∧ k ≠ b := by
-  obtain ⟨k, hk⟩ := exists_notMem_finset (s := {a, b}) (lt_of_le_of_lt Finset.card_le_two h3)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  exact ⟨k, hk⟩
-
 theorem exists_ne_four (hn : Odd n) {i j k k' : Fin n} (hij : i ≠ j) (hik : i ≠ k)
     (hik' : i ≠ k') (hjk : j ≠ k) (hjk' : j ≠ k') (hkk' : k ≠ k') :
     ∃ m, m ≠ i ∧ m ≠ j ∧ m ≠ k ∧ m ≠ k' := by
@@ -259,7 +240,7 @@ theorem exists_ne_four (hn : Odd n) {i j k k' : Fin n} (hij : i ≠ j) (hik : i 
     have := Fin.val_ne_of_ne hjk'
     have := Fin.val_ne_of_ne hkk'
     omega
-  obtain ⟨m, hm⟩ := exists_notMem_finset (s := {i, j, k, k'})
+  obtain ⟨m, hm⟩ := exists_not_mem (s := {i, j, k, k'})
     (lt_of_le_of_lt Finset.card_le_four h4)
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
   exact ⟨m, hm.1, hm.2.1, hm.2.2.1, hm.2.2.2⟩
@@ -274,14 +255,6 @@ theorem exists_eq_cyc (h3 : 3 ≤ n) {τ : Equiv.Perm (Fin n)} (hτ : τ.IsThree
   refine ⟨g ⟨0, by omega⟩, g ⟨1, by omega⟩, g ⟨2, by omega⟩, fun h => h01 (g.injective h),
     fun h => h02 (g.injective h), fun h => h12 (g.injective h), ?_⟩
   rw [← hg, conj_cyc]
-
-theorem sign_eq_one_of_odd_orderOf {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
-    (h : Odd (orderOf σ)) : Equiv.Perm.sign σ = 1 := by
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h1 | h1
-  · exact h1
-  · have h2 := congrArg Equiv.Perm.sign (pow_orderOf_eq_one σ)
-    rw [map_pow, h1, h.neg_one_pow, map_one] at h2
-    exact absurd h2 (by decide)
 
 theorem opResidual_perm_eq_alternating (α : Type*) [Fintype α] [DecidableEq α] :
     opResidual 2 (⊤ : Subgroup (Equiv.Perm α)) = alternatingGroup α := by
@@ -422,7 +395,7 @@ theorem wt_inv (σ : Equiv.Perm (Fin n)) : D.wt σ⁻¹ = D.wt σ := by
   rw [wt, wt, dc_inv, Subgroup.zpowers_inv]
 
 theorem wt_le {σ : Equiv.Perm (Fin n)} (hσ : σ.IsThreeCycle) : D.wt σ ≤ commV K :=
-  G6.commV_mono (Subgroup.zpowers_le.2 (D.three_mem σ hσ))
+  H13.Mat.commV_mono_mat (Subgroup.zpowers_le.2 (D.three_mem σ hσ))
 
 theorem inj (hV : ∀ v : V, v ^ 2 = 1) {σ : Equiv.Perm (Fin n)} (hσ : σ.IsThreeCycle)
     {y y' : ↥(commV K)} (hy : (y : V) ∈ D.wt σ) (hy' : (y' : V) ∈ D.wt σ)
@@ -442,7 +415,7 @@ theorem exists_lift (σ : Equiv.Perm (Fin n)) (u : ↥(coreMod n)) :
     ∃ y : ↥(commV K), (y : V) ∈ D.wt σ ∧ D.β y = coreAct n σ u * u⁻¹ := by
   obtain ⟨w, rfl⟩ := D.surj u
   have hxw : (D.θ.symm σ : MulAut V) w ∈ commV K := D.apply_mem _ (D.θ.symm σ).2 _ w.2
-  refine ⟨⟨_, hxw⟩ * w⁻¹, G6.mem_commV_of_mem (Subgroup.mem_zpowers _) (w : V), ?_⟩
+  refine ⟨⟨_, hxw⟩ * w⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) (w : V), ?_⟩
   rw [map_mul, map_inv, D.map_apply, MulEquiv.apply_symm_apply]
 
 theorem map_dc (σ : Equiv.Perm (Fin n)) (p : ↥(commV K)) (hp : D.dc σ p ∈ commV K) :
@@ -516,7 +489,7 @@ theorem coherent (hV : ∀ v : V, v ^ 2 = 1) (hn : Odd n) {i j k k' : Fin n} (hi
   have h2 : D.dc (cyc k' k m) (D.dc (cyc k' k m) (y : V)) = y := by
     rw [h1, map_mul, hafix, h1, ← mul_assoc, ← pow_two, hV, one_mul]
   have hfix : D.dc (cyc k' k m) (y : V) = y := by
-    have h3 := apply_three_of_pow_three (D.dc_pow_three hg3) (y : V)
+    have h3 := apply_three (D.dc_pow_three hg3) (y : V)
     rw [h2] at h3
     exact h3
   have h5 : (⟨_, hhyW⟩ : ↥(commV K)) = y' :=
@@ -629,9 +602,9 @@ theorem β_injective (hV : ∀ v : V, v ^ 2 = 1) (hn : Odd n) (h3 : 3 ≤ n)
       mul_mem' := fun {x y} ⟨u, hu⟩ ⟨v, hv⟩ =>
         ⟨u * v, by rw [vsum_mul hG, Subgroup.coe_mul, hu, hv]⟩
       one_mem' := ⟨1, by rw [vsum_one]; rfl⟩
-      inv_mem' := fun {x} ⟨v, hv⟩ => ⟨v, by rw [hv, inv_eq_self_of_sq hV]⟩ }
+      inv_mem' := fun {x} ⟨v, hv⟩ => ⟨v, by rw [hv, inv_eq_self_of hV]⟩ }
   have hKR : K ≤ commLe R := hgen _ fun σ hσ v =>
-    D.mem_range_vsum hV h3 hY hσ (G6.mem_commV_of_mem (Subgroup.mem_zpowers _) v)
+    D.mem_range_vsum hV h3 hY hσ (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) v)
   have hWR := commV_le_of_le_commLe hKR
   have hsec : ∀ v, D.β (vsum Y v) = v := by
     intro v
@@ -671,7 +644,7 @@ theorem sup_fixV_eq_top [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X T : Subgroup (
     have h1 : (s * k) c * c⁻¹ = s (k c * c⁻¹) := by
       rw [MulAut.mul_apply, map_mul, map_inv, hc s hs]
     rw [h1]
-    exact hXW s (hT.1 hs) _ (G6.mem_commV_of_mem hk c)
+    exact hXW s (hT.1 hs) _ (AGLEmbeddingD2.GN.mem_commV_gen' hk c)
   let O := MulAction.orbit X c
   have : Fintype O := Fintype.ofFinite O
   have hodd : Odd (Fintype.card O) := by

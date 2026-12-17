@@ -20,16 +20,6 @@ section Transvection
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem exists_form_eq_one {u : Fin n ⊕ Fin n → K} (hu : u ≠ 0) :
-    ∃ w : Fin n ⊕ Fin n → K, form u w = 1 := by
-  obtain ⟨b, hb⟩ : ∃ b, u b ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hu (funext h)
-  have hs : u b * sgn K b ≠ 0 := mul_ne_zero hb (sgn_ne_zero b)
-  refine ⟨(u b * sgn K b)⁻¹ • Pi.single (par b) 1, ?_⟩
-  rw [form_smul_right, form_single_right, par_par, inv_mul_cancel₀ hs]
-
 theorem form_single_left' (b : Fin n ⊕ Fin n) (v : Fin n ⊕ Fin n → K) :
     form (Pi.single b 1) v = sgn K b * v (par b) := by
   rw [form_apply, Finset.sum_eq_single b]
@@ -59,6 +49,7 @@ theorem exists_transvection_form (M : StatedSp n K) (hr : (mat n K M - 1).rank =
     have heq : (K ∙ u) = LinearMap.range N.mulVecLin := by
       refine Submodule.eq_of_le_of_finrank_eq hle ?_
       rw [finrank_span_singleton hv₀]
+      rw [Matrix.finrank_range_mulVecLin]
       exact hr.symm
     intro v
     have hv : N *ᵥ v ∈ (K ∙ u) := by
@@ -72,10 +63,10 @@ theorem exists_transvection_form (M : StatedSp n K) (hr : (mat n K M - 1).rank =
     have h1 := form_mulVec M v w
     have hM : mat n K M = N + 1 := by rw [hN, sub_add_cancel]
     rw [hM, add_mulVec, add_mulVec, one_mulVec, one_mulVec, hφ, hφ, form_add_left,
-      form_add_right, form_add_right, form_smul_left, form_smul_left, form_smul_right,
+      HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_left, form_smul_right,
       form_smul_right, form_self, form_antisymm u v] at h1
     linear_combination h1
-  obtain ⟨w₀, hw₀⟩ := exists_form_eq_one hv₀
+  obtain ⟨w₀, hw₀⟩ := ClassicalInvolution.Balance.StrongBalance.Sp.exists_form_eq_one hv₀
   refine ⟨u, φ w₀, hv₀, fun hc => ?_, fun v => ?_⟩
   · have h1 := hrel v₀ w₀
     rw [hw₀, mul_one, hc, zero_mul] at h1
@@ -123,15 +114,15 @@ theorem exists_spLeviTheta (hm : 1 ≤ m) (e : rankTwoQuot A ≃* StatedProj (St
   set M' : StatedSp (m + 1) K := ⟨M, hMH⟩ with hM'
   have hr' : (mat (m + 1) K M' - 1).rank = 1 := hr
   obtain ⟨u, c, hu, hc, huc⟩ := exists_transvection_form M' hr'
-  obtain ⟨w₀, hw₀⟩ := exists_form_eq_one hu
+  obtain ⟨w₀, hw₀⟩ := ClassicalInvolution.Balance.StrongBalance.Sp.exists_form_eq_one hu
   obtain ⟨g, hge, -⟩ := exists_sp_apply_eq u w₀ hw₀
   set e₀ : Fin (m + 1) ⊕ Fin (m + 1) → K := Pi.single (Sum.inl 0) 1 with he₀
   have hgi : mat (m + 1) K g⁻¹ *ᵥ u = e₀ := ((mulVec_eq_iff g e₀ u).1 hge).symm
   have hconj : mat (m + 1) K g⁻¹ * (mat (m + 1) K M' - 1) * mat (m + 1) K g =
       single (Sum.inl 0) (Sum.inr 0) c := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec, ← mulVec_mulVec, huc,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec, ← mulVec_mulVec, huc,
       mulVec_smul, hgi, ← hge, form_mulVec, he₀, form_single_left', single_mulVec]
     ext r
     by_cases hr : r = Sum.inl 0

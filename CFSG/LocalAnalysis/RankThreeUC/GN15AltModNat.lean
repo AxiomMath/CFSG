@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15AltModRep
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Covered
 import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -183,7 +185,7 @@ theorem exists_altModRep_of_natural (hX : GNSetting X T) {L : Subgroup (X ⧸ gn
     exact altMod_conj_mem_commutator hWK hk hm
   have hNM : Subgroup.normalizer (K : Set X) ≤ Subgroup.normalizer (M : Set X) := by
     intro x hx
-    have := altMod_mem_normalizer_commutator (mem_normalizer_gnV T x) hx
+    have := mem_normalizer_commutator' (mem_normalizer_gnV T x) hx
     rwa [hVW] at this
   have hL1 : ∃ l : ↥L, l ≠ 1 := by
     have : Nontrivial (alternatingGroup (Fin n)) :=

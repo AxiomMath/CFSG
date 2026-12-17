@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.SuzRecog.SuzL34.Facts
 public import CFSG.Sporadic.SuzRecog.C1ModelCent
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -94,7 +96,7 @@ theorem tabSubgroup_v0Tabs : tabSubgroup v0Tabs = C1Model.V0 := by
     have hi7 : i.val < 7 := by simpa [C1Model.v0Tabs] using i.isLt
     have hget : v0Tabs[i.val]! = v0Tab i.val := by
       unfold C1Model.v0Tabs
-      exact getElem!_ofFn' _ hi7
+      exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi7
     refine ⟨i.val, by simp [C1Model.v0Tabs, hi7], ?_⟩
     change v0Gen i.val = permC 1782 v0Tabs[i.val]!
     rw [hget]
@@ -103,7 +105,7 @@ theorem tabSubgroup_v0Tabs : tabSubgroup v0Tabs = C1Model.V0 := by
     have hj7 : j < 7 := by simpa [Array.size_ofFn] using hj
     have hget : v0Tabs[j]! = v0Tab j := by
       unfold C1Model.v0Tabs
-      exact getElem!_ofFn' _ hj7
+      exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj7
     refine ⟨⟨j, by simpa [C1Model.v0Tabs] using hj7⟩, ?_⟩
     change permC 1782 v0Tabs[j]! = v0Gen j
     rw [hget]

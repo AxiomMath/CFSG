@@ -260,10 +260,6 @@ variable {U : Type} [CommGroup U] {L₁ L₂ : Subgroup (MulAut U)} {F : Type} [
 
 open scoped Pointwise
 
-private theorem card_smul (a : MulAut U) (T : Subgroup U) : Nat.card ↥(a • T) = Nat.card ↥T := by
-  rw [Subgroup.pointwise_smul_def]
-  exact Subgroup.card_map_of_injective (MulAction.injective a)
-
 private theorem isInvBy_smul_rowSub (Mm : MatModel L₁ L₂ F d) {a : MulAut U}
     (ha : ∀ l ∈ L₁, a⁻¹ * l * a ∈ L₁) (Y₁ : Submodule F (Fin d → F)) :
     IsInvBy L₁ (a • rowSub Mm Y₁) := by
@@ -329,7 +325,7 @@ private theorem odd_geom_sum {q : ℕ} (hq : Even q) {n : ℕ} (hn : 0 < n) :
 
 private theorem even_card [Fintype F] [CharP F 2] : Even (Nat.card F) := by
   rw [even_iff_two_dvd, Nat.card_eq_fintype_card, ← CharP.cast_eq_zero_iff F 2]
-  exact FiniteField.cast_card_eq_zero F
+  exact Nat.cast_card_eq_zero F
 
 end Count
 
@@ -362,7 +358,7 @@ private theorem exists_inv_of_odd (Mm : MatModel L₁ L₂ F d) (hd : 0 < d)
       obtain ⟨t, ht, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hx
       exact hY _ a.2 _ (rowSub_mono Mm Y₁.2.1 ht)
     have hk : Module.finrank F Y₂ = k := by
-      have h1 := card_smul (a : MulAut U) (rowSub Mm Y₁.1)
+      have h1 := S153Q.Q3A.card_smul (a : MulAut U) (rowSub Mm Y₁.1)
       rw [hY₂, card_rowSub, card_rowSub, Y₁.2.2] at h1
       exact Nat.eq_of_mul_eq_mul_left hd (Nat.pow_right_injective hq h1)
     exact ⟨⟨Y₂, hle, hk⟩, hY₂.symm⟩

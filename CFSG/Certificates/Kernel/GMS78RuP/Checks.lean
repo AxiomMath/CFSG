@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.GMS78RuP.Codes
 public import CFSG.Certificates.Kernel.GMS78RuGenS
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -20,30 +24,25 @@ section Facts
 variable {gA : Array (Fin 8)} {dA : Array (Nat × Fin 8)} {dct : List Lin8} {xs : List Pt}
   {m : Nat → Nat → Nat} {JM : Nat} {CXL F1L KL : List Nat}
 
-theorem all_congr' {α : Type} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  exact forall_congr' fun x => forall_congr' fun hx => by rw [h x hx]
-
 theorem pInJ_code (hM : MulCode m gA dA dct) (hxs : ∀ x ∈ xs, x.1 < 256) {p : Pt}
     (hp : p.1 < 256) : pInJ m (xs.map pCode) (pCode p) = Gen.inJG gA dA dct xs p := by
   unfold pInJ Gen.inJG
   rw [neAllL_eq, List.all_map]
-  refine all_congr' fun x hx => ?_
+  refine all_eq_of fun x hx => ?_
   have hx' := hxs x hx
   have hf : m 256 (pCode (Gen.pMulG gA dA dct x p)) =
       pCode (Gen.pMulG gA dA dct fPt (Gen.pMulG gA dA dct x p)) := by
     have := hM.code fPt _ (by decide) (hM.lt x p hx' hp)
     rwa [pCode_f] at this
   simp only [Function.comp]
-  rw [hM.code p x hp hx', hM.code x p hx' hp, hf, orB_eq, beq_code (hM.lt p x hp hx')
+  rw [hM.code p x hp hx', hM.code x p hx' hp, hf, HeAutK.oB_eq, beq_code (hM.lt p x hp hx')
     (hM.lt x p hx' hp), beq_code (hM.lt p x hp hx') (hM.lt _ _ (by decide) (hM.lt x p hx' hp))]
 
 theorem pInCX_code (hM : MulCode m gA dA dct) (hxs : ∀ x ∈ xs, x.1 < 256) {p : Pt}
     (hp : p.1 < 256) : pInCX m (xs.map pCode) (pCode p) = Gen.inCXG gA dA dct xs p := by
   unfold pInCX Gen.inCXG
   rw [neAllL_eq, List.all_map]
-  refine all_congr' fun x hx => ?_
+  refine all_eq_of fun x hx => ?_
   have hx' := hxs x hx
   simp only [Function.comp]
   rw [hM.code p x hp hx', hM.code x p hx' hp, beq_code (hM.lt p x hp hx') (hM.lt x p hx' hp)]
@@ -128,17 +127,17 @@ theorem checkJdG_of (hJL : pJL JM = (Gen.jPtsG gA dA dct xs).map pCode)
       czAny (fun x => Nat.beq (Nat.shiftRight x 11) d) (pJL JM) = true →
       (Gen.jPtsG gA dA dct xs).any (fun j => j.2.2 == fin8Of d) = true := by
     intro d hd hc
-    rw [czAny_eq, hJL, List.any_map, List.any_eq_true] at hc
+    rw [CzJ.czAny_eq, hJL, List.any_map, List.any_eq_true] at hc
     obtain ⟨j, hj, hjd⟩ := hc
     obtain ⟨hj1, -⟩ := mem_jPts.1 hj
     rw [List.any_eq_true]
     refine ⟨j, hj, ?_⟩
-    simp only [Function.comp, beq_eq, beq_iff_eq] at hjd
+    simp only [Function.comp, CFSG.nbeq_eq, beq_iff_eq] at hjd
     rw [beq_iff_eq]
     apply Fin.ext
     have ht := j.2.1.isLt
     have hd' := j.2.2.isLt
-    rw [shr11, pCode_eq hj1] at hjd
+    rw [shiftRight_eleven_demp, pCode_eq hj1] at hjd
     change j.2.2.val = d % 8
     omega
   rw [neAllL_eq] at h
@@ -169,14 +168,14 @@ theorem checkCxG_of (hM : MulCode m gA dA dct) (hxs : ∀ x ∈ xs, x.1 < 256)
   have hmem : pCode x ∈ CXL := by
     rw [hL, List.mem_filter, hJL]
     refine ⟨List.mem_map.2 ⟨x, hx, rfl⟩, ?_⟩
-    rw [andB_eq, notB_eq, Bool.and_eq_true, pInCX_code hM hxs hx1, sq_code hM hx1, hs]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_eq_true, pInCX_code hM hxs hx1, sq_code hM hx1, hs]
     simp only [Bool.not_eq_true', beq_self_eq_true, and_true]
     simpa using hc
   obtain ⟨i, hi, hie⟩ := List.mem_iff_getElem.1 hmem
   have hk := hCx i hi
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some, hie] at hk
   unfold kCx at hk
-  rw [pCount_eq, hJL, List.countP_map, ble_eq] at hk
+  rw [pCount_eq, hJL, List.countP_map, ble_dec] at hk
   have hk' := of_decide_eq_true hk
   have hcnt : (Gen.jPtsG gA dA dct xs).countP (Gen.cmtG gA dA dct x) ≤ 128 := by
     refine Nat.le_trans (Nat.le_of_eq (List.countP_congr fun j hj => ?_)) hk'
@@ -211,7 +210,7 @@ theorem checkF1G_of (hM : MulCode m gA dA dct) (hxs : ∀ x ∈ xs, x.1 < 256)
   have hmem : pCode y ∈ F1L.map (fun e => Nat.land e 16383) := by
     rw [hL, List.mem_filter]
     refine ⟨List.mem_map.2 ⟨y, hy, rfl⟩, ?_⟩
-    simp only [andB_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true']
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.not_eq_true']
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [← pCode_a, pCmt_code hM hy1 ha]; exact c1
     · rw [hM.code y y hy1 hy1]; exact (pJMem_code hM hxs hJ hsq).trans c2
@@ -224,7 +223,7 @@ theorem checkF1G_of (hM : MulCode m gA dA dct) (hxs : ∀ x ∈ xs, x.1 < 256)
   unfold kF1 at hk
   rw [he'] at hk
   dsimp only at hk
-  simp only [andB_eq, Bool.and_eq_true, blt_eq, decide_eq_true_eq] at hk
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, blt_eq_decide, decide_eq_true_eq] at hk
   obtain ⟨hj1, hj2, hj3, hj4⟩ := hk
   obtain ⟨hjc, hjp⟩ := pCode_pDec hj1
   rw [← hjc] at hj2 hj3 hj4
@@ -274,7 +273,7 @@ theorem checkF3G_of (hM : MulCode m gA dA dct) (hxs : ∀ x ∈ xs, x.1 < 256)
   have hmem : pCode k ∈ KL.map (fun e => Nat.land e 16383) := by
     rw [hL, List.mem_filter, hJL]
     refine ⟨List.mem_map.2 ⟨k, hk1, rfl⟩, ?_⟩
-    rw [andB_eq, Bool.and_eq_true, pInCX_code hM hxs hk3, hmr, sq_code hM hr, hs]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, pInCX_code hM hxs hk3, hmr, sq_code hM hr, hs]
     exact ⟨hk2, rfl⟩
   obtain ⟨e, he, he'⟩ := List.mem_map.1 hmem
   obtain ⟨i, hi, hie⟩ := List.mem_iff_getElem.1 he
@@ -284,7 +283,7 @@ theorem checkF3G_of (hM : MulCode m gA dA dct) (hxs : ∀ x ∈ xs, x.1 < 256)
   rw [he'] at hk'
   dsimp only at hk'
   rw [hmr] at hk'
-  simp only [andB_eq, Bool.and_eq_true, notB_eq, Bool.not_eq_true', blt_eq,
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, O8.PA.ctNotB_eq, Bool.not_eq_true', blt_eq_decide,
     decide_eq_true_eq] at hk'
   obtain ⟨hu1, hu2, hu3, hu4, hu5, hu6⟩ := hk'
   obtain ⟨up, hupc, hup⟩ : ∃ up : Pt, pCode up = Nat.shiftRight e 14 ∧ up.1 < 256 :=
@@ -307,7 +306,7 @@ theorem checkF3G_of (hM : MulCode m gA dA dct) (hxs : ∀ x ∈ xs, x.1 < 256)
     intro j hj
     have hj1 := (mem_jPts.1 hj).1
     have := hu6 j hj
-    simp only [Function.comp, orB_eq] at this
+    simp only [Function.comp, HeAutK.oB_eq] at this
     rw [pCmt_code hM hj1 hr, hM.code up j hup hj1, sq_code hM (hM.lt up j hup hj1)] at this
     exact this
   rw [List.any_eq_true]
@@ -333,23 +332,23 @@ theorem checks_of (hM : MulCode m gA dA dct) (hxs : ∀ x ∈ xs, x.1 < 256)
     unfold kJM at h
     cases hb : pBit JM i
     · rw [hb] at h
-      exact (notB_iff.1 h).symm
+      exact (U45.notB45.1 h).symm
     · rw [hb] at h
       exact h.symm
   have hJL := pJL_eq hM hxs hJ'
   unfold kA117 at hA
-  obtain ⟨a1, hA⟩ := andB_iff.1 hA
-  obtain ⟨a2, hA⟩ := andB_iff.1 hA
-  obtain ⟨a3, hA⟩ := andB_iff.1 hA
-  obtain ⟨a4, hA⟩ := andB_iff.1 hA
-  obtain ⟨a5, hA⟩ := andB_iff.1 hA
-  obtain ⟨a6, a7⟩ := andB_iff.1 hA
+  obtain ⟨a1, hA⟩ := SortTree.andB_true_iff.1 hA
+  obtain ⟨a2, hA⟩ := SortTree.andB_true_iff.1 hA
+  obtain ⟨a3, hA⟩ := SortTree.andB_true_iff.1 hA
+  obtain ⟨a4, hA⟩ := SortTree.andB_true_iff.1 hA
+  obtain ⟨a5, hA⟩ := SortTree.andB_true_iff.1 hA
+  obtain ⟨a6, a7⟩ := SortTree.andB_true_iff.1 hA
   unfold kLists117 at hL
-  obtain ⟨l1, hL⟩ := andB_iff.1 hL
-  obtain ⟨l2, l3⟩ := andB_iff.1 hL
-  exact ⟨checkAG_of hM hxs a1 (notB_iff.1 a2) a3, checkCaG_of hM a4,
+  obtain ⟨l1, hL⟩ := SortTree.andB_true_iff.1 hL
+  obtain ⟨l2, l3⟩ := SortTree.andB_true_iff.1 hL
+  exact ⟨checkAG_of hM hxs a1 (U45.notB45.1 a2) a3, checkCaG_of hM a4,
     checkCxG_of hM hxs hJL l1 hCx, checkF1G_of hM hxs hJ' l2 hF1,
-    checkF3G_of hM hxs hJ' a5 (notB_iff.1 a6) l3 hF3, checkJdG_of hJL a7⟩
+    checkF3G_of hM hxs hJ' a5 (U45.notB45.1 a6) l3 hF3, checkJdG_of hJL a7⟩
 
 end Facts
 

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.U4FF.ClassFiber
 public import CFSG.HardMathSupport.U4FF.ClassChar
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.CoverType
 public import CFSG.HardMathSupport.U4FF.ClassWeyl
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -283,7 +284,7 @@ theorem classif_of_iface : Classif K n := by
     · subst h
       simp at this
     · exact h
-  have hρ : IsSimpleRep σ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff σ).mp hσ
+  have hρ : IsSimpleRep σ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff σ).mp hσ
   obtain ⟨y, χ, J, ht⟩ := exists_isCoverType (R := I.R) hρ (I.hsplit E)
   obtain ⟨e₁, e₂, he₁, he₂, hχ⟩ := char_exponents I hρ ht
   have hT := fun l : Lbl n => type_of_Trep I (k := E) l

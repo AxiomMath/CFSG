@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE187Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,16 +18,13 @@ structure GoodInv (H : Subgroup G) (t δ : G) : Prop where
   comm_t : δ * t = t * δ
   cent : Subgroup.centralizer ({δ} : Set G) ≤ H
 
-theorem orderOf_eq_two_of_sq {δ : G} (h1 : δ ≠ 1) (h2 : δ * δ = 1) : orderOf δ = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact h2) h1
-
 theorem isPGroup_two_sup_zpowers {d₁ d₂ : G} (h₁ : d₁ ≠ 1) (h₁₂ : d₁ * d₁ = 1) (h₂ : d₂ ≠ 1)
     (h₂₂ : d₂ * d₂ = 1) (hc : d₁ * d₂ = d₂ * d₁) :
     IsPGroup 2 (↥(Subgroup.zpowers d₁ ⊔ Subgroup.zpowers d₂)) := by
   have hp₁ : IsPGroup 2 (Subgroup.zpowers d₁) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_sq h₁ h₁₂]; norm_num)
+    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_involution h₁ h₁₂]; norm_num)
   have hp₂ : IsPGroup 2 (Subgroup.zpowers d₂) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_sq h₂ h₂₂]; norm_num)
+    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_involution h₂ h₂₂]; norm_num)
   refine hp₁.to_sup_of_normal_right' hp₂ ?_
   rw [Subgroup.zpowers_le, mem_normalizer_iff_conjSub_eq]
   unfold conjSub
@@ -35,39 +34,6 @@ theorem isPGroup_two_sup_zpowers {d₁ d₂ : G} (h₁ : d₁ ≠ 1) (h₁₂ : 
     rw [hc]
     group
   rw [e]
-
-theorem eq_or_eq_inv_of_orderOf_four {u x : G} (hu : orderOf u = 4) (hx : x ∈ Subgroup.zpowers u)
-    (hx4 : orderOf x = 4) : x = u ∨ x = u⁻¹ := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h4 : u ^ 4 = 1 := by rw [← hu]; exact pow_orderOf_eq_one u
-  have hmod : u ^ (m % 4) = u ^ m := by
-    have := zpow_mod_orderOf u m
-    rwa [hu] at this
-  have hlt : 0 ≤ m % 4 ∧ m % 4 < 4 :=
-    ⟨Int.emod_nonneg _ (by norm_num), Int.emod_lt_of_pos _ (by norm_num)⟩
-  rw [← hmod] at hx4 ⊢
-  have hc : m % 4 = 0 ∨ m % 4 = 1 ∨ m % 4 = 2 ∨ m % 4 = 3 := by omega
-  rcases hc with h | h | h | h
-  · rw [h, zpow_zero, orderOf_one] at hx4
-    omega
-  · left
-    rw [h, zpow_one]
-  · exfalso
-    rw [h] at hx4
-    have hsq : (u ^ (2 : ℤ)) * (u ^ (2 : ℤ)) = 1 := by
-      rw [← zpow_add]
-      norm_num
-      exact_mod_cast h4
-    have := orderOf_dvd_of_pow_eq_one (show (u ^ (2 : ℤ)) ^ 2 = 1 by rw [pow_two]; exact hsq)
-    rw [hx4] at this
-    omega
-  · right
-    rw [h]
-    have : u ^ (3 : ℤ) * u = 1 := by
-      rw [← zpow_add_one]
-      norm_num
-      exact_mod_cast h4
-    exact eq_inv_of_mul_eq_one_left this
 
 theorem E187C.endgame_all_of [Finite G] {Ω : Set (Subgroup G)}
     (h8R : ∀ {Q : Subgroup G}, Q ∈ RSet Ω → 8 ≤ Nat.card Q)

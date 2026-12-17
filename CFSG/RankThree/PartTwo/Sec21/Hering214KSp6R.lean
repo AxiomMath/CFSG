@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -138,13 +140,6 @@ theorem canon_oneR : Canon oneR := by
   refine ⟨rfl, ?_⟩
   decide
 
-theorem getD_lt {B : List ℕ} (hB : ∀ r ∈ B, r < 64) (k : ℕ) : B.getD k 0 < 64 := by
-  by_cases hk : k < B.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    exact hB _ (List.getElem_mem hk)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    norm_num
-
 theorem xorFold_lt {B : List ℕ} (hB : ∀ r ∈ B, r < 64) (r : ℕ) : xorFold r B < 64 := by
   have key : ∀ (l : List ℕ) (acc : ℕ), acc < 64 →
       l.foldl (fun a k => if r.testBit k then a ^^^ B.getD k 0 else a) acc < 64 := by
@@ -156,7 +151,7 @@ theorem xorFold_lt {B : List ℕ} (hB : ∀ r ∈ B, r < 64) (r : ℕ) : xorFold
       rw [List.foldl_cons]
       apply ih
       split_ifs
-      · exact Nat.xor_lt_two_pow (n := 6) h (getD_lt hB k)
+      · exact Nat.xor_lt_two_pow (n := 6) h (getD_lt64 hB k)
       · exact h
   exact key _ 0 (by norm_num)
 
@@ -196,8 +191,8 @@ theorem dr_inj {A B : List ℕ} (hA : Canon A) (hB : Canon B) (h : dr A = dr B) 
       simp only [dr, Matrix.of_apply, bit] at this
       cases ha : (A.getD i 0).testBit j <;> cases hb : (B.getD i 0).testBit j <;>
         simp_all
-    · have hla := getD_lt hA.2 i
-      have hlb := getD_lt hB.2 i
+    · have hla := getD_lt64 hA.2 i
+      have hlb := getD_lt64 hB.2 i
       have h64 : (64 : ℕ) ≤ 2 ^ j := by
         calc (64 : ℕ) = 2 ^ 6 := by norm_num
           _ ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -298,10 +293,6 @@ theorem bit_val_succ (t : ZMod 2) (c : ℕ) (hc : c ≠ 0) : bit t.val c = 0 := 
   simp [bit, Nat.testBit_eq_false_of_lt this]
 
 theorem sum_val_lt : ∀ d : Fin 6 → ZMod 2, (∑ r : Fin 6, (d r).val * 2 ^ (r : ℕ)) < 64 := by
-  decide +kernel
-
-theorem sum_val_bit : ∀ d : Fin 6 → ZMod 2, ∀ r : Fin 6,
-    ((∑ r' : Fin 6, (d r').val * 2 ^ (r' : ℕ)) >>> (r : ℕ)) &&& 1 = (d r).val := by
   decide +kernel
 
 theorem exists_Vr {N : Matrix (Fin 6) (Fin 6) (ZMod 2)} (hN : ∀ r c, c ≠ 0 → N r c = 0) :

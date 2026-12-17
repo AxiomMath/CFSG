@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.BalancedOddCoreCompletion
 public import CFSG.ClassicalInvolution.Asc77.AscE186CentA
 public import CFSG.ClassicalInvolution.Asc77.AscThm5IHRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem thm5IH_oddCore_centralizes_of_prod {R₀ : Subgroup Y} (hR₀ : R₀.Nor
     have hnP : n ∈ A ⊔ B := by
       rw [hnm]
       exact (A ⊔ B).pow_mem (h.sq_mem n (hNle n hn)) _
-    obtain ⟨a, ha, b, hb, hab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes h.comm hnP
+    obtain ⟨a, ha, b, hb, hab⟩ := ModelFacts.TG3.mem_sup_of_commutes h.comm hnP
     subst hab
     have hacomm : ∀ b' ∈ B, a * b' = b' * a := fun b' hb' => h.comm a ha b' hb'
     have hbcomm : ∀ a' ∈ A, b * a' = a' * b := fun a' ha' => (h.comm a' ha' b hb).symm
@@ -129,7 +130,7 @@ theorem thm5IH_commutator_eq_bot_of_prod {R₀ : Subgroup Y} (hR₀ : R₀.Norma
     (hF2 : ∀ f ∈ F, f * f = 1) (hFR : F ≤ R₀)
     (hprod : ∀ f ∈ F, f ≠ 1 → ∃ A B : Subgroup Y, CentralizerProd R₀ f A B) :
     ∀ a ∈ F, a ≠ 1 → ⁅involutionOddCore a, F⁆ = ⊥ := by
-  have hFcomm := thm5IH_comm_of_sq hF2
+  have hFcomm := abelian_of_sq hF2
   intro a ha ha1
   rw [eq_bot_iff, Subgroup.commutator_le]
   intro d hd b hb

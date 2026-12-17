@@ -11,7 +11,6 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -35,6 +34,8 @@ import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -82,7 +83,7 @@ theorem item138SylowN_of (hH3 : Item138SylHN) : Item138SylowN := by
       (Subgroup.mem_centralizer_singleton_iff.mpr (hEc x hx c hcE))
   obtain ⟨π, p, f, K, _, hK, hq, φ, -⟩ := hC
   have hq2 := two_lt_of_mulEquiv (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL) hK hq φ
-  have hZ := Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZ
   have hEL3 : Nat.card (E ⊓ L : Subgroup G) ≤ 3 := by
     have hcomm : ∀ x ∈ Subgroup.zpowers c, ∀ y ∈ E ⊓ L, x * y = y * x := by
@@ -111,7 +112,7 @@ theorem item138SylowN_of (hH3 : Item138SylHN) : Item138SylowN := by
       Subgroup.eq_of_le_of_card_ge hle (by rw [hE27]; exact hcard27)
     exact hout (heq ▸ sup_le_sup_left inf_le_right _)
   have hFLN : F ⊓ L ≤ Subgroup.normalizer (E : Set G) := inf_le_left.trans hFN
-  have hlow := Sec6.card_sup_mul_card_inf hFLN
+  have hlow := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFLN
   rw [hFL9, hE27] at hlow
   have hinf : Nat.card ((F ⊓ L) ⊓ E : Subgroup G) ≤ 3 := le_trans
     (Subgroup.card_le_of_le (show (F ⊓ L) ⊓ E ≤ E ⊓ L from
@@ -124,7 +125,7 @@ theorem item138SylowN_of (hH3 : Item138SylHN) : Item138SylowN := by
     nlinarith
   have hFE : (F ⊓ L) ⊔ E ≤ E ⊔ F := sup_le (inf_le_left.trans le_sup_right) le_sup_left
   have hEF3 : IsPGroup 3 (E ⊔ F : Subgroup G) := by
-    have h1 := Sec6.card_sup_mul_card_inf hFN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFN
     rw [hF27, hE27, sup_comm] at h1
     have hdvd : Nat.card (E ⊔ F : Subgroup G) ∣ 3 ^ 6 :=
       ⟨_, by rw [show (3 : ℕ) ^ 6 = 27 * 27 by norm_num, ← h1]⟩

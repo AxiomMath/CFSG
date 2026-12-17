@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusUnitaryCover
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OffenderBound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,19 +40,6 @@ theorem scalar_mem_statedSU {K : Type} [Field K] [Finite K] {m f : ℕ}
     exact Subgroup.one_mem _
   · exact (CFSG.LinearGroups.scalar_mem_statedSU_iff Nat.prime_two hK hm c).2 ⟨hcm, hcq⟩
 
-theorem exists_orderOf_eq_of_dvd {K : Type} [Field K] [Finite K] {f r : ℕ}
-    (hK : Nat.card K = (2 ^ f) ^ 2) (hr : r.Prime) (hrq : r ∣ 2 ^ f + 1) :
-    ∃ c : Kˣ, orderOf c = r := by
-  have : Fact r.Prime := ⟨hr⟩
-  have hcard : Nat.card Kˣ = (2 ^ f) ^ 2 - 1 := by rw [Nat.card_units, hK]
-  have hdvd : r ∣ Nat.card Kˣ := by
-    rw [hcard]
-    have h := Nat.sq_sub_sq (2 ^ f) 1
-    rw [one_pow] at h
-    rw [h]
-    exact dvd_mul_of_dvd_left hrq _
-  exact exists_prime_orderOf_dvd_card' r hdvd
-
 theorem exists_su_cover_scalar_mem_ker
     {V : Type} [CommGroup V] [Finite V]
     (hV : ∀ v : V, v * v = 1) {L : Subgroup (MulAut V)}
@@ -70,7 +58,7 @@ theorem exists_su_cover_scalar_mem_ker
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) :=
     CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.odd_card_center_of_isIrrOn hV hirr
   obtain ⟨φ, hφs, hφk, hφmap⟩ := exists_su_cover hodd hK hf hm hq e
-  obtain ⟨c, hc_ord⟩ := exists_orderOf_eq_of_dvd hK hr hrq
+  obtain ⟨c, hc_ord⟩ := exists_unit_orderOf_eq hK hr hrq
   have hcm : c ^ m = 1 := by
     rw [← orderOf_dvd_iff_pow_eq_one, hc_ord]
     exact hrm

@@ -15,16 +15,11 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb
 @[expose] noncomputable def hrun (x : Nat) (l : List Nat) (h : Nat) : Nat :=
   l.foldl (fun h i => if i < 4060 then hst h (pg 12 (mask 12) x i) else h) h
 
-theorem mask_eq (w : Nat) : mask w = 2 ^ w - 1 := by
-  unfold mask
-  change 1 <<< w - 1 = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
 theorem fld_fld (x a b : Nat) (hb : b < 64) :
     fld(fld(x, Nat.mul 768 a, mask 768), Nat.mul 12 b, nat_lit 4095) =
       pg 12 (mask 12) x (64 * a + b) := by
   unfold pg
-  rw [mask_eq, mask_eq, show (nat_lit 4095) = 2 ^ 12 - 1 by norm_num]
+  rw [SporSch.heoMask, SporSch.heoMask, show (nat_lit 4095) = 2 ^ 12 - 1 by norm_num]
   change ((x >>> (768 * a)) &&& (2 ^ 768 - 1)) >>> (12 * b) &&& (2 ^ 12 - 1) =
     (x >>> (12 * (64 * a + b))) &&& (2 ^ 12 - 1)
   apply Nat.eq_of_testBit_eq
@@ -38,7 +33,7 @@ theorem fld_fld (x a b : Nat) (hb : b < 64) :
   · simp [hk]
 
 theorem land_mask64 (y : Nat) : Nat.land y (mask 64) = y % 2 ^ 64 := by
-  rw [mask_eq]
+  rw [SporSch.heoMask]
   change y &&& (2 ^ 64 - 1) = _
   exact Nat.and_two_pow_sub_one_eq_mod y 64
 
@@ -58,7 +53,7 @@ theorem inner_eq (x q : Nat) : ∀ m ≤ 64, ∀ h,
     have e2 : 64 * (63 - q) + (63 - m) + 1 = 64 * (63 - q) + 64 - m := by omega
     rw [e1, List.range'_succ, e2]
     change strictN (64 * (63 - q) + (63 - m)) _ = _
-    rw [strictN_eq, ih (by omega)]
+    rw [CFSG.KS.PF.strictN_eqP, ih (by omega)]
     unfold hrun
     rw [List.foldl_cons]
     congr 1
@@ -117,7 +112,7 @@ theorem hkeyP_run (x : Nat) : hkeyP x = hrun x (List.range 4060) 146959810393466
     rw [CFSG.KS.SporSch.LyLoop.foldN_eqP]
     congr 1
     funext q h
-    rw [strictN_eq]
+    rw [CFSG.KS.PF.strictN_eqP]
     have := inner_eq x q 64 (le_refl _) h
     rw [Nat.add_sub_cancel] at this
     exact this

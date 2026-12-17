@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4Thm6Defs
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Split
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -93,10 +94,10 @@ theorem SmallSimpleLeaf6.of_noDatum {P : ∀ (F : Type) [Group F], Prop}
     (h : ∀ (F : Type) [Group F], P F → Nobq.NoDatum F) : SmallSimpleLeaf6 P := by
   intro Y _ _ _ _ hnab _ hPF R S t hd _ _
   exfalso
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨r, hr, ⟨eS⟩⟩ := hd.quat
   exact h _ hPF Y (genFittingFStar Y) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) R S r hr ⟨eS⟩ t hd.mem hd.order hd.cent
+    (centralizer_genFittingFStar_eq_bot hnab) R S r hr ⟨eS⟩ t hd.mem hd.order hd.cent
     hd.normal
 
 theorem SmallSimpleLeaf6.of_good {P : ∀ (F : Type) [Group F], Prop}

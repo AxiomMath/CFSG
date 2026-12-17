@@ -9,6 +9,10 @@ import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Sporadic.SuzOddCore.InvArrays
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
+import CFSG.Shared.Sporadic.SuzOddCore.CTICheckInputs
 
 public section
 
@@ -40,23 +44,11 @@ theorem kInv : allN 22 (fun j => canonK 42 6 (mask 6) (42 * 6) (K j) &&
 
 theorem kNeg : (Nat.beq (pc (K 0) (KI 1)) (pidn 42 6)).not = true := by quickRfl
 
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases e : a = b
-  · subst e
-    rw [Nat.beq_refl]
-    exact beq_self_eq_true a
-  · have h : Nat.beq a b = false := by
-      cases h : Nat.beq a b
-      · rfl
-      · exact absurd (Nat.eq_of_beq_eq_true h) e
-    rw [h]
-    exact beq_false_of_ne e
-
 theorem fixList_eq : fixList 0 = fixL0 := by
   unfold fixList fixL0 fixedList
   rw [(CertificateChecks.KernelSpor.OddCore.rep_facts (i := 0) (by decide)).1]
   refine List.filter_congr fun p hp => ?_
-  rw [CFSG.KC.BfsPin.unpack_get' (List.mem_range.1 hp), beq_nat]
+  rw [SporSch.unpack_getT (List.mem_range.1 hp), CFSG.KC.NatBuckets.beqN]
 
 theorem fixL0_length : fixL0.length = 42 := Nat.eq_of_beq_eq_true kL0
 
@@ -66,12 +58,9 @@ theorem kparts {j : Nat} (hj : j < 22) : canonK 42 6 (mask 6) (42 * 6) (K j) = t
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1, h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
-theorem kGens_size : (kGens 0).size = 22 := by
-  simp [kGens, invInnerGenArrs, invInnerGenCounts]
-
 theorem kGens_get {j : Nat} (hj : j < 22) : (kGens 0)[j]! = unpack 42 6 (K j) := by
   unfold kGens
-  rw [map_get _ (by simpa [invInnerGenArrs, invInnerGenCounts] using hj)]
+  rw [CFSG.map_get! _ (by simpa [invInnerGenArrs, invInnerGenCounts] using hj)]
   have e : (invInnerGenArrs 0)[j]! = invRun 0 (32 + j) := by
     rw [getElem!_pos _ j (by simpa [invInnerGenArrs, invInnerGenCounts] using hj)]
     simp only [invInnerGenArrs, Array.getElem_ofFn]
@@ -87,7 +76,7 @@ theorem kGens_get {j : Nat} (hj : j < 22) : (kGens 0)[j]! = unpack 42 6 (K j) :=
 
 theorem kInvs_get {j : Nat} (hj : j < 22) : (kInvs 0)[j]! = unpack 42 6 (KI j) := by
   unfold kInvs
-  rw [map_get _ (by rw [kGens_size]; exact hj), kGens_get hj, fixList_eq, fixL0_length]
+  rw [CFSG.map_get! _ (by rw [kGens_size]; exact hj), kGens_get hj, fixList_eq, fixL0_length]
   obtain ⟨c1, c2, e⟩ := kparts hj
   exact invTab_eq_of_pcomp c1 c2 e
 
@@ -105,8 +94,8 @@ theorem dGens_get {j : Nat} (hj : j < 5) : dGens[j]! = unpack 42 6 (D j) := by
   simp only
   unfold commTab D pc
   rw [kGens_get (by omega), kGens_get (by omega), kInvs_get (by omega), kInvs_get (by omega),
-    comp_unpack' a1 a2, comp_unpack' (canonK_pcomp a1 a2) b1,
-    comp_unpack' (canonK_pcomp (canonK_pcomp a1 a2) b1) b2]
+    CFSG.KD.LQT.HO.comp_unp a1 a2, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp a1 a2) b1,
+    CFSG.KD.LQT.HO.comp_unp (canonK_pcomp (canonK_pcomp a1 a2) b1) b2]
 
 end CertificateChecks.KernelSpor.SuzD
 

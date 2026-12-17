@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.D2Basic
 import CFSG.Quasithin.Background.D2Coprime
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Data.Nat.ModEq
 
 set_option linter.unusedSectionVars false
 
@@ -63,19 +64,6 @@ private lemma omSevenA_apply_mem_commSub_of_commute_of_maps {z g : MulAut W}
     exact Subgroup.subset_closure ⟨g * x * g⁻¹, hconj, g w, hW' w hw, rfl⟩
   exact hle hu
 
-private lemma omSevenA_even_of_two_pow_modEq_one {d : ℕ} (h : 2 ^ d ≡ 1 [MOD 3]) :
-    Even d := by
-  by_contra hodd
-  rw [Nat.not_even_iff_odd] at hodd
-  obtain ⟨j, rfl⟩ := hodd
-  have h4 : 4 ^ j ≡ 1 [MOD 3] := by
-    simpa using Nat.ModEq.pow j (show 4 ≡ 1 [MOD 3] by decide)
-  have h2 : 2 ^ (2 * j + 1) ≡ 2 [MOD 3] := by
-    calc 2 ^ (2 * j + 1) = 4 ^ j * 2 := by rw [pow_succ, pow_mul]; norm_num
-      _ ≡ 1 * 2 [MOD 3] := h4.mul_right 2
-      _ = 2 := one_mul 2
-  exact absurd (h2.symm.trans h) (by decide)
-
 theorem norm_apply_eq_one_of_mem_commSub {z : MulAut W} (hz : z ^ 3 = 1) {u : W}
     (hu : u ∈ commSub ⊤ (zpowers z)) : u * z u * (z ^ 2) u = 1 := by
   have hmap : commSub ⊤ (zpowers z) = (⊤ : Subgroup W).map (commHom z) :=
@@ -94,7 +82,7 @@ theorem fixV_inf_commSub_zpowers_eq_bot (hW : ∀ w : W, w ^ 2 = 1) {z : MulAut 
   rw [Subgroup.mem_inf] at hu
   obtain ⟨hfix, hcomm⟩ := hu
   rw [Subgroup.mem_bot]
-  have hzu : z u = u := mem_fixV_zpowers_iff.mp hfix
+  have hzu : z u = u := Quasithin.mem_fixV_zpowers_iff_apply.mp hfix
   have hz2u : (z ^ 2) u = u :=
     hfix _ (Subgroup.pow_mem (zpowers z) (Subgroup.mem_zpowers z) 2)
   have h1 := norm_apply_eq_one_of_mem_commSub hz hcomm
@@ -135,8 +123,8 @@ theorem rk_commSub_le_two_mul_rkIdx_of_inverts (hW : ∀ w : W, w ^ 2 = 1) {z t 
     rw [hzD] at hxzD
     obtain ⟨d, hdD, rfl⟩ := hxzD
     rw [Subgroup.mem_bot]
-    have hzd_fix : t (z d) = z d := mem_fixV_zpowers_iff.mp hxD.1
-    have htd : t d = d := mem_fixV_zpowers_iff.mp hdD.1
+    have hzd_fix : t (z d) = z d := Quasithin.mem_fixV_zpowers_iff_apply.mp hxD.1
+    have htd : t d = d := Quasithin.mem_fixV_zpowers_iff_apply.mp hdD.1
     have htz' : t * z = z⁻¹ * t := by rw [← htz, mul_assoc, inv_mul_cancel, mul_one]
     have htzd : t (z d) = z⁻¹ d := by
       rw [← MulAut.mul_apply, htz', MulAut.mul_apply, htd]
@@ -149,7 +137,7 @@ theorem rk_commSub_le_two_mul_rkIdx_of_inverts (hW : ∀ w : W, w ^ 2 = 1) {z t 
     have hzd : z d = d := by rw [h1, hz_inv, hz2d]
     have hdU : d ∈ commSub ⊤ (zpowers z) := by rw [← hU]; exact hdD.2
     have hmem : d ∈ fixV (zpowers z) ⊓ commSub ⊤ (zpowers z) :=
-      ⟨mem_fixV_zpowers_iff.mpr hzd, hdU⟩
+      ⟨Quasithin.mem_fixV_zpowers_iff_apply.mpr hzd, hdU⟩
     rw [fixV_inf_commSub_zpowers_eq_bot hW hz3, Subgroup.mem_bot] at hmem
     exact hzd.trans hmem
   have hcard : Nat.card zD = Nat.card D := by
@@ -220,27 +208,27 @@ theorem even_rk_commSub_of_commute (hW : ∀ w : W, w ^ 2 = 1) {z t : MulAut W}
     ext v
     rw [hσn 3 v, hz3]
     rfl
-  have hsupp : σ.supportᶜ = {1} := by
+  have hsupp : σ.supportFinsetᶜ = {1} := by
     ext v
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro hv
       have hzv : z (v : W) = (v : W) := by
         have h := congrArg (fun w : V => (w : W)) hv
         rwa [hσapp] at h
       have hmem : (v : W) ∈ fixV (zpowers z) ⊓ V :=
-        ⟨mem_fixV_zpowers_iff.mpr hzv, v.2⟩
+        ⟨Quasithin.mem_fixV_zpowers_iff_apply.mpr hzv, v.2⟩
       rw [hfixV, Subgroup.mem_bot] at hmem
       exact Subtype.ext hmem
     · rintro rfl
       apply Subtype.ext
       rw [hσapp]
       exact map_one z
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) hσ3
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) hσ3
   rw [hsupp, Finset.card_singleton] at hmod
   have hpow : 2 ^ rk V ≡ 1 [MOD 3] := by
     rw [← card_eq_two_pow hW V, Nat.card_eq_fintype_card]
     exact hmod.symm
-  exact omSevenA_even_of_two_pow_modEq_one hpow
+  exact even_of_two_pow_modEq_one hpow
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three

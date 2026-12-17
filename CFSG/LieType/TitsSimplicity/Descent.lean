@@ -42,7 +42,7 @@ theorem not_isLeftDescent_simple_mul_simple {i j : Fin D.rank} (hij : i ≠ j)
   rw [mul_inv_rev, CoxeterSystem.inv_simple, CoxeterSystem.inv_simple, weylAction_mul_apply,
     weylAction_simple_apply_of_ne _ _ _ hij, weylAction_simple, reflection_apply_coroot,
     coroot_single]
-  have h := D.isFiniteType.apply_le_zero_of_ne hij
+  have h := D.isFiniteType.isGeneralizedCartan.offDiag_nonpos _ _ hij
   simp only [Pi.sub_apply, Pi.smul_apply, Pi.single_eq_same, Pi.single_eq_of_ne hij, smul_eq_mul,
     mul_one, zero_sub]
   omega

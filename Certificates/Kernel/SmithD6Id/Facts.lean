@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.SmithD6Id.Checks
 public import Certificates.Kernel.SmithD6Trees.Facts
 public import CFSG.Certificates.Kernel.SmithD6IdSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -14,18 +17,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CertificateChecks.SmithD6Id
 
 open CFSG.SmithD6 CFSG.KC.KeyTree CFSG.KD.SmithD6 CFSG.GF2Type.SmithTypeE.DMod
-
-theorem foldl_range_congr {f g : ℕ → ℕ → ℕ} :
-    ∀ {n : ℕ}, (∀ acc, ∀ t < n, f acc t = g acc t) → ∀ a,
-      (List.range n).foldl f a = (List.range n).foldl g a := by
-  intro n
-  induction n with
-  | zero => intro _ a; rfl
-  | succ n ih =>
-    intro h a
-    rw [List.range_succ, List.foldl_append, List.foldl_append,
-      ih (fun acc t ht => h acc t (by omega)) a, List.foldl_cons, List.foldl_cons, List.foldl_nil,
-      List.foldl_nil, h _ n (by omega)]
 
 theorem getElem!_toArray_map {f : ℕ × ℕ × ℕ → ℕ} {L : List (ℕ × ℕ × ℕ)} {t : ℕ}
     (ht : t < L.length) : (L.map f).toArray[t]! = f L[t] := by
@@ -64,7 +55,7 @@ theorem id7ChkCv_of_pinned
   have hproj : ∀ w, id7CvProj w = id7CvProjK id7CvGens.toList id7CvDual w := by
     intro w
     unfold id7CvProj id7CvProjK
-    refine foldl_range_congr (fun acc t ht => ?_) 0
+    refine CFSG.foldl_congr_range (fun acc t ht => ?_) 0
     have ht' : t < id7CvGens.toList.length := by rw [hlen]; exact ht
     have e1 : id7CvVecs[t]! = id7CvVec id7CvGens.toList[t] := getElem!_array_map ht'
     have e2 : (id7CvVecsK id7CvGens.toList)[t]! =
@@ -117,7 +108,7 @@ theorem id7ChkQa_of_pinned
     intro w
     rw [← Nat.zero_xor (id7ProjP id7QaPairs w), ← foldl_id7ProjP, id7QaPairs, List.foldl_map]
     unfold id7Proj
-    refine foldl_range_congr (fun acc t ht => ?_) 0
+    refine CFSG.foldl_congr_range (fun acc t ht => ?_) 0
     rw [fB_eq_fBK, hvec t ht]
   have hwl : J.wtC.length = 37 := by rw [← lenC_eq, SmithD6Trees.wtC_lenC]
   have hstream : ∀ s ∈ J.wtC.flatten, id7QaWtOK id7QaPairs s = true := by
@@ -125,7 +116,7 @@ theorem id7ChkQa_of_pinned
     obtain ⟨l, hl, hs⟩ := List.mem_flatten.1 hs
     obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hl
     have h := id7QaChunks_ok c (lt_of_lt_of_eq hc hwl)
-    rw [id7QaChunkOK, nthC_eq, getD_eq hc] at h
+    rw [id7QaChunkOK, nthC_eq, CFSG.KC.U6Three.getD_lt hc] at h
     exact id7QaGo_sound _ h s hs
   unfold id7ChkQa
   simp only [Bool.and_eq_true, beq_iff_eq, ← Array.all_toList, List.all_eq_true,

@@ -46,15 +46,11 @@ theorem tab_ok11 {X Xi : Nat} (hX : C11 X) (hXi : C11 Xi) (h : i11 X Xi = true) 
 
 theorem sz_u1080 : Ly1080.uTabs.size = 4 := by simp [Ly1080.uTabs]
 
-theorem sz_txy1080 : Ly1080.txyTabs.size = 5 := by
-  have hs : Ly1080.txyWords.length = 5 := by decide
-  simp [Ly1080.txyTabs, hs]
-
 theorem tablesOK1080_of : Ly1080.tablesOK = true := by
   have hw : Ly1080.wordsOK = true := by decide +kernel
   obtain ⟨hs, hsi, hss, hr⟩ := y0
   unfold Ly1080.tablesOK
-  simp only [sz_u1080, sz_txy1080, hw, beq_self_eq_true, Bool.true_and, Bool.and_eq_true,
+  simp only [sz_u1080, KernelLyY.txySize, hw, beq_self_eq_true, Bool.true_and, Bool.and_eq_true,
     List.all_eq_true, List.mem_append, List.mem_singleton]
   refine ⟨?_, ?_⟩
   · intro T hT
@@ -66,7 +62,7 @@ theorem tablesOK1080_of : Ly1080.tablesOK = true := by
     · rw [hT, sigT]
       exact tab_ok11 hs hs hsi
     · obtain ⟨j, hj, rfl⟩ := mem_toList_get hT
-      rw [sz_txy1080] at hj
+      rw [KernelLyY.txySize] at hj
       rw [txy1080T hj]
       exact tab_ok11 (r1gc hj) (hr j hj).1 (hr j hj).2
   · rw [sigT, compT_unpack hs hs, hid11, tblEq_unpack (canonK_pcomp hs hs) base11.2.1]

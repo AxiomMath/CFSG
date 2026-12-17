@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214D4RLine
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KG2
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityAB
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofD4
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -70,7 +72,7 @@ theorem outer_std_four (P : D4Par n F σ) (hev : Even n) {β : MulAut (C0 σ)}
   have hkc : Nat.card (fixSubfield σ) = 2 ^ n := P.card_fix
   have h3 : 3 ∣ Nat.card (fixSubfield σ) - 1 := by
     rw [hkc]
-    exact three_dvd_two_pow_sub_one hev
+    exact three_dvd_two_pow_sub_one_of_even hev
   refine normMoveFour_g2 h3 ?_ ?_
   · rw [← map_pow]
     have : (⟨g, hgS⟩ : ↥(Sec4.autFix β)) ^ 3 = 1 := Subtype.ext (by simpa using hg3)

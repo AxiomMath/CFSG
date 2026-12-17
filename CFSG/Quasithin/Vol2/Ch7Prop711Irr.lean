@@ -19,14 +19,6 @@ variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
 
 omit [Finite G] in
-theorem mul_self_eq_one_of_isElemAbelian {V : Subgroup G} (hV : IsElemAbelian 2 V) (v : ↥V) :
-    v * v = 1 := by
-  apply Subtype.ext
-  have h1 := hV.2 (v : G) v.2
-  rw [Subgroup.coe_mul, ← sq, h1]
-  rfl
-
-omit [Finite G] in
 theorem nonempty_autOn_mulEquiv_m12
     {V : Subgroup G}
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hperf : Group.IsPerfect ↥(autOn L V))
@@ -52,25 +44,6 @@ theorem nonempty_autOn_mulEquiv_m12
   obtain ⟨e'⟩ := nonempty_mulEquiv_m12 hNn hNperf hNne e
   exact ⟨eN.symm.trans e'⟩
 
-theorem isQuasisimple_of_hatM22 {X : Type} [Group X]
-    (hP : Group.IsPerfect X) (e : X ⧸ Subgroup.center X ≃* NativeSporadic.M22) :
-    CFSG.IsQuasisimple X := by
-  obtain ⟨-, hnt, hsimp⟩ := CFSG.Sporadic.Mathieu.fam_m22_simplicity
-  have : Nontrivial NativeSporadic.M22 := hnt
-  have hS : IsSimpleGroup (X ⧸ Subgroup.center X) := e.isSimpleGroup
-  refine ⟨hP, hS, ?_⟩
-  by_contra h
-  push Not at h
-  have hPQ : Group.IsPerfect (X ⧸ Subgroup.center X) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (Subgroup.center X))
-  have hcomm : commutator (X ⧸ Subgroup.center X) = ⊥ := by
-    rw [eq_bot_iff, commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_def, h a b, mul_inv_cancel_right, mul_inv_cancel]
-  rw [hPQ.commutator_eq_top] at hcomm
-  have : Nontrivial (X ⧸ Subgroup.center X) := e.toEquiv.nontrivial
-  exact top_ne_bot hcomm
-
 theorem rows_of_irr
     (h329 : Stmt3_2_9C) (hyp : Hyp7_0_2 G T L I) (hL0 : L = fsuL0 T L)
     (hIV : I = conjClosure I T) [hab : IsMulCommutative ↥(fsuV T I)]
@@ -95,7 +68,7 @@ theorem rows_of_irr
       (Subgroup.normalizer (autOn (fsuL0 T L) (fsuV T I) : Set (MulAut ↥(fsuV T I)))) A
     rw [hL0']
     exact B6.exists_isFFStarOffender hFF
-  have hV2 := mul_self_eq_one_of_isElemAbelian hV
+  have hV2 := LocalAnalysis.UniquenessCase.PartTwo.Small.s1667_kgl2_mul_self_eq_one hV
   have hVsq : ∀ v : ↥(fsuV T I), v ^ 2 = 1 := fun v => by rw [sq]; exact hV2 v
   have hirrX : XMod.IsIrrSec ↥(autOn L (fsuV T I)) (⊥ : Subgroup ↥(fsuV T I)) ⊤ := by
     refine ⟨?_, fun J hJ _ _ => hirr J fun g hg u hu => hJ ⟨g, hg⟩ u hu⟩

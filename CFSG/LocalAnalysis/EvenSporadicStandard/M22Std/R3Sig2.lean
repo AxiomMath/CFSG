@@ -4,20 +4,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutRest4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutX1Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutXbar
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M22Std
 
 open Subgroup CFSG.EvenSporadicStandard.Fin76b CFSG.EvenSporadicStandard.M23Std
-
-theorem commutator_mem_of_index_two {Γ : Type*} [Group Γ] {N : Subgroup Γ} (hN : N.index = 2)
-    (g1 g2 : Γ) : g1 * g2 * g1⁻¹ * g2⁻¹ ∈ N := by
-  have key : ∀ a b : Γ, a * b ∈ N ↔ (a ∈ N ↔ b ∈ N) := fun a b =>
-    Subgroup.mul_mem_iff_of_index_two hN
-  rw [key (g1 * g2 * g1⁻¹) g2⁻¹, key (g1 * g2) g1⁻¹, key g1 g2]
-  simp only [Subgroup.inv_mem_iff]
-  tauto
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G}
   {T₁ : Subgroup (centralizer ({z} : Set G))} {F : Subgroup (L ⧸ center L)}

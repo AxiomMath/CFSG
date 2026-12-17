@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,16 +17,6 @@ namespace CoreP
 
 section Combinatorics
 
-theorem eq_or_eq_or_eq_of_card_eq_three {α : Type*} [Finite α] (h : Nat.card α = 3) {a b c : α}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (d : α) : d = a ∨ d = b ∨ d = c := by
-  obtain ⟨e⟩ : Nonempty (α ≃ Fin 3) := ⟨Finite.equivFinOfCardEq h⟩
-  have key : ∀ a b c d : Fin 3, a ≠ b → a ≠ c → b ≠ c → d = a ∨ d = b ∨ d = c := by decide
-  rcases key (e a) (e b) (e c) (e d) (e.injective.ne hab) (e.injective.ne hac)
-    (e.injective.ne hbc) with h | h | h
-  · exact Or.inl (e.injective h)
-  · exact Or.inr (Or.inl (e.injective h))
-  · exact Or.inr (Or.inr (e.injective h))
-
 theorem exists_two_pow_mul_three_pow_of_dvd {n a : ℕ} (h : n ∣ 3 * 2 ^ a) :
     ∃ i j : ℕ, n = 2 ^ i * 3 ^ j := by
   obtain ⟨k₁, k₂, hk₁, hk₂, rfl⟩ := Nat.dvd_mul.mp h
@@ -31,16 +25,9 @@ theorem exists_two_pow_mul_three_pow_of_dvd {n a : ℕ} (h : n ∣ 3 * 2 ^ a) :
   · exact ⟨i, 0, by simp⟩
   · exact ⟨i, 1, by ring⟩
 
-theorem not_three_dvd_two_pow (a : ℕ) : ¬ 3 ∣ 2 ^ a := fun h => by
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
-
 end Combinatorics
 
 section Coset
-
-theorem mem_normalCore_iff {X : Type*} [Group X] {H : Subgroup X} {r : X} :
-    r ∈ H.normalCore ↔ ∀ g : X, g * r * g⁻¹ ∈ H := Iff.rfl
 
 theorem exists_mul_of_index_three {X : Type*} [Group X] [Finite X] {H : Subgroup X}
     (hH : H.index = 3) {c : X} (hc : c ∉ H) (hc2 : c ^ 2 ∉ H) (g : X) :
@@ -55,7 +42,7 @@ theorem exists_mul_of_index_three {X : Type*} [Group X] [Finite X] {H : Subgroup
     have := QuotientGroup.eq.mp h
     have e : c⁻¹ * c ^ 2 = c := by group
     rwa [e] at this
-  rcases eq_or_eq_or_eq_of_card_eq_three hcard h01 h02 h12 (QuotientGroup.mk g) with h | h | h
+  rcases forall_of_three hcard h01 h02 h12 (QuotientGroup.mk g) with h | h | h
   · exact Or.inl ⟨g, by simpa [QuotientGroup.eq] using h, rfl⟩
   · exact Or.inr (Or.inl ⟨c⁻¹ * g, QuotientGroup.eq.mp h.symm, by group⟩)
   · exact Or.inr (Or.inr ⟨(c ^ 2)⁻¹ * g, QuotientGroup.eq.mp h.symm, by group⟩)
@@ -63,7 +50,7 @@ theorem exists_mul_of_index_three {X : Type*} [Group X] [Finite X] {H : Subgroup
 theorem mem_normalCore_of_index_three {X : Type*} [Group X] [Finite X] {H : Subgroup X}
     (hH : H.index = 3) {c : X} (hc : c ∉ H) (hc2 : c ^ 2 ∉ H) {r : X} (h0 : r ∈ H)
     (h1 : c⁻¹ * r * c ∈ H) (h2 : (c ^ 2)⁻¹ * r * c ^ 2 ∈ H) : r ∈ H.normalCore := by
-  rw [mem_normalCore_iff]
+  rw [mem_normalCore']
   intro g
   have hg : g * r * g⁻¹ = (g⁻¹)⁻¹ * r * g⁻¹ := by rw [inv_inv]
   rw [hg]
@@ -112,10 +99,6 @@ end Coset
 section Residual
 
 variable {G : Type*} [Group G]
-
-theorem oPrimeResidualOf_le_self (p : ℕ) (P : Subgroup G) : oPrimeResidualOf p P ≤ P := by
-  unfold oPrimeResidualOf
-  exact (Subgroup.closure_le _).mpr fun _ hx => hx.1
 
 theorem mem_oPrimeResidualOf_of_orderOf {p : ℕ} {P : Subgroup G} {x : G} (hx : x ∈ P) {k : ℕ}
     (hk : orderOf x = p ^ k) : x ∈ oPrimeResidualOf p P :=
@@ -197,20 +180,6 @@ theorem inf_le_pCoreOf_of_le_normalizer {K Q : Subgroup G} (hK2 : IsPGroup 2 ↥
     (fun _q hq => Subgroup.inf_normalizer_le_normalizer_inf ⟨hQK hq, Subgroup.le_normalizer hq⟩)
     (hK2.to_le inf_le_left)
 
-theorem map_conj_eq_of_mem_normalizer {N : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (N : Set G)) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * y * g)).mpr (by simpa [mul_assoc] using hy)
-    · show g * (g⁻¹ * y * g) * g⁻¹ = y
-      group
-
 theorem commutator_mem_pCoreOf {K Q : Subgroup G} (hK2 : IsPGroup 2 ↥K)
     (hQK : Q ≤ Subgroup.normalizer (K : Set G)) (hKQ : K ≤ Subgroup.normalizer (Q : Set G))
     {r f : G} (hr : r ∈ K) (hf : f ∈ Q) : ⁅r, f⁆ ∈ pCoreOf 2 Q := by
@@ -243,7 +212,7 @@ theorem card_commutator_conj {Q : Subgroup G} {g f x : G}
     Nat.card ↥⁅pCoreOf 2 Q, Subgroup.zpowers x⁆ = Nat.card ↥⁅pCoreOf 2 Q, Subgroup.zpowers f⁆ := by
   have h1 : ⁅pCoreOf 2 Q, Subgroup.zpowers x⁆ =
       (⁅pCoreOf 2 Q, Subgroup.zpowers f⁆).map (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hg, hx]
+    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' hg, hx]
   rw [h1]
   exact Subgroup.card_map_of_injective (MulAut.conj g).injective
 
@@ -324,7 +293,7 @@ theorem four_lt_card_gen {P K E : Subgroup G}
     {x : G} (hxQ : x ∈ oPrimeResidualOf 3 P) (hx3 : orderOf x = 3) :
     4 < Nat.card ↥⁅pCoreOf 2 (oPrimeResidualOf 3 P), Subgroup.zpowers x⁆ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hQP : oPrimeResidualOf 3 P ≤ P := oPrimeResidualOf_le_self 3 P
+  have hQP : oPrimeResidualOf 3 P ≤ P := Vol2.Ch10.SecC.oPrimeResidualOf_le 3 P
   have hPQ : P ≤ Subgroup.normalizer (oPrimeResidualOf 3 P : Set G) :=
     le_normalizer_oPrimeResidualOf 3 P
   have hU3 : IsPGroup 3 ↥(Subgroup.zpowers x) :=
@@ -386,16 +355,6 @@ theorem conj_mem_normalCoreIn {B P : Subgroup G} {g : G} (hg : g ∈ P) {k : G}
   refine mem_normalCoreIn_iff.mpr ⟨P.mul_mem (P.mul_mem hg hkP) (P.inv_mem hg), fun h hh => ?_⟩
   have := hk (h * g) (P.mul_mem hh hg)
   simpa [mul_assoc] using this
-
-theorem not_mem_of_orderOf_eq_three {B : Subgroup G} (hB2 : IsPGroup 2 ↥B) {x : G}
-    (hx : orderOf x = 3) : x ∉ B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hxB
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hB2 ⟨x, hxB⟩
-  rw [Subgroup.orderOf_mk, hx] at hk
-  have h3 : (3 : ℕ) ∣ 2 ^ k := by rw [← hk]
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
 
 theorem index_subgroupOf_eq_three [Finite G] {B P : Subgroup G} (hBP : B ≤ P)
     (hcard : Nat.card ↥P = 3 * Nat.card ↥B) : (B.subgroupOf P).index = 3 := by
@@ -491,7 +450,7 @@ theorem core_gen {G : Type} [Group G] [Finite G] {P K E : Subgroup G}
   ⟨charTwo_gen hKP hKn hK2 hord hEP hE3 hEsyl hdat,
     fun y hy => by
       obtain ⟨m, hm⟩ := hN1 y hy
-      exact ⟨m, inf_le_pCoreOf_of_le_normalizer hK2 ((oPrimeResidualOf_le_self 3 P).trans hKn)
+      exact ⟨m, inf_le_pCoreOf_of_le_normalizer hK2 ((Vol2.Ch10.SecC.oPrimeResidualOf_le 3 P).trans hKn)
         ⟨hm, (oPrimeResidualOf 3 P).pow_mem hy _⟩⟩,
     fun _ hx hx3 => four_lt_card_gen hKP hKn hK2 hEP hE3 hEsyl hdat hx hx3⟩
 
@@ -522,7 +481,7 @@ theorem idx3_P {G : Type} [Group G] [Finite G] {B P : Subgroup G}
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx₀3]; norm_num)
   have hEsyl : ¬ 3 ∣ ((Subgroup.zpowers x₀).subgroupOf P).index := by
     rw [index_subgroupOf_zpowers hPcard hx₀ hx₀3]
-    exact not_three_dvd_two_pow a
+    exact CFSG.not_three_dvd_two_pow a
   have hN1 : ∀ y ∈ oPrimeResidualOf 3 P, ∃ m : ℕ, y ^ 3 ^ m ∈ normalCoreIn B P := fun y hy =>
     ⟨1, by simpa using pow_three_mem_normalCoreIn hBP hcard hy⟩
   have hdat : ∀ e ∈ Subgroup.zpowers x₀, e ≠ 1 → ∃ f : G,
@@ -532,9 +491,9 @@ theorem idx3_P {G : Type} [Group G] [Finite G] {B P : Subgroup G}
   obtain ⟨hchar, -, h3⟩ := core_gen normalCoreIn_le_right hKn hK2 hord (Subgroup.zpowers_le.mpr hx₀)
     hE3 hEsyl hN1 hdat
   refine ⟨hchar, fun y hy => ?_, h3, ?_⟩
-  · exact inf_le_pCoreOf_of_le_normalizer hK2 ((oPrimeResidualOf_le_self 3 P).trans hKn)
+  · exact inf_le_pCoreOf_of_le_normalizer hK2 ((Vol2.Ch10.SecC.oPrimeResidualOf_le 3 P).trans hKn)
       ⟨pow_three_mem_normalCoreIn hBP hcard hy, (oPrimeResidualOf 3 P).pow_mem hy 3⟩
-  · exact sup_eq_of_card_eq_three_mul hBP (oPrimeResidualOf_le_self 3 P) hcard
+  · exact sup_eq_of_card_eq_three_mul hBP (Vol2.Ch10.SecC.oPrimeResidualOf_le 3 P) hcard
       (mem_oPrimeResidualOf_of_orderOf hx₀ (k := 1) (by simpa using hx₀3)) hx₀B
 
 end CFSG.Quasithin.S151S9T

@@ -20,7 +20,7 @@ theorem sectionalTwoRankFourCatalog_holds :
   have : IsSimpleGroup G := hsimple
   refine CFSG.Open.QTFaithfulEmptyTauCeti.inCatalog_of_catalog G ?_
   rcases le_or_gt (CFSG.Open.twoRank G) 2 with hr | hr
-  · refine CFSG.Milestones.cls_low_two_rank_classification G hnonab ?_ hr
+  · refine Assembly.low_two_rank_blueprint_catalog G hnonab ?_ hr
     by_contra hodd
     obtain ⟨a, b, hab⟩ := hnonab
     exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr

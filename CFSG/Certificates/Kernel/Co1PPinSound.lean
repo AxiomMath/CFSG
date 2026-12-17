@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Co1PSound
 public import Certificates.Data.Kernel.Co1PPin
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.KC.Co1P
 
 open CFSG.KC.Loop CFSG.KC.Co1B CFSG.KC.Co1F2 CFSG.KLie.CT CFSG.KC.TreeK
 
-theorem lt_of_blt' {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  rw [Nat.blt_eq] at h
-  exact h
-
-theorem beq_self' (a : Nat) : Nat.beq a a = true := by
-  rw [Nat.beq_eq]
-
 theorem allN_true {f : Nat → Bool} : ∀ {n : Nat}, allN n f = true → ∀ i < n, f i = true
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
@@ -26,11 +20,6 @@ theorem allN_true {f : Nat → Bool} : ∀ {n : Nat}, allN n f = true → ∀ i 
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact allN_true h2 i hi
     · exact h1
-
-theorem orB_true {a b : Bool} (h : CFSG.KLie.CT.orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
 
 theorem chunks_all {f : Nat → Bool} {N nc : Nat} (hN : N ≤ 64 * nc)
     (h : ∀ c < nc, allN (nat_lit 64) (fun k => (fun i => CFSG.KLie.CT.orB (Nat.ble N i) (f i))
@@ -43,7 +32,7 @@ theorem chunks_all {f : Nat → Bool} {N nc : Nat} (hN : N ≤ 64 * nc)
   have h2 : CFSG.KLie.CT.orB (Nat.ble N i) (f i) = true := by
     rw [← e]
     exact h1
-  rcases orB_true h2 with h3 | h3
+  rcases Co1M.orB_true h2 with h3 | h3
   · exact absurd (Nat.le_of_ble_eq_true h3) (by omega)
   · exact h3
 
@@ -135,12 +124,12 @@ theorem bsK_spec {SK : Nat → Nat} {x N : Nat} (hmono : ∀ s t, s < t → t < 
 
 theorem lowK_eq (kw X : Nat) : lowK kw X = X % 2 ^ kw := by
   unfold lowK
-  rw [shiftLeft_one]
+  rw [shl_one]
   rfl
 
 theorem lowK_of_eqK {kw X Y : Nat} (hkw : kw ≤ 576) (h : eqK X Y = true) : lowK kw X = lowK kw Y := by
   have e := (eqK_iff X Y).1 h
-  rw [shiftLeft_one] at e
+  rw [shl_one] at e
   have hd : 2 ^ kw ∣ 2 ^ 576 := Nat.pow_dvd_pow 2 hkw
   rw [lowK_eq, lowK_eq, ← Nat.mod_mod_of_dvd X hd, ← Nat.mod_mod_of_dvd Y hd]
   exact congrArg (· % 2 ^ kw) e
@@ -156,10 +145,10 @@ theorem keyAt_parts {s : Nat} (hs : s < N) :
   unfold keyAt at h
   obtain ⟨h1, h2⟩ := CFSG.KC.TreeK.andB_true h
   obtain ⟨h3, h4⟩ := CFSG.KC.TreeK.andB_true h2
-  refine ⟨fun hs1 => ?_, lt_of_blt' h3, Nat.eq_of_beq_eq_true h4⟩
-  rcases orB_true h1 with h5 | h5
+  refine ⟨fun hs1 => ?_, CFSG.KS.Co2LE.blt_lt' h3, Nat.eq_of_beq_eq_true h4⟩
+  rcases Co1M.orB_true h1 with h5 | h5
   · exact absurd (Nat.le_of_ble_eq_true h5) (by omega)
-  · exact lt_of_blt' h5
+  · exact CFSG.KS.Co2LE.blt_lt' h5
 
 include hk in
 theorem keys_mono : ∀ s t, s < t → t < N → SK s < SK t := by
@@ -201,7 +190,7 @@ theorem memPin_iff (hkw : kw ≤ 576) (hd : N < 2 ^ d) (X : Nat) :
   · intro h
     obtain ⟨h1, h2⟩ := CFSG.KC.TreeK.andB_true h
     obtain ⟨-, h4⟩ := CFSG.KC.TreeK.andB_true h2
-    exact ⟨_, (keyAt_parts hk (lt_of_blt' h1)).2.1, h4⟩
+    exact ⟨_, (keyAt_parts hk (CFSG.KS.Co2LE.blt_lt' h1)).2.1, h4⟩
   · rintro ⟨i, hi, he⟩
     obtain ⟨s, hs, rfl⟩ := ix_surj hk hi
     have hks : SK s = lowK kw X := by rw [(keyAt_parts hk hs).2.2, lowK_of_eqK hkw he]
@@ -219,7 +208,7 @@ theorem memPin_iff (hkw : kw ≤ 576) (hd : N < 2 ^ d) (X : Nat) :
         exact absurd h1 (Nat.lt_irrefl _)
     rw [hr]
     change CFSG.KLie.CT.andB (Nat.blt s N) (CFSG.KLie.CT.andB (Nat.beq (SK s) (lowK kw X)) (eqK X (P (IX s)))) = true
-    rw [(by rw [Nat.blt_eq]; exact hs : Nat.blt s N = true), hks, beq_self' _, he]
+    rw [(by rw [Nat.blt_eq]; exact hs : Nat.blt s N = true), hks, Nat.beq_refl _, he]
     rfl
 
 end

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.Assembly
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -44,18 +45,6 @@ theorem normalizer_le_of_stronglyEmbedded {p : ℕ} {M R : Subgroup G}
     exact ⟨g * x * g⁻¹, hRM hgx, by simp [mul_assoc]⟩
   exact hs.2.2 g hgM (hpR.trans (Subgroup.card_dvd_of_le (le_inf hRM hRconj)))
 
-omit [Finite G] in
-theorem isElemAbelian_mono {p : ℕ} {E Q : Subgroup G} (hE : IsElemAbelian p E) (hQE : Q ≤ E) :
-    IsElemAbelian p Q := CFSG.Open.IsElemAbelian.mono hE hQE
-
-theorem pRank_eq_of_isElemAbelian {p : ℕ} (hp : p.Prime) {Q : Subgroup G}
-    (hQ : IsElemAbelian p Q) {k : ℕ} (hk : Nat.card Q = p ^ k) : pRank p Q = k := by
-  apply le_antisymm
-  · obtain ⟨E, hEQ, -, hEcard⟩ := pRank_attained p hp Q
-    have hle : p ^ pRank p Q ≤ p ^ k := hEcard ▸ hk ▸ Subgroup.card_le_of_le hEQ
-    exact (Nat.pow_le_pow_iff_right hp.one_lt).mp hle
-  · exact le_csSup (pRank_bddAbove p hp Q) ⟨Q, le_rfl, hQ, hk⟩
-
 theorem dvd_card_of_one_le_pRank {p : ℕ} (hp : p.Prime) {R : Subgroup G}
     (hR : 1 ≤ pRank p R) : p ∣ Nat.card R := by
   obtain ⟨E, hER, -, hEcard⟩ := pRank_attained p hp R
@@ -77,7 +66,7 @@ theorem le_of_stronglyEmbedded (hD2 : D2For G) {p : ℕ} (hp : p ∈ GLBBetaFour
     exact normalizer_le_of_stronglyEmbedded hs (hRQ.trans (hQHM.trans inf_le_right))
       (dvd_card_of_one_le_pRank hp.1 hR1)
   exact hD2 p hp P M hM hPM Q (IsPGroup.of_card hQcard)
-    (pRank_eq_of_isElemAbelian hp.1 (isElemAbelian_mono hE hQE) hQcard) hQM H hH
+    (GLTheoremA.KD264Lie.X2E6.pRank_eq_of_card_eq hp.1 (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE hQE) hQcard) hQM H hH
     (hQHM.trans inf_le_left)
 
 theorem deltaOne_of_fullCore (hpre : GLBPreuniqueness G) (hFC : FullCoreLocality G) :

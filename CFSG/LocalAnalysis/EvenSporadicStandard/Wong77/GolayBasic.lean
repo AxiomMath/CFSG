@@ -227,3 +227,16 @@ theorem golayEven_weight (c : Word) (hc : c ∈ golayEven) (h0 : c ≠ 0) :
     rcases hc.2 with ⟨r, hr⟩ <;> omega
 
 end CFSG.EvenSporadicStandard.Wong77.Module
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoFi22
+open CFSG.EvenSporadicStandard.Wong77.Module
+
+public theorem hammingNorm_add_le (v w : Word) :
+    hammingNorm (v + w) ≤ hammingNorm v + hammingNorm w := by
+  have h := hammingDist_triangle (v + w) w 0
+  have h1 : hammingDist (v + w) w = hammingNorm v := by simp [hammingDist, hammingNorm]
+  rwa [h1, hammingDist_zero_right, hammingDist_zero_right] at h
+
+end CFSG.EvenSporadicStandard.TwoFi22

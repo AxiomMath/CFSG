@@ -65,7 +65,7 @@ theorem derivation_eq_zero [Finite F] (H : F → F)
   obtain ⟨n, hn⟩ : ∃ n, Fintype.card F = n + 1 := ⟨Fintype.card F - 1, by omega⟩
   have h := derivation_pow H hmul x n
   have hcast : ((n : F) + 1) = 0 := by
-    have := FiniteField.cast_card_eq_zero F
+    have := Nat.cast_card_eq_zero F
     rw [hn] at this
     exact_mod_cast this
   rw [← hn, FiniteField.pow_card, hcast, zero_mul, zero_mul] at h

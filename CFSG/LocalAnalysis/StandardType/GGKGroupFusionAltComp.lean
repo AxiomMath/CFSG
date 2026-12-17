@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAltCount
 public import CFSG.Assembly.Defs
 public import Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,31 +14,6 @@ open Equiv Equiv.Perm
 section Quasisimple
 
 open scoped commutatorElement
-
-theorem ggCenter_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-
-theorem ggIsQuasisimple_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : CFSG.Assembly.IsQuasisimple G := by
-  have hc := ggCenter_eq_bot_of_simple hnab
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have hmem : ⁅a, b⁆ ∈ commutator G := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hmem
-    · exact h
-  · have e : G ⧸ Subgroup.center G ≃* G :=
-      (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-    exact (MulEquiv.isSimpleGroup_congr e).mpr inferInstance
 
 end Quasisimple
 

@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,20 +26,6 @@ structure KuZCore (Q : Type*) [Group Q] (z : Q) : Prop where
 namespace KuZCore
 
 variable {Q : Type*} [Group Q] {z : Q}
-
-theorem mem_zpowers_cases (h : z * z = 1) {c : Q} (hc : c ∈ Subgroup.zpowers z) :
-    c = 1 ∨ c = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-  have hk : z ^ k = z ^ (k % 2) := by
-    have hk2 : k = k % 2 + 2 * (k / 2) := by omega
-    conv_lhs => rw [hk2]
-    rw [zpow_add, zpow_mul, hz2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [hk, h0, zpow_zero]
-  · right
-    rw [hk, h1, zpow_one]
 
 theorem sgn_one : sgn (1 : Q) = 0 := by
   simp [sgn]
@@ -62,7 +50,7 @@ theorem sgn_eq_zero (C : KuZCore Q z) {c : Q} (hc : c = 1 ∨ c = z) :
     exact ⟨fun h => absurd h (by decide), fun h => absurd h C.z_ne⟩
 
 theorem comm_pair (C : KuZCore Q z) (a b : Q) : ⁅a, b⁆ = 1 ∨ ⁅a, b⁆ = z :=
-  mem_zpowers_cases C.z_sq (by rw [← C.center_eq]; exact C.comm_mem a b)
+  RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases C.z_sq (by rw [← C.center_eq]; exact C.comm_mem a b)
 
 theorem comm_symm (C : KuZCore Q z) (a b : Q) : ⁅b, a⁆ = ⁅a, b⁆ := by
   rw [← commutatorElement_inv]
@@ -227,9 +215,6 @@ theorem exists_pair_eq (C : KuZCore Q z) [Finite Q]
 
 end KuZCore
 
-theorem sgn_one_gen {Q : Type*} [Group Q] : sgn (1 : Q) = 0 := by
-  simp [sgn]
-
 theorem sgn_z_gen {Q : Type*} [Group Q] {z : Q} (hz : z ≠ 1) : sgn z = 1 := by
   simp [sgn, hz]
 
@@ -242,11 +227,11 @@ theorem sgn_inj_of {Q : Type*} [Group Q] {z c d : Q} (hz : z ≠ 1)
     (hc : c = 1 ∨ c = z) (hd : d = 1 ∨ d = z) (h : sgn c = sgn d) : c = d := by
   rcases hc with hc | hc <;> rcases hd with hd | hd
   · rw [hc, hd]
-  · have e1 : sgn c = 0 := by rw [hc]; exact sgn_one_gen
+  · have e1 : sgn c = 0 := by rw [hc]; exact KuZCore.sgn_one
     have e2 : sgn d = 1 := by rw [hd]; exact sgn_z_gen hz
     have h01 : (0 : ZMod 2) = 1 := by rw [← e1, h, e2]
     exact absurd h01 (by decide)
-  · have e1 : sgn d = 0 := by rw [hd]; exact sgn_one_gen
+  · have e1 : sgn d = 0 := by rw [hd]; exact KuZCore.sgn_one
     have e2 : sgn c = 1 := by rw [hc]; exact sgn_z_gen hz
     have h01 : (0 : ZMod 2) = 1 := by rw [← e1, ← h, e2]
     exact absurd h01 (by decide)
@@ -255,10 +240,10 @@ theorem sgn_inj_of {Q : Type*} [Group Q] {z c d : Q} (hz : z ≠ 1)
 theorem sgn_mul_of {Q : Type*} [Group Q] {z c d : Q} (hz : z ≠ 1) (hz2 : z * z = 1)
     (hc : c = 1 ∨ c = z) (hd : d = 1 ∨ d = z) : sgn (c * d) = sgn c + sgn d := by
   rcases hc with hc | hc <;> rcases hd with hd | hd
-  · rw [hc, hd, one_mul, sgn_one_gen, add_zero]
-  · rw [hc, hd, one_mul, sgn_one_gen, sgn_z_gen hz, zero_add]
-  · rw [hc, hd, mul_one, sgn_one_gen, sgn_z_gen hz, add_zero]
-  · rw [hc, hd, hz2, sgn_one_gen, sgn_z_gen hz]
+  · rw [hc, hd, one_mul, KuZCore.sgn_one, add_zero]
+  · rw [hc, hd, one_mul, KuZCore.sgn_one, sgn_z_gen hz, zero_add]
+  · rw [hc, hd, mul_one, KuZCore.sgn_one, sgn_z_gen hz, add_zero]
+  · rw [hc, hd, hz2, KuZCore.sgn_one, sgn_z_gen hz]
     decide
 
 theorem sgn_coe {Q : Type*} [Group Q] (S : Subgroup Q) (w : S) : sgn (w : Q) = sgn w := by

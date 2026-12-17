@@ -59,7 +59,7 @@ theorem twoSubgroupsFourGenerated_of_e2Prime (hE : C19_E2PrimeTmp p f)
     TwoSubgroupsFourGenerated G := by
   classical
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight hd.tight.toTightBranch]
+    rw [S19R.TightStdDelta.normEq hd.tight.toTightBranch]
     exact hd.hSz
   refine fourGenerated_of_sylow S fun P hPS => ?_
   obtain ⟨s₁, hs₁, hcl₁⟩ := hE3 P (S.isPGroup.to_le hPS) (hPS.trans hSN)

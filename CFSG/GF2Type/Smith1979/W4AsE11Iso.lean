@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4AsE11Five
 public import CFSG.LargeExtraspecial.S111SIIso
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem IsoCfg.three_le_finrank_w4 {t y : S.O} (C : IsoCfg S t y) (hy : Hyp S g)
     (hirr : ¬ S.IsReducible) (h4 : 4 ≤ S.width) (ht : t ∈ S.Lbar g) :
     3 ≤ finrank (ZMod 2) (Vt S g t) := by
   have haQ := hy.hyp4.conj_mem
-  have ha0 := cl_conj_z_ne_zero S haQ hy.hyp4.conj_ne
+  have ha0 := Setting.cl_conj_z_ne_zero S haQ hy.hyp4.conj_ne
   have htop := span_translates_eq_top hirr (s := (Vt S g t : Set S.Qt)) (cl_a_mem_Vt ht) ha0
   set fy : S.Qt →ₗ[ZMod 2] S.Qt :=
     (((y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt) with hfy
@@ -37,7 +38,7 @@ theorem IsoCfg.three_le_finrank_w4 {t y : S.O} (C : IsoCfg S t y) (hy : Hyp S g)
     have hcv := apply_mem_Vt' haQ (mul_mem (inv_mem (C.u_mem hu)) hx) hut hv
     have e1 : ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
         ((u : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (((u⁻¹ * x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
-      rw [← O_mul_apply, mul_inv_cancel_left]
+      rw [← W4C2.Dual.apply_mul, mul_inv_cancel_left]
     rw [e1]
     rcases hu with rfl | rfl | rfl
     · exact Submodule.mem_sup_left (Submodule.mem_sup_left (by simpa using hcv))
@@ -102,14 +103,14 @@ theorem IsoCfg.rbar_ne_w4 {t y : S.O} (C : IsoCfg S t y) (hy : Hyp S g) (hirr : 
   intro hR
   have haQ := hy.hyp4.conj_mem
   set a := S.cl (g * S.z * g⁻¹) with ha
-  have ha0 : a ≠ 0 := cl_conj_z_ne_zero S haQ hy.hyp4.conj_ne
+  have ha0 : a ≠ 0 := Setting.cl_conj_z_ne_zero S haQ hy.hyp4.conj_ne
   have hVle := Vt_le_span_of_Rbar_eq hy.hyp4 hy.cons hR
   have hfix : ∀ x ∈ S.Mbar, x * t = t * x → ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a = a := by
     intro x hx hxt
     have h1 : ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a ∈ (ZMod 2) ∙ a :=
       hVle (apply_mem_Vt' haQ hx hxt (cl_a_mem_Vt ht))
     obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp h1
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases r with rfl | rfl
+    rcases zmod2_cases r with rfl | rfl
     · exfalso
       rw [zero_smul] at hr
       exact ha0 (((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt).injective (by rw [← hr, map_zero]))
@@ -126,10 +127,10 @@ theorem IsoCfg.rbar_ne_w4 {t y : S.O} (C : IsoCfg S t y) (hy : Hyp S g) (hirr : 
     have hc : u⁻¹ * x ∈ S.Mbar := mul_mem (inv_mem (C.u_mem hu)) hx
     have hxa : ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a = ((u : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a := by
       have h1 := hfix _ hc hut
-      rw [O_mul_apply] at h1
+      rw [W4C2.Dual.apply_mul] at h1
       calc ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a
           = ((u * (u⁻¹ * x) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a := by rw [mul_inv_cancel_left]
-        _ = ((u : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a := by rw [O_mul_apply, O_mul_apply, h1]
+        _ = ((u : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a := by rw [W4C2.Dual.apply_mul, W4C2.Dual.apply_mul, h1]
     rw [hxa]
     apply Submodule.subset_span
     rcases hu with rfl | rfl | rfl <;> simp [hT]
@@ -144,7 +145,7 @@ theorem IsoCfg.false_of_linCase_w4 {t y : S.O} (C : IsoCfg S t y) (hy : Hyp S g)
     (hirr : ¬ S.IsReducible) (h4 : 4 ≤ S.width) (ht : t ∈ S.Lbar g) (hL : LinCase S g ht) :
     False := by
   have haQ := hy.hyp4.conj_mem
-  have ha0 := cl_conj_z_ne_zero S haQ hy.hyp4.conj_ne
+  have ha0 := Setting.cl_conj_z_ne_zero S haQ hy.hyp4.conj_ne
   have h3 : 3 ≤ finrank (ZMod 2) (Vt S g t) := by
     exact IsoCfg.three_le_finrank_w4 C hy hirr h4 ht
   have haV := cl_a_mem_Vt ht

@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverThreeRank
 import CFSG.LocalAnalysis.AGLEmbedding.RankTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclDirect
 public import CFSG.Quasithin.Background.F918V5GComp
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_2
 
 public section
 
@@ -125,7 +127,7 @@ private theorem s16sl_two_le_pRank_of_SL4
       (K := K) (r := p) (m := 2) (n := 4) hp hpK (by norm_num) (by norm_num)
       (Or.inl (by norm_num)) (ρ := e.symm.toMonoidHom) (hρ := e.symm.surjective)
       (hker := hkerSL)
-  have h := CFSG.AGLEmbedding.KFactProofs.CoverFive.localRank_le_pRank (G := C) hp
+  have h := RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.localRank_le_pRank_top (G := C) hp
   exact hloc.trans h
 
 private theorem s16sl_four_le_pRank_of_SLn
@@ -144,7 +146,7 @@ private theorem s16sl_four_le_pRank_of_SLn
     CFSG.RankThree.PartOne.KFU.le_localRank_of_surjective_torus
       (K := K) (r := p) (m := 4) (n := n) hp hpK (by omega) (by omega) hcen
       (ρ := e.symm.toMonoidHom) (hρ := e.symm.surjective) (hker := hkerSL)
-  have h := CFSG.AGLEmbedding.KFactProofs.CoverFive.localRank_le_pRank (G := C) hp
+  have h := RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.localRank_le_pRank_top (G := C) hp
   exact hloc.trans h
 
 private theorem s16sl_false_of_four_le_pRank
@@ -210,7 +212,7 @@ private theorem s16sl_false_of_sl_four_component
   obtain ⟨φ, hφM, hH'eq⟩ := hH'mem
   have hcompH' : IsComponentOf H' (Mbar D.M V₀ V hV) := by
     rw [hH'eq]
-    exact CFSG.Quasithin.F918V5G.isComponentOf_map_conj hcompH hφM
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hcompH hφM
   have hH'bot : H' ≠ ⊥ := by
     rw [hH'eq]
     intro hbot

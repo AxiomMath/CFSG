@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 import CFSG.RankThree.PartTwo.KFacts.KS44Transport
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,11 +71,6 @@ private theorem mk3_eq_one_iff {H : Type} [Group H] (x : H) :
     mk3 H x = 1 ↔ x ∈ CFSG.pPrimeCore 3 H :=
   QuotientGroup.eq_one_iff x
 
-private theorem not_dvd_card_pPrimeCore (H : Type) [Group H] [Finite H] :
-    ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 H) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
-
 private theorem eq_of_mk'_eq_of_pow_three {H : Type} [Group H] {N : Subgroup H} [N.Normal]
     (hN : ¬ 3 ∣ Nat.card N) {E : Subgroup H} (hE : ∀ e ∈ E, e ^ 3 = 1) {a b : H} (ha : a ∈ E)
     (hb : b ∈ E) (hab : QuotientGroup.mk' N a = QuotientGroup.mk' N b) : a = b := by
@@ -86,12 +82,6 @@ private theorem eq_of_mk'_eq_of_pow_three {H : Type} [Group H] {N : Subgroup H} 
   have h1 := Nat.dvd_gcd hdvd1 hdvd2
   rw [Nat.Coprime.gcd_eq_one hg] at h1
   exact inv_mul_eq_one.mp (orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1))
-
-private theorem card_map_eq_of_injOn {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    {E : Subgroup X} (hf : ∀ s ∈ E, ∀ t ∈ E, f s = f t → s = t) :
-    Nat.card (E.map f) = Nat.card E := by
-  rw [← SetLike.coe_sort_coe, Subgroup.coe_map, Nat.card_image_of_injOn hf]
-  rfl
 
 variable {H : Type} [Group H] [Finite H]
 
@@ -105,7 +95,7 @@ private theorem not_le_pPrimeCore_of_isTripleCover {K' : Subgroup H}
   have h3 : Nat.card (↥K' ⧸ aschbacherSolvableCore 3 ↥K') ∣ Nat.card ↥K' :=
     Subgroup.card_quotient_dvd_card _
   rw [hT.1] at h2
-  exact not_dvd_card_pPrimeCore H (h2.trans (h3.trans h1))
+  exact LocalAnalysis.UniquenessCase.PartOne.Section8.covtbar_not_dvd_card H (h2.trans (h3.trans h1))
 
 private theorem res3QComp_of_pPrimeCore {A' B' K' : Subgroup H} {c' d' : H}
     (hK' : K' ∈ thetaComponents 3 H)
@@ -115,7 +105,7 @@ private theorem res3QComp_of_pPrimeCore {A' B' K' : Subgroup H} {c' d' : H}
     (hcK : ∀ y ∈ K', mk3 H y * mk3 H c' = mk3 H c' * mk3 H y)
     (hcd : c' ∉ Subgroup.zpowers d') :
     Res3QComp (mk3 H c') (mk3 H d') (A'.map (mk3 H)) (B'.map (mk3 H)) (K'.map (mk3 H)) := by
-  have hN3 := not_dvd_card_pPrimeCore H
+  have hN3 := LocalAnalysis.UniquenessCase.PartOne.Section8.covtbar_not_dvd_card H
   have hBA : B' ≤ A' := by rw [hAB]; exact le_sup_right
   have hcA : c' ∈ A' := by rw [hAB]; exact Subgroup.mem_sup_left (Subgroup.mem_zpowers c')
   have hdA : d' ∈ A' := hBA hdB
@@ -175,7 +165,7 @@ private theorem res3QComp_of_pPrimeCore {A' B' K' : Subgroup H} {c' d' : H}
     apply hcd
     rw [Subgroup.mem_zpowers_iff]
     exact ⟨k, hinj _ hdk c' hcA (by rw [map_zpow]; exact hk)⟩
-  · rw [card_map_eq_of_injOn (mk3 H) fun a ha b hb hab => hinj a (hBA ha) b (hBA hb) hab, hB9]
+  · rw [card_map_eq_of_injOn' (mk3 H) fun a ha b hb hab => hinj a (hBA ha) b (hBA hb) hab, hB9]
   · rintro _ ⟨y, hy, rfl⟩
     rw [← map_pow, hA3 y (hBA hy), map_one]
   · rw [hAB, Subgroup.map_sup, MonoidHom.map_zpowers, sup_comm]

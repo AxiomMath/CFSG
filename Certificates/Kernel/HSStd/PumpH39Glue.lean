@@ -4,6 +4,7 @@ public import Certificates.Kernel.HSStd.PumpH39Checks
 public import Certificates.Kernel.HSStd.PumpU3Glue
 public import Certificates.Kernel.LocalComp.L39K
 public import CFSG.Certificates.Kernel.ConjOrbSound
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -16,23 +17,15 @@ open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Mon
 open CFSG.EvenSporadicStandard.HSStd.FiveY CFSG.EvenSporadicStandard.HSStd.PumpTC7
 open CFSG.EvenSmallLie.Child3.SelL39
 open CFSG.KC.LocalComp.ExcDeriv (fixCntK)
-open CertificateChecks.KernelHSStd.PumpU3 (and_of enumOKL_of_enumOK fixCount_unpack tS_binds sz
-  uPts hps)
-
-theorem arrCertOKL_of_arrCertOK {act : ℕ → Array ℕ → Array ℕ} {ngen : ℕ}
-    {valid : Array ℕ → Bool} {key : Array ℕ → ℕ} {root : Array ℕ} {c : ArrCert}
-    (h : arrCertOK act ngen valid key root c = true) :
-    arrCertOKL act ngen valid key root c = true := by
-  simp only [arrCertOK, arrCertOKL, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
-  exact ⟨h.1, List.isChain_iff_pairwise.2 h.2⟩
+open CertificateChecks.KernelHSStd.PumpU3 (enumOKL_of_enumOK fixCount_unpack tS_binds sz uPts hps)
 
 theorem gensK_facts {ws : List (List Int)} {ng : ℕ} {G : ℕ → ℕ} (h : gensK ws ng G = true) :
     ws.length = ng ∧ (∀ j < ng, tW (ws.getD j []) = unpack 182 8 (G j) ∧
       lettersOK 7 (ws.getD j []) = true) ∧
     ∀ k < ng, permOK 182 8 (mask 8) (182 * 8) (G k) (pinvS 182 8 (mask 8) (G k)) = true := by
   unfold gensK at h
-  obtain ⟨h12, h3⟩ := and_of h
-  obtain ⟨h1, h2⟩ := and_of h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of h
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   refine ⟨Nat.eq_of_beq_eq_true h1, fun j hj => ?_, fun k hk => allN_spec h3 k hk⟩
   exact wordEqK_sound tS_binds PumpU3.permLT (allN_spec h2 j hj)
 
@@ -91,8 +84,8 @@ theorem s2OK_true : s2OK s2Cert = true := by
     have := groupOK_of hg S2.ok kS2
     rwa [nums'.1] at this
   unfold groupOK at h0
-  obtain ⟨h12, h3⟩ := and_of h0
-  obtain ⟨h1, -⟩ := and_of h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of h0
+  obtain ⟨h1, -⟩ := CFSG.and_of h12
   have hs : s2Gens.size = S2.ng := by simp [s2Gens, hl]
   have hget : ∀ k < S2.ng, s2Gens[k]! = unpack 182 8 (S2.G k) := fun k hk => by
     rw [s2Gens, map_get (hl ▸ hk)]
@@ -163,7 +156,7 @@ theorem xOK_true : xOK xCert = true := by
     unfold validA
     rw [(invEqK_sound hcl.2.2).1]
     exact (invEqK_sound hcl.2.2).2
-  have h3 := arrCertOKL_of_arrCertOK xOrb.1
+  have h3 := PumpH43.arrCertOKL_of xOrb.1
   have h4 : uCert.pts.toList.all (fun a => fixCount a != 20 ||
       xCert.pts.toList.any (eqA 182 a)) = true := by
     rw [uPts, Array.toList_ofFn, List.all_eq_true]

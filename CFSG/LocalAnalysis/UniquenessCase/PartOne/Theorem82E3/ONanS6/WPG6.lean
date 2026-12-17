@@ -17,7 +17,7 @@ theorem zSub_card'
     (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
     (_h7 : D.sig = {7}) (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
     Nat.card (zSub P c.L) = 3 :=
-  card_zSub_of_onan' c hON hP
+  frame_card_zSub c hON hP
 
 end
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan

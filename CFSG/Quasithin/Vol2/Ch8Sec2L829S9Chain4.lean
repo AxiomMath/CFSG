@@ -10,10 +10,6 @@ namespace CFSG.Quasithin.H13.L829N
 open Matrix
 open scoped MatrixGroups
 
-theorem s9c_card_of_IsPSL3 {Ks : Type} [Group Ks] (h : IsPSL 3 2 1 Ks) :
-    Nat.card Ks = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
-
 noncomputable def s9cF (E : Type) [Field E] [CharP E 2] : ZMod 2 →+* E :=
   ZMod.castHom (dvd_refl 2) E
 

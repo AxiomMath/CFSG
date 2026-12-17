@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A5S136p
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S135
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL3
+import CFSG.Shared.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_10
 
 public section
 
@@ -64,7 +66,7 @@ theorem exists_ident_F4
 
   have hq₁ : CFSG.IsQuasisimple (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) := by
     rcases hcase with ⟨⟨e5⟩, -⟩ | ⟨heq, -⟩ | ⟨h28, -⟩
-    · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e5.symm isQuasisimple_alt5
+    · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e5.symm GoldS146P.alt5_quasisimple
     · have heq' : K₁ = KZ := heq
       rw [heq']
       exact hqZ
@@ -105,10 +107,10 @@ theorem exists_ident_F4
     have hKs : KZ.map (MulAut.conj t).toMonoidHom ∈ cComp CZ :=
       CFSG.Quasithin.map_conj_mem_cComp hKZ (hTCZ ht)
     have hK₁s : K₁ ≤ KZ.map (MulAut.conj t).toMonoidHom := by
-      have hK₁t : K₁.map (MulAut.conj t).toMonoidHom = K₁ := A38.map_conj_eq_iff.mpr (hTK₁ ht)
+      have hK₁t : K₁.map (MulAut.conj t).toMonoidHom = K₁ := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hTK₁ ht)
       rw [← hK₁t]
       exact Subgroup.map_mono hK₁KZ
-    exact A38.map_conj_eq_iff.mp
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
       (Vol2Native.lemma_1_2_4_unique hloc h37 hCZO hK₁l hKZ hKs hK₁KZ hK₁s).symm
 
   have hCZG1 : CZ ≤ S.G1 :=
@@ -179,7 +181,7 @@ theorem exists_ident_F4
         rw [← Subgroup.map_commutator, hA]
       exact hD.false_of_a312Nonquasi (Subgroup.map_mono fun x hx => hKZK hx) hperf hnq
   ·
-    have hc := card_of_is3D4_two h3D4
+    have hc := T1521SCut.card_isThreeD4 h3D4
     have hR : IsRank2LieChar2 (ModO2 KZ) :=
       Or.inl ⟨1, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨le_rfl, h3D4⟩))))⟩
     have h321 : ¬ IsPSL 3 2 1 (ModO2 KZ) := fun h => by

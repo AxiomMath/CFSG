@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -43,12 +45,6 @@ private theorem no_klein_four_centralizes_swap : ∀ t : Perm (Fin 5), Perm.sign
     ∀ k₁ : Perm (Fin 5), Perm.sign k₁ = 1 → k₁ ^ 2 = 1 → k₁ ≠ 1 → k₁ * t = t * k₁ →
     ∀ k₂ : Perm (Fin 5), Perm.sign k₂ = 1 → k₂ ^ 2 = 1 → k₂ ≠ 1 → k₂ ≠ k₁ →
       (k₁ * k₂) ^ 2 = 1 → k₂ * t = t * k₂ → False := by
-  decide +kernel
-
-private theorem alt_pow_four : ∀ k : Perm (Fin 5), Perm.sign k = 1 → k ^ 4 = 1 → k ^ 2 = 1 := by
-  decide +kernel
-
-private theorem pow_four_of_pow_eight : ∀ x : Perm (Fin 5), x ^ 8 = 1 → x ^ 4 = 1 := by
   decide +kernel
 
 private theorem bad_conj (g y t : Perm (Fin 5)) : Bad (g * y * g⁻¹) (g * t * g⁻¹) ↔ Bad y t := by
@@ -157,7 +153,7 @@ private theorem false_of_normalizes_odd {K J : Subgroup (Perm (Fin 5))} {y t : P
     have h4' : k ^ 4 = 1 := by
       have := congrArg Subtype.val h4
       simpa using this
-    exact ⟨hsign, alt_pow_four k hsign h4'⟩
+    exact ⟨hsign, pow_four_imp_pow_two k hsign h4'⟩
   have : Fintype K := Fintype.ofFinite K
   have hcard : 2 < Fintype.card K := by
     rw [Fintype.card_eq_nat_card, hKcard]; norm_num

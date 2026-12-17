@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideBlocksThreeAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideCore
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZClose
 import CFSG.LocalAnalysis.AGLEmbedding.PrimeBlockGlue
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

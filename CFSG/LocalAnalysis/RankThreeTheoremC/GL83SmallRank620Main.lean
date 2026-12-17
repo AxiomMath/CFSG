@@ -15,15 +15,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem pCoreOf_le_primeCore' {H : Subgroup G}
-    (hH : H ≤ normalizer (pCoreOf 2 H : Set G)) : pCoreOf 2 H ≤ rankThreePrimeCore 3 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_sSup ⟨CFSG.LieType.BorelTits.pCoreOf_le 2 H,
-    (normal_subgroupOf_iff_le_normalizer (CFSG.LieType.BorelTits.pCoreOf_le 2 H)).mpr hH, ?_⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) H)
-  rw [hn]
-  exact Nat.Coprime.pow_right n (by norm_num)
-
 theorem exists_data620 (hS : Setting G) {P : Sylow 3 G} {M : Subgroup G}
     (hsit : SmallRankSituation G 3 P M) (hsolv : Group.IsSolvable M) {x z : G}
     (hx : SmallRankPoint P M x) (hz : SmallRankCentral P z) {H S K : Subgroup G} {b : G}
@@ -40,7 +31,7 @@ theorem exists_data620 (hS : Setting G) {P : Sylow 3 G} {M : Subgroup G}
     (hSK : S ≤ K ⊔ pCoreOf 2 H) (hSi : (pCoreOf 2 H).relIndex S = 4) :
     ∃ f : ↥K →* GL32, Data620 M (zpowers x ⊔ zpowers z) H S K z b f := by
   have hOeq : rankThreePrimeCore 3 H = pCoreOf 2 H :=
-    le_antisymm hvi (pCoreOf_le_primeCore' hHN.le)
+    le_antisymm hvi (pCoreOf_le_primeCore hHN.le)
   obtain ⟨f₀, hf₀s, hf₀k⟩ := hb.kbar
   let f : ↥K →* GL32 := (L32Insp.pslEquiv : PSL(3, ZMod 2) ≃* GL32).toMonoidHom.comp f₀
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -128,18 +119,6 @@ theorem prop614Core21_of_core22 (hS : Setting G) (h : GL83SmallRankProp614Core22
   exact h P M hsit hsolv he x z hx hz H S hext h3 hHN hmax hOS hS1 hS2 hOM hvi
     ⟨K, b, hK, hb, hSK, hSi, hD.fStarEq⟩
 
-private theorem exists_sylow_two_le {X S : Subgroup G} (hSX : S ≤ X) (hS : IsPGroup 2 S) :
-    ∃ R : Subgroup G, S ≤ R ∧ R ≤ X ∧ IsPGroup 2 R ∧ ¬ 2 ∣ (R.subgroupOf X).index := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (hS.comap_subtype (K := X)).exists_le_sylow
-  refine ⟨(Q : Subgroup X).map X.subtype, ?_, Subgroup.map_subtype_le _, ?_, ?_⟩
-  · intro s hs
-    exact ⟨⟨s, hSX hs⟩, hQ hs, rfl⟩
-  · exact Q.isPGroup.map X.subtype
-  · change ¬ 2 ∣ (comap X.subtype (map X.subtype (Q : Subgroup X))).index
-    rw [comap_map_eq_self_of_injective X.subtype_injective]
-    exact Q.not_dvd_index
-
 theorem prop614Core22_of_core23 (hS : Setting G) (hCamp : KFactCampbell)
     (h : GL83SmallRankProp614Core23 G) : GL83SmallRankProp614Core22 G := by
   intro P M hsit hsolv he x z hx hz H S hext h3 hHN hmax hOS hS1 hS2 hOM hvi hex
@@ -149,7 +128,7 @@ theorem prop614Core22_of_core23 (hS : Setting G) (hCamp : KFactCampbell)
       ⟨K, b, hK, hb, hSK, hSi, hF, hfail⟩
   · obtain ⟨f, hD⟩ := exists_data620 hS hsit hsolv hx hz hext hHN hmax hOS hS1 hS2 hvi h3 hK hb hSK
       hSi
-    obtain ⟨R, hSR, hRX, hR2, hRi⟩ := exists_sylow_two_le hSK hmax.1.2.1
+    obtain ⟨R, hSR, hRX, hR2, hRi⟩ := EvenSporadicStandard.M24Std.exists_sylow_ge hSK hmax.1.2.1
     refine hD.false_of_campbell hCamp hSR hRX hR2 hRi ?_
     by_contra hC
     exact hfail ⟨R, hSR, hRX, hR2, hRi, hC⟩

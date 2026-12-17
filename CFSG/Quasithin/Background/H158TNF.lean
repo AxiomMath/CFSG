@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.H158TSyl
 public import CFSG.Quasithin.Background.H158TOct
 public import CFSG.Quasithin.Background.H158TrioFix
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.Quasithin.H.Trio CFSG.Monster.Code CFSG.Quasithin.H.Mathieu
 open scoped Pointwise
 
 @[expose] def labTrio : Finset (Finset (Fin 24)) := {o0F, o1F, o2F}
-
-theorem arr_getElem!_eq (a : Array ℕ) (i : ℕ) : a[i]! = a.toList.getD i 0 := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
-  cases a[i]? <;> rfl
 
 theorem gen_perm_exists (j : ℕ) (hj : j ∈ [0, 1, 2, 3]) :
     ∃ σ ∈ qPerms, ∀ i : Fin 24, ((σ i : Fin 24) : ℕ) = gimg j i := by
@@ -29,7 +26,7 @@ theorem gen_perm_exists (j : ℕ) (hj : j ∈ [0, 1, 2, 3]) :
   obtain ⟨g, hgm, hgl⟩ := hg
   obtain ⟨σ, hσ, hval⟩ := gen_mem_qPerms hgm
   refine ⟨σ, hσ, fun i => ?_⟩
-  rw [hval i, arr_getElem!_eq, hgl]
+  rw [hval i, get!_nat, hgl]
   rfl
 
 theorem gens_choice :

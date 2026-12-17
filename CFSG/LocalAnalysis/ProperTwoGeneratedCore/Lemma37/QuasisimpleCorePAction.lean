@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.CoversAbelian
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreYAltFour
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreYSzEight
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -114,7 +117,7 @@ theorem exists_mul_eq_of_mem_sup (hL : OneComponent Y e v L)
   have hlnK : l ^ 2 ^ n ∈ Subgroup.centralizer (L : Set X) := by
     rw [eq_inv_of_mul_eq_one_left hn']
     exact Subgroup.inv_mem _ (Subgroup.pow_mem _ hk _)
-  have hlnZ := mem_center_of_mem_centralizer (l := ⟨l ^ 2 ^ n, hlnL⟩) hlnK
+  have hlnZ := mem_center_of_mem_centralizer_twistedA (l := ⟨l ^ 2 ^ n, hlnL⟩) hlnK
   have hl2 : IsPGroup 2 (Subgroup.zpowers l) := by
     have h1 := CoverExclusion.mul_self_eq_one_of_mem_center hZ hlnZ
     have h2 : l ^ 2 ^ (n + 1) = 1 := by
@@ -125,7 +128,7 @@ theorem exists_mul_eq_of_mem_sup (hL : OneComponent Y e v L)
   have hnorm : Subgroup.zpowers l ≤ Subgroup.normalizer
       (((T : Subgroup X) ⊓ L : Subgroup X) : Set X) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem fun q hq => ?_
+    refine mem_normalizer_of_forall fun q hq => ?_
     have hkq : k * q = q * k := (Subgroup.mem_centralizer_iff.mp hk q hq.2).symm
     have hconj : l * q * l⁻¹ = (l * k) * q * (l * k)⁻¹ := by
       calc l * q * l⁻¹ = l * (q * k) * k⁻¹ * l⁻¹ := by group

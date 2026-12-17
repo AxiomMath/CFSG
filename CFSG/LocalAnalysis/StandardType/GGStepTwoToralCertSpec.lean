@@ -96,3 +96,39 @@ variable {τ : Tag} {p : ℕ}
     (TwistCertSpec 3 e6Gamma ∧ TwistCertSpec 5 e6Gamma)
 
 end CFSG.StandardType.StepTwoToralCert
+
+end
+
+namespace CFSG.StandardType.StepTwoToralCert
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag}
+
+public theorem commutesPi_perm_one (u : WeylGroup τ) :
+    CommutesPi (1 : Equiv.Perm (Fin τ.rank)) u := by
+  intro α
+  rfl
+
+end CFSG.StandardType.StepTwoToralCert
+
+namespace CFSG.StandardType.StepTwoToralCert
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag}
+
+public theorem commutesPi_one (π : Equiv.Perm (Fin τ.rank)) : CommutesPi π (1 : WeylGroup τ) := by
+  intro α
+  simp only [one_smul]
+
+end CFSG.StandardType.StepTwoToralCert
+
+namespace CFSG.StandardType.StepTwoToralCert
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {p : ℕ}
+
+public theorem cowAct_one (f : Fin τ.rank → ZMod p) : cowAct (1 : WeylGroup τ) f = f := by
+  funext i
+  simp only [cowAct, inv_one, one_smul, tcW_latChar_single]
+
+end CFSG.StandardType.StepTwoToralCert

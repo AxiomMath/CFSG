@@ -69,17 +69,6 @@ theorem kg_false_of_psl
   · simp at htag
   · simp at htag
 
-private theorem kgt_largeEvenInLambda2_twA (r f : ℕ) (hr : 2 ≤ r) (hf1 : 1 ≤ f)
-    (hf2 : r = 2 → 2 ≤ f) :
-    LargeEvenInLambda2 (⟨.twA, r, f⟩ : LargeEvenLabel) :=
-  ⟨hf1, hr, hf2⟩
-
-private theorem kgt_ggHasLabel_twA {X : Type} [Group X] (r f : ℕ)
-    (h : StatedClassicalModel X .PSU (r + 1) 2 f) :
-    GGHasLabel (⟨.twA, r, f⟩ : LargeEvenLabel) X := by
-  show LargeEvenRecipeUnitary (r + 1) (2 ^ f) (fun R _ _ _ => Nonempty (X ≃* R))
-  exact recipeUnitary_of_statedClassicalModel h
-
 theorem kg_false_of_psu
     {X : Type} [Group X] {k f a m : ℕ} (hk : 3 ≤ k) (hC : GGHasLabel ⟨.C, k, f⟩ X)
     (hM : StatedClassicalModel X .PSU a 2 m) : False := by

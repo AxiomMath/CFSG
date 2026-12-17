@@ -56,16 +56,6 @@ theorem isComponent_cj [Finite G] {K : Subgroup G} (hK : IsComponent K) (g : G) 
       (K.equivMapOfInjective _ (MulAut.conj g).injective) hK.1,
     hK.2.map (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).surjective⟩
 
-theorem commute_of_commutator_eq_bot {A A' : Subgroup G} (h : ⁅A, A'⁆ = ⊥) {a a' : G}
-    (ha : a ∈ A) (ha' : a' ∈ A') : Commute a a' :=
-  (mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp h ha) a' ha').symm
-
-theorem commute_of_isComponent [Finite G] {A A' : Subgroup G} (hA : IsComponent A)
-    (hA' : IsComponent A') (hne : A ≠ A') {a a' : G} (ha : a ∈ A) (ha' : a' ∈ A') :
-    Commute a a' :=
-  commute_of_commutator_eq_bot ((LocalCores.distinct_components_commute hA hA').resolve_left hne)
-    ha ha'
-
 abbrev stab (B K : Subgroup G) : Subgroup G := B ⊓ normalizer (K : Set G)
 
 abbrev Orb (B K : Subgroup G) : Type := ↥B ⧸ (stab B K).subgroupOf B

@@ -18,13 +18,13 @@ namespace K4bL227
 
 theorem factorization_three_9828 : (9828 : ℕ).factorization 3 = 3 := by
   have h : (9828 : ℕ) = 3 ^ 3 * 364 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 
 theorem factorization_three_29484 : (29484 : ℕ).factorization 3 = 4 := by
   have h : (29484 : ℕ) = 3 ^ 4 * 364 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 

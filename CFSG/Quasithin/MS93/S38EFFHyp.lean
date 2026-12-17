@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S32Dict
 public import CFSG.Quasithin.Background.B5Irr
+import CFSG.Shared.Quasithin.Background.C2Blocks
 
 public section
 
@@ -59,7 +60,7 @@ theorem pCore_le_ker [Finite G] (hρ : IsIrrRep L ρ) (h : PUHyp M T L) :
   rw [MonoidHom.mem_ker]
   apply Subtype.ext
   have hoQ : (o : G) ∈ pCoreOf 2 M :=
-    pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer (mem_pCoreOf_of_mem_pCore_two ho)
+    pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ho)
   exact hρ.pCore _ hoQ
 
 noncomputable def quotHom [Finite G] (hρ : IsIrrRep L ρ) (h : PUHyp M T L) :
@@ -86,7 +87,7 @@ theorem quasisimple [Finite G] (hρ : IsIrrRep L ρ) (h : PUHyp M T L) :
 
 theorem rankTwo [Finite G] (hρ : IsIrrRep L ρ) (h : PUHyp M T L) :
     IsRankTwoLie2Derived (↥(imL L ρ) ⧸ Subgroup.center ↥(imL L ρ)) :=
-  isRankTwoLie2Derived_of_mulEquiv
+  Vol2.Ch11.SecA.IsRankTwoLie2Derived.of_mulEquiv
     (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple h.quasisimple
       (hρ.quotHom_surjective h)
       (CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple h.quasisimple
@@ -94,7 +95,7 @@ theorem rankTwo [Finite G] (hρ : IsIrrRep L ρ) (h : PUHyp M T L) :
 
 theorem sqtk [Finite G] [Finite F] (hρ : IsIrrRep L ρ) (h : PUHyp M T L) (hSQ : SQTKQuot) :
     SQTKGroup ↥(imL L ρ) := by
-  have hL : SQTKGroup ↥(L.subgroupOf M) := InternalSec.sqtkGroup_subgroup h.sqtk _
+  have hL : SQTKGroup ↥(L.subgroupOf M) := SBd19F.sqtkGroup_subgroup h.sqtk _
   let f : ↥(L.subgroupOf M) →* ↥(imL L ρ) :=
     (toImL L ρ h).comp (Subgroup.subgroupOfEquivOfLe h.L_le).toMonoidHom
   refine hSQ _ _ hL f ?_ (hρ.quasisimple h)

@@ -35,7 +35,7 @@ private theorem rhoL_mem_barImage_inf {L Q : Subgroup G} {s : G}
   have hyQ : (y : G) ∈ Q := hy.1
   have hmem : ((Subgroup.normalizerMonoidHom L ⟨s, hQN hs⟩ y : ↥L) : G) ∈ Q ⊓ L := by
     refine ⟨?_, (Subgroup.normalizerMonoidHom L ⟨s, hQN hs⟩ y).2⟩
-    rw [UC6S846.rhoL_mk_coe]
+    rw [actN_mk_coe]
     exact Q.mul_mem (Q.mul_mem hs hyQ) (Q.inv_mem hs)
   have h := (uc22p21c_mem_barImage (M := L) (P := Q ⊓ L)).2
     ⟨Subgroup.normalizerMonoidHom L ⟨s, hQN hs⟩ y, hmem, rfl⟩

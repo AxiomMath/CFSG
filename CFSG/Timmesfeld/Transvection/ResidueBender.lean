@@ -6,6 +6,7 @@ import CFSG.Timmesfeld.Bridge.RootClosureThree
 import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFactsBasic
 import CFSG.GroupTheory.QuasiDihedralFusion.Transport
 import CFSG.Timmesfeld.Bridge.RootSetsSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem isBenderGroup_residueQuotient [Finite H] (hΔ : IsTransvectionClass Δ)
   have hB := Bridge.OddTransp.oddTranspZStar (G := ↥(residueGroup Δ P Q k))
     (D := residueElts Δ P Q k) hOT hN hgen hDD hdisc
   have hZ := zStar_residueGroup_eq_center (Δ := Δ) (P := P) (Q := Q) (k := k) hΔ hML hF
-  exact Bridge.Asc72.isBenderGroup_of_mulEquiv
+  exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv
     (QuotientGroup.quotientMulEquivOfEq hZ.symm) hB
 
 @[expose] def residueMemberImage (X : Subgroup H) : Subgroup (residueQuotient Δ P Q k) :=
@@ -63,7 +64,7 @@ theorem card_residueMemberImage {X : Subgroup H} (hXL : X ≤ residueGroup Δ P 
       (X.subgroupOf (residueGroup Δ P Q k)) = Nat.card X := by
     rw [← Subgroup.inf_relIndex_right (Subgroup.center ↥(residueGroup Δ P Q k))
       (X.subgroupOf (residueGroup Δ P Q k)), inf_comm, hinf, Subgroup.relIndex_bot_left,
-      card_subgroupOf_of_le hXL]
+      natCard_subgroupOf_eq_natCard_of_le hXL]
   have h := Subgroup.relIndex_ker
     (f := QuotientGroup.mk' (Subgroup.center ↥(residueGroup Δ P Q k)))
     (K := X.subgroupOf (residueGroup Δ P Q k))
@@ -476,7 +477,7 @@ private theorem exists_mem_frameResidue_image_eq_rootCenter_of_psu3 [Finite H]
   let X : Subgroup H := (conjSub A g').map L.subtype
   have hXeq : X = conjSub (P k) (g' : H) := by
     change (conjSub A g').map L.subtype = conjSub (P k) (g' : H)
-    rw [← ModelRank.conjSub_map L.subtype A g',
+    rw [← CaseH.conjSub_map L.subtype A g',
       Subgroup.map_subgroupOf_eq_of_le (frameResidue_le_residueGroup hP)]
     rfl
   have hXmem : X ∈ frameResidue Δ P Q k := by
@@ -489,7 +490,7 @@ private theorem exists_mem_frameResidue_image_eq_rootCenter_of_psu3 [Finite H]
   have hXimg : residueMemberImage (Δ := Δ) (P := P) (Q := Q) (k := k) X =
       conjSub (residueMemberImage (Δ := Δ) (P := P) (Q := Q) (k := k) (P k)) (π g') := by
     change (X.subgroupOf L).map π = conjSub (((P k).subgroupOf L).map π) (π g')
-    rw [hXsub, ← ModelRank.conjSub_map π A g']
+    rw [hXsub, ← CaseH.conjSub_map π A g']
   have hTcoe : (T : Subgroup Qq) =
       (T₀ : Subgroup Qq).map (MulAut.conj (π g')).toMonoidHom := by
     rw [← hg, Sylow.coe_subgroup_smul]
@@ -830,7 +831,7 @@ private theorem frameResidue_le_sup_of_linear [Finite H] (hΔ : IsTransvectionCl
   have hPk_card : Nat.card (P k) = 2 ^ n :=
     card_eq_two_pow_of_linear (Δ := Δ) (P := P) (Q := Q) (k := k) hΔ hML hF hq hn e hP hT₀
   have hpoint_card : Nat.card (RankOne.Point ((P k).subgroupOf S)) = 2 ^ n + 1 := by
-    rw [hrank.card_point, card_subgroupOf_of_le (le_sup_left : P k ≤ S), hPk_card]
+    rw [hrank.card_point, natCard_subgroupOf_eq_natCard_of_le (le_sup_left : P k ≤ S), hPk_card]
   let F : RankOne.Point ((P k).subgroupOf S) → Subgroup H := fun Pt => Pt.val.map S.subtype
   have hF_inj : Function.Injective F := residuePointMap_injective_linear
   have hF_mem : ∀ Pt : RankOne.Point ((P k).subgroupOf S), F Pt ∈ frameResidue Δ P Q k :=

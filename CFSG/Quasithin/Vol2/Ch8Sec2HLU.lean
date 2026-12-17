@@ -20,10 +20,6 @@ theorem card_of_code22 {V : Type} [CommGroup V]
   obtain ⟨e, -⟩ := code22_std h
   exact card_of_equiv e
 
-theorem rk_of_card_lu {V : Type} [Group V] {n : ℕ} (h : Nat.card V = 2 ^ n) : rk V = n := by
-  unfold rk
-  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-
 theorem hLU82_holds :
     HLU82 := by
   intro V _ _ H X hXN hXe hrow

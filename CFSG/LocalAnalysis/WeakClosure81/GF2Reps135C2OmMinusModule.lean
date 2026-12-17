@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusSingle
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusOuterFour
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallO8mModule
 import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -51,15 +52,6 @@ private theorem omMinusTwo_n_ne_one (i : Fin 3) : (o8mDatum hirrQ).n i ≠ 1 := 
     le_inf ((o8mDatum hirrQ).X_le i) (hXY.trans ((o8mDatum hirrQ).Y_le i))
   rw [(o8mDatum hirrQ).U_inf_L] at hUL
   exact (o8mDatum hirrQ).X_ne_bot i (le_bot_iff.mp hUL)
-
-private theorem omMinusTwo_n0_sq : (o8mDatum hirrQ).n 0 * (o8mDatum hirrQ).n 0 = 1 := by
-  rw [o8mDatum_n hirrQ 0, minusWeyl_of_lt 4 hirrQ (k := 0) (by norm_num)]
-  rw [(minusFrame 4 b c).toHypFrame.longWeyl_mul_self
-    (succ_ne_of_lt 4 (k := 0) (by norm_num)) true false]
-  have hneg : (-1 : Kˣ) = 1 := by
-    apply Units.ext
-    simp [CharTwo.neg_eq]
-  rw [hneg, map_one]
 
 private theorem omMinusTwo_false_of_mu_zero
     {k : Type} [Field k] [CharP k 2]

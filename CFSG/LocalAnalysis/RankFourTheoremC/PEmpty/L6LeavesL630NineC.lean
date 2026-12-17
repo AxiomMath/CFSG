@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -50,11 +51,6 @@ theorem conj_mem_sectionSub {N X1 : Subgroup G} (hX1N : X1 ≤ N)
   rw [heq]
   exact (inferInstance : S.Normal).conj_mem _ hhS _
 
-theorem comm_inv_of_comm' {a x : G} (h : a * x = x * a) : a⁻¹ * x = x * a⁻¹ := by
-  calc a⁻¹ * x = a⁻¹ * (x * a) * a⁻¹ := by group
-    _ = a⁻¹ * (a * x) * a⁻¹ := by rw [h]
-    _ = x * a⁻¹ := by group
-
 theorem false_of_mem_fivePart {Q : Type} [Group Q] [Finite Q] {M : Subgroup G} [Finite G] {x z : G}
     (N : Subgroup G) (hX1N : M ⊓ centralizer ({x} : Set G) ≤ N) (Φ : N →* Q)
     (_hΦ : Function.Surjective Φ) (S : Subgroup Q) [S.Normal] [IsSimpleGroup S]
@@ -74,7 +70,7 @@ theorem false_of_mem_fivePart {Q : Type} [Group Q] [Finite Q] {M : Subgroup G} [
     refine ⟨M.mul_mem (M.mul_mem hg.1 hh.1) (M.inv_mem hg.1), ?_⟩
     have hg' : g * x = x * g := mem_centralizer_singleton_iff.mp hg.2
     have hh' : h * x = x * h := mem_centralizer_singleton_iff.mp hh.2
-    have hgi := comm_inv_of_comm' hg'
+    have hgi := inv_comm_of_comm hg'
     refine mem_centralizer_singleton_iff.mpr ?_
     calc g * h * g⁻¹ * x = g * h * (g⁻¹ * x) := by group
       _ = g * h * (x * g⁻¹) := by rw [hgi]

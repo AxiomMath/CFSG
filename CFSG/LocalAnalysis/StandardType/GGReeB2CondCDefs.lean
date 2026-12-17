@@ -48,3 +48,9 @@ namespace CFSG.StandardType.ReeB2Fixed
     ∃ t : Fin e → Bool, Slots e A t (digits e (S e B + ∑ p ∈ A, term e (t p) p))
 
 end CFSG.StandardType.ReeB2Fixed
+
+end
+
+namespace CFSG.StandardType.ReeB2Fixed
+
+end CFSG.StandardType.ReeB2Fixed

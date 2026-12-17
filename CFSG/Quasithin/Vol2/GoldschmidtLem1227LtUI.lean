@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtSL
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,22 +16,13 @@ open Matrix Module CFSG.LocalAnalysis.ComponentInitial
 
 namespace SL
 
-theorem units_zmod_two_eq_one : ∀ u : (ZMod 2)ˣ, (u : ZMod 2) = 1 := by
-  decide
-
-theorem ringEquiv_zmod_two_eq_one (σ : ZMod 2 ≃+* ZMod 2) : σ = 1 := by
-  ext x
-  rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) x with rfl | rfl
-  · simp
-  · simp
-
 theorem inner_of_stabilizer {n d : ℕ} (hn : 3 ≤ n) (hd1 : 1 ≤ d) (hdn : d < n) (hd : n ≠ 2 * d)
     (α : MulAut (SpecialLinearGroup (Fin n) (ZMod 2)))
     (hα : (stabilizer (flagSpace n (ZMod 2) d)).map (α : _ →* _) =
       stabilizer (flagSpace n (ZMod 2) d)) :
     ∃ A : SpecialLinearGroup (Fin n) (ZMod 2), ∀ x, α x = A * x * A⁻¹ := by
   classical
-  have hK : Nat.card (ZMod 2) = 2 := card_zmod_two
+  have hK : Nat.card (ZMod 2) = 2 := Sporadic.Co1Patterson.TwistNative.card_zmod_two
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinjp : Function.Injective (proj n (ZMod 2)) := by
     rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_eq_bot_of_card_two hK n]
@@ -44,13 +37,13 @@ theorem inner_of_stabilizer {n d : ℕ} (hn : 3 ≤ n) (hd1 : 1 ≤ d) (hdn : d 
     rfl
   obtain ⟨-, hgen⟩ := automorphism_generation (K := ZMod 2) (n := n) hn
   obtain ⟨A, σ, ε, hε, hαeq⟩ := hgen α'
-  rw [ringEquiv_zmod_two_eq_one σ, map_one, mul_one] at hαeq
+  rw [field_trivial σ, map_one, mul_one] at hαeq
   interval_cases ε
   ·
     rw [pow_zero, mul_one] at hαeq
     have hdet : (A : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
       rw [← Matrix.GeneralLinearGroup.val_det_apply]
-      exact units_zmod_two_eq_one _
+      exact MS93.OffV.zmod_two_units _
     let g : SpecialLinearGroup (Fin n) (ZMod 2) := ⟨(A : Matrix (Fin n) (Fin n) (ZMod 2)), hdet⟩
     have hg : SpecialLinearGroup.toGL g = A := Units.ext rfl
     refine ⟨g, fun x => ?_⟩

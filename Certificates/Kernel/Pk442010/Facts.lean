@@ -73,7 +73,7 @@ theorem rho_facts (hc : ∀ i < CP.N, PR (CP.T i) (c i)) (hcC : ∀ i < CP.N, c 
     intro A
     obtain ⟨i, hi, e⟩ := code_mem A
     obtain ⟨m, hm, em⟩ := memRK_spec rho.2.2.1 i hi
-    have h1 : c m = rc (csAt csW i) := prep_unique (hc m hm) (by rw [em]; exact prep_rR i hi)
+    have h1 : c m = rc (csAt csW i) := Suz27216.suzPrep_eq (hc m hm) (by rw [em]; exact prep_rR i hi)
     change rc (code A) ∈ pkC
     rw [← e, ← h1]
     exact hcC m hm
@@ -91,7 +91,7 @@ theorem rho_facts (hc : ∀ i < CP.N, PR (CP.T i) (c i)) (hcC : ∀ i < CP.N, c 
     refine ⟨A, ?_⟩
     change rc (code A) = _
     rw [hA]
-    exact prep_unique (prep_rR i hi) (by rw [e]; exact htA)
+    exact Suz27216.suzPrep_eq (prep_rR i hi) (by rw [e]; exact htA)
 
 theorem subQ_facts (hc : ∀ i < CP.N, PR (CP.T i) (c i)) (hcC : ∀ i < CP.N, c i ∈ pkC)
     {Q : ℕ → ℕ} {L : List P45} (hL : L.length = 8) (hQ : ∀ j < 8, PR (Q j) (L.getD j 1))
@@ -100,10 +100,10 @@ theorem subQ_facts (hc : ∀ i < CP.N, PR (CP.T i) (c i)) (hcC : ∀ i < CP.N, c
       Certificates.P43Twin.tA () ∈ L := by
   obtain ⟨h1, ⟨j1, hj1, e1⟩, ⟨jt, hjt, et⟩, h4, h5⟩ := subK_spec h hQ
   refine ⟨⟨fun q hq => ?_, (mem8 hL).2 ⟨j1, hj1, e1⟩, fun a ha b hb => ?_, fun a ha => ?_⟩,
-    (mem8 hL).2 ⟨jt, hjt, prep_unique (hQ jt hjt) (by rw [et]; exact htA)⟩⟩
+    (mem8 hL).2 ⟨jt, hjt, Suz27216.suzPrep_eq (hQ jt hjt) (by rw [et]; exact htA)⟩⟩
   · obtain ⟨j, hj, rfl⟩ := (mem8 hL).1 hq
     obtain ⟨m, hm, em⟩ := h1 j hj
-    have e : c m = L.getD j 1 := prep_unique (hc m hm) (by rw [em]; exact hQ j hj)
+    have e : c m = L.getD j 1 := Suz27216.suzPrep_eq (hc m hm) (by rw [em]; exact hQ j hj)
     rw [← e]
     exact hcC m hm
   · obtain ⟨j, hj, rfl⟩ := (mem8 hL).1 ha
@@ -137,7 +137,7 @@ theorem cent_facts (hc : ∀ i < CP.N, PR (CP.T i) (c i))
 theorem memG_fact (hc : ∀ i < CP.N, PR (CP.T i) (c i)) (hcC : ∀ i < CP.N, c i ∈ pkC) :
     g0 () ∈ pkC := by
   obtain ⟨m, hm, em⟩ := memK_spec comm.2.1
-  have e : c m = g0 () := prep_unique (hc m hm) (by rw [em]; exact hg0)
+  have e : c m = g0 () := Suz27216.suzPrep_eq (hc m hm) (by rw [em]; exact hg0)
   rw [← e]
   exact hcC m hm
 

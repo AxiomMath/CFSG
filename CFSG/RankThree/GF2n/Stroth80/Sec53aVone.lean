@@ -106,7 +106,7 @@ theorem Ctx.card_vone_of_finrank (hc : Ctx M Q Z B) {n m : ℕ} {t : G} (hs : Se
   have : FiniteDimensional K M₀.E := M₀.fin
   have hTfin : FiniteDimensional K ↥T := FiniteDimensional.finiteDimensional_submodule T
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hq2 : 2 ≤ Nat.card Z := by have := hc.hyp.q4; omega
   have hK2 : 2 ≤ Nat.card K := by rw [hD.card]; exact hq2
   have hVcard : Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) :=
@@ -179,7 +179,7 @@ theorem card_Vt_inf_QB_sp (h34 : Stroth34Statement) (_hRoot : Stroth310RootState
   obtain ⟨nn, γ₂, M₀₂, hD₂, θ, hθ, u, hu0, hBiff, hW⟩ :=
     Ctx.sp_perp_data h34 hc hs hnotQB hK hm φ hφ hker ψ hψ
   set V := Vt M (LB M Q B) B Z t with hVdef
-  have hZW0 : Z ≤ V ⊓ QB B := le_inf sec39_Z_le_Vt hc.Z_le_QB.1
+  have hZW0 : Z ≤ V ⊓ QB B := le_inf aux_Z_le_Vt hc.Z_le_QB.1
   have hcard := card_eq_of_secVec (Z := Z) ψ hZW0 inf_le_left
     {x : Fin m ⊕ Fin m → K | spForm m K x u = 0} (fun x => hW x)
   have hform : ∀ x y : Fin m ⊕ Fin m → K,
@@ -208,7 +208,7 @@ theorem card_Vt_inf_QB_sp_conj (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   have hVtN : r ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
     hc.Rt_normalizes_Vt hs.mem hr
   have hconjV : conjSubgroup r (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr hVtN
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hVtN
   have hEq : Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B) =
       conjSubgroup r (Vt M (LB M Q B) B Z t ⊓ QB B) := by
     calc Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B)
@@ -217,7 +217,7 @@ theorem card_Vt_inf_QB_sp_conj (h34 : Stroth34Statement) (hRoot : Stroth310RootS
           congrArg (fun z => z ⊓ conjSubgroup r (QB B)) hconjV.symm
       _ = conjSubgroup r (Vt M (LB M Q B) B Z t ⊓ QB B) :=
           (conjSubgroup_inf r (Vt M (LB M Q B) B Z t) (QB B)).symm
-  rw [hEq, card_conjSubgroup]
+  rw [hEq, natCard_conjSubgroup]
   exact card_Vt_inf_QB_sp h34 hRoot hc hs hm hV
 
 end SpQB
@@ -260,7 +260,7 @@ theorem Ctx.sp_perp_conj_W (hc : Ctx M Q Z B) {n m : ℕ} {t : G} (hs : Sec5Hyp 
   have hVtN : r ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
     hc.Rt_normalizes_Vt hs.mem hr
   have hconjV : conjSubgroup r (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr hVtN
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hVtN
   have hEqC : Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B) =
       conjSubgroup r (Vt M (LB M Q B) B Z t ⊓ QB B) := by
     calc Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B)
@@ -480,7 +480,7 @@ theorem Ctx.finrank_inf_imgQInfQB_of_card
   have : FiniteDimensional K M₀.E := M₀.fin
   have hTfin : FiniteDimensional K ↥T := FiniteDimensional.finiteDimensional_submodule T
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZQB : Z ≤ QB X := hcX.Z_le_QB.1
   have hq2 : 2 ≤ Nat.card Z := by have := hc.hyp.q4; omega
   have hK2 : 2 ≤ Nat.card K := by rw [hD.card]; exact hq2

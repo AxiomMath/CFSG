@@ -13,26 +13,6 @@ section Group
 
 variable {V : Type*} [Group V]
 
-theorem mem_zpowers_iff_of_sq {u x : V} (hu : u ^ 2 = 1) :
-    x ∈ Subgroup.zpowers u ↔ x = 1 ∨ x = u := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hk : u ^ k = u ^ (k % 2) := by
-      conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-      rw [zpow_add, zpow_mul, zpow_two, ← pow_two, hu, one_zpow, mul_one]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left; rw [hk, h, zpow_zero]
-    · right; rw [hk, h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
-theorem card_zpowers_of_sq {u : V} (hu : u ^ 2 = 1) (hu1 : u ≠ 1) :
-    Nat.card (Subgroup.zpowers u) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime hu hu1
-
 end Group
 
 variable {V : Type} [CommGroup V]

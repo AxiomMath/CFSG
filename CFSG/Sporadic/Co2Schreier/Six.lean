@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Schreier.SixCheck
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.SporSch.Co2M.Six
 
 public noncomputable section
 
@@ -28,7 +30,7 @@ structure SixFacts : Prop where
     colMul (witRec.wLocal.sixRows.getD i []) (p + 1)
 
 theorem sixFacts : SixFacts := by
-  have h := six_check
+  have h := CertificateChecks.KernelSporSch.Co2M.six_check
   simp only [sixCheck, Bool.and_eq_true, beq_iff_eq, allLt_iff, decide_eq_true_eq,
     and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := h
@@ -60,7 +62,7 @@ theorem sixPacked_get {k : ℕ} (hk : k < 6) :
 
 theorem sixVec_eq
     (k : Fin 6) : sixVec k = toVecD 22 sixPacked[(k : ℕ)]! := by
-  rw [sixVec, co2Vec_eq_toVecD (sixFacts.idx_lt k k.2), co2Vec_eq_toVecD sixFacts.anchor_lt,
+  rw [sixVec, CFSG.Sporadic.Co2Cert.co2Vec_eq (sixFacts.idx_lt k k.2), CFSG.Sporadic.Co2Cert.co2Vec_eq sixFacts.anchor_lt,
     sixPacked_get k.2, toVecD_xor]
 
 theorem sum_sixVec (m : ℕ) :
@@ -68,9 +70,6 @@ theorem sum_sixVec (m : ℕ) :
   rw [toVecD_xorBits, sixFacts.size, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [sixVec_eq]
-
-theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by
-  decide
 
 theorem sixVec_sum_eq_zero
     (g : Fin 6 → ZMod 2) (hg : ∑ i, g i • sixVec i = 0) :
@@ -83,7 +82,7 @@ theorem sixVec_sum_eq_zero
   have hsum : ∑ k : Fin 6, g k • sixVec k = ∑ k : Fin 6, (if m.testBit k then sixVec k else 0) := by
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [hbit k]
-    rcases zmod_two_cases (g k) with h | h <;> simp [h]
+    rcases zmod2_cases (g k) with h | h <;> simp [h]
   rw [hsum, sum_sixVec, ← toVecD_zero 22] at hg
   have h0 : xorBits sixPacked m = 0 :=
     toVecD_injective (xorBits_lt (fun k hk => sixFacts.lt k (sixFacts.size ▸ hk)) m)
@@ -97,7 +96,7 @@ theorem sixVec_sum_eq_zero
   intro k
   have := hbit k
   rw [hm0, Nat.zero_testBit] at this
-  rcases zmod_two_cases (g k) with h | h
+  rcases zmod2_cases (g k) with h | h
   · exact h
   · rw [h] at this
     exact absurd this (by decide)
@@ -171,7 +170,7 @@ theorem sixForm_nondegenerate :
     sixForm.Nondegenerate := by
   have h : sixGram.Nondegenerate := by
     rw [sixGram_eq]
-    exact Matrix.nondegenerate_of_det_ne_zero sixGramLit_det_ne_zero
+    exact Matrix.Nondegenerate.of_det_ne_zero sixGramLit_det_ne_zero
   exact (Matrix.nondegenerate_toBilin_iff sixBasis).2 h
 
 end CFSG.Sporadic.Co2Schreier

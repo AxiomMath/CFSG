@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartOne.S12K.Rigidity
 import CFSG.RankThree.PartTwo.Sec6.BThreeCensusOrders
 import CFSG.Sporadic.Ru
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -46,7 +47,7 @@ theorem three_dvd_card_of_alternating {n : ℕ} (hn : n ≤ 9) (hq : IsQuasisimp
   by_cases h4 : n ≤ 4
   · exfalso
     have hs := alternatingGroup.isSolvable (α := Fin n) (by rwa [Nat.card_fin])
-    exact Sec4.false_of_isQuasisimple_of_isSolvable hq
+    exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
       (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
   · rw [Nat.card_congr e.toEquiv]
     interval_cases n <;> rw [nat_card_alternatingGroup, Nat.card_fin] <;> decide
@@ -97,7 +98,7 @@ theorem three_dvd_card_or_suzukiModel
   · exact Or.inl (three_dvd_card_of_isSLThreeEpsAt Nat.prime_two hn hSL)
   · exact Or.inl (three_dvd_card_of_mulEquiv φ (three_dvd_card_projSL_five _))
   · refine Or.inl (three_dvd_card_of_mulEquiv φ ?_)
-    rw [Sec6.BThreeCensus.card_projSp_three_two]
+    rw [PGLModel.card_projSp_three_two]
     norm_num
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact Or.inl (three_dvd_card_of_mulEquiv φ (three_dvd_card_projSU_five 2 2))

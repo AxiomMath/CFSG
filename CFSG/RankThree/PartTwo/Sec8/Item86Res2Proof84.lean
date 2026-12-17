@@ -121,7 +121,7 @@ theorem kinds_of_partner (h418 : Item418Theta) (hF : KF84FieldStd) {A : Subgroup
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
   have hKX : K ≤ X := hrel.2.2.2.1
   have hKc : K ≤ Subgroup.centralizer ({c} : Set G) :=
-    (Item87Proof.residual_le _).trans (inf_le_left.trans hLc)
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc)
   have hK' : K ∈ thetaComponentsIn (X ⊓ Subgroup.centralizer {c}) := by
     obtain ⟨-, hK''⟩ := mem_thetaComponentsIn_iff.mp hKmem
     refine mem_thetaComponentsIn_iff.mpr ⟨le_inf hKX hKc, ?_⟩
@@ -147,7 +147,7 @@ theorem pairRel_symm_of_partner {A : Subgroup G} {c : G} {L : Subgroup G} {a d :
   obtain ⟨hKb, -, -⟩ := Item87Proof.residual_of_isGammaIndex hX hcΓ
   set Ke := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hKedef
   set Kb := inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) with hKbdef
-  have hKeL : Ke ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKeL : Ke ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKeKb : Ke ≤ Kb :=
     KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
       (le_inf hrel.2.2.2.1 (hKeL.trans hLc))
@@ -246,7 +246,7 @@ theorem pair86Center_ofU (h45 : Sec4.Item4_5) (h84 : Pair84PartnerU) (hKB : KF83
     rwa [hLbd] at h1
   have hKL : K ≤ L := (Subgroup.map_subtype_le _).trans inf_le_left
   have hKM : K ≤ inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) :=
-    KFacts.le_inSubgroup_perfectResidual (isPerfect_inSubgroup_perfectResidual' _)
+    KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
       (le_inf hKX (hKL.trans hcL))
   have hL2 := projSL_of_isGammaIndex_of_isUnitaryTwo hcγ hXm
   have hKL2 : Nonempty (imageModTheta L K ≃* projSL 2 (GaloisField 2 (3 * n))) := by
@@ -478,7 +478,7 @@ theorem choice86Var_of_narrowU (h84 : Pair84PartnerU) (h85 : Pair85Exists)
             (Subgroup.map_subtype_le _).trans inf_le_left
           have hKM : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) ≤
               inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) :=
-            KFacts.le_inSubgroup_perfectResidual (isPerfect_inSubgroup_perfectResidual' _)
+            KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
               (le_inf hrel.2.2.2.1 (hKL.trans hcL))
           exact false_of_isoSUThree_le_projSL hKL hKM
             ((Subgroup.map_subtype_le _).trans inf_le_left) hd.odd hSU hL2

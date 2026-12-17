@@ -9,6 +9,8 @@ import CFSG.Certificates.Kernel.LocalQTCovPerm
 import CFSG.Certificates.Kernel.MonsterB.Co2MatSound
 import CFSG.Certificates.Kernel.LocalQTBaseWProved
 import CFSG.Certificates.Kernel.LocalQTTab2KSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -19,10 +21,6 @@ open CFSG.QuasithinUnique.Ch1.TitsCover CFSG.Sporadic.Schreier.Tits
 open CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.Raw.Orb CFSG.Monster.B.Co2.Native
 
 variable {S SI : Nat → Nat}
-
-theorem titsDerivedArrs_size : titsDerivedArrs.size = 13 := by
-  unfold titsDerivedArrs titsField1755
-  exact Array.size_ofFn
 
 private noncomputable def packedArrs (S : Nat → Nat) : Array (Array Nat) :=
   Array.ofFn (n := 13) fun j : Fin 13 => CFSG.KS.Raw.unpack 1755 11 (S j)
@@ -39,10 +37,10 @@ private theorem packedArrs_get {j : Nat} (hj : j < 13) :
 private theorem titsDerivedArrs_eq (hS : ∀ j < 13, titsDerivedArrs[j]! = CFSG.KS.Raw.unpack 1755 11 (S j)) :
     titsDerivedArrs = packedArrs S := by
   apply Array.ext
-  · rw [titsDerivedArrs_size, packedArrs_size]
+  · rw [CFSG.Sporadic.Schreier.Tits.titsDerivedArrs_size, packedArrs_size]
   · intro i h1 h2
     rw [← getElem!_pos titsDerivedArrs i h1, ← getElem!_pos (packedArrs S) i h2,
-      hS i (by rwa [titsDerivedArrs_size] at h1), packedArrs_get (by simpa [packedArrs] using h2)]
+      hS i (by rwa [CFSG.Sporadic.Schreier.Tits.titsDerivedArrs_size] at h1), packedArrs_get (by simpa [packedArrs] using h2)]
 
 theorem wordArr_eq_unpack {S SI : Nat → Nat}
     (hS : ∀ j < 13, titsDerivedArrs[j]! = CFSG.KS.Raw.unpack 1755 11 (S j))
@@ -320,12 +318,12 @@ private theorem parGo_spec (WR : List (List (List Nat))) (P : List Nat) :
               (List.append (getRG WR p []) [lastK (getRG WR v [])]) (getRG WR v []))
               (ih (Nat.succ v))))) (p :: P') v = _
       rfl
-    rw [hstep, CFSG.KS.PF.strictB_eqP, andB_eq', Bool.and_eq_true, Nat.blt_eq] at hv
+    rw [hstep, CFSG.KS.PF.strictB_eqP, Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq] at hv
     obtain ⟨hpv, hv⟩ := hv
-    rw [andB_eq', Bool.and_eq_true] at hv
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at hv
     obtain ⟨hbeq, hv⟩ := hv
     rw [notB_eq', Bool.not_eq_true'] at hbeq
-    rw [andB_eq', Bool.and_eq_true] at hv
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at hv
     obtain ⟨heq, hrest⟩ := hv
     rcases k with _ | k
     · refine ⟨by simpa [getK_getD] using hpv, ?_, ?_⟩
@@ -350,7 +348,7 @@ theorem parOK_spec {WR : List (List (List Nat))} {nV : Nat} {P : List Nat}
     P.length + 1 = nV ∧ ∀ v, 0 < v → v < nV →
       getK P (v - 1) 0 < v ∧ getRG WR v [] ≠ [] ∧
         getRG WR (getK P (v - 1) 0) [] ++ [lastK (getRG WR v [])] = getRG WR v [] := by
-  rw [parOK_eq, andB_eq', Bool.and_eq_true, Nat.beq_eq, CFSG.KC.LQT.Cov.Parse.lenK_length] at h
+  rw [parOK_eq, Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.beq_eq, CFSG.KC.LQT.Cov.Parse.lenK_length] at h
   obtain ⟨hnV, hgo⟩ := h
   refine ⟨hnV, ?_⟩
   intro v hv hvn
@@ -435,7 +433,7 @@ theorem buildE_unpack (d : CT) (X : List Nat) (XA : Fin 2 → Array Nat) (P : Li
     intro hv
     by_cases hv0 : v = 0
     · subst hv0
-      rw [hE0, CFSG.KC.LQT.Cov.T.unpack_pidn (by norm_num) (by norm_num), hz, elaOf_nil]
+      rw [hE0, SporSch.unpack_pidn₀ (by norm_num) (by norm_num), hz, elaOf_nil]
     · have hpv : 0 < v := Nat.pos_of_ne_zero hv0
       obtain ⟨hparlt, hne, hwordeq⟩ := hpar' v hpv (by omega)
       have hmem : d.words.getD v [] ∈ d.words := buildE_word_mem hwords hv
@@ -541,9 +539,9 @@ private theorem goodT_step_prod_true
     simpa [getRG_rowsG] using ht
   rw [hcond] at hprodRaw
   simp at hprodRaw
-  rw [andB_eq', Bool.and_eq_true, notB_eq', Bool.not_eq_true'] at hcond
+  rw [Misc.E6Std.andB_eq', Bool.and_eq_true, notB_eq', Bool.not_eq_true'] at hcond
   obtain ⟨ht0, hcond⟩ := hcond
-  rw [andB_eq', Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at hcond
+  rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at hcond
   obtain ⟨hpar, hlast⟩ := hcond
   have ht0' : d.tgt.getD (2 * v + i) d.nV ≠ 0 := by
     intro h0
@@ -633,7 +631,7 @@ private theorem goodT_step_check_aux
     by rw [hbA]; simpa [getRG_rowsG] using hb, ?_, ?_⟩
   · rw [htA, hleft, hright, hprodU, CFSG.KS.Raw.eqA_self]
   · rw [hbA, ← hbd, show (ofCT d).tgtA = d.tgt.toArray from rfl,
-      CFSG.KC.LQT.Cov.Perm.arr_get]
+      arr_get]
     exact hback
 
 private theorem goodT_step_check
@@ -669,9 +667,9 @@ private theorem goodT_step_check
   obtain ⟨htidx, htd⟩ := CFSG.KC.LQT.Cov.Perm.getD_dflt htlt
   obtain ⟨hbidx, hbd⟩ := CFSG.KC.LQT.Cov.Perm.getD_dflt hblt
   have htA : (ofCT d).tgtA[2 * v + (i : Nat)]! = d.tgt.getD (2 * v + i) d.nV := by
-    rw [show (ofCT d).tgtA = d.tgt.toArray from rfl, CFSG.KC.LQT.Cov.Perm.arr_get, ← htd]
+    rw [show (ofCT d).tgtA = d.tgt.toArray from rfl, arr_get, ← htd]
   have hbA : (ofCT d).backA[2 * v + (i : Nat)]! = d.back.getD (2 * v + i) d.nV := by
-    rw [show (ofCT d).backA = d.back.toArray from rfl, CFSG.KC.LQT.Cov.Perm.arr_get, ← hbd]
+    rw [show (ofCT d).backA = d.back.toArray from rfl, arr_get, ← hbd]
   have hleft : (ofCT d).elaTab[d.tgt.getD (2 * v + i) d.nV]! =
       CFSG.KS.Raw.unpack 1755 11 (E (d.tgt.getD (2 * v + i) d.nV)) := by
     rw [elaTab_get d htlt, ← hEunpack _ htlt]
@@ -709,7 +707,7 @@ private theorem goodT_distinct_step
     have hEuv : E u = E v := by
       apply CFSG.KS.PF.eq_of_fields (by norm_num) (hEcanon u hu) (hEcanon v hv)
       intro j hj
-      rw [← CFSG.KS.Raw.Orb.unpack_get hj, ← CFSG.KS.Raw.Orb.unpack_get hj]
+      rw [← SporSch.unpack_getT hj, ← SporSch.unpack_getT hj]
       exact hpoint j hj
     have hlenu : u < ((List.range d.nV).map E).length := by
       rw [List.length_map, List.length_range]; exact hu
@@ -806,16 +804,6 @@ theorem goodT_sound (d : CT) (E : Nat → Nat) (P : List Nat) (X : List Nat)
   · intro u hu v hv
     exact goodT_distinct_step (d := d) (E := E) hdist hEunpack hEcanon hu hv
 
-private theorem isInvA_unpack {n w p q : Nat}
-    (h : CFSG.KC.Enum.permOK n w (mask w) (n * w) p q = true) :
-    isInvA n (CFSG.KS.Raw.unpack n w p) (CFSG.KS.Raw.unpack n w q) = true := by
-  have hpr := (CFSG.KC.LQT.Cov.T.perm_facts h).1
-  rw [isInvA]
-  rw [CFSG.Monster.B.Co2.allLt_iff]
-  intro i hi
-  rw [CFSG.KS.Raw.Orb.unpack_get hi, CFSG.KS.Raw.Orb.unpack_get (hpr i hi).1]
-  simp [hpr i hi]
-
 private structure BlkTStep (d : CT) (E : Nat → Nat)
     (bl : List Int × List Nat × List Nat × List (List (Nat × Bool))) (Ga Gi : Nat) (j : Nat) : Prop where
   ht : (getK bl.2.1 j d.nV).blt d.nV = true
@@ -834,9 +822,9 @@ private theorem blkT_step_bounds {d : CT} {E : Nat → Nat}
   obtain ⟨hai, had⟩ := CFSG.KC.LQT.Cov.Perm.getD_dflt ha'
   obtain ⟨hbi, hbd⟩ := CFSG.KC.LQT.Cov.Perm.getD_dflt hb'
   have hva : bl.2.1[j]! = bl.2.1.getD j d.nV := by
-    rw [CFSG.KC.LQT.Cov.Perm.list_get, had]
+    rw [list_get, had]
   have hvb : bl.2.2.1[j]! = bl.2.2.1.getD j d.nV := by
-    rw [CFSG.KC.LQT.Cov.Perm.list_get, hbd]
+    rw [list_get, hbd]
   exact ⟨by rw [hva]; exact ha', by rw [hvb]; exact hb'⟩
 
 private theorem blkT_step_prod {d : CT} {E : Nat → Nat}
@@ -885,9 +873,9 @@ private theorem blkT_step_eq {d : CT} {E : Nat → Nat} {_S _SI : Nat → Nat}
   obtain ⟨hai, had⟩ := CFSG.KC.LQT.Cov.Perm.getD_dflt ha'
   obtain ⟨hbi, hbd⟩ := CFSG.KC.LQT.Cov.Perm.getD_dflt hb'
   have hva : bl.2.1[j]! = bl.2.1.getD j d.nV := by
-    rw [CFSG.KC.LQT.Cov.Perm.list_get, had]
+    rw [list_get, had]
   have hvb : bl.2.2.1[j]! = bl.2.2.1.getD j d.nV := by
-    rw [CFSG.KC.LQT.Cov.Perm.list_get, hbd]
+    rw [list_get, hbd]
   have hleft : (ofCT d).elaTab[bl.2.1[j]!]! =
       CFSG.KS.Raw.unpack 1755 11 (E (bl.2.1.getD j d.nV)) := by
     rw [hva, elaTab_get d ha', hEunpack _ ha']
@@ -950,7 +938,7 @@ theorem blkT_sound (d : CT) (E : Nat → Nat) (_P : List Nat)
     and_assoc]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact CFSG.KS.Prim.lettersK_sound hl
-  · simpa [hGa, hGi] using isInvA_unpack hperm'
+  · simpa [hGa, hGi] using Orb.isInvA_unpack hperm'
   · simpa [blk, CFSG.KC.LQT.Cov.Parse.lenK_length] using Nat.beq_eq.mp hlen
   · simpa [blk, CFSG.KC.LQT.Cov.Parse.lenK_length] using Nat.ble_eq.mp h32
   · intro j hj

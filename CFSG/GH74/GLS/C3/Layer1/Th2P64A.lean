@@ -34,18 +34,6 @@ section Stage
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_CxK_self' {t : G} {J : Subgroup G} (hJC : J ≤ centralizer ({t} : Set G)) :
-    t ∈ CxK t J := by
-  refine ⟨mem_centralizer_singleton_iff.2 rfl,
-    C3.Layer1.Back.mem_centralizerSection_of_centralizes ?_ ?_⟩
-  · intro k hk
-    exact (mem_centralizer_singleton_iff.1 (hJC hk)).symm
-  · unfold pPrimeCoreOf
-    intro z hz
-    obtain ⟨z', -, rfl⟩ := hz
-    exact z'.2
-
-omit [Finite G] in
 theorem a7_rigid_rtg_of_step (hstep : A7StepClosure G) {p q : G × Subgroup G}
     (h : Relation.ReflTransGen (fun a b : G × Subgroup G => PumpUpLT 2 a.1 a.2 b.1 b.2) p q)
     (hA : Nonempty (kBar p.2 ≃* alternatingGroup (Fin 7))) :
@@ -85,7 +73,7 @@ theorem prop51a_A7_of
     intro u L hL
     have hz : IsPGroup 2 ↥(zpowers u) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hL.1]; norm_num)
-    have hzle : zpowers u ≤ CxK u L := zpowers_le.2 (mem_CxK_self' hL.2.1)
+    have hzle : zpowers u ≤ CxK u L := zpowers_le.2 (Generic.BProg.mem_CxK_self hL.2.1)
     refine ⟨?_, ?_⟩
     · have := C3.Layer1.Back.pRank_mono' hzle
       rwa [Th2.pRank_zpowers_of_orderOf_two hL.1] at this

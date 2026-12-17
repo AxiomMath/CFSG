@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.SubConfigArith
 public import CFSG.Open.Defs
 import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -41,14 +43,14 @@ theorem two_part_eq_of_ordD_eq_ordD {f g m m' : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ 
     f * (m * (m - 1)) = g * (m' * (m' - 1)) := by
   obtain ⟨r, hr, hr'⟩ := (Orders.profile_ordD hm hf).two
   obtain ⟨s, hs, hs'⟩ := (Orders.profile_ordD hm' hg).two
-  exact Orders.eq_of_two_pow_mul_odd hr hs (hr'.symm.trans (h.trans hs'))
+  exact eq_of_pow_mul_odd hr hs (hr'.symm.trans (h.trans hs'))
 
 theorem two_part_eq_of_ordD_eq_ordTwistedD {f g m m' : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g)
     (hm : 1 ≤ m) (hm' : 1 ≤ m') (h : ordD m (2 ^ f) = ordTwistedD m' (2 ^ g)) :
     f * (m * (m - 1)) = g * (m' * (m' - 1)) := by
   obtain ⟨r, hr, hr'⟩ := (Orders.profile_ordD hm hf).two
   obtain ⟨s, hs, hs'⟩ := (Orders.profile_ordTwistedD hm' hg).two
-  exact Orders.eq_of_two_pow_mul_odd hr hs (hr'.symm.trans (h.trans hs'))
+  exact eq_of_pow_mul_odd hr hs (hr'.symm.trans (h.trans hs'))
 
 theorem le_of_ordD_dvd_SL2 {f g m : ℕ} (hf : 1 ≤ f) (hm : 1 ≤ m) (hg : 1 ≤ g)
     (h : ordD m (2 ^ f) ∣ 2 ^ g * ((2 ^ g) ^ 2 - 1)) : f * (m * (m - 1)) ≤ g := by
@@ -63,7 +65,7 @@ private theorem ppd_dvd_ordD_of {r k f m i : ℕ} (hr : IsPrimitivePrimeDivisor 
     r ∣ ordD m (2 ^ f) := by
   rw [ordD, Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr (Orders.odd_pow_sub_one hf hm)),
     Nat.div_one]
-  exact dvd_mul_of_dvd_right (((Orders.PrimDiv.dvd_pow_sub_one_iff hr hk f _).mpr hki).trans
+  exact dvd_mul_of_dvd_right (((SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hr hk f _).mpr hki).trans
     (Finset.dvd_prod_of_mem (fun l => (2 ^ f) ^ (2 * l) - 1) (Finset.mem_Icc.mpr ⟨hi1, him⟩))) _
 
 private theorem two_part_of_ordD_mul_eq {f g m n : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g) (hm : 1 ≤ m)
@@ -71,7 +73,7 @@ private theorem two_part_of_ordD_mul_eq {f g m n : ℕ} (hf : 1 ≤ f) (hg : 1 �
     f * (m * (m - 1)) = g * (n * (n - 1) / 2) := by
   obtain ⟨r, hr, hN⟩ := (Orders.profile_ordD hm hf).two
   obtain ⟨s, hs, hS⟩ := prod_GL_two_part (n := n) hg
-  refine Orders.eq_of_two_pow_mul_odd (hr.mul (Orders.odd_two_pow_sub_one hg)) hs ?_
+  refine eq_of_pow_mul_odd (hr.mul (Orders.odd_two_pow_sub_one hg)) hs ?_
   rw [← mul_assoc, ← hN, hP, hS]
 
 private theorem exists_dvd_of_ordD_mul_eq {f g m n i : ℕ} (hf : 1 ≤ f) (hm : 1 ≤ m)

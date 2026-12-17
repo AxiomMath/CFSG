@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3PlaneCount
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -113,12 +114,6 @@ theorem false_of_three_lines (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : The
   · exact isLargeObstruction_of_mem_zpowers hLb h hy1
   · exact isLargeObstruction_of_mem_zpowers hLc h hy1
 
-omit [Finite G] in
-theorem eq_one_of_mul_self_eq_one_of_pow_three {t : G} (h2 : t * t = 1) (h3 : t ^ 3 = 1) :
-    t = 1 := by
-  calc t = t ^ 3 := by rw [pow_three, h2, mul_one]
-    _ = 1 := h3
-
 theorem plane_zpowers_sup {x k : G} (hx3 : x ^ 3 = 1) (hk1 : k ≠ 1) (hk3 : k ^ 3 = 1)
     (hxk : x ∉ zpowers k) (hkx : k * x = x * k) :
     IsElemAbelian 3 (zpowers k ⊔ zpowers x) ∧ Nat.card ↥(zpowers k ⊔ zpowers x) = 3 ^ 2 := by
@@ -127,8 +122,8 @@ theorem plane_zpowers_sup {x k : G} (hx3 : x ^ 3 = 1) (hk1 : k ≠ 1) (hk3 : k ^
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp he
     exact (Commute.zpow_left (show Commute k x from hkx) j).eq
   refine ⟨CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hk3)
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) (fun e he => by
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hk3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) (fun e he => by
         rw [mem_centralizer_iff]
         intro a ha
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp ha
@@ -199,7 +194,7 @@ theorem false_of_mixed_pair (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
       have h2 : t * t = 1 := by
         calc t * t = t * t⁻¹ := by rw [h1]
           _ = 1 := mul_inv_cancel t
-      exact ht1 (eq_one_of_mul_self_eq_one_of_pow_three h2 (hDel.2 t htD))
+      exact ht1 (eq_one_of_mul_self_of_pow_three h2 (hDel.2 t htD))
     ·
       have h1 : t⁻¹ * c = t⁻¹ * c⁻¹ := by
         rw [h, mul_inv_rev]
@@ -208,7 +203,7 @@ theorem false_of_mixed_pair (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
       have h3 : c * c = 1 := by
         calc c * c = c * c⁻¹ := by rw [← h2]
           _ = 1 := mul_inv_cancel c
-      exact hc1 (eq_one_of_mul_self_eq_one_of_pow_three h3 (hDel.2 c hcD))
+      exact hc1 (eq_one_of_mul_self_of_pow_three h3 (hDel.2 c hcD))
   refine false_of_three_lines hS hU0 hD1 K1 K2 K3 K4 hno hKM hKA hL hA1 hA3 hE1 hE3 hp hM hDM
     hDel hDc (a := x) (b := t * c) (c := t⁻¹ * c) (Subgroup.mem_sup_right (mem_zpowers x)) hyD
     hy'D hx1 hyLO.2.1 hy'1 (zpowers_ne_of_not_mem hyx) (zpowers_ne_of_not_mem hxy')

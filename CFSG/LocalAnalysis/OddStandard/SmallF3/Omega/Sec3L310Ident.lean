@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Layer
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PocketLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,9 +23,9 @@ theorem le_conjugate_of_isComponentIn [Finite G] (h36 : Asc82Lemma36) {t : G} {L
   have hnorm := conjugate_eq_self_of_lemma36 h36 hS
   have hJ1 : IsComponentIn J (centralizer ({t} : Set G) ⊓ centralizer ({g⁻¹ * t * g} : Set G)) :=
     hJ.of_normal_inf_centralizer hS.component.le hnorm
-  rw [← centralizer_pair_eq_inf] at hJ1
+  rw [← l5_centralizer_pair] at hJ1
   have ht2 := hS.involution
-  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [orderOf_conjugate_eq]; exact ht2
+  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [GF2Type.CenterFour.orderOf_conj_eq']; exact ht2
   obtain ⟨M, hM, hJM⟩ := hS.lBalance t (g⁻¹ * t * g) ht2 hs2 hst.symm J hJ1
   have hMF : InFStar M := hS.a2 t (g⁻¹ * t * g) ht2 hs2 hst.symm J M hJ1 hM hJM hJF
   have hML : M = CFSG.conjugate L g :=

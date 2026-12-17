@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c17A
 public import CFSG.Quasithin.EmptyFaithful.R3c16Act
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -240,7 +241,7 @@ theorem cl_case1_of_centralScalar {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
     intro hb0
     rw [hb0, Subgroup.card_bot] at h4₂
     omega
-  obtain ⟨z, hzV, hz1, hzc⟩ := exists_central_of_normal (K1.isSylowTwoOf_top_iff.mp hTsyl).1
+  obtain ⟨z, hzV, hz1, hzc⟩ := exists_ne_one_mem_center (K1.isSylowTwoOf_top_iff.mp hTsyl).1
     hVT₂ hV₂ne hTN₂
   have hy₁N : QuotientGroup.mk' (Subgroup.center ↥L) (⟨y₁, hy₁L⟩ : ↥L) ∈
       Subgroup.normalizer (((V₁.subgroupOf L).map (QuotientGroup.mk' (Subgroup.center ↥L)) :

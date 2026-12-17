@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC42a
 public import CFSG.Quasithin.H13.L32AC42c
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,12 +21,6 @@ structure Top42 (T L V H K I : Subgroup G) : Prop extends Hyp42 T L V H K where
   hKI : ¬ ⁅conjClosure V H, K⁆ ≤ I
   hmax : ∀ J : Subgroup G, I ≤ J → J ≤ conjClosure V H → H ≤ Subgroup.normalizer (J : Set G) →
     ¬ ⁅conjClosure V H, K⁆ ≤ J → J = I
-
-omit [Finite G] in
-theorem comm_mem_commutator {U K : Subgroup G} {k u : G} (hk : k ∈ K) (hu : u ∈ U) :
-    k * u * k⁻¹ * u⁻¹ ∈ ⁅U, K⁆ := by
-  rw [Subgroup.commutator_comm]
-  exact Subgroup.commutator_mem_commutator hk hu
 
 theorem Hyp42.exists_top42 {K : Subgroup G} (C : Hyp42 T L V H K)
     (hF : HypF98 T V L (fsuV1 T V) V H) : ∃ I : Subgroup G, Top42 T L V H K I := by
@@ -52,7 +47,7 @@ theorem Hyp42.exists_top42 {K : Subgroup G} (C : Hyp42 T L V H K)
       apply Subtype.ext
       show ((φ y : ↥(modO2Image H K)) : ↥H ⧸ CFSG.pCore 2 ↥H) = 1
       rw [← hky]
-      exact (mk_pCore_eq_one_iff k).mpr (hKO hk)
+      exact (NF314pt.yo2_mk_one_iff k).mpr (hKO hk)
     rw [h1 a, h1 b]
   obtain ⟨I, hI⟩ := 𝒮.toFinite.exists_maximal ⟨_, hV₁⟩
   exact ⟨I, ⟨C, hF, hI.1.1, hI.1.2.1, hI.1.2.2.1, hI.1.2.2.2, fun J hIJ hJU hHJ hKJ =>
@@ -235,7 +230,7 @@ theorem le_sup (h5 : Lemma14_7_5) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
         (mem_modO2Image'.mpr ⟨⟨k, hkH⟩, hkK, rfl⟩)).symm
     obtain ⟨r, hr, hrk⟩ := mem_modO2Image'.mp hkb
     have h1 : ((r⁻¹ * ⟨k, hkH⟩ : ↥H) : G) ∈ pCoreOf 2 H := by
-      rw [← mk_pCore_eq_one_iff, map_mul, map_inv, hrk, inv_mul_cancel]
+      rw [← NF314pt.yo2_mk_one_iff, map_mul, map_inv, hrk, inv_mul_cancel]
     have := R₁.mul_mem hr (hOR h1)
     simpa using this
   have hKR : K ⊔ R₁ ≤ H := sup_le C.hKH hR₁H
@@ -257,7 +252,7 @@ theorem le_sup (h5 : Lemma14_7_5) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
       rw [e]
       exact Subgroup.mul_mem_sup h1 h2
   have hsylKT : IsSylowTwoOf T (K ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow le_sup_right
   have hsyl := A4.isSylowTwoOf_inf_normal hsylKT (sup_le_sup_left hR₁T K) hnorm
   have hTKR : T ⊓ (K ⊔ R₁) = R₁ := by
     refine le_antisymm (fun x hx => ?_) (le_inf hR₁T le_sup_right)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -26,14 +27,6 @@ private theorem isSolvable_of_card_dvd_180 {Q : Type*} [Group Q] [Finite Q]
     have : IsZGroup Q := IsZGroup.of_squarefree hsq
     infer_instance
 
-private theorem eq_bot_of_isPerfect_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {F : Subgroup G} (hF : Group.IsPerfect ↥F) (hp : IsPGroup p F) : F = ⊥ := by
-  by_contra hne
-  have : Nontrivial F := (Subgroup.nontrivial_iff_ne_bot F).2 hne
-  have := hF
-  have : Group.IsNilpotent F := hp.isNilpotent
-  exact Group.IsPerfect.not_isNilpotent F inferInstance
-
 private theorem le_of_isPerfect_of_isSolvable_quotient {G : Type*} [Group G] {F U N : Subgroup G}
     [(U.subgroupOf N).Normal] (hF : Group.IsPerfect ↥F) (hFN : F ≤ N)
     (hQ : Group.IsSolvable (↥N ⧸ U.subgroupOf N)) : F ≤ U := by
@@ -51,21 +44,6 @@ private theorem le_of_isPerfect_of_isSolvable_quotient {G : Type*} [Group G] {F 
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hmem
   exact (QuotientGroup.eq_one_iff (N := U.subgroupOf N) (⟨x, hFN hx⟩ : N)).1 h1
-
-private theorem six_le_index {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (hG : Nat.card G = 360) {H : Subgroup G} (hH : H ≠ ⊤) : 6 ≤ H.index := by
-  have hcore : H.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ H.normalCore_le)) hH
-  have hinj : Function.Injective (MulAction.toPermHom G (G ⧸ H)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hcore]
-  have h1 := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_perm, ← Subgroup.index_eq_card, hG] at h1
-  by_contra hlt
-  have h5 : H.index.factorial ≤ (5 : ℕ).factorial := Nat.factorial_le (by omega)
-  have h120 : (5 : ℕ).factorial = 120 := by decide
-  omega
 
 private theorem isSolvable_normalizer_quotient {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     (hG : Nat.card G = 360) {U : Subgroup G} (hU : IsPGroup 2 U) (hU1 : U ≠ ⊥) :
@@ -87,7 +65,7 @@ private theorem isSolvable_normalizer_quotient {G : Type*} [Group G] [Finite G] 
       have h3 : 3 ∣ 2 ^ a := ha ▸ (by norm_num : 3 ∣ 360)
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   have hN60 : Nat.card (Subgroup.normalizer (U : Set G)) ≤ 60 := by
-    have h6 := six_le_index hG hNtop
+    have h6 := six_le_index_of_card_eq_360 hG hNtop
     have hmul := Subgroup.card_mul_index (Subgroup.normalizer (U : Set G))
     rw [hG] at hmul
     nlinarith
@@ -111,7 +89,7 @@ theorem eq_bot_of_isPerfect_le_normalizer_A6 {F U : Subgroup (alternatingGroup (
   have hG : Nat.card (alternatingGroup (Fin 6)) = 360 := by
     rw [nat_card_alternatingGroup]
     simp [Nat.factorial]
-  exact eq_bot_of_isPerfect_of_isPGroup hF (hU.to_le (le_of_isPerfect_of_isSolvable_quotient hF hFU
+  exact Quasithin.SteinbergCC.eq_bot_of_isPerfect_of_isPGroup hF (hU.to_le (le_of_isPerfect_of_isSolvable_quotient hF hFU
     (isSolvable_normalizer_quotient hG hU hU1)))
 
 theorem eq_bot_of_isPerfect_le_normalizer_of_hom_A6 {X : Type*} [Group X] [Finite X]
@@ -128,7 +106,7 @@ theorem eq_bot_of_isPerfect_le_normalizer_of_hom_A6 {X : Type*} [Group X] [Finit
   have hFbar : F.map π = ⊥ :=
     eq_bot_of_isPerfect_le_normalizer_A6 (Group.IsPerfect.map π) (hU.map π) hUbar
       ((Subgroup.map_mono hFU).trans (Subgroup.le_normalizer_map π))
-  exact eq_bot_of_isPerfect_of_isPGroup hF (hker.to_le ((Subgroup.map_eq_bot_iff F).1 hFbar))
+  exact Quasithin.SteinbergCC.eq_bot_of_isPerfect_of_isPGroup hF (hker.to_le ((Subgroup.map_eq_bot_iff F).1 hFbar))
 
 theorem eq_bot_of_isPerfect_le_normalizer_tripleA6 {X : Type*} [Group X] [Finite X]
     (h : IsTripleCover X (alternatingGroup (Fin 6))) {F U : Subgroup X}

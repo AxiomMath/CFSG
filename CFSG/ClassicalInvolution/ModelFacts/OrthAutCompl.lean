@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutToral
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -181,24 +182,6 @@ section Eigenframe
 
 variable {i₀ i₁ : Fin m} (h01 : i₀ ≠ i₁) (s₀ t₀ : Bool)
 
-theorem exists_third (hm : 4 ≤ m) (i₀ i₁ i : Fin m) : ∃ k : Fin m, k ≠ i₀ ∧ k ≠ i₁ ∧ k ≠ i := by
-  classical
-  have hcard : 0 < (Finset.univ \ {i₀, i₁, i}).card := by
-    have h1 : (Finset.univ : Finset (Fin m)).card = m := by simp
-    have h2 : ({i₀, i₁, i} : Finset (Fin m)).card ≤ 3 := by
-      refine (Finset.card_insert_le _ _).trans ?_
-      have := (Finset.card_insert_le i₁ ({i} : Finset (Fin m)))
-      simp at this ⊢
-      omega
-    have h3 := Finset.card_sdiff_add_card_inter (Finset.univ : Finset (Fin m)) {i₀, i₁, i}
-    have h4 : ((Finset.univ : Finset (Fin m)) ∩ {i₀, i₁, i}).card ≤ 3 := by
-      refine (Finset.card_le_card (Finset.inter_subset_right)).trans h2
-    omega
-  obtain ⟨k, hk⟩ := Finset.card_pos.mp hcard
-  simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
-    true_and, not_or] at hk
-  exact ⟨k, hk.1, hk.2.1, hk.2.2⟩
-
 theorem polar_eq_zero_of_coords_eq_zero {x : V}
     (hx : (firstFrame Fr h01 s₀ t₀).coords x = 0) (r : Bool) :
     polar Q x (Fr.vec i₀ r) = 0 ∧ polar Q x (Fr.vec i₁ r) = 0 := by
@@ -262,7 +245,7 @@ theorem exists_eigenframe_compl (hm : 4 ≤ m) (h2 : (2 : F) ≠ 0)
   have v11 : Fr.vec i₁ t₀ = fr.incl !![0, -1; 0, 0] := by rw [hfr, incl_firstFrame]; simp
   have hmul : ∀ i, i ≠ i₀ → i ≠ i₁ → ∀ s, ∃ c : F, g (Fr.vec i s) = c • Fr.vec i s := by
     intro i hi0 hi1 s
-    obtain ⟨k, hk0, hk1, hki⟩ := exists_third hm i₀ i₁ i
+    obtain ⟨k, hk0, hk1, hki⟩ := exists_ne_three hm i₀ i₁ i
     exact exists_smul_vec_of_torus_pair Fr h2 g hg hu1 hu2 hki.symm hi0.symm hk0.symm
       (hI2 i k hki.symm hi0 hi1 hk0 hk1 false) (hI2 i k hki.symm hi0 hi1 hk0 hk1 true) s
   choose! ci hci using hmul
@@ -304,7 +287,7 @@ theorem exists_eigenframe_compl (hm : 4 ≤ m) (h2 : (2 : F) ≠ 0)
   have hBσ : sigmaLin (B : Matrix (Fin 2) (Fin 2) F) = (S : Matrix (Fin 2) (Fin 2) F) :=
     sigmaLin_sigmaLin _
   have hρ : ∀ Y, fr.swap.La B (fr.incl Y) = fr.incl (Y * (S : Matrix (Fin 2) (Fin 2) F)) :=
-    fun Y => by rw [swap_La_incl, hBσ]
+    fun Y => by rw [LieType.HighestRoot.swap_La_incl, hBσ]
   have hρ' : ∀ Y, (fr.swap.La B).symm (fr.incl Y) =
       fr.incl (Y * ((S⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)) := fun Y => by
     rw [LinearEquiv.symm_apply_eq, hρ, Matrix.mul_assoc, ← Matrix.SpecialLinearGroup.coe_mul,
@@ -386,7 +369,7 @@ theorem exists_eigenframe_compl (hm : 4 ≤ m) (h2 : (2 : F) ≠ 0)
     · by_cases ha1 : a = i₁
       · subst ha1
         exact (polar_eq_zero_of_coords_eq_zero Fr h01 s₀ t₀ hgc r).2
-      · obtain ⟨k, hk0, hk1, hka⟩ := exists_third hm i₀ i₁ a
+      · obtain ⟨k, hk0, hk1, hka⟩ := exists_ne_three hm i₀ i₁ a
         obtain ⟨η, hη, hcomm⟩ := hI2 a k hka.symm ha0 ha1 hk0 hk1 false
         have e := eta_eq_one_gen Fr h2 g hg hu2 hka.symm true false hη hcomm (Ne.symm ha0)
           (Ne.symm hk0)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF1514B.Geom
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 set_option linter.unusedSectionVars false
 
@@ -11,27 +12,6 @@ namespace CFSG.RankThree.PartOne.KF1514B
 
 open CFSG CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
   CFSG.ClassicalGroups.Orthogonal QuadraticMap CFSG.RankThree.OrthogonalInvolutions Module
-
-theorem mem_of_odd_orderOf_of_relIndex_two' {G : Type*} [Group G] {N H : Subgroup G}
-    (hidx : N.relIndex H = 2) {g : G} (hg : g ∈ H) (hodd : Odd (orderOf g)) : g ∈ N := by
-  have hN : (N.subgroupOf H).index = 2 := hidx
-  have : (N.subgroupOf H).Normal := Subgroup.normal_of_index_eq_two hN
-  set x : ↥H := ⟨g, hg⟩ with hx
-  have h2 : x ^ 2 ∈ N.subgroupOf H := by
-    have := Subgroup.pow_index_mem (N.subgroupOf H) x
-    rwa [hN] at this
-  obtain ⟨k, hk⟩ := hodd
-  have hord : orderOf x = 2 * k + 1 := by
-    rw [hx, Subgroup.orderOf_mk]
-    exact hk
-  have : x = (x ^ 2) ^ (k + 1) := by
-    have e : (x ^ 2) ^ (k + 1) = x ^ (2 * k + 1) * x := by
-      rw [← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ]
-    rw [e, ← hord, pow_orderOf_eq_one, one_mul]
-  have : x ∈ N.subgroupOf H := by
-    rw [this]
-    exact pow_mem h2 _
-  exact Subgroup.mem_subgroupOf.mp this
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K} [AnisoPair b c]
 
@@ -50,7 +30,7 @@ theorem odd_mem_G0 {g : Vt K ≃ₗ[K] Vt K}
     le_antisymm (CFSG.RankThree.PartOne.FieldFix.orthDerived_le_omegaGroup hQ)
       (CFSG.RankThree.PartOne.FieldFix.omegaGroup_le_orthDerived hQ hT)
   have hidx := relIndex_omegaGroup (quadTail 3 (minusTailForm K b c)) hQ
-  have := mem_of_odd_orderOf_of_relIndex_two' hidx hg hodd
+  have := mem_of_odd_of_relIndex_eq_two hidx hg hodd
   rw [← hΩ, hder] at this
   exact this
 

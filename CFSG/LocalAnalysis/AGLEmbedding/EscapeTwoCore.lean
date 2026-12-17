@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoLocalPair
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -9,24 +11,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.PreuniquenessRankFour.Helpers CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_not_mem_of_lt_of_isPGroup {p : ℕ} [Fact p.Prime]
-    {P Q : Subgroup G} (hQ : IsPGroup p Q) (hPQ : P < Q) :
-    ∃ x ∈ Q, x ∉ P ∧ x ∈ Subgroup.normalizer (P : Set G) := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : P.subgroupOf Q < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hPQ.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : Q) ∈ P.subgroupOf Q := by
-      rw [htop]
-      trivial
-    exact Subgroup.mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
-  refine ⟨y, y.2, fun h => hyP (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (Subgroup.normalizer (P : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hPQ.le]
-    exact hyN
-  exact Subgroup.mem_subgroupOf.mp hy
 
 theorem le_of_two_radical {M S X : Subgroup G} (hSM : S ≤ M)
     (hS : S = pCoreOf 2 (M ⊓ Subgroup.normalizer (S : Set G))) (hXM : X ≤ M)
@@ -42,7 +26,7 @@ theorem le_of_two_radical {M S X : Subgroup G} (hSM : S ≤ M)
     Subgroup.inf_normalizer_le_normalizer_sup X S ⟨hN hg, hg.2⟩
   by_contra hXS
   have hlt : S < X ⊔ S := lt_of_le_of_ne le_sup_right fun heq => hXS (heq ▸ le_sup_left)
-  obtain ⟨x, hxP, hxS, hxN⟩ := exists_mem_normalizer_not_mem_of_lt_of_isPGroup hP2 hlt
+  obtain ⟨x, hxP, hxS, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hP2 hlt
   have hxK : x ∈ K := ⟨sup_le hXM hSM hxP, hxN⟩
   have hPK : (X ⊔ S) ⊓ K ≤ S := by
     refine (normal_pGroup_le_pCoreOf 2 _ K inf_le_right ?_ (hP2.to_le inf_le_left)).trans

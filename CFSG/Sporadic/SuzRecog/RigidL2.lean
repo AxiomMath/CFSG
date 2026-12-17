@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SuzRecog.RigidL2Core
 public import CFSG.Sporadic.Co1Patterson.AmalgamTransfer
+public import CFSG.Shared.Sporadic.SuzOddCore.InvCentralizers
 
 public section
 
@@ -15,11 +16,9 @@ open Subgroup CFSG.ComponentClassification.AS81 CFSG.ComponentClassification.AS8
 
 local notation "C[" x "]" => Subgroup.centralizer ({x} : Set _)
 
-theorem invE_le_suzM : invE 1 ≤ suzM := fun _ hx => (invE_le_centM (by norm_num) hx).2
+@[expose] noncomputable def t1' : ↥suzM := ⟨suzInv 1, C1Model.invE_le_suzM SuzB0.suzInv_mem_invE⟩
 
-@[expose] noncomputable def t1' : ↥suzM := ⟨suzInv 1, invE_le_suzM SuzB0.suzInv_mem_invE⟩
-
-@[expose] noncomputable def wq : ↥suzM := ⟨qVec 1, invE_le_suzM (qVec_mem_invE 1)⟩
+@[expose] noncomputable def wq : ↥suzM := ⟨qVec 1, C1Model.invE_le_suzM (qVec_mem_invE 1)⟩
 
 theorem coe_t1' : ((t1' : ↥suzM) : Equiv.Perm (Fin 1782)) = suzInv 1 := rfl
 
@@ -33,13 +32,13 @@ theorem mem_invE_iff {x : ↥suzM} :
   exact ⟨mem_centralizer_singleton_iff.2 (congrArg Subtype.val h), x.2⟩
 
 theorem isoOn_conjM {c : ↥suzM} (hc : (c : Equiv.Perm (Fin 1782)) ∈ invE 1) :
-    IsoOn (fun x : ↥(invE 1) => c * Subgroup.inclusion invE_le_suzM x * c⁻¹) K0
+    IsoOn (fun x : ↥(invE 1) => c * Subgroup.inclusion C1Model.invE_le_suzM x * c⁻¹) K0
       (C[t1'] ⊓ C[c * wq * c⁻¹]) := by
   have hct : c * t1' = t1' * c := comm_t1' hc
   have hct' : c * t1' * c⁻¹ = t1' := by rw [hct, mul_inv_cancel_right]
-  have hxt : ∀ x : ↥(invE 1), Subgroup.inclusion invE_le_suzM x ∈ C[t1'] := fun x =>
+  have hxt : ∀ x : ↥(invE 1), Subgroup.inclusion C1Model.invE_le_suzM x ∈ C[t1'] := fun x =>
     mem_centralizer_singleton_iff.2 (comm_t1' x.2)
-  have hxw : ∀ x ∈ K0, Subgroup.inclusion invE_le_suzM x ∈ C[wq] := fun x hx =>
+  have hxw : ∀ x ∈ K0, Subgroup.inclusion C1Model.invE_le_suzM x ∈ C[wq] := fun x hx =>
     mem_centralizer_singleton_iff.2 (Subtype.ext (coe_mem_K0.1 hx))
   refine ⟨fun x hx => mem_inf.2 ⟨?_, (mem_cent_conj_iff c _ wq).1 (hxw x hx)⟩,
     fun x _ y _ => ?_, fun x _ y _ h => ?_, fun y hy => ?_⟩
@@ -60,7 +59,7 @@ theorem isoOn_conjM {c : ↥suzM} (hc : (c : Equiv.Perm (Fin 1782)) ∈ invE 1) 
       mem_invE_iff.2 (mem_centralizer_singleton_iff.1 hz1)
     refine ⟨⟨_, hzE⟩, coe_mem_K0.2 (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hz2)),
       ?_⟩
-    have e3 : Subgroup.inclusion invE_le_suzM ⟨_, hzE⟩ = c⁻¹ * y * c⁻¹⁻¹ := rfl
+    have e3 : Subgroup.inclusion C1Model.invE_le_suzM ⟨_, hzE⟩ = c⁻¹ * y * c⁻¹⁻¹ := rfl
     rw [e3]
     group
 
@@ -79,7 +78,7 @@ theorem autInnerModAt_of_conj {c : ↥suzM} (hc : (c : Equiv.Perm (Fin 1782)) �
   obtain ⟨j, hj, hjt, hjw⟩ : ∃ j : ↥(invE 1) → ↥suzM,
       IsoOn j K0 (C[t1'] ⊓ C[c * wq * c⁻¹]) ∧ j t1C = t1' ∧ j w0C = c * wq * c⁻¹ :=
     ⟨_, isoOn_conjM hc, by
-      have e : Subgroup.inclusion invE_le_suzM t1C = t1' := rfl
+      have e : Subgroup.inclusion C1Model.invE_le_suzM t1C = t1' := rfl
       rw [e, comm_t1' hc, mul_inv_cancel_right], rfl⟩
   have hE := isoOn_extFun ψ
   have hf : IsoOn (fun x => hj.inv (extFun ψ (j x))) K0 K0 := (hj.comp hE).comp hj.isoOn_inv

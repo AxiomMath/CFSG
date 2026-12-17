@@ -10,10 +10,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
 
 variable {G : Type} [Group G]
 
-theorem conjSet_one (S : Set G) : conjSet S 1 = S := by
-  ext x
-  simp only [conjSet, inv_one, one_mul, mul_one, Set.image_id']
-
 theorem conjSet_mul (S : Set G) (g h : G) : conjSet (conjSet S g) h = conjSet S (g * h) := by
   ext x
   constructor

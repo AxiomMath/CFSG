@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.Prop111Normal
 public import CFSG.GH74.Generic.BProg.B2.U0Gen
 public import CFSG.GH74.Generic.BProg.B1.Lift0
 public import CFSG.GH74.Generic.BProg.B2.Prop111Cover
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
 
 public section
 
@@ -146,14 +147,14 @@ theorem exists_four_group (hZ : CenterlessS345) (hs : Stage2Setup G x K A M P Q)
   obtain ⟨e₂⟩ := PumpCalc.kBar_equiv_bar hH
   let ε : ↥(PumpCalc.bar y Hy) ≃* (↥K ⧸ pPrimeCore 2 ↥K) := e₂.symm.trans e₁
   have hEHy : A ⊓ K ≤ Hy := Prop111Cover.inf_K_le_pumpup hs hyQ hΛ hΛHy
-  have hAC : A ≤ Cy := Prop111Cover.A_le_centralizer hs hyQ
+  have hAC : A ≤ Cy := SD.TwoA7.A_le_centralizer_u hs hyQ
   obtain ⟨-, hAel, hAcard, hcase⟩ := hs.src
   have hbar1 : ∀ e ∈ A, ∀ heC : e ∈ Cy, TwoThin.barMk ↥Cy ⟨e, heC⟩ = 1 → e = 1 := by
     intro e he heC h
     have hmem : (⟨e, heC⟩ : ↥Cy) ∈ pPrimeCore 2 ↥Cy := (QuotientGroup.eq_one_iff _).1 h
     obtain ⟨n, hn⟩ := hs.sylowP.isPGroup (⟨e, hs.A_le he⟩ : ↥P)
     have hn' : (⟨e, heC⟩ : ↥Cy) ^ (2 ^ n) = 1 := Subtype.ext (by simpa using congrArg Subtype.val hn)
-    exact congrArg Subtype.val (Prop111Normal.eq_one_of_mem_pPrimeCore_of_two_pow hmem hn')
+    exact congrArg Subtype.val (T1KleM.eq_one_of_mem_pPrimeCore hmem hn')
   have hcentral : ∀ e, ∀ he : e ∈ A ⊓ K, (∀ h ∈ Hy, ⁅h, e⁆ ∈ pPrimeCoreOf 2 Cy) →
       ∃ ze : ↥(PumpCalc.bar y Hy), (ze : TwoThin.barQ ↥Cy) = TwoThin.barMk ↥Cy ⟨e, hAC he.1⟩ ∧
         ze ∈ Subgroup.center ↥(PumpCalc.bar y Hy) := by
@@ -194,7 +195,7 @@ theorem exists_four_group (hZ : CenterlessS345) (hs : Stage2Setup G x K A M P Q)
         simpa using congrArg Subtype.val this
       have ha₀2 : orderOf a₀ = 2 := orderOf_eq_prime hsq ha₀1
       obtain ⟨E₀, hE₀A, hE₀inf, hE₀card⟩ := exists_complement_zpowers hAel ha₀ ha₀2
-      refine ⟨E₀, le_inf hE₀A (hE₀A.trans hAK), Th2Sig6.isElementaryAbelian_of_le hAel hE₀A,
+      refine ⟨E₀, le_inf hE₀A (hE₀A.trans hAK), RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hE₀A,
         by omega, fun e he hce => ?_⟩
       by_contra hne
       have hea : e = a₀ := key e (hE₀A he) hce hne a₀ ha₀ hca₀ ha₀1
@@ -216,17 +217,6 @@ theorem exists_four_group (hZ : CenterlessS345) (hs : Stage2Setup G x K A M P Q)
       exact ε.map_eq_one_iff.1 h1
     exact hbar1 e (hEA he) (hAC (hEA he)) (by rw [← hze, hze1]; rfl)
 
-theorem normalizer_inf_le_M (hs : Stage2Setup G x K A M P Q) :
-    normalizer ((A ⊓ K : Subgroup G) : Set G) ≤ M := by
-  obtain ⟨-, hAel, hAcard, -⟩ := hs.src
-  have hr3 : pRank 2 ↥A = 3 := pRank_eq_of_card_eq_pow one_lt_two (by simpa using hAcard)
-  have hAe3 : IsE 3 ⊤ A := ⟨le_top, hAel, hr3.ge⟩
-  have hbal := hs.reg.1
-  have hE : IsE 2 A (A ⊓ K) := isE_inf_K hs
-  have h2 : normalizer ((A ⊓ K : Subgroup G) : Set G) ≤ gammaK 2 A 2 :=
-    le_iSup₂_of_le (A ⊓ K) inf_le_left (le_iSup_of_le hE.2.2 le_rfl)
-  exact fun g hg => hs.le_M ((gammaK_le_normalizer_thetaHalf_one hAe3 hbal.1 hbal.2) (h2 hg))
-
 theorem wSub_le_M (hs : Stage2Setup G x K A M P Q) {y : G} (hyQ : y ∈ Q) {Hy : Subgroup G}
     (hEH : A ⊓ K ≤ Hy)
     (hOM : pPrimeCoreOf 2 (centralizer ({y} : Set G)) ≤ M) : wSub y Hy ≤ M := by
@@ -234,8 +224,8 @@ theorem wSub_le_M (hs : Stage2Setup G x K A M P Q) {y : G} (hyQ : y ∈ Q) {Hy :
   set Cy : Subgroup G := centralizer ({y} : Set G) with hCy
   rintro _ ⟨c, hc, rfl⟩
   obtain ⟨-, hAel, -, -⟩ := hs.src
-  have hEel : CFSG.IsElementaryAbelian 2 ↥(A ⊓ K) := Th2Sig6.isElementaryAbelian_of_le hAel inf_le_left
-  have hAKC : A ⊓ K ≤ Cy := inf_le_left.trans (Prop111Cover.A_le_centralizer hs hyQ)
+  have hEel : CFSG.IsElementaryAbelian 2 ↥(A ⊓ K) := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel inf_le_left
+  have hAKC : A ⊓ K ≤ Cy := inf_le_left.trans (SD.TwoA7.A_le_centralizer_u hs hyQ)
   set N : Subgroup ↥Cy := pPrimeCore 2 ↥Cy with hN
   have hNodd : Odd (Nat.card N) :=
     Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥Cy))
@@ -278,7 +268,7 @@ theorem centralizer_le_M_of_mem_Q_of (hZ : CenterlessS345) (hs : Stage2Setup G x
     centralizer ({y} : Set G) ≤ M := by
   set Cy : Subgroup G := centralizer ({y} : Set G) with hCy
   have hA : InU0 M A := inU0_A hs
-  have hAC : A ≤ Cy := Prop111Cover.A_le_centralizer hs hyQ
+  have hAC : A ≤ Cy := SD.TwoA7.A_le_centralizer_u hs hyQ
   have hOM : pPrimeCoreOf 2 Cy ≤ M := pPrimeCoreOf_le_of_inU0 hA hAC
   obtain ⟨Hy, Λ, hH, hΛ, hΛle, hcov, hOle, hEHy, hN⟩ := pumpup_normal_data hZ hs hyQ hy
   have hHyM : Hy ≤ M := fun h hh => by

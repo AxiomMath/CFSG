@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -103,7 +105,7 @@ theorem Pair.mem_inf_of_sq (h : Pair Lk Lk' r r') {a : Y} (ha : a ∈ Lk') (ha2 
 
 theorem Pair.exists_mul (h : Pair Lk Lk' r r') {x : Y} (hx : x ∈ Lk ⊔ Lk') :
     ∃ a ∈ Lk, ∃ b ∈ Lk', x = a * b :=
-  L26.exists_mul_of_mem_sup_of_commute h.comm hx
+  HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm hx
 
 theorem Pair.mem_of_cen (h : Pair Lk Lk' r r') {x : Y} (hx : x ∈ Lk ⊔ Lk')
     (hc : ∀ c ∈ Lk, x * c = c * x) : x ∈ Lk' := by

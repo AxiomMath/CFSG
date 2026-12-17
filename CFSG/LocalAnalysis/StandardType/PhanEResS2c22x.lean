@@ -111,10 +111,6 @@ private theorem pls22_jShift_mulVec {A B : Matrix (Fin 4) (Fin 4) K}
       pls22_pi_two, pls22_pi_three, h02, h03, h12, h13, h20, h21, h30, h31, jShift,
       map_add, map_mul]
 
-private theorem pls22_jShiftInv_smul (c : K) (v : Fin 4 → K) :
-    jShiftInv K f (c • v) = sg K f c • jShiftInv K f v := by
-  funext i; fin_cases i <;> simp [jShiftInv, map_mul]
-
 private theorem pls22_jShiftInv_e2 :
     jShiftInv K f (Pi.single (2 : Fin 4) (1 : K) : Fin 4 → K) =
       (Pi.single (0 : Fin 4) (1 : K) : Fin 4 → K) := by
@@ -137,7 +133,7 @@ private theorem pls22_span_jShiftInv_Vsub3 (hK : Nat.card K = (2 ^ f) ^ 2) :
       ⟨sg K f (w 0) • (Pi.single (2 : Fin 4) (1 : K) : Fin 4 → K), ?_, ?_⟩
     · intro j hj
       fin_cases j <;> simp_all
-    · rw [pls22_jShiftInv_smul, pls22_jShiftInv_e2, sg_sg hK]
+    · rw [Flag.q2cFX_jShiftInv_smul, pls22_jShiftInv_e2, sg_sg hK]
       funext j
       fin_cases j <;> simp [Pi.smul_apply, hw1, hw2, hw3]
 

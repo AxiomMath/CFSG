@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,46 +16,15 @@ section Group
 
 variable {X : Type} [Group X]
 
-theorem odd_card_sup_of_le_normalizer [Finite X] {K R : Subgroup X}
-    (hRK : R ≤ normalizer (K : Set X)) (hK : Odd (Nat.card K)) (hR : Odd (Nat.card R)) :
-    Odd (Nat.card (K ⊔ R : Subgroup X)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hRK
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hRK
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient R K hRK
-  rw [sup_comm, Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf (R ⊔ K)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (subgroupOfEquivOfLe (le_sup_right : K ≤ R ⊔ K)).toEquiv]
-  exact (Odd.of_dvd_nat hR (Subgroup.card_quotient_dvd_card _)).mul hK
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup X} {t : X} (ht : t * t = 1)
-    (h : ∀ x ∈ H, t * x * t⁻¹ ∈ H) : t ∈ normalizer (H : Set X) := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  have h1 := h _ hx
-  have e : t * (t * x * t⁻¹) * t⁻¹ = x := by
-    calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t⁻¹ * t⁻¹) := by group
-      _ = x := by rw [ht, hti, ht]; group
-  rwa [e] at h1
-
 theorem mem_normalizer_sup_of_conj_mem {A B : Subgroup X} {t : X} (ht : t * t = 1)
     (hA : ∀ x ∈ A, t * x * t⁻¹ ∈ A ⊔ B) (hB : ∀ x ∈ B, t * x * t⁻¹ ∈ A ⊔ B) :
     t ∈ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  refine mem_normalizer_of_conj_mem ht fun x hx => ?_
+  refine normalizer_of_stable ht fun x hx => ?_
   have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj t).toMonoidHom := by
     refine sup_le (fun a ha => ?_) (fun b hb => ?_)
     · simpa using hA a ha
     · simpa using hB b hb
   simpa using hle hx
-
-theorem odd_orderOf_of_isPGroup {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {R : Subgroup X}
-    (hR : IsPGroup q R) {x : X} (hx : x ∈ R) : Odd (orderOf x) := by
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hR ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rw [hk]
-  exact (hq.odd_of_ne_two hq2).pow
 
 theorem isSylowOf_sup_of_le [Finite X] {p : ℕ} (hp : p.Prime) {K R Q : Subgroup X}
     (hRK : R ≤ normalizer (K : Set X)) (hR : IsPGroup p R)
@@ -104,7 +74,7 @@ theorem pPrimeCore_sup_eq_bot [Finite X] {p : ℕ} (hp : p.Prime) {K R : Subgrou
   set N : Subgroup X := (pPrimeCore p ↥G).map G.subtype with hN
   have hNG : N ≤ G := Subgroup.map_subtype_le _
   have hGN : G ≤ normalizer (N : Set X) :=
-    ABGLocalTools.le_normalizer_map_subtype G (pPrimeCore p ↥G)
+    le_normalizer_map_subtype' G (pPrimeCore p ↥G)
   have hNcop : Nat.Coprime p (Nat.card N) := by
     rw [hN, Subgroup.card_map_of_injective G.subtype_injective]
     exact pPrimeCore_coprime_card
@@ -196,7 +166,7 @@ theorem mem_normalizer_of_forall_isSylowOf [Finite X] {O Y : Subgroup X} {z : X}
   have hHO : H ≤ O := iSup₂_le fun q hq =>
     sup_le hYO (hPsyl q (hmem q hq).1 (hmem q hq).2).le
   have hzH : z ∈ normalizer (H : Set X) := by
-    refine mem_normalizer_of_conj_mem hz fun x hx => ?_
+    refine normalizer_of_stable hz fun x hx => ?_
     have hle : H ≤ H.comap (MulAut.conj z).toMonoidHom := by
       refine iSup₂_le fun q hq y hy => ?_
       have h1 : z * y * z⁻¹ ∈ Y ⊔ P q :=

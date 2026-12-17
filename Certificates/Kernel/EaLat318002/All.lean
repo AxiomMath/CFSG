@@ -4,6 +4,7 @@ public import Certificates.Kernel.EaLat318002.Checks
 public import Certificates.Kernel.EaLat318002.Prof
 import CFSG.Certificates.Kernel.LocalQTPermSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -45,9 +46,9 @@ theorem list_all : ∀ e < 1024,
       CFSG.KC.Misc.Clos.closedAt (mul 24) GR 4 1024 EC CT e = true ∧ tagAt (one 24) e = true := by
   intro e he
   have h := slices_e (e / 128) (by omega)
-  rw [ch318002e, letB_eq, allN_iff] at h
+  rw [ch318002e, CFSG.KC.Misc.E6Std.letB_eq', allN_iff] at h
   have h2 := h (e % 128) (Nat.mod_lt _ (by norm_num))
-  rw [letB_eq, show Nat.add (Nat.mul 128 (e / 128)) (e % 128) = e by
+  rw [CFSG.KC.Misc.E6Std.letB_eq', show Nat.add (Nat.mul 128 (e / 128)) (e % 128) = e by
     change 128 * (e / 128) + e % 128 = e
     omega] at h2
   obtain ⟨h3, h4⟩ := andB_iff.1 h2
@@ -60,10 +61,10 @@ theorem uni_all : ∀ i < 191, uniAt (mul 24) (one 24) 191 V CM PR ncw24 i = tru
   have h := slices_u (i / 16) (by omega)
   rw [ch318002u, allN_iff] at h
   have h2 := h (i % 16) (Nat.mod_lt _ (by norm_num))
-  rw [letB_eq, show Nat.add (Nat.mul 16 (i / 16)) (i % 16) = i by
+  rw [CFSG.KC.Misc.E6Std.letB_eq', show Nat.add (Nat.mul 16 (i / 16)) (i % 16) = i by
     change 16 * (i / 16) + i % 16 = i
     omega, impB_iff] at h2
-  exact h2 (blt_iff.2 hi)
+  exact h2 (CFSG.blt_eq_true.2 hi)
 
 theorem base_ok : baseOK 191 REC = true := (andB_iff.1 ch318002z_ok).1
 
@@ -73,7 +74,7 @@ theorem gen_cov_all : ∀ f, 0 < f → f < 7507 →
   have h := slices_g ((f - 1) / 278) (by omega)
   rw [ch318002g, allN_iff] at h
   have h2 := h ((f - 1) % 278) (Nat.mod_lt _ (by norm_num))
-  rw [letB_eq, show Nat.add (Nat.add 1 (Nat.mul 278 ((f - 1) / 278))) ((f - 1) % 278) = f by
+  rw [CFSG.KC.Misc.E6Std.letB_eq', show Nat.add (Nat.add 1 (Nat.mul 278 ((f - 1) / 278))) ((f - 1) % 278) = f by
     change 1 + 278 * ((f - 1) / 278) + (f - 1) % 278 = f
     omega] at h2
   exact andB_iff.1 h2

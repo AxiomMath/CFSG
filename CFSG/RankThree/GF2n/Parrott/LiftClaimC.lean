@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Parrott.LiftSquare
 public import CFSG.RankThree.GF2n.Parrott.Section4EWeak
 public import CFSG.RankThree.GF2n.Parrott.Section4CentreSylow
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -16,11 +17,6 @@ variable {G : Type} [Group G] [Finite G] {z : G}
 omit [Finite G] in
 theorem quotientV_mul_comm (h : Tim79a.ParrottHyp z) (a b : QuotientV.V z) : a * b = b * a :=
   (QuotientV.isMulCommutative_V h).is_comm.comm a b
-
-omit [Finite G] in
-theorem quotientV_mul_self (h : Tim79a.ParrottHyp z) (a : QuotientV.V z) : a * a = 1 := by
-  have := QuotientV.pow_two_eq_one_V h a
-  rwa [pow_two] at this
 
 omit [Finite G] in
 theorem pi_mk_mul_J (a b : G) (ha : a ∈ J z) (hb : b ∈ J z) :
@@ -88,7 +84,7 @@ theorem exists_lift_sq_mem_centerIn (h : Tim79a.ParrottHyp z) (x₀ : ↥(H z))
     congr 1
     apply Subtype.ext
     group
-  obtain ⟨u, hu⟩ := exists_mul_inv_eq_of_card_fix_sq (quotientV_mul_comm h) (quotientV_mul_self h)
+  obtain ⟨u, hu⟩ := exists_mul_inv_eq_of_card_fix_sq (quotientV_mul_comm h) (mul_self_V h)
     hσσ hcard _ hfix
   obtain ⟨j, rfl⟩ := QuotientV.pi_surjective z u
   have hjJ : (j : G) ∈ J z := j.2
@@ -111,14 +107,14 @@ theorem exists_lift_sq_mem_centerIn (h : Tim79a.ParrottHyp z) (x₀ : ↥(H z))
   rw [key, pi_mk_conj_inv h hxH, conjV_inv_of_sq_mem_J h hxH hxx]
   have hu' : σ (QuotientV.pi z j) * (QuotientV.pi z j)⁻¹ = QuotientV.pi z ⟨x * x, hxx⟩ := hu
   have hinvj : (QuotientV.pi z j)⁻¹ = QuotientV.pi z j := by
-    have := quotientV_mul_self h (QuotientV.pi z j)
+    have := mul_self_V h (QuotientV.pi z j)
     exact inv_eq_of_mul_eq_one_right this
   rw [hinvj] at hu'
   show QuotientV.pi z ⟨x * x, hxx⟩ * σ (QuotientV.pi z j) * QuotientV.pi z j = 1
   calc QuotientV.pi z ⟨x * x, hxx⟩ * σ (QuotientV.pi z j) * QuotientV.pi z j
       = QuotientV.pi z ⟨x * x, hxx⟩ * (σ (QuotientV.pi z j) * QuotientV.pi z j) := mul_assoc _ _ _
     _ = QuotientV.pi z ⟨x * x, hxx⟩ * QuotientV.pi z ⟨x * x, hxx⟩ := by rw [hu']
-    _ = 1 := quotientV_mul_self h _
+    _ = 1 := mul_self_V h _
 
 omit [Finite G] in
 theorem centerIn_J_comm_H (hZ : centerIn (J z) = centerIn (H z)) {c g : G}
@@ -166,8 +162,8 @@ theorem exists_comm_mod_centerIn (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) 
       apply Subtype.ext
       exact hxux
     rw [e, pi_mk_inv_J u huJ]
-    exact inv_eq_of_mul_eq_one_right (quotientV_mul_self h _)
-  obtain ⟨w, hw⟩ := exists_mul_inv_eq_of_card_fix_sq (quotientV_mul_comm h) (quotientV_mul_self h)
+    exact inv_eq_of_mul_eq_one_right (mul_self_V h _)
+  obtain ⟨w, hw⟩ := exists_mul_inv_eq_of_card_fix_sq (quotientV_mul_comm h) (mul_self_V h)
     hσσ hcard _ hfix
   obtain ⟨j, rfl⟩ := QuotientV.pi_surjective z w
   have hjJ : (j : G) ∈ J z := j.2
@@ -189,25 +185,6 @@ theorem exists_comm_mod_centerIn (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) 
     rw [h1, hσinv, pi_mk_inv_J (j : G) hjJ, map_inv]
   have hw' : σ (QuotientV.pi z j) * (QuotientV.pi z j)⁻¹ = QuotientV.pi z ⟨u, huJ⟩ := hw
   rw [key, hcj, ← hw', inv_mul_cancel_left, inv_mul_cancel]
-
-omit [Finite G] in
-theorem commutatorElement_mul_mul_of_commute {a b c₁ c₂ : G} (_h1a : Commute c₁ a)
-    (h1b : Commute c₁ b)
-    (h2a : Commute c₂ a) (_h2b : Commute c₂ b) (h12 : Commute c₁ c₂) :
-    ⁅a * c₁, b * c₂⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have e1 : c₁ * b = b * c₁ := h1b.eq
-  have e2 : c₁ * c₂ = c₂ * c₁ := h12.eq
-  have e3 : c₂ * a⁻¹ = a⁻¹ * c₂ := (h2a.inv_right).eq
-  calc a * c₁ * (b * c₂) * (a * c₁)⁻¹ * (b * c₂)⁻¹
-      = a * (c₁ * b) * c₂ * c₁⁻¹ * a⁻¹ * c₂⁻¹ * b⁻¹ := by group
-    _ = a * (b * c₁) * c₂ * c₁⁻¹ * a⁻¹ * c₂⁻¹ * b⁻¹ := by rw [e1]
-    _ = a * b * (c₁ * c₂) * c₁⁻¹ * a⁻¹ * c₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (c₂ * c₁) * c₁⁻¹ * a⁻¹ * c₂⁻¹ * b⁻¹ := by rw [e2]
-    _ = a * b * c₂ * a⁻¹ * c₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (c₂ * a⁻¹) * c₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * c₂) * c₂⁻¹ * b⁻¹ := by rw [e3]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 omit [Finite G] in
 theorem inv_mul_mul_of_comm_mod {x g c : G} (e : x⁻¹ * (g⁻¹ * x * g) = c) :
@@ -240,7 +217,7 @@ theorem mul_comm_commutator_of_comm_mod_centerIn (hZ : centerIn (J z) = centerIn
     simp only [commutatorElement_def]; group
   have hcc : x⁻¹ * ⁅g₁, g₂⁆ * x = ⁅g₁, g₂⁆ := by
     rw [hconj, k1, k2]
-    exact commutatorElement_mul_mul_of_commute a1.inv_right.symm b1.inv_right.symm b2.inv_right.symm
+    exact y10xA_comm_central a1.inv_right.symm b1.inv_right.symm b2.inv_right.symm
       a2.inv_right.symm d12.inv_inv
   have : ⁅g₁, g₂⁆ * x = x * ⁅g₁, g₂⁆ := by
     calc ⁅g₁, g₂⁆ * x = x * (x⁻¹ * ⁅g₁, g₂⁆ * x) := by group
@@ -283,7 +260,7 @@ theorem exists_commuting_lift_sq_mem_centerIn (h : Tim79a.ParrottHyp z)
       show y₂ * (y₂ * y₂) = (y₂ * y₂) * y₂
       exact (mul_assoc _ _ _).symm))
   obtain ⟨w, hwσ, hwτ⟩ := hfree _ hsσ hsτ
-  obtain ⟨k, hk⟩ := exists_mul_inv_eq_of_card_fix_sq (quotientV_mul_comm h) (quotientV_mul_self h)
+  obtain ⟨k, hk⟩ := exists_mul_inv_eq_of_card_fix_sq (quotientV_mul_comm h) (mul_self_V h)
     hσσ hcard w hwσ
   obtain ⟨k₀, rfl⟩ := QuotientV.pi_surjective z k
   have hk₀J : (k₀ : G) ∈ J z := k₀.2
@@ -338,12 +315,12 @@ theorem exists_commuting_lift_sq_mem_centerIn (h : Tim79a.ParrottHyp z)
     have hcj : QuotientV.pi z ⟨y₂⁻¹ * j * y₂, hy₂invJ⟩ = τ w := by
       rw [pi_mk_conj_inv h hy₂H j hjJ, hτinv, hpij]
     rw [key, hcj, hpij]
-    have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_right (quotientV_mul_self h w)
+    have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_right (mul_self_V h w)
     rw [hwinv] at hwτ
     calc QuotientV.pi z ⟨y₂ * y₂, hsJ⟩ * τ w * w
         = QuotientV.pi z ⟨y₂ * y₂, hsJ⟩ * (τ w * w) := mul_assoc _ _ _
       _ = QuotientV.pi z ⟨y₂ * y₂, hsJ⟩ * QuotientV.pi z ⟨y₂ * y₂, hsJ⟩ := by rw [hwτ]
-      _ = 1 := quotientV_mul_self h _
+      _ = 1 := mul_self_V h _
 
 omit [Finite G] in
 theorem inv_mul_mul_mem_J_of_commutator_mem_J {x g : G} (hxH : x ∈ H z) (hgH : g ∈ H z)

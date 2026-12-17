@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneExceptionalBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -8,16 +11,6 @@ namespace CFSG.SeitzReduction
 
 open Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem eq_one_of_odd_orderOf_of_isPGroup {A : Type*} [Group A] (hA : IsPGroup 2 A) {φ : A}
-    (hφ : Odd (orderOf φ)) : φ = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hA φ
-  rcases k with _ | k
-  · rwa [pow_zero, orderOf_eq_one_iff] at hk
-  · exfalso
-    rw [hk, pow_succ] at hφ
-    exact Nat.not_even_iff_odd.2 hφ (even_two.mul_left _)
 
 theorem mem_centralizer_of_odd_orderOf_of_forall {X : Type*} [Group X] {B : Subgroup X}
     [B.Normal] (hB : ∀ φ : MulAut B, Odd (orderOf φ) → φ = 1) {g : X}
@@ -196,18 +189,13 @@ theorem noNormalZ4OrZ2xZ4_inf_centralizer_conj {C : Type*} [Group C] {t : C}
     refine h β (mem_centralizer_singleton_iff.1 (mem_inf.1 β.2).2) fun c hct hc => ?_
     exact congrArg Subtype.val (hβ ⟨MulAut.conj c, hmem c hct⟩ ⟨c, hct, hc, rfl⟩)
 
-theorem mul_conj_mul_inv_eq_conj {C : Type*} [Group C] (ψ : MulAut C) (c : C) :
-    ψ * MulAut.conj c * ψ⁻¹ = MulAut.conj (ψ c) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem InnerCentralizerCriterion.map {C : Type*} [Group C] {t : C}
     (h : InnerCentralizerCriterion t) (ψ : MulAut C) : InnerCentralizerCriterion (ψ t) := by
   intro β hβt hβc hβ4
   have hconj : ∀ c : C, ψ⁻¹ * β * ψ * MulAut.conj c = MulAut.conj c * (ψ⁻¹ * β * ψ) ↔
       β * MulAut.conj (ψ c) = MulAut.conj (ψ c) * β := by
     intro c
-    rw [← mul_conj_mul_inv_eq_conj]
+    rw [← Fischer.mul_conj_mul_inv]
     constructor
     · intro hc
       calc β * (ψ * MulAut.conj c * ψ⁻¹) = ψ * (ψ⁻¹ * β * ψ * MulAut.conj c) * ψ⁻¹ := by group
@@ -229,7 +217,7 @@ theorem innerCentralizerCriterion_of_fix {C : Type*} [Group C]
       β ^ 2 = 1) : InnerCentralizerCriterion t := by
   intro β hβt hβc hβ4
   have hfix : ∀ c : C, β * MulAut.conj c = MulAut.conj c * β → β c = c := fun c hc =>
-    hinj (by rw [← mul_conj_mul_inv_eq_conj, hc, mul_inv_cancel_right])
+    hinj (by rw [← Fischer.mul_conj_mul_inv, hc, mul_inv_cancel_right])
   have hdvd : orderOf β ∣ 2 :=
     orderOf_dvd_of_pow_eq_one (h β (hfix t hβt) fun c hct hc => hfix c (hβc c hct hc))
   rw [hβ4] at hdvd

@@ -12,7 +12,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -57,12 +56,6 @@ theorem mk_cycThree_ne_mk_diagUnits (a b c : Kˣ) :
   obtain ⟨u, hu⟩ := ProjGenLinGroup.mk_eq_mk_iff.mp h
   exact cycThree_mul_scalar_ne_diagUnits u a b c hu
 
-theorem cycThree_cube : (cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, coe_cycThree, Units.val_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
-
 theorem mk_commute_cycThree_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
     pmk (cycThree : GL (Fin 3) K) * pmk (diagTau hτ) =
       pmk (diagTau hτ) * pmk (cycThree : GL (Fin 3) K) := by
@@ -74,28 +67,12 @@ theorem mk_commute_cycThree_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
   exact hom_commute_of_conj_eq (pmk : GL (Fin 3) K →* ProjGenLinGroup (Fin 3) K) h
     (ProjGenLinGroup.mk_scalar _)
 
-theorem mk_cycThree_notMem_zpowers {τ : K} (hτ : τ ^ 3 = 1) :
-    pmk (cycThree : GL (Fin 3) K) ∉ Subgroup.zpowers (pmk (diagTau hτ)) := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    simp at hτ
-  have h3 : pmk (diagTau hτ) ^ 3 = 1 := by
-    rw [← map_pow, diagTau_pow_three hτ, map_one]
-  intro hmem
-  rcases mem_zpowers_cases_of_pow_three h3 hmem with h | h | h
-  · refine mk_cycThree_ne_mk_diagUnits (K := K) 1 1 1 ?_
-    rw [h, KS128Move.diagUnits_one, map_one]
-  · refine mk_cycThree_ne_mk_diagUnits (Units.mk0 τ hτ0) (Units.mk0 τ hτ0 ^ 2) 1 ?_
-    rw [h, diagTau_eq_diagUnits hτ hτ0]
-  · refine mk_cycThree_ne_mk_diagUnits (Units.mk0 τ hτ0)⁻¹ (Units.mk0 τ hτ0 ^ 2)⁻¹ 1⁻¹ ?_
-    rw [h, ← map_inv, diagTau_eq_diagUnits hτ hτ0, KS128Move.diagUnits_inv]
-
 theorem mk_diagUnits_eq_iff (a b c a' b' c' : Kˣ) :
     pmk (diagUnits a b c : GL (Fin 3) K) = pmk (diagUnits a' b' c' : GL (Fin 3) K) ↔
       ∃ u : Kˣ, a * u = a' ∧ b * u = b' ∧ c * u = c' := by
   rw [ProjGenLinGroup.mk_eq_mk_iff]
   refine exists_congr fun u => ?_
-  rw [KS128Move.scalar_eq_diagUnits, diagUnits_mul, KS128Move.diagUnits_eq_iff]
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, diagUnits_mul, KS128Move.diagUnits_eq_iff]
 
 theorem mk_commute_diagUnits_diagE (e : Kˣ) :
     pmk (diagUnits 1 e 1 : GL (Fin 3) K) * pmk (diagE e) =
@@ -122,7 +99,7 @@ theorem mk_diagUnits_notMem_zpowers {e : Kˣ} (he3 : (e : K) ^ 3 = 1) (he1 : e �
     exact he1 (by simpa using h1.symm)
   · have h' : pmk (diagUnits 1 e 1 : GL (Fin 3) K) = pmk (diagUnits e⁻¹ 1⁻¹ 1⁻¹ : GL (Fin 3) K) := by
       rw [h, ← map_inv]
-      exact congrArg (fun w : GL (Fin 3) K => pmk w) (KS128Move.diagUnits_inv e 1 1)
+      exact congrArg (fun w : GL (Fin 3) K => pmk w) (LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv e 1 1)
     obtain ⟨u, h1, -, h3'⟩ := (mk_diagUnits_eq_iff _ _ _ _ _ _).mp h'
     have hu : u = 1 := by simpa using h3'
     subst hu
@@ -160,7 +137,7 @@ theorem exists_witness_of_typeOne (hK : PiField π p f K) (hq : ModThree π (p ^
     intro h
     refine mk_cycThree_ne_mk_diagUnits (K := K) 1 1 1 ?_
     rw [KS128Move.diagUnits_one, h]
-  have hco : orderOf (cycThree : GL (Fin 3) K) = 3 := orderOf_eq_prime cycThree_cube hc1
+  have hco : orderOf (cycThree : GL (Fin 3) K) = 3 := orderOf_eq_prime Sec13.RonanItem137PGL.cycThree_cube hc1
   obtain ⟨k0, hk0, hk0d⟩ := rank3II_4_10_three hK hq hτ hτ1 hcL hcZ hco
   obtain ⟨u, hu⟩ : ∃ u : GL (Fin 3) K, u = diagUnits 1 1 (GeneralLinearGroup.det k0)⁻¹ :=
     ⟨_, rfl⟩
@@ -185,7 +162,7 @@ theorem exists_witness_of_typeOne (hK : PiField π p f K) (hq : ModThree π (p ^
   refine ⟨g * (k0 * u) * g⁻¹, conj_mem_slPi hπ hg hkL, ?_⟩
   have key := commute_notMem_of_hom_conj (pmk : GL (Fin 3) K →* ProjGenLinGroup (Fin 3) K) hkd
     (mk_commute_cycThree_diagTau hτ)
-    (mk_cycThree_notMem_zpowers hτ) (g := g) (t := g * (k0 * u) * g⁻¹) rfl
+    (Sec13.Item138Proof.mk_cycThree_not_mem_zpowers hτ) (g := g) (t := g * (k0 * u) * g⁻¹) rfl
   have hy' := eq_conj_of_inv_conj hy
   subst hy'
   exact key

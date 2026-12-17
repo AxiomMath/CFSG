@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdL2
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerH
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -66,7 +68,7 @@ theorem pComponent_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [
         ∃ k : ℕ, k ^ 2 = p ^ f ∧ 3 ≤ k ∧
           Nat.card L * 2 = k ^ 4 * ((k ^ 2 - 1) * (k ^ 4 - 1)))) := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hchar : ringChar K ≠ 2 := by
     intro h
@@ -77,7 +79,7 @@ theorem pComponent_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [
   set E := layerOf (fixOf α) with hEdef
   have hLE : IsSimpleGroup E → L = E := fun hE => eq_layerOf_of_simple hLX hL hE
   have hhalf : ∀ x : ℕ, x * (x ^ 2 - 1) / 2 * 2 = x * (x ^ 2 - 1) := fun x =>
-    Nat.div_mul_cancel (two_dvd_mul_sq_sub x)
+    Nat.div_mul_cancel (two_dvd_cubeSub x)
   obtain ⟨A, σ, hα, hσ2, ⟨d, hd⟩, -, hfield⟩ :=
     (CatalogueBSymplecticRepresentation.odd_symplectic_automorphism_semilinear_representation
       hchar le_rfl).2.2 α hα2 hα1
@@ -144,11 +146,11 @@ theorem pComponent_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [
           ext x
           simp
         obtain ⟨hE', -⟩ := simple_data_map φ.symm (isSimpleGroup_Lsub h4)
-          (exists_mul_ne_of_isQuasisimple (isQuasisimple_Lsub h4))
+          (GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (isQuasisimple_Lsub h4))
         rw [hEL] at hE'
         have hLeq := hLE hE'
         refine ⟨hLeq ▸ hE', Or.inl ?_⟩
-        rw [hLeq, ← hEL, card_map_equiv, card_Lsub hodd, hK, hhalf]
+        rw [hLeq, ← hEL, card_map_mulEquiv, card_Lsub hodd, hK, hhalf]
     · push Not at hsq
       rcases eq_or_eq_neg_multiplier A hAA with hdm | hdm
       ·
@@ -205,11 +207,11 @@ theorem pComponent_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [
           ext x
           simp
         obtain ⟨hE', -⟩ := simple_data_map β.symm (isSimpleGroup_JI ha h4)
-          (exists_mul_ne_of_isQuasisimple (isQuasisimple_JI ha h4))
+          (GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (isQuasisimple_JI ha h4))
         rw [hEJ] at hE'
         have hLeq := hLE hE'
         refine ⟨hLeq ▸ hE', Or.inl ?_⟩
-        rw [hLeq, ← hEJ, card_map_equiv, card_JI hodd ha, hK, hhalf]
+        rw [hLeq, ← hEJ, card_map_mulEquiv, card_JI hodd ha, hK, hhalf]
   ·
     right
     have hθα : ∀ g, α (proj 2 K g) = proj 2 K ((conjSp 2 K A * fieldSp 2 K σ) g) := fun g => by

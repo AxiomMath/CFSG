@@ -31,6 +31,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -53,10 +55,6 @@ theorem factorization_natCard_eq_of_isHallPiSubgroup_mem {X : Type*} [Group X] [
   factorization_natCard_eq_of_not_dvd_index fun hd =>
     hH.notMem_of_mem_primeFactors_index p
       (Nat.mem_primeFactors.2 ⟨hp, hd, Subgroup.index_ne_zero_of_finite⟩) hpπ
-
-theorem exponent_subgroupOf_eq_exponent {X Y : Subgroup G} (h : Y ≤ X) :
-    Monoid.exponent ↥(Y.subgroupOf X) = Monoid.exponent ↥Y :=
-  Monoid.exponent_eq_of_mulEquiv (subgroupOfEquivOfLe h)
 
 theorem le_normalizer_inf_of_le_normalizer {X A B : Subgroup G}
     (hA : X ≤ normalizer (A : Set G)) (hB : X ≤ normalizer (B : Set G)) :
@@ -228,7 +226,7 @@ theorem FNI_abelian_ambient_normal_hall_inertia_and_exponent
       · rw [natCard_subgroupOf_eq_natCard_of_le hPU, hPcard, hcardA]
       · exact Subgroup.comap_mono hZP
       · exact (normal_subgroupOf_iff_le_normalizer (hZP.trans hPU)).2 hUnormZ
-      · rw [exponent_subgroupOf_eq_exponent (hZP.trans hPU), exponent_subgroupOf_eq_exponent hPU]
+      · rw [exponent_subgroupOf_eq (hZP.trans hPU), exponent_subgroupOf_eq hPU]
         exact hZexp
       · intro z hz hz1
         exact hZfree (z : G) (mem_subgroupOf.1 hz) hz1

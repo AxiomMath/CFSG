@@ -6,6 +6,7 @@ public import CFSG.Timmesfeld.Bridge.Asc72YU3
 public import CFSG.LieType.Suzuki.SuzukiOuterCyclic
 public import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.Bridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InOut
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -91,14 +92,14 @@ theorem false_of_suzuki {n : ℕ} (hn : 1 ≤ n)
   obtain ⟨τ, hτc, hτne⟩ := hC.nonIsolated
   obtain ⟨T, hT⟩ := (hC.isPGroup_iota_range_sup hs hτc).exists_le_sylow
   set t := piU ζ ⟨τ, mem_normalClosure_of_isConj hτc.2⟩ with ht
-  have htT : t ∈ (T : Subgroup (UZ ζ)) := hT (mem_sup_right (mem_zpowers t))
+  have htT : t ∈ (T : Subgroup (UZ ζ)) := hT (Subgroup.mem_sup_right (mem_zpowers t))
   have htt : t * t = 1 := by
     rw [← pow_two, ← hC.orderOf_piU hs hτc.2]
     exact pow_orderOf_eq_one t
   have htc := Timmesfeld.Bridge.Asc72.IsBenderGroup.commute_of_mul_self_eq_one hB T htT htt
   refine hC.false_of_forall_fix hs hτc hτne fun f hf => ?_
   have hf' : f ∈ Finn ζ F := by rw [hFeq]; exact hf
-  have h1 := htc _ (hT (mem_sup_left ⟨⟨f, hf'⟩, rfl⟩))
+  have h1 := htc _ (hT (Subgroup.mem_sup_left ⟨⟨f, hf'⟩, rfl⟩))
   rw [show f = ((⟨f, hf'⟩ : ↥(Finn ζ F)) : X) from rfl, conjAut_eq_iota hs, ← h1.eq,
     mul_inv_cancel_right]
 
@@ -143,8 +144,8 @@ theorem false_of_psu3 {n : ℕ} (hn : 2 ≤ n) (e : UZ ζ ≃* Theory.Comparator
       rw [this]
       exact zpow_mem (mem_zpowers z) k
   obtain ⟨T, hT⟩ := h2.exists_le_sylow
-  have hzT : z ∈ (T : Subgroup (UZ ζ)) := hT (mem_sup_left (mem_zpowers z))
-  have htT : t ∈ (T : Subgroup (UZ ζ)) := hT (mem_sup_right (mem_zpowers t))
+  have hzT : z ∈ (T : Subgroup (UZ ζ)) := hT (Subgroup.mem_sup_left (mem_zpowers z))
+  have htT : t ∈ (T : Subgroup (UZ ζ)) := hT (Subgroup.mem_sup_right (mem_zpowers t))
   have htc := Timmesfeld.Bridge.Asc72.IsBenderGroup.commute_of_mul_self_eq_one hB T htT htt
   obtain ⟨q, k, hBorel, -⟩ := Timmesfeld.Bridge.Asc72.IsBenderGroup.exists_fusionBenderBorel hB
   have hz1 : z ≠ 1 := fun h => by rw [h, orderOf_one] at hz2; exact absurd hz2 (by norm_num)

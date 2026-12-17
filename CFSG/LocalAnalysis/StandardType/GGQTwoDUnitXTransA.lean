@@ -64,19 +64,6 @@ theorem qtwoDB20_mul_dTau (m : ℕ) {U : DVec m ≃ₗ[ZMod 3] DVec m}
         dTau_apply_of_ne m ε' (fun h => hka (σ.injective h))
           (fun h => hkb (σ.injective h))]
 
-theorem qtwoDB20_dSign_mem_dEven (m : ℕ) {a b : Fin m} (hab : a ≠ b) :
-    dSign m a b ∈ dEven m := by
-  have h : dSign m a b = (dPerm m (Equiv.swap a b))⁻¹ * dTau m true a b := by
-    rw [dTau, ite_eq_left rfl, ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [h]
-  exact (dEven m).mul_mem ((dEven m).inv_mem (dPerm_mem_dEven m _))
-    (dTau_mem_dEven m true hab)
-
-theorem qtwoDB20_dSign_fixes_single {m : ℕ} {a b c : Fin m} (hca : c ≠ a) (hcb : c ≠ b) :
-    dSign m a b (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3) := by
-  rw [← qtwoDB20_dBasis_apply, dSign_apply, ite_eq_right (by tauto), one_smul,
-    qtwoDB20_dBasis_apply]
-
 theorem qtwoDB20_dTau_fixes_single {m : ℕ} {i j c : Fin m} {sgn : Bool}
     (hij : i ≠ j) (h : dTau m sgn i j (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3)) :
     c ≠ i ∧ c ≠ j := by
@@ -154,7 +141,7 @@ theorem qtwoDB20_X_le_centralizer (_hbase : QTwoUnitBase p B Bs x L ψ ε)
     have h2 : Additive.ofMul (α b') = Additive.ofMul b' := by
       apply βL.injective
       rw [hdel.sign b', hcoord]
-      exact qtwoDB20_dSign_fixes_single hdel.hca hdel.hcb
+      exact qtwoDB15_dSign_single hdel.hca hdel.hcb
     exact Additive.ofMul.injective h2
   have hgb' : g * (b' : G) * g⁻¹ = (b' : G) := by
     rw [← hdel.conj b', hαb']
@@ -234,7 +221,7 @@ theorem qtwoDB20_normal_form_one (hm : 4 ≤ m) {i j : Fin m} {sgn : Bool}
     have hik : i ≠ k := Ne.symm hki
     have hck : c ≠ k := Ne.symm hkc
     refine ⟨dSign m j k, qtwoDB20_dSign_mem_dEven m hjk,
-      qtwoDB20_dSign_fixes_single hcj hck, i, j, hiS, hjS, hij, ?_⟩
+      qtwoDB15_dSign_single hcj hck, i, j, hiS, hjS, hij, ?_⟩
     have hε : qtwoDB20_sg false = (fun p => if p = j ∨ p = k then (-1 : ZMod 3) else 1) i *
         (fun p => if p = j ∨ p = k then (-1 : ZMod 3) else 1) j *
         qtwoDB20_sg true := by
@@ -268,10 +255,6 @@ theorem qtwoDB20_dSign_comm_dPerm {m : ℕ} {c d : Fin m} {σ : Equiv.Perm (Fin 
   by_cases h : i = c ∨ i = d
   · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
   · rw [ite_eq_right (fun hh => h (hiff.mp hh)), ite_eq_right h]
-
-theorem qtwoDB20_dTau_false (m : ℕ) (a b : Fin m) :
-    dTau m false a b = dPerm m (Equiv.swap a b) := by
-  simp [dTau]
 
 theorem qtwoDB20_normal_form_pair_lin (hm : 6 ≤ m) {i j i' j' : Fin m} {sgn sgn' : Bool}
     (hij : i ≠ j) (hi'j' : i' ≠ j') (hci : c ≠ i) (hcj : c ≠ j) (hci' : c ≠ i')
@@ -317,14 +300,14 @@ theorem qtwoDB20_normal_form_pair_lin (hm : 6 ≤ m) {i j i' j' : Fin m} {sgn sg
     have h1 : D * dPerm m (Equiv.swap p₀ p₁) = dPerm m (Equiv.swap p₀ p₁) * D :=
       qtwoDB20_dSign_comm_dPerm
         (Equiv.swap_apply_of_ne_of_ne hc0 hc1) (Equiv.swap_apply_of_ne_of_ne hd0 hd1)
-    have h2 : dTau m false p₀ p₁ = dPerm m (Equiv.swap p₀ p₁) := qtwoDB20_dTau_false m p₀ p₁
+    have h2 : dTau m false p₀ p₁ = dPerm m (Equiv.swap p₀ p₁) := plh_dTau_false m p₀ p₁
     rw [h2, h1]
     group
   have hDcomm2 : D * dTau m false p₁ p₂ * D⁻¹ = dTau m false p₁ p₂ := by
     have h1 : D * dPerm m (Equiv.swap p₁ p₂) = dPerm m (Equiv.swap p₁ p₂) * D :=
       qtwoDB20_dSign_comm_dPerm
         (Equiv.swap_apply_of_ne_of_ne hc1 hc2) (Equiv.swap_apply_of_ne_of_ne hd1 hd2)
-    have h2 : dTau m false p₁ p₂ = dPerm m (Equiv.swap p₁ p₂) := qtwoDB20_dTau_false m p₁ p₂
+    have h2 : dTau m false p₁ p₂ = dPerm m (Equiv.swap p₁ p₂) := plh_dTau_false m p₁ p₂
     rw [h2, h1]
     group
   have hDc : D (dBasis m c) = -dBasis m c := by

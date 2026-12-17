@@ -13,15 +13,15 @@ open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists le
   lemma_1_2_4_existsUnique normal_conjClosure_of_pCoreOf_ne_bot
 
 theorem not_isAlt_five_bot {G : Type} [Group G] : ¬ IsAlt 5 ↥(⊥ : Subgroup G) := fun h => by
-  have := A314.card_isAlt_five h
+  have := H13.L32A.C.card_of_isAlt_five h
   rw [Subgroup.card_bot] at this
   omega
 
 theorem not_isAlt_five_of_charTwo {G : Type} [Group G] [Finite G] {X : Subgroup G}
     (h : CharTwo X) : ¬ IsAlt 5 ↥X := by
   intro hA
-  rw [charTwo_iff_internal,
-    C10KH.pCore_eq_bot_of_isAlt_five hA] at h
+  rw [F6.charTwo_iff_centralizer_le,
+    SecB.KRR.pCore_eq_bot_of_isAlt5 hA] at h
   have hnt : Nontrivial ↥X := (C10KH.isSimpleGroup_of_isAlt_five hA).toNontrivial
   obtain ⟨x, hx⟩ := exists_ne (1 : ↥X)
   refine hx (Subgroup.mem_bot.1 (h (Subgroup.mem_centralizer_iff.2 fun g hg => ?_)))
@@ -44,12 +44,12 @@ theorem not_isAlt_five_perfectCore_parabolic {S : Type} [Group S] [Finite S] {U 
   rcases A5.G3.perfectCore_parabolic_cases hU hP hpar hne with h | ⟨j, ⟨e⟩⟩
   · rw [h] at hD
     exact not_isAlt_five_bot hD
-  · exact hPj j (IsAlt.of_mulEquiv e hD)
+  · exact hPj j (isAlt_congr e hD)
 
 theorem not_isAlt_five_perfectCore_of_equiv {X Y : Type} [Group X] [Group Y] [Finite X]
     [Finite Y] (e : X ≃* Y) {Pa : Subgroup X}
     (h : ¬ IsAlt 5 ↥(perfectCore (Pa.map e.toMonoidHom))) : ¬ IsAlt 5 ↥(perfectCore Pa) :=
-  fun hD => h (IsAlt.of_mulEquiv (((perfectCore Pa).equivMapOfInjective e.toMonoidHom
+  fun hD => h (isAlt_congr (((perfectCore Pa).equivMapOfInjective e.toMonoidHom
     e.injective).trans (MulEquiv.subgroupCongr (map_perfectCore e.toMonoidHom Pa))) hD)
 
 theorem not_isAlt_five_perfectCore_of_subgroupOf {G : Type} [Group G] [Finite G]
@@ -72,7 +72,7 @@ theorem not_isAlt_five_perfectCore_of_subgroupOf {G : Type} [Group G] [Finite G]
   refine h _ hpar hne' ?_
   have hcore : (perfectCore (P.subgroupOf L)).map L.subtype = perfectCore P := by
     rw [map_perfectCore, hmap]
-  exact IsAlt.of_mulEquiv (((perfectCore (P.subgroupOf L)).equivMapOfInjective L.subtype
+  exact isAlt_congr (((perfectCore (P.subgroupOf L)).equivMapOfInjective L.subtype
     L.subtype_injective).trans (MulEquiv.subgroupCongr hcore)).symm hD
 
 theorem not_isAlt_five_perfectCore_subgroupOf_of {G : Type} [Group G] [Finite G]
@@ -80,7 +80,7 @@ theorem not_isAlt_five_perfectCore_subgroupOf_of {G : Type} [Group G] [Finite G]
     ¬ IsAlt 5 ↥(perfectCore (P.subgroupOf C)) := fun hD => by
   have hcore : (perfectCore (P.subgroupOf C)).map C.subtype = perfectCore P := by
     rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPC]
-  exact h (IsAlt.of_mulEquiv (((perfectCore (P.subgroupOf C)).equivMapOfInjective C.subtype
+  exact h (isAlt_congr (((perfectCore (P.subgroupOf C)).equivMapOfInjective C.subtype
     C.subtype_injective).trans (MulEquiv.subgroupCongr hcore)) hD)
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.A5N

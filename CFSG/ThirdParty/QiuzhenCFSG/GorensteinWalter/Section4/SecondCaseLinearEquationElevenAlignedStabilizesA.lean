@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseComponentData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCoreFittingTI
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -44,112 +45,6 @@ noncomputable section
 namespace CFSG.GorensteinWalter
 
 universe u
-
-/-- `|K ⊔ B| = |K|·|B|` when `B` normalizes `K` and `K ∩ B = 1`
-(bijection `K × B ≃ K ⊔ B` via the product map). -/
-private lemma natCard_sup_of_disjoint {G : Type u} [Group G] [Finite G]
-    (K B : Subgroup G)
-    (hBleN : B ≤ Subgroup.normalizer (K : Set G))
-    (hKB : K ⊓ B = ⊥) :
-    Nat.card (↥(K ⊔ B)) = Nat.card (↥K) * Nat.card (↥B) := by
-  classical
-  let f : ↥K × ↥B → ↥(K ⊔ B) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G), by
-      have hcoe : (↑(K ⊔ B) : Set G) = (K : Set G) * (B : Set G) :=
-        Subgroup.coe_mul_of_right_le_normalizer_left K B hBleN
-      change (p.1 : G) * (p.2 : G) ∈ (↑(K ⊔ B) : Set G)
-      rw [hcoe]
-      exact ⟨(p.1 : G), p.1.2, (p.2 : G), p.2.2, rfl⟩⟩
-  have hinj : Function.Injective f := by
-    intro p q h
-    have hval : (p.1 : G) * (p.2 : G) = (q.1 : G) * (q.2 : G) := congrArg Subtype.val h
-    have hK : (q.1 : G)⁻¹ * (p.1 : G) ∈ K := K.mul_mem (K.inv_mem q.1.2) p.1.2
-    have hB : (q.2 : G) * (p.2 : G)⁻¹ ∈ B := B.mul_mem q.2.2 (B.inv_mem p.2.2)
-    have hEq : (q.1 : G)⁻¹ * (p.1 : G) = (q.2 : G) * (p.2 : G)⁻¹ := by
-      calc
-        (q.1 : G)⁻¹ * (p.1 : G)
-            = (q.1 : G)⁻¹ * ((p.1 : G) * (p.2 : G)) * (p.2 : G)⁻¹ := by group
-        _ = (q.1 : G)⁻¹ * ((q.1 : G) * (q.2 : G)) * (p.2 : G)⁻¹ := by rw [hval]
-        _ = (q.2 : G) * (p.2 : G)⁻¹ := by group
-    have hbot : (q.1 : G)⁻¹ * (p.1 : G) = 1 := by
-      have hmem : (q.1 : G)⁻¹ * (p.1 : G) ∈ K ⊓ B := ⟨hK, by rwa [hEq]⟩
-      rw [hKB] at hmem
-      exact Subgroup.mem_bot.mp hmem
-    apply Prod.ext
-    · apply Subtype.ext
-      calc
-        (p.1 : G) = (q.1 : G) * ((q.1 : G)⁻¹ * (p.1 : G)) := by group
-        _ = (q.1 : G) := by rw [hbot]; simp
-    · apply Subtype.ext
-      calc
-        (p.2 : G) = ((q.2 : G) * (p.2 : G)⁻¹)⁻¹ * (q.2 : G) := by group
-        _ = ((q.1 : G)⁻¹ * (p.1 : G))⁻¹ * (q.2 : G) := by rw [hEq]
-        _ = (q.2 : G) := by rw [hbot]; simp
-  have hsurj : Function.Surjective f := by
-    intro x
-    have hx : (x : G) ∈ (K : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left K B hBleN]
-      exact x.2
-    rcases hx with ⟨a, haK, b, hbB, hxab⟩
-    refine ⟨(⟨a, haK⟩, ⟨b, hbB⟩), ?_⟩
-    apply Subtype.ext
-    exact hxab
-  have hbij : Function.Bijective f := ⟨hinj, hsurj⟩
-  have hc : Nat.card (↥K × ↥B) = Nat.card (↥(K ⊔ B)) :=
-    Nat.card_congr (Equiv.ofBijective f hbij)
-  calc
-    Nat.card (↥(K ⊔ B)) = Nat.card (↥K × ↥B) := hc.symm
-    _ = Nat.card (↥K) * Nat.card (↥B) := by simp
-
-/-- Conjugating a join conjugates both summands. -/
-private lemma sup_conjugate
-    {G : Type u} [Group G] {A B : Subgroup G} (g : G) :
-    conjugateSubgroup (A ⊔ B) g =
-      conjugateSubgroup A g ⊔ conjugateSubgroup B g := by
-  change (A ⊔ B).map (MulAut.conj g).toMonoidHom =
-    A.map (MulAut.conj g).toMonoidHom ⊔ B.map (MulAut.conj g).toMonoidHom
-  exact Subgroup.map_sup A B (MulAut.conj g).toMonoidHom
-
-/-- Conjugation preserves cardinality. -/
-private lemma card_conjugate
-    {G : Type u} [Group G] [Finite G] {H : Subgroup G} (g : G) :
-    Nat.card (conjugateSubgroup H g) = Nat.card H := by
-  change Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H
-  exact Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (K := H)
-    (MulAut.conj g).injective
-
-/-- Conjugation is monotone. -/
-private lemma conjugate_mono
-    {G : Type u} [Group G] {H K : Subgroup G} (h : H ≤ K) (g : G) :
-    conjugateSubgroup H g ≤ conjugateSubgroup K g := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-  exact Subgroup.mem_map.mpr ⟨y, h hy, rfl⟩
-
-/-- The rank-two subgroup `A = P ⊔ P0` has order `p²`. -/
-private lemma A_card_eq_p_sq
-    {G : Type u} [Group G] [Finite G]
-    {P P0 A : Subgroup G} {p : ℕ}
-    (hA : A = P ⊔ P0) (hPcard : Nat.card P = p) (hP0card : Nat.card P0 = p)
-    (hP0leCGP : P0 ≤ Subgroup.centralizer (P : Set G))
-    (hPinterP0 : P ⊓ P0 = ⊥) :
-    Nat.card A = p ^ 2 := by
-  have hPleN : P ≤ Subgroup.normalizer (P0 : Set G) := by
-    intro p hp
-    exact (Subgroup.centralizer_le_normalizer (P0 : Set G)) (by
-      exact Subgroup.mem_centralizer_iff.mpr (by
-        intro p0 hp0
-        exact ((Subgroup.mem_centralizer_iff.mp (hP0leCGP hp0)) p hp).symm))
-  have hcard : Nat.card (↥(P0 ⊔ P)) = p * p := by
-    calc
-      Nat.card (↥(P0 ⊔ P)) = Nat.card (↥P0) * Nat.card (↥P) := by
-        exact natCard_sup_of_disjoint P0 P hPleN (by simpa [inf_comm] using hPinterP0)
-      _ = p * p := by rw [hP0card, hPcard]
-  calc
-    Nat.card (↥A) = Nat.card (↥(P ⊔ P0)) := by rw [hA]
-    _ = Nat.card (↥(P0 ⊔ P)) := by rw [sup_comm]
-    _ = p * p := hcard
-    _ = p ^ 2 := by ring
 
 /-- `A^g = A`: the aligned conjugate of the chosen order-`p` subgroup
 stabilizes the rank-two subgroup `A = P ⊔ P0` (source L848--850).

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2E4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -28,7 +30,7 @@ theorem exists_r (hc : L2Ctx hs W) {q : X} (hq : q ∈ Q₀) (hq2 : q * q ≠ 1)
 
 theorem not_mem_zpowers_beta (hc : L2Ctx hs W) {r : X} (hr4 : orderOf r = 4) :
     r ∉ zpowers β₀ := fun h => by
-  rcases L415.mem_zpowers_two hc.beta_sq h with rfl | rfl
+  rcases mem_zpowers_involution hc.beta_sq h with rfl | rfl
   · rw [orderOf_one] at hr4
     omega
   · have h2 : orderOf β₀ ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr (by rw [sq, hc.beta_sq])
@@ -140,7 +142,7 @@ theorem false_of_central (hc : L2Ctx hs W) {r q : X} (hr : r ∈ Q₀) (hr4 : or
     rw [← hr2]
     exact pow_mem (mem_zpowers r) 2
   have e : t * q * t⁻¹ = (t * q * t⁻¹ * q⁻¹) * q := by group
-  rcases L415.mem_zpowers_two hc.beta_sq htq with h | h
+  rcases mem_zpowers_involution hc.beta_sq htq with h | h
   · apply hqr
     have h1 : t * q * t⁻¹ = q := by rw [e, h, one_mul]
     have : q ∈ Q₀ ⊓ centralizer ({t} : Set X) := ⟨hq, mem_centralizer_singleton_iff.mpr (by

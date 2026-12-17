@@ -13,38 +13,6 @@ open scoped MatrixGroups
 private def c2slchi_rot (f p : ℕ) (r : Fin f) : Fin f :=
   ⟨((r : ℕ) + p) % f, Nat.mod_lt _ r.pos⟩
 
-private theorem c2slchi_sum_digit_eq {f n : ℕ} (ε : Fin f → Finset (Fin n)) (p : Fin n → Prop)
-    [DecidablePred p] :
-    (∑ j : Fin n, if p j then bDigit ε j else 0)
-      = ∑ r : Fin f, 2 ^ (r : ℕ) * ((ε r).filter p).card := by
-  have h1 : (∑ j : Fin n, if p j then bDigit ε j else 0)
-      = ∑ j : Fin n, ∑ r : Fin f, (if p j ∧ j ∈ ε r then 2 ^ (r : ℕ) else 0) := by
-    refine Finset.sum_congr rfl fun j _ => ?_
-    by_cases hp : p j
-    · simp only [hp, ite_true, bDigit]
-      refine Finset.sum_congr rfl fun r _ => ?_
-      by_cases hj : j ∈ ε r <;> simp [hj]
-    · simp [hp]
-  rw [h1, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun r _ => ?_
-  have h2 : (∑ j : Fin n, if p j ∧ j ∈ ε r then 2 ^ (r : ℕ) else 0)
-      = ∑ j : Fin n, 2 ^ (r : ℕ) * (if p j ∧ j ∈ ε r then 1 else 0) := by
-    refine Finset.sum_congr rfl fun j _ => ?_
-    by_cases h : p j ∧ j ∈ ε r <;> simp [h]
-  rw [h2]
-  have h3 : (∑ j : Fin n, 2 ^ (r : ℕ) * (if p j ∧ j ∈ ε r then 1 else 0))
-      = 2 ^ (r : ℕ) * ∑ j : Fin n, (if j ∈ ε r then (if p j then 1 else 0) else 0) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    by_cases hj : j ∈ ε r <;> by_cases hp : p j <;> simp [hj, hp]
-  rw [h3, Finset.sum_ite_mem, Finset.sum_boole]
-  simp
-
-private theorem c2slchi_bExp_eq_sum_bDigit {f n : ℕ} (ε : Fin f → Finset (Fin n)) (a : Fin n) :
-    bExp ε a = ∑ j : Fin n, if a < j then bDigit ε j else 0 := by
-  rw [bExp]
-  exact (c2slchi_sum_digit_eq ε (fun j => a < j)).symm
-
 private theorem c2slchi_dvd_bDigit_mul_pow_sub_one {m f p : ℕ}
     (ε : Fin f → Finset (Fin (m + 1)))
     (hrot : ∀ r : Fin f, ε ⟨((r : ℕ) + p) % f, Nat.mod_lt _ r.pos⟩ = ε r)
@@ -131,7 +99,7 @@ private theorem c2slchi_bExp_modEq {m f p : ℕ}
   classical
   have hb : bExp ε a = ∑ j ∈ Finset.univ.filter (fun j : Fin (m + 1) => a < j),
       bDigit ε j := by
-    rw [c2slchi_bExp_eq_sum_bDigit, Finset.sum_filter]
+    rw [HardMathSupport.Meierfrankenfeld.PSUScalar.bExp_eq_sum_bDigit, Finset.sum_filter]
   rw [hb, Finset.sum_mul]
   exact Nat.ModEq.sum fun j _ => c2slchi_bDigit_modEq_mul_pow ε hrot j
 

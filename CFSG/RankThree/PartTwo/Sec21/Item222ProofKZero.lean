@@ -9,6 +9,8 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.PartTwo.Sec21.Item229Pre
 import CFSG.Timmesfeld.Orders.Classical
 import CFSG.RankThree.PartOne.S12.ModelTransport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -19,37 +21,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
 variable {G : Type} [Group G]
-
-theorem oPrimeResidual_three_normal (X : Type*) [Group X] :
-    (CFSG.GH74.GLS.oPrimeResidual 3 X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  unfold CFSG.GH74.GLS.oPrimeResidual at hn ⊢
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨k, hk⟩ := hx
-    exact Subgroup.subset_closure ⟨k, by rw [conj_pow, hk, mul_one, mul_inv_cancel]⟩
-  | one => simp
-  | mul x y _ _ hx hy =>
-    rw [show g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) by group]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    rw [show g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ by group]
-    exact inv_mem hx
-
-theorem oPrimeResidual_three_eq_top {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (h3 : 3 ∣ Nat.card X) : CFSG.GH74.GLS.oPrimeResidual 3 X = ⊤ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := oPrimeResidual_three_normal X
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.GH74.GLS.oPrimeResidual 3 X) with
-    hb | ht
-  · exfalso
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3
-    have hmem : x ∈ CFSG.GH74.GLS.oPrimeResidual 3 X :=
-      Subgroup.subset_closure ⟨1, by rw [pow_one, ← hx, pow_orderOf_eq_one]⟩
-    rw [hb, Subgroup.mem_bot] at hmem
-    rw [hmem, orderOf_one] at hx
-    norm_num at hx
-  · exact ht
 
 theorem kZero_le_perfectResidual [Finite G] {A L : Subgroup G} (hA : A ∈ partTwoF G) {c : G}
     (hcA : c ∈ A) (hLc : L ∈ thetaComponentsAt 3 c) {φ : MulAut A} (hφL : φ ∈ starOf A L)
@@ -277,26 +248,6 @@ theorem nonempty_mulEquiv_projSL_of_statedClassicalModel {X : Type} [Group X]
     Nonempty (X ≃* projSL 2 (GaloisField 2 2)) :=
   CFSG.RankThree.PartOne.projSL_of_statedClassicalModel h
 
-theorem exists_not_commute_of_isSimpleGroup {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (h2 : 2 ∣ Nat.card X) (h3 : 3 ∣ Nat.card X) : ∃ a b : X, a * b ≠ b * a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  by_contra hc
-  push Not at hc
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  have hn : (Subgroup.zpowers x).Normal :=
-    ⟨fun a ha g => by rw [hc g a, mul_inv_cancel_right]; exact ha⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers x) with hb | ht
-  · rw [Subgroup.zpowers_eq_bot] at hb
-    rw [hb, orderOf_one] at hx
-    norm_num at hx
-  · have hcard : Nat.card X = 2 := by
-      rw [← Subgroup.card_top (G := X), ← ht, Nat.card_zpowers, hx]
-    have := orderOf_dvd_natCard y
-    rw [hy, hcard] at this
-    norm_num at this
-
 theorem nonempty_kOf_mulEquiv_of_U34 [Finite G] {A L : Subgroup G} (hA : A ∈ partTwoF G)
     (hKW : KOfWellDefined A) {c : G} (hcA : c ∈ A) (hLc : L ∈ thetaComponentsAt 3 c)
     {φ : MulAut A} (hφL : φ ∈ starOf A L) (hφD : φ ∈ dStar A)
@@ -309,7 +260,7 @@ theorem nonempty_kOf_mulEquiv_of_U34 [Finite G] {A L : Subgroup G} (hA : A ∈ p
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hU).2.1 rfl]
     decide
   have hK := kZero_eq_perfectResidual hA hcA hLc hφL hφD.1.1 hS
-    (exists_not_commute_of_isSimpleGroup (by rw [hcard]; norm_num) (by rw [hcard]; norm_num))
+    (exists_mul_ne_of_simple (by rw [hcard]; norm_num) (by rw [hcard]; norm_num))
     (by rw [hcard]; norm_num)
   have hU' : StatedClassicalModel (kZero A φ) .PSU 3 2 2 := by
     rw [hK]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Wreat
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Witness
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.SigmaDich
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.AbelianTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

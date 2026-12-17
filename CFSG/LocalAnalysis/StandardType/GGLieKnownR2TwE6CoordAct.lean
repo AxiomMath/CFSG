@@ -96,19 +96,6 @@ private lemma twE6Perm_involutive : Function.Involutive twE6Perm := by
   intro i
   fin_cases i <;> rfl
 
-private lemma teCoordAct_permMap_single {k : Type} [Zero k] (i : Fin 8) (c : k) :
-    twE6PermMap (Pi.single i c) = Pi.single (twE6Perm i) c := by
-  ext i'
-  rw [twE6PermMap]
-  by_cases h : i' = twE6Perm i
-  · subst h
-    rw [twE6Perm_involutive, Pi.single_eq_same, Pi.single_eq_same]
-  · have hne : twE6Perm i' ≠ i := by
-      intro hc
-      apply h
-      rw [← twE6Perm_involutive i', hc]
-    rw [Pi.single_eq_of_ne hne, Pi.single_eq_of_ne h]
-
 private noncomputable def twE6PermHom (k : Type*) [AddCommMonoid k] :
     (Fin 8 → k) →+ (Fin 8 → k) where
   toFun := fun (m : Fin 8 → k) => fun i => m (twE6Perm i)
@@ -148,14 +135,6 @@ private lemma twE6_coord_list_prod
         exact (twE6Rad θ).mul_mem (hl a (List.mem_cons_self)) hmem
       · rw [List.prod_cons, List.map_cons, List.sum_cons]
         rw [hΦ.1 a (hl a (List.mem_cons_self)) l.prod hmem, hphi]
-
-private lemma teCoordAct_cen_le_rad
-    {k : Type} [Field k] (θ : k →+* k) :
-    twE6Cen θ ≤ twE6Rad θ := by
-  simp only [twE6Cen, twE6Rad, ggSub]
-  refine iSup_le fun γ => iSup_le fun hγ => ?_
-  exact le_iSup_of_le γ (le_iSup_of_le ⟨hγ.1, le_trans (by norm_num : (1 : ℤ) ≤ 2) hγ.2⟩
-    le_rfl)
 
 private lemma twE6_coord_conj
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
@@ -267,10 +246,10 @@ theorem twE6_coord_shift
           rw [h1, hcomm]
         rw [hconj]
         rw [hΦ.1 (twE6X θ hθ i' c * z)
-              (mul_mem (twE6X_mem_rad θ hθ i' c) (teCoordAct_cen_le_rad θ hzC))
+              (mul_mem (twE6X_mem_rad θ hθ i' c) (twE6Cen_le_rad θ hzC))
               (twE6X θ hθ i c) (twE6X_mem_rad θ hθ i c)]
-        rw [hΦ.1 (twE6X θ hθ i' c) (twE6X_mem_rad θ hθ i' c) z (teCoordAct_cen_le_rad θ hzC)]
-        rw [(hΦ.2.1 z (teCoordAct_cen_le_rad θ hzC)).2 hzC]
+        rw [hΦ.1 (twE6X θ hθ i' c) (twE6X_mem_rad θ hθ i' c) z (twE6Cen_le_rad θ hzC)]
+        rw [(hΦ.2.1 z (twE6Cen_le_rad θ hzC)).2 hzC]
         rw [hΦ.2.2 i' c, hΦ.2.2 i c]
         rw [show twE6ShiftActHom j (Pi.single i c) =
           Pi.single i c + twE6ShiftMap j (Pi.single i c) from rfl]
@@ -318,7 +297,7 @@ theorem twE6_coord_perm
     intro i c
     rw [twE6_nHat_conj θ hθ i c, hΦ.2.2 (twE6Perm i) c]
     rw [show twE6PermHom k (Pi.single i c) = twE6PermMap (Pi.single i c) from rfl]
-    rw [teCoordAct_permMap_single]
+    rw [twE6PermMap_single]
   exact twE6_coord_conj θ hθ hΦ (nHat θ twE6ShortNode) huQ huC (twE6PermHom k) hgen hg
 
 end CFSG.StandardType.LieKnownR2.Short

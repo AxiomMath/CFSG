@@ -27,7 +27,7 @@ theorem evenRank_coordinatePlus (m n : ℕ) (hF : Nat.card F = 2 ^ n) (hm : 4 �
   have hlab := hasLabel_coordinatePlus (F := F) m n hF hm hn
   have hK : Rk2IsLabel (matrixProjectiveDerived (coordinateQuadPlus m F)) ⟨.D, m, n⟩ := hlab
   have hlow : m ≤ evenRank (matrixProjectiveDerived (coordinateQuadPlus m F)) :=
-    rk2_low_d_ge hK rfl hm hn
+    rk2_low_d_ge_aux hK rfl hm hn
   have hup : evenRank (matrixProjectiveDerived (coordinateQuadPlus m F)) ≤ m :=
     (rk2_eUpAt_of_tables rk2KRank rk2Upper_holds (K := matrixProjectiveDerived
       (coordinateQuadPlus m F)) (lab := ⟨.D, m, n⟩) hK).bd (Or.inr rfl) hn
@@ -192,7 +192,7 @@ theorem i166On_famDFive_of_transport
     simp only at htag
     subst htag
     rfl
-  have hlow : lab.rank ≤ evenRank K := rk2_low_d_ge hlab htag (by omega) hn
+  have hlow : lab.rank ≤ evenRank K := rk2_low_d_ge_aux hlab htag (by omega) hn
   have hup : evenRank K ≤ lab.rank :=
     (rk2_eUpAt_of_tables rk2KRank rk2Upper_holds (K := K) (lab := lab) hlab).bd
       (Or.inr htag) hn

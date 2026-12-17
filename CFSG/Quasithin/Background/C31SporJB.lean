@@ -90,26 +90,6 @@ theorem prodFunctor_centerOf : ProdFunctor (fun X => centerOf X) where
     rw [hb, Subgroup.mem_bot] at hzc
     exact Subtype.ext (Subtype.ext hzc)
 
-theorem omegaOneOf_ne_bot {G : Type} [Group G] [Finite G] {X : Subgroup G} (hX : IsPGroup 2 ↥X)
-    (hne : X ≠ ⊥) : omegaOneOf X ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card X := by
-    obtain ⟨n, hn⟩ := hX.exists_card_eq
-    have hn0 : n ≠ 0 := by
-      rintro rfl
-      exact hne (Subgroup.eq_bot_of_card_eq X (by rw [hn, pow_zero]))
-    rw [hn]
-    exact dvd_pow_self 2 hn0
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 2 h2
-  intro hb
-  have ht2 : (t : G) ^ 2 = 1 := by
-    rw [← Subgroup.coe_pow, ← ht, pow_orderOf_eq_one, Subgroup.coe_one]
-  have hmem : (t : G) ∈ omegaOneOf X := Subgroup.subset_closure ⟨t.2, ht2⟩
-  rw [hb, Subgroup.mem_bot] at hmem
-  have : t = 1 := Subtype.ext hmem
-  rw [this, orderOf_one] at ht
-  omega
-
 theorem prodFunctor_omegaOneCenterJ : ProdFunctor (fun X => omegaOneCenterOf (thompsonJ X)) where
   le_self X := (Subgroup.closure_le _).mpr fun _ hx =>
     (prodFunctor_thompsonJ.le_self X) (inf_le_left (a := thompsonJ X) hx.1)
@@ -133,6 +113,6 @@ theorem prodFunctor_omegaOneCenterJ : ProdFunctor (fun X => omegaOneCenterOf (th
     have hJ := thompsonJ_ne_bot hR hne
     have hJ2 : IsPGroup 2 ↥(thompsonJ R) := hR.to_le (prodFunctor_thompsonJ.le_self R)
     have hZ := prodFunctor_centerOf.ne_bot hJ2 hJ
-    exact omegaOneOf_ne_bot (hJ2.to_le inf_le_left) hZ
+    exact F112Crit.omegaOneOf_ne_bot_of_isPGroup (hJ2.to_le inf_le_left) hZ
 
 end CFSG.Quasithin.C31SporJ

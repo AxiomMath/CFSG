@@ -7,6 +7,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -17,26 +19,12 @@ open CFSG.AGLEmbedding.ParabPrime (perfectJoin)
 
 namespace ToralReduce
 
-theorem card_center_eq_card_inf_centralizer {Y : Type*} [Group Y] (K : Subgroup Y) :
-    Nat.card (Subgroup.center ↥K) =
-      Nat.card (K ⊓ Subgroup.centralizer (K : Set Y) : Subgroup Y) := by
-  have h : (Subgroup.center ↥K).map K.subtype = K ⊓ Subgroup.centralizer (K : Set Y) := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      refine ⟨z.2, Subgroup.mem_centralizer_iff.mpr fun k hk => ?_⟩
-      exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨k, hk⟩)
-    · rintro ⟨hyK, hyC⟩
-      refine ⟨⟨y, hyK⟩, Subgroup.mem_center_iff.mpr fun k => Subtype.ext ?_, rfl⟩
-      exact Subgroup.mem_centralizer_iff.mp hyC k k.2
-  rw [← h, Subgroup.card_map_of_injective K.subtype_injective]
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem odd_card_center_barM {M L : Subgroup G} (hL : IsTwoPrimeComponent M L) :
     Odd (Nat.card (Subgroup.center ↥(barM M L))) := by
   rw [card_center_eq_card_inf_centralizer, ← Nat.coprime_two_left]
-  exact coprime_two_card_inf_centralizer (pCore_quotient_pCore_eq_bot' 2) hL.component.2.1
+  exact coprime_two_card_inf_centralizer (SteinbergBS.pCore_quotient_pCore_eq_bot 2) hL.component.2.1
 
 theorem compParab_of_nineThreeTwo {M S L : Subgroup G} (hA : Asc81bHyp M S)
     (hL : IsWeakSBlock M S L) (hS : ¬ IsSylowTwoOf (S ⊓ L) L) (h2 : NineThreeTwo M S L) :
@@ -65,11 +53,6 @@ theorem exists_census_of_nineThreeTwo (hC : KFactFixCensusThree) (hG : GlueVhyp)
     exact hVS
   exact ⟨hCP, hG _ _ _ hCP V hVp hVL hVO huV,
     hC _ _ _ hCP hcyc u hu hu3 huC ⟨V, hVp, hVL, hVO, huV⟩ hfix⟩
-
-theorem four_le_card_galoisField {e : ℕ} (he : 2 ≤ e) : 4 ≤ Nat.card (GaloisField 2 e) := by
-  rw [GaloisField.card 2 e (by omega)]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
 
 end ToralReduce
 

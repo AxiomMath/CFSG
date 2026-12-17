@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.LStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -9,27 +12,6 @@ namespace CFSG.RankThree.PartOne.LSTD
 open CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.CTP CFSG.Assembly.LowTwoRank
 
 variable {P G : Type} [Group P] [Group G]
-
-theorem map_inf_of_injective {θ : P →* G} (hθ : Function.Injective θ) (A B : Subgroup P) :
-    (A ⊓ B).map θ = A.map θ ⊓ B.map θ :=
-  (Subgroup.map_inf_eq A B θ hθ)
-
-theorem map_inf_centralizer_of_injective {θ : P →* G} (hθ : Function.Injective θ)
-    (B J : Subgroup P) :
-    B.map θ ⊓ Subgroup.centralizer (J.map θ : Set G) =
-      (B ⊓ Subgroup.centralizer (J : Set P)).map θ := by
-  ext x
-  simp only [Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨⟨y, hy, rfl⟩, hc⟩
-    refine ⟨y, ⟨hy, fun j hj => ?_⟩, rfl⟩
-    have := hc (θ j) ⟨j, hj, rfl⟩
-    exact hθ (by simpa using this)
-  · rintro ⟨y, ⟨hy, hc⟩, rfl⟩
-    refine ⟨⟨y, hy, rfl⟩, ?_⟩
-    rintro _ ⟨j, hj, rfl⟩
-    have := hc j hj
-    simpa using congrArg θ this
 
 theorem map_conjBy (θ : P →* G) (w : P) (H : Subgroup P) :
     (conjBy w H).map θ = conjBy (θ w) (H.map θ) := by
@@ -102,22 +84,22 @@ def LFam.map {L B : Subgroup P} {f₀ : ℕ} {b : P} {K : Subgroup P} (S : LFam 
   J_model a b hab := by
     obtain ⟨e⟩ : Nonempty (↥((S.J a b).map θ) ≃* ↥(S.J a b)) :=
       ⟨(Subgroup.equivMapOfInjective (S.J a b) θ hθ).symm⟩
-    exact Equivariance.statedClassicalModel_of_mulEquiv e.symm (S.J_model a b hab)
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm (S.J_model a b hab)
   B_elem := Equivariance.isElementaryAbelian_map S.B_elem θ
   B_card := by
     rw [Nat.card_congr (Subgroup.equivMapOfInjective B θ hθ).toEquiv.symm]
     exact S.B_card
   line_card a b hab := by
-    rw [← map_inf_of_injective hθ,
+    rw [← tr_map_inf hθ,
       Nat.card_congr (Subgroup.equivMapOfInjective (B ⊓ S.J a b) θ hθ).toEquiv.symm]
     exact S.line_card a b hab
   hyper_ne a b d e hab hde hne := by
-    rw [map_inf_centralizer_of_injective hθ, map_inf_centralizer_of_injective hθ]
+    rw [map_inf_centralizer_map hθ, map_inf_centralizer_map hθ]
     intro h
     exact S.hyper_ne a b d e hab hde hne (Subgroup.map_injective hθ h)
   B_gen := by
-    rw [← map_inf_of_injective hθ, ← map_inf_of_injective hθ, ← map_inf_of_injective hθ,
-      ← map_inf_of_injective hθ, ← Subgroup.map_sup, ← Subgroup.map_sup, ← Subgroup.map_sup]
+    rw [← tr_map_inf hθ, ← tr_map_inf hθ, ← tr_map_inf hθ,
+      ← tr_map_inf hθ, ← Subgroup.map_sup, ← Subgroup.map_sup, ← Subgroup.map_sup]
     congr 1
     exact S.B_gen
   disj a b d e hab hde had hae hbd hbe := by
@@ -129,26 +111,26 @@ def LFam.map {L B : Subgroup P} {f₀ : ℕ} {b : P} {K : Subgroup P} (S : LFam 
     simpa using congrArg θ this
   K_eq := (congrArg (Subgroup.map θ) S.K_eq).trans (Subgroup.map_sup _ _ _)
   b_mem := by
-    rw [← map_inf_of_injective hθ]
+    rw [← tr_map_inf hθ]
     exact ⟨b, S.b_mem, rfl⟩
   b_ne := fun h => S.b_ne (hθ (by rw [h, map_one]))
   BK_card := by
-    rw [← map_inf_of_injective hθ,
+    rw [← tr_map_inf hθ,
       Nat.card_congr (Subgroup.equivMapOfInjective (B ⊓ K) θ hθ).toEquiv.symm]
     exact S.BK_card
   hyper_eq x y hxy := by
     have h := S.hyper_eq x y hxy
     have e1 : (B.map θ) ⊓ Subgroup.centralizer (((S.J (e3 x) (e3 y)).map θ : Subgroup G) : Set G) =
         (B ⊓ Subgroup.centralizer (S.J (e3 x) (e3 y) : Set P)).map θ :=
-      map_inf_centralizer_of_injective hθ _ _
+      map_inf_centralizer_map hθ _ _
     have e2 : (B.map θ) ⊓ (K.map θ) ⊓ Subgroup.centralizer
         (((S.J (e3 x) (e3 y)).map θ : Subgroup G) : Set G) =
         (B ⊓ K ⊓ Subgroup.centralizer (S.J (e3 x) (e3 y) : Set P)).map θ := by
-      rw [← map_inf_of_injective hθ B K]
-      exact map_inf_centralizer_of_injective hθ (B ⊓ K) _
+      rw [← tr_map_inf hθ B K]
+      exact map_inf_centralizer_map hθ (B ⊓ K) _
     rw [e1, e2, ← MonoidHom.map_zpowers, ← Subgroup.map_sup, h]
   std := by
     have := StdTriangle.map S.std θ hθ
-    rwa [← map_inf_of_injective hθ B K]
+    rwa [← tr_map_inf hθ B K]
 
 end CFSG.RankThree.PartOne.LSTD

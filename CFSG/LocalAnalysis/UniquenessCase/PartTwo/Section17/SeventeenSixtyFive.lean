@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.HypSeventeenFiftyFour
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -30,7 +31,7 @@ theorem seventeen_sixtyfive_of_hyp1754 (D : Data G)
   have hH : Hinf D.M = Lp D p := h641 p h54
   obtain ⟨n, hn⟩ := h642 p h54
   obtain ⟨hnpow, hncong⟩ := h643 p h54 n hn
-  have hp_dvd : p ∣ 2 ^ n + 1 := UC22.uc22p22r_dvd_succ hncong
+  have hp_dvd : p ∣ 2 ^ n + 1 := dvd_of_cong hncong
   obtain ⟨K, -, hKmem, -, hK2, -, -⟩ := exists_two_calC_of_p1642 hn hH
   have hpK : p ∣ Nat.card K := by
     have hpd : p ∣ Nat.card (Bar2 K) := dvd_card_bar2_of_isL2 hK2 hp_dvd

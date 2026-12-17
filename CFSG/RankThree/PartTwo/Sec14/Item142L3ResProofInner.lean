@@ -79,7 +79,7 @@ theorem typesOne_hess
   have hEe : CFSG.Assembly.IsElemAbelian 3 Eb := by
     rw [hEb, hEq]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L hD.isElemAbelian)
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L hD.isElemAbelian)
   have hpt : ∀ z ∈ Eb, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, π ⟨y, hyL⟩ = z := by
     rintro z ⟨y', hy', rfl⟩ hz1
     refine ⟨y', Subgroup.mem_subgroupOf.mp hy', fun hy1 => hz1 ?_, y'.2, rfl⟩
@@ -156,7 +156,7 @@ theorem step142TypesL3InnerPow_of
   by_cases hcent : ∀ r ∈ pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)), ∀ l ∈ L,
       ⁅r, l⁆ ∈ inSubgroup (aschbacherSolvableCore 3) L
   · have hLq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-      Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+      Sec18.quasisimple_of_mem_thetaComponentsIn
         (M := Subgroup.centralizer ({c} : Set G)) hD.mem_thetaComponentsAt
     have hLp : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) := hLq.1
     have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=

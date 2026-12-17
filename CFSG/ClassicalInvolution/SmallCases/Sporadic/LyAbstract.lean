@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -314,17 +315,6 @@ theorem alt11_nonabelian : ∃ a b : alternatingGroup (Fin 11), a * b ≠ b * a 
     revert h'
     decide
 
-theorem alt11_center : Subgroup.center (alternatingGroup (Fin 11)) = ⊥ := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 11)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center _) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := alt11_nonabelian
-    apply hab
-    have ha : a ∈ Subgroup.center (alternatingGroup (Fin 11)) := by rw [h]; trivial
-    exact (Subgroup.mem_center_iff.1 ha b).symm
-
 theorem alt11_perfect : commutator (alternatingGroup (Fin 11)) = ⊤ := by
   have hs : IsSimpleGroup (alternatingGroup (Fin 11)) :=
     alternatingGroup.isSimpleGroup (by simp)
@@ -380,7 +370,7 @@ theorem isQuasisimple_of_alt_cover {K : Type*} [Group K] [Finite K]
       intro a
       obtain ⟨k, rfl⟩ := hφ a
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hg k]
-    rw [alt11_center] at this
+    rw [a11_center] at this
     exact this
   have hcen_eq : Subgroup.center K = φ.ker := by
     apply le_antisymm hcen_le

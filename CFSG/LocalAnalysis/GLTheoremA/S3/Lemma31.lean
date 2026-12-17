@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.P55.I336.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,43 +14,19 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem l31_isMulCommutative_of_le {R Z : Subgroup G} (hR : IsMulCommutative R)
-    (h : Z ≤ R) : IsMulCommutative Z :=
-  ⟨⟨fun a b => Subtype.ext (by
-    have := hR.is_comm.comm ⟨a.1, h a.2⟩ ⟨b.1, h b.2⟩
-    simpa using congrArg Subtype.val this)⟩⟩
-
-omit [Finite G] in
-private theorem l31_isMulCommutative_of_forall {S : Subgroup G}
-    (h : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) : IsMulCommutative S :=
-  ⟨⟨fun a b => Subtype.ext (h a a.2 b b.2)⟩⟩
-
-omit [Finite G] in
 private theorem l31_isMulCommutative_map {T : Subgroup G} {A : Subgroup T}
     (hA : IsMulCommutative A) : IsMulCommutative (A.map T.subtype) := by
-  apply l31_isMulCommutative_of_forall
+  apply otg2_isMulCommutative
   intro a ha b hb
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hb
   exact congrArg (fun z : A => ((z : ↥T) : G)) (hA.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
-omit [Finite G] in
-private theorem l31_le_normalizer_inf {D S S' : Subgroup G}
-    (h1 : D ≤ Subgroup.normalizer (S : Set G)) (h2 : D ≤ Subgroup.normalizer (S' : Set G)) :
-    D ≤ Subgroup.normalizer ((S ⊓ S' : Subgroup G) : Set G) := by
-  intro d hd
-  have e1 := Subgroup.mem_normalizer_iff.mp (h1 hd)
-  have e2 := Subgroup.mem_normalizer_iff.mp (h2 hd)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact and_congr (e1 x) (e2 x)
-
 private theorem l31_coprime_card {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {D X : Subgroup G}
     (hD : IsElemAbelian p D) (hX : IsPGroup 2 X) :
     Nat.Coprime (Nat.card D) (Nat.card X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian hp hD
+  obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hD
   obtain ⟨b, hb⟩ := hX.exists_card_eq
   rw [ha, hb]
   exact Nat.Coprime.pow a b ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
@@ -104,20 +82,20 @@ private theorem l31_abelian_le_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠
     intro d hd
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    exact isElemAbelian_commute hD (hAD ha) hd
+    exact RankThreeUC.S15.tiPair_comm hD (hAD ha) hd
   set X : Subgroup G := R ⊓ Subgroup.centralizer (A : Set G) with hXdef
   have hXT : X ≤ T := inf_le_left.trans hRT
   have hX2 : IsPGroup 2 X := hT.to_le hXT
   have hDX : D ≤ Subgroup.normalizer (X : Set G) :=
-    l31_le_normalizer_inf hDR (hDA.trans Subgroup.le_normalizer)
+    le_normalizer_inf' hDR (hDA.trans Subgroup.le_normalizer)
   have hDTA : D ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
-    l31_le_normalizer_inf hDT (hDA.trans Subgroup.le_normalizer)
+    le_normalizer_inf' hDT (hDA.trans Subgroup.le_normalizer)
   have hZR : (⁅X, D⁆ : Subgroup G) ≤ R := by
     refine (Subgroup.commutator_mono_left (inf_le_left : X ≤ R)).trans ?_
     rw [Subgroup.commutator_comm R D]
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp hDR
-  have hZab : IsMulCommutative (⁅X, D⁆ : Subgroup G) := l31_isMulCommutative_of_le hR hZR
+  have hZab : IsMulCommutative (⁅X, D⁆ : Subgroup G) := uc22pws_isMulCommutative_of_le hR hZR
   have hZY : (⁅X, D⁆ : Subgroup G) ≤ ⁅D, T ⊓ Subgroup.centralizer (A : Set G)⁆ := by
     rw [Subgroup.commutator_comm X D]
     exact Subgroup.commutator_mono_right (inf_le_inf_right _ hRT)
@@ -172,10 +150,10 @@ private theorem l31_essential {p : ℕ} {B D D₀ T : Subgroup G} (hB : IsElemAb
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
-    exact isElemAbelian_commute hB (hDB (hD₀D hh)) hb
+    exact RankThreeUC.S15.tiPair_comm hB (hDB (hD₀D hh)) hb
   have hBX : B ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (D₀ : Set G) : Subgroup G) : Set G) :=
-    l31_le_normalizer_inf hBT (hBC.trans Subgroup.le_normalizer)
+    le_normalizer_inf' hBT (hBC.trans Subgroup.le_normalizer)
   have hX2 : IsPGroup 2 (T ⊓ Subgroup.centralizer (D₀ : Set G) : Subgroup G) :=
     hT.to_le inf_le_left
   have hBXc : (⁅T ⊓ Subgroup.centralizer (D₀ : Set G), B⁆ : Subgroup G) ≠ ⊥ := by
@@ -215,12 +193,12 @@ theorem i335 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T D : Subgroup G} (hT : I
     intro d hd
     rw [Subgroup.mem_centralizer_iff]
     intro a ha'
-    exact isElemAbelian_commute hD (hA₀D ha') hd
+    exact RankThreeUC.S15.tiPair_comm hD (hA₀D ha') hd
   have hX2 : IsPGroup 2 (T ⊓ Subgroup.centralizer (A₀ : Set G) : Subgroup G) :=
     hT.to_le inf_le_left
   have hDX : D ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (A₀ : Set G) : Subgroup G) : Set G) :=
-    l31_le_normalizer_inf hDT (hDA₀.trans Subgroup.le_normalizer)
+    le_normalizer_inf' hDT (hDA₀.trans Subgroup.le_normalizer)
   have hdbl := l31_double_comm hp hp2 hD hX2 hDX
   have hYX : (⁅D, T ⊓ Subgroup.centralizer (A₀ : Set G)⁆ : Subgroup G) ≤
       T ⊓ Subgroup.centralizer (A₀ : Set G) :=
@@ -240,7 +218,7 @@ theorem i335 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T D : Subgroup G} (hT : I
   have hA'T : A.map T.subtype ≤ T := Subgroup.map_subtype_le A
   have hA'comm : IsMulCommutative (A.map T.subtype) := l31_isMulCommutative_map hAab
   have hDA' : D ≤ Subgroup.normalizer ((A.map T.subtype : Subgroup G) : Set G) := by
-    refine P55.I336.le_normalizer_of_forall_mem fun d hd y hy => ?_
+    refine le_normalizer_of_forall_conj fun d hd y hy => ?_
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
     have hxϕ : (T.normalizerMonoidHom ⟨d, hDT hd⟩) x ∈ A := by
       have h2 : x ∈ A.comap (T.normalizerMonoidHom ⟨d, hDT hd⟩ : ↥T ≃* ↥T).toMonoidHom := by
@@ -265,7 +243,7 @@ theorem lemma31 {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
   have hp2 : p ≠ 2 := hp.1.2.1
   have hchar : IsCharTwoType G := hctx.1.charTwo
   have hBel : IsElemAbelian p B := hB.1
-  have hD : IsElemAbelian p D := isElemAbelian_mono hBel hDB
+  have hD : IsElemAbelian p D := MovingAround.l1110_isElemAbelian_of_le hBel hDB
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hT : IsPGroup 2 (pCoreOf 2 N) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N
   have hBT : B ≤ Subgroup.normalizer ((pCoreOf 2 N : Subgroup G) : Set G) :=
@@ -295,10 +273,10 @@ theorem lemma31 {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
         intro d hd
         rw [Subgroup.mem_centralizer_iff]
         intro h hh
-        exact isElemAbelian_commute hD (hD₀D hh) hd
+        exact RankThreeUC.S15.tiPair_comm hD (hD₀D hh) hd
       have hDX : D ≤ Subgroup.normalizer
           ((pCoreOf 2 N ⊓ Subgroup.centralizer (D₀ : Set G) : Subgroup G) : Set G) :=
-        l31_le_normalizer_inf hDT (hDC0.trans Subgroup.le_normalizer)
+        le_normalizer_inf' hDT (hDC0.trans Subgroup.le_normalizer)
       have hcomm : (⁅D, pCoreOf 2 N ⊓ Subgroup.centralizer (D₀ : Set G)⁆ : Subgroup G) ≠ ⊥ := by
         intro h
         rw [h] at hUle

@@ -16,6 +16,7 @@ public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import Certificates.Data.CFSGNative.Th.Certificate
 public import CFSG.Sporadic.Th.Max3.Data
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -23,20 +24,13 @@ namespace CFSG.Sporadic.ThSchreier
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Th.Max3 Pointwise
 
-private theorem native_ua_facts :
-    eqRows (mulRows (mulRows rowsUAP rowsAmI) rowsUAQ) rowsD120 = true ∧
-    eqRows (mulRows rowsUAPInv rowsUAP) idRows = true ∧
-    eqRows (mulRows rowsUAQ rowsUAQInv) idRows = true ∧
-    (∀ n ∈ uaRowsTxt, n < 2 ^ 248) ∧ uaRowsTxt.length = 4 * 248 :=
-  Certificates.certificate2325
-
 theorem uaBlock_wf (k : ℕ) : ∀ r ∈ uaBlock k, r.wf = true := by
   intro r hr
   obtain ⟨i, rfl⟩ := Array.mem_ofFn.1 hr
   apply v4OfNat_wf
   by_cases h : 248 * k + i.val < uaRowsTxt.length
   · rw [List.getD_eq_getElem _ _ h]
-    exact native_ua_facts.2.2.2.1 _ (List.getElem_mem h)
+    exact Certificates.certificate2325.2.2.2.1 _ (List.getElem_mem h)
   · rw [List.getD_eq_default _ _ (by omega)]
     norm_num
 
@@ -57,15 +51,15 @@ theorem rowsMatrix_rowsAmI : rowsMatrix rowsAmI = toMat a - 1 := by
   rfl
 
 theorem ua_factor : matUAP * (toMat a - 1) * matUAQ = matD120 := by
-  have h := rowsMatrix_eq_of_eqRows native_ua_facts.1
+  have h := rowsMatrix_eq_of_eqRows Certificates.certificate2325.1
   rwa [rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_rowsAmI, rowsMatrix_rowsD120] at h
 
 theorem ua_P_inv : rowsMatrix rowsUAPInv * matUAP = 1 := by
-  have h := rowsMatrix_eq_of_eqRows native_ua_facts.2.1
+  have h := rowsMatrix_eq_of_eqRows Certificates.certificate2325.2.1
   rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at h
 
 theorem ua_Q_inv : matUAQ * rowsMatrix rowsUAQInv = 1 := by
-  have h := rowsMatrix_eq_of_eqRows native_ua_facts.2.2.1
+  have h := rowsMatrix_eq_of_eqRows Certificates.certificate2325.2.2.1
   rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at h
 
 theorem AmI_mul_Q : (toMat a - 1) * matUAQ = rowsMatrix rowsUAPInv * matD120 := by
@@ -111,7 +105,7 @@ theorem planeUA_map : planeUA.map (rowEquiv : RowV →ₗ[ZMod 2] (Fin 248 → Z
 
 theorem finrank_planeUA : Module.finrank (ZMod 2) planeUA = 120 := by
   rw [← LinearEquiv.finrank_map_eq rowEquiv planeUA, planeUA_map,
-    ← Matrix.rank_eq_finrank_span_row]
+    Matrix.finrank_span_range_row]
   have hP : IsUnit matUAP.det := Matrix.isUnit_det_of_left_inverse ua_P_inv
   have hQ : IsUnit matUAQ.det := Matrix.isUnit_det_of_right_inverse ua_Q_inv
   rw [← Matrix.rank_mul_eq_right_of_isUnit_det matUAP _ hP,

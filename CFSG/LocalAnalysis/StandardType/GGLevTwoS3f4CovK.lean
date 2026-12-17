@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3f4Tc
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bPackK
 import CFSG.LocalAnalysis.StandardType.GGLevTwoS3aDict
+import CFSG.Shared.LocalAnalysis.StandardType.GGLevTwoS3bPackK
 
 public section
 
@@ -23,20 +24,6 @@ open CFSG.LieType.RootSystem
   let orb := E8K.bfsG (fun b => (perms ++ reps.map (fun r => levTwoS3f4_reflPerms.getD r [])).map
     (fun p => p.getD b 0)) E8K.bitB 300 q0 vis0
   T.all (fun a => E8K.bitB orb ((cl.getD a (0, 0)).1))
-
-private theorem f4_bfsMask_eq (perms : List (List ℕ)) : ∀ (f : ℕ) (q : List ℕ) (v : ℕ),
-    levTwoS3b_bfsMask perms f q v =
-      E8K.bfsG (fun b => perms.map (fun p => p.getD b 0)) Nat.testBit f q v := by
-  intro f
-  induction f with
-  | zero => intro q v; simp [levTwoS3b_bfsMask, E8K.bfsG]
-  | succ f ih =>
-    intro q v
-    cases q with
-    | nil => simp [levTwoS3b_bfsMask, E8K.bfsG]
-    | cons b rest =>
-      simp only [levTwoS3b_bfsMask, E8K.bfsG]
-      exact ih _ _
 
 theorem levTwoS3f4_patPerms_K (m l : ℕ) : levTwoS3f4_patPerms m l = levTwoS3f4_patPermsK m l := by
   simp only [levTwoS3f4_patPerms, levTwoS3f4_patPermsK, levTwoS3f4_seed, levTwoS3f4_negPermLit_eq]

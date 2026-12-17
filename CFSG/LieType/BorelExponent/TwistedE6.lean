@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.BorelExponent.Defs
 public import CFSG.LieType.Chevalley.TwistedE6NormalForm
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem hasBorelExponent_graphFixedRootGroup {t : TwistTag} {K : Type} [Field K]
   rw [Subgroup.mem_subgroupOf]
   have hxB : (x : ModGL t.tag K) ∈ graphFixedRootBorel t K σ := by
     rw [← graphFixedRootGroup_inf_normalizer_graphFixedPosUnipotent hσ]
-    exact Subgroup.mem_inf.2 ⟨x.2, mem_normalizer_of_mem_normalizer_subgroupOf hUC hx⟩
+    exact Subgroup.mem_inf.2 ⟨x.2, AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hUC hx⟩
   rw [Subgroup.coe_pow]
   exact pow_card_sub_one_mem_graphFixedPosUnipotent hσ hxB
 

@@ -19,7 +19,7 @@ theorem isElemAbelian_zpowers_order_three {a : K} (ha : orderOf a = 3) :
     IsElemAbelian 3 (Subgroup.zpowers a) ∧ Nat.card (Subgroup.zpowers a) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h := exists_elemAbelian_sup_zpowers (G := K) (p := 3) (E := ⊥)
-    (CFSG.SectionRank.isElemAbelian_bot 3) ha (fun e he => by
+    (LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3) ha (fun e he => by
       rw [Subgroup.mem_bot] at he
       rw [he]; exact Commute.one_left _) (fun h => by
         rw [Subgroup.mem_bot] at h

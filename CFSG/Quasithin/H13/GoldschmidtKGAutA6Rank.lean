@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13721b
 public import CFSG.Quasithin.H13.GoldschmidtKGAutA6Finite
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6Aut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,42 +15,16 @@ section Induced
 
 variable {K Q : Type*} [Group K] [Group Q]
 
-theorem exists_induced_aut (α : K →* Q) (hα : Function.Surjective α) (σ : MulAut K)
-    (hσ : ∀ k, α (σ k) = 1 ↔ α k = 1) : ∃ ρ : MulAut Q, ∀ k, ρ (α k) = α (σ k) := by
-  have hker : α.ker ≤ (α.comp σ.toMonoidHom).ker := fun k hk => by
-    rw [MonoidHom.mem_ker] at hk ⊢
-    exact (hσ k).mpr hk
-  let f : Q →* Q := MonoidHom.liftOfRightInverse α (Function.surjInv hα)
-    (Function.rightInverse_surjInv hα) ⟨α.comp σ.toMonoidHom, hker⟩
-  have hf : ∀ k, f (α k) = α (σ k) := fun k =>
-    MonoidHom.liftOfRightInverse_comp_apply α (Function.surjInv hα)
-      (Function.rightInverse_surjInv hα) ⟨α.comp σ.toMonoidHom, hker⟩ k
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    intro q hq
-    obtain ⟨k, rfl⟩ := hα q
-    rw [hf] at hq
-    exact (hσ k).mp hq
-  have hsurj : Function.Surjective f := by
-    intro q
-    obtain ⟨k', rfl⟩ := hα q
-    obtain ⟨k, rfl⟩ := σ.surjective k'
-    exact ⟨α k, hf k⟩
-  exact ⟨MulEquiv.ofBijective f ⟨hinj, hsurj⟩, fun k => hf k⟩
-
 theorem exists_hom_induced {Γ : Type*} [Group Γ] (α : K →* Q) (hα : Function.Surjective α)
     (ι : Γ →* MulAut K) (hι : ∀ γ k, α (ι γ k) = 1 ↔ α k = 1) :
     ∃ ρ : Γ →* MulAut Q, ∀ γ k, ρ γ (α k) = α (ι γ k) := by
-  choose ρ₀ hρ₀ using fun γ => exists_induced_aut α hα (ι γ) (hι γ)
+  choose ρ₀ hρ₀ using fun γ => CFSG.exists_induced_aut α hα (ι γ) (hι γ)
   refine ⟨MonoidHom.mk' ρ₀ fun γ γ' => ?_, hρ₀⟩
   ext q
   obtain ⟨k, rfl⟩ := hα q
   rw [MulAut.mul_apply, hρ₀, hρ₀, hρ₀, map_mul, MulAut.mul_apply]
 
 end Induced
-
-theorem conjAut_one' : DoubleA3.conjAut (1 : ↥A6Models.autA6) = 1 :=
-  MulEquiv.ext fun x => Subtype.ext (by simp [DoubleA3.conjAut_apply])
 
 theorem conjAut_mul' (a b : ↥A6Models.autA6) :
     DoubleA3.conjAut (a * b) = DoubleA3.conjAut a * DoubleA3.conjAut b :=

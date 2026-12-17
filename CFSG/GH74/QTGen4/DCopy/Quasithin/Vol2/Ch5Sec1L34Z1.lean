@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Z1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem521
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,8 +40,8 @@ theorem exists_isZ1Choice_F4
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hh := h.hyp.toHyp5_0_1
   obtain ⟨hD₃M, -⟩ := h520 G T M L V H B D n h.hyp h.notation59 h.module h.l34 hnot D₃ hD₃ h3
-  obtain ⟨d, hdD₃, hd1⟩ := exists_ne_one_of_card_prime Nat.prime_three h3
-  have hd3 := pow_three_of_mem_of_card_three h3 hdD₃
+  obtain ⟨d, hdD₃, hd1⟩ := LocalAnalysis.UniquenessCase.PartOne.Section8.R8105.exists_ne_one_of_card_prime Nat.prime_three h3
+  have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three h3 hdD₃
   have hord : orderOf d = 3 := orderOf_eq_prime hd3 hd1
   have hdBorel : d ∈ borelL T L := h.notation59.2.1.1 (hD₃ hdD₃)
   have hdL : d ∈ L := hdBorel.1
@@ -87,7 +90,7 @@ theorem exists_isZ1Choice_F4
   have hZsub : ∀ x ∈ VZ, x ∈ Subgroup.centralizer (T : Set G) → x ∈ quasithinOmegaOneCenter T :=
     fun x hx hxC => mem_quasithinOmegaOneCenter_iff.mpr ⟨hVZT hx, hxC, hVZel.2 x hx⟩
   have hZC : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-    (quasithinOmegaOneCenter_le_inf T).trans inf_le_right
+    (SzF53B2.B2Base.zb_le_S T).trans inf_le_right
 
   have hnotZ : ¬ Concl5_1_14_four T L VZ B D n := by
     rintro ⟨-, -, hDB⟩
@@ -149,7 +152,7 @@ theorem exists_isZ1Choice_F4
       rw [e]
       exact VZ.mul_mem hv this
     have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
-      le_normalizer_commutator_of hTVZ hh.T_le_normalizer
+      A5.le_normalizer_commutator hTVZ hh.T_le_normalizer
     have hZW : quasithinOmegaOneCenter T ≤ W := by
       intro z hz
       have hzVZ := hZVZ hz

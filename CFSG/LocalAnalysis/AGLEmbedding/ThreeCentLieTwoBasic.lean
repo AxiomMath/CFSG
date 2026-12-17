@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,21 +10,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 variable {S : Type*} [Group S]
-
-theorem center_eq_bot_of_simple_of_perfect [IsSimpleGroup S] [Group.IsPerfect S] :
-    Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    have hc : commutator S = ⊥ := by
-      rw [commutator_def, eq_bot_iff, Subgroup.commutator_le]
-      intro x _ y _
-      have hx : x ∈ Subgroup.center S := h ▸ Subgroup.mem_top x
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact (Subgroup.mem_center_iff.mp hx y).symm
-    have htop : commutator S = ⊤ := Group.IsPerfect.commutator_eq_top
-    have : Nontrivial S := IsSimpleGroup.toNontrivial
-    exact (bot_ne_top (α := Subgroup S)) (hc.symm.trans htop)
 
 theorem mem_center_of_fixed_prime (hZ : Subgroup.center S = ⊥) {α : MulAut S}
     (hkey : ∀ y : S, α y = y → ∀ p : ℕ, p.Prime → 5 ≤ p → y ^ p = 1 → y = 1) (x : S)
@@ -72,7 +58,7 @@ theorem threeAutFixedTwoThree_of_inner_and_outer (hZ : Subgroup.center S = ⊥)
   by_cases hα : α ∈ inner S
   · obtain ⟨a, rfl⟩ := hα
     have ha3 : a ^ 3 = 1 := by
-      have h1 := mem_center_of_mulAut_conj_eq_one (z := a ^ 3) (by rw [map_pow, hα3])
+      have h1 := mem_center_of_conj_eq_one (k := a ^ 3) (by rw [map_pow, hα3])
       rwa [hZ, Subgroup.mem_bot] at h1
     refine mem_center_of_fixed_prime hZ fun y hαy p hp hp5 hyp => ?_
     refine hkey a ha3 (fun Q hQC hQ => hfree Q hQ fun z hz => ?_) y ?_ p hp hp5 hyp

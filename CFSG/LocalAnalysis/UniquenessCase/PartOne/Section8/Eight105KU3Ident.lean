@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeRank
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KU3CensusSub
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KFacts
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KU3Census
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -49,7 +50,7 @@ theorem kU3Ident_of_census (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hK32
         (2 * n) hm)
   · by_cases hr : r = 2
     · rw [hr] at hLie hmod
-      have hfEven : Even f := CFSG.StandardType.TwoThree.even_of_two_pow_mod hmod
+      have hfEven : Even f := even_of_two_pow_mod_three_eq_one hmod
       have hf : f = 2 * n := hU3 ↥X f hfEven hLie (K.subgroupOf X) (D₀.subgroupOf X) n p hHyp
       rw [hf] at hLie
       exact hLie

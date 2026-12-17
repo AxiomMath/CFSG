@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K42f
 public import CFSG.LargeExtraspecial.AS35CS63Inn
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K42d
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,7 +31,7 @@ theorem fermat_main_uc6 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {G : Type} [Gro
       rw [← htop]
       refine sup_le (fun q hq => ?_) (fun d hd => ?_)
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact (mem_centerG_uc6.1 hz).2 q hq
+        exact (LyonsUnitaryFour.mem_map_center_iff.1 hz).2 q hq
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact hDZ d hd z hz
     intro g

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -12,15 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.ComponentClassification
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem l212in_conjAut_toGL (X : SpecialLinearGroup (Fin n) K) :
-    conjAut n K (SpecialLinearGroup.toGL X) = MulAut.conj (proj n K X) := by
-  ext y
-  obtain ⟨Y, rfl⟩ := proj_surjective n K y
-  rw [conjAut_proj, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  apply SpecialLinearGroup.toGL_injective
-  rw [CatalogueBHigherLinearAction.toGL_slConjugation, map_mul, map_mul, map_inv]
-
 theorem l212in_exists_zpow_units [Finite K] (σ : K ≃+* K) :
     ∃ ρ : ℤ, ∀ x : Kˣ, Units.map (σ : K →+* K) x = x ^ ρ := by
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
@@ -29,42 +22,23 @@ theorem l212in_exists_zpow_units [Finite K] (σ : K ≃+* K) :
   obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 (hg x)
   rw [map_zpow, ← hρ, ← _root_.zpow_mul, ← _root_.zpow_mul, mul_comm]
 
-theorem l212in_det_scalar (c : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin n) c) = c ^ n := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    Units.val_pow_eq_pow_val]
-
 theorem l212in_conjAut_eq_one [Finite K] (hn : 3 ≤ n) (B : GL (Fin n) K)
     (h : conjAut n K B = 1) : ∃ c : Kˣ, GeneralLinearGroup.det B = c ^ n := by
   obtain ⟨c, hc⟩ := (CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff hn B).1 h
-  exact ⟨c, by rw [← hc, l212in_det_scalar]⟩
+  exact ⟨c, by rw [← hc, det_scalar_GL]⟩
 
 theorem l212in_conjAut_mem_inner (B : GL (Fin n) K)
     (h : ∃ c : Kˣ, GeneralLinearGroup.det B = c ^ n) :
     conjAut n K B ∈ (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range := by
   obtain ⟨c, hc⟩ := h
   have hdet : GeneralLinearGroup.det (B * (GeneralLinearGroup.scalar (Fin n) c)⁻¹) = 1 := by
-    rw [map_mul, map_inv, l212in_det_scalar, hc, mul_inv_cancel]
+    rw [map_mul, map_inv, det_scalar_GL, hc, mul_inv_cancel]
   obtain ⟨g, hg⟩ : B * (GeneralLinearGroup.scalar (Fin n) c)⁻¹ ∈
       (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin n) K →* GL (Fin n) K).range := by
     rw [SpecialLinearGroup.range_toGL_eq_ker_det]
     exact hdet
   refine ⟨proj n K g, ?_⟩
   rw [← l212in_conjAut_toGL, hg, map_mul, map_inv, conjAut_scalar, inv_one, mul_one]
-
-theorem l212in_ringAut_comm [Finite K] (σ τ : K ≃+* K) : σ * τ = τ * σ := by
-  obtain ⟨p, k, hp, hk⟩ : ∃ (p : ℕ) (k : ℕ+), p.Prime ∧ Nat.card K = p ^ (k : ℕ) := by
-    have := Fintype.ofFinite K
-    obtain ⟨p, -, k, hp, hk⟩ := FiniteField.card' K
-    exact ⟨p, k, hp, by rw [Nat.card_eq_fintype_card, hk]⟩
-  obtain ⟨φ, -, -, hφ, -⟩ := finite_field_automorphism_fixed_field_cardinality hp k.pos hk
-  have hcyc : ∀ σ : K ≃+* K, ∃ m : ℤ, φ ^ m = σ := fun σ =>
-    Subgroup.mem_zpowers_iff.mp (hφ ▸ Subgroup.mem_top σ)
-  obtain ⟨a, rfl⟩ := hcyc σ
-  obtain ⟨b, rfl⟩ := hcyc τ
-  exact zpow_mul_comm φ a b
 
 theorem l212in_comm_mem_range_conjAut [Finite K] (hn : 3 ≤ n) (x y : MulAut (projectiveSL n K)) :
     x * y * x⁻¹ * y⁻¹ ∈ (conjAut n K).range := by
@@ -103,7 +77,7 @@ theorem l212in_comm_mem_range_conjAut [Finite K] (hn : 3 ≤ n) (x y : MulAut (p
         m (fieldAut n K σ * fieldAut n K τ) := (map_mul m _ _).symm
     have h2 : m (fieldAut n K τ) * m (fieldAut n K σ) =
         m (fieldAut n K τ * fieldAut n K σ) := (map_mul m _ _).symm
-    rw [h1, h2, htrans.2.1 σ τ, htrans.2.1 τ σ, l212in_ringAut_comm σ τ]
+    rw [h1, h2, htrans.2.1 σ τ, htrans.2.1 τ σ, GLTheoremA.commute_ringEquiv σ τ]
   have hcommxy : Commute (m x) (m y) := by
     obtain ⟨σ, ε, hx⟩ := hform' x
     obtain ⟨τ, ε', hy⟩ := hform' y
@@ -119,13 +93,6 @@ theorem l212in_comm_mem_range_conjAut [Finite K] (hn : 3 ≤ n) (x y : MulAut (p
   change m (x * y * x⁻¹ * y⁻¹) = 1
   rw [map_mul, map_mul, map_mul, map_inv, map_inv, hcommxy.eq, mul_inv_cancel_right,
     mul_inv_cancel]
-
-theorem l212in_det_inverseTranspose (B : GL (Fin n) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.inverseTranspose B) =
-      (GeneralLinearGroup.det B)⁻¹ := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_inverseTranspose,
-    Matrix.det_transpose, ← GeneralLinearGroup.val_det_apply, map_inv]
 
 theorem l212in_det_map (σ : K ≃+* K) (B : GL (Fin n) K) :
     GeneralLinearGroup.det (GeneralLinearGroup.map (σ : K →+* K) B) =
@@ -248,7 +215,7 @@ theorem l212in_lift_linear [Finite K] (hn : 3 ≤ n) (α : MulAut (projectiveSL 
             (GeneralLinearGroup.inverseTranspose B) * A⁻¹) := by
           rw [htrans.2.2.2.2.1 B, htrans.2.2.1 σ _, map_mul, map_mul, map_inv]
     · intro B
-      rw [map_mul, map_mul, map_inv, l212in_det_map, l212in_det_inverseTranspose, map_inv, hρ,
+      rw [map_mul, map_mul, map_inv, l212in_det_map, det_inverseTranspose_psl, map_inv, hρ,
         mul_right_comm, mul_inv_cancel, one_mul, _root_.zpow_neg]
 
 end CFSG.LocalAnalysis.RankFourTheoremC

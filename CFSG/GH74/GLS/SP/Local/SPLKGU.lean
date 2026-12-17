@@ -28,15 +28,6 @@ theorem conj_sl2U_form {g : SL2 F} {μ : F} (h : g * sl2U 1 * g⁻¹ = sl2U μ) 
   linear_combination h01
 
 
-theorem sl2D_conj_sl2U (t : Fˣ) (s : F) : sl2D t * sl2U s * (sl2D t)⁻¹ = sl2U ((t : F) ^ 2 * s) := by
-  rw [mul_inv_eq_iff_eq_mul, sl2D_mul_sl2U_eq]
-
-theorem sl2W_eq_prod : sl2W F = sl2U 1 * sl2L (-1) * sl2U 1 := by
-  apply sl2_ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
 
 theorem antidiag_of_swap {m : SL2 F} {μ : Fˣ} (hμ : (μ : F) ^ 2 ≠ 1)
     (h : m * sl2D μ = sl2D μ⁻¹ * m) :
@@ -81,16 +72,6 @@ theorem weyl_rigid {m : SL2 F} (h00 : (m : Matrix (Fin 2) (Fin 2) F) 0 0 = 0)
   fin_cases i <;> fin_cases j <;> simp [h00, h11, hr1, hs1, ← hr, ← hs]
 
 
-theorem sl2U_inv' (s : F) : (sl2U s)⁻¹ = sl2U (-s) :=
-  inv_eq_of_mul_eq_one_right (by rw [← sl2U_add, add_neg_cancel, sl2U_zero])
-
-theorem sl2D_inv' (t : Fˣ) : (sl2D t)⁻¹ = sl2D t⁻¹ := by
-  apply inv_eq_of_mul_eq_one_right
-  apply sl2_ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem sl2_aut_fixing_U [Finite F] (h5 : 5 ≤ Nat.card F)
     (α : SL2 F ≃* SL2 F) (hα : ∀ s : F, α (sl2U s) = sl2U s) :
     ∃ x : F, ∀ g : SL2 F, α g = sl2U x * g * (sl2U x)⁻¹ := by
@@ -130,7 +111,7 @@ theorem sl2_aut_fixing_U [Finite F] (h5 : 5 ≤ Nat.card F)
   let β : SL2 F →* SL2 F := (MulAut.conj (sl2U x)⁻¹).toMonoidHom.comp α.toMonoidHom
   have hβapp : ∀ y : SL2 F, β y = sl2U (-x) * α y * sl2U x := fun y => by
     show (sl2U x)⁻¹ * α y * ((sl2U x)⁻¹)⁻¹ = _
-    rw [sl2U_inv', sl2U_inv', neg_neg]
+    rw [Stage4.SL2.sl2U_inv, Stage4.SL2.sl2U_inv, neg_neg]
   have hβu : ∀ s : F, β (sl2U s) = sl2U s := fun s => by
     rw [hβapp, hα, ← sl2U_add, ← sl2U_add]; congr 1; ring
   have hβd : β (sl2D lam) = sl2D (Units.mk0 a ha0) := by
@@ -178,7 +159,7 @@ theorem sl2_aut_fixing_U [Finite F] (h5 : 5 ≤ Nat.card F)
     exact hle hmem
   refine ⟨x, fun y => ?_⟩
   have h1 := hid y
-  have e : sl2U (-x) = (sl2U x)⁻¹ := (sl2U_inv' x).symm
+  have e : sl2U (-x) = (sl2U x)⁻¹ := (Stage4.SL2.sl2U_inv x).symm
   rw [hβapp, e] at h1
   calc α y = sl2U x * ((sl2U x)⁻¹ * α y * sl2U x) * (sl2U x)⁻¹ := by group
     _ = sl2U x * y * (sl2U x)⁻¹ := by rw [h1]

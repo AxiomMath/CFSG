@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C116Two.Ctx
 public import CFSG.Quasithin.Background.C116Two.OrbitConj
 public import CFSG.Quasithin.Background.C1PackC19
 public import CFSG.Quasithin.Background.C2Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem inf_centralizer_blockU_le_normalizer {H T V L A : Subgroup G} (h : Ctx H
   obtain ⟨haA, haU⟩ := Subgroup.mem_inf.mp ha
   by_contra hN
   have hLa := IsBlock2.conjByElt_of_mem h.chi.1 (h.sylow.1 (hAT haA))
-  have hne : L ≠ conjByElt a L := fun heq => hN (mem_normalizer_of_conj_eq (b := a) heq.symm)
+  have hne : L ≠ conjByElt a L := fun heq => hN (mem_normalizer_of_map_conj_eq_self (g := a) heq.symm)
   have hcomm : ⁅L, conjByElt a L⁆ = ⊥ :=
     distinctBlocksCommuteStatement H L (conjByElt a L) h.charTwo h.chi.1 hLa hne
   have hLC : L ≤ Subgroup.centralizer ((conjByElt a L : Subgroup G) : Set G) :=
@@ -75,7 +76,7 @@ theorem inf_centralizer_blockU_le_normalizer {H T V L A : Subgroup G} (h : Ctx H
     rw [blockU_conjByElt, hconj]
   have hULle : blockU L ≤ conjByElt a L := by
     rw [← hUL']
-    exact blockU_le_left _
+    exact HardMathSupport.Curtis.Proving.blockU_le_L _
   have hUC : blockU L ≤ Subgroup.centralizer (L : Set G) := by
     intro u hu
     rw [Subgroup.mem_centralizer_iff]

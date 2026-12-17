@@ -167,12 +167,6 @@ theorem h155_map_e_eq_top_iff {V V' : Type*} [CommGroup V] [CommGroup V'] (e : V
   rw [← hT]
   exact (Subgroup.map_injective (e_toMonoidHom_injective e)).eq_iff
 
-theorem h155_rkIdx_map {V V' : Type*} [CommGroup V] [CommGroup V'] (e : V ≃* V')
-    (U : Subgroup V) :
-    CFSG.Quasithin.rkIdx (U.map e.toMonoidHom) = CFSG.Quasithin.rkIdx U := by
-  unfold CFSG.Quasithin.rkIdx
-  exact congrArg (padicValNat 2) (Subgroup.index_map_equiv U e)
-
 theorem Concl155_map {V V' : Type*} [CommGroup V] [CommGroup V'] {Γ : Subgroup P24}
     (ρ : ↥Γ →* MulAut V) (ρ' : ↥Γ →* MulAut V') (e : V ≃* V')
     (he : ∀ (g : ↥Γ) (v : V), e (ρ g v) = ρ' g (e v)) (a b : Fin 24)
@@ -184,7 +178,7 @@ theorem Concl155_map {V V' : Type*} [CommGroup V] [CommGroup V'] {Γ : Subgroup 
   intro A hA hE
   have h' := h A hA hE
   rw [← rImg_map ρ ρ' e he A, fixV_map, CFSG.Quasithin.RonanH154.xiV_map]
-  simpa only [rk_map, h155_rkIdx_map, h155_map_e_eq_top_iff] using h'
+  simpa only [ASVolI.H16.rk_map_mulEquiv, H.rkIdx_map_mulEquiv, h155_map_e_eq_top_iff] using h'
 
 theorem Concl155_iff_of_iso {V V' : Type*} [CommGroup V] [CommGroup V'] {Γ : Subgroup P24}
     (ρ : ↥Γ →* MulAut V) (ρ' : ↥Γ →* MulAut V') (e : V ≃* V')

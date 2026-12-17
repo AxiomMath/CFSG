@@ -4,10 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S8Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S7Reduce
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S7Index
 public import Certificates.Certificate26420
-public import Certificates.Certificate26421
 public import Certificates.Certificate26422
 public import Certificates.Certificate26423
 public import Certificates.Certificate26424
+import Certificates.Kernel.TwoHSLe4.NormGlue
 
 public section
 
@@ -66,7 +66,7 @@ theorem sect7Existence_of_inputs
       hn2⟩
   obtain ⟨C, hC⟩ := hA G L f s y S₀ n hH
   have hQ : Q0Facts := Certificates.certificate26420
-  have hNC : NormComplete := Certificates.certificate26421
+  have hNC : NormComplete := CertificateChecks.KernelTwoHSLe4.Norm.normComplete
   have hCF : CandFacts := Certificates.certificate26422
   have hAF : AlphaFacts :=
     alphaFacts_of Certificates.certificate26423 Certificates.certificate26424

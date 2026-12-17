@@ -19,9 +19,9 @@ theorem row_inv {k : Nat} (hk : k < 1440) (h0 : R k ≠ 0) : invK k = true := by
   have h := allN_spec ch441603_rows k hk
   unfold rowK at h
   have e0 : Nat.beq (R k) 0 = false := Bool.eq_false_iff.2 fun h' => h0 (Nat.eq_of_beq_eq_true h')
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   rw [e0] at h
-  exact (mkA h).1
+  exact (SporSch.Pf.band_t h).1
 
 theorem ttK_zero : ttK RT 0 = 0 := rfl
 

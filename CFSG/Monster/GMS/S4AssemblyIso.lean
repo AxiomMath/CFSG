@@ -55,20 +55,6 @@ section Centralizer
 
 variable {G : Type*} [Group G]
 
-theorem mem_centralizer_comm {x y : G} :
-    x ∈ Subgroup.centralizer ({y} : Set G) ↔ y ∈ Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact eq_comm
-
-theorem self_mem_centralizer (x : G) : x ∈ Subgroup.centralizer ({x} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.2 rfl
-
-theorem conj_eq_of_mem_centralizer {s x : G} (hs : s ∈ Subgroup.centralizer ({x} : Set G)) :
-    s * x * s⁻¹ = x := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hs
-  rw [hs]
-  group
-
 end Centralizer
 
 end CFSG.Monster.GMS.S4Assembly

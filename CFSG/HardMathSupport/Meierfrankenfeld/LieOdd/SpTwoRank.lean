@@ -196,11 +196,6 @@ structure PmGroup (Bt : Subgroup (StatedSp r K)) : Prop where
   comm : ∀ g ∈ Bt, ∀ h ∈ Bt, ∃ ε : K, (ε = 1 ∨ ε = -1) ∧
     ∀ w, mat r K g *ᵥ (mat r K h *ᵥ w) = ε • (mat r K h *ᵥ (mat r K g *ᵥ w))
 
-theorem mulVec_injective_of_sp (g : StatedSp r K) {x y : Fin r ⊕ Fin r → K}
-    (h : mat r K g *ᵥ x = mat r K g *ᵥ y) : x = y := by
-  have := congrArg (fun z => mat r K g⁻¹ *ᵥ z) h
-  simpa only [mulVec_inv_mulVec] using this
-
 omit h2 in
 theorem planes_preserved {Bt : Subgroup (StatedSp 3 K)} (hB : PmGroup Bt) {g₀ : StatedSp 3 K}
     (hg₀ : g₀ ∈ Bt) {P P' : Submodule K (Fin 3 ⊕ Fin 3 → K)} {ε₀ : K}
@@ -227,7 +222,7 @@ theorem planes_preserved {Bt : Subgroup (StatedSp 3 K)} (hB : PmGroup Bt) {g₀ 
       let f : P' →ₗ[K] P := (Gl h).restrict (fun y hy => hmap y hy)
       have hf : Function.Injective f := by
         intro y₁ y₂ e
-        refine Subtype.ext (mulVec_injective_of_sp h ?_)
+        refine Subtype.ext (ClassicalInvolution.Models.SymplecticPairs.mulVec_inj h ?_)
         have := congrArg Subtype.val e
         exact this
       have := LinearMap.finrank_le_finrank_of_injective hf
@@ -420,7 +415,7 @@ theorem card_le_of_involution [Finite K] (hK : Nat.card K = 3) {Bt : Subgroup (S
     refine ⟨(hpres g.1 g.2).1 p hpP, ?_⟩
     intro h0
     apply hp0
-    exact mulVec_injective_of_sp g.1 (by
+    exact ClassicalInvolution.Models.SymplecticPairs.mulVec_inj g.1 (by
       have : mat 3 K g.1 *ᵥ p = 0 := h0
       rw [this, Matrix.mulVec_zero])
   have hTfin : ((P : Set (Fin 3 ⊕ Fin 3 → K)) \ {0}).Finite := Set.toFinite _

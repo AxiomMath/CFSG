@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res6ProofTools
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3Proof1419
 import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,14 +39,14 @@ theorem le_centralizer_inf_of_pointC
   have hDx := hSx.toSec13Data
   have hxL : x ∉ Lx := not_mem_of_type hDx (type_four_of_three htype)
   obtain ⟨h9, hAa⟩ := facts_of_type h131 hDx hxL hPGL
-  have h3 : 3 ∣ Nat.card Lx := three_dvd_card_of_card_inf h9
+  have h3 : 3 ∣ Nat.card Lx := three_dvd_card_L h9
   set Q := R ⊔ (O ⊓ Subgroup.centralizer ({x} : Set G)) with hQdef
   have hQO : Q ≤ O := sup_le hRO inf_le_left
   have hQ2 : IsPGroup 2 Q := hO2.to_le hQO
   have hQx : Q ≤ Subgroup.centralizer ({x} : Set G) := sup_le hRx inf_le_right
   have hAx : A ≤ Subgroup.centralizer ({x} : Set G) := hDx.A_le_centralizer
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
-    le_normalizer_sup hAR (le_normalizer_inf hAO (hAx.trans Subgroup.le_normalizer))
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAR (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAO (hAx.trans Subgroup.le_normalizer))
   have hQL : Q ≤ Lx :=
     le_of_le_centralizer_gammaC h1413 h142 hbot hR hfail hxΓ hLx h3 hAa hQx hAQ hQ2
   have hQmem : Q ∈ scriptQPi A (lB A) Lx (piOf 2) :=
@@ -108,12 +111,12 @@ theorem false_of_pointsC
       Subgroup.normalizer (Subgroup.zpowers (c * a) : Set G) := by
     intro hW
     apply hne
-    rw [← hF.map_conj_ca htc hta, Late.map_conj_eq_of_mem_normalizer (hW htW)]
+    rw [← hF.map_conj_ca htc hta, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hW htW)]
   have hWc2a : ¬ Subgroup.normalizer (A : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers (c ^ 2 * a) : Set G) := by
     intro hW
     apply hne
-    rw [← hF.map_conj_c2a htc hta, Late.map_conj_eq_of_mem_normalizer (hW htW)]
+    rw [← hF.map_conj_c2a htc hta, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hW htW)]
   have hcent : ∀ x : G, (x = c ∨ x = c * a ∨ x = c ^ 2 * a) →
       B ≤ Subgroup.centralizer
         ((O ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) := by
@@ -135,17 +138,17 @@ theorem false_of_pointsC
     fun x hx y hy => Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp (hcent x hx haB) y hy)
   have hOa : O ≤ Subgroup.centralizer ({a} : Set G) := by
-    refine Proof1413Res2.le_of_forall_centralizer hA hB hAO (not_three_dvd_of_isPGroup_two hO2)
+    refine Proof1413Res2.le_of_forall_centralizer hA hB hAO (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hO2)
       fun b hb hb1 _ => ?_
     obtain ⟨i, j, rfl⟩ := hBel b hb
     rcases hF.zpowers_cases hb1 with h | h | h | h
-    · rw [centralizer_singleton_eq_of_zpowers_eq h]
+    · rw [centralizer_eq_of_zpowers_eq h]
       exact hfin c (Or.inl rfl)
-    · rw [centralizer_singleton_eq_of_zpowers_eq h]
+    · rw [centralizer_eq_of_zpowers_eq h]
       exact inf_le_right
-    · rw [centralizer_singleton_eq_of_zpowers_eq h]
+    · rw [centralizer_eq_of_zpowers_eq h]
       exact hfin _ (Or.inr (Or.inl rfl))
-    · rw [centralizer_singleton_eq_of_zpowers_eq h]
+    · rw [centralizer_eq_of_zpowers_eq h]
       exact hfin _ (Or.inr (Or.inr rfl))
   have haN : a ∈ Subgroup.normalizer (R : Set G) :=
     Subgroup.centralizer_le_normalizer _ haB.2

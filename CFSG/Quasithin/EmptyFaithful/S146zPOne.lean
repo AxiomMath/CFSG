@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1469Inputs
 public import CFSG.Quasithin.Vol2.Ch1Eight
 public import CFSG.Quasithin.Vol2.Ch1Rank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,28 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer' {D : Subgroup G} :
-    Subgroup.normalizer (D : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (D : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (D : Set G), ∀ c ∈ Subgroup.centralizer (D : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (D : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro d hd
-    have hd' : g⁻¹ * d * g ∈ D := by
-      simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) d).mp hd
-    have h1 := (Subgroup.mem_centralizer_iff.mp hc) _ hd'
-    calc d * (g * c * g⁻¹) = g * ((g⁻¹ * d * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * d * g)) * g⁻¹ := by rw [h1]
-      _ = (g * c * g⁻¹) * d := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun h => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ h
-  simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem mul_mem_of_relIndex_two {T N : Subgroup G} (hTN : (T ⊓ N).relIndex T = 2) {p p' : G}
@@ -86,7 +65,7 @@ theorem blockProduct_le_normalizer_centralizer {I S K₁ K₂ : Subgroup G}
     B6.mem_normalizer_of_conjSub_le (key s hs) (key s⁻¹ (S.inv_mem hs))
   have hSN : ∀ s ∈ S, s ∈ Subgroup.normalizer (D : Set G) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hs, normalizer_le_normalizer_centralizer' (hSK s hs)⟩
+      ⟨Subgroup.le_normalizer hs, normalizer_le_normalizer_centralizer_self (hSK s hs)⟩
   rw [hI]
   refine sup_le hSN (iSup_le fun i x hx => ?_)
   have hx' : x ∈ K₁ ⊔ K₂ := by
@@ -151,7 +130,7 @@ theorem exists_cComp_two_conjugates (hQ : quasithinIsQTKECat G) (hs : IsSimpleGr
     refine hKt ?_
     have hNK : H ≤ Subgroup.normalizer (K : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer (le_of_mem_cComp hK)).mp hn
-    exact A38.map_conj_eq_iff.mpr (hNK (hS.1 ht))
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hNK (hS.1 ht))
   · exact hcard
 
 theorem exists_orderOf_three_of_isAltType_five {K : Subgroup G} (hK : IsAltType K 5) :
@@ -199,7 +178,7 @@ theorem le_centralizer_of_mem_cComp {H L K D : Subgroup G} (hL : L ∈ cComp H)
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
     intro l hl
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hl, normalizer_le_normalizer_centralizer' (hLD hl)⟩
+      ⟨Subgroup.le_normalizer hl, normalizer_le_normalizer_centralizer_self (hLD hl)⟩
   have hsub : IsSubnormal (L ⊓ Subgroup.centralizer (D : Set G)) L :=
     A3.subnormal_of_normal inf_le_left hnorm
   have hbot := perfectCore_eq_bot_of_subnormal_lt hL hsub hlt

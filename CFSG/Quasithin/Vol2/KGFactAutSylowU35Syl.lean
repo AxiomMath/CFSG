@@ -122,8 +122,8 @@ theorem card_PSU35 : Nat.card PSU35 = 126000 := by
 
 theorem factorization_card_PSU35 : (Nat.card PSU35).factorization 2 = 4 := by
   rw [card_PSU35, show (126000 : ℕ) = 2 ^ 4 * 7875 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 7875)]
   simp
 

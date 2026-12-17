@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SteinbergSFOddOrthogonalFixedRootExclusion
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatOddLinear
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthSplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
 
 public noncomputable section
 
@@ -62,13 +65,6 @@ theorem exists_fixed_root_lift_two {G : Type*} [Group G] [Finite G] (Z : Subgrou
     rintro _ ⟨z, hz, rfl⟩
     exact hmem z (hTY z hz) (hTφ z hz)
 
-theorem card_center_SL2 {F : Type*} [Field F] [Finite F] (hF : ringChar F ≠ 2) :
-    Nat.card (center (Matrix.SpecialLinearGroup (Fin 2) F)) = 2 := by
-  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 2)).toEquiv,
-    Fintype.card_fin]
-  have : CharP F (ringChar F) := ringChar.charP F
-  exact (IsPrimitiveRoot.neg_one (ringChar F) hF).card_rootsOfUnity
-
 theorem four_dvd_card_traceZeroSpecialImage {F : Type*} [Field F] [Finite F]
     (hF : Nat.card F = 5) :
     4 ∣ Nat.card (LocalAnalysis.ComponentInitial.traceZeroSpecialImage F) := by
@@ -98,7 +94,7 @@ theorem four_dvd_card_traceZeroSpecialImage {F : Type*} [Field F] [Finite F]
     rw [ringChar.eq F 5]
     decide
   have hk := Subgroup.card_le_of_le hker
-  rw [card_center_SL2 hchar] at hk
+  rw [card_center_SL_two hchar] at hk
   have h1 := Subgroup.card_mul_index g.ker
   rw [Subgroup.index_ker, hSL] at h1
   have hpos : 0 < Nat.card g.ker := Nat.card_pos
@@ -288,7 +284,7 @@ theorem split_case_false_two {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2
       T.toLinearMap) : TauCeti.QuadraticMap.orthogonalGroup Q).val := fun y hy => by
     rw [← hι, MulEquiv.apply_symm_apply]
   rcases LocalAnalysis.ComponentInitial.CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
-      (LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent E hY₁) with h2 | h1
+      (LocalCores.isComponent_map_mulEquiv E hY₁) with h2 | h1
   ·
     have h2' : ∀ x ∈ Y₁, (E x).2 = 1 := fun x hx => h2 _ (Subgroup.mem_map_of_mem _ hx)
     obtain ⟨ρ₁, hρ₁i, hρ₁c, -⟩ := OddClassSelector.restrict_component E hY₁ h2'
@@ -382,7 +378,7 @@ theorem coordinate_false_two {F : Type} [Field F] [Finite F] {ℓ e : ℕ} (hℓ
   set τ₀ := coordinateSemilinearMap g.val with hτ₀
   have hYl : CFSG.Assembly.IsComponentOf (Y.map J)
       (TauCeti.QuadraticMap.orthogonalGroup Q ⊓ commutant τ₀) := by
-    have h1 := SymmetricLocal.isComponentOf_map_of_injective J hJi hY
+    have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective J hJi hY
     rw [OddClassSelector.map_derivedLinear_fixed] at h1
     have hle : orthogonalOmega Q ⊓ commutant τ₀ ≤
         TauCeti.QuadraticMap.orthogonalGroup Q ⊓ commutant τ₀ :=
@@ -479,7 +475,7 @@ theorem coordinate_false_two {F : Type} [Field F] [Finite F] {ℓ e : ℕ} (hℓ
     have hc0 : c' ≠ 0 := by
       rintro rfl
       have h0 := LinearMap.congr_fun hc' (Pi.single ⟨0, by omega⟩ 1)
-      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_coe,
+      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.map_eq_zero_iff] at h0
       simpa using congrFun h0 ⟨0, by omega⟩
     apply hlin hσ1 (Units.mk0 c' hc0)
@@ -489,7 +485,7 @@ theorem coordinate_false_two {F : Type} [Field F] [Finite F] {ℓ e : ℕ} (hℓ
       Aₗ v
     rw [LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar]
     have := LinearMap.congr_fun hc' v
-    rw [LinearEquiv.coe_coe] at this
+    rw [LinearEquiv.coe_toLinearMap] at this
     rw [this]
     rfl
   exact similitude_case_false_two hℓ hℓ2 he hF (by omega) hQ Aₗ c (multiplier Q g) hsquare hsim
@@ -572,7 +568,7 @@ theorem fixedRootSelector_oddOrthogonal_lieModel :
     FixedRootSelector fun D _ => ∃ (t : StatedLieTag) (r p f : ℕ),
       (t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus) ∧ p ≠ 2 ∧ LieModel D t r p f :=
   fixedRootSelector_oddOrthogonal.mono fun _ _ _ _ ⟨t, r, p, f, ht, hp, h⟩ =>
-    ⟨t, r, p, f, ht, hp, statedClassicalModel_of_lieModel (by
+    ⟨t, r, p, f, ht, hp, HarrisLit.T1.F3FG.lieModel_classical (by
       rcases ht with rfl | rfl | rfl <;> decide) h⟩
 
 end CFSG.LocalAnalysis.EvenBN.GMSK

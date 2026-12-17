@@ -23,17 +23,13 @@ open CFSG.Sporadic.Schreier.Tits CertificateChecks.KernelMisc
 
 @[expose] def Gd (p : Nat) : Prop := PP 1755 11 p
 
-theorem szT : szOK 1755 11 = true := by quickRfl
-
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem Gd.mul {p q : Nat} (hp : Gd p) (hq : Gd q) : Gd (pm p q) := PP.mul hp hq
 
 theorem Gd.inv {p : Nat} (hp : Gd p) : Gd (pv p) := PP.inv hp
 
-theorem Gd.one : Gd pe := PP.id szT
+theorem Gd.one : Gd pe := PP.id KernelEvenBN.szOK1755
 
-theorem ppw_succ (p k : Nat) : ppw p (k + 1) = pm p (ppw p k) := sN _ _
+theorem ppw_succ (p k : Nat) : ppw p (k + 1) = pm p (ppw p k) := CFSG.KS.PF.strictN_eqP _ _
 
 theorem ppw_zero (p : Nat) : ppw p 0 = pe := rfl
 
@@ -66,7 +62,7 @@ theorem GS_lt {k : Nat} (hk : k < 4) : GS k = TitsText.F k := by
 
 theorem Gd_DS (k : Nat) : Gd (DS k) := by
   by_cases hk : k < 13
-  · exact PP_of_permOK szT (allN_spec dPerm k hk)
+  · exact PP_of_permOK KernelEvenBN.szOK1755 (allN_spec dPerm k hk)
   · have e : DS k = DS 0 := by
       unfold DS
       rw [show Nat.blt k 13 = false from by
@@ -75,11 +71,11 @@ theorem Gd_DS (k : Nat) : Gd (DS k) := by
         exact hk (Nat.blt_eq.mp h)]
       rfl
     rw [e]
-    exact PP_of_permOK szT (allN_spec dPerm 0 (by norm_num))
+    exact PP_of_permOK KernelEvenBN.szOK1755 (allN_spec dPerm 0 (by norm_num))
 
 theorem Gd_GS (k : Nat) : Gd (GS k) := by
   by_cases hk : k < 4
-  · exact PP_of_permOK szT (allN_spec gPerm k hk)
+  · exact PP_of_permOK KernelEvenBN.szOK1755 (allN_spec gPerm k hk)
   · have e : GS k = GS 0 := by
       unfold GS
       rw [show Nat.blt k 4 = false from by
@@ -88,7 +84,7 @@ theorem Gd_GS (k : Nat) : Gd (GS k) := by
         exact hk (Nat.blt_eq.mp h)]
       rfl
     rw [e]
-    exact PP_of_permOK szT (allN_spec gPerm 0 (by norm_num))
+    exact PP_of_permOK KernelEvenBN.szOK1755 (allN_spec gPerm 0 (by norm_num))
 
 theorem Gd_WD (wd : List Int) : Gd (WD wd) :=
   Gd_word Gd_DS (fun k => (Gd_DS k).inv) wd
@@ -104,7 +100,7 @@ theorem wordArr_pk {A : Array (Array Nat)} {k : Nat} {S SI : Nat → Nat}
   have hw : wordEqK 1755 11 (mask 11) (pidn 1755 11) S SI k wd
       (wordK 1755 11 (mask 11) (pidn 1755 11) S SI wd) = true := by
     rw [wordEqK]
-    simp only [szT, hl]
+    simp only [KernelEvenBN.szOK1755, hl]
     exact Nat.beq_refl _
   exact (wordEqK_sound hA hp hw).1
 
@@ -145,7 +141,7 @@ theorem eqA_G {p q : Nat} (hp : Gd p) (hq : Gd q) :
     eqA 1755 (unpack 1755 11 p) (unpack 1755 11 q) = Nat.beq p q :=
   eqA_PP hp hq
 
-theorem idA_G : idA 1755 = unpack 1755 11 pe := idA_eq szT
+theorem idA_G : idA 1755 = unpack 1755 11 pe := idA_eq KernelEvenBN.szOK1755
 
 theorem isInvA_G {p : Nat} (hp : Gd p) :
     isInvA 1755 (unpack 1755 11 p) (unpack 1755 11 (pv p)) = true := by
@@ -153,7 +149,7 @@ theorem isInvA_G {p : Nat} (hp : Gd p) :
   obtain ⟨-, -, h3⟩ := CFSG.KS.Raw.Orb.permOK_facts h
   rw [isInvA, CFSG.Monster.B.Co2.allLt_iff]
   intro i hi
-  rw [CFSG.KS.Raw.Orb.unpack_get hi, CFSG.KS.Raw.Orb.unpack_get (h3 i hi).1]
+  rw [SporSch.unpack_getT hi, SporSch.unpack_getT (h3 i hi).1]
   simp [h3 i hi]
 
 theorem pow_G {p : Nat} (hp : Gd p) {f : Nat → Array Nat} (h0 : f 0 = idA 1755)
@@ -179,10 +175,6 @@ theorem lettersK_flatten_replicate {j : Nat} {w : List Int} (h : lettersK j w = 
     rw [List.replicate_succ, List.flatten_cons, lettersK_append, h,
       lettersK_flatten_replicate h k]
     rfl
-
-theorem allLt_allN (n : Nat) (f : Nat → Bool) : allLt n f = allN n f := by
-  apply Bool.eq_iff_iff.mpr
-  rw [CFSG.Monster.B.Co2.allLt_iff, CFSG.KS.Raw.Orb.allN_iff]
 
 end CertificateChecks.KernelTitsW
 

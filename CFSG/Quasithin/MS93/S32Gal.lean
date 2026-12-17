@@ -220,7 +220,7 @@ private theorem faithful (C : GalCoord V F N) {K : Subgroup (MulAut V)}
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro x
-    rw [Matrix.toLin'_apply, hδ1]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hδ1]
     simp
   have h1 : (⟨k, hk⟩ : ↥K) = 1 := by rw [← hδπ, hδ', map_one]
   exact congrArg Subtype.val h1

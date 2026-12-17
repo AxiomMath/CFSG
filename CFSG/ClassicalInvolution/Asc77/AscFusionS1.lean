@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Aut
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -60,10 +61,6 @@ theorem sl2_commute_of_commute_sq_neg_one (hF : (2 : F) ≠ 0) (g h₁ h₂ : SL
   simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, Matrix.one_mul, Matrix.mul_one]
   module
 
-theorem sl2_neg_one_central (x : SL(2, F)) : (-1 : SL(2, F)) * x = x * (-1) := by
-  apply Subtype.ext
-  simp
-
 theorem commute_mul_inv_of_sign {M : Type*} [Group M] (g w₁ w₂ η : M)
     (hη : ∀ x, η * x = x * η) (hηη : η * η = 1) (h₁ : w₁ * g = η * g * w₁)
     (h₂ : w₂ * g = η * g * w₂) : w₁ * w₂⁻¹ * g = g * (w₁ * w₂⁻¹) := by
@@ -98,7 +95,7 @@ theorem sl2_isSolvable_of_commute_pm (hF : (2 : F) ≠ 0) (g : SL(2, F)) (hg : g
   have hcc : c * c = 1 := by
     apply Subtype.ext
     simp [hc]
-  have hcen : ∀ x : SL(2, F), c * x = x * c := fun x => sl2_neg_one_central x
+  have hcen : ∀ x : SL(2, F), c * x = x * c := fun x => neg_one_comm x
   have hsign : ∀ x ∈ S, ∃ ε : SL(2, F), (ε = 1 ∨ ε = c) ∧ x * g = ε * g * x := by
     intro x hx
     rcases hS x hx with h | h

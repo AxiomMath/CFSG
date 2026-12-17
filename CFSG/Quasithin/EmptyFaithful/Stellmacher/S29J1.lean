@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S29Base
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,31 +21,6 @@ open CosetGeom
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G} {α a₂ a₃ β : Geo H M}
 
 namespace S29Step6
-
-omit [Finite G] in
-theorem commute_of_mem {E : Subgroup G} (hE : IsElemAbelian 2 E) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : Commute x y :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-omit [Finite G] in
-theorem elemAbelian_of_le {E F : Subgroup G} (hE : IsElemAbelian 2 E) (hFE : F ≤ E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {B C : Subgroup G} (h : ∀ b ∈ B, ∀ c ∈ C, b * c = c * b) {w : G}
-    (hw : w ∈ B ⊔ C) : ∃ x ∈ B, ∃ y ∈ C, w = x * y := by
-  have hBC : B ≤ Subgroup.normalizer (C : Set G) := fun b hb =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.mpr fun c hc => (h b hb c hc).symm)
-  have hw' : w ∈ ((B ⊔ C : Subgroup G) : Set G) := hw
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right B C hBC] at hw'
-  obtain ⟨x, hx, y, hy, rfl⟩ := Set.mem_mul.mp hw'
-  exact ⟨x, hx, y, hy, rfl⟩
-
-omit [Finite G] in
-theorem elemAbelian_sup {B C : Subgroup G} (hB : IsElemAbelian 2 B) (hC : IsElemAbelian 2 C)
-    (h : ∀ b ∈ B, ∀ c ∈ C, b * c = c * b) : IsElemAbelian 2 (B ⊔ C) :=
-  CFSG.Open.IsElemAbelian.sup_of_commute hB hC h
 
 omit [Finite G] in
 theorem card_sup_mul_card_inf {B C : Subgroup G} (hP : IsMulCommutative ↥(B ⊔ C)) :
@@ -84,36 +61,15 @@ theorem mem_Zv_of_commute (hs : Sit29 H M S α a₂ a₃ β) (hR : Zv α ⊓ Zv 
   have : z ∈ Zv α ⊓ Zv a₂ := ⟨h2, hz⟩
   rwa [hR] at this
 
-theorem relIndex_ne_zero' (K L : Subgroup G) : K.relIndex L ≠ 0 := fun h => by
-  have := Subgroup.relIndex_mul_card (H := K) (K := L)
-  rw [h, zero_mul] at this
-  exact Nat.card_pos.ne this
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {a g : G} (ha : a ^ 2 = 1) (hg : g ∈ Subgroup.zpowers a) :
-    g = 1 ∨ g = a := by
-  obtain ⟨k, rfl⟩ := hg
-  show a ^ k = 1 ∨ a ^ k = a
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have h2 : a ^ (2 : ℤ) = 1 := by exact_mod_cast ha
-  have hk2 : a ^ k = a ^ (k % 2) := by
-    conv_lhs => rw [hk]
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk2, h, zpow_zero]
-  · right
-    rw [hk2, h, zpow_one]
-
 theorem core (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) (hR : Zv α ⊓ Zv a₂ = Zv β)
     {A : Subgroup G} (hA : IsMaxElemAbelian (stab α ⊓ stab β) A) (hAQ : ¬ A ≤ Qv β) : False := by
   obtain ⟨hAS, hAel, hAmax⟩ := hA
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have haS := hAS haA
   have ha2 : a ^ 2 = 1 := hAel.2 a haA
   have haa : a * a = 1 := by rw [← sq]; exact ha2
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
-  have hAcomm : ∀ x ∈ A, ∀ y ∈ A, Commute x y := fun x hx y hy => commute_of_mem hAel hx hy
+  have hAcomm : ∀ x ∈ A, ∀ y ∈ A, Commute x y := fun x hx y hy => Timmesfeld.Bridge.Asc72.commute_of_mem_isElemAbelian hAel hx hy
   have hs2 := hs.swap₁₂
   have hs3 := hs.swap₂₃.swap₁₂.swap₂₃
   have hQbS : Qv β ≤ stab α ⊓ stab β := by rw [← hs.sup_Qv]; exact le_sup_right
@@ -130,7 +86,7 @@ theorem core (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) (hR : Zv α 
   have hZβA : Zv β ≤ A := by
     have hc : ∀ x ∈ A, ∀ z ∈ Zv β, x * z = z * x := fun x hx z hz =>
       Subgroup.mem_centralizer_iff.mp (hs.hz hz).2 x (hAS hx).2
-    have hel := elemAbelian_sup hAel (isElemAbelian_Zv hs.amalg β) hc
+    have hel := S151S8.isElemAbelian_sup_of_comm hAel (isElemAbelian_Zv hs.amalg β) hc
     have hle : A ⊔ Zv β ≤ stab α ⊓ stab β := sup_le hAS hZβS
     have heq := Subgroup.eq_of_le_of_card_ge (le_sup_left : A ≤ A ⊔ Zv β)
       (hAmax _ hle hel)
@@ -145,7 +101,7 @@ theorem core (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) (hR : Zv α 
   have hZlcent : ∀ x ∈ Qv a₂, ∀ y ∈ Zv a₂, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hs.amalg a₂ hy).2 x hx
   have hCel : IsElemAbelian 2 (Qv a₂ ⊓ (Qv β ⊓ A) ⊔ Zv a₂) :=
-    elemAbelian_sup (elemAbelian_of_le hAel hA₁A) (isElemAbelian_Zv hs.amalg a₂)
+    S151S8.isElemAbelian_sup_of_comm (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hAel hA₁A) (isElemAbelian_Zv hs.amalg a₂)
       fun x hx y hy => hZlcent x hx.1 y hy
   have hCS : Qv a₂ ⊓ (Qv β ⊓ A) ⊔ Zv a₂ ≤ stab α ⊓ stab β :=
     sup_le (hA₁A.trans hAS) (hZlQb.trans hQbS)
@@ -155,16 +111,16 @@ theorem core (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) (hR : Zv α 
     rwa [hinfA, hs.card_Zv_right, hs2.card_Zv] at h
   have hrel : (Qv β).relIndex A = 2 := by
     have h1 : (Qv β).relIndex A ≤ 2 := by
-      have := Subgroup.relIndex_le_of_le_right hAS (relIndex_ne_zero' (Qv β) _)
+      have := Subgroup.relIndex_le_of_le_right hAS (Stroth.s1_relIndex_ne_zero (Qv β) _)
       rwa [hs.relIndex_Qv_right] at this
     have h2 : (Qv β).relIndex A ≠ 1 := fun h => hAQ (Subgroup.relIndex_eq_one.mp h)
-    have h3 : (Qv β).relIndex A ≠ 0 := relIndex_ne_zero' _ _
+    have h3 : (Qv β).relIndex A ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
     omega
   have hAcard : 2 * Nat.card ↥(Qv β ⊓ A) = Nat.card A := by
     have := Subgroup.relIndex_mul_card (H := Qv β) (K := A)
     rwa [hrel] at this
   have hA₀S : Qv β ⊓ A ≤ stab a₂ ⊓ stab β := inf_le_left.trans hQbS2
-  have hmod := hs.mod₂.elem_abelian (Qv β ⊓ A) hA₀S (elemAbelian_of_le hAel inf_le_right)
+  have hmod := hs.mod₂.elem_abelian (Qv β ⊓ A) hA₀S (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hAel inf_le_right)
   have hr := Subgroup.relIndex_mul_card (H := Qv a₂) (K := Qv β ⊓ A)
   rw [← Subgroup.inf_relIndex_right] at hr
   have hpos : 0 < Nat.card ↥(Qv a₂ ⊓ (Qv β ⊓ A)) := Nat.card_pos
@@ -196,7 +152,7 @@ theorem core (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) (hR : Zv α 
     exact hu
   have hZl'comm : ∀ u ∈ Zv a₃, ∀ c ∈ C, u * c = c * u := by
     intro u hu c hc
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup (B := A₁) (C := Zv a₂)
+    obtain ⟨x, hx, y, hy, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := A₁) (C := Zv a₂)
       (fun x hx y hy => hZlcent x hx.1 y hy) hc
     have hz := hconj' u hu
     have hxz : Commute x (a⁻¹ * u * a) := hZlcent x hx.1 _ hz
@@ -207,7 +163,7 @@ theorem core (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) (hR : Zv α 
     have huy : Commute u y := hZlcent u (hZl'Ql hu) y hy
     exact ((hxu.symm.mul_right huy)).eq
   have hel' : IsElemAbelian 2 (Zv a₃ ⊔ C) :=
-    elemAbelian_sup (isElemAbelian_Zv hs.amalg a₃) hCel hZl'comm
+    S151S8.isElemAbelian_sup_of_comm (isElemAbelian_Zv hs.amalg a₃) hCel hZl'comm
   have hle' : Zv a₃ ⊔ C ≤ stab α ⊓ stab β := sup_le (hZl'Qb.trans hQbS) hCS
   have hZl'C : Zv a₃ ≤ C := by
     have heq := Subgroup.eq_of_le_of_card_ge (le_sup_right : C ≤ Zv a₃ ⊔ C)
@@ -220,7 +176,7 @@ theorem core (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) (hR : Zv α 
     have hu : a * z * a⁻¹ ∈ Zv a₃ := hconj z hz
     have hwC : z * (a * z * a⁻¹) ∈ C := C.mul_mem (hZlC hz) (hZl'C hu)
     have hcomm : z * (a * z * a⁻¹) = (a * z * a⁻¹) * z :=
-      (commute_of_mem hCel (hZlC hz) (hZl'C hu)).eq
+      (Timmesfeld.Bridge.Asc72.commute_of_mem_isElemAbelian hCel (hZlC hz) (hZl'C hu)).eq
     rw [hainv] at hcomm hwC ⊢
     have hfix : a * (z * (a * z * a)) = z * (a * z * a) * a := by
       have e1 : a * ((a * z * a) * z) = z * a * z := by
@@ -233,7 +189,7 @@ theorem core (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) (hR : Zv α 
         _ = z * a * z := e1
         _ = z * (a * z * a) * a := e2.symm
     obtain ⟨x, hx, y, hy, hw⟩ :=
-      exists_mul_of_mem_sup (B := A₁) (C := Zv a₂)
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := A₁) (C := Zv a₂)
         (fun x hx y hy => hZlcent x hx.1 y hy) hwC
     have hxa : x * a = a * x := (hAcomm x (hA₁A hx) a haA).eq
     have hay : a * y = y * a := by
@@ -250,7 +206,7 @@ theorem core (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) (hR : Zv α 
   have hcomm_le : ⁅Zv a₂, Subgroup.zpowers a⁆ ≤ A₁ := by
     rw [Subgroup.commutator_le]
     intro z hz g hg
-    rcases eq_one_or_eq_of_mem_zpowers ha2 hg with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_sq ha2 hg with h | h
     · rw [h, commutatorElement_one_right]; exact A₁.one_mem
     · rw [h]
       have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right

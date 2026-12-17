@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CentralizerBar
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,12 +28,6 @@ private theorem O2sub_map (L : Subgroup G) (e : MulAut ↥L) :
   rw [← MulEquiv.toMonoidHom_eq_coe]
   exact Subgroup.characteristic_iff_map_eq.mp
     (inferInstance : (O2sub L).Characteristic) e
-
-omit [Finite G] in
-private theorem normalizerMonoidHom_apply_coe (L : Subgroup G)
-    (n : Subgroup.normalizer (L : Set G)) (y : ↥L) :
-    (((Subgroup.normalizerMonoidHom L) n) y : G) = (n : G) * (y : G) * (n : G)⁻¹ :=
-  rfl
 
 private noncomputable def barAction (L : Subgroup G) :
     Subgroup.normalizer (L : Set G) →* MulAut (↥L ⧸ O2sub L) :=
@@ -67,14 +62,14 @@ private theorem barAction_eq_one_iff (L : Subgroup G)
     have h2 : ((Subgroup.normalizerMonoidHom L) n y') / y' ∈ O2sub L :=
       QuotientGroup.eq_iff_div_mem.mp h1
     rw [mem_O2sub_iff] at h2
-    simpa [commutatorElement_def, Subgroup.coe_div, normalizerMonoidHom_apply_coe,
+    simpa [commutatorElement_def, Subgroup.coe_div, CFSG.actN_mk_coe,
       div_eq_mul_inv] using h2
   · intro h
     apply MulEquiv.ext
     intro a
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective a
     rw [barAction_mk, MulAut.one_apply, QuotientGroup.eq_iff_div_mem, mem_O2sub_iff]
-    simpa [commutatorElement_def, Subgroup.coe_div, normalizerMonoidHom_apply_coe,
+    simpa [commutatorElement_def, Subgroup.coe_div, CFSG.actN_mk_coe,
       div_eq_mul_inv] using h (y : G) y.2
 
 omit [Finite G] in
@@ -86,7 +81,7 @@ private theorem barAction_eq_of_inner {L : Subgroup G} {x l : G}
   intro a
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective a
   rw [barAction_mk, barAction_mk, QuotientGroup.eq_iff_div_mem, mem_O2sub_iff]
-  simpa [Subgroup.coe_div, normalizerMonoidHom_apply_coe, div_eq_mul_inv] using h (y : G) y.2
+  simpa [Subgroup.coe_div, CFSG.actN_mk_coe, div_eq_mul_inv] using h (y : G) y.2
 
 theorem le_sup_centralizerBar_of_inner
     {G : Type} [Group G] [Finite G] {P L Q X : Subgroup G}

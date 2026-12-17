@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.QThree
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,17 +20,6 @@ variable {F : Type} [Field F]
 theorem mem_unitSquares_iff (c : Fˣ) : c ∈ unitSquares F ↔ ∃ d : Fˣ, d ^ 2 = c := by
   rfl
 
-theorem not_isSquare_neg_one_field [Finite F] (hq : Nat.card F % 4 = 3) : ¬ IsSquare (-1 : F) := by
-  have := Fintype.ofFinite F
-  rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card]
-  omega
-
-theorem two_ne_zero_field [Finite F] (hq : Nat.card F % 4 = 3) : (2 : F) ≠ 0 := by
-  intro h2
-  apply not_isSquare_neg_one_field hq
-  refine ⟨1, ?_⟩
-  linear_combination -h2
-
 theorem neg_one_ne_one_units [Finite F] (hq : Nat.card F % 4 = 3) : (-1 : Fˣ) ≠ 1 := by
   intro h
   have h' : ((-1 : Fˣ) : F) = ((1 : Fˣ) : F) := congrArg Units.val h
@@ -39,30 +30,15 @@ theorem neg_one_ne_one_units [Finite F] (hq : Nat.card F % 4 = 3) : (-1 : Fˣ) �
 theorem neg_one_not_mem_unitSquares [Finite F] (hq : Nat.card F % 4 = 3) :
     (-1 : Fˣ) ∉ unitSquares F := by
   rintro ⟨d, hd⟩
-  apply not_isSquare_neg_one_field hq
+  apply not_isSquare_neg_one hq
   refine ⟨(d : F), ?_⟩
   have := congrArg Units.val hd
   simp only [powMonoidHom_apply, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one] at this
   rw [← this, pow_two]
 
-theorem eq_one_or_neg_one_of_sq (c : Fˣ) (hc : c ^ 2 = 1) : c = 1 ∨ c = -1 := by
-  have h : ((c : F) - 1) * ((c : F) + 1) = 0 := by
-    have := congrArg Units.val hc
-    simp only [Units.val_pow_eq_pow_val, Units.val_one] at this
-    linear_combination this
-  rcases mul_eq_zero.mp h with h | h
-  · left
-    apply Units.ext
-    simp only [Units.val_one]
-    linear_combination h
-  · right
-    apply Units.ext
-    simp only [Units.val_neg, Units.val_one]
-    linear_combination h
-
 theorem eq_one_of_mem_unitSquares_of_sq [Finite F] (hq : Nat.card F % 4 = 3) (c : Fˣ)
     (hcU : c ∈ unitSquares F) (hc : c ^ 2 = 1) : c = 1 := by
-  rcases eq_one_or_neg_one_of_sq c hc with h | h
+  rcases sq_eq_one_dichotomy c hc with h | h
   · exact h
   · exact (neg_one_not_mem_unitSquares hq (h ▸ hcU)).elim
 
@@ -96,7 +72,7 @@ theorem mem_unitSquares_or_neg [Finite F] (hq : Nat.card F % 4 = 3) (d : Fˣ) :
     apply hsq
     have hχd : quadraticChar F (d : F) = -1 := quadraticChar_neg_one_iff_not_isSquare.mpr hd
     have hχn : quadraticChar F (-1 : F) = -1 :=
-      quadraticChar_neg_one_iff_not_isSquare.mpr (not_isSquare_neg_one_field hq)
+      quadraticChar_neg_one_iff_not_isSquare.mpr (not_isSquare_neg_one hq)
     have hne : ((-d : Fˣ) : F) ≠ 0 := (-d).ne_zero
     rw [← quadraticChar_one_iff_isSquare hne]
     have : ((-d : Fˣ) : F) = (-1 : F) * (d : F) := by simp
@@ -217,12 +193,6 @@ theorem exponent_eq_zero_or_one (e : MatrixCoverData.C2) :
   have := MatrixCoverData.exponent_lt_two e
   omega
 
-theorem eq_one_of_exponent_eq_zero (e : MatrixCoverData.C2)
-    (he : MatrixCoverData.exponent e = 0) : e = 1 := by
-  have h : (Multiplicative.toAdd e).val = 0 := he
-  rw [ZMod.val_eq_zero] at h
-  exact h
-
 theorem squaresProdModel_injective [Finite F] (hq : Nat.card F % 4 = 3) (a l : Fˣ)
     (hl : l ^ 2 * (-a) = 1) : Function.Injective (squaresProdModel a l hl) := by
   rw [injective_iff_map_eq_one]
@@ -237,7 +207,7 @@ theorem squaresProdModel_injective [Finite F] (hq : Nat.card F % 4 = 3) (a l : F
     have hc1 : (c : Fˣ) = 1 := eq_one_of_mem_unitSquares_of_sq hq c c.property hdet
     have hc : c = 1 := Subtype.ext hc1
     subst hc
-    have hx1 : x.right = 1 := eq_one_of_exponent_eq_zero _ h0
+    have hx1 : x.right = 1 := CFSG.Semidihedral.MatrixCover.c2_eq_one_of_exponent_zero _ h0
     have hX : Matrix.SpecialLinearGroup.toGL x.left = 1 := by
       rw [modelEmbedding_apply, h0, pow_zero, mul_one] at hcx
       simpa using hcx

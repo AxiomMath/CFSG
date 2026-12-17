@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OddFrVtx
 public import CFSG.ClassicalInvolution.Q3.TL4OddSecGood
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,15 +32,6 @@ theorem isInducedAut_mul_central {Q : Type} [Group Q] {L : Subgroup Q} {x e : Q}
   calc x * (y : Q) * x⁻¹ = x * (e * y) * (e⁻¹ * x⁻¹) := by
         rw [hey]; group
     _ = x * e * y * (x * e)⁻¹ := by group
-
-theorem mem_normalizer_of_mem_center {Q : Type} [Group Q] {L : Subgroup Q} {e : Q}
-    (he : e ∈ Subgroup.center Q) : e ∈ Subgroup.normalizer (L : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have h1 : e * h * e⁻¹ = h := by
-    rw [← (Subgroup.mem_center_iff.mp he h)]
-    group
-  rw [h1]
 
 end Defs
 

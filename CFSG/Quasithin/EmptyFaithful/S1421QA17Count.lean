@@ -28,18 +28,6 @@ theorem exists_conj_mem_centralizer (h : IsTypeH2 G z) {y : G} (hy2 : y * y = 1)
   have hgs : g * y * g⁻¹ ∈ (P : Subgroup G) := by simpa [MulAut.conj_apply] using h1
   exact ⟨g, hPC hgs⟩
 
-omit [Finite G] in
-private theorem conj_mul_self {y : G} (hy2 : y * y = 1) (g : G) :
-    (g * y * g⁻¹) * (g * y * g⁻¹) = 1 := by
-  calc (g * y * g⁻¹) * (g * y * g⁻¹) = g * (y * y) * g⁻¹ := by group
-    _ = 1 := by rw [hy2]; group
-
-omit [Finite G] in
-private theorem conj_ne_one {y : G} (hy1 : y ≠ 1) (g : G) : g * y * g⁻¹ ≠ 1 := fun h1 =>
-  hy1 (by
-    calc y = g⁻¹ * (g * y * g⁻¹) * g := by group
-      _ = 1 := by rw [h1]; group)
-
 theorem exists_conj_cover (h : IsTypeH2 G z) :
     ∃ t : G, ∀ y : G, y * y = 1 → y ≠ 1 → IsConj z y ∨ IsConj t y := by
   by_cases hex : ∃ t ∈ Subgroup.centralizer ({z} : Set G), t * t = 1 ∧
@@ -51,7 +39,7 @@ theorem exists_conj_cover (h : IsTypeH2 G z) :
     obtain ⟨g, hg⟩ := exists_conj_mem_centralizer h hy2 hy1
     by_cases hgQ : g * y * g⁻¹ ∈ pCoreOf 2 (Subgroup.centralizer ({z} : Set G))
     · left
-      exact (h.isConj_of_mem_pCoreOf hgQ (conj_mul_self hy2 g) (conj_ne_one hy1 g)).trans
+      exact (h.isConj_of_mem_pCoreOf hgQ (conj_mul_self hy2 g) (LocalAnalysis.RankFourTheoremC.PPointP.conj_ne_one hy1 g)).trans
         (isConj_iff.mpr ⟨g⁻¹, by group⟩)
     · right
       obtain ⟨c, -, hc⟩ := F.exists_conj_eq_t hg (conj_mul_self hy2 g) hgQ
@@ -63,7 +51,7 @@ theorem exists_conj_cover (h : IsTypeH2 G z) :
     have hgQ : g * y * g⁻¹ ∈ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) := by
       by_contra hQ
       exact hex ⟨_, hg, conj_mul_self hy2 g, hQ⟩
-    exact (h.isConj_of_mem_pCoreOf hgQ (conj_mul_self hy2 g) (conj_ne_one hy1 g)).trans
+    exact (h.isConj_of_mem_pCoreOf hgQ (conj_mul_self hy2 g) (LocalAnalysis.RankFourTheoremC.PPointP.conj_ne_one hy1 g)).trans
       (isConj_iff.mpr ⟨g⁻¹, by group⟩)
 
 theorem involutionClassCount_le_two (h : IsTypeH2 G z) :

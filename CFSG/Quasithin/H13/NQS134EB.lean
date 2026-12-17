@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQS134EA
 public import CFSG.Quasithin.H13.NQS1342
 public import CFSG.Quasithin.H13.U3S1349L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,8 +24,6 @@ theorem exists_mem_not_mem_of_lt {B : Subgroup G} (s : Finset G) (hs : s.card < 
       _ ≤ (s : Set G).ncard := Set.ncard_le_ncard (fun b hb => h b hb) (Finset.finite_toSet _)
       _ = s.card := Set.ncard_coe_finset _
   omega
-
-theorem P6_mul_self : ∀ x : P6, x * x = 1 := by decide
 
 namespace End134
 
@@ -161,11 +160,11 @@ theorem wtP_eq_of_not_le (h1222 : Stmt12_2_2) {v : G} (hv : v ∈ V) (hv1 : v �
 theorem eq_of_mem_conj (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {v g : G} (hv : v ∈ V)
     (hv1 : v ≠ 1) (hw : wtP (S.frame.ψ ⟨v, hv⟩ : P6) ≠ wtP (S.frame.ψ ⟨z, hz.1⟩ : P6))
     (hvg : v ∈ V.map (MulAut.conj g).toMonoidHom) : V.map (MulAut.conj g).toMonoidHom = V := by
-  have h1 : v ∈ V.map (MulAut.conj (1 : G)).toMonoidHom := by rw [map_conj_one]; exact hv
+  have h1 : v ∈ V.map (MulAut.conj (1 : G)).toMonoidHom := by rw [conj_map_one]; exact hv
   obtain ⟨c, hc, hcV⟩ := lemma13_4_2_three h331 h1222 S hvg h1
   have hcN : c ∈ normalizer (V : Set G) :=
     S.normalizer_L_le h1222 (centralizer_le_of_wtP_ne S hz hzL huniq h1222 hv hv1 hw hc)
-  rw [← hcV, map_conj_one, map_conj_eq_of_mem hcN]
+  rw [← hcV, conj_map_one, map_conj_eq_self hcN]
 
 theorem card_le_four (h1222 : Stmt12_2_2) {B : Subgroup G} (hBV : B ≤ V)
     (hB : ¬ centralizer (B : Set G) ≤ normalizer (L : Set G)) : Nat.card B ≤ 4 := by
@@ -179,7 +178,7 @@ theorem card_le_four (h1222 : Stmt12_2_2) {B : Subgroup G} (hBV : B ≤ V)
     exact (centralizer_le (Set.singleton_subset_iff.2 hb)).trans h
   have hsq : ∀ b ∈ B, b * b = 1 := fun b hb => by
     have h1 : S.frame.ψ (⟨b, hBV hb⟩ * ⟨b, hBV hb⟩) = 1 :=
-      Subtype.ext (by rw [map_mul]; exact P6_mul_self _)
+      Subtype.ext (by rw [map_mul]; exact A6.sq_W4 _)
     rw [MulEquiv.map_eq_one_iff] at h1
     exact congrArg Subtype.val h1
   have hinv : ∀ b ∈ B, b⁻¹ = b := fun b hb => inv_eq_of_mul_eq_one_right (hsq b hb)

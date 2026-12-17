@@ -55,7 +55,7 @@ theorem relIndex_inf_centralizer_S (h : B2Setup H M S) :
     have : (pCoreOf 2 M ⊔ conjSub x' (VZ S M)).relIndex S = 1 := by omega
     exact le_antisymm hle2 (Subgroup.relIndex_eq_one.mp this)
   have hxQb : conjSub x' (pCoreOf 2 H) = pCoreOf 2 H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hx'H)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hx'H)
   have hVS' : VZ S M ≤ conjSub x' S := by
     have : VZ S M ≤ conjSub x' (pCoreOf 2 H) := by rw [hxQb]; exact h.V_le_Qb
     exact this.trans (conjSub_mono x' hQbS)
@@ -236,7 +236,7 @@ theorem omegaOneCenter_Qa (h : B2Setup H M S) :
       ⟨h.V_le_center hv, F7.isElemAbelian_pow_eq_one h.isElemAbelian_V hv⟩
   have hY0ab : IsElemAbelian 2 Y0 := by
     rw [hY0def]
-    refine F7.isElemAbelian_closure _ ?_ ?_
+    refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ ?_ ?_
     · intro z hz w hw
       exact (Subgroup.mem_centralizer_iff.mp hz.1.2 w hw.1.1).symm
     · intro z hz; exact hz.2
@@ -331,7 +331,7 @@ theorem V_le_of_normal (h : B2Setup H M S) {K : Subgroup G}
     rw [← h.omegaOneCenter_Qa]
     exact Subgroup.subset_closure ⟨⟨hKQ hzK, hzC⟩, hz2⟩
   have hWn : M ≤ Subgroup.normalizer ((VZ S M ⊓ K : Subgroup G) : Set G) :=
-    le_normalizer_inf h.amalgamHypV.normalizes hK
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.amalgamHypV.normalizes hK
   rcases h.eq_bot_or_eq_V (inf_le_left : VZ S M ⊓ K ≤ VZ S M) hWn with hW | hW
   · exfalso
     have : ((y : ↥(Subgroup.zpowers x)) : G) ∈ VZ S M ⊓ K := ⟨hzV, hzK⟩

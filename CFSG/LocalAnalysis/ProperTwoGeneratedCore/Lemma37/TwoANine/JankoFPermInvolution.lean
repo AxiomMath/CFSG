@@ -21,7 +21,7 @@ theorem card_centralizer_tbar :
 theorem eq_zero_of_tbar_apply_eq : ∀ x : Fin 9, (tbar : Perm (Fin 9)) x = x → x = 0 := by
   decide
 
-theorem card_support_tbar : (tbar : Perm (Fin 9)).support.card = 8 := by
+theorem card_support_tbar : (tbar : Perm (Fin 9)).supportFinset.card = 8 := by
   decide
 
 theorem apply_tbar_apply {g : alternatingGroup (Fin 9)}
@@ -58,10 +58,10 @@ theorem card_Fbar_inf_centralizer_tbar :
     have h := (MulAction.stabilizer C (1 : Fin 9)).card_mul_index
     rw [MulAction.index_stabilizer, card_centralizer_tbar] at h
     have horb : (MulAction.orbit C (1 : Fin 9)).ncard ≤
-        ((tbar : Perm (Fin 9)).support : Set (Fin 9)).ncard := by
+        ((tbar : Perm (Fin 9)).supportFinset : Set (Fin 9)).ncard := by
       refine Set.ncard_le_ncard ?_ (Finset.finite_toSet _)
       rintro _ ⟨g, rfl⟩
-      rw [Finset.mem_coe, Perm.mem_support]
+      rw [Finset.mem_coe, Perm.mem_supportFinset_iff]
       show (tbar : Perm (Fin 9)) (((g : alternatingGroup (Fin 9)) : Perm (Fin 9)) 1) ≠
         ((g : alternatingGroup (Fin 9)) : Perm (Fin 9)) 1
       rw [← apply_tbar_apply g.2 1]
@@ -125,10 +125,6 @@ theorem hbar_conj_tbar : hbar * tbar * hbar⁻¹ = aNineSylowGenA * aNineSylowGe
 theorem hbar_conj_ybar : hbar * ybar * hbar⁻¹ = aNineSylowGenB :=
   Subtype.ext (show (hbar : Perm (Fin 9)) * ybar * (hbar : Perm (Fin 9))⁻¹ =
     (aNineSylowGenB : Perm (Fin 9)) by decide)
-
-theorem cycleType_ybar : (ybar : Perm (Fin 9)).cycleType = {2, 2} := by
-  rw [← multiset_replicate_two_two, cycleType_eq_replicate_iff_of_sq_eq_one (by decide)]
-  decide
 
 theorem cycleType_tbar_mul_ℓbar : ((tbar * ℓbar : alternatingGroup (Fin 9)) :
     Perm (Fin 9)).cycleType = {2, 2} := by

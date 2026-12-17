@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.OffenderMax
 public import CFSG.HardMathSupport.RichardWeiss.Proving.EqualityOffender
 public import CFSG.Quasithin.Background.B2FactorizationBaumannAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ variable {S V : Subgroup G}
 
 theorem V_le_cenS (h : EOffenderData S V) : V ≤ cenS S V :=
   le_inf (fun _ hv => Subgroup.mem_centralizer_iff.2 fun _ hx =>
-    (isElemAbelian_comm' h.hVel hx hv)) h.hVS
+    (LocalAnalysis.RankThreeTheoremC.parity_comm h.hVel hx hv)) h.hVS
 
 theorem EOffenderData.sup_le_cenS (h : EOffenderData S V) {A : Subgroup G}
     (hA : IsMaxElemAbelian S A) :
@@ -44,11 +45,11 @@ theorem thompsonJ_cenS_le (S V : Subgroup G) : thompsonJ (cenS S V) ≤ cenS S V
   thompsonJ_le_self _
 
 theorem isElemAbelian_eOf (S V : Subgroup G) : IsElemAbelian 2 (eOf S V) :=
-  B2F.isElemAbelian_omegaOneCenterOf _
+  RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
 
 theorem eOf_comm_thompsonJ (S V : Subgroup G) {x y : G} (hx : x ∈ eOf S V)
     (hy : y ∈ thompsonJ (cenS S V)) : y * x = x * y :=
-  (Subgroup.mem_centralizer_iff.1 (omegaOneCenterOf_le_centerOf _ hx).2 y hy)
+  (Subgroup.mem_centralizer_iff.1 (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx).2 y hy)
 
 theorem eOf_le_cenS (S V : Subgroup G) : eOf S V ≤ cenS S V :=
   (eOf_le_thompsonJ S V).trans (thompsonJ_cenS_le S V)
@@ -118,7 +119,7 @@ theorem EOffenderData.eOf_le_sup (h : EOffenderData S V) {A : Subgroup G}
   set X := E ⊓ Subgroup.centralizer (A : Set G) with hX
   have hcomm : ∀ x ∈ X, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     mul_comm_of_mem_omegaOneCenterOf hx.1 (hVE hy)
-  have hprod := CFSG.Quasithin.H13.A7.card_sup_mul_card_inf_of_commute (X := X) (Y := V) hcomm
+  have hprod := card_sup_mul_inf_of_comm (A := X) (B := V) hcomm
   have hXV : X ⊓ V = Subgroup.centralizer (A : Set G) ⊓ V := by
     ext x
     simp only [Subgroup.mem_inf, hX]
@@ -240,7 +241,7 @@ theorem EOffenderData.omegaOneCenter_le_eOf (h : EOffenderData S V) :
   have hA1J : (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V ≤ thompsonJ S :=
     le_iSup₂_of_le _ hA1S le_rfl
   have hzA1 : z ∈ (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V :=
-    mem_of_commute_isMaxElemAbelian hA1S hzS hz2 fun a ha => hzcomm a (hA1J ha)
+    CGT.PushingUpLit.T2K.mem_of_isMaxElemAbelian hA1S hzS hz2 fun a ha => hzcomm a (hA1J ha)
   have hA1JQ : (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V ≤ thompsonJ (cenS S V) :=
     le_iSup₂_of_le _ hA1Q le_rfl
   have hzJQ : z ∈ thompsonJ (cenS S V) := hA1JQ hzA1
@@ -248,34 +249,9 @@ theorem EOffenderData.omegaOneCenter_le_eOf (h : EOffenderData S V) :
     hzcomm g (hJQ hg)⟩, hz2⟩
 
 omit [Finite G] in
-theorem mem_normalizer_thompsonJ_of_mem_normalizer {Q : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (Q : Set G)) :
-    x ∈ Subgroup.normalizer (thompsonJ Q : Set G) := by
-  have hmap : Q.map (MulAut.conj x).toMonoidHom = Q := by
-    ext y
-    rw [Subgroup.mem_map_equiv]
-    have := Subgroup.mem_normalizer_iff.1 hx ((MulAut.conj x).symm y)
-    simpa [MulAut.conj_symm_apply, mul_assoc] using this
-  have hJ := thompsonJ_map_mulEquiv (MulAut.conj x) Q
-  rw [hmap] at hJ
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have : x * g * x⁻¹ ∈ (thompsonJ Q).map (MulAut.conj x).toMonoidHom := ⟨g, hg, by simp⟩
-    rwa [hJ] at this
-  · intro hg
-    rw [← hJ] at hg
-    obtain ⟨g', hg', hgg⟩ := hg
-    have : g' = g := by
-      have h2 : x * g' * x⁻¹ = x * g * x⁻¹ := by simpa using hgg
-      simpa using h2
-    exact this ▸ hg'
-
-omit [Finite G] in
 theorem normalizer_le_normalizer_eOf (S V : Subgroup G) :
     Subgroup.normalizer (cenS S V : Set G) ≤ Subgroup.normalizer (eOf S V : Set G) :=
   fun _ hx => normalizer_le_normalizer_omegaOneCenterOf _
-    (mem_normalizer_thompsonJ_of_mem_normalizer hx)
+    (H13.mem_normalizer_thompsonJ_of_mem_normalizer hx)
 
 end CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure

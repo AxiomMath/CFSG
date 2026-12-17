@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Maschke
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,46 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding Subgroup
 open scoped commutatorElement
-
-private theorem exists_mul_of_mem_sup {Y : Type} [Group Y] (A C : Subgroup Y)
-    (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) :
-    ∀ v ∈ A ⊔ C, ∃ a ∈ A, ∃ c ∈ C, v = a * c := by
-  intro v hv
-  rw [Subgroup.sup_eq_closure] at hv
-  induction hv using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, C.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, C.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, c, hc, rfl⟩ := hx
-    obtain ⟨a', ha', c', hc', rfl⟩ := hy
-    refine ⟨a * a', A.mul_mem ha ha', c * c', C.mul_mem hc hc', ?_⟩
-    have h1 := hcomm a' ha' c hc
-    calc a * c * (a' * c') = a * (c * a') * c' := by group
-      _ = a * (a' * c) * c' := by rw [← h1]
-      _ = a * a' * (c * c') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, c, hc, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, c⁻¹, C.inv_mem hc, ?_⟩
-    have h1 := hcomm a ha c hc
-    calc (a * c)⁻¹ = (c * a)⁻¹ := by rw [h1]
-      _ = a⁻¹ * c⁻¹ := by group
-
-private theorem commutator_mul_mul {Y : Type} [Group Y] {t t' u w : Y}
-    (h1 : u * t' = t' * u) (h2 : u * w = w * u) (h3 : w * t = t * w) :
-    (t * u) * (t' * w) * (t * u)⁻¹ * (t' * w)⁻¹ = t * t' * t⁻¹ * t'⁻¹ := by
-  have hu : Commute u t' := h1
-  have huw : Commute u w := h2
-  have hw : Commute w t := h3
-  have e1 : u * (t' * w) * u⁻¹ = t' * w := (hu.mul_right huw).mul_inv_cancel
-  have e2 : w * t⁻¹ * w⁻¹ = t⁻¹ := hw.inv_right.mul_inv_cancel
-  calc (t * u) * (t' * w) * (t * u)⁻¹ * (t' * w)⁻¹
-      = t * (u * (t' * w) * u⁻¹) * t⁻¹ * w⁻¹ * t'⁻¹ := by group
-    _ = t * (t' * w) * t⁻¹ * w⁻¹ * t'⁻¹ := by rw [e1]
-    _ = t * t' * (w * t⁻¹ * w⁻¹) * t'⁻¹ := by group
-    _ = t * t' * t⁻¹ * t'⁻¹ := by rw [e2]
 
 namespace Case2Data
 
@@ -93,7 +55,7 @@ private theorem V_exp (h : Case2Data p P T D F x) : ∀ v ∈ T ⊔ zpowers x, v
     have := pow_orderOf_eq_one x
     rwa [h.pdata.x_ord] at this
   intro v hv
-  obtain ⟨t, ht, c, hc, rfl⟩ := exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers v hv
+  obtain ⟨t, ht, c, hc, rfl⟩ := case2ab_core_exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers v hv
   rw [Commute.mul_pow (h.comm_T_zpowers t ht c hc), h.pdata.T_exp t ht]
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
   rw [one_mul, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
@@ -114,7 +76,7 @@ theorem eq_of_complements (h : Case2Data p P T D F x) {T' : Subgroup Y}
   have := h.fact
   have hcommV : ∀ v ∈ T ⊔ zpowers x, ∀ c ∈ zpowers x, v * c = c * v := by
     intro v hv c hc
-    obtain ⟨t, ht, c', hc', rfl⟩ := exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers v hv
+    obtain ⟨t, ht, c', hc', rfl⟩ := case2ab_core_exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers v hv
     have h2 : c' * c = c * c' := by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc'
@@ -139,7 +101,7 @@ theorem eq_of_complements (h : Case2Data p P T D F x) {T' : Subgroup Y}
         intro q
         obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective q
         have hv : (v : Y) ∈ T' ⊔ zpowers x := by rw [hT'Λ']; exact v.2
-        obtain ⟨a, ha, c, hc, hvac⟩ := exists_mul_of_mem_sup T' (zpowers x)
+        obtain ⟨a, ha, c, hc, hvac⟩ := case2ab_core_exists_mul_of_mem_sup T' (zpowers x)
           (fun a ha c hc => hcommV a (hT'V ha) c hc) v hv
         refine ⟨⟨c, hc⟩, ?_⟩
         show (QuotientGroup.mk ⟨c, hXV c hc⟩ : (↥(T ⊔ zpowers x)) ⧸ T'.subgroupOf (T ⊔ zpowers x))
@@ -169,7 +131,7 @@ theorem eq_of_complements (h : Case2Data p P T D F x) {T' : Subgroup Y}
     refine le_antisymm ?_ hTT'
     intro a ha
     obtain ⟨t, ht, c, hc, rfl⟩ :=
-      exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers a (hT'V ha)
+      case2ab_core_exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers a (hT'V ha)
     have hc' : c ∈ T' := by
       have := T'.mul_mem (T'.inv_mem (hTT' ht)) ha
       simpa using this

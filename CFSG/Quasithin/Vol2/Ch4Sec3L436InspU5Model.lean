@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniBlocks
 public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -122,14 +124,14 @@ theorem line_levi_order_le {f : ℕ} {K : Type} [Field K]
   let : Finite K := h.finite
   have hK4 : 4 ≤ Nat.card K := by
     rw [h.card_eq_sq]
-    have hq := two_lt_two_pow hf
+    have hq := two_lt_two_pow_lin hf
     nlinarith
   have hq := isQuasisimple_SL_of_four_le (K := K) hK4 (m := 2) le_rfl
   have hqN : CFSG.Open.IsQuasisimple (N₁sub h) :=
-    isQuasisimple_of_mulEquiv (N₁equiv h) hq
+    LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (N₁equiv h) hq
   have hb := card_levi_center_quotient_le h (u5LnStab h) (N₁sub h) hqN
     N₁sub_le_perfectCore_u5LnStab N₁sub_inf_hypScalars
-  rw [← card_centerQuotient_congr (N₁equiv h), card_centerQuotient_SL (by norm_num)] at hb
+  rw [← card_quotient_center_congr (N₁equiv h), card_centerQuotient_SL (by norm_num)] at hb
   exact hb
 
 theorem point_levi_order_le {f : ℕ} {K : Type} [Field K]
@@ -139,13 +141,13 @@ theorem point_levi_order_le {f : ℕ} {K : Type} [Field K]
   have hmq : (2 * 1 + 1, 2 ^ f) ≠ (3, 2) := by
     intro he
     have he' := congrArg Prod.snd he
-    exact (ne_of_gt (two_lt_two_pow hf)) he'
+    exact (ne_of_gt (two_lt_two_pow_lin hf)) he'
   obtain ⟨hq, hcard⟩ := hypSU_facts_of_three_le (s := 1) (ε := 1) h (by norm_num) hmq
   have hqN : CFSG.Open.IsQuasisimple (N₂sub h) :=
-    isQuasisimple_of_mulEquiv (N₂equiv h) hq
+    LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (N₂equiv h) hq
   have hb := card_levi_center_quotient_le h (u5PtStab h) (N₂sub h) hqN
     (N₂sub_le_perfectCore_u5PtStab hf) N₂sub_inf_hypScalars
-  rw [← card_centerQuotient_congr (N₂equiv h), hcard] at hb
+  rw [← card_quotient_center_congr (N₂equiv h), hcard] at hb
   exact hb
 
 

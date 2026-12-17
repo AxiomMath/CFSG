@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S12.InputsCT
 public import CFSG.RankThree.PartOne.CTP.TransferGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,25 +13,10 @@ open Matrix
 open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_apply
   exists_unitaryInvolution_eq_neg)
 open CFSG.LieType.Universal.Unitary (SUid conjTr SUid_eq_statedSU exists_wittMatrix conjEquiv
-  isQuasisimple_statedSU_of_card map_center_mulEquiv)
+  isQuasisimple_statedSU_of_card)
 open CFSG.LieType.Steinberg (hypEquiv fixedSubfield card_fixedSubfield)
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedSU StatedProj StatedScalars)
 open scoped MatrixGroups
-
-theorem nonempty_ringEquiv_of_natCard_eq {A B : Type} [Field A] [Field B] [Finite A] [Finite B]
-    (h : Nat.card A = Nat.card B) : Nonempty (A ≃+* B) := by
-  have := Fintype.ofFinite A
-  have := Fintype.ofFinite B
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card] at h
-  exact ⟨FiniteField.ringEquivOfCardEq h⟩
-
-theorem nonempty_sl_equiv_of_ringEquiv {A B : Type} [Field A] [Field B] (e : A ≃+* B) (n : ℕ) :
-    Nonempty (SL(n, A) ≃* SL(n, B)) :=
-  ⟨{ toFun := fun g => Matrix.SpecialLinearGroup.map e.toRingHom g
-     invFun := fun g => Matrix.SpecialLinearGroup.map e.symm.toRingHom g
-     left_inv := fun g => Subtype.ext (by ext i j; simp)
-     right_inv := fun g => Subtype.ext (by ext i j; simp)
-     map_mul' := fun g h => map_mul _ g h }⟩
 
 theorem exists_suid_two_equiv_sl {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = (2 ^ f) ^ 2) {K₀ : Type} [Field K₀] [Finite K₀]
@@ -37,7 +24,7 @@ theorem exists_suid_two_equiv_sl {f : ℕ} {K : Type} [Field K] [Finite K] [Char
     Nonempty (SUid (unitaryInvolution K 2 f) 2 ≃* SL(2, K₀)) := by
   obtain ⟨P, hP⟩ := exists_wittMatrix hK 2
   obtain ⟨ζ, hζ0, hζ⟩ := exists_unitaryInvolution_eq_neg hK
-  obtain ⟨e⟩ := nonempty_ringEquiv_of_natCard_eq
+  obtain ⟨e⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq
     ((card_fixedSubfield hK).trans hK₀.symm : Nat.card (fixedSubfield K 2 f) = Nat.card K₀)
   obtain ⟨m⟩ := nonempty_sl_equiv_of_ringEquiv e 2
   exact ⟨((conjEquiv P hP).symm.trans (hypEquiv hζ0 hζ).symm).trans m⟩
@@ -81,7 +68,7 @@ theorem exists_su3_surj_of_centrallyUThree {f : ℕ} {K : Type} [Field K] [Finit
   have key : ∀ (L : Type) [Field L] [Finite L], Nat.card L = (2 ^ f) ^ 2 →
       Nonempty (SUid (unitaryInvolution K 2 f) 3 ≃* ↥(StatedSU 3 (2 ^ f) L)) := by
     intro L _ _ hL
-    obtain ⟨φ⟩ := nonempty_ringEquiv_of_natCard_eq (hK.trans hL.symm)
+    obtain ⟨φ⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq (hK.trans hL.symm)
     have : CharP L 2 := charP_of_injective_ringHom φ.toRingHom.injective 2
     obtain ⟨Φ⟩ := nonempty_suid_equiv_of_ringEquiv (f := f) φ 3
     exact ⟨Φ.trans (MulEquiv.subgroupCongr (SUid_eq_statedSU hL 3))⟩
@@ -138,8 +125,8 @@ theorem statedClassicalModel_psu_of_surjective {f : ℕ} {K : Type} [Field K] [F
   let Ψ := projEquivGen θ hker (QuotientGroup.mk'_surjective (Subgroup.center _))
     (QuotientGroup.ker_mk' (Subgroup.center _))
   exact ⟨((Ψ.trans (QuotientGroup.congr (Subgroup.center θ.range) (Subgroup.center G) e
-    (map_center_mulEquiv e))).symm).trans
-    ((QuotientGroup.congr _ _ Ξ (map_center_mulEquiv Ξ)).trans
+    (ComponentClassification.OuterAutomorphisms.center_map_equiv e))).symm).trans
+    ((QuotientGroup.congr _ _ Ξ (ComponentClassification.OuterAutomorphisms.center_map_equiv Ξ)).trans
       (QuotientGroup.quotientMulEquivOfEq hZ))⟩
 
 end CFSG.RankThree.PartOne.CTP

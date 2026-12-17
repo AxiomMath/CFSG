@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicModel
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.CoverThree
 public import CFSG.RankThree.Asc83Table.E9
 public import CFSG.GroupTheory.Frattini.PSubgroupLift
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_permutes_of_normalizer_cover {Y : Type} [Group Y] [Finite Y] {K S
   let H' : Subgroup ↥K := (Subgroup.normalizer (U : Set Γ)).comap f'
   have hH'card : Nat.card H' = 9 * Nat.card U := by
     dsimp only [H']
-    rw [CFSG.GroupTheory.card_comap_eq_card_ker_mul_card f' hf', hker', hZ, hN]
+    rw [Semidihedral.FixedFieldCentralizer.preimage_card f' hf', hker', hZ, hN]
     ring
   let Zc : Subgroup Y := (Subgroup.center ↥K).map K.subtype
   let T₀ : Subgroup Y := (S ⊓ K) ⊔ Zc

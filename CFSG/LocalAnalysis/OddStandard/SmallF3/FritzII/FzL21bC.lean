@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL21bB
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.InternalDirectProduct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL21bDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -93,7 +95,7 @@ private lemma fzl21b_K6_data (N : Type) [Group N] (φ : N →* MulAut fz21b_X) (
     have : x ∈ K6 ⊓ N₁ := Subgroup.mem_inf.mpr ⟨hxK6, hN₀N₁ hxN₀⟩
     rwa [hK6N₁] at this
   have hcardπV' : Nat.card (V'.map π) = 4 := by
-    rw [fz21b_card_map_of_disjoint π V' (by rw [hπker]; exact hV'disj), hV'card]
+    rw [Walter.Suzuki.card_map_of_inf_ker_eq_bot π V' (by rw [hπker]; exact hV'disj), hV'card]
   have hπV' : V'.map π = fz21b_V := by
     apply Subgroup.eq_of_le_of_card_ge
     · intro y hy

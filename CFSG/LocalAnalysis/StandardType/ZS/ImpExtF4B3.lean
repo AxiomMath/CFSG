@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 import CFSG.LocalAnalysis.StandardType.GGRCMonomialRefl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -28,27 +30,6 @@ theorem reflB3_trichotomy : ∀ i j k : Fin 9,
 
 variable {p : ℕ} [Fact p.Prime]
 
-private lemma zsf4b_one_ne_zero : (1 : ZMod p) ≠ 0 :=
-  fun h => (Fact.out : p.Prime).ne_one (ZMod.one_eq_zero_iff.mp h)
-
-private lemma zsf4b_neg_one_ne_one (hp : p ≠ 2) : (-1 : ZMod p) ≠ 1 := by
-  intro h
-  rcases (ZMod.neg_one_eq_one_iff (n := p)).mp h with h1 | h1
-  · exact (Fact.out : p.Prime).ne_one h1
-  · exact hp h1
-
-private lemma zsf4b_neg_one_mul_neg_one : ((-1 : ZMod p) * (-1)) = 1 := by
-  have h : ((-1 : ZMod p) * (-1)) = 1 * 1 := neg_mul_neg 1 1
-  rwa [mul_one] at h
-
-private lemma zsf4b_mul_sign {a b : ZMod p} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with h1 | h1 <;> rcases hb with h2 | h2 <;> rw [h1, h2]
-  · left; rw [one_mul]
-  · right; rw [one_mul]
-  · right; rw [mul_one]
-  · left; exact zsf4b_neg_one_mul_neg_one
-
 theorem exists_signedPerm_of_mem_g2mmn {W : Type} [AddCommGroup W] [Module (ZMod p) W]
     (e : Module.Basis (Fin 3) (ZMod p) W) {y : W ≃ₗ[ZMod p] W} (hy : y ∈ g2mmn p e 0 1 1) :
     ∃ σ : Equiv.Perm (Fin 3), ∃ s : Fin 3 → ZMod p, (∀ i, s i = 1 ∨ s i = -1) ∧
@@ -59,7 +40,7 @@ theorem exists_signedPerm_of_mem_g2mmn {W : Type} [AddCommGroup W] [Module (ZMod
     rw [Set.mem_union] at hx
     rcases hx with ⟨σ, rfl⟩ | hx
     · exact ⟨σ, fun _ => 1, fun _ => Or.inl rfl, fun i => by
-        rw [permMap_apply_basis, one_smul]⟩
+        rw [HdRo7C.hdRo7CGenAux_permMap_apply, one_smul]⟩
     · rw [Set.mem_insert_iff] at hx
       rcases hx with rfl | hx
       · refine ⟨1, fun i => (((if i = 0 then (-1 : (ZMod p)ˣ) else 1) : (ZMod p)ˣ) : ZMod p),
@@ -67,17 +48,17 @@ theorem exists_signedPerm_of_mem_g2mmn {W : Type} [AddCommGroup W] [Module (ZMod
         · by_cases h : i = 0
           · right; dsimp only; rw [ite_eq_left h]; rfl
           · left; dsimp only; rw [ite_eq_right h]; rfl
-        · rw [diagMap_apply_basis]
+        · rw [wMon_diagMap_apply]
           rfl
       · rw [Set.mem_singleton_iff] at hx
         subst hx
         refine ⟨1, fun _ => 1, fun _ => Or.inl rfl, fun i => ?_⟩
-        simp [diagMap_apply_basis, pairUnit_one]
+        simp [wMon_diagMap_apply, pairUnit_one]
   | one => exact ⟨1, fun _ => 1, fun _ => Or.inl rfl, fun i => by simp⟩
   | mul x y hx hy IHx IHy =>
     obtain ⟨σ, s, hs, hxσ⟩ := IHx
     obtain ⟨τ, t, ht, hyτ⟩ := IHy
-    refine ⟨σ * τ, fun i => t i * s (τ i), fun i => zsf4b_mul_sign (ht i) (hs (τ i)), fun i => ?_⟩
+    refine ⟨σ * τ, fun i => t i * s (τ i), fun i => mw_mul_sign_zmod (ht i) (hs (τ i)), fun i => ?_⟩
     rw [mul_apply_eq_comp, hyτ i, map_smul, hxσ (τ i), smul_smul, Equiv.Perm.mul_apply]
   | inv x hx IH =>
     obtain ⟨σ, s, hs, hxσ⟩ := IH
@@ -87,7 +68,7 @@ theorem exists_signedPerm_of_mem_g2mmn {W : Type} [AddCommGroup W] [Module (ZMod
     have hss : s (σ.symm i) * s (σ.symm i) = 1 := by
       rcases hs (σ.symm i) with h | h <;> rw [h]
       · rw [one_mul]
-      · exact zsf4b_neg_one_mul_neg_one
+      · exact neg_one_mul_neg_one
     have h2 : s (σ.symm i) • x (e (σ.symm i)) = e i := by
       rw [h1, smul_smul, hss, one_smul]
     calc x⁻¹ (e i) = x⁻¹ (s (σ.symm i) • x (e (σ.symm i))) := by rw [h2]
@@ -104,10 +85,10 @@ private lemma zsf4b_toMatrix {W : Type} [AddCommGroup W] [Module (ZMod p) W]
   simp only [LinearMap.toMatrix_apply]
   change e.repr (y (e b)) a = if σ b = a then s b else 0
   rw [hσ b]
-  rw [map_smul, Finsupp.smul_apply, Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul]
+  rw [map_smul, smul_apply, Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul]
   by_cases h : σ b = a
-  · rw [ite_eq_left h, ite_eq_left h, mul_one]
-  · rw [ite_eq_right h, ite_eq_right h, mul_zero]
+  · rw [ite_eq_left h.symm, ite_eq_left h, mul_one]
+  · rw [ite_eq_right (Ne.symm h), ite_eq_right h, mul_zero]
 
 private lemma zsf4b_mapMatrix_reflB3 (k : Fin 9) :
     (Int.castRingHom (ZMod p)).mapMatrix (reflB3 k) =
@@ -138,7 +119,7 @@ private lemma zsf4b_reflB3_swap_cast (hp : p ≠ 2) (i j : Fin 3) (hij : i ≠ j
       (first
         | (exfalso; exact (hij rfl).elim)
         | (fin_cases a <;> fin_cases b <;>
-            simp [zsf4b_swapIndex, reflB3, zsf4b_neg_one_ne_one hp]))
+            simp [zsf4b_swapIndex, reflB3, nt1_neg_one_ne_one hp]))
 
 private lemma zsf4b_toMatrix_sign {W : Type} [AddCommGroup W] [Module (ZMod p) W]
     (e : Module.Basis (Fin 3) (ZMod p) W) {y : W ≃ₗ[ZMod p] W} {σ : Equiv.Perm (Fin 3)}
@@ -190,8 +171,8 @@ theorem exists_reflB3_of_isRefl (hp : p ≠ 2) {W : Type} [AddCommGroup W] [Modu
   have hsne : ∀ i, s i ≠ 0 := by
     intro i
     rcases hs i with h | h
-    · rw [h]; exact zsf4b_one_ne_zero
-    · rw [h]; exact neg_ne_zero.mpr zsf4b_one_ne_zero
+    · rw [h]; exact mw_one_ne_zero
+    · rw [h]; exact neg_ne_zero.mpr mw_one_ne_zero
   have hGG : CFSG.StandardType.GGLinRefl y := hr
   rcases CFSG.StandardType.ggRC_monomial_refl_shape hp e y hGG σ s hsne hσ with
     ⟨i, hσ1, hsi, hsj⟩ | ⟨i, j, hij, hσswap, hsc, hsk⟩
@@ -209,7 +190,7 @@ theorem exists_reflB3_of_isRefl (hp : p ≠ 2) {W : Type} [AddCommGroup W] [Modu
       · have hmul : ((-1 : ZMod p) * s j) = 1 := by simpa [hi] using hsc
         have hj : s j = -1 := by
           have h2 := congrArg (fun x => (-1 : ZMod p) * x) hmul
-          rw [← mul_assoc, zsf4b_neg_one_mul_neg_one, one_mul, mul_one] at h2
+          rw [← mul_assoc, neg_one_mul_neg_one, one_mul, mul_one] at h2
           exact h2
         rw [hj, hi]
     exact ⟨zsf4b_swapIndex i j (s i), zsf4b_toMatrix_swap hp e hij hσ hs hsj_eq hsk⟩

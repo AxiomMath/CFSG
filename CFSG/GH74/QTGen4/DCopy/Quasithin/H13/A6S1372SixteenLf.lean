@@ -4,6 +4,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372Fourteen
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Statements
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
 public import CFSG.Quasithin.H13.A6S1372Sixteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -87,8 +89,8 @@ theorem KData.le_normalizer_F4 (hhat : ¬ IsHatA6 L)
       autSec (autOn K (conjClosure S.V3 H)) ⊤
         ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H)) := by
     rw [A6Mod.autSec_map_conj hHU hHC (le_of_mem_cComp hKc) ⟨h, hh⟩]
-    exact B19.map_conj_eq_of_mem_normalizer (hXN hρX)
-  exact B19.mem_normalizer_of_map_conj_eq
+    exact map_conj_eq_of_mem_normalizer' (hXN hρX)
+  exact mem_normalizer_of_map_conj_eq'
     (eq_of_mem_cComp_of_plus_eq_F4 hNS h13315 h1356two hH hab hhat hNU hLem hc hKc he)
 
 theorem KData.isFaithfulLocal_F4 (hhat : ¬ IsHatA6 L)
@@ -119,7 +121,7 @@ theorem KData.isFaithfulLocal_F4 (hhat : ¬ IsHatA6 L)
   have hp : IsPGroup 2 ↥(⁅U₀, K⁆) := (pCoreOf_isPGroup 2 H).to_le (hc2.trans hU₀Q)
   have hcO : ⁅U₀, K⁆ ≤ pCoreOf 2 K :=
     le_pCoreOf_of_le_normalizer 2 hc1 (fun k hk =>
-      SBd5.mem_normalizer_commutator_of (hKN hk) (Subgroup.le_normalizer hk)) hp
+      mem_normalizer_commutator_of_mem (hKN hk) (Subgroup.le_normalizer hk)) hp
   have hOK : pCoreOf 2 K ≤ pCoreOf 2 H := A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc)
 
   have hΩ : ⁅U₀, K⁆ ≤ omegaOneCenterOf (pCoreOf 2 K) := by

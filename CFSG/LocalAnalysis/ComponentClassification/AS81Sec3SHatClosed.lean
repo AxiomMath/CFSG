@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step218Closed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -65,14 +69,14 @@ theorem exists_card_commutator_le_of_centralizer {Y : Type*} [Group Y] [Finite Y
     exact V0.one_mem
   have hV'N1 : V' ≤ Subgroup.normalizer (V1 : Set Y) := by
     intro x hx
-    apply GoldschmidtFour.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     rw [hV'comm hx (hV1V' hy), mul_inv_cancel_right]
     exact hy
   have hV2N1 : V2 ≤ Subgroup.normalizer (V1 : Set Y) := by
     intro e he
     have heV := hV2V he
-    apply GoldschmidtFour.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     have hle : V1 ≤ V1.comap (MulAut.conj e).toMonoidHom := by
       refine sup_le ?_ ?_
       · intro z hz
@@ -94,7 +98,7 @@ theorem exists_card_commutator_le_of_centralizer {Y : Type*} [Group Y] [Finite Y
   have hRN : R ≤ Subgroup.normalizer (V' : Set Y) := hV.le_normalizer_of_isPGroup hRp hV'R
   have hstep : rightConjugate (rightConjugate V2 a) k⁻¹ ≤ Subgroup.normalizer (V : Set Y) := by
     have h := GoldschmidtFour.rightConjugate_le_normalizer (hV2R.trans hRN) k⁻¹
-    rwa [hV'def, GoldschmidtFour.rightConjugate_rightConjugate_inv] at h
+    rwa [hV'def, AschbacherTightEmbedding.rightConjugate_inv_cancel] at h
   obtain ⟨n, hnN, R', hR'p, hSR', hnR'⟩ := GoldschmidtFour.exists_conj_le_of_isPGroup
     (GoldschmidtFour.isPGroup_rightConjugate (GoldschmidtFour.isPGroup_rightConjugate hV2p a) k⁻¹)
     S.isPGroup hstep
@@ -111,7 +115,7 @@ theorem exists_card_commutator_le_of_centralizer {Y : Type*} [Group Y] [Finite Y
         ≤ rightConjugate (rightConjugate V' k⁻¹) n :=
           GoldschmidtFour.rightConjugate_mono (GoldschmidtFour.rightConjugate_mono hV1V' _) _
       _ = V := by
-          rw [hV'def, GoldschmidtFour.rightConjugate_rightConjugate_inv,
+          rw [hV'def, AschbacherTightEmbedding.rightConjugate_inv_cancel,
             GoldschmidtFour.rightConjugate_of_mem_normalizer hnN]
   have hth : t ∈ rightConjugate V h⁻¹ := by
     rw [mem_rightConjugate_iff, inv_inv]
@@ -227,7 +231,7 @@ theorem card_subtype_mem_eq {S Z : Subgroup G} [(Z.subgroupOf (centralizer (Z : 
   have h3 : Nat.card ρ.ker * Nat.card ρ.range = Nat.card ↥S := Subgroup.card_ker_mul_card_range ρ
   have h4 : X.relIndex ρ.range * Nat.card ↥(X ⊓ ρ.range) = Nat.card ρ.range :=
     Subgroup.relIndex_mul_card X ρ.range
-  have hpos : 0 < X.relIndex ρ.range := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite _ _)
+  have hpos : 0 < X.relIndex ρ.range := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have key : Nat.card ↥(X.comap ρ) * X.relIndex ρ.range =
       Nat.card ρ.ker * Nat.card ↥(X ⊓ ρ.range) * X.relIndex ρ.range := by
     rw [h2, ← h3, ← h4]
@@ -278,7 +282,7 @@ theorem conj_mem_of_conj_mem {c : G} (hc : c ∈ centralizer (Z : Set G))
   · intro s hs
     exact hDS (GoldschmidtFour.conj_mem_rightConjugate hs c)
   · exfalso
-    obtain ⟨w, hwD, hwS⟩ := IsConcreteLE.not_le_iff_exists.1 hDS
+    obtain ⟨w, hwD, hwS⟩ := not_le_iff_exists_mem_notMem.1 hDS
     have hk1 : S.relIndex D ≠ 1 := fun h => hDS (relIndex_eq_one.1 h)
     rcases Nat.lt_or_ge (S.relIndex D) 16 with hlt | hge
     · have hw := (H.modA w (hDN hwD) hwS (H.ZS (hDsq w hwD))).2
@@ -330,7 +334,7 @@ theorem isSylowOf_centralizer {T₁ : Subgroup G}
       exact mem_subgroupOf.1 h1
     have : Group.IsNilpotent ↥T := hT.isPGroup.isNilpotent
     obtain ⟨x, hxN, hxT₁⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥T) _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥T) _ hlt)
     have hxNorm : (x : G) ∈ normalizer (T₁ : Set G) := by
       have h1 : x ∈ (normalizer (T₁ : Set G)).subgroupOf T := by
         rw [subgroupOf_normalizer_eq hT₁T]
@@ -343,7 +347,7 @@ theorem isSylowOf_centralizer {T₁ : Subgroup G}
       exact hT₁.le h1
     have hxS := H.conj_mem_of_conj_mem hxC hconj
     have hxNS : (x : G) ∈ normalizer (S : Set G) := by
-      have h1 := mem_normalizer_of_conj_mem (Q := S) (g := (x : G)⁻¹) fun s hs => by
+      have h1 := mem_normalizer_of_forall (A := S) (k := (x : G)⁻¹) fun s hs => by
         rw [inv_inv]
         exact hxS s hs
       simpa using inv_mem h1
@@ -363,7 +367,7 @@ theorem conj_mem_of_mem {T₁ : Subgroup G}
   set CZ := centralizer (Z : Set G) with hCZdef
   set N₁ := CZ ⊓ normalizer (S : Set G) with hN₁def
   obtain ⟨hST₁, hT₁C⟩ := H.isSylowOf_centralizer hT₁
-  have : (Z.subgroupOf CZ).Normal := Sec2.subgroupOf_centralizer_normal Z
+  have : (Z.subgroupOf CZ).Normal := subgroupOf_centralizer_normal Z
   set π : ↥CZ →* CZ ⧸ Z.subgroupOf CZ := QuotientGroup.mk' (Z.subgroupOf CZ) with hπdef
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : π.ker = Z.subgroupOf CZ := QuotientGroup.ker_mk' _
@@ -458,7 +462,7 @@ theorem conj_mem_of_mem {T₁ : Subgroup G}
   have hDel : ∀ a ∈ D, ∀ b ∈ D, a * a ∈ S ∧ a * b * a⁻¹ * b⁻¹ ∈ S := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     have ha2 : π a ^ 2 = 1 := hWel.2 _ ha
-    have hab : π a * π b = π b * π a := GoldschmidtFour.comm_of_mem hWel.1 ha hb
+    have hab : π a * π b = π b * π a := szb_comm_of_isMulComm hWel.1 ha hb
     constructor
     · have h1 : a * a ∈ Z.subgroupOf CZ := by
         rw [← hker, MonoidHom.mem_ker, map_mul, ← _root_.sq]
@@ -522,7 +526,7 @@ theorem conj_mem_of_mem {T₁ : Subgroup G}
     rw [h2, H.cardZ] at h1
     omega
   have hWVle : V ⊓ W ≤ centralizer (W : Set (CZ ⧸ Z.subgroupOf CZ)) ⊓ V := fun x hx =>
-    ⟨mem_centralizer_iff.2 fun w hw => GoldschmidtFour.comm_of_mem hWel.1 hw hx.2, hx.1⟩
+    ⟨mem_centralizer_iff.2 fun w hw => szb_comm_of_isMulComm hWel.1 hw hx.2, hx.1⟩
   have hWV : Nat.card ↥(V ⊓ W) ≤ 4 := (Subgroup.card_le_of_le hWVle).trans hCW
   have hWcard : Nat.card W ≤ 64 := by
     have h1 := Subgroup.relIndex_mul_card (H := V) (K := W)

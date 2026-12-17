@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBClForms
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSL
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBClEmb
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ theorem isQuasisimple_isometryGroup_alt (hK : ringChar K ≠ 2) (hn : 4 ≤ n) {
       (CatalogueBLinearHigherB.matrixForm_isAlt hK R hR)
       (CatalogueBLinearHigherB.matrixForm_nondegenerate R)
       (by rwa [Module.finrank_fin_fun])
-      (CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK))
+      (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK))
 
 theorem det_eq_one_of_mem_isometryGroup_alt (hK : ringChar K ≠ 2) (hn : 4 ≤ n)
     {R : GL (Fin n) K}
@@ -65,27 +66,6 @@ theorem det_eq_one_of_mem_isometryGroup_alt (hK : ringChar K ≠ 2) (hn : 4 ≤ 
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Units.ext_iff,
     GeneralLinearGroup.val_det_apply, Units.val_one] at h1
   exact h1
-
-theorem isQuasisimple_isometrySL_alt (hK : ringChar K ≠ 2) (hn : 4 ≤ n) {R : GL (Fin n) K}
-    (hR : (R : Matrix (Fin n) (Fin n) K)ᵀ = -(R : Matrix (Fin n) (Fin n) K)) :
-    IsQuasisimple (isometrySL n R) := by
-  have hmap : (isometrySL n R).map SpecialLinearGroup.toGL =
-      CatalogueBGraphForm.isometryGroup n K R := by
-    ext G
-    constructor
-    · rintro ⟨g, hg, rfl⟩
-      exact hg
-    · intro hG
-      have hGe : SpecialLinearGroup.toGL
-          (⟨(G : Matrix (Fin n) (Fin n) K), det_eq_one_of_mem_isometryGroup_alt hK hn hR hG⟩ :
-            SpecialLinearGroup (Fin n) K) = G :=
-        Units.ext rfl
-      refine ⟨_, ?_, hGe⟩
-      show _ ∈ isometrySL n R
-      exact Subgroup.mem_comap.2 (by rw [hGe]; exact hG)
-  exact LocalCores.isQuasisimple_of_mulEquiv (((isometrySL n R).equivMapOfInjective _
-    SpecialLinearGroup.toGL_injective).trans (MulEquiv.subgroupCongr hmap)).symm
-    (isQuasisimple_isometryGroup_alt hK hn hR)
 
 omit [Finite K] in
 theorem mem_isometrySL_iff {R : GL (Fin n) K} {g : SpecialLinearGroup (Fin n) K} :
@@ -106,7 +86,7 @@ theorem quatBlock_isometrySL_alt (hK : ringChar K ≠ 2) (hn : 4 ≤ n) {R : GL 
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   obtain ⟨e, f, hef⟩ := exists_hyperbolic_pair (by omega) R
   obtain ⟨E, F, hFE, h1, h2'⟩ := alt_emb h2 hR hef
-  refine quatBlock_map_of_sl2 (isQuasisimple_isometrySL_alt hK hn hR) hK (embSL hFE)
+  refine quatBlock_map_of_sl2 (Foote5.OddLieCore.Gr.isQuasisimple_isometrySL_alt' hK hn hR) hK (embSL hFE)
     (fun g => ?_) (not_mem_scalars_of_ne_smul fun c hc => ?_)
   · rw [mem_isometrySL_iff, coe_embSL]
     exact embT_isometry hFE h1 h2' (transpose_J₂_mul g)
@@ -118,7 +98,7 @@ theorem noL2At_conj_dual_alt (hK : ringChar K ≠ 2) (hn : 3 ≤ n) {A : GL (Fin
     NoL2At (conjAut n K A * dualAut n K) := by
   have hR := inv_transpose_of_transpose_eq_neg A hA
   have hn4 : 4 ≤ n := by
-    have hev := CatalogueBAlternatingIsometry.even_finrank _
+    have hev := even_finrank_of_alt_nondegenerate _
       (CatalogueBLinearHigherB.matrixForm_isAlt hK A⁻¹ hR)
       (CatalogueBLinearHigherB.matrixForm_nondegenerate A⁻¹)
     rw [Module.finrank_fin_fun] at hev
@@ -138,7 +118,7 @@ theorem isQuasisimple_orthCommutator (hK : ringChar K ≠ 2) (hn : 6 ≤ n) (R :
     (hR : (R : Matrix (Fin n) (Fin n) K)ᵀ = R) :
     IsQuasisimple (⁅CatalogueBGraphForm.isometryGroup n K R,
       CatalogueBGraphForm.isometryGroup n K R⁆ : Subgroup (GL (Fin n) K)) := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   set Q := CatalogueBLinearHigherB.matrixQuadraticForm R with hQ
   have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hK R hR
@@ -292,7 +272,7 @@ theorem noL2At_conj_dual_diag (hK : ringChar K ≠ 2) (hn : 6 ≤ n) {w : Fin n 
     (F := orthLayerSL D) ?_ ?_
     (quatBlock_orthLayerSL hK hn hDs (coord4_transpose_mul h4) hc1 hc2)
   · rw [hfix]
-    exact comap_mono (commutator_le_self' I)
+    exact comap_mono (Subgroup.commutator_le_self I)
   · rw [hfix, commutator_le]
     intro a ha b hb
     change SpecialLinearGroup.toGL ⁅a, b⁆ ∈ ⁅I, I⁆

@@ -7,7 +7,6 @@ public meta import CFSG.Monster.B.TwoA.Co2Inv.Data
 public meta import CFSG.Monster.B.TwoA.Census.NatCert
 public meta import CFSG.Monster.B.TwoA.Census.PermBFS
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
-public import CFSG.Monster.B.Co2.MatrixCertBase
 public import CFSG.Monster.B.Co2.MatrixIsoBase
 public import CFSG.Monster.B.Co2.Order
 public import CFSG.Monster.B.Co2.SimpleBase

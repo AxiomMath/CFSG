@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.U42.CentralExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -49,12 +51,6 @@ theorem Zp_normal (z : H) (z' : H') [(Subgroup.zpowers z).Normal] [(Subgroup.zpo
     exact Subgroup.mem_prod.mpr
       ⟨(inferInstance : (Subgroup.zpowers z).Normal).conj_mem _ h1 _,
         (inferInstance : (Subgroup.zpowers z').Normal).conj_mem _ h2 _⟩
-
-theorem commute_of_mem_zpowers {G : Type*} [Group G] {g x y : G}
-    (hx : x ∈ Subgroup.zpowers g) (hy : y ∈ Subgroup.zpowers g) : x * y = y * x := by
-  obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact (Commute.zpow_zpow_self g a b).eq
 
 def dW (z : H) (z' : H') [(Subgroup.zpowers z).Normal] [(Subgroup.zpowers z').Normal]
     (θbar : H ⧸ Subgroup.zpowers z ≃* H' ⧸ Subgroup.zpowers z') : pb z z' θbar :=
@@ -196,18 +192,9 @@ theorem orderOf_two_parity {G : Type*} [Group G] (g : G) (hg : orderOf g = 2) (k
   · left; rw [← h, h0, zpow_zero]
   · right; rw [← h, h1, zpow_one]
 
-theorem normal_zpowers_of_mem_center {G : Type*} [Group G] (g : G)
-    (hg : g ∈ Subgroup.center G) : (Subgroup.zpowers g).Normal where
-  conj_mem n hn x := by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    have hc : Commute x g := Subgroup.mem_center_iff.mp hg x
-    have hc' : x * g ^ k = g ^ k * x := (hc.zpow_right k).eq
-    rw [hc', mul_assoc, mul_inv_cancel, mul_one]
-    exact (Subgroup.zpowers g).zpow_mem (Subgroup.mem_zpowers g) k
-
 theorem z_mem_T {H : Type*} [Group H] (z : H) (hz : z ∈ Subgroup.center H) (ho : orderOf z = 2)
     (T : Subgroup H) (hT : IsPGroup 2 T) (hTi : ¬ 2 ∣ T.index) : z ∈ T := by
-  have := normal_zpowers_of_mem_center z hz
+  have := BenderGlauberman.zpowers_central_normal z hz
   have hzP : IsPGroup 2 (Subgroup.zpowers z) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ho]; norm_num)
   have hzS : Subgroup.zpowers z ≤ (hT.toSylow hTi : Subgroup H) :=
@@ -272,15 +259,6 @@ theorem sq_eq_one_of_mem_zpowers {G : Type*} [Group G] (z : G) (ho : orderOf z =
   · rw [h, one_pow]
   · rw [h, h2]
 
-theorem isPGroup_two_of_sq {G : Type*} [Group G] (S : Subgroup G) (h : ∀ x ∈ S, x ^ 2 = 1) :
-    IsPGroup 2 S := by
-  refine (IsPGroup.iff_orderOf).mpr fun g => ?_
-  have hg2 : (g : S) ^ 2 = 1 := Subtype.ext (by simpa using h (g : G) g.2)
-  have hd : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one hg2
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h1
-  · exact ⟨0, by rw [h1]; norm_num⟩
-  · exact ⟨1, by rw [h1]; norm_num⟩
-
 theorem dW_zpow_val {H H' : Type*} [Group H] [Group H'] (z : H) (z' : H')
     [(Subgroup.zpowers z).Normal] [(Subgroup.zpowers z').Normal]
     (θbar : H ⧸ Subgroup.zpowers z ≃* H' ⧸ Subgroup.zpowers z') (a : ℤ) :
@@ -300,7 +278,7 @@ theorem central_extension_rigidity {H H' : Type*} [Group H] [Group H'] [Finite H
     ∃ θ : H ≃* H', ∀ h : H, QuotientGroup.mk (θ h) = θbar (QuotientGroup.mk h) := by
   have hzT : z ∈ T := z_mem_T z hz ho T hT hTi
   have hΔn : (Subgroup.zpowers (dW z z' θbar)).Normal :=
-    normal_zpowers_of_mem_center _ (dW_mem_center z z' hz hz' θbar)
+    BenderGlauberman.zpowers_central_normal _ (dW_mem_center z z' hz hz' θbar)
   have hV0n : (Subgroup.comap (pb z z' θbar).subtype (Zp z z')).Normal :=
     Subgroup.Normal.comap (Zp_normal z z') _
   obtain ⟨ψ, hψ⟩ : ∃ ψ : ↥T →* ↥(pb z z' θbar), ∀ t : ↥T,
@@ -329,10 +307,10 @@ theorem central_extension_rigidity {H H' : Type*} [Group H] [Group H'] [Finite H
     obtain ⟨hb1, hb2⟩ := Subgroup.mem_prod.mp hb'
     apply Subtype.ext
     apply Prod.ext
-    · exact commute_of_mem_zpowers ha1 hb1
-    · exact commute_of_mem_zpowers ha2 hb2
+    · exact comm_of_zpowers ha1 hb1
+    · exact comm_of_zpowers ha2 hb2
   have hV2 : IsPGroup 2 (Subgroup.comap (pb z z' θbar).subtype (Zp z z')) := by
-    apply isPGroup_two_of_sq
+    apply LocalAnalysis.GLTheoremA.kd_isPGroup_two
     intro x hx
     have hx' : ((x : ↥(pb z z' θbar)) : H × H') ∈ Zp z z' := hx
     obtain ⟨h1', h2'⟩ := Subgroup.mem_prod.mp hx'

@@ -4,17 +4,13 @@ public import CFSG.LinearAlgebra.PrimeOrderIrreducible
 public import CFSG.LinearAlgebra.FixedPointFreeOrderThreeField
 public import CFSG.Assembly.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.LinearAlgebra.FixedPointFreeOrderThreeField
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.LinearAlgebra CFSG.RepresentationTheory
-
-private theorem s16h_e3_z3_card_omegaField : Nat.card OmegaField = 4 := by
-  have : Module.Finite (ZMod 2) OmegaField := (AdjoinRoot.powerBasis' omegaPoly_monic).finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), finrank_omegaField, Nat.card_zmod]
-  norm_num
 
 theorem s16h_e3_z3_card_gl :
     Nat.card (Matrix.GeneralLinearGroup (Fin 3) OmegaField) = 181440 := by
@@ -23,7 +19,7 @@ theorem s16h_e3_z3_card_gl :
   have : Fintype OmegaField := Fintype.ofFinite OmegaField
   rw [Matrix.card_GL_field]
   have hcardFieldF : Fintype.card OmegaField = 4 := by
-    rw [← Nat.card_eq_fintype_card, s16h_e3_z3_card_omegaField]
+    rw [← Nat.card_eq_fintype_card, GorensteinLyons.OrderThreeHermitian.natCard_omegaField]
   rw [hcardFieldF, Fin.prod_univ_three]
   norm_num
 
@@ -40,7 +36,7 @@ theorem s16h_e3_z3_irreducible_of_card_seven
   have hgen : Subgroup.zpowers (q : Matrix.GeneralLinearGroup (Fin 3) OmegaField) ≤ Q :=
     Subgroup.zpowers_le.mpr q.2
   intro W hW
-  refine isIrreducibleMatrixRep_zpowers_of_orderOf_eq_seven s16h_e3_z3_card_omegaField huord W ?_
+  refine isIrreducibleMatrixRep_zpowers_of_orderOf_eq_seven GorensteinLyons.OrderThreeHermitian.natCard_omegaField huord W ?_
   intro g w hw
   simpa using hW ⟨g, hgen g.2⟩ w hw
 

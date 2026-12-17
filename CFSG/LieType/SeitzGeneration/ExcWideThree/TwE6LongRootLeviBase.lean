@@ -49,12 +49,9 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
@@ -103,26 +100,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -136,6 +121,21 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -145,14 +145,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped commutatorElement
 
 namespace LeviAux
-
-theorem HSL_mul_vSL_mul_inv {L : Type*} [Field L] (u : Lˣ) (s : L) :
-    HSL u * vSL s * (HSL u)⁻¹ = vSL (((u⁻¹ : Lˣ) : L) ^ 2 * s) := by
-  have hu := u.ne_zero
-  rw [mul_inv_eq_iff_eq_mul]
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, coe_vSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
 
 theorem not_isRoot_single_pm_highest : ∀ j : Fin TwistTag.E6.tag.rank, j ≠ 1 →
     (((Pi.single j 1 : Fin TwistTag.E6.tag.rank → ℤ) + e6HighestRoot ∉
@@ -325,13 +317,6 @@ theorem hG_mul_yG_mul_inv (a : Fin TwistTag.E6.foldedTag.rank)
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_hG, coe_yG]
   rw [← orbitRankOneHom_HSL, ← orbitRankOneHom_vSL, ← map_inv, ← map_mul, ← map_mul,
     HSL_mul_vSL_mul_inv, orbitRankOneHom_vSL]
-
-omit [Finite K] in
-theorem nG_mul_xG_mul_inv (a : Fin TwistTag.E6.foldedTag.rank)
-    (c : orbitField TwistTag.E6 K σ.toRingHom a) :
-    nG σ a * xG σ a (-c) * (nG σ a)⁻¹ = yG σ a c := by
-  apply Subtype.ext
-  exact canonicalRep_orbitReflection_conj_orbitX TwistTag.E6 σ.toRingHom a c
 
 omit [Finite K] in
 theorem xG_neg (a : Fin TwistTag.E6.foldedTag.rank) (c : orbitField TwistTag.E6 K σ.toRingHom a) :

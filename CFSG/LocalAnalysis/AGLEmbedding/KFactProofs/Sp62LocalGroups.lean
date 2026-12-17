@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62LocalTab
 public import CFSG.LocalAnalysis.AGLEmbedding.KlingenRoute
 public import Certificates.Certificate9440
 public import Certificates.Certificate9441
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -25,21 +26,17 @@ open CFSG.Assembly.LowTwoRank
 
 @[expose] def V0 : Subgroup H6 := Hgen gensV
 
-theorem sp62_tables_small :
-    chkT = true ∧ chkB = true ∧ chkE = true ∧ chkD = true :=
-  Certificates.certificate9440
-
 theorem tabCheck_T :
-    tabCheck gensT 81 (fun _ => true) = true := sp62_tables_small.1
+    tabCheck gensT 81 (fun _ => true) = true := Certificates.certificate9440.1
 
 theorem tabCheck_B : tabCheck gensB 27 propB = true :=
-  sp62_tables_small.2.1
+  Certificates.certificate9440.2.1
 
 theorem tabCheck_E : tabCheck gensE 27 propE = true :=
-  sp62_tables_small.2.2.1
+  Certificates.certificate9440.2.2.1
 
 theorem tabCheck_D : tabCheck gensD 9 propD = true :=
-  sp62_tables_small.2.2.2
+  Certificates.certificate9440.2.2.2
 
 theorem card_T0 : Nat.card T0 = 3 ^ 4 :=
   (tabCheck_spec tabCheck_T).2.2.1.trans (by norm_num)
@@ -338,19 +335,6 @@ theorem genB_oneC : genB oneC = true := by decide
 theorem one_eq_elt_oneC : (1 : H6) = elt oneC :=
   Rep.one.eq (rep_elt (genB_isoB genB_oneC))
 
-theorem zpow_cases_of_pow_three {G : Type*} [Group G] {u : G} (h : u ^ 3 = 1) (k : ℤ) :
-    u ^ k = 1 ∨ u ^ k = u ∨ u ^ k = u⁻¹ := by
-  have h3 : u ^ (3 : ℤ) = 1 := by exact_mod_cast h
-  have hk : u ^ k = u ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3, zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  rw [hk]
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hr with hr | hr | hr
-  · left; rw [hr]; simp
-  · right; left; rw [hr]; simp
-  · right; right
-    rw [hr, show (2 : ℤ) = -1 + 3 by norm_num, zpow_add, h3, mul_one, zpow_neg_one]
-
 theorem exists_e_SL :
     ∃ e : E0 ⧸ Subgroup.center E0 ≃* Multiplicative (Fin 2 → ZMod 3),
       StatedSL 2 (ZMod 3) ≤
@@ -399,7 +383,7 @@ theorem exists_e_SL :
   have huw : centerQuotientAction E0 e wN ∉ Subgroup.zpowers (centerQuotientAction E0 e uN) := by
     intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
-    rcases zpow_cases_of_pow_three hu3 k with h | h | h
+    rcases zpow_cases hu3 k with h | h | h
     · rw [h] at hk
       rw [← map_one (centerQuotientAction E0 e)] at hk
       exact act_ne e genB_cW0 genB_oneC rfl h1 h12 hk.symm
@@ -427,18 +411,14 @@ theorem hasKlingenData_of_not_le
     rw [hset]
     exact D0_centralizes_T0
 
-theorem sp62_tables_large :
-    chkWD = true ∧ chkWL = true ∧ chkV = true :=
-  Certificates.certificate9441
-
 theorem tabCheck_WD : tabCheck gensWD 51840 propWD = true :=
-  sp62_tables_large.1
+  Certificates.certificate9441.1
 
 theorem tabCheck_WL : tabCheck gensWL 51840 propWL = true :=
-  sp62_tables_large.2.1
+  Certificates.certificate9441.2.1
 
 theorem tabCheck_V : tabCheck gensV 25920 propV = true :=
-  sp62_tables_large.2.2
+  Certificates.certificate9441.2.2
 
 theorem WD_spec :
     propWD1 (tabOf gensWD 51840) = true ∧ propWD2 (tabOf gensWD 51840) = true ∧

@@ -15,11 +15,11 @@ theorem fixedOddFree_of_lieModel_pOmegaOdd {k : ℕ} {S : Type} [Group S] [Finit
     [IsSimpleGroup S] (hS : LieModel S .POmegaOdd k 3 1) : Q3NM.FixedOddFree S := by
   have hFT : IsFundTag StatedLieTag.POmegaOdd := trivial
   have hadm : StatedLieAdmissible .POmegaOdd k 3 1 :=
-    (Upgrade.statedClassicalModel_of_lieModel (by decide) hS).1
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hS).1
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ k 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have : Group.IsPerfect (modelUniv .POmegaOdd k 3 1 Nat.prime_three).K :=
     ⟨((ModelFacts.modelClauseZero .POmegaOdd k 3 1 Nat.prime_three hFT hadm).1).1⟩
   let e : S ≃* (modelUniv .POmegaOdd k 3 1 Nat.prime_three).K ⧸

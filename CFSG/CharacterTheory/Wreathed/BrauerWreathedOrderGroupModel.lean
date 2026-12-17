@@ -16,15 +16,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem modelHom_z_not_mem_modelBase {n : ℕ} (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
-    wreathModelHom S e (Original.z (2 ^ n)) ∉ modelBase S e := by
-  rw [mem_modelBase_iff S e, Original.z, element_mem_base]
-  decide
-
-theorem modelHom_x2_mem_modelBase {n : ℕ} (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
-    wreathModelHom S e (Original.x2 (2 ^ n)) ∈ modelBase S e := by
-  rw [mem_modelBase_iff S e, Original.x2_eq, element_mem_base]
-
 theorem modelHom_t_half_mul_x2 {n : ℕ} (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
     wreathModelHom S e (Original.t (2 ^ n) ^ (2 ^ n / 2)) *
         wreathModelHom S e (Original.x2 (2 ^ n)) =
@@ -70,8 +61,8 @@ theorem vSym3_of_swap_conj (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* 
     have hsw := modelSwapValue_conjugate_eq_of_v_order_two n hn S e hv2 _ _
       (wreathModelHom_mem S e _) (wreathModelHom_mem S e _) hconj
     rw [(modelSwapValue_eq_one_iff S e _ (wreathModelHom_mem S e _)).mpr
-      (modelHom_x2_mem_modelBase S e)] at hsw
-    exact modelHom_z_not_mem_modelBase S e
+      (BrauerWong.modelHom_x2_mem_modelBase S e)] at hsw
+    exact BrauerWong.modelHom_z_not_mem_modelBase S e
       ((modelSwapValue_eq_one_iff S e _ (wreathModelHom_mem S e _)).mp hsw)
   · exact hv6
 
@@ -343,7 +334,7 @@ theorem order_formula_of_base_order_two (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
         _ = J₁ * J * g := by group
   rw [hOD] at hBW
   have hcD : Subgroup.centralizer ((Subgroup.closure {J, J₁} : Subgroup G) : Set G) = CD := by
-    rw [Subgroup.centralizer_closure, centralizer_pair_eq]
+    rw [Subgroup.centralizer_closure, centralizer_pair]
   rw [hcD]
   exact order_formula_arith _ _ _ _ _ _ _ _ _ Nat.card_pos Nat.card_pos hcount1 hcount2
     hcount3 hBW

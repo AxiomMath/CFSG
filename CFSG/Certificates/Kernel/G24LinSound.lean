@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.G24LinK
 public import Certificates.Data.G24LinEq
+import CFSG.Init.Prelude
 
 public section
 
@@ -82,22 +83,11 @@ theorem mulVec_bz {n : ℕ} {I : Type*} (A : Matrix I (Fin n) (ZMod 2)) (col : �
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [hA, mul_comm]
 
-theorem natRec_all (f : ℕ → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true (fun a acc => acc && f a) n = true → ∀ a < n, f a = true
-  | 0, _ => fun a ha => absurd ha (Nat.not_lt_zero a)
-  | n + 1, h => by
-    have h' : (Nat.rec (motive := fun _ => Bool) true (fun a acc => acc && f a) n && f n) = true := h
-    rw [Bool.and_eq_true] at h'
-    intro a ha
-    rcases Nat.lt_succ_iff_lt_or_eq.1 ha with ha | rfl
-    · exact natRec_all f n h'.1 a ha
-    · exact h'.2
-
 theorem spanK_spec {D : ℕ → ℕ} {np nc nr : ℕ} (h : spanK D np nc nr = true) :
     ∀ a < nc, Nat.xor (xorK (D (np + nc + a)) (fun r => D (np + (nc + nc) + r)) nr)
       (xorK (D (np + a)) D np) = Nat.shiftLeft 1 a := by
   intro a ha
-  exact Nat.beq_eq.mp (natRec_all _ nc h a ha)
+  exact Nat.beq_eq.mp (recB_all _ nc h a ha)
 
 theorem spanOK_of {R C K : Type*} [Fintype R] [DecidableEq R] [Fintype C] [DecidableEq C]
     [Fintype K] [DecidableEq K] {m t : Matrix R C (ZMod 2)} {k : Matrix C K (ZMod 2)}
@@ -141,9 +131,6 @@ theorem foldl_push_toList {R β : Type*} (g : R → β) :
   | r :: rs, A => by
     rw [List.foldl_cons, foldl_push_toList g rs, Array.toList_push, List.map_cons,
       List.append_assoc, List.singleton_append]
-
-theorem getD_toList {β : Type*} (A : Array β) (i : ℕ) (d : β) : A.getD i d = A.toList.getD i d := by
-  rw [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD, Array.getElem?_toList]
 
 theorem ent_tab {R C : Type*} (rows : List R) (cols : List C) (f : R → C → ZMod 2)
     (kr : R → ℕ) (kc : C → ℕ) (hr : ∀ r, rows[kr r]? = some r) (hc : ∀ u, cols[kc u]? = some u) :

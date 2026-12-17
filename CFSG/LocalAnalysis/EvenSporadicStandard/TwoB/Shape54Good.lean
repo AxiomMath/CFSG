@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Shape54Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Co2Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -190,7 +193,7 @@ theorem Level55.good_of_exists (d : Level55 G t z) {N : Subgroup G} (hKN : centP
     have h1 : (x * k * x⁻¹ * k⁻¹)⁻¹ ∈ O2In (centPair z t) := inv_mem (hxc k hk)
     have e : k * x * k⁻¹ = (x * k * x⁻¹ * k⁻¹)⁻¹ * x := by group
     rw [e]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers x))
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers x))
   have hnx : ∀ n ∈ N, n * x * n⁻¹ ∈ O2In (centPair z t) ⊔ zpowers x := by
     intro n hn
     rcases hdich n hn with h | h
@@ -217,7 +220,7 @@ theorem Level55.good_of_exists (d : Level55 G t z) {N : Subgroup G} (hKN : centP
   exact
   { le := sup_le ((O2In_le _).trans hKN) (zpowers_le.2 hxN)
     normal := fun n hn u hu => conj_mem_sup_of_conj_mem
-      (fun a ha => mem_sup_left (conj_mem_O2In_centPair_of_mem_normPair (hNn hn) ha))
+      (fun a ha => Subgroup.mem_sup_left (conj_mem_O2In_centPair_of_mem_normPair (hNn hn) ha))
       (conj_mem_zpowers_of_conj_mem (hnx n hn)) u hu
     pgroup := isPGroup_sup_zpowers_of_sq_mem (isPGroup_O2In _) hxnorm hx2
     O2K_le := le_sup_left
@@ -233,7 +236,7 @@ theorem Level55.good_of_exists (d : Level55 G t z) {N : Subgroup G} (hKN : centP
     decomp := fun n hn => by
       rcases hdich n hn with h | h
       · exact ⟨n, h, 1, one_mem _, (mul_one n).symm⟩
-      · exact ⟨n * x, h, x⁻¹, inv_mem (mem_sup_right (mem_zpowers x)), by group⟩
+      · exact ⟨n * x, h, x⁻¹, inv_mem (Subgroup.mem_sup_right (mem_zpowers x)), by group⟩
     comm := fun a ha b hb => by
       rcases mem_or_exists_mul_of_mem_sup_zpowers hxnorm hx2 ha with ha | ⟨r, hr, rfl⟩ <;>
         rcases mem_or_exists_mul_of_mem_sup_zpowers hxnorm hx2 hb with hb | ⟨r', hr', rfl⟩
@@ -247,21 +250,21 @@ theorem Level55.good_of_exists (d : Level55 G t z) {N : Subgroup G} (hKN : centP
         exact mul_mem (hZc r (hYN r hr) _ (hxr r' hr')) (hr1 r hr r' hr')
     cent := fun n hn h => by
       rcases hdich n hn with hK | hK
-      · exact mem_sup_left (d.mem_O2K_of_comm_mem_zpowers hK fun y hy => h y (mem_sup_left hy))
+      · exact Subgroup.mem_sup_left (d.mem_O2K_of_comm_mem_zpowers hK fun y hy => h y (Subgroup.mem_sup_left hy))
       · have hk : n * x ∈ O2In (centPair z t) := by
           refine d.mem_O2K_of_comm_mem_zpowers hK fun y hy => ?_
           rw [I1 n x y]
-          exact mul_mem (hZc n hn _ (hxr y hy)) (h y (mem_sup_left hy))
+          exact mul_mem (hZc n hn _ (hxr y hy)) (h y (Subgroup.mem_sup_left hy))
         have : n = (n * x) * x⁻¹ := by group
         rw [this]
-        exact mul_mem (mem_sup_left hk) (inv_mem (mem_sup_right (mem_zpowers x))) }
+        exact mul_mem (Subgroup.mem_sup_left hk) (inv_mem (Subgroup.mem_sup_right (mem_zpowers x))) }
 
 
 theorem Level55.exists_good (d : Level55 G t z) {N : Subgroup G} (hKN : centPair z t ≤ N)
     (hNC : N ≤ centZ z) (hNn : N ≤ normPair z t) : ∃ Y₀ : Subgroup G, d.Good N Y₀ := by
   by_cases hN : N ≤ centPair z t
   · exact ⟨_, d.good_of_le hKN hN⟩
-  · obtain ⟨x0, hx0, hx0K⟩ := IsConcreteLE.not_le_iff_exists.1 hN
+  · obtain ⟨x0, hx0, hx0K⟩ := not_le_iff_exists_mem_notMem.1 hN
     exact d.good_of_exists hKN hNC hNn hx0 hx0K
 
 end Certified2

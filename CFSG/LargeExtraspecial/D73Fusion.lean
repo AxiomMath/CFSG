@@ -13,32 +13,6 @@ namespace CFSG.LargeExtraspecial.DW.D73
 open Subgroup
 open scoped MatrixGroups
 
-theorem exists_conj_commute_ne {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : orderOf z = 2) :
-    ∃ g : G, g * z * g⁻¹ * z = z * (g * z * g⁻¹) ∧ g * z * g⁻¹ ≠ z := by
-  have : Fintype G := Fintype.ofFinite G
-  have hz1 : z ≠ 1 := fun h => by simp [h] at hz
-  have hzz : z * z = 1 := by rw [← pow_two, ← hz, pow_orderOf_eq_one]
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨K, hKn, hKodd, hK⟩ := CFSG.ZStar.glauberman_zStar G z hz1 hzz hcon
-  rcases Subgroup.Normal.eq_bot_or_eq_top K with hbot | htop
-  · have hcent : z ∈ center G := mem_center_iff.mpr fun g => by
-      have h := hK g
-      rw [hbot, mem_bot, mul_inv_eq_one] at h
-      calc g * z = g * z * g⁻¹ * g := by group
-        _ = z * g := by rw [h]
-    have hc : center G = ⊥ := by
-      rcases Subgroup.Normal.eq_bot_or_eq_top (center G) with h | h
-      · exact h
-      · obtain ⟨a, b, hab⟩ := hnab
-        exact absurd (mem_center_iff.mp (h ▸ mem_top a) b).symm hab
-    rw [hc, mem_bot] at hcent
-    exact hz1 hcent
-  · rw [htop, card_top] at hKodd
-    have h2 : 2 ∣ Nat.card G := hz ▸ _root_.orderOf_dvd_natCard z
-    exact (Nat.not_even_iff_odd.mpr hKodd) (even_iff_two_dvd.mpr h2)
-
 theorem exists_conj_mem_QG (h35 : S14.AschbacherThreeTranspositionCore) {G : Type} [Group G]
     [Finite G] [IsSimpleGroup G] {N : ℕ} (hN : 6 ≤ N) (z : G) (hz : orderOf z = 2)
     (φ : centralizer ({z} : Set G) ≃* Ct N (by omega)) :
@@ -59,7 +33,7 @@ theorem exists_conj_mem_QG (h35 : S14.AschbacherThreeTranspositionCore) {G : Typ
     simpa only [hSz] using hcon
   have h3 := h35 G S (by omega) hbound hW
   simp only [hSz] at h3
-  obtain ⟨g, hcomm, hne⟩ := exists_conj_commute_ne (exists_ne_mul_comm hN z φ) hz
+  obtain ⟨g, hcomm, hne⟩ := OddStandard.SmallF3.Omega.exists_conj_commute_ne_aux (exists_ne_mul_comm hN z φ) hz
   have hzz : z * z = 1 := by rw [← pow_two, ← hz, pow_orderOf_eq_one]
   have hxM : g * z * g⁻¹ ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.mpr hcomm
   set x : centralizer ({z} : Set G) := ⟨g * z * g⁻¹, hxM⟩ with hx

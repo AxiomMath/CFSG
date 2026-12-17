@@ -58,11 +58,6 @@ theorem commute_clabel_iff_of_injective
           rw [← h']
       _ = clabel v * s := by group
 
-theorem ncard_neighborSet
-    (v : CVert) : (cgraph.neighborSet v).ncard = 3968055 := by
-  obtain ⟨s, hs⟩ := cvMul_transitive cv0 v
-  rw [← Nat.card_coe_set_eq, ← Nat.card_congr (nbrShift hs), natCard_neighborSet_cv0_eq]
-
 theorem ncard_sphereThree
     (v : CVert) : (sphereThree v).ncard = 2370830336 := by
   obtain ⟨w, hw⟩ := sphereThree_nonempty exists_rootModel v

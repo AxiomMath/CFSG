@@ -36,10 +36,6 @@ theorem nonempty_quot_center_alt7_of_equiv {X Y : Type*} [Group X] [Group Y] (e 
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_pCore_two_iff {J : Subgroup G} (j : ↥J) :
-    j ∈ CFSG.pCore 2 ↥J ↔ (j : G) ∈ pCoreOf 2 J := (CFSG.mem_openPCoreOf_iff j).symm
-
 @[expose] noncomputable def quotEquivTwoImage {X J : Subgroup G} (hJX : J ≤ X)
     (hsn : IsSubnormal J X) :
     (↥J ⧸ CFSG.pCore 2 ↥J) ≃*
@@ -47,7 +43,7 @@ theorem mem_pCore_two_iff {J : Subgroup G} (j : ↥J) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hker : CFSG.pCore 2 ↥J = (imageHom J X hJX).ker := by
     ext j
-    rw [mem_ker_imageHom, mem_pCore_two_iff, ← inf_pCoreOf_eq_of_isSubnormal 2 hsn hJX,
+    rw [mem_ker_imageHom, Quasithin.szN4_mem_pCore_iff, ← inf_pCoreOf_eq_of_isSubnormal 2 hsn hJX,
       Subgroup.mem_inf]
     exact ⟨fun h => h.2, fun h => ⟨j.2, h⟩⟩
   exact (QuotientGroup.quotientMulEquivOfEq hker).trans

@@ -253,7 +253,7 @@ theorem isElemAbelian_map_psi {p : ℕ} {L : Subgroup G} {E : Subgroup (NL L)}
   · obtain ⟨x, hx, hxa⟩ := (Subgroup.mem_map).1 a.2
     obtain ⟨y, hy, hyb⟩ := (Subgroup.mem_map).1 b.2
     change (a : Gam p L) * (b : Gam p L) = (b : Gam p L) * (a : Gam p L)
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul, isElemAbelian_commute hE hx hy]
+    rw [← hxa, ← hyb, ← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE hx hy]
   · intro w hw
     obtain ⟨x, hx, hxw⟩ := (Subgroup.mem_map).1 hw
     rw [← hxw, ← map_pow, hE.2 x hx, map_one]
@@ -287,11 +287,6 @@ noncomputable def pQuotEquivK (p : ℕ) (L : Subgroup G) :
 noncomputable def quotCenterCongr {A B : Type} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B :=
   QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (Subgroup.map_center_eq e)
-
-theorem catalogIs_of_mulEquiv {S S' : Type} [Group S] [Group S'] {Q : TauCeti.CFSGIndex → Prop}
-    (e : S ≃* S') (h : catalogIs S Q) : catalogIs S' Q := by
-  obtain ⟨i, hi, ⟨e'⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans e'⟩⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB.I2610
 

@@ -91,7 +91,7 @@ theorem s16c1610_out10_of_case3 (D : Data G) (hin : In10 D) {V₀ V L : Subgroup
     (s16c1610_k_lt_dParam_three D hin.hSg hin.h1219 (by rw [hσ]; simp))
     ((Subgroup.map_subtype_le _).trans hLM) hXcard
     (fun m hm x hx => s16c1610_conj_mem_center_map (hLn m hm) hx)
-    (by rw [s16c1610_dParam_three, hrk]; omega) hnot
+    (by rw [s16n9b_dParam_three, hrk]; omega) hnot
 
 end Certified
 

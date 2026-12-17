@@ -35,6 +35,9 @@ public import CFSG.Quasithin.EmptyFaithful.S146G4
 public import CFSG.Quasithin.EmptyFaithful.S146R2
 public import CFSG.Quasithin.EmptyFaithful.S146R3
 public import CFSG.Quasithin.EmptyFaithful.S146ThreeB
+import Certificates.Kernel.M12Dc.O2
+import Certificates.Kernel.M22Dc.O2
+import Certificates.Kernel.RuDc.Facts
 
 public section
 
@@ -56,7 +59,7 @@ theorem noIndexOvergroup_of_not_dvd {c : ℕ} {F : ∀ (X : Type) [Group X], Pro
 theorem card_sylow_of_card {X : Type} [Group X] [Finite X] {S : Subgroup X} (hS2 : IsPGroup 2 S)
     (hSi : ¬ 2 ∣ S.index) {k m : ℕ} (hX : Nat.card X = 2 ^ k * m) (hm : ¬ 2 ∣ m) :
     Nat.card S = 2 ^ k :=
-  CFSG.QuasithinUnique.A5.G3.card_eq_of_odd_index hS2 hSi hX hm
+  KGAutCover.card_eq_of_odd_index hS2 hSi hX hm
 
 theorem noIndexOvergroup_of_model {Γ : Type} [Group Γ] [Finite Γ] {S₀ : Subgroup Γ}
     (hS₀ : IsSylowTwoOf S₀ ⊤) {c : ℕ}
@@ -98,7 +101,7 @@ theorem noIndexOvergroup_m12
     rw [Nat.card_congr e.toEquiv, hc0]
     norm_num
   have hSc := card_sylow_of_card hS2 hSi hXc (by decide)
-  rcases CFSG.Quasithin.H13.KGSporLat.m12_overgroups ⟨e⟩
+  rcases KD.M12Dc.m12K_overgroups ⟨e⟩
       (K1.isSylowTwoOf_top_iff.mpr ⟨hS2, hSi⟩) hSH with htop | ⟨m, hm, hmc, -⟩
   · rw [htop, Subgroup.card_top, hXc, hSc] at hH
     rcases hc with rfl | rfl <;> norm_num at hH
@@ -157,7 +160,7 @@ theorem ru_model (X : Type) [Group X]
     Nonempty (X ≃* ↥(CFSG.Sporadic.SmallF2.J CFSG.Sporadic.Ru.Native.ruData)) := by
   obtain ⟨e⟩ := h
   have ψ : NativeSporadic.Ru ≃* CFSG.Sporadic.SmallF2.J CFSG.Sporadic.Ru.Native.ruData :=
-    CFSG.Sporadic.SmallF2.seedEquiv Ru.ru_facts.toBaseFacts
+    CFSG.Sporadic.SmallF2.seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts
   have e' : X ≃* NativeSporadic.Ru := e
   exact ⟨e'.trans ψ⟩
 
@@ -168,7 +171,7 @@ theorem noIndexOvergroup_ru
   refine noIndexOvergroup_of_model Ru.ru_S_sylow
     (no_index_of_members Ru.ruCtx.Y #[1, 15, 21, 3, 3] Ru.ru_complete Ru.ru_card_S
       Ru.ru_member_card (by rcases hc with rfl | rfl <;> decide) ?_) fun X _ _ h => ru_model X h
-  rw [Ru.ru_card]
+  rw [RuK.ru_card]
   rcases hc with rfl | rfl <;> norm_num
 
 theorem noIndexOvergroup_m22 :
@@ -180,7 +183,7 @@ theorem noIndexOvergroup_m22 :
     rw [Nat.card_congr e.toEquiv, hc0]
     norm_num
   have hSc := card_sylow_of_card hS2 hSi hXc (by decide)
-  rcases CFSG.Quasithin.H13.KGSporLat.m22_overgroups ⟨e⟩
+  rcases KD.M22Dc.m22K_overgroups ⟨e⟩
       (K1.isSylowTwoOf_top_iff.mpr ⟨hS2, hSi⟩) hSH with htop | ⟨m, hm, hmc, -⟩
   · rw [htop, Subgroup.card_top, hXc, hSc] at hH
     norm_num at hH

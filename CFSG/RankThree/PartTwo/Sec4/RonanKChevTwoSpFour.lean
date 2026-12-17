@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.KFacts.K71InnerSp4
 import CFSG.RankThree.PartTwo.KFacts.K71Sp48Graph
 import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
 import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,18 +28,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (conjAut fieldAut)
 open scoped MatrixGroups
 
 section General
-
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hB : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hex : e x ∈ Subgroup.center B := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx z]
-  rw [hB, Subgroup.mem_bot] at hex
-  exact Subgroup.mem_bot.mpr (e.injective (hex.trans (map_one e).symm))
 
 theorem eq_bot_of_isPGroup_two {X : Type*} [Group X] {U : Subgroup X} (hU : IsPGroup 2 U)
     (hinv : ∀ u ∈ U, u ^ 2 = 1 → u = 1) : U = ⊥ := by
@@ -55,30 +49,6 @@ theorem eq_bot_of_isPGroup_two {X : Type*} [Group X] {U : Subgroup X} (hU : IsPG
     have h1 := Nat.le_of_dvd (by positivity) hdvd
     have h2 : 2 ^ k < 2 ^ (k + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
     omega
-
-theorem isQuasisimple_sl2 {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    IsQuasisimple SL(2, F) := by
-  have hp : Group.IsPerfect SL(2, F) := CFSG.ClassicalInvolution.sl2_isPerfect h4
-  have hs : IsSimpleGroup (SL(2, F) ⧸ Subgroup.center SL(2, F)) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  refine ⟨hp, hs, ?_⟩
-  by_contra h
-  push Not at h
-  have : IsMulCommutative (SL(2, F) ⧸ Subgroup.center SL(2, F)) := ⟨⟨h⟩⟩
-  have : Group.IsPerfect (SL(2, F) ⧸ Subgroup.center SL(2, F)) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  exact Group.IsPerfect.not_isMulCommutative _ ‹_›
-
-theorem not_isPerfect_perm_six : ¬ Group.IsPerfect (Equiv.Perm (Fin 6)) := by
-  intro hp
-  have hle : commutator (Equiv.Perm (Fin 6)) ≤ (Equiv.Perm.sign : Equiv.Perm (Fin 6) →* ℤˣ).ker :=
-    Group.Abelianization.commutator_le_ker _
-  have hmem : Equiv.swap (0 : Fin 6) 1 ∈ commutator (Equiv.Perm (Fin 6)) := by
-    rw [hp.1]
-    exact Subgroup.mem_top _
-  have h1 := MonoidHom.mem_ker.mp (hle hmem)
-  rw [Equiv.Perm.sign_swap (by decide)] at h1
-  exact absurd h1 (by decide)
 
 theorem card_eq_one_of_normal_perm_six (M : Subgroup (Equiv.Perm (Fin 6))) [M.Normal]
     (h3 : ¬ 3 ∣ Nat.card M) : Nat.card M = 1 := by
@@ -123,18 +93,8 @@ section Proj
 variable {F : Type} [Field F] [CharP F 2]
 
 noncomputable def projEquiv : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) :=
-  MulEquiv.ofBijective (proj 2 F) ⟨KFacts.proj_injective_of_charTwo,
+  MulEquiv.ofBijective (proj 2 F) ⟨Quasithin.Sp4.proj_injective,
     CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.proj_surjective⟩
-
-theorem center_statedProj_eq_bot : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ :=
-  center_eq_bot_of_mulEquiv projEquiv.symm KFacts.center_statedSp_eq_bot
-
-theorem three_ne_zero_of_charTwo : (3 : F) ≠ 0 := by
-  have h31 : (3 : F) = 1 := by
-    have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-    linear_combination h2
-  rw [h31]
-  exact one_ne_zero
 
 end Proj
 
@@ -166,7 +126,7 @@ theorem eq_one_of_commute_ordThreeMat_of_mul_self {B : Matrix (Fin 2) (Fin 2) F}
 theorem eq_one_of_mem_centralizer_sp4T {u : StatedSp 2 F}
     (hu : u ∈ Subgroup.centralizer {KFacts.sp4T F}) (hu2 : u ^ 2 = 1)
     (hcomm : u * KFacts.sp4T' F = KFacts.sp4T' F * u) : u = 1 := by
-  have h3 : (3 : F) ≠ 0 := three_ne_zero_of_charTwo
+  have h3 : (3 : F) ≠ 0 := three_ne_zero_char_two
   set x : Subgroup.centralizer {KFacts.sp4T F} := ⟨u, hu⟩
   have hx2 : x * x = 1 := Subtype.ext (by
     change u * u = 1
@@ -200,7 +160,7 @@ variable [Finite F]
 theorem not_pullDatum_conj_sp4T (hF : 4 ≤ Nat.card F) :
     ¬ PullDatum (MulAut.conj (KFacts.sp4T F)) := by
   rintro ⟨R, U, hfix, hnorm, hsol, -, hUR, hU2, hUnc⟩
-  have h3 : (3 : F) ≠ 0 := three_ne_zero_of_charTwo
+  have h3 : (3 : F) ≠ 0 := three_ne_zero_char_two
   have hRC : ∀ r ∈ R, r ∈ Subgroup.centralizer {KFacts.sp4T F} := by
     intro r hr
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -216,7 +176,7 @@ theorem not_pullDatum_conj_sp4T (hF : 4 ≤ Nat.card F) :
     exact ((conj_apply_eq_iff _ _).mp (hTt s hs)).symm
   have hTq : IsQuasisimple T :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (MonoidHom.ofInjective (KFacts.planeSp_injective (F := F) 1)) (isQuasisimple_sl2 hF)
+      (MonoidHom.ofInjective (KFacts.planeSp_injective (F := F) 1)) (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 hF)
   have hTR : ∀ r ∈ R, ∀ s ∈ T, r * s * r⁻¹ ∈ T := by
     intro r hr s hs
     have hrC := hRC r hr
@@ -260,7 +220,7 @@ theorem not_pullDatum_fieldAut (σ : F ≃+* F) : ¬ PullDatum (fieldAut 2 F σ)
       CFSG.LocalCores.isQuasisimple_of_mulEquiv e
         (CFSG.LieType.Universal.Symplectic.isQuasisimple 2 k (by norm_num) (Or.inl (Or.inr hk)))
     have hZ : Subgroup.center ((proj 2 F).comp (KFacts.spIncl σ)).range = ⊥ :=
-      center_eq_bot_of_mulEquiv e.symm KFacts.center_statedSp_eq_bot
+      GorensteinWalter.center_eq_bot_of_mulEquiv e.symm LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2
     refine h.false_of_quasisimple_fixed _ hC hCq ?_
     rw [hZ, Subgroup.card_bot]
     exact odd_one
@@ -296,16 +256,16 @@ theorem not_pullDatum_sp4 (hF : 4 ≤ Nat.card F) (α : MulAut (StatedProj (Stat
       rw [← hA]
       exact KFacts.conjAut_mem_inner_of_charTwo A
     obtain ⟨y, rfl, hy3, hy1⟩ := exists_conj_of_isInnerAut
-      (conj_injective_of_center_eq_bot center_statedProj_eq_bot) hα hin
+      (conj_injective_of_center_bot Sec6.BThreeCensus.center_statedProj_sp4_eq_bot) hα hin
     have h1 := h.congr (projEquiv (F := F)).symm
-    rw [KFacts.congr_mulAutConj] at h1
+    rw [congr_mulAutConj] at h1
     have hx3 : (projEquiv (F := F)).symm y ^ 3 = 1 := by rw [← map_pow, hy3, map_one]
     have hx1 : (projEquiv (F := F)).symm y ≠ 1 := by
       rw [Ne, map_eq_one_iff _ (MulEquiv.injective _)]
       exact hy1
     obtain ⟨φ, hφ⟩ := KFacts.exists_mulAut_apply_sp4T_eq hx3 hx1
     have h2 := h1.conj φ⁻¹
-    rw [mul_conj_mul_inv, ← hφ, MulAut.inv_apply_self] at h2
+    rw [Fischer.mul_conj_mul_inv, ← hφ, MulAut.inv_apply_self] at h2
     exact not_pullDatum_conj_sp4T hF h2
   · obtain ⟨σ, -, H, rfl⟩ := KFacts.sp4_even_order_three_field_descent α hα3 hD
     have h2 := h.conj (conjAut 2 F H)⁻¹
@@ -348,7 +308,7 @@ theorem kChevTwo_projSp_two (n : ℕ) (hn : Odd n) :
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
     let e' := e.trans (CFSG.PGLModel.projSpEquivStatedProj 2 (GaloisField 2 n))
     exact not_innThetaNoncyclic_of_mulEquiv e'
-      (SpFour.center_eq_bot_of_mulEquiv e' SpFour.center_statedProj_eq_bot)
+      (GorensteinWalter.center_eq_bot_of_mulEquiv e' Sec6.BThreeCensus.center_statedProj_sp4_eq_bot)
       (SpFour.not_pullDatum_sp4 hF4) β hβ
 
 end CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo

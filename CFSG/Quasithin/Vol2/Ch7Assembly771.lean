@@ -15,9 +15,7 @@ public import CFSG.Quasithin.Vol2.Ch7Lem741
 public import CFSG.Quasithin.Vol2.Ch7Lem754
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E2Hyp
@@ -31,6 +29,9 @@ public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.Vol2.Ch7NotFFS7
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 

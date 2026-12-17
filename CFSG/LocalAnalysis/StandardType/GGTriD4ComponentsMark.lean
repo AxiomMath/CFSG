@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneMarking
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem ggMarking_of_rawDatum {Y : Type} [Group Y] {lab : LargeEvenLabel}
       obtain ⟨a, b, hab⟩ := hna
       have ha : a ∈ Subgroup.center R₀ := htop ▸ Subgroup.mem_top a
       exact hab (Subgroup.mem_center_iff.mp ha b).symm
-  have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_mulEquiv e hZR
+  have hZ : Subgroup.center Y = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZR
   have hcommR : commutator R₀ = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator R₀) with hbot | htop
     · have : IsMulCommutative R₀ := (commutator_eq_bot_iff R₀).mp hbot

@@ -31,11 +31,6 @@ theorem le_leviU_of_ne_top (hirr : SU3OddIrr) (hp2 : p ≠ 2) (hF : Nat.card F =
   · exact le_leviU_of_not_irr hp2 hF hB hirr'
 
 omit [Finite F] in
-theorem comap_leviCU (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) :
-    (leviCU hF).comap (piU p F) = leviU hF :=
-  Subgroup.comap_map_eq_self (ker_piU_le_leviU hp2 hF)
-
-omit [Finite F] in
 theorem leviCU_ne_top (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) : leviCU hF ≠ ⊤ := fun h => by
   have := congrArg (Subgroup.comap (piU p F)) h
   rw [comap_leviCU hp2 hF, Subgroup.comap_top] at this

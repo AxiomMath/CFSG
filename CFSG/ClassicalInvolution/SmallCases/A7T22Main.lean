@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Const
 public import CFSG.ClassicalInvolution.Asc77.AscT7JCent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -24,7 +26,7 @@ theorem omegaNbr_subset_kPerp_of_twin (hΩ : HypOmegaGen Ω) {L : Subgroup G} (h
     obtain ⟨J', -, hRJ'⟩ := exists_isSylow2In_of_mem_RSet hR
     exact Sec6Gen.le_normalizer_of_le_centralizer hΩ hL hJ (Ne.symm hJL) hzL hRJ hRJ'.2.1
       (by have := Sec6Gen.eight_le_of_mem_RSet hΩ hR; omega)
-      (le_centralizer_of_le_normalizer hzK hRN)
+      (T3.le_centralizer_of_le_normalizer' hzK hRN)
 
 theorem mem_kPerp_of_twin (hΩ : HypOmegaGen Ω) {L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω)
     {z : G} (hzK : IsUniqueInvolution K z) (hzL : IsUniqueInvolution L z) : K ∈ KPerp Ω L := by

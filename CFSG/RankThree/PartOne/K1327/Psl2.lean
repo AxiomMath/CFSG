@@ -13,7 +13,7 @@ theorem psl_two_centralizer_comm {K : Type} [Group K] {g : ℕ}
     (hK : StatedClassicalModel K .PSL 2 2 g) {x a b : K} (hx1 : x ≠ 1) (ha : a * x = x * a)
     (hb : b * x = x * b) : a * b = b * a := by
   obtain ⟨-, F, hF, hFfin, hcard, ⟨e⟩⟩ := hK
-  have hch : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hcard
+  have hch : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   obtain ⟨e'⟩ := CFSG.RankThree.PartOne.KFU.nonempty_SL2_mulEquiv_statedProj (F := F)
   let Φ : Matrix.SpecialLinearGroup (Fin 2) F ≃* K := e'.trans e.symm
   obtain ⟨x', rfl⟩ := Φ.surjective x

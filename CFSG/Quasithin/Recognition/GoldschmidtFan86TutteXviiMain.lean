@@ -2,21 +2,15 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteXviiCore
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteXviiRel
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.Quasithin.Fan86.Tutte.Xvii
 
 variable {H : Type*} [Group H] {s : ℕ} {r l ξ : H} {Hs : ℕ → Subgroup H}
-
-theorem swap_mul {x y : H} (hx : x * x = 1) (h : x * y * x = y⁻¹) : x * y = y⁻¹ * x := by
-  calc x * y = x * y * x * x := by rw [mul_assoc (x * y) x x, hx, mul_one]
-    _ = y⁻¹ * x := by rw [h]
-
-theorem pow_odd_of_sq {e : H} (he : e * e = 1) {k : ℕ} (hk : Odd k) : e ^ k = e := by
-  obtain ⟨j, rfl⟩ := hk
-  have he2 : e ^ 2 = 1 := by rw [pow_two]; exact he
-  rw [pow_succ, pow_mul, he2, one_pow, one_mul]
 
 theorem sq_eq_one_of_lt (B : XviiInput s r l Hs) {i : ℕ} (his : i < s) (hab : Abel Hs (i - 1)) :
     ∀ k : ℕ, 1 ≤ k → k < i → tx r l k * tx r l k = 1 := fun k hk1 hki => by
@@ -117,9 +111,9 @@ theorem xvii_support (h : IsTutteSys s r l ξ Hs) (B : XviiInput s r l Hs) {i : 
   have hMI : M ∈ Finset.Icc 1 (i - 1) := hTsub hMT
   have heA : e ∈ Hs (i - 1) := tx_mem_le h (by omega) hn.le
   have hy2 : ∀ c, m < c → c < i → tx r l c * y = y⁻¹ * tx r l c := fun c hmc hci =>
-    swap_mul (hx2 c (by omega) hci) (rel_R2 hx2 hmc hci)
+    mul_eq_inv_mul_of_conj (hx2 c (by omega) hci) (rel_R2 hx2 hmc hci)
   have hz2 : ∀ c, 1 ≤ c → c < i → tx r l c * z = z⁻¹ * tx r l c := fun c hc1 hci =>
-    swap_mul (hx2 c hc1 hci) (rel_a hx2 hc1 hci)
+    mul_eq_inv_mul_of_conj (hx2 c hc1 hci) (rel_a hx2 hc1 hci)
   have hR : pset r l T₁ * pset r l T₁ = 1 := pset_mul_self B hn hab hT₁sub
   have hP : pset r l T₃ * pset r l T₃ = 1 := pset_mul_self B hn hab hT₃sub
   have heR : e * pset r l T₁ = pset r l T₁ * e :=
@@ -146,7 +140,7 @@ theorem xvii_support (h : IsTutteSys s r l ξ Hs) (B : XviiInput s r l Hs) {i : 
     have hxMs := shift_x r l (M : ℤ) (m : ℤ)
     have hcM : (M : ℤ) + (m : ℤ) = (i : ℤ) := by omega
     rw [hcM, ← inv_tx hx2 hm1 hmi, inv_inv] at hxMs
-    have hpow : e ^ T₂.card = e := pow_odd_of_sq hee hodd2
+    have hpow : e ^ T₂.card = e := pow_odd_of_mul_self_eq_one hee hodd2
     have hconj : r ^ (-(m : ℤ)) * (z * z) * r ^ (m : ℤ) =
         (r ^ (-(m : ℤ)) * tx r l M * r ^ (m : ℤ)) *
           (r ^ (-(m : ℤ)) * pset r l T₂ * r ^ (m : ℤ)) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.ASGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,7 +16,7 @@ theorem commutator_le_of_two_step (hperf : ⁅L, L⁆ = L) {A X B : Subgroup G}
     (hBX : ⁅B, L⁆ ≤ X) (hXA : ⁅X, L⁆ ≤ A) : ⁅B, L⁆ ≤ A := by
   have h1 : ⁅⁅B, L⁆, L⁆ ≤ A := (Subgroup.commutator_mono hBX le_rfl).trans hXA
   have h2 : ⁅⁅L, B⁆, L⁆ ≤ A := by rw [Subgroup.commutator_comm L B]; exact h1
-  have h3 := three_subgroups_le hLA hLA hBA h2 h1
+  have h3 := covtwoc_three_subgroups_le hLA hLA hBA h2 h1
   rw [hperf] at h3
   rw [Subgroup.commutator_comm]
   exact h3

@@ -33,7 +33,7 @@ theorem chevTwo_of_branches (hS : ∀ s, L34SporBranch s) (hL : L34LieBranch)
     (J : Subgroup Y) (hJ : GLAPComponent 3 (K ⊓ Subgroup.centralizer ({b} : Set Y)) J)
     (hJL : IsLThreeFour (↥J ⧸ GLAPPrimeCore 3 ↥J)) : IsChevTwo (↥K ⧸ Subgroup.center ↥K) := by
   obtain ⟨α, J', hα, hJ', ⟨eJ⟩⟩ := component_to_aut K hb hb3 hJ
-  have hJL' : IsLThreeFour (barOf 3 J') := IsLThreeFour.of_mulEquiv eJ.symm hJL
+  have hJL' : IsLThreeFour (barOf 3 J') := I28_8.isLThreeFour_of_equiv eJ.symm hJL
   obtain ⟨hnab, i, ⟨e⟩⟩ := I1420.catalog_of_quasisimple hKq hKK
   cases i with
   | cyclic q hq =>

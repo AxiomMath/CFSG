@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Sp62Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4Defs
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoAutCard
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -21,7 +22,7 @@ variable {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime] {Rb : Sylow p 
 theorem exists_sylow_map_eq_inf (hK : IsComponentOf K ⊤) :
     ∃ T : Sylow p K, (T : Subgroup K).map K.subtype = (Rb : Subgroup Y) ⊓ K :=
   CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
 
 theorem ree_false (hschur : KFactReeSchur) (hsyl : KFactReeSylowElemAbelian)
@@ -57,7 +58,7 @@ theorem unitary_false (hKU1 : KFactUnitarySchur) (hKU2 : KFactUnitarySylowStruct
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   have hL : Nonempty (K ≃* CatGroup d) := ⟨eK.trans e₁⟩
   have hinj : Function.Injective (MulAut.conjNormal (H := K) : Y →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer,
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal,
       centralizer_eq_bot hred hKn hcent hZ]
   have hle : Open.pRank p (Rb : Subgroup Y) ≤ 2 * d.1.fieldExponent := by
     apply csSup_le'

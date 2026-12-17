@@ -5,6 +5,8 @@ public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.RankThree.PartTwo.Census.Criteria
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -501,56 +503,6 @@ theorem uc22p20b_conjTransitive_orb {T H K : Subgroup G} (hK : K ∈ CFSG.Quasit
   congr 2
   group
 
-omit [Finite G] in
-theorem uc22p20b_isPGroup_pCoreOf (K : Subgroup G) : IsPGroup 2 (pCoreOf 2 K) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).map K.subtype
-
-omit [Finite G] in
-theorem uc22p20b_pCoreOf_le (K : Subgroup G) : pCoreOf 2 K ≤ K :=
-  Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem uc22p20b_le_pCoreOf {K P : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 2 P)
-    (hn : ∀ k ∈ K, ∀ x ∈ P, k * x * k⁻¹ ∈ P) : P ≤ pCoreOf 2 K := by
-  have hN : (P.subgroupOf K).Normal := ⟨fun x hx k => hn (k : G) k.2 x hx⟩
-  have hQ : IsPGroup 2 (P.subgroupOf K) := hP.comap_subtype
-  have hle : P.subgroupOf K ≤ CFSG.pCore 2 ↥K := le_sSup ⟨hN, hQ⟩
-  intro x hx
-  exact ⟨⟨x, hPK hx⟩, hle hx, rfl⟩
-
-omit [Finite G] in
-theorem uc22p20b_conj_mem_pCoreOf_self {K : Subgroup G} {k x : G} (hk : k ∈ K)
-    (hx : x ∈ pCoreOf 2 K) : k * x * k⁻¹ ∈ pCoreOf 2 K := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨k, hk⟩ * y * ⟨k, hk⟩⁻¹,
-    (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem y hy ⟨k, hk⟩, rfl⟩
-
-omit [Finite G] in
-theorem uc22p20b_pCoreOf_le_of_subnormal {K L : Subgroup G} (h : CFSG.Open.IsSubnormal K L) :
-    pCoreOf 2 K ≤ pCoreOf 2 L := by
-  induction h with
-  | refl => exact le_rfl
-  | @step K M L hKM hN _ ih =>
-    refine le_trans ?_ ih
-    have hnorm : ∀ n ∈ M, ∀ k ∈ K, n * k * n⁻¹ ∈ K := fun n hn k hk =>
-      (Subgroup.normal_subgroupOf_iff hKM).1 hN k n hk hn
-    refine uc22p20b_le_pCoreOf ((uc22p20b_pCoreOf_le K).trans hKM) (uc22p20b_isPGroup_pCoreOf K) ?_
-    intro m hm x hx
-    have hPK : (pCoreOf 2 K).map (MulAut.conj m).toMonoidHom ≤ K := by
-      rintro _ ⟨y, hy, rfl⟩
-      exact hnorm m hm y (uc22p20b_pCoreOf_le K hy)
-    have hP2 : IsPGroup 2 ((pCoreOf 2 K).map (MulAut.conj m).toMonoidHom) :=
-      (uc22p20b_isPGroup_pCoreOf K).map _
-    have hPn : ∀ k ∈ K, ∀ y ∈ (pCoreOf 2 K).map (MulAut.conj m).toMonoidHom,
-        k * y * k⁻¹ ∈ (pCoreOf 2 K).map (MulAut.conj m).toMonoidHom := by
-      rintro k hk _ ⟨y, hy, rfl⟩
-      have hk' : m⁻¹ * k * m ∈ K := by simpa using hnorm m⁻¹ (M.inv_mem hm) k hk
-      refine ⟨(m⁻¹ * k * m) * y * (m⁻¹ * k * m)⁻¹,
-        uc22p20b_conj_mem_pCoreOf_self hk' hy, ?_⟩
-      simp only [MulAut.conj_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass]
-      group
-    exact uc22p20b_le_pCoreOf hPK hP2 hPn ⟨x, hx, rfl⟩
-
 theorem uc22p20b_isQuasisimple_bar2 {L K : Subgroup G} (hL : OTwoE ↥L = ⊤)
     (hK : K ∈ CFSG.Quasithin.cComp L) : CFSG.Open.IsQuasisimple (Bar2 K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -606,13 +558,13 @@ theorem uc22p20b_isQuasisimple_bar2 {L K : Subgroup G} (hL : OTwoE ↥L = ⊤)
     rw [key2]
     constructor
     · intro h
-      refine uc22p20b_le_pCoreOf (K := K) (P := K ⊓ pCoreOf 2 L) inf_le_left
-        ((uc22p20b_isPGroup_pCoreOf L).to_inf_right) ?_ ⟨x.2, h⟩
+      refine uc22main1_le_pCoreOf (Y := K) (W := K ⊓ pCoreOf 2 L) inf_le_left
+        ((Quasithin.H13.I1277.pcore_isPGroup L).to_inf_right) ?_ ⟨x.2, h⟩
       intro k hk y hy
       exact ⟨K.mul_mem (K.mul_mem hk hy.1) (K.inv_mem hk),
-        uc22p20b_conj_mem_pCoreOf_self (hKL hk) hy.2⟩
+        Quasithin.H13.kzPCoreOfConj_kz3 (hKL hk) hy.2⟩
     · intro h
-      exact uc22p20b_pCoreOf_le_of_subnormal hsub h
+      exact PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hsub h
   let e : Bar2 K ≃* ↥((K.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) :=
     ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivRange φ)).trans (MulEquiv.subgroupCongr hrange)
@@ -946,5 +898,17 @@ theorem s20_4_of (D : Data G) (h20_1 : S20_1_124 D) (h20_2 : S20_2 D) (h20_3 : S
     (hB : ListBNonabelian) (hS : ListBNotSmall) : S20_4 D :=
   fun h1930 => uc22p20b_s20_4_of_comp D hB h20_1 h20_3
     (uc22p20b_compInCalL D h1930 h20_2 hB hS) h1930
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem uc22pwu_cj_inv_cj (s : G) (K : Subgroup G) : uc22p20bCj s⁻¹ (uc22p20bCj s K) = K := by
+  rw [uc22p20b_cj_cj, inv_mul_cancel, uc22p20b_cj_one]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

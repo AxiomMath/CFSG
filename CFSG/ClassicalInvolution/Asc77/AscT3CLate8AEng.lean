@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -114,7 +116,7 @@ theorem Std20G.late_kappa (d : Std20G K K' J S R R' W V z t) {x : G}
   have htW := d.late_t_mem_W
   have htS : t ∈ (S : Subgroup G) := d.hWS htW
   have ht : t ∈ K' ⊔ K := by rw [sup_comm]; exact d.htKK
-  obtain ⟨k', hk', k, hk, htk⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer d.late_K_le ht
+  obtain ⟨k', hk', k, hk, htk⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer d.late_K_le ht
   have hk'1 : x * k' * x⁻¹ ∈ K' := by
     have := conj_mem_conjSub (n := x) hk'
     rwa [hxK'] at this
@@ -208,7 +210,7 @@ theorem Std20G.late_inv_W (d : Std20G K K' J S R R' W V z t) :
   have hN : W ⊓ J ≤ Subgroup.normalizer ((W ⊓ K : Subgroup G) : Set G) := fun g hg =>
     Subgroup.centralizer_le_normalizer ((W ⊓ K : Subgroup G) : Set G)
       (Subgroup.mem_centralizer_iff.mpr fun h hh => d.late_hWc h hh.1 g hg.1)
-  obtain ⟨a, ha, b, hb, hab⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hN hmem
+  obtain ⟨a, ha, b, hb, hab⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hN hmem
   have hba : b * a = a * b := d.late_hWc b hb.1 a ha.1
   have h1 : (a * a) * (b * b) = 1 := by
     calc (a * a) * (b * b) = a * (a * b) * b := by group

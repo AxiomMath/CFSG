@@ -174,14 +174,6 @@ private theorem e6st3_armSpan :
           e6st3_root k = m • (Pi.single 1 1 : Fin 6 → ℤ) + n • e6st3_θ)) := by
   decide +kernel
 
-private theorem e6st3_eqvGen_iff {X : Type*} {r : X → X → Prop} {Q : X → Prop}
-    (h : ∀ a c, r a c → (Q a ↔ Q c)) {a c : X} (hac : Relation.EqvGen r a c) : Q a ↔ Q c := by
-  induction hac with
-  | rel a c hr => exact h a c hr
-  | refl a => exact Iff.rfl
-  | symm a c _ ih => exact ih.symm
-  | trans a b c _ _ ih1 ih2 => exact ih1.trans ih2
-
 private theorem e6st3_smul_lin (t : WeylGroup .E6) (m n : ℤ) (u v : Fin Tag.E6.rank → ℤ) :
     t • (m • u + n • v) = m • (t • u) + n • (t • v) := by
   rw [smul_add]
@@ -256,9 +248,9 @@ private theorem e6st3_rank_le_two
         dotProduct (α : Fin Tag.E6.rank → ℤ)
           (Matrix.mulVec Tag.E6.symmetrizedCartan (β : Fin Tag.E6.rank → ℤ)) ≠ 0)
         γ δ := h
-    exact ⟨e6st3_eqvGen_iff (Q := fun γ : kernelRoots χ =>
+    exact ⟨ks_eqvGen_iff (P := fun γ : kernelRoots χ =>
         e6st3_inA1 (t⁻¹ • (γ : Fin Tag.E6.rank → ℤ))) (fun a c hr => (hstep a c hr).1) h',
-      e6st3_eqvGen_iff (Q := fun γ : kernelRoots χ =>
+      ks_eqvGen_iff (P := fun γ : kernelRoots χ =>
         e6st3_inA2 (t⁻¹ • (γ : Fin Tag.E6.rank → ℤ))) (fun a c hr => (hstep a c hr).2) h'⟩
   obtain ⟨β0, rfl⟩ := Quotient.exists_rep i
   have hCmem : ∀ γ ∈ componentRoots χ (⟦β0⟧ : KernelComponent χ), ∃ hγ : γ ∈ kernelRoots χ,

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.JOneRoute
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.LinearGenerated
 public import CFSG.Walter.Bender1970
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -10,21 +12,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37
 
 open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly
 open scoped MatrixGroups
-
-theorem alternatingGroup_five_not_isSolvable :
-    ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
-  intro h
-  have := alternatingGroup.isSimpleGroup (α := Fin 5) (by rw [Nat.card_fin])
-  have hcomm := IsSimpleGroup.comm_iff_isSolvable.mpr h
-  have ha : Equiv.swap (0 : Fin 5) 1 * Equiv.swap 0 2 ∈ alternatingGroup (Fin 5) :=
-    (Equiv.Perm.isThreeCycle_swap_mul_swap_same (by decide) (by decide)
-      (by decide)).mem_alternatingGroup
-  have hb : Equiv.swap (0 : Fin 5) 1 * Equiv.swap 0 3 ∈ alternatingGroup (Fin 5) :=
-    (Equiv.Perm.isThreeCycle_swap_mul_swap_same (by decide) (by decide)
-      (by decide)).mem_alternatingGroup
-  have hne : (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 0 2) * (Equiv.swap 0 1 * Equiv.swap 0 3) ≠
-      (Equiv.swap 0 1 * Equiv.swap 0 3) * (Equiv.swap 0 1 * Equiv.swap 0 2) := by decide
-  exact hne (congrArg Subtype.val (hcomm ⟨_, ha⟩ ⟨_, hb⟩))
 
 theorem even_card_psl_two_odd {p f : ℕ} [Fact p.Prime] (hp : Odd p) (hf : 0 < f) :
     Even (Nat.card (PSL(2, GaloisField p f))) := by
@@ -55,7 +42,7 @@ theorem JankoConfiguration.not_isSolvable_centralizer (hconf : JankoConfiguratio
   have : Group.IsSolvable (EscapingQuotient z) :=
     Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
   have : Group.IsSolvable J := Group.isSolvable_of_isSolvable_injective J.subtype_injective
-  exact alternatingGroup_five_not_isSolvable
+  exact not_isSolvable_alternatingGroup_five
     (Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective)
 
 theorem oddCore_centralizer_eq_bot_of_isTypeJR (hJR : CFSG.Walter.IsTypeJR G) {t : G}

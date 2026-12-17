@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveTransv
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveInvol
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -34,7 +39,7 @@ theorem exists_odd_of_not_le {K R : Subgroup G} (hR : IsSylowOf 2 R K)
     (hRc : R ≤ centralizer (R : Set G))
     (hK : ¬ K ⊓ normalizer (R : Set G) ≤ centralizer (R : Set G)) :
     ∃ y ∈ K ⊓ normalizer (R : Set G), y ∉ centralizer (R : Set G) ∧ Odd (orderOf y) := by
-  obtain ⟨y, hy, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hK
+  obtain ⟨y, hy, hyC⟩ := not_le_iff_exists_mem_notMem.mp hK
   obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
   refine ⟨y ^ 2 ^ a, pow_mem hy _, fun h1 => hyC (mem_centralizer_of_pow_two_mem hR hRc
     (mem_inf.mp hy).1 (mem_inf.mp hy).2 a h1), ?_⟩
@@ -62,23 +67,12 @@ theorem pow_conj_ne {E : Subgroup G} {b : G} (hb3 : b ^ 3 = 1)
       _ = (b ^ 2)⁻¹ * ((b ^ 2)⁻¹ * x * b ^ 2) * b ^ 2 := by group
       _ = x := by rw [hfix, hfix]
 
-omit [Finite G] in
-theorem conj_mem_centralizer {V : Subgroup G} {n c : G} (hn : n ∈ normalizer (V : Set G))
-    (hc : c ∈ centralizer (V : Set G)) : n * c * n⁻¹ ∈ centralizer (V : Set G) := by
-  rw [mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hu : n⁻¹ * v * n ∈ V := by simpa using (mem_normalizer_iff.mp (inv_mem hn) v).mp hv
-  have h1 := hc _ hu
-  calc v * (n * c * n⁻¹) = n * ((n⁻¹ * v * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * v * n)) * n⁻¹ := by rw [h1]
-    _ = n * c * n⁻¹ * v := by group
-
 theorem exists_mul_mem_normalizer {H P : Subgroup G} (hP : IsSylowOf 2 P H) {t : G}
     (ht : t ∈ normalizer (H : Set G)) : ∃ p ∈ H, p * t ∈ normalizer (P : Set G) := by
-  have hP' := AschbacherTheorem3.isSylowOf_rightConjugate hP t⁻¹
+  have hP' := RankTwoSporadic.J2End.isSylowOf_conj hP t⁻¹
   rw [(rightConjugate_eq_self_iff H t⁻¹).mpr (inv_mem ht)] at hP'
   obtain ⟨c, hc, hPc⟩ := Lemma22.exists_conj_eq_of_isSylowOf hP hP'
-  refine ⟨c⁻¹, inv_mem hc, mem_normalizer_of_map_conj_eq ?_⟩
+  refine ⟨c⁻¹, inv_mem hc, mem_normalizer_of_map_conj_eq_self ?_⟩
   have e1 : (MulAut.conj (c⁻¹ * t)).toMonoidHom =
       (MulAut.conj c⁻¹).toMonoidHom.comp (MulAut.conj t).toMonoidHom := by
     ext x
@@ -92,22 +86,6 @@ theorem exists_mul_mem_normalizer {H P : Subgroup G} (hP : IsSylowOf 2 P H) {t :
     simp [MulAut.conj_apply]
     group
   rw [e1, ← Subgroup.map_map, e2, Subgroup.map_map, e3, Subgroup.map_id]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le {A N : Subgroup G} (hAN : A ≤ normalizer (N : Set G)) :
-    Nat.card (A ⊔ N : Subgroup G) * Nat.card (A ⊓ N : Subgroup G) = Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 omit [Finite G] in
 theorem comm_mul_mul {P V V₀ : Subgroup G} (hV₀V : V₀ ≤ V)
@@ -156,12 +134,12 @@ include h
 
 theorem centralizer_le_normalizer_A :
     centralizer ((R ⊔ T : Subgroup G) : Set G) ≤ normalizer (A : Set G) := by
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   obtain ⟨r, hr, hr1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
   intro x hx
   have h1 := centralizer_le_normalizer_conj h.hyp.standard 1
     (by rw [rightConjugate_one]; exact h.sylowR.le hr) hr1 (hR2 r hr)
-    (mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hx r (mem_sup_left hr)).symm)
+    (mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hx r (Subgroup.mem_sup_left hr)).symm)
   rwa [rightConjugate_one] at h1
 
 theorem centralizer_le_sup :
@@ -212,7 +190,7 @@ theorem centralizer_le_sup :
     exact (autPerm_eq_one_iff e' _).mp h1
   have : x = (x * w₀⁻¹) * w₀ := by group
   rw [this, sup_comm]
-  exact mul_mem (mem_sup_left hxw) (mem_sup_right hw₀V)
+  exact mul_mem (Subgroup.mem_sup_left hxw) (Subgroup.mem_sup_right hw₀V)
 
 theorem eq_of_le_centralizer {X : Subgroup G} (hVX : R ⊔ T ≤ X)
     (hXC : X ≤ centralizer ((R ⊔ T : Subgroup G) : Set G)) (hX : IsPGroup 2 X) : X = R ⊔ T := by
@@ -224,12 +202,12 @@ theorem eq_of_le_centralizer {X : Subgroup G} (hVX : R ⊔ T ≤ X)
     (centralizer_le fun v hv => h.V₀_le_A hv).trans (centralizer_le_normalizer _)
   refine le_antisymm (fun x hx => ?_) hVX
   obtain ⟨w, hw, k, hk, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer hKN (h.centralizer_le_sup (hXC hx))
+    ABGTheoremB.exists_mul_of_mem_sup hKN (h.centralizer_le_sup (hXC hx))
   have hkX : k ∈ X := by
     have := mul_mem (inv_mem (hVX (h.V₀_le hw))) hx
     simpa using this
   have hkR : k ∈ R := hXK ▸ mem_inf.mpr ⟨hkX, hk⟩
-  exact mul_mem (h.V₀_le hw) (mem_sup_left hkR)
+  exact mul_mem (h.V₀_le hw) (Subgroup.mem_sup_left hkR)
 
 theorem factorization_card_centralizer :
     (Nat.card (centralizer ((R ⊔ T : Subgroup G) : Set G))).factorization 2 = 4 := by
@@ -237,7 +215,7 @@ theorem factorization_card_centralizer :
   have hVp : IsPGroup 2 ↥(R ⊔ T) := IsPGroup.of_card (n := 4) (by rw [h.loc.card]; rfl)
   have hVC : R ⊔ T ≤ centralizer ((R ⊔ T : Subgroup G) : Set G) :=
     le_centralizer_self_of_isElemAbelian h.loc.elem
-  obtain ⟨S, hS, hVS⟩ := exists_isSylowOf_le hVC hVp
+  obtain ⟨S, hS, hVS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hVC hVp
   have hSV := h.eq_of_le_centralizer hVS hS.le hS.isPGroup
   have hc := hS.card_eq
   rw [hSV, h.loc.card, show (16 : ℕ) = 2 ^ 4 by rfl] at hc
@@ -250,7 +228,7 @@ theorem exists_sylow_transv : ∃ P : Subgroup G, IsSylowOf 2 P (transvGroup (R 
   have hVC : R ⊔ T ≤ centralizer ((R ⊔ T : Subgroup G) : Set G) :=
     le_centralizer_self_of_isElemAbelian h.loc.elem
   have hCP := h.centralizer_le_transvGroup
-  obtain ⟨P, hP, hVP⟩ := exists_isSylowOf_le (hVC.trans hCP) hVp
+  obtain ⟨P, hP, hVP⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (hVC.trans hCP) hVp
   refine ⟨P, hP, hVP, ?_, ?_⟩
   · exact h.eq_of_le_centralizer (le_inf hVP hVC) inf_le_right (hP.isPGroup.to_le inf_le_left)
   · have h1 := Subgroup.relIndex_mul_card (centralizer ((R ⊔ T : Subgroup G) : Set G))
@@ -258,9 +236,9 @@ theorem exists_sylow_transv : ∃ P : Subgroup G, IsSylowOf 2 P (transvGroup (R 
     rw [h.relIndex_transv, inf_eq_left.mpr hCP] at h1
     have hC0 : Nat.card (centralizer ((R ⊔ T : Subgroup G) : Set G)) ≠ 0 := Nat.card_pos.ne'
     have hf : (Nat.card (transvGroup (R ⊔ T) V₀)).factorization 2 = 6 := by
-      rw [← h1, Nat.factorization_mul (by norm_num) hC0, Finsupp.add_apply,
+      rw [← h1, Nat.factorization_mul (by norm_num) hC0, add_apply,
         h.factorization_card_centralizer, show (4 : ℕ) = 2 ^ 2 by rfl, Nat.factorization_pow,
-        Finsupp.smul_apply, Nat.Prime.factorization Nat.prime_two, Finsupp.single_eq_same]
+        smul_apply, Nat.Prime.factorization Nat.prime_two, Finsupp.single_eq_same]
       rfl
     rw [hP.card_eq, hf]
     rfl
@@ -269,7 +247,7 @@ theorem conj_ne_of_not_mem {y : G} (hyK : y ∈ centralizer (A : Set G))
     (hyN : y ∈ normalizer (R : Set G)) (hyC : y ∉ centralizer (R : Set G)) {r : G} (hr : r ∈ R)
     (hr1 : r ≠ 1) : y * r * y⁻¹ ≠ r := by
   intro hfix
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   have hRc : R ≤ centralizer (R : Set G) := le_centralizer_self_of_isElemAbelian h.elemR
   apply hyC
   refine mem_centralizer_of_sq_mem h.sylowR hRc hyK hyN ?_
@@ -343,7 +321,7 @@ theorem transvHom_eq_iff {r₀ : G} (hr₀ : r₀ ∈ R) (hr₀1 : r₀ ≠ 1)
 theorem mem_normalizer_V {b : G} (hbR : b ∈ normalizer (R : Set G))
     (hbV₀ : b ∈ normalizer (V₀ : Set G)) : b ∈ normalizer ((R ⊔ T : Subgroup G) : Set G) := by
   rw [← h.sup_R_V₀]
-  exact mem_normalizer_sup hbR hbV₀
+  exact mem_normalizer_sup_of_mem hbR hbV₀
 
 theorem mem_centralizer_R_of_graph {u : G} (hu : u ∈ transvGroup (R ⊔ T) V₀)
     (huC : u ∉ centralizer ((R ⊔ T : Subgroup G) : Set G)) {y : G}
@@ -361,7 +339,7 @@ theorem mem_centralizer_R_of_graph {u : G} (hu : u ∈ transvGroup (R ⊔ T) V�
     rw [hcdef] at hc
     have hu' : u = (y * u * y⁻¹) * c := by rw [← hcdef]; group
     have hcr : c * r * c⁻¹ = r := by
-      rw [← mem_centralizer_iff.mp hc r (mem_sup_left hr)]
+      rw [← mem_centralizer_iff.mp hc r (Subgroup.mem_sup_left hr)]
       group
     calc u * r * u⁻¹ = (y * u * y⁻¹) * (c * r * c⁻¹) * (y * u * y⁻¹)⁻¹ := by
           conv_lhs => rw [hu']
@@ -369,7 +347,7 @@ theorem mem_centralizer_R_of_graph {u : G} (hu : u ∈ transvGroup (R ⊔ T) V�
       _ = (y * u * y⁻¹) * r * (y * u * y⁻¹)⁻¹ := by rw [hcr]
       _ = y * (u * r' * u⁻¹) * y⁻¹ := by rw [hr']; group
   set d := r'⁻¹ * (u * r' * u⁻¹) with hd
-  have hdV₀ : d ∈ V₀ := hu.2.2 r' (mem_sup_left hr'R)
+  have hdV₀ : d ∈ V₀ := hu.2.2 r' (Subgroup.mem_sup_left hr'R)
   have h2 : u * r' * u⁻¹ = r' * d := by rw [hd]; group
   have hyd : y * d * y⁻¹ = d := by rw [← mem_centralizer_iff.mp hyV₀ d hdV₀]; group
   have h3 : u * r * u⁻¹ = r * d := by
@@ -383,9 +361,9 @@ theorem mem_centralizer_R_of_graph {u : G} (hu : u ∈ transvGroup (R ⊔ T) V�
       _ = (r * d)⁻¹ * (r' * d) := by rw [h3, h2]
       _ = d⁻¹ * (r⁻¹ * r') * d := by group
       _ = t := by
-        rw [← ht, mul_assoc, h.comm (mem_sup_left htR) (h.V₀_le hdV₀), ← mul_assoc,
+        rw [← ht, mul_assoc, h.comm (Subgroup.mem_sup_left htR) (h.V₀_le hdV₀), ← mul_assoc,
           inv_mul_cancel, one_mul]
-  have htV₀ := h.mem_V₀_of_fixed hu huC (mem_sup_left htR) hfix
+  have htV₀ := h.mem_V₀_of_fixed hu huC (Subgroup.mem_sup_left htR) hfix
   have ht1 : t ∈ R ⊓ V₀ := mem_inf.mpr ⟨htR, htV₀⟩
   rw [h.inf_R_V₀, mem_bot] at ht1
   have hrr : r' = r := by
@@ -415,9 +393,9 @@ theorem conj_mem_of_fix {r₀ : G} (hr₀ : r₀ ∈ R) (hr₀1 : r₀ ≠ 1) {t
   have hκC : ∀ n : ↥P₀, ((κ n : ↥P₀) : G) ∈ C ↔ (n : G) ∈ C := fun n => by
     constructor
     · intro h1
-      have := conj_mem_centralizer (inv_mem htV) h1
+      have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem htV) h1
       simpa [κ, mul_assoc] using this
-    · exact conj_mem_centralizer htV
+    · exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer htV
   set ψ := f.comp κ with hψ
   have hψ1 : ∀ n : ↥P₀, ψ n = 1 ↔ f n = 1 := fun n => by
     rw [hf1, ← hκC]
@@ -510,7 +488,7 @@ theorem exists_scalar
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨eA⟩ := h.equiv
   have hV₀2 : ∀ x ∈ V₀, x * x = 1 := fun x hx => h.mul_self (h.V₀_le hx)
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   have hRc : R ≤ centralizer (R : Set G) := le_centralizer_self_of_isElemAbelian h.elemR
   obtain ⟨y, hy, hyC, hyodd⟩ := exists_odd_of_not_le h.sylowR hRc hIIa
   obtain ⟨hyK, hyN⟩ := mem_inf.mp hy
@@ -539,7 +517,7 @@ theorem exists_scalar
     rw [← MonoidHom.mem_ker, h.ker_transvHom hr₀ hr₀1, mem_subgroupOf]
   have hu1 : f ⟨u, hu⟩ ≠ 1 := fun he => huC ((hf1 _).mp he)
   have hu₁1 : f ⟨y * u * y⁻¹, hu₁⟩ ≠ 1 := fun he => huC (by
-    have h1 := conj_mem_centralizer (inv_mem hyV) ((hf1 _).mp he)
+    have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem hyV) ((hf1 _).mp he)
     simpa [mul_assoc] using h1)
   have hfu₁V : ((f ⟨y * u * y⁻¹, hu₁⟩ : ↥V₀) : G) ∈ V₀ := (f _).2
   have hfuV : ((f ⟨u, hu⟩ : ↥V₀) : G) ∈ V₀ := (f _).2
@@ -671,7 +649,7 @@ theorem exists_scalar_P
       have h2 : x⁻¹ * (p * t * x * (p * t)⁻¹) =
           (x⁻¹ * p * x * p⁻¹) * (p * (x⁻¹ * (t * x * t⁻¹)) * p⁻¹) := by group
       rw [h2]
-      refine mul_mem ?_ (conj_mem_centralizer hpV hc)
+      refine mul_mem ?_ (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hpV hc)
       have := h.commutator_mem_centralizer (inv_mem hxP₀) ⟨hpV, hpC, hpq⟩
       simpa [mul_assoc] using this
     have h3 : x⁻¹ * (p * t * x * (p * t)⁻¹) ∈ P :=

@@ -13,15 +13,6 @@ section Elem
 
 variable {G : Type} [Group G]
 
-theorem e34_elem_intro {p : ℕ} {S : Subgroup G} (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (hp : ∀ x ∈ S, x ^ p = 1) : IsElementaryAbelian p S := by
-  refine { is_comm := ⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩, exponent_dvd_p := ?_ }
-  exact Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x => Subtype.ext (hp x x.2)
-
-theorem e34_elem_comm {p : ℕ} {S : Subgroup G} (h : IsElementaryAbelian p S) :
-    ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy =>
-  congrArg Subtype.val (h.toIsMulCommutative.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem e34_elemAb_sup [Finite G] {p k l : ℕ} {X Y : Subgroup G} (hX : IsElemAb p k X)
     (hY : IsElemAb p l Y) (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hi : X ⊓ Y = ⊥) :
     IsElemAb p (k + l) (X ⊔ Y) := by
@@ -53,14 +44,14 @@ theorem e34_elemAb_sup [Finite G] {p k l : ℕ} {X Y : Subgroup G} (hX : IsElemA
     obtain ⟨⟨a, b⟩, rfl⟩ := hx
     exact ⟨a, a.2, b, b.2, rfl⟩
   refine ⟨?_, ?_⟩
-  · refine e34_elem_intro ?_ ?_
+  · refine H4.rank2_elem_intro ?_ ?_
     · intro x hx y hy
       obtain ⟨a, ha, b, hb, rfl⟩ := hsup x hx
       obtain ⟨a', ha', b', hb', rfl⟩ := hsup y hy
-      have c1 : Commute a a' := e34_elem_comm hX1 a ha a' ha'
+      have c1 : Commute a a' := H4.rank2_elem_comm hX1 a ha a' ha'
       have c2 : Commute a b' := hc a ha b' hb'
       have c3 : Commute b a' := (hc a' ha' b hb).symm
-      have c4 : Commute b b' := e34_elem_comm hY1 b hb b' hb'
+      have c4 : Commute b b' := H4.rank2_elem_comm hY1 b hb b' hb'
       exact ((c1.mul_right c2).mul_left (c3.mul_right c4)).eq
     · intro x hx
       obtain ⟨a, ha, b, hb, rfl⟩ := hsup x hx
@@ -74,7 +65,7 @@ theorem e34_elemAb_sup [Finite G] {p k l : ℕ} {X Y : Subgroup G} (hX : IsElemA
 
 theorem e34_elemAb_zpowers {g : G} (hg : orderOf g = 3) :
     IsElemAb 3 1 (Subgroup.zpowers g) := by
-  refine ⟨e34_elem_intro ?_ ?_, ?_⟩
+  refine ⟨H4.rank2_elem_intro ?_ ?_, ?_⟩
   · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact (zpow_add g i j).symm.trans ((add_comm i j ▸ (zpow_add g j i)))
   · rintro _ ⟨i, rfl⟩

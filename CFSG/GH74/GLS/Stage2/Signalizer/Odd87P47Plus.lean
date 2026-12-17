@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.L199
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4C
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4D
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Sl2Fin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem case_c_plus (F : E4Hyp G z k) {c : E4Ctx G z A a p X} (d : SubData c J)
   refine ⟨case_c F d hc, ?_⟩
   obtain ⟨n, hn1, hLie, hzK, hEA, hcard, P', hP', hXOp, hPeq⟩ := hc
   have hLieHat : LieModel (Hat J) .PSL 3 p n :=
-    Transport.lieModel_of_mulEquiv (secJ_equiv d.hyp).some hLie
+    LieModel.of_mulEquiv (secJ_equiv d.hyp).some hLie
   have hodd : Odd (p ^ n) := (c.A4.prime.odd_of_ne_two c.A4.odd).pow
   have hf : ∀ c' : A, orderOf c' = 2 → c' ∈ centralizer (J : Set A) → False :=
     fun c' h1 h2 => F.f3 A a c.sec J d.comp p n c.A4.prime hn1 (Or.inl hodd) hLieHat c' h1 h2
@@ -71,9 +72,9 @@ theorem prop4_3Ep_core (F : E4Hyp G z k) (hOut : L34DiagClosure) {c : E4Ctx G z 
   have hXJ : X ≤ normalizer (J : Set A) := hX J hJ
   have haJ : a ∈ normalizer (J : Set A) := by
     by_contra hna
-    have hJ₂ : IsComponent (J.map (MulAut.conj a).toMonoidHom) := isComponent_conj hJ a
+    have hJ₂ : IsComponent (J.map (MulAut.conj a).toMonoidHom) := RankThree.PartTwo.Sec4.dmr_conj_isComponent hJ a
     have hne : J ≠ J.map (MulAut.conj a).toMonoidHom := fun h =>
-      hna (mem_normalizer_of_map_conj_eq' h.symm)
+      hna (mem_normalizer_of_map_conj_eq_self h.symm)
     have hcomp2 : ∀ J₃ : Subgroup A, IsComponent J₃ →
         J₃ = J ∨ J₃ = J.map (MulAut.conj a).toMonoidHom := by
       intro J₃ h3

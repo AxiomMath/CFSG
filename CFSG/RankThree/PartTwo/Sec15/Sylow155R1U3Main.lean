@@ -14,6 +14,7 @@ import CFSG.RankThree.PartTwo.Sec4.StepsBender
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1TLeN
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -27,84 +28,9 @@ open CFSG.Assembly.RankThreeEven (projSL)
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem res1U3_centralizer_le_res1C (A L : Subgroup G) :
-    Subgroup.centralizer (A : Set G) ≤ Res1C A L := fun _x hx =>
-  Subgroup.mem_centralizer_iff.mpr fun b hb =>
-    Subgroup.mem_centralizer_iff.mp hx b (Subgroup.mem_inf.mp hb).1
-
-private theorem res1U3_conjNormal_eq_one_iff {Q : Type*} [Group Q] {N : Subgroup Q} [N.Normal]
-    (x : Q) : (MulAut.conjNormal x : MulAut ↥N) = 1 ↔ ∀ y ∈ N, x * y = y * x := by
-  constructor
-  · intro h y hy
-    have h1 : (MulAut.conjNormal x : MulAut ↥N) ⟨y, hy⟩ = ⟨y, hy⟩ := by rw [h]; rfl
-    have h2 := congrArg Subtype.val h1
-    simp only [MulAut.conjNormal_apply] at h2
-    exact mul_inv_eq_iff_eq_mul.mp h2
-  · intro h
-    refine MulEquiv.ext fun y => Subtype.ext ?_
-    rw [MulAut.conjNormal_apply, MulAut.one_apply, h y y.2, mul_inv_cancel_right]
-
-private theorem res1U3_orderOf_point {A : Subgroup G} {c : G} {L : Subgroup G}
-    {Yc : Subgroup (Res1Q A L)} (hS : Sec14Std G A c L) {c' : ↥(Res1C A L)}
-    (hc'Y : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' ∈ Yc) (hc' : (c' : G) = c) :
-    orderOf (⟨_, hc'Y⟩ : ↥Yc) = 3 := by
-  have hN : ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 ↥(Res1C A L)) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
-  have hcmem := zpowers_mem_omegaA_iff.mp hS.zpowers_mem_omegaA
-  have hc3 : orderOf c = 3 := by
-    rw [← Nat.card_zpowers]
-    exact hcmem.2.1
-  have hcc : c ^ 3 = 1 := hc3 ▸ pow_orderOf_eq_one c
-  have hc'3 : c' ^ 3 = 1 := Subtype.ext (by simpa [hc'] using hcc)
-  have hy3 : (⟨_, hc'Y⟩ : ↥Yc) ^ 3 = 1 := by
-    apply Subtype.ext
-    show QuotientGroup.mk' _ c' ^ 3 = 1
-    rw [← map_pow, hc'3, map_one]
-  refine orderOf_eq_prime hy3 fun h => ?_
-  have h1 : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' = 1 := congrArg Subtype.val h
-  have hcN : c' ∈ CFSG.pPrimeCore 3 ↥(Res1C A L) := (QuotientGroup.eq_one_iff c').mp h1
-  have hc'1 : c' = 1 :=
-    Sec4.eq_one_of_pow_prime_pow_eq_one Nat.prime_three hN hcN (a := 1) (by simpa using hc'3)
-  have hc1 : c = 1 := by rw [← hc', hc'1]; rfl
-  rw [hc1, orderOf_one] at hc3
-  omega
-
-omit [Finite G] in
-private theorem res1U3_comm_point {A L : Subgroup G} {c : G} (hcA : c ∈ A)
-    {c' x : ↥(Res1C A L)} (hc' : (c' : G) = c)
-    (hx : (x : G) ∈ Subgroup.centralizer (A : Set G)) :
-    QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) x *
-        QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' =
-      QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' *
-        QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) x := by
-  rw [← map_mul, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  show (x : G) * (c' : G) = (c' : G) * (x : G)
-  rw [hc']
-  exact (Subgroup.mem_centralizer_iff.mp hx c hcA).symm
-
-omit [Finite G] in
-private theorem res1U3_conj_mem_pPrimeCoreOf {H : Subgroup G} {h x : G} (hh : h ∈ H)
-    (hx : x ∈ pPrimeCoreOf 2 H) : h * x * h⁻¹ ∈ pPrimeCoreOf 2 H := by
-  obtain ⟨x₀, hx₀, rfl⟩ := hx
-  exact ⟨⟨h, hh⟩ * x₀ * ⟨h, hh⟩⁻¹,
-    (inferInstance : (CFSG.pPrimeCore 2 ↥H).Normal).conj_mem x₀ hx₀ ⟨h, hh⟩, rfl⟩
-
-private theorem res1U3_conj_injective {Y : Type} [Group Y] (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro z hz
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro w
-  have h := congrArg (fun α : MulAut Y => α w) (MonoidHom.mem_ker.mp hz)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  exact (mul_inv_eq_iff_eq_mul.mp h).symm
-
 private theorem res1U3_five_le {n p : ℕ} (hn : 0 < n) (heven : Even n) (hp : p.Prime)
     (hdvd : p ∣ 2 ^ n + 1) : 5 ≤ p := by
-  have h3 : 2 ^ n % 3 = 1 := CFSG.two_pow_mod_three_of_even heven
+  have h3 : 2 ^ n % 3 = 1 := two_pow_mod_three_even heven
   have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 hn.ne'
   have hp2 := hp.two_le
   by_contra hlt
@@ -138,13 +64,13 @@ theorem res1ZExclLeN_su3_of_centLeM_gen
   obtain ⟨c', hc'Y, hc'⟩ := hcY
   have hc'val : (c' : G) = c := hc'
   set x : ↥Yc := ⟨π c', hc'Y⟩ with hxdef
-  have hx : orderOf x = 3 := res1U3_orderOf_point hS hc'Y hc'val
+  have hx : orderOf x = 3 := orderOf_res1_point hS hc'Y hc'val
   have hfixx : ∀ u : ↥C, (u : G) ∈ Subgroup.centralizer (A : Set G) → ρ u x = x := by
     intro u hu
     apply Subtype.ext
     show π u * π c' * (π u)⁻¹ = π c'
     rw [mul_inv_eq_iff_eq_mul]
-    exact res1U3_comm_point hcA hc'val hu
+    exact res1_comm_point hcA hc'val hu
   have hOA : Ob ≤ Subgroup.centralizer (A : Set G) := by
     rw [← hEO]
     exact hEA
@@ -165,7 +91,7 @@ theorem res1ZExclLeN_su3_of_centLeM_gen
     rw [hJdef, Subgroup.commutator_le]
     intro o ho g hg
     have hgH : g ∈ H := (Subgroup.zpowers_le.mpr hzH) hg
-    have h1 := res1U3_conj_mem_pPrimeCoreOf hgH (inv_mem ho)
+    have h1 := Stage2.Signalizer.Odd87.conj_mem_pPrimeCoreOf_of_mem hgH (inv_mem ho)
     rw [commutatorElement_def, show o * g * o⁻¹ * g⁻¹ = o * (g * o⁻¹ * g⁻¹) by group]
     exact mul_mem ho h1
   obtain ⟨⟨j₀, hj₀J⟩, hj₀1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hJ
@@ -183,9 +109,9 @@ theorem res1ZExclLeN_su3_of_centLeM_gen
     intro h
     rw [h, orderOf_one] at hj₁p
     exact hp.one_lt.ne hj₁p
-  have hj₁C : j₁ ∈ C := res1U3_centralizer_le_res1C A L (hJA hj₁J)
-  have hzC' : z ∈ C := res1U3_centralizer_le_res1C A L hzA
-  have hOC : Ob ≤ C := hOA.trans (res1U3_centralizer_le_res1C A L)
+  have hj₁C : j₁ ∈ C := centralizer_le_res1C A L (hJA hj₁J)
+  have hzC' : z ∈ C := centralizer_le_res1C A L hzA
+  have hOC : Ob ≤ C := hOA.trans (centralizer_le_res1C A L)
   set j : ↥C := ⟨j₁, hj₁C⟩ with hjdef
   set z' : ↥C := ⟨z, hzC'⟩ with hz'def
   set O' : Subgroup ↥C := Ob.subgroupOf C with hO'def
@@ -197,7 +123,7 @@ theorem res1ZExclLeN_su3_of_centLeM_gen
   have hjJ' : j ∈ ⁅O', Subgroup.zpowers z'⁆ := by
     rw [← Subgroup.mem_map_iff_mem C.subtype_injective, hmapJ]
     exact hj₁J
-  have hq3 : 2 ^ n % 3 = 1 := CFSG.two_pow_mod_three_of_even heven
+  have hq3 : 2 ^ n % 3 = 1 := two_pow_mod_three_even heven
   have hq2 : 2 < 2 ^ n :=
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -236,7 +162,7 @@ theorem res1ZExclLeN_su3_of_centLeM_gen
     apply orderOf_dvd_of_pow_eq_one
     rw [hρw, ← map_pow, hpow, map_one]
   have hp5 : 5 ≤ p := res1U3_five_le hn heven hp hpdvd
-  have hconj := res1U3_conj_injective hZ
+  have hconj := conj_inj_of_center_bot hZ
   set S' : Subgroup (MulAut ↥Yc) := S.map MulAut.conj with hS'def
   have eS' : ↥S' ≃* projSL 2 (GaloisField 2 n) :=
     (S.equivMapOfInjective MulAut.conj hconj).symm.trans eS

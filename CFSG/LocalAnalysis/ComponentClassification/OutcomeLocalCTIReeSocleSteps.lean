@@ -5,6 +5,8 @@ public import CFSG.Walter.Ree.Model.Fusion
 public import CFSG.LieType.Ree.SmallReeOuterThreeKernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSmallReeTorus
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSourceLinear
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -124,7 +126,7 @@ theorem ree_socle_source (hm : 1 ≤ m) (hK : Nat.card K = 3 ^ (2 * m + 1)) {L :
     refine ⟨eL.symm x, eL.symm y, fun h => hxy (eL.symm.injective ?_)⟩
     rw [map_mul, map_mul, h]
   have eZ : L ⧸ center L ≃* L :=
-    (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hLnab)).trans
+    (QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLnab)).trans
       QuotientGroup.quotientBot
   have hX : StatedClassicalModel (L ⧸ center L) .PSL 2 3 (2 * m + 1) := by
     refine ⟨⟨Nat.prime_three, by omega, le_rfl, ?_, ?_⟩, K, inferInstance, inferInstance, hK,
@@ -176,7 +178,7 @@ theorem ree_socle_outer (hm : 1 ≤ m) (hK : Nat.card K = 3 ^ (2 * m + 1))
           ∀ β ∈ Mt, ∃! vτ : Tt × Fld, (vτ.1 : MulAut (ReeTag.G2.reeGamma K m)) * vτ.2 = β := by
   have htt : t = ⟨_, smallReeH_neg_one_mem_reeGamma hK⟩ := Subtype.ext ht
   subst htt
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have ht2 := orderOf_smallReeH_neg_one (a := m) hK
   have hfus := ree_involution_fusion (m := m) hK
   obtain ⟨hFact, hFcard, hFbar, hR, -, -⟩ := small_Ree_outer_three_kernel_field_complement m hm K hK

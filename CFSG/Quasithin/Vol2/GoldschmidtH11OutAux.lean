@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtH11Field
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -59,7 +61,7 @@ theorem scalar_comm_fieldAut (ψ : F ≃+* F) (k : F) (hk : ψ k = k) (c : MulAu
 omit [Finite F] in
 theorem scalar_eq_one {k : F} (hk : k * k = 1) (c : MulAut (HV F a))
     (hc : ∀ v, hm a (c v) = k • hm a v) : c = 1 := by
-  have hk1 := eq_one_of_mul_self_eq_one hk
+  have hk1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hk
   refine MulEquiv.ext fun v => hm_injective a ?_
   rw [hc, hk1, one_smul]
   rfl

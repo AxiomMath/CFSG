@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTriD4TwoRow.Model
 public import CFSG.LocalAnalysis.StandardType.GGTriD4TwoRow.Lines
 public import CFSG.Mathlib.GroupTheory.SylowConj
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -46,16 +49,6 @@ theorem eq_one_or_of_mem_zpowers [Finite G] {u x : G} (hu : u ^ 3 = 1) (hu1 : u 
   · exact Or.inr (Or.inl (pow_one u))
   · exact Or.inr (Or.inr (pow_two u))
 
-theorem mem_normalizer_of_conj_mem_closure [Finite G] {S : Set G} {n : G}
-    (h : ∀ g ∈ S, n * g * n⁻¹ ∈ closure S) : n ∈ normalizer (closure S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : (closure S).map (MulAut.conj n).toMonoidHom ≤ closure S := by
-    rw [Subgroup.map_le_iff_le_comap, closure_le]
-    intro g hg
-    exact h g hg
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj n).injective])
-
 end Group
 
 theorem getD_eq_get {α : Type*} {l : List α} {d : α} {n : ℕ} (h : n < l.length) :
@@ -68,7 +61,7 @@ theorem rep_pk {X : ℕ} (h : permB 2457 12 X = true) : Rep 2457 (unpack 2457 12
   rep_of_validA (validA_of h)
 
 theorem ap_eq {X : ℕ} (h : permB 2457 12 X = true) (y : Fin 2457) : ap X y = (pk X y : ℕ) :=
-  (Orb.unpack_get y.2).symm.trans (rep_pk h y)
+  (SporSch.unpack_getT y.2).symm.trans (rep_pk h y)
 
 theorem perm_eq {a b : Equiv.Perm (Fin 2457)} {f g : ℕ → ℕ} (hf : ∀ y : Fin 2457, f y = a y)
     (hg : ∀ y : Fin 2457, g y = b y) (h : ∀ x < 2457, f x = g x) : a = b :=
@@ -241,14 +234,12 @@ theorem F_sq_not_mem :
   rw [e]
   exact d4P.mul_mem h h
 
-theorem d4QGens_size_eq : d4QGens.size = 4 := bindQ.1.trans hng4
-
 theorem F_norm : pk (FX 0) ∈ normalizer (d4Q : Set (Equiv.Perm (Fin 2457))) := by
   unfold d4Q
-  refine mem_normalizer_of_conj_mem_closure ?_
+  refine CFSG.mem_normalizer_closure ?_
   rintro _ ⟨k, hk, rfl⟩
   have hk4 : k < 4 := by
-    rw [Set.mem_ofPred_eq, d4QGens_size_eq] at hk
+    rw [Set.mem_ofPred_eq, d4QGens_size'] at hk
     exact hk
   obtain ⟨hNJ, hpt⟩ := (fOK_sound (fieldK_parts fieldOK).1).2.2.2.2.2.2 k hk4
   have hg : permOfArr 2457 d4QGens[k]! = pk (EQ.G k) := by
@@ -267,7 +258,7 @@ theorem F_norm : pk (FX 0) ∈ normalizer (d4Q : Set (Equiv.Perm (Fin 2457))) :=
 
 noncomputable def sS : Subgroup (Equiv.Perm (Fin 2457)) := d4Q ⊔ zpowers (pk (FX 0))
 
-theorem F_mem_sS : pk (FX 0) ∈ sS := mem_sup_right (mem_zpowers _)
+theorem F_mem_sS : pk (FX 0) ∈ sS := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem exists_sS
     {x : Equiv.Perm (Fin 2457)}
@@ -341,7 +332,7 @@ theorem exists_conj_le_sS
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine hB.exists_mem_conj_mem_of_card_eq sS_le_G ?_ hBG
   rw [card_sS, card_d4G, show (634023936 : ℕ) = 3 ^ 5 * 2609152 by norm_num,
-    factorization_pow_mulG Nat.prime_three (by norm_num)]
+    CFSG.factorization_pow_mul Nat.prime_three (by norm_num)]
   norm_num
 
 theorem d4X_zero_fix :
@@ -349,10 +340,11 @@ theorem d4X_zero_fix :
   have hR := rep_of_validA (d4Lines_valid (by norm_num : 0 < 31))
   have h11 : 11 < 2457 := by norm_num
   have h : (d4Lines[0]!)[11]! = 11 := by
-    rw [lineX0, Orb.unpack_get h11]
+    rw [lineX0, SporSch.unpack_getT h11]
     decide +kernel
   exact ⟨⟨11, h11⟩, Fin.ext ((hR ⟨11, h11⟩).symm.trans h)⟩
 
+set_option maxRecDepth 100000 in
 theorem isSolvable_centralizer_of_noFix
     {u : Equiv.Perm (Fin 2457)}
     (hu : u ∈ d4P) (huo : orderOf u = 3) (hfix : ∀ x, u x ≠ x) :
@@ -586,7 +578,7 @@ theorem field_in_sS
     omega
   refine ⟨pk (FX (2 + e.1)), W_mem he4, ?_, ?_⟩
   · rw [← hXeq]
-    refine mem_normalizer_of_conj_mem_closure ?_
+    refine CFSG.mem_normalizer_closure ?_
     rintro y (⟨d', hd', rfl⟩ | hy)
     · obtain ⟨jd', hjd', hDjd'⟩ := List.getElem_of_mem hd'
       have hDl : D.length = 9 := hD9

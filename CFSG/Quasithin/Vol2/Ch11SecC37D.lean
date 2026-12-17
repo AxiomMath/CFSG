@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecC37K
 public import CFSG.Quasithin.Vol2.Ch11SecCFacts
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -133,14 +134,14 @@ theorem pow_eq_one_of_mem_hall (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6) (hB : F
       e.surjective.comp (QuotientGroup.mk'_surjective _), fun y => ?_⟩
     simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    rw [pCore_eq_subgroupOf, Subgroup.mem_subgroupOf]
+    rw [HSRuLoc.Lift.pCore_eq_subgroupOf_pCoreOf, Subgroup.mem_subgroupOf]
   have hPT : pCoreOf 2 (oTwoUpper H) ≤ T :=
     (F7.pCoreOf_mono_of_le_normalizer hKH (le_normalizer_oTwoUpper H)).trans
       (F7.isSylowTwoOf_pCoreOf_le hT)
   have hBtop : ((Subgroup.normalizer (L : Set G)).subgroupOf (oTwoUpper H)).map φ ≠ ⊤ := by
     intro hBt
     apply h31.hstar.2.1
-    refine (oTwoUpper_sup_eq hT).ge.trans (sup_le (le_of_map_eq_top
+    refine (C1Pack12.oTwoUpper_sup_eq_of_sylow hT).ge.trans (sup_le (le_of_map_eq_top
       (fun y hy => hTM (hPT ((hφker y).mp hy))) hBt) hTM)
   have hodd' : ¬ 2 ∣ ((Subgroup.normalizer (L : Set G)).subgroupOf (oTwoUpper H)).index := by
     have h2 : ((Subgroup.normalizer (L : Set G)).subgroupOf (oTwoUpper H)).index ∣
@@ -160,23 +161,6 @@ theorem pow_eq_one_of_mem_hall (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6) (hB : F
     have := (hφker _).mp hpow
     simpa using this
   exact pow_eq_one_of_mem_pGroup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hodd hmem
-
-omit [Finite G] in
-theorem even_of_three_dvd {n : ℕ} (h : 3 ∣ 2 ^ n - 1) : Even n := by
-  rcases Nat.even_or_odd n with he | ⟨m, rfl⟩
-  · exact he
-  · exfalso
-    have h4 : ∀ m : ℕ, 2 ^ (2 * m + 1) % 3 = 2 := by
-      intro m
-      induction m with
-      | zero => norm_num
-      | succ m ih =>
-        rw [show 2 ^ (2 * (m + 1) + 1) = 4 * 2 ^ (2 * m + 1) by ring]
-        omega
-    have hpos : 1 ≤ 2 ^ (2 * m + 1) := Nat.one_le_two_pow
-    have h4m := h4 m
-    generalize 2 ^ (2 * m + 1) = x at h h4m hpos
-    omega
 
 theorem d0Of_le (h1104 : Stmt11_0_4) (h1134 : Stmt11_3_4) (h1135 : Stmt11_3_5)
     (h1136 : Stmt11_3_6) (hB : FactSL2Borel) {V₁ H D : Subgroup G} {g : G}

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA02Ctx
 public import CFSG.Quasithin.Vol2.Ch11SecA02Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,48 +12,16 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate' {H : Subgroup G} {t x : G} :
-    x ∈ CFSG.conjugate H t ↔ t * x * t⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-theorem inv_mul_mul_mem {L : Subgroup G} {t l : G} (ht : t ∈ Subgroup.normalizer (L : Set G))
-    (hl : l ∈ L) : t⁻¹ * l * t ∈ L := by
-  have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) l).mp hl
-  simpa using this
-
-theorem mul_mul_inv_mem {L : Subgroup G} {t l : G} (ht : t ∈ Subgroup.normalizer (L : Set G))
-    (hl : l ∈ L) : t * l * t⁻¹ ∈ L :=
-  (Subgroup.mem_normalizer_iff.mp ht l).mp hl
-
 theorem le_normalizer_conjugate {L A : Subgroup G} {t : G}
     (ht : t ∈ Subgroup.normalizer (L : Set G)) (hLA : L ≤ Subgroup.normalizer (A : Set G)) :
     L ≤ Subgroup.normalizer (CFSG.conjugate A t : Set G) := by
   intro l hl
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  rw [mem_conjugate', mem_conjugate']
-  have h := Subgroup.mem_normalizer_iff.mp (hLA (mul_mul_inv_mem ht hl)) (t * x * t⁻¹)
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+  have h := Subgroup.mem_normalizer_iff.mp (hLA (conj_mem_of_mem_normalizer' ht hl)) (t * x * t⁻¹)
   rw [h]
   constructor <;> intro hx <;> convert hx using 1 <;> group
-
-theorem not_le_centralizer_conjugate {L A : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) (hA : ¬ A ≤ Subgroup.centralizer (L : Set G)) :
-    ¬ CFSG.conjugate A t ≤ Subgroup.centralizer (L : Set G) := by
-  intro hAt
-  apply hA
-  intro a ha
-  have ha' : t⁻¹ * a * t ∈ CFSG.conjugate A t := by
-    rw [mem_conjugate']
-    simpa [mul_assoc] using ha
-  have hc := Subgroup.mem_centralizer_iff.mp (hAt ha')
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have h1 := hc _ (inv_mul_mul_mem ht hl)
-  have h2 : t * (t⁻¹ * l * t * (t⁻¹ * a * t)) * t⁻¹ = t * (t⁻¹ * a * t * (t⁻¹ * l * t)) * t⁻¹ := by
-    rw [h1]
-  simpa [mul_assoc] using h2
 
 theorem irr_conjugate {L A : Subgroup G} {t : G} (ht : t ∈ Subgroup.normalizer (L : Set G))
     (hirr : ∀ J : Subgroup G, J ≤ A → L ≤ Subgroup.normalizer (J : Set G) → J = ⊥ ∨ J = A) :
@@ -61,20 +30,20 @@ theorem irr_conjugate {L A : Subgroup G} {t : G} (ht : t ∈ Subgroup.normalizer
   intro J hJ hLJ
   have htJ : J = CFSG.conjugate (CFSG.conjugate J t⁻¹) t := by
     ext x
-    rw [mem_conjugate', mem_conjugate']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simp [mul_assoc]
   have hle : CFSG.conjugate J t⁻¹ ≤ A := by
     intro x hx
-    rw [mem_conjugate'] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have := hJ hx
-    rw [mem_conjugate'] at this
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at this
     simpa [mul_assoc] using this
   have hinv : t⁻¹ ∈ Subgroup.normalizer (L : Set G) := Subgroup.inv_mem _ ht
   rcases hirr _ hle (le_normalizer_conjugate hinv hLJ) with h | h
   · left
     rw [htJ, h]
     ext x
-    rw [mem_conjugate', Subgroup.mem_bot, Subgroup.mem_bot]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, Subgroup.mem_bot, Subgroup.mem_bot]
     constructor
     · intro hx
       have : x = t⁻¹ * (t * x * t⁻¹) * t := by group

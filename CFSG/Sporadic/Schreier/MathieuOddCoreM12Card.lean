@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -15,8 +17,8 @@ theorem m12_card_centralizerIn_involution
     Nat.card (centralizerIn NativeSporadic.M12 u) = 192 ∨
       Nat.card (centralizerIn NativeSporadic.M12 u) = 240 := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m12_oddcore_cover
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m12_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m12_rep_data2
   have hA : m12gA ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
@@ -34,7 +36,7 @@ theorem m12_card_centralizerIn_involution
   obtain ⟨r, hr, c, hc, rfl⟩ := hcov u (by simpa using hu) ho
   rw [centralizerIn_conj _ hc, Subgroup.card_map_of_injective (MulAut.conj c).injective]
   have hcard : Nat.card m12Certificate.originalSubgroup = 95040 := by
-    rw [m12Certificate_originalSubgroup, m12_card]
+    rw [m12Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M12]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl
   · left

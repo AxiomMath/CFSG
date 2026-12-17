@@ -4,19 +4,14 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossF
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcToral
 import CFSG.RankThree.PartOne.K133H.F4Weyl
 import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExclusionsTwo
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Monster.B.Geometry.F4Weyl
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC
 
 open CFSG.Open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem crossExc_not_dvd_card_weylGroup_F4
-    {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
-    ¬ p ∣ Nat.card (WeylGroup Tag.F4) := by
-  rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_F4,
-    show (1152 : ℕ) = 2 ^ 7 * 3 ^ 2 from rfl]
-  exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 7 2
 
 section F4
 
@@ -37,7 +32,7 @@ theorem crossSylowAbelianAt_F4 {q : TauCeti.PrimePower}
   obtain ⟨φ⟩ := hb
   have hpK : ¬ p ∣ Nat.card (GaloisField q.p q.exponent) := by
     rw [hK, TauCeti.PrimePower.card_def]
-    exact crossExc_not_dvd_pow_of_ne hp q.prime_p hdp'
+    exact not_dvd_pow hp q.prime_p hdp'
   exact isMulCommutative_sylow_of_mulEquiv (e.trans φ.symm)
     (isMulCommutative_sylow_of_surjective (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
       (fun S => isMulCommutative_sylow_adjointGroup hp
@@ -52,7 +47,7 @@ theorem crossSylowAbelianAt_reeF4 {m : ℕ} (hv : (TauCeti.LieTypeIndex.reeF4 m)
     CFSG.HardMathSupport.Cooperstein.Coordinator.reeTitsModel_reeF4_of_lie hv e
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact crossExc_not_dvd_pow_of_ne hp Nat.prime_two hdp'
+    exact not_dvd_pow hp Nat.prime_two hdp'
   exact isMulCommutative_sylow_of_mulEquiv e'
     (fun R => isMulCommutative_sylow_derivedCentralQuotient inf_le_left hp
       (crossExc_not_dvd_card_weylGroup_F4 hp hp5) hpK R) P

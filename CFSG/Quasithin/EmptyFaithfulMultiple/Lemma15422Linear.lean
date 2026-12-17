@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Core
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -252,16 +253,6 @@ theorem eq_bot_of_charTwo_of_odd {M R : Subgroup H} (hM : CFSG.QuasithinUnique.C
       _ = r * q := by group
   rw [eq_bot_iff, ← hRP]
   exact le_inf le_rfl fun x hx => hM ⟨hRM hx, hRc hx⟩
-
-theorem exists_mul_ne_of_simple {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (h2 : 2 ∣ Nat.card X) (h3 : 3 ∣ Nat.card X) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup X := { (inferInstance : Group X) with mul_comm := h }
-  have hp := IsSimpleGroup.prime_card (α := X)
-  have e2 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2
-  have e3 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h3
-  omega
 
 omit [Finite H] in
 theorem exists_psl_of_isL2FieldExt {W : Type} [Group W] {p : ℕ} (hL : IsL2FieldExt p W) :

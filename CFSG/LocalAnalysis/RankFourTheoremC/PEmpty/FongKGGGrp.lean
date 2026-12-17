@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -56,24 +59,6 @@ theorem commute_of_inf_ker_eq_bot {A Q : Type*} [Group A] [Group Q] (hQ : ∀ x 
     calc b * s = b * s * b⁻¹ * s⁻¹ * (s * b) := by group
       _ = s * b := by rw [hmem, one_mul]
 
-private theorem zmod_two_mult_cases (e : Multiplicative (ZMod 2)) :
-    e = 1 ∨ e = Multiplicative.ofAdd (1 : ZMod 2) := by
-  have h2 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-  rcases h2 (Multiplicative.toAdd e) with h | h
-  · left
-    apply Multiplicative.toAdd.injective
-    simpa using h
-  · right
-    apply Multiplicative.toAdd.injective
-    simpa using h
-
-private theorem ofAdd_one_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd (1 : ZMod 2) = 1 := by
-  rw [← ofAdd_add]
-  have h11 : (1 : ZMod 2) + 1 = 0 := by decide
-  rw [h11]
-  exact ofAdd_zero
-
 theorem exists_involutions_of_types {A C : Type*} [Group A] [Group C] [IsCyclic C]
     (Θ : A →* C × Multiplicative (ZMod 2)) {S : Subgroup A} (hS : IsPGroup 2 ↥S)
     (hnc : ¬ IsCyclic ↥S) (hinj : S ⊓ Θ.ker = ⊥) :
@@ -96,7 +81,7 @@ theorem exists_involutions_of_types {A C : Type*} [Group A] [Group C] [IsCyclic 
     have hfst : (Θ ((x⁻¹ * y : ↥S) : A)).1 = 1 := by
       have : (Θ (x : A)).1 = (Θ (y : A)).1 := hxy
       simp [map_mul, map_inv, this]
-    rcases zmod_two_mult_cases (Θ ((x⁻¹ * y : ↥S) : A)).2 with h2 | h2
+    rcases zmodTwo_cases (Θ ((x⁻¹ * y : ↥S) : A)).2 with h2 | h2
     · have hΘ1 : Θ ((x⁻¹ * y : ↥S) : A) = 1 := by
         refine Prod.ext hfst ?_
         simpa using h2
@@ -121,7 +106,7 @@ theorem exists_involutions_of_types {A C : Type*} [Group A] [Group C] [IsCyclic 
     exact inv_mul_eq_one.mp (Subtype.ext this)
   obtain ⟨s₀, hs₀S, hs₀⟩ := hs0
   have hs1 : ∃ s ∈ S, (Θ s).1 ≠ 1 ∧ (Θ s).2 = 1 := by
-    rcases zmod_two_mult_cases (Θ s₀).2 with h2 | h2
+    rcases zmodTwo_cases (Θ s₀).2 with h2 | h2
     · exact ⟨s₀, hs₀S, hs₀, h2⟩
     · refine ⟨s₀ * t, S.mul_mem hs₀S htS, ?_, ?_⟩
       · rw [map_mul, hΘt]

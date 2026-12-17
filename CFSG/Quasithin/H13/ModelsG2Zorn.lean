@@ -279,7 +279,7 @@ theorem eq_one_of_fix {g : quasithinZorn (ZMod 3) ≃ₗ[ZMod 3] quasithinZorn (
     exact Finset.sum_congr rfl fun j _ => by rw [map_smul, hw j]
   have hlin : (g : quasithinZorn (ZMod 3) →ₗ[ZMod 3] quasithinZorn (ZMod 3)) = LinearMap.id :=
     (zornBasis (ZMod 3)).ext fun k => by
-      rw [zornBasis_apply, LinearEquiv.coe_coe, hb k, LinearMap.id_apply]
+      rw [zornBasis_apply, LinearEquiv.coe_toLinearMap, hb k, LinearMap.id_apply]
   exact LinearEquiv.ext fun v => by
     have := LinearMap.congr_fun hlin v
     simpa using this

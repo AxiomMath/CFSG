@@ -10,7 +10,6 @@ public import CFSG.GH74.Generic.S45.LUniLift
 public import CFSG.GH74.KGroups.L3EpsUniGraph
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
 
 public noncomputable section
 
@@ -145,7 +144,7 @@ theorem proj_dU (hq : Odd (p ^ f)) : proj h (Uni.dU hq) = ((eU h ^ 2 : gramSU h 
   exact Uni.coe_dU hq |>.trans (by rw [L3Lin.coe_dG, Uni.dNeg_coe_eq_diagonal])
 
 theorem isPGroup_D8 : IsPGroup 2 ↥(closure ({e h, r h} : Set (MulAut (primeFormP h 𝟙)))) :=
-  isPGroup_closure_dihedral (e_pow_four h) (r_sq h) (r_e h)
+  CFSG.GH74.KGroups.L3Eps.isPGroup_closure_dihedral (e_pow_four h) (r_sq h) (r_e h)
 
 @[expose] def K₀ (hq : Odd (p ^ f)) : Subgroup (primeFormP h 𝟙) := Uni.levS hq (proj h)
 

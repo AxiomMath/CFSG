@@ -3,6 +3,12 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2MathieuBase
 public import Certificates.Data.CoreD2Lines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Nongeneration_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,7 +54,7 @@ theorem card_closure_pair_of_pow [Finite X] {p : ℕ} (hp : p.Prime) {u v : X} (
     obtain ⟨m, hm⟩ := hmem
     refine hvu (m % p) (Nat.mod_lt m hp.pos) ?_
     rw [← hou, pow_mod_orderOf, hm]
-  exact card_closure_pair hp huv hou hov hind
+  exact card_closure_pair_sq hp huv hou hov hind
 
 theorem coreGenerationVOf_of_gens [Finite X] {G : Subgroup X} {p : ℕ} (hp : p.Prime) {S : Set X}
     (hS : G = Subgroup.closure S) {E : Subgroup X} (hEp : IsPGroup p E)
@@ -117,8 +123,8 @@ theorem coreGenerationVOf_of_gens [Finite X] {G : Subgroup X} {p : ℕ} (hp : p.
         have : Fact p.Prime := ⟨hp⟩
         have hord : orderOf y' = p := orderOf_eq_prime hy'p hy'1
         refine ⟨Subgroup.zpowers y', Subgroup.zpowers_le.2 hy'A, ?_,
-          mem_normalizer_zpowers_of_mul_eq (α := α) (Subtype.ext (by simpa using h1))⟩
-        exact CFSG.SectionRank.le_pRank hp.one_lt le_rfl (isElemAbelian_zpowers hy'p)
+          mem_normalizer_zpowers_of_mul_eq (e := α) (Subtype.ext (by simpa using h1))⟩
+        exact CFSG.SectionRank.le_pRank hp.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy'p)
           (by rw [Nat.card_zpowers, hord, pow_one])
 
 theorem glbCore_sup_of_coreGenerationVOf {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -155,9 +161,9 @@ theorem glbCore_sup_of_coreGenerationVOf {G : Type*} [Group G] [Finite G] {p : �
         (hYE.trans hET0.symm.le) hrank hgY)
     · exact Subgroup.mem_sup_right (CFSG.AGLEmbeddingD2.normalizer_le_glbCore p 1 hQA hrank hgQ)
   have hTS : (T₀ : Subgroup G).map (MulAut.conj l⁻¹).toMonoidHom = S := by
-    rw [← hl, map_conj_inv_map_conj]
+    rw [← hl, conj_conj_inv]
   have hAA : (A.map (MulAut.conj l).toMonoidHom).map (MulAut.conj l⁻¹).toMonoidHom = A :=
-    map_conj_inv_map_conj A l
+    conj_conj_inv A l
   have h2 := glbCore_le_comap_conj p 2 hp l⁻¹ hTS
   have h1 := glbCore_le_comap_conj p 1 hp l⁻¹ hAA
   have hle' : (⊤ : Subgroup G) ≤ (GLBCore p 2 (S : Subgroup G) ⊔ GLBCore p 1 A).comap
@@ -221,7 +227,7 @@ theorem coreGenerationVOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
   rcases V with ⟨D, ys, gk, wAs, wBs⟩
   dsimp only at hn hp ha hb ⊢
   subst hn
-  simp only [checkV, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, anyBelow_eq_true,
+  simp only [checkV, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff,
     Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨heK, hncT⟩, hinv⟩, hinvg⟩, henum⟩, hsz⟩, hz⟩, hys⟩, hcov⟩, hgklen⟩, hkind⟩,
     hwAlen⟩, hwBlen⟩, hwords⟩ := h
@@ -297,7 +303,7 @@ theorem coreGenerationVOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
       Subgroup.subset_closure (hLmem _ hj),
       fun h1 => hij (((hx.comp hy).eq_iff (hy.comp hx)).2 h1)⟩
   simp only [zOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Bool.not_eq_true',
-    beq_eq_false_iff_ne, ne_eq, allBelow_eq_true] at hz
+    beq_eq_false_iff_ne, ne_eq, KS.BfsReplay.allBelow_iff] at hz
   obtain ⟨⟨⟨hz0, hzp⟩, hz1⟩, hzc⟩ := hz
   set z : Equiv.Perm (Fin D.n) := L.getD 0 1 with hzdef
   have hzt : TabRep (eT D 0) z := heG 0
@@ -329,7 +335,7 @@ theorem coreGenerationVOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
       (∀ k < D.p, vv i ≠ z ^ k) ∧ z * vv i = vv i * z := by
     intro i hi
     have h1 := hys' i hi
-    simp only [vOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, allBelow_eq_true,
+    simp only [vOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, KS.BfsReplay.allBelow_iff,
       Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h1
     obtain ⟨⟨hj, hvp⟩, hvz⟩ := h1
     have hvE : vv i ∈ Subgroup.closure {g | g ∈ L} :=
@@ -342,7 +348,7 @@ theorem coreGenerationVOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
     obtain ⟨tab, htab, hrep⟩ := hE.complete t ht
     have hc := (Array.all_eq_true'.1 (by simpa only [coverYOK] using hcov)) tab
       (Array.mem_toList_iff.1 htab)
-    simp only [anyBelow_eq_true, beq_iff_eq] at hc
+    simp only [KS.MaxD2.anyBelow_iff, beq_iff_eq] at hc
     obtain ⟨i, hi, a', -, b', -, he⟩ := hc
     exact ⟨i, hi, a', b', ((hrep.eq_iff ((powT_rep hzt a').comp (powT_rep (hvt i) b'))).1 he)⟩
   have hoz : orderOf z = D.p := by
@@ -350,7 +356,7 @@ theorem coreGenerationVOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
     exact orderOf_eq_prime hzp' hz1'
   refine coreGenerationVOf_of_gens hp hG (S := {a, b}) hEp hEcard hEG ?_
   intro A hAE hAe hAc
-  have hzA : z ∈ A := mem_of_central hp hEcard hnc hAE hAe hAc hzE hzcent
+  have hzA : z ∈ A := CoreE1.mem_of_central hp hEcard hnc hAE hAe hAc hzE hzcent
   obtain ⟨t, htA, htz⟩ : ∃ t ∈ A, t ∉ Subgroup.zpowers z := by
     by_contra hcon
     have hle : A ≤ Subgroup.zpowers z := fun t ht => by

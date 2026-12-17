@@ -23,7 +23,7 @@ theorem le_rankThreeSpan_of_mem_omegaStar (hΩ : InClass p f Ω) (hF : FrameSide
   obtain ⟨hLΩ, h, hh, K, hK, a, haA, hKa, hLa⟩ := hLs
   have hconj := hΩ.conjInvariant
   have hLa' := isClassicalMember_conj_inv hLa
-  have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} := ⟨hconj _ _ hLΩ, le_centralizer hLa'⟩
+  have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} := ⟨hconj _ _ hLΩ, RouteD.le_centralizer_of_isClassicalMember hLa'⟩
   have hY : conjSub h⁻¹ L ≤ rankThreeSpan A :=
     (le_centralizingLayer hmem).trans (centralizingLayer_le_rankThreeSpan hconj hF.elem hF.card haA
       (hF.generation a haA ⟨K, hK, hKa⟩))

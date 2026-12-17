@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFOneAxisElementaryOvergroupBase
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -54,16 +62,6 @@ theorem piE_eq (hMP : ∀ x ∈ M, x ∈ pull φ (antiUnipotent K) →
 
 end Pi
 
-theorem commutator_mul_left {G : Type*} [Group G] (x y z : G) :
-    ⁅x * y, z⁆ = x * ⁅y, z⁆ * x⁻¹ * ⁅x, z⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutator_mul_right {G : Type*} [Group G] (x y z : G) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 namespace OvHyp
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2]
@@ -111,20 +109,15 @@ local notation "𝐰₂" => ((φ.symm (weylElt₂ K) : L) : G)
 
 section E
 
-omit [Finite G] [Finite K] in
-theorem P_eq : 𝐏 = 𝐀₁ ⊔ 𝐀₂ := by
-  rw [← pull_sup]
-  exact congrArg (pull φ) antiUnipotent_eq_radA1_sup_radA2
-
 theorem comm_A₂_mem (h : OvHyp L K n φ TG t M) {a m : G} (ha : a ∈ 𝐀₂) (hm : m ∈ M) :
     ⁅a, m⁆ ∈ 𝐔₂ := by
   have := (mem_upperCentralSeries_two_iff.mp ((upper_D₂ h.heis).ge ha)).2 m (h.M_le_D₂ hm)
   rwa [center_D₂ h.heis, ← commutatorElement_def] at this
 
 theorem P_le_N (h : OvHyp L K n φ TG t M) : 𝐏 ≤ normalizer (M : Set G) := by
-  rw [P_eq]
-  refine sup_le (le_normalizer_of_commute fun a ha m hm => (h.comm_A₁ (h.M_le_D₁ hm) ha).symm)
-    fun a ha => mem_normalizer_of_conj_le fun m hm => ?_
+  rw [FullCenterParabolic.P_eq_A_sup_A]
+  refine sup_le (shift_le_normalizer_of_comm fun a ha m hm => (h.comm_A₁ (h.M_le_D₁ hm) ha).symm)
+    fun a ha => mem_normalizer_of_forall fun m hm => ?_
   have hc := h.comp.ZP_le (U₂_le_ZP (h.comm_A₂_mem ha hm))
   rw [commutatorElement_def] at hc
   rw [show a * m * a⁻¹ = a * m * a⁻¹ * m⁻¹ * m by group]
@@ -138,7 +131,7 @@ theorem M_inf_P (h : OvHyp L K n φ TG t M) : M ⊓ 𝐏 = 𝐙 :=
   h.inf_eq_Z (pull_le φ _) (pull_mono φ antiUnipotentCenter_le)
 
 theorem card_E (h : OvHyp L K n φ TG t M) : Nat.card 𝐄 = (2 ^ n) ^ 5 := by
-  have h1 := card_sup_mul_card_inf (A := 𝐏) (N := M) h.P_le_N
+  have h1 := card_sup_mul_card_inf_of_normalizes (H := 𝐏) (N := M) h.P_le_N
   rw [sup_comm, inf_comm, h.M_inf_P, h.card_M, card_pull φ (antiUnipotent K),
     (card_radicals (K := K)).1, card_pull φ (antiUnipotentCenter K),
     (card_radicals (K := K)).2.2.2, h.two.card_K] at h1
@@ -147,19 +140,19 @@ theorem card_E (h : OvHyp L K n φ TG t M) : Nat.card 𝐄 = (2 ^ n) ^ 5 := by
 
 omit [Finite G] [Finite K] in
 theorem E_le_R (h : OvHyp L K n φ TG t M) : 𝐄 ≤ 𝐑 :=
-  sup_le (fun _ hm => mem_sup_right (h.M_le_D₁ hm)) (le_sup_left.trans le_sup_left)
+  sup_le (fun _ hm => Subgroup.mem_sup_right (h.M_le_D₁ hm)) (le_sup_left.trans le_sup_left)
 
 theorem t_not_mem_E (h : OvHyp L K n φ TG t M) : t ∉ 𝐄 :=
   h.t_not_mem_sup (pull_le φ _) h.P_le_N
 
 theorem t_mem_N_E (h : OvHyp L K n φ TG t M) : t ∈ normalizer (𝐄 : Set G) :=
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_sup
+  mem_normalizer_of_forall fun _ hx => conj_mem_sup_of_forall
     (fun y hy => (mem_normalizer_iff.mp h.t_mem_N y).mp hy)
     (fun p hp => by rw [h.two.comm (pull_le φ _ hp), mul_inv_cancel_right]; exact hp) hx
 
 theorem E_sup_t (h : OvHyp L K n φ TG t M) : 𝐄 ⊔ zpowers t = 𝐑 := by
-  refine le_antisymm (sup_le h.E_le_R (zpowers_le.mpr (mem_sup_left (t_mem_Q h.heis)))) ?_
-  have hM₁ : 𝐌₁ ≤ 𝐄 := sup_le le_sup_left ((pull_mono φ (rootA_le_antiUnipotent Axis.one)).trans
+  refine le_antisymm (sup_le h.E_le_R (zpowers_le.mpr (Subgroup.mem_sup_left (t_mem_Q h.heis)))) ?_
+  have hM₁ : 𝐌₁ ≤ 𝐄 := sup_le le_sup_left ((pull_mono φ (FullCenter.rootA_le_antiUnipotent Axis.one)).trans
     le_sup_right)
   refine sup_le (sup_le (le_sup_right.trans le_sup_left) ?_) ?_
   · rw [h.heis.hyp.T_eq]
@@ -201,7 +194,7 @@ theorem conj_U₂_iff (h : OvHyp L K n φ TG t M) {s x : G} (hs : s ∈ 𝐒) :
     exact hx
 
 omit [Finite G] [Finite K] in
-theorem M_le_S (h : OvHyp L K n φ TG t M) : M ≤ 𝐒 := fun _ hm => mem_sup_right (h.M_le_D₂ hm)
+theorem M_le_S (h : OvHyp L K n φ TG t M) : M ≤ 𝐒 := fun _ hm => Subgroup.mem_sup_right (h.M_le_D₂ hm)
 
 omit [Finite G] [Finite K] in
 theorem P_le_S : 𝐏 ≤ 𝐒 := le_sup_left.trans le_sup_left
@@ -217,7 +210,7 @@ theorem u_split₁ (a b c d : K) : 𝐮[a, b, c, d] = 𝐮[0, b, c + a * b, d] *
 theorem comm_M_P (h : OvHyp L K n φ TG t M) {m p : G} (hm : m ∈ M) (hp : p ∈ 𝐏) :
     ⁅m, p⁆ ∈ 𝐔₂ := by
   obtain ⟨a, b, c, d, rfl⟩ := exists_u_eq hp
-  rw [u_split₁, commutator_mul_right]
+  rw [u_split₁, commutatorElement_mul_right']
   have h1 : ⁅m, 𝐮[0, b, c + a * b, d]⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
     exact h.comm_A₁ (h.M_le_D₁ hm) (u_mem_A₁_iff.mpr rfl)
@@ -237,20 +230,20 @@ theorem exists_dec (h : OvHyp L K n φ TG t M) {e : G} (he : e ∈ 𝐄) :
 theorem comm_M_E (h : OvHyp L K n φ TG t M) {m e : G} (hm : m ∈ M) (he : e ∈ 𝐄) :
     ⁅m, e⁆ ∈ 𝐔₂ := by
   obtain ⟨m', hm', a, b, c, d, rfl⟩ := h.exists_dec he
-  rw [commutator_mul_right, (commutatorElement_eq_one_iff_mul_comm.mpr (h.comm_M hm hm')), one_mul,
+  rw [commutatorElement_mul_right', (commutatorElement_eq_one_iff_mul_comm.mpr (h.comm_M hm hm')), one_mul,
     h.conj_U₂_iff (h.M_le_S hm')]
   exact h.comm_M_P hm (u_mem_P _ _ _ _)
 
 theorem comm_left_iff (h : OvHyp L K n φ TG t M) {m g e : G} (hm : m ∈ M) (he : e ∈ 𝐄) :
     ⁅m * g, e⁆ ∈ 𝐔₂ ↔ ⁅g, e⁆ ∈ 𝐔₂ := by
-  rw [commutator_mul_left, mul_mem_cancel_right (h.comm_M_E hm he), h.conj_U₂_iff (h.M_le_S hm)]
+  rw [commutatorElement_mul_left_eq_conj_mul, mul_mem_cancel_right (h.comm_M_E hm he), h.conj_U₂_iff (h.M_le_S hm)]
 
 theorem comm_right_iff (h : OvHyp L K n φ TG t M) {g m e : G} (hg : g ∈ 𝐄) (hm : m ∈ M) :
     ⁅g, m * e⁆ ∈ 𝐔₂ ↔ ⁅g, e⁆ ∈ 𝐔₂ := by
   have hc : ⁅g, m⁆ ∈ 𝐔₂ := by
     rw [← commutatorElement_inv]
     exact inv_mem (h.comm_M_E hm hg)
-  rw [commutator_mul_right, mul_mem_cancel_left hc, h.conj_U₂_iff (h.M_le_S hm)]
+  rw [commutatorElement_mul_right', mul_mem_cancel_left hc, h.conj_U₂_iff (h.M_le_S hm)]
 
 omit [Finite G] [Finite K] in
 theorem comm_u_iff (a b c d A B C D : K) :
@@ -301,7 +294,7 @@ theorem piE_fst_eq_zero_iff (h : OvHyp L K n φ TG t M) {e : G} (he : e ∈ 𝐄
   · intro h0
     obtain ⟨m, hm, a, b, c, d, rfl⟩ := h.exists_dec he
     rw [h.piE_mul_u hm] at h0
-    exact mul_mem (mem_sup_left hm) (mem_sup_right (u_mem_A₁_iff.mpr h0))
+    exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right (u_mem_A₁_iff.mpr h0))
   · intro hx
     rw [← SetLike.mem_coe, h.coe_M₁] at hx
     obtain ⟨m, hm, a, ha, rfl⟩ := hx
@@ -310,27 +303,27 @@ theorem piE_fst_eq_zero_iff (h : OvHyp L K n φ TG t M) {e : G} (he : e ∈ 𝐄
 
 theorem piE_snd_of_mem_M₀ (h : OvHyp L K n φ TG t M) {e : G} (he : e ∈ 𝐌₀) :
     e ∈ 𝐄 ∧ (piE φ M e).2 = 0 := by
-  have hA₂ : 𝐀₂ ≤ 𝐏 := pull_mono φ (rootA_le_antiUnipotent Axis.two)
+  have hA₂ : 𝐀₂ ≤ 𝐏 := pull_mono φ (FullCenter.rootA_le_antiUnipotent Axis.two)
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left M 𝐀₂ (hA₂.trans h.P_le_N)] at he
   obtain ⟨m, hm, a, ha, rfl⟩ := he
   obtain ⟨a, b, c, rfl⟩ := exists_u_eq_of_A₂ ha
-  exact ⟨mul_mem (mem_sup_left hm) (mem_sup_right (u_mem_P _ _ _ _)), by rw [h.piE_mul_u hm]⟩
+  exact ⟨mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right (u_mem_P _ _ _ _)), by rw [h.piE_mul_u hm]⟩
 
 theorem comm_E_iff (h : OvHyp L K n φ TG t M) {e e' : G} (he : e ∈ 𝐄) (he' : e' ∈ 𝐄) :
     ⁅e, e'⁆ ∈ 𝐔₂ ↔ (piE φ M e).1 * (piE φ M e').2 + (piE φ M e').1 * (piE φ M e).2 = 0 := by
   obtain ⟨m, hm, a, b, c, d, rfl⟩ := h.exists_dec he
   obtain ⟨m', hm', A, B, C, D, rfl⟩ := h.exists_dec he'
   rw [h.piE_mul_u hm, h.piE_mul_u hm', h.comm_left_iff hm he',
-    h.comm_right_iff (mem_sup_right (u_mem_P a b c d)) hm', comm_u_iff]
+    h.comm_right_iff (Subgroup.mem_sup_right (u_mem_P a b c d)) hm', comm_u_iff]
 
 omit [Finite G] [Finite K] in
 theorem M₁_le_E : 𝐌₁ ≤ 𝐄 :=
-  sup_le le_sup_left ((pull_mono φ (rootA_le_antiUnipotent Axis.one)).trans le_sup_right)
+  sup_le le_sup_left ((pull_mono φ (FullCenter.rootA_le_antiUnipotent Axis.one)).trans le_sup_right)
 
 theorem card_M₀ (h : OvHyp L K n φ TG t M) : Nat.card 𝐌₀ = (2 ^ n) ^ 4 := by
   have hA₂ : 𝐀₂ ≤ normalizer (M : Set G) :=
-    (pull_mono φ (rootA_le_antiUnipotent Axis.two)).trans h.P_le_N
-  have h1 := card_sup_mul_card_inf (A := 𝐀₂) (N := M) hA₂
+    (pull_mono φ (FullCenter.rootA_le_antiUnipotent Axis.two)).trans h.P_le_N
+  have h1 := card_sup_mul_card_inf_of_normalizes (H := 𝐀₂) (N := M) hA₂
   rw [sup_comm, inf_comm, h.inf_eq_Z (pull_le φ _) ZP_le_A₂, h.card_M,
     card_pull φ (rootA K Axis.two), FullCenter.card_rootA, card_pull φ (antiUnipotentCenter K),
     (card_radicals (K := K)).2.2.2, h.two.card_K] at h1
@@ -358,7 +351,7 @@ theorem le_E (h : OvHyp L K n φ TG t M) {X : Subgroup G} (hXR : X ≤ 𝐑)
   obtain ⟨x₁, hx₁X, hx₁E⟩ := Set.not_subset.mp hle
   have he₁ : t * x₁ ∈ 𝐄 := (mem_or_mul_mem h.two.t_mul_t h.t_mem_N_E
     (h.E_sup_t.ge (hXR hx₁X))).resolve_left hx₁E
-  have htS : t ∈ 𝐒 := mem_sup_left (t_mem_Q h.heis)
+  have htS : t ∈ 𝐒 := Subgroup.mem_sup_left (t_mem_Q h.heis)
   have hXM : X ⊓ M ≤ 𝐙 := by
     intro y hy
     obtain ⟨hyX, hyM⟩ := mem_inf.mp hy
@@ -368,7 +361,7 @@ theorem le_E (h : OvHyp L K n φ TG t M) {X : Subgroup G} (hXR : X ≤ 𝐑)
       exact inv_mem (h.comm_M_E hyM he₁)
     have h1 := hX x₁ hx₁X y hyX
     have e : x₁ = t * (t * x₁) := by rw [← mul_assoc, h.two.t_mul_t, one_mul]
-    rw [e, commutator_mul_left, mul_mem_cancel_left h2] at h1
+    rw [e, commutatorElement_mul_left_eq_conj_mul, mul_mem_cancel_left h2] at h1
     exact h1
   have hq : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
@@ -440,20 +433,20 @@ theorem conj_E (h : OvHyp L K n φ TG t M) {s : G} (hs : s ∈ 𝐒) {e : G} (he
       (by rw [(h.piE_snd_of_mem_M₀ hx).2, (h.piE_snd_of_mem_M₀ hy).2]; ring)) h.card_M₀
   have hE : 𝐄 ≤ 𝐌₁ ⊔ 𝐌₀ := by
     refine sup_le (le_sup_left.trans le_sup_left) ?_
-    rw [P_eq]
+    rw [FullCenterParabolic.P_eq_A_sup_A]
     exact sup_le (le_sup_right.trans le_sup_left) (le_sup_right.trans le_sup_right)
   exact ((map_sup 𝐌₁ 𝐌₀ (MulAut.conj s).toMonoidHom).le.trans (sup_le h₁ h₀)) ⟨e, hE he, rfl⟩
 
 theorem conj_M (h : OvHyp L K n φ TG t M) {s : G} (hs : s ∈ 𝐒) {m : G} (hm : m ∈ M) :
     s * m * s⁻¹ ∈ M := by
-  have hx : s * m * s⁻¹ ∈ 𝐄 := h.conj_E hs (mem_sup_left hm)
+  have hx : s * m * s⁻¹ ∈ 𝐄 := h.conj_E hs (Subgroup.mem_sup_left hm)
   have hc : ∀ e ∈ 𝐄, ⁅s * m * s⁻¹, e⁆ ∈ 𝐔₂ := by
     intro e he
     have he' : s⁻¹ * e * s ∈ 𝐄 := by simpa using h.conj_E (inv_mem hs) he
     rw [show ⁅s * m * s⁻¹, e⁆ = s * ⁅m, s⁻¹ * e * s⁆ * s⁻¹ by
       simp only [commutatorElement_def]; group, h.conj_U₂_iff hs]
     exact h.comm_M_E hm he'
-  have hP : ∀ a b c d : K, 𝐮[a, b, c, d] ∈ 𝐄 := fun a b c d => mem_sup_right (u_mem_P a b c d)
+  have hP : ∀ a b c d : K, 𝐮[a, b, c, d] ∈ 𝐄 := fun a b c d => Subgroup.mem_sup_right (u_mem_P a b c d)
   have e1 := (h.comm_E_iff hx (hP 1 0 0 0)).mp (hc _ (hP 1 0 0 0))
   have e2 := (h.comm_E_iff hx (hP 0 0 0 1)).mp (hc _ (hP 0 0 0 1))
   rw [h.piE_u] at e1 e2
@@ -468,7 +461,7 @@ theorem conj_M₁ (h : OvHyp L K n φ TG t M) {s : G} (hs : s ∈ 𝐒) {x : G} 
     exact h.conj_E hs (M₁_le_E hy)
   have hMX : M ≤ 𝐌₁.map (MulAut.conj s).toMonoidHom := by
     intro m hm
-    refine ⟨s⁻¹ * m * s, mem_sup_left (by simpa using h.conj_M (inv_mem hs) hm), ?_⟩
+    refine ⟨s⁻¹ * m * s, Subgroup.mem_sup_left (by simpa using h.conj_M (inv_mem hs) hm), ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   have hXc : ∀ a ∈ 𝐌₁.map (MulAut.conj s).toMonoidHom,
@@ -504,7 +497,7 @@ theorem conj_M₁ (h : OvHyp L K n φ TG t M) {s : G} (hs : s ∈ 𝐒) {x : G} 
       rw [Prod.fst_add, ← hx'] at h2
       exact (h.piE_fst_eq_zero_iff (mul_mem he (inv_mem hx'E))).mp
         (by linear_combination -h2)
-    have c1 := h.comm_M₁ (mem_sup_left hm) hex
+    have c1 := h.comm_M₁ (Subgroup.mem_sup_left hm) hex
     have c2 := hXc m (hMX hm) x' hx'X
     calc m * e = m * (e * x'⁻¹) * x' := by group
       _ = e * x'⁻¹ * m * x' := by rw [c1]
@@ -513,11 +506,11 @@ theorem conj_M₁ (h : OvHyp L K n φ TG t M) {s : G} (hs : s ∈ 𝐒) {x : G} 
   have hD : 𝐃₂ ≤ centralizer ({𝐮[1, 0, 0, 0]} : Set G) := by
     rw [← h.M₂_sup_t]
     refine sup_le (sup_le (fun m hm => mem_centralizer_singleton_iff.mpr
-      (hcomm m hm _ (mem_sup_right (u_mem_P 1 0 0 0)))) (fun y hy => ?_))
+      (hcomm m hm _ (Subgroup.mem_sup_right (u_mem_P 1 0 0 0)))) (fun y hy => ?_))
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr (h.two.comm (pull_le φ _
         (u_mem_P 1 0 0 0)))))
     rw [mem_centralizer_singleton_iff]
-    have c := hcomm _ (mem_map_conj_inv_iff.mp hy) _ (mem_sup_right (u_mem_P 0 1 0 0))
+    have c := hcomm _ (mem_conjMap.mp hy) _ (Subgroup.mem_sup_right (u_mem_P 0 1 0 0))
     rw [← w₂_conj 1 0 0] at c
     have e : 𝐰₂ * (y * 𝐮[1, 0, 0, 0]) * 𝐰₂⁻¹ = 𝐰₂ * (𝐮[1, 0, 0, 0] * y) * 𝐰₂⁻¹ := by
       calc 𝐰₂ * (y * 𝐮[1, 0, 0, 0]) * 𝐰₂⁻¹ =
@@ -525,18 +518,13 @@ theorem conj_M₁ (h : OvHyp L K n φ TG t M) {s : G} (hs : s ∈ 𝐒) {x : G} 
         _ = (𝐰₂ * 𝐮[1, 0, 0, 0] * 𝐰₂⁻¹) * (𝐰₂ * y * 𝐰₂⁻¹) := c
         _ = 𝐰₂ * (𝐮[1, 0, 0, 0] * y) * 𝐰₂⁻¹ := by group
     exact mul_left_cancel (mul_right_cancel e)
-  have hZ : 𝐮[1, 0, 0, 0] ∈ 𝐔₂ := (center_D₂ h.heis).le (mem_center_map_iff.mpr
+  have hZ : 𝐮[1, 0, 0, 0] ∈ 𝐔₂ := (center_D₂ h.heis).le (Quasithin.SteinbergBQ.mem_map_center_subtype.mpr
     ⟨A₂_le_D₂ h.heis (u_mem_A₂_iff.mpr rfl), fun y hy => mem_centralizer_singleton_iff.mp (hD hy)⟩)
   exact one_ne_zero (u_mem_U₂_iff.mp hZ).1
 
 end Normal
 
 section Elementary
-
-omit [Finite G] [Finite K] in
-theorem isElementaryAbelian_of {F : Subgroup G} (hc : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x)
-    (hs : ∀ x ∈ F, x * x = 1) : IsElementaryAbelian 2 F :=
-  CFSG.IsElementaryAbelian.two_of_forall_mul_self hc hs
 
 theorem sq_M₁ (h : OvHyp L K n φ TG t M) {x : G} (hx : x ∈ 𝐌₁) : x * x = 1 := by
   obtain ⟨-, -, c, -, -, hc0, hc1⟩ := h.comp.square_map h.heis
@@ -550,7 +538,7 @@ theorem sq_M₁ (h : OvHyp L K n φ TG t M) {x : G} (hx : x ∈ 𝐌₁) : x * x
     show y * u * a = y * (u * a)
     group
   have haa : ∀ a ∈ 𝐀₁, a * a = 1 := fun a ha =>
-    h.heis.hyp.mul_self_of_mem_B Axis.one (mem_sup_right ha)
+    h.heis.hyp.mul_self_of_mem_B Axis.one (Subgroup.mem_sup_right ha)
   have hsq : ∀ y ∈ 𝐇, ∀ a ∈ 𝐀₁, (y * a) * (y * a) = y * y := by
     intro y hy a ha
     have hya : y * a = a * y := h.comm_A₁ (h.M_le_D₁ (mem_inf.mp hy).1) ha
@@ -574,8 +562,8 @@ theorem sq_M₁ (h : OvHyp L K n φ TG t M) {x : G} (hx : x ∈ 𝐌₁) : x * x
         rw [hset] at this
         exact this
       exact mul_mem (ZP_le_A₁ (U₁_le_ZP hyU)) ha
-    have hN : 𝐒 ≤ normalizer (𝐀₁ : Set G) := fun s hs => mem_normalizer_of_conj_le fun a ha => by
-      refine hΩ _ (h.conj_M₁ hs (mem_sup_right ha)) ?_
+    have hN : 𝐒 ≤ normalizer (𝐀₁ : Set G) := fun s hs => mem_normalizer_of_forall fun a ha => by
+      refine hΩ _ (h.conj_M₁ hs (Subgroup.mem_sup_right ha)) ?_
       calc s * a * s⁻¹ * (s * a * s⁻¹) = s * (a * a) * s⁻¹ := by group
         _ = 1 := by rw [haa a ha]; group
     have hlt : 𝐙 < 𝐀₁ := lt_of_le_of_ne ZP_le_A₁ fun e => by
@@ -586,7 +574,7 @@ theorem sq_M₁ (h : OvHyp L K n φ TG t M) {x : G} (hx : x ∈ 𝐌₁) : x * x
     exact one_ne_zero ((h.heis.mem_R_iff hs hs1).mp (hSR.le (mem_inf.mpr ⟨hs, hN hs⟩)))
 
 theorem elementary_M₁ (h : OvHyp L K n φ TG t M) : IsElementaryAbelian 2 𝐌₁ :=
-  isElementaryAbelian_of (fun _ hx _ hy => h.comm_M₁ hx hy) fun _ hx => h.sq_M₁ hx
+  GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun _ hx _ hy => h.comm_M₁ hx hy) fun _ hx => h.sq_M₁ hx
 
 theorem comm_B₁ (h : OvHyp L K n φ TG t M) {x y : G} (hx : x ∈ 𝐁₁) (hy : y ∈ 𝐁₁) :
     x * y = y * x := by
@@ -605,7 +593,7 @@ theorem comm_B₁ (h : OvHyp L K n φ TG t M) {x y : G} (hx : x ∈ 𝐁₁) (hy
       _ = t * (t * y) * x := by rw [c1]; group
 
 theorem elementary_B₁ (h : OvHyp L K n φ TG t M) : IsElementaryAbelian 2 𝐁₁ :=
-  isElementaryAbelian_of (fun _ hx _ hy => h.comm_B₁ hx hy) fun _ hx =>
+  GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun _ hx _ hy => h.comm_B₁ hx hy) fun _ hx =>
     h.heis.hyp.mul_self_of_mem_B Axis.one hx
 
 theorem le_B₁_or_le_M₁ (h : OvHyp L K n φ TG t M) {F : Subgroup G} (hFD : F ≤ 𝐃₁)
@@ -631,7 +619,7 @@ theorem le_B₁_or_le_M₁ (h : OvHyp L K n φ TG t M) {F : Subgroup G} (hFD : F
           _ = t * y := by rw [e1]; group
       have hA := h.mem_A₁_of_comm hm (by rw [mul_assoc, ← hyt, ← mul_assoc])
       rw [show y = t * (t * y) by rw [← mul_assoc, h.two.t_mul_t, one_mul]]
-      exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right hA)
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right hA)
     intro y hyF
     by_cases hyM : y ∈ 𝐌₁
     · have hm := htm f hfF hfM
@@ -643,14 +631,14 @@ theorem le_B₁_or_le_M₁ (h : OvHyp L K n φ TG t M) {F : Subgroup G} (hFD : F
           _ = t * (f * y) := by group
           _ = t * (y * f) := by rw [← e1]
           _ = t * y * f := by group)
-      exact mem_sup_right (h.mem_A₁_of_comm hyM hyt)
+      exact Subgroup.mem_sup_right (h.mem_A₁_of_comm hyM hyt)
     · exact hout y hyF hyM
 
 theorem not_M₁_le_B₁ (h : OvHyp L K n φ TG t M) : ¬ 𝐌₁ ≤ 𝐁₁ := by
   intro hle
   have h1 := card_le_of_le hle
   have h2 : Nat.card 𝐁₁ = 2 * (2 ^ n) ^ 3 := by
-    rw [card_sup_of_commute (fun y hy z hz => h.two.zpowers_comm hy (pull_le φ _ hz))
+    rw [Quasithin.H13.S126L26.card_sup_of_comm (fun y hy z hz => h.two.zpowers_comm hy (pull_le φ _ hz))
       (h.two.zpowers_inf (pull_le φ _)), Nat.card_zpowers, h.heis.hyp.setup.order_t, card_pull,
       FullCenter.card_rootA, h.two.card_K]
   rw [h.card_M₁, h2] at h1
@@ -665,7 +653,7 @@ theorem maximal_iff (h : OvHyp L K n φ TG t M) (F : Subgroup G) :
     Maximal (fun F : Subgroup G => F ≤ 𝐃₁ ∧ IsElementaryAbelian 2 F) F ↔ F = 𝐁₁ ∨ F = 𝐌₁ := by
   have hB : 𝐁₁ ≤ 𝐃₁ ∧ IsElementaryAbelian 2 𝐁₁ := ⟨B₁_le_D₁ h.heis, h.elementary_B₁⟩
   have hM : 𝐌₁ ≤ 𝐃₁ ∧ IsElementaryAbelian 2 𝐌₁ := ⟨h.M₁_le_D₁, h.elementary_M₁⟩
-  have hBM : ¬ 𝐁₁ ≤ 𝐌₁ := fun hle => h.t_not_mem_M₁ (hle (mem_sup_left (mem_zpowers t)))
+  have hBM : ¬ 𝐁₁ ≤ 𝐌₁ := fun hle => h.t_not_mem_M₁ (hle (Subgroup.mem_sup_left (mem_zpowers t)))
   constructor
   · rintro ⟨⟨hFD, hFel⟩, hmax⟩
     rcases h.le_B₁_or_le_M₁ hFD hFel with hle | hle
@@ -689,16 +677,16 @@ theorem normalizer_B₁_eq (h : OvHyp L K n φ TG t M) :
     rintro _ ⟨b, hb, rfl⟩
     exact (mem_normalizer_iff.mp hg b).mp (B₁_le_D₁ h.heis hb)
   have hFel : IsElementaryAbelian 2 (𝐁₁.map (MulAut.conj g).toMonoidHom) := by
-    refine isElementaryAbelian_of ?_ ?_
+    refine GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       rw [← map_mul, ← map_mul, h.comm_B₁ ha hb]
     · rintro _ ⟨a, ha, rfl⟩
       rw [← map_mul, h.heis.hyp.mul_self_of_mem_B Axis.one ha, map_one]
   rcases h.le_B₁_or_le_M₁ hFD hFel with h1 | h1
-  · exact mem_normalizer_of_conj_le fun b hb => h1 ⟨b, hb, rfl⟩
+  · exact mem_normalizer_of_forall fun b hb => h1 ⟨b, hb, rfl⟩
   · exfalso
     apply h.t_not_mem_M₁
-    exact (mem_normalizer_iff.mp hgM t).mpr (h1 ⟨t, mem_sup_left (mem_zpowers t), rfl⟩)
+    exact (mem_normalizer_iff.mp hgM t).mpr (h1 ⟨t, Subgroup.mem_sup_left (mem_zpowers t), rfl⟩)
 
 end Elementary
 
@@ -774,8 +762,8 @@ theorem main (hh : HeisHyp L K n φ TG t) (PG Q ZP : Subgroup G)
   have hM₁ : M₁ = M ⊔ A₁ := h.sup_Mw₁
   have hM₁S : M ⊔ A₁ ≤ S := h.M₁_le_D₁.trans ((le_sup_right).trans hh.R_le_S)
   have hES : E ≤ S := h.E_le_R.trans hh.R_le_S
-  refine ⟨OvHyp.isElementaryAbelian_of (fun _ hx _ hy => h.comm_M hx hy)
-      fun _ hx => h.sq_M₁ (mem_sup_left hx),
+  refine ⟨GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun _ hx _ hy => h.comm_M hx hy)
+      fun _ hx => h.sq_M₁ (Subgroup.mem_sup_left hx),
     ⟨by rw [hM₁]; exact h.mul_Mw₁, h.coe_M₂.symm, h.coe_E.symm⟩, hHU, hHcard, hHC, hκ,
     h.M_inf_Mw₁, h.M_inf_Mw₂, ?_, ⟨h.card_M₂.1, h.card_M₂.2, ⟨h.normal_M₂,
       inf_zpowers_eq_bot h.two.t_mul_t h.t_not_mem_M₂, h.M₂_sup_t⟩, h.M₂_inf_B₂⟩,

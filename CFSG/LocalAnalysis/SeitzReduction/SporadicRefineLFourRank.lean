@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineLFourRankCases
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWSmall
+import CFSG.Shared.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Shared.Sporadic.ThSchreier.ThSchreierCase
 
 public section
 
@@ -68,7 +70,7 @@ theorem sixSmallKindRankInput : LinearPilot.SixSmallKindRankInput := by
     have h := UnitaryPilot.co1_fixed_card_quotient hS hna e hτ hD
     rw [hcard'] at h
     norm_num at h
-  case Co2 => exact (UnitaryPilot.co2_false_of_fixed_component hS hna e hτ hD).elim
+  case Co2 => exact (false_of_co2_component hS hna e hτ hD).elim
   case Co3 =>
     rcases UnitaryPilot.co3_fixed_card_quotient hS hna e hτ hD with h | h <;>
       rw [hcard'] at h <;> norm_num at h

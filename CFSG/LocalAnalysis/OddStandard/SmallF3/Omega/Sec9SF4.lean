@@ -111,7 +111,7 @@ theorem sec9f_E1_core (hctx : Sec9Ctx G t L S z g B t₀)
     intro a ha o ho
     exact (Subgroup.mem_normalizer_iff.mp (hnormO (hAleN ha)) o).mp ho
   have hOodd : Odd (Nat.card (oddCoreIn (centMod (Asub9 t t₀ B) B))) :=
-    odd_card_oddCoreIn _
+    s888GT3_odd_card_oddCoreIn _
   have hinf : E1 ⊓ (oddCoreIn (centMod (Asub9 t t₀ B) B) ⊔ Asub9 t t₀ B) =
       Asub9 t t₀ B :=
     sec9f_inf_eq hE1syl.2.1 hAE1 hOodd hAO

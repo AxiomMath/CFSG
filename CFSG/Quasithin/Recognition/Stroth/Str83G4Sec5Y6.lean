@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G4Sec5Y
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Shape
 public import CFSG.Quasithin.Recognition.Stroth.Str86ChiefFixed
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.RankLemma
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,13 +16,6 @@ open CFSG.GH74.Uniqueness.Bender
 open CFSG.LieType.BorelTits CFSG.Blueprint CFSG.LieType.Ree
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G} {a : ℕ}
-
-omit [Finite G] in
-private theorem relIndex_sup_left_of_le_normalizer {H N : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hH
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hH).toEquiv.symm
 
 private theorem card_dvd_relIndex_sub_one_of_fixed_mem {D Y M : Subgroup G} (hYM : Y ≤ M)
     (hDM : D ≤ Subgroup.normalizer (M : Set G)) (hDY : D ≤ Subgroup.normalizer (Y : Set G))
@@ -200,7 +195,7 @@ private theorem relIndex_inf_centralizer_le_of_isChiefStep {L X Z Q J : Subgroup
     calc x * u⁻¹ * x⁻¹ * u⁻¹⁻¹ = u⁻¹ * ((x * u * x⁻¹ * u⁻¹)⁻¹ * u) := by group
       _ = u⁻¹ * (u * (x * u * x⁻¹ * u⁻¹)⁻¹) := by rw [h1]
       _ = (x * u * x⁻¹ * u⁻¹)⁻¹ := by group
-  obtain ⟨u₀, hu₀Q, hu₀Y⟩ := _root_.IsConcreteLE.exists_of_lt hstep.2.2.1
+  obtain ⟨u₀, hu₀Q, hu₀Y⟩ := _root_.exists_mem_notMem_of_lt hstep.2.2.1
   obtain ⟨x₀, hx₀, hx₀u₀⟩ : ∃ x₀ ∈ X, x₀ * u₀ ≠ u₀ * x₀ := by
     by_contra h
     push Not at h
@@ -356,17 +351,17 @@ omit [Finite G] in
 private theorem mem_conjugate_inf_centralizer_iff (Q X : Subgroup G) (g z : G) :
     z ∈ CFSG.conjugate (Q ⊓ Subgroup.centralizer (X : Set G)) g ↔
       z ∈ CFSG.conjugate Q g ∧ z ∈ Subgroup.centralizer (CFSG.conjugate X g : Set G) := by
-  rw [CFSG.mem_conjugate_iff, Subgroup.mem_inf, CFSG.mem_conjugate_iff]
+  rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff', Subgroup.mem_inf, ComponentClassification.LiteratureLocal.mem_conjugate_iff']
   refine and_congr Iff.rfl ⟨fun h => ?_, fun h => ?_⟩
   · refine Subgroup.mem_centralizer_iff.mpr fun t ht => ?_
-    rw [SetLike.mem_coe, CFSG.mem_conjugate_iff] at ht
+    rw [SetLike.mem_coe, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at ht
     have h' := Subgroup.mem_centralizer_iff.mp h _ ht
     calc t * z = g⁻¹ * ((g * t * g⁻¹) * (g * z * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * z * g⁻¹) * (g * t * g⁻¹)) * g := by rw [h']
       _ = z * t := by group
   · refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
     have hx' : g⁻¹ * x * g ∈ CFSG.conjugate X g := by
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
     have h' := Subgroup.mem_centralizer_iff.mp h _ hx'
     calc x * (g * z * g⁻¹) = g * ((g⁻¹ * x * g) * z) * g⁻¹ := by group
@@ -387,13 +382,13 @@ theorem str83G4_q2_inf_centralizer_le_conjugate_q1
   have hCX : d.w * z * d.w⁻¹ ∈ Subgroup.centralizer (str83X L1 L2 S : Set G) := by
     refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
     have hxw : d.w⁻¹ * x * d.w ∈ CFSG.conjugate (str83X L1 L2 S) d.w := by
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       rwa [show d.w * (d.w⁻¹ * x * d.w) * d.w⁻¹ = x by group]
     have h := Subgroup.mem_centralizer_iff.mp hzC _ hxw
     calc x * (d.w * z * d.w⁻¹) = d.w * ((d.w⁻¹ * x * d.w) * z) * d.w⁻¹ := by group
       _ = d.w * (z * (d.w⁻¹ * x * d.w)) * d.w⁻¹ := by rw [h]
       _ = d.w * z * d.w⁻¹ * x := by group
-  rw [CFSG.mem_conjugate_iff]
+  rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
   exact (Subgroup.mem_inf.mp (str83G4_centralizer_x_le hfr (str83G4_not_le_normalizer_z2 hfr)
     (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right (str83G4_q2_le_s hfr hz'), hCX⟩))).1
 
@@ -434,7 +429,7 @@ theorem str83G4_conjugate_y_le_conjugate_x_sup_q1
     (hB : ¬ CFSG.conjugate (str83X L1 L2 S) d.w ≤ Q1 L1 L2 S) :
     CFSG.conjugate (str83Y L1 L2 S) d.w ≤ CFSG.conjugate (str83X L1 L2 S) d.w ⊔ Q1 L1 L2 S := by
   intro z hz
-  rw [CFSG.mem_conjugate_iff] at hz
+  rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hz
   obtain ⟨y, hydef⟩ : ∃ y, y = d.w * z * d.w⁻¹ := ⟨_, rfl⟩
   rw [← hydef] at hz
   have hzy : z = d.w⁻¹ * y * d.w := by
@@ -454,7 +449,7 @@ theorem str83G4_conjugate_y_le_conjugate_x_sup_q1
   have hyy : d.w * (y * y) * d.w⁻¹ ∈ Q1 L1 L2 S := by
     have := str83G4_q2_inf_centralizer_le_conjugate_q1 hfr d (Subgroup.mem_inf.mpr
       ⟨(Q2 L1 L2 S).mul_mem hyQ2 hyQ2, str83G4_mul_self_mem_centralizer_conjugate_x hfr d hX hB hz⟩)
-    rwa [CFSG.mem_conjugate_iff] at this
+    rwa [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at this
   rw [str83G4_mem_conjugate_x_sup_q1_iff hfr d hX hB]
   refine ⟨str83G4_q2_le_s hfr hzQ2, ?_⟩
   have h := (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (P1 L1 L2 S) hw2P) _).mp hyy
@@ -515,11 +510,11 @@ theorem str83G4_relIndex_x_y_eq_mul
     fun z => mem_conjugate_inf_centralizer_iff Q X d.w z
   have hYwC : Yw ≤ Subgroup.centralizer (Xw : Set G) := fun z hz => ((hYwmem z).mp hz).2
   have hXwYw : Xw ≤ Yw := fun z hz => by
-    rw [hYwdef, CFSG.mem_conjugate_iff]
-    rw [hXwdef, CFSG.mem_conjugate_iff] at hz
+    rw [hYwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff']
+    rw [hXwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hz
     exact hXY hz
   have hYwQ2 : Yw ≤ Q2 L1 L2 S := fun z hz => by
-    rw [hYwdef, CFSG.mem_conjugate_iff] at hz
+    rw [hYwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hz
     have h := (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (P2 L1 L2 S)
       ((P2 L1 L2 S).inv_mem hwP)) _).mp (str83G4_y_le_q2 hfr hz)
     rwa [inv_inv, show d.w⁻¹ * (d.w * z * d.w⁻¹) * d.w = z by group] at h
@@ -528,8 +523,8 @@ theorem str83G4_relIndex_x_y_eq_mul
     exact ((Subgroup.mem_normalizer_iff.mp (le_normalizer_str83X L1 L2 S hw2P)) z).symm
   have hIw : CFSG.conjugate I d.w = I := by
     ext z
-    rw [CFSG.mem_conjugate_iff, Subgroup.mem_inf, Subgroup.mem_inf, hXwdef,
-      CFSG.mem_conjugate_iff, CFSG.mem_conjugate_iff, hX2mem]
+    rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff', Subgroup.mem_inf, Subgroup.mem_inf, hXwdef,
+      ComponentClassification.LiteratureLocal.mem_conjugate_iff', ComponentClassification.LiteratureLocal.mem_conjugate_iff', hX2mem]
     exact and_comm
   have hXwN : Xw ≤ Subgroup.normalizer (Q : Set G) := fun t ht =>
     le_normalizer_pCoreOf 2 (P1 L1 L2 S) ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S)
@@ -550,7 +545,7 @@ theorem str83G4_relIndex_x_y_eq_mul
   have hrelYX : X.relIndex Y = V.relIndex T := by
     have h1 : Xw.relIndex Yw = X.relIndex Y :=
       Subgroup.relIndex_pointwise_smul (MulAut.conj d.w⁻¹) X Y
-    have h2 : Xw.relIndex (T ⊔ Xw) = Xw.relIndex T := relIndex_sup_left_of_le_normalizer hTXw
+    have h2 : Xw.relIndex (T ⊔ Xw) = Xw.relIndex T := relIndex_sup_right_of_le_normalizer hTXw
     have h3 : Xw ⊓ T = V := by
       ext z
       simp only [Subgroup.mem_inf, hTdef, hVdef]
@@ -584,7 +579,7 @@ theorem str83G4_relIndex_x_y_eq_mul
   have hTN : T ≤ Subgroup.normalizer (Y : Set G) := fun z hz =>
     hNY z (hQP (Subgroup.mem_inf.mp hz).2)
   have hrelTY0 : Y0.relIndex T = Y.relIndex M := by
-    rw [← hYT, Subgroup.inf_relIndex_right, hMdef, relIndex_sup_left_of_le_normalizer hTN]
+    rw [← hYT, Subgroup.inf_relIndex_right, hMdef, relIndex_sup_right_of_le_normalizer hTN]
   have hstar : q * X.relIndex Y = I.relIndex Y0 * Y.relIndex M := by
     have h1 := Subgroup.relIndex_mul_relIndex _ _ _ hIV hVT
     have h2 := Subgroup.relIndex_mul_relIndex _ _ _ hIY0 hY0T

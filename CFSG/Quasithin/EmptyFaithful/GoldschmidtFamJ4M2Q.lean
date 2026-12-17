@@ -2,7 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2ExtraGen
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Gens
-public import Certificates.Certificate4201
+import Certificates.Kernel.J4M2.Base
+import Certificates.Kernel.J4M2.C4201
+public import Certificates.Data.J4M2.QStruct
 
 public section
 
@@ -55,49 +57,13 @@ theorem cE_mem_commutator_B0 : cE ∈ ⁅B0grp, B0grp⁆ :=
   Subgroup.commutator_mem_commutator (gE_mem_B0 (n := 12) (by norm_num))
     (gE_mem_B0 (n := 13) (by norm_num))
 
-theorem qM_size : qM.size = 12 := by
-  unfold qM
-  rw [List.size_toArray, List.length_map, List.length_range]
-
 theorem qI_size : qI.size = 12 := by
   unfold qI
-  rw [Array.size_map, qM_size]
+  rw [Array.size_map, CertificateChecks.KernelJ4M2.qM_size]
 
 theorem oI_size : oI.size = 5 := by
   unfold oI
   rw [List.size_toArray, List.length_map, List.length_range]
-
-theorem qM_getElem {k : ℕ} (hk : k < 12) : qM[k]! = gmats[k]! := by
-  have h : k < qM.size := by rw [qM_size]; exact hk
-  rw [getElem!_pos qM k h]
-  simp [qM]
-
-theorem qT_getElem {k : ℕ} (hk : k < 12) : qT[k]! = frTable qM[k]! := by
-  have h : k < qM.size := by rw [qM_size]; exact hk
-  have h' : k < qT.size := by
-    unfold qT
-    rw [Array.size_map]
-    exact h
-  rw [getElem!_pos qT k h']
-  simp [qT, getElem!_pos qM k h]
-
-theorem qIT_getElem {k : ℕ} (hk : k < 12) : qIT[k]! = frTable qI[k]! := by
-  have h : k < qI.size := by rw [qI_size]; exact hk
-  have h' : k < qIT.size := by
-    unfold qIT
-    rw [Array.size_map]
-    exact h
-  rw [getElem!_pos qIT k h']
-  simp [qIT, getElem!_pos qI k h]
-
-theorem oIT_getElem {i : ℕ} (hi : i < 5) : oIT[i]! = frTable oI[i]! := by
-  have h : i < oI.size := by rw [oI_size]; exact hi
-  have h' : i < oIT.size := by
-    unfold oIT
-    rw [Array.size_map]
-    exact h
-  rw [getElem!_pos oIT i h']
-  simp [oIT, getElem!_pos oI i h]
 
 theorem bcols_getElem {j : ℕ} (hj : j < 12) : bcols[j]! = bcol j := by
   have h : j < bcols.size := by
@@ -109,30 +75,30 @@ theorem bcols_getElem {j : ℕ} (hj : j < 12) : bcols[j]! = bcol j := by
 
 theorem rowsMatrix_mulT_frTable (X Y : Array V2) :
     rowsMatrix (mulT X (frTable Y)) = rowsMatrix X * rowsMatrix Y := by
-  rw [mulT_frTable, rowsMatrix_mulRows]
+  rw [CertificateChecks.KernelJ4M2.mulT_frTable, rowsMatrix_mulRows]
 
 theorem rowsMatrix_mulT_qT (X : Array V2) {k : ℕ} (hk : k < 12) :
     rowsMatrix (mulT X qT[k]!) = rowsMatrix X * rowsMatrix qM[k]! := by
-  rw [qT_getElem hk, rowsMatrix_mulT_frTable]
+  rw [CertificateChecks.KernelJ4M2.qT_get hk, rowsMatrix_mulT_frTable]
 
 theorem rowsMatrix_mulT_qIT (X : Array V2) {k : ℕ} (hk : k < 12) :
     rowsMatrix (mulT X qIT[k]!) = rowsMatrix X * rowsMatrix qI[k]! := by
-  rw [qIT_getElem hk, rowsMatrix_mulT_frTable]
+  rw [CertificateChecks.KernelJ4M2.qIT_get hk, rowsMatrix_mulT_frTable]
 
 theorem rowsMatrix_mulT_oIT (X : Array V2) {i : ℕ} (hi : i < 5) :
     rowsMatrix (mulT X oIT[i]!) = rowsMatrix X * rowsMatrix oI[i]! := by
-  rw [oIT_getElem hi, rowsMatrix_mulT_frTable]
+  rw [CertificateChecks.KernelJ4M2.oIT_get hi, rowsMatrix_mulT_frTable]
 
 theorem rowsMatrix_mulT_gtabs (X : Array V2) {n : ℕ} (hn : n < 32) :
     rowsMatrix (mulT X gtabs[n]!) = rowsMatrix X * rowsMatrix gmats[n]! := by
-  rw [gtabs_getElem hn, rowsMatrix_mulT_frTable]
+  rw [CertificateChecks.KernelJ4M2.gtabs_get hn, rowsMatrix_mulT_frTable]
 
 theorem rowsMatrix_mulT_zT (X : Array V2) :
     rowsMatrix (mulT X zT) = rowsMatrix X * rowsMatrix zM :=
   rowsMatrix_mulT_frTable X zM
 
 theorem Mx_q (hM : MatFacts) {k : ℕ} (hk : k < 12) : Mx (gE k) = rowsMatrix qM[k]! := by
-  rw [Mx_gE hM (by omega), qM_getElem hk]
+  rw [Mx_gE hM (by omega), CertificateChecks.KernelJ4M2.qM_get hk]
 
 theorem chkQRel_parts :
     eqRows zComm zM = true ∧ wfR zM = true ∧ eqRows zM idRows = false ∧
@@ -144,7 +110,7 @@ theorem chkQRel_parts :
       (∀ i < 12, ∀ j < 12, eqRows (mulT qM[i]! qT[j]!) (mulT qM[j]! qT[i]!) = true ∨
         eqRows (mulT qM[i]! qT[j]!) (mulT (mulT qM[j]! qT[i]!) zT) = true) ∧
       chkNondeg = true := by
-  have h := Certificates.certificate4201.1
+  have h := CertificateChecks.KernelJ4M2.c4201.1
   unfold chkQRel at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', List.all_eq_true,
     List.mem_range] at h
@@ -157,7 +123,7 @@ theorem chkQPerf_parts :
       ∀ k < 12, (∀ p ∈ perfData[k]!.1, 12 ≤ p.1 ∧ p.1 < 17 ∧ p.2 < 12) ∧
         eqRows (if perfData[k]!.2 then mulT (commProd perfData[k]!.1) zT
           else commProd perfData[k]!.1) qM[k]! = true := by
-  have h := Certificates.certificate4201.2.2
+  have h := CertificateChecks.KernelJ4M2.c4201.2.2
   unfold chkQPerf at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
   obtain ⟨h1, h2⟩ := h
@@ -180,7 +146,7 @@ theorem Mx_inv_q (hM : MatFacts) {k : ℕ} (hk : k < 12) :
     Mx (gE k)⁻¹ = rowsMatrix qI[k]! := by
   obtain ⟨-, -, -, -, hinv, -⟩ := chkQRel_parts
   have h := hinv k hk
-  rw [qIT_getElem hk] at h
+  rw [CertificateChecks.KernelJ4M2.qIT_get hk] at h
   exact rowsMatrix_inv_of_mul (Mx_q hM hk) h
 
 theorem z0_eq_commutator
@@ -431,7 +397,7 @@ theorem exists_mem_Qgrp_qProd
 
 theorem cE_normalizes_Qgrp
     (hM : MatFacts) : ∀ x ∈ Qgrp, cE * x * cE⁻¹ ∈ Qgrp := by
-  have hc := Certificates.certificate4201.2.1
+  have hc := CertificateChecks.KernelJ4M2.c4201.2.1
   unfold chkQC at hc
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range] at hc
   obtain ⟨h1, h2⟩ := hc
@@ -453,7 +419,7 @@ theorem Mx_inv_o (hM : MatFacts) {i : ℕ} (hi : i < 5) :
     Mx (gE (12 + i))⁻¹ = rowsMatrix oI[i]! := by
   obtain ⟨hinv, -⟩ := chkQPerf_parts
   have h := hinv i hi
-  rw [oIT_getElem hi] at h
+  rw [CertificateChecks.KernelJ4M2.oIT_get hi] at h
   exact rowsMatrix_inv_of_mul (Mx_gE hM (by omega)) h
 
 theorem Mx_commStep (hM : MatFacts) {p : ℕ × ℕ} (hp1 : 12 ≤ p.1)

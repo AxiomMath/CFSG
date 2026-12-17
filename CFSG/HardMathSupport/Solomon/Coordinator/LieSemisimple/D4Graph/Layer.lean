@@ -64,7 +64,7 @@ theorem perfectInLayer_of_isSimpleGroup_commutator (β : MulAut S)
     have hncJ : ∃ a b : ↥J, a * b ≠ b * a := by
       obtain ⟨a, b, hab⟩ := hnc
       exact ⟨e a, e b, fun h => hab (e.injective (by simpa using h))⟩
-    have hJq : CFSG.IsQuasisimple ↥J := isQuasisimple_of_isSimpleGroup hsJ hncJ
+    have hJq : CFSG.IsQuasisimple ↥J := Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hsJ hncJ
     have hsol : Group.IsSolvable (↥C ⧸ J.subgroupOf C) := by
       refine _root_.Group.isSolvable_of_comm fun x y => ?_
       induction x using QuotientGroup.induction_on with | H a => ?_
@@ -76,7 +76,7 @@ theorem perfectInLayer_of_isSimpleGroup_commutator (β : MulAut S)
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
     exact perfectInLayer_of_normal_quasisimple hJC hJq hsol
   · push Not at hnc
-    refine perfectInLayer_of_isSolvable_fixSubgroup β ⟨2, ?_⟩
+    refine Dickson.SuzukiReeB.perfectInLayer_of_isSolvable β ⟨2, ?_⟩
     rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro x hx
     rw [Subgroup.mem_centralizer_iff]

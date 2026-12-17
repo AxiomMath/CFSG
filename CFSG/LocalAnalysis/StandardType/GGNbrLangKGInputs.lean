@@ -112,3 +112,17 @@ theorem ggNbrLangTypeARankLabel_lt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab
     ¬ GGNbrLangT3Label p lab → LargeEvenLabelAll lab (KGFieldNotInnerCont p)
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.KGUniv
+
+public lemma kgInducedAut_apply_mk {K R : Type*} [Group K] [Group R]
+    (θ : K ⧸ Subgroup.center K ≃* R) (α : MulAut K) (k : K) :
+    kgInducedAut θ α (θ (QuotientGroup.mk k)) = θ (QuotientGroup.mk (α k)) := by
+  change (MulAut.congr θ) ((centerQuotAut K) α) (θ (QuotientGroup.mk k)) =
+    θ (QuotientGroup.mk (α k))
+  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
+    MulEquiv.symm_apply_apply, centerQuotAut_mk]
+
+end CFSG.StandardType.KGUniv

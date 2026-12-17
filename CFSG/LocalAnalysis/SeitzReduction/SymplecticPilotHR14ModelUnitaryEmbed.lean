@@ -15,8 +15,8 @@ open CFSG.ComponentClassification
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupEvenCanonical (matrixIsometryGroup
   mem_matrixIsometryGroup)
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_charP
-  fixedField_finite map_subtype_map_bar map_subtype_injective)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_finite
+  map_subtype_map_bar map_subtype_injective)
 
 section Embed
 

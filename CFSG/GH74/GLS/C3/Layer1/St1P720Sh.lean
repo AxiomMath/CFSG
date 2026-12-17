@@ -71,12 +71,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Lifted.Outer14
 public import CFSG.GH74.GLS.IVK.Lifted.Rnormal4
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L284
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Prop41
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
@@ -98,7 +96,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
 public import CFSG.LocalAnalysis.Asc75.Conj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingEscape
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Map
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Step
@@ -122,7 +119,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -135,7 +131,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -144,7 +139,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -155,16 +149,19 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Defs
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.Th.Max3.Core
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import Certificates.Certificate3953
 public import Certificates.Certificate5007
-public import Certificates.Certificate5022
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
+public import Certificates.Data.CFSGNative.Filter.TitsElem
+import CFSG.Mathlib.Order.Monotone.Basic
 
 public section
 
@@ -176,39 +173,6 @@ open CFSG.Open (ordA)
 
 section Utilities
 
-theorem isSubnormal_eq_top_or_le_center {Q : Type*} [Group Q] (hq : IsQuasisimple Q)
-    {H : Subgroup Q} (hH : H.IsSubnormal) : H = ⊤ ∨ H ≤ center Q := by
-  induction hH with
-  | top => exact Or.inl rfl
-  | step H K hle hK hN ih =>
-    rcases ih with rfl | hKc
-    · have hHn : H.Normal := by
-        refine ⟨fun n hn g => ?_⟩
-        have := (Subgroup.normal_subgroupOf_iff (H := H) (K := ⊤) hle).1 hN n g hn (Subgroup.mem_top g)
-        exact this
-      exact CFSG.LocalCores.quasisimple_normal_subgroups hq hHn
-    · exact Or.inr (hle.trans hKc)
-
-theorem quasisimple_pPrimeCore_eq_bot {Q : Type} [Group Q] [Finite Q] (hq : IsQuasisimple Q)
-    (hZ : IsPGroup 2 ↥(center Q)) : pPrimeCore 2 Q = ⊥ := by
-  have hn : (pPrimeCore 2 Q).Normal := inferInstance
-  have hodd : Odd (Nat.card (pPrimeCore 2 Q)) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hn with h | h
-  · exfalso
-    have h1 : Nat.card (pPrimeCore 2 Q) = Nat.card Q := by rw [h]; exact Subgroup.card_top
-    have h2 := even_card_of_quasisimple hq
-    rw [← h1] at h2
-    exact (Nat.not_even_iff_odd.mpr hodd) h2
-  · have hP : IsPGroup 2 ↥(pPrimeCore 2 Q) :=
-      hZ.of_injective (Subgroup.inclusion h) (Subgroup.inclusion_injective h)
-    ext x
-    simp only [Subgroup.mem_bot]
-    constructor
-    · intro hx
-      have := eq_one_of_isPGroup_two_of_odd hP hodd ⟨x, hx⟩
-      exact congrArg Subtype.val this
-    · rintro rfl; exact Subgroup.one_mem _
-
 end Utilities
 
 section BadLemmas
@@ -216,13 +180,9 @@ section BadLemmas
 abbrev Bad (S : Type) [Group S] : Prop :=
   HasL2Model S (fun q => Odd q ∧ ¬ IsFM9 q) ∨ Nonempty (S ≃* alternatingGroup (Fin 7))
 
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem ordA_one_not_prime {q : ℕ} (hq : Odd q) : ¬ (ordA 1 q).Prime := by
   obtain ⟨k, rfl⟩ := hq
-  rw [ordA_one_odd]
+  rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
   intro hp
   have h2 : 2 ∣ 2 * k * (k + 1) * (2 * k + 1) := ⟨k * (k + 1) * (2 * k + 1), by ring⟩
   have h := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2
@@ -268,7 +228,7 @@ theorem Bad.card_ne {S : Type} [Group S] (h : Bad S) : Nat.card S ≠ 60 ∧ Nat
   rcases h with ⟨p, f, hp, hf, ⟨hodd, hfm⟩, hL⟩ | ⟨⟨e⟩⟩
   · rw [card_of_lieModel_PSL (n := 2) (by norm_num) hL]
     obtain ⟨k, hk⟩ := hodd
-    rw [hk, ordA_one_odd]
+    rw [hk, ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
     constructor
     · intro h60
       have hk3 : k ≤ 3 := by
@@ -290,22 +250,9 @@ theorem Bad.card_ne {S : Type} [Group S] (h : Bad S) : Nat.card S ≠ 60 ∧ Nat
     exact ⟨by norm_num, by norm_num⟩
 
 
-theorem ordA_one_strictMono : StrictMono (fun k : ℕ => 2 * k * (k + 1) * (2 * k + 1)) := by
-  apply strictMono_nat_of_lt_succ
-  intro n
-  show 2 * n * (n + 1) * (2 * n + 1) < 2 * (n + 1) * (n + 1 + 1) * (2 * (n + 1) + 1)
-  nlinarith [Nat.zero_le n, sq_nonneg n]
-
-theorem ordA_one_inj {q q' : ℕ} (hq : Odd q) (hq' : Odd q') (h : ordA 1 q = ordA 1 q') : q = q' := by
-  obtain ⟨k, rfl⟩ := hq
-  obtain ⟨k', rfl⟩ := hq'
-  rw [ordA_one_odd, ordA_one_odd] at h
-  have := ordA_one_strictMono.injective h
-  omega
-
 theorem ordA_one_ne_2520 {q : ℕ} (hq : Odd q) : ordA 1 q ≠ 2520 := by
   obtain ⟨k, rfl⟩ := hq
-  rw [ordA_one_odd]
+  rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
   intro h
   have hk : k ≤ 10 := by
     by_contra hk
@@ -315,7 +262,7 @@ theorem ordA_one_ne_2520 {q : ℕ} (hq : Odd q) : ordA 1 q ≠ 2520 := by
 
 theorem ordA_one_ne_20160 {q : ℕ} (hq : Odd q) : ordA 1 q ≠ 20160 := by
   obtain ⟨k, rfl⟩ := hq
-  rw [ordA_one_odd]
+  rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
   intro h
   have hk : k ≤ 20 := by
     by_contra hk
@@ -369,7 +316,7 @@ theorem false_of_central
   let eT : ↥(L ⊓ centralizer ({s} : Set Z)) ≃* ↥L := MulEquiv.subgroupCongr hT
   have hqT : IsQuasisimple ↥(L ⊓ centralizer ({s} : Set Z)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eT.symm hL.1
-  rcases isSubnormal_eq_top_or_le_center hqT hM with hMtop | hMc
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hqT hM with hMtop | hMc
   ·
     let eM : ↥M ≃* ↥(L ⊓ centralizer ({s} : Set Z)) :=
       (MulEquiv.subgroupCongr hMtop).trans Subgroup.topEquiv
@@ -393,7 +340,7 @@ theorem false_of_central
     rcases hBL with ⟨p', f', hp', hf', ⟨hodd', hnfm⟩, hL2'⟩ | ⟨⟨e⟩⟩
     · have hcardL' : Nat.card ↥L = ordA 1 (p' ^ f') :=
         card_of_lieModel_PSL (n := 2) (by norm_num) hL2'
-      have := ordA_one_inj hodd hodd' (hcardL.symm.trans hcardL')
+      have := ComponentClassification.GSThmB.Catalog7Std.Om8.eq_of_ordA_one_eq_odd hodd hodd' (hcardL.symm.trans hcardL')
       exact hnfm (this ▸ hfm)
     · rw [Nat.card_congr e.toEquiv, card_alt7] at hcardL
       exact ordA_one_ne_2520 hodd hcardL.symm
@@ -520,17 +467,17 @@ theorem false_of_shapes7_noncentral
     refine eq_bot_iff.2 fun w hw => ?_
     rw [Subgroup.mem_bot]
     have hwT : w ∈ L ⊓ centralizer ({s} : Set Z) :=
-      TwoThin.pPrimeCoreOf_le (L ⊓ centralizer ({s} : Set Z)) hw
+      Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (L ⊓ centralizer ({s} : Set Z)) hw
     have hwL : w ∈ L := hwT.1
     have hwY : w ∈ L ⊔ zpowers s := hLY hwL
     have hWle : pPrimeCoreOf 2 (L ⊓ centralizer ({s} : Set Z)) ≤ L ⊔ zpowers s :=
-      (TwoThin.pPrimeCoreOf_le _).trans (inf_le_left.trans hLY)
+      (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _).trans (inf_le_left.trans hLY)
     have hWC : (pPrimeCoreOf 2 (L ⊓ centralizer ({s} : Set Z))).subgroupOf (L ⊔ zpowers s) ≤
         centralizer ({v} : Set ↥(L ⊔ zpowers s)) := by
       intro x hx
       have hx1 : (x : Z) ∈ pPrimeCoreOf 2 (L ⊓ centralizer ({s} : Set Z)) :=
         Subgroup.mem_subgroupOf.mp hx
-      have hx2 : (x : Z) ∈ centralizer ({s} : Set Z) := (TwoThin.pPrimeCoreOf_le _ hx1).2
+      have hx2 : (x : Z) ∈ centralizer ({s} : Set Z) := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hx1).2
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hx2)
     have hWn : ∀ c ∈ centralizer ({v} : Set ↥(L ⊔ zpowers s)),
@@ -579,7 +526,7 @@ theorem false_of_shapes7_noncentral
     have hWodd : Odd (Nat.card
         ↥((pPrimeCoreOf 2 (L ⊓ centralizer ({s} : Set Z))).subgroupOf (L ⊔ zpowers s))) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWle).toEquiv]
-      exact TwoThin.card_pPrimeCoreOf_odd _
+      exact Stage2.Signalizer.L52Two.odd_card_O _
     have hwO : (⟨w, hwY⟩ : ↥(L ⊔ zpowers s)) ∈ involutionOddCore v :=
       le_involutionOddCore_of_normalized hWC hWn hWodd (Subgroup.mem_subgroupOf.mpr hw)
     have hwcen : (⟨w, hwL⟩ : ↥L) ∈ center ↥L := by
@@ -588,12 +535,12 @@ theorem false_of_shapes7_noncentral
       have := hcent _ hwO ⟨g, hLY g.2⟩ (Subgroup.mem_subgroupOf.mpr g.2)
       exact Subtype.ext (congrArg Subtype.val this).symm
     have hodd : Odd (orderOf w) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) (Subgroup.orderOf_dvd_natCard _ hw)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _) (Subgroup.orderOf_dvd_natCard _ hw)
     obtain ⟨n, hn⟩ := hZ2L ⟨⟨w, hwL⟩, hwcen⟩
     have hwn : w ^ (2 ^ n) = 1 := by
       have := congrArg (fun y : ↥(center ↥L) => (((y : ↥L)) : Z)) hn
       simpa using this
-    exact eq_one_of_pow_two_pow hodd hwn
+    exact Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hodd hwn
   have hOT : pPrimeCore 2 ↥(L ⊓ centralizer ({s} : Set Z)) = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).1 hW
   have hOM : pPrimeCore 2 ↥M = ⊥ := by
@@ -650,7 +597,7 @@ theorem false_of_c2g
   · rcases c2Shape_of_inC2 hG hF hL hL4 with ⟨hz, hsimple⟩ | h2m | h2s
     · rcases hsimple with ⟨p, f, hp, -, hfm, hL2⟩ | h28 | h33 | hU | hSz | hM11
       · exact false_of_fm9_noncentral
-          ⟨p, f, hp, (Generic.stated_of_lieModel_PSL hL2).1.2.1, hfm, hL2⟩ hss hsN hcen M hbad
+          ⟨p, f, hp, (Generic.BProg.B2.T4.T4OutCore.stated_PSL hL2).1.2.1, hfm, hL2⟩ hss hsN hcen M hbad
       · exact false_of_shapes7_noncentral hLB hP hL (Or.inl ⟨hz, Or.inl h28⟩) hss hsN hcen M hM hbad
       · exact false_of_shapes7_noncentral hLB hP hL
           (Or.inl ⟨hz, Or.inr (Or.inl h33)⟩) hss hsN hcen M hM hbad

@@ -53,7 +53,7 @@ public theorem subgroupCentralizerIn_eq_left_of_card_eq_sec9
   let Csub : Subgroup H := (subgroupCentralizerIn H S).subgroupOf H
   have hCsub_card : Nat.card Csub = Nat.card H := by
     simpa [Csub] using
-      (natCard_subgroupOf_eq (subgroupCentralizerIn H S) H inf_le_left).trans hcard
+      (rankThree_card_subgroupOf_eq (subgroupCentralizerIn H S) H inf_le_left).trans hcard
   have hCsub_top : Csub = ⊤ :=
     (Subgroup.card_eq_iff_eq_top (H := Csub)).1 hCsub_card
   apply le_antisymm
@@ -99,8 +99,8 @@ private theorem frobeniusActionData_nat_card_eq_mul_sec9
     exact isComplement'_of_disjoint_sup_eq_top_of_normal
       (U.subgroupOf UE) (E.subgroupOf UE) hdisjSub hsupTop
   have hmul := hcompSub.card_mul_card
-  simpa [natCard_subgroupOf_eq U UE hcomp.1,
-    natCard_subgroupOf_eq E UE hcomp.2.1] using hmul.symm
+  simpa [rankThree_card_subgroupOf_eq U UE hcomp.1,
+    rankThree_card_subgroupOf_eq E UE hcomp.2.1] using hmul.symm
 
 private theorem subgroupCentralizerIn_conjBy_nat_card_eq_of_mem_normalizer_sec9
     {G : Type u} [Group G] [Finite G]
@@ -169,7 +169,7 @@ private theorem fixedPointSubgroup_card_eq_subgroupCentralizerIn_sec9
         Nat.card ((subgroupCentralizerIn H R).subgroupOf H) := by
           rw [hfix]
     _ = Nat.card (subgroupCentralizerIn H R) := by
-          exact natCard_subgroupOf_eq (subgroupCentralizerIn H R) H inf_le_left
+          exact rankThree_card_subgroupOf_eq (subgroupCentralizerIn H R) H inf_le_left
 
 
 private noncomputable def theorem_9_1_fixedPoint_conjugate_complement_product_sec9
@@ -224,18 +224,6 @@ private theorem theorem_9_1_fixedPoint_conjugate_complement_product_eq_action_pr
   dsimp [theorem_9_1_fixedPoint_conjugate_complement_product_sec9,
     theorem_9_1_fixedPoint_conjugate_action_product_sec9]
 
-
-private theorem section12ComplementIn_conj_complement_le_sec9
-    {G : Type u} [Group G]
-    (UE U E : Subgroup G) :
-    section12ComplementIn UE U E →
-      ∀ u : U, E.conjBy (u : G) ≤ UE := by
-  intro hcomp u x hx
-  rw [Subgroup.conjBy, Subgroup.mem_map] at hx
-  rcases hx with ⟨e, heE, hxe⟩
-  rw [← hxe]
-  exact UE.mul_mem (UE.mul_mem (hcomp.1 u.property) (hcomp.2.1 heE))
-    (UE.inv_mem (hcomp.1 u.property))
 
 
 public theorem theorem_9_1_ofElementaryAbelianAction_irreducible_of_minimal_invariant_sec9
@@ -321,7 +309,7 @@ private theorem theorem_9_1_wielandt_fixedPoint_product_identity_action_source_b
     (hEcompat : ∀ (u : U) (e : E.conjBy (u : G)) (m : M),
       letI : MulDistribMulAction (↥(E.conjBy (u : G))) M := hEact u
       e • m =
-        (⟨(e : G), section12ComplementIn_conj_complement_le_sec9 UE U E hcomp u e.2⟩ :
+        (⟨(e : G), Wielandt.section12ComplementIn_conj_complement_le UE U E hcomp u e.2⟩ :
           UE) • m) :
     letI : Fintype U := Fintype.ofFinite U
     Nat.card (fixedPointSubgroup (↥UE) M) ^ Nat.card UE *
@@ -371,7 +359,7 @@ private theorem theorem_9_1_wielandt_fixedPoint_product_identity_source_bridge_s
   have hEcompat : ∀ (u : U) (e : E.conjBy (u : G)) (h : H),
       letI : MulDistribMulAction (↥(E.conjBy (u : G))) H := hEact u
       e • h =
-        (⟨(e : G), section12ComplementIn_conj_complement_le_sec9 UE U E hcomp u e.2⟩ :
+        (⟨(e : G), Wielandt.section12ComplementIn_conj_complement_le UE U E hcomp u e.2⟩ :
           UE) • h := by
     intro u e h
     ext

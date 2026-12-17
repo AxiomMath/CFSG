@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2E6
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6GraphMain
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -114,7 +116,7 @@ theorem e6GraphNoPSL2_holds
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   have hKodd : Odd (Nat.card K) := by
     rw [hK]
     exact (hp.eq_two_or_odd'.resolve_left hp2).pow
@@ -141,7 +143,7 @@ theorem noPSL2Odd_odd_field
     (hL : IsComponent L) : NoPSL2Odd L := by
   obtain ⟨E⟩ := odd_field_component_equiv hp hp2 he hKe δ hδ hαg hα Ψ hL
   have hk := card_fixSubfield_of_sq_pow hp he hKe δ hδ
-  have h3 := three_le_pow_of_odd_prime hp hp2 he
+  have h3 := three_le_prime_pow hp hp2 he
   have hadm : StatedLieAdmissible t 0 p e := by
     rcases htτ with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact ⟨hp, he, rfl, h3⟩
@@ -259,7 +261,7 @@ theorem noPSL2Odd_of_E6_involution
     {α : MulAut J} (hα : orderOf α = 2) {Kc : Subgroup (fixedSubgroup α)} (hKc : IsComponent Kc) :
     NoPSL2Odd Kc := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LieType.Chevalley.nonempty_mulEquiv_adjointGroup .E6
-    ((GH74.chevalleyExceptionalModel_of_lieModel (t := .E6) (by decide) hm).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (τ := .E6) (by decide) hm).2 :
       UntwistedChevalleyModel J .E6 (p ^ f))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα

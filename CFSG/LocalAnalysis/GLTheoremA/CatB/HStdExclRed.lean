@@ -12,6 +12,8 @@ public import CFSG.GroupTheory.PerfectLeSupCenter
 public import CFSG.GroupTheory.PerfectCoverProduct
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TStdCovDiag
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -26,20 +28,6 @@ theorem exclQuot_of_noSmall {S : Type} [Group S] (h : NoSmall S) : ExclQuot S :=
   intro α hα hα1 I hI hsmall
   exact (h α hα hα1 I hI hsmall).elim
 
-private theorem card_of_catalogIs_isA6 {S : Type} [Group S] [Finite S]
-    (h : catalogIs S S10.isA6) : Nat.card S = 360 := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | alternating n hn =>
-    simp only [S10.isA6] at hi
-    subst hi
-    rw [CFSG.LocalAnalysis.GLTheoremA.CatDistinct.card_alternating_of_iso
-      (n := 6) (by norm_num : 5 ≤ 6) e]
-    norm_num [Nat.factorial]
-  | cyclic _ _ => exact hi.elim
-  | sporadic _ => exact hi.elim
-  | lie _ => exact hi.elim
-
 private theorem three_dvd_card_of_smallType {X : Type} [Group X] [Finite X] {K : Subgroup X}
     (h : SmallType 3 K) : 3 ∣ Nat.card ↥K := by
   have hPS : Nat.card (PSimple 3 K) ∣ Nat.card ↥K :=
@@ -48,25 +36,8 @@ private theorem three_dvd_card_of_smallType {X : Type} [Group X] [Finite X] {K :
   rcases h with hU | hA
   · rw [U48.card_of_isU4two hU] at hPS
     exact (by norm_num : (3 : ℕ) ∣ 25920).trans hPS
-  · rw [card_of_catalogIs_isA6 hA] at hPS
+  · rw [I91T.card_isA6 hA] at hPS
     exact (by norm_num : (3 : ℕ) ∣ 360).trans hPS
-
-private theorem exists_mul_ne_of_isQuasisimple {G : Type*} [Group G]
-    (h : CFSG.Open.IsQuasisimple G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hcomm : IsMulCommutative G := isMulCommutative_iff.mpr hcon
-  have hbot : commutator G = ⊥ := (commutator_eq_bot_iff G).2 hcomm
-  rw [h.1] at hbot
-  have h1 : ∀ x : G, x = 1 := fun x => by
-    have hx : x ∈ (⊤ : Subgroup G) := Subgroup.mem_top x
-    rw [hbot] at hx
-    exact Subgroup.mem_bot.1 hx
-  have : Subsingleton G := ⟨fun a b => by rw [h1 a, h1 b]⟩
-  have : Nontrivial (G ⧸ Subgroup.center G) := h.2.toNontrivial
-  have : Subsingleton (G ⧸ Subgroup.center G) :=
-    (QuotientGroup.mk'_surjective (Subgroup.center G)).subsingleton
-  exact not_subsingleton _ ‹Subsingleton (G ⧸ Subgroup.center G)›
 
 theorem center_eq_bot_of_exclQuot {X : Type} [Group X] [Finite X] {L K : Subgroup X} {d : X}
     (hL : CFSG.Open.IsQuasisimple ↥L) {S : Type} [Group S] (e : ↥L ⧸ Subgroup.center ↥L ≃* S)
@@ -191,7 +162,7 @@ theorem center_eq_bot_of_exclQuot {X : Type} [Group X] [Finite X] {L K : Subgrou
     have h := hJsub.map e.toMonoidHom
     have hfix : fixSubgroup α = (fixSubgroup γbar).map e.toMonoidHom := by
       change fixSubgroup (MulAut.congr e γbar) = _
-      exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e γbar
+      exact GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e γbar
     rw [hfix]
     exact h
   have hIqs : CFSG.Open.IsQuasisimple ↥I := by
@@ -202,7 +173,7 @@ theorem center_eq_bot_of_exclQuot {X : Type} [Group X] [Finite X] {L K : Subgrou
     rcases hKs with hU | hA
     · rw [U48.card_of_isU4two hU]
       norm_num
-    · rw [card_of_catalogIs_isA6 hA]
+    · rw [I91T.card_isA6 hA]
       norm_num
   have hne : GLAPPrimeCore 3 ↥K ≠ ⊤ := hstd_ne_top_of_one_lt hKcard
   obtain ⟨eKps⟩ := hstd_pSimple_equiv_center hK.2.2 hne
@@ -235,14 +206,14 @@ theorem center_eq_bot_of_exclQuot {X : Type} [Group X] [Finite X] {L K : Subgrou
     · left
       rw [hcardI, U48.card_of_isU4two hU]
     · right
-      rw [hcardI, card_of_catalogIs_isA6 hA]
+      rw [hcardI, I91T.card_isA6 hA]
   obtain ⟨hZI, H, hIH, hHsimple, hHtriv⟩ := hS α hα3 hα1 I hIcomp hSmallOrd
   have : IsSimpleGroup ↥H := hHsimple
   let Lbar : Subgroup (Q ⧸ Z) := H.map e.symm.toMonoidHom
   let P : Subgroup Q := Lbar.comap π
   let M : Subgroup Q := ⁅P, P⁆
   have hHnc : ∃ a b : ↥H, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isQuasisimple hIqs
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hIqs
     refine ⟨⟨a, hIH a.2⟩, ⟨b, hIH b.2⟩, ?_⟩
     intro h
     apply hab

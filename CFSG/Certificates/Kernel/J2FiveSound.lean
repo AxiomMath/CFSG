@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.J2Five
 public import CFSG.Certificates.Kernel.YoshQ.TabNSound
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Init.Prelude
 
 public section
 
@@ -14,21 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KC.YoshQ CFSG.KS.PF Subgroup
 
 @[expose] def PRep (x : ℕ) (X : Equiv.Perm (Fin 315)) : Prop :=
   ∀ q (hq : q < 315), ap x q = (X ⟨q, hq⟩ : ℕ)
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eq (c : Bool) : Bool.rec (motive := fun _ => Bool) true false c = !c := by
-  cases c <;> rfl
-
-theorem bIf_true_eq (c b : Bool) : Bool.rec (motive := fun _ => Bool) b true c = (c || b) := by
-  cases c <;> rfl
-
-theorem nIf_eq (c : Bool) (a b : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) b a c = if c = true then a else b := by
-  cases c <;> rfl
 
 theorem prep_pm {x y : ℕ} {X Y : Equiv.Perm (Fin 315)} (hx : PRep x X) (hy : PRep y Y) :
     PRep (pm x y) (X * Y) := by
@@ -99,7 +85,7 @@ theorem letOK_iff (m : ℕ) (w : List ℕ) : letOK m w = true ↔ ∀ a ∈ w, a
   induction w with
   | nil => simp [letOK]
   | cons a w ih =>
-    have e : letOK m (a :: w) = (Nat.blt a m && letOK m w) := bAnd_eq _ _
+    have e : letOK m (a :: w) = (Nat.blt a m && letOK m w) := KC.C690.gcBA _ _
     rw [e, Bool.and_eq_true, ih, Nat.blt_eq]
     simp
 
@@ -214,7 +200,7 @@ theorem conjGo_spec {G Gi : List ℕ} {x : ℕ} {pts : List ℕ} {m : ℕ} :
     have e : conjGo G Gi x pts m ((k, w) :: R) lo =
         bAnd(Nat.ble lo k, bAnd(letOK m w, bAnd(Nat.beq (keysN G Gi x pts w) k,
           conjGo G Gi x pts m R (k + 1)))) := rfl
-    rw [e, bAnd_eq, bAnd_eq, bAnd_eq] at h
+    rw [e, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA] at h
     simp only [Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq] at h
     obtain ⟨h1, h2, h3, h4⟩ := h
     obtain ⟨ih1, ih2⟩ := conjGo_spec R (k + 1) h4
@@ -276,7 +262,7 @@ theorem keyGo_spec {S pts : List ℕ} {m : ℕ} :
     have e : keyGo S pts m (w :: W) lo = bAnd(letOK m w,
         strictB (keyX (wordN S w) pts) fun k => bAnd(Nat.ble lo k, keyGo S pts m W (k + 1))) :=
       rfl
-    rw [e, bAnd_eq, strictB_eq', bAnd_eq] at h
+    rw [e, KC.C690.gcBA, CFSG.KS.PF.strictB_eqP, KC.C690.gcBA] at h
     simp only [Bool.and_eq_true, Nat.ble_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
     obtain ⟨ih1, ih2⟩ := keyGo_spec W _ h3
@@ -298,7 +284,7 @@ theorem grpOK_sound {S pts : List ℕ} {W C : List (List ℕ)} {i₀ : ℕ}
       wordP σ (W.getD i₀ []) = 1 := by
   classical
   unfold grpOK at h
-  rw [bAnd_eq, bAnd_eq, bAnd_eq] at h
+  rw [KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA] at h
   simp only [Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨hk, hi0, he, hcl⟩ := h
   rw [lenN_eq] at hk
@@ -321,9 +307,9 @@ theorem grpOK_sound {S pts : List ℕ} {W C : List (List ℕ)} {i₀ : ℕ}
   have hcl' : ∀ i < W.length, ∀ j < S.length, ∃ q < W.length, x q = x i * σ j := by
     intro i hi j hj
     have h1 := hcl i hi
-    rw [strictB_eq'] at h1
+    rw [CFSG.KS.PF.strictB_eqP] at h1
     have h2 := CFSG.KS.allN_spec h1 j (by rw [lenN_eq]; exact hj)
-    rw [strictB_eq', bAnd_eq] at h2
+    rw [CFSG.KS.PF.strictB_eqP, KC.C690.gcBA] at h2
     simp only [Bool.and_eq_true, Nat.blt_eq] at h2
     obtain ⟨hq, he⟩ := h2
     refine ⟨_, hq, ((prep_eq (prep_pm (hrep i hi) (hS j hj)) (hrep _ hq)).1 he).symm⟩
@@ -398,8 +384,8 @@ theorem kleinOK_sound {x u : ℕ} {X U : Equiv.Perm (Fin 315)} (hx : PRep x X) (
       U * (X * U * X⁻¹) = X * U * X⁻¹ * U ∧ X * (X * U * X⁻¹) * X⁻¹ = U * (X * U * X⁻¹) ∧
       X * U * X⁻¹ ≠ U := by
   unfold kleinOK at h
-  rw [strictB_eq', strictB_eq'] at h
-  simp only [bAnd_eq, bIf_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  simp only [KC.C690.gcBA, KC.TitsDSound.bNotD, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h1, h2, -, h3, h4, h5⟩ := h
   have hX2 := prep_pm hx hx
   have hX3 : X ^ 3 = 1 := by
@@ -431,7 +417,7 @@ theorem conjTo_sound {G : List ℕ} {σ : ℕ → Equiv.Perm (Fin 315)}
     (∀ b ∈ r.2, b < 3) ∧
       (wordP σ r.2)⁻¹ * X * wordP σ r.2 = if r.1 = 0 then A else Cc := by
   unfold conjTo at h
-  rw [bAnd_eq, strictB_eq', nIf_eq] at h
+  rw [KC.C690.gcBA, CFSG.KS.PF.strictB_eqP, nIf_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   have hw := (letOK_iff _ _).1 h1
@@ -448,42 +434,6 @@ theorem conjTo_sound {G : List ℕ} {σ : ℕ → Equiv.Perm (Fin 315)}
 section Groups
 
 variable {Γ : Type*} [Group Γ]
-
-theorem card_cent_le (K : Subgroup Γ) [Finite K] {x : Γ} {m : ℕ}
-    (hm : m ≤ Nat.card {y | ∃ k ∈ K, y = k⁻¹ * x * k}) :
-    Nat.card ↥(K ⊓ centralizer {x}) * m ≤ Nat.card K := by
-  set S := {y | ∃ k ∈ K, y = k⁻¹ * x * k}
-  have hS : ∀ y : S, ∃ k : K, (y : Γ) = (k : Γ)⁻¹ * x * k := fun y => by
-    obtain ⟨k, hk, e⟩ := y.2
-    exact ⟨⟨k, hk⟩, e⟩
-  choose kf hkf using hS
-  let F : ↥(K ⊓ centralizer {x}) × S → K := fun cy =>
-    ⟨cy.1 * kf cy.2, K.mul_mem (mem_inf.1 cy.1.2).1 (kf cy.2).2⟩
-  have hF : Function.Injective F := by
-    rintro ⟨c, y⟩ ⟨c', y'⟩ e
-    have e' : (c : Γ) * kf y = c' * kf y' := congrArg Subtype.val e
-    have hc : x * c = c * x := (mem_centralizer_singleton_iff.1 (mem_inf.1 c.2).2).symm
-    have hc' : x * c' = c' * x := (mem_centralizer_singleton_iff.1 (mem_inf.1 c'.2).2).symm
-    have conj : ∀ (d : Γ) (k : Γ), x * d = d * x → (d * k)⁻¹ * x * (d * k) = k⁻¹ * x * k := by
-      intro d k hd
-      rw [mul_inv_rev, mul_assoc, mul_assoc, ← mul_assoc x, hd]
-      group
-    have hy : y = y' := by
-      apply Subtype.ext
-      calc (y : Γ) = (kf y : Γ)⁻¹ * x * kf y := hkf y
-        _ = ((c : Γ) * kf y)⁻¹ * x * ((c : Γ) * kf y) := (conj c _ hc).symm
-        _ = ((c' : Γ) * kf y')⁻¹ * x * ((c' : Γ) * kf y') := by rw [e']
-        _ = (kf y' : Γ)⁻¹ * x * kf y' := conj c' _ hc'
-        _ = y' := (hkf y').symm
-    subst hy
-    have : (c : Γ) = c' := mul_right_cancel e'
-    rw [Subtype.ext this]
-  have hfin : Finite (↥(K ⊓ centralizer {x}) × S) := Finite.of_injective F hF
-  have := Nat.card_le_card_of_injective F hF
-  rw [Nat.card_prod] at this
-  calc Nat.card ↥(K ⊓ centralizer {x}) * m ≤ Nat.card ↥(K ⊓ centralizer {x}) * Nat.card S :=
-        Nat.mul_le_mul_left _ hm
-    _ ≤ _ := this
 
 theorem exists_conj_mem [Finite Γ] {p k m : ℕ} (hp : p.Prime) {Q H : Subgroup Γ} (hHQ : H ≤ Q)
     (hH : Nat.card H = p ^ k) (hQ : Nat.card Q = p ^ k * m) (hpm : ¬ p ∣ m) {x : Γ}

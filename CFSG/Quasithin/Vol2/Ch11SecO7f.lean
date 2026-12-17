@@ -57,7 +57,7 @@ theorem not_list701Excl_of {Y : Type} [Group Y] {N : ℕ} (hY : Nat.card Y = N)
       norm_num
     · rw [Nat.card_congr e.toEquiv] at hY
       by_cases hm2 : 2 ≤ m
-      · obtain ⟨c, hc0, hc1⟩ := C10KH.exists_ne_zero_ne_one (K := K) (by
+      · obtain ⟨c, hc0, hc1⟩ := KGNat.exists_ne_zero_ne_one (K := K) (by
           rw [hK]
           calc 2 < 2 ^ 2 := by norm_num
             _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2)

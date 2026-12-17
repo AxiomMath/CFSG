@@ -82,12 +82,12 @@ theorem input14624FourRank_proof : Input14624FourRank := by
   have hXN : F8.Uγ (VZ T M) (mcOf T) (g : G) ≤ Subgroup.normalizer (K : Set G) := hXH.trans hKn
   set X := F8.Uγ (VZ T M) (mcOf T) (g : G) with hX
   have hXab : IsElemAbelian 2 X := by
-    rw [isElemAbelian_iff]
+    rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     constructor
     · intro x hx y hy
       have hx' := B6.mem_conjSub.mp hx
       have hy' := B6.mem_conjSub.mp hy
-      have hc := isElemAbelian_comm hUab hx' hy'
+      have hc := StandardType.a8nr_comm_of_mem hUab hx' hy'
       calc x * y = (g : G) * ((g : G)⁻¹ * x * (g : G) * ((g : G)⁻¹ * y * (g : G))) * (g : G)⁻¹ := by
             group
         _ = (g : G) * ((g : G)⁻¹ * y * (g : G) * ((g : G)⁻¹ * x * (g : G))) * (g : G)⁻¹ := by
@@ -106,7 +106,7 @@ theorem input14624FourRank_proof : Input14624FourRank := by
       QuotientGroup.mk (conjAutOn K (x : G) (hXN x.2) k) := fun x k =>
     kbarActHom_mk K (Subgroup.inclusion hXN x) k
   have hcommX : ∀ x y : ↥X, x * y = y * x := fun x y =>
-    Subtype.ext (isElemAbelian_comm hXab x.2 y.2)
+    Subtype.ext (StandardType.a8nr_comm_of_mem hXab x.2 y.2)
   have hsqX : ∀ x : ↥X, x ^ 2 = 1 := fun x =>
     Subtype.ext (by simpa using isElemAbelian_pow_eq_one hXab x.2)
   have hEA : CFSG.IsElementaryAbelian 2 ↥(Φ.range) := by

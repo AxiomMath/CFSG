@@ -105,7 +105,7 @@ theorem A_mem_primeFormUnitary {a b : K} (hb : b = h.bar a) (hbb : h.bar b = a) 
     H⁻¹ * gP * glAut (unitaryBarEquiv h) H ∈
       primeFormUnitary h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
   rw [mem_primeFormUnitary]
-  have e1 := inv_gram_eq h hH
+  have e1 := RankThree.PartOne.KCUnitaryDefining.gram_inv_of_gram h hH
   have e2 : (((H : Matrix (Fin 3) (Fin 3) K).map h.bar).map h.bar)ᵀ * cM b a *
       (H : Matrix (Fin 3) (Fin 3) K).map h.bar = 1 := by
     have := map_barTranspose_mul_mul h (unitaryBarEquiv h) (cM a b) (H : Matrix (Fin 3) (Fin 3) K)
@@ -163,7 +163,7 @@ theorem exists_model (hf : 2 ≤ f) {ℓ : ℕ} (hℓ : ℓ.Prime) (hord : order
   have hgG := gG_mem_gramSU (h := h) h2 hb hbb
   refine ⟨H⁻¹ * gP * glAut (unitaryBarEquiv h) H, H⁻¹ * gG h2 a b * H,
     A_mem_primeFormUnitary hb hbb hH, ?_, ?_, ?_, ?_, ?_⟩
-  · have := conj_mem_gramSU_of_gram h (inv_gram_eq h hH) hgG
+  · have := RankThree.PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h (RankThree.PartOne.KCUnitaryDefining.gram_inv_of_gram h hH) hgG
     rw [inv_inv] at this
     exact this
   · rw [map_mul, map_mul, map_inv, glAut_bar_glAut_bar, glAut_gP]

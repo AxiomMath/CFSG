@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
 public import Certificates.Data.CF67Check
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -11,22 +12,6 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Na
   CFSG.Sporadic.Schreier CFSG.Certificates Certificates.CF67
 
 variable {n : ℕ}
-
-theorem exists_of_mem_right_forall₂' {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {b : β}, b ∈ l₂ → ∃ a ∈ l₁, R a b
-  | _, _, .nil, b, hb => by simp at hb
-  | _, _, .cons hab hr, b, hb => by
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨a, ha, h⟩ := exists_of_mem_right_forall₂' hr hb
-      exact ⟨a, List.mem_cons_of_mem _ ha, h⟩
-
-theorem tblEq_eq_iff_cf67 {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n S g)
-  (hT : Rep n T h) :
-    tblEq n S T = true ↔ g = h :=
-  ⟨fun e => rep_unique hS (rep_of_tblEq hT e), by
-    rintro rfl
-    exact tblEq_iff.2 fun i hi => (hS i hi).trans (hT i hi).symm⟩
 
 theorem rep_powT (hn : n < 2 ^ 32) {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g) :
     ∀ k : ℕ, Rep n (cf67PowT n T k) (g ^ k)
@@ -43,7 +28,7 @@ theorem forall₂_commAllT (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) {Tss : Lis
   have hcomm : ∀ {x : Table} {xg : Equiv.Perm (Fin n)} {c : Table} {cg : Equiv.Perm (Fin n)},
       Rep n x xg → Rep n c cg → (commT n x c = true ↔ xg * cg = cg * xg) := by
     intro x xg c cg hx hc
-    exact tblEq_eq_iff_cf67 (Rep.compT hx hc) (Rep.compT hc hx)
+    exact KS.Tbl.tblEq_iff_eq (Rep.compT hx hc) (Rep.compT hc hx)
   have h := filterProducts_spec
     (P := fun h : Equiv.Perm (Fin n) => a * h = h * a ∧ b * h = h * b)
     (f := fun T => commT n aT T && commT n bT T)
@@ -82,7 +67,7 @@ theorem cf67_data (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier
     have := (powFixW_iff perm_faithful (List.Forall₂.cons hbRep List.Forall₂.nil) r).1 hpb
     simpa using this
   have hab : aG * bG = bG * aG := eq_of_commT haRep hbRep hcom
-  have ha1 : aG ≠ 1 := fun h1 => hna' ((tblEq_eq_iff_cf67 haRep (Rep.idT hn)).2 h1)
+  have ha1 : aG ≠ 1 := fun h1 => hna' ((KS.Tbl.tblEq_iff_eq haRep (Rep.idT hn)).2 h1)
   have hb1 : bG ∉ Subgroup.zpowers aG := by
     intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
@@ -97,7 +82,7 @@ theorem cf67_data (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier
       rw [hord] at e1
       rw [← e1, ← hm, zpow_natCast]
     have heq : tblEq n (toTable bG) (cf67PowT n (toTable aG) m) = true :=
-      (tblEq_eq_iff_cf67 hbRep (rep_powT hn haRep m)).2 (hk.symm.trans hkm)
+      (KS.Tbl.tblEq_iff_eq hbRep (rep_powT hn haRep m)).2 (hk.symm.trans hkm)
     have hh := hbn m (List.mem_range.2 hmr)
     rw [heq] at hh
     exact absurd hh (by simp)
@@ -118,7 +103,7 @@ theorem cf67_data (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier
       refine ⟨g.2, ?_, ?_⟩
       · exact (congrArg Subtype.val hga).symm
       · exact (congrArg Subtype.val hgb).symm
-    obtain ⟨T, hT, hTg⟩ := exists_of_mem_right_forall₂'
+    obtain ⟨T, hT, hTg⟩ := exists_mem_of_forall₂
       (forall₂_commAllT hn Q rfl haRep hbRep) hgmem
     have hpow := (powFixW_iff perm_faithful (List.Forall₂.cons hTg List.Forall₂.nil) (r ^ 2)).1
       (hall T hT)

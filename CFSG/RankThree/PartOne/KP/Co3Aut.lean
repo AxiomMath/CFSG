@@ -15,18 +15,6 @@ namespace CFSG.RankThree.PartOne
 open CFSG.Sporadic.Schreier.Co3 CFSG.Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
-theorem inner_eq_top_of_allInner {G : Type*} [Group G]
-    (h : ∀ α : MulAut G, ∃ g : G, α = MulAut.conj g) : inner G = ⊤ := by
-  rw [CFSG.ComponentClassification.OuterAutomorphisms.inner, MonoidHom.range_eq_top]
-  intro α
-  obtain ⟨g, hg⟩ := h α
-  exact ⟨g, hg.symm⟩
-
-theorem card_outer_eq_one_of_allInner {G : Type*} [Group G]
-    (h : ∀ α : MulAut G, ∃ g : G, α = MulAut.conj g) : Nat.card (Outer G) = 1 := by
-  show (inner G).index = 1
-  rw [inner_eq_top_of_allInner h, Subgroup.index_top]
-
 @[expose] noncomputable def subgroupOfEquiv {G : Type*} [Group G] {K H : Subgroup G}
     (S : Subgroup K) (h : H.subgroupOf K = S) (hle : H ≤ K) : S ≃* H :=
   (MulEquiv.subgroupCongr h.symm).trans (Subgroup.subgroupOfEquivOfLe hle)
@@ -39,12 +27,6 @@ theorem mem_subgroupOf_of_eq {G : Type*} [Group G] {K H : Subgroup G} {x : K} {y
     (hxy : (x : G) = y) (hy : y ∈ H) : x ∈ H.subgroupOf K := by
   rw [Subgroup.mem_subgroupOf, hxy]
   exact hy
-
-theorem co3TtM1_val :
-    ((co3TtM1 : co3M1) : Equiv.Perm (Fin 276)) = co3Tt := rfl
-
-theorem co3ZM1_val :
-    ((co3ZM1 : co3M1) : Equiv.Perm (Fin 276)) = co3Z := rfl
 
 theorem co3P_allInner : ∀ α : MulAut co3P, ∃ g : co3P, α = MulAut.conj g := by
   have hzt : co3ZP * co3TtP = co3TtP * co3ZP := by
@@ -65,7 +47,7 @@ theorem co3P_allInner : ∀ α : MulAut co3P, ∃ g : co3P, α = MulAut.conj g :
     subgroupOfEquiv _ co3M_subgroupOf_eq co3M_le_P
   let eM1 : Subgroup.centralizer ({co3TtP} : Set co3P) ≃* co3M1 :=
     subgroupOfEquiv _ co3M1_subgroupOf_eq co3M1_le_P
-  have hMall := allInner_of_mulEquiv eM co3M_allInner
+  have hMall := ComponentClassification.BMCase.inner_of_equiv eM co3M_allInner
   have htM1 : co3TtP ∈ Subgroup.centralizer ({co3TtP} : Set co3P) :=
     Subgroup.mem_centralizer_singleton_iff.2 rfl
   have heM1t : eM1 ⟨co3TtP, htM1⟩ = co3TtM1 :=
@@ -184,9 +166,9 @@ theorem CTUC_Co3_all_automorphisms_inner :
       ∀ (G : Type u) [Group G], Nonempty (G ≃* NativeSporadic.Co3) →
         ∀ α : MulAut G, ∃ g : G, α = MulAut.conj g := by
   have h1 : ∀ α : MulAut NativeSporadic.Co3, ∃ g : NativeSporadic.Co3, α = MulAut.conj g := by
-    have := allInner_of_mulEquiv (G := NativeSporadic.Co3) (H := co3P) co3PermEquiv co3P_allInner
+    have := ComponentClassification.BMCase.inner_of_equiv (T := NativeSporadic.Co3) (S := co3P) co3PermEquiv co3P_allInner
     exact this
-  exact ⟨co3P_allInner, h1, inner_eq_top_of_allInner h1, card_outer_eq_one_of_allInner h1,
-    fun G _ ⟨e⟩ => allInner_of_mulEquiv (G := G) (H := NativeSporadic.Co3) e h1⟩
+  exact ⟨co3P_allInner, h1, Sporadic.FischerOddCore.inner_eq_top_of h1, LargeExtraspecial.S12Insp4.card_outer_eq_one h1,
+    fun G _ ⟨e⟩ => ComponentClassification.BMCase.inner_of_equiv (T := G) (S := NativeSporadic.Co3) e h1⟩
 
 end CFSG.RankThree.PartOne

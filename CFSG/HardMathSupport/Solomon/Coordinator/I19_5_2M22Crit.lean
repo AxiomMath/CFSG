@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_5_2Crit
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,16 +14,10 @@ open CFSG.Open CFSG.Sporadic.Schreier CFSG.ComponentClassification.OuterAutomorp
 
 variable {M : Type*} [Group M]
 
-theorem conj_apply_eq_mul_conj_mul_inv {G : Type*} [Group G] (α : MulAut G) (k : G) :
-    MulAut.conj (α k) = α * MulAut.conj k * α⁻¹ := by
-  ext h
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
-
 theorem m22crit_apply_eq_of_commute_conj (N : Subgroup M) (hcenter : Subgroup.center N = ⊥)
     (α : MulAut N) (k : N) (h : α * MulAut.conj k = MulAut.conj k * α) : α k = k := by
   apply conj_injective_of_center N hcenter
-  rw [conj_apply_eq_mul_conj_mul_inv, h, mul_inv_cancel_right]
+  rw [conj_apply_eq, h, mul_inv_cancel_right]
 
 section OneOuter
 

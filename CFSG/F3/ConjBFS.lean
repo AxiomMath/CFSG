@@ -6,19 +6,15 @@ import CFSG.F3.Spec
 import CFSG.Sporadic.Th.TableSpec
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 public import Mathlib.Data.Nat.Notation
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
 namespace CFSG.F3.Native.BfsSpec
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.KC.F3Bfs CFSG.KC.Enum CFSG.KS.SporSch.LyLoop
-
-theorem eq_of_beqV {a b : V} (h : a.beq b = true) : a = b := by
-  obtain ⟨p, m⟩ := a
-  obtain ⟨p', m'⟩ := b
-  obtain ⟨h1, h2⟩ := V.beq_iff.1 h
-  simp only at h1 h2
-  rw [h1, h2]
 
 theorem eq_of_eqM {d : ℕ} {X Y : Array V} (h : eqM d X Y = true) : X = Y := by
   unfold eqM at h
@@ -30,15 +26,6 @@ theorem eq_of_eqM {d : ℕ} {X Y : Array V} (h : eqM d X Y = true) : X = Y := by
   have hb : X[i]!.beq Y[i]! = true := hall ⟨i, hi⟩ (List.mem_finRange _)
   have e := eq_of_beqV hb
   rwa [getElem!_pos X i hi1, getElem!_pos Y i hi2] at e
-
-theorem get!_push_lt' {α : Type} [Inhabited α] (xs : Array α) (x : α) {i : ℕ}
-    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by rw [Array.size_push]; omega), getElem!_pos xs i h,
-    Array.getElem_push_lt h]
-
-theorem get!_push_eq' {α : Type} [Inhabited α] (xs : Array α) (x : α) :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by rw [Array.size_push]; omega), Array.getElem_push_eq]
 
 theorem ofNat_ap (t : Table) (p : ℕ) : UInt32.ofNat (ap t p) = t[p]! := by
   unfold ap
@@ -86,18 +73,18 @@ theorem cnt_succ (fa fb fp fl : ℕ → ℕ) (h : ℕ) :
   rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
 theorem bfsHit_zero (fp fl : ℕ → ℕ) (h l x : ℕ) : bfsHit fp fl h l x 0 = 0 := by
-  simp [bfsHit, nIf_eqP]
+  simp [bfsHit, nIf_eq]
 
 theorem bfsHit_spec {fp fl : ℕ → ℕ} {h l x n : ℕ} (hne : bfsHit fp fl h l x n ≠ 0) :
     (x < n ∧ bfsHit fp fl h l x n = n) ∨
       (x = n ∧ fp n = h ∧ fl n = l ∧ bfsHit fp fl h l x n = n + 1) := by
   revert hne
-  simp only [bfsHit, nIf_eqP, Nat.beq_eq, Nat.blt_eq]
+  simp only [bfsHit, nIf_eq, Nat.beq_eq, Nat.blt_eq]
   split_ifs <;> omega
 
 theorem bfsStep_eq (fa fb fp fl : ℕ → ℕ) (h n : ℕ) : bfsStep fa fb fp fl h n =
     if h < n then bfsHit fp fl h 2 (fb h) (bfsHit fp fl h 1 (fa h) n) else 0 := by
-  simp only [bfsStep, nIf_eqP, strictN_eqP, Nat.blt_eq]
+  simp only [bfsStep, nIf_eq, strictN_eqP, Nat.blt_eq]
 
 theorem bfsStep_zero (fa fb fp fl : ℕ → ℕ) (h : ℕ) : bfsStep fa fb fp fl h 0 = 0 := by
   rw [bfsStep_eq, ite_eq_right (Nat.not_lt_zero h)]
@@ -115,9 +102,9 @@ theorem tinv_push {T a : Table} {h : ℕ} (H : TInv T a h) {v : UInt32} (hv : T[
     TInv T (a.push v) (h + 1) := by
   refine ⟨by rw [Array.size_push, H.1], fun i hi => ?_⟩
   rcases Nat.lt_or_ge i h with h1 | h1
-  · rw [get!_push_lt' _ _ (by rw [H.1]; exact h1), H.2 i h1]
+  · rw [get!_push_lt _ _ (by rw [H.1]; exact h1), H.2 i h1]
   · have e : i = a.size := by rw [H.1]; omega
-    rw [e, get!_push_eq', ← hv, H.1]
+    rw [e, get!_push_eq, ← hv, H.1]
 
 theorem kinv_found {O : COrbit} {n : ℕ} {keys : Array (Array V)}
     {index : Std.HashMap (Array (ℕ × ℕ)) ℕ} {par lab : Table} (H : KInv O n keys index par lab)
@@ -150,9 +137,9 @@ theorem kinv_new {O : COrbit} {n : ℕ} {keys : Array (Array V)}
   refine ⟨by rw [Array.size_push, hs], fun i hi => ?_, fun i hi => ?_, fun Z i hZ => ?_,
     by rw [Array.size_push, hps], fun i hi => ?_, by rw [Array.size_push, hls], fun i hi => ?_⟩
   · rcases Nat.lt_or_ge i n with h1 | h1
-    · rw [get!_push_lt' _ _ (by rw [hs]; exact h1), hk i h1]
+    · rw [get!_push_lt _ _ (by rw [hs]; exact h1), hk i h1]
     · have e : i = keys.size := by rw [hs]; omega
-      rw [e, get!_push_eq', hs]
+      rw [e, get!_push_eq, hs]
   · rw [Std.HashMap.getElem?_insert]
     rcases Nat.lt_or_ge i n with h1 | h1
     · rw [hne i h1]
@@ -168,13 +155,13 @@ theorem kinv_new {O : COrbit} {n : ℕ} {keys : Array (Array V)}
     · have := hi2 Z i hZ
       exact ⟨by omega, this.2⟩
   · rcases Nat.lt_or_ge i n with h1 | h1
-    · rw [get!_push_lt' _ _ (by rw [hps]; exact h1), hpk i h1]
+    · rw [get!_push_lt _ _ (by rw [hps]; exact h1), hpk i h1]
     · have e : i = par.size := by rw [hps]; omega
-      rw [e, get!_push_eq', hps, hp]
+      rw [e, get!_push_eq, hps, hp]
   · rcases Nat.lt_or_ge i n with h1 | h1
-    · rw [get!_push_lt' _ _ (by rw [hls]; exact h1), hlk i h1]
+    · rw [get!_push_lt _ _ (by rw [hls]; exact h1), hlk i h1]
     · have e : i = lab.size := by rw [hls]; omega
-      rw [e, get!_push_eq', hls, hl]
+      rw [e, get!_push_eq, hls, hl]
 
 theorem conjBFS_eq_of {d cap c : ℕ} {A Ai B Bi : Array V} {O : COrbit} {fa fb fp fl : ℕ → ℕ}
     (hok : conjOrbitOK d A Ai B Bi O c = true) (hcap : O.keys.size ≤ cap)
@@ -202,7 +189,7 @@ theorem conjBFS_eq_of {d cap c : ℕ} {A Ai B Bi : Array V} {O : COrbit} {fa fb 
     intro i hi j hj e
     rw [← (hk i hi).1, ← (hk j hj).1, e]
   have hA0 : O.keys[0]! = A := eq_of_eqM hroot
-  simp only [bfsOrderOK, bAnd_eqP, Bool.and_eq_true, Nat.beq_eq] at hbfs
+  simp only [bfsOrderOK, KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hbfs
   obtain ⟨hp0, hl0, hfold⟩ := hbfs
   have hCN : cnt fa fb fp fl O.keys.size = O.keys.size := by
     rw [foldUp_eqP] at hfold

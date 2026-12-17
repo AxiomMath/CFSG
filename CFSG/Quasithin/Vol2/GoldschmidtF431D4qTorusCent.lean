@@ -10,9 +10,6 @@ open CFSG.GH74.BNPair
 
 variable {X : Type*} [Group X]
 
-theorem intList_nodup (i j : ℤ) : (intList i j).Nodup :=
-  List.Nodup.map (fun a b h => by simpa using h) List.nodup_range
-
 theorem exists_fun_of_mem_chainProd (A : ℤ → Subgroup X) :
     ∀ l : List ℤ, l.Nodup → ∀ x ∈ chainProd A l,
       ∃ f : ℤ → X, (∀ k ∈ l, f k ∈ A k) ∧ (l.map f).prod = x
@@ -48,7 +45,7 @@ theorem centralizer_U_trivial {n : ℕ} (D : RankTwoSystem X n) {h : X} (hh : h 
   have hy' : y ∈ chainProd D.root (intList 1 n) := by
     rw [← D.roots.carrier_eq]
     exact hy
-  obtain ⟨g, hg, hprod⟩ := exists_fun_of_mem_chainProd D.root _ (intList_nodup 1 n) y hy'
+  obtain ⟨g, hg, hprod⟩ := exists_fun_of_mem_chainProd D.root _ (GH74.BNPair.intList_nodup 1 n) y hy'
   have hrange : ∀ k ∈ intList 1 n, 1 ≤ k ∧ k ≤ n := fun k hk => mem_intList_iff.1 hk
   have hinv : ∀ k ∈ intList 1 n, h * g k * h⁻¹ ∈ D.root k := fun k hk =>
     D.roots.invariant k ⟨by have := (hrange k hk).1; omega, by have := hrange k hk; omega⟩ h hh

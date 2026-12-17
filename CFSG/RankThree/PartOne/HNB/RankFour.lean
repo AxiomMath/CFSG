@@ -4,6 +4,7 @@ import CFSG.RankThree.PartOne.S11c.PSU3InPSL2
 import CFSG.RankThree.GroupTheory.SteinbergBMVanishingFullPerfectSupplement
 public import CFSG.RankThree.PartOne.HNB.KComponent
 public import CFSG.RankThree.PartOne.S10.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_elementaryAbelian_order_25 {K : Type} [Group K] [Finite K]
       _ = (x * y) * y⁻¹ * x⁻¹ := by rw [hxy]
       _ = 1 := by group
   have hcomm : Subgroup.zpowers x ≤ Subgroup.centralizer (Subgroup.zpowers z : Set K) :=
-    zpowers_le_centralizer_zpowers hxz
+    zpowers_le_centralizer hxz
   refine ⟨Subgroup.zpowers x ⊔ Subgroup.zpowers z, ?_, ?_⟩
   · exact SteinbergBM.isElementaryAbelian_sup_of_le_centralizer
       (IsElementaryAbelian.zpowers_of_pow_eq_one hx5) (IsElementaryAbelian.zpowers_of_pow_eq_one hz5)

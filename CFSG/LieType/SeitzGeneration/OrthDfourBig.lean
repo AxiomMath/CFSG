@@ -81,9 +81,9 @@ theorem closure_eq_top_of_selfdual_D4 (hQ : (polarBilin Q).Nondegenerate)
     obtain ⟨d, -, -, -, -, -, hroot, -⟩ := hx₁.selfDualModel hodd hh₁ hne₁ hself₁
     exact selfDual_of_dvd hx hh (hx₁.dvd_card_pow_add_one hp hh₁ hne₁ hroot)
   have hStL : ∀ s ∈ lineSpace L, x s ∈ lineSpace L := fun s hs => by
-    rw [hxa]; exact lineSpace_stable hK.comm L a hs
+    rw [hxa]; exact RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L a hs
   have hStN : ∀ s ∈ lineSpace N, x s ∈ lineSpace N := fun s hs => by
-    rw [hxa]; exact lineSpace_stable hK.comm N a hs
+    rw [hxa]; exact RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm N a hs
   have hneL : lineSpace L ⊓ primaryComponent x.toLinearMap h ≠ ⊥ := fun h0 => hv0 (by
     have : v ∈ (⊥ : Submodule K V) := h0 ▸ ⟨hvL, hvh⟩
     simpa using this)

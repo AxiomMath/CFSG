@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5GlueA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5Core
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56ClTrans
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Coprime
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -51,19 +54,6 @@ private theorem s16c11_case5_scalHom_injectiveB (K : Type) [Field K] :
     Units.coe_map] at h1
   exact Units.ext (Matrix.scalar_inj.mp h1)
 
-private theorem s16c11_case5_card_scalB (K : Type) [Field K] [Finite K]
-    (hK : Nat.card K = 4) : Nat.card ↥(s16c11C5Scal K) = 3 := by
-  rw [s16c11_case5_scal_eq_rangeB]
-  have hcard : Nat.card ↥((s16c11_case5_scalHomB K).range) = Nat.card Kˣ := by
-    rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective
-      (s16c11_case5_scalHom_injectiveB K), Subgroup.card_top]
-  rw [hcard, Nat.card_units, hK]
-
-private theorem s16c11_case5_congr_symm {M N : Type*} [Group M] [Group N] (φ : M ≃* N) :
-    (MulAut.congr φ).symm = MulAut.congr φ.symm := by
-  ext x
-  rfl
-
 private theorem s16c11_case5_congr_comp {M N : Type*} [Group M] [Group N] (φ : M ≃* N) :
     (MulAut.congr φ).toMonoidHom.comp (MulAut.congr φ.symm).toMonoidHom =
       MonoidHom.id (MulAut N) := by
@@ -71,18 +61,8 @@ private theorem s16c11_case5_congr_comp {M N : Type*} [Group M] [Group N] (φ : 
   intro x
   rw [MonoidHom.comp_apply, MonoidHom.id_apply]
   show (MulAut.congr φ) ((MulAut.congr φ.symm) x) = x
-  rw [← s16c11_case5_congr_symm φ]
+  rw [← EvenSporadicStandard.Co2Std.Exclusion.mulAut_congr_symm φ]
   exact (MulAut.congr φ).apply_symm_apply x
-
-private theorem s16c11_case5_congr_comp' {M N : Type*} [Group M] [Group N] (φ : M ≃* N) :
-    (MulAut.congr φ.symm).toMonoidHom.comp (MulAut.congr φ).toMonoidHom =
-      MonoidHom.id (MulAut M) := by
-  apply MonoidHom.ext
-  intro x
-  rw [MonoidHom.comp_apply, MonoidHom.id_apply]
-  show (MulAut.congr φ.symm) ((MulAut.congr φ) x) = x
-  rw [← s16c11_case5_congr_symm φ]
-  exact (MulAut.congr φ).symm_apply_apply x
 
 private theorem s16c11_case5_sq_eq_one_VM (K : Type) [Field K] [CharP K 2] (x : VM K) :
     x ^ 2 = 1 := by
@@ -110,7 +90,7 @@ theorem s16c11_case5_core_transport {W : Type} [CommGroup W] {K : Type} [Field K
   let f : MulAut W →* MulAut (VM K) := (MulAut.congr β).toMonoidHom
   let g : MulAut (VM K) →* MulAut W := (MulAut.congr β.symm).toMonoidHom
   have hfg : f.comp g = MonoidHom.id (MulAut (VM K)) := s16c11_case5_congr_comp β
-  have hgf : g.comp f = MonoidHom.id (MulAut W) := s16c11_case5_congr_comp' β
+  have hgf : g.comp f = MonoidHom.id (MulAut W) := congr_symm_comp_congr β
   let Z : Subgroup (MulAut (VM K)) := s16c11C5Scal K
   let Zt : Subgroup (MulAut W) := Z.map g
   let Y' : Subgroup (MulAut (VM K)) := Y.map f
@@ -192,7 +172,7 @@ theorem s16c11_case5_core_of_natOmegaPlus {W : Type} [CommGroup W] {Lb Y : Subgr
   let : Field K := hKf
   let : Finite K := hKfin
   have hK : Nat.card K = 4 := hKcard
-  have : CharP K 2 := s16c11_case5_charP hK
+  have : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK
   have : Finite W := Finite.of_equiv (VM K) β.symm
   have hWVM : ∀ x : VM K, x ^ 2 = 1 := fun x => s16c11_case5_sq_eq_one_VM K x
   have hW : ∀ w : W, w ^ 2 = 1 := by
@@ -203,7 +183,7 @@ theorem s16c11_case5_core_of_natOmegaPlus {W : Type} [CommGroup W] {Lb Y : Subgr
   let f : MulAut W →* MulAut (VM K) := (MulAut.congr β).toMonoidHom
   let g : MulAut (VM K) →* MulAut W := (MulAut.congr β.symm).toMonoidHom
   have hfg : f.comp g = MonoidHom.id (MulAut (VM K)) := s16c11_case5_congr_comp β
-  have hgf : g.comp f = MonoidHom.id (MulAut W) := s16c11_case5_congr_comp' β
+  have hgf : g.comp f = MonoidHom.id (MulAut W) := congr_symm_comp_congr β
   let Z : Subgroup (MulAut (VM K)) := s16c11C5Scal K
   let Zt : Subgroup (MulAut W) := Z.map g
   let Y' : Subgroup (MulAut (VM K)) := Y.map f
@@ -236,7 +216,7 @@ theorem s16c11_case5_core_of_natOmegaPlus {W : Type} [CommGroup W] {Lb Y : Subgr
     have hcard : Nat.card ↥Zt = 3 := by
       change Nat.card ↥(Z.map g) = 3
       rw [Subgroup.card_map_of_injective (MulAut.congr β.symm).injective]
-      exact s16c11_case5_card_scalB K hK
+      exact s16c11_case5_card_scal K hK
     rw [hcard]
     norm_num
   have hc : (⨆ A ∈ 𝒮, A) ≤ Subgroup.centralizer (Zt : Set (MulAut W)) := by

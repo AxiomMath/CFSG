@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F4AI
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup
 
 variable {C : Type} [Group C] {g t : C} {P M : Subgroup C} [(zpowers g).Normal]
-
-private lemma zpowers_eq_one_or_self_of_orderOf {G : Type*} [Group G] {u : G}
-    (hu : orderOf u = 2) : ∀ x ∈ zpowers u, x = 1 ∨ x = u := by
-  intro x hx
-  rw [Subgroup.mem_zpowers_iff] at hx
-  obtain ⟨k, rfl⟩ := hx
-  rw [← zpow_mod_orderOf u k, hu, Nat.cast_ofNat]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
 
 omit [(zpowers g).Normal] in
 private lemma zpowers_le_closure_pair : zpowers g ≤ closure ({g, t} : Set C) :=

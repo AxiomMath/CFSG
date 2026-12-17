@@ -214,7 +214,7 @@ theorem exists_indLin_of_lift_exists_indLin
   have hchar :
       (FDRep.lift ρ K hK).character (π g) =
         (FDRep.indLin Q ψQ).character (π g) := by
-    simpa using congrFun (FDRep.char_eq_of_iso eQ) (π g)
+    simpa using congrFun (char_iso eQ) (π g)
   rw [hchar]
   rw [FDRep.char_indLin_eq_char_coindLin]
   rw [FDRep.char_indLin_eq_char_coindLin]

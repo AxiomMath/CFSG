@@ -1,12 +1,12 @@
 module
 
 public import CFSG.Walter.Ree.Bombieri.Stage2Data
-import CFSG.Walter.Ree.Bombieri.Stage2Cert1
-import CFSG.Walter.Ree.Bombieri.Stage2Cert2
-import CFSG.Walter.Ree.Bombieri.Stage2Cert3
-import CFSG.Walter.Ree.Bombieri.Stage2Cert4
-import CFSG.Walter.Ree.Bombieri.Stage2Cert5
 import CFSG.Walter.Ree.Bombieri.Stage2Cert6
+import Certificates.Certificate7006
+import Certificates.Certificate7007
+import Certificates.Certificate7008
+import Certificates.Certificate7009
+import Certificates.Certificate7010
 
 public section
 
@@ -19,11 +19,11 @@ theorem Hs_ne_zero_of_mem
     Elim.Hs e.k e.lam e.neg ≠ 0 := by
   simp only [allBatches, List.mem_append] at he
   rcases he with (((((he | he) | he) | he) | he) | he) | he
-  · exact batch9_1_sound e he
-  · exact batch9_2_sound e he
-  · exact batch9_3_sound e he
-  · exact batch9_4_sound e he
-  · exact batch9_5_sound e he
+  · exact Certificates.certificate7006 e he
+  · exact Certificates.certificate7007 e he
+  · exact Certificates.certificate7008 e he
+  · exact Certificates.certificate7009 e he
+  · exact Certificates.certificate7010 e he
   · exact batch8_sound e he
   · exact batch7_sound e he
 

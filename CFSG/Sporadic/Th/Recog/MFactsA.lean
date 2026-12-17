@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate687003
 public import CFSG.Sporadic.Th.Recog.ConjE8
 public import CFSG.GroupTheory.SuzukiTwoGroupsBasic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,8 +50,8 @@ theorem cycleType_kap_ne_of_mul_self {n : ↥M} (hsq : n * n = 1) :
   have hsqP : (kap n : Equiv.Perm (Fin 9)) * (kap n) = 1 := by
     have h : kap n * kap n = 1 := by rw [← map_mul, hsq, map_one]
     exact congrArg Subtype.val h
-  have hsupp : ((kap n : Equiv.Perm (Fin 9))).support.card + 2 ≤ 9 := by
-    have hsum : ((kap n : Equiv.Perm (Fin 9))).support.card = 4 := by
+  have hsupp : ((kap n : Equiv.Perm (Fin 9))).supportFinset.card + 2 ≤ 9 := by
+    have hsum : ((kap n : Equiv.Perm (Fin 9))).supportFinset.card = 4 := by
       rw [← Equiv.Perm.sum_cycleType ((kap n : Equiv.Perm (Fin 9))), hct]
       norm_num
     omega
@@ -191,7 +192,7 @@ theorem nf_comm_q0_iff (s : ZMod 2) (v : Fin 8 → ZMod 2) :
       have := congrArg (fun t => (nf s v * nf 0 q0Vec)⁻¹ * t) hswap
       simpa [mul_assoc] using this
     rw [hsym] at hz
-    rcases ExtraspecialNF.zmod_two_cases (ExtraspecialNF.bil c v q0Vec) with hb | hb
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ExtraspecialNF.bil c v q0Vec) with hb | hb
     · exact hb
     · rw [hb, ExtraspecialNF.val_one_two, pow_one] at hz
       exact absurd hz z_ne_one

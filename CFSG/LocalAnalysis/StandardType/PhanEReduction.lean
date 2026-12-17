@@ -55,11 +55,11 @@ structure IsSphericalFlip (w₀ : W) (t : C → C) : Prop where
 
 @[expose] def inducedSystem (J : Set ι) (A : Set C) : ChamberSystem J A where
   adj j y z := panelRel cs δ j y z
-  equivalence _ := (Relation.EqvGen.is_equivalence _).comap _
+  equivalence _ := (Relation.EqvGen.equivalence _).comap _
 
 @[expose] def inducedSystemAll (A : Set C) : ChamberSystem ι A where
   adj i y z := panelRel cs δ i y z
-  equivalence _ := (Relation.EqvGen.is_equivalence _).comap _
+  equivalence _ := (Relation.EqvGen.equivalence _).comap _
 
 end Flip
 

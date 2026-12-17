@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35B5E1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem comm_Qv_Lr_le (β : Geo H M) : ⁅Qv β, Lr β⁆ ≤ Qv β := by
   intro q hq x hx
   have hxs : x ∈ stab β := oTwoRes_le _ hx
   have h1 : x * q⁻¹ * x⁻¹ ∈ Qv β :=
-    conj_mem_of_le_normalizer (le_normalizer_pCoreOf 2 (stab β)) hxs ((Qv β).inv_mem hq)
+    conj_mem_of_normalizes (le_normalizer_pCoreOf 2 (stab β)) hxs ((Qv β).inv_mem hq)
   have e : ⁅q, x⁆ = q * (x * q⁻¹ * x⁻¹) := by simp only [commutatorElement_def]; group
   rw [e]
   exact (Qv β).mul_mem hq h1
@@ -36,12 +37,12 @@ theorem condD_of_comm (hC : Ch.Ctx H M S) (h6a : Claim6a H M)
     (hK : ⁅Yg β δ γ, ⁅Qv β, Lr β⁆⁆ ≤ Vn β) :
     ∃ δ'' : Geo H M, δ'' ∈ nbrs l ∧ δ'' ≠ β ∧ δ'' ≠ δ ∧ Vn δ'' ≤ Vn β ⊔ Vn δ := by
   have hS := hC.sit
-  obtain ⟨t, htc, htl⟩ := IsConcreteLE.not_le_iff_exists.mp (h6a β l hcfg.vβ hcfg.l_nbr)
+  obtain ⟨t, htc, htl⟩ := not_le_iff_exists_mem_notMem.mp (h6a β l hcfg.vβ hcfg.l_nbr)
   have htQ : t ∈ Qv β := comm_Qv_Lr_le β htc
   have hlt := hcfg.vl
   have hβl : β ∈ nbrs l := mem_nbrs_symm.mp hcfg.l_nbr
   have htsl : t ∈ stab l := Qv_le_stab hS hcfg.l_nbr htQ
-  have htsβ : t ∈ stab β := Ch.Qv_le_stab' β htQ
+  have htsβ : t ∈ stab β := S29.S29Step5.Qv_le_stab_self β htQ
   have htδ : t ∉ stab δ := fun h =>
     htl (mem_Qv_of_fix_two hS hlt hβl hcfg.δ_nbr hcfg.δ_ne.symm htsl htsβ h)
   let g : ↥(H ⊔ M) := ⟨t, stab_le l htsl⟩

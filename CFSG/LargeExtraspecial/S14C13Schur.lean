@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S14C13Data
 public import CFSG.LargeExtraspecial.S14C13Conj
 public import CFSG.LargeExtraspecial.S2Six
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem mem_Nbar_of_cLin_eq_smul {t : S.O} [NQHyp S g t] (h7 : Concl14_7 S g t) 
     (hz : z ∈ Ct S t) (hne : ∃ n ∈ Nbar S g t, n ∉ zpowers t) {c : ZMod 2}
     (hc : cLin (g := g) hz = c • LinearMap.id) : z ∈ Nbar S g t := by
   have hc1 : c = 1 := by
-    rcases OrthoF2.zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · exfalso
       obtain ⟨n, hn, hnt⟩ := hne
       have h1 := LinearMap.congr_fun hc (nqMk ⟨n, hn⟩)
@@ -56,7 +57,7 @@ theorem mem_Nbar_of_comm_Rbar (hCE : CentralExtInput.{0}) {t : S.O} {c : Config}
   have : NQHyp S g t := nqHyp_of_occurs hCE hSt hocc
   have haQ := hSt.hyp4.conj_mem
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ hSt.mem
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have hne := exists_mem_Nbar_not_mem_zpowers hext htN hSt.ne_one fun y hy =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)).symm
   have hΩc : ∀ m : ℕ, 2 ≤ m → RNOmega S g t (2 * m) →

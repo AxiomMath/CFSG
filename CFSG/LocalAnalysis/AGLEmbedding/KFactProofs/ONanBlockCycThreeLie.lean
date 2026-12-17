@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeSmall
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreePerfect
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -24,7 +25,7 @@ section PSL
 
 theorem hasE9_psl_three_of_even {Y : Type} [Group Y] {f : ℕ}
     (h : StatedClassicalModel Y .PSL 3 2 f) (hf : Even f) : HasE9 Y := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_equiv_projectiveSL h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL h
   have h3 : 3 ∣ Nat.card Kˣ := by
     obtain ⟨k, hk⟩ := hf
     rw [Nat.card_units, hK, hk, ← two_mul, pow_mul]
@@ -81,7 +82,7 @@ end PSL
 
 theorem lieCyclicParabolicThree_of (hG2 : LieCyclicG2) : LieCyclicParabolicThree := by
   intro Y _ _ hY T J hT hNJ hJ hJtop
-  obtain ⟨T', rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', rfl⟩ := Quasithin.wj_sylow_of_top hT
   rcases isClassicalTwoOrG2_cases hY with ⟨t, n, f, ht, h⟩ | hG | hS
   · rcases ht with rfl | rfl | rfl | rfl | rfl
     · exact lieCyclicThree_of_model_psl h T' J hNJ hJ hJtop

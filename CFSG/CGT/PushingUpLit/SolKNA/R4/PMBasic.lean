@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -75,23 +78,10 @@ theorem pmSubgroup_le_normalizer (C : Subgroup G) :
   have h1 := ActsPM.mem (ActsPM.inv hg) hy
   rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at h1
 
-private theorem exists_pow_conj_of_isCyclic {C : Subgroup G} (hC : IsCyclic ↥C) {g : G}
-    (hg : g ∈ Subgroup.normalizer (C : Set G)) : ∃ k : ℤ, ∀ x ∈ C, g * x * g⁻¹ = x ^ k := by
-  obtain ⟨c, hc⟩ := (IsCyclic.exists_generator : ∃ c : ↥C, ∀ x : ↥C, x ∈ Subgroup.zpowers c)
-  have hgc : g * (c : G) * g⁻¹ ∈ C := (Subgroup.mem_normalizer_iff.mp hg (c : G)).mp c.2
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hc ⟨g * (c : G) * g⁻¹, hgc⟩)
-  have hk' : (c : G) ^ k = g * (c : G) * g⁻¹ := by
-    simpa using congrArg Subtype.val hk
-  refine ⟨k, fun x hx => ?_⟩
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (hc ⟨x, hx⟩)
-  have hxm : x = (c : G) ^ m := by
-    simpa using (congrArg Subtype.val hm).symm
-  rw [hxm, ← conj_zpow, ← hk', ← zpow_mul, ← zpow_mul, mul_comm]
-
 theorem commutator_mem_centralizer_of_isCyclic {C : Subgroup G} (hC : IsCyclic ↥C) {g h : G}
     (hg : g ∈ Subgroup.normalizer (C : Set G)) (hh : h ∈ Subgroup.normalizer (C : Set G)) :
     g * h * g⁻¹ * h⁻¹ ∈ Subgroup.centralizer (C : Set G) := by
-  obtain ⟨k, hk⟩ := exists_pow_conj_of_isCyclic hC hg
+  obtain ⟨k, hk⟩ := exists_zpow_of_mem_normalizer hC hg
   have hmem : ∀ {u : G}, u ∈ Subgroup.normalizer (C : Set G) → ∀ x ∈ C, u * x * u⁻¹ ∈ C :=
     fun hu x hx => (Subgroup.mem_normalizer_iff.mp hu x).mp hx
   have comm : ∀ x ∈ C, g * (h * x * h⁻¹) * g⁻¹ = h * (g * x * g⁻¹) * h⁻¹ := by
@@ -186,10 +176,6 @@ private theorem card_of_relIndex_two {S₀ C : Subgroup G} {n : ℕ} (hC : C ≤
   rw [inf_eq_left.mpr hC, hCi, hS] at h
   omega
 
-private theorem natCast_add_self (n : ℕ) : (n : ZMod (2 * n)) + (n : ZMod (2 * n)) = 0 := by
-  rw [← Nat.cast_add, ← two_mul]
-  exact ZMod.natCast_self _
-
 private theorem a_conj_a {n : ℕ} (j k : ZMod (2 * n)) :
     QuaternionGroup.a j * QuaternionGroup.a k * (QuaternionGroup.a j)⁻¹ =
       QuaternionGroup.a k := by
@@ -197,17 +183,6 @@ private theorem a_conj_a {n : ℕ} (j k : ZMod (2 * n)) :
     QuaternionGroup.a_mul_a, QuaternionGroup.a_mul_a]
   congr 1
   ring
-
-private theorem xa_conj_a {n : ℕ} (j k : ZMod (2 * n)) :
-    QuaternionGroup.xa j * QuaternionGroup.a k * (QuaternionGroup.xa j)⁻¹ =
-      (QuaternionGroup.a k : QuaternionGroup n)⁻¹ := by
-  rw [show (QuaternionGroup.xa j : QuaternionGroup n)⁻¹ =
-      QuaternionGroup.xa ((n : ZMod (2 * n)) + j) from rfl,
-    show (QuaternionGroup.a k : QuaternionGroup n)⁻¹ = QuaternionGroup.a (-k) from rfl,
-    QuaternionGroup.xa_mul_a, QuaternionGroup.xa_mul_xa]
-  congr 1
-  rw [show (n : ZMod (2 * n)) + ((n : ZMod (2 * n)) + j) - (j + k) =
-      ((n : ZMod (2 * n)) + (n : ZMod (2 * n))) - k by ring, natCast_add_self, zero_sub]
 
 theorem eq_of_isCyclic_of_relIndex_eq_two {r : ℕ} (hr : 4 ≤ r) {S₀ : Subgroup G}
     (e : ↥S₀ ≃* QuaternionGroup (2 ^ (r - 2))) {C D : Subgroup G} (hC : C ≤ S₀)

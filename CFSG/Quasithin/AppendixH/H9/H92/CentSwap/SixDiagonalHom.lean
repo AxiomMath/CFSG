@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.AppendixH.H9.H92.SixHom
 public import CFSG.Quasithin.AppendixH.H9.H92.CentSwap.DiagonalCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -89,7 +91,7 @@ theorem ker_sixDiagHom : sixDiagHom.ker = G6.natKer 6 := by
       exact Subgroup.mem_zpowers _
   · intro hu
     rw [Subgroup.coe_subtype] at hu
-    rcases mem_zpowers_involution h1 hu with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h1 hu with h | h
     · have : sixToFive (Multiplicative.toAdd (u : G6.PermMod 6)) = 0 :=
         key.mpr (Or.inl (by rw [h]; rfl))
       exact ⟨this, this⟩

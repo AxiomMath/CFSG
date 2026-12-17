@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Stages
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -58,22 +60,6 @@ theorem s0_map_cent {φ : M →* G} (hφ : Function.Injective φ) (y : M) :
     rw [map_mul, map_mul]
     exact h
 
-theorem s0_map_cent_set {φ : M →* G} (hφ : Function.Injective φ) (D : Subgroup M) :
-    (centralizer (D : Set M)).map φ =
-      φ.range ⊓ centralizer ((D.map φ : Subgroup G) : Set G) := by
-  ext z
-  simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_centralizer_iff]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    refine ⟨⟨a, rfl⟩, ?_⟩
-    rintro _ ⟨d, hd, rfl⟩
-    rw [← map_mul, ← map_mul, ha d hd]
-  · rintro ⟨⟨a, rfl⟩, h⟩
-    refine ⟨a, fun d hd => ?_, rfl⟩
-    apply hφ
-    rw [map_mul, map_mul]
-    exact h _ ⟨d, hd, rfl⟩
-
 theorem derivedIn_eq_commutator (A : Subgroup G) : derivedIn A = ⁅A, A⁆ := by
   unfold derivedIn
   rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
@@ -82,11 +68,6 @@ theorem derivedIn_eq_commutator (A : Subgroup G) : derivedIn A = ⁅A, A⁆ := b
 theorem s0_map_derived {φ : M →* G} (A : Subgroup M) :
     (derivedIn A).map φ = derivedIn (A.map φ) := by
   rw [derivedIn_eq_commutator, derivedIn_eq_commutator, Subgroup.map_commutator]
-
-theorem s0_map_disjoint {φ : M →* G} (hφ : Function.Injective φ) {A B : Subgroup M}
-    (h : Disjoint A B) : Disjoint (A.map φ) (B.map φ) := by
-  rw [disjoint_iff] at h ⊢
-  rw [← Subgroup.map_inf_eq A B φ hφ, h, Subgroup.map_bot]
 
 theorem s0_map_disjoint' {φ : M →* G} (hφ : Function.Injective φ) {A B : Subgroup M}
     (h : Disjoint (A.map φ) (B.map φ)) : Disjoint A B := by
@@ -153,7 +134,7 @@ noncomputable def S0D.toPA0 (d : S0D M E z) {φ : M →* G} (hφ : Function.Inje
     rw [← s0_map_cent hφ, d.K₀_y, Subgroup.map_sup, MonoidHom.map_zpowers]
   K₀_disj := by
     rw [← MonoidHom.map_zpowers]
-    exact s0_map_disjoint hφ d.K₀_disj
+    exact disjoint_map_of_injective hφ d.K₀_disj
   u_mem := Subgroup.mem_map_of_mem φ d.u_mem
   u_swap := by
     have h : (Subgroup.equivMapOfInjective d.K₀ φ hφ).symm
@@ -171,12 +152,12 @@ noncomputable def S0D.toPA0 (d : S0D M E z) {φ : M →* G} (hφ : Function.Inje
     rw [← s0_map_cent hφ, d.Abar_comp, Subgroup.map_sup, MonoidHom.map_zpowers]
   Abar_disj := by
     rw [← MonoidHom.map_zpowers]
-    exact s0_map_disjoint hφ d.Abar_disj
+    exact disjoint_map_of_injective hφ d.Abar_disj
   y_J := by
     rw [← s0_map_derived]
     exact Subgroup.mem_map_of_mem φ d.y_J
   C_L_J := by
-    rw [← s0_map_derived, ← s0_map_cent_set hφ, d.C_L_J, MonoidHom.map_zpowers]
+    rw [← s0_map_derived, ← map_centralizer_eq_range_inf hφ, d.C_L_J, MonoidHom.map_zpowers]
   tab_inner := by
     rintro _ ⟨a, ha, rfl⟩ hx2 hx1 hinn
     have hE : ((Subgroup.equivMapOfInjective d.Abar φ hφ).symm.trans d.eAbar)
@@ -307,7 +288,7 @@ noncomputable def S0D.ofPA0 (a : PA0 L t E z) (hEL : E ≤ L) (hzL : z ∈ L) :
       exact a.y_J
     C_L_J := by
       apply Subgroup.map_injective hφ
-      rw [s0_map_cent_set hφ, mapDer, Subgroup.range_subtype, MonoidHom.map_zpowers]
+      rw [map_centralizer_eq_range_inf hφ, mapDer, Subgroup.range_subtype, MonoidHom.map_zpowers]
       exact a.C_L_J
     tab_inner := fun x hx hx2 hx1 hinn => by
       have := a.tab_inner (x : G) hx (congrArg Subtype.val hx2)

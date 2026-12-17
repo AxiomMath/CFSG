@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23SocBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporHS
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuter
-public import Certificates.Certificate22228
+import Certificates.Kernel.HS3850.SmallFacts
+public import Certificates.Data.GrSLitL34FactsCF23SocHSCheck
 
 public section
 
@@ -28,7 +29,7 @@ theorem hsW_pow :
   have h6 : ComponentClassification.PSL3Four.TabRep hsW6 (w ^ 6) := by
     rw [show (6 : ℕ) = 3 + 3 from rfl, pow_add]
     exact h3.comp h3
-  have hc := (Certificates.certificate22228 : hsOrderSixOK = true)
+  have hc := (KD.HS3850.hsOrderSixOK_true : hsOrderSixOK = true)
   simp only [hsOrderSixOK, Bool.and_eq_true, Bool.not_eq_true'] at hc
   obtain ⟨⟨hc6, hc2⟩, hc3⟩ := hc
   have hid := (ComponentClassification.PSL3Four.TabRep.idTab :
@@ -114,8 +115,8 @@ theorem Hyp.false_of_HS
   set L := (J.subgroupOf N).subgroupOf (fixedSubgroup (beta N α)) with hLdef
   have hB := CFSG.LocalCores.isComponent_map_mulEquiv Ψ' h.isComponent_fixed
   have : IsSimpleGroup ↥(commutator ↥outerC) := QuasithinUnique.Id2519.HSAut.commutator_simple'
-  have hBle := QuasithinUnique.Id2519.le_commutator_of_isQuasisimple hB.1
-  have htop := QuasithinUnique.Id2519.isComponent_eq_top_of_isSimpleGroup
+  have hBle := Monster.B.CTIB.commutator_le_of_isQuasisimple hB.1
+  have htop := OutcomeLocal.isComponent_eq_top_of_isSimpleGroup
     (CFSG.LocalCores.component_overgroup hB hBle)
   have hBeq : L.map Ψ'.toMonoidHom = commutator ↥outerC :=
     le_antisymm hBle (Subgroup.subgroupOf_eq_top.mp htop)
@@ -132,8 +133,8 @@ theorem Hyp.false_of_HS
         Subgroup.index_top
       omega
   apply not_statedClassicalModel_commutator_outerC
-  refine CatLeaf.statedClassicalModel_of_lieModel_psl
-    (LieType.CurtisTits.lieModel_of_mulEquiv ?_ h.lie)
+  refine GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL
+    (LieModel.of_mulEquiv ?_ h.lie)
   exact (quotCenterCongr eX).trans
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
 

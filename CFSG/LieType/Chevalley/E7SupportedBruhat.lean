@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.E7SupportedBruhatTorus
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 public noncomputable section
 
@@ -379,3 +380,19 @@ theorem E7_supported_Bruhat_and_exact_native_torus_kernel
   supported_Bruhat_and_exact_native_torus_kernel Tag.E7 K J
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.Chevalley.NativeLevi
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {M : Type} [Field M]
+
+public theorem torusGroup_le_normalizer_subsystemGroup
+    (J : Set (Fin τ.rank)) :
+    torusGroup τ M ≤ Subgroup.normalizer (subsystemGroup τ M J : Set (ModGL τ M)) := by
+  rw [subsystemGroup_eq_rootSpan]
+  exact torusGroup_le_normalizer_rootSpan fun _ hα => hα.1
+
+end CFSG.RankThree.Chevalley.NativeLevi

@@ -24,24 +24,32 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapMB
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46NC
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46NS1
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abAD
-public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abT2e
 public import CFSG.LocalAnalysis.ComponentClassification.KProper
 public import CFSG.LocalAnalysis.ComponentClassification.LabeledBlockPermutation
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.Sporadic.Schreier.J4SFrattini
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
 public import CFSG.Sporadic.Th.Chain
 public import CFSG.Sporadic.ThSchreier.AutCore
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Walter.Defs
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -81,9 +89,6 @@ theorem not_conjTo_of_card (S : KDBase A C) {m : X} {K : Subgroup X} (hK : IsPGr
   rw [h1, KD46.card_T_64 S] at h2
   omega
 
-theorem d8_mul_refl_pow_four : ∀ e : ZMod 8, dbit8 e = 0 → (d8 * aff8 (-1) e) ^ 4 ≠ 1 := by
-  decide
-
 theorem not_conjTo_of_exp4 (S : KDBase A C) {m : X} {K : Subgroup X} (hK : IsPGroup 2 K)
     (hKc : K ≤ centralizer ({m} : Set X)) (hcard : 64 ≤ Nat.card K)
     (hexp : ∀ g ∈ K, g ^ 4 = 1) : ¬ ConjTo t m := by
@@ -109,69 +114,13 @@ theorem not_conjTo_of_exp4 (S : KDBase A C) {m : X} {K : Subgroup X} (hK : IsPGr
   obtain ⟨e, he, hψy⟩ := KD46.ψ_y S
   have h5 := L2K.ψX_pow (A := A) hdy 4
   rw [h4, L2K.ψX_one, L2K.ψX_mul C.d_mem (KD46.y_mem_T S), L2KD.ψX_d C, hψy] at h5
-  exact d8_mul_refl_pow_four e he h5.symm
-
-omit [Finite X] in
-theorem card_le_of_orbit {N : Subgroup X} {x : X} (I : Finset X)
-    (hI : ∀ n ∈ N, n * x * n⁻¹ ∈ I) :
-    Nat.card N ≤ I.card * Nat.card (N ⊓ centralizer ({x} : Set X) : Subgroup X) := by
-  classical
-  set D : Subgroup N := (N ⊓ centralizer ({x} : Set X)).subgroupOf N with hDdef
-  have hD : Nat.card D = Nat.card (N ⊓ centralizer ({x} : Set X) : Subgroup X) :=
-    Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv
-  have hmemD : ∀ a b : N, a⁻¹ * b ∈ D ↔ (a : X) * x * (a : X)⁻¹ = (b : X) * x * (b : X)⁻¹ := by
-    intro a b
-    rw [hDdef, mem_subgroupOf, coe_mul, coe_inv, mem_inf, mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨-, hc⟩
-      have e : (a : X)⁻¹ * b * x * ((a : X)⁻¹ * b)⁻¹ = x := by rw [hc, mul_inv_cancel_right]
-      calc (a : X) * x * (a : X)⁻¹
-          = a * ((a : X)⁻¹ * b * x * ((a : X)⁻¹ * b)⁻¹) * (a : X)⁻¹ := by rw [e]
-        _ = (b : X) * x * (b : X)⁻¹ := by group
-    · intro h
-      refine ⟨mul_mem (inv_mem a.2) b.2, ?_⟩
-      calc (a : X)⁻¹ * b * x = (a : X)⁻¹ * ((b : X) * x * (b : X)⁻¹) * b := by group
-        _ = (a : X)⁻¹ * ((a : X) * x * (a : X)⁻¹) * b := by rw [h]
-        _ = x * ((a : X)⁻¹ * b) := by group
-  let f : N ⧸ D → I := Quotient.lift (fun n : N => ⟨(n : X) * x * (n : X)⁻¹, hI n n.2⟩)
-    (fun a b hab => Subtype.ext ((hmemD a b).mp (QuotientGroup.leftRel_apply.mp hab)))
-  have hf : Function.Injective f := by
-    intro q₁ q₂ h
-    induction q₁ using QuotientGroup.induction_on
-    induction q₂ using QuotientGroup.induction_on
-    rw [QuotientGroup.eq]
-    exact (hmemD _ _).mpr (congrArg Subtype.val h)
-  have h1 : Nat.card (N ⧸ D) ≤ I.card := by
-    have := Nat.card_le_card_of_injective f hf
-    rwa [Nat.card_eq_fintype_card (α := I), Fintype.card_coe] at this
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup D, hD]
-  exact Nat.mul_le_mul_right _ h1
+  exact KD8c.dy_pow_four e he h5.symm
 
 theorem false_of_transfer [IsSimpleGroup X] (hX : ∃ a b : X, a * b ≠ b * a)
     (ht : orderOf t = 2) (P : Sylow 2 X) {M : Subgroup X} (hMP : M ≤ P)
     (hindex : M.relIndex P = 2) (hM : ∀ m ∈ M, ¬ ConjTo t m) : False :=
   KD8ab.false_of_transfer' hX ht P.isPGroup
     (fun _ hR hle => le_antisymm (P.maximal_isPGroup.2 hR hle) hle) hMP hindex hM
-
-theorem exists_mem_normalizer {T Q : Subgroup X} (hQ : IsPGroup 2 Q) (hTQ : T < Q) :
-    ∃ h ∈ Q, h ∉ T ∧ h ∈ normalizer (T : Set X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set I := T.subgroupOf Q with hI
-  have hIne : I ≠ ⊤ := by
-    intro htop
-    apply hTQ.ne
-    refine le_antisymm hTQ.le (fun x hx => ?_)
-    have : (⟨x, hx⟩ : Q) ∈ I := by rw [htop]; trivial
-    exact this
-  have hnil : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : I < normalizer (I : Set Q) :=
-    Group.normalizerCondition_of_isNilpotent I (lt_of_le_of_ne le_top hIne)
-  obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, fun h => hxI h, ?_⟩
-  have hxsub : x ∈ (normalizer (T : Set X)).subgroupOf Q := by
-    rw [subgroupOf_normalizer_eq hTQ.le]
-    exact hxN
-  exact mem_subgroupOf.mp hxsub
 
 theorem card_le_256 {S : KDBase A C} (B : KD8abB.BData S T₁) {g : X} {K : Subgroup X}
     (hK : IsPGroup 2 K)
@@ -191,7 +140,7 @@ theorem card_le_256 {S : KDBase A C} (B : KD8abB.BData S T₁) {g : X} {K : Subg
     rw [hmem, hmem, show g⁻¹ * (g * e * g⁻¹) * g = e by group,
       show g⁻¹ * (x * (g * e * g⁻¹) * x⁻¹) * g = g⁻¹ * x * g * e * (g⁻¹ * x * g)⁻¹ by group] at h1
     exact h1
-  obtain ⟨k, -, hkS⟩ := KD8abB.exists_conj_le_of_max B.G.D₁.S₁_le hK'N B.isPGroup_S₁ hK'
+  obtain ⟨k, -, hkS⟩ := exists_conj_le_of_max B.G.D₁.S₁_le hK'N B.isPGroup_S₁ hK'
     B.G.D₁.S₁_maximal
   have hle : K'.map (MulAut.conj k⁻¹).toMonoidHom ≤ B.G.D₁.S₁ := by
     rintro _ ⟨y, hy, rfl⟩

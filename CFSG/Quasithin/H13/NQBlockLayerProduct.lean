@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQBlockPRankProduct
 public import CFSG.Quasithin.H13.NQBlockSourceRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,11 +21,6 @@ theorem commute_mk_iff {X : Type*} [Group X] {N : Subgroup X} [N.Normal] (x z : 
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem coe_commutatorElement {B : Subgroup G} (x z : ↥B) :
-    ((⁅x, z⁆ : ↥B) : G) = ⁅(x : G), (z : G)⁆ :=
-  map_commutatorElement B.subtype x z
-
 theorem commuting_product_two_core {K Y : Subgroup G} (hKY : K ≤ normalizer (Y : Set G))
     (hYK : Y ≤ normalizer (K : Set G)) (hc : ⁅K, Y⁆ ≤ pCoreOf 2 K ⊓ pCoreOf 2 Y)
     (hsimple : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K))
@@ -32,7 +29,7 @@ theorem commuting_product_two_core {K Y : Subgroup G} (hKY : K ≤ normalizer (Y
       ∃ φ : (↥K ⧸ CFSG.pCore 2 ↥K) × (↥Y ⧸ CFSG.pCore 2 ↥Y) ≃*
           (↥(K ⊔ Y) ⧸ CFSG.pCore 2 ↥(K ⊔ Y)),
         ∀ (k : ↥K) (y : ↥Y), φ ((k : ↥K ⧸ CFSG.pCore 2 ↥K), (y : ↥Y ⧸ CFSG.pCore 2 ↥Y)) =
-          ((⟨k * y, mul_mem (mem_sup_left k.2) (mem_sup_right y.2)⟩ : ↥(K ⊔ Y)) :
+          ((⟨k * y, mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right y.2)⟩ : ↥(K ⊔ Y)) :
             ↥(K ⊔ Y) ⧸ CFSG.pCore 2 ↥(K ⊔ Y)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -54,10 +51,10 @@ theorem commuting_product_two_core {K Y : Subgroup G} (hKY : K ≤ normalizer (Y
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y)
   have hKO : K ⊓ O ≤ pCoreOf 2 K :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun g hg => mem_normalizer_inf (le_normalizer hg) (hBO (hKB hg))) (hO2.to_le inf_le_right)
+      (fun g hg => mem_normalizer_inf_of_mem (le_normalizer hg) (hBO (hKB hg))) (hO2.to_le inf_le_right)
   have hYO : Y ⊓ O ≤ pCoreOf 2 Y :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun g hg => mem_normalizer_inf (le_normalizer hg) (hBO (hYB hg))) (hO2.to_le inf_le_right)
+      (fun g hg => mem_normalizer_inf_of_mem (le_normalizer hg) (hBO (hYB hg))) (hO2.to_le inf_le_right)
   have hcen : ∀ k ∈ K, (∀ k' ∈ K, ⁅k, k'⁆ ∈ pCoreOf 2 K) → k ∈ pCoreOf 2 K := by
     intro k hk hkc
     have := hsimple
@@ -67,9 +64,9 @@ theorem commuting_product_two_core {K Y : Subgroup G} (hKY : K ≤ normalizer (Y
       intro z
       obtain ⟨k', rfl⟩ := QuotientGroup.mk_surjective z
       refine ((commute_mk_iff _ _).mpr ?_).symm
-      rw [mem_pCore_iff_mem_pCoreOf, coe_commutatorElement]
+      rw [szN4_mem_pCore_iff, commutator_coe]
       exact hkc k' k'.2
-    rw [hZ, mem_bot, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h1
+    rw [hZ, mem_bot, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h1
     exact h1
   have key : ∀ k ∈ K, ∀ y ∈ Y, k * y ∈ O → k ∈ pCoreOf 2 K ∧ y ∈ pCoreOf 2 Y := by
     intro k hk y hy ho
@@ -107,16 +104,16 @@ theorem commuting_product_two_core {K Y : Subgroup G} (hKY : K ≤ normalizer (Y
     rw [hBset] at hoB
     obtain ⟨k, hk, y, hy, rfl⟩ := hoB
     obtain ⟨hkQ, hyQ⟩ := key k hk y hy ho
-    exact mul_mem (mem_sup_left hkQ) (mem_sup_right hyQ)
+    exact mul_mem (Subgroup.mem_sup_left hkQ) (Subgroup.mem_sup_right hyQ)
   refine ⟨hOeq, ?_⟩
   have hfK : CFSG.pCore 2 ↥K ≤ (CFSG.pCore 2 ↥B).comap (Subgroup.inclusion hKB) := by
     intro k hk
-    rw [mem_comap, mem_pCore_iff_mem_pCoreOf]
-    exact hQKO ((mem_pCore_iff_mem_pCoreOf k).mp hk)
+    rw [mem_comap, szN4_mem_pCore_iff]
+    exact hQKO ((szN4_mem_pCore_iff k).mp hk)
   have hfY : CFSG.pCore 2 ↥Y ≤ (CFSG.pCore 2 ↥B).comap (Subgroup.inclusion hYB) := by
     intro y hy
-    rw [mem_comap, mem_pCore_iff_mem_pCoreOf]
-    exact hQYO ((mem_pCore_iff_mem_pCoreOf y).mp hy)
+    rw [mem_comap, szN4_mem_pCore_iff]
+    exact hQYO ((szN4_mem_pCore_iff y).mp hy)
   set f := QuotientGroup.map _ _ (Subgroup.inclusion hKB) hfK with hfdef
   set g := QuotientGroup.map _ _ (Subgroup.inclusion hYB) hfY with hgdef
   have hcomm : ∀ a b, Commute (f a) (g b) := by
@@ -124,11 +121,11 @@ theorem commuting_product_two_core {K Y : Subgroup G} (hKY : K ≤ normalizer (Y
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
     refine (commute_mk_iff (Subgroup.inclusion hKB k) (Subgroup.inclusion hYB y)).mpr ?_
-    rw [mem_pCore_iff_mem_pCoreOf, coe_commutatorElement]
+    rw [szN4_mem_pCore_iff, commutator_coe]
     exact hQKO (mem_inf.mp (hc (commutator_mem_commutator k.2 y.2))).1
   set φ₀ := MonoidHom.noncommCoprod f g hcomm with hφ₀def
   have hφ₀ : ∀ (k : ↥K) (y : ↥Y), φ₀ ((k : ↥K ⧸ CFSG.pCore 2 ↥K), (y : ↥Y ⧸ CFSG.pCore 2 ↥Y)) =
-      ((⟨k * y, mul_mem (mem_sup_left k.2) (mem_sup_right y.2)⟩ : ↥B) :
+      ((⟨k * y, mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right y.2)⟩ : ↥B) :
         ↥B ⧸ CFSG.pCore 2 ↥B) := fun _ _ => rfl
   have hsurj : Function.Surjective φ₀ := by
     intro x
@@ -146,14 +143,14 @@ theorem commuting_product_two_core {K Y : Subgroup G} (hKY : K ≤ normalizer (Y
     rintro ⟨a, b⟩ hab
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-    rw [hφ₀, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hab
+    rw [hφ₀, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at hab
     obtain ⟨hkQ, hyQ⟩ := key k k.2 y y.2 hab
     refine Prod.ext ?_ ?_
     · change ((k : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) = 1
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+      rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
       exact hkQ
     · change ((y : ↥Y) : ↥Y ⧸ CFSG.pCore 2 ↥Y) = 1
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+      rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
       exact hyQ
   exact ⟨MulEquiv.ofBijective φ₀ ⟨hinj, hsurj⟩, fun k y => hφ₀ k y⟩
 
@@ -171,6 +168,6 @@ theorem commuting_product_pRank {K Y : Subgroup G} (hKY : K ≤ normalizer (Y : 
   obtain ⟨-, φ, -⟩ := commuting_product_two_core hKY hYK hc hsimple hnab
   rw [← CFSG.GroupTheory.PRankCoprimeQuotient.pRank_quotient_eq_of_not_dvd hp (CFSG.pCore 2 ↥Y)
       (hcop ↥Y), ← CFSG.GroupTheory.PRankCoprimeQuotient.pRank_quotient_eq_of_not_dvd hp
-      (CFSG.pCore 2 ↥(K ⊔ Y)) (hcop ↥(K ⊔ Y)), ← pRank_prod_eq hp, pRank_mulEquiv φ p]
+      (CFSG.pCore 2 ↥(K ⊔ Y)) (hcop ↥(K ⊔ Y)), ← pRank_prod_eq hp, AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport φ p]
 
 end CFSG.Quasithin.H13.NQBlock

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusTenBasic
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotF6Minus
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -65,21 +66,6 @@ theorem card_le_stabPairsBar_of_injective {S : Type*} [Finite S] {d : ℕ}
     · have := congrFun h2 v
       simpa [hv] using this
   exact Nat.card_le_card_of_injective φ hφ
-
-theorem exists_ne_three_fin {m : ℕ} (hm : 4 ≤ m) (i j k : Fin m) :
-    ∃ g : Fin m, i ≠ g ∧ j ≠ g ∧ k ≠ g := by
-  classical
-  have hcard : 0 < ((Finset.univ : Finset (Fin m)) \ {i, j, k}).card := by
-    have h1 := Finset.card_sdiff_add_card_inter (Finset.univ : Finset (Fin m)) {i, j, k}
-    have h2 : ((Finset.univ : Finset (Fin m)) ∩ {i, j, k}).card ≤ 3 := by
-      rw [Finset.univ_inter]
-      exact Finset.card_le_three
-    rw [Finset.card_univ, Fintype.card_fin] at h1
-    omega
-  obtain ⟨g, hg⟩ := Finset.card_pos.1 hcard
-  simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
-    true_and, not_or] at hg
-  exact ⟨g, fun e => hg.1 e.symm, fun e => hg.2.1 e.symm, fun e => hg.2.2 e.symm⟩
 
 theorem card_le_minusStabPairsBar (hn : 5 ≤ n) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     {i j k : Fin (n - 1)} (hik : i ≠ k) (hjk : j ≠ k) :

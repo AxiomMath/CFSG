@@ -105,7 +105,7 @@ theorem odd_centralizes_of_card_four (C : Ctx14332 G T L V V₂ g a D)
     rw [inf_eq_left.mpr C.lt.le, C.card_V1, h4] at this
     omega
   refine conj_eq_of_odd_of_relIndex_two h2 (e := 1) (fun c hc => ?_)
-    ((l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf _) hh)
+    ((l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf_self _) hh)
     (C.H_V1 h hh) hodd
   have := pow_card_eq_one' (G := ↥(fsuV1 T V)) (x := ⟨c, hc⟩)
   rw [C.card_V1] at this

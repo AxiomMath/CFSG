@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.Quasithin.Vol2.Ch3E213MP5F
 public import CFSG.Quasithin.Vol2.Ch3E213MP5H
 public import CFSG.Quasithin.Vol2.E2NineTI2bBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,7 +42,7 @@ theorem model_of_setting_swap {S B E : Subgroup A} {n : ℕ}
     A4.isSylowTwoOf_inf_normal hS le_top (Subgroup.normalizer_eq_top_iff.mpr inferInstance).ge
   obtain ⟨k, _, _, _, θ, hk, hθ, hR, -⟩ :=
     CFSG.QuasithinUnique.Setup.X7a.even_rank_two_residual_linear hPSL
-      (isSylowTwoOf_subgroupOf_top hSK)
+      (isSylowTwoOf_top_subgroupOf hSK)
   have hk' : ∃ m : ℕ, Nat.card k = 2 ^ m := ⟨n, hk⟩
   have hNθ : (Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K)).map
       θ.toMonoidHom = projUpperTriangular 3 k := by
@@ -54,7 +56,7 @@ theorem model_of_setting_swap {S B E : Subgroup A} {n : ℕ}
   have hNP : Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K) ≤ P₀ :=
     calc Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K)
         = ((Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K)).map
-            θ.toMonoidHom).map θ.symm.toMonoidHom := (map_symm_map θ _).symm
+            θ.toMonoidHom).map θ.symm.toMonoidHom := (map_symm_map_mulEquiv θ _).symm
       _ = (projUpperTriangular 3 k).map θ.symm.toMonoidHom := by rw [hNθ]
       _ ≤ P₀ := Subgroup.map_mono (projUpperTriangular_le_projStabilizer 1)
   obtain ⟨hmax, hle⟩ := isMaxParabolic2_of_isCoatom hSK hcov hNP
@@ -67,18 +69,18 @@ theorem model_of_setting_swap {S B E : Subgroup A} {n : ℕ}
   have htU' : (projUnitriangular 3 k).map (conjModel θ t).symm.toMonoidHom =
       projUnitriangular 3 k := by
     conv_lhs => rw [← htU]
-    exact map_symm_map _ _
+    exact map_symm_map_mulEquiv _ _
   have hP' : (projStabilizer (flagSpace 3 k 1)).map (conjModel θ t).symm.toMonoidHom ≠
       projStabilizer (flagSpace 3 k 1) := by
     intro h
     apply hP
-    have h1 := map_map_symm (conjModel θ t) (projStabilizer (flagSpace 3 k 1))
+    have h1 := CFSG.map_symm_map' (conjModel θ t) (projStabilizer (flagSpace 3 k 1))
     rw [h] at h1
     exact h1
   have hswap' := map_pa1_eq_pa2 hk' (conjModel θ t).symm htU' hP'
   refine ⟨k, inferInstance, inferInstance, inferInstance, θ, hk, hθ, hBθ,
     le_pzz_of_core hk' θ hθ hC ⟨t, htS, hP⟩ hES hSE hE2, t, htS, hswap, ?_⟩
-  have h1 := map_map_symm (conjModel θ t) (pa1 k)
+  have h1 := CFSG.map_symm_map' (conjModel θ t) (pa1 k)
   rw [hswap'] at h1
   exact h1
 
@@ -189,9 +191,9 @@ theorem l3Leaf_holds : L3Leaf := by
   have hk2 : ∃ m : ℕ, Nat.card k = 2 ^ m := ⟨n, hk⟩
   have hφi : Function.Injective (emb θ) := emb_injective θ
   have hUφ : (projUnitriangular 3 k).map (emb θ) = Ts ⊓ K := by
-    rw [map_emb, ← hθS, map_symm_map, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
+    rw [map_emb, ← hθS, map_symm_map_mulEquiv, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
   have hBφ : (projUpperTriangular 3 k).map (emb θ) = Ms ⊓ K := by
-    rw [map_emb, ← hθB, map_symm_map, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
+    rw [map_emb, ← hθB, map_symm_map_mulEquiv, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
   have hEφ : Es ≤ (pzz k).map (emb θ) := by rw [map_emb]; exact hEZ
   have hZE : (pzz k).map (emb θ) ≤ Es := by
     obtain ⟨⟨e, he⟩, he1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hEs1

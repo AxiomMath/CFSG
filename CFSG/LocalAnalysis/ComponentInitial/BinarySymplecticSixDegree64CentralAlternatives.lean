@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64MiddleElementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -89,7 +95,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
   have hpt : ∀ t : ZMod 2, ptHom he hb φ hzC hz (Multiplicative.ofAdd (t • OddQuadraticFive.rV,
       (0 : ZMod 2))) = ptB₁ he hb φ hzC hz ^ t.val := by
     intro t
-    rcases zmod_two_eq_zero_or_eq_one t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [zero_smul, Prod.mk_zero_zero, ofAdd_zero, map_one, ZMod.val_zero, pow_zero]
     · rw [one_smul, ZMod.val_one, pow_one]
       rfl
@@ -99,8 +105,8 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
     have hq : OddQuadraticFive.qV (ptQuad e) (((0 : 𝔼), (1 : ZMod 2))) = 1 := by
       simp [OddQuadraticFive.qV]
     rw [hq, mul_one, hpt] at h
-    rcases zmod_two_eq_zero_or_eq_one β with rfl | rfl <;>
-      rcases zmod_two_eq_zero_or_eq_one ε with rfl | rfl
+    rcases zmod2_cases β with rfl | rfl <;>
+      rcases zmod2_cases ε with rfl | rfl
     · rfl
     · rw [ZMod.val_one, pow_one, ZMod.val_zero, pow_zero] at h
       exact absurd h hb₁ne
@@ -160,7 +166,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
     rw [← h2]
     have hsym : b ((τ₁ d).1 : V) ((τ₁ c).1 : V) = b ((τ₁ c).1 : V) ((τ₁ d).1 : V) := by
       rw [← hb.neg_eq ((τ₁ c).1 : V) ((τ₁ d).1 : V)]
-      exact OddQuadraticFive.zmod2_neg _
+      exact neg_zmod2 _
     rw [hsym]
   have hE : Module.finrank (ZMod 2) 𝔼 = 4 := finrank_pairOrth_eq he hb hnd
   have hnd' : (b.restrict 𝔼).Nondegenerate :=
@@ -170,7 +176,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
     subst h0
     have hsq1 : ∀ c ∈ C₁, c ^ 2 = 1 := fun c hc => by
       rw [hsq c hc, zero_mul, zero_smul, Prod.mk_zero_zero, ofAdd_zero, map_one]
-    exact ⟨hsq1, fun c hc d hd => comm_of_sq_eq_one hsq1 hc hd⟩
+    exact ⟨hsq1, fun c hc d hd => ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hsq1 hc hd⟩
   ·
     subst h1
     have hb₁C : ptB₁ he hb φ hzC hz ∈ C₁ := by
@@ -185,7 +191,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
       push Not at hne
       apply hE₂ne
       refine hnd'.1 _ fun w => ?_
-      rcases zmod_two_eq_zero_or_eq_one ((b.restrict 𝔼) (ptE₂ he) w) with h | h
+      rcases zmod2_cases ((b.restrict 𝔼) (ptE₂ he) w) with h | h
       · exact h
       · exact absurd h (hne w)
     refine ⟨le_antisymm hCC ?_, le_antisymm hsq₀ ?_, fun x => ?_, ?_⟩
@@ -207,7 +213,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
         rw [he₀sq, ZMod.val_one, pow_one]
       rw [h]
       exact subset_closure ⟨e₀, he₀C, rfl⟩
-    · rw [mem_map_center_subtype_iff]
+    · rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
       constructor
       · rintro ⟨hxC, hxZ⟩
         refine ⟨hxC, ?_⟩
@@ -220,7 +226,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
             calc x⁻¹ * d⁻¹ * x * d = x⁻¹ * d⁻¹ * (d * x) := by rw [h2]; group
               _ = 1 := by group
           rw [h1, hdv, one_mul] at h
-          rcases zmod_two_eq_zero_or_eq_one (b ((τ₁ x).1 : V) (v : V)) with h3 | h3
+          rcases zmod2_cases (b ((τ₁ x).1 : V) (v : V)) with h3 | h3
           · exact h3
           · exfalso
             rw [h3, one_smul] at h
@@ -232,7 +238,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
           rw [← hx0, ← h]
           group
         rw [h1]
-        rcases zmod_two_eq_zero_or_eq_one (τ₁ x).2 with h2 | h2
+        rcases zmod2_cases (τ₁ x).2 with h2 | h2
         · rw [h2, Prod.mk_zero_zero, Prod.mk_zero_zero, ofAdd_zero, map_one]
           exact one_mem _
         · rw [h2]
@@ -243,7 +249,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
       set Z := (center C₁).map C₁.subtype with hZ
       have hmemZ : ∀ x : G, x ∈ Z ↔ x ∈ C₁ ∧ z⁻¹ * (x⁻¹ * z * x) ∈
           zpowers (ptB₁ he hb φ hzC hz) := fun x => by
-        rw [hZ, mem_map_center_subtype_iff]
+        rw [hZ, Quasithin.SteinbergBQ.mem_map_center_subtype]
         constructor
         · rintro ⟨hxC, hxZ⟩
           refine ⟨hxC, ?_⟩
@@ -256,7 +262,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
               calc x⁻¹ * d⁻¹ * x * d = x⁻¹ * d⁻¹ * (d * x) := by rw [h2]; group
                 _ = 1 := by group
             rw [h1, hdv, one_mul] at h
-            rcases zmod_two_eq_zero_or_eq_one (b ((τ₁ x).1 : V) (v : V)) with h3 | h3
+            rcases zmod2_cases (b ((τ₁ x).1 : V) (v : V)) with h3 | h3
             · exact h3
             · exfalso
               rw [h3, one_smul] at h
@@ -268,7 +274,7 @@ theorem degree64_central_alternatives [Finite G] [FiniteDimensional (ZMod 2) V]
             rw [← hx0, ← h]
             group
           rw [h1]
-          rcases zmod_two_eq_zero_or_eq_one (τ₁ x).2 with h2 | h2
+          rcases zmod2_cases (τ₁ x).2 with h2 | h2
           · rw [h2, Prod.mk_zero_zero, Prod.mk_zero_zero, ofAdd_zero, map_one]
             exact one_mem _
           · rw [h2]

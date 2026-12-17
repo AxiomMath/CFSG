@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,20 +31,6 @@ theorem exists_Z4Data {z : G} {w : ℕ} (h : IsZ4Star z w) :
   obtain ⟨Z, A, h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   exact ⟨Z, A, ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩⟩
 
-theorem mem_zpowers_involution {K : Type*} [Group K] {b y : K} (hb : orderOf b = 2)
-    (hy : y ∈ zpowers b) : y = 1 ∨ y = b := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have hk : b ^ k = b ^ (k % (orderOf b : ℤ)) := (zpow_mod_orderOf b k).symm
-  rw [hb] at hk
-  push_cast at hk
-  rw [hk]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h] <;> simp
-
-theorem comm_of_isCyclic {K : Type*} [Group K] (Z : Subgroup K) [IsCyclic Z] {u v : K}
-    (hu : u ∈ Z) (hv : v ∈ Z) : u * v = v * u := by
-  let : CommGroup Z := IsCyclic.commGroup
-  exact congrArg Subtype.val (mul_comm (⟨u, hu⟩ : Z) ⟨v, hv⟩)
-
 section Basic
 
 variable {z : G} {w : ℕ} {Z A : Subgroup G}
@@ -54,7 +44,7 @@ omit [Finite G] in
 theorem comm_Z (hD : Z4Data z w Z A) {u v : G} (hu : u ∈ Z) (hv : v ∈ Z) :
     u * v = v * u := by
   have := hD.cyc
-  exact comm_of_isCyclic Z hu hv
+  exact comm_of_mem_cyclic Z hu hv
 
 theorem involution_eq (hD : Z4Data z w Z A) (hz : orderOf z = 2) {s : G} (hs : s ∈ Z)
     (hs2 : s ^ 2 = 1) (hs1 : s ≠ 1) : s = z := by
@@ -71,20 +61,9 @@ theorem involution_eq (hD : Z4Data z w Z A) (hz : orderOf z = 2) {s : G} (hs : s
   have heq : zpowers a = zpowers b := by
     rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_zpowers, Nat.card_zpowers, ha, hb]
   have hab : a ∈ zpowers b := heq ▸ mem_zpowers a
-  rcases mem_zpowers_involution hb hab with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hb hab with h | h
   · exact absurd h ha1
   · exact congrArg Subtype.val h
-
-theorem sq_mem_frattini_two {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P) (x : P) :
-    x ^ 2 ∈ frattini P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hP.isNilpotent
-  unfold frattini Order.radical
-  rw [Subgroup.mem_iInf]
-  intro M
-  rw [Subgroup.mem_iInf]
-  intro hM
-  exact Subgroup.sq_mem_of_index_two ((IsPGroup.isCoatom_iff_index_eq_prime hP).mp hM) x
 
 theorem mem_zpowers_of_central (hD : Z4Data z w Z A) (hz : orderOf z = 2) {a : G} (ha : a ∈ A)
     (hac : ∀ b ∈ A, a * b = b * a) : a ∈ zpowers z := by
@@ -117,7 +96,7 @@ theorem mem_zpowers_of_central (hD : Z4Data z w Z A) (hz : orderOf z = 2) {a : G
 
 theorem sq_mem_zpowers_A (hD : Z4Data z w Z A) (hz : orderOf z = 2) {a : G} (ha : a ∈ A) :
     a ^ 2 ∈ zpowers z := by
-  have hfr : (⟨a, ha⟩ : A) ^ 2 ∈ frattini A := sq_mem_frattini_two hD.ext_A.1 _
+  have hfr : (⟨a, ha⟩ : A) ^ 2 ∈ frattini A := LocalAnalysis.GLTheoremA.S2019.Three.sq_mem_frattini hD.ext_A.1 _
   rw [hD.ext_A.2.2.1] at hfr
   have h2A : a ^ 2 ∈ A := A.pow_mem ha 2
   apply mem_zpowers_of_central hD hz h2A
@@ -145,26 +124,6 @@ omit [Finite G] in
 theorem commute_ZA (hD : Z4Data z w Z A) {c a : G} (hc : c ∈ Z) (ha : a ∈ A) :
     Commute c a :=
   (mem_centralizer_iff.mp (hD.comm ha)) c hc
-
-omit [Finite G] in
-theorem comm_mul_left {c a y : G} (hca : Commute c a) (hcy : Commute c y) :
-    ⁅c * a, y⁆ = ⁅a, y⁆ := by
-  have hW : Commute c (a * y * a⁻¹) := ((hca.mul_right hcy).mul_right hca.inv_right)
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc c * a * y * (a⁻¹ * c⁻¹) * y⁻¹ = c * (a * y * a⁻¹) * c⁻¹ * y⁻¹ := by
-        simp only [mul_assoc]
-    _ = (a * y * a⁻¹) * c * c⁻¹ * y⁻¹ := by rw [hW.eq]
-    _ = a * y * a⁻¹ * y⁻¹ := by simp only [mul_assoc, mul_inv_cancel_left]
-
-omit [Finite G] in
-theorem comm_mul_right {c a x : G} (hca : Commute c a) (hcx : Commute c x) :
-    ⁅x, c * a⁆ = ⁅x, a⁆ := by
-  have hW : Commute c (x * a * x⁻¹ * a⁻¹) :=
-    (((hcx.mul_right hca).mul_right hcx.inv_right).mul_right hca.inv_right)
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc x * (c * a) * x⁻¹ * (a⁻¹ * c⁻¹) = c * (x * a * x⁻¹ * a⁻¹) * c⁻¹ := by
-        rw [← mul_assoc x c a, ← hcx.eq]; simp only [mul_assoc]
-    _ = x * a * x⁻¹ * a⁻¹ := by rw [hW.eq]; simp only [mul_assoc, mul_inv_cancel, mul_one]
 
 end Basic
 

@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42STorus
 import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitSmall
 import CFSG.ClassicalGroups.SpecialLinear.ComponentCartanRank
 import CFSG.HardMathSupport.Timmesfeld.Proving.TwoLocalAttain
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -23,9 +25,9 @@ private theorem lieModel_of_tyUnTwo {S : Type} [Group S] {n : ℕ} (h : catalogI
     cases d with
     | twistedA r q =>
       obtain ⟨hr, h2⟩ : r + 1 = n ∧ q.card = 2 := hi
-      obtain ⟨h1, h1'⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+      obtain ⟨h1, h1'⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
         (h2.trans (by norm_num))
-      have hm := lieModel_twistedA' r q hv e
+      have hm := lieModel_twistedA_pp r q hv e
       rwa [h1, h1', hr] at hm
     | _ => exact hi.elim
   | _ => exact hi.elim
@@ -108,7 +110,7 @@ private theorem center_of_cover {L : Type} [Group L] [Finite L] (hL : CFSG.Open.
       ∃ α : StatedSU n (2 ^ 1) K₀ →* L, Function.Injective α) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Group.IsPerfect L := Group.isPerfect_def.2 hL.1
-  have hker := CFSG.LieType.Steinberg.ker_comp_mk' (Subgroup.center L) e
+  have hker := ker_mulEquiv_comp_mk (Subgroup.center L) e
   have hmq : (n, 2 ^ 1) ≠ (3, 2) := fun h => by
     have h1 := congrArg Prod.fst h
     simp only at h1

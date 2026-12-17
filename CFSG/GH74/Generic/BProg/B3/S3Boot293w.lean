@@ -16,19 +16,14 @@ open scoped commutatorElement
 
 namespace S3Boot293w
 
-theorem hasSL2Model_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {P : ℕ → Prop}
-    (h : HasSL2Model X P) : HasSL2Model Y P := by
-  obtain ⟨F, hF, hfin, hP, ⟨e'⟩⟩ := h
-  exact ⟨F, hF, hfin, hP, ⟨e.symm.trans e'⟩⟩
-
 theorem isL2OddW_map_conj {G : Type} [Group G] (g : G) {J : Subgroup G} (h : IsL2OddW J) :
     IsL2OddW (J.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨r, m, hr, hr2, hm, hmod⟩ := h
   obtain ⟨f⟩ := S3Boot293.nonempty_quot_map_conj g J
   refine ⟨r, m, hr, hr2, hm, ?_⟩
   rcases hmod with hL | hS
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv f.symm hL)
-  · exact Or.inr (hasSL2Model_of_mulEquiv f.symm hS)
+  · exact Or.inl (LieModel.of_mulEquiv f.symm hL)
+  · exact Or.inr (Stage2.Final.ModelLUT.hasSL2Model_of_equiv f.symm hS)
 
 theorem type_map_conj {G : Type} [Group G] (g : G) {J : Subgroup G}
     (h : IsA7Bar J ∨ IsL2OddW J) :

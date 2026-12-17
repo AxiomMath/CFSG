@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2Torus
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -21,7 +23,7 @@ theorem oddCoreIn_eq_bot_of_core [Finite T] (hZ : center T = ⊥) {B : Subgroup 
   obtain ⟨h1, h2⟩ := h
   set c : T →* MulAut T := MulAut.conj with hcdef
   set F := fixedSubgroup α with hF
-  have hci : Function.Injective c := conj_injective hZ
+  have hci : Function.Injective c := conj_inj_of_center_bot hZ
   have hcF : ∀ l ∈ F, c l ∈ B ⊓ centralizer ({α} : Set (MulAut T)) := by
     intro l hl
     have hl' : α l = l := hl

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.OddCentralizer
 public import CFSG.GH74.Uniqueness.Bender.Psl2Subgroups
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,16 +24,6 @@ theorem isPGroup_two_of_forall_prime {G : Type*} [Group G] [Finite G]
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' d hdvd
   have h2 := h y (by rw [hy]; exact hd)
   omega
-
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {x : G} {k : ℕ} (hx : x ^ 2 ^ k = 1) :
-    IsPGroup 2 (zpowers x) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
-theorem exists_pow_eq_one_of_isPGroup_zpowers {G : Type*} [Group G] {x : G}
-    (hx : IsPGroup 2 (zpowers x)) : ∃ k : ℕ, x ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hx ⟨x, Subgroup.mem_zpowers x⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem mem_iff_odd_orderOf_of_card_eq {G : Type*} [Group G] (N : Subgroup G)
     (hcard : Nat.card G = 2 * Nat.card N) (hodd : Odd (Nat.card N)) (g : G) :
@@ -171,7 +164,7 @@ theorem bender_J_dihedral
       rw [hcardPSL]
       exact Dvd.dvd.mul_left (hpd.trans (Nat.sub_one_dvd_pow_sub_one (2 ^ m) 2)) _
     obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' p hpJ
-    have hodd : Odd (2 ^ m - 1) := Bender.odd_two_pow_sub_one m (by omega)
+    have hodd : Odd (2 ^ m - 1) := k328dpl2_odd_two_pow_sub_one m (by omega)
     have hp2 : p ≠ 2 := by
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hpd)
@@ -247,7 +240,7 @@ theorem bender_J_frob
     intro s hs
     obtain ⟨k, hk⟩ := S.isPGroup ⟨s, hs⟩
     have hk' : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    refine hmemQ (f s) (hfM s) (isPGroup_zpowers_of_pow_eq_one (k := k) ?_)
+    refine hmemQ (f s) (hfM s) (GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := k) ?_)
     rw [← map_pow, hk', map_one]
   have hU₁odd : Odd U₁.index := by
     have h1 : U₁.index ∣ (S : Subgroup ↥J).index := Subgroup.index_dvd_of_le hSU
@@ -285,7 +278,7 @@ theorem bender_J_frob
     obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup_zpowers hjp
     have hk' : (⟨j, hj⟩ : ↥J) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
     have h1 : f ⟨j, hj⟩ ∈ (Q : Subgroup K) := by
-      refine hmemQ _ (hfM _) (isPGroup_zpowers_of_pow_eq_one (k := k) ?_)
+      refine hmemQ _ (hfM _) (GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := k) ?_)
       rw [← map_pow, hk', map_one]
     exact ⟨⟨j, hj⟩, h1, rfl⟩
   · rintro _ ⟨u, hu, rfl⟩

@@ -4,14 +4,16 @@ public import CFSG.GH74.GLS.IVK.Lifted.FCent
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.GH74.GLS.Stage1.Main
 
 open Subgroup CFSG CFSG.GH74.GLS CFSG.Assembly.LowTwoRank
-open CFSG.GH74.GLS.IVK.Lifted (isQuasisimple_sl2' nonscalar_of_not_mem_center
-  comm_of_commute_matrix sq_eq_one_of_mem_center_sl2 sylow_exists_noncomm)
+open CFSG.GH74.GLS.IVK.Lifted (isQuasisimple_sl2' nonscalar_of_not_mem_center comm_of_commute_matrix
+  sylow_exists_noncomm)
 open CFSG.LocalAnalysis.ComponentInitial (sl2Upper sl2Lower sl2Upper_add sl2Lower_add sl2Upper_zero
   sl2Lower_zero sl2_closure_upper_lower)
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_of_card)
@@ -62,15 +64,6 @@ theorem card_sup_mul_two {Y : Type} [Group Y] [Finite Y] {K₁ K₂ : Subgroup Y
   have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute K₁ K₂ hc).1
   rwa [hinf] at h
 
-theorem kabs_two_ne_zero {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  have := Fintype.ofFinite F
-  refine Ring.two_ne_zero fun h => ?_
-  have h1 := (FiniteField.even_card_iff_char_two (F := F)).1 h
-  rw [← Nat.card_eq_fintype_card] at h1
-  have := Nat.odd_iff.1 hodd
-  omega
-
 theorem kabs_eq_of_orderOf_two {K : Type} [Group K] {F : Type} [Field F] [Finite F]
     (hodd : Odd (Nat.card F)) (ε : K ≃* Matrix.SpecialLinearGroup (Fin 2) F) {u v : K}
     (hu : orderOf u = 2) (hv : orderOf v = 2) : u = v := by
@@ -85,11 +78,11 @@ theorem kabs_eq_of_orderOf_two {K : Type} [Group K] {F : Type} [Field F] [Finite
   have hv' : orderOf (ε v) = 2 := by rw [MulEquiv.orderOf_eq]; exact hv
   obtain ⟨hu1, hu2⟩ := hsq _ hu'
   obtain ⟨hv1, hv2⟩ := hsq _ hv'
-  have h2 := kabs_two_ne_zero hodd
+  have h2 := two_ne_zero_of_odd_card' hodd
   apply ε.injective
   exact Matrix.SpecialLinearGroup.ext _ _ fun i j => by
-    rw [CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ hu1 hu2,
-      CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ hv1 hv2]
+    rw [SL2_coe_eq_neg_one_of_sq h2 _ hu1 hu2,
+      SL2_coe_eq_neg_one_of_sq h2 _ hv1 hv2]
 
 theorem kabs_center_cases {K : Type} [Group K] {F : Type} [Field F] [Finite F]
     (hodd : Odd (Nat.card F)) (ε : K ≃* Matrix.SpecialLinearGroup (Fin 2) F) {t : K}
@@ -103,7 +96,7 @@ theorem kabs_center_cases {K : Type} [Group K] {F : Type} [Field F] [Finite F]
   have hsq : k * k = 1 := by
     apply ε.injective
     rw [map_mul, map_one]
-    exact sq_eq_one_of_mem_center_sl2 hεk
+    exact center_mul_self hεk
   have hdvd : orderOf k ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq)
   rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
   · exact Or.inl (orderOf_eq_one_iff.1 h)
@@ -157,7 +150,7 @@ theorem inv_central_unique {Y : Type} [Group Y] [Finite Y]
         (Nat.card ↥K₁ * Nat.card ↥K₂).factorization 2 := by rw [hmul]
     rw [Nat.factorization_mul Nat.card_pos.ne' two_ne_zero,
       Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', hK₁card, hK₂card] at h
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two, hv₁, hv₂] at h
+    simp only [add_apply, Nat.Prime.factorization_self Nat.prime_two, hv₁, hv₂] at h
     omega
   have hSyl : IsSylowOf 2 R (K₁ ⊔ K₂) := isSylowOf_of_card hRK (by rw [hRcard, hfac])
   have hnorm : K₁ ⊔ K₂ ≤ normalizer (K₁ : Set Y) := by

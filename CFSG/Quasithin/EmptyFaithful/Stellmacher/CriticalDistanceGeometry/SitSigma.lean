@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Reduction
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasD
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,28 +82,6 @@ theorem le_R_of_centralizes (hA : F53Amalgam H M S) (h : SitSigma δ μ U) {D : 
     Subgroup.mem_centralizer_iff.mpr fun z hz => (hDc d hd z hz).symm
   exact Subgroup.centralizer_le_normalizer _ (Subgroup.mul_mem _ hdcen hecen)
 
-omit [Finite G] in
-theorem normalizer_inf_centralizer {Y : Subgroup G} (hY : U ≤ Subgroup.normalizer (Y : Set G)) :
-    U ≤ Subgroup.normalizer ((U ⊓ Subgroup.centralizer (Y : Set G) : Subgroup G) : Set G) := by
-  intro x hx
-  have key : ∀ x ∈ U, ∀ d ∈ U ⊓ Subgroup.centralizer (Y : Set G),
-      x * d * x⁻¹ ∈ U ⊓ Subgroup.centralizer (Y : Set G) := by
-    intro x hx d hd
-    refine ⟨U.mul_mem (U.mul_mem hx hd.1) (U.inv_mem hx), Subgroup.mem_centralizer_iff.mpr ?_⟩
-    intro y hy
-    have hy' : x⁻¹ * y * x ∈ Y := by
-      have := (Subgroup.mem_normalizer_iff.mp (hY (U.inv_mem hx)) y).mp hy
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.mp hd.2 _ hy'
-    calc y * (x * d * x⁻¹) = x * ((x⁻¹ * y * x) * d) * x⁻¹ := by group
-      _ = x * (d * (x⁻¹ * y * x)) * x⁻¹ := by rw [h1]
-      _ = x * d * x⁻¹ * y := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  refine ⟨key x hx d, fun hd => ?_⟩
-  have := key x⁻¹ (U.inv_mem hx) _ hd
-  simpa [mul_assoc] using this
-
 theorem centralizer_le_R (hA : F53Amalgam H M S) (h : SitSigma δ μ U) :
     U ⊓ Subgroup.centralizer (pCoreOf 2 U : Set G) ≤ pCoreOf 2 U := by
   refine le_R_of_centralizes hA h inf_le_left
@@ -128,7 +107,7 @@ theorem eq_bot_of_characteristic (hA : F53Amalgam H M S) (h : SitSigma δ μ U)
     (K : Subgroup ↥(Qv μ ⊓ U)) [K.Characteristic]
     (hK : U ≤ Subgroup.normalizer ((K.map (Qv μ ⊓ U).subtype : Subgroup G) : Set G)) : K = ⊥ := by
   have hμC : stab μ ≤ Subgroup.normalizer ((K.map (Qv μ ⊓ U).subtype : Subgroup G) : Set G) :=
-    hP.trans (normalizer_le_normalizer_map_of_characteristic K)
+    hP.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map K)
   have hδC : stab δ ≤ Subgroup.normalizer ((K.map (Qv μ ⊓ U).subtype : Subgroup G) : Set G) := by
     rw [← h.gen]; exact sup_le hK (inf_le_right.trans hμC)
   have hle : (K.map (Qv μ ⊓ U).subtype : Subgroup G) ≤ stab δ ⊓ stab μ :=

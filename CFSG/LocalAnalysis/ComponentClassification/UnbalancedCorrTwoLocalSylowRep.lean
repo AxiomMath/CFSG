@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalNested
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -9,62 +16,6 @@ namespace CFSG.ComponentClassification.UnbalancedCorr
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_forall_conj_mem {K : Subgroup G} {g : G}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ normalizer (K : Set G) := by
-  have hle : conjugate K g⁻¹ ≤ K := fun x hx => by
-    rw [UnbalancedLayer.mem_conjugate_iff, inv_inv] at hx
-    have h1 := h _ hx
-    rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h1
-  have hcard : Nat.card K ≤ Nat.card (conjugate K g⁻¹) :=
-    (card_map_of_injective (MulAut.conj g⁻¹⁻¹).injective).ge
-  have heq := eq_of_le_of_card_ge hle hcard
-  have h1 := UnbalancedLayer.mem_normalizer_of_conjugate_eq heq
-  rwa [inv_mem_iff] at h1
-
-omit [Finite G] in
-theorem conjugate_normalizer (A : Subgroup G) (g : G) :
-    conjugate (normalizer (A : Set G)) g = normalizer (conjugate A g : Set G) :=
-  map_equiv_normalizer_eq A (MulAut.conj g⁻¹)
-
-omit [Finite G] in
-theorem conjugate_centralizer (A : Subgroup G) (g : G) :
-    conjugate (centralizer (A : Set G)) g = centralizer (conjugate A g : Set G) := by
-  ext x
-  rw [UnbalancedLayer.mem_conjugate_iff, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    rw [SetLike.mem_coe, UnbalancedLayer.mem_conjugate_iff] at hy
-    have h1 := h _ hy
-    calc y * x = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h1]
-      _ = x * y := by group
-  · intro h y hy
-    have hy' : g⁻¹ * y * g ∈ conjugate A g := by
-      rw [UnbalancedLayer.mem_conjugate_iff]
-      rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
-    have h1 := h _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * y := by group
-
-omit [Finite G] in
-theorem conjugate_sup (A B : Subgroup G) (g : G) :
-    conjugate (A ⊔ B) g = conjugate A g ⊔ conjugate B g :=
-  Subgroup.map_sup A B _
-
-omit [Finite G] in
-theorem conjugate_pPrimeCore (K : Subgroup G) (g : G) :
-    conjugate ((pPrimeCore 2 ↥K).map K.subtype) g =
-      (pPrimeCore 2 ↥(conjugate K g)).map (conjugate K g).subtype := by
-  let φ := MulAut.conj g⁻¹
-  let e : K ≃* K.map φ.toMonoidHom := K.equivMapOfInjective φ.toMonoidHom φ.injective
-  have hcomm : φ.toMonoidHom.comp K.subtype = (K.map φ.toMonoidHom).subtype.comp e.toMonoidHom := by
-    ext j
-    rfl
-  show ((pPrimeCore 2 ↥K).map K.subtype).map φ.toMonoidHom = _
-  rw [map_map, hcomm, ← map_map, pPrimeCore_map_iso 2 e]
-  rfl
 
 omit [Finite G] in
 theorem conjugate_closure_two_elements (X : Subgroup G) (g : G) :
@@ -105,8 +56,8 @@ theorem exists_two_subgroup_of_not_sylow {L Q : Subgroup G} (hQL : Q ≤ L) (hQ 
       ↥(Ps : Subgroup ↥L)) ∈ (Q.subgroupOf L).subgroupOf (Ps : Subgroup ↥L) from hq), rfl⟩, rfl⟩
   · exact map_subtype_le _
   · rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    have h2 := UnbalancedLayer.mem_normalizer_of_subgroupOf hPs hy
-    exact UnbalancedLayer.mem_normalizer_of_subgroupOf hQL h2
+    have h2 := AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hPs hy
+    exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hQL h2
   · exact (Ps.isPGroup.to_subgroup N |>.map _).map _
   · have h2 := card_lt_of_lt h1
     rw [card_map_of_injective L.subtype_injective, card_map_of_injective (subtype_injective _)]
@@ -161,7 +112,7 @@ theorem two_local_pair_full_sylow_representative_of_inputs
   have hSP : S ≤ normalizer (P : Set G) := by
     intro s hs
     rw [hP]
-    exact UnbalancedLayer.normalizer_inf_mem (le_normalizer hs)
+    exact mem_normalizer_inf_of_mem (le_normalizer hs)
       (UnbalancedLayer.normalizer_le_normalizer_coreActionKernel J (hSX hs).2)
   have hRf : ∀ C : Subgroup G, R C = (pPrimeCore 2 ↥(normalizer (C : Set G))).map
       (normalizer (C : Set G)).subtype := fun C => by rw [hR, hH]
@@ -198,7 +149,7 @@ theorem two_local_pair_full_sylow_representative_of_inputs
   set F : Set (Subgroup G) :=
     {C | C ≤ P ∧ ∃ g : G, conjugate B g = C ∧ conjugate (X B) g = X C} with hFdef
   have hBF : B ∈ F :=
-    ⟨hBP, 1, UnbalancedLayer.conjugate_one B, UnbalancedLayer.conjugate_one (X B)⟩
+    ⟨hBP, 1, LiteratureLocal.conjugate_one' B, LiteratureLocal.conjugate_one' (X B)⟩
   obtain ⟨C, ⟨hCP, g₀, hBC, hXC⟩, hCmax⟩ :=
     Set.exists_max_image F (fun C => Nat.card ↥(S ⊓ normalizer (C : Set G))) (Set.toFinite F)
       ⟨B, hBF⟩
@@ -263,21 +214,21 @@ theorem two_local_pair_full_sylow_representative_of_inputs
       rw [h, orderOf_one] at hz2
       exact absurd hz2 (by norm_num)
     have hPNz : P ≤ normalizer (zpowers z : Set G) := by
-      rw [normalizer_zpowers_eq_centralizer hz2]
+      rw [normalizer_zpowers_eq hz2]
       exact hPQ1.trans hQ1z
     have hXz := hBn (zpowers z) P hz1 (zpowers_le.mpr hzP) le_rfl hPNz
     have hQ1Xz : Q1 ≤ normalizer (X (zpowers z) : Set G) := by
       intro q hq
       rw [hXz]
       have hqXP : q ∈ normalizer (X P : Set G) := hCPeq ▸ hQ1X hq
-      refine mem_normalizer_sup ?_ ?_
+      refine mem_normalizer_sup' ?_ ?_
       · rw [← map_primeResidual_eq_closure]
         have := CatalogueBPrimeJoin.primeResidual_characteristic 2 ↥(X P)
-        exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _ hqXP
+        exact normalizer_le_normalizer_map_characteristic _ _ hqXP
       · have hqz : q ∈ normalizer (zpowers z : Set G) := by
-          rw [normalizer_zpowers_eq_centralizer hz2]
+          rw [normalizer_zpowers_eq hz2]
           exact hQ1z hq
-        apply UnbalancedLayer.mem_normalizer_of_conjugate_eq
+        apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         rw [hRconj, UnbalancedLayer.conjugate_eq_of_mem_normalizer hqz]
     obtain ⟨P₀, hP₀⟩ := hz z hz2 hzP hzS
     have hQ1Y : Q1 ≤ centralizer ({z} : Set G) ⊓ normalizer (X (zpowers z) : Set G) :=
@@ -289,7 +240,7 @@ theorem two_local_pair_full_sylow_representative_of_inputs
         rw [hP₀]
         exact fun y hy => hSQ1 hy)
     rw [hP₀] at hmax
-    have hQ1S : Q1 = S := UGSChain.eq_of_subgroupOf_eq hQ1Y (hSQ1.trans hQ1Y) hmax
+    have hQ1S : Q1 = S := subgroupOf_injective_of_le hQ1Y (hSQ1.trans hQ1Y) hmax
     rw [hQ1S, ← hQS] at hcardQ
     exact lt_irrefl _ hcardQ
   ·
@@ -305,7 +256,7 @@ theorem two_local_pair_full_sylow_representative_of_inputs
         intro h
         exact hCPeq (le_antisymm hCP (subgroupOf_eq_top.mp h))
       have h1 := Group.normalizerCondition_of_isNilpotent (C.subgroupOf P) hlt
-      rw [normalizer_subgroupOf_eq hCP, ← inf_subgroupOf_left (normalizer (C : Set G)) P] at h1
+      rw [Asc76.Sec5.normalizer_subgroupOf hCP, ← inf_subgroupOf_left (normalizer (C : Set G)) P] at h1
       have h2 := card_lt_of_lt h1
       rwa [Nat.card_congr (subgroupOfEquivOfLe hCP).toEquiv,
         Nat.card_congr (subgroupOfEquivOfLe hTnP).toEquiv] at h2
@@ -323,7 +274,7 @@ theorem two_local_pair_full_sylow_representative_of_inputs
         rwa [inv_inv] at h1
       have h1 := htriv _ hy
       have hgO : g ∈ normalizer (((pPrimeCore 2 ↥(X C)).map (X C).subtype : Subgroup G) :
-          Set G) := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _ hgX
+          Set G) := normalizer_le_normalizer_map_characteristic _ _ hgX
       have h2 := (mem_normalizer_iff.mp hgO _).mp h1
       rwa [show g * ((g⁻¹ * x * g)⁻¹ * t⁻¹ * (g⁻¹ * x * g) * t) * g⁻¹ =
         x⁻¹ * (g * t * g⁻¹)⁻¹ * x * (g * t * g⁻¹) by group] at h2
@@ -331,10 +282,10 @@ theorem two_local_pair_full_sylow_representative_of_inputs
       intro g hg
       rw [hCn C hC1 hCP]
       have hgTn := hQ1Tn hg
-      refine mem_normalizer_sup (UnbalancedLayer.normalizer_inf_mem (hQ1X hg) ?_) ?_
-      · apply UnbalancedLayer.mem_normalizer_of_conjugate_eq
-        rw [conjugate_centralizer, UnbalancedLayer.conjugate_eq_of_mem_normalizer hgTn]
-      · apply UnbalancedLayer.mem_normalizer_of_conjugate_eq
+      refine mem_normalizer_sup' (mem_normalizer_inf_of_mem (hQ1X hg) ?_) ?_
+      · apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
+        rw [OddStandard.ChengHeld.conjugate_centralizer, UnbalancedLayer.conjugate_eq_of_mem_normalizer hgTn]
+      · apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         rw [hRconj, UnbalancedLayer.conjugate_eq_of_mem_normalizer hgTn]
     have hlt : Nat.card P - Nat.card Tn < n := by
       have := Subgroup.card_le_of_le hTnP
@@ -355,9 +306,9 @@ theorem two_local_pair_full_sylow_representative_of_inputs
     have hcXT' : conjugate (X T') c = X T' :=
       UnbalancedLayer.conjugate_eq_of_mem_normalizer (mem_inf.mp hcL).2
     have hTng : conjugate Tn g = T' := by
-      rw [hgdef, ← UnbalancedLayer.conjugate_conjugate, ← hT'def, hcT']
+      rw [hgdef, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hT'def, hcT']
     have hXTng : conjugate (X Tn) g = X T' := by
-      rw [hgdef, ← UnbalancedLayer.conjugate_conjugate, hXT', hcXT']
+      rw [hgdef, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hXT', hcXT']
     set C' := conjugate C g with hC'def
     have hC'T' : C' ≤ T' := by
       rw [← hTng]
@@ -374,16 +325,16 @@ theorem two_local_pair_full_sylow_representative_of_inputs
       rw [← hTng, hC'def, ← conjugate_normalizer]
       exact map_mono hTnN
     have hXC' : conjugate (X C) g = X C' := by
-      rw [hBn C Tn hC1 hCTn' hTnP hTnN, hBn C' T' hC'1 hC'T' hT'P hT'N, conjugate_sup,
+      rw [hBn C Tn hC1 hCTn' hTnP hTnN, hBn C' T' hC'1 hC'T' hT'P hT'N, OddStandard.SmallF3.Omega.sec5b_conjugate_sup,
         conjugate_closure_two_elements, hXTng, hRconj]
     have hC'F : C' ∈ F := by
       refine ⟨hC'P, g₀ * g, ?_, ?_⟩
-      · rw [← UnbalancedLayer.conjugate_conjugate, hBC]
-      · rw [← UnbalancedLayer.conjugate_conjugate, hXC, hXC']
+      · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hBC]
+      · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hXC, hXC']
     have hQ1g : conjugate Q1 g ≤ S ⊓ normalizer (C' : Set G) := by
       refine le_inf ?_ ?_
       · have h1 : conjugate Q1 g ≤ S ⊓ normalizer (T' : Set G) := by
-          rw [hgdef, ← UnbalancedLayer.conjugate_conjugate]
+          rw [hgdef, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
           exact hcQ
         exact h1.trans inf_le_left
       · rw [hC'def, ← conjugate_normalizer]

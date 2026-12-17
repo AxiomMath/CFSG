@@ -48,15 +48,6 @@ theorem wordProd_of_isRelRotation {v : List (ℕ × Bool)} (hv : IsRelRotation v
   rw [List.map_rotate]
   exact List.prod_rotate_eq_one_of_prod_eq_one h k
 
-private theorem wordProd_flatten_replicate {G : Type*} [Group G] (x : ℕ → G) (v : List (ℕ × Bool))
-    (k : ℕ) : wordProd x (List.replicate k v).flatten = wordProd x v ^ k := by
-  induction k with
-  | zero => simp [wordProd]
-  | succ k ih =>
-    rw [List.replicate_succ, List.flatten_cons, pow_succ']
-    unfold wordProd at ih ⊢
-    rw [List.map_append, List.prod_append, ih]
-
 noncomputable abbrev img (l : ℕ) : tcPres.Group := tB433 (tcIndex l)
 
 theorem evalWord_img (w : List ℕ) :
@@ -74,7 +65,7 @@ theorem img_rels : ∀ w ∈ yRels 4 3 3, evalWord img w = 1 := fun w hw => by
 noncomputable def u433Hom : U433 →* tcPres.Group :=
   PresentedGroup.toGroup (f := fun c : Fin (ngen 4 3 3) => img c) (by
     rintro x ⟨w, hw, rfl⟩
-    rw [lift_wordFG, evalWord_congr (g' := img)]
+    rw [lift_wordFG, KC.B433Alt.omS_evalWord_congr (gen' := img)]
     · exact img_rels w hw
     · intro c hc
       simp [lt_ngen_of_mem_yRels hw c hc])
@@ -89,19 +80,12 @@ theorem u433Hom_evalWord : ∀ w : List ℕ, (∀ c ∈ w, c < ngen 4 3 3) →
     rw [evalWord_cons, map_mul, u433Hom_yGen (hw c List.mem_cons_self),
       u433Hom_evalWord w (fun c' hc' => hw c' (List.mem_cons_of_mem _ hc')), evalWord_cons]
 
-theorem commute_of_involutions {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (h : x * y * (x * y) = 1) : Commute x y := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  calc x * y = (x * y)⁻¹ := eq_inv_of_mul_eq_one_left h
-    _ = y * x := by rw [mul_inv_rev, hx', hy']
-
 theorem tB433_commute (i j : ℕ) (h : (IsRelRotation [(i, true), (i, true)] ∧
     IsRelRotation [(j, true), (j, true)]) ∧
     IsRelRotation [(i, true), (j, true), (i, true), (j, true)]) :
     Commute (tB433 i) (tB433 j) := by
   obtain ⟨⟨hi, hj⟩, hij⟩ := h
-  refine commute_of_involutions ?_ ?_ ?_
+  refine Monster.B.CTIB.commute_of_mul_self ?_ ?_ ?_
   · simpa [wordProd] using wordProd_of_isRelRotation hi
   · simpa [wordProd] using wordProd_of_isRelRotation hj
   · simpa [wordProd, mul_assoc] using wordProd_of_isRelRotation hij

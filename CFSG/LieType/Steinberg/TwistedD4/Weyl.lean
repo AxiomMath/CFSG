@@ -83,7 +83,7 @@ theorem isReduced_braidWordRight :
 theorem wordProd_braidWordLeft :
     (coxeterSystem d4).wordProd braidWordLeft = (coxeterSystem d4).wordProd braidWordRight := by
   refine ext_single fun k => ?_
-  rw [wordProd_smul, wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert k
   decide +kernel
 

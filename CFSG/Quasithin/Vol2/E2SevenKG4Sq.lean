@@ -20,7 +20,7 @@ theorem kgL2OddSq_holds : KGL2OddSq := by
   by_contra hV2
   push Not at hV2
   have hV4 : 4 ≤ Nat.card V := by
-    obtain ⟨k, hk⟩ := (B6.isPGroup_of_isElemAbelian hVab).exists_card_eq
+    obtain ⟨k, hk⟩ := (G92.isPGroup_two_of_elem hVab).exists_card_eq
     rw [hk] at hV2 ⊢
     rcases Nat.lt_or_ge k 2 with h | h
     · interval_cases k <;> simp at hV2

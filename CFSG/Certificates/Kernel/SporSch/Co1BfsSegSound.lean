@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.SporSch.Co1BfsSeg
 public import CFSG.Certificates.Kernel.SporSch.Co1MatLemmas
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Data.Kernel.SporSch.Co1Bfs
 
 public section
 
@@ -22,7 +24,7 @@ theorem bfsRunK_succ_eq (fuel h c : Nat) :
   show nIf(bAnd(Nat.blt h c, Nat.blt c cap),
       strictN (bfsRowK F P PAR LAB W ng h ng (nat_lit 0) c) fun c' =>
         nIf(Nat.beq c' (nat_lit 0), nat_lit 0, bfsRunK F P PAR LAB W ng cap fuel (Nat.succ h) c'), c) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
+  simp only [QMdlK.strictN_q, nIf_eq, KC.C690.gcBA, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
 
 theorem bfsSegK_succ_eq (k h c : Nat) :
     bfsSegK F P PAR LAB W ng cap (k + 1) h c =
@@ -34,21 +36,7 @@ theorem bfsSegK_succ_eq (k h c : Nat) :
       strictN (bfsRowK F P PAR LAB W ng h ng (nat_lit 0) c) fun c' =>
         nIf(Nat.beq c' (nat_lit 0), nat_lit 0, bfsSegK F P PAR LAB W ng cap k (Nat.succ h) c'),
         nat_lit 0) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
-
-theorem bfsRowK_succ_eq (h k l c : Nat) :
-    bfsRowK F P PAR LAB W ng h (k + 1) l c =
-      if W (h * ng + l) < c then
-        (if P (W (h * ng + l)) = F (P h) l then bfsRowK F P PAR LAB W ng h k (l + 1) c else 0)
-      else if W (h * ng + l) = c ∧ P c = F (P h) l ∧ PAR c = h ∧ LAB c = l then
-        bfsRowK F P PAR LAB W ng h k (l + 1) (c + 1)
-      else 0 := by
-  show strictN (W (Nat.add (Nat.mul h ng) l)) (fun w => strictN (F (P h) l) fun y =>
-      nIf(Nat.blt w c, nIf(Nat.beq (P w) y, bfsRowK F P PAR LAB W ng h k (Nat.succ l) c, nat_lit 0),
-        nIf(bAnd(Nat.beq w c, bAnd(Nat.beq (P c) y, bAnd(Nat.beq (PAR c) h, Nat.beq (LAB c) l))),
-          bfsRowK F P PAR LAB W ng h k (Nat.succ l) (Nat.succ c), nat_lit 0))) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
-  rfl
+  simp only [QMdlK.strictN_q, nIf_eq, KC.C690.gcBA, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
 
 theorem bfsRowK_wit (h : Nat) : ∀ k l c, bfsRowK F P PAR LAB W ng h k l c ≠ 0 →
     c ≤ bfsRowK F P PAR LAB W ng h k l c ∧ ∀ l', l ≤ l' → l' < l + k →
@@ -136,7 +124,7 @@ theorem cBsK_pos (PAR : Nat → Nat) (h : Nat) :
     intro lo hi hlo
     show 0 < nIf(Nat.blt lo hi, strictN (Nat.shiftRight (Nat.add lo hi) (nat_lit 1)) fun m =>
         nIf(Nat.blt (PAR m) h, cBsK PAR h fuel (Nat.succ m) hi, cBsK PAR h fuel lo m), lo)
-    simp only [MatL.strictN_eq, MatL.nIf_eq]
+    simp only [QMdlK.strictN_q, nIf_eq]
     split
     · split
       · exact ih _ _ (Nat.succ_pos _)
@@ -148,7 +136,7 @@ theorem gtPinK_of_seg {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB W S : Nat �
     (hs : ∀ i < m, gtSegK GM ng cap N P PAR LAB W S K i = true) :
     gtPinK GM ng cap N P PAR LAB W S = true := by
   unfold gtHeadK at hh
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hh
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hh
   obtain ⟨hN, hP0, hpar0, hlab0, hc0, hcN, hmK⟩ := hh
   change m * K = N at hmK
   have hseg : ∀ i < m,
@@ -158,7 +146,7 @@ theorem gtPinK_of_seg {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB W S : Nat �
     intro i hi
     have h := hs i hi
     unfold gtSegK at h
-    rw [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, MatL.allBlk_eq,
+    rw [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, PK.allBlk_eq,
       List.all_eq_true] at h
     exact ⟨h.1, fun l hl => h.2 l (List.mem_range.2 hl)⟩
   have hK : 0 < K := by
@@ -219,14 +207,14 @@ theorem gtPinK_of_seg {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB W S : Nat �
   have hfin : bfsRunK (gtStepK GM) P PAR LAB W ng cap (N + 1) 0 1 = N := by
     rw [hrun m (Nat.le_refl m), hmK, hcN, show N + 1 - N = 0 + 1 by omega, htail]
   unfold gtPinK bfsK
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
   refine ⟨⟨hN, hP0, hpar0, hlab0, ?_, hfin⟩, ?_⟩
   · change allN N (distAtK P S N) = true
     exact MatL.allN_iff.2 hdist
   · unfold gtClosK
     refine MatL.allN_iff.2 fun h hh => MatL.allN_iff.2 fun l hl => ?_
     obtain ⟨a, b⟩ := hclos h hh l hl
-    simp only [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
+    simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
     exact ⟨a, b⟩
 
 end CFSG.KS.SporSch.M24

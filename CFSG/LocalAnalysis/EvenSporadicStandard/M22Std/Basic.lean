@@ -2,8 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.M22
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Center
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.Mathieu.M22
 
 public section
 
@@ -11,18 +14,6 @@ namespace CFSG.EvenSporadicStandard.M22Std
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open scoped Pointwise
-
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two {X : Type*} [Group X] {z c : X}
-    (hz : orderOf z = 2) (hc : c ∈ zpowers z) : c = 1 ∨ c = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hc
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_ofNat, ← hz]; exact pow_orderOf_eq_one z
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    obtain ⟨m, hm⟩ : ∃ m, k = 2 * m := ⟨k / 2, by omega⟩
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    obtain ⟨m, hm⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 section Frattini
 
@@ -70,7 +61,7 @@ theorem normalizer_le_sup_centralizer_of_centralizer_le {L : Subgroup G}
     rw [this, orderOf_one] at htC
     exact absurd htC (by decide)
   have hct : (c : G) * t * (c : G)⁻¹ = t' := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two htC' hcmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements htC' hcmem with h | h
     · exact absurd h hne
     · exact congrArg Subtype.val h
   have hcg : (c : G)⁻¹ * g ∈ centralizer ({t} : Set G) := by
@@ -91,24 +82,7 @@ section Simple
 
 variable {G : Type} [Group G]
 
-theorem standardComponentOddCore_eq_bot_of_simple [Finite G] [IsSimpleGroup G]
-    (heven : Even (Nat.card G)) : standardComponentOddCore G = ⊥ := by
-  refine le_antisymm (sSup_le fun N hN => ?_) bot_le
-  have := hN.1
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h ▸ le_rfl
-  · exfalso
-    have h1 := hN.2
-    rw [h, Subgroup.card_top] at h1
-    exact (Nat.not_even_iff_odd.2 h1) heven
-
 end Simple
-
-theorem center_eq_bot_of_isSporadic
-    {Y : Type} [Group Y] (hY : IsSporadic Y .M22) : center Y = ⊥ := by
-  obtain ⟨e₀⟩ := hY
-  have e : Y ≃* NativeSporadic.M22 := e₀
-  exact HypOne.center_eq_bot_of_mulEquiv e.symm CFSG.Sporadic.Schreier.m22_center_eq_bot'
 
 theorem innAut_index_dvd_two
     {Y : Type} [Group Y] [Finite Y] (hY : IsSporadic Y .M22) :
@@ -116,16 +90,11 @@ theorem innAut_index_dvd_two
   have hc := center_eq_bot_of_isSporadic hY
   obtain ⟨e₀⟩ := hY
   have e : Y ≃* NativeSporadic.M22 := e₀
-  refine HypOne.index_dvd_two_of_card_le (HypOne.conj_injective_of_center_eq_bot hc) ?_
+  refine HypOne.index_dvd_two_of_card_le (conj_injective_of_center_bot hc) ?_
   calc Nat.card (MulAut Y) = Nat.card (MulAut NativeSporadic.M22) :=
         Nat.card_congr (MulAut.congr e).toEquiv
     _ ≤ 2 * Nat.card NativeSporadic.M22 := CFSG.Sporadic.Schreier.m22_mulAut_card
     _ = 2 * Nat.card Y := by rw [Nat.card_congr e.toEquiv]
-
-theorem isSporadic_quotient_of_center_eq_bot {Y : Type} [Group Y] (h : center Y = ⊥)
-    {s : TauCeti.SporadicName} (hs : IsSporadic Y s) : IsSporadic (Y ⧸ center Y) s := by
-  obtain ⟨e⟩ := hs
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).trans e⟩
 
 section Layer0
 
@@ -135,7 +104,7 @@ theorem card_sylow_eq_two_of_isSporadic
     (h : StdHyp G L) (hL : IsSporadic L .M22) (S : Sylow 2 (centralizer (L : Set G))) :
     Nat.card S = 2 := by
   have hZ : center L = ⊥ := center_eq_bot_of_isSporadic hL
-  have hq : IsSporadic (L ⧸ center L) .M22 := isSporadic_quotient_of_center_eq_bot hZ hL
+  have hq : IsSporadic (L ⧸ center L) .M22 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ hL
   have hfull := HypOne.M22.fullRowData_of_isSporadic hq
   exact h.card_sylow_eq_two_of_fours hfull.rowData.hypothesisOne
     (HypOne.M22.foursGroupCondition_of_isSporadic hL) S
@@ -145,7 +114,7 @@ theorem relIndex_dvd_two
     (ht2 : orderOf t = 2) :
     (L ⊔ zpowers t).relIndex (centralizer ({t} : Set G)) ∣ 2 := by
   have hZ : center L = ⊥ := center_eq_bot_of_isSporadic hL
-  have hq : IsSporadic (L ⧸ center L) .M22 := isSporadic_quotient_of_center_eq_bot hZ hL
+  have hq : IsSporadic (L ⧸ center L) .M22 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ hL
   exact (h.relIndex_sup_zpowers_dvd (card_sylow_eq_two_of_isSporadic h hL) ht ht2).trans
     (innAut_index_dvd_two hq)
 

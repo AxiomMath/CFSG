@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13EndSympForm
 public import Mathlib.Algebra.Module.Pi
 public import Mathlib.GroupTheory.GroupAction.Jordan
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -364,37 +366,9 @@ theorem exists_symplectic_iso {W : Type*} [CommGroup W] {B : W → W → ZMod 2}
   rw [ofAdd_toAdd, ofAdd_toAdd] at this
   exact this.symm
 
-theorem pow_three_of_pow_nine : ∀ x : Equiv.Perm (Fin 6), x ^ 9 = 1 → x ^ 3 = 1 := by
-  decide +kernel
-
 theorem support_card_of_fix : ∀ x : Equiv.Perm (Fin 6), x ^ 3 = 1 → x ≠ 1 → ∀ a b : Fin 6,
-    a ≠ b → x a = a → x b = b → x.support.card = 3 := by
+    a ≠ b → x a = a → x b = b → x.supportFinset.card = 3 := by
   decide +kernel
-
-theorem isThreeCycle_of_fix {x : Equiv.Perm (Fin 6)} (h3 : x ^ 3 = 1) (h1 : x ≠ 1)
-    {a b : Fin 6} (hab : a ≠ b) (ha : x a = a) (hb : x b = b) : x.IsThreeCycle :=
-  card_support_eq_three_iff.mp (support_card_of_fix x h3 h1 a b hab ha hb)
-
-theorem pow_three_of_three_pow {x : Equiv.Perm (Fin 6)} {k : ℕ} (h : x ^ 3 ^ k = 1) :
-    x ^ 3 = 1 := by
-  have h1 : orderOf x ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf x ∣ 720 := by
-    have := orderOf_dvd_card (G := Equiv.Perm (Fin 6)) (x := x)
-    have h720 : Nat.factorial 6 = 720 := by decide
-    simpa [Fintype.card_perm, h720] using this
-  obtain ⟨m, hm, hmk⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h1
-  have hm2 : m ≤ 2 := by
-    by_contra hcon
-    have h27 : 27 ∣ 3 ^ m := by
-      have : 3 ^ 3 ∣ 3 ^ m := pow_dvd_pow 3 (by omega)
-      simpa using this
-    rw [← hmk] at h27
-    have := h27.trans h2
-    omega
-  have h9 : orderOf x ∣ 9 := by
-    rw [hmk]
-    interval_cases m <;> norm_num
-  exact pow_three_of_pow_nine x (orderOf_dvd_iff_pow_eq_one.mp h9)
 
 open scoped Pointwise in
 theorem eq_alternatingGroup_of_duad_transitive (H : Subgroup (Equiv.Perm (Fin 6)))

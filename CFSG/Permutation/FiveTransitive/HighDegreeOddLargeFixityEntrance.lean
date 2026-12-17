@@ -43,11 +43,11 @@ theorem exists_entrance
     norm_num at ht
   have hsupport := HighDegreeManningSupport.degree_le_two_mul_support H hcard hH5 hHnot
     t.property htne
-  have hfixed : (fixedBy X t).ncard = Fintype.card X - t.val.support.card := by
+  have hfixed : (fixedBy X t).ncard = Fintype.card X - t.val.supportFinset.card := by
     rw [← Nat.card_coe_set_eq]
     change Nat.card (Function.fixedPoints t.val) = _
     rw [Nat.card_eq_fintype_card, Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType]
-  have hsle := Finset.card_le_univ t.val.support
+  have hsle := Finset.card_le_univ t.val.supportFinset
   have hhalf : 2 * (fixedBy X t).ncard ≤ Fintype.card X := by omega
   have hproper : (fixedBy X t).ncard < Nat.card X := by
     rw [Nat.card_eq_fintype_card]

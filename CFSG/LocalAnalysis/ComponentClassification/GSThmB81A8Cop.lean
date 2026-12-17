@@ -1,10 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81A8Theta
-public import Certificates.Certificate2007
-public import Certificates.Certificate2013
-public import Certificates.Certificate2014
-public import Certificates.Certificate2019
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -84,8 +83,8 @@ theorem exists_theta (I : In81)
   obtain ⟨hE4, -⟩ := card_sup_zpowers_of_inv he₁₁ he₂₂ he₁1 he₂1 hne he₁₂
   have hE2 : IsPGroup 2 E := IsPGroup.of_card (n := 2) (by rw [hE4]; norm_num)
   have hEJ : E ≤ h.J := sup_le (zpowers_le.mpr he₁D.2) (zpowers_le.mpr he₂D.2)
-  have he₂E : e₂ ∈ E := mem_sup_right (mem_zpowers e₂)
-  have he₁₂E : e₁ * e₂ ∈ E := mul_mem (mem_sup_left (mem_zpowers e₁)) he₂E
+  have he₂E : e₂ ∈ E := Subgroup.mem_sup_right (mem_zpowers e₂)
+  have he₁₂E : e₁ * e₂ ∈ E := mul_mem (Subgroup.mem_sup_left (mem_zpowers e₁)) he₂E
   obtain ⟨hθ₀J, hθ₀B⟩ := mem_inf.mp ((GSLit.fixedLayer_le_inf h.J h.B) hθJB)
   have hθ₀a : θ₀ * h.a = h.a * θ₀ := mem_centralizer_singleton_iff.mp (h.J_le hθ₀J)
   have hθ₀b : θ₀ * d.b = d.b * θ₀ :=
@@ -97,13 +96,13 @@ theorem exists_theta (I : In81)
     rw [← mul_assoc, hθ₀a, mul_assoc, ← mul_assoc θ₀, hθτ, mul_assoc, hθ₀b]
     group
   have hPX : h.P ≤ normalizer (X : Set H) := by
-    refine le_normalizer_of_conj fun π hπ w hw => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun π hπ w hw => ?_
     obtain ⟨⟨hwJ, hwC⟩, hwN⟩ := mem_inf.mp hw |>.imp mem_inf.mp id
     have hπC : π * (h.a * d.sigma) = h.a * d.sigma * π := by
       rw [← mul_assoc, h.toHyp52.comm_a (mem_inf.mp hπ).1, mul_assoc,
         ← Hyp59.L81Hyp.Data.sigma_comm_P I F h3 hπ, ← mul_assoc]
     have hπE : π ∈ normalizer (E : Set H) := mem_normalizer_sup he₁₁ he₂₂ he₁₂
-      (by rw [← H₁.D_comm_P he₁D hπ, mul_inv_cancel_right]; exact mem_sup_left (mem_zpowers _))
+      (by rw [← H₁.D_comm_P he₁D hπ, mul_inv_cancel_right]; exact Subgroup.mem_sup_left (mem_zpowers _))
       (by rw [← H₁.D_comm_P he₂D hπ, mul_inv_cancel_right]; exact he₂E)
     refine mem_inf.mpr ⟨mem_inf.mpr ⟨(mem_normalizer_iff.mp
       (h.toHyp52.S_le_normalizer (mem_inf.mp hπ).1) w).mp hwJ, ?_⟩,
@@ -119,7 +118,7 @@ theorem exists_theta (I : In81)
       _ = (π * (h.a * d.sigma)) * w * π⁻¹ := by group
       _ = h.a * d.sigma * (π * w * π⁻¹) := by rw [hπC]; group
   obtain ⟨θ₁, hθ₁X, hθ₁P, hn⟩ := exists_mem_centralizer_of_kernel H₁.center_J
-    (inf_le_left.trans inf_le_left) ((Six.isPGroup_S h.toHyp52).to_le inf_le_left) hPX
+    (inf_le_left.trans inf_le_left) ((Hyp52.isPGroup_S_aux h.toHyp52).to_le inf_le_left) hPX
     inf_le_right hθ₀X
   set n := θ₁⁻¹ * θ₀ with hndef
   have hnX : n ∈ X := mul_mem (inv_mem hθ₁X) hθ₀X
@@ -130,7 +129,7 @@ theorem exists_theta (I : In81)
       mul_mem ((mem_normalizer_iff.mp hnX.2 x).mp hx) (inv_mem hx)
     have h2 : n * x * n⁻¹ * x⁻¹ ∈ (pPrimeCore 2 h.J).map h.J.subtype := by
       rw [show n * x * n⁻¹ * x⁻¹ = n * (x * n⁻¹ * x⁻¹) by group]
-      have hxO := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.J
+      have hxO := normalizer_le_normalizer_map_characteristic h.J
         (pPrimeCore 2 h.J) (le_normalizer hxJ)
       exact mul_mem hn ((mem_normalizer_iff.mp hxO _).mp (inv_mem hn))
     have h3' := eq_bot_of_le_two_group_of_le_odd hE2
@@ -148,9 +147,9 @@ theorem exists_theta (I : In81)
       calc n⁻¹ * x * n = n⁻¹ * (n * x * n⁻¹) * n := by rw [hnE x hx]
         _ = x := by group
     rw [hθ₁₀, show θ₀ * n⁻¹ * x * (θ₀ * n⁻¹)⁻¹ = θ₀ * (n⁻¹ * x * n) * θ₀⁻¹ by group, h1]
-  have hθ₁₁ : θ₁ * e₁ * θ₁⁻¹ = e₂ := by rw [hθ₁e e₁ (mem_sup_left (mem_zpowers e₁)), hθ₁]
+  have hθ₁₁ : θ₁ * e₁ * θ₁⁻¹ = e₂ := by rw [hθ₁e e₁ (Subgroup.mem_sup_left (mem_zpowers e₁)), hθ₁]
   have hθ₁₂ : θ₁ * e₂ * θ₁⁻¹ = e₁ * e₂ := by rw [hθ₁e e₂ he₂E, hθ₂]
-  obtain ⟨m, hm⟩ := exists_odd_orderOf_pow θ₁
+  obtain ⟨m, hm⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd θ₁
   obtain ⟨f, hf, hf1, hf2⟩ := exists_cycle_pow_two_pow hθ₁₁ hθ₁₂ he₁₁ he₂₂ he₁₂ m
   have hθ₁C : θ₁ * (h.a * d.sigma) = h.a * d.sigma * θ₁ :=
     mem_centralizer_singleton_iff.mp (mem_inf.mp (mem_inf.mp hθ₁X).1).2

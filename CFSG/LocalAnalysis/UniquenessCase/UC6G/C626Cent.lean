@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C626Gen
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.A10C626
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,7 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC6G
 open Subgroup CFSG.Open CFSG.ABGLocalTools
 open CFSG.LocalAnalysis.UniquenessCase.UC6
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
-open CFSG.LocalAnalysis.UniquenessCase.UC6.Mz614 (centralizer_singleton_le_normalizer_zpowers)
 
 namespace Mz614
 
@@ -54,7 +54,7 @@ theorem c626gen_of_Lbar_cent (h619 : m.C619) (h620 : m.C620)
     have h1 : y = 1 := Subgroup.zpowers_eq_bot.1 h
     rw [h1, orderOf_one] at hyo
     exact hpp.one_lt.ne hyo
-  have hpr1 : 1 ≤ CFSG.Open.pRank p Q := one_le_pRank_of_ne_bot hpp hQp hQne
+  have hpr1 : 1 ≤ CFSG.Open.pRank p Q := RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot hpp hQp hQne
   have hWle : m.L ⊓ normalizer (Q : Set G) ≤ gammaL m.L p P := fun x hx =>
     Subgroup.mem_iSup_of_mem Q (Subgroup.mem_iSup_of_mem hQP (Subgroup.mem_iSup_of_mem hpr1 hx))
   set J : Subgroup G := gammaL m.L p P ⊔ gammaL m.L m.r m.E with hJ
@@ -95,7 +95,7 @@ theorem c626gen_of_Lbar_cent (h619 : m.C619) (h620 : m.C620)
     have hfix' := (m.actLbar_fix_iff ⟨y, hyNL⟩ l₀).1 hfix
     obtain ⟨l, hlC, hll⟩ := m.exists_mem_centralizer_L_mod_OL hpO hyNL hQp l₀ hfix'
     have hlJ : (l : G) ∈ J :=
-      Subgroup.mem_sup_left (hWle ⟨l.2, centralizer_singleton_le_normalizer_zpowers y hlC⟩)
+      Subgroup.mem_sup_left (hWle ⟨l.2, ggCentralizer_le_normalizer_zpowers y hlC⟩)
     have h1 := hJbar_mem l hlJ
     have heq : π l = π l₀ := (m.mk_eq_iff l l₀).2 hll
     rwa [heq] at h1

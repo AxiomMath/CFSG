@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD3Blocks
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD3Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -12,97 +14,6 @@ open scoped commutatorElement Pointwise IsMulCommutative
 
 variable {W : Type} [CommGroup W] [Finite W] {A L : Subgroup (MulAut W)} {r : ℕ}
   {Δ : Fin (r + 1) → Subgroup W} {σ : ↥A →* Equiv.Perm (Fin (r + 1))}
-
-private theorem s16e_d3_comm_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : ∀ a b : X, a * b = b * a := by
-  obtain ⟨e⟩ := h
-  intro a b
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
-private theorem s16e_d3_pow_eq_one_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) (x : X) : x ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  apply e.injective
-  rw [map_pow, map_one]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp
-
-private theorem s16e_d3_card_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  have h1 : Nat.card X = Nat.card (Multiplicative (Fin n → ZMod p)) := Nat.card_congr e.toEquiv
-  rw [h1, show Nat.card (Multiplicative (Fin n → ZMod p)) = Nat.card (Fin n → ZMod p) from rfl,
-    Nat.card_fun]
-  simp [Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem s16e_d3_isElemAbelian {X : Type*} [Group X] {p n : ℕ} {E : Subgroup X}
-    (hE : IsElemAbelianOfRank p n ↥E) : IsElemAbelian p E := by
-  obtain ⟨e⟩ := hE
-  refine ⟨IsMulCommutative.of_comm fun a b => ?_, fun a ha => ?_⟩
-  · have h1 : e a * e b = e b * e a := mul_comm _ _
-    rw [← map_mul, ← map_mul] at h1
-    exact e.injective h1
-  · have h1 : e (⟨a, ha⟩ ^ p) = 1 := by
-      rw [map_pow]
-      apply Multiplicative.toAdd.injective
-      rw [toAdd_pow, toAdd_one]
-      funext i
-      simp
-    have h2 := e.injective (h1.trans (map_one e).symm)
-    exact congrArg Subtype.val h2
-
-private theorem s16e_d3_pow_val_add {X : Type*} [Group X] {p : ℕ} (hp : p.Prime) {x : X}
-    (hx : x ^ p = 1) (a b : ZMod p) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have hmod : (a + b).val ≡ a.val + b.val [MOD p] := by
-    rw [ZMod.val_add]
-    exact Nat.mod_modEq _ _
-  have hdvd : orderOf x ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hx
-  calc x ^ (a + b).val = x ^ (a.val + b.val) := pow_eq_pow_iff_modEq.mpr (hmod.of_dvd hdvd)
-    _ = x ^ a.val * x ^ b.val := pow_add x a.val b.val
-
-private theorem s16e_d3_dParam_seven : dParam 7 = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
-omit [Finite W] in
-private lemma s16e_d3_stab_of_map_eq {U : Subgroup W} {φ : MulAut W}
-    (h : U.map φ.toMonoidHom = U) : φ ∈ stabSub U := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := φ.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rw [h] at hu'
-    exact hu'
-
-omit [Finite W] in
-private lemma s16e_d3_map_eq_of_mem_stab {U : Subgroup W} {φ : MulAut W}
-    (h : φ ∈ stabSub U) : U.map φ.toMonoidHom = U := by
-  apply le_antisymm
-  · rintro _ ⟨u, hu, rfl⟩
-    exact (mem_stabSub.mp h u).2 hu
-  · intro u hu
-    refine Subgroup.mem_map.2 ⟨φ.symm u, ?_, by simp⟩
-    exact (mem_stabSub.mp h (φ.symm u)).mp (by simpa using hu)
-
-omit [Finite W] in
-private lemma s16e_d3_conj_mem_of_map_conj_eq {L : Subgroup (MulAut W)} {n : MulAut W}
-    (h : L.map (MulAut.conj n).toMonoidHom = L) {l : MulAut W} (hl : l ∈ L) :
-    n * l * n⁻¹ ∈ L := by
-  have hm : (MulAut.conj n).toMonoidHom l ∈ L.map (MulAut.conj n).toMonoidHom :=
-    Subgroup.mem_map_of_mem _ hl
-  rw [h] at hm
-  simpa [MulAut.conj_apply] using hm
 
 private def s16e_d3_supp (Δ : Fin (r + 1) → Subgroup W) (l : MulAut W) :
     Set (Fin (r + 1)) :=
@@ -182,7 +93,7 @@ private theorem s16e_d3_dvd_of_pow_mem_centSub [Finite W] {L : Subgroup (MulAut 
     obtain ⟨x, -, hne⟩ := hi
     exact hne rfl
   have hpow : l ^ p = 1 := by
-    have h := s16e_d3_pow_eq_one_of_elem hE (⟨l, hl⟩ : ↥L)
+    have h := s16h_dc_pow_eq_one_of_elem hE (⟨l, hl⟩ : ↥L)
     simpa using congrArg Subtype.val h
   have horder : orderOf l = p := by
     have hdvd : orderOf l ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hpow
@@ -222,12 +133,12 @@ private theorem s16e_d3_triangular_card {L : Subgroup (MulAut W)} {p r : ℕ}
     IsMulCommutative.of_comm fun a b => by
       refine Subtype.ext ?_
       rw [Subgroup.coe_mul, Subgroup.coe_mul]
-      exact congrArg Subtype.val (s16e_d3_comm_of_elem hE
+      exact congrArg Subtype.val (s16e_comm_of_elem hE
         (⟨(a : MulAut W), hclos_le a.2⟩ : ↥L) (⟨(b : MulAut W), hclos_le b.2⟩ : ↥L))
   have hxpow : ∀ k, (x k) ^ p = 1 := fun k => by
     apply Subtype.ext
     show (v k) ^ p = 1
-    have h := s16e_d3_pow_eq_one_of_elem hE (⟨v k, hv k⟩ : ↥L)
+    have h := s16h_dc_pow_eq_one_of_elem hE (⟨v k, hv k⟩ : ↥L)
     simpa using congrArg Subtype.val h
   let φ : Multiplicative (Fin s → ZMod p) →* ↥(Subgroup.closure (Set.range v)) :=
     { toFun := fun e => ∏ k, x k ^ (Multiplicative.toAdd e k).val
@@ -243,7 +154,7 @@ private theorem s16e_d3_triangular_card {L : Subgroup (MulAut W)} {p r : ℕ}
         have hk : Multiplicative.toAdd (e * f) k =
             Multiplicative.toAdd e k + Multiplicative.toAdd f k := rfl
         rw [hk]
-        exact s16e_d3_pow_val_add hp (hxpow k) _ _ }
+        exact s16h_dc_pow_val_add hp (hxpow k) _ _ }
   have hker : ∀ e : Multiplicative (Fin s → ZMod p), φ e = 1 → e = 1 := by
     intro e he
     by_contra hne
@@ -361,7 +272,7 @@ private theorem s16e_d3_supp_not_singleton {A L : Subgroup (MulAut W)} {p r : �
     (Subgroup.closure_le L).mpr (by rintro _ ⟨k, rfl⟩; exact hzmem k)
   have hleL : Nat.card ↥(Subgroup.closure (Set.range z)) ≤ Nat.card ↥L :=
     Subgroup.card_le_of_le hclos_le
-  have hLcard : Nat.card ↥L = p ^ r := s16e_d3_card_of_elem hE
+  have hLcard : Nat.card ↥L = p ^ r := He16.card_isElemAbelianOfRank hE
   have hlt : p ^ r < p ^ (r + 1) := Nat.pow_lt_pow_succ hp.one_lt
   have : p ^ (r + 1) ≤ p ^ r := le_trans hcard (le_trans hleL (le_of_eq hLcard))
   exact absurd this (not_le.mpr hlt)
@@ -370,7 +281,7 @@ theorem s16e_d3_le_ker (h : s16e_d3_Ctx A L r Δ σ) : L ≤ s16e_d3_ker A Δ :=
   intro l hl
   have hlA : (l : MulAut W) ∈ A := h.le hl
   have hpow : (⟨l, hlA⟩ : ↥A) ^ 7 = 1 := by
-    have hL := s16e_d3_pow_eq_one_of_elem h.elem (⟨l, hl⟩ : ↥L)
+    have hL := s16h_dc_pow_eq_one_of_elem h.elem (⟨l, hl⟩ : ↥L)
     exact Subtype.ext (by simpa using congrArg Subtype.val hL)
   have hπ7 : σ ⟨l, hlA⟩ ^ 7 = 1 := by
     rw [← map_pow, hpow, map_one]
@@ -399,7 +310,7 @@ theorem s16e_d3_card_autSub (h : s16e_d3_Ctx A L r Δ σ) (i : Fin (r + 1)) :
     Nat.card (autSub L (Δ i)) = 7 := by
   have hprime : Nat.Prime 7 := by norm_num
   have hLst : L ≤ stabSub (Δ i) := s16e_d3_le_stabSub h i
-  have hcardL : Nat.card ↥L = 7 ^ r := s16e_d3_card_of_elem h.elem
+  have hcardL : Nat.card ↥L = 7 ^ r := He16.card_isElemAbelianOfRank h.elem
   have hdiv : Nat.card (autSub L (Δ i)) ∣ 7 ^ r := by
     have hcm := card_autSub_mul hLst
     rw [hcardL] at hcm
@@ -407,9 +318,9 @@ theorem s16e_d3_card_autSub (h : s16e_d3_Ctx A L r Δ σ) (i : Fin (r + 1)) :
   have hle7 : Nat.card (autSub L (Δ i)) ≤ 7 := by
     have hidx : Nat.card ↥L ≤ 7 * Nat.card ↥(L ⊓ centSub (Δ i)) :=
       s16n9b_case4_aut_index_le (T := W) (p := 7) (Or.inr rfl) h.sq_eq_one
-        (Y := Δ i) (by rw [h.cfg.rk_eq i, s16e_d3_dParam_seven])
-        (s16e_d3_isElemAbelian h.elem)
-        (fun f hf => s16e_d3_map_eq_of_mem_stab (hLst hf))
+        (Y := Δ i) (by rw [h.cfg.rk_eq i, s16n9b_dParam_seven])
+        (s16e_core_isElemAbelian h.elem)
+        (fun f hf => Quasithin.n7_map_eq_of_mem_stabSub (hLst hf))
     have hCpos : 0 < Nat.card ↥(L ⊓ centSub (Δ i)) := Nat.card_pos
     have hcm := card_autSub_mul hLst
     have : Nat.card (autSub L (Δ i)) * Nat.card ↥(L ⊓ centSub (Δ i)) ≤
@@ -438,7 +349,7 @@ theorem s16e_d3_card_autSub (h : s16e_d3_Ctx A L r Δ σ) (i : Fin (r + 1)) :
       intro j x hx
       obtain ⟨g, hgA, hgmap⟩ := s16e_d3_exists_map_eq h.cfg i j
       have hconj : g⁻¹ * l * g ∈ L :=
-        s16e_d3_conj_mem_of_map_conj_eq (h.normal g⁻¹ (A.inv_mem hgA)) hl
+        mem_conj_of_map_conj_eq (h.normal g⁻¹ (A.inv_mem hgA)) hl
       have hgix : g⁻¹ x ∈ Δ i := by
         have hx' : x ∈ (Δ i).map g.toMonoidHom := by rw [hgmap]; exact hx
         obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx'
@@ -449,7 +360,7 @@ theorem s16e_d3_card_autSub (h : s16e_d3_Ctx A L r Δ σ) (i : Fin (r + 1)) :
         simpa [MulAut.mul_apply, MulAut.apply_inv_self] using hfix
       exact g⁻¹.injective hfix'
     have h1 : Nat.card ↥L = 1 := by rw [hLbot]; simp
-    rw [s16e_d3_card_of_elem h.elem] at h1
+    rw [He16.card_isElemAbelianOfRank h.elem] at h1
     have h2 : 7 ^ 2 ≤ 7 ^ r := Nat.pow_le_pow_right (by norm_num) h.two_le
     have h3 : (49 : ℕ) ≤ 1 := by
       calc (49 : ℕ) = 7 ^ 2 := by norm_num
@@ -488,7 +399,7 @@ theorem s16e_d3_eq_one_of_supp_single (h : s16e_d3_Ctx A L r Δ σ) (i : Fin (r 
     intro w hw
     have hwi : w = i := by simpa using hw
     rw [hwi]
-    obtain ⟨k, hk⟩ := Set.nonempty_iff_ne_empty.mpr hne_supp
+    obtain ⟨k, hk⟩ := Set.ne_empty_iff_nonempty.mp hne_supp
     have hki : k = i := by
       have := hsub hk
       simpa using this
@@ -512,13 +423,13 @@ theorem s16e_d3_exists_supp_pair (h : s16e_d3_Ctx A L r Δ σ) {i j : Fin (r + 1
     rw [Finset.card_erase_of_mem hjmem, h1]
     omega
   have hY : ∀ k ∈ S, rk ↥(Δ k) = dParam 7 := fun k _ => by
-    rw [h.cfg.rk_eq k, s16e_d3_dParam_seven]
+    rw [h.cfg.rk_eq k, s16n9b_dParam_seven]
   have hFY : ∀ k ∈ S, ∀ f ∈ L, (Δ k).map f.toMonoidHom = Δ k :=
-    fun k _ f hf => s16e_d3_map_eq_of_mem_stab (s16e_d3_le_stabSub h k hf)
-  have hL7 : 7 ^ r ≤ Nat.card ↥L := by rw [s16e_d3_card_of_elem h.elem]
+    fun k _ f hf => Quasithin.n7_map_eq_of_mem_stabSub (s16e_d3_le_stabSub h k hf)
+  have hL7 : 7 ^ r ≤ Nat.card ↥L := by rw [He16.card_isElemAbelianOfRank h.elem]
   obtain ⟨l, hl, hl7, hlfix⟩ :=
     s16n9b_case4_aut_supp (T := W) (p := 7) (n := r) (Or.inr rfl) h.sq_eq_one
-      (s16e_d3_isElemAbelian h.elem) hL7 Δ S hY hFY hScard
+      (s16e_core_isElemAbelian h.elem) hL7 Δ S hY hFY hScard
   have hmemS : ∀ k, k ≠ i → k ≠ j → k ∈ S := by
     intro k hki hkj
     show k ∈ (Finset.univ.erase i).erase j
@@ -563,10 +474,10 @@ theorem s16e_d3_eq_one_of_pow_three (h : s16e_d3_Ctx A L r Δ σ) {g : MulAut W}
     intro j hji
     obtain ⟨l, hl, -, hlj, hlfix⟩ := s16e_d3_exists_supp_pair h hji.symm
     have hl7 : l ^ 7 = 1 := by
-      have hL := s16e_d3_pow_eq_one_of_elem h.elem (⟨l, hl⟩ : ↥L)
+      have hL := s16h_dc_pow_eq_one_of_elem h.elem (⟨l, hl⟩ : ↥L)
       simpa using congrArg Subtype.val hL
     have hconj : g * l * g⁻¹ ∈ L :=
-      s16e_d3_conj_mem_of_map_conj_eq (h.normal g hgA) hl
+      mem_conj_of_map_conj_eq (h.normal g hgA) hl
     have hc_mem : g * l * g⁻¹ * l⁻¹ ∈ L := L.mul_mem hconj (L.inv_mem hl)
     have hc_fix : ∀ k, k ≠ j → ∀ x ∈ Δ k, (g * l * g⁻¹ * l⁻¹) x = x := by
       intro k hkj x hx

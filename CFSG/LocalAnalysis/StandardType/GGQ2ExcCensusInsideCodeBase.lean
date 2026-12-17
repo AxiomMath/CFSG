@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreInsideWit
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusChecks
 public import Certificates.Data.CFSGNative.ExcCensus.Inside
+import CFSG.Init.Data.Nat.Fold
 
 @[expose] public section
 
@@ -234,11 +235,6 @@ theorem nonempty_a8Witness_of_a8OK (hT : Chk.tabsOK m T = true) {D : ℕ}
     rw [hv]
     exact Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (hmem k)
 
-private theorem icf_testBit_trunc {r c t : ℕ} (ht : t < r) :
-    (Chk.trunc r c).testBit t = c.testBit t := by
-  rw [Chk.trunc, Nat.testBit_land, Nat.testBit_two_pow_sub_one]
-  simp [ht]
-
 theorem flagE6N_sound (hT : Chk.tabsOK m T = true) {c : ℕ}
     (h : Chk.flagE6N T (nroots m) c = true) :
     ofMask m c = Finset.univ ∨ ∃ k : Root m,
@@ -248,13 +244,13 @@ theorem flagE6N_sound (hT : Chk.tabsOK m T = true) {c : ℕ}
   · left
     ext t
     have ht := congrArg (fun n => n.testBit t) h
-    simp only [icf_testBit_trunc t.isLt, Nat.testBit_two_pow_sub_one, t.isLt, decide_true] at ht
+    simp only [ec_testBit_trunc_of_lt t.isLt, Nat.testBit_two_pow_sub_one, t.isLt, decide_true] at ht
     simp [mem_ofMask, ht]
   · right
     refine ⟨⟨k, hk⟩, ?_⟩
     ext t
     have ht := congrArg (fun n => n.testBit t) (beq_iff_eq.mp hkc)
-    simp only [icf_testBit_trunc t.isLt] at ht
+    simp only [ec_testBit_trunc_of_lt t.isLt] at ht
     have h1 : (T.pair[k]!)[t.val]! = pairing m ⟨k, hk⟩ t := tabsOK_pair hT ⟨k, hk⟩ t
     have h2 : (T.pair[t.val]!)[k]! = pairing m t ⟨k, hk⟩ := tabsOK_pair hT t ⟨k, hk⟩
     rw [mem_ofMask, ht, Chk.orthMaskN, maskN_testBit, h1, h2]

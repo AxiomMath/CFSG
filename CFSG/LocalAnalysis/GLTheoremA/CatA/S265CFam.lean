@@ -82,10 +82,6 @@ theorem qsCfg_isComponentOf {p : ℕ} {S B T : Subgroup Ω} {x : Ω} {D K : Subg
   rw [← hy]
   exact hKcomp
 
-omit [Finite Ω] in
-theorem card_pSimple_dvd (p : ℕ) (K : Subgroup Ω) : Nat.card (PSimple p K) ∣ Nat.card K :=
-  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
-
 theorem qsCfg_le_normalizer {p : ℕ} {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
     (h : QSCfg p S B T x D K) : B ≤ Subgroup.normalizer (S : Set Ω) := by
   rw [Subgroup.normalizer_eq_top_iff.2 h.normal]

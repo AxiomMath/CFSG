@@ -86,7 +86,7 @@ theorem sp4_centralizer_ne_bot_of_field_extension
     pSubgroup_le_of_sp4_natural_of_centralizer_eq_bot
       (W := Vtil V₀ V h125.isElemAbelian) (A := Mbar D.M V₀ V h125.isElemAbelian)
       (H := H) (K := K) (p := p)
-      (s15_Infra_vtil_sq_eq_one V₀ V h125.isElemAbelian)
+      (s15_LP_vtil_sq_eq_one V₀ V h125.isElemAbelian)
       hHA hHn hcomm hK hpK hreal hcent (P.map alpha) hPmapA hPmapP
   have hHrange : H ≤ alpha.range := by
     rw [hrange]
@@ -96,7 +96,7 @@ theorem sp4_centralizer_ne_bot_of_field_extension
         ∀ b ∈ B, alpha b w = w :=
     exists_isElemAbelian_not_isCyclic_fixing_of_nat_realizes
       (M := ↥D.M) (V := Vtil V₀ V h125.isElemAbelian) (K := K)
-      (s15_Infra_vtil_sq_eq_one V₀ V h125.isElemAbelian)
+      (s15_LP_vtil_sq_eq_one V₀ V h125.isElemAbelian)
       alpha H hHrange hreal hK p hpK P hPel hPcard hPmapH
   have hU : ∀ w ∈ V, w ≠ 1 →
       UniqueMax D.M (D.M ⊓ centralizer ({w} : Set G)) := by

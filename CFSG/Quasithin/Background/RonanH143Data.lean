@@ -146,9 +146,9 @@ theorem sig1_isCycle : sig1.IsCycle := by
   unfold sig1
   exact List.isCycle_formPerm (by decide) (by decide)
 
-theorem sig1_support : sig1.support = ⊤ := by
+theorem sig1_support : sig1.supportFinset = ⊤ := by
   unfold sig1
-  rw [List.support_formPerm_of_nodup _ (by decide) (by decide)]
+  rw [List.supportFinset_formPerm_of_nodup _ (by decide) (by decide)]
   decide
 
 theorem sig2_eq : sig2 = Equiv.swap 3 (sig1 3) := by decide +kernel
@@ -174,3 +174,47 @@ theorem conj_a2_nq : ∀ t : Fin 16, a2Perm * nqPerm t * a2Perm⁻¹ = nqPerm (t
   decide +kernel
 
 end CFSG.Quasithin.RonanH143
+
+end
+
+namespace CFSG.Quasithin.RonanH163
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.ModChk
+
+public theorem actC10_mem_combos_of (a : Array ℕ) {l : List ℕ} (h : ∀ x ∈ l, actC10 a x ∈ combos l) :
+    ∀ m ∈ combos l, actC10 a m ∈ combos l :=
+  mem_of_combos (fun x => actC10 a x ∈ combos l)
+    (by
+      show actC10 a 0 ∈ combos l
+      rw [XorLin.map_zero (xorLin_actC10 a)]
+      exact zero_mem_combos l)
+    (fun x y hx hy => by
+      show actC10 a (x ^^^ y) ∈ combos l
+      rw [xorLin_actC10 a x y]
+      exact xor_mem_combos l hx hy)
+    l h
+
+end CFSG.Quasithin.RonanH163
+
+namespace CFSG.Quasithin.RonanH163
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.ModChk
+
+public theorem actC10_fix_combos_of (a : Array ℕ) {l : List ℕ} (h : ∀ x ∈ l, actC10 a x = x) :
+    ∀ m ∈ combos l, actC10 a m = m :=
+  mem_of_combos (fun x => actC10 a x = x)
+    (by
+      show actC10 a 0 = 0
+      exact XorLin.map_zero (xorLin_actC10 a))
+    (fun x y hx hy => by
+      have hx' : actC10 a x = x := hx
+      have hy' : actC10 a y = y := hy
+      show actC10 a (x ^^^ y) = x ^^^ y
+      rw [xorLin_actC10 a x y, hx', hy'])
+    l h
+
+end CFSG.Quasithin.RonanH163

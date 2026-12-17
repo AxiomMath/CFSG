@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zUC2Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,15 +18,6 @@ theorem range_commHom_le (x : MulAut V) : (commHom x).range ≤ commV (Subgroup.
   rintro _ ⟨v, rfl⟩
   exact Subgroup.subset_closure ⟨x, Subgroup.mem_zpowers x, v, rfl⟩
 
-theorem card_sup_le_mul {G : Type} [CommGroup G] [Finite G] (A B : Subgroup G) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective
-    (fun p : ↥A × ↥B => (⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B))) ?_
-  rintro ⟨x, hx⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hx
-  exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-
 theorem range_commHom_mul_le (u v : MulAut V) :
     (commHom (u * v)).range ≤ (commHom v).range.map u.toMonoidHom ⊔ (commHom u).range := by
   rintro _ ⟨w, rfl⟩
@@ -38,7 +31,7 @@ theorem card_range_commHom_mul [Finite V] (u v : MulAut V) :
     Nat.card ↥(commHom (u * v)).range ≤
       Nat.card ↥(commHom u).range * Nat.card ↥(commHom v).range := by
   refine (Subgroup.card_le_of_le (range_commHom_mul_le u v)).trans ?_
-  refine (card_sup_le_mul _ _).trans ?_
+  refine (card_sup_le_mul627 _ _).trans ?_
   rw [mul_comm]
   exact Nat.mul_le_mul_left _ (Subgroup.card_map_of_injective u.injective).le
 
@@ -87,7 +80,7 @@ theorem IsPairModel.card_range_commHom_ge [Finite V] [Finite K₁] [Finite K₂]
     16 ≤ Nat.card ↥(commHom (Φ g)).range := by
   have hV := hM.card_V
   rw [hK₁, hK₂] at hV
-  have hV' := card_eq_card_ker_mul_card_range (commHom (Φ g))
+  have hV' := elation_count_card (commHom (Φ g))
   have hker : Nat.card ↥(commHom (Φ g)).ker ≤ Nat.card ↥C *
       (Nat.card ↥(fixNat (Subgroup.zpowers g.1)) * Nat.card ↥(fixNat (Subgroup.zpowers g.2))) := by
     have h := hM.card_fixV_le (Subgroup.zpowers g)

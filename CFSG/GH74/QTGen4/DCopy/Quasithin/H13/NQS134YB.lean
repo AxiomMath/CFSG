@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS13410M
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS134YA
 public import CFSG.Quasithin.H13.NQS13410P
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
 
 public section
 
@@ -31,7 +33,7 @@ theorem false_of_cZ_eq_bot_F4 (hC137 : U3.C137StatementFiveZ_F4)
   obtain ⟨hab2, hi | hii⟩ := D.split h56
   swap
   ·
-    have hK3 := l32_of_case1ii (le_sup_left.trans (twoReduced_R2 (K ⊔ T)).2.1)
+    have hK3 := l32_of_case1ii (le_sup_left.trans (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.1)
       D.pCoreOf_le_R2 hii D.Ktype
     exact not_case1ii_of_a6_F4 hC137 h1332 h1228 S he D.Kf D.KM (hL1.trans le_normalizer) hK3
       (nat_of_l32 D.Wirr.2.2.1 D.o2Z hK3 D.mod) D.Wirr.2.2.1 D.TW D.W_le_comm D.o2Z hii
@@ -42,7 +44,7 @@ theorem false_of_cZ_eq_bot_F4 (hC137 : U3.C137StatementFiveZ_F4)
     have h := D.Z_le_vK
     rwa [← hVK, hWR, hcZ, sup_bot_eq] at h
   have hZT : quasithinOmegaOneCenter T ≤ W ⊓ centralizer (T : Set G) :=
-    le_inf hZW ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_inf hZW ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   have hcard := card_le_of_le hZT
   obtain ⟨c5, c3, c6, -⟩ := card_quot_of_type K
   rcases match13410 D.Wirr.2.2.1 D.o2Z D.Ktype D.mod with ⟨hK5, -⟩ | ⟨-, hnat⟩ | ⟨-, h6 | hc⟩
@@ -66,7 +68,7 @@ theorem false_of_cZ_eq_bot_F4 (hC137 : U3.C137StatementFiveZ_F4)
     obtain ⟨-, hc2, -⟩ := hc
     have hXT : W ⊓ centralizer (K : Set G) ≤ T := inf_le_left.trans D.W_le_T
     have hTX : T ≤ normalizer ((W ⊓ centralizer (K : Set G) : Subgroup G) : Set G) := fun t ht =>
-      inf_normalizer_le_normalizer_inf ⟨D.TW ht, le_normalizer_centralizer_of D.TK ht⟩
+      inf_normalizer_le_normalizer_inf ⟨D.TW ht, CFSG.le_normalizer_centralizer_of_le D.TK ht⟩
     have hX1 : W ⊓ centralizer (K : Set G) ≠ ⊥ := by
       intro h
       rw [h, Subgroup.card_bot] at hc2

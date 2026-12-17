@@ -146,7 +146,7 @@ theorem crossAtPrime_E6_five_of_dvd {q : TauCeti.PrimePower}
     [2, 5, 6, 8, 9, 12] (by decide) fun x => by
     rw [show (@Finset.univ (WeylGroup Tag.E6) (inferInstance : Fintype (WeylGroup Tag.E6))) =
         @Finset.univ (WeylGroup Tag.E6)
-          CFSG.RankThree.Chevalley.instFintypeWeylGroupE6EWeylLengthPolynomials from
+          CFSG.Timmesfeld.ExceptionalOrders.instFintypeWeylGroupE6ExceptionalWeylData from
       congrArg (fun i : Fintype (WeylGroup Tag.E6) =>
         @Finset.univ (WeylGroup Tag.E6) i) (Subsingleton.elim _ _)]
     exact CFSG.RankThree.Chevalley.sum_length_E6_eq x
@@ -160,7 +160,7 @@ theorem crossAtPrime_E7_five_of_dvd {q : TauCeti.PrimePower}
     [2, 6, 8, 10, 12, 14, 18] (by decide) fun x => by
     rw [show (@Finset.univ (WeylGroup Tag.E7) (inferInstance : Fintype (WeylGroup Tag.E7))) =
         @Finset.univ (WeylGroup Tag.E7)
-          CFSG.RankThree.Chevalley.instFintypeWeylGroupE7EWeylLengthPolynomials from
+          CFSG.Timmesfeld.ExceptionalOrders.instFintypeWeylGroupE7ExceptionalWeylData from
       congrArg (fun i : Fintype (WeylGroup Tag.E7) =>
         @Finset.univ (WeylGroup Tag.E7) i) (Subsingleton.elim _ _)]
     exact CFSG.RankThree.Chevalley.sum_length_E7_eq x
@@ -174,7 +174,7 @@ theorem crossAtPrime_E8_of_dvd {q : TauCeti.PrimePower}
     [2, 8, 12, 14, 18, 20, 24, 30] (by decide) fun x => by
     rw [show (@Finset.univ (WeylGroup Tag.E8) (inferInstance : Fintype (WeylGroup Tag.E8))) =
         @Finset.univ (WeylGroup Tag.E8)
-          CFSG.RankThree.Chevalley.instFintypeWeylGroupE8EWeylLengthPolynomials from
+          CFSG.Timmesfeld.ExceptionalOrders.instFintypeWeylGroupE8ExceptionalWeylData from
       congrArg (fun i : Fintype (WeylGroup Tag.E8) =>
         @Finset.univ (WeylGroup Tag.E8) i) (Subsingleton.elim _ _)]
     exact CFSG.RankThree.Chevalley.sum_length_E8_eq x

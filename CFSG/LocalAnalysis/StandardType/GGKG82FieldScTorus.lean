@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwE6LocalRankTorus
 public import CFSG.LieType.Steinberg.CentralExt.MinusculeCenter
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.LieType.Steinberg.CentralExt.MinusculeCentrallyClosed
 
 public section
 
@@ -201,10 +202,6 @@ theorem card_rankSixCond [Finite k] {η : kˣ} (hη : orderOf η = 9) :
     have heq : V₁ = rankSixCond η :=
       Subgroup.eq_of_le_of_card_ge hV₁le (by rw [ha, ha', hcard₁])
     exact absurd (heq ▸ centreVec_mem h9) hnot
-
-theorem torusHom_eq_minTorus :
-    torusHom k = minTorus e6Data_valid k :=
-  rfl
 
 theorem torusConj3_pow_three_mem_center
     (θ : k →+* k) (l : k) {η : kˣ} {w : Fin (Tag.rank .E6) → Subgroup.zpowers η}

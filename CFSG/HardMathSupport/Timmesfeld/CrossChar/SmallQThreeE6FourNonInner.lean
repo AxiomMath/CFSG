@@ -51,7 +51,7 @@ theorem mem_kernelWeylGroup_of_nonInner
       rw [three_smul_e6Shift]
       abel
     rw [e, triPairing_add, h0, triPairing_three_smul, add_zero]
-  have hcert := Certificates.certificate13616
+  have hcert := CertificateChecks.Batch13616.check_0
   unfold e6NonInnerCheck at hcert
   rw [List.all_eq_true] at hcert
   have hS := hcert S (List.getElem_mem hlen)
@@ -62,9 +62,9 @@ theorem mem_kernelWeylGroup_of_nonInner
     · rw [List.all_eq_true] at h
       exact fun t' ht' => by simpa using h t' ht'
   obtain ⟨u, hu, hwu⟩ := exists_mul_mem_kernelPosStabilizer hw₀
-  obtain ⟨t', ht', hrep⟩ := StabCert3.exists_passing_of_mem e6Certificate_check hScheck hwu
+  obtain ⟨t', ht', hrep⟩ := StabCert3.exists_passing_of_mem CertificateChecks.Batch113.e6Certificate_check hScheck hwu
   rw [hpass t' ht'] at hrep
-  have h1 : t⁻¹ * w * t * u = 1 := represents_unique hrep (represents_one e6Certificate_check)
+  have h1 : t⁻¹ * w * t * u = 1 := represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check)
   have hk : t⁻¹ * w * t ∈ kernelWeylGroup (triChar bρ) := by
     rw [eq_inv_of_mul_eq_one_left h1]
     exact inv_mem hu

@@ -1,8 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Symplectic.PSp45.Generation
-public import CFSG.ClassicalGroups.Symplectic.PSp45.Pres
 public import CFSG.ClassicalGroups.Symplectic.Simple
+public import Certificates.Certificate1449001
 
 public section
 
@@ -13,7 +13,7 @@ open CFSG.CosetTable CFSG.Open
 
 theorem exists_presented_mulEquiv :
     ∃ φ : PG 8 pspRels ≃* CFSG.ClassicalGroups.Symplectic.PSp45, ∀ i, φ (PresentedGroup.of i) = psp45GenP i := by
-  obtain ⟨_, hle⟩ := finite_card_presented_le
+  obtain ⟨_, hle⟩ := Certificates.certificate1449001
   let p : PG 8 pspRels →* PSp45 := PresentedGroup.toGroup (f := psp45GenP) (by
     intro r hr
     simp only [Set.mem_ofPred_eq, List.mem_map] at hr

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.Invariant
 public import CFSG.LocalAnalysis.GL83PartI.I_6_10
 public import CFSG.Goldschmidt.Steps.Sec82PGroup
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,14 +19,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-private theorem isCyclic_subgroupOf_iff' {A C : Subgroup H} (hAC : A ≤ C) :
-    IsCyclic ↥(A.subgroupOf C) ↔ IsCyclic ↥A :=
-  ⟨fun _h => isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hAC).toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hAC).surjective,
-   fun _h => isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hAC).symm.toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hAC).symm.surjective⟩
 
 theorem l62_false_of_two_fixed {S : Sylow 3 H} {x z : H} (hB : L62Bar H S x z)
     (hNC : T29.NoncyclicCentreRank) {C C' : Subgroup H} (hC : IsComponentOf C ⊤)
@@ -61,7 +54,7 @@ theorem l62_false_of_two_fixed {S : Sylow 3 H} {x z : H} (hB : L62Bar H S x z)
       rw [Subgroup.mem_center_iff]
       intro c
       apply Subtype.ext
-      exact component_commute hD hD' hDD' c.2 hzD'
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute hD hD' hDD' c.2 hzD'
     have hdvd : 3 ∣ Nat.card ↥(center ↥D) := by
       have h1 : orderOf (⟨(⟨z, hzD⟩ : ↥D), hcent⟩ : ↥(center ↥D)) = 3 :=
         (Subgroup.orderOf_mk _ hcent).trans ((Subgroup.orderOf_mk z hzD).trans
@@ -89,7 +82,7 @@ theorem l62_false_of_two_fixed {S : Sylow 3 H} {x z : H} (hB : L62Bar H S x z)
   have hVe : IsElemAbelian 3 V := ⟨⟨⟨fun a b => Subtype.ext (hVab a a.2 b b.2)⟩⟩, hVp⟩
   have hVe' : IsElemAbelian 3 V' := ⟨⟨⟨fun a b => Subtype.ext (hVab' a a.2 b b.2)⟩⟩, hVp'⟩
   have hVV' : ∀ a ∈ V, ∀ b ∈ V', a * b = b * a := fun a ha b hb =>
-    component_commute hC hC' hne (hVR ha).2 (hVR' hb).2
+    RankFourTheoremC.PEmpty.P64Asm.component_commute hC hC' hne (hVR ha).2 (hVR' hb).2
   have hrank : ∀ E : Subgroup H, E ≤ (S : Subgroup H) → IsElemAbelian 3 E →
       (∀ e ∈ E, e * x = x * e) → Nat.card E ≤ 3 ^ 2 := by
     intro E hET hE hcomm
@@ -132,15 +125,15 @@ theorem l62_false_of_two_fixed {S : Sylow 3 H} {x z : H} (hB : L62Bar H S x z)
     rw [Subgroup.mem_center_iff]
     intro c
     apply Subtype.ext
-    exact component_commute hC hC' hne c.2 haC'
+    exact RankFourTheoremC.PEmpty.P64Asm.component_commute hC hC' hne c.2 haC'
   have hZp : IsPGroup 3 ↥(center ↥C) := l62_center_isPGroup hB.core hC
   have hnotcyc : ¬ IsCyclic ↥(center ↥C) := by
     intro hcyc
     have h1 : IsCyclic ↥((V.subgroupOf C).subgroupOf (center ↥C)) := inferInstance
     have h2 : IsCyclic ↥(V.subgroupOf C) :=
-      (isCyclic_subgroupOf_iff' hVz).1 h1
+      (isCyclic_subgroupOf_iff hVz).1 h1
     exact CFSG.Goldschmidt.Sec82.not_isCyclic_of_card_sq Nat.prime_three hVc hVp
-      ((isCyclic_subgroupOf_iff' hVC).1 h2)
+      ((isCyclic_subgroupOf_iff hVC).1 h2)
   have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥C) :=
     hNC ↥C hC.2.2 (hB.catalog.isCatalogGroup_center_quotient hC) hZp hnotcyc
   have hmono : CFSG.Open.pRank 3 (⊤ : Subgroup ↥C) ≤

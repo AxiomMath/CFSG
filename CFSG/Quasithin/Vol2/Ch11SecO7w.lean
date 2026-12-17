@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1515eE
 public import CFSG.Quasithin.Vol2.Ch11SecO7h
 public import CFSG.Quasithin.Vol2.Ch11SecO7u
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem psl2_ne_list3 {N p : ℕ} (hN : N ∈ list3Orders) (hp : p.Prime) :
   · exact cube_sub_ne (k := 17) (by norm_num) (by norm_num) (by norm_num)
   · exact cube_sub_ne (k := 24) (by norm_num) (by norm_num) (by norm_num)
   · intro h
-    have := eq_of_cube_sub hp.one_lt.le (by norm_num : 1 ≤ 25) (h.trans (by norm_num))
+    have := eq_of_mul_sq_sub_one_eq hp.one_lt.le (by norm_num : 1 ≤ 25) (h.trans (by norm_num))
     subst this
     norm_num at hp
   · exact cube_sub_ne (k := 90) (by norm_num) (by norm_num) (by norm_num)
@@ -62,7 +63,7 @@ theorem psl2_case (h : InLists X n) {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r)
   · refine ⟨rfl, ?_⟩
     rcases list3_cases h3 hA hE with ⟨p, hp, hp11, -, hL⟩ | hm
     · have hp2 := card_mul_two_of_psl2 hp (by omega) hL
-      have hrp : r = p := eq_of_cube_sub (by omega) (by omega) (hc.symm.trans hp2)
+      have hrp : r = p := eq_of_mul_sq_sub_one_eq (by omega) (by omega) (hc.symm.trans hp2)
       omega
     · exact absurd hc.symm (psl2_ne_list3 hm hr)
 

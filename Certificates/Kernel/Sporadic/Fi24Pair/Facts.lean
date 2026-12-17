@@ -20,15 +20,23 @@ theorem NL_mem : ∀ N ∈ NL, ∃ k < 18, N = NT k := by
   obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hN
   exact ⟨k, List.mem_range.1 hk, rfl⟩
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 1000000 in
 theorem sig_facts : ∀ k < 18, SigF LRn FP (NT k) (4 + k) := by
   intro k hk
   have hc : CFSG.KC.Fi24PairP.cfOK CF FP = true := CkP.cfc_t
-  have hCF : CFSG.KS.Fi24Net.NV CF :=
-    CFSG.KS.Fi24Net.nv_of_masksOK (CFSG.KC.Benes.andB_true hc).1
+  have hCF : CFSG.KS.Fi24Net.NV CF := by
+    have hc' := hc
+    unfold CFSG.KC.Fi24PairP.cfOK CFSG.KC.andB at hc'
+    refine CFSG.KS.Fi24Net.nv_of_masksOK ?_
+    cases hm : CFSG.KC.Fi24Net.masksOK CF
+    · rw [hm] at hc'
+      exact absurd hc' Bool.false_ne_true
+    · rfl
   have hFP : ∀ p < 3240, FP p < 524288 := fun p hp => by
     have := (fOK_spec CkB.pts_t).1 p hp
     omega
-  have h := CFSG.KC.Fi24PairP.sigP_spec hCF
+  have h := KC.Fi24PairP.sigP_main hCF
     (CFSG.KD.Fi24Kit.NW_nv (by change (8 + k) / 2 < 13; omega)) hFP hc (CkP.sgp_all k hk)
   refine ⟨h.1, fun p hp => ⟨(h.2 p hp).1, ?_⟩⟩
   have e : LRn (4 + k) (FP p) = CFSG.KS.Fi24Net.LN CFSG.KD.Fi24Net.NW (8 + k) (FP p) := by

@@ -42,7 +42,7 @@ theorem zA3_all (h : ∀ s < 8, zA3Run (s * 16) 16 = true) :
   loop_of_blocks (N := 8) (B := 16) (by decide +kernel) fun s hs => by
     have := h s hs
     unfold zA3Run at this
-    simp only [strictB_eq₀] at this
+    simp only [CFSG.KC.C690.gcSB] at this
     exact this
 
 @[expose] noncomputable def a1L (E : ℕ) (L : List ℕ) : Bool :=
@@ -58,7 +58,7 @@ theorem a1_all (h : ∀ s < 8, a1Run (s * 64) 64 = true) :
   loop_of_blocks (N := 8) (B := 64) (by decide +kernel) fun s hs => by
     have := h s hs
     unfold a1Run at this
-    simp only [strictB_eq₀] at this
+    simp only [CFSG.KC.C690.gcSB] at this
     exact this
 
 @[expose] noncomputable def a4L (J JI J2 J2I : ℕ) (L : List ℕ) : Bool :=

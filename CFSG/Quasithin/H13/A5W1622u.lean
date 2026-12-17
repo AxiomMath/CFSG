@@ -41,18 +41,6 @@ theorem sl2_card_ne {n c : ℕ} (hn : 2 ≤ n) (hc1 : 1 ≤ c) (hc2 : c ≤ 2) :
     · rw [h32] at h
       omega
 
-theorem center_eq_bot_of_isSimple_of_isQuasisimple {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hq : CFSG.IsQuasisimple X) : Subgroup.center X = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨-, -, a, b, hab⟩ := hq
-    apply hab
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    rw [(QuotientGroup.eq_one_iff a).mpr (h ▸ Subgroup.mem_top a),
-      (QuotientGroup.eq_one_iff b).mpr (h ▸ Subgroup.mem_top b)]
-
 theorem eq_seven_of_factorial {m : ℕ} (h : Nat.factorial m = 5040) : m = 7 := by
   have h1 : m ≤ 7 := by
     by_contra hm
@@ -61,14 +49,6 @@ theorem eq_seven_of_factorial {m : ℕ} (h : Nat.factorial m = 5040) : m = 7 := 
     norm_num [Nat.factorial] at this
   interval_cases m
   all_goals first | rfl | (norm_num [Nat.factorial] at h)
-
-theorem two_mul_card_alt {m : ℕ} (hm : 2 ≤ m) :
-    2 * Nat.card (alternatingGroup (Fin m)) = Nat.factorial m := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin m)
-  rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin m)), Fintype.card_perm,
-    Fintype.card_fin] at h2
-  exact h2
 
 namespace Setting
 
@@ -118,7 +98,7 @@ theorem sqtkGroup_sup_Tv {K₀ : Subgroup G}
       rw [Nat.card_zpowers, pow_one]
       exact orderOf_eq_prime (S.elemAbelian_V.2 _ S.v12_mem_V) S.v12_ne_one
     intro h
-    have hvO := le_pCoreOf_of_normalizes hle hN h2 (Subgroup.mem_zpowers _)
+    have hvO := GroupTheory.le_pCoreOf_of_le_normalizer' hle hN h2 (Subgroup.mem_zpowers _)
     rw [h, Subgroup.mem_bot] at hvO
     exact S.v12_ne_one hvO
   exact sqtkGroup_of_pCoreOf_ne_bot S.h13.qtke S.h13.simple S.h13.nonabelian hO

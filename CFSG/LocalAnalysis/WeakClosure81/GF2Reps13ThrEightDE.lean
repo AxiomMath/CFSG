@@ -61,14 +61,14 @@ private theorem w16g_eight_inverted_element (h : Cfg133 A t 3) {z : MulAut W}
     exact N.mul_mem hnN (N.inv_mem hn'N)
   have hNcomm : ∀ x ∈ N, ∀ y ∈ N, x * y = y * x := by
     intro x hx y hy
-    have hp := (w16g_isElemAbelianOfRank_comm_pow hD.hN).1 ⟨x, hx⟩ ⟨y, hy⟩
+    have hp := (A36B.IsElemAbelianOfRank.comm_pow hD.hN).1 ⟨x, hx⟩ ⟨y, hy⟩
     simpa using congrArg Subtype.val hp
   have hk_ne_one : k ≠ 1 := by
     intro hk1
     change n * n'⁻¹ = 1 at hk1
     exact hn'_ne (mul_inv_eq_one.mp hk1).symm
   have hk3pow : k ^ 3 = 1 := by
-    have hp := (w16g_isElemAbelianOfRank_comm_pow hD.hN).2 ⟨k, hkN⟩
+    have hp := (A36B.IsElemAbelianOfRank.comm_pow hD.hN).2 ⟨k, hkN⟩
     simpa using hp
   have hk3 : orderOf k = 3 := orderOf_eq_prime hk3pow hk_ne_one
   have htt : t * t = 1 := by
@@ -108,7 +108,7 @@ private theorem w16g_eight_inverted_element (h : Cfg133 A t 3) {z : MulAut W}
     have hcard_sup : Nat.card ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers k) = 3 ^ 2 :=
       w16g_card_sup_zpowers Nat.prime_three hD.hz3 hk3 hkc.symm hk_not_z
     have hcardN : Nat.card ↥N = 3 ^ 2 := by
-      rw [w16g_card_of_isElemAbelianOfRank hD.hN]
+      rw [UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card hD.hN]
     have hsup_eq : Subgroup.zpowers z ⊔ Subgroup.zpowers k = N := by
       apply Subgroup.eq_of_le_of_card_ge hsup_le
       rw [hcard_sup, hcardN]
@@ -130,7 +130,7 @@ private theorem w16g_eight_transvection {z : MulAut W} {N : Subgroup (MulAut W)}
     rw [hPdef, hD.hP.2.1]
     norm_num
   have hNcard : Nat.card ↥N = 9 := by
-    rw [w16g_card_of_isElemAbelianOfRank hD.hN]
+    rw [UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card hD.hN]
     norm_num
   obtain ⟨a₀, ha₀P, ha₀N⟩ :=
     CFSG.RankThree.PartTwo.Sec14.Ronan148V.j2Syl_exists_mem_not_mem hPcard hNcard
@@ -165,7 +165,7 @@ private theorem w16g_eight_transvection {z : MulAut W} {N : Subgroup (MulAut W)}
       have hp := hD.hP.2.2 ⟨a₀, hmem⟩
       simpa using hp
     have hAelem : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers a₀) :=
-      CFSG.Open.isElemAbelian_zpowers ha0pow
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha0pow
     have hcomm_NA : ∀ x ∈ N, ∀ y ∈ Subgroup.zpowers a₀, x * y = y * x := by
       intro x hx y hy
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy

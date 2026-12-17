@@ -89,7 +89,7 @@ theorem toLin_symm_mem_statedSp {g : LinearMap.GeneralLinearGroup K (Fin 2 ⊕ F
     exact hg u v
   have := congrArg LinearMap.BilinForm.toMatrix' hcomp
   rwa [LinearMap.BilinForm.toMatrix'_comp, LinearMap.BilinForm.toMatrix'_toBilin',
-    ← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin'] at this
+    Matrix.toMatrix'_mulVecLin] at this
 
 theorem exists_sp4_transvection (a : Fin 2 ⊕ Fin 2 → K) (c : K) :
     ∃ γ : ↥(StatedSp 2 K), ∀ x, (linModelNat (StatedSp 2 K)).lin γ x =
@@ -195,3 +195,21 @@ theorem commutant_statedSp (T : (Fin 2 ⊕ Fin 2 → K) →+ (Fin 2 ⊕ Fin 2 �
 end Sp4
 
 end CFSG.Quasithin.Vol2.KGNat
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.V1C.A319
+open CFSG.Assembly.LowTwoRank
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem commutant_SL3 (T : (Fin 3 → K) →+ (Fin 3 → K))
+    (hT : ∀ (γ : ↥(StatedSL 3 K)) (x : Fin 3 → K),
+      T (((γ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ x) =
+        ((γ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ T x) :
+    ∃ a : K, ∀ x, T x = a • x :=
+  KGNat.commutant_statedSL (by norm_num) T fun γ x => by
+    rw [KGNat.linModelNat_lin, KGNat.linModelNat_lin]
+    exact hT γ x
+
+end CFSG.Quasithin.Vol2.Ch10.V1C.A319

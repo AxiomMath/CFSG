@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4PSpL4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4StabOrd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4JHat
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerTL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -16,18 +20,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag Blocks StabL
 open scoped commutatorElement
 
 variable {F : Type} [Field F] [Fintype F]
-
-theorem pow_conj_eq {G : Type*} [Group G] {X k z : G} (hz : z ∈ center G)
-    (h : X * k * X⁻¹ = z * k) (n : ℕ) : X ^ n * k * (X ^ n)⁻¹ = z ^ n * k := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc X ^ (n + 1) * k * (X ^ (n + 1))⁻¹ = X * (X ^ n * k * (X ^ n)⁻¹) * X⁻¹ := by group
-      _ = X * (z ^ n * k) * X⁻¹ := by rw [ih]
-      _ = z ^ n * (X * k * X⁻¹) := by
-          rw [← mul_assoc X, mem_center_iff.mp (pow_mem hz n) X]
-          group
-      _ = z ^ (n + 1) * k := by rw [h, pow_succ, mul_assoc]
 
 theorem mem_J₀_of_odd (hF3 : Fintype.card F = 3)
     (hcard : Nat.card F ^ 2 * ((Nat.card F ^ 2) ^ 2 - 1) ≤ 2 * Nat.card (J₀ F))
@@ -57,7 +49,7 @@ theorem mem_J₀_of_odd (hF3 : Fintype.card F = 3)
   have hXm : X ^ m ∈ scalars 4 F := by
     rw [← proj_eq_one_iff, map_pow, hm, pow_orderOf_eq_one]
   have hzm : z ^ m = 1 := by
-    have e1 := pow_conj_eq (hcen hzs) hXk m
+    have e1 := conj_pow_eq_of_central (hcen hzs) hXk m
     rw [← mem_center_iff.mp (hcen hXm) k₀, mul_inv_cancel_right] at e1
     have e2 := congrArg (· * k₀⁻¹) e1
     simp only [mul_inv_cancel, mul_inv_cancel_right] at e2
@@ -185,20 +177,6 @@ theorem mem_J₀_of_odd (hF3 : Fintype.card F = 3)
   rw [← hJeq, ← hpX']
   exact ⟨X', ⟨⟨X', hX'C⟩, hψX', rfl⟩, rfl⟩
 
-theorem conj_mem_closure {Y : Type*} [Group Y] {S : Set Y} {g : Y}
-    (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ S) {x : Y} (hx : x ∈ closure S) : g * x * g⁻¹ ∈ closure S := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact subset_closure (hS x hx)
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem hx
-
 theorem le_closure_odd {Y : Type*} [Group Y] {S : Subgroup Y} [IsSimpleGroup ↥S]
     (hodd0 : ∃ y ∈ S, y ≠ 1 ∧ Odd (orderOf y)) :
     S ≤ closure {y : Y | y ∈ S ∧ Odd (orderOf y)} := by
@@ -206,7 +184,7 @@ theorem le_closure_odd {Y : Type*} [Group Y] {S : Subgroup Y} [IsSimpleGroup ↥
   have hn : (T.subgroupOf S).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [mem_subgroupOf] at hn ⊢
-    refine conj_mem_closure ?_ hn
+    refine conj_mem_closure_of_gen ?_ hn
     rintro y ⟨hy1, hy2⟩
     have : orderOf ((g : Y) * y * (g : Y)⁻¹) = orderOf y := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
@@ -279,7 +257,7 @@ theorem innerPSpAt_k₀ (hF : Fintype.card F % 4 = 3) {p f : ℕ} (hp : p.Prime)
         _ = z * x := by group
     have hz2 : z ^ 2 = 1 := by
       have h1 : MulAut.conj (z ^ 2) = 1 := by rw [map_pow, hε2]
-      rw [conj_eq_one_iff_mem_center, hZ, mem_bot] at h1
+      rw [HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, hZ, mem_bot] at h1
       exact h1
     have hkC : proj 4 F k₀ ∈ centralizer (J₀ F : Set (projectiveSL 4 F)) := by
       rw [mem_centralizer_iff]
@@ -302,8 +280,8 @@ theorem innerPSpAt_k₀ (hF : Fintype.card F % 4 = 3) {p f : ℕ} (hp : p.Prime)
     by_cases hz1 : z = 1
     · exact hε1 (by rw [hz1, map_one])
     · apply hεℓ
-      have := eq_of_sq_eq_one_of_isCyclic (a := (⟨z, hzC⟩ : centralizer (J₀ F : Set _)))
-        (b := ⟨proj 4 F k₀, hkC⟩) (Subtype.ext (by simpa using hz2))
+      have := eq_of_sq_eq_one_of_isCyclic (x := (⟨z, hzC⟩ : centralizer (J₀ F : Set _)))
+        (y := ⟨proj 4 F k₀, hkC⟩) (Subtype.ext (by simpa using hz2))
         (Subtype.ext (by simpa using hk2)) (fun h => hz1 (congrArg Subtype.val h))
         (fun h => hk1 (congrArg Subtype.val h))
       rw [show z = proj 4 F k₀ from congrArg Subtype.val this]

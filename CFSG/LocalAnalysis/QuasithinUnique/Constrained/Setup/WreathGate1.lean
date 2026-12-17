@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -106,7 +107,7 @@ theorem modelRho_apply (θ : ↥V ≃* Multiplicative Wm) (x : H) (v : ↥V) :
 theorem autOn_eq_map (X : Subgroup H) :
     autOn X V = X.map (MulAut.conjNormal : H →* MulAut ↥V) := by
   ext φ
-  rw [mem_autOn_iff, Subgroup.mem_map]
+  rw [CGT.PushingUpLit.BHS.mem_autOn_iff, Subgroup.mem_map]
   have hn : ∀ x : H, x ∈ Subgroup.normalizer (V : Set H) := fun x => by
     rw [Subgroup.normalizer_eq_top_iff.mpr ‹V.Normal›]
     exact Subgroup.mem_top x
@@ -115,36 +116,16 @@ theorem autOn_eq_map (X : Subgroup H) :
     apply MulEquiv.ext
     intro v
     apply Subtype.ext
-    rw [coe_conjAct_apply, MulAut.conjNormal_apply]
+    rw [Quasithin.F95gens_conjAct_apply, MulAut.conjNormal_apply]
   constructor
   · rintro ⟨g, hgX, rfl⟩
     exact ⟨g.1, hgX, (key g.1).symm⟩
   · rintro ⟨x, hxX, rfl⟩
     exact ⟨⟨x, hn x⟩, hxX, key x⟩
 
-theorem ker_conjNormal : (MulAut.conjNormal : H →* MulAut ↥V).ker =
-    Subgroup.centralizer (V : Set H) := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx v hv
-    have h1 := congrArg (fun a : MulAut ↥V => ((a ⟨v, hv⟩ : ↥V) : H)) hx
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    have h2 : x * v = v * x := by
-      calc x * v = (x * v * x⁻¹) * x := by group
-        _ = v * x := by rw [h1]
-    exact h2.symm
-  · intro hx
-    refine MulEquiv.ext fun v => Subtype.ext ?_
-    show ((MulAut.conjNormal x v : ↥V) : H) = (v : H)
-    rw [MulAut.conjNormal_apply]
-    have := hx v v.2
-    calc x * (v : H) * x⁻¹ = (v : H) * x * x⁻¹ := by rw [this]
-      _ = (v : H) := by group
-
 theorem ker_modelRho (θ : ↥V ≃* Multiplicative Wm) :
     (modelRho θ).ker = Subgroup.centralizer (V : Set H) := by
-  rw [← ker_conjNormal (V := V)]
+  rw [← BenderSuzuki.External.conjNormal_ker_eq_centralizer (H := V)]
   ext x
   rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
   refine ⟨fun h => ?_, fun h => ?_⟩

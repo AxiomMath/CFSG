@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.PSLnPair
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.LieArith
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviModel
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +45,7 @@ theorem commutator_fixed_mem_range {n : ℕ} (_hn : 0 < n) {K : Type} [Field K] 
     have e2 : SpecialLinearGroup.map σ.toRingHom h =
         h * (h⁻¹ * SpecialLinearGroup.map σ.toRingHom h) := (mul_inv_cancel_left _ _).symm
     rw [e1, e2]
-    exact CFSG.GroupTheory.commutatorElement_mul_mem_center g h (scalars_le_center n K hz₁)
+    exact comm_mul_central g h (scalars_le_center n K hz₁)
       (scalars_le_center n K hz₂)
   refine mem_range_linearSubfieldInclusion.mpr ⟨⁅g, h⁆, fun i j => ?_, ?_⟩
   · have := congrArg (fun z : SpecialLinearGroup (Fin n) K =>
@@ -88,6 +91,6 @@ theorem noL2Layer_fieldAut_psl_gen (hO : LieOrderFormulasInput) {n : ℕ} (hn3 :
       ⟨hadm, ↥k, inferInstance, inferInstance, hkcard,
         ⟨eS.trans (statedProjEquiv n ↥k).symm⟩⟩
   exact not_typeL2_of_lieModel hO hadm hmodel (by decide) (by simp; omega)
-    (center_eq_bot_of_simple hnab) hr hT
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hr hT
 
 end CFSG.HardMathSupport.Dickson.Sec6.I923

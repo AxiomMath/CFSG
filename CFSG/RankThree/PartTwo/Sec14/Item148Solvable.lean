@@ -14,20 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Late CFSG.RankThree.LocalRank CFSG.GH74.GLS
 open scoped Pointwise
 
-theorem isPSolvable_of_isSolvable {X : Type*} [Group X] {p : ℕ} (hp : p.Prime)
-    (hX : Group.IsSolvable X) : CFSG.HallHigman.IsPSolvable p X := by
-  intro H _ T _ hs
-  have := hX
-  have := hs
-  have hcomm : ∀ a b : ↥H ⧸ T, a * b = b * a :=
-    (IsSimpleGroup.comm_iff_isSolvable).mpr inferInstance
-  have : IsMulCommutative (↥H ⧸ T) := ⟨⟨hcomm⟩⟩
-  have hq : (Nat.card (↥H ⧸ T)).Prime := Group.is_simple_iff_prime_card.mp hs
-  change Nat.card (↥H ⧸ T) = p ∨ Nat.Coprime p (Nat.card (↥H ⧸ T))
-  by_cases h : Nat.card (↥H ⧸ T) = p
-  · exact Or.inl h
-  · exact Or.inr ((Nat.coprime_primes hp hq).mpr (Ne.symm h))
-
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
@@ -108,7 +94,7 @@ theorem le_pPrimeCoreOf_of_isSolvable {A Y Q : Subgroup G}
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
     simpa using Subgroup.mem_normalizer_iff.mp (hAQ ha) (z : G)
   have hle : Q.subgroupOf X ≤ CFSG.pPrimeCore 3 ↥X :=
-    Sec4.le_pPrimeCore_of_bender (isPSolvable_of_isSolvable Nat.prime_three hXs) hA' hA3' hQ3'
+    Sec4.le_pPrimeCore_of_bender (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three hXs) hA' hA3' hQ3'
       hAQ'
   set R := (CFSG.pPrimeCore 3 ↥X).map X.subtype with hR
   have hQR : Q ≤ R := by

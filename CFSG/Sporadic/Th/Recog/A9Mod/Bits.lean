@@ -42,7 +42,7 @@ theorem bv_ite (b : Bool) (a : ℕ) : bv (if b then a else 0) = if b then bv a e
 theorem toLin_apply (m : Array ℕ) (x : V8) :
     toLin m x = ∑ j : Fin 8, x j • bv (m.getD j 0) := by
   ext i
-  simp [toLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, mul_comm]
+  simp [toLin, Matrix.toLin'_apply', Matrix.mulVec, dotProduct, mul_comm]
 
 theorem bv_smul (v : ℕ) (j : Fin 8) (x : V8) :
     bv v j • x = if v.testBit j then x else 0 := by
@@ -166,24 +166,24 @@ theorem wordB'_conj : conjA (Equiv.swap 0 1) (evalA wordB') = ⟨bPerm, bPerm_me
   Subtype.ext (by rw [conjA_apply]; decide +kernel)
 
 theorem B1M_spec : toLin B1M = Matrix.toLin' B1 := ext_single fun j => by
-  rw [toLin_single, Matrix.toLin'_apply]
+  rw [toLin_single, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   revert j
   decide +kernel
 
 theorem B2M_spec : toLin B2M = Matrix.toLin' B2 := ext_single fun j => by
-  rw [toLin_single, Matrix.toLin'_apply]
+  rw [toLin_single, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   revert j
   decide +kernel
 
 theorem P8A_spec : toLin P8A = (rho8p ⟨aPerm, aPerm_mem⟩ : V8 →ₗ[ZMod 2] V8) :=
   ext_single fun j => funext fun i => by
-    rw [toLin_single, LinearEquiv.coe_coe, rho8p_apply]
+    rw [toLin_single, LinearEquiv.coe_toLinearMap, rho8p_apply]
     revert i j
     decide +kernel
 
 theorem P8B_spec : toLin P8B = (rho8p ⟨bPerm, bPerm_mem⟩ : V8 →ₗ[ZMod 2] V8) :=
   ext_single fun j => funext fun i => by
-    rw [toLin_single, LinearEquiv.coe_coe, rho8p_apply]
+    rw [toLin_single, LinearEquiv.coe_toLinearMap, rho8p_apply]
     revert i j
     decide +kernel
 

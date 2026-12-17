@@ -421,3 +421,239 @@ theorem swapElt_inv : (swapElt K p f)⁻¹ = swapElt K p f := swapSU_inv _
 end SwapPhan
 
 end CFSG.ClassicalInvolution.Phan
+
+end
+
+namespace CFSG.ClassicalInvolution.Phan
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+open CFSG.LieType.Steinberg
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p]
+
+public theorem blockEmb2_one_eq : blockEmb2 K p f 2 1 = embSUid (unitaryInvolution K p f) 0 :=
+  embSUid_zero_eq_blockEmb.symm
+
+end CFSG.ClassicalInvolution.Phan
+
+namespace CFSG.ClassicalInvolution.Phan
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+open CFSG.LieType.Steinberg
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p]
+
+public theorem blockEmb2_zero_eq : blockEmb2 K p f 2 0 = embSUid (unitaryInvolution K p f) 2 :=
+  embSUid_two_eq_blockEmb.symm
+
+end CFSG.ClassicalInvolution.Phan
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocDiagU
+open CFSG
+open CFSG.ClassicalInvolution
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem blockMat_commute_diag {m i : ℕ} {d : Fin m → K}
+    (hd : ∀ a b : Fin m, (i ≤ a.val ∧ a.val < i + 2) → (i ≤ b.val ∧ b.val < i + 2) → d a = d b)
+    (A : Matrix (Fin 2) (Fin 2) K) :
+    diagonal d * Phan.blockMat m i A = Phan.blockMat m i A * diagonal d := by
+  ext a b
+  rw [diagonal_mul, mul_diagonal, Phan.blockMat_apply]
+  by_cases h : (i ≤ a.val ∧ a.val < i + 2) ∧ (i ≤ b.val ∧ b.val < i + 2)
+  · rw [dite_eq_left h, hd a b h.1 h.2, mul_comm]
+  · rw [dite_eq_right h]
+    by_cases hab : a = b
+    · subst hab
+      simp [mul_comm]
+    · simp [hab]
+
+end CFSG.GH74.Generic.BProg.B2.GenLocDiagU
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.ChainL
+open Matrix
+open CFSG.ClassicalInvolution.Phan
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem blockMat_three (A : Matrix (Fin 2) (Fin 2) F) :
+    blockMat 3 0 A = !![A 0 0, A 0 1, 0; A 1 0, A 1 1, 0; 0, 0, 1] := by
+  ext a b
+  rw [blockMat_apply]
+  fin_cases a <;> fin_cases b <;> simp
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.ChainL
+
+namespace CFSG.ClassicalInvolution.Models.OrthogonalPairs.Triple
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem blockMat_three_one (A : Matrix (Fin 2) (Fin 2) K) :
+    CFSG.ClassicalInvolution.Phan.blockMat 3 1 A =
+      !![1, 0, 0; 0, A 0 0, A 0 1; 0, A 1 0, A 1 1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [CFSG.ClassicalInvolution.Phan.blockMat_apply]
+
+end CFSG.ClassicalInvolution.Models.OrthogonalPairs.Triple
+
+namespace CFSG.ClassicalInvolution.Asc77.T8W
+open Matrix
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {F : Type} [Field F]
+
+public theorem blockMat_four_one (A : Matrix (Fin 2) (Fin 2) F) :
+    CFSG.ClassicalInvolution.Phan.blockMat 4 1 A =
+      !![1, 0, 0, 0; 0, A 0 0, A 0 1, 0; 0, A 1 0, A 1 1, 0; 0, 0, 0, 1] := by
+  ext a b
+  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
+  fin_cases a <;> fin_cases b <;> simp
+
+end CFSG.ClassicalInvolution.Asc77.T8W
+
+namespace CFSG.ClassicalInvolution.PhanDn.QTwo
+open CFSG.ClassicalInvolution.Phan
+open CFSG.LieType.Universal.Unitary
+
+public theorem rotSU_ne_one {F : Type} [Field F] (σ : F ≃+* F) :
+    rotSU σ ≠ (1 : ↥(SUid σ 2)) := by
+  intro h
+  have h' : (0 : F) = 1 := by
+    simpa [rotSU, rotMat] using congrArg
+      (fun g : ↥(SUid σ 2) => (((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 0)) h
+  exact zero_ne_one h'
+
+end CFSG.ClassicalInvolution.PhanDn.QTwo
+
+namespace CFSG.LocalAnalysis.Mason73.LinearWitness
+open CFSG.ClassicalInvolution.Phan
+open scoped Matrix
+variable {K : Type} [Field K] {m : ℕ}
+
+public theorem mul_blockMat_apply_of_not_mem {k i : ℕ} (M : Matrix (Fin m) (Fin m) K)
+    (B : Matrix (Fin k) (Fin k) K) (a : Fin m) {b : Fin m}
+    (hb : ¬ (i ≤ b.val ∧ b.val < i + k)) : (M * blockMat m i B) a b = M a b := by
+  rw [Matrix.mul_apply]
+  simp_rw [fun l => blockMat_apply_of_not_mem_right B l hb]
+  simp [Matrix.one_apply]
+
+end CFSG.LocalAnalysis.Mason73.LinearWitness
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+open Matrix
+open CFSG.ClassicalInvolution.Phan (blockSel blockIdx blockMat blockIdx_val blockMat_apply blockMat_apply_blockIdx blockSel_apply blockSel_transpose_mul_self)
+open scoped MatrixGroups commutatorElement
+
+public theorem mul_blockSel_apply {F : Type} [Field F] {N i : ℕ} (hi : i + 2 ≤ N)
+    (A : Matrix (Fin N) (Fin N) F) (a : Fin N) (w : Fin 2) :
+    (A * blockSel F N 2 i) a w = A a (blockIdx i hi w) := by
+  rw [Matrix.mul_apply]
+  rw [Finset.sum_eq_single (blockIdx i hi w)]
+  · simp [blockSel_apply, blockIdx_val]
+  · intro z _ hz
+    have h : z.val ≠ i + w.val := fun h => hz (Fin.ext (by simpa [blockIdx_val] using h))
+    simp [blockSel_apply, h]
+  · simp
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+open Matrix
+open CFSG.ClassicalInvolution.Phan (blockSel blockIdx blockMat blockIdx_val blockMat_apply blockMat_apply_blockIdx blockSel_apply blockSel_transpose_mul_self)
+open scoped MatrixGroups commutatorElement
+
+public theorem blockSel_transpose_mul_apply {F : Type} [Field F] {N n i : ℕ} (hi : i + 2 ≤ N)
+    (A : Matrix (Fin N) (Fin n) F) (w : Fin 2) (b : Fin n) :
+    ((blockSel F N 2 i)ᵀ * A) w b = A (blockIdx i hi w) b := by
+  rw [Matrix.mul_apply]
+  rw [Finset.sum_eq_single (blockIdx i hi w)]
+  · simp [Matrix.transpose_apply, blockSel_apply, blockIdx_val]
+  · intro z _ hz
+    have h : z.val ≠ i + w.val := fun h => hz (Fin.ext (by simpa [blockIdx_val] using h))
+    simp [Matrix.transpose_apply, blockSel_apply, h]
+  · simp
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+open Matrix
+open CFSG.ClassicalInvolution.Phan (blockSel blockIdx blockMat blockIdx_val blockMat_apply blockMat_apply_blockIdx blockSel_apply blockSel_transpose_mul_self)
+open scoped MatrixGroups commutatorElement
+
+public theorem block_commute_of_mul_blockMat {F : Type} [Field F] {N i : ℕ} (hi : i + 2 ≤ N)
+    {A : Matrix (Fin N) (Fin N) F} {B : Matrix (Fin 2) (Fin 2) F}
+    (h : A * blockMat N i B = blockMat N i B * A) :
+    ((blockSel F N 2 i)ᵀ * A * blockSel F N 2 i) * B =
+      B * ((blockSel F N 2 i)ᵀ * A * blockSel F N 2 i) := by
+  set L : Matrix (Fin N) (Fin 2) F := blockSel F N 2 i with hL
+  have hLL : Lᵀ * L = 1 := blockSel_transpose_mul_self hi
+  have hBL : blockMat N i B = 1 + L * (B - 1) * Lᵀ := rfl
+  have key : (Lᵀ * A * L) * B = B * (Lᵀ * A * L) := by
+    have hc := congrArg (fun M => Lᵀ * M * L) h
+    rw [hBL] at hc
+    have hcancel : ∀ X : Matrix (Fin 2) (Fin 2) F, X * Lᵀ * L = X := by
+      intro X
+      rw [Matrix.mul_assoc, hLL, Matrix.mul_one]
+    have h1 : Lᵀ * (A * (1 + L * (B - 1) * Lᵀ)) * L =
+        Lᵀ * A * L + (Lᵀ * A * L) * (B - 1) := by
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, ← Matrix.mul_assoc]
+      rw [hcancel]
+    have h2 : Lᵀ * ((1 + L * (B - 1) * Lᵀ) * A) * L =
+        Lᵀ * A * L + (B - 1) * (Lᵀ * A * L) := by
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.one_mul, ← Matrix.mul_assoc, hLL]
+    rw [h1, h2] at hc
+    have hc' : (Lᵀ * A * L) * (B - 1) = (B - 1) * (Lᵀ * A * L) := add_left_cancel hc
+    calc (Lᵀ * A * L) * B = (Lᵀ * A * L) * ((B - 1) + 1) := by rw [sub_add_cancel]
+      _ = (Lᵀ * A * L) * (B - 1) + (Lᵀ * A * L) := by rw [Matrix.mul_add, Matrix.mul_one]
+      _ = (B - 1) * (Lᵀ * A * L) + (Lᵀ * A * L) := by rw [hc']
+      _ = ((B - 1) + 1) * (Lᵀ * A * L) := by rw [Matrix.add_mul, Matrix.one_mul]
+      _ = B * (Lᵀ * A * L) := by rw [sub_add_cancel]
+  rwa [hL]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+open Matrix
+open CFSG.ClassicalInvolution.Phan (blockSel blockIdx blockMat blockIdx_val blockMat_apply blockMat_apply_blockIdx blockSel_apply blockSel_transpose_mul_self)
+open scoped MatrixGroups commutatorElement
+
+public theorem blockSel_conj_apply {F : Type} [Field F] {N i : ℕ} (hi : i + 2 ≤ N)
+    (A : Matrix (Fin N) (Fin N) F) (x y : Fin 2) :
+    ((blockSel F N 2 i)ᵀ * A * blockSel F N 2 i) x y =
+      A (blockIdx i hi x) (blockIdx i hi y) := by
+  have h1 := blockSel_transpose_mul_apply hi (A * blockSel F N 2 i) x y
+  have h2 := mul_blockSel_apply hi A (blockIdx i hi x) y
+  calc ((blockSel F N 2 i)ᵀ * A * blockSel F N 2 i) x y
+      = ((blockSel F N 2 i)ᵀ * (A * blockSel F N 2 i)) x y := by
+        rw [Matrix.mul_assoc]
+    _ = (A * blockSel F N 2 i) (blockIdx i hi x) y := h1
+    _ = A (blockIdx i hi x) (blockIdx i hi y) := h2
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4
+open Matrix
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem blockMat_four_two (A : Matrix (Fin 2) (Fin 2) F) :
+    CFSG.ClassicalInvolution.Phan.blockMat 4 2 A =
+      !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, A 0 0, A 0 1; 0, 0, A 1 0, A 1 1] := by
+  ext a b
+  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
+  fin_cases a <;> fin_cases b <;> simp
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4
+
+namespace CFSG.ClassicalInvolution.ModelFacts.L6C
+open Matrix
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem blockMat_four_zero (A : Matrix (Fin 2) (Fin 2) F) :
+    CFSG.ClassicalInvolution.Phan.blockMat 4 0 A =
+      !![A 0 0, A 0 1, 0, 0; A 1 0, A 1 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] := by
+  ext a b
+  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
+  fin_cases a <;> fin_cases b <;> simp
+
+end CFSG.ClassicalInvolution.ModelFacts.L6C

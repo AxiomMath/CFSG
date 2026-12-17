@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35QThModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,23 +45,6 @@ theorem tr2_frob_omega : tr2 (frob ω) = 1 :=
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_self_V (x : V) : x + x = 0 := by
-  rw [← one_smul (ZMod 2) x, ← add_smul]
-  exact (show (1 + 1 : ZMod 2) = 0 by decide) ▸ zero_smul _ x
-
-theorem neg_V (x : V) : -x = x := neg_eq_of_add_eq_zero_left (add_self_V x)
-
-theorem eq_of_add_eq_zero_V {x y : V} (h : x + y = 0) : x = y := by
-  rw [← neg_V y]; exact eq_neg_of_add_eq_zero_left h
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-theorem zmod2_add_self (c : ZMod 2) : c + c = 0 := by
-  rcases zmod2_cases c with rfl | rfl <;> decide
-
 variable (ζ : V →ₗ[ZMod 2] V)
 
 @[expose] noncomputable def act (c : K) (v : V) : V := tr2 (frob ω * c) • v + tr2 c • ζ v
@@ -88,7 +73,7 @@ theorem zeta_zeta (hζ : ∀ v, ζ (ζ v) + ζ v + v = 0) (v : V) : ζ (ζ v) = 
   exact eq_of_add_eq_zero_V h
 
 theorem zeta_cube (hζ : ∀ v, ζ (ζ v) + ζ v + v = 0) (v : V) : ζ (ζ (ζ v)) = v := by
-  rw [zeta_zeta hζ v, map_add, zeta_zeta hζ v, add_comm (ζ v) v, add_assoc, add_self_V,
+  rw [zeta_zeta hζ v, map_add, zeta_zeta hζ v, add_comm (ζ v) v, add_assoc, f2_add_self,
     add_zero]
 
 theorem zeta_injective (hζ : ∀ v, ζ (ζ v) + ζ v + v = 0) : Function.Injective ζ := by
@@ -102,7 +87,7 @@ theorem act_omega_mul (hζ : ∀ v, ζ (ζ v) + ζ v + v = 0) (c : K) (v : V) :
   · rw [mul_one, act_omega, act_one]
   · rw [omega_mul_omega, act_frob_omega, act_omega, zeta_zeta hζ, add_comm]
   · rw [omega_mul_frob_omega, act_one, act_frob_omega, map_add, zeta_zeta hζ v, ← add_assoc,
-      add_self_V, zero_add]
+      f2_add_self, zero_add]
 
 theorem act_eq_zero (hζ : ∀ v, ζ (ζ v) + ζ v + v = 0) {c : K} {v : V} (h : act ζ c v = 0) :
     c = 0 ∨ v = 0 := by
@@ -126,11 +111,6 @@ theorem polar_map_map {f : V →ₗ[ZMod 2] V} (hf : ∀ v, q (f v) = q v) (x y 
     polar q (f x) (f y) = polar q x y := by
   simp only [polar, ← map_add, hf]
 
-theorem polar_self_zmod (x : V) : polar q x x = 0 := by
-  rw [QuadraticMap.polar_self]
-  rw [two_nsmul]
-  exact zmod2_add_self _
-
 variable {q}
 
 theorem q_eq_polar_zeta (hζ : ∀ v, ζ (ζ v) + ζ v + v = 0) (hqζ : ∀ v, q (ζ v) = q v) (v : V) :
@@ -139,7 +119,7 @@ theorem q_eq_polar_zeta (hζ : ∀ v, ζ (ζ v) + ζ v + v = 0) (hqζ : ∀ v, q
   have h2 : v + ζ v = ζ (ζ v) := by rw [zeta_zeta hζ, add_comm]
   rw [h2] at h1
   simp only [hqζ] at h1
-  rw [zmod2_add_self, zero_add] at h1
+  rw [two_add_self, zero_add] at h1
   exact h1
 
 variable {a : V →ₗ[ZMod 2] V}

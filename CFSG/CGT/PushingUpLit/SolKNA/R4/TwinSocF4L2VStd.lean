@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4L2VMon
 public import CFSG.Walter.PSL2Facts.Odd
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
 
 public section
 

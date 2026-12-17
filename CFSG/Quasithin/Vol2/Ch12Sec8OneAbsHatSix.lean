@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHatVec
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHatSwap
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatVec
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsEleven
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -89,7 +91,7 @@ theorem eleven_six (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) (D : Ha
     have h1 := HatU.rho_sub_π D hxN hu
     rw [hfix, sub_self] at h1
     have hmem : x * u * x⁻¹ * u⁻¹ ∈ uA V V₁ :=
-      (uA V V₁).mul_mem (HatU.conj_mem hxN hu) ((uA V V₁).inv_mem hu)
+      (uA V V₁).mul_mem (conj_mem_of_mem_normalizer' hxN hu) ((uA V V₁).inv_mem hu)
     exact (HatU.π_eq_zero_iff D hmem).mp h1.symm
   have key : ∀ (x : G) (hxX : x ∈ rconj (wA V V₁) g), D.ρ ⟨x, hXN hxX⟩ ≠ 1 →
       (∀ w ∈ wA V V₁, x * w * x⁻¹ * w⁻¹ ∈ centerOf (uA V V₁) ⊔ V) →
@@ -116,7 +118,7 @@ theorem eleven_six (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) (D : Ha
   by_cases hZE : rconj (centerOf (uA V V₁)) g ≤ wA V V₁ ⊓ rconj (wA V V₁) g
   swap
   ·
-    obtain ⟨x, hxZ, hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hZE
+    obtain ⟨x, hxZ, hxE⟩ := not_le_iff_exists_mem_notMem.mp hZE
     have hxX : x ∈ rconj (wA V V₁) g := rconj_centerOf_le_rconj_wA V V₁ g hxZ
     refine key x hxX (hrho_ne x hxX hxE) (fun w hw => ?_)
     have hcomm : ⁅w, x⁆ ∈ centerOf (uA V V₁) ⊔ V :=
@@ -127,7 +129,7 @@ theorem eleven_six (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) (D : Ha
     rw [hinv]
     exact (centerOf (uA V V₁) ⊔ V).inv_mem hcomm
   ·
-    obtain ⟨v₀, hv₀F, hv₀V⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hF).2
+    obtain ⟨v₀, hv₀F, hv₀V⟩ := (lt_iff_le_and_exists_mem_notMem.mp hF).2
     obtain ⟨f, hfU, hπf⟩ := D.π_surj v₀
     have hXnW := S.not_rconj_wA_le_wA hg hU4
     have hfix : ∀ (x : G) (hxX : x ∈ rconj (wA V V₁) g),
@@ -162,8 +164,8 @@ theorem eleven_six (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) (D : Ha
         exact Subgroup.mem_sup_left heC
       apply hv₀V
       rw [← hπf, ← hπe]
-      obtain ⟨v, hv, z, hz, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute
-        (A := V) (B := centerOf (uA V V₁))
+      obtain ⟨v, hv, z, hz, rfl⟩ := exists_mul_of_mem_sup'
+        (H := V) (K := centerOf (uA V V₁))
         (fun v hv z hz => Subgroup.mem_centralizer_iff.mp hz.2 v (le_uA V V₁ hv)) heVZ
       rw [D.π_mul v (le_uA V V₁ hv) z hz.1, (HatU.π_eq_zero_iff D hz.1).mpr hz, add_zero]
       exact HatU.π_mem_hat D hv (le_uA V V₁ hv)

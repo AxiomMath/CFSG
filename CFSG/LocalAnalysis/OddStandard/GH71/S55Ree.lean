@@ -6,6 +6,9 @@ public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeAutCore
 public import CFSG.Walter.Ree.Model.JTHyp
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeCosetPoints
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Ree.SmallReeOuterThreeKernel
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public section
 
@@ -14,22 +17,12 @@ namespace CFSG.OddStandard.GH71.S55
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
   CFSG.Walter.Ree.Model CFSG.ComponentClassification.LiteratureLocal.SmallRee
 
-theorem reeTitsModel_of_lieModel {Y : Type} [Group Y] {f : ℕ}
-    (hm : LieModel Y .twistedG2 0 3 f) : ReeTitsModel Y .twistedG2 3 f :=
-  (CFSG.Blueprint.LieModel.reeTitsModel hm (by decide)).2
-
 
 section Gamma
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prime]
   (hK : Nat.card K = 3 ^ (2 * a + 1))
 include hK
-
-theorem ree_fieldAut_uIn (σ : K ≃+* K) (t b c : K) :
-    ReeTag.G2.reeGammaFieldAut K a σ (uIn hK t b c) = uIn hK (σ t) (σ b) (σ c) := by
-  apply Subtype.ext
-  rw [ReeTag.coe_reeGammaFieldAut, uIn_val, uIn_val]
-  exact entrywise_smallReeCoord σ.toRingHom t b c
 
 theorem ree_fieldAut_map_U (σ : K ≃+* K) :
     ((ReeTag.G2.reeFixedPosUnipotent K a).subgroupOf (ReeTag.G2.reeGamma K a)).map
@@ -113,7 +106,7 @@ theorem ree_ordP_noninner {Y : Type} [Group Y] {f : ℕ} (hm : ReeTitsModel Y .t
     (hout : α ∉ (MulAut.conj : Y →* MulAut Y).range) :
     NormalizesPSub 3 α ∧ FixesInvolution α := by
   obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ := ree_model_data hm
-  obtain ⟨h1, h2⟩ := ree_core ha hK hp hp3 (MulAut.congr e α) (by rw [orderOf_congr, hα])
+  obtain ⟨h1, h2⟩ := ree_core ha hK hp hp3 (MulAut.congr e α) (by rw [gdf_orderOf_congr, hα])
     (congr_not_mem_range_conj e hout)
   exact ⟨normalizesPSub_of_congr e h1, fixesInvolution_of_congr e h2⟩
 
@@ -121,6 +114,6 @@ theorem ree_ordP_noninner_of_lieModel {Y : Type} [Group Y] {f : ℕ}
     (hm : LieModel Y .twistedG2 0 3 f) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (α : MulAut Y)
     (hα : orderOf α = p) (hout : α ∉ (MulAut.conj : Y →* MulAut Y).range) :
     NormalizesPSub 3 α ∧ FixesInvolution α :=
-  ree_ordP_noninner (reeTitsModel_of_lieModel hm) hp hp3 α hα hout
+  ree_ordP_noninner (GH74.Generic.BProg.B1.reeTitsModel_of_lieModel_twistedG2 hm) hp hp3 α hα hout
 
 end CFSG.OddStandard.GH71.S55

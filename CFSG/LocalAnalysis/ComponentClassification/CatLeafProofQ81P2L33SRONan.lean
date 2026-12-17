@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRCommon
 public import CFSG.Sporadic.ONOddCore.CertifiedSimple
 public import CFSG.Sporadic.ONOddCore.FullGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

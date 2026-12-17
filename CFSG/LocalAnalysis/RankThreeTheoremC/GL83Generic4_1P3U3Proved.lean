@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Unitary
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAutPCard
 import CFSG.RankThree.Automorphisms.CoprimeCyclicTools
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -44,7 +45,7 @@ theorem u3SylowData_proved : U3SylowData := by
     obtain ⟨-, hf, hq, K', _, _, J, hJ, hK', hfix, ⟨e⟩⟩ :=
       UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd he)
     obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK' hfix hf
-    obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e T S
+    obtain ⟨e', he'⟩ := exists_equiv_map_eq e T S
     have hU : (T : Subgroup K).map e'.toMonoidHom = UnitaryThreeRecognition.Model.rootGroup J hJ :=
       he'.trans hS
     intro c hc

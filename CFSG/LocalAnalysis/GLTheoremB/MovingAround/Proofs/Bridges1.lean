@@ -45,7 +45,6 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -82,6 +81,16 @@ public import CFSG.RankThree.Native.ONTripleRed
 public import CFSG.RankThree.PartTwo.KFacts.K72OutL2
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree46
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.HardMathSupport.Timmesfeld.Balance.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -203,7 +212,7 @@ theorem input31_3_one {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {
   have hgo : orderOf g = p := by
     rw [hg, Subgroup.orderOf_coe (z : ↥R), Subgroup.orderOf_coe z, hz]
   have hER : Subgroup.zpowers g ≤ R := Subgroup.zpowers_le.2 (z : ↥R).2
-  refine ⟨Subgroup.zpowers g, input31_isEkIn_iff.2 ⟨hER, CFSG.Open.isElemAbelian_zpowers hgp, ?_⟩, ?_⟩
+  refine ⟨Subgroup.zpowers g, input31_isEkIn_iff.2 ⟨hER, Quasithin.isElemAbelian_zpowers_of_pow_eq_one hgp, ?_⟩, ?_⟩
   · rw [Nat.card_zpowers, hgo, pow_one]
   · refine (Subgroup.normal_subgroupOf_iff_le_normalizer hER).2 fun r hr => ?_
     refine Subgroup.mem_normalizer_fintype fun y hy => ?_
@@ -281,40 +290,40 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
   have haE : a ∉ E := hnot E hED
   have hSC := lemma104_ii_holds h hEA
   have hpEA : IsPGroup 3 ↥(E ⊔ A) := lemma104_i_holds h hEA
-  obtain ⟨R0, hR0, hEAR0⟩ := Lemma113b.exists_sylowIn_above' hEAM hpEA
+  obtain ⟨R0, hR0, hEAR0⟩ := Sec13f.sylowIn_above hEAM hpEA
   have hER0 : E ≤ R0 := le_trans le_sup_left hEAR0
   have hAR0 : A ≤ R0 := le_trans le_sup_right hEAR0
   have : Nontrivial ↥R0 := ⟨⟨⟨a, hAR0 ha⟩, 1, fun h' => ha1 (congrArg Subtype.val h')⟩⟩
   have hcen : Nontrivial (Subgroup.center ↥R0) := IsPGroup.center_nontrivial hR0.2.1
   obtain ⟨⟨zR, hzc⟩, hz1⟩ := exists_ne (1 : Subgroup.center ↥R0)
   have hzG : zR.1 ∈ centerOf R0 := by
-    refine (mem_centerOf_iff R0 zR.1).2 ⟨zR.2, fun h' hh => ?_⟩
+    refine (Lemma1314b.mem_centerOf_iff_aux R0 zR.1).2 ⟨zR.2, fun h' hh => ?_⟩
     have := congrArg Subtype.val ((Subgroup.mem_center_iff.1 hzc) ⟨h', hh⟩)
     exact this
   have hzne : zR.1 ≠ 1 := fun h' => hz1 (Subtype.ext (Subtype.ext h'))
   obtain ⟨e, hewz, he1, he3⟩ := exists_order_three_in hR0.2.1 zR.2 hzne
   have heC : e ∈ centerOf R0 := Subgroup.zpowers_le.2 hzG hewz
   have heE : e ∈ E := by
-    have hsup := isElemAbelian_sup hEel (Lemma1111.isElemAbelian_zpowers he3)
+    have hsup := QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hEel (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers he3)
       (fun h' hh k hk => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-        exact (show Commute h' e from ((mem_centerOf_iff R0 e).1 heC).2 h' (hER0 hh)).zpow_right n)
+        exact (show Commute h' e from ((Lemma1314b.mem_centerOf_iff_aux R0 e).1 heC).2 h' (hER0 hh)).zpow_right n)
     have hEsup : E ⊔ Subgroup.zpowers e = E :=
       hSC.1.2.2 (E ⊔ Subgroup.zpowers e) le_top hsup le_sup_left
     have : e ∈ E ⊔ Subgroup.zpowers e := Subgroup.mem_sup_right (Subgroup.mem_zpowers e)
     rwa [hEsup] at this
   have heA : e ∈ A := by
-    have hsup := isElemAbelian_sup hAel (Lemma1111.isElemAbelian_zpowers he3)
+    have hsup := QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hAel (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers he3)
       (fun h' hh k hk => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-        exact (show Commute h' e from ((mem_centerOf_iff R0 e).1 heC).2 h' (hAR0 hh)).zpow_right n)
+        exact (show Commute h' e from ((Lemma1314b.mem_centerOf_iff_aux R0 e).1 heC).2 h' (hAR0 hh)).zpow_right n)
     have hAsup : A ⊔ Subgroup.zpowers e = A :=
       hSC.2.2.2 (A ⊔ Subgroup.zpowers e) le_top hsup le_sup_left
     have : e ∈ A ⊔ Subgroup.zpowers e := Subgroup.mem_sup_right (Subgroup.mem_zpowers e)
     rwa [hAsup] at this
   have he' : e ∉ Subgroup.zpowers a := by
     intro hea
-    have heq := zpowers_eq_of_mem ha3 ha1 hea he1
+    have heq := uc611_zpowers_eq_of_mem ha3 ha1 hea he1
     apply haE
     have : a ∈ Subgroup.zpowers e := by
       rw [heq]
@@ -329,7 +338,7 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
     (fun h' hh => by rw [Set.mem_singleton_iff] at hh; subst hh; rfl)⟩
   have hFeC : Fe ≤ Cg e := inf_le_right
   have hFep : IsPGroup 3 ↥Fe :=
-    isPGroup_of_exponent3 (fun x hx => hexpF x (Subgroup.mem_inf.1 hx).1)
+    isPGroup_three_of_pow_three (fun x hx => hexpF x (Subgroup.mem_inf.1 hx).1)
   have hFe81 : Nat.card ↥Fe = 81 := card_centralizer_inf hF heF he'
   obtain ⟨R', hR'M, hFeR', heR'⟩ := exists_sylow_centralizing hR0 heC hCeM hFeC hFep heFe
   obtain ⟨B', hB'D, hB'R', hB'card⟩ := exists_conj_le_sylow h hEA hR'M
@@ -343,14 +352,14 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
   have hU9 : Nat.card ↥U = 9 := by rw [hUI.2.2]; norm_num
   have hUR' : U ≤ R' := hUI.1
   have hUel : CFSG.Open.IsElemAbelian 3 U := hUI.2.1
-  have hR'nor : R' ≤ Subgroup.normalizer (U : Set G) := le_normalizer_of_normal hUR' hUn
+  have hR'nor : R' ≤ Subgroup.normalizer (U : Set G) := i227um_le_normalizer hUR' hUn
   have hFenor : Fe ≤ Subgroup.normalizer (U : Set G) := le_trans hFeR' hR'nor
   have hlinesFe := lines_card_le Fe U hFep hU9 hFenor
   have hK1 : 27 ≤ Nat.card ↥(Fe ⊓ Subgroup.centralizer (U : Set G)) := by omega
   have haK1 : a ∈ Fe ⊓ Subgroup.centralizer (U : Set G) :=
     lines_comm Fe U hFep hU9 hFenor (a_mem_commutator_inf hF heF he')
   have heK1 : e ∈ Fe ⊓ Subgroup.centralizer (U : Set G) := Subgroup.mem_inf.2 ⟨heFe,
-    Subgroup.mem_centralizer_iff.2 (fun u hu => ((mem_centerOf_iff R' e).1 heR').2 u (hUR' hu))⟩
+    Subgroup.mem_centralizer_iff.2 (fun u hu => ((Lemma1314b.mem_centerOf_iff_aux R' e).1 heR').2 u (hUR' hu))⟩
   obtain ⟨x, hxK1, hxsup⟩ : ∃ x ∈ Fe ⊓ Subgroup.centralizer (U : Set G),
       x ∉ Subgroup.zpowers e ⊔ Subgroup.zpowers a := by
     by_contra hall
@@ -372,7 +381,7 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
   have haFe : a ∈ Fe := (Subgroup.mem_inf.1 haK1).1
   have hcomm_ea : ∀ h' ∈ Subgroup.zpowers e, ∀ k ∈ Subgroup.zpowers a, h' * k = k * h' :=
     comm_of_le_centralizer (H := Subgroup.zpowers e) (K := Subgroup.zpowers a)
-      (Subgroup.zpowers_le.2 (mem_centralizer_zpowers (central_of_mem hF (Subgroup.mem_zpowers a) heF).symm))
+      (Subgroup.zpowers_le.2 (l113_mem_centralizer_zpowers (central_of_mem hF (Subgroup.mem_zpowers a) heF).symm))
   have hUFe : U ≤ Fe := by
     by_contra hnotU
     obtain ⟨u, huU, huFe⟩ : ∃ u ∈ U, u ∉ Fe := by
@@ -381,12 +390,12 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
       exact hnotU (fun u hu => hall u hu)
     have hu3 : u ^ 3 = 1 := hUel.2 u huU
     have hu1 : u ≠ 1 := fun h' => huFe (h' ▸ Subgroup.one_mem _)
-    have hV1el := isElemAbelian_sup (Lemma1111.isElemAbelian_zpowers he3) (Lemma1111.isElemAbelian_zpowers ha3) hcomm_ea
+    have hV1el := QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers he3) (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers ha3) hcomm_ea
     have hVc : Subgroup.zpowers e ⊔ Subgroup.zpowers a ≤
         Subgroup.centralizer (Subgroup.zpowers x : Set G) :=
-      sup_le (Subgroup.zpowers_le.2 (mem_centralizer_zpowers hxe.symm))
-        (Subgroup.zpowers_le.2 (mem_centralizer_zpowers hxa))
-    have hVel := isElemAbelian_sup hV1el (Lemma1111.isElemAbelian_zpowers hx3)
+      sup_le (Subgroup.zpowers_le.2 (l113_mem_centralizer_zpowers hxe.symm))
+        (Subgroup.zpowers_le.2 (l113_mem_centralizer_zpowers hxa))
+    have hVel := QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hV1el (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3)
       (comm_of_le_centralizer hVc)
     have hVU : Subgroup.zpowers e ⊔ Subgroup.zpowers a ⊔ Subgroup.zpowers x ≤
         Subgroup.centralizer (U : Set G) :=
@@ -398,10 +407,10 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
     have hVuc : Subgroup.zpowers e ⊔ Subgroup.zpowers a ⊔ Subgroup.zpowers x ≤
         Subgroup.centralizer (Subgroup.zpowers u : Set G) := by
       intro v hv
-      exact mem_centralizer_zpowers (Subgroup.mem_centralizer_iff.1 (hVU hv) u huU)
-    have hWel := isElemAbelian_sup hVel (Lemma1111.isElemAbelian_zpowers hu3) (comm_of_le_centralizer hVuc)
+      exact l113_mem_centralizer_zpowers (Subgroup.mem_centralizer_iff.1 (hVU hv) u huU)
+    have hWel := QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hVel (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hu3) (comm_of_le_centralizer hVuc)
     have hV1card : Nat.card ↥(Subgroup.zpowers e ⊔ Subgroup.zpowers a) = 9 := by
-      have hp := card_sup_mul_card_inf (Subgroup.zpowers e) (Subgroup.zpowers a) hcomm_ea
+      have hp := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm (Subgroup.zpowers e) (Subgroup.zpowers a) hcomm_ea
       rw [card_zpowers_of_ne_one he3 (Subgroup.mem_zpowers e) he1,
         card_zpowers_three ha1 ha3] at hp
       have hi : Nat.card ↥(Subgroup.zpowers e ⊓ Subgroup.zpowers a) = 1 := by
@@ -410,7 +419,7 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
       rw [hi] at hp
       omega
     have hVcard : Nat.card ↥(Subgroup.zpowers e ⊔ Subgroup.zpowers a ⊔ Subgroup.zpowers x) = 27 := by
-      have hp := card_sup_mul_card_inf (Subgroup.zpowers e ⊔ Subgroup.zpowers a) (Subgroup.zpowers x)
+      have hp := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm (Subgroup.zpowers e ⊔ Subgroup.zpowers a) (Subgroup.zpowers x)
         (comm_of_le_centralizer hVc)
       have hi : Nat.card ↥((Subgroup.zpowers e ⊔ Subgroup.zpowers a) ⊓ Subgroup.zpowers x) = 1 :=
         inf_zpowers_trivial hx3 hx1 hxsup
@@ -420,7 +429,7 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
       fun hu => huFe (hVFe hu)
     have hWcard : Nat.card ↥((Subgroup.zpowers e ⊔ Subgroup.zpowers a ⊔ Subgroup.zpowers x) ⊔
         Subgroup.zpowers u) = 81 := by
-      have hp := card_sup_mul_card_inf (Subgroup.zpowers e ⊔ Subgroup.zpowers a ⊔ Subgroup.zpowers x)
+      have hp := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm (Subgroup.zpowers e ⊔ Subgroup.zpowers a ⊔ Subgroup.zpowers x)
         (Subgroup.zpowers u) (comm_of_le_centralizer hVuc)
       have hi : Nat.card ↥((Subgroup.zpowers e ⊔ Subgroup.zpowers a ⊔ Subgroup.zpowers x) ⊓
           Subgroup.zpowers u) = 1 := inf_zpowers_trivial hu3 hu1 huV
@@ -435,7 +444,7 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
         Subgroup.zpowers u :=
       Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers a)))
     exact no_E4_contains h hEA (Or.inr hA3) hnot ha1 hWM
-      (isElemAbelian_sup hVel (Lemma1111.isElemAbelian_zpowers hu3) (comm_of_le_centralizer hVuc))
+      (QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hVel (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hu3) (comm_of_le_centralizer hVuc))
       haW (le_of_eq hWcard.symm)
   have haU : a ∈ U := by
     by_contra haU
@@ -451,9 +460,9 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
         have e2 : u⁻¹ * (f⁻¹ * u * f⁻¹⁻¹) = u⁻¹ * f⁻¹ * u * f := by group
         rwa [e2] at h2
       by_cases hc : u⁻¹ * f⁻¹ * u * f = 1
-      · exact mul_comm_of_comm_eq_one hc
+      · exact comm_of_form hc
       · exfalso
-        have heq := zpowers_eq_of_mem ha3 ha1 hc1 hc
+        have heq := uc611_zpowers_eq_of_mem ha3 ha1 hc1 hc
         apply haU
         have hamem : a ∈ Subgroup.zpowers (u⁻¹ * f⁻¹ * u * f) := by
           rw [heq]
@@ -468,7 +477,7 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers a)
   by_cases hUB : U ≤ B'
   · exact hnot B' hB'D (hUB haU)
-  · have hB'pg : IsPGroup 3 ↥B' := isPGroup_of_elemAbelian hB'el
+  · have hB'pg : IsPGroup 3 ↥B' := GLTheoremA.H1017.isPGroup_of_elemAbelian3' hB'el
     have hB'nor : B' ≤ Subgroup.normalizer (U : Set G) := le_trans hB'R' hR'nor
     have hlinesB := lines_card_le B' U hB'pg hU9 hB'nor
     have hBcard81 : 81 ≤ Nat.card ↥B' := by
@@ -500,9 +509,9 @@ theorem piece3_contra' {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Sec10Fails 
       le_trans (Subgroup.card_le_of_le (inf_le_inf_left _ inf_le_left)) hUB'card
     have hcommK2 : ∀ x ∈ U, ∀ y ∈ B' ⊓ Subgroup.centralizer (U : Set G), x * y = y * x :=
       fun x hx y hy => Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hy).2 x hx
-    have hK2el := isElemAbelian_of_le hB'el (inf_le_left : B' ⊓ Subgroup.centralizer (U : Set G) ≤ B')
-    have hW'el := isElemAbelian_sup hUel hK2el hcommK2
-    have hprod := card_sup_mul_card_inf U (B' ⊓ Subgroup.centralizer (U : Set G)) hcommK2
+    have hK2el := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hB'el (inf_le_left : B' ⊓ Subgroup.centralizer (U : Set G) ≤ B')
+    have hW'el := QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hUel hK2el hcommK2
+    have hprod := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm U (B' ⊓ Subgroup.centralizer (U : Set G)) hcommK2
     rw [hU9] at hprod
     have hW'card : 81 ≤ Nat.card ↥(U ⊔ (B' ⊓ Subgroup.centralizer (U : Set G))) := by
       nlinarith
@@ -702,11 +711,11 @@ theorem quot_diag_hom [Finite Y] {p : ℕ} (hp : p.Prime) {M : Subgroup Y}
   let eK : (↥X₀ ⧸ T) ≃* ↥(K X₀) := (QuotientGroup.quotientMulEquivOfEq hker).symm.trans
     (QuotientGroup.quotientKerEquivOfSurjective φ' hφ'surj)
   have hKq : CFSG.Open.IsQuasisimple ↥(K X₀) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK
       (CFSG.ComponentClassification.Quasisimple.central_quotient (hXq X₀ hX₀) T hTc)
-  have hsnRK : IsSubnormal R (K X₀) := isSubnormal_of_le_of_le hRc.2.1 hRK le_top
+  have hsnRK : IsSubnormal R (K X₀) := Quasithin.A3.subnormal_of_le_of_le hRc.2.1 hRK le_top
   have hRK_eq : R = K X₀ := by
-    rcases CFSG.HardMathSupport.Solomon.Coordinator.i183v_eq_or_le_center hsnRK hKq with h | h
+    rcases HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_eq_or_le_center hsnRK hKq with h | h
     · exact h
     · exfalso
       obtain ⟨r, hr, t, ht, hrt⟩ := exists_noncomm_of_isComponentOf hRc
@@ -807,7 +816,7 @@ theorem diag_data_of_family :
   rcases hcase with hbC | hnot
   ·
     have hbN' : ∀ X ∈ 𝓛, b ∈ Subgroup.normalizer (X : Set Y) := fun X hX =>
-      Input183.normalizer_of_commute fun s hs =>
+      normalizer_of_commute fun s hs =>
         ((Subgroup.mem_centralizer_iff.1 hbC) s (hXL X hX hs)).symm
     have hbX : ∀ X ∈ 𝓛, ∀ j : ℕ, Input183.orbA b X j = X := fun X hX j => by
       induction j with
@@ -951,11 +960,11 @@ theorem comp_diag_hom [Finite Y] {M : Subgroup Y} {𝓛 : Set (Subgroup Y)}
   let eK : (↥X₀ ⧸ ψ.ker) ≃* ↥(D X₀) :=
     (QuotientGroup.quotientKerEquivRange ψ).trans (MulEquiv.subgroupCongr hψr)
   have hKq : CFSG.Open.IsQuasisimple ↥(D X₀) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK
       (CFSG.ComponentClassification.Quasisimple.central_quotient (hXq X₀ hX₀) ψ.ker hTc)
-  have hsn : IsSubnormal Q (D X₀) := isSubnormal_of_le_of_le hQ.2.1 hQD (hDM X₀ hX₀)
+  have hsn : IsSubnormal Q (D X₀) := Quasithin.A3.subnormal_of_le_of_le hQ.2.1 hQD (hDM X₀ hX₀)
   have hQeq : Q = D X₀ := by
-    rcases CFSG.HardMathSupport.Solomon.Coordinator.i183v_eq_or_le_center hsn hKq with h | h
+    rcases HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_eq_or_le_center hsn hKq with h | h
     · exact h
     · exfalso
       apply hrt
@@ -1161,7 +1170,7 @@ theorem input23_20_W_gammaCl (hcov : InputL34Cover) {G : Type} [Group G] [Finite
     have hdQ : k⁻¹ * x ∈ dQ K := by
       refine mem_dQ.2 ⟨hmem, hNO _ hmem, fun y hyK => ?_⟩
       have h1 := hy y⁻¹ (K.inv_mem hyK)
-      have h2 := CFSG.HardMathSupport.Solomon.UniquenessMaximal.conj_mem_glaPPrimeCoreOf (p := 3)
+      have h2 := GLTheoremA.chev_conj_mem_glaPPrimeCoreOf (p := 3)
         (A := K) (a := y * k⁻¹) (K.mul_mem hyK (K.inv_mem hk)) h1
       have e : y * k⁻¹ * (x * y⁻¹ * x⁻¹ * (k * y⁻¹ * k⁻¹)⁻¹) * (y * k⁻¹)⁻¹ =
           y * (k⁻¹ * x) * y⁻¹ * (k⁻¹ * x)⁻¹ := by group

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HStandard
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank Matrix
 open scoped Matrix
 
 variable {K : Type} [Field K]
-
-theorem transvection_mulVec {d : ℕ} (i j : Fin d) (c : K) (v : Fin d → K) :
-    Matrix.transvection i j c *ᵥ v = v + Pi.single i (c * v j) := by
-  ext k
-  simp only [Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec, Pi.add_apply]
-  congr 1
-  simp only [Matrix.mulVec, dotProduct, Matrix.single_apply, Pi.single_apply]
-  by_cases hk : k = i
-  · subst hk
-    simp [Finset.sum_ite_eq]
-  · simp [hk, Ne.symm hk]
 
 theorem hasScalarCommutant_statedSL {d : ℕ} (hd : 2 ≤ d) :
     HasScalarCommutant (StatedSL d K) := by
@@ -175,25 +165,21 @@ theorem comp_eq_zero_of_sq_eq_zero {V : Type*} [AddCommGroup V] [Module F V]
 @[expose] noncomputable def nOf (A : GL (Fin 3) F) : (Fin 3 → F) →ₗ[F] (Fin 3 → F) :=
   Matrix.toLin' ((A : Matrix (Fin 3) (Fin 3) F) - 1)
 
-theorem matrix_add_self [CharP F 2] (X : Matrix (Fin 3) (Fin 3) F) : X + X = 0 := by
-  ext i j
-  rw [Matrix.add_apply, CharTwo.add_self_eq_zero, Matrix.zero_apply]
-
 theorem nOf_sq [CharP F 2] {A : GL (Fin 3) F} (hA : A * A = 1) : nOf A ∘ₗ nOf A = 0 := by
   have hA' : (A : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F) = 1 := by
     rw [← Units.val_mul, hA, Units.val_one]
   have h1 : ((A : Matrix (Fin 3) (Fin 3) F) - 1) * ((A : Matrix (Fin 3) (Fin 3) F) - 1) = 0 := by
     calc ((A : Matrix (Fin 3) (Fin 3) F) - 1) * ((A : Matrix (Fin 3) (Fin 3) F) - 1)
         = ((A : Matrix (Fin 3) (Fin 3) F) * A + 1) - (A + A) := by noncomm_ring
-      _ = (1 + 1) - 0 := by rw [hA', matrix_add_self (A : Matrix (Fin 3) (Fin 3) F)]
-      _ = 0 := by rw [matrix_add_self, sub_zero]
+      _ = (1 + 1) - 0 := by rw [hA', add_self_matrix (A : Matrix (Fin 3) (Fin 3) F)]
+      _ = 0 := by rw [add_self_matrix, sub_zero]
   unfold nOf
-  rw [← Matrix.toLin'_mul, h1, map_zero]
+  rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, h1, Matrix.mulVecLin_zero]
 
 theorem nOf_comm {A B : GL (Fin 3) F} (h : A * B = B * A) :
     nOf A ∘ₗ nOf B = nOf B ∘ₗ nOf A := by
   unfold nOf
-  rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul]
   congr 1
   have h' : (A : Matrix (Fin 3) (Fin 3) F) * B = B * A := by
     rw [← Units.val_mul, h, Units.val_mul]
@@ -245,7 +231,7 @@ theorem card_le_of_elemAbelian_GL3' [CharP F 2] [Finite F] (E : Subgroup (GL (Fi
     apply Subtype.ext
     apply Units.ext
     have := congrArg LinearMap.toMatrix' hN
-    simp only [nOf, LinearMap.toMatrix'_toLin'] at this
+    simp only [nOf, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at this
     exact sub_left_injective this
   have : Finite (D →ₗ[F] R) := Module.finite_of_finite F
   have hcard := Nat.card_le_card_of_injective Φ hΦ

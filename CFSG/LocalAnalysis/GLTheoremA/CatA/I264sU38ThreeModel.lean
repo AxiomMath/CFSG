@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate810201
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.YS07AutRankU38
+import Certificates.Kernel.U38Three.Facts
+public import Certificates.Data.HuppertU38Three.Data
 
 public section
 
@@ -168,27 +169,27 @@ section Cert810201
 
 theorem D0_eq : D0 = permOfArr 513 U38Three.d0 := rfl
 
-theorem D0_fix01 : D0 0 = 0 ∧ D0 1 = 1 := D0_eq ▸ Certificates.certificate810201.1
+theorem D0_fix01 : D0 0 = 0 ∧ D0 1 = 1 := D0_eq ▸ CertificateChecks.KernelU38Three.facts.1
 
-theorem D0_cube : D0 ^ 3 = 1 := Certificates.certificate810201.2.1
+theorem D0_cube : D0 ^ 3 = 1 := CertificateChecks.KernelU38Three.facts.2.1
 
-theorem D0_ne_one : D0 ≠ 1 := Certificates.certificate810201.2.2.1
+theorem D0_ne_one : D0 ≠ 1 := CertificateChecks.KernelU38Three.facts.2.2.1
 
 @[expose] noncomputable def H01 : Subgroup (Equiv.Perm (Fin 513)) := Subgroup.closure (permsA 513 hGens)
 
 section Gamma
 
-theorem D0_mem : D0 ∈ U38G := Certificates.certificate810201.2.2.2.1
+theorem D0_mem : D0 ∈ U38G := CertificateChecks.KernelU38Three.facts.2.2.2.1
 
 theorem H01_eq : H01 = stab2 U38G 0 1 :=
-  Subgroup.eq_of_le_of_card_ge Certificates.certificate810201.2.2.2.2.1 (le_of_eq (by
-    rw [card_stab2_U38G (P := 0) (Q := 1) (by decide), H01, Certificates.certificate810201.2.2.2.2.2.1]))
+  Subgroup.eq_of_le_of_card_ge CertificateChecks.KernelU38Three.facts.2.2.2.2.1 (le_of_eq (by
+    rw [card_stab2_U38G (P := 0) (Q := 1) (by decide), H01, CertificateChecks.KernelU38Three.facts.2.2.2.2.2.1]))
 
 theorem elemAb_fix01 {E : Subgroup (Equiv.Perm (Fin 513))} (hEG : E ≤ U38G)
     (hfix : ∀ e ∈ E, e 0 = 0 ∧ e 1 = 1) (hE : IsElemAbelian 3 E) :
     Nat.card E ≤ 9 ∧ (Nat.card E = 9 → D0 ∈ E) := by
   classical
-  have hck := Certificates.certificate810201.2.2.2.2.2.2.1
+  have hck := CertificateChecks.KernelU38Three.facts.2.2.2.2.2.2.1
   have hEH : E ≤ H01 := by
     rw [H01_eq]
     intro e he
@@ -216,7 +217,7 @@ theorem elemAb_fix01 {E : Subgroup (Equiv.Perm (Fin 513))} (hEG : E ≤ U38G)
   obtain ⟨hcd, hlen⟩ := hck x (hEH hxE) (hE.2 _ hxE) hx1 hx2 hx3
   set Sf : Set (Equiv.Perm (Fin 513)) := {y | y ∈ H01 ∧ y ^ 3 = 1 ∧ x * y = y * x} with hSf
   have hESf : (E : Set (Equiv.Perm (Fin 513))) ⊆ Sf :=
-    fun y hy => ⟨hEH hy, hE.2 y hy, ys07_comm_of_elemAb hE hxE hy⟩
+    fun y hy => ⟨hEH hy, hE.2 y hy, GLTheoremB.Prop95Iv.g7_comm_of_mem hE hxE hy⟩
   have hEle : Nat.card E ≤ Sf.ncard := by
     rw [hcardE]
     exact Set.ncard_le_ncard hESf (Set.toFinite _)
@@ -233,9 +234,9 @@ end Gamma
 
 @[expose] noncomputable def L28 : Subgroup (Equiv.Perm (Fin 513)) := Subgroup.closure (permsA 513 #[la, lb])
 
-theorem L28_card : Nat.card L28 = 504 := Certificates.certificate810201.2.2.2.2.2.2.2.2.1
+theorem L28_card : Nat.card L28 = 504 := CertificateChecks.KernelU38Three.facts.2.2.2.2.2.2.2.2.1
 
-theorem L28_simple : IsSimpleGroup L28 := Certificates.certificate810201.2.2.2.2.2.2.2.2.2.1
+theorem L28_simple : IsSimpleGroup L28 := CertificateChecks.KernelU38Three.facts.2.2.2.2.2.2.2.2.2.1
 
 theorem L28_nonabelian : ∃ a b : L28, a * b ≠ b * a := by
   have := L28_simple
@@ -249,11 +250,11 @@ theorem L28_nonabelian : ∃ a b : L28, a * b ≠ b * a := by
 section CentralizerD0
 
 theorem L28_le : L28 ≤ Subgroup.centralizer ({D0} : Set (Equiv.Perm (Fin 513))) ⊓ X' :=
-  Certificates.certificate810201.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelU38Three.facts.2.2.2.2.2.2.2.1
 
 theorem le_normalizer_L28 :
     Subgroup.centralizer ({D0} : Set (Equiv.Perm (Fin 513))) ⊓ X' ≤ Subgroup.normalizer (L28 : Set _) :=
-  Certificates.certificate810201.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelU38Three.facts.2.2.2.2.2.2.2.2.2.2.1
 
 theorem glaPLayer_centralizer_D0 :
     GLAPLayer 3 (Subgroup.centralizer ({D0} : Set (Equiv.Perm (Fin 513))) ⊓ X') ≠ ⊥ := by

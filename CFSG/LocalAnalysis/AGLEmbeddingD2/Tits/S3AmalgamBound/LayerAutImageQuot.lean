@@ -46,6 +46,6 @@ theorem autImageOK_of_quot {G : Type} [Group G] [Finite G] {M L : Subgroup G}
     exact ⟨eB.trans e⟩
   · intro hS
     rw [← hrel]
-    exact hY.2.2 (statedPSL_of_equiv φ hS)
+    exact hY.2.2 (Quasithin.Vol2.Ch11.OE3.statedPSL_of_mulEquiv φ hS)
 
 end CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound

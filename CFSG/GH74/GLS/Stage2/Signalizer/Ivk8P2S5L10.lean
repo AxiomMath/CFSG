@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Cmm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Plane
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4aStmt
 public import CFSG.Foundations.SteinbergCAGeneratedCoreNodes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -29,7 +32,7 @@ theorem member_structure (h185 : Lemma18_5R) {z : G} {k : Kind}
   have hXF : X ≤ Fpi (piF' M) X := h5.le
   obtain ⟨-, -, -, hXz, hF1, -⟩ := hX
   have hzX := z_mem_normalizer_of_comm hXz
-  obtain ⟨hinv, hodd⟩ := inverts_F1 hF.hMz (mul_self_eq_one_of_orderOf hF.hz2) hzX hF1
+  obtain ⟨hinv, hodd⟩ := inverts_F1 hF.hMz (mul_self_eq_one_of_orderOf_eq_two hF.hz2) hzX hF1
   refine ⟨fun x hx => hinv x (hXF hx), fun x hx => hodd x (hXF hx), ?_, ?_, ?_⟩
   · intro x hx y hy
     have h1 := hinv (x * y) (hXF (X.mul_mem hx hy))

@@ -102,12 +102,6 @@ theorem range_embed (hPM : P ≤ M) : (embed hPM).range = (P.subgroupOf M).map (
   · rintro ⟨m, hm, rfl⟩
     exact ⟨⟨m.1, mem_subgroupOf.mp hm⟩, rfl⟩
 
-theorem isSylowOf_subgroupOf (hs : IsSylowOf 3 P M) : IsSylowOf 3 (P.subgroupOf M) ⊤ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [← isSylowOf_map_subtype_iff M, subgroupOf_map_subtype, inf_eq_left.mpr hs.le,
-    ← MonoidHom.range_eq_map, range_subtype]
-  exact hs
-
 theorem sylow_embed (hs : IsSylowOf 3 P M) : IsSylowOf 3 (embed hs.le).range ⊤ := by
   rw [range_embed]
   exact GL83P3L28Red.sylow_map (isSylowOf_subgroupOf hs)

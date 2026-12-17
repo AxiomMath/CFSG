@@ -105,23 +105,6 @@ section Recipe
 
 variable {K : Type} [Field K] {d n : ℕ} (h : UnitaryFieldData 2 n K)
 
-theorem congr_symm_field_mem (hd : 1 ≤ d) (σ : K ≃+* K) :
-    (MulAut.congr (projEquiv h hd)).symm
-        (primeFormFieldHom h (isPrimeFormGram_one (K := K) (n := d)) σ) ∈
-      LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n))) := by
-  refine ⟨σ, fun g g' hgg' => ?_⟩
-  rw [MulAut.congr_symm_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
-  change (projEquiv h hd).symm (primeFormFieldAut h (isPrimeFormGram_one (K := K) (n := d)) σ
-    (projEquiv h hd (g : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))))) =
-      (g' : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))
-  rw [projEquiv_mk, primeFormFieldAut_mk, projEquiv_symm_mk]
-  congr 1
-  apply Subtype.ext
-  apply Units.ext
-  change ((glAut σ (g : GL (Fin d) K) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = _
-  rw [coe_glAut]
-  exact hgg'.symm
-
 theorem primeFormFieldHom_injective (hd : 3 ≤ d) (hq : ¬(d = 3 ∧ 2 ^ n = 2)) :
     Function.Injective (primeFormFieldHom h (isPrimeFormGram_one (K := K) (n := d))) := by
   obtain ⟨-, -, hker, -, -, -, -, -, -, -, -⟩ :=
@@ -184,6 +167,6 @@ open RecipeFieldSpU
 
 theorem ggRawFieldConjOn_unitary : GGRawFieldConjOn fun _ => GGInndiagUnitaryLabel :=
   fun _ hp hp2 _ hlab hS => largeEvenLabelAll_unitary hlab hS fun _ _ _ _ _ hn hd hq hK =>
-    ggRawFieldConj_unitary (unitaryFieldData_of_card hn hK) hK hd hq hp hp2
+    ggRawFieldConj_unitary (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK) hK hd hq hp hp2
 
 end CFSG.StandardType

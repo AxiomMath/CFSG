@@ -117,7 +117,7 @@ variable [Finite F] {m : ℕ}
 
 theorem two_eq_zero_of_card (hm : 1 ≤ m) (hF : Nat.card F = (2 ^ m) ^ 2) : (2 : F) = 0 := by
   have : Fintype F := Fintype.ofFinite F
-  have h := FiniteField.cast_card_eq_zero F
+  have h := Nat.cast_card_eq_zero F
   rw [← Nat.card_eq_fintype_card, hF] at h
   push_cast at h
   exact (pow_eq_zero_iff (by omega)).1 ((pow_eq_zero_iff two_ne_zero).1 h)

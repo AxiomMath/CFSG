@@ -16,7 +16,7 @@ theorem s16c2m_rkIdx_ge_swap {T : Type} [CommGroup T] [Finite T] {Ya Yb : Subgro
   have h2 : Ya ⊓ (commHom φ).ker = ⊥ := by
     rw [ker_commHom, eq_bot_iff]
     rintro y ⟨hy, hyf⟩
-    have hyfix : φ y = y := mem_fixV_zpowers_iff.1 hyf
+    have hyfix : φ y = y := Quasithin.mem_fixV_zpowers_iff_apply.1 hyf
     have hyb : y ∈ Yb := by
       rw [← hφa]
       exact ⟨y, hy, hyfix⟩
@@ -30,14 +30,9 @@ theorem s16c2m_rkIdx_ge_swap {T : Type} [CommGroup T] [Finite T] {Ya Yb : Subgro
   rw [rkIdx_fixV_zpowers]
   omega
 
-private theorem s16c2m_rk_map {T : Type} [CommGroup T] (e : MulAut T) (U : Subgroup T) :
-    rk ↥(U.map e.toMonoidHom) = rk ↥U := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective e.injective]
-
 theorem s16c2m_zpowers_inv {T : Type} [CommGroup T] {A : Subgroup T} {φ : MulAut T}
     (hA : A.map φ.toMonoidHom = A) : ∀ x ∈ Subgroup.zpowers φ, ∀ w ∈ A, x w ∈ A := by
-  have h1 : φ ∈ stabSub A := StabLat.mem_stabSub_of_map_eq hA
+  have h1 : φ ∈ stabSub A := s16n9b_mem_stabSub_of_map_eq hA
   have h2 : Subgroup.zpowers φ ≤ stabSub A := Subgroup.zpowers_le.2 h1
   intro x hx w hw
   exact ((mem_stabSub.1 (h2 hx)) w).2 hw
@@ -63,7 +58,7 @@ theorem s16c2m_commV_two {T : Type} [CommGroup T] [Finite T] {A : Subgroup T} {�
   obtain ⟨C, hCdef⟩ : ∃ C : Subgroup T, C = fixV (Subgroup.zpowers φ) := ⟨_, rfl⟩
   rw [← hBdef] at hd hsup
   have hCmem : ∀ x : T, x ∈ C ↔ φ x = x := fun x => by
-    rw [hCdef]; exact mem_fixV_zpowers_iff
+    rw [hCdef]; exact Quasithin.mem_fixV_zpowers_iff_apply
   have hB : B.map φ.toMonoidHom = B := by
     rw [hBdef, Subgroup.map_map]
     have : φ.toMonoidHom.comp ζ.toMonoidHom = ζ.toMonoidHom.comp φ.toMonoidHom := by
@@ -71,7 +66,7 @@ theorem s16c2m_commV_two {T : Type} [CommGroup T] [Finite T] {A : Subgroup T} {�
     rw [this, ← Subgroup.map_map, hA]
   have hinvA := s16c2m_zpowers_inv hA
   have hinvB := s16c2m_zpowers_inv hB
-  have hrkB : rk ↥B = rk ↥A := by rw [hBdef]; exact s16c2m_rk_map ζ A
+  have hrkB : rk ↥B = rk ↥A := by rw [hBdef]; exact WeakClosure81.f4f_rk_map ζ A
   have hAB : A ⊓ B = ⊥ := disjoint_iff.1 hd
   have hT : rk T = 2 * rk ↥A := by
     have h := rk_sup_add_rk_inf A B
@@ -116,7 +111,7 @@ theorem s16c2m_commV_two {T : Type} [CommGroup T] [Finite T] {A : Subgroup T} {�
       show φ (ζ a) = ζ a
       rw [hcomm, hφa]
     have h2 := rk_mono h
-    rw [s16c2m_rk_map] at h2
+    rw [WeakClosure81.f4f_rk_map] at h2
     exact h2
   have hle2 : rk ↥(B ⊓ C) ≤ rk ↥(A ⊓ C) := by
     have h : (B ⊓ C).map (ζ⁻¹).toMonoidHom ≤ A ⊓ C := by
@@ -128,7 +123,7 @@ theorem s16c2m_commV_two {T : Type} [CommGroup T] [Finite T] {A : Subgroup T} {�
       show φ (ζ⁻¹ (ζ a')) = ζ⁻¹ (ζ a')
       rw [hcomm', hφ]
     have h2 := rk_mono h
-    rw [s16c2m_rk_map] at h2
+    rw [WeakClosure81.f4f_rk_map] at h2
     exact h2
   have hcs := rk_commSub_add_rk_inf_fixV (g := φ) (W := A) hinvA
   have hCi := rk_add_rkIdx (fixV (Subgroup.zpowers φ))

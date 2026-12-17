@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFinII
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -19,7 +20,7 @@ theorem spFinCore_holds : SpFinCore := by
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (le_refl 1) (by rw [hK, pow_one])
   have := finite_statedSp_group (K := K) (m := m)
-  have := finite_units_end (K := K) (V := Fin m ⊕ Fin m → K)
+  have := finite_endUnits (k := K) (S := Fin m ⊕ Fin m → K)
   obtain ⟨U, hU1, hU2, hUÃ⟩ := hU
   obtain ⟨T, hT0, hTiso, hTÃ, -⟩ := SmallRule.exists_isotropic_card_sq_le hK (spLin m K)
     spLin_injective (spForm m K) spForm_nondegenerate spForm_isAlt.isRefl

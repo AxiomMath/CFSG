@@ -122,7 +122,7 @@ theorem generation_t (hres : SpinOuterKleinAlpha p) :
     calc z = s⁻¹ * (s * z * s⁻¹) * s := by group
       _ = s⁻¹ * L.t * s := by rw [hsz]
   set B' := conjSub s⁻¹ L.B with hB'
-  have hB'e : IsElemAbelian 2 B' := isElemAbelian_conjSub L.B_elem s⁻¹
+  have hB'e : IsElemAbelian 2 B' := BootRank3.isElemAbelian_two_conjSub L.B_elem s⁻¹
   have hmem : ∀ {x : G}, x ∈ L.B → s⁻¹ * x * s ∈ B' := fun {x} hx => by
     rw [hB', mem_conjSub_iff]
     convert hx using 1

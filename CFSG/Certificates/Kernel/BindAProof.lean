@@ -5,6 +5,13 @@ public import CFSG.Certificates.Kernel.BindSound
 import Mathlib.Tactic.Group
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.BindFProof
+import CFSG.Certificates.Kernel.LceSP.Base
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -37,12 +44,12 @@ theorem stMap_ok (ST : ℕ → ℕ) : ∀ K, stMap ST K ≠ 0 → ∀ j < K,
         (mset (stMap ST K) (Nat.shiftRight (wWord (ST K)) 1) K)
         (andB (Nat.beq (wLen (ST K)) 1) (andB (Nat.beq (Nat.land (wWord (ST K)) 1) 0)
           (Nat.blt (wWord (ST K)) 256))) := rfl
-    rw [e, brec_eq] at h
+    rw [e, bool_rec_eq] at h
     split_ifs at h with hc
     · obtain ⟨hpos, -⟩ := BindS.mset_spec h
       rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj' | rfl
       · exact stMap_ok ST K (by omega) j hj'
-      · simp only [andB_iff, Nat.beq_eq, Nat.blt_eq] at hc
+      · simp only [Co1D.andB_iff, Nat.beq_eq, Nat.blt_eq] at hc
         obtain ⟨h1, h2, h3⟩ := hc
         change wWord (ST j) &&& 1 = 0 at h2
         rw [Nat.and_one_is_mod] at h2
@@ -78,10 +85,10 @@ theorem levelOK_sound' {G : Type*} [Group G] (pg : ℕ → G) {ST PRT : ℕ → 
     Subgroup.closure ((fun j => bval pg (wWord (ST j)) (wLen (ST j))) '' {j | j < K}) =
       Subgroup.closure ((fun c => pg (mget Q c)) '' {c | c < n}) := by
   unfold levelOK at h
-  simp only [letB_eq, andB_iff] at h
+  simp only [KS.Fi24Net.letB_eq', Co1D.andB_iff] at h
   obtain ⟨h1, h2⟩ := h
-  have h1' := (allRec_iff _ n).1 h1
-  have h2' := (allRec_iff _ K).1 h2
+  have h1' := (LceP.allRec_iff _ n).1 h1
+  have h2' := (LceP.allRec_iff _ K).1 h2
   have hok := stMap_ok ST K (hS ▸ h0)
   have hval : ∀ j < K, bval pg (wWord (ST j)) (wLen (ST j)) = pg (wWord (ST j) / 2) := by
     intro j hj
@@ -101,7 +108,7 @@ theorem levelOK_sound' {G : Type*} [Group G] (pg : ℕ → G) {ST PRT : ℕ → 
     set g := wWord (ST j) / 2 with hg
     have hg128 : g < 128 := by have := (hok j hj).2.2; omega
     have hj2 := h2' j hj
-    simp only [orB_iff, andB_iff, Nat.blt_eq, shr1] at hj2
+    simp only [Co1D.orB_iff, Co1D.andB_iff, Nat.blt_eq, SlpM.chk_shr] at hj2
     have hmemQ : ∀ x < 256, mget (invMap Q n) x < 255 →
         pg x ∈ Subgroup.closure ((fun c => pg (mget Q c)) '' {c | c < n}) := by
       intro x hx hlt
@@ -113,7 +120,7 @@ theorem levelOK_sound' {G : Type*} [Group G] (pg : ℕ → G) {ST PRT : ℕ → 
     · rw [← hg] at hs0 hR
       obtain ⟨hk, hlen, hfirst⟩ := findSub_rel hsub hSB hs0
       set k := findSub SB ns g - 1
-      have hR' := (allRec_iff _ _).1 hR
+      have hR' := (LceP.allRec_iff _ _).1 hR
       simp only [Nat.blt_eq] at hR'
       have hPk := hP k hk
       obtain ⟨m, hm⟩ : ∃ m, wLen (PRT k) = m + 1 := ⟨wLen (PRT k) - 1, by omega⟩
@@ -182,33 +189,10 @@ theorem sval_eq_prod : ∀ c s, sval pg s c =
 @[expose] def SInv (P : ℕ) : Prop :=
   kStk P < 256 ^ kCnt P ∧ ∀ i < kCnt P, 1 ≤ kStk P / 256 ^ i % 256 ∧ kStk P / 256 ^ i % 256 ≤ 127
 
-theorem kCnt_eq (P : ℕ) : kCnt P = P % 65536 := by
-  change P &&& (2 ^ 16 - 1) = P % 2 ^ 16
-  exact Nat.and_two_pow_sub_one_eq_mod P 16
-
-theorem kStk_eq (P : ℕ) : kStk P = P / 65536 := by
-  change P >>> 16 = P / 2 ^ 16
-  exact Nat.shiftRight_eq_div_pow P 16
-
-theorem mkK_eq {c : ℕ} (s : ℕ) (hc : c < 65536) : mkK c s = s * 65536 + c := by
-  change c ||| s <<< 16 = _
-  rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt (by norm_num; exact hc), Nat.shiftLeft_eq]
-
-theorem kCnt_mkK {c : ℕ} (s : ℕ) (hc : c < 65536) : kCnt (mkK c s) = c := by
-  rw [kCnt_eq, mkK_eq s hc]
-  omega
-
-theorem kStk_mkK {c : ℕ} (s : ℕ) (hc : c < 65536) : kStk (mkK c s) = s := by
-  rw [kStk_eq, mkK_eq s hc]
-  omega
-
 theorem SInv_zero : SInv 0 := by
-  refine ⟨?_, ?_⟩ <;> simp [kStk_eq, kCnt_eq]
+  refine ⟨?_, ?_⟩ <;> simp [BindF.kStk_eqF, BindF.kCnt_eqF]
 
 @[expose] noncomputable def pval (P : ℕ) : G := sval pg (kStk P) (kCnt P)
-
-theorem byte_div256 (s i : ℕ) : s / 256 / 256 ^ i % 256 = s / 256 ^ (i + 1) % 256 := by
-  rw [Nat.div_div_eq_div_mul, pow_succ']
 
 theorem push_spec (hinv : ∀ g, pg g * pg g = 1) {P x : ℕ} (hI : SInv P) (hx : x < 127)
     (hc : kCnt P + 1 < 65536) :
@@ -216,11 +200,11 @@ theorem push_spec (hinv : ∀ g, pg g * pg g = 1) {P x : ℕ} (hI : SInv P) (hx 
       pval pg (push 0 P x) = pval pg P * pg x := by
   obtain ⟨hs, hb⟩ := hI
   unfold push
-  rw [brec_eq]
+  rw [bool_rec_eq]
   have hx0 : Nat.xor x 0 = x := Nat.xor_zero x
   rw [hx0]
   split_ifs with hcond
-  · simp only [andB_iff, Nat.blt_eq, Nat.beq_eq] at hcond
+  · simp only [Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq] at hcond
     obtain ⟨hpos, htop⟩ := hcond
     change kStk P &&& 255 = x + 1 at htop
     rw [show (255 : ℕ) = 2 ^ 8 - 1 by norm_num, Nat.and_two_pow_sub_one_eq_mod] at htop
@@ -231,7 +215,7 @@ theorem push_spec (hinv : ∀ g, pg g * pg g = 1) {P x : ℕ} (hI : SInv P) (hx 
     have hc' : kCnt P - 1 < 65536 := by omega
     unfold SInv pval
     simp only [Nat.sub_eq]
-    rw [kCnt_mkK _ hc', kStk_mkK _ hc']
+    rw [BindF.kCnt_mkKF _ hc', BindF.kStk_mkKF _ hc']
     obtain ⟨c, hcP⟩ : ∃ c, kCnt P = c + 1 := ⟨kCnt P - 1, by omega⟩
     rw [hcP] at hs hb ⊢
     refine ⟨⟨?_, fun i hi => ?_⟩, by omega, ?_⟩
@@ -244,7 +228,7 @@ theorem push_spec (hinv : ∀ g, pg g * pg g = 1) {P x : ℕ} (hI : SInv P) (hx 
     · rw [Nat.add_sub_cancel, sval_succ, htop, Nat.add_sub_cancel, mul_assoc, hinv, mul_one]
   · have hc' : Nat.succ (kCnt P) < 65536 := hc
     unfold SInv pval
-    rw [kCnt_mkK _ hc', kStk_mkK _ hc']
+    rw [BindF.kCnt_mkKF _ hc', BindF.kStk_mkKF _ hc']
     have e : Nat.add (Nat.mul (kStk P) 256) (Nat.succ x) = kStk P * 256 + (x + 1) := rfl
     rw [e]
     refine ⟨⟨?_, fun i hi => ?_⟩, by omega, ?_⟩
@@ -270,7 +254,7 @@ theorem push_spec (hinv : ∀ g, pg g * pg g = 1) {P x : ℕ} (hI : SInv P) (hx 
     ih (push (nat_lit 0) P (Nat.shiftRight (wLet W (Nat.sub n (Nat.succ k))) (nat_lit 1)))) k P
 
 theorem ptA_succ (W n k P : ℕ) : ptA W n (k + 1) P = ptA W n k (push 0 P (wLet W (n - (k + 1)) / 2)) := by
-  rw [← shr1]
+  rw [← SlpM.chk_shr]
   rfl
 
 theorem pushTailA_eq (W n P : ℕ) : pushTailA W n P = ptA W n (n - 1) P := rfl
@@ -321,7 +305,7 @@ theorem pushTailA_spec (hinv : ∀ g, pg g * pg g = 1) {W n P : ℕ} (hn : 0 < n
 theorem stackA_eq (PRT : ℕ → ℕ) (SB ns W n : ℕ) :
     stackA PRT SB ns W n = Nat.rec (motive := fun _ => ℕ) 0 (fun q P => stepA PRT SB ns W q P) n := by
   unfold stackA stepA
-  simp only [shr1]
+  simp only [SlpM.chk_shr]
   rfl
 
 theorem stackA_spec (hinv : ∀ g, pg g * pg g = 1) {PRT : ℕ → ℕ} {SB ns PR W n : ℕ}
@@ -334,7 +318,7 @@ theorem stackA_spec (hinv : ∀ g, pg g * pg g = 1) {PRT : ℕ → ℕ} {SB ns P
       kCnt (Nat.rec (motive := fun _ => ℕ) 0 (fun q P => stepA PRT SB ns W q P) q) ≤ 255 * q ∧
       pval pg (Nat.rec (motive := fun _ => ℕ) 0 (fun q P => stepA PRT SB ns W q P) q) =
         ((List.range q).map fun i => pg (wLet W i / 2)).prod
-  | 0, _ => ⟨SInv_zero, by simp [kCnt_eq], by simp [pval, kCnt_eq, sval]⟩
+  | 0, _ => ⟨SInv_zero, by simp [BindF.kCnt_eqF], by simp [pval, BindF.kCnt_eqF, sval]⟩
   | q + 1, hq => by
     obtain ⟨hI, hc, hv⟩ := stackA_spec hinv hsub hSB hP hPL hn hW q (by omega)
     change SInv (stepA PRT SB ns W q _) ∧ kCnt (stepA PRT SB ns W q _) ≤ 255 * (q + 1) ∧
@@ -344,7 +328,7 @@ theorem stackA_spec (hinv : ∀ g, pg g * pg g = 1) {PRT : ℕ → ℕ} {SB ns P
     rw [List.range_succ, List.map_append, List.prod_append, ← hv]
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
     unfold stepA
-    rw [brec_eq]
+    rw [bool_rec_eq]
     split_ifs with hs
     · rw [Nat.blt_eq] at hs
       obtain ⟨hk, hlen, hfirst⟩ := findSub_rel hsub hSB hs
@@ -375,19 +359,17 @@ theorem stackA_spec (hinv : ∀ g, pg g * pg g = 1) {PRT : ℕ → ℕ} {SB ns P
         (Nat.shiftRight (Nat.land (kStk P) (Nat.sub (Nat.shiftLeft (nat_lit 1) (Nat.mul (nat_lit 8) (Nat.sub (kCnt P) (nat_lit 1)))) (nat_lit 1))) (nat_lit 8)))
       (andB (Nat.ble (nat_lit 2) (kCnt P)) (Nat.beq (kByte P (Nat.sub (kCnt P) (nat_lit 1))) (kByte P (nat_lit 0))))
 
-theorem kByte_eq (P i : ℕ) : kByte P i = kStk P / 256 ^ i % 256 := HO.wLet_eq (kStk P) i
-
 theorem byte_mod {s k j : ℕ} (hj : j < k) : s % 256 ^ k / 256 ^ j % 256 = s / 256 ^ j % 256 := by
   conv_rhs => rw [← Nat.mod_add_div s (256 ^ k), Nat.add_comm, Nat.mul_comm]
-  rw [Nat.add_comm, HO.byte_add_high hj]
+  rw [Nat.add_comm, byte_add_high hj]
 
 theorem cstep_spec (hinv : ∀ g, pg g * pg g = 1) {P : ℕ} (hI : SInv P) (hv : pval pg P = 1)
     (hc : kCnt P < 65536) :
     SInv (cstep P) ∧ pval pg (cstep P) = 1 ∧ kCnt (cstep P) < 65536 := by
   unfold cstep
-  rw [brec_eq]
+  rw [bool_rec_eq]
   split_ifs with hcond
-  · simp only [andB_iff, Nat.ble_eq, Nat.beq_eq, kByte_eq] at hcond
+  · simp only [Co1D.andB_iff, Nat.ble_eq, Nat.beq_eq, BindF.kByte_eqF] at hcond
     obtain ⟨h2, hbyte⟩ := hcond
     obtain ⟨hs, hb⟩ := hI
     obtain ⟨c, hcP⟩ : ∃ c, kCnt P = c + 2 := ⟨kCnt P - 2, by omega⟩
@@ -395,14 +377,14 @@ theorem cstep_spec (hinv : ∀ g, pg g * pg g = 1) {P : ℕ} (hI : SInv P) (hv :
         (Nat.sub (kCnt P) 1))) 1)) 8 = kStk P % 256 ^ (c + 1) / 256 := by
       change (kStk P &&& ((1 <<< (8 * (kCnt P - 1))) - 1)) >>> 8 = _
       rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
-        HO.two_pow_eight_mul, hcP]
+        two_pow_eight_mul, hcP]
       norm_num
     rw [hmask]
     simp only [Nat.sub_eq]
     have hc2 : kCnt P - 2 < 65536 := by omega
     unfold pval at hv
     unfold SInv pval
-    rw [kCnt_mkK _ hc2, kStk_mkK _ hc2]
+    rw [BindF.kCnt_mkKF _ hc2, BindF.kStk_mkKF _ hc2]
     have hbyte' : kStk P / 256 ^ (c + 1) % 256 = kStk P % 256 := by
       have := hbyte
       simp only [Nat.sub_eq, hcP] at this
@@ -452,19 +434,19 @@ theorem relsA_sound' {G : Type*} [Group G] (pg cval : ℕ → G) {cn cw PRT : �
     (hM : ∀ g < 127, mget M g < 255 → mul * mget M g < 256 ∧ cval (mul * mget M g) = pg g) :
     ∀ r < R, ((List.range (cn r)).map fun q => cval (wLet (cw r) q)).prod = 1 := by
   intro r hr
-  have hall := (allRec_iff _ R).1 h r hr
-  simp only [andB_iff, Nat.blt_eq] at hall
+  have hall := (LceP.allRec_iff _ R).1 h r hr
+  simp only [Co1D.andB_iff, Nat.blt_eq] at hall
   obtain ⟨hlt, hbr⟩ := hall
   have hPk := hP _ hlt
   obtain ⟨hPn, hPW⟩ := hPL _ hlt
   generalize Nat.land (hget Hs r) 32767 = k at hlt hPk hPn hPW hbr
   generalize PRT k = P at hPk hPn hPW hbr
-  rw [brec_eq] at hbr
+  rw [bool_rec_eq] at hbr
   split_ifs at hbr with hbit
   ·
     unfold derivA at hbr
-    rw [letB_eq] at hbr
-    simp only [andB_iff, Nat.beq_eq] at hbr
+    rw [KS.Fi24Net.letB_eq'] at hbr
+    simp only [Co1D.andB_iff, Nat.beq_eq] at hbr
     obtain ⟨hok, hcnt, hw⟩ := hbr
     obtain ⟨hI, hc, hv⟩ := stackA_spec pg hinv hsub hSB hP hPL hPn hPW (wLen P) le_rfl
     rw [← stackA_eq] at hI hc hv
@@ -483,7 +465,7 @@ theorem relsA_sound' {G : Type*} [Group G] (pg cval : ℕ → G) {cn cw PRT : �
     have eK : K = Nat.rec (motive := fun _ => ℕ) (stackA PRT SB ns (wWord P) (wLen P))
         (fun _ P => cstep P) (kCnt (stackA PRT SB ns (wWord P) (wLen P))) := rfl
     rw [← eK] at hI2 hv2
-    have hok' := (allRec_iff _ _).1 hok
+    have hok' := (LceP.allRec_iff _ _).1 hok
     rw [← hcnt, ← hw, outW_eq]
     obtain ⟨hs, hb⟩ := hI2
     have hx : ∀ q < kCnt K, kByte K (kCnt K - (q + 1)) - 1 < 127 ∧
@@ -493,8 +475,8 @@ theorem relsA_sound' {G : Type*} [Group G] (pg cval : ℕ → G) {cn cw PRT : �
       have h2 : Nat.blt (mget M (kByte K (kCnt K - (q + 1)) - 1)) 255 = true :=
         hok' (kCnt K - (q + 1)) (by omega)
       rw [Nat.blt_eq] at h2
-      rw [kByte_eq]
-      exact ⟨by omega, by rw [← kByte_eq]; exact h2⟩
+      rw [BindF.kByte_eqF]
+      exact ⟨by omega, by rw [← BindF.kByte_eqF]; exact h2⟩
     have hf : ∀ q < kCnt K, (fun q => mul * mget M (kByte K (kCnt K - (q + 1)) - 1)) q < 256 :=
       fun q hq => (hM _ (hx q hq).1 (hx q hq).2).1
     unfold pval at hv2
@@ -503,15 +485,15 @@ theorem relsA_sound' {G : Type*} [Group G] (pg cval : ℕ → G) {cn cw PRT : �
     apply List.map_congr_left
     intro q hq
     rw [List.mem_range] at hq
-    rw [fold_byte _ hf hq, (hM _ (hx q hq).1 (hx q hq).2).2, kByte_eq]
+    rw [fold_byte _ hf hq, (hM _ (hx q hq).1 (hx q hq).2).2, BindF.kByte_eqF]
     have e : kCnt K - 1 - q = kCnt K - (q + 1) := by omega
     rw [e]
   ·
     unfold subU at hbr
-    simp only [andB_iff, Nat.beq_eq] at hbr
+    simp only [Co1D.andB_iff, Nat.beq_eq] at hbr
     obtain ⟨hcn, hcw, hev⟩ := hbr
-    have hev' := (allRec_iff _ _).1 hev
-    simp only [andB_iff, Nat.beq_eq, Nat.blt_eq, shr1] at hev'
+    have hev' := (LceP.allRec_iff _ _).1 hev
+    simp only [Co1D.andB_iff, Nat.beq_eq, Nat.blt_eq, SlpM.chk_shr] at hev'
     have hx : ∀ q < wLen P, wLet (wWord P) q / 2 < 127 ∧ mget M (wLet (wWord P) q / 2) < 255 ∧
         wLet (wWord P) q % 2 = 0 := by
       intro q hq
@@ -524,7 +506,7 @@ theorem relsA_sound' {G : Type*} [Group G] (pg cval : ℕ → G) {cn cw PRT : �
         (Nat.shiftLeft (Nat.mul mul (mget M (Nat.shiftRight (wLet (wWord P) q) 1))) (Nat.mul 8 q)))
         (wLen P) = HO.byteFold (fun q => mul * mget M (wLet (wWord P) q / 2)) (wLen P) := by
       change HO.byteFold (fun q => mul * mget M (Nat.shiftRight (wLet (wWord P) q) 1)) (wLen P) = _
-      simp only [shr1]
+      simp only [SlpM.chk_shr]
     rw [e] at hcw
     have hf : ∀ q < wLen P, (fun q => mul * mget M (wLet (wWord P) q / 2)) q < 256 :=
       fun q hq => (hM _ (hx q hq).1 (hx q hq).2.1).1

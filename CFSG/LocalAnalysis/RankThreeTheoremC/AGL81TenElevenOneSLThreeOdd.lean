@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81FourSixteenPGroup
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -49,28 +50,6 @@ theorem center_eq_bot_of_odd {n : ℕ} (hn : Odd n) :
   rw [← hrA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
 variable {Y : Type*} [Group Y] [Finite Y] {p : ℕ} [hp : Fact p.Prime]
-
-theorem sylow_inf_ne_bot_of_dvd (P : Sylow p Y) {K : Subgroup Y} [K.Normal]
-    (hKp : p ∣ Nat.card K) : (P : Subgroup Y) ⊓ K ≠ ⊥ := by
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hKp
-  have hxp : IsPGroup p (zpowers (x : Y)) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx, pow_one]
-  obtain ⟨T, hT⟩ := hxp.exists_le_sylow
-  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq Y P T
-  have hxg := hT (mem_zpowers (x : Y))
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hxg
-  have hxg' : g⁻¹ * (x : Y) * g ∈ (P : Subgroup Y) := by
-    simpa [MulAut.smul_def, mul_assoc] using hxg
-  intro hbot
-  have hK : g⁻¹ * (x : Y) * g ∈ K := by simpa using ‹K.Normal›.conj_mem (x : Y) x.2 g⁻¹
-  have h1 : g⁻¹ * (x : Y) * g ∈ (P : Subgroup Y) ⊓ K := ⟨hxg', hK⟩
-  rw [hbot, Subgroup.mem_bot] at h1
-  have h2 : (x : Y) = 1 := by
-    have := congrArg (fun y => g * y * g⁻¹) h1
-    simpa [mul_assoc] using this
-  rw [show x = 1 from Subtype.ext h2, orderOf_one] at hx
-  exact hp.out.one_lt.ne hx
 
 theorem exists_mem_centralizer_sylow_of_inf_ne_bot (P : Sylow p Y) (K : Subgroup Y) [K.Normal]
     (hK : (P : Subgroup Y) ⊓ K ≠ ⊥) :

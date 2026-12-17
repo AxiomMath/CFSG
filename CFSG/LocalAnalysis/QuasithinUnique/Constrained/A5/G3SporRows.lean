@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatExport
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -35,7 +34,6 @@ public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -46,12 +44,11 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.RankThree.Asc83Table.M23
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.Sporadic.Schreier.M23
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 

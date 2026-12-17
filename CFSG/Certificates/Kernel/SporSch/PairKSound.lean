@@ -6,6 +6,7 @@ public import Certificates.Data.CFSGNative.PairSchreier.Core
 import CFSG.Certificates.Kernel.Misc.HexFlatSound
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -14,11 +15,6 @@ namespace CFSG.KS.SporSch
 open CFSG.KS.Raw CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreier.PairNative
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PackFld
 open CFSG.KS.Text (hexV)
-
-private theorem beq_false' {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 private theorem hexTabRun_flat {wd n w cnt : Nat} {F : Nat → Nat} : ∀ (cs : List Char)
     (j e t v acc : Nat), hexTabRun wd n w cnt F cs j e t v acc = true →
@@ -62,7 +58,7 @@ private theorem hexTabRun_flat {wd n w cnt : Nat} {F : Nat → Nat} : ∀ (cs : 
               false),
             CFSG.KC.Misc.HexFlat.run wd n w cnt F cs j e (Nat.succ t) v' acc)),
           false))) = true
-      rw [beq_false' hj]
+      rw [nbeqF hj]
       simp only [strictB_eqP] at h ⊢
       cases h1 : Nat.blt (hexV (Char.toNat ch)) 16 <;> rw [h1] at h
       · exact absurd h Bool.false_ne_true
@@ -93,13 +89,6 @@ theorem hexTabK_sound {cs : List Char} {wd n w cnt : Nat} {F : Nat → Nat}
   rw [bAnd_iff, bAnd_iff]
   exact ⟨h.1, h.2.1, hexTabRun_flat cs 0 0 0 0 0 h.2.2⟩
 
-private theorem unpack_getElem! {n w W q : Nat} (hq : q < n) :
-    (unpack n w W)[q]! = pg w (mask w) W q := by
-  simp [unpack, hq]
-
-private theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 private theorem range_of_canonL {n w : Nat} : ∀ {Ws : List Nat}, canonL n w Ws = true →
     ∀ W ∈ Ws, ∀ q < n, pg w (mask w) W q < n
   | [], _, W, hW => by simp at hW
@@ -119,11 +108,11 @@ private theorem evRK_eq {n w : Nat} : ∀ {Ws : List Nat}, (∀ W ∈ Ws, ∀ q 
     have h1 := hW W List.mem_cons_self p hp
     have ih := evRK_eq (Ws := Ws) (fun V hV => hW V (List.mem_cons_of_mem _ hV)) _ h1
     change strictN (pg w (mask w) W p) (evRK w Ws) = _ ∧ strictN (pg w (mask w) W p) (evRK w Ws) < n
-    rw [strictN_eqP]
+    rw [QMdlK.strictN_q]
     refine ⟨?_, ih.2⟩
     rw [ih.1, List.map_cons]
     change _ = evR (Ws.map (unpack n w)) ((unpack n w W)[p]!)
-    rw [unpack_getElem! hp]
+    rw [unpack_getT hp]
 
 private theorem evPowK_eq {n w : Nat} {Ws : List Nat} (hW : ∀ W ∈ Ws, ∀ q < n, pg w (mask w) W q < n) :
     ∀ e, ∀ p < n, evPowK w Ws e p = evPow (Ws.map (unpack n w)) e p ∧ evPowK w Ws e p < n
@@ -131,7 +120,7 @@ private theorem evPowK_eq {n w : Nat} {Ws : List Nat} (hW : ∀ W ∈ Ws, ∀ q 
   | e + 1, p, hp => by
     have ih := evPowK_eq hW e p hp
     change strictN (evPowK w Ws e p) (evRK w Ws) = _ ∧ strictN (evPowK w Ws e p) (evRK w Ws) < n
-    rw [strictN_eqP, evPow, ← ih.1]
+    rw [QMdlK.strictN_q, evPow, ← ih.1]
     exact evRK_eq hW _ ih.2
 
 private theorem fixBK_eq {n w : Nat} {Ws : List Nat} (hW : ∀ W ∈ Ws, ∀ q < n, pg w (mask w) W q < n)
@@ -142,7 +131,7 @@ private theorem fixBK_eq {n w : Nat} {Ws : List Nat} (hW : ∀ W ∈ Ws, ∀ q <
     change bAnd(Nat.blt b n, ltL n bs) = true at h
     rw [bAnd_iff, Nat.blt_eq] at h
     change bAnd(Nat.beq (evPowK w Ws e b) b, fixBK w bs Ws e) = _
-    rw [bAnd_eq, fixBK_eq hW e h.2, (evPowK_eq hW e b h.1).1]
+    rw [KC.C690.gcBA, fixBK_eq hW e h.2, (evPowK_eq hW e b h.1).1]
     simp only [fixB, List.all_cons]
     congr 1
 

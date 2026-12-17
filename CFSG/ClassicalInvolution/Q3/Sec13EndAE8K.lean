@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3T44
 public import Mathlib.GroupTheory.Complement
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,12 +37,6 @@ theorem altOn_comm {T₁ T₂ : Finset (Fin 8)} (hT : Disjoint T₁ T₂) {s t :
     (Finset.disjoint_coe.2 hT) (fun p hp => hs.2 p (by simpa using hp))
     (fun p hp => ht.2 p (by simpa using hp))
 
-theorem ae8k_inv_apply (σ : Equiv.Perm (Fin 8)) (x : Fin 8) : σ⁻¹ (σ x) = x :=
-  σ.symm_apply_apply x
-
-theorem ae8k_apply_inv (σ : Equiv.Perm (Fin 8)) (x : Fin 8) : σ (σ⁻¹ x) = x :=
-  σ.apply_symm_apply x
-
 theorem mem_altOn_image_iff (σ : Equiv.Perm (Fin 8)) (T : Finset (Fin 8))
     (s : Equiv.Perm (Fin 8)) : s ∈ altOn (T.image σ) ↔ σ⁻¹ * s * σ ∈ altOn T := by
   have hsign : s ∈ alternatingGroup (Fin 8) ↔ σ⁻¹ * s * σ ∈ alternatingGroup (Fin 8) := by
@@ -53,11 +49,11 @@ theorem mem_altOn_image_iff (σ : Equiv.Perm (Fin 8)) (T : Finset (Fin 8))
       rwa [← σ.injective hzx])
     simp only [Equiv.Perm.mul_apply]
     rw [h (σ x) hσx, ae8k_inv_apply]
-  · have hx : σ⁻¹ y ∉ T := fun hm => hy (Finset.mem_image.2 ⟨σ⁻¹ y, hm, ae8k_apply_inv σ y⟩)
+  · have hx : σ⁻¹ y ∉ T := fun hm => hy (Finset.mem_image.2 ⟨σ⁻¹ y, hm, perm_apply_inv σ y⟩)
     have := h (σ⁻¹ y) hx
     simp only [Equiv.Perm.mul_apply] at this
     have h2 := congrArg σ this
-    rwa [ae8k_apply_inv, ae8k_apply_inv] at h2
+    rwa [perm_apply_inv, perm_apply_inv] at h2
 
 theorem exists_perm_image_eq {Γ Γ' : Finset (Fin 8)} (h : Γ.card = Γ'.card) :
     ∃ σ : Equiv.Perm (Fin 8), Γ.image σ = Γ' := by
@@ -963,9 +959,9 @@ theorem image_image_inv (s : Equiv.Perm (Fin 8)) (Γ : Finset (Fin 8)) :
   simp only [Finset.mem_image]
   constructor
   · rintro ⟨_, ⟨b, hb, rfl⟩, rfl⟩
-    rwa [ae8k_apply_inv]
+    rwa [perm_apply_inv]
   · intro hx
-    exact ⟨s⁻¹ x, ⟨x, hx, rfl⟩, ae8k_apply_inv s x⟩
+    exact ⟨s⁻¹ x, ⟨x, hx, rfl⟩, perm_apply_inv s x⟩
 
 theorem map_conj_altOn (s : Equiv.Perm (Fin 8)) (T : Finset (Fin 8)) :
     (altOn T).map (MulAut.conj s).toMonoidHom = altOn (T.image s) := by
@@ -1075,19 +1071,6 @@ theorem exists_section (ρ : X →* Equiv.Perm (Fin 8))
     apply Subtype.ext
     rw [hcj_apply]
     group
-
-theorem eq_one_of_pow_three {K : Subgroup X} (h2 : IsPGroup 2 K) {k : X} (hk : k ∈ K)
-    (h3 : k ^ 3 = 1) : k = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.1 h2) ⟨k, hk⟩
-  have hdvd : orderOf (⟨k, hk⟩ : K) ∣ 3 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using h3))
-  rw [hm] at hdvd
-  rcases m with _ | m
-  · have h1 : orderOf (⟨k, hk⟩ : K) = 1 := by simpa using hm
-    exact congrArg Subtype.val (orderOf_eq_one_iff.1 h1)
-  · have h2d : 2 ∣ 3 := (dvd_pow_self 2 (Nat.succ_ne_zero m)).trans hdvd
-    omega
 
 theorem sectionsConj_of_central (ρ : X →* Equiv.Perm (Fin 8))
     (hcent : ρ.ker ≤ Subgroup.center X) (h2 : IsPGroup 2 ρ.ker) : SectionsConj ρ := by

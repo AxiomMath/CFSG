@@ -58,7 +58,7 @@ theorem card_le_two_mul_inf_of_mul_mem {R E : Subgroup H} {x : H}
   by_cases hER : E ≤ R
   · rw [inf_eq_left.mpr hER]
     omega
-  · obtain ⟨e0, he0E, he0R⟩ := IsConcreteLE.not_le_iff_exists.mp hER
+  · obtain ⟨e0, he0E, he0R⟩ := not_le_iff_exists_mem_notMem.mp hER
     have hx0 : x * e0 ∈ R := (hE e0 he0E).resolve_left he0R
     let f : ↥(E ⊓ R) × Bool → ↥E := fun p =>
       if p.2 then ⟨e0 * p.1, E.mul_mem he0E (Subgroup.mem_inf.mp p.1.2).1⟩
@@ -156,7 +156,7 @@ theorem RData.pRank_T_le_three {T : Sylow 2 H} {x : H} {A R : Subgroup H} {y : H
     mem_or_mul_mem_of_mem_sup_zpowers_norm hR.x_sq hR.x_norm (by rwa [← hR.T_eq])
   refine SU1.pRank_le_of fun E hET hE k hk => ?_
   have hsq : ∀ e ∈ E, e * e = 1 := fun e he => by
-    have := (SU1.isElemAbelian_iff.mp hE).2 e he
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 e he
     rwa [pow_two] at this
   have h1 : Nat.card E ≤ 2 * Nat.card ↥(E ⊓ R) :=
     card_le_two_mul_inf_of_mul_mem fun e he => hTR e (hET he)

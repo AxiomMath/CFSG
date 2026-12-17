@@ -29,7 +29,6 @@ import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Setup
 import CFSG.HardMathSupport.Timmesfeld.Proving.ExistsOrderPCentralizer
 import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
 import CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicHolds
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LargeExtraspecial.S5Defs
 import CFSG.LieType.Chevalley.EvenRootCommutatorF4
@@ -55,16 +54,16 @@ import CFSG.Quasithin.Background.B15P4LayerDict
 import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.YGroups.DCE.B433Check
 import Certificates.Certificate9124
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 

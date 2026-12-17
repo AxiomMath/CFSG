@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H12.ModelAct
 public import CFSG.Quasithin.AppendixH.H12.GroupStructure
 import CFSG.Quasithin.AppendixH.H12.ModelM0K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -679,9 +680,6 @@ theorem pM_range : 360 ≤ Nat.card pM.range := by
 theorem comm_relation : tW (commA ++ commB) = tW (zW ++ commQ ++ commB ++ commA) := by
   decide +kernel
 
-private theorem tU_append (w w' : List ℕ) : tU (w ++ w') = tU w * tU w' := by
-  simp only [tU, List.map_append, List.prod_append]
-
 private theorem tU_commQ_mem : tU commQ ∈ Q0 := by
   rw [show Q0 = cenIn glHom G0 (spanSub Wb) from rfl, tU_mem_cenIn_spanSub_iff Wb_valid commQ]
   intro c hc
@@ -778,20 +776,12 @@ private theorem qWords_tU_nodup : (qWords.map tU).Nodup := by
   exact List.Nodup.map hinj (List.nodup_attach.mpr (by decide))
 
 theorem Q0_mem_words : ∀ q ∈ Q0, q ∈ qWords.map tU := by
-  apply mem_of_card_le_length Q0 (qWords.map tU) qWords_tU_nodup
+  apply mem_of_nodup_card Q0 (qWords.map tU) qWords_tU_nodup
   · intro x hx
     obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hx
     exact tU_qWords_mem w hw
   · have h16 : Nat.card Q0 = 16 := structure_M0.1
     rw [h16, List.length_map, qWords_length]
-
-private theorem tU_nil : tU ([] : List ℕ) = 1 := by
-  simp only [tU, List.map_nil, List.prod_nil]
-
-private theorem tW_append (w w' : List ℕ) : tW (w ++ w') = mulN (tW w) (tW w') := by
-  have h := congrArg (fun u : Γ12 =>
-    colsN ((u : Matrix (Fin 12) (Fin 12) (ZMod 2)))) (tU_append w w')
-  simpa only [colsN_tU, Units.val_mul, colsN_mul] using h
 
 private def qMats : List (List ℕ) := qWords.map tW
 
@@ -862,12 +852,6 @@ theorem Q0_isElemAbelian : IsElemAbelian 2 Q0 := by
     rw [pow_two, ← tU_append, tU_eq_of_tW_eq hm, tU_nil]
   exact isElemAbelian_of_list Q0 (qWords.map tU) Q0_mem_words hcomm hsq
 
-private theorem inv_self_vec12 (x : Vec12) : x⁻¹ = x := by
-  rw [← dc_cd x]
-  apply inv_eq_of_mul_eq_one_right
-  show dc (cd x) * dc (cd x) = 1
-  rw [← dc_xor, Nat.xor_self, dc_zero]
-
 theorem fixV_map_eq_spanSub {X : Subgroup Γ12} {b : List ℕ} (hb : ∀ c ∈ b, c < 4096)
     (hfix : ∀ g ∈ X, ∀ c ∈ b, gmv g c = c)
     (hmax : ∀ c < 4096, (∀ g ∈ X, gmv g c = c) → c ∈ spanN b) :
@@ -893,7 +877,7 @@ theorem fixV_map_eq_spanSub {X : Subgroup Γ12} {b : List ℕ} (hb : ∀ c ∈ b
 private theorem comm_eq_dc (g : Γ12) (v : Vec12) :
     glHom g v * v⁻¹ = dc (gmv g (cd v) ^^^ cd v) := by
   conv_lhs => rw [← dc_cd v]
-  rw [glHom_dc, inv_self_vec12, ← dc_xor]
+  rw [glHom_dc, inv_eq_self_vec12, ← dc_xor]
   simp only [gmv]
 
 theorem commV_map_eq_spanSub {X : Subgroup Γ12} {b : List ℕ} (hb : ∀ c ∈ b, c < 4096)
@@ -920,7 +904,7 @@ theorem commV_map_eq_spanSub {X : Subgroup Γ12} {b : List ℕ} (hb : ∀ c ∈ 
         Subgroup.closure {w | ∃ x ∈ X.map glHom, ∃ v : Vec12, x v * v⁻¹ = w} :=
       Subgroup.subset_closure ⟨glHom g, Subgroup.mem_map_of_mem glHom hg, dc c, rfl⟩
     have heq : glHom g (dc c) * (dc c)⁻¹ = dc x := by
-      rw [glHom_dc, inv_self_vec12, ← dc_xor]
+      rw [glHom_dc, inv_eq_self_vec12, ← dc_xor]
       have hx' : mvN (colsN (g : Matrix (Fin 12) (Fin 12) (ZMod 2))) c ^^^ c = x := hgc
       rw [hx']
     rwa [← heq]

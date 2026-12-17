@@ -6,6 +6,9 @@ import CFSG.HardMathSupport.Cooperstein.StructureLie.BotCaseKey
 import CFSG.HardMathSupport.Cooperstein.StructureLie.BotCaseRep
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
 import CFSG.HardMathSupport.Cooperstein.StructureLie.Transvection
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,13 +24,6 @@ open scoped commutatorElement
       IsClassicalTwoOrG2 (↥L ⧸ Subgroup.center ↥L) →
       ∀ A : Subgroup (MulAut V), A ≤ H → IsElemAbelian2 A → Nat.card A = 4 →
         Nat.card V ≤ 4 * Nat.card {v : V | ∀ a ∈ A, a v = v} → A ⊓ L ≠ ⊥
-
-theorem isClassicalTwoOrG2_of_mulEquiv {Y₀ Y : Type} [Group Y₀] [Group Y] (e : Y₀ ≃* Y)
-    (h : IsClassicalTwoOrG2 Y₀) : IsClassicalTwoOrG2 Y := by
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans f⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans f⟩⟩)
 
 section Offender
 
@@ -45,7 +41,7 @@ theorem exists_transvection_of_1311
   have hAS : A ≤ S := hAmax.1
   have hA1 := not_le_centralizer_blockV_of_not_le hA hL hSL hAS hAQ
   have hV : IsElemAbelian 2 (blockV S L) :=
-    CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))
+    RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))
   have hVS := blockV_le hA hL hSL
   have hVN : L ⊔ S ≤ Subgroup.normalizer (blockV S L : Set G) := sup_le_normalizer_blockV S L
   have hAn : A ≤ Subgroup.normalizer (blockV S L : Set G) := (hAS.trans le_sup_right).trans hVN
@@ -53,8 +49,8 @@ theorem exists_transvection_of_1311
   have hE2 := isElemAbelian2_autOn hV hAmax.2.1 hAn
   have hES : autOn A (blockV S L) ≤ autOn S (blockV S L) := autOn_le_autOn _ hAS
   have hE4 : Nat.card (autOn A (blockV S L)) ≤ 4 := hbound _ hES hE2.2
-  have hE1 : autOn A (blockV S L) ≠ ⊥ := autOn_ne_bot_of_not_le_centralizer hAn hA1
-  have hrel := card_autOn_eq_relIndex hAn
+  have hE1 : autOn A (blockV S L) ≠ ⊥ := AutOn.autOn_ne_bot_of_not_le_centralizer hAn hA1
+  have hrel := AutOn.card_autOn_eq_relIndex hAn
   have hfix := card_fixV_autOn_eq hV hAn
   have hoff := CFSG.Quasithin.card_le_relIndex_mul_card hV hVS hAmax
   have h24 : Nat.card (autOn A (blockV S L)) = 2 ∨ Nat.card (autOn A (blockV S L)) = 4 := by
@@ -108,7 +104,7 @@ theorem exists_transvection_of_1311
       rw [← hrel, h4, ← hfix]
       exact le_of_eq rfl
     obtain ⟨e⟩ := nonempty_autOnCenterQuotientEquiv hA hL hSL
-    have hcL := isClassicalTwoOrG2_of_mulEquiv e.symm hc
+    have hcL := AGLEmbedding.isClassicalTwoOrG2_of_iso e.symm hc
     have hne := @h1311 ↥(blockV S L) (blockVCommGroup S L) inferInstance hsq
       (autOn (L ⊔ S) (blockV S L)) (autOn L (blockV S L)) hff hcL (autOn A (blockV S L))
       (autOn_le_autOn _ (hAS.trans le_sup_right)) hE2 h4 hineq
@@ -122,20 +118,6 @@ end Offender
 section Main
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_centralizer_of_le_normalizer {M L : Subgroup G}
-    (hM : M ≤ Subgroup.normalizer (L : Set G)) :
-    M ≤ Subgroup.normalizer ((Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
-  apply TransvIrr.le_normalizer_of_conj_mem
-  intro g hg x hx
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro l hl
-  have hl' : g⁻¹ * l * g⁻¹⁻¹ ∈ L := TransvIrr.conj_mem_of_le_normalizer hM (M.inv_mem hg) hl
-  have := hx _ hl'
-  calc l * (g * x * g⁻¹) = g * ((g⁻¹ * l * g⁻¹⁻¹) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * l * g⁻¹⁻¹)) * g⁻¹ := by rw [this]
-    _ = g * x * g⁻¹ * l := by group
 
 theorem eightNineBotCase_of_1311
     (h1311 : GF2Thm1311Classical) : EightNineBotCase := by
@@ -163,7 +145,7 @@ theorem eightNineBotCase_of_1311
   have hM₀C : M₀ ⊓ Subgroup.centralizer (V : Set G) = C :=
     le_antisymm (fun x hx => ⟨hM₀M hx.1, hx.2⟩) (le_inf le_sup_right inf_le_right)
   have hLM₀ : L ≤ M₀ := le_sup_left.trans le_sup_left
-  have hCN : M ≤ Subgroup.normalizer (C : Set G) := le_normalizer_inf_centralizer hMV
+  have hCN : M ≤ Subgroup.normalizer (C : Set G) := normalizer_inf_centralizer hMV
   obtain ⟨hSab, -⟩ := sstar_out_bound hX hA hL hc h0
   have hcomm : ∀ b ∈ S, b * a * b⁻¹ * a⁻¹ ∈ C := by
     intro b hb
@@ -204,10 +186,10 @@ theorem eightNineBotCase_of_1311
     have e : b⁻¹ * (b * m * b⁻¹) * b⁻¹⁻¹ = m := by group
     rwa [e] at this
   have hV2 : ∀ v ∈ V, v * v = 1 := fun v hv => by
-    have := (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).2 v hv
+    have := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).2 v hv
     simpa [pow_two] using this
   have hMU : M ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    TransvIrr.mem_normalizer_commutator (hMV hg) (hMN hg)
+    mem_normalizer_commutator' (hMV hg) (hMN hg)
   have hMCl : M ≤ Subgroup.normalizer ((⁅V, L⁆ ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) :
       Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hMU hg, le_normalizer_centralizer_of_le_normalizer hMN hg⟩

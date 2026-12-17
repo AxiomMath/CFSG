@@ -44,8 +44,8 @@ theorem split3_exists_dual_bases [FiniteDimensional F V] (hσ : ∀ c, Φ.σ (Φ
   choose e he he' using h1
   have hdual : ∀ k l, Φ.β (e k) (b l : V) = if k = l then 1 else 0 := by
     intro k l
-    rw [he' k (b l), Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-    simp only [eq_comm]
+    rw [he' k (b l), Module.Basis.coord_apply, Module.Basis.repr_self]
+    exact Finsupp.single_apply
   have hexp : ∀ w ∈ W, w = ∑ k, Φ.β (e k) w • (b k : V) := by
     intro w hw
     have h : w = ∑ k, b.repr ⟨w, hw⟩ k • (b k : V) := by

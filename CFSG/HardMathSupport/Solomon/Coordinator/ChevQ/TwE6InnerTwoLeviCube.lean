@@ -46,22 +46,10 @@ open scoped Matrix commutatorElement
 section LeviCube
 
 
-private theorem lc_iform_neg_right (x y : Fin TwistTag.E6.tag.rank → ℤ) :
-    iform x (-y) = -iform x y := by
-  simp only [iform, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
-
-private theorem lc_iform_self {γ : Fin TwistTag.E6.tag.rank → ℤ} (hγ : IsRoot TwistTag.E6.tag γ) :
-    iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  have hs : TwistTag.E6.tag.symmetrizer j j = 1 := by
-    change (1 : Matrix (Fin 6) (Fin 6) ℤ) j j = 1
-    exact Matrix.one_apply_eq j
-  rw [hj, hs, mul_one]
-
 private theorem lc_rootChar_coroot {L : Type} [Field L] (β : Fin TwistTag.E6.tag.rank → ℤ)
     (c : Lˣ) (u : Fin TwistTag.E6.tag.rank → ℤ) :
     rootChar (fun i => c ^ iform β (Pi.single i 1)) u = c ^ iform β u := by
-  rw [rootChar, CFSG.SeitzReduction.F4Pilot.iform_eq_sum_mul_iform_single β u,
+  rw [rootChar, Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right β u,
     ← Finset.prod_zpow_eq_zpow_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [← zpow_mul, mul_comm]
@@ -145,7 +133,7 @@ private theorem lc_class_dvd {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K : Type
     rw [map_zpow, hFrζ, ← zpow_natCast, ← zpow_mul]
     congr 1
     simp only [Pi.smul_apply, smul_eq_mul, permLattice, Function.comp_apply,
-      CFSG.RankThree.E6.e6Rho_symm, hρ]
+      RankThree.Classical2.e6Rho_symm, hρ]
   have key2 : ωv.foldr e6StarS
       (fun l => ζ ^ ((((p ^ f : ℕ) : ℤ) • permLattice CFSG.RankThree.E6.e6Rho m) l)) =
       fun l => ζ ^ m l :=
@@ -153,7 +141,7 @@ private theorem lc_class_dvd {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K : Type
   have key3 : (fun l => ζ ^ (((coxeterSystem Tag.E6).wordProd ωv •
       (((p ^ f : ℕ) : ℤ) • permLattice CFSG.RankThree.E6.e6Rho m)) l)) =
       fun l => ζ ^ m l := by
-    rw [wordProd_smul_eq_foldr]
+    rw [ExcWideThree.rf_wordProd_smul_eq_foldr]
     exact (foldr_e6StarS_zpow ζ ωv _).symm.trans key2
   rw [← hvw, smul_comm v (((p ^ f : ℕ) : ℤ)), hv] at key3
   have h1 : ζ ^ (-(((p ^ f : ℕ) : ℤ) * m l)) = ζ ^ m l := by
@@ -295,7 +283,7 @@ private theorem lc_coroot_mem_levi {q : ℕ} {K : Type} [Field K] [Finite K] {σ
   have hβθ : iform β θ = 0 := by rw [iform_comm]; exact hθβ
   have hHc : ∀ c : Lˣ, ∀ y ∈ rootSpan TwistTag.E6.tag L {θ, -θ}, H c * y = y * H c := by
     intro c y hy
-    have hle := CFSG.LieType.SeitzGeneration.ExcWideThree.rootSpan_le_centralizer_rootDiagUnit
+    have hle := peel_rootSpan_le_centralizer
       (L := L) (fun i => c ^ iform β (Pi.single i 1)) (S := {θ, -θ}) (by
         intro α hα
         rcases hα with rfl | rfl
@@ -402,7 +390,7 @@ private theorem lc_psi_mem {q : ℕ} {K : Type} [Field K] [Finite K] {σ : K ≃
   obtain ⟨κ, hκ⟩ : ∃ κ : ℤ, κ = 3 * ∑ i, (k₀ i : ℤ) * θ i := ⟨_, rfl⟩
   have hχ : rootChar a θ = ζ ^ κ := by
     rw [hak]
-    exact (tw_rootChar_pow_exp (ζ ^ 3) k₀ θ).trans (by rw [hκ, zpow_mul, zpow_ofNat]; rfl)
+    exact (Assembly.rootChar_zeta (ζ ^ 3) k₀ θ).trans (by rw [hκ, zpow_mul, zpow_ofNat]; rfl)
   obtain ⟨w, hw⟩ :=
     CFSG.SeitzReduction.EPilot.exists_smul_highRoot_eq (τ := TwistTag.E6.tag) (Or.inl rfl) hθ
   obtain ⟨m', hm'⟩ : ∃ m' : Fin TwistTag.E6.tag.rank → ℤ, m' = m + κ • θ := ⟨_, rfl⟩
@@ -414,12 +402,12 @@ private theorem lc_psi_mem {q : ℕ} {K : Type} [Field K] [Finite K] {σ : K ≃
     intro z y
     have h1 : ∀ j, iform (w • (Pi.single j 1 : Fin TwistTag.E6.tag.rank → ℤ)) y =
         iform (w⁻¹ • y) (Pi.single j 1) := fun j => by
-      rw [iform_comm, ← CFSG.ClassicalInvolution.ModelFacts.LeviE6.iform_smul_smul w⁻¹ y,
+      rw [iform_comm, ← CFSG.LieType.Chevalley.iform_smul w⁻¹ y,
         inv_smul_smul]
     have h2 : iform (w • z) y = iform (w⁻¹ • y) z := by
-      rw [iform_comm, ← CFSG.ClassicalInvolution.ModelFacts.LeviE6.iform_smul_smul w⁻¹ y,
+      rw [iform_comm, ← CFSG.LieType.Chevalley.iform_smul w⁻¹ y,
         inv_smul_smul]
-    simp_rw [h1, h2, CFSG.SeitzReduction.F4Pilot.iform_eq_sum_mul_iform_single (w⁻¹ • y) z]
+    simp_rw [h1, h2, Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right (w⁻¹ • y) z]
   have hmi : ∀ i, iform m (Pi.single i 1) = 3 * (k₀ i : ℤ) := fun i =>
     (CFSG.SeitzReduction.E6Pilot.iform_single_right_E6 m i).trans (by
       rw [← hmc i]
@@ -427,9 +415,9 @@ private theorem lc_psi_mem {q : ℕ} {K : Type} [Field K] [Finite K] {σ : K ≃
   have hn0 : (9 : ℤ) ∣ n (CFSG.SeitzReduction.highNode TwistTag.E6.tag) := by
     have e1 : n (CFSG.SeitzReduction.highNode TwistTag.E6.tag) = iform θ m' := by
       rw [← CFSG.SeitzReduction.EPilot.iform_highRoot (τ := TwistTag.E6.tag) (Or.inl rfl) n,
-        ← CFSG.ClassicalInvolution.ModelFacts.LeviE6.iform_smul_smul w, hw, hwn]
+        ← CFSG.LieType.Chevalley.iform_smul w, hw, hwn]
     have e3 : iform θ m = κ := by
-      rw [iform_comm, CFSG.SeitzReduction.F4Pilot.iform_eq_sum_mul_iform_single m θ]
+      rw [iform_comm, Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right m θ]
       simp_rw [hmi]
       rw [hκ, Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by ring
@@ -489,7 +477,7 @@ private theorem lc_psi_mem {q : ℕ} {K : Type} [Field K] [Finite K] {σ : K ≃
     have hβ : IsRoot TwistTag.E6.tag (w • (Pi.single j 1 : Fin TwistTag.E6.tag.rank → ℤ)) :=
       CFSG.LieType.Chevalley.IsRoot.smul (isRoot_single _ j) w
     have hθβ : iform θ (w • (Pi.single j 1 : Fin TwistTag.E6.tag.rank → ℤ)) = 0 := by
-      rw [← hw, CFSG.ClassicalInvolution.ModelFacts.LeviE6.iform_smul_smul,
+      rw [← hw, CFSG.LieType.Chevalley.iform_smul,
         CFSG.SeitzReduction.EPilot.iform_highRoot_single (τ := TwistTag.E6.tag) (Or.inl rfl),
         ite_eq_right hj]
     obtain ⟨mβ, hmA, hmF, hmi', hmc'⟩ := exists_fixed_coroot_inverter Fr hFr hv hθ hβ hθβ

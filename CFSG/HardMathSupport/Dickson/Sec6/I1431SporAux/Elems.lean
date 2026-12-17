@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Item86Res2ProofIndep
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Walter.Ree.Model.PSL2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -40,25 +43,8 @@ theorem exists_orderOf_psl2_char2 (F : Type) [Field F] [Finite F] [CharP F 2] :
   have hinj : Function.Injective
       (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))) := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk',
-      CFSG.RankThree.PartTwo.Sec8.Item86ResProof.center_specialLinearGroup_two_eq_bot]
+      ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
   exact ⟨QuotientGroup.mk A, (orderOf_injective _ hinj A).trans hA⟩
-
-open CFSG.LieType.Chevalley in
-theorem HSL_mul' {F : Type} [Field F] (s t : Fˣ) :
-    (HSL (s * t) : SL2 F) = HSL s * HSL t := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
-      mul_inv_rev, mul_comm]
-
-open CFSG.LieType.Chevalley in
-theorem HSL_one' {F : Type} [Field F] : (HSL (1 : Fˣ) : SL2 F) = 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_HSL]
-
-open CFSG.LieType.Chevalley in
-theorem HSL_pow' {F : Type} [Field F] (t : Fˣ) (m : ℕ) : (HSL t : SL2 F) ^ m = HSL (t ^ m) := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, HSL_one']
-  | succ m ih => rw [pow_succ, ih, pow_succ, HSL_mul']
 
 open CFSG.LieType.Chevalley in
 theorem HSL_mem_center_iff {F : Type} [Field F] (u : Fˣ) :
@@ -99,14 +85,14 @@ theorem exists_orderOf_psl2_split (F : Type) [Field F] [Finite F] (hodd : Odd (N
   refine ⟨QuotientGroup.mk (CFSG.LieType.Chevalley.HSL t), ?_⟩
   rw [orderOf_eq_iff hk0]
   constructor
-  · rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, HSL_pow', HSL_mem_center_iff]
+  · rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, HSL_mem_center_iff]
     rw [← pow_mul]
     have : t ^ (k * 2) = 1 := by
       rw [← orderOf_dvd_iff_pow_eq_one, ht, hN']
       exact ⟨1, by ring⟩
     exact this
   · intro m hm hm0 h1
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, HSL_pow', HSL_mem_center_iff,
+    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, HSL_mem_center_iff,
       ← pow_mul, ← orderOf_dvd_iff_pow_eq_one, ht, hN'] at h1
     have : 2 * k ∣ m * 2 := h1
     have := Nat.le_of_dvd (by omega) this

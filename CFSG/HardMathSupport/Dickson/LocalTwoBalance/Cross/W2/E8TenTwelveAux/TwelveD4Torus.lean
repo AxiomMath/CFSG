@@ -18,10 +18,6 @@ open scoped Matrix
 set_option linter.unusedSectionVars false
 
 
-theorem e8T12_rootSpan_mono {L : Type} [Field L] {A B : Set (Fin Tag.E8.rank → ℤ)} (h : A ⊆ B) :
-    rootSpan Tag.E8 L A ≤ rootSpan Tag.E8 L B :=
-  iSup₂_le fun γ hγ => le_iSup₂_of_le γ (h hγ) le_rfl
-
 theorem e8T12_hm_coroot {γ : Fin Tag.E8.rank → ℤ} (hγ : IsRoot Tag.E8 γ)
     (δ : Fin Tag.E8.rank → ℤ) :
     2 * iform γ δ / iform γ γ = ∑ i, δ i * e8T12Coroot γ i := by
@@ -58,7 +54,7 @@ theorem e8T12_rootDiagUnit_mem_rootSpan {L : Type} [Field L] (ζ : Lˣ)
       (fun δ _ => e8T12_hm_coroot (hγ k) δ) _
   have hmem : ∀ k, x k ∈ rootSpan Tag.E8 L S := fun k => by
     have h1 := e8T12_rootSL2_mem_rootSpan_pair (L := L) (hγ k) (HSL (ζ ^ u k))
-    refine (e8T12_rootSpan_mono ?_) h1
+    refine (SeitzReduction.E8Pilot.rootSpan_mono_E8 ?_) h1
     intro y hy
     rcases hy with rfl | hy
     · exact (hS k).1

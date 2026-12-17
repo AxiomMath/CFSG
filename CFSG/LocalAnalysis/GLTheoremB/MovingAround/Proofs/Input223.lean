@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13e
 public import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.HardMathSupport.Dickson.I271.Support.EngineKL
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1110
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,58 +18,10 @@ section Quasisimple
 
 variable {H : Type*} [Group H]
 
-theorem qs_nontrivial (hH : CFSG.Open.IsQuasisimple H) : Nontrivial H := by
-  obtain ⟨-, hS⟩ := hH
-  have := hS.toNontrivial
-  exact Function.Surjective.nontrivial (QuotientGroup.mk'_surjective (Subgroup.center H))
-
 theorem qs_comm_ne_bot (hH : CFSG.Open.IsQuasisimple H) : commutator H ≠ ⊥ := by
-  have := qs_nontrivial hH
+  have := ComponentClassification.Quasisimple.nontrivial hH
   rw [hH.1]
   exact top_ne_bot
-
-theorem comm_central_mul_left {z : H} (hz : z ∈ Subgroup.center H) (a b : H) :
-    ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  have h1 : ⁅z, b⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hz' b).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, h1, mul_one, ← hz' ⁅a, b⁆, mul_assoc,
-    mul_inv_cancel, mul_one]
-
-theorem comm_central_mul_right {z : H} (hz : z ∈ Subgroup.center H) (a b : H) :
-    ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  have h1 : ⁅a, z⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hz' a)
-  rw [commutatorElement_mul_right_eq_mul_conj, h1, one_mul, ← hz' ⁅a, b⁆, mul_assoc,
-    mul_inv_cancel, mul_one]
-
-theorem qs_normal_le_center (hH : CFSG.Open.IsQuasisimple H) (N : Subgroup H) [N.Normal]
-    (hN : N ≠ ⊤) : N ≤ Subgroup.center H := by
-  obtain ⟨hc, hS⟩ := hH
-  rcases hS.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (Subgroup.center H))) with h | h
-  · intro x hx
-    have hmem : (QuotientGroup.mk x : H ⧸ Subgroup.center H) ∈
-        N.map (QuotientGroup.mk' (Subgroup.center H)) := ⟨x, hx, rfl⟩
-    rw [h, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hmem
-    exact hmem
-  · exfalso
-    have hcomm_le : commutator H ≤ N := by
-      rw [commutator_def]
-      refine Subgroup.commutator_le.2 (fun a _ b _ => ?_)
-      have hdec : ∀ x : H, ∃ n ∈ N, ∃ z ∈ Subgroup.center H, x = n * z := by
-        intro x
-        have hx : (QuotientGroup.mk x : H ⧸ Subgroup.center H) ∈
-            N.map (QuotientGroup.mk' (Subgroup.center H)) := by rw [h]; exact Subgroup.mem_top _
-        obtain ⟨n, hn, hnx⟩ := hx
-        refine ⟨n, hn, n⁻¹ * x, ?_, by group⟩
-        have := QuotientGroup.eq.1 (show (QuotientGroup.mk n : H ⧸ Subgroup.center H) = QuotientGroup.mk x from hnx)
-        exact this
-      obtain ⟨n, hn, z, hz, rfl⟩ := hdec a
-      obtain ⟨m, hm, w, hw, rfl⟩ := hdec b
-      rw [(Subgroup.mem_center_iff.1 hz n), (Subgroup.mem_center_iff.1 hw m),
-        comm_central_mul_left hz, comm_central_mul_right hw, commutatorElement_def]
-      exact N.mul_mem (N.mul_mem (N.mul_mem hn hm) (N.inv_mem hn)) (N.inv_mem hm)
-    rw [hc] at hcomm_le
-    exact hN (top_le_iff.1 hcomm_le)
 
 theorem qs_subnormal_aux {A B : Subgroup H} (hH : CFSG.Open.IsQuasisimple H)
     (h : CFSG.Open.IsSubnormal A B) : B = ⊤ → A ≠ ⊤ → A ≤ Subgroup.center H := by
@@ -82,7 +36,7 @@ theorem qs_subnormal_aux {A B : Subgroup H} (hH : CFSG.Open.IsQuasisimple H)
         rw [top_le_iff] at h1
         exact (Subgroup.normalizer_eq_top_iff).1 h1
       have := hnorm
-      exact qs_normal_le_center hH X hX
+      exact ComponentClassification.Quasisimple.normal_le_center_of_ne_top hH X hX
     · exact hle.trans (ih hZ hY)
 
 theorem qs_subnormal_le_center {M : Subgroup H} (hH : CFSG.Open.IsQuasisimple H)
@@ -101,19 +55,6 @@ theorem comp_top_subgroupOf {L Y : Subgroup G} (hYL : CFSG.Open.IsComponentOf Y 
   (CFSG.Adapters.isComponentOf_top_iff _).1
     ((CFSG.LargeExtraspecial.S5.isComponentOf_iff_subgroupOf hYL.1).1 hYL)
 
-omit [Finite G] in
-theorem qs_not_comm_subgroup {Y : Subgroup G} (hY : CFSG.Open.IsQuasisimple ↥Y) :
-    ¬ ∀ y ∈ Y, ∀ y' ∈ Y, y * y' = y' * y := by
-  intro hc
-  apply qs_comm_ne_bot hY
-  rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-  intro a _
-  rw [Subgroup.mem_centralizer_iff]
-  intro b _
-  apply Subtype.ext
-  simp only [Subgroup.coe_mul]
-  exact (hc a a.2 b b.2).symm
-
 theorem comp_commute_normal {L Y K : Subgroup G} (hYL : CFSG.Open.IsComponentOf Y L)
     (hKL : CFSG.Open.IsComponentOf K L) (hKn : (K.subgroupOf L).Normal) (hYK : Y ≠ K) :
     ∀ y ∈ Y, ∀ k ∈ K, y * k = k * y := by
@@ -128,9 +69,9 @@ theorem comp_commute_normal {L Y K : Subgroup G} (hYL : CFSG.Open.IsComponentOf 
       have hu : (⟨y, hyL⟩ : L) ∈ Y.subgroupOf L := Subgroup.mem_subgroupOf.2 hy
       exact Subgroup.mem_subgroupOf.1 (hle hu)
     have hsub : CFSG.Open.IsSubnormal Y K :=
-      CFSG.LocalAnalysis.GLTheoremB.isSubnormal_of_le_of_le hYL.2.1 hYK' hKL.1
+      Quasithin.A3.subnormal_of_le_of_le hYL.2.1 hYK' hKL.1
     by_contra hne
-    apply qs_not_comm_subgroup hYL.2.2
+    apply ClassicalInvolution.Balance.Bootstrap.not_commutes_self_of_isQuasisimple hYL.2.2
     intro y hy y' hy'
     have hyK : y ∈ K := hYK' hy
     have hy'K : y' ∈ K := hYK' hy'
@@ -204,7 +145,7 @@ theorem exists_noncentral_pElt [Finite H] {p : ℕ} (hp : p.Prime)
     refine Subgroup.commutator_le.2 (fun a _ b _ => ?_)
     obtain ⟨y, hy, z, hz, rfl⟩ := hsplit a
     obtain ⟨y', hy', z', hz', rfl⟩ := hsplit b
-    have e1 := comm_central_mul_left (hQc hy) z (y' * z')
+    have e1 := commutatorElement_central_mul_left (hQc hy) z (y' * z')
     have e2 := comm_central_mul_right (hQc hy') z z'
     rw [e1, e2, commutatorElement_def]
     exact T.mul_mem (T.mul_mem (T.mul_mem hz hz') (T.inv_mem hz)) (T.inv_mem hz')
@@ -281,7 +222,7 @@ theorem CPData.comp_mem {p : ℕ} {B L : Subgroup G} {𝓛 : Set (Subgroup G)}
     intro y hy
     exact comp_commute_normal hY (hcp.comp K hK) (hcp.K_normal hK)
       (fun h => hY𝓛 (by rw [h]; exact hK)) y hy x hx
-  apply qs_not_comm_subgroup hY.2.2
+  apply ClassicalInvolution.Balance.Bootstrap.not_commutes_self_of_isQuasisimple hY.2.2
   intro y hy y' hy'
   exact Subgroup.mem_centralizer_iff.1 (hcen (hY.1 hy')) y hy
 
@@ -306,8 +247,8 @@ theorem isComponentOf_gLBConj_norm {L K : Subgroup G} {b : G}
       rw [hφapp]
       group
   have hK' : CFSG.Open.IsComponentOf (K.map φ) (L.map φ) :=
-    ⟨Subgroup.map_mono hK.1, CFSG.ComponentClassification.Components.chain_map φ hK.2.1,
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    ⟨Subgroup.map_mono hK.1, GLTheoremA.I142N.isSubnormal_map φ hK.2.1,
+      Open.IsQuasisimple.of_mulEquiv
         (K.equivMapOfInjective φ (MulAut.conj b⁻¹).injective).symm hK.2.2⟩
   rw [hLφ] at hK'
   exact hK'
@@ -316,12 +257,6 @@ theorem CPData.conj_mem {p : ℕ} {B L : Subgroup G} {𝓛 : Set (Subgroup G)}
     (hcp : CPData p B L 𝓛) {b : G} (hb : b ∈ B) {K : Subgroup G} (hK : K ∈ 𝓛) :
     GLBConj b K ∈ 𝓛 :=
   hcp.comp_mem (isComponentOf_gLBConj_norm (hcp.norm hb) (hcp.comp K hK))
-
-omit [Finite G] in
-theorem gLBConj_card (b : G) (K : Subgroup G) : Nat.card (GLBConj b K) = Nat.card K := by
-  unfold GLBConj
-  exact Nat.card_congr (K.equivMapOfInjective (MulAut.conj b⁻¹).toMonoidHom
-    (MulAut.conj b⁻¹).injective).symm
 
 theorem CPData.p_dvd_card {p : ℕ} {B L : Subgroup G} {𝓛 : Set (Subgroup G)} (hp : p.Prime)
     (hcp : CPData p B L 𝓛) (hpL : p ∣ Nat.card L) {K : Subgroup G} (hK : K ∈ 𝓛) :
@@ -807,7 +742,7 @@ theorem dlHom_range_quasisimple {p : ℕ} (hp : p.Prime) {B L : Subgroup G}
   have hqK : CFSG.Open.IsQuasisimple (K₀ ⧸ (dlHom hp hcp hK₀ hb hbN).ker) :=
     CFSG.ComponentClassification.Quasisimple.central_quotient (hcp.comp K₀ hK₀).2.2 _
       (dlHom_ker_le_center hp hcp hK₀ hb hbN)
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (QuotientGroup.quotientKerEquivRange _).symm hqK
 
 theorem dlHom_le_layer {p : ℕ} (hp : p.Prime) {B L : Subgroup G} {𝓛 : Set (Subgroup G)}
@@ -1363,7 +1298,7 @@ theorem star_lemma {p : ℕ} (hp : p.Prime) {B L : Subgroup G} {𝓛 : Set (Subg
     exact (MK 𝓛 L M).mul_mem hk₀MK hm₀
   have hAtop : A.subgroupOf M = ⊤ := by
     by_contra hne
-    have hcen := qs_normal_le_center (H := ↥M) (hcp.comp M hM).2.2 (A.subgroupOf M) hne
+    have hcen := ComponentClassification.Quasisimple.normal_le_center_of_ne_top (G := ↥M) (hcp.comp M hM).2.2 (A.subgroupOf M) hne
     exact hk₀nc (hcen (Subgroup.mem_subgroupOf.2 hk₀A))
   intro m hm
   have hmem : (⟨m, hm⟩ : ↥M) ∈ A.subgroupOf M := by
@@ -1406,7 +1341,7 @@ theorem exists_noncomm_pair {p : ℕ} {B L : Subgroup G} {𝓛 : Set (Subgroup G
   by_contra h
   push Not at h
   have hle := qs_le_of_comm (hcp.comp M hM).2.2 h
-  exact qs_not_comm_subgroup (hcp.comp M hM).2.2
+  exact ClassicalInvolution.Balance.Bootstrap.not_commutes_self_of_isQuasisimple (hcp.comp M hM).2.2
     (fun a ha b hb => MK_comm hcp hM (hle ha) b hb)
 
 omit [Finite G] in
@@ -1534,10 +1469,6 @@ theorem block_sub {p : ℕ} (hp : p.Prime) {B L : Subgroup G} {𝓛 : Set (Subgr
   have := Set.ncard_lt_ncard hlt (supp_finite 𝓛 L w₀)
   omega
 
-omit [Finite G] in
-theorem gLBConj_inv_gLBConj (g : G) (K : Subgroup G) : GLBConj g⁻¹ (GLBConj g K) = K := by
-  simpa using gLBConj_gLBConj_inv g⁻¹ K
-
 theorem MK_conj_eq {p : ℕ} {B L : Subgroup G} {𝓛 : Set (Subgroup G)}
     (hcp : CPData p B L 𝓛) {g : G} (hg : g ∈ B) {K : Subgroup G} (hK : K ∈ 𝓛) :
     GLBConj g (MK 𝓛 L K) = MK 𝓛 L (GLBConj g K) := by
@@ -1570,10 +1501,6 @@ theorem supp_conj_formula {p : ℕ} {B L : Subgroup G} {𝓛 : Set (Subgroup G)}
     rw [← MK_conj_eq hcp hg hM]
     exact mem_gLBConj.2 h
 
-omit [Finite G] in
-theorem gLBConj_conj_inv (g : G) (K : Subgroup G) : GLBConj g (GLBConj g⁻¹ K) = K := by
-  simpa using gLBConj_inv_gLBConj g⁻¹ K
-
 theorem supp_conj_ncard {p : ℕ} {B L : Subgroup G} {𝓛 : Set (Subgroup G)}
     (hcp : CPData p B L 𝓛) {g : G} (hg : g ∈ B) (w : G) :
     (supp 𝓛 L (g * w * g⁻¹)).ncard = (supp 𝓛 L w).ncard := by
@@ -1583,15 +1510,15 @@ theorem supp_conj_ncard {p : ℕ} {B L : Subgroup G} {𝓛 : Set (Subgroup G)}
     · intro hM
       exact ⟨GLBConj g M, (supp_conj_formula hcp hg w M).1 hM, gLBConj_inv_gLBConj g M⟩
     · rintro ⟨N, hN, rfl⟩
-      rw [supp_conj_formula hcp hg, gLBConj_conj_inv]
+      rw [supp_conj_formula hcp hg, gLBConj_gLBConj_inv]
       exact hN
   rw [himg]
   refine Set.ncard_image_of_injective _ ?_
   intro X Y h
   have h' : GLBConj g⁻¹ X = GLBConj g⁻¹ Y := h
-  calc X = GLBConj g (GLBConj g⁻¹ X) := (gLBConj_conj_inv g X).symm
+  calc X = GLBConj g (GLBConj g⁻¹ X) := (gLBConj_gLBConj_inv g X).symm
     _ = GLBConj g (GLBConj g⁻¹ Y) := by rw [h']
-    _ = Y := gLBConj_conj_inv g Y
+    _ = Y := gLBConj_gLBConj_inv g Y
 
 omit [Finite G] in
 theorem comm_mul_right_central {x y c : G} (hc : c * y = y * c) : ⁅x * c, y⁆ = ⁅x, y⁆ := by
@@ -1740,17 +1667,6 @@ theorem zpow_gen_int {p : ℕ} {b : G} (hbp : b ^ p = 1) {e u v : ℤ}
   have key : e * v = 1 - (p : ℤ) * u := by linear_combination huv
   rw [← zpow_mul, key, zpow_sub, zpow_one, zpow_mul, zpow_natCast, hbp, one_zpow, inv_one, mul_one]
 
-omit [Finite G] in
-theorem central_of_MK {p : ℕ} {B L : Subgroup G} {𝓛 : Set (Subgroup G)} (hcp : CPData p B L 𝓛)
-    {M : Subgroup G} (hM : M ∈ 𝓛) {y : G} (hy : y ∈ MK 𝓛 L M) : ∀ t ∈ M, y * t = t * y := by
-  obtain ⟨z, hz, n, hn, rfl⟩ := mem_sup_of_comm
-    (fun n hn z hz => (Zl_comm_left hz (NN_le_L hcp M hn)).symm) hy
-  intro t ht
-  have h1 : n * t = t * n :=
-    ((Subgroup.mem_centralizer_iff.1 (NN_le_centralizer hcp hM hn)) t ht).symm
-  have h2 : z * t = t * z := Zl_comm_left hz (hcp.K_le_L hM ht)
-  rw [mul_assoc, h1, ← mul_assoc, h2, mul_assoc]
-
 theorem dlProd_mem_W {p : ℕ} (hp : p.Prime) {B L : Subgroup G} {𝓛 : Set (Subgroup G)}
     (hcp : CPData p B L 𝓛) {K₀ : Subgroup G} (hK₀ : K₀ ∈ 𝓛) (hpK : p ∣ Nat.card K₀)
     {b : G} (hb : b ∈ B) (hbN : b ∉ Subgroup.normalizer (K₀ : Set G)) {k : G} (hk : k ∈ K₀) :
@@ -1890,7 +1806,7 @@ theorem r1_two_case {p : ℕ} (hp : p.Prime) {B L : Subgroup G} {𝓛 : Set (Sub
       exact (hstab _).1 (ha M hM)
     · intro a ha M hM
       rw [← gLBConj_gLBConj]
-      exact (hstab _).2 (by rw [gLBConj_conj_inv]; exact ha M hM)
+      exact (hstab _).2 (by rw [gLBConj_gLBConj_inv]; exact ha M hM)
   intro M' hM'
   obtain ⟨b, hb, hbM⟩ := hcp.trans M₂ h2.1 M' hM'
   obtain ⟨t, n, hnB, hnN, hbn⟩ := hgen b hb
@@ -2019,7 +1935,7 @@ theorem r1_full_case {p : ℕ} (hp : p.Prime) {B L : Subgroup G} {𝓛 : Set (Su
       rw [pow_one]
       group
     rw [e0, e1] at hy
-    exact central_of_MK hcp hK₁𝓛 hy t ht
+    exact MK_comm hcp hK₁𝓛 hy t ht
   have hK1c : ∀ a ∈ GLBConj b₀ K₀, ∀ b' ∈ GLBConj b₀ K₀,
       ⁅a, b'⁆ ∈ Subgroup.centralizer ({x} : Set G) := by
     intro a ha b' hb'

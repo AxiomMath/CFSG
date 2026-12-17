@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.CentralizerTV
 public import CFSG.GroupTheory.Commutator.ThreeSubgroupsModNormal
 public import CFSG.GroupTheory.ElemAbelianRank
 public import CFSG.GroupTheory.SteinbergCBFTFactorization
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -37,7 +38,7 @@ def centLModV : Subgroup G where
     have hconj : s₁ * ⁅s₂, l⁆ * s₁⁻¹ ∈ c.V :=
       (Subgroup.mem_normalizer_iff.mp (Ctx23L.sup_le_normalizer_V D Ch c hs₁H)
         ⁅s₂, l⁆).1 (hs₂ l hl)
-    rw [CFSG.commutator_mul_left (s₁) (s₂) (l)]
+    rw [commutatorElement_mul_left_eq_conj_mul (s₁) (s₂) (l)]
     exact c.V.mul_mem hconj (hs₁ l hl)
   inv_mem' := by
     rintro s ⟨hsS, hs⟩
@@ -279,7 +280,7 @@ theorem exists_mem_conjSubgroup_Z_inv_mul_mem (h4 : S23_4 D Ch) (h1930 : H1930 D
     exact h
   have hcardA : Nat.card A = 2 ^ CFSG.Open.pRank 2 D.Z := by
     change Nat.card (CFSG.Quasithin.conjSubgroup D.Z k) = 2 ^ CFSG.Open.pRank 2 D.Z
-    rw [CFSG.Quasithin.E3.card_conjSubgroup,
+    rw [S153E.card_conjSubgroup153,
       CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian Nat.prime_two
         (c.isElemAbelian_Z h4 h1930)]
   have hcardB : 2 ^ CFSG.Open.pRank 2 D.Z * Nat.card B = Nat.card D.T := by
@@ -290,7 +291,7 @@ theorem exists_mem_conjSubgroup_Z_inv_mul_mem (h4 : S23_4 D Ch) (h1930 : H1930 D
   have hcardT : Nat.card D.T = Nat.card A * Nat.card B := by
     rw [← hcardB, hcardA]
   have hprod : Nat.card ↥((A : Set G) * (B : Set G)) = Nat.card D.T := by
-    have h := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf (A := A) (B := B)
+    have h := card_setMul_mul_card_inf (A := A) (B := B)
     rw [hAB] at h
     have h' : Nat.card ↥((A : Set G) * (B : Set G)) = Nat.card A * Nat.card B := by
       simpa [Subgroup.card_bot] using h
@@ -339,14 +340,14 @@ theorem commutator_commutator_mem_centLModV (h4 : S23_4 D Ch) (h1930 : H1930 D)
     have hNZ : Subgroup.normalizer (D.Z : Set G) = D.M := by
       rw [← hUZ]
       exact D.normalizer_U_eq
-    have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+    have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
     exact (Subgroup.centralizer_le hZleV).trans
       ((Subgroup.centralizer_le_normalizer (D.Z : Set G)).trans (le_of_eq hNZ))
   have hME : D.M ≤ Subgroup.normalizer (c.E : Set G) := by
     rw [Ctx23L.E]
     exact uc22p22v_le_normalizer_conjClosure D.M c.V
   have hZC : D.Z ≤ c.centLModV :=
-    (uc22p22v_le_conjClosure c.N D.Z).trans (c.V_le_centLModV h4 h1930)
+    (InS3.Campbell340.le_conjClosure_self c.N D.Z).trans (c.V_le_centLModV h4 h1930)
   have hconj_mem : ∀ h ∈ c.L ⊔ D.T, ∀ c' ∈ c.centLModV,
       h * c' * h⁻¹ ∈ c.centLModV := by
     intro h hh c' hc'
@@ -372,7 +373,7 @@ theorem commutator_commutator_mem_centLModV (h4 : S23_4 D Ch) (h1930 : H1930 D)
   have hxS : x ∈ (c.L ⊔ D.T) ⊓ Subgroup.centralizer (c.V : Set G) := hXS hx
   have hxLT : x ∈ c.L ⊔ D.T := (Subgroup.mem_inf.mp hxS).1
   have hxM : x ∈ D.M := hCVleM (Subgroup.mem_inf.mp hxS).2
-  have hzM : z ∈ D.M := (uc22main1_pCoreOf_le D.M) (hEQ hzE)
+  have hzM : z ∈ D.M := (uc22p20b_pCoreOf_le D.M) (hEQ hzE)
   have hsS : z⁻¹ * q ∈ (c.L ⊔ D.T) ⊓ Subgroup.centralizer (c.V : Set G) := by
     refine Subgroup.mem_inf.mpr ⟨?_, hsz⟩
     exact (c.L ⊔ D.T).mul_mem ((c.L ⊔ D.T).inv_mem hzLT) hqLT
@@ -398,9 +399,9 @@ theorem commutator_commutator_mem_centLModV (h4 : S23_4 D Ch) (h1930 : H1930 D)
     calc ⁅q, x⁆ = ⁅z * (z⁻¹ * q), x⁆ :=
           congrArg (fun a => ⁅a, x⁆) (by group : q = z * (z⁻¹ * q))
       _ = (z * ⁅z⁻¹ * q, x⁆ * z⁻¹) * ⁅z, x⁆ := by
-          rw [CFSG.commutator_mul_left]
+          rw [commutatorElement_mul_left_eq_conj_mul]
   have hzy : ⁅z', ⁅q, x⁆⁆ ∈ c.centLModV := by
-    rw [hqx_eq, CFSG.commutator_mul_right]
+    rw [hqx_eq, commutatorElement_mul_right_eq_mul_conj]
     have h1 : ⁅z', z * ⁅z⁻¹ * q, x⁆ * z⁻¹⁆ * (z * ⁅z⁻¹ * q, x⁆ * z⁻¹) ∈
         c.centLModV :=
       c.centLModV.mul_mem
@@ -415,7 +416,7 @@ theorem commutator_commutator_mem_centLModV (h4 : S23_4 D Ch) (h1930 : H1930 D)
     calc ⁅q', ⁅q, x⁆⁆ = ⁅z' * (z'⁻¹ * q'), ⁅q, x⁆⁆ :=
           congrArg (fun a => ⁅a, ⁅q, x⁆⁆) (by group : q' = z' * (z'⁻¹ * q'))
       _ = (z' * ⁅z'⁻¹ * q', ⁅q, x⁆⁆ * z'⁻¹) * ⁅z', ⁅q, x⁆⁆ := by
-          rw [CFSG.commutator_mul_left]
+          rw [commutatorElement_mul_left_eq_conj_mul]
   rw [hq'x_eq]
   exact c.centLModV.mul_mem hc2 hzy
 

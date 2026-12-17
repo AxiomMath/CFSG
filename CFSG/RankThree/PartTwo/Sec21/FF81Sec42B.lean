@@ -15,6 +15,9 @@ import CFSG.RankThree.PartTwo.Sec21.FF81J
 public import CFSG.RankThree.PartTwo.Sec21.FF81P51
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -28,15 +31,6 @@ open P51T
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ : G}
-
-omit [Finite G] in
-theorem isPGroup_three_zpowers {y : G} {k : ℕ} (h : y ^ 3 ^ k = 1) :
-    IsPGroup 3 (Subgroup.zpowers y) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubmonoidClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
 
 theorem exists_three_decomp (d : G) : ∃ d₁ ∈ Subgroup.zpowers d, ∃ d₂ ∈ Subgroup.zpowers d,
     d = d₁ * d₂ ∧ Nat.Coprime 3 (orderOf d₁) ∧ ∃ k : ℕ, d₂ ^ 3 ^ k = 1 := by
@@ -70,7 +64,7 @@ theorem FF81Basis.cen_dec (hB : FF81Basis b L B b₁ b₂ b₃) {y : G} (hy : y 
     (Subgroup.zpowers_le.mpr hd) hz
   have hd₁ := hB.mem_opp_of_mem_cen_inf (hD _ h1) hco
   have hd₂ : d₂ ∈ Subgroup.zpowers b :=
-    hB.mem_zpowers_of_isPGroup (hD _ h2).1 (hD _ h2).2 (isPGroup_three_zpowers hk)
+    hB.mem_zpowers_of_isPGroup (hD _ h2).1 (hD _ h2).2 (a6vi_isPGroup_zpowers hk)
   obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hd₂
   refine ⟨d₁, hd₁, i, l, hlL, ?_⟩
   have hcomm : l * (l⁻¹ * y) = (l⁻¹ * y) * l := Subgroup.mem_centralizer_iff.mp hd.2 l hlL
@@ -92,11 +86,6 @@ variable [IsElementaryAbelian 3 B] (β : Module.Basis (Fin 4) (ZMod 3) (Additive
 omit [Finite G] in
 theorem cvG_zpow {g : G} (hg : g ∈ B) (k : ℤ) : cvG β (g ^ k) = k • cvG β g := by
   rw [cvG_of_mem β (B.zpow_mem hg k), cvG_of_mem β hg, ← cv_zpow]; rfl
-
-omit [Finite G] in
-theorem cvG_pow {g : G} (hg : g ∈ B) (k : ℕ) : cvG β (g ^ k) = k • cvG β g := by
-  have := cvG_zpow β hg k
-  rwa [zpow_natCast, natCast_zsmul] at this
 
 omit [Finite G] in
 theorem cvG_gens {c₀ c₁ c₂ c₃ : G}
@@ -155,7 +144,7 @@ theorem FF81Sec4.cvG_line [IsElementaryAbelian 3 B] (β : Module.Basis (Fin 4) (
     ∃ i : Fin 4, ∃ c : ZMod 3, cvG β y = c • e i := by
   obtain ⟨g, hg⟩ := hy
   have hmem : Subgroup.zpowers y ∈ ConjLines B b :=
-    ⟨Subgroup.zpowers_le.mpr hyB, g, by rw [conjBy_zpowers, hg]⟩
+    ⟨Subgroup.zpowers_le.mpr hyB, g, by rw [S36.conjBy_zp, hg]⟩
   rw [h4.caseI.2] at hmem
   obtain ⟨hbB, hb1B, hb2B, hb3B⟩ := h4.basis.mem
   have key : ∀ (x : G) (i : Fin 4), x ∈ B → cvG β x = e i → Subgroup.zpowers y =
@@ -231,7 +220,7 @@ theorem FF81Sec4.mem_zpowers_of_line {u c : G} (hc : c = b₁ ∨ c = b₃) (_hu
   have hline := h4.cvG_line β hβ (y := u * c * u⁻¹)
     (by rw [hij]; exact B.mul_mem (B.pow_mem hcB _) (B.pow_mem hxB _))
     ⟨u * g, by rw [show u * g * b * (u * g)⁻¹ = u * (g * b * g⁻¹) * u⁻¹ by group, hg]⟩
-  rw [hij, cvG_mul β (B.pow_mem hcB _) (B.pow_mem hxB _), cvG_pow β hcB, cvG_pow β hxB,
+  rw [hij, cvG_mul β (B.pow_mem hcB _) (B.pow_mem hxB _), StandardType.GGFF.Setting.cvG_pow' β hcB, StandardType.GGFF.Setting.cvG_pow' β hxB,
     cvG_mul β hbB hb2B, hβ.1, hβ.2.2.1] at hline
   have hj : ((j : ℕ) : ZMod 3) = 0 := by
     have hline' : ∃ i' : Fin 4, ∃ c' : ZMod 3, ((i : ℕ) : ZMod 3) • cvG β c +
@@ -254,7 +243,7 @@ theorem FF81Sec4.mono_pair {w : G} (hw : w ∈ Subgroup.closure {b₁, b₃})
   have hwB : w ∈ B := by rw [hij]; exact B.mul_mem (B.pow_mem hb1B _) (B.pow_mem hb3B _)
   have hline := h4.cvG_line β hβ hwB hwc
   have hcv : cvG β w = ((i : ℕ) : ZMod 3) • e 1 + ((j : ℕ) : ZMod 3) • e 3 := by
-    rw [hij, cvG_mul β (B.pow_mem hb1B _) (B.pow_mem hb3B _), cvG_pow β hb1B, cvG_pow β hb3B,
+    rw [hij, cvG_mul β (B.pow_mem hb1B _) (B.pow_mem hb3B _), StandardType.GGFF.Setting.cvG_pow' β hb1B, StandardType.GGFF.Setting.cvG_pow' β hb3B,
       hβ.2.1, hβ.2.2.2]
     simp only [Nat.cast_smul_eq_nsmul]
   have hw1 : w ≠ 1 := by
@@ -295,21 +284,6 @@ theorem conj_mem_zpowers {g x y z : G} (h : g * x * g⁻¹ = y) (hz : z ∈ Subg
   refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
   rw [← h]
   exact (map_zpow (MulAut.conj g) x k).symm
-
-omit [Finite G] in
-theorem eq_or_eq_inv_of_orderOf_three {x y : G} (hx : orderOf x = 3) (hy : y ∈ Subgroup.zpowers x)
-    (hy1 : y ≠ 1) : y = x ∨ y = x⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hx] at hy1 ⊢
-  have h0 : 0 ≤ k % ((3 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
-  have h3 : k % ((3 : ℕ) : ℤ) < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  have hx3 : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  interval_cases h : k % ((3 : ℕ) : ℤ)
-  · exact absurd (zpow_zero x) hy1
-  · exact Or.inl (zpow_one x)
-  · right
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by rfl, zpow_natCast]
-    exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hx3])
 
 set_option maxRecDepth 100000 in
 theorem perm_six_eq_one_of_comm : ∀ σ : Equiv.Perm (Fin 6),
@@ -352,8 +326,8 @@ theorem preserve_cen_pair {u : G}
     (h : (u * b * u⁻¹ = b ∧ u * b₂ * u⁻¹ = b₂) ∨ (u * b * u⁻¹ = b₂ ∧ u * b₂ * u⁻¹ = b)) :
     ∀ y ∈ Cen b ⊓ Cen b₂, u * y * u⁻¹ ∈ Cen b ⊓ Cen b₂ := by
   intro y hy
-  have c1 := conj_commute (a := u) (Subgroup.mem_centralizer_singleton_iff.mp hy.1)
-  have c2 := conj_commute (a := u) (Subgroup.mem_centralizer_singleton_iff.mp hy.2)
+  have c1 := conj_commute (g := u) (Subgroup.mem_centralizer_singleton_iff.mp hy.1)
+  have c2 := conj_commute (g := u) (Subgroup.mem_centralizer_singleton_iff.mp hy.2)
   rcases h with ⟨e1, e2⟩ | ⟨e1, e2⟩
   · rw [e1] at c1; rw [e2] at c2
     exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr c1,
@@ -394,7 +368,7 @@ theorem FF81Basis.conj_mem_J (hB : FF81Basis b L B b₁ b₂ b₃) (φ : ↥J �
   have hJb : ∀ j ∈ J, j ∈ Cen b ⊓ Cen b₂ := fun j hj => ⟨hB.hyp.hLC (hJ hj).1, (hJ hj).2⟩
   have hle := le_closure_of_involutions φ
     (S := {y | y ∈ Cen b ⊓ Cen b₂ ∧ y * y = 1}) (fun j hj h2 => ⟨hJb j hj, h2⟩)
-  refine conj_mem_of_closure (fun y hy => ?_) (hle hj)
+  refine StandardType.GGFF.Setting.conj_mem_closure (fun y hy => ?_) (hle hj)
   obtain ⟨hyc, hy2⟩ := hy
   have hc := preserve_cen_pair h y hyc
   refine hB.inv_mem_J hJ hJdec hc.1 hc.2 ?_
@@ -406,7 +380,7 @@ end Levi
 theorem mem_nor_cen_of_conj {g x : G} (h : g * x * g⁻¹ = x ∨ g * x * g⁻¹ = x⁻¹) :
     g ∈ Nor (Cen x) := by
   refine Subgroup.mem_normalizer_fintype fun y hy => ?_
-  have c := conj_commute (a := g) (Subgroup.mem_centralizer_singleton_iff.mp hy)
+  have c := conj_commute (g := g) (Subgroup.mem_centralizer_singleton_iff.mp hy)
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   rcases h with e | e <;> rw [e] at c
   · exact c
@@ -629,7 +603,7 @@ theorem FF81Sec4.nor_line {c τ u : G} (hcL : c ∈ L) (hτb : τ * b * τ⁻¹ 
     · rw [hτc]; exact Subgroup.subset_closure (by simp)
     · rw [hτ2]; exact Subgroup.subset_closure (by simp)
   refine ⟨τ * (s⁻¹ * o * s) * τ⁻¹, ?_, τ * w * τ⁻¹, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [mem_conjBy_iff, show τ⁻¹ * (τ * (s⁻¹ * o * s) * τ⁻¹) * τ = s⁻¹ * o * s by group]
+  · rw [StandardType.GGFF.mem_conjBy, show τ⁻¹ * (τ * (s⁻¹ * o * s) * τ⁻¹) * τ = s⁻¹ * o * s by group]
     exact ho'
   · calc u = τ * m * τ⁻¹ := by rw [hmdef]; group
       _ = _ := by rw [hmow]; group
@@ -646,12 +620,12 @@ theorem FF81Sec4.nor_line {c τ u : G} (hcL : c ∈ L) (hτb : τ * b * τ⁻¹ 
   · have : τ * w * τ⁻¹ * b * (τ * w * τ⁻¹)⁻¹ = τ * (w * c * w⁻¹) * τ⁻¹ := by
       calc τ * w * τ⁻¹ * b * (τ * w * τ⁻¹)⁻¹ = τ * (w * (τ⁻¹ * b * τ) * w⁻¹) * τ⁻¹ := by group
         _ = _ := by rw [ic]
-    rw [this]; exact conj_mem_of_closure hτS (hwL c (by simp))
+    rw [this]; exact StandardType.GGFF.Setting.conj_mem_closure hτS (hwL c (by simp))
   · have : τ * w * τ⁻¹ * b₂ * (τ * w * τ⁻¹)⁻¹ = τ * (w * b₂ * w⁻¹) * τ⁻¹ := by
       calc τ * w * τ⁻¹ * b₂ * (τ * w * τ⁻¹)⁻¹ = τ * (w * (τ⁻¹ * b₂ * τ) * w⁻¹) * τ⁻¹ := by
             group
         _ = _ := by rw [i2]
-    rw [this]; exact conj_mem_of_closure hτS (hwL b₂ (by simp))
+    rw [this]; exact StandardType.GGFF.Setting.conj_mem_closure hτS (hwL b₂ (by simp))
 
 end Sec4T
 

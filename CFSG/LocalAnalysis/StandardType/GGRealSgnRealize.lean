@@ -100,7 +100,7 @@ theorem ggReflRealizedAt_of_torusSgnComponents {G : Type} [Group G] [Finite G] {
   have hmap := map_ggHypCent_eq hp hp2 hBs hBsN hn hgX hg htr.1 hover
   have hJc : CFSG.Assembly.IsComponentOf (J'.map X.subtype)
       (X ⊓ centralizer (ggFixG Bs (ggConjAut Bs hg) : Set G)) :=
-    hmap ▸ isComponentOf_map_of_injective X.subtype X.subtype_injective hcomp
+    hmap ▸ E6ThreeModel.isComponentOf_map_of_injective X.subtype X.subtype_injective hcomp
   have hpJ : p ∣ Nat.card (J'.map X.subtype) := by
     rwa [Subgroup.card_map_of_injective X.subtype_injective]
   refine ⟨J'.map X.subtype, ⟨(n : G) ^ m, ⟨n ^ m, J'.pow_mem hnJ' m, by simp⟩, hg, fun b => rfl⟩,

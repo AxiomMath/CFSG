@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.HS3850.Cover
 public import Certificates.Kernel.HS3850.FoursFacts
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 public section
 
@@ -36,25 +37,21 @@ theorem sCn {j : Nat} (hj : j < 2) : Cn (PHSC.S j) := by
   have h := allN_spec CertificateChecks.KernelSporSch.PHSCheck.canonOK j hj
   exact ((bAnd_iff _ _).1 h).1
 
-private theorem tab2_get0 (a b : Table) : (#[a, b] : Array Table)[0]! = a := rfl
-private theorem tab2_get1 (a b : Table) : (#[a, b] : Array Table)[1]! = b := rfl
-private theorem map_tabT (a : Array Nat) : a.map UInt32.ofNat = tabT a := rfl
-
 theorem gen_tab {l : Int} (hl : l = 0 ∨ l = 1) :
     coverGen l = tabT (unpack 3850 12 (ls8 l.toNat)) ∧ Cn (ls8 l.toNat) := by
   have hl2 : l.toNat < 2 := by rcases hl with rfl | rfl <;> decide
   have hs : ls8 l.toNat = PHSC.S l.toNat := by
     unfold ls8 letterK
-    rw [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.blt_dec]
+    rw [KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.blt_dec]
     simp only [show l.toNat < 8 by omega, decide_true, ↓reduceIte]
   rw [hs]
   refine ⟨?_, sCn hl2⟩
   have e : coverGen l = hsStrongArrs[l.toNat]!.map UInt32.ofNat := by
     rw [coverGen.eq_1, hsPGTbls.eq_1]
     rcases hl with rfl | rfl
-    · rw [show (0 : Int).toNat = 0 from rfl, tab2_get0]
-    · rw [show (1 : Int).toNat = 1 from rfl, tab2_get1]
-  rw [e, CertificateChecks.KernelSporSch.PHSCheck.arr_eq _ (by omega), map_tabT]
+    · rw [show (0 : Int).toNat = 0 from rfl, TwoHS.lit_get0]
+    · rw [show (1 : Int).toNat = 1 from rfl, TwoHS.lit_get1]
+  rw [e, CertificateChecks.KernelSporSch.PHSCheck.arr_eq _ (by omega), TwoHS.tabT_map]
 
 theorem wordT_ls8 : ∀ (wd : List Int), (∀ l ∈ wd, l = 0 ∨ l = 1) →
     wordT 3850 coverGen wd = tabT (unpack 3850 12 (wfoldR ls8 (wd.map Int.toNat))) ∧
@@ -119,7 +116,7 @@ theorem cvK_spec {C L R : Nat} {w : List Nat} (h : cvK C L R w = true) :
       Nat.beq (pc (pc (pc L R) (pinvS 3850 12 (mask 12) L)) (pinvS 3850 12 (mask 12) R))
         (pc (pc C cvX) (pinvS 3850 12 (mask 12) C)) = true := by
   unfold cvK at h
-  simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff] at h
+  simp only [KC.C690.gcSB, bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   exact ⟨Nat.eq_of_beq_eq_true h1, h2, h3, h4, h5⟩
 
@@ -181,8 +178,8 @@ theorem b_of {k r : Nat}
   obtain ⟨e, cL, cLI, iL, cR, cRI, iR, -⟩ := fourK_spec h4
   obtain ⟨eC, cC, cCI, iC, hq⟩ := cvK_spec h5
   exact ⟨mem_of hfw (fours_tab hk) cL cLI iL e, mem_of hcw (conj_tab hk) cC cCI iC eC,
-    perm_of (cent_tab hr) cR cRI iR,
-    conjEq_of (fours_tab hk) (conj_tab hk) (cent_tab hr) cL cLI iL cR cRI iR cC cCI iC hq⟩
+    perm_of (LQT.TB.cent_tab hr) cR cRI iR,
+    conjEq_of (fours_tab hk) (conj_tab hk) (LQT.TB.cent_tab hr) cL cLI iL cR cRI iR cC cCI iC hq⟩
 
 open _root_.CFSG.Certificates in
 open CFSG.EvenSporadicStandard.TwoHS CFSG.EvenSporadicStandard.HSStd in

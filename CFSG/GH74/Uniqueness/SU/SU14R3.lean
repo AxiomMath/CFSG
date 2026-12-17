@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.SU.SU14Rank3
 public import CFSG.GH74.Uniqueness.SU.SU8Main
 public import CFSG.GH74.Uniqueness.SU.SU10Alt
 public import CFSG.GH74.Uniqueness.SU.SU10SL25Cfg
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,10 +65,10 @@ theorem exists_elemAb16_of_twoSz8
     have h1 : ρ g ∈ Eb := hg
     have h2 : ρ (g ^ 2) = 1 := by
       rw [map_pow]
-      exact (SU1.isElemAbelian_iff.mp hEb).2 (ρ g) h1
+      exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEb).2 (ρ g) h1
     have h3 : g ^ 2 ∈ ρ.ker := MonoidHom.mem_ker.mpr h2
     rwa [hker] at h3
-  refine ⟨Eb.comap ρ, SU1.isElemAbelian_iff.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩, hEcard⟩
+  refine ⟨Eb.comap ρ, EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩, hEcard⟩
   · exact hcomm6 P a (hEP ha) b (hEP hb) (hsq a ha) (hsq b hb)
   · exact hsq5 P a (hEP ha) (hsq a ha)
 
@@ -75,7 +76,7 @@ theorem prop211_rank3
     (hKI5 : K.KI5b) (hKI6 : K.KI6) (hP201 : Prop201CStmt) :
     Prop211Rank3Stmt := by
   intro G _ _ S M z h hrank3
-  have hzH : z ∈ centralizer ({z} : Set G) := SU10.mem_centralizer_self z
+  have hzH : z ∈ centralizer ({z} : Set G) := mem_centralizer_self z
   have hHc : ∀ x ∈ centralizer ({z} : Set G), x * z = z * x := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mp hx
   by_cases hHM : centralizer ({z} : Set G) ≤ M
@@ -134,12 +135,12 @@ theorem prop211_rank3
     exfalso
     obtain ⟨E, hE, hE16⟩ := exists_elemAb16_of_twoSz8 hKI5 hSz
     have hEmap : Open.IsElemAbelian 2 (E.map K₁.subtype) := by
-      refine SU1.isElemAbelian_iff.mpr ⟨?_, ?_⟩
+      refine EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr ⟨?_, ?_⟩
       · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-        have hab := (SU1.isElemAbelian_iff.mp hE).1 a ha b hb
+        have hab := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).1 a ha b hb
         rw [← map_mul, ← map_mul, hab]
       · rintro _ ⟨a, ha, rfl⟩
-        have ha2 := (SU1.isElemAbelian_iff.mp hE).2 a ha
+        have ha2 := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 a ha
         rw [← map_pow, ha2, map_one]
     have hcard : Nat.card (E.map K₁.subtype) = 2 ^ 4 := by
       rw [Subgroup.card_map_of_injective K₁.subtype_injective, hE16]

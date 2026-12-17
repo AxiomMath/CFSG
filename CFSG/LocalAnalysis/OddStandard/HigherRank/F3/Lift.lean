@@ -21,7 +21,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Ord
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Std
 public import CFSG.ClassicalInvolution.Q3.Step
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Steinberg.CentralExt.PSL2Multiplier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogSchreierCases
@@ -38,7 +37,6 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
 public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -48,16 +46,10 @@ public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate10025
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8171
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
 
 public section
@@ -73,7 +65,7 @@ theorem classBShape_of_surjective_odd {A B : Type} [Group A] [Group B] [Finite A
   obtain ⟨τ, n, hm, hs⟩ := h
   obtain ⟨eZ⟩ :=
     ComponentClassification.GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective f hf hker
-  exact ⟨τ, n, ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv eZ.symm hm, hs⟩
+  exact ⟨τ, n, Blueprint.LieModel.of_mulEquiv eZ.symm hm, hs⟩
 
 theorem partialCentre_iff_of_surjective_odd {A B : Type} [Group A] [Group B] [Finite A]
     [Finite B] (f : A →* B) (hf : Function.Surjective f) (hker : ¬ 2 ∣ Nat.card f.ker) :
@@ -91,7 +83,7 @@ theorem partialCentre_iff_of_surjective_odd {A B : Type} [Group A] [Group B] [Fi
     Nat.factorization_eq_zero_of_not_dvd hker
   have hZ : ordProj[2] (Nat.card ↥(Open.fusionZStar A)) =
       ordProj[2] (Nat.card ↥(Open.fusionZStar B)) := by
-    rw [hcard, Nat.factorization_mul hk0 hB0, Finsupp.add_apply, hodd, zero_add]
+    rw [hcard, Nat.factorization_mul hk0 hB0, add_apply, hodd, zero_add]
   unfold PartialCentre
   rw [hZ, hM]
 
@@ -192,8 +184,8 @@ theorem not_two_dvd_card_ker_of_full_cover {A B : Type} [Group A] [Group B] [Fin
     Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).toEquiv
   have hcard : Nat.card ↥(center A) = Nat.card f.ker * Nat.card ↥(center B) :=
     card_center_of_central_cover f hf hk hA
-  have hZ : Open.fusionZStar B = center B := fusionZStar_eq_center_of_pPrimeCore_eq_bot hO
-  have h1 := Center47.card_center_dvd_card_griessHopfMultiplier hAq
+  have hZ : Open.fusionZStar B = center B := N36.fusionZStar_eq_center hO
+  have h1 := SmallF3.Omega.l34g_card_center_dvd_hopf hAq
   have : Finite (Open.griessHopfMultiplier (B ⧸ center B)) := by
     have : Group.IsPerfect B := hB.1
     have : Group.IsPerfect (B ⧸ center B) :=
@@ -227,7 +219,7 @@ theorem not_two_dvd_card_ker_of_full_cover {A B : Type} [Group A] [Group B] [Fin
     exact (Nat.pow_le_pow_iff_right (by norm_num : (1 : ℕ) < 2)).mp h
   have hZA : Nat.factorization (Nat.card ↥(center A)) 2 =
       Nat.factorization (Nat.card f.ker) 2 + Nat.factorization (Nat.card ↥(center B)) 2 := by
-    rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply]
+    rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply]
   have hMv : Nat.factorization (Nat.card (Open.griessHopfMultiplier (A ⧸ center A))) 2 =
       Nat.factorization (Nat.card (Open.griessHopfMultiplier (B ⧸ center B))) 2 :=
     congrArg (fun n => Nat.factorization n 2) hM

@@ -26,6 +26,8 @@ public import CFSG.RankThree.GF2n.SupIndepDecomp
 public import CFSG.RankThree.GF2n.Tim79CentC
 public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -125,7 +127,7 @@ private theorem mem_Rgrp_conj_rootDiagUnit
   have hdT : rootDiagUnit Tag.E6 c ∈ torusGroup Tag.E6 Ω :=
     rootDiagUnit_mem_torusGroup c
   have hdG : rootDiagUnit Tag.E6 c ∈ adjointGroup Tag.E6 Ω :=
-    CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' hdT
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hdT
   rw [TwistedDiag.mem_Rgrp]
   constructor
   · exact mul_mem (mul_mem hy hdG) (inv_mem hy)
@@ -247,7 +249,7 @@ theorem ggTwE6FrameFixPpdInput_holds :
   have : CharP Ω 2 := charP_of_injective_algebraMap (algebraMap K Ω).injective 2
   have : IsAlgClosed Ω := IsAlgClosure.isAlgClosed K
   have halg : letI := ZMod.algebra Ω 2; Algebra.IsAlgebraic (ZMod 2) Ω :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite K 2
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   let Cσ := ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)
   let M'σ : Subgroup (MulAut Cσ) := M'
   let Sσ : Subgroup (MulAut Cσ) := S
@@ -442,7 +444,7 @@ theorem ggTwE6FrameFixPpdInput_holds :
     have hrne3 : r ≠ 3 := ne_three_of_orderOf_pow_two he' hordq
     have hcop : Nat.Coprime 3 r :=
       (Nat.coprime_primes Nat.prime_three hr).2 (Ne.symm hrne3)
-    have hxC : x ∈ C := CFSG.StandardType.mem_of_pow_mem_of_coprime hcop hx3C hxrC
+    have hxC : x ∈ C := mem_of_pow_mem_of_pow_mem hcop hx3C hxrC
     obtain ⟨z₀, hz₀C, hz₀x⟩ := Subgroup.mem_map.1 hxC
     have hz₀ord : orderOf z₀ = r := by
       have h := orderOf_injective (baseChangeGL (algebraMap K Ω))

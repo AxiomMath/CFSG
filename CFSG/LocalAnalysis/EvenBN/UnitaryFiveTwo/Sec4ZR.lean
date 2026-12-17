@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4W
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckA1
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -103,7 +104,7 @@ theorem mem_ZR_of_comm_A₁
       rw [← h.centralizer_inf_H_eq]
       exact Subgroup.mem_inf.2 ⟨hc, hcH⟩
     rw [e]
-    exact mul_mem (mem_sup_left ⟨s, hsZ, rfl⟩) (mem_sup_right hct)
+    exact mul_mem (Subgroup.mem_sup_left ⟨s, hsZ, rfl⟩) (Subgroup.mem_sup_right hct)
   · exfalso
     refine not_conj_fld_fix s fun a ha => ?_
     have e := hfix a ha
@@ -142,8 +143,8 @@ theorem conj_of_mem_normalizer_ZR
     (h : d.Hyp) {g : G}
     (hg : g ∈ normalizer (d.ZR : Set G)) :
     g⁻¹ * d.t * g * d.t ∈ d.ZX₄ ∧ g * d.z = d.z * g := by
-  have htZ : d.t ∈ d.ZR := mem_sup_right (mem_zpowers _)
-  have hzZ : d.z ∈ d.ZR := mem_sup_left z_mem_ZX₄
+  have htZ : d.t ∈ d.ZR := Subgroup.mem_sup_right (mem_zpowers _)
+  have hzZ : d.z ∈ d.ZR := Subgroup.mem_sup_left z_mem_ZX₄
   refine ⟨?_, ?_⟩
   · have hm : g⁻¹ * d.t * g⁻¹⁻¹ ∈ d.ZR := (mem_normalizer_iff.1 (inv_mem hg) _).1 htZ
     rw [inv_inv] at hm
@@ -185,12 +186,12 @@ theorem mem_normalizer_ZR_of_comm_z (_h : d.Hyp) {x : G} (hxH : x ∈ d.H)
       · exact one_mem _
       · change x * d.z * x⁻¹ ∈ d.ZR
         rw [hx, mul_inv_cancel_right]
-        exact mem_sup_left z_mem_ZX₄
+        exact Subgroup.mem_sup_left z_mem_ZX₄
     · rw [zpowers_le]
       change x * d.t * x⁻¹ ∈ d.ZR
       rw [show x * d.t = d.t * x from mem_centralizer_singleton_iff.1 hxH,
         mul_inv_cancel_right]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
   exact mem_normalizer_fintype fun y hy => hle hy
 
 theorem mem_normalizer_ZR_of_mem_W
@@ -203,14 +204,14 @@ theorem mem_normalizer_ZR_of_mem_W
       · exact one_mem _
       · change w * d.z * w⁻¹ ∈ d.ZR
         rw [h.W_comm_z hw, mul_inv_cancel_right]
-        exact mem_sup_left z_mem_ZX₄
+        exact Subgroup.mem_sup_left z_mem_ZX₄
     · rw [zpowers_le]
       change w * d.t * w⁻¹ ∈ d.ZR
       have hc := h.W_crossed_mem_ZX₄ (inv_mem hw)
       rw [inv_inv] at hc
       rw [show w * d.t * w⁻¹ = (w * d.t * w⁻¹ * d.t) * d.t by
         rw [mul_assoc _ d.t d.t, h.t_mul_t, mul_one]]
-      exact mul_mem (mem_sup_left hc) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (mem_zpowers _))
   exact mem_normalizer_fintype fun y hy => hle hy
 
 theorem exists_eq_mul_of_mem_normalizer_ZR
@@ -300,7 +301,7 @@ theorem mem_withT_W_of_comm_A₁
       rw [this]
       exact mul_mem (inv_mem hzW) hw
   rw [show b * e * w = (b * (e * w * e⁻¹)) * e by group]
-  exact mul_mem (mem_sup_left (mul_mem hbW hwt)) (mem_sup_right he)
+  exact mul_mem (Subgroup.mem_sup_left (mul_mem hbW hwt)) (Subgroup.mem_sup_right he)
 
 theorem withT_W_le_normalizer_ZR
     (h : d.Hyp) :

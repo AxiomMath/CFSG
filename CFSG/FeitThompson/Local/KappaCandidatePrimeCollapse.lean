@@ -18,6 +18,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements
 
 namespace CFSG.FeitThompson.Proofs
 

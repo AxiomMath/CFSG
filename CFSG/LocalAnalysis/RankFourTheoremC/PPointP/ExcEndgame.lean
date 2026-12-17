@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.Exclusion
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.ExcLines
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.ExcBurnside
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,12 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankFourTheoremC Subgroup
 namespace ExcEndgame
 
 variable {G : Type} [Group G] {p : ℕ}
-
-theorem elemAbelian_comm {E : Subgroup G} (h : IsElemAbelian p E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm h ha hb
-
-theorem elemAbelian_mono {B E : Subgroup G} (hBE : B ≤ E) (h : IsElemAbelian p E) :
-    IsElemAbelian p B := CFSG.Open.IsElemAbelian.mono h hBE
 
 theorem elemAbelian_closure {S : Set G} (hc : ∀ x ∈ S, ∀ y ∈ S, Commute x y)
     (hp : ∀ x ∈ S, x ^ p = 1) : IsElemAbelian p (Subgroup.closure S) := by
@@ -38,21 +33,6 @@ theorem elemAbelian_closure {S : Set G} (hc : ∀ x ∈ S, ∀ y ∈ S, Commute 
 
 variable [Finite G]
 
-theorem mem_normalizer_of_conj_mem {D : Subgroup G} {g : G}
-    (h : ∀ d ∈ D, g * d * g⁻¹ ∈ D) : g ∈ normalizer (D : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  refine ⟨fun hd => h d hd, fun hd => ?_⟩
-  have hf : Function.Injective (fun e : D => (⟨g * e * g⁻¹, h e e.2⟩ : D)) := fun a b hab => by
-    apply Subtype.ext
-    have := congrArg Subtype.val hab
-    simpa using this
-  obtain ⟨e, he⟩ := Finite.injective_iff_surjective.mp hf ⟨g * d * g⁻¹, hd⟩
-  have h1 : g * (e : G) * g⁻¹ = g * d * g⁻¹ := congrArg Subtype.val he
-  have h2 : (e : G) = d := by simpa using h1
-  rw [← h2]
-  exact e.2
-
 theorem exists_mem_normalizer_not_mem [Fact p.Prime] {P H : Subgroup G}
     (hP : IsPGroup p P) (hHP : H ≤ P) (hne : H ≠ P) :
     ∃ w ∈ P, w ∈ normalizer (H : Set G) ∧ w ∉ H := by
@@ -61,7 +41,7 @@ theorem exists_mem_normalizer_not_mem [Fact p.Prime] {P H : Subgroup G}
     refine lt_top_iff_ne_top.mpr fun h => hne ?_
     exact le_antisymm hHP (Subgroup.subgroupOf_eq_top.mp h)
   have h := Group.normalizerCondition_of_isNilpotent (H.subgroupOf P) hlt
-  obtain ⟨_, w, hw, hwn⟩ := (IsConcreteLE.lt_iff_le_and_exists).mp h
+  obtain ⟨_, w, hw, hwn⟩ := (lt_iff_le_and_exists_mem_notMem).mp h
   refine ⟨w, w.2, ?_, hwn⟩
   have h1 : w ∈ (normalizer (H : Set G)).subgroupOf P := by
     rw [Subgroup.subgroupOf_normalizer_eq hHP]
@@ -245,7 +225,7 @@ theorem pGroupEndgame : PGroupEndgame := by
     have hN1p : IsPGroup p N1 := hP.to_le hN1P
     have hQN1 : Q ≤ N1 := by
       intro q hq
-      refine ⟨hq.1, mem_normalizer_of_conj_mem fun e he => ?_⟩
+      refine ⟨hq.1, mem_normalizer_of_forall_conj_mem fun e he => ?_⟩
       rw [he.2.1 q hq, mul_inv_cancel_right]
       exact he
     have hEN1 : E ≤ N1 := hEQ.trans hQN1
@@ -292,9 +272,9 @@ theorem pGroupEndgame : PGroupEndgame := by
       obtain ⟨D, hDc, hxD, hDinv⟩ := exists_invariant_plane hEcard (φ g) hxo hax hα hlt
       refine hnoplane (D.map E.subtype) ((Subgroup.map_subtype_le D).trans hEQ) ?_ ?_
         ⟨⟨x, hxE⟩, hxD, rfl⟩ g (hN1P g.2) (fun i => ?_) hgx
-      · exact elemAbelian_mono (Subgroup.map_subtype_le D) hEe
+      · exact GLTheoremB.MovingAround.l119_isElemAbelian_of_le (Subgroup.map_subtype_le D) hEe
       · rw [Subgroup.card_map_of_injective E.subtype_injective, hDc]
-      · refine pow_mem (mem_normalizer_of_conj_mem fun d hd => ?_) i
+      · refine pow_mem (mem_normalizer_of_forall_conj_mem fun d hd => ?_) i
         obtain ⟨d', hd', rfl⟩ := hd
         refine ⟨φ g d', hDinv d' hd', ?_⟩
         simp [hφ]
@@ -323,10 +303,10 @@ theorem pGroupEndgame : PGroupEndgame := by
       have hcl : IsElemAbelian p (Subgroup.closure ((B : Set G) ∪ E)) := by
         refine elemAbelian_closure (fun u hu v hv => ?_) fun u hu => ?_
         · rcases hu with hu | hu <;> rcases hv with hv | hv
-          · exact elemAbelian_comm hBe hu hv
+          · exact RankThreeUC.S15.tiPair_comm hBe hu hv
           · exact hv.2.1 u (hBQ hu)
           · exact (hu.2.1 v (hBQ hv)).symm
-          · exact elemAbelian_comm hEe hu hv
+          · exact RankThreeUC.S15.tiPair_comm hEe hu hv
         · rcases hu with hu | hu
           · exact hBe.2 u hu
           · exact hEe.2 u hu
@@ -353,14 +333,14 @@ theorem pGroupEndgame : PGroupEndgame := by
           exact this
         calc g * x = (g * x * g⁻¹) * g := by group
           _ = x * g := by rw [h2]
-      have hAQE : A' ⊓ Q ≤ E := hS _ inf_le_right (elemAbelian_mono inf_le_left hA'e)
+      have hAQE : A' ⊓ Q ≤ E := hS _ inf_le_right (GLTheoremB.MovingAround.l119_isElemAbelian_of_le inf_le_left hA'e)
       have hcardAQ : Nat.card (A' ⊓ Q : Subgroup G) ≤ p := by
         rw [← hfix g' hg1]
         refine Nat.card_le_card_of_injective (fun a => ⟨⟨a, hAQE a.2⟩, ?_⟩) fun a b h => ?_
         · apply Subtype.ext
           rw [hφ]
           show g * a * g⁻¹ = a
-          rw [elemAbelian_comm hA'e hgA a.2.1, mul_inv_cancel_right]
+          rw [RankThreeUC.S15.tiPair_comm hA'e hgA a.2.1, mul_inv_cancel_right]
         · exact Subtype.ext (congrArg (fun z : {e : E // φ g' e = e} => ((z.1 : E) : G)) h)
       have hrel : Q.relIndex A' ≤ Q.relIndex N1 :=
         Subgroup.relIndex_le_of_le_right hA'N (by
@@ -388,7 +368,7 @@ theorem pGroupEndgame : PGroupEndgame := by
       by_contra hne
       obtain ⟨z, hzP, hzN, hzN1⟩ := exists_mem_normalizer_not_mem hP hN1P hne
       apply hzN1
-      refine ⟨hzP, mem_normalizer_of_conj_mem fun e he => ?_⟩
+      refine ⟨hzP, mem_normalizer_of_forall_conj_mem fun e he => ?_⟩
       set E' : Subgroup G := E.map (MulAut.conj z).toMonoidHom with hE'
       have hE'N1 : E' ≤ N1 := by
         rintro _ ⟨e', he', rfl⟩

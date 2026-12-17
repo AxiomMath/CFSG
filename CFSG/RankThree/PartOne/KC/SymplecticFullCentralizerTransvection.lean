@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerSemi
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneDefs
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicFixed
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -222,25 +223,6 @@ theorem line_scalar_of_fixedFactor [NeZero r] (A : gsp r K) (σ : K ≃+* K) {x 
         exact ⟨c, hc⟩)
   exact ⟨l, hl, sq_eq_multiplier_of_scalar rfl hW hne hl⟩
 
-theorem ringEquiv_eq_refl_of_card_two (hK : Nat.card K = 2) (σ : K ≃+* K) :
-    σ = RingEquiv.refl K := by
-  classical
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  have h01 : ∀ c : K, c = 0 ∨ c = 1 := by
-    intro c
-    by_contra hcon
-    push Not at hcon
-    have h3 : ({0, 1, c} : Finset K).card = 3 :=
-      Finset.card_eq_three.mpr ⟨0, 1, c, zero_ne_one, hcon.1.symm, hcon.2.symm, rfl⟩
-    have := Finset.card_le_univ ({0, 1, c} : Finset K)
-    omega
-  refine RingEquiv.ext fun c => ?_
-  rcases h01 c with rfl | rfl
-  · simp
-  · simp
-
 @[expose] def spanMoving (U : Submodule K (Fin r ⊕ Fin r → K)) : Subgroup (StatedSp r K) where
   carrier := {g | ∀ y, spEnd g y - y ∈ U}
   one_mem' := fun y => by simp [spEnd_one]
@@ -402,3 +384,199 @@ theorem line_scalar_of_derived [NeZero r] (hK : Nat.card K = 2) (A : gsp r K) (�
 end Lines
 
 end CFSG.RankThree.PartOne.KCSpFull
+
+end
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spTransvection_zero (t : K) : spTransvection (0 : Fin r ⊕ Fin r → K) t = 1 := by
+  apply spLin_injective
+  rw [map_one]
+  refine Units.ext (LinearMap.ext fun y => ?_)
+  change spEnd (spTransvection 0 t) y = y
+  rw [spEnd_spTransvection]
+  simp
+
+end CFSG.RankThree.PartOne.CTP
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spTransvection_smul (c : K) (v : Fin r ⊕ Fin r → K) (t : K) :
+    spTransvection (c • v) t = spTransvection v (c * c * t) := by
+  apply spLin_injective
+  refine Units.ext (LinearMap.ext fun y => ?_)
+  change spEnd (spTransvection (c • v) t) y = spEnd (spTransvection v (c * c * t)) y
+  rw [spEnd_spTransvection, spEnd_spTransvection, map_smul, smul_smul]
+  congr 2
+  simp only [smul_eq_mul]
+  ring
+
+end CFSG.RankThree.PartOne.CTP
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalGroups.Alternating
+open CFSG.LocalAnalysis.ComponentInitial
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spEnd_spEnd_inv (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
+    spEnd g (spEnd g⁻¹ y) = y := by
+  rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self]
+
+end CFSG.RankThree.PartOne.CTP
+
+namespace CFSG.LieType.SeitzGeneration
+open CFSG.RankThree.Classical
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.PartOne.CTP
+open CFSG.Assembly.LowTwoRank
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.SpF2.spEnd_inv_apply_spEnd (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
+    spEnd g⁻¹ (spEnd g y) = y := by
+  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
+
+end CFSG.LieType.SeitzGeneration
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+variable {k : ℕ} {F : Type} [Field F]
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.spUCited_spEnd_injective (g : StatedSp k F) : Function.Injective (spEnd g) := by
+  intro x y h
+  have h1 := congrArg (spEnd g⁻¹) h
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+    one_apply_eq_self, one_apply_eq_self] at h1
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81.SpSeitz
+open Subgroup
+open CFSG.Open
+open CFSG.RankThree.Classical
+open CFSG.RankThree.PartOne.KCSpFull
+variable {K : Type} [Field K]
+
+public theorem spEnd_inv_apply (g : StatedSp 2 K) (w : Fin 2 ⊕ Fin 2 → K) :
+    spEnd g⁻¹ (spEnd g w) = w := by
+  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
+
+end CFSG.LocalAnalysis.WeakClosure81.SpSeitz
+
+namespace CFSG.LocalAnalysis.WeakClosure81.SpSeitz
+open Subgroup
+open CFSG.Open
+open CFSG.RankThree.Classical
+open CFSG.RankThree.PartOne.KCSpFull
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.borel86_spn_spTransvection_param_zero (v : Fin r ⊕ Fin r → K) : spTransvection v (0 : K) = 1 := by
+  apply spLin_injective
+  rw [map_one]
+  refine Units.ext (LinearMap.ext fun y => ?_)
+  change spEnd (spTransvection v 0) y = y
+  rw [spEnd_spTransvection, zero_mul, zero_smul, add_zero]
+
+end CFSG.LocalAnalysis.WeakClosure81.SpSeitz
+
+namespace CFSG.LocalAnalysis.WeakClosure81.SpSeitz
+open Subgroup
+open CFSG.Open
+open CFSG.RankThree.Classical
+open CFSG.RankThree.PartOne.KCSpFull
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spTransvection_mul_same (v : Fin r ⊕ Fin r → K) (s t : K) :
+    spTransvection v s * spTransvection v t = spTransvection v (s + t) := by
+  apply spLin_injective
+  rw [map_mul]
+  refine Units.ext (LinearMap.ext fun y => ?_)
+  change spEnd (spTransvection v s) (spEnd (spTransvection v t) y) =
+    spEnd (spTransvection v (s + t)) y
+  simp only [spEnd_spTransvection, map_add, map_smul, spForm_isAlt.self_eq_zero,
+    mul_zero, zero_smul, add_zero]
+  module
+
+end CFSG.LocalAnalysis.WeakClosure81.SpSeitz
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+open CFSG.Open
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spEnd_spTransvection_pow (u : Fin r ⊕ Fin r → K) (t : K) (n : ℕ) (y : Fin r ⊕ Fin r → K) :
+    spEnd (spTransvection u t ^ n) y = y + ((n : K) * t * spForm r K y u) • u := by
+  induction n generalizing y with
+  | zero => simp [spEnd_one]
+  | succ n ih =>
+    rw [pow_succ, spEnd_mul, mul_apply_eq_comp, ih, spEnd_spTransvection, map_add, map_smul,
+      LinearMap.add_apply, LinearMap.smul_apply, spForm_isAlt u, smul_eq_mul, mul_zero, add_zero]
+    push_cast
+    module
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+
+namespace CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
+open CFSG.ComponentClassification.OuterAutomorphisms (inner)
+open CFSG.ClassicalInvolution.Models.SymplecticPairs (gram)
+open scoped Matrix
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.RootPair.exists_spEnd_eq' {u v : Fin r ⊕ Fin r → K} (hu : u ≠ 0) (hv : v ≠ 0) :
+    ∃ s : StatedSp r K, spEnd s u = v := by
+  obtain ⟨l, -, hl⟩ :=
+    (CFSG.ClassicalGroups.Alternating.alternating_transvection_vector_transitivity
+      (spForm_isAlt (r := r) (K := K)) spForm_nondegenerate).1 u v hu hv
+  refine ⟨(l.map fun p => spTransvection p.1 p.2).prod, ?_⟩
+  have hlin : spLin r K (l.map fun p => spTransvection p.1 p.2).prod =
+      (l.map fun p => CFSG.ClassicalGroups.Alternating.symplecticTransvection (spForm r K)
+        spForm_isAlt p.1 p.2).prod := by
+    rw [map_list_prod, List.map_map]
+    congr 1
+    refine List.map_congr_left fun p _ => ?_
+    exact spLin_spTransvection p.1 p.2
+  change ((spLin r K (l.map fun p => spTransvection p.1 p.2).prod :
+    LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) : Module.End K (Fin r ⊕ Fin r → K)) u = v
+  rw [hlin]
+  exact hl
+
+end CFSG.RankThree.PartOne.KCSpFull
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalGroups.Alternating
+open CFSG.LocalAnalysis.ComponentInitial
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spTransvection_conj (g : StatedSp r K) (v : Fin r ⊕ Fin r → K) (t : K) :
+    g * spTransvection v t * g⁻¹ = spTransvection (spEnd g v) t := by
+  apply spLin_injective
+  rw [map_mul, map_mul]
+  refine Units.ext (LinearMap.ext fun y => ?_)
+  simp only [Units.val_mul, mul_apply_eq_comp]
+  change spEnd g (spEnd (spTransvection v t) (spEnd g⁻¹ y)) =
+    spEnd (spTransvection (spEnd g v) t) y
+  rw [spEnd_spTransvection, spEnd_spTransvection, map_add, map_smul, spEnd_spEnd_inv]
+  congr 3
+  conv_rhs => rw [← spEnd_spEnd_inv g y]
+  exact (spEnd_isometry g _ v).symm
+
+end CFSG.RankThree.PartOne.CTP

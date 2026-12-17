@@ -2,7 +2,8 @@ module
 
 public import CFSG.Monster.B.Dyadic.Data
 public import CFSG.Open.LocalVocabulary
-public import Certificates.Certificate3101
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.BabyMonster.Facts3101
 
 public section
 
@@ -11,34 +12,19 @@ namespace CFSG.Monster.B.Dyadic
 open CFSG.Monster.B.Dyadic.Native CFSG.Monster.B.Binary.Native
 open scoped Matrix
 
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  generalize a = b
-  revert b
-  decide
-
-theorem vec_add_self {n : ℕ} (z : Fin n → ZMod 2) : z + z = 0 :=
-  funext fun i => zmod2_add_self (z i)
-
-theorem list_sum_range' (f : ℕ → ℕ) : ∀ n, ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => rfl
-  | n + 1 => by rw [List.sum_range_succ, Finset.sum_range_succ, list_sum_range' f n]
-
-theorem fvec_fixed (g : Fin 26) : fvec ᵥ* Cmat g = fvec :=
-  Certificates.certificate3101.1 g
-
 theorem fixed_vectors
     (y : Fin 4371 → ZMod 2) :
     (∀ g : Fin 26, y ᵥ* Cmat g = y) ↔ y = 0 ∨ y = fvec := by
   constructor
-  · exact Certificates.certificate3101.2.1 y
+  · exact CertificateChecks.KernelBM.Fix.fact3101_of.2.1 y
   · rintro (rfl | rfl) g
     · exact Matrix.zero_vecMul _
-    · exact fvec_fixed g
+    · exact CertificateChecks.KernelBM.Fix.fvec_fixed g
 
 theorem fixed_covectors (x : Fin 4371 → ZMod 2) :
     (∀ g : Fin 26, Cmat g *ᵥ x = x) ↔ x = 0 := by
   constructor
-  · exact Certificates.certificate3101.2.2.1 x
+  · exact CertificateChecks.KernelBM.Fix.fact3101_of.2.2.1 x
   · rintro rfl g
     exact Matrix.mulVec_zero _
 
@@ -50,10 +36,10 @@ theorem quotient_action (g : Fin 26)
     Pmap (y ᵥ* Cmat g) = Pmap y ᵥ* Qmat g := by
   set z : Fin 4371 → ZMod 2 := y + y pIdx • fvec with hz
   have hzp : z pIdx = 0 := by
-    rw [hz, Pi.add_apply, Pi.smul_apply, fvec_p, smul_eq_mul, mul_one, zmod2_add_self]
+    rw [hz, Pi.add_apply, Pi.smul_apply, fvec_p, smul_eq_mul, mul_one, two_add_self]
   have hPz : ∀ k : Fin 4370, Pmap y k = z (pIdx.succAbove k) := fun k => rfl
   have hzC : z ᵥ* Cmat g = y ᵥ* Cmat g + y pIdx • fvec := by
-    rw [hz, Matrix.add_vecMul, Matrix.smul_vecMul, fvec_fixed]
+    rw [hz, Matrix.add_vecMul, Matrix.smul_vecMul, CertificateChecks.KernelBM.Fix.fvec_fixed]
   have lhs : Pmap (y ᵥ* Cmat g) = Pmap (z ᵥ* Cmat g) := by
     rw [hzC, map_add, map_smul, Pmap_fvec, smul_zero, add_zero]
   have hrow : Pmap (z ᵥ* Cmat g) = ∑ i, z i • Pmap (fun j => Cmat g i j) := by
@@ -66,14 +52,14 @@ theorem quotient_action (g : Fin 26)
   rw [Pi.smul_apply, smul_eq_mul, Qmat_apply, hPz]
 
 theorem rank_Q0 : (Qmat 0 - 1).rank = 1860 :=
-  Certificates.certificate3101.2.2.2.1
+  CertificateChecks.KernelBM.Fix.fact3101_of.2.2.2.1
 
 theorem rank_Q25 : (Qmat 25 - 1).rank = 2862 :=
-  Certificates.certificate3101.2.2.2.2.1
+  CertificateChecks.KernelBM.Fix.fact3101_of.2.2.2.2.1
 
 theorem orders_facts :
     Qmat 0 * Qmat 0 = 1 ∧ Qmat 25 * Qmat 25 * Qmat 25 = 1 :=
-  Certificates.certificate3101.2.2.2.2.2
+  CertificateChecks.KernelBM.Fix.fact3101_of.2.2.2.2.2
 
 theorem Q0_sq : Qmat 0 * Qmat 0 = 1 := orders_facts.1
 

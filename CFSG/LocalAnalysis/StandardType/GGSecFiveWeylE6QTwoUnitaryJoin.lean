@@ -269,7 +269,7 @@ theorem GGSecFiveRouteCfg.exists_sup_eq_of_twA5
       have hKle : ggAutomizer K Bs ≤ ⨆ K' ∈ 𝒦, ggAutomizer K' Bs :=
         le_iSup₂_of_le K hK le_rfl
       exact sup_le le_sup_left (le_sup_of_le_right hKle)
-    have hres := E6QTwo.eq_or_forall_apply_eq_of_le hBs hNT hcard card_coxeterE6_group hW
+    have hres := E6QTwo.eq_or_forall_apply_eq_of_le hBs hNT hcard OrthF3.ct_od2_card_coxeterE6 hW
       hAind hb hALle hfixAL h720 le_sup_left hHle
     rcases hres with hEq | hFor
     · exact absurd hEq (hne K hK)
@@ -279,7 +279,7 @@ theorem GGSecFiveRouteCfg.exists_sup_eq_of_twA5
     rw [ggAutomizerJoin]
     exact sup_le hALP (iSup₂_le hKP)
   obtain ⟨ψ, hψA, hψb, hψb'⟩ :=
-    E6QTwo.exists_mem_apply_ne_of_le hBs hNT hcard card_coxeterE6_group hW hAind hb hALle
+    E6QTwo.exists_mem_apply_ne_of_le hBs hNT hcard OrthF3.ct_od2_card_coxeterE6 hW hAind hb hALle
       hfixAL h720
   have hmem : ψ b = b ∨ ψ b = b⁻¹ := hAjoin hψA
   exact hmem.elim hψb hψb'

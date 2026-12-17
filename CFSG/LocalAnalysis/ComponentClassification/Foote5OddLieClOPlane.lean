@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplitCore
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -202,7 +204,7 @@ theorem ClO.commute_of_plane [Finite K] (h2 : (2 : K) ≠ 0) (hker : OKer (oQ (d
         w j₀ * (R : Matrix (Fin d) (Fin d) K) j₀ j₁ =
           -(w j₁ * (R : Matrix (Fin d) (Fin d) K) j₁ j₀) := by
     intro y hy R hR hRJ hyR
-    have hodd := ClSp.odd_orderOf_of_mem hRodd hy
+    have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd hy
     obtain ⟨-, c, hc⟩ := hker _ (by
       rw [map_pow, ← hyR]
       exact pow_orderOf_eq_one y : oκ _ (linPair R hR ^ orderOf y) = 1)

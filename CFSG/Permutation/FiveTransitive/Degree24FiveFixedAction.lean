@@ -108,7 +108,7 @@ theorem sylow_five_fixedPoints_card_eq_nine_or_fourteen
       rw [hzEqP] at hzFix
       exact hzFix
   have hsupport :
-      g.support.card = 10 ∨ g.support.card = 15 := by
+      g.supportFinset.card = 10 ∨ g.supportFinset.card = 15 := by
     simpa only [H, uP, g] using
       order_five_mem_five_stabilizer_support_eq_ten_or_fifteen
         X P hcard h5 hnotAlt s hs (u : H) huH

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21Gl
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21AutFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19MinStep7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,30 +19,6 @@ open CFSG.Open CFSG.Quasithin
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_of_odd_orderOf_of_mem_sup {K S : Subgroup G} (hS : IsPGroup 2 ↥S)
-    (hSK : S ≤ Subgroup.normalizer (K : Set G)) {e : G} (he : e ∈ K ⊔ S)
-    (hodd : Odd (orderOf e)) : e ∈ K := by
-  obtain ⟨k, hk, s, hs, rfl⟩ := mem_sup_of_le_normalizer hSK he
-  obtain ⟨j, hj⟩ := hS ⟨s, hs⟩
-  have hs1 : s ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  obtain ⟨k', hk', hpow⟩ := pow_mul_mem_mul_pow hSK hk hs (2 ^ j)
-  rw [hs1, mul_one] at hpow
-  set r := orderOf (k * s) with hr
-  by_cases hr1 : r = 1
-  · have : k * s = 1 := orderOf_eq_one_iff.mp hr1
-    rw [this]
-    exact K.one_mem
-  · have hr1' : 1 < r := by
-      have : r ≠ 0 := (orderOf_pos _).ne'
-      omega
-    have hcop : Nat.Coprime (2 ^ j) r :=
-      Nat.Coprime.pow_left j (Nat.coprime_two_left.mpr hodd)
-    obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hr1'
-    have h1 : (k * s) ^ (2 ^ j * m) = k * s := by
-      rw [← pow_mod_orderOf, hm, pow_one]
-    rw [← h1, pow_mul, hpow]
-    exact K.pow_mem hk' m
 
 end Generic
 
@@ -56,14 +35,14 @@ theorem Lv2520.centralizer_t_le_normalizer_Kx (h : Lv2520 N t zK) (hp : CaseCPar
   intro g hg
   have hgM : g ∈ N.Mplus := h.centralizer_t_le_Mplus hcomm hp hg
   have h1 : CFSG.conjugate N.K g = N.K :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (h.centralizer_t_le_normalizer hg)
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (h.centralizer_t_le_normalizer hg)
   rcases h.conj_Kx_eq hcomm hgM with h2 | h2
   · exfalso
     apply hne
     have h3 : CFSG.conjugate (CFSG.conjugate N.K N.x) g = CFSG.conjugate N.K g := by
       rw [h2, h1]
     exact BenderBranch.conjugate_inj.mp h3
-  · exact BenderBranch.conjugate_eq_iff_mem_normalizer.mp h2
+  · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h2
 
 @[expose] def Notation25.Yc (N : Notation25 hs) : Subgroup G :=
   Subgroup.centralizer (N.Kplus : Set G)
@@ -104,7 +83,7 @@ theorem Lv2520.Yc_inf_S (h : Lv2520 N t zK) : N.Yc ⊓ N.S = ⊥ := by
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
     have hk' : N.x⁻¹ * k * N.x ∈ CFSG.conjugate N.K N.x := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : N.x * (N.x⁻¹ * k * N.x) * N.x⁻¹ = k := by group
       rw [this]; exact hk
     have h1 := Notation25.mem_Yc.mp hsY _ (Subgroup.mem_sup_right hk')
@@ -283,7 +262,7 @@ theorem Lv2520.odd_mem_K
     (hL2p : IsL2pType ↥N.K) (hne : CFSG.conjugate N.K N.x ≠ N.K)
     (hcomm : ∀ k ∈ N.K, ∀ k' ∈ CFSG.conjugate N.K N.x, k * k' = k' * k) {e : G}
     (he : e ∈ Subgroup.centralizer ({t} : Set G)) (hodd : Odd (orderOf e)) : e ∈ N.K :=
-  mem_of_odd_orderOf_of_mem_sup N.tuple.sylow.isPGroup h.S_le_normalizer
+  odd_mem_of_mem_sup_normalizer N.tuple.sylow.isPGroup h.S_le_normalizer
     (by rw [← h.centralizer_t_eq hAF hp hL2p hne hcomm]; exact he) hodd
 
 theorem Lv2520.simple_le_K
@@ -318,7 +297,7 @@ theorem Lv2520.simple_le_K
     have hL2 : IsPGroup 2 ↥L := by
       intro ℓ
       have hℓ : (ℓ : G) ∈ N.K ⊔ N.S := by rw [← hGt]; exact hL ℓ.2
-      obtain ⟨k, hk, s, hs, hks⟩ := mem_sup_of_le_normalizer h.S_le_normalizer hℓ
+      obtain ⟨k, hk, s, hs, hks⟩ := exists_mul_of_sup h.S_le_normalizer hℓ
       obtain ⟨j, hj⟩ := N.tuple.sylow.isPGroup ⟨s, hs⟩
       have hs1 : s ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
       obtain ⟨k', hk', hpow⟩ := pow_mul_mem_mul_pow h.S_le_normalizer hk hs (2 ^ j)

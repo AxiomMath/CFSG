@@ -12,8 +12,11 @@ import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -111,10 +114,6 @@ theorem ggAKFL_card_of_uFourTwo {X : Type} [Group X] (h : LieModel X .PSU 4 2 1)
     Nat.card X = 25920 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_four_two (h.statedClassicalModel (by decide))
 
-theorem ggAKFL_card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 end Arith
 
 section PSL
@@ -130,7 +129,7 @@ theorem ggAKFL_card_of_isComponentOf_PSL {G : Type} [Group G] [Finite G] {n f : 
   obtain ⟨⟨hadm, hrk⟩, ⟨hrange, hker⟩, -, -⟩ := hpres
   obtain ⟨-, hf, hn, -⟩ := hadm
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [← hrange, ← ggCentralizer_zpowers_eq] at hC
+  rw [← hrange, ← centralizer_zpowers'] at hC
   obtain ⟨A, hA⟩ : ∃ A : GL (Fin (m + 1)) (GaloisField 2 f),
       (y⁻¹, A) ∈ LinFusion.ggInducedPairs ψ :=
     LinFusion.exists_mem_ggInducedPairs (y := y⁻¹) hrk ψ hker (by rwa [inv_inv])
@@ -146,7 +145,7 @@ theorem ggAKFL_card_of_isComponentOf_PSL {G : Type} [Group G] [Finite G] {n f : 
     exact ⟨A⁻¹ ^ k, e ▸ h⟩
   have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   obtain ⟨d, D, _, _, hd, hD2, hFD, ⟨e⟩⟩ := ggAKFT_exists_psl_of_isComponentOf_sl
-    (F := GaloisField 2 f) hker hp hp2 (ggIsPGroup_zpowers_of_pow_eq_one hy) hEA hC
+    (F := GaloisField 2 f) hker hp hp2 (isPGroup_zpowers_four hy) hEA hC
   obtain ⟨a, ha⟩ : ∃ a : ℕ, Nat.card D = 2 ^ a := by
     have : Fintype D := Fintype.ofFinite D
     obtain ⟨k, -, hk⟩ := FiniteField.card D 2
@@ -178,7 +177,7 @@ theorem ggAKFL_not_excThree_PSL {G : Type} [Group G] [Finite G] {n f : ℕ}
   · exact ggAKFL_ordSL_ne_uFourTwo hd ha (hcard.symm.trans (ggAKFL_card_of_uFourTwo hU))
   · obtain ⟨e⟩ := he
     exact ggAKFL_ordSL_ne_altSix hd ha (hcard.symm.trans
-      ((Nat.card_congr e.toEquiv).trans ggAKFL_card_alternatingGroup_six))
+      ((Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six))
   · exact ggAKFL_ordSL_ne_dFourTwo hd ha (hcard.symm.trans (ggAKFT_card_of_dFourTwo hD4))
 
 end PSL

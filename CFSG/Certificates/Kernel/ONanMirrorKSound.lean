@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.ONanMirrorK
 public import CFSG.Certificates.Kernel.ONanB2KSound
 public import CFSG.LocalAnalysis.OddStandard.ONanB2MirrorFacts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -10,34 +12,34 @@ namespace CFSG.OddStandard.ONanRec.MirK
 
 open CFSG.OddStandard.ONanRec.CM CFSG.OddStandard.ONanRec.CMK CFSG.OddStandard.ONanRec.B2K
 
-theorem lt12_s1W : ∀ c ∈ s1W, c < 12 := lt12_append (lt12_append lt12_r1W lt12_r2W) lt12_r2W
+theorem lt12_s1W : ∀ c ∈ s1W, c < 12 := msg_lt_app (msg_lt_app lt12_r1W lt12_r2W) lt12_r2W
 
-theorem lt12_s2W : ∀ c ∈ s2W, c < 12 := lt12_append lt12_r1W lt12_r2W
+theorem lt12_s2W : ∀ c ∈ s2W, c < 12 := msg_lt_app lt12_r1W lt12_r2W
 
-theorem lt12_x5W : ∀ c ∈ x5W, c < 12 := lt12_append (lt12_append lt12_yW lt12_bW) lt12_cW
+theorem lt12_x5W : ∀ c ∈ x5W, c < 12 := msg_lt_app (msg_lt_app lt12_yW lt12_bW) lt12_cW
 
 theorem mirrorFactsP_of (H : Hyp) (h : mSmallK = true) : MirrorFactsP := by
   have hl := cmLettersOK_of H.letters
   simp only [mSmallK, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hy, hc1⟩, hc2⟩, hyz⟩, hyd⟩, h5⟩, h5n⟩, hgz⟩, hgd⟩, -⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have e := eqB_eq H (lt12_append lt12_yW lt12_yW) lt12_aW hy
+  · have e := eqB_eq H (msg_lt_app lt12_yW lt12_yW) lt12_aW hy
     rw [wordPerm_append] at e
     exact e
-  · have e := eqB_eq H (lt12_append (lt12_append (lt12_append lt12_yW lt12_s1W)
+  · have e := eqB_eq H (msg_lt_app (msg_lt_app (msg_lt_app lt12_yW lt12_s1W)
       (invWord_lt lt12_yW)) (invWord_lt lt12_s1W)) lt12_r1W hc1
     rw [wordPerm_append, wordPerm_append, wordPerm_append, wordPerm_inv hl lt12_yW,
       wordPerm_inv hl lt12_s1W, s1W, wordPerm_append, wordPerm_append] at e
     exact e
-  · have e := eqB_eq H (lt12_append (lt12_append (lt12_append lt12_yW lt12_s2W)
+  · have e := eqB_eq H (msg_lt_app (msg_lt_app (msg_lt_app lt12_yW lt12_s2W)
       (invWord_lt lt12_yW)) (invWord_lt lt12_s2W)) lt12_r2W hc2
     rw [wordPerm_append, wordPerm_append, wordPerm_append, wordPerm_inv hl lt12_yW,
       wordPerm_inv hl lt12_s2W, s2W, wordPerm_append] at e
     exact e
-  · have e := eqB_eq H (lt12_append lt12_yW lt12_zW) (lt12_append lt12_zW lt12_yW) hyz
+  · have e := eqB_eq H (msg_lt_app lt12_yW lt12_zW) (msg_lt_app lt12_zW lt12_yW) hyz
     rw [wordPerm_append, wordPerm_append] at e
     exact e
-  · have e := eqB_eq H (lt12_append lt12_yW lt12_dW) (lt12_append lt12_dW lt12_yW) hyd
+  · have e := eqB_eq H (msg_lt_app lt12_yW lt12_dW) (msg_lt_app lt12_dW lt12_yW) hyd
     rw [wordPerm_append, wordPerm_append] at e
     exact e
   · have e := eqB_eq H (lt12_wpow lt12_x5W 5) lt12_nil h5
@@ -47,12 +49,12 @@ theorem mirrorFactsP_of (H : Hyp) (h : mSmallK = true) : MirrorFactsP := by
     refine eqB_ne H lt12_x5W lt12_nil h5n ?_
     rw [x5W, wordPerm_append, wordPerm_append, wordPerm_nil]
     exact he
-  · have e := eqB_eq H (lt12_append (lt12_append (invWord_lt lt12_gW) lt12_zW) lt12_gW)
+  · have e := eqB_eq H (msg_lt_app (msg_lt_app (invWord_lt lt12_gW) lt12_zW) lt12_gW)
       (lt12_wpow lt12_zW 3) hgz
     rw [wordPerm_append, wordPerm_append, wordPerm_inv hl lt12_gW, wordPerm_wpow] at e
     exact e
-  · have e := eqB_eq H (lt12_append (lt12_append (invWord_lt lt12_gW) lt12_dW) lt12_gW)
-      (lt12_append lt12_zW lt12_dW) hgd
+  · have e := eqB_eq H (msg_lt_app (msg_lt_app (invWord_lt lt12_gW) lt12_dW) lt12_gW)
+      (msg_lt_app lt12_zW lt12_dW) hgd
     rw [wordPerm_append, wordPerm_append, wordPerm_inv hl lt12_gW, wordPerm_append] at e
     exact e
 
@@ -86,19 +88,6 @@ theorem conj_inv_of_mul {G : Type*} [Group G] {m y f : G} (hmf : m * f = f * m)
     rw [mul_inv_rev, hfi]
     exact (Commute.inv_left (hyf : Commute y f)).eq.symm
   exact mul_right_cancel (e1.symm.trans (h.trans e2))
-
-theorem inv_mul_comm_of_inv {G : Type*} [Group G] {a b y : G} (ha : a * y * a⁻¹ = y⁻¹)
-    (hb : b * y * b⁻¹ = y⁻¹) : a⁻¹ * b * y = y * (a⁻¹ * b) := by
-  have hb' : b * y = y⁻¹ * b := by
-    rw [← hb]
-    group
-  have ha' : a⁻¹ * y⁻¹ = y * a⁻¹ := by
-    rw [← ha]
-    group
-  calc a⁻¹ * b * y = a⁻¹ * (b * y) := mul_assoc _ _ _
-    _ = a⁻¹ * y⁻¹ * b := by rw [hb', mul_assoc]
-    _ = y * a⁻¹ * b := by rw [ha']
-    _ = y * (a⁻¹ * b) := mul_assoc _ _ _
 
 theorem lt12_mEvalW {uW t : List ℕ} (hu : ∀ c ∈ uW, c < 12) (ht : ∀ c ∈ t, c < 12)
     (w : List ℕ) : ∀ c ∈ mEvalW uW t w, c < 12 := by
@@ -145,16 +134,16 @@ theorem mLeafK_sound (H : Hyp) {uW t : List ℕ} {l h : ℕ} (hu : ∀ c ∈ uW,
   split_ifs at hleaf with ha hb hc
   · exfalso
     rw [Bool.not_eq_true'] at hleaf
-    exact eqB_ne H (lt12_append ht ht) lt12_nil hleaf (by rw [wordPerm_append, wordPerm_nil, h1])
+    exact eqB_ne H (msg_lt_app ht ht) lt12_nil hleaf (by rw [wordPerm_append, wordPerm_nil, h1])
   · rw [Bool.and_eq_true, beq_iff_eq] at hleaf
     obtain ⟨hl0, he⟩ := hleaf
-    have e := eqB_eq H (lt12_append ht (lt12_wpow hu _)) lt12_cW he
+    have e := eqB_eq H (msg_lt_app ht (lt12_wpow hu _)) lt12_cW he
     rw [wordPerm_append, wordPerm_wpow] at e
     exact Or.inl ⟨hl0, h - 1, by omega, Or.inl e⟩
   · rw [Bool.and_eq_true, beq_iff_eq] at hleaf
     obtain ⟨hl0, he⟩ := hleaf
-    have e := eqB_eq H (lt12_append ht (lt12_wpow hu _))
-      (lt12_append (lt12_append lt12_dW lt12_cW) lt12_dW) he
+    have e := eqB_eq H (msg_lt_app ht (lt12_wpow hu _))
+      (msg_lt_app (msg_lt_app lt12_dW lt12_cW) lt12_dW) he
     rw [wordPerm_append, wordPerm_wpow, wordPerm_append, wordPerm_append] at e
     exact Or.inl ⟨hl0, h - 5, by omega, Or.inr e⟩
   · rw [Bool.and_eq_true, Nat.blt_eq] at hleaf
@@ -184,8 +173,8 @@ theorem fP_central (H : Hyp) (hfz : fzK = true) {m : Equiv.Perm (Fin 480)} (hm :
   simp only [fzK, Bool.and_eq_true, List.all_eq_true, List.mem_range] at hfz
   obtain ⟨⟨hf, -⟩, -⟩ := hfz
   refine comm_of_gens (fun i => ?_) hm
-  have e := eqB_eq H (lt12_append (lt12_gen i i.2) lt12_fW)
-    (lt12_append lt12_fW (lt12_gen i i.2)) (hf i i.2)
+  have e := eqB_eq H (msg_lt_app (lt12_gen i i.2) lt12_fW)
+    (msg_lt_app lt12_fW (lt12_gen i i.2)) (hf i i.2)
   rwa [wordPerm_append, wordPerm_append, (wordPerm_genCode hl i).1] at e
 
 theorem mirrorChainP_of (H : Hyp) (hfz : fzK = true) (hff : eqB (fW ++ fW) [] = true)
@@ -196,7 +185,7 @@ theorem mirrorChainP_of (H : Hyp) (hfz : fzK = true) (hff : eqB (fW ++ fW) [] = 
   have hl := cmLettersOK_of H.letters
   intro l hl2 m hm hmm hm1 hmz hmu
   have hff' : fP * fP = 1 := by
-    have e := eqB_eq H (lt12_append lt12_fW lt12_fW) lt12_nil hff
+    have e := eqB_eq H (msg_lt_app lt12_fW lt12_fW) lt12_nil hff
     rwa [wordPerm_append, wordPerm_nil] at e
   have hyM : yP ∈ M480 := mem_M480_wordPerm hl lt12_yW
   have hmy : m * yP * m⁻¹ = yP⁻¹ := by
@@ -206,11 +195,11 @@ theorem mirrorChainP_of (H : Hyp) (hfz : fzK = true) (hff : eqB (fW ++ fW) [] = 
   simp only [mT0K, Bool.and_eq_true, List.all_eq_true, Nat.blt_eq] at hT
   obtain ⟨⟨ht12, hty⟩, htz⟩ := hT
   have hT0y : wordPerm t0 * yP * (wordPerm t0)⁻¹ = yP⁻¹ := by
-    have e := eqB_eq H (lt12_append (lt12_append ht12 lt12_yW) (invWord_lt ht12))
+    have e := eqB_eq H (msg_lt_app (msg_lt_app ht12 lt12_yW) (invWord_lt ht12))
       (invWord_lt lt12_yW) hty
     rwa [wordPerm_append, wordPerm_append, wordPerm_inv hl ht12, wordPerm_inv hl lt12_yW] at e
   have hT0z : wordPerm t0 * zP = zP * wordPerm t0 := by
-    have e := eqB_eq H (lt12_append ht12 lt12_zW) (lt12_append lt12_zW ht12) htz
+    have e := eqB_eq H (msg_lt_app ht12 lt12_zW) (msg_lt_app lt12_zW ht12) htz
     rwa [wordPerm_append, wordPerm_append] at e
   simp only [mCentK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, Nat.blt_eq] at hC
   obtain ⟨⟨⟨hlen, hc12⟩, hnd⟩, hcc⟩ := hC
@@ -222,7 +211,7 @@ theorem mirrorChainP_of (H : Hyp) (hfz : fzK = true) (hff : eqB (fW ++ fW) [] = 
     refine mem_centW.2 ⟨mul_mem (inv_mem (mem_M480_wordPerm hl ht12)) hm, fun r hr => ?_⟩
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
     rcases hr with rfl | rfl
-    · exact inv_mul_comm_of_inv hT0y hmy
+    · exact comm_of_inverts hT0y hmy
     · exact ((Commute.inv_left (hT0z : Commute (wordPerm t0) zP)).mul_left
         (hmz : Commute m zP)).eq
   have hmem := mem_of_card_le (C := centW [yW, zW]) (allNeB_sound H cw hc12 hnd)
@@ -232,10 +221,10 @@ theorem mirrorChainP_of (H : Hyp) (hfz : fzK = true) (hff : eqB (fW ++ fW) [] = 
       refine mem_centW.2 ⟨wordPerm_mem hl w (hc12 w hw), fun r hr => ?_⟩
       simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
       rcases hr with rfl | rfl
-      · have e := eqB_eq H (lt12_append (hc12 w hw) lt12_yW) (lt12_append lt12_yW (hc12 w hw))
+      · have e := eqB_eq H (msg_lt_app (hc12 w hw) lt12_yW) (msg_lt_app lt12_yW (hc12 w hw))
           hcw.1
         rwa [wordPerm_append, wordPerm_append] at e
-      · have e := eqB_eq H (lt12_append (hc12 w hw) lt12_zW) (lt12_append lt12_zW (hc12 w hw))
+      · have e := eqB_eq H (msg_lt_app (hc12 w hw) lt12_zW) (msg_lt_app lt12_zW (hc12 w hw))
           hcw.2
         rwa [wordPerm_append, wordPerm_append] at e)
     (by rw [List.length_map, hlen]; exact hcard) hx
@@ -248,11 +237,11 @@ theorem mirrorChainP_of (H : Hyp) (hfz : fzK = true) (hff : eqB (fW ++ fW) [] = 
     · exact ⟨_, h1⟩
   obtain ⟨hs, hchain⟩ := hch
   obtain ⟨h, hleaf⟩ := mChainK_sound cw hs hchain c hc
-  have hu12 : ∀ x ∈ yW ++ wpow fW l, x < 12 := lt12_append lt12_yW (lt12_wpow lt12_fW l)
+  have hu12 : ∀ x ∈ yW ++ wpow fW l, x < 12 := msg_lt_app lt12_yW (lt12_wpow lt12_fW l)
   have hup : wordPerm (yW ++ wpow fW l) = yP * fP ^ l := by
     rw [wordPerm_append, wordPerm_wpow]
     rfl
-  have key := mLeafK_sound H hu12 (lt12_append ht12 (hc12 c hc)) hleaf
+  have key := mLeafK_sound H hu12 (msg_lt_app ht12 (hc12 c hc)) hleaf
     (by rw [← hmt]; exact hmm)
   rw [← hmt, hup] at key
   exact key

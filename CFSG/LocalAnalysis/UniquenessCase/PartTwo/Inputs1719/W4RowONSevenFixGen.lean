@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowONSevenFix
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

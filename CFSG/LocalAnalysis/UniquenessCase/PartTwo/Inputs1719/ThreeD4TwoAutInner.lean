@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LieType.Chevalley.GraphTwistedOuterTwoPart
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem k_3D4TwoAutInner_holds :
     ((CFSG.Blueprint.LieModel.chevalleyExceptional_iff (by decide)).1 hX).2
   obtain ⟨-, h2, -⟩ := CFSG.LieType.Chevalley.graph_twisted_exceptional_model_outer_two_part_bound
     X .trialityD4 2 n 3 hX' (Or.inr ⟨rfl, rfl⟩)
-  have hord := (h2 rfl).trans (CFSG.LieType.Chevalley.ordProj_two_of_odd hn)
+  have hord := (h2 rfl).trans (ordProj_two_of_odd hn)
   have : Finite (MulAut X) := MulEquiv.finite_left
   have hpos : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer X) ≠ 0 :=
     Nat.card_pos.ne'

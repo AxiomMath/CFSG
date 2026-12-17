@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecB36Claim
 public import CFSG.Quasithin.Vol2.Ch11SecB36Flag
 public import CFSG.Quasithin.Vol2.Ch11SecB36Two
 public import CFSG.Quasithin.Vol2.Ch11SecCB51
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem field11_3_5_of (hNP : FactNPrimeNat) (hNP2 : FactNPrimeTwoNat) (hNF : Na
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hTX
   have hBT : (B : Set G) * (T : Set G) = (T : Set G) * (B : Set G) :=
     mul_comm_sylow_of_normalizes (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (H ⊓ M))
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hTS) hTX hB.1 hTB inf_le_right
+      (pCoreOf_le_of_isSylowTwoOf hTS) hTX hB.1 hTB inf_le_right
   obtain ⟨Y, hYB, hYc, hYcard⟩ := exists_cyclic_le_hall hmin hKc hHK hlie hF hk hiso hB
   have hLJ := eq_commutator_thompsonJ_of_moves hC58 h317 h3228 hFC h331 h1102 hyp hH h31.moves
   have hMVM : M ≤ Subgroup.normalizer (VM T L I : Set G) := le_normalizer_conjClosure V M

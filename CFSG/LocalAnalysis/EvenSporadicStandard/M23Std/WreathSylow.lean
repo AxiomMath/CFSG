@@ -75,12 +75,12 @@ theorem exists_mul_mem_of_isSylowOf_sup [Finite Y] {A B T : Subgroup Y}
   have hle : T ≤ TA ⊔ TB := by
     intro t ht'
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hAB (hT.le ht')
-    exact mul_mem (mem_sup_left (hmemA a ha b hb ht')) (mem_sup_right (hmemB a ha b hb ht'))
+    exact mul_mem (Subgroup.mem_sup_left (hmemA a ha b hb ht')) (Subgroup.mem_sup_right (hmemB a ha b hb ht'))
   have heq : TA ⊔ TB = T :=
     hT.eq_of_le hle (sup_le_sup projSub_le projSub_le) hP
   obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hAB (hT.le ht)
-  exact ⟨a, mem_inf.2 ⟨heq.le (mem_sup_left (hmemA a ha b hb ht)), ha⟩, b,
-    mem_inf.2 ⟨heq.le (mem_sup_right (hmemB a ha b hb ht)), hb⟩, rfl⟩
+  exact ⟨a, mem_inf.2 ⟨heq.le (Subgroup.mem_sup_left (hmemA a ha b hb ht)), ha⟩, b,
+    mem_inf.2 ⟨heq.le (Subgroup.mem_sup_right (hmemB a ha b hb ht)), hb⟩, rfl⟩
 
 theorem exists_mem_conj_of_wreath_sylow [Finite Y] {N1 N2 T : Subgroup Y} {zb x : Y}
     (hSyl : IsSylowOf 2 T ⊤) (hnorm : (N1 ⊔ N2).Normal) (hdisj : Disjoint N1 N2)
@@ -96,8 +96,8 @@ theorem exists_mem_conj_of_wreath_sylow [Finite Y] {N1 N2 T : Subgroup Y} {zb x 
   have hb' := mem_inf.1 hb
   have hx : zb * x ∈ (T ⊓ N1) ⊔ (T ⊓ N2) := by
     rw [hab]
-    exact mul_mem (mem_sup_left (mem_inf.2 ⟨(mem_inf.1 ha'.1).1, ha'.2⟩))
-      (mem_sup_right (mem_inf.2 ⟨(mem_inf.1 hb'.1).1, hb'.2⟩))
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨(mem_inf.1 ha'.1).1, ha'.2⟩))
+      (Subgroup.mem_sup_right (mem_inf.2 ⟨(mem_inf.1 hb'.1).1, hb'.2⟩))
   obtain ⟨c, hc, hxc⟩ := involution_conj_of_wreath (S1 := T ⊓ N1) (S2 := T ⊓ N2)
     (hdisj.mono inf_le_right inf_le_right)
     (fun a ha b hb => hcomm a (mem_inf.1 ha).2 b (mem_inf.1 hb).2) hz2

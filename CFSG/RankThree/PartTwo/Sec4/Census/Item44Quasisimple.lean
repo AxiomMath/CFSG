@@ -49,7 +49,7 @@ theorem partTwoRankThreeNotQuasisimple_of (hcen : QuasisimpleCensus)
   · exact h.elim (isEmpty_mulEquiv_m12 ρ π hπ hπker).false
   · exact h.elim (isEmpty_mulEquiv_m22 ρ hdet hker hZ).false
   · exact h.elim (isEmpty_mulEquiv_j2 ρ π hπ hπker).false
-  · exact h.elim (hL34 p hp5 G (glToSL ρ hdet) (oddCore G) (CFSG.ABGDGroups.odd_card_oddCore G)
+  · exact h.elim (hL34 p hp5 G (glToSL ρ hdet) (oddCore G) (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G)
       (by rw [ker_glToSL]; exact hker) hq hcyc hZ).false
 
 theorem rank3II_4_4_of_census (hcen : QuasisimpleCensus) (hL34 : FourL34NotSLFourOdd) :

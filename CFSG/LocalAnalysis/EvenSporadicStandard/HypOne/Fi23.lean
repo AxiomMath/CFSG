@@ -4,7 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fi23KSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fi23Rows
 public import CFSG.Sporadic.FischerOddCore.Fi23Aut
 public import CFSG.Sporadic.FischerOddCore.Fi23Cent
-public import Certificates.Certificate27301
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.Fi23Kt.Glue
 
 public section
 
@@ -22,7 +24,7 @@ theorem fourClassesLarge_J
   have hv2 : v ^ 2 = 1 := by rw [← hv]; exact pow_orderOf_eq_one v
   have hv1 : v ≠ 1 := fun h => by rw [h, orderOf_one] at hv; exact absurd hv (by norm_num)
   obtain ⟨e1, c, P, he1eq, he1, hc, hce1, hP, hdP, he1P, hcomm⟩ :=
-    kCheckOf_sound Certificates.certificate27301
+    kCheckOf_sound CertificateChecks.KernelFi23Kt.fi23KCheck_true
   rcases involution_cover v hv2 hv1 with h | h | h
   · exact fourClassesLarge_of_isConj h fourClassesLarge_d
   · exact fourClassesLarge_of_isConj
@@ -31,18 +33,6 @@ theorem fourClassesLarge_J
   · exact fourClassesLarge_of_isConj
       ((isConj_t2_of_mem (IsConj.refl d : d ∈ D23) he1 hc hce1).symm.trans h)
       (fourClassesLarge_triple he1eq he1 hc hce1 hP hdP he1P hcomm)
-
-theorem conj_injective_of_center_bot {G : Type*} [Group G] (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro g g' e
-  have hc : g'⁻¹ * g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun x => by
-    have h1 := congrArg (fun α : MulAut G => α x) e
-    simp only [MulAut.conj_apply] at h1
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-      _ = g'⁻¹ * g * x := by group
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
 
 theorem hypothesisOne_J :
     HypothesisOne J := by

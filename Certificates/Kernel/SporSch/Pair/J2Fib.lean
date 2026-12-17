@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SporSch.FibChainProof
 public import CFSG.Certificates.Kernel.SporSch.FibOrbProof
 public import CFSG.Sporadic.Schreier.PairJ2CertBase
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -78,7 +79,7 @@ theorem evR_wd3 {n : Nat} {t0 t1 t2 : Array Nat} (p1 : 1 < n) (e1 : t1[1]! = 1)
     (e2 : t2[1]! = 1) :
     evR [compA n t1 (compA n t2 (idA n)), compA n t0 (idA n)] 1 = t0[1]! := by
   change (compA n t0 (idA n))[(compA n t1 (compA n t2 (idA n)))[1]!]! = _
-  rw [compA_get p1, compA_get p1, idA_get p1, e2, e1, compA_get p1, idA_get p1]
+  rw [KernelSpor.OddCore.compA_get p1, KernelSpor.OddCore.compA_get p1, idA_get p1, e2, e1, KernelSpor.OddCore.compA_get p1, idA_get p1]
 
 theorem ev_wd {k0 k1 k2 : Nat} (h1 : k1 < rcnt (PJ2.LR 1))
     (h2 : k2 < rcnt (PJ2.LR 2)) : evR (wd k0 k1 k2) 1 = img k0 := by

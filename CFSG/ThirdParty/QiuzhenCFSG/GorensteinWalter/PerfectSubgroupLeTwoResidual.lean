@@ -66,3 +66,13 @@ public theorem perfect_subgroup_le_twoResidualOf
   exact Subgroup.mem_subgroupOf.mp hxR
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.ComponentClassification.TBLit.L34FU
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+end CFSG.ComponentClassification.TBLit.L34FU

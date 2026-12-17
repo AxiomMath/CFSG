@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Par3.CosetBase
 
 public import CFSG.Monster.B.TwoA.Base.RankThreePar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 theorem good_alpha23K :
     Good alpha23K := by
   rw [Good, sig_eq_decW, alpha23K, wAct_alpha_decW,
-    show Native.actD 22 (genQuotMatrix 23) 6144 = 6144 by decide +kernel, two_add_self]
+    show Native.actD 22 (genQuotMatrix 23) 6144 = 6144 by decide +kernel, Unitary.add_self_W]
   exact Uplane.zero_mem
 
 theorem NU_good
@@ -34,7 +35,7 @@ theorem NU_good
     set g := alpha23K * sgnK
     have hg : wAct v0 g wFr = sW := by
       rw [wAct_mul, mul_apply_eq_comp, alpha23K_wFr, map_add, sgnK_wFr, sgnK_sW, ← add_assoc,
-        two_add_self, zero_add]
+        Unitary.add_self_W, zero_add]
     have hgN : g ∈ NU := NU.mul_mem alpha23K_mem_NU sgnK_mem_NU
     have hm : k * g⁻¹ ∈ NU ⊓ Mfr := by
       refine ⟨NU.mul_mem hk (NU.inv_mem hgN), mem_Mfr_of_fix ?_⟩
@@ -57,10 +58,10 @@ theorem NU_le_wSetStab_U4 :
   intro k hk x hx
   rcases (mem_U4_iff x).1 hx with h | h
   · exact Submodule.mem_sup_left (hk _ h)
-  · have e : x = (x + sig) + sig := by rw [add_assoc, two_add_self, add_zero]
+  · have e : x = (x + sig) + sig := by rw [add_assoc, Unitary.add_self_W, add_zero]
     have hs : wAct v0 k sig ∈ U4 := by
       have e' : wAct v0 k sig = (wAct v0 k sig + sig) + sig := by
-        rw [add_assoc, two_add_self, add_zero]
+        rw [add_assoc, Unitary.add_self_W, add_zero]
       rw [e']
       exact U4.add_mem (Submodule.mem_sup_left (NU_good hk)) sig_mem_U4
     rw [e, map_add]
@@ -86,10 +87,10 @@ theorem K3_le_normalizer_E4 :
 
 theorem conj_cQ_mem_cE3
     {k : Dfull} (hk : k ∈ K3) : k * cQ * k⁻¹ ∈ cE3 := by
-  refine mem_cE3_of_mem_E4 (conj_mem_of_normalizer (K3_le_normalizer_E4 hk) cQ_mem_E4) ?_
+  refine mem_cE3_of_mem_E4 (conj_mem_of_norm (K3_le_normalizer_E4 hk) cQ_mem_E4) ?_
   intro h
   apply cQ_not_mem_E3
-  have := conj_mem_of_normalizer (K3.inv_mem hk) h
+  have := conj_mem_of_norm (K3.inv_mem hk) h
   rwa [inv_inv, show k⁻¹ * (k * cQ * k⁻¹) * k = cQ by group] at this
 
 theorem conj_mem_cE3
@@ -97,7 +98,7 @@ theorem conj_mem_cE3
     k * d * k⁻¹ ∈ cE3 := by
   obtain ⟨e, he, rfl⟩ := hd
   obtain ⟨e', he', h'⟩ := conj_cQ_mem_cE3 hk
-  refine ⟨e' * (k * e * k⁻¹), E3.mul_mem he' (conj_mem_of_normalizer hk he), ?_⟩
+  refine ⟨e' * (k * e * k⁻¹), E3.mul_mem he' (conj_mem_of_norm hk he), ?_⟩
   rw [← mul_assoc, h']
   group
 

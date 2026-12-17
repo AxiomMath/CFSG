@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.BHS5.SLFixed
 public import CFSG.CGT.PushingUpLit.BHS5.FiveFive
 public import CFSG.CGT.PushingUpLit.BHS5.FiveSixGen
 public import CFSG.CGT.PushingUpLit.BHS5.JStepSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -36,7 +37,7 @@ theorem eq_one_of_slType2 {D : Set (Subgroup (MulAut V))} {E : Subgroup (MulAut 
     (htriv : ∀ w ∈ commV E, e w * w⁻¹ ∈ fixV E) : e = 1 := by
   obtain ⟨n, -, ⟨hinv, θ, β, hsurj, hker, hequiv⟩, -, -⟩ := hSL
   have hθ : θ ⟨e, he⟩ = 1 := by
-    refine CFSG.QuasithinUnique.Setup.Campbell.eq_one_of_forall_smul_vec fun y => ?_
+    refine eq_one_of_forall_smul_vec fun y => ?_
     obtain ⟨p, hp⟩ := hsurj (Multiplicative.ofAdd y)
     have hep : e p ∈ commV E := hinv e he p p.2
     have hk : (⟨e p, hep⟩ : ↥(commV E)) * p⁻¹ ∈ β.ker := by
@@ -66,7 +67,7 @@ theorem exists_fixed_of_slType2 {E : Subgroup (MulAut V)} (hE : E ∈ ℰ)
   obtain ⟨u, hu, hufix, hunfix⟩ := exists_fixed_commV_sl hV hn (hF.le_P h hV hE)
     (hF.isSubnormal h hV hE) hR.1 hR.2.1 hnat
     (commutator_ne_bot_of_sl hnat hRE (h43.ne_bot R hR)) ((hsyl R).1 ⟨hR, hRE⟩)
-    (isPGroup_of_isElemAbelian2 (h43.elemAb R hR)) (hRE.trans Subgroup.le_normalizer)
+    (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 (h43.elemAb R hR)) (hRE.trans Subgroup.le_normalizer)
     Subgroup.le_normalizer
   exact ⟨u, hu, hufix, hunfix⟩
 
@@ -79,13 +80,13 @@ theorem exists_agree_of_slType2 {E : Subgroup (MulAut V)} (hE : E ∈ ℰ)
   have h43 := h.hyp43 hV
   obtain ⟨n, hn, hnat, -, hsyl⟩ := id hSL
   set W := commV E with hWdef
-  have hEst : E ≤ stabSub W := Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub E)
+  have hEst : E ≤ stabSub W := Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hEcen : E ⊓ centSub W = ⊥ := IsSLNatSection.inf_centSub_eq_bot hnat
   have hL := isSLNatSection_autSub hnat hEst
   obtain ⟨D⟩ := IsSLNatSection.nonempty_natData hL (by omega)
   obtain ⟨hAN, hAE, hcardA, hquad, hidx⟩ := two_sixteen_sl hV hn hR.2.1 hR.1 (hF.le_P h hV hE)
     (hF.isSubnormal h hV hE) hnat (commutator_ne_bot_of_sl hnat hRE (h43.ne_bot R hR))
-  have hAst : R ≤ stabSub W := hAN.trans (normalizer_commV_le_stabSub E)
+  have hAst : R ≤ stabSub W := hAN.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hG := sylowGood_autSub hn hAst hL hAE hcardA hquad hidx
   have hRsyl : IsSylowOf 2 R E := (hsyl R).1 ⟨hR, hRE⟩
   have hRbar := isSylowOf_autSub hEst hEcen hRsyl

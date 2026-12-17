@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS4SzAbs
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS4L2
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -85,7 +86,7 @@ theorem not_surv1a_sz {G : Type} [Group G] [Finite G] {H T M K : Subgroup G}
     obtain ⟨-, a, -, -, -, -, hf, -, -⟩ := hSz
     exact ⟨a, by omega⟩
   have hsimpK : IsSimpleGroup ↥(E2.star M H K) :=
-    CFSG.Quasithin.isSimpleGroup_of_psl2_or_sz (Or.inr hSz)
+    E2.isSimpleGroup_of_psl_or_sz (Or.inr hSz)
   have h3K : ¬ 3 ∣ Nat.card ↥(E2.star M H K) := not_three_dvd_sz_odd hSz hodd
   have hNX : kerIn M H ≤ H := by
     rw [hJ]

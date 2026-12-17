@@ -10,6 +10,10 @@ public import CFSG.LocalAnalysis.StandardType.GGLayerCycMCyclic
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.LocalAnalysis.GL83PartI.I713.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -19,27 +23,6 @@ open CFSG.Open CFSG.StandardType
 open CFSG.Blueprint.Multiplier
 open CFSG.StandardType.LayerCycM
 
-
-private theorem not_dvd_two_of_odd_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 2 := by
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h)
-
-private theorem not_dvd_one_of_prime {p : ℕ} (hp : p.Prime) : ¬ p ∣ 1 := by
-  intro h
-  exact hp.one_lt.ne' (Nat.dvd_one.mp h)
-
-private theorem not_dvd_two_pow_of_odd_prime {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ∣ 2 ^ k := by
-  intro h
-  exact not_dvd_two_of_odd_prime hp hp2 (hp.dvd_of_dvd_pow h)
-
-private theorem not_dvd_four_of_odd_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 4 := by
-  rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-  exact not_dvd_two_pow_of_odd_prime hp hp2
-
-private theorem not_dvd_three_of_odd_prime {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) : ¬ p ∣ 3 := by
-  intro h
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h)
 
 private theorem finite_of_finite_prod_left (A : Type) (B : Type) [One B] [Finite (A × B)] :
     Finite A :=
@@ -73,10 +56,10 @@ private theorem pRank_model_multiplier_le_one
        (Multiplicative (ZMod e1) × Multiplicative (ZMod e2)))) ≤ 1 := by
   subst hg2
   refine pRank_prod_four_fst_le_one hp ?_ ?_ ?_
-  · rw [natCard_multiplicative_zmod]
-    exact not_dvd_one_of_prime hp
-  · rw [natCard_multiplicative_zmod]; exact he1
-  · rw [natCard_multiplicative_zmod]; exact he2
+  · rw [CFSG.card_multiplicative_zmod]
+    exact Nat.Prime.not_dvd_one hp
+  · rw [CFSG.card_multiplicative_zmod]; exact he1
+  · rw [CFSG.card_multiplicative_zmod]; exact he2
 
 private theorem pRank_model_multiplier_snd_le_one
     {p g1 g2 e1 e2 : ℕ} [Finite (Multiplicative (ZMod g1))]
@@ -89,9 +72,9 @@ private theorem pRank_model_multiplier_snd_le_one
   subst hg2
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt (MulEquiv.prodComm)]
   refine pRank_prod_four_fst_le_one hp ?_ ?_ ?_
-  · rw [natCard_multiplicative_zmod]; exact he2
-  · rw [natCard_multiplicative_zmod]; exact hg1
-  · rw [natCard_multiplicative_zmod]; exact not_dvd_one_of_prime hp
+  · rw [CFSG.card_multiplicative_zmod]; exact he2
+  · rw [CFSG.card_multiplicative_zmod]; exact hg1
+  · rw [CFSG.card_multiplicative_zmod]; exact Nat.Prime.not_dvd_one hp
 
 private theorem genericOrders_pos_char_two (t : CFSG.Assembly.LowTwoRank.StatedLieTag)
     (n f : ℕ) (hf : 1 ≤ f) :
@@ -124,7 +107,9 @@ private theorem exceptionalOrders_eq_one_or_pow_two (lab : GLALabel) (hlab : GLA
     rcases hlab with ⟨hn, hcond⟩
     simp only [markTag, markRank, markChar, markDeg]
     unfold exceptionalOrders
-    split <;> simp_all
+    first
+      | (split <;> simp_all)
+      | simp
 
 
 theorem pRank_griessHopfMultiplier_le_one {X : Type} [Group X] {lab : GLALabel}
@@ -152,7 +137,7 @@ theorem pRank_griessHopfMultiplier_le_one {X : Type} [Group X] {lab : GLALabel}
       exact pRank_model_multiplier_snd_le_one (p := 3) (g1 := 2) (g2 := 1) (e1 := 3) (e2 := 1)
         (by norm_num) rfl (by norm_num) (by norm_num)
     · exact pRank_model_multiplier_le_one (p := p) (g1 := 2) (g2 := 1) (e1 := 3) (e2 := 1)
-        hp rfl (not_dvd_three_of_odd_prime hp hp3) (not_dvd_one_of_prime hp)
+        hp rfl (not_dvd_three_of_odd_prime hp hp3) (Nat.Prime.not_dvd_one hp)
   · by_cases hG2 : t = .G2der
     · subst hG2
       simp only [CFSG.Assembly.LargeEvenInLambda2] at hlab
@@ -169,7 +154,7 @@ theorem pRank_griessHopfMultiplier_le_one {X : Type} [Group X] {lab : GLALabel}
         exact eM
       rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt eM']
       exact pRank_model_multiplier_le_one (p := p) (g1 := 1) (g2 := 1) (e1 := 1) (e2 := 1)
-        hp rfl (not_dvd_one_of_prime hp) (not_dvd_one_of_prime hp)
+        hp rfl (Nat.Prime.not_dvd_one hp) (Nat.Prime.not_dvd_one hp)
     · have hchar : markChar ⟨t, ℓ, n⟩ = 2 := by
         cases t <;> simp_all [markChar]
       have hf : 1 ≤ markDeg ⟨t, ℓ, n⟩ := one_le_markDeg hlab
@@ -187,13 +172,13 @@ theorem pRank_griessHopfMultiplier_le_one {X : Type} [Group X] {lab : GLALabel}
       have he1 : ¬ p ∣ (exceptionalOrders (markTag ⟨t, ℓ, n⟩) (markRank ⟨t, ℓ, n⟩)
           (markChar ⟨t, ℓ, n⟩) (markDeg ⟨t, ℓ, n⟩)).1 := by
         rcases hE with h | h | h | h <;> rw [h] <;>
-          first | exact not_dvd_one_of_prime hp | exact not_dvd_two_of_odd_prime hp hp2 |
-            exact not_dvd_four_of_odd_prime hp hp2
+          first | exact Nat.Prime.not_dvd_one hp | exact not_dvd_two hp hp2 |
+            exact SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2
       have he2 : ¬ p ∣ (exceptionalOrders (markTag ⟨t, ℓ, n⟩) (markRank ⟨t, ℓ, n⟩)
           (markChar ⟨t, ℓ, n⟩) (markDeg ⟨t, ℓ, n⟩)).2 := by
         rcases hE with h | h | h | h <;> rw [h] <;>
-          first | exact not_dvd_one_of_prime hp | exact not_dvd_two_of_odd_prime hp hp2 |
-            exact not_dvd_four_of_odd_prime hp hp2
+          first | exact Nat.Prime.not_dvd_one hp | exact not_dvd_two hp hp2 |
+            exact SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2
       obtain ⟨-, ⟨eM⟩⟩ :=
         CFSG.Milestones.cl_lit_griess_schur_multipliers_all_native_models
           X (markTag ⟨t, ℓ, n⟩) (markRank ⟨t, ℓ, n⟩) (markChar ⟨t, ℓ, n⟩)

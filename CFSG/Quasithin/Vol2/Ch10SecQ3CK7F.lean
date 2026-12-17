@@ -26,7 +26,7 @@ theorem B0_le_normalizer_conjugate (hyp : Hyp10 G T L I) {t : G} (ht : t ∈ T) 
   have hN := (normalizes_of_mem hyp h2L0 h2N).1
   rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
   intro x
-  rw [SecA.mem_conjugate_iff, SecA.mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have e : t * (y * x * y⁻¹) * t⁻¹ = (t * y * t⁻¹) * (t * x * t⁻¹) * (t * y * t⁻¹)⁻¹ := by group
   rw [e]
   exact Subgroup.mem_normalizer_iff.mp hN _
@@ -76,7 +76,7 @@ theorem exists_E9_aux (h37 : Vol2Native.A37ForSQTKCat)
   have hbV₁ : ∀ v ∈ fsuUL T L I, (t⁻¹ * a * t) * v * (t⁻¹ * a * t)⁻¹ = v := by
     intro v hv
     have hv' : t * v * t⁻¹ ∈ CFSG.conjugate (fsuUL T L I) t⁻¹ := by
-      rw [SecA.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hv
     have hc := Subgroup.mem_centralizer_iff.mp (hLV₁ hv') a haL
     calc (t⁻¹ * a * t) * v * (t⁻¹ * a * t)⁻¹ = t⁻¹ * (a * (t * v * t⁻¹)) * a⁻¹ * t := by group
@@ -88,7 +88,7 @@ theorem exists_E9_aux (h37 : Vol2Native.A37ForSQTKCat)
     apply haV₁
     intro v hv
     have hv' : t⁻¹ * v * t ∈ CFSG.conjugate (fsuUL T L I) t := by
-      rw [SecA.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hv
     have := h _ hv'
     calc a * v * a⁻¹ = t * ((t⁻¹ * a * t) * (t⁻¹ * v * t) * (t⁻¹ * a * t)⁻¹) * t⁻¹ := by group

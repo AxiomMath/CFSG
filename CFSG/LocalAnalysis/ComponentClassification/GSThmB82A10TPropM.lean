@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TLayer
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TPump
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10THN
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,40 +16,12 @@ section General
 
 variable {G : Type} [Group G]
 
-private theorem propM_mem_centralizer {H : Subgroup G} {x : G}
-    (h : H ≤ centralizer ({x} : Set G)) : x ∈ centralizer (H : Set G) :=
-  mem_centralizer_iff.mpr fun _ hy => mem_centralizer_singleton_iff.mp (h hy)
-
-private theorem propM_normalizer_le (F : Subgroup G) :
-    normalizer (F : Set G) ≤ normalizer (centralizer (F : Set G) : Set G) := by
-  have key : ∀ g ∈ normalizer (F : Set G), ∀ c ∈ centralizer (F : Set G),
-      g * c * g⁻¹ ∈ centralizer (F : Set G) := by
-    intro g hg c hc
-    rw [mem_centralizer_iff]
-    intro f hf
-    have h1 : g⁻¹ * f * g ∈ F := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) f).mp hf
-      rwa [inv_inv] at this
-    have h2 := mem_centralizer_iff.mp hc _ h1
-    calc f * (g * c * g⁻¹) = g * ((g⁻¹ * f * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * f * g)) * g⁻¹ := by rw [h2]
-      _ = g * c * g⁻¹ * f := by group
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  rwa [show g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c by group] at this
-
-private theorem propM_conjugate_le {C H : Subgroup G} {g : G} (hg : g ∈ C) (hH : H ≤ C) :
+public theorem propM_conjugate_le {C H : Subgroup G} {g : G} (hg : g ∈ C) (hH : H ≤ C) :
     conjugate H g ≤ C := by
   intro x hx
-  rw [UnbalancedLayer.mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h := mul_mem (mul_mem (inv_mem hg) (hH hx)) hg
   rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h
-
-private theorem propM_isPGroup_zpowers {a : G} (ha : orderOf a = 2) : IsPGroup 2 (zpowers a) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
 
 private theorem propM_le_coreActionKernel {F M : Subgroup G}
     (hMC : M ≤ centralizer (F : Set G)) : F ≤ coreActionKernel M := by
@@ -62,7 +36,7 @@ private theorem propM_le_coreActionKernel {F M : Subgroup G}
   rw [h1]
   exact one_mem _
 
-private theorem propM_card_conjugate (M : Subgroup G) (g : G) :
+public theorem propM_card_conjugate (M : Subgroup G) (g : G) :
     Nat.card (↥(conjugate M g) ⧸ Open.fusionZStar ↥(conjugate M g)) =
       Nat.card (↥M ⧸ Open.fusionZStar ↥M) :=
   (Nat.card_congr (Sol78.fusionZStarQuotCongr (M.equivMapOfInjective
@@ -118,7 +92,7 @@ private theorem propM_exists_orbit_component {a : G} (ha : orderOf a = 2) {C : S
       (inf_le_left.trans hKC) 2 Nat.prime_two] at hT'Kpc
     exact hT'Kpc
 
-private theorem propM_card_of_swap {a : G} (ha : orderOf a = 2) {C : Subgroup G} (haC : a ∈ C)
+public theorem propM_card_of_swap {a : G} (ha : orderOf a = 2) {C : Subgroup G} (haC : a ∈ C)
     {M T : Subgroup G} (hMC : M ≤ C) (hM : IsPComponent 2 (M.subgroupOf C))
     (hne : M ≠ conjugate M a) (hTK : T ≤ (M ⊔ conjugate M a) ⊓ centralizer ({a} : Set G))
     (hT : IsPComponent 2 (T.subgroupOf ((M ⊔ conjugate M a) ⊓ centralizer ({a} : Set G)))) :
@@ -238,11 +212,11 @@ theorem fixedLayer_isPComponent {F : Subgroup X} (hFB : F ≤ c.B₀) :
   obtain ⟨-, -, hs, -, -⟩ := c.isPComponent_J
   have hpc := GSLit.fixedLayer_isPComponent c.J_le hs (hFB.trans c.B₀_le_centralizer)
     (hFB.trans c.B₀_le_kernel) (c.isPGroup_B₀.to_le hFB) c.isQuasisimple_J
-  exact ⟨hpc, not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent (c.fixedLayer_le F)
+  exact ⟨hpc, GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent (c.fixedLayer_le F)
     hpc)⟩
 
 theorem a_mem_normalizer_L : c.a ∈ normalizer (c.L : Set X) :=
-  mem_normalizer_layerIn (propM_mem_centralizer c.B₀_le_centralizer)
+  mem_normalizer_layerIn (mem_centralizer_of_le c.B₀_le_centralizer)
 
 theorem exists_unique_component {F : Subgroup X} (hFB : F ≤ c.B₀)
     (hFn : c.B₀ ≤ normalizer (F : Set X)) :
@@ -253,11 +227,11 @@ theorem exists_unique_component {F : Subgroup X} (hFB : F ≤ c.B₀)
       normalizer (c.L : Set X) ⊓ normalizer (F : Set X) ≤ normalizer (M : Set X) ∧
       GSLit.fixedLayer c.J F ≤ M := by
   set C := centralizer (F : Set X)
-  have haC : c.a ∈ C := propM_mem_centralizer (hFB.trans c.B₀_le_centralizer)
+  have haC : c.a ∈ C := mem_centralizer_of_le (hFB.trans c.B₀_le_centralizer)
   have hCB : centralizer (c.B₀ : Set X) ≤ C := centralizer_le hFB
-  have hB₀C : c.B₀ ≤ normalizer (C : Set X) := hFn.trans (propM_normalizer_le F)
+  have hB₀C : c.B₀ ≤ normalizer (C : Set X) := hFn.trans (normalizer_le_normalizer_CE F)
   have hLq := c.isQuasisimple_L
-  have hLns := not_isSolvable_of_isQuasisimple hLq
+  have hLns := GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple hLq
   have hLC : c.L ≤ C := c.L_le.trans hCB
   have hLlay : c.L ≤ layerIn C := by
     have h := layerIn_inf_centralizer_le c.isPGroup_B₀ hB₀C
@@ -268,7 +242,7 @@ theorem exists_unique_component {F : Subgroup X} (hFB : F ≤ c.B₀)
     (GSLit.fixedLayer_nested c.isQuasisimple_J c.B₀_le_kernel c.isPGroup_B₀ hFB).1
   have hJFle : GSLit.fixedLayer c.J F ≤ centralizer ({c.a} : Set X) ⊓ C := c.fixedLayer_le F
   have hJFlay : GSLit.fixedLayer c.J F ≤ layerIn C := by
-    apply le_layerIn_of_isPComponent_inf_centralizer (propM_isPGroup_zpowers c.orderOf_a)
+    apply le_layerIn_of_isPComponent_inf_centralizer (isPGroup_zpowers_of_two c.orderOf_a)
       (zpowers_le.mpr (le_normalizer haC))
     · rw [UnbalancedLayer.centralizer_zpowers_eq, inf_comm]
       exact hJFle
@@ -310,10 +284,10 @@ theorem exists_unique_component {F : Subgroup X} (hFB : F ≤ c.B₀)
     fun M' hM'C hM' hLM' => eq_of_le_of_le_of_not_isSolvable hM'C hM₀C hM' hM₀ hLM' hLM₀ hLns
   refine ⟨M₀, hM₀C, hM₀, hLM₀, huniq, fun g hg => ?_, hJFM₀⟩
   obtain ⟨hgL, hgF⟩ := mem_inf.mp hg
-  obtain ⟨hgM₀C, hgM₀⟩ := isPComponent_conjugate (propM_normalizer_le F hgF) hM₀C hM₀
+  obtain ⟨hgM₀C, hgM₀⟩ := isPComponent_conjugate (normalizer_le_normalizer_CE F hgF) hM₀C hM₀
   have hLg : c.L ≤ conjugate M₀ g :=
     (UnbalancedLayer.conjugate_eq_of_mem_normalizer hgL).symm.le.trans (map_mono hLM₀)
-  exact UnbalancedLayer.mem_normalizer_of_conjugate_eq (huniq _ hgM₀C hgM₀ hLg)
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (huniq _ hgM₀C hgM₀ hLg)
 
 theorem component_type (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPumpInput)
     {F : Subgroup X} (hFB : F ≤ c.B₀) (hFn : c.B₀ ≤ normalizer (F : Set X)) (hF1 : F ≠ ⊥)
@@ -326,7 +300,7 @@ theorem component_type (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPum
   set C := centralizer (F : Set X) with hC
   have hCN : C ≤ normalizer (F : Set X) := centralizer_le_normalizer _
   have hCB : centralizer (c.B₀ : Set X) ≤ C := centralizer_le hFB
-  have hLns := not_isSolvable_of_isQuasisimple c.isQuasisimple_L
+  have hLns := GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple c.isQuasisimple_L
   obtain ⟨M₁, -, -, -, huniq, hnorm, -⟩ := c.exists_unique_component hFB hFn
   obtain rfl : M = M₁ := huniq M hMC hM hLM
   have hB₀M : c.B₀ ≤ normalizer (M : Set X) := fun u hu =>
@@ -353,7 +327,7 @@ theorem component_type (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPum
   by_cases hFB' : F = c.B₀
   ·
     have hML : M = c.L := le_antisymm
-      (by have h := le_layerIn_of_isPComponent hMC hM; rwa [hC, hFB'] at h) hLM
+      (by have h := CatLeafProof.X10C.le_layerIn_of_pComponent hMC hM; rwa [hC, hFB'] at h) hLM
     subst hML
     exact Or.inl ⟨10, by decide, le_rfl, c.equiv_L⟩
   obtain ⟨F', hFF', hF'B, hF'n, hF'card⟩ := exists_normal_index_two c.isPGroup_B₀ hFB hFn hFB'
@@ -366,7 +340,7 @@ theorem component_type (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPum
     have h2 : 0 < Nat.card F := Nat.card_pos
     omega
   have hM't := ih _ hlt hF'B hF'n hF'1 hM'C hM' hLM' rfl
-  have hF'N : F' ≤ normalizer (C : Set X) := (hF'B.trans hFn).trans (propM_normalizer_le F)
+  have hF'N : F' ≤ normalizer (C : Set X) := (hF'B.trans hFn).trans (normalizer_le_normalizer_CE F)
   have hM'lay : M' ≤ layerIn C := by
     apply le_layerIn_of_isPComponent_inf_centralizer hF'2 hF'N
     · rw [inf_of_le_right hC'C]
@@ -411,12 +385,12 @@ theorem component_alt (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPump
   obtain rfl : M = M₁ := huniq M hMC hM hLM
   obtain ⟨hJbpc, -⟩ := c.fixedLayer_isPComponent hFB
   have haC : c.a ∈ centralizer ((zpowers b : Subgroup X) : Set X) :=
-    propM_mem_centralizer (hFB.trans c.B₀_le_centralizer)
+    mem_centralizer_of_le (hFB.trans c.B₀_le_centralizer)
   have haM : c.a ∈ normalizer (M : Set X) :=
     hnorm (mem_inf.mpr ⟨c.a_mem_normalizer_L, centralizer_le_normalizer _ haC⟩)
   have hE2 : ∀ e ∈ zpowers c.a, e * e = 1 := by
     intro e he
-    rcases Seven.eq_one_or_of_mem_zpowers c.orderOf_a he with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two c.orderOf_a he with rfl | rfl
     · exact one_mul 1
     · rw [← pow_two, ← c.orderOf_a, pow_orderOf_eq_one]
   have hEc : Nat.card (zpowers c.a) ≤ 2 := by rw [Nat.card_zpowers, c.orderOf_a]
@@ -450,7 +424,7 @@ theorem nonempty_layer_equiv_alt10 {X : Type} [Group X] [Finite X] {a : X} (ha :
     Nonempty (↥L ⧸ pPrimeCore 2 ↥L ≃* alternatingGroup (Fin 10)) := by
   set N := normalizer (B₀ : Set X)
   have hCN : centralizer (B₀ : Set X) ≤ N := centralizer_le_normalizer _
-  have haN : a ∈ N := hCN (propM_mem_centralizer hB₀a)
+  have haN : a ∈ N := hCN (mem_centralizer_of_le hB₀a)
   have hLpc : IsPComponent 2 (L.subgroupOf N) := isPComponent_of_le_of_subnormal hLC hCN
     (normal_subgroupOf_centralizer_normalizer (B₀ : Set X)).isSubnormal hL
   have hUV : centralizer ({a} : Set X) ⊓ centralizer (B₀ : Set X) ≤
@@ -473,7 +447,7 @@ theorem nonempty_layer_equiv_alt10 {X : Type} [Group X] [Finite X] {a : X} (ha :
     rw [UnbalancedLayer.centralizer_zpowers_eq]
     exact hJ₀C.trans inf_le_left
   exact nonempty_pPrimeCore_equiv_alt_of_fixed' (hLC.trans hCN) hLpc (zpowers_le.mpr haN)
-    (propM_isPGroup_zpowers ha) (zpowers_le.mpr haL) hJ₀L hTE hT (by norm_num) eJ₀
+    (isPGroup_zpowers_of_two ha) (zpowers_le.mpr haL) hJ₀L hTE hT (by norm_num) eJ₀
     (by norm_num) eL
 
 end CFSG.ComponentClassification.GSThmB.A10T

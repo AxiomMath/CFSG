@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalPrincipalSeriesBlocks
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.SemilinearPrincipalSeries
 public import CFSG.CharacterTheory.Wreathed.ConditionalLinearAugmentationTwists
 public import CFSG.CharacterTheory.Wreathed.ConditionalPrincipalSeriesCount
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public noncomputable section
 
@@ -261,7 +262,7 @@ theorem principalSeries_principal_iff_H [Finite G]
       exact hj.symm
     rw [hτ, map_pow, hν0, one_pow, MonoidHom.one_apply]
   · rintro ⟨⟨k, hk⟩, rfl⟩
-    obtain ⟨l, hl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basisH
+    obtain ⟨l, hl⟩ := Walter.WardLocal.mem_range_basis basisH
       (principalSeries_irreducible_H hn hb hd hP 1).1
     refine ⟨l, ?_, hl⟩
     apply mem_coefficientBlock_of_odd_eq_span basisH ideal principalH

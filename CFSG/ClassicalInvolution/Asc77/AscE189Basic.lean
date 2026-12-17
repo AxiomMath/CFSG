@@ -77,13 +77,6 @@ theorem fixesUniqueCoset_of_centralizer_le {a : G} {H : Subgroup G}
       simpa using h4
     exact (QuotientGroup.eq.mpr (by simpa using H.inv_mem this)).symm
 
-theorem mul_involution_of_commute {z t : G} (hz : z * z = 1) (ht : t * t = 1)
-    (hzt : z * t = t * z) : (z * t) * (z * t) = 1 := by
-  calc (z * t) * (z * t) = z * (t * z) * t := by group
-    _ = z * (z * t) * t := by rw [hzt]
-    _ = (z * z) * (t * t) := by group
-    _ = 1 := by rw [hz, ht, one_mul]
-
 end Basic
 
 end CFSG.ClassicalInvolution.Asc77

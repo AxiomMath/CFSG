@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.TMemRuModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.OutLocalQ
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -42,7 +44,7 @@ theorem ru_model (hL : IsSporadic ↥L .Ru) (hQ : RuPair H L K u) :
   have hu2 : orderOf (⟨u, hQ.1⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hQ.2.1
   have hcu := card_centralizer_of_ruPair hL hQ
   have hcu' : Nat.card (centralizer ({(⟨u, hQ.1⟩ : ↥L)} : Set ↥L)) = 116480 := by
-    rw [FactsA.card_centralizer_subtype L ⟨u, hQ.1⟩]; exact hcu
+    rw [card_centralizer_subgroup L ⟨u, hQ.1⟩]; exact hcu
   have hs : orderOf (f ⟨u, hQ.1⟩) = 2 := by rw [MulEquiv.orderOf_eq, hu2]
   have hcf : Nat.card (centralizer ({f ⟨u, hQ.1⟩} : Set ↥ruP)) = 116480 := by
     rw [← card_centralizer_eq_of_mulEquiv f]
@@ -102,7 +104,7 @@ theorem ru_quot2Data (hf : RuLocalFacts) (hL : IsSporadic ↥L .Ru) (hQ : RuPair
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKL).toEquiv]
     exact hQ.2.2.2.2
   have hcu : Nat.card (centralizer ({(⟨u, hQ.1⟩ : ↥L)} : Set ↥L)) = 116480 := by
-    rw [FactsA.card_centralizer_subtype L ⟨u, hQ.1⟩]
+    rw [card_centralizer_subgroup L ⟨u, hQ.1⟩]
     exact card_centralizer_of_ruPair hL hQ
   have hcardE : Nat.card ↥tmE = 116480 := by
     rw [← hE, Subgroup.card_map_of_injective hΨ]
@@ -112,7 +114,7 @@ theorem ru_quot2Data (hf : RuLocalFacts) (hL : IsSporadic ↥L .Ru) (hQ : RuPair
   have hsimple : IsSimpleGroup ↥((K.subgroupOf L).map Ψ) :=
     (MulEquiv.isSimpleGroup_congr e).1 (hf.simple H L K u hL hQ)
   have hnc : ∃ a b : ↥((K.subgroupOf L).map Ψ), a * b ≠ b * a :=
-    not_comm_of_simple_not_prime (by rw [hcardKP]; norm_num)
+    nonab_of_simple_card (by rw [hcardKP]; norm_num)
   refine ⟨⟨?_, ?_, hsimple, hnc, ⟨2, ?_⟩, ⟨0, ?_⟩, ?_⟩, hcardKP⟩
   · rw [Subgroup.range_subtype]
     exact hKPle

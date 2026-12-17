@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Census.Criteria
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeCentralizer
 import CFSG.RankThree.LocalRank.ThetaCoreQuotients
+import CFSG.Shared.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 
 public section
 
@@ -54,17 +55,6 @@ theorem mem_actImage {K D : Subgroup G} {φ : MulAut (K ⧸ CFSG.pCore 2 K)}
   exact ⟨d, hd, Subgroup.mem_subgroupOf.mp hdD, rfl⟩
 
 omit [Finite G] in
-theorem Transport.mem_pCore_iff_mem_pCoreOf (K : Subgroup G) (x : K) :
-    x ∈ CFSG.pCore 2 K ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 K := by
-  unfold CFSG.Open.pCoreOf
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    exact (Subtype.ext hyx : y = x) ▸ hy
-
-omit [Finite G] in
 theorem quotAct_eq_one_iff (K : Subgroup G) (g : Subgroup.normalizer (K : Set G)) :
     quotAct K g = 1 ↔ ∀ k ∈ K, (g : G) * k * (g : G)⁻¹ * k⁻¹ ∈ CFSG.Open.pCoreOf 2 K := by
   constructor
@@ -73,7 +63,7 @@ theorem quotAct_eq_one_iff (K : Subgroup G) (g : Subgroup.normalizer (K : Set G)
     have h1 := quotAct_mk K g ⟨k, hk⟩ hk'
     rw [h, MulAut.one_apply] at h1
     have h2 := (QuotientGroup.eq_iff_div_mem).mp h1.symm
-    have h3 := (Transport.mem_pCore_iff_mem_pCoreOf K _).mp h2
+    have h3 := (ASVolI.burnsideJ7_mem_pCore_iff K _).mp h2
     simpa [div_eq_mul_inv] using h3
   · intro h
     ext x
@@ -82,7 +72,7 @@ theorem quotAct_eq_one_iff (K : Subgroup G) (g : Subgroup.normalizer (K : Set G)
       have hk' : (g : G) * k * (g : G)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp g.2 k).mp k.2
       rw [quotAct_mk K g k hk', MulAut.one_apply]
       refine (QuotientGroup.eq_iff_div_mem).mpr
-        ((Transport.mem_pCore_iff_mem_pCoreOf K _).mpr ?_)
+        ((ASVolI.burnsideJ7_mem_pCore_iff K _).mpr ?_)
       simpa [div_eq_mul_inv] using h k k.2
 
 omit [Finite G] in
@@ -98,61 +88,6 @@ theorem quotAct_conj (K : Subgroup G) {c : G} (hcK : c ∈ K)
 
 namespace Transport
 
-private theorem pCore_two_quotient_eq_bot {H : Type*} [Group H] :
-    CFSG.pCore 2 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
-  set N : Subgroup H := CFSG.pCore 2 H with hN
-  set M : Subgroup H := (CFSG.pCore 2 (H ⧸ N)).comap (QuotientGroup.mk' N) with hM
-  have hMp : IsPGroup 2 M := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := H ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := H) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hMN : M ≤ N := le_sSup ⟨inferInstance, hMp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hMN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
-
-private theorem pRank_quotient_pCore_two {H : Type*} [Group H] [Finite H]
-    (hO2 : CFSG.pCore 2 H ≠ ⊥) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    CFSG.Open.pRank p (⊤ : Subgroup (H ⧸ CFSG.pCore 2 H)) =
-      CFSG.Assembly.RankThreeEven.localRank p H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : IsPGroup 2 (CFSG.pCore 2 H) := CFSG.pCore_isPGroup
-  obtain ⟨k, hk⟩ := h2.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hk
-    exact hO2 (Subgroup.eq_bot_of_card_eq _ hk)
-  have hpN : ¬ p ∣ Nat.card (CFSG.pCore 2 H) := by
-    rw [hk]
-    intro h
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-  have heven : Even (Nat.card (CFSG.pCore 2 H)) := by
-    rw [hk]
-    exact (Nat.even_pow' hk0).mpr even_two
-  have : (CFSG.pCore 2 H).Normal := CFSG.pCore_normal
-  obtain ⟨h1, h2⟩ := CFSG.RankThree.Classical2.localRank_eq_pRank_of_even hp hp2
-    (CFSG.pCore 2 H) hpN heven
-  exact (h1.trans h2).symm
-
-private theorem localRank_le_evenRank {H : Type*} [Group H] [Finite H] {r : ℕ} (hr : r.Prime)
-    (hr2 : r ≠ 2) :
-    CFSG.Assembly.RankThreeEven.localRank r H ≤ CFSG.Assembly.evenRank H := by
-  refine csSup_le' ?_
-  rintro _ ⟨T, hT, rfl⟩
-  exact CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank r hr hr2 T hT
-
 end Transport
 
 theorem rankHyp_of_census {K D : Subgroup G} (hKD : SectionFourHyp ↥(K ⊔ D))
@@ -164,14 +99,14 @@ theorem rankHyp_of_census {K D : Subgroup G} (hKD : SectionFourHyp ↥(K ⊔ D))
     (Census.localRank_eq_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (le_sup_left : K ≤ K ⊔ D)).symm hp).le.trans
       (localRank_subgroup_le hp _)
-  refine ⟨hKq, Transport.pCore_two_quotient_eq_bot, ?_, ?_, ?_⟩
+  refine ⟨hKq, Sec15.SimsBaumann.sbl2cyc_pCore_quotient, ?_, ?_, ?_⟩
   · exact (CFSG.IsKGroup.of_injective hKD.kGroup (Subgroup.inclusion le_sup_left)
       (Subgroup.inclusion_injective _)).quotient _
-  · rw [Transport.pRank_quotient_pCore_two hO2' Nat.prime_three (by norm_num)]
+  · rw [Sec4.Census.pRank_quotient_pCore_two hO2' Nat.prime_three (by norm_num)]
     exact (hloc 3 Nat.prime_three).trans
       ((Transport.localRank_le_evenRank Nat.prime_three (by norm_num)).trans hKD.evenRank_le)
   · intro p hp hp3
-    rw [Transport.pRank_quotient_pCore_two hO2' hp (by omega)]
+    rw [Sec4.Census.pRank_quotient_pCore_two hO2' hp (by omega)]
     have h1 := hKD.localRank_lt p hp hp3
     have h2 := hloc p hp
     omega
@@ -274,27 +209,6 @@ theorem isPerfect_bar (hLK : L ≤ K) (hLp : Group.IsPerfect L) :
   exact Group.IsPerfect.ofSurjective (f := toBar hLK) (toBar_surjective hLK)
 
 end Bar
-
-private theorem isSLThreePi_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
-    (h : Sec4.IsSLThreePi X) : Sec4.IsSLThreePi X' := by
-  obtain ⟨q, K, hK, hKf, h⟩ := h
-  refine ⟨q, K, hK, hKf, ?_⟩
-  rcases h with ⟨h1, h2, ⟨φ⟩⟩ | ⟨h1, h2, ⟨φ⟩⟩
-  · exact Or.inl ⟨h1, h2, ⟨e.symm.trans φ⟩⟩
-  · exact Or.inr ⟨h1, h2, ⟨e.symm.trans φ⟩⟩
-
-private theorem isTripleCover_of_mulEquiv {X X' Y : Type*} [Group X] [Group X'] [Group Y]
-    (e : X ≃* X') (h : Sec4.IsTripleCover X Y) : Sec4.IsTripleCover X' Y := by
-  obtain ⟨hcard, ⟨φ⟩⟩ := h
-  have hc : (Subgroup.center X).map e.toMonoidHom = Subgroup.center X' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ⟨(QuotientGroup.congr _ _ e hc).symm.trans φ⟩⟩
-  rw [← hc, Subgroup.card_map_of_injective e.injective, hcard]
-
-theorem isType198_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsType198 Y) : IsType198 Y' :=
-  h.imp (isSLThreePi_of_mulEquiv e)
-    fun h => h.imp (isTripleCover_of_mulEquiv e) (isTripleCover_of_mulEquiv e)
 
 section Local
 
@@ -551,3 +465,19 @@ theorem autDatum_of_census
 end Aut
 
 end CFSG.RankThree.PartTwo.Sec19.SimsC198
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item185Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem actImage_mono {K D D' : Subgroup G} (h : D ≤ D') :
+    Sec19.SimsC198.actImage K D ≤ Sec19.SimsC198.actImage K D' := by
+  rintro _ ⟨x, hx, rfl⟩
+  exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx)))
+
+end CFSG.RankThree.PartTwo.Sec18.Item185Proof

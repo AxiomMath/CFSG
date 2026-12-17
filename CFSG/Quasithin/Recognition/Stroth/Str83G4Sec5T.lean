@@ -230,7 +230,7 @@ theorem str83G4_exists_fpf_x
     have hwv : d.w * v * d.w⁻¹ ∈ Z2 L1 L2 S :=
       (Subgroup.mem_normalizer_iff.mp (hHZ2 d.hwH2) v).mp hv
     have hm2 : d₂⁻¹ * v * d₂⁻¹⁻¹ * v⁻¹ ∈ CFSG.conjugate (Z1 L1 L2 S) d.w := by
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       have e : d.w * (d₂⁻¹ * v * d₂⁻¹⁻¹ * v⁻¹) * d.w⁻¹ =
           d₂ * (d.w * v * d.w⁻¹) * d₂⁻¹ * (d.w * v * d.w⁻¹)⁻¹ := by
         calc d.w * (d₂⁻¹ * v * d₂⁻¹⁻¹ * v⁻¹) * d.w⁻¹ = (d.w * d₂⁻¹ * d.w⁻¹) * (d.w * v * d.w⁻¹) *

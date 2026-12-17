@@ -33,13 +33,6 @@ structure BenderLocalFacts (P S V : Subgroup G) : Prop where
 
 namespace OddAux
 
-theorem conjSub_eq_of_mem_normalizer' {k : G} {V : Subgroup G}
-    (hk : k ∈ Subgroup.normalizer (V : Set G)) : conjSub k V = V := by
-  ext y
-  rw [mem_conjSub]
-  have := Subgroup.mem_normalizer_iff.mp (inv_mem hk) y
-  simpa using this.symm
-
 theorem conjSet_isPretransitive (P V : Subgroup G) :
     MulAction.IsPretransitive ↥P (ConjSet P V) := by
   refine ⟨fun U U' => ?_⟩
@@ -54,10 +47,6 @@ theorem mem_kerAct {P V : Subgroup G} {s : ↥P} :
   unfold kerAct
   rw [MonoidHom.mem_ker, Equiv.ext_iff]
   simp [MulAction.toPermHom_apply, MulAction.toPerm_apply]
-
-theorem conjAct_coe (W : Subgroup G) (x : Subgroup.normalizer (W : Set G)) (a : ↥W) :
-    ((conjAct W x a : ↥W) : G) = x * a * (x : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply W x a
 
 theorem wSide [Finite G] {P S V W : Subgroup G} {z g : G} {t : ConjSet P V → G}
     (hB : BenderLocalFacts P S V) (hW : IsElemAbelian 2 W)
@@ -77,7 +66,7 @@ theorem wSide [Finite G] {P S V W : Subgroup G} {z g : G} {t : ConjSet P V → G
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ↥P →* MulAut ↥W,
       ∀ (x : ↥P) (a : ↥W), ((ρ x a : ↥W) : G) = x * a * (x : G)⁻¹ :=
     ⟨(conjAct W).comp (Subgroup.inclusion hPN),
-      fun x a => conjAct_coe W (Subgroup.inclusion hPN x) a⟩
+      fun x a => AutOn.coe_conjAct_apply W (Subgroup.inclusion hPN x) a⟩
   obtain ⟨tW, htW⟩ : ∃ tW : ConjSet P V → ↥W, ∀ a, ((tW a : ↥W) : G) = t a :=
     ⟨fun a => ⟨t a, ht.t_mem a⟩, fun a => rfl⟩
   obtain ⟨zW, hzW⟩ : ∃ zW : ↥W, (zW : G) = z := ⟨⟨z, ht.z_mem⟩, rfl⟩

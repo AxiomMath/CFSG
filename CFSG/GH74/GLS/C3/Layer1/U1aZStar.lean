@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.U1aSetup
 public import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -18,7 +21,7 @@ theorem exists_commuting_conj (S : Setup M L N W Q T) {y : G} (hy : orderOf y = 
   have hcon : ∀ l ∈ L, l * y * l⁻¹ ≠ y → (l * y * l⁻¹) * y ≠ y * (l * y * l⁻¹) :=
     fun l hl h1 h2 => hcon0 ⟨l, hl, h1, h2⟩
   have hyy : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hy
-  have hyinv : y⁻¹ = y := inv_eq_self_of_orderOf_eq_two hy
+  have hyinv : y⁻¹ = y := z_inv_eq hy
   have hy1 : y ≠ 1 := by
     rintro rfl
     simp at hy
@@ -38,7 +41,7 @@ theorem exists_commuting_conj (S : Setup M L N W Q T) {y : G} (hy : orderOf y = 
     obtain ⟨l, hl, z, hz, rfl⟩ := hg'
     exact ⟨l, hl, z, hz, rfl⟩
   have hLH : L ≤ L ⊔ zpowers y := le_sup_left
-  have hyH : y ∈ L ⊔ zpowers y := mem_sup_right (mem_zpowers y)
+  have hyH : y ∈ L ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)
   have hconj : ∀ g ∈ L ⊔ zpowers y, ∃ l ∈ L, g * y * g⁻¹ = l * y * l⁻¹ := by
     intro g hg
     obtain ⟨l, hl, z, hz, rfl⟩ := hmem g hg

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzNonNormal.E8Diag
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.Abelian
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -17,10 +18,10 @@ theorem outerComm_graphFixedRootGroup_D4
   · subst hp2
     obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, -⟩ :=
       even_triality_exact_automorphism_normal_form hf K hK σ hσ
-    exact outerComm_of_hom (SeitzNonNormal.ringEquiv_mul_comm_of_finite K) Θ hker.le
+    exact outerComm_of_hom (ringAut_comm K) Θ hker.le
   · obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, -⟩ :=
       odd_triality_exact_automorphism_normal_form hp hp2 hf K hK σ hσ
-    exact outerComm_of_hom (SeitzNonNormal.ringEquiv_mul_comm_of_finite K) Θ hker.le
+    exact outerComm_of_hom (ringAut_comm K) Θ hker.le
 
 theorem p1OffCharAlmostSimpleNonNormalAt_trialityD4
     {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid) :

@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofOuter
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec6.Item65One
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -28,7 +29,7 @@ theorem eq_inSubgroup_perfectResidual_of_isSubnormal {Q : Type} [Group Q] [Finit
     (hS : IsSimpleGroup (inSubgroup perfectResidual R)) :
     N = inSubgroup perfectResidual R := by
   have hNS : N ≤ inSubgroup perfectResidual R := KFacts.le_inSubgroup_perfectResidual hN hNR
-  have hSR : inSubgroup perfectResidual R ≤ R := Item87Proof.residual_le R
+  have hSR : inSubgroup perfectResidual R ≤ R := PartOne.FieldFix.inSubgroup_perfectResidual_le_self R
   have hsubS : (N.subgroupOf (inSubgroup perfectResidual R)).IsSubnormal := by
     have h2 : N.subgroupOf (inSubgroup perfectResidual R) =
         Subgroup.comap (Subgroup.inclusion hSR) (N.subgroupOf R) := by
@@ -124,7 +125,7 @@ theorem imageModTheta_sec8I_eq_perfectResidual (hC : KF87Cent) (h : Sec8Pair G A
     (Hering418.isPerfect_imageModTheta hK)
     (Hering418.imageModTheta_isSubnormal_barCentralizer hcY hc3 hK)
     (Hering418.imageModTheta_ne_bot (hKM.trans inf_le_left)
-      (Sec6.isQuasisimple_of_mem_thetaComponentsIn hK)) hS
+      (Sec18.quasisimple_of_mem_thetaComponentsIn hK)) hS
 
 theorem imageModTheta_sec8J_eq_perfectResidual (hC : KF87Cent) (h84 : Pair84A)
     (h : Sec8Pair G A c L a b X n) (hJ : sec8J X a ≠ ⊥)
@@ -144,7 +145,7 @@ theorem imageModTheta_sec8J_eq_perfectResidual (hC : KF87Cent) (h84 : Pair84A)
     (Hering418.isPerfect_imageModTheta hK)
     (Hering418.imageModTheta_isSubnormal_barCentralizer hbY hb3 hK)
     (Hering418.imageModTheta_ne_bot (hKM.trans inf_le_left)
-      (Sec6.isQuasisimple_of_mem_thetaComponentsIn hK)) hS
+      (Sec18.quasisimple_of_mem_thetaComponentsIn hK)) hS
 
 end Pair
 
@@ -160,7 +161,7 @@ theorem isSimpleGroup_perfectResidual_of_isoGTwoEven {R : Subgroup Q} {m : ℕ} 
     calc 3 ≤ 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K hK3
-  have hsg := Sec11.KS11Lie2Proof.isSimpleGroup_g2 hK3
+  have hsg := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hK3
   have : IsSimpleGroup R := MulEquiv.isSimpleGroup e
   have : Group.IsPerfect R := by
     have hqR : IsQuasisimple R := LocalCores.isQuasisimple_of_mulEquiv e.symm hq

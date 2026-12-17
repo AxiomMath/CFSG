@@ -6,6 +6,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,10 +28,6 @@ theorem validB_symp {x : El} (h : validB x = true) : symp x.1 = true := (validB_
 
 private theorem w183finSp44_gmul_lt {a b : Nat} (ha : a < 4) (hb : b < 4) : gmul a b < 4 := by
   interval_cases a <;> interval_cases b <;> decide
-
-private theorem w183finSp44_e2_lt (M i j : Nat) : e2 M i j < 4 := by
-  unfold e2
-  exact Nat.and_lt_two_pow _ (y := 3) (n := 2) (by norm_num)
 
 private theorem w183finSp44_or8_lo (a b c d e f g h : Nat) (ha : a < 4) (hb : b < 4)
     (hc : c < 4) (hd : d < 4) (he : e < 4) (hf : f < 4) (hg : g < 4) (hh : h < 4) :
@@ -114,30 +111,6 @@ private theorem w183finSp44_scal_lt {a b : Nat} (hb : b < 256) : scal a b < 256 
   · exact w183finSp44_mulW_lt hb
   · apply Nat.xor_lt_two_pow (n := 8) hb
     exact w183finSp44_mulW_lt hb
-
-private theorem w183finSp44_row_lt (M i : Nat) : row M i < 256 := by
-  unfold row
-  exact Nat.and_lt_two_pow _ (y := 255) (n := 8) (by norm_num)
-
-private theorem w183finSp44_mulRow_lt (r B : Nat) : mulRow r B < 256 := by
-  unfold mulRow
-  repeat' apply Nat.xor_lt_two_pow (n := 8)
-  all_goals exact w183finSp44_scal_lt (w183finSp44_row_lt B _)
-
-private theorem w183finSp44_mmul_lt (A B : Nat) : mmul A B < 4294967296 := by
-  rw [show (4294967296 : Nat) = 2^32 by norm_num]
-  unfold mmul
-  have hm0 := w183finSp44_mulRow_lt (row A 0) B
-  have hm1 := w183finSp44_mulRow_lt (row A 1) B
-  have hm2 := w183finSp44_mulRow_lt (row A 2) B
-  have hm3 := w183finSp44_mulRow_lt (row A 3) B
-  apply Nat.or_lt_two_pow (n := 32)
-  · apply Nat.or_lt_two_pow (n := 32)
-    · apply Nat.or_lt_two_pow (n := 32)
-      · exact lt_of_lt_of_le hm0 (by norm_num)
-      · exact lt_of_lt_of_le (Nat.shiftLeft_lt (n := 8) hm1) (by norm_num)
-    · exact lt_of_lt_of_le (Nat.shiftLeft_lt (n := 8) hm2) (by norm_num)
-  · exact Nat.shiftLeft_lt (n := 8) hm3
 
 @[expose] noncomputable def toS4 (g : Nat) (hg : symp g = true) : S4 :=
   let M := decodeM g
@@ -315,7 +288,7 @@ theorem validB_gmulE {x y : El} (hx : validB x = true) (hy : validB y = true) :
   have hy' := validB_symp hy
   rw [validB_iff] at hx hy ⊢
   refine ⟨?_, ?_, ?_⟩
-  · exact w183finSp44_mmul_lt _ _
+  · exact mmul_lt_K _ _
   · exact w183finSp44_symp_mmul hx' (w183finSp44_symp_rhoPow x.2 hy')
   · exact Nat.mod_lt _ (by norm_num)
 
@@ -323,7 +296,7 @@ theorem validB_invE {x : El} (hx : validB x = true) : validB (invE x) = true := 
   have hx' := validB_symp hx
   rw [validB_iff] at hx ⊢
   refine ⟨?_, ?_, ?_⟩
-  · exact w183finSp44_rhoPow_lt _ (w183finSp44_mmul_lt _ _)
+  · exact w183finSp44_rhoPow_lt _ (mmul_lt_K _ _)
   · exact w183finSp44_symp_rhoPow _ (w183finSp44_symp_invMat hx')
   · exact Nat.mod_lt _ (by norm_num)
 
@@ -333,7 +306,7 @@ theorem autOf_gmulE {x y : El} (hx : validB x = true) (hy : validB y = true) :
   rw [w183finSp44_toS4_gmulE hx hy]
   simp only [gmulE]
   rw [map_mul]
-  rw [CFSG.QuasithinUnique.Setup.X7b.conj_apply_eq']
+  rw [StandardType.conj_apply_mulAut]
   rw [← w183finSp44_pow_inv_mul_pow_mod x.2 y.2]
   group
 
@@ -357,7 +330,7 @@ theorem autOf_invE {x : El} (hx : validB x = true) : autOf (invE x) = (autOf x)�
   rw [autOf, dite_eq_left (validB_invE hx), autOf, dite_eq_left hx]
   rw [w183finSp44_toS4_invE hx]
   simp only [invE]
-  rw [CFSG.QuasithinUnique.Setup.X7b.conj_apply_eq']
+  rw [StandardType.conj_apply_mulAut]
   rw [hpj]
   simp only [inv_inv]
   rw [map_inv (MulAut.conj : S4 →* MulAut S4)]

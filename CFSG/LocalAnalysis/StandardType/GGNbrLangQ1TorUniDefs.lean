@@ -55,7 +55,7 @@ theorem q1RToralTransfer_mono
 theorem exists_unitaryInvolution {m : ℕ} (hm : 1 ≤ m) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ m) ^ 2) :
     ∃ τ : K ≃+* K, (∀ x, τ (τ x) = x) ∧ ∀ x, τ x = x ^ 2 ^ m := by
-  have h := unitaryFieldData_of_card hm hK
+  have h := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm hK
   let τ : K ≃+* K := RingEquiv.ofBijective h.bar
     ⟨h.bar.injective, fun y => ⟨h.bar y, h.bar_bar y⟩⟩
   exact ⟨τ, fun x => h.bar_bar x, fun x => h.bar_apply x⟩

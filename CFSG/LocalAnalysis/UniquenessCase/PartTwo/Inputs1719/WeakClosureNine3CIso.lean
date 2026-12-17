@@ -2,6 +2,10 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -13,22 +17,6 @@ open scoped commutatorElement Pointwise
 section Transfer
 
 variable {E : Type*} [Group E]
-
-theorem commutatorElement_mul_right_of_mem_center {x y n : E} (hn : n ∈ center E) :
-    ⁅x * n, y⁆ = ⁅x, y⁆ := by
-  have h : y * n = n * y := mem_center_iff.mp hn y
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * n * y * (x * n)⁻¹ * y⁻¹ = x * (n * y) * n⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * n) * n⁻¹ * x⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_left_of_mem_center {x y n : E} (hn : n ∈ center E) :
-    ⁅x, y * n⁆ = ⁅x, y⁆ := by
-  have h : x⁻¹ * n = n * x⁻¹ := mem_center_iff.mp hn x⁻¹
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (y * n) * x⁻¹ * (y * n)⁻¹ = x * y * (n * x⁻¹) * n⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * n) * n⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 theorem commutatorElement_mem_zpowers {a b : E} (hc : ⁅a, b⁆ ∈ center E) {x y : E}
     (hx : x ∈ closure {a, b}) (hy : y ∈ closure {a, b}) : ⁅x, y⁆ ∈ zpowers ⁅a, b⁆ := by
@@ -75,8 +63,8 @@ theorem commutator_ne_top_of_center [Finite E] {N H : Subgroup E} (hNc : N ≤ c
     intro x hx y hy
     obtain ⟨w₁, hw₁, n₁, hn₁, rfl⟩ := hgen x hx
     obtain ⟨w₂, hw₂, n₂, hn₂, rfl⟩ := hgen y hy
-    rw [commutatorElement_mul_right_of_mem_center (hNc hn₁),
-      commutatorElement_mul_left_of_mem_center (hNc hn₂)]
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hNc hn₁),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_right (hNc hn₂)]
     exact commutatorElement_mem_zpowers hcc hw₁ hw₂
   have hHc : (commutator H).map H.subtype ≤ zpowers c := by
     change (⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ : Subgroup H).map H.subtype ≤ zpowers c
@@ -122,11 +110,6 @@ theorem commutator_ne_top_of_center [Finite E] {N H : Subgroup E} (hNc : N ≤ c
   omega
 
 end Transfer
-
-theorem card_eq_card_range_mul_card_ker {K B : Type*} [Group K] [Group B] (f : K →* B) :
-    Nat.card K = Nat.card f.range * Nat.card f.ker := by
-  rw [f.ker.card_eq_card_quotient_mul_card_subgroup,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
 
 section Fibre
 
@@ -267,14 +250,14 @@ theorem exists_mulEquiv_of_fibre (ψ : X →* B) (π : Y →* B)
     rw [hDE, _root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, hr2, hMperf]
   have hB0 : 0 < Nat.card (L.map ψ) := Nat.card_pos
   have hcL : Nat.card L = Nat.card (L.map ψ) * 3 := by
-    rw [card_eq_card_range_mul_card_ker (ψ.comp L.subtype), MonoidHom.range_comp,
+    rw [card_eq_range_mul_ker (ψ.comp L.subtype), MonoidHom.range_comp,
       range_subtype, ← hk3]
     congr 1
     have h1 : (ψ.comp L.subtype).ker = ψ.ker.subgroupOf L := by ext x; exact Iff.rfl
     rw [h1]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkL).toEquiv
   have hcML : Nat.card ML = Nat.card (L.map ψ) * 3 := by
-    rw [card_eq_card_range_mul_card_ker (π.comp ML.subtype), MonoidHom.range_comp,
+    rw [card_eq_range_mul_ker (π.comp ML.subtype), MonoidHom.range_comp,
       range_subtype, ← hψL, ← hkM3]
     congr 1
     have h0 : (π.comp ML.subtype).ker = π.ker.subgroupOf ML := by ext x; exact Iff.rfl
@@ -286,11 +269,11 @@ theorem exists_mulEquiv_of_fibre (ψ : X →* B) (π : Y →* B)
     rw [h1]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkM).toEquiv
   have hcPL : Nat.card PL = Nat.card (L.map ψ) * 9 := by
-    rw [card_eq_card_range_mul_card_ker f, hrf, hkf, ← hcardN]
+    rw [card_eq_range_mul_ker f, hrf, hkf, ← hcardN]
     exact congrArg _ (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNPL).toEquiv)
   set kD := (f.comp DE.subtype).ker with hkD
   have hcDE : Nat.card DE = Nat.card (L.map ψ) * Nat.card kD := by
-    rw [card_eq_card_range_mul_card_ker (f.comp DE.subtype), MonoidHom.range_comp,
+    rw [card_eq_range_mul_ker (f.comp DE.subtype), MonoidHom.range_comp,
       range_subtype, hfD]
   have hkD9 : Nat.card kD ∣ 9 := by
     have h1 : kD.map DE.subtype ≤ f.ker := by

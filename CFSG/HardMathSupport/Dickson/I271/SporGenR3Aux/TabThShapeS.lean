@@ -37,7 +37,7 @@ theorem shapeRkAt_of_simple_small_index {t : Q} (ht3 : orderOf t = 3)
     (hG : LeafType 3 ↥E) : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) t := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := Subgroup.centralizer ({t} : Set Q) with hCdef
-  have hEZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hEZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_nonabelian hnab
   set E' : Subgroup ↥C := E.subgroupOf C with hE'def
   have eE : ↥E' ≃* ↥E := Subgroup.subgroupOfEquivOfLe hEC
   have : IsSimpleGroup ↥E' := eE.isSimpleGroup_congr.2 hs
@@ -70,7 +70,7 @@ theorem shapeRkAt_of_simple_small_index {t : Q} (ht3 : orderOf t = 3)
     · exact h
   have hcore : GLAPPrimeCore 3 ↥E = ⊥ := by
     have := hs
-    exact glaPPrimeCore_eq_bot_of_simple Nat.prime_three h3
+    exact MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple Nat.prime_three h3
   have hcent : IsPGroup 3 ↥(C ⊓ Subgroup.centralizer (E : Set Q)) := by
     set Z : Subgroup Q := C ⊓ Subgroup.centralizer (E : Set Q) with hZdef
     have hZC : Z ≤ C := inf_le_left

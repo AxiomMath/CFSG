@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1POddBase
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,9 +15,9 @@ open CFSG.Open
 theorem gomiOdd_two_pow_nine_dvd_ordBC {n q : ℕ} (hq : Odd q) (hn : 3 ≤ n) :
     2 ^ 9 ∣ ordBC n q := by
   unfold ordBC
-  have h8 : 8 ∣ q ^ 2 - 1 := gomiOdd_eight_dvd_sq_sub_one hq
-  have h16 : 16 ∣ q ^ 4 - 1 := gomiOdd_sixteen_dvd_pow_four_sub_one hq
-  have h8' : 8 ∣ q ^ 6 - 1 := h8.trans (by simpa using gomiOdd_sq_sub_one_dvd_pow_two_mul q 3)
+  have h8 : 8 ∣ q ^ 2 - 1 := Nat.eight_dvd_sq_sub_one_of_odd hq
+  have h16 : 16 ∣ q ^ 4 - 1 := sixteen_dvd_fourth_sub hq
+  have h8' : 8 ∣ q ^ 6 - 1 := h8.trans (by simpa using rest_sq_sub_one_dvd q 3)
   have hprod : (q ^ 2 - 1) * (q ^ 4 - 1) * (q ^ 6 - 1) ∣
       ∏ i ∈ Finset.Icc 1 n, (q ^ (2 * i) - 1) := by
     have hsub : Finset.Icc 1 3 ⊆ Finset.Icc 1 n := Finset.Icc_subset_Icc le_rfl hn
@@ -38,10 +41,10 @@ theorem gomiOddB_prod6 (q : ℕ) : ∏ i ∈ Finset.Icc 2 6, (q ^ i - 1) =
   simp [Finset.prod_Icc_succ_top, mul_assoc]
 
 theorem gomiOdd_two_pow_nine_dvd_ordA_four {q : ℕ} (hq : Odd q) : 2 ^ 9 ∣ ordA 4 q := by
-  have h8 := gomiOdd_eight_dvd_sq_sub_one hq
-  have h16 := gomiOdd_sixteen_dvd_pow_four_sub_one hq
-  have h3 := gomiOdd_two_dvd_pow_sub_one hq 3
-  have h5 := gomiOdd_two_dvd_pow_sub_one hq 5
+  have h8 := Nat.eight_dvd_sq_sub_one_of_odd hq
+  have h16 := sixteen_dvd_fourth_sub hq
+  have h3 := two_dvd_pow_sub_one hq 3
+  have h5 := two_dvd_pow_sub_one hq 5
   have hprod : ∏ i ∈ Finset.Icc 2 (4 + 1), (q ^ i - 1) =
       (q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1) * (q ^ 5 - 1) := gomiOddB_prod5 q
   unfold ordA
@@ -50,7 +53,7 @@ theorem gomiOdd_two_pow_nine_dvd_ordA_four {q : ℕ} (hq : Odd q) : 2 ^ 9 ∣ or
     Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left (4 + 1) (q - 1))
   have hgX : Nat.gcd (4 + 1) (q - 1) ∣
       q ^ (4 * (4 + 1) / 2) * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1) * (q ^ 5 - 1)) :=
-    ((Nat.gcd_dvd_right (4 + 1) (q - 1)).trans (gomiOdd_sub_one_dvd_pow_sub_one q 2)).trans
+    ((Nat.gcd_dvd_right (4 + 1) (q - 1)).trans (Nat.sub_one_dvd_pow_sub_one q 2)).trans
       ⟨q ^ (4 * (4 + 1) / 2) * ((q ^ 3 - 1) * (q ^ 4 - 1) * (q ^ 5 - 1)), by ring⟩
   refine gomiOdd_pow_dvd_div_of_odd hgX hgodd ?_
   refine Dvd.dvd.mul_left ?_ _
@@ -60,16 +63,16 @@ theorem gomiOdd_two_pow_nine_dvd_ordA_four {q : ℕ} (hq : Odd q) : 2 ^ 9 ∣ or
 
 theorem gomiOdd_two_pow_nine_dvd_ordA_ge {n q : ℕ} (hq : Odd q) (hn : 5 ≤ n) :
     2 ^ 9 ∣ ordA n q := by
-  have h8 := gomiOdd_eight_dvd_sq_sub_one hq
-  have h16 := gomiOdd_sixteen_dvd_pow_four_sub_one hq
-  have h5 := gomiOdd_two_dvd_pow_sub_one hq 5
-  have h6 : 8 ∣ q ^ 6 - 1 := h8.trans (by simpa using gomiOdd_sq_sub_one_dvd_pow_two_mul q 3)
+  have h8 := Nat.eight_dvd_sq_sub_one_of_odd hq
+  have h16 := sixteen_dvd_fourth_sub hq
+  have h5 := two_dvd_pow_sub_one hq 5
+  have h6 : 8 ∣ q ^ 6 - 1 := h8.trans (by simpa using rest_sq_sub_one_dvd q 3)
   unfold ordA
   have hsub : Finset.Icc 2 6 ⊆ Finset.Icc 2 (n + 1) := Finset.Icc_subset_Icc le_rfl (by omega)
   obtain ⟨R, hR⟩ := Finset.prod_dvd_prod_of_subset (Finset.Icc 2 6) (Finset.Icc 2 (n + 1))
     (fun i => q ^ i - 1) hsub
   rw [gomiOddB_prod6] at hR
-  obtain ⟨u, hu⟩ := gomiOdd_sub_one_dvd_pow_sub_one q 3
+  obtain ⟨u, hu⟩ := Nat.sub_one_dvd_pow_sub_one q 3
   obtain ⟨h, hh⟩ : Nat.gcd (n + 1) (q - 1) ∣ q - 1 := Nat.gcd_dvd_right _ _
   have hgpos : 0 < Nat.gcd (n + 1) (q - 1) := Nat.gcd_pos_of_pos_left _ (by omega)
   set g := Nat.gcd (n + 1) (q - 1) with hg
@@ -94,29 +97,22 @@ theorem gomiOdd_two_pow_nine_dvd_ordA {n q : ℕ} (hq : Odd q) (hn : 4 ≤ n) :
   · exact gomiOdd_two_pow_nine_dvd_ordA_four hq
   · exact gomiOdd_two_pow_nine_dvd_ordA_ge hq hn5
 
-theorem gomiOddB_natCast_pow_toNat (q i : ℕ) : ((q : ℤ) ^ i).toNat = q ^ i := by
-  exact_mod_cast Int.toNat_natCast (q ^ i)
-
-theorem gomiOddB_natCast_pow_add_one_toNat (q i : ℕ) :
-    ((q : ℤ) ^ i + 1).toNat = q ^ i + 1 := by
-  exact_mod_cast Int.toNat_natCast (q ^ i + 1)
-
 theorem gomiOddB_prodU5 (q : ℕ) :
     ∏ i ∈ Finset.Icc 2 5, ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat =
       (q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) * (q ^ 5 + 1) := by
-  simp [Finset.prod_Icc_succ_top, gomiOddB_natCast_pow_toNat, gomiOddB_natCast_pow_add_one_toNat]
+  simp [Finset.prod_Icc_succ_top, natCast_pow_toNat, natCast_pow_add_one_toNat]
 
 theorem gomiOddB_prodU6 (q : ℕ) :
     ∏ i ∈ Finset.Icc 2 6, ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat =
       (q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) * (q ^ 5 + 1) * (q ^ 6 - 1) := by
-  simp [Finset.prod_Icc_succ_top, gomiOddB_natCast_pow_toNat, gomiOddB_natCast_pow_add_one_toNat]
+  simp [Finset.prod_Icc_succ_top, natCast_pow_toNat, natCast_pow_add_one_toNat]
 
 theorem gomiOdd_two_pow_nine_dvd_ordTwistedA_four {q : ℕ} (hq : Odd q) :
     2 ^ 9 ∣ ordTwistedA 4 q := by
-  have h8 := gomiOdd_eight_dvd_sq_sub_one hq
-  have h16 := gomiOdd_sixteen_dvd_pow_four_sub_one hq
-  have h3 := gomiOdd_two_dvd_pow_add_one hq 3
-  have h5 := gomiOdd_two_dvd_pow_add_one hq 5
+  have h8 := Nat.eight_dvd_sq_sub_one_of_odd hq
+  have h16 := sixteen_dvd_fourth_sub hq
+  have h3 := two_dvd_pow_add_one hq 3
+  have h5 := two_dvd_pow_add_one hq 5
   have hprod : ∏ i ∈ Finset.Icc 2 (4 + 1), ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat =
       (q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) * (q ^ 5 + 1) := gomiOddB_prodU5 q
   unfold ordTwistedA
@@ -126,7 +122,7 @@ theorem gomiOdd_two_pow_nine_dvd_ordTwistedA_four {q : ℕ} (hq : Odd q) :
   have hgX : Nat.gcd (4 + 1) (q + 1) ∣
       q ^ (4 * (4 + 1) / 2) * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) * (q ^ 5 + 1)) :=
     ((Nat.gcd_dvd_right (4 + 1) (q + 1)).trans
-      (gomiOdd_add_one_dvd_pow_add_one q (by decide : Odd 3))).trans
+      (add_one_dvd_pow_add_one q (by decide : Odd 3))).trans
       ⟨q ^ (4 * (4 + 1) / 2) * ((q ^ 2 - 1) * (q ^ 4 - 1) * (q ^ 5 + 1)), by ring⟩
   refine gomiOdd_pow_dvd_div_of_odd hgX hgodd ?_
   refine Dvd.dvd.mul_left ?_ _
@@ -136,16 +132,16 @@ theorem gomiOdd_two_pow_nine_dvd_ordTwistedA_four {q : ℕ} (hq : Odd q) :
 
 theorem gomiOdd_two_pow_nine_dvd_ordTwistedA_ge {n q : ℕ} (hq : Odd q) (hn : 5 ≤ n) :
     2 ^ 9 ∣ ordTwistedA n q := by
-  have h8 := gomiOdd_eight_dvd_sq_sub_one hq
-  have h16 := gomiOdd_sixteen_dvd_pow_four_sub_one hq
-  have h5 := gomiOdd_two_dvd_pow_add_one hq 5
-  have h6 : 8 ∣ q ^ 6 - 1 := h8.trans (by simpa using gomiOdd_sq_sub_one_dvd_pow_two_mul q 3)
+  have h8 := Nat.eight_dvd_sq_sub_one_of_odd hq
+  have h16 := sixteen_dvd_fourth_sub hq
+  have h5 := two_dvd_pow_add_one hq 5
+  have h6 : 8 ∣ q ^ 6 - 1 := h8.trans (by simpa using rest_sq_sub_one_dvd q 3)
   unfold ordTwistedA
   have hsub : Finset.Icc 2 6 ⊆ Finset.Icc 2 (n + 1) := Finset.Icc_subset_Icc le_rfl (by omega)
   obtain ⟨R, hR⟩ := Finset.prod_dvd_prod_of_subset (Finset.Icc 2 6) (Finset.Icc 2 (n + 1))
     (fun i => ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) hsub
   rw [gomiOddB_prodU6] at hR
-  obtain ⟨u, hu⟩ := gomiOdd_add_one_dvd_pow_add_one q (by decide : Odd 3)
+  obtain ⟨u, hu⟩ := add_one_dvd_pow_add_one q (by decide : Odd 3)
   obtain ⟨h, hh⟩ : Nat.gcd (n + 1) (q + 1) ∣ q + 1 := Nat.gcd_dvd_right _ _
   have hgpos : 0 < Nat.gcd (n + 1) (q + 1) := Nat.gcd_pos_of_pos_left _ (by omega)
   set g := Nat.gcd (n + 1) (q + 1) with hg

@@ -4,6 +4,16 @@ public import CFSG.LocalAnalysis.GH72.Sec4Iso
 import CFSG.LocalAnalysis.GH72.Coprime
 import CFSG.GroupTheory.PGroup.LtInfNormalizer
 public import CFSG.LocalAnalysis.GH72.Sec4K0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -36,11 +46,11 @@ theorem exists_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E P 
       exact congrArg Subtype.val (mem_center_iff.1 c.2 ⟨h, hh⟩)
     rw [hZb, mem_bot] at hmem
     exact Subtype.ext (Subtype.ext hmem)
-  have hZodd : Odd (Nat.card Z) := odd_card_of_le inf_le_left (odd_card_of_isPGroup hp hp2 hP)
+  have hZodd : Odd (Nat.card Z) := odd_card_of_le inf_le_left (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hP)
   have hZab : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := fun a ha b hb =>
     (mem_centralizer_iff.1 (mem_inf.1 hb).2 a (mem_inf.1 ha).1)
   have hEZ : E ≤ normalizer (Z : Set G) := fun e he =>
-    mem_normalizer_inf (hEP he) (mem_normalizer_centralizer (hEP he))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hEP he) (mem_normalizer_centralizer_of_mem (hEP he))
   have hsplit : ∀ n : ℕ, ∀ W : Subgroup G, Nat.card W = n → W ≤ Z → W ≠ ⊥ →
       E ≤ normalizer (W : Set G) → ∃ W' ≤ W, W' ≠ ⊥ ∧ E ≤ normalizer (W' : Set G) ∧
         ∀ e ∈ E, (∀ w ∈ W', e * w * e⁻¹ = w) ∨ (∀ w ∈ W', e * w * e⁻¹ = w⁻¹) := by
@@ -72,7 +82,7 @@ theorem exists_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E P 
           rw [← hdec] at hw
           exact ((mem_commutator_zpowers_iff hWab hWodd he2 (hEW he)).1 hw).2
         have hEW' : E ≤ normalizer (W' : Set G) := fun f hf =>
-          mem_normalizer_inf (hEW hf) (le_normalizer
+          LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hEW hf) (le_normalizer
             (mem_centralizer_singleton_iff.2 (hEc f hf e he)))
         obtain ⟨W'', hW''W', hW''⟩ := ih (Nat.card W') (hWn ▸ card_lt_of_lt hW'lt) W' rfl
           (inf_le_left.trans hWZ) hW'1 hEW'
@@ -90,7 +100,7 @@ theorem exists_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E P 
     · have : T = E := le_antisymm inf_le_left hET
       rw [this]
       omega
-    · obtain ⟨e₁, he₁, he₁T⟩ := IsConcreteLE.not_le_iff_exists.1 hET
+    · obtain ⟨e₁, he₁, he₁T⟩ := not_le_iff_exists_mem_notMem.1 hET
       have he₁inv : ∀ w ∈ W, e₁ * w * e₁⁻¹ = w⁻¹ := by
         rcases hW e₁ he₁ with h | h
         · exact absurd (mem_inf.2 ⟨he₁, hcen h⟩) he₁T
@@ -98,7 +108,7 @@ theorem exists_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E P 
       have hle : E ≤ T ⊔ zpowers e₁ := by
         intro e he
         by_cases heT : e ∈ T
-        · exact mem_sup_left heT
+        · exact Subgroup.mem_sup_left heT
         · have heinv : ∀ w ∈ W, e * w * e⁻¹ = w⁻¹ := by
             rcases hW e he with h | h
             · exact absurd (mem_inf.2 ⟨he, hcen h⟩) heT
@@ -111,7 +121,7 @@ theorem exists_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E P 
           have e' : e = e₁ * (e₁ * e) := by
             rw [← mul_assoc, hE2 e₁ he₁, one_mul]
           rw [e']
-          exact mul_mem (mem_sup_right (mem_zpowers e₁)) (mem_sup_left hprod)
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers e₁)) (Subgroup.mem_sup_left hprod)
       have he₁1 : e₁ ≠ 1 := fun h => he₁T (h ▸ one_mem T)
       have hzc : Nat.card (zpowers e₁) = 2 := by
         rw [Nat.card_zpowers]
@@ -120,14 +130,14 @@ theorem exists_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E P 
         rw [eq_bot_iff]
         intro y hy
         obtain ⟨hyT, hyz⟩ := mem_inf.1 hy
-        rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers (hE2 e₁ he₁) hyz with
+        rcases mem_zpowers_involution (hE2 e₁ he₁) hyz with
           rfl | rfl
         · exact one_mem _
         · exact absurd hyT he₁T
       have hzT : zpowers e₁ ≤ normalizer (T : Set G) := by
         rw [zpowers_le]
-        refine mem_normalizer_inf (le_normalizer he₁) (mem_normalizer_centralizer ?_)
-        rw [mem_normalizer_iff_map_conj_eq']
+        refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer he₁) (mem_normalizer_centralizer_of_mem ?_)
+        rw [mem_normalizer_iff_map]
         apply le_antisymm
         · rintro _ ⟨w, hw, rfl⟩
           rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, he₁inv w hw]
@@ -135,7 +145,7 @@ theorem exists_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E P 
         · intro w hw
           refine ⟨w⁻¹, inv_mem hw, ?_⟩
           rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, he₁inv _ (inv_mem hw), inv_inv]
-      have hcard := CFSG.CGT.Foote81L6.card_sup_of_le_normalizer hzT hTz
+      have hcard := inv_card_sup hzT hTz
       rw [hzc] at hcard
       calc Nat.card E ≤ Nat.card ↥(T ⊔ zpowers e₁) := card_le_of_le hle
         _ = 2 * Nat.card T := by rw [hcard, mul_comm]
@@ -193,7 +203,7 @@ theorem exists_ne_of_isKleinFour {V : Subgroup G} (hV : IsKleinFour V) (v : G) :
 theorem centralizer_ne_top {A T : Subgroup G} (hAS : A ≤ 𝔖.S) (hA : IsE16 A) (hTA : T ≤ A)
     (hT : T ≠ ⊥) : centralizer (T : Set G) ≠ ⊤ := by
   have hA2 : IsPGroup 2 A := IsPGroup.of_card (n := 4) (by rw [hA.2]; norm_num)
-  obtain ⟨t, htT, ht1, htt⟩ := exists_involution (hA2.to_le hTA) hT
+  obtain ⟨t, htT, ht1, htt⟩ := exists_involution_of_isPGroup (hA2.to_le hTA) hT
   intro hC
   have hcen : ∀ g : G, g * t * g⁻¹ = t := fun g => by
     have hg : g ∈ centralizer (T : Set G) := hC ▸ mem_top g
@@ -301,20 +311,20 @@ theorem prop_4_6_of
       lemma_4_5_of 𝔖 h44 h44J h315 h317 H hH A hAH hA p hp hp2 Q₁ Q₂ hQ₁ hQ₂
   let Rel : Subgroup G → Subgroup G → Prop := fun Q₁ Q₂ =>
     ∃ g ∈ normalizer (A : Set G), Q₁.map (MulAut.conj g).toMonoidHom = Q₂
-  have Rel_refl : ∀ Q, Rel Q Q := fun Q => ⟨1, one_mem _, map_conj_one Q⟩
+  have Rel_refl : ∀ Q, Rel Q Q := fun Q => ⟨1, one_mem _, map_conj_one' Q⟩
   have Rel_symm : ∀ {Q₁ Q₂}, Rel Q₁ Q₂ → Rel Q₂ Q₁ := by
     rintro Q₁ Q₂ ⟨g, hg, rfl⟩
-    exact ⟨g⁻¹, inv_mem hg, CFSG.GH72.map_conj_inv_map_conj Q₁ g⟩
+    exact ⟨g⁻¹, inv_mem hg, conj_conj_inv Q₁ g⟩
   have Rel_trans : ∀ {Q₁ Q₂ Q₃}, Rel Q₁ Q₂ → Rel Q₂ Q₃ → Rel Q₁ Q₃ := by
     rintro Q₁ Q₂ Q₃ ⟨g, hg, rfl⟩ ⟨h, hh, rfl⟩
-    exact ⟨h * g, mul_mem hh hg, (G4b.map_conj_map_conj Q₁ g h).symm⟩
+    exact ⟨h * g, mul_mem hh hg, (Subgroup.map_conj_map_conj Q₁ g h).symm⟩
   have Rel_map : ∀ {Q : Subgroup G} {g : G}, g ∈ normalizer (A : Set G) →
       Rel Q (Q.map (MulAut.conj g).toMonoidHom) := fun hg => ⟨_, hg, rfl⟩
   have hmax_map : ∀ {Q : Subgroup G} {g : G}, g ∈ normalizer (A : Set G) →
       IsMaxInvIn p A ⊤ Q → IsMaxInvIn p A ⊤ (Q.map (MulAut.conj g).toMonoidHom) := by
     intro Q g hg hQ
     have h := G4b.IsMaxInvIn.map hQ (MulAut.conj g)
-    rwa [mem_normalizer_iff_map_conj_eq'.1 hg,
+    rwa [mem_normalizer_iff_map.1 hg,
       map_top_of_surjective _ (MulAut.conj g).surjective] at h
   intro P₁ P₂ h₁ h₂
   by_contra hcon
@@ -338,19 +348,19 @@ theorem prop_4_6_of
     exact Rel_refl Q₂)
   have hAQ : ∀ {Q : Subgroup G}, IsMaxInvIn p A ⊤ Q → ∀ {K : Subgroup G},
       A ≤ normalizer (K : Set G) → A ≤ normalizer ((Q ⊓ K : Subgroup G) : Set G) :=
-    fun hQ _ hK a ha => mem_normalizer_inf (hQ.2.2.1 ha) (hK ha)
+    fun hQ _ hK a ha => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hQ.2.2.1 ha) (hK ha)
   have chain : ∀ K : Subgroup G, K ≠ ⊤ → A ≤ K →
       Nat.card D < Nat.card ↥(Q₁ ⊓ K) → Nat.card D < Nat.card ↥(Q₂ ⊓ K) → Rel Q₁ Q₂ := by
     intro K hK hAK h₁K h₂K
     have hAK' : A ≤ normalizer (K : Set G) := hAK.trans le_normalizer
-    obtain ⟨P₁', hP₁', hle₁⟩ := exists_isMaxInvIn_ge (A := A) (H := K) inf_le_right
+    obtain ⟨P₁', hP₁', hle₁⟩ := exists_isMaxInvIn_ge_of_le (A := A) (H := K) inf_le_right
       (hQ₁.2.1.to_le inf_le_left) (hAQ hQ₁ hAK')
-    obtain ⟨P₂', hP₂', hle₂⟩ := exists_isMaxInvIn_ge (A := A) (H := K) inf_le_right
+    obtain ⟨P₂', hP₂', hle₂⟩ := exists_isMaxInvIn_ge_of_le (A := A) (H := K) inf_le_right
       (hQ₂.2.1.to_le inf_le_left) (hAQ hQ₂ hAK')
     obtain ⟨k, hk, hkP⟩ := T45 K hK hAK P₁' P₂' hP₁' hP₂'
     have hkA : k ∈ normalizer (A : Set G) := (mem_inf.1 hk).2
-    obtain ⟨R₁, hR₁, hP₁R₁⟩ := exists_isMaxInvIn_ge (A := A) (H := ⊤) le_top hP₁'.2.1 hP₁'.2.2.1
-    obtain ⟨R₂, hR₂, hP₂R₂⟩ := exists_isMaxInvIn_ge (A := A) (H := ⊤) le_top hP₂'.2.1 hP₂'.2.2.1
+    obtain ⟨R₁, hR₁, hP₁R₁⟩ := exists_isMaxInvIn_ge_of_le (A := A) (H := ⊤) le_top hP₁'.2.1 hP₁'.2.2.1
+    obtain ⟨R₂, hR₂, hP₂R₂⟩ := exists_isMaxInvIn_ge_of_le (A := A) (H := ⊤) le_top hP₂'.2.1 hP₂'.2.2.1
     have hc₁ : Rel R₁ Q₁ := hkey R₁ Q₁ hR₁ hQ₁ (lt_of_lt_of_le h₁K
       (card_le_of_le (le_inf (hle₁.trans hP₁R₁) inf_le_left)))
     have hc₂ : Rel R₂ Q₂ := hkey R₂ Q₂ hR₂ hQ₂ (lt_of_lt_of_le h₂K
@@ -375,14 +385,14 @@ theorem prop_4_6_of
     have hT1 : T ≠ ⊥ := by
       intro h
       have hn : T₂ ≤ normalizer (T₁ : Set G) := fun t ht =>
-        mem_normalizer_of_conj_mem (fun s hs => by
+        mem_normalizer_of_both (fun s hs => by
             rw [comm_of_isE16 hA (hT₂A ht) (hT₁A hs), mul_assoc, mul_inv_cancel, mul_one]
             exact hs)
           (fun s hs => by
             rw [mul_assoc, comm_of_isE16 hA (hT₁A hs) (hT₂A ht), ← mul_assoc, inv_mul_cancel,
               one_mul]
             exact hs)
-      have hcard := CFSG.CGT.Foote81L6.card_sup_of_le_normalizer hn h
+      have hcard := inv_card_sup hn h
       have hle := card_le_of_le (sup_le hT₁A hT₂A)
       rw [hcard, hA.2] at hle
       rw [hA.2] at hT₁c hT₂c
@@ -406,19 +416,19 @@ theorem prop_4_6_of
     exact chain K hKtop hAK (hpos inf_le_left hT₁) (hpos inf_le_right hT₂)
   ·
     set K : Subgroup G := normalizer (D : Set G) with hK
-    have hAK : A ≤ K := fun a ha => mem_normalizer_inf (hQ₁.2.2.1 ha) (hQ₂.2.2.1 ha)
+    have hAK : A ≤ K := fun a ha => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hQ₁.2.2.1 ha) (hQ₂.2.2.1 ha)
     have hKtop : K ≠ ⊤ := by
       intro h
       have hDn : D.Normal := normalizer_eq_top_iff.1 h
       have hle : D ≤ CFSG.oddCore G :=
-        le_sSup ⟨hDn, odd_card_of_isPGroup hp hp2 (hQ₁.2.1.to_le inf_le_left)⟩
+        le_sSup ⟨hDn, ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 (hQ₁.2.1.to_le inf_le_left)⟩
       rw [hO] at hle
       exact hD1 (eq_bot_iff.2 hle)
     have hgrow : ∀ {Q : Subgroup G}, IsMaxInvIn p A ⊤ Q → D < Q →
         Nat.card D < Nat.card ↥(Q ⊓ K) := by
       intro Q hQ hDQ
       have : Group.IsNilpotent Q := hQ.2.1.isNilpotent
-      exact card_lt_of_lt (CFSG.GroupTheory.lt_inf_normalizer_of_isNilpotent hDQ)
+      exact card_lt_of_lt (lt_inf_normalizer hDQ)
     exact chain K hKtop hAK (hgrow hQ₁ hDQ₁) (hgrow hQ₂ hDQ₂)
 
 end Sec4Setting

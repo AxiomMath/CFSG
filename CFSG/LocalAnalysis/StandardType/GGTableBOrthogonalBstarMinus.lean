@@ -55,24 +55,24 @@ theorem ggBstarElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨g, hgO, χ, hχ, hsurj⟩ := exists_orth_conj_minus hp2 hζo hirr hAGO hAGe (hAGc ▸ hr)
   have hcA : ∀ (a : LargeEvenOmega (LargeEvenQMinus m b c)) (ha : a ∈ E₀),
       ((conjOmega hgO a : LargeEvenOmega (LargeEvenQMinus m b c)) : GL (LargeEvenMinusIdx m) K) =
-      blockInl (TauCeti.diagGL
+      blockInl (Matrix.GeneralLinearGroup.diagonal
         (pairedUnits fun j => χ j ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩)) := by
     intro a ha
     have h1 := hχ ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩
     rw [coe_conjOmega]
     rw [← h1]
   have hE₁blk : ∀ e ∈ E₀.map (conjOmega hgO).toMonoidHom, ∃ u : Fin m → Kˣ,
-      (e : GL (LargeEvenMinusIdx m) K) = blockInl (TauCeti.diagGL (pairedUnits u)) := by
+      (e : GL (LargeEvenMinusIdx m) K) = blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits u)) := by
     rintro _ ⟨a, ha, rfl⟩
     exact ⟨_, hcA a ha⟩
   have hE₁diag : ∀ e ∈ E₀.map (conjOmega hgO).toMonoidHom,
-      ∃ δ, (e : GL (LargeEvenMinusIdx m) K) = TauCeti.diagGL δ := by
+      ∃ δ, (e : GL (LargeEvenMinusIdx m) K) = Matrix.GeneralLinearGroup.diagonal δ := by
     intro e he
     obtain ⟨u, hu⟩ := hE₁blk e he
     exact ⟨_, hu.trans (blockInl_diagGL _)⟩
   have hE₁surj : ∀ u : Fin m → Kˣ, (∀ k, u k ^ p = 1) →
       ∃ e ∈ E₀.map (conjOmega hgO).toMonoidHom,
-        (e : GL (LargeEvenMinusIdx m) K) = blockInl (TauCeti.diagGL (pairedUnits u)) := by
+        (e : GL (LargeEvenMinusIdx m) K) = blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits u)) := by
     intro u hu
     obtain ⟨x, hx⟩ := hsurj u hu
     obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.mp x.2
@@ -105,13 +105,13 @@ theorem ggBstarElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [hu₁, Pi.mul_apply, Pi.mulSingle_eq_of_ne h0, Pi.mulSingle_eq_of_ne h1, one_mul]
   set E₁ := E₀.map (conjOmega hgO).toMonoidHom with hE₁
   set H : Set (LargeEvenOmega (LargeEvenQMinus m b c)) := {h | h ∈ E₁ ∧
-    ((h : GL (LargeEvenMinusIdx m) K) = blockInl (TauCeti.diagGL (pairedUnits u₁)) ∨
+    ((h : GL (LargeEvenMinusIdx m) K) = blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits u₁)) ∨
       ∃ j : Fin m, j ≠ i₀ ∧ j ≠ i₁ ∧ (h : GL (LargeEvenMinusIdx m) K) =
-        blockInl (TauCeti.diagGL (pairedUnits (Pi.mulSingle j ζ))))} with hH
+        blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle j ζ))))} with hH
   have hHE : H ⊆ E₁ := fun h hh => hh.1
   obtain ⟨h₁, h₁E, hh₁⟩ := hE₁surj u₁ hu₁p
   have hHsiegel : ∀ h ∈ H, ∃ u : Fin m → Kˣ, (h : GL (LargeEvenMinusIdx m) K) =
-      blockInl (TauCeti.diagGL (pairedUnits u)) ∧ (u i₀ : K) * (u i₁ : K) = 1 := by
+      blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits u)) ∧ (u i₀ : K) * (u i₁ : K) = 1 := by
     rintro h ⟨-, hh | ⟨j, hj0, hj1, hh⟩⟩
     · refine ⟨u₁, hh, ?_⟩
       rw [hu₁0, hu₁1]
@@ -130,8 +130,8 @@ theorem ggBstarElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [hY, Subgroup.mem_comap]
     exact ⟨fun ⟨x, hx⟩ => ⟨Multiplicative.toAdd x, hx⟩, fun ⟨x, hx⟩ => ⟨Multiplicative.ofAdd x, hx⟩⟩
   have hconjB : ∀ (u : Fin m → Kˣ) (x : K),
-      blockInl (TauCeti.diagGL (pairedUnits u)) * blockInl (siegelGL i₀ i₁ x) *
-        (blockInl (TauCeti.diagGL (pairedUnits u)))⁻¹ =
+      blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits u)) * blockInl (siegelGL i₀ i₁ x) *
+        (blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits u)))⁻¹ =
       blockInl (siegelGL i₀ i₁ ((u i₀ : K) * (u i₁ : K) * x)) := by
     intro u x
     rw [← map_inv, ← map_mul, ← map_mul, diagGL_pairedUnits_conj_siegelGL]
@@ -177,13 +177,13 @@ theorem ggBstarElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         have h1 := hconjB (Pi.mulSingle i₀ ζ) (-x')
         rw [Pi.mulSingle_eq_same, Pi.mulSingle_eq_of_ne h01, Units.val_one, mul_one] at h1
         calc (y' : GL (LargeEvenMinusIdx m) K) *
-              blockInl (TauCeti.diagGL (pairedUnits (Pi.mulSingle i₀ ζ))) *
+              blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle i₀ ζ))) *
               (y' : GL (LargeEvenMinusIdx m) K)⁻¹ *
-              (blockInl (TauCeti.diagGL (pairedUnits (Pi.mulSingle i₀ ζ))))⁻¹ =
+              (blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle i₀ ζ))))⁻¹ =
             blockInl (siegelGL i₀ i₁ x') *
-              (blockInl (TauCeti.diagGL (pairedUnits (Pi.mulSingle i₀ ζ))) *
+              (blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle i₀ ζ))) *
               blockInl (siegelGL i₀ i₁ (-x')) *
-              (blockInl (TauCeti.diagGL (pairedUnits (Pi.mulSingle i₀ ζ))))⁻¹) := by
+              (blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle i₀ ζ))))⁻¹) := by
               rw [hy', ← map_inv blockInl (siegelGL i₀ i₁ x'), siegelGL_inv]
               group
           _ = blockInl (siegelGL i₀ i₁ (x' + (ζ : K) * -x')) := by
@@ -229,17 +229,17 @@ theorem ggBstarElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       LargeEvenMinusIdx m → Kˣ) (Sum.inr t) = 1 := fun _ _ => rfl
   have hsep : ∀ i, i ≠ Sum.inl (Sum.inl i₀) → i ≠ Sum.inl (Sum.inr i₀) →
       i ≠ Sum.inl (Sum.inl i₁) → i ≠ Sum.inl (Sum.inr i₁) → ∀ k,
-      (∀ h ∈ H, ∀ δ, (h : GL (LargeEvenMinusIdx m) K) = TauCeti.diagGL δ → δ k = δ i) →
-      ∀ e ∈ E₁, ∀ δ, (e : GL (LargeEvenMinusIdx m) K) = TauCeti.diagGL δ → δ k = δ i := by
+      (∀ h ∈ H, ∀ δ, (h : GL (LargeEvenMinusIdx m) K) = Matrix.GeneralLinearGroup.diagonal δ → δ k = δ i) →
+      ∀ e ∈ E₁, ∀ δ, (e : GL (LargeEvenMinusIdx m) K) = Matrix.GeneralLinearGroup.diagonal δ → δ k = δ i := by
     intro i hi0 hi0' hi1 hi1' k hk e he δ hδ
     have hsepj : ∀ j : Fin m, j ≠ i₀ → j ≠ i₁ →
         ∃ h ∈ H, (h : GL (LargeEvenMinusIdx m) K) =
-          TauCeti.diagGL (Sum.elim (pairedUnits (Pi.mulSingle j ζ)) 1) := by
+          Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits (Pi.mulSingle j ζ)) 1) := by
       intro j hj0 hj1
       obtain ⟨hj, hjE, hhj⟩ := hE₁surj (Pi.mulSingle j ζ) (hpow1 j ζ hζ)
       exact ⟨hj, ⟨hjE, Or.inr ⟨j, hj0, hj1, hhj⟩⟩, hhj.trans (blockInl_diagGL _)⟩
     have hk1 : ∀ h ∈ H, (h : GL (LargeEvenMinusIdx m) K) =
-        TauCeti.diagGL (Sum.elim (pairedUnits u₁) 1) → (Sum.elim (pairedUnits u₁) 1 :
+        Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits u₁) 1) → (Sum.elim (pairedUnits u₁) 1 :
           LargeEvenMinusIdx m → Kˣ) k = Sum.elim (pairedUnits u₁) 1 i :=
       fun h hh hδh => hk h hh _ hδh
     have hH1 : h₁ ∈ H := ⟨h₁E, Or.inl hh₁⟩
@@ -321,7 +321,7 @@ theorem ggBstarElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     · rw [hki]
     · obtain ⟨u, hu⟩ := hE₁blk e he
       rw [blockInl_diagGL] at hu
-      rw [TauCeti.diagGL_injective (hδ.symm.trans hu), hvalt, hvalt]
+      rw [Matrix.GeneralLinearGroup.diagonal_injective (hδ.symm.trans hu), hvalt, hvalt]
   have hδ₁o : ∀ j, j ≠ Sum.inl (Sum.inl i₀) → j ≠ Sum.inl (Sum.inr i₀) →
       j ≠ Sum.inl (Sum.inl i₁) → j ≠ Sum.inl (Sum.inr i₁) →
       (Sum.elim (pairedUnits u₁) 1 : LargeEvenMinusIdx m → Kˣ) j ≠ ζ ∧

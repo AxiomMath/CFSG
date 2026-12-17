@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bSL3
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront07
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,34 +29,10 @@ private theorem isL2_bar2_map_T2J1 {G G' : Type} [Group G] [Group G'] (A : Subgr
   obtain ⟨e'⟩ := nonempty_bar2_mulEquiv_map A e
   exact CFSG.Blueprint.LieModel.of_mulEquiv e' h
 
-private theorem centralizer_map_T2J1 {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (B : Subgroup G) :
-    Subgroup.centralizer ((B.map e.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.centralizer (B : Set G)).map e.toMonoidHom := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨g, hg⟩ := e.surjective x
-    have hg' : e.toMonoidHom g = x := hg
-    rw [← hg'] at hx ⊢
-    refine Subgroup.mem_map.mpr ⟨g, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro b hb
-    have hb' : e.toMonoidHom b ∈ B.map e.toMonoidHom := Subgroup.mem_map.mpr ⟨b, hb, rfl⟩
-    have hcomm := hx (e.toMonoidHom b) hb'
-    rw [← map_mul, ← map_mul] at hcomm
-    exact e.injective hcomm
-  · rintro ⟨c, hc, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hy
-    rw [← map_mul, ← map_mul]
-    exact congrArg e.toMonoidHom (Subgroup.mem_centralizer_iff.mp hc b hb)
-
-private theorem kOf8103_map_T2J1 {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G']
+public theorem kOf8103_map_T2J1 {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G']
     (e : G ≃* G') (B : Subgroup G) :
     F08.KOf8103 ⊤ (B.map e.toMonoidHom) = (F08.KOf8103 ⊤ B).map e.toMonoidHom := by
-  have hcen := centralizer_map_T2J1 e B
+  have hcen := fiCentralizer_map_mulEquiv e B
   unfold F08.KOf8103
   rw [show (⊤ ⊓ Subgroup.centralizer ((B.map e.toMonoidHom : Subgroup G') : Set G')) =
         (⊤ ⊓ Subgroup.centralizer (B : Set G)).map e.toMonoidHom from by

@@ -40,18 +40,6 @@ theorem evalWord7_invWord {H : Type*} [Group H] (e : Fin 7 → H) (w : M22Word) 
   rw [evalWord7, evalWord7, ← map_inv, FreeGroup.inv_mk, FreeGroup.invRev, invWord,
     List.map_reverse]
 
-theorem evalWord7_single_true {H : Type*} [Group H] (e : Fin 7 → H) (i : Fin 7) :
-    evalWord7 e [(i, true)] = e i := by
-  show FreeGroup.lift e (FreeGroup.of i) = e i
-  exact FreeGroup.lift_apply_of
-
-theorem evalWord3_nil {H : Type*} [Group H] (x : Fin 3 → H) : evalWord3 x [] = 1 := rfl
-
-theorem evalWord3_cons {H : Type*} [Group H] (x : Fin 3 → H) (p : Fin 3 × Bool)
-    (w : List (Fin 3 × Bool)) :
-    evalWord3 x (p :: w) = (if p.2 then x p.1 else (x p.1)⁻¹) * evalWord3 x w := by
-  simp [evalWord3]
-
 section Config
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G} (c : T1Config T T₁)

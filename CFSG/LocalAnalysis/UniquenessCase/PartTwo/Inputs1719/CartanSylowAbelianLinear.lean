@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Cover
 public import CFSG.Milestones.ASVolI.A3OddFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AbelianSylowGL
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

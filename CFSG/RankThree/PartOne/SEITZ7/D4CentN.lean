@@ -15,42 +15,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem index_modEq_one_of_normalizer_le [Finite G] {p : ℕ} [Fact p.Prime] (S : Sylow p G)
-    {N : Subgroup G} (hN : Subgroup.normalizer ((S : Subgroup G) : Set G) ≤ N) :
-    N.index ≡ 1 [MOD p] := by
-  have hSp : IsPGroup p ↥(S : Subgroup G) := S.isPGroup
-  have hSidx : ¬ p ∣ (S : Subgroup G).index := S.not_dvd_index
-  have hSN : (S : Subgroup G) ≤ N := fun s hs => hN (Subgroup.le_normalizer hs)
-  have hmod : Nat.card (G ⧸ N) ≡ Nat.card (MulAction.fixedPoints (S : Subgroup G) (G ⧸ N))
-      [MOD p] := hSp.card_modEq_card_fixedPoints (G ⧸ N)
-  have hfix : MulAction.fixedPoints (S : Subgroup G) (G ⧸ N) = {((1 : G) : G ⧸ N)} := by
-    ext x
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-    have key : ∀ s : ↥(S : Subgroup G), s • (g : G ⧸ N) = (g : G ⧸ N) ↔ g⁻¹ * (s : G)⁻¹ * g ∈ N :=
-      fun s => by
-        rw [Subgroup.smul_def, MulAction.Quotient.smul_mk, smul_eq_mul, QuotientGroup.eq]
-        have e : ((s : G) * g)⁻¹ * g = g⁻¹ * (s : G)⁻¹ * g := by group
-        rw [e]
-    rw [MulAction.mem_fixedPoints, Set.mem_singleton_iff, QuotientGroup.eq]
-    simp only [key]
-    constructor
-    · intro h
-      have hg : ∀ s ∈ (S : Subgroup G), g⁻¹ * s * g ∈ N := fun s hs => by
-        simpa using h ⟨s⁻¹, (S : Subgroup G).inv_mem hs⟩
-      obtain ⟨m, hmN, hmn⟩ := exists_mem_normalizer_of_conj_le hSN hSp hSidx hg
-      have h6 := N.mul_mem (hN hmn) (N.inv_mem hmN)
-      have h7 : g⁻¹ * 1 = (g * m * (m : G)⁻¹)⁻¹ := by group
-      rw [h7]
-      exact N.inv_mem (by simpa using h6)
-    · intro hg s
-      have hgN : g ∈ N := by simpa using N.inv_mem hg
-      exact N.mul_mem (N.mul_mem (N.inv_mem hgN) (hSN ((S : Subgroup G).inv_mem s.2))) hgN
-  have hcard : Nat.card (MulAction.fixedPoints (S : Subgroup G) (G ⧸ N)) = 1 := by
-    rw [hfix]
-    exact Nat.card_unique
-  rw [hcard] at hmod
-  exact hmod
-
 theorem closure_cenGen_eq_top_of_normalizer [Finite G] [IsSimpleGroup G] {p e : ℕ} [Fact p.Prime]
     (M₀ S E' : Subgroup G) (φ : ↥S ≃* (Fin 2 → Multiplicative (ZMod (p ^ e))))
     (hE'S : E' ≤ S) (hE'p : ∀ x ∈ E', x ^ p = 1) (hE'c : Nat.card E' = p ^ 2)

@@ -38,7 +38,7 @@ theorem nonempty_twoResidual_quot_pCore_mulEquiv (H : Subgroup G) :
     rw [MonoidHom.mem_ker]
     change (QuotientGroup.mk ⟨(x : G), twoResidual_le H x.2⟩ : ↥H ⧸ CFSG.pCore 2 ↥H) = 1 ↔
       (x : G) ∈ twoResidual H ⊓ CFSG.Open.pCoreOf 2 H
-    rw [QuotientGroup.eq_one_iff, ← CFSG.mem_openPCoreOf_iff]
+    rw [QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
     exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hker).symm.trans
     (QuotientGroup.quotientKerEquivRange f)).trans (MulEquiv.subgroupCongr hrange)⟩

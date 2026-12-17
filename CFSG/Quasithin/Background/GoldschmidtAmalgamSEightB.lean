@@ -1,16 +1,14 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSEight
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.Quasithin.F6.GoldAmS
 
 open Equiv
-
-theorem perm3_order3 : ∀ s t : Perm (Fin 3), s ^ 3 = 1 → s ≠ 1 → t ^ 3 = 1 → t ≠ 1 →
-    t = s ∨ t = s⁻¹ := by
-  decide
 
 structure Eight {X : Type*} [Group X] (Q : Subgroup X) (x : X) (π : X →* Perm (Fin 3)) : Prop where
   card : Nat.card Q = 8
@@ -55,7 +53,7 @@ theorem conj_x (h : Eight Q x π) (g : X) :
       group
     rw [this, h3]
     simp
-  rcases perm3_order3 (π x) (π (g * x * g⁻¹)) h.π_x_pow h.π_x_ne h1 h2 with h3 | h3
+  rcases perm3_eq_or_eq_inv (π x) (π (g * x * g⁻¹)) h.π_x_pow h.π_x_ne h1 h2 with h3 | h3
   · refine ⟨x⁻¹ * (g * x * g⁻¹), (h.ker _).1 ?_, Or.inl (by group)⟩
     rw [map_mul, map_inv, h3]
     simp
@@ -71,20 +69,17 @@ section WithNormal
 
 variable [Q.Normal]
 
-theorem conj_mem' {q : X} (hq : q ∈ Q) (g : X) : g * q * g⁻¹ ∈ Q :=
-  (inferInstance : Q.Normal).conj_mem q hq g
-
 theorem conj_mem'' {q : X} (hq : q ∈ Q) (g : X) : g⁻¹ * q * g ∈ Q := by
-  have := conj_mem' (Q := Q) hq g⁻¹
+  have := conj_mem_normal (N := Q) hq g⁻¹
   simpa using this
 
 theorem nor_mem {q : X} (hq : q ∈ Q) : nor x q ∈ Q :=
-  Subgroup.mul_mem _ (Subgroup.mul_mem _ hq (conj_mem' hq x)) (conj_mem'' hq x)
+  Subgroup.mul_mem _ (Subgroup.mul_mem _ hq (conj_mem_normal hq x)) (conj_mem'' hq x)
 
 theorem nor_mul (h : Eight Q x π) {q r : X} (hq : q ∈ Q) (hr : r ∈ Q) :
     nor x (q * r) = nor x q * nor x r := by
-  have ha : x * q * x⁻¹ ∈ Q := conj_mem' hq x
-  have hb : x * r * x⁻¹ ∈ Q := conj_mem' hr x
+  have ha : x * q * x⁻¹ ∈ Q := conj_mem_normal hq x
+  have hb : x * r * x⁻¹ ∈ Q := conj_mem_normal hr x
   have ha' : x⁻¹ * q * x ∈ Q := conj_mem'' hq x
   have hra : r * (x * q * x⁻¹) = (x * q * x⁻¹) * r := h.comm hr ha
   have hra' : r * (x⁻¹ * q * x) = (x⁻¹ * q * x) * r := h.comm hr ha'
@@ -110,7 +105,7 @@ theorem act_of_form (h : Eight Q x π) {x' u q : X} (hu : u ∈ Q) (hq : q ∈ Q
     (hx' : x' = x * u ∨ x' = x⁻¹ * u) :
     (x' * q * x'⁻¹ = x * q * x⁻¹ ∧ x'⁻¹ * q * x' = x⁻¹ * q * x) ∨
       (x' * q * x'⁻¹ = x⁻¹ * q * x ∧ x'⁻¹ * q * x' = x * q * x⁻¹) := by
-  have hq1 : x * q * x⁻¹ ∈ Q := conj_mem' hq x
+  have hq1 : x * q * x⁻¹ ∈ Q := conj_mem_normal hq x
   have hq2 : x⁻¹ * q * x ∈ Q := conj_mem'' hq x
   have c1 : u * q * u⁻¹ = q := by rw [h.comm hu hq]; group
   have c2 : u⁻¹ * (x⁻¹ * q * x) * u = x⁻¹ * q * x := by
@@ -139,7 +134,7 @@ theorem x_sq_eq (h : Eight Q x π) : x * x = x⁻¹ := by
   exact (inv_eq_of_mul_eq_one_right h3).symm
 
 theorem nor_fixed (h : Eight Q x π) {q : X} (hq : q ∈ Q) : x * nor x q * x⁻¹ = nor x q := by
-  have ha : x * q * x⁻¹ ∈ Q := conj_mem' hq x
+  have ha : x * q * x⁻¹ ∈ Q := conj_mem_normal hq x
   have ha' : x⁻¹ * q * x ∈ Q := conj_mem'' hq x
   have hqa : q * (x * q * x⁻¹) = (x * q * x⁻¹) * q := h.comm hq ha
   have hqa' : q * (x⁻¹ * q * x) = (x⁻¹ * q * x) * q := h.comm hq ha'
@@ -206,7 +201,7 @@ theorem c_central (h : Eight Q x π) (hc : HasC Q x c) (g : X) : g * c * g⁻¹ 
   have hc' : x * (g * c * g⁻¹) * x⁻¹ = g * c * g⁻¹ := by
     calc x * (g * c * g⁻¹) * x⁻¹ = g * ((g⁻¹ * x * g) * c * (g⁻¹ * x * g)⁻¹) * g⁻¹ := by group
       _ = g * c * g⁻¹ := by rw [hx']
-  rcases hc.uniq _ (conj_mem' hc.mem g) hc' with h1 | h1
+  rcases hc.uniq _ (conj_mem_normal hc.mem g) hc' with h1 | h1
   · exfalso
     apply hc.ne
     calc c = g⁻¹ * (g * c * g⁻¹) * g := by group
@@ -221,7 +216,7 @@ theorem nor_conj (h : Eight Q x π) (hc : HasC Q x c) (g : X) {q : X} (hq : q �
     nor x (g * q * g⁻¹) = nor x q := by
   obtain ⟨u, hu, hform⟩ := h.conj_x g⁻¹
   simp only [inv_inv] at hform
-  have ha : x * q * x⁻¹ ∈ Q := conj_mem' hq x
+  have ha : x * q * x⁻¹ ∈ Q := conj_mem_normal hq x
   have ha' : x⁻¹ * q * x ∈ Q := conj_mem'' hq x
   have haa : (x⁻¹ * q * x) * (x * q * x⁻¹) = (x * q * x⁻¹) * (x⁻¹ * q * x) := h.comm ha' ha
   have i1 : x * (g * q * g⁻¹) * x⁻¹ = g * ((g⁻¹ * x * g) * q * (g⁻¹ * x * g)⁻¹) * g⁻¹ := by
@@ -272,7 +267,7 @@ theorem mem_normKer_or (h : Eight Q x π) (hc : HasC Q x c) {q : X} (hq : q ∈ 
 
 theorem normKer_conj (h : Eight Q x π) (hc : HasC Q x c) (g : X) {n : X}
     (hn : n ∈ h.normKer) : g * n * g⁻¹ ∈ h.normKer :=
-  ⟨conj_mem' hn.1 g, by rw [nor_conj h hc g hn.1, hn.2]⟩
+  ⟨conj_mem_normal hn.1 g, by rw [nor_conj h hc g hn.1, hn.2]⟩
 
 theorem normKer_kill (h : Eight Q x π) {M : Type*} [CommGroup M] (hM : ∀ y : M, y * y = 1)
     (V : X →* M) {n : X} (hn : n ∈ h.normKer) : V n = 1 := by
@@ -286,11 +281,11 @@ theorem normKer_kill (h : Eight Q x π) {M : Type*} [CommGroup M] (hM : ∀ y : 
 
 theorem comm_mem_normKer (h : Eight Q x π) (hc : HasC Q x c) {q : X} (hq : q ∈ Q) (g : X) :
     q * (g * q * g⁻¹)⁻¹ ∈ h.normKer := by
-  have hq' : (g * q * g⁻¹)⁻¹ ∈ Q := Q.inv_mem (conj_mem' hq g)
+  have hq' : (g * q * g⁻¹)⁻¹ ∈ Q := Q.inv_mem (conj_mem_normal hq g)
   refine ⟨Q.mul_mem hq hq', ?_⟩
   have h1 := nor_mul h hq hq'
   have h2 : nor x ((g * q * g⁻¹)⁻¹) = (nor x (g * q * g⁻¹))⁻¹ := by
-    have := nor_mul h (conj_mem' hq g) hq'
+    have := nor_mul h (conj_mem_normal hq g) hq'
     rw [mul_inv_cancel, nor_one] at this
     exact (inv_eq_of_mul_eq_one_right this.symm).symm
   rw [h1, h2, nor_conj h hc g hq]

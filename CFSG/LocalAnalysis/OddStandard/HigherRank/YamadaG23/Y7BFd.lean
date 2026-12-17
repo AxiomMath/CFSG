@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y56P
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YF3AbsT
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,27 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
-
-private lemma y7bfd_zpow_two_eq_one_or_self {Γ : Type} [Group Γ] {x : Γ} (hx : x ^ 2 = 1)
-    (k : ℤ) : x ^ k = 1 ∨ x ^ k = x := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · left
-    rw [orderOf_eq_one_iff.mp h1, one_zpow]
-  · have hmod := zpow_mod_orderOf x k
-    rw [h2] at hmod
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [← hmod, show k % ((2 : ℕ) : ℤ) = 0 from by simpa using h0]
-      simp
-    · right
-      rw [← hmod, show k % ((2 : ℕ) : ℤ) = 1 from by simpa using h1]
-      simp
-
-private lemma y7bfd_conj_eq {Γ : Type} [Group Γ] {x h : Γ} :
-    h * x * h⁻¹ = ⁅x, h⁆⁻¹ * x := by
-  rw [commutatorElement_def]
-  group
 
 private lemma y7bfd_comm_mul {Γ : Type} [Group Γ] {α h f v : Γ}
     (hh : h * f * h⁻¹ = v * f) :
@@ -80,7 +61,7 @@ theorem y7b_CF (hH : F33Hyp s e) :
     mem_sup_of_normalizes (T := Subgroup.closure ({s.fr.h₀} : Set G)) (C := s.fr.A)
       (fun y hy c hc => (Subgroup.mem_normalizer_iff.mp (hTNA hy) c).mp hc) x hxS'
   obtain ⟨k, hk⟩ := Subgroup.mem_closure_singleton.mp hyT
-  rcases y7bfd_zpow_two_eq_one_or_self h0sq k with hk1 | hk0
+  rcases rankBound_zpow_cases h0sq k with hk1 | hk0
   ·
     have hxc : x = c := by rw [hyc, ← hk, hk1, one_mul]
     rw [hxc]
@@ -143,7 +124,7 @@ theorem y7b_CF (hH : F33Hyp s e) :
     obtain ⟨-, -, hw1, -, hwz, -⟩ := y56_v0 hH
     rw [SFrame.Z, Subgroup.mem_zpowers_iff] at hb12Z
     obtain ⟨m, hm⟩ := hb12Z
-    rcases y7bfd_zpow_two_eq_one_or_self hzsq m with hm1 | hmz
+    rcases rankBound_zpow_cases hzsq m with hm1 | hmz
     · exact hw1 (by rw [← hm, hm1])
     · exact hwz (by rw [← hm, hmz])
 

@@ -17,6 +17,7 @@ public import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerLGraph
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOrthAll
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -65,7 +66,7 @@ theorem cl24_odd_psl_field_oddLieCentralQuotient {n : ℕ} (hn : 2 ≤ n) {K : T
     Ψ.trans ((MulEquiv.subgroupCongr (congrArg fixedSubgroup hc)).symm.trans
       (fixedSubgroupCongrEquiv _ _).symm)
   have hL' : IsComponent (L.map Ψ'.toMonoidHom) := LocalCores.isComponent_map_mulEquiv Ψ' hL
-  have hL2 := isPComponent_two_of_isComponent hL'
+  have hL2 := GH74.E2.isPComponent_two_of_component hL'
   obtain ⟨hcard, -, hsmall, hiso⟩ :=
     CatalogueBHigherLinearField.linear_field_involution_fixed_p_components n hn K σ hσ2 hσ
   have hcardk : Nat.card (CatalogueBHigherLinearField.fixedField K σ) = p ^ (f / 2) := by
@@ -115,7 +116,7 @@ theorem cl24_odd_psl_graphField_oddLieCentralQuotient {n : ℕ} (hn : 3 ≤ n) {
       hpodd hf hK hn A σ hσ hne1 hsq
   let Ψt : X ≃* CatalogueBGraphField.twistedFixedPSL n K A σ := Ψ
   have hL' : IsComponent (L.map Ψt.toMonoidHom) := LocalCores.isComponent_map_mulEquiv Ψt hL
-  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (isPComponent_two_of_isComponent hL')
+  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (GH74.E2.isPComponent_two_of_component hL')
   obtain ⟨eQ⟩ := nonempty_projectiveSpecialUnitary_equiv_statedProj (n := n) hunitary
   have hadm : StatedLieAdmissible .PSU n p (f / 2) := by
     refine ⟨hp, hhalf, hn, fun h => ?_⟩

@@ -156,7 +156,7 @@ private theorem comp_assoc_comp_map_conjugationCoactAlgHom {B : Type x} [CommRin
       (Bialgebra.comulAlgHom R (MonoidAlgebra R X)))).comp Algebra.TensorProduct.includeRight) =
       u₁ * u₂ := by
     rw [AlgHom.comp_assoc, Algebra.TensorProduct.map_comp_includeRight, ← AlgHom.comp_assoc,
-      Bialgebra.toConv_comp_comulAlgHom]
+      AlgHom.toConv_comp_comulAlgHom]
   have hleft : (ψ.comp (Algebra.TensorProduct.map (AlgHom.id R H)
       (Bialgebra.comulAlgHom R (MonoidAlgebra R X)))).comp Algebra.TensorProduct.includeLeft =
       ψ.comp Algebra.TensorProduct.includeLeft := by
@@ -247,9 +247,9 @@ theorem conjugationComoduleAlgebra_coact_apply (a : H) :
 action of `D(X)`.** -/
 theorem centralizerHopfIdeal_le_ker_iff_fixedPointIdeal_le_ker {B : Type x} [CommRing B]
     [Algebra R B] (q : H →ₐ[R] B) :
-    (centralizerHopfIdeal π).toIdeal ≤ RingHom.ker q ↔
+    (centralizerHopfIdeal π).toIdeal ≤ RingHom.ker q.toRingHom ↔
       letI := conjugationComoduleAlgebra π
-      CFSG.ThirdParty.TauCeti.Comodule.fixedPointIdeal R X H ≤ RingHom.ker q := by
+      CFSG.ThirdParty.TauCeti.Comodule.fixedPointIdeal R X H ≤ RingHom.ker q.toRingHom := by
   let := conjugationComoduleAlgebra π
   rw [CFSG.ThirdParty.TauCeti.Comodule.fixedPointIdeal_le_ker_iff,
     centralizerHopfIdeal_le_ker_iff_commute_of_injective π (toConv q) (AlgHom.id R _)
@@ -269,7 +269,8 @@ theorem centralizerHopfIdeal_toIdeal_eq_fixedPointIdeal :
       letI := conjugationComoduleAlgebra π
       CFSG.ThirdParty.TauCeti.Comodule.fixedPointIdeal R X H := by
   let := conjugationComoduleAlgebra π
-  have hker (I : Ideal H) : RingHom.ker (Ideal.Quotient.mkₐ R I) = I := Ideal.Quotient.mkₐ_ker R I
+  have hker (I : Ideal H) : RingHom.ker (Ideal.Quotient.mkₐ R I).toRingHom = I :=
+    Ideal.Quotient.mkₐ_ker R I
   apply le_antisymm
   · simpa only [hker] using (centralizerHopfIdeal_le_ker_iff_fixedPointIdeal_le_ker π
       (Ideal.Quotient.mkₐ R (CFSG.ThirdParty.TauCeti.Comodule.fixedPointIdeal R X H))).mpr (hker _).ge

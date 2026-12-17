@@ -3,6 +3,7 @@ module
 import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.RankThree.PartTwo.Sec21.Item233Pieces
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,13 +55,13 @@ theorem map_conj_mem_thetaComponentsIn_of_mem_normalizer [Finite G] {B : Subgrou
     simpa [mul_assoc] using this
   have hBgb : B = Subgroup.zpowers (g * b * g⁻¹) := eq_zpowers_of_card_three hB3 hgb hgb1
   have hY' : Y ∈ thetaComponentsAt 3 b := by
-    rw [thetaComponentsAt_eq_thetaComponentsIn, ← Sec6.centralizer_zpowers_eq, ← hBb]
+    rw [thetaComponentsAt_eq_thetaComponentsIn, ← centralizer_zpowers', ← hBb]
     exact hY
   have h := map_mem_thetaComponentsAt (MulAut.conj g) hY'
-  rw [thetaComponentsAt_eq_thetaComponentsIn, ← Sec6.centralizer_zpowers_eq b] at hY'
+  rw [thetaComponentsAt_eq_thetaComponentsIn, ← centralizer_zpowers' b] at hY'
   have h2 : Y.map (MulAut.conj g).toMonoidHom ∈ thetaComponentsAt 3 (g * b * g⁻¹) := by
     simpa using h
-  rw [thetaComponentsAt_eq_thetaComponentsIn, ← Sec6.centralizer_zpowers_eq, ← hBgb] at h2
+  rw [thetaComponentsAt_eq_thetaComponentsIn, ← centralizer_zpowers', ← hBgb] at h2
   exact h2
 
 end Hering233i

@@ -16,6 +16,8 @@ public import CFSG.Sporadic.Co1.Module.OrbitsInputs
 public import CFSG.Sporadic.Co1.Module.PairsCheckBase
 public import CFSG.Certificates.Kernel.VecKSound
 import CFSG.Certificates.Kernel.Common.Harness
+import Certificates.Kernel.Co1M.O10075
+import Certificates.Kernel.VecCert.Co1Final
 
 public section
 
@@ -32,10 +34,6 @@ theorem inO76 (w : Nat) :
       orbMemK 98280 (lk CertificateChecks.KernelVec.Co1.S 32) 17 w :=
   cm_orb_inPts w
 
-theorem pt76 {p : Nat} (hp : p < 98280) :
-    (orbitOf 2 98280).pts[p]! = lk CertificateChecks.KernelVec.Co1.Pt 32 p :=
-  cm_orb_twin.2.1 p hp
-
 theorem tyLab76 (w : Nat) :
     tyLab (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 w =
       if w = 0 then 0 else if q0N w then 2 else
@@ -44,7 +42,7 @@ theorem tyLab76 (w : Nat) :
   rw [inO76]
 
 theorem pairs_pts0 : (orbitOf 2 98280).pts[0]! = 2 :=
-  (pt76 (by norm_num)).trans (Nat.eq_of_beq_eq_true (by quickRfl))
+  (pts2 (by norm_num)).trans (Nat.eq_of_beq_eq_true (by quickRfl))
 
 theorem pairs_wit : witnessCheck = true := by
   unfold witnessCheck
@@ -57,16 +55,16 @@ theorem rep_labs : ∀ j < 4, tyLab (orbitOf 2 98280).pts (posTable 24 (orbitOf 
   intro j hj
   rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3) with rfl | rfl | rfl | rfl
   · have e : dat.subReps[0]! = 0 := by decide +kernel
-    rw [e, pt76 (by norm_num), tyLab76]
+    rw [e, pts2 (by norm_num), tyLab76]
     exact Nat.eq_of_beq_eq_true (by quickRfl)
   · have e : dat.subReps[1]! = 1 := by decide +kernel
-    rw [e, pt76 (by norm_num), pt76 (by norm_num), tyLab76]
+    rw [e, pts2 (by norm_num), pts2 (by norm_num), tyLab76]
     exact Nat.eq_of_beq_eq_true (by quickRfl)
   · have e : dat.subReps[2]! = 4 := by decide +kernel
-    rw [e, pt76 (by norm_num), pt76 (by norm_num), tyLab76]
+    rw [e, pts2 (by norm_num), pts2 (by norm_num), tyLab76]
     exact Nat.eq_of_beq_eq_true (by quickRfl)
   · have e : dat.subReps[3]! = 60 := by decide +kernel
-    rw [e, pt76 (by norm_num), pt76 (by norm_num), tyLab76]
+    rw [e, pts2 (by norm_num), pts2 (by norm_num), tyLab76]
     exact Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem tyOrbC_smul (g : NativeSporadic.Co1) {j : Nat} {z : Vec24} (hz : z ∈ tyOrbC j) :
@@ -80,7 +78,7 @@ theorem tyOrbC_smul (g : NativeSporadic.Co1) {j : Nat} {z : Vec24} (hz : z ∈ t
   | _ + 3, hz => exact orbit_smul_mem g hz
 
 theorem pt_lt76 {p : Nat} (hp : p < 98280) : (orbitOf 2 98280).pts[p]! < 2 ^ 24 :=
-  ((vOrbitOK_facts orbitOK_v₂).2 p hp).1
+  ((vOrbitOK_facts KernelVec.Co1.orbit_v₂).2 p hp).1
 
 theorem xor_lt76 {p : Nat} (hp : p < 98280) :
     (orbitOf 2 98280).pts[0]! ^^^ (orbitOf 2 98280).pts[p]! < 2 ^ 24 :=
@@ -148,7 +146,7 @@ theorem mclRun_eq (r : Nat) : mclRun r = unpackR 24 (mclRunK r) := by
     split_ifs
     · exact rowsA_eq.symm
     · exact rowsB_eq.symm
-    · exact unpackR_idF 24
+    · exact CFSG.KC.SurjSeed.unpackR_idF_gen 24
   rw [e] at h
   exact h.symm
 
@@ -175,7 +173,7 @@ theorem pairs_mcl : mclCheck = true := by
   · rw [List.all_eq_true]
     intro p hp
     rw [List.mem_range] at hp
-    rw [pt76 hp, List.contains_toArray]
+    rw [pts2 hp, List.contains_toArray]
     exact scan76 p hp
 
 theorem c10076_neg :

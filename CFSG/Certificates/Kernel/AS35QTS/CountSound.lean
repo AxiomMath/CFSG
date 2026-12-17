@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.LceSP.Popcount
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -38,7 +41,7 @@ theorem popcount_sum (x k : ℕ) (hk : 32 * (k + 1) ≤ 4294967295) :
   have hT : ∑ t ∈ range (k + 1), e t = ds 1 x n := by
     rw [← c1, ← c2, ← c3, ← c4]
     unfold ds
-    exact sum_pairs (fun j => x4 / 2 ^ (16 * j) % 2 ^ 16) (k + 1)
+    exact CFSG.sum_pairs (fun j => x4 / 2 ^ (16 * j) % 2 ^ 16) (k + 1)
   have hTle : ∑ t ∈ range (k + 1), e t ≤ n := by
     rw [hT]
     exact ds_one_le x n
@@ -72,17 +75,10 @@ theorem popcount_sum (x k : ℕ) (hk : 32 * (k + 1) ≤ 4294967295) :
   rw [e2, Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hLw, Nat.zero_add,
     Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega), hT, ds_one]
 
-theorem sumBits_card (x N : ℕ) :
-    ∑ j ∈ range N, x / 2 ^ j % 2 = #((range N).filter (fun j => x.testBit j = true)) := by
-  rw [card_filter]
-  refine sum_congr rfl fun j _ => ?_
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ j) with h | h <;> simp [h]
-
 theorem popcount_card (x k : ℕ) (hk : 32 * (k + 1) ≤ 4294967295) :
     popcount x (32 * (k + 1)) =
       ((List.range (32 * (k + 1))).filter fun j => x.testBit j).length := by
-  rw [popcount_sum x k hk, sumBits_card, ← List.toFinset_range, ← List.toFinset_filter,
+  rw [popcount_sum x k hk, sum_bits, ← List.toFinset_range, ← List.toFinset_filter,
     List.toFinset_card_of_nodup (List.nodup_range.filter _)]
 
 theorem popP_card (x : ℕ) :
@@ -154,12 +150,12 @@ theorem centOK_spec {S : List Nat} (hs : slOK G S = true) (h : centOK G S = true
     exact hs.1
   rcases hS : S with _ | ⟨s0, S'⟩
   · rw [hS] at h
-    exact absurd h (by unfold centOK; rw [frc_eqL, lanesK_eq]; exact Bool.false_ne_true)
+    exact absurd h (by unfold centOK; rw [F4M3B.frc_eq, lanesK_eq]; exact Bool.false_ne_true)
   have hs0 : s0 < 82944 := incB_lt hinc s0 (by rw [hS]; exact List.mem_cons_self)
   rw [t0c_eq hg hG hs hS, List.toFinset_card_of_nodup ((codes_nodup hg hG).filter _),
     codes_dc hg hG, List.filter_map, List.length_map]
   unfold centOK at h
-  rw [frc_eqL, lanesK_eq, hS] at h
+  rw [F4M3B.frc_eq, lanesK_eq, hS] at h
   have he := Nat.eq_of_beq_eq_true h
   rw [popP_card] at he
   rw [← he]

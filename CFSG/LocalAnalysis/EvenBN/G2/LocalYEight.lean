@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalYSeven
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -67,10 +70,6 @@ theorem map_upperCentralSeries_succ {P Z Z' : Subgroup G} {n : ℕ}
     rw [hmem]
     simpa [commutatorElement_def] using (h x (hZ'P hx)).1 hx g g.2
 
-theorem map_upperCentralSeries_zero (P : Subgroup G) :
-    (Subgroup.upperCentralSeries P 0).map P.subtype = ⊥ := by
-  rw [Subgroup.upperCentralSeries_zero, Subgroup.map_bot]
-
 theorem map_upperCentralSeries_one (P : Subgroup G) :
     (Subgroup.upperCentralSeries P 1).map P.subtype = P ⊓ centralizer (P : Set G) := by
   refine map_upperCentralSeries_succ (map_upperCentralSeries_zero P) inf_le_left fun x hx => ?_
@@ -129,7 +128,7 @@ theorem yamadaR₂_le_normalizer_yamadaY₂ (h : Setup G L f t) (d : G2Data L K)
 
 theorem yamadaR₂_le_normalizer_Y (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) :
     yamadaR₂ d t ≤ normalizer (d.Y : Set G) := fun r hr =>
-  mem_normalizer_of_conj_mem fun w hw => by
+  StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun w hw => by
     have := mul_mem (d.inclusions.1 (h.conj_mul_inv_mem_U d hK hr hw)) hw
     rwa [inv_mul_cancel_right] at this
 
@@ -179,7 +178,7 @@ theorem yamadaY₂_inf_yamadaR₁ (h : Setup G L f t) (d : G2Data L K) (hK : Nat
   have h4 := d.eq_one_of_wb_conj_mem_U h2 h3
   have hu'U := h.mem_U_of_crossed_eq_one d hK hD hu' h4
   obtain ⟨hUY, -⟩ := d.inclusions
-  exact mul_mem (mem_sup_right hu) (mem_sup_left
+  exact mul_mem (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left
     ((mem_normalizer_iff.1 d.wb_mem_normalizer.1.2 u').1 (hUY hu'U)))
 
 theorem commutator_mem_yamadaY₁ (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f)
@@ -199,18 +198,18 @@ theorem yamadaR₂_eq_yamadaR₁_sup (h : Setup G L f t) (d : G2Data L K) (hK : 
       yamadaR₁ d t ≤ normalizer (yamadaY₂ d t : Set G) := by
   obtain ⟨-, -, hR₂, -, -⟩ := h.yamada_5_13_3 d hK hD
   have hSR₁ : d.S ≤ yamadaR₁ d t := le_sup_right
-  have htR₁ : t ∈ yamadaR₁ d t := mem_sup_left (h.t_mem_yamadaC₁ d hK)
+  have htR₁ : t ∈ yamadaR₁ d t := Subgroup.mem_sup_left (h.t_mem_yamadaC₁ d hK)
   refine ⟨le_antisymm ?_ (sup_le (h.yamada_5_6_1 d hK).2.1 (h.yamadaY₂_le_yamadaR₂ d hK hD)),
     ((h.yamada_5_6_1 d hK).2.1).trans (h.yamadaR₂_le_normalizer_yamadaY₂ d hK hD)⟩
   rw [hR₂]
   exact sup_le (sup_le (hSR₁.trans le_sup_left) le_sup_right)
-    ((zpowers_le).2 (mem_sup_left htR₁))
+    ((zpowers_le).2 (Subgroup.mem_sup_left htR₁))
 
 theorem yamadaE₁_eq_sup (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f)
     (hD : h.DoublingFacts d) : yamadaE₁ d t = d.F ⊔ yamadaU₁ d t ⊔ zpowers t := by
   obtain ⟨-, hL₂t, -, -⟩ := h.two_core_L₂ d hK
   obtain ⟨-, -, -, -, -, hFD, hFM, -⟩ := d.inclusions
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
   have hU₁L₂ := h.yamadaU₁_le_yamadaL₂ d hK hD
   have hU₁C₁ := h.yamadaU₁_le_yamadaC₁ d hK hD
   have htC₁ := h.t_mem_yamadaC₁ d hK
@@ -241,8 +240,8 @@ theorem yamadaE₁_eq_sup (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K 
         refine h.t_not_mem_L ?_
         have := mul_mem (d.image_le _ h1) (inv_mem (d.image_le _ hδ))
         rwa [mul_inv_cancel_right] at this
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hδF)) (mem_sup_left (mem_sup_right hu)))
-      (mem_sup_right hτ)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hδF)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right hu)))
+      (Subgroup.mem_sup_right hτ)
   · refine sup_le (sup_le (le_inf ((hFM.trans le_sup_left).trans (h.tM_le_yamadaL₂ d hK))
       ((hFD.trans le_sup_left).trans (h.tD_le_yamadaC₁ d hK))) (le_inf hU₁L₂ hU₁C₁))
       ((zpowers_le).2 ⟨htL₂, htC₁⟩)
@@ -312,7 +311,7 @@ theorem mem_tY₁_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
     have hle : yamadaY₁ d t ⊔ zpowers t ≤ Z := by
       refine sup_le (sup_le (fun y hy => ⟨hYR₁ hy, key (hYC₁ hy) fun s hs => ?_⟩)
         (fun u hu => ⟨hU₁C₁.trans le_sup_left hu, key (hU₁C₁ hu) (hone fun s hs => ?_)⟩))
-        ((zpowers_le).2 ⟨mem_sup_left htC₁, key htC₁ (hone fun s hs => ?_)⟩)
+        ((zpowers_le).2 ⟨Subgroup.mem_sup_left htC₁, key htC₁ (hone fun s hs => ?_)⟩)
       · have := (d.mem_Y_iff_commutator hK4 (hYX.trans (hXF.trans (hFD.trans hDS)) hy)).1 hy s hs
         rwa [commutatorElement_def] at this
       · exact (mem_centralizer_iff.1 (h.S_le_centralizer_yamadaU₁ d hK hD hs) u hu)
@@ -325,13 +324,13 @@ theorem mem_tY₁_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
       intro g hg
       rw [commutatorElement_def, ← hcomm g hg]
       exact hc g ((le_sup_right : d.S ≤ yamadaR₁ d t) hg)
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hsY)) (mem_sup_right hτ))
-      (mem_sup_left (mem_sup_right hu))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hsY)) (Subgroup.mem_sup_right hτ))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right hu))
 
 theorem zpowers_le_normalizer_yamadaY₁ (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) (hD : h.DoublingFacts d) :
     zpowers t ≤ normalizer (yamadaY₁ d t : Set G) :=
-  (zpowers_le).2 (mem_normalizer_sup (Subgroup.centralizer_le_normalizer _
+  (zpowers_le).2 (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (Subgroup.centralizer_le_normalizer _
     (mem_centralizer_iff.2 fun _ hy => mem_centralizer_singleton_iff.1
       (h.L_le_centralizer (d.image_le _ hy))))
     (hD.yamadaC₁_le_normalizer hK (h.t_mem_yamadaC₁ d hK)))
@@ -381,9 +380,9 @@ theorem commutator_mem_Y_of_mem_yamadaE₁ (h : Setup G L f t) (d : G2Data L K)
     fun g (hg : g ∈ yamadaR₁ d t) => h.commutator_mem_of_mem_yamadaC₁ d hK hUY hYN hx hxS hg
   have hle : yamadaE₁ d t ≤ Z := by
     rw [h.yamadaE₁_eq_sup d hK hD]
-    refine sup_le (sup_le (fun y hy => ⟨mem_sup_left (hFC₁ hy), key (hFC₁ hy) fun s hs => ?_⟩)
-      (fun u hu => ⟨mem_sup_left (hU₁C₁ hu), key (hU₁C₁ hu) (hone fun s hs => ?_)⟩))
-      ((zpowers_le).2 ⟨mem_sup_left htC₁, key htC₁ (hone fun s hs => ?_)⟩)
+    refine sup_le (sup_le (fun y hy => ⟨Subgroup.mem_sup_left (hFC₁ hy), key (hFC₁ hy) fun s hs => ?_⟩)
+      (fun u hu => ⟨Subgroup.mem_sup_left (hU₁C₁ hu), key (hU₁C₁ hu) (hone fun s hs => ?_)⟩))
+      ((zpowers_le).2 ⟨Subgroup.mem_sup_left htC₁, key htC₁ (hone fun s hs => ?_)⟩)
     · have := (d.mem_F_iff_commutator hK4 ((hFD.trans hDS) hy)).1 hy s hs
       rwa [commutatorElement_def] at this
     · exact (mem_centralizer_iff.1 (h.S_le_centralizer_yamadaU₁ d hK hD hs) u hu)
@@ -394,7 +393,7 @@ theorem mem_yamadaE₁_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K
     (hD : h.DoublingFacts d) {x : G} (hx : x ∈ yamadaR₁ d t) :
     x ∈ yamadaE₁ d t ↔ ∀ g ∈ yamadaR₁ d t, x * g * x⁻¹ * g⁻¹ ∈ yamadaY₁ d t ⊔ zpowers t := by
   have hK4 : 4 ≤ Nat.card K := hK ▸ h.four_le
-  refine ⟨fun hxE g hg => mem_sup_left (mem_sup_left
+  refine ⟨fun hxE g hg => Subgroup.mem_sup_left (Subgroup.mem_sup_left
     (h.commutator_mem_Y_of_mem_yamadaE₁ d hK hD hxE hg)), fun hc => ?_⟩
   obtain ⟨s, hs, τ, hτ, u, hu, rfl, hcomm⟩ := h.exists_decomp_yamadaR₁ d hK hD hx
   have hsF : s ∈ d.F := by
@@ -406,8 +405,8 @@ theorem mem_yamadaE₁_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K
     rw [← hcomm g hg]
     exact hc g ((le_sup_right : d.S ≤ yamadaR₁ d t) hg)
   rw [h.yamadaE₁_eq_sup d hK hD]
-  exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hsF)) (mem_sup_right hτ))
-    (mem_sup_left (mem_sup_right hu))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hsF)) (Subgroup.mem_sup_right hτ))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right hu))
 
 theorem exists_mem_yamadaU₁_not_mem_U (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) (hD : h.DoublingFacts d) : ∃ u ∈ yamadaU₁ d t, u ∉ d.U := by
@@ -428,13 +427,13 @@ theorem mem_yamadaY₁_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K
   obtain ⟨hR₂, hR₁N⟩ := h.yamadaR₂_eq_yamadaR₁_sup d hK hD
   have hY₁R₁ := h.yamadaY₁_le_yamadaR₁ d hK hD
   have hY₁Y₂ := h.yamadaY₁_le_yamadaY₂ d hK hD
-  have htR₂ : t ∈ yamadaR₂ d t := (h.yamada_5_6_1 d hK).2.1 (mem_sup_left (h.t_mem_yamadaC₁ d hK))
+  have htR₂ : t ∈ yamadaR₂ d t := (h.yamada_5_6_1 d hK).2.1 (Subgroup.mem_sup_left (h.t_mem_yamadaC₁ d hK))
   constructor
   · intro hxY g hg
     rw [hR₂] at hg
     obtain ⟨r, hr, y, hy, rfl⟩ := Common.exists_mul_of_le_normalizer' hR₁N g hg
     have hxy : x * y = y * x := h.yamadaY₂_mul_comm d hK hD (hY₁Y₂ hxY) hy
-    have hxr := (h.mem_tY₁_iff d hK hD (hY₁R₁ hxY)).1 (mem_sup_left hxY) r hr
+    have hxr := (h.mem_tY₁_iff d hK hD (hY₁R₁ hxY)).1 (Subgroup.mem_sup_left hxY) r hr
     rw [show x * (r * y) * x⁻¹ * (r * y)⁻¹ = x * r * (y * x⁻¹) * y⁻¹ * r⁻¹ by group,
       show y * x⁻¹ = x⁻¹ * y by
         calc y * x⁻¹ = x⁻¹ * (x * y) * x⁻¹ := by group
@@ -462,12 +461,12 @@ theorem mem_yamadaY₁_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K
       obtain ⟨u, hu, huU⟩ := h.exists_mem_yamadaU₁_not_mem_U d hK hD
       set v := d.wb * u * d.wb⁻¹ with hvdef
       have hv : v ∈ (yamadaU₁ d t).map (MulAut.conj d.wb).toMonoidHom := ⟨u, hu, rfl⟩
-      have hvY₂ : v ∈ yamadaY₂ d t := mem_sup_right hv
-      have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+      have hvY₂ : v ∈ yamadaY₂ d t := Subgroup.mem_sup_right hv
+      have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
       have htv : t * v * t⁻¹ ∈ (yamadaU₁ d t).map (MulAut.conj d.wb).toMonoidHom :=
         (mem_normalizer_iff.1 (h.yamadaL₂_le_normalizer_map_wb d hK hD htL₂) v).1 hv
       have hyw : y * (t * v * t⁻¹) = (t * v * t⁻¹) * y :=
-        h.yamadaY₂_mul_comm d hK hD (hY₁Y₂ hy) (mem_sup_right htv)
+        h.yamadaY₂_mul_comm d hK hD (hY₁Y₂ hy) (Subgroup.mem_sup_right htv)
       have h1 := hc v (h.yamadaY₂_le_yamadaR₂ d hK hD hvY₂)
       have e : y * t * v * (y * t)⁻¹ * v⁻¹ = t * v * t⁻¹ * v⁻¹ := by
         calc y * t * v * (y * t)⁻¹ * v⁻¹ = (y * (t * v * t⁻¹)) * y⁻¹ * v⁻¹ := by group
@@ -504,7 +503,7 @@ theorem yamadaR₂_le_normalizer_yamadaY₁ (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) (hD : h.DoublingFacts d) :
     yamadaR₂ d t ≤ normalizer (yamadaY₁ d t : Set G) := fun r hr => by
   rw [← h.yamadaY₂_inf_yamadaR₁ d hK hD]
-  exact Common.mem_normalizer_inf (h.yamadaR₂_le_normalizer_yamadaY₂ d hK hD hr)
+  exact mem_normalizer_inf_of_mem (h.yamadaR₂_le_normalizer_yamadaY₂ d hK hD hr)
     ((h.yamada_5_6_1 d hK).2.2.1 hr)
 
 theorem yamadaR₂_eq_sup_yamadaY₂ (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f)
@@ -512,7 +511,7 @@ theorem yamadaR₂_eq_sup_yamadaY₂ (h : Setup G L f t) (d : G2Data L K) (hK : 
     yamadaR₂ d t = (d.S ⊔ zpowers t) ⊔ yamadaY₂ d t ∧
       d.S ⊔ zpowers t ≤ normalizer (yamadaY₂ d t : Set G) := by
   obtain ⟨-, -, hR₂, -, -⟩ := h.yamada_5_13_3 d hK hD
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
   refine ⟨?_, sup_le (h.S_le_normalizer_yamadaY₂ d hK hD)
     ((zpowers_le).2 (h.yamadaL₂_le_normalizer_yamadaY₂ d hK hD htL₂))⟩
   rw [hR₂]
@@ -534,7 +533,7 @@ theorem mem_yamadaE₂_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K
   have hMY₂ := h.M_le_centralizer_yamadaY₂ d hK hD
   have hSR₂ : d.S ≤ yamadaR₂ d t := le_sup_right
   have htC₁ := h.t_mem_yamadaC₁ d hK
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
   have key : ∀ {x : G}, (∀ r ∈ yamadaR₁ d t, x * r * x⁻¹ * r⁻¹ ∈ yamadaY₁ d t) →
       (∀ y ∈ yamadaY₂ d t, x * y * x⁻¹ * y⁻¹ ∈ yamadaY₁ d t) →
       ∀ g ∈ yamadaR₂ d t, x * g * x⁻¹ * g⁻¹ ∈ yamadaY₁ d t := by
@@ -557,17 +556,17 @@ theorem mem_yamadaE₂_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K
       refine sup_le (sup_le (fun f hf => ⟨hSR₂ ((hFD.trans hDS) hf), key (fun r hr => ?_)
         (fun y hy => ?_)⟩) (fun y hy => ⟨h.yamadaY₂_le_yamadaR₂ d hK hD hy,
           key (fun r hr => ?_) (fun y' hy' => ?_)⟩))
-        ((zpowers_le).2 ⟨hR₁R₂ (mem_sup_left htC₁), key (fun r hr => ?_) (fun y hy => ?_)⟩)
+        ((zpowers_le).2 ⟨hR₁R₂ (Subgroup.mem_sup_left htC₁), key (fun r hr => ?_) (fun y hy => ?_)⟩)
       · refine hY₁ (h.commutator_mem_Y_of_mem_yamadaE₁ d hK hD ?_ hr)
         rw [h.yamadaE₁_eq_sup d hK hD]
-        exact mem_sup_left (mem_sup_left hf)
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_left hf)
       · exact hone (mem_centralizer_iff.1 (hMY₂ (hFM hf)) y hy).symm
       · have := h.commutator_mem_yamadaY₁ d hK hD hr hy
         rw [show y * r * y⁻¹ * r⁻¹ = (r * y * r⁻¹ * y⁻¹)⁻¹ by group]
         exact inv_mem this
       · exact hone (h.yamadaY₂_mul_comm d hK hD hy hy')
-      · exact hY₁ (hUY ((h.mem_tY₁_iff d hK hD (mem_sup_left htC₁)).1
-          (mem_sup_right (mem_zpowers t)) r hr))
+      · exact hY₁ (hUY ((h.mem_tY₁_iff d hK hD (Subgroup.mem_sup_left htC₁)).1
+          (Subgroup.mem_sup_right (mem_zpowers t)) r hr))
       · have hyL₂ := h.yamadaY₂_le_yamadaL₂ d hK hD hy
         have hκ : y⁻¹⁻¹ * t * y⁻¹ * t ∈ d.Y := hcY.crossed_mem_of_mem
           ⟨yamadaL₂_le d t (inv_mem hyL₂), hL₂Y (inv_mem hyL₂)⟩
@@ -593,8 +592,8 @@ theorem mem_yamadaE₂_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K
   obtain ⟨s, hs, τ, hτ, rfl⟩ := Common.exists_mul_of_le_normalizer htS r hr
   have hrR₂ : s * τ ∈ yamadaR₂ d t := by
     rw [h.yamadaR₂_eq_sup_yamadaY₂ d hK hD |>.1]
-    exact mem_sup_left hr
-  have hyE : y ∈ yamadaE₂ d t := mem_sup_left (mem_sup_right hy)
+    exact Subgroup.mem_sup_left hr
+  have hyE : y ∈ yamadaE₂ d t := Subgroup.mem_sup_left (Subgroup.mem_sup_right hy)
   have hsF : s ∈ d.F := by
     rw [d.mem_F_iff_commutator hK4 hs]
     intro g hg
@@ -613,8 +612,8 @@ theorem mem_yamadaE₂_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K
     rw [commutatorElement_def, ← h.yamadaY₁_inf_centralizer d hK hD]
     exact ⟨h3, h.S_le_centralizer d (mul_mem (mul_mem (mul_mem hs hg) (inv_mem hs))
       (inv_mem hg))⟩
-  exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hsF)) (mem_sup_right hτ))
-    (mem_sup_left (mem_sup_right hy))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hsF)) (Subgroup.mem_sup_right hτ))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy))
 
 theorem yamada_5_15_1 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f)
     (hD : h.DoublingFacts d) :
@@ -628,7 +627,7 @@ theorem yamada_5_15_1 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
   have h2 : (Subgroup.upperCentralSeries (yamadaR₁ d t) 2).map (yamadaR₁ d t).subtype =
       yamadaY₁ d t ⊔ zpowers t :=
     map_upperCentralSeries_succ h1 (sup_le (h.yamadaY₁_le_yamadaR₁ d hK hD)
-      ((zpowers_le).2 (mem_sup_left (h.t_mem_yamadaC₁ d hK))))
+      ((zpowers_le).2 (Subgroup.mem_sup_left (h.t_mem_yamadaC₁ d hK))))
       fun x hx => h.mem_tY₁_iff d hK hD hx
   exact ⟨h1, h2, map_upperCentralSeries_succ h2 (inf_le_right.trans le_sup_left)
     fun x hx => h.mem_yamadaE₁_iff d hK hD hx⟩
@@ -643,7 +642,7 @@ theorem yamada_5_15_2 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
   obtain ⟨-, -, -, -, -, hFD, -, hDS, -, -⟩ := d.inclusions
   have hY₂R₂ := h.yamadaY₂_le_yamadaR₂ d hK hD
   have htR₂ : t ∈ yamadaR₂ d t :=
-    (h.yamada_5_6_1 d hK).2.1 (mem_sup_left (h.t_mem_yamadaC₁ d hK))
+    (h.yamada_5_6_1 d hK).2.1 (Subgroup.mem_sup_left (h.t_mem_yamadaC₁ d hK))
   have h1 : (Subgroup.upperCentralSeries (yamadaR₂ d t) 1).map (yamadaR₂ d t).subtype = d.U := by
     rw [map_upperCentralSeries_one, (h.yamada_5_5_4 d hK).2]
   have h2 : (Subgroup.upperCentralSeries (yamadaR₂ d t) 2).map (yamadaR₂ d t).subtype =

@@ -51,7 +51,7 @@ theorem isSylowTwoOf_Tg_Ng {Kb : Subgroup (MulAut (Cm σ))}
   have h2 := Subgroup.relIndex_mul_card S2 (Kb.map (theta σ hf' hK hσ))
   rw [inf_of_le_left hS2.1] at h2
   obtain ⟨k, hk⟩ := hS2.2.1.exists_card_eq
-  refine isSylowTwoOf_of_card hTN ?_ (m := (Ug σ δ).relIndex (P ⊓ Jfix σ δ) *
+  refine StdLoc.syl_of_card_mul hTN ?_ (m := (Ug σ δ).relIndex (P ⊓ Jfix σ δ) *
     S2.relIndex (Kb.map (theta σ hf' hK hσ))) ?_ ?_
   · refine IsPGroup.of_card (n := 12 * e + k) ?_
     rw [hcT, hUg, hk, ← pow_mul, ← pow_add]

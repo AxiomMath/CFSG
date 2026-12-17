@@ -172,7 +172,7 @@ public theorem torHom_injective : Function.Injective (torHom F) := by
 @[expose] public def Unip (F : Type u) [Field F] : Subgroup (SL2 F) := (uniHom F).range
 
 public theorem mem_Unip_iff (A : SL2 F) : A ∈ Unip F ↔ ∃ b : F, A = uni b := by
-  simp [Unip, MonoidHom.mem_range]
+  simp [Unip]
   exact ⟨fun ⟨b, hb⟩ => ⟨b, hb.symm⟩, fun ⟨b, hb⟩ => ⟨b, hb.symm⟩⟩
 
 public theorem Torus_eq_range : Torus F = (torHom F).range := by

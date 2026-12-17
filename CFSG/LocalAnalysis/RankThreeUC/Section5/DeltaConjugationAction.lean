@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 public import CFSG.LocalAnalysis.RankThreeUC.QuadraticSetConjugationTransport.QuadraticSetConjugationTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,22 +12,11 @@ open CFSG.LocalAnalysis.RankThreeUC.Section5
 
 variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-private theorem conj_map_normal {P : Subgroup G} (hP : P.Normal) (s : G) :
-    P.map (MulAut.conj s).toMonoidHom = P := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hP.conj_mem y hy s
-  · intro hx
-    refine ⟨s⁻¹ * x * s, ?_, ?_⟩
-    · simpa using hP.conj_mem x hx s⁻¹
-    · simp [MulAut.conj_apply, mul_assoc]
-
 theorem map_mem {p : ℕ} {P : Subgroup G} (hP : P.Normal) (ρ : Representation (ZMod 2) G V)
     (g : G) {D : Subgroup G} (hD : D ∈ Delta p P ρ) :
     D.map (MulAut.conj g).toMonoidHom ∈ Delta p P ρ := by
   obtain ⟨hDP, hidx, hne⟩ := hD
-  have hPn := conj_map_normal hP g
+  have hPn := GroupTheory.ThreeTranspositions.map_conj_eq_of_normal hP g
   refine ⟨?_, ?_, ?_⟩
   · calc D.map (MulAut.conj g).toMonoidHom ≤ P.map (MulAut.conj g).toMonoidHom :=
           Subgroup.map_mono hDP

@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssembly
 public import CFSG.LocalAnalysis.StandardType.GGLangUniform
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -16,28 +18,8 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple CFSG.RankThree.PartOne.KE
 
-theorem ringChar_algebraicClosure' (K : Type) [Field K] :
-    ringChar (AlgebraicClosure K) = ringChar K := by
-  have : CharP (AlgebraicClosure K) (ringChar K) :=
-    charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective _
-  exact ringChar.eq (AlgebraicClosure K) (ringChar K)
-
 set_option linter.unusedSectionVars false
 
-
-theorem baseChangeGL_mem_adjointGroup_of_mem' {τ : Tag} {K₁ K₂ : Type} [Field K₁] [Field K₂]
-    (f : K₁ →+* K₂) {g : ModGL τ K₁} (hg : g ∈ adjointGroup τ K₁) :
-    baseChangeGL f g ∈ adjointGroup τ K₂ := by
-  induction hg using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨i, c, h | h⟩ := hy
-    · rw [show y = xUnit τ K₁ i c from Units.ext h, baseChangeGL_xUnit]
-      exact xUnit_mem_adjointGroup _ _
-    · rw [show y = yUnit τ K₁ i c from Units.ext h, baseChangeGL_yUnit]
-      exact yUnit_mem_adjointGroup _ _
-  | one => simp
-  | mul x y _ _ hx hy => simpa using mul_mem hx hy
-  | inv x _ hx => simpa using inv_mem hx
 
 theorem exists_langSetup_of_toral_datum_of_prime_eq {τ : Tag} {L : Type} [Field L]
     [IsAlgClosed L] {ℓ f : ℕ} (hℓ : ℓ.Prime) [CharP L ℓ] (hf : 1 ≤ f) (D : LangDatum τ L)
@@ -142,7 +124,7 @@ theorem exists_langSetup_of_inner_untw_of_prime_eq_frobenius_iota {τ : Tag}
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hℓp : ℓ ≠ p := by
     intro h
@@ -152,12 +134,12 @@ theorem exists_langSetup_of_inner_untw_of_prime_eq_frobenius_iota {τ : Tag}
   have hpq : Nat.Coprime p (ℓ ^ (f : ℕ)) := (Nat.Prime.coprime_iff_not_dvd hp).2 (hqK ▸ hpK)
   set h : ModGL τ K := (x : ModGL τ K) with hh
   set u : ModGL τ L := baseChangeGL ι₁ h with hu
-  have hhL : u ∈ adjointGroup τ L := baseChangeGL_mem_adjointGroup_of_mem' ι₁ x.2
+  have hhL : u ∈ adjointGroup τ L := Quasithin.R3c18.baseChangeGL_mem_adj ι₁ x.2
   have hup : u ^ p = 1 := by
     rw [hu, ← map_pow, hh, ← Subgroup.coe_pow, hp1]
     exact map_one _
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon hℓp
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) hhL hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) hhL hup
   obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_untw (f : ℕ) hf1 hpq hup (hFix h) hconj
   set ι₀ : ↥(adjointGroup τ K) →* ModGL τ L :=
     (baseChangeGL ι₁).comp (adjointGroup τ K).subtype with hι₀
@@ -268,7 +250,7 @@ theorem exists_langSetup_F4_of_orderOf_eq_three {K : Type} [Field K] [Finite K]
   · obtain ⟨S, a, ι, hDq, hT, hap, h1, hinj, hrange, hι, hconj⟩ :=
       exists_langSetup_of_inner_untw_of_prime_eq (Or.inr (Or.inl rfl)) Nat.prime_three hpK
         Nat.prime_three hpK hq hmon hperf x hx3 hx1
-    exact ⟨3, S, a, ι, hDq, hT, hap, h1, hinj, hrange, hι, hconj, langSetup_hTame S hT hap h1⟩
+    exact ⟨3, S, a, ι, hDq, hT, hap, h1, hinj, hrange, hι, hconj, Coordinator.LieSemisimple.langSetup_tame S hT hap h1⟩
   · have hK1 : 0 < Nat.card K := Nat.card_pos
     have h5K : ¬ 5 ∣ Nat.card K := fun h5 => by
       have := Nat.le_of_dvd hK1 h5
@@ -277,7 +259,7 @@ theorem exists_langSetup_F4_of_orderOf_eq_three {K : Type} [Field K] [Finite K]
       exists_langSetup_of_inner_untw_of_prime_eq (Or.inr (Or.inl rfl)) Nat.prime_three hpK
         Nat.prime_five h5K (Or.inl le_rfl) hmon hperf x hx3 hx1
     exact ⟨5, S, a, ι, hDq, hT, hap, h1, hinj, hrange, hι, hconj,
-      langSetup_hTame_of_prime S Nat.prime_three
+      Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
         (natCast_ne_zero_algebraicClosure Nat.prime_three hpK) (fun h => absurd h (by decide))
         hT hap h1⟩
 

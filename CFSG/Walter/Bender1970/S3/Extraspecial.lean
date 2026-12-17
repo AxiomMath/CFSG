@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.Bender1970.S3.Involution
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 public import CFSG.Walter.Bender1970.S2.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -68,15 +71,6 @@ theorem centralizes_of_forall_mem_center {e : G} (he : e * e = 1)
     _ = e * x := by group
 
 end Extraspecial
-
-omit [Finite G] in
-theorem commutatorElement_inv_right_of_commute {x y : G} (h : Commute ⁅x, y⁆ y) :
-    ⁅x, y⁻¹⁆ = ⁅x, y⁆⁻¹ := by
-  have h' : y⁻¹ * ⁅x, y⁆⁻¹ * y = ⁅x, y⁆⁻¹ := by
-    rw [mul_assoc, h.inv_left.eq, ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [← h']
-  simp only [commutatorElement_def]
-  group
 
 theorem card_ge_of_lt' {A B : Subgroup G} {p : ℕ} (hp : p.Prime) (hBp : IsPGroup p B)
     (hAB : A < B) : p * Nat.card A ≤ Nat.card B := by
@@ -187,7 +181,7 @@ theorem sign_of_centralizes_center {e : G} (he : e * e = 1)
       · exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
     have hDeq : D = C := Subgroup.eq_of_le_of_card_ge hDC (hC2.trans hD2)
     have hb'D : b' ∈ D := hDeq ▸ ⟨hb'X, Subgroup.mem_centralizer_singleton_iff.mpr hc.symm⟩
-    obtain ⟨z, hz, y, hy, hb'zy⟩ := GorensteinWalter.mem_sup_decompose_of_centralizes hb'D (by
+    obtain ⟨z, hz, y, hy, hb'zy⟩ := mem_sup_decompose_of_centralizes hb'D (by
       intro y hy
       rw [Subgroup.mem_centralizer_iff]
       intro z hz
@@ -218,9 +212,9 @@ theorem sign_of_centralizes_center {e : G} (he : e * e = 1)
           rw [← MulAut.conj_apply, map_commutatorElement, MulAut.conj_apply, MulAut.conj_apply]
       _ = ⁅a' * z₁, b'⁻¹⁆ := by rw [hea', hb'inv]
       _ = ⁅a', b'⁻¹⁆ :=
-          commutatorElement_mul_left_of_commute' (hcZx z₁ hz₁ _ (X.inv_mem hb'X))
+          excTL_comm_mul_commute (hcZx z₁ hz₁ _ (X.inv_mem hb'X))
       _ = ⁅a', b'⁆⁻¹ :=
-          commutatorElement_inv_right_of_commute (hcZx _ hcZ b' hb'X)
+          commutator_inv_right_of_commute (hcZx _ hcZ b' hb'X)
   rw [heZ _ hcZ] at hec
   apply hc1
   refine eq_one_of_sq_eq_one hp hp2 hexp (hZX hcZ) ?_

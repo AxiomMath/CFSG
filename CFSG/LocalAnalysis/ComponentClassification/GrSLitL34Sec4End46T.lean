@@ -107,7 +107,7 @@ theorem l34Lemma46StrongStep_of_two (hRank : L34CenterRankFact) (hTwo : L34Lemma
       mul_mem (mul_mem (mul_mem (inv_mem (mem_inf.mp ht).1) (inv_mem (mem_inf.mp hs).1))
         (mem_inf.mp ht).1) (mem_inf.mp hs).1
     have hodd : Odd (Nat.card ↥((pPrimeCore 2 ↥J).map J.subtype)) :=
-      odd_card_map_pPrimeCore J
+      UnbalancedGS.odd_card_map_pPrimeCore_two J
     have h2 : IsPGroup 2 ↥S := GrS4.isPGroup_of_isSylowTwoIn hS
     have h1 : t⁻¹ * s⁻¹ * t * s = 1 := by
       have hS2 : IsPGroup 2 ↥(S ⊓ (pPrimeCore 2 ↥J).map J.subtype) := h2.to_le inf_le_left

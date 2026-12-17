@@ -38,7 +38,7 @@ theorem famG2 (hG2 : FactG2Cayley) (d : OvgData X A U K) {F : Type} [Field F] [F
   have hU₀ : IsSylowTwoOf ((posUnipotent Tag.G2 F').subgroupOf (adjointGroup Tag.G2 F')) ⊤ :=
     g2Std_isSylowTwoOf
   have hUm : IsSylowTwoOf (U.map ψ₀.toMonoidHom) ⊤ :=
-    GoldS146R.isSylowTwoOf_top_map_equiv ψ₀ d.U_syl
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv ψ₀ d.U_syl
   obtain ⟨g, -, hg⟩ := B6.isSylowTwoOf_exists_conj hUm hU₀
   let ψ : X ≃* ↥(adjointGroup Tag.G2 F') := ψ₀.trans (MulAut.conj g)
   have hψ : U.map ψ.toMonoidHom =

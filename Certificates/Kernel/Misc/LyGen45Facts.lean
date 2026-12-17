@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.SporSch.Ly.BS18009
 public import Certificates.Kernel.Misc.LyGen45Checks
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -38,7 +39,7 @@ theorem wordM_eq (w : List Int) :
 
 theorem entry0 (X j : Nat) (hj : j < 111) : ((U X)[0]!)[j]! = ent0 X j := by
   unfold unpackL
-  rw [ofFn_get! _ (by norm_num : 0 < 111), ofFn_get! _ hj]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by norm_num : 0 < 111), CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   simp only [ent0, Nat.mul_zero, Nat.zero_add]
   rfl
 
@@ -48,8 +49,8 @@ theorem bCertificate_true : bCertificate () = true := by
   have vAT : vld (mul A TK) = true := mulV vA vT
   have hD : powM 5 111 (mulM 5 111 matA (U TK)) 3 = U DK := by
     rw [matA_eq, mulE vA vT]
-    exact (powM_eq consts (hv vAT) 3).1
-  have vD : vld DK = true := (powM_eq consts (hv vAT) 3).2
+    exact (CFSG.KS.SporSch.LyM.powM_eqL consts (hv vAT) 3).1
+  have vD : vld DK = true := (CFSG.KS.SporSch.LyM.powM_eqL consts (hv vAT) 3).2
   have h := b_ok
   unfold bCertificate bCheck
   simp only

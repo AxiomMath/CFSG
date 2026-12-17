@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellThompson
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -27,25 +31,6 @@ theorem card_le_four_of_order_eight {E A : Subgroup G} (hE : Nat.card E = 8)
   exact hnc hA.1
 
 omit [Finite G] in
-private theorem b15_S4A_comm {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p A) {x y : G}
-    (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x := by
-  have := hA.1
-  exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : A) ⟨y, hy⟩)
-
-omit [Finite G] in
-private theorem b15_S4A_inv_mul_mem {A B : Subgroup G} (hindex : A.relIndex B = 2)
-    {x y : G} (hx : x ∈ B) (hy : y ∈ B) (hxA : x ∉ A) (hyA : y ∉ A) : x⁻¹ * y ∈ A := by
-  have h2 : (A.subgroupOf B).index = 2 := hindex
-  have hx' : (⟨x, hx⟩ : B)⁻¹ ∉ A.subgroupOf B := by
-    intro h
-    rw [Subgroup.mem_subgroupOf] at h
-    exact hxA (by simpa using h)
-  have hy' : (⟨y, hy⟩ : B) ∉ A.subgroupOf B := fun h => hyA (Subgroup.mem_subgroupOf.mp h)
-  have key := (Subgroup.mul_mem_iff_of_index_two h2 (a := (⟨x, hx⟩ : B)⁻¹)
-    (b := (⟨y, hy⟩ : B))).2 (iff_of_false hx' hy')
-  simpa using Subgroup.mem_subgroupOf.mp key
-
-omit [Finite G] in
 private theorem b15_S4A_card_sup {U U' : Subgroup G} (hcomm : U' ≤ centralizer (U : Set G))
     (hdisj : U ⊓ U' = ⊥) : Nat.card (U ⊔ U' : Subgroup G) = Nat.card U * Nat.card U' := by
   have hc : ∀ (m : U) (n : U'), Commute (U.subtype m) (U'.subtype n) := fun m n =>
@@ -61,45 +46,9 @@ private theorem b15_S4A_card_sup {U U' : Subgroup G} (hcomm : U' ≤ centralizer
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 omit [Finite G] in
-private theorem b15_S4A_isElemAbelian_sup {A B : Subgroup G} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) (hAB : B ≤ centralizer (A : Set G)) : IsElemAbelian 2 (A ⊔ B) := by
-  have hAn : A ≤ normalizer (B : Set G) :=
-    (Subgroup.le_centralizer_iff.1 hAB).trans (Subgroup.centralizer_le_normalizer _)
-  have hmem : ∀ x ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-    intro x hx
-    have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hAn] at hx'
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    exact ⟨a, ha, b, hb, rfl⟩
-  have hcom : ∀ {a b : G}, a ∈ A → b ∈ B → a * b = b * a := fun {a b} ha hb =>
-    Subgroup.mem_centralizer_iff.1 (hAB hb) a ha
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨x, hx⟩ := x
-    obtain ⟨y, hy⟩ := y
-    obtain ⟨a, ha, b, hb, rfl⟩ := hmem x hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hmem y hy
-    change a * b * (a' * b') = a' * b' * (a * b)
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← hcom ha' hb]
-      _ = (a * a') * (b * b') := by group
-      _ = (a' * a) * (b' * b) := by
-        rw [b15_S4A_comm hA ha ha', b15_S4A_comm hB hb hb']
-      _ = a' * (a * b') * b := by group
-      _ = a' * (b' * a) * b := by rw [hcom ha hb']
-      _ = a' * b' * (a * b) := by group
-  · obtain ⟨a, ha, b, hb, rfl⟩ := hmem x hx
-    have hab : Commute a b := hcom ha hb
-    rw [hab.mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
-
-omit [Finite G] in
-private theorem b15_S4A_ncard_coe (B : Subgroup G) : (B : Set G).ncard = Nat.card B := by
-  rw [← Nat.card_coe_set_eq]
-  rfl
-
-omit [Finite G] in
 private theorem b15_S4A_ncard_nonid (B : Subgroup G) :
     ((B : Set G) \ {1}).ncard = Nat.card B - 1 := by
-  rw [Set.ncard_sdiff_singleton_of_mem B.one_mem, b15_S4A_ncard_coe]
+  rw [Set.ncard_sdiff_singleton_of_mem B.one_mem, ncard_coe_subgroup]
 
 private theorem b15_S4A_ncard_nonid_inter_le {B B' : Subgroup G} (h4 : Nat.card B = 4)
     (h4' : Nat.card B' = 4) (hne : B ≠ B') :
@@ -203,7 +152,7 @@ theorem eq_or_eq_of_order_eight_card_four {E I W A : Subgroup G} (hE : Nat.card 
       · exact hgE
       · exact E.inv_mem hgE
   have hcard := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _), hP, b15_S4A_ncard_coe,
+  rw [Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _), hP, ncard_coe_subgroup,
     hE] at hcard
   omega
 
@@ -211,7 +160,7 @@ theorem inf_centralizer_eq_of_order_eight_card_four {E W : Subgroup G} (hE : Nat
     (hnc : ¬ IsMulCommutative E) (hWE : W ≤ E) (hW : IsElemAbelian 2 W)
     (hW4 : Nat.card W = 4) : E ⊓ centralizer (W : Set G) = W := by
   have hWN : W ≤ E ⊓ centralizer (W : Set G) := fun x hx =>
-    ⟨hWE hx, Subgroup.mem_centralizer_iff.2 fun w hw => (b15_S4A_comm hW hx hw).symm⟩
+    ⟨hWE hx, Subgroup.mem_centralizer_iff.2 fun w hw => (RankThreeUC.S15.tiPair_comm hW hx hw).symm⟩
   have hdvd : Nat.card (E ⊓ centralizer (W : Set G) : Subgroup G) ∣ 8 :=
     hE ▸ Subgroup.card_dvd_of_le inf_le_left
   have hdvd4 : 4 ∣ Nat.card (E ⊓ centralizer (W : Set G) : Subgroup G) :=
@@ -241,7 +190,7 @@ theorem inf_centralizer_eq_of_order_eight_card_four {E W : Subgroup G} (hE : Nat
     · exact hcomW hb haW
     by_cases hbW : b ∈ W
     · exact (hcomW ha hbW).symm
-    have hw : a⁻¹ * b ∈ W := b15_S4A_inv_mul_mem hindex ha hb haW hbW
+    have hw : a⁻¹ * b ∈ W := inv_mul_mem_of_relIndex_two hindex ha hb haW hbW
     have hc : (a⁻¹ * b) * a = a * (a⁻¹ * b) := hcomW ha hw
     have hc' : a⁻¹ * b * a = b := by rw [hc]; group
     calc a * b = a * (a⁻¹ * b * a) := by rw [hc']
@@ -268,7 +217,7 @@ theorem elemFamilyIn_two_eq_of_order_eight {T E C I W : Subgroup G} (hT : T = E 
     intro t c ht hc
     obtain ⟨e, he, c', hc', rfl⟩ := hdecomp t ht
     calc e * c' * c = e * (c' * c) := by group
-      _ = e * (c * c') := by rw [b15_S4A_comm hC hc' hc]
+      _ = e * (c * c') := by rw [RankThreeUC.S15.tiPair_comm hC hc' hc]
       _ = (e * c) * c' := by group
       _ = (c * e) * c' := by rw [hCE he hc]
       _ = c * (e * c') := by group

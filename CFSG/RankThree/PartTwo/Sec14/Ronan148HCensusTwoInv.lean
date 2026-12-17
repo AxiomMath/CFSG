@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -79,7 +80,7 @@ theorem OLCfg.false_of_twoInvCent (hcfg : OLCfg P L Q) (h : TwoInvCent ↥L) : F
       exact Subgroup.smul_mem_pointwise_smul t' _ _ ht'
     exact ⟨_, h2, coe_conjAut_apply (hcfg.normL hp) t'⟩
   have hTXp : IsPGroup 3 TX := T.isPGroup.map L.subtype
-  have hPTX : P ≤ Subgroup.normalizer (TX : Set X) := le_normalizer_of_conj_mem' hTX
+  have hPTX : P ≤ Subgroup.normalizer (TX : Set X) := le_normalizer_of_conj_mem hTX
   have hsup : IsPGroup 3 (TX ⊔ P : Subgroup X) := IsPGroup.to_sup_of_normal_left' hTXp hPp hPTX
   obtain ⟨-, hcomm⟩ := commutator_mem_center_of_isPGroup hcfg.triple hsup
   obtain ⟨x₁, hx₁, x₂, hx₂, R₁, R₂, h₁, h₂, hc₁, hc₂, hne⟩ := h T
@@ -91,7 +92,7 @@ theorem OLCfg.false_of_twoInvCent (hcfg : OLCfg P L Q) (h : TwoInvCent ↥L) : F
       norm_num
     have hxTX : (x : X) ∈ TX ⊔ P := le_sup_left (a := TX) ⟨x, hx, rfl⟩
     have hPR : P ≤ Subgroup.normalizer ((R.map L.subtype : Subgroup X) : Set X) := by
-      refine le_normalizer_of_conj_mem' fun p hp r hr => ?_
+      refine le_normalizer_of_conj_mem fun p hp r hr => ?_
       obtain ⟨g, hg, rfl⟩ := hr
       have hpL := hcfg.normL hp
       have hg'v : ((conjAut hpL g : L) : X) = p * g * p⁻¹ := coe_conjAut_apply hpL g

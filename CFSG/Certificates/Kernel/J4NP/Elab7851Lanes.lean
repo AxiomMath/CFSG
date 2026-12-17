@@ -249,9 +249,6 @@ theorem prodK_lt (K K' : ℕ) : prodK K K' < 2 ^ 121 := by
   have h := keyT_lt _ (compT_dec_ok K K').2
   rwa [(compT_dec_ok K K').1] at h
 
-theorem brec_eq (b : Bool) (x : ℕ) : Bool.rec (motive := fun _ => ℕ) 0 x b = if b then x else 0 := by
-  cases b <;> rfl
-
 @[expose] noncomputable def planeN (j m : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => Nat) (nat_lit 0)
     (fun c acc => Nat.lor acc (Bool.rec (motive := fun _ => Nat) (nat_lit 0)

@@ -7,12 +7,13 @@ public import CFSG.Monster.B.TwoA.Census.NatCert
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public meta import CFSG.Monster.B.TwoA.Census.NatCert
-public import CFSG.Monster.B.Co2.MatrixCertBase
 public import CFSG.Monster.B.Co2.MatrixIsoBase
 public import CFSG.Monster.B.Co2.Order
 public import CFSG.Monster.B.Co2.SimpleBase
 public import CFSG.Monster.B.Short.Faithful22
 public import CFSG.Monster.B.Short.ParityCentralizer
+public meta import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,8 +25,6 @@ namespace CFSG.Monster.B.TwoA
 open CFSG.Monster.Code CFSG.Monster.B.TwoA.Census CFSG.Sporadic.Mathieu
 
 open scoped Pointwise
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 @[expose] def ePair (x y : Fin 24) : Fin 24 → ZMod 2 := Pi.single x 1 + Pi.single y 1
 

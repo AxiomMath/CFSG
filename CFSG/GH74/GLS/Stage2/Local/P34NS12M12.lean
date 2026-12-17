@@ -94,7 +94,7 @@ theorem A5E_le_cent :
 
 theorem m12Facts :
     M12Facts := by
-  refine ⟨m12_card, ?_⟩
+  refine ⟨CFSG.Sporadic.Mathieu.card_M12, ?_⟩
   intro a b ha hb h64 hnc
   have hr1m : m12Rep1 ∈ NativeSporadic.M12 := (m12_reps_mem m12Rep1 (by simp)).1
   have hr2m : m12Rep2 ∈ NativeSporadic.M12 := (m12_reps_mem m12Rep2 (by simp)).1

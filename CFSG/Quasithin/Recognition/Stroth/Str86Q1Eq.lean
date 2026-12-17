@@ -184,7 +184,7 @@ theorem str86_q2_fixed_mem_z2
       (str86_s_le_u3H hF.toW hSB hn hL2) hcQ hc hsurj
     have hZK : Z2 L1 L2 S ≤ Q2 L1 L2 S ⊓ Subgroup.centralizer ({c} : Set G) := by
       intro z hz
-      refine ⟨omegaOneCenterOf_le _ hz, Subgroup.mem_centralizer_iff.mpr ?_⟩
+      refine ⟨RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hz, Subgroup.mem_centralizer_iff.mpr ?_⟩
       intro h hh
       rw [Set.mem_singleton_iff] at hh
       rw [hh]
@@ -228,7 +228,7 @@ theorem str86_q2_quot_elemAbelian
   have hHZ : u3H L1 L2 S ≤ Subgroup.normalizer (Z2 L1 L2 S : Set G) :=
     str86_z2_normal_u3H L1 L2 S
   have hZn : IsNormalIn (u3H L1 L2 S) (Q2 L1 L2 S) (Z2 L1 L2 S) :=
-    F112W.isNormalIn_of_le_normalizer (omegaOneCenterOf_le _) hHZ
+    F112W.isNormalIn_of_le_normalizer (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _) hHZ
   have hfix := str86_q2_fixed_mem_z2 hF hSB hk hFc hU3 hB2 h2 hZI hZQ hL2 hZ2 hZ1 hY hX1' hI4
     hX1Q2 hSQ2
   have hcount := str86_q2_noncentral_count_le_one hF hSB hk hFc hU3 hB2 h2 hZI hZQ hL2 hY hI4

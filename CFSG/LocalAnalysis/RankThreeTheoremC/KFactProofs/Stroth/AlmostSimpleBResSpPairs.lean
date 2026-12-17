@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.WeirSylow.Symplectic
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

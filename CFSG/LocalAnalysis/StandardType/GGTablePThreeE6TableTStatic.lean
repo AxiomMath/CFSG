@@ -39,30 +39,12 @@ private lemma smul_single_one (x : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank
   · subst h; simp
   · simp [Pi.single, h]
 
-private lemma rho_eq_sum (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ))
-    (hadd : ∀ x y, ρ (x + y) = ρ x + ρ y) (x : Fin Tag.E6.rank → ℤ) :
-    ρ x = ∑ i, x i • ρ (Pi.single i 1) := by
-  have hzero : ρ 0 = 0 := by
-    have h := hadd 0 0
-    simp only [add_zero] at h
-    exact (add_left_cancel (show ρ 0 + 0 = ρ 0 + ρ 0 by rw [add_zero]; exact h)).symm
-  let f : (Fin Tag.E6.rank → ℤ) →+ (Fin Tag.E6.rank → ℤ) :=
-    { toFun := ρ, map_zero' := hzero, map_add' := hadd }
-  have hx : x = ∑ i, x i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by
-    conv_lhs => rw [← Finset.univ_sum_single x]
-    exact Finset.sum_congr rfl fun i _ => (smul_single_one x i).symm
-  have hfx : f x = ∑ i, x i • f (Pi.single i 1) := by
-    conv_lhs => rw [hx]
-    rw [map_sum]
-    exact Finset.sum_congr rfl fun i _ => by rw [map_zsmul]
-  exact hfx
-
 private lemma chiVal_rho (v : Fin Tag.E6.rank → ZMod 3) (r : ZMod 3)
     (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ))
     (hadd : ∀ x y, ρ (x + y) = ρ x + ρ y)
     (hadm : E6Admissible (fun i => ρ (Pi.single i 1)) v r) (x : Fin Tag.E6.rank → ℤ) :
     chiVal v (ρ x) = r * chiVal v x := by
-  rw [rho_eq_sum ρ hadd x]
+  rw [KC.E6TT.rho_sum ρ hadd x]
   have hb : ∀ i, chiVal v (ρ (Pi.single i 1)) = r * v i := fun i => hadm.2.2 i
   have hsum : chiVal v (∑ i, x i • ρ (Pi.single i 1)) =
       ∑ i, (x i : ZMod 3) * (r * v i) := by
@@ -74,12 +56,6 @@ private lemma chiVal_rho (v : Fin Tag.E6.rank → ZMod 3) (r : ZMod 3)
     ring
   rw [hsum, chiVal, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
-
-private lemma classSet_finite (l : List Vec) : (classSet l).Finite := by
-  have h : classSet l = List.ofFn ⁻¹' ({x : Vec | x ∈ l} : Set Vec) := rfl
-  rw [h]
-  exact Set.Finite.preimage (List.ofFn_injective.injOn)
-    (by simpa only [List.mem_toFinset] using Set.finite_mem_finset l.toFinset)
 
 private lemma componentOrbitLength_eq_one_of_mapsTo
     {ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)} {Ψ : Set (Fin Tag.E6.rank → ℤ)}
@@ -224,7 +200,7 @@ theorem e6TableTAt_repD5 : E6TableTAt (repZ 4) := by
       E6KerComponent (repZ 4) Ψ' → Ψ' = Ψ := by
     intro Ψ' hΨ'
     exact (huniq Ψ' (classSet l) hΨ' hΨl).trans hEq.symm
-  have hfin : Ψ.Finite := by rw [hEq]; exact classSet_finite l
+  have hfin : Ψ.Finite := by rw [hEq]; exact finite_classSet l
   have hcard : Ψ.ncard = 40 := by
     rw [hEq, classSet_ncard 4 l hl, hlen]
   have hcomp : compRank Ψ = 5 := by
@@ -246,7 +222,7 @@ theorem e6TableTAt_repA5 : E6TableTAt (repZ 3) := by
       E6KerComponent (repZ 3) Ψ' → Ψ' = Ψ := by
     intro Ψ' hΨ'
     exact (huniq Ψ' (classSet l) hΨ' hΨl).trans hEq.symm
-  have hfin : Ψ.Finite := by rw [hEq]; exact classSet_finite l
+  have hfin : Ψ.Finite := by rw [hEq]; exact finite_classSet l
   have hcard : Ψ.ncard = 30 := by
     rw [hEq, classSet_ncard 3 l hl, hlen]
   have hcomp : compRank Ψ = 5 := by
@@ -269,7 +245,7 @@ theorem e6TableTAt_repD4 : E6TableTAt (repZ 2) := by
       E6KerComponent (repZ 2) Ψ' → Ψ' = Ψ := by
     intro Ψ' hΨ'
     exact (huniq Ψ' (classSet l) hΨ' hΨl).trans hEq.symm
-  have hfin : Ψ.Finite := by rw [hEq]; exact classSet_finite l
+  have hfin : Ψ.Finite := by rw [hEq]; exact finite_classSet l
   have hcard : Ψ.ncard = 24 := by
     rw [hEq, classSet_ncard 2 l hl, hlen]
   have hcomp : compRank Ψ = 4 := by

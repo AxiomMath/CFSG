@@ -87,7 +87,7 @@ theorem IsLocalRegGrp.isLocalReg (hc : CritAmalgam G₀ G₁ G₂ T Z) {X : Subg
     rw [← mul_smul, e, mul_smul, hk]
   · intro γ hγ
     obtain ⟨g, hgG₂, rfl⟩ := hnb γ hγ
-    obtain ⟨m, hm, hmN⟩ := IsConcreteLE.not_le_iff_exists.mp h.not_le
+    obtain ⟨m, hm, hmN⟩ := not_le_iff_exists_mem_notMem.mp h.not_le
     refine ⟨(g : G) * m * (g : G)⁻¹, ⟨?_, ?_⟩, ?_⟩
     · rw [hst]; exact G₂.mul_mem (G₂.mul_mem hgG₂ hm.2) (G₂.inv_mem hgG₂)
     · rw [CosetGeom.stab_smul, hst₀]

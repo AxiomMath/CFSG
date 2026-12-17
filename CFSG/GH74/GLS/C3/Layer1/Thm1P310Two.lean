@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.IVK.L2.DihedralAux
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,34 +15,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.Thm1P310
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {P D : Subgroup G} (h : ∀ p ∈ P, ∀ d ∈ D, p * d = d * p) {u : G}
-    (hu : u ∈ P ⊔ D) : ∃ p ∈ P, ∃ d ∈ D, u = p * d := by
-  let S : Subgroup G :=
-    { carrier := {u | ∃ p ∈ P, ∃ d ∈ D, u = p * d}
-      one_mem' := ⟨1, P.one_mem, 1, D.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨p₁, hp₁, d₁, hd₁, rfl⟩ ⟨p₂, hp₂, d₂, hd₂, rfl⟩
-        refine ⟨p₁ * p₂, P.mul_mem hp₁ hp₂, d₁ * d₂, D.mul_mem hd₁ hd₂, ?_⟩
-        calc p₁ * d₁ * (p₂ * d₂) = p₁ * (d₁ * p₂) * d₂ := by group
-          _ = p₁ * (p₂ * d₁) * d₂ := by rw [← h p₂ hp₂ d₁ hd₁]
-          _ = p₁ * p₂ * (d₁ * d₂) := by group
-      inv_mem' := by
-        rintro _ ⟨p, hp, d, hd, rfl⟩
-        refine ⟨p⁻¹, P.inv_mem hp, d⁻¹, D.inv_mem hd, ?_⟩
-        calc (p * d)⁻¹ = d⁻¹ * p⁻¹ := by group
-          _ = p⁻¹ * d⁻¹ := (h p⁻¹ (P.inv_mem hp) d⁻¹ (D.inv_mem hd)).symm }
-  have hle : P ⊔ D ≤ S :=
-    sup_le (fun p hp => ⟨p, hp, 1, D.one_mem, by simp⟩) (fun d hd => ⟨1, P.one_mem, d, hd, by simp⟩)
-  exact hle hu
-
-theorem conj_mul_exp {a v w : G} {j k : ℤ} (hv : v * a * v⁻¹ = a ^ j) (hw : w * a * w⁻¹ = a ^ k) :
-    (v * w) * a * (v * w)⁻¹ = a ^ (j * k) := by
-  calc (v * w) * a * (v * w)⁻¹ = v * (w * a * w⁻¹) * v⁻¹ := by group
-    _ = v * a ^ k * v⁻¹ := by rw [hw]
-    _ = (v * a * v⁻¹) ^ k := conj_zpow.symm
-    _ = (a ^ j) ^ k := by rw [hv]
-    _ = a ^ (j * k) := by rw [← zpow_mul]
 
 theorem exp_inv_modEq {a v : G} {j k : ℤ} (hv : v * a * v⁻¹ = a ^ j) (hk : v⁻¹ * a * v = a ^ k) :
     1 ≡ k * j [ZMOD (orderOf a)] := by
@@ -100,7 +75,7 @@ theorem exists_V0_of_cyclic_maximal [Finite G]
       one_mem' := ⟨V.one_mem, 1, by norm_num, by simp⟩
       mul_mem' := by
         rintro v w ⟨hv, j, hj, hvj⟩ ⟨hw, k, hk, hwk⟩
-        refine ⟨V.mul_mem hv hw, j * k, ?_, conj_mul_exp hvj hwk⟩
+        refine ⟨V.mul_mem hv hw, j * k, ?_, coord_mul_a hvj hwk⟩
         rw [Int.mul_emod, hj, hk]; norm_num
       inv_mem' := by
         rintro v ⟨hv, j, hj, hvj⟩
@@ -156,7 +131,7 @@ theorem exists_V0_of_cyclic_maximal [Finite G]
     rw [inv_inv] at hku'
     have hmu := (hpair hju hku').1
     refine ⟨V.mul_mem (V.mul_mem hu hw) (V.inv_mem hu), ju * j * ku, ?_,
-      conj_mul_exp (conj_mul_exp hju hwj) hku⟩
+      coord_mul_a (coord_mul_a hju hwj) hku⟩
     have : ju * j * ku = (ku * ju) * j := by ring
     rw [this, Int.mul_emod, hmu, hj]; norm_num
   ·
@@ -201,7 +176,7 @@ theorem exists_V0_of_cyclic_maximal [Finite G]
         _ = a := by group
   ·
     rintro u ⟨hu, j, hj, huj⟩ huu
-    obtain ⟨p, hp, d, hd, rfl⟩ := exists_mul_of_mem_sup hcomm (hinv u hu huu)
+    obtain ⟨p, hp, d, hd, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hinv u hu huu)
     have hpd := hcomm p hp d hd
     have hpa : p * a = a * p := hcomm p hp a haD
     have hua : (p * d) * a * (p * d)⁻¹ = d * a * d⁻¹ := by
@@ -251,17 +226,6 @@ theorem exists_V0_of_cyclic_maximal [Finite G]
 
 
 
-theorem eq_one_or_eq_of_mem_zpowers {g w : G} (hg : g * g = 1) (hw : w ∈ zpowers g) :
-    w = 1 ∨ w = g := by
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
-  rcases Int.even_or_odd' j with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul]
-    simp [sq, hg]
-  · right
-    rw [zpow_add_one, zpow_mul]
-    simp [sq, hg]
-
 theorem exists_V0_of_four
     {V P D : Subgroup G} {x f : G}
     (hDV : D ≤ V) (hPV : P ≤ V)
@@ -287,19 +251,19 @@ theorem exists_V0_of_four
   have hDel : ∀ d ∈ D, d = 1 ∨ d = x ∨ d = f ∨ d = x * f := by
     intro d hd
     rw [hDeq] at hd
-    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup (P := zpowers x) (D := zpowers f)
+    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm (A := zpowers x) (B := zpowers f)
       (fun u hu w hw => by
         obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
         exact (Commute.zpow_zpow (show Commute x f from hxf) i j).eq) hd
-    rcases eq_one_or_eq_of_mem_zpowers hx2 hu with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers hf2 hw with rfl | rfl <;> simp
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hu with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hf2 hw with rfl | rfl <;> simp
   set N : Subgroup G := P ⊔ zpowers f with hN
   have hNV : N ≤ V := sup_le hPV ((zpowers_le).2 hfV)
   have hNel : ∀ n ∈ N, ∃ p ∈ P, n = p ∨ n = p * f := by
     intro n hn
-    obtain ⟨p, hp, c, hc, rfl⟩ := exists_mul_of_mem_sup hPf hn
-    rcases eq_one_or_eq_of_mem_zpowers hf2 hc with rfl | rfl
+    obtain ⟨p, hp, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm hPf hn
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hf2 hc with rfl | rfl
     · exact ⟨p, hp, Or.inl (mul_one p)⟩
     · exact ⟨p, hp, Or.inr rfl⟩
   have hNn : ∀ v ∈ V, ∀ n ∈ N, v * n * v⁻¹ ∈ N := by
@@ -355,7 +319,7 @@ theorem exists_V0_of_four
     intro v hv
     obtain ⟨k, hk⟩ := hb v hv
     refine ⟨k, ?_⟩
-    obtain ⟨p, hp, d, hd, hpd⟩ := exists_mul_of_mem_sup hcomm hk
+    obtain ⟨p, hp, d, hd, hpd⟩ := exists_mul_of_mem_sup_of_comm hcomm hk
     rcases hDel d hd with h | h | h | h
     · left; rw [hpd, h, mul_one]; exact hPN hp
     · right
@@ -407,7 +371,7 @@ theorem exists_V0_of_four
   have hVT' : ∀ v ∈ V, v ∈ T' := by
     intro v hv
     obtain ⟨k, hk⟩ := hb v hv
-    obtain ⟨p, hp, d, hd, hpd⟩ := exists_mul_of_mem_sup hcomm hk
+    obtain ⟨p, hp, d, hd, hpd⟩ := exists_mul_of_mem_sup_of_comm hcomm hk
     have h1 : (b ^ k)⁻¹ * v ∈ T' := by rw [hpd]; exact T'.mul_mem (hT'P hp) (hT'D hd)
     have h2 : v = b ^ k * ((b ^ k)⁻¹ * v) := by group
     rw [h2]
@@ -488,7 +452,7 @@ theorem exists_V0_of_four
         rw [h3]
         exact S.mul_mem (S.zpow_mem h2 k) (hNS hn)
     · intro u huS huu
-      obtain ⟨p, hp, d, hd, hpd⟩ := exists_mul_of_mem_sup hcomm (hinv u (hSV huS) huu)
+      obtain ⟨p, hp, d, hd, hpd⟩ := exists_mul_of_mem_sup_of_comm hcomm (hinv u (hSV huS) huu)
       rcases hDel d hd with h | h | h | h
       · rw [hpd, h, mul_one]; exact hPN hp
       · exfalso

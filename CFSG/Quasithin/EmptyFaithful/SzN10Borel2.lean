@@ -6,6 +6,10 @@ public import CFSG.Quasithin.EmptyFaithful.SzN8Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 public import CFSG.Quasithin.Background.A3Structure312Transport
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_2
 
 public section
 
@@ -29,23 +33,6 @@ theorem szN10_isPGroup_comap {Γ A : Type*} [Group Γ] [Group A] {p : ℕ} (Ψ :
   simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
   rw [pow_add, pow_mul]
   exact this
-
-theorem szN10_isPGroup_sup {G : Type} [Group G] [Finite G] {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) (hA : IsPGroup 2 A) (hB : IsPGroup 2 B) :
-    IsPGroup 2 ↥(A ⊔ B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := hA.exists_card_eq
-  obtain ⟨b, hb⟩ := hB.exists_card_eq
-  have hc := szN8_card_sup_mul_card_inf hAB
-  rw [ha, hb, ← pow_add] at hc
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (Dvd.intro _ hc)
-  exact IsPGroup.of_card hk
-
-theorem szN10_mem_normalizer_subgroupOf {Y : Type} [Group Y] {X S : Subgroup Y} (hSX : S ≤ X)
-    (x : ↥X) : x ∈ Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X) ↔
-      (x : Y) ∈ Subgroup.normalizer (S : Set Y) := by
-  have h := A312.mem_normalizer_map_subtype_iff X (S.subgroupOf X) x
-  rwa [Subgroup.map_subgroupOf_eq_of_le hSX] at h
 
 end Generic
 
@@ -92,7 +79,7 @@ theorem szN10_borel_eq {L V M₁ S₀ : Subgroup G}
         x ∈ Subgroup.normalizer (P : Set ↥L) := by
       rw [h1]
     rw [← h2, Subgroup.mem_comap]
-    exact szN10_mem_normalizer_subgroupOf hS'.1 (Ψ x)
+    exact kg7One_mem_normalizer_iff hS'.1 (Ψ x)
   have hM₁eq : M₁ = L ⊓ Subgroup.normalizer (Pg : Set G) := by
     ext x
     constructor
@@ -100,18 +87,18 @@ theorem szN10_borel_eq {L V M₁ S₀ : Subgroup G}
       have hxL : x ∈ L := hM₁L hx
       refine ⟨hxL, ?_⟩
       have h1 : conjAct V ⟨x, hLN hxL⟩ ∈ autOn M₁ V :=
-        mem_autOn_iff_exists.mpr ⟨x, hLN hxL, hx, rfl⟩
+        FLc.mem_autOn_iff.mpr ⟨x, hLN hxL, hx, rfl⟩
       rw [hB] at h1
       have h3 : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.normalizer (P : Set ↥L) := (hnormP _).mpr h1.2
-      exact (A312.mem_normalizer_map_subtype_iff L P ⟨x, hxL⟩).mp h3
+      exact (mem_normalizer_subtype_iff L P ⟨x, hxL⟩).mp h3
     · rintro ⟨hxL, hxN⟩
       have h1 : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.normalizer (P : Set ↥L) :=
-        (A312.mem_normalizer_map_subtype_iff L P ⟨x, hxL⟩).mpr hxN
+        (mem_normalizer_subtype_iff L P ⟨x, hxL⟩).mpr hxN
       have h2 := (hnormP _).mp h1
       have h3 : conjAct V ⟨x, hLN hxL⟩ ∈ autOn M₁ V := by
         rw [hB]
-        exact ⟨mem_autOn_iff_exists.mpr ⟨x, hLN hxL, hxL, rfl⟩, h2⟩
-      obtain ⟨x', hx'N, hx'M, hx'⟩ := mem_autOn_iff_exists.mp h3
+        exact ⟨FLc.mem_autOn_iff.mpr ⟨x, hLN hxL, hxL, rfl⟩, h2⟩
+      obtain ⟨x', hx'N, hx'M, hx'⟩ := FLc.mem_autOn_iff.mp h3
       have hx'L : x' ∈ L := hM₁L hx'M
       have hkx : x'⁻¹ * x ∈ pCoreOf 2 L := by
         refine hker _ (L.mul_mem (L.inv_mem hx'L) hxL) ?_

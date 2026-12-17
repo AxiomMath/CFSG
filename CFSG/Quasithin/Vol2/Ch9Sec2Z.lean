@@ -126,14 +126,10 @@ theorem Q_le_centralizer_zQ (T I : Subgroup G) :
   intro q hq
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
-  exact (Subgroup.mem_centralizer_iff.mp (A4.omegaOneCenterOf_le_centerOf _ hz).2 q hq).symm
+  exact (Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hz).2 q hq).symm
 
 theorem isElemAbelian_zQ (T I : Subgroup G) : IsElemAbelian 2 (zQ T I) :=
-  B2F.isElemAbelian_omegaOneCenterOf _
-
-theorem coe_conjAct_apply (W : Subgroup G) (g : Subgroup.normalizer (W : Set G)) (w : W) :
-    ((conjAct W g w : W) : G) = g * w * g⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe W (Subgroup.inclusion le_rfl g) w
+  RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -254,7 +250,7 @@ theorem zQ_eq_of_commutator_le (h37c : Vol2Native.A37ForSQTKCat)
       ∀ v ∈ fsuV T I, (k : G) * v * (k : G)⁻¹ = v → v = 1 := by
     intro k γ hk hγ v hv hkv
     have hw : conjAct (fsuV T I) k ⟨v, hv⟩ = ⟨v, hv⟩ :=
-      Subtype.ext (by rw [coe_conjAct_apply]; exact hkv)
+      Subtype.ext (by rw [conjAct_coe15129]; exact hkv)
     have h1 : Om4.rho γ (e ⟨v, hv⟩) = e ⟨v, hv⟩ := by
       rw [← hk, MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
         MulEquiv.symm_apply_apply, hw]

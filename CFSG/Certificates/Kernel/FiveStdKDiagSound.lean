@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.FiveStdKDiag
 public import CFSG.Certificates.Kernel.FiveStdKOrbSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -25,9 +27,6 @@ theorem anyN_iff (n : Nat) (f : Nat → Bool) : anyN n f = true ↔ ∃ i < n, f
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h' | rfl
       · exact Or.inr ⟨i, h', h⟩
       · exact Or.inl h
-
-theorem beq_iff_eq' (a b : Nat) : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
 
 theorem powK_codeE (x : E) (n : Nat) : powK (codeE x) n = codeE (powE x n) := by
   induction n with
@@ -61,7 +60,7 @@ theorem inKKK_codeE (x : E) : inKKK (codeE x) = inKK x := by
 theorem memA_iff {A nA c : Nat} : memA A nA c = true ↔ ∃ i < nA, f20 A i = c := by
   unfold memA
   rw [anyN_iff]
-  exact exists_congr fun i => and_congr_right fun _ => beq_iff_eq' _ _
+  exact exists_congr fun i => and_congr_right fun _ => nat_beq_iff _ _
 
 theorem sylOK_spec {OR OM : List Nat} {nR x y p W : Nat} (h : sylOK OR OM nR x y p W = true) :
     validK x = true ∧ validK y = true ∧ mulK x y = mulK y x ∧ powK x p = oneK ∧ powK y p = oneK ∧
@@ -83,7 +82,7 @@ theorem sylOK_spec {OR OM : List Nat} {nR x y p W : Nat} (h : sylOK OR OM nR x y
   rw [letB_eq, letB_eq, letB_eq] at this
   obtain ⟨ha, hb⟩ := andB_true this
   obtain ⟨hc, hd⟩ := andB_true hb
-  exact ⟨_, (blt_iff _ _).1 ha, _, (blt_iff _ _).1 hc, Nat.eq_of_beq_eq_true hd⟩
+  exact ⟨_, (cent_blt _ _).1 ha, _, (cent_blt _ _).1 hc, Nat.eq_of_beq_eq_true hd⟩
 
 theorem syl_sound {OR OM : List Nat} {nR x y p W : Nat} (h : sylOK OR OM nR x y p W = true) :
     validE (decE x) = true ∧ validE (decE y) = true ∧
@@ -137,7 +136,7 @@ theorem dAPt_spec {A nA g i : Nat} (h : dAPt A nA g i = true) :
   obtain ⟨h5, h6⟩ := andB_true h4
   obtain ⟨h7, h8⟩ := andB_true h6
   obtain ⟨h9, h10⟩ := andB_true h8
-  exact ⟨fun hi => (blt_iff _ _).1 ((ifB_true h1).1 ((blt_iff _ _).2 hi)), h3, Nat.eq_of_beq_eq_true h5,
+  exact ⟨fun hi => (cent_blt _ _).1 ((ifB_true h1).1 ((cent_blt _ _).2 hi)), h3, Nat.eq_of_beq_eq_true h5,
     Nat.eq_of_beq_eq_true h7, h9, fun j hj => memA_iff.1 ((allN_iff _ _).1 h10 j hj)⟩
 
 theorem dBPt_spec {A nA B v0 k : Nat} (h : dBPt A nA B v0 k = true) :
@@ -150,9 +149,9 @@ theorem dBPt_spec {A nA B v0 k : Nat} (h : dBPt A nA B v0 k = true) :
   obtain ⟨h1, h2⟩ := andB_true h
   obtain ⟨h3, h4⟩ := andB_true h2
   rw [letB_eq, letB_eq] at h4
-  refine ⟨fun hp => memA_iff.1 ((ifB_true h1).1 ((beq_iff_eq' _ _).2 hp)),
+  refine ⟨fun hp => memA_iff.1 ((ifB_true h1).1 ((nat_beq_iff _ _).2 hp)),
     fun j hj => memA_iff.1 ((allN_iff _ _).1 h3 j hj), fun hs j hj => ?_⟩
-  have := (allN_iff _ _).1 ((ifB_true h4).1 ((beq_iff_eq' _ _).2 hs)) j hj
+  have := (allN_iff _ _).1 ((ifB_true h4).1 ((nat_beq_iff _ _).2 hs)) j hj
   rw [letB_eq] at this
   exact Nat.eq_of_beq_eq_true this
 
@@ -225,7 +224,7 @@ theorem noInv_sound {B Mc : Nat} (h : noInvK B Mc = true) (hB : ∀ k < Mc, vali
   unfold nvPt at this
   rw [letB_eq] at this
   have h2 := (ifB_true this).1 (by rw [← hc, ← codeE_mulE, hbb, codeE_oneE, Nat.beq_refl])
-  rw [orB_eq, Bool.or_eq_true, beq_iff_eq', beq_iff_eq'] at h2
+  rw [orB_eq, Bool.or_eq_true, nat_beq_iff, nat_beq_iff] at h2
   rcases h2 with h2 | h2
   · exact Or.inl (codeE_eq_oneK.1 (hc.trans h2))
   · exact Or.inr (codeE_injective (hc.trans (h2.trans codeE_zE.symm)))

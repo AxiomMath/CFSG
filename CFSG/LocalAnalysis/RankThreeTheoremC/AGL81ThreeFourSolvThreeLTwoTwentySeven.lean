@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourSolvThreeToolsGen
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNormalizesNoSU
 import CFSG.RankThree.PartTwo.KFacts.KS10L27Aut
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143Card
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -63,7 +65,7 @@ theorem false_of_le_range_of_card (σ : I₀ →* Y)
     rcases hb with hf | ⟨F, _, _, hF, ⟨f⟩⟩
     · exact absurd hf hs3
     · rw [Nat.card_congr f.toEquiv,
-        CFSG.HardMathSupport.Solomon.Coordinator.card_statedSU_three_of' (q := 2)
+        SectionRank.OddCover.card_statedSU_three_of_card_eq_sq (q := 2)
           (by rw [hF]; norm_num)]
       norm_num
   set U' : Subgroup σ.range := U.subgroupOf σ.range with hU'
@@ -179,7 +181,7 @@ theorem threeFourSolvThreeNoneAt_psl2_27 : ThreeFourSolvThreeNoneAt (PSL2GF 3 3)
     have : Group.IsPerfect K := ⟨CFSG.ComponentClassification.Helpers.commutator_eq_top K hnab⟩
     exact ⟨le_top, IsSubnormal.step le_top inferInstance (IsSubnormal.refl ⊤),
       CFSG.ComponentClassification.Quasisimple.simple_of_perfect K⟩
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   set U : Subgroup Y := (R : Subgroup Y) ⊓ K with hUdef
   set T' : Sylow 3 (PSL2GF 3 3) := T.mapSurjective (f := e.toMonoidHom) e.surjective with hT'
   have hT'coe : (T' : Subgroup (PSL2GF 3 3)) = (T : Subgroup K).map e.toMonoidHom :=
@@ -294,7 +296,7 @@ theorem threeFourSolvThreeNoneAt_psl2_27 : ThreeFourSolvThreeNoneAt (PSL2GF 3 3)
     have hmax := T'.maximal_isPGroup.eq_of_le hsup le_sup_left
     have hmem : e ⟨g * u * g⁻¹, hvK⟩ ∈ (T' : Subgroup (PSL2GF 3 3)) := by
       rw [hmax]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     exact (hmemU _ hvK).mpr hmem
   have hUn : Y₀ ≤ normalizer (U : Set Y) := by
     intro g hg

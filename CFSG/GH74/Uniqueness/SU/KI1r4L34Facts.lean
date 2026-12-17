@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.SU.KI1r4L34Model
 public import CFSG.GH74.KGroups.Generic6
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.Basic
 public import CFSG.GH74.KGroups.L34Tables
+import Certificates.Kernel.PermCent.KG5124GlueBase
 
 public section
 
@@ -69,7 +70,7 @@ theorem l34_facts
     rw [hMP]
     exact hg
   have hψ₀K : ∀ (k : H) (hk : k ∈ K), ψ₀ k = (M.e ⟨k, hk⟩ : Equiv.Perm (Fin 42)) :=
-    fun k hk => actHom_eq_e M (fun g hg => by rw [hMA]; exact P_le_A (hMP' g hg)) k hk
+    fun k hk => actHom_eq_e M (fun g hg => by rw [hMA]; exact Certificates.Kernel.PkCV.KGrp.K5124.P_le_A' (hMP' g hg)) k hk
   have hKcard : Nat.card ↥K = 20160 := by
     rw [Nat.card_congr e.toEquiv, card_group QP QP_ok, QP_valid.2]
   have hPcard : Nat.card ↥P = 64 := by
@@ -84,7 +85,7 @@ theorem l34_facts
     rw [h1, Sylow.card_eq_multiplicity PK, hKcard]
     have : (20160 : ℕ).factorization 2 = 6 := by
       have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
     rw [this]
@@ -96,7 +97,7 @@ theorem l34_facts
   have hScard : Nat.card (P.map ψ₀) = 64 := by
     rw [Subgroup.card_map_of_injective hψ₀inj, hPcard]
   obtain ⟨q, hqP, hq⟩ := exists_conj_S0 (P.map ψ₀) hSle hScard
-  have hqA : q ∈ QA.originalSubgroup := P_le_A hqP
+  have hqA : q ∈ QA.originalSubgroup := Certificates.Kernel.PkCV.KGrp.K5124.P_le_A' hqP
   set ψ : H →* Equiv.Perm (Fin 42) := (MulAut.conj q).toMonoidHom.comp ψ₀ with hψdef
   have hψapp : ∀ h : H, ψ h = q * ψ₀ h * q⁻¹ := fun h => rfl
   have hψinj : Function.Injective ψ := by

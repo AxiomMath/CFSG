@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNotSylow
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuStarD
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuTrans
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuTwoBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -68,7 +70,7 @@ theorem card_centralizer_eq_of_mem_T₀
       Subtype.ext (mem_centralizer_iff.mp (mem_inf.mp hxK).2 l l.2)
     rw [hZL, mem_bot] at hz
     exact (mem_bot).mpr (congrArg Subtype.val hz)
-  rw [sup_comm, AS76b.card_sup_eq_mul hN hdisj, hL, h4]
+  rw [sup_comm, inv_card_sup hN hdisj, hL, h4]
 
 theorem exists_mem_normalizer_card_centralizer
     (hM : SzMinCounter G L 1) (h3 : Sec3 G L T) (hF : Foundation)

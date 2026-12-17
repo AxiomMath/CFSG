@@ -4,6 +4,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma311
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78BenderLift
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma36
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -160,7 +169,7 @@ theorem vFacts (h : Sec3 G L T)
     mem_centralizer_iff.mp (hT₀C ht) a (hA₁T₁ ha)
   have hA₁N : A₁ ≤ normalizer (T₀ : Set G) := hA₁T₁.trans hT₁N
   have hVcard : Nat.card V = q * Nat.card T₀ := by
-    have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hA₁N
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hA₁N
     have hbot : T₀ ⊓ A₁ = ⊥ := le_bot_iff.mp (fun x hx => by
       rw [← hinf]
       exact mem_inf.mpr ⟨hA₁T₁ (mem_inf.mp hx).2, (mem_inf.mp hx).1⟩)
@@ -169,7 +178,7 @@ theorem vFacts (h : Sec3 G L T)
   have hA₁el : IsElemAbelian 2 A₁ := ⟨⟨⟨fun a b => Subtype.ext
     (show (a : G) * b = b * a from mem_centralizer_iff.mp (mem_inf.mp b.2).2 a (hA₁T₁ a.2))⟩⟩,
     hA₁sq⟩
-  have hVel : IsElemAbelian 2 V := isElemAbelian_sup hA₁el hT₀el hT₀CA
+  have hVel : IsElemAbelian 2 V := LocalAnalysis.WeakClosure81.b15_S4A_isElemAbelian_sup hA₁el hT₀el hT₀CA
   have hVW : V ≤ W := sup_le (hA₁T₁.trans le_sup_left) le_sup_right
   have hVC : V ≤ centralizer (W : Set G) := by
     have hT₀T₀ : T₀ ≤ centralizer (T₀ : Set G) :=
@@ -180,12 +189,12 @@ theorem vFacts (h : Sec3 G L T)
     exact le_centralizer_iff.mp hWV
   have hΩ : ∀ x ∈ W, x ^ 2 = 1 → x ∈ V := by
     intro x hx hx2
-    obtain ⟨x₁, hx₁, x₀, hx₀, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hT₁N hx
+    obtain ⟨x₁, hx₁, x₀, hx₀, rfl⟩ := gmh_exists_mul_of_mem_sup hT₁N hx
     have hc : x₁ * x₀ = x₀ * x₁ := mem_centralizer_iff.mp (hT₀C hx₀) x₁ hx₁
     have hx₁2 : x₁ ^ 2 = 1 := by
       rw [Commute.mul_pow hc 2, hT₀el.2 x₀ hx₀, mul_one] at hx2
       exact hx2
-    exact mul_mem (mem_sup_left (hinvA x₁ hx₁ hx₁2)) (mem_sup_right hx₀)
+    exact mul_mem (Subgroup.mem_sup_left (hinvA x₁ hx₁ hx₁2)) (Subgroup.mem_sup_right hx₀)
   exact ⟨hVcard, hVel, hVW, hVC, hΩ⟩
 
 theorem gmsV_inf_eq (h : Sec3 G L T) (hZ : Odd (Nat.card (center L))) :
@@ -200,7 +209,7 @@ theorem gmsV_inf_eq (h : Sec3 G L T) (hZ : Odd (Nat.card (center L))) :
         fun t ht => mem_centralizer_iff.mpr fun x hx =>
           mem_centralizer_iff.mp (mem_inf.mp ht).2 x (mem_inf.mp hx).2)).trans
         (Subgroup.centralizer_le_normalizer _) (mem_inf.mp ha).1
-    obtain ⟨a, ha, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N hxV
+    obtain ⟨a, ha, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup hA₁N hxV
     have haL : a ∈ L := (mem_inf.mp (mem_inf.mp ha).1).2
     have htL : t ∈ L := by
       have := mul_mem (inv_mem haL) hxL
@@ -225,7 +234,7 @@ theorem inf_normalizer_le_normalizer :
       g * v * g⁻¹ ∈ gmsV L T := by
     intro g hg v hv
     obtain ⟨hgL, hgN⟩ := mem_inf.mp hg
-    obtain ⟨a, ha, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N hv
+    obtain ⟨a, ha, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup hA₁N hv
     have hgt : g * t * g⁻¹ = t := by
       rw [mem_centralizer_iff.mp (mem_inf.mp ht).2 g hgL, mul_inv_cancel_right]
     have hga : g * a * g⁻¹ ∈ gmsA L T := by
@@ -239,9 +248,9 @@ theorem inf_normalizer_le_normalizer :
         _ = g * (a * (g⁻¹ * p * g)) * g⁻¹ := by rw [h1]
         _ = g * a * g⁻¹ * p := by group
     rw [show g * (a * t) * g⁻¹ = (g * a * g⁻¹) * (g * t * g⁻¹) by group, hgt]
-    exact mul_mem (mem_sup_left hga) (mem_sup_right ht)
+    exact mul_mem (Subgroup.mem_sup_left hga) (Subgroup.mem_sup_right ht)
   intro g hg
-  exact mem_normalizer_of_conj_mem (hconj g hg)
+  exact mem_normalizer_of_conj' (hconj g hg)
     (fun v hv => by simpa using hconj g⁻¹ (inv_mem hg) v hv)
 
 theorem inf_eq_bot_of_conj (h : Sec3 G L T) {V : Subgroup G} (hV : IsPGroup 2 V) {x₁ x₂ : G}
@@ -254,10 +263,10 @@ theorem inf_eq_bot_of_conj (h : Sec3 G L T) {V : Subgroup G} (hV : IsPGroup 2 V)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K := centralizer (L : Set G) with hKdef
   set T₀ := T ⊓ K with hT₀def
-  have hKte := AS76b.tightlyEmbedded_centralizer h.hyp.standard
-  have hK1te := AS76b.tightlyEmbedded_rightConjugate hKte x₁
-  have hR₁ := AschbacherTheorem3.isSylowOf_rightConjugate h.isSylowOf_T₀ x₁
-  have hR₂ := AschbacherTheorem3.isSylowOf_rightConjugate h.isSylowOf_T₀ x₂
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer h.hyp.standard
+  have hK1te := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hKte x₁
+  have hR₁ := RankTwoSporadic.J2End.isSylowOf_conj h.isSylowOf_T₀ x₁
+  have hR₂ := RankTwoSporadic.J2End.isSylowOf_conj h.isSylowOf_T₀ x₂
   by_cases hu : x₁⁻¹ * x₂ ∈ normalizer (rightConjugate K x₁ : Set G)
   · exfalso
     apply hne
@@ -329,20 +338,20 @@ theorem exists_mem_normalizer
     have h1 := AS76b.Lemma36.normalizer_le h.hyp.hyp31 h.isSylowOf_T₀ 1
     rwa [rightConjugate_one, rightConjugate_one] at h1
   set C := M ⊓ centralizer (T₀ : Set G) with hCdef
-  have hTN₀ : T ≤ normalizer (T₀ : Set G) := le_normalizer_of_conj_mem fun t ht p hp =>
+  have hTN₀ : T ≤ normalizer (T₀ : Set G) := le_normalizer_of_conj fun t ht p hp =>
     h.conj_mem_T₀ ht hp
   have hTsyl : IsSylowOf 2 (T ⊓ C) C := by
     have h1 : IsSylowOf 2 T (M ⊓ normalizer (T₀ : Set G)) :=
       h.sylow.of_le (le_inf h.sylow.le hTN₀) inf_le_left
     exact h1.inf_of_le_normalizer (N := C)
       (inf_le_inf_left M (Subgroup.centralizer_le_normalizer _))
-      (fun y hy => mem_normalizer_inf (le_normalizer (mem_inf.mp hy).1)
+      (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (mem_inf.mp hy).1)
         (AS76b.Lemma22.normalizer_le_normalizer_centralizer T₀ (mem_inf.mp hy).2))
   have hW'C : rightConjugate (gmsW L T) x⁻¹ ≤ C :=
     le_inf (hW'.trans ((Subgroup.centralizer_le_normalizer _).trans hNT₀)) hW'
   have hW'2 : IsPGroup 2 (rightConjugate (gmsW L T) x⁻¹) :=
     (h.sylow.isPGroup.to_le (sup_le inf_le_left inf_le_left)).map _
-  obtain ⟨S, hS, hW'S⟩ := AS76b.exists_isSylowOf_le hW'C hW'2
+  obtain ⟨S, hS, hW'S⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hW'C hW'2
   obtain ⟨c, hc, hcS⟩ := IsSylowOf.exists_map_conj hS hTsyl
   set z := x⁻¹ * c⁻¹ with hzdef
   have hWz : rightConjugate (gmsW L T) z ≤ T := by
@@ -393,7 +402,7 @@ theorem sec3W_le_centralizer
       fun t ht => mem_centralizer_iff.mpr fun x hx =>
         mem_centralizer_iff.mp (mem_inf.mp ht).2 x (mem_inf.mp hx).2)).trans
       (Subgroup.centralizer_le_normalizer _) (mem_inf.mp ha).1
-  obtain ⟨a₀, ha₀, t₀, ht₀, hat⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N (hDV hdD)
+  obtain ⟨a₀, ha₀, t₀, ht₀, hat⟩ := gmh_exists_mul_of_mem_sup hA₁N (hDV hdD)
   have ha₀1 : a₀ ≠ 1 := by
     intro h1
     rw [h1, one_mul] at hat
@@ -405,8 +414,8 @@ theorem sec3W_le_centralizer
   intro q hq
   have hqC := hy hq
   have hqt : ∀ t ∈ T₀, t * q = q * t := fun t ht =>
-    mem_centralizer_iff.mp hqC t (mem_sup_left ht)
-  have hqd : d * q = q * d := mem_centralizer_iff.mp hqC d (mem_sup_right hdD)
+    mem_centralizer_iff.mp hqC t (Subgroup.mem_sup_left ht)
+  have hqd : d * q = q * d := mem_centralizer_iff.mp hqC d (Subgroup.mem_sup_right hdD)
   have hqa : a₀ * q = q * a₀ := by
     have ht₀q := hqt t₀ ht₀
     have ha₀d : a₀ = d * t₀⁻¹ := by rw [← hat]; group
@@ -426,7 +435,7 @@ theorem sec3W_le_centralizer
     exact (isElemAbelian_map _ hT₀el).2 q hq
   have hqT₁ : rightConjugate T₁ q = T₁ := by
     have hP₂ : IsSylowOf 2 (rightConjugate T₁ q) L := by
-      have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hT₁syl q
+      have h1 := RankTwoSporadic.J2End.isSylowOf_conj hT₁syl q
       rwa [(rightConjugate_eq_self_iff L q).mpr hqM] at h1
     have ha₀P₂ : a₀ ∈ rightConjugate T₁ q := by
       rw [mem_rightConjugate_iff, ← hqa, mul_inv_cancel_right]
@@ -434,12 +443,12 @@ theorem sec3W_le_centralizer
     exact (eq_of_mem_of_mem hZ hT₁syl hP₂ hB ha₀T₁ ha₀P₂ ha₀1).symm
   have hqN : q ∈ normalizer (T₁ : Set G) := (rightConjugate_eq_self_iff T₁ q).mp hqT₁
   have hqLK : q ∈ L ⊔ K := AS76b.conj_le_sup_centralizer hF.lemma33Two h.hyp.hyp31
-    h.isSylowOf_T₀ ⟨y, rfl⟩ (hy.trans (Subgroup.centralizer_le fun r hr => mem_sup_left hr)) hq
+    h.isSylowOf_T₀ ⟨y, rfl⟩ (hy.trans (Subgroup.centralizer_le fun r hr => Subgroup.mem_sup_left hr)) hq
   have hqA : ∀ a ∈ gmsA L T, q * a = a * q := by
     have hKL : K ≤ normalizer (L : Set G) := Subgroup.centralizer_le_normalizer _
     rw [sup_comm] at hqLK
-    obtain ⟨k, hk, l, hl, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hKL hqLK
-    have hkN : k ∈ normalizer (T₁ : Set G) := mem_normalizer_of_conj_mem
+    obtain ⟨k, hk, l, hl, rfl⟩ := gmh_exists_mul_of_mem_sup hKL hqLK
+    have hkN : k ∈ normalizer (T₁ : Set G) := mem_normalizer_of_conj'
       (fun p hp => by
         have hc : p * k = k * p := mem_centralizer_iff.mp hk p (mem_inf.mp hp).2
         rw [← hc, mul_inv_cancel_right]
@@ -481,7 +490,7 @@ theorem sec3W_le_centralizer
       _ = (a * k) * l := by rw [hka]
       _ = a * (k * l) := by group
   refine mem_centralizer_iff.mpr fun v hv => ?_
-  obtain ⟨a, ha, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N hv
+  obtain ⟨a, ha, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup hA₁N hv
   calc a * t * q = a * (t * q) := by group
     _ = a * (q * t) := by rw [hqt t ht]
     _ = (a * q) * t := by group
@@ -517,7 +526,7 @@ theorem exists_mul_mem
       fun t ht => mem_centralizer_iff.mpr fun x hx =>
         mem_centralizer_iff.mp (mem_inf.mp ht).2 x (mem_inf.mp hx).2)).trans
       (Subgroup.centralizer_le_normalizer _) (mem_inf.mp ha).1
-  obtain ⟨a₀, ha₀, t₀, ht₀, hat⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N (hDV hdD)
+  obtain ⟨a₀, ha₀, t₀, ht₀, hat⟩ := gmh_exists_mul_of_mem_sup hA₁N (hDV hdD)
   refine ⟨hDV, a₀, ha₀, fun h1 => ?_, t₀, ht₀, hat ▸ hdD⟩
   rw [h1, one_mul] at hat
   have hdK : d ∈ D ⊓ K := mem_inf.mpr ⟨hdD, hat ▸ (mem_inf.mp ht₀).2⟩
@@ -575,15 +584,15 @@ theorem sec3V_eq
       rw [show g⁻¹ * (a₀ * t₀) * g = (g⁻¹ * a₀ * g) * (g⁻¹ * t₀ * g) by group, hgt, hm]
     have h2 := hDgS hmem
     rw [heq] at h2
-    have h3 : t₀ ∈ AS76b.sec3V T₀ D := hRT (mem_sup_left ht₀)
+    have h3 : t₀ ∈ AS76b.sec3V T₀ D := hRT (Subgroup.mem_sup_left ht₀)
     have h4 := mul_mem h2 (inv_mem h3)
     simpa using h4
   apply le_antisymm
   ·
     obtain ⟨hS, hST, -⟩ := AS76b.lemma35 hF.lemma32 hF.lemma33Two h.hyp.hyp31 h.isSylowOf_T₀
-      (AschbacherTheorem3.isSylowOf_rightConjugate h.isSylowOf_T₀ h₀)
+      (RankTwoSporadic.J2End.isSylowOf_conj h.isSylowOf_T₀ h₀)
       (fun d hd => mem_centralizer_iff.mpr fun t ht =>
-        congrArg Subtype.val (hVel.1.is_comm.comm ⟨t, mem_sup_right ht⟩ ⟨d, hDV hd⟩))
+        congrArg Subtype.val (hVel.1.is_comm.comm ⟨t, Subgroup.mem_sup_right ht⟩ ⟨d, hDV hd⟩))
     have hSL : AS76b.sec3V T₀ D ⊓ L ≤ gmsA L T := by
       intro x hx
       obtain ⟨hxS, hxL⟩ := mem_inf.mp hx
@@ -639,7 +648,7 @@ theorem exists_torus_conj (hX : Facts L T q) (h : Sec3 G L T) :
   have hcV : ∀ g ∈ L, (∀ a ∈ gmsA L T, g * a = a * g) → g ∈ centralizer (V : Set G) := by
     intro g hg hga
     refine mem_centralizer_iff.mpr fun v hv => ?_
-    obtain ⟨a, ha, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N hv
+    obtain ⟨a, ha, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup hA₁N hv
     calc a * t * g = a * (g * t) := by rw [mul_assoc, ← hLT₀ g hg t ht]
       _ = (g * a) * t := by rw [← mul_assoc, hga a ha]
       _ = g * (a * t) := by group
@@ -650,10 +659,10 @@ theorem exists_torus_conj (hX : Facts L T q) (h : Sec3 G L T) :
     have hwA₁ : w⁻¹ * a₁ * w ∈ gmsA L T := by
       rw [← hVL]
       refine mem_inf.mpr ⟨?_, ?_⟩
-      · simpa using (mem_normalizer_iff.mp (inv_mem hwV) a₁).mp (mem_sup_left ha₁)
+      · simpa using (mem_normalizer_iff.mp (inv_mem hwV) a₁).mp (Subgroup.mem_sup_left ha₁)
       · simpa using (mem_normalizer_iff.mp (inv_mem hwL) a₁).mp (mem_inf.mp (mem_inf.mp ha₁).1).2
     have hP₂ : IsSylowOf 2 (rightConjugate T₁ w) L := by
-      have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hT₁syl w
+      have h1 := RankTwoSporadic.J2End.isSylowOf_conj hT₁syl w
       rwa [(rightConjugate_eq_self_iff L w).mpr hwL] at h1
     have hmem : w⁻¹ * a₁ * w ∈ rightConjugate T₁ w := by
       rw [mem_rightConjugate_iff, show w * (w⁻¹ * a₁ * w) * w⁻¹ = a₁ by group]
@@ -677,7 +686,7 @@ theorem exists_torus_conj (hX : Facts L T q) (h : Sec3 G L T) :
         _ = a * ((y ^ k)⁻¹ * n) := by group
     have h2 : n = y ^ k * ((y ^ k)⁻¹ * n) := by group
     rw [h2]
-    exact mul_mem (mem_sup_left (pow_mem (mem_zpowers y) k)) (mem_sup_right hcent)
+    exact mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers y) k)) (Subgroup.mem_sup_right hcent)
   exact ⟨y, hy, hyodd, htrans, hbase⟩
 
 theorem star36
@@ -688,7 +697,7 @@ theorem star36
   set T₀ := T ⊓ K with hT₀def
   set V := gmsV L T with hVdef
   have hVL := h.gmsV_inf_eq hX.oddCenter
-  have htight := AS76b.tightlyEmbedded_centralizer h.hyp.standard
+  have htight := standardComponentIsStandard.tightlyEmbedded_centralizer h.hyp.standard
   have hNK := AS76b.normalizer_centralizer_eq h.hyp.standard
   obtain ⟨y, hy, hyodd, htrans, hbase⟩ := hX.exists_torus_conj h
   have hyL : y ∈ L := (mem_inf.mp hy).1
@@ -706,7 +715,7 @@ theorem star36
       refine mem_inf.mpr ⟨(mem_inf.mp ht).2, ?_⟩
       rw [← hzQ] at ht
       exact map_mono inf_le_right ht
-    exact h.T₀_ne_bot (two_subgroup_of_odd_eq_bot T₀ _ h.isSylowOf_T₀.isPGroup hodd hle)
+    exact h.T₀_ne_bot (two_in_odd_eq_bot T₀ _ h.isSylowOf_T₀.isPGroup hodd hle)
   have hLx : rightConjugate L x = rightConjugate L z⁻¹ := by
     have h1 : rightConjugate L (x * z) = L := (rightConjugate_eq_self_iff L _).mpr hxz
     calc rightConjugate L x = rightConjugate (rightConjugate L (x * z)) z⁻¹ := by
@@ -752,7 +761,7 @@ theorem star36
     have h1 := hbase _ hw'
     have hzpow : zpowers y ≤ normalizer (centralizer (V : Set G) : Set G) :=
       zpowers_le.mpr (AS76b.Lemma22.normalizer_le_normalizer_centralizer V hyV)
-    obtain ⟨u, hu, c, hc, huc⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hzpow h1
+    obtain ⟨u, hu, c, hc, huc⟩ := gmh_exists_mul_of_mem_sup hzpow h1
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hu
     have hzc : z * c * z⁻¹ ∈ centralizer (V : Set G) :=
       (mem_normalizer_iff.mp (AS76b.Lemma22.normalizer_le_normalizer_centralizer V hzV) c).mp hc
@@ -764,7 +773,7 @@ theorem star36
         _ = z * (y ^ j * c) * z⁻¹ := by rw [huc]
         _ = z * y ^ j * z⁻¹ * (z * c * z⁻¹) := by group
     rw [heq]
-    exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers _) j)) (mem_sup_right hzc)
+    exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) j)) (Subgroup.mem_sup_right hzc)
 
 theorem lemma36
     (hX : Facts L T q) (h : Sec3 G L T) (hF : Foundation) {h₀ : G}
@@ -803,11 +812,11 @@ theorem lemma36
   obtain ⟨hDV, -⟩ := hX.exists_mul_mem h hF hD hDK
   have hDsyl : IsSylowOf 2 (rightConjugate (T ⊓ centralizer (L : Set G)) h₀)
       (rightConjugate (centralizer (L : Set G)) h₀) :=
-    AschbacherTheorem3.isSylowOf_rightConjugate h.isSylowOf_T₀ h₀
+    RankTwoSporadic.J2End.isSylowOf_conj h.isSylowOf_T₀ h₀
   have hDC : rightConjugate (T ⊓ centralizer (L : Set G)) h₀ ≤
       centralizer ((T ⊓ centralizer (L : Set G) : Subgroup G) : Set G) := fun d hd =>
     mem_centralizer_iff.mpr fun t ht =>
-      congrArg Subtype.val (hVel.1.is_comm.comm ⟨t, mem_sup_right ht⟩ ⟨d, hDV hd⟩)
+      congrArg Subtype.val (hVel.1.is_comm.comm ⟨t, Subgroup.mem_sup_right ht⟩ ⟨d, hDV hd⟩)
   have h36 := AS76b.lemma36 hF.lemma32 hF.lemma33Two G L (T ⊓ centralizer (L : Set G))
     (rightConjugate (T ⊓ centralizer (L : Set G)) h₀) h₀ h.hyp.hyp31 h.isSylowOf_T₀ hh₀M
     hDsyl hDC (by rw [hsec]; exact hX.star36 h hF)
@@ -824,17 +833,17 @@ theorem odd_card
   set N := normalizer (V : Set G) with hNdef
   set S := N ⊓ normalizer (T₀ : Set G) with hSdef
   have hT₀V : T₀ ≤ V := le_sup_right
-  have hTT₀ : T ≤ normalizer (T₀ : Set G) := le_normalizer_of_conj_mem fun t ht p hp =>
+  have hTT₀ : T ≤ normalizer (T₀ : Set G) := le_normalizer_of_conj fun t ht p hp =>
     h.conj_mem_T₀ ht hp
   have hTV : T ≤ N := by
-    apply le_normalizer_of_conj_mem
+    apply le_normalizer_of_conj
     intro t ht v hv
     have hA₁N : gmsA L T ≤ normalizer (T₀ : Set G) := fun a ha =>
       (le_centralizer_iff.mp (show T₀ ≤ centralizer ((T ⊓ L : Subgroup G) : Set G) from
         fun t ht => mem_centralizer_iff.mpr fun x hx =>
           mem_centralizer_iff.mp (mem_inf.mp ht).2 x (mem_inf.mp hx).2)).trans
         (Subgroup.centralizer_le_normalizer _) (mem_inf.mp ha).1
-    obtain ⟨a, ha, t', ht', rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N hv
+    obtain ⟨a, ha, t', ht', rfl⟩ := gmh_exists_mul_of_mem_sup hA₁N hv
     have htN := h.mem_normalizer_T₁ ht
     have hta : t * a * t⁻¹ ∈ gmsA L T := by
       refine mem_inf.mpr ⟨(mem_normalizer_iff.mp htN a).mp (mem_inf.mp ha).1,
@@ -847,7 +856,7 @@ theorem odd_card
         _ = t * (a * (t⁻¹ * p * t)) * t⁻¹ := by rw [h1]
         _ = t * a * t⁻¹ * p := by group
     rw [show t * (a * t') * t⁻¹ = (t * a * t⁻¹) * (t * t' * t⁻¹) by group]
-    exact mul_mem (mem_sup_left hta) (mem_sup_right (h.conj_mem_T₀ ht ht'))
+    exact mul_mem (Subgroup.mem_sup_left hta) (Subgroup.mem_sup_right (h.conj_mem_T₀ ht ht'))
   have hTS : T ≤ S := le_inf hTV hTT₀
   have hidx : ¬ 2 ∣ S.relIndex N := by
     have hTN : IsSylowOf 2 T N := hTG.of_le hTV le_top
@@ -996,7 +1005,7 @@ theorem not_isSylowOf_top
     have hV₀1 : V₀ ≠ ⊥ := by
       intro hb'
       have h1 : ⁅y, c⁆ ∈ V₀ :=
-        commutator_mem_commutator (mem_inf.mpr ⟨(mem_inf.mp hy).1, hyV⟩) (mem_sup_left hc)
+        commutator_mem_commutator (mem_inf.mpr ⟨(mem_inf.mp hy).1, hyV⟩) (Subgroup.mem_sup_left hc)
       rw [hb', mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
       exact hyc h1
     have hV1 : gmsV L T ≠ ⊥ := fun hb' => hT₀1 (le_bot_iff.mp (hb' ▸ hT₀V))

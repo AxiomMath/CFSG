@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitCoordStd
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitCoordA
 import Mathlib.Algebra.Group.TypeTags.Basic
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitCoordC
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
 
 public section
 

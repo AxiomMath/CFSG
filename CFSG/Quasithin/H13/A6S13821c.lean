@@ -6,6 +6,9 @@ public import CFSG.Quasithin.H13.A6S1372L76X
 public import CFSG.Quasithin.H13.L32AC47a
 public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 public import CFSG.Quasithin.EmptyFaithful.T1515eE
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,16 +17,6 @@ namespace CFSG.Quasithin.H13.A6
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open CFSG.Quasithin.F7
 open scoped commutatorElement
-
-theorem commutatorElement_mul_center_left {X : Type*} [Group X] {z : X}
-    (hz : z ∈ Subgroup.center X) (c y : X) : ⁅z * c, y⁆ = ⁅c, y⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz
-  simp only [commutatorElement_def]
-  have h1 : z * c * y * (z * c)⁻¹ = c * y * c⁻¹ := by
-    calc z * c * y * (z * c)⁻¹ = z * (c * y * c⁻¹) * z⁻¹ := by group
-      _ = (c * y * c⁻¹) * z * z⁻¹ := by rw [← h (c * y * c⁻¹)]
-      _ = c * y * c⁻¹ := by group
-  rw [h1]
 
 theorem center_eq_bot_of_coprime {X : Type*} [Group X] [Finite X] [Group.IsPerfect X]
     (hcop : Nat.Coprime (Nat.card (Subgroup.center X)) (Subgroup.center X).index) :
@@ -35,8 +28,8 @@ theorem center_eq_bot_of_coprime {X : Type*} [Group X] [Finite X] [Group.IsPerfe
     obtain ⟨⟨z₁, c₁⟩, rfl⟩ := hC.surjective x
     obtain ⟨⟨z₂, c₂⟩, rfl⟩ := hC.surjective y
     show ⁅(z₁ : X) * c₁, (z₂ : X) * c₂⁆ ∈ C
-    rw [commutatorElement_mul_center_left z₁.2, ← commutatorElement_inv,
-      commutatorElement_mul_center_left z₂.2, commutatorElement_inv]
+    rw [commutatorElement_central_mul_left z₁.2, ← commutatorElement_inv,
+      commutatorElement_central_mul_left z₂.2, commutatorElement_inv]
     rw [commutatorElement_def]
     exact C.mul_mem (C.mul_mem (C.mul_mem c₁.2 c₂.2) (C.inv_mem c₁.2)) (C.inv_mem c₂.2)
   rw [Group.IsPerfect.commutator_eq_top] at hcomm
@@ -79,7 +72,7 @@ theorem lem13821_list
     S.lem13817 h16 h36c h36 h37 h38 h139 h1334 h13 hD310 hD391 hI4 hS hH hK
   have hperf : Group.IsPerfect Q := hq.1
   have hZodd : Odd (Nat.card (Subgroup.center Q)) :=
-    L32A.C.odd_card_center_of_pCore_eq_bot CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot
+    SteinbergCD.odd_card_center_of_pCore_eq_bot CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot
   obtain ⟨E⟩ := S.kst_equiv hS hH hK
   have hLie : ∀ n, 2 ≤ n → (IsPSL 2 2 n (Q ⧸ Subgroup.center Q) ∨
       IsPSL 3 2 n (Q ⧸ Subgroup.center Q) ∨ IsPSU 3 2 n (Q ⧸ Subgroup.center Q) ∨
@@ -123,7 +116,7 @@ theorem lem13821_list
   · exact (hLie n hn (Or.inr (Or.inr (Or.inr (Or.inl h))))).elim
   ·
     rcases hZ with hb | h3
-    · have hA : IsAlt 6 Q := IsAlt.of_mulEquiv (quotCenterEquivOfBot hb) h
+    · have hA : IsAlt 6 Q := isAlt_congr (quotCenterEquivOfBot hb) h
       exact ⟨hl1 _ hA a318Exclusion_alt6, Or.inr (Or.inr (Or.inr (Or.inl hA)))⟩
     · exact (hHat6 ⟨hq, h3, h⟩).elim
   · exact (hLie n hn (Or.inr (Or.inr (Or.inr (Or.inr h))))).elim
@@ -147,12 +140,12 @@ theorem lem13821_list
     exact ⟨hl1 _ ⟨MulEquiv.refl _⟩ (a318Exclusion_psl52 hP), Or.inr (Or.inr (Or.inl hP))⟩
   ·
     rcases hZ with hb | h3
-    · have hA : IsAlt 7 Q := IsAlt.of_mulEquiv (quotCenterEquivOfBot hb) h
+    · have hA : IsAlt 7 Q := isAlt_congr (quotCenterEquivOfBot hb) h
       exact ⟨hl1 _ hA a318Exclusion_alt7, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hA))))⟩
     · exact (hHat7 ⟨hq, h3, h⟩).elim
   ·
     rcases hZ with hb | h3
-    · exact (hM22 (IsSporadic.of_mulEquiv (quotCenterEquivOfBot hb) h)).elim
+    · exact (hM22 (isSporadic_congr (quotCenterEquivOfBot hb) h)).elim
     · exact (hHatM22 ⟨hq, h3, h⟩).elim
 
 end Setting4

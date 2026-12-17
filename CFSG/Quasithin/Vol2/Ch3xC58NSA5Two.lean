@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch3xC58NSA5Mate
 public import CFSG.Quasithin.Vol2.Ch3xC58NSGood
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -69,9 +74,9 @@ theorem mem_normalizer_of_sqSub {x : G} (hxS : x ∈ normalizer (S : Set G))
     have hSU : S ≤ centralizer (blockU L : Set G) := by
       have h1 := conjSubgroup_mono hSC g
       rw [conjSubgroup_eq_iff_mem_normalizer.mpr hgS, conjSubgroup_centralizer, hU₂,
-        conjSubgroup_inv_conjSubgroup] at h1
+        E3.conjSubgroup_inv_conj] at h1
       exact h1
-    have hσ : swap (0 : Fin 5) 1 ∈ P.im S := by rw [hc.SE]; exact (mem_Estd _).2 t1_mem_Eset
+    have hσ : swap (0 : Fin 5) 1 ∈ P.im S := by rw [hc.SE]; exact (mem_Estd _).2 A5.StdCfg.cert14951_swap_zero_one_mem_Eset
     obtain ⟨s, hs, hsσ⟩ := (P.mem_im_pf hc.SN).1 hσ
     have := pf_eq_one (P := P) (hc.SN hs) (hSU hs)
     rw [hsσ] at this
@@ -100,7 +105,7 @@ theorem comm_S_D {x : G} (hx : x ∈ normalizer (S : Set G))
     b * d * b⁻¹ * d⁻¹ ∈ sqSub (S ⊓ centralizer (L : Set G)) := by
   obtain ⟨u', hu', hq⟩ := hc.exists_mem_V_mul_Q hx hVE hb
   rw [hc.QD] at hq
-  obtain ⟨u, hu, d', hd', hud⟩ := mem_sup_of_commute (fun u hu d hd => hc.DU hu hd) hq
+  obtain ⟨u, hu, d', hd', hud⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu d hd => hc.DU hu hd) hq
   have hb' : b = u' * (u * d') := by rw [← hud]; group
   have hc1 : d' * d * d'⁻¹ ∈ S ⊓ centralizer (L : Set G) := mul_mem (mul_mem hd' hd) (inv_mem hd')
   have e1 : u * (d' * d * d'⁻¹) = (d' * d * d'⁻¹) * u := hc.DU hu hc1
@@ -121,7 +126,7 @@ theorem modElem_Q :
     ModElem S (sqSub (S ⊓ centralizer (L : Set G))) (S ⊓ centralizer (blockU L : Set G)) := by
   refine ⟨inf_le_left, fun q hq => ?_, fun q hq q' hq' => ?_⟩
   · rw [hc.QD] at hq
-    obtain ⟨u, hu, d, hd, rfl⟩ := mem_sup_of_commute (fun u hu d hd => hc.DU hu hd) hq
+    obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu d hd => hc.DU hu hd) hq
     have hcd : u * d = d * u := hc.DU hu hd
     have e : (u * d) ^ 2 = u ^ 2 * d ^ 2 := by
       calc (u * d) ^ 2 = u * (d * u) * d := by simp [pow_two, mul_assoc]
@@ -130,8 +135,8 @@ theorem modElem_Q :
     rw [e, hc.U_sq hu, one_mul]
     exact sq_mem_sqSub hd
   · rw [hc.QD] at hq hq'
-    obtain ⟨u, hu, d, hd, rfl⟩ := mem_sup_of_commute (fun u hu d hd => hc.DU hu hd) hq
-    obtain ⟨u', hu', d', hd', rfl⟩ := mem_sup_of_commute (fun u hu d hd => hc.DU hu hd) hq'
+    obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu d hd => hc.DU hu hd) hq
+    obtain ⟨u', hu', d', hd', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu d hd => hc.DU hu hd) hq'
     have huu : u * u' = u' * u := hc.U_comm hu hu'
     have c1 : ∀ v ∈ blockU L, ∀ e ∈ S ⊓ centralizer (L : Set G), v * e = e * v :=
       fun v hv e he => hc.DU hv he
@@ -203,7 +208,7 @@ theorem exists_decomp {x : G} (hx : x ∈ normalizer (S : Set G))
   obtain ⟨v, hv, hq⟩ := hc.exists_mem_V_mul_Q hx hVE ha
   have hq' := hq
   rw [hc.QD] at hq'
-  obtain ⟨u, hu, d, hd, hud⟩ := mem_sup_of_commute (fun u hu d hd => hc.DU hu hd) hq'
+  obtain ⟨u, hu, d, hd, hud⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu d hd => hc.DU hu hd) hq'
   refine ⟨v, hv, u, hu, d, hd, ?_, ?_⟩
   · calc a = v * (v⁻¹ * a) := by group
       _ = v * (u * d) := by rw [hud]
@@ -259,7 +264,7 @@ theorem eq_of_modElem {x : G} (hxS : x ∈ normalizer (S : Set G))
     rw [P.pf_mul (mul_mem hrN (hAN ha)) (inv_mem hrN), P.pf_mul hrN (hAN ha), P.pf_inv hrN]
   have hU_D : ∀ u ∈ blockU L, ∀ d ∈ D, u * d = d * u := fun u hu d hd => hc.DU hu hd
   have hcardQ : Nat.card ↥(S ⊓ centralizer (blockU L : Set G)) = 16 * Nat.card D := by
-    have hN : blockU L ≤ normalizer (D : Set G) := le_normalizer_of_commute hU_D
+    have hN : blockU L ≤ normalizer (D : Set G) := shift_le_normalizer_of_comm hU_D
     have h1 := card_sup_mul_card_inf_of_le_normalizer hN
     have hbot : blockU L ⊓ D = ⊥ := by
       rw [eq_bot_iff]
@@ -272,8 +277,8 @@ theorem eq_of_modElem {x : G} (hxS : x ∈ normalizer (S : Set G))
     intro q hq
     have hqQ : q ∈ S ⊓ centralizer (blockU L : Set G) := ⟨hAS hq.1, hq.2⟩
     rw [hc.QD] at hqQ
-    obtain ⟨u, hu, d, hd, rfl⟩ := mem_sup_of_commute hU_D hqQ
-    refine mul_mem (mem_sup_left ⟨hu, mem_centralizer_iff.mpr fun a ha => ?_⟩) (mem_sup_right hd)
+    obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hU_D hqQ
+    refine mul_mem (Subgroup.mem_sup_left ⟨hu, mem_centralizer_iff.mpr fun a ha => ?_⟩) (Subgroup.mem_sup_right hd)
     have hcomm := hA.2.2 a ha (u * d) hq.1
     set e := a * d * a⁻¹ * d⁻¹ with he
     have heF : e ∈ F := hc.comm_S_D hxS hVE (hAS ha) hd
@@ -296,7 +301,7 @@ theorem eq_of_modElem {x : G} (hxS : x ∈ normalizer (S : Set G))
     have h2 : Nat.card ↥(A ⊓ centralizer (blockU L : Set G)) ≤
         Nat.card ↥((blockU L ⊓ centralizer (A : Set G)) ⊔ D) := Subgroup.card_le_of_le hinf
     have hN : blockU L ⊓ centralizer (A : Set G) ≤ normalizer (D : Set G) :=
-      le_normalizer_of_commute fun u hu d hd => hU_D u hu.1 d hd
+      shift_le_normalizer_of_comm fun u hu d hd => hU_D u hu.1 d hd
     have h3 := card_sup_mul_card_inf_of_le_normalizer hN
     have h4 := P.card_fix hAN
     have hpos : 0 < Nat.card ↥((blockU L ⊓ centralizer (A : Set G)) ⊓ D) := Nat.card_pos
@@ -323,8 +328,8 @@ theorem eq_of_modElem {x : G} (hxS : x ∈ normalizer (S : Set G))
     set V := conjSubgroup (blockU L) x with hVdef
     have hmemE : ∀ σ ∈ Eset, ∃ a ∈ A, P.pf a = σ := fun σ hσ =>
       (P.mem_im_pf hAN).1 ((hab σ).2 (by rw [h1]; exact hσ))
-    obtain ⟨a₁, ha₁, hpa₁⟩ := hmemE _ t1_mem_Eset
-    obtain ⟨a₂, ha₂, hpa₂⟩ := hmemE _ t2_mem_Eset
+    obtain ⟨a₁, ha₁, hpa₁⟩ := hmemE _ A5.StdCfg.cert14951_swap_zero_one_mem_Eset
+    obtain ⟨a₂, ha₂, hpa₂⟩ := hmemE _ A5.StdCfg.cert14951_swap_two_three_mem_Eset
     obtain ⟨v₁, hv₁, u₁, hu₁, d₁, hd₁, rfl, hpv₁⟩ := hc.exists_decomp hxS hVE (hAS ha₁)
     obtain ⟨v₂, hv₂, u₂, hu₂, d₂, hd₂, rfl, hpv₂⟩ := hc.exists_decomp hxS hVE (hAS ha₂)
     have hVD : ∀ v ∈ V, ∀ d ∈ D, v * d = d * v := fun v hv d hd =>
@@ -459,9 +464,9 @@ theorem eq_of_modElem {x : G} (hxS : x ∈ normalizer (S : Set G))
         have := (P.comm_iff hv'N hu).2 (Subtype.ext (hfixE _ hσ'))
         exact this
       rw [(hc.cent_U_V hxS hVE).2.1] at huC
-      exact mul_mem (mem_sup_left (mul_mem hv huC.2)) (mem_sup_right hd)
+      exact mul_mem (Subgroup.mem_sup_left (mul_mem hv huC.2)) (Subgroup.mem_sup_right hd)
     have hcardVD : Nat.card ↥(V ⊔ D) = Nat.card ↥(S ⊓ centralizer (blockU L : Set G)) := by
-      have hN : V ≤ normalizer (D : Set G) := le_normalizer_of_commute hVD
+      have hN : V ≤ normalizer (D : Set G) := shift_le_normalizer_of_comm hVD
       have h1 := card_sup_mul_card_inf_of_le_normalizer hN
       have hbot : V ⊓ D = ⊥ := by
         rw [eq_bot_iff]
@@ -492,7 +497,7 @@ theorem mem_normalizer_conj_Q {x : G} (hxS : x ∈ normalizer (S : Set G))
   have hs₀N : s₀ ∈ normalizer (L : Set G) := Subgroup.le_normalizer hs₀L
   have hs₀S : s₀ ∈ normalizer (S : Set G) := hc.RS hs₀R
   have hs₀D : s₀ ∈ normalizer ((S ⊓ centralizer (L : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf hs₀S (mem_normalizer_centralizer hs₀N)
+    mem_normalizer_inf_of_mem hs₀S (mem_normalizer_centralizer_of_mem hs₀N)
   have hs₀F : s₀ ∈ normalizer ((sqSub (S ⊓ centralizer (L : Set G)) : Subgroup G) : Set G) :=
     conjSubgroup_eq_iff_mem_normalizer.mp (conjSubgroup_sqSub_of_mem_normalizer hs₀D)
   have h1 : m * s₀ * m⁻¹ ∈ R := (mem_normalizer_iff.mp hmR s₀).mp hs₀R
@@ -503,7 +508,7 @@ theorem mem_normalizer_conj_Q {x : G} (hxS : x ∈ normalizer (S : Set G))
     hc.mem_normalizer_of_sqSub hxS hxR hxU h1 h2
   have h4 : m * s₀ * m⁻¹ ∈
       normalizer ((S ⊓ centralizer (blockU L : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf (hc.RS h1) (mem_normalizer_centralizer (C1.mem_normalizer_blockU h3))
+    mem_normalizer_inf_of_mem (hc.RS h1) (mem_normalizer_centralizer_of_mem (C1.mem_normalizer_blockU h3))
   rw [← conjSubgroup_eq_iff_mem_normalizer, conjSubgroup_conjSubgroup]
   have e : m * s₀ = (m * s₀ * m⁻¹) * m := by group
   rw [e, ← conjSubgroup_conjSubgroup, conjSubgroup_eq_iff_mem_normalizer.mpr h4]
@@ -538,7 +543,7 @@ theorem hor {x : G} (hxS : x ∈ normalizer (S : Set G)) (hxR : x ∈ normalizer
   · exact Or.inl (conjSubgroup_eq_iff_mem_normalizer.mp h)
   · right
     rw [← conjSubgroup_eq_iff_mem_normalizer, ← conjSubgroup_conjSubgroup, h, ← hQx,
-      conjSubgroup_conjSubgroup_inv]
+      E3.conjSubgroup_conj_inv]
 
 theorem conj_le_of_odd {y : G} (hyS : y ∈ normalizer (S : Set G))
     (hyR : y ∈ normalizer (R : Set G)) (hodd : Odd (orderOf y)) :

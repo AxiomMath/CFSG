@@ -4,27 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74GFrat
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74F4Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74GComp
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit.T1.S74
 
 open CFSG Subgroup CFSG.LieType.Universal.Spin
-
-theorem map_conj_centralizer {G : Type*} [Group G] (n a : G) :
-    (centralizer ({a} : Set G)).map (MulAut.conj n).toMonoidHom =
-      centralizer ({n * a * n⁻¹} : Set G) := by
-  have h := map_conj_inf_centralizer (C := ⊤) (mem_top n) a
-  simpa using h
-
-theorem map_conj_inf {G : Type*} [Group G] (n a b : G) :
-    (centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G)).map (MulAut.conj n).toMonoidHom =
-      centralizer ({n * a * n⁻¹} : Set G) ⊓ centralizer ({n * b * n⁻¹} : Set G) := by
-  rw [map_inf_eq _ _ _ (MulAut.conj n).injective, map_conj_centralizer, map_conj_centralizer]
-
-theorem card_centralizer_conj {G : Type*} [Group G] (g a : G) :
-    Nat.card ↥(centralizer ({g * a * g⁻¹} : Set G)) = Nat.card ↥(centralizer ({a} : Set G)) := by
-  rw [← map_conj_centralizer, card_map_of_injective (MulAut.conj g).injective]
 
 namespace Setup
 
@@ -103,7 +90,7 @@ theorem card_Y_t (hF2b : F2b) (hSF : SpinFacts S.K S.p) :
       Nat.card ↥(centralizer ({qOne S.K} : Set S.X)) := by
     rw [← hy', S.card_inf_centralizer]
     obtain ⟨g, hg⟩ := hSF.conj_qOne y' (Or.inl hy'J) hy'1 hy'p
-    rw [← hg, card_centralizer_conj]
+    rw [← hg, natCard_centralizer_conj]
   have hF := hF2b S.K S.odd_card (S.hK ▸ S.h5)
   rw [hcard1, heq, hcard2]
   exact Nat.mul_le_mul_left _ hF
@@ -383,7 +370,7 @@ theorem count (hF1 : F1) (hI : IBarFacts S.K S.p iX) (hSy : SylowFacts S.K iX S�
   have hKY : (pPrimeCore 2 ↥S.Y).map S.Y.subtype ≤ S.Y := map_subtype_le _
   have hKn : ∀ y ∈ S.Y, ∀ k ∈ (pPrimeCore 2 ↥S.Y).map S.Y.subtype,
       y * k * y⁻¹ ∈ (pPrimeCore 2 ↥S.Y).map S.Y.subtype := fun y hy k hk =>
-    CFSG.Walter.conj_mem_map_of_characteristic (le_normalizer hy) hk
+    conj_mem_map_of_characteristic' (le_normalizer hy) hk
   have hodd : Odd (Nat.card ↥((pPrimeCore 2 ↥S.Y).map S.Y.subtype)) := by
     rw [card_map_of_injective (subtype_injective _)]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card

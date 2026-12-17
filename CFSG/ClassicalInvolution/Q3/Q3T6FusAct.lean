@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6FusSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem false_of_le_inf_centralizer3 (hΩg : HypOmegaGen (CoreAssembly.conjClass
       (hI.conj b).ne_one] at hcard
     omega
   · obtain ⟨-, -, -, hcyc, -⟩ := hV3
-    exact hxy (commute_of_isCyclic hcyc (hRV hx) (hRV hy))
+    exact hxy (mul_comm_of_isCyclic hcyc (hRV hx) (hRV hy))
   · exact hDE _ hKaΩ _ hKbΩ (Or.inl ⟨hKbΩ, hab.symm, V, hV4, hV.1.trans inf_le_left,
       (hV.1.trans inf_le_right).trans (centralizer_le_normalizer_conj hN a)⟩)
 

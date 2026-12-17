@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBReduce
 import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylRest5
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -28,21 +29,6 @@ private lemma qTwoPTB_ggHyperplane_le {G : Type} [Group G] {Bs : Subgroup G}
   obtain ⟨b, -, rfl⟩ := hh
   exact b.2
 
-private lemma qTwoPTB_odd_pow_involution {G : Type} [Group G] {r : G} (hr : r ^ 2 = 1)
-    {k : ℕ} (hk : Odd k) : r ^ k = r := by
-  obtain ⟨j, rfl⟩ := hk
-  rw [pow_succ, pow_mul, hr, one_pow, one_mul]
-
-private lemma qTwoPTB_conj_pow_apply {G : Type} [Group G] {Bs : Subgroup G}
-    {r : MulAut ↥Bs} {n : G}
-    (hnr : ∀ b : ↥Bs, ((r b : ↥Bs) : G) = n * b * n⁻¹) (k : ℕ) (b : ↥Bs) :
-    (((r ^ k) b : ↥Bs) : G) = n ^ k * (b : G) * (n ^ k)⁻¹ := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', pow_succ', MulAut.mul_apply, hnr ((r ^ k) b), ih]
-    group
-
 theorem p_dvd_card_mulAut_rankOne {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)} (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦)
     {r : MulAut ↥Bs} (hr : r ∈ ggAutomizer L Bs) (hrefl : GGIsReflection p r) :
@@ -50,7 +36,7 @@ theorem p_dvd_card_mulAut_rankOne {G : Type} [Group G] [Finite G] {p : ℕ} {B B
   classical
   obtain ⟨hp, hBsE, -, -⟩ := ggConfig_bstar_facts hcfg.1.1
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
   have hHle : ggHyperplane Bs r ≤ Bs := qTwoPTB_ggHyperplane_le r
   have hBsC : Bs ≤ Subgroup.centralizer (ggHyperplane Bs r : Set G) := by
     intro b hb
@@ -96,7 +82,7 @@ theorem p_dvd_card_mulAut_rankOne {G : Type} [Group G] [Finite G] {p : ℕ} {B B
   have hru (b : ↥Bs) : ((r b : ↥Bs) : G) = u * (b : G) * u⁻¹ := by
     have h1 : r ^ k = r := qTwoPTB_odd_pow_involution hrefl.1 hk_odd
     calc ((r b : ↥Bs) : G) = (((r ^ k) b : ↥Bs) : G) := by rw [h1]
-      _ = n ^ k * (b : G) * (n ^ k)⁻¹ := qTwoPTB_conj_pow_apply hnr k b
+      _ = n ^ k * (b : G) * (n ^ k)⁻¹ := ggInducedBy_pow_apply hnr k b
       _ = u * (b : G) * u⁻¹ := by dsimp only [u]
   have hr_ne_one : r ≠ 1 := by
     intro hr1

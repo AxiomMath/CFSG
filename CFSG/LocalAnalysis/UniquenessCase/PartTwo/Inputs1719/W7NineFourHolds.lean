@@ -31,7 +31,7 @@ theorem w7_9_le_normalizer_of_asc81bHyp {X S L : Subgroup G}
     (hK : CFSG.Open.IsKGroup ↥X) (hA : Asc81bHyp X S) (hL : IsTwoPrimeComponent X L) :
     S ≤ normalizer (L : Set G) :=
   hL.le_normalizer
-    (asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved G X S hK hA _
+    (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved G X S hK hA _
       hL.component)
     hA.twoRadical.1
 

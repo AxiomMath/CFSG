@@ -12,7 +12,7 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporad
   CFSG.Quasithin.KGC31.Native CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.M24 CFSG.Certificates
   _root_.Certificates
 
-open CFSG.Sporadic.Schreier (commT_iff mem_centralizerIn centralizerIn)
+open CFSG.Sporadic.Schreier (mem_centralizerIn centralizerIn)
 
 @[expose] def gE : G₀ := elt gW
 
@@ -23,19 +23,6 @@ open CFSG.Sporadic.Schreier (commT_iff mem_centralizerIn centralizerIn)
 @[expose] def xE : G₀ := elt xW
 
 @[expose] def nE : G₀ := elt nW
-
-private theorem eElt_fin_append {α : Type*} [Group α] {m n : ℕ} (f : Fin m → α) (g : Fin n → α)
-    (c₁ : Fin m → ZMod 2) (c₂ : Fin n → ZMod 2) :
-    eElt (Fin.append f g) (Fin.append c₁ c₂) = eElt f c₁ * eElt g c₂ := by
-  have hfun : (fun i : Fin (m + n) => Fin.append f g i ^ (Fin.append c₁ c₂ i).val) =
-      Fin.append (fun i : Fin m => f i ^ (c₁ i).val)
-        (fun i : Fin n => g i ^ (c₂ i).val) := by
-    funext i
-    refine Fin.addCases (m := m) (n := n) (fun j => ?_) (fun j => ?_) i
-    · rw [Fin.append_left, Fin.append_left, Fin.append_left]
-    · rw [Fin.append_right, Fin.append_right, Fin.append_right]
-  unfold eElt
-  rw [hfun, List.ofFn_fin_append, List.prod_append]
 
 private theorem closure_range_fin_append {α : Type*} [Group α] {m n : ℕ} (f : Fin m → α)
     (g : Fin n → α) :
@@ -54,13 +41,6 @@ private theorem closure_range_fin_append {α : Type*} [Group α] {m n : ℕ} (f 
   · rintro (⟨i, rfl⟩ | ⟨j, rfl⟩)
     · exact ⟨Fin.castAdd n i, Fin.append_left f g i⟩
     · exact ⟨Fin.natAdd m j, Fin.append_right f g j⟩
-
-private theorem forall₂_append {α β : Type*} {R : α → β → Prop} {l₁ l₂ : List α}
-    {m₁ m₂ : List β} (h₁ : List.Forall₂ R l₁ m₁) (h₂ : List.Forall₂ R l₂ m₂) :
-    List.Forall₂ R (l₁ ++ l₂) (m₁ ++ m₂) := by
-  induction h₁ with
-  | nil => exact h₂
-  | cons h _ ih => exact .cons h ih
 
 theorem conj_gE_t :
     (eSub basis_t).map (MulAut.conj gE).toMonoidHom = eSub basis_et := by
@@ -127,7 +107,7 @@ theorem Lq_le_sectionCent :
         rw [hk, tab_eq]
         rfl
       rw [hkk]
-      exact rep_toTable hn24 _
+      exact rep_toTable GH74.GLS.C3.Layer1.Bk.M12.hn24 _
     have hnrep : Rep 24 nT ((nE : G₀) : Equiv.Perm (Fin 24)) := rep_elt nW
     have hrep : Rep 24 (compT 24 (conjTab 24 (toTable k) (invT 24 (toTable k)) nT)
         (invT 24 nT))
@@ -207,7 +187,7 @@ private theorem forall₂_six :
         Equiv.Perm (Fin 24))) :=
     forall₂_conjTab h1 hl hli
   rw [ofFn_sixV, sixT]
-  exact forall₂_append h1 h2
+  exact Kernel.PkCV.f2_append h1 h2
 
 private theorem six_basis : EBasis sixV :=
   basis_of_ok forall₂_six k_six_eb
@@ -277,7 +257,7 @@ theorem orderOf_xE : orderOf xE = 7 :=
 theorem xE_mem_CB0 :
     xE ∈ CB0 := by
   rw [CB0, Subgroup.mem_comap, ← centralizerIn_b0, mem_centralizerIn]
-  exact ⟨xE.2, (commT_iff rep_b0 (rep_elt xW)).mp k_x_comm |>.symm⟩
+  exact ⟨xE.2, (OddStandard.commT_iff rep_b0 (rep_elt xW)).mp k_x_comm |>.symm⟩
 
 theorem cj_mem_CB0 :
     ∀ w ∈ cjW, elt w ∈ CB0 := by
@@ -287,7 +267,7 @@ theorem cj_mem_CB0 :
     exact ⟨w, hw, rfl⟩
   have hc := List.all_eq_true.mp k_cj_comm _ hT
   rw [CB0, Subgroup.mem_comap, ← centralizerIn_b0, mem_centralizerIn]
-  exact ⟨(elt w).2, (commT_iff rep_b0 (rep_elt w)).mp hc |>.symm⟩
+  exact ⟨(elt w).2, (OddStandard.commT_iff rep_b0 (rep_elt w)).mp hc |>.symm⟩
 
 theorem conjGenOf_cj :
     conjGenOf cjW xW = CB0 := by
@@ -334,7 +314,7 @@ private theorem forall₂_u5nV :
       (List.ofFn fun i : Fin 3 => ((nE * vU5 i * nE⁻¹ : G₀) : Equiv.Perm (Fin 24))) :=
     forall₂_conjTab forall₂_u5 hn hni
   rw [ofFn_u5nV]
-  exact forall₂_append h1 h2
+  exact Kernel.PkCV.f2_append h1 h2
 
 theorem u5n_basis : EBasis u5nV :=
   basis_of_ok forall₂_u5nV k_n_eb
@@ -372,18 +352,18 @@ theorem eSub_u5n_basis :
 
 theorem eElt_u5nV (c₁ c₂ : Fin 3 → ZMod 2) :
     eElt u5nV (Fin.append c₁ c₂) = eElt vU5 c₁ * eElt (fun i : Fin 3 => nE * vU5 i * nE⁻¹) c₂ :=
-  eElt_fin_append _ _ c₁ c₂
+  eElt_append _ _ c₁ c₂
 
 private theorem eElt_u5nV_left (c : Fin 3 → ZMod 2) :
     eElt u5nV (Fin.append c (0 : Fin 3 → ZMod 2)) = eElt vU5 c := by
   rw [show u5nV = Fin.append vU5 (fun i : Fin 3 => nE * vU5 i * nE⁻¹) from rfl,
-    eElt_fin_append, eElt_zero, mul_one]
+    eElt_append, eElt_zero, mul_one]
 
 private theorem eElt_u5nV_right (c : Fin 3 → ZMod 2) :
     eElt u5nV (Fin.append (0 : Fin 3 → ZMod 2) c) =
       eElt (fun i : Fin 3 => nE * vU5 i * nE⁻¹) c := by
   rw [show u5nV = Fin.append vU5 (fun i : Fin 3 => nE * vU5 i * nE⁻¹) from rfl,
-    eElt_fin_append, eElt_zero, one_mul]
+    eElt_append, eElt_zero, one_mul]
 
 theorem u5_inf_conj_nE :
     eSub basis_u5 ⊓ (eSub basis_u5).map (MulAut.conj nE).toMonoidHom = ⊥ := by
@@ -453,12 +433,12 @@ theorem card_eNorm_et :
   have hRt : eSub basis_et ≠ ⊤ := by
     intro h
     have hc := card_eSub (h := basis_et)
-    rw [h, Subgroup.card_top, m24_card] at hc
+    rw [h, Subgroup.card_top, CFSG.Sporadic.Mathieu.card_M24] at hc
     norm_num at hc
   have hY : eNorm basis_et ≠ ⊤ := normalizer_ne_top hR1 hRt
   have h1024 : 1024 ∣ Nat.card ↥(eNorm basis_et) :=
     Nat.dvd_trans (by norm_num) hdvd
-  obtain ⟨T, hT, hTY⟩ := exists_sylow_le (A := G₀) m24_card (X := eNorm basis_et) h1024
+  obtain ⟨T, hT, hTY⟩ := exists_sylow_le (A := G₀) CFSG.Sporadic.Mathieu.card_M24 (X := eNorm basis_et) h1024
   rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups
       CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert (X := G₀) ⟨MulEquiv.refl G₀⟩ hT hTY with
     htop | ⟨m, hm, hord, ho2, -⟩

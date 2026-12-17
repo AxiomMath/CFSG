@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTriality
 import CFSG.LocalAnalysis.StandardType.GGTriD4NoneAutRank
 import CFSG.LocalAnalysis.StandardType.GGL45FixA2Arith
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,12 +28,12 @@ theorem triD4Line_center_bot
     rw [hσdef, iterateFrobeniusEquiv_apply, iterateFrobenius_def]
   obtain ⟨e⟩ := TableBExcSmallRest.nonempty_triD4_equiv hn K hK σ hσ
   obtain ⟨-, -, -, -, -, -, hZC, -⟩ := even_triality_exact_automorphism_normal_form hn K hK σ hσ
-  exact TableBExcSmallRest.center_eq_bot_of_mulEquiv e hZC
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e hZC
 
 theorem triD4Line_E_isElemAbelian {n : ℕ} (K : Type) [Field K]
     (hZ : Subgroup.center (GGTriD4R n K) = ⊥) (A : Subgroup (MulAut (GGTriD4R n K)))
     (hA : IsElemAbelian 3 A) : IsElemAbelian 3 (triD4LineE n K A) := by
-  exact CFSG.Open.IsElemAbelian.comap hA (conj_injective_of_center_eq_bot hZ)
+  exact CFSG.Open.IsElemAbelian.comap hA (conj_inj_of_center_bot hZ)
 
 theorem triD4Line_conj_mem_zpowers_iff {n : ℕ} (K : Type) [Field K]
     (hZ : Subgroup.center (GGTriD4R n K) = ⊥) (x e : GGTriD4R n K) :
@@ -37,7 +41,7 @@ theorem triD4Line_conj_mem_zpowers_iff {n : ℕ} (K : Type) [Field K]
   rw [Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
   constructor
   · rintro ⟨k, hk⟩
-    exact ⟨k, conj_injective_of_center_eq_bot hZ (by rw [map_zpow, hk])⟩
+    exact ⟨k, conj_inj_of_center_bot hZ (by rw [map_zpow, hk])⟩
   · rintro ⟨k, hk⟩
     exact ⟨k, by rw [← map_zpow, hk]⟩
 
@@ -81,12 +85,6 @@ theorem triD4Line_E_map_conj {n : ℕ} (K : Type) [Field K] (g : GGTriD4R n K)
     change (MulAut.conj (MulAut.conj g)) (MulAut.conj b) = MulAut.conj y
     rw [hrel b]
     simpa using congrArg MulAut.conj hby
-
-private lemma triD4Line_conj_mul_conj {R : Type*} [Group R] (β : MulAut R) (e : R) :
-    β * MulAut.conj e * β⁻¹ = MulAut.conj (β e) := by
-  ext r
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 private lemma triD4Line_pow_mul_inv {R : Type*} [Group R] (f : MulAut R) (m : R)
     (hf : f (m * (f m)⁻¹) = m * (f m)⁻¹) (j : ℕ) :
@@ -134,7 +132,7 @@ private theorem triD4Line_E_card_and_gens {R : Type} [Group R] [Finite R]
         ∀ a ∈ A, ∃ e ∈ A.comap (MulAut.conj : R →* MulAut R), ∃ j : ℕ,
           a = MulAut.conj e * f ^ j := by
   classical
-  have : ((MulAut.conj : R →* MulAut R).range).Normal := normal_range_conj_mulAut
+  have : ((MulAut.conj : R →* MulAut R).range).Normal := CFSG.conj_range_normal
   set Inn : Subgroup (MulAut R) := (MulAut.conj : R →* MulAut R).range with hInn
   let π : A →* MulAut R ⧸ Inn := (QuotientGroup.mk' Inn).comp A.subtype
   obtain ⟨φ₀, hφ₀⟩ := hOut
@@ -153,7 +151,7 @@ private theorem triD4Line_E_card_and_gens {R : Type} [Group R] [Finite R]
     have : a ^ 3 = 1 := Subtype.ext (by simpa using hA.2 a a.2)
     rw [this, map_one]
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hk : π.ker = (A ⊓ Inn).subgroupOf A := by
     ext a
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
@@ -252,7 +250,7 @@ theorem triD4Line_A_structure
   have : Finite (GGTriD4R n K) := Finite.of_equiv _ e.symm.toEquiv
   have hZ : Subgroup.center (GGTriD4R n K) = ⊥ := triD4Line_center_bot hn K hK
   have hOut : GGOutCyclic (GGTriD4R n K) := ggOutCyclic_triD4 hn K hK
-  have h3 : 3 ∣ 2 ^ n - 1 := (gffa2_three_dvd_pow_sub_one_iff n).mpr hev
+  have h3 : 3 ∣ 2 ^ n - 1 := (ggNbrLSide_three_dvd_two_pow_sub_one_iff n).mpr hev
   have hR := triD4Line_R_rank_le hn h3 K hK
   exact triD4Line_E_card_and_gens hZ hOut hR A hA h27
 
@@ -270,8 +268,8 @@ theorem triD4Line_clause_of_gens {n : ℕ} (K : Type) [Field K]
       rw [CFSG.Open.IsElemAbelian.comm hA ha' (mem_triD4LineE.mp he)]
       group
     have h2 : a' * MulAut.conj e * a'⁻¹ = MulAut.conj (a' e) :=
-      triD4Line_conj_mul_conj a' e
-    exact conj_injective_of_center_eq_bot hZ (by rw [← h2, h1])
+      Fischer.mul_conj_mul_inv a' e
+    exact conj_inj_of_center_bot hZ (by rw [← h2, h1])
   intro a ha
   obtain ⟨e, he, j, rfl⟩ := hdec a ha
   have htele := triD4Line_pow_mul_inv f m (hfix f hfA _ hmf) j

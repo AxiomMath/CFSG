@@ -8,6 +8,11 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.PartTwo.Sec12.Item125Basic
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 public import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -28,17 +33,10 @@ theorem le_inSubgroup_perfectResidual_of_isPerfect {X P : Subgroup G} (hPX : P �
   rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPX] at h2
 
 omit [Finite G] in
-theorem isElemAbelian_of_le_three {A V : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
-    (hVA : V ≤ A) : CFSG.Assembly.IsElemAbelian 3 V := by
-  have hcomm : ∀ y ∈ A, ∀ z ∈ A, y * z = z * y := fun y hy z hz =>
-    congrArg Subtype.val (hA.1.is_comm.comm ⟨y, hy⟩ ⟨z, hz⟩)
-  exact ⟨⟨⟨fun x y => Subtype.ext (hcomm _ (hVA x.2) _ (hVA y.2))⟩⟩, fun x hx => hA.2 x (hVA hx)⟩
-
-omit [Finite G] in
 theorem card_center_eq_three_of_list {L : Subgroup G} (hty : IsList122 L) :
     Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
   rcases hty with hSL | hA6 | hA7 | hM22
-  · exact card_center_eq_three_of_isSLThreePi hSL
+  · exact Sec13.card_center_of_isSLThreePi hSL
   · exact hA6.1
   · exact hA7.1
   · exact hM22.1
@@ -82,17 +80,6 @@ theorem mem_normalizer_centralizer_of_commute {a g : G} (h : g * a = a * g) :
     _ = (g * a) * n * g⁻¹ := by group
     _ = (a * g) * n * g⁻¹ := by rw [h]
     _ = a * (g * n * g⁻¹) := by group
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have hH' : H.map (MulAut.conj g).toMonoidHom = H := Subgroup.mem_normalizer_iff_map_conj_eq.mp hH
-  have hK' : K.map (MulAut.conj g).toMonoidHom = K := Subgroup.mem_normalizer_iff_map_conj_eq.mp hK
-  have h := Subgroup.map_commutator H K (MulAut.conj g).toMonoidHom
-  rw [hH', hK'] at h
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact h
 
 omit [Finite G] in
 theorem commutator_closure_eq_zpowers {S B : Subgroup G} {b c : G}
@@ -145,25 +132,6 @@ theorem commutator_closure_eq_zpowers {S B : Subgroup G} {b c : G}
     exact Subgroup.commutator_mem_commutator hs (Subgroup.mem_zpowers_iff.mpr ⟨j, rfl⟩)
   · exact Subgroup.commutator_mono le_rfl
       (Subgroup.zpowers_le.mpr (hB ▸ Subgroup.subset_closure (Set.mem_insert c _)))
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq (c : G) :
-    Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) =
-      Subgroup.centralizer ({c} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx
-    exact (hx c (Subgroup.mem_zpowers c)).symm
-  · intro hx g hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    exact ((Commute.zpow_left (show Commute c x from hx.symm) k)).eq
-
-omit [Finite G] in
-theorem centralizer_singleton_eq_of_zpowers_eq {a b : G}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  rw [← centralizer_zpowers_eq a, ← centralizer_zpowers_eq b, h]
 
 theorem not_mem_zpowers_of_lt {A L : Subgroup G} {c b : G} (h : Sec12StdBar G A c L)
     (hb1 : b ≠ 1) {K : Subgroup G} (hK : K ∈ thetaComponentsAt 3 b)
@@ -246,9 +214,9 @@ theorem exists_refine {A V : Subgroup G} {c : G} (hAe : CFSG.Assembly.IsElemAbel
   have hS₁S₀ : S₁ ≤ S₀ := by
     rw [hS₁, Subgroup.commutator_le]
     intro u hu g hg
-    exact CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hu (hzS₀ hg)
+    exact commutator_mem_of_left hu (hzS₀ hg)
   have hAS₁ : A ≤ Subgroup.normalizer (S₁ : Set G) := fun y hy =>
-    mem_normalizer_commutator (hAS₀ hy) (mem_normalizer_zpowers_of_commute (hcomm y hy c hcA))
+    mem_normalizer_commutator_of_mem (hAS₀ hy) (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcomm y hy c hcA))
   have hzS₁ : Subgroup.zpowers c ≤ Subgroup.normalizer (S₁ : Set G) :=
     Subgroup.zpowers_le.mpr (hAS₁ hcA)
   refine ⟨a, haV, ?_, S₁, hne, hS₀2.to_le hS₁S₀, hAS₁, hS₁S₀.trans inf_le_left,
@@ -260,16 +228,16 @@ theorem exists_refine {A V : Subgroup G} {c : G} (hAe : CFSG.Assembly.IsElemAbel
       rw [Nat.card_zpowers, Nat.card_zpowers, ha3, hc3]
     have hCeq := centralizer_singleton_eq_of_zpowers_eq hzz
     apply hne
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq, ← hCeq]
+    rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers', ← hCeq]
     exact inf_le_right
   · apply le_antisymm
     · rw [Subgroup.commutator_le]
       intro u hu g hg
-      exact CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hu (hzS₁ hg)
+      exact commutator_mem_of_left hu (hzS₁ hg)
     · have hcop' : Nat.Coprime (Nat.card (Subgroup.zpowers c)) (Nat.card S₀) := by
         rw [Nat.card_zpowers, hc3]
         exact hcop hS₀2
-      exact CFSG.ClassicalInvolution.commutator_le_commutator_commutator_of_coprime S₀
+      exact LocalAnalysis.RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm S₀
         (Subgroup.zpowers c) hzS₀ hcop'
 
 theorem exists_cfg (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9)
@@ -283,7 +251,7 @@ theorem exists_cfg (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
   have hcB : c ∈ A ⊓ Sec4.thetaQuotCentralizer L :=
     ⟨h.mem_A, mem_thetaQuotCentralizer_of_central h.mem_L hLc⟩
   have hBe : CFSG.Assembly.IsElemAbelian 3 (A ⊓ Sec4.thetaQuotCentralizer L) :=
-    isElemAbelian_of_le_three hAe inf_le_left
+    HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAe inf_le_left
   have hLfam : L ∈ thetaComponentFamily 3 A :=
     mem_thetaComponentFamily_iff.mpr ⟨c, h.mem_A, h.ne_one, h.mem_thetaComponentsAt⟩
   have hEcol : A ∈ collectionIn (partTwoE G) (A ⊔ L) := ⟨hAE, le_sup_left⟩
@@ -300,7 +268,7 @@ theorem exists_cfg (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
         inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set G))) :=
     le_inSubgroup_perfectResidual_of_isPerfect
       (le_sup_of_le_left (Subgroup.map_subtype_le _))
-      (Sec6.isPerfect_inSubgroup_perfectResidual _)
+      (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _)
   have hlt : ¬ (inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) ⊔
       inSubgroup (aschbacherSolvableCore 3) K = K) := by
     intro heq
@@ -321,7 +289,7 @@ theorem exists_cfg (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
     (commutator_closure_eq_zpowers hBeq (hSK.trans hKb) (hSN h.mem_A)).symm.trans hSB
   obtain ⟨a, haV, ha_not, S', hS'1, hS'2, hS'N, hS'S, hS'a, hS'c⟩ :=
     exists_refine hAe h.mem_A h.ne_one (inf_le_left : A ⊓ L ≤ A)
-      (isElemAbelian_of_le_three hAe inf_le_left) (card_inf_eq_nine_of_list h hty) hS2 hS1 hSN hSc
+      (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAe inf_le_left) (card_inf_eq_nine_of_list h hty) hS2 hS1 hSN hSc
   refine ⟨b, a, K, S', ⟨h, hAE, hAS, hty, hbB, hbc, hK, hIM.trans hlt6.le, hlt, haV, ha_not,
     hS'S.trans hSK, hS'2, hS'1, hS'N, ?_, hS'c⟩⟩
   rw [D129, Subgroup.le_centralizer_iff]
@@ -391,7 +359,7 @@ theorem exists_transvection_fixing (h45 : Sec4.Item4_5) (hK : KFacts.KS12Normali
   obtain ⟨g, hgN, hgP, hgσ⟩ := Sec4.mem_autIn_iff.mp hσP
   have hσcoe : ∀ y : A, ((σ y : A) : G) = g * (y : G) * g⁻¹ := fun y => by
     rw [← hgσ]
-    exact Sec4.normalizerMonoidHom_apply_coe hgN y
+    exact StandardType.GGRootNorm.coe_normalizerMonoidHom hgN y
   refine ⟨g, hgN, hP.isPGroup.to_le (Subgroup.zpowers_le.mpr hgP), ?_, ?_, ?_, ?_⟩
   · have h1 := congrArg Subtype.val hσx
     rw [hσcoe] at h1
@@ -414,7 +382,7 @@ theorem mem_of_mem_zpowers_of_ne_one {c z : G} {R : Subgroup G} (hc3 : orderOf c
     (hz : z ∈ Subgroup.zpowers c) (hz1 : z ≠ 1) (hzR : z ∈ R) : c ∈ R := by
   have hz3 : z ^ 3 = 1 := by
     rw [← hc3]
-    exact CFSG.RankThree.pow_orderOf_eq_one_of_mem_zpowers hz
+    exact pow_orderOf_of_mem hz
   have hzo : orderOf z = 3 := orderOf_eq_prime hz3 hz1
   have heq : Subgroup.zpowers z = Subgroup.zpowers c := by
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hz) ?_
@@ -436,7 +404,7 @@ theorem core129_of (h45 : Sec4.Item4_5) (hK : KFacts.KS12NormalizerMoves)
   have hA3 : IsPGroup 3 A := fun y => ⟨1, Subtype.ext (by simpa using hAe.2 y y.2)⟩
   have hAN : A ≤ Subgroup.normalizer (Y : Set G) :=
     le_normalizer_of_mem_thetaComponentsAt h45 hG hx3 hY hA3 fun y hy =>
-      mem_normalizer_zpowers_of_commute (hcomm y hy x hxA)
+      LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcomm y hy x hxA)
   refine ⟨hY, hAN, ?_, hYc⟩
   set R := A ⊓ Sec4.thetaQuotCentralizer Y with hR
   have hxR : x ∈ R := ⟨hxA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hY⟩
@@ -457,7 +425,7 @@ theorem core129_of (h45 : Sec4.Item4_5) (hK : KFacts.KS12NormalizerMoves)
     simpa [mul_assoc] using this
   have hgY : g ∈ Subgroup.normalizer (Y : Set G) :=
     le_normalizer_of_mem_thetaComponentsAt h45 hG hx3 hY hg3
-      (Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_of_commute hgxc)) (Subgroup.mem_zpowers g)
+      (Subgroup.zpowers_le.mpr (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hgxc)) (Subgroup.mem_zpowers g)
   have hgR : g ∈ Subgroup.normalizer (R : Set G) := mem_normalizer_inf_thetaQuotCentralizer hgA hgY
   have hfix : ∀ y ∈ R, g * y * g⁻¹ = y := by
     intro y hy
@@ -491,7 +459,7 @@ theorem core129_of (h45 : Sec4.Item4_5) (hK : KFacts.KS12NormalizerMoves)
       exact hy₀ ((hmemF y₀ hy₀A).mp (hFA ▸ hy₀A))
   have hRF : R ≤ F := fun y hy => (hmemF y hy.1).mpr (hfix y hy)
   have hcF : c ∈ F := (hmemF c h.mem_A).mpr hgc
-  have hRe : CFSG.Assembly.IsElemAbelian 3 R := isElemAbelian_of_le_three hAe inf_le_left
+  have hRe : CFSG.Assembly.IsElemAbelian 3 R := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAe inf_le_left
   have hcRc : c ∈ Subgroup.centralizer (R : Set G) := Subgroup.mem_centralizer_iff.mpr fun y hy =>
     hcomm y hy.1 c h.mem_A
   have hdisj : R ⊓ Subgroup.zpowers c = ⊥ := inf_zpowers_eq_bot_of_not_mem hc3 hcR

@@ -45,26 +45,12 @@ theorem specB0 : SpecB0 := by
 
 theorem specB5 : SpecB5 := by
   intro K _ _ hK N hN
-  exact CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple (N := N) hK.1
+  exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy (M := N) hK.1
 
 end AhatB
 
-theorem specB0_holds : SpecB0 := AhatB.specB0
-
-theorem specB1_holds : SpecB1 := AhatB.specB1
-
-theorem specB2_holds : SpecB2 := AhatB.specB2
-
-theorem specB2'_holds : SpecB2' := AhatB.specB2'
-
-theorem specB3_holds : SpecB3 := AhatB.specB3
-
-theorem specB4_holds : SpecB4 := AhatB.specB4
-
-theorem specB5_holds : SpecB5 := AhatB.specB5
-
 theorem ahatSpecAll_holds : AhatSpecAll :=
-  ⟨specB0_holds, specB1_holds, specB2_holds, specB2'_holds, specB3_holds, specB4_holds,
-    specB5_holds⟩
+  ⟨CFSG.OddStandard.GH71.AhatB.specB0, CFSG.OddStandard.GH71.AhatB.specB1, CFSG.OddStandard.GH71.AhatB.specB2, CFSG.OddStandard.GH71.AhatB.specB2', CFSG.OddStandard.GH71.AhatB.specB3, CFSG.OddStandard.GH71.AhatB.specB4,
+    CFSG.OddStandard.GH71.AhatB.specB5⟩
 
 end CFSG.OddStandard.GH71

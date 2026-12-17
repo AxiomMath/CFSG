@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FS
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -89,9 +91,9 @@ theorem commV_le (hR : RData G T M L D R α) {Y : Subgroup G} (hYL : Y ≤ L)
   refine le_inf (Subgroup.commutator_mono (hR.vPlus_le hYL) le_rfl) ?_
   have hLV : L ≤ Subgroup.normalizer (vPlus L T : Set G) := L3317.le_normalizer_vPlus hR.hyp
   have h1 : ⁅vPlus L T, Y⁆ ≤ vPlus L T :=
-    Ch1Sec3.commutator_le_left_of_le_normalizer (hYL.trans hLV)
+    comm_le_of_le_normalizer (hYL.trans hLV)
   have h2 : ⁅vPlus L T, Y⁆ ≤ Y :=
-    Ch3Sec3.commutator_le_right_of_le_normalizer (hR.vPlus_le_R.trans hRY)
+    commutator_le_right_of_le_normalizer (hR.vPlus_le_R.trans hRY)
   have hab := (Hyp331.vPlus_reduced hR.hyp.toSetup331).2.1
   intro x hx
   have hxL : x ∈ L := hYL (h2 hx)
@@ -262,7 +264,7 @@ theorem isMSPair_or_one (hR : RData G T M L D R α) :
       exact not_isSolvable_of_mem_cComp hcomp
         (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hYR)
           (Subgroup.inclusion_injective hYR))
-    · exact (F6.pCoreOf_eq_self_of_isPGroup hR2).symm
+    · exact (EmptyFaithfulMultiple.L1547.pCoreOf_eq_self hR2).symm
   · right
     push Not at hMS3
     exact hMS3

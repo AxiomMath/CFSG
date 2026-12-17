@@ -22,7 +22,7 @@ theorem isTransvection_of_eq_one_add_vecMulVec {t : SL(n, ZMod 2)} (ht1 : t ≠ 
   have hfw : dotProductEquiv (ZMod 2) (Fin n) ψ w = 0 := by
     rw [dotProductEquiv_apply_apply, hψw]
   refine ⟨ht1, dotProductEquiv (ZMod 2) (Fin n) ψ, w, hfw, LinearEquiv.ext fun x => ?_⟩
-  rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, h, add_mulVec, one_mulVec,
+  rw [SpecialLinearGroup.toLin'_apply, h, add_mulVec, one_mulVec,
     vecMulVec_mulVec, op_smul_eq_smul, LinearEquiv.transvection.apply, dotProductEquiv_apply_apply]
 
 theorem single_one_eq_vecMulVec {k : ℕ} (i j : Fin k) :

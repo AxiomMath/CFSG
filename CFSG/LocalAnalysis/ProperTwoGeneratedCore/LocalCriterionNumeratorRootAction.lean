@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingConsequences
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_2_a
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingConjugacy
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

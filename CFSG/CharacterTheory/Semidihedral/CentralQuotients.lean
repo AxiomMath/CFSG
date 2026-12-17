@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.StructureTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -95,7 +97,7 @@ theorem semidihedralReduction_eq_zero_iff (n : ℕ) (hn : 4 ≤ n)
       reducedElement n hn (coordinateEquiv n (by omega) (element n (by omega) j f)).1
         (coordinateEquiv n (by omega) (element n (by omega) j f)).2
     rw [coordinateEquiv_element, coordinateEquiv_element]
-    rcases exponent_cases e with rfl | rfl <;> rcases exponent_cases f with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl <;> rcases zmod2_cases f with rfl | rfl
     · simp [element_rotation_mul, reducedElement, map_add]
     · simp [element_rotation_mul, reducedElement, map_add, neg_add_rev, sub_eq_add_neg,
         add_comm]
@@ -145,7 +147,7 @@ theorem toDihedral_ker (n : ℕ) (hn : 4 ≤ n) :
     change element n (by omega) i e ∈ Subgroup.zpowers (z n)
     change toDihedral n hn (element n (by omega) i e) = 1 at hg
     rw [toDihedral_element] at hg
-    rcases exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · have hi : semidihedralReduction n hn i = 0 := by
         change DihedralGroup.r (semidihedralReduction n hn i) = DihedralGroup.r 0 at hg
         exact DihedralGroup.r.inj hg

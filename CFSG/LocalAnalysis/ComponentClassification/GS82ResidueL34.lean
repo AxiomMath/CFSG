@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.BProg.B2.L2Cover
 public import CFSG.GH74.GLS.TwoThin.Pumpup
 public import CFSG.LocalAnalysis.ComponentClassification.GS82DPrimeBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpInputs
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -21,7 +22,7 @@ theorem mem_fusionZStar_of_mem {T : Subgroup Y} {w : Y} (hwT : w ∈ T)
   have hle : (pPrimeCore 2 Y).comap T.subtype ≤ pPrimeCore 2 ↥T :=
     le_sSup ⟨inferInstance, Nat.Coprime.coprime_dvd_right
       (card_comap_dvd_of_injective _ _ T.subtype_injective) pPrimeCore_coprime_card⟩
-  rw [Sol78.fusionZStar_eq_comap, mem_comap, mem_center_iff] at hw ⊢
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, mem_center_iff] at hw ⊢
   intro g
   obtain ⟨t, rfl⟩ := QuotientGroup.mk'_surjective _ g
   have h := hw (QuotientGroup.mk' _ (t : Y))
@@ -70,7 +71,7 @@ theorem nonempty_quot_equiv_of_map_eq_top {T : Subgroup Y}
       (card_comap_dvd_of_injective _ _ T.subtype_injective)
   obtain ⟨e⟩ := DPrime.nonempty_coreQuotEquiv_of_surjective φ hφ hodd
   exact ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq
-    (GH74.GLS.pPrimeCore_quotient_eq_bot Y)).trans QuotientGroup.quotientBot)⟩
+    (GH74.Uniqueness.pPrimeCore_quotient_pPrimeCore Y)).trans QuotientGroup.quotientBot)⟩
 
 theorem map_eq_top_of_surjective (hYq : IsQuasisimple (Y ⧸ pPrimeCore 2 Y)) {F : Subgroup Y}
     (hF : Function.Surjective ((QuotientGroup.mk' (pPrimeCore 2 Y)).comp F.subtype))
@@ -134,7 +135,7 @@ theorem typL16_of_fixed
   obtain ⟨hTtype, hTdvd⟩ := hTQ
   set O := pPrimeCore 2 Y with hO
   set π := QuotientGroup.mk' O with hπ
-  have hYO : pPrimeCore 2 (Y ⧸ O) = ⊥ := GH74.GLS.pPrimeCore_quotient_eq_bot Y
+  have hYO : pPrimeCore 2 (Y ⧸ O) = ⊥ := GH74.Uniqueness.pPrimeCore_quotient_pPrimeCore Y
   have hTq : IsQuasisimple (↥T ⧸ pPrimeCore 2 ↥T) :=
     CatalogueBPrimeJoin.quasisimple_primeCore_quotient_of_equiv 2 (subgroupOfEquivOfLe hTC)
       (CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 _ hT)
@@ -150,10 +151,10 @@ theorem typL16_of_fixed
     obtain ⟨e⟩ := nonempty_quot_equiv_of_map_eq_top (map_eq_top_of_index_eq heq)
     rcases hTtype with hodd | ⟨n, -, h2A⟩
     · have hY : Blueprint.OddLieType ((Y ⧸ O) ⧸ center (Y ⧸ O)) :=
-        oddLieType_of_mulEquiv ((Sol78.coreQuotientCenterEquiv ↥T).symm.trans
+        RankTwoOddLie.oddLieType_of_equiv ((Sol78.coreQuotientCenterEquiv ↥T).symm.trans
           (Sol78.centerQuotCongr e)) hodd
       exact not_oddLieType_of_l34 hL hY
-    · obtain ⟨-, h2, -⟩ := isDoubleCoverOfAlt_of_mulEquiv e h2A
+    · obtain ⟨-, h2, -⟩ := GH74.GLS.IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e h2A
       have h3 := Group.exponent_dvd_nat_card (G := ↥(center (Y ⧸ O)))
       rw [h2] at h3
       exact hZ ⟨h3⟩
@@ -170,7 +171,7 @@ theorem typL16_of_fixed
         (eP.symm.trans (Sol78.coreQuotientCenterEquiv ↥T).symm) h⟩
   have hqp : q.Prime := by rcases hq with rfl | rfl <;> norm_num
   have hq2 : q ≠ 2 := by rcases hq with rfl | rfl <;> norm_num
-  have hTO : pPrimeCore 2 (↥T ⧸ pPrimeCore 2 ↥T) = ⊥ := GH74.GLS.pPrimeCore_quotient_eq_bot ↥T
+  have hTO : pPrimeCore 2 (↥T ⧸ pPrimeCore 2 ↥T) = ⊥ := GH74.Uniqueness.pPrimeCore_quotient_pPrimeCore ↥T
   have hSL : HarrisLit.IsSLTwoOver q (↥T ⧸ pPrimeCore 2 ↥T) := by
     rcases GH74.Generic.BProg.B2.l2_cover_cases hTq hqp hq2 hLie with
       ⟨z, hz1, hzc, hzo⟩ | ⟨hZbot, -⟩ | ⟨-, K, _, _, hK, ⟨eK⟩⟩
@@ -189,7 +190,7 @@ theorem typL16_of_fixed
       exact ⟨K, inferInstance, inferInstance, by rw [← Nat.card_eq_fintype_card, hK, pow_one],
         ⟨eK⟩⟩
   have hqq : q₀ = q := by
-    have h1 := card_of_isSLTwoOver hSL
+    have h1 := OddStandard.SmallF3.HypA2.card_of_isSLTwoOver' hSL
     rw [h1] at hTdvd
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq₀
     rcases hq with rfl | rfl <;> rcases hq₀ with rfl | rfl | rfl <;>
@@ -229,7 +230,7 @@ theorem typL16_of_fixed
   have hNSL : HarrisLit.IsSLTwoOver q₀ (↥N ⧸ pPrimeCore 2 ↥N) :=
     DPrime.isSLTwoOver_of_coreEquiv eN hSL
   have hwZ' : π w ∈ center (Y ⧸ O) := by
-    rw [Sol78.fusionZStar_eq_comap] at hwZ
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore] at hwZ
     exact hwZ
   have hw2 : orderOf (π w) = 2 := GH74.GLS.TwoThin.orderOf_barMk hw
   obtain ⟨-, h16⟩ := hP11 (Y ⧸ O) hYq (Sol78.center_isPGroup_two hYO) hL σY hσY hσY1 N hNC q₀

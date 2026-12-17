@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSpYCent
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSpAut
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -65,7 +67,7 @@ theorem mat_apply_eq_one_of_commute {n : ℕ} {k : Fin n} {g : StatedSp n K}
     · intro c _ hc
       rw [show (mat n K) g c e = 0 from c1 c hc, zero_mul]
     · simp
-  have hc : M e e = 1 := eq_one_of_mul_self_eq_one (by rw [← hform, ← c3])
+  have hc : M e e = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [← hform, ← c3])
   rcases mem_coords.1 ht with rfl | rfl
   · by_cases hr : r = e
     · rw [hr, hc, Matrix.one_apply_eq]
@@ -237,7 +239,7 @@ theorem noInv_spY (hA : commutator ↥A = ⊤) (hker : θ.ker = center ↥A)
   obtain ⟨α, hα⟩ := exists_inducedAut hker hθ σ
   have hL := inducedAut_fix_of_levLift hθ (commutator_spBarL h4) le_sup_right hfix hα
   have hy : α (proj (m + 1) K (spW K m X)) = proj (m + 1) K (spW K m X) := by
-    rw [← hyθ, hα, hfix ⟨y, hyA⟩ (mem_sup_left (mem_zpowers y))]
+    rw [← hyθ, hα, hfix ⟨y, hyA⟩ (Subgroup.mem_sup_left (mem_zpowers y))]
   have h1 := eq_one_of_fixes_spY hm hX α (inducedAut_sq hθ hσ hα) hL hy
   exact eq_one_of_theta_eq hker hA σ fun a => by rw [← hα, h1, MulAut.one_apply]
 

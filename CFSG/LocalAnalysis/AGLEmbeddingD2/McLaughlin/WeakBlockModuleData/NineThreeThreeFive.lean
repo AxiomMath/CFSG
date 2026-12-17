@@ -14,31 +14,6 @@ section Group
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem blockU_conj_mem {L : Subgroup G} {ℓ : G} (hℓ : ℓ ∈ L) {u : G} (hu : u ∈ blockU L) :
-    ℓ * u * ℓ⁻¹ ∈ blockU L := by
-  have hQ : ∀ x ∈ blockQ L, ℓ * x * ℓ⁻¹ ∈ blockQ L := fun x hx =>
-    (Subgroup.mem_normalizer_iff.mp
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) L hℓ) x).mp hx
-  unfold blockU at hu ⊢
-  rw [Subgroup.commutator_def] at hu ⊢
-  induction hu using Subgroup.closure_induction with
-  | mem g hg =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hg
-    refine Subgroup.subset_closure ⟨ℓ * a * ℓ⁻¹, hQ a ha, ℓ * b * ℓ⁻¹,
-      L.mul_mem (L.mul_mem hℓ hb) (L.inv_mem hℓ), ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : ℓ * (a * b) * ℓ⁻¹ = (ℓ * a * ℓ⁻¹) * (ℓ * b * ℓ⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    have : ℓ * a⁻¹ * ℓ⁻¹ = (ℓ * a * ℓ⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ha
-
 set_option maxHeartbeats 4000000 in
 theorem isAlt5_or_lin2 {L : Subgroup G} (hshort : IsShort2 L) (hperf : ⁅L, L⁆ = L)
     (α₀ : ↥L →* A5) (hs : Function.Surjective α₀) (hker : α₀.ker = CFSG.pCore 2 ↥L) :
@@ -50,7 +25,7 @@ theorem isAlt5_or_lin2 {L : Subgroup G} (hshort : IsShort2 L) (hperf : ⁅L, L�
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
       hperf]
   let actU : MulDistribMulAction ↥L ↥(blockU L) :=
-    { smul := fun ℓ u => ⟨(ℓ : G) * u * (ℓ : G)⁻¹, blockU_conj_mem ℓ.2 u.2⟩
+    { smul := fun ℓ u => ⟨(ℓ : G) * u * (ℓ : G)⁻¹, CGT.Foote82.TildeULin.conj_mem_blockU_of_mem ℓ.2 u.2⟩
       one_smul := fun u => Subtype.ext (by
         show ((1 : ↥L) : G) * u * ((1 : ↥L) : G)⁻¹ = u
         simp)
@@ -87,7 +62,7 @@ theorem isAlt5_or_lin2 {L : Subgroup G} (hshort : IsShort2 L) (hperf : ⁅L, L�
   have htriv : ∀ ℓ ∈ α₀.ker, ∀ u : ↥(blockU L), ℓ • u * u⁻¹ ∈ Z := by
     intro ℓ hℓ u
     rw [hker] at hℓ
-    have hQ : (ℓ : G) ∈ blockQ L := (CFSG.RankThree.PartTwo.Sec19.Item194Proof.mem_pCore_iff ℓ).mp hℓ
+    have hQ : (ℓ : G) ∈ blockQ L := (Quasithin.szN4_mem_pCore_iff ℓ).mp hℓ
     have h := Subgroup.mem_centralizer_iff.mp (hUQ u.2).2 ℓ hQ
     have : ℓ • u * u⁻¹ = 1 := by
       apply Subtype.ext
@@ -204,8 +179,8 @@ theorem kFactNineThreeThreeFive_proved : KFactNineThreeThreeFive := by
     rw [map_eq_one_iff e e.injective, Subtype.ext_iff, barMHom_apply]
     show QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨ℓ, hL.le ℓ.2⟩ = 1 ↔ _
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      CFSG.RankThree.PartTwo.Sec19.Item194Proof.mem_pCore_iff,
-      CFSG.RankThree.PartTwo.Sec19.Item194Proof.mem_pCore_iff, ← hL.toIsTwoPrimeComponent.inf_twoCore]
+      Quasithin.szN4_mem_pCore_iff,
+      Quasithin.szN4_mem_pCore_iff, ← hL.toIsTwoPrimeComponent.inf_twoCore]
     exact ⟨fun h => ⟨ℓ.2, h⟩, fun h => h.2⟩
   rcases isAlt5_or_lin2 hshort hL.perfect α₀ hs hker with h | h
   · exact ⟨hshort, Or.inr ⟨2, by norm_num, h⟩⟩

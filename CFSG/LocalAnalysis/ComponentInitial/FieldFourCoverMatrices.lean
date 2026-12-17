@@ -4,6 +4,9 @@ public import CFSG.LieType.Chevalley.RankOneGaussian
 public import Mathlib.Algebra.CharP.CharAndCard
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -260,11 +263,6 @@ section FieldFour
 
 variable [Finite k]
 
-theorem charP_two_of_card (hk : Nat.card k = 4) : CharP k 2 := by
-  have := Fintype.ofFinite k
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 2) (by rw [← Nat.card_eq_fintype_card, hk]; norm_num)
-
 theorem two_eq_zero_of_card (hk : Nat.card k = 4) : (2 : k) = 0 := by
   have := charP_two_of_card hk
   exact CharTwo.two_eq_zero
@@ -276,11 +274,6 @@ theorem three_ne_zero_of_card (hk : Nat.card k = 4) : (3 : k) ≠ 0 := by
 theorem neg_eq_self_of_card (hk : Nat.card k = 4) (x : k) : -x = x := by
   have := charP_two_of_card hk
   exact CharTwo.neg_eq x
-
-theorem pow_three_eq_one_of_card (hk : Nat.card k = 4) {x : k} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  have := Fintype.ofFinite k
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rwa [← Nat.card_eq_fintype_card, hk] at h
 
 theorem exists_ne_zero_ne_one_of_card (hk : Nat.card k = 4) : ∃ t : k, t ≠ 0 ∧ t ≠ 1 := by
   by_contra h
@@ -305,12 +298,6 @@ theorem trace_mul_scalar (A : Matrix (Fin 3) (Fin 3) k) (c : k) :
     trace (A * scalar (Fin 3) c) = c * trace A := by
   simp only [trace_fin_three, mul_scalar_apply]
   ring
-
-theorem trace_conj (g x : SpecialLinearGroup (Fin 3) k) :
-    trace ((g⁻¹ * x * g : SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) =
-      trace (x : Matrix (Fin 3) (Fin 3) k) := by
-  rw [SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_mul, Matrix.trace_mul_cycle,
-    ← SpecialLinearGroup.coe_mul, mul_inv_cancel, SpecialLinearGroup.coe_one, one_mul]
 
 theorem trace_unipU (a b c : k) : trace (unipU k a b c : Matrix (Fin 3) (Fin 3) k) = 3 := by
   simp [trace_fin_three, coe_unipU]
@@ -449,7 +436,7 @@ theorem exists_proj_eq_scalar_mul {g : SpecialLinearGroup (Fin 3) k} {i : Fin 3}
     rw [inv_pow, inv_eq_one]
     ext
     rw [Units.val_pow_eq_pow_val, hαdef, Units.val_mk0, Units.val_one]
-    exact pow_three_eq_one_of_card hk hα
+    exact StandardType.QTwoFrameTorus.frame_pow_three_eq_one hk hα
   refine ⟨scalarElement α⁻¹ hα3 * g, ?_, fun j l => ?_⟩
   · rw [map_mul, (proj_eq_one_iff).2 (scalarElement_mem_scalars _ _), one_mul]
   · rw [SpecialLinearGroup.coe_mul, coe_scalarElement, scalar_mul_apply, Units.val_inv_eq_inv_val,
@@ -899,3 +886,59 @@ theorem projUnip_eq_projUnitriangular : projUnip k = projUnitriangular 3 k := by
   rfl
 
 end CFSG.LocalAnalysis.ComponentInitial.FieldFourCover
+
+end
+
+namespace CFSG.OddStandard.Seitz77
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.FieldFourCover
+variable {F : Type} [Field F]
+
+public theorem unipU_inj {a b c a' b' c' : F} (h : unipU F a b c = unipU F a' b' c') :
+    a = a' ∧ b = b' ∧ c = c' := by
+  have h' := congrArg (fun g : SpecialLinearGroup (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F)) h
+  simp only [coe_unipU] at h'
+  have h01 := congrFun (congrFun h' 0) 1
+  have h12 := congrFun (congrFun h' 1) 2
+  have h02 := congrFun (congrFun h' 0) 2
+  simp at h01 h12 h02
+  exact ⟨h01, h12, h02⟩
+
+end CFSG.OddStandard.Seitz77
+
+namespace CFSG.ComponentClassification.RankTwoL3Even
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open LinearFlag
+open FieldFourCover
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem unipU_mul_self [CharP F 2] (a b c : F) :
+    unipU F a b c * unipU F a b c = unipU F 0 0 (a * b) := by
+  rw [unipU_mul]
+  congr 1
+  · exact CharTwo.add_self_eq_zero a
+  · exact CharTwo.add_self_eq_zero b
+  · rw [CharTwo.add_self_eq_zero, zero_add]
+
+end CFSG.ComponentClassification.RankTwoL3Even
+
+namespace CFSG.ComponentClassification.RankTwoL3Even
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open LinearFlag
+open FieldFourCover
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem commutatorElement_unipU (a b c a' b' c' : F) :
+    ⁅unipU F a b c, unipU F a' b' c'⁆ = unipU F 0 0 (a * b' - a' * b) := by
+  rw [commutatorElement_def, unipU_inv, unipU_inv, unipU_mul, unipU_mul, unipU_mul]
+  congr 1 <;> ring
+
+end CFSG.ComponentClassification.RankTwoL3Even

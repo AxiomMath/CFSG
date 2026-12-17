@@ -59,7 +59,7 @@ theorem repr_semilinear {ι : Type*} [Fintype ι] {σ : K ≃+* K} (b : Basis ι
   classical
   conv_lhs => rw [← b.sum_repr v]
   rw [map_sum]
-  simp only [map_smulₛₗ, RingHom.coe_coe, hb, map_sum, Finsupp.coe_finsetSum, Finset.sum_apply]
+  simp only [map_smulₛₗ, RingHom.coe_coe, hb, map_sum, FunLike.coe_sum, Finset.sum_apply]
   simp [Basis.repr_self, Finsupp.single_apply]
 
 theorem exists_basis_map_toMatrix [CharP K 2] {σ : K ≃+* K} (hσσ : ∀ x, σ (σ x) = x) {x₀ : K}

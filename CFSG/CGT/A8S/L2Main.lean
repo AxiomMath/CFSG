@@ -55,7 +55,7 @@ theorem l2StatementA8_of_n0 (hN0 : N0StatementA8) :
     obtain ⟨s, hs⟩ := hyp.conj
     rw [hs, ← hyp.card8]
     exact Subgroup.card_map_of_injective (MulAut.conj s).injective
-  have hfin : Finite (PG 5 relsN0A8) := finite_pg_relsN0A8
+  have hfin : Finite (PG 5 relsN0A8) := CFSG.CGT.A8S.n0Model_finitePG
   let M := l2ModelA8
   let E : OntoEmb (PG 5 relsN0A8) (Subgroup.normalizer (T : Set G)) := OntoEmb.ofEquiv ψ
   have hE : ∀ x, x ∈ M.T0 ↔ E.Φ x ∈ T := by

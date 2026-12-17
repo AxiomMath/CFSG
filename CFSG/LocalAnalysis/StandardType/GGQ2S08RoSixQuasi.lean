@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.Defs
 public import CFSG.Assembly.Subnormal
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CentralLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -43,26 +45,16 @@ theorem ggQ2s08r6_comm_comap_perfect {π : L →* R} (hπ : Function.Surjective 
   refine le_antisymm (Subgroup.commutator_le_self _) ?_
   have hle : ⁅⁅S.comap π, S.comap π⁆ ⊔ π.ker, ⁅S.comap π, S.comap π⁆ ⊔ π.ker⁆ ≤
       ⁅⁅S.comap π, S.comap π⁆, ⁅S.comap π, S.comap π⁆⁆ :=
-    CFSG.LocalAnalysis.EvenBN.LinearThree.commutator_sup_le_of_le_center hker
+    commutator_sup_le_of_le_center hker
   calc ⁅S.comap π, S.comap π⁆
       = ⁅⁅S.comap π, S.comap π⁆ ⊔ π.ker, ⁅S.comap π, S.comap π⁆ ⊔ π.ker⁆ := by
         conv_lhs => rw [hP]
     _ ≤ ⁅⁅S.comap π, S.comap π⁆, ⁅S.comap π, S.comap π⁆⁆ := hle
 
-private lemma ggQ2s08r6_isPerfect_of_commutator_eq_self {G : Type*} [Group G]
-    {H : Subgroup G} (hH : ⁅H, H⁆ = H) : Group.IsPerfect ↥H := by
-  rw [Group.isPerfect_def, eq_top_iff]
-  intro x _
-  have hx : (x : G) ∈ ⁅H, H⁆ := hH.symm ▸ x.2
-  rw [← Subgroup.map_subtype_commutator H] at hx
-  obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-  have hyx' : y = x := Subtype.ext hyx
-  rwa [hyx'] at hy
-
 private lemma ggQ2s08r6_center_eq_bot_of_isSimpleGroup (S : Subgroup R)
     (hS : ⁅S, S⁆ = S) (hSs : IsSimpleGroup ↥S) : Subgroup.center ↥S = ⊥ := by
   have : IsSimpleGroup ↥S := hSs
-  have : Group.IsPerfect ↥S := ggQ2s08r6_isPerfect_of_commutator_eq_self hS
+  have : Group.IsPerfect ↥S := isPerfect_of_comm_eq hS
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥S) with h | h
   · exact h
   · exact absurd (Subgroup.center_eq_top_iff.mp h)
@@ -164,7 +156,7 @@ theorem ggQ2s08r6_comm_comap_sup {π : L →* R} (hπ : Function.Surjective π)
           rw [← hsupeq]
       _ ≤ ⁅⁅S.comap π, S.comap π⁆ ⊔ ⁅S'.comap π, S'.comap π⁆,
             ⁅S.comap π, S.comap π⁆ ⊔ ⁅S'.comap π, S'.comap π⁆⁆ :=
-          CFSG.LocalAnalysis.EvenBN.LinearThree.commutator_sup_le_of_le_center hker
+          commutator_sup_le_of_le_center hker
       _ ≤ _ := Subgroup.commutator_le_self _
   rw [eq_top_iff]
   calc (⊤ : Subgroup L) = ⁅(⊤ : Subgroup L), ⊤⁆ := hL.symm

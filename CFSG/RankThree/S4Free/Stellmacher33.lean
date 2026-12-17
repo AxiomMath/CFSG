@@ -3,6 +3,12 @@ module
 public import CFSG.RankThree.S4Free.Stellmacher33Step
 public import CFSG.RankThree.S4Free.Stellmacher33Fusion
 public import CFSG.RankThree.S4Free.Stellmacher33Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -15,25 +21,6 @@ universe u v
 section Normalizers
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj {K : Subgroup G} {g : G} (h₁ : ∀ x ∈ K, g * x * g⁻¹ ∈ K)
-    (h₂ : ∀ x ∈ K, g⁻¹ * x * g ∈ K) : g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h₁ x, fun hx => ?_⟩
-  have := h₂ _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
-
-theorem mem_normalizer_sup_of_mem {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g' : G, g' ∈ normalizer (A : Set G) → g' ∈ normalizer (B : Set G) →
-      A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g').toMonoidHom := fun g' hA' hB' =>
-    sup_le (fun x hx => mem_sup_left ((mem_normalizer_iff.mp hA' x).mp hx))
-      (fun x hx => mem_sup_right ((mem_normalizer_iff.mp hB' x).mp hx))
-  refine mem_normalizer_of_conj (fun x hx => key g hA hB hx) (fun x hx => ?_)
-  have := key g⁻¹ (inv_mem hA) (inv_mem hB) hx
-  change g⁻¹ * x * g⁻¹⁻¹ ∈ A ⊔ B at this
-  rwa [inv_inv] at this
 
 end Normalizers
 
@@ -53,7 +40,7 @@ theorem false_of_isL24 {𝒦 : HostClass} {S : Type u} [Group S] [Finite S] (hTh
   have hWhT : (stellW 𝒦 S).map κ ≤ κ.range := map_le_range κ _
   have hTW := range_le_normalizer_map κ (inferInstance : (stellW 𝒦 S).Normal)
   have hWel : IsElemAbelian 2 ((stellW 𝒦 S).map κ) :=
-    Stell.isElemAbelian_map isElemAbelian_stellW κ
+    isElemAbelian_map isElemAbelian_stellW κ
   have hOT : oTwo H ≤ κ.range := hTsyl ▸ (Stell.oTwo_isPGroup H).le_sylow_of_normal Tsyl
   set W := stellW 𝒦 S with hW
   set Wh := W.map κ with hWh
@@ -80,10 +67,10 @@ theorem false_of_isL24 {𝒦 : HostClass} {S : Type u} [Group S] [Finite S] (hTh
     have hpW : (p : S) ∈ W := (hφ.mem_stellW_iff p).mp (hp ▸ hzW)
     have hpX : (p : S) ∉ XS := fun h => hzX ⟨p, h, hp⟩
     have hzc : ∀ s : S, s * z = z * s := fun s =>
-      mem_centralizer_iff.mp (omegaOneCenterOf_le_centerOf _ hz).2 s (mem_top s)
+      mem_centralizer_iff.mp (PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hz).2 s (mem_top s)
     have hpc : ∀ x ∈ XS, (p : S) * x = x * p := by
       intro x hx
-      have hxPd : x ∈ Pd := mem_sup_left hx
+      have hxPd : x ∈ Pd := Subgroup.mem_sup_left hx
       have h1 : φ (p * ⟨x, hxPd⟩) = φ (⟨x, hxPd⟩ * p) := by
         rw [map_mul, map_mul, hp, (hzc _).symm]
       exact congrArg Subtype.val (hφ.injective h1)
@@ -100,14 +87,14 @@ theorem false_of_isL24 {𝒦 : HostClass} {S : Type u} [Group S] [Finite S] (hTh
           rwa [inv_inv] at this
         rw [mem_normalizer_iff]
         intro x
-        rw [LCfg.Wu, mem_map_conj_iff, mem_map_conj_iff]
+        rw [LCfg.Wu, mem_map_conj_iff', mem_map_conj_iff']
         have e1 : u⁻¹ * (q * x * q⁻¹) * u =
             (u⁻¹ * q * u) * (u⁻¹ * x * u) * (u⁻¹ * q * u)⁻¹ := by group
         rw [e1]
         exact mem_normalizer_iff.mp hq' _
       have hqL : q ∈ normalizer (L : Set H) := by
         rw [← hcfg.sup_eq]
-        exact mem_normalizer_sup_of_mem hqW hqWu
+        exact mem_normalizer_sup' hqW hqWu
       have h1 : q * g * q⁻¹ * g⁻¹ ∈ L :=
         mul_mem ((mem_normalizer_iff.mp hqL g).mp hg) (inv_mem hg)
       have h2 : q * g * q⁻¹ * g⁻¹ ∈ oTwo H := by
@@ -116,7 +103,7 @@ theorem false_of_isL24 {𝒦 : HostClass} {S : Type u} [Group S] [Finite S] (hTh
         exact mul_mem hq this
       refine le_oTwoSub (N := L ⊓ oTwo H) inf_le_left ?_
         ((Stell.oTwo_isPGroup H).to_le inf_le_right) (mem_inf.mpr ⟨h1, h2⟩)
-      exact le_normalizer_of_forall_conj_mem (fun g' hg' x hx =>
+      exact HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun g' hg' x hx =>
         mem_inf.mpr ⟨mul_mem (mul_mem hg' (mem_inf.mp hx).1) (inv_mem hg'),
           (inferInstance : (oTwo H).Normal).conj_mem _ (mem_inf.mp hx).2 g'⟩)
     · intro hA
@@ -190,24 +177,24 @@ theorem false_of_isL24 {𝒦 : HostClass} {S : Type u} [Group S] [Finite S] (hTh
           (U.map ι ⊔ ⁅V₀, pResidual 2 K⁆).comap (MulAut.conj r).toMonoidHom := by
         intro r hr
         refine sup_le (fun t ht => ?_) (fun x hx =>
-          mem_sup_right ((inferInstance : (⁅V₀, pResidual 2 K⁆).Normal).conj_mem x hx r))
+          Subgroup.mem_sup_right ((inferInstance : (⁅V₀, pResidual 2 K⁆).Normal).conj_mem x hx r))
         change r * t * r⁻¹ ∈ U.map ι ⊔ ⁅V₀, pResidual 2 K⁆
         have hc : r * t * r⁻¹ * t⁻¹ ∈ ⁅V₀, pResidual 2 K⁆ := by
           rw [commutator_comm]
           exact commutator_mem_commutator hr (subset_normalClosure ht)
         rw [show r * t * r⁻¹ = (r * t * r⁻¹ * t⁻¹) * t by group]
-        exact mul_mem (mem_sup_right hc) (mem_sup_left ht)
+        exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left ht)
       have hnorm : (U.map ι ⊔ ⁅V₀, pResidual 2 K⁆).Normal := by
         rw [← normalizer_eq_top_iff, eq_top_iff, ← range_sup_pResidual_eq_top hι.admissible.sylow]
-        refine sup_le (fun g hg => mem_normalizer_sup_of_mem (range_le_normalizer_map ι hUn hg)
-          ?_) (fun r hr => mem_normalizer_of_conj (fun x hx => hR r hr hx) (fun x hx => ?_))
+        refine sup_le (fun g hg => mem_normalizer_sup' (range_le_normalizer_map ι hUn hg)
+          ?_) (fun r hr => mem_normalizer_of_both (fun x hx => hR r hr hx) (fun x hx => ?_))
         · rw [normalizer_eq_top_iff.mpr inferInstance]
           exact mem_top g
         · have := hR r⁻¹ (inv_mem hr) hx
           change r⁻¹ * x * r⁻¹⁻¹ ∈ U.map ι ⊔ ⁅V₀, pResidual 2 K⁆ at this
           rwa [inv_inv] at this
       calc V₀ ≤ U.map ι ⊔ ⁅V₀, pResidual 2 K⁆ :=
-            normalClosure_le_normal (fun x hx => mem_sup_left hx)
+            normalClosure_le_normal (fun x hx => Subgroup.mem_sup_left hx)
         _ ≤ ⁅V₀, pResidual 2 K⁆ ⊔ img θ (LCfg.A Wh P) :=
           sup_le (hUA.trans le_sup_right) le_sup_left
     have hV₀X : ¬ V₀ ≤ img θ X := by
@@ -241,7 +228,7 @@ theorem false_of_isL24 {𝒦 : HostClass} {S : Type u} [Group S] [Finite S] (hTh
   have hall := stellW_induction (𝒦 := 𝒦) (S := S)
     (fun U => U.Normal ∧ ∀ φ : ↥Pd →* S, IsF1Fusion 𝒦 Pd φ →
       U ≤ (XS.subgroupOf Pd).map φ)
-    ⟨normal_omegaOneCenterOf' ⊤, hbase⟩ hstep
+    ⟨PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_normal ⊤, hbase⟩ hstep
   have hWX : W ≤ XS := by
     intro w hw
     obtain ⟨p, hp, rfl⟩ := hall.2 Pd.subtype .refl hw

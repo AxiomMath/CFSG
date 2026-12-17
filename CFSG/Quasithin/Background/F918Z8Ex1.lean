@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F918Z8d
 import CFSG.Quasithin.Background.B4L3Fin
 import CFSG.Quasithin.EmptyFaithful.S146F3
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -50,7 +51,7 @@ theorem d321g_perfect_le {G : Type*} [Group G] {L C : Subgroup G} (hperf : ⁅L,
     obtain ⟨k₁, hk₁⟩ := hall l₁ hl₁
     obtain ⟨k₂, hk₂⟩ := hall l₂ hl₂
     have e : ⁅l₁, l₂⁆ = ⁅l₁ * c ^ k₁, l₂ * c ^ k₂⁆ :=
-      (B5.comm_mul_central (hcom l₂ hl₂ k₁) (Commute.zpow_zpow_self c k₁ k₂).eq
+      (commutatorElement_mul_mul_eq (hcom l₂ hl₂ k₁) (Commute.zpow_zpow_self c k₁ k₂).eq
         (hcom l₁ hl₁ k₂)).symm
     rw [e, commutatorElement_def]
     exact C.mul_mem (C.mul_mem (C.mul_mem hk₁ hk₂) (C.inv_mem hk₁)) (C.inv_mem hk₂)
@@ -99,7 +100,7 @@ theorem d321g_commutator_eq_of_isPSL {Ω : Type} [Group Ω] {L : Subgroup Ω}
     (hL : IsPSL 3 2 1 ↥L) : ⁅L, L⁆ = L := by
   obtain ⟨e⟩ := nonempty_mulEquiv_slThree_of_isPSL hL
   have h1 : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have h2 : Group.IsPerfect ↥L :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   exact Subgroup.isPerfect_iff.mp h2

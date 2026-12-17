@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowCard
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowsS
 public import CFSG.RankThree.PartTwo.Sec8.Hering418L2
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432L2Outer
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
 
 public section
 
@@ -28,7 +29,7 @@ theorem noCfgS429_projSL_two
   by_cases h4 : 4 ≤ Nat.card F ∧ ringChar F ≠ 3
   · exact noCfgS429_of_autNoE27 ((autNoE27_psl2 h4.2 h4.1).of_mulEquiv e')
   · apply noCfgS429_of_card_lt
-    have hc := RonanK432.card_psl2_mul_gcd F
+    have hc := Item434RowsProof.SeitzL2.card_psl2_mul_gcd F
     rw [← Nat.card_congr e'.toEquiv] at hc
     have hF : Nat.card F ≤ 9 := by
       rcases h with h | h

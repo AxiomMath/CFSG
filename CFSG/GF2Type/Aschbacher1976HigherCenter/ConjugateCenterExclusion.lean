@@ -25,25 +25,25 @@ theorem commute_conj_of_conjugate_le_local
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) h.three_le
   have hQ2 : IsPGroup 2 Q := by
     rw [h.core_eq]
-    exact CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 M
+    exact LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 M
   have hMN : M ≤ normalizer (Q : Set G) := by
     rw [h.core_eq]
-    exact CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 M
+    exact LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 M
   have hB2 : IsPGroup 2 (conjugate (critCenter D) g) :=
     hY2.map (MulAut.conj g⁻¹).toMonoidHom
   have hS : IsPGroup 2 (conjugate (critCenter D) g ⊔ Q : Subgroup G) :=
     hB2.to_sup_of_normal_right' hQ2 (hgM.trans hMN)
   intro b hb x hx
   have hx' : conjugate (critCenter D) (g * x) ≤ conjugate (critCenter D) g ⊔ Q := by
-    rw [← conjugate_conjugate]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     intro y hy
-    rw [mem_conjugate_iff] at hy
+    rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hy
     have h1 : x * y * x⁻¹ ∈ conjugate (critCenter D) g := hy
     have h2 : y = x⁻¹ * (x * y * x⁻¹) * x := by group
     rw [h2]
-    exact mul_mem (mul_mem (inv_mem (mem_sup_right hx)) (mem_sup_left h1)) (mem_sup_right hx)
+    exact mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_right hx)) (Subgroup.mem_sup_left h1)) (Subgroup.mem_sup_right hx)
   have hmem : x⁻¹ * b * x ∈ conjugate (critCenter D) (g * x) := by
-    rw [← conjugate_conjugate, mem_conjugate_iff]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ComponentClassification.LiteratureLocal.mem_conjugate_iff']
     simpa [mul_assoc] using hb
   exact CFSG.GF2Type.Aschbacher1976Common.commute_of_conjugate_le hYcyc hY2 hY4 hTI hS
     (g := g) (h := g * x) le_sup_left hx' b hb _ hmem

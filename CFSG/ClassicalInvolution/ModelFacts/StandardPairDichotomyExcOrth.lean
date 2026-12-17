@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Main
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcSigns
 public import CFSG.ClassicalInvolution.Balance.BootstrapMember
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPair
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -95,14 +96,6 @@ section Fundamental
 
 variable {t : StatedLieTag} {n e : ℕ}
 
-theorem odd_natCard_galoisField_of_five_le (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) :
-    Odd (Nat.card (GaloisField p e)) := by
-  have hf : e ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p e hf]
-  exact (Fact.out : p.Prime).odd_of_ne_two hp2 |>.pow
-
 theorem mul_comm_of_orderOf_eq_two_of_mem_longestFundamental (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     (hfund : Generic.IsFundTag t) (hadm : StatedLieAdmissible t n p e) (hG2 : t ≠ .G2)
     (hD4 : t ≠ .trialityD4)
@@ -113,7 +106,7 @@ theorem mul_comm_of_orderOf_eq_two_of_mem_longestFundamental (hp2 : p ≠ 2) (hq
   obtain ⟨φ⟩ := nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 hfund hadm hG2 hD4
     (longestFundamental_subset t _ hR)
   intro r hr
-  have := mul_comm_of_orderOf_eq_two_of_equiv_sl2 (odd_natCard_galoisField_of_five_le hp2 hq) φ
+  have := mul_comm_of_orderOf_eq_two_of_equiv_sl2 (odd_card_gf hp2 hq) φ
     (c := ⟨c, hc⟩) ((Subgroup.orderOf_mk c hc).trans ho) ⟨r, hr⟩
   exact congrArg Subtype.val this
 
@@ -180,7 +173,7 @@ theorem orthBranch_of_frame (ψ : K →* G) (hker : ψ.ker ≤ Subgroup.center K
   rcases hco i₁ i₂ hy₂ hy₁ with heq | hcm
   · left
     have hmap : (conjSub g⁻¹ R₁).map ψ = (conjSub g⁻¹ R₂).map ψ := by rw [hi₁, hi₂, heq]
-    have hR := eq_of_map_eq_of_isPerfect ψ hker hP₁ hP₂ hmap
+    have hR := StandardType.TableCRes.tcPerfect_eq_of_map_eq ψ hker hP₁ hP₂ hmap
     ext x
     have hx : ∀ {R : Subgroup K}, x ∈ R ↔ g⁻¹ * x * g ∈ conjSub g⁻¹ R := fun {R} => by
       rw [hmem]; simp [mul_assoc]

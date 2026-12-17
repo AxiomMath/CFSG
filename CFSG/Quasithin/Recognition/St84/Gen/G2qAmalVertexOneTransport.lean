@@ -7,7 +7,8 @@ import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalBorel
 import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalGlue
 import CFSG.Quasithin.Recognition.St84.Gen.VertexIsoSylow
 import CFSG.Quasithin.Recognition.St84.SemidirectRec
-import CFSG.Quasithin.H13.J4Order
+import Certificates.Certificate7014
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 

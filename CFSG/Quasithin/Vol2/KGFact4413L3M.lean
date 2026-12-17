@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFact4413L3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -164,7 +166,7 @@ theorem relIndex_dL3_sup_zpowers [Finite F] :
       Subgroup.normalizer ((dL3 F : Subgroup (projectiveSL 3 F)) : Set (projectiveSL 3 F)) := by
     rw [Subgroup.zpowers_le]
     exact A4.mem_normalizer_of_conj_mem fun d hd => cyc3L3_conj_mem_dL3 hd
-  rw [sup_comm, A4.relIndex_sup_eq_of_le_normalizer' hN]
+  rw [sup_comm, relIndex_sup_of_le_normalizer_ctl hN]
   have h1 : (dL3 F).relIndex (Subgroup.zpowers (cyc3L3 F)) ∣ 3 := by
     have := Subgroup.relIndex_dvd_card (dL3 F) (Subgroup.zpowers (cyc3L3 F))
     rwa [Nat.card_zpowers, orderOf_cyc3L3] at this
@@ -283,7 +285,7 @@ theorem not_three_dvd_index_dL3_sup (h3 : 3 ∣ Nat.card F - 1) :
     le_antisymm projUpperTriangular_le (sup_le hDB
       (Subgroup.map_mono (unitriangular_le_upperTriangular 3 F)))
   have hcardB : Nat.card (projUpperTriangular 3 F) = Nat.card (dL3 F) * q ^ 3 := by
-    have h := E2.BorelLift.card_sup_mul_card_inf (dL3_le_normalizer (F := F))
+    have h := nfCard_sup_mul_card_inf (dL3_le_normalizer (F := F))
     rw [dL3_inf, Subgroup.card_bot, mul_one, card_projUnitriangular] at h
     rw [hB, h]
   have hrel : (dL3 F).relIndex (projUpperTriangular 3 F) = q ^ 3 := by

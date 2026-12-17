@@ -14,6 +14,10 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.BlockRan
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -48,9 +52,9 @@ theorem not_threeASix_of_psl_three {Y : Type} [Group Y] [Finite Y] {L : Subgroup
   have hc : Nat.card (↥L ⧸ Subgroup.center ↥L) = ordA 2 (2 ^ f) := by
     rw [Nat.card_congr ι.toEquiv, card_projectiveSL_three hf]
   have h360 : Nat.card (↥L ⧸ Subgroup.center ↥L) = 360 := by
-    rw [Nat.card_congr eA.toEquiv, H13.card_alternatingGroup_fin 6 (by norm_num)]
+    rw [Nat.card_congr eA.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     decide
-  exact MS93.S32.ordA_two_ne_360 hf (hc.symm.trans h360)
+  exact MS93.ordA_two_ne_360 hf (hc.symm.trans h360)
 
 theorem citedBlockAutCenterFFSL3_holds
     (hGA : CFSG.Open.GriessAllModelsStatement) : CitedBlockAutCenterFFSL3 := by
@@ -71,7 +75,7 @@ theorem citedBlockAutCenterFFSL3_holds
     (blockPL M S L) hparab hcyc u hu hu3 huC hperfV hfix
   have h3A6 := not_threeASix_of_psl_three (by omega) ι
   have h3Z' : 3 ∣ Nat.card (Subgroup.center ↥(barM M L)) := by
-    rwa [CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.card_inf_centralizer_eq_card_center]
+    rwa [card_inf_centralizer_eq_card_center]
       at h3Z
   obtain ⟨f, hfev, hf2, ⟨e⟩⟩ := kFactFixCensusCenter_holds hGA _ (barM M L) (blockPL M S L) hparab
     hcyc h3Z' h3A6 u (Subgroup.mem_sup_left hu) hu3 huC hfix

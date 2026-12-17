@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Inputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -71,14 +72,6 @@ theorem foote5KnownGroups_of
   · exact hJ3 G hs h L hL
   · exact hMcL G hs h L hL
   · exact hLy G hs h L hL
-
-theorem even_card_alternatingGroup {m : ℕ} (hm : 4 ≤ m) :
-    Even (Nat.card (alternatingGroup (Fin m))) := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  obtain ⟨k, hk⟩ := Nat.factorial_dvd_factorial hm
-  rw [hk, show Nat.factorial 4 = 2 * 12 by rfl, mul_assoc, Nat.mul_div_cancel_left _ two_pos]
-  exact ⟨6 * k, by ring⟩
 
 theorem nonempty_quot_pPrimeCore_of_mulEquiv {L : Type*} [Group L] [Finite L] {m : ℕ}
     (hm : 5 ≤ m) (e : L ≃* alternatingGroup (Fin m)) :

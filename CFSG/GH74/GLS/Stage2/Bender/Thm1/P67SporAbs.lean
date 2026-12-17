@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,35 +13,6 @@ section Pair
 
 variable {N : Type*} [Group N]
 
-theorem pow_eq_one_of_mem_closure_pair {a b : N} {p : ℕ} (ha : a ^ p = 1) (hb : b ^ p = 1)
-    (hab : a * b = b * a) : ∀ x ∈ Subgroup.closure ({a, b} : Set N), x ^ p = 1 := by
-  have hS : ({a, b} : Set N) ⊆ (Subgroup.centralizer ({a, b} : Set N) : Set N) := by
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro h hh
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hh
-    rcases hx with rfl | rfl <;> rcases hh with rfl | rfl
-    · rfl
-    · exact hab.symm
-    · exact hab
-    · rfl
-  have hcl : Subgroup.closure ({a, b} : Set N) ≤ Subgroup.centralizer ({a, b} : Set N) :=
-    (Subgroup.closure_le _).2 hS
-  have hcomm : ∀ x ∈ Subgroup.closure ({a, b} : Set N), ∀ y ∈ Subgroup.closure ({a, b} : Set N),
-      x * y = y * x := by
-    intro x hx y hy
-    have hx' := Subgroup.closure_le_centralizer_centralizer ({a, b} : Set N) hx
-    exact (Subgroup.mem_centralizer_iff.1 hx' y (hcl hy)).symm
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl <;> assumption
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-    rw [(show Commute x y from hcomm x hx y hy).mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
-
 variable [Finite N]
 
 omit [Finite N] in
@@ -49,7 +21,7 @@ theorem isPGroup_closure_pair {a b : N} {p : ℕ} [Fact p.Prime] (ha : a ^ p = 1
   rw [IsPGroup.iff_orderOf]
   rintro ⟨x, hx⟩
   have hdvd : orderOf x ∣ p := orderOf_dvd_of_pow_eq_one
-    (pow_eq_one_of_mem_closure_pair ha hb hab x hx)
+    (pow_eq_one_of_closure_pair ha hb hab x hx)
   rw [Subgroup.orderOf_mk]
   rcases (Nat.dvd_prime (Fact.out : p.Prime)).1 hdvd with h | h
   · exact ⟨0, by simp [h]⟩

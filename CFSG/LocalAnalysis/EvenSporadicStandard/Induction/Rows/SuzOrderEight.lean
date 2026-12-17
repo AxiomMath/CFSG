@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SOInputs
-public import Certificates.Certificate27141
+import Certificates.Kernel.Co2Chain.Suz27141
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzOrderEightCheck
 
 public section
 
@@ -14,7 +15,7 @@ open Subgroup CFSG.Blueprint.NativeSporadic CFSG.Sporadic.SuzOddCore CFSG.Certif
 
 
 theorem exists_orderOf_eight_suzM : ∃ g : ↥suzM, orderOf g = 8 := by
-  have h := Certificates.certificate27141
+  have h := CertificateChecks.KernelCo2Chain.Suz27141.check
   simp only [suzOrderEightCheck, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨hl, h8⟩, h4⟩ := h
   have hR : Rep 1782 suzArrO8 (suzWord suzWordO8) := by

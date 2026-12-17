@@ -4,6 +4,9 @@ public import Certificates.Kernel.S63K.GChecks
 public import Certificates.Kernel.S63K.HBindGlue
 public import CFSG.Certificates.Kernel.S63K.LayRunSound
 public import CFSG.Certificates.Kernel.S63K.GeoTwinSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -14,16 +17,6 @@ namespace CertificateChecks.KernelS63.G4235
 
 open CFSG.D4Hex CFSG.KC.S63K CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch.M24 CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native CertificateChecks.KernelS63.HD CertificateChecks.KernelS63.GD
-
-theorem beqT {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem bAndT {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  rw [MatL.bAnd_eq, Bool.and_eq_true] at h
-  exact h
-
-theorem bltT {a b : ℕ} (h : Nat.blt a b = true) : a < b := by
-  rw [Nat.blt_eq] at h
-  exact h
 
 theorem pg_zero {D n i : ℕ} (hD : D < 2 ^ (12 * n)) (hi : n ≤ i) : pg 12 (mask 12) D i = 0 := by
   have hlt : D < 2 ^ (12 * i) :=
@@ -40,7 +33,7 @@ theorem bnd_parts : HD.LT < 2 ^ (12 * 7371) ∧ G 0 < 2 ^ (12 * 7371) ∧ G 2 < 
     G 3 < 2 ^ (12 * 3276) ∧ G 5 < 2 ^ (12 * 3276) ∧ G 6 < 2 ^ (12 * 3276) ∧
     G 7 < 2 ^ (12 * 12) ∧ ∀ j < 8, PA j < 2 ^ (12 * 819) := by
   have h := bnd
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, MatL.allN_iff] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, MatL.allN_iff] at h
   exact h
 
 theorem hP : ∀ i, lineTab[i]! = LTf i := by
@@ -97,20 +90,20 @@ theorem nb_eq : ∀ x < 3276, hexNbr lineTab (hexPtL lineTab) x = nb x :=
 
 theorem root_parts : tb 1 0 = 0 ∧ tb 4 0 = 819 := by
   have h := rootL
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   exact h
 
 theorem lay0_parts : (hexLayBFS lineTab (hexPtL lineTab) 0).1.size = 3276 ∧
     (∀ y < 3276, (hexLayBFS lineTab (hexPtL lineTab) 0).1[y]! = L0 y) ∧
     (hexLayBFS lineTab (hexPtL lineTab) 0).2.size = 3276 ∧
     ∀ y < 3276, (hexLayBFS lineTab (hexPtL lineTab) 0).2[y]! = R0 y :=
-  hexLayBFS_of_K root_parts.1 (lCons_of consL0) nb_eq (beqT runL0)
+  hexLayBFS_of_K root_parts.1 (lCons_of consL0) nb_eq (Nat.eq_of_beq_eq_true runL0)
 
 theorem lay1_parts : (hexLayBFS lineTab (hexPtL lineTab) 819).1.size = 3276 ∧
     (∀ y < 3276, (hexLayBFS lineTab (hexPtL lineTab) 819).1[y]! = L1 y) ∧
     (hexLayBFS lineTab (hexPtL lineTab) 819).2.size = 3276 ∧
     ∀ y < 3276, (hexLayBFS lineTab (hexPtL lineTab) 819).2[y]! = R1 y :=
-  hexLayBFS_of_K root_parts.2 (lCons_of consL1) nb_eq (beqT runL1)
+  hexLayBFS_of_K root_parts.2 (lCons_of consL1) nb_eq (Nat.eq_of_beq_eq_true runL1)
 
 theorem hY0 : ∀ y, (hexLayBFS lineTab (hexPtL lineTab) 0).1[y]! = L0 y := by
   intro y
@@ -156,7 +149,7 @@ theorem lay0_get : ∀ x < 819, lay0[x]! = L0 x := by
     rw [YC_eq]
   simp only [hexAtW, Nat.zero_mul, Nat.zero_add, Nat.add_zero]
   rw [e, byte_low lowY (by omega)]
-  exact beqT hy
+  exact Nat.eq_of_beq_eq_true hy
 
 theorem hG : ∀ j i, (permArrs[j]!)[i]! = gG j i := by
   intro j i
@@ -189,7 +182,7 @@ theorem evalArr_get : ∀ w : List ℕ, (∀ k ∈ w, k < 8) → ∀ x < 819,
     have hk := hw k List.mem_cons_self
     have e : hexEvalArr permArrs (k :: w) = compA 819 permArrs[k]! (hexEvalArr permArrs w) := rfl
     have e2 : ptW (k :: w) x = im k (ptW w x) := rfl
-    rw [e, compA_get' hx, h1, perm_get hk h2, e2]
+    rw [e, KernelSpor.OddCore.compA_get hx, h1, perm_get hk h2, e2]
     exact ⟨rfl, (pa_get hk h2).2⟩
 
 theorem hW {ws : List String} (hws : hexWordsOK 8 ws = true) :
@@ -237,18 +230,18 @@ theorem len_parts : hexHWords.length = 3 ∧ hexPWords.length = 72 ∧ hexNWords
 theorem oCons_of {N cnt : ℕ} {O Ps : ℕ → ℕ} (h : orbConsK N cnt O Ps = true) (hc : cnt ≤ N) :
     OCons O Ps N cnt := by
   unfold orbConsK at h
-  obtain ⟨ha, hb⟩ := bAndT h
+  obtain ⟨ha, hb⟩ := SporSch.Pf.band_t h
   rw [MatL.allN_iff] at ha hb
   refine ⟨hc, fun i hi => ?_, fun y hy => ?_⟩
-  · obtain ⟨h1, h2⟩ := bAndT (ha i hi)
-    exact ⟨bltT h1, beqT h2⟩
+  · obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (ha i hi)
+    exact ⟨CFSG.lt_of_blt h1, Nat.eq_of_beq_eq_true h2⟩
   · have h2 := hb y hy
     cases e : Nat.beq (Ps y) N with
-    | true => exact Or.inl (beqT e)
+    | true => exact Or.inl (Nat.eq_of_beq_eq_true e)
     | false =>
       rw [e] at h2
-      obtain ⟨h3, h4⟩ := bAndT h2
-      exact Or.inr ⟨bltT h3, beqT h4⟩
+      obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
+      exact Or.inr ⟨CFSG.lt_of_blt h3, Nat.eq_of_beq_eq_true h4⟩
 
 theorem keys_inj : ∀ a < 2457, ∀ b < 2457, keyF LTf a = keyF LTf b → a = b :=
   (bfsDistK_sound keyK).2
@@ -307,19 +300,19 @@ theorem bndO_parts : G 9 < 2 ^ (12 * 2457) ∧ G 10 < 2 ^ (12 * 2457) ∧ G 11 <
   exact h
 
 theorem root_o (t : ℕ) (ht : t < 4) : Pat t 0 = 0 ∧ Lat t 0 = 0 := by
-  have h := bAndT (MatL.allN_iff.1 rootO t ht)
-  exact ⟨beqT h.1, beqT h.2⟩
+  have h := SporSch.Pf.band_t (MatL.allN_iff.1 rootO t ht)
+  exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem root_o' : Ot 0 0 = 819 ∧ Ot 1 0 = hexB0 ∧ Ot 2 0 = hexY0 ∧ Ot 3 0 = hexM0 := by
   have h := rootO'
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   exact h
 
 theorem cons_o : orbConsK 3276 2457 (Ot 0) (Pst 0) = true ∧
     orbConsK 3276 512 (Ot 1) (Pst 1) = true ∧ orbConsK 3276 768 (Ot 2) (Pst 2) = true ∧
     orbConsK 3276 2048 (Ot 3) (Pst 3) = true := by
   have h := consO
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact h
 
 theorem t1 : hexPtsOK lineTab = true := by
@@ -335,7 +328,7 @@ theorem t3 : hexMeetOK lineTab (hexPtL lineTab) = true := by
   exact meetK
 
 theorem t4 : decide (lineTab[0]! = 0) = true := by
-  rw [hP, beqT pt0K]
+  rw [hP, Nat.eq_of_beq_eq_true pt0K]
   rfl
 
 theorem t7 : (allLt 819 fun x => lay0[x]! == (hexLayBFS lineTab (hexPtL lineTab) 0).1[x]!) =
@@ -355,19 +348,12 @@ theorem t9 : hexLayOK lineTab (hexPtL lineTab) 819 (hexLayBFS lineTab (hexPtL li
   rw [hexLayOK_eq hP hL hY1 hR1]
   exact layK1
 
-theorem toArray_get (l : List ℕ) (i : ℕ) : l.toArray[i]! = l.getD i 0 := by
-  by_cases hi : i < l.length
-  · rw [getElem!_pos _ i (by simpa using hi), List.getD_eq_getElem _ _ hi]
-    simp
-  · rw [getElem!_neg _ i (by simpa using hi), List.getD_eq_default _ _ (by omega)]
-    rfl
-
 theorem t10 : hexCycleOK lineTab (hexPtL lineTab) (hexMkCycle lineTab (hexPtL lineTab) 0) =
     true := by
   have hc : hexMkCycle lineTab (hexPtL lineTab) 0 = (cycF L0 R0 nb).toArray := by
     unfold hexMkCycle cycF nb
     simp only [hY0, hR0, hexNbr_eq hP hL]
-  rw [hc, hexCycleOK_eq hP hL (toArray_get _) (by simpa using beqT cycLen)]
+  rw [hc, hexCycleOK_eq hP hL (CFSG.arr_get _) (by simpa using Nat.eq_of_beq_eq_true cycLen)]
   exact cycK
 
 theorem t11 : hexLinesOK lineTab permArrs = true := by
@@ -375,7 +361,7 @@ theorem t11 : hexLinesOK lineTab permArrs = true := by
   simp only [permArrs_size]
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := orb_facts (k := 8) (t := 0) hG (by norm_num)
     (by norm_num) root_o'.1 (root_o 0 (by norm_num)).1 (root_o 0 (by norm_num)).2 cons_o.1
-    (beqT runO0) actO0 bndO_parts.1 bndO_parts.2.1 bndO_parts.2.2.1 bndO_parts.2.2.2.1
+    (Nat.eq_of_beq_eq_true runO0) actO0 bndO_parts.1 bndO_parts.2.1 bndO_parts.2.2.1 bndO_parts.2.2.2.1
   rw [orbOKR_eq h1 h2 h3 h4 h5 h6 h7]
   simp only [hactG]
   exact okO0
@@ -391,7 +377,7 @@ theorem t12 : hexPtLocalOK lineTab (hexPtL lineTab) permArrs
     (hexLayBFS lineTab (hexPtL lineTab) 0).1 hexB0 hexHWords hexPWords = true := by
   obtain ⟨o1, o2, o3, o4, o5, o6, o7⟩ := orb_facts (k := 3) (t := 1) (hW words_parts.1)
     (by norm_num) (by norm_num) root_o'.2.1 (root_o 1 (by norm_num)).1 (root_o 1 (by norm_num)).2
-    cons_o.2.1 (beqT runO1) actO1 bndO_parts.2.2.2.2.1 bndO_parts.2.2.2.2.2.1
+    cons_o.2.1 (Nat.eq_of_beq_eq_true runO1) actO1 bndO_parts.2.2.2.2.1 bndO_parts.2.2.2.2.2.1
     bndO_parts.2.2.2.2.2.2.1 bndO_parts.2.2.2.2.2.2.2.1
   obtain ⟨p1, p2, p3, p4, p5⟩ := ptLoc_parts
   unfold hexPtLocalOK
@@ -432,12 +418,12 @@ theorem t13 : hexLnLocalOK lineTab permArrs (hexLayBFS lineTab (hexPtL lineTab) 
     hexM0 hexNWords hexTWords = true := by
   obtain ⟨o1, o2, o3, o4, o5, o6, o7⟩ := orb_facts (k := 2) (t := 2) (hW words_parts.2.2.1)
     (by norm_num) (by norm_num) root_o'.2.2.1 (root_o 2 (by norm_num)).1
-    (root_o 2 (by norm_num)).2 cons_o.2.2.1 (beqT runO2) actO2 bndO_parts.2.2.2.2.2.2.2.2.1
+    (root_o 2 (by norm_num)).2 cons_o.2.2.1 (Nat.eq_of_beq_eq_true runO2) actO2 bndO_parts.2.2.2.2.2.2.2.2.1
     bndO_parts.2.2.2.2.2.2.2.2.2.1 bndO_parts.2.2.2.2.2.2.2.2.2.2.1
     bndO_parts.2.2.2.2.2.2.2.2.2.2.2.1
   obtain ⟨q1, q2, q3, q4, q5, q6, q7⟩ := orb_facts (k := 2) (t := 3) (hW words_parts.2.2.1)
     (by norm_num) (by norm_num) root_o'.2.2.2 (root_o 3 (by norm_num)).1
-    (root_o 3 (by norm_num)).2 cons_o.2.2.2 (beqT runO3) actO3
+    (root_o 3 (by norm_num)).2 cons_o.2.2.2 (Nat.eq_of_beq_eq_true runO3) actO3
     bndO_parts.2.2.2.2.2.2.2.2.2.2.2.2.1 bndO_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     bndO_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 bndO_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8⟩ := lnLoc_parts

@@ -12,17 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G}
 
-omit [Finite G] in
-theorem blockU_comm_blockU (hL : IsShort2 L) {a b : G} (ha : a ∈ blockU L) (hb : b ∈ blockU L) :
-    a * b = b * a :=
-  C1.blockU_comm hL a ha b (C1.blockU_le_blockQ hL hb)
-
-theorem conj_mem_blockU {ℓ u : G} (hℓ : ℓ ∈ L) (hu : u ∈ blockU L) : ℓ * u * ℓ⁻¹ ∈ blockU L :=
-  (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU L hℓ) u).mp hu
-
-theorem conj_mem_blockQ {ℓ n : G} (hℓ : ℓ ∈ L) (hn : n ∈ blockQ L) : ℓ * n * ℓ⁻¹ ∈ blockQ L :=
-  (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockQ L hℓ) n).mp hn
-
 theorem pCoreOf_comm_blockU (hcs : ConstrainedSetting G T M H S L) (hj : conjJoin S L = L)
     {q u : G} (hq : q ∈ pCoreOf 2 H) (hu : u ∈ blockU L) : q * u = u * q := by
   have hqH : q ∈ H ⊓ Subgroup.centralizer (blockU L : Set G) := by
@@ -34,7 +23,7 @@ theorem blockQ_comm_pCoreOf (hcs : ConstrainedSetting G T M H S L) (hj : conjJoi
     q * n = n * q := by
   have hL : IsShort2 L := C56.isShort hcs
   have hqC : ∀ u ∈ blockU L, q * u = u * q := fun u hu => pCoreOf_comm_blockU hcs hj hq hu
-  have hnL : n ∈ L := C1.blockQ_le L hn
+  have hnL : n ∈ L := Setup.Campbell.blockQ_le_self L hn
   set e : G := q * n * q⁻¹ * n⁻¹ with he
   have heU : e ∈ blockU L := C56.bb1 hcs q hq n hnL
   have hcent : ∀ ℓ ∈ L, ℓ * e * ℓ⁻¹ = e := by
@@ -91,7 +80,7 @@ theorem blockD_le_pCoreOf (hcs : ConstrainedSetting G T M H S L) (hj : conjJoin 
   have hdS : d ∈ S := hd.1
   have hdC : d ∈ Subgroup.centralizer (L : Set G) := by simpa [hj] using hd.2
   have hUL : (blockU L : Set G) ⊆ (L : Set G) := fun u hu =>
-    C1.blockQ_le L (C1.blockU_le_blockQ (C56.isShort hcs) hu)
+    Setup.Campbell.blockQ_le_self L (H13.Ch4.G2Ru.blockU_le_blockQ (C56.isShort hcs) hu)
   have hdH : d ∈ H ⊓ Subgroup.centralizer (blockU L : Set G) :=
     ⟨hcs.sylow.le hdS, Subgroup.centralizer_le hUL hdC⟩
   rw [C56.inf_centralizer_eq hcs hj] at hdH
@@ -143,7 +132,7 @@ theorem exists_split (hcs : ConstrainedSetting G T M H S L) (hj : conjJoin S L =
     have hαk : P.α k = 1 := Subtype.ext hk
     have hk' : k ∈ P.α.ker := hαk
     rw [P.hαk] at hk'
-    have hkQ : (k : G) ∈ blockQ L := (mem_pCore_iff_mem_blockQ k).1 hk'
+    have hkQ : (k : G) ∈ blockQ L := (ModA5.mem_pCore_iff_mem_blockQ' k).1 hk'
     have hcomm := blockQ_comm_pCoreOf hcs hj h5 hq hkQ
     have hc1 : cU k = 1 := by
       apply Subtype.ext

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10NormLbar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase4
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2NineteenCfg10Defs
 public import CFSG.ClassicalGroups.PCoreSection
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -13,25 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16c11_card_of_isElemAbelianOfRank {p n : ℕ} [Fact p.Prime] {X : Type*}
-    [Group X] (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  have h1 : Nat.card (Multiplicative (Fin n → ZMod p)) = Nat.card (Fin n → ZMod p) :=
-    Nat.card_congr Multiplicative.toAdd
-  rw [h1, Nat.card_fun]
-  simp
-
-private theorem s16c11_pow_of_isElemAbelianOfRank {p n : ℕ} {X : Type*} [Group X]
-    (h : IsElemAbelianOfRank p n X) (x : X) : x ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  apply e.injective
-  rw [map_pow, map_one]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  ext i
-  simp
 
 theorem s16c11_normalizer_le_of_case3 (D : Data G) (h61 : UC6.R6_1 D) (h1610 : R16_10_2 D)
     (h169 : R16_9 D) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}

@@ -17,13 +17,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem three_dvd_card_of_pRank_eq_one {L : Subgroup G} (h : CFSG.Open.pRank 3 L = 1) :
-    3 ∣ Nat.card L := by
-  obtain ⟨E, hEL, -, hE⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) L
-  rw [h, pow_one] at hE
-  rw [← hE]
-  exact Subgroup.card_dvd_of_le hEL
-
 theorem not_three_dvd_card_center {M L : Subgroup G} (hL : L ∈ calC M)
     (h : CFSG.Open.pRank 3 L = 1) : ¬ 3 ∣ Nat.card (center (Bar2 L)) := by
   have : Group.IsPerfect (Bar2 L) := ⟨hL.2.2.1⟩
@@ -54,7 +47,7 @@ theorem hyp81_of_three_rankOne {M L₁ L₂ L₃ : Subgroup G} (h₁ : L₁ ∈ 
     (fun L hL => P22fin3.mem_calC_of_le_normalizer (hS L hL).1 (hS L hL).2.1
       (sup_le (sup_le (hN (hS L hL).1 h₁) (hN (hS L hL).1 h₂)) (hN (hS L hL).1 h₃)))
     (fun L hL => not_three_dvd_card_center (hS L hL).1 (hS L hL).2.2)
-    (fun L hL => three_dvd_card_of_pRank_eq_one (hS L hL).2.2)
+    (fun L hL => PartTwo.s16h_three_dvd_card_of_pRank_eq_one (hS L hL).2.2)
   rw [Finset.card_eq_three.2 ⟨L₁, L₂, L₃, h12, h13, h23, rfl⟩] at h3
   exact ⟨PartTwo.isSubnormal_sup_sup h₁ h₂ h₃, PartTwo.commutator_sup_sup h₁ h₂ h₃, by omega,
     Or.inr ⟨L₁, L₂, L₃, h₁, h₂, h₃, r₁, r₂, r₃, hle₁, hle₂, hle₃,

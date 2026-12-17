@@ -251,3 +251,48 @@ theorem conjSubgroup_La_range (h2 : (2 : K) ≠ 0) (hgO : g ∈ TauCeti.Quadrati
 end Frame
 
 end CFSG.ClassicalInvolution.Models.OrthogonalPairs
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.Gaps
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open QuadraticMap
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
+open scoped MatrixGroups
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem frame_eigen_of_commute_La (h2 : (2 : K) ≠ 0)
+    (F : CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame Q) {g : V ≃ₗ[K] V}
+    (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hg2 : g * g = 1)
+    (hcomm : ∀ A : SL(2, K), g * F.La A = F.La A * g) :
+    (∀ x ∈ F.span, g x = x) ∨ (∀ x ∈ F.span, g x = -x) := by
+  have hg : g * F.La (-1) = F.La (-1) * g := hcomm (-1)
+  have hT : ∀ (A : SL(2, K)) (X : Matrix (Fin 2) (Fin 2) K),
+      F.transport g ((A : Matrix (Fin 2) (Fin 2) K) * X) =
+        (A : Matrix (Fin 2) (Fin 2) K) * F.transport g X := by
+    intro A X
+    rw [transport_apply, transport_apply, ← La_apply_incl, ← mul_apply_eq_comp, hcomm A,
+      mul_apply_eq_comp, coords_La]
+  have hT2 : ∀ X, F.transport g (F.transport g X) = X := by
+    intro X
+    have := LinearMap.congr_fun (transport_mul (F := F) (g := g) (h := g) h2 hg) X
+    rw [hg2, transport_one] at this
+    simpa using this.symm
+  have hdet : ∀ X, (F.transport g X).det = X.det := by
+    intro X
+    have := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
+      (transportEquiv_mem_orthogonalGroup h2 hgO hg) X
+    simpa [detQ_apply, transportEquiv_apply] using this
+  rcases eq_one_or_eq_neg_one_of_commute_left h2 hT hT2 hdet with h | h
+  · left
+    intro x hx
+    rw [mem_span_iff] at hx
+    rw [hx, ← incl_transport h2 hg, h]
+    rfl
+  · right
+    intro x hx
+    rw [mem_span_iff] at hx
+    rw [hx, ← incl_transport h2 hg, h]
+    simp
+
+end CFSG.ClassicalInvolution.RouteD.Gaps

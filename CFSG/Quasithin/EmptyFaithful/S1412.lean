@@ -17,12 +17,12 @@ omit [Finite G] in
 theorem normalizer_le_normalizer_of_characteristic_subgroupOf {S C : Subgroup G} (hCS : C ≤ S)
     (hchar : (C.subgroupOf S).Characteristic) :
     Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have h := normalizer_le_normalizer_map_of_characteristic (C.subgroupOf S)
+  have h := Holt.General.NoRelevant.normalizer_le_normalizer_map (C.subgroupOf S)
   rwa [Subgroup.map_subgroupOf_eq_of_le hCS] at h
 
 theorem le_sylow_of_isTwoReducedIn (T : Sylow 2 G) {M V : Subgroup G}
     (hTM : (T : Subgroup G) ≤ M) (hV : IsTwoReducedIn M V) : V ≤ T :=
-  (le_pCoreOf_of_le_normalizer 2 hV.1 hV.2.1 (isPGroup_of_isElemAbelian hV.2.2.1)).trans
+  (le_pCoreOf_of_le_normalizer 2 hV.1 hV.2.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV.2.2.1)).trans
     (pCoreOf_two_le_sylow M T hTM)
 
 theorem lemma_14_1_2_one (T : Sylow 2 G) {M V : Subgroup G} (hTM : (T : Subgroup G) ≤ M)
@@ -62,7 +62,7 @@ theorem lemma_14_1_2_two (hEven : quasithinEvenCharacteristic G) (T : Sylow 2 G)
   refine iSup_le fun C => iSup_le fun hCS => iSup_le fun hC1 => iSup_le fun hchar => ?_
   have hCp : IsPGroup 2 C := T.isPGroup.to_le (hCS.trans inf_le_left)
   obtain ⟨M'', hM'', hNM''⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (C : Set G)) ⟨C, hC1, hCp, rfl⟩
+    H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (C : Set G)) ⟨C, hC1, hCp, rfl⟩
   have hNS : M ⊓ Subgroup.normalizer (baum (T : Subgroup G) : Set G) ≤ M'' :=
     (inf_le_right.trans (normalizer_le_normalizer_of_characteristic_subgroupOf hCS hchar)).trans
       hNM''

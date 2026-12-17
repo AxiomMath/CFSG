@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.RouteD.TwinSmallLeafGeom
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -22,12 +23,6 @@ section Nodes
 
 variable {F : Type} [Field F] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {n : ℕ}
 
-private theorem spinAction_rankOne_vec0 (h0 : 0 < n - 1) {k : Fin (n - 1)} (hk : 1 ≤ k.val)
-    {r : spinGroup (quadMinus n F b c)} (hr : r ∈ rankOne (minusDatum n hirr).rootGroup k)
-    (u : Bool) :
-    spinAction (quadMinus n F b c) r (minusVec n ⟨0, h0⟩ u) = minusVec n ⟨0, h0⟩ u :=
-  CFSG.ClassicalInvolution.RouteD.Gaps.spinAction_rankOne_vec0 hirr h0 hk hr u
-
 end Nodes
 
 section Perfect
@@ -35,34 +30,11 @@ section Perfect
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
   {m : ℕ}
 
-private theorem rootSL2_conj_perfect (h4 : 4 ≤ Nat.card K) (F₀ : HypFrame Q m) (a b : ℕ)
-    (ha : a < m) (hb : b < m) (hab : a ≠ b) (s t : Bool) (x : spinGroup Q) :
-    ⁅(rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom,
-      (rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom⁆ =
-      (rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom := by
-  have : Group.IsPerfect SL(2, K) := CFSG.ClassicalInvolution.sl2_isPerfect h4
-  have h1 : ⁅rootSL2 F₀ a b ha hb hab s t, rootSL2 F₀ a b ha hb hab s t⁆ =
-      rootSL2 F₀ a b ha hb hab s t :=
-    Subgroup.isPerfect_iff.mp (Group.IsPerfect.range (f := F₀.longSL2 (i := ⟨a, ha⟩) (j := ⟨b, hb⟩)
-      (fun h => hab (congrArg Fin.val h)) s t))
-  rw [← Subgroup.map_commutator, h1]
-
 end Perfect
 
 section RankOnePerfect
 
 variable {F : Type} [Field F] [Finite F] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {n : ℕ}
-
-omit [Finite F] in
-private theorem comm_le_self (R : Subgroup (spinGroup (quadMinus n F b c))) : ⁅R, R⁆ ≤ R :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)
-
-private theorem rankOne_minusDatum_perfect' (h4 : 4 ≤ Nat.card F) (k : Fin (n - 1)) :
-    ⁅rankOne (minusDatum n hirr).rootGroup k, rankOne (minusDatum n hirr).rootGroup k⁆ =
-      rankOne (minusDatum n hirr).rootGroup k :=
-  CFSG.ClassicalInvolution.RouteD.Gaps.rankOne_minusDatum_perfect' hirr h4 k
 
 end RankOnePerfect
 
@@ -70,48 +42,11 @@ section EigChain
 
 variable {F : Type} [Field F] {n : ℕ}
 
-private theorem minusVec_ne_zero' (b c : F) (i : Fin (n - 1)) (u : Bool) :
-    minusVec n (K := F) i u ≠ 0 := by
-  intro h
-  have h1 := polar_minusVec_minusVec n b c i i u (!u)
-  rw [h] at h1
-  simp at h1
-
-private theorem EigAt.unique' (b c : F) {g : Vm n F ≃ₗ[F] Vm n F} {ε ε' : F} {a : ℕ}
-    (h : EigAt g ε a) (h' : EigAt g ε' a) : ε = ε' := by
-  obtain ⟨ha, hv⟩ := h
-  obtain ⟨_, hv'⟩ := h'
-  exact smul_left_injective F (minusVec_ne_zero' b c ⟨a, ha⟩ true)
-    ((hv true).symm.trans (hv' true))
-
-private theorem eigAt_chain (b c : F) {s : ℕ} (hs : 1 ≤ s) {g : Vm (s + 5) F ≃ₗ[F] Vm (s + 5) F}
-    (hchain : ∀ a, 1 ≤ a → a ≤ s → ∃ ε : F, (ε = 1 ∨ ε = -1) ∧ EigAt g ε a ∧ EigAt g ε (a + 1)) :
-    ∃ ε : F, ∀ a, 1 ≤ a → a ≤ s + 1 → EigAt g ε a :=
-  CFSG.ClassicalInvolution.RouteD.Gaps.eigAt_chain b c hs hchain
-
 end EigChain
 
 section Main
 
 variable {F : Type} [Field F] [Finite F] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
-
-omit [Finite F] in
-private theorem leaf_sign {V : Type} [AddCommGroup V] [Module F V] {g : V ≃ₗ[F] V}
-    {S : Submodule F V} (hS : (∀ v ∈ S, g v = v) ∨ (∀ v ∈ S, g v = -v)) {v : V} (hv : v ∈ S)
-    (hv0 : v ≠ 0) {ε : F} (hε : g v = ε • v) : ∀ u ∈ S, g u = ε • u := by
-  rcases hS with h | h
-  · have h1 : ε • v = v := by rw [← hε]; exact h v hv
-    have h2 : ε = 1 := by
-      have : (ε - 1) • v = 0 := by rw [sub_smul, h1, one_smul, sub_self]
-      exact sub_eq_zero.mp ((smul_eq_zero.mp this).resolve_right hv0)
-    intro u hu
-    rw [h u hu, h2, one_smul]
-  · have h1 : ε • v = -v := by rw [← hε]; exact h v hv
-    have h2 : ε = -1 := by
-      have : (ε + 1) • v = 0 := by rw [add_smul, h1, one_smul, neg_add_cancel]
-      exact eq_neg_of_add_eq_zero_left ((smul_eq_zero.mp this).resolve_right hv0)
-    intro u hu
-    rw [h u hu, h2, neg_one_smul]
 
 theorem minus_nodes_fixed_seven (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)
     (hker2 : (spinAction (quadMinus 7 F b c)).ker ≤
@@ -197,7 +132,7 @@ theorem minus_nodes_fixed_seven (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)
           ε • spinAction (quadMinus 7 F b c) x' (minusVec 7 ⟨b', hb'⟩ u) := by
     intro a b' ha hb' hab sg tg x' hfx
     exact eigen_of_commute_conj_rootSL2 h2 (minusHyp 7 b c) ha hb' hab sg tg x' hg₀O hg₀2
-      (T1 (rootSL2_conj_perfect h4 (minusHyp 7 b c) a b' ha hb' hab sg tg x') hfx)
+      (T1 (Gaps.rootSL2_conj_perfect h4 (minusHyp 7 b c) a b' ha hb' hab sg tg x') hfx)
   have toEig : ∀ {a b' : ℕ} {ha : a < 7 - 1} {hb' : b' < 7 - 1},
       (∃ ε : F, (ε = 1 ∨ ε = -1) ∧ ∀ u : Bool,
         g₀ (Xl (minusVec 7 ⟨a, ha⟩ u)) = ε • Xl (minusVec 7 ⟨a, ha⟩ u) ∧
@@ -282,7 +217,7 @@ theorem minus_nodes_fixed_seven (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)
       rwa [hεeq] at this
     · rw [map_sub, map_add, map_smul, hv4 true, hv4 false, hA2]
       module
-  have hperf0 := rootSL2_conj_perfect h4 (minusHyp 7 b c) 0 1 (by omega) (by omega)
+  have hperf0 := Gaps.rootSL2_conj_perfect h4 (minusHyp 7 b c) 0 1 (by omega) (by omega)
     (by omega) true false x
   have hnorm' : ∀ y ∈ rootSL2 (minusHyp 7 b c) 0 1 (by omega) (by omega) (by omega) true
       false,
@@ -325,15 +260,15 @@ theorem minus_nodes_fixed_seven (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)
   have hperfk : ⁅(rankOne (minusDatum 7 hirr).rootGroup k).map (MulAut.conj x).toMonoidHom,
       (rankOne (minusDatum 7 hirr).rootGroup k).map (MulAut.conj x).toMonoidHom⁆ =
       (rankOne (minusDatum 7 hirr).rootGroup k).map (MulAut.conj x).toMonoidHom := by
-    rw [← Subgroup.map_commutator, rankOne_minusDatum_perfect' hirr h4 k]
+    rw [← Subgroup.map_commutator, Gaps.rankOne_minusDatum_perfect' hirr h4 k]
   refine T2 hperfk (fun r' hr' => ?_) r hr
   obtain ⟨r0, hr0, rfl⟩ := hr'
   have hY0O : spinAction (quadMinus 7 F b c) r0 ∈
       TauCeti.QuadraticMap.orthogonalGroup (quadMinus 7 F b c) :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => map_spinAction _ r0 v
   have h0 : 0 < 7 - 1 := by omega
-  have hc := hcl _ hY0O (spinAction_rankOne_vec0 hirr h0 hk hr0 true)
-    (spinAction_rankOne_vec0 hirr h0 hk hr0 false)
+  have hc := hcl _ hY0O (Gaps.spinAction_rankOne_vec0 hirr h0 hk hr0 true)
+    (Gaps.spinAction_rankOne_vec0 hirr h0 hk hr0 false)
   have := comm_conj hc
   show g₀ * spinAction (quadMinus 7 F b c) (x * r0 * x⁻¹) =
     spinAction (quadMinus 7 F b c) (x * r0 * x⁻¹) * g₀

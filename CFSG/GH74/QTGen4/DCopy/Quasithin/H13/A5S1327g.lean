@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A5S1327g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327dS331
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -102,7 +103,7 @@ theorem P_le_R1_of_dihedral_F4 (h331 : Stmt3_3_1_F4)
     rintro ⟨_, ⟨g, hg, rfl⟩⟩
     exact ⟨⟨g, hg⟩, rfl⟩
   intro x hx
-  have hxT : x ∈ T := pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTH) hx.1
+  have hxT : x ∈ T := F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTH) hx.1
   have hxH : x ∈ H := hTH hxT
 
   have hxO : (⟨x, hxH⟩ : ↥H) ∈ oTwoUpper (⊤ : Subgroup ↥H) := by

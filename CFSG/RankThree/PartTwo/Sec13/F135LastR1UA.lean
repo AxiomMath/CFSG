@@ -1,54 +1,15 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open Equiv Equiv.Perm Subgroup
-
-theorem u1_two_part {M : Type*} [Group M] [Finite M] (y : M) :
-    ∃ o : ℕ, Odd o ∧ ∃ e : ℕ, (y ^ o) ^ 2 ^ e = 1 := by
-  obtain ⟨e, o, ho, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  refine ⟨o, ho, e, ?_⟩
-  rw [← pow_mul, mul_comm, ← hn, pow_orderOf_eq_one]
-
-theorem u1_isPGroup_closure {B : Type*} [Group B] (S : Set B) (h2 : ∀ x ∈ S, x * x = 1)
-    (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) : IsPGroup 2 (Subgroup.closure S) := by
-  have hSC : S ⊆ (Subgroup.centralizer S : Set B) := by
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    exact fun h hh => hc h hh x hx
-  have hcl : Subgroup.closure S ≤ Subgroup.centralizer S := (Subgroup.closure_le _).mpr hSC
-  have hcomm : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-    intro x hx y hy
-    have hx' := Subgroup.closure_le_centralizer_centralizer S hx
-    rw [Subgroup.mem_centralizer_iff] at hx'
-    exact (hx' y (hcl hy)).symm
-  have hsq : ∀ x ∈ Subgroup.closure S, x * x = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => exact h2 x hx
-    | one => simp
-    | mul x y hx hy ihx ihy =>
-      have hyx : Commute y x := (hcomm x hx y hy).symm
-      calc (x * y) * (x * y) = (x * x) * (y * y) := hyx.mul_mul_mul_comm x y
-        _ = 1 := by rw [ihx, ihy, mul_one]
-    | inv x _ ih => rw [← mul_inv_rev, ih, inv_one]
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  have hg := hsq (g : B) g.2
-  simpa [pow_two] using hg
-
-theorem u1_eq_one_of_odd {N : Type*} [Group N] (R : Subgroup N) (hR : Odd (Nat.card R)) {g : N}
-    (hg : g ∈ R) (hg2 : ∃ k : ℕ, g ^ 2 ^ k = 1) : g = 1 := by
-  obtain ⟨k, hk⟩ := hg2
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card R) :=
-    Nat.Coprime.pow_left k ((Nat.prime_two.coprime_iff_not_dvd).mpr hR.not_two_dvd_nat)
-  have hdvd := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hk) (Subgroup.orderOf_dvd_natCard R hg)
-  rw [Nat.Coprime.gcd_eq_one hcop] at hdvd
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd)
 
 theorem u1_sylow_lift {A B : Type*} [Group A] [Group B] [Finite A] {p : ℕ} [Fact p.Prime]
     (f : A →* B) (E : Subgroup B) (hE : IsPGroup p E) (hEf : E ≤ f.range) :
@@ -187,7 +148,7 @@ theorem u1_O {M : Type*} [Group M] [Finite M] (φ : M →* Equiv.Perm (Fin 7)) (
   obtain ⟨T, hT, hTE⟩ := u1_sylow_lift φ
     (Subgroup.closure ({Equiv.swap (0 : Fin 7) 1, Equiv.swap (2 : Fin 7) 3,
       Equiv.swap (4 : Fin 7) 5} : Set (Equiv.Perm (Fin 7))))
-    (u1_isPGroup_closure _ u1a3_sq_mem u1a3_comm_mem) ((Subgroup.closure_le _).mpr hsub)
+    (isPGroup_two_closure_of_comm _ u1a3_sq_mem u1a3_comm_mem) ((Subgroup.closure_le _).mpr hsub)
   have hmem : ∀ x ∈ ({Equiv.swap (0 : Fin 7) 1, Equiv.swap (2 : Fin 7) 3,
       Equiv.swap (4 : Fin 7) 5} : Set (Equiv.Perm (Fin 7))), ∃ t ∈ T, φ t = x := by
     intro x hx
@@ -255,15 +216,6 @@ theorem u1_O {M : Type*} [Group M] [Finite M] (φ : M →* Equiv.Perm (Fin 7)) (
   · exact ⟨b * c, h, by simp only [map_mul, hfb, hfc]; decide⟩
   · exact ⟨a * b * c, h, by simp only [map_mul, hfa, hfb, hfc]; decide⟩
 
-theorem u1a4_pow_two_pow_eq_one {N : Type*} [Group N] (T : Subgroup N) (hT : IsPGroup 2 T)
-    {g : N} (hg : g ∈ T) : ∃ k : ℕ, g ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := IsPGroup.exists_pow_pow_eq_one hT ⟨g, hg⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem u1a4_eq_one_of_mem {N : Type*} [Group N] (R T : Subgroup N) (hR : Odd (Nat.card R))
-    (hT : IsPGroup 2 T) {g : N} (hgT : g ∈ T) (hgR : g ∈ R) : g = 1 :=
-  u1_eq_one_of_odd R hR hgR (u1a4_pow_two_pow_eq_one T hT hgT)
-
 theorem u1_lift {N : Type*} [Group N] [Finite N] (R : Subgroup N) [R.Normal]
     (hR : Odd (Nat.card R)) {a b : N ⧸ R} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) :
@@ -284,7 +236,7 @@ theorem u1_lift {N : Type*} [Group N] [Finite N] (R : Subgroup N) [R.Normal]
     · rw [h, h']; exact hab.symm
     · rw [h, h']
   have hE : IsPGroup 2 (Subgroup.closure ({a, b} : Set (N ⧸ R))) :=
-    u1_isPGroup_closure ({a, b} : Set (N ⧸ R)) h2 hc
+    isPGroup_two_closure_of_comm ({a, b} : Set (N ⧸ R)) h2 hc
   have hEf : Subgroup.closure ({a, b} : Set (N ⧸ R)) ≤ (QuotientGroup.mk' R).range := by
     intro g _
     exact MonoidHom.mem_range.mpr (QuotientGroup.mk'_surjective R g)
@@ -301,14 +253,14 @@ theorem u1_lift {N : Type*} [Group N] [Finite N] (R : Subgroup N) [R.Normal]
     have hmem : x * x ∈ R := by
       rw [QuotientGroup.mk'_apply] at himg
       exact (QuotientGroup.eq_one_iff _).mp himg
-    exact u1a4_eq_one_of_mem R T hR hT (T.mul_mem hxT hxT) hmem
+    exact OddStandard.Solomon75.eq_one_of_mem_of_mem_odd R T hR hT (T.mul_mem hxT hxT) hmem
   have hyy : y * y = 1 := by
     have himg : QuotientGroup.mk' R (y * y) = 1 := by
       rw [map_mul, hyb]; exact hb
     have hmem : y * y ∈ R := by
       rw [QuotientGroup.mk'_apply] at himg
       exact (QuotientGroup.eq_one_iff _).mp himg
-    exact u1a4_eq_one_of_mem R T hR hT (T.mul_mem hyT hyT) hmem
+    exact OddStandard.Solomon75.eq_one_of_mem_of_mem_odd R T hR hT (T.mul_mem hyT hyT) hmem
   have hcomm : x * y * x⁻¹ * y⁻¹ = 1 := by
     have himg : QuotientGroup.mk' R (x * y * x⁻¹ * y⁻¹) = 1 := by
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hxa, hyb, hab]
@@ -318,7 +270,7 @@ theorem u1_lift {N : Type*} [Group N] [Finite N] (R : Subgroup N) [R.Normal]
       exact (QuotientGroup.eq_one_iff _).mp himg
     have hTmem : x * y * x⁻¹ * y⁻¹ ∈ T :=
       T.mul_mem (T.mul_mem (T.mul_mem hxT hyT) (T.inv_mem hxT)) (T.inv_mem hyT)
-    exact u1a4_eq_one_of_mem R T hR hT hTmem hmem
+    exact OddStandard.Solomon75.eq_one_of_mem_of_mem_odd R T hR hT hTmem hmem
   refine ⟨x, y, hxx, hyy, ?_, hxa, hyb⟩
   calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
     _ = y * x := by rw [hcomm, one_mul]

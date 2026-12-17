@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.Nodes
 import CFSG.HardMathSupport.Cooperstein.Coordinator.Setting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -112,28 +113,6 @@ theorem card_commutator_zpowers_eq_two [Finite G] (V : Subgroup G) (s : G)
     exact fun h => hne h.symm
   omega
 
-theorem le_normalizer_inf_centralizer {W V : Subgroup G} (hW : W ≤ Subgroup.normalizer (V : Set G)) :
-    W ≤ Subgroup.normalizer ((W ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ W, ∀ x ∈ W ⊓ Subgroup.centralizer (V : Set G),
-      g * x * g⁻¹ ∈ W ⊓ Subgroup.centralizer (V : Set G) := by
-    intro g hg x hx
-    refine ⟨W.mul_mem (W.mul_mem hg hx.1) (W.inv_mem hg), Subgroup.mem_centralizer_iff.mpr ?_⟩
-    intro v hv
-    have hv' : g⁻¹ * v * g ∈ V := by
-      have := (Subgroup.mem_normalizer_iff.mp (hW (W.inv_mem hg)) v).mp hv
-      simpa using this
-    have h := Subgroup.mem_centralizer_iff.mp hx.2 _ hv'
-    calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
-      _ = _ := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hg x hx, fun hx => ?_⟩
-  have h := key g⁻¹ (W.inv_mem hg) _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at h
-
 end Aux
 
 section Main
@@ -148,11 +127,11 @@ theorem eightEightTransvection : EightEightTransvection := by
   have hAS : A ≤ S := hAmax.1
   have hA1 := Coordinator.not_le_centralizer_blockV_of_not_le hA hL hSL hAS hAQ
   have hV : IsElemAbelian 2 (blockV S L) :=
-    CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))
+    Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))
   have hVS := Coordinator.blockV_le hA hL hSL
   have hVN : L ⊔ S ≤ Subgroup.normalizer (blockV S L : Set G) :=
     AscTenThree.le_normalizer_omegaOneCenterOf_twoCore (L ⊔ S)
-  have hCn := le_normalizer_inf_centralizer hVN
+  have hCn := normalizer_inf_centralizer hVN
   have hsn := hCn (Subgroup.mem_sup_right hsS)
   have hdich : ∀ b ∈ S, b ∈ (L ⊔ S) ⊓ Subgroup.centralizer (blockV S L : Set G) ∨
       ∃ c ∈ (L ⊔ S) ⊓ Subgroup.centralizer (blockV S L : Set G), b = s * c :=

@@ -20,8 +20,6 @@ private theorem hermStd_basis_pair {i j : Fin 6} (hij : i ≠ j) (a : F4) :
   simp [hermStd_add_left, hermStd_add_right, hermStd_smul_left, hermStd_smul_right,
     hermStd_single_single, hij, Ne.symm hij]; ring
 
-private theorem one_add_one_F4 : (1 : F4) + 1 = 0 := by decide
-
 private theorem basis_pair_ne_zero {i j : Fin 6} (hij : i ≠ j) (a : F4) :
     Pi.single i 1 + a • Pi.single j 1 ≠ (0 : Fin 6 → F4) := fun h => by
   simpa [Pi.single_apply, hij] using congrFun h i
@@ -112,9 +110,9 @@ private theorem piGU_ker_matrix (g : GU0) (hg : piGU g = 1) :
       using congrArg (fun σ : Equiv.Perm (Fin 693) => σ p) hg
   refine matrix_eq_smul_one_of_pairs _ (fun i j hij => ?_) (fun i j hij => ?_)
   · exact mulVec_eq_smul_of_fix g hfix (basis_pair_ne_zero hij 1)
-      (by rw [hermStd_basis_pair hij 1, one_pow, one_add_one_F4])
+      (by rw [hermStd_basis_pair hij 1, one_pow, Quasithin.H13.Sec53L3.f4_one_add_one])
   · exact mulVec_eq_smul_of_fix g hfix (basis_pair_ne_zero hij F4.ω)
-      (by rw [hermStd_basis_pair hij F4.ω, (by decide : F4.ω ^ 3 = 1), one_add_one_F4])
+      (by rw [hermStd_basis_pair hij F4.ω, (by decide : F4.ω ^ 3 = 1), Quasithin.H13.Sec53L3.f4_one_add_one])
 
 private theorem card_piGU_ker_le : Nat.card piGU.ker ≤ 3 := by
   have hscal : ∀ g : GU0, piGU g = 1 → gU0Mat g = (gU0Mat g) 0 0 • 1 := by

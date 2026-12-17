@@ -30,13 +30,6 @@ theorem isSolvable_centralizer_of_stronglyClosed (hB1 : S19B.GoldschmidtB1Tmp) [
 
 end Goldschmidt
 
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hQ.2.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have : Group.IsPerfect Q := ⟨hQ.1⟩
-  exact Group.IsPerfect.not_isSolvable Q
-
 
 section Nonsolvable
 
@@ -64,11 +57,11 @@ theorem not_isSolvable_of_system (hM : Q3.M11Facts) [Subsingleton ι]
   · have he1 : e = 1 := by
       rcases he with he | ⟨-, he⟩ <;> omega
     subst he1
-    exact not_isSolvable_of_isQuasisimple
+    exact not_isSolvable_of_open_isQuasisimple
       (Q3.range_model3 ModelFacts.modelClauseZero hft hadm hc (D.hom i) (D.ker_le_center i)
         hψ1).1 hsolr
   · exact hTop (top_mem_of_sl23 D i hc)
-  · exact not_isSolvable_of_isQuasisimple (Q3.range_m11 hM hc (D.hom i) hψ1).1 hsolr
+  · exact not_isSolvable_of_open_isQuasisimple (Q3.range_m11 hM hc (D.hom i) hψ1).1 hsolr
 
 end Nonsolvable
 

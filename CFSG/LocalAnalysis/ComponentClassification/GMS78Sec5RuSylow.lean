@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSimAct
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNormA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Certificates.Kernel.GMS78RuSoundS
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,10 +16,6 @@ open CFSG.ComponentClassification.RankTwoStandard CFSG.BenderSuzuki.PFAppendixII
 open CFSG.GMS78Ru CFSG.GMS78RuSim
 
 namespace RuSimCode
-
-theorem linApply_linId (t : Fin 8) : linApply linId t = t := by
-  revert t
-  decide
 
 end RuSimCode
 
@@ -31,7 +31,7 @@ theorem card_T_eq
   have hN : T ⊓ centralizer (L : Set G) ≤ normalizer ((T ⊓ L : Subgroup G) : Set G) :=
     fun x hx => Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun t ht =>
       (mem_centralizer_iff.mp (mem_inf.mp hx).2 t (mem_inf.mp ht).2))
-  have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hN
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hN
   rw [hS.sec3.inf_eq_bot_of_odd hS.oddCenter, card_bot, mul_one, hT₁, h4] at h1
   rw [hS.eq_gmsW]
   rw [h1]
@@ -50,7 +50,7 @@ theorem inf_centralizer_eq_T
     rw [mem_centralizer_singleton_iff]
     have hW : t ∈ gmsW L T := by rw [← hS.eq_gmsW]; exact ht
     obtain ⟨-, -, -, hVC, -⟩ := hS.facts.vFacts hS.sec3 hS.foundation
-    exact (mem_centralizer_iff.mp (hVC (mem_sup_right he)) t hW)
+    exact (mem_centralizer_iff.mp (hVC (Subgroup.mem_sup_right he)) t hW)
   have hle : S ⊓ centralizer ({e} : Set G) ≤ normalizer (L : Set G) := by
     intro x hx
     have hx' := (mem_inf.mp hx).2
@@ -178,7 +178,7 @@ theorem IsAct.mul {g h : G} {r r' : Lin8} (hh : h ∈ normalizer (gmsA L T : Set
 omit [Finite G] in
 theorem isAct_one : IsAct L T v 1 linId := by
   intro b _ t hbt
-  rw [show (1 : G) * b * 1⁻¹ = b by group, hbt, RuSimCode.linApply_linId]
+  rw [show (1 : G) * b * 1⁻¹ = b by group, hbt, KC.GMS.Snd.linApply_id]
 
 omit [Finite G] in
 theorem IsAct.inv_mul_mem_centralizer (hC : RCoords L T R R₂ 1 v φ c e Λ) {g h : G} {r : Lin8}
@@ -254,7 +254,7 @@ theorem isSylowOf_top_of_isSylowOf_normalizer
   have hTE : ∀ t ∈ T, ∀ e ∈ T ⊓ centralizer (L : Set G), t * e = e * t := by
     intro t ht e he
     have hW : t ∈ gmsW L T := by rw [← hS.eq_gmsW]; exact ht
-    exact mem_centralizer_iff.mp (hVC (mem_sup_right he)) t hW
+    exact mem_centralizer_iff.mp (hVC (Subgroup.mem_sup_right he)) t hW
   set C := rightConjugate T x⁻¹ with hCdef
   have hmemC : ∀ z, z ∈ C ↔ x⁻¹ * z * x ∈ T := fun z => by
     rw [hCdef, mem_rightConjugate_iff, inv_inv]
@@ -284,7 +284,7 @@ theorem isSylowOf_top_of_isSylowOf_normalizer
       exact (mem_inf.mp h1).1
     obtain ⟨X, hX⟩ := hS.exists_isX h34
     have hxA : x ∈ normalizer (gmsA L T : Set G) := by
-      refine mem_normalizer_of_conj_mem_of_finite fun a ha => ?_
+      refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
       obtain ⟨t, ht, rfl⟩ := exists_sq_eq hS ha
       have h1 := hS.sq_mem_gmsA_of_mem_R h34 hX (hxT t (mem_inf.mp ht).1)
       have h2 : (x * t * x⁻¹) ^ 2 = x * t ^ 2 * x⁻¹ := by
@@ -294,7 +294,7 @@ theorem isSylowOf_top_of_isSylowOf_normalizer
     rw [normalizer_gmsA_eq hS h34 hR₂ h4 hCV hCe hCL hNS] at hxA
     exact hxR hxA
   push Not at hA
-  obtain ⟨u, hu, w, hw, hu1, hw1, huw⟩ := exists_two_ne_one_of_four_le h4.ge
+  obtain ⟨u, hu, w, hw, hu1, hw1, huw⟩ := exists_ne_one_ne_of_four_le h4.ge
   have hsq : ∀ s ∈ T ⊓ centralizer (L : Set G), s * s = 1 := fun s hs => by
     rw [← sq]
     exact hT₀el.2 s hs

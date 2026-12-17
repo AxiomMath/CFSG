@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemL43Classify
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenM12
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -152,18 +153,9 @@ theorem mem_range_conj_of_fix (α : MulAut PSL43) (hα : ∀ f ∈ pZeroGrp.map 
     · exact h2
     · exact h3
 
-theorem card_map_of_injOn {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {H : Subgroup X}
-    (h : ∀ x ∈ H, ∀ y ∈ H, f x = f y → x = y) : Nat.card (H.map f) = Nat.card H := by
-  have hinj : Function.Injective (f.comp H.subtype) := fun a b hab =>
-    Subtype.ext (h a a.2 b b.2 hab)
-  have hmap : H.map f = (f.comp H.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hmap]
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
-
 theorem card_map_piL_of_le {H : Subgroup SL4} (hH : H ≤ unitriangular 4 (ZMod 3)) :
     Nat.card (H.map piL) = Nat.card H :=
-  card_map_of_injOn piL fun _ hx _ hy hxy => proj_injOn_unitriangular 4 (hH hx) (hH hy) hxy
+  card_map_eq_of_injOn' piL fun _ hx _ hy hxy => proj_injOn_unitriangular 4 (hH hx) (hH hy) hxy
 
 theorem eq_bot_of_le_normalizer {W : Subgroup PSL43} (hW3 : ¬ 3 ∣ Nat.card W)
     (hN : pZeroGrp.map piL ≤ Subgroup.normalizer (W : Set PSL43)) : W = ⊥ := by

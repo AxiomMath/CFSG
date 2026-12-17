@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6CUniqAux1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6CUniqAux2
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6CUniqAux3
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,7 +30,7 @@ theorem uniqComp_of_B1max (hS : GLStanding G 4 3) {B : Subgroup G} (hB : IsBOneM
     exact this
   have hB3 : IsPGroup 3 B := fun g =>
     ⟨1, by rw [pow_one]; exact Subtype.ext (by simpa using hBel.2 g g.2)⟩
-  have hcommB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => elemAbelian_comm hBel ha hb
+  have hcommB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hBel ha hb
   have hxK : x ∉ K := by
     intro hxK
     have hx' : x ∈ GLAPPrimeCoreOf 3 K := by
@@ -62,7 +64,7 @@ theorem uniqComp_of_B1max (hS : GLStanding G 4 3) {B : Subgroup G} (hB : IsBOneM
   have hA3 : IsPGroup 3 A := hB3.to_le hAB
   have hAcomm : ∀ a ∈ A, ∀ g ∈ I, a * g * a⁻¹ * g⁻¹ ∈ GLAPPrimeCoreOf 3 I := by
     intro a ha g hg
-    obtain ⟨u, hu, f, hf, rfl⟩ := exists_mul_of_mem_sup hxF ha
+    obtain ⟨u, hu, f, hf, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hxF ha
     have hux : ∀ y ∈ Subgroup.centralizer ({x} : Set G), u * y * u⁻¹ = y := by
       obtain ⟨m, rfl⟩ := hu
       intro y hy
@@ -138,7 +140,7 @@ theorem uniqComp_of_B1max (hS : GLStanding G 4 3) {B : Subgroup G} (hB : IsBOneM
     simpa using hmem
   have h9A : 9 ∣ Nat.card A := hFcard ▸ Subgroup.card_dvd_of_le le_sup_right
   have hA81 : Nat.card A ∣ 81 := hBcard ▸ Subgroup.card_dvd_of_le hAB
-  have hgtA : 9 < Nat.card A := hFcard ▸ card_lt_of_lt' hFA
+  have hgtA : 9 < Nat.card A := hFcard ▸ SignalizerFunctor.Helpers.subgroup_card_strict_mono hFA
   have h27 : 27 ≤ Nat.card A := by
     rcases hdiv81 _ hA81 with h | h | h | h | h <;> omega
   have hE₁B : A ⊔ Subgroup.zpowers w ≤ B := sup_le hAB (Subgroup.zpowers_le.2 hwB)
@@ -147,7 +149,7 @@ theorem uniqComp_of_B1max (hS : GLStanding G 4 3) {B : Subgroup G} (hB : IsBOneM
     have : w ∈ A ⊔ Subgroup.zpowers w := Subgroup.mem_sup_right (Subgroup.mem_zpowers w)
     rwa [← h] at this
   have hE₁81 : Nat.card (A ⊔ Subgroup.zpowers w : Subgroup G) = 81 := by
-    have h1 := card_lt_of_lt' hAE
+    have h1 := SignalizerFunctor.Helpers.subgroup_card_strict_mono hAE
     have h2 : Nat.card (A ⊔ Subgroup.zpowers w : Subgroup G) ∣ 81 :=
       hBcard ▸ Subgroup.card_dvd_of_le hE₁B
     rcases hdiv81 _ h2 with h | h | h | h | h <;> omega
@@ -162,9 +164,9 @@ theorem uniqComp_of_B1max (hS : GLStanding G 4 3) {B : Subgroup G} (hB : IsBOneM
   have hSB : ∀ s ∈ S, ∀ b ∈ B, b * s = s * b := by
     intro s hs b hb
     rw [← hBE] at hb
-    obtain ⟨a, ha, u, hu, rfl⟩ := exists_mul_of_mem_sup hAcw hb
+    obtain ⟨a, ha, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAcw hb
     have h1 : a * s = s * a := Subgroup.mem_centralizer_iff.1 (hSH hs).2 a ha
-    have h2 : u * s = s * u := elemAbelian_comm hSel' (hwzS hu) hs
+    have h2 : u * s = s * u := StandardType.a8nr_comm_of_mem hSel' (hwzS hu) hs
     calc a * u * s = a * (u * s) := by group
       _ = a * (s * u) := by rw [h2]
       _ = (a * s) * u := by group
@@ -176,14 +178,14 @@ theorem uniqComp_of_B1max (hS : GLStanding G 4 3) {B : Subgroup G} (hB : IsBOneM
   have hnle : ¬ S ≤ Subgroup.zpowers w := fun h => by
     have := Subgroup.card_le_of_le h
     omega
-  obtain ⟨s, hsS, hsw⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨s, hsS, hsw⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hs3 : s ^ 3 = 1 := hSel'.2 s hsS
   have hsB : s ∈ B := by
     refine mem_of_pow_eq_one_of_isSCp hSC ?_ hs3
     rw [Subgroup.mem_centralizer_iff]
     exact fun b hb => hSB s hsS b hb
   rw [← hBE] at hsB
-  obtain ⟨a, ha, u, hu, hsau⟩ := exists_mul_of_mem_sup hAcw hsB
+  obtain ⟨a, ha, u, hu, hsau⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAcw hsB
   have haI : a ∈ I := by
     have h1 : a = s * u⁻¹ := by rw [hsau]; group
     rw [h1]

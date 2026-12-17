@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsOmMinus
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGSummand
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGMarking
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGMarkingOmega
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -55,7 +59,7 @@ theorem exists_kgPieces_frame {K V : Type} [Field K] [Finite K] [CharP K 2] [Add
   set BG := Φ σ φ (omFix Q P₁ P₂) with hBGdef
   set C₀ : Subgroup G := φ.range ⊓ Subgroup.centralizer {φ x} with hC₀def
   have hC₀map : C₀ = (centralizer {x}).map φ := by
-    rw [hC₀def, RCSTSp.range_inf_centralizer_of_injective hφ x]
+    rw [hC₀def, ggRCQL_range_inf_centralizer hφ x]
   have hX : C₀ = QG ⊔ AG ⊔ BG := by
     rw [hC₀map, centralizer_eq_comap hσ hσE x, hx, centralizer_inf_elementaryGroup_eq h₁₂]
     change Φ σ φ _ = _
@@ -99,7 +103,7 @@ theorem exists_kgPieces_frame {K V : Type} [Field K] [Finite K] [CharP K 2] [Add
       (disjoint_iff.mp (hdisj.mono_right le_sup_right)) hperfB hBqA hBm hE
   rcases card_eq_two_or_four_le K with hK | hK
   ·
-    obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+    obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
     have eS : ↥AG ≃* Equiv.Perm (Fin 3) := eA.trans e3
     have hSs : Group.IsSolvable ↥AG := by
       have : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
@@ -135,7 +139,7 @@ theorem exists_kgPieces_frame {K V : Type} [Field K] [Finite K] [CharP K 2] [Add
       (CFSG.SeitzReduction.LinearPilot.isQuasisimple_specialLinearGroup_of_le le_rfl (Or.inr hK))
     have hAZ : Subgroup.center ↥AG = ⊥ := by
       rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv eA.symm,
-        center_SL2_eq_bot_of_charTwo, Subgroup.map_bot]
+        ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]
     have hQA : QG ≤ ⁅QG ⊔ AG, QG ⊔ AG⁆ := by
       have h := Φ_mono (σ := σ) φ (rootRadical_le_commutator_leviFix h₁₂ h₁₃ h₂₃)
       rwa [Φ_commutator hσ φ (sup_le hRE hL₁E) (sup_le hRE hL₁E), Φ_sup hσ φ hRE hL₁E] at h

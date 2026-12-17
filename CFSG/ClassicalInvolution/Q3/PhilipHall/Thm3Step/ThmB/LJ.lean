@@ -3,6 +3,11 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf47WR1Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Iso
 public import CFSG.Sporadic.Schreier.J4SSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -29,45 +34,6 @@ local notation "ℤℤ" => (Subgroup.closure ({z, j} : Set G) : Subgroup G)
 
 section Basic
 
-theorem isSylow2In_self' {L : Subgroup G} (hL : IsPGroup 2 ↥L) : IsSylow2In L L :=
-  ⟨le_rfl, hL, fun _ hVL _ hLV => le_antisymm hVL hLV⟩
-
-private theorem mem_closure_pair_cases {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {x : G} (hx : x ∈ Subgroup.closure ({a, b} : Set G)) :
-    x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have hba : b * a = a * b := hab.symm
-  have ha' : ∀ w : G, a * (a * w) = w := fun w => by rw [← mul_assoc, ha, one_mul]
-  have hb' : ∀ w : G, b * (b * w) = w := fun w => by rw [← mul_assoc, hb, one_mul]
-  have hba' : ∀ w : G, b * (a * w) = a * (b * w) := fun w => by
-    rw [← mul_assoc, hba, mul_assoc]
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · right; left; exact hx
-    · right; right; left; exact Set.mem_singleton_iff.mp hx
-  | one => left; rfl
-  | mul x y _ _ h1 h2 =>
-    rcases h1 with h1 | h1 | h1 | h1 <;> rcases h2 with h2 | h2 | h2 | h2 <;> rw [h1, h2] <;>
-      simp only [mul_assoc, ha, hb, ha', hba, hba', one_mul, mul_one, true_or, or_true]
-  | inv x _ h =>
-    rcases h with h | h | h | h <;> rw [h]
-    · left; simp
-    · right; left; exact inv_eq_of_mul_eq_one_right ha
-    · right; right; left; exact inv_eq_of_mul_eq_one_right hb
-    · right; right; right
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb, hba]
-
-private theorem eq_one_or_eq_of_mem_zpowers {ρ x : G} (hρ : ρ * ρ = 1)
-    (hx : x ∈ Subgroup.zpowers ρ) : x = 1 ∨ x = ρ := by
-  have hS : Subgroup.zpowers ρ ≤ Subgroup.closure ({ρ, ρ} : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.subset_closure (by simp)
-  rcases mem_closure_pair_cases hρ hρ rfl (hS hx) with h | h | h | h
-  · exact Or.inl h
-  · exact Or.inr h
-  · exact Or.inr h
-  · exact Or.inl (h.trans hρ)
-
 variable [Finite G]
 
 private theorem sq_eq_of_quat {M : Subgroup G} (hM : Nonempty (↥M ≃* QuaternionGroup 2)) {m x : G}
@@ -88,19 +54,6 @@ private theorem sq_eq_of_quat {M : Subgroup G} (hM : Nonempty (↥M ≃* Quatern
     simp only [pow_succ, pow_zero, one_mul, mul_assoc]
   exact (hm.unique (x * x) (M.mul_mem hx hx) hsq).resolve_left hxx
 
-theorem mul_self_eq_involution_of_orderOf_four {M : Subgroup G} {m x : G}
-    (hm : IsUniqueInvolution M m) (hx : x ∈ M) (h4 : orderOf x = 4) : x * x = m := by
-  have hx4 : x ^ 4 = 1 := h4 ▸ pow_orderOf_eq_one x
-  have hxx : x * x ≠ 1 := by
-    intro h
-    have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-    rw [h4] at h2
-    norm_num at h2
-  have hsq : (x * x) * (x * x) = 1 := by
-    rw [← hx4]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  exact (hm.unique (x * x) (M.mul_mem hx hx) hsq).resolve_left hxx
-
 theorem card_of_mem_USet {Ω : Set (Subgroup G)} (hΩ : TypeRHyp Ω) {U : Subgroup G}
     (hU : U ∈ USet Ω) : Nat.card U = 4 := by
   obtain ⟨R, -, M, hM, hRM, -, -, hcard, -⟩ := Sec6Gen.exists_data_of_mem_USet hΩ.hyp hU
@@ -108,22 +61,6 @@ theorem card_of_mem_USet {Ω : Set (Subgroup G)} (hΩ : TypeRHyp Ω) {U : Subgro
   have h8 : Nat.card R = 8 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   omega
-
-private theorem card_le_two_mul_of_mem_or' {A C : Subgroup G} {a₀ : G}
-    (h : ∀ a ∈ A, a ∈ C ∨ a₀⁻¹ * a ∈ C) : Nat.card A ≤ 2 * Nat.card C := by
-  classical
-  let f : ↥A → Bool × ↥C := fun a =>
-    if ha : (a : G) ∈ C then (false, ⟨a, ha⟩) else (true, ⟨a₀⁻¹ * a, (h a a.2).resolve_left ha⟩)
-  have hf : Function.Injective f := by
-    intro a b hab
-    by_cases ha : (a : G) ∈ C <;> by_cases hb : (b : G) ∈ C <;>
-      simp only [f, ha, hb, dite_true, dite_false, Prod.mk.injEq, Subtype.mk.injEq,
-        Bool.false_eq_true, Bool.true_eq_false, false_and, true_and] at hab
-    · exact Subtype.ext hab
-    · exact Subtype.ext (mul_left_cancel hab)
-  calc Nat.card A ≤ Nat.card (Bool × ↥C) := Nat.card_le_card_of_injective f hf
-    _ = 2 * Nat.card C := by rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool),
-        Fintype.card_bool]
 
 theorem twinSet_conjSub {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) (g : G)
     (L : Subgroup G) : twinSet Ω (conjSub g L) = conjSub g '' twinSet Ω L := by
@@ -146,18 +83,6 @@ theorem twinSet_eq_twinSet_of_mem {Ω : Set (Subgroup G)} {B C : Subgroup G}
     exact ⟨hM, w, hwB, (hw'C.eq hwC) ▸ hw'M⟩
   · rintro ⟨hM, w', hw'B, hw'M⟩
     exact ⟨hM, w, hwC, (hw'B.eq hwB) ▸ hw'M⟩
-
-theorem aViol_symm' {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {K J : Subgroup G} {zK zJ : G}
-    (hK : K ∈ Ω) (hv : AViol Ω K J zK zJ) : AViol Ω J K zJ zK where
-  star := Q3.Q3T6.Mu.omegaStarNbr_symm hΩ hK hv.mem hv.star
-  not_nbr := fun hn => hv.not_nbr (Q3.Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΩ hv.mem hK hn)
-  hzK := hv.hzJ
-  hzJ := hv.hzK
-  no_conj := by
-    intro g hg hgJ
-    have hg' : g ∈ pairNormalizers K J zK zJ := Sec6Gen.pairNormalizers_comm K J zK zJ ▸ hg
-    exact hv.no_conj g⁻¹ ((pairNormalizers K J zK zJ).inv_mem hg')
-      (by rw [← hgJ, conjSub_inv_conjSub])
 
 end Basic
 
@@ -229,7 +154,7 @@ theorem X_isPGroup : IsPGroup 2 𝕏𝕏 := by
   have hB : IsPGroup 2 ↥(K ⊓ Subgroup.normalizer (J : Set G)) := d.twoK.to_le inf_le_left
   refine IsPGroup.to_sup_of_normal_right' hA hB ?_
   intro a ha
-  exact Sec6Gen.mem_normalizer_inf' ha.2
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ha.2
     (Subgroup.le_normalizer (Subgroup.le_normalizer ha.1))
 
 theorem X_eq : 𝕏𝕏 = 𝕌𝕍 := by
@@ -258,7 +183,7 @@ theorem v_sq : v * v = j :=
 theorem j_mem_KK' : j ∈ K ⊔ K' := d.v_sq ▸ d.vv
 
 theorem card_UV : Nat.card 𝕌𝕍 = 16 := by
-  have h := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer
+  have h := nfCard_sup_mul_card_inf
     (AscL62.le_normalizer_of_commutes d.tor.hcomm)
   rw [d.tor.U_inf_V, Subgroup.card_bot, mul_one, d.card_U, d.card_V] at h
   exact h
@@ -292,9 +217,9 @@ theorem exists_rho : ∃ ρ : G, ρ ∈ 𝕐𝕐 ∧ ρ ∈ Subgroup.normalizer 
   refine ⟨r * r', Subgroup.mul_mem _ (d.K_le_Y hr) (d.K'_le_Y hr'),
     Subgroup.mul_mem _ (d.tor.hRN hr) (d.tor.hR'N hr'), ?_, hinv, by rw [hYC, d.X_eq]⟩
   have hK8 : Nonempty (↥K ≃* QuaternionGroup 2) :=
-    d.typeR.sylow K d.tor.hK K (isSylow2In_self' d.twoK)
+    d.typeR.sylow K d.tor.hK K (Sec13.e15b_isSylow2In_self d.twoK)
   have hK'8 : Nonempty (↥K' ≃* QuaternionGroup 2) :=
-    d.typeR.sylow K' d.tor.hK' K' (isSylow2In_self' d.twoK')
+    d.typeR.sylow K' d.tor.hK' K' (Sec13.e15b_isSylow2In_self d.twoK')
   have hr1 : r ≠ 1 := fun h => hru (h ▸ Subgroup.one_mem _)
   have hrz : r ≠ z := fun h => hru (h ▸ d.tor.z_mem_U)
   have hr'1 : r' ≠ 1 := fun h => hr'j (h ▸ Subgroup.one_mem _)
@@ -319,8 +244,8 @@ theorem rho_spec : ∃ ρ : G, ρ ∈ 𝕐𝕐 ∧ ρ ∈ Subgroup.normalizer (�
     rw [← hYC]
     exact ⟨hcY, hcZ⟩
   obtain ⟨x, hx, b, hb, rfl⟩ :=
-    Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer (Subgroup.zpowers_le.mpr hρN) hc'
-  rcases eq_one_or_eq_of_mem_zpowers hρρ hb with rfl | rfl
+    Quasithin.SBd8.mem_sup_of_le_normalizer (Subgroup.zpowers_le.mpr hρN) hc'
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hρρ hb with rfl | rfl
   · exact absurd (by rw [mul_one]; exact hx) hc
   · exact ⟨x, hx, rfl⟩
 
@@ -363,7 +288,7 @@ theorem z_ne_one : z ≠ 1 := d.tor.hz.ne_one
 theorem j_ne_one : j ≠ 1 := d.tor.hj.ne_one
 
 theorem mem_Z_cases {x : G} (hx : x ∈ ℤℤ) : x = 1 ∨ x = z ∨ x = j ∨ x = z * j :=
-  mem_closure_pair_cases d.tor.hz.sq d.tor.hj.sq d.tor.zj_comm hx
+  mem_closure_pair_of_comm d.tor.hz.sq d.tor.hj.sq d.tor.zj_comm hx
 
 theorem zj_mem_Z : z * j ∈ ℤℤ :=
   Subgroup.mul_mem _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
@@ -415,7 +340,7 @@ theorem card_le_eight {B : Subgroup G} (hBY : B ≤ 𝕐𝕐)
     · exact Or.inl (hin b hb hbX)
     · exact Or.inr (hin _ (B.mul_mem (B.inv_mem hb₀) hb)
         (d.inv_mul_mem_of_not_mem (hBY hb₀) (hBZ hb₀) hb₀X (hBY hb) (hBZ hb) hbX))
-  have h1 := card_le_two_mul_of_mem_or' key
+  have h1 := TC.Thin.card_le_two_mul_of_mem_or key
   have h2 : Nat.card ↥(B ⊓ ℤℤ) ≤ Nat.card ℤℤ := Subgroup.card_le_of_le inf_le_right
   rw [d.card_Z] at h2
   omega

@@ -201,7 +201,7 @@ theorem stroth_3_6_of_3_5 (hc : Ctx M Q Z B)
   have hQle : Q ≤ conjSubgroup h (LB M Q B) ⊓ Subgroup.normalizer (LB M Q B : Set G) := by
     refine le_inf ((hc.conj_Q_eq hh).symm.le.trans (Subgroup.map_mono le_sup_left)) ?_
     exact fun y hy => Subgroup.le_normalizer (le_sup_left (a := Q) hy)
-  obtain ⟨x, hx, hxQ⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQle (Ne.symm hne))
+  obtain ⟨x, hx, hxQ⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hQle (Ne.symm hne))
   have hxLC : x ∈ LB M Q (conjSubgroup h B) := by rw [hc.LB_conj hh]; exact hx.1
   obtain ⟨s, hs, y, hy, rfl⟩ := hC.exists_mul_of_mem_LB hxLC
   have hsQ : s ∉ Q := fun h' => hxQ (Q.mul_mem h' hy)

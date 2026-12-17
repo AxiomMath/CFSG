@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF1Borel
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF2
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -17,26 +18,26 @@ noncomputable def sl4Lin (g : Matrix.SpecialLinearGroup (Fin (3 + 1)) (ZMod 2)) 
     (Matrix.toLin' ((g⁻¹ : Matrix.SpecialLinearGroup (Fin (3 + 1)) (ZMod 2)) :
       Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2)))
     (by
-      rw [← Matrix.toLin'_mul]
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul]
       have h : ((g : Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2)) *
           ((g⁻¹ : Matrix.SpecialLinearGroup (Fin (3 + 1)) (ZMod 2)) :
             Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2))) = 1 := by
         rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.mul_adjugate,
           Matrix.SpecialLinearGroup.det_coe, one_smul]
-      rw [h, Matrix.toLin'_one])
+      rw [h, Matrix.mulVecLin_one])
     (by
-      rw [← Matrix.toLin'_mul]
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul]
       have h : (((g⁻¹ : Matrix.SpecialLinearGroup (Fin (3 + 1)) (ZMod 2)) :
           Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2)) *
           (g : Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2))) = 1 := by
         rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_mul,
           Matrix.SpecialLinearGroup.det_coe, one_smul]
-      rw [h, Matrix.toLin'_one])
+      rw [h, Matrix.mulVecLin_one])
 
 theorem sl4Lin_apply (g : Matrix.SpecialLinearGroup (Fin (3 + 1)) (ZMod 2)) (x : V4) :
     sl4Lin g x = Matrix.mulVec (g : Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2)) x := by
   simp only [sl4Lin, LinearEquiv.coe_ofLinearMap]
-  exact Matrix.toLin'_apply _ _
+  exact Matrix.mulVecLin_apply _ _
 
 noncomputable def Psi0 : Matrix.SpecialLinearGroup (Fin (3 + 1)) (ZMod 2) →*
     (V4 ≃ₗ[ZMod 2] V4) where
@@ -77,7 +78,7 @@ theorem PsiE_injective {I : Type} [AddCommGroup I] [Module (ZMod 2) I] (e : V4 �
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact hx x
 
 theorem PsiE_surjective {I : Type} [AddCommGroup I] [Module (ZMod 2) I] (e : V4 ≃ₗ[ZMod 2] I) :
@@ -98,12 +99,12 @@ theorem PsiE_surjective {I : Type} [AddCommGroup I] [Module (ZMod 2) I] (e : V4 
   refine ⟨M, ?_⟩
   apply LinearEquiv.ext
   intro x
-  have hf : Matrix.toLin' (LinearMap.toMatrix' (f : V4 →ₗ[ZMod 2] V4)) =
-      (f : V4 →ₗ[ZMod 2] V4) := Matrix.toLin'_toMatrix' _
+  have hf : (LinearMap.toMatrix' (f : V4 →ₗ[ZMod 2] V4)).mulVecLin =
+      (f : V4 →ₗ[ZMod 2] V4) := LinearMap.mulVecLin_toMatrix' _
   have hsl : Matrix.mulVec (M : Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2)) (e.symm x) =
       f (e.symm x) := by
     show Matrix.mulVec (LinearMap.toMatrix' (f : V4 →ₗ[ZMod 2] V4)) (e.symm x) = f (e.symm x)
-    rw [← Matrix.toLin'_apply, hf]
+    rw [← Matrix.mulVecLin_apply, hf]
     rfl
   rw [PsiE_apply, hsl]
   simp [f]

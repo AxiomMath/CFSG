@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec15.HypR
 import CFSG.RankThree.PartTwo.Sec12.Item125Basic
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,18 +19,6 @@ open scoped commutatorElement
 section CentralProduct
 
 variable {X : Type*} [Group X]
-
-theorem commutator_eq_mul_of_commute {U V : Subgroup X} (hUV : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
-    {u u' v v' : X} (hu : u ∈ U) (hu' : u' ∈ U) (hv : v ∈ V) (hv' : v' ∈ V) :
-    u * v * (u' * v') * (u * v)⁻¹ * (u' * v')⁻¹ =
-      (u * u' * u⁻¹ * u'⁻¹) * (v * v' * v⁻¹ * v'⁻¹) := by
-  let φ : U × V →* X := MonoidHom.noncommCoprod U.subtype V.subtype fun a b => hUV a a.2 b b.2
-  have hφ : ∀ p : U × V, φ p = (p.1 : X) * p.2 := fun p => rfl
-  have h := map_commutatorElement φ ((⟨u, hu⟩ : U), (⟨v, hv⟩ : V))
-    ((⟨u', hu'⟩ : U), (⟨v', hv'⟩ : V))
-  simp only [commutatorElement_def, Prod.mk_mul_mk, Prod.inv_mk, hφ, Subgroup.coe_mul,
-    Subgroup.coe_inv] at h
-  rw [← h]
 
 end CentralProduct
 
@@ -93,7 +83,7 @@ theorem card_sup_eq_nine {X : Type} [Group X] [Finite X] {x y : X} (hx : orderOf
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
     rw [((Commute.zpow_left (hxy : Commute x y) k).symm).eq, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers x k
-  have h := Sec6.card_sup_mul_card_inf hN1
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN1
   have hbot : Subgroup.zpowers y ⊓ Subgroup.zpowers x = ⊥ := by
     rw [inf_comm]
     exact Sec12.inf_zpowers_eq_bot_of_not_mem hy hyx
@@ -114,7 +104,7 @@ theorem card_sup_sup_eq_27 {X : Type} [Group X] [Finite X] {x y w : X}
     rw [((Commute.zpow_left (hxy : Commute x y) k).symm).eq, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers x k
   have h9 : Nat.card (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup X) = 9 := by
-    have h := Sec6.card_sup_mul_card_inf hN1
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN1
     have hbot : Subgroup.zpowers y ⊓ Subgroup.zpowers x = ⊥ := by
       rw [inf_comm]
       exact Sec12.inf_zpowers_eq_bot_of_not_mem hy hyx
@@ -136,7 +126,7 @@ theorem card_sup_sup_eq_27 {X : Type} [Group X] [Finite X] {x y w : X}
       exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hg)).symm
     rw [hcomm g hg, mul_inv_cancel_right]
     exact hg
-  have h := Sec6.card_sup_mul_card_inf hN2
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN2
   have hbot : Subgroup.zpowers w ⊓ (Subgroup.zpowers x ⊔ Subgroup.zpowers y) = ⊥ := by
     rw [inf_comm]
     exact Sec12.inf_zpowers_eq_bot_of_not_mem hw hwxy
@@ -219,8 +209,8 @@ theorem exists_F_of_heis (hD : Sec13Data G A c L)
     (fun h => hua_z h) (fun h => hva_U (hzUa h))
   set Fb := Subgroup.zpowers z ⊔ Subgroup.zpowers ua ⊔ Subgroup.zpowers va with hFb
   have hFbe : CFSG.Assembly.IsElemAbelian 3 Fb := by
-    refine Sec15.isElemAbelian_sup_zpowers (Sec15.isElemAbelian_sup_zpowers
-      (isElemAbelian_zpowers hz3) hua3 fun e he => ?_) hva3 fun e he => ?_
+    refine LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers (LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hz3) hua3 fun e he => ?_) hva3 fun e he => ?_
     · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
       exact (Commute.zpow_left ((hzc ua).symm : Commute z ua) k).eq
     · have hle : Subgroup.zpowers z ⊔ Subgroup.zpowers ua ≤
@@ -238,7 +228,7 @@ theorem exists_F_of_heis (hD : Sec13Data G A c L)
   have hcu : ∀ x : lBarA c L A, x * ua * x⁻¹ * ua⁻¹ ∈ Subgroup.zpowers z := by
     intro x
     obtain ⟨ux, hux, vx, hvx, rfl⟩ := hdec x
-    have h := commutator_eq_mul_of_commute hUΛ hux hua hvx (Subgroup.one_mem Λ)
+    have h := commutator_prod hUΛ hux hua hvx (Subgroup.one_mem Λ)
     rw [mul_one, mul_one, inv_one, mul_one, mul_inv_cancel, mul_one] at h
     rw [h]
     exact hUU ux hux ua hua
@@ -246,8 +236,8 @@ theorem exists_F_of_heis (hD : Sec13Data G A c L)
       x * va * x⁻¹ * va⁻¹ ∈ Subgroup.zpowers z := by
     intro x hx
     obtain ⟨ux, hux, vx, hvx, rfl⟩ := hdec x
-    have h1 := commutator_eq_mul_of_commute hUΛ hux hua hvx hva
-    have h2 := commutator_eq_mul_of_commute hUΛ hux (Subgroup.one_mem U) hvx hva
+    have h1 := commutator_prod hUΛ hux hua hvx hva
+    have h2 := commutator_prod hUΛ hux (Subgroup.one_mem U) hvx hva
     simp only [one_mul, mul_one, inv_one, mul_inv_cancel] at h2
     rw [← habuv] at h1
     have hzAb : Subgroup.zpowers z ≤ Ab := Subgroup.zpowers_le.mpr ⟨⟨c, hD.mem_A⟩, rfl⟩
@@ -394,7 +384,7 @@ theorem exists_F_of_heis (hD : Sec13Data G A c L)
     rw [← card_map_eq_of_injOn _ hinjF, hF₁map, hFb',
       Subgroup.card_map_of_injective (lBarA c L A).subtype_injective, hF27]
   have hF₁e : CFSG.Assembly.IsElemAbelian 3 F₁ :=
-    isElemAbelian_of_injOn _ hinjF (by rw [hF₁map]; exact isElemAbelian_map hFbe _)
+    isElemAbelian_of_injOn _ hinjF (by rw [hF₁map]; exact Quasithin.H.ZTrans.isElemAbelian_map_hom hFbe _)
   have hAS : A.subgroupOf (Subgroup.normalizer (Subgroup.zpowers c : Set G)) ≤ S :=
     le_sup_left.trans hE₀S
   have hES : E.subgroupOf (Subgroup.normalizer (Subgroup.zpowers c : Set G)) ≤ S :=
@@ -406,7 +396,7 @@ theorem exists_F_of_heis (hD : Sec13Data G A c L)
     exact congrArg Subtype.val (hFbc x hx y hy)
   have habF' : ((ab : lBarA c L A) : HBar c) ∈ Fb' := ⟨ab, habF, rfl⟩
   refine ⟨F₁.map (Subgroup.normalizer (Subgroup.zpowers c : Set G)).subtype, le_inf ?_ ?_,
-    isElemAbelian_map hF₁e _, ?_, ?_, ?_, ?_, ?_⟩
+    Quasithin.H.ZTrans.isElemAbelian_map_hom hF₁e _, ?_, ?_, ?_, ?_, ?_⟩
   ·
     rintro _ ⟨f, hf, rfl⟩
     exact Subgroup.mem_subgroupOf.mp (hSM (hF₁S hf))
@@ -438,7 +428,7 @@ theorem exists_F_of_heis (hD : Sec13Data G A c L)
       rw [Subgroup.card_map_of_injective Subtype.coe_injective,
         ← card_map_eq_of_injOn _ (hinjF.mono inf_le_left), map_inf_comap_eq, hF₁map,
         inf_eq_right.mpr hTFb, hTcard]
-    refine not_isCyclic_of_nine_le (fun x hx => (isElemAbelian_map hF₁e _).2 x hx.1)
+    refine not_isCyclic_of_nine_le (fun x hx => (Quasithin.H.ZTrans.isElemAbelian_map_hom hF₁e _).2 x hx.1)
       (hFTcard ▸ Subgroup.card_le_of_le ?_)
     rintro _ ⟨f, ⟨hf, hfT⟩, rfl⟩
     refine ⟨⟨f, hf, rfl⟩, mem_thetaQuotCentralizer_of_mk_commute hD.mem_thetaComponentsAt
@@ -470,7 +460,7 @@ theorem exists_F_of_heis (hD : Sec13Data G A c L)
       rw [Subgroup.card_map_of_injective Subtype.coe_injective,
         ← card_map_eq_of_injOn _ (hinjF.mono inf_le_left), map_inf_comap_eq, hF₁map,
         inf_eq_right.mpr hTFb, hTcard]
-    refine not_isCyclic_of_nine_le (fun x hx => (isElemAbelian_map hF₁e _).2 x hx.1)
+    refine not_isCyclic_of_nine_le (fun x hx => (Quasithin.H.ZTrans.isElemAbelian_map_hom hF₁e _).2 x hx.1)
       (hFTcard ▸ Subgroup.card_le_of_le ?_)
     rintro _ ⟨f, ⟨hf, hfT⟩, rfl⟩
     refine ⟨⟨f, hf, rfl⟩, mem_of_mk_mem_lBar hD.mem_thetaComponentsAt (k := 1) ?_

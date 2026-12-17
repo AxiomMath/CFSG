@@ -5,6 +5,9 @@ import CFSG.GroupTheory.OrderBelowSixtySolvable
 import CFSG.CharacterTheory.Burnside
 import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusTop2
 import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusTop2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_4
 
 public section
 
@@ -16,57 +19,17 @@ open CFSG.LieType.BorelTits (orthGroup statedOmega_le_orthGroup)
 open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusCell
   (card_orthGroup_quadPlus_two)
 
-private theorem s16k_not_isSolvable_of_isQuasisimple {Q : Type} [Group Q]
-    (hq : CFSG.Open.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  intro hs
-  have := hs
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hq.2.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have h := Group.IsSolvable.commutator_lt_top_of_nontrivial Q
-  rw [hq.1] at h
-  exact lt_irrefl _ h
-
-private theorem s16k_card_GL_fin_le_six {K : Type} [Field K] [Fintype K]
-    (hK : Fintype.card K = 2) {d : ℕ} (hd : d ≤ 2) : Nat.card (GL (Fin d) K) < 60 := by
-  rw [Matrix.card_GL_field]
-  interval_cases d <;> simp_all
-
-private theorem s16k_card_GL_le_six {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    [Fintype K] (hK : Fintype.card K = 2) (hι : Fintype.card ι ≤ 2) :
-    Nat.card (GL ι K) < 60 := by
-  classical
-  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
-  have h := Nat.card_congr (Units.mapEquiv (Matrix.reindexRingEquiv K e).toMulEquiv).toEquiv
-  rw [h]
-  exact s16k_card_GL_fin_le_six hK hι
-
-private theorem s16k_isSolvable_GL_of_card_le_two {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (hι : Fintype.card ι ≤ 2) :
-    Group.IsSolvable (GL ι K) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  exact CFSG.GroupTheory.groups_order_below_sixty_solvable (s16k_card_GL_le_six hK' hι)
-
 private theorem s16k_isSolvable_subgroup_GL {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (hι : Fintype.card ι ≤ 2)
     (H : Subgroup (GL ι K)) : Group.IsSolvable ↥H :=
   haveI := s16k_isSolvable_GL_of_card_le_two hK hι
   Group.isSolvable_of_isSolvable_injective (f := H.subtype) H.subtype_injective
 
-private theorem s16k_isSolvable_statedProj {ι : Type} [Fintype ι] [DecidableEq ι]
+public theorem s16k_isSolvable_statedProj {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (hι : Fintype.card ι ≤ 2)
     (H : Subgroup (GL ι K)) : Group.IsSolvable (StatedProj H) :=
   haveI := s16k_isSolvable_subgroup_GL hK hι H
   Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective ((StatedScalars ι K).subgroupOf H))
-
-private theorem s16k_isSolvable_orthGroup_quadPlus_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : Group.IsSolvable ↥(orthGroup (StatedQuadPlus 2 K)) := by
-  have hcard : Nat.card ↥(orthGroup (StatedQuadPlus 2 K)) = 2 ^ 3 * 3 ^ 2 := by
-    rw [card_orthGroup_quadPlus_two, hK]
-    norm_num
-  have : Fintype ↥(orthGroup (StatedQuadPlus 2 K)) := Fintype.ofFinite _
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, hcard])
 
 private theorem s16k_isSolvable_statedOmega_quadPlus_two {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) : Group.IsSolvable ↥(StatedOmega (StatedQuadPlus 2 K)) :=
@@ -93,7 +56,7 @@ theorem s16k_three_le_of_isSLn {X : Type} [Group X] {n : ℕ} (hq : CFSG.Open.Is
     s16k_isSolvable_subgroup_GL hK (by simpa using hn) (StatedSL n K)
   have : Group.IsSolvable X :=
     Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  exact (s16k_not_isSolvable_of_isQuasisimple hq) inferInstance
+  exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
 
 theorem s16k_six_le_of_isSpn {X : Type} [Group X] {n : ℕ} (hq : CFSG.Open.IsQuasisimple X)
     (h : IsSpn X n 1) : 6 ≤ n := by
@@ -109,13 +72,13 @@ theorem s16k_six_le_of_isSpn {X : Type} [Group X] {n : ℕ} (hq : CFSG.Open.IsQu
         (by simp only [Fintype.card_sum, Fintype.card_fin]; norm_num) (StatedSp (0 / 2) K)
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16k_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Group.IsSolvable ↥(StatedSp (2 / 2) K) :=
       s16k_isSolvable_subgroup_GL hK
         (by simp only [Fintype.card_sum, Fintype.card_fin]; norm_num) (StatedSp (2 / 2) K)
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16k_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Fintype K := Fintype.ofFinite K
     have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
     obtain ⟨f⟩ :=
@@ -148,19 +111,19 @@ theorem s16k_six_le_of_isOmegaPlus {X : Type} [Group X] {n : ℕ}
         (StatedOmega (StatedQuadPlus (0 / 2) K))
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16k_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Group.IsSolvable (StatedProj (StatedOmega (StatedQuadPlus (2 / 2) K))) :=
       s16k_isSolvable_statedProj hK
         (by simp only [Fintype.card_sum, Fintype.card_fin]; norm_num)
         (StatedOmega (StatedQuadPlus (2 / 2) K))
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16k_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Group.IsSolvable (StatedProj (StatedOmega (StatedQuadPlus 2 K))) :=
       s16k_isSolvable_statedProj_statedOmega_quadPlus_two hK
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16k_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
 
 theorem s16k_four_le_of_isOmegaMinus {X : Type} [Group X] {n : ℕ}
     (hq : CFSG.Open.IsQuasisimple X) (h : IsOmegaMinus X n 1) : 4 ≤ n := by
@@ -178,7 +141,7 @@ theorem s16k_four_le_of_isOmegaMinus {X : Type} [Group X] {n : ℕ}
         (StatedOmega (StatedQuadMinus (0 / 2) K b c))
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16k_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Group.IsSolvable
         (StatedProj (StatedOmega (StatedQuadMinus (2 / 2) K b c))) :=
       s16k_isSolvable_statedProj hK
@@ -186,17 +149,6 @@ theorem s16k_four_le_of_isOmegaMinus {X : Type} [Group X] {n : ℕ}
         (StatedOmega (StatedQuadMinus (2 / 2) K b c))
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16k_not_isSolvable_of_isQuasisimple hq) inferInstance
-
-theorem s16k_five_le_of_isAlt {X : Type} [Group X] {n : ℕ} (hq : CFSG.Open.IsQuasisimple X)
-    (h : IsAlt X n) : 5 ≤ n := by
-  by_contra hlt
-  have hn : n ≤ 4 := by omega
-  obtain ⟨e⟩ := h
-  have : Group.IsSolvable (alternatingGroup (Fin n)) :=
-    alternatingGroup.isSolvable (by simpa using hn)
-  have : Group.IsSolvable X :=
-    Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  exact (s16k_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

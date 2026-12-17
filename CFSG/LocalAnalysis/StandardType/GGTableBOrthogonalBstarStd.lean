@@ -41,20 +41,20 @@ theorem mem_fixSub {S : ι → Prop} {x : GL ι K} :
 
 theorem commutator_diagGL_col {a : GL ι K} {δ : ι → Kˣ} {n : ι}
     (h : ∀ k, ((a⁻¹ : GL ι K) : Matrix ι ι K) k n ≠ 0 → δ k = δ n) (i' : ι) :
-    ((a * TauCeti.diagGL δ * a⁻¹ * (TauCeti.diagGL δ)⁻¹ : GL ι K) : Matrix ι ι K) i' n =
+    ((a * Matrix.GeneralLinearGroup.diagonal δ * a⁻¹ * (Matrix.GeneralLinearGroup.diagonal δ)⁻¹ : GL ι K) : Matrix ι ι K) i' n =
       (1 : Matrix ι ι K) i' n := by
-  have hcol : ∀ k, ((TauCeti.diagGL δ * (a⁻¹ * (TauCeti.diagGL δ)⁻¹) : GL ι K) : Matrix ι ι K) k n =
+  have hcol : ∀ k, ((Matrix.GeneralLinearGroup.diagonal δ * (a⁻¹ * (Matrix.GeneralLinearGroup.diagonal δ)⁻¹) : GL ι K) : Matrix ι ι K) k n =
       ((a⁻¹ : GL ι K) : Matrix ι ι K) k n := by
     intro k
-    rw [← map_inv, Units.val_mul, Units.val_mul, TauCeti.diagGL_coe, TauCeti.diagGL_coe,
+    rw [← map_inv, Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply,
       Matrix.diagonal_mul, Matrix.mul_diagonal]
     by_cases hk : ((a⁻¹ : GL ι K) : Matrix ι ι K) k n = 0
     · rw [hk]
       simp
     · rw [h k hk, Pi.inv_apply, mul_comm, mul_assoc, ← Units.val_mul, inv_mul_cancel,
         Units.val_one, mul_one]
-  have e : a * TauCeti.diagGL δ * a⁻¹ * (TauCeti.diagGL δ)⁻¹ =
-      a * (TauCeti.diagGL δ * (a⁻¹ * (TauCeti.diagGL δ)⁻¹)) := by group
+  have e : a * Matrix.GeneralLinearGroup.diagonal δ * a⁻¹ * (Matrix.GeneralLinearGroup.diagonal δ)⁻¹ =
+      a * (Matrix.GeneralLinearGroup.diagonal δ * (a⁻¹ * (Matrix.GeneralLinearGroup.diagonal δ)⁻¹)) := by group
   rw [e, Units.val_mul, Matrix.mul_apply]
   simp only [hcol]
   rw [← Matrix.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one]
@@ -158,14 +158,14 @@ theorem exists_invariant_twoSubgroup {QF : QuadraticForm K (ι → K)} {a0 b0 a1
     (h0 : IsHypCoord QF a0 b0) (h1 : IsHypCoord QF a1 b1) (ha01 : a0 ≠ a1) (hab : a0 ≠ b1)
     (hba : b0 ≠ a1) (hbb : b0 ≠ b1) {Ω : Subgroup (GL ι K)}
     (hΩO : Ω ≤ LargeEvenOrthGroup ⇑QF) {E : Subgroup Ω} {H : Set Ω} (hHE : H ⊆ E)
-    {ζ : Kˣ} (hζ2 : ζ * ζ ≠ 1) {δ₁ : ι → Kˣ} (hh₁ : ∃ h ∈ H, (h : GL ι K) = TauCeti.diagGL δ₁)
+    {ζ : Kˣ} (hζ2 : ζ * ζ ≠ 1) {δ₁ : ι → Kˣ} (hh₁ : ∃ h ∈ H, (h : GL ι K) = Matrix.GeneralLinearGroup.diagonal δ₁)
     (hδ₁a0 : δ₁ a0 = ζ) (hδ₁b1 : δ₁ b1 = ζ) (hδ₁b0 : δ₁ b0 = ζ⁻¹) (hδ₁a1 : δ₁ a1 = ζ⁻¹)
     (hδ₁o : ∀ j, j ≠ a0 → j ≠ b0 → j ≠ a1 → j ≠ b1 → δ₁ j ≠ ζ ∧ δ₁ j ≠ ζ⁻¹)
-    (hEdiag : ∀ e ∈ E, ∃ δ : ι → Kˣ, (e : GL ι K) = TauCeti.diagGL δ)
+    (hEdiag : ∀ e ∈ E, ∃ δ : ι → Kˣ, (e : GL ι K) = Matrix.GeneralLinearGroup.diagonal δ)
     (hsep : ∀ i, i ≠ a0 → i ≠ b0 → i ≠ a1 → i ≠ b1 → ∀ k,
-      (∀ h ∈ H, ∀ δ, (h : GL ι K) = TauCeti.diagGL δ → δ k = δ i) →
-      ∀ e ∈ E, ∀ δ, (e : GL ι K) = TauCeti.diagGL δ → δ k = δ i)
-    {δ₀ : ι → Kˣ} (ht₀ : ∃ t ∈ E, (t : GL ι K) = TauCeti.diagGL δ₀) (hδ₀a0 : δ₀ a0 = ζ)
+      (∀ h ∈ H, ∀ δ, (h : GL ι K) = Matrix.GeneralLinearGroup.diagonal δ → δ k = δ i) →
+      ∀ e ∈ E, ∀ δ, (e : GL ι K) = Matrix.GeneralLinearGroup.diagonal δ → δ k = δ i)
+    {δ₀ : ι → Kˣ} (ht₀ : ∃ t ∈ E, (t : GL ι K) = Matrix.GeneralLinearGroup.diagonal δ₀) (hδ₀a0 : δ₀ a0 = ζ)
     (hδ₀b1 : δ₀ b1 = 1) {Y : Subgroup Ω} (hY : BFam H E Y)
     (hYU : Y ≤ (fixSub fun i => i ≠ b0 ∧ i ≠ b1).comap Ω.subtype) (hY1 : Y ≠ ⊥)
     {p : ℕ} (hp : Odd p) (φ : MulAut Ω) (hφ : φ ^ p = 1) (hφE : ∀ e ∈ E, φ e = e) :
@@ -221,7 +221,7 @@ theorem exists_invariant_twoSubgroup {QF : QuadraticForm K (ι → K)} {a0 b0 a1
   obtain ⟨h₁, h₁H, hh₁δ⟩ := hh₁
   obtain ⟨t₀, ht₀E, ht₀δ⟩ := ht₀
   have hcomm_entry : ∀ (x : GL ι K) (δ : ι → Kˣ),
-      x * TauCeti.diagGL δ = TauCeti.diagGL δ * x →
+      x * Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal δ * x →
       ∀ i j, (x : Matrix ι ι K) i j ≠ 0 → δ i = δ j := by
     intro x δ hx i j hij
     by_contra hne
@@ -295,7 +295,7 @@ theorem exists_invariant_twoSubgroup {QF : QuadraticForm K (ι → K)} {a0 b0 a1
         rw [hδ₁a1] at this
         rcases hval' i this with h' | h' <;> contradiction
     have hnorm : ∀ x ∈ P.map Ω.subtype,
-        TauCeti.diagGL δ₀ * x * (TauCeti.diagGL δ₀)⁻¹ ∈ P.map Ω.subtype := by
+        Matrix.GeneralLinearGroup.diagonal δ₀ * x * (Matrix.GeneralLinearGroup.diagonal δ₀)⁻¹ ∈ P.map Ω.subtype := by
       rintro _ ⟨y, hy, rfl⟩
       refine ⟨t₀ * y * t₀⁻¹, hPn t₀ ht₀E y hy, ?_⟩
       simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, ht₀δ]

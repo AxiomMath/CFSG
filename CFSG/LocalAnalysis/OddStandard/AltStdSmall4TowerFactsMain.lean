@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerFactsIso
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerMainSteps
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerEmbedCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_5
 
 public section
 
@@ -42,7 +45,7 @@ theorem false_of_towerFacts {X : Type} [Group X] {n : ℕ} (hX : Nat.card X = 2 
   have hC2 : Nat.card (Φ.range ⊓ centralizer {t} : Subgroup G) = 2 ^ 8 := by
     have h2 : 2 * Nat.card (ι.range ⊓ centralizer {t} : Subgroup G) ≤
         Nat.card (Φ.range ⊓ centralizer {t} : Subgroup G) :=
-      two_mul_card_le (inf_le_inf_right (centralizer {t}) (range_le_cycHom hι hcN hc2))
+      card_ge_two_mul_of_lt (inf_le_inf_right (centralizer {t}) (range_le_cycHom hι hcN hc2))
       (mem_inf.2 ⟨mem_range_cycHom hι hcN hc2, mem_centralizer_singleton_iff.2 hct⟩)
       (fun h => hcK (mem_inf.1 h).1)
     have h1 : Nat.card (ι.range ⊓ centralizer {t} : Subgroup G) = 2 ^ 7 := by

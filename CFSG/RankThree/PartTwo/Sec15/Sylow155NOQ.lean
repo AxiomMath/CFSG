@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155NODeg
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155NONorm
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155TwinGrp
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6A6Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,44 +17,6 @@ open CFSG.RankThree.PartTwo
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem sup_le_normalizer_left {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = ⊥) :
-    J₁ ⊔ J₂ ≤ Subgroup.normalizer (J₁ : Set Q) := by
-  refine sup_le Subgroup.le_normalizer fun y hy => Subgroup.mem_normalizer_iff.mpr fun x => ?_
-  have hc : ∀ x ∈ J₁, y * x * y⁻¹ = x := fun x hx => by
-    rw [(Sec14.Item148PtRes.commute_of_commutator_eq_bot hJ hx hy).symm, mul_inv_cancel_right]
-  constructor
-  · intro hx
-    rw [hc x hx]
-    exact hx
-  · intro hx
-    have h := hc _ hx
-    have e : x = y * x * y⁻¹ := by
-      calc x = y⁻¹ * (y * x * y⁻¹) * y := by group
-        _ = y⁻¹ * (y * (y * x * y⁻¹) * y⁻¹) * y := by rw [h]
-        _ = y * x * y⁻¹ := by group
-    rw [e]
-    exact hx
-
-omit [Finite Q] in
-theorem card_map_conj (J : Subgroup Q) (d : Q) :
-    Nat.card (J.map (MulAut.conj d).toMonoidHom) = Nat.card J :=
-  Subgroup.card_map_of_injective (MulAut.conj d).injective
-
-omit [Finite Q] in
-theorem card_inf_centralizer (J : Subgroup Q) :
-    Nat.card ↥(J ⊓ Subgroup.centralizer (J : Set Q)) = Nat.card (Subgroup.center ↥J) := by
-  have h : J ⊓ Subgroup.centralizer (J : Set Q) = (Subgroup.center ↥J).map J.subtype := by
-    ext x
-    simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Subgroup.mem_map,
-      Subgroup.mem_center_iff, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨hx, hc⟩
-      exact ⟨⟨x, hx⟩, fun g => Subtype.ext (hc g g.2), rfl⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, fun g hg => congrArg Subtype.val (hy ⟨g, hg⟩)⟩
-  rw [h, Subgroup.card_map_of_injective J.subtype_injective]
-
 theorem map_conj_eq_or_eq {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = ⊥)
     (h3 : Nat.card ↥(J₁ ⊓ J₂) = 3) (hT₁ : Sec4.IsTripleCover ↥J₁ (alternatingGroup (Fin 6)))
     (hT₂ : Sec4.IsTripleCover ↥J₂ (alternatingGroup (Fin 6))) {d : Q}
@@ -59,7 +24,7 @@ theorem map_conj_eq_or_eq {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = ⊥)
     (hJJ : J ≤ J₁ ⊔ J₂) (hJn : J₁ ⊔ J₂ ≤ Subgroup.normalizer (J : Set Q))
     (hJc : Nat.card J = 1080) :
     J.map (MulAut.conj d).toMonoidHom = J₁ ∨ J.map (MulAut.conj d).toMonoidHom = J₂ := by
-  refine eq_or_eq_of_le_normalizer hJ h3 hT₁ hT₂ ?_ ?_ (by rw [card_map_conj, hJc])
+  refine eq_or_eq_of_le_normalizer hJ h3 hT₁ hT₂ ?_ ?_ (by rw [card_map_mulAutConj, hJc])
   · rintro _ ⟨x, hx, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hd x).mp (hJJ hx)
   · intro y hy
@@ -122,10 +87,10 @@ theorem exists_inner_of_elemAbelian {Γ : Type} [Group Γ] [Finite Γ] (π : Γ 
   have hinj : ∀ X Y : Subgroup Q, X.map (MulAut.conj d).toMonoidHom =
       Y.map (MulAut.conj d).toMonoidHom → X = Y := fun X Y h =>
     Subgroup.map_injective (MulAut.conj d).injective h
-  have hN₁ : J₁ ⊔ J₂ ≤ Subgroup.normalizer (J₁ : Set Q) := sup_le_normalizer_left hJ
+  have hN₁ : J₁ ⊔ J₂ ≤ Subgroup.normalizer (J₁ : Set Q) := sup_le_normalizer_left_aux hJ
   have hN₂ : J₁ ⊔ J₂ ≤ Subgroup.normalizer (J₂ : Set Q) := by
     rw [sup_comm]
-    exact sup_le_normalizer_left hJ'
+    exact sup_le_normalizer_left_aux hJ'
   have hm₁ := map_conj_eq_or_eq hJ h3 hT₁ hT₂ hδY le_sup_left hN₁ hcU
   have hm₂ := map_conj_eq_or_eq hJ h3 hT₁ hT₂ hδY le_sup_right hN₂ hcV
   have hfix₁ : J₁.map (MulAut.conj d).toMonoidHom = J₁ := by
@@ -156,7 +121,7 @@ theorem exists_inner_of_elemAbelian {Γ : Type} [Group Γ] [Finite Γ] (π : Γ 
     refine Sylow155T.false_of_fixed (W := J₁) (W₂ := J₂) (Ā := Ā) (T := T') (d := d)
       (fun w hw w₂ hw₂ => Sec14.Item148PtRes.commute_of_commutator_eq_bot hJ hw hw₂) h hsq
       hT' hĀT' hT'W (fun a ha => hδĀ a ha) hL ?_ hT'Z
-    rw [card_inf_centralizer, hT₁.1]
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer, hT₁.1]
   have hfix₂ : J₂.map (MulAut.conj d).toMonoidHom = J₂ := by
     rcases hm₂ with h | h
     · exact absurd (hinj _ _ (h.trans hfix₁.symm)) hne.symm
@@ -168,7 +133,7 @@ theorem exists_inner_of_elemAbelian {Γ : Type} [Group Γ] [Finite Γ] (π : Γ 
   have hδZ : ∀ z ∈ J₁ ⊓ J₂, d * z * d⁻¹ = z := by
     intro z hz
     have hĀZ : Ā ≤ Subgroup.normalizer ((J₁ ⊓ J₂ : Subgroup Q) : Set Q) :=
-      Sylow155T.le_normalizer_inf_of_le hĀJ₁ hĀJ₂
+      le_normalizer_inf_of_le hĀJ₁ hĀJ₂
     have hzC : z ∈ Subgroup.centralizer (Ā : Set Q) := by
       rw [Subgroup.mem_centralizer_iff]
       intro a ha

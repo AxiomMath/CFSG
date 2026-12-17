@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S38G2Off
 public import CFSG.Quasithin.MS93.S32Crit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,16 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.Fan86.Univ CFSG.Quasithin.H13 CFSG.
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
-
-theorem uq_normal (h : PUHyp M T L) : ((Uq M T L).subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Uq_le h.L_le)).2 (le_normalizer_Uq h.le_normalizer)
-
-theorem uqzq_normal (h : PUHyp M T L) : ((Uq M T L ⊓ Zq M L).subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_left.trans (Uq_le h.L_le))).2
-    (le_normalizer_inf (le_normalizer_Uq h.le_normalizer) (le_normalizer_Zq h.le_normalizer))
-
-theorem l_normal (h : PUHyp M T L) : (L.subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
 
 omit [Finite G] in
 theorem imM_map_conj (hTM : T ≤ M) {E : Subgroup G} (hEM : E ≤ M) (m : ↥M) :
@@ -59,10 +52,6 @@ theorem exists_smul_crit (h : PUHyp M T L) {γ γ' : Vtx (puAmalgam h.le)}
     exact this
 
 omit [Finite G] in
-theorem commutator_le_M {H K : Subgroup G} (hH : H ≤ M) (hK : K ≤ M) : ⁅H, K⁆ ≤ M :=
-  (Subgroup.commutator_mono hH hK).trans (Subgroup.commutator_le_self M)
-
-omit [Finite G] in
 theorem map_conj_le_M {E : Subgroup G} (hEM : E ≤ M) (m : ↥M) :
     E.map (MulAut.conj (m : G)).toMonoidHom ≤ M := by
   rintro _ ⟨e, he, rfl⟩
@@ -81,7 +70,7 @@ theorem conj_mem_map_conj_iff {Γ : Type*} [Group Γ] {K : Subgroup Γ} {g x : �
 theorem map_conj_conj {Γ : Type*} [Group Γ] (K : Subgroup Γ) (g a : Γ) :
     (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj (g * a * g⁻¹)).toMonoidHom =
       (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel_right]
+  rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, inv_mul_cancel_right]
 
 namespace G2Rep
 
@@ -138,11 +127,11 @@ theorem crit_eq (hR : G2Rep h f φ) {δ : Vtx (puAmalgam h.le)}
     have e1 : (S32.critIdx h (g⁻¹ • baseA (puAmalgam h.le))).1 =
         (S32.critIdx h (g • baseA (puAmalgam h.le))).2.2 := by
       simp only [S32.critIdx, zm_smul]
-      rw [← S32.relIndex_centralizer_map_conj g, map_conj_map_conj_inv]
+      rw [← S32.relIndex_centralizer_map_conj g, conj_inv_conj]
     have e2 : (S32.critIdx h (g⁻¹ • baseA (puAmalgam h.le))).2.2 =
         (S32.critIdx h (g • baseA (puAmalgam h.le))).1 := by
       simp only [S32.critIdx, zm_smul]
-      rw [← S32.relIndex_centralizer_map_conj g, map_conj_map_conj_inv]
+      rw [← S32.relIndex_centralizer_map_conj g, conj_inv_conj]
     rw [← e1, ← e2]
     exact h4.trans h5
   exact ⟨le_antisymm h1 (h2.trans hrev), le_antisymm h2 (hrev.trans h1)⟩
@@ -190,12 +179,12 @@ theorem offCent_base (hR : G2Rep h f φ) {δ : Vtx (puAmalgam h.le)}
     refine hR.mem_sup_of_commute hET hoff (Subgroup.mem_subgroupOf.mp ht) fun e he => ?_
     have hz : (puAmalgam h.le).ofA ⟨e, h.le (hET he)⟩ ∈ ZM (puAmalgam h.le) δ := by
       rw [← hEim]
-      exact (S33.ofA_mem_imM_iff h.le _).mpr he
+      exact (S512N.ofA_mem_imM_iff h.le _).mpr he
     have h1 := hyz _ hz
-    rw [hQ, ← map_commutatorElement, S33.ofA_mem_imM_iff] at h1
+    rw [hQ, ← map_commutatorElement, S512N.ofA_mem_imM_iff] at h1
     exact h1
-  rw [← hEim, hQ, ← S33.imM_sup h.le (hET.trans h.le) (pCoreOf_le' M)]
-  exact (S33.ofA_mem_imM_iff h.le t).mpr key
+  rw [← hEim, hQ, ← S33.imM_sup h.le (hET.trans h.le) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)]
+  exact (S512N.ofA_mem_imM_iff h.le t).mpr key
 
 theorem offCent (hR : G2Rep h f φ) {γ γ' : Vtx (puAmalgam h.le)}
     (hc : IsCritical (puAmalgam h.le) γ γ') :
@@ -217,7 +206,7 @@ omit [Finite G] in
 theorem commutator_zm_base (hTM : T ≤ M) {δ : Vtx (puAmalgam hTM)} {E : Subgroup G}
     (hEM : E ≤ M) (hEim : imM hTM E = ZM (puAmalgam hTM) δ) :
     ⁅ZM (puAmalgam hTM) (baseA _), ZM (puAmalgam hTM) δ⁆ = imM hTM ⁅Z0q M T, E⁆ := by
-  rw [← hEim, puAmalgam.zm_baseA hTM, S33.imM_commutator hTM (Z0q_le M T) hEM]
+  rw [← hEim, puAmalgam.zm_baseA hTM, imM_commutator hTM (Z0q_le M T) hEM]
 
 theorem offFix_base (hR : G2Rep h f φ) {δ : Vtx (puAmalgam h.le)}
     (hc : IsCritical (puAmalgam h.le) (baseA _) δ)
@@ -237,11 +226,11 @@ theorem offFix_base (hR : G2Rep h f φ) {δ : Vtx (puAmalgam h.le)}
     have hrM : r ∈ M := commutator_le_M (Z0q_le M T) (hET.trans h.le) hr
     have h1 := hyf ((puAmalgam h.le).ofA ⟨r, hrM⟩) (by
       rw [hRim]
-      exact (S33.ofA_mem_imM_iff h.le _).mpr hr)
-    rw [puTrans_baseA h.le (uqzq_normal h), ← map_commutatorElement, S33.ofA_mem_imM_iff] at h1
+      exact (S512N.ofA_mem_imM_iff h.le _).mpr hr)
+    rw [puTrans_baseA h.le (uqzq_normal h), ← map_commutatorElement, S512N.ofA_mem_imM_iff] at h1
     exact h1.2
-  rw [← hEim, hQ, ← S33.imM_sup h.le (hET.trans h.le) (pCoreOf_le' M)]
-  exact (S33.ofA_mem_imM_iff h.le t).mpr key
+  rw [← hEim, hQ, ← S33.imM_sup h.le (hET.trans h.le) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)]
+  exact (S512N.ofA_mem_imM_iff h.le t).mpr key
 
 theorem offFix (hR : G2Rep h f φ) {γ γ' : Vtx (puAmalgam h.le)}
     (hc : IsCritical (puAmalgam h.le) γ γ') :
@@ -267,8 +256,8 @@ theorem rLe (hR : G2Rep h f φ) {γ γ' : Vtx (puAmalgam h.le)}
     ⁅ZM (puAmalgam h.le) γ, ZM (puAmalgam h.le) γ'⁆ ≤ puTrans h.le (Uq M T L) γ := by
   obtain ⟨g, δ, rfl, rfl, hcδ, hg⟩ := exists_smul_crit h hc
   obtain ⟨E, hET, hEim, -, -⟩ := hR.exists_off hcδ hg
-  rw [zm_smul, zm_smul, ← Subgroup.map_commutator, puTrans_smul h.le (uq_normal h),
-    commutator_zm_base h.le (hET.trans h.le) hEim, puTrans_baseA h.le (uq_normal h)]
+  rw [zm_smul, zm_smul, ← Subgroup.map_commutator, puTrans_smul h.le (S36.Uq_normal h),
+    commutator_zm_base h.le (hET.trans h.le) hEim, puTrans_baseA h.le (S36.Uq_normal h)]
   exact Subgroup.map_mono (imM_mono h.le (commutator_Z0q_le_Uq h hET))
 
 theorem wLeR (h : PUHyp M T L)
@@ -297,16 +286,16 @@ theorem rEq_base (hR : G2Rep h f φ)
     have h1 := hW δ hc
     rwa [hRim, imM_le_imM_iff h.le (inf_le_left.trans (Uq_le h.L_le))] at h1
   intro u hu huf
-  rw [puTrans_baseA h.le (uq_normal h)] at hu
+  rw [puTrans_baseA h.le (S36.Uq_normal h)] at hu
   obtain ⟨u₀, hu₀, rfl⟩ := hu
   rw [hRim]
-  refine (S33.ofA_mem_imM_iff h.le u₀).mpr (hR.mem_commutator_of_fix hoff hWR
+  refine (S512N.ofA_mem_imM_iff h.le u₀).mpr (hR.mem_commutator_of_fix hoff hWR
     (Subgroup.mem_subgroupOf.mp hu₀) fun e he => ?_)
   have hz : (puAmalgam h.le).ofA ⟨e, h.le (hET he)⟩ ∈ ZM (puAmalgam h.le) δ := by
     rw [← hEim]
-    exact (S33.ofA_mem_imM_iff h.le _).mpr he
+    exact (S512N.ofA_mem_imM_iff h.le _).mpr he
   have h1 := huf _ hz
-  rw [puTrans_baseA h.le (uqzq_normal h), ← map_commutatorElement, S33.ofA_mem_imM_iff] at h1
+  rw [puTrans_baseA h.le (uqzq_normal h), ← map_commutatorElement, S512N.ofA_mem_imM_iff] at h1
   exact h1.2
 
 theorem rEq (hR : G2Rep h f φ)
@@ -320,7 +309,7 @@ theorem rEq (hR : G2Rep h f φ)
   obtain ⟨g, δ, rfl, rfl, hcδ, hg⟩ := exists_smul_crit h hc
   have hb := hR.rEq_base hW hcδ hg
   intro u hu huf
-  rw [puTrans_smul h.le (uq_normal h)] at hu
+  rw [puTrans_smul h.le (S36.Uq_normal h)] at hu
   obtain ⟨u₀, hu₀, rfl⟩ := hu
   rw [zm_smul, zm_smul, ← Subgroup.map_commutator]
   refine ⟨u₀, hb u₀ hu₀ fun z hz => ?_, rfl⟩
@@ -366,11 +355,11 @@ theorem twoGen_base
     rw [puAmalgam.stab_baseA]
     exact ⟨⟨l, h.L_le hl⟩, Subgroup.mem_subgroupOf.mpr (h.L_le hl), rfl⟩
   refine ⟨_, hstab l₁ hl₁, _, hstab l₂ hl₂, ?_⟩
-  rw [puTrans_baseA h.le (l_normal h), ← hEim, imM_map_conj h.le hEM, imM_map_conj h.le hEM,
+  rw [puTrans_baseA h.le (PUHyp.L_subgroupOf_normal h), ← hEim, imM_map_conj h.le hEM, imM_map_conj h.le hEM,
     puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le,
     ← S33.imM_sup h.le (map_conj_le_M hEM ⟨l₁, h.L_le hl₁⟩) (map_conj_le_M hEM ⟨l₂, h.L_le hl₂⟩),
     ← S33.imM_sup h.le (sup_le (map_conj_le_M hEM ⟨l₁, h.L_le hl₁⟩)
-      (map_conj_le_M hEM ⟨l₂, h.L_le hl₂⟩)) (pCoreOf_le' M)]
+      (map_conj_le_M hEM ⟨l₂, h.L_le hl₂⟩)) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)]
   exact imM_mono h.le hL
 
 theorem twoGen
@@ -382,11 +371,11 @@ theorem twoGen
   obtain ⟨g, δ, rfl, rfl, hcδ, hg⟩ := exists_smul_crit h hc
   obtain ⟨g₁, hg₁, g₂, hg₂, hL⟩ := hR.twoGen_base hcδ hg
   refine ⟨g * g₁ * g⁻¹, ?_, g * g₂ * g⁻¹, ?_, ?_⟩
-  · rw [stab_smul]
-    exact conj_mem_map_conj hg₁
-  · rw [stab_smul]
-    exact conj_mem_map_conj hg₂
-  · rw [puTrans_smul h.le (l_normal h), zm_smul, qv_smul, map_conj_conj, map_conj_conj,
+  · rw [PU.stab_smul]
+    exact conj_mem_map hg₁
+  · rw [PU.stab_smul]
+    exact conj_mem_map hg₂
+  · rw [puTrans_smul h.le (PUHyp.L_subgroupOf_normal h), zm_smul, qv_smul, map_conj_conj, map_conj_conj,
       ← Subgroup.map_sup, ← Subgroup.map_sup]
     exact Subgroup.map_mono hL
 

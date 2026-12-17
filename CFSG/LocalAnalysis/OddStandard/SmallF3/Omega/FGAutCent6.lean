@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelK4III
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK4
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN2
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MShapes
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
 
 public section
 
@@ -60,7 +61,7 @@ theorem fg_centModel_six (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
         subst hxeq
         have hsh : ∀ (E : Type) [Group E], LieModel E .PSU 3 3 1 →
             IsSimpleGroup E ∧ ∃ a b : E, a * b ≠ b * a :=
-          fun E _ hE => ff_simple_of_lieModel_psu3 hE
+          fun E _ hE => ClassicalInvolution.Q3.PhilipHall.Frame.u33_isSimpleGroup hE
         rcases fg_cent_kn2 hQ hdim hs h2 htt hLM hJ hAJ with h | h
         · exact Or.inl h
         · exact Or.inr (Or.inr (Or.inl ⟨hs, fg_lieModel_of_layerModel hsh hLM hJ, h⟩))

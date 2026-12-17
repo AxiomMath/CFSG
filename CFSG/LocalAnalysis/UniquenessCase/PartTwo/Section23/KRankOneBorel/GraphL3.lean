@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KRankOneBorel.
 public import CFSG.Milestones.ASVolI.A2
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 import CFSG.Milestones.ASVolI.A2OddAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -72,7 +73,7 @@ theorem isInnDiagFieldAut_of_congr_eq {X : Type} [Group X] {K : Type} [Field K] 
     simp
   have hθ : θ = MulAut.congr φ.symm (conjAut 3 K A) *
       MulAut.congr φ.symm (fieldAut 3 K σ) := by
-    rw [← map_mul, ← h, CFSG.ASVolI.burnsideA26_congr_symm_congr]
+    rw [← map_mul, ← h, congr_symm_congr]
   refine ⟨MulAut.congr φ.symm (conjAut 3 K A), MulAut.congr φ.symm (fieldAut 3 K σ),
     ?_, ?_, hθ⟩
   · refine Or.inr (Or.inl ⟨n, K, inferInstance, inferInstance, e, A, hK, ?_⟩)
@@ -91,7 +92,7 @@ theorem graphL3_dich {X : Type} [Group X] [Finite X] {n : ℕ} (hX : LieModel X 
     H ≤ normalizer ((S : Subgroup X) : Set X) ∨ H = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup X) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   obtain ⟨K, _, _, _, φ, hK, hφU, hR, -⟩ :=
     CFSG.QuasithinUnique.Setup.X7a.even_rank_two_residual_linear
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX) hU

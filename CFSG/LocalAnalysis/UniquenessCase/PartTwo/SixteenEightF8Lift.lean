@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Red
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Gen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8SimOdd
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,7 +69,7 @@ private theorem s16g_fixNc_statedOmegaPlus_of_elem {m : ℕ} (hm : 3 ≤ m) (hK 
     {E : Subgroup (MulAut (Multiplicative (Fin m ⊕ Fin m → K)))}
     (hEN : E ≤ s16gNorm (StatedOmega (StatedQuadPlus m K))) (hE : IsElemAbelian p E)
     (hcard : p ^ 3 ≤ Nat.card E) : FixNc (StatedOmega (StatedQuadPlus m K)) p := by
-  have := s16g_charP_two hK
+  have := charP_two_of_card_eight hK
   have : Nonempty (Fin m ⊕ Fin m) := ⟨Sum.inl ⟨0, by omega⟩⟩
   obtain ⟨μ, hμ⟩ := s16g_exists_mult_omegaPlus (K := K) hm
   obtain ⟨F, hFN, hF, hFcard, hμF⟩ := s16g_exists_iso_elem_generic
@@ -88,7 +89,7 @@ private theorem s16g_fixNc_statedOmegaMinus_of_elem {m : ℕ} (hm : 3 ≤ m) {b 
     {E : Subgroup (MulAut (Multiplicative (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → K)))}
     (hEN : E ≤ s16gNorm (StatedOmega (StatedQuadMinus m K b c))) (hE : IsElemAbelian p E)
     (hcard : p ^ 3 ≤ Nat.card E) : FixNc (StatedOmega (StatedQuadMinus m K b c)) p := by
-  have := s16g_charP_two hK
+  have := charP_two_of_card_eight hK
   have : Nonempty (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) := ⟨Sum.inr (Sum.inr 0)⟩
   obtain ⟨μ, hμ⟩ := s16g_exists_mult_omegaMinus (m := m) (by omega) hirr
   obtain ⟨F, hFN, hF, hFcard, hμF⟩ := s16g_exists_iso_elem_generic

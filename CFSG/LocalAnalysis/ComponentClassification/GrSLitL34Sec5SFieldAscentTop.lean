@@ -21,7 +21,7 @@ theorem centralizer_le_normalizer_of_solomonMaximal_field (h13 : Sol76T13.Solomo
   have hJs : J ∈ FooteLit.solomonKStar G := ⟨hJsol, hJsol.1, fun K hK => by
     obtain ⟨e⟩ := Sol76.nonempty_fusionZStar_equiv_of_reflTransGen hK.2
     have := three_le_pRank_of_lieModel_fusionZStar (by omega)
-      (LieType.CurtisTits.lieModel_of_mulEquiv e hJL)
+      (Blueprint.LieModel.of_mulEquiv e hJL)
     omega⟩
   intro h hh
   have hC : (centralizer ({c} : Set G)).map (MulAut.conj h⁻¹).toMonoidHom =

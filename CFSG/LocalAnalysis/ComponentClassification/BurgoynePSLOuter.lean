@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -31,7 +34,7 @@ theorem isSubnormal_map_fixed
     rintro _ ⟨g, hg, rfl⟩
     refine ⟨⟨_, rfl⟩, hB ⟨_, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
     have h1 : t * conjProj n K g * t⁻¹ = conjProj n K g := by
-      rw [MonoidHom.comp_apply, mul_conj_mul_inv, hφ, hF1 g hg]
+      rw [MonoidHom.comp_apply, Fischer.mul_conj_mul_inv, hφ, hF1 g hg]
     calc conjProj n K g * t = t * conjProj n K g * t⁻¹ * t := by rw [h1]
       _ = t * conjProj n K g := by group
   have hnF : ∀ c ∈ Inn ⊓ H, ∀ x ∈ F.map (conjProj n K), c * x * c⁻¹ ∈ F.map (conjProj n K) := by
@@ -42,7 +45,7 @@ theorem isSubnormal_map_fixed
       have h0 : t * MulAut.conj (proj n K h) * t⁻¹ = MulAut.conj (proj n K h) := by
         have : MulAut.conj (proj n K h) * t = t * MulAut.conj (proj n K h) := hct'
         rw [← this, mul_inv_cancel_right]
-      rwa [mul_conj_mul_inv] at h0
+      rwa [Fischer.mul_conj_mul_inv] at h0
     have h2 : proj n K h = proj n K (φ h) := by rw [← hφ]; exact (hinj h1).symm
     refine ⟨h * g * h⁻¹, hF2 h (proj_eq_proj_iff.1 h2) g hg, ?_⟩
     simp only [map_mul, map_inv]
@@ -65,7 +68,7 @@ theorem commute_oddCoreIn_of_fixed [Finite K]
     y (proj n K g) = proj n K g := by
   obtain ⟨hle, hs⟩ := isSubnormal_map_fixed hinj hB φ hφ hF1 hF2
   exact apply_proj_eq_of_commute hinj
-    (commute_of_mem_pPrimeCore hle hq hs (even_card_of_isQuasisimple hq) hy ⟨g, hg, rfl⟩)
+    (commute_of_mem_pPrimeCore hle hq hs (GH74.GLS.Prop27.even_card_of_quasisimple hq) hy ⟨g, hg, rfl⟩)
 
 theorem conj_mem_eqLocus_of_scalar
     (φ : SpecialLinearGroup (Fin n) K →* SpecialLinearGroup (Fin n) K)
@@ -81,21 +84,6 @@ theorem conj_mem_eqLocus_of_scalar
   calc h * z * g * (h * z)⁻¹ = h * (z * g) * z⁻¹ * h⁻¹ := by group
     _ = h * (g * z) * z⁻¹ * h⁻¹ := by rw [hz g]
     _ = h * g * h⁻¹ := by group
-
-theorem commutatorElement_mul_mem_center {G : Type*} [Group G] (a b : G) {w v : G}
-    (hw : w ∈ Subgroup.center G) (hv : v ∈ Subgroup.center G) : ⁅a * w, b * v⁆ = ⁅a, b⁆ := by
-  have hw' := mem_center_iff.1 hw
-  have hv' := mem_center_iff.1 hv
-  have hwi : ∀ g : G, g * w⁻¹ = w⁻¹ * g := fun g => by
-    rw [mul_inv_eq_iff_eq_mul, mul_assoc, hw' g, inv_mul_cancel_left]
-  simp only [commutatorElement_def, _root_.mul_inv_rev]
-  calc a * w * (b * v) * (w⁻¹ * a⁻¹) * (v⁻¹ * b⁻¹)
-      = a * (w * b) * v * w⁻¹ * a⁻¹ * v⁻¹ * b⁻¹ := by group
-    _ = a * b * (w * v * w⁻¹) * a⁻¹ * v⁻¹ * b⁻¹ := by rw [← hw' b]; group
-    _ = a * b * v * a⁻¹ * v⁻¹ * b⁻¹ := by rw [← hw' v]; group
-    _ = a * b * (v * a⁻¹) * v⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * v) * v⁻¹ * b⁻¹ := by rw [← hv' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem slConj_map_eq_of_commutator_eq {D : GL (Fin n) K} {τ : K ≃+* K}
     {F : Subgroup (SpecialLinearGroup (Fin n) K)} (hF : ⁅F, F⁆ = F)
@@ -118,7 +106,7 @@ theorem slConj_map_eq_of_commutator_eq {D : GL (Fin n) K} {τ : K ≃+* K}
     intro a ha b hb
     change φ ⁅a, b⁆ = ⁅a, b⁆
     rw [map_commutatorElement, ← mul_inv_cancel_left a (φ a), ← mul_inv_cancel_left b (φ b)]
-    exact commutatorElement_mul_mem_center a b (hz a ha) (hz b hb)
+    exact comm_mul_central a b (hz a ha) (hz b hb)
   exact hle (hF.symm ▸ hg)
 
 theorem fix_unipotent_family {p : ℕ} [Fact p.Prime] [CharP K p]

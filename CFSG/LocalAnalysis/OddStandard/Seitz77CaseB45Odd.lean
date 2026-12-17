@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Int
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -102,7 +103,7 @@ theorem _root_.CFSG.OddStandard.Seitz77.CaseBG0.odd_center (c : CaseBG0 d G₁ G
 theorem _root_.CFSG.OddStandard.Seitz77.CaseBG0.card_G₁ (c : CaseBG0 d G₁ G₂ S₀ W₁ W₂) :
     ∃ m, Odd m ∧ Nat.card G₁ = 2 ^ 6 * m := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥G₁)
-  rw [card_of_lieModel_psl_three_four c.model] at h1
+  rw [Blueprint.LieModel.card_psl_three_four c.model] at h1
   refine ⟨315 * Nat.card (center ↥G₁), (by decide : Odd 315).mul c.odd_center, ?_⟩
   rw [h1]
   ring
@@ -179,7 +180,7 @@ theorem _root_.CFSG.OddStandard.Seitz77.CaseBG0.u1 (c : CaseBG0 d G₁ G₂ S₀
     intro W hWS hWe hWc hq
     have hK1 : perfectResidualOf (normalizer (W : Set G) ⊓ cs g (G₁ ⊔ G₂)) ≤
         perfectResidualOf (normalizer (W : Set G)) := perfectResidualOf_mono inf_le_left
-    have hK := hq _ hK1 (perfectResidualOf_perfect _) (c.loc_conj hS hWS hWe hWc)
+    have hK := hq _ hK1 (QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf _) (c.loc_conj hS hWS hWe hWc)
     rw [← hK]
     exact (perfectResidualOf_le' _).trans inf_le_right
   have h1 := key W₁ c.W₁_le c.W₁_elem c.card_W₁ c.qmax₁
@@ -214,7 +215,7 @@ theorem _root_.CFSG.OddStandard.Seitz77.CaseBG0.le_normalizer_of_sylow
     exact (mem_subgroupOf.mp hx').2
   have : Group.IsNilpotent Tsub := T.isPGroup.isNilpotent
   have hnc : NormalizerCondition Tsub := Group.normalizerCondition_of_isNilpotent (G := Tsub)
-  obtain ⟨y, hyN, hyn⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨y, hyN, hyn⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
   have hy : (y : G) ∈ normalizer (R : Set G) := by
     have hxsub : y ∈ (normalizer (R : Set G)).subgroupOf Tsub := by
       rw [subgroupOf_normalizer_eq hRT]

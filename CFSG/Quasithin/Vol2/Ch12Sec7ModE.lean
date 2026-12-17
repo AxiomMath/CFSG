@@ -6,6 +6,8 @@ import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
 public import Mathlib.Data.LawfulXor.Basic
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Shared.Mathlib.Data.Bool.Basic_2
+import CFSG.Shared.Mathlib.Data.LawfulXor.Basic_2
 
 public section
 
@@ -15,25 +17,18 @@ open CFSG.Fischer
 
 namespace B6
 
-theorem bitV_xor (v w i x : ℕ) : bitV (v ^^^ w) i x = bitV v i x ^^^ bitV w i x := by
-  simp only [bitV, Nat.testBit_xor]
-  cases v.testBit i <;> cases w.testBit i <;> simp
-
 theorem bitV_zero_right (v i : ℕ) : bitV v i 0 = 0 := by
   simp [bitV]
 
-theorem app_zero (B : B6) : B.app 0 = 0 := by
-  simp [app, bitV]
-
 theorem app_xor (B : B6) (v w : ℕ) : B.app (v ^^^ w) = B.app v ^^^ B.app w := by
-  simp only [app, bitV_xor]
+  simp only [app, KS.C7214.bitV_xor]
   ac_rfl
 
 theorem app_bitV (B : B6) (v i x : ℕ) : B.app (bitV v i x) = bitV v i (B.app x) := by
   simp only [bitV]
   split_ifs
   · rfl
-  · exact app_zero B
+  · exact KS.C7214.app_zero B
 
 theorem app_comp (B C : B6) (v : ℕ) : (B.comp C).app v = B.app (C.app v) := by
   have e : C.app v = bitV v 0 C.c0 ^^^ bitV v 1 C.c1 ^^^ bitV v 2 C.c2 ^^^ bitV v 3 C.c3 ^^^
@@ -41,13 +36,6 @@ theorem app_comp (B C : B6) (v : ℕ) : (B.comp C).app v = B.app (C.app v) := by
   rw [e, app_xor, app_xor, app_xor, app_xor, app_xor, app_bitV, app_bitV, app_bitV, app_bitV,
     app_bitV, app_bitV]
   rfl
-
-theorem comp_assoc (B C D : B6) : (B.comp C).comp D = B.comp (C.comp D) := by
-  show B6.mk ((B.comp C).app D.c0) ((B.comp C).app D.c1) ((B.comp C).app D.c2)
-      ((B.comp C).app D.c3) ((B.comp C).app D.c4) ((B.comp C).app D.c5) =
-    B6.mk (B.app (C.app D.c0)) (B.app (C.app D.c1)) (B.app (C.app D.c2)) (B.app (C.app D.c3))
-      (B.app (C.app D.c4)) (B.app (C.app D.c5))
-  simp only [app_comp]
 
 theorem bitV_lt {v i x : ℕ} (hx : x < 64) : bitV v i x < 64 := by
   unfold bitV
@@ -63,19 +51,10 @@ theorem app_lt {B : B6} (hB : B.Valid) (v : ℕ) : B.app v < 64 := by
   exact l _ _ (l _ _ (l _ _ (l _ _ (l _ _ (bitV_lt h0) (bitV_lt h1)) (bitV_lt h2))
     (bitV_lt h3)) (bitV_lt h4)) (bitV_lt h5)
 
-theorem comp_valid {B : B6} (hB : B.Valid) (C : B6) : (B.comp C).Valid :=
-  ⟨app_lt hB _, app_lt hB _, app_lt hB _, app_lt hB _, app_lt hB _, app_lt hB _⟩
-
 theorem id_valid : id.Valid := by decide
 
-theorem id_app : ∀ v < 64, id.app v = v := by decide
-
-theorem pow_valid {B : B6} (hB : B.Valid) : ∀ n, (B.pow n).Valid
-  | 0 => id_valid
-  | _ + 1 => comp_valid hB _
-
 theorem pow_app (B : B6) : ∀ n v, v < 64 → (B.pow n).app v = (B.app)^[n] v
-  | 0, v, hv => id_app v hv
+  | 0, v, hv => KS.S1277Q.id_app v hv
   | n + 1, v, hv => by
     rw [pow, app_comp, pow_app B n v hv, Function.iterate_succ_apply']
 
@@ -111,12 +90,6 @@ theorem ext_app {B C : B6} (h : ∀ v < 64, B.app v = C.app v) : B = C := by
 theorem comp_id {B : B6} : B.comp id = B := by
   cases B
   simp [comp, app_c0, app_c1, app_c2, app_c3, app_c4, app_c5, id]
-
-theorem id_comp {B : B6} (hB : B.Valid) : id.comp B = B := by
-  obtain ⟨h0, h1, h2, h3, h4, h5⟩ := hB
-  cases B
-  simp only [comp, mk.injEq]
-  exact ⟨id_app _ h0, id_app _ h1, id_app _ h2, id_app _ h3, id_app _ h4, id_app _ h5⟩
 
 end B6
 

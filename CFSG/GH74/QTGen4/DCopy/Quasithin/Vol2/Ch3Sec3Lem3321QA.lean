@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3321Steps
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321QA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 namespace CFSG.Quasithin.H13.L3321
@@ -20,8 +23,8 @@ theorem inf_centralizer_L_eq_bot_F4 (he : Step3_3_21e_F4) (h : Hyp331 G T M L D)
   by_contra hne
   have hUn : T ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := fun t ht =>
-    ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer ht) (mem_normalizer_centralizer (hTL ht))
-  obtain ⟨v, hv, hv1, hvC⟩ := exists_mem_center_of_ne_bot h.sylow.1 inf_le_left hUn hne
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (mem_normalizer_centralizer_of_mem_normalizer (hTL ht))
+  obtain ⟨v, hv, hv1, hvC⟩ := exists_ne_one_mem_centralizer h.sylow.1 inf_le_left hUn hne
   set X : Subgroup G := T ⊓ Subgroup.centralizer (L : Set G) ⊓
     Subgroup.centralizer (T : Set G) with hX
   have hvX : v ∈ X := ⟨hv, hvC⟩

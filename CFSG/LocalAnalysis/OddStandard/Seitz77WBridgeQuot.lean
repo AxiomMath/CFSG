@@ -61,11 +61,11 @@ theorem card_phiW_range : Nat.card S.phiW.range = 16 := by
   exact (Nat.card_congr (MonoidHom.ofInjective S.phiW_injective).toEquiv).symm
 
 theorem elem_phiW_range : IsElemAbelian 2 S.phiW.range := by
-  refine L34.isElemAbelian_of_forall ?_ ?_
+  refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall ?_ ?_
   · rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (L34.comm_of_isElemAbelian S.W_elem a.2 b.2)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm S.W_elem a.2 b.2)
   · rintro _ ⟨a, rfl⟩
     rw [← map_pow]
     have : a ^ 2 = 1 := Subtype.ext (S.W_elem.2 a a.2)

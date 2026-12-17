@@ -40,7 +40,7 @@ theorem twin (h : GoldHyp3 A B z V) (hBR : ¬ Vn V 2 (p 0) ≤ ballStab 1 (p m))
   have hmt : vtype (p m) = false := c.vtype_even (by omega) c.even
   have hv1 : vtype (p 1) = true := c.vtype_odd (by omega) odd_one
   have hvm1 : vtype (p (m - 1)) = true := c.vtype_odd (by omega) ⟨k - 1, by omega⟩
-  obtain ⟨g₀, hg₀W, hg₀Q⟩ := IsConcreteLE.not_le_iff_exists.1 hBR
+  obtain ⟨g₀, hg₀W, hg₀Q⟩ := not_le_iff_exists_mem_notMem.1 hBR
   have hg₀1 : g₀ ∈ ballStab 1 (p (m - 1)) := c.Vn_two_le hg₀W
   have hg₀m : g₀ ∈ stab (p m) := ballStab_le_stab_of_dist_le (n := 1)
     (dist_eq_one_iff_adj.mpr (c.adj_pred (i := m) (by omega) (by omega)).symm).le hg₀1
@@ -100,7 +100,7 @@ theorem crit_s (h : GoldHyp3 A B z V) (hBR : ¬ Vn V 2 (p 0) ≤ ballStab 1 (p m
   have hv1 : vtype (p 1) = true := c.vtype_odd (by omega) odd_one
   have hvm1 : vtype (p (m - 1)) = true := c.vtype_odd (by omega) ⟨k - 1, by omega⟩
   have hvs : vtype s = true := vtype_eq_true_of_adj hs c.vtype_zero
-  obtain ⟨y, hyV, hyQ⟩ := IsConcreteLE.not_le_iff_exists.1 hsQ
+  obtain ⟨y, hyV, hyQ⟩ := not_le_iff_exists_mem_notMem.1 hsQ
   have hy1 : y ∈ ballStab 1 (p (m - 1)) := c.Vn_two_le (c.Vv_adj_le_Vn hs hyV)
   have hadj : (graph (A ⊔ B) A B).Adj (p m) (p (m - 1)) :=
     c.adj_pred (i := m) (by omega) (by omega)

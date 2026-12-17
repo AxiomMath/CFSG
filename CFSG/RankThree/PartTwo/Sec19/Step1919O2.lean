@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS18GL33
 import CFSG.RankThree.PartTwo.Sec3.ThreeGroupCentralizer
 import CFSG.RankThree.PartTwo.Sec18.Transport
 public import CFSG.RankThree.PartTwo.Sec19.Statements
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -33,15 +34,6 @@ theorem pow_apply_of_transvection {F : Subgroup V} {σ : MulAut V} (hF : ∀ f �
 end Transvection
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_pow_two_pow_of_pow_three_pow {x : G} {j k : ℕ} (h2 : x ^ (2 ^ j) = 1)
-    (h3 : x ^ (3 ^ k) = 1) : x = 1 := by
-  have hd : orderOf x ∣ Nat.gcd (2 ^ j) (3 ^ k) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow j k (by norm_num)), Nat.dvd_one,
-    orderOf_eq_one_iff] at hd
-  exact hd
 
 theorem rank3II_19_19_O2_of (h1914 : Step1914) (h1914E : Step1914E) (hK : KFacts.KS18GL33) :
     Step1919O2 := by
@@ -83,7 +75,7 @@ theorem rank3II_19_19_O2_of (h1914 : Step1914) (h1914E : Step1914E) (hK : KFacts
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     rw [← hgσ]
     change ((E.normalizerMonoidHom ⟨g, hgN⟩ x : E) : G) ∈ F
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact (Subgroup.mem_normalizer_iff.mp hgF _).mp hx
   obtain ⟨σ, hσX, hσF, hσE, hσmove⟩ := hK E hEab hE.2 (F.subgroupOf E) hF'9 X hstab hX
   obtain ⟨g, hgN, hgF, hgσ⟩ := Sec4.mem_autIn_iff.mp (hXle hσX)
@@ -99,7 +91,7 @@ theorem rank3II_19_19_O2_of (h1914 : Step1914) (h1914E : Step1914E) (hK : KFacts
     congr 1
   have hyact : ∀ e (he : e ∈ E), y * e * y⁻¹ = ((σ ^ m) ⟨e, he⟩ : G) := by
     intro e he
-    rw [← hyσ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← hyσ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hyFfix : ∀ f ∈ F, y * f * y⁻¹ = f := by
     intro f hf
     rw [hyact f (hFE hf), pow_apply_of_transvection hσF hσE,
@@ -150,7 +142,7 @@ theorem rank3II_19_19_O2_of (h1914 : Step1914) (h1914E : Step1914E) (hK : KFacts
     rw [hPdef, sup_comm]
     exact hyP3.to_sup_of_normal_right' hE.isPGroup hyNE
   have hFgam : Subgroup.normalizer (F : Set G) ≤ M := by
-    have hFab : CFSG.Assembly.IsElemAbelian 3 F := Late.isElemAbelian_of_le hE.1 hFE
+    have hFab : CFSG.Assembly.IsElemAbelian 3 F := Sec5.isElemAbelian_of_le hE.1 hFE
     exact (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian hFab h9.ge)).trans
       hctx.mem_scriptM.2
   have hEM : E ≤ M := hE.le_gamma.trans hctx.mem_scriptM.2
@@ -192,7 +184,7 @@ theorem rank3II_19_19_O2_of (h1914 : Step1914) (h1914E : Step1914E) (hK : KFacts
     have hxO : x ∈ CFSG.Open.pCoreOf 2 M := hctx.charTwoType M hM2 ⟨hPM hx, hxC⟩
     obtain ⟨j, hj⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M ⟨x, hxO⟩
     obtain ⟨k, hk⟩ := hP3 ⟨x, hx⟩
-    exact eq_one_of_pow_two_pow_of_pow_three_pow (by simpa using congrArg Subtype.val hj)
+    exact Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three (by simpa using congrArg Subtype.val hj)
       (by simpa using congrArg Subtype.val hk)
   rcases Sec3.rank3II_3_19 hP3 (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M)
       (hPM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)) hfaith

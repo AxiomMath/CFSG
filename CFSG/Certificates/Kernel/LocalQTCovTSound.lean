@@ -10,6 +10,7 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Sporadic.Schreier.PairChain
 import CFSG.Sporadic.Schreier.TitsCert
+import CFSG.Init.Data.List.BasicAux
 
 namespace CFSG.KC.LQT.Cov.PfT
 
@@ -24,7 +25,7 @@ private theorem flags_spec : ∀ Q : List (Bool × Nat),
   | q :: Q, h, q', hq' => by
     change CFSG.KC.Ord.andB q.1 (List.rec (motive := fun _ => Bool) true
       (fun q _ ih => CFSG.KC.Ord.andB q.1 ih) Q) = true at h
-    rw [CFSG.KC.LQT.Cov.Parse.andB_eq', Bool.and_eq_true] at h
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at h
     rcases List.mem_cons.1 hq' with rfl | hq'
     · exact h.1
     · exact flags_spec Q h.2 q' hq'
@@ -278,7 +279,7 @@ private theorem parTGgo_spec (nV : ℕ) (TG : List (List ℕ)) (WR : List (List 
           CFSG.KC.Ord.andB (Nat.beq (getRG TG (Nat.add (Nat.mul 2 p)
             (Nat.mod (lastK (getRG WR c [])) 2)) nV) c) (ih (Nat.succ c))) P (Nat.succ c))) = true
       at h
-    rw [CFSG.KS.PF.strictB_eqP, andB_eq', Bool.and_eq_true, Nat.beq_eq] at h
+    rw [CFSG.KS.PF.strictB_eqP, Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.beq_eq] at h
     rcases k with _ | k
     · exact h.1
     · have := parTGgo_spec nV TG WR P (c + 1) h.2 k (by simpa using hk)
@@ -373,7 +374,7 @@ private theorem list_idx {l : List ℕ} {j m : ℕ} (h : Nat.blt (getK l j m) m 
     l[j]! = getK l j 0 ∧ getK l j 0 < m := by
   have h' : l.getD j m < m := by simpa [getK_getD] using h
   obtain ⟨-, hd⟩ := CFSG.KC.LQT.Cov.Perm.getD_dflt h'
-  refine ⟨by rw [CFSG.KC.LQT.Cov.Perm.list_get, getK_getD], ?_⟩
+  refine ⟨by rw [list_get, getK_getD], ?_⟩
   rw [getK_getD, hd]
   exact h'
 
@@ -395,14 +396,14 @@ theorem covT_sound (cs : List Char) (D : CT) (hp : parseT cs = some D) (P FL : L
     covCheck (parseData (String.ofList cs)) = true ∧ (parseData (String.ofList cs)).nV = nV0 := by
   rw [covTA] at hA
   · rw [covTB] at hB
-    simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hA
+    simp only [BW.Pf.allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hA
     obtain ⟨-, hxwlen, hnv0, hlx, hpar, htree, hlenFL, hFL0, hforce⟩ := hA
     rw [forceLT_eq] at hforce
     rw [forceLT_eq] at hforce
     simp only [Bool.and_eq_true] at hforce
     obtain ⟨hpermAll, hgood, hdist, hblk⟩ := hforce
     obtain ⟨hxw2, hwords, hletters, hpd⟩ := parseT_sound hp
-    simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hB
+    simp only [BW.Pf.allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hB
     obtain ⟨hlenH, htri, hflagsH, hformsBound⟩ := hB
     set L := List.map S (List.range 13) with hLdef
     set IL := List.map SI (List.range 13) with hILdef
@@ -427,7 +428,7 @@ theorem covT_sound (cs : List Char) (D : CT) (hp : parseT cs = some D) (P FL : L
       rw [Nat.add_sub_cancel] at hp ⊢
       exact treeV_succ st _ P hp
     rw [goodTB] at hgood
-    simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hgood
+    simp only [BW.Pf.allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hgood
     obtain ⟨h0, hw0, hmain⟩ := hgood
     have hFT : ∀ c, c < D.nV → getRG (rowsG FL) c 0 = T c := by
       intro c
@@ -530,9 +531,9 @@ theorem covT_sound (cs : List Char) (D : CT) (hp : parseT cs = some D) (P FL : L
         have htg : (ofCT D).tgtA = D.tgt.toArray := rfl
         have hbk : (ofCT D).backA = D.back.toArray := rfl
         have htA : (ofCT D).tgtA[2 * v + i]! = D.tgt.getD (2 * v + i) D.nV := by
-          rw [htg, CFSG.KC.LQT.Cov.Perm.arr_get, ← htd]
+          rw [htg, arr_get, ← htd]
         have hbA : (ofCT D).backA[2 * v + i]! = D.back.getD (2 * v + i) D.nV := by
-          rw [hbk, CFSG.KC.LQT.Cov.Perm.arr_get, ← hbd]
+          rw [hbk, arr_get, ← hbd]
         rw [hFg htlt, hFg hv] at he
         have he' := Nat.beq_eq.mp he
         have hel : (ofCT D).tab.el (ofCT D).x (D.tgt.getD (2 * v + i) D.nV) =
@@ -551,7 +552,7 @@ theorem covT_sound (cs : List Char) (D : CT) (hp : parseT cs = some D) (P FL : L
         · rw [htA]
           exact (CFSG.Monster.B.Co2.eqA_iff (hrep htlt)
             (CFSG.Monster.B.Co2.rep_compA (hrep hv) (hx _))).2 hel
-        · rw [hbA, ← hbd, htg, CFSG.KC.LQT.Cov.Perm.arr_get, beq_iff_eq]
+        · rw [hbA, ← hbd, htg, arr_get, beq_iff_eq]
           exact Nat.eq_of_beq_eq_true hback
       · intro u hu v hv
         by_cases huv : u < v
@@ -590,7 +591,7 @@ theorem covT_sound (cs : List Char) (D : CT) (hp : parseT cs = some D) (P FL : L
       intro bl hbl
       have h := (CFSG.KC.LQT.Cov.Perm.allT_iff _ _).1 hblk bl hbl
       rw [blkTB] at h
-      simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
+      simp only [BW.Pf.allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
       obtain ⟨hl, hlen, h32, hall⟩ := h
       rw [CFSG.KC.LQT.Cov.Perm.allLtK_iff] at hall
       have hlo' := CFSG.KS.Prim.lettersK_sound hl

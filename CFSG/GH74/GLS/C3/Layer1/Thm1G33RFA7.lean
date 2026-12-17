@@ -83,12 +83,12 @@ theorem three_cycle_comm_swap {a b p q r : Fin 7} (hpa : p ≠ a) (hpb : p ≠ b
     _ = swap a b * (swap p q * swap q r) := by group
 
 theorem card_support_le_of_fixed (t : Equiv.Perm (Fin 7)) (S : Finset (Fin 7))
-    (hS : ∀ x ∈ S, t x = x) : t.support.card + S.card ≤ 7 := by
-  have hdisj : Disjoint t.support S := by
+    (hS : ∀ x ∈ S, t x = x) : t.supportFinset.card + S.card ≤ 7 := by
+  have hdisj : Disjoint t.supportFinset S := by
     rw [Finset.disjoint_left]
     intro x hx hxS
-    exact (Equiv.Perm.mem_support.1 hx) (hS x hxS)
-  calc t.support.card + S.card = (t.support ∪ S).card := (Finset.card_union_of_disjoint hdisj).symm
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hx) (hS x hxS)
+  calc t.supportFinset.card + S.card = (t.supportFinset ∪ S).card := (Finset.card_union_of_disjoint hdisj).symm
     _ ≤ Fintype.card (Fin 7) := Finset.card_le_univ _
     _ = 7 := Fintype.card_fin 7
 

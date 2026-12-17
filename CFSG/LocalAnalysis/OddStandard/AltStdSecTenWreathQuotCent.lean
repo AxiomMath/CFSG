@@ -8,12 +8,6 @@ namespace CFSG.OddStandard.AltStdSec.SwapPattern
 
 open Subgroup
 
-private theorem conj_mul_of_mem_center {G : Type*} [Group G] {B : G} (hB : B ∈ Subgroup.center G)
-    (y c : G) : y * (B * c) * y⁻¹ = B * (y * c * y⁻¹) := by
-  calc y * (B * c) * y⁻¹ = (y * B) * c * y⁻¹ := by group
-    _ = (B * y) * c * y⁻¹ := by rw [Subgroup.mem_center_iff.1 hB y]
-    _ = B * (y * c * y⁻¹) := by group
-
 private theorem commutator_mul_of_le_center {G : Type*} [Group G] {Z : Subgroup G}
     (hZ : Z ≤ Subgroup.center G) (c : G) {y₁ y₂ : G}
     (h₁ : y₁ * c * y₁⁻¹ * c⁻¹ ∈ Z) (h₂ : y₂ * c * y₂⁻¹ * c⁻¹ ∈ Z) :
@@ -28,7 +22,7 @@ private theorem commutator_mul_of_le_center {G : Type*} [Group G] {Z : Subgroup 
     _ = y₁ * ((y₂ * c * y₂⁻¹ * c⁻¹) * c) * y₁⁻¹ * c⁻¹ := by
           conv_lhs => rw [hfac₂]
     _ = (y₂ * c * y₂⁻¹ * c⁻¹) * (y₁ * c * y₁⁻¹) * c⁻¹ := by
-          rw [conj_mul_of_mem_center hB y₁ c]
+          rw [uc22s206q_conj_mul hB y₁ c]
     _ = (y₂ * c * y₂⁻¹ * c⁻¹) * ((y₁ * c * y₁⁻¹ * c⁻¹) * c) * c⁻¹ := by
           conv_lhs => rw [hfac₁]
     _ = (y₂ * c * y₂⁻¹ * c⁻¹) * (y₁ * c * y₁⁻¹ * c⁻¹) := by group

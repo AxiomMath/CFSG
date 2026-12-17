@@ -40,9 +40,9 @@ section Centralizer
 theorem e6d4t2_centralizer_trivial {x : WeylGroup Tag.E6}
     (hx : ∀ j ∈ d4Set Tag.E6, x • (Pi.single j 1 : Fin Tag.E6.rank → ℤ) = Pi.single j 1) :
     x = 1 := by
-  obtain ⟨k, hk, hkb⟩ := RootCertificate.exists_root_eq e6Certificate_check
+  obtain ⟨k, hk, hkb⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check
     (IsRoot.smul (IsRoot.basis (0 : Fin Tag.E6.rank)) x)
-  obtain ⟨m, hm, hmb⟩ := RootCertificate.exists_root_eq e6Certificate_check
+  obtain ⟨m, hm, hmb⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check
     (IsRoot.smul (IsRoot.basis (5 : Fin Tag.E6.rank)) x)
   have hJ : ∀ j ∈ ([1, 2, 3, 4] : List (Fin Tag.E6.rank)), j ∈ d4Set Tag.E6 := by
     intro j hj
@@ -83,7 +83,7 @@ theorem e6d4t2_centralizer_trivial {x : WeylGroup Tag.E6}
     e6d4t2_isSingle_eq hc2.1
   have h5 : x • (Pi.single 5 1 : Fin Tag.E6.rank → ℤ) = Pi.single 5 1 :=
     e6d4t2_isSingle_eq hc2.2
-  refine CFSG.RankThree.E6.eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   rw [one_smul]
   by_cases hj0 : j = 0
   · rw [hj0]; exact h0

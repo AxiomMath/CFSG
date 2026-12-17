@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SVec
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SLin
 import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,16 +37,6 @@ end Sub
 
 section Lift
 
-theorem isPGroup_zpowers_of_pow_three {T : Type*} [Group T] {t : T} (ht : t ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers t) := by
-  intro g
-  obtain ⟨x, hx⟩ : ∃ x, x ∈ Subgroup.zpowers t ∧ x = (g : T) := ⟨g, g.2, rfl⟩
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, ← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, ht, one_zpow]
-  rfl
-
 theorem exists_pgroup_lift {N Γ : Type} [Group N] [Finite N] [Group Γ] (ρ : N →* Γ)
     (X : Subgroup Γ) (hXr : X ≤ ρ.range) (hX3 : IsPGroup 3 X) (e : N) (he : ρ e ∈ X)
     (he3 : e ^ 3 = 1) :
@@ -59,7 +51,7 @@ theorem exists_pgroup_lift {N Γ : Type} [Group N] [Finite N] [Group Γ] (ρ : N
     rw [MonoidHom.mem_ker.mp hk]; exact X.one_mem
   let eT : T := ⟨e, heT⟩
   have heT3 : eT ^ 3 = 1 := Subtype.ext (by simpa using he3)
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_pow_three heT3).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three heT3).exists_le_sylow
   let S : Subgroup N := (Q : Subgroup T).map T.subtype
   have hS3 : IsPGroup 3 S := Q.isPGroup.map _
   have heS : e ∈ S := ⟨eT, hQ (Subgroup.mem_zpowers eT), rfl⟩
@@ -99,7 +91,7 @@ theorem exists_pgroup_lift {N Γ : Type} [Group N] [Finite N] [Group Γ] (ρ : N
   have hker0 : Nat.card ρ.ker ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card T).factorization 3 = (Nat.card ρ.ker).factorization 3 + n := by
     rw [hTcard, hn, Nat.factorization_mul hker0 (pow_ne_zero _ (by norm_num)),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three]
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three]
     simp
   have hinf : Nat.card (S ⊓ ρ.ker : Subgroup N) ≤ 3 ^ (Nat.card ρ.ker).factorization 3 :=
     Item2119End6Proof.card_le_three_pow_of_isPGroup inf_le_right (hS3.to_inf_left)
@@ -245,7 +237,7 @@ theorem na_group {D M Y : Subgroup G} {e y d : G}
     have hv : u₁ (h v) = h (u₁ v) := by
       have := congrArg (fun f : Vec D ≃ₗ[F3] Vec D => f v) this
       exact this.symm
-    simp only [ε, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub]
+    simp only [ε, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub]
     rw [hv]
   have htransV : ∀ w w' : Vec D, w ∈ LinearMap.range ε → w' ∈ LinearMap.range ε → w ≠ 0 →
       w' ≠ 0 → ∃ h ∈ H, h w = w' := by

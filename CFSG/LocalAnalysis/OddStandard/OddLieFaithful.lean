@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
 import CFSG.ClassicalInvolution.OrderForm
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
 public import CFSG.LocalAnalysis.OddStandard.GlueL34
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 

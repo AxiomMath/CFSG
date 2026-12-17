@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item424ProofKFacts
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofQuot
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofBasic
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -91,7 +92,7 @@ theorem exists_lift_normalizer (hA : IsPGroup 3 A) (hAL : A ≤ Subgroup.normali
     have := (L.subgroupOf (L ⊔ A)).mul_mem hl (hθL hlt)
     simpa using this
   refine ⟨h, h.2, Subgroup.mem_subgroupOf.mp hhL, ?_, rfl⟩
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have h1 := (Subgroup.mem_normalizer_iff.mp hh ⟨x, Subgroup.mem_sup_right hx⟩).mp
     (Subgroup.mem_subgroupOf.mpr hx)
   exact Subgroup.mem_subgroupOf.mp h1

@@ -14,6 +14,7 @@ public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.GroupTheory.SteinbergCEThetaQuotientAction
 public import CFSG.RankThree.PartTwo.Sec14.Concl142HJ
 public import CFSG.Sporadic.McL.Simple
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -37,7 +38,7 @@ theorem mem_centralizer_of_j2 (hfix : J2AutFixNine) {A L : Subgroup G} {c : G}
     omega
   have hxN : x ∈ Subgroup.normalizer (L : Set G) := by
     refine Sec14.Proof1413Res3.centralizer_le_normalizer_of_mem_lA hS hS.zpowers_mem_omegaA
-      hS.mem_lA (Sec14.three_dvd_card_of_thetaQuot_j2 hJ) ?_
+      hS.mem_lA (Sec16.three_dvd_card_of_j2 hJ) ?_
     exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hS.mem_A) hxA
   have hLJ : Nonempty (↥L ≃* CFSG.Blueprint.NativeSporadic.J2) := by
     obtain ⟨e⟩ := hJ
@@ -54,7 +55,7 @@ theorem mem_centralizer_of_j2 (hfix : J2AutFixNine) {A L : Subgroup G} {c : G}
   have hφfix : ∀ e ∈ (A ⊓ L).subgroupOf L, φ e = e := by
     intro e he
     apply Subtype.ext
-    rw [hφ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [hφ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have heA : (e : G) ∈ A := (Subgroup.mem_subgroupOf.mp he).1
     have hc := Subgroup.mem_centralizer_iff.mp hxA (e : G) heA
     change x * (e : G) * x⁻¹ = (e : G)
@@ -63,7 +64,7 @@ theorem mem_centralizer_of_j2 (hfix : J2AutFixNine) {A L : Subgroup G} {c : G}
   intro l hl
   have h := congrArg (fun τ : MulAut ↥L => ((τ ⟨l, hl⟩ : ↥L) : G)) hφ1
   simp only [MulAut.one_apply] at h
-  rw [hφ, Sec4.normalizerMonoidHom_apply_coe] at h
+  rw [hφ, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h
   change x * l * x⁻¹ = l at h
   show l * x = x * l
   calc l * x = (x * l * x⁻¹) * x := by
@@ -89,7 +90,7 @@ theorem false_of_pCore_ne_bot {L : Subgroup G} {f : G} {F : Subgroup G}
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_right ((Subgroup.mem_centralizer_iff.mp hFcent) a ha) k).eq
   have hZea : CFSG.Open.IsElemAbelian 5 (Subgroup.zpowers f) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hf5]; exact pow_orderOf_eq_one f)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hf5]; exact pow_orderOf_eq_one f)
   have hAea : CFSG.Open.IsElemAbelian 5 (F ⊔ Subgroup.zpowers f) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hFea hZea hcomm
   have hdisj : F ⊓ Subgroup.zpowers f = ⊥ := by
@@ -149,7 +150,7 @@ theorem mem_center_thetaQuot_of_conj_eq_one {L : Subgroup G} {f : G}
   have hφsub : L.normalizerMonoidHom ⟨f, hfN⟩ l =
       (⟨f, hfL⟩ : ↥L) * l * (⟨f, hfL⟩ : ↥L)⁻¹ := by
     ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     simp
   have h2 : π (L.normalizerMonoidHom ⟨f, hfN⟩ l) =
       π ⟨f, hfL⟩ * π l * (π ⟨f, hfL⟩)⁻¹ := by
@@ -170,7 +171,7 @@ theorem centralizer_sup_pCore_eq_top {L : Subgroup G} {f : G}
   set O : Subgroup ↥L := CFSG.pCore 2 ↥L with hO
   have : O.Normal := CFSG.pCore_normal
   have hφcoe : ∀ l : ↥L, ((L.normalizerMonoidHom ⟨f, hfN⟩ l : ↥L) : G) = f * (l : G) * f⁻¹ :=
-    fun l => Sec4.normalizerMonoidHom_apply_coe hfN l
+    fun l => StandardType.GGRootNorm.coe_normalizerMonoidHom hfN l
   have hN : ∀ n ∈ O.map L.subtype, f * n * f⁻¹ ∈ O.map L.subtype := by
     intro n hn
     obtain ⟨o, ho, rfl⟩ := Subgroup.mem_map.mp hn
@@ -455,7 +456,7 @@ theorem thetaQuot_conj_eq_one_of_order_five (hfix : J2AutFixNine)
     rw [hσapp]
     congr 1
     apply Subtype.ext
-    rw [hφ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [hφ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have hxA : (x : G) ∈ A := Subgroup.mem_subgroupOf.mp hx
     have hc := Subgroup.mem_centralizer_iff.mp hfA (x : G) hxA
     change f * (x : G) * f⁻¹ = (x : G)

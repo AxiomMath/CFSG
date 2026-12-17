@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxL32E
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxL32Lift
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -23,18 +24,18 @@ theorem false_of_held_pump_core (hPump : Sol78.AlternatingPumpUpInput)
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin 11)} (hρJ : IsPermAction θ ρJ) {c e₀ : X}
     (he₀ : e₀ ∈ J) (hc : orderOf c = 2) (htc : t * c = c * t)
     (hcN : c ∈ normalizer (J : Set X)) (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4) {Jc : Subgroup X}
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) {Jc : Subgroup X}
     (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hJcpc : IsPComponent 2
       (Jc.subgroupOf (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))))
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc)
-    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ)
+      (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc)
+    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 11)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 11)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 11))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 11))) = coreImage θ hx)
     {M : Subgroup X} (hMC : M ≤ centralizer ({c} : Set X))
     (hMpc : IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X)))) (hJcM : Jc ≤ M)
     (htM : t ∈ normalizer (M : Set X)) (hres : CatalogueBPrimeJoin.primeResidual 2 ↥Jc = ⊤)
@@ -76,8 +77,8 @@ theorem false_of_held_pump_core (hPump : Sol78.AlternatingPumpUpInput)
     exact Subgroup.centralizer_le_normalizer _ hg
   have hE3 : ∃ h ∈ M, h * t = t * h ∧ ∃ (hhJ : h ∈ normalizer (J : Set X))
       (σD σF : Perm (Fin 11)), ρJ ⟨h, hhJ⟩ = σD * σF ∧
-        (∀ v ∉ (coreImage θ he₀).support, σD v = v) ∧
-        (∀ v ∈ (coreImage θ he₀).support, σF v = v) ∧ Perm.sign σF = -1 := by
+        (∀ v ∉ (coreImage θ he₀).supportFinset, σD v = v) ∧
+        (∀ v ∈ (coreImage θ he₀).supportFinset, σF v = v) ∧ Perm.sign σF = -1 := by
     obtain ⟨q, hqF, hqL⟩ : ∃ q ∈ fixedSubgroup (TBLit.oddQuotAction M ⟨t, htM⟩), q ∉ L := by
       by_contra hne
       push Not at hne
@@ -94,20 +95,20 @@ theorem false_of_held_pump_core (hPump : Sol78.AlternatingPumpUpInput)
       congr 1
       exact Subtype.ext hhc
     obtain ⟨σD, σF, hsplit, hσD, hσF, -, -⟩ :=
-      exists_split (coreImage θ he₀).support (apply_mem_support_iff_of_commute hπc)
+      exists_split (coreImage θ he₀).supportFinset (mem_support_iff_of_comm hπc)
     refine ⟨h, hhM, hht, hhJ, σD, σF, hsplit, hσD, hσF, ?_⟩
     rcases Int.units_eq_one_or (Perm.sign σF) with hs | hs
     · exfalso
       have hmem : σF ∈ (Perm.ofSubtype :
-          Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 11)) →* Perm (Fin 11)).range := by
+          Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 11)) →* Perm (Fin 11)).range := by
         rw [Perm.mem_range_ofSubtype_iff]
         intro v hv
-        change v ∈ (coreImage θ he₀).supportᶜ
+        change v ∈ (coreImage θ he₀).supportFinsetᶜ
         rw [Finset.mem_compl]
         intro hvD
-        exact (Perm.mem_support.mp hv) (hσF v hvD)
+        exact (Perm.mem_supportFinset_iff.mp hv) (hσF v hvD)
       obtain ⟨b, hb⟩ := hmem
-      have hbA : b ∈ alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 11)) := by
+      have hbA : b ∈ alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 11)) := by
         rw [Perm.mem_alternatingGroup, ← Perm.sign_ofSubtype, hb, hs]
       obtain ⟨xq, hxq⟩ := χ.surjective ⟨b, hbA⟩
       obtain ⟨j, rfl⟩ := QuotientGroup.mk_surjective xq
@@ -128,11 +129,11 @@ theorem false_of_held_pump_core (hPump : Sol78.AlternatingPumpUpInput)
         have hρj' : ρJ ⟨(j : X), le_normalizer hjJ⟩ = coreImage θ hjJ :=
           hρJ.apply_of_mem (by norm_num) ⟨(j : X), hjJ⟩
         rw [h1, map_mul, map_inv, hρj', hρj, hsplit, mul_inv_cancel_right]
-      have hwD : (ρJ ⟨h * (j : X)⁻¹, hwJ⟩).support ⊆ (coreImage θ he₀).support := by
+      have hwD : (ρJ ⟨h * (j : X)⁻¹, hwJ⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset := by
         rw [hρw]
         intro v hv
         by_contra hvD
-        exact (Perm.mem_support.mp hv) (hσD v hvD)
+        exact (Perm.mem_supportFinset_iff.mp hv) (hσD v hvD)
       obtain ⟨-, hwK⟩ := L32.mem_coreActionKernel_of_support_subset hρJ he₀ hJcJ hres hinv
         hsubP χ hχ hwJ hwc hwD
       have hjt : (j : X) * t = t * j := mem_centralizer_singleton_iff.mp (hJcJ'.trans hJC j.2)

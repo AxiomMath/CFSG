@@ -1,38 +1,13 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.Hyp
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
 namespace CFSG.GH74.QTGen4.Ku
-
-theorem kuPerm_card_fin3 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
-theorem kuMulZMod2_card : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
-theorem kuPerm_pow_six : ∀ σ : Equiv.Perm (Fin 3), σ ^ 6 = 1 := by decide
-
-theorem kuPerm_sq_of_two_pow {σ : Equiv.Perm (Fin 3)} {k : ℕ} (hk : σ ^ (2 ^ k) = 1) :
-    σ ^ 2 = 1 := by
-  have hd6 : orderOf σ ∣ 6 := orderOf_dvd_of_pow_eq_one (kuPerm_pow_six σ)
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  rw [hj] at hd6
-  rw [← orderOf_dvd_iff_pow_eq_one, hj]
-  rcases Nat.lt_or_ge j 2 with hj2 | hj2
-  · have h2 := pow_dvd_pow 2 (show j ≤ 1 by omega)
-    simpa using h2
-  · exfalso
-    have h4 : 2 ^ 2 ∣ 6 := (pow_dvd_pow 2 hj2).trans hd6
-    norm_num at h4
-
-set_option maxRecDepth 10000 in
-theorem kuPerm_eq_one_of_conj_sq : ∀ σ : Equiv.Perm (Fin 3), σ ^ 2 = 1 →
-    (∀ τ : Equiv.Perm (Fin 3), (σ * (τ * σ * τ⁻¹)) ^ 2 = 1) → σ = 1 := by
-  decide
 
 @[expose] def kuKer {G : Type} [Group G] {H : Subgroup G}
     (φ : ↥H →* Equiv.Perm (Fin 3) × Multiplicative (ZMod 2)) : Subgroup ↥H :=
@@ -43,7 +18,7 @@ theorem card_kuKer {G : Type} [Group G] [Finite G] {H : Subgroup G} (hH : Nat.ca
     Nat.card (kuKer φ) = 64 := by
   have hidx : (MonoidHom.fst (Equiv.Perm (Fin 3)) (Multiplicative (ZMod 2))).ker.index = 6 := by
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr Prod.fst_surjective,
-      Nat.card_congr Subgroup.topEquiv.toEquiv, kuPerm_card_fin3]
+      Nat.card_congr Subgroup.topEquiv.toEquiv, card_perm_three]
   have hidx' : (kuKer φ).index = 6 := by
     unfold kuKer
     rw [Subgroup.index_comap_of_surjective _ hφs]
@@ -60,7 +35,7 @@ theorem card_H_aux (h : KuHyp G T M H P z) : Nat.card H = 384 := by
   obtain ⟨φ, hφs, hker⟩ := h.hQuot
   have hq : Nat.card (↥H ⧸ φ.ker) = 12 := by
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv,
-      Nat.card_prod, kuPerm_card_fin3, kuMulZMod2_card]
+      Nat.card_prod, card_perm_three, card_multiplicative_zmod_two]
   have hP := h.pExtra.2.1
   have hk : Nat.card φ.ker = 32 := by
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.pH).toEquiv]
@@ -89,7 +64,7 @@ theorem card_pCore_H_aux [Finite G] (h : KuHyp G T M H P z) :
       simpa using this
     have h1 : φ x ^ (2 ^ k) = 1 := by rw [← map_pow φ x, hak, map_one]
     have h3 : π (φ x) ^ (2 ^ k) = 1 := by rw [← map_pow π (φ x), h1, map_one]
-    exact kuPerm_sq_of_two_pow h3
+    exact perm3_sq_of_two_pow h3
   have hpK : CFSG.Open.pCore 2 H ≤ kuKer φ := by
     intro a ha
     have hσ : π (φ a) ^ 2 = 1 := hG a ha
@@ -110,7 +85,7 @@ theorem card_pCore_H_aux [Finite G] (h : KuHyp G T M H P z) :
         simp only [map_mul, hkτ, hkinv]
       rw [e] at h1
       exact h1
-    have hid : π (φ a) = 1 := kuPerm_eq_one_of_conj_sq (π (φ a)) hσ hall
+    have hid : π (φ a) = 1 := perm_three_key (π (φ a)) hσ hall
     unfold kuKer
     exact Subgroup.mem_comap.mpr (MonoidHom.mem_ker.mpr hid)
   have hEq : CFSG.Open.pCore 2 H = kuKer φ := le_antisymm hpK hKle

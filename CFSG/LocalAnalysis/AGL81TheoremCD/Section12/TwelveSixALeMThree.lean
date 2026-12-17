@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSevenSylow
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.HGenProof
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenLayer
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDCentralizerReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81CNineTen
 
 public section
 
@@ -30,54 +32,6 @@ theorem TwelveSixKCtx.eq_of_le_block
     (CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) inf_le_left).trans hrankL.le
   exact CFSG.LocalAnalysis.RankThreeUC.eq_of_card_eq_prime_of_pRank_le_one
     hU.to_inf_right hrank (le_inf hAL hAU) (le_inf hBL hBU) hA hB
-
-private theorem map_conj_eq_self_of_mem_pair {U L B : Subgroup G}
-    (hU : IsPGroup 3 U)
-    (horbit : ∀ u : ↥U, L.map (MulAut.conj (u : G)).toMonoidHom ∈
-      ({L, B} : Set (Subgroup G))) :
-    ∀ u : ↥U, L.map (MulAut.conj (u : G)).toMonoidHom = L := by
-  classical
-  let : MulAction (MulAut G) (Subgroup G) := Subgroup.pointwiseMulAction
-  let : MulAction ↥U (Subgroup G) :=
-    MulAction.compHom (Subgroup G) ((MulAut.conj : G →* MulAut G).comp U.subtype)
-  have hsmul : ∀ (u : ↥U) (P : Subgroup G),
-      u • P = P.map (MulAut.conj (u : G)).toMonoidHom := by
-    intro u P
-    rw [MulAction.compHom_smul_def]
-    change MulAut.conj (u : G) • P = P.map (MulAut.conj (u : G)).toMonoidHom
-    ext x
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
-      MulAut.conj_inv_apply, Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  have hsub : MulAction.orbit ↥U L ⊆ ({L, B} : Set (Subgroup G)) := by
-    rintro P ⟨u, rfl⟩
-    change u • L ∈ ({L, B} : Set (Subgroup G))
-    rw [hsmul u L]
-    exact horbit u
-  have hcard2 : (MulAction.orbit ↥U L).ncard ≤ 2 := by
-    refine (Set.ncard_le_ncard hsub).trans ?_
-    calc ({L, B} : Set (Subgroup G)).ncard ≤ ({B} : Set (Subgroup G)).ncard + 1 :=
-          Set.ncard_insert_le L {B}
-      _ = 2 := by simp
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨n, hn⟩ := IsPGroup.card_orbit hU L
-  rw [Nat.card_coe_set_eq] at hn
-  have hn0 : n = 0 := by
-    by_contra h
-    have h1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr h
-    have h3n : 3 ≤ 3 ^ n := by simpa using Nat.pow_le_pow_right (by norm_num : 0 < 3) h1
-    omega
-  have hcard1 : (MulAction.orbit ↥U L).ncard = 1 := by rw [hn, hn0, pow_zero]
-  obtain ⟨x, hx⟩ := Set.ncard_eq_one.mp hcard1
-  have hxL : x = L := by
-    have hLmem : L ∈ MulAction.orbit ↥U L := ⟨1, by simp⟩
-    rw [hx] at hLmem
-    exact (Set.mem_singleton_iff.mp hLmem).symm
-  rw [hxL] at hx
-  intro u
-  have hmem : u • L ∈ ({L} : Set (Subgroup G)) := by
-    rw [← hx]
-    exact ⟨u, rfl⟩
-  simpa [hsmul u L] using hmem
 
 omit [Finite G] in
 private theorem map_conj_mem_pair_of_mem_three_of_fixed {U L A B : Subgroup G}
@@ -327,31 +281,6 @@ private theorem map_conj_eq_of_map_conj_eq
           Subgroup.map_mono hWL
       _ = L' := hLv
   · exact (Subgroup.map_mono hWV).trans (le_of_eq hVinv)
-omit [Finite G] in
-private theorem eq_bot_of_inv_and_comm {W W' : Subgroup G} {t : G}
-    (hW : Nat.card W = 3) (hinv : ∀ w ∈ W, t * w * t⁻¹ = w⁻¹)
-    (hcomm : ∀ w ∈ W', t * w = w * t) (hle : W ≤ W') : W = ⊥ := by
-  refine le_bot_iff.mp ?_
-  intro w hw
-  have hw' : w ∈ W' := hle hw
-  have hinv' := hinv w hw
-  have hcent := hcomm w hw'
-  have hw_eq_inv : w = w⁻¹ := by
-    have h1 : t * w * t⁻¹ = w := by rw [hcent]; group
-    rw [hinv'] at h1
-    exact h1.symm
-  have hw2 : w ^ 2 = 1 := by
-    rw [pow_two]
-    nth_rewrite 2 [hw_eq_inv]
-    exact mul_inv_cancel w
-  have hdvd3 : orderOf w ∣ 3 := by
-    have := Subgroup.orderOf_dvd_natCard W hw
-    rwa [hW] at this
-  have hdvd2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one hw2
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd3 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hdvd2
-    exact absurd hdvd2 (by norm_num)
 private theorem orbit_ncard_eq_three
     {U : Subgroup G} [MulAction ↥U (Subgroup G)]
     (hU3 : IsPGroup 3 U) {W W₁ W₂ W₃ : Subgroup G}
@@ -516,7 +445,7 @@ private theorem starPreimageData_exists (H : Subgroup G) :
   have hHN : H ≤ Subgroup.normalizer (R : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRH).mp hRnorm
   have hOleR : relPPrimeCore 3 H ≤ R := by
-    rw [nineTenGen_relPPrimeCore_eq_map Nat.prime_three H]
+    rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self Nat.prime_three H]
     dsimp [R]
     refine Subgroup.map_mono ?_
     intro x hx
@@ -542,7 +471,7 @@ private theorem pCore_le_starImg_of_inf_le
   have hRle : R ≤ relPPrimeCore 3 H ⊔ D.V :=
     hRsup.trans (sup_le le_sup_left (hle.trans le_sup_right))
   have hstarO : starImg 3 H (relPPrimeCore 3 H) = ⊥ := by
-    rw [nineTenGen_relPPrimeCore_eq_map Nat.prime_three H]
+    rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self Nat.prime_three H]
     dsimp only [starImg, Subgroup.subgroupOf]
     rw [Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
@@ -628,7 +557,7 @@ private theorem W_le_V (D : TwelveSixIData H L₁ L₂ L₃ n₁ n₂ n₃) {V :
     exact h.trans hV0V
 
 omit [Finite G] in
-private theorem W_le_DV (D : TwelveSixIData H L₁ L₂ L₃ n₁ n₂ n₃) :
+public theorem W_le_DV (D : TwelveSixIData H L₁ L₂ L₃ n₁ n₂ n₃) :
     D.W₁ ≤ D.V ∧ D.W₂ ≤ D.V ∧ D.W₃ ≤ D.V := by
   refine ⟨?_, ?_, ?_⟩
   · rw [D.cfg.join]; exact le_sup_left.trans le_sup_left
@@ -636,7 +565,7 @@ private theorem W_le_DV (D : TwelveSixIData H L₁ L₂ L₃ n₁ n₂ n₃) :
   · rw [D.cfg.join]; exact le_sup_right
 
 omit [Finite G] in
-private theorem W_le_L (D : TwelveSixIData H L₁ L₂ L₃ n₁ n₂ n₃) :
+public theorem W_le_L (D : TwelveSixIData H L₁ L₂ L₃ n₁ n₂ n₃) :
     D.W₁ ≤ L₁ ∧ D.W₂ ≤ L₂ ∧ D.W₃ ≤ L₃ :=
   ⟨D.le₁.trans (D.le_inf₁.trans inf_le_right),
    D.le₂.trans (D.le_inf₂.trans inf_le_right),
@@ -1029,7 +958,7 @@ theorem TwelveSixKCtx.starImg_V_le_pCore
   have hS' : CFSG.ABGLocalTools.IsSylowOf 3 (V ⊓ R) R :=
     hVsylH.inf_of_le_normalizer hRH hHN
   have hRsup : R ≤ relPPrimeCore 3 H ⊔ (V ⊓ R) :=
-    nineTenGen_le_sup_of_starImg_isPGroup Nat.prime_three hRH hOleR hUp hS'
+    RankThreeUC.AGL81C.le_sup_of_starImg_isPGroup Nat.prime_three hRH hOleR hUp hS'
   by_cases hle : V ⊓ R ≤ D.V
   · exact starImg_V_le_pCore_of_le hc D hY hRsup hstarR hle
   · obtain ⟨v, hvVR, hvV0⟩ : ∃ v : G, v ∈ V ⊓ R ∧ v ∉ D.V := by

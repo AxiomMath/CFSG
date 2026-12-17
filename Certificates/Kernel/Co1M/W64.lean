@@ -7,6 +7,7 @@ public import CFSG.Sporadic.Co1.Module.Co2StabLitInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Sporadic.Co1.Module.InvFam
 public import CFSG.Sporadic.Co1.Module.Forms
+import Certificates.Kernel.Co1M.W10070
 
 public section
 
@@ -46,23 +47,13 @@ open CFSG.KD.Co1M CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.KC.InvFam CFSG.KC
   PVP := PVP64
   U := U64
 
-theorem c64_beq {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem c64_conjL_length (G Gi : Nat) : ∀ E : List Nat, (conjL G Gi E).length = E.length
   | [] => rfl
   | _ :: E => congrArg Nat.succ (c64_conjL_length G Gi E)
 
-theorem c64_lenL : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (c64_lenL L)
-
 theorem inO64_eq : inO64 = fun w =>
     orbMemK 98280 (CFSG.KC.VecK.lk CertificateChecks.KernelVec.Co1.S 32) 17 w :=
   funext fun w => cm_orb_inPts w
-
-theorem c64_one {act : Nat → Nat → Nat} {ng root wv n : Nat} {T : STree} (hcov : n ≤ T.C * T.B)
-    (h : chunksK act ng root T.tab n wv T.wl T.wp T.B 0 T.C = true) : T.OK act ng root wv n :=
-  ⟨hcov, fun c hc => by simpa using (allN_iff _ _).1 h c hc⟩
 
 theorem w64_prog : progK 24 R64 P64 2 = true := by quickRfl
 
@@ -100,21 +91,21 @@ theorem ok64 : SylOK w64 := by
   obtain ⟨pl, pp⟩ := andB_true_iff.1 k64_piv
   exact {
     rA := by
-      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← c64_beq a0]
+      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← Nat.eq_of_beq_eq_true a0]
       rfl
     rB := by
-      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← c64_beq a1]
+      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← Nat.eq_of_beq_eq_true a1]
       rfl
     prog := w64_prog
     tr := tr
     lenSI := rfl
     idx := ix
     fix := fx
-    ginv := c64_beq gi
+    ginv := Nat.eq_of_beq_eq_true gi
     seed := sd
     progS := w64_progS
     trS := trS
-    flag := ⟨c64_beq q1, c64_beq q2⟩
+    flag := ⟨Nat.eq_of_beq_eq_true q1, Nat.eq_of_beq_eq_true q2⟩
     uni := un
     lenLV := rfl
     idxS := ixS
@@ -127,8 +118,8 @@ theorem ok64 : SylOK w64 := by
     tree := fun j hj => by
       have hj' : j < 2 := hj
       interval_cases j
-      · exact c64_one (by decide) k64_l0
-      · exact c64_one (by decide) k64_l1
+      · exact tree_ok (by decide) k64_l0
+      · exact tree_ok (by decide) k64_l1
     prod := by decide
     cn := k64_cn
     cm := fun k hk => by
@@ -148,7 +139,7 @@ theorem ok64 : SylOK w64 := by
       change E64.length + (conjL (getL 0 R64 23) (getL 0 R64 24) E64).length ≤
         PP64.length + L64.length
       rw [c64_conjL_length]
-      rw [c64_lenL, c64_lenL, c64_lenL] at h
+      rw [CFSG.KC.Co1Sub.lenL_eq_length, CFSG.KC.Co1Sub.lenL_eq_length, CFSG.KC.Co1Sub.lenL_eq_length] at h
       exact h
     wit := by
       rw [inO64_eq]

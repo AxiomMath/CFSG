@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtI51Corr
 public import CFSG.Quasithin.H13.GoldschmidtI51Elem
 public import CFSG.Quasithin.H13.Sp62DSystem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -110,7 +111,7 @@ theorem relIndex_pCoreOf_eq_card {X T : Subgroup G} (hTX : T ≤ X) (φ : ↥X �
   rw [hT, hker] at h1
   have h2 := Subgroup.relIndex_map_map_of_injective (f := X.subtype)
     (CFSG.Open.pCore 2 ↥X) (T.subgroupOf X) X.subtype_injective
-  rw [CFSG.Quasithin.H13.A6.map_subtype_subgroupOf hTX] at h2
+  rw [map_subgroupOf_subtype hTX] at h2
   exact h2.trans h1
 
 end CFSG.Quasithin.H13.I51

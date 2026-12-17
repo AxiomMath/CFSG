@@ -3,25 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Data
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreLoc
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction
 
 open Subgroup CFSG.EvenSporadicStandard.Solomon78
-
-theorem center_eq_bot_of_isSimpleGroup_nonabelian {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (hnc : ∃ a b : Y, a * b ≠ b * a) : center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Y) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-
-theorem mulAut_mul_conj_mul_inv {Y : Type} [Group Y] (g : MulAut Y) (y : Y) :
-    g * MulAut.conj y * g⁻¹ = MulAut.conj (g y) := by
-  ext z
-  simp [MulAut.conj_apply, MulAut.mul_apply]
 
 theorem autOddCoreTrivial_of_sporadicOddCoreFree {s : TauCeti.SporadicName}
     (hs : CFSG.ComponentClassification.CatalogueU.SporadicOddCoreFree s) {Y : Type} [Group Y]
@@ -31,7 +20,7 @@ theorem autOddCoreTrivial_of_sporadicOddCoreFree {s : TauCeti.SporadicName}
   have hord : orderOf ν = 2 := orderOf_eq_prime (by rw [pow_two]; exact hνν) hν1
   have hbal := CFSG.ComponentClassification.Foote5.hbal_of_coreFree hna
     (CFSG.ComponentClassification.Foote5.coreFree_of_sporadicOddCoreFree hs θ) ν hord
-  have hZ : center Y = ⊥ := center_eq_bot_of_isSimpleGroup_nonabelian hna
+  have hZ : center Y = ⊥ := center_eq_bot_of_nonabelian hna
   have hκ : Function.Injective (MulAut.conj : Y →* MulAut Y) := by
     intro a b hab
     have key : ∀ z : Y, b⁻¹ * a * z = z * (b⁻¹ * a) := by
@@ -66,7 +55,7 @@ theorem autOddCoreTrivial_of_sporadicOddCoreFree {s : TauCeti.SporadicName}
       rw [← this, (hFmem y).1 hy]
     refine ⟨(g : MulAut Y) y, hgy, ?_⟩
     simp only [Subgroup.coe_mul, InvMemClass.coe_inv]
-    rw [← hyn, ← mulAut_mul_conj_mul_inv]
+    rw [← hyn, ← mul_conj_mul_inv]
   have hcoreE : pPrimeCore 2 ↥(F'.subgroupOf D) = ⊥ := by
     have : (F'.subgroupOf D).Normal := hnormE
     set R : Subgroup ↥D := (pPrimeCore 2 ↥(F'.subgroupOf D)).map (F'.subgroupOf D).subtype

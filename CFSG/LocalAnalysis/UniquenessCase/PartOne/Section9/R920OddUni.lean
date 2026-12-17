@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddLstar
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddSigPi
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddUniFlag
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddUniKer
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -54,7 +55,7 @@ theorem not_dvd_card_center_barImage_L9_of_lieModel (S : Slice D L D₃ Y H q) {
     ¬ q ∣ Nat.card (center ↥(barImage H (F09.L9 Y H))) := by
   intro hdvd
   obtain ⟨e⟩ := S.nonempty_lbar9_mulEquiv hyp hI
-  have hd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA
+  have hd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA
     (CFSG.Quasithin.A3.isQuasisimple_iff_open.2 (S.isQuasisimple_barImage_L9 hyp hI))
     ((CFSG.Blueprint.LieModel.of_mulEquiv e hmod).statedClassicalModel
       (by rcases ht with rfl | rfl <;> decide))
@@ -129,7 +130,7 @@ theorem false_of_lieChar (S : Slice D L D₃ Y H q) (hq : 7 < q)
     have htop : xbar9 Y H = ⊤ := Subgroup.eq_top_of_card_eq _ (Nat.dvd_antisymm
       (Subgroup.card_subgroup_dvd_card _) (by rw [hcard]; exact S.card_bar2_opp_dvd_card_xbar9))
     have hXM : Opp 3 Y ≤ H ⊓ D.M :=
-      le_inf ((opp_le 3 Y).trans S.Y_le_H) ((opp_le 3 Y).trans S.Y_le_M)
+      le_inf ((F09.opp_le_self 3 Y).trans S.Y_le_H) ((F09.opp_le_self 3 Y).trans S.Y_le_M)
     have hle : F09.img9 H (Opp 3 Y) ≤ F09.img9 H (H ⊓ D.M) :=
       Subgroup.map_mono fun y hy => hXM hy
     have hXW : xbar9 Y H ≤ wbar9 D Y H := fun z hz =>

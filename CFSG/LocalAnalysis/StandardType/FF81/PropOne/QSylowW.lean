@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.CenBOdd
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.CenTauSylow
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 @[expose] public section
 
@@ -12,22 +13,11 @@ namespace CFSG.StandardType.FF81.PropOne
 
 open CFSG.StandardType.GGFF
 
-private theorem conj_pow_eq_pow {G : Type*} [Group G] {g b : G} {k : ℤ}
-    (h : g * b * g⁻¹ = b ^ k) (n : ℕ) :
-    g ^ n * b * (g ^ n)⁻¹ = b ^ (k ^ n) := by
-  induction n with
-  | zero => simp
-  | succ m ih =>
-    have hstep : g ^ (m + 1) * b * (g ^ (m + 1))⁻¹ = g * (g ^ m * b * (g ^ m)⁻¹) * g⁻¹ := by
-      group
-    rw [hstep, ih, ← conj_zpow (a := g) (b := b) (i := (k ^ m : ℤ)), h, ← zpow_mul,
-      pow_succ']
-
 private theorem conj_eq_self_of_mem_zpowers {G : Type*} [Group G] {g b : G} {k : ℤ} {e : ℕ}
     (hb : orderOf b = 3) (hg : g ^ 3 ^ e = 1) (hconj : g * b * g⁻¹ = b ^ k) :
     g * b * g⁻¹ = b := by
   have hb_eq : b = b ^ (k ^ (3 ^ e)) := by
-    have h := conj_pow_eq_pow hconj (3 ^ e)
+    have h := pow_conj hconj (3 ^ e)
     rw [hg] at h
     simpa using h
   have hmod : k ^ (3 ^ e) ≡ 1 [ZMOD (3 : ℤ)] := by
@@ -281,7 +271,7 @@ theorem maximal_in_cen_tau {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L 
     have : (⟨t, ht⟩ : ↥T) ∈ (Subgroup.zpowers b ⊔ Subgroup.zpowers c).subgroupOf T := by
       rw [he]; trivial
     exact Subgroup.mem_subgroupOf.mp this
-  obtain ⟨g, hgN, hgQ'⟩ := _root_.IsConcreteLE.exists_of_lt
+  obtain ⟨g, hgN, hgQ'⟩ := _root_.exists_mem_notMem_of_lt
     (hcond ((Subgroup.zpowers b ⊔ Subgroup.zpowers c).subgroupOf T) hQ'lt)
   have hgQ : (g : G) ∉ Subgroup.zpowers b ⊔ Subgroup.zpowers c :=
     fun hq => hgQ' (Subgroup.mem_subgroupOf.mpr hq)

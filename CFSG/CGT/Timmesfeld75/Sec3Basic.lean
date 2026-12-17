@@ -43,7 +43,7 @@ theorem Cfg.normIn_conjSubgroup_le_cfgM (c : Cfg T T₁) {x : G} (hx : x ∈ T �
   by_contra huM
   obtain ⟨huC, huN⟩ := mem_normIn.1 hu
   have hs : x⁻¹ * u * x ∈ T := mem_conjSubgroup.1 huC
-  have huu : u * u = 1 := elemAbelian_mul_self (isElemAbelian_conjSubgroup c.wc.1 x) huC
+  have huu : u * u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup c.wc.1 x) huC
   have hsM : x⁻¹ * u * x ∉ cfgM T T₁ := fun h => huM (by
     have h' := c.conj_mem_cfgM hx h
     rwa [show x * (x⁻¹ * u * x) * x⁻¹ = u by group] at h')
@@ -69,9 +69,9 @@ theorem Cfg.exists_mem_conjSubgroup_of_isConj_mod [Finite G] (c : Cfg T T₁)
       a ∉ cfgM T T₁ → ∃ k ∈ T ⊔ T₁, (k * b * k⁻¹)⁻¹ * a ∈ cfgM T T₁)
     {a : G} (ha : a ∈ T ⊔ T₁) (haa : a * a = 1) (haM : a ∉ cfgM T T₁) :
     ∃ x ∈ T ⊔ T₁, a ∈ conjSubgroup x T := by
-  obtain ⟨t, htT, htL⟩ := IsConcreteLE.exists_of_lt (c.normIn_lt hconj)
+  obtain ⟨t, htT, htL⟩ := exists_mem_notMem_of_lt (c.normIn_lt hconj)
   have htM : t ∉ cfgM T T₁ := fun hM => htL (by rw [← c.inf_cfgM]; exact ⟨htT, hM⟩)
-  have htt : t * t = 1 := elemAbelian_mul_self c.wc.1 htT
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc.1 htT
   obtain ⟨k, hk, hkm⟩ := hQ t (Subgroup.mem_sup_left htT) htt htM a ha haa haM
   obtain ⟨a', ha'def⟩ : ∃ a', a' = k * t * k⁻¹ := ⟨_, rfl⟩
   rw [← ha'def] at hkm
@@ -80,7 +80,7 @@ theorem Cfg.exists_mem_conjSubgroup_of_isConj_mod [Finite G] (c : Cfg T T₁)
     calc a' * a' = k * (t * t) * k⁻¹ := by rw [ha'def]; group
       _ = 1 := by rw [htt]; group
   have ha'mem : a' ∈ conjSubgroup k T := mem_conjSubgroup.2 (by rw [ht']; exact htT)
-  have hmm : (a'⁻¹ * a) * (a'⁻¹ * a) = 1 := elemAbelian_mul_self c.isElemAbelian_cfgM hkm
+  have hmm : (a'⁻¹ * a) * (a'⁻¹ * a) = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.isElemAbelian_cfgM hkm
   have hcomm : a' * (a'⁻¹ * a) = (a'⁻¹ * a) * a' := by
     rw [inv_eq_of_mul_eq_one_right ha'a'] at hmm ⊢
     calc a' * (a' * a) = a := by rw [← mul_assoc, ha'a', one_mul]

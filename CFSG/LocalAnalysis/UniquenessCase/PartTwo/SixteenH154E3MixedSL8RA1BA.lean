@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Cfg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMa
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22uh
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,13 +18,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16h_sl28_ra1ba_barSub_sup (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    {X₁ X₂ : Subgroup G} (h₁ : X₁ ≤ stabTil V₀ V) (h₂ : X₂ ≤ stabTil V₀ V) :
-    barSub V₀ V hV (X₁ ⊔ X₂) = barSub V₀ V hV X₁ ⊔ barSub V₀ V hV X₂ := by
-  unfold barSub
-  rw [Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
 
 private theorem s16h_sl28_not_isCyclic_of_isElemAbelian_seven {X : Type} [Group X]
     {E : Subgroup X} (hE : IsElemAbelian 7 E) (hcard : 7 ^ 2 ≤ Nat.card E) :
@@ -35,12 +29,6 @@ private theorem s16h_sl28_not_isCyclic_of_isElemAbelian_seven {X : Type} [Group 
   rw [hg] at h1
   have h2 := Nat.le_of_dvd (by norm_num : 0 < 7) h1
   nlinarith
-
-private theorem s16h_sl28_isCyclic_of_map_subtype {S : Type*} [Group S] {H : Subgroup S}
-    {P : Subgroup H} (hc : IsCyclic ↥(P.map H.subtype)) : IsCyclic ↥P :=
-  isCyclic_of_surjective
-    (Subgroup.equivMapOfInjective P H.subtype H.subtype_injective).symm.toMonoidHom
-    (Subgroup.equivMapOfInjective P H.subtype H.subtype_injective).symm.surjective
 
 theorem s16h_sl28_seven_sup_pRank_two
     (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V L)
@@ -100,7 +88,7 @@ theorem s16h_sl28_seven_sup_pRank_two
       exact hge
   have hbar : barSub ⊥ V hV H = A ⊔ B := by
     rw [hH, hA, hB, lBar]
-    exact s16h_sl28_ra1ba_barSub_sup ⊥ V hV hLst hLxst
+    exact s16h_uelem_barSub_sup ⊥ V hV hLst hLxst
   have hE_range : E ≤ φ.range := by
     rw [hrange, hbar]
     exact hEAB
@@ -109,7 +97,7 @@ theorem s16h_sl28_seven_sup_pRank_two
   obtain ⟨S, hS7, hSnc⟩ :=
     s16h_exists_noncyclic_of_le_range φ Nat.prime_seven hE_range hEab.isPGroup hEnc
   have hSncmap : ¬ IsCyclic ↥(S.map H.subtype) := fun hc =>
-    hSnc (s16h_sl28_isCyclic_of_map_subtype hc)
+    hSnc (s16h_isCyclic_of_map_subtype hc)
   have h2 := uc22p22u_two_le_pRank Nat.prime_seven (by norm_num) (hS7.map H.subtype) hSncmap
   have hle := CFSG.SectionRank.pRank_mono (p := 7) (by norm_num) (Subgroup.map_subtype_le S)
   exact le_trans h2 (by simpa [hH] using hle)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22e
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22n
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Frob
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,44 +13,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (jOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22p22t_frattini_sup {q : ℕ} [Fact q.Prime] {H K S : Subgroup G} (hKH : K ≤ H)
-    (hHK : H ≤ normalizer (K : Set G)) (hS : CFSG.ABGLocalTools.IsSylowOf q S K) :
-    H ≤ K ⊔ (H ⊓ normalizer (S : Set G)) := by
-  classical
-  have : (K.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).2 hHK
-  obtain ⟨hSK, hSp, hSidx⟩ := CFSG.ABGLocalTools.isSylowOf_iff.1 hS
-  have hSH : S ≤ H := hSK.trans hKH
-  have hS' : CFSG.ABGLocalTools.IsSylowOf q (S.subgroupOf H) (K.subgroupOf H) := by
-    refine CFSG.ABGLocalTools.isSylowOf_iff.2 ⟨fun x hx => hSK hx, hSp.comap_subtype, ?_⟩
-    rwa [Subgroup.relIndex_subgroupOf hKH]
-  obtain ⟨S₀, hS₀⟩ := hS'
-  have hF : Subgroup.normalizer (((S₀ : Subgroup ↥(K.subgroupOf H)).map
-      (K.subgroupOf H).subtype : Subgroup ↥H) : Set ↥H) ⊔ K.subgroupOf H = ⊤ :=
-    Sylow.normalizer_sup_eq_top S₀
-  rw [hS₀] at hF
-  intro h hh
-  have hmem : (⟨h, hh⟩ : ↥H) ∈ Subgroup.normalizer ((S.subgroupOf H : Subgroup ↥H) : Set ↥H) ⊔
-      K.subgroupOf H := by
-    rw [hF]
-    trivial
-  obtain ⟨n, hn, k, hk, hnk⟩ := Subgroup.mem_sup_of_normal_right.1 hmem
-  have hnG : (n : G) ∈ normalizer (S : Set G) := by
-    have hn' := hn
-    rw [Subgroup.mem_normalizer_iff] at hn' ⊢
-    intro x
-    constructor
-    · intro hx
-      exact (hn' ⟨x, hSH hx⟩).1 hx
-    · intro hx
-      have hxH : x ∈ H := by
-        have h1 : (n : G) * x * (n : G)⁻¹ ∈ H := hSH hx
-        have := H.mul_mem (H.mul_mem (H.inv_mem n.2) h1) n.2
-        simpa [mul_assoc] using this
-      exact (hn' ⟨x, hxH⟩).2 hx
-  have hh' : h = (n : G) * (k : G) := congrArg Subtype.val hnk.symm
-  rw [hh']
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_right ⟨n.2, hnG⟩) (Subgroup.mem_sup_left hk)
 
 theorem uc22p22t_M_le_normalizer_jOf (D : Data G) :
     D.M ≤ normalizer ((proofN D : Subgroup G) : Set G) := by
@@ -74,14 +37,14 @@ theorem uc22p22t_exists_sylow_normalizing_jOf (D : Data G) {p : ℕ} (hp : p.Pri
   have hMN := uc22p22t_M_le_normalizer_jOf D
   have hTN : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ proofN D) (proofN D) :=
     D.sylowM.inf_of_le_normalizer hNM hMN
-  have hFr := uc22p22t_frattini_sup hNM hMN hTN
+  have hFr := AGL81C.frattini_le_sup_normalizer hNM hMN hTN
   set Hn : Subgroup G := D.M ⊓ normalizer ((D.T ⊓ proofN D : Subgroup G) : Set G) with hHn
   have hHnM : Hn ≤ D.M := inf_le_left
   have hMeq : proofN D ⊔ Hn = D.M := le_antisymm (sup_le hNM hHnM) hFr
   obtain ⟨P, hP⟩ := CFSG.ABGLocalTools.exists_isSylowOf p Hn
   refine ⟨P, ?_, ?_⟩
   · have hHnN : Hn ≤ normalizer ((proofN D : Subgroup G) : Set G) := hHnM.trans hMN
-    have hprod := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hHnN
+    have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hHnN
     rw [sup_comm, hMeq] at hprod
     have hN0 : (Nat.card (proofN D)).factorization p = 0 :=
       Nat.factorization_eq_zero_of_not_dvd hpN
@@ -91,7 +54,7 @@ theorem uc22p22t_exists_sylow_normalizing_jOf (D : Data G) {p : ℕ} (hp : p.Pri
     have hfac := congrArg (fun n => n.factorization p) hprod
     rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
       Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hfac
-    simp only [Finsupp.add_apply, hN0, hI0, add_zero] at hfac
+    simp only [add_apply, hN0, hI0, add_zero] at hfac
     refine CFSG.ABGLocalTools.isSylowOf_of_card (hP.le.trans hHnM) ?_
     rw [hP.card_eq, hfac]
   · intro y hy x hx
@@ -109,7 +72,7 @@ theorem uc22p22t_faithful_bar (D : Data G) {p : ℕ} (hp : p.Prime) (hp2 : p ≠
   have hV : D.M ≤ normalizer (D.U : Set G) := le_normalizer_uCore D.M D.T
   obtain ⟨hU1, hUel⟩ := uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM
   have hUO : D.U ≤ pCoreOf 2 D.M := hU1.trans inf_le_left
-  have hU2 : IsPGroup 2 ↥D.U := uc22p22e_isPGroup_of_elem hUel
+  have hU2 : IsPGroup 2 ↥D.U := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hUel
   let φ := uc22br4_conjAut D.M D.U hV
   let B : Subgroup ↥D.M := (jOf D.T).subgroupOf D.M
   have hB : IsPGroup 2 ↥B :=
@@ -133,7 +96,7 @@ theorem uc22p22t_faithful_bar (D : Data G) {p : ℕ} (hp : p.Prime) (hp2 : p ≠
     show c * ((b : G) * v * (b : G)⁻¹) * c⁻¹ = (b : G) * (c * v * c⁻¹) * (b : G)⁻¹
     set x : G := (b : G) with hx
     have hu : c * (x * (v : G) * x⁻¹) * c⁻¹ ∈ D.U := by
-      have := uc22br_gt_conj_mem hV hcM (uc22br_gt_conj_mem hV b.2 v.2)
+      have := conj_mem_of_normalizes hV hcM (conj_mem_of_normalizes hV b.2 v.2)
       simpa [mul_assoc] using this
     have hcen := Subgroup.mem_centralizer_iff.1 hd _ hu
     calc c * (x * (v : G) * x⁻¹) * c⁻¹
@@ -144,7 +107,7 @@ theorem uc22p22t_faithful_bar (D : Data G) {p : ℕ} (hp : p.Prime) (hp2 : p ≠
       _ = x * (c * v * c⁻¹) * x⁻¹ := by group
   have hfix : ∀ r : ↥D.U, (∀ b ∈ B, φ b r = r) → φ cM r = r := by
     intro r hr
-    have hrT : (r : G) ∈ D.T := uc22p22e_pCoreOf_le_T D (hUO r.2)
+    have hrT : (r : G) ∈ D.T := uc22p22c_pCoreOf_le_T D (hUO r.2)
     have hrc : ∀ j ∈ jOf D.T, j * (r : G) = (r : G) * j := by
       intro j hj
       have h1 := congrArg Subtype.val

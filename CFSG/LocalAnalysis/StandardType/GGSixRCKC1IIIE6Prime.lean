@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeConfigID
 import CFSG.LocalAnalysis.StandardType.GGSixFieldFiveTagsRank
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBlockInner
 import Mathlib.Tactic.NormNum
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

@@ -178,7 +178,7 @@ theorem bound_sound : ∀ (fuel mask b : ℕ), g.bound fuel mask = some b →
           set J := I.filter (fun w => r.1.testBit w = true) with hJ
           by_cases hJe : J = ∅
           · rw [hJe]; simp
-          · obtain ⟨u, hu⟩ := Finset.nonempty_iff_ne_empty.2 hJe
+          · obtain ⟨u, hu⟩ := Finset.ne_empty_iff_nonempty.1 hJe
             have hsing : J = {u} := by
               refine Finset.eq_singleton_iff_unique_mem.2 ⟨hu, fun w hw => ?_⟩
               by_contra hne

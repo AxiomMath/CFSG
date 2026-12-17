@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClRankFourSU
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K713SOrthMinus
 public import CFSG.Blueprint.SourceClassicalTransportOrthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Basic.Finite.Prod_2
 
 public section
 
@@ -250,7 +254,7 @@ theorem rot_b {Q : (ι → K) → K} (P : Plane Q) : (P.rot : Matrix ι ι K) *�
 
 theorem eq_zero_of_rot_pow {Q : (ι → K) → K} (P : Plane Q) (x : ZMod 3)
     (h : ((P.rot ^ x.val : GL ι K) : Matrix ι ι K) *ᵥ P.a = P.a) : x = 0 := by
-  rcases SpE27.zmod3_cases x with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases x with rfl | rfl | rfl
   · rfl
   · exfalso
     rw [show (1 : ZMod 3).val = 1 from rfl, pow_one, Plane.rot_a] at h
@@ -294,19 +298,13 @@ section Triple
 
 variable {H : Type*} [Group H]
 
-theorem pow_val_add {x : H} (hx : x ^ 3 = 1) (a b : ZMod 3) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, ZMod.val_add]
-  conv_rhs => rw [← Nat.mod_add_div (a.val + b.val) 3]
-  rw [pow_add, pow_mul, hx, one_pow, mul_one]
-
 @[expose] def tripleHom (z₀ z₁ z₂ : H) (h₀ : z₀ ^ 3 = 1) (h₁ : z₁ ^ 3 = 1) (h₂ : z₂ ^ 3 = 1)
     (c₀₁ : Commute z₀ z₁) (c₀₂ : Commute z₀ z₂) (c₁₂ : Commute z₁ z₂) :
     Multiplicative (Fin 3 → ZMod 3) →* H where
   toFun v := z₀ ^ (v.toAdd 0).val * z₁ ^ (v.toAdd 1).val * z₂ ^ (v.toAdd 2).val
   map_one' := by simp
   map_mul' v w := by
-    simp only [toAdd_mul, Pi.add_apply, pow_val_add h₀, pow_val_add h₁, pow_val_add h₂]
+    simp only [toAdd_mul, Pi.add_apply, pow_val_add_of_pow_three h₀, pow_val_add_of_pow_three h₁, pow_val_add_of_pow_three h₂]
     set p0 := z₀ ^ (v.toAdd 0).val
     set p1 := z₁ ^ (v.toAdd 1).val
     set p2 := z₂ ^ (v.toAdd 2).val
@@ -638,7 +636,7 @@ theorem nonempty_equiv_matrixDerived {X : Type} [Group X] {n : ℕ} (hn : 4 ≤ 
     (e : X ≃* StatedProj (StatedOmega (StatedQuadMinus n K b c))) :
     Nonempty (X ≃* matrixDerived (Qm n hn b c)) := by
   obtain ⟨hnd, -⟩ := regular_coordinateQuadMinus n K b c hn hirr
-  have hQ : ∃ v, Qm n hn b c v ≠ 0 := exists_ne_zero_of_polar_nondegenerate (by omega) _ hnd
+  have hQ : ∃ v, Qm n hn b c v ≠ 0 := cM1_exists_Q_ne_zero (by omega) _ hnd
   exact ⟨(coordinateMinusWitnessEquiv K (by omega) b c e).trans
     (derivedProjEquiv (Qm n hn b c) hQ).symm⟩
 
@@ -674,7 +672,7 @@ theorem exists_rankFour_omega_stated {X : Type} [Group X] [Finite X]
   obtain ⟨hcard, -⟩ := CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic
     Nat.prime_two K hf
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K713S.finite_ringAut K
+  have := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   obtain ⟨σ, hσ⟩ := exists_prime_orderOf_dvd_card' (G := K ≃+* K) 3 (by rwa [← hcard] at h3)
   have hσ3 : σ ^ 3 = 1 := by rw [← hσ, pow_orderOf_eq_one]
   have hσ1 : σ ≠ 1 := fun h => by rw [h, orderOf_one] at hσ; norm_num at hσ
@@ -739,7 +737,7 @@ theorem kFactOuterThreeRankFourRestSU_holds : KFactOuterThreeRankFourRestSU := b
     CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
       4 q hv
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD 4 q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD 4 q, hv⟩) =
       2 ^ q.exponent := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,

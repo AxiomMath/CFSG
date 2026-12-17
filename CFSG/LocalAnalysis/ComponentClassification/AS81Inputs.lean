@@ -120,3 +120,39 @@ structure IsAffinePlane (P : Type) (lines : Set (Set P)) : Prop where
       Open.IsQuasisimple ↥A' → ¬ TypeL34 (↥A' ⧸ center ↥A')
 
 end CFSG.ComponentClassification.AS81
+
+end
+
+namespace CFSG.ComponentClassification.AS81
+open Subgroup
+open CFSG.ComponentClassification.AschbacherTightEmbedding
+variable {H : Type} [Group H]
+
+public theorem commutator_mem_tim77I {Q : Subgroup H} {h b d : H} (hb : b ∈ tim77B Q h)
+    (hd : d ∈ tim77D Q h) : b * d * b⁻¹ * d⁻¹ ∈ tim77I Q h := by
+  refine ⟨?_, ?_⟩
+  · have : d * b⁻¹ * d⁻¹ ∈ Q := (mem_normalizer_iff.mp hd.2 _).mp (Q.inv_mem hb.1)
+    have h1 := Q.mul_mem hb.1 this
+    simpa [mul_assoc] using h1
+  · have h1 : b * d * b⁻¹ ∈ rightConjugate Q h := (mem_normalizer_iff.mp hb.2 d).mp hd.1
+    exact (rightConjugate Q h).mul_mem h1 ((rightConjugate Q h).inv_mem hd.1)
+
+end CFSG.ComponentClassification.AS81
+
+namespace CFSG.ComponentClassification.AS81
+open Subgroup
+open CFSG.ComponentClassification.AschbacherTightEmbedding
+variable {H : Type} [Group H] {Q : Subgroup H} {h : H}
+
+omit [Group H] in
+public theorem tim77D_le_normalizer_B [Group H] (Q : Subgroup H) (h : H) :
+    tim77D Q h ≤ normalizer (tim77B Q h : Set H) := by
+  intro d hd
+  have h1 : d ∈ normalizer (Q : Set H) := hd.2
+  have h2 : d ∈ normalizer (normalizer (rightConjugate Q h : Set H) : Set H) :=
+    le_normalizer (le_normalizer hd.1)
+  rw [mem_normalizer_iff] at h1 h2 ⊢
+  intro x
+  exact ⟨fun hx => ⟨(h1 x).mp hx.1, (h2 x).mp hx.2⟩, fun hx => ⟨(h1 x).mpr hx.1, (h2 x).mpr hx.2⟩⟩
+
+end CFSG.ComponentClassification.AS81

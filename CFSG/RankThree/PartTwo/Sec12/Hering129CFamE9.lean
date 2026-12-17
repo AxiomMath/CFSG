@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129CFam0
 import CFSG.RankThree.PartTwo.Sec12.Hering129CRed1
 import CFSG.RankThree.PartTwo.Sec12.Item128BarProofTools
+import CFSG.RankThree.PartTwo.Sec10.Sec10XProofCover
 
 public section
 
@@ -44,7 +45,7 @@ theorem census_center_eq_bot (hD : Census129 c a I X f)
     (h3 : ∀ z ∈ Subgroup.center Q, z ^ 3 = 1 → z = 1) : Subgroup.center Q = ⊥ := by
   by_contra hne
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨n, hn⟩ := (isPGroup_center_of_theta_eq_bot hD.theta_eq_bot).exists_card_eq
+  obtain ⟨n, hn⟩ := (Sec10.Sec10XProof.isPGroup_center_of_theta_eq_bot hD.theta_eq_bot).exists_card_eq
   have hn0 : n ≠ 0 := by
     rintro rfl
     exact hne (Subgroup.eq_bot_of_card_eq _ (by simpa using hn))

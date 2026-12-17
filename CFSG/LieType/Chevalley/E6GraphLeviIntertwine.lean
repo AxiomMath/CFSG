@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.E6GraphLeviModel
 public import CFSG.LieType.Chevalley.C2E6RootOperators
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public noncomputable section
 
@@ -104,7 +105,7 @@ theorem conj_x_single (h2 : (2 : E) = 0) (t : Fin 5) (c : E) (a b : Fin 6) :
   rw [transvection_conj]
   have hneg : ∀ M : Matrix (Fin 6) (Fin 6) E, -M = M := fun M => by
     ext x y
-    exact neg_eq_self_of_two h2 _
+    exact sixTorus_neg_eq h2 _
   have hts : t.succ ≠ t.castSucc := (castSucc_ne_succ t).symm
   by_cases ha : t.succ = a <;> by_cases hb : b = t.castSucc
   · subst ha hb
@@ -299,7 +300,7 @@ theorem conj_y_single (h2 : (2 : E) = 0) (t : Fin 5) (c : E) (a b : Fin 6) :
   rw [transvection_conj]
   have hneg : ∀ M : Matrix (Fin 6) (Fin 6) E, -M = M := fun M => by
     ext x y
-    exact neg_eq_self_of_two h2 _
+    exact sixTorus_neg_eq h2 _
   by_cases ha : t.castSucc = a <;> by_cases hb : b = t.succ
   · subst ha hb
     simp only [single_mul_single', ite_true, and_self, mul_one, one_mul]

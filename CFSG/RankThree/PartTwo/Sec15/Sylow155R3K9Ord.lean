@@ -102,7 +102,7 @@ theorem rowOfK9_on :
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
   have b' : Blueprint.NativeSporadic.ON ≃* Spor .ONan := b
   refine rowOfK9_of_not_dvd ?_
-  rw [← Nat.card_congr b'.toEquiv, CFSG.Sporadic.ON.card_ON]
+  rw [← Nat.card_congr b'.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
   norm_num
 
 end CFSG.RankThree.PartTwo.Sec15.Sylow155R3

@@ -74,7 +74,7 @@ theorem far7_witness [CharP K 2] {b : Fin e7Data.d} (hb : Far7 b) :
     ∃ s ∈ rootSet7 K, ∃ b' : Fin e7Data.d, b' ≠ i7 ∧ ∀ v : V K, (s v - v) b' = v b := by
   obtain ⟨γ, hγ, h1, h2, h3⟩ := far7_root hb
   refine ⟨vAut K (e7Data_valid.xu K γ 1), ⟨γ, hγ, h1, 1, rfl⟩, shift γ b, h3, fun v => ?_⟩
-  rw [Finsupp.sub_apply, vAut_apply, xu_apply_coord hγ (1 : K) v (shift γ b), pr_shift_self hγ h2,
+  rw [sub_apply, vAut_apply, xu_apply_coord hγ (1 : K) v (shift γ b), pr_shift_self hγ h2,
     ite_eq_left rfl, shift_neg_shift hγ h2]
   ring
 
@@ -114,8 +114,8 @@ theorem plane7 [CharP K 2] {μ : Fin e7Data.d} {γ : Fin (Tag.rank .E7) → ℤ}
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [vAut_apply, e7Data_valid.xu_apply, rootOp_single hγ, ite_eq_right hne1, smul_zero, add_zero]
   · rw [vAut_apply, e7Data_valid.xu_apply, rootOp_single hγ, ite_eq_left hpμ, hsh]
-  · rw [vAut_apply, e7Data_valid.xu_apply, rootOp_single (isRoot_neg hγ), ite_eq_left hpi', hsh']
-  · rw [vAut_apply, e7Data_valid.xu_apply, rootOp_single (isRoot_neg hγ), ite_eq_right hne4, smul_zero,
+  · rw [vAut_apply, e7Data_valid.xu_apply, rootOp_single (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ), ite_eq_left hpi', hsh']
+  · rw [vAut_apply, e7Data_valid.xu_apply, rootOp_single (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ), ite_eq_right hne4, smul_zero,
       add_zero]
 
 theorem e7MinuscGeom [Finite K] [CharP K 2] :

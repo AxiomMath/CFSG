@@ -32,7 +32,7 @@ theorem y7b_relIndex_eq_ncard_image {Q : Type*} {X C : Subgroup G} (_hCX : C ≤
   have hbij : Function.Bijective f := by
     constructor
     · intro a b hab
-      induction a, b using Quotient.inductionOn₂' with
+      induction a, b using Quotient.inductionOn₂ with
       | _ x y =>
         rw [hf x, hf y] at hab
         apply QuotientGroup.eq.mpr

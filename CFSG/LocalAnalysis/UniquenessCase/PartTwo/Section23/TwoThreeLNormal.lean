@@ -38,16 +38,16 @@ theorem isSolvable_of_mem_calL_of_ne {T M L X : Subgroup G} (hL : L ∈ calL T M
         CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L ⟨o, ho⟩
       have hk' : o ^ 2 ^ k = 1 := congrArg Subtype.val hk
       obtain ⟨x', hx', hpow⟩ :=
-        CFSG.Quasithin.A4.exists_pow_mul_eq hx (hLX (CFSG.LieType.BorelTits.pCoreOf_le 2 L ho))
+        CoprimeActionSupport.exists_pow_eq_mul_pow hx (hLX (CFSG.LieType.BorelTits.pCoreOf_le 2 L ho))
           (2 ^ k)
       exact ⟨k, by rw [hpow, hk', mul_one]; exact hx'⟩
-    exact absurd (CFSG.Quasithin.SteinbergCD.eq_of_perfect_of_two_group_quotient
+    exact absurd (WeakClosure81.KernSetting.kern_eq_of_perfect_of_pow_mem
       hL.2.1 hXL hXn h2) hne
   ·
     have hcomm : ⁅X, L⁆ ≤ CFSG.Open.pCoreOf 2 L :=
       commutator_le_pCoreOf_of_mem_calL hL hXL hLX hTX hcover
     exact CFSG.Quasithin.H13.isSolvable_of_commutator_le
-      ((Subgroup.commutator_mono le_rfl hXL).trans hcomm) (uc22p22u_isSolvable_pCoreOf L)
+      ((Subgroup.commutator_mono le_rfl hXL).trans hcomm) (Vol2.Ch11.SecS.isSolvable_pCoreOf_two L)
 
 theorem ne_bot_of_isNaturalClassicalModule {W : Type} [CommGroup W]
     {H : Subgroup (MulAut W)} {k : ℕ} (h : IsNaturalClassicalModule H k) : H ≠ ⊥ :=

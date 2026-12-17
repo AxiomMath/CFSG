@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291N1Mult
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291N1Rank
 public import CFSG.RankThree.PartOne.K159F.CenterRankFive
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofCoverLie
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,7 +73,7 @@ theorem kd291_center_bot {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   have hp3 : 3 < p := by omega
   have hE : CFSG.RankThree.PartOne.K159F.ElemAbFive p ↥L := by
     rcases hlu with ⟨n, K, hK, hfin, hpn, -, ⟨e⟩⟩ | ⟨n, q, K, hK, hfin, hKq, hpn, hpq, ⟨e⟩⟩
-    · obtain ⟨r, f, hr, -, hf, hKr⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card K
+    · obtain ⟨r, f, hr, -, hf, hKr⟩ := exists_charP_card K
       have hn0 : n ≠ 0 := CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291.ne_zero_of_not_comm n
         (StatedSL n K) e hnonab
       have hpn' : p ≤ n := Nat.le_of_dvd (Nat.pos_of_ne_zero hn0) hpn
@@ -88,7 +89,7 @@ theorem kd291_center_bot {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
           omega
       exact CFSG.RankThree.PartOne.K159F.exists_elemAbelian_five_of_model hGA hquasi hmod
         hp hp3 hpZ hodd
-    · obtain ⟨r, f, hr, -, hf, hKr⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card K
+    · obtain ⟨r, f, hr, -, hf, hKr⟩ := exists_charP_card K
       obtain ⟨g, -, hqg⟩ : ∃ g ≤ f, q = r ^ g := by
         refine (Nat.dvd_prime_pow hr).1 ?_
         rw [← hKr, hKq]
@@ -173,14 +174,5 @@ theorem kd291_nonabelian_of_quasisimple {Y : Type} [Group Y] (L : Subgroup Y)
     exact h k g
   rw [hq.1] at hcomm
   exact (Subgroup.nontrivial_iff_ne_bot (⊤ : Subgroup ↥L)).1 inferInstance hcomm
-
-theorem kd291_ne_bot_of_quasisimple {Y : Type} [Group Y] (L : Subgroup Y)
-    (hq : CFSG.Open.IsQuasisimple ↥L) : L ≠ ⊥ := by
-  intro h
-  have := CFSG.ComponentClassification.Quasisimple.nontrivial hq
-  have : Subsingleton ↥L := by
-    rw [h]
-    infer_instance
-  exact not_subsingleton ↥L ‹_›
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3

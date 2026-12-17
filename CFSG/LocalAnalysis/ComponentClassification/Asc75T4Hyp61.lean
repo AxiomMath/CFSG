@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Tools
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Class
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -77,7 +78,7 @@ theorem eq_of_layerBar_eq {A B : Subgroup G} (hA : A ∈ linkedClass Q) (hB : B 
   have hu2 : u ^ 2 ^ 1 = 1 := by simpa using hE u huE
   have huB : u ∈ B := by
     have hu : u ∈ twoPrimeLayerIn B ⊔ oddCoreIn (linkedLayer Q) :=
-      hpre ▸ mem_sup_left (hEK huE)
+      hpre ▸ Subgroup.mem_sup_left (hEK huE)
     exact mem_of_two_element_of_le_sup (twoPrimeLayerIn_le B) (odd_card_oddCoreIn _)
       ((twoPrimeLayerIn_le_linkedLayer hB).trans linkedLayer_le_normalizer_oddCoreIn)
       (hS.oddCoreIn_le_normalizer_of_mem hB) hu hu2
@@ -123,7 +124,7 @@ theorem inf_le_oddCoreIn {A B : Subgroup G} (hA : A ∈ linkedClass Q) (hB : B �
     (hne : A ≠ B) : twoPrimeLayerIn A ⊓ twoPrimeLayerIn B ≤ oddCoreIn (linkedLayer Q) :=
   le_oddCoreIn (normalIn_of_le_normalizer (inf_le_left.trans (twoPrimeLayerIn_le_linkedLayer hA))
       ((le_inf (hS.linkedLayer_le_normalizer hA) (hS.linkedLayer_le_normalizer hB)).trans
-        (inf_normalizer_le_normalizer_inf _ _)))
+        (normalizer_inf_le_normalizer_inf _ _)))
     ((hS.odd_card_inf hA hB hne).of_dvd_nat
       (card_dvd_of_le (inf_le_inf (twoPrimeLayerIn_le A) (twoPrimeLayerIn_le B))))
 
@@ -189,7 +190,7 @@ theorem mem_normalizer_of_centralizes {A : Subgroup G} (hA : A ∈ linkedClass Q
     rw [inv_inv] at h1
     have : t⁻¹ * a * t = (t⁻¹ * a * t * a⁻¹) * a := by group
     rw [this]
-    exact mul_mem (mem_sup_right h1) ha
+    exact mul_mem (Subgroup.mem_sup_right h1) ha
   obtain ⟨E, hEK, hE, hE4⟩ := hS.four_of_mem hA
   have hEne : E ≠ ⊥ := fun h => by rw [h, card_bot] at hE4; norm_num at hE4
   obtain ⟨⟨u, huE⟩, hu1⟩ := ne_bot_iff_exists_ne_one.mp hEne
@@ -201,7 +202,7 @@ theorem mem_normalizer_of_centralizes {A : Subgroup G} (hA : A ∈ linkedClass Q
   have hvA : t⁻¹ * u * t ∈ A :=
     mem_of_two_element_of_le_sup (twoPrimeLayerIn_le A) (odd_card_oddCoreIn _)
       (hAD.trans linkedLayer_le_normalizer_oddCoreIn) (hS.oddCoreIn_le_normalizer_of_mem hA)
-      (hP u (mem_sup_left huK)) (k := 1) (by rw [pow_one]; exact hv)
+      (hP u (Subgroup.mem_sup_left huK)) (k := 1) (by rw [pow_one]; exact hv)
   have hvAt : t⁻¹ * u * t ∈ rightConjugate A t := by
     rw [mem_rightConjugate_iff, show t * (t⁻¹ * u * t) * t⁻¹ = u by group]
     exact twoPrimeLayerIn_le A huK
@@ -218,7 +219,7 @@ theorem mem_normalizer_of_centralizes {A : Subgroup G} (hA : A ∈ linkedClass Q
   refine ⟨htN, fun k hk => ?_⟩
   have htK := normalizer_le_normalizer_twoPrimeLayerIn A htN
   have ha : t * k⁻¹ * t⁻¹ ∈ twoPrimeLayerIn A := (mem_normalizer_iff.mp htK _).mp (inv_mem hk)
-  have h1 := hc (t * k⁻¹ * t⁻¹) (mem_sup_left ha)
+  have h1 := hc (t * k⁻¹ * t⁻¹) (Subgroup.mem_sup_left ha)
   have h2 : t⁻¹ * (t * k⁻¹ * t⁻¹)⁻¹ * t * (t * k⁻¹ * t⁻¹) = (t * k * t⁻¹ * k⁻¹)⁻¹ := by group
   rw [h2] at h1
   have h3 : t * k * t⁻¹ * k⁻¹ ∈ oddCoreIn (linkedLayer Q) := by simpa using inv_mem h1
@@ -234,7 +235,7 @@ theorem coversLayer_of_centralizes {A : Subgroup G} (hA : A ∈ linkedClass Q) {
       (aschbacherThm5Preimage (linkedLayer Q) (layerBar (linkedLayer Q) A)) t) :
     CoversLayer (zpowers t) A := by
   obtain ⟨htA, hcA⟩ := hS.mem_normalizer_of_centralizes hA ht
-  exact coversLayer_of_commutator (isPGroup_zpowers_of_pow_eq_one hk) ((zpowers_le).mpr htA)
+  exact coversLayer_of_commutator (HSFLit.Sec8.isPGroup_zpowers_of_pow hk) ((zpowers_le).mpr htA)
     (zpowers_commutator_mem (normalizer_le_normalizer_twoPrimeLayerIn A htA)
       (normalizer_le_normalizer_oddCoreIn A htA) hcA)
 
@@ -273,7 +274,7 @@ theorem mem_normalizer_of_centralizes_fusion {A B : Subgroup G} (hA : A ∈ link
   obtain ⟨⟨b, rfl⟩, hQB⟩ := hB
   rw [rightConjugate_mul] at hcB'
   have hmem : rightConjugate Q (b * g⁻¹) ∈ linkedClass Q := by
-    rcases hS.star a (b * g⁻¹) _ (isPGroup_zpowers_of_pow_eq_one hk)
+    rcases hS.star a (b * g⁻¹) _ (HSFLit.Sec8.isPGroup_zpowers_of_pow hk)
         (centralizer_zpowers_ne_top_of_not_mem_center hZ) hcA hcB' with h | h
     · rw [← h]
       exact ⟨⟨a, rfl⟩, hQA⟩
@@ -309,11 +310,11 @@ theorem le_inf_sup_of_covers {A X M : Subgroup G} (hA : A ∈ linkedClass Q) (hX
   have h2 : ∀ u ∈ K, ∀ j : ℕ, u ^ (2 ^ j) = 1 → u ∈ (K ⊓ M) ⊔ oddCoreIn A := by
     intro u hu j hj
     obtain ⟨x, hxX, o, ho, hux⟩ := hcov u hu
-    have huV : u ∈ V := mem_sup_left hu
+    have huV : u ∈ V := Subgroup.mem_sup_left hu
     have hxV : x ∈ V := by
       have : x = u * o⁻¹ := by rw [hux]; group
       rw [this]
-      exact mul_mem huV (mem_sup_right (inv_mem ho))
+      exact mul_mem huV (Subgroup.mem_sup_right (inv_mem ho))
     have hπ : QuotientGroup.mk' (O.subgroupOf V) ⟨x, hxV⟩ =
         QuotientGroup.mk' (O.subgroupOf V) ⟨u, huV⟩ := by
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
@@ -340,7 +341,7 @@ theorem le_inf_sup_of_covers {A X M : Subgroup G} (hA : A ∈ linkedClass Q) (hX
       rwa [inf_oddCoreIn_eq (hS.normalIn_linkedLayer hA), oddCoreIn_twoPrimeLayerIn] at h
     have : u = y * ((y : G)⁻¹ * u) := by group
     rw [this]
-    exact mul_mem (mem_sup_left ⟨hyK, hXM hyX⟩) (mem_sup_right hyuO)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hyK, hXM hyX⟩) (Subgroup.mem_sup_right hyuO)
   refine (le_oUpperTwoPrime_sup_oddCoreIn (isSemisimpleQ_twoPrimeLayerIn A)).trans
     (sup_le ?_ ?_)
   · rw [oUpperTwoPrime, closure_le]
@@ -373,7 +374,7 @@ theorem mem_normalizer_of_covers (hN : NormalInConjNormalizer Q) {A : Subgroup G
   have hXM : X ≤ M := hX
   have hKD := twoPrimeLayerIn_le_linkedLayer hA
   have hcov' : ∀ a ∈ twoPrimeLayerIn A, ∃ x ∈ X, ∃ o ∈ oddCoreIn (linkedLayer Q), a = x * o :=
-    fun a ha => hcov a (by rw [preimage_layerBar hKD]; exact mem_sup_left ha)
+    fun a ha => hcov a (by rw [preimage_layerBar hKD]; exact Subgroup.mem_sup_left ha)
   have hcover := hS.le_inf_sup_of_covers hA hXM hcov'
   have hNX₀ := hN g A hA hcover
   have hX₀s : IsSemisimpleQ (twoPrimeLayerIn A ⊓ M) :=
@@ -386,7 +387,7 @@ theorem mem_normalizer_of_covers (hN : NormalInConjNormalizer Q) {A : Subgroup G
     exact HasFourGroup.of_le_sup (odd_card_oddCoreIn A) (inf_le_left.trans hKO) (hEK.trans hKO)
       (hEK.trans hcover) hE hE4
   have hMD : M = normalizer (rightConjugate (linkedLayer Q) g : Set G) :=
-    AschbacherTheorem3.rightConjugate_normalizer _ g
+    AS81.rightConjugate_normalizer _ g
   have hDM : NormalIn (rightConjugate (linkedLayer Q) g) M := by
     rw [hMD]
     exact normalIn_of_le_normalizer le_normalizer le_rfl

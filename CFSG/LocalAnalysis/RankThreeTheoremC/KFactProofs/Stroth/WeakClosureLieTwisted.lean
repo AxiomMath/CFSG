@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieDerived
 public import CFSG.LieType.BorelTits.Twisted
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -155,7 +156,7 @@ theorem wcT_model_data {G : Type} [Group G] {t : TwistTag} {p f : ℕ} [Fact p.P
   obtain ⟨F, _, _, hF, σ, hσc, ⟨e⟩⟩ := h
   have := Fintype.ofFinite F
   have hcard : Nat.card F = p ^ (f * t.order) := by rw [hF, pow_mul]
-  have : CharP F p := charP_of_natCard_eq hcard
+  have : CharP F p := SectionRank.charP_of_natCard_eq_pow hcard
   have hσ : Function.Surjective σ := surjective_ringHom_of_finite F σ
   have hfr : ∀ c : F, c ^ Nat.card F = c := fun c => by
     rw [Nat.card_eq_fintype_card]

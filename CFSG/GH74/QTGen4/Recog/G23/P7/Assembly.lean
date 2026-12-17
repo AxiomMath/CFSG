@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
 public import CFSG.GH74.QTGen4.Recog.G23.HLettersB
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -96,28 +97,6 @@ theorem nonempty_mulEquiv_of_words {Y : Type*} [Group Y] [Finite Y]
       rw [MonoidHom.mem_ker] at this
       exact hi (congrArg Subtype.val this)
   exact ⟨(MulEquiv.ofBijective q ⟨hqinj, hq⟩).symm.trans ψ⟩
-
-theorem card_inf_centralizer_of_mulEquiv {G Y : Type*} [Group G] [Group Y] {X : Subgroup G}
-    (ψ : ↥X ≃* Y) {x : G} (hx : x ∈ X) :
-    Nat.card ↥(X ⊓ Subgroup.centralizer ({x} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({ψ ⟨x, hx⟩} : Set Y)) := by
-  have h1 : Nat.card ↥(X ⊓ Subgroup.centralizer ({x} : Set G)) =
-      Nat.card ↥((X ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf X) :=
-    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
-  rw [h1]
-  refine Nat.card_congr (ψ.toEquiv.subtypeEquiv fun a => ?_)
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  simp only [a.2, true_and]
-  constructor
-  · intro h
-    have h' : (a : ↥X) * ⟨x, hx⟩ = ⟨x, hx⟩ * a := Subtype.ext h
-    show ψ a * ψ ⟨x, hx⟩ = ψ ⟨x, hx⟩ * ψ a
-    rw [← map_mul, ← map_mul, h']
-  · intro h
-    have h' : ψ ((a : ↥X) * ⟨x, hx⟩) = ψ (⟨x, hx⟩ * a) := by
-      rw [map_mul, map_mul]; exact h
-    exact congrArg Subtype.val (ψ.injective h')
 
 
 theorem g23AtInv_tail

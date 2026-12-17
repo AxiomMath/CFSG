@@ -25,33 +25,25 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
     ↥(omegaProj hQ) :=
   omegaToProj hQ ⟨ffZ0p fr, ffB0p_le_omega hQ fr (ffZ0p_mem_ffB0p fr)⟩
 
-theorem ffLift_ffStar_of_le (hQ : Q.Nondegenerate) (hπ : piOrth Q ∉ omegaGroup hQ)
-    {S : Subgroup (OGroup Q)} (hS : S ≤ omegaGroup hQ) : ffLift hQ (ffStar hQ S) = S :=
-  ffOutFF6PSDef_lift_ffStar_of_le hQ hπ hS
-
 theorem ffLift_ffB1p (hQ : Q.Nondegenerate) (hπ : piOrth Q ∉ omegaGroup hQ)
     (fr : PFrame Q (Option (Fin 5)) ffC) : ffLift hQ (ffB1p hQ fr) = ffB0p fr := by
   rw [ffB1p]
-  exact ffLift_ffStar_of_le hQ hπ (ffB0p_le_omega hQ fr)
+  exact ffOutFF6PSDef_lift_ffStar_of_le hQ hπ (ffB0p_le_omega hQ fr)
 
 theorem ffLift_ffP1p (hQ : Q.Nondegenerate) (hπ : piOrth Q ∉ omegaGroup hQ)
     (fr : PFrame Q (Option (Fin 5)) ffC) : ffLift hQ (ffP1p hQ fr) = ffP0p hQ fr := by
   rw [ffP1p]
-  exact ffLift_ffStar_of_le hQ hπ (ffP0p_le_omega hQ fr)
-
-theorem ffLift_card_of_not_mem (hQ : Q.Nondegenerate) (hπ : piOrth Q ∉ omegaGroup hQ)
-    (U : Subgroup ↥(omegaProj hQ)) : Nat.card ↥(ffLift hQ U) = Nat.card ↥U :=
-  ffOutFF6PSDef_lift_card hQ hπ U
+  exact ffOutFF6PSDef_lift_ffStar_of_le hQ hπ (ffP0p_le_omega hQ fr)
 
 theorem ffB1p_card (hQ : Q.Nondegenerate) (hπ : piOrth Q ∉ omegaGroup hQ)
     (fr : PFrame Q (Option (Fin 5)) ffC) : Nat.card ↥(ffB1p hQ fr) = 16 := by
-  have h := ffLift_card_of_not_mem hQ hπ (ffB1p hQ fr)
+  have h := ffOutFF6PSDef_lift_card hQ hπ (ffB1p hQ fr)
   rw [ffLift_ffB1p hQ hπ fr, ffB0p_card] at h
   exact h.symm
 
 theorem ffP1p_card (hQ : Q.Nondegenerate) (hπ : piOrth Q ∉ omegaGroup hQ)
     (fr : PFrame Q (Option (Fin 5)) ffC) : Nat.card ↥(ffP1p hQ fr) = 2 ^ 7 := by
-  have h := ffLift_card_of_not_mem hQ hπ (ffP1p hQ fr)
+  have h := ffOutFF6PSDef_lift_card hQ hπ (ffP1p hQ fr)
   rw [ffLift_ffP1p hQ hπ fr, ffP0p_card] at h
   exact h.symm
 

@@ -9,6 +9,10 @@ import CFSG.Walter.Bender1970.S3.FStar
 import CFSG.Walter.Bender1970.S3.Basic
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Goldschmidt.StatementsG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -32,7 +36,7 @@ theorem qCoreOf_le_of_ne {H M V : Subgroup G} {p q : ℕ} (hp : p.Prime) (hp2 : 
     exact hqp ((Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow h)).symm
   have hEN : E ≤ Subgroup.normalizer (GorensteinWalter.qCoreOf M q : Set G) :=
     (hEV.trans hVM).trans
-      (GorensteinWalter.le_normalizer_of_isNormalIn (GorensteinWalter.qCoreOf_normal_in M q))
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (GorensteinWalter.qCoreOf_normal_in M q))
   rw [RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane p hp E _ hEp
     hEc hcomp hEN]
   refine iSup₂_le fun e he => inf_le_right.trans (hVC e (hEV e.2) fun h => he ?_)
@@ -45,7 +49,7 @@ theorem qCoreOf_le_centralizer {M V : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 
     (haM : a ∈ M) (hVM : V ≤ M) (hVa : V ≤ Subgroup.centralizer ({a} : Set G)) :
     GorensteinWalter.qCoreOf M p ≤ Subgroup.centralizer ({a} : Set G) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hMN := GorensteinWalter.le_normalizer_of_isNormalIn (GorensteinWalter.qCoreOf_normal_in M p)
+  have hMN := GorensteinWalter.le_normalizer_of_isNormalIn_local (GorensteinWalter.qCoreOf_normal_in M p)
   have hza : Subgroup.zpowers a ≤ Subgroup.centralizer (V : Set G) := by
     rw [Subgroup.zpowers_le]
     exact Subgroup.mem_centralizer_iff.mpr fun v hv =>
@@ -71,14 +75,6 @@ theorem qCoreOf_le_centralizer {M V : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 
   exact h.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers a)))
 
 omit [Finite G] in
-theorem mem_centralizer_zpowers {x a : G} (h : x ∈ Subgroup.centralizer ({a} : Set G)) :
-    x ∈ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-  have hc : Commute x a := Subgroup.mem_centralizer_singleton_iff.mp h
-  refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  exact (hc.zpow_right k).symm.eq
-
-omit [Finite G] in
 theorem ne_bot_of_not_isCyclic {V : Subgroup G} (hVc : ¬ IsCyclic V) : V ≠ ⊥ := by
   rintro rfl
   exact hVc isCyclic_of_subsingleton
@@ -102,15 +98,15 @@ theorem oddCoreOf_le_centralizer_of_fitting {M : Subgroup G} {a : G} (ha2 : a ^ 
     oddCoreOf M ≤ Subgroup.centralizer ({a} : Set G) := by
   set X := oddCoreOf M with hX
   set R := Subgroup.zpowers a with hR
-  have hXM : X ≤ M := oddCoreOf_le M
+  have hXM : X ≤ M := G310.oddCoreOf_le M
   have hRX : R ≤ Subgroup.normalizer (X : Set G) :=
-    Subgroup.zpowers_le.mpr (le_normalizer_oddCoreOf M haM)
+    Subgroup.zpowers_le.mpr (Completion.le_normalizer_oddCoreOf M haM)
   have hcop : Nat.Coprime (Nat.card R) (Nat.card X) := by
     rw [hR, Nat.card_zpowers]
     exact Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one ha2)
       (Nat.coprime_two_left.mpr (odd_card_oddCoreOf M))
   have hXn : (X.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hXM).mpr (le_normalizer_oddCoreOf M)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hXM).mpr (Completion.le_normalizer_oddCoreOf M)
   have hFX : CFSG.fittingSubgroupOf X ≤ CFSG.fittingSubgroupOf M :=
     Walter.fittingSubgroupOf_le_of_isSubnormal hXM hXn.isSubnormal
   have hsolv : Group.IsSolvable X := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_oddCoreOf M)
@@ -120,7 +116,7 @@ theorem oddCoreOf_le_centralizer_of_fitting {M : Subgroup G} {a : G} (ha2 : a ^ 
     rw [Subgroup.commutator_le]
     intro x hx r hr
     have hrf : ∀ f ∈ CFSG.fittingSubgroupOf X, r * f = f * r := fun f hf =>
-      ((Subgroup.mem_centralizer_iff.mp (mem_centralizer_zpowers (hF (hFX hf)))) r hr)
+      ((Subgroup.mem_centralizer_iff.mp (mem_centralizer_zpowers_of (hF (hFX hf)))) r hr)
     have h1 : ⁅x, r⁆ ∈ X := by
       have := (Subgroup.mem_normalizer_iff.mp (hRX hr) x⁻¹).mp (X.inv_mem hx)
       simpa [commutatorElement_def, mul_assoc] using X.mul_mem hx this
@@ -142,7 +138,7 @@ theorem oddCoreOf_le_centralizer_of_fitting {M : Subgroup G} {a : G} (ha2 : a ^ 
     exact ⟨_, CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolv h3, rfl⟩
   have hdouble : ⁅⁅X, R⁆, R⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun y hy =>
-      mem_centralizer_zpowers (hF (hFX (hXR hy)))
+      mem_centralizer_zpowers_of (hF (hFX (hXR hy)))
   have h := GorensteinWalter.commutator_eq_bot_of_coprime_double_commutator_eq_bot X R hRX hcop
     hdouble
   intro x hx
@@ -167,7 +163,7 @@ theorem mem_centralizer_of_mem_two (hset : GoldSetting G S A) (h4 : Nat.card A =
   have eb : y * b * y⁻¹ = b := by
     rw [Subgroup.mem_centralizer_singleton_iff.mp hyb, mul_inv_cancel_right]
   refine mem_centralizer_of_forall fun x hx => ?_
-  rcases mem_four hset.elem h4 ha hb hx ha1 hb1 hab with rfl | rfl | rfl | rfl
+  rcases LocalAnalysis.WeakClosure81.Asch1413.a1413SpEndLift_mem_four hset.elem h4 ha hb hx ha1 hb1 hab with rfl | rfl | rfl | rfl
   · group
   · exact ea
   · exact eb
@@ -183,11 +179,11 @@ theorem not_le_centralizer (h64 : S_G64) (hset : GoldSetting G S A) (h4 : Nat.ca
   obtain ⟨-, hHa⟩ := mem_qCoreOf_two_and_eq h64 hset h4 ha ha1 hH
   obtain ⟨n, hn, hnc⟩ := exists_not_mem_centralizer hset h4
   obtain ⟨hba, -⟩ := conj_conj_eq_mul hset h4 hn hnc ha ha1
-  have hb : n * a * n⁻¹ ∈ A := conj_mem hn ha
-  have hb1 : n * a * n⁻¹ ≠ 1 := conj_ne_one ha1
+  have hb : n * a * n⁻¹ ∈ A := conj_mem_of_norm hn ha
+  have hb1 : n * a * n⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one ha1
   have hHb : Subgroup.centralizer ({n * a * n⁻¹} : Set G) ∈ Walter.benderM (n * a * n⁻¹) := by
     have := Walter.map_conj_mem_benderM n hH
-    rwa [hHa, Walter.map_conj_centralizer_singleton] at this
+    rwa [hHa, map_centralizer_conj] at this
   have hVC' : ∀ v ∈ V, v ≠ 1 → Subgroup.centralizer ({v} : Set G) ≤
       Subgroup.centralizer ({a} : Set G) := fun v hv hv1 => hHa ▸ hVC v hv hv1
   have haCb : a ∈ Subgroup.centralizer ({n * a * n⁻¹} : Set G) :=
@@ -201,6 +197,6 @@ theorem not_le_centralizer (h64 : S_G64) (hset : GoldSetting G S A) (h4 : Nat.ca
   refine Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.le_centralizer_iff.mp
     fun y hy => ?_)
   exact mem_centralizer_of_mem_two hset h4 ha hb ha1 hb1 (Ne.symm hba) (hOa hy)
-    (oddCoreOf_le _ hy)
+    (G310.oddCoreOf_le _ hy)
 
 end CFSG.Goldschmidt.Sec8

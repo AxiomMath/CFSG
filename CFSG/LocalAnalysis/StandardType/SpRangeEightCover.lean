@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.SpCentralizerEightCover
 public import CFSG.LocalAnalysis.StandardType.AlternatingEightCoverElements
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,15 +29,6 @@ theorem IsAlternatingEightCover.of_mulEquiv {J J' : Type*} [Group J] [Group J'] 
 section Pullback
 
 variable {G H : Type*} [Group G] [Group H] {ψ : G →* H}
-
-theorem card_comap_eq_of_le_range (hψ : Function.Injective ψ) {D : Subgroup H} (hD : D ≤ ψ.range) :
-    Nat.card (D.comap ψ) = Nat.card D := by
-  have hmap : (D.comap ψ).map ψ = D := by
-    rw [Subgroup.map_comap_eq, inf_eq_right.2 hD]
-  calc Nat.card (D.comap ψ)
-      = Nat.card ((D.comap ψ).map ψ) :=
-        Nat.card_congr (Subgroup.equivMapOfInjective (D.comap ψ) ψ hψ).toEquiv
-    _ = Nat.card D := by rw [hmap]
 
 theorem comap_range_inf_centralizer (hψ : Function.Injective ψ) {D : Subgroup H}
     (hD : D ≤ ψ.range) :

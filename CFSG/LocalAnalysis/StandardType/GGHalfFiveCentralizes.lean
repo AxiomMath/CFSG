@@ -14,16 +14,16 @@ theorem halfTorusK_five_eq : halfTorusK 5 = halfTorus 5 := by
   ext t
   constructor <;> rintro ⟨k, hk, rfl⟩ <;> exact ⟨k, by omega, rfl⟩
 
-private theorem omegaBlock_five_mem (k : Fin 5) (hk : k.val % 2 = 0) :
+public theorem omegaBlock_five_mem (k : Fin 5) (hk : k.val % 2 = 0) :
     omegaBlock 5 k ∈ halfTorus 5 :=
   Subgroup.subset_closure ⟨k, hk, rfl⟩
 
-private theorem zeta5_mem_halfTorus : zeta5 ∈ halfTorus 5 := by
+public theorem zeta5_mem_halfTorus : zeta5 ∈ halfTorus 5 := by
   rw [zeta5]
   exact mul_mem (mul_mem (omegaBlock_five_mem 0 (by decide))
     (omegaBlock_five_mem 2 (by decide))) (omegaBlock_five_mem 4 (by decide))
 
-private theorem omegaScalar_coe' :
+public theorem omegaScalar_coe' :
     (omegaScalar : Matrix (Fin 3) (Fin 3) F4) = Matrix.scalar (Fin 3) f4Omega := by
   rw [omegaScalar, Units.coe_map]
   rfl
@@ -34,7 +34,7 @@ private theorem zeta5_mem_centralizer_sl3four :
   intro s hs
   exact Subgroup.mem_centralizer_singleton_iff.mp (sl3four_le_centralizer hs)
 
-private theorem scalar_of_commute_transvections
+public theorem scalar_of_commute_transvections
     {A : Matrix (Fin 3) (Fin 3) F4}
     (h : ∀ i j : Fin 3, i ≠ j → A * (1 + Matrix.single i j (1 : F4)) =
       (1 + Matrix.single i j (1 : F4)) * A) :

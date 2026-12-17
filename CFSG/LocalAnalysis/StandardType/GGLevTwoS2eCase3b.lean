@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2eCase3
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -8,10 +9,6 @@ namespace CFSG.StandardType.LevTwo
 
 open CFSG.LieType.RootSystem
 open CFSG.LieType.Universal.Spin
-
-theorem levTwoS2e_mul_pm {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> norm_num
 
 theorem levTwoS2e_eq_of_mul_pm {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1)
     (h : a * b = 1) : a = b := by
@@ -70,9 +67,9 @@ theorem levTwoS2e_pair_of_outside {p : ℕ} [Fact p.Prime] (n : ℕ) (hn : 4 ≤
     · exact absurd h hm_int_ne
     · exact Or.inl h
   have hsi_pm : s * levTwoS2d_sigma n hn c c₀ i = 1 ∨ s * levTwoS2d_sigma n hn c c₀ i = -1 :=
-    levTwoS2e_mul_pm hs (levTwoS2d_sigma_pm n hn c c₀ i)
+    CFSG.sign_mul_sign hs (levTwoS2d_sigma_pm n hn c c₀ i)
   have htj_pm : t * levTwoS2d_sigma n hn c c₀ j = 1 ∨ t * levTwoS2d_sigma n hn c c₀ j = -1 :=
-    levTwoS2e_mul_pm ht (levTwoS2d_sigma_pm n hn c c₀ j)
+    CFSG.sign_mul_sign ht (levTwoS2d_sigma_pm n hn c c₀ j)
   have hcase :
       (s = levTwoS2d_sigma n hn c c₀ i ∧ t = levTwoS2d_sigma n hn c c₀ j) ∨
       (s = -(levTwoS2d_sigma n hn c c₀ i) ∧ t = -(levTwoS2d_sigma n hn c c₀ j)) := by

@@ -7,16 +7,13 @@ import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.Dimension.DivisionRing
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Monster.Spin
 
 open CFSG.Monster.Code
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
 
 @[expose] def ΩC : C := ⟨Ω, Ω_mem_C⟩
 
@@ -41,7 +38,7 @@ instance : DecidablePred (· ∈ C₀) := fun _ => decidable_of_iff _ mem_C₀.s
 @[expose] def π₀ : C →ₗ[ZMod 2] C₀ :=
   LinearMap.codRestrict C₀ (LinearMap.id + μ₀.smulRight ΩC) fun u => by
     rw [mem_C₀, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply, map_add,
-      map_smul, μ₀_ΩC, smul_eq_mul, mul_one, ← two_mul, two_eq_zero', zero_mul]
+      map_smul, μ₀_ΩC, smul_eq_mul, mul_one, ← two_mul, zmod_two_two, zero_mul]
 
 theorem coe_π₀ (u : C) : (π₀ u : C) = u + μ₀ u • ΩC := rfl
 
@@ -55,7 +52,7 @@ theorem coe_π₀ (u : C) : (π₀ u : C) = u + μ₀ u • ΩC := rfl
   rfl
 
 theorem π₀_add_μ₀ (u : C) : (π₀ u : C) + μ₀ u • ΩC = u := by
-  rw [coe_π₀, add_assoc, ← two_smul (ZMod 2), smul_smul, two_eq_zero', zero_mul, zero_smul,
+  rw [coe_π₀, add_assoc, ← two_smul (ZMod 2), smul_smul, zmod_two_two, zero_mul, zero_smul,
     add_zero]
 
 theorem eq_of_π₀_μ₀ {u v : C} (h₁ : π₀ u = π₀ v) (h₂ : μ₀ u = μ₀ v) : u = v := by
@@ -186,7 +183,7 @@ private theorem K_Ω (a : C) : K a Ω = 0 := by
     funext i; simp [Ω]
   rw [K_eq, h]
   obtain ⟨m, hm⟩ := four_dvd_wt a.2
-  rw [hm, show 4 * m / 2 = 2 * m by omega, Nat.cast_mul, Nat.cast_ofNat, two_eq_zero', zero_mul]
+  rw [hm, show 4 * m / 2 = 2 * m by omega, Nat.cast_mul, Nat.cast_ofNat, zmod_two_two, zero_mul]
 
 @[simp] theorem θ_ΩC_left (u : C) : θ ΩC u = 0 := θ_Ω u
 
@@ -255,3 +252,81 @@ theorem thetaD_add (a b : C) : thetaD (a + b) = thetaD a + thetaD b + Acocode a 
       θ_add_left]).symm
 
 end CFSG.Monster.Spin
+
+end
+
+namespace CFSG.Monster.Visible.SignCompat
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+
+public theorem θ_add_smul_ΩC (d f : C) (t : ZMod 2) : θ (d + t • ΩC) f = θ d f := by
+  rcases zmod2_cases t with rfl | rfl
+  · rw [zero_smul, add_zero]
+  · rw [one_smul]
+    exact θ_add_Ω d f
+
+end CFSG.Monster.Visible.SignCompat
+
+namespace CFSG.Monster.Spin
+
+public theorem add_self_cocode (δ : Cocode) : δ + δ = 0 := by
+  rw [← two_smul (ZMod 2) δ, zmod_two_two, zero_smul]
+
+end CFSG.Monster.Spin
+
+namespace CFSG.Monster.B
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+
+public theorem pair_ΩC_mk (x : Fin 24 → ZMod 2) :
+    pair ΩC (Submodule.Quotient.mk x) = ∑ i, x i := by
+  rw [pair_mk]
+  simp only [dotProduct]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  change (1 : ZMod 2) * x i = x i
+  rw [one_mul]
+
+end CFSG.Monster.B
+
+namespace CFSG.Monster.Griess.OctadInv
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open Module
+
+public theorem thetaD_add_smul_ΩC (a : C) (n : ZMod 2) : thetaD (a + n • ΩC) = thetaD a := by
+  rcases zmod2_cases n with rfl | rfl
+  · rw [zero_smul, add_zero]
+  · rw [one_smul, thetaD_add, thetaD_ΩC, add_zero, Acocode,
+      (Submodule.Quotient.mk_eq_zero C).2 (by
+        have h : (a : Fin 24 → ZMod 2) * (ΩC : Fin 24 → ZMod 2) = a := by
+          funext i
+          simp [Ω]
+        rw [h]
+        exact a.2), add_zero]
+
+end CFSG.Monster.Griess.OctadInv
+
+namespace CFSG.Monster.Visible.SignCompat
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open scoped symmDiff
+
+public theorem pair_single (a : C) (i : Fin 24) :
+    pair a (Submodule.Quotient.mk (Pi.single i 1)) = (a : Fin 24 → ZMod 2) i := by
+  rw [pair_mk, dotProduct_single, mul_one]
+
+end CFSG.Monster.Visible.SignCompat
+
+namespace CFSG.Monster.Griess.OctadInv
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+
+public theorem θ_add_smul_ΩC_right (x y : C) (t : ZMod 2) : θ x (y + t • ΩC) = θ x y := by
+  rw [θ_add_right, θ_smul_right, θ_ΩC_right, mul_zero, add_zero]
+
+end CFSG.Monster.Griess.OctadInv

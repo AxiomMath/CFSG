@@ -40,6 +40,7 @@ public import CFSG.RankThree.GF2n.Tim79aSec2
 public import CFSG.RankThree.GF2n.Tim79aSec23Inputs
 public import CFSG.RankThree.GF2n.Tim79aSec23NoSqE1
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -52,11 +53,6 @@ open CFSG.StandardType CFSG.StandardType.Triality
   CFSG.ComponentClassification.OuterAutomorphisms
 
 namespace ExtTrialityOrthFour
-
-theorem isSwap_of_sq_eq_one (σ : Equiv.Perm (Fin 3)) (h1 : σ ≠ 1) (h2 : σ ^ 2 = 1) :
-    σ.IsSwap := by
-  have key : ∀ τ : Equiv.Perm (Fin 3), τ ≠ 1 → τ ^ 2 = 1 → τ.support.card = 2 := by decide
-  exact Equiv.Perm.card_support_eq_two.1 (key σ h1 h2)
 
 end ExtTrialityOrthFour
 

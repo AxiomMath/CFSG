@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.KFOUT3.CycMono
 import CFSG.RankThree.PartOne.KFOUT3.SLCard
 import CFSG.RankThree.PartOne.S12.ModelTransport
 import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -77,7 +78,7 @@ theorem card_le_three_of_isElemAbelian {K : Type} [Field K] [Finite K] [CharP K 
   have hUS : U ≤ StatedSL 3 K := by
     intro u hu
     obtain ⟨-, k, hk⟩ := (hU u).mp hu
-    rw [CFSG.RankThree.PartOne.statedSL_eq_det_ker, MonoidHom.mem_ker]
+    rw [Open.StatedAPI.statedSL_eq_ker_det, MonoidHom.mem_ker]
     apply units_eq_one_of_pow_three_pow h3 (k := k)
     rw [← map_pow, hk, map_one]
   have hcardS : Nat.card (StatedSL 3 K) = Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) :=
@@ -89,8 +90,8 @@ theorem card_le_three_of_isElemAbelian {K : Type} [Field K] [Finite K] [CharP K 
     rintro ⟨x, hx⟩
     refine ⟨1, Subtype.ext ?_⟩
     simpa using hE.2 x hx
-  obtain ⟨P, hP, hEP⟩ := exists_isSylowOf_le hE3 hES
-  obtain ⟨g, -, rfl⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hUsyl hP
+  obtain ⟨P, hP, hEP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hE3 hES
+  obtain ⟨g, -, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hUsyl hP
   have hPcyc : IsCyclic (U.map (MulAut.conj g).toMonoidHom) :=
     isCyclic_of_surjective (U.equivMapOfInjective _ (MulAut.conj g).injective).toMonoidHom
       (MulEquiv.surjective _)
@@ -114,7 +115,7 @@ theorem kFactL3OddThreeRank : KFactL3OddThreeRank := by
   set F := GaloisField 2 n
   have hq : Nat.card F % 3 = 2 := by
     rw [GaloisField.card 2 n hn.pos.ne']
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   set e' : X ≃* ↥(StatedSL 3 F) := e.trans (projSLEquivStatedSL hn)
   have hbot : CFSG.Open.IsElemAbelian 3 (⊥ : Subgroup X) :=
     ⟨⟨⟨fun a b => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩

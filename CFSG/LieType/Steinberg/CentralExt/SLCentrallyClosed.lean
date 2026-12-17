@@ -3,6 +3,10 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.RootLift
 public import CFSG.LieType.Steinberg.CentralExt.SL2CentrallyClosed
 public import CFSG.LieType.Steinberg.RankTwo.Statement
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -168,38 +172,6 @@ theorem sep_of_overlap (u : Fˣ) (hu : (u : F) ^ 3 ≠ 1) {i j k l : Fin (m + 1)
   · simp [hij.symm, hkl.symm]
     field_simp
 
-theorem exists_ne_ne (hm : 2 ≤ m) (i j : Fin (m + 1)) : ∃ o : Fin (m + 1), o ≠ i ∧ o ≠ j := by
-  by_contra hcon
-  push Not at hcon
-  have h0 := hcon ⟨0, by omega⟩
-  have h1 := hcon ⟨1, by omega⟩
-  have h2 := hcon ⟨2, by omega⟩
-  simp only [ne_eq, Fin.ext_iff, imp_iff_not_or, not_not] at h0 h1 h2
-  omega
-
-theorem exists_ne3 (hm : 3 ≤ m) (a b c : Fin (m + 1)) :
-    ∃ r : Fin (m + 1), r ≠ a ∧ r ≠ b ∧ r ≠ c := by
-  by_contra hcon
-  push Not at hcon
-  have h0 := hcon ⟨0, by omega⟩
-  have h1 := hcon ⟨1, by omega⟩
-  have h2 := hcon ⟨2, by omega⟩
-  have h3 := hcon ⟨3, by omega⟩
-  simp only [ne_eq, Fin.ext_iff, imp_iff_not_or, not_not] at h0 h1 h2 h3
-  omega
-
-theorem exists_ne4 (hm : 4 ≤ m) (a b c e : Fin (m + 1)) :
-    ∃ r : Fin (m + 1), r ≠ a ∧ r ≠ b ∧ r ≠ c ∧ r ≠ e := by
-  by_contra hcon
-  push Not at hcon
-  have h0 := hcon ⟨0, by omega⟩
-  have h1 := hcon ⟨1, by omega⟩
-  have h2 := hcon ⟨2, by omega⟩
-  have h3 := hcon ⟨3, by omega⟩
-  have h4 := hcon ⟨4, by omega⟩
-  simp only [ne_eq, Fin.ext_iff, imp_iff_not_or, not_not] at h0 h1 h2 h3 h4
-  omega
-
 theorem separating_of_cube (u : Fˣ) (hu : (u : F) ^ 3 ≠ 1)
     (hm : m = 2 ∨ ∃ v : Fˣ, (v : F) ^ 2 ≠ 1) : Separating m F := by
   intro i j k l hij hkl hne hne'
@@ -233,7 +205,7 @@ theorem separating_of_sq (hm : 3 ≤ m) (v : Fˣ) (hv : (v : F) ^ 2 ≠ 1) : Sep
 
 theorem separating_of_free (hm : 4 ≤ m) (v : Fˣ) (hv : (v : F) ≠ 1) : Separating m F := by
   intro i j k l hij hkl hne hne'
-  obtain ⟨r, hri, hrj, hrk, hrl⟩ := exists_ne4 hm i j k l
+  obtain ⟨r, hri, hrj, hrk, hrl⟩ := exists_fin_ne hm i j k l
   exact sep_of_free v hv hij hne hne' hri hrj hrk hrl
 
 theorem separatingOverlap_of_three_le (hm : 3 ≤ m) (v : Fˣ) (hv : (v : F) ≠ 1) :
@@ -314,8 +286,8 @@ theorem commute_commutatorElement (hcen : π.ker ≤ Subgroup.center E) {a b c :
     calc ⁅c * a * c⁻¹, c * b * c⁻¹⁆ = ⁅a * (a⁻¹ * (c * a * c⁻¹)), b * (b⁻¹ * (c * b * c⁻¹))⁆ := by
           rw [mul_inv_cancel_left, mul_inv_cancel_left]
       _ = ⁅a, b⁆ := by
-          rw [TorusLift.commutatorElement_mul_central_left (hcen hza),
-            TorusLift.commutatorElement_mul_central_right (hcen hzb)]
+          rw [commutatorElement_mul_center_left (hcen hza),
+            commutator_mul_central_right (hcen hzb)]
   calc c * ⁅a, b⁆ = c * ⁅a, b⁆ * c⁻¹ * c := by group
     _ = ⁅a, b⁆ * c := by rw [e]
 
@@ -324,7 +296,7 @@ variable (hcen : π.ker ≤ Subgroup.center E) (hπ : Function.Surjective π)
 include hcen in
 theorem commPairing_eq_zero (hm : 2 ≤ m) {i j : Fin (m + 1)} (h : i ≠ j) :
     TorusLift.commPairing hcen hπ (tv_add (F := F) h) = 0 := by
-  obtain ⟨o, hoi, hoj⟩ := exists_ne_ne hm i j
+  obtain ⟨o, hoi, hoj⟩ := exists_ne_two hm i j
   refine AddMonoidHom.ext fun s => AddMonoidHom.ext fun t => ?_
   apply Additive.toMul.injective
   apply Subtype.ext
@@ -377,7 +349,7 @@ variable (hm : 2 ≤ m) (hsep : SeparatingOverlap m F)
 include hcen hπ hm hsep
 
 theorem X_spec {i j : Fin (m + 1)} (h : i ≠ j) : IsRootLift π i j (X π i j) := by
-  obtain ⟨o, hoi, hoj⟩ := exists_ne_ne hm i j
+  obtain ⟨o, hoi, hoj⟩ := exists_ne_two hm i j
   obtain ⟨g, d, hg, -, ha⟩ := hsep i j i o h hoi.symm (fun e => hoj e.2) (fun e => h e.1)
     (Or.inl rfl)
   exact X_isRootLift (exists_isRootLift hcen hπ hm h hg ha)
@@ -438,11 +410,6 @@ variable {E : Type*} [Group E] {π : E →* SpecialLinearGroup (Fin (m + 1)) F}
 @[expose] noncomputable def yL (γ : Fin m → ℤ) : F → E :=
   Y (pairOf m γ).1 (pairOf m γ).2
 
-private theorem list_eq_singleton' {l : List (ℕ × ℕ)} (hl : l.Nodup)
-    (h : ∀ p, p ∈ l ↔ p = (1, 1)) : l = [(1, 1)] :=
-  List.perm_singleton.1 ((List.perm_ext_iff_of_nodup hl (List.nodup_singleton _)).2
-    fun p => by rw [h, List.mem_singleton])
-
 variable (hadd : ∀ i j : Fin (m + 1), i ≠ j → ∀ s t, Y i j (s + t) = Y i j s * Y i j t)
   (hcomm : ∀ i j k l : Fin (m + 1), i ≠ j → k ≠ l → j ≠ k → l ≠ i → ∀ s t,
     Y i j s * Y k l t = Y k l t * Y i j s)
@@ -460,7 +427,7 @@ theorem commutatorFormula_yL (O : CommOrder (Φ (m := m) (F := F))) :
     rintro ⟨e1, e2⟩
     apply hαβ
     apply toStd_injective m
-    rw [toStd_add, hα', hβ', e1, e2, toStd_zero]
+    rw [Universal.SpecialLinear.toStd_add, hα', hβ', e1, e2, toStd_zero]
     abel
   by_cases hc : Chain α β
   · have hl : O.list α β = [(1, 1)] :=
@@ -470,7 +437,7 @@ theorem commutatorFormula_yL (O : CommOrder (Φ (m := m) (F := F))) :
     ·
       have hil : (pairOf m α).1 ≠ (pairOf m β).2 := fun e => hnopp ⟨e, hc⟩
       have hsum : toStd m (α + β) = Pi.single (pairOf m α).1 1 - Pi.single (pairOf m β).2 1 := by
-        rw [toStd_add, hα', hβ', hc]
+        rw [Universal.SpecialLinear.toStd_add, hα', hβ', hc]
         abel
       have hp := pairOf_eq hil hsum
       simp only [yL, hp, commC_of_eq hc, Int.cast_one]
@@ -480,7 +447,7 @@ theorem commutatorFormula_yL (O : CommOrder (Φ (m := m) (F := F))) :
       have hji : (pairOf m β).1 ≠ (pairOf m α).2 := fun e => hnopp ⟨hc.symm, e.symm⟩
       have hnc : (pairOf m α).2 ≠ (pairOf m β).1 := fun e => hji e.symm
       have hsum : toStd m (α + β) = Pi.single (pairOf m β).1 1 - Pi.single (pairOf m α).2 1 := by
-        rw [toStd_add, hα', hβ', hc]
+        rw [Universal.SpecialLinear.toStd_add, hα', hβ', hc]
         abel
       have hp := pairOf_eq hji hsum
       simp only [yL, hp, commC_of_ne hnc]

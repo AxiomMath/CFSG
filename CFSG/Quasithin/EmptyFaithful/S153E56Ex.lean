@@ -25,7 +25,7 @@ theorem exists_t₁ (cx : Ctx15350 T Mc M V₁ V₂ t) (h51 : Concl15351 cx) (h5
     · exact h.2.1
     · exfalso
       obtain ⟨a, ha, b, hb, hne⟩ := h52
-      exact hne (B2F.isElemAbelian_comm hab ha hb)
+      exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm hab ha hb)
   have hU4 : Nat.card ↥(autI hV (UH153 T M V₁ Mc)) = 4 := hK4.1
   by_contra hall
   push Not at hall

@@ -411,8 +411,6 @@ theorem isPreprimitive : MulAction.IsPreprimitive J (Fin 22880) := by
   rw [hsum, Fintype.card_fin] at hdvd
   exact subSizes_blocks S hS hdvd
 
-instance : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-
 instance : Fact (Nat.Prime 13) := ⟨by norm_num⟩
 
 theorem orderOf_a : orderOf a = 2 := orderOf_eq_prime a_sq a_ne_one

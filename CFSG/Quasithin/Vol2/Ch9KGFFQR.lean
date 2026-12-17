@@ -13,17 +13,6 @@ open scoped IsMulCommutative
 
 section Tools
 
-theorem conj_injective_of_center_eq_bot {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro a ha
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro b
-  have h1 := congrArg (fun e : MulAut S => e b) (MonoidHom.mem_ker.mp ha)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc b * a = a * b * a⁻¹ * a := by rw [h1]
-    _ = a * b := by group
-
 theorem IsElemAb2.isElemAbelian {S : Type} [Group S] {E : Subgroup S} (hE : IsElemAb2 E) :
     CFSG.Open.IsElemAbelian 2 E :=
   ⟨⟨⟨fun a b => Subtype.ext (hE.1 a a.2 b b.2)⟩⟩, hE.2⟩
@@ -43,11 +32,6 @@ theorem card_le_mul_card_inf_ker {Γ Q : Type*} [Group Γ] [Group Q] [Finite Q] 
       exact ⟨⟨x, hx⟩, MonoidHom.mem_ker.mpr (MonoidHom.mem_ker.mp hk), rfl⟩
   rw [hcard, ← hker, Subgroup.card_map_of_injective E.subtype_injective]
   exact Nat.mul_le_mul_right _ (Subgroup.card_le_card_group _)
-
-theorem card_comap_of_le_range {Γ Δ : Type*} [Group Γ] [Group Δ] {f : Γ →* Δ}
-    (hf : Function.Injective f) {E : Subgroup Δ} (hE : E ≤ f.range) :
-    Nat.card ↥(E.comap f) = Nat.card E := by
-  rw [← Subgroup.card_map_of_injective hf, Subgroup.map_comap_eq, inf_eq_right.mpr hE]
 
 end Tools
 
@@ -167,23 +151,13 @@ theorem CenterRankLe.of_card_dvd {S : Type} [Group S] {r : ℕ}
   intro K _ _ hK hZ he E₀ hE₀ _
   exact Nat.le_of_dvd (by positivity) ((Subgroup.card_dvd_of_le hE₀).trans (h K hK hZ he))
 
-theorem card_le_two_of_le_cyclic {K : Type} [Group K] [Finite K] {Z E₀ : Subgroup K}
-    (hZ : IsCyclic ↥Z) (hE₀ : E₀ ≤ Z) (hE : CFSG.Open.IsElemAbelian 2 E₀) : Nat.card E₀ ≤ 2 := by
-  have hc : IsCyclic ↥(E₀.subgroupOf Z) := Subgroup.isCyclic _
-  have hc' : IsCyclic ↥E₀ := isCyclic_of_surjective
-    (Subgroup.subgroupOfEquivOfLe hE₀).toMonoidHom (Subgroup.subgroupOfEquivOfLe hE₀).surjective
-  obtain ⟨g, hg⟩ := hc'.exists_generator
-  rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
-  exact Nat.le_of_dvd (by norm_num)
-    (orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hE.2 g g.2)))
-
 theorem CenterRankLe.of_cyclic {S : Type} [Group S]
     (h : ∀ (K : Type) [Group K] [Finite K], CFSG.Open.IsQuasisimple K →
       IsPGroup 2 ↥(Subgroup.center K) → Nonempty (K ⧸ Subgroup.center K ≃* S) →
         IsCyclic ↥(Subgroup.center K)) : CenterRankLe S 1 := by
   intro K _ _ hK hZ he E₀ hE₀ hE
   rw [pow_one]
-  exact card_le_two_of_le_cyclic (h K hK hZ he) hE₀ hE
+  exact LocalAnalysis.UniquenessCase.PartTwo.Small.s1667_kg_card_le_two_of_le_cyclic (h K hK hZ he) hE₀ hE
 
 section Rank
 

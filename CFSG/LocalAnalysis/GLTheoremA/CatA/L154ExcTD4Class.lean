@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcTD4D4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MITD4
 public import CFSG.LocalAnalysis.StandardType.GGLayerNotExcThreeAtTwoKac
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgRank4
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -64,8 +65,8 @@ theorem l154td4_exactClass_E6 (S : LangSetup Tag.E6 L p₀) {a : Fin Tag.E6.rank
           (componentRoots (rootCharHom a) i)])) :
     L154ExactClass S i := by
   have hℓp : ringChar L ≠ 3 := by rw [ringChar.eq L 2]; norm_num
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hcls.pow
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow
   rcases l154_shape_E6 S hcls.prime hpL hTp i hA1 with hD | hE
   · by_cases hinner : twistInner (componentRoots (rootCharHom a) i)
         ((S.ρ : (Fin Tag.E6.rank → ℤ) → _)^[componentOrbitLength S.ρ
@@ -92,8 +93,8 @@ theorem l154td4_exactClass_E7 (S : LangSetup Tag.E7 L p₀) {a : Fin Tag.E7.rank
         (compRank (componentRoots (rootCharHom a) i) + 1)))
     (hE6 : ¬ L154E6Class a i) : L154ExactClass S i := by
   have hℓp : ringChar L ≠ 3 := by rw [ringChar.eq L 2]; norm_num
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
-  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hcls.pow
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
+  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow
   rcases l154_shape_E7 S hcls.prime hpL hTp i hA1 with hD | hE
   · by_cases hinner : twistInner (componentRoots (rootCharHom a) i)
         ((S.ρ : (Fin Tag.E7.rank → ℤ) → _)^[componentOrbitLength S.ρ
@@ -122,8 +123,8 @@ theorem l154td4_exactClass_E8 (S : LangSetup Tag.E8 L p₀) {a : Fin Tag.E8.rank
         (compRank (componentRoots (rootCharHom a) i) + 1)))
     (hE6 : ¬ L154E6Class a i) : L154ExactClass S i := by
   have hℓp : ringChar L ≠ 3 := by rw [ringChar.eq L 2]; norm_num
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
-  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hcls.pow
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
+  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow
   rcases l154_shape_E8 S hcls.prime hpL hTp i hA1 with hD | hE
   · by_cases hinner : twistInner (componentRoots (rootCharHom a) i)
         ((S.ρ : (Fin Tag.E8.rank → ℤ) → _)^[componentOrbitLength S.ρ
@@ -166,8 +167,8 @@ theorem l154td4_exactClass {τ : Tag} (S : LangSetup τ L p₀) {a : Fin τ.rank
           (componentRoots (rootCharHom a) i)])) :
     L154ExactClass S i := by
   have hℓp : ringChar L ≠ 3 := by rw [ringChar.eq L 2]; norm_num
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hcls.pow
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow
   by_cases hA1 : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeToral
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,12 +25,12 @@ theorem ggBstarBound_of_toral {R : Type} [Group R] [Finite R] {I : Set (MulAut R
         ∃ U : Subgroup R, U ≠ ⊥ ∧ IsPGroup 2 U ∧ ∀ φ ∈ X, ∀ u ∈ U, φ u ∈ U)) :
     GGBstarBound 3 5 R I := by
   intro Eb Eh hEbI hEb hr _ hEbh hEh hcard
-  have := TableBSymp.finite_mulAut (R := R)
+  have := finite_mulAut_82 (G := R)
   have hEbJ : Eb ≤ J := fun φ hφ => by
     rw [← SetLike.mem_coe, hJ]
     exact hEbI hφ
   set X := Eh ⊓ J with hX
-  have hXab : IsElemAbelian 3 X := TableB.isElemAbelian_mono hEh inf_le_left
+  have hXab : IsElemAbelian 3 X := RankThree.PartTwo.Sec5.isElemAbelian_of_le hEh inf_le_left
   obtain ⟨hX6, hXU⟩ := htor X hXab inf_le_right
   have h1 := hidx Eh hEh
   have hX6' : 3 ^ 6 ≤ Nat.card X := by
@@ -72,7 +75,7 @@ theorem card_le_mul_card_inf_ID_E6_three (K : Type) [Field K] [Finite K] {f : �
       LargeEvenChevDiagImage Tag.E6.cartan K (LargeEvenChevH Tag.E6.cartan K false)) :
         Subgroup (MulAut (RecipeGroup .E6 K))) := by
   have := finite_recipeGroup .E6 K
-  have := TableBSymp.finite_mulAut (R := RecipeGroup .E6 K)
+  have := finite_mulAut_82 (G := RecipeGroup .E6 K)
   obtain ⟨Ψ, hker⟩ := exists_quot_E6 K
   have hcyc := isCyclic_ringAut K hf hK
   set J := Subgroup.closure (LargeEvenInnSet (RecipeGroup .E6 K) ∪

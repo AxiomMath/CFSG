@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6DNorm
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cLayer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6bMain
 public import CFSG.ClassicalInvolution.AschTight.Hall196Syl
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -121,7 +122,7 @@ theorem v3AE6CentE_proved : V3AE6CentE n := by
   obtain ⟨w, hw⟩ := QuotientGroup.mk'_surjective (piSub 6) v
   have hwv : mkQ 6 w = v := hw
   have hperm : w.perm = 1 := by
-    refine perm_eq_one_of_fix_four hn5 fun α hα => ?_
+    refine perm_eq_one_of_map_eq hn5 fun α hα => ?_
     obtain ⟨J, hJ, hlab⟩ := L.I.label_surj α hα true
     obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution L.hΩ hJ.1
     have hzY : z ∈ rLayer (CoreAssembly.conjClass (tightCore R)) c := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Amalgam.CosetGraphRootCore
 public import CFSG.Monster.B.TwoA.Amalgam.PointRoot
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -240,7 +241,7 @@ theorem kernel_iff
       show cvMul _ (s * y * s⁻¹) = _
       rw [cvMul_mul, cvMul_mul, h1, cvMul_inv_cancel]
     have hk := (act_trivial_iff θ hx f).1 hf
-    rw [mem_zpowers_subtype_iff] at hk
+    rw [mem_zpowers_sub] at hk
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hk
     refine Subgroup.mem_zpowers_iff.2 ⟨n, ?_⟩
     rw [hconj n]
@@ -263,7 +264,7 @@ theorem kernel_iff
     refine ⟨hv, fun u hu => ?_⟩
     set f : Eam := ⟨_, hE⟩
     have hfz : f ∈ Subgroup.zpowers cE' := by
-      rw [mem_zpowers_subtype_iff]
+      rw [mem_zpowers_sub]
       exact Subgroup.mem_zpowers_iff.2 ⟨n, hsy.symm⟩
     obtain ⟨e, he⟩ := Quotient.mk_surjective
       ((nbrEquiv a0_mem_Ehat a0_not_mem_N1).symm ((nbrShift hs).symm ⟨u, hu⟩))

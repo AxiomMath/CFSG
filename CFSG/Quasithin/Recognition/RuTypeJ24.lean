@@ -155,7 +155,7 @@ theorem card_Q_inf_S : Nat.card ↥(ruQ M.T ⊓ ruS M.L) = 2 ^ 9 := by
   have hQL := M.Q_le_L
   let f : (ruQ M.T).subgroupOf M.L →* SL(3, ZMod 2) := M.θ.comp ((ruQ M.T).subgroupOf M.L).subtype
   have h := Subgroup.card_ker_mul_card_range f
-  rw [card_subgroupOf_of_le hQL, M.toRuData.card_Q] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq hQL, M.toRuData.card_Q] at h
   have hrange : f.range = SL3.R0 := by
     rw [← M.θQ_eq]
     ext g
@@ -503,7 +503,7 @@ theorem lemma_J24 {h : G} (hh : h ∈ M.HC) (hU : h ∉ ruU M.L M.T) :
         rw [this]
         rfl
       have hcardHC : Nat.card (M.HC.subgroupOf (ruQ M.T)) = 2 ^ 7 := by
-        rw [card_subgroupOf_of_le M.HC_le_Q, M.card_HC]
+        rw [GH74.GLS.TwoThin.card_subgroupOf_eq M.HC_le_Q, M.card_HC]
       have heq : M.HC.subgroupOf (ruQ M.T) = F.ker :=
         Subgroup.eq_of_le_of_card_ge hHCker (by rw [hcardHC]; omega)
       have hqker : (⟨q, hqQ⟩ : ruQ M.T) ∈ F.ker := by

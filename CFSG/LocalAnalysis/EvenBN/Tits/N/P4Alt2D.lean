@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Setup
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Alt2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -82,7 +84,7 @@ theorem exists_Es_notin_Z1s (h49 : d.Thm49Statement) (hd : d.Hyp) : ∃ e ∈ Es
 theorem eq_one_or_zV (h49 : d.Thm49Statement) (hd : d.Hyp) (h10 : Node10 d z₀) {ζ : ↥d.s56V}
     (hζ : ζ ∈ Z1s d) : ζ = 1 ∨ ζ = zV h49 hd := by
   rw [Z1s_eq h49 hd] at hζ
-  exact eq_one_or_eq_of_mem_zpowers (V_sq h10 _) hζ
+  exact mem_zpowers_involution (V_sq h10 _) hζ
 
 theorem transv_facts (h49 : d.Thm49Statement) (hd : d.Hyp) (h10 : Node10 d z₀) {β : G}
     (hβH : β ∈ Hg d) (hTr : IsTransv β d.s56V d.z (⁅d.s56V, Xg d⁆ ⊔ zpowers d.z)) :
@@ -192,7 +194,7 @@ theorem no_alt2 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 :
     mul_mem (t_mem_Hg h49 hd) hβH
   refine alt2_false (L := ↥d.s56V) (V_comm h10) (Z1 := Z1s d) (E := Es d) (E0 := E0s d z₀)
     (z := zV h49 hd) (Z1s_eq h49 hd) (fun h => hd.s56_z_ne_one (congrArg Subtype.val h))
-    (V_sq h10 _) (fun v hv => hd.s56_zpowers_le_E hv) (fun v hv => mem_sup_left hv) hF (Hs d)
+    (V_sq h10 _) (fun v hv => hd.s56_zpowers_le_E hv) (fun v hv => Subgroup.mem_sup_left hv) hF (Hs d)
     (star_t_mul_self h49 hd) h17t h17i hββ hβ1 (hβc _ htC).symm
     (fun p hp => (hβc p (hPle hp)).symm) ?_ ?_ ?_ ?_ ?_ hβZ (star_t_mul_mem_Es h49 hd)
     (fun e he => star_t_fixes_E h49 hd he) (fun e he => exists_star_t_eq h49 hd hz he)
@@ -205,7 +207,7 @@ theorem no_alt2 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 :
   · rw [h17c] at hCs
     exact hCs
   · intro u hu ζ hζ
-    exact (fix_Us_iff h49 hd hz h10 hU16 ζ.2).2 (mem_sup_left hζ) u hu
+    exact (fix_Us_iff h49 hd hz h10 hU16 ζ.2).2 (Subgroup.mem_sup_left hζ) u hu
   · intro l hl
     exact (fix_U0s_iff h49 hd hz h10 hU16 l.2).1 hl
   · intro l
@@ -224,12 +226,12 @@ theorem no_alt2 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 :
     have h2 := (actFun_fixes_iff d.s56V hHt e).2 h1
     rw [actFun_mul d.s56V (t_mem_Hg h49 hd) hβH] at h2
     exact h2
-  · refine ⟨⟨z₀, hz.mem_V⟩, mem_sup_right (mem_zpowers z₀), ?_, ?_⟩
+  · refine ⟨⟨z₀, hz.mem_V⟩, Subgroup.mem_sup_right (mem_zpowers z₀), ?_, ?_⟩
     · intro h
       exact t_not_comm_z0 hd hz
         ((actFun_fixes_iff d.s56V (t_mem_Hg h49 hd) ⟨z₀, hz.mem_V⟩).1 h)
     · intro u hu
-      exact (fix_Us_iff h49 hd hz h10 hU16 hz.mem_V).2 (mem_sup_right (mem_zpowers z₀)) u hu
+      exact (fix_Us_iff h49 hd hz h10 hU16 hz.mem_V).2 (Subgroup.mem_sup_right (mem_zpowers z₀)) u hu
 
 end Alt2D
 

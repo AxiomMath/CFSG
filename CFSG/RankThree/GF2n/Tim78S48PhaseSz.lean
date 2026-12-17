@@ -5,6 +5,8 @@ import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.RankThree.GF2n.Tim78Frattini
 import CFSG.RankThree.GF2n.Tim78S48PairQuot
 public import CFSG.RankThree.GF2n.Tim78S48PhaseSwap
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -64,15 +66,6 @@ theorem exists_lift_of_odd {Y Z : Type} [Group Y] [Finite Y] [Group Z] (ε : Y �
     rw [Subgroup.mem_bot, h2]
     rfl
   · rw [Subgroup.card_map_of_injective Zc.subtype_injective, hHcard]
-
-theorem card_ne_one {H : Type*} [Group H] [Finite H] :
-    Nat.card {h : H // h ≠ 1} = Nat.card H - 1 := by
-  classical
-  have := Fintype.ofFinite H
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  have := Fintype.card_congr (Equiv.optionSubtypeNe (1 : H))
-  rw [Fintype.card_option] at this
-  omega
 
 namespace Hyp4
 
@@ -136,7 +129,7 @@ theorem card_ge_of_conjugates (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B �
       exact mul_left_cancel this
     exact Prod.ext rfl (Subtype.ext (Subtype.ext h2))
   have hle := Nat.card_le_card_of_injective φ hφ
-  rw [Nat.card_prod, card_ne_one, card_ne_one, H.card_W h48 hP, Nat.card_eq_fintype_card,
+  rw [Nat.card_prod, claim14_punctured_type_card, claim14_punctured_type_card, H.card_W h48 hP, Nat.card_eq_fintype_card,
     Fintype.card_fin] at hle
   exact hle
 
@@ -162,8 +155,8 @@ theorem T0_relIndex_le_of_frobenius (h48 : Hyp48 M B T g) {n : ℕ} {K₁ : Subg
     exact Nat.one_le_two_pow
   have hnorm : ¬ M ≤ Subgroup.normalizer (T₀ : Set G) := fun hMn =>
     hT₀B (H.eq_B_of_normal_comm hBT₀ inf_le_left hMn fun a ha b hb =>
-      comm_of_isElemAbelian hT₀e ha hb)
-  obtain ⟨h, hhM, hh⟩ := IsConcreteLE.not_le_iff_exists.mp hnorm
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT₀e ha hb)
+  obtain ⟨h, hhM, hh⟩ := not_le_iff_exists_mem_notMem.mp hnorm
   set E := conjSubgroup h T₀ with hE
   have hhT : h ∈ Subgroup.normalizer (T : Set G) := H.M_le_normalizer_T hhM
   have hET : E ≤ T := by
@@ -173,15 +166,15 @@ theorem T0_relIndex_le_of_frobenius (h48 : Hyp48 M B T g) {n : ℕ} {K₁ : Subg
     have := (Subgroup.mem_normalizer_iff.mp hhT _).mp h1
     rwa [show h * (h⁻¹ * x * h) * h⁻¹ = x by group] at this
   have hEe : Assembly.IsElemAbelian 2 E := isElemAbelian_conjSubgroup hT₀e h
-  have hEcard : Nat.card E = Nat.card T₀ := card_conjSubgroup h T₀
-  have hEne : E ≠ T₀ := fun e => hh (conjSubgroup_eq_self_iff.mp e)
+  have hEcard : Nat.card E = Nat.card T₀ := Stroth80.natCard_conjSubgroup h T₀
+  have hEne : E ≠ T₀ := fun e => hh (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp e)
   have hKX : T ⊔ conjSubgroup g T ≤ Subgroup.normalizer (K : Set G) :=
     H.X_le_normalizer_kernel h48
   have hTN : T ≤ Subgroup.normalizer (T₀ : Set G) := fun t ht =>
-    mem_normalizer_inf (Subgroup.le_normalizer ht) (hKX (Subgroup.mem_sup_left ht))
+    ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer ht) (hKX (Subgroup.mem_sup_left ht))
   have hK₁T : K₁ ≤ Subgroup.normalizer (T : Set G) := fun k hk => H.M_le_normalizer_T (hK₁M hk)
   have hK₁T₀ : K₁ ≤ Subgroup.normalizer (T₀ : Set G) := fun k hk =>
-    mem_normalizer_inf (hK₁T hk) (hKX (hK₁X hk))
+    ABGLocalTools.mem_normalizer_inf (hK₁T hk) (hKX (hK₁X hk))
   have hK₁inf' : K₁ ⊓ T₀ = ⊥ := by
     rw [eq_bot_iff, ← hK₁inf]
     exact inf_le_inf_left _ inf_le_right
@@ -385,7 +378,7 @@ theorem false_of_sz (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P) (C : 
     omega
   have hlt : B < T ⊓ kernel48 B T g :=
     lt_of_le_not_ge hBT₀ fun hle => hm0ne (Subgroup.relIndex_eq_one.mpr hle)
-  obtain ⟨x₀, hx₀, hx₀B⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x₀, hx₀, hx₀B⟩ := _root_.exists_mem_notMem_of_lt hlt
   exact H.false_of_regular hx₀.1 hx₀B (CFSG.Open.IsElemAbelian.mul_self_eq_one hT₀e hx₀)
     (hE1.2 hEq)
 

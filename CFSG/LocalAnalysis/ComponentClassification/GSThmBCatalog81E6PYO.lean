@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PYT
 public import CFSG.Sporadic.J1
 public import CFSG.Sporadic.Ly
 public import CFSG.Sporadic.Schreier.M12
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -25,8 +26,8 @@ theorem p211For_J1 :
   have h1 := ordA_dvd_card_fstar hJt hJF
   rw [hcard, show p ^ (2 * f) = (p ^ f) ^ 2 by ring] at h1
   have h2 : (p ^ f) ^ 2 ∣ 21945 := by
-    refine sq_dvd_of_sq_dvd_two_pow_mul hq (a := 3) ?_
-    exact (sq_dvd_ordA' hq).trans (by norm_num [h1])
+    refine nb_sq_dvd_of_dvd_two_pow_mul hq (a := 3) ?_
+    exact (Catalog82A10.sq_dvd_ordA hq).trans (by norm_num [h1])
   have h4 : p ^ f < 149 := by
     by_contra hc
     have hc' : 149 ≤ p ^ f := not_lt.mp hc
@@ -67,7 +68,7 @@ theorem p211For_Ly :
   exfalso
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card (generalizedFitting X) = 51765179004000000 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly'
   obtain ⟨-, -, hFv⟩ := p211_two_adic hp hp2 hf hJt hDJ hDsyl hbound hKt
   have h8 : 8 ≤ padicValNat 2 (Nat.card (generalizedFitting X)) := by
     rw [hcard, Nat.padicValNat_def]
@@ -80,7 +81,7 @@ theorem p211For_Ly :
   rw [hcard] at h1
   have hsq : (p ^ f) ^ 2 ∣ 51765179004000000 := by
     rw [show p ^ (2 * f) = (p ^ f) ^ 2 by ring] at h1
-    exact (sq_dvd_ordA' hq).trans h1
+    exact (Catalog82A10.sq_dvd_ordA hq).trans h1
   have hpsq : p ^ 2 ∣ 51765179004000000 :=
     (pow_dvd_pow_of_dvd (dvd_pow_self p (by omega)) 2).trans hsq
   have hbound3 : (p ^ 8 ∣ 51765179004000000 → False) → f ≤ 3 := by
@@ -112,7 +113,7 @@ theorem p211For_M12 :
     hKC hK hKt
   exfalso
   have hKF := le_fstar_of_solvable hC
-    (outer_solvable_of_equiv e Sporadic.Schreier.at_m12_schreier.2.2) hKC hK
+    (AGLEmbedding.isSolvable_outer_congr e Sporadic.Schreier.at_m12_schreier.2.2) hKC hK
   have hcard : Nat.card (generalizedFitting X) = 95040 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M12
   have hdvd : Nat.card (K ⧸ pPrimeCore 2 K) ∣ 95040 :=

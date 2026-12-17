@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureNoncentralSylowHullAction
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperCommutingImagesQuotient
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 
@@ -71,9 +72,9 @@ theorem noncentralSylow_moving_conjugate_even_product
   have hsLI : IsInvolution sL := ⟨(orderOf_eq_prime_iff.mp hsLorder).2,
     (orderOf_eq_prime_iff.mp hsLorder).1⟩
   have hqzI : IsInvolution (q zL) :=
-    IsInvolution.quotient_mk_of_odd_kernel R hRodd hzLI
+    BenderSuzuki.lemma312_quotient_involution_of_odd_kernel R hRodd hzLI
   have hqsI : IsInvolution (q sL) :=
-    IsInvolution.quotient_mk_of_odd_kernel R hRodd hsLI
+    BenderSuzuki.lemma312_quotient_involution_of_odd_kernel R hRodd hsLI
   have hqzorder : orderOf (q zL) = 2 := orderOf_eq_prime_iff.mpr ⟨hqzI.2, hqzI.1⟩
   have hqsorder : orderOf (q sL) = 2 := orderOf_eq_prime_iff.mpr ⟨hqsI.2, hqsI.1⟩
   have hqcomm : Commute (q zL) (q sL) :=

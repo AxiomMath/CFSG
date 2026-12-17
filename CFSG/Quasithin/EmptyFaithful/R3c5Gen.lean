@@ -13,18 +13,6 @@ section Transport
 
 variable {A B : Type} [Group A] [Group B]
 
-theorem map_oTwoUpper_of_injective (f : A →* B) (hf : Function.Injective f) (X : Subgroup A) :
-    (oTwoUpper X).map f = oTwoUpper (X.map f) := by
-  unfold oTwoUpper
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨x, ⟨hx, hodd⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, by rwa [orderOf_injective f hf x]⟩
-  · rintro ⟨⟨x, hx, rfl⟩, hodd⟩
-    exact ⟨x, ⟨hx, by rwa [← orderOf_injective f hf x]⟩, rfl⟩
-
 end Transport
 
 section SubgroupOf
@@ -116,7 +104,7 @@ theorem nonempty_starImage_equiv_quotCenter {L : Subgroup H} [L.Normal] (hQ : CF
         intro g
         obtain ⟨g', rfl⟩ := hπs g
         rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx g']
-      rw [R3c3.center_eq_bot_of_simple_perfect hXs hperfX] at hc
+      rw [w183_center_eq_bot_of_simple_perfect hXs hperfX] at hc
       exact Subgroup.mem_bot.mp hc
   exact ⟨(QuotientGroup.quotientKerEquivOfSurjective π hπs).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hker)⟩

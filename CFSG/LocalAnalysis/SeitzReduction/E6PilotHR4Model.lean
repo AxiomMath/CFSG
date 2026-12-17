@@ -10,12 +10,6 @@ namespace CFSG.SeitzReduction.E6Pilot
 open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.SeitzReduction.F4Pilot (PerfectTwistedFusion)
 
-theorem diagramMap_conj_eq_twistHom_id {K : Type} [Field K] (g : ModGL TwistTag.E6.tag K) :
-    diagramMap TwistTag.E6 K * g * (diagramMap TwistTag.E6 K)⁻¹ =
-      twistHom TwistTag.E6 K (RingHom.id K) g := by
-  rw [← conj_diagramMap_eq_twistHom]
-  rfl
-
 
 variable {K : Type} [Field K] [CharP K 2]
 
@@ -58,7 +52,7 @@ theorem perfectTwistedFusion_graph_E6 (η : MulAut (adjointGroup TwistTag.E6.tag
     PerfectTwistedFusion η :=
   perfectTwistedFusion_of_twistHom_E6 (RingHom.id K) (fun _ => rfl) 1
     (fun _ _ _ => ⟨Commute.one_right _, Commute.one_right _⟩) η fun g => by
-      rw [hη, diagramMap_conj_eq_twistHom_id, one_mul, inv_one, mul_one]
+      rw [hη, E6SignedGraph.conjP_eq_twistHom, one_mul, inv_one, mul_one]
 
 theorem perfectTwistedFusion_secondGraph_E6
     (ht : pinnedX TwistTag.E6.tag K e6HighestRoot 1 ∈ adjointGroup TwistTag.E6.tag K)
@@ -70,7 +64,7 @@ theorem perfectTwistedFusion_secondGraph_E6
     (pinnedX TwistTag.E6.tag K e6HighestRoot 1)
     (fun _ hβ c => commute_a2Roots_highRoot hβ c 1) _ fun g => by
       rw [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,
-        Subgroup.coe_inv, hη, diagramMap_conj_eq_twistHom_id]
+        Subgroup.coe_inv, hη, E6SignedGraph.conjP_eq_twistHom]
 
 theorem perfectTwistedFusion_field_E6 (σ : K ≃+* K) (hσσ : ∀ c, σ (σ c) = c)
     (hσ1 : ∃ c, σ c ≠ c) : PerfectTwistedFusion (entrywiseAdjointAut TwistTag.E6.tag σ) := by

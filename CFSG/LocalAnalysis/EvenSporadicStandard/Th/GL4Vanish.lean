@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Martineau
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,7 +46,7 @@ theorem TransvNormalised.exists_eigen [FiniteDimensional (ZMod 2) V]
   have hc0 : c = 0 := by
     by_contra hne
     have h1 := hc u₁
-    rw [hfu, zero_smul, add_zero, zmod_two_eq_one_of_ne_zero hne, one_smul] at h1
+    rw [hfu, zero_smul, add_zero, zmod_two_eq_one hne, one_smul] at h1
     have h2 : f (M u₁) • w = u₁ := add_left_cancel h1
     apply hu₁
     rw [← h2]

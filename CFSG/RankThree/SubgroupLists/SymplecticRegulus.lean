@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticSkewPairs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -594,10 +597,6 @@ theorem regJ_skew {S : Matrix (Fin 2) (Fin 2) K} (hSsym : Sᵀ = S) (v w : V₄ 
     rw [Matrix.transpose_mul, hSi, matE_transpose, Matrix.neg_mul]
   rw [hP, hU, Matrix.neg_mulVec, Matrix.neg_mulVec, dotProduct_neg, dotProduct_neg]
   ring
-
-theorem mat_ext_of_mulVec {X Y : Matrix (Fin 2) (Fin 2) K} (h : ∀ b, X *ᵥ b = Y *ᵥ b) :
-    X = Y :=
-  Matrix.toLin'.injective (LinearMap.ext h)
 
 omit [Field K] in
 theorem mkV_smul {R : Type} [Mul R] (c : R) (a b : Fin 2 → R) :

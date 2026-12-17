@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.BlocksChief
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -89,7 +96,7 @@ theorem block_simple (_h : Setup28 W K S) (hR : Red28 W K S)
     (isoOfCenterBot hZ (MulEquiv.refl (↥(bar W K) ⧸ Subgroup.center ↥(bar W K)))).isSimpleGroup
   have hker : (toBar W K).ker = CFSG.pCore 2 ↥K := by
     ext k
-    rw [MonoidHom.mem_ker, toBar_eq_one_iff, ← CFSG.mem_openPCoreOf_iff, hR.o2K]
+    rw [MonoidHom.mem_ker, toBar_eq_one_iff, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff, hR.o2K]
     exact ⟨fun hk => ⟨k.2, hk⟩, fun hk => hk.2⟩
   let e : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* ↥(bar W K) :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
@@ -166,8 +173,8 @@ theorem block_unique_noncentral (h : Setup28 W K S) (hR : Red28 W K S) {U₁ U�
     have step2 : ∀ u ∈ U₁, ∀ k ∈ K, ⁅u, k⁆ ∈ T j.castSucc := by
       intro u hu k hk
       rw [← hsupU] at hu
-      obtain ⟨a, ha, w, hw, rfl⟩ := mem_sup_of_commute (H := ⁅T i.succ, K⁆) (L := U₂) hcU₂ hu
-      rw [commutatorElement_mul_left, comm_eq_one_of_fix (sf.triv₂ k hk w hw)]
+      obtain ⟨a, ha, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := ⁅T i.succ, K⁆) (R := U₂) hcU₂ hu
+      rw [commutatorElement_mul_left_eq_conj_mul, comm_eq_one_of_fix (sf.triv₂ k hk w hw)]
       have : ⁅a, k⁆ ∈ T j.castSucc :=
         hTjK (Subgroup.commutator_mem_commutator (hUiTj (chief_comm_le (hT.2.2 i) ha)) hk)
       simpa using this
@@ -205,7 +212,7 @@ theorem chief_transfer (h : Setup28 W K S) (hR : Red28 W K S) {U₁ U₂ : Subgr
     obtain ⟨u₁, hu₁⟩ := hsurj n'
     have hu₁mem : (u₁ : X) ∈ ⁅U, K⁆ ⊔ U₂ := by rw [hsupU]; exact u₁.2
     obtain ⟨a, ha, w, hw, hu⟩ :=
-      mem_sup_of_commute (H := ⁅U, K⁆) (L := U₂) hcU hu₁mem
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := ⁅U, K⁆) (R := U₂) hcU hu₁mem
     refine ⟨Subgroup.inclusion hYU ⟨a, ha⟩, ?_⟩
     rw [hΦY]
     have h1 : u₁ = ⟨a, hYU₁ ha⟩ * ⟨w, sf.le.1 hw⟩ := Subtype.ext hu
@@ -248,8 +255,8 @@ theorem chief_card_transfer (h : Setup28 W K S) (hR : Red28 W K S) {U₁ U₂ : 
     (hU : IsNoncentralChiefFactor K (pCoreOf 2 K) V' U) :
     Nat.card ↥U * Nat.card ↥U₂ = Nat.card ↥U₁ * Nat.card ↥V' := by
   obtain ⟨-, -, -, hsupV, hsupU, hinf, hcV, hcU⟩ := chief_core h hR sf hE hU
-  have h1 := card_sup_mul_card_inf_of_commute hcV
-  have h2 := card_sup_mul_card_inf_of_commute hcU
+  have h1 := card_sup_mul_card_inf_of_forall_commute hcV
+  have h2 := card_sup_mul_card_inf_of_forall_commute hcU
   rw [hsupV, hinf] at h1
   rw [hsupU] at h2
   have hpos : 0 < Nat.card ↥(⁅U, K⁆ ⊓ U₂) := Nat.card_pos

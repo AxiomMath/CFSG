@@ -120,8 +120,6 @@ theorem rec_card {n k : ℕ} {e g : ℕ → G}
 
 end Abstract
 
-theorem strictB_x (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 noncomputable def elC (c : ℕ) : Equiv.Perm (Fin 1408) := t0P (c / 24) * t1P (c % 24)
 
 theorem elC_mem (hP : Nat.card ↥P1408 = 177408000) {c : ℕ} (hc : c < 30720) :
@@ -152,7 +150,7 @@ theorem eq_of_eqB (hP : Nat.card ↥P1408 = 177408000) {f₁ f₂ : ℕ → ℕ}
     (h1 : ∀ x (hx : x < 1408), f₁ x = (g ⟨x, hx⟩).val)
     (h2 : ∀ x (hx : x < 1408), f₂ x = (h ⟨x, hx⟩).val) (e : eqB f₁ f₂ = true) : g = h := by
   unfold eqB at e
-  obtain ⟨a, b⟩ := mkA e
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t e
   have a' := Nat.eq_of_beq_eq_true a
   have b' := Nat.eq_of_beq_eq_true b
   rw [h1 0 (by norm_num), h2 0 (by norm_num)] at a'
@@ -191,10 +189,10 @@ theorem recRow_parts {Rw : ℕ → ℕ} {n k : ℕ} {gc : ℕ → ℕ} {r : ℕ}
       (∀ l < k, ∃ q, q < n ∧
         eqB (fun x => ev (cdOf Rw q) x) (fun x => ev (cdOf Rw r) (ev (gc l) x)) = true) := by
   unfold recRow at h
-  simp only [strictB_x] at h
-  obtain ⟨hA, h⟩ := mkA h
-  obtain ⟨hB, h⟩ := mkA h
-  obtain ⟨hC, hD⟩ := mkA h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨hA, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hB, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hC, hD⟩ := SporSch.Pf.band_t h
   refine ⟨Nat.blt_eq.mp hA, fun hr => ?_, fun hr => ?_, fun hr => ?_, fun l hl => ?_⟩
   · have e : Nat.blt (Nat.succ r) n = true := Nat.blt_eq.mpr hr
     rw [e] at hB
@@ -202,16 +200,16 @@ theorem recRow_parts {Rw : ℕ → ℕ} {n k : ℕ} {gc : ℕ → ℕ} {r : ℕ}
   · subst hr
     have e : Nat.beq 0 0 = true := rfl
     rw [e] at hC
-    exact Nat.eq_of_beq_eq_true (mkA hC).1
+    exact Nat.eq_of_beq_eq_true (SporSch.Pf.band_t hC).1
   · have e0 : Nat.beq r 0 = false :=
       Bool.eq_false_iff.2 fun h'' => hr (Nat.eq_of_beq_eq_true h'')
     rw [e0] at hC
-    obtain ⟨a, hC⟩ := mkA hC
-    obtain ⟨b, hC⟩ := mkA hC
-    obtain ⟨c, d⟩ := mkA hC
+    obtain ⟨a, hC⟩ := SporSch.Pf.band_t hC
+    obtain ⟨b, hC⟩ := SporSch.Pf.band_t hC
+    obtain ⟨c, d⟩ := SporSch.Pf.band_t hC
     exact ⟨_, _, Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.eq_of_beq_eq_true c, d⟩
   · have h' := allN_spec hD l hl
-    obtain ⟨a, b⟩ := mkA h'
+    obtain ⟨a, b⟩ := SporSch.Pf.band_t h'
     exact ⟨_, Nat.blt_eq.mp a, b⟩
 
 theorem rec_lt {Rw : ℕ → ℕ} {n k : ℕ} {gc : ℕ → ℕ} (hrow : ∀ r < n, recRow Rw n k gc r = true)
@@ -252,9 +250,9 @@ theorem ne_of_gapK {Rw : ℕ → ℕ} {n k : ℕ} {gc : ℕ → ℕ}
     (hrow : ∀ r < n, recRow Rw n k gc r = true) {c p : ℕ} (h : gapK (cdOf Rw) n c p = true) :
     ∀ r < n, cdOf Rw r ≠ c := by
   unfold gapK at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨d, h⟩ := mkA h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, h⟩ := SporSch.Pf.band_t h
   have ha := Nat.le_of_ble_eq_true a
   have hb := Nat.le_of_ble_eq_true b
   have hd : cdOf Rw (p - 1) < c := Nat.blt_eq.mp d
@@ -288,7 +286,7 @@ theorem mem_of_atK (hP : Nat.card ↥P1408 = 177408000) {Rw : ℕ → ℕ} {n k 
     (hgc : ∀ l < k, gc l < 30720) {c p : ℕ} (h : atK Rw n c p = true) :
     elC c ∈ closure ((fun l => elC (gc l)) '' Set.Iio k) := by
   unfold atK at h
-  obtain ⟨a, b⟩ := mkA h
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t h
   rw [(rec_facts hP hn hrow hgc).1]
   exact ⟨p, Nat.blt_eq.mp a, by rw [Nat.eq_of_beq_eq_true b]⟩
 
@@ -324,23 +322,23 @@ theorem rRows : ∀ r < 256, recRow RR 256 7 rGen r = true := by
   intro r hr
   have h := r_ok
   unfold rAll at h
-  exact (mkA (allN_spec h r hr)).1
+  exact (SporSch.Pf.band_t (allN_spec h r hr)).1
 
 theorem dGen_lt : ∀ l < 3, dGen l < 30720 := by
   intro l hl
   have h0 := dgens_ok
   unfold dGensK at h0
   have h := allN_spec h0 l hl
-  simp only [strictB_x] at h
-  exact Nat.blt_eq.mp (mkA h).1
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  exact Nat.blt_eq.mp (SporSch.Pf.band_t h).1
 
 theorem rGen_lt : ∀ l < 7, rGen l < 30720 := by
   intro l hl
   have h0 := rgens_ok
   unfold rGensK at h0
   have h := allN_spec h0 l hl
-  simp only [strictB_x] at h
-  exact Nat.blt_eq.mp (mkA h).1
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  exact Nat.blt_eq.mp (SporSch.Pf.band_t h).1
 
 noncomputable abbrev dK : Subgroup (Equiv.Perm (Fin 1408)) :=
   closure ((fun l => elC (dGen l)) '' Set.Iio 3)
@@ -373,10 +371,10 @@ theorem elC_rGen (hP : Nat.card ↥P1408 = 177408000) {l : ℕ} (hl : l < 7) :
   have h0 := rgens_ok
   unfold rGensK at h0
   have h := allN_spec h0 l hl
-  simp only [strictB_x] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   rw [(hH.2.1 l hl).1] at h
   exact eq_of_eqB hP (elC_mem hP (rGen_lt l hl)) hmem (fun _ hx => ev_elC (rGen_lt l hl) hx)
-    (fun _ hx => repC_pt hrep hx) (mkA h).2
+    (fun _ hx => repC_pt hrep hx) (SporSch.Pf.band_t h).2
 
 theorem rK_eq (hP : Nat.card ↥P1408 = 177408000) :
     rK = HaradaModel.wordSubgroup nWords1 := by

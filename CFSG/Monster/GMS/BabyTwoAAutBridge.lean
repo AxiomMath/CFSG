@@ -3,20 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.IndexTwo
 public import CFSG.Monster.B.GSide.RecognitionExists
 public import CFSG.Monster.GMS.ASegTwoA
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
 namespace CFSG.Monster.GMS
 
 open CFSG.Blueprint.NativeSporadic CFSG.Monster.B.GSide CFSG.Monster.B.TwoA.Amalgam
-
-private theorem commutator_le_of_index_eq_two {G : Type*} [Group G] {H : Subgroup G}
-    (h : H.index = 2) : commutator G ≤ H := by
-  rw [_root_.commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [commutatorElement_def]
-  simp only [Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff]
-  tauto
 
 theorem exists_conj_eq_of_mulAut {E : Type*} [Group E] [Finite E] {N : Subgroup E}
     (hN2 : N.index = 2) (hCN : Subgroup.centralizer (N : Set E) ≤ N)
@@ -71,7 +65,7 @@ theorem perfect_and_exists_conj_of_index_two {E : Type*} [Group E] [Finite E]
     rw [hcardD', ← h2, ← hcard] at h1
     exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans (mul_comm 2 _))
   have hD'eq : D' = commutator E := by
-    have hle : commutator E ≤ D' := commutator_le_of_index_eq_two hD'idx
+    have hle : commutator E ≤ D' := Wreathed.BrauerWong.commutator_le_of_index_two hD'idx
     have h := Subgroup.relIndex_mul_index hle
     rw [hD'idx, hidx] at h
     have h1 : (commutator E).relIndex D' = 1 := by omega

@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2AnisoCent
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2OuterFix
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67InnerTools
 public import CFSG.RankThree.Chevalley.SteinbergBNG2QPlusLocalCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,20 +22,6 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevall
   CFSG.ComponentClassification.UnbalancedCatalog
 
 section Pure
-
-theorem cube_root_of_orderOf_eq_three {L : Type} [Field L] {ζ : Lˣ} (hζ : orderOf ζ = 3) :
-    (ζ : L) ^ 2 + (ζ : L) + 1 = 0 ∧ (ζ : L) ≠ 1 := by
-  have hζ1 : (ζ : L) ≠ 1 := fun h => by
-    have : ζ = 1 := Units.ext h
-    rw [this, orderOf_one] at hζ
-    omega
-  refine ⟨?_, hζ1⟩
-  have h3 : (ζ : L) ^ 3 = 1 := by
-    have := pow_orderOf_eq_one ζ
-    rw [hζ] at this
-    exact congrArg Units.val this |>.trans (by simp)
-  have h0 : ((ζ : L) - 1) * ((ζ : L) ^ 2 + (ζ : L) + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.1 h0).resolve_left (sub_ne_zero.2 hζ1)
 
 theorem five_le_of_odd_of_three_dvd_succ {q : ℕ} (hq1 : 2 ≤ q) (hodd : Odd q)
     (h3 : 3 ∣ q + 1) : 5 ≤ q := by
@@ -109,7 +98,7 @@ theorem g2_false_of_qplus_three {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf :
   have hcen : Subgroup.center (adjointGroup Tag.G2 K) = ⊥ := center_adjointGroup_eq_bot
   have hinj : Function.Injective
       (MulAut.conj : adjointGroup Tag.G2 K →* MulAut (adjointGroup Tag.G2 K)) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   obtain ⟨-, -, hVe, hVc, -, hZodd, hZcop, hZbot, hcomm⟩ := id h2
   have := hVe
   obtain ⟨E, hEe, hEc, hEV⟩ := exists_plane_of_inner hcen hVe hVc hinn
@@ -117,7 +106,7 @@ theorem g2_false_of_qplus_three {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf :
   have hKodd : Odd (Nat.card K) := by
     rw [hK]
     exact (hp.odd_of_ne_two hp2).pow
-  have hK2 : ringChar K ≠ 2 := ringChar_ne_two_of_odd_natCard hKodd
+  have hK2 : ringChar K ≠ 2 := char_ne_two_of_odd_card hKodd
   have hK1 : 1 < Nat.card K := Finite.one_lt_card
   have hK5 : 5 ≤ Nat.card K := five_le_of_odd_of_three_dvd_succ hK1 hKodd h3q
   obtain ⟨K₂, _, _, hdeg, σ, hσ⟩ := exists_quadratic_frobenius hK2
@@ -130,7 +119,7 @@ theorem g2_false_of_qplus_three {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf :
     rw [hq2]
     zify [hK1.le, Nat.one_le_pow 2 _ hK1.le]
     ring
-  obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one (k := K₂) Nat.prime_three h3₂
+  obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one (K := K₂) Nat.prime_three h3₂
   obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three hζ
   have hcent : ∀ x ∈ adjointGroup .G2 K₂, (∀ v ∈ torusTorsion K₂ 3, x * v = v * x) →
       x ∈ torusGroup .G2 K₂ := fun x hx hc =>
@@ -219,7 +208,7 @@ theorem g2_false_of_qplus_three {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf :
     have hmem2 : MulAut.conj s * z' * (MulAut.conj s)⁻¹ * z'⁻¹ ∈ Z :=
       Z.mul_mem hmem (Z.inv_mem hz')
     have e1 : MulAut.conj s * z' * (MulAut.conj s)⁻¹ * z'⁻¹ = MulAut.conj (s * (z' s)⁻¹) := by
-      have h := mul_mulAutConj_mul_inv z' s
+      have h := Fischer.mul_conj_mul_inv z' s
       calc MulAut.conj s * z' * (MulAut.conj s)⁻¹ * z'⁻¹ =
           MulAut.conj s * (z' * (MulAut.conj s)⁻¹ * z'⁻¹) := by group
         _ = MulAut.conj s * (z' * MulAut.conj s * z'⁻¹)⁻¹ := by group

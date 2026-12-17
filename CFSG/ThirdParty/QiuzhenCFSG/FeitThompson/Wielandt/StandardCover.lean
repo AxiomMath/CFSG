@@ -211,12 +211,12 @@ public noncomputable def
       val := Matrix.toLin' (D.matrixLift g)
       inv := Matrix.toLin' (D.matrixLift g⁻¹)
       val_inv := by
-        rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← D.matrixLift_mul, mul_inv_cancel,
-          D.matrixLift_one, Matrix.toLin'_one]
+        rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+          ← D.matrixLift_mul, mul_inv_cancel, D.matrixLift_one, Matrix.mulVecLin_one]
         rfl
       inv_val := by
-        rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← D.matrixLift_mul, inv_mul_cancel,
-          D.matrixLift_one, Matrix.toLin'_one]
+        rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+          ← D.matrixLift_mul, inv_mul_cancel, D.matrixLift_one, Matrix.mulVecLin_one]
         rfl }
     exact {
       toFun := toUnit
@@ -224,14 +224,15 @@ public noncomputable def
         apply Units.ext
         change Matrix.toLin' (D.matrixLift 1) =
           (1 : Module.End (ZMod (p ^ e)) (D.matrixIndex → ZMod (p ^ e)))
-        rw [D.matrixLift_one, Matrix.toLin'_one]
+        rw [D.matrixLift_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
         rfl
       map_mul' := by
         intro g h
         apply Units.ext
         change Matrix.toLin' (D.matrixLift (g * h)) =
           Matrix.toLin' (D.matrixLift g) * Matrix.toLin' (D.matrixLift h)
-        rw [D.matrixLift_mul, Module.End.mul_eq_comp, ← Matrix.toLin'_mul] }
+        rw [D.matrixLift_mul, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+          Matrix.toLin'_apply', ← Matrix.mulVecLin_mul] }
   exact {
     matrixIndex := D.matrixIndex
     instFintypeMatrixIndex := D.instFintypeMatrixIndex

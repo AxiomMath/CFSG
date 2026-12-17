@@ -26,3 +26,30 @@ structure CaseTwoTransitive (c : Ctx812E G) where
   hPy : d.S ⊔ Subgroup.zpowers y = P
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTransitive
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {c : Ctx812E G} (t : CaseTwoTransitive c)
+
+public theorem hpermM : ∀ m ∈ t.d.M, ∀ i : Fin 3,
+    ∃ j, (t.d.Lf i).map (MulAut.conj m).toMonoidHom = t.d.Lf j := by
+  intro m hm i
+  exact t.hperm m (t.hdM ▸ hm) i
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTransitive
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTransitive
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {c : Ctx812E G} (t : CaseTwoTransitive c)
+
+public theorem A_le_AA (i : Fin 3) : t.d.A i ≤ t.d.AA := by
+  rw [t.d.AA_def]
+  fin_cases i
+  · exact le_sup_left.trans le_sup_left
+  · exact le_sup_right.trans le_sup_left
+  · exact le_sup_right
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTransitive

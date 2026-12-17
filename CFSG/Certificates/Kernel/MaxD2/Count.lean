@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.MaxD2.Max
 public import Certificates.Data.MaxD2TI
 public import Certificates.Data.OverD2Perm
 public import Certificates.Data.Kernel.MaxD2.Closed
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -87,7 +90,7 @@ theorem c_nt_canon (H : HypsC D K) {i : Nat} (hi : i < K.cnt) : Cn K.n K.w (K.NT
 
 theorem c_checkInv_of (H : HypsC D K) : checkInv D = true := by
   unfold checkInv
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   have hj' : j < K.kG := by rw [← H.hGs]; exact hj
   rw [c_gi_u H hj', H.hGb j hj', H.hDn, inv_comp (c_gp_perm H hj')]
@@ -96,7 +99,7 @@ theorem c_checkInv_of (H : HypsC D K) : checkInv D = true := by
 theorem c_checkN_of (H : HypsC D K) : checkN D = true := by
   obtain ⟨e, hok⟩ := c_nEnum_eq H
   unfold checkN
-  rw [e, H.hDn, hok, rec_size, H.hNc]
+  rw [e, H.hDn, hok, KD.LQT.TL.penumRec_size, H.hNc]
   simp
 
 theorem c_ng_get (H : HypsC D K) {j : Nat} (hj : j < K.kN) :
@@ -114,7 +117,7 @@ theorem c_invsN (H : HypsC D K) : invsOK D.n (nGens D) (nGensI D) = true := by
   have hs : (nGens D).size = K.kN := (c_ngens H).1
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by simp [nGensI], allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨by simp [nGensI], BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   rw [hs] at hk
   rw [c_ngi_get H hk, c_ng_get H hk, H.hDn, inv_comp (H.hNI k hk)]
   simp [size_u]
@@ -129,7 +132,7 @@ theorem c_rep_get (H : HypsC D K) {i : Nat} (hi : i < K.nr) :
     simp [repT]
   rw [e, getElem!_pos _ i (by rw [← e, hs]; exact hi)]
   rcases i with _ | j
-  · simp [H.hR0, H.hDn, id_u H.hn]
+  · simp [H.hR0, H.hDn, PEnum.idTab_unpack H.hn]
   · have hj : j < D.repW.length := by rw [H.hRn] at hi; omega
     simp only [List.getElem_toArray, List.getElem_cons_succ, List.getElem_map]
     rw [← getElem!_pos D.repW j hj]
@@ -147,17 +150,17 @@ theorem c_repi_size (H : HypsC D K) : (repI D).size = K.nr := by simp [repI, c_r
 theorem c_invsRep (H : HypsC D K) : invsOK D.n (repT D) (repI D) = true := by
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by rw [c_repi_size H, c_rep_size H], allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨by rw [c_repi_size H, c_rep_size H], BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   rw [c_rep_size H] at hk
   rw [c_repi_get H hk, c_rep_get H hk, H.hDn, inv_comp (H.hRi k hk)]
   simp [size_u]
 
 theorem c_nT_get (H : HypsC D K) {i : Nat} (hi : i < K.cnt) :
     (nEnum D).tabs[i]! = unpack K.n K.w (K.NT i) := by
-  rw [(c_nEnum_eq H).1, rec_get hi]
+  rw [(c_nEnum_eq H).1, KD.LQT.TL.penumRec_get hi]
 
 theorem c_nT_size (H : HypsC D K) : (nEnum D).tabs.size = K.cnt := by
-  rw [(c_nEnum_eq H).1, rec_size]
+  rw [(c_nEnum_eq H).1, KD.LQT.TL.penumRec_size]
 
 theorem c_fp_inj (H : HypsC D K) :
     ∀ a < (nEnum D).tabs.size, ∀ b < (nEnum D).tabs.size,
@@ -205,8 +208,8 @@ theorem c_conjCount_eq (H : HypsC D K) {i : Nat} (hi : i < K.nr) :
         (unpack K.n K.w (K.REP 0)) = unpack K.n K.w (K.NT k) := by
       rw [c_nT_get H hk]
       refine tab_ext (comp_size _ _) (size_u _) fun x hx => ?_
-      rw [comp_get hx, H.hR0, get_u hx, pidn_get hn hx, comp_get hx, get_u hx,
-        get_u (canon_lt (c_nt_canon H hk) hx), hqid _ (canon_lt (c_nt_canon H hk) hx)]
+      rw [KC.SuzI301Lin.comp_get hx, H.hR0, SporSch.unpack_getT hx, pidn_get hn hx, KC.SuzI301Lin.comp_get hx, SporSch.unpack_getT hx,
+        SporSch.unpack_getT (canon_lt (c_nt_canon H hk) hx), hqid _ (canon_lt (c_nt_canon H hk) hx)]
     rw [e, c_memN_iff H (c_nt_canon H hk)]
     exact ⟨k, hk, rfl⟩
   · rw [ite_eq_right h0, ← H.hCnt i (Nat.pos_of_ne_zero h0) hi]
@@ -228,7 +231,7 @@ theorem c_conjCount_eq (H : HypsC D K) {i : Nat} (hi : i < K.nr) :
 theorem c_checkTI_of (H : HypsC D K) (hp : ∀ i, 0 < i → i < K.nr → K.CN i % D.p ≠ 0) :
     Certificates.MaxD2TI.checkTI D = true := by
   unfold Certificates.MaxD2TI.checkTI
-  refine allBelow_iff'.2 fun i hi => ?_
+  refine BfsReplay.allBelow_iff.2 fun i hi => ?_
   have hi1 : i + 1 < K.nr := by rw [H.hRn]; omega
   rw [c_conjCount_eq H hi1, ite_eq_right (Nat.succ_ne_zero i)]
   simpa using hp (i + 1) (Nat.succ_pos i) hi1
@@ -262,15 +265,15 @@ theorem c_dcDisjoint_of (H : HypsB D K) :
       ((nEnum D).tabs.map (fpTab D.fpPts)) (nEnum D).tabs (repT D) (repI D) = true := by
   have HC := H.toHypsC
   unfold dcDisjoint
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro i hi
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   rw [c_rep_size HC] at hi hj
   rw [Bool.or_eq_true]
   by_cases hij : i < j
   · right
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro k hk
     rw [c_nT_size HC] at hk
     have hri := c_rep_perm HC hi
@@ -363,12 +366,12 @@ theorem c_checkOver_of {pairW : List (List Int)} (H : HypsO D K pairW) :
   refine ⟨?_, ?_⟩
   · unfold Certificates.OverD2Perm.genAfterOK
     simp only [Bool.and_eq_true, beq_iff_eq]
-    refine ⟨H.hGa, allBelow_iff'.2 fun i hi => ?_⟩
+    refine ⟨H.hGa, BfsReplay.allBelow_iff.2 fun i hi => ?_⟩
     have hr : i + 2 + 1 < K.nr := by omega
     obtain ⟨hl, hw⟩ := H.hGenA i hi
     unfold Certificates.OverD2Perm.genOK
     simp only [Bool.and_eq_true, beq_iff_eq]
-    refine ⟨by rw [hl, H.hGs], allBelow_iff'.2 fun j hj => ?_⟩
+    refine ⟨by rw [hl, H.hGs], BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
     rw [H.hGs] at hj
     rw [c_gensI1 (by rw [c_rep_size HC]; exact hr)]
     have hperm : allN (K.kN + 1) (fun l => permOK K.n K.w (mask K.w) (K.n * K.w)
@@ -383,7 +386,7 @@ theorem c_checkOver_of {pairW : List (List Int)} (H : HypsO D K pairW) :
     exact c_word_eq HC hj (c_gens1 HC hr) hperm (hw j hj)
   · unfold Certificates.OverD2Perm.pairOK Certificates.OverD2Perm.genOK
     simp only [Bool.and_eq_true, beq_iff_eq]
-    refine ⟨by rw [H.hPl, H.hGs], allBelow_iff'.2 fun j hj => ?_⟩
+    refine ⟨by rw [H.hPl, H.hGs], BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
     rw [H.hGs] at hj
     have h2 : 2 < K.nr := by omega
     have hgi : (nGensI D ++ #[(repI D)[1]!]) ++ #[(repI D)[2]!] =
@@ -423,7 +426,7 @@ theorem c_rep_notin (H : HypsB D K) {i : Nat} (h0 : 0 < i) (hi : i < K.nr) :
       K.REP i := by
     refine u_inj hc hr.1 (tab_ext (size_u _) (size_u _) fun x hx => ?_)
     have hx' := canon_lt hr.1 hx
-    rw [get_u hx, get_u hx, pg_pc hn hx, pg_pc hn hx', hT0, pidn_get hn hx',
+    rw [SporSch.unpack_getT hx, SporSch.unpack_getT hx, pg_pc hn hx, pg_pc hn hx', hT0, pidn_get hn hx',
       c_repi0 HC (by omega) _ hx']
   rintro ⟨m, hm, em⟩
   exact c_disj_spec H (i := 0) (by omega) hi h0 hc0 ⟨m, hm, by rw [e, em]⟩
@@ -447,7 +450,7 @@ theorem c_closedOK_of (H : HypsB D K) {i c : Nat} {X : Nat → Nat} (h0 : 0 < i)
     exact c_rep_notin H h0 hi ((c_memN_iff HC hr.1).1 hm)
   rw [hnot]
   simp only [decide_eq_true_eq, beq_self_eq_true, Bool.not_false, Bool.and_true, Bool.and_eq_true]
-  refine ⟨⟨h0, by rw [H.hRn] at hi; omega⟩, allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨⟨h0, by rw [H.hRn] at hi; omega⟩, BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   rw [c_nT_size HC] at hk
   have ha := c_nt_canon HC hk
   have hy := cc (cc hr.1 ha) hr.1
@@ -456,7 +459,7 @@ theorem c_closedOK_of (H : HypsB D K) {i c : Nat} {X : Nat → Nat} (h0 : 0 < i)
   unfold closK at ht
   rw [PK.strictB_eq] at ht
   by_cases h1 : Nat.beq (Nat.land (X k) 1) 1 = true
-  · have ht' := bif_t h1 ht
+  · have ht' := Raw.bIf_of_true h1 ht
     rw [PK.strictB_eq] at ht'
     obtain ⟨he, hq⟩ := band_e ht'
     left

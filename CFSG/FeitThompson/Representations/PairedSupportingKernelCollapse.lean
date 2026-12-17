@@ -8,6 +8,10 @@ public import CFSG.FeitThompson.Representations.CyclicTIIsometryExistence
 public import CFSG.FeitThompson.OddOrder.BoundedKernelEqualsComplement
 public import CFSG.FeitThompson.OddOrder.ExceptionalPrimesSupportThreshold
 public import CFSG.FeitThompson.OddOrder.GeometricSumCongruences
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.FeitThompson.Representations.DadeMapRestrictsInductionTI
+import CFSG.FeitThompson.Representations.TypeISupportingGroupConfiguration
+import CFSG.Shared.FeitThompson.Local.PCoreLinearAlternativePConfiguration
 
 namespace CFSG.FeitThompson
 
@@ -23,13 +27,6 @@ open Subgroup _root_.CFSG.FeitThompson
 attribute [local instance] _root_.CFSG.FeitThompson.subgroupFintype
 
 universe u
-
-theorem intModEq_one_of_dvd_sub_one {m a : ℕ} (ha : 1 ≤ a) (h : m ∣ a - 1) :
-    (a : ℤ) ≡ 1 [ZMOD (m : ℤ)] := by
-  have hz : (m : ℤ) ∣ (a : ℤ) - 1 := by
-    have h2 := Int.natCast_dvd_natCast.2 h
-    rwa [Nat.cast_sub ha, Nat.cast_one] at h2
-  exact (Int.modEq_iff_dvd.2 hz).symm
 
 theorem ediv_le_sub_one_of_div_le {m a : ℕ} (hm : 0 < m) (ha : 1 ≤ a) (hdvd : m ∣ a - 1)
     (hb : ((a : ℚ) - 1) / (m : ℚ) ≤ (m : ℚ) - 1) :
@@ -69,7 +66,7 @@ theorem isOmegaMap_omegaUnbundled {W₁ W₂ : Subgroup G} (hcyc : IsCyclic ↥(
     {τ : ↥(classFun ↥(W₁ ⊔ W₂)) →ₗ[ℂ] ↥(classFun G)}
     (hτ : IsCyclicTIIsometry (W₁ ⊔ W₂) W₁ W₂ τ) :
     IsOmegaMap W₁ W₂ (omegaUnbundled hcyc τ) := by
-  refine ⟨fun f => _root_.CFSG.FeitThompson.Proofs.Recip.isClassFun_of_mem (τ _).2, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun f => isClassFun_of_mem_classFun (τ _).2, ?_, ?_, ?_, ?_⟩
   · intro f g
     rw [cfInnerFin_eq_cfInner, cfInnerFin_eq_cfInner, omegaUnbundled_apply,
       omegaUnbundled_apply, hτ.inner_eq]
@@ -303,7 +300,7 @@ theorem FNI_paired_supporting_kernel_collapse
       hsetup.isInternalSemidirectProduct.right_le.trans
         hsetup.isInternalSemidirectProduct.le_normalizer
     have hEfree : IsFixedPointFreeOn H (W₁ ⊔ _root_.CFSG.FeitThompson.conjSubgroup W₂ y) :=
-      isFixedPointFreeOn_of_centralizer_eq_bot hsetup.centralizer_eq_bot
+      isFixedPointFreeOn_of_inf_centralizer_singleton_eq_bot hsetup.centralizer_eq_bot
     have hEcard : Nat.card ↥(W₁ ⊔ _root_.CFSG.FeitThompson.conjSubgroup W₂ y) = p * q := by
       rw [← relIndex_eq_natCard_of_isInternalSemidirectProduct
         hsetup.isInternalSemidirectProduct]
@@ -319,9 +316,9 @@ theorem FNI_paired_supporting_kernel_collapse
         have := hpp.two_le; have := hqq.two_le; nlinarith
       exact_mod_cast h2'
     have hhmod : ((Nat.card ↥H : ℕ) : ℤ) ≡ 1 [ZMOD ((p * q : ℕ) : ℤ)] :=
-      intModEq_one_of_dvd_sub_one Nat.card_pos hpqh
+      modEq_one_of_dvd Nat.card_pos hpqh
     have humod : ((Nat.card ↥U : ℕ) : ℤ) ≡ 1 [ZMOD ((p * q : ℕ) : ℤ)] :=
-      intModEq_one_of_dvd_sub_one hu1 hpqu
+      modEq_one_of_dvd hu1 hpqu
     have hbound : ((Nat.card ↥H : ℤ) - 1) / ((p * q : ℕ) : ℤ) ≤ ((p * q : ℕ) : ℤ) - 1 := by
       refine ediv_le_sub_one_of_div_le hmpos Nat.card_pos hpqh ?_
       push_cast

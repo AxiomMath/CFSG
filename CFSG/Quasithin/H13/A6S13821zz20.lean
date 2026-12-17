@@ -19,7 +19,7 @@ variable {K : Type} [Field K]
 
 theorem matEnd_apply (g : GL (Fin 3) K) (v : Fin 3 → K) :
     matEnd K g v = (g : Matrix (Fin 3) (Fin 3) K) *ᵥ v :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 theorem false_of_irreducible_of_normalizes [Finite K] [CharP K 2] {P : Subgroup (GL (Fin 3) K)}
     (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥) {y : GL (Fin 3) K} (hyP : ∀ g ∈ P, y⁻¹ * g * y ∈ P)
@@ -61,10 +61,11 @@ theorem false_of_irreducible_of_normalizes [Finite K] [CharP K 2] {P : Subgroup 
     intro g hg
     rw [Subgroup.mem_bot]
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ W := by rw [h]; trivial
-    rw [Matrix.toLin'_apply, Units.val_one, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, Units.val_one, Matrix.mulVecLin_one, LinearMap.id_apply]
+
     exact (hmemW v).mp hv g hg
 
 theorem two_dvd_card_slPi [Finite K] [CharP K 2] {π : Bool} {f : ℕ}

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292XTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -30,7 +34,7 @@ theorem exists_mul_mem_normalizer (M : LModel L π p f K ν) (hν : Function.Inj
   set E := threeFrameIn ν y v
   set A := E.map (MulAut.conj g).toMonoidHom
   set φ : ↥(slPi π 3 (p ^ f) K) →* X := L.subtype.comp ν with hφ
-  have hφinj : Function.Injective φ := comp_injective hν
+  have hφinj : Function.Injective φ := P614K292CA.comp_injective hν
   set E' := (A.comap φ).map (slPi π 3 (p ^ f) K).subtype
   have hAL : A ≤ L := by
     rintro _ ⟨k, hk, rfl⟩
@@ -53,13 +57,13 @@ theorem exists_mul_mem_normalizer (M : LModel L π p f K ν) (hν : Function.Inj
         Subgroup.mem_subgroupOf]
       exact hz.1
     have hZ : φ ⟨z, hz.2⟩ ∈ (center ↥L).map L.subtype := ⟨_, M.map_mem_center hzc, rfl⟩
-    have hZ' := (KFactProofs.T29.normal_map_center_subtype L).conj_mem _ hZ g⁻¹
+    have hZ' := (map_center_normal L).conj_mem _ hZ g⁻¹
     refine ⟨_, center_le_threeFrameIn M hFZ hZ', ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     group
   obtain ⟨a, ha, hmap⟩ := hconj E' h1 h2 h3 h4
   set a' : ↥(slPi π 3 (p ^ f) K) := ⟨a, ha⟩
-  refine ⟨((ν a' : ↥L) : X), (ν a').2, mem_normalizer_of_conj_mem fun k hk => ?_⟩
+  refine ⟨((ν a' : ↥L) : X), (ν a').2, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun k hk => ?_⟩
   have hk' : g * k * g⁻¹ ∈ A := ⟨k, hk, by simp only [MulEquiv.coe_toMonoidHom,
     MulAut.conj_apply]⟩
   obtain ⟨t, ht⟩ := M.surj ⟨_, hAL hk'⟩

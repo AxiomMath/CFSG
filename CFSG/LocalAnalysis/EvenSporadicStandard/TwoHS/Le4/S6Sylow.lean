@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Odd
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.EvenSporadicStandard.TwoHS
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem relIndex_mul_card {H K : Subgroup G} (h : H ≤ K) :
-    H.relIndex K * Nat.card H = Nat.card K := by
-  have h1 := Subgroup.index_mul_card (H.subgroupOf K)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at h1
-  exact h1
 
 theorem exists_conj_of_sylow {K A B : Subgroup G} (hA2 : IsPGroup 2 A)
     (hB2 : IsPGroup 2 B) (hAi : ¬ 2 ∣ A.relIndex K) (hBi : ¬ 2 ∣ B.relIndex K) :
@@ -86,8 +81,8 @@ theorem exists_sylow_fusion {t z : G} (hc : ∃ g : G, z = g * t * g⁻¹)
   have hTcard : Nat.card T = Nat.card S₀ :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   have hTrel : ¬ 2 ∣ T.relIndex N := by
-    have h1 := relIndex_mul_card hTN
-    have h2 := relIndex_mul_card hS₀N
+    have h1 := relIndex_mul_card_of_le hTN
+    have h2 := relIndex_mul_card_of_le hS₀N
     have hpos : 0 < Nat.card S₀ := Nat.card_pos
     have : T.relIndex N = S₀.relIndex N := by
       rw [hTcard] at h1
@@ -161,7 +156,7 @@ theorem odd_relIndex_centralizer (H : FourHyp G L f) (hcl : ClassFacts L) {s : G
       rw [hl'] at h
       have hk : l⁻¹ * u ∈ center L := (QuotientGroup.eq).1 h
       have hkG : ((l⁻¹ * u : L) : G) ∈ (center L).map L.subtype := ⟨_, hk, rfl⟩
-      rw [map_center_eq_inf_centralizer] at hkG
+      rw [center_map_subtype_eq_inf_centralizer] at hkG
       rcases H.eq_one_or_eq_sq_of_mem hkG.1 hkG.2 with h1 | h1
       · refine ⟨?_, n.2⟩
         have h2 : (l : G) = (u : G) := by

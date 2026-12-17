@@ -107,7 +107,7 @@ theorem Std20Frame.late_a_mem_Z (d : Std20Frame K K' J S R R' W V z t) {u r v t�
     have h1 : IsUniqueInvolution (conjSub w K) t := hwz ▸ d.viol.hzK.conj w
     have h2 : IsUniqueInvolution (conjSub w K') t := hwz ▸ d.late_hzK'.conj w
     have hzM : z ∈ conjSub w K ⊔ conjSub w K' := by
-      rw [← late_conjSub_sup, mem_conjSub_iff]
+      rw [← Sec7.conjSub_sup_eq, mem_conjSub_iff]
       have : w⁻¹ * z * w = t := by
         calc w⁻¹ * z * w = w⁻¹ * (w * t * w⁻¹) * w := by rw [hwt]
           _ = t := by group
@@ -133,7 +133,7 @@ theorem Std20Frame.late_a_mem_Z (d : Std20Frame K K' J S R R' W V z t) {u r v t�
     have h1 : IsUniqueInvolution (conjSub t₀ K) (z * t) := hh.htz ▸ d.viol.hzK.conj t₀
     have h2 : IsUniqueInvolution (conjSub t₀ K') (z * t) := hh.htz ▸ d.late_hzK'.conj t₀
     have hzM : z ∈ conjSub t₀ K ⊔ conjSub t₀ K' := by
-      rw [← late_conjSub_sup, mem_conjSub_iff]
+      rw [← Sec7.conjSub_sup_eq, mem_conjSub_iff]
       have : t₀⁻¹ * z * t₀ = z * t := by
         calc t₀⁻¹ * z * t₀ = t₀⁻¹ * (t₀ * (z * t) * t₀⁻¹) * t₀ := by rw [hwz]
           _ = z * t := by group

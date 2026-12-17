@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.W4AsE11Iso
 public import CFSG.LargeExtraspecial.S111SJMain
 public import CFSG.LargeExtraspecial.S11MaParity
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -62,7 +63,7 @@ theorem false_of_nonBender_layer_w4 [Finite X] [FiniteDimensional (ZMod 2) V] [E
   ·
     have hKcard : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f (by omega)
     have hfodd : Odd f :=
-      ComponentClassification.AschbacherToolkit.Goldschmidt.odd_of_pow_mod_eight hpodd hmod
+      CFSG.odd_of_pow_mod_eight hpodd hmod
     have hp2 : p ≠ 2 := by
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr hpodd) even_two
@@ -167,7 +168,7 @@ theorem eq_one_of_mem_Lbar_of_commute_w4 (hy : Hyp S g) (hirr : ¬ S.IsReducible
   by_contra hx1
   have hx2 : x * x = 1 := Subtype.ext (S4.mul_self_of_mem_Lbar S hy.hyp4.conj_mem hx)
   refine false_of_isolated_w4 hy hirr hw hx (fun h => hx1 (Subtype.ext h)) fun m hm hc => ?_
-  have h := conj_eq_of_mem_centralizer (S5.timmesfeldOddCore_normal S.Mbar)
+  have h := conj_eq_of_mem_centralizer (W4O83.normal_timmesfeldOddCore S.Mbar)
     (Layer.normal S.Mbar) h55.1 h55.2.2 (fun _ hv2 hv => eq_one_of_mem_centralizer_fstar hv2 hv)
     hx2 hxE ⟨m, hm⟩ (Subtype.ext (by simpa using hc))
   simpa using congrArg Subtype.val h
@@ -190,7 +191,7 @@ theorem eq_one_of_mem_Lbar_of_commute_w4 (hy : Hyp S g) (hirr : ¬ S.IsReducible
 theorem shultF6ResidualEW4_of (hL : LayerSurvivorsW4) :
     ShultF6ResidualEW4 := by
   intro G _ _ _ S g hy hirr hw hT P t ht ht1 htP htc hab hWP hcl hGo h55 hni hmove
-  have := S5.timmesfeldOddCore_normal S.Mbar
+  have := W4O83.normal_timmesfeldOddCore S.Mbar
   have htK : t ∈ normalClosure (wcl t : Set S.Mbar) :=
     subset_normalClosure (self_mem_wcl t)
   have hEK := le_of_not_commute h55.2.1 htK hmove

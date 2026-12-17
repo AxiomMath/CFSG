@@ -262,3 +262,14 @@ theorem TData.m_conj (n : N) {x : G} (hx : x ∈ A ⊓ A') :
 end TData
 
 end CFSG.Quasithin.A94.HeJ
+
+end
+
+namespace CFSG.Quasithin.A94.He42
+open Matrix
+open CFSG.Quasithin.A94.HeJ
+
+public theorem he42v_fix : ∀ g : GL2, g ^ 3 = 1 → g ≠ 1 → ∀ M : M2, (g : M2) * M = M → M = 0 := by
+  decide +kernel
+
+end CFSG.Quasithin.A94.He42

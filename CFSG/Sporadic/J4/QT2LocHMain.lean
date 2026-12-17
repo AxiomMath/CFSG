@@ -2,6 +2,10 @@
 module
 
 public import CFSG.Sporadic.J4.QT2LocHProof
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Exponent
+import Certificates.Kernel.J4Q.C4007
 
 public section
 
@@ -29,7 +33,7 @@ structure HCfg (V : Subgroup J) (x d : J) : Prop where
 
 theorem pow_conj_mem {V : Subgroup J} {x : J} (h : ∀ v ∈ V, x * v * x⁻¹ ∈ V) :
     ∀ n : ℕ, ∀ v ∈ V, x ^ n * v * (x ^ n)⁻¹ ∈ V :=
-  pow_conj_mem_gen h
+  conj_pow_mem h
 
 theorem conj_cancel {h a b : J} (e : h * a * h⁻¹ = h * b * h⁻¹) : a = b := by
   have := mul_right_cancel e
@@ -100,7 +104,7 @@ theorem exists_line {Sset : Set ℕ} (h0 : 0 ∈ Sset) (hx : ∀ a ∈ Sset, ∀
     · have := hfpf s (hsub s hs) hs0
       simp [hs0, this]
   have hlen : (span4 c0).eraseDups.length = 16 := by
-    have h := chkLines_true
+    have h := CertificateChecks.KernelJ4Q.lines_ok
     unfold chkLines at h
     rw [List.all_eq_true] at h
     have := h c0 (List.mem_range.2 (hlt c0 hc0))
@@ -140,7 +144,7 @@ theorem exists_line {Sset : Set ℕ} (h0 : 0 ∈ Sset) (hx : ∀ a ∈ Sset, ∀
       simpa using hc
 
 theorem duad_props : ∀ c ∈ duadL, c ≠ 0 ∧ c < 2048 := by
-  have h := chkDuad_true
+  have h := CertificateChecks.KernelJ4Q.duad_ok
   unfold chkDuad at h
   rw [List.all_eq_true] at h
   intro c hc
@@ -291,7 +295,7 @@ theorem caseII (hF : J4Facts) {k : ℕ} (hk : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 
 theorem chkV_props :
     (∀ G ∈ vGroups, G.length = 16 ∧ G.Nodup ∧ ∀ y ∈ G, y = idT ∨ ∀ g ∈ G, g ∈ spanT y) ∧
       ∀ y ∈ isetT, commProd y = true → ∃ G ∈ vGroups, y ∈ G := by
-  have h := chkV_true
+  have h := CertificateChecks.KernelJ4Q.v_ok
   unfold chkV at h
   simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq, decide_eq_true_eq,
     Bool.or_eq_true, List.any_eq_true, List.contains_iff_mem, Bool.not_eq_true'] at h
@@ -602,7 +606,7 @@ theorem HCfg.conj {V : Subgroup J} {x d : J} (hc : HCfg V x d) {h : J} (hh : h �
   · obtain ⟨v, hv, hv1, hvf⟩ := hc.hfix
     refine ⟨h⁻¹ * v * h, by simpa using mem_conjSub_of_mem h⁻¹ hv, ?_, ?_⟩
     · intro h1
-      exact hv1 (eq_one_of_conj_eq_one h1)
+      exact hv1 (conj_eq_one h1)
     · have e1 : (h⁻¹ * x * h) * (h⁻¹ * d * h) * (h⁻¹ * v * h) = h⁻¹ * ((x * d) * v) * h := by
         group
       have e2 : (h⁻¹ * v * h) * ((h⁻¹ * x * h) * (h⁻¹ * d * h)) = h⁻¹ * (v * (x * d)) * h := by

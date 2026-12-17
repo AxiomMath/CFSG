@@ -177,7 +177,7 @@ theorem step148HJTypeYdONA6_of_426 (h426 : Sec4.Item4_26ThetaA6) : Step148HJType
   have hYdH : Yd ≤ H := le_sup_left
   have hbH : b ∈ H := Subgroup.mem_sup_right (Subgroup.mem_zpowers b)
   have hHC : H ≤ C := sup_le hYdC (Subgroup.zpowers_le.mpr hbC)
-  have hCtop : C ≠ ⊤ := centralizer_singleton_ne_top hS.isSimpleGroup hS.nonabelian hd1
+  have hCtop : C ≠ ⊤ := AGLEmbedding.centralizer_singleton_ne_top hS.isSimpleGroup hS.nonabelian hd1
   have hH4 : SectionFourHyp ↥H :=
     hS.toTheoremFourHyp.sectionFourHyp (fun hH => hCtop (top_le_iff.mp (hH ▸ hHC)))
   have hHN : H ≤ Subgroup.normalizer (Yd : Set G) :=
@@ -185,7 +185,7 @@ theorem step148HJTypeYdONA6_of_426 (h426 : Sec4.Item4_26ThetaA6) : Step148HJType
   set L' := Yd.subgroupOf H with hL'def
   have hL'n : L'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hYdH).mpr hHN
   have hYdp : Group.IsPerfect Yd := isPerfect_of_mem_thetaComponentsIn hYd
-  have hYdq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd
+  have hYdq := Sec18.quasisimple_of_mem_thetaComponentsIn hYd
   have hL' : L' ∈ thetaComponents 3 ↥H :=
     (mem_thetaComponentsIn_iff.mp
       (Sec6.mem_thetaComponentsIn_of hYdH hYdp hL'n.isSubnormal hYdq)).2
@@ -216,7 +216,7 @@ theorem step148HJTypeYdONA6_of_426 (h426 : Sec4.Item4_26ThetaA6) : Step148HJType
   have hYBH : YB ≤ H := hYBYd.trans hYdH
   let eK : ↥K' ≃* ↥YB := Subgroup.subgroupOfEquivOfLe hYBH
   have hTA6 : Sec4.IsTripleCover (↥K' ⧸ aschbacherSolvableCore 3 ↥K') (alternatingGroup (Fin 6)) :=
-    Sec13.isTripleCover_of_mulEquiv (thetaQuotEquiv eK).symm hA6
+    KFacts.KS14.isTripleCover_congr (thetaQuotEquiv eK).symm hA6
   have hdH : d ∈ H := hYdH (hYBYd hdYB)
   set dH : ↥H := ⟨d, hdH⟩ with hdHdef
   have hdHc : dH ∈ Subgroup.center ↥H := by
@@ -285,8 +285,8 @@ theorem step148HJTypeYdONA6_of_426 (h426 : Sec4.Item4_26ThetaA6) : Step148HJType
           rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hYBH, hθmap]
     exact hbn (mem_sectionCentralizer_of_le_sup hbA (hAYd hbA) hYBYd hYBb (le_of_eq hYdeq))
   · exact absurd hn2
-      (Sec13.not_isSLThreePiAt_two_pow (Sec13.card_eq_of_isTripleCover_six hTA6) hn)
-  · exact Sec13.isTripleCover_of_mulEquiv (thetaQuotEquiv eL) hON
+      (Sec13.not_isSLThreePiAt_two_pow (Res7DescFix.card_eq_of_isTripleCover_a6 hTA6) hn)
+  · exact KFacts.KS14.isTripleCover_congr (thetaQuotEquiv eL) hON
 
 end Main
 

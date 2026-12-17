@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelRadicals
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

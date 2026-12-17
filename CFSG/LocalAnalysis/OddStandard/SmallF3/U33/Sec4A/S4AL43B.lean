@@ -13,11 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma ctxW_mul_comm (h : Ctx t L S x₁ x₂ lam rho tau) {a b : G}
-    (ha : a ∈ ctxW t x₁ x₂) (hb : b ∈ ctxW t x₁ x₂) : a * b = b * a := by
-  have : IsMulCommutative (ctxW t x₁ x₂) := h.toCtx0.abelian_W
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥(ctxW t x₁ x₂)) ⟨b, hb⟩)
-
 private lemma lam_mem_S (h : Ctx t L S x₁ x₂ lam rho tau) : lam ∈ S := by
   have hmem : lam ∈ S ⊓ L := by
     rw [h.toCtx0.inf_eq]

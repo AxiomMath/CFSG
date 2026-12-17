@@ -73,14 +73,12 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Defs
 public import CFSG.Quasithin.Background.SmithC27Star
 public import CFSG.RankThree.PartOne.Mult.Sec68
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
-public import Certificates.Certificate19800
-public import Certificates.Certificate232403
 public import Certificates.Certificate8035
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+public import Certificates.Data.Inputs2324QM22
 
 public section
 
@@ -143,28 +141,6 @@ theorem center_eq_bot_of_kFactThreeFiveCentral
     have hKrank' : CFSG.Open.pRank 3 (⊤ : Subgroup ↥K) = 1 := by
       rwa [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) K]
     omega
-
-theorem isSimpleGroup_of_isComponent_center_eq_bot
-    {X : Type} [Group X] {K : Subgroup X} (hK : CFSG.IsComponent K)
-    (hZ : Subgroup.center ↥K = ⊥) : IsSimpleGroup ↥K := by
-  have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.1.2.1
-  have e : ↥K ≃* (↥K ⧸ Subgroup.center ↥K) :=
-    (QuotientGroup.quotientBot (G := ↥K)).symm.trans
-      ((QuotientGroup.quotientMulEquivOfEq (G := ↥K) (M := Subgroup.center ↥K) (N := ⊥)
-        hZ).symm)
-  exact MulEquiv.isSimpleGroup e
-
-theorem exists_not_comm_of_isComponent_center_eq_bot
-    {X : Type} [Group X] {K : Subgroup X} (hK : CFSG.IsComponent K)
-    (hZ : Subgroup.center ↥K = ⊥) : ∃ a b : ↥K, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hK.1.2.2
-  have e : ↥K ≃* (↥K ⧸ Subgroup.center ↥K) :=
-    (QuotientGroup.quotientBot (G := ↥K)).symm.trans
-      ((QuotientGroup.quotientMulEquivOfEq (G := ↥K) (M := Subgroup.center ↥K) (N := ⊥)
-        hZ).symm)
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  simpa using this
 
 theorem isCatalogGroup_of_isComponent_center_eq_bot
     {X : Type} [Group X] (hKX : CFSG.Open.IsKGroup X) {K : Subgroup X}

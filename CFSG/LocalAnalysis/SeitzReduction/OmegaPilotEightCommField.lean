@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightComm
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverNodes
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapOverlap
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -81,7 +83,7 @@ theorem perfect_le_modelToG_pairPerpOf (hq : 4 ≤ Nat.card K) {a b : Fin d}
   have hXX : modelToG e (pairTorusOf Q a b) ≤
       centralizer (modelToG e (pairTorusOf Q a b) : Set G) :=
     UnitaryPilot.modelToG_le_centralizer e
-      (F4Pilot.le_centralizer_self_of_isCyclic hab.isCyclic_pairTorusOf)
+      (le_centralizer_self_of_isCyclic hab.isCyclic_pairTorusOf)
   have hXD : modelToG e (pairTorusOf Q a b) ≤
       centralizer (modelToG e (pairPerpOf Q a b) : Set G) :=
     UnitaryPilot.modelToG_le_centralizer e hab.pairTorusOf_le_centralizer_pairPerpOf
@@ -89,7 +91,7 @@ theorem perfect_le_modelToG_pairPerpOf (hq : 4 ≤ Nat.card K) {a b : Fin d}
       x * y = y * x := fun x hx y hy => mem_centralizer_iff.1 (hXX hy) x hx
   rw [← hH]
   exact (Subgroup.commutator_mono hle hle).trans
-    (F4Pilot.commutator_sup_le_of_comm_of_le_normalizer habel
+    (shift_commutator_sup_le habel
       (hXD.trans (centralizer_le_normalizer _)))
 
 theorem perfect_le_modelToG_stabPairsBar (hq : 4 ≤ Nat.card K) {a a' b b' : Fin d}
@@ -173,7 +175,7 @@ theorem fork_mul_conj_mem (hset : CFSG.EvenSmallLie.StandardSetting G L)
     exact lift_forkBlock_le_minusPieceCore C₀ hF (by omega) le_rfl
   obtain ⟨θ, hθ, hθt⟩ := exists_diag_hom_of_conj_swap ht2 hAB
   have : Group.IsPerfect U₂ := Subgroup.isPerfect_iff.mpr (commutator_minusNode C₀ 2)
-  have hθperf : ⁅θ.range, θ.range⁆ = θ.range := LinearPilot.commutator_range_eq_self_of_isPerfect θ
+  have hθperf : ⁅θ.range, θ.range⁆ = θ.range := range_perfect θ
   have hθL : θ.range ≤ L := CFSG.SeitzReduction.std_perfect_le hset hOut htC ht hθperf hθt
   have hθM : θ.range ≤ minusPieceCore e {Fin.last 2} := by
     rintro _ ⟨a, rfl⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBDescent
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem semilinearCentralizer_pComponent_quasisimple
     exact Module.Finite.of_basis d
   have hdimW : 2 ≤ Module.finrank (fixedSubfield K sigma) (fixedSubspace sigma T hs) := by
     rw [fixedSubspace_finrank sigma hsigma hne h2 T hT hs]
-    obtain ⟨m, hm⟩ := even_finrank B hB hnd
+    obtain ⟨m, hm⟩ := even_finrank_of_alt_nondegenerate B hB hnd
     omega
   exact CatalogueBProjectiveInvolution.pComponent_quasisimple_of_equiv p
     (originalSymplecticDescentEquiv sigma tau0 b hsemi B mu c hform hc hsigma hne h2 lambda

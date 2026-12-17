@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.MS93.S45Loc
 import CFSG.Quasithin.MS93.S4A42i
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -12,26 +16,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
   StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
 
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Fintype F]
-
-theorem sup_inf_eq_of_le {K : Type*} [Group K] {A B C : Subgroup K} (hAC : A ≤ C)
-    (hn : A ≤ Subgroup.normalizer (B : Set K)) : (A ⊔ B) ⊓ C = A ⊔ (B ⊓ C) := by
-  have hn' : A ≤ Subgroup.normalizer ((B ⊓ C : Subgroup K) : Set K) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    simp only [Subgroup.mem_inf]
-    constructor
-    · rintro ⟨hxB, hxC⟩
-      exact ⟨(Subgroup.mem_normalizer_iff.mp (hn ha) x).mp hxB,
-        C.mul_mem (C.mul_mem (hAC ha) hxC) (C.inv_mem (hAC ha))⟩
-    · rintro ⟨hxB, hxC⟩
-      refine ⟨(Subgroup.mem_normalizer_iff.mp (hn ha) x).mpr hxB, ?_⟩
-      have : x = a⁻¹ * (a * x * a⁻¹) * a := by group
-      rw [this]
-      exact C.mul_mem (C.mul_mem (C.inv_mem (hAC ha)) hxC) (hAC ha)
-  apply SetLike.coe_injective
-  rw [Subgroup.coe_inf, Subgroup.coe_mul_of_left_le_normalizer_right A B hn,
-    Subgroup.coe_mul_of_left_le_normalizer_right A _ hn', Subgroup.mul_inf_assoc A B C hAC]
 
 theorem fixN_eq_commN_of_card [CharP F 2] {A : Subgroup (SL3 F)} (hA2 : IsPGroup 2 A)
     (hA : Nat.card A = Fintype.card F ^ 2) (hfix : Fintype.card F ^ 2 ≤ Nat.card (fixN A)) :
@@ -113,20 +97,6 @@ theorem eq_iff_of_natVec_iff {K V : Subgroup G} {ψ : ↥K →* ↥(StatedSL 3 F
       have := (hW' ⟨x, hS'V hx⟩).mp hx
       exact (hW ⟨x, hS'V hx⟩).mpr this
 
-omit [Fintype F] in
-theorem finrank_inf_eq_one {W W' : Submodule F (Fin 3 → F)} (hW : Module.finrank F W = 2)
-    (hW' : Module.finrank F W' = 2) (hne : W ≠ W') : Module.finrank F ↥(W ⊓ W') = 1 := by
-  have h := Submodule.finrank_sup_add_finrank_inf_eq W W'
-  have hle : Module.finrank F ↥(W ⊔ W') ≤ 3 := by
-    have := Submodule.finrank_le (W ⊔ W')
-    rwa [Module.finrank_fin_fun] at this
-  have hlt : 2 < Module.finrank F ↥(W ⊔ W') := by
-    by_contra hge
-    have h1 : W = W ⊔ W' := Submodule.eq_of_le_of_finrank_le le_sup_left (by omega)
-    have h2 : W' = W ⊔ W' := Submodule.eq_of_le_of_finrank_le le_sup_right (by omega)
-    exact hne (h1.trans h2.symm)
-  omega
-
 namespace Ctx
 
 variable {M T L : Subgroup G} {φ : ↥M →* ↥(StatedSL 3 F)} (c : Ctx M T L φ)
@@ -161,7 +131,7 @@ theorem card_natImage_qv
   have h2 := Subgroup.relIndex_mul_card (H := Qv (puAmalgam c.hyp.le) δ) (K := Qv _ ρ)
   rw [inf_of_le_left hQle, c.relIndex_qv hδ hρ] at h2
   have hfin : Finite ↥(Qv (puAmalgam c.hyp.le) δ) := by
-    have := S4A.finite_stab c.hyp hδ
+    have := S310.finite_stab_of_isMVtx c.hyp hδ
     exact Finite.of_injective _ (Subgroup.inclusion_injective (qv_le_stab _ δ))
   have hpos : 0 < Nat.card ↥(Qv (puAmalgam c.hyp.le) δ) := Nat.card_pos
   rw [← h2] at h1
@@ -191,11 +161,11 @@ theorem le_card_fixN_qv
     have h1 : ZH (puAmalgam h.le) ρ ≤ ZM _ δ ⊓ C :=
       le_inf (zh_le_zm _ hρ) (zh_le_centralizer _ ρ)
     have h2 : ZM (puAmalgam h.le) δ ⊓ C = (U ⊓ C) ⊔ Z := by
-      rw [hZM, sup_comm, sup_inf_eq_of_le hZc (hZcU.trans
+      rw [hZM, sup_comm, CFSG.sup_inf_eq_of_le' hZc (hZcU.trans
         (Subgroup.centralizer_le_normalizer _)), sup_comm]
     exact h1.trans h2.le
   have hfinZ : Finite ↥(ZM (puAmalgam h.le) δ) := by
-    have := S4A.finite_stab h hδ
+    have := S310.finite_stab_of_isMVtx h hδ
     exact Finite.of_injective _ (Subgroup.inclusion_injective
       ((zm_le_qv_self _ hδ h.critDist_pos).trans (qv_le_stab _ δ)))
   have hfinZl : Finite ↥Z :=
@@ -292,11 +262,11 @@ theorem zh_eq_usup_sup_zloc
   have hle : ZH (puAmalgam h.le) ρ ≤ Usup _ δ ρ ⊔ Z := by
     have h1 : ZH (puAmalgam h.le) ρ ≤ ZM _ δ ⊓ Subgroup.centralizer (Qv _ ρ : Set _) :=
       le_inf (zh_le_zm _ hρ) (zh_le_centralizer _ ρ)
-    rw [hZM, sup_comm, sup_inf_eq_of_le hZc (hZcU.trans (Subgroup.centralizer_le_normalizer _)),
+    rw [hZM, sup_comm, CFSG.sup_inf_eq_of_le' hZc (hZcU.trans (Subgroup.centralizer_le_normalizer _)),
       sup_comm, ← hW] at h1
     exact h1
   have hfinZ : Finite ↥(ZM (puAmalgam h.le) δ) := by
-    have := S4A.finite_stab h hδ
+    have := S310.finite_stab_of_isMVtx h hδ
     exact Finite.of_injective _ (Subgroup.inclusion_injective
       ((zm_le_qv_self _ hδ h.critDist_pos).trans (qv_le_stab _ δ)))
   have hfinS : Finite ↥(Usup (puAmalgam h.le) δ ρ ⊔ Z) :=
@@ -335,7 +305,7 @@ theorem uloc_inf_zh
   have hn : Usup (puAmalgam h.le) δ ρ ≤ Subgroup.normalizer (Zloc h.le L δ : Set _) :=
     (hWU.trans hUs).trans ((Subgroup.le_centralizer_iff.mp
       (zloc_le_centralizer_stab h c.full hδ)).trans (Subgroup.centralizer_le_normalizer _))
-  rw [c.zh_eq_usup_sup_zloc hψ hδ hρ, inf_comm, sup_inf_eq_of_le hWU hn, inf_comm,
+  rw [c.zh_eq_usup_sup_zloc hψ hδ hρ, inf_comm, CFSG.sup_inf_eq_of_le' hWU hn, inf_comm,
     uloc_inf_zloc h c.full δ, sup_bot_eq]
 
 theorem mem_usup_iff
@@ -360,7 +330,7 @@ theorem card_usup_inf_usup {ρ' : Vtx (puAmalgam c.hyp.le)}
   have hne' : fixN (natImage ψ (Qv (puAmalgam c.hyp.le) ρ)) ≠ fixN (natImage ψ (Qv _ ρ')) :=
     fun heq => hne ((eq_iff_of_natVec_iff hψ hWU hWU' (c.mem_usup_iff hψ hδ hρ)
       (c.mem_usup_iff hψ hδ hρ')).mpr heq)
-  have h1 := finrank_inf_eq_one (c.fixN_eq_commN_qv hψ hδ hρ).2
+  have h1 := finrank_inf_of_ne (c.fixN_eq_commN_qv hψ hδ hρ).2
     (c.fixN_eq_commN_qv hψ hδ hρ').2 hne'
   rw [card_eq_of_natVec_iff hψ (inf_le_left.trans hWU) (W := fixN (natImage ψ (Qv _ ρ)) ⊓
     fixN (natImage ψ (Qv _ ρ'))) (fun v => by

@@ -188,7 +188,7 @@ theorem not_lieModel_psl_two_of_isSpor_ONan
   obtain ⟨f⟩ := h
   have hX : Nat.card X = 460815505920 := by
     rw [Nat.card_congr f.toEquiv]
-    exact CFSG.Sporadic.ON.card_ON
+    exact CFSG.Sporadic.ON.card_ON_eq
   refine two_pow_mul_four_pow_sub_one_ne (N := 460815505920) (a := 9) (by norm_num) (by decide) e ?_
   rw [← CFSG.Quasithin.H13.Lem11.card_of_lieModel_psl_two hm, hX]
 

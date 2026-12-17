@@ -26,9 +26,9 @@ theorem weylAction_single_eq_or_neg (hA : TauCeti.IsFiniteType A) (hsub : ∀ i 
     rw [weylAction_mul_apply, weylAction_simple]
     rcases ih with h | h
     · right
-      rw [h, reflection_single_self (hA.apply_self i)]
+      rw [h, reflection_single_self (hA.isGeneralizedCartan.diag i)]
     · left
-      rw [h, map_neg, reflection_single_self (hA.apply_self i), neg_neg]
+      rw [h, map_neg, reflection_single_self (hA.isGeneralizedCartan.diag i), neg_neg]
 
 end Rank
 

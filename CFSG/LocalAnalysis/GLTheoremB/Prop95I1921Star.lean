@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Perm
 public import CFSG.LocalAnalysis.GL83PartI.I_23_1
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -93,49 +94,6 @@ theorem exists_seven_points {F₁ F₂ : Finset Ω} (h1 : F₁.card = 4) (h2 : F
     hbd, hbe, hbf, hcd, hce, hcf, hde, hdf, hef⟩
 
 omit [Fintype Ω] in
-theorem sq_swap_mul_swap {z a b c d e f : Ω} (hza : z ≠ a) (hzb : z ≠ b) (hzc : z ≠ c)
-    (hzd : z ≠ d) (hze : z ≠ e) (hzf : z ≠ f) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hae : a ≠ e) (haf : a ≠ f) (hbc : b ≠ c) (hbd : b ≠ d) (hbe : b ≠ e) (hbf : b ≠ f)
-    (hcd : c ≠ d) (hce : c ≠ e) (hcf : c ≠ f) (hde : d ≠ e) (hdf : d ≠ f) (hef : e ≠ f) :
-    (swap z a * swap b c * (swap z d * swap e f)) ^ 2 = swap z d * swap z a := by
-  set s : Perm Ω := swap z a * swap b c * (swap z d * swap e f) with hs
-  have hsz : s z = d := by grind [Perm.mul_apply]
-  have hsa : s a = z := by grind [Perm.mul_apply]
-  have hsd : s d = a := by grind [Perm.mul_apply]
-  have hsb : s b = c := by grind [Perm.mul_apply]
-  have hsc : s c = b := by grind [Perm.mul_apply]
-  have hse : s e = f := by grind [Perm.mul_apply]
-  have hsf : s f = e := by grind [Perm.mul_apply]
-  have hso : ∀ x, x ≠ z → x ≠ a → x ≠ b → x ≠ c → x ≠ d → x ≠ e → x ≠ f → s x = x := by
-    intro x h1 h2 h3 h4 h5 h6 h7
-    grind [Perm.mul_apply]
-  ext x
-  rw [pow_two, Perm.mul_apply]
-  by_cases h1 : x = z
-  · rw [h1, hsz, hsd]
-    grind [Perm.mul_apply]
-  by_cases h2 : x = a
-  · rw [h2, hsa, hsz]
-    grind [Perm.mul_apply]
-  by_cases h3 : x = b
-  · rw [h3, hsb, hsc]
-    grind [Perm.mul_apply]
-  by_cases h4 : x = c
-  · rw [h4, hsc, hsb]
-    grind [Perm.mul_apply]
-  by_cases h5 : x = d
-  · rw [h5, hsd, hsa]
-    grind [Perm.mul_apply]
-  by_cases h6 : x = e
-  · rw [h6, hse, hsf]
-    grind [Perm.mul_apply]
-  by_cases h7 : x = f
-  · rw [h7, hsf, hse]
-    grind [Perm.mul_apply]
-  rw [hso x h1 h2 h3 h4 h5 h6 h7, hso x h1 h2 h3 h4 h5 h6 h7]
-  grind [Perm.mul_apply]
-
-omit [Fintype Ω] in
 theorem alternatingGroup_le_comap_of_inter_one {F₁ F₂ : Finset Ω} (h1 : F₁.card = 4)
     (h2 : F₂.card = 4) (hz : (F₁ ∩ F₂).card = 1) {A : Subgroup (Perm Ω)}
     (hA1 : ∀ s, IsDT F₁ s → s ∈ A) (hA2 : ∀ s, IsDT F₂ s → s ∈ A) :
@@ -200,7 +158,7 @@ theorem alternatingGroup_le_comap_of_inter_one {F₁ F₂ : Finset Ω} (h1 : F�
   have hprim : MulAction.IsPreprimitive ↥B ↥U :=
     MulAction.IsPreprimitive.of_prime_card (by rw [hcard]; decide)
   have hsq : (swap z a * swap b c * (swap z d * swap e f)) ^ 2 = swap z d * swap z a :=
-    sq_swap_mul_swap hza hzb hzc hzd hze hzf hab hac had hae haf hbc hbd hbe hbf hcd hce hcf hde
+    sq_swaps hza hzb hzc hzd hze hzf hab hac had hae haf hbc hbd hbe hbf hcd hce hcf hde
       hdf hef
   have haU : a ∈ U := (hmU a).2 (Or.inr (Or.inl rfl))
   have hdU : d ∈ U := (hmU d).2 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))

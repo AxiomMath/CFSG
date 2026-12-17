@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5FBLift
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5CoverModel
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5CoverAct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Tab5Cov
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +46,7 @@ theorem asc82Sec5FactB5z_of (hS : Asc82SchurU43) : Asc82Sec5FactB5z := by
   have hzL : z ∈ L := by
     obtain ⟨_, K, hzK, hKle, _⟩ := hz
     exact (Subgroup.mem_inf.mp (hKle hzK)).1
-  have hz2 : z * z = 1 := t5_mul_self_eq_one_of_orderOf_eq_two hz.1
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz.1
   have hr2' : r * r = 1 := by
     rw [← pow_two, ← hr2]
     exact pow_orderOf_eq_one r

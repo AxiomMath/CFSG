@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitSchur
+import CFSG.Mathlib.Data.Fin.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,29 +16,11 @@ open Subgroup CFSG CFSG.Open CFSG.Assembly.LowTwoRank
       Nonempty (griessHopfMultiplier X ≃*
         Blueprint.Multiplier.generic .E7 0 3 1 × Blueprint.Multiplier.exceptional .E7 0 3 1)
 
-private lemma eq_one_of_sq_eq_one_of_odd_natCard {G : Type*} [Group G]
-    (hodd : Odd (Nat.card G)) {z : G} (hz : z ^ 2 = 1) : z = 1 := by
-  have h2 : orderOf z ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hz
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exfalso
-    have hdiv : orderOf z ∣ Nat.card G := orderOf_dvd_natCard z
-    rw [h] at hdiv
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdiv)
-
 private lemma sq_eq_one_zmod_of_dvd_two {a : ℕ} (ha : a ∣ 2) (z : Multiplicative (ZMod a)) :
     z ^ 2 = 1 := by
   rcases (Nat.dvd_prime Nat.prime_two).mp ha with rfl | rfl
   · exact Subsingleton.elim _ _
   · revert z; decide
-
-private lemma eq_one_zmod_of_sq_eq_one_odd {e : ℕ} (he : Odd e)
-    {z : Multiplicative (ZMod e)} (hz : z ^ 2 = 1) : z = 1 := by
-  have hodd : Odd (Nat.card (Multiplicative (ZMod e))) := by
-    show Odd (Nat.card (ZMod e))
-    rw [Nat.card_zmod]
-    exact he
-  exact eq_one_of_sq_eq_one_of_odd_natCard hodd hz
 
 private lemma eq_of_orderOf_eq_two_zmod {g : ℕ} [NeZero g] {a b : Multiplicative (ZMod g)}
     (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
@@ -52,12 +36,6 @@ private lemma eq_of_orderOf_eq_two_zmod {g : ℕ} [NeZero g] {a b : Multiplicati
     simp [hb]
   rw [hc, Finset.mem_singleton] at ha' hb'
   rw [ha', hb']
-
-private lemma orderOf_eq_two_of_sq_eq_one_of_ne_one {G : Type*} [Group G] {a : G}
-    (ha : a ^ 2 = 1) (ha1 : a ≠ 1) : orderOf a = 2 := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_iff_pow_eq_one.mpr ha) with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) ha1
-  · exact h
 
 private lemma prod_eq_one_of_sq_eq_one {M N : Type*} [Group M] [Group N]
     (hM : ∀ z : M, z ^ 2 = 1 → z = 1) (hN : ∀ z : N, z ^ 2 = 1 → z = 1)
@@ -126,7 +104,7 @@ theorem unique_involution_of_psl_psu
     ∀ x y : griessHopfMultiplier X, orderOf x = 2 → orderOf y = 2 → x = y := by
   have hm' : 2 * m ≠ 0 := by omega
   obtain ⟨-, ⟨e⟩⟩ := hGA X τ (2 * m) 3 k
-    (ComponentClassification.HarrisLit.models_lieModel_of_lieModel_of_ne_zero hm' hX)
+    (Models.LieModel.of_blueprint_of_ne_zero hm' hX)
   rcases hτ with rfl | rfl
   · have : NeZero (Blueprint.Multiplier.genericOrders .PSL (2 * m) 3 k).1 := by
       rw [show Blueprint.Multiplier.genericOrders .PSL (2 * m) 3 k =
@@ -176,7 +154,7 @@ theorem sq_eq_one_of_shape (hGA : ComponentClassification.TBLit.GriessMultiplier
     ∀ m : griessHopfMultiplier Q, m ^ 2 = 1 := by
   rcases hτ with ⟨rfl, hn⟩ | ⟨rfl, hn⟩ | rfl
   · obtain ⟨-, ⟨e⟩⟩ := hGA Q .PSp n 3 1
-      (ComponentClassification.HarrisLit.models_lieModel_of_lieModel_of_ne_zero
+      (Models.LieModel.of_blueprint_of_ne_zero
         (by omega : n ≠ 0) hm)
     intro m
     have hm2 : (e m) ^ 2 = 1 := by
@@ -186,7 +164,7 @@ theorem sq_eq_one_of_shape (hGA : ComponentClassification.TBLit.GriessMultiplier
     exact e.injective (by rw [map_pow, hm2, map_one])
   · rcases hn with rfl | rfl
     · obtain ⟨-, ⟨e⟩⟩ := hGA Q .POmegaPlus 4 3 1
-        (ComponentClassification.HarrisLit.models_lieModel_of_lieModel_of_ne_zero
+        (Models.LieModel.of_blueprint_of_ne_zero
           (by omega : (4 : ℕ) ≠ 0) hm)
       intro m
       have hm2 : (e m) ^ 2 = 1 := by
@@ -195,7 +173,7 @@ theorem sq_eq_one_of_shape (hGA : ComponentClassification.TBLit.GriessMultiplier
         norm_num
       exact e.injective (by rw [map_pow, hm2, map_one])
     · obtain ⟨-, ⟨e⟩⟩ := hGA Q .POmegaPlus 6 3 1
-        (ComponentClassification.HarrisLit.models_lieModel_of_lieModel_of_ne_zero
+        (Models.LieModel.of_blueprint_of_ne_zero
           (by omega : (6 : ℕ) ≠ 0) hm)
       intro m
       have hm2 : (e m) ^ 2 = 1 := by

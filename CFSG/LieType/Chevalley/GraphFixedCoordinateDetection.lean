@@ -3,25 +3,13 @@ module
 public import CFSG.LieType.Chevalley.GraphFixedRootNormal
 public import CFSG.LieType.Chevalley.FoldedRootOrbits
 public import CFSG.LieType.Chevalley.PositiveRootCollection
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
 namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley
-
-theorem list_prod_map_filter_of_eq_one {G ι : Type*} [Monoid G] (l : List ι) (p : ι → Bool)
-    (g : ι → G) (h : ∀ x ∈ l, p x = false → g x = 1) :
-    ((l.filter p).map g).prod = (l.map g).prod := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    have ih' := ih fun y hy => h y (List.mem_cons_of_mem _ hy)
-    by_cases hx : p x
-    · rw [List.filter_cons_of_pos hx, List.map_cons, List.prod_cons, List.map_cons,
-        List.prod_cons, ih']
-    · rw [List.filter_cons_of_neg hx, List.map_cons, List.prod_cons,
-        h x List.mem_cons_self (by simpa using hx), one_mul, ih']
 
 theorem list_prod_map_eq_of_mem_iff {G ι : Type*} [Monoid G] {l₁ l₂ : List ι} (h₁ : l₁.Nodup)
     (h₂ : l₂.Nodup) (hmem : ∀ x, x ∈ l₁ ↔ x ∈ l₂) (g : ι → G)
@@ -121,7 +109,7 @@ theorem exists_coordinates_conj_orbitXProd
   have h2 : (List.ofFn fun i => pinnedX t.tag K (β i) (F (β i))).prod =
       (((List.ofFn β).filter fun γ => decide (γ ∈ O)).map
         fun γ => pinnedX t.tag K γ (F γ)).prod := by
-    rw [list_prod_map_filter_of_eq_one, List.map_ofFn]
+    rw [classDescent_prod_map_filter, List.map_ofFn]
     · rfl
     · intro γ _ hγ
       have hγO : γ ∉ O := by simpa using hγ
@@ -294,3 +282,29 @@ theorem diagram_fixed_positive_root_coordinate_detection
     (subset_of_rootSpan_inf_le σ hT hTρ hS hSc h.ge), fun h => by rw [h]⟩⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.QuasithinUnique.K1
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+end CFSG.QuasithinUnique.K1
+
+namespace CFSG.StandardType.RootCentExc
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem canonicalRep_mul_pinnedX_mul_inv_of_two (h2 : (2 : K) = 0) (w : WeylGroup τ)
+    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (c : K) :
+    canonicalRep (coxeterSystem τ) K w * pinnedX τ K α c *
+      (canonicalRep (coxeterSystem τ) K w)⁻¹ = pinnedX τ K (w • α) c := by
+  obtain ⟨ε, hε, h⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hα
+  have hε1 : ε = 1 := by
+    have h' : (ε - 1) ^ 2 = 0 := by linear_combination hε + (1 - ε) * h2
+    exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h')
+  rw [h, hε1, one_mul]
+
+end CFSG.StandardType.RootCentExc

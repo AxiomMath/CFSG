@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.D42.CGlue
 public import Certificates.Kernel.D42.ClassGlue
 public import CFSG.ClassicalInvolution.Q3.Q3TLTO8
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,8 +16,6 @@ open CFSG.EvenSmallLie.OmegaEight CFSG.Certificates CFSG.Certificates.Native
   CFSG.ClassicalInvolution.Q3.O8 CFSG.ClassicalInvolution.O8Data
   CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.D42Data CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.D42
 
-theorem hn32 : (360 : ℕ) < 2 ^ 32 := by norm_num
-
 section Model
 
 
@@ -28,7 +27,7 @@ theorem main_rep_idx {j : ℕ} : CFSG.Monster.B.Co2.Rep 360 (mainArrs.getD (main
   · exact main_rep (i := 2) (by norm_num)
 
 theorem rep_zTbl {j : ℕ} : CFSG.Sporadic.Th.Rep 360 (zTbl j) (mainPerm (mainIdx j)) :=
-  rep_arrTable hn32 main_rep_idx
+  rep_arrTable n360_lt main_rep_idx
 
 theorem pGens_spec {j : ℕ} (h : sylowCheck j = true) :
     ∀ g ∈ pGens j, permOK 360 g = true ∧ invOK 360 g (invT 360 g) = true ∧
@@ -40,7 +39,7 @@ theorem pGens_spec {j : ℕ} (h : sylowCheck j = true) :
   obtain ⟨w, hwm, rfl⟩ := List.mem_map.1 hgm
   have hspec := autW_spec (hw w hwm)
   have heq : tp 360 (arrTable 360 (autW w)) = permOfArr 360 (autW w) :=
-    rep_unique (rep_tp hp) (rep_arrTable hn32 hspec.1)
+    EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hp) (rep_arrTable n360_lt hspec.1)
   refine ⟨hp, hi, heq ▸ hspec.2, ?_⟩
   exact (commTT_iff (rep_tp hp) rep_zTbl).1 hc
 
@@ -55,7 +54,7 @@ theorem pSub_spec {j : ℕ} (h : sylowCheck j = true) :
     obtain ⟨-, -, hA, hc⟩ := hg g hgm'
     exact mem_centralizerIn.2 ⟨hA, hc⟩
   · simp only [sylowCheck, Bool.and_eq_true] at h
-    exact (enumOK_spec hn32 (fun g hgm => (hg g hgm).1) h.2).1
+    exact (enumOK_spec n360_lt (fun g hgm => (hg g hgm).1) h.2).1
 
 theorem mem_omegaT_of_siftOmega {T : Table} {g : Equiv.Perm (Fin 360)}
     (hT : CFSG.Sporadic.Th.Rep 360 T g) (h : siftOmega omegaLevels T = true) : g ∈ omegaT := by
@@ -82,7 +81,7 @@ theorem uSub_spec {j : ℕ} (hP : sylowCheck j = true) (h : uCheck j = true) :
   have h' := h
   simp only [uCheck, Bool.and_eq_true] at h'
   obtain ⟨⟨-, henum⟩, hnorm⟩ := h'
-  refine ⟨?_, ?_, (enumOK_spec hn32 (fun g hgm => (hg g hgm).1) henum).1, ?_⟩
+  refine ⟨?_, ?_, (enumOK_spec n360_lt (fun g hgm => (hg g hgm).1) henum).1, ?_⟩
   · rw [Subgroup.closure_le]
     rintro _ ⟨g, hgm, rfl⟩
     exact (hg g (by simpa using hgm)).2.1
@@ -90,7 +89,7 @@ theorem uSub_spec {j : ℕ} (hP : sylowCheck j = true) (h : uCheck j = true) :
     rintro _ ⟨g, hgm, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     exact (hg g (by simpa using hgm)).2.2
-  · exact normOK_spec hn32 (fun g hgm => (hg g hgm).1) henum
+  · exact normOK_spec n360_lt (fun g hgm => (hg g hgm).1) henum
       (fun c hcm => ⟨(hpg c hcm).1, (hpg c hcm).2.1⟩) hnorm
 
 theorem sub_facts {j : ℕ} (hj : j < 2) : ∃ P U : Subgroup (Equiv.Perm (Fin 360)),

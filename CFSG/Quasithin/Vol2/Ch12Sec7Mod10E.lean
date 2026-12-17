@@ -33,20 +33,15 @@ theorem mem_l1s0p_of_l1 {a : B6} (ha : a ∈ l1) : a ∈ l1s0p :=
   List.mem_flatMap.2 ⟨a, ha, List.mem_map.2 ⟨B6.id, id_mem_s0p, B6.comp_id⟩⟩
 
 theorem mem_l1s0p_of_s0p {s : B6} (hs : s ∈ s0p) : s ∈ l1s0p :=
-  List.mem_flatMap.2 ⟨B6.id, id_mem_l1, List.mem_map.2 ⟨s, hs, B6.id_comp (s0p_valid s hs)⟩⟩
+  List.mem_flatMap.2 ⟨B6.id, id_mem_l1, List.mem_map.2 ⟨s, hs, KS.C7214.id_comp (s0p_valid s hs)⟩⟩
 
 theorem mem_l2s0p_of_l2 {a : B6} (ha : a ∈ l2) : a ∈ l2s0p :=
   List.mem_flatMap.2 ⟨a, ha, List.mem_map.2 ⟨B6.id, id_mem_s0p, B6.comp_id⟩⟩
 
 theorem mem_l2s0p_of_s0p {s : B6} (hs : s ∈ s0p) : s ∈ l2s0p :=
-  List.mem_flatMap.2 ⟨B6.id, id_mem_l2, List.mem_map.2 ⟨s, hs, B6.id_comp (s0p_valid s hs)⟩⟩
+  List.mem_flatMap.2 ⟨B6.id, id_mem_l2, List.mem_map.2 ⟨s, hs, KS.C7214.id_comp (s0p_valid s hs)⟩⟩
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
-
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem autOn_sup {A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G))
-    (hB : B ≤ Subgroup.normalizer (V : Set G)) : autOn (A ⊔ B) V = autOn A V ⊔ autOn B V :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hA hB
 
 theorem center_of_codes {C : Coding ↥V}
     {A B : Subgroup (MulAut ↥V)} {la lp : List B6} {i : B6} {x : MulAut ↥V}
@@ -153,9 +148,9 @@ theorem lemma12_7_10_three
       apply hB1
       rw [← hx, e, C.cB_one]
   have hL1N : L1 T L V ≤ Subgroup.normalizer (V : Set G) :=
-    (oTwoUpper_le' _).trans (inf_le_left.trans (L_le_normalizer h))
+    (oTwoUpper_le' _).trans (inf_le_left.trans (L5.le_normalizer_V h))
   have hL2N : L2 T L V ≤ Subgroup.normalizer (V : Set G) :=
-    (oTwoUpper_le' _).trans fun x hx => L_le_normalizer h hx.1
+    (oTwoUpper_le' _).trans fun x hx => L5.le_normalizer_V h hx.1
   have hTN := T_le_normalizer h1222 h
   have hTs := T_surj h1222 h hC hne hT
   have hLM : autOn L V ≤ h.hyp.MVbar := A4.autOn_mono (L_le_MV h)
@@ -186,13 +181,13 @@ theorem lemma12_7_10_three
   · rw [autOn_sup hL1N hTN]
     refine center_of_codes (C := C) (la := l1) (lp := s0p) (fun a ha => (mem_autOn_L1 h hC a).1 ha)
       hT (fun D hD => ?_) hTs (fun a ha => mem_l1s0p_of_l1 ha) (fun s hs => mem_l1s0p_of_s0p hs)
-      id_mem_l1s0p cert4_l1s0p_closed cert4_center1 cert4_i12_prod.1 i1_comm hx₁c
+      id_mem_l1s0p CFSG.KP.C7214.c20 CFSG.KP.C7214.c22 cert4_i12_prod.1 i1_comm hx₁c
     obtain ⟨a, rfl⟩ := hC.1.2 D (l1_sub_gm6 D hD)
     exact ⟨a, (mem_autOn_L1 h hC a).2 hD, rfl⟩
   · rw [autOn_sup hL2N hTN]
     refine center_of_codes (C := C) (la := l2) (lp := s0p) (fun a ha => (mem_autOn_L2 h hC a).1 ha)
       hT (fun D hD => ?_) hTs (fun a ha => mem_l2s0p_of_l2 ha) (fun s hs => mem_l2s0p_of_s0p hs)
-      id_mem_l2s0p cert4_l2s0p_closed cert4_center2 cert4_i12_prod.2 i2_comm hx₂c
+      id_mem_l2s0p CFSG.KP.C7214.c21 CFSG.KP.C7214.c23 cert4_i12_prod.2 i2_comm hx₂c
     obtain ⟨a, rfl⟩ := hC.1.2 D (l2_sub_gm6 D hD)
     exact ⟨a, (mem_autOn_L2 h hC a).2 hD, rfl⟩
   · rw [card_fixV_zpowers_code (C := C), hx₁c, f1]
@@ -217,7 +212,7 @@ theorem lemma12_7_10_three
     exact (presv_iff _ _).1 hp16 _ hcv
   ·
     intro l hlL hact
-    have hlN := L_le_normalizer h hlL
+    have hlN := L5.le_normalizer_V h hlL
     rw [Vt_eq_ptOf h1222 h hC.1 hS.t_mem, map_subG_ptOf hC.1 hlN hlL (C.cd_lt _)] at hact
     set d := (C.cB (conjAct V ⟨l, hlN⟩)).app (C.cd ⟨t, hS.t_mem⟩) with hdd
     have hd : d ∈ oVecL := (MVbar_code h hC.1 (hLM (conjAct_mem_autOn hlL hlN))).2.1 _ hct

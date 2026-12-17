@@ -21,12 +21,12 @@ theorem factTransv11_5_8_of (hInv : FactL2pInvol) (hMod5 : FactL2pListMod5)
   intro G _ _ H K T L₁ Y A _ hKH hHK hT hKT hKK hlist hcase hL _ hL4 hcl _ hHY hY hCL hAH hA hAO
     hm
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hL4
-  obtain ⟨a, haA, haO⟩ := IsConcreteLE.not_le_iff_exists.mp hAO
+  obtain ⟨a, haA, haO⟩ := not_le_iff_exists_mem_notMem.mp hAO
   have ha : a ∈ H := hAH haA
   obtain ⟨n, hn⟩ := hA ⟨a, haA⟩
   have han : a ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
   have hm' : E3.mQuot Y (Y ⊓ Subgroup.centralizer ({a} : Set G)) ≤ 1 := by
-    refine le_trans (mQuot_anti_right (F7.isPGroup_of_isElemAbelian hY) ?_) hm
+    refine le_trans (mQuot_anti_right (G92.isPGroup_two_of_elem hY) ?_) hm
     exact inf_le_inf_left _ (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haA))
   obtain ⟨y₀, hy₀, htr⟩ := exists_transv_of_mQuot hY (hHY ha) hm'
   have ha2 := sq_mem_centralizer_of_transv hY hy₀ htr

@@ -164,7 +164,7 @@ theorem brauer_wreathed_type_one_principal_block
   obtain ⟨h, hhJ, hh⟩ := exists_conj_invJ₁ φ hZ hLodd h2 hJord hJJ₁ hJ₁2 hJ₁1 hJ₁J
   have hcD : Nat.card (Subgroup.centralizer (D : Set G)) * Nat.card L =
       (Nat.card F - 1) ^ 2 := by
-    rw [Subgroup.centralizer_closure, centralizer_pair_eq, ← hh, card_centralizer_inf_conj hhJ]
+    rw [Subgroup.centralizer_closure, centralizer_pair, ← hh, card_centralizer_inf_conj hhJ]
     exact card_centralizer_inf_invJ₁ φ hZ hLodd h2
   have hl : 0 < Nat.card L := Nat.card_pos
   have hcJD : c {J} = Nat.card F * (Nat.card F + 1) * c (D : Set G) := by

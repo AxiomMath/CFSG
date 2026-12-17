@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourSc
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagKill
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -16,22 +19,6 @@ open CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroup
 
 section Arith
 
-theorem zpow_eq_zpow_of_dvd {G : Type*} [Group G] {ζ : G} (h3 : ζ ^ 3 = 1) {a b : ℤ}
-    (h : (3 : ℤ) ∣ a - b) : ζ ^ a = ζ ^ b := by
-  obtain ⟨t, ht⟩ := h
-  have hab : a = b + 3 * t := by omega
-  rw [hab, zpow_add, zpow_mul, show ζ ^ (3 : ℤ) = 1 by exact_mod_cast h3, one_zpow, mul_one]
-
-theorem liftProd_zpow_sum {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, ξ ^ f i = ξ ^ (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
-theorem e6Cartan_symm' (i j : Fin Tag.E6.rank) : Tag.E6.cartan i j = Tag.E6.cartan j i := by
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem e6StarS_zpow {k : Type} [Field k] (j : Fin Tag.E6.rank) (ζ : kˣ)
     (m : Fin Tag.E6.rank → ℤ) :
     e6StarS j (fun l => ζ ^ m l) = fun l => ζ ^ (reflect Tag.E6 j m l) := by
@@ -39,11 +26,11 @@ theorem e6StarS_zpow {k : Type} [Field k] (j : Fin Tag.E6.rank) (ζ : kˣ)
   have hsum : ∏ l', (ζ ^ m l') ^ (-Tag.cartan Tag.E6 l' j) =
       ζ ^ (-(∑ i, Tag.cartan Tag.E6 j i * m i)) := by
     simp only [← zpow_mul]
-    rw [liftProd_zpow_sum]
+    rw [prodZpowSum]
     congr 1
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [e6Cartan_symm' i j]
+    rw [rf_cartan_symm i j]
     ring
   simp only [e6StarS, Pi.mul_apply, hsum]
   by_cases hl : l = j
@@ -62,21 +49,6 @@ theorem foldr_e6StarS_zpow {k : Type} [Field k] (ζ : kˣ) (ω : List (Fin Tag.E
   | nil => rfl
   | cons j ω ih =>
     rw [List.foldr_cons, ih, e6StarS_zpow, List.foldr_cons]
-
-theorem wordProd_smul_eq_foldr
-    (ω : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    ((coxeterSystem Tag.E6).wordProd ω) • v = ω.foldr (fun j x => reflect Tag.E6 j x) v := by
-  induction ω with
-  | nil => simp
-  | cons j ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, List.foldr_cons, simple_smul]
-
-theorem e6RootParams_map' {k k' : Type} [Field k] [Field k'] (ι : k →+* k')
-    (u : Fin Tag.E6.rank → kˣ) :
-    e6RootParams (fun l => Units.map ι.toMonoidHom (u l)) =
-      fun j => Units.map ι.toMonoidHom (e6RootParams u j) := by
-  funext j
-  simp only [e6RootParams, map_prod, map_zpow]
 
 end Arith
 
@@ -123,7 +95,7 @@ theorem exists_fixed_lift_of_classZero {k : Type} [Field k] [Finite k] (φ : k �
     rw [hn1, hT0, nWord_conj_minTorus, hu0, foldr_e6StarS_zpow]
     congr 1
     funext l
-    have hs := wordProd_smul_eq_foldr ω m
+    have hs := rf_wordProd_smul_eq_foldr ω m
     have h3 := hwm l
     rw [hs] at h3
     exact zpow_eq_zpow_of_dvd hζ3 h3
@@ -159,7 +131,7 @@ theorem fixed_lift_params_fixed {k K : Type} [Field k] [Finite k] [Field K] [Fin
   set Tv := minTorus e6Data_valid k v with hTv
   have hTπ : ((e6Isogeny k Tv : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) =
       baseChangeGL ι₃ (rootDiagUnit Tag.E6 b) := by
-    rw [hTv, e6Isogeny_minTorus, hv, baseChangeGL_rootDiagUnit]
+    rw [hTv, e6Isogeny_minTorus, hv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   set ζ' := (Tv * J)⁻¹ * x with hζ'
   have hζ'ker : ζ' ∈ Subgroup.center ↥(e6Data_valid.minGroup k) := by
     rw [← CFSG.LieType.Steinberg.CentralExt.FieldFour.e6Isogeny_ker_eq_center, MonoidHom.mem_ker]
@@ -201,9 +173,6 @@ theorem fixed_lift_params_fixed {k K : Type} [Field k] [Finite k] [Field K] [Fin
   have := minTorus_injective e6Data_valid k hmain
   exact congrFun this l
 
-theorem liftConjHom_apply {G : Type*} [Group G] (g x : G) :
-    (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := rfl
-
 theorem mem_adjointGroup_of_classZero {K : Type} [Field K] [Finite K] (hq : Nat.card K % 3 = 1)
     {A : Subgroup (ModGL Tag.E6 K)} (D : LangGLData Tag.E6 K A)
     (ω : (AlgebraicClosure K)ˣ) (hω : IsPrimitiveRoot (ω : AlgebraicClosure K) 3)
@@ -225,11 +194,11 @@ theorem mem_adjointGroup_of_classZero {K : Type} [Field K] [Finite K] (hq : Nat.
     rwa [show D.c⁻¹ * y' * D.c⁻¹⁻¹ = y by rw [hy']; group] at this
   obtain ⟨t, ht, hte⟩ := D.hc y hy
   have hy'L : baseChangeGL ι y' = D.g0 * t * D.g0⁻¹ := by
-    rw [← hte, liftConjHom_apply]
+    rw [← hte, wsup_conj_apply]
   have ht' : t ∈ torusGroup Tag.E6 L := (Subgroup.mem_inf.1 ht).1
   have hy'Lad : baseChangeGL ι y' ∈ adjointGroup Tag.E6 L := by
     rw [hy'L]
-    exact mul_mem (mul_mem D.hg0C (torusGroup_le_adjointGroup' ht')) (inv_mem D.hg0C)
+    exact mul_mem (mul_mem D.hg0C (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup ht')) (inv_mem D.hg0C)
   have hy'F : Units.map (entrywiseHom D.Fr) (baseChangeGL ι y') = baseChangeGL ι y' :=
     baseChangeGL_frobenius_fixed D.Fr D.hFr y'
   obtain ⟨b, u, hu, hbu⟩ := exists_rootDiagUnit_mul_of_frobenius_fixed Tag.E6 D.Fr D.hFr hy'Lad hy'F
@@ -282,7 +251,7 @@ theorem mem_adjointGroup_of_classZero {K : Type} [Field K] [Finite K] (hq : Nat.
   have hF₃ : baseChangeGL φ g3 = g3 * canonicalRep (coxeterSystem Tag.E6) K₃ D.w := by
     apply hbcinj
     rw [baseChangeGL_baseChangeGL, hφL, ← baseChangeGL_baseChangeGL, hg3, map_mul,
-      baseChangeGL_canonicalRep, hg3, ← units_map_entrywiseHom_eq_baseChangeGL]
+      baseChangeGL_canonicalRep, hg3, ← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact D.hg0
   have hω₃3 : ω₃ ^ 3 = 1 := by
     apply units_map_subtype_injective K₃
@@ -302,7 +271,7 @@ theorem mem_adjointGroup_of_classZero {K : Type} [Field K] [Finite K] (hq : Nat.
     funext i
     simp only [e6RootParams]
     rw [show (∏ l, (ω ^ m l) ^ Tag.E6.cartan l i) = ω ^ (∑ l, Tag.E6.cartan l i * m l) by
-      rw [← liftProd_zpow_sum]
+      rw [← prodZpowSum]
       refine Finset.prod_congr rfl fun l _ => ?_
       rw [← zpow_mul, mul_comm]]
     rw [← zpow_natCast]
@@ -310,10 +279,10 @@ theorem mem_adjointGroup_of_classZero {K : Type} [Field K] [Finite K] (hq : Nat.
   have hπ : ((e6Isogeny K₃ x : adjointGroup Tag.E6 K₃) : ModGL Tag.E6 K₃) =
       baseChangeGL ι₃ (rootDiagUnit Tag.E6 b * j) := by
     apply hbcinj
-    rw [hxπ, hbcι, map_mul, map_mul, map_inv, hg3, baseChangeGL_rootDiagUnit, ← hy'eq]
+    rw [hxπ, hbcι, map_mul, map_mul, map_inv, hg3, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← hy'eq]
     have hd : (fun i => Units.map K₃.subtype.toMonoidHom
         (e6RootParams (fun l => ω₃ ^ m l) i)) = fun i => ω ^ k i := by
-      rw [← hparams, ← e6RootParams_map']
+      rw [← hparams, ← SmallQ3.e6RootParams_map]
       congr 1
       funext l
       simp only [map_zpow]
@@ -323,7 +292,7 @@ theorem mem_adjointGroup_of_classZero {K : Type} [Field K] [Finite K] (hq : Nat.
   have hv₃b : e6RootParams v₃ = fun i => Units.map ι₃.toMonoidHom (b i) := by
     funext i
     apply units_map_subtype_injective K₃
-    have h1 := congrFun (e6RootParams_map' K₃.subtype v₃) i
+    have h1 := congrFun (SmallQ3.e6RootParams_map K₃.subtype v₃) i
     rw [← h1, hv₃, hv]
     apply Units.ext
     exact (congrArg (fun f : K →+* L => f ((b i : Kˣ) : K)) hιι).symm
@@ -349,7 +318,7 @@ theorem mem_adjointGroup_of_classZero {K : Type} [Field K] [Finite K] (hq : Nat.
   have hbv' : e6RootParams v' = b := by
     funext i
     apply Units.map_injective ι.injective
-    have h1 := congrFun (e6RootParams_map' ι v') i
+    have h1 := congrFun (SmallQ3.e6RootParams_map ι v') i
     rw [← h1]
     have : (fun l => Units.map ι.toMonoidHom (v' l)) = v := funext hv'
     rw [this, hv]

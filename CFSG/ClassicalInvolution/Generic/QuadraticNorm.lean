@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.SL2Anticommute
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -82,10 +83,10 @@ theorem mem_quadNormOne_iff {c : F} (u : (QuadraticAlgebra F c 0)ˣ) :
     rw [det_theta]
     exact (mem_quadNormOne_iff _).mp u.2⟩
   map_one' := by
-    apply sl_ext
+    apply sl_eq
     simp
   map_mul' u v := by
-    apply sl_ext
+    apply sl_eq
     simp only [Subgroup.coe_mul, Units.val_mul, map_mul]
     rfl
 
@@ -135,7 +136,7 @@ theorem range_toSL (hA : IsInvolDiag A) (h2 : (2 : F) ≠ 0) (hAmat : A.val = !!
       QuadraticAlgebra.isUnit_iff_norm_isUnit.mpr (by rw [hdet]; exact isUnit_one)
     obtain ⟨u, hu⟩ := hunit
     refine ⟨⟨u, (mem_quadNormOne_iff u).mpr (by rw [hu]; exact hdet)⟩, ?_⟩
-    apply sl_ext
+    apply sl_eq
     rw [coe_toSL, hxy, theta_apply]
     simp [hu]
 

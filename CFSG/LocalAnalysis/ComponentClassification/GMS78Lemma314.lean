@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314Trans
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -105,10 +107,10 @@ theorem conj_mem_zpowers
   have h1 := hy.conj (n : G)⁻¹ (mem_inf.mpr ⟨inv_mem hnL, inv_mem n.2⟩)
   rw [inv_inv] at h1
   have hle : zpowers y ≤ normalizer (centralizer (gmsV L T : Set G) : Set G) :=
-    (zpowers_le).mpr (mem_normalizer_of_conj_mem
+    (zpowers_le).mpr (mem_normalizer_of_conj'
       (fun c hc => conj_mem_centralizer hy.mem_normalizer hc)
       (fun c hc => by simpa using conj_mem_centralizer (inv_mem hy.mem_normalizer) hc))
-  obtain ⟨w, hw, c, hc, hwc⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hle h1
+  obtain ⟨w, hw, c, hc, hwc⟩ := gmh_exists_mul_of_mem_sup hle h1
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hw
   have hcN : c ∈ normalizer (gmsV L T : Set G) := Subgroup.centralizer_le_normalizer _ hc
   have hc1 : deltaPerm L T ⟨c, hcN⟩ = 1 :=

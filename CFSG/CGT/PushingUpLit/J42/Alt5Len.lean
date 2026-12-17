@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.FourA
 public import CFSG.CGT.PushingUpLit.SolK.ThetaKer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,16 +14,16 @@ open CFSG CFSG.Assembly CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit.BHS CFSG.Qu
 theorem perm_eq_one_of_fix_compl_two {d : ℕ} {I : Finset (Fin d)} (hI : I.card = 2)
     {σ : Perm (Fin d)} (hfix : ∀ y, y ∉ I → σ y = y) (hs : sign σ = 1) : σ = 1 := by
   classical
-  have hsupp : σ.support ⊆ I := fun y hy => by
+  have hsupp : σ.supportFinset ⊆ I := fun y hy => by
     by_contra hyI
-    exact (Equiv.Perm.mem_support.1 hy) (hfix y hyI)
-  have hcard : σ.support.card ≤ 2 := hI ▸ Finset.card_le_card hsupp
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hy) (hfix y hyI)
+  have hcard : σ.supportFinset.card ≤ 2 := hI ▸ Finset.card_le_card hsupp
   by_contra hne
-  have h0 : σ.support.card ≠ 0 := fun h =>
-    hne (Equiv.Perm.support_eq_empty_iff.1 (Finset.card_eq_zero.1 h))
-  have h1 : σ.support.card ≠ 1 := Equiv.Perm.card_support_ne_one σ
-  have h2 : σ.support.card = 2 := by omega
-  obtain ⟨x, y, hxy, hσ⟩ := Equiv.Perm.card_support_eq_two.1 h2
+  have h0 : σ.supportFinset.card ≠ 0 := fun h =>
+    hne (Equiv.Perm.supportFinset_eq_empty_iff.1 (Finset.card_eq_zero.1 h))
+  have h1 : σ.supportFinset.card ≠ 1 := Equiv.Perm.card_supportFinset_ne_one σ
+  have h2 : σ.supportFinset.card = 2 := by omega
+  obtain ⟨x, y, hxy, hσ⟩ := Equiv.Perm.card_supportFinset_eq_two.1 h2
   rw [hσ, Equiv.Perm.sign_swap hxy] at hs
   exact absurd hs (by decide)
 
@@ -74,7 +75,7 @@ theorem cgOf_le_M_of_len_two_alt (hT : TightData S)
       ((Subgroup.zpowers (w * r) : Subgroup G) : Set G)) ≤ pCoreOf 2 M := by
     intro t ht
     obtain ⟨htM, hθ⟩ := S.theta_eq_one_of_len_two_alt hA hw hr hcard ht
-    obtain ⟨j, hj⟩ := isPGroup_pCoreOf' (M ⊓ Subgroup.centralizer
+    obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (M ⊓ Subgroup.centralizer
       ((Subgroup.zpowers (w * r) : Subgroup G) : Set G)) ⟨t, ht⟩
     exact hT.ker_two ⟨t, htM⟩ hθ ⟨j, by simpa using congrArg Subtype.val hj⟩
   have hB : Subgroup.zpowers (w * r) ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
@@ -89,7 +90,7 @@ theorem exists_len_four_of_not_centInM (hT : TightData S)
   by_contra hcon
   refine hC fun x hx hx1 k hk => ?_
   have hkC : k ∈ CGOf x := by
-    rw [CGOf, ← centralizer_singleton_eq_zpowers]
+    rw [CGOf, ← y10xA_centralizer_singleton_eq]
     exact hk
   obtain ⟨l, hl⟩ := S.exists_hasLen hx
   have hev := hl.even

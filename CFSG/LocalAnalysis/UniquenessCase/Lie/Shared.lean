@@ -19,15 +19,6 @@ section Concl
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem uc22pwlie_map_map_symm (e : X ≃* Y) (U : Subgroup X) :
-    (U.map e.toMonoidHom).map e.symm.toMonoidHom = U := by
-  ext z
-  simp
-
-theorem uc22pwlie_mem_map_iff (e : X ≃* Y) (U : Subgroup X) (y : Y) :
-    y ∈ U.map e.toMonoidHom ↔ e.symm y ∈ U :=
-  Subgroup.mem_map_equiv
-
 theorem uc22pwlie_piSet_map [Finite X] [Finite Y] (e : X ≃* Y) (E : Subgroup X) :
     piSet (E.map e.toMonoidHom) = piSet E := by
   unfold piSet
@@ -97,26 +88,6 @@ theorem uc22pwlie_dvd_two_pow_sub_one {p m' i k : ℕ} (hm' : Odd m') (h1 : p �
   have hcop : Nat.Coprime (orderOf (2 : ZMod p)) (2 ^ k) :=
     Nat.Coprime.pow_right k hodd.coprime_two_right
   exact (hcast i).2 (orderOf_dvd_iff_pow_eq_one.1 (hcop.dvd_of_dvd_mul_right d2))
-
-theorem uc22pwlie_charP_two {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := n) (by rw [← Nat.card_eq_fintype_card]; exact hK)
-
-theorem uc22pwlie_ringEquiv_pow {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) :
-    ∃ i : ℕ, ∀ x : K, σ x = x ^ 2 ^ i := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
-  let σ' : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := σ) (fun x => by
-    have : (σ.toRingHom).comp (algebraMap (ZMod 2) K) = algebraMap (ZMod 2) K :=
-      RingHom.ext_zmod _ _
-    exact congrArg (fun f : ZMod 2 →+* K => f x) this)
-  obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 K σ'
-  refine ⟨i, fun x => ?_⟩
-  have h := hi x
-  rw [Nat.card_zmod] at h
-  exact h
 
 end Arith
 

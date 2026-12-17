@@ -95,10 +95,6 @@ structure CaseIICtx (R K V : Subgroup G) (n : ℕ) where
     β ⟨((g : MulAut ↥V) : MulAut (IntMod V hV)) (u : IntMod V hV), hu⟩ =
       C124.YZ.dAct n (ι g) (β u)
 
-theorem ffJP_le_self' {W : Type*} [CommGroup W] (P : Set (Subgroup (MulAut W)))
-    (Y : Subgroup (MulAut W)) : ffJP P Y ≤ Y :=
-  iSup₂_le fun _ _ => iSup_le fun h => h
-
 theorem nonempty_caseIICtx (hs : StarHyp R K V) (hV : IsElemAbelian 2 V) {n : ℕ}
     (hn : n = 6 ∨ n = 8) (hKJ : autI hV K ≤ jPStar hV R K)
     (π : Equiv.Perm (Fin n) →* ↥(jPStar hV R K))
@@ -111,7 +107,7 @@ theorem nonempty_caseIICtx (hs : StarHyp R K V) (hV : IsElemAbelian 2 V) {n : �
   classical
   have hn5 : 5 ≤ n := by omega
   obtain ⟨hπs, -, -, -, -, -, -, β₀, hβ₀s, hβ₀k, hβ₀e⟩ := hπ
-  have hJX : jPStar hV R K ≤ autI hV (K ⊔ R) := ffJP_le_self' _ _
+  have hJX : jPStar hV R K ≤ autI hV (K ⊔ R) := B3.ffJP_le _ _
   let β : ↥(commV (autI hV K)) →* C124.YZ.DM n := β₀
   have hβπ : ∀ (σ : Perm (Fin n)) (u : ↥(commV (autI hV K)))
       (hu : ((π σ : ↥(jPStar hV R K)) : MulAut (IntMod V hV)) (u : IntMod V hV) ∈
@@ -180,13 +176,13 @@ theorem nonempty_caseIICtx (hs : StarHyp R K V) (hV : IsElemAbelian 2 V) {n : �
     · exact C124.YZ.exists_perm_of_normalizes_six
     · exact exists_perm_of_normalizes_eight
   obtain ⟨ι₀, hι₀, hι₀π, hβe⟩ := C124.YZ.exists_embedding_of_normalizer hKX
-    (commV (autI hV K)) (fun g hg u hu => C124.YZ.apply_mem_commV (hXsN hg) hu)
+    (commV (autI hV K)) (fun g hg u hu => commV_apply_mem_of_mem_normalizer (hXsN hg) hu)
     (act := C124.YZ.dAct n) (fun ρ hρ => C124.YZ.dAct_faithful hn5 ρ hρ) hnorm πA hπAs β hβ₀s
     (fun γ u hu => hβπ γ u hu)
     (fun g hg u hu h1 => by
       have h3 := (hβ₀k u).1 h1
       have h4 : g (u : IntMod V hV) ∈ fixV (autI hV K) ⊓ commV (autI hV K) :=
-        ⟨C124.YZ.apply_mem_fixV (hXsN hg) h3.1, hu⟩
+        ⟨fixV_apply_mem_of_mem_normalizer (hXsN hg) h3.1, hu⟩
       exact (hβ₀k _).2 h4)
     (fun g hg l hl => (Subgroup.mem_normalizer_iff.1 (hXsN hg) l).1 hl)
     (fun g hg hc => C124.YZ.eq_one_of_centralizes (by omega) hs.genFitting_eq hπAs hπAi hg hc)

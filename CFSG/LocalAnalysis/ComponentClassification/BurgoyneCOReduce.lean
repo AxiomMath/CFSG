@@ -121,7 +121,7 @@ theorem orth_reduce (hK : ringChar K ≠ 2) (hd : 7 ≤ d) {R : GL (Fin d) K}
     rw [h1, orderOf_one] at this
     exact absurd this (by norm_num)
   have hJne : J.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro hJe
     apply hx1
     rw [← map_one (projH (matrixDerived (oQ (diagGL hw))))]
@@ -131,7 +131,7 @@ theorem orth_reduce (hK : ringChar K ≠ 2) (hd : 7 ≤ d) {R : GL (Fin d) K}
     rw [hJe]
     exact signGL_empty
   have hJcne : Jᶜ.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro hJe
     apply hx1
     have hJu : J = Finset.univ := by rw [← compl_compl J, hJe, Finset.compl_empty]

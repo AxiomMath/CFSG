@@ -13,21 +13,13 @@ import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitBasic
 public import CFSG.LocalAnalysis.OddStandard.Children
 import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
 namespace CFSG.GH74.GLS
 
 open Subgroup CFSG
-
-theorem isQuasisimple_of_isCompIn {G : Type} [Group G] {H K : Subgroup G} (h : IsCompIn H K) :
-    CFSG.IsQuasisimple ↥K :=
-  (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
-    (Subgroup.subgroupOfEquivOfLe h.1).symm).2 h.2.1
-
-theorem isStandardSubgroup_of_componentType {Y : Type*} [Group Y] {J : Subgroup Y}
-    (h : CFSG.Assembly.ComponentType.IsStandardSubgroup J) : CFSG.IsStandardSubgroup J :=
-  CFSG.StandardSubgroupAPI.isStandardSubgroup_iff_assembly.2 h
 
 theorem center_eq_pPrimeCore_of_alternating_quotient
     {L : Type*} [Group L] [Finite L] (hq : CFSG.IsQuasisimple L)
@@ -37,7 +29,7 @@ theorem center_eq_pPrimeCore_of_alternating_quotient
   have hcard : 5 ≤ Nat.card (Fin n) := by simpa using hn
   have : IsSimpleGroup (alternatingGroup (Fin n)) :=
     alternatingGroup.isSimpleGroup hcard
-  exact CFSG.ComponentClassification.GSThmB.X10Rec.center_eq_pPrimeCore hq e.isSimpleGroup
+  exact ComponentClassification.GSThmB.QPUCl.center_eq_pPrimeCore_of_simple hq e.isSimpleGroup
 
 
 theorem two_le_pRank_of_alternating {n : ℕ} (hn : 4 ≤ n) :
@@ -75,8 +67,8 @@ theorem two_le_pRank_of_alternating {n : ℕ} (hn : 4 ≤ n) :
     rw [hK4E.exponent_two] at h
     simpa [pow_two] using congrArg Subtype.val h
   have hEel : CFSG.IsElementaryAbelian 2 ↥E :=
-    CFSG.GH74.GLS.C3.Layer1.Back.isElementaryAbelian_of_forall hcomm hsq
-  exact CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (p := 2) (by norm_num)
+    Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hcomm hsq
+  exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (p := 2) (by norm_num)
     hEel (k := 2) (by rw [hcardE]; norm_num)
 
 theorem two_le_pRank_of_alternating_quotient
@@ -121,7 +113,7 @@ theorem b_cor_PU4_proved :
   have hKC : K ≤ centralizer ({x} : Set G) := hcomp.1
   have hq : CFSG.Assembly.IsQuasisimple K :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
-      (isQuasisimple_of_isCompIn hterm.2.1)
+      (Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn hterm.2.1)
   have hrk : 2 ≤ CFSG.Assembly.pRank 2 K := by
     have h1 : CFSG.pRank 2 ↥K = CFSG.Open.pRank 2 K :=
       (CFSG.SectionRank.pRank_eq_open_pRank_top 2 ↥K).trans
@@ -148,7 +140,7 @@ theorem b_cor_PU4_proved :
       exact (mem_centralizer_iff.1 ht) k hk
     exact (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hKt).2
       (hterm.2.2.2 t ht2 ht).2
-  exact isStandardSubgroup_of_componentType
+  exact Assembly.ComponentType.IsStandardSubgroup.isStandardSubgroup
     (CFSG.LocalAnalysis.ComponentInitial.universal_rank_two_component_isStandardSubgroup
       hG.2.1 hq hrk hCeven hU)
 
@@ -220,7 +212,7 @@ theorem isUniversalComponent_of_varying_ordinary_bounded
   intro s hsR hs2
   obtain ⟨L, m, hKL, hLcomp, hm, hmn, ⟨eL⟩⟩ := hfamily s hsR hs2
   have hqL : CFSG.IsQuasisimple ↥L :=
-    CFSG.GH74.GLS.isQuasisimple_of_isCompIn hLcomp
+    Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn hLcomp
   have hEq : K = L := eq_of_le_of_kBar_bounded hKL hm hmn eK eL hqL
   subst hEq
   exact hLcomp
@@ -232,7 +224,7 @@ theorem isAltTwoComponent_of_isCompIn
     (eL : CFSG.GH74.GLS.kBar L ≃* alternatingGroup (Fin m)) :
     CFSG.ComponentClassification.SolAltLit.IsAltTwoComponent s L m :=
   ⟨hs2, hLcomp.1,
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hLcomp.2,
+    E2.isPComponent_two_of_component hLcomp.2,
     ⟨eL⟩⟩
 
 theorem even_card_centralizer_of_isAltTwoComponent
@@ -311,7 +303,7 @@ theorem standardSetting_and_rankTwoQuot_of_terminal_smallAlt
     rcases hn with rfl | rfl | rfl <;> norm_num
   have hOZ : Subgroup.center ↥K = pPrimeCore 2 ↥K :=
     center_eq_pPrimeCore_of_alternating_quotient (L := ↥K)
-      (CFSG.GH74.GLS.isQuasisimple_of_isCompIn hterm.2.1) hn5 e
+      (Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn hterm.2.1) hn5 e
   have hqbar : Nonempty (CFSG.ComponentClassification.RankTwoStandard.rankTwoQuot K ≃*
       alternatingGroup (Fin n)) :=
     ⟨(QuotientGroup.quotientMulEquivOfEq hOZ).trans e⟩

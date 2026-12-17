@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11BigCls
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -182,12 +183,6 @@ private lemma s16c11_big_orb_relIndex_map {E : Subgroup (Equiv.Perm (Fin n))}
   have h := Subgroup.relIndex_map_map_of_injective (f := E.subtype) H ⊤ E.subtype_injective
   simpa [Subgroup.map_top, Subgroup.range_subtype, Subgroup.relIndex_top_right] using h
 
-private lemma s16c11_big_orb_isPGroup {E : Subgroup (Equiv.Perm (Fin n))}
-    (hE2 : ∀ x ∈ E, x ^ 2 = 1) : IsPGroup 2 E :=
-  fun x => ⟨1, by
-    have h : (x : Equiv.Perm (Fin n)) ^ 2 = 1 := hE2 x x.property
-    simpa using (Subtype.ext (by simpa using h) : (x ^ 2 : E) = 1)⟩
-
 private lemma s16c11_big_orb_isPGroup_sub {E : Subgroup (Equiv.Perm (Fin n))}
     (h : IsPGroup 2 E) (B' : Subgroup E) : IsPGroup 2 B' := fun x => by
   obtain ⟨k, hk⟩ := h (x : E)
@@ -241,7 +236,7 @@ private lemma s16c11_big_orb_stab_index {n : ℕ} (hn : ¬ 2 ∣ n ∨ n = 10)
     exact htBq (Subgroup.mem_comap.mp h)
   have hB'le : B' ≤ Ep := by
     by_contra hlt
-    obtain ⟨b, hbB', hbEp⟩ := IsConcreteLE.not_le_iff_exists.mp hlt
+    obtain ⟨b, hbB', hbEp⟩ := not_le_iff_exists_mem_notMem.mp hlt
     have hbp : b • p ≠ p := fun h => hbEp (MulAction.mem_stabilizer_iff.mpr h)
     have hBp : IsPGroup 2 B' := s16c11_big_orb_isPGroup_sub (s16c11_big_orb_isPGroup hE.2) B'
     let Y : Set (Fin n) := MulAction.orbit B' p

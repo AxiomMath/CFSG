@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1U3Mon
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddTorus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

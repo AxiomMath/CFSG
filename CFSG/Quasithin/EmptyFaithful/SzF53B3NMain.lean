@@ -31,15 +31,15 @@ theorem step_central [Finite G] (hB : B3Facts H M S) (hBl : B3Block H M S) (hN :
   have hS2γ := step2 hB hBl hN hvγ hβ hαγ.symm hβα.symm hγβ
   have hKS : Kq β ≤ stab α ⊓ stab γ := by
     have h1 : Kq β ≤ Qv α := hBl.kq_le_qv β α hβ hβα
-    exact le_inf (h1.trans (Qv_le_stab_self α)) (h1.trans (Qv_le_stab_of_mem_nbrs hB.amalgam hαγ))
+    exact le_inf (h1.trans (Stellmacher.S29.S29Step5.Qv_le_stab_self α)) (h1.trans (Qv_le_stab_of_mem_nbrs hB.amalgam hαγ))
   have hKT : Kq β ≤ That α γ := hS2γ.1 (Kq β) hKS fun c hc r hr =>
     (Subgroup.mem_centralizer_iff.mp hc.2 r hr.2).symm
   have hS2β := step2 hB hBl hN hβ hvγ hβα hαγ hγβ.symm
   have hVS : Vn γ ≤ stab α ⊓ stab β :=
-    le_inf ((hBl.vn_le_qv γ α (dist_le_one_of_adj hαγ.symm)).trans (Qv_le_stab_self α))
+    le_inf ((hBl.vn_le_qv γ α (dist_le_one_of_adj hαγ.symm)).trans (Stellmacher.S29.S29Step5.Qv_le_stab_self α))
       (hBl.vn_le_stab γ β hdist'.le)
   have hVT : Vn γ ≤ oTwoRes (stab β) ⊔ Qv β :=
-    (hS2β.1 (Vn γ) hVS fun c hc r hr => elemAbelian_comm (hBl.elemAbelian_vn γ) hc hr.2).trans
+    (hS2β.1 (Vn γ) hVS fun c hc r hr => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hBl.elemAbelian_vn γ) hc hr.2).trans
       inf_le_right
   have hY2 : ((Kq β ⊓ Qv γ) ⊔ Vn β).relIndex (Kq β) ≤ 2 :=
     relIndex_sup_le_two hKT hS2γ.2 (Vn_le_Kq hBl β) (hBl.not_vn_le_qv β γ hβ hdist)
@@ -62,7 +62,7 @@ theorem step_central [Finite G] (hB : B3Facts H M S) (hBl : B3Block H M S) (hN :
       exact (hBl.comm_vn_vn β γ hdist h1).1
   have hYc : ∀ y ∈ (Kq β ⊓ Qv γ) ⊔ Vn β, ∀ u ∈ Vn γ, y * u * y⁻¹ * u⁻¹ ∈ Vn β :=
     fun y hy u hu => ((sup_le hY1 hY2') hy).2.2 u hu
-  obtain ⟨v, hvV, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp (hBl.not_vn_le_qv γ β hvγ hdist')
+  obtain ⟨v, hvV, hvQ⟩ := not_le_iff_exists_mem_notMem.mp (hBl.not_vn_le_qv γ β hvγ hdist')
   have hv2 : v ^ 2 = 1 := (hBl.elemAbelian_vn γ).2 v hvV
   have hlow := hM6 (stab β) (Kq β) A B hq (Kq_le_stab β) (Kq_le_Qv β) hstep hnc v
     (hBl.vn_le_stab γ β hdist'.le hvV) hvQ (by rw [hv2]; exact (pCoreOf 2 (stab β)).one_mem)

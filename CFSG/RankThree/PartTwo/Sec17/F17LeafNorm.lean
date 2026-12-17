@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res3ProofMeet
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -246,7 +247,7 @@ theorem key_case_three (hbal : Step143Balance)
   have hO'C : O' ≤ C := (pPrimeCoreOf_le 3 _).trans
     (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hdA))
   have hALd : A ≤ Subgroup.normalizer (Ld : Set G) :=
-    (Late.le_normalizer_inf hAL (hAC.trans Subgroup.le_normalizer)).trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAL (hAC.trans Subgroup.le_normalizer)).trans
       (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _)
   have hO'Ld : O' ≤ Subgroup.normalizer (Ld : Set G) := by
     have hCAc : Subgroup.centralizer (A : Set G) ≤ Subgroup.centralizer ({c} : Set G) :=
@@ -254,7 +255,7 @@ theorem key_case_three (hbal : Step143Balance)
     have hO'L : O' ≤ Subgroup.normalizer (L : Set G) :=
       ((pPrimeCoreOf_le 3 _).trans hCAc).trans
         (Sec14.centralizer_le_normalizer_of_three_dvd h14 h3L)
-    exact (Late.le_normalizer_inf hO'L (hO'C.trans Subgroup.le_normalizer)).trans
+    exact (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hO'L (hO'C.trans Subgroup.le_normalizer)).trans
       (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _)
   have hAN₁ : A ≤ Subgroup.normalizer (N₁ : Set G) := hAC.trans hCN₁
   have hAF : A ≤ Subgroup.normalizer (F : Set G) :=
@@ -264,9 +265,9 @@ theorem key_case_three (hbal : Step143Balance)
   ·
     refine (hFΔ.trans hΔ).trans ?_
     rw [sup_right_comm]
-  · exact Sec14.le_normalizer_sup hAN₁ hALd
+  · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAN₁ hALd
   · exact (pPrimeCoreOf_le 3 _)
-  · exact Sec14.le_normalizer_sup (hO'C.trans hCN₁) hO'Ld
+  · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hO'C.trans hCN₁) hO'Ld
   · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 C)
   · exact ((deltaZero_le (Y ⊓ C)).trans inf_le_right).trans hCN₁
   · intro U' hU'p hU'K hAU'
@@ -351,7 +352,7 @@ theorem item1724NormThreePrime_of_inputs (h148 : Item148R) (hbal : Step143Balanc
   have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
     (Subgroup.le_centralizer_iff.mpr hVC).trans (Subgroup.centralizer_le_normalizer _)
   refine ⟨N ⊔ V, sup_le hNY inf_le_right, ?_, ?_, ?_⟩
-  · exact Sec14.le_normalizer_sup (hAY.trans hYN) hAV
+  · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hAY.trans hYN) hAV
   · exact not_three_dvd_card_sup (inf_le_right.trans hYN) hN3 hV3
   · intro S' hS'
     obtain ⟨⟨hS'Q, hS'Y⟩, hS'pi⟩ := hS'.1
@@ -363,10 +364,10 @@ theorem item1724NormThreePrime_of_inputs (h148 : Item148R) (hbal : Step143Balanc
       rw [hk] at h3
       have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp (Nat.prime_three.dvd_of_dvd_pow h3)
       omega
-    have hUS' : ⁅S', A⁆ ≤ S' := commutator_le_self hAS'
+    have hUS' : ⁅S', A⁆ ≤ S' := burnsideC121_commutator_le hAS'
     have hUp : IsPGroup p (⁅S', A⁆ : Subgroup G) := hS'p.to_le hUS'
     have hAU : A ≤ Subgroup.normalizer ((⁅S', A⁆ : Subgroup G) : Set G) :=
-      le_normalizer_commutator hAS'
+      burnsideB610_le_normalizer_commutator hAS'
     have hUA : ⁅(⁅S', A⁆ : Subgroup G), A⁆ = ⁅S', A⁆ := commutator_commutator_eq hA3 hS'3 hAS'
     have hUQ0 : (⁅S', A⁆ : Subgroup G) ∈ scriptQZero A (lB A) :=
       ⟨mem_scriptQ_of_le hS'Q hUS' hAU, hUA.symm⟩

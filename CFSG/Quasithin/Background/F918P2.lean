@@ -109,35 +109,13 @@ section Elementary
 
 variable {W : Type} [CommGroup W]
 
-theorem mem_stabSub_top (g : MulAut W) : g ∈ stabSub (⊤ : Subgroup W) := fun _ => Iff.rfl
-
 theorem le_stabSub_top (X : Subgroup (MulAut W)) : X ≤ stabSub (⊤ : Subgroup W) :=
-  fun g _ => mem_stabSub_top g
+  fun g _ => InternalSec.mem_stabSub_top g
 
 theorem qhatOf_autSub_congr [Finite W] {X : Subgroup (MulAut W)} {U U' : Subgroup W} (h : U = U') :
     qhatOf (autSub X U) = qhatOf (autSub X U') := by
   subst h
   rfl
-
-theorem le_stabSub_commV_self (L : Subgroup (MulAut W)) : L ≤ stabSub (commV L) := by
-  intro x hx u
-  have key : ∀ y ∈ L, ∀ w ∈ commV L, y w ∈ commV L := by
-    intro y hy w hw
-    refine Subgroup.closure_induction (p := fun w _ => y w ∈ commV L) ?_ ?_ ?_ ?_ hw
-    · rintro _ ⟨l, hl, v, rfl⟩
-      have : y (l v * v⁻¹) = (y * l * y⁻¹) (y v) * (y v)⁻¹ := by
-        simp [MulAut.mul_apply]
-      rw [this]
-      exact Subgroup.subset_closure ⟨y * l * y⁻¹, L.mul_mem (L.mul_mem hy hl) (L.inv_mem hy), y v,
-        rfl⟩
-    · simp
-    · intro a b _ _ ha hb
-      rw [map_mul]
-      exact (commV L).mul_mem ha hb
-    · intro a _ ha
-      rw [map_inv]
-      exact (commV L).inv_mem ha
-  exact ⟨fun h => by simpa using key x⁻¹ (L.inv_mem hx) _ h, fun h => key x hx u h⟩
 
 theorem le_stabSub_of_le_fixV {X : Subgroup (MulAut W)} {U : Subgroup W} (h : U ≤ fixV X) :
     X ≤ stabSub U := by
@@ -409,3 +387,24 @@ theorem ModFive.fiveShape {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W} {t :
 end FiveCore
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem d321a_conjAutSub_inj {a : MulAut W} {X Y : Subgroup (MulAut W)}
+    (h : conjAutSub a X = conjAutSub a Y) : X = Y := by
+  have := congrArg (conjAutSub a⁻¹) h
+  rwa [conjAutSub_inv_conjAutSub, conjAutSub_inv_conjAutSub] at this
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.SmithD37
+variable {W : Type} [CommGroup W]
+
+public theorem conj_one_b (X : Subgroup (MulAut W)) : conjAutSub 1 X = X := by
+  ext x
+  simp [mem_conjAutSub_iff]
+
+end CFSG.Quasithin.SmithD37

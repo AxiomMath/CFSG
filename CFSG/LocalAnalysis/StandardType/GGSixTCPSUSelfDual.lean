@@ -17,6 +17,7 @@ public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.H13.StatementsL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -122,11 +123,11 @@ theorem PSUBlock.exists_model_of_selfDual_one [Finite X] (hH : PSULiftHyp n g ψ
       (Algebra.subset_adjoin ⟨s, hs, rfl⟩)
   have hcomm : ∀ s ∈ S, (s : Matrix (Fin n) (Fin n) (PSUF g)) * e =
       e * (s : Matrix (Fin n) (Fin n) (PSUF g)) := fun s hs =>
-    (adjoin_commute (hb.S_comm hH) _ (Algebra.subset_adjoin ⟨s, hs, rfl⟩) e hb.e_prim.1).eq
+    (adjoin_comm (hb.S_comm hH) _ (Algebra.subset_adjoin ⟨s, hs, rfl⟩) e hb.e_prim.1).eq
   have hGY : glBlockCentralizer (PSUj n g) S e = PSUYsd n g e :=
     glBlockCentralizer_eq_PSUYsd_of_scalar heid hTa hsc hcomm
   rw [hGY] at hJ'g
-  have hJ'perf : ⁅J', J'⁆ = J' := tcCommutator_self_of_isQuasisimple hJ'g.2.2
+  have hJ'perf : ⁅J', J'⁆ = J' := commutator_self_eq_of_isQuasisimple hJ'g.2.2
   have hJ'ne : J' ≠ ⊥ := tcNe_bot_of_isQuasisimple hJ'g.2.2
   have hJ'Y : J' ≤ PSUYsd n g e :=
     hJ'g.1.trans (Subgroup.commutator_le.mpr fun a ha b hb' =>
@@ -148,7 +149,7 @@ theorem PSUBlock.exists_model_of_selfDual_one [Finite X] (hH : PSULiftHyp n g ψ
     exact lt_irrefl _ this
   have hYq := isQuasisimple_PSUYsd heid hTa hr3 hrq
   have hYY : IsComponentOf (PSUYsd n g e) (PSUYsd n g e) := ⟨le_rfl, IsSubnormal.refl _, hYq⟩
-  rw [tcCommutator_self_of_isQuasisimple hYq] at hJ'g
+  rw [commutator_self_eq_of_isQuasisimple hYq] at hJ'g
   have hJ'eq : J' = PSUYsd n g e :=
     isComponentOf_eq_of_perfect_le hYY hJ'g hJ'Y le_rfl hJ'perf hJ'ne
   have hJeq : (PSUYsd n g e).map ψ = J := by rw [← hJ'm, hJ'eq]

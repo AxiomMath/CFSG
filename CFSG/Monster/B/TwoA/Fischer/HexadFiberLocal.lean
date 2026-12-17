@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.TwoA.Fischer.CliqueCode
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -196,7 +198,7 @@ theorem ptStab_inf_actStab (hS : IsFischerSlice act lab Y) (hC : IsSliceMaxCliqu
     refine ⟨hS.closure_le_ptStab hC.1.1 hC.1.2 (Subgroup.subset_closure ⟨y, hyB.1, rfl⟩), ?_⟩
     exact (hS.act_lab_eq_iff hyY z.2.2.1).2 hyB.2.2.2.2.symm
   · have := hS.finite_sliceStab u
-    have h := natCard_comap_of_surjective L.surj (kerL W ⊓ fixL (L.τ z))
+    have h := FeitThompson.natCard_comap_of_surjective L.surj (kerL W ⊓ fixL (L.τ z))
     rw [← e, natCard_subgroupOf, inf_eq_left.2 hRu, natCard_kerL_inf_fixL hW hAW hA hz,
       hS.natCard_ker_φ (hC.1.1 hu) L] at h
     exact h

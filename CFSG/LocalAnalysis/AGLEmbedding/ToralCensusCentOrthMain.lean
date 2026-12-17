@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentOrthFactor
 import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -135,7 +138,7 @@ theorem perfectNoncycThreeIn_isometryCentralizer [CharP K 2] (hx : OddOrderIsome
   · exact (perfectNoncycThreeIn_orthFixed hx h6).mono (supportedBlock_le_isometryCentralizer _)
   obtain ⟨h, hh, hX, hrecX, hdeg, hdeg1, hsum⟩ := exists_orth_factor hx (by omega)
   have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
-  have hK := card_eq_two_or_four_le K
+  have hK := natCard_eq_two_or_four_le K
   have htwo : 4 ≤ Nat.card K → finrank K (fixedSpace x) = 4 →
       PerfectThreeIn (supportedBlock Q x h) → PerfectNoncycThreeIn (isometryCentralizer Q x) := by
     intro hK4 hd4 hP₂

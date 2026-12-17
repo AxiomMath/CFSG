@@ -96,7 +96,7 @@ theorem cbarProps_of_simple60 {H : Type} [Group H] (hs : IsSimpleGroup H) (hc : 
 theorem psl_data {H : Type} [Group H] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : 5 ≤ p)
     (h : CFSG.Blueprint.LieModel H .PSL 2 p 1) :
     IsSimpleGroup H ∧ Nat.card H = p * (p ^ 2 - 1) / 2 := by
-  have hm := CFSG.GH74.Generic.stated_of_lieModel_PSL h
+  have hm := Generic.BProg.B2.T4.T4OutCore.stated_PSL h
   refine ⟨?_, ?_⟩
   · obtain ⟨_, F, _, _, hcard, ⟨e⟩⟩ := hm
     have h4 : 4 ≤ Nat.card F := by rw [hcard]; simpa using hp5.trans' (by norm_num)

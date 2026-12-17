@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecBL2UKp
 public import CFSG.Quasithin.Vol2.Ch11SecBFactsG2S
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Cases
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -40,7 +43,7 @@ theorem u3_false_of_alt {X : Type} [Group X] [Finite X] (f : Kp →* X)
     (hf : Function.Surjective f) {m : ℕ} (hm5 : 5 ≤ m) (hm8 : m ≤ 8)
     (e : X ≃* alternatingGroup (Fin m)) : False := by
   have hc : Nat.card X = m.factorial / 2 := by
-    rw [Nat.card_congr e.toEquiv, card_alt (by omega)]
+    rw [Nat.card_congr e.toEquiv, card_altGroup (by omega)]
   refine u3_false_of_card_le hY hN hQ ψ hψ hk hU f hf ?_ ?_ <;> rw [hc]
   · interval_cases m <;> decide
   · interval_cases m <;> decide
@@ -76,7 +79,7 @@ theorem u3_false_of_statedSp {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat
   ·
     have hK2 : Nat.card K = 2 := by rw [hK, show n = 1 by omega, pow_one]
     refine u3_false_of_card_le hY hN hQ ψ hψ hk hU f hf ?_ ?_ <;>
-      rw [card_statedSp_two_two hK2] <;> norm_num
+      rw [S153M.card_statedSp_two_of_two hK2] <;> norm_num
   ·
     have hmod : IsPSp4 2 n
         (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp 2 K)) :=
@@ -98,10 +101,10 @@ theorem u3_false_of_statedSp {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat
       hN hQ ψ hψ (π.comp f) ((QuotientGroup.mk'_surjective _).comp hf)
     have hc : Nat.card Y = ordBC 2 (2 ^ n) := by
       rw [Nat.card_congr e.toEquiv,
-        CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSp_of_charTwo, hK, ordBC_two_eq hn,
-        prod_Icc_one_two]
+        CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSp_of_charTwo, hK, GroupTheory.ordBC_two_two_pow hn,
+        k335vev_prod_1_2]
       ring
-    exact ordBC_two_ne_ordTwistedA_two hn (by omega) (hc.symm.trans (card_isPSU3 hU))
+    exact LocalAnalysis.UniquenessCase.UC22.ordBC_two_ne_ordTwistedA_two_pow hn (by omega) (hc.symm.trans (card_isPSU3 hU))
 
 theorem u3_false_of_G2
     (hG2 : FactG2Simple) {K : Type} [Field K] [Finite K] {n : ℕ}

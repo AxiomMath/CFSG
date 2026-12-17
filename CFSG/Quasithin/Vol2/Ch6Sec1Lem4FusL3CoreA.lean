@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3MxDefs
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3MxLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,24 +19,14 @@ variable {F : Type} [Field F] [Finite F] {S : Subgroup (GL (Fin 3) F)}
   {Bl : Subgroup (GL (Fin 2) F)} {p : ℕ} {G : Type*} [Group G] {ψ : ↥S →* G}
 
 omit [Finite F] in
-private theorem blk_entry22_L3core (X : GL (Fin 2) F) :
+public theorem blk_entry22_L3core (X : GL (Fin 2) F) :
     ((blk X : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 2 2 =
       ((X : Matrix (Fin 2) (Fin 2) F).det)⁻¹ := by
   rw [coe_blk]
   simp [blkMat]
 
 omit [Finite F] in
-private theorem negDiag3_mul_self_L3core :
-    negDiag3 F * negDiag3 F = (1 : GL (Fin 3) F) := by
-  apply Units.ext
-  rw [Units.val_mul, coe_negDiag3, Units.val_one, Matrix.diagonal_mul_diagonal,
-    ← Matrix.diagonal_one]
-  congr 1
-  funext i
-  fin_cases i <;> norm_num
-
-omit [Finite F] in
-private theorem eq_one_of_conj_scalar_L3core {X : GL (Fin 2) F}
+public theorem eq_one_of_conj_scalar_L3core {X : GL (Fin 2) F}
     (hX : Matrix.GeneralLinearGroup.det X = 1) (q : GL (Fin 3) F) {c : Fˣ}
     (h : q * blk X * q⁻¹ = Matrix.GeneralLinearGroup.scalar (Fin 3) c) : X = 1 := by
   have hbX : blk X = Matrix.GeneralLinearGroup.scalar (Fin 3) c := by
@@ -50,11 +43,11 @@ private theorem eq_one_of_conj_scalar_L3core {X : GL (Fin 2) F}
   rw [hbX, hc, map_one, map_one]
 
 omit [Finite F] in
-private theorem ker_central_L3core (hker : ψ.ker ≤ (StatedScalars (Fin 3) F).subgroupOf S) :
+public theorem ker_central_L3core (hker : ψ.ker ≤ (StatedScalars (Fin 3) F).subgroupOf S) :
     ψ.ker ≤ Subgroup.center S :=
   fun _z hz => CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center S (hker hz)
 
-private theorem ker_cube_L3core (hS : L3Shape F S Bl p)
+public theorem ker_cube_L3core (hS : L3Shape F S Bl p)
     (hker : ψ.ker ≤ (StatedScalars (Fin 3) F).subgroupOf S) : ∀ z ∈ ψ.ker, z ^ 3 = 1 := by
   intro z hz
   obtain ⟨c, hc⟩ := MonoidHom.mem_range.mp (Subgroup.mem_subgroupOf.mp (hker hz))
@@ -67,26 +60,8 @@ private theorem ker_cube_L3core (hS : L3Shape F S Bl p)
   show (z : GL (Fin 3) F) ^ 3 = 1
   rw [← hc, ← map_pow, hdet, map_one]
 
-private theorem sq_one_of_orderOf_two_L3core {H : Type*} [Group H] {x : H}
-    (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← hx, pow_orderOf_eq_one]
-
 omit [Finite F] in
-private theorem coe_ne_one_of_orderOf_L3core {x : ↥S} (hx : orderOf (ψ x) = 2) :
-    (x : GL (Fin 3) F) ≠ 1 := by
-  intro h
-  have h1 : x = 1 := Subtype.ext h
-  rw [h1, map_one, orderOf_one] at hx
-  norm_num at hx
-
-omit [Finite F] in
-private theorem coe_sq_one_L3core {x : ↥S} (hx : x * x = 1) :
-    (x : GL (Fin 3) F) * x = 1 := by
-  have := congrArg Subtype.val hx
-  simpa using this
-
-omit [Finite F] in
-private theorem det_sl2_L3core {b : GL (Fin 2) F} (hb : b ∈ sl2Of Bl) :
+public theorem det_sl2_L3core {b : GL (Fin 2) F} (hb : b ∈ sl2Of Bl) :
     Matrix.GeneralLinearGroup.det b = 1 :=
   MonoidHom.mem_ker.mp (Subgroup.mem_inf.mp hb).2
 
@@ -210,18 +185,6 @@ private theorem leviOfL3_eq_L3core (hS : L3Shape F S Bl p)
   rw [leviOfL3_range_eq hcen h3 (invL3core_sq hS q), derived_cent_L3core hS q,
     MonoidHom.range_comp]
 
-private theorem mem_center_equiv_L3core {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    e a ∈ Subgroup.center B ↔ a ∈ Subgroup.center A := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e g)
-  · intro h y
-    obtain ⟨g, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, h g]
-
 private theorem central_block_L3core (hS : L3Shape F S Bl p)
     (hker : ψ.ker ≤ (StatedScalars (Fin 3) F).subgroupOf S) (q : ↥S) {c : ↥S}
     {B : GL (Fin 2) F} (hB : B ∈ Bl)
@@ -332,7 +295,7 @@ private theorem isL3Levi_L3core (hS : L3Shape F S Bl p)
       rw [← map_one ι, hinj.eq_iff]
     have h4 : ι b = ψ (invL3core hS q) ↔ b = ⟨b₀, hb₀⟩ := by
       rw [← hιb₀, hinj.eq_iff]
-    rw [mem_center_equiv_L3core e b, he b, hS.sl2_center b, h1, h2, h3, h4]
+    rw [mem_center_iff_equiv e b, he b, hS.sl2_center b, h1, h2, h3, h4]
   unfold IsL3Levi
   obtain ⟨F₀, hF₀, hF₀fin, hcard, ⟨eq⟩⟩ := hS.sl2_psl
   have := hS.sl2_perfect
@@ -347,9 +310,9 @@ theorem L3Shape.invConj (hS : L3Shape F S Bl p)
       ∃ g ∈ ψ.range, g * u * g⁻¹ = v := by
   intro u hu v hv hu2 hv2
   obtain ⟨a, ha, rfl⟩ :=
-    lift_involution_L3 (ker_cube_L3core hS hker) hu (sq_one_of_orderOf_two_L3core hu2)
+    lift_involution_L3 (ker_cube_L3core hS hker) hu (mul_self_of_orderOf_eq_two hu2)
   obtain ⟨b, hb, rfl⟩ :=
-    lift_involution_L3 (ker_cube_L3core hS hker) hv (sq_one_of_orderOf_two_L3core hv2)
+    lift_involution_L3 (ker_cube_L3core hS hker) hv (mul_self_of_orderOf_eq_two hv2)
   obtain ⟨g₁, hg₁, h₁⟩ := hS.conj (a : GL (Fin 3) F) a.2 (coe_sq_one_L3core ha)
     (coe_ne_one_of_orderOf_L3core hu2)
   obtain ⟨g₂, hg₂, h₂⟩ := hS.conj (b : GL (Fin 3) F) b.2 (coe_sq_one_L3core hb)
@@ -375,7 +338,7 @@ theorem L3Shape.levi (hS : L3Shape F S Bl p)
           ∀ g ∈ ψ.range, Commute g u → Commute c g := by
   intro u hu hu2
   obtain ⟨a, ha, rfl⟩ :=
-    lift_involution_L3 (ker_cube_L3core hS hker) hu (sq_one_of_orderOf_two_L3core hu2)
+    lift_involution_L3 (ker_cube_L3core hS hker) hu (mul_self_of_orderOf_eq_two hu2)
   obtain ⟨q, hq, hqa⟩ := hS.conj (a : GL (Fin 3) F) a.2 (coe_sq_one_L3core ha)
     (coe_ne_one_of_orderOf_L3core hu2)
   have ea : a = invL3core hS ⟨q, hq⟩ := Subtype.ext (by

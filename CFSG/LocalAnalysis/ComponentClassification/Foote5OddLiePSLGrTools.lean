@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLInner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLCore
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,7 +46,7 @@ theorem eq_one_of_conj (α i₀ : MulAut P)
     have h := hmem _ (hRc (α s) hs' hso' r hr)
     have e : α⁻¹ * (MulAut.conj (α s) * r * (MulAut.conj (α s))⁻¹) * α =
         MulAut.conj s * (α⁻¹ * r * α) * (MulAut.conj s)⁻¹ := by
-      rw [conj_apply_eq]
+      rw [StandardType.conj_apply_mulAut]
       group
     simp only [hc, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     rw [← e]
@@ -72,7 +73,7 @@ theorem conj_range_normal {T : Type} [Group T] :
     (MulAut.conj : T →* MulAut T).range.Normal := by
   constructor
   rintro _ ⟨x, rfl⟩ φ
-  exact ⟨φ x, conj_apply_eq φ x⟩
+  exact ⟨φ x, StandardType.conj_apply_mulAut φ x⟩
 
 section Fix
 
@@ -117,7 +118,7 @@ theorem fix_of_component
   have hcomp : ∀ y, t * conjProj n K y * t⁻¹ = conjProj n K (δ y) := by
     intro y
     change t * MulAut.conj (proj n K y) * t⁻¹ = MulAut.conj (proj n K (δ y))
-    rw [← hδ, conj_apply_eq]
+    rw [← hδ, StandardType.conj_apply_mulAut]
   have hQ := ClassicalInvolution.Balance.isComponentOf_map_centralizer (conjProj_ker_le hinj) 1
     t δ (fun y => by simpa using hcomp y) hQ₀
   have e : (MulAut.conj (1 : Matrix.SpecialLinearGroup (Fin n) K)).toMonoidHom =

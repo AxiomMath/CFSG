@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndRank
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma411
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem comm_of_mem_conjugate {X : Subgroup G} {b y : G} (hyb : y * b = b * y)
 
 theorem conjugate_conjugate_self (M : Subgroup G) {b : G} (hb : b * b = 1) :
     conjugate (conjugate M b) b = M := by
-  rw [LocalCores.conjugate_conjugate, hb, conjugate]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hb, conjugate]
   convert Subgroup.map_id M
   ext x
   simp
@@ -123,7 +124,7 @@ theorem card_le_relIndex_mul {V W P : Subgroup G} (hPV : P ≤ V) :
     Nat.card P ≤ W.relIndex V * Nat.card ↥(P ⊓ W) := by
   have h1 := Subgroup.relIndex_mul_card W P
   have h2 : W.relIndex P ≤ W.relIndex V :=
-    Subgroup.relIndex_le_of_le_right hPV (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_right hPV (relIndex_ne_zero_of_finite' _ _)
   rw [inf_comm] at h1
   calc Nat.card P = W.relIndex P * Nat.card ↥(P ⊓ W) := h1.symm
     _ ≤ W.relIndex V * Nat.card ↥(P ⊓ W) := Nat.mul_le_mul_right _ h2

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.D6Frame
 public import CFSG.LocalAnalysis.StandardType.FS81.E7FrameMatch
 public import CFSG.LocalAnalysis.StandardType.FS81.E7FrameNativeRoots
 public import CFSG.Mathlib.GroupTheory.ProjOfCommute
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_twD7BetaHost_projection_of_quot {G : Type} [Group G] [Finite G] {
     simp_rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left (hUY _)]
     exact hY.symm
   have hZc : center ↥Y = ⊥ := by
-    have h := CFSG.GroupTheory.inf_centralizer_eq_map_center Y
+    have h := inf_centralizer_self_eq Y
     rw [inf_comm, hZY] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).mp h.symm
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_L7_frame e7NatFrame_holds (fun k => (U k).subgroupOf Y)
@@ -130,7 +131,7 @@ theorem exists_twD7BetaHost_projection_of_quot {G : Type} [Group G] [Finite G] {
       exact mul_mem h.2 (inv_mem hzH)
     have hdec : h = ⟨r, hrH⟩ * ⟨(r : G)⁻¹ * h, hzH⟩ := Subtype.ext (by simp)
     rw [hdec]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.mpr hrR)) (mem_sup_right (mem_subgroupOf.mpr h4))
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mpr hrR)) (Subgroup.mem_sup_right (mem_subgroupOf.mpr h4))
   · intro ha
     have hpr : prH ⟨(B.b 0)⁻¹ * B.b 1, ha⟩ = ⟨B.twD7Quot.b 0, hYH h₄⟩ := by
       apply Subtype.ext

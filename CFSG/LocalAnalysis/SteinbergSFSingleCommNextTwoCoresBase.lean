@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommSquareFactors
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -70,27 +76,6 @@ theorem conj_mem_pCore_of_mem_normalizer {p : ℕ} {J : Subgroup G} {g : G}
     show σ.symm (σ y) ∈ CFSG.pCore p J
     rwa [MulEquiv.symm_apply_apply]
   exact ⟨σ y, hσy, rfl⟩
-
-theorem exists_quotient_equiv_of_hom {P E U : Subgroup G} (f : G → G)
-    (hf : ∀ x ∈ P, f x ∈ U) (hmul : ∀ x ∈ P, ∀ y ∈ P, f (x * y) = f x * f y)
-    (hker : ∀ x ∈ P, f x = 1 ↔ x ∈ E) (hsurj : ∀ u ∈ U, ∃ x ∈ P, f x = u) :
-    ∃ _ : (E.subgroupOf P).Normal, ∃ e : (↥P ⧸ E.subgroupOf P) ≃* ↥U,
-      ∀ x : P, (e (x : ↥P ⧸ E.subgroupOf P) : G) = f x := by
-  let θ : P →* U :=
-    { toFun := fun x => ⟨f x, hf x x.2⟩
-      map_one' := Subtype.ext ((hker 1 (one_mem P)).mpr (one_mem E))
-      map_mul' := fun x y => Subtype.ext (hmul x x.2 y y.2) }
-  have hkerEq : E.subgroupOf P = θ.ker := by
-    ext x
-    rw [mem_subgroupOf, MonoidHom.mem_ker]
-    exact ⟨fun hx => Subtype.ext ((hker x x.2).mpr hx), fun hx =>
-      (hker x x.2).mp (congrArg Subtype.val hx)⟩
-  have hN : (E.subgroupOf P).Normal := hkerEq ▸ θ.normal_ker
-  have hθs : Function.Surjective θ := fun u => by
-    obtain ⟨x, hx, hxu⟩ := hsurj u u.2
-    exact ⟨⟨x, hx⟩, Subtype.ext hxu⟩
-  refine ⟨hN, (QuotientGroup.quotientMulEquivOfEq hkerEq).trans
-    (QuotientGroup.quotientKerEquivOfSurjective θ hθs), fun x => rfl⟩
 
 end General
 
@@ -178,7 +163,7 @@ theorem psiK_eq_zero_iff (h : FCHyp L K n φ t) (i : Axis) {x : G} (hx : x ∈ �
 theorem exists_psiK_eq (h : FCHyp L K n φ t) (i : Axis) (v : K) :
     ∃ x ∈ 𝐊[i], psiK φ t i x = v := by
   obtain ⟨f, hf, hfv⟩ := exists_kappa_eq_Fi h i (coordG_mem φ i v)
-  have hfK : f ∈ 𝐊[i] := mem_sup_right hf
+  have hfK : f ∈ 𝐊[i] := Subgroup.mem_sup_right hf
   exact ⟨f, hfK, (psiK_eq_iff (kappa_K_mem_U h i hfK)).mpr hfv⟩
 
 theorem conj_mem_A_of_normalizer_D (h : FCHyp L K n φ t) (i : Axis) {g : G}
@@ -191,7 +176,7 @@ theorem conj_t_mem_K (h : FCHyp L K n φ t) (i : Axis) {g : G} (hg : g ∈ 𝐃�
     (K_sup_t h i).2.ge ((mem_normalizer_iff.mp hg t).mp (t_mem_D h i))
   have htD : t ∈ 𝐃𝐧[i] := le_normalizer (t_mem_D h i)
   have htK : t ∈ normalizer (𝐊[i] : Set G) :=
-    mem_normalizer_of_conj_le fun x hx => conj_mem_K_of_normalizer_D h i htD hx
+    mem_normalizer_of_forall fun x hx => conj_mem_K_of_normalizer_D h i htD hx
   rcases mem_or_mul_mem h.setup.t_mul_t htK hgt with h1 | h1
   · exfalso
     apply t_not_mem_K h i
@@ -216,7 +201,7 @@ theorem aff₁_zero_eq_zero_iff (h : FCHyp L K n φ t) (i : Axis) (g : 𝐃𝐧[
   · intro ha
     refine mem_normalizer_zpowers_sup ?_ fun w hw => conj_mem_A_of_normalizer_D h i g.2 hw
     rw [show (g : G) * t * (g : G)⁻¹ = t * (t⁻¹ * ((g : G) * t * (g : G)⁻¹)) by group]
-    exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right ha)
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right ha)
   · intro hgN
     have hmem : (g : G) * t * (g : G)⁻¹ ∈
         {x : G | ∃ g ∈ 𝐍[i], x = g⁻¹ * t * g} := ⟨(g : G)⁻¹, inv_mem hgN, by rw [inv_inv]⟩
@@ -323,7 +308,7 @@ theorem exists_kerJ_decomp (h : FCHyp L K n φ t) (i : Axis) {y : G} (hy : y ∈
   have hcJ : c ∈ kerJ φ t i := by
     have := mul_mem (inv_mem (E_le_kerJ h i he)) hy
     rwa [inv_mul_cancel_left] at this
-  refine mem_centralizer_sup_iff.mpr ⟨mem_centralizer_zpowers_iff'.mpr ?_, hcJ.2⟩
+  refine mem_centralizer_sup_iff.mpr ⟨Walter.J1Props.mem_centralizer_zpowers_iff.mpr ?_, hcJ.2⟩
   exact mem_centralizer_singleton_iff.mp (mem_inf.mp hc).1
 
 theorem E_eq_pCore_kerJ (h : FCHyp L K n φ t) (i : Axis) :
@@ -345,7 +330,7 @@ theorem E_eq_pCore_kerJ (h : FCHyp L K n φ t) (i : Axis) :
     have hn : (R0.subgroupOf 𝐍[i]).Normal := ⟨fun y hy g => by
       rw [mem_subgroupOf] at hy ⊢
       refine conj_mem_pCore_of_mem_normalizer ?_ hy
-      exact mem_normalizer_of_conj_le fun z hz =>
+      exact mem_normalizer_of_forall fun z hz =>
         conj_mem_kerJ h i (N_le_normalizer_D h i g.2) hz⟩
     have hp : IsPGroup 2 (R0.subgroupOf 𝐍[i]) :=
       (CFSG.pCore_isPGroup.map _).of_equiv (subgroupOfEquivOfLe hR0N).symm
@@ -356,7 +341,7 @@ theorem conj_mem_E_of_normalizer_D (h : FCHyp L K n φ t) (i : Axis) {g : G} (hg
     {e : G} (he : e ∈ 𝐄[i]) : g * e * g⁻¹ ∈ 𝐄[i] := by
   rw [E_eq_pCore_kerJ h i] at he ⊢
   exact conj_mem_pCore_of_mem_normalizer
-    (mem_normalizer_of_conj_le fun z hz => conj_mem_kerJ h i hg hz) he
+    (mem_normalizer_of_forall fun z hz => conj_mem_kerJ h i hg hz) he
 
 @[expose] noncomputable def quotZ (h : FCHyp L K n φ t) (i : Axis) : Subgroup G :=
   quotCent 𝐃𝐧[i] (kerJ φ t i) 𝐄[i] (fun _ hg _ hy => conj_mem_kerJ h i hg hy)
@@ -417,7 +402,7 @@ theorem aff₁_scalar_of_mem_quotZ (h : FCHyp L K n φ t) (i : Axis) (z : 𝐃�
     have h1 := ((mem_quotZ h i).mp hcZ).2 y (cent_le_kerJ h i hy)
     have hyC : y ∈ (𝐂 : Subgroup G) := by
       have := (mem_centralizer_sup_iff.mp hy).1
-      exact mem_centralizer_singleton_iff.mpr (mem_centralizer_zpowers_iff'.mp this)
+      exact mem_centralizer_singleton_iff.mpr (Walter.J1Props.mem_centralizer_zpowers_iff.mp this)
     rw [← E_inf_C h i]
     exact mem_inf.mpr ⟨h1, mul_mem (mul_mem (mul_mem hcC hyC) (inv_mem hcC)) (inv_mem hyC)⟩
   obtain ⟨l, hl⟩ := h.twoCore.exists_scalar φ i (h.M_not_le_C i) hcM hcC hzZ
@@ -437,13 +422,13 @@ theorem mem_E_of_mem_quotZ_kerJ (h : FCHyp L K n φ t) (i : Axis) {y : G}
     rwa [inv_mul_cancel_left] at this
   have hcC : c ∈ (𝐂 : Subgroup G) := by
     have := (mem_centralizer_sup_iff.mp hc).1
-    exact mem_centralizer_singleton_iff.mpr (mem_centralizer_zpowers_iff'.mp this)
+    exact mem_centralizer_singleton_iff.mpr (Walter.J1Props.mem_centralizer_zpowers_iff.mp this)
   have hcB : c ∈ 𝐁[i] := by
     refine h.twoCore.mem_B_of_comm φ i hc fun y hy => ?_
     have h1 := ((mem_quotZ h i).mp hcZ).2 y (cent_le_kerJ h i hy)
     have hyC : y ∈ (𝐂 : Subgroup G) := by
       have := (mem_centralizer_sup_iff.mp hy).1
-      exact mem_centralizer_singleton_iff.mpr (mem_centralizer_zpowers_iff'.mp this)
+      exact mem_centralizer_singleton_iff.mpr (Walter.J1Props.mem_centralizer_zpowers_iff.mp this)
     rw [← E_inf_C h i]
     exact mem_inf.mpr ⟨h1, mul_mem (mul_mem (mul_mem hcC hyC) (inv_mem hcC)) (inv_mem hyC)⟩
   exact mul_mem he (h.D_le_E i (h.B_le_D i hcB))
@@ -457,7 +442,7 @@ theorem aff₁_translations (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i],
   set Z := quotZ h i with hZ
   have hscalar : ∀ a : K, a ≠ 0 → ∃ z : 𝐃𝐧[i], (z : G) ∈ Z ∧ ∀ x, ρ z x = a * x := by
     intro a ha
-    obtain ⟨y, hy⟩ := exists_sq_eq a
+    obtain ⟨y, hy⟩ := exists_sq_K a
     have hy0 : y ≠ 0 := by
       rintro rfl
       exact ha (by rw [← hy]; ring)
@@ -596,10 +581,10 @@ theorem sq_eq_kappa (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
   obtain ⟨w, hw, u, hu, hfwu⟩ := hf
   have hkdec : k = a * (w * u) := by rw [← hkf, ← hfwu]
   subst hkdec
-  have huA : u ∈ 𝐀[i] := pull_mono φ ((rootU_le_center _).trans (center_le_rootA i)) hu
-  have hwK : w ∈ 𝐊[i] := mem_sup_right (W_le_Fi h i hw)
-  have huK : u ∈ 𝐊[i] := mem_sup_left huA
-  have haK : a ∈ 𝐊[i] := mem_sup_left ha
+  have huA : u ∈ 𝐀[i] := pull_mono φ ((OneAxisRadical.rootU_le_center _).trans (center_le_rootA i)) hu
+  have hwK : w ∈ 𝐊[i] := Subgroup.mem_sup_right (W_le_Fi h i hw)
+  have huK : u ∈ 𝐊[i] := Subgroup.mem_sup_left huA
+  have haK : a ∈ 𝐊[i] := Subgroup.mem_sup_left ha
   have hwu : w * u = u * w := K_comm h i hwK huK
   set a' := a * u with ha'
   have ha'A : a' ∈ 𝐀[i] := mul_mem ha huA
@@ -608,7 +593,7 @@ theorem sq_eq_kappa (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
   obtain ⟨x, hx⟩ := exists_coordG_eq φ i (kappa_mem_U h i (W_le_Fi h i hw).2)
   have hww : w * w = t⁻¹ * (w⁻¹ * t * w) := by
     rw [W_sq_eq h i hne hbot hw hx.symm, hx]
-  have ha'w : a' * w = w * a' := K_comm h i (mem_sup_left ha'A) hwK
+  have ha'w : a' * w = w * a' := K_comm h i (Subgroup.mem_sup_left ha'A) hwK
   have ha't : a' * t = t * a' := (h.twoCore.comm (pull_le φ _ ha'A)).symm
   have ha'a' : a' * a' = 1 := A_mul_self h i ha'A
   calc a' * w * (a' * w) = a' * a' * (w * w) := by

@@ -86,7 +86,7 @@ theorem exists_fix_of_Abar_of_fix (hSC : StronglyClosedL S g t)
   refine ⟨w, w.2, fun h => hw0 (Subtype.ext h), ?_⟩
   have := LinearMap.mem_ker.mp hwk
   rw [hf] at this
-  simp only [LinearMap.domRestrict_apply, LinearMap.sub_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.domRestrict_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
     one_apply_eq_self, sub_eq_zero] at this
   exact this
 
@@ -121,7 +121,7 @@ theorem StronglyClosedL.commute_Abar_of_conj_of_fix (hSC : StronglyClosedL S g t
       rw [← hy₀]
       exact conj_mem_Nbar X.haQ hcommt (Subgroup.mem_inf.mp hx).2⟩
   have hxy : (t' * x * t'⁻¹) * x = x * (t' * x * t'⁻¹) :=
-    Lbar_comm S X.haQ (Subgroup.mem_inf.mp hyA).1 hxL
+    Setting.Lbar_comm S X.haQ (Subgroup.mem_inf.mp hyA).1 hxL
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
   have ht'inv : t'⁻¹ = t' := inv_eq_of_mul_eq_one_right ht't'
   have h12 : (x * t' * x⁻¹) * t' = t' * (x * t' * x⁻¹) := by

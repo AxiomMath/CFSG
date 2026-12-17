@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieL1
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCL
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 
 public noncomputable section
 
@@ -16,9 +17,8 @@ open CFSG.ComponentClassification.Burgoyne.PSL (coordBlock coordBlockEquiv
   exists_quad_normal_form even_of_sq_eq_nonsquare quadMat quadPoly blockRep blockRep_injective
   exists_blockRep_of_commute blockRep_commute_quadMat blockSLE coe_blockSLE blockSLE_injective
   isQuasisimple_SL_quadExt QuadExt slReindex)
-open CFSG.ComponentClassification.Burgoyne.C (coordBlockProjEquiv subsingleton_SL_of_le_one
-  isSolvable_SL_two_of_card_three commutator_slCentralizer_le isSubnormal_map_mk
-  le_map_commutator_of_perfect_mk)
+open CFSG.ComponentClassification.Burgoyne.C (coordBlockProjEquiv commutator_slCentralizer_le
+  isSubnormal_map_mk le_map_commutator_of_perfect_mk)
 open CFSG.ComponentClassification.CatLeafProof.EndOddCore
 open scoped MatrixGroups commutatorElement
 
@@ -28,18 +28,18 @@ theorem quatBlock_coordBlock (hK : ringChar K ≠ 2) {I : Finset (Fin n)} {k : F
     (hk : k ∉ I) : QuatBlock ((coordBlock K I).map (proj n K)) := by
   set e := coordBlockProjEquiv (K := K) hk with he
   have hK3 : 3 ≤ Nat.card K := by
-    have := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+    have := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
     have h2 : 2 ≤ Nat.card K := Finite.one_lt_card
     obtain ⟨j, hj⟩ := this
     omega
   by_cases h1 : I.card ≤ 1
-  · have := subsingleton_SL_of_le_one (K := K) h1
+  · have := ClassicalInvolution.ModelFacts.subsingleton_sl_of_le_one (F := K) h1
     have : Subsingleton (coordBlock K I) :=
       (coordBlockEquiv (K := K) I).symm.injective.subsingleton
     have : Subsingleton ((coordBlock K I).map (proj n K)) := e.symm.injective.subsingleton
     exact quatBlock_of_isSolvable inferInstance
   by_cases h23 : I.card = 2 ∧ Nat.card K = 3
-  · have hs : Group.IsSolvable SL(2, K) := isSolvable_SL_two_of_card_three h23.2
+  · have hs : Group.IsSolvable SL(2, K) := CatalogueBOrthogonalFourSplitComponents.specialLinearTwo_three_solvable h23.2
     have e2 : (coordBlock K I).map (proj n K) ≃* SL(2, K) :=
       (e.symm.trans (coordBlockEquiv I).symm).trans (slReindex K (finCongr h23.1))
     exact quatBlock_of_isSolvable

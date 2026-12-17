@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Lang.AnisoE6.CatBridge
 public import CFSG.HardMathSupport.Lang.AnisoE6.FieldEmbed
 public import CFSG.LieType.SeitzGeneration.ExcTwistedClasses
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -13,22 +15,6 @@ open CFSG.Open CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley CFSG.Blueprin
 
 set_option linter.unusedSectionVars false
 
-
-theorem seven_le_of_orderOf_eq_three {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
-    (h : orderOf (q : ZMod p) = 3) : 7 ≤ p := by
-  have := Fact.mk hp
-  have h0 : (q : ZMod p) ≠ 0 := by
-    intro h0
-    rw [h0, orderOf_zero] at h
-    omega
-  have := ZMod.pow_card_sub_one_eq_one h0
-  have h3 : 3 ∣ p - 1 := by
-    rw [← h]
-    exact orderOf_dvd_of_pow_eq_one this
-  omega
-
-theorem F4_valid (q : PrimePower) : (TauCeti.LieTypeIndex.F4 q).Valid := by
-  simp
 
 theorem seitzExcAnisotropicTwistedE6Class_three_of_f4
     (hf4 : SeitzExcAnisotropicF4Class 3) : SeitzExcAnisotropicTwistedE6Class 3 := by
@@ -43,7 +29,7 @@ theorem seitzExcAnisotropicTwistedE6Class_three_of_f4
   have he : orderOf (((q.p ^ q.exponent : ℕ)) : ZMod p) = 3 := by
     rw [← hc0]
     exact hord
-  have hp7 := seven_le_of_orderOf_eq_three hp hp5 hord
+  have hp7 := seven_le_of_orderOf_three hp hp5 hord
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hpq : p ≠ q.p := by simpa using hpc
   obtain ⟨K, _, σ, hK, hσ, ⟨eG⟩⟩ := exists_catEquiv_twistedE6 q hv
@@ -60,7 +46,7 @@ theorem seitzExcAnisotropicTwistedE6Class_three_of_f4
   let : Algebra k K := ι.toAlgebra
   have hp3dvd : p ∣ Nat.card k ^ 2 + Nat.card k + 1 := by
     rw [hk']
-    exact dvd_sq_add_add_one_of_orderOf_eq_three hp he
+    exact dvd_sq_add_add_one_of_orderOf hp he
   have hTΓ : SylowTorus (twistedFixedGroup TwistTag.E6 k (RingHom.id k)) p 2 :=
     (sylowTorus_F4_three k hp (by omega) hp3dvd).of_mulEquiv (e6FixedF4EquivAll k).symm
   have hcl : F4Closing k p q.p := by

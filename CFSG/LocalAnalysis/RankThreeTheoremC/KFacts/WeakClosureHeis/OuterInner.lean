@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.OuterArith
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionN1Linear
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionN1Unitary
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -68,7 +69,7 @@ theorem outerHeisInner_of_fixedOrder (hLie : LieOrderFormulasInput)
       have hT3 : ¬ (t = .trialityD4 ∧ p = 3) := fun h => by omega
       exact mem_inner_of_lie_model_cyc hLie hb hadm hmodel ht hp hp2 hpK hdiv hD4 hT3 S.isPGroup
         S.not_dvd_index hαp hαS
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     refine mem_inner_of_not_dvd_card_outer hp ?_ hαp
     rw [Nat.card_congr (equivalence (e.trans e')).toEquiv]

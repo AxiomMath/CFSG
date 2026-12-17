@@ -336,3 +336,23 @@ theorem ιMulti_W2_two {a b : Fin 6 → K} (ha : a ∈ W2 K) (hb : b ∈ W2 K) (
   exact key
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+variable {K : Type*} [Field K]
+
+public theorem rho_one_scr : rho K (1 : GL (Fin 6) K) = 1 :=
+  map_one (TauCeti.extPowerRep K 6 3)
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem qn_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
+  map_one (TauCeti.extPowerRep K 6 3)
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube

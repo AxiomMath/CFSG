@@ -21,12 +21,6 @@ section Walk
 
 variable {gen : ℕ → G} {L' : ℕ} {pl fx fc fy inv refs : ℕ → ℕ}
 
-private theorem walk_cons_eq' (gen : ℕ → G) (L' : ℕ) (pl : ℕ → ℕ) (cur c y s : ℕ) (w : List ℕ) :
-    rep gen L' pl cur * evalWord gen (c :: w) * (rep gen L' pl s)⁻¹ =
-      (rep gen L' pl cur * gen c * (rep gen L' pl y)⁻¹) *
-        (rep gen L' pl y * evalWord gen w * (rep gen L' pl s)⁻¹) := by
-  rw [evalWord_cons]; group
-
 theorem ref_mem' {H : Subgroup G} {f r cur c : ℕ}
     (htrue : ∀ g < f, fElt gen L' pl fx fc fy g ∈ H) (hc : gen (inv c) = (gen c)⁻¹)
     (h : refOK fx fc fy inv f r cur c = true) :
@@ -75,7 +69,7 @@ theorem walk_mem_of_lt' {H : Subgroup G} {f t o s : ℕ}
       | true => exact absurd (Nat.eq_of_beq_eq_true hh) (by omega)
     rw [hb, Bool.cond_false, Bool.and_eq_true] at h
     obtain ⟨href, hrest⟩ := h
-    rw [walk_cons_eq' gen L' pl cur c (refNext fx fy (refs (Nat.add o q))) s w]
+    rw [Certificates.CosetEnumeration.walk_cons_eq gen L' pl cur c (refNext fx fy (refs (Nat.add o q))) s w]
     exact H.mul_mem (ref_mem' htrue (hw c (by simp)) href)
       (ih (Nat.succ q) _ (fun c' hc' => hw c' (by simp [hc'])) (by simpa using hrest) (by omega))
 
@@ -100,7 +94,7 @@ theorem walk_mem_iff' {H : Subgroup G} {f t o s : ℕ}
       have hc' := Nat.eq_of_beq_eq_true hc
       have hr := walk_mem_of_lt' (H := H) htrue w (Nat.succ q) (fy f) hw' (by simpa using hrest)
         (Nat.lt_succ_self q)
-      rw [walk_cons_eq' gen L' pl cur c (fy f) s w]
+      rw [Certificates.CosetEnumeration.walk_cons_eq gen L' pl cur c (fy f) s w]
       have hfe : rep gen L' pl cur * gen c * (rep gen L' pl (fy f))⁻¹ =
           fElt gen L' pl fx fc fy f := by rw [fElt, hx', hc']
       rw [hfe]
@@ -114,7 +108,7 @@ theorem walk_mem_iff' {H : Subgroup G} {f t o s : ℕ}
       rw [hb, Bool.cond_false, Bool.and_eq_true] at h
       obtain ⟨href, hrest⟩ := h
       have hg := ref_mem' htrue (hw c (by simp)) href
-      rw [walk_cons_eq' gen L' pl cur c (refNext fx fy (refs (Nat.add o q))) s w,
+      rw [Certificates.CosetEnumeration.walk_cons_eq gen L' pl cur c (refNext fx fy (refs (Nat.add o q))) s w,
         ← ih (Nat.succ q) _ hw' (by simpa using hrest) hlt' (by simp at htl; omega)]
       exact ⟨fun hm => by
         have h2 := H.mul_mem (H.inv_mem hg) hm

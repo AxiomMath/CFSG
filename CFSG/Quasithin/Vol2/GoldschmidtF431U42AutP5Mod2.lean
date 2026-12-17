@@ -68,7 +68,7 @@ theorem mem_That_of_normalizes
 
 theorem twoPart_P1h :
     twoPart (⊤ : Subgroup ↥P1h) = 128 := by
-  rw [twoPart_eq_of_card_eq (k := 7) (m := 9) (by norm_num)
+  rw [Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 9) (by norm_num)
     (by rw [Subgroup.card_top, card_P1h]; norm_num)]
   norm_num
 

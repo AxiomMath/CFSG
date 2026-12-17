@@ -26,7 +26,7 @@ theorem maximal2_of_normalizer [Finite G] (X S : Subgroup G)
     have : (⟨g, hg⟩ : R) ∈ T' := by rw [htop]; trivial
     exact Subgroup.mem_subgroupOf.1 this
   obtain ⟨⟨n, hnR⟩, hnN, hnT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent T' hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent T' hlt)
   apply hnT
   refine Subgroup.mem_subgroupOf.2 (hN n (hRX hnR) (fun s hs => ?_))
   have h1 : (⟨s, hSR hs⟩ : R) ∈ T' := Subgroup.mem_subgroupOf.2 hs

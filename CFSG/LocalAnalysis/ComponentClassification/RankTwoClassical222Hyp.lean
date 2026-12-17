@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Facts
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma38Core
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,20 +18,9 @@ section Center
 
 variable {A : Subgroup G}
 
-theorem odd_orderOf_of_mem_center (hZ : Odd (Nat.card (center ↥A))) {x : G} (hxA : x ∈ A)
-    (hxC : x ∈ centralizer (A : Set G)) : Odd (orderOf x) := by
-  have hcen : (⟨x, hxA⟩ : ↥A) ∈ center ↥A := by
-    rw [mem_center_iff]
-    intro g
-    exact Subtype.ext ((mem_centralizer_iff.mp hxC) g g.2)
-  have h1 : orderOf (⟨⟨x, hxA⟩, hcen⟩ : center ↥A) ∣ Nat.card (center ↥A) :=
-    orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk] at h1
-  exact Odd.of_dvd_nat hZ h1
-
 theorem eq_one_of_mem_center_of_pow (hZ : Odd (Nat.card (center ↥A))) {x : G} (hxA : x ∈ A)
     (hxC : x ∈ centralizer (A : Set G)) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have hodd := odd_orderOf_of_mem_center hZ hxA hxC
+  have hodd := odd_orderOf_of_mem_inf hZ hxA hxC
   have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
     Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
   exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one hk))
@@ -112,7 +102,7 @@ variable (hZ : Odd (Nat.card (center ↥A)))
 include hZ
 
 theorem exists_aPart {t : G} (ht : t ∈ T) : ∃ p : G, IsAPart A t p := by
-  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨a, ha, c, hc, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup
     (Subgroup.centralizer_le_normalizer (A : Set G)) (hH.le_sup ht)
   have hac' : a * c = c * a := (mem_centralizer_iff.mp hc) a ha
   have hac : Commute a c := hac'
@@ -120,7 +110,7 @@ theorem exists_aPart {t : G} (ht : t ∈ T) : ∃ p : G, IsAPart A t p := by
     have h : a ^ 2 * c ^ 2 = 1 := by rw [← hac.mul_pow]; exact hH.sq_eq_one ht
     rw [eq_inv_of_mul_eq_one_left h]
     exact inv_mem (pow_mem hc 2)
-  obtain ⟨j, hj⟩ := odd_orderOf_of_mem_center hZ (pow_mem ha 2) ha2C
+  obtain ⟨j, hj⟩ := odd_orderOf_of_mem_inf hZ (pow_mem ha 2) ha2C
   have h1 : (a ^ 2) ^ (2 * j + 1) = 1 := by rw [← hj]; exact pow_orderOf_eq_one _
   have hc' : Commute a ((a ^ 2) ^ (j + 1))⁻¹ :=
     ((Commute.self_pow a 2).pow_right (j + 1)).inv_right
@@ -260,7 +250,7 @@ theorem mem_normalizer {x : G} (hx : x ∈ T ⊔ A) {t : G} (ht : t ∈ T) (ht1 
 omit hZ in
 theorem mem_normalizer_of_commute {a t : G} (ha : a ∈ A) (ht : t ∈ T) (ht1 : t ≠ 1)
     (hat : a * t = t * a) : a ∈ normalizer (T : Set G) :=
-  hH.mem_normalizer (mem_sup_right ha) ht ht1 (by rw [hat, mul_inv_cancel_right]; exact ht)
+  hH.mem_normalizer (Subgroup.mem_sup_right ha) ht ht1 (by rw [hat, mul_inv_cancel_right]; exact ht)
 
 end Hyp221
 
@@ -316,8 +306,8 @@ theorem normalizer_cond_of (hNP : ∀ p ∈ A, orderOf p = 2 → NoPairOrbit A p
   have hyTA : y ∈ T ⊔ A := by
     have h : y = x⁻¹ * (x * y * x⁻¹) * x := by group
     rw [h]
-    exact mul_mem (mul_mem (inv_mem hx) (mem_sup_left hyx)) hx
-  obtain ⟨a, ha, τ, hτ, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hH.le_normalizer
+    exact mul_mem (mul_mem (inv_mem hx) (Subgroup.mem_sup_left hyx)) hx
+  obtain ⟨a, ha, τ, hτ, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hH.le_normalizer
     (show y ∈ A ⊔ T by rw [sup_comm]; exact hyTA)
   have hy2 : (a * τ) * (a * τ) = 1 := by
     have h := hH.sq_eq_one hyx

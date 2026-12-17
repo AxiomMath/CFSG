@@ -5,6 +5,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.A5S1327h
 public import CFSG.Quasithin.H13.A6HatPlusA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -50,7 +53,7 @@ theorem eq_of_isQuasisimple {D : Type*} [Group D] {Q N : Subgroup D}
     (hperf : ⁅N, N⁆ = N) (hne : N ≠ ⊥) : N = Q := by
   have : (N.subgroupOf Q).Normal := (normal_subgroupOf_iff_le_normalizer hNQ).2 hn
   have hQ' : CFSG.Open.IsQuasisimple ↥Q := ⟨Group.isPerfect_def.mp hQ.1, hQ.2.1⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ'
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ'
     (N.subgroupOf Q) with h | h
   · exfalso
     apply hne
@@ -134,13 +137,13 @@ theorem eq_oTwoUpper_of_f618 {D : Type} [Group D] [Finite D] {G₁ G₂ N P : Su
     obtain ⟨p, K, Z, hp, hp24, hK, hZ, hKZ, -, hcomm, -⟩ := h
     obtain ⟨hKq, hKc, hK4⟩ := hL2 p ↥K hp hp24 hK
     have hNKZ : N ≤ K ⊔ Z := by
-      rw [hKZ, F6.twoResidual_eq_oTwoUpper]
+      rw [hKZ, twoResidual_eq_oTwoUpper_bridge]
       exact hNO
     have hNK : N ≤ K := by
       rw [← hperf, commutator_le]
       intro a ha b hb
-      obtain ⟨k, hk, z, hz, rfl⟩ := A5.exists_mul_of_mem_sup_comm hcomm (hNKZ ha)
-      obtain ⟨k', hk', z', hz', rfl⟩ := A5.exists_mul_of_mem_sup_comm hcomm (hNKZ hb)
+      obtain ⟨k, hk, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hNKZ ha)
+      obtain ⟨k', hk', z', hz', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hNKZ hb)
       rw [commutatorElement_mul_eq (hcomm k' hk' z hz) (hcomm k hk z' hz')
         (A5.comm_of_card_three hZ hz hz'), commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hk hk') (inv_mem hk)) (inv_mem hk')

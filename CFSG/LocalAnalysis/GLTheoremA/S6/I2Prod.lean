@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S6.I183Diag
 public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt73
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -428,12 +430,6 @@ section KbStructure
 
 variable {Y' : Type} [Group Y']
 
-theorem i2_le_normalizer_of_comm {A B : Subgroup Y'} (h : ∀ a ∈ A, ∀ b ∈ B, Commute a b) :
-    B ≤ Subgroup.normalizer (A : Set Y') := by
-  intro b hb
-  rw [mem_normalizer_iff_gLBConj_eq]
-  exact idiag_gLBConj_eq_of_comm (fun y hy => (h y hy b hb).eq.symm)
-
 theorem i2_kb_le_normalizer {D₀ D₁ D₂ : Subgroup Y'} (h01 : ∀ a ∈ D₀, ∀ b ∈ D₁, Commute a b)
     (h02 : ∀ a ∈ D₀, ∀ c ∈ D₂, Commute a c) :
     D₀ ⊔ D₁ ⊔ D₂ ≤ Subgroup.normalizer (D₀ : Set Y') := by
@@ -515,30 +511,6 @@ theorem i2_central_of_factors {D₀ D₁ D₂ : Subgroup Y'} (h01 : ∀ a ∈ D�
 end KbStructure
 
 section Centreless
-
-theorem i2_center_quot_bot {G : Type} [Group G] (hG : CFSG.Open.IsQuasisimple G) :
-    Subgroup.center (G ⧸ Subgroup.center G) = ⊥ := by
-  obtain ⟨hcomm, hsimple⟩ := hG
-  rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center (G ⧸ Subgroup.center G)) with h | h
-  · exact h
-  · exfalso
-    have hall : ∀ q : G ⧸ Subgroup.center G, q ∈ Subgroup.center (G ⧸ Subgroup.center G) := by
-      intro q
-      rw [h]
-      exact Subgroup.mem_top q
-    have hk : (⊤ : Subgroup G) ≤ (QuotientGroup.mk' (Subgroup.center G)).ker := by
-      rw [← hcomm]
-      show ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ _
-      rw [Subgroup.commutator_le]
-      intro g₁ _ g₂ _
-      rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]
-      exact (Subgroup.mem_center_iff.1 (hall _) _).symm
-    have hone : ∀ g : G, (QuotientGroup.mk' (Subgroup.center G) g : G ⧸ Subgroup.center G) = 1 :=
-      fun g => MonoidHom.mem_ker.1 (hk (Subgroup.mem_top g))
-    obtain ⟨a, b, hab⟩ := exists_pair_ne (G ⧸ Subgroup.center G)
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center G) a
-    obtain ⟨g', rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center G) b
-    exact hab ((hone g).trans (hone g').symm)
 
 theorem i2_quot_centre_equiv {K' Q : Type} [Group K'] [Group Q] (O : Subgroup K') [O.Normal]
     (Λ : K' →* Q) (hsurj : Function.Surjective Λ)
@@ -762,7 +734,7 @@ theorem i2_J_part {X K M J : Subgroup G} {x : G}
   have hHX : K ⊓ Subgroup.centralizer ({x} : Set G) ≤ X := inf_le_left.trans hKX
   have hDq : CFSG.Open.IsQuasisimple ↥Dl := by
     obtain ⟨Z, hZn, hZc, ⟨φ⟩⟩ := hI25a _ (idiag_barX_isComponent hcomp hM3)
-    exact Components.quasisimple_of_equiv φ
+    exact Open.IsQuasisimple.of_mulEquiv φ
       (Quasisimple.central_quotient (idiag_barX_isComponent hcomp hM3).2.2 Z hZc)
   have hDJ : Dl ≤ barX 3 X J :=
     idiag_layer_le_barX Nat.prime_three hJ hJX hHX hDle hDq hJDl
@@ -798,8 +770,8 @@ theorem i2_psimple_centreless {X M : Subgroup G} (hM : GLAPComponent 3 X M) :
     ∀ z : PSimple 3 M, (∀ q : PSimple 3 M, q * z = z * q) → z = 1 := by
   intro z hz
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 M) :=
-    Components.quasisimple_of_equiv (quotEquivBarX Nat.prime_three hM.1 hM.2.1) hM.2.2.1.2.2
-  have h := i2_center_quot_bot hq
+    Open.IsQuasisimple.of_mulEquiv (quotEquivBarX Nat.prime_three hM.1 hM.2.1) hM.2.2.1.2.2
+  have h := Y10F.center_centerQuot_eq_bot hq
   have hz' : z ∈ Subgroup.center (PSimple 3 M) := Subgroup.mem_center_iff.2 hz
   rw [h, Subgroup.mem_bot] at hz'
   exact hz'
@@ -807,17 +779,9 @@ theorem i2_psimple_centreless {X M : Subgroup G} (hM : GLAPComponent 3 X M) :
 theorem i2_psimple_nontrivial {X M : Subgroup G} (hM : GLAPComponent 3 X M) :
     Nontrivial (PSimple 3 M) := by
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 M) :=
-    Components.quasisimple_of_equiv (quotEquivBarX Nat.prime_three hM.1 hM.2.1) hM.2.2.1.2.2
+    Open.IsQuasisimple.of_mulEquiv (quotEquivBarX Nat.prime_three hM.1 hM.2.1) hM.2.2.1.2.2
   obtain ⟨_, hsimple⟩ := hq
   exact IsSimpleGroup.toNontrivial
-
-theorem i2_commute_of_bot {Y' : Type} [Group Y'] {A B : Subgroup Y'} (h : ⁅A, B⁆ = ⊥) :
-    ∀ a ∈ A, ∀ b ∈ B, Commute a b := by
-  intro a ha b hb
-  rw [← commutatorElement_eq_one_iff_commute]
-  have hm := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot] at hm
-  exact hm
 
 theorem i2_normal_factors {Y' : Type} [Group Y'] {D₀ D₁ D₂ : Subgroup Y'}
     (h01 : ∀ a ∈ D₀, ∀ b ∈ D₁, Commute a b) (h02 : ∀ a ∈ D₀, ∀ c ∈ D₂, Commute a c)
@@ -1109,14 +1073,14 @@ theorem i2_J_abstract {Jg DJ Q : Type} [Group Jg] [Group DJ] [Group Q] (N : Subg
       rw [MonoidHom.mem_ker, map_mul, map_inv, hnj, inv_mul_cancel]
     have hm := N.mul_mem hn (hεk hk)
     simpa using hm
-  rcases Quasisimple.normal_le_center_or_eq_top hDq (N.map ε) with hle | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hDq (N.map ε) with hle | htop
   swap
   · exact absurd htop hÑ
   have hcen : ∀ n ∈ N, ∀ g : DJ, g * ε n = ε n * g := fun n hn g =>
     Subgroup.mem_center_iff.1 (hle (Subgroup.mem_map.2 ⟨n, hn, rfl⟩)) g
   have hpart1 : ∀ n ∈ N, ψ (ε n) = 1 := fun n hn => i2_mu_central hcl hψs (hcen n hn)
   refine ⟨hpart1, fun j hj j' => ?_⟩
-  rcases Quasisimple.normal_le_center_or_eq_top hDq ψ.ker with hS | hS
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hDq ψ.ker with hS | hS
   · have hcj : ε j ∈ Subgroup.center DJ := hS (MonoidHom.mem_ker.2 hj)
     refine hεk ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]

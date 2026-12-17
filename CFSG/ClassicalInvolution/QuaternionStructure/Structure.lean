@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.QuaternionStructure.Lifting
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -75,7 +76,7 @@ theorem classification [Finite G] (hGW : gorensteinWalterStatement.{u}) :
   · obtain ⟨hcomm, -, hsimple, hcard, hiso⟩ := h.alt7_structure e7
     exact Or.inr (Or.inr (Or.inr ⟨hcomm, hsimple, hcard, hiso⟩))
   · have hchar : ringChar K ≠ 2 :=
-      ringChar_ne_two_of_odd_natCard K (odd_natCard_of_isOddPrimePower hK)
+      ringChar_ne_two_of_odd_natCard K (GH74.GLS.IVK.odd_of_isOddPrimePower hK)
     let π : G →* G ⧸ Subgroup.zpowers z := QuotientGroup.mk' (Subgroup.zpowers z)
     have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
     have hLn : (L'.comap π).Normal := hL'n.comap π

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C632c
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C632d
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C632c
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

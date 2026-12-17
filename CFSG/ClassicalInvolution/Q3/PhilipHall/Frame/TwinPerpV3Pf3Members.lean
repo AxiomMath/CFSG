@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.SectionIH
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3PfBase
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3PfDefs
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Main
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -195,7 +196,7 @@ theorem members_isPGroup_of_alpha1 (hV : V3Hyp51B n) (h : PerpHypS n Y R S t) (h
         apply Subtype.ext
         have := congrArg Subtype.val hm
         simpa using this
-      exact OddQuot.isPGroup_zpowers_of_pow this
+      exact ksm_isPGroup_zpowers this
     intro k
     obtain ⟨p, hp, hpk⟩ := hle k.2
     have hpk' : p = k := Subtype.ext hpk

@@ -14,11 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem isElemAbelian_bot_three : IsElemAbelian 3 (⊥ : Subgroup G) :=
-  ⟨⟨⟨fun a b => Subtype.ext (by simp [Subgroup.mem_bot.1 a.2, Subgroup.mem_bot.1 b.2])⟩⟩,
-    fun y hy => by rw [Subgroup.mem_bot.1 hy, one_pow]⟩
-
 theorem le_glaTwoLocalRank_of_pQuot {L A : Subgroup G} (hA : IsElemAbelian 3 A)
     (hAL : A ⊓ L = ⊥) (hAc : ∀ a ∈ A, ∀ l ∈ L, a * l = l * a) {r : ℕ}
     {E₀ V : Subgroup (PQuot 3 L)} (hE₀ : IsElemAbelian 3 E₀) (hcard : Nat.card E₀ = 3 ^ r)
@@ -49,10 +44,10 @@ private theorem pow_succ_le_of_center {L : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
   have hAL : Subgroup.zpowers x ⊓ L = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hyA, hyL⟩
-    have hcore := S8.L84.mem_core_of_centMod hZ hyL (centMod_of_mem_centralizer (hAc hyA))
+    have hcore := S8.L84.mem_core_of_centMod hZ hyL (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hAc hyA))
     exact (Subgroup.mem_bot).2
-      (S8.L84.eq_one_of_mem_core Nat.prime_three hcore ((isElemAbelian_zpowers hx3).2 y hyA))
-  have h := le_glaTwoLocalRank_of_pQuot (isElemAbelian_zpowers hx3) hAL
+      (eq_one_of_mem_glaPPrimeCoreOf' Nat.prime_three hcore ((idiag_elemAbelian_zpowers hx3).2 y hyA))
+  have h := le_glaTwoLocalRank_of_pQuot (idiag_elemAbelian_zpowers hx3) hAL
     (fun a ha l hl => (Subgroup.mem_centralizer_iff.1 (hAc ha) l hl).symm) hE₀ hcard hV hV2 hEV
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rwa [Nat.card_zpowers, orderOf_eq_prime hx3 hx1, ← pow_succ] at h

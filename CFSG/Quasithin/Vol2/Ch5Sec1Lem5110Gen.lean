@@ -92,17 +92,6 @@ theorem starPi_mem_normalizer {M' H Y : Subgroup Γ} {h : ↥H}
     · rw [map_mul, map_mul, map_inv, hxy]
       group
 
-variable [Finite Γ] in
-theorem mem_normalizer_of_conj_mem' {A : Subgroup Γ} {g : Γ} (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) :
-    g ∈ Subgroup.normalizer (A : Set Γ) := by
-  have hle : A.map (MulAut.conj g).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have heq : A.map (MulAut.conj g).toMonoidHom = A :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  exact A38.map_conj_eq_iff.mp heq
-
 end Star
 
 variable {G : Type} [Group G] [Finite G]
@@ -134,7 +123,7 @@ theorem sylowH : IsSylowTwoOf T H := s.hyp.toHyp5_0_1.isSylowTwoOf s.T_le_H
 theorem isPGroup_T : IsPGroup 2 T := s.sylowH.2.1
 
 theorem sylowK : IsSylowTwoOf (T ⊓ K) K :=
-  A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp s.comp) s.sylowH
+  L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp s.comp) s.sylowH
 
 theorem perfect : ⁅K, K⁆ = K := perfect_of_mem_cComp s.comp
 
@@ -173,7 +162,7 @@ theorem pCoreOf_K_le : pCoreOf 2 K ≤ T ⊓ K :=
      CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
 
 theorem inf_pCoreOf_le : K ⊓ pCoreOf 2 H ≤ T ⊓ K :=
-  (Vol2.Ch11.SecB.inf_pCoreOf_le_pCoreOf s.K_le_H).trans s.pCoreOf_K_le
+  (U3.inf_pCoreOf_le_pCoreOf_of_le s.K_le_H).trans s.pCoreOf_K_le
 
 theorem oTwoUpper_eq : oTwoUpper H = conjClosure K T := by
   rw [Vol2.Ch11.SecB.oTwoUpper_eq_conjClosure s.perfect s.isPGroup_T s.sup]
@@ -272,7 +261,7 @@ theorem mem_normalizer_of_starPi
   have hPeq : P = T ⊓ K := by
     refine Subgroup.eq_of_le_of_card_ge hPle ?_
     rw [hP, Subgroup.card_map_of_injective (MulAut.conj m).injective]
-  exact A38.map_conj_eq_iff.mp hPeq
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hPeq
 
 theorem inf_le_normalizer
     (hJK : ∀ j ∈ K, j ∈ kerIn (H ⊓ M) H → ∀ x ∈ T ⊓ K, j * x * j⁻¹ ∈ T ⊓ K) :
@@ -337,7 +326,7 @@ theorem normalizer_inf_le :
       have h2 : (m : G) * ((m : G)⁻¹ * k) ∈ H ⊓ M := (H ⊓ M).mul_mem hm.1 h1
       simpa using h2.2
     exact s.not_le_M (s.sup ▸ sup_le hKM s.T_le_M)
-  · have hYX : Y ≤ H ⊓ M := Vol2.Ch11.SecB.le_of_isUniqueMaxOver s.uniqueMax hTY hYH
+  · have hYX : Y ≤ H ⊓ M := Vol2.Ch10.SecF.C10E4.le_of_isUniqueMaxOver' s.uniqueMax hTY hYH
     intro x hx
     exact (hYX ⟨oTwoUpper_le H hx.1, hx.2⟩).2
 

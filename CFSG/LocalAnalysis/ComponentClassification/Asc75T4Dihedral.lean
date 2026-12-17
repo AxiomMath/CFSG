@@ -5,6 +5,16 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupRan
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Basic
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Local
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Statement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -19,13 +29,6 @@ open scoped Pointwise
 section FourGroup
 
 variable {G : Type*} [Group G]
-
-theorem sq_eq_one_of_mem_zpowers {u : G} (hu : u ^ 2 = 1) {x : G} (hx : x ∈ zpowers u) :
-    x ^ 2 = 1 := by
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
-  calc (u ^ i) ^ 2 = (u ^ 2) ^ i := by
-        rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
-    _ = 1 := by rw [hu, one_zpow]
 
 omit [Group G] in
 theorem eq_one_or_eq_of_mem_zpowers [Group G] [Finite G] {u x : G} (hu : u ^ 2 = 1)
@@ -54,7 +57,7 @@ theorem hasFourGroup_of_commute [Finite G] {X : Subgroup G} {u w : G} (huX : u �
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
     rw [(hcomm.zpow_zpow i j).mul_pow, sq_eq_one_of_mem_zpowers hu (zpow_mem (mem_zpowers u) i),
       sq_eq_one_of_mem_zpowers hw (zpow_mem (mem_zpowers w) j), one_mul]
-  · have h1 := card_sup_mul_card_inf hN
+  · have h1 := card_sup_mul_card_inf_of_normalizes hN
     have hinf : zpowers u ⊓ zpowers w = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -68,22 +71,12 @@ theorem hasFourGroup_of_commute [Finite G] {X : Subgroup G} {u w : G} (huX : u �
       orderOf_eq_prime hw hw1] at h1
     exact h1
 
-theorem mul_comm_of_sq_eq_one {E : Subgroup G} (hE : ∀ e ∈ E, e ^ 2 = 1) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := by
-  have h1 := hE _ (mul_mem ha hb)
-  have h2 := hE a ha
-  have h3 := hE b hb
-  rw [pow_two] at h1 h2 h3
-  calc a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left h1
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [inv_eq_of_mul_eq_one_right h3, inv_eq_of_mul_eq_one_right h2]
-
 theorem HasFourGroup.exists_commute [Finite G] {X : Subgroup G} (h : HasFourGroup X) :
     ∃ u ∈ X, ∃ w ∈ X, u ^ 2 = 1 ∧ w ^ 2 = 1 ∧ u ≠ 1 ∧ w ≠ 1 ∧ u ≠ w ∧ u * w = w * u := by
   classical
   obtain ⟨E, hEX, hE, hE4⟩ := h
   have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one hE ha hb
+    FooteLit.commute_of_sq_eq_one hE ha hb
   have hcard : 2 < Nat.card E := by omega
   obtain ⟨⟨u, huE⟩, hu1⟩ : ∃ x : E, x ≠ 1 := by
     by_contra hcon
@@ -125,30 +118,16 @@ theorem isCyclic_or_dihedral_of_isSylowOf {R M P : Subgroup X} (hR : IsSylowOf 2
   let e₃ : P'.subgroupOf R ≃* (P'.subgroupOf R).map e.toMonoidHom :=
     (P'.subgroupOf R).equivMapOfInjective e.toMonoidHom e.injective
   let E := e₁.trans (e₂.trans e₃)
-  rcases CFSG.GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral (m := n - 1)
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group (m := n - 1)
       (by omega) ((P'.subgroupOf R).map e.toMonoidHom) with h | ⟨k, hk, ⟨f⟩⟩
   · exact Or.inl ((MulEquiv.isCyclic E).mpr h)
   · exact Or.inr ⟨k, hk, ⟨E.trans f⟩⟩
-
-omit [Finite X] in
-theorem dihedral_not_commute {n : ℕ} (hn : 3 ≤ n) :
-    DihedralGroup.r (1 : ZMod n) * DihedralGroup.sr 0 ≠
-      DihedralGroup.sr 0 * DihedralGroup.r (1 : ZMod n) := by
-  rw [DihedralGroup.r_mul_sr, DihedralGroup.sr_mul_r]
-  intro h
-  have h1 : (0 - 1 : ZMod n) = 0 + 1 := DihedralGroup.sr.inj h
-  have h2 : ((2 : ℕ) : ZMod n) = 0 := by
-    rw [Nat.cast_ofNat]
-    linear_combination -h1
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  have := Nat.le_of_dvd (by norm_num) h2
-  omega
 
 theorem card_le_four_of_sq_eq_one {R M E : Subgroup X} (hR : IsSylowOf 2 R M)
     (hRd : IsDihedralTwoGroup R) (hEM : E ≤ M) (hE : ∀ e ∈ E, e ^ 2 = 1)
     (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) : Nat.card E ≤ 4 := by
   classical
-  rcases isCyclic_or_dihedral_of_isSylowOf hR hRd hEM (isPGroup_of_sq_eq_one hE) with
+  rcases isCyclic_or_dihedral_of_isSylowOf hR hRd hEM (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE) with
     h | ⟨k, hk, ⟨f⟩⟩
   ·
     obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := E)
@@ -196,49 +175,6 @@ section Simple
 
 variable {A : Type} [Group A] [Finite A]
 
-omit [Finite A] in
-theorem open_isQuasisimple_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-omit [Finite A] in
-theorem mul_comm_of_isCyclic {Y : Type*} [Group Y] (h : IsCyclic Y) (a b : Y) : a * b = b * a := by
-  obtain ⟨g, hg⟩ := h.exists_generator
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp (hg a)
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp (hg b)
-  rw [← zpow_add, ← zpow_add, add_comm]
-
-theorem not_isCyclic_sylow_of_isPerfect {Y : Type*} [Group Y] [Finite Y] [Group.IsPerfect Y]
-    (he : Even (Nat.card Y)) (S : Sylow 2 Y) : ¬ IsCyclic (S : Subgroup Y) := by
-  intro hcyc
-  obtain ⟨-, hmul, -, ⟨hN, hodd, -, -⟩, -⟩ := CFSG.cyclic_sylow_normal_odd_complement S hcyc
-  set N := CFSG.pPrimeCore 2 Y
-  have hsurj : Function.Surjective ((QuotientGroup.mk' N).comp (S : Subgroup Y).subtype) := by
-    intro z
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N z
-    have hx : x ∈ (N : Set Y) * (S : Set Y) := hmul ▸ Set.mem_univ x
-    obtain ⟨a, ha, t, ht, rfl⟩ := Set.mem_mul.mp hx
-    refine ⟨⟨t, ht⟩, ?_⟩
-    simp only [MonoidHom.comp_apply, coe_subtype, QuotientGroup.mk'_apply]
-    rw [QuotientGroup.eq]
-    have := hN.conj_mem a ha t⁻¹
-    simpa [mul_assoc] using this
-  have hQc : ∀ z w : Y ⧸ N, z * w = w * z := by
-    intro z w
-    obtain ⟨s, rfl⟩ := hsurj z
-    obtain ⟨t, rfl⟩ := hsurj w
-    rw [← map_mul, ← map_mul, mul_comm_of_isCyclic hcyc]
-  have hcomm : commutator Y ≤ N := by
-    rw [_root_.commutator_def, commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff, commutatorElement_def, QuotientGroup.mk_mul,
-      QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv,
-      hQc (x : Y ⧸ N) y]
-    group
-  rw [Group.IsPerfect.commutator_eq_top, top_le_iff] at hcomm
-  rw [hcomm, card_top] at hodd
-  exact Nat.not_even_iff_odd.mpr hodd he
-
 theorem hasFourGroup_of_isComponent {R : Subgroup A} (hR : IsSylowOf 2 R ⊤)
     (hRd : IsDihedralTwoGroup R) {C : Subgroup A} (hC : CFSG.IsComponent C) : HasFourGroup C := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -249,7 +185,7 @@ theorem hasFourGroup_of_isComponent {R : Subgroup A} (hR : IsSylowOf 2 R ⊤)
   rcases isCyclic_or_dihedral_of_isSylowOf hR hRd le_top (SC.isPGroup.map C.subtype) with
     h | ⟨k, hk, ⟨f⟩⟩
   · exact absurd ((MulEquiv.isCyclic e).mpr h)
-      (not_isCyclic_sylow_of_isPerfect (even_card_of_isComponent hC) SC)
+      (LocalAnalysis.ComponentInitial.perfect_even_sylow_noncyclic (even_card_of_isComponent hC) SC)
   · have hev : Even (2 ^ k) := (Nat.even_pow' (by omega)).mpr even_two
     obtain ⟨u, w, hu, hw, hu1, hw1, huw, hc, -, -⟩ :=
       AschbacherKnownGroup.FactsL2.dihedral_exists_commuting_involutions hev
@@ -279,7 +215,7 @@ theorem isSimpleGroup_of_layer_eq_top (hlay : CFSG.layer A = ⊤)
   have hSd : IsDihedralTwoGroup (S : Subgroup A) := ⟨n, hn, ⟨e⟩⟩
   have hZ : ∀ C : Subgroup A, CFSG.IsComponent C →
       (Nat.card (center C)).factorization 2 = 0 := fun C hC =>
-    (AschbacherKnownGroup.dihedral_quotient_center (open_isQuasisimple_of_isQuasisimple hC.1)
+    (AschbacherKnownGroup.dihedral_quotient_center (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hC.1)
       (hasDihedralSylowTwo_of_le hSs hSd le_top (hasFourGroup_of_isComponent hSs hSd hC))).2
   have huniq : ∀ C₁ C₂ : Subgroup A, CFSG.IsComponent C₁ → CFSG.IsComponent C₂ → C₁ = C₂ := by
     intro C₁ C₂ h1 h2
@@ -297,8 +233,8 @@ theorem isSimpleGroup_of_layer_eq_top (hlay : CFSG.layer A = ⊤)
       have hab : Commute a b := (mem_centralizer_iff.mp (hV12 ha) b hb).symm
       rw [hab.mul_pow, hE₁ a ha, hE₂ b hb, one_mul]
     have h4 := card_le_four_of_sq_eq_one hSs hSd le_top hsq
-      (fun a ha b hb => mul_comm_of_sq_eq_one hsq ha hb)
-    have h16 := card_sup_mul_card_inf hN
+      (fun a ha b hb => FooteLit.commute_of_sq_eq_one hsq ha hb)
+    have h16 := card_sup_mul_card_inf_of_normalizes hN
     rw [hc₁, hc₂] at h16
     have hge : 4 ≤ Nat.card (V₁ ⊓ V₂ : Subgroup A) := by
       by_contra h
@@ -341,14 +277,14 @@ theorem isSimpleGroup_of_layer_eq_top (hlay : CFSG.layer A = ⊤)
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv topEquiv h
   have hZA : center A = ⊥ := by
     have hZ2 := (AschbacherKnownGroup.dihedral_quotient_center
-      (open_isQuasisimple_of_isQuasisimple hq) ⟨S, n, hn, ⟨e⟩⟩).2
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) ⟨S, n, hn, ⟨e⟩⟩).2
     have hodd : Odd (Nat.card (center A)) := by
       rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
       intro h2
       have := Nat.Prime.factorization_pos_of_dvd Nat.prime_two Nat.card_pos.ne' h2
       rw [hZ2] at this
       exact lt_irrefl 0 this
-    have h := le_assemblyOddCore (center A).normal_of_characteristic hodd
+    have h := AS76b.le_assemblyOddCore (center A).normal_of_characteristic hodd
     rw [hO] at h
     exact le_bot_iff.mp h
   have : IsSimpleGroup (A ⧸ center A) := hq.2.1

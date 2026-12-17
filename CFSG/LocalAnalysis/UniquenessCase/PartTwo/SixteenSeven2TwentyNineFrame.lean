@@ -13,7 +13,6 @@ public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
@@ -26,7 +25,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2NineteenDef
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -38,7 +36,6 @@ public import CFSG.Quasithin.Background.A3Structure36BStarBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1More13A
@@ -69,8 +66,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -100,7 +97,7 @@ theorem s16c167_case9_frame (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 
   have e : ↥(Fstar (Mbar D.M ⊥ V hV)) ≃*
       (Multiplicative (ZMod 7) × ↥(lBar ⊥ V hV L) × ↥(lBar ⊥ V hV L)) := e₀
   have hM : D.M ≤ normalizer (V : Set G) := hS.hyp16.hyp125.normalizer_eq.ge
-  have hL : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16c167_isPSL_of_isL3 hL3
+  have hL : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16n9b_isPSL_of_isL3 hL3
   have hcls : Set.ncard {Y : Subgroup (MulAut (Vtil (⊥ : Subgroup G) V hV)) |
       ∃ φ ∈ Mbar D.M ⊥ V hV, Y = (barSub ⊥ V hV L).map (MulAut.conj φ).toMonoidHom} = 2 := by
     unfold s15 at hs15
@@ -113,7 +110,7 @@ theorem s16c167_case9_frame (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 
   rw [hcj] at hn2 hsup
   obtain ⟨hFX, hFn, hself⟩ := s16c167_cfg10_fstar_facts (Mbar D.M ⊥ V hV)
   have hSC := s16c167_isPSL_simpleCentreless hL
-  have hperf := s16c167_isPSL_isPerfect hL
+  have hperf := s16h_e3_l3_isPerfect_of_isPSL hL
   have hout := s16c167_isPSL_outer_solvable hL
   have hev := s16c167_isPSL_even_card hL
   have hOutF : Group.IsSolvable

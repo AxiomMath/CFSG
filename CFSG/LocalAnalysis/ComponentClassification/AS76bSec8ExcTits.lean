@@ -2,13 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcTitsGroup
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
-public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcTitsCert
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalOut
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8Lemma83Mult
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalDefs
+import Certificates.Kernel.LocalComp.Tits8Check
 
 public section
 
@@ -21,12 +21,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 open CFSG.ProperTwoGeneratedCore.LocalCriterionClassFreeAffineHull
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Tits TitsSec8
 open scoped commutatorElement
-
-theorem isCharacteristicP_of_hasTwoCore {X : Type*} [Group X] (h : HasTwoCore X) :
-    CFSG.IsCharacteristicP 2 X := by
-  obtain ⟨J, hJ, hJ2, hJC⟩ := h
-  have hle : J ≤ CFSG.pCore 2 X := le_sSup ⟨hJ, hJ2⟩
-  exact (centralizer_le hle).trans (hJC.trans hle)
 
 theorem exists_pow_eq_one_of_mem_generalizedFitting {X : Type*} [Group X] [Finite X]
     (h : CFSG.IsCharacteristicP 2 X) {x : X} (hx : x ∈ CFSG.generalizedFitting X) :
@@ -80,7 +74,7 @@ theorem false_of_tits
     (hZ : center ↥A = ⊥) (φ : ↥A ≃* ↥titsD)
     (hOut : Odd (Nat.card (commutator (outerAutomorphismGroup ↥A)))) : False := by
   have h34 : Asc08Lemma34 := asc08Lemma34
-  have hcheck := titsSec8_check
+  have hcheck := CertificateChecks.KernelLC.Tits8.titsSec8Check_true
   obtain ⟨g, hg, R, T, hR, hT, hTN, -, hTR, hX, -⟩ :=
     section3Config_of h32 h33 h4 h34 G A hA
   have hc : Sec3 A R T g := ⟨hA, hR, hg, hT, commutator_eq_bot_iff_le_centralizer.mp hTR⟩

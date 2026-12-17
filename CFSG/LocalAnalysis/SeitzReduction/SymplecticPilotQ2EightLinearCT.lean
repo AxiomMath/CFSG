@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTFourCT
+import CFSG.Mathlib.Data.Finset.Insert
 
 public section
 
@@ -167,8 +168,8 @@ theorem exists_injective_nsLinRow_four_of_agree [CharP K 2] (hε : ε ≤ 1)
     rw [hfA2, hgB0]
     exact hcomm _ (hAblk a a.2) _ (hBblk b b.2) _ _
   set ρ : ↥(A ⊔ B) →* G := F4Pilot.supLift hcommAB hdisjAB fA gB hfg with hρ
-  have hρA : ∀ a : A, ρ ⟨a, mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
-  have hρB : ∀ b : B, ρ ⟨b, mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
+  have hρA : ∀ a : A, ρ ⟨a, Subgroup.mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
+  have hρB : ∀ b : B, ρ ⟨b, Subgroup.mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
   obtain ⟨φ, hφne, hφ0⟩ : ∃ φ : ∀ J : {J : Finset (Fin m) // J.card ≤ 2},
       (CFSG.LieType.Universal.SpecialLinear.rootDatum m K).leviAmalgam J →* G,
       (∀ (J : {J : Finset (Fin m) // J.card ≤ 2}) (h : J.1 ≠ J₀) x,
@@ -263,7 +264,7 @@ theorem exists_injective_nsLinRow_four_of_agree [CharP K 2] (hε : ε ≤ 1)
     have h3 := (q2CastSL hm).injective h2
     have h4 := congrArg (fun z : SpecialLinearGroup (Fin (m + 1)) K =>
       (z : Matrix (Fin (m + 1)) (Fin (m + 1)) K) j₀.castSucc j₀.succ) h3
-    simp [SpecialLinearGroup.transvection_coe, Matrix.one_apply_ne hne] at h4
+    simp [Matrix.one_apply_ne hne] at h4
   have hadm : StatedLieAdmissible .PSL (m + 1) 2 1 :=
     ⟨Nat.prime_two, le_rfl, by omega, fun h => by simp at h; omega, fun h => by simp at h⟩
   obtain ⟨-, -, hrec, -⟩ :=
@@ -389,7 +390,7 @@ theorem exists_injective_nsLinRow_four_of_agree [CharP K 2] (hε : ε ≤ 1)
     ((QuotientGroup.quotientMulEquivOfEq hZbot).trans QuotientGroup.quotientBot).trans
       (MulEquiv.subgroupCongr hG₀eq)
   rw [← hm]
-  exact LieType.CurtisTits.lieModel_of_mulEquiv e1 hLM
+  exact LieModel.of_mulEquiv e1 hLM
 
 end Recognition
 

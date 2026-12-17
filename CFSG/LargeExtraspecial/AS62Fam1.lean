@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35EFiveOne
 public import CFSG.LargeExtraspecial.AS62Eu
 public import CFSG.LargeExtraspecial.AS35DSixFour
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,13 +19,8 @@ namespace AS62
 
 variable {G : Type} [Group G] (S : Setting G)
 
-theorem mul_self_of_mem_zConj {H : Subgroup G} {x : G} (hx : x ∈ S.zConj H) : x * x = 1 := by
-  obtain ⟨k, -, rfl⟩ := hx
-  rw [show k * S.z * k⁻¹ * (k * S.z * k⁻¹) = k * (S.z * S.z) * k⁻¹ by group, S.z_mul_z]
-  group
-
 theorem inv_eq_of_mem_zConj {H : Subgroup G} {x : G} (hx : x ∈ S.zConj H) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (mul_self_of_mem_zConj S hx)
+  inv_eq_of_mul_eq_one_right (zConj_mul_self S hx)
 
 theorem commute_of_mem_zConj {H : Subgroup G} (hA : S.IsAFive H) {a b : G}
     (ha : a ∈ S.zConj H) (hb : b ∈ S.zConj H) : a * b = b * a := by
@@ -65,7 +61,7 @@ theorem mul_five_eq_one {H : Subgroup G} (hA : S.IsAFive H) {a b c d e : G}
         rw [hsΩ] at hx ⊢
         exact conj_mem_conjIn_of_mem hk hx
       · intro x _ y _ hxy
-        exact Setting.conj_injective k hxy
+        exact Fischer.conj_injective k hxy
       · intro y hy
         refine ⟨k⁻¹ * y * k, ?_, by group⟩
         rw [Finset.mem_coe, hsΩ] at hy ⊢
@@ -255,7 +251,7 @@ theorem exists_mem_Gamma (hS : S.SixFourConcl) {t h : G} (ht : t ∈ S.DSet)
   have hzΩ : S.z ∈ S.zConj (S.HAt h) := self_mem_conjIn _ _
   have htΩ := S.mem_zConj_of_mem_ESet ht.1 hh
   have htz := S.ne_z_of_mem_ESet ht.1
-  have htt := mul_self_of_mem_zConj S htΩ
+  have htt := zConj_mul_self S htΩ
   have htinv : t⁻¹ = t := inv_eq_of_mem_zConj S htΩ
   obtain ⟨w, hw⟩ := mem_commSpace.mp hcu
   obtain ⟨y, hy, rfl⟩ := S.exists_cl w
@@ -284,7 +280,7 @@ theorem exists_mem_Gamma (hS : S.SixFourConcl) {t h : G} (ht : t ∈ S.DSet)
   · have hb' : S.z * a * (t * p) = b := by
       calc S.z * a * (t * p) = a * (S.z * t * p) := by
             rw [commute_of_mem_zConj S hA hzΩ haΩ]; group
-        _ = b := by rw [habeq, ← mul_assoc, mul_self_of_mem_zConj S haΩ, one_mul]
+        _ = b := by rw [habeq, ← mul_assoc, zConj_mul_self S haΩ, one_mul]
     refine ⟨a, haΩ, haz, by rw [hb']; exact hbΩ, by rw [hb']; exact hbz,
       mem_Gamma_mul S hA haΩ htΩ hpΩ haz htz hpz hat hap htp, ?_⟩
     rw [hb']

@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,46 +46,6 @@ namespace CFSG.RankThree.PartTwo.Sec20.Res3
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_forall_conj_mem {H K : Subgroup G}
-    (h : ∀ k ∈ K, ∀ x ∈ H, k * x * k⁻¹ ∈ H) : K ≤ Subgroup.normalizer (H : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h k hk x hx, fun hx => ?_⟩
-  have h1 := h k⁻¹ (K.inv_mem hk) _ hx
-  have h2 : k⁻¹ * (k * x * k⁻¹) * k⁻¹⁻¹ = x := by group
-  rwa [h2] at h1
-
-theorem commutatorElement_mul_right (x a b : G) :
-    ⁅x, a * b⁆ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem le_normalizer_commutator_right (X K : Subgroup G) :
-    K ≤ Subgroup.normalizer ((⁅X, K⁆ : Subgroup G) : Set G) := by
-  apply le_normalizer_of_forall_conj_mem
-  intro k hk y hy
-  have hle : ⁅X, K⁆ ≤ (⁅X, K⁆ : Subgroup G).comap (MulAut.conj k).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro x hx k' hk'
-    rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have h2 : k * ⁅x, k'⁆ * k⁻¹ = ⁅x, k⁆⁻¹ * ⁅x, k * k'⁆ := by
-      rw [commutatorElement_mul_right]
-      group
-    rw [h2]
-    exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hx hk))
-      (Subgroup.commutator_mem_commutator hx (K.mul_mem hk hk'))
-  have := hle hy
-  rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-
-theorem le_normalizer_commutator {H P Q : Subgroup G}
-    (hP : H ≤ Subgroup.normalizer (P : Set G)) (hQ : H ≤ Subgroup.normalizer (Q : Set G)) :
-    H ≤ Subgroup.normalizer ((⁅P, Q⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hP hh),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hQ hh)]
 
 theorem commutator_le_of_le_of_le_normalizer {Ω W K : Subgroup G} (hWΩ : W ≤ Ω)
     (hKΩ : K ≤ Subgroup.normalizer (Ω : Set G)) : ⁅W, K⁆ ≤ Ω := by
@@ -104,7 +65,7 @@ theorem commutator_le_commutator_commutator {Ω X K : Subgroup G} {S : Set G}
   have hXKΩ : ⁅X, K⁆ ≤ Ω := commutator_le_of_le_of_le_normalizer hXΩ hKΩ
   have hYΩ : Y ≤ Ω := commutator_le_of_le_of_le_normalizer hXKΩ hKΩ
   have hYK : ∀ k ∈ K, ∀ y ∈ Y, k * y * k⁻¹ ∈ Y := fun k hk y hy =>
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_commutator_right _ K hk) y).mp hy
+    (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_right _ K hk) y).mp hy
   suffices H : ∀ k ∈ K, ∀ x ∈ X, ⁅x, k⁆ ∈ Y by
     rw [Subgroup.commutator_le]
     intro x hx k hk
@@ -152,7 +113,7 @@ theorem commutator_le_commutator_commutator {Ω X K : Subgroup G} {S : Set G}
     rw [commutatorElement_def, mul_one, mul_inv_cancel, one_mul, inv_one]
     exact Subgroup.one_mem _
   | mul a b ha hb iha ihb =>
-    rw [commutatorElement_mul_right]
+    rw [commutatorElement_mul_right']
     exact Subgroup.mul_mem _ iha (hYK a (hK ▸ ha) _ ihb)
   | inv a ha iha =>
     have e : ⁅x, a⁻¹⁆ = a⁻¹ * ⁅x, a⁆⁻¹ * a⁻¹⁻¹ := by

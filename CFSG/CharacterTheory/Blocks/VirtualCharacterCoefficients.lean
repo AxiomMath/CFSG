@@ -113,3 +113,26 @@ theorem blocksInnerProduct_expansion_norm {G : Type} [Group G] [Fintype G]
   simpa only [pow_two] using blocksInnerProduct_expansions n n
 
 end CFSG
+
+end
+
+namespace CFSG.SmallDefect
+open scoped BigOperators Classical
+variable {G : Type} [Group G] [Fintype G]
+
+public theorem blocksInnerProduct_irr {χ ψ : G → ℂ} (hχ : χ ∈ BlocksIrr G) (hψ : ψ ∈ BlocksIrr G) :
+    BlocksInnerProduct χ ψ = if χ = ψ then 1 else 0 := by
+  have h := blocksInnerProduct_irreducible ⟨χ, hχ⟩ ⟨ψ, hψ⟩
+  simpa only [Subtype.mk.injEq] using h
+
+end CFSG.SmallDefect
+
+namespace CFSG.DirectProduct
+open scoped BigOperators Classical
+variable {G : Type} [Group G] [Fintype G]
+
+public theorem blocksInnerProduct_self_of_mem {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
+    BlocksInnerProduct χ χ = 1 := by
+  simpa using blocksInnerProduct_irreducible (⟨χ, hχ⟩ : BlocksIrr G) ⟨χ, hχ⟩
+
+end CFSG.DirectProduct

@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate22610
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL32a
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import Certificates.Kernel.Census.Small.C22610
+public import CFSG.LocalAnalysis.ComponentClassification.GHarrisNXCertInputs
 
 public noncomputable section
 
@@ -21,59 +22,59 @@ theorem noncomm_LZX : (⟨4, 0, 0, 0⟩ : SE) ∈ LZX ∧ (⟨5, 1, 1, 0⟩ : SE
 
 
 theorem mem_Xlist : ∀ s : SE, s * gen 6 = gen 6 * s → s ∈ Xlist :=
-  Certificates.certificate22610.1
+  CertificateChecks.KernelCensus.check22610.1
 
 theorem inv_X_cases : ∀ s ∈ Xlist, s * s = 1 → s ≠ 1 →
-    s ∈ LZX ∨ s = gen 6 ∨ s ∈ LXZ ∨ s ∈ LXX := Certificates.certificate22610.2.1
+    s ∈ LZX ∨ s = gen 6 ∨ s ∈ LXZ ∨ s ∈ LXX := CertificateChecks.KernelCensus.check22610.2.1
 
 theorem LZX_spec : ∀ s ∈ LZX, (∃ c : SE, c⁻¹ * s * c ∈ ZrepsA) ∧
-    ∃ c : SE, c⁻¹ * (s * gen 6) * c ∈ Xreps := Certificates.certificate22610.2.2.1
+    ∃ c : SE, c⁻¹ * (s * gen 6) * c ∈ Xreps := CertificateChecks.KernelCensus.check22610.2.2.1
 
 theorem LXZ_spec : ∀ s ∈ LXZ, (∃ c : SE, c⁻¹ * s * c ∈ Xreps) ∧
-    ∃ c : SE, c⁻¹ * (s * gen 6) * c ∈ ZrepsA := Certificates.certificate22610.2.2.2.1
+    ∃ c : SE, c⁻¹ * (s * gen 6) * c ∈ ZrepsA := CertificateChecks.KernelCensus.check22610.2.2.2.1
 
 theorem LXX_spec : ∀ s ∈ LXX, (∃ c : SE, c⁻¹ * s * c ∈ Xreps) ∧
-    ∃ c : SE, c⁻¹ * (s * gen 6) * c ∈ Xreps := Certificates.certificate22610.2.2.2.2.1
+    ∃ c : SE, c⁻¹ * (s * gen 6) * c ∈ Xreps := CertificateChecks.KernelCensus.check22610.2.2.2.2.1
 
-theorem LZX_sub : ∀ s ∈ LZX, s ∈ Xlist := Certificates.certificate22610.2.2.2.2.2.1
+theorem LZX_sub : ∀ s ∈ LZX, s ∈ Xlist := CertificateChecks.KernelCensus.check22610.2.2.2.2.2.1
 
 theorem mem_Xlist_comm : ∀ s ∈ Xlist, s * gen 6 = gen 6 * s :=
-  Certificates.certificate22610.2.2.2.2.2.2.1
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.1
 
-theorem LZX_inv : ∀ s ∈ LZX, s * s = 1 := Certificates.certificate22610.2.2.2.2.2.2.2.1
+theorem LZX_inv : ∀ s ∈ LZX, s * s = 1 := CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.1
 
 theorem fA_mul : ∀ s ∈ Xlist, ∀ t ∈ Xlist, fA (s * t) = fA s + fA t :=
-  Certificates.certificate22610.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.1
 
 theorem fB_mul : ∀ s ∈ Xlist, ∀ t ∈ Xlist, fB (s * t) = fB s + fB t :=
-  Certificates.certificate22610.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.2.1
 
 theorem f_LZX : ∀ s ∈ LZX, fA s = 0 ∧ fB s = 0 :=
-  Certificates.certificate22610.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.2.2.1
 
 theorem f_LXZ : ∀ s ∈ LXZ, fA s = 1 ∧ fB s = 0 :=
-  Certificates.certificate22610.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem f_LXX : ∀ s ∈ LXX, fB s = 1 := Certificates.certificate22610.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem f_LXX : ∀ s ∈ LXX, fB s = 1 := CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem center_LZX : ∀ s ∈ LZX, (∀ u ∈ LZX, s * u = u * s) →
     s = gen 0 ∨ s = invRep 1 ∨ s = invRep 1 * gen 0 :=
-  Certificates.certificate22610.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem mem_Tlist : ∀ s : SE, s * invRep 3 = invRep 3 * s → s ∈ Tlist :=
-  Certificates.certificate22610.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem commX : ∀ p ∈ Xlist, ∀ q ∈ Xlist, p⁻¹ * q⁻¹ * p * q * (p⁻¹ * q⁻¹ * p * q) = 1 →
     p⁻¹ * q⁻¹ * p * q = 1 ∨ p⁻¹ * q⁻¹ * p * q = gen 0 :=
-  Certificates.certificate22610.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem commT : ∀ p ∈ Tlist, ∀ q ∈ Tlist, p⁻¹ * q⁻¹ * p * q * (p⁻¹ * q⁻¹ * p * q) = 1 →
     p⁻¹ * q⁻¹ * p * q = 1 ∨ p⁻¹ * q⁻¹ * p * q = gen 0 ∨ p⁻¹ * q⁻¹ * p * q = invRep 3 ∨
       p⁻¹ * q⁻¹ * p * q = invRep 3 * gen 0 :=
-  Certificates.certificate22610.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem a3a4z_conj : ∃ c : SE, c⁻¹ * (invRep 3 * gen 0) * c = invRep 3 :=
-  Certificates.certificate22610.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  CertificateChecks.KernelCensus.check22610.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 end SCert.SE
 

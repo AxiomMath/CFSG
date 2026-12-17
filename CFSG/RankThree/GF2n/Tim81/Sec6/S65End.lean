@@ -7,6 +7,7 @@ import CFSG.Timmesfeld.Bridge.Asc72BenderTorus
 import CFSG.GroupTheory.AbelianCommutatorCount
 import CFSG.RankThree.PartTwo.Sec14.Item148ResProofONTools
 import CFSG.RankThree.GF2n.Tim78S45Aux
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -30,7 +31,7 @@ private theorem conj_sylowImage_eq {S₁ : Sylow 2 ↥U} {g : ↥U}
   show (sylowImage U S₁).map (MulAut.conj (g : G)).toMonoidHom = sylowImage U S₁
   rw [sylowImage, Subgroup.map_map, hcomp, ← Subgroup.map_map]
   congr 1
-  exact conjSubgroup_eq_self_iff.mpr hg
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg
 
 private theorem exists_frame_sylow (hS : Sec6Hyp M V)
     (hm : MinBad V U B α β) (ht : Twin M V U α H h₀ y₀ z₀) :
@@ -62,7 +63,7 @@ private theorem exists_frame_sylow (hS : Sec6Hyp M V)
   obtain ⟨F, hField, hFintype, hCharP, l, hl, ψ, hw⟩ := ht.shape.shape
   have hcardV : Nat.card V = 2 ^ l := hw.card_V
   have hcardA' : Nat.card (conjSubgroup y₀ V) = 2 ^ l := by
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     exact hcardV
   have hVA'2 : IsPGroup 2 ↥(V ⊔ conjSubgroup y₀ V) := by
     refine IsPGroup.of_card (n := 2 * l) ?_

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section14Tools
 public import CFSG.GH74.Uniqueness.Bender.OddComplement
 public import CFSG.GH74.Uniqueness.Theorem2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,49 +18,11 @@ section General
 
 variable {X : Type} [Group X]
 
-theorem mem_normalizer_of_forall {H : Subgroup X} {g : X} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have h3 := h2 _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  rwa [e] at h3
-
-theorem comm_of_mul_self_eq_one {V : Subgroup X} (h : ∀ x ∈ V, x * x = 1) :
-    ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := by
-  intro a ha b hb
-  have h1 := h _ (V.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (h a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h b hb)
-  have h2 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right h1
-  calc a * b = (a * b)⁻¹ := h2.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha', hb']
-
-theorem isPGroup_two_of_mul_self_eq_one {V : Subgroup X} (h : ∀ x ∈ V, x * x = 1) :
-    IsPGroup 2 V := fun x => ⟨1, Subtype.ext (by simpa [pow_two] using h x x.2)⟩
-
-theorem exists_mul_of_mem_sup {A B : Subgroup X} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {w : X}
-    (hw : w ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, w = a * b := by
-  have hB : B ≤ normalizer (A : Set X) := by
-    intro b hb
-    refine centralizer_le_normalizer _ ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact h a ha b hb
-  have h1 : ((A ⊔ B : Subgroup X) : Set X) = (A : Set X) * (B : Set X) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-  have hw' : w ∈ ((A ⊔ B : Subgroup X) : Set X) := hw
-  rw [h1] at hw'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hw'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem mul_self_eq_one_of_mem_sup {A B : Subgroup X} (hA : ∀ a ∈ A, a * a = 1)
     (hB : ∀ b ∈ B, b * b = 1) (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     ∀ w ∈ A ⊔ B, w * w = 1 := by
   intro w hw
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup h hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm h hw
   calc a * b * (a * b) = a * (b * a) * b := by group
     _ = a * (a * b) * b := by rw [← h a ha b hb]
     _ = (a * a) * (b * b) := by group
@@ -84,10 +47,10 @@ theorem mem_of_normal_sylow {U J : Subgroup X} (hU : ABGLocalTools.IsSylowOf 2 U
 
 theorem exists_conj_le_of_isSylowOf {C Q R : Subgroup X} (hQC : Q ≤ C) (hQ : IsPGroup 2 Q)
     (hR : ABGLocalTools.IsSylowOf 2 R C) : ∃ c ∈ C, ∀ q ∈ Q, c * q * c⁻¹ ∈ R := by
-  obtain ⟨R', hR', hQR'⟩ := exists_isSylowOf_ge hQC hQ
+  obtain ⟨R', hR', hQR'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hQC hQ
   obtain ⟨w, hw, hwR⟩ := exists_conj_of_isSylowOf hR' hR
   refine ⟨w⁻¹, C.inv_mem hw, fun q hq => ?_⟩
-  rw [← hwR, mem_conjugate_iff]
+  rw [← hwR, Bender.mem_conjugate_iff_mul_inv]
   have := hQR' hq
   simpa [mul_assoc] using this
 

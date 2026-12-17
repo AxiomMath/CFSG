@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOrthogonalAbeliani
 public import CFSG.LocalAnalysis.ComponentInitial.LinearOrthogonalBasis
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public noncomputable section
 
@@ -14,14 +15,6 @@ open scoped commutatorElement
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
   {Q : QuadraticForm K V}
-
-theorem reflect_comm_of_polar_eq_zero {u v : V} (huv : polar Q u v = 0) :
-    reflect Q u * reflect Q v = reflect Q v * reflect Q u := by
-  have h := reflect_conj (reflect_mem_orthogonalGroup Q u) v
-  rw [reflect_apply_of_polar_eq_zero huv, reflect_inv] at h
-  calc reflect Q u * reflect Q v = reflect Q u * reflect Q v * reflect Q u * reflect Q u := by
-        rw [mul_assoc _ (reflect Q u), reflect_mul_self, mul_one]
-    _ = reflect Q v * reflect Q u := by rw [h]
 
 theorem reflect_mul_reflect_mem (h2 : (2 : K) ≠ 0) {u v : V} (hu : Q u ≠ 0) (hv : Q v ≠ 0)
     (hsq : IsSquare (Q u * Q v)) :
@@ -39,7 +32,7 @@ theorem reflect_mul_reflect_mem (h2 : (2 : K) ≠ 0) {u v : V} (hu : Q u ≠ 0) 
     LocalAnalysis.ComponentInitial.exists_mem_orthogonalGroup_apply_eq h2 hv' (by rwa [← hv'])
   have hconj : g * reflect Q u * g⁻¹ = reflect Q v := by
     rw [reflect_conj hg, hgu,
-      LocalAnalysis.ComponentInitial.reflect_smul_of_ne_zero (div_ne_zero hc0 hv)]
+      LieType.Universal.Spin.reflect_smul_of_ne_zero (div_ne_zero hc0 hv)]
   have hcomm : reflect Q u * reflect Q v = ⁅reflect Q u, g⁆ := by
     rw [commutatorElement_def, ← hconj, reflect_inv]
     group
@@ -106,7 +99,7 @@ theorem mem_span_norm (hK : ringChar K ≠ 2) {M : Submodule K V}
     rw [polar_self_eq, h0, mul_zero]
   have hQ0 : Q (eb j0 : V) = c := hQa j0 (by simp [j0]; omega)
   have hQ1 : Q (eb j1 : V) = c := hQa j1 (by simp [j1]; omega)
-  obtain ⟨x, y, hxy⟩ := LocalAnalysis.ComponentInitial.exists_mul_sq_add_mul_sq_eq
+  obtain ⟨x, y, hxy⟩ := exists_mul_sq_add_mul_sq_eq
     (by rw [← Nat.card_eq_fintype_card]; exact Nat.odd_iff.mp hodd) hc hc (c - Q (eb jl : V))
   set w : V := x • (eb j0 : V) + y • (eb j1 : V) + (eb jl : V)
   have h01 : polar Q (eb j0 : V) (eb j1 : V) = 0 := heo (show j0 ≠ j1 by simp [j0, j1, Fin.ext_iff])
@@ -214,7 +207,7 @@ theorem eq_one_of_normalizer (hK : ringChar K ≠ 2) {M F : Submodule K V} (hMF 
   have hQe₂0 : Q e₂ ≠ 0 := by rw [hQe₂]; exact one_ne_zero
   set t : V ≃ₗ[K] V := reflect Q e₁ * reflect Q e₂
   have hc12 : reflect Q e₁ * reflect Q e₂ = reflect Q e₂ * reflect Q e₁ :=
-    reflect_comm_of_polar_eq_zero h01
+    GSThmB.Cent516.reflect_comm' h01
   have htΩ := reflect_mul_reflect_mem h2 hQe₁0 hQe₂0 ⟨1, by simp [hQe₁, hQe₂]⟩
   have htt : t * t = 1 := by
     change reflect Q e₁ * reflect Q e₂ * (reflect Q e₁ * reflect Q e₂) = 1
@@ -306,10 +299,10 @@ theorem eq_one_of_normalizer (hK : ringChar K ≠ 2) {M F : Submodule K V} (hMF 
     have hp2 : polar Q (u - y) e₂ = 0 := by
       rw [polar_sub_left, hu₂, polar_comm, h12, sub_zero]
     have hst : s * t = t * s := by
-      have ha1 := reflect_comm_of_polar_eq_zero hp1
-      have ha2 := reflect_comm_of_polar_eq_zero hp2
-      have hb1 := reflect_comm_of_polar_eq_zero hz₁
-      have hb2 := reflect_comm_of_polar_eq_zero hz₂
+      have ha1 := GSThmB.Cent516.reflect_comm' hp1
+      have ha2 := GSThmB.Cent516.reflect_comm' hp2
+      have hb1 := GSThmB.Cent516.reflect_comm' hz₁
+      have hb2 := GSThmB.Cent516.reflect_comm' hz₂
       change reflect Q (u - y) * reflect Q z * (reflect Q e₁ * reflect Q e₂) =
         reflect Q e₁ * reflect Q e₂ * (reflect Q (u - y) * reflect Q z)
       calc reflect Q (u - y) * reflect Q z * (reflect Q e₁ * reflect Q e₂) =
@@ -345,9 +338,9 @@ theorem eq_one_of_normalizer (hK : ringChar K ≠ 2) {M F : Submodule K V} (hMF 
       rw [Submodule.span_le]
       intro u hu
       rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply,
-        LinearEquiv.coe_coe, hfixM u hu g hg, sub_self]
+        LinearEquiv.coe_toLinearMap, hfixM u hu g hg, sub_self]
     have := hle hspan
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
       sub_eq_zero] at this
     exact this
   refine LinearEquiv.ext fun v => ?_

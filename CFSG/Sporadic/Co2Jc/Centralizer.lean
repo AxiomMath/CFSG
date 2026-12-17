@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Co2Smith.QNormal
 public import CFSG.Sporadic.Co2Schreier.OddCore
 public import CFSG.Sporadic.Co2Schreier.FullAut
 public import CFSG.Monster.GMS.Transport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -90,6 +91,6 @@ theorem exists_eq_conj_Cz
     (α : MulAut ↥(Subgroup.centralizer ({z0} : Set K))) :
     ∃ g, α = MulAut.conj g := by
   obtain ⟨c, hc⟩ := exists_conj_permEquiv_z0_zP
-  exact forall_inner_of_mulEquiv (czEquivLocC c hc) locC_perfect_and_inner.2 α
+  exact allInner_of_mulEquiv (czEquivLocC c hc) locC_perfect_and_inner.2 α
 
 end CFSG.Sporadic.Co2Jc

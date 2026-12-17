@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.RightNearField.Linear
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixI.proposition_2
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection2.EndFieldRep
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Maschke
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -676,7 +677,7 @@ private theorem finiteField_orderTwo_aut_coordinates
     rw [h, orderOf_one] at hτ_order
     omega
   let τAlg : K ≃ₐ[ZMod p] K :=
-    AlgEquiv.ofRingEquiv (f := τ) (fun r => by
+    AlgEquiv.ofCommutes (e := τ) (fun r => by
       simpa [Algebra.smul_def] using
         (ZMod.map_smul τ.toAddMonoidHom r (1 : K)))
   have hτAlg_order : orderOf τAlg = 2 := by
@@ -696,7 +697,7 @@ private theorem finiteField_orderTwo_aut_coordinates
     rw [IntermediateField.finrank_fixedField_eq_card,
       Nat.card_zpowers, hτAlg_order]
   let τL : K ≃ₐ[L] K :=
-    AlgEquiv.ofRingEquiv (f := τ) (fun z => by
+    AlgEquiv.ofCommutes (e := τ) (fun z => by
       have hz := z.2
       change (z : K) ∈ IntermediateField.fixedField H at hz
       rw [IntermediateField.mem_fixedField_iff] at hz

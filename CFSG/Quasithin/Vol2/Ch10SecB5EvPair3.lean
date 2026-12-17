@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB5EvPairQ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -15,7 +18,7 @@ omit [Finite G] in
 theorem mem_of_mul_of_orderOf_three {x o : G} (hx : x ∈ X)
     (ho : o ∈ Subgroup.normalizer (X : Set G)) {j : ℕ} (hoj : o ^ 2 ^ j = 1)
     (h3 : orderOf (x * o) = 3) : x * o ∈ X := by
-  obtain ⟨x', hx', hpow⟩ := A4.exists_pow_mul_eq hx ho (2 ^ j)
+  obtain ⟨x', hx', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hx ho (2 ^ j)
   rw [hoj, mul_one] at hpow
   have hcop : Nat.Coprime (2 ^ j) (orderOf (x * o)) := by
     rw [h3]
@@ -40,7 +43,7 @@ theorem card_map_P (hker : φ.ker = (pCoreOf 2 Kc).subgroupOf Kc) (hPK : P3 ≤ 
     refine (injective_iff_map_eq_one ρ).mpr fun p hp => ?_
     have hk : ((p : ↥Kc)) ∈ φ.ker := hp
     rw [hker, Subgroup.mem_subgroupOf] at hk
-    have h1 := eq_one_of_pow_three_of_isPGroup
+    have h1 := eq_one_of_pow_three
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Kc) hk (hP33 _ p.2)
     exact Subtype.ext (Subtype.ext h1)
   rw [show (P3.subgroupOf Kc).map φ = ρ.range by

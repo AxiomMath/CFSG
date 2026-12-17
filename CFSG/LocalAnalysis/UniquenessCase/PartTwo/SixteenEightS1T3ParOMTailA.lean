@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParOMDef
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParOMTailAA
 public import CFSG.LargeExtraspecial.DWFldOrth
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_3
 
 public section
 
@@ -82,11 +86,6 @@ private theorem s16t3_prod_ite_pow (s m : ℕ) (hm : m ≤ s) :
     omega
   rw [Finset.prod_congr rfl h1, Finset.prod_const_one, mul_one]
 
-theorem s16t3_gl_card_two {K : Type} [Field K] [Fintype K] (hK : Fintype.card K = 2) :
-    Nat.card (Matrix.GeneralLinearGroup (Fin 2) K) = 6 := by
-  rw [Matrix.card_GL_field, Fin.prod_univ_two, hK]
-  norm_num
-
 theorem s16t3_gl_card_one {K : Type} [Field K] [Fintype K] (hK : Fintype.card K = 2) :
     Nat.card (Matrix.GeneralLinearGroup (Fin 1) K) = 1 := by
   rw [Matrix.card_GL_field, Fin.prod_univ_one, hK]
@@ -110,23 +109,6 @@ theorem s16t3_minus_cuts_prod_gl {K : Type} [Field K] [Fintype K] (hK : Fintype.
       exact s16t3_gl_card_one hK
   rw [Finset.prod_congr rfl (fun l _ => hcongr l)]
   exact s16t3_prod_ite_pow ((r + 1) / 2) (r / 2) (by omega)
-
-theorem s16t3_resLevi_card {K : Type} [Field K] [Fintype K] (hK : Fintype.card K = 2) :
-    Nat.card (((Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K)) ≃ₗ[K]
-      ((Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K))) = 6 := by
-  rw [show Nat.card (((Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K)) ≃ₗ[K]
-        ((Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K))) =
-      Nat.card ((Fin 2 → K) ≃ₗ[K] (Fin 2 → K)) from
-    Nat.card_congr (LinearEquiv.autCongr (LinearEquiv.uniqueProd (R := K)
-      (M := Fin 2 → K) (M₂ := Fin 0 ⊕ Fin 0 → K))).toEquiv,
-    show Nat.card ((Fin 2 → K) ≃ₗ[K] (Fin 2 → K)) =
-      Nat.card (LinearMap.GeneralLinearGroup K (Fin 2 → K)) from
-    Nat.card_congr
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv K (Fin 2 → K)).symm.toEquiv,
-    show Nat.card (LinearMap.GeneralLinearGroup K (Fin 2 → K)) =
-      Nat.card (Matrix.GeneralLinearGroup (Fin 2) K) from
-    Nat.card_congr (Matrix.GeneralLinearGroup.toLin (n := Fin 2) (R := K)).toEquiv.symm,
-    s16t3_gl_card_two hK]
 
 theorem s16t3_orthLeviGroup_card_dvd_six {K : Type} [Field K] [Fintype K]
     (hK : Fintype.card K = 2) {r : ℕ} (hr : 1 ≤ r) (j : Fin ((r + 1) / 2) ⊕ Unit) :
@@ -195,16 +177,6 @@ theorem s16t3_orthLeviGroup_prod {K : Type} [Field K] [Fintype K] (hK : Fintype.
     rw [s16t3_minus_cuts_last r, Nat.sub_self, s16t3_resLevi_card hK]
   rw [h1, h2]
   exact (pow_succ 6 (r / 2)).symm
-
-private theorem s16t3_card_subgroup_pi {ι : Type*} [Fintype ι] {A : ι → Type*}
-    [∀ i, Group (A i)] (H : ∀ i, Subgroup (A i)) :
-    Nat.card ↥(Subgroup.pi Set.univ H) = ∏ i, Nat.card ↥(H i) := by
-  calc Nat.card ↥(Subgroup.pi Set.univ H)
-      = Nat.card {f : ∀ i, A i // ∀ i, f i ∈ H i} :=
-        Nat.card_congr (Equiv.subtypeEquivRight (fun f => by rw [Subgroup.mem_pi]; simp))
-    _ = Nat.card (Π i, ↥(H i)) :=
-        Nat.card_congr (Equiv.subtypePiEquivPi (p := fun i z => z ∈ H i))
-    _ = ∏ i, Nat.card ↥(H i) := Nat.card_pi
 
 private noncomputable def s16t3_tauA {K : Type} [Field K] :
     (Fin 2 → K) ≃ₗ[K] (Fin 2 → K) where
@@ -334,7 +306,7 @@ theorem s16t3_orthLeviBlock_prod {K : Type} [Field K] [Fintype K] (hK : Fintype.
     {r : ℕ} (hr : 1 ≤ r) :
     Nat.card ↥(Subgroup.pi Set.univ (orthLeviBlock K r (s16t3MinusCuts r) 1 1)) =
       6 ^ (r / 2) * 3 := by
-  rw [s16t3_card_subgroup_pi, Fintype.prod_sum_type]
+  rw [card_subgroup_pi, Fintype.prod_sum_type]
   have h1 : (∏ a : Fin ((r + 1) / 2),
       Nat.card ↥(orthLeviBlock K r (s16t3MinusCuts r) 1 1 (.inl a))) = 6 ^ (r / 2) := by
     rw [Finset.prod_congr rfl (fun a _ => s16t3_orthLeviBlock_card_inl hK hr a)]
@@ -347,26 +319,6 @@ theorem s16t3_orthLeviBlock_prod {K : Type} [Field K] [Fintype K] (hK : Fintype.
     exact s16t3_orthResDer_zero_card hK
   rw [h1, h2]
 
-private theorem s16t3_eq_of_dvd_two_pow_mul_three_pow {n x a : ℕ}
-    (hn : n ∣ 2 ^ x * 3 ^ a) :
-    n = 2 ^ (n.factorization 2) * 3 ^ (n.factorization 3) := by
-  have hpos : 0 < 2 ^ x * 3 ^ a := by positivity
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hpos.ne' (zero_dvd_iff.mp hn)
-  have hsupp : n.factorization.support ⊆ {2, 3} := by
-    intro q hq
-    rw [Nat.support_factorization, Nat.mem_primeFactors] at hq
-    obtain ⟨hqprime, hqdvd, -⟩ := hq
-    rcases (Nat.Prime.dvd_mul hqprime).1 (hqdvd.trans hn) with h | h
-    · exact Finset.mem_insert.2 (Or.inl ((Nat.prime_dvd_prime_iff_eq hqprime
-        Nat.prime_two).1 (hqprime.dvd_of_dvd_pow h)))
-    · exact Finset.mem_insert.2 (Or.inr (Finset.mem_singleton.2
-        ((Nat.prime_dvd_prime_iff_eq hqprime Nat.prime_three).1 (hqprime.dvd_of_dvd_pow h))))
-  conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn0]
-  rw [Finsupp.prod_of_support_subset _ hsupp _ fun _ _ => pow_zero _,
-    Finset.prod_pair (by norm_num : (2 : ℕ) ≠ 3)]
-
 theorem s16t3_card_eq_two_pow_mul_three_pow {n c : ℕ}
     (hlo : 2 ^ c * 3 ^ (c + 1) ∣ n) (hhi : n ∣ 2 ^ (c + 1) * 3 ^ (c + 1)) :
     ∃ x : ℕ, n = 2 ^ x * 3 ^ (c + 1) := by
@@ -378,7 +330,7 @@ theorem s16t3_card_eq_two_pow_mul_three_pow {n c : ℕ}
     have h1 : (2 ^ (c + 1)).factorization 3 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (fun h => absurd
         (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h) (by norm_num))
-    rw [Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply, h1,
+    rw [Nat.factorization_mul (by positivity) (by positivity), add_apply, h1,
       Nat.factorization_pow_self Nat.prime_three, zero_add]
   have hle3 : n.factorization 3 ≤ c + 1 := by
     have h : 3 ^ (n.factorization 3) ∣ 2 ^ (c + 1) * 3 ^ (c + 1) :=
@@ -395,16 +347,5 @@ theorem s16t3_card_eq_two_pow_mul_three_pow {n c : ℕ}
   have hfac3 : n.factorization 3 = c + 1 := le_antisymm hle3 hge3
   calc n = 2 ^ (n.factorization 2) * 3 ^ (n.factorization 3) := hmain
     _ = 2 ^ (n.factorization 2) * 3 ^ (c + 1) := by rw [hfac3]
-
-theorem s16t3_pow_three_of_pow_six {G : Type*} [Group G] (h6 : ∀ g : G, g ^ 6 = 1) :
-    ∀ g : G, ∀ k : ℕ, g ^ 3 ^ k = 1 → g ^ 3 = 1 := by
-  intro g k hk
-  have hdk : orderOf g ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hd6 : orderOf g ∣ 6 := orderOf_dvd_of_pow_eq_one (h6 g)
-  have hcop : Nat.Coprime (orderOf g) 2 := by
-    have h32 : Nat.Coprime (3 : ℕ) 2 := by decide
-    exact (h32.pow_left k).coprime_dvd_left hdk
-  have hd3 : orderOf g ∣ 3 := hcop.dvd_of_dvd_mul_left (by simpa using hd6)
-  rwa [← orderOf_dvd_iff_pow_eq_one]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

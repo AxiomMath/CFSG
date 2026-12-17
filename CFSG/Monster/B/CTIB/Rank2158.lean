@@ -40,24 +40,17 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -65,7 +58,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -74,22 +66,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3124
@@ -116,6 +99,8 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import CFSG.Monster.B.CTIB.Rep4371Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -152,14 +137,6 @@ theorem cS_inv : cS⁻¹ = cS := by
   apply Subtype.ext
   show cQ⁻¹ = cQ
   exact inv_eq_of_mul_eq_one_left cQ_mul_self
-
-private theorem isConj_map_iff {G H : Type*} [Group G] [Group H] (f : G ≃* H) {a b : G} :
-    IsConj (f a) (f b) ↔ IsConj a b := by
-  constructor
-  · intro h
-    have h' := f.symm.toMonoidHom.map_isConj h
-    simpa using h'
-  · exact f.toMonoidHom.map_isConj
 
 theorem isConj_clabelS_mul_of_adj
     {v a : CVert} (h : cgraph.Adj v a) :
@@ -240,12 +217,6 @@ theorem exists_witness_pair
     obtain ⟨-, h0, h5, -⟩ := rank_four
     omega
 
-theorem centralizer_equiv_of_isConj {G : Type*} [Group G] {s t : G} (h : IsConj s t) :
-    Nonempty (Subgroup.centralizer {s} ≃* Subgroup.centralizer {t}) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have e1 : (MulAut.conj c) s = t := by rw [MulAut.conj_apply, hc]
-  exact ⟨(centralizerEquiv (MulAut.conj c) s).trans (MulEquiv.subgroupCongr (by rw [e1]))⟩
-
 theorem unique_component_of_mulEquiv {G H : Type*} [Group G] [Group H] (Ψ : G ≃* H)
     {F : Subgroup H} (hF : CFSG.IsComponent F)
     (hU : ∀ K : Subgroup H, CFSG.IsComponent K → K = F) :
@@ -255,7 +226,7 @@ theorem unique_component_of_mulEquiv {G H : Type*} [Group G] [Group H] (Ψ : G �
   refine ⟨CFSG.LocalCores.isComponent_map_mulEquiv Ψ.symm hF, fun K hK => ?_,
     ⟨(F.equivMapOfInjective Ψ.symm.toMonoidHom Ψ.symm.injective).symm⟩⟩
   have h := hU _ (CFSG.LocalCores.isComponent_map_mulEquiv Ψ hK)
-  rw [← h, CFSG.LocalCores.map_map_symm]
+  rw [← h, LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv]
 
 theorem f4_component_of_mulEquiv {G H : Type*} [Group G] [Group H] (Ψ : G ≃* H)
     (hH : ∃ F : Subgroup H, CFSG.IsComponent F ∧
@@ -305,7 +276,7 @@ theorem native_rank_2158_distance_three_product_of
         IsSimpleGroup K ∧ Nonempty (K ≃* adjointGroup Tag.F4 (ZMod 2)) ∧
         Nat.card K = 3311126603366400 ∧ 17 ∣ Nat.card K := by
     intro s hs hr
-    obtain ⟨Ψ₁⟩ := centralizer_equiv_of_isConj
+    obtain ⟨Ψ₁⟩ := nonempty_centralizer_mulEquiv_of_isConj
       ((isConj_rs5_of_rank hs hr).trans isConj_rs6_mul_e2158.symm)
     have Ψ₂ : Subgroup.centralizer {rs 6 * e2158} ≃*
         Subgroup.centralizer {clabelS v * clabelS u} :=

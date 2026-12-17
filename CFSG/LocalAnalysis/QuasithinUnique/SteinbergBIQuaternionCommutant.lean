@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SLTwoInvolution
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -171,7 +172,7 @@ theorem exists_quaternion_pair_mem_sylow [Finite K] (hK : ringChar K ≠ 2)
     ∃ x ∈ P, ∃ y ∈ P, IsQuaternionPair x y := by
   obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares hK (-1)
   obtain ⟨x, y, -, -, hx, hy, hxy⟩ := sl2_exists_anticommuting_pair hab
-  have hz := sl2_neg_one_ne_one hK (k := K)
+  have hz := Quasithin.H13.KGInspOdd.neg_one_ne_one hK (F := K)
   obtain ⟨H, hxH, hyH, ⟨e⟩⟩ := exists_quaternion_subgroup_of_anticommuting hz
     ((sl2_sq_eq_one_iff hK _).2 (Or.inr rfl)) hx hy hxy
   have hH : IsPGroup 2 H := by

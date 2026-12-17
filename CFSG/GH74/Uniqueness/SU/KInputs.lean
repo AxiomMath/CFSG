@@ -121,3 +121,19 @@ open Subgroup CFSG.Assembly.LowTwoRank CFSG.Blueprint
             (CFSG.BenderSuzuki.IsBenderGroup ↥K₁ ∨ IsCyclic ↥(center ↥(T : Subgroup H))))
 
 end CFSG.GH74.Uniqueness.SU.K
+
+end
+
+namespace CFSG.GH74.Uniqueness.SU.SU10
+open Subgroup
+
+public theorem isTwoAlt_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n : ℕ}
+    (h : K.IsTwoAlt X n) : K.IsTwoAlt Y n := by
+  obtain ⟨hq, hfin, hc, ⟨f⟩⟩ := h
+  have hcen : (center X).map e.toMonoidHom = center Y := Subgroup.map_center_eq e
+  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, Finite.of_equiv X e.toEquiv, ?_, ?_⟩
+  · rw [← hcen, Subgroup.card_map_of_injective e.injective]
+    exact hc
+  · exact ⟨(QuotientGroup.congr _ _ e hcen).symm.trans f⟩
+
+end CFSG.GH74.Uniqueness.SU.SU10

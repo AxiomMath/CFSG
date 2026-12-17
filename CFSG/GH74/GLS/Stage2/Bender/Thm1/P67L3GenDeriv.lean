@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67L3Gen
+import CFSG.Init.Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -34,9 +36,6 @@ theorem conjAut_diagGLK_proj_diag (d : Fin 3 → K) (hd : ∀ k, d k ≠ 0)
   funext l
   exact mul_comm _ _
 
-theorem exists_third (i j : Fin 3) (hij : i ≠ j) : ∃ k : Fin 3, i ≠ k ∧ j ≠ k := by
-  revert i j; decide
-
 theorem rootElt_mem_derived {B : GL (Fin 3) K} {w : MulAut (projectiveSL 3 K)}
     (hw : ∃ (x : GL (Fin 3) K) (d : Fin 3 → K), w = conjAut 3 K x ∧
       (x : Matrix (Fin 3) (Fin 3) K) * (B : Matrix (Fin 3) (Fin 3) K) =
@@ -44,7 +43,7 @@ theorem rootElt_mem_derived {B : GL (Fin 3) K} {w : MulAut (projectiveSL 3 K)}
     {i j : Fin 3} (hij : i ≠ j) (hfix : ∀ t, w (rootElt B hij t) = rootElt B hij t)
     {g : K} (hg0 : g ≠ 0) (hg1 : g ≠ 1) (t : K) :
     rootElt B hij t ∈ ⁅fixSub w, fixSub w⁆ := by
-  obtain ⟨k, hik, hjk⟩ := exists_third i j hij
+  obtain ⟨k, hik, hjk⟩ := u3f_exists_third i j hij
   set S : SpecialLinearGroup (Fin 3) K := SpecialLinearGroup.diag2n hik g hg0 with hSdef
   set dd : Fin 3 → K := fun l => if l = i then g else if l = k then g⁻¹ else 1 with hddef
   have hSd : (S : Matrix (Fin 3) (Fin 3) K) = Matrix.diagonal dd := SpecialLinearGroup.diag2n_coe hik g hg0
@@ -126,7 +125,7 @@ theorem false_of_toral_deriv {r : ℕ} {V Z : Subgroup (MulAut (projectiveSL 3 K
       calc (1 : K) + 1 = -1 + 1 := by rw [h]
         _ = 0 := by simp
     rwa [one_add_one_eq_two] at h'
-  exact false_of_generation_deriv isSimpleGroup_projectiveSL_three exists_noncomm_projectiveSL_three h2 h3
+  exact false_of_generation_deriv Generic.BProg.B3.LocBalL3Lin.simple_proj exists_noncomm_projectiveSL_three h2 h3
     (generation_of_toral_deriv hr.one_lt hVc hVe' B hV hg0 hg1)
 
 end Main

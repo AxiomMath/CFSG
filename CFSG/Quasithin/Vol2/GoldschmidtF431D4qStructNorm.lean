@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.LieType.Multipliers.U62Sylow
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Recognition.F4Moufang
 public import CFSG.Quasithin.Recognition.F4Thirtyone
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Main
@@ -31,12 +30,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -48,9 +44,9 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -92,19 +88,6 @@ section Normalize
 
 variable {D : Type} [Group D] {G : Type} [Group G] {M1 M2 : Subgroup G}
 
-theorem map_conj_conj_inv {H : Type} [Group H] (U : Subgroup H) (c : H) :
-    (U.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj c⁻¹).toMonoidHom.comp (MulAut.conj c).toMonoidHom = MonoidHom.id H := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [this, Subgroup.map_id]
-
-theorem map_refl_eq {H : Type} [Group H] (X : Subgroup H) :
-    X.map (MulEquiv.refl H).toMonoidHom = X := by
-  ext x
-  simp
-
 theorem exists_normalized {f : ℕ} (hD : ChevalleyExceptionalModel D .trialityD4 2 f)
     (E : LieExt D M1 M2) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K), Nat.card K = (2 ^ f) ^ 3 ∧
@@ -123,7 +106,7 @@ theorem exists_normalized {f : ℕ} (hD : ChevalleyExceptionalModel D .trialityD
     E1.congrOfLocIso (MulAut.conj c⁻¹) E1.Mbar (E1.Mbar_eq_map_conj c⁻¹)
   refine ⟨E2, ⟨?_, ?_⟩, ⟨L1.trans L2⟩⟩
   · show E1.TD.map (MulAut.conj c⁻¹).toMonoidHom = _
-    rw [hTD, map_conj_conj_inv]
+    rw [hTD, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   · show (E1.P1.map (MulAut.conj c⁻¹).toMonoidHom = _ ∧
         E1.P2.map (MulAut.conj c⁻¹).toMonoidHom = _) ∨
       (E1.P1.map (MulAut.conj c⁻¹).toMonoidHom = _ ∧
@@ -131,11 +114,11 @@ theorem exists_normalized {f : ℕ} (hD : ChevalleyExceptionalModel D .trialityD
     rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [map_refl_eq] at h1 h2
       left
-      rw [h1, h2, map_conj_conj_inv, map_conj_conj_inv]
+      rw [h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
     · rw [map_refl_eq] at h1 h2
       right
-      rw [h1, h2, map_conj_conj_inv, map_conj_conj_inv]
+      rw [h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
 
 end Normalize

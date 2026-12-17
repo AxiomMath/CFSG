@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem le_coreActionKernel_of_le_centralizer_of_ne_one (hρ : IsPermAction θ �
     · have hyo : (y : X) ∈ oddGen L := by rw [oddGen_eq_of_perfect hperf]; exact hy
       exact mem_alternatingGroup_of_mem_oddGen (ρ := ρ) hLN hyo y.2
   have hcardL := card_eq_of_alt (by omega) θL
-  have hk₁ := card_eq_card_map_mul_card_inf_ker' ρ (L.subgroupOf (normalizer (M : Set X)))
+  have hk₁ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ (L.subgroupOf (normalizer (M : Set X)))
   have hLs' : Nat.card (L.subgroupOf (normalizer (M : Set X))) = Nat.card L :=
     Nat.card_congr (subgroupOfEquivOfLe hLN).toEquiv
   have hinf : Nat.card (L.subgroupOf (normalizer (M : Set X)) ⊓ ρ.ker : Subgroup _) ≤
@@ -81,7 +82,7 @@ theorem le_coreActionKernel_of_le_centralizer_of_ne_one (hρ : IsPermAction θ �
 
 theorem eq_of_isPComponent_of_four (hρ : IsPermAction θ ρ) [Finite X] (hm : 9 ≤ m) {x : X}
     (hxN : x ∈ normalizer (M : Set X)) (hx2 : x * x = 1)
-    (hx4 : (ρ ⟨x, hxN⟩).support.card = 4)
+    (hx4 : (ρ ⟨x, hxN⟩).supportFinset.card = 4)
     (hCN : centralizer ({x} : Set X) ≤ normalizer (M : Set X)) {N P : Subgroup X}
     (hN : N ≤ centralizer ({x} : Set X))
     (hNpc : IsPComponent 2 (N.subgroupOf (centralizer ({x} : Set X))))
@@ -98,8 +99,8 @@ theorem eq_of_isPComponent_of_four (hρ : IsPermAction θ ρ) [Finite X] (hm : 9
     rw [hσdef, ← map_mul]
     convert map_one ρ
     exact Subtype.ext hx2
-  have hσc : σ.support.card ≤ m := by
-    have := Finset.card_le_univ σ.support
+  have hσc : σ.supportFinset.card ≤ m := by
+    have := Finset.card_le_univ σ.supportFinset
     rwa [Fintype.card_fin] at this
   set OY := (pPrimeCore 2 ↥Y).map Y.subtype with hOYdef
   have hOYY : OY ≤ Y := map_subtype_le _
@@ -170,27 +171,27 @@ theorem eq_of_isPComponent_of_four (hρ : IsPermAction θ ρ) [Finite X] (hm : 9
       hOY1 (p * z * p⁻¹ * z⁻¹) ⟨_, h1, rfl⟩
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h4
     exact h4
-  have hPfix : ∀ p (hp : p ∈ P), ∀ v ∉ σ.support, ρ ⟨p, hCN (hP hp)⟩ v = v := by
+  have hPfix : ∀ p (hp : p ∈ P), ∀ v ∉ σ.supportFinset, ρ ⟨p, hCN (hP hp)⟩ v = v := by
     intro p hp v hv
     refine apply_eq_of_commute_fixAlt (by omega) (fun b hb => ?_) hv
     obtain ⟨z, hz, hzb⟩ := hNsurj b hb
     rw [← hzb]
     exact hPN p hp z hz
   have hPN' : P ≤ normalizer (M : Set X) := hP.trans hCN
-  have hPperf : ⁅P, P⁆ = P := UnbalancedCorr.commutator_eq_of_isPComponent hP hPpc
+  have hPperf : ⁅P, P⁆ = P := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hP hPpc
   have hP'perf : ⁅P.subgroupOf (normalizer (M : Set X)), P.subgroupOf (normalizer (M : Set X))⁆ =
       P.subgroupOf (normalizer (M : Set X)) := by
     apply Subgroup.map_injective (normalizer (M : Set X)).subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hPN', hPperf]
   set Pρ := (P.subgroupOf (normalizer (M : Set X))).map ρ with hPρdef
   have hPρperf : ⁅Pρ, Pρ⁆ = Pρ := by rw [hPρdef, ← Subgroup.map_commutator, hP'perf]
-  have hPρle : Pρ ≤ (Perm.ofSubtype : Perm (Subtype (· ∈ σ.support)) →* Perm (Fin m)).range := by
+  have hPρle : Pρ ≤ (Perm.ofSubtype : Perm (Subtype (· ∈ σ.supportFinset)) →* Perm (Fin m)).range := by
     rintro _ ⟨w, hw, rfl⟩
     rw [Perm.mem_range_ofSubtype_iff]
     intro v hv
     by_contra hvσ
-    exact (Perm.mem_support.mp hv) (hPfix w hw v hvσ)
-  have : Group.IsSolvable (Perm (Subtype (· ∈ σ.support))) := Equiv.Perm.isSolvable
+    exact (Perm.mem_supportFinset_iff.mp hv) (hPfix w hw v hvσ)
+  have : Group.IsSolvable (Perm (Subtype (· ∈ σ.supportFinset))) := Equiv.Perm.isSolvable
     (le_of_eq (by rw [Nat.card_eq_fintype_card, Fintype.card_coe, hx4]))
   have hbotP := eq_bot_of_perfect_of_le_range _ hPρperf hPρle
   apply hPK

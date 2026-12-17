@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.Gen
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.Reduce
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -10,24 +11,6 @@ namespace GL83.I243
 open CFSG CFSG.Open CFSG.PreuniquenessRankFour.Helpers Subgroup
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem eq_top_of_sup_center_eq_top {Q : Type*} [Group Q] (hperf : commutator Q = ⊤)
-    {N : Subgroup Q} (h : N ⊔ Subgroup.center Q = ⊤) : N = ⊤ := by
-  have hN : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    have hg : g ∈ N ⊔ Subgroup.center Q := h ▸ Subgroup.mem_top g
-    obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hg
-    have hcc := Subgroup.mem_center_iff.mp hc
-    have : a * c * n * (a * c)⁻¹ = a * n * a⁻¹ := by
-      rw [mul_inv_rev, mul_assoc, mul_assoc, ← mul_assoc c n, ← hcc n]
-      group
-    rw [this]
-    exact N.mul_mem (N.mul_mem ha hn) (N.inv_mem ha)
-  have hder : commutator Q ≤ N :=
-    Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (N := N)
-      (H := Subgroup.center Q) h
-  rw [hperf] at hder
-  exact top_unique hder
 
 theorem le_core_of_closure
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K B : Subgroup X} {z : X}
@@ -70,7 +53,7 @@ theorem le_core_of_closure
     rw [← hgen]
     exact Subgroup.closure_le _ |>.mpr hS
   have htop : N ⊔ Subgroup.center K = ⊤ := top_unique hle
-  have hNtop : N = ⊤ := eq_top_of_sup_center_eq_top hperf htop
+  have hNtop : N = ⊤ := CFSG.eq_top_of_sup_center hperf htop
   intro x hx
   have : (⟨x, hx⟩ : K) ∈ N := hNtop ▸ Subgroup.mem_top _
   rw [hN, Subgroup.mem_subgroupOf] at this

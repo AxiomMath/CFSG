@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.Q1327C.P5Arith
 public import CFSG.RankThree.PartOne.N143.SectionGroup
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.RankThree.PartOne.Q1327C
 
 open CFSG CFSG.Assembly.LowTwoRank CFSG.RankThree.LocalRank CFSG.RankThree.PartOne
 open scoped commutatorElement
-
-theorem center_eq_bot_of_not_prime {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (h : ¬ (Nat.card Q).Prime) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h0 | h0
-  · exact h0
-  · exfalso
-    have hcomm : ∀ a b : Q, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top b) a
-    let _ : CommGroup Q := { ‹Group Q› with mul_comm := hcomm }
-    exact h (IsSimpleGroup.prime_card (α := Q))
 
 theorem thirteen_dvd_of_section {G : Type} [Group G] [Finite G] {X N : Subgroup G} (hNX : N ≤ X)
     {f : ℕ} (hf : 2 ≤ f) (h5 : 5 ∣ 2 ^ f + 1)
@@ -32,7 +23,7 @@ theorem thirteen_dvd_of_section {G : Type} [Group G] [Finite G] {X N : Subgroup 
   have hsimp : IsSimpleGroup (↥N ⧸ aschbacherSolvableCore 5 ↥N) :=
     (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ 3 2 f hmod).2
   have hcen : Subgroup.center (↥N ⧸ aschbacherSolvableCore 5 ↥N) = ⊥ :=
-    center_eq_bot_of_not_prime (by rw [hQcard]; exact not_prime_ordTwistedA_two (by omega) h5)
+    center_eq_bot_of_card_not_prime (by rw [hQcard]; exact not_prime_ordTwistedA_two (by omega) h5)
   let ρ : ↥N →* (↥X ⧸ Subgroup.center ↥X) :=
     (QuotientGroup.mk' (Subgroup.center ↥X)).comp (Subgroup.inclusion hNX)
   have hker : ρ.ker ≤ aschbacherSolvableCore 5 ↥N := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsNT
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2Subgroups
+import CFSG.Mathlib.Data.Rat.BigOperators
 
 public noncomputable section
 
@@ -68,12 +69,6 @@ theorem isSquare_of_pow_eq_one {t u : ℕ} (ht : Odd t) (hu : Odd u) (hq : Nat.c
   rwa [show t ^ 2 / 2 = (t ^ 2 - 1) / 2 by omega]
 
 omit [Finite F] in
-theorem pgl2FieldAut_mk (σ : F ≃+* F) (A : GL (Fin 2) F) :
-    pgl2FieldAut F σ (Matrix.ProjGenLinGroup.mk A) =
-      Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map σ.toRingHom A) :=
-  pgl2RingEquiv_mk σ A
-
-omit [Finite F] in
 theorem smul_left_cancel_of_det {b : Matrix (Fin 2) (Fin 2) F} (hb : b.det ≠ 0) {k k' : F}
     (h : k • b = k' • b) : k = k' := by
   by_contra hne
@@ -105,7 +100,7 @@ theorem mem_pslRange_of_commute_fieldInv {p f : ℕ} (hp : p.Prime) (hp2 : p ≠
   have h1 : Matrix.ProjGenLinGroup.mk (A * Matrix.GeneralLinearGroup.map σ.toRingHom A) = 1 := by
     have := congrArg SemidirectProduct.left hx2
     simp only [SemidirectProduct.mul_left, SemidirectProduct.one_left, ← hσdef] at this
-    rw [← hA, pgl2FieldAut_mk] at this
+    rw [← hA, Quasithin.H13.pgl2FieldAut_mk614] at this
     rw [map_mul]
     exact this
   rw [Matrix.ProjGenLinGroup.mk_eq_one, Matrix.GeneralLinearGroup.center_eq_range_scalar] at h1
@@ -115,7 +110,7 @@ theorem mem_pslRange_of_commute_fieldInv {p f : ℕ} (hp : p.Prime) (hp2 : p ≠
     have := congrArg SemidirectProduct.left hg
     simp only [SemidirectProduct.mul_left, SemidirectProduct.left_inl,
       SemidirectProduct.right_inl, map_one, MulAut.one_apply, ← hσdef] at this
-    rw [← hA, pgl2FieldAut_mk] at this
+    rw [← hA, Quasithin.H13.pgl2FieldAut_mk614] at this
     rw [map_mul, map_mul]
     exact this
   obtain ⟨c, hc⟩ := Matrix.ProjGenLinGroup.mk_eq_mk_iff.mp h2

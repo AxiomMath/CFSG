@@ -34,7 +34,7 @@ theorem Ygrp_le_normalizer_V_of_facts (hEnd : FactNatPairEnd) (hDick : FactDicks
     h5three (SecD.sq_mem_frattini C.St.isPGroup_U ha)
   have hKU : LOf L V₁ ≤ Subgroup.normalizer (U : Set G) :=
     lOf_le_G₁.trans (le_normalizer_conjClosure _ _)
-  have hKV : LOf L V₁ ≤ Subgroup.normalizer (fsuV T I : Set G) := lOf_le_L.trans C.St.D.hnorm
+  have hKV : LOf L V₁ ≤ Subgroup.normalizer (fsuV T I : Set G) := SecA.lOf_le_L.trans C.St.D.hnorm
   obtain ⟨Ψ, hΨker, hΨx⟩ := hEnd G U (fsuV T I) V₁ W (LOf L V₁) (Cgrp T L I V₁)
     (GaloisField 2 n) C.alpha C.betaV C.betaU C.St.hyp.base.le_V (le_conjClosure _ _) hV₁W hWU
     hWV hWVU hUcomm hUsq hKU hKV lOf_le_G₁ hKW C.alpha_surjective C.betaV_surjective
@@ -93,7 +93,7 @@ theorem obl11_5_7SL3BigCore_of (hEnd : FactNatPairEnd) (hDick : FactDicksonGL2)
   rw [hdec] at hgN
   obtain ⟨_, ⟨a, ha, b, hb, rfl⟩, m, hm, rfl⟩ := hgN
   have haK : a ∈ LOf L V₁ := hK ▸ ha
-  have haL : a ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer (lOf_le_L haK)
+  have haL : a ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer (SecA.lOf_le_L haK)
   have hbL : b ∈ Subgroup.normalizer (L : Set G) :=
     SecA.normalizer_fsuV_le h331 h (hY ⟨hb.1.2, hb.2⟩)
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ haL hbL) hm.1

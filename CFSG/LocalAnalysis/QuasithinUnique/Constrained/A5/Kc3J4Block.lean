@@ -2,6 +2,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3CoverBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -31,12 +33,12 @@ theorem d5Plus_of_block {G : Type} [Group G] [Finite G] {L : Subgroup G} (hL : I
   obtain ⟨α, hα, hαk, β, hβ, hβk, hβe⟩ := h5
   have hinj : Function.Injective β := by
     rw [← MonoidHom.ker_eq_bot_iff, hβk, hZ, Subgroup.bot_subgroupOf]
-  refine ⟨blockU L, blockQ L, C1.blockU_le_blockQ hL, C1.blockQ_le L, C1.blockQ_isPGroup L,
+  refine ⟨blockU L, blockQ L, H13.Ch4.G2Ru.blockU_le_blockQ hL, Setup.Campbell.blockQ_le_self L, C1.blockQ_isPGroup L,
     C1.le_normalizer_blockQ L, C1.le_normalizer_blockU L, le_rfl, α, hα, ?_,
     MulEquiv.ofBijective β ⟨hinj, hβ⟩, ?_⟩
   · intro l
     rw [← MonoidHom.mem_ker, hαk]
-    exact AppC.mem_pCore_iff_mem_blockQ l
+    exact ModA5.mem_pCore_iff_mem_blockQ' l
   · intro l v w hw
     apply Subtype.ext
     funext i
@@ -45,15 +47,6 @@ theorem d5Plus_of_block {G : Type} [Group G] [Finite G] {L : Subgroup G} (hL : I
 section Transport
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_conj_mem {S Q : Subgroup G}
-    (h : ∀ s ∈ S, ∀ q ∈ Q, s * q * s⁻¹ ∈ Q) : S ≤ Subgroup.normalizer (Q : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h s hs x hx, fun hx => ?_⟩
-  have := h s⁻¹ (S.inv_mem hs) _ hx
-  simpa [mul_assoc] using this
 
 theorem d5Plus_subgroupOf {K L : Subgroup G} (hLK : L ≤ K) (h : D5Plus L) :
     D5Plus (L.subgroupOf K) := by
@@ -73,11 +66,11 @@ theorem d5Plus_subgroupOf {K L : Subgroup G} (hLK : L ≤ K) (h : D5Plus L) :
   · intro x hx
     exact Subgroup.mem_subgroupOf.2 (hQL (Subgroup.mem_subgroupOf.1 hx))
   · exact hQ2.of_equiv (Subgroup.subgroupOfEquivOfLe hQK).symm
-  · refine le_normalizer_of_conj_mem fun l hl q hq => ?_
+  · refine le_normalizer_of_conj fun l hl q hq => ?_
     rw [Subgroup.mem_subgroupOf] at hl hq ⊢
     have := (Subgroup.mem_normalizer_iff.1 (hLQ (Subgroup.mem_subgroupOf.1 hl)) (q : G)).1 hq
     simpa [hconj] using this
-  · refine le_normalizer_of_conj_mem fun l hl v hv => ?_
+  · refine le_normalizer_of_conj fun l hl v hv => ?_
     rw [Subgroup.mem_subgroupOf] at hl hv ⊢
     have := (Subgroup.mem_normalizer_iff.1 (hLV (Subgroup.mem_subgroupOf.1 hl)) (v : G)).1 hv
     simpa [hconj] using this
@@ -112,12 +105,12 @@ theorem d5Plus_map {G' : Type} [Group G'] (f : G →* G') (hf : Function.Injecti
   refine ⟨V.map f, Q.map f, Subgroup.map_mono hVQ, Subgroup.map_mono hQL,
     hQ2.of_equiv (Q.equivMapOfInjective f hf), ?_, ?_, ?_, α.comp eL.symm.toMonoidHom, ?_, ?_,
     eV.symm.trans β, ?_⟩
-  · refine le_normalizer_of_conj_mem fun l hl q hq => ?_
+  · refine le_normalizer_of_conj fun l hl q hq => ?_
     obtain ⟨l0, hl0, rfl⟩ := hl
     obtain ⟨q0, hq0, rfl⟩ := hq
     refine ⟨l0 * q0 * l0⁻¹, ?_, hconj l0 q0⟩
     exact (Subgroup.mem_normalizer_iff.1 (hLQ hl0) q0).1 hq0
-  · refine le_normalizer_of_conj_mem fun l hl v hv => ?_
+  · refine le_normalizer_of_conj fun l hl v hv => ?_
     obtain ⟨l0, hl0, rfl⟩ := hl
     obtain ⟨v0, hv0, rfl⟩ := hv
     refine ⟨l0 * v0 * l0⁻¹, ?_, hconj l0 v0⟩
@@ -333,8 +326,8 @@ theorem kc3For_of_simplePlus {P : ∀ (X : Type) [Group X], Prop}
   · exact (le_pre_img K hSN).trans (pre_mono K hSSb)
   · intro hloc
     have hsub : IsSubnormal L (L ⊔ pre K Sb) := hloc.2.1.2.2.1
-    have h1 := Kc3Gen.isSubnormal_subgroupOf (nK K) hsub
-    have h2 := Kc3Gen.isSubnormal_map (psi K) h1
+    have h1 := B15P4.isSubnormal_subgroupOf (nK K) hsub
+    have h2 := IsSubnormal.map (psi K) h1
     have h3 : IsSubnormal (img K L) (img K (L ⊔ pre K Sb)) := h2
     rw [img_sup K hLN (pre_le_nK K Sb), img_pre] at h3
     exact hnsb h3

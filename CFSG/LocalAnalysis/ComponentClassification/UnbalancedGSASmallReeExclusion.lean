@@ -5,6 +5,10 @@ public import CFSG.Walter.Ree.Model.PSL2
 public import CFSG.LocalAnalysis.ComponentInitial.SLTwoInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalDihedral
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCRankOneCenter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,15 +20,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 namespace SmallReeExclusion
 
 variable {H : Type*} [Group H]
-
-theorem eq_one_or_eq_of_mem_zpowers {x y : H} (hx : x * x = 1) (hy : y ∈ Subgroup.zpowers x) :
-    y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hx, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hx, one_zpow, one_mul, zpow_one]
 
 theorem triple_isElementaryAbelian_card [Finite H] {t x y : H} (ht : orderOf t = 2)
     (hx : orderOf x = 2) (hy : orderOf y = 2) (htx : t * x = x * t) (hty : t * y = y * t)
@@ -50,7 +45,7 @@ theorem triple_isElementaryAbelian_card [Finite H] {t x y : H} (ht : orderOf t =
   have hc : ∀ g ∈ Subgroup.zpowers t, ∀ h ∈ (Subgroup.zpowers x ⊔ Subgroup.zpowers y :
       Subgroup H), g * h = h * g := fun g hg h hh =>
     Subgroup.mem_centralizer_iff.mp (hcent hh) g hg
-  have h := RankOneCenter.card_sup_mul_card_inf_of_commute _ _ hc
+  have h := k3_card_sup_mul_card_inf _ _ hc
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, ht, hVcard] at h
   rw [h]
   norm_num
@@ -84,7 +79,7 @@ theorem dihedral_sylow_small_ree_model_exclusion {T : Type} [Group T] {p f : ℕ
     rw [ringChar.eq K 3]
     decide
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hkchar
-  obtain ⟨u, v, huv⟩ := LocalAnalysis.ComponentInitial.finite_odd_field_two_squares hkchar (-1)
+  obtain ⟨u, v, huv⟩ := finite_odd_field_two_squares hkchar (-1)
   obtain ⟨x, y, hxm, hym, hx2, hy2, hxy⟩ :=
     LocalAnalysis.ComponentInitial.sl2_exists_anticommuting_pair huv
   have hent : ∀ (g g' : SL2 K) (i j : Fin 2), g = g' →
@@ -153,7 +148,7 @@ theorem dihedral_sylow_small_ree_model_exclusion {T : Type} [Group T] {p f : ℕ
     (fun h => hy1 (congrArg Subtype.val h))
   have hyx : yΓ ∉ Subgroup.zpowers xΓ := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers (Subtype.ext (hψsq x hx2)) hmem with h | h
+    rcases mem_zpowers_involution (Subtype.ext (hψsq x hx2)) hmem with h | h
     · exact hy1 (congrArg Subtype.val h)
     · exact hxy1 (congrArg Subtype.val h).symm
   have hinf : Subgroup.zpowers tΓ ⊓ (Subgroup.zpowers xΓ ⊔ Subgroup.zpowers yΓ) = ⊥ := by

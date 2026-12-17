@@ -110,7 +110,7 @@ theorem ggF4QGeFourR3S1S3_POmegaMinus {G : Type} [Group G] [Finite G] {p : ℕ}
   obtain ⟨n, -, hnN, hn, hnc⟩ := exists_r3comm_s1s3_of_tableBPos_POmegaMinus hpp hp2
     hcfg.1.1.2.1.2.1 hcfg.1.2.2.2.1 (hcfg.1.1.2.1.1 (hDB hxD))
     hcfg.1.1.1.2.2.2.2.2.2.1.2.2.2.1.2.1
-    (GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1) hpres' hf hpos w₂ rfl rfl huL
+    (ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1) hpres' hf hpos w₂ rfl rfl huL
   exact ⟨n, hnN, hn, hnc⟩
 
 end Inputs

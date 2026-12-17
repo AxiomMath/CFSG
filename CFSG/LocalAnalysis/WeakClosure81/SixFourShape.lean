@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -14,21 +15,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_sr_eq_of_mul_self_eq_one {m : ℕ} (hm : Odd m) {z : DihedralGroup m}
-    (hz2 : z * z = 1) (hz1 : z ≠ 1) : ∃ i, z = DihedralGroup.sr i := by
-  cases z with
-  | r j =>
-    exfalso
-    apply hz1
-    have h2j : j + j = 0 := by
-      have hh : DihedralGroup.r (j + j) = DihedralGroup.r 0 := by
-        rw [DihedralGroup.r_mul_r] at hz2
-        exact hz2
-      exact DihedralGroup.r.inj hh
-    rw [(ZMod.add_self_eq_zero_iff_eq_zero hm).1 h2j]
-    exact DihedralGroup.r_zero
-  | sr j => exact ⟨j, rfl⟩
-
 theorem nat_card_le_two_of_isElemAbelian_dihedral {m : ℕ} (hm : Odd m)
     {E : Subgroup (DihedralGroup m)} (hE : IsElemAbelian 2 E) : Nat.card E ≤ 2 := by
   have : NeZero m := ⟨hm.pos.ne'⟩
@@ -37,13 +23,13 @@ theorem nat_card_le_two_of_isElemAbelian_dihedral {m : ℕ} (hm : Odd m)
   · obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hbot
     have hxmem : (x : DihedralGroup m) ∈ E := x.2
     have hx2 : (x : DihedralGroup m) * x = 1 := IsElemAbelian.mul_self_eq_one hE hxmem
-    obtain ⟨i, hxi⟩ := exists_sr_eq_of_mul_self_eq_one hm hx2 (fun h => hx1 (Subtype.ext h))
+    obtain ⟨i, hxi⟩ := exists_eq_sr hm hx2 (fun h => hx1 (Subtype.ext h))
     have hle : E ≤ Subgroup.zpowers (DihedralGroup.sr i) := by
       intro y hy
       by_cases hy1 : y = 1
       · rw [hy1]; exact Subgroup.one_mem _
       · have hy2 : y * y = 1 := IsElemAbelian.mul_self_eq_one hE hy
-        obtain ⟨j, hyj⟩ := exists_sr_eq_of_mul_self_eq_one hm hy2 hy1
+        obtain ⟨j, hyj⟩ := exists_eq_sr hm hy2 hy1
         have hcomm : DihedralGroup.sr i * DihedralGroup.sr j
             = DihedralGroup.sr j * DihedralGroup.sr i := by
           rw [← hxi, ← hyj]
@@ -98,7 +84,7 @@ theorem conjSubgroup_U_eq_of_sup_eq_of_ne {n : ℕ} {M V₀ V : Subgroup G} {g :
   have hxK' : conjSubgroup V x ⊔ K = V ⊔ K := by rw [hK_eq]; exact hxK
   have hxinvK' : conjSubgroup V x⁻¹ ⊔ K = V ⊔ K := by
     have h1 := congrArg (fun H : Subgroup G => conjSubgroup H x⁻¹) hxK'
-    rw [conjSubgroup_sup, conjSubgroup_sup, conjSubgroup_conjSubgroup, mul_inv_cancel,
+    rw [nineThree_conj_sup, nineThree_conj_sup, conjSubgroup_conjSubgroup, mul_inv_cancel,
       conjSubgroup_one,
       conjSubgroup_eq_iff_mem_normalizer.2 (hKnorm_L ((LOf V g).inv_mem hxL))] at h1
     exact h1.symm
@@ -176,7 +162,7 @@ theorem conjSubgroup_V_eq_of_sup_eq_of_ne {n : ℕ} {M V₀ V : Subgroup G} {g :
     conjSubgroup_eq_iff_mem_normalizer.2 (hKnorm_L hxL)
   have hXK : conjSubgroup V x ⊓ K = UOf M V g := by
     have hconj : conjSubgroup (V ⊓ K) x = conjSubgroup V x ⊓ K := by
-      rw [conjSubgroup_inf, hKx]
+      rw [UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, hKx]
     rw [V_inf_K_eq_U hcopy hKset, hUx] at hconj
     exact hconj.symm
   have hUB : UOf M V g ≤ Subgroup.normalizer (BOf M V g : Set G) := by
@@ -259,7 +245,7 @@ theorem conjSubgroup_V_eq_conjSubgroup_V_of_sup_eq_of_ne {n : ℕ} {M V₀ V : S
   have hxK : conjSubgroup V (w * l₀⁻¹) ⊔ (UOf M V g ⊔ BOf M V g)
       = V ⊔ (UOf M V g ⊔ BOf M V g) := by
     have h1 := congrArg (fun H : Subgroup G => conjSubgroup H l₀⁻¹) hwK'
-    rw [conjSubgroup_sup, conjSubgroup_sup,
+    rw [nineThree_conj_sup, nineThree_conj_sup,
       conjSubgroup_eq_iff_mem_normalizer.2 (hKnorm_L ((LOf V g).inv_mem hl₀L))] at h1
     rw [conjSubgroup_conjSubgroup, hgl, hK_eq] at h1
     exact h1
@@ -483,7 +469,7 @@ theorem swapHyp_of_dihedral (h : Hyp64 n M V₀ V g)
     have hmap := congrArg (Subgroup.map L.subtype) hsup
     rw [Subgroup.map_sup, Subgroup.map_sup, conjSubgroup_subgroupOf] at hmap
     have hVwL : conjSubgroup V (w : G) ≤ LOf V g :=
-      (conjSubgroup_mono (le_sup_left : V ≤ LOf V g) (w : G)).trans
+      (nineThree_conj_mono (le_sup_left : V ≤ LOf V g) (w : G)).trans
         (le_of_eq (conjSubgroup_eq_iff_mem_normalizer.2 (Subgroup.le_normalizer w.2)))
     have hVw : (((conjSubgroup V (w : G)).subgroupOf L).map L.subtype) = conjSubgroup V (w : G) :=
       Subgroup.map_subgroupOf_eq_of_le hVwL

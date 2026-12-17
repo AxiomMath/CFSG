@@ -6,6 +6,7 @@ public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 public import CFSG.Monster.SteinbergMCatalogNativeIso
 public import CFSG.LocalAnalysis.ComponentClassification.SteinbergMGmatFittingTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem not_psl2_component_Cfull
   have hxA : xhat ∈ A := hSA ⟨xbar, iotaD_xbar⟩
   have hmap : (centralizer {(⟨xhat, hxA⟩ : A)}).map A.subtype = Jhat := by
     rw [show (centralizer {(⟨xhat, hxA⟩ : A)}).map A.subtype = A ⊓ centralizer {xhat} from
-      SteinbergBQ.map_subtype_centralizer_eq _, centralizer_xhat]
+      map_subtype_centralizer_eq _, centralizer_xhat]
     exact inf_eq_right.2 (Jhat_le_Shat.trans hSA)
   have hCa : Nat.card (centralizer {(⟨xhat, hxA⟩ : A)}) = 2 ^ 41 * 161382375 := by
     rw [← Subgroup.card_subtype A (centralizer {(⟨xhat, hxA⟩ : A)}), hmap, natCard_Jhat]
@@ -85,7 +86,7 @@ theorem not_psl2_component_Gmat
     let ε : centralizer ({c * tGmat * c⁻¹} : Set Gmat) ≃* Cfull :=
       (SteinbergBQ.conjCentEquiv c tGmat).symm.trans
         (((cent tGmat).equivMapOfInjective Gmat.subtype Gmat.subtype_injective).trans
-          (MulEquiv.subgroupCongr (SteinbergBQ.map_subtype_centralizer_eq tGmat)))
+          (MulEquiv.subgroupCongr (map_subtype_centralizer_eq tGmat)))
     exact ⟨fun eB => (not_psl2_component_Cfull hp2 hf hF _
       (LocalCores.isComponent_map_mulEquiv ε hB)).false
       ((QuotientGroup.congr _ _ (B.equivMapOfInjective ε.toMonoidHom ε.injective)

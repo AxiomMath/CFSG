@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.L34QEightK
 public import CFSG.Certificates.Kernel.FootePkSound
 import CFSG.Certificates.Kernel.Census.CatFacts.PkWordSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -115,12 +116,6 @@ theorem ne_one_of_all {f : Nat → Nat} {σ : Equiv.Perm (Fin 21)} (hf : IsF f �
   rw [hσ] at e
   rw [beq_iff_eq, e]
   rfl
-
-theorem getD_mem_or {α : Type*} (l : List α) (m : Nat) (d : α) : l.getD m d ∈ l ∨ l.getD m d = d := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[m]? with
-  | none => exact Or.inr rfl
-  | some a => exact Or.inl (List.mem_of_getElem? h)
 
 theorem qN_spec (m : Nat) : ∃ q ∈ qList,
     IsP ((qV.map fun q => (q.1.1, q.1.2)).getD m (oneN, oneN)).1 q ∧

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.RankThree.Native.DerivedGenerators
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -194,11 +195,11 @@ theorem factorization_five_card_adjointGroup_E6 (K : Type) [Field K] [Finite K]
     ordProj_five_pow_sub_one h5 (by norm_num : (8 : ℕ) ≠ 0),
     ordProj_five_pow_sub_one h5 (by norm_num : (9 : ℕ) ≠ 0),
     ordProj_five_pow_sub_one h5 (by norm_num : (12 : ℕ) ≠ 0),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 2),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 6),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 8),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 9),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 12),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 2),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 6),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 8),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 9),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 12),
     Nat.Prime.factorization_self Nat.prime_five] at h
   refine Nat.pow_right_injective (by norm_num : 2 ≤ 5) ?_
   change 5 ^ _ = 5 ^ _
@@ -214,7 +215,7 @@ theorem factorization_five_card_adjointGroup_E7 (K : Type) [Field K] [Finite K]
   simp only [degreesE, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
   have h10 : 5 ^ (10 : ℕ).factorization 5 = 5 := by
     rw [show (10 : ℕ) = 2 * 5 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_five,
+      add_apply, Nat.Prime.factorization_self Nat.prime_five,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 2)]
     norm_num
   rw [ordProj_five_pow_sub_one h5 (by norm_num : (2 : ℕ) ≠ 0),
@@ -224,12 +225,12 @@ theorem factorization_five_card_adjointGroup_E7 (K : Type) [Field K] [Finite K]
     ordProj_five_pow_sub_one h5 (by norm_num : (12 : ℕ) ≠ 0),
     ordProj_five_pow_sub_one h5 (by norm_num : (14 : ℕ) ≠ 0),
     ordProj_five_pow_sub_one h5 (by norm_num : (18 : ℕ) ≠ 0),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 2),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 6),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 8),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 12),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 14),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 18), h10] at h
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 2),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 6),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 8),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 12),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 14),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 18), h10] at h
   refine Nat.pow_right_injective (by norm_num : 2 ≤ 5) ?_
   change 5 ^ _ = 5 ^ _
   rw [h]
@@ -250,7 +251,7 @@ theorem factorization_five_card_torusGroup_E6 (K : Type) [Field K] [Finite K] :
     Nat.factorization_eq_zero_of_not_dvd fun h5 => by
       have := h5.trans (Nat.gcd_dvd_right _ _)
       norm_num at this
-  rw [Nat.factorization_mul hT hg, Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [Nat.factorization_mul hT hg, Nat.factorization_pow, add_apply, smul_apply,
     smul_eq_mul, hg5, add_zero] at h1
   exact h1
 
@@ -269,7 +270,7 @@ theorem factorization_five_card_torusGroup_E7 (K : Type) [Field K] [Finite K] :
     Nat.factorization_eq_zero_of_not_dvd fun h5 => by
       have := h5.trans (Nat.gcd_dvd_right _ _)
       norm_num at this
-  rw [Nat.factorization_mul hT hg, Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [Nat.factorization_mul hT hg, Nat.factorization_pow, add_apply, smul_apply,
     smul_eq_mul, hg5, add_zero] at h1
   exact h1
 

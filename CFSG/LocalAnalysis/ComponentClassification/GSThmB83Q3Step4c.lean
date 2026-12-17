@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -147,17 +151,17 @@ theorem mem_Z3 (hF : Cat8.Q3Facts) {y : X} (hy : y ∈ d.Z3) :
     exact mem_centralizer_singleton_iff.mp (hle hw)
   obtain ⟨m, hm, hy⟩ := Eight.mem_sup_zpowers_cases hza d.z_sq hy
   obtain ⟨m', hm', hm⟩ := Eight.mem_sup_zpowers_cases hta d.tau_sq hm
-  rcases mem_zpowers_two h.orderOf_a hm' with rfl | rfl <;> rcases hm with rfl | rfl <;>
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_a hm' with rfl | rfl <;> rcases hm with rfl | rfl <;>
     rcases hy with rfl | rfl <;> simp
 
 theorem N0_le_normalizer_Z3 (hq : h.IsQ3) (hF : Cat8.Q3Facts) :
     d.N0 ≤ normalizer (d.Z3 : Set X) := by
-  have haZ : h.a ∈ d.Z3 := mem_sup_left (mem_sup_left (mem_zpowers _))
-  have htZ : d.tau ∈ d.Z3 := mem_sup_left (mem_sup_right (mem_zpowers _))
-  have hzZ : d.z ∈ d.Z3 := mem_sup_right (mem_zpowers _)
+  have haZ : h.a ∈ d.Z3 := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
+  have htZ : d.tau ∈ d.Z3 := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+  have hzZ : d.z ∈ d.Z3 := Subgroup.mem_sup_right (mem_zpowers _)
   have hconj : ∀ s : X, s⁻¹ * h.a * s ∈ d.Z3 → s⁻¹ * d.tau * s ∈ d.Z3 →
       s⁻¹ * d.z * s ∈ d.Z3 → s ∈ normalizer (d.Z3 : Set X) := fun s h1 h2 h3 =>
-    Eight.mem_normalizer_of_conj_mem (Eight.conj_mem_of_generators h1 h2 h3)
+    StandardType.mem_normalizer_of_forall_conj_mem (Eight.conj_mem_of_generators h1 h2 h3)
   have hfix : ∀ s : X, s * h.a = h.a * s → s * d.tau = d.tau * s → s * d.z = d.z * s →
       s ∈ normalizer (d.Z3 : Set X) := by
     intro s ha ht hz
@@ -220,9 +224,9 @@ theorem a_not_conj_Z3 (hq : h.IsQ3) (hF : Cat8.Q3Facts) (w : X) :
 theorem conjOrbit_N0_a (hq : h.IsQ3) (hF : Cat8.Q3Facts) :
     Cat8.conjOrbit d.N0 h.a = {h.a, h.a * d.tau, h.a * d.tau * d.z, h.a * d.z} := by
   have hNZ := d.N0_le_normalizer_Z3 hq hF
-  have haZ : h.a ∈ d.Z3 := mem_sup_left (mem_sup_left (mem_zpowers _))
-  have hgN : d.g ∈ d.N0 := mem_sup_right (mem_zpowers _)
-  have hxN : h.x ∈ d.N0 := mem_sup_left (mem_sup_right (mem_zpowers _))
+  have haZ : h.a ∈ d.Z3 := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
+  have hgN : d.g ∈ d.N0 := Subgroup.mem_sup_right (mem_zpowers _)
+  have hxN : h.x ∈ d.N0 := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
   ext y
   constructor
   · rintro ⟨n, hn, rfl⟩
@@ -292,8 +296,8 @@ theorem card_Q_sup_x (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) :
   have hxQ' : ∀ q ∈ h.Q, h.x * q * h.x⁻¹ ∈ h.Q := fun q hq =>
     hQn.conj_mem ⟨q, (inf_le_left : h.Q ≤ h.S) hq⟩ hq ⟨h.x, hxS⟩
   have hxN : zpowers h.x ≤ normalizer (h.Q : Set X) := by
-    refine le_normalizer_of_conj fun y hy w hw => ?_
-    rcases mem_zpowers_two hxo hy with rfl | rfl
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun y hy w hw => ?_
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hxo hy with rfl | rfl
     · simpa using hw
     · exact hxQ' w hw
   have hxQ : h.x ∉ h.Q := by
@@ -311,7 +315,7 @@ theorem card_Q_sup_x (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) :
   have hdisj : Disjoint h.Q (zpowers h.x) := by
     rw [disjoint_iff, eq_bot_iff]
     intro y hy
-    rcases mem_zpowers_two hxo (mem_inf.mp hy).2 with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hxo (mem_inf.mp hy).2 with rfl | rfl
     · exact one_mem _
     · exact absurd (mem_inf.mp hy).1 hxQ
   rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hxN hdisj,

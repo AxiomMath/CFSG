@@ -51,11 +51,11 @@ theorem map_scalar_eq (c : Kˣ) (W : Submodule K (Fin d → K)) :
     W.map (matrixLinearEquiv (GeneralLinearGroup.scalar (Fin d) c)).toLinearMap = W := by
   apply le_antisymm
   · rintro _ ⟨v, hv, rfl⟩
-    rw [LinearEquiv.coe_coe, scalarMatrixLinearEquiv]
+    rw [LinearEquiv.coe_toLinearMap, scalarMatrixLinearEquiv]
     exact W.smul_mem _ hv
   · intro v hv
     refine ⟨((c⁻¹ : Kˣ) : K) • v, W.smul_mem _ hv, ?_⟩
-    rw [LinearEquiv.coe_coe, scalarMatrixLinearEquiv, smul_smul, ← Units.val_mul,
+    rw [LinearEquiv.coe_toLinearMap, scalarMatrixLinearEquiv, smul_smul, ← Units.val_mul,
       mul_inv_cancel, Units.val_one, one_smul]
 
 variable (Q : QuadraticForm K (Fin d → K))

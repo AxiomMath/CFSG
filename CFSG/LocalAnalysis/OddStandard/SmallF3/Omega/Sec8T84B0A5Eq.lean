@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoA5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -42,10 +43,6 @@ theorem a5ab_ne : a5a * a5b ≠ 1 := fun h => by
     change (Equiv.swap 1 2 * Equiv.swap 3 4) * (Equiv.swap 1 0 * Equiv.swap 1 3) ≠ 1
     decide +kernel)
 
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem closure_a5ab : Subgroup.closure ({a5a, a5b} : Set (alternatingGroup (Fin 5))) = ⊤ := by
   have hordA : orderOf a5a = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -67,7 +64,7 @@ theorem closure_a5ab : Subgroup.closure ({a5a, a5b} : Set (alternatingGroup (Fin
     simpa [hordAB] using Subgroup.orderOf_dvd_natCard H (H.mul_mem hmemA hmemB)
   have hdvd : Nat.card H ∣ 60 := by
     have h := Subgroup.card_dvd_of_le (H := H) (K := ⊤) le_top
-    rwa [Subgroup.card_top, card_alt5] at h
+    rwa [Subgroup.card_top, card_alternatingGroup_fin_five] at h
   have h30 : 30 ∣ Nat.card H :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 6 5)
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 2 3) h2 h3) h5
@@ -75,14 +72,14 @@ theorem closure_a5ab : Subgroup.closure ({a5a, a5b} : Set (alternatingGroup (Fin
     intro hcard30
     have hindex : H.index = 2 := by
       have hmul := Subgroup.card_mul_index H
-      rw [hcard30, card_alt5] at hmul
+      rw [hcard30, card_alternatingGroup_fin_five] at hmul
       omega
     have : H.Normal := Subgroup.normal_of_index_eq_two hindex
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     rcases Subgroup.Normal.eq_bot_or_eq_top H with hbot | htop
     · rw [hbot, Subgroup.card_bot] at hcard30
       omega
-    · rw [htop, Subgroup.card_top, card_alt5] at hcard30
+    · rw [htop, Subgroup.card_top, card_alternatingGroup_fin_five] at hcard30
       omega
   have hcard60 : Nat.card H = 60 := by
     obtain ⟨k, hk⟩ := h30
@@ -96,12 +93,12 @@ theorem closure_a5ab : Subgroup.closure ({a5a, a5b} : Set (alternatingGroup (Fin
     interval_cases k
     · exact absurd hk hne30
     · simpa using hk
-  exact Subgroup.eq_top_of_card_eq H (by rw [hcard60, card_alt5])
+  exact Subgroup.eq_top_of_card_eq H (by rw [hcard60, card_alternatingGroup_fin_five])
 
 @[expose] noncomputable def a5RelsEquivAlt5 :
     PG 2 a5Rels ≃* alternatingGroup (Fin 5) :=
   (a5Equiv (C := ⊤) a5a_sq a5b_cube a5ab_pow closure_a5ab
-    (by rw [Subgroup.card_top, card_alt5])).trans Subgroup.topEquiv
+    (by rw [Subgroup.card_top, card_alternatingGroup_fin_five])).trans Subgroup.topEquiv
 
 end T84Co
 

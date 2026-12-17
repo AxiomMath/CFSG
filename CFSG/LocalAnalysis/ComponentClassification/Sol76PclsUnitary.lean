@@ -4,16 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsLinear
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryHigher
 public import CFSG.LieType.Universal.Unitary.Comparison
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -30,8 +22,14 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -84,7 +82,7 @@ theorem three_le_pRank_of_PSU (hO : pPrimeCore 2 Q = ⊥) {z : Q} (hzZ : z ∈ c
   set πQ := e.toMonoidHom.comp (QuotientGroup.mk' (center Q)) with hπQ
   have hπQs : Function.Surjective πQ := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hkerQ := ker_quotientMap e
-  have h2Q : IsPGroup 2 πQ.ker := hkerQ ▸ isPGroup_center_of_pPrimeCore_eq_bot hO
+  have h2Q : IsPGroup 2 πQ.ker := hkerQ ▸ OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   set πG : StatedSU n (p ^ f) F →* StatedProj (StatedSU n (p ^ f) F) := QuotientGroup.mk' _
     with hπG
   have hπG1 : ∀ x, πG x = 1 ↔ (x : GL (Fin n) F) ∈ StatedScalars (Fin n) F := fun x => by

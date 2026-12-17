@@ -142,7 +142,7 @@ theorem szInsert_nonempty (hK : Nat.card K = 2 ^ (2 * a + 1)) {A : Finset ℕ} {
     Representation.Equiv (matRep (szN k hK (szFold a i))) (matRep (szN k hK i)) :=
   Representation.Equiv.mk (LinearEquiv.refl k _) (fun g => by
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.refl_apply, matRep_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.refl_apply, matRep_apply,
       szN_apply, natRepS_szIncl_fold])
 
 theorem szSquare_filtration [CharP k 2] (hK : Nat.card K = 2 ^ (2 * a + 1)) (i : ℕ) :

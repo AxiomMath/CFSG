@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,40 +43,16 @@ theorem twoImg_self : twoImg N N = ⊤ := by
 theorem isPGroup_twoImg (h : IsPGroup 2 ↥A) : IsPGroup 2 ↥(twoImg N A) :=
   (h.comap_subtype (K := N)).map (twoProj N)
 
-theorem mem_pCoreOf_iff {a : ↥N} : (a : G) ∈ pCoreOf 2 N ↔ a ∈ CFSG.Open.pCore 2 ↥N :=
-  Subgroup.mem_map_iff_mem N.subtype_injective
-
 theorem twoProj_eq_iff {a b : ↥N} :
     twoProj N a = twoProj N b ↔ (a : G)⁻¹ * b ∈ pCoreOf 2 N := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-  exact (mem_pCoreOf_iff (a := a⁻¹ * b)).symm
-
-theorem subgroupOf_le_normalizer (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.subgroupOf N ≤ Subgroup.normalizer ((B.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp (h (Subgroup.mem_subgroupOf.mp ha)) _
+  exact (Stroth.mem_pCoreOf_iff_mem_pCore (x := a⁻¹ * b)).symm
 
 theorem twoImg_le_normalizer (h : A ≤ Subgroup.normalizer (B : Set G)) :
     twoImg N A ≤ Subgroup.normalizer ((twoImg N B : Subgroup (TwoQuot N)) : Set (TwoQuot N)) :=
   fun _ hx => by
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-    exact Subgroup.le_normalizer_map (twoProj N) ⟨a, subgroupOf_le_normalizer h ha, rfl⟩
-
-theorem relIndex_map_dvd {Γ Δ : Type*} [Group Γ] [Group Δ] (f : Γ →* Δ) {H K : Subgroup Γ}
-    (hHK : H ≤ K) : (H.map f).relIndex (K.map f) ∣ H.relIndex K := by
-  have heq : (H.map f).subgroupOf (K.map f) = (H.subgroupOf K).map (f.subgroupMap K) := by
-    ext y
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-    constructor
-    · rintro ⟨h, hh, hhy⟩
-      exact ⟨⟨h, hHK hh⟩, hh, Subtype.ext hhy⟩
-    · rintro ⟨k, hk, hky⟩
-      exact ⟨k, hk, congrArg Subtype.val hky⟩
-  rw [Subgroup.relIndex, heq]
-  exact Subgroup.index_map_dvd _ (f.subgroupMap_surjective K)
+    exact Subgroup.le_normalizer_map (twoProj N) ⟨a, le_normalizer_subgroupOf h ha, rfl⟩
 
 theorem isSylowTwoOf_twoImg (hB : B ≤ N) (h : IsSylowTwoOf A B) :
     IsSylowTwoOf (twoImg N A) (twoImg N B) := by

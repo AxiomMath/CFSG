@@ -21,7 +21,7 @@ theorem rotFour_conj (hΩ : Assumption41 Ω) {C : Subgroup G} (hC : C ∈ rotFou
   obtain ⟨hc, h4, L, hL, T, V, hT, hV, hCV⟩ := hC
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨?_, by rw [rightConjugate_card]; exact h4, _, hΩ.conj_mem L hL g, _, _,
-    isSylowOf_rightConjugate hT g, hV.rightConjugate g, rightConjugate_le_rightConjugate hCV g⟩
+    FourEight.isSylowOf_rightConjugate' hT g, hV.rightConjugate g, AschbacherTheorem3.rightConjugate_le_rightConjugate hCV g⟩
   exact isCyclic_of_surjective ((MulAut.conj g⁻¹).toMonoidHom.subgroupMap C)
     ((MulAut.conj g⁻¹).toMonoidHom.subgroupMap_surjective C)
 
@@ -157,7 +157,7 @@ theorem MinCounter.false_of_fourGroup (h27 : L26.Asc76Lemma27) {S : Subgroup G}
           group
         rw [e]
         exact zpow_mem hgS k
-      · exact conj_mem_rightConjugate hxC g
+      · exact AschbacherTheorem3.conj_mem_rightConjugate hxC g
   have hcomm : ∀ T₁ ∈ Δ, ∀ T₂ ∈ Δ, T₁ ≤ S → T₂ ≤ S → T₁ ≠ T₂ → ⁅T₁, T₂⁆ = ⊥ := by
     intro T₁ hT₁ T₂ hT₂ hT₁S hT₂S _
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -206,12 +206,12 @@ theorem MinCounter.false_of_fourGroup (h27 : L26.Asc76Lemma27) {S : Subgroup G}
     obtain ⟨w, hwL, hwL₂, hw1, hww⟩ : ∃ w : G,
         w ∈ AschbacherTightEmbedding.rightConjugate L g ∧ w ∈ L₂ ∧ w ≠ 1 ∧ w * w = 1 := by
       by_cases hxx : x * x = 1
-      · refine ⟨g⁻¹ * x * g, conj_mem_rightConjugate hxL g, hgxL₂, fun h => hx1 ?_, ?_⟩
+      · refine ⟨g⁻¹ * x * g, AschbacherTheorem3.conj_mem_rightConjugate hxL g, hgxL₂, fun h => hx1 ?_, ?_⟩
         · calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
             _ = 1 := by rw [h]; group
         · calc g⁻¹ * x * g * (g⁻¹ * x * g) = g⁻¹ * (x * x) * g := by group
             _ = 1 := by rw [hxx]; group
-      · refine ⟨g⁻¹ * (x * x) * g, conj_mem_rightConjugate (mul_mem hxL hxL) g, ?_,
+      · refine ⟨g⁻¹ * (x * x) * g, AschbacherTheorem3.conj_mem_rightConjugate (mul_mem hxL hxL) g, ?_,
           fun h => hxx ?_, ?_⟩
         · have := mul_mem hgxL₂ hgxL₂
           have e : g⁻¹ * x * g * (g⁻¹ * x * g) = g⁻¹ * (x * x) * g := by group

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.ThreeData
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.TwoCentral
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -220,7 +224,7 @@ theorem card_ne_108_e0 :
   have hVC : V ≤ C := Subgroup.map_subtype_le _
   have hfac : (108 : ℕ).factorization 2 = 2 := by
     rw [show (108 : ℕ) = 2 ^ 2 * 27 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hVcard : Nat.card V = 4 := by
     rw [hVdef, Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity,
@@ -387,7 +391,7 @@ theorem exists_conj_x0 {x : Equiv.Perm (Fin 45)} (hxP : x ∈ P) (hx3 : x ^ 3 = 
   have hDC : D ≤ C := Subgroup.map_subtype_le _
   have hfac : (108 : ℕ).factorization 3 = 3 := by
     rw [show (108 : ℕ) = 3 ^ 3 * 4 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hDcard : Nat.card D = 27 := by
     rw [hDdef, Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity,
@@ -397,7 +401,7 @@ theorem exists_conj_x0 {x : Equiv.Perm (Fin 45)} (hxP : x ∈ P) (hx3 : x ^ 3 = 
     (fun c hc => (mem_centralizer_singleton_iff.1 hc.2)) hx3 S'
   have hDP : D ≤ P := hDC.trans inf_le_left
   have hDp : IsPGroup 3 (D.subgroupOf P) :=
-    IsPGroup.of_card (n := 3) (by rw [card_subgroupOf_of_le hDP, hDcard]; norm_num)
+    IsPGroup.of_card (n := 3) (by rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hDP, hDcard]; norm_num)
   obtain ⟨S, hS⟩ := hDp.exists_le_sylow
   set SP := (S.toSubgroup).map P.subtype with hSPdef
   have hSPP : SP ≤ P := Subgroup.map_subtype_le _

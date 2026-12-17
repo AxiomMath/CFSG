@@ -7,6 +7,7 @@ import CFSG.Goldschmidt.Steps.Sec81b
 import CFSG.Goldschmidt.Steps.Sec85a
 import CFSG.Goldschmidt.Steps.Sec85c
 import CFSG.Walter.Bender1970.S38.NotCyclic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,7 +52,7 @@ theorem isCyclic_inf_centralizer_of_mem (h81 : S_G81) (h84 : S_G84) (hset : Gold
       exact hp
     refine le_trans (fun y hy => ?_) (h84 G S A hset h4 a ha ha1 H hH _
       (Subgroup.zpowers_le.mpr (hEF he)) hcard)
-    exact Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers hy)
+    exact Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of hy)
   have hat : Subgroup.zpowers a ⊔ Subgroup.zpowers t ≤ Subgroup.centralizer ({a} : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl))
       (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
@@ -67,7 +68,7 @@ theorem isCyclic_inf_centralizer_of_mem (h81 : S_G81) (h84 : S_G84) (hset : Gold
         (Subgroup.mem_centralizer_singleton_iff.mp het).symm))
   refine false_of_four hset h4 ha ha1 hH hHa htA ht2 hta fun v hv hv1 _ => ?_
   obtain ⟨M, hM, hvM⟩ := (IsCoatomic.eq_top_or_exists_le_coatom
-    (Subgroup.centralizer ({v} : Set G))).resolve_left (centralizer_ne_top hset hv1)
+    (Subgroup.centralizer ({v} : Set G))).resolve_left (G62.centralizer_ne_top hset hv1)
   have hav : a ∈ Subgroup.centralizer ({v} : Set G) := Subgroup.mem_centralizer_singleton_iff.mpr
     (Subgroup.mem_centralizer_singleton_iff.mp (hat hv)).symm
   have hEv : E ≤ Subgroup.centralizer ({v} : Set G) := fun e he =>
@@ -88,14 +89,14 @@ theorem isCyclic_inf_centralizer (h81 : S_G81) (h84 : S_G84) (hset : GoldSetting
   have hSH : (S : Subgroup G) ≤ H := le_of_mem_benderM hset h4 ha hH
   have htp : IsPGroup 2 (Subgroup.zpowers t) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, orderOf_eq_prime ht2 ht1, pow_one])
-  obtain ⟨h, hh, hht⟩ := Walter.exists_conj_le_sylow_of_isPGroup S hSH
+  obtain ⟨h, hh, hht⟩ := ComponentClassification.GrSLit.GrS4.exists_conj_le_sylow S hSH
     (Subgroup.zpowers_le.mpr htH) htp
   have ht'S := hht t (Subgroup.mem_zpowers t)
   have hha : h ∈ Subgroup.centralizer ({a} : Set G) := hHa ▸ hh
   have ht'a : h⁻¹ * t * h ∉ Subgroup.zpowers a := fun hmem => by
     apply hta
     have hN : h ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) :=
-      Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers hha)
+      Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of hha)
     simpa [mul_assoc] using (Subgroup.mem_normalizer_iff.mp hN _).mp hmem
   have hcyc := isCyclic_inf_centralizer_of_mem h81 h84 hset h4 ha ha1 hH hp hp2
     (le_centralizer hset h4 ht'S) (by simpa using conj_sq_eq_one (g := h⁻¹) ht2) ht'a
@@ -104,7 +105,7 @@ theorem isCyclic_inf_centralizer (h81 : S_G81) (h84 : S_G84) (hset : GoldSetting
         (MulAut.conj h).toMonoidHom := by
     intro z hz
     refine ⟨h⁻¹ * z * h, ⟨?_, ?_⟩, by simp [MulAut.conj_apply, mul_assoc]⟩
-    · simpa using (Subgroup.mem_normalizer_iff.mp (le_normalizer_of_isNormalIn
+    · simpa using (Subgroup.mem_normalizer_iff.mp (GorensteinWalter.le_normalizer_of_isNormalIn_local
         (qCoreOf_normal_in H p) (H.inv_mem hh)) z).mp hz.1
     · show h⁻¹ * z * h ∈ Subgroup.centralizer ({h⁻¹ * t * h} : Set G)
       rw [Subgroup.mem_centralizer_singleton_iff]

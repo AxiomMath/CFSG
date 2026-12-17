@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNineShape
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 import CFSG.LocalAnalysis.SeitzReduction.CrossChar
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -91,10 +93,6 @@ theorem Socle185Shape.two_dvd_card (hO : LieOrderFormulasInput) {T : Type} [Grou
   · rw [hM]
     norm_num
 
-private theorem mono_cube (s a : ℕ) (h : s ≤ a) :
-    (s + 1) * (s * (s + 2)) ≤ (a + 1) * (a * (a + 2)) :=
-  Nat.mul_le_mul (by omega) (Nat.mul_le_mul h (by omega))
-
 theorem Socle185Shape.card_facts (hO : LieOrderFormulasInput) {T : Type} [Group T]
     (h : Socle185Shape T) :
     168 ≤ Nat.card T ∧ ¬ Nat.card T ∣ 720 ∧ Nat.card T ≠ 20160 ∧ Nat.card T ≠ 25920 ∧
@@ -172,34 +170,13 @@ theorem Socle185Shape.crossChar (hO : LieOrderFormulasInput) {T : Type} [Group T
     (CFSG.SeitzReduction.CrossChar.crossChar_arith hadm hadm' hp2 hM
       (hO T t' n' p g hadm' hY).2.1)
 
-private theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  have h2 : 2 ≤ 2 ^ n :=
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  exact Nat.Even.sub_odd (by omega) (Nat.even_pow.mpr ⟨even_two, by omega⟩) odd_one
-
-private theorem odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) :=
-  (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
-
 theorem lieOrderDivisor_psl_two_two_pow {n : ℕ} (hn : 1 ≤ n) :
     lieOrderDivisor .PSL 2 (2 ^ n) = 1 :=
-  Nat.coprime_two_left.mpr (odd_two_pow_sub_one hn)
-
-theorem lieOrderDivisor_psl_four_two_pow {n : ℕ} (hn : 1 ≤ n) :
-    lieOrderDivisor .PSL 4 (2 ^ n) = 1 := by
-  have h : Nat.Coprime (2 ^ 2) (2 ^ n - 1) :=
-    Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr (odd_two_pow_sub_one hn))
-  exact h
-
-theorem lieOrderDivisor_psu_four_two_pow {n : ℕ} (hn : 1 ≤ n) :
-    lieOrderDivisor .PSU 4 (2 ^ n) = 1 := by
-  have h : Nat.Coprime (2 ^ 2) (2 ^ n + 1) :=
-    Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr (odd_two_pow_add_one hn))
-  exact h
+  Nat.coprime_two_left.mpr (odd_two_pow_sub_one' hn)
 
 theorem lieOrderDivisor_psp_two_pow (k : ℕ) {n : ℕ} (hn : 1 ≤ n) :
     lieOrderDivisor .PSp k (2 ^ n) = 1 :=
-  Nat.coprime_two_left.mpr (odd_two_pow_sub_one hn)
+  Nat.coprime_two_left.mpr (odd_two_pow_sub_one' hn)
 
 end CFSG.LocalAnalysis.WeakClosure81
 

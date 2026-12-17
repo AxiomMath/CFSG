@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma218e
 public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma218d
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.GH74.GLS.Bg.TwoGroups
 namespace L218
 
 open Subgroup
-
-theorem mem_smul_sylow_iff {G : Type} [Group G] {p : ℕ} (P : Sylow p G) (g x : G) :
-    x ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * x * g ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
 
 section Main
 

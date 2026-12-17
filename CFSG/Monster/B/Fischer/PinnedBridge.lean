@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Monster.B.Fischer.CanonicalGroup
-public import CFSG.Monster.B.Fischer.PinnedBridgeChecks
+import Certificates.Kernel.Sporadic.Fi22.F1Bridge
+public import CFSG.Monster.B.Fischer.PinnedBridgeChecksInputs
 
 public section
 
@@ -15,11 +16,11 @@ open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 @[expose] noncomputable def xiPerm : Equiv.Perm (Fin 3510) := permOfArr 3510 pinXiRaw
 
 theorem rep_xi :
-    Rep 3510 pinXiRaw xiPerm := (rep_permOfArr bridge_check.1).1
+    Rep 3510 pinXiRaw xiPerm := (rep_permOfArr CertificateChecks.KernelSpor.Fi22F1B.facts3040.1).1
 
 theorem rep_xiSymm :
     Rep 3510 (invCand 3510 pinXiRaw) xiPerm.symm :=
-  (rep_permOfArr bridge_check.1).2
+  (rep_permOfArr CertificateChecks.KernelSpor.Fi22F1B.facts3040.1).2
 
 @[expose] noncomputable def ιEquiv :
     Y ≃ Fin 3510 := Equiv.ofBijective ι ι_bijective
@@ -57,7 +58,7 @@ theorem rep_conj
 theorem fi22StrongWord_pinWord
     {k : ℕ} (hk : k < 13) :
     fi22StrongWord (pinWord k) = psi.permCongr (jGen k) := by
-  obtain ⟨hl, he⟩ := bridge_check.2.1 k hk
+  obtain ⟨hl, he⟩ := CertificateChecks.KernelSpor.Fi22F1B.facts3040.2.1 k hk
   have hw : fi22StrongWord (pinWord k) = Quiver.SchreierGraph.evalWord
       (fun h : Fin 19 => fi22StrongPerm h) (toLetters 19 (pinWord k)) := by
     rw [fi22StrongWord, schreierWordValue]

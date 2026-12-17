@@ -38,6 +38,9 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -132,7 +135,7 @@ theorem g2Conj_of_involution [Finite K] {A B C D E F : K}
   have hsqrt : ∀ y : K, ∃ r : K, r * r = y := fun y => by
     obtain ⟨r, hr⟩ := isSquare_of_charTwo' y
     exact ⟨r, hr.symm⟩
-  have h2 : (2 : K) = 0 := two_eq_zero_K
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   by_cases hA : A = 0
   swap
   ·
@@ -233,7 +236,7 @@ theorem exists_conj_mem_posUnipotent [Finite K] (z : adjointGroup .G2 K) (hz : o
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (adjointGroup .G2 K) Q P
   refine ⟨g, ?_⟩
   have hmem : g * z * g⁻¹ ∈ (P : Subgroup (adjointGroup .G2 K)) := by
-    rw [← hg, coe_smul_sylow_eq_map]
+    rw [← hg, Glauberman.sylow_smul_subgroup_eq_map_conj]
     exact ⟨z, hQ (Subgroup.mem_zpowers z), rfl⟩
   rw [hP] at hmem
   exact Subgroup.mem_subgroupOf.1 hmem

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LieType.SeitzGeneration.UnitaryHyperEx
 public import CFSG.LocalAnalysis.SectionRank.OddCover.ScalarCover
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public noncomputable section
 
@@ -87,10 +93,6 @@ theorem diagSU_proj_injective (hn : 5 ≤ n) (ζ : Kˣ) (hζ : ζ ^ p = 1) (hζr
   exact (Subgroup.mem_bot).2 (eq_one_of_torusWit_scalar hζ hζr (diagVec n) ⟨3, by omega⟩
     (fun u => diagVec_three n u _ rfl) (fun u hu => diagVec_inj hn u hu) u hc.symm)
 
-theorem card_range_of_injective {G H : Type*} [Group G] [Group H] {φ : G →* H}
-    (hφ : Function.Injective φ) : Nat.card φ.range = Nat.card G :=
-  (Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv).symm
-
 theorem isElemAbelian_range {H : Type*} [Group H] {k : ℕ}
     (φ : Multiplicative (Fin k → ZMod p) →* H) : IsElemAbelian p φ.range := by
   refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
@@ -100,7 +102,7 @@ theorem isElemAbelian_range {H : Type*} [Group H] {k : ℕ}
     change (x : H) * y = y * x
     rw [← ha, ← hb, ← map_mul, ← map_mul, mul_comm]
   · obtain ⟨a, rfl⟩ := hx
-    rw [← map_pow, multiplicative_zmod_pow_eq_one, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
 
 theorem exists_zeta_unitary (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hpq : p ∣ ℓ ^ f + 1) :
     ∃ ζ : Kˣ, orderOf ζ = p ∧ ζ ^ p = 1 ∧ ζ ^ (ℓ ^ f + 1) = 1 := by
@@ -108,9 +110,9 @@ theorem exists_zeta_unitary (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hpq :
   have : Fact p.Prime := ⟨hp⟩
   have hq1 : 1 ≤ ℓ ^ f := Nat.one_le_pow _ _ h.prime.pos
   have hdvd : p ∣ Nat.card K - 1 := by
-    rw [h.card_eq_sq, sq_sub_one_eq hq1]
+    rw [h.card_eq_sq, sq_sub_one_eq_3a hq1]
     exact Dvd.dvd.mul_right hpq _
-  obtain ⟨ζ, hζ⟩ := exists_zeta hdvd
+  obtain ⟨ζ, hζ⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd hdvd
   refine ⟨ζ, hζ, hζ ▸ pow_orderOf_eq_one ζ, ?_⟩
   exact orderOf_dvd_iff_pow_eq_one.mp (hζ ▸ hpq)
 
@@ -128,7 +130,7 @@ theorem exists_hyperGen_diag_toral (h : UnitaryFieldData ℓ f K) {n : ℕ} (hn 
     rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hab])
   set A := φ.range with hA
   have hAcard : Nat.card A = p ^ 3 := by
-    rw [hA, card_range_of_injective hφinj, card_multiplicative_zmod]
+    rw [hA, card_range_eq_of_injective hφinj, card_multiplicative_zmod]
   have hAel := isElemAbelian_range (p := p) φ
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -139,7 +141,7 @@ theorem exists_hyperGen_diag_toral (h : UnitaryFieldData ℓ f K) {n : ℕ} (hn 
     have : u = 1 := hinj (by rw [MonoidHom.comp_apply, map_one]; exact hu)
     rw [this, map_one]
   refine ⟨((projSU' (n + 1)).comp φ).range, isElemAbelian_range _, ?_, ?_⟩
-  · rw [card_range_of_injective hinj, card_multiplicative_zmod]
+  · rw [card_range_eq_of_injective hinj, card_multiplicative_zmod]
   · have hAE : A.map (projSU' (ℓ := ℓ) (f := f) (K := K) (n + 1)) =
         ((projSU' (n + 1)).comp φ).range := by
       rw [hA, MonoidHom.range_comp]
@@ -194,7 +196,7 @@ theorem exists_hyperGen_diag_two (h : UnitaryFieldData ℓ f K) (hq2 : ℓ ^ f =
   set E := ((projSU' (ℓ := ℓ) (f := f) (K := K) n).comp φ).range with hEdef
   have hE : IsElemAbelian 3 E := isElemAbelian_range _
   have hcard : Nat.card E = 3 ^ 3 := by
-    rw [hEdef, card_range_of_injective hinj, card_multiplicative_zmod]
+    rw [hEdef, card_range_eq_of_injective hinj, card_multiplicative_zmod]
   refine ⟨E, hE, hcard, ?_⟩
   set w : Fin n → K := Pi.single ⟨3, by omega⟩ 1 + Pi.single ⟨5, by omega⟩ 1 with hw
   have hw0 : w ≠ 0 := by
@@ -258,9 +260,9 @@ theorem pRank_three_projSU_three_le [Finite K] (h : UnitaryFieldData ℓ f K)
     omega
   refine three_pRank_statedProj_le_two monomialData_statedSU ?_ hD3
   rw [card_statedSU_three h.card_eq_sq, card_normOne h.card_eq_sq,
-    ← factorization_six_mul_three (by positivity)]
+    ← factorization_six_mul_eq (by positivity)]
   have hqq : ℓ ^ f ≤ (ℓ ^ f) ^ 2 := Nat.le_self_pow (by norm_num) _
-  have e1 : (ℓ ^ f) ^ 2 - 1 = (ℓ ^ f + 1) * (ℓ ^ f - 1) := sq_sub_one_eq hq1
+  have e1 : (ℓ ^ f) ^ 2 - 1 = (ℓ ^ f + 1) * (ℓ ^ f - 1) := sq_sub_one_eq_3a hq1
   have e2 : (ℓ ^ f) ^ 3 + 1 = (ℓ ^ f + 1) * ((ℓ ^ f) ^ 2 - ℓ ^ f + 1) := by
     zify [hqq]
     ring

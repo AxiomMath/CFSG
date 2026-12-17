@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP5A
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -72,17 +73,9 @@ theorem not_pa1_le_pa2 : ¬ pa1 k ≤ pa2 k := by
   have := proj_injOn_unitriangular 3 (uu_mem_unitriangular 0 b c) (uu_mem_unitriangular 1 0 0) hy
   exact one_ne_zero (uu_injective this).1.symm
 
-theorem mem_flagSpace_one {v : Fin 3 → k} : v ∈ flagSpace 3 k 1 ↔ v 1 = 0 ∧ v 2 = 0 := by
-  rw [mem_flagSpace]
-  refine ⟨fun h => ⟨h 1 (by decide), h 2 (by decide)⟩, fun ⟨h1, h2⟩ j hj => ?_⟩
-  fin_cases j
-  · exact absurd hj (by decide)
-  · exact h1
-  · exact h2
-
 theorem eq_smul_single_of_mem {v : Fin 3 → k} (hv : v ∈ flagSpace 3 k 1) :
     v = v 0 • Pi.single 0 1 := by
-  obtain ⟨h1, h2⟩ := mem_flagSpace_one.1 hv
+  obtain ⟨h1, h2⟩ := ASVolI.burnsideF411_mem_flag1.1 hv
   funext i
   fin_cases i <;> simp [h1, h2]
 
@@ -101,7 +94,7 @@ theorem mem_ua1_iff {g : Matrix.SpecialLinearGroup (Fin 3) k} :
     · rw [uu_mulVec]
       funext i
       fin_cases i <;> simp
-    · rw [uu_mulVec, mem_flagSpace_one]
+    · rw [uu_mulVec, ASVolI.burnsideF411_mem_flag1]
       simp
   · rintro ⟨h0, h⟩
     set G := (g : Matrix (Fin 3) (Fin 3) k) with hG
@@ -110,8 +103,8 @@ theorem mem_ua1_iff {g : Matrix.SpecialLinearGroup (Fin 3) k} :
     have h00 : G 0 0 = 1 := by simpa [hc] using congrFun h0 0
     have h10 : G 1 0 = 0 := by simpa [hc] using congrFun h0 1
     have h20 : G 2 0 = 0 := by simpa [hc] using congrFun h0 2
-    obtain ⟨h11, h21⟩ := mem_flagSpace_one.1 (h (Pi.single 1 1))
-    obtain ⟨h12, h22⟩ := mem_flagSpace_one.1 (h (Pi.single 2 1))
+    obtain ⟨h11, h21⟩ := ASVolI.burnsideF411_mem_flag1.1 (h (Pi.single 1 1))
+    obtain ⟨h12, h22⟩ := ASVolI.burnsideF411_mem_flag1.1 (h (Pi.single 2 1))
     simp only [Pi.sub_apply, hc] at h11 h21 h12 h22
     refine ⟨G 0 1, G 0 2, Subtype.ext ?_⟩
     rw [coe_uu]
@@ -125,11 +118,6 @@ theorem mulVec_mem_of_mem_stabilizer {g : Matrix.SpecialLinearGroup (Fin 3) k}
   rw [← mem_stabilizer.1 hg]
   exact ⟨v, hv, rfl⟩
 
-theorem coe_mul_coe_inv (g : Matrix.SpecialLinearGroup (Fin 3) k) :
-    (g : Matrix (Fin 3) (Fin 3) k) * ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) k) :
-      Matrix (Fin 3) (Fin 3) k) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 theorem conj_mem_ua1 {g x : Matrix.SpecialLinearGroup (Fin 3) k}
     (hg : g ∈ stabilizer (flagSpace 3 k 1)) (hx : x ∈ ua1 k) : g * x * g⁻¹ ∈ ua1 k := by
   obtain ⟨hx0, hx1⟩ := mem_ua1_iff.1 hx
@@ -137,13 +125,13 @@ theorem conj_mem_ua1 {g x : Matrix.SpecialLinearGroup (Fin 3) k}
   set G := (g : Matrix (Fin 3) (Fin 3) k)
   set Gi := ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k)
   set X := (x : Matrix (Fin 3) (Fin 3) k)
-  have hGGi : G * Gi = 1 := coe_mul_coe_inv g
+  have hGGi : G * Gi = 1 := slCoeMulInv g
   have hcoe : ((g * x * g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) =
       G * X * Gi := by simp [G, X, Gi]
   rw [mem_ua1_iff, hcoe]
   refine ⟨?_, fun v => ?_⟩
   · have hw := mulVec_mem_of_mem_stabilizer hgi (v := Pi.single 0 1)
-      (mem_flagSpace_one.2 (by simp))
+      (ASVolI.burnsideF411_mem_flag1.2 (by simp))
     have hXw : X *ᵥ (Gi *ᵥ Pi.single 0 1) = Gi *ᵥ Pi.single 0 1 := by
       rw [eq_smul_single_of_mem hw, Matrix.mulVec_smul, hx0]
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hXw, Matrix.mulVec_mulVec, hGGi,

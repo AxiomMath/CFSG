@@ -37,7 +37,7 @@ theorem d4ExitAt_of_ne_three (R : Type) [Group R] {p : ℕ} (hp : p.Prime) (hp2 
   · obtain ⟨q, rfl, -⟩ := hi
     let F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩)
     have : Finite F :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.D 4 q, hv⟩
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.D 4 q, hv⟩
     let θ : Q ≃* adjointGroup Tag.D4 F :=
       e.trans ((CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid
           4 q hv).trans

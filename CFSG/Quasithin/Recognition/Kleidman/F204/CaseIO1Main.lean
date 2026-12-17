@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIO1Step2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -65,15 +66,6 @@ theorem card_filter_subgroup {G : Type*} [Group G] [Finite G] {K H : Subgroup G}
       left_inv := fun y => rfl
       right_inv := fun y => rfl }
   exact Nat.card_congr e
-
-theorem comm_of_sq_one {G : Type*} [Group G] {Q : Subgroup G} (hq : ∀ a ∈ Q, a * a = 1) :
-    ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a := by
-  intro a ha b hb
-  have h1 := hq (a * b) (Q.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hq a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hq b hb)
-  have : a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-  rw [this, mul_inv_rev, ha', hb']
 
 end Count
 
@@ -188,8 +180,8 @@ theorem o1_false (h : O1Hyp L1 L2 S) : False := by
       rwa [hQ12] at this
     have h2 : conjSub (x0 ^ k) (Z2q L1 L2 S) = Z2q L1 L2 S := by
       apply Subgroup.eq_of_le_of_card_ge h1
-      rw [CosetGeom.card_conjSub]
-    exact Z2q_not_normalized F h (hxX k) (hx1 k hk1 hk4) (mem_normalizer_of_conjSub_eq h2)
+      rw [Loc442Q.card_conjSub_eq]
+    exact Z2q_not_normalized F h (hxX k) (hx1 k hk1 hk4) (mem_normalizer_of_conjSub_eq152 h2)
   have hnotk : ∀ k : ℕ, 1 ≤ k → k ≤ 4 → NotLe L1 L2 S (x0 ^ k) := by
     intro k hk1 hk4
     have hQ1g : conjSub (x0 ^ k) (Q1 L1 L2 S) = Q1 L1 L2 S := conjSub_Q1 F (hxP k)
@@ -202,8 +194,8 @@ theorem o1_false (h : O1Hyp L1 L2 S) : False := by
       have h2 : conjSub (x0 ^ k) (Z2q L1 L2 S) = Z2q L1 L2 S := by
         symm
         apply Subgroup.eq_of_le_of_card_ge h1
-        rw [CosetGeom.card_conjSub]
-      exact Z2q_not_normalized F h (hxX k) (hx1 k hk1 hk4) (mem_normalizer_of_conjSub_eq h2)
+        rw [Loc442Q.card_conjSub_eq]
+      exact Z2q_not_normalized F h (hxX k) (hx1 k hk1 hk4) (mem_normalizer_of_conjSub_eq152 h2)
   have hpd : ∀ k : ℕ, 1 ≤ k → k ≤ 4 →
       Z2q L1 L2 S ⊓ conjSub (x0 ^ k) (Z2q L1 L2 S) = quasithinOmegaOneCenter S := by
     intro k hk1 hk4
@@ -235,7 +227,7 @@ theorem o1_false (h : O1Hyp L1 L2 S) : False := by
   have hA : ∀ i, (A i).card = 16 := by
     intro i
     show (Finset.univ.filter _).card = 16
-    rw [card_filter_subgroup (conjZ2q_le_Q1 F (hxP i)), CosetGeom.card_conjSub]
+    rw [card_filter_subgroup (conjZ2q_le_Q1 F (hxP i)), Loc442Q.card_conjSub_eq]
     exact h.card16
   have hsub : ∀ i, Fz ⊆ A i := by
     intro i y hy

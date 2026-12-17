@@ -28,7 +28,7 @@ theorem card_two_sub_le_four_422 {Y : Type} [Group Y] [Finite Y] (V : Subgroup Y
     have hVtop : V.subgroupOf P.toSubgroup < ⊤ := by
       rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
       exact hlt.2
-    obtain ⟨q, hqn, hqV⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨q, hqn, hqV⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (G := ↥P.toSubgroup) _ hVtop)
     have hqN : (q : Y) ∈ normalizer (V : Set Y) := by
       rw [← Subgroup.subgroupOf_normalizer_eq hVP] at hqn

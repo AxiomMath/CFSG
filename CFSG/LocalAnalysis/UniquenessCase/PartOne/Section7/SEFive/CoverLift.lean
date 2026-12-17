@@ -5,6 +5,7 @@ import CFSG.Foundations.MaxOrderThompsonImage
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesRankPDim
 import CFSG.LieType.TwoRank.GLElementaryAbelian
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -166,7 +167,7 @@ theorem coverActsTriviallyOnSmall_of_elemAbelian {p : ℕ} {L : Type*} [Group L]
           exact hVpow }
     have hVp : IsPGroup ℓ V := IsElementaryAbelian.isPGroup ℓ V
     obtain ⟨n, hncard⟩ := IsPGroup.iff_card.mp hVp
-    obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hVcomm hVpow hncard
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hVcomm hVpow hncard
     let ψ : MulAut V ≃* GL (Fin n) (ZMod ℓ) := CFSG.SectionRank.Ccomm.elemAutEquivGL e
     let B : Subgroup (GL (Fin n) (ZMod ℓ)) := A.map ψ.toMonoidHom
     have hBEA : IsElementaryAbelian 2 B :=

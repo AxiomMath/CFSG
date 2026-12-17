@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieTwoBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cInspF4
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieTwoDefs
+import CFSG.Shared.HardMathSupport.Dickson.Bal207.FamF42Class
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 
 public section
 
@@ -43,12 +45,12 @@ theorem lieSTwoAt_F4 (hLO : LieOrderBridge) : LieSTwoAt fun d => ∃ q, d = .F4 
     CompShape.of_congr isoInvariant_f42CompType e' (compShape_F4_two hK _ hpow hne)
   have hlay := hsh.layer _ hJ.1 (glaPComponent_perfect hJ)
   have hJc := (glaPComponent_isComponent_of_le_layer hJ hlay).1
-  have h48 := lieSTwo_card_sp48 hLO hT
+  have h48 := S8.L84.ClsRed.card_sp48 hLO hT
   have : Nontrivial (PSimple 3 J) := by
     rw [← Finite.one_lt_card_iff_nontrivial, h48]
     norm_num
   obtain ⟨φ⟩ := I1431C2.nonempty_centerQuot_equiv_psimple hJc.2.2 inferInstance
-  have h6 := card_of_f42CompType (hsh.type J hJc)
+  have h6 := CatB.I2610.card_of_f42CompType (hsh.type J hJc)
   rw [Nat.card_congr φ.toEquiv, h48] at h6
   norm_num at h6
 

@@ -53,8 +53,8 @@ theorem uc22s217rj_one_le_pRank {Q : Type} [Group Q] [Finite Q] {H : Subgroup Q}
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥H) r h
   have hx' : orderOf (x : Q) = r := (Subgroup.orderOf_coe x).trans hx
-  exact UC6S846.le_pRank' hr (zpowers_le.2 x.2)
-    (CFSG.Open.isElemAbelian_zpowers (by rw [← hx']; exact pow_orderOf_eq_one _))
+  exact GLTheoremA.S11.y10xE_le_pRank hr (zpowers_le.2 x.2)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hx']; exact pow_orderOf_eq_one _))
     (by rw [Nat.card_zpowers, hx', pow_one])
 
 theorem uc22s217rj_exists_inner {M X : Subgroup G} (hX : X ∈ calC M) (hJ : IsJ1 (Bar2 X))
@@ -63,7 +63,7 @@ theorem uc22s217rj_exists_inner {M X : Subgroup G} (hX : X ∈ calC M) (hJ : IsJ
       a ^ n = 1 := by
   obtain ⟨-, hsimple, hinn⟩ := kJ1_holds (Bar2 X) hJ
   have := hsimple
-  have hZ : center (Bar2 X) = ⊥ := uc22p21k_center_eq_bot hX.2.2
+  have hZ : center (Bar2 X) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hX.2.2
   have hinj : Function.Injective (MulAut.conj : Bar2 X →* MulAut (Bar2 X)) := by
     rw [injective_iff_map_eq_one]
     intro a ha
@@ -167,17 +167,17 @@ theorem uc22s217rj_mk_mem_sup {M L K : Subgroup G} (hL : L ∈ calC M) (hK : K �
     zpowers_le.2 (hw ▸ pow_mem hzK _)
   have hZL : center (Bar2 L) = ⊥ := by
     have := (kJ1_holds _ hJL).2.1
-    exact uc22p21k_center_eq_bot hL.2.2
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hZK : center (Bar2 K) = ⊥ := by
     have := (kJ1_holds _ hJK).2.1
-    exact uc22p21k_center_eq_bot hK.2.2
-  have hKW := CFSG.Quasithin.pRank_add_le_pRank_sup hp7 (A := barImage M K) (B := zpowers w)
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hK.2.2
+  have hKW := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' hp7 (A := barImage M K) (B := zpowers w)
     (fun x hx q hq => mem_centralizer_iff.1 (hWK hq) x hx)
     ((Subgroup.eq_bot_iff_forall _).2 fun q hq =>
       uc22s217rj_eq_one_of_mem_centralizer hK hZK (mem_inf.1 hq).1 (hWK (mem_inf.1 hq).2))
   have hKWL : barImage M K ⊔ zpowers w ≤ centralizer (barImage M L : Set (Bar2 M)) :=
     sup_le (fun q hq => mem_centralizer_iff.2 fun x hx => hcomm x hx q hq) hWL
-  have hLKW := CFSG.Quasithin.pRank_add_le_pRank_sup hp7 (A := barImage M L)
+  have hLKW := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' hp7 (A := barImage M L)
     (B := barImage M K ⊔ zpowers w) (fun x hx q hq => mem_centralizer_iff.1 (hKWL hq) x hx)
     ((Subgroup.eq_bot_iff_forall _).2 fun q hq =>
       uc22s217rj_eq_one_of_mem_centralizer hL hZL (mem_inf.1 hq).1 (hKWL (mem_inf.1 hq).2))
@@ -218,8 +218,8 @@ theorem uc22s217rj_conjClosure_eq_opp {M L : Subgroup G} (hL : L ∈ calC M)
       (uc22p2214_mem_normalizer_of_odd hc2 hyM hodd) (uc22p2214_mem_normalizer_of_odd hcK hyM hodd)
       hy7
     exact CFSG.Quasithin.S152Y.mem_of_mk_mem_of_odd (uc22p22v_le_normalizer_conjClosure M L) hyM
-      hodd (sup_le (uc22p22u_barImage_mono (uc22p22v_le_conjClosure M L))
-        (uc22p22u_barImage_mono
+      hodd (sup_le (barImage_mono (InS3.Campbell340.le_conjClosure_self M L))
+        (barImage_mono
           (le_iSup₂_of_le (f := fun A (_ : A ∈ conjSetOf M L) => A) K hK le_rfl)) h)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

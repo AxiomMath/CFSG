@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4D4
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ModelJ
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -19,7 +20,7 @@ theorem card_sylow_of_central {K : Type} [Group K] [Finite K] (P : Sylow 2 K) {x
   have hPC : (P : Subgroup K) ≤ centralizer ({x} : Set K) := fun s hs => by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hxc s hs
-  exact (jm_isSylowOf_of_le P hPC).card_eq
+  exact (Stage1.Thm3.Sec8.Fin81.ModelCfg.isSylowOf_of_le P hPC).card_eq
 
 theorem g2_cent_card {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M : Type} [Group M]
     (hM : LieModel M .G2 0 p f) (z : M) (hz : orderOf z = 2) :
@@ -72,6 +73,6 @@ theorem d4_one_class {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M : Type} [Grou
       hsq.1 (tauL_mul_self hσ) hsq.2 (tauL_ne_one hσ hD.neg_one)
     exact isConj_iff.2 ⟨g, hg⟩
   intro a b ha hb
-  exact Ivk47ab.isConj_of_equiv φ ((key a ha).trans (key b hb).symm)
+  exact isConj_of_equiv φ ((key a ha).trans (key b hb).symm)
 
 end CFSG.GH74.GLS.IVK.Proofs2.Ivk93Adapt

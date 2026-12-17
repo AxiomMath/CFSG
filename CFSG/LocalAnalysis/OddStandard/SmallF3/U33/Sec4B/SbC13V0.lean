@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13T
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,47 +16,12 @@ variable {G : Type} [Group G] [Finite G] {Y : Subgroup G} {rho v : G}
 @[expose] def orbitGrp (rho v : G) : Subgroup G := closure ({v, rho * v * rho⁻¹} : Set G)
 
 omit [Finite G] in
-private lemma comm_of_mem (hY : CFSG.Open.IsElemAbelian 2 Y) {a b : G} (ha : a ∈ Y)
-    (hb : b ∈ Y) : a * b = b * a :=
-  congrArg Subtype.val (hY.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-omit [Finite G] in
-private lemma mem_zpowers_invol {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
-omit [Finite G] in
-private lemma mul_self_eq_inv (hρ3 : rho ^ 3 = 1) : rho * rho = rho⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← pow_three']
-  exact hρ3
-
-omit [Finite G] in
-private lemma inv_mul_inv (hρ3 : rho ^ 3 = 1) : rho⁻¹ * rho⁻¹ = rho := by
-  have h3 : rho * rho * rho = 1 := by rw [← pow_three']; exact hρ3
-  rw [← mul_self_eq_inv hρ3,
-    show (rho * rho) * (rho * rho) = rho * (rho * rho * rho) by group, h3, mul_one]
-
-omit [Finite G] in
-private lemma rho_conj_inv (hρ3 : rho ^ 3 = 1) (x : G) :
-    rho * (rho * x * rho⁻¹) * rho⁻¹ = rho⁻¹ * x * rho := by
-  calc rho * (rho * x * rho⁻¹) * rho⁻¹
-      = (rho * rho) * x * (rho⁻¹ * rho⁻¹) := by group
-    _ = rho⁻¹ * x * rho := by rw [mul_self_eq_inv hρ3, inv_mul_inv hρ3]
-
-omit [Finite G] in
 private lemma mul_rotate (hY : CFSG.Open.IsElemAbelian 2 Y) {x y z : G} (hx : x ∈ Y)
     (hy : y ∈ Y) (hz : z ∈ Y) : x * y * z = z * x * y := by
   calc x * y * z = x * (y * z) := mul_assoc x y z
-    _ = x * (z * y) := by rw [comm_of_mem hY hy hz]
+    _ = x * (z * y) := by rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY hy hz]
     _ = x * z * y := (mul_assoc x z y).symm
-    _ = z * x * y := by rw [comm_of_mem hY hx hz]
+    _ = z * x * y := by rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY hx hz]
 
 omit [Finite G] in
 private lemma eq_one_of_eq_mul_left {v b : G} (h : b = v * b) : v = 1 := by
@@ -89,7 +57,7 @@ theorem orbit_norm (hY : CFSG.Open.IsElemAbelian 2 Y) (hρ3 : rho ^ 3 = 1)
   have hb_inv : (rho * v * rho⁻¹)⁻¹ = rho * v * rho⁻¹ :=
     inv_eq_of_mul_eq_one_right (by simpa [pow_two] using hY.2 (rho * v * rho⁻¹) hb)
   rw [hv_inv, hb_inv]
-  exact (comm_of_mem hY hv hb).symm
+  exact (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY hv hb).symm
 
 omit [Finite G] in
 theorem orbit_ne (hfix : ∀ x ∈ Y, rho * x * rho⁻¹ = x → x = 1) (hv : v ∈ Y) (hv1 : v ≠ 1) :
@@ -105,7 +73,7 @@ theorem mem_orbitGrp_iff (hY : CFSG.Open.IsElemAbelian 2 Y)
   have hv2 : v * v = 1 := by simpa [pow_two] using hY.2 v hv
   have hb2 : (rho * v * rho⁻¹) * (rho * v * rho⁻¹) = 1 := by
     simpa [pow_two] using hY.2 (rho * v * rho⁻¹) hb
-  have hab : v * (rho * v * rho⁻¹) = (rho * v * rho⁻¹) * v := comm_of_mem hY hv hb
+  have hab : v * (rho * v * rho⁻¹) = (rho * v * rho⁻¹) * v := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY hv hb
   have h := mem_closure_pair_of_invol (x := x) hv2 hb2 hab
   unfold orbitGrp
   exact h
@@ -125,7 +93,7 @@ theorem orbitGrp_props (hY : CFSG.Open.IsElemAbelian 2 Y) (_hρ3 : rho ^ 3 = 1)
     · exact hv
     · exact hb
   have hEA : CFSG.Open.IsElemAbelian 2 (orbitGrp rho v) := by
-    refine ⟨⟨⟨fun a b => Subtype.ext (comm_of_mem hY (hle a.2) (hle b.2))⟩⟩, ?_⟩
+    refine ⟨⟨⟨fun a b => Subtype.ext (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY (hle a.2) (hle b.2))⟩⟩, ?_⟩
     intro x hx
     exact hY.2 x (hle hx)
   refine ⟨hle, hEA, ?_⟩
@@ -139,7 +107,7 @@ theorem orbitGrp_props (hY : CFSG.Open.IsElemAbelian 2 Y) (_hρ3 : rho ^ 3 = 1)
       _ = 1 := by rw [h]; group
   have hbv : rho * v * rho⁻¹ ∉ zpowers v := by
     intro hmem
-    rcases mem_zpowers_invol hv2 hmem with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hv2 hmem with h | h
     · exact hb_ne_one h
     · exact (orbit_ne hfix hv hv1) h.symm
   have hcl : orbitGrp rho v = zpowers v ⊔ zpowers (rho * v * rho⁻¹) := by
@@ -156,7 +124,7 @@ theorem orbitGrp_props (hY : CFSG.Open.IsElemAbelian 2 Y) (_hρ3 : rho ^ 3 = 1)
     intro a ha c hc
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-    exact Commute.zpow_zpow (comm_of_mem hY hv hb) m n
+    exact Commute.zpow_zpow (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY hv hb) m n
   have hinf : zpowers v ⊓ zpowers (rho * v * rho⁻¹) = ⊥ := by
     by_contra hne
     have hdvd : Nat.card ↥(zpowers v ⊓ zpowers (rho * v * rho⁻¹)) ∣ 2 := by
@@ -170,7 +138,7 @@ theorem orbitGrp_props (hY : CFSG.Open.IsElemAbelian 2 Y) (_hρ3 : rho ^ 3 = 1)
         rw [← heq]
         exact inf_le_left
       exact hbv (hle2 (Subgroup.mem_zpowers _))
-  have hprod := card_sup_mul_card_inf hcomm_pow
+  have hprod := RankThree.GF2n.Parrott.card_sup_mul_card_inf_of_commute' hcomm_pow
   rw [← hcl, hcardv, hcardb, hinf, Subgroup.card_bot, mul_one] at hprod
   norm_num at hprod
   exact hprod
@@ -197,7 +165,7 @@ theorem orbitGrp_inv (hY : CFSG.Open.IsElemAbelian 2 Y) (hρ3 : rho ^ 3 = 1)
         _ = (rho * v * rho⁻¹) * (v * (rho * v * rho⁻¹)) := by
               rw [orbit_norm hY hρ3 hρY hfix hv]
         _ = v := by
-              rw [← mul_assoc, comm_of_mem hY hb hv, mul_assoc,
+              rw [← mul_assoc, ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY hb hv, mul_assoc,
                 show (rho * v * rho⁻¹) * (rho * v * rho⁻¹) = 1 by
                   simpa [pow_two] using hY.2 (rho * v * rho⁻¹) hb, mul_one]]
 

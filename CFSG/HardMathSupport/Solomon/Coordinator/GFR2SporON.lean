@@ -83,7 +83,7 @@ theorem onSimpleNoPumpup_of_inputs (hOut : ONOuterTwo) (hOG : UniquenessMaximal.
     obtain ⟨g, hg⟩ := exists_conj_of_pow_three (hOut Y hq.1 ⟨e⟩) hx3
     have hg3 : g ^ 3 = 1 := by
       have h1 : MulAut.conj (g ^ 3) = 1 := by rw [map_pow, hg, hx3]
-      have h2 := CFSG.RankThree.PartTwo.Sec10.Step1012ClaimKProof.conj_eq_one_iff.1 h1
+      have h2 := ii4_conj_eq_one_iff_mem_center.1 h1
       rwa [hbot, Subgroup.mem_bot] at h2
     have hg1 : g ≠ 1 := by
       rintro rfl

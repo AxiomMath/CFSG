@@ -4,6 +4,9 @@ public import Certificates.Data.H9Four
 public import Certificates.Data.Kernel.H9Four.Pk
 public import CFSG.Certificates.Kernel.Misc.Spec.F2Mat
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
 
 public section
 
@@ -20,24 +23,12 @@ open CFSG.Quasithin.H13.H9Four CFSG.KC.H9Four CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.
 
 @[simp] theorem impB_eq (a b : Bool) : impB a b = (!a || b) := by cases a <;> rfl
 
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by cases y <;> rfl
-
-theorem letB_eq (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by cases y <;> rfl
-
 theorem allL_iff (l : List ℕ) (f : ℕ → Bool) : allL l f = true ↔ ∀ x ∈ l, f x = true := by
   induction l with
   | nil => exact ⟨fun _ _ h => absurd h List.not_mem_nil, fun _ => rfl⟩
   | cons x t ih =>
     change andB (f x) (allL t f) = true ↔ _
     rw [andB_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
-
-theorem anyL_iff (l : List ℕ) (f : ℕ → Bool) : anyL l f = true ↔ ∃ x ∈ l, f x = true := by
-  induction l with
-  | nil => exact ⟨fun h => absurd h Bool.false_ne_true, fun ⟨_, h, _⟩ => absurd h List.not_mem_nil⟩
-  | cons x t ih =>
-    change orB (f x) (anyL t f) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, ih]
-    simp
 
 theorem allN_iff (n : ℕ) (f : ℕ → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
@@ -68,22 +59,6 @@ theorem anyN_iff (n : ℕ) (f : ℕ → Bool) : anyN n f = true ↔ ∃ i < n, f
       · exact Or.inr ⟨i, h', h⟩
       · exact Or.inl h
 
-theorem memN_iff (x : ℕ) (l : List ℕ) : memN x l = true ↔ x ∈ l := by
-  unfold memN
-  rw [letB_eq]
-  induction l with
-  | nil => exact ⟨fun h => absurd h Bool.false_ne_true, fun h => absurd h List.not_mem_nil⟩
-  | cons z t ih =>
-    change orB (Nat.beq x z) _ = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, ih, List.mem_cons, Nat.beq_eq]
-
-theorem lenN_eq (l : List ℕ) : lenN l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x t ih =>
-    change Nat.succ (lenN t) = _
-    rw [ih, List.length_cons]
-
 theorem eqLN_iff (a b : List ℕ) : eqLN a b = true ↔ a = b := by
   induction a generalizing b with
   | nil => cases b <;> simp [eqLN]
@@ -100,7 +75,7 @@ theorem nodupN_iff (l : List ℕ) : nodupN l = true ↔ l.Nodup := by
   | cons z t ih =>
     change andB (notB (memN z t)) (nodupN t) = true ↔ _
     rw [andB_eq, notB_eq, Bool.and_eq_true, ih, List.nodup_cons, Bool.not_eq_true',
-      ← Bool.not_eq_true, memN_iff]
+      ← Bool.not_eq_true, GL62.memN_gl]
 
 theorem mapL_eq (g : ℕ → ℕ) (l : List ℕ) : mapL g l = l.map g := by
   induction l with
@@ -142,12 +117,6 @@ theorem nthK_eq (L : List (List ℕ)) (i : ℕ) : nthK L i = L.getD i [] := by
     | zero => rfl
     | succ i => exact ih i
 
-theorem land_eq (x y : ℕ) : Nat.land x y = x &&& y := rfl
-theorem lor_eq (x y : ℕ) : Nat.lor x y = x ||| y := rfl
-theorem xor_eq (x y : ℕ) : Nat.xor x y = x ^^^ y := rfl
-theorem shiftLeft_eq (x y : ℕ) : Nat.shiftLeft x y = x <<< y := rfl
-theorem shiftRight_eq (x y : ℕ) : Nat.shiftRight x y = x >>> y := rfl
-
 theorem toMatrix_ofCode (k : ℕ) : (Mat.ofCode k).toMatrix = pkMat 4 k := by
   ext i j
   simp [Mat.toMatrix, Mat.ofCode, pkMat]
@@ -176,7 +145,7 @@ theorem pkMat_mul4 (a b : ℕ) : pkMat 4 (mul4 a b) = pkMat 4 a * pkMat 4 b := p
 
 theorem testBit_tr4 (a : ℕ) {i j : ℕ} (hi : i < 4) (hj : j < 4) :
     (tr4 a).testBit (4 * i + j) = a.testBit (4 * j + i) := by
-  simp only [tr4, letN_eq, land_eq, xor_eq, shiftLeft_eq, shiftRight_eq]
+  simp only [tr4, KS.PK.letN_eq, CFSG.raw_land, CFSG.raw_xor, CFSG.r_shl, Nat.shiftRight_eq]
   have c1 : ∀ n, Nat.testBit 2570 n = decide (2570 / 2 ^ n % 2 = 1) :=
     fun _ => Nat.testBit_eq_decide_div_mod_eq
   have c2 : ∀ n, Nat.testBit 204 n = decide (204 / 2 ^ n % 2 = 1) :=
@@ -255,7 +224,7 @@ theorem mul4_lt (a b : ℕ) : mul4 a b < 2 ^ 16 := by
   exact key 4
 
 theorem tr4_lt {a : ℕ} (ha : a < 2 ^ 16) : tr4 a < 2 ^ 16 := by
-  simp only [tr4, letN_eq, land_eq, xor_eq, shiftLeft_eq, shiftRight_eq]
+  simp only [tr4, KS.PK.letN_eq, CFSG.raw_land, CFSG.raw_xor, CFSG.r_shl, Nat.shiftRight_eq]
   have ht : ∀ x, (x &&& 2570) <<< 3 < 2 ^ 16 := fun x => by
     rw [Nat.shiftLeft_eq]
     have := Nat.and_le_right (n := x) (m := 2570)
@@ -277,8 +246,6 @@ theorem pkMat_eq_iff {a b : ℕ} (ha : a < 2 ^ 16) (hb : b < 2 ^ 16) : pkMat 4 a
   ⟨fun h => ofCode_injective ha hb (by rw [ofCode_eq_ofMatrix, h, ← ofCode_eq_ofMatrix]),
     fun h => h ▸ rfl⟩
 
-theorem lt_two {b : ℕ} (h : b < 2) : b = 0 ∨ b = 1 := by omega
-
 @[expose] noncomputable def decE (t : ℕ) : Elt := ⟨Mat.ofCode (fa t), Mat.ofCode (fai t), Nat.beq (fb t) 1⟩
 
 @[expose] def Canon (t : ℕ) : Prop := ∃ a < 2 ^ 16, ∃ ai < 2 ^ 16, ∃ b < 2, t = mkE a ai b
@@ -286,12 +253,12 @@ theorem lt_two {b : ℕ} (h : b < 2) : b = 0 ∨ b = 1 := by omega
 theorem testBit_mkE (a ai b n : ℕ) : (mkE a ai b).testBit n =
     (a.testBit n || (decide (16 ≤ n) && ai.testBit (n - 16)) ||
       (decide (32 ≤ n) && b.testBit (n - 32))) := by
-  simp only [mkE, lor_eq, shiftLeft_eq, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_assoc]
+  simp only [mkE, CFSG.raw_lor, CFSG.r_shl, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_assoc]
 
 theorem fa_mkE {a : ℕ} (ha : a < 2 ^ 16) (ai b : ℕ) : fa (mkE a ai b) = a := by
   apply Nat.eq_of_testBit_eq
   intro n
-  simp only [fa, land_eq, Nat.testBit_and, testBit_mkE]
+  simp only [fa, CFSG.raw_land, Nat.testBit_and, testBit_mkE]
   have h65 : (65535 : ℕ) = 2 ^ 16 - 1 := by norm_num
   rw [h65, Nat.testBit_two_pow_sub_one]
   by_cases hn : n < 16
@@ -302,7 +269,7 @@ theorem fa_mkE {a : ℕ} (ha : a < 2 ^ 16) (ai b : ℕ) : fa (mkE a ai b) = a :=
 theorem fai_mkE {a ai : ℕ} (ha : a < 2 ^ 16) (hai : ai < 2 ^ 16) (b : ℕ) : fai (mkE a ai b) = ai := by
   apply Nat.eq_of_testBit_eq
   intro n
-  simp only [fai, land_eq, shiftRight_eq, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mkE]
+  simp only [fai, CFSG.raw_land, Nat.shiftRight_eq, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mkE]
   have h65 : (65535 : ℕ) = 2 ^ 16 - 1 := by norm_num
   rw [h65, Nat.testBit_two_pow_sub_one]
   rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num) (by omega)))]
@@ -315,7 +282,7 @@ theorem fai_mkE {a ai : ℕ} (ha : a < 2 ^ 16) (hai : ai < 2 ^ 16) (b : ℕ) : f
 theorem fb_mkE {a ai b : ℕ} (ha : a < 2 ^ 16) (hai : ai < 2 ^ 16) (hb : b < 2) : fb (mkE a ai b) = b := by
   apply Nat.eq_of_testBit_eq
   intro n
-  simp only [fb, land_eq, shiftRight_eq, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mkE]
+  simp only [fb, CFSG.raw_land, Nat.shiftRight_eq, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mkE]
   rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num) (by omega))),
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hai (Nat.pow_le_pow_right (by norm_num) (by omega)))]
   rcases lt_two hb with rfl | rfl
@@ -356,18 +323,18 @@ theorem canon_oneE : Canon oneE := oneE_eq ▸ canon_mkE one4_lt one4_lt (by nor
 
 theorem canon_mulE (s t : ℕ) : Canon (mulE s t) := by
   unfold mulE
-  simp only [letN_eq]
+  simp only [KS.PK.letN_eq]
   cases Nat.beq (fb s) 1
   · exact canon_mkE (mul4_lt _ _) (mul4_lt _ _) (fb_lt t)
   · refine canon_mkE (mul4_lt _ _) (mul4_lt _ _) ?_
     have := fb_lt t
-    rw [xor_eq]
+    rw [raw_xor]
     rcases lt_two this with h | h <;> rw [h] <;> decide +kernel
 
 theorem decE_mulE (s t : ℕ) : decE (mulE s t) = (decE s).mul (decE t) := by
   have hb := canon_mulE s t
   unfold mulE
-  simp only [letN_eq]
+  simp only [KS.PK.letN_eq]
   cases hs : Nat.beq (fb s) 1
   · simp only
     rw [decE_mkE (mul4_lt _ _) (mul4_lt _ _) (fb_lt t)]

@@ -106,7 +106,7 @@ theorem conjClosure_sup_eq {X T D : Subgroup G} (hTX : T ≤ Subgroup.normalizer
   refine le_antisymm (conjClosure_le fun g hg x hx => ?_)
     (conjClosure_mono le_rfl le_sup_right)
   have hDT' : D ≤ Subgroup.normalizer ((T : Subgroup G) : Set G) := hDT
-  obtain ⟨t, ht, d, hd, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hDT').mp hg
+  obtain ⟨t, ht, d, hd, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDT').mp hg
   have ht' : d⁻¹ * t * d ∈ T := by
     have := (Subgroup.mem_normalizer_iff.mp (D.inv_mem hd |> hDT) t).mp ht
     simpa using this

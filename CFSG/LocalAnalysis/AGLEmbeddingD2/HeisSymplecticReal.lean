@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareSymplectic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisEngine
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ParabRealThree
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -524,33 +525,19 @@ section A1
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem sl2_matrix_pow_five {ω : F} (hω : ω ^ 2 + ω + 1 = 0) :
-    (!![1 + ω, 1; ω, 1] : Matrix (Fin 2) (Fin 2) F) ^ 5 = 1 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  ext i j
-  fin_cases i <;> fin_cases j
-  · simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination (8 + 19 * ω + 8 * ω ^ 2 + ω ^ 3) * hω + (-4 - 6 * ω) * h2
-  · simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination (13 + 7 * ω + ω ^ 2) * hω + (-4) * h2
-  · simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination (13 * ω + 7 * ω ^ 2 + ω ^ 3) * hω + (-4 * ω) * h2
-  · simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination (8 + 6 * ω + ω ^ 2) * hω + (-4 - 2 * ω) * h2
-
 theorem sl2_real {ω : F} (hω : ω ^ 2 + ω + 1 = 0) :
     (sl2Upper (1 : F)) ^ 2 = 1 ∧ (sl2Lower ω) ^ 2 = 1 ∧
       (sl2Upper (1 : F) * sl2Lower ω) ^ 5 = 1 ∧ sl2Upper (1 : F) * sl2Lower ω ≠ 1 := by
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have hxy : ((sl2Upper (1 : F) * sl2Lower ω : Matrix.SpecialLinearGroup (Fin 2) F) :
       Matrix (Fin 2) (Fin 2) F) = !![1 + ω, 1; ω, 1] := by
-    rw [Matrix.SpecialLinearGroup.coe_mul, CFSG.LieType.Steinberg.Sp.coe_sl2Upper,
-      CFSG.LieType.Steinberg.Sp.coe_sl2Lower]
+    rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper',
+      HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   refine ⟨CFSG.AGLEmbeddingD2.ParabRealThree.sl2Upper_one_sq, ?_, ?_, ?_⟩
   · refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-    rw [Matrix.SpecialLinearGroup.coe_pow, CFSG.LieType.Steinberg.Sp.coe_sl2Lower,
+    rw [Matrix.SpecialLinearGroup.coe_pow, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower',
       Matrix.SpecialLinearGroup.coe_one]
     fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
     · linear_combination ω * h2

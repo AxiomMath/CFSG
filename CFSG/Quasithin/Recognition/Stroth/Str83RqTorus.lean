@@ -68,7 +68,7 @@ theorem exists_sylow_imageOTwoQuot {L T : Subgroup G} (hT : IsSylowTwoOf T L) :
     exact hTq.2.2 (heq.symm ▸ h)
   exact ⟨hTq.2.1.toSylow hidx, IsPGroup.toSylow_coe _ _⟩
 
-private theorem card_normalizer_imageOTwoQuot_l2 {L T : Subgroup G} {f : ℕ} (hf : 2 ≤ f)
+public theorem card_normalizer_imageOTwoQuot_l2 {L T : Subgroup G} {f : ℕ} (hf : 2 ≤ f)
     (hL2 : IsL2Quot f (oTwoQuot ↥L)) (hT : IsSylowTwoOf T L) :
     Nat.card (Subgroup.normalizer (imageOTwoQuot L T : Set (oTwoQuot ↥L))) =
       2 ^ f * (2 ^ f - 1) := by

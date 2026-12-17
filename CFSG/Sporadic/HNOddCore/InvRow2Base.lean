@@ -8,26 +8,24 @@ public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.RkCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.RankCheck
 public meta import CFSG.Sporadic.HNOddCore.RankData
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Finset.Card
+import Certificates.Kernel.Sporadic.OddCore.HN2090
 
 @[expose] public noncomputable section
 
@@ -41,7 +39,7 @@ theorem fixCount_spec {n : ℕ} {t : Array ℕ} {g : Perm (Fin n)} (ht : PRep n 
   rw [card_fix_eq, fixCount, ← List.countP_eq_length_filter]
   have e : (List.range n).countP (fun i => t[i]! == i) =
       ((Finset.range n).filter fun i => t[i]! = i).card := by
-    rw [card_filter_range_eq_countP']
+    rw [card_filter_range_eq_countP]
     exact List.countP_congr fun i _ => by simp
   rw [e]
   refine Finset.card_bij (fun x _ => x.val) ?_ ?_ ?_
@@ -120,7 +118,7 @@ theorem rank_parts :
     rankCertOK (subId (mword mH mHi InvData.t2Word)) invRankRows[0]! 56 = true ∧
     rankCertOK (subId (mword mH mHi InvData.t4Word)) invRankRows[1]! 64 = true ∧
     rankCertOK (subId rowsA) invRankRows[2]! 56 = true := by
-  have h := inv_rank_cert
+  have h := CertificateChecks.KernelSpor.HN2090.facts2090
   unfold invRankChecks at h
   rw [← mRegs_eq, ← mH_eq, ← mHi_eq] at h
   unfold invRankChecksH at h

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BGenIdx
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -75,7 +77,7 @@ theorem index_four_core {k m : ℕ} {z : G} {R : Subgroup G} (D : TwoCentralData
     Subgroup.mem_centralizer_singleton_iff.2 (hAz a ha)
   have hZ : ∀ w ∈ (Subgroup.center ↥R).map R.subtype, w = 1 ∨ w = z := by
     intro w hw
-    obtain ⟨hwR, hwc⟩ := mem_center_map_iff.1 hw
+    obtain ⟨hwR, hwc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hw
     by_cases hw1 : w = 1
     · exact Or.inl hw1
     · exact Or.inr
@@ -91,7 +93,7 @@ theorem index_four_core {k m : ℕ} {z : G} {R : Subgroup G} (D : TwoCentralData
     have hTz : T ≤ Subgroup.centralizer ({z} : Set G) := fun t ht =>
       Subgroup.mem_centralizer_singleton_iff.2
         (Subgroup.mem_centralizer_iff.1 (hTZ ht) z
-          (mem_center_map_iff.2 ⟨D.z_mem, D.z_central⟩)).symm
+          (Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨D.z_mem, D.z_central⟩)).symm
     exact D.contains B T (hBA.trans hAc) hTz hB hBc hT2 (hBA.trans hAT)
   have hR₀R : R₀ ≤ R := by
     refine hU R₀ hR₀.1 hKB fun r hr => Subgroup.mem_centralizer_iff.2 fun w hw => ?_

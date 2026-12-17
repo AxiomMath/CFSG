@@ -3,13 +3,13 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finiteness
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.Quad
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.S265.BSCl
 
-open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux
-  (card_two_charP card_two_cases)
 
 theorem exists_fixed_ne_zero_of_card_two {F V H : Type*} [Field F] [AddCommGroup V] [Module F V]
     [Finite V] [Group H] (hF : Nat.card F = 2) (hH : IsPGroup 2 H) (φ : H →* (V ≃ₗ[F] V))
@@ -39,13 +39,13 @@ theorem eq_zero_or_eq_or_eq_add_of_finrank_two {F V : Type*} [Field F] [AddCommG
     {w w' : V} (hw : w ∈ M) (hw' : w' ∈ M) (hw0 : w ≠ 0) (hw'0 : w' ≠ 0) (hne : w ≠ w')
     {v : V} (hv : v ∈ M) : v = 0 ∨ v = w ∨ v = w' ∨ v = w + w' := by
   have h2 : (2 : F) = 0 := by
-    have := card_two_charP hF
+    have := EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two hF
     exact CharP.cast_eq_zero F 2
   have hww : w + w = 0 := by rw [← two_smul F w, h2, zero_smul]
   have hli : LinearIndependent F ![w, w'] := by
     rw [LinearIndependent.pair_iff]
     intro s t hst
-    rcases card_two_cases hF s with rfl | rfl <;> rcases card_two_cases hF t with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card_eq_two hF s with rfl | rfl <;> rcases eq_zero_or_eq_one_of_card_eq_two hF t with rfl | rfl
     · simp
     · simp at hst; exact absurd hst hw'0
     · simp at hst; exact absurd hst hw0
@@ -66,12 +66,12 @@ theorem eq_zero_or_eq_or_eq_add_of_finrank_two {F V : Type*} [Field F] [AddCommG
       rfl
   rw [← hspan, Submodule.mem_span_pair] at hv
   obtain ⟨a, b, rfl⟩ := hv
-  rcases card_two_cases hF a with rfl | rfl <;> rcases card_two_cases hF b with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card_eq_two hF a with rfl | rfl <;> rcases eq_zero_or_eq_one_of_card_eq_two hF b with rfl | rfl <;>
     simp
 
 theorem cast_three_ne_zero_of_card_two {F : Type*} [Field F] (hF : Nat.card F = 2) :
     ((3 : ℕ) : F) ≠ 0 := by
-  have := card_two_charP hF
+  have := EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two hF
   intro h
   have h2 : 2 ∣ 3 := (CharP.cast_eq_zero_iff F 2 3).mp h
   omega

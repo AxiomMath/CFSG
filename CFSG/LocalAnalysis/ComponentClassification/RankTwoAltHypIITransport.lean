@@ -12,9 +12,6 @@ open scoped commutatorElement
 
 variable {α β : Type*}
 
-theorem perm_apply_inv (σ : Perm β) (b : β) : σ (σ⁻¹ b) = b :=
-  σ.apply_symm_apply b
-
 theorem viaEmbeddingHom_apply_image (ι : α ↪ β) (π : Perm α) (a : α) :
     viaEmbeddingHom ι π (ι a) = ι (π a) :=
   viaEmbedding_apply π ι a

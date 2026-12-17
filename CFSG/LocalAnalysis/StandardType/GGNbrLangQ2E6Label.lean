@@ -24,7 +24,7 @@ private theorem datumOn_e6_of_marking {X : Type} [Group X] [Finite X]
     DatumOn (fun t => t = .E6 ∨ t = .twE6) X A δ J := by
   obtain ⟨_, lab, hlab, hraw⟩ := hm
   have ht : lab.tag = .E6 ∨ lab.tag = .twE6 :=
-    e6TwoLeaf_rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun _ _ _ _ h => h.2.2.elim fun _ ht => ht) hraw)
   have hhas : GGHasLabel lab (X ⧸ Subgroup.center X) :=
     largeEvenRawDatum_mono (fun _ _ _ _ h => ⟨h.2.2.choose⟩) hraw
@@ -46,7 +46,7 @@ private theorem exists_label_not_exc_of_e6_datum {X : Type} [Group X] [Finite X]
         ¬ (lab.tag = .E6 ∨ lab.tag = .twE6 ∨ lab.tag = .E7) := by
   obtain ⟨hperf, lab₀, hlab₀, hraw₀⟩ := hd.2.2.2
   have ht₀ : lab₀.tag = .E6 ∨ lab₀.tag = .twE6 :=
-    e6TwoLeaf_rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun _ _ _ _ h => h.2.2.elim fun _ ht => ht.1) hraw₀)
   by_cases hn : 2 ≤ lab₀.n
   · have hq : LargeEvenMarking X (fun lab _ _ _ _ _ => 2 ≤ lab.n) :=
@@ -61,7 +61,7 @@ private theorem exists_label_not_exc_of_e6_datum {X : Type} [Group X] [Finite X]
     obtain ⟨_, lab₁, _, hraw₁⟩ := ggTorsion_E6eps_unique_label hdat hq hd.2.1
     have hc : ∃ lab, LargeEvenInLambda2 lab ∧
         GGHasLabel lab (J ⧸ Subgroup.center J) ∧ E6CompLabel (2 ^ lab₁.n) lab :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun _ _ _ _ h => h.2.2.elim fun _ hc => hc.2) hraw₁)
     obtain ⟨lab, hlab, hhas, hc⟩ := hc
     refine ⟨lab, hlab, hhas, ?_⟩
@@ -105,7 +105,7 @@ theorem ggConfig_not_excLabel_of_e6_marking {G : Type} [Group G] [Finite G]
     exists_label_not_exc_of_e6_datum (datumOn_e6_of_marking hd hm)
   have hJL : J ≤ L := hcfg.2.2.1.2.2.2.2.2.1.1.trans inf_le_left
   have hhasJ : GGHasLabel lab (J ⧸ Subgroup.center J) :=
-    ggHasLabel_of_mulEquiv (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hJL)) hhas
+    ggTP_hasLabel_of_mulEquiv (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hJL)) hhas
   have hiso := ggLabelRigidInput_holds labJ lab _ hΛJ hΛ hJ hhasJ
   have heq : lab = labJ := by
     refine ggLabelIso_eq_of_exceptional ?_ ?_ ?_ ?_ ?_ ?_ hiso <;>

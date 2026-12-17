@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148WA5Normal
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 
 public section
 
@@ -34,9 +35,6 @@ theorem img148_sSup_le {S : Set (Subgroup G)} (hS : ∀ Q ∈ S, Q ≤ Y ⊔ A)
   rw [img148_le_iff (sSup_le hS)]
   exact sSup_le fun Q hQ => (img148_le_iff (hS Q hQ)).mp (h Q hQ)
 
-theorem img148_mono {X X' : Subgroup G} (h : X ≤ X') : img148 A Y X ≤ img148 A Y X' :=
-  Subgroup.map_mono fun _ hx => h hx
-
 variable [Finite G]
 
 omit [Finite G] in
@@ -51,7 +49,7 @@ theorem eq_top_of_isPGroup_three {LB : Subgroup G → Subgroup G}
       img148 A Y Q ≤ N.map (img148 A Y (deltaZero A LB Y)).subtype := by
     intro Q hQ
     have hQX : img148 A Y Q ≤ img148 A Y (deltaZero A LB Y) :=
-      img148_mono (le_deltaZero hQ.1 hQ.2)
+      Sec14.img148_mono (le_deltaZero hQ.1 hQ.2)
     have hQ3 : ¬ 3 ∣ Nat.card Q :=
       (isPiSubgroup_piCompl_iff Nat.prime_three Q).mp hQ.1.1.1.2.1
     set K : Subgroup ↥(img148 A Y (deltaZero A LB Y)) :=
@@ -89,7 +87,7 @@ theorem img148_eq_of_noNormal3 {X D : Subgroup G} (hXY : X ≤ Y ⊔ A) (hDX : D
     img148 A Y X = img148 A Y D := by
   set O := pPrimeCoreOf 3 X with hO
   have hOX : O ≤ X := pPrimeCoreOf_le 3 X
-  have hOX' : img148 A Y O ≤ img148 A Y X := img148_mono hOX
+  have hOX' : img148 A Y O ≤ img148 A Y X := Sec14.img148_mono hOX
   have hnorm : img148 A Y X ≤ Subgroup.normalizer ((img148 A Y O : Subgroup _) : Set _) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_normalizer_iff]
@@ -122,7 +120,7 @@ theorem img148_eq_of_noNormal3 {X D : Subgroup G} (hXY : X ≤ Y ⊔ A) (hDX : D
     have : (⟨y, hOX' hy⟩ : ↥(img148 A Y X)) ∈ K := Subgroup.mem_subgroupOf.mpr hy
     rw [hK0, Subgroup.mem_bot] at this
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  refine le_antisymm ?_ (img148_mono hDX)
+  refine le_antisymm ?_ (Sec14.img148_mono hDX)
   have hOD : img148 A Y (O ⊔ D) ≤ img148 A Y O ⊔ img148 A Y D := by
     rw [img148_le_iff (sup_le (hOX.trans hXY) (hDX.trans hXY))]
     exact sup_le ((img148_le_iff (hOX.trans hXY)).mp le_sup_left)

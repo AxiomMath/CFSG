@@ -61,7 +61,7 @@ private theorem rckRPlr_range_eq_ker_and_finrank {F : Type} [Field F]
   let f : (Fin 2 → F) →ₗ[F] (Fin 2 → F) := Matrix.toLin' N
   have hf : f = Matrix.toLin' N := rfl
   have hff : f.comp f = 0 := by
-    rw [hf, ← Matrix.toLin'_mul, hN2]
+    rw [hf, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN2]
     ext v
     simp
   have hle : LinearMap.range f ≤ LinearMap.ker f := LinearMap.range_le_ker_iff.mpr hff
@@ -126,9 +126,9 @@ private theorem rckRPlr_range_eq_of_sq_zero_of_commute {F : Type} [Field F]
         have he : Matrix.toLin' N (Matrix.toLin' M w) =
             Matrix.toLin' M (Matrix.toLin' N w) := by
           calc Matrix.toLin' N (Matrix.toLin' M w)
-              = Matrix.toLin' (N * M) w := by rw [Matrix.toLin'_mul]; rfl
+              = Matrix.toLin' (N * M) w := by rw [Matrix.toLin'_apply' (N * M), Matrix.mulVecLin_mul]; rfl
             _ = Matrix.toLin' (M * N) w := by rw [hNM]
-            _ = Matrix.toLin' M (Matrix.toLin' N w) := by rw [Matrix.toLin'_mul]; rfl
+            _ = Matrix.toLin' M (Matrix.toLin' N w) := by rw [Matrix.toLin'_apply' (M * N), Matrix.mulVecLin_mul]; rfl
         rw [he]
         exact LinearMap.mem_range_self _ _
       rwa [hinf, Submodule.mem_bot] at hmem

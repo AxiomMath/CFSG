@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisPair
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -230,7 +231,7 @@ theorem u3_comm_of_coprime (A w : U3U h) {N : ℕ} (hN : Nat.Coprime N 3)
         ((w : GL (Fin 3) K) * GeneralLinearGroup.scalar (Fin 3) w₀) =
           1 * ((w : GL (Fin 3) K) * GeneralLinearGroup.scalar (Fin 3) w₀) := by
       rw [map_pow, one_mul, ← h1, h2]
-    exact scalar_injective (by rw [map_one]; exact mul_right_cancel h3)
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twPlane_scalar_injective (by rw [map_one]; exact mul_right_cancel h3)
   have hl3 : l ^ 3 = 1 := by
     have h1 := pow_mul_pow_comm_central (fun g => hcent l g) hAw 1 3
     rw [pow_one, one_mul, hw₁] at h1
@@ -241,7 +242,7 @@ theorem u3_comm_of_coprime (A w : U3U h) {N : ℕ} (hN : Nat.Coprime N 3)
         (GeneralLinearGroup.scalar (Fin 3) w₁ * (A : GL (Fin 3) K)) =
           1 * (GeneralLinearGroup.scalar (Fin 3) w₁ * (A : GL (Fin 3) K)) := by
       rw [map_pow, one_mul, ← h1, h2]
-    exact scalar_injective (by rw [map_one]; exact mul_right_cancel h3)
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twPlane_scalar_injective (by rw [map_one]; exact mul_right_cancel h3)
   have hl1 : l = 1 := by
     have := Nat.eq_one_of_dvd_coprimes hN (orderOf_dvd_of_pow_eq_one hlN)
       (orderOf_dvd_of_pow_eq_one hl3)

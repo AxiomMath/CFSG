@@ -88,7 +88,7 @@ theorem rk_inf_fixV_of_plane (h : E9Z4Str X Tb P) {t : MulAut V} (ht : t ∈ Tb)
   have htsq : t ^ 2 = 1 := by rw [← ht2]; exact pow_orderOf_eq_one t
   have hn := h.zpowers_le_normalizer_of_le htX ht2 hQ
   have hW : ∀ x ∈ Subgroup.zpowers t, ∀ w ∈ commV Q, x w ∈ commV Q := fun x hx w hw =>
-    commV_smul_mem (fun p hp => (Subgroup.mem_normalizer_iff.mp (hn hx) p).mp hp) hw
+    commV_apply_mem_of_normalizes (fun p hp => (Subgroup.mem_normalizer_iff.mp (hn hx) p).mp hp) hw
   have hsum := rk_commSub_add_rk_inf_fixV hW
   have hle : commSub (commV Q) (Subgroup.zpowers t) ≤ commV Q ⊓ fixV (Subgroup.zpowers t) :=
     commSub_zpowers_le_inf_fixV h.sq htsq hW
@@ -106,7 +106,7 @@ theorem rk_inf_fixV_of_plane (h : E9Z4Str X Tb P) {t : MulAut V} (ht : t ∈ Tb)
       rw [(Subgroup.eq_bot_iff_forall _).2 hcon, rk_bot] at hrk
       omega
     have hgv : g v ∈ commV Q :=
-      commV_smul_mem (fun q hq => Q.mul_mem (Q.mul_mem hgQ hq) (Q.inv_mem hgQ)) hv
+      commV_apply_mem_of_normalizes (fun q hq => Q.mul_mem (Q.mul_mem hgQ hq) (Q.inv_mem hgQ)) hv
     have e1 : t (g v) = g v := hfix _ hgv
     have e2 : t (g v) = g⁻¹ v := by
       have htg : t * g = g⁻¹ * t := by

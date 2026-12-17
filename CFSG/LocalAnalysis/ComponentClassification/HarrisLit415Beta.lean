@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma411
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public noncomputable section
 
@@ -11,28 +15,10 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalToo
 
 namespace L415
 
-theorem exists_mem_normalizer_of_lt {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P Q : Subgroup G} (hQ : IsPGroup p Q) (hPQ : P < Q) :
-    ∃ x ∈ Q, x ∉ P ∧ x ∈ normalizer (P : Set G) := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : P.subgroupOf Q < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hPQ.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : Q) ∈ P.subgroupOf Q := by
-      rw [htop]
-      trivial
-    exact Subgroup.mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
-  refine ⟨y, y.2, fun h => hyP (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (P : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hPQ.le]
-    exact hyN
-  exact Subgroup.mem_subgroupOf.mp hy
-
 theorem twoPart_centralizer_conj {G : Type} [Group G] (a c : G) :
     twoPart (centralizer ({c * a * c⁻¹} : Set G)) = twoPart (centralizer ({a} : Set G)) := by
   unfold twoPart
-  rw [← map_conj_centralizer a c, Subgroup.card_map_of_injective (MulAut.conj c).injective]
+  rw [← conjugation_centralizer_singleton_eq a c, Subgroup.card_map_of_injective (MulAut.conj c).injective]
 
 end L415
 
@@ -56,14 +42,14 @@ theorem lt_inf_centralizer [Finite X] (hKF : AutPSL2FusionInput) (hσ : Setup42 
   have hTb : T ≤ centralizer ({b} : Set X) := fun y hy =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hσ.X_le_center_T hbX).2 y hy)
   have hTp : IsPGroup 2 T := hS.isPGroup.to_le hσ.T_le
-  obtain ⟨P, hP, hTP⟩ := exists_isSylowOf_ge hTp hTb
+  obtain ⟨P, hP, hTP⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hTp hTb
   have hTP' : T < P := by
     refine lt_of_le_of_ne hTP fun hTP2 => ?_
     have h1 : Nat.card T = twoPart (centralizer ({b} : Set X)) := by
       rw [hTP2]
       exact hP.card_eq
     omega
-  obtain ⟨n, hnP, hnT, hnN⟩ := L415.exists_mem_normalizer_of_lt hP.isPGroup hTP'
+  obtain ⟨n, hnP, hnT, hnN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hP.isPGroup hTP'
   have hQle : T ⊔ zpowers n ≤ centralizer ({b} : Set X) ⊓
       normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) :=
     sup_le (le_inf hTb le_normalizer) (zpowers_le.mpr (mem_inf.mpr ⟨hP.le hnP, hnN⟩))
@@ -73,7 +59,7 @@ theorem lt_inf_centralizer [Finite X] (hKF : AutPSL2FusionInput) (hσ : Setup42 
     rw [(hσ.isSylowOf_inf_centralizer hKF hV hbX).card_eq]
     exact card_le_twoPart hQp hQle
   have hTQ : T < T ⊔ zpowers n := lt_of_le_of_ne le_sup_left fun h1 =>
-    hnT (h1 ▸ mem_sup_right (mem_zpowers n))
+    hnT (h1 ▸ Subgroup.mem_sup_right (mem_zpowers n))
   have hTV : T ≤ V ⊓ centralizer ({b} : Set X) := le_inf (hσ.T_le.trans hSV) hTb
   refine lt_of_le_of_ne hTV fun h1 => ?_
   have h2 := Subgroup.card_lt_of_lt hTQ
@@ -95,8 +81,8 @@ theorem isBeta411_t_mul [Finite X] (hKF : AutPSL2FusionInput) (hKC : AutPSL2Cent
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set T := zpowers t ⊔ (S ⊓ L) ⊔ zpowers w with hT
   have htX : t ∈ closure {t, w ^ (orderOf w / 2), z} := subset_closure (by simp)
-  have htD : t ∈ zpowers t ⊔ (S ⊓ L) := mem_sup_left (mem_zpowers t)
-  have hzD : z ∈ zpowers t ⊔ (S ⊓ L) := mem_sup_right hσ.z_mem
+  have htD : t ∈ zpowers t ⊔ (S ⊓ L) := Subgroup.mem_sup_left (mem_zpowers t)
+  have hzD : z ∈ zpowers t ⊔ (S ⊓ L) := Subgroup.mem_sup_right hσ.z_mem
   have htbX : t * b ∈ closure {t, w ^ (orderOf w / 2), z} := mul_mem htX hbX
   have htbD : t * b ∉ zpowers t ⊔ (S ⊓ L) := fun h1 => hbD (by
     have h2 := mul_mem (inv_mem htD) h1
@@ -107,7 +93,7 @@ theorem isBeta411_t_mul [Finite X] (hKF : AutPSL2FusionInput) (hKC : AutPSL2Cent
   have hlt' := hσ.lt_inf_centralizer hKF hV hSV htbX hlt
   have hconjX : ∀ v ∈ V, v * t * v⁻¹ ∈ closure {t, w ^ (orderOf w / 2), z} := fun v hv =>
     (mem_normalizer_iff.mp (hσ.normalizer_T_le_normalizer_X (hV.le hv)) t).mp htX
-  obtain ⟨v, hv, hvT⟩ := IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨v, hv, hvT⟩ := exists_mem_notMem_of_lt hlt'
   have hvS : v ∉ S := fun h1 => hvT (by
     rw [← hinf]
     exact mem_inf.mpr ⟨hv, hS.le h1⟩)
@@ -128,7 +114,7 @@ theorem isBeta411_t_mul [Finite X] (hKF : AutPSL2FusionInput) (hKC : AutPSL2Cent
     have hsub : {y : X | ∃ a ∈ V, a * t * a⁻¹ = y} ⊆ {t, t * z} := by
       rintro _ ⟨a, ha, rfl⟩
       rcases hfus a (hconjX a ha) with h1 | h1 <;> rw [h1] <;> simp
-    have hVS := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_pair_le_two t (t * z))
+    have hVS := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_pair_le t (t * z))
     rw [ncard_conj_orbit V htV, ← inf_relIndex_right, inf_comm,
       hσ.inf_centralizer_t hV hSV] at hVS
     have hST := (h.lemma41_of_lift hS hσ.lift hσ.gen3).2.2.2.2.1

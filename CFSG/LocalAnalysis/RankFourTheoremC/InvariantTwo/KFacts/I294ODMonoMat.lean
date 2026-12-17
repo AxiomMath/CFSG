@@ -46,7 +46,7 @@ theorem exists_monomial_matrices {K : Type*} [Field K] {p n : ℕ} [NeZero p] (h
   have hMP : M * P = P * N := by
     ext k j
     have h1 : (M * P) k j = (Matrix.toLin' M (b' j)) k := by
-      rw [Matrix.toLin'_apply, Matrix.mul_apply, Matrix.mulVec, dotProduct]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mul_apply, Matrix.mulVec, dotProduct]
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [hPcol]
     rw [h1, hcol j, Matrix.mul_apply]

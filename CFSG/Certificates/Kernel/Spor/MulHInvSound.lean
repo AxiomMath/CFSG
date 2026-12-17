@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.MulHSound
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -14,7 +15,7 @@ theorem invT_unpack {n w p r : Nat} (hn : n < 4294967296)
     invT n (tabT (unpack n w p)) = tabT (unpack n w r) := by
   obtain ⟨-, -, h3⟩ := CFSG.KS.Raw.Orb.permOK_facts h
   have hP : ∀ i < n, ((tabT (unpack n w p))[i]!).toNat = pg w (mask w) p i := fun i hi => by
-    rw [tabT_get, UInt32.toNat_ofNat', CFSG.KS.Raw.Orb.unpack_get hi,
+    rw [tabT_get, UInt32.toNat_ofNat', SporSch.unpack_getT hi,
       Nat.mod_eq_of_lt (by have := (h3 i hi).1; omega)]
   have hinj : ∀ a < n, ∀ b < n, pg w (mask w) p a = pg w (mask w) p b → a = b :=
     fun a ha b hb e => by rw [← (h3 a ha).2, ← (h3 b hb).2, e]
@@ -36,7 +37,7 @@ theorem invT_unpack {n w p r : Nat} (hn : n < 4294967296)
   unfold invT
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  have key := CFSG.KS.BfsReplay.forIn_range'_yield n 0 (Array.replicate n (0 : UInt32))
+  have key := forIn_range'_yield n 0 (Array.replicate n (0 : UInt32))
     (fun i (R : Table) =>
       pure (ForInStep.yield (Array.set! R ((tabT (unpack n w p))[i]!).toNat (UInt32.ofNat i))))
     (fun m R => R.size = n ∧ ∀ i < m, R[pg w (mask w) p i]! = UInt32.ofNat i)
@@ -51,7 +52,7 @@ theorem invT_unpack {n w p r : Nat} (hn : n < 4294967296)
     have hj : j < n := by omega
     obtain ⟨i, hi, rfl⟩ := hsurj j hj
     rw [← getElem!_pos R _ h1, ← getElem!_pos (tabT (unpack n w r)) _ h2, hR i hi, tabT_get,
-      CFSG.KS.Raw.Orb.unpack_get hj, (h3 i hi).2]
+      SporSch.unpack_getT hj, (h3 i hi).2]
   · rw [Nat.zero_add, hP m (by omega), Array.set!_eq_setIfInBounds]
     have hm' : pg w (mask w) p m < R.size := by rw [hR.1]; exact (h3 m (by omega)).1
     have hi' : pg w (mask w) p i < R.size := by rw [hR.1]; exact (h3 i (by omega)).1

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Quasithin.Background.F918Z4c1Ppd
 public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureTransport
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -16,7 +17,7 @@ theorem card_of_isSz {L : Type} [Group L] {n : ℕ} (hL : IsSz n L) :
   obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨φ⟩⟩ := hL
   rw [Nat.card_congr φ.toEquiv, Nat.card_congr
     (CFSG.ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup hK).toEquiv]
-  exact CFSG.SectionRank.card_suzukiMatrixGroup a ha
+  exact BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha
 
 theorem four_mul_le_of_isSz {L : Type} [Group L] [Finite L] {n : ℕ} (hn : 3 ≤ n) (hL : IsSz n L)
     {F : Type} [Field F] [Finite F] {e d : ℕ} (hF : Nat.card F = 2 ^ e)

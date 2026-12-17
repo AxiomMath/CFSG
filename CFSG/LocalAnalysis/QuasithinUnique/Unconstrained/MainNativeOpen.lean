@@ -60,7 +60,7 @@ theorem unconstrainedBranch_of_open_inputs
     (Vol2Native.lemma256Embedding_of_a3 h37 h39) a312Sublist
     (lemma257_of_inputs
         ⟨rankTwoBorelFacts, Fin257.nonIso257, (Vol2Native.prop121Three_of_a3 h37 h38),
-            Fin257.geom257, Fin257.maxRank257, Fin257.cover257a, Fin257.torus257, Fin257.autOdd257⟩)
+            CFSG.QuasithinUnique.Fin257.geom257_of_models, Fin257.maxRank257, Fin257.cover257a, CFSG.QuasithinUnique.Fin257.torus257_of_models, CFSG.QuasithinUnique.Fin257.autOdd257_of_models⟩)
     lemma258_proved k33LocalFacts l33AutFacts a6OuterTypes h2519
     (lemma2521_of_asc (asc75Lemma34Disjoint_of_endgame
         (CFSG.Asc75.asc75Endgame_of_ZD CFSG.GH74.Uniqueness.S_ZD_unconditional)))

@@ -55,23 +55,6 @@ private lemma recogd_labelIso_eq {labJ lab' : LargeEvenLabel}
     rw [hrk] at hrank
     exact absurd hrank (by decide)
 
-private lemma recogd_mul_succ_injective : Function.Injective (fun n : ℕ => n * (n + 1)) := by
-  have hmono : StrictMono (fun n : ℕ => n * (n + 1)) := by
-    intro a b hab
-    calc a * (a + 1) < (a + 1) * (a + 1) :=
-          Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self a) (Nat.succ_pos a)
-      _ ≤ b * (b + 1) := Nat.mul_le_mul (by omega) (by omega)
-  exact hmono.injective
-
-private lemma recogd_frame_dim {ν r : ℕ} (hν : 3 ≤ ν) (h : ν * (ν - 1) = r * (r + 1)) :
-    ν = r + 1 := by
-  have h1 : (ν - 1) * ((ν - 1) + 1) = r * (r + 1) := by
-    have h2 : (ν - 1) * ((ν - 1) + 1) = ν * (ν - 1) := by
-      rw [Nat.sub_add_cancel (by omega : 1 ≤ ν), Nat.mul_comm]
-    rw [h2, h]
-  have h3 : ν - 1 = r := recogd_mul_succ_injective h1
-  omega
-
 private theorem recogd_suN_two_one_false
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     {p₀ p : ℕ} (S : LangSetup τ L p₀) (hp : p.Prime) (hpL : (p : L) ≠ 0)
@@ -88,7 +71,7 @@ private theorem recogd_suN_two_one_false
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_frame_of_typeA_tag_T_of_prime
       CFSG.HardMathSupport.Timmesfeld.CrossChar.g2LongA2Frame_proved S hp hpL hTp i h2 hn
   obtain ⟨π, hπ⟩ :=
-    CFSG.HardMathSupport.Dickson.Sec6.ssexc_suN_perm S hT i hk hν hψ hκ hnorm hΨ
+    HardMathSupport.Dickson.Sec6.Up34Exc.two_suN_perm S hT i hk hν hψ hκ hnorm hΨ
   obtain ⟨r, e, hr, hchar, he, hq⟩ := exists_char_pow S
   have hr2' : r = 2 := by
     have h1 : r = ringChar L := CharP.eq L hchar (ringChar.charP L)
@@ -105,7 +88,7 @@ private theorem recogd_suN_two_one_false
   have hν3 : ν = 3 := by
     have hcard : ν * (ν - 1) = 2 * (2 + 1) := by
       rw [← CFSG.LocalAnalysis.GLTheoremA.kd147c_frameRoots_ncard hψ hκ hnorm, ← hΨ, hn, hr2]
-    exact recogd_frame_dim (r := 2) hν hcard
+    exact GGK0LQ.lk0xlqreca_frame_dim (r := 2) hν hcard
   have hnot := CFSG.LocalAnalysis.GLTheoremA.RationalModel.not_unitaryFrame_three_two
     S hT i hν hψ hΨ π hπ hr hchar he hq hqs
   exact hnot (by rw [hν3, hr2', heq])

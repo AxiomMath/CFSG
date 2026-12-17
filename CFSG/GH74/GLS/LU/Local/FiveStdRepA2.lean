@@ -38,12 +38,6 @@ theorem validE_zE (hb : baseCheck = true) : validE zE = true := by
   obtain ⟨-, -, -, hS, -, -, -, -, hz, -⟩ := baseCheck_spec hb
   exact hS _ hz
 
-theorem Cs_nodup (hb : baseCheck = true) : Cs.Nodup := by
-  obtain ⟨-, -, -, -, hsort, -⟩ := baseCheck_spec hb
-  have h1 : ((Cs.map codeE).mergeSort (· ≤ ·)).Nodup := hsort.imp (fun h => ne_of_lt h)
-  have h2 : (Cs.map codeE).Nodup := (List.mergeSort_perm _ _).nodup_iff.1 h1
-  exact List.Nodup.of_map _ h2
-
 omit [Finite G] in
 theorem torus_inj_iff {a b : E} (ha : validE a = true) (hb : validE b = true) (ha4 : st.ι a ^ 4 = 1)
     (hb4 : st.ι b ^ 4 = 1) (hab : st.ι a * st.ι b = st.ι b * st.ι a) :
@@ -104,7 +98,7 @@ theorem card_P (hb : baseCheck = true) {u : E} (hu : validE u = true) :
   have h1 := Nat.card_coe_set_eq ((centralizer ((UU st.z (st.ι u) : Subgroup G) : Set G) : Subgroup G) : Set G)
   rw [SetLike.coe_sort_coe] at h1
   rw [h1, P_eq st (validE_zE hb) hu,
-    (nodup_iff_ncard_S st.model (V_PlOf u)).1 ((Cs_nodup hb).filter _)]
+    (nodup_iff_ncard_S st.model (V_PlOf u)).1 ((FiveStdBase.nodup_Cs hb).filter _)]
 
 theorem normK_iff (hb : baseCheck = true) {g : E} (hg : validE g = true) :
     normK g = true ↔ cjL (st.ι g) st.K₁ = st.K₁ ∧ cjL (st.ι g) st.K₂ = st.K₂ := by
@@ -115,7 +109,7 @@ theorem normK_iff (hb : baseCheck = true) {g : E} (hg : validE g = true) :
     rw [List.all_eq_true]
     constructor
     · intro h
-      apply repCj_eq_of_le
+      apply cjL_eq_of_conj_mem
       intro y hy
       have hy' : y ∈ S st.ι L := by rw [← hKL]; exact hy
       obtain ⟨x, hx, rfl⟩ := mem_S.1 hy'

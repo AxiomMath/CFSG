@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.U3S1349F
 public import Certificates.Certificate4196
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverModel
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,16 +14,13 @@ namespace CFSG.Quasithin.H13.U3
 open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U CFSG.Blueprint
   CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix
 
-theorem sp62X2_check : sp62X2OK = true :=
-  Certificates.certificate4196
-
 theorem exists_conj_tH_two_of_transvections
     {d e : H6} (hd : orderOf d = 2)
     (h5 : 5 ∣ Nat.card ↥(Subgroup.centralizer ({d} : Set H6))) (hde : IsConj d e)
     (hc : d * e = e * d) (hne : e ≠ d) : ∃ g : H6, d * e = g * tH 2 * g⁻¹ := by
   obtain ⟨i, g, hg⟩ := exists_conj_of_sylow_classes SH_isPGroup SH_index exists_conj_of_mem_SH hd
   have hi : i = 0 := by
-    rw [hg, card_centralizer_conj, centralizer_tH_eq, card_XH] at h5
+    rw [hg, card_centralizer_conj24650, centralizer_tH_eq, card_XH] at h5
     fin_cases i
     · rfl
     · exact absurd h5 (by decide)
@@ -49,7 +47,7 @@ theorem exists_conj_tH_two_of_transvections
   have hme : mat6 e = dec6 ((orbTab 0).getD k' []) := by
     rw [← hk']
     exact mat6_orbElt 0 hlt'
-  have hcheck := sp62X2_check
+  have hcheck := Certificates.certificate4196
   simp only [sp62X2OK, Array.all_eq_true_iff_forall_mem] at hcheck
   have hmem : ∀ j : ℕ, j < (orbTab 0).size → (orbTab 0).getD j [] ∈ orbit0 := fun j hj => by
     rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hj, Option.getD_some]
@@ -74,7 +72,7 @@ theorem sp62TransvectionProduct_H6
     ∃ P : Sylow 2 H6, (P : Subgroup H6) ≤ Subgroup.centralizer ({d * e} : Set H6) := by
   obtain ⟨g, hg⟩ := exists_conj_tH_two_of_transvections hd h5 hde hc hne
   have hcard : 512 ∣ Nat.card ↥(Subgroup.centralizer ({d * e} : Set H6)) := by
-    rw [hg, card_centralizer_conj, centralizer_tH_eq, card_XH]
+    rw [hg, card_centralizer_conj24650, centralizer_tH_eq, card_XH]
     decide
   exact exists_sylow_le_of_dvd hcard
 
@@ -84,7 +82,7 @@ theorem sp62TransvectionProduct_of :
   obtain ⟨φ⟩ := nonempty_mulEquiv_statedSp_of_lieModel hX
   have hd' : orderOf (φ d) = 2 := (MulEquiv.orderOf_eq φ d).trans hd
   have h5' : 5 ∣ Nat.card ↥(Subgroup.centralizer ({φ d} : Set H6)) := by
-    rw [card_centralizer_map_equiv]
+    rw [card_centralizer_equiv]
     exact h5
   have hde' : IsConj (φ d) (φ e) := by
     obtain ⟨c, hc'⟩ := isConj_iff.mp hde

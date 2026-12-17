@@ -57,7 +57,7 @@ theorem inf_centralizer_blockU_eq_SL {n : ℕ} (hX : IsShortGroup ↥X)
     have hxp : x' ∈ pCore 2 ↥X := (QuotientGroup.eq_one_iff x').mp hq
     exact ⟨x', hxp, rfl⟩
   · intro r hr
-    refine Subgroup.mem_inf.mpr ⟨oTwoIn_le X hr, ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨SixThree.oTwoIn_le X hr, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
     exact blockU_comm_of_short hX u hu r hr

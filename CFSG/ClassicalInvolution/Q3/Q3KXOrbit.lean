@@ -85,8 +85,8 @@ theorem BadStd8.omega_orbit_two [IsSimpleGroup G] (h : BadStd8 Ω K J S R T W z 
     h.normalizer_eq_centralizer
   obtain ⟨hJΩ, hJK, T₀, hT₀, hT₀J, hT₀N⟩ := hs.hJ
   obtain ⟨hJ'Ω, hJ'K, T₁, hT₁, hT₁J', hT₁N⟩ := hJ'
-  have hT₀s : IsSylow2In T₀ J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT₀ hT₀J
-  have hT₁s : IsSylow2In T₁ J' := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ'Ω hT₁ hT₁J'
+  have hT₀s : IsSylow2In T₀ J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT₀ hT₀J
+  have hT₁s : IsSylow2In T₁ J' := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ'Ω hT₁ hT₁J'
   have hT₀C : T₀ ≤ Subgroup.centralizer ({z} : Set G) := hNC ▸ hT₀N
   have hT₁C : T₁ ≤ Subgroup.centralizer ({z} : Set G) := hNC ▸ hT₁N
   obtain ⟨c, hcC, hc2⟩ := exists_conj_isPGroup_sup hT₀C hT₁C hT₀s.2.1 hT₁s.2.1

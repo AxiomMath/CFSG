@@ -15,11 +15,6 @@ namespace S3Sec29B
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem comm_of_isElementaryAbelian {B : Subgroup G} (hB : CFSG.IsElementaryAbelian 2 ↥B) :
-    ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := fun a ha c hc =>
-  congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥B) ⟨c, hc⟩)
-
 end S3Sec29B
 
 theorem Ctx29.obs_data {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J : Subgroup G}
@@ -33,6 +28,6 @@ theorem Ctx29.obs_data {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J 
     refine ⟨h.y_ord, hobs32.comp, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact S3Sec29B.comm_of_isElementaryAbelian hBel z hz b hbB
+    exact C3.Layer1.Thm1.comm_of_isElementaryAbelian' hBel z hz b hbB
 
 end CFSG.GH74.Generic.BProg.B3

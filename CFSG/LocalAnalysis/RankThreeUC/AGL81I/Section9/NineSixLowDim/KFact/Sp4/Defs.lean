@@ -33,3 +33,17 @@ structure IsElemSp (p : ℕ) (E : Subgroup (GL (Fin 2 ⊕ Fin 2) F)) : Prop wher
     if (spIdx x).1 = (spIdx y).1 then ![s, t] (spIdx x).1 (spIdx x).2 (spIdx y).2 else 0
 
 end CFSG.LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact
+open Matrix
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem spPair_mul (s t s' t' : Matrix (Fin 2) (Fin 2) F) :
+    spPairMatrix s t * spPairMatrix s' t' = spPairMatrix (s * s') (t * t') := by
+  ext (x|x) (y|y) <;> fin_cases x <;> fin_cases y <;>
+    simp [spPairMatrix, spIdx, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
+
+end CFSG.LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact

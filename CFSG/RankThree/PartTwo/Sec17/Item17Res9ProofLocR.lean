@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.RankThree.PartTwo.Sec17.Item1722ProofHJ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,7 +77,7 @@ theorem exists_envelope_centralizer_c
     (Subgroup.le_centralizer_iff_isMulCommutative.mpr hA.1.1).trans
       (le_normalizer_pPrimeCoreOf 3 _)
   refine ⟨(L ⊔ X) ⊓ cQuot L ⊓ C, inf_le_right, ?_, ?_, ?_⟩
-  · exact Late.le_normalizer_inf (Late.le_normalizer_inf (Sec14.le_normalizer_sup hAL hAX)
+  · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAL hAX)
       (hAL.trans (Proof17Res.le_normalizer_cQuot L))) (hAC.trans Subgroup.le_normalizer)
   · intro h3
     exact not_three_dvd_card_sup_inf_cQuot hJ2 le_rfl hXL hXL hX3
@@ -88,7 +89,7 @@ theorem exists_envelope_centralizer_c
     have hAS' : A ≤ Subgroup.normalizer (S' : Set G) := hS'Q.1.2.2
     have hS'LX : S' ≤ L ⊔ X :=
       Sec14.Item148Point.le_sup_of_eq_zpowers_sup142 h14 hAc
-        ⟨hS'C.trans (Sec14.centralizer_singleton_le_normalizer_zpowers c), hS'Q.1.2.1, hAS'⟩
+        ⟨hS'C.trans (ggCentralizer_le_normalizer_zpowers c), hS'Q.1.2.1, hAS'⟩
     have hS'Q' : S' ≤ cQuot L := le_cQuot_of_j2 hJ2 hp hp3 hS'p (hS'C.trans hCL) inf_le_right
       (hA.isPGroup.to_le inf_le_left) h9 (inf_le_left.trans hAS')
     exact le_inf (le_inf hS'LX hS'Q') hS'C
@@ -112,7 +113,7 @@ theorem item1724LocR_of
     · have hac : Subgroup.zpowers a = Subgroup.zpowers c := by
         rw [hΩ] at haΩ
         exact haΩ
-      rw [centralizer_singleton_eq_of_zpowers_eq hac]
+      rw [centralizer_eq_of_zpowers_eq hac]
       exact exists_envelope_centralizer_c hs hJ h.p_prime h.three_lt_p
     · by_cases hsp : ∃ B, IsHyperplane A B ∧ a ∈ B ∧ lB A B ≠ ⊥
       · obtain ⟨B, hB, haB, hLB⟩ := hsp

@@ -7,7 +7,6 @@ import CFSG.Sporadic.Fi22.Simple
 import CFSG.Sporadic.Fi24.Simple
 import CFSG.RankThree.PartOne.CTP.SporadicOrders
 import CFSG.Monster.Existence.BabyOrder
-import CFSG.Sporadic.B
 import CFSG.Sporadic.Bridge.Y443Relabel
 public import CFSG.Open.MonsterY443Defs
 public import CFSG.Sporadic.Co1
@@ -49,7 +48,7 @@ theorem kFactJStarElimSpor_of
   · exact key J3.card_J3 (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
   · exact key McL.card_McL (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
   · exact key Suz.card_Suz (by decide) (Or.inl ⟨rfl, Or.inr ⟨Suz.isSimpleGroup_Suz, by decide⟩⟩)
-  · exact key ON.card_ON (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
+  · exact key CFSG.Sporadic.ON.card_ON_eq (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
   · exact key Co1.card_Co1 (by decide) (Or.inl ⟨rfl, Or.inr ⟨Co1.isSimpleGroup_Co1, by decide⟩⟩)
   · exact key Co2.card_Co2 (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
   · exact key Co3.card_Co3 (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
@@ -60,19 +59,19 @@ theorem kFactJStarElimSpor_of
   · exact key Fi24.card_Fi24prime (by decide)
       (Or.inl ⟨rfl, Or.inr ⟨Fi24.isSimpleGroup_Fi24prime, by decide⟩⟩)
   · exact key HN.card_HN (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
-  · exact key Ly.card_Ly (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
-  · exact key RankThree.PartOne.CTP.card_Th (by decide)
+  · exact key CFSG.Sporadic.Ly.card_Ly' (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
+  · exact key CFSG.Sporadic.Th.card_nativeTh_kernel (by decide)
       (Or.inl ⟨rfl, Or.inr ⟨Th.Kernel.isSimpleGroup_Th Th.th_kernel_facts, by decide⟩⟩)
   · exact key Monster.Existence.card_nativeB (by decide)
-      (Or.inl ⟨rfl, Or.inr ⟨B.fam_b_simplicity, by decide⟩⟩)
+      (Or.inl ⟨rfl, Or.inr ⟨CFSG.Monster.B.isSimpleGroup_B, by decide⟩⟩)
   · exact key hMc (by decide) (Or.inl ⟨rfl, Or.inr ⟨hMs, by decide⟩⟩)
   · exact key Mathieu.card_M22 (by decide) (Or.inl ⟨rfl, Or.inl ⟨by decide, by decide⟩⟩)
   · exact key Co1.card_Co1 (by decide) (Or.inr (Or.inl ⟨rfl, Or.inl (by decide)⟩))
-  · exact key Ly.card_Ly (by decide)
+  · exact key CFSG.Sporadic.Ly.card_Ly' (by decide)
       (Or.inr (Or.inl ⟨rfl, Or.inr ⟨Ly.isSimpleGroup_Ly, by decide⟩⟩))
   · exact key HN.card_HN (by decide) (Or.inr (Or.inl ⟨rfl, Or.inl (by decide)⟩))
   · exact key Monster.Existence.card_nativeB (by decide)
-      (Or.inr (Or.inl ⟨rfl, Or.inr ⟨B.fam_b_simplicity, by decide⟩⟩))
+      (Or.inr (Or.inl ⟨rfl, Or.inr ⟨CFSG.Monster.B.isSimpleGroup_B, by decide⟩⟩))
   · exact key hMc (by decide) (Or.inr (Or.inl ⟨rfl, Or.inr ⟨hMs, by decide⟩⟩))
   · exact key Fi24.card_Fi24prime (by decide) (Or.inr (Or.inr (Or.inl rfl)))
   · exact key hMc (by decide) (Or.inr (Or.inr (Or.inl rfl)))

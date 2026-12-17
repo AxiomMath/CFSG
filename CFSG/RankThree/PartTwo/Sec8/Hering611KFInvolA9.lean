@@ -67,13 +67,13 @@ theorem a9T_perm012 : a9T 0 = 1 ∧ a9T 1 = 0 ∧ a9T 2 = 2 := by
   unfold a9T
   decide
 
-theorem a9S_support : ∀ x : Fin 9, x ∈ a9S.support ↔ x = 0 ∨ x = 1 ∨ x = 2 := by
+theorem a9S_support : ∀ x : Fin 9, x ∈ a9S.supportFinset ↔ x = 0 ∨ x = 1 ∨ x = 2 := by
   unfold a9S
   decide
 
 theorem a9S_isThreeCycle : a9S.IsThreeCycle := by
   unfold a9S
-  rw [← card_support_eq_three_iff]
+  rw [← card_supportFinset_eq_three_iff]
   decide
 
 def stab012 : Subgroup (Perm (Fin 9)) where
@@ -254,11 +254,11 @@ theorem isThreeCycle_of_perfect {Kb : Type} [Group Kb] [Finite Kb]
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hPC hx)).map ι
   have hfix := Item8KFacts3.fixes_support_of_isPerfect (by simp) hσ3 hPpperf hPpC
-  have hdvd : Nat.card Pp ∣ ((ι γ).support)ᶜ.card.factorial :=
-    Item8KFacts3.card_dvd_factorial_of_fixes (T := Pp) ((ι γ).support)ᶜ
+  have hdvd : Nat.card Pp ∣ ((ι γ).supportFinset)ᶜ.card.factorial :=
+    Item8KFacts3.card_dvd_factorial_of_fixes (T := Pp) ((ι γ).supportFinset)ᶜ
       (fun t ht x hx => hfix t ht x (by simpa using hx))
-  have h5' : 5 ∣ ((ι γ).support)ᶜ.card.factorial := (hPpP ▸ h5).trans hdvd
-  have h5le : 5 ≤ ((ι γ).support)ᶜ.card :=
+  have h5' : 5 ∣ ((ι γ).supportFinset)ᶜ.card.factorial := (hPpP ▸ h5).trans hdvd
+  have h5le : 5 ≤ ((ι γ).supportFinset)ᶜ.card :=
     (Nat.Prime.dvd_factorial (by norm_num : Nat.Prime 5)).mp h5'
   rw [Finset.card_compl, Fintype.card_fin] at h5le
   have hord : orderOf (ι γ) = 3 := orderOf_eq_prime hσ3 hσ1

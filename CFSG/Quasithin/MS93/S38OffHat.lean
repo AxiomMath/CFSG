@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S38PU
 public import CFSG.Quasithin.MS93.S38OffHatMod
 public import CFSG.Quasithin.Background.D14Groups
 public import CFSG.Quasithin.MS93.SkItems
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,20 +17,11 @@ namespace S38H
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
-theorem pCoreOf_le_centralizer_Uq (h : PUHyp M T L) :
-    pCoreOf 2 M ≤ Subgroup.centralizer (Uq M T L : Set G) := by
-  rw [← Subgroup.le_centralizer_iff]
-  exact h.Uq_le_Xq.trans ((PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right)
-
 theorem mem_pCoreOf_of_mem_centralizer (h : PUHyp M T L) {t : G} (htT : t ∈ T)
     (htU : t ∈ Subgroup.centralizer (Uq M T L : Set G)) : t ∈ pCoreOf 2 M :=
   h.mem_pCoreOf_of_comm_Uq htT fun u hu => by
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_centralizer_iff.mp htU u hu)]
     exact Subgroup.one_mem _
-
-theorem le_normalizer_Uq_T (h : PUHyp M T L) :
-    T ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-  h.le.trans (le_normalizer_Uq h.le_normalizer)
 
 variable (hU : IsElemAbelian 2 (Uq M T L))
 
@@ -54,7 +46,7 @@ theorem autI_le_normalizer (hLn : M ≤ Subgroup.normalizer (L : Set G)) {K : Su
 
 theorem card_autI (h : PUHyp M T L) {F : Subgroup G} (hFT : F ≤ T) :
     Nat.card (autI hU F) = (pCoreOf 2 M).relIndex F := by
-  rw [card_autI_eq hU (hFT.trans (le_normalizer_Uq_T h))]
+  rw [card_autI_eq hU (hFT.trans (S36.T_le_normalizer_Uq h))]
   have he : F ⊓ Subgroup.centralizer (Uq M T L : Set G) = F ⊓ pCoreOf 2 M := by
     refine le_antisymm (fun x hx => ⟨hx.1, mem_pCoreOf_of_mem_centralizer h (hFT hx.1) hx.2⟩)
       fun x hx => ⟨hx.1, pCoreOf_le_centralizer_Uq h hx.2⟩
@@ -62,9 +54,9 @@ theorem card_autI (h : PUHyp M T L) {F : Subgroup G} (hFT : F ≤ T) :
 
 theorem mem_sup_of_convI_mem (h : PUHyp M T L) {F : Subgroup G} (hFT : F ≤ T) {y : G}
     (hyT : y ∈ T)
-    (hy : convI hU ⟨y, le_normalizer_Uq_T h hyT⟩ ∈ autI hU F) : y ∈ F ⊔ pCoreOf 2 M := by
+    (hy : convI hU ⟨y, S36.T_le_normalizer_Uq h hyT⟩ ∈ autI hU F) : y ∈ F ⊔ pCoreOf 2 M := by
   obtain ⟨g, hgF, hgy⟩ := (mem_autI hU).1 hy
-  have h1 : convI hU (g⁻¹ * ⟨y, le_normalizer_Uq_T h hyT⟩) = 1 := by
+  have h1 : convI hU (g⁻¹ * ⟨y, S36.T_le_normalizer_Uq h hyT⟩) = 1 := by
     rw [map_mul, map_inv, hgy, inv_mul_cancel]
   have h2 := (convI_eq_one_iff hU _).mp h1
   have hq : (g : G)⁻¹ * y ∈ pCoreOf 2 M :=
@@ -76,7 +68,7 @@ theorem mem_sup_of_convI_mem (h : PUHyp M T L) {F : Subgroup G} (hFT : F ≤ T) 
 theorem le_sup_of_autI_le (h : PUHyp M T L) {F₁ F₂ : Subgroup G} (h₁ : F₁ ≤ T) (h₂ : F₂ ≤ T)
     (he : autI hU F₂ ≤ autI hU F₁) : F₂ ≤ F₁ ⊔ pCoreOf 2 M := fun _ hy =>
   mem_sup_of_convI_mem hU h h₁ (h₂ hy)
-    (he (convI_mem_autI hU hy (le_normalizer_Uq_T h (h₂ hy))))
+    (he (convI_mem_autI hU hy (S36.T_le_normalizer_Uq h (h₂ hy))))
 
 omit [Finite G] in
 theorem val_mem_commutator_of_mem_commV {F : Subgroup G} {w : IntMod (Uq M T L) hU}
@@ -98,7 +90,7 @@ theorem offender_facts (h : PUHyp M T L) (h6 : TripleA6Six (autI hU L) ⊤ ⊥) 
       Uq M T L ⊓ Subgroup.centralizer (F : Set G) ≤ ⁅Uq M T L, F⁆ ∧
       (Subgroup.centralizer (F : Set G)).relIndex (Xq M) = 4 := by
   obtain ⟨hFT, hFe, hFQ, hoff⟩ := hF
-  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (le_normalizer_Uq_T h)
+  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (S36.T_le_normalizer_Uq h)
   have hHM := S38H.HatMod.of_tripleA6Six IntMod.sq_eq_one h6
   have hEN := autI_le_normalizer hU h.le_normalizer (hFT.trans h.le)
   have hE := isElemAbelian2_autI hU hFe hFN
@@ -136,14 +128,14 @@ theorem offender_facts (h : PUHyp M T L) (h6 : TripleA6Six (autI hU L) ⊤ ⊥) 
     omega
 
 theorem isPGroup_autI_T (h : PUHyp M T L) : IsPGroup 2 (autI hU T) := by
-  exact (h.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe (le_normalizer_Uq_T h)).symm).map
+  exact (h.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe (S36.T_le_normalizer_Uq h)).symm).map
     (convI hU)
 
 theorem sup_eq_of_isXOff (h : PUHyp M T L) (h6 : TripleA6Six (autI hU L) ⊤ ⊥)
     {F₁ F₂ : Subgroup G} (hF₁ : IsXOff M T F₁) (hF₂ : IsXOff M T F₂) :
     F₁ ⊔ pCoreOf 2 M = F₂ ⊔ pCoreOf 2 M := by
   have hHM := S38H.HatMod.of_tripleA6Six IntMod.sq_eq_one h6
-  have hTN := le_normalizer_Uq_T h
+  have hTN := S36.T_le_normalizer_Uq h
   obtain ⟨h₁H, h₁4, hf₁, -, -, -, -⟩ := offender_facts hU h h6 hF₁
   obtain ⟨h₂H, h₂4, hf₂, -, -, -, -⟩ := offender_facts hU h h6 hF₂
   have heq := hHM.offender_unique (isPGroup_autI_T hU h) (autI_mono hU hF₁.1)
@@ -155,12 +147,12 @@ theorem sup_eq_of_isXOff (h : PUHyp M T L) (h6 : TripleA6Six (autI hU L) ⊤ ⊥
 theorem mem_sup_of_mem_L (h : PUHyp M T L) (h6 : TripleA6Six (autI hU L) ⊤ ⊥)
     {F : Subgroup G} (hF : IsXOff M T F) {y : G} (hyT : y ∈ T)
     (hyF : y ∈ Subgroup.centralizer (F : Set G))
-    (hyL : convI hU ⟨y, le_normalizer_Uq_T h hyT⟩ ∈ autI hU L) : y ∈ F ⊔ pCoreOf 2 M := by
+    (hyL : convI hU ⟨y, S36.T_le_normalizer_Uq h hyT⟩ ∈ autI hU L) : y ∈ F ⊔ pCoreOf 2 M := by
   have hHM := S38H.HatMod.of_tripleA6Six IntMod.sq_eq_one h6
   obtain ⟨hEH, hE4, -, -, -, -, -⟩ := offender_facts hU h h6 hF
-  have hE := isElemAbelian2_autI hU hF.2.1 (hF.1.trans (le_normalizer_Uq_T h))
-  have hcomm : ∀ e ∈ autI hU F, e * convI hU ⟨y, le_normalizer_Uq_T h hyT⟩ =
-      convI hU ⟨y, le_normalizer_Uq_T h hyT⟩ * e := by
+  have hE := isElemAbelian2_autI hU hF.2.1 (hF.1.trans (S36.T_le_normalizer_Uq h))
+  have hcomm : ∀ e ∈ autI hU F, e * convI hU ⟨y, S36.T_le_normalizer_Uq h hyT⟩ =
+      convI hU ⟨y, S36.T_le_normalizer_Uq h hyT⟩ * e := by
     intro e he
     obtain ⟨g, hgF, rfl⟩ := (mem_autI hU).1 he
     rw [← map_mul, ← map_mul]
@@ -177,8 +169,8 @@ theorem mem_sup_of_comm_mem (h : PUHyp M T L) (h6 : TripleA6Six (autI hU L) ⊤ 
   have hHM := S38H.HatMod.of_tripleA6Six IntMod.sq_eq_one h6
   obtain ⟨hEH, -, hf16, -, -, -, -⟩ := offender_facts hU h h6 hF
   obtain ⟨zH, hcen, h3, hfp⟩ := hHM.exists_z
-  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hF.1.trans (le_normalizer_Uq_T h)
-  set y' := convI hU ⟨y, le_normalizer_Uq_T h hyT⟩ with hy'
+  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hF.1.trans (S36.T_le_normalizer_Uq h)
+  set y' := convI hU ⟨y, S36.T_le_normalizer_Uq h hyT⟩ with hy'
   have hyN : y' ∈ Subgroup.normalizer (autI hU L : Set (MulAut (IntMod (Uq M T L) hU))) :=
     autI_le_normalizer hU h.le_normalizer h.le (convI_mem_autI hU hyT _)
   have hyv : ∀ v : IntMod (Uq M T L) hU, y' v * v⁻¹ ∈ fixV (autI hU F) := by
@@ -205,7 +197,7 @@ theorem exists_zc (h : PUHyp M T L) (h6 : TripleA6Six (autI hU L) ⊤ ⊥) {F : 
     rw [Subgroup.le_centralizer_iff] at hle
     exact hF.2.2.1 fun x hx => mem_pCoreOf_of_mem_centralizer h (hF.1 hx) (hle hx)
   have hWU : W < U := lt_of_le_of_ne inf_le_left fun he => hUF (he.symm.le.trans inf_le_right)
-  have hTN := le_normalizer_Uq_T h
+  have hTN := S36.T_le_normalizer_Uq h
   have hT'U : T' ≤ Subgroup.normalizer (U : Set G) :=
     sup_le (inf_le_left.trans hTN) Subgroup.le_normalizer
   have hUW : U ≤ Subgroup.normalizer (W : Set G) := by
@@ -215,7 +207,7 @@ theorem exists_zc (h : PUHyp M T L) (h6 : TripleA6Six (autI hU L) ⊤ ⊥) {F : 
     intro w hw
     exact congrArg Subtype.val (hU.1.is_comm.comm ⟨w, hw.1⟩ ⟨u, hu⟩)
   have hT'W : T' ≤ Subgroup.normalizer (W : Set G) :=
-    sup_le (le_normalizer_inf (inf_le_left.trans hTN) (inf_le_right.trans Subgroup.le_normalizer))
+    sup_le (le_normalizer_inf' (inf_le_left.trans hTN) (inf_le_right.trans Subgroup.le_normalizer))
       hUW
   obtain ⟨x, hxU, hxW, hx⟩ := D14.exists_fixed_of_lt hT'p le_sup_right hWU hT'U hT'W
   have hxF : x ∉ Subgroup.centralizer (F : Set G) := fun hc => hxW ⟨hxU, hc⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.Q1327T.Item7U3
 public import CFSG.RankThree.PartOne.KF.ClsTits
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -50,7 +52,7 @@ theorem row8U3At_leaf7_ten
         · exact absurd rfl hne
         · exact absurd hp (by norm_num)
       · exact h6
-    exact KFU.not_sq_dvd_card_titsD hp hp7 hdvd
+    exact not_sq_dvd_card_tits hp hp7 hdvd
   subst hp5'
   have : Fact (Nat.Prime 5) := ⟨hp⟩
   obtain ⟨c, hcE, hc1, Kb, x, hKbc, hKbN, hmodKb, hxK, hxo, hgen⟩ := h.conf
@@ -60,7 +62,7 @@ theorem row8U3At_leaf7_ten
   have h4 := KE.tits_not_four_dvd_card_centralizer_of_mulEquiv eD hc5
   apply h4
   have h4Kb : 4 ∣ Nat.card Kb := by
-    rw [card_psl2_even hmodKb]
+    rw [Open.StatedAPI.card_of_statedClassicalModel_psl_two_two hmodKb]
     exact Dvd.dvd.mul_right (by
       have := pow_dvd_pow 2 h.g_two
       simpa using this) _

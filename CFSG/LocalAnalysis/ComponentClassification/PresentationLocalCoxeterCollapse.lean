@@ -8,16 +8,13 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.ComponentClassification.PresentationLocal
 
 variable {V K : Type*} [Group K]
-
-theorem eq_one_of_sq_of_cube {y : K} (h2 : y ^ 2 = 1) (h3 : y ^ 3 = 1) : y = 1 := by
-  rw [pow_succ, h2, one_mul] at h3
-  exact h3
 
 theorem triangle_free_coxeter_adjacent_generator_collapse (Γ : SimpleGraph V)
     (hconn : Γ.Connected) (htri : Γ.CliqueFree 3) (t : V → K)

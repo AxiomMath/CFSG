@@ -19,11 +19,6 @@ private def e6TwoCoset_threeVarpiSix : Fin Tag.E6.rank → ℤ := ![2, 3, 4, 6, 
 
 private def e6TwoCoset_tau₀ : Equiv.Perm (Fin Tag.E6.rank) := TwistTag.E6.perm
 
-private theorem e6TwoCoset_single_sum (x : Fin Tag.E6.rank → ℤ) :
-    x = ∑ i, x i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by
-  funext k
-  simp [Finset.sum_apply, Pi.single_apply]
-
 private theorem e6TwoCoset_additive_ext
     {ρ σ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ)}
     (haddρ : ∀ x y, ρ (x + y) = ρ x + ρ y)
@@ -45,11 +40,11 @@ private theorem e6TwoCoset_additive_ext
   let g : (Fin Tag.E6.rank → ℤ) →+ (Fin Tag.E6.rank → ℤ) :=
     { toFun := σ, map_zero' := hzeroσ, map_add' := haddσ }
   have hf : f x = ∑ i, x i • f (Pi.single i 1) := by
-    conv_lhs => rw [e6TwoCoset_single_sum x]
+    conv_lhs => rw [NTPlane.pi_eq_sum x]
     rw [map_sum]
     exact Finset.sum_congr rfl fun i _ => map_zsmul f (x i) _
   have hg : g x = ∑ i, x i • g (Pi.single i 1) := by
-    conv_lhs => rw [e6TwoCoset_single_sum x]
+    conv_lhs => rw [NTPlane.pi_eq_sum x]
     rw [map_sum]
     exact Finset.sum_congr rfl fun i _ => map_zsmul g (x i) _
   calc ρ x = f x := rfl

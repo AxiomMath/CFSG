@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.SmithTypeE.E7.ModConj
 public import CFSG.GF2Type.SmithTypeE.DMod.StabOrbit
 public import Certificates.Certificate38771
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -119,53 +121,11 @@ theorem ap_lt {cols : Array ℕ} {n : ℕ} (h : ∀ m < cols.size, cols[m]! < 2 
       · exact ha
   exact key _ (fun m hm => List.mem_range.mp hm) 0 (by positivity)
 
-theorem decomp_bit {c n : ℕ} (hc : c < 2 ^ (n + 1)) :
-    c = c % 2 ^ n ^^^ (if c.testBit n then 2 ^ n else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow]
-  by_cases hi : i < n
-  · split_ifs <;> simp [hi, show n ≠ i by omega]
-  · by_cases hin : i = n
-    · subst hin
-      split_ifs with h <;> simp [h]
-    · have : c.testBit i = false := Nat.testBit_lt_two_pow (lt_of_lt_of_le hc
-        (Nat.pow_le_pow_right (by norm_num) (by omega)))
-      split_ifs <;> simp [hi, this, Ne.symm hin]
-
-theorem eq_of_xorLin {f g : ℕ → ℕ} (hf : ∀ a b, f (a ^^^ b) = f a ^^^ f b)
-    (hg : ∀ a b, g (a ^^^ b) = g a ^^^ g b) (n : ℕ) (h : ∀ m < n, f (2 ^ m) = g (2 ^ m)) :
-    ∀ c < 2 ^ n, f c = g c := by
-  have hf0 : f 0 = 0 := by
-    have := hf 0 0
-    rw [Nat.xor_self] at this
-    rw [this, Nat.xor_self]
-  have hg0 : g 0 = 0 := by
-    have := hg 0 0
-    rw [Nat.xor_self] at this
-    rw [this, Nat.xor_self]
-  induction n with
-  | zero =>
-    intro c hc
-    have : c = 0 := by simpa using hc
-    rw [this, hf0, hg0]
-  | succ n ih =>
-    intro c hc
-    rw [decomp_bit hc, hf, hg, ih (fun m hm => h m (by omega)) _ (Nat.mod_lt _ (by positivity))]
-    congr 1
-    split_ifs
-    · exact h n (by omega)
-    · rw [hf0, hg0]
-
-theorem getElem!_map_nat (B : Array ℕ) (f : ℕ → ℕ) {i : ℕ} (hi : i < B.size) :
-    (B.map f)[i]! = f B[i]! := by
-  rw [getElem!_pos (B.map f) i (by simpa using hi), getElem!_pos B i hi, Array.getElem_map]
-
 theorem comm_eq_basis32 {T : Array ℕ} (hT : T.size = 32) {D : Mf7Span} (hcoef : D.coef.size = 32)
     (h : ∀ m < 32, applyCols D.basis D.coef[m]! = T[m]! ^^^ 2 ^ m) {c : ℕ} (hc : c < 2 ^ 32) :
     applyCols T c ^^^ c = applyCols D.basis (applyCols D.coef c) := by
-  refine eq_of_xorLin (f := fun c => applyCols T c ^^^ c)
-    (g := fun c => applyCols D.basis (applyCols D.coef c))
+  refine SmithL6.K.xorAdd_ext (F := fun c => applyCols T c ^^^ c)
+    (G := fun c => applyCols D.basis (applyCols D.coef c))
     (fun a b => ?_) (fun a b => by simp only [ap_xor]) 32 (fun m hm => ?_) c hc
   · simp only [ap_xor]
     ac_rfl
@@ -174,8 +134,8 @@ theorem comm_eq_basis32 {T : Array ℕ} (hT : T.size = 32) {D : Mf7Span} (hcoef 
 theorem syn_comm32 {T : Array ℕ} (hT : T.size = 32) {D : Mf7Span}
     (h : ∀ m < 32, applyCols D.syn (T[m]! ^^^ 2 ^ m) = 0) {c : ℕ} (hc : c < 2 ^ 32) :
     applyCols D.syn (applyCols T c ^^^ c) = 0 := by
-  refine eq_of_xorLin (f := fun c => applyCols D.syn (applyCols T c ^^^ c))
-    (g := fun _ => 0) (fun a b => ?_) (fun a b => by simp) 32 (fun m hm => ?_) c hc
+  refine SmithL6.K.xorAdd_ext (F := fun c => applyCols D.syn (applyCols T c ^^^ c))
+    (G := fun _ => 0) (fun a b => ?_) (fun a b => by simp) 32 (fun m hm => ?_) c hc
   · rw [← ap_xor]
     congr 1
     rw [ap_xor]
@@ -185,8 +145,8 @@ theorem syn_comm32 {T : Array ℕ} (hT : T.size = 32) {D : Mf7Span}
 
 theorem syn_basis8 {D E : Mf7Span} (hb : D.basis.size = 8) {d : ℕ} (hd : d < 2 ^ 8) :
     applyCols (D.basis.map (applyCols E.syn)) d = applyCols E.syn (applyCols D.basis d) := by
-  refine eq_of_xorLin (f := applyCols (D.basis.map (applyCols E.syn)))
-    (g := fun d => applyCols E.syn (applyCols D.basis d)) (ap_xor _)
+  refine SmithL6.K.xorAdd_ext (F := applyCols (D.basis.map (applyCols E.syn)))
+    (G := fun d => applyCols E.syn (applyCols D.basis d)) (ap_xor _)
     (fun a b => by simp only [ap_xor]) 8 (fun i hi => ?_) d hd
   rw [ap_two_pow _ (by simpa [hb] using hi), ap_two_pow _ (by omega),
     getElem!_map_nat _ _ (by omega)]
@@ -369,7 +329,7 @@ theorem intV_rep
   have hcode : applyCols (tvCols 0) c ^^^ c = applyCols (tvCols r) c' ^^^ c' :=
     eq_of_decode32_eq (Nat.xor_lt_two_pow (n := 32) (applyCols_tv_lt h0 c) hc2)
       (Nat.xor_lt_two_pow (n := 32) (applyCols_tv_lt hr c') hc2') (e1.symm.trans e2)
-  rcases int_code (size_tvCols 0) (size_tvCols r) hDA hDB hI hc2 hc2' hcode with
+  rcases int_code (CFSG.KD.SmithD6.tvCols_size 0) (CFSG.KD.SmithD6.tvCols_size r) hDA hDB hI hc2 hc2' hcode with
     h1 | ⟨hcom, j, hj, hjw⟩
   · left
     rw [e1, h1, decode32_zero]

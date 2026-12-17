@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPEMinusPlace
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -142,7 +143,7 @@ theorem plDSieg_commute (A : StatedOmega (StatedQuadPlus (r + 2) K))
       Matrix (Fin (r + 2) ⊕ Fin (r + 2)) (Fin (r + 2) ⊕ Fin (r + 2)) K) *ᵥ z) =
       quadPlus (r + 2) K z := fun z => by
     rw [coe_quadPlus]
-    exact pd_isometry_of_mem_statedOmega A.2 z
+    exact LieType.Steinberg.preserves_of_mem_statedOmega A.2 z
   have hpol : ∀ x y, polar (quadPlus (r + 2) K) (((A : GL (Fin (r + 2) ⊕ Fin (r + 2)) K) :
       Matrix (Fin (r + 2) ⊕ Fin (r + 2)) (Fin (r + 2) ⊕ Fin (r + 2)) K) *ᵥ x)
       (((A : GL (Fin (r + 2) ⊕ Fin (r + 2)) K) :
@@ -152,7 +153,7 @@ theorem plDSieg_commute (A : StatedOmega (StatedQuadPlus (r + 2) K))
   apply Subtype.ext
   apply Units.ext
   simp only [Subgroup.coe_mul, Units.val_mul]
-  refine pd_matrix_ext_mulVec fun z => ?_
+  refine gl_ext fun z => ?_
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, plDSieg_mulVec hr hm,
     plDSieg_mulVec hr hm, Matrix.mulVec_sub, Matrix.mulVec_sub, Matrix.mulVec_add,
     Matrix.mulVec_smul, Matrix.mulVec_smul, Matrix.mulVec_smul, hu, hw]

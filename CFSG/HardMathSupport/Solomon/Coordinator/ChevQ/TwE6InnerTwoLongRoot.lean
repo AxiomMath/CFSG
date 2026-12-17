@@ -19,7 +19,7 @@ theorem eq_top_of_longRoot_le {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {
     (hJH : twE6LongRootLevi X Xm ≤ H) (hRQ : R ≤ twE6LongRootRadical X) (hRH : R ≤ H)
     (hRX : ¬ R ≤ X) : H = ⊤ := by
   classical
-  have hXQ := twE6LongRootParabolicStructure_holds K σ q hK3 hσ hK X Xm hpair
+  have hXQ := CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.q1_holds K σ q hK3 hσ hK X Xm hpair
   obtain ⟨n, hnS, hn⟩ := twE6LongRootGenerates_holds K σ q hK3 hσ hK X Xm hpair
   have hXS : X ≤ twE6LongRootSL2 X Xm := fun u hu => Subgroup.subset_closure (Or.inl hu)
   have hTS : twE6LongRootTorus X Xm ≤ twE6LongRootSL2 X Xm := inf_le_left.trans inf_le_left
@@ -42,7 +42,7 @@ theorem eq_top_of_longRoot_le {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {
   have hMnorm : ∀ g ∈ twE6LongRootLevi X Xm ⊔ twE6LongRootTorus X Xm,
       (H ⊓ twE6LongRootRadical X).map (MulAut.conj g).toMonoidHom = H ⊓ twE6LongRootRadical X := by
     intro g hg
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_eq_of_mem H (hJTH hg)]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, GH74.GLS.TwoThin.map_conj_eq_of_mem H (hJTH hg)]
     congr 1
     exact map_conj_pCoreOf_eq (twE6LongRootParabolic X) (ringChar K) (hJTP hg)
   have hXM : X ≤ H ⊓ twE6LongRootRadical X := le_inf (hXS.trans hSH) hXQ

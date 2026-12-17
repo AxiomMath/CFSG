@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,19 +15,6 @@ namespace CFSG.CGT.Stroth76
 section Commutator
 
 variable {M : Type*} [Group M]
-
-theorem commutatorElement_mul_right_of_commute {a b x : M} (hx : x * a = a * x) :
-    ⁅a, b * x⁆ = ⁅a, b⁆ := by
-  have h : x * a⁻¹ = a⁻¹ * x := (Commute.inv_right (show Commute x a from hx)).eq
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * x) * a⁻¹ * (b * x)⁻¹ = a * b * (x * a⁻¹) * x⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h]; group
-
-theorem commutatorElement_mul_left_of_commute {a b y : M} (hy : y * b = b * y) :
-    ⁅a * y, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * y * b * (a * y)⁻¹ * b⁻¹ = a * (y * b) * y⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hy]; group
 
 theorem commutatorElement_ne_one_iff {a b : M} : ⁅a, b⁆ ≠ 1 ↔ a * b ≠ b * a :=
   not_congr commutatorElement_eq_one_iff_mul_comm
@@ -74,7 +64,7 @@ theorem commutatorElement_right_eq_of_central (hA : ∀ a ∈ A, ∀ m : M, a * 
     rw [Subgroup.mul_mem_iff_of_index_two hidx, inv_mem_iff]
     exact iff_of_false hbH hdH
   have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-  rw [show d = b * (b⁻¹ * d) by group, commutatorElement_mul_right_of_commute hx']
+  rw [show d = b * (b⁻¹ * d) by group, commutator_mul_right_of_commute hx']
 
 theorem commutatorElement_left_eq_of_central (hA : ∀ a ∈ A, ∀ m : M, a * m = m * a)
     (hcard : Nat.card M ≤ 4 * Nat.card A) {a e b : M} (hab : ⁅a, b⁆ ≠ 1) (heb : ⁅e, b⁆ ≠ 1) :
@@ -89,7 +79,7 @@ theorem commutatorElement_left_eq_of_central (hA : ∀ a ∈ A, ∀ m : M, a * m
     rw [Subgroup.mul_mem_iff_of_index_two hidx, inv_mem_iff]
     exact iff_of_false haH heH
   have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
-  rw [show e = a * (a⁻¹ * e) by group, commutatorElement_mul_left_of_commute hy']
+  rw [show e = a * (a⁻¹ * e) by group, commutator_mul_left_of_commute hy']
 
 theorem commutatorElement_eq_of_central_index_le_four (hA : ∀ a ∈ A, ∀ m : M, a * m = m * a)
     (hcard : Nat.card M ≤ 4 * Nat.card A) {a b c d : M} (hab : ⁅a, b⁆ ≠ 1) (hcd : ⁅c, d⁆ ≠ 1) :
@@ -101,7 +91,7 @@ theorem commutatorElement_eq_of_central_index_le_four (hA : ∀ a ∈ A, ∀ m :
   by_cases had : ⁅a, d⁆ = 1
   · by_cases hcb : ⁅c, b⁆ = 1
     · refine key (a * c) ?_ ?_
-      · rwa [commutatorElement_mul_left_of_commute
+      · rwa [commutator_mul_left_of_commute
           (commutatorElement_eq_one_iff_mul_comm.mp hcb)]
       · have hda : a * d = d * a := commutatorElement_eq_one_iff_mul_comm.mp had
         have h : ⁅a * c, d⁆ = a * ⁅c, d⁆ * a⁻¹ := by
@@ -406,17 +396,6 @@ section Burnside
 
 variable {Y : Type*} [Group Y]
 
-theorem eq_one_of_isPGroup_two_of_pow_odd {H : Type*} [Group H] (hH : IsPGroup 2 H) {x : H}
-    {n : ℕ} (hn : Odd n) (hx : x ^ n = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hH x
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  have hd := orderOf_dvd_of_pow_eq_one hx
-  rw [hj] at hd
-  rcases j with _ | j
-  · exact orderOf_eq_one_iff.mp (by simpa using hj)
-  · exact absurd (dvd_trans (dvd_pow_self 2 (Nat.succ_ne_zero j)) hd)
-      (Nat.not_even_iff_odd.mpr hn ∘ even_iff_two_dvd.mpr)
-
 theorem exists_oddComplement_of_normalizer_le_centralizer [Finite Y] (A Q : Subgroup Y) [A.Normal]
     (hQZ : Q ≤ Subgroup.centralizer (A : Set Y)) (hQ2 : IsPGroup 2 Q)
     (hQidx : ¬ 2 ∣ Q.relIndex (Subgroup.centralizer (A : Set Y)))
@@ -483,7 +462,7 @@ theorem exists_oddComplement_of_normalizer_le_centralizer [Finite Y] (A Q : Subg
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp
       (fun h => hKodd (h.trans (φ.ker.orderOf_dvd_natCard hk))))
   have hφ : φ k' = 1 :=
-    eq_one_of_isPGroup_two_of_pow_odd Psyl.isPGroup hodd
+    eq_one_of_isPGroup_of_pow_odd Psyl.isPGroup hodd
       (by rw [← map_pow, pow_orderOf_eq_one, map_one])
   exact Subgroup.mem_map.mpr ⟨k', hφ, rfl⟩
 

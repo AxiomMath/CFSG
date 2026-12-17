@@ -82,7 +82,7 @@ theorem exists_sylow_three_le_monomialSub_F4 (K : Type) [Field K] [Finite K]
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
     card_monomialSub_eq, CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4,
     CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_F4,
-    CFSG.RankThree.PartOne.K133H.card_weylGroup_F4, hord,
+    Monster.B.Geometry.card_f4WeylGroup, hord,
     Nat.multiplicity_mul (p := 3) (pow_ne_zero _ (by omega)) (by norm_num),
     Nat.multiplicity_pow (Nat.card K - 1) 4]
   have e : multiplicity 3 1152 = 2 := by

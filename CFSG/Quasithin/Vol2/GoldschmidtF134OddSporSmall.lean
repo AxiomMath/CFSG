@@ -8,6 +8,7 @@ public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Walter.Models
 public import CFSG.Walter.J1Props.Facts
 public import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 
@@ -38,11 +39,6 @@ theorem noPowerOvergroup_of_not_sq_dvd {F : ∀ (X : Type) [Group X], Prop}
   rcases ha with rfl | rfl
   · exact h1
   · exact (pow_dvd_pow p (by norm_num : 2 ≤ 3)).trans h1
-
-theorem card_carrier_j1 : Nat.card (NativeSporadic.Carrier .J1) = 175560 := by
-  change Nat.card NativeSporadic.J1 = 175560
-  rw [← Nat.card_congr CFSG.Walter.walterJ1EquivNative.toEquiv, CFSG.Walter.J1Props.J1_card]
-  norm_num
 
 theorem noPowerOvergroup_m11 :
     NoPowerOvergroup fun (X : Type) [Group X] =>
@@ -96,7 +92,7 @@ theorem noPowerOvergroup_j1 :
     NoPowerOvergroup fun (X : Type) [Group X] =>
       Nonempty (X ≃* NativeSporadic.Carrier .J1) := by
   refine noPowerOvergroup_of_not_sq_dvd fun X _ _ ⟨e⟩ p hp h5 => ?_
-  rw [Nat.card_congr e.toEquiv, card_carrier_j1]
+  rw [Nat.card_congr e.toEquiv, F134.card_carrier_J1]
   exact not_sq_dvd_of_squarefree (α := 3) (β := 1) (u := 7315) hp h5 (by decide +kernel)
     (by norm_num)
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinE6Module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinE6Periodic
 import CFSG.GroupTheory.E3Params
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,7 +60,7 @@ theorem card_fixedSub_le_pow_twentyOne {K : Type} [Field K] [Finite K] [CharP K 
     Nat.card ↥(fixedSub (hV := e6Data_valid) (k := K) A) ≤ Nat.card K ^ 21 := by
   classical
   have := finite_minGroup6 K
-  obtain ⟨g, hg⟩ := e6_conj_into_posU6 K A (isPGroup_of_sq A hel)
+  obtain ⟨g, hg⟩ := e6_conj_into_posU6 K A (GLTheoremA.kd_isPGroup_two A hel)
   set A' := A.map (MulAut.conj g).toMonoidHom with hA'
   have hne' : A' ≠ ⊥ := fun h => hne (by
     rwa [Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective] at h)
@@ -71,7 +72,7 @@ theorem card_fixedSub_le_pow_twentyOne {K : Type} [Field K] [Finite K] [CharP K 
     exact hg
   obtain ⟨X, Y, hXr, -, hXY, -, hCc, hXne⟩ := exists_leading_data (hV := e6Data_valid) (k := K)
     (MinData.det_cartan_pos posDef_cartan_E6) (fun γ δ hγ hδ h => posData_E6.inj γ δ hγ hδ h)
-    hAU (comm_of_exp_two hel')
+    hAU (CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two hel')
   have hX := hXne hne'
   have hXP : ∀ γ ∈ X, IsRoot .E6 γ ∧ 0 < ht γ := fun γ hγ =>
     ⟨(hXr γ hγ).1, (posData_E6.pos γ (hXr γ hγ).1).1 (hXr γ hγ).2⟩

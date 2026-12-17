@@ -45,12 +45,6 @@ theorem coordTuple_eq_prod (Δ : Finset (Fin τ.rank → ℤ)) (c : (Fin τ.rank
   rw [Finset.prod_apply]
   rfl
 
-theorem rootDiagUnit_list_prod {ι : Type*} (l : List ι) (a : ι → Fin τ.rank → kˣ) :
-    rootDiagUnit τ (l.map a).prod = (l.map fun j => rootDiagUnit τ (a j)).prod := by
-  have h := map_list_prod (rootDiagUnitHom τ k) (l.map a)
-  rw [List.map_map] at h
-  exact h
-
 theorem map_HSL_units {K K' : Type*} [Field K] [Field K'] (f : K →+* K') (t : Kˣ) :
     Matrix.SpecialLinearGroup.map f (HSL t) = HSL (Units.map f.toMonoidHom t) := by
   ext i j
@@ -91,12 +85,12 @@ theorem rootDiagUnit_coordTuple_orbit_mem (D : GenFixedRootDatum τ p₀ k M)
       rootDiagUnit τ (fun i => c (D.orbitVec O j) ^ corootPair (D.orbitVec O j) (Pi.single i 1)) := by
     intro j
     rw [GenFixedRootDatum.orbitFactor_apply, map_HSL_units, map_HSL_units, hu j,
-      rootSL2_HSL_eq (D.isRoot_orbitVec hO j), hpow j]
+      StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (D.isRoot_orbitVec hO j), hpow j]
   have hmap : D.orbitMap O (HSL u) =
       rootDiagUnit τ (∏ j ∈ Finset.range (GenFixedRootDatum.orbitCard O),
         fun i => c (D.orbitVec O j) ^ corootPair (D.orbitVec O j) (Pi.single i 1)) := by
     simp only [GenFixedRootDatum.orbitMap_eq_prod, hfac]
-    rw [← rootDiagUnit_list_prod, ← List.prod_toFinset _ List.nodup_range, List.toFinset_range]
+    rw [← StandardType.GGQ2Frame.ExcPlacement.excTable_rootDiagUnit_list_prod, ← List.prod_toFinset _ List.nodup_range, List.toFinset_range]
   have hcoord : coordTuple Δ (fun γ => if γ ∈ O then c γ else 1) =
       ∏ j ∈ Finset.range (GenFixedRootDatum.orbitCard O),
         fun i => c (D.orbitVec O j) ^ corootPair (D.orbitVec O j) (Pi.single i 1) := by
@@ -157,7 +151,7 @@ theorem fixedTorus_le_orbitGroupC_of_coords (D : GenFixedRootDatum τ p₀ k M)
     (Δ.finite_toSet.injOn_iff_bijOn_of_mapsTo fun β hβ => hσΔ β hβ).1 hσinj
   let mk : (Fin τ.rank → kˣ) →* adjointGroup τ k :=
     (rootDiagUnitHom τ k).codRestrict (adjointGroup τ k) fun a =>
-      rootDiagUnit_mem_adjointGroup_of_isAlgClosed a
+      StandardType.ExcFrames.rootDiagUnit_mem_adjointGroup a
   have hmk : ∀ a, ((mk a : adjointGroup τ k) : ModGL τ k) = rootDiagUnit τ a := fun _ => rfl
   let g₀ : (Fin τ.rank → ℤ) → Fin τ.rank → kˣ := fun β i => c β ^ corootPair β (Pi.single i 1)
   let g₁ : (Fin τ.rank → ℤ) → Fin τ.rank → kˣ := fun β i =>
@@ -169,11 +163,11 @@ theorem fixedTorus_le_orbitGroupC_of_coords (D : GenFixedRootDatum τ p₀ k M)
     intro β hβ
     apply Subtype.ext
     have h1 : ((mk (g₀ β) : adjointGroup τ k) : ModGL τ k) = rootSL2 τ k β (HSL (c β)) := by
-      rw [hmk, rootSL2_HSL_eq (hroot β hβ)]
+      rw [hmk, StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hroot β hβ)]
     have hu : Units.map (iterateFrobenius k p₀ D.e).toMonoidHom (c β) = c β ^ D.q :=
       Units.ext (by simp [GenFixedRootDatum.q])
     rw [D.map_rootSL2 β (hΔmem β hβ).1 (σ β) (hσθ β hβ) (HSL (c β)) _ h1, map_HSL_units, hu,
-      rootSL2_HSL_eq (hroot _ (hσΔ β hβ)), hmk]
+      StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hroot _ (hσΔ β hβ)), hmk]
   have hFt : D.F t = mk ((Δ.toList.map g₁).prod) := by
     rw [ht]
     simp only [map_list_prod, List.map_map]
@@ -239,3 +233,29 @@ end Datum
 end KSGen
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T171Sh
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen
+open scoped Pointwise commutatorElement
+variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
+
+omit [IsAlgClosed L] [CharP L 2] in
+public theorem rootChar_coordTuple {Δ : Finset (Fin τ.rank → ℤ)}
+    (hΔ : ∀ β ∈ Δ, IsRoot τ β) (c : (Fin τ.rank → ℤ) → Lˣ) (γ : Fin τ.rank → ℤ) :
+    rootChar (coordTuple Δ c) γ = ∏ β ∈ Δ, c β ^ corootPair β γ := by
+  unfold rootChar
+  simp only [coordTuple]
+  rw [prod_zpow_prod_comm Δ Finset.univ c (fun β i => corootPair β (Pi.single i 1)) γ]
+  refine Finset.prod_congr rfl fun β hβ => ?_
+  rw [HardMathSupport.Timmesfeld.CrossChar.corootPair_eq_sum (hΔ β hβ) γ]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+
+end CFSG.LocalAnalysis.GLTheoremA.T171Sh

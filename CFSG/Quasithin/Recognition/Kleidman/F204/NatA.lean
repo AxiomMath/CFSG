@@ -40,10 +40,10 @@ theorem NatA.smul (g : ↥(H ⊔ M)) {x : Geo H M} (h : NatA x) : NatA (g • x)
     have := (smul_adj g⁻¹).mpr (show (graph (H ⊔ M) H M).Adj (g • x) δ' from hδ')
     rwa [inv_smul_smul] at this
   refine ⟨?_, ?_, ?_⟩
-  · rw [Zv_smul, CosetGeom.card_conjSub, h1]
+  · rw [Zv_smul, Loc442Q.card_conjSub_eq, h1]
   · intro δ' hδ'
     have e : δ' = g • (g⁻¹ • δ') := (smul_inv_smul g δ').symm
-    rw [e, inf_centralizer_smul, CosetGeom.card_conjSub]
+    rw [e, inf_centralizer_smul, Loc442Q.card_conjSub_eq]
     exact h2 _ (hn δ' hδ')
   · intro δ₁ hδ₁ δ₂ hδ₂ hne
     have e1 : δ₁ = g • (g⁻¹ • δ₁) := (smul_inv_smul g δ₁).symm

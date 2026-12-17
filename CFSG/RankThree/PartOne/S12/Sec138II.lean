@@ -109,7 +109,7 @@ theorem threeCoreCentral_of_pair {p : ℕ} {G : Type} [Group G] [Finite G] {E : 
       exact heq.symm
     · exfalso
       set t' := (r : MulAut E) * t * (r : MulAut E)⁻¹ with ht'
-      have hts : t * t = 1 := RefFacts.mul_self_eq_one ht.1
+      have hts : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht.1
       have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_left hts
       have haR : t * t' ∈ R' := by
         have htX : t ∈ X := Subgroup.subset_closure ht
@@ -142,7 +142,7 @@ theorem threeCoreCentral_of_pair {p : ℕ} {G : Type} [Group G] [Finite G] {E : 
         rw [hk, hk1, pow_one]
       have hncomm : t * t' ≠ t' * t := by
         intro hc
-        have hts' : t' * t' = 1 := RefFacts.mul_self_eq_one ht'D.1
+        have hts' : t' * t' = 1 := S15K.ReflCtx.mul_self_eq_one_of ht'D.1
         have h2 : (t * t') ^ 2 = 1 := by
           rw [Commute.mul_pow hc, pow_two t, hts, pow_two t', hts', one_mul]
         have := orderOf_dvd_of_pow_eq_one h2

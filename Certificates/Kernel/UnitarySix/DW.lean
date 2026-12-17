@@ -28,7 +28,7 @@ open CFSG.EvenSmallLie.UnitarySix.YamadaPar (tBits aBits n0Bits n1Bits cMask hiM
 
 theorem dFb_eq (v : ℕ) : dFb v = dFbK v := by
   rw [dFb, packBlks_eq, packN_eq_proved]
-  refine orN_congr fun k hk => ?_
+  refine CFSG.KC.CTIBq.Aux.orN_congr fun k hk => ?_
   congr 1
   interval_cases k <;>
     simp only [dBlock, unpackBlk_eq, Nat.reduceLT, Nat.reduceSub, Nat.reduceDiv, Nat.reduceMod,

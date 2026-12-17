@@ -2,6 +2,7 @@ module
 
 public import CFSG.StronglyEmbedded.BenderBorelTransport
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -11,14 +12,6 @@ open CFSG.Open CFSG.BenderSuzuki
 open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 
 universe u v
-
-theorem card_nonidentity (G : Type u) [Group G] [Finite G] :
-    Nat.card {x : G // x ≠ 1} = Nat.card G - 1 := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  simp only [Nat.card_eq_fintype_card]
-  rw [Fintype.card_subtype_compl (fun x : G => x = 1)]
-  simp
 
 theorem rank_two_of_square_one_subgroup
     {G : Type u} [Group G] [Finite G] (Z : Subgroup G)
@@ -88,6 +81,6 @@ theorem point_involution_card_of_sylow_center
   calc
     Nat.card {x : G // x ∈ MulAction.stabilizer G b ∧ IsInvolution x} =
         Nat.card {z : Z // z ≠ 1} := Nat.card_congr (Equiv.ofBijective f hf)
-    _ = Nat.card Z - 1 := card_nonidentity Z
+    _ = Nat.card Z - 1 := card_punctured Z
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionModelPair

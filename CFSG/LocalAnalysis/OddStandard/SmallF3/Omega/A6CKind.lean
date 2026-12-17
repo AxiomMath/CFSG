@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN2
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -27,11 +28,6 @@ theorem a6c_cover_of_model [Finite G] (h : IsOm6M L) {hQ : Q.Nondegenerate}
     ∃ ρ : ↥(L ⊓ centralizer ({s} : Set G)) →* ↥(ffFix hQ (by omega) x), OddCentralCover ρ := by
   obtain ⟨ρ, hρ, -⟩ := a6c_exists_centCover hQ (by omega) e (ff6m_odd_center h) hs hss
   exact ⟨ρ, hρ⟩
-
-theorem a6c_layerCent_le (L : Subgroup G) (s : G) :
-    layerCent L s ≤ L ⊓ centralizer ({s} : Set G) := by
-  rw [layerCent, CFSG.inSubgroup]
-  exact Subgroup.map_subtype_le _
 
 theorem a6c_not_isOmega5_of_isOm6M [Finite G] (h : IsOm6M L) : ¬ IsOmega5 L := by
   intro h5
@@ -112,7 +108,7 @@ theorem a6c_layerCent_image [Finite G] (h : IsOm6M L) {hQ : Q.Nondegenerate}
     rwa [hmap] at this
   refine ⟨E.map (ffFix hQ h2 x).subtype, Group.IsPerfect.map (f := (ffFix hQ h2 x).subtype),
     ?_, ?_⟩
-  · rw [← ff_card_model_psp hlie]
+  · rw [← card_lieModel_PSp_2_3 hlie]
     exact (Nat.card_congr (E.equivMapOfInjective _ (Subgroup.subtype_injective _)).toEquiv).symm
   · intro w hw
     obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hw

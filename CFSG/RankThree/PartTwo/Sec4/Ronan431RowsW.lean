@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan431Open
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVU43
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432L2Outer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
 
 public section
 
@@ -46,20 +49,20 @@ theorem rowSOf431_one_27 : RowSOf431 (projSL 2 (GaloisField 3 3)) := by
   refine rowSOf431_of_noCfg fun S _ _ _ _ ⟨eS⟩ => ?_
   have e' : S ≃* PSL2 (GaloisField 3 3) := eS.trans (projSLEquivPSL _)
   apply noCfgS431_of_not_five_dvd
-  have hc := RonanK432.card_psl2_mul_gcd (GaloisField 3 3)
+  have hc := Item434RowsProof.SeitzL2.card_psl2_mul_gcd (GaloisField 3 3)
   rw [← Nat.card_congr e'.toEquiv, GaloisField.card 3 3 (by norm_num)] at hc
   norm_num at hc
   omega
 
 theorem rowSOf431_nine_SU4 : RowSOf431 (projSU 4 3 1) := by
   refine rowSOf431_of_noCfg fun S _ _ hs hna ⟨φ⟩ => ?_
-  refine noCfgS431_of_inner_dvd (N := 653184) (RonanK429.RowV.center_eq_bot_of_simple hs hna) ?_
+  refine noCfgS431_of_inner_dvd (N := 653184) (sd_center_eq_bot_of_simple hs hna) ?_
     ?_ (by norm_num)
   · intro τ h3
     have h3' : MulAut.congr φ τ ^ 3 = 1 := by rw [← map_pow, h3, map_one]
     exact (isInnerAut_congr φ τ).mp (cubeInner_of_not_three_dvd_card_outer outU43_holds _ h3')
   · intro x hx
-    rw [RonanK429.RowV.card_centralizer_congr φ x]
+    rw [card_centralizer_congr φ x]
     exact RonanK429.RowV.card_centralizer_u43_dvd (φ x) (by rw [MulEquiv.orderOf_eq]; exact hx)
 
 theorem k431OpenW : K431OpenW where

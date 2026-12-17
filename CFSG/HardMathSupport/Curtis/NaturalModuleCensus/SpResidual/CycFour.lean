@@ -4,6 +4,7 @@ public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusBase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -130,7 +131,7 @@ theorem false_of_cyc_lagrangian_four
   obtain ⟨Q, hQ⟩ : ∃ Q : Subgroup (StatedSp 4 (ZMod 2)), Q = Subgroup.closure {a, b} :=
     ⟨_, rfl⟩
   have hQ3 : ∀ g ∈ Q, g ^ 3 = 1 := fun g hg =>
-    CFSG.AGLEmbedding.ParabHub.pow_eq_one_of_mem_closure hS
+    pow_eq_one_of_mem_closure_of_pairwise_commute hS
       (fun u hu => by rcases hu with rfl | rfl <;> assumption) (hQ ▸ hg)
   have haQ : a ∈ Q := hQ ▸ Subgroup.subset_closure (by simp)
   have hbQ : b ∈ Q := hQ ▸ Subgroup.subset_closure (by simp)

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeALeech
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeAType
 public import CFSG.YGroups.Y443.Tri.AssemblyLit
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -59,7 +60,7 @@ theorem isConj_c0_of_zeta {ζ t : MGriess} (hζ3 : orderOf ζ = 3)
   have hOT : OddTypeOrdersCF tGriess xGriess :=
     oddTypeOrdersCF_MGriess I hex monster_clauses_MGriess.1
       (natCard_cent_tGriess_of monster_clauses_MGriess.2.2)
-      CFSG.Sporadic.Presentation.Th.finite_card_le CFSG.Monster.Existence.Compat.card_nativeTh
+      Certificates.certificate9131 Existence.natCard_Th_eq_monsterThOrder
       exists_hn_two_point'
   have h1 : ¬ 23 ∣ oddTypeStab 1 := by norm_num [oddTypeStab]
   have h2 : ¬ 23 ∣ oddTypeStab 2 := by norm_num [oddTypeStab]

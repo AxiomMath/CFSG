@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Vocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,8 +12,6 @@ namespace SBc
 section Ortho
 
 variable {V : Type*} [Group V] {q : V → ZMod 2}
-
-private theorem zmod_cases2 (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
 
 private theorem q_mul' (x y : V) : q (x * y) = q x + q y + quadPolar q x y := by
   unfold quadPolar
@@ -55,8 +54,8 @@ private theorem transvFun_mul (hq : IsQuadraticFormOn q) (hcomm : ∀ x y : V, x
   have h10 : (1 : ZMod 2) + 0 = 1 := by decide
   have h00 : (0 : ZMod 2) + 0 = 0 := by decide
   have hne : (0 : ZMod 2) ≠ 1 := by decide
-  rcases zmod_cases2 (quadPolar q x a) with hx | hx <;>
-    rcases zmod_cases2 (quadPolar q y a) with hy | hy
+  rcases zmod2_cases (quadPolar q x a) with hx | hx <;>
+    rcases zmod2_cases (quadPolar q y a) with hy | hy
   · simp [transvFun, hB, hx, hy, h00]
   · simp [transvFun, hB, hx, hy, h01, mul_assoc]
   · simp [transvFun, hB, hx, hy, h10]
@@ -108,11 +107,11 @@ private theorem exists_nonsingular_perp [Finite V] (hq : IsQuadraticFormOn q)
   by_contra hcon
   push Not at hcon
   have hq0 : ∀ y, quadPolar q x y = 0 → q y = 0 := fun y hy =>
-    (zmod_cases2 (q y)).resolve_right (fun h => hcon y h hy)
+    (zmod2_cases (q y)).resolve_right (fun h => hcon y h hy)
   obtain ⟨a, ha⟩ : ∃ a, quadPolar q x a = 1 := by
     by_contra hno
     push Not at hno
-    exact hx1 (hnd x (fun y => (zmod_cases2 _).resolve_right (hno y)))
+    exact hx1 (hnd x (fun y => (zmod2_cases _).resolve_right (hno y)))
   let Φ : V →* Multiplicative (ZMod 2 × ZMod 2) :=
     MonoidHom.mk' (fun y => Multiplicative.ofAdd (quadPolar q x y, quadPolar q a y)) (fun y z => by
       rw [← ofAdd_add]
@@ -137,7 +136,7 @@ private theorem exists_nonsingular_perp [Finite V] (hq : IsQuadraticFormOn q)
       rw [e1, e2, e3]
       decide
     intro v
-    rcases zmod_cases2 (quadPolar q x v) with hv | hv
+    rcases zmod2_cases (quadPolar q x v) with hv | hv
     · exact hperp v hv
     · have hva : quadPolar q x (v * a) = 0 := by rw [hq.2.2, hv, ha]; decide
       have h3 := hperp (v * a) hva
@@ -159,7 +158,7 @@ theorem eq_one_of_fixed_by_isometries [Finite V] (hq : IsQuadraticFormOn q)
     change transvFun q a f = f at h
     unfold transvFun at h
     by_contra hne
-    have hB1 : quadPolar q f a = 1 := (zmod_cases2 _).resolve_left hne
+    have hB1 : quadPolar q f a = 1 := (zmod2_cases _).resolve_left hne
     simp only [hB1, ite_true] at h
     have : a = 1 := by simpa using h
     rw [this, hq.1] at ha
@@ -168,7 +167,7 @@ theorem eq_one_of_fixed_by_isometries [Finite V] (hq : IsQuadraticFormOn q)
   intro v
   by_cases hv : q v = 1
   · exact hperp v hv
-  · have hv0 : q v = 0 := (zmod_cases2 _).resolve_right hv
+  · have hv0 : q v = 0 := (zmod2_cases _).resolve_right hv
     by_cases hv1 : v = 1
     · rw [hv1]
       exact polar_one_right hq f

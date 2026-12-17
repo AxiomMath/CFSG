@@ -28,7 +28,7 @@ theorem isQuasisimple_or_isSL25Case_narrow {A : Subgroup G} {LB : Subgroup G →
   have hXtop : X ≠ ⊤ := fun h => hM.1.1 (top_le_iff.mp (h ▸ hXM))
   have hS4 : SectionFourHyp ↥X := hG.sectionFourHyp hXtop
   have hXp : Group.IsPerfect ↥X := isPerfect_of_mem_thetaComponentsIn hX
-  have hXq := isQuasisimple_theta_of_mem_thetaComponentsIn hX
+  have hXq := Sec18.quasisimple_of_mem_thetaComponentsIn hX
   have hθ := solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three
   set θ := aschbacherSolvableCore 3 ↥X
   set K := (Subgroup.center (↥X ⧸ θ)).comap (QuotientGroup.mk' θ) with hK

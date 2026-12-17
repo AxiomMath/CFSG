@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD4Pre
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -38,14 +42,14 @@ include hw in
 theorem w_w (v : V) : w (w v) = w v + v := by
   have := hw v
   calc w (w v) = -(w v + v) := eq_neg_of_add_eq_zero_left (by rwa [add_assoc] at this)
-    _ = w v + v := zmod2_neg _
+    _ = w v + v := neg_V _
 
 include hw in
 theorem eq_zero_of_w_fix {v : V} (h : w v = v) : v = 0 := by
   have h1 := hw v
   have h2 : w (w v) = v := by rw [h, h]
   rw [h2, h] at h1
-  have h3 : v + v = 0 := zmod2_add_self v
+  have h3 : v + v = 0 := add_self_V v
   rw [h3, zero_add] at h1
   exact h1
 
@@ -68,7 +72,7 @@ theorem ncard_pl {v : V} (hv : v ≠ 0) : (pl w v : Set V).ncard = 4 := by
     intro h
     apply h1
     have : w v = -v := eq_neg_of_add_eq_zero_right h
-    rw [this, zmod2_neg]
+    rw [this, neg_V]
   have h4 : v + w v ≠ v := by
     intro h
     apply h2
@@ -102,7 +106,7 @@ theorem w_mem_pl {v x : V} (hx : x ∈ pl w v) : w x ∈ pl w v := by
     rw [w_w hw, add_comm]
   · right
     left
-    rw [map_add, w_w hw, ← add_assoc, zmod2_add_self, zero_add]
+    rw [map_add, w_w hw, ← add_assoc, add_self_V, zero_add]
 
 include hw in
 theorem pl_eq_of_mem {v z : V} (hv : v ≠ 0) (hz : z ∈ pl w v) (hz0 : z ≠ 0) :
@@ -169,7 +173,7 @@ include hw hV in
 theorem card_frames : Nat.card {p : V × V // p.1 ≠ 0 ∧ p.2 ∉ pl w p.1} = 180 := by
   classical
   have : Fintype V := Fintype.ofFinite V
-  have hV16 : Nat.card V = 16 := card_eq_sixteen hV
+  have hV16 : Nat.card V = 16 := natCard_space_four hV
   have e : {p : V × V // p.1 ≠ 0 ∧ p.2 ∉ pl w p.1} ≃
       Σ v : {v : V // v ≠ 0}, {u : V // u ∉ pl w v} :=
     { toFun := fun p => ⟨⟨p.1.1, p.2.1⟩, ⟨p.1.2, p.2.2⟩⟩
@@ -234,7 +238,7 @@ theorem card_centralizer_le : Nat.card (Subgroup.centralizer ({w} : Set (GLV V))
     have hle : (Set.univ : Set V) ⊆ (pl w v₀ : Set V) := fun x _ => h x
     have h1 := Set.ncard_le_ncard hle
       (Set.finite_of_ncard_pos (by rw [ncard_pl hw hv₀]; norm_num))
-    rw [Set.ncard_univ, ncard_pl hw hv₀, card_eq_sixteen hV] at h1
+    rw [Set.ncard_univ, ncard_pl hw hv₀, natCard_space_four hV] at h1
     omega
   obtain ⟨u₀, hu₀⟩ := hex
   have hmem : ∀ g : Subgroup.centralizer ({w} : Set (GLV V)), ∀ x,

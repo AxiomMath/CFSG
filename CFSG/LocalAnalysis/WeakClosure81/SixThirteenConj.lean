@@ -26,7 +26,7 @@ theorem forall_conjSubgroup_eq_of_isTI {V₀ : Subgroup G} (h : CFSG.CGT.Timmesf
   · have hle : V₀ ≤ conjSubgroup V₀ y := by
       have h2 : V₀ ⊓ conjSubgroup V₀ y ≤ conjSubgroup V₀ y := inf_le_right
       rwa [heq] at h2
-    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [E3.card_conjSubgroup])).symm
+    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [S153E.card_conjSubgroup153])).symm
 
 omit [Finite G] in
 theorem isTI_form_conj {V₀ : Subgroup G}
@@ -60,6 +60,6 @@ theorem inCalO_conj {n : ℕ} {M V₀ V : Subgroup G} (y g : G) :
       InCalO n M V₀ V g := by
   simp only [InCalO, OFirst, ODual, conjSubgroup_conj_mul,
     E3.conjSubgroup_le_conjSubgroup_iff, E3.mQuot_conjSubgroup,
-    ← E3.conjSubgroup_inf, ne_eq, CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSubgroup_eq_bot_iff]
+    ← E3.conjSubgroup_inf, ne_eq, Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff]
 
 end CFSG.LocalAnalysis.WeakClosure81

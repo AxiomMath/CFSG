@@ -48,20 +48,6 @@ theorem entrywiseFixedTorus_le
     : entrywiseFixedTorus τ σ ≤ entrywiseFixedGroup τ σ :=
   inf_le_right
 
-variable (σ) in
-theorem entrywise_torusElt
-    (i : Fin τ.rank) (t : Kˣ) :
-    Units.map (entrywiseHom σ.toRingHom) (torusElt τ K i t) =
-      torusElt τ K i (Units.map σ.toRingHom.toMonoidHom t) := by
-  rw [torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit]
-  refine Units.ext ?_
-  rw [Units.coe_map]
-  change entrywise σ.toRingHom (rootDiag _) = rootDiag _
-  rw [entrywise_rootDiag]
-  congr 1
-  funext j
-  rw [map_zpow]
-
 theorem entrywise_mem_torusGroup
     {h : ModGL τ K} (hh : h ∈ torusGroup τ K) :
     Units.map (entrywiseHom σ.toRingHom) h ∈ torusGroup τ K := by
@@ -363,5 +349,61 @@ theorem Chevalley_coordinate_field_fixed_normal_subgroup
       (map_exactEntrywiseAut σ (Or.inl rfl)), fun _ => rfl⟩,
     baseChangeGL_injective _, fun g b => baseChangeGL_apply_single _ g b, fixedFieldImage_le,
     coe_entrywiseFixedGroup_eq_mul, fixedFieldImage_normal, entrywiseFixedGroup_quotient_comm⟩
+
+end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType.ExcFieldAutCentRankF4
+open CFSG.LieType.Chevalley
+
+public theorem card_fixSubfield_two {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n)
+    (hK : Nat.card K = 2 ^ n) (σ : K ≃+* K) :
+    orderOf σ ∣ n ∧ Nat.card (fixSubfield σ) = 2 ^ (n / orderOf σ) := by
+  obtain ⟨-, -, -, -, -, hA⟩ :=
+    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
+      Nat.prime_two hn hK
+  obtain ⟨hdvd, S, hS, hcard⟩ := hA (Subgroup.zpowers σ)
+  rw [Nat.card_zpowers] at hdvd hcard
+  refine ⟨hdvd, ?_⟩
+  have hSeq : fixSubfield σ = S := by
+    ext c
+    have hc : c ∈ S ↔ ∀ τ ∈ Subgroup.zpowers σ, τ c = c := by
+      rw [← SetLike.mem_coe, hS]
+      rfl
+    rw [hc, mem_fixSubfield]
+    constructor
+    · intro h τ hτ
+      have hle : Subgroup.zpowers σ ≤ MulAction.stabilizer (K ≃+* K) c := by
+        rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff]
+        exact h
+      exact hle hτ
+    · intro h
+      exact h σ (Subgroup.mem_zpowers σ)
+  rw [hSeq]
+  exact hcard
+
+end CFSG.StandardType.ExcFieldAutCentRankF4
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem _root_.CFSG.SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map
+    {R S : Type} [Field R] [Field S] (f : R →+* S) {τ : Tag}
+    (a : Fin τ.rank → Rˣ) :
+    baseChangeGL f (rootDiagUnit τ a) =
+      rootDiagUnit τ fun i => Units.map f.toMonoidHom (a i) := by
+  refine Units.ext (end_ext_single fun b => ?_)
+  rw [baseChangeGL_apply_single]
+  change Finsupp.mapRange f f.map_zero (rootDiag a (Finsupp.single b 1)) =
+    rootDiag (fun i => Units.map f.toMonoidHom (a i)) (Finsupp.single b 1)
+  rcases b with i | α
+  · rw [rootDiag_single_inl, rootDiag_single_inl, Finsupp.mapRange_single, map_one]
+  · rw [rootDiag_single_inr, rootDiag_single_inr, Finsupp.smul_single_one,
+      Finsupp.smul_single_one, Finsupp.mapRange_single]
+    congr 1
+    simp [map_prod, map_zpow₀]
 
 end CFSG.LieType.Chevalley

@@ -1,18 +1,14 @@
 module
 
 public import CFSG.HardMathSupport.Lang.Proving.FixedOrderCongruence
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.GF2Type.Smith1979.W4MinusC
 
 namespace TwoCubed
-
-theorem ncard_four {α : Type*} {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) : ({a, b, c, d} : Set α).ncard = 4 := by
-  rw [Set.ncard_insert_of_notMem, Set.ncard_insert_of_notMem, Set.ncard_pair hcd]
-  · simp [hbc, hbd]
-  · simp [hab, hac, had]
 
 section General
 
@@ -69,18 +65,14 @@ variable {V : Type*} [CommGroup V]
 
 theorem normHom_apply (α : MulAut V) (v : V) : normHom α v = v * α v * α (α v) := rfl
 
-theorem cube_apply {α : MulAut V} (hα3 : α ^ 3 = 1) (v : V) : α (α (α v)) = v := by
-  have h := congrArg (fun f : MulAut V => f v) hα3
-  simpa [pow_succ, MulAut.mul_apply] using h
-
 theorem apply_normHom {α : MulAut V} (hα3 : α ^ 3 = 1) (v : V) :
     α (normHom α v) = normHom α v := by
-  simp only [normHom_apply, map_mul, cube_apply hα3]
+  simp only [normHom_apply, map_mul, apply_three hα3]
   ac_rfl
 
 theorem normHom_apply_apply {α : MulAut V} (hα3 : α ^ 3 = 1) (v : V) :
     normHom α (α v) = normHom α v := by
-  simp only [normHom_apply, cube_apply hα3]
+  simp only [normHom_apply, apply_three hα3]
   ac_rfl
 
 theorem normHom_of_fixed (hV2 : ∀ v : V, v * v = 1) {α : MulAut V} {w : V} (hw : α w = w) :
@@ -165,7 +157,7 @@ theorem cap_dichotomy_aux [Finite V] (hV2 : ∀ v : V, v * v = 1) (hcard : Nat.c
       · exact fun h => hdt (α.injective (h.symm.trans hαt.symm))
       · exact fun h => hdt (α.injective ((α.injective (h.symm.trans hαt.symm)).trans hαt.symm))
       · exact Ne.symm hnf
-      · exact fun h => hnf ((congrArg α h).trans (cube_apply hα3 d))
+      · exact fun h => hnf ((congrArg α h).trans (apply_three hα3 d))
       · exact fun h => hnf (α.injective h).symm
     have h4 : 4 ≤ Δ.ncard := by
       rw [← hfour]
@@ -247,7 +239,7 @@ theorem eq_one_of_commute_aux [Finite V] (hV2 : ∀ v : V, v * v = 1) (hcard : N
       · exact hαw1.symm
       · exact hααw1.symm
       · exact Ne.symm hnf
-      · exact fun h => hnf ((congrArg α h).trans (cube_apply hα3 w))
+      · exact fun h => hnf ((congrArg α h).trans (apply_three hα3 w))
       · exact fun h => hnf (α.injective h).symm
     have hsub : ({1, w, α w, α (α w)} : Set V) ⊆ ((normHom α).ker : Set V) := by
       intro x hx

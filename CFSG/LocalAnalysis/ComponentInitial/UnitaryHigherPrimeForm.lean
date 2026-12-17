@@ -389,3 +389,56 @@ theorem unitary_prime_form_automorphism_data {C : GL (Fin n) K} (hC : IsPrimeFor
 end Node
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.RankThree.PartOne.KCUnitaryDefining
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.QuasithinUnique.Setup.X5.isPrimeFormGram_one' {n : ℕ} : IsPrimeFormGram (1 : GL (Fin n) K) := by
+  refine ⟨by simp, fun i j => ?_⟩
+  simp only [Units.val_one, Matrix.one_apply]
+  split_ifs
+  · exact one_mem _
+  · exact zero_mem _
+
+end CFSG.RankThree.PartOne.KCUnitaryDefining
+
+namespace CFSG.SeitzReduction.SesqShear
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] {n : ℕ}
+
+public theorem ringEquiv_gramForm (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
+    (hC : IsPrimeFormGram C) (φ : K ≃+* K) (x y : Fin n → K) :
+    φ (gramForm h (C : Matrix (Fin n) (Fin n) K) x y) =
+      gramForm h (C : Matrix (Fin n) (Fin n) K) (fun i => φ (x i)) (fun i => φ (y i)) := by
+  rw [gramForm_apply, gramForm_apply]
+  simp only [dotProduct, map_sum, map_mul]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [map_bar_comm, show φ (((C : Matrix (Fin n) (Fin n) K) *ᵥ y) a) =
+    (φ : K →+* K) (((C : Matrix (Fin n) (Fin n) K) *ᵥ y) a) from rfl, RingHom.map_mulVec,
+    hC.map_eq (φ : K →+* K)]
+  rfl
+
+end CFSG.SeitzReduction.SesqShear
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+public theorem isPrimeFormGram_one_three {K : Type} [Field K] :
+    IsPrimeFormGram (1 : GL (Fin 3) K) := by
+  refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
+  rw [Units.val_one, Matrix.one_apply]
+  split_ifs
+  · exact one_mem _
+  · exact zero_mem _
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple

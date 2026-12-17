@@ -39,7 +39,7 @@ theorem pRank_add_pRank_add_pRank_centE_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠
     rwa [← Nat.card_congr (centerCongr e).toEquiv]
   have hC : ∀ {J : Subgroup G}, J ∈ calC M →
       centE M ≤ centralizer (barImage M J : Set (Bar2 M)) := fun hJ =>
-    centralizer_le (CFSG.LocalCores.component_le_layer (PartTwo.s13_barImage_isComponent hJ))
+    centralizer_le (CFSG.LocalCores.component_le_layer (uc22p22l_barImage_isComponent hJ))
   have hKY : barImage M K ≤ centralizer (barImage M Y : Set (Bar2 M)) := fun b hb =>
     mem_centralizer_iff.mpr fun a ha => uc22p22l_barImage_commute hY hK hYK a ha b hb
   have h1 := pRank_add_le_pRank_sup_of_le_centralizer hp (hC hK) (hZ hK hZK)
@@ -49,7 +49,7 @@ theorem pRank_add_pRank_add_pRank_centE_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠
     CFSG.SectionRank.pRank_mono hp.one_lt le_top
   have hCp : CFSG.Open.pRank p (barPreimage M (centE M)) = CFSG.Open.pRank p (centE M) := by
     rw [← PartTwo.s13_pRank_barImage (P := barPreimage M (centE M)) hp hp2 (map_subtype_le _),
-      barImage_barPreimage]
+      PartTwo.s13_barImage_barPreimage]
   rw [pRank_bar2_eq_of_odd hp hp2] at h3
   rw [PartTwo.s13_pRank_barImage hp hp2 (PartTwo.s13_le_of_mem_calC hY)] at h2
   rw [PartTwo.s13_pRank_barImage hp hp2 (PartTwo.s13_le_of_mem_calC hK)] at h1

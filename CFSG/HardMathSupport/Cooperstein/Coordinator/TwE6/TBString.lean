@@ -52,13 +52,6 @@ theorem fixSub_stable_of_hom (ρ : Representation k G V) (R : SL2 F →* G) (Q :
   · refine (hmem _).2 ⟨fun w hw => act_mem_fixSub ρ (hy c) hw, fun w hw => ?_⟩
     exact act_mem_fixSub ρ (by simpa using hy' c) hw
 
-theorem vSL_eq_conj {F : Type*} [Field F] (c : F) :
-    (vSL c : SL2 F) = WSL * uSL (-c) * WSL⁻¹ := by
-  rw [eq_mul_inv_iff_mul_eq]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  simp [vSL, uSL, WSL]
-
 end Gen
 
 section Main
@@ -76,7 +69,7 @@ theorem hatY_eq (c : orbitField TwistTag.E6 K σ a) :
     ↥(TwistedE6.fixedGroup K σ)) : ↥(e6Data_valid.minGroup K)) * minOrbitHom σ a (uSL (-c)) *
       ((((twistedE6CoverData hf hK σ hσ).nhat a : ↥(TwistedE6.fixedGroup K σ)) :
         ↥(e6Data_valid.minGroup K)))⁻¹
-  rw [nhat_coe hf hK σ hσ a, vSL_eq_conj, map_mul, map_mul, map_inv]
+  rw [nhat_coe hf hK σ hσ a, LieType.Chevalley.vSL_eq, map_mul, map_mul, map_inv]
 
 include hf hK hσ in
 theorem hatX_norm (c : orbitField TwistTag.E6 K σ a) (q : ↥(TwistedE6.fixedGroup K σ))

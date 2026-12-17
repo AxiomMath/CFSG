@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightNextNormalizerSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public noncomputable section
 
@@ -34,12 +39,6 @@ local notation "𝒮" => (𝒩 ⊓ centralizer (Singleton.singleton z : Set G) :
 local notation "𝒟" => CFSG.Assembly.pCoreOf 2 𝒩
 local notation "θ₂" => RadicalLabels.radLabel φ he hzC hz hinf
 
-omit [Finite G] [FiniteDimensional (ZMod 2) V] in
-include hz in
-theorem z_mul_self : z * z = 1 := by
-  rw [← sq, ← hz]
-  exact pow_orderOf_eq_one z
-
 include hzC hsup hinf hz hb hnd hV he halt in
 theorem exists_conj_eq_mul {C₂ : Subgroup G}
     (hC₂z : ∀ c ∈ C₂, c * z = z * c ↔ c ∈ 𝒜) (hC₂e : IsElementaryAbelian 2 C₂)
@@ -47,9 +46,9 @@ theorem exists_conj_eq_mul {C₂ : Subgroup G}
       (BinarySymThreeOrbit.layerSub θ₂ BinarySymThreeOrbit.altSym : Set G))
     {g c₀ : G} (hc₀ : c₀ ∈ C₂) (hg : g * z * g⁻¹ = z * c₀) :
     ∃ c ∈ C₂, c * z * c⁻¹ = z * c₀ := by
-  have hz2 := z_mul_self hz
+  have hz2 := mul_self_eq_one_of_orderOf_eq_two hz
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
-  have hc₀2 : c₀ * c₀ = 1 := mul_self_of_isElementaryAbelian hC₂e hc₀
+  have hc₀2 : c₀ * c₀ = 1 := Sporadic.LySchreier.ea_sq hC₂e hc₀
   have hx2 : z * c₀ * (z * c₀) = 1 := by
     rw [← hg]
     calc g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
@@ -62,7 +61,7 @@ theorem exists_conj_eq_mul {C₂ : Subgroup G}
   have heq := conj_set_eq hzC hsup hinf hz hb hnd hV φ (isTotallyIsotropic_lagrangianOf he)
     finrank_lagrangianOf
   have hmem : z * c₀ ∈ {x | ∃ g : G, g * z * g⁻¹ = x} ∩ (ℛ : Set G) :=
-    ⟨⟨g, hg⟩, mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left hc₀A)⟩
+    ⟨⟨g, hg⟩, mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left hc₀A)⟩
   rw [← heq] at hmem
   have hN : z * c₀ ∈ conjClass 𝒩 z := hmem
   have h1 : conjClass 𝒩 z = {z} ∪ z • tauSet φ e (fun B => B.rank = 2 ∧ ∀ i, B i i = 0) := halt
@@ -97,7 +96,7 @@ theorem exists_mul_iff_mem {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂R 
     (∃ c ∈ C₂, x * z * x⁻¹ = z * c) ↔ x ∈ 𝒩 := by
   have hAC₂ : 𝒜 ≤ C₂ := hC₂R ▸ inf_le_left
   have hDN : 𝒟 ≤ 𝒩 := map_subtype_le _
-  have hzN : z ∈ 𝒩 := le_normalizer (mem_sup_right (mem_zpowers z))
+  have hzN : z ∈ 𝒩 := le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
   constructor
   · rintro ⟨c₀, hc₀, hxz⟩
     obtain ⟨c, hc, hcz⟩ := exists_conj_eq_mul hzC hsup hinf hz hb hnd hV φ he halt hC₂z hC₂e
@@ -134,7 +133,7 @@ theorem exists_mul_iff_mem {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂R 
           obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ht
           rw [mul_inv_eq_iff_eq_mul, (Commute.zpow_right hgz k).eq]
         rw [show g * (a * t) * g⁻¹ = (g * a * g⁻¹) * (g * t * g⁻¹) by group, htg]
-        exact mul_mem (mem_sup_left (hyA hg hgz a ha)) (mem_sup_right ht)
+        exact mul_mem (Subgroup.mem_sup_left (hyA hg hgz a ha)) (Subgroup.mem_sup_right ht)
       rw [mem_normalizer_iff]
       intro r
       constructor
@@ -230,7 +229,7 @@ theorem exists_mulEquiv {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂R : C
     refine ⟨hC₂N g hg c, fun hc => ?_⟩
     have h1 := hC₂N g⁻¹ (inv_mem hg) _ hc
     rwa [show g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c by group] at h1
-  have hzS : z ∈ 𝒮 := mem_inf.2 ⟨le_normalizer (mem_sup_right (mem_zpowers z)),
+  have hzS : z ∈ 𝒮 := mem_inf.2 ⟨le_normalizer (Subgroup.mem_sup_right (mem_zpowers z)),
     mem_centralizer_singleton_iff.2 rfl⟩
   have hLX : ∀ D : GL (Fin 3) (ZMod 2), leviHom φ he D ∈ X := fun D =>
     h𝒩X (mem_inf.1 (leviHom_mem_stab hzC hsup hinf hb hnd hV φ he D)).1
@@ -244,11 +243,11 @@ theorem exists_mulEquiv {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂R : C
   have ha2 : a ^ 2 = 1 := by
     rw [ha, ← QuotientGroup.mk_pow]
     rw [show (⟨z, hzX⟩ : X) ^ 2 = 1 from Subtype.ext (by
-      rw [Subgroup.coe_pow, sq, z_mul_self hz]
+      rw [Subgroup.coe_pow, sq, mul_self_eq_one_of_orderOf_eq_two hz]
       rfl), QuotientGroup.mk_one]
   let fz : Multiplicative (ZMod 2) →* X ⧸ C₂.subgroupOf X :=
     MonoidHom.mk' (fun s => a ^ (Multiplicative.toAdd s).val) fun s t => by
-      rw [toAdd_mul, OddQuadraticFive.pow_val_add_of_sq ha2]
+      rw [toAdd_mul, pow_val_add_ch611 ha2]
   let gL : GL (Fin 3) (ZMod 2) →* X ⧸ C₂.subgroupOf X :=
     (QuotientGroup.mk' (C₂.subgroupOf X)).comp ((leviHom φ he).codRestrict X hLX)
   have hca : ∀ D : GL (Fin 3) (ZMod 2), Commute a (gL D) := by
@@ -287,12 +286,12 @@ theorem exists_mulEquiv {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂R : C
     have hσ1 : σ (⟨z ^ s.val, hzsS⟩ * ⟨leviHom φ he D, hLS⟩) = 1 := by
       have h2 : (⟨z ^ s.val, hzsS⟩ * ⟨leviHom φ he D, hLS⟩ : 𝒮) ∈ σ.ker := by
         rw [hσker, mem_subgroupOf]
-        exact mem_sup_left hA
+        exact Subgroup.mem_sup_left hA
       exact h2
     have hσz : σ ⟨z ^ s.val, hzsS⟩ = 1 := by
       have h2 : (⟨z ^ s.val, hzsS⟩ : 𝒮) ∈ σ.ker := by
         rw [hσker, mem_subgroupOf]
-        exact mem_sup_right (pow_mem (mem_zpowers z) _)
+        exact Subgroup.mem_sup_right (pow_mem (mem_zpowers z) _)
       exact h2
     rw [map_mul, hσz, one_mul, hσL] at hσ1
     subst hσ1
@@ -332,7 +331,7 @@ theorem exists_mulEquiv {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂R : C
       (FusionOrbits.zpowers_le_centralizer_pullSub φ hzC _)).1 hr
     have hAC₂ : 𝒜 ≤ C₂ := hC₂R ▸ inf_le_left
     obtain ⟨s, hs⟩ : ∃ s : ZMod 2, t * t' = z ^ s.val := by
-      rcases eq_one_or_eq_of_mem_zpowers hz (mul_mem ht ht') with h | h
+      rcases GH72.eq_one_or_eq_of_mem_zpowers hz (mul_mem ht ht') with h | h
       · exact ⟨0, by rw [h, ZMod.val_zero, pow_zero]⟩
       · exact ⟨1, by rw [h]; exact (pow_one z).symm⟩
     have ht'X : t' ∈ X := zpowers_le.2 hzX ht'
@@ -369,7 +368,7 @@ theorem card_centralizer {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂R : 
   obtain ⟨ψ, -⟩ := exists_mulEquiv hzC hsup hinf hz hb hnd hV φ he halt hC₂D hC₂R hC₂z' hC₂z hC₂e
     hC₂N hC₂comm hzX
   rw [← Nat.card_congr ψ.toEquiv, Nat.card_prod, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_zmod, card_GL_three_two]
+    Nat.card_zmod, card_gl32]
 
 include hzC hsup hinf hz hb hnd hV he halt in
 theorem exists_ne_comm {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat.card C₂ = 512)
@@ -415,7 +414,7 @@ theorem orderOf_mk_z {C₂ : Subgroup G} (hC₂z : ∀ c ∈ C₂, c * z = z * c
     exact absurd hz (by norm_num)
   refine orderOf_eq_prime ?_ ?_
   · rw [sq, ← QuotientGroup.mk_mul, show (⟨z, hzX⟩ : normalizer (C₂ : Set G)) * ⟨z, hzX⟩ = 1 from
-      Subtype.ext (z_mul_self hz), QuotientGroup.mk_one]
+      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hz), QuotientGroup.mk_one]
   · rw [Ne, QuotientGroup.eq_one_iff, mem_subgroupOf]
     exact hzC₂
 
@@ -505,7 +504,7 @@ theorem pCore_eq_bot {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat.
   have hNn : N.Normal :=
     (hMC.map _ ψ.symm.surjective).map _ fun g => ⟨(1, g), rfl⟩
   have hN2 : IsPGroup 2 N := (hM2.map _).map _
-  have hNbot : N = ⊥ := eq_bot_of_normal_isPGroup_two N hNn hN2
+  have hNbot : N = ⊥ := Degree64.eq_bot_of_normal_isPGroup_GL N hNn hN2
   have hMa : M ≤ zpowers a := by
     intro m hm
     have hmC : m ∈ C := hm.2
@@ -529,7 +528,7 @@ theorem pCore_eq_bot {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat.
     exact pow_mem (mem_zpowers a) _
   obtain ⟨q, hqQ, hq1, hqa⟩ := hfix
   have haQ : a ∈ Q := by
-    rcases eq_one_or_eq_of_mem_zpowers hao (hMa ⟨hqQ, mem_centralizer_singleton_iff.2 hqa⟩) with
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hao (hMa ⟨hqQ, mem_centralizer_singleton_iff.2 hqa⟩) with
       h | h
     · exact absurd h hq1
     · exact h ▸ hqQ
@@ -541,14 +540,14 @@ theorem pCore_eq_bot {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat.
       exact h1
     have := hQ2.isNilpotent
     have hnc' := Group.normalizerCondition_of_isNilpotent _ hlt
-    obtain ⟨x, hx, hxa⟩ := IsConcreteLE.exists_of_lt hnc'
+    obtain ⟨x, hx, hxa⟩ := exists_mem_notMem_of_lt hnc'
     have hxa' : (x : X ⧸ C₂.subgroupOf X) * a * (x : X ⧸ C₂.subgroupOf X)⁻¹ ∈ zpowers a := by
       have h1 := (mem_normalizer_iff.1 hx ⟨a, haQ⟩).1 (by
         rw [mem_subgroupOf]
         exact mem_zpowers a)
       exact h1
     have hx1 : (x : X ⧸ C₂.subgroupOf X) * a * (x : X ⧸ C₂.subgroupOf X)⁻¹ = a := by
-      rcases eq_one_or_eq_of_mem_zpowers hao hxa' with h | h
+      rcases GH72.eq_one_or_eq_of_mem_zpowers hao hxa' with h | h
       · exfalso
         apply ha1
         calc a = (x : X ⧸ C₂.subgroupOf X)⁻¹ * ((x : X ⧸ C₂.subgroupOf X) * a *
@@ -564,7 +563,7 @@ theorem pCore_eq_bot {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat.
   apply hnc
   intro y
   have h1 : y * a * y⁻¹ ∈ zpowers a := hQa (hQn.conj_mem a haQ y)
-  rcases eq_one_or_eq_of_mem_zpowers hao h1 with h | h
+  rcases GH72.eq_one_or_eq_of_mem_zpowers hao h1 with h | h
   · exfalso
     apply ha1
     calc a = y⁻¹ * (y * a * y⁻¹) * y := by group

@@ -39,22 +39,17 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -77,6 +72,7 @@ public import CFSG.LieType.Chevalley.C2E6MinusSixStabilizer
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.Monster.B.Geometry.GlobalExtension
 public import CFSG.Monster.B.Geometry.UnitaryResidue
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -96,21 +92,12 @@ open CFSG.Monster.B.TwoA.Sp8
 theorem coe_xhatEam :
     ((xhatEam : Eam) : Dfull) = xhat := rfl
 
-theorem mem_zpowers_subtype_iff {G : Type*} [Group G] {H : Subgroup G} (c x : H) :
-    x ∈ Subgroup.zpowers c ↔ (x : G) ∈ Subgroup.zpowers (c : G) := by
-  simp only [Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, rfl⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext hk⟩
-
 theorem mk_eq_mk_iff_P1
     (a b : P1) :
     (QuotientGroup.mk a : P1 ⧸ Subgroup.zpowers cP1) = QuotientGroup.mk b ↔
       (QuotientGroup.mk ⟨a, Pc_le_Eam 0 a.2⟩ : Eam ⧸ Subgroup.zpowers cE') =
         QuotientGroup.mk ⟨b, Pc_le_Eam 0 b.2⟩ := by
-  rw [QuotientGroup.eq, QuotientGroup.eq, mem_zpowers_subtype_iff, mem_zpowers_subtype_iff]
+  rw [QuotientGroup.eq, QuotientGroup.eq, mem_zpowers_sub, mem_zpowers_sub]
   rfl
 
 theorem mk_mem_center_P1_quot
@@ -186,12 +173,12 @@ theorem exists_inter_nonempty_image_iff {C D : Type*} (f : C ≃ D) {V : C → S
 
 theorem preimage_compl_zero :
     nativeIdx ⁻¹' {j : Fin Tag.F4.rank | j ≠ (0 : Fin 4)} = firstJ := by
-  rw [firstJ_eq]
+  rw [firstJ_eq_setOf]
   exact Set.ext fun _ => Iff.rfl
 
 theorem preimage_compl_three :
     nativeIdx ⁻¹' {j : Fin Tag.F4.rank | j ≠ (3 : Fin 4)} = FourthResidue.fourthJ := by
-  rw [fourthJ_eq]
+  rw [fourthJ_eq_setOf]
   exact Set.ext fun _ => Iff.rfl
 
 @[expose] def stdBaseVertex :

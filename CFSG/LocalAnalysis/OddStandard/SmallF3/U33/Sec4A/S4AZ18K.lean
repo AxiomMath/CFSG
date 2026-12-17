@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AZ18G
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AN4C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,11 +71,11 @@ theorem z18_fix_Q1 (h : L41GPh15 t L S x₁ x₂ lam rho) {k : G} (hk : k ∈ l4
     exact ⟨hkQ, hcomm⟩
   have htN : zpowers t ≤ normalizer ((l41Y t x₁ x₂ rho : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_conj_mem fun y hy =>
+    exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun y hy =>
       z18_conj_Y h.toL41GPh13 (z18_t_mem_M t x₁ x₂ rho) hy
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ htN] at hmem
   obtain ⟨a, ha, y, hy, rfl⟩ := Set.mem_mul.mp hmem
-  rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t ha with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t ha with h1 | h1
   · rw [h1, one_mul] at hk ⊢
     exact hy
   · exfalso
@@ -90,7 +91,7 @@ theorem z18_cent_Q1_rho (h : L41GPh15 t L S x₁ x₂ lam rho) {k : G}
   have hmem : k ∈ l41Q t x₁ x₂ rho ⊓ centralizer ({rho} : Set G) :=
     Subgroup.mem_inf.mpr ⟨hkQ, Subgroup.mem_centralizer_singleton_iff.mpr hρ.symm⟩
   rw [h.qfacts.cent_Q_rho] at hmem
-  rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hmem with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hmem with h1 | h1
   · exact h1
   · exact absurd (h1 ▸ hk) h.q1facts.t_not_mem
 
@@ -102,7 +103,7 @@ theorem z18_hlam (h : L41GPh17 t L S x₁ x₂ lam rho) :
   have hinv : (lam * k) * (lam * k) = 1 := by
     rw [← hgk]
     calc g⁻¹ * t * g * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g := by group
-      _ = 1 := by rw [t_mul_self h.hyp]; group
+      _ = 1 := by rw [S4B.p12a_hyp_t_sq h.hyp]; group
   have hcard : Nat.card ↥(l41Y t x₁ x₂ rho) = Nat.card ↥(l41Y t x₁ x₂ rho ⊓
       centralizer ({lam} : Set G)) * Nat.card ↥(l41Y t x₁ x₂ rho ⊓
       centralizer ({lam} : Set G)) := by

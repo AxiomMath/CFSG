@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.Walter.J1Props.Facts
 public import CFSG.Walter.Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,26 +23,6 @@ section Gen
 
 variable {X : Type*} [Group X]
 
-theorem mem_zpowers_of_two {u a : X} (hu : orderOf u = 2) (ha : a ∈ zpowers u) : a = 1 ∨ a = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  have h2 : ((orderOf u : ℕ) : ℤ) = 2 := by rw [hu]; rfl
-  have hk := zpow_mod_orderOf u k
-  rw [h2] at hk
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left; rw [← hk, h0, zpow_zero]
-  · right; rw [← hk, h1, zpow_one]
-
-theorem mem_sup_of_commute {A B : Subgroup X}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {z : X} (hz : z ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, z = a * b := by
-  have hA : A ≤ Subgroup.normalizer (B : Set X) := fun a ha =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.2 fun b hb => (h a ha b hb).symm)
-  have := Subgroup.coe_mul_of_left_le_normalizer_right A B hA
-  rw [← SetLike.mem_coe, this] at hz
-  obtain ⟨a, ha, b, hb, rfl⟩ := hz
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem mem_sup_zpowers_of_two {u : X} (hu2 : orderOf u = 2) {L : Subgroup X}
     (hLu : L ≤ centralizer ({u} : Set X)) {g : X} (hg : g ∈ zpowers u ⊔ L) :
     (∃ l ∈ L, g = l) ∨ ∃ l ∈ L, g = u * l := by
@@ -46,23 +31,14 @@ theorem mem_sup_zpowers_of_two {u : X} (hu2 : orderOf u = 2) {L : Subgroup X}
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     have hbu : b * u = u * b := Subgroup.mem_centralizer_singleton_iff.1 (hLu hb)
     exact ((Commute.zpow_left (show Commute u b from hbu.symm) k).eq)
-  obtain ⟨a, ha, l, hl, rfl⟩ := mem_sup_of_commute hcomm hg
-  rcases mem_zpowers_of_two hu2 ha with rfl | rfl
+  obtain ⟨a, ha, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hu2 ha with rfl | rfl
   · exact Or.inl ⟨l, hl, by simp⟩
   · exact Or.inr ⟨l, hl, rfl⟩
 
-theorem commutator_mul_left_of_commute {a b c : X} (hab : Commute a b) (hac : Commute a c) :
-    ⁅a * b, c⁆ = ⁅b, c⁆ := by
-  have h1 : a * (b * c * b⁻¹) * a⁻¹ = b * c * b⁻¹ := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (hab.mul_right hac).mul_right hab.inv_right
-  calc ⁅a * b, c⁆ = (a * (b * c * b⁻¹) * a⁻¹) * c⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅b, c⁆ := by rw [h1]; simp only [commutatorElement_def]
-
 theorem commutator_mul_right_of_commute {a b c : X} (hab : Commute a b) (hac : Commute a c) :
     ⁅c, a * b⁆ = ⁅c, b⁆ := by
-  rw [← commutatorElement_inv, commutator_mul_left_of_commute hab hac, commutatorElement_inv]
+  rw [← commutatorElement_inv, commutatorElement_mul_left hab hac, commutatorElement_inv]
 
 theorem isPComponent_of_pPrimeCore_eq_bot {H : Type*} [Group H] (hO : pPrimeCore 2 H = ⊥)
     {L : Subgroup H} (hn : L.Normal) (hq : IsQuasisimple ↥L) : IsPComponent 2 L := by
@@ -127,9 +103,9 @@ theorem commutator_mem (h : IsSplit n u L H) {g₁ g₂ : X} (h₁ : g₁ ∈ H)
   · exact hLL _ hl₁ _ hl₂
   · rw [commutator_mul_right_of_commute (hcu l₂ hl₂) (hcu l₁ hl₁)]
     exact hLL _ hl₁ _ hl₂
-  · rw [commutator_mul_left_of_commute (hcu l₁ hl₁) (hcu l₂ hl₂)]
+  · rw [commutatorElement_mul_left (hcu l₁ hl₁) (hcu l₂ hl₂)]
     exact hLL _ hl₁ _ hl₂
-  · rw [commutator_mul_left_of_commute (hcu l₁ hl₁) ((Commute.refl u).mul_right (hcu l₂ hl₂)),
+  · rw [commutatorElement_mul_left (hcu l₁ hl₁) ((Commute.refl u).mul_right (hcu l₂ hl₂)),
       commutator_mul_right_of_commute (hcu l₂ hl₂) (hcu l₁ hl₁)]
     exact hLL _ hl₁ _ hl₂
 
@@ -269,7 +245,7 @@ theorem walterJ1_exists_four :
 theorem walterJ1_center :
     ∀ z : walterJ1, (∀ g : walterJ1, g * z = z * g) → z = 1 := by
   intro z hz
-  have hs : IsSimpleGroup walterJ1 := J1_simple
+  have hs : IsSimpleGroup walterJ1 := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
   have hZ : Subgroup.center walterJ1 = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center walterJ1) with h | h
     · exact h
@@ -418,7 +394,7 @@ theorem SplitLike.subtermRel {u : X} {L : Subgroup X} (hu : u ∈ Y) (hLY : L �
   rw [hYu] at hz
   have hcomm : ∀ a ∈ centralizer (L : Set X) ⊓ Y, ∀ b ∈ centralizer (Y : Set X), a * b = b * a :=
     fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb a ha.2
-  obtain ⟨d, hd, w, hw, rfl⟩ := mem_sup_of_commute hcomm hz
+  obtain ⟨d, hd, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hz
   have hdY : d ∈ Y := hd.2
   have hdw : Commute d w := hcomm d hd w hw
   have hwY : ∀ g ∈ Y, Commute g w := fun g hg => Subgroup.mem_centralizer_iff.1 hw g hg

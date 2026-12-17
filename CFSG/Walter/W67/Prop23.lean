@@ -2,6 +2,13 @@ module
 
 public import CFSG.Walter.W67.Transport
 public import CFSG.Walter.W67.W1GW
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore_2
 
 public section
 
@@ -24,7 +31,7 @@ theorem le_pPrimeCore_of_map_normal {W : Subgroup G} (hW : Odd (Nat.card W))
   have hWV : W ≤ V := Subgroup.le_comap_map π W
   have hVn : V.Normal := hn.comap π
   have hVcard : Nat.card V = Nat.card (W.map π) * Nat.card O := by
-    have h1 := card_eq_card_map_mul_card_inf_ker π V
+    have h1 := RankThree.SubgroupLists.card_eq_card_map_mul_card_inf_ker π V
     rw [Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective O),
       QuotientGroup.ker_mk', inf_eq_right.mpr] at h1
     · exact h1
@@ -53,7 +60,7 @@ theorem conj_mem_KE
     exact sup_le h.K_le_H fr.E_le_H hz
   obtain ⟨j, hj, z, hz, rfl⟩ := (mem_sup_iff_of_le_normalizer hKEN).mp hx
   have hjz : j * (z * y * z⁻¹) * j⁻¹ = z * y * z⁻¹ := by
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
     · group
     · have := h.commute_J (sup_le h.K_le_H fr.E_le_H
         ((h.K ⊔ fr.E).mul_mem ((h.K ⊔ fr.E).mul_mem hz hy) ((h.K ⊔ fr.E).inv_mem hz)))
@@ -162,7 +169,7 @@ theorem case1_of_sup : ∀ (G : Type) [Group G] [Finite G] (h : Hyp G), h.H ⊔ 
         rw [JT.normalizer_zpowers_of_orderOf_eq_two h.orderOf_J]
         exact h.F_le_H hz
       obtain ⟨j, hj, f, hf, rfl⟩ := (mem_sup_iff_of_le_normalizer hFN).mp hyCK
-      rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
       · rwa [one_mul]
       · exfalso
         apply hJKE
@@ -179,13 +186,6 @@ theorem mem_of_odd_index {Y : Type*} [Group Y] [Finite Y] {N : Subgroup Y} [N.No
   have hcop : Nat.Coprime (2 ^ k) N.index := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hN)
   have := Nat.eq_one_of_dvd_coprimes hcop h1 h2
   rwa [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at this
-
-theorem le_of_odd_index {Y : Type*} [Group Y] [Finite Y] {N : Subgroup Y} [N.Normal]
-    (hN : Odd N.index) {W : Subgroup Y} (hW : IsPGroup 2 W) : W ≤ N := by
-  intro y hy
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hW ⟨y, hy⟩
-  rw [Subgroup.orderOf_mk] at hk
-  exact mem_of_odd_index hN hk
 
 theorem Hyp.H_eq_top_of_index_two
     {X : Type} [Group X] [Finite X] (h : Hyp X)
@@ -318,7 +318,7 @@ theorem Hyp.H_eq_top_of_index_two
       have hn : (oddPart Y).Normal := by
         refine ⟨fun y hy g => hoddY _ ⟨hX₀n.conj_mem y (oddPart_le Y hy).1 g,
           Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩ (by
-            rw [orderOf_conj_mul]
+            rw [Monster.GMS.orderOf_conj_aux]
             exact odd_orderOf_of_mem_oddPart hy)⟩
         have ht' : g⁻¹ * t * g⁻¹⁻¹ ∈ fr.T := hTnX.conj_mem t ht g⁻¹
         have hc := Subgroup.mem_centralizer_iff.mp (oddPart_le Y hy).2 _ ht'
@@ -330,7 +330,7 @@ theorem Hyp.H_eq_top_of_index_two
       exact le_bot_iff.mp this
     have hYT : Y = fr.T := by rw [← hsup, hOY, sup_bot_eq]
     have hX₀N : X₀ ≤ Subgroup.normalizer (fr.T : Set X) := fun x _ =>
-      JT.mem_normalizer_of_conj_mem fun t ht => hTnX.conj_mem t ht x
+      CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun t ht => hTnX.conj_mem t ht x
     let := JT.conjAct X₀ fr.T hX₀N
     let φ : X₀ →* MulAut fr.T := MulDistribMulAction.toMulAut X₀ fr.T
     have hker : φ.ker = fr.T.subgroupOf X₀ := by
@@ -355,7 +355,7 @@ theorem Hyp.H_eq_top_of_index_two
       exact h1.symm
     have hdvd6 : Nat.card φ.range ∣ 6 := by
       have := fr.isKleinFour_T
-      rw [← JT.PSL2Facts.card_mulAut_of_isKleinFour fr.T]
+      rw [← kleinFourAut_card fr.T]
       exact Subgroup.card_subgroup_dvd_card _
     have hodd : ¬ 2 ∣ Nat.card φ.range := by
       rintro ⟨k, hk⟩
@@ -404,7 +404,7 @@ theorem Hyp.H_eq_top_of_index_two
       exact ⟨⟨x, hx⟩ * y * ⟨x, hx⟩⁻¹, hLn.conj_mem y hy _, rfl⟩
     have hTG₁ : fr.T ≤ G₁ := by
       intro t ht
-      have : (⟨t, hTX₀ ht⟩ : X₀) ∈ L := le_of_odd_index hLi hT₀2 (by
+      have : (⟨t, hTX₀ ht⟩ : X₀) ∈ L := le_of_isPGroup_of_odd_index hLi hT₀2 (by
         rw [hT₀def, Subgroup.mem_subgroupOf]
         exact ht)
       exact ⟨_, this, rfl⟩
@@ -474,7 +474,7 @@ theorem Hyp.H_eq_top_of_index_two
       have hTG₁' : fr.T ≤ G₁' := by
         intro t ht
         have : (⟨t, hTX₀ ht⟩ : X₀) ∈ G₁'.subgroupOf X₀ :=
-          le_of_odd_index hG₁'i hT₀2 (by rw [hT₀def, Subgroup.mem_subgroupOf]; exact ht)
+          le_of_isPGroup_of_odd_index hG₁'i hT₀2 (by rw [hT₀def, Subgroup.mem_subgroupOf]; exact ht)
         exact this
       have hint : ((G₁ ⊓ G₁').subgroupOf G₁).Normal := by
         rw [Subgroup.normal_subgroupOf_iff inf_le_left]
@@ -547,7 +547,7 @@ theorem Hyp.H_eq_top_of_index_two
           rw [hY₁G₁] at hmem
           exact hmem
         have hUN : U ≤ Subgroup.normalizer (fr.T : Set X) := fun x hx =>
-          JT.mem_normalizer_of_conj_mem fun t ht => by
+          CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun t ht => by
             rw [hc x hx t ht, mul_inv_cancel_right]
             exact ht
         have h2' : IsPGroup 2 (fr.T ⊔ U : Subgroup X) :=
@@ -563,7 +563,7 @@ theorem Hyp.H_eq_top_of_index_two
       rw [← CFSG.pPrimeCore, hO] at this
       exact le_bot_iff.mp this
     have hCG2 : Nat.card CG ≤ 2 := by
-      have h1 := card_eq_card_map_mul_card_inf_ker (QuotientGroup.mk' X₀) CG
+      have h1 := RankThree.SubgroupLists.card_eq_card_map_mul_card_inf_ker (QuotientGroup.mk' X₀) CG
       rw [QuotientGroup.ker_mk', inf_comm, hY₁, Subgroup.card_bot, mul_one] at h1
       rw [h1]
       calc Nat.card (CG.map (QuotientGroup.mk' X₀)) ≤ Nat.card (X ⧸ X₀) :=
@@ -573,13 +573,13 @@ theorem Hyp.H_eq_top_of_index_two
     ·
       exfalso
       have hJNG : h.J ∈ Subgroup.normalizer (G₁ : Set X) :=
-        JT.mem_normalizer_of_conj_mem fun y hy => hJN y hy
+        CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => hJN y hy
       obtain ⟨e', P₀, hT'⟩ := PSL2Sub.exists_coords eG hp'odd hf' h8' hTG₁ fr.card_T
       set F := GaloisField p' f'
       set ι0 := psl2Map (algebraMap (ZMod p') F)
       set V₀ := (P₀ : Subgroup PSL(2, ZMod p')).map ι0
       have hp8 : p' ^ 1 % 8 = 3 ∨ p' ^ 1 % 8 = 5 := by
-        rw [pow_one, ← pow_mod_eight_of_odd hp'odd (odd_of_pow_mod_eight hp'odd h8')]
+        rw [pow_one, ← Semidihedral.FixedFieldData.odd_power_mod_eight hp'odd (odd_of_pow_mod_eight hp'odd h8')]
         exact h8'
       have hZ : Nat.card (ZMod p') = p' ^ 1 := by rw [Nat.card_zmod, pow_one]
       have hV₀ : IsKleinFour V₀ := isKleinFour_map_of_injective _
@@ -673,7 +673,7 @@ theorem Hyp.H_eq_top_of_index_two
           exact h.F_le_H hy
         obtain ⟨j, hj, f₁, hf₁, hjf⟩ := (mem_sup_iff_of_le_normalizer hFN).mp hzCK
         have hf₁odd := odd_orderOf_of_mem_oddPart hf₁
-        rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
         · exfalso
           rw [one_mul] at hjf
           rw [← hjf] at hz2
@@ -714,12 +714,12 @@ theorem prop_2_3 :
     have := CFSG.pPrimeCore_coprime_card (p := 2) (G := G)
     rwa [Nat.coprime_two_left] at this
   have hON : O ≤ N := fun x hx =>
-    mem_of_index_two_of_odd hN2 (Odd.of_dvd_nat hO (Subgroup.orderOf_dvd_natCard _ hx))
+    mem_of_odd_of_index_two hN2 (Odd.of_dvd_nat hO (Subgroup.orderOf_dvd_natCard _ hx))
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective O
   have : (N.map π).Normal := hNn.map π hπ
   have hN2' : (N.map π).index = 2 := by
     rw [Subgroup.index_map_eq _ hπ (by rw [QuotientGroup.ker_mk']; exact hON), hN2]
-  have htop := (h.quotient O hO).H_eq_top_of_index_two pPrimeCore_quotient_eq_bot hN2'
+  have htop := (h.quotient O hO).H_eq_top_of_index_two EvenSporadicStandard.TwoHS.pPrimeCore_quotient_bot hN2'
   rw [eq_top_iff]
   intro g _
   have hg : π g ∈ (h.quotient O hO).H := htop ▸ Subgroup.mem_top _

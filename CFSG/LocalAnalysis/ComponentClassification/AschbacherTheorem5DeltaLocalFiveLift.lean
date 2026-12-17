@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitHypothesisISupport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalSixConj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalSixTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,14 +20,6 @@ open SectionSix SectionSix.BarTools
 section Abstract
 
 variable {X : Type} [Group X]
-
-theorem isPGroup_zpowers_of_pow {x : X} {n : ℕ} (hx : x ^ (2 ^ n) = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨n, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 theorem sup_inf_eq_of_le {Y E A : Subgroup X} (hYA : Y ≤ A)
     (hEY : E ≤ Subgroup.normalizer (Y : Set X)) (hEA : E ⊓ A = ⊥) : (Y ⊔ E) ⊓ A = Y := by
@@ -51,7 +44,7 @@ theorem exists_two_element_not_mem_centerOf [Finite X] {K : Subgroup X}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P⟩ : Nonempty (Sylow 2 K) := inferInstance
   have h := AschbacherToolkit.sylow_not_le_center hK P
-  rw [IsConcreteLE.not_le_iff_exists] at h
+  rw [not_le_iff_exists_mem_notMem] at h
   obtain ⟨p, hpP, hpZ⟩ := h
   obtain ⟨n, hn⟩ := P.isPGroup ⟨p, hpP⟩
   have h1 : p ^ 2 ^ n = 1 := by
@@ -110,7 +103,7 @@ theorem exists_fourGroup_mem {E : Subgroup X} (hE : IsElemAbelian 2 E) {k : ℕ}
     obtain ⟨W, hW⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) 2
       (by rw [hcard]; exact pow_dvd_pow 2 hk : 2 ^ 2 ∣ Nat.card E)
     refine ⟨W.map E.subtype, Subgroup.map_subtype_le _,
-      SixConj.isElemAbelian_of_le (Subgroup.map_subtype_le _) hE, ?_, Subgroup.one_mem _⟩
+      LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le (Subgroup.map_subtype_le _) hE, ?_, Subgroup.one_mem _⟩
     rw [Subgroup.card_map_of_injective E.subtype_injective, hW]
     norm_num
   have he2 : e ^ 2 = 1 := hE.2 e he
@@ -120,13 +113,13 @@ theorem exists_fourGroup_mem {E : Subgroup X} (hE : IsElemAbelian 2 E) {k : ℕ}
     rw [Nat.card_zpowers, orderOf_eq_prime he2 he1, hcard] at h1
     have : 2 ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
     omega
-  obtain ⟨f, hfE, hfz⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨f, hfE, hfz⟩ := exists_mem_notMem_of_lt hlt
   have hf1 : f ≠ 1 := fun h => hfz (by rw [h]; exact Subgroup.one_mem _)
   have hfe : e ≠ f := fun h => hfz (by rw [← h]; exact Subgroup.mem_zpowers e)
   have hcomm : e * f = f * e := congrArg Subtype.val (hE.1.is_comm.comm ⟨e, he⟩ ⟨f, hfE⟩)
   have hWE : Subgroup.zpowers e ⊔ Subgroup.zpowers f ≤ E :=
     sup_le (Subgroup.zpowers_le.mpr he) (Subgroup.zpowers_le.mpr hfE)
-  exact ⟨_, hWE, SixConj.isElemAbelian_of_le hWE hE,
+  exact ⟨_, hWE, LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hWE hE,
     SixTools.card_sup_zpowers he2 (hE.2 f hfE) he1 hf1 hfe hcomm,
     Subgroup.mem_sup_left (Subgroup.mem_zpowers e)⟩
 
@@ -186,7 +179,7 @@ theorem layer_eq_top_of_iSup (hK : ∀ l, IsComponentOf (K l) ⊤)
       (Subgroup.normal_subgroupOf_iff_le_normalizer (hleB l)).mpr
         (le_normalizer_of_iSup hcomm hgen l)
     refine ⟨le_top, IsSubnormal.step le_top ?_ (IsSubnormal.refl ⊤),
-      Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe (hleB l)) (hK l).2.2⟩
+      Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe (hleB l)) (hK l).2.2⟩
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_top]
     exact (Subgroup.normalizer_eq_top_iff.mpr hn).ge
   apply top_unique
@@ -209,7 +202,7 @@ theorem exists_two_lift {W : Subgroup G} (hWH : W ≤ Subgroup.normalizer (D : S
     ∃ w : Subgroup.normalizer (D : Set G), (w : G) ∈ W ∧ (∃ n : ℕ, (w : G) ^ (2 ^ n) = 1) ∧
       toBar D w = x := by
   obtain ⟨n, hn⟩ := hx2
-  obtain ⟨V, hVW, hV2, hVx⟩ := lift_two_subgroup hWH (isPGroup_zpowers_of_pow hn)
+  obtain ⟨V, hVW, hV2, hVx⟩ := lift_two_subgroup hWH (HSFLit.Sec8.isPGroup_zpowers_of_pow hn)
     (Subgroup.zpowers_le.mpr hx)
   have hxV : x ∈ bar D V := by
     rw [hVx]

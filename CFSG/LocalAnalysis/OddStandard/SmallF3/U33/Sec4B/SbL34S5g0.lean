@@ -32,7 +32,7 @@ theorem rho_conj_V : ∀ v ∈ fourGrp x₁ x₂, rho * v * rho⁻¹ ∈ fourGrp
   fun v hv => hc.normal_V.2 rho hc.rho_mem_M v hv
 
 theorem rho_conj_O : ∀ o ∈ ctxO t tau x₁ x₂, rho * o * rho⁻¹ ∈ ctxO t tau x₁ x₂ :=
-  fun o ho => (O_normal_M t tau x₁ x₂).2 rho hc.rho_mem_M o ho
+  fun o ho => (L34.O_normal_M t tau x₁ x₂).2 rho hc.rho_mem_M o ho
 
 theorem rho_fix_Q : ∀ q ∈ ctxQ t tau x₁ x₂ rho, rho * q = q * rho → q = 1 := by
   intro q hq hqr

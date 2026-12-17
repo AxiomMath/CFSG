@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadX0Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadCentBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadGlobBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadBase
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4FinalBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Inv
@@ -24,7 +23,6 @@ public import CFSG.Sporadic.J4.QTNative
 public import CFSG.Sporadic.J4.QTRankNative
 public import CFSG.Sporadic.J4.QTRankInvNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Img
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4HBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Parts
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Q
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Cfg
@@ -32,21 +30,13 @@ public import CFSG.Sporadic.J4.QT2LocHMain
 public import CFSG.Sporadic.J4.QT2LocHNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Reps2B1
 public import CFSG.Sporadic.J4.BasicFacts
-public import Certificates.Certificate4002
-public import Certificates.Certificate4004
 public import Certificates.Certificate4008
-public import Certificates.Certificate4011
 public import Certificates.Certificate4015
 public import Certificates.Certificate4017
-public import Certificates.Certificate4024
-public import Certificates.Certificate4027
-public import Certificates.Certificate4116
-public import Certificates.Certificate4117
 import Certificates.Kernel.J4Q.ZB336Rad
 import Certificates.Kernel.J4Q.ZFrAll
 import Certificates.Kernel.J4Q.ZFrDefs
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
@@ -65,10 +55,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3StructureBasic
 public import CFSG.Quasithin.Background.B1Basic
@@ -87,6 +75,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import Certificates.Certificate43
 import CFSG.Sporadic.J4.QT2LocFixMain
 import CFSG.Sporadic.J4.QT2LocUniq
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

@@ -37,16 +37,6 @@ theorem zetaVec_apply_pow_three {L : Type} [Field L] {ζ : Lˣ} (hζ : ζ ^ 3 = 
 section Roots
 
 
-private theorem iform_E6_self_eq_two {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) :
-    iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rw [hj]
-  simp [Tag.symmetrizer, Matrix.one_apply_eq]
-
-private theorem sum_mul_kgExpVec (x y : Fin Tag.E6.rank → ℤ) :
-    (∑ j, ((x j : ℤ) : ZMod 3) * (kgExpVec y) j) = ((iform x y : ℤ) : ZMod 3) :=
-  rootPair_kgExpVec x y
-
 private theorem adAct_rootReflection_eq {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
     (y : Fin Tag.E6.rank → ZMod 3) :
     adAct Tag.E6 3 (rootReflection γ) y =
@@ -83,7 +73,7 @@ theorem adAct_conj_ne {α γ μ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 
       refine Finset.sum_congr rfl fun j _ => ?_
       simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       ring
-    rw [e1, sum_mul_kgExpVec, sum_mul_kgExpVec, sum_mul_kgExpVec]
+    rw [e1, kGL_sum_mul_kgExpVec, kGL_sum_mul_kgExpVec, kGL_sum_mul_kgExpVec]
   rw [hsum, hμα, Int.cast_zero, zero_sub, neg_eq_zero] at hz
   exact (mul_ne_zero hγα hμγ) hz
 
@@ -141,11 +131,11 @@ theorem rootDiagUnit_zetaVec_kgExpVec_add_ne_one {L : Type} [Field L] {ζ : Lˣ}
   have hs : (∑ j, ((α j : ℤ) : ZMod 3) * (kgExpVec α + kgExpVec β) j) =
       ((iform α α : ℤ) : ZMod 3) + ((iform α β : ℤ) : ZMod 3) := by
     simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
-    rw [sum_mul_kgExpVec, sum_mul_kgExpVec]
+    rw [kGL_sum_mul_kgExpVec, kGL_sum_mul_kgExpVec]
   have hs0 : (∑ j, ((α j : ℤ) : ZMod 3) * (kgExpVec α + kgExpVec β) j) = 0 := by
     rw [hx0]
     simp
-  rw [hs0, iform_E6_self_eq_two hα, hαβ] at hs
+  rw [hs0, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hα, hαβ] at hs
   exact hnum hs
 
 end Roots
@@ -181,7 +171,7 @@ theorem rootSL2_WSL_commute_rootDiagUnit_zetaVec {L : Type} [Field L] {ζ : Lˣ}
     rw [adAct_rootReflection_eq hγ]
     have hs : (∑ j, ((γ j : ℤ) : ZMod 3) * (kgExpVec α + kgExpVec β) j) = 0 := by
       simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
-      rw [sum_mul_kgExpVec, sum_mul_kgExpVec]
+      rw [kGL_sum_mul_kgExpVec, kGL_sum_mul_kgExpVec]
       push_cast at hSig
       exact hSig
     rw [hs, zero_smul, sub_zero]

@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Recognition.HSTypeB1
 public import CFSG.Quasithin.Recognition.HSTypeSym
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,7 +94,7 @@ theorem exists_conj_of_mem_C [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH 
     (w := (h.exists_mem_ZQ_ne).choose) (h.exists_mem_ZQ_ne).choose_spec.1 (by
       obtain ⟨hw, hw1, hwz, -⟩ := (h.exists_mem_ZQ_ne).choose_spec
       intro hwz'
-      rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz' with h1 | h1
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz' with h1 | h1
       · exact hw1 h1
       · exact hwz h1) hg₀).1
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -127,7 +132,7 @@ theorem exists_conj_of_mem_C [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH 
     intro x
     constructor
     · intro hx
-      exact eq_one_or_eq_of_mem_zpowers h.orderOf_z hx
+      exact ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hx
     · rintro (h1 | h1) <;> rw [h1]
       · exact (Subgroup.zpowers z).one_mem
       · exact Subgroup.mem_zpowers z
@@ -295,10 +300,10 @@ theorem exists_normalizer_conj_hsB [Finite G] (h : HSSetting z V) (hsmemH : s �
   have hCB : C ≤ hsB z s := centralizer_le_hsB
   obtain ⟨c, ⟨hcC, hcC'⟩, hc1⟩ : ∃ c ∈ C ⊓ C', c ≠ 1 := by
     have hle : C ≤ Subgroup.normalizer (C' : Set G) :=
-      le_normalizer_of_conj_mem fun a ha b hb => by
+      le_normalizer_of_forall_conj fun a ha b hb => by
         rw [h.hsB_comm hsmemH hsnotK hss (hCB ha) (hC'B hb), mul_inv_cancel_right]
         exact hb
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hle
+    have hprod := card_sup_mul_card_inf_of_normalizes hle
     rw [h.card_centralizer_invol hsmemH hsnotK hss, hs'.card_centralizer_invol hzH hzK hzz] at hprod
     have hsup : Nat.card ↥(C ⊔ C') ≤ 16 := by
       rw [← h.card_hsB hsmemH hsnotK hss]
@@ -309,7 +314,7 @@ theorem exists_normalizer_conj_hsB [Finite G] (h : HSSetting z V) (hsmemH : s �
     exact ⟨a, a.2, fun h1 => ha (Subtype.ext h1)⟩
   have hcz1 : c * z ∉ Subgroup.zpowers z := by
     intro h1
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z h1 with h2 | h2
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z h1 with h2 | h2
     · apply hzQs
       have : c = z := by
         calc c = c * z * z := by rw [mul_assoc, hzz, mul_one]
@@ -328,7 +333,7 @@ theorem exists_normalizer_conj_hsB [Finite G] (h : HSSetting z V) (hsmemH : s �
   by_cases hxQ : x ∈ hsQ z
   · have hxC : x ∈ C := (hsB_inf_Q hss hsQ').le ⟨hx, hxQ⟩
     by_cases hxz : x ∈ Subgroup.zpowers z
-    · rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hxz with h1 | h1
+    · rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hxz with h1 | h1
       · exact absurd h1 hx1
       · exact ⟨1, N.one_mem, by rw [h1]; group⟩
     · obtain ⟨n, ⟨-, hn⟩, hnx⟩ :=

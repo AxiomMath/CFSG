@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointFusion
 public import CFSG.LocalAnalysis.RankFourTheoremC.P5.BorelDataP
 public import CFSG.LocalAnalysis.RankFourTheoremC.P5.Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,7 +49,7 @@ theorem exists_mem_mul_mem_normalizer_zpowers_p {p : ℕ} [Fact p.Prime] {P : Sy
     exact hyP'
   have hconjP : ∀ y ∈ S₁, (zpowers y).map (MulAut.conj g⁻¹).toMonoidHom ≤ (P : Subgroup G) := by
     intro y hy
-    rw [map_conj_zpowers', zpowers_le]
+    rw [zpowers_map_conj, zpowers_le]
     have := hS₁P y hy
     simpa [mul_assoc] using this
   set c : G := k⁻¹ with hc
@@ -65,7 +68,7 @@ theorem exists_mem_mul_mem_normalizer_zpowers_p {p : ℕ} [Fact p.Prime] {P : Sy
     rw [hid, Subgroup.map_id] at this
     exact this.symm
   have hyx : zpowers y = (zpowers x).map (MulAut.conj (c * m)).toMonoidHom := by
-    rw [map_conj_zpowers', hy, hc]
+    rw [zpowers_map_conj, hy, hc]
     congr 1
     group
   have hcomp : (zpowers y).map (MulAut.conj g⁻¹).toMonoidHom =
@@ -87,7 +90,7 @@ theorem exists_mem_mul_mem_normalizer_zpowers_p {p : ℕ} [Fact p.Prime] {P : Sy
       group
     rw [hid, Subgroup.map_id, h1'] at this
     exact this
-  refine ⟨c, hcC, mem_normalizer_of_map_conj_le ?_⟩
+  refine ⟨c, hcC, mem_normalizer_of_map_le ?_⟩
   rw [← hyx, h3]
 
 theorem exists_centralizer_mul_mem_normalizer_zpowers_p {p : ℕ} [Fact p.Prime] {P : Sylow p G}
@@ -257,7 +260,7 @@ theorem le_normalizer_QK_sup (hB : BorelDataP p P M x f W) (hS : PtShape p P x) 
     (hcontain : ∀ m ∈ M, ∀ q ∈ hB.QK, m * q * m⁻¹ ∈ (P : Subgroup G) ⊔ O) :
     M ≤ normalizer ((hB.QK ⊔ O : Subgroup G) : Set G) := by
   intro m hm
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨q, hq, rfl⟩
@@ -276,9 +279,9 @@ theorem le_normalizer_QK_sup (hB : BorelDataP p P M x f W) (hS : PtShape p P x) 
     have h3 : o⁻¹ * q' * o = (o⁻¹ * (q' * o * q'⁻¹)) * q' := by group
     rw [h3]
     have hO' : q' * o * q'⁻¹ ∈ O := (mem_normalizer_iff.mp (hOM hq'M) o).mp ho
-    exact Subgroup.mul_mem _ (mem_sup_right (O.mul_mem (O.inv_mem ho) hO')) (mem_sup_left hq')
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (O.mul_mem (O.inv_mem ho) hO')) (Subgroup.mem_sup_left hq')
   · rintro _ ⟨o, ho, rfl⟩
-    exact mem_sup_right ((mem_normalizer_iff.mp (hOM hm) o).mp ho)
+    exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hOM hm) o).mp ho)
 
 end BorelDataP
 

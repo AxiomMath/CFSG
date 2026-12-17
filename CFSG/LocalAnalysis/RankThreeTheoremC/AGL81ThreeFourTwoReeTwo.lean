@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryOvergroup
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoInf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSmallReeWhole
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -58,7 +59,7 @@ theorem reeTwo_isSolvable_of_sylow_le {m : ℕ} {d : TauCeti.ValidLieTypeIndex}
   have : Finite (ModGL ReeTag.G2.tag F) := CFSG.LieType.Chevalley.finite_modGL
   have := isSimpleGroup_reeGamma ha
   obtain ⟨⟨P, hP⟩, hNU, -, hcard⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e T P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T P
   obtain ⟨w₀, hw₀, -⟩ := CFSG.LieType.Chevalley.weyl_longest_element ReeTag.G2.tag
   obtain ⟨-, -, -, -, -, -, hreg, -, -, -, -, hstab, -⟩ :=
     small_Ree_Borel_coset_Sylow_action a F hK w₀ hw₀

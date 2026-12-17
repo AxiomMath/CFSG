@@ -31,12 +31,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.LieType.Steinberg.TwistedD4 (nd ng d4 proj rho rhoPerm)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz
 
-theorem rckTriD4_map_subtype_rootGroup {τ : Tag} {K : Type} [Field K]
-    (F : RootOperatorFamily τ) {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) :
-    (rootGroup F K δ).map (adjointGroup τ K).subtype = rootSubgroup τ K δ := by
-  rw [rootGroup_of_isRoot hδ, ← F.subgroupOf_rootSubgroup_eq K ⟨δ, hδ⟩,
-    Subgroup.subgroupOf_map_subtype, inf_of_le_left (rootSubgroup_le_adjointGroup δ)]
-
 @[expose] noncomputable def rckTriD4_iotaD4 {F : Type} [Field F] [Algebra F GGL]
     (σ : F →+* F) : ↥(twistedGroup σ) →* ModGL d4 GGL :=
   (baseChangeGL (algebraMap F GGL)).comp
@@ -251,7 +245,7 @@ theorem rckTriD4_mem_map_twistedRootSubgroupD4_of (F : Subfield GGL) [Finite ↥
       rootSubgroup d4 GGL α ⊓ (rckTriD4_psi h 1).eqLocus (MonoidHom.id _)
     rw [rckTriD4_baseChange_xPar (f := algebraMap ↥F GGL) hα c]
     refine ⟨?_, ?_⟩
-    · rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hα]
+    · rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hα]
       exact Subgroup.mem_map_of_mem _ (xPar_mem hα ((algebraMap ↥F GGL) c))
     · change rckTriD4_psi h 1
         (((xPar (rootOperatorFamily d4) α ((algebraMap ↥F GGL) c) :
@@ -265,7 +259,7 @@ theorem rckTriD4_mem_map_twistedRootSubgroupD4_of (F : Subfield GGL) [Finite ↥
       rw [hc']
       rfl
   · rintro ⟨hxroot, hxfix⟩
-    rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hα] at hxroot
+    rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hα] at hxroot
     obtain ⟨u, hu, rfl⟩ := hxroot
     obtain ⟨d, rfl⟩ := (mem_rootGroup_iff (F := rootOperatorFamily d4) hα u).1 hu
     have hFrd : iterateFrobenius GGL 2 h d = d := by
@@ -363,7 +357,7 @@ theorem rckTriD4_stable_of_P_fix (h r : ℕ) {γ : Fin d4.rank → ℤ} (hγ : I
       (((xPar (rootOperatorFamily d4) γ (iterateFrobenius GGL 2 h c) :
         adjointGroup d4 GGL)) : ModGL d4 GGL) := by
     intro c
-    rw [rckTriD4_psi_apply, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [rckTriD4_psi_apply, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       rckTriD4_baseChange_xPar (f := iterateFrobenius GGL 2 h) hγ c]
     exact rckTriD4_conj_pow_fixed r (hP _)
   have hFrsurj : Function.Surjective (iterateFrobenius GGL 2 h) := fun y => by
@@ -372,22 +366,22 @@ theorem rckTriD4_stable_of_P_fix (h r : ℕ) {γ : Fin d4.rank → ℤ} (hγ : I
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hy
+    rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hy
     obtain ⟨u, hu, rfl⟩ := hy
     obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (F := rootOperatorFamily d4) hγ u).1 hu
     change rckTriD4_psi h r
       (((xPar (rootOperatorFamily d4) γ c : adjointGroup d4 GGL)) : ModGL d4 GGL) ∈
       rootSubgroup d4 GGL γ
     rw [hpsi c]
-    rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ]
+    rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ]
     exact Subgroup.mem_map_of_mem _ (xPar_mem hγ _)
   · intro hx
-    rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hx
+    rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hx
     obtain ⟨u, hu, rfl⟩ := hx
     obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (F := rootOperatorFamily d4) hγ u).1 hu
     obtain ⟨d, hd⟩ := hFrsurj c
     refine ⟨(((xPar (rootOperatorFamily d4) γ d : adjointGroup d4 GGL)) : ModGL d4 GGL), ?_, ?_⟩
-    · rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ]
+    · rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ]
       exact Subgroup.mem_map_of_mem _ (xPar_mem hγ d)
     · change rckTriD4_psi h r
         (((xPar (rootOperatorFamily d4) γ d : adjointGroup d4 GGL)) : ModGL d4 GGL) =
@@ -457,7 +451,7 @@ theorem rckTriD4_q_map_rootSubgroup_pos :
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hy ⊢
+    rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hy ⊢
     obtain ⟨u, hu, rfl⟩ := hy
     obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (F := rootOperatorFamily d4) hγ u).1 hu
     change d4SwapMap GGL *
@@ -467,12 +461,12 @@ theorem rckTriD4_q_map_rootSubgroup_pos :
     rw [rckTriD4_q_conj_xPar_two c]
     exact Subgroup.mem_map_of_mem _ (xPar_mem hγ c)
   · intro hx
-    rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hx
+    rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hx
     obtain ⟨u, hu, rfl⟩ := hx
     obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (F := rootOperatorFamily d4) hγ u).1 hu
     refine ⟨(((xPar (rootOperatorFamily d4) γ c : adjointGroup d4 GGL)) : ModGL d4 GGL),
       ?_, ?_⟩
-    · rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ]
+    · rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ]
       exact Subgroup.mem_map_of_mem _ (xPar_mem hγ c)
     · change d4SwapMap GGL *
         (((xPar (rootOperatorFamily d4) (Pi.single (nd 2) 1) c : adjointGroup d4 GGL)) :
@@ -489,7 +483,7 @@ theorem rckTriD4_q_map_rootSubgroup_neg :
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hy ⊢
+    rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hy ⊢
     obtain ⟨u, hu, rfl⟩ := hy
     obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (F := rootOperatorFamily d4) hγ u).1 hu
     change d4SwapMap GGL *
@@ -499,12 +493,12 @@ theorem rckTriD4_q_map_rootSubgroup_neg :
     rw [rckTriD4_q_conj_neg_xPar_two c]
     exact Subgroup.mem_map_of_mem _ (xPar_mem hγ c)
   · intro hx
-    rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hx
+    rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ] at hx
     obtain ⟨u, hu, rfl⟩ := hx
     obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (F := rootOperatorFamily d4) hγ u).1 hu
     refine ⟨(((xPar (rootOperatorFamily d4) γ c : adjointGroup d4 GGL)) : ModGL d4 GGL),
       ?_, ?_⟩
-    · rw [← rckTriD4_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ]
+    · rw [← LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily d4) (K := GGL) hγ]
       exact Subgroup.mem_map_of_mem _ (xPar_mem hγ c)
     · change d4SwapMap GGL *
         (((xPar (rootOperatorFamily d4) (-Pi.single (nd 2) 1) c : adjointGroup d4 GGL)) :

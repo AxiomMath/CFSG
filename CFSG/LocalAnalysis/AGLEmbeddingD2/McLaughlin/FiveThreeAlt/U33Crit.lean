@@ -244,7 +244,7 @@ theorem u33_secCrit {K : Type} [Group K] (hKs : IsSimpleGroup K)
       hB1 ((Subgroup.map_eq_bot_iff_of_injective _ hφinj).1 h)
     have hcardB : Nat.card (B.map φ) = Nat.card B := Subgroup.card_map_of_injective hφinj
     have hfix : Nat.card (fixV (B.map φ)) = Nat.card (fixV B) := by
-      rw [hφ, H13.fixV_map_congr e, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
+      rw [hφ, H11P.fixV_map_congr e, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
     have hff : Nat.card ModQ ≤ Nat.card (B.map φ) * Nat.card (fixV (B.map φ)) := by
       rw [hcardB, hfix, ← Nat.card_congr e.toEquiv]
       exact hoff

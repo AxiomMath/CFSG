@@ -83,7 +83,7 @@ theorem congr_factorEnd_het (τ : ∀ i, V i ≃ₗ[F] V' i) (i : ι) (f : Modul
       factorEnd i ((τ i).toLinearMap ∘ₗ f ∘ₗ (τ i).symm.toLinearMap) := by
   apply PiTensorProduct.ext
   refine MultilinearMap.ext fun m => ?_
-  simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     PiTensorProduct.congr_symm_tprod, factorEnd_tprod, PiTensorProduct.congr_tprod]
   congr 1
   funext j

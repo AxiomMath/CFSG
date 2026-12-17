@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFourSectionOrbits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -26,15 +28,6 @@ theorem setTranslate_ne_rightOrbit {H A : Subgroup G} {beta : rightCosetSpace H}
   apply setTranslate_injective H b
   change setTranslate H O b = setTranslate H (rightOrbit H A beta) b
   rw [hOb, setTranslate_rightOrbit_beta hAH hAn hb]
-
-theorem eq_one_of_mul_self_eq_one {X : Subgroup G} (hX : Odd (Nat.card X)) {x : G}
-    (hx : x ∈ X) (hxx : x * x = 1) : x = 1 := by
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hxx)
-  have hX' : orderOf x ∣ Nat.card X := Subgroup.orderOf_dvd_natCard X hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h1 | h1
-  · exact orderOf_eq_one_iff.mp h1
-  · rw [h1] at hX'
-    exact absurd (even_iff_two_dvd.mpr hX') (Nat.not_even_iff_odd.mpr hX)
 
 theorem eq_rightOrbit_of_setTranslate_eq [Finite G] {H A : Subgroup G}
     {beta : rightCosetSpace H} (hAH : A ≤ H) (hAn : (A.subgroupOf H).Normal) {x : G}
@@ -183,7 +176,7 @@ theorem setTranslate_eq_of_commute {H A X : Subgroup G} {beta : rightCosetSpace 
       _ = setTranslate H (setTranslate H O j) j := by rw [hxj]
       _ = O := by rw [setTranslate_mul, hj2, setTranslate_one]
   have hx1 : x = 1 :=
-    eq_one_of_mul_self_eq_one hXodd hx (hfreeX _ (X.mul_mem hx hx) O hO hOβ hxx)
+    eq_one_of_mul_self_of_odd hXodd hx (hfreeX _ (X.mul_mem hx hx) O hO hOβ hxx)
   rw [← hxj, hx1, setTranslate_one]
 
 end CFSG.ShultStronglyClosedTI.FinalChain.FourSection

@@ -83,31 +83,6 @@ theorem centralizer_eq_of_transitive (z : G) (C : Subgroup G)
 
 end Fixed
 
-theorem conj_eq_of_odd_order {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    {k : ℕ} (hk : (a * b) ^ (2 * k + 1) = 1) : (a * b) ^ k * a * ((a * b) ^ k)⁻¹ = b := by
-  set c := a * b with hc
-  have hbcb : b * c * b = c⁻¹ := by
-    rw [hc, mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-    calc b * (a * b) * b = b * a * (b * b) := by group
-      _ = b * a := by rw [hb, mul_one]
-  have key : ∀ n : ℕ, b * c ^ n * b = (c ^ n)⁻¹ := by
-    intro n
-    induction n with
-    | zero => simp [hb]
-    | succ n ih =>
-      calc b * c ^ (n + 1) * b = b * c ^ n * 1 * c * b := by rw [pow_succ]; group
-        _ = b * c ^ n * (b * b) * c * b := by rw [hb]
-        _ = (b * c ^ n * b) * (b * c * b) := by group
-        _ = (c ^ (n + 1))⁻¹ := by rw [ih, hbcb, ← mul_inv_rev, ← pow_succ']
-  have ha' : a = c * b := by rw [hc, mul_assoc, hb, mul_one]
-  calc c ^ k * a * (c ^ k)⁻¹ = c ^ k * c * (b * (c ^ k)⁻¹) := by rw [ha']; group
-    _ = c ^ k * c * (b * (b * c ^ k * b)) := by rw [key]
-    _ = c ^ k * c * ((b * b) * c ^ k * b) := by group
-    _ = c ^ (2 * k + 1) * b := by
-        rw [hb, one_mul, ← mul_assoc, ← pow_succ, ← pow_add]
-        ring_nf
-    _ = b := by rw [hk, one_mul]
-
 theorem eq_one_of_trivial_on_quotient {C : Type*} [Group C] (Z : Subgroup C)
     (hZ : Z ≤ Subgroup.center C) (hperf : commutator C = ⊤) (β : MulAut C)
     (hβ : ∀ c : C, c⁻¹ * β c ∈ Z) : β = 1 := by

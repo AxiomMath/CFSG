@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentC
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InputsCenter
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AZ
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSLd
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,12 +20,6 @@ namespace CSL
 
 open CFSG Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag DiagL
   CFSG.ComponentClassification.GSThmB CFSG.Assembly.LowTwoRank
-
-theorem isPGroup_zpowers {X : Type*} [Group X] {g : X} {k : ℕ} (h : g ^ 2 ^ k = 1) :
-    IsPGroup 2 ↥(zpowers g) := by
-  have hd : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
 
 theorem proj_kSL_sq {F : Type} [Field F] [Finite F] :
     proj 4 F (kSL : SpecialLinearGroup (Fin 4) F) ^ 2 = 1 := by
@@ -51,7 +51,7 @@ theorem centerSylow_L4 {G : Type} [Group G] [Finite G] {N : Subgroup G} {α : G}
   classical
   obtain ⟨hNn, hC, hα2, hJα, -, hstd, hRM, hRα, hRS, hτα, hτJ, hτR, -⟩ := hcfg
   have : N.Normal := hNn
-  obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+  obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   let : Fintype F := Fintype.ofFinite F
   have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
   have hq : Odd (Fintype.card F) := hFq ▸ (hp.odd_of_ne_two hp2).pow
@@ -87,7 +87,7 @@ theorem centerSylow_L4 {G : Type} [Group G] [Finite G] {N : Subgroup G} {α : G}
   have hAy : conjAut 4 F A (e ⟨y, hyN⟩) = e ⟨y, hyN⟩ := by
     rw [← hαA]
     have := actP_comm_conj e hyN hyα.symm
-    rw [← mul_inv_eq_iff_eq_mul, mul_conj_mul_inv] at this
+    rw [← mul_inv_eq_iff_eq_mul, Fischer.mul_conj_mul_inv] at this
     exact conj_injective this
   have hys' : orderOf (e ⟨y, hyN⟩) = s := by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hys]
   obtain ⟨l, hl2, hns⟩ := exists_nonsquare_of_conjAut hq hs hs2 (by rw [hFq]; exact hsq) A hA1
@@ -117,7 +117,7 @@ theorem centerSylow_L4 {G : Type} [Group G] [Finite G] {N : Subgroup G} {α : G}
     rw [← actP_eq_conj, hα', conjAut_kG_eq]
   set J' : Subgroup (projectiveSL 4 F) := (J.subgroupOf N).map e'.toMonoidHom with hJ'
   have hJ'p : ⁅J', J'⁆ = J' := by
-    rw [hJ', ← Subgroup.map_commutator, AZ.subgroupOf_perfect hJN hJp]
+    rw [hJ', ← Subgroup.map_commutator, perfect_subgroupOf hJN hJp]
   have hfix : ∀ g : G, (∀ j ∈ J, g * j * g⁻¹ = j) → ∀ x ∈ J', actP e' g x = x := by
     rintro g hg _ ⟨z, hz, rfl⟩
     change actP e' g (e' z) = e' z
@@ -210,8 +210,8 @@ theorem centerSylow_L4 {G : Type} [Group G] [Finite G] {N : Subgroup G} {α : G}
   have hzle : ∀ {g : G}, g ∈ (N ⊓ normalizer (J : Set G)) ⊓ centralizer ({α} : Set G) →
       zpowers g ≤ (N ⊓ normalizer (J : Set G)) ⊓ centralizer ({α} : Set G) :=
     fun hg => zpowers_le.mpr hg
-  obtain ⟨c₁, hc₁, hc₁R⟩ := AltCent.exists_conj_le hRM hRα hRS (hzle huM) (isPGroup_zpowers hu4)
-  obtain ⟨c₂, hc₂, hc₂R⟩ := AltCent.exists_conj_le hRM hRα hRS (hzle hwM) (isPGroup_zpowers hw2)
+  obtain ⟨c₁, hc₁, hc₁R⟩ := AltCent.exists_conj_le hRM hRα hRS (hzle huM) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hu4)
+  obtain ⟨c₂, hc₂, hc₂R⟩ := AltCent.exists_conj_le hRM hRα hRS (hzle hwM) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hw2)
   have hc₁N : c₁ ∈ N := (mem_inf.1 (mem_inf.1 hc₁).1).1
   have hc₂N : c₂ ∈ N := (mem_inf.1 (mem_inf.1 hc₂).1).1
   have hc₁J : c₁ ∈ normalizer (J : Set G) := (mem_inf.1 (mem_inf.1 hc₁).1).2

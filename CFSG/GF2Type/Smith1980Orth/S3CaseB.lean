@@ -27,11 +27,11 @@ public import CFSG.LargeExtraspecial.S9TwoB
 public import CFSG.LargeExtraspecial.S9TwoN
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Sporadic.Th.KernelOrder
-public import CFSG.Sporadic.Th.KernelOrderBase
 public import CFSG.Sporadic.ThSchreier.LocalData
 public import CFSG.Sporadic.ThSchreier.Max3Aut
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -49,10 +49,6 @@ section Basic
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-private theorem lin_apply_inv_apply' (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻¹ v) = v := by
-  rw [← mul_apply_eq_comp, mul_inv_cancel]
-  rfl
-
 @[expose] def pstab (Q : QuadraticForm (ZMod 2) V) (Z : Submodule (ZMod 2) V) :
     Subgroup (V ≃ₗ[ZMod 2] V) where
   carrier := {e | (∀ v, Q (e v) = Q v) ∧ ∀ z ∈ Z, e z = z}
@@ -66,7 +62,7 @@ private theorem lin_apply_inv_apply' (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻�
     rintro a ⟨ha1, ha2⟩
     refine ⟨fun v => ?_, fun z hz => ?_⟩
     · have := ha1 (a⁻¹ v)
-      rw [lin_apply_inv_apply'] at this
+      rw [mul_inv_apply] at this
       exact this.symm
     · have := ha2 z hz
       calc a⁻¹ z = a⁻¹ (a z) := by rw [this]
@@ -75,10 +71,6 @@ private theorem lin_apply_inv_apply' (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻�
 theorem mem_pstab_iff {Q : QuadraticForm (ZMod 2) V} {Z : Submodule (ZMod 2) V}
     {e : V ≃ₗ[ZMod 2] V} : e ∈ pstab Q Z ↔ (∀ v, Q (e v) = Q v) ∧ ∀ z ∈ Z, e z = z :=
   Iff.rfl
-
-private theorem polar_apply_of_isometry {Q : QuadraticForm (ZMod 2) V} {e : V ≃ₗ[ZMod 2] V}
-    (he : ∀ v, Q (e v) = Q v) (u v : V) : polar Q (e u) (e v) = polar Q u v := by
-  simp only [polar, ← map_add, he]
 
 private theorem zmod_two_add_eq_zero {a b : ZMod 2} : a + b = 0 ↔ a = b := by
   revert a b
@@ -184,7 +176,7 @@ theorem card_pstab_le (Q : QuadraticForm (ZMod 2) V) (hQ : Q.polarBilin.Nondegen
       refine ⟨?_, ?_⟩
       · rw [hZp, LinearMap.BilinForm.mem_orthogonal_iff]
         intro z hz
-        have h := polar_apply_of_isometry he.1 z r
+        have h := polar_map_YL he.1 z r
         rw [he.2 z hz] at h
         show B z (e r - r) = 0
         rw [hB, polarBilin_apply_apply, QuadraticMap.polar_sub_right, h, sub_self]
@@ -401,10 +393,6 @@ theorem resC_resC_apply {c : D.Cbar} (hcc : (c : S.O) * c = 1)
   apply Subtype.ext
   rw [D.coe_resC_apply, D.coe_resC_apply, ← coe_mul_apply, hcc]
   rfl
-
-theorem resC_mem_orthogonalGroup (c : D.Cbar) :
-    ρV c ∈ TauCeti.QuadraticMap.orthogonalGroup D.QV :=
-  D.range_resC_le_orthogonalGroup (fun _ hv => D.QV_eq_zero_iff hv) ⟨c, rfl⟩
 
 theorem eq_one_of_apply_coord {s : S.O} (hs : s ∈ D.Obar ⊔ zpowers D.t)
     {p p' q q' : Vt S D.g D.t} (hp : p ≠ 0) (hq : q ≠ 0)

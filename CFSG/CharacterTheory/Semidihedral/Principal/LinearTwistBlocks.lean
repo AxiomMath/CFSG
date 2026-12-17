@@ -399,3 +399,22 @@ theorem principal_linear_character_prime_power_from_sylow_normalizer
     rw [Subgroup.index_comap_of_surjective K (MonoidHom.rangeRestrict_surjective u), hKindex]
 
 end CFSG.Semidihedral.Principal
+
+end
+
+namespace CFSG.Semidihedral.Principal.LinearTwistComplement
+open scoped BigOperators Classical
+open CFSG.TwoRankLowerBound.Helpers
+variable {E : Type*} [Group E] [Fintype E]
+
+public theorem exists_twist_label (basis : FiniteIrreducibleCharacterBasis E) (τ : E →* ℂˣ)
+    (χ : basis.index) :
+    ∃ ψ : basis.index,
+      ∀ w, (basis.representation ψ).character w = τ w * (basis.representation χ).character w := by
+  obtain ⟨ψ, hψ⟩ := character_norm_one_basis_character basis
+    (linearTwist τ (basis.representation χ))
+    (by rw [linearTwist_characterPairing, characterPairing_irreducible _ _ (basis.irreducible χ)
+      (basis.irreducible χ), ite_eq_left rfl])
+  exact ⟨ψ, fun w => by rw [hψ, linearTwist_character]⟩
+
+end CFSG.Semidihedral.Principal.LinearTwistComplement

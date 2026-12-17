@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82ResidueDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedSimple
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,17 +20,10 @@ theorem typC_of_coreEquiv {A B : Type} [Group A] [Group B]
       Blueprint.LieModel.of_mulEquiv (Sol78.fusionZStarQuotOfCore e) hm⟩
   · refine Or.inr (Or.inl ⟨n, hn, LocalCores.isQuasisimple_of_mulEquiv e hq, ?_,
       ⟨(Sol78.centerQuotCongr e).symm.trans f⟩⟩)
-    rw [← Sol78.map_center_eq_of_mulEquiv e, Subgroup.card_map_of_injective e.injective]
+    rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective]
     exact hc
   · exact Or.inr (Or.inr ⟨Blueprint.LieModel.of_mulEquiv (Sol78.centerQuotCongr e) h1,
       fun h => h2 (IsElementaryAbelian.of_mulEquiv (Subgroup.centerCongr e).symm h)⟩)
-
-theorem center_ne_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : center A ≠ ⊥) : center B ≠ ⊥ := by
-  intro hB
-  apply h
-  rw [← Subgroup.map_eq_bot_iff_of_injective (f := e.toMonoidHom) (center A) e.injective,
-    Sol78.map_center_eq_of_mulEquiv e, hB]
 
 theorem exists_coreQuotient_fixed_component {A : Type*} [Group A] [Finite A] (c : MulAut A)
     (hc : ∀ x, c (c x) = x) {T : Subgroup A} (hTC : T ≤ fixedSubgroup c)

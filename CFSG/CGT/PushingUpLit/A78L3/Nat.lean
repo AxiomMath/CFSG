@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78Sp4.ModJ
 public import CFSG.CGT.PushingUpLit.A78Sp4.FieldSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -208,40 +209,6 @@ section Stabilizer
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem sq_eq_one_of_mulVec_eq {g : SpecialLinearGroup (Fin 2) F} {x : Fin 2 → F} (hx : x ≠ 0)
-    (hgx : (g : Matrix (Fin 2) (Fin 2) F) *ᵥ x = x) : g * g = 1 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hdet : g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by
-    have := g.2
-    rwa [det_fin_two] at this
-  have e0 := congrFun hgx 0
-  have e1 := congrFun hgx 1
-  simp only [mulVec, dotProduct, Fin.sum_univ_two] at e0 e1
-  have hD : (g.1 0 0 - 1) * (g.1 1 1 - 1) - g.1 0 1 * g.1 1 0 = 0 := by
-    by_cases h0 : x 0 = 0
-    · have h1 : x 1 ≠ 0 := by
-        intro h1
-        apply hx
-        ext i
-        fin_cases i
-        · exact h0
-        · exact h1
-      apply mul_left_cancel₀ h1
-      rw [mul_zero]
-      linear_combination (g.1 0 0 - 1) * e1 - g.1 1 0 * e0
-    · apply mul_left_cancel₀ h0
-      rw [mul_zero]
-      linear_combination (g.1 1 1 - 1) * e0 - g.1 0 1 * e1
-  have htr : g.1 0 0 + g.1 1 1 = 0 := by
-    linear_combination -hD + hdet + h2
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination g.1 0 0 * htr - hdet - h2
-  · linear_combination g.1 0 1 * htr
-  · linear_combination g.1 1 0 * htr
-  · linear_combination g.1 1 1 * htr - hdet - h2
-
 end Stabilizer
 
 namespace NatCoord
@@ -257,7 +224,7 @@ theorem sq_mem_of_comm {v l : G} (hv : v ∈ V) (hv1 : v ≠ 1) (hl : l ∈ L) (
     congr 1
     rw [hlv]
     group
-  have := sq_eq_one_of_mulVec_eq (D.κ_ne_zero hv hv1) hfix
+  have := mul_self_eq_one_of_mulVec_eq (D.κ_ne_zero hv hv1) hfix
   rw [← D.ρ_mul l hl l hl] at this
   exact (D.ρ_eq_one _ (mul_mem hl hl)).1 this
 

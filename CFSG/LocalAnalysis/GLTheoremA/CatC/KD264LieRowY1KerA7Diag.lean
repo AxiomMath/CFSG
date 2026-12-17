@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 public section
 
@@ -86,63 +88,6 @@ theorem diag_pow_apply {M : Matrix (Fin 7) (Fin 7) L}
     · rw [pow_succ]
       exact diag_mul_off ih1 hM i j hij
     · rw [pow_succ, diag_mul_apply ih1 hM, ih2, pow_succ]
-
-omit [Field L] in
-theorem card_filter_eq_count {ι : Type} [Fintype ι] (f : ι → L) (a : L) :
-    (univ.filter fun i => f i = a).card = Multiset.count a (univ.val.map f) := by
-  rw [Multiset.count_map, Finset.card, Finset.filter_val]
-  congr 1
-  apply Multiset.filter_congr
-  intro i _
-  exact eq_comm
-
-theorem count_symm {ι : Type} [Fintype ι] [DecidableEq ι] {ζ : L} (σ : L →ₐ[K] L) (hσζ : σ ζ = ζ ^ 2)
-    (hσσ : ∀ u, σ (σ u) = u) (hζ3 : ζ ^ 3 = 1) (D : ι → L) (M : Matrix ι ι L)
-    (hM : M.charpoly = ∏ i, (Polynomial.X - Polynomial.C (D i)))
-    (hσM : M.map σ = M) :
-    (univ.filter fun i => D i = ζ).card = (univ.filter fun i => D i = ζ ^ 2).card := by
-  have hσM' : M.map σ.toRingHom = M := hσM
-  have hcp : (∏ i, (Polynomial.X - Polynomial.C (D i))).map σ.toRingHom =
-      ∏ i, (Polynomial.X - Polynomial.C (D i)) := by
-    rw [← hM]
-    have := Matrix.charpoly_map M σ.toRingHom
-    rw [hσM'] at this
-    exact this.symm
-  have hmul : (∏ i, (Polynomial.X - Polynomial.C (D i))) =
-      ((univ.val.map D).map fun a => Polynomial.X - Polynomial.C a).prod := by
-    rw [Multiset.map_map]
-    rfl
-  have hpoly : ((univ.val.map fun i => σ (D i)).map fun a => Polynomial.X - Polynomial.C a).prod =
-      (((univ.val.map D).map fun a => Polynomial.X - Polynomial.C a).prod).map σ.toRingHom := by
-    rw [Polynomial.map_multiset_prod, Multiset.map_map, Multiset.map_map, Multiset.map_map]
-    congr 1
-    apply Multiset.map_congr rfl
-    intro i _
-    simp [Function.comp_def, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
-  have h2 : ((univ.val.map fun i => σ (D i)).map fun a => Polynomial.X - Polynomial.C a).prod =
-      ((univ.val.map D).map fun a => Polynomial.X - Polynomial.C a).prod := by
-    rw [hpoly]
-    rw [hmul] at hcp
-    exact hcp
-  have hroots : univ.val.map (fun i => σ (D i)) = univ.val.map D := by
-    have h1 := congrArg Polynomial.roots h2
-    rwa [Polynomial.roots_multiset_prod_X_sub_C, Polynomial.roots_multiset_prod_X_sub_C] at h1
-  have hcount : Multiset.count ζ (univ.val.map (fun i => σ (D i))) =
-      Multiset.count ζ (univ.val.map D) := by
-    rw [hroots]
-  rw [card_filter_eq_count D ζ, ← hcount, ← card_filter_eq_count (fun i => σ (D i)) ζ]
-  congr 1
-  apply Finset.filter_congr
-  intro i _
-  constructor
-  · intro h
-    calc D i = σ (σ (D i)) := (hσσ _).symm
-      _ = σ ζ := by rw [h]
-      _ = ζ ^ 2 := hσζ
-  · intro h
-    rw [h, map_pow, hσζ]
-    calc (ζ ^ 2) ^ 2 = ζ * ζ ^ 3 := by ring
-      _ = ζ := by rw [hζ3, mul_one]
 
 @[expose] noncomputable def Dm (A : Matrix.GeneralLinearGroup (Fin 7) L) (x : Matrix.SpecialLinearGroup (Fin 7) K) :
     Matrix (Fin 7) (Fin 7) L :=
@@ -239,7 +184,7 @@ theorem diag_eigen [Finite L] {ζ : L} (hζ : IsPrimitiveRoot ζ 3) (σ : L →�
           exact hcoffx z i j hij
       rw [hdg, Matrix.charpoly_diagonal]
       simp only [Matrix.diagonal_apply_eq]
-    exact count_symm (D := fun i => Dm A (z : Matrix.SpecialLinearGroup (Fin 7) K) i i)
+    exact KA6L.count_symm (D := fun i => Dm A (z : Matrix.SpecialLinearGroup (Fin 7) K) i i)
       (M := xL (L := L) (z : Matrix.SpecialLinearGroup (Fin 7) K))
       σ hσζ hσσ hζ.pow_eq_one hchar (xL_map_sigma σ _)
   · intro x hx

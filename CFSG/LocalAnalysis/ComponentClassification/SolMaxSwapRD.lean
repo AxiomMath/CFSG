@@ -70,29 +70,6 @@ theorem pumpData_type_eleven (hPump : Sol78.AlternatingPumpUpInput)
       rw [conjBy_conjBy_of_mul_self N he₀2]
       exact fun h => hne h.symm
 
-theorem isSolomonMember_of_pump [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
-    {e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n)} {E : Subgroup X} {D : Finset (Fin n)}
-    {M : Subgroup X} {e₀ : X} {F : Subgroup X} {DF : Finset (Fin n)} {r : X} {N₁ : Subgroup X}
-    (hs : Setting t J n e E D M) (hd : Data t J n e E D M e₀ F DF r)
-    (he₀H : centralizer ({e₀} : Set X) ≤ Hn E) (hP : PumpData M e₀ r N₁)
-    (hfix : conjBy N₁ e₀ = N₁) (hN₁H : N₁ ≤ Hn E) : FooteLit.IsSolomonMember M := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hMr := fixedLayerComponent_holds X t J n e E D M hs e₀ F DF r hd he₀H N₁ hP hfix hN₁H
-  have htH : t ∈ Hn E := hs.cent (mem_centralizer_singleton_iff.mpr rfl)
-  obtain ⟨hMtH, hMtpc⟩ := isPComponent_conj hs.le hs.pc htH
-  have hMtK : conjBy M t ≤ UnbalancedLayer.coreActionKernel M :=
-    GSThmB.B5a.le_coreActionKernel_of_ne hs.le hMtH hs.pc hMtpc (Ne.symm hs.swap)
-  have hr2 : orderOf r = 2 := orderOf_eq_prime (by rw [sq]; exact hd.r2) hd.r1
-  have hR2 : IsPGroup 2 (zpowers r) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr2, pow_one])
-  obtain ⟨-, -, hMq⟩ :=
-    (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M (Hn E) hs.le).mp hs.pc
-  have hperf : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hs.le hs.pc
-  refine memberOfFixedLayer_holds X M (zpowers r) hperf hMq
-    (fun h => hd.r1 (zpowers_eq_bot.mp h)) hR2 (zpowers_le.mpr (hMtK hd.rM)) ?_
-  rwa [centralizer_zpowers_eq' r]
-
 end SwapP2
 
 end CFSG.ComponentClassification.SolMax

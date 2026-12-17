@@ -61,3 +61,23 @@ theorem P_le_M (c : Cfg1511 M V₀ V U S H P Q₀ p) : P ≤ M :=
 end Cfg1511
 
 end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Cfg1511
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {V₀ : Subgroup G} {V : Subgroup G} {U : Subgroup G} {S : Subgroup G} {H : Subgroup G} {P : Subgroup G} {Q₀ : Subgroup G} {p : ℕ}
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.Cfg1511.exists_mul_of_mem_kHull15 (c : Cfg1511 M V₀ V U S H P Q₀ p) {a : G}
+    (ha : a ∈ kHull15 V₀ H) : ∃ q ∈ Q₀, ∃ w ∈ V₀, a = q * w := by
+  have hnorm : V₀ ≤ normalizer (Q₀ : Set G) := c.hyp.V₀_le_H.trans c.odd.normal
+  rw [← c.odd.sup_eq, sup_comm] at ha
+  change a ∈ (↑(V₀ ⊔ Q₀) : Set G) at ha
+  rw [Subgroup.coe_mul_of_left_le_normalizer_right V₀ Q₀ hnorm] at ha
+  obtain ⟨w, hw, q, hq, hwq⟩ := ha
+  refine ⟨w * q * w⁻¹, (Subgroup.mem_normalizer_iff.1 (hnorm hw) q).1 hq, w, hw, ?_⟩
+  rw [← hwq]
+  group
+
+end CFSG.LocalAnalysis.WeakClosure81.Cfg1511

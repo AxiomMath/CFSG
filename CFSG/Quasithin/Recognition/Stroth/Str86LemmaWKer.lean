@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Recognition.Stroth.Str86AbHyp
 public import CFSG.Quasithin.Vol2.Ch3zCmp
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -24,14 +25,14 @@ private theorem eq_of_le_of_relIndex_le {G : Type*} [Group G] [Finite G]
     C = Q := by
   have hbpos : 0 < b := by
     rw [← hC]
-    exact Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero C H)
+    exact Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' C H)
   have htower : Q.relIndex C * C.relIndex H = Q.relIndex H :=
     Subgroup.relIndex_mul_relIndex (H := Q) (K := C) (L := H) hQC hCH
   have hqle : Q.relIndex C ≤ 1 := by
     refine Nat.le_of_mul_le_mul_right ?_ hbpos
     rw [one_mul, ← hC, htower, hQ, hC]
     exact hab
-  have hqne : Q.relIndex C ≠ 0 := D15Proof.relIndex_ne_zero Q C
+  have hqne : Q.relIndex C ≠ 0 := relIndex_ne_zero_of_finite' Q C
   have hq1 : Q.relIndex C = 1 := by omega
   exact le_antisymm (Subgroup.relIndex_eq_one.mp hq1) hQC
 

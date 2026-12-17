@@ -61,19 +61,14 @@ import CFSG.Holt.Centralizer
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsLie
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutFieldG2
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutModels
-import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieExc
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusLin
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusUni
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCaseThreeFiveThirteen
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -143,7 +138,7 @@ theorem tmOut_trialityD4
       Nat.card (Outer (TauCeti.CFSGIndex.lie ⟨.trialityD4 q, hv⟩).Group) ∣ 3 * q.exponent :=
     CFSG.RankThree.PartTwo.Sec13.K135GL12.gl12kE_3D4_card_outer q hv
   have houtJ : Nat.card (Outer J) ∣ 3 * q.exponent := by
-    rw [CFSG.RankThree.PartTwo.Sec13.K135GL12.gl12kE_card_outer_congr e]
+    rw [ggCard_outer_congr e]
     exact houtCat
   have ht : tmLieOut (.trialityD4 q) = 3 * q.exponent := by simp only [tmLieOut]
   rw [ht]
@@ -158,7 +153,7 @@ theorem tmOut_suzuki
   subst hd'
   obtain ⟨e⟩ := e
   have houtJ : Nat.card (Outer J) ∣ 2 * m + 1 := by
-    rw [CFSG.RankThree.PartTwo.Sec13.K135GL12.gl12kE_card_outer_congr e]
+    rw [ggCard_outer_congr e]
     exact (CFSG.LieType.Suzuki.Suzuki_model_and_perfect_cover_outer_cyclicity.{0} _ 2 (2 * m + 1)
       (CFSG.LieType.SeitzGeneration.suzukiModel_cat hv)).1.2.1
   have ht : tmLieOut (.suzuki m) = 2 * m + 1 := by simp only [tmLieOut]
@@ -184,7 +179,7 @@ theorem tmOut_reeG2
   have houtΓ : Nat.card (Outer (CFSG.LieType.Ree.ReeTag.G2.reeGamma X m)) = 2 * m + 1 :=
     (CFSG.ComponentClassification.LiteratureLocal.SmallRee.outer_reeGamma_cyclic hm hXcard).2
   have houtJ : Nat.card (Outer J) ∣ 2 * m + 1 := by
-    rw [CFSG.RankThree.PartTwo.Sec13.K135GL12.gl12kE_card_outer_congr (e.trans e2), houtΓ]
+    rw [ggCard_outer_congr (e.trans e2), houtΓ]
   have ht : tmLieOut (.reeG2 m) = 2 * m + 1 := by simp only [tmLieOut]
   rw [ht]
   exact CFSG.StandardType.SporadicShape.bmOut_card_aut_dvd houtJ

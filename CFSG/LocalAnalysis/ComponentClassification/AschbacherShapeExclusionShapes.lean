@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Local
 public import CFSG.CharacterTheory.Semidihedral.ElementOrders
 public import CFSG.CharacterTheory.Wreathed.Coordinates
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -176,7 +178,7 @@ theorem wreath_two_commuting_involution {a b : CFSG.Open.WreathedTwoGroup 2}
   change CFSG.Wreathed.element (2 ^ 2) a₁ a₂ c ^ 4 ≠ 1 at ha
   change CFSG.Wreathed.element (2 ^ 2) b₁ b₂ d ∈
     zpowers (CFSG.Wreathed.element (2 ^ 2) a₁ a₂ c)
-  rcases CFSG.Wreathed.swap_exponent_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · exact absurd (CFSG.Wreathed.element_base_pow_modulus (2 ^ 2) a₁ a₂) ha
   have ha2 := CFSG.Wreathed.element_swap_sq (2 ^ 2) a₁ a₂
   have ha4 : CFSG.Wreathed.element (2 ^ 2) a₁ a₂ 1 ^ 4 =
@@ -186,7 +188,7 @@ theorem wreath_two_commuting_involution {a b : CFSG.Open.WreathedTwoGroup 2}
     intro h0
     rw [ha4, h0, CFSG.Wreathed.element_zero] at ha
     exact ha rfl
-  rcases CFSG.Wreathed.swap_exponent_cases d with rfl | rfl
+  rcases zmod2_cases d with rfl | rfl
   · rw [CFSG.Wreathed.element_swap_mul, CFSG.Wreathed.element_base_mul] at hab
     obtain ⟨h1, -, -⟩ := wreath_element_inj hab
     rw [CFSG.Wreathed.element_base_pow, ← CFSG.Wreathed.element_zero] at hb
@@ -206,16 +208,6 @@ theorem wreath_two_commuting_involution {a b : CFSG.Open.WreathedTwoGroup 2}
     have key : ∀ x y u v : ZMod (2 ^ 2), u + v = 0 → x + v = u + y → 2 • (x + y) = 0 := by
       decide
     exact absurd (key _ _ _ _ hb1 h1) hs
-
-theorem unitary_center_sq {K : Type} [Field K] {hK : Nat.card K = 16}
-    {w : CFSG.RankTwoShapes.unitaryFourW K hK}
-    (hw : w ∈ center (CFSG.RankTwoShapes.unitaryFourW K hK)) : w ^ 2 = 1 :=
-  (CFSG.RankTwoShapes.UnitaryFourW.sq_eq_one_iff_mem_center w).2 hw
-
-theorem unitary_pow_four {K : Type} [Field K] {hK : Nat.card K = 16}
-    (w : CFSG.RankTwoShapes.unitaryFourW K hK) : w ^ 4 = 1 := by
-  have h := unitary_center_sq (CFSG.RankTwoShapes.UnitaryFourW.sq_mem_center w)
-  rwa [← pow_mul] at h
 
 theorem unitary_sylow_equiv {H : Type} [Group H]
     (hH : CFSG.Assembly.LowTwoRank.StatedClassicalModel H .PSU 3 2 2) (U : Sylow 2 H) :
@@ -251,7 +243,7 @@ theorem false_of_shape_few_involutions {P : Type*} [Group P] [Finite P]
     obtain ⟨g, hg⟩ := h64 hcard
     apply hg
     apply (e.trans eW).injective
-    rw [map_pow, map_one, unitary_pow_four]
+    rw [map_pow, map_one, RankTwoShapes.UnitaryFourW.pow_four_eq_one]
 
 theorem false_of_shape_central_four {P : Type*} [Group P] [Finite P]
     (hshape : IsRankTwoSylowShape P) {c : P} (hc : c ∈ center P) (hc2 : c ^ 2 ≠ 1)
@@ -262,7 +254,7 @@ theorem false_of_shape_central_four {P : Type*} [Group P] [Finite P]
     apply hc2
     apply e.injective
     rw [map_pow, map_one]
-    exact hQ _ ((CFSG.LyonsUnitaryFour.mem_center_iff_of_mulEquiv e c).2 hc)
+    exact hQ _ ((mem_center_iff_equiv e c).2 hc)
   rcases hshape with ⟨n, hn, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨H, _, U, hH, ⟨e⟩⟩
   · exact hsq e fun q hq => dihedral_center_sq hq
   · exact hsq e fun q hq => semidihedral_center_sq hn hq
@@ -291,6 +283,6 @@ theorem false_of_shape_central_four {P : Type*} [Group P] [Finite P]
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hmem
     exact mem_zpowers_iff.2 ⟨k, e.injective (by rw [map_zpow, hk])⟩
   · obtain ⟨hK, ⟨eW⟩⟩ := unitary_sylow_equiv hH U
-    exact hsq (e.trans eW) fun q hq => unitary_center_sq hq
+    exact hsq (e.trans eW) fun q hq => RankTwoShapes.UnitaryFourW.sq_eq_one_of_mem_center hq
 
 end CFSG.ComponentClassification.AschbacherKnownGroup.ShapeExclusion

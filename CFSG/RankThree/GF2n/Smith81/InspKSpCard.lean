@@ -14,25 +14,6 @@ open Subgroup CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.SeitzReduction.Symplec
   CFSG.LieType.Universal.Symplectic CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.StandardType.KGSp
 
-theorem card_centralizer_mulEquiv {P Y : Type*} [Group P] [Group Y] (e : P ≃* Y) (x : P) :
-    Nat.card (Subgroup.centralizer ({e x} : Set Y)) =
-      Nat.card (Subgroup.centralizer ({x} : Set P)) := by
-  have h1 : Subgroup.centralizer ({e x} : Set Y) =
-      (Subgroup.centralizer ({x} : Set P)).map e.toMonoidHom := by
-    ext g
-    simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq, Subgroup.mem_map,
-      MulEquiv.coe_toMonoidHom]
-    constructor
-    · intro hg
-      refine ⟨e.symm g, ?_, by simp⟩
-      apply e.injective
-      simpa using hg
-    · rintro ⟨h, hh, rfl⟩
-      simpa using congrArg e hh
-  rw [h1]
-  exact (Nat.card_congr ((Subgroup.centralizer ({x} : Set P)).equivMapOfInjective
-    e.toMonoidHom e.injective).toEquiv).symm
-
 theorem card_statedSp_eq_ordBC {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) (r : ℕ) :
     Nat.card (StatedSp r K) = CFSG.Open.ordBC r (2 ^ f) := by
@@ -53,7 +34,7 @@ theorem ggRCSOmSummand_spCompl12_of_four_le {F : Type} [Field F] [Finite F] [Cha
   have eT : T ≃* StatedSp (m + 1) F := (spCompl12Equiv F m).symm
   have hZ : Subgroup.center T = ⊥ := by
     rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv eT.symm,
-      center_statedSp_eq_bot, Subgroup.map_bot]
+      LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.map_bot]
   have hq : CFSG.IsQuasisimple T :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (spCompl12Equiv F m)
       (CFSG.LieType.Universal.Symplectic.isQuasisimple (m + 1) F (by omega)

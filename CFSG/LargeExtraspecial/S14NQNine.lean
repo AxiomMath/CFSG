@@ -285,7 +285,7 @@ theorem claim14_9Plus6_of_nqPlus6 (hNQ6 : NQPlus6Stmt) : Claim14_9Plus6 := by
   have hct : Nat.card (zpowers t) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have hNF := Nbar_le_FCt haQ hext.1
   have hFC : FCt S t ≤ Ct S t := map_subtype_le _
   have hF2 : IsPGroup 2 (FCt S t) := h7.2.map _

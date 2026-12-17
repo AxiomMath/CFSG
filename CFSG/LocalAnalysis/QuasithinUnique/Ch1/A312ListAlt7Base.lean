@@ -7,6 +7,11 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7LatticeBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Enc
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7LatticeInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 @[expose] public section
 
@@ -44,15 +49,15 @@ theorem mem_rng5 (k : ↥A7s) : k ∈ rng5 ↔ k.1 4 = 4 ∧ k.1 5 = 5 := by
   · intro h
     refine ⟨?_, ?_⟩
     · by_contra hne
-      have := h (Equiv.Perm.mem_support.mpr hne)
+      have := h (Equiv.Perm.mem_supportFinset_iff.mpr hne)
       revert this
       decide
     · by_contra hne
-      have := h (Equiv.Perm.mem_support.mpr hne)
+      have := h (Equiv.Perm.mem_supportFinset_iff.mpr hne)
       revert this
       decide
   · rintro ⟨h4, h5⟩ x hx
-    rw [Equiv.Perm.mem_support] at hx
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx
     have hx4 : x ≠ 4 := fun h => hx (by rw [h]; exact h4)
     have hx5 : x ≠ 5 := fun h => hx (by rw [h]; exact h5)
     have key : ∀ y : Fin 7, y ≠ 4 → y ≠ 5 → y ∈ s5 := by decide
@@ -63,11 +68,11 @@ theorem mem_rng6 (k : ↥A7s) : k ∈ rng6 ↔ k.1 6 = 6 := by
   constructor
   · intro h
     by_contra hne
-    have := h (Equiv.Perm.mem_support.mpr hne)
+    have := h (Equiv.Perm.mem_supportFinset_iff.mpr hne)
     revert this
     decide
   · intro h x hx
-    rw [Equiv.Perm.mem_support] at hx
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx
     have hx6 : x ≠ 6 := fun h' => hx (by rw [h']; exact h)
     have key : ∀ y : Fin 7, y ≠ 6 → y ∈ s6 := by decide
     exact key x hx6
@@ -98,56 +103,6 @@ noncomputable def rng5Equiv : ↥rng5 ≃* alternatingGroup (Fin 5) :=
 noncomputable def rng6Equiv : ↥rng6 ≃* alternatingGroup (Fin 6) :=
   (altRangeEquiv s6).trans (altCongr (finCongr card_s6))
 
-theorem commutator_eq_top_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    (hS : ∃ a b : S, a * b ≠ b * a) : commutator S = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hS
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator S :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-  · exact h
-
-theorem perfect_of_equiv_simple {X : Type} [Group X] {H : Subgroup X} {S : Type} [Group S]
-    [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) (e : ↥H ≃* S) : ⁅H, H⁆ = H := by
-  have : Group.IsPerfect S := Group.isPerfect_def.mpr (commutator_eq_top_of_simple hS)
-  have : Group.IsPerfect ↥H :=
-    Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact Subgroup.isPerfect_iff.mp this
-
-theorem nonabelian_of_card_not_prime {S : Type} [Group S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative S := ⟨⟨hcon⟩⟩
-  exact h (Group.is_simple_iff_prime_card.mp inferInstance)
-
-theorem alt5_simple : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt6_simple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt5_nonabelian : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  have := alt5_simple
-  refine nonabelian_of_card_not_prime ?_
-  have : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-    decide
-  rw [this]
-  norm_num
-
-theorem alt6_nonabelian : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  have := alt6_simple
-  refine nonabelian_of_card_not_prime ?_
-  have : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-    decide
-  rw [this]
-  norm_num
-
 theorem isPSL_three_two {G : Type} [Group G] (e : G ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
     IsPSL 3 2 1 G :=
   ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩, ZMod 2, inferInstance, inferInstance,
@@ -171,7 +126,7 @@ theorem perfectCore_le_commutator {X : Type} [Group X] [Finite X] (M : Subgroup 
 theorem case_L3 {B : Subgroup ↥A7s} (hB : B ∈ lFamily T7)
     (eM : ↥(B ⊔ T7) ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
     A312Case B (⊤ : Subgroup ↥A7s) := by
-  have := slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hperfM : ⁅B ⊔ T7, B ⊔ T7⁆ = B ⊔ T7 := perfect_of_equiv_simple slThree_nonabelian eM
   have hpc : perfectCore (B ⊔ T7) = B ⊔ T7 := perfectCore_eq_self_of_perfect hperfM
   obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB slThree_nonabelian
@@ -183,10 +138,10 @@ theorem case_L3 {B : Subgroup ↥A7s} (hB : B ∈ lFamily T7)
 
 theorem case_A6 {B : Subgroup ↥A7s} (hB : B ∈ lFamily T7)
     (eM : ↥(B ⊔ T7) ≃* alternatingGroup (Fin 6)) : A312Case B (⊤ : Subgroup ↥A7s) := by
-  have := alt6_simple
-  have hperfM : ⁅B ⊔ T7, B ⊔ T7⁆ = B ⊔ T7 := perfect_of_equiv_simple alt6_nonabelian eM
+  have := isSimpleGroup_alt6
+  have hperfM : ⁅B ⊔ T7, B ⊔ T7⁆ = B ⊔ T7 := perfect_of_equiv_simple LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian eM
   have hpc : perfectCore (B ⊔ T7) = B ⊔ T7 := perfectCore_eq_self_of_perfect hperfM
-  obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB alt6_nonabelian
+  obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     ((MulEquiv.subgroupCongr hpc).trans eM)
   have hL : IsAlt 7 ↥(⊤ : Subgroup ↥A7s) := ⟨Subgroup.topEquiv⟩
   iterate 5 right

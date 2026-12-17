@@ -83,7 +83,7 @@ theorem exists_ne_mem_rootLines {a : G} (ha : a ∈ D) {T : Subgroup G} (hT : T 
       · rw [← hlines x hx.1 hx.2 _ ⟨y, hy, hxy, hxyD, hyT, rfl⟩]
         exact Subgroup.mem_sup_right (rootSet_subset_rootGroup D y (mem_rootSet_self hy))⟩)
   obtain ⟨d₁, hd₁, e₁, he₁, h4⟩ := hL.hyp.nondeg
-  exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hd₁) (hD.mul_self_eq_one he₁) h4
+  exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hd₁) (hD.mul_self_eq_one he₁) h4
     (commute_of_mem_sup_rootGroup ha hd had (hsub hd₁).2 (hsub he₁).2)
 
 theorem exists_ncard_rootLines {a : G} (ha : a ∈ D) :

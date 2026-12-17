@@ -8,23 +8,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265G
 
 open CFSG.Open CFSG.LieType.BorelTits
 
-theorem eq_of_inf_normalizer_le {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {W Q : Subgroup G} (hQ : IsPGroup p Q) (hWQ : W ≤ Q)
-    (hN : Q ⊓ Subgroup.normalizer (W : Set G) ≤ W) : W = Q := by
-  by_contra hne
-  have hnf : W.subgroupOf Q ≠ ⊤ := fun h => hne (le_antisymm hWQ (Subgroup.subgroupOf_eq_top.mp h))
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : W.subgroupOf Q < Subgroup.normalizer ((W.subgroupOf Q : Subgroup Q) : Set Q) :=
-    Group.normalizerCondition_of_isNilpotent _ (lt_top_iff_ne_top.mpr hnf)
-  obtain ⟨x, hxN, hxW⟩ := _root_.IsConcreteLE.exists_of_lt hlt
-  apply hxW
-  rw [Subgroup.mem_subgroupOf]
-  refine hN ⟨x.2, ?_⟩
-  have hx : x ∈ (Subgroup.normalizer (W : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hWQ]
-    exact hxN
-  exact hx
-
 theorem exists_stable_overgroup {X : Type*} [Group X] [Finite X] (hX : Holds X 2) (φ : MulAut X)
     {A V : Subgroup X} (hV : V ≠ ⊥) (hV2 : IsPGroup 2 V) (hVφ : V.map φ.toMonoidHom = V)
     (hAV : A ≤ Subgroup.normalizer (V : Set X)) :
@@ -63,7 +46,7 @@ theorem exists_stable_overgroup {X : Type*} [Group X] [Finite X] (hX : Holds X 2
       (Subgroup.le_normalizer (H := Subgroup.normalizer (W : Set X)) hn) z
     simp only [Subgroup.mem_inf]
     exact ⟨fun h => ⟨h1.mp h.1, h2.mp h.2⟩, fun h => ⟨h1.mpr h.1, h2.mpr h.2⟩⟩
-  have hWQ : W = pCoreOf 2 P := eq_of_inf_normalizer_le hQ2 hWP hQN
+  have hWQ : W = pCoreOf 2 P := GH72.G5a.eq_of_inf_normalizer_le hQ2 hWP hQN
   have hPN : P ≤ Subgroup.normalizer (W : Set X) := by
     rw [hWQ]
     exact le_normalizer_pCoreOf 2 P

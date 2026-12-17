@@ -3,11 +3,17 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2A
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2B
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2C
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1CenCheck
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicMovedPerfect
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicEndgame
 public import CFSG.Sporadic.Schreier.Co1OddInner
 public import CFSG.Sporadic.Co2Schreier.FullAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+public import Certificates.Certificate15044
+public import Certificates.Certificate15045
+public import Certificates.Certificate15046
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -43,7 +49,7 @@ theorem co1ι_symm (g : GA) :
 theorem center_co1 :
     center Blueprint.NativeSporadic.Co1 = ⊥ := by
   have := CFSG.Sporadic.Co1.isSimpleGroup_Co1
-  refine Endgame.center_eq_bot_of_not_prime ?_
+  refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
   rw [CFSG.Sporadic.Co1.card_Co1]
   norm_num
 
@@ -52,19 +58,25 @@ theorem co1AutModel :
   autModel_top center_co1 (full_automorphisms_inner_of_inputs
       Sporadic.Co2Schreier.CTUC_Co2_full_automorphisms_inner)
 
-noncomputable irreducible_def co1E1 :
+@[irreducible] noncomputable def co1E1 :
     Blueprint.NativeSporadic.Co1 := co1MatEquiv.symm a₁
 
-noncomputable irreducible_def co1E2 :
+theorem co1E1_def : co1E1 = co1MatEquiv.symm a₁ := by
+  delta co1E1; rfl
+
+@[irreducible] noncomputable def co1E2 :
     Blueprint.NativeSporadic.Co1 :=
   co1MatEquiv.symm (co1E2C : GA)
+
+theorem co1E2_def : co1E2 = co1MatEquiv.symm (co1E2C : GA) := by
+  delta co1E2; rfl
 
 theorem co1ι_co1E1 : co1ι co1E1 = A₁ := by
   rw [co1E1_def, co1ι_symm]
 
 theorem co1ι_co1E2 :
     co1ι co1E2 = co1E2G := by
-  rw [co1E2_def, co1ι_symm, co1E2G_eq]
+  rw [co1E2_def, co1ι_symm, CFSG.ComponentClassification.RankTwoSporadic.Co1.co1E2G_def]
 
 @[expose] noncomputable def co1R :
     Subgroup Blueprint.NativeSporadic.Co1 :=
@@ -85,13 +97,6 @@ theorem map_co1R :
 section Census
 
 variable {U V : Type*} [Group U] [Group V]
-
-theorem map_map_conj (f : U →* V) (H : Subgroup U) (w : U) :
-    (H.map (MulAut.conj w).toMonoidHom).map f = (H.map f).map (MulAut.conj (f w)).toMonoidHom := by
-  rw [map_map, map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem exists_ne_one_of_two_le {E : Subgroup U} (h : 2 ≤ Nat.card E) : ∃ t ∈ E, t ≠ 1 := by
   by_contra hne
@@ -136,14 +141,6 @@ theorem conj_mem_map_conj {E' : Subgroup U} {t : U} (ht : t ∈ E') (c : U) {r :
     (hr : c * t * c⁻¹ = r) : r ∈ E'.map (MulAut.conj c).toMonoidHom :=
   ⟨t, ht, by rw [← hr]; rfl⟩
 
-theorem map_conj_inv_map_conj (E' : Subgroup U) (c : U) :
-    (E'.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = E' := by
-  rw [map_map]
-  conv_rhs => rw [← map_id E']
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem yCensus17_of_map {W : Type*} [Group W] (ι : W →* U) (hι : Function.Injective ι)
     {H : Subgroup U} (hH : (⊤ : Subgroup W).map ι = H) {Exc : Subgroup W → Prop}
     (h : ∀ E : Subgroup W, E.map ι ≤ H → IsElemAbelian 2 (E.map ι) → 4 ≤ Nat.card (E.map ι) →
@@ -186,7 +183,7 @@ theorem eq_map_conj_of_subset {W : Type*} [Group W] (ι : W →* U) (hι : Funct
       · rw [Set.mem_singleton_iff.mp hx]
         exact hab.2
   apply map_injective hι
-  rw [map_map_conj, hR, hw, ← hER, hE'', map_conj_inv_map_conj]
+  rw [Timmesfeld.RankOne.map_map_conj, hR, hw, ← hER, hE'', conj_conj_inv]
 
 end Census
 
@@ -200,15 +197,15 @@ theorem co1_yCensus17 :
   · obtain ⟨c, hc⟩ := isConj_iff.mp h
     obtain ⟨hG, hab, h4, himp⟩ := conj_reduce hE'G hE'ab hE'4 c.2
     have e1 : (c : GL24) * t * (c : GL24)⁻¹ = aG := (coe_conj_eq hc).trans coe_aC
-    exact himp (co1_pWitness_aG co1_cen2ACheck hG hab h4 (conj_mem_map_conj htE (c : GL24) e1))
+    exact himp (co1_pWitness_aG Certificates.certificate15044 hG hab h4 (conj_mem_map_conj htE (c : GL24) e1))
   · obtain ⟨c, hc⟩ := isConj_iff.mp h
     obtain ⟨hG, hab, h4, himp⟩ := conj_reduce hE'G hE'ab hE'4 c.2
     have e1 : (c : GL24) * t * (c : GL24)⁻¹ = cG := (coe_conj_eq hc).trans coe_cC
-    exact himp (co1_pWitness_cG co1_cen2CCheck hG hab h4 (conj_mem_map_conj htE (c : GL24) e1))
+    exact himp (co1_pWitness_cG Certificates.certificate15046 hG hab h4 (conj_mem_map_conj htE (c : GL24) e1))
   · obtain ⟨c, hc⟩ := isConj_iff.mp h
     obtain ⟨hG, hab, h4, himp⟩ := conj_reduce hE'G hE'ab hE'4 c.2
     have hA : A₁ ∈ (E.map co1ι).map (MulAut.conj (c : GL24)).toMonoidHom :=
       conj_mem_map_conj htE (c : GL24) ((coe_conj_eq hc).trans coe_a₁)
-    refine himp (co1_pWitness_a₁ co1_cen2BCheck hG hab hA fun hsub => hExc ?_)
+    refine himp (co1_pWitness_a₁ Certificates.certificate15045 hG hab hA fun hsub => hExc ?_)
     exact ⟨co1MatEquiv.symm c⁻¹, eq_map_conj_of_subset co1ι co1ι_injective map_co1R E
       (co1ι_symm c⁻¹) hsub h4⟩

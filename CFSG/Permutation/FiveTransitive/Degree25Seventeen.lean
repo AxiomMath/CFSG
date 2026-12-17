@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree15FourTuples
 public import CFSG.Permutation.FiveTransitive.Degree25SmallSupport
 public import Mathlib.CategoryTheory.Action.Concrete
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -34,7 +35,7 @@ private theorem centralizer_card_le_two_thousand_one_hundred_seventy_six
       norm_num
     · rw [hcard, hgorder]
       norm_num
-  have hgsupport : g.support.card = 17 := by
+  have hgsupport : g.supportFinset.card = 17 := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -92,11 +93,11 @@ private theorem centralizer_card_le_two_thousand_one_hundred_seventy_six
     have hsuppSubset :=
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hgcycle hcomm hcoprime
-    have hsuppCard : w.support.card ≤ 8 := by
+    have hsuppCard : w.supportFinset.card ≤ 8 := by
       calc
-        w.support.card ≤ g.supportᶜ.card :=
+        w.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hsuppSubset
-        _ = Fintype.card X - g.support.card := by
+        _ = Fintype.card X - g.supportFinset.card := by
           rw [Finset.card_compl]
         _ = 8 := by
           rw [hcard, hgsupport]
@@ -105,13 +106,13 @@ private theorem centralizer_card_le_two_thousand_one_hundred_seventy_six
       exact hq
     obtain ⟨m, hm⟩ :=
       Equiv.Perm.cycleType_prime_order hwprime
-    have hqdvdSupport : q ∣ w.support.card := by
+    have hqdvdSupport : q ∣ w.supportFinset.card := by
       rw [← w.sum_cycleType, hm, Multiset.sum_replicate,
         nsmul_eq_mul, Nat.cast_id, hworder]
       exact dvd_mul_left q (m + 1)
-    have hsuppSeven : w.support.card ≤ 7 := by
+    have hsuppSeven : w.supportFinset.card ≤ 7 := by
       by_contra hnot
-      have height : w.support.card = 8 := by omega
+      have height : w.supportFinset.card = 8 := by omega
       exact hqnotEight (by
         rwa [height] at hqdvdSupport)
     have hwNe : w ≠ 1 := by
@@ -170,7 +171,7 @@ private theorem card_fixedBy_five_eq_six_thousand_seven_hundred_twenty_of_order_
       norm_num
     · rw [hcard, hgorder]
       norm_num
-  have hgsupport : g.support.card = 17 := by
+  have hgsupport : g.supportFinset.card = 17 := by
     rw [← hgcycle.orderOf, hgorder]
   obtain ⟨q, hq⟩ :=
     isConj_iff.mp
@@ -182,14 +183,14 @@ private theorem card_fixedBy_five_eq_six_thousand_seven_hundred_twenty_of_order_
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = 17 := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = 17 := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = 17 := hgsupport
   have hfixedX :
       Fintype.card

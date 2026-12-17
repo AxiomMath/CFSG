@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Defs
 public import CFSG.Open.StandardDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21L2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -73,7 +74,7 @@ theorem std_two_pow_dvd_card {B Q T W : Subgroup Γ} [IsSimpleGroup B] (hBQ : B 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hWN : W ≤ normalizer (Q : Set Γ) := by
     rw [hW]
-    exact (AS76b.oUpperTwoPrime_le _).trans (sup_le le_normalizer hTN)
+    exact (AS81.oUpper_le' _).trans (sup_le le_normalizer hTN)
   have hBW : B ≤ W := by
     have hBN : B ≤ normalizer (W : Set Γ) := by
       rw [hW]
@@ -87,7 +88,7 @@ theorem std_two_pow_dvd_card {B Q T W : Subgroup Γ} [IsSimpleGroup B] (hBQ : B 
       have hx2 : x ^ 2 = 1 := hx ▸ pow_orderOf_eq_one x
       have hxW : (x : Γ) ∈ W := by
         rw [hW]
-        exact AS76b.mem_oUpperTwoPrime (mem_sup_left (hBQ x.2)) (n := 1)
+        exact AS76b.mem_oUpperTwoPrime (Subgroup.mem_sup_left (hBQ x.2)) (n := 1)
           (by simpa using congrArg Subtype.val hx2)
       have hx1 : x = 1 := mem_bot.mp (h ▸ (show x ∈ W.subgroupOf B from hxW))
       rw [hx1, orderOf_one] at hx
@@ -137,7 +138,7 @@ theorem std_two_pow_dvd_card {B Q T W : Subgroup Γ} [IsSimpleGroup B] (hBQ : B 
   ·
     have hdvd := card_map_dvd (B.subgroupOf W) ψ
     rw [h, card_top, Nat.card_congr (subgroupOfEquivOfLe hBW).toEquiv,
-      AS76b.card_sl2_even (by omega)] at hdvd
+      Quasithin.SzPS8.card_sl2_gf (by omega)] at hdvd
     exact (dvd_mul_right _ _).trans hdvd
 
 theorem plus_factor_subnormal_of_standard (hT4 : AS76b.Asc75Theorem4) {D B C T : Subgroup Γ}
@@ -189,7 +190,7 @@ theorem plus_factor_subnormal_of_standard (hT4 : AS76b.Asc75Theorem4) {D B C T :
     have h3 : (Nat.card Q).factorization 2 =
         (Nat.card B).factorization 2 + (Nat.card C).factorization 2 := by
       rw [hcenD, AschbacherTheorem3.card_sup_of_le_normalizer hCN hBC,
-        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply]
+        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply]
     have h4 : 1 ≤ (Nat.card C).factorization 2 := by
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hTsyl.isPGroup
       have hk0 : k ≠ 0 := fun h0 => hT1 (eq_bot_of_card_eq T (by rw [hk, h0, pow_zero]))

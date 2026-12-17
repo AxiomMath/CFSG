@@ -4,6 +4,11 @@ public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialOddComplement
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialCore
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialSetup
 public import CFSG.CharacterTheory.Semidihedral.Principal.ConfinedInvertedOddSubgroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -19,7 +24,7 @@ variable {t s d : G} {J B W : Subgroup G} (h : LocalData t s d J B W)
 include h
 
 theorem commute_B_of_mem_sup {x y : G} (hx : x ∈ J ⊔ B) (hy : y ∈ B) : x * y = y * x := by
-  obtain ⟨j, hj, b, hb, rfl⟩ := exists_mul_of_mem_sup h.JB_comm hx
+  obtain ⟨j, hj, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.JB_comm hx
   rw [mul_assoc, h.B_comm b hb y hy, ← mul_assoc, h.JB_comm j hj y hy, mul_assoc]
 
 theorem eq_t_of_centralizes_B (hB : B ≠ ⊥) {u : G} (huC : u ∈ centralizer ({t} : Set G))
@@ -37,7 +42,7 @@ theorem eq_t_of_centralizes_B (hB : B ≠ ⊥) {u : G} (huC : u ∈ centralizer 
       rw [this]
       exact J.inv_mem (J.mul_mem hx hx)
     rw [h.JB_disj, mem_bot] at hyy
-    have hy1 : y = 1 := eq_one_of_mul_self_eq_one_of_odd (h.B_odd y hy) hyy
+    have hy1 : y = 1 := eq_one_of_odd_of_mul_self (h.B_odd y hy) hyy
     rw [hy1, mul_one] at hc
     rw [hy1, mul_one, mul_one] at h1
     rcases h.J_inv x hx h1 with hx1 | hxt
@@ -59,7 +64,7 @@ theorem eq_t_of_centralizes_B (hB : B ≠ ⊥) {u : G} (huC : u ∈ centralizer 
         _ = b⁻¹ := by rw [hxb]; group
     have hcomm : u * b * u⁻¹ = b := by rw [huB b hb]; group
     rw [hcomm] at hinv
-    exact eq_one_of_mul_self_eq_one_of_odd (h.B_odd b hb)
+    exact eq_one_of_odd_of_mul_self (h.B_odd b hb)
       (by calc b * b = b⁻¹ * b := by rw [← hinv]
             _ = 1 := inv_mul_cancel b)
 
@@ -107,8 +112,8 @@ theorem conj_eq_of_mem_sup
 
 theorem commutator_mem_J {a b : G} (ha : a ∈ J ⊔ B) (hb : b ∈ J ⊔ B) :
     a * b * a⁻¹ * b⁻¹ ∈ J := by
-  obtain ⟨j₁, hj₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup h.JB_comm ha
-  obtain ⟨j₂, hj₂, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup h.JB_comm hb
+  obtain ⟨j₁, hj₁, b₁, hb₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.JB_comm ha
+  obtain ⟨j₂, hj₂, b₂, hb₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.JB_comm hb
   have e1 : b₁ * j₂ = j₂ * b₁ := (h.JB_comm j₂ hj₂ b₁ hb₁).symm
   have e2 : b₁ * b₂ = b₂ * b₁ := h.B_comm b₁ hb₁ b₂ hb₂
   have e5 : b₂ * j₁⁻¹ = j₁⁻¹ * b₂ := (h.JB_comm _ (J.inv_mem hj₁) b₂ hb₂).symm
@@ -164,7 +169,7 @@ theorem exists_normal_complement_sylow [Finite G]
     by_contra hne
     have hne' : (Q ⊓ centralizer ({t} : Set G) : Subgroup G) ≠ Q := fun heq =>
       hne (heq ▸ inf_le_right)
-    obtain ⟨y, hyQ, hyN, hyQ'⟩ := exists_mem_normalizer_not_mem_of_isPGroup hQp inf_le_left hne'
+    obtain ⟨y, hyQ, hyN, hyQ'⟩ := Walter.Huppert.exists_mem_normalizer_not_mem hQp inf_le_left hne'
     exact hyQ' ⟨hyQ, hNQ' hyN⟩
   have hQJB : Q ≤ J ⊔ B := fun x hx => h.odd_mem x (hQC hx) (hoddR x (hQR hx))
   have hmemQ : ∀ y : Q₀, ((y : R) : G) ∈ Q := fun y => ⟨(y : R), y.2, rfl⟩
@@ -231,7 +236,7 @@ theorem exists_normal_complement_sylow [Finite G]
     intro a
     induction a using QuotientGroup.induction_on with
     | H y =>
-    obtain ⟨j, hj, b, hb, hjb⟩ := exists_mul_of_mem_sup h.JB_comm (hQJB (hmemQ y))
+    obtain ⟨j, hj, b, hb, hjb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.JB_comm (hQJB (hmemQ y))
     have hyp : IsPGroup ℓ (zpowers ((y : R) : G)) := by
       obtain ⟨n, hn⟩ := Q₀.isPGroup y
       refine IsPGroup.of_card_dvd_pow (n := n) ?_

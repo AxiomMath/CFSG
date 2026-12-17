@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalCarmic
 public import CFSG.Blueprint.Catalog
 import CFSG.Open.StatedZModTwo
 import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27L34GL
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -49,9 +50,6 @@ theorem l42Gen_mul_sq (k l : CarmichaelIndex 8) (hkl : k ≠ l) : (l42Gen k * l4
   Units.ext (by
     simp only [l42Gen, l42Unit, Units.val_pow_eq_pow_val, Units.val_mul, Units.val_one]
     exact l42Mat_mul_sq _ _ (carmichaelIndexToFin6_injective.ne hkl))
-
-theorem card_GL_four_two : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 :=
-  CFSG.OddStandard.Seitz77.card_GL_four_two
 
 noncomputable def alternatingEightEquivGLFourTwo :
     alternatingGroup (Fin 8) ≃* GL (Fin 4) (ZMod 2) := by
@@ -124,3 +122,64 @@ theorem nonempty_mulEquiv_statedProj_of_alternating_eight {A : Type} [Group A]
     (statedProjStatedSLEquivOfCardTwo (K := ZMod 2) (by simp) 4).symm⟩
 
 end CFSG.GH74.Exceptional
+
+end
+
+namespace CFSG.CGT.T75I
+open Matrix
+open CFSG.GH74.Exceptional
+open CFSG.ComponentClassification.PresentationLocal
+open Equiv
+open Equiv.Perm
+open scoped Matrix
+
+public theorem exists_iso_alt8_carm :
+    ∃ φ : ↥(alternatingGroup (Fin 8)) ≃* GL (Fin 4) (ZMod 2),
+      ∀ k : CarmichaelIndex 8, φ (carmichaelCycle k) = l42Gen k := by
+  classical
+  obtain ⟨φ, hφx⟩ := exists_hom_carmichaelCycle (n := 8) (by norm_num) l42Gen l42Gen_pow_three
+    l42Gen_mul_sq
+  have hinj : Function.Injective φ := by
+    have : IsSimpleGroup (alternatingGroup (Fin 8)) :=
+      alternatingGroup.isSimpleGroup (by simp)
+    rcases (MonoidHom.normal_ker φ).eq_bot_or_eq_top with h | h
+    · exact (MonoidHom.ker_eq_bot_iff φ).mp h
+    · exfalso
+      let k₀ : CarmichaelIndex 8 := ⟨2, by decide⟩
+      have hk : carmichaelCycle k₀ ∈ φ.ker := h ▸ Subgroup.mem_top _
+      rw [MonoidHom.mem_ker, hφx] at hk
+      have : l42Mat 0 = 1 := by
+        have := congrArg Units.val hk
+        simpa [l42Gen, l42Unit, carmichaelIndexToFin6, k₀] using this
+      exact absurd this (by decide)
+  have hcard : Nat.card (alternatingGroup (Fin 8)) = Nat.card (GL (Fin 4) (ZMod 2)) := by
+    rw [card_GL_four_two, nat_card_alternatingGroup, Nat.card_fin]
+    decide
+  exact ⟨MulEquiv.ofBijective φ (Function.Injective.bijective_of_nat_card_le hinj hcard.ge), hφx⟩
+
+end CFSG.CGT.T75I
+
+namespace CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194
+open CFSG
+open CFSG.Open
+
+public theorem statedPSL_four_two_of_eight {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 8)) :
+    StatedClassicalModel X .PSL 4 2 1 := by
+  refine ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩, ZMod 2, inferInstance,
+    inferInstance, by rw [Nat.card_zmod, pow_one], ?_⟩
+  exact CFSG.GH74.Exceptional.nonempty_mulEquiv_statedProj_of_alternating_eight e
+
+end CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194
+
+namespace CFSG.Quasithin.He4
+open CFSG.Assembly.LowTwoRank
+
+public theorem nonempty_mulEquiv_alt8 {X : Type} [Group X] (h : StatedClassicalModel X .PSL 4 2 1) :
+    Nonempty (X ≃* alternatingGroup (Fin 8)) := by
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
+  have hK2 : Nat.card K = 2 := by simpa using hK
+  exact ⟨((e.trans (CFSG.GH74.Exceptional.statedProjStatedSLEquivOfCardTwo hK2 4)).trans
+    (CFSG.GH74.Exceptional.glEquivZModTwoOfCardTwo hK2 4)).trans
+    CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo.symm⟩
+
+end CFSG.Quasithin.He4

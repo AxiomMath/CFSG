@@ -46,7 +46,7 @@ theorem sym1119Item111_holds (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item1
     TheoremO.zpowers_eq_of_mem_of_ne_one hcw3 hemem he1
   set M := L.map (MulAut.conj w).toMonoidHom with hMdef
   have hM : M ∈ thetaComponentsAt 3 e := by
-    rw [TheoremO.thetaComponentsAt_eq_of_zpowers_eq hzp]
+    rw [Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq hzp]
     exact map_mem_thetaComponentsAt (MulAut.conj w) h.mem_thetaComponentsAt
   have hstdE := hS.change_a h45 hdL hA heA hecd hYe hKYe
   have hdYe : d ∈ Ye := hKYe (hstdE.d_mem_sec11K hdL)
@@ -81,7 +81,7 @@ theorem sym1119Item111_holds (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item1
         rwa [e1] at h2
     have hdθ := mem_theta_of_mem_thetaQuotCentralizer hZM hdM hdC
     have hd3' : d ^ 3 = 1 := hA3 d hdA
-    have hd1 := eq_one_of_mem_theta_of_pow_eq_one hdθ (k := 1)
+    have hd1 := eq_one_of_mem_theta_of_pow_eq_one hdθ (e := 1)
       (Subtype.ext (by simpa using hd3'))
     have hd1' : d = 1 := congrArg Subtype.val hd1
     rw [hd1', orderOf_one] at hd3

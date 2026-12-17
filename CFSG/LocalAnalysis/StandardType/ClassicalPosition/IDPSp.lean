@@ -254,7 +254,7 @@ private theorem idSp_center_eq_bot (n : ℕ) (F : Type) [Field F] [CharP F 2] :
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · refine (Subgroup.eq_bot_iff_forall _).mpr fun x _ => ?_
     exact Subsingleton.elim x 1
-  · exact CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two hn
+  · exact Timmesfeld.Transvection.center_statedSp_eq_bot hn
 
 private theorem idSp_mem_rootGroup_x_pos (F : Type) [Field F] {z : ↥(CFSG.Open.StatedSp 1 F)} :
     z ∈ Symplectic.rootGroup 1 F (Pi.single (0 : Fin 1) 1) ↔

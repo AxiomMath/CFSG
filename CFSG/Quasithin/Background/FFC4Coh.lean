@@ -249,8 +249,8 @@ theorem good_of_beta
   obtain ⟨D⟩ := exists_cohData le_rfl hnat
   obtain ⟨π', hπ'⟩ := BinaryNaturalSL.exists_zmod hnat
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := hnat
-  have hinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful _) hπ
-  have hinj' : Function.Injective π' := injective_of_faithful_sec (FFModel.nat_faithful _) hπ'
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
+  have hinj' : Function.Injective π' := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ'
   have hCinv : ∀ g : ↥H, ∀ c ∈ fixV H, (g : MulAut W) c ∈ fixV H := fun g c hc => by
     rw [hc g g.2]; exact hc
   refine ⟨Or.inr (Or.inr ⟨1, K, hK, hf, le_rfl, odd_one, hc,
@@ -261,7 +261,7 @@ theorem good_of_beta
   · rintro ⟨A, B, hCA, hCB, hAi, hBi, -, hAB⟩
     have key : ∀ X : Subgroup W, fixV H < X → XMod.IsInv ↥H X → X ⊓ commV H ≠ ⊥ := by
       intro X hCX hXi hX
-      obtain ⟨a, haX, haC⟩ := IsConcreteLE.exists_of_lt hCX
+      obtain ⟨a, haX, haC⟩ := exists_mem_notMem_of_lt hCX
       have hmove : ∃ h ∈ H, h a ≠ a := by
         by_contra hcon
         push Not at hcon
@@ -302,3 +302,20 @@ end Beta
 end FFC
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Quasithin.FFC
+
+public theorem c23a_sl3_eq_of_smul {A B : SL3F2}
+    (h : ∀ x : Fin 3 → ZMod 2, A • x = B • x) : A = B := by
+  apply Subtype.ext
+  funext i j
+  have h1 := congrFun (h (Pi.single j 1)) i
+  simp only [Matrix.SpecialLinearGroup.smul_def, Matrix.smul_eq_mulVec,
+    Matrix.mulVec_single_one, Matrix.col_apply] at h1
+  exact h1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

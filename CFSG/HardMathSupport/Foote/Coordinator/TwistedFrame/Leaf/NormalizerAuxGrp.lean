@@ -2,41 +2,21 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.OuterSL
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.NormalizerAux
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer solvable_of_equiv solvable_of_centerQuotient)
-open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame (commutatorElement_mul_eq isQuasisimple_SL)
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame (isQuasisimple_SL)
 open Subgroup
 open scoped MatrixGroups commutatorElement
 
 section Central
 
 variable {G : Type*} [Group G]
-
-theorem mem_center_of_commutator_mem_central [Group.IsPerfect G] {Z₀ : Subgroup G}
-    (hZ : Z₀ ≤ center G) {g : G} (h : ∀ x : G, ⁅g, x⁆ ∈ Z₀) : g ∈ center G := by
-  have hconj : ∀ a : G, MulAut.conj g a = a * ⁅g, a⁆ := by
-    intro a
-    have hc : a * ⁅g, a⁆ = ⁅g, a⁆ * a := (mem_center_iff.1 (hZ (h a)) a)
-    rw [hc, MulAut.conj_apply, commutatorElement_def]
-    group
-  have hfix : ⁅(⊤ : Subgroup G), ⊤⁆ ≤ (MulAut.conj g : G →* G).eqLocus (MonoidHom.id _) := by
-    rw [commutator_le]
-    intro a _ b _
-    show MulAut.conj g ⁅a, b⁆ = ⁅a, b⁆
-    rw [map_commutatorElement, hconj a, hconj b]
-    exact commutatorElement_mul_eq ((mem_center_iff.1 (hZ (h a)) b).symm)
-      ((mem_center_iff.1 (hZ (h b)) a).symm) ((mem_center_iff.1 (hZ (h a)) _).symm)
-  rw [← _root_.commutator_def, Group.IsPerfect.commutator_eq_top] at hfix
-  rw [mem_center_iff]
-  intro x
-  have hx : MulAut.conj g x = x := hfix (mem_top x)
-  rw [MulAut.conj_apply] at hx
-  calc x * g = g * x * g⁻¹ * g := by rw [hx]
-    _ = g * x := by group
 
 theorem center_quotient_eq_map [Group.IsPerfect G] {Z₀ : Subgroup G} [Z₀.Normal]
     (hZ : Z₀ ≤ center G) :

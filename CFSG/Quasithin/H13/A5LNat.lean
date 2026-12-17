@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.H13.A5Facts1321
 public import CFSG.Quasithin.Background.G64Realize
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -216,15 +218,11 @@ theorem card_uniGL5 : Nat.card (uniGL 5) = 2 ^ 10 := by
       right_inv := fun p => ext5_mk5 p }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card, Fintype.card_fin]
 
-theorem card_GL5 : Nat.card (GL (Fin 5) (ZMod 2)) = 9999360 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_five]
-  norm_num
-
 theorem uniGL5_isPGroup : IsPGroup 2 (uniGL 5) := IsPGroup.of_card card_uniGL5
 
 theorem uniGL5_index : ¬ 2 ∣ (uniGL 5).index := by
   have h := (uniGL 5).card_mul_index
-  rw [card_uniGL5, card_GL5] at h
+  rw [card_uniGL5, natCard_GL_five] at h
   have : (uniGL 5).index = 9765 := by omega
   rw [this]
   decide
@@ -289,15 +287,11 @@ theorem card_uniGL4 : Nat.card (uniGL 4) = 2 ^ 6 := by
       right_inv := fun p => ext4_mk4 p }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card, Fintype.card_fin]
 
-theorem card_GL4 : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_four]
-  norm_num
-
 theorem uniGL4_isPGroup : IsPGroup 2 (uniGL 4) := IsPGroup.of_card card_uniGL4
 
 theorem uniGL4_index : ¬ 2 ∣ (uniGL 4).index := by
   have h := (uniGL 4).card_mul_index
-  rw [card_uniGL4, card_GL4] at h
+  rw [card_uniGL4, card_GL_four_two] at h
   have : (uniGL 4).index = 315 := by omega
   rw [this]
   decide
@@ -324,18 +318,13 @@ section Fact
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-omit [Finite V] in
-theorem mem_fixV_zpowers_iff {c : MulAut V} {w : V} :
-    w ∈ fixV (Subgroup.zpowers c) ↔ c w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem factLNatRow1321 : FactLNatRow1321 := by
   intro V _ _ hV G L v hB4 hc h9
   obtain ⟨-, n, hn, hnat, -⟩ := h9
   have hL : L = ⊤ := G64.BinaryNaturalSL.eq_top hnat
   have hcardV : Nat.card V = 2 ^ n := G64.BinaryNaturalSL.card_eq hnat
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := V) (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := V) (p := 2)
     (fun a b => mul_comm a b) hV hcardV
   set Φ := CFSG.SectionRank.Ccomm.elemAutEquivGL e with hΦ
   obtain ⟨S, hS, hSv⟩ := hc.sylow
@@ -375,9 +364,9 @@ theorem factLNatRow1321 : FactLNatRow1321 := by
     · obtain ⟨w, hw⟩ := w
       show ((Φ v : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
         Multiplicative.toAdd (e w) = Multiplicative.toAdd (e w)
-      rw [hΦ, CFSG.SectionRank.Ccomm.elemAutEquivGL_mulVec, mem_fixV_zpowers_iff.mp hw]
+      rw [hΦ, CFSG.SectionRank.Ccomm.elemAutEquivGL_mulVec, Vol2.Ch10.SecB.KL7.mem_fixV_zp.mp hw]
     · obtain ⟨x, hx⟩ := x
-      rw [mem_fixV_zpowers_iff]
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       apply e.injective
       apply Multiplicative.toAdd.injective
       rw [← CFSG.SectionRank.Ccomm.elemAutEquivGL_mulVec, ← hΦ, MulEquiv.apply_symm_apply]

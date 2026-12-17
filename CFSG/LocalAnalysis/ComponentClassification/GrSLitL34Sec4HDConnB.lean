@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HDConn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -46,7 +52,7 @@ theorem exists_connected (h64 : HeldSylowElementarySixtyFour) (hOut : HeldOuterI
     exact ⟨A', hA'R, hA', hAF.trans hc⟩
   by_cases hFU : F ≤ T ⊓ normalizer (K : Set X)
   · exact h.exists_connected_of_le e₁ e₂ hOut hζR hζ2 hζc hFU hF hF8
-  obtain ⟨x, hxF, hxU⟩ := IsConcreteLE.not_le_iff_exists.mp hFU
+  obtain ⟨x, hxF, hxU⟩ := not_le_iff_exists_mem_notMem.mp hFU
   have hxT : x ∈ T := hFT hxF
   have hxN : x ∉ normalizer (K : Set X) := fun hx => hxU (mem_inf.mpr ⟨hxT, hx⟩)
   have hxx : x * x = 1 := hF.2 x hxF
@@ -54,10 +60,10 @@ theorem exists_connected (h64 : HeldSylowElementarySixtyFour) (hOut : HeldOuterI
   have hswap := h.swap hxT hxN
   have hidx : ∀ f ∈ F, f ∉ normalizer (K : Set X) → x⁻¹ * f ∈ normalizer (K : Set X) := by
     intro f hf hfN
-    rw [mem_normalizer_iff_conjugate_eq, ← conjugate_conjugate, hxi, hswap.1]
+    rw [GH74.GLS.Stage2.Final.Thm6.SL2Bound.bar_mem_normalizer_iff_conjugate_eq, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hxi, hswap.1]
     exact (h.swap (hFT hf) hfN).2
   have hF₀4 : 4 ≤ Nat.card ↥(F ⊓ normalizer (K : Set X)) := by
-    have := card_le_two_mul_card_inf_of_mul hxF hidx
+    have := swap_card_le_two_mul_inf hxF hidx
     omega
   have hF₀ : Nat.card ↥(F ⊓ normalizer (K : Set X)) = 4 := by
     have hdvd : Nat.card ↥(F ⊓ normalizer (K : Set X)) ∣ 8 := hF8 ▸ card_dvd_of_le inf_le_left
@@ -101,7 +107,7 @@ theorem exists_connected (h64 : HeldSylowElementarySixtyFour) (hOut : HeldOuterI
     have hxr : ∀ r ∈ T ⊓ K, x * r * x⁻¹ ∈ T ⊓ conjugate K a := by
       intro r hr
       refine mem_inf.mpr ⟨mul_mem (mul_mem hxT (mem_inf.mp hr).1) (inv_mem hxT), ?_⟩
-      rw [← hswap.1, mem_conjugate_iff, show x * (x * r * x⁻¹) * x⁻¹ = (x * x) * r * (x⁻¹ * x⁻¹)
+      rw [← hswap.1, SolAltLit.mem_conjugate_iff_conj, show x * (x * r * x⁻¹) * x⁻¹ = (x * x) * r * (x⁻¹ * x⁻¹)
         by group, hxx, ← mul_inv_rev, hxx, inv_one, one_mul, mul_one]
       exact (mem_inf.mp hr).2
     let δ : ↥Fy →* X :=
@@ -139,10 +145,10 @@ theorem exists_connected (h64 : HeldSylowElementarySixtyFour) (hOut : HeldOuterI
     have hBR : δ.range ≤ T ⊓ K ⊔ T ⊓ conjugate K a := by
       rintro _ ⟨r, rfl⟩
       rw [hδ]
-      exact mul_mem (mem_sup_left (hFyK r.2)) (mem_sup_right (hxr r (hFyK r.2)))
+      exact mul_mem (Subgroup.mem_sup_left (hFyK r.2)) (Subgroup.mem_sup_right (hxr r (hFyK r.2)))
     have hcomm₀ : ∀ f ∈ F ⊓ normalizer (K : Set X), ∀ r ∈ Fy, f * r = r * f := by
       rw [← hF₀eq]
-      refine commute_sup_left (commute_zpowers_left fun r hr => ?_) (fun u hu r hr =>
+      refine sup_mul_comm (commute_zpowers_left fun r hr => ?_) (fun u hu r hr =>
         (hcz r (hFyK hr |> mem_inf.mp |>.1) u hu).symm)
       exact (mem_centralizer_singleton_iff.mp (hFyC hr)).symm
     have hxδ : ∀ r : ↥Fy, x * δ r = δ r * x := by
@@ -197,7 +203,7 @@ theorem exists_connected (h64 : HeldSylowElementarySixtyFour) (hOut : HeldOuterI
         (zpowers_le.mpr (mem_inf.mpr ⟨hζT, hζN⟩))
     have hF'8 : 8 ≤ Nat.card ↥(F ⊓ normalizer (K : Set X) ⊔ zpowers ζ) := by
       refine eight_le_card_of_not_mem (H := F ⊓ normalizer (K : Set X)) ?_
-        (mem_sup_right (mem_zpowers ζ)) (fun h' => hζF (mem_inf.mp h').1)
+        (Subgroup.mem_sup_right (mem_zpowers ζ)) (fun h' => hζF (mem_inf.mp h').1)
       rw [inf_of_le_right le_sup_left, hF₀]
     obtain ⟨F'', hF''F', hF''8⟩ := exists_le_card_eight hF'e.isPGroup hF'8
     obtain ⟨A', hA'R, hA', hc⟩ := h.exists_connected_of_le e₁ e₂ hOut hζR hζ2 hζc
@@ -227,9 +233,9 @@ theorem isThreeConnected (h64 : HeldSylowElementarySixtyFour) (hOut : HeldOuterI
   have hER : E₁ ⊔ E₂ ≤ T ⊓ K ⊔ T ⊓ conjugate K a :=
     sup_le (hE₁R.trans le_sup_left) (hE₂R.trans le_sup_right)
   have hRN : T ⊓ K ⊔ T ⊓ conjugate K a ≤ normalizer ((E₁ ⊔ E₂ : Subgroup X) : Set X) := by
-    refine sup_le (fun r hr => mem_normalizer_sup (hR₁N hr) (mem_normalizer_of_commute
-      fun v hv => h.commute_left_right hr (hE₂R hv))) (fun r hr => mem_normalizer_sup
-      (mem_normalizer_of_commute fun v hv => (h.commute_left_right (hE₁R hv) hr).symm)
+    refine sup_le (fun r hr => mem_normalizer_sup' (hR₁N hr) (normalizer_of_commute
+      fun v hv => h.commute_left_right hr (hE₂R hv))) (fun r hr => mem_normalizer_sup'
+      (normalizer_of_commute fun v hv => (h.commute_left_right (hE₁R hv) hr).symm)
       (hR₂N hr))
   have hR2 : IsPGroup 2 ↥(T ⊓ K ⊔ T ⊓ conjugate K a) := h.isPGroup.to_le hRT
   intro A B hAT hBT hA hB

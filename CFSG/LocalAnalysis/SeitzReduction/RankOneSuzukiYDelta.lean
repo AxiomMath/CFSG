@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiYTorus
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiYBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,7 +23,7 @@ theorem map_conj_szA₁_sup_zpowers {y : G} (hy : y ∈ normalizer (szA₁ T₁ 
   rw [Subgroup.map_sup, MonoidHom.map_zpowers]
   congr 1
   · ext b
-    rw [mem_map_conj_inv_iff]
+    rw [mem_conjMap]
     exact (mem_normalizer_iff.mp hy b).symm
   · simp
 
@@ -31,17 +33,17 @@ theorem szA_le_szR (T₁ R₂ : Subgroup G) (t : G) : szA₁ T₁ ⊔ zpowers t 
 theorem map_conj_szA_le_szR {y : G} (hy : y ∈ normalizer (szR T₁ R₂ t : Set G)) :
     (szA₁ T₁ ⊔ zpowers t).map (MulAut.conj y⁻¹).toMonoidHom ≤ szR T₁ R₂ t := by
   intro w hw
-  have hw' := szA_le_szR T₁ R₂ t (mem_map_conj_inv_iff.mp hw)
+  have hw' := szA_le_szR T₁ R₂ t (mem_conjMap.mp hw)
   have h1 := (mem_normalizer_iff''.mp hy _).mp hw'
   simpa [mul_assoc] using h1
 
 theorem szA_mem_gmsRootConjugates (T₁ R₂ : Subgroup G) (t : G) :
     szA₁ T₁ ⊔ zpowers t ∈ gmsRootConjugates (szR T₁ R₂ t) (szA₁ T₁ ⊔ zpowers t) :=
-  ⟨1, by ext x; rw [mem_map_conj_inv_iff, one_mul, inv_one, mul_one], szA_le_szR T₁ R₂ t⟩
+  ⟨1, by ext x; rw [mem_conjMap, one_mul, inv_one, mul_one], szA_le_szR T₁ R₂ t⟩
 
 theorem SzR2.t_mem_normalizer_sup (hS : SzR2 T₁ R₂ t d) :
     t ∈ normalizer ((T₁ ⊔ R₂ : Subgroup G) : Set G) :=
-  mem_normalizer_sup (centralizer_le_normalizer _ (mem_centralizer_iff.mpr hS.t_comm))
+  mem_normalizer_sup' (centralizer_le_normalizer _ (mem_centralizer_iff.mpr hS.t_comm))
     hS.t_mem_normalizer_R₂
 
 namespace SzRCoords2
@@ -74,11 +76,11 @@ theorem mem_szA₁_sup_zpowers_iff (h : SzRCoords2 T₁ R₂ t a u v φ γ c) {x
       refine ⟨mul_mem (hA₁R _ hb') hx, Or.inr ?_⟩
       rw [h.mul _ (hA₁R _ hb') _ hx, (h.ker _ (hA₁R _ hb')).mpr hb', zero_add]
   · rintro ⟨hyR, hy0 | hyx⟩
-    · exact mem_sup_left ((h.ker y hyR).mp hy0)
+    · exact Subgroup.mem_sup_left ((h.ker y hyR).mp hy0)
     · have hb := h.inv_mul_mem_szA₁_of_map_eq hx hyR hyx.symm
       have e : y = x * (x⁻¹ * y) := by group
       rw [e]
-      exact mul_mem (mem_sup_right (mem_zpowers x)) (mem_sup_left hb)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers x)) (Subgroup.mem_sup_left hb)
 
 theorem szA₁_sup_zpowers_eq_of_map_eq (h : SzRCoords2 T₁ R₂ t a u v φ γ c) {x x' : G}
     (hx : x ∈ szR T₁ R₂ t) (hx' : x' ∈ szR T₁ R₂ t) (he : φ x = φ x') :
@@ -89,7 +91,7 @@ theorem szA₁_sup_zpowers_eq_of_map_eq (h : SzRCoords2 T₁ R₂ t a u v φ γ 
 theorem map_eq_of_szA₁_sup_zpowers_eq (h : SzRCoords2 T₁ R₂ t a u v φ γ c) {x x' : G}
     (hx : x ∈ szR T₁ R₂ t) (h0 : φ x' ≠ 0) (he : szA₁ T₁ ⊔ zpowers x = szA₁ T₁ ⊔ zpowers x') :
     φ x' = φ x := by
-  have h1 : x' ∈ szA₁ T₁ ⊔ zpowers x := he ▸ mem_sup_right (mem_zpowers x')
+  have h1 : x' ∈ szA₁ T₁ ⊔ zpowers x := he ▸ Subgroup.mem_sup_right (mem_zpowers x')
   exact ((h.mem_szA₁_sup_zpowers_iff hx).mp h1).2.resolve_left h0
 
 theorem mem_szCand_of_sq_eq_one (h : SzRCoords2 T₁ R₂ t a u v φ γ c) (hγ : γ = 0) {x : G}
@@ -208,7 +210,7 @@ theorem conj_t_not_mem_sup_of_gamma_eq_zero (hS : SzR2 T₁ R₂ t d)
     obtain ⟨y₁, hy₁, y₂, hy₂, hne⟩ := hc.exists_mul_ne ha hK
     have hmem : ∀ p ∈ T₁, k⁻¹ * p * k ∈ R₂ ⊔ zpowers y := fun p hp => by
       rw [heq, hk]
-      simpa [mul_assoc] using mem_sup_left (S := T₁) (T := zpowers t) hp
+      simpa [mul_assoc] using Subgroup.mem_sup_left (S := T₁) (T := zpowers t) hp
     have e := mem_centralizer_iff.mp (hab (hmem y₂ hy₂)) _ (hmem y₁ hy₁)
     apply hne
     calc y₁ * y₂ = k * ((k⁻¹ * y₁ * k) * (k⁻¹ * y₂ * k)) * k⁻¹ := by group
@@ -226,18 +228,18 @@ theorem map_conj_szA_eq_and_mem_szCand (hS : SzR2 T₁ R₂ t d)
   have ht : t ∈ centralizer (T₁ : Set G) := mem_centralizer_iff.mpr hS.t_comm
   have htA₁ : t ∈ centralizer (szA₁ T₁ : Set G) := centralizer_le (szA₁_le T₁) ht
   have hxA : g⁻¹ * t * g ∈ (szA₁ T₁ ⊔ zpowers t).map (MulAut.conj g⁻¹).toMonoidHom :=
-    mem_map_conj_inv_iff.mpr (by simpa [mul_assoc] using mem_sup_right (mem_zpowers t))
+    mem_conjMap.mpr (by simpa [mul_assoc] using Subgroup.mem_sup_right (mem_zpowers t))
   have hx := hg hxA
   obtain ⟨k, hkt, hk⟩ := h.exists_conj_szR_inf_centralizer hS hc ha hK hCt hx
   have hkN := h.mem_normalizer_szA₁_of_conj hS hc ha hK hCt hx hk
   have hZ := SzRootCoords.inf_centralizer_sup_eq ht
   have hAab : ∀ w ∈ szA₁ T₁ ⊔ zpowers t, w * t = t * w := fun w hw => by
     rw [← hZ] at hw
-    exact (mem_centralizer_iff.mp (mem_inf.mp hw).2 t (mem_sup_right (mem_zpowers t))).symm
+    exact (mem_centralizer_iff.mp (mem_inf.mp hw).2 t (Subgroup.mem_sup_right (mem_zpowers t))).symm
   have key : ∀ w ∈ szA₁ T₁ ⊔ zpowers t, k * (g⁻¹ * w * g) * k⁻¹ ∈ szA₁ T₁ ⊔ zpowers t := by
     intro w hw
     have hw' : g⁻¹ * w * g ∈ (szA₁ T₁ ⊔ zpowers t).map (MulAut.conj g⁻¹).toMonoidHom :=
-      mem_map_conj_inv_iff.mpr (by simpa [mul_assoc] using hw)
+      mem_conjMap.mpr (by simpa [mul_assoc] using hw)
     have hwC : g⁻¹ * w * g ∈ centralizer ({g⁻¹ * t * g} : Set G) := by
       rw [mem_centralizer_singleton_iff]
       calc g⁻¹ * w * g * (g⁻¹ * t * g) = g⁻¹ * (w * t) * g := by group
@@ -252,7 +254,7 @@ theorem map_conj_szA_eq_and_mem_szCand (hS : SzR2 T₁ R₂ t d)
     mem_normalizer_of_forall_inv_mul_mul_mem fun w hw => by
       simpa [mul_assoc] using key w hw
   refine ⟨le_antisymm (fun w hw => ?_) (sup_le (fun b hb => ?_) (zpowers_le.mpr hxA)), ?_⟩
-  · have hw' := mem_map_conj_inv_iff.mp hw
+  · have hw' := mem_conjMap.mp hw
     have hkw : k * w * k⁻¹ ∈ szA₁ T₁ ⊔ zpowers t := by
       have h2 := (mem_normalizer_iff''.mp hm _).mp hw'
       simpa [mul_assoc] using h2
@@ -268,8 +270,8 @@ theorem map_conj_szA_eq_and_mem_szCand (hS : SzR2 T₁ R₂ t d)
         _ = k⁻¹ * (b * z) * k := by rw [hbz]
         _ = (k⁻¹ * b * k) * (k⁻¹ * z * k) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hb') (mem_sup_right hz')
-  · refine mem_map_conj_inv_iff.mpr ?_
+    exact mul_mem (Subgroup.mem_sup_left hb') (Subgroup.mem_sup_right hz')
+  · refine mem_conjMap.mpr ?_
     have hkb : k * b * k⁻¹ ∈ szA₁ T₁ := (mem_normalizer_iff.mp hkN b).mp hb
     have h2 := (mem_normalizer_iff.mp hm _).mp
       ((le_sup_left : szA₁ T₁ ≤ szA₁ T₁ ⊔ zpowers t) hkb)
@@ -314,7 +316,7 @@ theorem exists_eq_szA₁_sup_zpowers (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ N
   obtain ⟨hSeq, hmem⟩ := h.map_conj_szA_eq_and_mem_szCand hS hc ha hK hCt hγ hg
   refine ⟨g⁻¹ * t * g, hg ?_, hmem, hSeq⟩
   rw [hSeq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem ncard_gmsRootConjugates (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 2)
     (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a u v φ γ c) (hc : SzRootCoords T₁ a d u v κ)

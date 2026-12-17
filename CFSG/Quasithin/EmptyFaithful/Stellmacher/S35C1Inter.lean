@@ -79,7 +79,7 @@ theorem Vn_inf_Vn_eq_Iv (hS : Sit H M S) {l β δ : Geo H M} (hl : vtype l = tru
   refine le_antisymm ?_ (le_inf (Iv_le_Vn hβ) (Iv_le_Vn hδ))
   intro x hx
   obtain ⟨δ'', hδ'', h2, h3, hall⟩ := Std.nbrs_S3_third hS hl hβ hδ hne
-  have hvβ := Std.vtype_nbr_S3 hl hβ
+  have hvβ := Kleidman.F204.vtype_nbr_false hl hβ
   have hx'' : x ∈ Vn δ'' := by
     obtain ⟨q, hqβ, hqν⟩ := Set.not_subset.mp (Std.Q_not_le hS hvβ (Std.mem_nbrs_symm.mpr hβ))
     have hqX : q ∈ H ⊔ M := stab_le β (pCoreOf_le 2 _ hqβ)
@@ -92,7 +92,7 @@ theorem Vn_inf_Vn_eq_Iv (hS : Sit H M S) {l β δ : Geo H M} (hl : vtype l = tru
       S34.comm_Vn_Qv_le hS.glob hvβ (Subgroup.commutator_mem_commutator ((Vn β).inv_mem hx.1) hqβ)
     have hZ : Zv β ≤ Vn δ'' :=
       (Std.Zv_le_Zv_of_nbr hS hvβ (Std.mem_nbrs_symm.mpr hβ)).trans
-        (Std.Zv_le_Vn (Std.mem_nbrs_symm.mpr hδ''))
+        (S34.Zv_le_Vn_nbr (Std.mem_nbrs_symm.mpr hδ''))
     have e : x = (q * x * q⁻¹) * ⁅x⁻¹, q⁆⁻¹ := by
       rw [commutatorElement_def]; group
     rw [e]
@@ -107,26 +107,26 @@ theorem Vn_inf_Vn_eq_Iv (hS : Sit H M S) {l β δ : Geo H M} (hl : vtype l = tru
 theorem inter_eq (hS : Sit H M S) {β l δ δ' : Geo H M} (hβ : vtype β = false) (hl : l ∈ nbrs β)
     (hlδ : l ∈ nbrs δ) (hδβ : δ ≠ β) (hlδ' : l ∈ nbrs δ') (hδ'β : δ' ≠ β) :
     Vn β ⊓ Vn δ = Vn β ⊓ Vn δ' := by
-  have hlt := Std.vtype_nbr_S5 hβ hl
+  have hlt := S34.cii_vtype_true hβ hl
   rw [Vn_inf_Vn_eq_Iv hS hlt (Std.mem_nbrs_symm.mpr hl) (Std.mem_nbrs_symm.mpr hlδ) hδβ.symm,
     Vn_inf_Vn_eq_Iv hS hlt (Std.mem_nbrs_symm.mpr hl) (Std.mem_nbrs_symm.mpr hlδ') hδ'β.symm]
 
 theorem inter_eq' (hS : Sit H M S) {β l δ δ' : Geo H M} (hβ : vtype β = false) (hl : l ∈ nbrs β)
     (hlδ : l ∈ nbrs δ) (hδβ : δ ≠ β) (hlδ' : l ∈ nbrs δ') (hδδ' : δ ≠ δ') :
     Vn β ⊓ Vn δ = Vn δ ⊓ Vn δ' := by
-  have hlt := Std.vtype_nbr_S5 hβ hl
+  have hlt := S34.cii_vtype_true hβ hl
   rw [Vn_inf_Vn_eq_Iv hS hlt (Std.mem_nbrs_symm.mpr hl) (Std.mem_nbrs_symm.mpr hlδ) hδβ.symm,
     Vn_inf_Vn_eq_Iv hS hlt (Std.mem_nbrs_symm.mpr hlδ) (Std.mem_nbrs_symm.mpr hlδ') hδδ']
 
 omit [Finite G] in
 theorem Zv_le_inter {β l δ : Geo H M} (hl : l ∈ nbrs β) (hlδ : l ∈ nbrs δ) :
     Zv l ≤ Vn β ⊓ Vn δ :=
-  le_inf (Std.Zv_le_Vn hl) (Std.Zv_le_Vn hlδ)
+  le_inf (S34.Zv_le_Vn_nbr hl) (S34.Zv_le_Vn_nbr hlδ)
 
 theorem stab_le_normalizer_inter (hS : Sit H M S) {β l δ : Geo H M} (hβ : vtype β = false)
     (hl : l ∈ nbrs β) (hlδ : l ∈ nbrs δ) (hδβ : δ ≠ β) :
     stab l ≤ Subgroup.normalizer ((Vn β ⊓ Vn δ : Subgroup G) : Set G) := by
-  rw [Vn_inf_Vn_eq_Iv hS (Std.vtype_nbr_S5 hβ hl) (Std.mem_nbrs_symm.mpr hl)
+  rw [Vn_inf_Vn_eq_Iv hS (S34.cii_vtype_true hβ hl) (Std.mem_nbrs_symm.mpr hl)
     (Std.mem_nbrs_symm.mpr hlδ) hδβ.symm]
   exact stab_le_normalizer_Iv l
 

@@ -37,7 +37,7 @@ theorem omega_n_two (h : Setup28 W K S) (hR : Red28 W K S) (h1 : Hyp28One W K S)
     have := OmegaSmall.solvable_plus_two
     have := OmegaSmall.nontrivial_plus_two
     exact not_subsingleton _
-      (OmegaSmall.subsingleton_of_perfect_solvable (InducedAux.commutator_K h) θ hθs)
+      (OmegaSmall.subsingleton_of_perfect_solvable (A5Ind.commutator_K h) θ hθs)
   · obtain ⟨θ, t, hθs, hθW, -⟩ := hmi
     let e := CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.statedOmega_quadMinus_two_mulEquiv_alt5
     refine OmegaAux.false_of_alt_quotient hR h1 (m := 5) le_rfl (e.toMonoidHom.comp θ)
@@ -100,12 +100,6 @@ theorem omega_final (h : Setup28 W K S) (hR : Red28 W K S) {U₁ U₂ : Subgroup
   · exact Or.inr (OmegaFinal.concl_of_model _ h hR sf hE hZ hS2 hblock haS hna hmi)
 
 section Variants
-
-theorem c1_cardS_of_one_le (hL1 : OmegaTwoAutTwoPart) (h : Setup28 W K S) (hR : Red28 W K S)
-    (h1 : Hyp28One W K S) {A : Subgroup X} (hA : Off28 W K S A)
-    (hc : Nat.card ↥(indAut W K A) = 2) {a : X} {U₁ U₂ : Subgroup X} {n : ℕ} (hn : 1 ≤ n)
-    (hΩ : OmegaAny W K a U₁ U₂ n) : Nat.card ↥(indAut W K S) = 2 :=
-  OmegaCard.c1_cardS_aux hL1 h hR h1 hA hc hn hΩ
 
 theorem omega_three_plus (n : ℕ) (hn : 2 ≤ n) : OmegaHeart.Three (StatedQuadPlus (n + 1) (ZMod 2)) := by
   intro t ht hQt

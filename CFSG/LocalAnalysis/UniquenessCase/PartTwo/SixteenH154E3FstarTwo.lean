@@ -6,6 +6,7 @@ public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -139,7 +140,7 @@ public theorem s16h_e3_nilpotent_le_center {Γ : Type} [Group Γ] [Finite Γ]
       Subgroup.mem_map.mpr ⟨n, hn, by simp [MulAut.conj_apply]⟩
     rwa [h] at hmem
   by_contra hNZ
-  obtain ⟨k, hkN, hkZ⟩ := IsConcreteLE.not_le_iff_exists.mp hNZ
+  obtain ⟨k, hkN, hkZ⟩ := not_le_iff_exists_mem_notMem.mp hNZ
   have hkX : k ∈ X := hNX hkN
   have hkc : ∀ a ∈ A ⊔ B, k * a = a * k :=
     fun a ha => (Subgroup.mem_centralizer_iff.mp (hNc hkN) a ha).symm
@@ -248,7 +249,7 @@ public theorem s16h_e3_fstar_eq_of_two_components {Γ : Type} [Group Γ] [Finite
     Fstar X = Z ⊔ (A ⊔ B) := by
   have hB : IsComponentOf B X := by
     rw [hBt]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hA htX
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hA htX
   have hlayer : CFSG.GorensteinWalter.componentLayerOf X = A ⊔ B := by
     refine le_antisymm ?_ (sup_le (le_sSup (s16h_e3_gw_of_open hA))
       (le_sSup (s16h_e3_gw_of_open hB)))
@@ -258,8 +259,8 @@ public theorem s16h_e3_fstar_eq_of_two_components {Γ : Type} [Group Γ] [Finite
     by_cases hLB : L = B
     · rw [hLB]; exact le_sup_right
     have hLopen : IsComponentOf L X := s16h_e3_open_of_gw hL
-    have hcA := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hLopen hA hLA
-    have hcB := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hLopen hB hLB
+    have hcA := s15_semiBot_commute_of_isComponentOf_ne hLopen hA hLA
+    have hcB := s15_semiBot_commute_of_isComponentOf_ne hLopen hB hLB
     have hLcAB : L ≤ Subgroup.centralizer ((A ⊔ B : Subgroup Γ) : Set Γ) :=
       Subgroup.le_centralizer_iff.mpr (sup_le
         (Subgroup.le_centralizer_iff.mp
@@ -346,7 +347,7 @@ private noncomputable def s16h_e3_supProdEquiv {Γ : Type*} [Group Γ] {H K : Su
     Subgroup.coe_mul_of_left_le_normalizer_right H K hHnorm
   let hφ : ↥H × ↥K →* ↥(H ⊔ K) :=
     { toFun := fun q => ⟨(q.1 : Γ) * (q.2 : Γ),
-        (H ⊔ K).mul_mem (mem_sup_left q.1.2) (mem_sup_right q.2.2)⟩
+        (H ⊔ K).mul_mem (Subgroup.mem_sup_left q.1.2) (Subgroup.mem_sup_right q.2.2)⟩
       map_one' := by ext; simp
       map_mul' := by
         intro q r
@@ -422,7 +423,7 @@ theorem s16h_fstar_iso_of_two_components_gen {Γ : Type} [Group Γ] [Finite Γ]
     Nonempty (↥(Fstar X) ≃* Multiplicative (ZMod p) × ↥A × ↥A) := by
   have hB : IsComponentOf B X := by
     rw [hBt]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hA htX
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hA htX
   have heB : ↥B ≃* ↥A := by
     have hABe : ↥A ≃* ↥B := by
       rw [hBt]
@@ -467,7 +468,7 @@ theorem s16h_fstar_iso_of_two_components_gen {Γ : Type} [Group Γ] [Finite Γ]
       exact hz.2
     obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.mp hzmem
     have ha1 : a = 1 := hAc a ha fun a' ha' => by
-      have h := hZc z hz.1 a' (mem_sup_left ha')
+      have h := hZc z hz.1 a' (Subgroup.mem_sup_left ha')
       rw [← hab] at h
       have h2 : (a * b) * a' = a' * (a * b) := h
       exact mul_right_cancel (show (a * a') * b = (a' * a) * b by
@@ -478,7 +479,7 @@ theorem s16h_fstar_iso_of_two_components_gen {Γ : Type} [Group Γ] [Finite Γ]
           _ = (a' * a) * b := by group)
     have hz_eq : z = b := by rw [← hab, ha1, one_mul]
     have hb1 : b = 1 := hBc b hb fun c hc => by
-      have h := hZc z hz.1 c (mem_sup_right hc)
+      have h := hZc z hz.1 c (Subgroup.mem_sup_right hc)
       rw [hz_eq] at h
       exact h
     rw [hz_eq, hb1]

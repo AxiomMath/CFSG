@@ -59,15 +59,13 @@ end Rows
 section Read
 
 
-theorem r121Check_true : Native.r121Check () = true := Certificates.certificate89020
-
 theorem groupCheck_spec :
     (∀ j < 6, Native.prodTab (1 <<< j) = Native.tTabs.getD j #[]) ∧
       Native.prodTab 0 = Native.r121IdTab ∧
       (∀ s < 64, ∀ s' < 64, Native.compose (Native.prodTab s) (Native.prodTab s') =
         Native.prodTab (s ^^^ s')) ∧
       (∀ s < 64, ∀ s' < s, ∃ i < 24, (Native.prodTab s)[i]! ≠ (Native.prodTab s')[i]!) := by
-  have h := r121Check_true
+  have h := Certificates.certificate89020
   simp only [Native.r121Check, Native.groupCheck, Native.genTabCheck, Native.mulTabCheck,
     Native.distinctTabCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     List.any_eq_true, bne_iff_ne, ne_eq] at h
@@ -155,7 +153,7 @@ theorem fixCop_spec {p s : ℕ} (hp : p < 3795) (hs : s < 64)
     (hs0 : s ≠ 0) {y : S24} (hy : RepT (Native.prodTab s) y) (hO : ∀ O ∈ trioFin p, y • O = O)
     (hU : ∀ U, IsSextet U → TrioIn (trioFin p) U → y • U = U) :
     Coplanar (trioFin 0) (trioFin p) := by
-  have h := r121Check_true
+  have h := Certificates.certificate89020
   simp only [Native.r121Check, Bool.and_eq_true] at h
   have h2 := h.2
   simp only [Native.fixCopCheck, List.all_eq_true, List.mem_range] at h2
@@ -320,7 +318,7 @@ theorem IsTrioNormal.fix_sextet {l : Finset (Finset (Fin 24))} {N : Subgroup S24
   have htrans : ∀ U ∈ {U | IsSextet U ∧ TrioIn l U},
       ∃ s ∈ StabTrio l, s • (g⁻¹ • sextFin 0) = U := by
     rintro U ⟨hU, hUl⟩
-    obtain ⟨s, hs, hsl, hsU⟩ := exists_smul_fix_trio_sextet' hl hb.1 hU hb.2 hUl
+    obtain ⟨s, hs, hsl, hsU⟩ := exists_smul_fix_trio_sextet hl hb.1 hU hb.2 hUl
     exact ⟨s, mem_StabTrio.2 ⟨hs, hsl⟩, hsU⟩
   have hodd : ¬ 2 ∣ {U | IsSextet U ∧ TrioIn l U}.ncard := by
     rw [ncard_sextets_of_trio hl]

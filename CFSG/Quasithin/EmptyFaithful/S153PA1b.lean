@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153PA1a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -124,7 +127,7 @@ theorem zp_mem_Eg : zp z y ∈ Eg U Mc y := (mem_Eg_iff A).mpr ⟨A.zp_mem, zp_m
 
 theorem Z_le_Eg : Z ≤ Eg U Mc y := by
   intro x hx
-  rcases (mem_Z_iff A).mp hx with h | h
+  rcases (PA2.memZ A).mp hx with h | h
   · rw [h]; exact one_mem _
   · rw [h]; exact z_mem_Eg A
 
@@ -160,13 +163,13 @@ include A
 theorem U_conj_Fg {u f : G} (hu : u ∈ U) (hf : f ∈ Fg U Mc y) : u * f * u⁻¹ ∈ Fg U Mc y := by
   rw [mem_Fg_iff A] at hf ⊢
   obtain ⟨hfU, hfC⟩ := hf
-  exact ⟨mul_mem (mul_mem hu hfU) (inv_mem hu), conj_mem_centralizer (U_le_normV0 A hu) hfC⟩
+  exact ⟨mul_mem (mul_mem hu hfU) (inv_mem hu), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (U_le_normV0 A hu) hfC⟩
 
 theorem U'_conj_Xg {u x : G} (hu : u ∈ conjSubgroup U y) (hx : x ∈ Xg U Mc y) :
     u * x * u⁻¹ ∈ Xg U Mc y := by
   rw [mem_Xg_iff A] at hx ⊢
   obtain ⟨hxU, hxC⟩ := hx
-  exact ⟨mul_mem (mul_mem hu hxU) (inv_mem hu), conj_mem_centralizer (U'_le_normV0 A hu) hxC⟩
+  exact ⟨mul_mem (mul_mem hu hxU) (inv_mem hu), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (U'_le_normV0 A hu) hxC⟩
 
 theorem K1 {u x : G} (hu : u ∈ U) (hx : x ∈ Xg U Mc y) : ⁅u, x⁆ ∈ Fg U Mc y := by
   rw [mem_Xg_iff A] at hx
@@ -202,7 +205,7 @@ theorem K3 {f x : G} (hf : f ∈ Fg U Mc y) (hx : x ∈ Xg U Mc y) : ⁅f, x⁆ 
     exact mul_mem h1 (inv_mem hxU')
 
 theorem Fg_le_normXg : Fg U Mc y ≤ Subgroup.normalizer (Xg U Mc y : Set G) := by
-  apply le_normalizer_of_conj
+  apply CFSG.le_normalizer_of_conj
   intro f hf x hx
   rw [mem_Fg_iff A] at hf
   rw [mem_Xg_iff A] at hx ⊢
@@ -223,7 +226,7 @@ theorem mem_Ng_iff {r : G} : r ∈ Ng U Mc y ↔ ∃ f ∈ Fg U Mc y, ∃ x ∈ 
     exact ⟨f, hf, x, hx, rfl⟩
 
 theorem U_le_normN : U ≤ Subgroup.normalizer (Ng U Mc y : Set G) := by
-  apply le_normalizer_of_conj
+  apply CFSG.le_normalizer_of_conj
   intro u hu n hn
   obtain ⟨f, hf, x, hx, rfl⟩ := (mem_Ng_iff A).mp hn
   have h1 : u * f * u⁻¹ ∈ Fg U Mc y := U_conj_Fg A hu hf
@@ -235,7 +238,7 @@ theorem U_le_normN : U ≤ Subgroup.normalizer (Ng U Mc y : Set G) := by
     (Subgroup.mem_sup_right hx))
 
 theorem U'_le_normN : conjSubgroup U y ≤ Subgroup.normalizer (Ng U Mc y : Set G) := by
-  apply le_normalizer_of_conj
+  apply CFSG.le_normalizer_of_conj
   intro u hu n hn
   obtain ⟨f, hf, x, hx, rfl⟩ := (mem_Ng_iff A).mp hn
   have h1 : ⁅u, f⁆ ∈ Xg U Mc y := K2 A hu hf
@@ -293,7 +296,7 @@ theorem N_isPGroup : IsPGroup 2 ↥(Ng U Mc y) := by
   have h1 : (a : G) * a ∈ Eg U Mc y := N_sq A _ a.2
   have h2 : (a : G) * a * ((a : G) * a) ∈ Z := A.U_sq _ ((PA1.mem_Eg_iff A).mp h1).1
   have h3 : (a : G) * a * ((a : G) * a) * ((a : G) * a * ((a : G) * a)) = 1 := by
-    rcases (PA1.mem_Z_iff A).mp h2 with h | h
+    rcases (PA2.memZ A).mp h2 with h | h
     · rw [h]; simp
     · rw [h]; exact A.z_sq
   have key : ∀ g : G, g ^ 8 = g * g * (g * g) * (g * g * (g * g)) := fun g => by

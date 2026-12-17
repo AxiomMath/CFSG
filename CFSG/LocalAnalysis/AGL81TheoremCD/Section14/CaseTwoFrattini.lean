@@ -7,6 +7,8 @@ import CFSG.GroupTheory.FrattiniQuotient
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 import CFSG.Quasithin.Background.B682Ambient
 import CFSG.GH74.GLS.C3.Layer3.A8Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,14 +23,6 @@ open CFSG.Open Subgroup
   ∀ (n : ℕ), 9 ≤ n →
   ∀ (Y : Type) [Group Y] [Finite Y] (ρ : Y →* MulAut V) (φ : Y →* alternatingGroup (Fin n)),
     Function.Surjective φ → ¬ ρ.ker ≤ φ.ker
-
-private theorem centralizer_singleton_le_of_mem_zpowers {X : Type*} [Group X] {u v : X}
-    (hv : v ∈ Subgroup.zpowers u) :
-    Subgroup.centralizer ({u} : Set X) ≤ Subgroup.centralizer ({v} : Set X) := by
-  rw [← Subgroup.centralizer_closure ({u} : Set X),
-    ← Subgroup.centralizer_closure ({v} : Set X),
-    ← Subgroup.zpowers_eq_closure u, ← Subgroup.zpowers_eq_closure v]
-  exact Subgroup.centralizer_le (fun x hx => Subgroup.zpowers_le.mpr hv hx)
 
 private theorem exists_rep_of_mem_closure_pair {X : Type*} [Group X]
     {u₁ u₂ u : X} (hu₁ : u₁ ^ 3 = 1) (hu₂ : u₂ ^ 3 = 1) (hu : Commute u₁ u₂)
@@ -86,28 +80,6 @@ private theorem exists_rep_of_mem_closure_pair {X : Type*} [Group X]
     exact ⟨u₁ * u₂, Or.inr (Or.inr (Or.inl rfl)),
       hsq (u₁ * u₂) hc3 huv⟩
 
-private theorem mul_ne_one_and_mul_sq_ne_one {X : Type*} [Group X] {u₁ u₂ : X}
-    (hu₂ : u₂ ^ 3 = 1) (hu₂z : u₂ ∉ Subgroup.zpowers u₁) :
-    u₁ * u₂ ≠ 1 ∧ u₁ * u₂ ^ 2 ≠ 1 := by
-  constructor
-  · intro h
-    apply hu₂z
-    have hu₂eq : u₂ = u₁⁻¹ * (u₁ * u₂) := by group
-    rw [hu₂eq, h, mul_one]
-    exact Subgroup.mem_zpowers_iff.mpr ⟨-1, by simp⟩
-  · intro h
-    apply hu₂z
-    have hb2 : u₂ ^ 2 ∈ Subgroup.zpowers u₁ := by
-      have hb : u₂ ^ 2 = u₁⁻¹ := by
-        have h' : u₁⁻¹ * (u₁ * u₂ ^ 2) = u₁⁻¹ := by rw [h, mul_one]
-        simpa using h'
-      rw [hb]
-      exact Subgroup.mem_zpowers_iff.mpr ⟨-1, by simp⟩
-    have hb : u₂ = (u₂ ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hu₂, one_mul, pow_one]
-    rw [hb]
-    exact Subgroup.pow_mem _ hb2 2
-
 private theorem le_sup_centralizers {X : Type} [Group X] [Finite X] {p : ℕ}
     (hp : p.Prime) (hp3 : p ≠ 3) {P : Subgroup X} (hP : IsPGroup p ↥P)
     {u₁ u₂ : X} (hu₁ : u₁ ^ 3 = 1) (hu₂ : u₂ ^ 3 = 1) (hu : Commute u₁ u₂)
@@ -142,7 +114,7 @@ private theorem le_sup_centralizers {X : Type} [Group X] [Finite X] {p : ℕ}
     refine iSup_le fun u => iSup_le fun hune => ?_
     have hune' : (u : X) ≠ 1 := fun h => hune (Subtype.ext h)
     obtain ⟨v, hv4, hvu⟩ := exists_rep_of_mem_closure_pair hu₁ hu₂ hu hu₁1 hu₂z u.2 hune'
-    refine (inf_le_inf_left P (centralizer_singleton_le_of_mem_zpowers hvu)).trans ?_
+    refine (inf_le_inf_left P (zjr_centralizer_le_of_mem_zpowers hvu)).trans ?_
     rcases hv4 with rfl | rfl | rfl | rfl
     · exact le_trans (le_trans le_sup_left le_sup_left) le_sup_left
     · exact le_trans (le_trans le_sup_right le_sup_left) le_sup_left
@@ -189,13 +161,13 @@ private theorem exists_generators_of_cyclic_four {V : Type*} [Group V]
   · refine (Subgroup.closure_le _).mpr fun x hx => ?_
     obtain ⟨i, rfl⟩ := hx
     fin_cases i
-    · exact _root_.IsConcreteLE.le_iff.mp (le_trans (le_trans le_sup_left le_sup_left) le_sup_left)
+    · exact _root_.IsMemLE.le_iff_mem_imp_mem.mp (le_trans (le_trans le_sup_left le_sup_left) le_sup_left)
         ((hKi 0).symm ▸ Subgroup.mem_zpowers (g 0))
-    · exact _root_.IsConcreteLE.le_iff.mp (le_trans (le_trans le_sup_right le_sup_left) le_sup_left)
+    · exact _root_.IsMemLE.le_iff_mem_imp_mem.mp (le_trans (le_trans le_sup_right le_sup_left) le_sup_left)
         ((hKi 1).symm ▸ Subgroup.mem_zpowers (g 1))
-    · exact _root_.IsConcreteLE.le_iff.mp (le_trans le_sup_right le_sup_left)
+    · exact _root_.IsMemLE.le_iff_mem_imp_mem.mp (le_trans le_sup_right le_sup_left)
         ((hKi 2).symm ▸ Subgroup.mem_zpowers (g 2))
-    · exact _root_.IsConcreteLE.le_iff.mp le_sup_right
+    · exact _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right
         ((hKi 3).symm ▸ Subgroup.mem_zpowers (g 3))
   · refine sup_le (sup_le (sup_le ?_ ?_) ?_) ?_
     · exact (hKi 0).le.trans
@@ -264,7 +236,7 @@ theorem card_frattini_quotient_le_pow_four {X : Type} [Group X] [Finite X] {p : 
   have hu1U : u₁ ∈ U := Subgroup.subset_closure (by simp)
   have hu2U : u₂ ∈ U := Subgroup.subset_closure (by simp)
   have hu2ne : u₂ ≠ 1 := fun h => hu₂z (h ▸ Subgroup.one_mem _)
-  have hne := mul_ne_one_and_mul_sq_ne_one hu₂ hu₂z
+  have hne := mul_ne_one_of_not_mem_zpowers hu₂ hu₂z
   have hC_le : ∀ v : X, C v ≤ P := fun v => inf_le_left
   let π : ↥P →* (↥P ⧸ frattini ↥P) := QuotientGroup.mk' (frattini ↥P)
   have hπsurj : Function.Surjective π := QuotientGroup.mk'_surjective _

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Inst
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -57,8 +59,8 @@ theorem E_le_sup_secB0 {h : Hyp52 X} {y : X} (h61 : h.Lemma61Shape y) :
     exact le_sup_left
   · refine hle.trans ((closure_le _).mpr ?_)
     rintro w (rfl | rfl)
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right hbB0
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right hbB0
 
 theorem Lay_le_centralizer_secB0 (h : Hyp52 X) (y : X) :
     Lay h y ≤ centralizer (h.secB0 y : Set X) :=
@@ -88,7 +90,7 @@ theorem secG0_le_normalizer_Lay (h : Hyp52 X) (y : X) :
         _ = x * c := by group
   have : (pLayer ↥(centralizer (B0 h y : Set X)) 2).Characteristic :=
     CatalogueBPrimeJoin.pLayer_characteristic
-  exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _ hC
+  exact normalizer_le_normalizer_map_characteristic _ _ hC
 
 end Seven
 
@@ -134,7 +136,7 @@ theorem inf_Lay_le_of_reChoice {h : Hyp52 X} {y : X} {S' : Subgroup X}
     S' ⊓ Seven.Lay h y ≤ h.S ⊓ h.secG0 y := by
   set M := normalizer (h.secB0 y : Set X) ⊓ centralizer (Seven.E h y : Set X) with hM
   set N := Seven.Lay h y ⊓ centralizer ({h.a} : Set X) with hN
-  have haE : h.a ∈ Seven.E h y := mem_sup_left (mem_zpowers _)
+  have haE : h.a ∈ Seven.E h y := Subgroup.mem_sup_left (mem_zpowers _)
   have hNM : N ≤ M := by
     intro w hw
     obtain ⟨hwL, hwa⟩ := mem_inf.mp hw
@@ -153,7 +155,7 @@ theorem inf_Lay_le_of_reChoice {h : Hyp52 X} {y : X} {S' : Subgroup X}
     obtain ⟨hmG, hmE⟩ := mem_inf.mp hm
     have hma : m ∈ centralizer ({h.a} : Set X) :=
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp hmE) h.a haE).symm
-    exact Seven.mem_normalizer_inf (Seven.secG0_le_normalizer_Lay h y hmG) (le_normalizer hma)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Seven.secG0_le_normalizer_Lay h y hmG) (le_normalizer hma)
   have hSyl : Seven.IsSylowIn (h.S ⊓ normalizer (h.secB0 y : Set X) ⊓ N) N :=
     Seven.IsSylowIn.inf_of_le_normalizer ⟨le_inf inf_le_right hS0E, hS0syl⟩ hNM hMN
   have heq : S' ⊓ N = h.S ⊓ normalizer (h.secB0 y : Set X) ⊓ N :=

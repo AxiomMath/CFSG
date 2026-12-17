@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GNegCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GNegMat
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -151,7 +154,7 @@ theorem key_lemma {Y P : Matrix (Fin 6) (Fin 6) F} (hF16 : ∀ x : F, x ^ 16 = x
     fixed_no_kernel hF16 hf3 (isometry_pow hY 6) hZ7 (hYP.symm.pow_right 6) hPs ht0 hPt hPz hfz6
   rw [hzdef, Matrix.add_mulVec, Matrix.one_mulVec] at hz0
   have hxx : x + x = 0 := by
-    rw [← two_smul F x, two_eq_zero' (F := F), zero_smul]
+    rw [← two_smul F x, RankThree.GF2n.Smith81.seg_two (K := F), zero_smul]
   calc Y *ᵥ x = Y *ᵥ x + (x + x) := by rw [hxx, add_zero]
     _ = (Y *ᵥ x + x) + x := by abel
     _ = x := by rw [hz0, zero_add]
@@ -165,7 +168,7 @@ theorem matrix_eq_one_of_isometry [Finite F] {B Y : Matrix (Fin 6) (Fin 6) F} (h
     (hU : (B.map (fun x : F => x ^ 4))ᵀ * B = 1) (hB5 : B ^ 5 = 1) (hBns : ¬ ∃ c : F, B = c • 1)
     (hY : ∀ a b : Fin 6 → F, herm (Y *ᵥ a) (Y *ᵥ b) = herm a b) (hY7 : Y ^ 7 = 1)
     (hYB : Commute Y B) : Y = 1 := by
-  obtain ⟨ζ, hζ5, hζ1⟩ := exists_zeta hF
+  obtain ⟨ζ, hζ5, hζ1⟩ := exists_fifth_root_ne_one hF
   have hf3 : ∀ x : F, x ^ 3 + x + 1 ≠ 0 := fun x => root_free_f hF x
   have hkey : ∀ j, j < 5 → ∀ v : Fin 6 → F, Y *ᵥ (Pj B ζ j *ᵥ v) = Pj B ζ j *ᵥ v := by
     intro j hj v

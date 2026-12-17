@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20g
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU3c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22BarImagePreimage
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -22,15 +23,11 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Data
 
-theorem u_le_T (D : Data G) : D.U ≤ D.T :=
-  ((uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).1 |>.trans inf_le_left)
-    |>.trans (uc22p22e_pCoreOf_le_T D)
-
 theorem u_inf_centralizer_T (D : Data G) :
     D.U ⊓ Subgroup.centralizer (D.T : Set G) = D.Z := by
   refine le_antisymm ?_ ?_
   · intro x hx
-    exact CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mpr
+    exact CGT.PushingUp.mem_omegaOneCenterIn_iff.mpr
       ⟨u_le_T D hx.1,
         fun t ht => (Subgroup.mem_centralizer_iff.mp hx.2 t ht),
         (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).2.2 x hx.1⟩
@@ -117,7 +114,7 @@ theorem N_facts (h208 : S20_8 D) (h1930 : H1930 D) :
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hleXN]
       exact le_of_eq hXnorm)
   have hsub : CFSG.Open.IsSubnormal c.L c.N :=
-    CFSG.Quasithin.A3.subnormal_trans (isSubnormal_L_X c h208 h1930) hXN
+    GLTheoremA.I142N.isSubnormal_trans' (isSubnormal_L_X c h208 h1930) hXN
   have hmax : rankThreeIsMaxTwoLocal c.N := by
     have hmem : c.N ∈ calMOf (c.L ⊔ D.T) := by rw [c.hN]; simp
     exact hmem.1
@@ -127,7 +124,7 @@ theorem N_facts (h208 : S20_8 D) (h1930 : H1930 D) :
     D.standing.charTwo c.N (isTwoLocal_N c)⟩
 
 theorem pCoreOf_N_le_T : CFSG.Open.pCoreOf 2 c.N ≤ D.T :=
-  CFSG.Quasithin.E1.pCoreOf_two_le_of_isSylowIn (uc22p22ta_isSylowIn D (T_le_N c))
+  CFSG.Quasithin.E1.pCoreOf_two_le_of_isSylowIn (TwelveShort.isSylowIn_of_le D (T_le_N c))
 
 private theorem V_eq_uCore : c.V = uCore c.N D.T := by
   rw [Ctx23L.V, Data.Z, uCore, conjClosure, conjSetOf]
@@ -174,7 +171,7 @@ theorem inf_Z_ne_bot {X : Subgroup G} (hXV : X ≤ c.V) (hX : X ≠ ⊥)
     calc t * z = (t * z * t⁻¹) * t := by group
       _ = z * t := by rw [hzT t ht]
   have hzZ : z ∈ D.Z :=
-    CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mpr
+    CGT.PushingUp.mem_omegaOneCenterIn_iff.mpr
       ⟨V_le_T_basic c (hXV hzX), hzT', by simpa [pow_two] using hVsq z (hXV hzX)⟩
   refine Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨z, hzX, hzZ⟩, ?_⟩
   intro h
@@ -216,7 +213,7 @@ theorem inf_centralizer_V_le_M (X : Subgroup G) :
   intro y hy
   rw [Set.mem_singleton_iff] at hy
   rw [hy]
-  exact uc22p22v_le_conjClosure c.N D.Z z.2
+  exact InS3.Campbell340.le_conjClosure_self c.N D.Z z.2
 
 theorem exists_irreducible_submodule :
     ∃ A : Subgroup G, A ≤ c.V ∧ A ≠ ⊥ ∧ c.N ≤ Subgroup.normalizer (A : Set G) ∧
@@ -225,7 +222,7 @@ theorem exists_irreducible_submodule :
     CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot D.sylowM.isPGroup
       (ne_bot_of_isSylowOf_two D.maxLocal.1 D.sylowM)
   have hVne : c.V ≠ ⊥ := fun h =>
-    hZ (le_bot_iff.mp (h ▸ uc22p22v_le_conjClosure c.N D.Z))
+    hZ (le_bot_iff.mp (h ▸ InS3.Campbell340.le_conjClosure_self c.N D.Z))
   let S : Set (Subgroup G) :=
     {A | A ≤ c.V ∧ A ≠ ⊥ ∧ c.N ≤ Subgroup.normalizer (A : Set G)}
   have hSne : S.Nonempty :=
@@ -249,7 +246,7 @@ theorem A_eq_conjClosure {A : Subgroup G} (hA : A ≤ c.V) (hAne : A ≠ ⊥)
   have hAle : conjClosure c.N (A ⊓ D.Z) ≤ A :=
     uc22p22v_conjClosure_le hAN inf_le_left
   have hne : conjClosure c.N (A ⊓ D.Z) ≠ ⊥ := fun h =>
-    hinf (le_bot_iff.mp (h ▸ uc22p22v_le_conjClosure c.N (A ⊓ D.Z)))
+    hinf (le_bot_iff.mp (h ▸ InS3.Campbell340.le_conjClosure_self c.N (A ⊓ D.Z)))
   have hNA : c.N ≤ Subgroup.normalizer (conjClosure c.N (A ⊓ D.Z) : Set G) :=
     uc22p22v_le_normalizer_conjClosure c.N (A ⊓ D.Z)
   rcases hmin _ hAle hNA with h | h
@@ -377,7 +374,7 @@ private theorem false_of_borel_not_le_M (h209 : S20_9 D) (h1930 : H1930 D) {B : 
     exact hPmin ⟨hQS.1, hQS.2.1, hQS.2.2, hQB⟩ hQP
   have hHinfLow : Hinf P ∈ calLLow D.T D.M :=
     (((h209 h1930 c.L c.hL.1) (Hinf P)).mpr ⟨P, hP, rfl⟩).1
-  have hHinfPB : Hinf P ≤ B := (uc22p21c_Hinf_le P).trans hPmem.2.2.2
+  have hHinfPB : Hinf P ≤ B := (uc22s209_hinf_le P).trans hPmem.2.2.2
   have hHinfPbot : Hinf P = ⊥ :=
     le_bot_iff.mp
       ((uc22p21c_le_Hinf hHinfPB (uc22p21c_Hinf_perfect P)).trans (le_of_eq hHinfB))
@@ -419,5 +416,19 @@ theorem borel_le_M (h207 : S20_7 D) (h209 : S20_9 D) (hBS : KBorelSolv20_7)
   exact false_of_borel_not_le_M c h209 h1930 hpar hTB hBM hHinfB
 
 end Ctx23L
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem inf_Z_ne_bot_of_normalizer {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
+    {A : Subgroup G} (hAV : A ≤ c.V) (hAne : A ≠ ⊥)
+    (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) : A ⊓ D.Z ≠ ⊥ :=
+  Ctx23L.inf_Z_ne_bot c hAV hAne ((Ctx23L.T_le_N c).trans hAN)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

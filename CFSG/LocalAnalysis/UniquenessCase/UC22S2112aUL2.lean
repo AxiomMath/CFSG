@@ -28,10 +28,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
 import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -185,7 +185,7 @@ theorem uc22s2112u_l2_false {D : Data G} {Ch : Choice2011 G} (h5 : S21_5 D Ch)
   have hBN : c.B0 ≤ normalizer (L : Set G) := h5 hH c₀ L hL
   obtain ⟨-, hBab, -, -, -, -, -, -, -, hBT, -, -⟩ := c.hB0
   have hBo : Odd (Nat.card ↥c.B0) := ch214_odd_card c.hpi
-  obtain ⟨r, hr, hrd, hr3⟩ := uc22p20o_prime_sub_one_ne_three hn3
+  obtain ⟨r, hr, hrd, hr3⟩ := exists_prime_dvd_two_pow_sub_one_ne_three hn3
   have hrB : r ∣ Nat.card ↥c.B0 := by
     have hpi : r ∈ piSet c.B0 := by
       rw [c.hpi]
@@ -202,7 +202,7 @@ theorem uc22s2112u_l2_false {D : Data G} {Ch : Choice2011 G} (h5 : S21_5 D Ch)
     rw [h] at hB3
     exact hB3 IsPGroup.of_bot
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨t, htT, ht⟩ := uc22s2112u_l2_inv hp hp2 hLp (uc22p2214_isSylowOf_inf D.sylowM hL.1)
+  obtain ⟨t, htT, ht⟩ := uc22s2112u_l2_inv hp hp2 hLp (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1)
     D.sylowM.isPGroup hBN hBT hBab hBo hB3
     (fun b _hb h1 => hfaith b _hb
       (uc22s2113_centralizesBar_of_inducedBarInfAutHom_eq_one hL.2.2 (hBN _hb) h1))

@@ -2,16 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1EightFourNum
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.Quasithin.Ch1Four
-
-theorem four_sub_one_eq' (r : ℕ) (hr : 1 ≤ r) : r ^ 4 - 1 = (r ^ 2 - 1) * (r ^ 2 + 1) := by
-  have h4 : 1 ≤ r ^ 4 := Nat.one_le_pow _ _ hr
-  have h2 : 1 ≤ r ^ 2 := Nat.one_le_pow _ _ hr
-  zify [h4, h2]
-  ring
 
 theorem three_dvd_sq_sub_one_of_prime {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r) : 3 ∣ r ^ 2 - 1 := by
   have h3 : ¬ 3 ∣ r := fun h => by
@@ -108,7 +105,7 @@ theorem r2_false_p {r m p c k : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r) (hm : 2 * m 
       rw [hm] at this
       rcases (Nat.Prime.dvd_mul hp).mp this with h | h
       · exact absurd ((Nat.prime_dvd_prime_iff_eq hp hr).mp (hp.dvd_of_dvd_pow h)) hpr
-      · rwa [four_sub_one_eq' r (by omega), sq_sub_one_eq] at h
+      · rwa [four_sub_one_eq' r (by omega), lv_sq_sub_one] at h
     have h4 : p ≤ r ^ 2 + 1 := by
       have hr1 : r ≤ r ^ 2 := by nlinarith
       rcases (Nat.Prime.dvd_mul hp).mp h3 with h | h
@@ -226,7 +223,7 @@ theorem OddL3Shape.facts {m : ℕ} (h : OddL3Shape m) :
       · exact absurd ((Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow h)) hqp
       · exact h
     rcases (Nat.Prime.dvd_mul hq).mp h2 with h | h
-    · rw [sq_sub_one_eq] at h
+    · rw [lv_sq_sub_one] at h
       rcases (Nat.Prime.dvd_mul hq).mp h with h' | h'
       · have := Nat.le_of_dvd (by omega) h'
         omega
@@ -257,7 +254,7 @@ theorem dvd_of_mul_two_pow_eq {m0 y0 k : ℕ} (h : m0 * 2 ^ k = y0) : m0 ∣ y0 
 theorem false_of_mul_two_pow_eq {m0 y0 k q : ℕ} (h : m0 * 2 ^ k = y0) (hm0 : 0 < m0)
     (hq : q.Prime) (hq2 : q ≠ 2) (hqm : q * m0 ∣ y0) : False := by
   rw [← h, mul_comm q] at hqm
-  exact prime_not_dvd_two_pow hq hq2 k (Nat.dvd_of_mul_dvd_mul_left hm0 hqm)
+  exact not_dvd_two_pow hq hq2 k (Nat.dvd_of_mul_dvd_mul_left hm0 hqm)
 
 theorem OddL3Shape.false_of_two {m n : ℕ} (h : OddL3Shape m) (hn : 2 ≤ n)
     (hm : m = 2 ^ n * (4 ^ n - 1)) : False := by

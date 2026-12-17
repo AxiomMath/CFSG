@@ -118,7 +118,7 @@ variable {ρ : Γ →* MulAut V} {T M A : Subgroup Γ} (h : ThreeFiveHyp ρ T M 
 include h
 
 theorem exists_not_mem : ∃ x : Γ, x ∉ M := by
-  obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt h.minpar.lt_P
+  obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt h.minpar.lt_P
   exact ⟨x, hx⟩
 
 theorem A_ne_bot : A ≠ ⊥ := by

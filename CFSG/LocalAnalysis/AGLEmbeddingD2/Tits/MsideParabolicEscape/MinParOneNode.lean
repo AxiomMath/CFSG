@@ -59,7 +59,7 @@ theorem normal_pElementSubgroup_top (S : Type) [Group S] :
       intro e
       apply hT
       rw [eq_bot_iff, ← e]
-      exact le_pElementSubgroup_of_isPGroup le_top h.pgroup
+      exact GN516.Indep.le_pElementSubgroup_two_of_isPGroup le_top h.pgroup
     rcases hS.eq_bot_or_eq_top_of_normal (pElementSubgroup 2 (⊤ : Subgroup S)) with e | e
     · exact hne e
     · rw [e] at hle
@@ -97,7 +97,7 @@ theorem OneNode.map {S S' : Type} [Group S] [Group S'] (e : S ≃* S') {T : Subg
 
 theorem OneNode.of_sylow {S : Type} [Group S] [Finite S] {T₀ T : Subgroup S}
     (h0 : IsSylowTwoOf T₀ ⊤) (hT : IsSylowTwoOf T ⊤) (h : OneNode S T₀) : OneNode S T := by
-  obtain ⟨g, hg⟩ := exists_conj_of_sylowTwo h0 hT
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq h0 hT
   rw [← hg]
   exact h.map (MulAut.conj g)
 

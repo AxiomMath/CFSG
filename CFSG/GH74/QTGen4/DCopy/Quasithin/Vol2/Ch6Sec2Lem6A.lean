@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem6A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem8A
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem isFieldType_one_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : S
     (hm : mQuot V F = 2)
     (hH : ¬ Subgroup.centralizer (F : Set G) ≤ Subgroup.normalizer (V : Set G)) :
     IsFieldType M L V F 1 := by
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   obtain ⟨t, htM, ht, htF⟩ := h.exists_fieldAut_of_fieldType_F4 h331 h432 h615 h6110 hE612 hFV hm hH
   refine ⟨by rw [conjSubgroup_one]; exact hFV, ?_, t, by rw [conjSubgroup_one]; exact htM,
     by rw [conjSubgroup_one]; exact ht, htF⟩
@@ -61,7 +62,7 @@ theorem isFieldType_conj_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
     (hH : ¬ Subgroup.centralizer (F : Set G) ≤
       Subgroup.normalizer (conjSubgroup V g : Set G)) :
     IsFieldType M L V F g := by
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   set F' := conjSubgroup F g⁻¹ with hF'
   have hgV : conjSubgroup (conjSubgroup V g) g⁻¹ = V := conjSubgroup_conj_inv V g
   have hFV' : F' ≤ V := by
@@ -77,7 +78,7 @@ theorem isFieldType_conj_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
     h.exists_fieldAut_of_fieldType_F4 h331 h432 h615 h6110 hE612 hFV' hm' hH'
   refine ⟨hFV, ?_, g⁻¹ * t * g, ?_, ht.conjSubgroup_ch62 g, ?_⟩
   · have h1 := card_eq_two_pow_mul (isPGroup_conjSubgroup hV2 g) hFV
-    rw [hm, card_conjSubgroup, h.natural.card_eq] at h1
+    rw [hm, S153E.card_conjSubgroup153, h.natural.card_eq] at h1
     norm_num at h1
     omega
   · rw [mem_conjSubgroup_iff]
@@ -107,8 +108,8 @@ theorem le_pCoreOf_centralizer_of_fieldType_F4 (h331 : Stmt3_3_1_F4) (h432 : Stm
   rw [hVm] at h2
   have e : conjSubgroup (pCoreOf 2 (Subgroup.centralizer (conjSubgroup F m : Set G))) m⁻¹ =
       pCoreOf 2 (Subgroup.centralizer (F : Set G)) := by
-    rw [conjSubgroup_eq_conjSub_ch62, inv_inv, ← pCoreOf_conjSub,
-      ← CFSG.Quasithin.conjSub_centralizer, conjSubgroup_eq_conjSub_ch62, conjSub_inv_conjSub]
+    rw [S126L26.conjSubgroup_eq, inv_inv, ← pCoreOf_conjSub,
+      ← CFSG.Quasithin.conjSub_centralizer, S126L26.conjSubgroup_eq, conjSub_inv_conjSub]
   rwa [e] at h2
 
 theorem not_le_centralizer_pair626_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : Stmt6_1_5_F4)
@@ -142,7 +143,7 @@ theorem relIndex_two_pair626_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h61
   set A := Y ⊓ Subgroup.normalizer (X : Set G) with hAdef
   set U := X ⊓ Subgroup.normalizer (Y : Set G) with hUdef
   set A₀ := A ⊓ Subgroup.centralizer (X : Set G) with hA₀
-  have hX2 : IsPGroup 2 X := B2F.isPGroup_of_isElemAbelian (h.isElemAbelian_conjSub_V x)
+  have hX2 : IsPGroup 2 X := G92.isPGroup_two_of_elem (h.isElemAbelian_conjSub_V x)
   have hA₀Y : A₀ ≤ Y := inf_le_left.trans inf_le_left
   have hXA₀ : X ≤ Subgroup.centralizer (A₀ : Set G) := fun v hv =>
     Subgroup.mem_centralizer_iff.mpr fun a ha =>

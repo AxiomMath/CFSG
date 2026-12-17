@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BW
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3AB
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3AG
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,21 +13,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G}
   {E Y1 Y2 T T1 T2 V1 V2 F1 F2 : Subgroup G}
-
-omit [Finite G] in
-private lemma sec8t84g_gu_map_cent (c : G ≃* G) (y : G) :
-    (centralizer ({y} : Set G)).map c.toMonoidHom = centralizer ({c y} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ha.map c
-  · intro hx
-    refine ⟨c.symm x, ?_, c.apply_symm_apply x⟩
-    apply c.injective
-    rw [map_mul, map_mul, c.apply_symm_apply]
-    exact hx
 
 theorem sec8t84g_gamma_U (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4)
     (h : Sec8T84GSet G t E Y1 Y2 T T1 T2 V1 V2 F1 F2) {γ : G}
@@ -50,7 +36,7 @@ theorem sec8t84g_gamma_U (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4)
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hWn
   obtain ⟨hc1, hc2⟩ := sec8t84g3a_U_card h.D
   have hUinf := sec8t84g3a_U_inf h.D
-  have hWeq := sec8t84g3a_W_eq h.D
+  have hWeq := sec8t84g4_W_eq h.D
   obtain ⟨hU1E, hU1E0, hU1E1⟩ := sec8t84g3a_U1_inf h.D
   obtain ⟨hU2E, hU2E0, hU2E2⟩ := sec8t84g3a_U2_inf h.D
   have hne := sec8t84g3a_F2_ne_V2 h.D
@@ -73,7 +59,7 @@ theorem sec8t84g_gamma_U (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4)
       rw [← map_pow, ← hO]
       exact Subgroup.mem_map_of_mem c.toMonoidHom hk
     have := sec8t84g3b_cent_W hP hS4 h hy' ⟨k, hk'⟩
-    rwa [Subgroup.map_inf _ _ _ hinj, hW, sec8t84g_gu_map_cent]
+    rwa [Subgroup.map_inf _ _ _ hinj, hW, burnsideJ3b_map_centralizer_singleton]
   have cls : ∀ X : Subgroup G, Nat.card X = 64 →
       (X = ⊥ ∨ X = V1 ⊔ F1 ∨ X = V2 ⊔ F2 ∨ X = E ⊔ (F1 ⊔ F2)) →
       X = V1 ⊔ F1 ∨ X = V2 ⊔ F2 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankOneCenter
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -56,27 +57,6 @@ theorem exists_normal_cyclic_four_subgroup_of_rank_one_two_group (G : Type*)
       ← Nat.card_zpowers (element ^ 2), hcentersquare,
       center_card_eq_two_of_nonabelian_rank_one_two_group G htwogroup hrank hnonabelian]
   · exact (center_lt_zpowers_of_rank_one_two_group G htwogroup hrank element hnoncentral).le
-
-theorem conjugation_kernel_eq_centralizer (G : Type*) [Group G]
-    (normal : Subgroup G) [normal.Normal] :
-    (MulAut.conjNormal : G →* MulAut normal).ker = Subgroup.centralizer (normal : Set G) := by
-  ext element
-  constructor
-  · intro hkernel
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro member hmember
-    have hconjugate := congrArg (fun automorphism : MulAut normal =>
-      (automorphism (⟨member, hmember⟩ : normal) : G)) hkernel
-    change element * member * element⁻¹ = member at hconjugate
-    calc
-      member * element = (element * member * element⁻¹) * element := by rw [hconjugate]
-      _ = element * member := by group
-  · intro hcentral
-    change MulAut.conjNormal element = 1
-    ext member
-    change element * (member : G) * element⁻¹ = (member : G)
-    rw [← Subgroup.mem_centralizer_iff.mp hcentral member member.property]
-    group
 
 theorem centralizer_index_two_of_normal_cyclic_four_subgroup (G : Type*)
     [Group G] [Finite G] (normal : Subgroup G) [normal.Normal] [IsCyclic normal]

@@ -29,7 +29,7 @@ theorem exists_parabolic_of_isAGMember [Finite K] {X T D : Subgroup K} [X.Normal
     rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
     exact le_top
   have hNN0 : N ≤ Subgroup.normalizer ((X ⊓ N : Subgroup K) : Set K) :=
-    F7.le_normalizer_inf hNX Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hNX Subgroup.le_normalizer
   have hcore : pCoreOf 2 (X ⊓ N) ≤ D := by
     have h1 : N ≤ Subgroup.normalizer (pCoreOf 2 (X ⊓ N) : Set K) :=
       hNN0.trans (normalizer_le_normalizer_pCoreOf 2 _)
@@ -44,7 +44,7 @@ theorem exists_parabolic_of_isAGMember [Finite K] {X T D : Subgroup K} [X.Normal
     have hle : pCoreOf 2 P ⊓ N ≤ X ⊓ N :=
       inf_le_inf_right N ((pCoreOf_le 2 P).trans hPX)
     have hnorm : X ⊓ N ≤ Subgroup.normalizer ((pCoreOf 2 P ⊓ N : Subgroup K) : Set K) :=
-      F7.le_normalizer_inf (hN0P.trans hPQ) (inf_le_right.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hN0P.trans hPQ) (inf_le_right.trans Subgroup.le_normalizer)
     exact (le_pCoreOf_of_le_normalizer 2 hle hnorm (hQp.to_le inf_le_left)).trans hcore
   have hDQ : D = pCoreOf 2 P := eq_of_inf_normalizer_le hQp hDP hQN
   have hPN : P ≤ N := by rw [hN, hDQ]; exact hPQ
@@ -77,7 +77,7 @@ theorem exists_parabolic_of_isAGMember [Finite K] {X T D : Subgroup K} [X.Normal
     exact e ▸ ((Subgroup.mem_normalizer_iff.mp hφP _).mp hx)
   obtain ⟨p, hpP, hpT⟩ := F7.isSylowTwoOf_exists_conj_le hTsyl hle (F7.isPGroup_conjSub hTp)
   have heq : conjSub φ T = conjSub p T := conjSub_eq_of_le hpT
-  refine ⟨p, hpP, mem_normalizer_of_conjSub_eq ?_⟩
+  refine ⟨p, hpP, SBc13.mem_normalizer_of_conjSub_eq_self ?_⟩
   rw [conjSub_mul, heq, conjSub_conjSub_inv]
 
 theorem normalizer_le_of_isAGMember [Finite K] {X T D P₀ P₁ : Subgroup K} [X.Normal]

@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Leaves
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Lat2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Lat3
 import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,18 +19,6 @@ section Generic
 
 variable {C P : Type} [Group C] [Group P]
 
-theorem eq_one_of_isPGroup_of_odd {E : Type*} [Group E] (hE : IsPGroup 2 E) {e : E}
-    (h : Odd (orderOf e)) : e = 1 := by
-  obtain ⟨k, hk⟩ := hE e
-  have h1 : orderOf e ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, hj, hj'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  rw [hj'] at h
-  have hj0 : j = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.2 h) (Nat.even_pow.2 ⟨even_two, hne⟩)
-  rw [hj0, pow_zero] at hj'
-  exact orderOf_eq_one_iff.1 hj'
-
 theorem inj_comp_of_isPGroup (ρ : C →* P) (hodd : ∀ k ∈ ρ.ker, Odd (orderOf k)) {E : Type*}
     [Group E] (hE : IsPGroup 2 E) (ι : E →* C) (hι : Function.Injective ι) :
     Function.Injective (ρ.comp ι) := by
@@ -37,7 +28,7 @@ theorem inj_comp_of_isPGroup (ρ : C →* P) (hodd : ∀ k ∈ ρ.ker, Odd (orde
   have h2 : Odd (orderOf e) := by
     have := hodd _ h1
     rwa [orderOf_injective ι hι] at this
-  exact eq_one_of_isPGroup_of_odd hE h2
+  exact eq_one_of_odd_orderOf_of_isPGroup hE h2
 
 theorem exists_lift_pgroup [Finite C] (ρ : C →* P) {R : Subgroup P} (hR : R ≤ ρ.range)
     (hR2 : IsPGroup 2 ↥R) : ∃ E : Subgroup C, IsPGroup 2 ↥E ∧ E.map ρ = R := by
@@ -80,21 +71,6 @@ theorem exists_conj_le_sylow {J : Type} [Group J] [Finite J] (Q : Sylow 2 J) {E 
     Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at h1
   simpa using h1
 
-theorem odd_card_of_odd_orders {H : Type*} [Group H] [Finite H] (h : ∀ x : H, Odd (orderOf x)) :
-    Odd (Nat.card H) := by
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2
-  have := h x
-  rw [hx] at this
-  exact absurd this (by decide)
-
-theorem isPGroup_of_sq_eq_one {G : Type*} [Group G] {E : Subgroup G} (h : ∀ a ∈ E, a * a = 1) :
-    IsPGroup 2 ↥E := fun g => ⟨1, by
-  apply Subtype.ext
-  simpa [pow_two] using h g g.2⟩
-
 end Generic
 
 theorem BarShape.isSolvable {P : Type} [Group P] [Finite P] {zc : P} (hP : BarShape P zc) :
@@ -112,11 +88,6 @@ theorem BarShape.isSolvable {P : Type} [Group P] [Finite P] {zc : P} (hP : BarSh
     Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   exact Group.isSolvable_of_ker_le_range W.subtype (QuotientGroup.mk' W) (by
     rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-
-theorem factorization_two_pow_mul_odd (a m : ℕ) (hm : ¬ 2 ∣ m) (hm0 : m ≠ 0) :
-    (2 ^ a * m).factorization 2 = a := by
-  rw [Nat.factorization_mul (by positivity) hm0]
-  simp [Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm]
 
 theorem two_pow_factorization_cases {n : ℕ} (hn : n = 8 ∨ n = 32 ∨ n = 96 ∨ n = 192) :
     2 ^ n.factorization 2 = 8 ∨ 2 ^ n.factorization 2 = 32 ∨ 2 ^ n.factorization 2 = 64 := by
@@ -142,29 +113,6 @@ theorem two_pow_factorization_cases {n : ℕ} (hn : n = 8 ∨ n = 32 ∨ n = 96 
     right; right
     rw [h]; norm_num
 
-theorem isQuasisimple_of_simple_nonab {J : Type*} [Group J] (hs : IsSimpleGroup J)
-    (hn : ∃ a b : J, a * b ≠ b * a) : CFSG.IsQuasisimple J := by
-  have hc : center J = ⊥ := by
-    rcases (inferInstance : (center J).Normal).eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-  let e : J ⧸ center J ≃* J :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨?_, e.isSimpleGroup, ?_⟩
-  · refine Group.isPerfect_def.mpr ?_
-    rcases (inferInstance : (commutator J).Normal).eq_bot_or_eq_top with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      have hmem : ⁅a, b⁆ ∈ commutator J := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hab hmem
-    · exact h
-  · obtain ⟨a, b, hab⟩ := hn
-    exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
 theorem exists_elemAbelian_four_of_simple {J : Type} [Group J] [Finite J] (hs : IsSimpleGroup J)
     (hn : ∃ a b : J, a * b ≠ b * a) :
     ∃ E : Subgroup J, (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a * a = 1) ∧
@@ -172,7 +120,7 @@ theorem exists_elemAbelian_four_of_simple {J : Type} [Group J] [Finite J] (hs : 
   classical
   by_contra hcon
   push Not at hcon
-  have hQ := isQuasisimple_of_simple_nonab hs hn
+  have hQ := Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hn
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hr : CFSG.pRank 2 J ≤ 1 := by
     apply csSup_le'
@@ -226,7 +174,7 @@ theorem tr_elemAbelian (Q : Sylow 2 J) (hQC : (Q : Subgroup J) ≤ centralizer (
     {E : Subgroup J} (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (h2 : ∀ a ∈ E, a * a = 1) :
     ∃ R : Subgroup P, R ≤ ρ.range ∧ (∀ a ∈ R, ∀ b ∈ R, a * b = b * a) ∧ (∀ a ∈ R, a * a = 1) ∧
       Nat.card ↥R = Nat.card ↥E := by
-  obtain ⟨f, hf, hfN⟩ := tr_exists Q hQC ρ hodd (isPGroup_of_sq_eq_one h2)
+  obtain ⟨f, hf, hfN⟩ := tr_exists Q hQC ρ hodd (isPGroup_of_mul_self h2)
   refine ⟨f.range, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨a, rfl⟩
     exact hfN a
@@ -245,7 +193,7 @@ theorem lift_elemAbelian (ρ : ↥(centralizer ({y} : Set J)) →* P)
     (hc : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a) (h2 : ∀ a ∈ R, a * a = 1) :
     ∃ E : Subgroup J, E ≤ centralizer ({y} : Set J) ∧ (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧
       (∀ a ∈ E, a * a = 1) ∧ Nat.card ↥E = Nat.card ↥R := by
-  obtain ⟨Et, hEt2, hEtR⟩ := exists_lift_pgroup ρ hR (isPGroup_of_sq_eq_one h2)
+  obtain ⟨Et, hEt2, hEtR⟩ := exists_lift_pgroup ρ hR (isPGroup_of_mul_self h2)
   have hinj : Function.Injective (ρ.comp Et.subtype) :=
     inj_comp_of_isPGroup ρ hodd hEt2 Et.subtype Et.subtype_injective
   have hmem : ∀ c : ↥Et, ρ (c : ↥(centralizer ({y} : Set J))) ∈ R := fun c => by
@@ -348,7 +296,7 @@ theorem data_of_core (hs : IsSimpleGroup J) (hn : ∃ a b : J, a * b ≠ b * a)
     rw [this, hQcard]
     exact two_pow_factorization_cases hNcard'
   have hkerodd : Odd (Nat.card ↥ρ.ker) :=
-    odd_card_of_odd_orders fun x => by
+    odd_card_of_forall_odd_orderOf fun x => by
       have := hodd x x.2
       rwa [Subgroup.orderOf_coe] at this
   have hcc : ∃ n m : ℕ, (n = 8 ∨ n = 32 ∨ n = 96 ∨ n = 192) ∧ Odd m ∧

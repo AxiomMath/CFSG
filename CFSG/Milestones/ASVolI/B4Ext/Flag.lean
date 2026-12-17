@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -111,7 +112,7 @@ theorem burnsideB49x_exists_inv_two (P : Subgroup (W ≃ₗ[ZMod 2] W)) (hP : Is
         rw [zero_smul, add_zero] at hst
         exact ⟨(smul_eq_zero.1 hst).resolve_right hw₁0, rfl⟩
       · exfalso
-        have ht1 : t = 1 := CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_one_of_ne_zero ht
+        have ht1 : t = 1 := zmod_two_eq_one ht
         subst ht1
         apply hw₂
         rw [one_smul] at hst

@@ -9,6 +9,11 @@ import CFSG.RankThree.PartOne.KC.UnitaryRegularUnipotentLift
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.Adapters.RankTwoModelTransports
 import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.Data.Matrix.Block
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,22 +31,11 @@ local notation "V₄" => Fin 2 ⊕ Fin 2
 
 variable {K : Type} [Field K]
 
-theorem fromBlocks_diag_mul (a b a' b' : Matrix (Fin 2) (Fin 2) K) :
-    fromBlocks a 0 0 b * fromBlocks a' 0 0 b' = fromBlocks (a * a') 0 0 (b * b') := by
-  rw [fromBlocks_multiply]
-  simp
-
 theorem cubeMat_cube : cubeMat K * cubeMat K * cubeMat K = 1 := by
   have h := cubeMat_sq_add (K := K)
   calc cubeMat K * cubeMat K * cubeMat K =
       (cubeMat K * cubeMat K + cubeMat K + 1) * (cubeMat K - 1) + 1 := by noncomm_ring
     _ = 1 := by rw [h, Matrix.zero_mul, zero_add]
-
-theorem fromBlocks_diag_pow (a b : Matrix (Fin 2) (Fin 2) K) (j : ℕ) :
-    (fromBlocks a 0 0 b) ^ j = fromBlocks (a ^ j) 0 0 (b ^ j) := by
-  induction j with
-  | zero => simp [fromBlocks_one]
-  | succ j ih => rw [pow_succ, ih, fromBlocks_diag_mul, pow_succ, pow_succ]
 
 theorem dec_plane (hK : ∀ s : K, s * s + s + 1 ≠ 0) (h3 : (3 : K) ≠ 0) {D0 B : GL V₄ K}
     (hD0 : (D0 : Matrix V₄ V₄ K) = fromBlocks (cubeMat K) 0 0 1)
@@ -100,7 +94,8 @@ theorem dec_cube (hK : ∀ s : K, s * s + s + 1 ≠ 0) {D0 B : GL V₄ K}
   have hblk2 : (Bm * Bm).toBlocks₁₁ ∈ cubeAlg K ∧ (Bm * Bm).toBlocks₁₂ ∈ cubeAlg K ∧
       (Bm * Bm).toBlocks₂₁ ∈ cubeAlg K ∧ (Bm * Bm).toBlocks₂₂ ∈ cubeAlg K := by
     refine ⟨?_, ?_, ?_, ?_⟩ <;>
-      simp only [toBlocks₁₁_mul, toBlocks₁₂_mul, toBlocks₂₁_mul, toBlocks₂₂_mul] <;>
+      simp only [Matrix.toBlocks₁₁_mul, Matrix.toBlocks₁₂_mul, Matrix.toBlocks₂₁_mul,
+        Matrix.toBlocks₂₂_mul] <;>
       exact Subalgebra.add_mem _ (Subalgebra.mul_mem _ (by assumption) (by assumption))
         (Subalgebra.mul_mem _ (by assumption) (by assumption))
   have hδ3 : detC Bm * detC Bm * detC Bm = 1 := by
@@ -182,15 +177,6 @@ theorem IsCentData.comp_surjective {ι' : Type} [Fintype ι'] [DecidableEq ι']
   obtain ⟨y, rfl⟩ := hf x
   exact ⟨y, hx⟩
 
-theorem mem_center_iff_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    e x ∈ Subgroup.center Y ↔ x ∈ Subgroup.center X := by
-  rw [← map_center_equiv e]
-  constructor
-  · rintro ⟨x', hx', h⟩
-    rwa [e.injective h] at hx'
-  · intro h
-    exact ⟨x, h, rfl⟩
-
 theorem exists_three_mul_sq_eq_one {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) :
     ∃ c : GaloisField p 2, 3 * c ^ 2 = 1 := by
   have hp : p.Prime := Fact.out
@@ -231,8 +217,8 @@ theorem center_projSL_four_eq_bot : Subgroup.center (projSL 4 K) = ⊥ := by
   obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := K) (n := 4)
     (by norm_num) h34
   have hperf := CFSG.LinearGroups.linear_projective_perfect (K := K) (n := 4) (by norm_num) h34
-  exact Item211Lie2Proof.center_eq_bot_of_mulEquiv (Sec4.projSLEquivPSLn 4 K)
-    (CFSG.RankThree.PartOne.KCUnitaryRegular.center_eq_bot_of_isSimpleGroup_of_isPerfect hperf)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv (Sec4.projSLEquivPSLn 4 K)
+    (center_eq_bot_of_simple_perfect hperf)
 
 @[expose] noncomputable def phiPlane (P : GL V₄ K) : SL(2, K) →* GL (Fin 4) K :=
   (reindexV₄ K : GL V₄ K →* GL (Fin 4) K).comp ((MulAut.conj P⁻¹).toMonoidHom.comp iotaPlane)
@@ -363,7 +349,7 @@ theorem data_L4 [Finite K] {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) (hp2 : p % 3 =
     · ext s
       rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MonoidHom.comp_apply, ← MonoidHom.comp_apply,
         ← MonoidHom.mem_ker, hker0]
-      exact mem_center_iff_of_mulEquiv e2.symm s
+      exact mem_center_iff_equiv e2.symm s
     · obtain ⟨j, S, hjS⟩ := hdec0 B hB hB3 hBA
       refine ⟨j, e2 S, ?_⟩
       rw [hjS]

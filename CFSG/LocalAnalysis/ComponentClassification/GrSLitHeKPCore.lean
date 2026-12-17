@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZInvol
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeDQ
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -14,18 +17,10 @@ namespace HeKP
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem mem_conjugate {H : Subgroup X} {g x : X} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
-omit [Finite X] in
 theorem conjugate_eq_self {H : Subgroup X} {g : X} (h : H ≤ centralizer ({g} : Set X)) :
     conjugate H g = H := by
   ext x
-  rw [mem_conjugate]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro hx
     have hc := mem_centralizer_singleton_iff.mp (h hx)
@@ -38,24 +33,12 @@ theorem conjugate_eq_self {H : Subgroup X} {g : X} (h : H ≤ centralizer ({g} :
     exact hx
 
 omit [Finite X] in
-theorem conjugate_conjugate {H : Subgroup X} {a : X} (ha : a * a = 1) :
-    conjugate (conjugate H a) a = H := by
-  have hinv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  ext x
-  rw [mem_conjugate, mem_conjugate]
-  have e : a * (a * x * a⁻¹) * a⁻¹ = x := by
-    rw [hinv]
-    calc a * (a * x * a) * a = (a * a) * x * (a * a) := by group
-      _ = x := by rw [ha, one_mul, mul_one]
-  rw [e]
-
-omit [Finite X] in
 theorem isComponent_conjugate {C J : Subgroup X} (hJ : IsComponent (J.subgroupOf C)) {g : X}
     (hg : g ∈ C) : IsComponent ((conjugate J g).subgroupOf C) := by
   have h := LocalCores.isComponent_map_mulEquiv (MulAut.conj (⟨g, hg⟩ : ↥C)⁻¹) hJ
   convert h using 1
   ext x
-  rw [mem_subgroupOf, mem_conjugate, mem_map]
+  rw [mem_subgroupOf, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, mem_map]
   constructor
   · intro hx
     refine ⟨⟨g, hg⟩ * x * (⟨g, hg⟩ : ↥C)⁻¹, ?_, ?_⟩
@@ -65,45 +48,6 @@ theorem isComponent_conjugate {C J : Subgroup X} (hJ : IsComponent (J.subgroupOf
   · rintro ⟨y, hy, rfl⟩
     rw [mem_subgroupOf] at hy
     simpa [mul_assoc] using hy
-
-theorem commute_of_components {C J K : Subgroup X} (hJC : J ≤ C) (hKC : K ≤ C)
-    (hJ : IsComponent (J.subgroupOf C)) (hK : IsComponent (K.subgroupOf C)) (hne : J ≠ K) :
-    ∀ x ∈ J, ∀ y ∈ K, x * y = y * x := by
-  rcases LocalCores.distinct_components_commute hJ hK with h | h
-  · exfalso
-    apply hne
-    have h' := subgroupOf_inj.mp h
-    rwa [inf_of_le_left hJC, inf_of_le_left hKC] at h'
-  · intro x hx y hy
-    have hm := commutator_mem_commutator (show (⟨x, hJC hx⟩ : ↥C) ∈ J.subgroupOf C from hx)
-      (show (⟨y, hKC hy⟩ : ↥C) ∈ K.subgroupOf C from hy)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-    exact congrArg Subtype.val hm
-
-omit [Finite X] in
-theorem commutator_mul_eq {z₁ z₂ c₁ c₂ : X} (hz : z₁ * z₂ = z₂ * z₁)
-    (h11 : z₁ * c₁ = c₁ * z₁) (h12 : z₁ * c₂ = c₂ * z₁) (h21 : z₂ * c₁ = c₁ * z₂)
-    (h22 : z₂ * c₂ = c₂ * z₂) :
-    z₁ * c₁ * (z₂ * c₂) * (z₁ * c₁)⁻¹ * (z₂ * c₂)⁻¹ = c₁ * c₂ * c₁⁻¹ * c₂⁻¹ := by
-  have e1 : z₁ * c₁ * (z₂ * c₂) = z₁ * z₂ * (c₁ * c₂) := by
-    calc z₁ * c₁ * (z₂ * c₂) = z₁ * (c₁ * z₂) * c₂ := by group
-      _ = z₁ * (z₂ * c₁) * c₂ := by rw [h21]
-      _ = z₁ * z₂ * (c₁ * c₂) := by group
-  have e2 : z₂ * c₂ * (z₁ * c₁) = z₁ * z₂ * (c₂ * c₁) := by
-    calc z₂ * c₂ * (z₁ * c₁) = z₂ * (c₂ * z₁) * c₁ := by group
-      _ = z₂ * (z₁ * c₂) * c₁ := by rw [h12]
-      _ = z₂ * z₁ * (c₂ * c₁) := by group
-      _ = z₁ * z₂ * (c₂ * c₁) := by rw [hz]
-  have hZ1 : Commute (z₁ * z₂) c₁ := Commute.mul_left h11 h21
-  have hZ2 : Commute (z₁ * z₂) c₂ := Commute.mul_left h12 h22
-  have hw : Commute (z₁ * z₂) (c₁ * c₂ * (c₂ * c₁)⁻¹) :=
-    (hZ1.mul_right hZ2).mul_right (hZ2.mul_right hZ1).inv_right
-  calc z₁ * c₁ * (z₂ * c₂) * (z₁ * c₁)⁻¹ * (z₂ * c₂)⁻¹
-      = z₁ * c₁ * (z₂ * c₂) * (z₂ * c₂ * (z₁ * c₁))⁻¹ := by group
-    _ = z₁ * z₂ * (c₁ * c₂) * (z₁ * z₂ * (c₂ * c₁))⁻¹ := by rw [e1, e2]
-    _ = z₁ * z₂ * (c₁ * c₂ * (c₂ * c₁)⁻¹) * (z₁ * z₂)⁻¹ := by group
-    _ = c₁ * c₂ * (c₂ * c₁)⁻¹ * (z₁ * z₂) * (z₁ * z₂)⁻¹ := by rw [hw.eq]
-    _ = c₁ * c₂ * c₁⁻¹ * c₂⁻¹ := by group
 
 theorem false_of_hom
     {L : Subgroup X} (hset : HeldEndSetting X L) {a : X} (ha : orderOf a = 2)
@@ -121,7 +65,7 @@ theorem false_of_hom
   have hZK : Zk ≤ K := map_subtype_le _
   have haL : a ∈ CL :=
     mem_centralizer_iff.mpr fun l hl => mem_centralizer_singleton_iff.mp (hLa hl)
-  have hCN := HeZ.centralizer_le_normalizer hstd haL ha
+  have hCN := HeKN.centralizer_le_normalizer hstd haL ha
   have hcard : Nat.card K = 80640 :=
     HeZ.card_gsFixedLayer heldTwoALayerFact heldTwoAKFact ⟨e⟩ hu
   obtain ⟨-, -, hAK⟩ := heldTwoAKFact X L ⟨e⟩ u hu
@@ -129,7 +73,7 @@ theorem false_of_hom
     intro j hj
     have hfj2 : f j * f j = 1 := by rw [← map_mul, hj, map_one]
     by_cases hjC : f j ∈ CL
-    · exact mem_sup_right hjC
+    · exact Subgroup.mem_sup_right hjC
     rcases heldInvolAutFact X L ⟨e⟩ (f j) (hCN (hfa j)) (by rw [hfj2]; exact one_mem _) hjC with
       ⟨y, hyL, -, hyc⟩ | ⟨-, -, hS, -⟩
     · have hyK : ∀ k ∈ K, y * k = k * y := by
@@ -145,7 +89,7 @@ theorem false_of_hom
         rcases hAK y hyL hyK with rfl | ⟨-, h⟩
         · exact one_mem _
         · exact h
-      have h := mul_mem (mem_sup_left hyZ : y ∈ Zk ⊔ CL) (mem_sup_right hyc)
+      have h := mul_mem (Subgroup.mem_sup_left hyZ : y ∈ Zk ⊔ CL) (Subgroup.mem_sup_right hyc)
       rwa [mul_inv_cancel_left] at h
     · have h := hS K hKL fun k hk => mem_centralizer_singleton_iff.mpr (hfK j k hk).symm
       omega
@@ -175,8 +119,8 @@ theorem false_of_hom
   have hcomm : ⁅Zk ⊔ CL, Zk ⊔ CL⁆ ≤ CL := by
     rw [commutator_le]
     intro g₁ hg₁ g₂ hg₂
-    obtain ⟨z₁, hz₁, c₁, hc₁, rfl⟩ := HeDQ.exists_mul_of_mem_sup hZC hg₁
-    obtain ⟨z₂, hz₂, c₂, hc₂, rfl⟩ := HeDQ.exists_mul_of_mem_sup hZC hg₂
+    obtain ⟨z₁, hz₁, c₁, hc₁, rfl⟩ := exists_mul_of_mem_sup' hZC hg₁
+    obtain ⟨z₂, hz₂, c₂, hc₂, rfl⟩ := exists_mul_of_mem_sup' hZC hg₂
     rw [commutatorElement_def, commutator_mul_eq (hZZ z₁ hz₁ z₂ hz₂) (hZC z₁ hz₁ c₁ hc₁)
       (hZC z₁ hz₁ c₂ hc₂) (hZC z₂ hz₂ c₁ hc₁) (hZC z₂ hz₂ c₂ hc₂)]
     exact mul_mem (mul_mem (mul_mem hc₁ hc₂) (inv_mem hc₁)) (inv_mem hc₂)

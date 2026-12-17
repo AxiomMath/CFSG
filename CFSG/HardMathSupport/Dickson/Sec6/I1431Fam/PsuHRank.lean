@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslHb
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslType
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
 public import CFSG.RankThree.PartOne.KC.UnitaryGoodSpecial
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -47,7 +49,7 @@ theorem t6psuh_not_isTypeL2_gramSU (hO : CFSG.ComponentClassification.CatLeaf.Li
       ⟨hadm, E, inferInstance, inferInstance, hE.card_eq_sq,
         ⟨eP.trans (unitaryPSUEquiv hE (by omega))⟩⟩
   exact not_typeL2_of_lieModel hO hadm hmodel (by decide) (by simp)
-    (center_eq_bot_of_simple hnab) hr h1
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hr h1
 
 theorem t6psuh_not_isTypeL2_sesqSpecialUnitary
     (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput)

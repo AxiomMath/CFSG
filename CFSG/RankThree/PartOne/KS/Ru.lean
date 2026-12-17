@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KS.Combine
 public import CFSG.RankThree.PartOne.KS.Arith
 public import CFSG.RankThree.PartOne.KS.RuFiveCentralizers
 public import CFSG.Sporadic.Schreier.RuAutInner
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -78,7 +79,7 @@ theorem sporadicPlaneOdd_Ru : SporadicPlaneOdd (Carrier .Ru) := by
       obtain ⟨-, hconj, -, -⟩ := CTUC_Ru_full_inner_automorphisms_and_second_centralizer
       rw [Nat.card_congr (MulAut.congr (e.trans ruEquivP)).toEquiv,
         ← Nat.card_congr (Equiv.ofBijective (MulAut.conj : ruP →* MulAut ruP) hconj),
-        card_ruP_five]
+        Sporadic.RuSchreier.card_ruP]
       norm_num
     rw [hcard]
     exact not_sq_dvd_mul_of_coprime (B := 51) hp (coprime_two_three_five_pow hp hp3 hp5 14 3 3)

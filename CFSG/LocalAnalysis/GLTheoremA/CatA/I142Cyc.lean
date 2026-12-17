@@ -31,38 +31,12 @@ theorem centFix_bot {X : Type*} [Group X] : centFix (⊥ : Subgroup (MulAut X)) 
   rw [he]
   rfl
 
-theorem isQuasisimple_of_simple_nonabelian {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hnc : ∃ a b : S, a * b ≠ b * a) : CFSG.Open.IsQuasisimple S := by
-  have hcomm : commutator S = ⊤ := by
-    have : (commutator S).Normal := Subgroup.commutator_normal ⊤ ⊤
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      apply hab
-      have hmem : ⁅a, b⁆ ∈ commutator S := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hmem
-    · exact h
-  have hcen : Subgroup.center S = ⊥ := by
-    have : (Subgroup.center S).Normal := inferInstance
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      apply hab
-      have ha : a ∈ Subgroup.center S := by rw [h]; exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.1 ha b).symm
-  refine ⟨hcomm, ?_⟩
-  exact MulEquiv.isSimpleGroup
-    ((QuotientGroup.quotientMulEquivOfEq hcen).trans (QuotientGroup.quotientBot))
-
 theorem perfect_le_layer_top {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hnc : ∃ a b : S, a * b ≠ b * a) (P : Subgroup S) :
     P ≤ GLALayer (⊤ : Subgroup S) := by
   have hq : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup S) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
-      (Subgroup.topEquiv.symm : S ≃* ↥(⊤ : Subgroup S)) (isQuasisimple_of_simple_nonabelian hS hnc)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
+      (Subgroup.topEquiv.symm : S ≃* ↥(⊤ : Subgroup S)) (K144I.openQuasisimple_of_simple hS hnc)
   have hcomp : CFSG.Open.IsComponentOf (⊤ : Subgroup S) (⊤ : Subgroup S) :=
     ⟨le_rfl, CFSG.Open.IsSubnormal.refl _, hq⟩
   exact le_trans le_top (le_sSup (show (⊤ : Subgroup S) ∈

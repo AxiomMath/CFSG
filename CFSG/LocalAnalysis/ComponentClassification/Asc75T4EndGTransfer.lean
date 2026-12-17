@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGSylow
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -82,10 +83,10 @@ theorem mem_P_iff_psi_mem
     rcases X.mem_P_iff.mp hP with h | h
     · have hL : toBar Q ⟨s, X.S_le hs⟩ ∈ bar Q (twoPrimeLayerIn Q) :=
         hE.mem_layer_of_isPGroup (toBar_mem_bar Q (X.R_le_Q h)) (X.isPGroup_zpowers_bar hs)
-      exact M.pslRange_le_pglRange ((M.mem_sup_centralizer_iff _).mp (mem_sup_left hL))
+      exact M.pslRange_le_pglRange ((M.mem_sup_centralizer_iff _).mp (Subgroup.mem_sup_left hL))
     · have hL : toBar Q ⟨s * X.t, X.S_le hst⟩ ∈ bar Q (twoPrimeLayerIn Q) :=
         hE.mem_layer_of_isPGroup (toBar_mem_bar Q (X.R_le_Q h)) (X.isPGroup_zpowers_bar hst)
-      have h1 := M.pslRange_le_pglRange ((M.mem_sup_centralizer_iff _).mp (mem_sup_left hL))
+      have h1 := M.pslRange_le_pglRange ((M.mem_sup_centralizer_iff _).mp (Subgroup.mem_sup_left hL))
       rw [hmul, map_mul] at h1
       have h2 := mul_mem h1 (inv_mem hpgl)
       rwa [mul_inv_cancel_right] at h2
@@ -139,7 +140,7 @@ theorem inv_mul_mem_P
     rw [← map_pow, show w ^ 2 = 1 from Subtype.ext (by simpa using hw), map_one]
   have hne : ∀ w : X.S, (w : G) ∉ X.P → (X.toOut M).rangeRestrict w ≠ 1 := fun w hw h =>
     hw ((X.toOut_eq_one_iff hE M hodd w).mp (congrArg Subtype.val h))
-  have heq := AschbacherKnownGroup.FactsL2.eq_of_sq_eq_one_of_isCyclic
+  have heq := eq_of_sq_eq_one_of_isCyclic
     (hsq ⟨u, hu⟩ hu2) (hsq ⟨v, hv⟩ hv2) (hne ⟨u, hu⟩ huP) (hne ⟨v, hv⟩ hvP)
   have h1 : X.toOut M ((⟨u, hu⟩ : X.S)⁻¹ * ⟨v, hv⟩) = 1 := by
     rw [map_mul, map_inv]
@@ -231,7 +232,7 @@ theorem exists_involution
   have hψh₁ : M.psi (toBar Q h₁) = j := by
     rw [hh₁, map_pow, hh₀, map_pow, hψv₂, pow_succ, pow_mul, hj2, one_pow, one_mul]
   obtain ⟨c, hcH, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf X.hS
-    (isPGroup_zpowers_of_pow_eq_one (k := 1) (by simpa using hh₁2))
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa using hh₁2))
     ((zpowers_le).mpr h₁.2)
   have hyS : c⁻¹ * (h₁ : G) * c ∈ X.S := hc ((mem_rightConjugate_iff _ c _).mpr (by
     rw [show c * (c⁻¹ * (h₁ : G) * c) * c⁻¹ = h₁ by group]

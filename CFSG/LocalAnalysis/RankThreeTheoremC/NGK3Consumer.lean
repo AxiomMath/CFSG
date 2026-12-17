@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionCentralizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.CentralizerGenerationLift
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionOrder
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SignalizerFive
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +37,7 @@ theorem centralizerGenerationThree_of_kfact3W (hS : Setting G)
   have hPH : (P : Subgroup G) ≤ H := fun g hg =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hzc g hg)
   have hHtop : H ≠ ⊤ := fun htop => hS.normalizer_zpowers_ne_top hz1
-    (eq_top_iff.2 (htop ▸ centralizer_singleton_le_normalizer_zpowers z))
+    (eq_top_iff.2 (htop ▸ ggCentralizer_le_normalizer_zpowers z))
   have hzH : z ∈ H := mem_centralizer_singleton_iff.mpr rfl
   set O : Subgroup H := primeComplementCore (G := H) 3 with hOdef
   set π : H →* H ⧸ O := QuotientGroup.mk' O with hπ
@@ -92,7 +93,7 @@ theorem centralizerGenerationThree_of_kfact3W (hS : Setting G)
     exact Subgroup.map_mono (fun x hx => hEP hx)
   have hEbe : IsElemAbelian 3 ((E.subgroupOf H).map π) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3
-      (CFSG.AGLEmbedding.isElemAbelian_subgroupOf hE H) π
+      (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hE H) π
   have hEbc : Nat.card ((E.subgroupOf H).map π) = 3 ^ 3 := by
     rw [CFSG.AGLEmbedding.card_map_mk_of_isPGroup hprime O hO hEHp,
       Nat.card_congr (subgroupOfEquivOfLe hEH).toEquiv]

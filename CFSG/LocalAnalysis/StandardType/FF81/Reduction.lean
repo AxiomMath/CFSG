@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGFFModelSL
 import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
 import CFSG.Adapters.StatedSLTwoField
 import CFSG.Open.StatedAPI
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -21,15 +22,6 @@ theorem exists_model_of_statedClassicalModel {L : Type} [Group L] {n : ℕ} (hn 
   rcases hn with rfl | rfl
   · exact ⟨_, GGFF.model_SL6.ofMulEquiv e.symm⟩
   · exact ⟨_, GGFF.model_SL7.ofMulEquiv e.symm⟩
-
-private theorem center_eq_bot_of_simple {G : Type} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ x y : G, x * y ≠ y * x) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hnonab
-    have hx : x ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top x
-    exact hxy (Subgroup.mem_center_iff.mp hx y).symm
 
 theorem ff81bThmAAtFiveSixLab_of_pieces
     (hCurtis : CurtisA2) (hLoc : LocalSetup) (h1 : PropOne) (h2 : PropTwo)
@@ -80,8 +72,8 @@ theorem ff81bThmAAtFiveSixLab_of_pieces
   rcases hYd.lab with hlab | ⟨h5, hlab⟩
   · exact Or.inl (CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv Subgroup.topEquiv hlab)
   · refine Or.inr ⟨h5, ?_⟩
-    have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_simple hnonab
-    exact ggHasLabel_of_mulEquiv
+    have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnonab
+    exact ggTP_hasLabel_of_mulEquiv
       (Subgroup.topEquiv.trans (QuotientGroup.quotientBot.symm.trans
         (QuotientGroup.quotientMulEquivOfEq hcen).symm)) hlab
 

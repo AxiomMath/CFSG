@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Balance.QNineLocal
 public import CFSG.ClassicalInvolution.Generic.TypeA
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2Frame
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2Inputs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.ClassicalInvolution.Generic.LineModelUnitary
 
 public section
 
@@ -51,7 +53,7 @@ theorem exactMembers_of_inputs {K : Subgroup G} {z : G} (hb : Branch p f K z)
   rcases hLD with hLD | hLD
   · have hF : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f hf.ne'
     obtain ⟨A, Fr, hs₁, hs₂, hne, hnc, hpair, -⟩ := hLD.exists_rankFrame
-      (CFSG.ClassicalInvolution.Generic.DeltaClosure.odd_card_galoisField hp2 hq)
+      (odd_card_galoisField hp2 hq)
       (by rw [hF]; exact hq) hΩ.conjInvariant h₁ h₂
     have hcard8 : Nat.card A = 8 :=
       le_antisymm (card_le_eight_of_not_bootData hb.member Fr rfl ⟨L₁, hs₁⟩ hb.noBoot) Fr.card
@@ -103,6 +105,6 @@ theorem exactMembers_of_inputs {K : Subgroup G} {z : G} (hb : Branch p f K z)
     exact exactMembers_of_levi_block hb (hP1A x (mem_axisSub_iff.mp hxL₁).1 hx1) hL₁
       (Or.inr (Or.inl ⟨L₂.subgroupOf _, (L₁ ⊔ L₂).subgroupOf _,
         unitaryBlockStandardPair_subgroupOf hW
-          (unitaryBlockStandardPair_sup_of_a2Pair hK hq2 hpair)⟩))
+          (UnitaryA2Pair.unitaryBlockStandardPair_sup hK hq2 hpair)⟩))
 
 end CFSG.ClassicalInvolution.ConnectedA2

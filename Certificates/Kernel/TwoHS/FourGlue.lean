@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.TwoHS.Four
 public import Certificates.Kernel.HS3850.FusFacts
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 public section
 
@@ -97,7 +98,7 @@ theorem tComm_of {z y t : Nat} (hz : C3 z) (hy : C3 y) (ht : C3 t) {p : List Nat
       (wordTbl 3850 [tabT (unpack 3850 12 z), tabT (unpack 3850 12 y)] p.2))
       (tabT (unpack 3850 12 t)) = true := by
   unfold commK at h
-  simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff] at h
+  simp only [KC.C690.gcSB, bAnd_iff] at h
   obtain ⟨ha, hb, he⟩ := h
   obtain ⟨ea, ca⟩ := wordB_eq hz hy hw1
   obtain ⟨eb, cb⟩ := wordB_eq hz hy hw2
@@ -120,7 +121,7 @@ theorem commTT_of {a b : Nat} (ha : C3 a) (hb : C3 b) (h : Nat.beq (pc a b) (pc 
 theorem harFourOK_of {c : Nat}
     (hc : c < 2) (h : fourCK c = true) : harFourOK c = true := by
   unfold fourCK at h
-  simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff] at h
+  simp only [KC.C690.gcSB, bAnd_iff] at h
   obtain ⟨hr, hx, hin, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
   simp only [Nat.add_eq, Nat.mul_eq] at hr hx hin h1 h2 h3 h4 h5 h6 h7 h8 h9
   have hin' : ∀ j < 6, inPK (7 * c + (j + 1)) = true := fun j hj => allN_spec hin j hj
@@ -147,8 +148,8 @@ theorem harFourOK_of {c : Nat}
   simp only []
   rw [harRT_tab (hk 0 (by norm_num)), harRT_tab (hk 1 (by norm_num)), harRT_tab (hk 2 (by norm_num)),
     harRT_tab (hk 3 (by norm_num)), harRT_tab (hk 4 (by norm_num)), harRT_tab (hk 5 (by norm_num)),
-    harRT_tab (hk 6 (by norm_num)), Nat.add_zero, CFSG.KD.HS3850.cent_tab (by omega),
-    CFSG.KD.HS3850.cent_tab (k := 12) (by norm_num), CFSG.KD.HS3850.cent_tab (k := 5) (by norm_num)]
+    harRT_tab (hk 6 (by norm_num)), Nat.add_zero, LQT.TB.cent_tab (by omega),
+    LQT.TB.cent_tab (k := 12) (by norm_num), LQT.TB.cent_tab (k := 5) (by norm_num)]
   obtain ⟨pr1, -, pr2⟩ := perm_of hr
   obtain ⟨pz1, -, pz2⟩ := perm_of hzi
   obtain ⟨py1, -, py2⟩ := perm_of hyi

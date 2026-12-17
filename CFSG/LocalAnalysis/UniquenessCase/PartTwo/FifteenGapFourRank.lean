@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenGapFourConj
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenGapFourCent
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +43,7 @@ theorem s15GapFour_exists_two_conj [Finite A] (M K : Subgroup A)
     by_contra hcon
     push Not at hcon
     obtain ⟨h1, h2⟩ := hcon
-    have hK : K ∈ 𝒦 := ⟨1, M.one_mem, (s15GapFour_map_conj_one K).symm⟩
+    have hK : K ∈ 𝒦 := ⟨1, M.one_mem, (conj_map_one K).symm⟩
     have hK0 : K.map (MulAut.conj x₀).toMonoidHom ∈ 𝒦 := ⟨x₀, hx₀M, rfl⟩
     have hKx : K.map (MulAut.conj x).toMonoidHom ∈ 𝒦 := ⟨x, hx, rfl⟩
     have hsub : ({K, K.map (MulAut.conj x₀).toMonoidHom, K.map (MulAut.conj x).toMonoidHom} :
@@ -120,7 +122,7 @@ theorem s15GapFour_pRank_le_two (hAut : RAutRank153) [Finite A] {M K : Subgroup 
     have hcen : ∀ x ∈ M, x * (y : A) * x⁻¹ ∈ centralizer (K : Set A) := by
       intro x hx
       have e1 : (K.map (MulAut.conj x⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom = K := by
-        rw [← s15GapFour_map_conj_mul, mul_inv_cancel, s15GapFour_map_conj_one]
+        rw [← conj_map_mul, mul_inv_cancel, conj_map_one]
       have hmem : (y : A) ∈ centralizer ((K.map (MulAut.conj x⁻¹).toMonoidHom : Subgroup A) :
           Set A) := by
         rcases hφ x⁻¹ (M.inv_mem hx) with h | h

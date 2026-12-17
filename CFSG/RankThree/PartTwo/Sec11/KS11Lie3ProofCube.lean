@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofExc
 public import CFSG.RankThree.PartTwo.Sec11.Item1117StepsProofCube
 import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCore
 import CFSG.RankThree.PartTwo.Sec11.SetUp1118ProofCarrier
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -143,7 +144,7 @@ theorem thetaAut_mem_range_conj {a : G} {Y A : Subgroup G} (hY : Y ∈ thetaComp
     Subtype.ext (hA _ (Subgroup.mem_subgroupOf.mp hu) _ (Subgroup.mem_subgroupOf.mp hv))
   have hcommle : ⁅sec11YA a Y A, sec11YA a Y A⁆ ≤ Y'.map π := by
     rw [hM, ← Subgroup.map_commutator]
-    exact Subgroup.map_mono (Item1116Proof.commutator_sup_le_of_comm hA'Y' hA'c)
+    exact Subgroup.map_mono (commutator_sup_le_of_comm hA'Y' hA'c)
   have hcC : c ∈ C := hAC hcA
   have hcM : π ⟨c, hcC⟩ ∈ sec11YA a Y A := by
     rw [hM]
@@ -263,7 +264,7 @@ theorem kFact1117CubeG2_of_normCent (hNG : NormCentJ1117G2) (hND : NormCentJ1117
   have hgY : g ∈ Y := hgYW.1
   have hconj : ∀ (x : G) (hx : x ∈ Y), MulAut.conj (π ⟨x, hx⟩) =
       τ ⟨x, Subgroup.le_normalizer hx⟩ := fun x hx =>
-    (KS11LieProof.thetaQuotMulAut_of_mem hx (Subgroup.le_normalizer hx)).symm
+    (KFacts.thetaQuotMulAut_compAction_eq_conj hx (Subgroup.le_normalizer hx)).symm
   have hα : Item426.thetaAut Y hcN = τ ⟨c, hcN⟩ := rfl
   have hcent : ∀ z ∈ A, z ∈ Sec4.thetaQuotCentralizer Y → z ∈ Subgroup.zpowers a := by
     intro z hzA hz
@@ -288,7 +289,7 @@ theorem kFact1117CubeG2_of_normCent (hNG : NormCentJ1117G2) (hND : NormCentJ1117
     apply hy3
     rw [← map_pow, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     obtain ⟨k, hk⟩ := hyk
-    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := k) (by
+    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := k) (by
       rw [← pow_mul, mul_comm, pow_mul]
       have : (⟨y, hyY⟩ : Y) ^ 3 ^ k = 1 := Subtype.ext (by simpa using hk)
       rw [this, one_pow])

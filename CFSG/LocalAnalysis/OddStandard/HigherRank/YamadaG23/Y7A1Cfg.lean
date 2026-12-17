@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B0b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -88,21 +92,7 @@ theorem y7a_V_le_C0 (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : V ≤ C0 := 
     exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))
 
-private lemma y7a_zpowers_two_elems {x : G} (hx : x * x = 1) :
-    ∀ y ∈ zpowers x, y = 1 ∨ y = x := by
-  intro y hy
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-    rw [h2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-    rw [h2, one_zpow, one_mul]
-
-private lemma y7a_z_ne_d (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : z ≠ d := by
+public lemma y7a_z_ne_d (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : z ≠ d := by
   intro hzd
   have hzt : t * z = z * t := (h.cfg.t_cent z (y7a_z_mem_A h)).symm
   have h1 : (z * t) ^ 2 = 1 := by
@@ -147,7 +137,7 @@ private lemma y7a_t_conj_V (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {v : G}
     rw [show t * x⁻¹ * t⁻¹ = (t * x * t⁻¹)⁻¹ by group]
     exact Subgroup.inv_mem _ ih
 
-private lemma y7a_t_mem_normalizer (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
+public lemma y7a_t_mem_normalizer (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     t ∈ normalizer (V : Set G) := by
   rw [Subgroup.mem_set_normalizer_iff]
   intro v
@@ -178,15 +168,15 @@ private lemma y7a_C0_eq (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
       exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   · exact sup_le (y7a_V_le_C0 h) (Subgroup.zpowers_le.mpr (y7a_t_mem_C0 h))
 
-private lemma y7a_C0_elems (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
+public lemma y7a_C0_elems (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     ∀ c ∈ C0, c ∈ V ∨ ∃ v ∈ V, c = v * t := by
   intro c hc
   have htN : zpowers t ≤ Subgroup.normalizer (V : Set G) :=
     Subgroup.zpowers_le.mpr (y7a_t_mem_normalizer h)
   rw [y7a_C0_eq h, sup_comm] at hc
   obtain ⟨a, ha, v, hv, rfl⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_le_normalizer htN hc
-  rcases y7a_zpowers_two_elems (y7a_t_sq h) a ha with ha1 | hat
+    mem_sup_of_normalizer htN hc
+  rcases m42_zpowers_two (y7a_t_sq h) a ha with ha1 | hat
   · left
     rw [ha1, one_mul]
     exact hv
@@ -209,7 +199,7 @@ theorem y7a_card_V (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : Nat.card ↥V
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact ((show Commute z d from y7a_d_cent h z (y7a_z_mem_A h)).zpow_zpow i j).eq
-  have hprod := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+  have hprod := card_sup_mul_card_inf_of_comm
     (A := zpowers z) (B := zpowers d) hcomm
   have hz : Nat.card ↥(zpowers z) = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime h.cfg.rel.z_sq h.cfg.z_ne]
@@ -218,9 +208,9 @@ theorem y7a_card_V (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : Nat.card ↥V
   have hinf : zpowers z ⊓ zpowers d = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx
-    rcases y7a_zpowers_two_elems (y7a_z_sq h) x hx.1 with h1 | hzx
+    rcases m42_zpowers_two (y7a_z_sq h) x hx.1 with h1 | hzx
     · exact h1
-    · rcases y7a_zpowers_two_elems (y7a_d_sq h) x hx.2 with h1 | hdx
+    · rcases m42_zpowers_two (y7a_d_sq h) x hx.2 with h1 | hdx
       · exact h1
       · exact absurd (hzx.symm.trans hdx) (y7a_z_ne_d h)
   have h4 : Nat.card ↥(zpowers z ⊔ zpowers d) = 4 := by
@@ -240,7 +230,7 @@ theorem y7a_A_inf_V (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : A ⊓ V = zp
 theorem y7a_card_AV (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : Nat.card ↥(A ⊔ V) = 64 := by
   have hcomm : ∀ a ∈ A, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     y6_C0_comm h.cfg a ha b (y7a_V_le_C0 h hb)
-  have hprod := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+  have hprod := card_sup_mul_card_inf_of_comm
     (A := A) (B := V) hcomm
   have hinf : Nat.card ↥(A ⊓ V) = 2 := by
     rw [y7a_A_inf_V h, Nat.card_zpowers, orderOf_eq_prime h.cfg.rel.z_sq h.cfg.z_ne]
@@ -253,7 +243,7 @@ theorem y7a_card_AV (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : Nat.card ↥
 theorem y7a_AV_elems (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     ∀ x ∈ A ⊔ V, ∃ a ∈ A, ∃ v ∈ V, x = a * v := by
   intro x hx
-  exact CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute
+  exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun a ha b hb => y6_C0_comm h.cfg a ha b (y7a_V_le_C0 h hb)) hx
 
 theorem y7a_C1_elems (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :

@@ -3,7 +3,7 @@ module
 
 public import CFSG.CGT.M24R.L2TabBase
 
-public import Certificates.Certificate21193
+import Certificates.Kernel.M24L2.L2
 
 public section
 
@@ -14,7 +14,7 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.CosetTable
 section Pi
 
 noncomputable def π8 : N8 →* Equiv.Perm (Fin 16) :=
-  PresentedGroup.toGroup (lift_gPerm_eq_one Certificates.certificate21193.1)
+  PresentedGroup.toGroup (lift_gPerm_eq_one CertificateChecks.KernelM24L2.l2_facts.1)
 
 theorem π8_n8 (w : List (Fin 10 × Bool)) : π8 (n8 w) = FreeGroup.lift gPerm (FreeGroup.mk w) := by
   have hcomp : (π8 : N8 →* Equiv.Perm (Fin 16)).comp (PresentedGroup.mk _) =

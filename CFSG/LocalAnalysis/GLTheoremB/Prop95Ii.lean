@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremB.Prop95Setup
 import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 import CFSG.LocalAnalysis.ComponentClassification.SmallLocalThompson
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,24 +20,6 @@ variable {G : Type*} [Group G]
 theorem isPGroup_barX {r p : ℕ} {M H : Subgroup G} (hH : IsPGroup r H) (hHM : H ≤ M) :
     IsPGroup r (barX p M H) :=
   (hH.of_equiv (Subgroup.subgroupOfEquivOfLe hHM).symm).map _
-
-theorem barX_le_iff {p : ℕ} {M S : Subgroup G} (hSM : S ≤ M)
-    {C : Subgroup (↥M ⧸ GLAPPrimeCore p ↥M)} :
-    barX p M S ≤ C ↔
-      S ≤ (C.comap (QuotientGroup.mk' (GLAPPrimeCore p ↥M))).map M.subtype := by
-  constructor
-  · intro h x hx
-    exact ⟨⟨x, hSM hx⟩, h ⟨⟨x, hSM hx⟩, (Subgroup.mem_subgroupOf).2 hx, rfl⟩, rfl⟩
-  · rintro h _ ⟨y, hy, rfl⟩
-    obtain ⟨k, hk, hky⟩ := h ((Subgroup.mem_subgroupOf).1 hy)
-    have : k = y := Subtype.ext hky
-    exact this ▸ hk
-
-theorem isPGroup_zpowers_of_pow_eq_one' {p : ℕ} {X : Type*} [Group X] {x : X} (hx : x ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers x) :=
-  IsPGroup.of_card_dvd_pow (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one hx)
 
 end Transport
 
@@ -59,8 +42,8 @@ theorem barX_pCoreOf_centralizer_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M 
     rw [hdb, ← map_pow]
     have h1 : (⟨d, hdM⟩ : ↥M) ^ p = 1 := Subtype.ext (by simpa using hdp)
     rw [h1, map_one]
-  have hT : IsPGroup p (Subgroup.zpowers db) := isPGroup_zpowers_of_pow_eq_one' hdbp
-  have hdT : IsPGroup p (Subgroup.zpowers d) := isPGroup_zpowers_of_pow_eq_one' hdp
+  have hT : IsPGroup p (Subgroup.zpowers db) := zjr_isPGroup_zpowers hdbp
+  have hdT : IsPGroup p (Subgroup.zpowers d) := zjr_isPGroup_zpowers hdp
   have hA2 : IsPGroup 2 (barX p M H) :=
     isPGroup_barX (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hHM
   have hcop : Nat.Coprime p (Nat.card (barX p M H)) := by
@@ -122,6 +105,6 @@ end Key
 theorem prop95ii_holds : Prop95ii := by
   intro G _ _ m p hS M D hD
   exact (barX_mono p (gammaD_le_sigmaStar D)).trans
-    (barX_sigmaStar_le (prime_of_standing hS) (ne_two_of_standing hS) hD)
+    (barX_sigmaStar_le (GLStanding.prime hS) (GLStanding.ne_two hS) hD)
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Parts

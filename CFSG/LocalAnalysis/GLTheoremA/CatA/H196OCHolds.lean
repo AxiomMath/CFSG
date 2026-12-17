@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H196OCRank2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs196
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,9 +12,9 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H196OC
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.LocalAnalysis.GLTheoremB
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple catalogIs onLie isL2 ambiguousChev)
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround (Lemma123.autQ Lemma123.autQ_injective)
-open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs196 (mem_innerAut_of_congr
-  mem_innerAut_of_not_dvd ambiguousChev_lie_odd l2Eight_of_catalog psp43_model_of_twistedA
-  mem_innerAut_of_psp43 charP_two_of_card toPGL_surjective_of_charTwo)
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs196 (mem_innerAut_of_not_dvd
+  ambiguousChev_lie_odd l2Eight_of_catalog psp43_model_of_twistedA mem_innerAut_of_psp43
+  charP_two_of_card)
 open CFSG.ComponentClassification.AutL2Facts (autEquiv autEquiv_conj incl_apply)
 
 theorem prime_of_isChevSimple {p : ℕ} (hp2 : p ≠ 2) {S : Type} [Group S] (h : IsChevSimple p S) :
@@ -52,7 +54,7 @@ theorem card_le_three_of_l2Eight {F : Type} [Field F] [Finite F] (hF : Nat.card 
     rw [MonoidHom.mem_ker] at hd
     have hinl : autEquiv e (d : MulAut S) =
         SemidirectProduct.inl (autEquiv e (d : MulAut S)).left := SemidirectProduct.ext rfl hd
-    obtain ⟨u, hu⟩ := toPGL_surjective_of_charTwo (autEquiv e (d : MulAut S)).left
+    obtain ⟨u, hu⟩ := HardMathSupport.Solomon.Coordinator.L2Plane.toPGL_surjective_charTwo (autEquiv e (d : MulAut S)).left
     have h1 : autEquiv e (d : MulAut S) = autEquiv e (MulAut.conj (e.symm u)) := by
       rw [autEquiv_conj, MulEquiv.apply_symm_apply, incl_apply, hu]
       exact hinl
@@ -72,7 +74,7 @@ theorem coreFree_outer_simple {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type
     GLAPPrimeCoreOf p (innerAut S ⊓ Subgroup.centralizer (D : Set (MulAut S))) = ⊥ := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (MulAut S) := finite_mulAut S
+  have : Finite (MulAut S) := quotFiniteMulAut S
   obtain ⟨⟨d, hdD⟩, hd1'⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hD1
   have hd1 : d ≠ 1 := fun h => hd1' (Subtype.ext h)
   have hdp : d ^ p = 1 := hD.2 d hdD
@@ -93,9 +95,9 @@ theorem coreFree_outer_simple {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type
     have hDeq : D = Subgroup.zpowers d :=
       (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hdD)
         (by rw [Nat.card_zpowers, hdord, hk, hk1, pow_one])).symm
-    rw [hDeq, centralizer_zpowers_eq]
+    rw [hDeq, centralizer_zpowers_om]
     refine coreFree_cyc_simple hp hp2 hS hnc hChev hdord le_rfl ?_ ?_
-    · rw [Subgroup.normalizer_eq_top_iff.2 (innerAut_normal S)]
+    · rw [Subgroup.normalizer_eq_top_iff.2 (ys03_innerAut_normal S)]
       exact Subgroup.mem_top d
     · rintro ⟨h3, hL, -⟩
       exact h27 ⟨h3, hL⟩
@@ -130,7 +132,7 @@ theorem coreFree_outer_simple {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type
       have hn5 : 5 ≤ n := by
         simp only [ambiguousChev] at hi
         rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> norm_num
-      exact hdI (mem_innerAut_of_congr e (mem_innerAut_of_not_dvd hp
+      exact hdI (HardMathSupport.Timmesfeld.CrossChar.mem_innerAut_of_mulEquiv e (mem_innerAut_of_not_dvd hp
         (CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup n hn5 p hp hp2)
         (by rw [← map_pow, hdp, map_one])))
     | lie idx =>
@@ -158,14 +160,14 @@ theorem i196OuterCore_holds : ∀ p : ℕ, I196OuterCore p := by
   intro p hp2 K _ _ hK hch D hDel hD1 hDI
   have hp : p.Prime := prime_of_isChevSimple hp2 hch
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (MulAut K) := finite_mulAut K
+  have : Finite (MulAut K) := quotFiniteMulAut K
   by_cases h27 : p = 3 ∧ catalogIs (K ⧸ Subgroup.center K) (onLie (isL2 27))
   · exact Or.inr h27
   left
   have hφ : Function.Injective (Lemma123.autQ K) := Lemma123.autQ_injective hK.1
   refine coreFree_of_autQ hK.1 p (innerAut K) D ?_
   rw [map_autQ_innerAut]
-  refine coreFree_outer_simple hp hp2 hK.2 (nonabelian_centerQuot hK) hch h27 (hDel.map _) ?_ ?_
+  refine coreFree_outer_simple hp hp2 hK.2 (HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hK) hch h27 (hDel.map _) ?_ ?_
   · intro h
     exact hD1 ((Subgroup.map_eq_bot_iff_of_injective _ hφ).1 h)
   · rw [eq_bot_iff]

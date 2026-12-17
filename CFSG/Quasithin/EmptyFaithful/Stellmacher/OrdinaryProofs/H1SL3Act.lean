@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.H1SL3Diag
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.H1SL3Unitri
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -146,17 +147,11 @@ theorem eq_unitriMk_of_isUnitri {u : Matrix.SpecialLinearGroup (Fin 3) F} (hu : 
   fin_cases i <;> fin_cases j <;>
     simp [unitriMk, unitriMat, g10, g20, g21, g00, g11, g22]
 
-theorem eq_one_of_mul_self_eq_one [CharP F 2] {τ : F} (h : τ * τ = 1) : τ = 1 := by
-  have e : (τ - 1) * (τ - 1) = τ * τ - 2 * τ + 1 := by ring
-  have h0 : (τ - 1) * (τ - 1) = 0 := by
-    rw [e, h, CharTwo.two_eq_zero, zero_mul, sub_zero, one_add_one_eq_two, CharTwo.two_eq_zero]
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h0)
-
 theorem torus_ne_one [CharP F 2] {τ : F} (h0 : τ ≠ 0) (h1 : τ ≠ 1) :
     (τ * τ)⁻¹ ≠ 1 := by
   intro h
   apply h1
-  apply eq_one_of_mul_self_eq_one
+  apply eq_one_of_mul_self_charTwo
   have hne : τ * τ ≠ 0 := mul_ne_zero h0 h0
   calc τ * τ = τ * τ * (τ * τ)⁻¹ := by rw [h, mul_one]
     _ = 1 := mul_inv_cancel₀ hne

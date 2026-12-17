@@ -191,7 +191,7 @@ theorem qexpElt_mem_of_gens {N' : Subgroup (StatedSp 2 F3)} (hs : sbU ∈ N') (h
     (ht : tHub ∈ N') (a b c : F3) : qexpElt a b c ∈ N' := by
   have hx : ∀ x : F3, qexpElt x 0 0 ∈ N' ∧ qexpElt 0 x 0 ∈ N' ∧ qexpElt 0 0 x ∈ N' := by
     intro x
-    rcases eq_zero_or_one_or_neg_one_f3 x with rfl | rfl | rfl
+    rcases f3_eq_zero_or_one_or_neg_one x with rfl | rfl | rfl
     · rw [qexpElt_zero]
       exact ⟨N'.one_mem, N'.one_mem, N'.one_mem⟩
     · rw [sbU_eq_qexpElt] at hs

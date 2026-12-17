@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Hat
 public import CFSG.GH74.Generic.Context
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -118,7 +119,7 @@ theorem exists_four_of_FU3 {Y : Type} [Group Y] [Finite Y] (hY : FU3 Y) :
   obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := GH74.Generic.lieModel_psu_data hLie
   have hq : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have h2 : (2 : F) ≠ 0 :=
-    Ring.two_ne_zero (GH74.Generic.ringChar_ne_two_of_card_eq hp hp2
+    Ring.two_ne_zero (ringChar_ne_two_of_card hp hp2
       (by rw [hF, ← pow_mul, mul_comm]))
   obtain ⟨a, b, ha, hb, hab, ha1, hb1, hne⟩ := FourU3.exists_involutions hq h2
   obtain ⟨V, hV⟩ := hat_exists_isFourSubgroup_of_involutions ha hb hab ha1 hb1 hne

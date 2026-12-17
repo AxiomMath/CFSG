@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148InnerLow
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -40,19 +41,10 @@ theorem sl2_inner_of_pow_two {L : Type} [Field L] [Finite L] {n : ℕ} (hn : 1 �
   obtain ⟨M, hM⟩ := MonoidHom.mem_range.1 hin
   exact ⟨M, hM⟩
 
-theorem conj_mem_of_normalizer {G : Type} [Group G] {S : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (S : Set G)) {s : G} (hs : s ∈ S) : x * s * x⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.1 hx s).1 hs
-
-theorem inv_conj_mem_of_normalizer {G : Type} [Group G] {S : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (S : Set G)) {s : G} (hs : s ∈ S) : x⁻¹ * s * x ∈ S := by
-  have := (Subgroup.mem_normalizer_iff.1 (inv_mem hx) s).1 hs
-  rwa [inv_inv] at this
-
 @[expose] def conjSL2 {G : Type} [Group G] {L : Type} [Field L] {S : Subgroup G} (e : SL₂ L ≃* S)
     (x : ↥(Subgroup.normalizer (S : Set G))) : MulAut (SL₂ L) where
   toFun g := e.symm ⟨(x : G) * (e g : G) * (x : G)⁻¹, conj_mem_of_normalizer x.2 (e g).2⟩
-  invFun g := e.symm ⟨(x : G)⁻¹ * (e g : G) * (x : G), inv_conj_mem_of_normalizer x.2 (e g).2⟩
+  invFun g := e.symm ⟨(x : G)⁻¹ * (e g : G) * (x : G), inv_conj_mem_of_mem_normalizer x.2 (e g).2⟩
   left_inv g := by
     apply e.injective
     apply Subtype.ext
@@ -172,7 +164,7 @@ theorem twoPart_centralizer_3B_odd {f : ℕ} (hf : 1 ≤ f) (hodd : f % 2 = 1) (
     have := hfwd x⁻¹ (C.inv_mem hx) _ hh
     have e : x⁻¹ * (x * h * x⁻¹) * x⁻¹⁻¹ = h := by group
     rwa [e] at this
-  have hσ3 : σ ^ 3 = 1 := sigma_pow_three_eq_one hK hσ
+  have hσ3 : σ ^ 3 = 1 := RankThree.PartTwo.Sec6.BThreeCensus.d4_sigma_pow_three hK hσ
   obtain ⟨e⟩ := CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.nonempty_mulEquiv_d4ShortSL2 hσ3
   have hLcard := CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.natCard_orbitField_d4Outer hσ3
   rw [hK] at hLcard

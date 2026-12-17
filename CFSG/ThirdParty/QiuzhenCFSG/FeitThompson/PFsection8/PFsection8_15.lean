@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_3
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_13
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 namespace CFSG
 end CFSG
@@ -93,7 +96,7 @@ private theorem section8SemidirectProductIn_isInternalSemidirectProduct
     · simpa [Subgroup.mem_subgroupOf] using hkC
     · simpa [cC] using (congrArg Subtype.val hmul).symm
 
-private theorem theorem_8_15_setNormalizer_eq_subgroupNormalizer
+public theorem theorem_8_15_setNormalizer_eq_subgroupNormalizer
     {G : Type u} [Group G] (A : Set G) :
     Section2.setNormalizer A = Subgroup.normalizer A := by
   ext g
@@ -114,47 +117,6 @@ private theorem theorem_8_15_section2_conjugateInSubgroup_of_section16
   rcases hxy with ⟨g, hgM, hg⟩
   exact ⟨⟨g, hgM⟩, by simpa [Section2.conjBy] using hg.symm⟩
 
-private theorem theorem_8_15_mem_source_X_ne_one
-    {G : Type u} [Group G] [Finite G]
-    {M MF Ms : Subgroup G} {A A0 A1 X : Set G}
-    (hNotation : notation_8_10_source_data M MF Ms A A0 A1)
-    (hX : X = A ∨ X = A0) :
-    ∀ x : G, x ∈ X → x ≠ 1 := by
-  classical
-  rcases hNotation with ⟨_hM, _hMF, _hMs, _hA1, hCases⟩
-  have hA_ne_one : ∀ x : G, x ∈ A → x ≠ 1 := by
-    intro x hxA
-    rcases hCases with hTypeI | hTypeP
-    · rcases hTypeI with ⟨_hTypeI, hA, _hA0⟩
-      rw [hA, section8CentralizerUnion] at hxA
-      rcases hxA with ⟨_z, _hz, hxCent⟩
-      exact hxCent.2
-    · rcases hTypeP with ⟨_U, _W1, _W2, _hP, _hSourceType, hA, _hA0, _hLate⟩
-      rw [hA, section8CentralizerUnion] at hxA
-      rcases hxA with ⟨_z, _hz, hxCent⟩
-      exact hxCent.2
-  have hA0_ne_one : ∀ x : G, x ∈ A0 → x ≠ 1 := by
-    intro x hxA0
-    rcases hCases with hTypeI | hTypeP
-    · rcases hTypeI with ⟨_hTypeI, _hA, hA0⟩
-      exact hA_ne_one x (by simpa [hA0] using hxA0)
-    · rcases hTypeP with ⟨_U, W1, W2, _hP, _hSourceType, _hA, hA0, _hLate⟩
-      rw [hA0] at hxA0
-      rcases hxA0 with hxA | hxConj
-      · exact hA_ne_one x hxA
-      · rcases hxConj with ⟨w, hw, m, _hmM, hx_eq⟩
-        intro hx_one
-        have hmw_one : m * w * m⁻¹ = 1 := by
-          simpa [hx_one] using hx_eq.symm
-        have hw_one : w = 1 := by
-          have h := congrArg (fun z : G => m⁻¹ * z * m) hmw_one
-          simpa [mul_assoc] using h
-        exact hw.2 (Or.inl (by simp [hw_one]))
-  intro x hx
-  rcases hX with rfl | rfl
-  · exact hA_ne_one x hx
-  · exact hA0_ne_one x hx
-
 private theorem theorem_8_15_mem_source_X_mem_M
     {G : Type u} [Group G] [Finite G]
     {M MF Ms : Subgroup G} {A A0 A1 X : Set G}
@@ -173,7 +135,7 @@ private theorem theorem_8_15_mem_source_X_mem_M
     · rcases hTypeP with ⟨_U, _W1, _W2, _hP, _hSourceType, hA, _hA0, _hLate⟩
       rw [hA, section8CentralizerUnion] at hxA
       rcases hxA with ⟨_z, _hz, hxCent⟩
-      exact (section12_ambientDerivedSubgroup_le (G := G) (E := M)) hxCent.1.1
+      exact (section15_ambientDerived_le (G := G) (M := M)) hxCent.1.1
   have hA0_mem : ∀ x : G, x ∈ A0 → x ∈ M := by
     intro x hxA0
     rcases hCases with hTypeI | hTypeP
@@ -195,18 +157,6 @@ private theorem theorem_8_15_mem_source_X_mem_M
   rcases hX with rfl | rfl
   · exact hA_mem x hx
   · exact hA0_mem x hx
-
-private theorem theorem_8_15_exists_nonidentity_of_ne_bot
-    {G : Type u} [Group G] {H : Subgroup G} (hH : H ≠ ⊥) :
-    ∃ x : G, x ∈ H ∧ x ≠ 1 := by
-  classical
-  by_contra hnone
-  apply hH
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  by_cases hx1 : x = 1
-  · simp [hx1]
-  · exact False.elim (hnone ⟨x, hx, hx1⟩)
 
 private theorem theorem_8_15_typeP_MF_ne_bot
     {G : Type u} [Group G] [Finite G]
@@ -287,7 +237,7 @@ private theorem theorem_8_15_A1_nonempty
     (hNotation : notation_8_10_source_data M MF Ms A A0 A1) :
     ∃ x : G, x ∈ A1 ∧ x ≠ 1 := by
   rcases hNotation with ⟨_hM, _hMF, hMs, hA1, _hCases⟩
-  rcases theorem_8_15_exists_nonidentity_of_ne_bot
+  rcases exists_ne_one_of_ne_bot
       (G := G) (H := Ms) (theorem_8_15_msChoiceSource_ne_bot hMs) with
     ⟨x, hxMs, hxne⟩
   exact ⟨x, by simpa [hA1, a1Set] using ⟨hxMs, hxne⟩, hxne⟩
@@ -476,7 +426,7 @@ private theorem theorem_8_15_coprime_orders
       have hcard_eq :
           Nat.card ((elementCentralizerIn LF x).subgroupOf LF) =
             Nat.card (elementCentralizerIn LF x) :=
-        natCard_subgroupOf_eq (elementCentralizerIn LF x) LF inf_le_left
+        rankThree_card_subgroupOf_eq (elementCentralizerIn LF x) LF inf_le_left
       simpa [hcard_eq] using hcard_dvd'
     simpa [hReqx, Section2.centralizerIn, Section2.elementCentralizer,
       elementCentralizerIn] using
@@ -502,9 +452,9 @@ private theorem theorem_8_15_hypothesis2_of_normalizer_eq
       theorem_8_15_source_data M MF Ms A A0 A1 Achoice D tildeA tildeA0 tildeA1 R :=
     ⟨hNotation, h14, hChoice⟩
   have hA0_ne_one : ∀ x : G, x ∈ A0 → x ≠ 1 :=
-    theorem_8_15_mem_source_X_ne_one hNotation (Or.inr rfl)
+    theorem_8_13_mem_source_X_ne_one hNotation (Or.inr rfl)
   have hA_ne_one : ∀ x : G, x ∈ A → x ≠ 1 :=
-    theorem_8_15_mem_source_X_ne_one hNotation (Or.inl rfl)
+    theorem_8_13_mem_source_X_ne_one hNotation (Or.inl rfl)
   have hA0_mem_M : ∀ x : G, x ∈ A0 → x ∈ M :=
     theorem_8_15_mem_source_X_mem_M hNotation (Or.inr rfl)
   have hA_mem_M : ∀ x : G, x ∈ A → x ∈ M :=
@@ -584,7 +534,7 @@ private theorem theorem_8_15_le_normalizer_nonidentity
     · intro hx1
       exact hx.2 (by simp [hx1])
 
-private theorem theorem_8_15_le_normalizer_centralizerUnion
+public theorem theorem_8_15_le_normalizer_centralizerUnion
     {G : Type u} [Group G] {M C H : Subgroup G}
     (hMnormC : M ≤ Subgroup.normalizer (C : Set G))
     (hMnormH : M ≤ Subgroup.normalizer (H : Set G)) :
@@ -626,7 +576,7 @@ private theorem theorem_8_15_le_normalizer_centralizerUnion
     have hback := hforward m⁻¹ (M.inv_mem hmM) (m * y * m⁻¹) hy
     simpa [mul_assoc] using hback
 
-private theorem theorem_8_15_le_normalizer_conjugates_by_M
+public theorem theorem_8_15_le_normalizer_conjugates_by_M
     {G : Type u} [Group G] {M : Subgroup G} {X : Set G} :
     M ≤ Subgroup.normalizer (section16ConjugatesOfSetBySet X (M : Set G)) := by
   classical
@@ -649,24 +599,6 @@ private theorem theorem_8_15_le_normalizer_conjugates_by_M
       _ = m⁻¹ * (n * x * n⁻¹) * m := hz'
       _ = (m⁻¹ * n) * x * (m⁻¹ * n)⁻¹ := by group
 
-private theorem theorem_8_15_le_normalizer_union
-    {G : Type u} [Group G] {M : Subgroup G} {X Y : Set G}
-    (hX : M ≤ Subgroup.normalizer X)
-    (hY : M ≤ Subgroup.normalizer Y) :
-    M ≤ Subgroup.normalizer (X ∪ Y) := by
-  intro m hmM
-  change ∀ z : G, z ∈ X ∪ Y ↔ m * z * m⁻¹ ∈ X ∪ Y
-  intro z
-  constructor
-  · intro hz
-    rcases hz with hzX | hzY
-    · exact Or.inl ((hX hmM z).1 hzX)
-    · exact Or.inr ((hY hmM z).1 hzY)
-  · intro hz
-    rcases hz with hzX | hzY
-    · exact Or.inl ((hX hmM z).2 hzX)
-    · exact Or.inr ((hY hmM z).2 hzY)
-
 private theorem theorem_8_15_le_normalizer_choice
     {G : Type u} [Group G] [Finite G]
     {M MF Ms : Subgroup G}
@@ -681,7 +613,7 @@ private theorem theorem_8_15_le_normalizer_choice
   rcases hMFIn with ⟨hMFM, hMFnorm, _hMFnil, _hMFhall⟩
   let Dsub : Subgroup G := ambientDerivedSubgroup M
   have hDleM : Dsub ≤ M := by
-    simpa [Dsub] using (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    simpa [Dsub] using (section15_ambientDerived_le (G := G) (M := M))
   have hDnorm : (Dsub.subgroupOf M).Normal := by
     simpa [Dsub] using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
   have hMnormM : M ≤ Subgroup.normalizer (M : Set G) := Subgroup.le_normalizer
@@ -729,7 +661,7 @@ private theorem theorem_8_15_le_normalizer_choice
           (G := G) (M := M) (X := section16HatW W1 W2)
       have hMnormA0 : M ≤ Subgroup.normalizer A0 := by
         have hraw :=
-          theorem_8_15_le_normalizer_union
+          theorem_8_16_le_normalizer_union
             (G := G) (M := M) (X := A)
             (Y := section16ConjugatesOfSetBySet (section16HatW W1 W2) (M : Set G))
             hMnormA hMnormConj
@@ -897,7 +829,7 @@ private theorem theorem_8_15_typeP_A_preimage_subset_derived_nonidentity
   rw [hA, section8CentralizerUnion] at hx
   rcases hx with ⟨_z, _hz, hxCent⟩
   constructor
-  · rw [← section12_ambientDerivedSubgroup_subgroupOf_eq]
+  · rw [← section15_ambientDerived_subgroupOf_eq]
     change (x : G) ∈ ambientDerivedSubgroup M
     exact hxCent.1.1
   · intro hxOne
@@ -930,7 +862,7 @@ private theorem theorem_8_15_hypothesis46_centralizers_subset_A
   · constructor
     · constructor
       · have hyDer : y ∈ (derivedSubgroup M : Subgroup M) := hyCent.1
-        rw [← section12_ambientDerivedSubgroup_subgroupOf_eq] at hyDer
+        rw [← section15_ambientDerived_subgroupOf_eq] at hyDer
         change (y : G) ∈ ambientDerivedSubgroup M at hyDer
         exact hyDer
       · have hyCommM :=
@@ -958,26 +890,9 @@ private theorem theorem_8_15_typeP_MF_le_derived
       _hW1normU, hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq, _hFittingLeD,
       _hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
   intro x hx
-  rw [← section12_ambientDerivedSubgroup_subgroupOf_eq]
+  rw [← section15_ambientDerived_subgroupOf_eq]
   change (x : G) ∈ ambientDerivedSubgroup M
   exact hcompDU.1 (by simpa [Subgroup.mem_subgroupOf] using hx)
-
-private theorem theorem_8_15_typeP_W2_le_ambientDerived
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : typePDefinitionData M MF U W1 W2) :
-    W2 ≤ ambientDerivedSubgroup M := by
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq, _hFittingLeD,
-      hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
-  intro z hz
-  have hDerDer_le_Der :
-      section16SecondDerivedSubgroup M ≤ ambientDerivedSubgroup M := by
-    simpa [section16SecondDerivedSubgroup] using
-      (section12_ambientDerivedSubgroup_le (G := G)
-        (E := ambientDerivedSubgroup M))
-  exact hDerDer_le_Der (hW2le hz).2
 
 private theorem theorem_8_15_typeP_W2_le_MF
     {G : Type u} [Group G] [Finite G]
@@ -990,43 +905,6 @@ private theorem theorem_8_15_typeP_W2_le_MF
       hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
   intro z hz
   exact (hW2le hz).1
-
-private theorem theorem_8_15_typeP_W2_le_Ms
-    {G : Type u} [Group G] [Finite G]
-    {M MF Ms U W1 W2 : Subgroup G} {A A0 A1 : Set G}
-    (hNotation : notation_8_10_source_data M MF Ms A A0 A1)
-    (hP : typePDefinitionData M MF U W1 W2) :
-    W2 ≤ Ms := by
-  rcases hNotation with ⟨_hM, _hMF, hMs, _hA1, _hCases⟩
-  rcases hP with
-    ⟨_hMFP, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq, _hFittingLeD,
-      hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
-  have hW2MF : W2 ≤ MF := fun z hz => (hW2le hz).1
-  have hW2D : W2 ≤ ambientDerivedSubgroup M :=
-    fun z hz => by
-      have hDerDer_le_Der :
-          section16SecondDerivedSubgroup M ≤ ambientDerivedSubgroup M := by
-        simpa [section16SecondDerivedSubgroup] using
-          (section12_ambientDerivedSubgroup_le (G := G)
-            (E := ambientDerivedSubgroup M))
-      exact hDerDer_le_Der (hW2le hz).2
-  rcases hMs with hI | hII | hIII | hIV | hV
-  · rcases hI with ⟨_hI, _hnotII, _hnotIII, _hnotIV, _hnotV, hMs_eq⟩
-    rw [hMs_eq]
-    exact hW2MF
-  · rcases hII with ⟨_hnotI, _hII, _hnotIII, _hnotIV, _hnotV, hMs_eq⟩
-    rw [hMs_eq]
-    exact hW2MF
-  · rcases hIII with ⟨_hnotI, _hnotII, _hIII, _hnotIV, _hnotV, hMs_eq⟩
-    rw [hMs_eq]
-    exact hW2D
-  · rcases hIV with ⟨_hnotI, _hnotII, _hnotIII, _hIV, _hnotV, hMs_eq⟩
-    rw [hMs_eq]
-    exact hW2D
-  · rcases hV with ⟨_hnotI, _hnotII, _hnotIII, _hnotIV, _hV, hMs_eq⟩
-    rw [hMs_eq]
-    exact hW2MF
 
 private theorem theorem_8_15_typeP_MF_le_Ms
     {G : Type u} [Group G] [Finite G]
@@ -1065,7 +943,7 @@ private theorem theorem_8_15_typeP_Ms_normal
     theorem_8_15_typeP_MF_normal
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2) hP
   have hDnorm : ((ambientDerivedSubgroup M).subgroupOf M).Normal := by
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using
+    simpa [section15_ambientDerived_subgroupOf_eq] using
       (inferInstance : (derivedSubgroup M).Normal)
   rcases hMs with hI | hII | hIII | hIV | hV
   · rcases hI with ⟨_hI, _hnotII, _hnotIII, _hnotIV, _hnotV, hMs_eq⟩
@@ -1095,7 +973,7 @@ private theorem theorem_8_15_typeP_Ms_le_derived
     theorem_8_15_typeP_MF_le_derived
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2) hP
   have hDleD : (ambientDerivedSubgroup M).subgroupOf M ≤ derivedSubgroup M := by
-    rw [section12_ambientDerivedSubgroup_subgroupOf_eq]
+    rw [section15_ambientDerived_subgroupOf_eq]
   rcases hMs with hI | hII | hIII | hIV | hV
   · rcases hI with ⟨_hI, _hnotII, _hnotIII, _hnotIV, _hnotV, hMs_eq⟩
     rw [hMs_eq]
@@ -1113,58 +991,6 @@ private theorem theorem_8_15_typeP_Ms_le_derived
     rw [hMs_eq]
     exact hMFleD
 
-private theorem theorem_8_15_typeP_W2_le_M
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : typePDefinitionData M MF U W1 W2) :
-    W2 ≤ M := by
-  rcases hP with
-    ⟨hMF, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq, _hFittingLeD,
-      hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
-  intro x hx
-  exact hMF.1.1 ((hW2le hx).1)
-
-private theorem theorem_8_15_typeP_W1_inf_W2_eq_bot
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : typePDefinitionData M MF U W1 W2) :
-    W1 ⊓ W2 = ⊥ := by
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1hall, hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq, _hFittingLeD,
-      hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
-  apply le_antisymm
-  · intro x hx
-    have hxD : x ∈ ambientDerivedSubgroup M := by
-      have hDerDer_le_Der :
-          section16SecondDerivedSubgroup M ≤ ambientDerivedSubgroup M := by
-        simpa [section16SecondDerivedSubgroup] using
-          (section12_ambientDerivedSubgroup_le (G := G)
-            (E := ambientDerivedSubgroup M))
-      exact hDerDer_le_Der (hW2le hx.2).2
-    have hxInf : x ∈ ambientDerivedSubgroup M ⊓ W1 := ⟨hxD, hx.1⟩
-    simpa using hcompMW1.2.2.2.le_bot hxInf
-  · exact bot_le
-
-private theorem theorem_8_15_typeP_W2_le_centralizer_W1
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : typePDefinitionData M MF U W1 W2) :
-    W2 ≤ Subgroup.centralizer (W1 : Set G) := by
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq, _hFittingLeD,
-      _hW2le, _hW2cyc, _hW2ne, hCent, _hHatW⟩
-  intro y hy
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  by_cases hx1 : x = 1
-  · simp [hx1]
-  · have hyCent : y ∈ elementCentralizerIn (ambientDerivedSubgroup M) x := by
-      simpa [hCent x hx hx1] using hy
-    exact (Subgroup.mem_centralizer_singleton_iff.mp hyCent.2).symm
-
 private theorem theorem_8_15_typeP_semidirect_derived_W1
     {G : Type u} [Group G] [Finite G]
     {M MF U W1 W2 : Subgroup G}
@@ -1177,7 +1003,7 @@ private theorem theorem_8_15_typeP_semidirect_derived_W1
       _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq, _hFittingLeD,
       _hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
   have hDnorm : ((ambientDerivedSubgroup M).subgroupOf M).Normal := by
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using
+    simpa [section15_ambientDerived_subgroupOf_eq] using
       (inferInstance : (derivedSubgroup M).Normal)
   let : ((ambientDerivedSubgroup M).subgroupOf M).Normal := hDnorm
   have hsup_local :
@@ -1204,7 +1030,7 @@ private theorem theorem_8_15_typeP_semidirect_derived_W1
   · apply le_antisymm
     · intro x hx
       have hxDsub : x ∈ (ambientDerivedSubgroup M).subgroupOf M := by
-        simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hx.1
+        simpa [section15_ambientDerived_subgroupOf_eq] using hx.1
       have hxInf : (x : G) ∈ ambientDerivedSubgroup M ⊓ W1 := by
         constructor
         · simpa [Subgroup.mem_subgroupOf] using hxDsub
@@ -1224,7 +1050,7 @@ private theorem theorem_8_15_typeP_semidirect_derived_W1
         (t := W1.subgroupOf M) (x := c)).1 hcSup with
       ⟨d, hdD, w, hwW1, hmul⟩
     refine ⟨d, ?_, w, hwW1, ?_⟩
-    · simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hdD
+    · simpa [section15_ambientDerived_subgroupOf_eq] using hdD
     · simpa using hmul.symm
 
 private theorem theorem_8_15_typeP_centralizerIn_derived_eq_W2
@@ -1248,7 +1074,7 @@ private theorem theorem_8_15_typeP_centralizerIn_derived_eq_W2
   constructor
   · intro hy
     have hyDsub : y ∈ (ambientDerivedSubgroup M).subgroupOf M := by
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hy.1
+      simpa [section15_ambientDerived_subgroupOf_eq] using hy.1
     have hyDerG : ((y : M) : G) ∈ ambientDerivedSubgroup M := by
       simpa [Subgroup.mem_subgroupOf] using hyDsub
     have hyCommM :
@@ -1273,7 +1099,7 @@ private theorem theorem_8_15_typeP_centralizerIn_derived_eq_W2
     constructor
     · have hyDsub : y ∈ (ambientDerivedSubgroup M).subgroupOf M := by
         simpa [Subgroup.mem_subgroupOf] using hyCentG.1
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hyDsub
+      simpa [section15_ambientDerived_subgroupOf_eq] using hyDsub
     · have hyCommG :
           ((y : M) : G) * ((x : M) : G) =
             ((x : M) : G) * ((y : M) : G) :=
@@ -1297,13 +1123,13 @@ public theorem theorem_8_15_typeP_W_internalDirectProduct
       _hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
   rcases hW1hall with ⟨hW1M, _hW1HallSub⟩
   have hW2M : W2 ≤ M :=
-    theorem_8_15_typeP_W2_le_M
+    typeP_W2_le_M
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2) hP0
   have hW2centW1 : W2 ≤ Subgroup.centralizer (W1 : Set G) :=
-    theorem_8_15_typeP_W2_le_centralizer_W1
+    typeP_W2_le_centralizer_W1_89
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2) hP0
   have hW1infW2 : W1 ⊓ W2 = ⊥ :=
-    theorem_8_15_typeP_W1_inf_W2_eq_bot
+    typeP_W1_inf_W2_eq_bot
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2) hP0
   have hW1_norm_W2 : W1 ≤ Subgroup.normalizer (W2 : Set G) := by
     intro a ha
@@ -1402,7 +1228,7 @@ public theorem theorem_8_15_typeP_W_internalDirectProduct
       have hval := congrArg (fun z : W => (z : G)) hab
       simpa [aM, bM, cW] using hval.symm
 
-private theorem theorem_8_15_hypothesis42_core
+public theorem theorem_8_15_hypothesis42_core
     {G : Type u} [Group G] [Finite G]
     {M MF U W1 W2 : Subgroup G}
     (hG : IsMinCE G)
@@ -1420,7 +1246,7 @@ private theorem theorem_8_15_hypothesis42_core
       _hW2le, hW2cyc, hW2ne, _hCent, _hHatW⟩
   rcases hW1hall with ⟨hW1M, hW1HallSub⟩
   have hW2M : W2 ≤ M :=
-    theorem_8_15_typeP_W2_le_M
+    typeP_W2_le_M
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2) hP0
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact theorem_8_15_typeP_semidirect_derived_W1
@@ -1432,7 +1258,7 @@ private theorem theorem_8_15_hypothesis42_core
     apply hW1ne
     apply (Subgroup.card_eq_one (H := W1)).1
     have hcard_eq : Nat.card (W1.subgroupOf M) = Nat.card W1 :=
-      natCard_subgroupOf_eq W1 M hW1M
+      rankThree_card_subgroupOf_eq W1 M hW1M
     rwa [← hcard_eq]
   · exact (Subgroup.subgroupOfEquivOfLe (H := W2) (K := M) hW2M).isCyclic.2
       hW2cyc
@@ -1440,7 +1266,7 @@ private theorem theorem_8_15_hypothesis42_core
     apply hW2ne
     apply (Subgroup.card_eq_one (H := W2)).1
     have hcard_eq : Nat.card (W2.subgroupOf M) = Nat.card W2 :=
-      natCard_subgroupOf_eq W2 M hW2M
+      rankThree_card_subgroupOf_eq W2 M hW2M
     rwa [← hcard_eq]
   · exact theorem_8_15_typeP_centralizerIn_derived_eq_W2
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2) hP0
@@ -1459,27 +1285,13 @@ private theorem theorem_8_15_hypothesis42_core
   · let : IsMinCE G := hG
     have hWleM : W1 ⊔ W2 ≤ M := sup_le hW1M hW2M
     have hWodd : Odd (Nat.card (W1 ⊔ W2 : Subgroup G)) :=
-      odd_of_card_dvd IsMinCE.odd_order
+      Odd.of_dvd_nat IsMinCE.odd_order
         (Subgroup.card_subgroup_dvd_card (W1 ⊔ W2 : Subgroup G))
     have hcard_eq :
         Nat.card ((W1 ⊔ W2).subgroupOf M) =
           Nat.card (W1 ⊔ W2 : Subgroup G) :=
-      natCard_subgroupOf_eq (W1 ⊔ W2 : Subgroup G) M hWleM
+      rankThree_card_subgroupOf_eq (W1 ⊔ W2 : Subgroup G) M hWleM
     simpa [hcard_eq] using hWodd
-
-/-- A Type-P maximal subgroup supplies the PF `(4.2)` package for
-`M'`, `W₁`, `W₂`, and `W₁ ⊔ W₂`. -/
-public theorem theorem_8_15_hypothesis_4_2_of_typeP
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hG : IsMinCE G)
-    (hP : typePDefinitionData M MF U W1 W2) :
-    Section4.hypothesis_4_2_statement
-      (derivedSubgroup M)
-      (W1.subgroupOf M)
-      (W2.subgroupOf M)
-      ((W1 ⊔ W2).subgroupOf M) :=
-  theorem_8_15_hypothesis42_core hG hP
 
 
 public theorem theorem_8_15_typeP_W2_subgroupOf_le_derived
@@ -1489,10 +1301,10 @@ public theorem theorem_8_15_typeP_W2_subgroupOf_le_derived
     W2.subgroupOf M ≤ derivedSubgroup M := by
   intro x hx
   have hxD : ((x : M) : G) ∈ ambientDerivedSubgroup M :=
-    theorem_8_15_typeP_W2_le_ambientDerived
+    typeP_W2_le_ambientDerived_89
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2)
       hP (by simpa [Subgroup.mem_subgroupOf] using hx)
-  rw [← section12_ambientDerivedSubgroup_subgroupOf_eq]
+  rw [← section15_ambientDerived_subgroupOf_eq]
   simpa [Subgroup.mem_subgroupOf] using hxD
 
 
@@ -1511,7 +1323,7 @@ public theorem theorem_8_15_hypothesis_3_1_of_typeP
       (W1.subgroupOf M)
       (W2.subgroupOf M)
       ((W1 ⊔ W2).subgroupOf M)
-      (theorem_8_15_hypothesis_4_2_of_typeP
+      (theorem_8_15_hypothesis42_core
         (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2)
         hG hP)).2
 
@@ -1566,7 +1378,7 @@ private theorem theorem_8_15_hypothesis46_core
         (G := G) (M := M) (Ms := Ms) (H := H) (A := A) hA hMFleMs
   · have hW2Ms : W2.subgroupOf M ≤ H.subgroupOf M := by
       intro x hx
-      exact theorem_8_15_typeP_W2_le_Ms
+      exact theorem_8_13_typeP_W2_le_Ms
         (G := G) (M := M) (MF := MF) (Ms := H) (U := U) (W1 := W1)
         (W2 := W2) (A := A) (A0 := A0) (A1 := A1) hNotation hP
         (by simpa [Subgroup.mem_subgroupOf] using hx)
@@ -1580,7 +1392,7 @@ private theorem theorem_8_15_hypothesis46_core
     · exact theorem_8_15_hypothesis46_centralizers_subset_A
         (G := G) (M := M) (Ms := H) (H := H) (A := A) hA le_rfl
 
-private theorem theorem_8_15_hypothesis46
+public theorem theorem_8_15_hypothesis46
     {G : Type u} [Group G] [Finite G]
     {M MF Ms : Subgroup G}
     {A A0 A1 D tildeA tildeA0 tildeA1 Achoice : Set G}
@@ -1630,23 +1442,7 @@ private theorem theorem_8_15_hypothesis46
       (R := R) hG hData U W1 W2 hWitness (Or.inr rfl)
   exact ⟨⟨hA0pre, h46MF, hAsub⟩, ⟨hA0pre, h46Ms, hAsub⟩⟩
 
-/-- PF `(8.15)` supplies the bare Section `(4.6)` statements for the Type-P
-witness selected by the PF `(8.10)` notation. -/
-public theorem theorem_8_15_hypothesis_4_6_source
-    {G : Type u} [Group G] [Finite G]
-    {M MF Ms : Subgroup G}
-    {A A0 A1 D tildeA tildeA0 tildeA1 Achoice : Set G}
-    {R : G → Subgroup G}
-    (hG : IsMinCE G)
-    (hData : theorem_8_15_source_data M MF Ms A A0 A1 Achoice D
-      tildeA tildeA0 tildeA1 R) :
-    ∀ U W1 W2 : Subgroup G,
-      notation_8_10_source_typeP_witness M MF Ms A A0 A1 U W1 W2 →
-        section8Hypothesis46Source M W1 W2 MF A A0 ∧
-          section8Hypothesis46Source M W1 W2 Ms A A0 :=
-  theorem_8_15_hypothesis46 hG hData
-
-private theorem theorem_8_15_inducedFromNonkernelFamily
+public theorem theorem_8_15_inducedFromNonkernelFamily
     {G : Type u} [Group G] [Finite G]
     {M Ms : Subgroup G}
     {S : Finset (Section1.ClassFunction M)}

@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TwoFixedA5
 import CFSG.Quasithin.EmptyFaithful.S146zXGIdent
 import CFSG.Monster.Existence.StdOdd.Coprime
 import CFSG.RankThree.PartOne.S11c.Simple168
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S22c
 
 public section
 
@@ -32,10 +36,6 @@ theorem dvd_of_dvd_mul_24 {p r : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 
   · have := Nat.le_of_dvd (by norm_num) h
     omega
 
-theorem card_perm_fin_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem exists_card_eq_two_pow {Y : Type} [Group Y] [Finite Y] {Q : Subgroup Y} (hQ2 : IsPGroup 2 Q)
     (hQ : Q ≠ ⊥) {r : ℕ} (hr : Odd r) (hY : Nat.card Y ∣ 8 * r) :
     ∃ n, 1 ≤ n ∧ n ≤ 3 ∧ Nat.card Q = 2 ^ n := by
@@ -53,7 +53,7 @@ theorem exists_commute_of_card {W : Type} [Group W] [Finite W] {p : ℕ} [Fact p
     (hR : ¬ Nat.card R ≡ 1 [MOD p]) : ∃ t ∈ R, orderOf t = 2 ∧ g * t = t * g := by
   have hcnt := CFSG.Monster.Existence.StdOdd.card_modEq_inf_centralizer (p := p) (P := zpowers g) (F := R)
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hg, pow_one]))
-    (zpowers_le.2 (CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem hgR))
+    (zpowers_le.2 (mem_normalizer_of_forall hgR))
   have hC : IsPGroup 2 ↥(R ⊓ centralizer (zpowers g : Set W)) := hR2.to_le inf_le_left
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hC
   have hn0 : n ≠ 0 := by
@@ -65,18 +65,6 @@ theorem exists_commute_of_card {W : Type} [Group W] [Finite W] {p : ℕ} [Fact p
   exact ⟨t, (Subgroup.mem_inf.1 htm).1, by rwa [Subgroup.orderOf_mk] at ht,
     mem_centralizer_iff.1 (Subgroup.mem_inf.1 htm).2 g (mem_zpowers g)⟩
 
-theorem nonempty_mulEquiv_alt_five {X : Type} [Group X] (h : IsL2Ev X 2) :
-    Nonempty (X ≃* alternatingGroup (Fin 5)) := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  have := Fintype.ofFinite F
-  have : Fintype (GaloisField 2 2) := Fintype.ofFinite _
-  have hcard : Fintype.card F = Fintype.card (GaloisField 2 2) := by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, GaloisField.card 2 2 two_ne_zero]
-  obtain ⟨e₂⟩ := CFSG.Quasithin.S146zX.nonempty_mulEquiv_sl_two_four_of_alt_five
-  exact ⟨(e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).symm).trans
-    ((CFSG.GorensteinWalter.FieldTransport.specialLinearGroupMulEquiv
-      (FiniteField.ringEquivOfCardEq hcard)).trans e₂)⟩
-
 theorem false_of_five {Y Z : Type} [Group Y] [Finite Y] [Group Z] (e : Y ≃* Z) {j : Z →* Perm (Fin 5)}
     (hj : Function.Injective j) {φ : Perm (Fin 5) →* MulAut Z} (hφ : Function.Bijective φ)
     (hφj : ∀ c z, j (φ c z) = c * j z * c⁻¹) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {σ : MulAut Y}
@@ -87,7 +75,7 @@ theorem false_of_five {Y Z : Type} [Group Y] [Finite Y] [Group Z] (e : Y ≃* Z)
   have hco : orderOf c = p := by rw [← orderOf_injective φ hφ.1 c, hc, MulEquiv.orderOf_eq, hσ]
   have h5 : p ∣ 24 * 5 := by
     rw [← hco]
-    exact (orderOf_dvd_natCard c).trans (dvd_of_eq (card_perm_fin_five.trans (by norm_num)))
+    exact (orderOf_dvd_natCard c).trans (dvd_of_eq (card_perm_five.trans (by norm_num)))
   obtain rfl : p = 5 := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 (dvd_of_dvd_mul_24 hp hp5 h5)
   set ι : Y →* Perm (Fin 5) := j.comp e.toMonoidHom
   have hιi : Function.Injective ι := hj.comp e.injective
@@ -96,7 +84,7 @@ theorem false_of_five {Y Z : Type} [Group Y] [Finite Y] [Group Z] (e : Y ≃* Z)
     rwa [hc, show MulAut.congr e σ (e y) = e (σ y) by
       show e (σ (e.symm (e y))) = e (σ y); rw [MulEquiv.symm_apply_apply]] at h1
   obtain ⟨n, hn1, hn3, hn⟩ := exists_card_eq_two_pow hQ2 hQ (r := 15) ⟨7, by norm_num⟩
-    ((Subgroup.card_dvd_of_injective ι hιi).trans (dvd_of_eq (card_perm_fin_five.trans (by norm_num))))
+    ((Subgroup.card_dvd_of_injective ι hιi).trans (dvd_of_eq (card_perm_five.trans (by norm_num))))
   obtain ⟨t, -, ht, hct⟩ := exists_commute_of_card hco (R := Q.map ι)
     (by rintro _ ⟨q, hq, rfl⟩; exact ⟨σ q, hσQ q hq, hσc q⟩) (hQ2.map ι)
     (by rw [Subgroup.card_map_of_injective hιi, hn]; interval_cases n <;> decide)
@@ -112,7 +100,7 @@ theorem false_of_isL3 {Y : Type} [Group Y] [Finite Y] (h : IsL3 Y 1) {p : ℕ} (
     {σ : MulAut Y} (hσ : orderOf σ = p) {Q : Subgroup Y} (hQ2 : IsPGroup 2 Q) (hQ : Q ≠ ⊥)
     (hσQ : ∀ q ∈ Q, σ q ∈ Q) : False := by
   have : Fact p.Prime := ⟨hp⟩
-  have : IsSimpleGroup Y := PartTwo.isSimpleGroup_of_isL3 h
+  have : IsSimpleGroup Y := PartTwo.s168e3_isSimpleGroup_of_isL3 h
   have h168 : Nat.card Y = 168 := PartTwo.card_eq_of_isL3 h
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) := by
     refine (injective_iff_map_eq_one _).2 fun g hg => ?_
@@ -200,7 +188,7 @@ theorem ne_bot_of_bad {X : Type} [Group X] [Finite X] {H : Subgroup X}
   · rw [PartTwo.card_eq_of_isL3 h] at h1
     norm_num at h1
   · obtain ⟨e⟩ : Nonempty (↥(⊥ : Subgroup X) ≃* Perm (Fin 5)) := h
-    rw [Nat.card_congr e.toEquiv, card_perm_fin_five] at h1
+    rw [Nat.card_congr e.toEquiv, card_perm_five] at h1
     norm_num at h1
 
 end Aut
@@ -237,7 +225,7 @@ theorem piMul_conj (hd : IsInternalDirect H Nb) {g : X} (hg : ∀ k, g ∈ norma
 theorem mem_normalizer_proj [Finite X] (hd : IsInternalDirect H Nb) {g : X}
     (hg : ∀ k, g ∈ normalizer (Nb k : Set X)) {A : Subgroup X} (hgA : g ∈ normalizer (A : Set X)) (j : Fin m) :
     g ∈ normalizer (P2251e.proj hd j A : Set X) := by
-  refine CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem fun b hb => ?_
+  refine mem_normalizer_of_forall fun b hb => ?_
   obtain ⟨f, hfA, rfl⟩ := (P2251e.mem_proj hd j).1 hb
   refine (P2251e.mem_proj hd j).2
     ⟨fun k => ⟨g * (f k : X) * g⁻¹, (mem_normalizer_iff.1 (hg k) _).1 (f k).2⟩, ?_, rfl⟩
@@ -245,11 +233,6 @@ theorem mem_normalizer_proj [Finite X] (hd : IsInternalDirect H Nb) {g : X}
   exact (mem_normalizer_iff.1 hgA _).1 hfA
 
 end Conj
-
-theorem isPGroup_zpowers_of_pow {X : Type} [Group X] {p : ℕ} [hp : Fact p.Prime] {y : X} {n : ℕ}
-    (h : y ^ p ^ n = 1) : IsPGroup p (zpowers y) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp.out).1 (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
 theorem mem_normalizer_mbarImage {G : Type} [Group G] [Finite G] {M V Y : Subgroup G} {x : G} (hxM : x ∈ M)
     (hxY : x ∈ normalizer (Y : Set G)) :
@@ -312,7 +295,7 @@ theorem uc22p2251f_mem_centralizer {G : Type} [Group G] [Finite G] (D : Data G) 
       exact hne (τ.injective (hτj (τ i) hne))
     · exact hτj k hk
   have hxbNk : ∀ k, xb ∈ normalizer (Nb k : Set (MBar D.M D.U)) := fun k =>
-    CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem fun a ha => by
+    mem_normalizer_of_forall fun a ha => by
       rw [← hτ' k]
       exact hconj k a ha
   have hJM : IsPGroup 2 ↥((jOf D.T).subgroupOf D.M) :=
@@ -324,7 +307,7 @@ theorem uc22p2251f_mem_centralizer {G : Type} [Group G] [Finite G] (D : Data G) 
       exact fun y hy => commute_of_bad hbad (P2251e.proj_le hd i _) (P2251e.isPGroup_proj hd i (hJM.map _))
         (P2251e.proj_jOf_ne_bot D hd (ne_bot_of_bad hbad)) hp hp5 hxb1 (hxbNk i)
         (mem_normalizer_proj hd hxbNk hxbJ i) y (P2251e.proj_le hd i _ hy)
-    · exact CFSG.Walter.JT.commute_of_card_le_four hp5 (isPGroup_zpowers_of_pow hxb1)
+    · exact CFSG.Walter.JT.commute_of_card_le_four hp5 (RankThreeTheoremC.RankOneCent.OutFacts.isPGroup_zpowers hxb1)
         ((P2251e.card_proj_jOf D hd (P22y.card_of_isL2Ev_one (hS3 k hk))).le.trans (by norm_num))
         (mem_normalizer_proj hd hxbNk hxbJ k)
   have hcent : ∀ a ∈ mbarImage D.M D.U (jOf D.T), xb * a = a * xb := by
@@ -338,7 +321,7 @@ theorem uc22p2251f_mem_centralizer {G : Type} [Group G] [Finite G] (D : Data G) 
   have hρker : ∀ g : ↥D.M, (g : G) ∈ centralizer (D.U : Set G) → uc22br4_conjAut D.M D.U hV g = 1 :=
     fun g hg => MulEquiv.ext fun u => Subtype.ext (show (g : G) * u * (g : G)⁻¹ = u from
       mul_inv_eq_iff_eq_mul.2 (mem_centralizer_iff.1 hg u u.2).symm)
-  have hA := CFSG.Quasithin.thompson_AxB_element (D.sylowM.isPGroup.to_le (P22x.uc22p22xf_UleT D))
+  have hA := CFSG.Quasithin.thompson_AxB_element (D.sylowM.isPGroup.to_le (Data.u_le_T D))
     (uc22br4_conjAut D.M D.U hV) (B := (jOf D.T).subgroupOf D.M) (hJM.map _) (a := ⟨x, hxM⟩)
     (Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hxM1)
       (Nat.Coprime.pow_left n₀ ((Nat.coprime_primes hp Nat.prime_two).2 (by omega))))

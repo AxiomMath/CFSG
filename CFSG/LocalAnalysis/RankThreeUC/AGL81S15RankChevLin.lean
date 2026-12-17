@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 import CFSG.GroupTheory.WeirSylow.Orthogonal
 import CFSG.LocalAnalysis.SectionRank.OddCover.ScalarCover
 import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -54,18 +55,6 @@ theorem dvd_or_eq_two_of_dvd_mul_two_pow {r a k : ℕ} (hr : r.Prime) (h : r ∣
   · exact Or.inl h1
   · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h1))
 
-theorem card_scalars_statedSL_dvd {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 1 ≤ m) :
-    Nat.card ((StatedScalars (Fin m) F).subgroupOf (StatedSL m F)) ∣ m ∧
-      Nat.card ((StatedScalars (Fin m) F).subgroupOf (StatedSL m F)) ∣ Nat.card F - 1 := by
-  refine ⟨CFSG.SectionRank.OddCover.card_scalars_dvd hm _ fun x c hc => ?_,
-    CFSG.SectionRank.OddCover.card_scalars_dvd hm _ fun x c _ => ?_⟩
-  · have hdet := CFSG.SectionRank.OddCover.det_of_mem_statedSL x.1.2
-    rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
-    exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
-  · rw [← CFSG.SectionRank.OddCover.card_units_eq]
-    exact pow_card_eq_one'
-
 theorem not_dvd_card_scalars_statedSL {F : Type} [Field F] [Fintype F] {r m : ℕ} (hm : 1 ≤ m)
     (hZ : ¬ r ∣ Nat.gcd m (Fintype.card F - 1)) :
     ¬ r ∣ Nat.card ((StatedScalars (Fin m) F).subgroupOf (StatedSL m F)) := fun h => by
@@ -96,7 +85,7 @@ theorem chevA_reduce_to_SL (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} 
         CFSG.Open.pRank r (⊤ : Subgroup ↥(StatedSL (l + 1) F)) := by
   have : Fact r.Prime := ⟨hr⟩
   have hm : CFSG.Open.StatedClassicalModel (K ⧸ Subgroup.center K) .PSL (l + 1) Q.p Q.exponent :=
-    CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   have hLM : CFSG.Models.LieModel (K ⧸ Subgroup.center K) .PSL (l + 1) Q.p Q.exponent :=
     ⟨hm.1, Or.inl hm⟩
   have hdvd := ksm_card_center_dvd hG hq hLM

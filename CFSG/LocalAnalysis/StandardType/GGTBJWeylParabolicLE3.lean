@@ -127,7 +127,7 @@ theorem ggTBJWeylParabolicLE3 {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
         right_inv := fun j => by ext; rfl }
     let P := parMatrix M {j : Λ | j ∉ T}
     let MJ : CoxeterMatrix {j : Λ // j ≠ b} := P.reindex e.symm
-    have hWMJ' : GGIsWeylMatrix MJ := l05nBL_weyl_reindex hWMJ e.symm
+    have hWMJ' : GGIsWeylMatrix MJ := l05nTn_weyl_reindex hWMJ e.symm
     have hMJ_sub : ∀ j j' : {j : Λ // j ≠ b}, MJ.M j j' = M.M j j' := by
       intro j j'
       rw [CoxeterMatrix.reindex_apply, Equiv.symm_symm]

@@ -139,7 +139,7 @@ variable (m : ℕ) (F : Type) [Field F]
   divisible := ∅
   rootGroup := rootGroup m F
 
-private theorem toStd_add (v w : Fin m → ℤ) : toStd m (v + w) = toStd m v + toStd m w := by
+public theorem toStd_add (v w : Fin m → ℤ) : toStd m (v + w) = toStd m v + toStd m w := by
   funext a
   simp only [toStd, Pi.add_apply]
   split_ifs <;> ring
@@ -205,7 +205,7 @@ private theorem rootGroup_ne_bot {γ : Fin m → ℤ} (hγ : γ ∈ roots (isFin
   rw [hbot, Subgroup.mem_bot] at hmem
   have h1 := congrArg (fun g : SpecialLinearGroup (Fin (m + 1)) F =>
     (g : Matrix (Fin (m + 1)) (Fin (m + 1)) F) (idx m γ).1 (idx m γ).2) hmem
-  simp [SpecialLinearGroup.transvection_coe, Matrix.one_apply_ne (idx_spec m hγ).1] at h1
+  simp [Matrix.one_apply_ne (idx_spec m hγ).1] at h1
 
 private theorem two_smul_not_mem {γ : Fin m → ℤ} (hγ : γ ∈ roots (isFiniteType_A m) ∅) :
     2 • γ ∉ roots (isFiniteType_A m) ∅ := by
@@ -368,15 +368,9 @@ private theorem posPart_inf_negPart :
     (idBelow_of_mem_iSup m F _ {γ | γ ∈ roots (isFiniteType_A m) ∅ ∧ ht γ < 0}
       (fun γ hγ => ⟨hγ.1, lev_neg m hγ.1 hγ.2⟩) hxn)
 
-private theorem torus_le_diagonalTorus' (k : Fin m) :
-    torus m F k ≤ SpecialLinearGroup.diagonalTorus F (m + 1) := by
-  rw [torus, Subgroup.closure_le]
-  rintro h ⟨t, ht⟩
-  exact SpecialLinearGroup.mem_diagonalTorus_iff.mpr (by rw [ht]; exact isDiag_diagonal _)
-
 private theorem isDiag_of_mem_torus {k : Fin m} {h : SpecialLinearGroup (Fin (m + 1)) F}
     (hh : h ∈ torus m F k) : (h : Matrix (Fin (m + 1)) (Fin (m + 1)) F).IsDiag :=
-  SpecialLinearGroup.mem_diagonalTorus_iff.mp (torus_le_diagonalTorus' m F k hh)
+  SpecialLinearGroup.mem_diagonalTorus_iff.mp (torus_le_diagonalTorus m F k hh)
 
 private theorem isDiag_mul' {M N : Matrix (Fin (m + 1)) (Fin (m + 1)) F} (hM : M.IsDiag)
     (hN : N.IsDiag) : (M * N).IsDiag := by

@@ -67,11 +67,11 @@ theorem e8A2Trans_image {ent : Fin Tag.E8.rank × Fin Tag.E8.rank × List (Fin T
   simp only [Set.mem_image, e8support13_eq, mem_parabolicRoots_iff_E8]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [wordProd_smul]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact e8A2Trans_forward ent hent x hx
   · intro hy
     obtain ⟨x, hx, hxy⟩ := e8A2Trans_backward ent hent y hy
-    exact ⟨x, hx, by rw [wordProd_smul]; exact hxy⟩
+    exact ⟨x, hx, by rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; exact hxy⟩
 
 theorem exists_v_of_A2 {u : WeylGroup Tag.E8} {S : Set (Fin Tag.E8.rank → ℤ)}
     {ent : Fin Tag.E8.rank × Fin Tag.E8.rank × List (Fin Tag.E8.rank)} (hent : ent ∈ e8A2Trans)

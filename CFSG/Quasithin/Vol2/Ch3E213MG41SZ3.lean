@@ -36,8 +36,8 @@ theorem exists_upper_conj {I : Subgroup (antiSp k)} {g : antiSp k} (hg : IsOppSt
       w * uElt 0 β γ 0 * w⁻¹ * (w * uElt 0 β γ 0 * w⁻¹) = 1 := fun w β γ => by
     calc w * uElt 0 β γ 0 * w⁻¹ * (w * uElt 0 β γ 0 * w⁻¹) =
         w * (uElt 0 β γ 0 * uElt 0 β γ 0) * w⁻¹ := by group
-      _ = 1 := by rw [center_mul_self]; group
-  obtain ⟨n₀, hn₀⟩ := exists_pow_conj_eq (center_mul_self b₀ c₀) (hconj g b₀ c₀)
+      _ = 1 := by rw [P6B.uElt_center_mul_self]; group
+  obtain ⟨n₀, hn₀⟩ := exists_pow_conj_eq (P6B.uElt_center_mul_self b₀ c₀) (hconj g b₀ c₀)
     fun t h1 h2 => eq_one_of_comm_comm hg hb₀ hc₀ hb₀ hc₀ h1 h2
   set z₀ := (uElt 0 b₀ c₀ 0 * (g * uElt 0 b₀ c₀ 0 * g⁻¹)) ^ n₀ with hz₀
   have hz₀I : z₀ ∈ I := I.pow_mem (I.mul_mem hx₀ hy₀) n₀
@@ -53,7 +53,7 @@ theorem exists_upper_conj {I : Subgroup (antiSp k)} {g : antiSp k} (hg : IsOppSt
       _ = g * uElt 0 b' c' 0 * g⁻¹ := by group
   have hyI : g * uElt 0 b' c' 0 * g⁻¹ ∈ I :=
     hy ▸ I.mul_mem (I.mul_mem hz₀I hx') (I.inv_mem hz₀I)
-  obtain ⟨n₁, hn₁⟩ := exists_pow_conj_eq (center_mul_self b c) (hconj g b' c')
+  obtain ⟨n₁, hn₁⟩ := exists_pow_conj_eq (P6B.uElt_center_mul_self b c) (hconj g b' c')
     fun t h1 h2 => eq_one_of_comm_comm hg hb hc hb' hc' h1 h2
   set z := (uElt 0 b c 0 * (g * uElt 0 b' c' 0 * g⁻¹)) ^ n₁ with hz
   have hzI : z ∈ I := I.pow_mem (I.mul_mem hx hyI) n₁

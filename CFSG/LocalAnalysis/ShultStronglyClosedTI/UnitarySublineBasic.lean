@@ -411,3 +411,30 @@ theorem diag3_one_mem_unitary (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) {d :
     simp [HermitianForm.conjTranspose, Matrix.mul_apply, Fin.sum_univ_three, hd']
 
 end CFSG.ShultStronglyClosedTI.UnitaryAutomorphism
+
+end
+
+namespace CFSG.GH74.Uniqueness.Bender
+open Subgroup
+open Matrix
+open scoped Pointwise
+open CFSG.BenderSuzuki
+open CFSG.BenderSuzuki.MatrixGroups
+open CFSG.BenderSuzuki.External
+open CFSG.ShultStronglyClosedTI
+open CFSG.ShultStronglyClosedTI.UnitaryAutomorphism
+variable {E : Type} [Field E] [Finite E] [CharP E 2] (J : HermitianForm 3 E) (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
+
+omit [Finite E] [CharP E 2] in
+public theorem psuMk_torusHom_eq_hermitianTorusPSU (c : normOne J) :
+    psuMk J (torusHom J hJ c) = hermitianTorusPSU J hJ (c : Eˣ) := by
+  apply Subtype.ext
+  rw [coe_psuMk, hermitianTorusPSU_val]
+  congr 1
+  apply Matrix.GeneralLinearGroup.ext
+  intro i j
+  have hc : J.conj ((c : Eˣ) : E) = ((c : Eˣ) : E)⁻¹ := conj_eq_inv_of_mem_normOne J c.2
+  rw [hermitianTorusGL_val, hermitianTorusMatrix_eq, coe_torusHom, coe_diag3]
+  fin_cases i <;> fin_cases j <;> simp [hc, sq]
+
+end CFSG.GH74.Uniqueness.Bender

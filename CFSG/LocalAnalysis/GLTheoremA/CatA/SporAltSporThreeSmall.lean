@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.SporAltSporRows
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Data
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporTh7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import Certificates.Kernel.B3S3.M24Facts
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,36 +18,12 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
   CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.I1416Rows
 
 
-theorem not_isChevSimple_of_not_lieOrder
-    (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) {T : Type} [Group T]
-    [Finite T] {N : ℕ} (hT : Nat.card T = N)
-    (hN : ∀ d : TauCeti.LieTypeIndex, d.Valid →
-      CFSG.HardMathSupport.Solomon.Coordinator.I1420.lieOrderFormula d ≠ N)
-    (h60 : N ≠ 60) (h360 : N ≠ 360) (h8 : N ≠ 20160) (q : ℕ) : ¬ IsChevSimple q T := by
-  rintro (⟨i, hi, ⟨e⟩⟩ | ⟨i, hi, ⟨e⟩⟩)
-  · cases i with
-    | lie d => exact hN d.1 d.2 ((hb d T ⟨e⟩).symm.trans hT)
-    | _ => exact hi.elim
-  · cases i with
-    | lie d => exact hN d.1 d.2 ((hb d T ⟨e⟩).symm.trans hT)
-    | alternating n hn5 =>
-      simp only [ambiguousChev] at hi
-      have hc : Nat.card T = n.factorial / 2 :=
-        (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
-      rw [hT] at hc
-      rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
-      · exact h60 (by rw [hc]; decide)
-      · exact h360 (by rw [hc]; decide)
-      · exact h8 (by rw [hc]; decide)
-    | _ => exact hi.elim
-
 theorem scompOK_three_of_card_dvd_1080
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) {Q : Type} [Group Q]
     [Finite Q] {k : Q} (hk3 : orderOf k = 3)
     (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 1080) : SCompOK 3 k := by
   intro I hI
-  obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_three hI
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hI
   have := hs
   have h3 : 3 * Nat.card (PSimple 3 I) ∣ 1080 :=
     (prime_mul_card_pSimple_dvd_cent Nat.prime_three hk3 hI.1).trans hk
@@ -64,7 +43,7 @@ theorem srow_three_of_check_1080 {s : TauCeti.SporadicName}
   obtain ⟨hcardP, hcls⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.B3S3.check_card_order_sound D hA hB hD
   refine srow_of_model hOut b
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcardP]; exact hpr))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcardP]; exact hpr))
     fun x hx => ?_
   have hx3 : orderOf (x : Equiv.Perm (Fin D.n)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
   obtain ⟨c, hc, hcc⟩ := hcls x x.2 hx3
@@ -101,7 +80,7 @@ theorem scompOK_three_of_card_dvd_1080_or_504
   rcases hk with hk | hk
   · exact scompOK_three_of_card_dvd_1080 hb hk3 hk
   · intro I hI
-    obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_three hI
+    obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hI
     have := hs
     have h3 : 3 * Nat.card (PSimple 3 I) ∣ 504 :=
       (prime_mul_card_pSimple_dvd_cent Nat.prime_three hk3 hI.1).trans hk
@@ -123,7 +102,7 @@ theorem srow_three_of_check_1080_504 {s : TauCeti.SporadicName}
   obtain ⟨hcardP, hcls⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.B3S3.check_card_order_sound D hA hB hD
   refine srow_of_model hOut b
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcardP]; exact hpr))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcardP]; exact hpr))
     fun x hx => ?_
   have hx3 : orderOf (x : Equiv.Perm (Fin D.n)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
   obtain ⟨c, hc, hcc⟩ := hcls x x.2 hx3
@@ -143,7 +122,7 @@ theorem srow_M24_three
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     SRow .M24 3 :=
-  srow_three_of_check_1080_504 hOut hb m24S3Data Certificates.certificate13512 rep_m24A
+  srow_three_of_check_1080_504 hOut hb m24S3Data CertificateChecks.KernelB3S3.M24.m24_ok rep_m24A
     rep_m24B (hbr .M24).some CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
     (by rw [show m24S3Data.ord = 244823040 from rfl]; norm_num) (by decide +kernel)
 

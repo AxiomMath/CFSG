@@ -56,7 +56,7 @@ theorem sourceGolayGenerator_eq : sourceGolayGenerator =
       1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1],
     ![0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]] := by
-  decide
+  decide +kernel
 
 theorem sourceGolayGenerator_mem (i : Fin 12) : sourceGolayGenerator i ∈ sourceGolayCode :=
   Submodule.subset_span ⟨i, rfl⟩

@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 public import CFSG.LocalAnalysis.AGLEmbedding.AltBetaGen
-
+public import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
+public import CFSG.Mathlib.GroupTheory.Perm.Support
 public section
 
 namespace CFSG.AGLEmbeddingD2
@@ -114,11 +116,6 @@ variable {E : Subgroup (Equiv.Perm (Fin n))}
 lemma ncard_orbit_mul_card_stabilizer (hcard : Nat.card E = p ^ 2) (x : Fin n) :
     (MulAction.orbit E x).ncard * Nat.card (MulAction.stabilizer E x) = p ^ 2 := by
   rw [← MulAction.index_stabilizer, Subgroup.index_mul_card, hcard]
-
-lemma ncard_orbit_le (x : Fin n) : (MulAction.orbit E x).ncard ≤ n := by
-  calc (MulAction.orbit E x).ncard ≤ (Set.univ : Set (Fin n)).ncard :=
-        Set.ncard_le_ncard (Set.subset_univ _)
-    _ = n := by simp [Set.ncard_univ]
 
 lemma ncard_orbit_eq_one_or (hp : p.Prime) (hp2 : p ≠ 2) (hn : n < 3 * p)
     (hcard : Nat.card E = p ^ 2) (x : Fin n) :
@@ -293,8 +290,8 @@ open Equiv Equiv.Perm Finset
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 alias swap_mul_swap_rotate := CFSG.AGLEmbedding.swap_mul_swap_rotate
-alias swap_mul_swap_eq_mul := CFSG.AGLEmbedding.swap_mul_swap_eq_mul
-alias support_swap_mul_swap_of_ne := CFSG.AGLEmbedding.support_swap_mul_swap_of_ne
+alias swap_mul_swap_eq_mul := CFSG.swap_mul_swap_eq_mul
+alias support_swap_mul_swap_of_ne := CFSG.support_swap_mul_swap_of_ne
 alias isThreeCycle_swap_mul_swap := CFSG.AGLEmbedding.isThreeCycle_swap_mul_swap
 alias alternatingGroup_le_of_swap_mul_swap_mem :=
   CFSG.AGLEmbedding.alternatingGroup_le_of_swap_mul_swap_mem
@@ -305,12 +302,12 @@ alias alternatingGroup_le_of_disjoint := CFSG.AGLEmbedding.alternatingGroup_le_o
 
 theorem mem_map_centralizer_of_disjoint {β : Type*} [Fintype β] [DecidableEq β]
     (a : alternatingGroup β) {g : Perm β} (hg : g.IsThreeCycle)
-    (hd : _root_.Disjoint g.support (a : Perm β).support) :
+    (hd : _root_.Disjoint g.supportFinset (a : Perm β).supportFinset) :
     g ∈ (Subgroup.centralizer ({a} : Set (alternatingGroup β))).map
       (alternatingGroup β).subtype := by
   refine Subgroup.mem_map.mpr ⟨⟨g, hg.mem_alternatingGroup⟩, ?_, rfl⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact Subtype.ext (Equiv.Perm.disjoint_iff_disjoint_support.mpr hd).commute.eq
+  exact Subtype.ext (Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hd).commute.eq
 
 end AltGen
 
@@ -323,22 +320,22 @@ theorem closure_centralizers_eq_top (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 * p <
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
-  have hs₁ : (a₁ : Equiv.Perm (Fin n)).support = O₁ := by
+  have hs₁ : (a₁ : Equiv.Perm (Fin n)).supportFinset = O₁ := by
     ext x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact ha₁ x
-  have hs₂ : (a₂ : Equiv.Perm (Fin n)).support = O₂ := by
+  have hs₂ : (a₂ : Equiv.Perm (Fin n)).supportFinset = O₂ := by
     ext x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact ha₂ x
-  have hS₁ : ∀ g : Equiv.Perm (Fin n), g.IsThreeCycle → _root_.Disjoint g.support O₁ →
+  have hS₁ : ∀ g : Equiv.Perm (Fin n), g.IsThreeCycle → _root_.Disjoint g.supportFinset O₁ →
       g ∈ (Subgroup.centralizer ({a₁} : Set (alternatingGroup (Fin n))) ⊔
         Subgroup.centralizer ({a₂} : Set (alternatingGroup (Fin n)))).map
           (alternatingGroup (Fin n)).subtype := by
     intro g hg hd
     rw [← hs₁] at hd
     exact Subgroup.map_mono le_sup_left (AltGen.mem_map_centralizer_of_disjoint a₁ hg hd)
-  have hS₂ : ∀ g : Equiv.Perm (Fin n), g.IsThreeCycle → _root_.Disjoint g.support O₂ →
+  have hS₂ : ∀ g : Equiv.Perm (Fin n), g.IsThreeCycle → _root_.Disjoint g.supportFinset O₂ →
       g ∈ (Subgroup.centralizer ({a₁} : Set (alternatingGroup (Fin n))) ⊔
         Subgroup.centralizer ({a₂} : Set (alternatingGroup (Fin n)))).map
           (alternatingGroup (Fin n)).subtype := by

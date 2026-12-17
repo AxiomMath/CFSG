@@ -53,16 +53,6 @@ theorem conjSub_eq_of_centralizer {E : Subgroup Y} (hZ : Subgroup.center Y = ⊥
   have h := conj_mem_conjSub (n := x) hwE
   rwa [hxw] at h
 
-theorem eq_one_of_mem_oddCoreOf {E : Subgroup Y} {w : Y} (hw : w ∈ oddCoreOf E) (hw2 : w * w = 1) :
-    w = 1 := by
-  have hdvd : orderOf w ∣ Nat.card ↥(oddCoreOf E) := Subgroup.orderOf_dvd_natCard _ hw
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hw2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exfalso
-    rw [h] at hdvd
-    exact (Nat.not_even_iff_odd.mpr (oddCoreOf_odd_natCard E)) (even_iff_two_dvd.mpr hdvd)
-
 theorem conj_eq_of_conjSub_eq {E : Subgroup Y} {e x : Y} (hE : LemL.OmegaOneCenter E e) (heE : e ∈ E)
     (hEc : E ≤ Subgroup.centralizer ({e} : Set Y)) (he2 : e * e = 1) (he1 : e ≠ 1)
     (hx : conjSub x E = E) : x * e * x⁻¹ = e := by
@@ -94,7 +84,7 @@ theorem conj_eq_of_conjSub_eq {E : Subgroup Y} {e x : Y} (hE : LemL.OmegaOneCent
     exact (oddCoreOf E).one_mem
   rcases hE z hzE hcomm' hsq with hzO | hzO
   · exfalso
-    have hz1 : z = 1 := eq_one_of_mem_oddCoreOf hzO hz2
+    have hz1 : z = 1 := CGT.PushingUpLit.SolKNA.R4.Z2Big.eq_one_of_mem_oddCoreOf_of_mul_self hzO hz2
     apply he1
     have h : e = x⁻¹ * z * x := by rw [hzdef]; group
     rw [h, hz1]
@@ -102,7 +92,7 @@ theorem conj_eq_of_conjSub_eq {E : Subgroup Y} {e x : Y} (hE : LemL.OmegaOneCent
   · have hze : z * e = e * z := hzc e heE
     have heinv : e⁻¹ = e := inv_eq_of_mul_eq_one_right he2
     have hez : e⁻¹ * z = 1 := by
-      refine eq_one_of_mem_oddCoreOf hzO ?_
+      refine CGT.PushingUpLit.SolKNA.R4.Z2Big.eq_one_of_mem_oddCoreOf_of_mul_self hzO ?_
       rw [heinv]
       calc e * z * (e * z) = e * (z * e) * z := by group
         _ = e * (e * z) * z := by rw [hze]
@@ -151,7 +141,7 @@ theorem p23_gamma1_le_centralizer (hc : P23Cfg n Y R S t K' W u e g)
     (hU : U ≤ Subgroup.centralizer ((rLayer (Om R) e : Subgroup Y) : Set Y)) (X : Subgroup Y) :
     gamma1 U X ≤ Subgroup.centralizer ({e} : Set Y) :=
   gamma1_le_centralizer
-    (InductionBridge.center_eq_bot_of_fstar_simple hc.std.perp.core.simple hc.std.perp.core.nonab) hgen hE
+    (TL4.center_eq_bot_of_fstar_simple hc.std.perp.core.simple hc.std.perp.core.nonab) hgen hE
     (p23_e_mem_rLayer hc) (rLayer_le_centralizer e) hc.data.he2 hc.data.he1 hU X
 
 end Cfg

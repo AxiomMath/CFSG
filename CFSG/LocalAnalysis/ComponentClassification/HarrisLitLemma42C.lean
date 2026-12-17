@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma42E
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -45,14 +48,8 @@ theorem mem_closure_three {G : Type} [Group G] {a b c x : G} (ha : orderOf a = 2
     rw [← coe_mul_of_left_le_normalizer_right _ _ hbcN]
     exact hy
   obtain ⟨b', hb', c', hc', rfl⟩ := hy'
-  exact ⟨a', b', c', eq_one_or_eq_of_mem_zpowers ha ha', eq_one_or_eq_of_mem_zpowers hb hb',
-    eq_one_or_eq_of_mem_zpowers hc hc', (mul_assoc _ _ _).symm⟩
-
-theorem commutator_self_le {G : Type*} [Group G] (R : Subgroup G) : ⁅R, R⁆ ≤ R := by
-  rw [commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)
+  exact ⟨a', b', c', eq_one_or_eq_of_mem_zpowers_two ha ha', eq_one_or_eq_of_mem_zpowers_two hb hb',
+    eq_one_or_eq_of_mem_zpowers_two hc hc', (mul_assoc _ _ _).symm⟩
 
 theorem mul_mul_inv_mem_innAut {Y : Type} [Group Y] (φ : MulAut Y) {ψ : MulAut Y}
     (hψ : ψ ∈ innAut Y) : φ * ψ * φ⁻¹ ∈ innAut Y := by
@@ -60,23 +57,6 @@ theorem mul_mul_inv_mem_innAut {Y : Type} [Group Y] (φ : MulAut Y) {ψ : MulAut
   refine ⟨φ y, ?_⟩
   ext x
   simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
-
-theorem map_conj_centralizer {G : Type*} [Group G] (g x : G) :
-    (centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer {g * x * g⁻¹} := by
-  ext y
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-      _ = g * (x * y) * g⁻¹ := by rw [hy]
-      _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by group⟩
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hy]
-      _ = x * (g⁻¹ * y * g) := by group
 
 theorem dihedral_sq_mem_center {m : ℕ} (g : DihedralGroup (2 ^ m)) (hg : (g ^ 2) ^ 2 = 1) :
     g ^ 2 ∈ center (DihedralGroup (2 ^ m)) := by
@@ -136,7 +116,7 @@ theorem rho_u_not_mem_inn [Finite X] (hσ : Setup42 h hS w z) :
   rw [hσ.lift.data.disj, mem_bot] at hmem
   have hu := h.mem_zpowers_of_rho_eq_one hS hσ.u_mem hmem
   have hu' : w ^ (orderOf w / 2) ∈ (zpowers t ⊔ (S ⊓ L)) ⊓ zpowers w :=
-    Subgroup.mem_inf.mpr ⟨mem_sup_left hu, pow_mem (mem_zpowers w) _⟩
+    Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_left hu, pow_mem (mem_zpowers w) _⟩
   rw [hσ.disj, mem_bot] at hu'
   have := hσ.orderOf_u
   rw [hu', orderOf_one] at this
@@ -156,7 +136,7 @@ theorem mem_T_of_rho_mem [Finite X] (hσ : Setup42 h hS w z) {s : X} (hs : s ∈
     rw [this, map_mul, map_inv, hys, inv_mul_cancel]
   have ht := h.mem_zpowers_of_rho_eq_one hS hk h1
   rw [show s = (y : X) * ((y : X)⁻¹ * s) by group]
-  exact mul_mem hyT (mem_sup_left (mem_sup_left ht))
+  exact mul_mem hyT (Subgroup.mem_sup_left (Subgroup.mem_sup_left ht))
 
 theorem coe_symm_r_half [Finite X] (hσ : Setup42 h hS w z) {m : ℕ} (hm : 3 ≤ m)
     (e : ↥(S ⊓ L) ≃* DihedralGroup (2 ^ m)) :
@@ -171,9 +151,9 @@ theorem coe_symm_r_half [Finite X] (hσ : Setup42 h hS w z) {m : ℕ} (hm : 3 �
     rw [this, Nat.sub_add_cancel (by omega : 1 ≤ m), ZMod.natCast_self]
   have hz' : ((e.symm (DihedralGroup.r ((2 ^ (m - 1) : ℕ) : ZMod (2 ^ m))) : ↥(S ⊓ L)) : X) ∈
       zpowers z := by
-    rw [← hσ.center_D, ← map_subtype_center]
+    rw [← hσ.center_D, ← center_map_subtype_eq_inf_centralizer]
     exact ⟨_, hcen, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers hσ.z_order hz' with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two hσ.z_order hz' with h1 | h1
   · exfalso
     have h2 : e.symm (DihedralGroup.r ((2 ^ (m - 1) : ℕ) : ZMod (2 ^ m))) = 1 := Subtype.ext h1
     rw [MulEquiv.map_eq_one_iff, ← DihedralGroup.r_zero] at h2
@@ -213,8 +193,8 @@ theorem conj_u_of_not_mem [Finite X] (hσ : Setup42 h hS w z) {s : X} (hs : s �
     have := mul_mul_inv_mem_innAut (h.rho ⟨s, hS.le hs⟩) (h.rho_mem_innAut hxL (hS.le hxS))
     rw [hρx] at this
     simpa [mul_assoc] using this
-  have htL : t ∈ zpowers t ⊔ L := mem_sup_left (mem_zpowers t)
-  have hzL : z ∈ zpowers t ⊔ L := mem_sup_right hσ.z_mem.2
+  have htL : t ∈ zpowers t ⊔ L := Subgroup.mem_sup_left (mem_zpowers t)
+  have hzL : z ∈ zpowers t ⊔ L := Subgroup.mem_sup_right hσ.z_mem.2
   rcases hb with hb | hb <;> rcases ha with ha | ha <;> rcases hc with hc | hc <;>
     rw [ha, hb, hc] at hx
   · exact (hnotL (by rw [hx, mul_one, mul_one]; exact one_mem _)).elim
@@ -267,20 +247,20 @@ theorem exists_of_mem_commutator [Finite X] (hσ : Setup42 h hS w z) {y : X}
     · have hd := hdata.derived
       rw [← heq] at hd
       rw [hd]
-      exact commutator_self_le _
+      exact Subgroup.commutator_le_self _
     · exact (hdata.derived_cyclic_of_ne heq).2.1
   have hle : ⁅S, S⁆ ≤ (((S.subgroupOf (centralizer ({t} : Set X))).map h.rho ⊓
       innAut (Bar L)).comap h.rho).map (centralizer ({t} : Set X)).subtype := by
     rw [commutator_le]
     intro a ha b hb
-    have hab : ⁅a, b⁆ ∈ S := commutator_self_le S (commutator_mem_commutator ha hb)
+    have hab : ⁅a, b⁆ ∈ S := Subgroup.commutator_le_self S (commutator_mem_commutator ha hb)
     refine ⟨⟨⁅a, b⁆, hS.le hab⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap]
     have : (⟨⁅a, b⁆, hS.le hab⟩ : ↥(centralizer ({t} : Set X))) =
         ⁅(⟨a, hS.le ha⟩ : ↥(centralizer ({t} : Set X))), ⟨b, hS.le hb⟩⁆ := rfl
     rw [this, map_commutatorElement]
     exact hcR (commutator_mem_commutator ⟨⟨a, hS.le ha⟩, ha, rfl⟩ ⟨⟨b, hS.le hb⟩, hb, rfl⟩)
-  have hyS : y ∈ S := commutator_self_le S hy
+  have hyS : y ∈ S := Subgroup.commutator_le_self S hy
   obtain ⟨y', hy', rfl⟩ := hle hy
   have hy'' : h.rho y' ∈ ((S ⊓ L).subgroupOf (centralizer ({t} : Set X))).map h.rho := by
     rw [← hR]
@@ -306,7 +286,7 @@ theorem sq_mem_zpowers [Finite X] (hσ : Setup42 h hS w z) {d : X} (hd : d ∈ S
   have h2 : (⟨d, hd⟩ : ↥(S ⊓ L)) ^ 2 ∈ center ↥(S ⊓ L) := by
     rw [← Subgroup.map_center_eq e.symm]
     exact ⟨_, h1, by simp⟩
-  rw [← hσ.center_D, ← map_subtype_center]
+  rw [← hσ.center_D, ← center_map_subtype_eq_inf_centralizer]
   exact ⟨_, h2, rfl⟩
 
 theorem exists_commutator_sq_eq_z [Finite X] (hσ : Setup42 h hS w z) :
@@ -362,7 +342,7 @@ theorem conj_z_eq [Finite X] (hσ : Setup42 h hS w z) {P : Subgroup X} (hDP : S 
     calc (n * z * n⁻¹) ^ 2 = n * z ^ 2 * n⁻¹ := by rw [sq, sq]; group
       _ = 1 := by rw [hz2]; group
   have h4 : (d ^ 2) ^ 2 = 1 := by rw [← hsq, hnz, hnz2]
-  rcases eq_one_or_eq_of_mem_zpowers hσ.z_order (hσ.sq_mem_zpowers hd h4) with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two hσ.z_order (hσ.sq_mem_zpowers hd h4) with h1 | h1
   · exfalso
     rw [← hsq, hnz] at h1
     have hz1 : z = 1 := by
@@ -379,10 +359,10 @@ theorem conj_t_ne_z [Finite X] (hσ : Setup42 h hS w z) (g : X) : g * t * g⁻¹
     mem_centralizer_singleton_iff.mpr (hσ.z_comm hs)
   have hcz : (centralizer ({t} : Set X)).map (MulAut.conj g).toMonoidHom =
       centralizer ({z} : Set X) := by
-    rw [map_conj_centralizer, hg]
+    rw [map_conj_cen, hg]
   have hS' : IsSylowOf 2 (S.map (MulAut.conj g).toMonoidHom) (centralizer ({z} : Set X)) := by
     rw [← hcz]
-    exact isSylowOf_map _ hS
+    exact LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map _ hS
   have hS'' : IsSylowOf 2 S (centralizer ({z} : Set X)) := by
     refine isSylowOf_of_card hSz ?_
     rw [hS.card_eq, ← hcz, Subgroup.card_map_of_injective (MulAut.conj g).injective]

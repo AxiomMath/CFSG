@@ -9,6 +9,7 @@ public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -229,29 +230,114 @@ theorem card_rankOneGroupTwo
       (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
   rw [Nat.card_congr (rankOneEquivSuzuki K a ha hK).toEquiv, suzuki_order hK]
 
-theorem exists_mul_ne_mul_of_commutator_eq_top {G : Type*} [Group G] [Nontrivial G]
-    (h : commutator G = ⊤) : ∃ x y : G, x * y ≠ y * x := by
-  by_contra hcomm
-  push Not at hcomm
-  have hbot : commutator G = ⊥ := by
-    rw [commutator, eq_bot_iff, Subgroup.commutator_le]
-    intro x _ y _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm x y
-  obtain ⟨g, hg⟩ := exists_ne (1 : G)
-  have hg' : g ∈ commutator G := h ▸ Subgroup.mem_top g
-  rw [hbot, Subgroup.mem_bot] at hg'
-  exact hg hg'
-
 theorem isSimpleGroup_rankOneGroupTwo
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     IsSimpleGroup (rankOneGroupTwo K a) ∧ ∃ x y : rankOneGroupTwo K a, x * y ≠ y * x := by
   obtain ⟨-, hnt, hs⟩ := suzuki_simple ha hK
   refine ⟨(rankOneEquivSuzuki K a ha hK).isSimpleGroup, ?_⟩
-  obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_of_commutator_eq_top (suzuki_perfect ha hK).1
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_perfect (suzuki_perfect ha hK).1
   set e := (rankOneEquivSuzuki K a ha hK).symm
   refine ⟨e x, e y, fun h => hxy ?_⟩
   rw [← map_mul, ← map_mul] at h
   exact e.injective h
 
 end CFSG.LieType.Ree.LargeReeInvolution
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.X6
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom pairedTorusHom_apply f4i torusPair torusPair_apply torusPair_mem_reeGamma)
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem rankOneTorusOne_le_reeFixedTorus
+    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    rankOneTorusOne K a ≤ F4.reeFixedTorus K a := by
+  rintro _ ⟨u, rfl⟩
+  have e : pairedTorusHom a (f4i 0) (f4i 3) u = torusPair a (u, 1) := by
+    simp [pairedTorusHom_apply, torusPair_apply, torusElt_one]
+  refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
+  · rw [pairedTorusHom_apply]
+    exact mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _)
+  · rw [e]
+    exact torusPair_mem_reeGamma a hK _
+
+end CFSG.QuasithinUnique.Setup.X6
+
+namespace CFSG.RankThree.PartOne.SEITZ7
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem rankOneGroupOne_le_reeGamma'
+    (hK : Nat.card K = 2 ^ (2 * a + 1)) : rankOneGroupOne K a ≤ F4.reeGamma K a := by
+  rw [rankOneGroupOne_eq_range hK, largeReeA1Hom_range hK, largeReeA1M]
+  exact sup_le (fun g hg => (Subgroup.mem_inf.1 hg).2) (fun g hg => (Subgroup.mem_inf.1 hg).2)
+
+end CFSG.RankThree.PartOne.SEITZ7
+
+namespace CFSG.RankThree.PartOne.SEITZRF
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom pairedTorusHom_apply f4i)
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem torusTwo_mem_rankOneGroupTwo (u : Kˣ) :
+    pairedTorusHom a (f4i 1) (f4i 2) u ∈ rankOneGroupTwo K a :=
+  Subgroup.subset_closure (Or.inl (Or.inr ⟨u, rfl⟩))
+
+end CFSG.RankThree.PartOne.SEITZRF
+
+namespace CFSG.QuasithinUnique.Setup.X6
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom pairedTorusHom_apply f4i torusPair torusPair_apply torusPair_mem_reeGamma)
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem _root_.CFSG.LieType.Ree.LargeReeInvolution.rankOneTorusTwo_le
+    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    rankOneTorusTwo K a ≤ F4.reeFixedTorus K a := by
+  rintro _ ⟨u, rfl⟩
+  have e : pairedTorusHom a (f4i 1) (f4i 2) u = torusPair a (1, u) := by
+    simp [pairedTorusHom_apply, torusPair_apply, torusElt_one]
+  refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
+  · rw [pairedTorusHom_apply]
+    exact mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _)
+  · rw [e]
+    exact torusPair_mem_reeGamma a hK _
+
+end CFSG.QuasithinUnique.Setup.X6
+
+namespace CFSG.RankThree.PartOne.SEITZ7
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem rankOneGroupTwo_le_reeGamma'
+    (hK : Nat.card K = 2 ^ (2 * a + 1)) : rankOneGroupTwo K a ≤ F4.reeGamma K a := by
+  rw [rankOneGroupTwo_eq_map hK]
+  rintro _ ⟨x, -, rfl⟩
+  rw [← map_reeFixed_eq_reeGamma]
+  exact ⟨x, x.2, rfl⟩
+
+end CFSG.RankThree.PartOne.SEITZ7

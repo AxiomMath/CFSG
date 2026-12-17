@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item1510StepsProofTools
 import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.CharacterTheory.CyclicBlocks.Fusion
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,11 +26,11 @@ private lemma exists_inverting_of_quotient {L S : Subgroup G} (hSL : S ≤ L)
   classical
   have hS3 : IsPGroup 3 S := Proof1510Steps.isPGroup_of_card_nine hS9
   set θL : Subgroup G := inSubgroup (aschbacherSolvableCore 3) L with hθL
-  have hθ3 : ¬ 3 ∣ Nat.card θL := Proof1510Steps.not_three_dvd_card_theta L
+  have hθ3 : ¬ 3 ∣ Nat.card θL := Sec11.not_three_dvd_card_inSubgroup_theta L
   have hLθ : L ≤ Subgroup.normalizer (θL : Set G) := by
     rw [hθL]
     exact Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (aschbacherSolvableCore 3 ↥L))
   have hSθ : S ≤ Subgroup.normalizer (θL : Set G) := hSL.trans hLθ
   set Sbar : Subgroup (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
@@ -72,14 +73,6 @@ private lemma exists_inverting_of_quotient {L S : Subgroup G} (hSL : S ≤ L)
   calc (T * t₁ : G) * c * (T * t₁)⁻¹ = T * ((t₁ : G) * c * (t₁ : G)⁻¹) * T⁻¹ := by group
     _ = T * c * T⁻¹ := by rw [ht₁c]
     _ = c := hTc
-
-omit [Finite G] in
-private lemma isPGroup_zpowers_of_pow_three {x : G} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  have hdvd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; simp)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; simp)
 
 private lemma zpow_conj_mem_of_mem {H : Type*} [Group H] {N : Subgroup H} [N.Normal]
     {a b : H} (hab : a * b * a⁻¹ * b⁻¹ ∈ N) (n : ℤ) :
@@ -164,17 +157,17 @@ private lemma exists_commuting_lift {L : Subgroup G} {e : G}
       (t' : G) * e * (t' : G)⁻¹ = e := by
   classical
   set θL : Subgroup G := inSubgroup (aschbacherSolvableCore 3) L with hθL
-  have hθ3 : ¬ 3 ∣ Nat.card θL := Proof1510Steps.not_three_dvd_card_theta L
+  have hθ3 : ¬ 3 ∣ Nat.card θL := Sec11.not_three_dvd_card_inSubgroup_theta L
   have hLθ : L ≤ Subgroup.normalizer (θL : Set G) := by
     rw [hθL]
     exact Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (aschbacherSolvableCore 3 ↥L))
   have heθ : e ∈ Subgroup.normalizer (θL : Set G) := by
     rw [hθL]
-    exact (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    exact (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (aschbacherSolvableCore 3 ↥L)) heN
-  have hQ3 : IsPGroup 3 (Subgroup.zpowers e) := isPGroup_zpowers_of_pow_three he3
+  have hQ3 : IsPGroup 3 (Subgroup.zpowers e) := isPGroup_three_zpowers he3
   have hQθ : Subgroup.zpowers e ≤ Subgroup.normalizer (θL : Set G) :=
     Subgroup.zpowers_le.mpr heθ
   let ce : ↥L := ⟨e * (t₀ : G) * e⁻¹,
@@ -225,11 +218,11 @@ private lemma exists_inverting_of_htb {L : Subgroup G} {c b e : G}
       (T : G) * c * (T : G)⁻¹ = c := by
   classical
   set θL : Subgroup G := inSubgroup (aschbacherSolvableCore 3) L with hθL
-  have hθ3 : ¬ 3 ∣ Nat.card θL := Proof1510Steps.not_three_dvd_card_theta L
+  have hθ3 : ¬ 3 ∣ Nat.card θL := Sec11.not_three_dvd_card_inSubgroup_theta L
   have hLθ : L ≤ Subgroup.normalizer (θL : Set G) := by
     rw [hθL]
     exact Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (aschbacherSolvableCore 3 ↥L))
   have hθle : θL ≤ L := by
     rw [hθL]
@@ -239,7 +232,7 @@ private lemma exists_inverting_of_htb {L : Subgroup G} {c b e : G}
     intro h
     rw [hKdef] at h
     exact hθ3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
-  have hQ3 : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_three hb3
+  have hQ3 : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_three_zpowers hb3
   have hbθ : b ∈ Subgroup.normalizer (θL : Set G) := hLθ hbS
   have hbe : b ∈ Subgroup.centralizer ({e} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -331,19 +324,6 @@ private lemma inv_pow_eq_pow_two_mul {b : G} (hb3 : b ^ 3 = 1) {j : ℕ} (hj3 : 
   rw [← zpow_natCast (n := j), ← zpow_neg]
   rw [zpow_eq_zpow_emod' (m := -(j : ℤ)) (n := 3) hb3]
   interval_cases j <;> simp [pow_succ, hb3]
-
-omit [Finite G] in
-private lemma zpowers_pow_two_eq_of_pow_three {x : G} (hx3 : x ^ 3 = 1) :
-    Subgroup.zpowers (x ^ 2) = Subgroup.zpowers x := by
-  apply le_antisymm
-  · rw [Subgroup.zpowers_le]
-    exact Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 2
-  · rw [Subgroup.zpowers_le]
-    have hx : x = (x ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_succ, hx3, one_mul]
-    have hmem : ((x ^ 2) ^ 2) ∈ Subgroup.zpowers (x ^ 2) :=
-      Subgroup.pow_mem _ (Subgroup.mem_zpowers (x ^ 2)) 2
-    rwa [← hx] at hmem
 
 omit [Finite G] in
 private lemma action_case_one {c b T₁ T₂' : G} {j : ℕ}
@@ -588,7 +568,7 @@ private lemma mem_normalizer_map_conj_of_mem_normalizer {A : Subgroup G} {x T : 
           change (MulAut.conj x) ((MulAut.conj x⁻¹) y) = (MulAut.conj (1 : G)) y
           simp only [MulAut.conj_apply]
           group
-        rw [hcomp, Late.map_conj_one]
+        rw [hcomp, LieType.Steinberg.map_conj_one]
 
 theorem mem_omegaA_of_torus {A L : Subgroup G} {c b x e : G}
     (hcΩ : Subgroup.zpowers c ∈ omegaA A)

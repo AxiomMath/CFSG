@@ -63,7 +63,7 @@ theorem rootChar_eq_one_of_mem_addClosure (a : Fin τ.rank → Lˣ) {S : Set (Fi
   | mem x hx => exact hS x hx
   | zero => exact rootChar_zero a
   | add x y _ _ hx hy => rw [rootChar_add, hx, hy, one_mul]
-  | neg x _ hx => rw [← neg_one_smul ℤ x, rootChar_zsmul', hx, one_zpow]
+  | neg x _ hx => rw [← neg_one_smul ℤ x, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hx, one_zpow]
 
 theorem fam_component_nonclosed_pin
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
@@ -88,7 +88,7 @@ theorem fam_component_nonclosed_pin
     refine absurd (fun β hβ hsp => hmem β hβ hsp fun u => ?_) hncl
     have hsq : rootChar (a u) β ^ 2 = 1 := by
       have h := rootChar_eq_one_of_mem_addClosure (a u) (hker u) (h2 β hβ hsp)
-      rwa [rootChar_zsmul', zpow_two, ← sq] at h
+      rwa [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_two, ← sq] at h
     obtain ⟨m, hm⟩ := hp.odd_of_ne_two hp2
     have hcp := rootChar_pow_eq_one_of_forall (hap u) β
     rwa [hm, pow_succ, pow_mul, hsq, one_pow, one_mul] at hcp

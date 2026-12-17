@@ -120,7 +120,7 @@ theorem l6_12_on (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) (h
     have hP : IsPGroup 2 ↥(etaGenIn Ω (S : Subgroup G) ⊔ ⨆ U ∈ η', U) :=
       IsPGroup.to_sup_of_normal_right' (isPGroup_etaGenIn S) hW'2 hMN
     obtain ⟨S₁, hS₁⟩ := hP.exists_le_sylow
-    obtain ⟨h, hh⟩ := exists_conjSub_eq_of_sylow S S₁
+    obtain ⟨h, hh⟩ := AscP1Nine3.exists_conjSub_eq_sylow S S₁
     have hMh : conjSub h⁻¹ (etaGenIn Ω (S : Subgroup G)) = etaGenIn Ω (S : Subgroup G) :=
       hWC _ (by rw [conjSub_le_iff, inv_inv, hh]; exact le_sup_left.trans hS₁)
     have hβ : conjSub h⁻¹ '' η' ∈ etaGIn Ω (S : Subgroup G) := by

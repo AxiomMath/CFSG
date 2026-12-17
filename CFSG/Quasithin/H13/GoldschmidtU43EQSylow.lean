@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtU43EQFix
 public import CFSG.Quasithin.H13.GoldschmidtU43EQGen
 public import CFSG.Quasithin.H13.GoldschmidtU43EQRel
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem b₂_not_mem_zpowers : S.b₂ ∉ Subgroup.zpowers S.a₂ := by
   have h1 : zK z ≠ 1 := zK_ne_one S.hyp
   have hz2 : zK z * zK z = 1 := zK_mul_zK S.hyp
   have h4 : S.a₂ ^ 4 = 1 := by
-    calc S.a₂ ^ 4 = (S.a₂ * S.a₂) * (S.a₂ * S.a₂) := u43_pow_four S.a₂
+    calc S.a₂ ^ 4 = (S.a₂ * S.a₂) * (S.a₂ * S.a₂) := pow_four_eq_mul S.a₂
       _ = 1 := by rw [S.a₂_sq, hz2]
   rcases u43_mem_zpowers_of_pow_four h4 hmem with h | h | h | h
   · apply h1
@@ -98,7 +99,7 @@ theorem orderOf_a₂ : orderOf S.a₂ = 4 := by
   have hz2 : zK z * zK z = 1 := zK_mul_zK S.hyp
   have h4 : S.a₂ ^ 2 ^ (1 + 1) = 1 := by
     rw [show (2 : ℕ) ^ (1 + 1) = 4 by norm_num]
-    calc S.a₂ ^ 4 = (S.a₂ * S.a₂) * (S.a₂ * S.a₂) := u43_pow_four S.a₂
+    calc S.a₂ ^ 4 = (S.a₂ * S.a₂) * (S.a₂ * S.a₂) := pow_four_eq_mul S.a₂
       _ = 1 := by rw [S.a₂_sq, hz2]
   have h2 : ¬ S.a₂ ^ 2 ^ 1 = 1 := by
     rw [pow_one, pow_two, S.a₂_sq]

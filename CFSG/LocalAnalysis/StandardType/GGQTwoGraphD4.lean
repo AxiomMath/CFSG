@@ -13,7 +13,9 @@ open Module
 @[expose] def ggQ2gwD4C : Fin 4 → Fin 4 → ZMod 3 :=
   ![![2, -1, 0, 0], ![-1, 2, -1, -1], ![0, -1, 2, 0], ![0, -1, 0, 2]]
 
-theorem ggQ2gwD4C_eq : ∀ i j : Fin 4, ((CartanMatrix.D 4 i j : ℤ) : ZMod 3) = ggQ2gwD4C i j := by
+theorem ggQ2gwD4C_eq :
+    ∀ i j : Fin 4, (((CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3) =
+      ggQ2gwD4C i j := by
   decide +kernel
 
 @[expose] def ggQ2gwD4Kill : List GGQ2gwKill := [
@@ -233,7 +235,8 @@ private theorem ggQ2gwD4_form_preserves {U : Type} [AddCommGroup U] [Module (ZMo
     (h : Fin 4 → U) (hli : LinearIndependent (ZMod 3) h)
     (hsp : Submodule.span (ZMod 3) (Set.range h) = ⊤)
     (α : Fin 4 → Dual (ZMod 3) U)
-    (hα : ∀ i j : Fin 4, α i (h j) = ((CartanMatrix.D 4 i j : ℤ) : ZMod 3))
+    (hα : ∀ i j : Fin 4,
+      α i (h j) = (((CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3))
     (d : U) (T : U ≃ₗ[ZMod 3] U)
     (hT : T ∈ Subgroup.normalizer (ggQ2WeylOf h α : Set (U ≃ₗ[ZMod 3] U))) :
     ggQ2gwQ ggQ2gwD4C (fun _ => 1) (ggQ2gwCoord h hli hsp (T.symm d)) =
@@ -283,7 +286,8 @@ private theorem ggQ2gwD4_form_preserves {U : Type} [AddCommGroup U] [Module (ZMo
     _ = ggQ2gwQ ggQ2gwD4C (fun _ => 1) (ggQ2gwCoord h hli hsp d) :=
       ggQ2gwForm_self ggQ2gwD4C (fun _ => 1) h hli hsp α hα' d
 
-theorem ggQ2GraphAbsCore_D4 : GGQ2GraphAbsCore 4 (CartanMatrix.D 4) := by
+theorem ggQ2GraphAbsCore_D4 :
+    GGQ2GraphAbsCore 4 ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) := by
   intro U _ _ h hli hsp α hα d hd0
   have hα' : ∀ i j : Fin 4, α i (h j) = ggQ2gwD4C i j := by
     intro i j

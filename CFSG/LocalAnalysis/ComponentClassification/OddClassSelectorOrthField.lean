@@ -116,9 +116,9 @@ theorem orth_field_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
   have hY₁ := (LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
     hY₂.1).mp hY₂
   have eY := (Subgroup.subgroupOfEquivOfLe hY₂.1).trans (Subgroup.subgroupOfEquivOfLe hYO)
-  have hL' := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent eD hY₁
+  have hL' := LocalCores.isComponent_map_mulEquiv eD hY₁
   have hq := OddSelector.commutator_orthogonalGroup_quasisimple hodd₀ _ hQ0nd h5
-  have hrange := LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hL' hq
+  have hrange := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hL' hq
   obtain ⟨τ, hτ⟩ := OddSelector.exists_sp_four_hom hodd₀ _ hQ0nd h5
   have : Group.IsPerfect (CFSG.Assembly.LowTwoRank.StatedSp 2 k₀) :=
     OddSelector.isPerfect_statedSp le_rfl hodd₀

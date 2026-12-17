@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.StandardType.GGSixE6TwoCent
 import CFSG.LocalAnalysis.StandardType.GGSixE6TwoLevi
 import CFSG.LocalAnalysis.StandardType.GGSixE6TwoNum
 import CFSG.LocalAnalysis.StandardType.StarFour.PsiInjective
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -37,56 +40,6 @@ private theorem e6TwoT31_frob_eq_self_iff (x : FiniteField.Extension F2 2 5) :
     | succ i ih => rw [pow_succ, AlgEquiv.mul_apply, hx, ih]
   · rintro ⟨a, rfl⟩
     exact (FiniteField.Extension.frob F2 2 5).commutes a
-
-private theorem e6TwoT31_a5LeviRoots_eq_perpRoots :
-    E6Pilot.a5LeviRoots = EPilot.perpRoots .E6 := by
-  ext γ
-  rw [E6Pilot.mem_a5LeviRoots, EPilot.mem_perpRoots_iff_iform (Or.inl rfl),
-    EPilot.iform_highRoot (Or.inl rfl)]
-
-private theorem e6TwoT31_rootSpan_pair
-    {τ : Tag} {K : Type} [Field K]
-    (a b : Fin τ.rank → ℤ) :
-    rootSpan τ K ({a, b} : Set (Fin τ.rank → ℤ)) =
-      rootSubgroup τ K a ⊔ rootSubgroup τ K b := by
-  apply le_antisymm
-  · refine iSup₂_le fun α hα => ?_
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hα
-    rcases hα with rfl | rfl <;> simp
-  · refine sup_le ?_ ?_
-    · exact le_iSup₂ (f := fun α (_ : α ∈ ({a, b} : Set (Fin τ.rank → ℤ))) => rootSubgroup τ K α)
-        a (by simp)
-    · exact le_iSup₂ (f := fun α (_ : α ∈ ({a, b} : Set (Fin τ.rank → ℤ))) => rootSubgroup τ K α)
-        b (by simp)
-
-private theorem e6TwoT31_map_conj_eq_self {G : Type*} [Group G] {H : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.centralizer (H : Set G)) :
-    H.map (MulAut.conj c).toMonoidHom = H := by
-  apply le_antisymm
-  · rintro x ⟨y, hy, rfl⟩
-    change c * y * c⁻¹ ∈ H
-    have h := Subgroup.mem_centralizer_iff.1 hc y hy
-    rw [← h, mul_inv_cancel_right]
-    exact hy
-  · intro x hx
-    refine ⟨c⁻¹ * x * c, ?_, ?_⟩
-    · change c⁻¹ * x * c ∈ H
-      have h := Subgroup.mem_centralizer_iff.1 (inv_mem hc) x hx
-      have e : c⁻¹ * x * c = x := by rw [← h]; group
-      rw [e]
-      exact hx
-    · change c * (c⁻¹ * x * c) * c⁻¹ = x
-      group
-
-private theorem e6TwoT31_map_zpowers {G H : Type*} [Group G] [Group H] (f : G →* H) (x : G) :
-    (Subgroup.zpowers x).map f = Subgroup.zpowers (f x) := by
-  apply le_antisymm
-  · rintro y ⟨z, hz, rfl⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    rw [map_zpow]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers (f x)) k
-  · rw [Subgroup.zpowers_le]
-    exact ⟨x, Subgroup.mem_zpowers x, rfl⟩
 
 private theorem e6TwoT31_card_sup {G : Type*} [Group G] {H K : Subgroup G}
     (hHK : H ≤ Subgroup.normalizer (K : Set G)) (hdisj : Disjoint H K) :
@@ -173,7 +126,7 @@ private theorem e6TwoT31_descent_a5Levi
     ∃ d₀ ∈ rootSpan .E6 F2 E6Pilot.a5LeviRoots,
       baseChangeGL (algebraMap F2 (FiniteField.Extension F2 2 5)) d₀ = d := by
   have hdC : d ∈ adjointGroup .E6 (FiniteField.Extension F2 2 5) :=
-    E6Pilot.rootSpan_le_adjointGroup_E6 _ hd
+    RankThree.Lattice.e6RootSpan_le_adjointGroup _ hd
   set d' : E6Pilot.a5Levi (FiniteField.Extension F2 2 5) :=
     ⟨⟨d, hdC⟩, E6Pilot.mem_a5Levi_iff.2 hd⟩ with hd'def
   have hσd' : E6Pilot.a5LeviBaseChange
@@ -195,7 +148,7 @@ theorem centralizer_e6TwoT31 :
   have ht₀ : (e6TwoT31 : ModGL .E6 F2) ∈ rootSpan .E6 F2 (EPilot.perpRoots .E6) := by
     have h : (e6TwoT31 : ModGL .E6 F2) ∈ rootSpan .E6 F2 E6Pilot.a5LeviRoots :=
       E6Pilot.mem_a5Levi_iff.1 e6TwoT31_mem_lE
-    rwa [e6TwoT31_a5LeviRoots_eq_perpRoots] at h
+    rwa [E6Pilot.a5LeviRoots_eq_perpRoots] at h
   refine le_antisymm ?_ ?_
   · intro g hg
     have hgx : g * e6TwoT31 = e6TwoT31 * g := Subgroup.mem_centralizer_singleton_iff.1 hg
@@ -204,16 +157,16 @@ theorem centralizer_e6TwoT31 :
       simpa only [Subgroup.coe_mul] using congrArg Subtype.val hgx
     obtain ⟨ζ, hζ, n, hn, hconj⟩ := exists_conj_baseChangeGL_e6TwoT31
     have hn' : n ∈ rootSpan .E6 (FiniteField.Extension F2 2 5) (EPilot.perpRoots .E6) := by
-      rwa [e6TwoT31_a5LeviRoots_eq_perpRoots] at hn
+      rwa [E6Pilot.a5LeviRoots_eq_perpRoots] at hn
     set m : ModGL .E6 (FiniteField.Extension F2 2 5) :=
       n⁻¹ * baseChangeGL (algebraMap F2 (FiniteField.Extension F2 2 5))
         (g : ModGL .E6 F2) * n with hmdef
     have hm : m ∈ toralCentralizer .E6 (FiniteField.Extension F2 2 5) (e6TwoT31Char ζ) := by
       rw [hmdef, mem_toralCentralizer]
       refine ⟨?_, ?_⟩
-      · exact mul_mem (mul_mem (inv_mem (E6Pilot.rootSpan_le_adjointGroup_E6 _ hn))
+      · exact mul_mem (mul_mem (inv_mem (RankThree.Lattice.e6RootSpan_le_adjointGroup _ hn))
           (baseChangeGL_mem_adjointGroup (algebraMap F2 (FiniteField.Extension F2 2 5)) g.2))
-          (E6Pilot.rootSpan_le_adjointGroup_E6 _ hn)
+          (RankThree.Lattice.e6RootSpan_le_adjointGroup _ hn)
       · have hgx₂ : baseChangeGL (algebraMap F2 (FiniteField.Extension F2 2 5))
               (g : ModGL .E6 F2) *
             baseChangeGL (algebraMap F2 (FiniteField.Extension F2 2 5))
@@ -337,7 +290,7 @@ theorem centralizer_e6TwoT31 :
       baseChangeGL_injective (algebraMap F2 (FiniteField.Extension F2 2 5))
         (by rw [map_mul, hy, hd₀, hg₂])
     set yE : EC := ⟨y, EPilot.highRootSL2_le_adjointGroup hyJ⟩ with hyEdef
-    set d₀E : EC := ⟨d₀, E6Pilot.rootSpan_le_adjointGroup_E6 _ hd₀D⟩ with hd₀Edef
+    set d₀E : EC := ⟨d₀, RankThree.Lattice.e6RootSpan_le_adjointGroup _ hd₀D⟩ with hd₀Edef
     have hg_eq : g = yE * d₀E := by
       apply Subtype.ext
       simpa only [Subgroup.coe_mul, hyEdef, hd₀Edef] using hgyd
@@ -389,7 +342,7 @@ theorem e6TwoCentT31_holds :
     apply Subtype.ext
     have hx' : (x : ModGL .E6 F2) ∈ rootSpan .E6 F2 (EPilot.perpRoots .E6) := by
       have h := E6Pilot.mem_a5Levi_iff.1 hx
-      rwa [e6TwoT31_a5LeviRoots_eq_perpRoots] at h
+      rwa [E6Pilot.a5LeviRoots_eq_perpRoots] at h
     have hy' : (y : ModGL .E6 F2) ∈ EPilot.highRootSL2 .E6 F2 := Subgroup.mem_subgroupOf.1 hy
     simpa only [Subgroup.coe_mul] using
       E6Pilot.commute_of_mem_highRootSL2_of_mem_perpLevi (τ := .E6) (Or.inl rfl) hy' hx'
@@ -412,7 +365,7 @@ theorem e6TwoCentT31_holds :
     rw [Nat.card_zpowers, ← Subgroup.orderOf_coe (⟨t, ht_lE⟩ : ↥lE), ht_order]
   obtain ⟨P0, hP0⟩ := CFSG.GroupTheory.GL52.exists_sylow_eq_of_card hP0card hPall
   obtain ⟨P1, hP1⟩ := CFSG.GroupTheory.GL52.exists_sylow_eq_of_card hP1card hPall
-  obtain ⟨c, hc⟩ := CFSG.GroupTheory.GL52.exists_eq_map_conj_sylow P0 P1
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj P0 P1
   have hx0_mem : (⟨e6TwoT31, e6TwoT31_mem_lE⟩ : ↥lE) ∈ (P0 : Subgroup ↥lE) := by
     rw [hP0]
     exact Subgroup.mem_zpowers _
@@ -445,13 +398,13 @@ theorem e6TwoCentT31_holds :
     rw [← e1, ← e2, hzu]
   have hc_cent : (c : EC) ∈ Subgroup.centralizer (sTheta : Set EC) := hlE_cent c.2
   have hmap_sTheta : sTheta.map (MulAut.conj (c : EC)).toMonoidHom = sTheta :=
-    e6TwoT31_map_conj_eq_self hc_cent
+    map_conj_eq_of_le_centralizer hc_cent
   have hmap_zp : (Subgroup.zpowers e6TwoT31).map (MulAut.conj (c : EC)).toMonoidHom =
       Subgroup.zpowers ((c : EC) * e6TwoT31 * (c : EC)⁻¹) := by
     rw [e6TwoT31_map_zpowers]
     rfl
   have hCeq : Subgroup.centralizer ({t} : Set EC) = Subgroup.zpowers t ⊔ sTheta := by
-    rw [← hcz, CFSG.GroupTheory.GL52.centralizer_conj (c : EC) e6TwoT31,
+    rw [← hcz, Assembly.Dichotomy.centralizer_conj_eq (c : EC) e6TwoT31,
       centralizer_e6TwoT31, Subgroup.map_sup, hmap_zp, hmap_sTheta, hzu]
   have hcard_t : Nat.card (Subgroup.zpowers t) = 31 := by
     rw [Nat.card_zpowers, ht_order]

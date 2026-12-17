@@ -122,7 +122,7 @@ theorem dstarConnected_of_exitSec_exact (hmodel : ExitE4.E4ModelDStar) (hS : Q8T
       obtain ⟨K₀, hK₀, -, -, -, J, hJ, -⟩ := hS.triple
       have h2R : IsPGroup 2 ↥(K.subgroupOf (⊤ : Subgroup X)) := (h2 K hK).comap_subtype
       unfold TightEdgeless
-      rw [tightCore_eq_self_of_isPGroup h2R]
+      rw [TA3.tightCore_eq_of_pGroup h2R]
       exact ExitE4.not_dEdgeless_top (h2 K hK) hΦ hK₀ hJ
     rcases hex with h | ⟨h, -⟩ | ⟨h, -⟩ | h
     · exact absurd h hnoW
@@ -148,7 +148,7 @@ theorem dstarExitQ8_of_exactness {n : ℕ} (hmodel : ExitE4.E4ModelDStar) (hcit 
   have hS' : Q8Section X Φ := ⟨hS.hyp, hS.two, hS.q8, hS.oddFree, hS.aEmpty, hS.gen⟩
   obtain ⟨K, hK, z, hz, hcase⟩ := hex
   by_cases hex2 : ∀ J ∈ Φ, IsPGroup 2 J
-  · have htight : ∀ J ∈ Φ, tightCore J = J := fun J hJ => tightCore_eq_self_of_isPGroup (hex2 J hJ)
+  · have htight : ∀ J ∈ Φ, tightCore J = J := fun J hJ => TA3.tightCore_eq_of_pGroup (hex2 J hJ)
     by_cases hO2 : ∃ K' ∈ Φ, ∃ z' : X, IsUniqueInvolution K' z' ∧ TightInO2 z'
     · obtain ⟨K', hK', z', hz', hO2'⟩ := hO2
       exact dstarConnected_of_o2_exact hP.thmD.d2 hlt hS hex2 hK' hz' hO2'

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinElem
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSpLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TwoConj
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -25,25 +28,13 @@ theorem eq_smul_of_mem_center {g : Matrix.SpecialLinearGroup (Fin 2) K}
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
 
-theorem mem_center_of_eq_smul {g : Matrix.SpecialLinearGroup (Fin 2) K} {r : K}
-    (hg : (g : Matrix (Fin 2) (Fin 2) K) = r • 1) :
-    g ∈ center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff]
-  refine ⟨r, ?_, ?_⟩
-  · have h := g.2
-    rw [hg, det_smul, det_one, mul_one, Fintype.card_fin] at h
-    exact h
-  · rw [hg]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
-
 variable {G : Type*} [Group G]
 
 theorem exists_E4_of_hom [Finite G] (h2 : (2 : K) ≠ 0) (hodd : Odd (Nat.card K)) [Finite K]
     (ψ : Matrix.SpecialLinearGroup (Fin 2) K →* G)
     (hker : ψ.ker = center (Matrix.SpecialLinearGroup (Fin 2) K)) :
     ∃ E : Subgroup G, E ≤ ψ.range ∧ ElemTwo E ∧ 4 ≤ Nat.card E := by
-  obtain ⟨a, b, hab⟩ := OddClassSelector.exists_sq_add_sq hodd (-1)
+  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_of_odd hodd (-1)
   set g := gPrime hab
   set J := (J₁SL : Matrix.SpecialLinearGroup (Fin 2) K)
   have hJm : (J : Matrix (Fin 2) (Fin 2) K) = !![0, 1; -1, 0] := rfl
@@ -127,7 +118,7 @@ theorem elemTwo_of_centralizer [Finite G] {R E B : Subgroup G} (hRs : IsSimpleGr
     (hRnab : ∃ x y : R, x * y ≠ y * x) (hER : E ≤ R) (hE : ElemTwo E) (hB : ElemTwo B)
     (hBR : ∀ b ∈ B, ∀ r ∈ R, b * r = r * b) :
     ElemTwo (E ⊔ B) ∧ Nat.card E * Nat.card B ≤ Nat.card ↥(E ⊔ B) := by
-  have hZ : center R = ⊥ := CatLeaf.center_eq_bot_of_simple hRnab
+  have hZ : center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hRnab
   refine elemTwo_sup hE hB (fun a ha b hb => (hBR b hb a (hER ha)).symm) ?_
   rw [eq_bot_iff]
   rintro x ⟨hxE, hxB⟩

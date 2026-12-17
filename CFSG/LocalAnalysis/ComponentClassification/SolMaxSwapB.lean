@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33C
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -177,39 +178,21 @@ theorem mem_coreActionKernel_sup [Finite X] {L₁ L₂ : Subgroup X}
   have hc₁ := hO₁ ((UnbalancedLayer.mem_coreActionKernel.mp hx₁).2 l₁ hl₁)
   have hc₂ := hO₂ ((UnbalancedLayer.mem_coreActionKernel.mp hx₂).2 l₂ hl₂)
   have hl₁O : l₁⁻¹ ∈ normalizer (O : Set X) :=
-    le_normalizer_pPrimeCore (le_normalizer (inv_mem (mem_sup_left hl₁)))
+    le_normalizer_pPrimeCore (le_normalizer (inv_mem (Subgroup.mem_sup_left hl₁)))
   have h1 := (mem_normalizer_iff.mp hl₁O _).mp hc₂
   rw [inv_inv] at h1
   have h2 := mul_mem h1 hc₁
   rwa [show l₁⁻¹ * (l₂⁻¹ * x⁻¹ * l₂ * x) * l₁ * (l₁⁻¹ * x⁻¹ * l₁ * x) =
     (l₂ * l₁)⁻¹ * x⁻¹ * (l₂ * l₁) * x by group] at h2
 
-theorem eq_bot_of_perfect_of_solvable {G : Type*} [Group G] {B : Subgroup G}
-    (hB : ⁅B, B⁆ = B) [Group.IsSolvable B] : B = ⊥ := by
-  have htop : commutator B = ⊤ := by
-    apply Subgroup.map_injective B.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ k, Subgroup.derivedSeries B k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
-  obtain ⟨k, hk⟩ := Group.IsSolvable.solvable (G := B)
-  rw [hder] at hk
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : B) ∈ (⊥ : Subgroup B) := hk ▸ Subgroup.mem_top _
-  rw [Subgroup.mem_bot] at hx' ⊢
-  exact congrArg Subtype.val hx'
-
 theorem eq_bot_of_perfect_of_commute_fixAlt {m : ℕ} {τ : Perm (Fin m)}
-    (h4 : τ.support.card ≤ 4) (h5 : 5 ≤ m - τ.support.card) {P : Subgroup (Perm (Fin m))}
+    (h4 : τ.supportFinset.card ≤ 4) (h5 : 5 ≤ m - τ.supportFinset.card) {P : Subgroup (Perm (Fin m))}
     (hP : ⁅P, P⁆ = P) (hc : ∀ p ∈ P, ∀ σ ∈ fixAlt τ, p * (σ : Perm (Fin m)) = σ * p) :
     P = ⊥ := by
   classical
-  have hfix : ∀ p ∈ P, ∀ ω, ω ∉ τ.support → p ω = ω := fun p hp ω hω =>
+  have hfix : ∀ p ∈ P, ∀ ω, ω ∉ τ.supportFinset → p ω = ω := fun p hp ω hω =>
     apply_eq_of_commute_fixAlt (by omega) (hc p hp) hω
-  have hS : ∀ l ∈ P, ∀ x, l x ∈ τ.support ↔ x ∈ τ.support := by
+  have hS : ∀ l ∈ P, ∀ x, l x ∈ τ.supportFinset ↔ x ∈ τ.supportFinset := by
     intro l hl x
     constructor
     · intro hlx
@@ -221,20 +204,20 @@ theorem eq_bot_of_perfect_of_commute_fixAlt {m : ℕ} {τ : Perm (Fin m)}
       have h1 := hfix l hl (l x) hlx
       have h2 : l x = x := l.injective h1
       exact hlx (by rw [h2]; exact hx)
-  set ψ := CatFactsSmall.restrHom P τ.support hS with hψdef
+  set ψ := CatFactsSmall.restrHom P τ.supportFinset hS with hψdef
   have hinj : Function.Injective ψ := by
     rw [injective_iff_map_eq_one]
     intro l hl
     apply Subtype.ext
     refine Perm.ext fun x => ?_
-    by_cases hx : x ∈ τ.support
-    · have h1 := congrArg (fun σ : Perm {x // x ∈ τ.support} => (σ ⟨x, hx⟩ : Fin m)) hl
+    by_cases hx : x ∈ τ.supportFinset
+    · have h1 := congrArg (fun σ : Perm {x // x ∈ τ.supportFinset} => (σ ⟨x, hx⟩ : Fin m)) hl
       simpa [ψ, CatFactsSmall.restrHom] using h1
     · simpa using hfix l l.2 x hx
-  have : Group.IsSolvable (Perm {x // x ∈ τ.support}) :=
+  have : Group.IsSolvable (Perm {x // x ∈ τ.supportFinset}) :=
     Equiv.Perm.isSolvable (by rw [Nat.card_eq_fintype_card, Fintype.card_coe]; exact h4)
   have : Group.IsSolvable ↥P := Group.isSolvable_of_isSolvable_injective hinj
-  exact eq_bot_of_perfect_of_solvable hP
+  exact CFSG.eq_bot_of_perfect_of_isSolvable hP
 
 end SwapP2
 

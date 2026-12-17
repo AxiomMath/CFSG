@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Uniform.U3G2
 public import CFSG.ClassicalInvolution.Uniform.U3M11
 public import CFSG.ClassicalInvolution.RouteD.NoG2D4Model
 public import CFSG.ClassicalInvolution.Uniform.UExact
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,10 +52,10 @@ theorem false_of_modelPair (hp2 : p ≠ 2) (hΩ : HypOmegaModU (.sl2 p f) Ω) (h
   by_cases hD4 : t = .trialityD4
   · have hinj := RouteD.G2D4.injective_of_ker_le_center hp2 (Or.inr hD4) m hadm.2.1 ψ hker
     have hcR : Nat.card R = Nat.card SL(2, GaloisField p f) := by
-      rw [← natCard_map_of_injOn ψ (fun x _ h => hinj (by rw [h, map_one]))]
+      rw [← card_map_of_ker ψ (fun x _ h => hinj (by rw [h, map_one]))]
       exact natCard_memberU hΩ hex hK
     have hcS : Nat.card S = Nat.card SL(2, GaloisField p f) := by
-      rw [← natCard_map_of_injOn ψ (fun x _ h => hinj (by rw [h, map_one]))]
+      rw [← card_map_of_ker ψ (fun x _ h => hinj (by rw [h, map_one]))]
       exact natCard_memberU hΩ hex hJ
     by_cases hconj : ∃ g, S = R.map (MulAut.conj g).toMonoidHom
     · obtain ⟨g, hg⟩ := hconj

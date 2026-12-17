@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma85Aux
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,42 +13,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem inf_normalizer_le_normalizer_inf (A B : Subgroup G) :
-    Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (B : Set G) ≤
-      Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h1 := (Subgroup.mem_normalizer_iff.1 hg.1) y
-  have h2 := (Subgroup.mem_normalizer_iff.1 hg.2) y
-  simp only [Subgroup.mem_inf]
-  rw [h1, h2]
-
-omit [Finite G] in
-theorem glaPPrimeCoreOf_le_self' (p : ℕ) (X : Subgroup G) : GLAPPrimeCoreOf p X ≤ X :=
-  Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem barX_eq_bot_of_le {p : ℕ} {X K : Subgroup G} (h : K ≤ GLAPPrimeCoreOf p X) :
-    barX p X K = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).2 ?_
-  rintro _ ⟨k, hk, rfl⟩
-  have hk' : (k : G) ∈ GLAPPrimeCoreOf p X := h ((Subgroup.mem_subgroupOf).1 hk)
-  obtain ⟨k', hk', hkk⟩ := hk'
-  have : k' = k := Subtype.ext hkk
-  subst this
-  exact (QuotientGroup.eq_one_iff k').2 hk'
-
-omit [Finite G] in
-theorem le_glaPPrimeCoreOf_of_barX_eq_bot {p : ℕ} {X K : Subgroup G} (hKX : K ≤ X)
-    (h : barX p X K = ⊥) : K ≤ GLAPPrimeCoreOf p X := by
-  intro k hk
-  have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨k, hKX hk⟩ ∈ barX p X K :=
-    ⟨⟨k, hKX hk⟩, (Subgroup.mem_subgroupOf).2 hk, rfl⟩
-  rw [h, Subgroup.mem_bot] at h1
-  exact ⟨⟨k, hKX hk⟩, (QuotientGroup.eq_one_iff _).1 h1, rfl⟩
 
 theorem glaPPrimeCoreOf_inf_eq {K N : Subgroup G} (hcov : Covers3 N K) :
     GLAPPrimeCoreOf 3 (K ⊓ N) = (K ⊓ N) ⊓ GLAPPrimeCoreOf 3 K := by
@@ -60,7 +26,7 @@ theorem glaPPrimeCoreOf_inf_eq {K N : Subgroup G} (hcov : Covers3 N K) :
     set Q := GLAPPrimeCoreOf 3 H with hQ
     have hQN : Q ≤ Subgroup.normalizer (O : Set G) := (hQH.trans hHK).trans hKO
     have hS3 : ¬ 3 ∣ Nat.card (Q ⊔ O : Subgroup G) := by
-      have h := Lemma85Aux.card_sup_mul_card_inf' hQN
+      have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hQN
       intro hd
       have h1 : 3 ∣ Nat.card Q * Nat.card O := h ▸ Dvd.dvd.mul_right hd _
       rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h1 with h2 | h2
@@ -71,71 +37,17 @@ theorem glaPPrimeCoreOf_inf_eq {K N : Subgroup G} (hcov : Covers3 N K) :
       · exact fun h hh => Subgroup.inf_normalizer_le_normalizer_sup Q O
           ⟨le_normalizer_glaPPrimeCoreOf 3 H hh, hKO (hHK hh)⟩
       · exact (le_sup_right : O ≤ Q ⊔ O).trans Subgroup.le_normalizer
-    have := Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three
+    have := LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three
       (sup_le (hQH.trans hHK) (glaPPrimeCoreOf_le_self' 3 K)) hSN hS3
     exact le_sup_left.trans this
   refine le_antisymm (le_inf hQH hQO) ?_
-  refine Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three inf_le_left ?_ ?_
-  · exact fun h hh => inf_normalizer_le_normalizer_inf H O
+  refine LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three inf_le_left ?_ ?_
+  · exact fun h hh => normalizer_inf_le_inf H O
       ⟨Subgroup.le_normalizer hh, hKO (hHK hh)⟩
   · intro hd
     exact not_dvd_card_glaPPrimeCoreOf Nat.prime_three K
       (hd.trans (Subgroup.card_dvd_of_le inf_le_right))
 
-
-omit [Finite G] in
-theorem glaPLayer_gLBConj (p : ℕ) (g : G) (X : Subgroup G) :
-    GLAPLayer p (GLBConj g X) = GLBConj g (GLAPLayer p X) := by
-  refine gLBConj_eq_of_forall_ge (F := GLAPLayer p) (fun g X => ?_) g X
-  unfold GLBConj
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun L hL => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_sSup (glaPComponent_gLBConj hL g)
-
-omit [Finite G] in
-theorem mem_normalizer_glaPLayer {p : ℕ} {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (GLAPLayer p X : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq, ← glaPLayer_gLBConj, gLBConj_eq_of_mem_normalizer hg]
-
-omit [Finite G] in
-theorem le_normalizer_glaPLayer (p : ℕ) (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (GLAPLayer p X : Set G) :=
-  fun _ hg => mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
-
-omit [Finite G] in
-theorem mem_of_pow_mem_of_coprime {J : Subgroup G} {q : G} {n : ℕ}
-    (hcop : Nat.Coprime n (orderOf q)) (h : q ^ n ∈ J) : q ∈ J := by
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.2 hcop
-  have hq : q = (q ^ n) ^ a := by
-    calc q = q ^ ((n : ℤ) * a + (orderOf q : ℤ) * b) := by
-          rw [show ((n : ℤ) * a + (orderOf q : ℤ) * b) = 1 by linarith, zpow_one]
-      _ = (q ^ n) ^ a := by
-          rw [zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, pow_orderOf_eq_one, one_zpow,
-            mul_one]
-  rw [hq]
-  exact zpow_mem h a
-
-omit [Finite G] in
-theorem commutatorElement_mul_mul_of_commute' {z₁ z₂ l₁ l₂ : G} (h₁₁ : Commute z₁ l₁)
-    (h₁₂ : Commute z₁ l₂) (h₂₁ : Commute z₂ l₁) (h₂₂ : Commute z₂ l₂) (hz : Commute z₁ z₂) :
-    ⁅z₁ * l₁, z₂ * l₂⁆ = ⁅l₁, l₂⁆ := by
-  have e₁ : z₁ * l₁ = l₁ * z₁ := h₁₁.eq
-  have e₂ : z₂ * l₂ = l₂ * z₂ := h₂₂.eq
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  have c1 : Commute z₁ (l₁ * (z₂ * l₂) * l₁⁻¹) :=
-    (h₁₁.mul_right (hz.mul_right h₁₂)).mul_right h₁₁.inv_right
-  have c2 : Commute z₂ (l₁ * l₂ * l₁⁻¹ * l₂⁻¹) :=
-    ((h₂₁.mul_right h₂₂).mul_right h₂₁.inv_right).mul_right h₂₂.inv_right
-  calc z₁ * l₁ * (z₂ * l₂) * (l₁⁻¹ * z₁⁻¹) * (l₂⁻¹ * z₂⁻¹)
-      = (z₁ * (l₁ * (z₂ * l₂) * l₁⁻¹) * z₁⁻¹) * l₂⁻¹ * z₂⁻¹ := by group
-    _ = l₁ * (z₂ * l₂) * l₁⁻¹ * l₂⁻¹ * z₂⁻¹ := by rw [c1.eq, mul_inv_cancel_right]
-    _ = z₂ * (l₁ * l₂ * l₁⁻¹ * l₂⁻¹) * z₂⁻¹ := by
-        rw [show l₁ * (z₂ * l₂) = z₂ * (l₁ * l₂) by
-          rw [← mul_assoc, ← h₂₁.eq, mul_assoc]]
-        group
-    _ = l₁ * l₂ * l₁⁻¹ * l₂⁻¹ := by rw [c2.eq, mul_inv_cancel_right]
 
 omit [Finite G] in
 theorem le_commutator_of_isQuasisimple {J : Subgroup G} (hJ : CFSG.Open.IsQuasisimple ↥J) :
@@ -172,7 +84,7 @@ theorem centralizes_of_commutator_le_proper {J P : Subgroup G} {c : G}
       have e1 : c * ⁅x, y⁆ * c⁻¹ = ⁅c * x * c⁻¹, c * y * c⁻¹⁆ := by
         simp only [commutatorElement_def]; group
       rw [e1, ex, ey]
-      exact commutatorElement_mul_mul_of_commute' (hcen _ hwxP x hx) (hcen _ hwxP y hy)
+      exact pt_commutator_mul (hcen _ hwxP x hx) (hcen _ hwxP y hy)
         (hcen _ hwyP x hx) (hcen _ hwyP y hy) (hcen _ hwxP _ (hPJ hwyP))
     calc ⁅x, y⁆ * c = c * ⁅x, y⁆ * c⁻¹ * c := by rw [key]
       _ = c * ⁅x, y⁆ := by group
@@ -185,7 +97,7 @@ theorem centralizes_of_commutator_le_proper {J P : Subgroup G} {c : G}
 omit [Finite G] in
 theorem layer_le_normalizerO (K N : Subgroup G) : GLAPLayer 3 (K ⊓ N) ≤
     Subgroup.normalizer (GLAPPrimeCoreOf 3 K : Set G) :=
-  (glaPLayer_le 3 _).trans (inf_le_left.trans (le_normalizer_glaPPrimeCoreOf 3 K))
+  (Proving.lbUp_layer_le_self 3 _).trans (inf_le_left.trans (le_normalizer_glaPPrimeCoreOf 3 K))
 
 structure LayerSetup (B N K : Subgroup G) : Prop where
   bN : B ≤ N
@@ -223,11 +135,11 @@ theorem not_le_glaPPrimeCoreOf : ¬ K ≤ GLAPPrimeCoreOf 3 K := by
 
 omit [Finite G] in
 theorem bNormalizesInf : B ≤ Subgroup.normalizer ((K ⊓ N : Subgroup G) : Set G) :=
-  fun _ hb => inf_normalizer_le_normalizer_inf K N ⟨h.bK hb, Subgroup.le_normalizer (h.bN hb)⟩
+  fun _ hb => normalizer_inf_le_inf K N ⟨h.bK hb, Subgroup.le_normalizer (h.bN hb)⟩
 
 omit [Finite G] in
 theorem bNormalizesO : B ≤ Subgroup.normalizer (GLAPPrimeCoreOf 3 K : Set G) :=
-  le_normalizer_glaPPrimeCoreOf_of_le' h.bK
+  le_normalizer_glaPPrimeCoreOf_of_le_normalizer h.bK
 
 omit [Finite G] in
 theorem bNormalizesLayer : B ≤ Subgroup.normalizer (GLAPLayer 3 (K ⊓ N) : Set G) :=
@@ -282,11 +194,11 @@ theorem le_layer_sup : K ≤ GLAPLayer 3 (K ⊓ N) ⊔ GLAPPrimeCoreOf 3 K := by
 
 theorem layer_inf_le : GLAPLayer 3 (K ⊓ N) ⊓ GLAPPrimeCoreOf 3 N ≤ GLAPPrimeCoreOf 3 K := by
   set H := K ⊓ N with hH
-  have hJH : GLAPLayer 3 H ≤ H := glaPLayer_le 3 H
+  have hJH : GLAPLayer 3 H ≤ H := Proving.lbUp_layer_le_self 3 H
   have hQ : GLAPLayer 3 H ⊓ GLAPPrimeCoreOf 3 N ≤ GLAPPrimeCoreOf 3 H := by
-    refine Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three (inf_le_left.trans hJH) ?_ ?_
+    refine LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three (inf_le_left.trans hJH) ?_ ?_
     · intro x hx
-      exact inf_normalizer_le_normalizer_inf _ _
+      exact normalizer_inf_le_inf _ _
         ⟨le_normalizer_glaPLayer 3 H hx,
           le_normalizer_glaPPrimeCoreOf 3 N (Subgroup.mem_inf.1 hx).2⟩
     · intro hd
@@ -305,7 +217,7 @@ theorem le_layer_of_pow_eq_one {x : G} (hx : x ∈ K ⊓ N) (hx3 : x ^ 3 = 1) :
   obtain ⟨j, hj, q, hq, hxe⟩ := hk
   have hxe : j * q = x := hxe
   subst hxe
-  have hjH : j ∈ H := glaPLayer_le 3 H hj
+  have hjH : j ∈ H := Proving.lbUp_layer_le_self 3 H hj
   have hqH : q ∈ H := by
     have := H.mul_mem (H.inv_mem hjH) hx
     simpa using this
@@ -324,7 +236,7 @@ theorem le_layer_of_pow_eq_one {x : G} (hx : x ∈ K ⊓ N) (hx3 : x ^ 3 = 1) :
     refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 fun hd => ?_
     exact not_dvd_card_glaPPrimeCoreOf Nat.prime_three K
       (hd.trans (Subgroup.orderOf_dvd_natCard O hq))
-  exact J.mul_mem hj (mem_of_pow_mem_of_coprime hcop hq3)
+  exact J.mul_mem hj (GH74.GLS.Balance.mem_of_pow_mem_of_coprime hcop hq3)
 
 theorem inf_le_layer (hF : IsElemAbelian 3 (B ⊓ K)) : B ⊓ K ≤ GLAPLayer 3 (K ⊓ N) := by
   intro x hx
@@ -356,8 +268,8 @@ theorem comm_of_mem_centralizerQuot {b : G} (hb : b ∈ centralizerQuot B K) :
   set J := GLAPLayer 3 (K ⊓ N) with hJ
   set O := GLAPPrimeCoreOf 3 K with hO
   set S : Set G := {b | b ∈ B ∧ ∀ k ∈ K, b * k * b⁻¹ * k⁻¹ ∈ O} with hS
-  have hJK : J ≤ K := (glaPLayer_le 3 _).trans inf_le_left
-  have hJN : J ≤ N := (glaPLayer_le 3 _).trans inf_le_right
+  have hJK : J ≤ K := (Proving.lbUp_layer_le_self 3 _).trans inf_le_left
+  have hJN : J ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
   have hSB : Subgroup.closure S ≤ B := (Subgroup.closure_le B).2 fun b hb => hb.1
   let T : Subgroup G := ((Subgroup.centralizer (barX 3 N J : Set (↥N ⧸ GLAPPrimeCore 3 ↥N))).comap
     (QuotientGroup.mk' (GLAPPrimeCore 3 ↥N))).map N.subtype
@@ -367,7 +279,7 @@ theorem comm_of_mem_centralizerQuot {b : G} (hb : b ∈ centralizerQuot B K) :
     refine ⟨⟨b, h.bN hbB⟩, ?_, rfl⟩
     set c : ↥N ⧸ GLAPPrimeCore 3 ↥N := QuotientGroup.mk' (GLAPPrimeCore 3 ↥N) ⟨b, h.bN hbB⟩ with hc
     have hJP : J ≤ Subgroup.normalizer ((J ⊓ O : Subgroup G) : Set G) := fun x hx =>
-      inf_normalizer_le_normalizer_inf J O ⟨le_normalizer_glaPLayer 3 _ ((glaPLayer_le 3 _) hx),
+      normalizer_inf_le_inf J O ⟨le_normalizer_glaPLayer 3 _ ((Proving.lbUp_layer_le_self 3 _) hx),
         layer_le_normalizerO K N hx⟩
     have hcomm : ∀ z ∈ barX 3 N J, c * z * c⁻¹ * z⁻¹ ∈ barX 3 N (J ⊓ O) := by
       rintro _ ⟨z, hz, rfl⟩

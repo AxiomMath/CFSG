@@ -43,7 +43,7 @@ theorem conjClosure_le_Gα (C : Ctx753 T L V K) :
   have h1 := (hF.F913_2 N.setup).1.trans ((pCoreOf_le 2 _).trans inf_le_right)
   rw [N.stab_γ hF] at h1
   have h2 := conjSub_mono (k : G) h1
-  rw [conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ N.mem), ← conjSub_mul] at h2
+  rw [ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ N.mem), ← conjSub_mul] at h2
   exact h2
 
 theorem comm_le' (C : Ctx753 T L V K) :
@@ -58,7 +58,7 @@ theorem uα_comm (C : Ctx753 T L V K) {a b : G}
     (hb : b ∈ conjSub ((k : G) * g) (conjClosure V (hz T V))) : a * b = b * a := by
   have h := C.hF98.F911_3
   have h' := F7.isElemAbelian_conjSub (g := (k : G) * g) h
-  exact F7.isElemAbelian_comm h' ha hb
+  exact StandardType.a8nr_comm_of_mem h' ha hb
 
 omit [Finite G] in
 theorem D_eq :
@@ -66,7 +66,7 @@ theorem D_eq :
       (conjSub ((k : G) * g) (conjClosure V (hz T V))) =
       conjSub (k : G) (F8.DH V (fsuV1 T V) (hz T V) (g : G)) := by
   have hUk : conjSub (k : G) (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ N.mem)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ N.mem)
   rw [F8.DH, conjSub_centralizerMod, F8.A₁, F8.Uγ, ← conjSub_mul, ← conjSub_mul, hUk]
 
 omit [Finite G] N in
@@ -99,7 +99,7 @@ theorem Dγ_conj (C : Ctx753 T L V K) :
     conjSub (k : G) (F8.Dγ V (fsuV1 T V) (hz T V) (g : G)) =
       conjSub ((k : G) * g) (conjClosure V (hz T V)) ⊓ pCoreOf 2 (hz T V) := by
   rw [C.hF98.Dγ_eq_inf_pCoreOf N.setup, conjSub_inf,
-    conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ N.mem), (uα_eq' (g := g) (k := k))]
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ N.mem), (uα_eq' (g := g) (k := k))]
 
 theorem relIndex_D_le (C : Ctx753 T L V K) :
     (centralizerMod (conjSub ((k : G) * g) (fsuV1 T V)) (conjClosure V (hz T V))
@@ -107,15 +107,15 @@ theorem relIndex_D_le (C : Ctx753 T L V K) :
       (conjSub ((k : G) * g) (conjClosure V (hz T V)) ⊓ pCoreOf 2 (hz T V)).relIndex
         (conjSub ((k : G) * g) (conjClosure V (hz T V))) := by
   have hF := C.hF98
-  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := isPGroup_of_isElemAbelian hF.F911_3
+  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF.F911_3
   have hUγp : IsPGroup 2 ↥(F8.Uγ V (hz T V) (g : G)) := by
     rw [F8.Uγ]
     exact F7.isPGroup_conjSub hUp
   have hle := N.le
   have hUk : conjSub (k : G) (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ N.mem)
-  rw [N.D_eq, ← hUk, relIndex_conjSub, hUk, ← N.Dγ_conj C, ← (uα_eq' (g := g) (k := k)),
-    relIndex_conjSub,
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ N.mem)
+  rw [N.D_eq, ← hUk, S152Fin.relIndex_conjSub, hUk, ← N.Dγ_conj C, ← (uα_eq' (g := g) (k := k)),
+    S152Fin.relIndex_conjSub,
     HypF98.relIndex_eq_two_pow_mIdx hUp, HypF98.relIndex_eq_two_pow_mIdx hUγp]
   exact Nat.pow_le_pow_right (by norm_num) hle
 
@@ -123,11 +123,11 @@ theorem one_lt_relIndex (C : Ctx753 T L V K) :
     1 < (conjSub ((k : G) * g) (conjClosure V (hz T V)) ⊓ pCoreOf 2 (hz T V)).relIndex
       (conjSub ((k : G) * g) (conjClosure V (hz T V))) := by
   have hF := C.hF98
-  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := isPGroup_of_isElemAbelian hF.F911_3
+  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF.F911_3
   have hUγp : IsPGroup 2 ↥(F8.Uγ V (hz T V) (g : G)) := by
     rw [F8.Uγ]
     exact F7.isPGroup_conjSub hUp
-  rw [← N.Dγ_conj C, ← (uα_eq' (g := g) (k := k)), relIndex_conjSub,
+  rw [← N.Dγ_conj C, ← (uα_eq' (g := g) (k := k)), S152Fin.relIndex_conjSub,
     HypF98.relIndex_eq_two_pow_mIdx hUγp]
   exact Nat.one_lt_two_pow (Nat.pos_iff_ne_zero.1 N.pos)
 
@@ -156,24 +156,24 @@ theorem exists_sym_of_eq (C : Ctx753 T L V K)
   have hh₀H : (h₀ : G) ∈ hz T V := by
     have := mem_stab_of_smul_eq hh₀1
     rwa [hstabγ₁] at this
-  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := isPGroup_of_isElemAbelian hF.F911_3
+  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF.F911_3
   have hpos := mIdx_pos_of_lt_of_isPGroup hUp (hF.lemma_14_5_17 N.setup)
   have N' : Not1471 T L V (hz T V) δ δ' k₂ h₀ :=
     { setup := sk
       pos := by
-        rw [hUδ, hDγ, mIdx_conjSub]
+        rw [hUδ, hDγ, A6.mIdx_conjSub]
         exact hpos
       le := le_of_eq (by
-        rw [hDH, hUδ, hDγ, mIdx_conjSub, ← heq,
-          ← mIdx_conjSub (y₀ : G) (F8.Uγ V (hz T V) (g : G)), hUγ])
+        rw [hDH, hUδ, hDγ, A6.mIdx_conjSub, ← heq,
+          ← A6.mIdx_conjSub (y₀ : G) (F8.Uγ V (hz T V) (g : G)), hUγ])
       mem := hh₀H
       geo := ⟨γ₂, hγ₂nb, hd, hh₀2⟩ }
   have hUH : ∀ w ∈ hz T V, conjSub w (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    fun w hw => conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ hw)
+    fun w hw => ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ hw)
   have hHH : ∀ w ∈ hz T V, conjSub w (hz T V) = hz T V := fun w hw =>
-    conjSub_eq_self_iff.mpr (Subgroup.le_normalizer hw)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (Subgroup.le_normalizer hw)
   have hV1H : ∀ w ∈ hz T V, conjSub w (fsuV1 T V) = fsuV1 T V := fun w hw =>
-    conjSub_eq_self_iff.mpr (hF.H_normalizes_V₁ hw)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.H_normalizes_V₁ hw)
   have hUδ' : conjSub (k₂ : G) (conjClosure V (hz T V)) =
       conjSub (y₀ : G) (conjClosure V (hz T V)) := hUδ
   have hUγ' : conjSub (y₀ : G)⁻¹ (conjClosure V (hz T V)) =

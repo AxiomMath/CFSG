@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E6Levi
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -184,7 +185,7 @@ theorem exists_conj_signDiag_deltaE6 {p : ℕ} [Fact p.Prime] [CharP k p]
         _ = s * (B * B) * s⁻¹ := by group
         _ = s * HSL (-1) * s⁻¹ := by rw [hBB]
         _ = HSL (-1) := by rw [HSL_neg_one_eq_neg_one_A2]; simp
-    rw [HSL_mul_HSL_A2] at h1
+    rw [RankThree.PartOne.HSL_mul_HSL'] at h1
     have h3 := congrArg (fun M : SL2 k => (M : Matrix (Fin 2) (Fin 2) k) 0 0) h1
     simpa [coe_HSL, sq] using h3
   have hys : y * (ρ s)⁻¹ = (ρ s)⁻¹ * y := by
@@ -243,7 +244,7 @@ theorem exists_conj_signDiag_deltaE6 {p : ℕ} [Fact p.Prime] [CharP k p]
   have hχ : (((rootChar (thetaDiag δ (-1 : kˣ)) thetaE6 : kˣ)) : k) = -1 := by
     have h1 := (rootDiagUnit_conj_rootSL2 (thetaDiag δ (-1 : kˣ)) isRoot_thetaE6 (l' : k)).1
     rw [hdu] at h1
-    have h3 := uSL_injective_of_field (hinj h1)
+    have h3 := LeviE6.uSL_injective_E6 (hinj h1)
     have hl0 : (l' : k) ≠ 0 := l'.ne_zero
     refine mul_right_cancel₀ hl0 ?_
     rw [← h3]

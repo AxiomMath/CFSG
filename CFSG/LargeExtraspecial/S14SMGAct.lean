@@ -71,7 +71,7 @@ theorem acts_of_mem_QG {g : G} {F : Nat → Nat} (hgQ : g ∈ S.QG) (hg : Acts S
 
 theorem Acts.invol {x : G} {F : Nat → Nat} (hx : IsConj S.z x) (hxM : x ∈ S.M)
     (hF : Acts S φ x F) : ∀ c < 2 ^ 20, F (F c) = c := by
-  have h1 : x * x = 1 := SmithQ.mul_self_eq_one_of_isConj S hx
+  have h1 : x * x = 1 := Setting.mul_self_of_isConj S hx
   apply acts_of_mem_QG (g := x * x) (by rw [h1]; exact S.QG.one_mem) (hF.mul hxM hF)
 
 end CFSG.LargeExtraspecial.S14.SMG

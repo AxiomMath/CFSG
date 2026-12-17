@@ -4,6 +4,11 @@ public import CFSG.RankThree.S4Free.Stellmacher25
 public import CFSG.RankThree.S4Free.StellmacherW
 public import CFSG.Quasithin.EmptyFaithful.S1421QA5Fix
 import CFSG.GroupTheory.SubgroupCardMul
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Parity
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -29,15 +34,6 @@ variable {V : Type*} [CommGroup V]
 
 section FixedMod
 
-private theorem comm_comm_eq (hV : ∀ v : V, v ^ 2 = 1) (t : MulAut V) (w : V) :
-    t (t w * w⁻¹) * (t w * w⁻¹)⁻¹ = (t ^ 2) w * w⁻¹ := by
-  have hinv : ∀ v : V, v⁻¹ = v := fun v => inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hV v)
-  simp only [hinv, map_mul, pow_two, MulAut.mul_apply]
-  have h1 : t w * t w = 1 := by rw [← pow_two]; exact hV _
-  calc t (t w) * t w * (t w * w) = t (t w) * (t w * t w) * w := by
-        simp only [mul_assoc]
-    _ = t (t w) * w := by rw [h1, mul_one]
-
 private theorem iterate_two_pow (hV : ∀ v : V, v ^ 2 = 1) (t : MulAut V) (j : ℕ) :
     (fun w => t w * w⁻¹)^[2 ^ j] = fun w => (t ^ 2 ^ j) w * w⁻¹ := by
   induction j generalizing t with
@@ -46,7 +42,7 @@ private theorem iterate_two_pow (hV : ∀ v : V, v ^ 2 = 1) (t : MulAut V) (j : 
     have h2 : (fun w => t w * w⁻¹)^[2] = fun w => (t ^ 2) w * w⁻¹ := by
       funext w
       simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply]
-      exact comm_comm_eq hV t w
+      exact aut_psi_sq hV t w
     rw [pow_succ', Function.iterate_mul, h2, ih (t ^ 2), ← pow_mul, ← pow_succ']
 
 theorem exists_comm_mem_of_pow_two_pow (hV : ∀ v : V, v ^ 2 = 1) {t : MulAut V} {k : ℕ}
@@ -311,27 +307,6 @@ theorem card_le_card_fixSub_sq {P : Type*} [Group P] [Finite P] (hc : ∀ p q : 
   rw [← h, sq]
   exact Nat.mul_le_mul_left _ (Subgroup.card_le_of_le hrange)
 
-theorem relIndex_le_two_of_forall {G : Type*} [Group G] {A A₀ : Subgroup G} {a : G}
-    (ha : a ∈ A) (h : ∀ b ∈ A, b ∈ A₀ ∨ a⁻¹ * b ∈ A₀) : A₀.relIndex A ≤ 2 := by
-  classical
-  rw [Subgroup.relIndex, Subgroup.index]
-  have hsurj : Function.Surjective (fun i : Bool =>
-      (QuotientGroup.mk (if i then (⟨a, ha⟩ : ↥A) else 1) : ↥A ⧸ A₀.subgroupOf A)) := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H b =>
-      rcases h b b.2 with hb | hb
-      · refine ⟨false, ?_⟩
-        simp only [Bool.false_eq_true, ite_false]
-        rw [QuotientGroup.eq]
-        simpa [Subgroup.mem_subgroupOf] using hb
-      · refine ⟨true, ?_⟩
-        simp only [ite_true]
-        rw [QuotientGroup.eq]
-        simpa [Subgroup.mem_subgroupOf] using hb
-  calc Nat.card (↥A ⧸ A₀.subgroupOf A) ≤ Nat.card Bool := Nat.card_le_card_of_surjective _ hsurj
-    _ = 2 := by simp
-
 variable [Finite V]
 
 theorem dimOn_le_dimOn_add_one {A A₀ : Subgroup (MulAut V)} (hA : IsPGroup 2 A) (hA₀ : A₀ ≤ A)
@@ -339,7 +314,7 @@ theorem dimOn_le_dimOn_add_one {A A₀ : Subgroup (MulAut V)} (hA : IsPGroup 2 A
   have h1 := Subgroup.relIndex_mul_relIndex (centSub U ⊓ A₀) A₀ A inf_le_right hA₀
   rw [Subgroup.inf_relIndex_right] at h1
   have h2 : (centSub U).relIndex A ≤ (centSub U ⊓ A₀).relIndex A :=
-    Subgroup.relIndex_le_of_le_left inf_le_left (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_left inf_le_left (relIndex_ne_zero_of_finite' _ _)
   have h3 : (centSub U).relIndex A ≤ 2 ^ (dimOn A₀ U + 1) := by
     rw [pow_succ]
     calc (centSub U).relIndex A ≤ (centSub U ⊓ A₀).relIndex A := h2
@@ -363,17 +338,6 @@ end Counting
 
 section Dihedral
 
-private theorem zmod_eq_zero_of_two_mul {n : ℕ} (hn : Odd n) {x : ZMod n} (hx : 2 * x = 0) :
-    x = 0 := by
-  have hcop : Nat.Coprime 2 n := Nat.coprime_two_left.mpr hn
-  set u : (ZMod n)ˣ := ZMod.unitOfCoprime 2 hcop with hu_def
-  have hu : (u : ZMod n) = 2 := by
-    rw [hu_def, ZMod.coe_unitOfCoprime]
-    norm_num
-  calc x = ((u⁻¹ : (ZMod n)ˣ) : ZMod n) * ((u : ZMod n) * x) := by
-        rw [← mul_assoc, Units.inv_mul, one_mul]
-    _ = 0 := by rw [hu, hx, mul_zero]
-
 theorem dihedral_pow_eq_one_of_odd {n : ℕ} {d : DihedralGroup n} (hd : Odd (orderOf d)) :
     d ^ n = 1 := by
   rcases d with i | i
@@ -389,7 +353,7 @@ theorem dihedral_eq_of_commute {n : ℕ} (hn : Odd n) {d e : DihedralGroup n} (h
     have h0 := DihedralGroup.r.inj hi
     push_cast at h0
     have h2 : 2 * i = 0 := by linear_combination h0
-    rw [zmod_eq_zero_of_two_mul hn h2, DihedralGroup.r_zero]
+    rw [zmod_odd_two_mul_eq_zero hn h2, DihedralGroup.r_zero]
   rcases d with i | i
   · exact absurd (hrot i hd2) hd1
   rcases e with j | j
@@ -397,7 +361,7 @@ theorem dihedral_eq_of_commute {n : ℕ} (hn : Odd n) {d e : DihedralGroup n} (h
   rw [DihedralGroup.sr_mul_sr, DihedralGroup.sr_mul_sr] at hde
   have h := DihedralGroup.r.inj hde
   have h2 : 2 * (j - i) = 0 := by linear_combination h
-  have := zmod_eq_zero_of_two_mul hn h2
+  have := zmod_odd_two_mul_eq_zero hn h2
   rw [sub_eq_zero] at this
   rw [this]
 
@@ -463,7 +427,7 @@ theorem IsL24.exists_prime_pow (hL : IsL24 S M A L) (hA : CFSG.Open.IsElemAbelia
       have hcomm : φ a' * φ b' = φ b' * φ a' := by
         rw [← map_mul, ← map_mul]
         congr 1
-        exact Subtype.ext (isElemAbelian_comm hA haA hb)
+        exact Subtype.ext (StandardType.a8nr_comm_of_mem hA haA hb)
       have heq := dihedral_eq_of_commute hodd hφa (hsq a haA haL) hφb (hsq b hb hbL) hcomm
       have h1 : φ (a'⁻¹ * b') = 1 := by rw [map_mul, map_inv, heq, inv_mul_cancel]
       exact ⟨a'⁻¹ * b', (hker _).mp h1, rfl⟩
@@ -526,9 +490,9 @@ theorem commSub_sup_le_fixV {U C : Subgroup V} {q g : MulAut V} (hq : q ∈ quot
     (hqg : ∀ w ∈ U, q (g w) = g (q w)) :
     commSub U (Subgroup.zpowers g) ⊔ C ≤ fixV (Subgroup.zpowers q) := by
   rw [commSub_zpowers_eq_map_commMulHom hgU]
-  refine sup_le ?_ fun c hc => mem_fixV_zpowers_iff_apply.mpr (hqC c hc)
+  refine sup_le ?_ fun c hc => Quasithin.mem_fixV_zpowers_iff_apply.mpr (hqC c hc)
   rintro _ ⟨w, hw, rfl⟩
-  rw [mem_fixV_zpowers_iff_apply, commMulHom_apply]
+  rw [Quasithin.mem_fixV_zpowers_iff_apply, commMulHom_apply]
   have hc := hq.2 w hw
   have e : q w = (q w * w⁻¹) * w := by group
   rw [map_mul, map_inv, hqg w hw, e, map_mul, hgC _ hc, ← div_eq_mul_inv, ← div_eq_mul_inv,
@@ -542,9 +506,9 @@ theorem commSub_zpowers_sup_eq [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {y : MulAu
     apply le_antisymm
     · rintro w ⟨hw, hwy⟩
       apply hfpf w hw
-      rw [mem_fixV_zpowers_iff_apply.mp hwy, mul_inv_cancel]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply.mp hwy, mul_inv_cancel]
       exact C.one_mem
-    · exact le_inf hCU fun c hc => mem_fixV_zpowers_iff_apply.mpr (hyC c hc)
+    · exact le_inf hCU fun c hc => Quasithin.mem_fixV_zpowers_iff_apply.mpr (hyC c hc)
   have hinf : commSub U (Subgroup.zpowers y) ⊓ C = ⊥ := by
     rw [commSub_zpowers_eq_map_commMulHom hyU, eq_bot_iff]
     rintro _ ⟨⟨w, hw, rfl⟩, hc⟩
@@ -650,7 +614,7 @@ theorem card_autSub_modEq_one [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Q : Subgro
     change (p : MulAut U) = 1
     rw [← hpq]
     ext w
-    exact mem_fixV_zpowers_iff_apply.mp (hle w.2)
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mp (hle w.2)
   rw [hfix, Subgroup.card_bot] at hmod
   exact hmod
 
@@ -708,7 +672,7 @@ theorem dimOn_le_two_mul_dimOn (hV : ∀ v : V, v ^ 2 = 1) {Q : Subgroup (MulAut
       rw [← hpq] at h3
       exact h3
     have hle := commSub_sup_le_fixV (hQ hqQ) (hQC q hqQ) haU haC hcomm
-    exact mem_autSub.mpr ⟨q, ⟨hqQ, fun v hv => mem_fixV_zpowers_iff_apply.mp (hle hv)⟩, hpq⟩
+    exact mem_autSub.mpr ⟨q, ⟨hqQ, fun v hv => Quasithin.mem_fixV_zpowers_iff_apply.mp (hle hv)⟩, hpq⟩
   have hcard : Nat.card (AutQ8D8.fixSub α) ≤ Nat.card (autSub B U) := by
     refine Nat.card_le_card_of_injective
       (fun p => (⟨((p : Q') : MulAut U), hfixB p p.2⟩ : autSub B U)) ?_
@@ -734,14 +698,14 @@ theorem dimOn_add_dimOn_le {Q B B' : Subgroup (MulAut V)} {U F F' : Subgroup V}
     obtain ⟨b', hb', hbb'⟩ := mem_autSub.mp h2
     rw [Subgroup.mem_bot, ← hbb']
     have hfix : F ⊔ F' ≤ fixV (Subgroup.zpowers (b' : MulAut V)) := by
-      refine sup_le (fun v hv => ?_) fun v hv => mem_fixV_zpowers_iff_apply.mpr (hB'F' hb' v hv)
-      rw [mem_fixV_zpowers_iff_apply]
+      refine sup_le (fun v hv => ?_) fun v hv => Quasithin.mem_fixV_zpowers_iff_apply.mpr (hB'F' hb' v hv)
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       have := congrArg (fun φ : MulAut U => ((φ ⟨v, hFU hv⟩ : U) : V)) hbb'
       simp only [resHom_apply] at this
       rw [this]
       exact hBF hb v hv
     ext w
-    exact mem_fixV_zpowers_iff_apply.mp (hfix (by rw [hFF]; exact w.2))
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mp (hfix (by rw [hFF]; exact w.2))
   have h := card_mul_card_le_of_inf_eq_bot (autSub_mono hB U) (autSub_mono hB' U) hinf
   rw [card_autSub_eq_two_pow (hB.trans hQU) (hQ2.to_le hB),
     card_autSub_eq_two_pow (hB'.trans hQU) (hQ2.to_le hB'), card_autSub_eq_two_pow hQU hQ2,
@@ -771,7 +735,7 @@ theorem inf_oTwo_le_quotTriv {S M A L : Subgroup (MulAut V)} {Z₀ U : Subgroup 
     exact (fixV L).one_mem
   · rw [← hL.sup_conj l hl hlM, fixV_sup_eq_inf]
     refine ⟨hq (Subgroup.subset_closure ⟨b, hbA, l z, rfl⟩), ?_⟩
-    rw [fixV_map_conj]
+    rw [CGT.PushingUpLit.BHS.Glauberman.fixV_map_conj]
     have hb' : l⁻¹ * b * l ∈ S := by
       have := conj_mem_map_oTwo (L := L) (L.inv_mem hl) hbO
       rw [inv_inv] at this
@@ -817,13 +781,13 @@ theorem false_of_isL24 (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut V
   have hs1 : 1 ≤ codimOn A U := by
     by_contra h0
     have hC0 : mRel (U ⊓ fixV L) U = 0 := by omega
-    rw [mRel_eq_zero_iff (isPGroup_subgroup hV U)] at hC0
+    rw [mRel_eq_zero_iff (H47W.isPGroup_two_sub hV U)] at hC0
     exact hxM (hLM ⟨hxL, centSub_le_stabSub Z₀ fun z hz => (hC0 (hZU hz)).2 x hxL⟩)
   obtain ⟨r, t, hr, hr2', hodd, hAO⟩ := hL.exists_prime_pow hAel haA haO
   have : Fact r.Prime := ⟨hr⟩
   have hA2 : IsPGroup 2 A := fun g => ⟨1, Subtype.ext (by simpa using hAel.2 g g.2)⟩
   have hidx : (A ⊓ (oTwo ↥L).map L.subtype).relIndex A ≤ 2 := by
-    refine relIndex_le_two_of_forall haA fun b hb => ?_
+    refine ProperTwoGeneratedCore.RankOnePair.relIndex_le_two_of_forall haA fun b hb => ?_
     rcases hAO b hb with h | h
     · exact Or.inl ⟨hb, h⟩
     · exact Or.inr ⟨A.mul_mem (A.inv_mem haA) hb, h⟩
@@ -862,7 +826,7 @@ theorem false_of_isL24 (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut V
     mRel_le_of_le_right (hQ2.to_le hB₀Q) hA₀B₀
   have hcB₀ : codimOn B₀ U ≤ codimOn A U := by
     have h1 : fixV A ⊓ U ≤ fixV B₀ := fun v hv b hb => hB₀F hb v ⟨hv.2, hv.1⟩
-    have h2 := mRel_le_of_le_left (isPGroup_subgroup hV U) h1
+    have h2 := mRel_le_of_le_left (H47W.isPGroup_two_sub hV U) h1
     rwa [show mRel (fixV A ⊓ U) U = codimOn A U by
       unfold codimOn mRel; rw [Subgroup.inf_relIndex_right]] at h2
   have hdB₀ : dimOn B₀ U < codimOn A U := by
@@ -888,7 +852,7 @@ theorem false_of_isL24 (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut V
     rintro _ ⟨b, hb, rfl⟩
     intro w hw
     obtain ⟨hwU, hwA⟩ := hw
-    rw [fixV_map_conj] at hwA
+    rw [CGT.PushingUpLit.BHS.Glauberman.fixV_map_conj] at hwA
     obtain ⟨v, hv, rfl⟩ := hwA
     have hvU : v ∈ U := ((hLU hxL) v).1 hwU
     have hbv : b v = v := hB₀F hb v ⟨hvU, hv⟩
@@ -896,7 +860,7 @@ theorem false_of_isL24 (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut V
       MulAut.inv_apply_self, hbv]
   have hdB₀x : dimOn B₀x U = dimOn B₀ U := by
     have h := dimOn_map_conj x B₀ U
-    rwa [map_eq_self_of_mem_stabSub (hLU hxL), ← hB₀x] at h
+    rwa [ASVolI.ChH.Transport.map_eq_self_of_mem_stabSub (hLU hxL), ← hB₀x] at h
   have hlow := dimOn_add_dimOn_le hQU hQ2 hB₀Q hB₀xQ hB₀F hB₀xF hsup
   have hup := dimOn_le_two_mul_dimOn hV hQ2 hQT hQC (hLU haL) ha2 (hQN haL) (hLC a haL)
   rw [b2, ← hB₀] at hup
@@ -948,7 +912,7 @@ theorem false_of_isL24 (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut V
   · rw [pow_zero, orderOf_eq_one_iff] at he
     have hUC' : U ≤ U ⊓ fixV L := fun w hw => hyfpf w hw (by
       rw [he, MulAut.one_apply, mul_inv_cancel]; exact (U ⊓ fixV L).one_mem)
-    have := (mRel_eq_zero_iff (isPGroup_subgroup hV U)).mpr hUC'
+    have := (mRel_eq_zero_iff (H47W.isPGroup_two_sub hV U)).mpr hUC'
     omega
   · obtain ⟨z, hz⟩ : ∃ z : MulAut V, z = y ^ 3 ^ e := ⟨_, rfl⟩
     have hzo : orderOf z = 3 := by
@@ -983,7 +947,7 @@ theorem spanOrbit_le {X : Subgroup (MulAut V)} {Z W : Subgroup V}
 
 theorem le_stabSub_spanOrbit (X : Subgroup (MulAut V)) (Z : Subgroup V) :
     X ≤ stabSub (spanOrbit X Z) := by
-  refine le_stabSub_of_forall_apply_mem fun g hg u hu => ?_
+  refine Quasithin.le_stabSub_of_forall fun g hg u hu => ?_
   have h : (spanOrbit X Z).map g.toMonoidHom ≤ spanOrbit X Z := by
     rw [spanOrbit, Subgroup.map_iSup]
     refine iSup_le fun x => ?_
@@ -1122,7 +1086,7 @@ theorem index_mul_card_autSub_lt {Z₀ U : Subgroup V} {X H : Subgroup (MulAut V
           Nat.le_mul_of_pos_right _ Nat.card_pos
       _ = Nat.card X := this
   have h4 : Nat.card X ≤ Nat.card H := Subgroup.card_le_of_le hXH
-  have hr : 0 < Z₀.relIndex U := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite _ _)
+  have hr : 0 < Z₀.relIndex U := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have hH : 0 < Nat.card H := Nat.card_pos
   rw [h1, ← h2]
   rcases hne with hU | hX
@@ -1210,7 +1174,7 @@ omit [Finite V] in
 theorem IsOff.map_conj {S B : Subgroup (MulAut V)} (h : IsOff S B ⊤) (g : MulAut V) :
     IsOff (S.map (MulAut.conj g).toMonoidHom) (B.map (MulAut.conj g).toMonoidHom) ⊤ := by
   refine ⟨Subgroup.map_mono h.1, fun hle => h.2.1 ?_, ?_⟩
-  · rw [fixV_map_conj] at hle
+  · rw [CGT.PushingUpLit.BHS.Glauberman.fixV_map_conj] at hle
     intro v _
     obtain ⟨w, hw, hwv⟩ := hle (Subgroup.mem_top (g v))
     have : w = v := g.injective hwv
@@ -1413,7 +1377,7 @@ theorem index_mul_card_lt_of_lt {Z₀ Z₁ : Subgroup V} (h : Z₀ < Z₁) (H : 
     Z₁.index * Nat.card H < Z₀.index * Nat.card H := by
   have h2 := Subgroup.relIndex_mul_index h.le
   have hr : Z₀.relIndex Z₁ ≠ 1 := fun h1 => h.not_ge (Subgroup.relIndex_eq_one.mp h1)
-  have hr0 : Z₀.relIndex Z₁ ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hr0 : Z₀.relIndex Z₁ ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have hi : 0 < Z₁.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
   have hH : 0 < Nat.card H := Nat.card_pos
   rw [← h2]
@@ -1486,7 +1450,7 @@ theorem ale_of_ale_aux {𝒦 : HostClass} (h24 : Hyp29.{u} 𝒦) (n : ℕ) :
   have hZ₁top : Z₁ ≠ ⊤ := by
     intro htop
     apply hA₀.1.2.1
-    exact (htop ▸ hZ₁J).trans (fixV_le_fixV_of_le (le_jSV hA₀0))
+    exact (htop ▸ hZ₁J).trans (Quasithin.fixV_anti (le_jSV hA₀0))
   have hZ₁eq : Z₁ = Z₀ := by
     by_contra hne
     have hlt : Z₀ < Z₁ := lt_of_le_of_ne hZZ₁ (Ne.symm hne)
@@ -1501,7 +1465,7 @@ theorem ale_of_ale_aux {𝒦 : HostClass} (h24 : Hyp29.{u} 𝒦) (n : ℕ) :
     intro hle
     apply hZtop
     rw [eq_top_iff]
-    exact hset.gen Z₀ fun h hh => (map_eq_self_of_mem_stabSub (hle hh)).le
+    exact hset.gen Z₀ fun h hh => (ASVolI.ChH.Transport.map_eq_self_of_mem_stabSub (hle hh)).le
   have hcoatom : IsCoatom ((H ⊓ stabSub Z₀).subgroupOf H) := by
     refine ⟨fun htop => hHZ fun h hh => ?_, fun K hK => ?_⟩
     · have : (⟨h, hh⟩ : H) ∈ (H ⊓ stabSub Z₀).subgroupOf H := htop ▸ Subgroup.mem_top _
@@ -1522,7 +1486,7 @@ theorem ale_of_ale_aux {𝒦 : HostClass} (h24 : Hyp29.{u} 𝒦) (n : ℕ) :
         rw [hH₀] at this
         obtain ⟨k, hk, hkh⟩ := this
         rwa [show k = h from Subtype.ext hkh] at hk
-      obtain ⟨k, hkK, hkM⟩ := _root_.IsConcreteLE.exists_of_lt hK
+      obtain ⟨k, hkK, hkM⟩ := _root_.exists_mem_notMem_of_lt hK
       have hkZ : (k : MulAut V) ∉ stabSub Z₀ := fun h =>
         hkM (Subgroup.mem_subgroupOf.mpr ⟨k.2, h⟩)
       have hkH₀ : (k : MulAut V) ∈ H₀ := hH₀ ▸ ⟨k, hkK, rfl⟩
@@ -1544,7 +1508,7 @@ theorem ale_of_ale_aux {𝒦 : HostClass} (h24 : Hyp29.{u} 𝒦) (n : ℕ) :
     exists_isMinOff0_not_mem hset.le hS hset.not_dvd hM₀Z₁ hHZ hA₀0
   have hq : IsQuadratic A := isQuadratic_of_isMinOff hV hS hA.1 (hle1 A hA.1) hA.2
   have hel := elemAbOn_top_iff.mp hA.1.1.2.2
-  have hAel : CFSG.Open.IsElemAbelian 2 A := isElemAbelian_of_forall hel.1 hel.2
+  have hAel : CFSG.Open.IsElemAbelian 2 A := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hel.1 hel.2
   rcases h24 V H S A Z₀ hset hcoatom hA.1.1.1 hAel ⟨h, hh, a, haA, hha⟩ hq (hZA A hA.1) hA.1
       (hle1 A hA.1) hZ with ⟨L, hLH, hL⟩ | hle
   ·

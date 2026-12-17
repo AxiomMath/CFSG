@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4L2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4N3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOFCfg
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4T
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -20,16 +21,6 @@ open CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Stage2.Signa
 
 variable {F : Type} [Field F]
 
-theorem transpose_inv_of_symm {A : GL (Fin 4) F} (hA : (A : Matrix (Fin 4) (Fin 4) F)ᵀ = A) :
-    ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)ᵀ =
-      ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
-  calc ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)ᵀ
-      = ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)ᵀ * (A : Matrix (Fin 4) (Fin 4) F)ᵀ *
-          ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
-        rw [hA, Matrix.mul_assoc, mul_inv_self, Matrix.mul_one]
-    _ = ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
-        rw [← transpose_mul, mul_inv_self, transpose_one, Matrix.one_mul]
-
 theorem selfAdj_of_symm {A B : GL (Fin 4) F} (hA : (A : Matrix (Fin 4) (Fin 4) F)ᵀ = A)
     (hBA : ((B * A : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)ᵀ = (B * A : GL (Fin 4) F)) :
     (B : Matrix (Fin 4) (Fin 4) F)ᵀ * ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
@@ -39,9 +30,9 @@ theorem selfAdj_of_symm {A B : GL (Fin 4) F} (hA : (A : Matrix (Fin 4) (Fin 4) F
       = ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) *
           ((A : Matrix (Fin 4) (Fin 4) F) * (B : Matrix (Fin 4) (Fin 4) F)ᵀ) *
           ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
-        rw [← Matrix.mul_assoc, inv_mul_self, Matrix.one_mul]
+        rw [← Matrix.mul_assoc, coe_inv_mul, Matrix.one_mul]
     _ = ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (B : Matrix (Fin 4) (Fin 4) F) := by
-        rw [hBA, Matrix.mul_assoc, Matrix.mul_assoc, mul_inv_self, Matrix.mul_one]
+        rw [hBA, Matrix.mul_assoc, Matrix.mul_assoc, coe_mul_inv, Matrix.mul_one]
 
 variable [Finite F]
 
@@ -54,7 +45,7 @@ theorem symm_of_graph_pair {A B : GL (Fin 4) F}
   · exact absurd (hrel.symm.trans hB') (conjAut_dualAut_ne (B * A) B')
   · have hc : conjAut 4 F A' = conjAut 4 F (B * A) := mul_right_cancel (hA'.symm.trans hrel)
     obtain ⟨μ, hμ⟩ := exists_scalar_of_conjAut_eq hc
-    rw [hμ, coe_scalar_mul, transpose_smul] at hA's
+    rw [hμ, coe_scalar_mul_four, transpose_smul] at hA's
     exact smul_right_injective _ μ.ne_zero hA's
 
 theorem not_btConfig_l4 {k : Kind} (hk : IsClassicalKind k) {p f : ℕ} (hp : p.Prime)

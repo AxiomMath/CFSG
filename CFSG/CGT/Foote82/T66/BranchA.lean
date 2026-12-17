@@ -6,6 +6,7 @@ import CFSG.CGT.Foote82.T66.BranchAGen
 import CFSG.CGT.Foote82.T66.BranchARecog
 import CFSG.CGT.Foote82.T66.SymModule
 import CFSG.CGT.Foote82.Lemma61
+import CFSG.Shared.CGT.Foote82.Setup
 
 public section
 
@@ -55,7 +56,7 @@ theorem branchAAlt (hG8 : G8) : BranchAAlt := by
     obtain ⟨φ, hφz, hφL⟩ := BranchAAux.exists_perm_equiv hc (le_refl 7) ε
     have hL : ((altOn {k : Fin 9 | k ≠ 0 ∧ k ≠ 1}).comap φ.toMonoidHom).map G.subtype = L := by
       rw [← hφL, Subgroup.comap_map_eq_self_of_injective φ.injective,
-        Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (BranchAAux.L_le_G h)]
+        Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (MC2.stdForm_L_le h)]
     have hzsymm : φ.symm (Equiv.swap 0 1) = ⟨z, BranchAAux.z_mem_G h⟩ := by
       rw [← hφz, MulEquiv.symm_apply_apply]
     have hα' : ∀ g : ↥G, φ g ∈ altOn {k | k ≠ 0 ∧ k ≠ 1} →

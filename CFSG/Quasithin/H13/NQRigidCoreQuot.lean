@@ -5,6 +5,8 @@ public import CFSG.Quasithin.SteinbergBTQuasisimpleSQTKCenter
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.H13.NQRigidFitting4
+public import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -24,7 +26,7 @@ theorem card_frattini_subgroupOf {X K : Subgroup G} (hXK : X ≤ K) :
         frattini (X.subgroupOf K ⧸ CFSG.pCore 2 (X.subgroupOf K))) =
       Nat.card ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=
   Nat.card_congr (QuotientGroup.congr _ _ (coreQuotEquivSubgroupOf hXK)
-    (map_frattini_mulEquiv (coreQuotEquivSubgroupOf hXK))).toEquiv
+    (CFSG.map_frattini_mulEquiv (coreQuotEquivSubgroupOf hXK))).toEquiv
 
 omit [Finite G] in
 theorem isPGroup_coreQuot_subgroupOf {p : ℕ} {X K : Subgroup G} (hXK : X ≤ K)
@@ -44,7 +46,7 @@ theorem isPGroup_of_exponent {p : ℕ} {X : Type*} [Group X] (hexp : Monoid.expo
         frattini (X.subgroupOf K ⧸ CFSG.pCore 2 (X.subgroupOf K))) ≃*
       ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=
   QuotientGroup.congr _ _ (coreQuotEquivOfLe hXK)
-    (map_frattini_mulEquiv (coreQuotEquivOfLe hXK))
+    (CFSG.map_frattini_mulEquiv (coreQuotEquivOfLe hXK))
 
 omit [Finite G] in
 theorem frattiniEquivSubgroupOf_mk {X K : Subgroup G} (hXK : X ≤ K) (x : X.subgroupOf K) :
@@ -153,27 +155,11 @@ theorem not_dvd_card_ker_coreCenterQuot {K : Type*} [Group K] [Finite K] {p : �
   rw [h5, orderOf_one] at hxo
   exact hp.one_lt.ne hxo
 
-theorem pCore_le_center_of_quasisimple {K : Type*} [Group K] [Finite K]
-    (hK : CFSG.IsQuasisimple K) : CFSG.pCore 2 K ≤ center K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hK CFSG.pCore_normal with h | h
-  · exfalso
-    apply CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hK
-    have h2 : IsPGroup 2 (CFSG.pCore 2 K) := CFSG.pCore_isPGroup
-    have : IsPGroup 2 K := by
-      intro g
-      have hg : g ∈ CFSG.pCore 2 K := h ▸ mem_top g
-      obtain ⟨n, hn⟩ := h2 ⟨g, hg⟩
-      exact ⟨n, congrArg Subtype.val hn⟩
-    have : Group.IsNilpotent K := this.isNilpotent
-    infer_instance
-  · exact h
-
 theorem ker_coreCenterQuot_of_quasisimple {K : Type*} [Group K] [Finite K]
     (hK : CFSG.IsQuasisimple K) : (coreCenterQuot K).ker = center K := by
   have : Group.IsPerfect K := hK.1
   have hA := pCore_le_center_of_quasisimple hK
-  have hc := SteinbergBT.center_quotient_eq_map_center (CFSG.pCore 2 K) hA
+  have hc := center_quotient_eq_map_center (CFSG.pCore 2 K) hA
   ext k
   simp only [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff]

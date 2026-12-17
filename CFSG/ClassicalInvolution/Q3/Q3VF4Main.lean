@@ -39,12 +39,10 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 set_option linter.unusedSectionVars false
 

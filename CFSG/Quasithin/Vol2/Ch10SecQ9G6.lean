@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G5
 public import CFSG.Quasithin.Vol2.Ch10SecC9C12
 public import CFSG.Quasithin.Vol2.Ch4Sec2W4213
+import CFSG.Shared.Quasithin.Vol2.Ch10StatementsInputs
 
 public section
 
@@ -74,7 +75,7 @@ theorem centralizer_le_of_not_le_T1 (h4213 : Stmt4_2_13FF) (h331 : Stmt3_3_1)
   have hVTw : fsuVM T L I ≤ Tw := by
     refine le_inf (SecA.fsuVM_le_T hyp) fun x hx => ?_
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (B2F.isElemAbelian_comm (SecA.isElemAbelian_fsuVM hyp) hx hwV)
+      (LocalAnalysis.RankThreeTheoremC.parity_comm (SecA.isElemAbelian_fsuVM hyp) hx hwV)
   have hVO : fsuVM T L I ≤ pCoreOf 2 I0 :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hVTw.trans le_sup_right)
       (hIM.trans (SecA.fsuM_le_normalizer_fsuVM T L I)) (SecA.isPGroup_fsuVM hyp)
@@ -95,7 +96,7 @@ theorem centralizer_le_of_not_le_T1 (h4213 : Stmt4_2_13FF) (h331 : Stmt3_3_1)
         · exact ⟨1, T.one_mem, h.trans (SecA.conjugate_one L).symm⟩
         · exact ⟨t, ht, h⟩)
       hO2 with hU | hN | hO
-  · obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot (pCoreOf_centralizer_ne_bot hw1 hw2)
+  · obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot (H13.kzPCoreCentralizerNeBot_kz3 hw1 hw2)
     have h := hU.2 M' ⟨hM'.1, hIC.trans hM'.2⟩
     rw [← h]
     exact hM'.2
@@ -122,7 +123,7 @@ theorem gap10_2_9V1capV2_of
   have hvC : v ∈ fsuCVM T L I := inf_V2_le_fsuCVM hyp h1011 ht htn hv
   have hJ : ¬ thompsonJ T ≤ Subgroup.centralizer (fsuVM T L I : Set G) := by
     intro hJ
-    have h0 := fsuCVM_eq_bot_of_thompsonJ h3210n hyp hJ
+    have h0 := SecA.fsuCVM_eq_bot_of_thompsonJ h3210n hyp hJ
     rw [h0, Subgroup.mem_bot] at hvC
     exact hv1 hvC
   have hTM : IsSylowTwoOf T (fsuM T L) :=
@@ -152,7 +153,7 @@ theorem gap10_2_9V1capV2_of
     (normalizer_le_normalizer_baum _).trans
       (hbeq ▸ h1021 G T L I hyp (not_case_three_of_case_one h1))
   have hSylG : IsSylowTwoOf Tw (Subgroup.centralizer ({w} : Set G)) :=
-    isSylowTwoOf_of_normalizer_le hSyl (inf_le_right.trans hN)
+    L1449.sylow_of_normalizer_le hSyl (inf_le_right.trans hN)
   by_cases hTwT1 : Tw ≤ T1 T L
   ·
     have hQ := (h1012 G T L I hyp).2.2.1 (C10P4F.not_case_six_of_case_one h1)
@@ -160,7 +161,7 @@ theorem gap10_2_9V1capV2_of
       Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp hwC.2 l hl)
     have c : C10P4F.RCtx T L I Tw (Subgroup.centralizer ({w} : Set G)) :=
-      ⟨hyp, pCoreOf_centralizer_ne_bot hw1 ((SecA.isElemAbelian_fsuVM hyp).2 w hwC.1),
+      ⟨hyp, H13.kzPCoreCentralizerNeBot_kz3 hw1 ((SecA.isElemAbelian_fsuVM hyp).2 w hwC.1),
         sup_le hL0C inf_le_right, hSylG, hTwT1, hQ ▸ (le_sup_right.trans hT0V), hwM⟩
     exact c.false_main hF1 hF2 hC27 hList hSL2 h36 h37 h38 h39 h331 h1011
   · exact hwM (C10P4F.centralizer_le_of_not_le_T1 h4213 h331 h37 h38 hyp ht htn hwC hw1 hTwT1)

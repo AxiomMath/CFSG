@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_2
+import CFSG.Mathlib.Data.Int.Init
 
 namespace CFSG
 end CFSG
@@ -80,72 +81,21 @@ equality holds and `Xbig` is a subset-sum of `R(X)`.
                                               isSubsetSumOf (R X) Xbig)
 
 
-private theorem scalarProduct_zero_swap_pf54
+public theorem scalarProduct_zero_swap_pf54
     {H : Type*} [Finite H]
     {φ ψ : Section1.ClassFunction H}
     (h : Section1.scalarProduct H φ ψ = 0) :
     Section1.scalarProduct H ψ φ = 0 := by
   simpa [Section1.scalarProduct_star_swap] using congrArg star h
 
-private theorem scalarProduct_add_right_pf54
-    {H : Type*} [Finite H]
-    (φ ψ1 ψ2 : Section1.ClassFunction H) :
-    Section1.scalarProduct H φ (ψ1 + ψ2) =
-      Section1.scalarProduct H φ ψ1 + Section1.scalarProduct H φ ψ2 := by
-  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
-
-private theorem scalarProduct_sub_right_pf54
-    {H : Type*} [Finite H]
-    (φ ψ1 ψ2 : Section1.ClassFunction H) :
-    Section1.scalarProduct H φ (ψ1 - ψ2) =
-      Section1.scalarProduct H φ ψ1 - Section1.scalarProduct H φ ψ2 := by
-  calc
-    Section1.scalarProduct H φ (ψ1 - ψ2)
-        = Section1.scalarProduct H φ (ψ1 + (-1 : ℂ) • ψ2) := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct H φ ψ1 +
-          Section1.scalarProduct H φ ((-1 : ℂ) • ψ2) := by
-            rw [scalarProduct_add_right_pf54]
-    _ = Section1.scalarProduct H φ ψ1 - Section1.scalarProduct H φ ψ2 := by
-          rw [Section1.scalarProduct_smul_right]
-          simp [sub_eq_add_neg]
-
-private theorem scalarProduct_sub_left_pf54
-    {H : Type*} [Finite H]
-    (φ1 φ2 ψ : Section1.ClassFunction H) :
-    Section1.scalarProduct H (φ1 - φ2) ψ =
-      Section1.scalarProduct H φ1 ψ - Section1.scalarProduct H φ2 ψ := by
-  calc
-    Section1.scalarProduct H (φ1 - φ2) ψ
-        = Section1.scalarProduct H (φ1 + (-1 : ℂ) • φ2) ψ := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct H φ1 ψ +
-          Section1.scalarProduct H ((-1 : ℂ) • φ2) ψ := by
-            rw [Section1.scalarProduct_add_left]
-    _ = Section1.scalarProduct H φ1 ψ - Section1.scalarProduct H φ2 ψ := by
-          rw [Section1.scalarProduct_smul_left]
-          simp [sub_eq_add_neg]
-
-private theorem scalarProduct_self_of_irreducibleCharacterOnGroup_pf54
-    {G : Type*} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨n, ρ, hρ, rfl⟩
-  simpa using Section1.scalarProduct_representation_char_self ρ hρ
-
-private theorem scalarProduct_self_of_signedIrreducible_pf54
+public theorem scalarProduct_self_of_signedIrreducible_pf54
     {G : Type*} [Group G] [Finite G]
     {χ : Section1.ClassFunction G}
     (hχ : Section3.IsSignedIrreducibleCharacter χ) :
     Section1.scalarProduct G χ χ = 1 := by
   rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
   have hμself : Section1.scalarProduct G μ μ = 1 :=
-    scalarProduct_self_of_irreducibleCharacterOnGroup_pf54 hμ
+    Section1.scalarProduct_irreducibleCharacter_self hμ
   rcases hε with rfl | rfl
   · simp [hμself]
   · calc
@@ -155,7 +105,7 @@ private theorem scalarProduct_self_of_signedIrreducible_pf54
               ring
       _ = 1 := by simp [hμself]
 
-private theorem scalarProduct_eq_ite_of_signedOrthonormalFinset_pf54
+public theorem scalarProduct_eq_ite_of_signedOrthonormalFinset_pf54
     {G : Type*} [Group G] [Finite G]
     {R : Finset (Section1.ClassFunction G)}
     (hR : signedOrthonormalFinset R) :
@@ -167,7 +117,7 @@ private theorem scalarProduct_eq_ite_of_signedOrthonormalFinset_pf54
     simpa using scalarProduct_self_of_signedIrreducible_pf54 (hR.1 _ a.2)
   · simpa [hab] using hR.2 a.2 b.2 (fun hEq => hab (Subtype.ext hEq))
 
-private theorem scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf54
+public theorem scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf54
     {G : Type*} [Group G] [Finite G]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (μ : ι → Section1.ClassFunction G)
@@ -206,7 +156,7 @@ private theorem scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf54
     _ = (v i * w i : ℤ) := by
           simp [Int.cast_mul]
 
-private theorem integerSpan_of_mem_pf54
+public theorem integerSpan_of_mem_pf54
     {H : Type*} [Group H] [Finite H]
     (S : Finset (Section1.ClassFunction H))
     {χ : Section1.ClassFunction H}
@@ -222,7 +172,7 @@ private theorem integerSpan_of_mem_pf54
   · intro hmem
     exact (hmem (Finset.mem_univ _)).elim
 
-private theorem orthogonalToFinset_scalarProduct_evalCoeff_zero_pf54
+public theorem orthogonalToFinset_scalarProduct_evalCoeff_zero_pf54
     {G : Type*} [Group G] [Finite G]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (μ : ι → Section1.ClassFunction G)
@@ -239,32 +189,13 @@ private theorem orthogonalToFinset_scalarProduct_evalCoeff_zero_pf54
   simp_rw [Section1.scalarProduct_smul_right, hY]
   simp
 
-private theorem cfNormSq_sub_eq_add_of_orthogonal_pf54
-    {H : Type*} [Group H] [Finite H]
-    {φ ψ : Section1.ClassFunction H}
-    (hφψ : Section1.scalarProduct H φ ψ = 0)
-    (hψφ : Section1.scalarProduct H ψ φ = 0) :
-    cfNormSq (φ - ψ) = cfNormSq φ + cfNormSq ψ := by
-  unfold cfNormSq
-  rw [scalarProduct_sub_left_pf54, scalarProduct_sub_right_pf54, scalarProduct_sub_right_pf54]
-  simp [hφψ, hψφ]
-
-private theorem int_mul_pred_nonneg_pf54 (n : Int) :
-    0 ≤ n * (n - 1) := by
-  rcases le_or_gt n 0 with hn | hn
-  · have hpred : n - 1 ≤ 0 := by omega
-    exact mul_nonneg_of_nonpos_of_nonpos hn hpred
-  · have hnonneg : 0 ≤ n := le_of_lt hn
-    have hpred : 0 ≤ n - 1 := by omega
-    exact mul_nonneg hnonneg hpred
-
-private theorem int_cast_le_sq_pf54 (n : Int) :
+public theorem int_cast_le_sq_pf54 (n : Int) :
     (n : ℝ) ≤ (n : ℝ) * (n : ℝ) := by
   have hnonneg : 0 ≤ (n : ℝ) * ((n : ℝ) - 1) := by
     exact_mod_cast int_mul_pred_nonneg_pf54 n
   nlinarith
 
-private theorem int_cast_sq_sub_self_nonneg_pf54 (n : Int) :
+public theorem int_cast_sq_sub_self_nonneg_pf54 (n : Int) :
     0 ≤ (n : ℝ) * (n : ℝ) - (n : ℝ) := by
   have hnonneg : 0 ≤ (n : ℝ) * ((n : ℝ) - 1) := by
     exact_mod_cast int_mul_pred_nonneg_pf54 n
@@ -332,12 +263,12 @@ public theorem theorem_5_4
           ((X : Section1.ClassFunction L) -
             Section1.conjugateCharacter (X : Section1.ClassFunction L)) =
         Section1.scalarProduct L (X : Section1.ClassFunction L) (X : Section1.ClassFunction L) := by
-    rw [scalarProduct_sub_left_pf54, scalarProduct_sub_right_pf54]
+    rw [scalarProduct_sub_left_pf53, scalarProduct_sub_right_pf53]
     have hψdiffZero :
         Section1.scalarProduct L ψ
           ((X : Section1.ClassFunction L) -
             Section1.conjugateCharacter (X : Section1.ClassFunction L)) = 0 := by
-      rw [scalarProduct_sub_right_pf54]
+      rw [scalarProduct_sub_right_pf53]
       simp [hψXZero, hψXbarZero]
     simp [hXXbarZero, hψdiffZero]
   have htargetPair :
@@ -345,7 +276,7 @@ public theorem theorem_5_4
           (Xbig - Y)
           (Section1.evalCoeff μ oneVec) =
         (Section1.coeffDot v oneVec : ℂ) := by
-    rw [hXbigEval, scalarProduct_sub_left_pf54]
+    rw [hXbigEval, scalarProduct_sub_left_pf53]
     simp [hYsumZero,
       scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf54, hμorth, μ, oneVec]
   have hsumEval :
@@ -400,10 +331,10 @@ public theorem theorem_5_4
   have hsourceNorm :
       cfNormSq ((X : Section1.ClassFunction L) - ψ) =
         cfNormSq (X : Section1.ClassFunction L) + cfNormSq ψ := by
-    exact cfNormSq_sub_eq_add_of_orthogonal_pf54 hXψ hψXZero
+    exact cfNormSq_sub_eq_add_of_orthogonal hXψ hψXZero
   have htargetNorm :
       cfNormSq (Xbig - Y) = cfNormSq Xbig + cfNormSq Y := by
-    exact cfNormSq_sub_eq_add_of_orthogonal_pf54 hXbigYZero hYXbigZero
+    exact cfNormSq_sub_eq_add_of_orthogonal hXbigYZero hYXbigZero
   have hnormEq :
       cfNormSq (Xbig - Y) = cfNormSq ((X : Section1.ClassFunction L) - ψ) := by
     have hIsoNorm :=
@@ -501,3 +432,38 @@ public theorem theorem_5_4
                 exact Subtype.ext hab)
 
 end CFSG.Section5
+
+end
+
+namespace CFSG.Section12
+universe u
+
+/-- A member of a signed orthonormal finite set has scalar product one with
+the sum of that set on the left. -/
+public theorem scalarProduct_sum_left_of_mem_signedOrthonormalFinset
+    {G : Type u} [Group G] [Finite G]
+    {R : Finset (Section1.ClassFunction G)}
+    (hR : Section5.signedOrthonormalFinset R)
+    {β : Section1.ClassFunction G}
+    (hβ : β ∈ R) :
+    Section1.scalarProduct G (R.sum fun γ => γ) β = 1 := by
+  classical
+  have hsum_attach :
+      R.sum (fun γ => γ) =
+        (fun g : G => ∑ γ : R, (γ : Section1.ClassFunction G) g) := by
+    ext g
+    simpa using
+      (Finset.sum_attach R fun γ : Section1.ClassFunction G => γ g).symm
+  rw [hsum_attach, Section1.scalarProduct_fintype_sum_left]
+  rw [Finset.sum_eq_single ⟨β, hβ⟩]
+  · simpa using
+      Section5.scalarProduct_self_of_signedIrreducible_pf54 (hR.1 β hβ)
+  · intro γ _hγ hγne
+    have hne : γ ≠ (⟨β, hβ⟩ : R) := by
+      intro hEq
+      exact hγne hEq
+    simp [hR.2 γ.property hβ (fun hEq => hne (Subtype.ext hEq))]
+  · intro hmissing
+    exact (hmissing (Finset.mem_univ _)).elim
+
+end CFSG.Section12

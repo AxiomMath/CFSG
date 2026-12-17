@@ -23,7 +23,7 @@ theorem exists_pow_eq_of_ringAut {K : Type} [Field K] [Finite K]
   have : CharP K p := ringChar.of_eq rfl
   let : Algebra (ZMod p) K := ZMod.algebra K p
   have : Algebra.IsAlgebraic (ZMod p) K := Algebra.IsAlgebraic.of_finite _ _
-  let σa : K ≃ₐ[ZMod p] K := AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+  let σa : K ≃ₐ[ZMod p] K := AlgEquiv.ofCommutes (e := σ) (fun x => by
     have h : (σ : K →+* K).comp (algebraMap (ZMod p) K) = algebraMap (ZMod p) K :=
       RingHom.ext_zmod _ _
     exact congrFun (congrArg DFunLike.coe h) x)

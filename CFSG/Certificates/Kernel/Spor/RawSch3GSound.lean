@@ -104,7 +104,7 @@ theorem prep_lp {n w kS l : Nat} {S SI : Nat → Nat}
     (hp : allN kS (fun j => permOK n w (mask w) (n * w) (S j) (SI j)) = true)
     (hl : l < kS + kS) : PRep n w (letterK S SI kS l) (lp n w S kS l) := by
   unfold letterK lp
-  simp only [nIf_eq, Nat.blt_eq]
+  simp only [KC.SlpM.chk_nIf, Nat.blt_eq]
   by_cases h : l < kS
   · rw [ite_eq_left h, ite_eq_left h]
     exact (prep_pp (allN_iff.1 hp l h)).1
@@ -185,7 +185,7 @@ theorem tree_facts {n w kS root T R : Nat} {S SI TR TRI : Nat → Nat}
     · have h1 : PRep n w (TR (roff n (n * w) R + 0)) 1 := by
         rw [Nat.add_zero, h0]
         exact prep_pidn hn24 hw
-      have e : tp n w TR R 0 = 1 := prep_unique hpk h1
+      have e : tp n w TR R 0 = 1 := Suz27216.suzPrep_eq hpk h1
       refine ⟨by rw [e]; exact Submonoid.one_mem _, fun hr => ?_⟩
       rw [e, hR.root]
       rfl
@@ -195,7 +195,7 @@ theorem tree_facts {n w kS root T R : Nat} {S SI TR TRI : Nat → Nat}
       have hL := prep_lp hp (hT _ hlab)
       have e : tp n w TR R k = lp n w S kS (stAt T (rlab n (n * w) R k)) *
           tp n w TR R (rpar w (mask w) (n * w) R k) :=
-        prep_unique hpk (CFSG.KC.EnumSound.eq2_prep (hstep k hk hk0) hL
+        Suz27216.suzPrep_eq hpk (CFSG.KC.EnumSound.eq2_prep (hstep k hk hk0) hL
           (prep_pp (hperm _ (by omega))).1)
       refine ⟨by rw [e]; exact Submonoid.mul_mem _ (Submonoid.subset_closure ⟨_, hlab, rfl⟩) ih1,
         fun hr => ?_⟩
@@ -218,7 +218,7 @@ theorem wv_facts {n w kS TJ : Nat} {S SI : Nat → Nat} (hn24 : n < 16777216) (h
     have ev : wvK n w (mask w) (pidn n w) S SI kS TJ (a :: wd) = pcomp n w (mask w)
         (letterK S SI kS (stAt TJ a)) (wvK n w (mask w) (pidn n w) S SI kS TJ wd) := by
       change strictN _ _ = _
-      rw [strictN_eq]
+      rw [QMdlK.strictN_q]
       rfl
     refine ⟨lp n w S kS (stAt TJ a) * g, ?_, Submonoid.mul_mem _
       (Submonoid.subset_closure ⟨a, h1, h2, rfl⟩) hm⟩
@@ -245,7 +245,7 @@ theorem wds_facts {n w kS TJ : Nat} {S SI : Nat → Nat} (hn24 : n < 16777216)
       have hg' : PRep n w (S j) g := by
         rw [Nat.eq_of_beq_eq_true h2']
         exact hg
-      have : pp n w (S j) = g := prep_unique (prep_pp (allN_iff.1 hp j h2)).1 hg'
+      have : pp n w (S j) = g := Suz27216.suzPrep_eq (prep_pp (allN_iff.1 hp j h2)).1 hg'
       rw [this]
       exact hm
     · exact wds_facts hn24 hw hp W (Nat.succ j) h3' j' hlt h2
@@ -328,7 +328,7 @@ theorem schK_of_sch3GLM {n w kS kO BP i D NSi N1 N2 CH TJ : Nat} {S SI LR TR TRI
     have hPG := prep_pcomp hn (prep_pp (hp2 _ hk)).2
       (prep_pcomp hn (prep_lp hp (hT2 j hj)) (prep_pp (hp2 b hb)).1)
     rw [hG] at hPG
-    exact (inv_mul_eq_one.1 (prep_unique hPG (prep_pidn hn24 hw))).symm
+    exact (inv_mul_eq_one.1 (Suz27216.suzPrep_eq hPG (prep_pidn hn24 hw))).symm
   have hA1 : ∀ σ ∈ LT n w S kS (stepsAt n w S kS BP (i + 1)), ∀ a < rcnt (LR (i + 1)),
       ∃ a' < rcnt (LR (i + 1)), ∃ b' < rcnt (LR (i + 1 + 1)),
         σ * tp n w TR (LR (i + 1)) a = tp n w TR (LR (i + 1)) a' * tp n w TR (LR (i + 1 + 1)) b' := by
@@ -346,7 +346,7 @@ theorem schK_of_sch3GLM {n w kS kO BP i D NSi N1 N2 CH TJ : Nat} {S SI LR TR TRI
       have hPG := prep_pcomp hn (prep_pp (hp2 _ hk2)).2 (prep_pcomp hn (prep_pp (hp1 _ hk)).2
         (prep_pcomp hn (prep_lp hp (hT1 j hj)) (prep_pp (hp1 a ha)).1))
       rw [hG] at hPG
-      have e := inv_mul_eq_one.1 (prep_unique hPG (prep_pidn hn24 hw))
+      have e := inv_mul_eq_one.1 (Suz27216.suzPrep_eq hPG (prep_pidn hn24 hw))
       refine ⟨_, hk, _, hk2, ?_⟩
       unfold tp
       rw [e, mul_inv_cancel_left]
@@ -362,13 +362,13 @@ theorem schK_of_sch3GLM {n w kS kO BP i D NSi N1 N2 CH TJ : Nat} {S SI LR TR TRI
     have h1 : PRep n w (TR (roff n (n * w) (LR (i + 1)) + 0)) 1 := by
       rw [Nat.add_zero, h0]
       exact prep_pidn hn24 hw
-    exact prep_unique (prep_pp (hp1 0 hR1.c_pos)).1 h1
+    exact Suz27216.suzPrep_eq (prep_pp (hp1 0 hR1.c_pos)).1 h1
   have h20 : tp n w TR (LR (i + 1 + 1)) 0 = 1 := by
     obtain ⟨-, -, -, h0, -, -⟩ := levelK_facts (hl (i + 1 + 1) (by omega))
     have h1 : PRep n w (TR (roff n (n * w) (LR (i + 1 + 1)) + 0)) 1 := by
       rw [Nat.add_zero, h0]
       exact prep_pidn hn24 hw
-    exact prep_unique (prep_pp (hp2 0 hR2.c_pos)).1 h1
+    exact Suz27216.suzPrep_eq (prep_pp (hp2 0 hR2.c_pos)).1 h1
   have hone : InU (rcnt (LR (i + 1))) (rcnt (LR (i + 1 + 1))) (tp n w TR (LR (i + 1)))
       (tp n w TR (LR (i + 1 + 1))) 1 := ⟨0, hR1.c_pos, 0, hR2.c_pos, by rw [h10, h20, mul_one]⟩
   unfold utabF at hU
@@ -382,7 +382,7 @@ theorem schK_of_sch3GLM {n w kS kO BP i D NSi N1 N2 CH TJ : Nat} {S SI LR TR TRI
     refine ⟨_, hk, _, ⟨_, hk1, _, hk2, rfl⟩, ?_⟩
     have hP1 := prep_pcomp hn (prep_lp hp (by omega : stAt TJ a < kS + kS)) (prep_pp (hp0 h hh)).1
     rw [hE, hU _ hk1 _ hk2] at hP1
-    exact prep_unique hP1 (prep_pcomp hn (prep_pp (hp0 _ hk)).1
+    exact Suz27216.suzPrep_eq hP1 (prep_pcomp hn (prep_pp (hp0 _ hk)).1
       (prep_pcomp hn (prep_pp (hp1 _ hk1)).1 (prep_pp (hp2 _ hk2)).1))
   obtain ⟨q, hq, hqf⟩ := invTab_facts hinv
   have hmem : ∀ j < stCnt (stepsAt n w S kS BP i),

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.PairRep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.Conj
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -14,7 +15,7 @@ theorem y4a_conj_of_good (hI : TwoHSInterface) {G : Type} [Group G] {a z : G} (h
     (hw : IsConj z w) (hxw : x * w = w * x) (hxwB : IsConj z (x * w)) (hx' : IsConj a x')
     (hw' : IsConj z w') (hxw' : x' * w' = w' * x') (hxwB' : IsConj z (x' * w')) :
     ∃ g : G, g * x * g⁻¹ = x' ∧ g * w * g⁻¹ = w' := by
-  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   obtain ⟨z₀, u, hrep⟩ := exists_pair_reps hI h hF1 hF2
   obtain ⟨g₁, hg₁x, hg₁w⟩ : ∃ g : G, g * x * g⁻¹ = a ∧ g * w * g⁻¹ = u := by
     rcases hrep x w hx hw hxw with ⟨hA, -⟩ | ⟨-, hg⟩

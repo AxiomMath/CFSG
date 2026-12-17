@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WATwinD
 public import CFSG.ClassicalInvolution.Q3.Q3WAE6Row
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_psi_of_chain_plus3 {N : ℕ} (hadm : StatedLieAdmissible .POmegaP
     (fun i j hij => by
       obtain ⟨W, hW⟩ := hpair i j hij
       exact ⟨W.subgroupOf Gs, linearBlockStandardPair_subgroupOf
-        ((linearBlockStandardPair_le_sup hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
+        ((RouteD.linearBlockStandardPair_le_sup' hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
   refine ⟨Gs.subtype.comp Ψ, ?_, ?_, fun k => ?_⟩
   · intro x hx
     have : Ψ x = 1 := Subtype.ext (MonoidHom.mem_ker.mp hx)

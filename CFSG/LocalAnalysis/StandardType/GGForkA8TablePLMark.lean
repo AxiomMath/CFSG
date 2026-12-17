@@ -65,7 +65,7 @@ theorem ggNbr_label_J_of_tcj_and {G : Type} [Group G] [Finite G] (hTCJ : GGTCJKn
   obtain ⟨labJ, hlabJ, hdvd, hhasJ⟩ :=
     hTC ↥L ψ hψsurj hψker hLperf _ hep hφe (J.subgroupOf L) hJcomp
   have hhasJ' : GGHasLabel labJ (J ⧸ Subgroup.center J) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
       (Subgroup.map_center_eq _)) hhasJ
   refine ⟨hLperf, lab, labJ, hlab, hsplit, hhas, hlabJ, hdvd, hhasJ', ?_⟩
   exact ⟨R, inferInstance, I, F, θ, hNL, fun b => ggBeta_mem L θ hNL hind b, hQ'⟩

@@ -78,13 +78,6 @@ private theorem glueIdentWAux_word_mulVec_mem {L : ℕ} {R : Fin L → FEVec n}
       rw [← hk]
       exact hR.closed i k
 
-private theorem glueIdentWAux_two_smul_eq_neg {n : ℕ} (v : FEVec n) :
-    (2 : ZMod 3) • v = -v := by
-  ext i
-  show (2 : ZMod 3) • v i = -v i
-  rw [show (2 : ZMod 3) = -1 by decide, smul_eq_mul]
-  exact neg_one_mul (v i)
-
 private theorem glueIdentWAux_mem_of_neg_eigen {L : ℕ} {R : Fin L → FEVec n}
     (hR : FERootList n L R) {t : FEMat n} (ht : FEConjDer n t)
     {v : FEVec n} (hv0 : v ≠ 0) (htv : t.mulVec v = -v) : v ∈ Set.range R := by
@@ -100,7 +93,7 @@ private theorem glueIdentWAux_mem_of_neg_eigen {L : ℕ} {R : Fin L → FEVec n}
         exact hall (v i) hvi
       rcases hcases with h | h
       · have h2 : (2 : ZMod 3) * 1 = 2 := by decide
-        rw [hc, h, h2, glueIdentWAux_two_smul_eq_neg]
+        rw [hc, h, h2, GGFrameModelData.glue0rAux_two_smul_neg]
         exact FERootList.neg_of_mem hR (hR.mem_col i)
       · have h2 : (2 : ZMod 3) * 2 = 1 := by decide
         rw [hc, h, h2, one_smul]

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.G117Inputs
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFourSplitNormal
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -27,41 +30,14 @@ section CharTwoInj
 
 variable [CharP K 2]
 
-theorem specialRho_injective : Function.Injective (specialRho (K := K)) := by
-  rw [injective_iff_map_eq_one]
-  intro z hz
-  obtain ⟨c, hc, h1, h2⟩ := (specialRho_eq_one_iff z).1 hz
-  have hc' : ((c : K) - 1) ^ 2 = 0 := by
-    have h2' : (2 : K) = 0 := CharTwo.two_eq_zero
-    have hc2 : (c : K) ^ 2 = 1 := by
-      have := congrArg Units.val hc
-      simpa [Units.val_pow_eq_pow_val] using this
-    linear_combination hc2 - ((c : K) - 1) * h2'
-  have hc1 : c = 1 := by
-    apply Units.ext
-    have := pow_eq_zero_iff (two_ne_zero) |>.1 hc'
-    simpa [sub_eq_zero] using this
-  subst hc1
-  simp only [map_one] at h1 h2
-  exact Prod.ext (Matrix.SpecialLinearGroup.toGL_injective (by simpa using h1))
-    (Matrix.SpecialLinearGroup.toGL_injective (by simpa using h2))
-
 end CharTwoInj
 
 section CharTwo
 
 variable [Finite K] [CharP K 2]
 
-theorem exists_unit_sq (δ : Kˣ) : ∃ c : Kˣ, c ^ 2 = δ := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) (δ : K)
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    simp at hr
-  exact ⟨Units.mk0 r hr0, Units.ext (by simp [hr, sq])⟩
-
 theorem rho_mem_specialImage (z : equalDeterminants K) : rho z ∈ specialImage K := by
-  obtain ⟨c, hc⟩ := exists_unit_sq (commonDeterminant z)⁻¹
+  obtain ⟨c, hc⟩ := exists_sq_unit (commonDeterminant z)⁻¹
   have h1 : commonDeterminant (z * scalarPair c) = 1 := by
     rw [map_mul, commonDeterminant_scalarPair, hc, mul_inv_cancel]
   have h2 := rho_mem_specialImage_of_commonDeterminant _ h1
@@ -156,11 +132,6 @@ end Coordinates
 
 section Perfect
 
-theorem isPerfect_prod {G G' : Type*} [Group G] [Group G'] (h : Group.IsPerfect G)
-    (h' : Group.IsPerfect G') : Group.IsPerfect (G × G') := by
-  rw [Group.isPerfect_def, commutator_def, ← Subgroup.top_prod_top, Subgroup.commutator_prod_prod,
-    ← commutator_def, ← commutator_def, h.commutator_eq_top, h'.commutator_eq_top]
-
 variable (K)
 
 @[expose] noncomputable def rho' :
@@ -178,7 +149,7 @@ theorem commutator_eq_range [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) :
     ⁅DeterminantIsometries K, DeterminantIsometries K⁆ = (rho' K).range := by
   have hSL := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K h4
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) K ×
-      Matrix.SpecialLinearGroup (Fin 2) K) := isPerfect_prod hSL hSL
+      Matrix.SpecialLinearGroup (Fin 2) K) := s16c167_frame_isPerfect_prod hSL hSL
   have := Group.IsPerfect.range (rho' K)
   apply le_antisymm
   · rw [Subgroup.commutator_le]
@@ -190,7 +161,7 @@ theorem commutator_eq_range [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) :
         Subgroup.commutator_mono (range_rho'_le) (range_rho'_le)
 
 theorem rho'_injective [CharP K 2] : Function.Injective (rho' K) :=
-  Subtype.val_injective.comp specialRho_injective
+  Subtype.val_injective.comp RankThree.PartOne.specialRho_injective
 
 end Perfect
 
@@ -216,3 +187,86 @@ theorem om4Plus4Iso : Om4Plus4Iso := by
 end G11
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open CFSG.Assembly.LowTwoRank
+
+public theorem nonempty_statedOmegaFour_mulEquiv_prod {K : Type} [Field K] [Finite K] [CharP K 2]
+    (h4 : 4 ≤ Nat.card K) :
+    Nonempty (↥(StatedOmega (StatedQuadPlus 2 K)) ≃*
+      ↥(StatedSL 2 K) × ↥(StatedSL 2 K)) := by
+  obtain ⟨e⟩ := CFSG.Quasithin.G11.P3Ortho.Om4.iso_of_card K h4
+  exact ⟨e.trans (MulEquiv.prodCongr (specialLinearGroupEquivStatedSL 2 K)
+    (specialLinearGroupEquivStatedSL 2 K))⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.RankThree.GF2n.Smith81.Smith23E1.Triple
+open scoped Matrix
+open CFSG
+open CFSG.Open
+open CFSG.Quasithin.G11.P3Ortho.Om4
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem exists_omega_of_tensor (hK : 4 ≤ Nat.card K)
+    (z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K) :
+    ∃ A ∈ StatedOmega (StatedQuadPlus 2 K), ∀ X,
+      toMat K ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (toMat K).symm X) =
+        (z.1 : Matrix (Fin 2) (Fin 2) K) * X * ((z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
+          Matrix (Fin 2) (Fin 2) K) := by
+  have hmem : (rho' K z : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K) ∈
+      (rho' K).range := ⟨z, rfl⟩
+  rw [← commutator_eq_range hK, ← map_statedOmega] at hmem
+  obtain ⟨A, hA, hAz⟩ := hmem
+  refine ⟨A, hA, fun X => ?_⟩
+  have h1 : toMat K ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (toMat K).symm X) =
+      rho' K z X := by
+    rw [← Ψ_apply]
+    exact LinearEquiv.congr_fun hAz X
+  rw [h1]
+  exact (specialRho_apply z X).symm
+
+end CFSG.RankThree.GF2n.Smith81.Smith23E1.Triple
+
+namespace CFSG.RankThree.GF2n.Smith81.Smith23E1.Triple
+open scoped Matrix
+open CFSG
+open CFSG.Open
+open CFSG.Quasithin.G11.P3Ortho.Om4
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem omega_tensor (hK : 4 ≤ Nat.card K) {A : GL (Fin 2 ⊕ Fin 2) K}
+    (hA : A ∈ StatedOmega (StatedQuadPlus 2 K)) :
+    ∃ z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K,
+      ∀ X, toMat K ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (toMat K).symm X) =
+        (z.1 : Matrix (Fin 2) (Fin 2) K) * X * ((z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
+          Matrix (Fin 2) (Fin 2) K) := by
+  have hmem : Ψ K A ∈ (StatedOmega (StatedQuadPlus 2 K)).map (Ψ K).toMonoidHom :=
+    ⟨A, hA, rfl⟩
+  rw [map_statedOmega, commutator_eq_range hK] at hmem
+  obtain ⟨z, hz⟩ := hmem
+  refine ⟨z, fun X => ?_⟩
+  have h1 := LinearEquiv.congr_fun hz X
+  rw [Ψ_apply] at h1
+  rw [← h1]
+  exact (specialRho_apply z X).symm
+
+end CFSG.RankThree.GF2n.Smith81.Smith23E1.Triple
+
+namespace CFSG.Quasithin.G11.P5
+open Matrix
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
+variable {K : Type} [Field K]
+
+open P3Ortho.Om4 in
+public theorem rho'_apply (z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K)
+    (X : Matrix (Fin 2) (Fin 2) K) :
+    rho' K z X = z.1.val * X * (z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K).val :=
+  specialRho_apply z X
+
+end CFSG.Quasithin.G11.P5

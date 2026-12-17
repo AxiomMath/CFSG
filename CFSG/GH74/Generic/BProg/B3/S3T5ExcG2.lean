@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S3.LyB2G2
 public import CFSG.GH74.Generic.BProg.B3.S3SL2Depth
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalK10
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -21,7 +23,7 @@ theorem g2Table_of_depth (hF : GenericKnownFacts) {G : Type} [Group G] [Finite G
   intro u hu L hL hG2
   have hsh := generic_shapes_of_inG2 hF hs hn hgen hkgh hu hG2
   have hle := hd u hu L hL hG2
-  have hnab : ∃ a b : ↥L, a * b ≠ b * a := S45.exists_noncomm_of_isQuasisimple hL.1
+  have hnab : ∃ a b : ↥L, a * b ≠ b * a := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hL.1
   rcases hsh with h1 | h2 | h3 | h4 | h5
   · exfalso
     have := d2_le_six_of_shapeS1 hL hG2 h1
@@ -41,14 +43,14 @@ theorem g2Table_of_depth (hF : GenericKnownFacts) {G : Type} [Group G] [Finite G
     exact ⟨hxL, center_eq_bot_of_quasisimple_lieModel_L3 hL.1 hmodel,
       blockData_of_l3 hp hp2 hmodel⟩
   · obtain ⟨⟨f, hmodel⟩, hxL⟩ := h4
-    have hsimple : IsSimpleGroup ↥L := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hmodel
-    exact ⟨hxL, CFSG.GH74.Generic.S3.center_eq_bot_of_simple_nonab hsimple hnab,
+    have hsimple : IsSimpleGroup ↥L := Evidence.isSimpleGroup_of_lieModel hmodel
+    exact ⟨hxL, center_eq_bot_of_simple' hsimple hnab,
       blockData_of_kcent (S45.kCent_of_isJ1OrRee (Or.inr ⟨f, hmodel⟩))⟩
   · obtain ⟨hJ1, hxL⟩ := h5
     have hsimple : IsSimpleGroup ↥L := by
       obtain ⟨e⟩ := hJ1
       exact (MulEquiv.isSimpleGroup_congr e).2 CFSG.Sporadic.J1.isSimpleGroup_J1
-    exact ⟨hxL, CFSG.GH74.Generic.S3.center_eq_bot_of_simple_nonab hsimple hnab,
+    exact ⟨hxL, center_eq_bot_of_simple' hsimple hnab,
       blockData_of_kcent (S45.kCent_of_isJ1OrRee (Or.inl hJ1))⟩
 
 theorem seven_le_d2 {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)

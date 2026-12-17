@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c3Base
 public import CFSG.Quasithin.EmptyFaithful.R3c2List
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerived
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +36,7 @@ theorem outer_comm_of_rankOneConcl {J : Type} [Group J] [Group.IsPerfect J]
       CFSG.LocalAnalysis.ComponentInitial.OuterDerived.unitary_perfect_cover_outer_derived_diagonal_bound
         J 3 2 m h
     have h1 : Nat.gcd 3 (2 ^ m + 1) = 1 := by
-      have := R3c.two_pow_mod_three_of_even hm
+      have := two_pow_mod_three_even hm
       have h3 : ¬ 3 ∣ 2 ^ m + 1 := by omega
       exact (Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3)).symm
     rw [h1] at hd
@@ -49,10 +52,6 @@ end Outer
 
 section S3S3
 
-theorem exists_commutator_perm_three : ∀ σ : Equiv.Perm (Fin 3), σ ^ 3 = 1 →
-    ∃ a b : Equiv.Perm (Fin 3), σ = a * b * a⁻¹ * b⁻¹ := by
-  decide +kernel
-
 theorem exists_commutator_perm_three_prod {g : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)}
     (hg : g ^ 3 = 1) : ∃ a b : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3), g = a * b * a⁻¹ * b⁻¹ := by
   have h1 : g.1 ^ 3 = 1 := by simpa using congrArg Prod.fst hg
@@ -60,26 +59,6 @@ theorem exists_commutator_perm_three_prod {g : Equiv.Perm (Fin 3) × Equiv.Perm 
   obtain ⟨a₁, b₁, hab₁⟩ := exists_commutator_perm_three g.1 h1
   obtain ⟨a₂, b₂, hab₂⟩ := exists_commutator_perm_three g.2 h2
   exact ⟨(a₁, a₂), (b₁, b₂), Prod.ext (by simpa using hab₁) (by simpa using hab₂)⟩
-
-theorem pow_three_eq_one_of_odd_orderOf {g : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)}
-    (hg : Odd (orderOf g)) : g ^ 3 = 1 := by
-  have h6 : g ^ 6 = 1 := by
-    have : ∀ x : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3), x ^ 6 = 1 := by decide +kernel
-    exact this g
-  have hm : g ^ orderOf g = 1 := pow_orderOf_eq_one g
-  have hgcd := pow_gcd_eq_one.2 ⟨hm, h6⟩
-  obtain ⟨d, hd⟩ : ∃ d, d = Nat.gcd (orderOf g) 6 := ⟨_, rfl⟩
-  rw [← hd] at hgcd
-  have hd1 : d ∣ 6 := hd ▸ Nat.gcd_dvd_right _ _
-  have hd2 : Odd d := hd ▸ hg.of_dvd_nat (Nat.gcd_dvd_left _ _)
-  have hd3 : d ∣ 3 := by
-    have hle : d ≤ 6 := Nat.le_of_dvd (by norm_num) hd1
-    rw [Nat.odd_iff] at hd2
-    interval_cases d <;> omega
-  obtain ⟨k, hk⟩ := hd3
-  have h3 : g ^ 3 = g ^ (d * k) := congrArg (fun n => g ^ n) hk
-  rw [pow_mul, hgcd, one_pow] at h3
-  exact h3
 
 end S3S3
 
@@ -227,11 +206,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem coe_conjAct_apply' (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (x : ↥V) :
-    ((conjAct V g x : ↥V) : G) = g * x * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g x
-
 theorem input15337OneInner_of_facts (h37 : A37ForSQTK) (h38 : A38ForSQTK) :
     Input15337OneInner := by
   intro G _ _ T Mc M V₁ V₂ Yp I L t c hL0 hrk hconcl
@@ -258,7 +232,7 @@ theorem input15337OneInner_of_facts (h37 : A37ForSQTK) (h38 : A38ForSQTK) :
   obtain ⟨l, hl⟩ := hmem
   refine ⟨(l : G), l.2, fun x hx => ?_⟩
   have h2 := congrArg (fun a : MulAut ↥L => ((a ⟨x, hx⟩ : ↥L) : G)) hl
-  simp only [MulAut.conj_apply, coe_conjAct_apply'] at h2
+  simp only [MulAut.conj_apply, H13.M22F.conjAct_apply_m22f] at h2
   have h3 : y * x * y⁻¹ = (l : G) * x * (l : G)⁻¹ := h2.symm
   rw [h3, mul_inv_cancel]
   exact (CFSG.Open.pCoreOf 2 L).one_mem

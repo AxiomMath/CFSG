@@ -53,12 +53,6 @@ theorem exists_noncentral_of_quasisimple {K : Type} [Group K] (hK : CFSG.Open.Is
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center K) y
   exact ⟨x, fun hx => hy ((QuotientGroup.eq_one_iff x).2 hx)⟩
 
-theorem not_all_commute_of_quasisimple {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K) :
-    ¬ ∀ x y : K, x * y = y * x := by
-  intro h
-  obtain ⟨x, hx⟩ := exists_noncentral_of_quasisimple hK
-  exact hx (Subgroup.mem_center_iff.2 fun g => h g x)
-
 theorem quasisimple_dichot {J : Subgroup G} (hJ : CFSG.Open.IsQuasisimple J) {M : Subgroup G}
     (hMJ : M ≤ J) (hM : ∀ j ∈ J, ∀ m ∈ M, j * m * j⁻¹ ∈ M) :
     (∀ m ∈ M, ∀ j ∈ J, m * j = j * m) ∨
@@ -202,7 +196,7 @@ theorem block_mem_of_block {Λ : Type} {C N J : Subgroup G} {U : Λ → Subgroup
         exact h2.symm.trans hx1
       rw [hxeq, hn1, one_mul]
       exact hcen k hk
-    apply not_all_commute_of_quasisimple hJq
+    apply S11.y10xD_not_comm hJq
     intro x y
     exact Subtype.ext (by simpa only [Subgroup.coe_mul] using hxc x x.2 y y.2)
   have hexists : ∃ l, ∀ j ∈ J, ∃ n ∈ J ⊓ U l, ∃ z ∈ J, (∀ k ∈ J, z * k = k * z) ∧ j = n * z := by

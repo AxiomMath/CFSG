@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2F1LocH90
 public import CFSG.RankThree.PartTwo.KFacts.K71PSU3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -10,17 +12,13 @@ section FusH90
 
 namespace CFSG.RankThree.PartTwo.Sec15.F153L3K.FusH90
 
-private theorem pow_succ_apply' {F : Type} [Field F] (σ : F ≃+* F) (n : ℕ) (z : F) :
-    (σ ^ (n + 1)) z = σ ((σ ^ n) z) := by
-  rw [pow_succ', RingAut.mul_apply]
-
 theorem exists_hilbert90_cube {K : Type} [Field K] [Finite K] (σ : K ≃+* K) (hσ : orderOf σ = 3)
     {ω : K} (hω : ω ^ 3 = 1) (hσω : σ ω = ω) : ∃ β : K, β ≠ 0 ∧ β = ω * σ β := by
   have hpow : ∀ i : ℕ, (σ ^ i) ω = ω := by
     intro i
     induction i with
     | zero => rw [pow_zero, RingAut.one_apply]
-    | succ n ih => rw [pow_succ_apply', ih, hσω]
+    | succ n ih => rw [GH74.GLS.Stage4.Rest.F1Loc.pow_succ_apply, ih, hσω]
   have hprod : ∏ i ∈ Finset.range 3, (σ ^ i) ω = 1 := by
     simp only [hpow, Finset.prod_const, Finset.card_range]
     exact hω
@@ -316,49 +314,6 @@ open CFSG.RankThree.PartTwo.Sec4 Matrix CFSG.LocalAnalysis.ComponentInitial
 
 namespace CFSG.RankThree.PartTwo.Sec15.F153L3K.FusTor
 
-theorem frobGL_diagUnits_fus {K : Type} [Field K] (σ : K ≃+* K) (a b c : Kˣ) :
-    frobGL σ (diagUnits a b c) = diagUnits (Units.map (σ : K →* K) a)
-      (Units.map (σ : K →* K) b) (Units.map (σ : K →* K) c) := by
-  apply Units.ext
-  rw [coe_frobGL, coe_diagUnits, coe_diagUnits, Matrix.diagonal_map (map_zero σ)]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
-theorem mul_diagUnits_eq_diagUnits_mul {K : Type} [Field K] {M : GL (Fin 3) K}
-    (hM : ∀ i j : Fin 3, i ≠ j → (M : Matrix (Fin 3) (Fin 3) K) i j = 0) (a b c : Kˣ) :
-    M * diagUnits a b c = diagUnits a b c * M := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_diagUnits]
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp only [Matrix.mul_diagonal, Matrix.diagonal_mul]
-    exact mul_comm _ _
-  · simp [Matrix.mul_diagonal, Matrix.diagonal_mul, hM i j hij]
-
-theorem det_conj_fus {K : Type} [Field K] (g a : GL (Fin 3) K) :
-    ((g * a * g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (a : Matrix (Fin 3) (Fin 3) K).det := by
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, mul_comm, ← mul_assoc,
-    ← Matrix.det_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.det_one, one_mul]
-
-theorem det_scalar_fus {K : Type} [Field K] (u : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) u : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (u : K) ^ 3 := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-    Fin.prod_univ_three]
-  show (u : K) * (u : K) * (u : K) = (u : K) ^ 3
-  ring
-
-theorem scalar_eq_diagUnits_fus {K : Type} [Field K] (u : Kˣ) :
-    GeneralLinearGroup.scalar (Fin 3) u = diagUnits u u u := by
-  apply Units.ext
-  rw [GeneralLinearGroup.coe_scalar, coe_diagUnits, Matrix.scalar_apply]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
 theorem bar_mul_eq_one_fus {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
     {a : Kˣ} (ha : a ^ (p ^ f + 1) = 1) : h.bar (a : K) * (a : K) = 1 := by
   rw [h.bar_apply, ← pow_succ, ← Units.val_pow_eq_pow_val, ha, Units.val_one]
@@ -414,7 +369,7 @@ theorem torus_elt_mem_slPi {π : Bool} {p f : ℕ} {K : Type} [Field K]
       calc (β : K)⁻¹ ^ 3 * ((1 : K) * (β : K) * (β : K) ^ 2)
           = ((β : K)⁻¹ * (β : K)) ^ 3 := by ring
         _ = 1 := by rw [inv_mul_cancel₀ hβ0, one_pow]
-    rw [Units.val_mul, Matrix.det_mul, det_conj_fus, det_scalar_fus, coe_diagUnits,
+    rw [Units.val_mul, Matrix.det_mul, det_conj_eq, det_scalar_val, coe_diagUnits,
       Matrix.det_diagonal, Fin.prod_univ_three]
     simpa using key
   have hgl : GeneralLinearGroup.scalar (Fin 3) β⁻¹ * (g₀ * diagUnits 1 β (β ^ 2) * g₀⁻¹) ∈
@@ -423,7 +378,7 @@ theorem torus_elt_mem_slPi {π : Bool} {p f : ℕ} {K : Type} [Field K]
     · have hu : UnitaryFieldData p f K := hK.unitary
       have hb : β ^ (p ^ f + 1) = 1 := hβ rfl
       have hS : GeneralLinearGroup.scalar (Fin 3) β⁻¹ ∈ glPi false 3 (p ^ f) K := by
-        rw [scalar_eq_diagUnits_fus]
+        rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits]
         exact diagUnits_mem_glPi_false hu (by rw [inv_pow, hb, inv_one])
           (by rw [inv_pow, hb, inv_one]) (by rw [inv_pow, hb, inv_one])
       have hD : diagUnits 1 β (β ^ 2) ∈ glPi false 3 (p ^ f) K :=
@@ -444,19 +399,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.F153L3K.FusCF
 
 open CFSG.RankThree.PartTwo.Sec4 Matrix
 
-theorem frobGL_diagUnits_map {K : Type} [Field K] (σ : K ≃+* K) (a b c : Kˣ) :
-    frobGL σ (diagUnits a b c) = diagUnits (Units.map (σ : K →* K) a)
-      (Units.map (σ : K →* K) b) (Units.map (σ : K →* K) c) := by
-  apply Units.ext
-  rw [coe_frobGL, coe_diagUnits, coe_diagUnits, Matrix.diagonal_map (map_zero σ)]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
-theorem scalar_central_L3 {K : Type} [Field K] (u : Kˣ) (x : GL (Fin 3) K) :
-    x * GeneralLinearGroup.scalar (Fin 3) u = GeneralLinearGroup.scalar (Fin 3) u * x :=
-  (GeneralLinearGroup.scalar_commute u x).symm
-
 theorem conj_scalar_of_fix {K : Type} [Field K] (σ : K ≃+* K) (g g₀ : GL (Fin 3) K) (l s t : Kˣ)
     (hs : Units.map (σ : K →* K) s = s) (ht : Units.map (σ : K →* K) t = t) {u : Kˣ}
     (hu : g * frobGL σ (g₀ * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * g₀⁻¹) *
@@ -467,7 +409,7 @@ theorem conj_scalar_of_fix {K : Type} [Field K] (σ : K ≃+* K) (g g₀ : GL (F
         GeneralLinearGroup.scalar (Fin 3) c * diagUnits 1 s t := by
   have hX : frobGL σ (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) =
       GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) l) * diagUnits 1 s t := by
-    rw [map_mul, frobGL_scalar, frobGL_diagUnits_map, map_one, hs, ht]
+    rw [map_mul, frobGL_scalar, FusTor.frobGL_diagUnits_fus, map_one, hs, ht]
   obtain ⟨h', hh'⟩ : ∃ h' : GL (Fin 3) K, h' = g₀⁻¹ * g * frobGL σ g₀ := ⟨_, rfl⟩
   rw [← hh']
   have hL : g * frobGL σ (g₀ * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * g₀⁻¹) *
@@ -490,7 +432,7 @@ theorem conj_scalar_of_fix {K : Type} [Field K] (σ : K ≃+* K) (g g₀ : GL (F
               (g₀⁻¹ * GeneralLinearGroup.scalar (Fin 3) u) := by group
         _ = g₀ * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) *
               (GeneralLinearGroup.scalar (Fin 3) u * g₀⁻¹) := by
-            rw [scalar_central_L3 u g₀⁻¹]
+            rw [glScalar_comm u g₀⁻¹]
         _ = g₀ * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t *
               GeneralLinearGroup.scalar (Fin 3) u) * g₀⁻¹ := by group
     exact mul_left_cancel (mul_right_cancel h1)
@@ -503,7 +445,7 @@ theorem conj_scalar_of_fix {K : Type} [Field K] (σ : K ≃+* K) (g g₀ : GL (F
             diagUnits 1 s t * h'⁻¹ := by group
       _ = (h' * GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) l)) *
             diagUnits 1 s t * h'⁻¹ := by
-          rw [scalar_central_L3 (Units.map (σ : K →* K) l) h']
+          rw [glScalar_comm (Units.map (σ : K →* K) l) h']
       _ = h' * (GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) l) *
             diagUnits 1 s t) * h'⁻¹ := by group
       _ = GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t *
@@ -511,7 +453,7 @@ theorem conj_scalar_of_fix {K : Type} [Field K] (σ : K ≃+* K) (g g₀ : GL (F
       _ = GeneralLinearGroup.scalar (Fin 3) l * (diagUnits 1 s t *
             GeneralLinearGroup.scalar (Fin 3) u) := by group
       _ = GeneralLinearGroup.scalar (Fin 3) l * (GeneralLinearGroup.scalar (Fin 3) u *
-            diagUnits 1 s t) := by rw [scalar_central_L3 u (diagUnits 1 s t)]
+            diagUnits 1 s t) := by rw [glScalar_comm u (diagUnits 1 s t)]
       _ = GeneralLinearGroup.scalar (Fin 3) (l * u) * diagUnits 1 s t := by
           rw [map_mul, mul_assoc]
   refine ⟨(Units.map (σ : K →* K) l)⁻¹ * (l * u), ?_⟩
@@ -540,7 +482,7 @@ theorem regular_not_scalar {K : Type} [Field K] (g₀ : GL (Fin 3) K) (l ω : K�
             g₀ := by group
       _ = g₀⁻¹ * GeneralLinearGroup.scalar (Fin 3) c * g₀ := by rw [h]
       _ = GeneralLinearGroup.scalar (Fin 3) c := by
-          rw [scalar_central_L3 c g₀⁻¹]
+          rw [glScalar_comm c g₀⁻¹]
           group
   have hD : diagUnits (1 : Kˣ) ω (ω ^ 2) = GeneralLinearGroup.scalar (Fin 3) (l⁻¹ * c) := by
     calc diagUnits (1 : Kˣ) ω (ω ^ 2)

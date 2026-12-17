@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Native.LyFiveTheory
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -11,24 +14,6 @@ open Subgroup
 open scoped commutatorElement Matrix
 
 variable {G : Type*} [Group G]
-
-theorem zmod5_val_one : (1 : ZMod 5).val = 1 := rfl
-
-theorem mem_normalizer_of_conj_le {H : Subgroup G} [Finite H] {g : G}
-    (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => hg y hy, fun hy => ?_⟩
-  let f : H → H := fun h => ⟨g * h * g⁻¹, hg h h.2⟩
-  have hf : Function.Injective f := fun h h' e => by
-    have := congrArg Subtype.val e
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨h, hh⟩ := (Finite.injective_iff_surjective.1 hf) ⟨_, hy⟩
-  have := congrArg Subtype.val hh
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact h.2
 
 structure FiveMRel (x : G) (v : Fin 4 → G) (ω : Fin 4 → Fin 4 → ZMod 5) (a b : G)
     (Ab Bb : Matrix (Fin 4) (Fin 4) (ZMod 5)) (αc βc : Fin 4 → ZMod 5) : Prop where
@@ -147,8 +132,8 @@ theorem M_le_normalizer : closure ({a, b} : Set G) ≤ normalizer (fiveQ x v : S
   have := h.finite_fiveQ
   rw [closure_le]
   rintro _ (rfl | rfl)
-  · exact mem_normalizer_of_conj_le fun _ hg => h.a_conj_mem hg
-  · exact mem_normalizer_of_conj_le fun _ hg => h.b_conj_mem hg
+  · exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun _ hg => h.a_conj_mem hg
+  · exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun _ hg => h.b_conj_mem hg
 
 theorem conj_mem {g : G} (hg : g ∈ closure ({a, b} : Set G)) {q : G} (hq : q ∈ fiveQ x v) :
     g * q * g⁻¹ ∈ fiveQ x v :=
@@ -246,10 +231,10 @@ theorem rhoMat_one : h.rhoMat 1 = 1 := by
     simp only [conjQ, OneMemClass.coe_one, one_mul, inv_one, mul_one]
     unfold fiveNF
     match i with
-    | 0 => simp [zmod5_val_one]
-    | 1 => simp [zmod5_val_one]
-    | 2 => simp [zmod5_val_one]
-    | 3 => simp [zmod5_val_one]
+    | 0 => simp [CFSG.val_one_five]
+    | 1 => simp [CFSG.val_one_five]
+    | 2 => simp [CFSG.val_one_five]
+    | 3 => simp [CFSG.val_one_five]
   rw [this, h.q.coord_nf, Matrix.one_apply, Pi.single_apply]
 
 @[expose] def rho : closure ({a, b} : Set G) →* GL (Fin 4) (ZMod 5) :=
@@ -295,10 +280,10 @@ theorem coord_v (i : Fin 4) : h.q.coord ⟨v i, FiveQRel.v_mem i⟩ = Pi.single 
     apply Subtype.ext
     unfold fiveNF
     match i with
-    | 0 => simp [zmod5_val_one]
-    | 1 => simp [zmod5_val_one]
-    | 2 => simp [zmod5_val_one]
-    | 3 => simp [zmod5_val_one]
+    | 0 => simp [CFSG.val_one_five]
+    | 1 => simp [CFSG.val_one_five]
+    | 2 => simp [CFSG.val_one_five]
+    | 3 => simp [CFSG.val_one_five]
   rw [this, h.q.coord_nf]
 
 theorem rhoMat_of_mem_Q (g : closure ({a, b} : Set G)) (hg : (g : G) ∈ fiveQ x v) :

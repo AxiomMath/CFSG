@@ -1,18 +1,13 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H12.TransModule
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.Quasithin.AppendixH.H12
 
 open CFSG.Quasithin CFSG.Open CFSG.ASVolI.ChH
-
-private theorem exists_conj_map_eq_of_sylow {H : Type*} [Group H] [Finite H] {p : ℕ}
-    [Fact p.Prime] (P Q : Sylow p H) :
-    ∃ g : H, (Q : Subgroup H) = (P : Subgroup H).map (MulAut.conj g).toMonoidHom := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H P Q
-  exact ⟨g, by rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]; rfl⟩
 
 private theorem subgroupOf_map_conj {Γ : Type*} [Group Γ] {H P : Subgroup Γ} {g : ↥H}
     (hP : P ≤ H) :
@@ -27,7 +22,7 @@ private theorem subgroupOf_map_conj {Γ : Type*} [Group Γ] {H P : Subgroup Γ} 
 theorem exists_conj_of_isSylowIn {Γ : Type*} [Group Γ] {p : ℕ} [Fact p.Prime] {H P Q : Subgroup Γ}
     [Finite ↥H] (hP : IsSylowIn p P H) (hQ : IsSylowIn p Q H) :
     ∃ c ∈ H, Q = P.map (MulAut.conj c).toMonoidHom := by
-  obtain ⟨g, hg⟩ := exists_conj_map_eq_of_sylow (p := p) hP.toSylow hQ.toSylow
+  obtain ⟨g, hg⟩ := sylow_eq_map_conj (p := p) hP.toSylow hQ.toSylow
   refine ⟨g, g.2, ?_⟩
   have hg' := congrArg (Subgroup.map H.subtype) hg
   rw [IsSylowIn.coe_toSylow, IsSylowIn.coe_toSylow, Subgroup.map_map,

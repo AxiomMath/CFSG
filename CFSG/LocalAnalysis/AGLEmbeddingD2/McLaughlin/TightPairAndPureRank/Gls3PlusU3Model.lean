@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -96,7 +98,7 @@ theorem unitary_rankOne_data {L : Type} [Group L] [Finite L] {p : ℕ} [Fact p.P
   obtain ⟨-, hf, hq, K, _, _, J, hJ, hK, hfix, ⟨e⟩⟩ :=
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
       Subgroup.normalizer (rootGroup J hJ : Set _) := by
@@ -107,10 +109,10 @@ theorem unitary_rankOne_data {L : Type} [Group L] [Finite L] {p : ℕ} [Fact p.P
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro t ht ht1 k hk
     have ht' : e' t ∈ rootGroup J hJ := by
-      rw [← hU]; exact (UnitaryModel.mem_map_iff e' _ t).2 ht
+      rw [← hU]; exact (mem_map_equiv_iff e' _ t).2 ht
     have hk' : e' k * e' t * (e' k)⁻¹ ∈ rootGroup J hJ := by
       rw [← map_mul, ← map_inv, ← map_mul, ← hU]
-      exact (UnitaryModel.mem_map_iff e' _ _).2 hk
+      exact (mem_map_equiv_iff e' _ _).2 hk
     have ht1' : e' t ≠ 1 := fun h1 => ht1 (e'.injective (by rw [h1, map_one]))
     have := rootGroup_ti J hJ hK hfix hq ht' ht1' hk'
     rw [hN']

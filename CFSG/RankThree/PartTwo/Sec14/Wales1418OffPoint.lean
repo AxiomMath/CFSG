@@ -52,33 +52,8 @@ theorem invTwoBarNontrivial_of_mem {A K R : Subgroup G}
     refine ⟨K.normalizerMonoidHom ⟨h, hN⟩ r, ?_, rfl⟩
     have hr' : (r : G) ∈ R := Subgroup.mem_subgroupOf.mp hr
     show ((K.normalizerMonoidHom ⟨h, hN⟩ r : K) : G) ∈ R
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact (Subgroup.mem_normalizer_iff.mp (hAR hhA) r).mp hr'
-
-theorem card_zpowers_sup_eq_nine {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
-    {e x : G} (heA : e ∈ A) (hxA : x ∈ A) (he1 : e ≠ 1) (hxe : x ∉ Subgroup.zpowers e) :
-    Nat.card (Subgroup.zpowers e ⊔ Subgroup.zpowers x : Subgroup G) = 9 := by
-  have hcomm : ∀ u ∈ Subgroup.zpowers e, ∀ v ∈ Subgroup.zpowers x, u * v = v * u :=
-    fun u hu v hv => congrArg Subtype.val (hA.1.is_comm.comm
-      ⟨u, Subgroup.zpowers_le.mpr heA hu⟩ ⟨v, Subgroup.zpowers_le.mpr hxA hv⟩)
-  obtain ⟨h1, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm
-  have hx1 : x ≠ 1 := fun h => hxe (h ▸ Subgroup.one_mem _)
-  have he3 := Sec13.card_zpowers_of_pow_three (hA.2 e heA) he1
-  have hx3 := Sec13.card_zpowers_of_pow_three (hA.2 x hxA) hx1
-  have hinf : Subgroup.zpowers e ⊓ Subgroup.zpowers x = ⊥ := by
-    have hdvd : Nat.card (Subgroup.zpowers e ⊓ Subgroup.zpowers x : Subgroup G) ∣ 3 :=
-      hx3 ▸ Subgroup.card_dvd_of_le inf_le_right
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact Subgroup.card_eq_one.mp h
-    · exfalso
-      have heq : Subgroup.zpowers e ⊓ Subgroup.zpowers x = Subgroup.zpowers x :=
-        Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h, hx3])
-      have hxm : x ∈ Subgroup.zpowers e ⊓ Subgroup.zpowers x := by
-        rw [heq]
-        exact Subgroup.mem_zpowers x
-      exact hxe hxm.1
-  rw [hinf, Subgroup.card_bot, mul_one, he3, hx3] at h1
-  exact h1
 
 theorem not_starConditionAt_of_not_commutator_le {A K : Subgroup G} {e x : G}
     (hA : Late.IsE27 A) (heA : e ∈ A) (he1 : e ≠ 1) (hK : K ∈ thetaComponentsAt 3 e)
@@ -102,7 +77,7 @@ theorem not_starConditionAt_of_not_commutator_le {A K : Subgroup G} {e x : G}
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp hAθ
   ·
     set B' := Subgroup.zpowers e ⊔ Subgroup.zpowers x with hB'def
-    have hB'9 : Nat.card B' = 9 := card_zpowers_sup_eq_nine hA.1 heA hxA he1 hxe
+    have hB'9 : Nat.card B' = 9 := Sec21.Item218Res2Proof.card_sup_eq_nine hA.1 heA hxA he1 hxe
     have hB' : IsHyperplane A B' :=
       ⟨sup_le (Subgroup.zpowers_le.mpr heA) (Subgroup.zpowers_le.mpr hxA), by rw [hA.2, hB'9]⟩
     have heB' : e ∈ B' := Subgroup.mem_sup_left (Subgroup.mem_zpowers e)
@@ -147,7 +122,7 @@ theorem not_starConditionAt_of_not_commutator_le {A K : Subgroup G} {e x : G}
         group
       rw [e1]
       exact mul_mem htK hat
-    exact (le_inf h3 h4).trans (Sec6.Res611Res7.theta_inf_le_theta hKC)
+    exact (le_inf h3 h4).trans (Sec21.Item2110Res3Proof.inSubgroup_theta_inf_le hKC)
 
 end Wales1418Off
 
@@ -201,7 +176,7 @@ theorem step1418OffPointR_of
   intro G _ _ A c L S B b E R h e heE he1 K hK hAK hRK hRKθ hCe
   have hA := h.isE27
   have hAe : CFSG.Assembly.IsElemAbelian 3 A := hA.1
-  have hA3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hAe
+  have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hbA := h.b_mem_A
@@ -213,7 +188,7 @@ theorem step1418OffPointR_of
   have hEF : partTwoE G = partTwoF G := (hTF.partTwoF_eq_partTwoE hD.partTwoS_eq).1.symm
   have hKp : Group.IsPerfect K := isPerfect_of_mem_thetaComponentsIn hK
   have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsAt hK
-  have hCne : Subgroup.centralizer ({e} : Set G) ≠ ⊤ := Sec6.centralizer_ne_top_of_ne_one hTF he1
+  have hCne : Subgroup.centralizer ({e} : Set G) ≠ ⊤ := Sec17.Proof1711.centralizer_ne_top hTF he1
   have hK46 := Sec13.Ronan138P5.isList46_of_mem_thetaComponentsAt h46 heo
     (hTF.sectionFourHyp hCne) hK
   obtain ⟨R', hR', -, hR'b, hR'θ⟩ := Wales1418Off.exists_inner_twoSubgroup_of_kfOut3 hOut hKp hKq

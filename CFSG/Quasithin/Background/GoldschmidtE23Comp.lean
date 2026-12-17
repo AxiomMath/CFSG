@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.Background.B1Basic
 public import CFSG.Assembly.Defs
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -14,10 +15,6 @@ namespace GE23
 section Comp
 
 variable {V : Type} [CommGroup V] {I : Finset (Subgroup (MulAut V))}
-
-theorem mem_fixV_zpowers_iff' {g : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 theorem exists_restr
     (hother : ∀ H ∈ I, ∀ H' ∈ I, H' ≠ H → ∀ y ∈ H', ∀ u ∈ commV H, y u = u)
@@ -122,8 +119,8 @@ theorem mem_iSup_of_restr
     ext v
     obtain ⟨w, hw, c, hc, rfl⟩ := hsplit v
     have hwfix : (⨆ H ∈ I, commV H) ≤ fixV (Subgroup.zpowers (y * e⁻¹)) :=
-      iSup₂_le fun H hH x hx => (mem_fixV_zpowers_iff' (g := y * e⁻¹)).2 (heT H hH x hx)
-    have h1 : (y * e⁻¹) w = w := (mem_fixV_zpowers_iff' (g := y * e⁻¹)).1 (hwfix hw)
+      iSup₂_le fun H hH x hx => (Vol2.Ch10.SecB.KL7.mem_fixV_zp (f := y * e⁻¹)).2 (heT H hH x hx)
+    have h1 : (y * e⁻¹) w = w := (Vol2.Ch10.SecB.KL7.mem_fixV_zp (f := y * e⁻¹)).1 (hwfix hw)
     have h2 : (y * e⁻¹) c = c := hc _ hzY
     show (y * e⁻¹) (w * c) = w * c
     rw [map_mul, h1, h2]
@@ -207,7 +204,7 @@ theorem card_fixV_prod [Finite V]
           have h1 : b (f * w) * (f * w)⁻¹ = 1 := by rw [hbx, hmem]
           exact mul_inv_eq_one.1 h1
         exact this
-      have e1 := B2F.card_sup_mul_card_inf_of_commute (A := F ⊔ W) (B := commV a)
+      have e1 := card_sup_mul_card_inf_of_comm (A := F ⊔ W) (B := commV a)
         (fun x _ y _ => mul_comm x y)
       rw [hinf] at e1
       have e2 : F ⊔ ⨆ H ∈ insert a s, commV H = (F ⊔ W) ⊔ commV a := by

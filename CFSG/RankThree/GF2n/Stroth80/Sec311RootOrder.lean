@@ -92,9 +92,9 @@ theorem stroth311RootOrder_of_34 (h34 : Stroth34Statement) : Stroth311RootOrderS
   have hKZ : Nat.card (GaloisField 2 n') = Nat.card Z := h.card
   have hdim4 : Module.finrank (GaloisField 2 n') ↥(imgSub M₀ (Vt M (LB M Q B) B Z t) hS) = 4 := by
     obtain ⟨K₁, _, _, hK₁, φ₁, -, -, hsec⟩ := hΩ
-    have hcardV := card_eq_of_sectionAct (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
+    have hcardV := card_eq_of_sectionAct (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
       hsec
-    have hcardM := M₀.card_eq (hc.Vt_le_Q t) (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B)
+    have hcardM := M₀.card_eq (hc.Vt_le_Q t) (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B)
       (t := t))
     have hfin : Nat.card (M₀.img (Vt M (LB M Q B) B Z t)) =
         Nat.card ↥(imgSub M₀ (Vt M (LB M Q B) B Z t) hS) :=

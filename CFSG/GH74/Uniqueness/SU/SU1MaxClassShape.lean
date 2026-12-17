@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Arith
 public import CFSG.GH74.Uniqueness.SU.SU1CyclicIdx
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -12,10 +14,6 @@ open Subgroup
 section Shape
 
 variable {P : Type} [Group P] [Finite P]
-
-theorem exists_pow_eq_of_mem_zpowers {a x : P} (hx : x ∈ zpowers a) : ∃ r : ℕ, a ^ r = x := by
-  have := (mem_powers_iff_mem_zpowers).mpr hx
-  exact (Submonoid.mem_powers_iff x a).mp this
 
 theorem closure_pair_eq_top {a y : P} (hM : (zpowers a).index = 2) (hy : y ∉ zpowers a) :
     Subgroup.closure ({a, y} : Set P) = ⊤ := by

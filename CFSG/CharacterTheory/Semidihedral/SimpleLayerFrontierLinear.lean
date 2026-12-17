@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.SimpleLayerFrontierBrauer
 public import CFSG.CharacterTheory.Semidihedral.EscapingLocalEigensubgroups
 public import CFSG.CharacterTheory.Semidihedral.Local.SplitActualLayer
 public import CFSG.CharacterTheory.Semidihedral.FieldInterface
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -91,18 +92,6 @@ theorem nonempty_mulEquiv_prod_of_internal {G : Type*} [Group G] (A B X : Subgro
   have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hc).range = X := by
     rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype, hsup]
   exact ⟨((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).symm⟩
-
-theorem eq_top_of_index_two_le {G : Type*} [Group G] {H K : Subgroup G} (hH : H.index = 2)
-    (hHK : H ≤ K) {x : G} (hxK : x ∈ K) (hxH : x ∉ H) : K = ⊤ := by
-  have hmul := Subgroup.relIndex_mul_index hHK
-  rw [hH] at hmul
-  have hdvd : K.index ∣ 2 := Dvd.intro_left _ hmul
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact Subgroup.index_eq_one.mp h1
-  · exfalso
-    rw [h2] at hmul
-    have hrel : H.relIndex K = 1 := by omega
-    exact hxH (Subgroup.relIndex_eq_one.mp hrel hxK)
 
 theorem linear_branch_seven
     (hSN : SevenNineCoreHypothesis)
@@ -290,7 +279,7 @@ theorem linear_branch_field_one
   have hcomm : ∀ x ∈ JS, ∀ y ∈ N t, Commute x y := fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.mp (hJS_cent hx) y hy).symm
   have hsup : JS ⊔ N t = ⊤ := by
-    apply eq_top_of_index_two_le hY (x := sC)
+    apply eq_top_of_index_two hY (x := sC)
     · rw [hYJN]
       exact sup_le_sup_right le_sup_left _
     · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers sC))

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23SettingProof
 public import Certificates.Certificate7055
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -289,7 +291,7 @@ theorem pres56_or_eq_alt {Z : Subgroup (Perm (Fin 7))}
     rwa [card_eq_card_filter hmemS, card_filter_pres56] at this
   have h2520 : Nat.card Z ∣ 2520 := by
     have := Subgroup.card_dvd_of_le hZA
-    rwa [card_alternatingGroup_seven] at this
+    rwa [card_alt7] at this
   have h840 : 840 ∣ Nat.card Z :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 7 120) h7 h120
   obtain ⟨k, hk⟩ := h840
@@ -306,7 +308,7 @@ theorem pres56_or_eq_alt {Z : Subgroup (Perm (Fin 7))}
     exfalso
     have h3 : Z.relIndex (alternatingGroup (Fin 7)) = 3 := by
       have h := Subgroup.relIndex_mul_card (H := Z) (K := alternatingGroup (Fin 7))
-      rw [inf_of_le_left hZA, hk, card_alternatingGroup_seven] at h
+      rw [inf_of_le_left hZA, hk, card_alt7] at h
       omega
     have hge := card_filter_le_card (S := Z)
       (p := fun τ => Perm.sign τ = 1 ∧ τ ^ 35 = 1) fun τ hτ =>
@@ -315,7 +317,7 @@ theorem pres56_or_eq_alt {Z : Subgroup (Perm (Fin 7))}
     norm_num at hge
   ·
     have hZeq : Z = alternatingGroup (Fin 7) :=
-      Subgroup.eq_of_le_of_card_ge hZA (by rw [hk, card_alternatingGroup_seven])
+      Subgroup.eq_of_le_of_card_ge hZA (by rw [hk, card_alt7])
     intro τ hτ
     rw [hZeq]
     exact hτ
@@ -326,7 +328,7 @@ theorem card_ne_504 {Z : Subgroup (Perm (Fin 7))}
   intro hZ
   have h5 : Z.relIndex (alternatingGroup (Fin 7)) = 5 := by
     have h := Subgroup.relIndex_mul_card (H := Z) (K := alternatingGroup (Fin 7))
-    rw [inf_of_le_left hZA, hZ, card_alternatingGroup_seven] at h
+    rw [inf_of_le_left hZA, hZ, card_alt7] at h
     omega
   have hge := card_filter_le_card (S := Z)
     (p := fun τ => Perm.sign τ = 1 ∧ τ ^ 7 = 1) fun τ hτ =>

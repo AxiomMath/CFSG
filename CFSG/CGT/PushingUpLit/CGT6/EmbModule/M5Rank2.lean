@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M5Basic
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

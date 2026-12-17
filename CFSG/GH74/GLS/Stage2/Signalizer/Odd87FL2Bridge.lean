@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Char
 public import CFSG.GH74.GLS.IVK.L2.Lemma12
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -102,22 +103,6 @@ theorem actOnQuot_mk (K : Subgroup A) [K.Normal] (a : A) (k : ↥K) :
       QuotientGroup.mk ⟨a * k * a⁻¹, Subgroup.Normal.conj_mem _ k.2 a⟩ := by
   rfl
 
-omit [Group A] in
-theorem commutator_mul_central {G : Type} [Group G] (x y z₁ z₂ : G) (h₁ : ∀ g : G, g * z₁ = z₁ * g)
-    (h₂ : ∀ g : G, g * z₂ = z₂ * g) : ⁅x * z₁, y * z₂⁆ = ⁅x, y⁆ := by
-  have e1 : z₁ * z₂ * z₁⁻¹ = z₂ := by
-    calc z₁ * z₂ * z₁⁻¹ = (z₂ * z₁) * z₁⁻¹ := by rw [← h₂ z₁]
-      _ = z₂ := by group
-  simp only [commutatorElement_def]
-  calc x * z₁ * (y * z₂) * (x * z₁)⁻¹ * (y * z₂)⁻¹
-      = x * (z₁ * y) * z₂ * z₁⁻¹ * x⁻¹ * z₂⁻¹ * y⁻¹ := by group
-    _ = x * (y * z₁) * z₂ * z₁⁻¹ * x⁻¹ * z₂⁻¹ * y⁻¹ := by rw [← h₁ y]
-    _ = x * y * (z₁ * z₂ * z₁⁻¹) * x⁻¹ * z₂⁻¹ * y⁻¹ := by group
-    _ = x * y * z₂ * x⁻¹ * z₂⁻¹ * y⁻¹ := by rw [e1]
-    _ = x * y * (z₂ * x⁻¹) * z₂⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * z₂) * z₂⁻¹ * y⁻¹ := by rw [← h₂ x⁻¹]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem centralizes_of_actOnQuot_eq_one (K : Subgroup A) [K.Normal] (hperf : commutator ↥K = ⊤)
     {d : A} (hd : actOnQuot K d = 1) : d ∈ centralizer (K : Set A) := by
   let φ : MulAut ↥K := MulAut.conjNormal d
@@ -134,7 +119,7 @@ theorem centralizes_of_actOnQuot_eq_one (K : Subgroup A) [K.Normal] (hperf : com
     obtain ⟨z₁, hz₁, h₁⟩ := hz x
     obtain ⟨z₂, hz₂, h₂⟩ := hz y
     rw [map_commutatorElement, h₁, h₂]
-    exact commutator_mul_central x y z₁ z₂ (Subgroup.mem_center_iff.mp hz₁)
+    exact uc22pwlie_comm_mul_central x y z₁ z₂ (Subgroup.mem_center_iff.mp hz₁)
       (Subgroup.mem_center_iff.mp hz₂)
   have hall : ∀ k : ↥K, φ k = k := by
     have hle : commutator ↥K ≤ MonoidHom.eqLocus (φ : ↥K →* ↥K) (MonoidHom.id ↥K) := by
@@ -177,12 +162,6 @@ end Quot
 section CardFixed
 
 variable {A : Type} [Group A] [Finite A]
-
-theorem card_eq_range_mul_ker {G H : Type} [Group G] [Group H] [Finite G] (f : G →* H) :
-    Nat.card G = Nat.card f.range * Nat.card f.ker := by
-  have h1 := Subgroup.card_mul_index f.ker
-  rw [Subgroup.index_ker] at h1
-  rw [← h1, mul_comm]
 
 theorem card_fixed_le (K : Subgroup A) [K.Normal] (z : A)
     (hzZ : ∀ c ∈ center ↥K, z * (c : A) * z⁻¹ = c) :

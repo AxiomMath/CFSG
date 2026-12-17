@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.QHypTransvection
 public import CFSG.Timmesfeld.Transvection.QTwoThin
 public import CFSG.Fischer.Classification.Basic.Reduced
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

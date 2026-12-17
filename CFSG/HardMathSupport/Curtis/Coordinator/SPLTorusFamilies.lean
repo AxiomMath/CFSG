@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusCyclic
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusAlt
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusSmall
 public import CFSG.HardMathSupport.Curtis.Proving.ToralCaseSplit
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -55,7 +56,7 @@ theorem caseB_of_lie_rest (hOut : CFSG.LocalAnalysis.RankThreeTheoremC.KFactOutC
     · obtain ⟨idx, hv⟩ := d
       rcases hd with ⟨q, hq7, hd1⟩ | ⟨q, hq3, hd1⟩
       · obtain rfl : idx = .A 1 q := hd1
-        have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+        have h := Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
         have hpe : q.p = 7 ∧ q.exponent = 1 := by
           have h7 : q.p ^ q.exponent = 7 := by rw [← TauCeti.PrimePower.card_def]; exact hq7
           exact (Nat.Prime.pow_eq_iff (by norm_num)).1 h7

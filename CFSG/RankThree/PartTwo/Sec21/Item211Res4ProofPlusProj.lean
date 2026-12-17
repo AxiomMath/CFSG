@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofExcRed
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofProj
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res4ProofPlusCore
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofU42Char
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.RankThree.SteinbergR3ECALinearPlaneCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -47,7 +53,7 @@ theorem iotaOf_eq_one_iff (G : Subgroup (GL n K)) (hZ : Subgroup.center (projIma
     {S : Type} [Group S] (φ : S →* GL n K) (hφ : ∀ s, φ s ∈ G) (s : S) :
     iotaOf G φ hφ s = 1 ↔ s ∈ (ProjGenLinGroup.mk.comp φ).ker := by
   rw [iotaOf_apply, ← map_one (MulAut.conj : projImage G →* MulAut (projImage G)),
-    (Item211Lie2Proof.conj_injective' hZ).eq_iff, MonoidHom.mem_ker, MonoidHom.comp_apply,
+    (conj_injective_of_center_bot hZ).eq_iff, MonoidHom.mem_ker, MonoidHom.comp_apply,
     ← Subtype.coe_inj]
   rfl
 
@@ -102,7 +108,7 @@ theorem bridge [Finite K] [Nonempty n] (G : Subgroup (GL n K))
         g * h * g⁻¹ * h⁻¹ ∈ (iotaOf G φ hφ.1).range) ∧
     (∀ x ∈ D, ∃ (k : ℤ) (s : S), x = MulAut.conj (projRestrict G A) ^ k * iotaOf G φ hφ.1 s) := by
   classical
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hZ3 : ∀ u : Kˣ, GeneralLinearGroup.scalar n u ∈ G → u ^ 3 = 1 → u = 1 := fun u hu h3 => by
     calc u = u ^ 4 * (u ^ 3)⁻¹ := by group
       _ = 1 := by rw [hZ4 u hu, h3, inv_one, one_mul]
@@ -155,12 +161,6 @@ theorem bridge [Finite K] [Nonempty n] (G : Subgroup (GL n K))
       exact hjs)
     rw [← hBy, e, map_mul, map_mul, map_pow, map_pow, iotaOf_apply, zpow_natCast]
 
-theorem conj_mem_range_conj {X : Type*} [Group X] (τ : MulAut X) {x : MulAut X}
-    (hx : x ∈ (MulAut.conj : X →* MulAut X).range) :
-    τ * x * τ⁻¹ ∈ (MulAut.conj : X →* MulAut X).range := by
-  obtain ⟨y, rfl⟩ := hx
-  exact ⟨τ y, (Item211Lie2Proof.mul_conj_mul_inv' τ y).symm⟩
-
 theorem excPlusFor_projImage [Finite K] [Nonempty n] (G : Subgroup (GL n K))
     (hZ : Subgroup.center (projImage G) = ⊥)
     (hZ4 : ∀ u : Kˣ, GeneralLinearGroup.scalar n u ∈ G → u ^ 4 = 1)
@@ -172,7 +172,7 @@ theorem excPlusFor_projImage [Finite K] [Nonempty n] (G : Subgroup (GL n K))
   have : Finite (MulAut (projImage G)) :=
     Finite.of_injective (fun f : MulAut (projImage G) => (f : projImage G → projImage G))
       (fun f g h => MulEquiv.ext (congrFun h))
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨yd, rfl⟩ := hDi hdD
   have hyd3 : yd ^ 3 = 1 := hinj (by rw [map_pow, hDe.2 _ hdD, map_one])
   have hyd1 : yd ≠ 1 := fun h => hd1 (by rw [h, map_one])
@@ -182,7 +182,7 @@ theorem excPlusFor_projImage [Finite K] [Nonempty n] (G : Subgroup (GL n K))
   subst hAy
   have hTI : ∀ t ∈ T, ∀ x ∈ (MulAut.conj : projImage G →* MulAut (projImage G)).range,
       t * x * t⁻¹ ∈ (MulAut.conj : projImage G →* MulAut (projImage G)).range :=
-    fun t _ x hx => conj_mem_range_conj t hx
+    fun t _ x hx => conj_mem_range_conj' t hx
   rcases hdata A hA3 hA1' with ⟨F, _, _, p, hp, hp5, hF, φ, hφ, hker, hdec⟩ |
     ⟨F, _, _, hF4, h2, h3, ⟨c, hc⟩, φ, hφ, hker, hdec⟩
   · obtain ⟨hιC, hcomm, hDdec⟩ := bridge G hZ hZ4 hA3 φ hφ hdec hDi hDe hdD
@@ -214,10 +214,10 @@ theorem excPlusFor_projImage [Finite K] [Nonempty n] (G : Subgroup (GL n K))
   · obtain ⟨hιC, hcomm, hDdec⟩ := bridge G hZ hZ4 hA3 φ hφ hdec hDi hDe hdD
     have hιker : ∀ s, iotaOf G φ hφ.1 s = 1 ↔ s = 1 ∨ s = -1 := fun s => by
       rw [iotaOf_eq_one_iff G hZ, hker]
-      refine ⟨Item211Lie2Proof.eq_one_or_eq_neg_one_of_mem_center, ?_⟩
+      refine ⟨GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center, ?_⟩
       rintro (rfl | rfl)
       · exact Subgroup.one_mem _
-      · exact Subgroup.mem_center_iff.mpr fun g => (neg_one_mul_comm g).symm
+      · exact Subgroup.mem_center_iff.mpr fun g => (neg_one_comm g).symm
     exact excPlus_of_psl2Block hF4 h2 h3 hc (iotaOf G φ hφ.1) hιker hDe hdD hDi hιC hcomm hDdec
       hTD hTI
 

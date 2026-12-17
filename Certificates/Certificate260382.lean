@@ -18,7 +18,7 @@ open CFSG.Quasithin.B45Exc CFSG.Blueprint CertificateChecks.KernelMC
 open CFSG.SectionRank.Native CFSG.Quasithin.B45Exc in
 theorem certificate260382 : (opsP 7 50).cubicCheck heInvData = true := by
   have h := heInv_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, h⟩ := h
   refine cubicCheck_of_N (homP heConsts (by norm_num)) ?_ ?_ hA hB h

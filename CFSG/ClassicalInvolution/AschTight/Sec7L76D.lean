@@ -37,7 +37,7 @@ theorem l7_6_on (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) (he
     have hWC : WeaklyClosedIn W S := by
       intro g hg
       rw [hWη] at hg ⊢
-      refine conjSub_iSup_eq_of_forall_mem (hwc g fun U hU => ?_)
+      refine S1911.conjSub_iSup_eq (hwc g fun U hU => ?_)
       exact (conjSub_mono (le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V) U hU le_rfl)).trans hg
     exact ⟨fun x hx g hg => control_centralizer_of_weaklyClosed hW2 hWC hx hg,
       fun R hR T hT g hg => control_DSet_of_weaklyClosed hp hq hΩ habel h611 hW hWC hR hT hg⟩

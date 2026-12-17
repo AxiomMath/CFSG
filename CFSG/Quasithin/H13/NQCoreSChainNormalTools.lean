@@ -29,7 +29,7 @@ theorem isFrattiniIrreducible_inf_normalizer {p : ℕ} [Fact p.Prime] {X Q P : S
   have hmemA : ∀ x : X, (x : G) ∈ AX ↔ x ∈ CFSG.pCore 2 X := fun x =>
     mem_map_iff_mem (subtype_injective X)
   have hNAX : normalizer (X : Set G) ≤ normalizer (AX : Set G) :=
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hNA : ∀ g ∈ normalizer (X : Set G), ∀ a ∈ AX, g * a * g⁻¹ ∈ AX := fun g hg a ha =>
     (mem_normalizer_iff.mp (hNAX hg) a).mp ha
   have hπP : (P.subgroupOf X).map (QuotientGroup.mk' (CFSG.pCore 2 X)) = ⊤ := by

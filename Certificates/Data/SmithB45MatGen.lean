@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24CheckInp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M23CheckInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22CheckInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M12CheckInputs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -18,6 +17,7 @@ public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.Sporadic.Schreier.M24
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Outer
+public import CFSG.Foundations.Catalog
 
 public section
 

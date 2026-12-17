@@ -19,7 +19,7 @@ theorem isQuasisimple_quotient_of_isHSet {B K : Subgroup G} (hK : IsHSet B K) :
   have h2 := h1.2.2.1.2.2
   change CFSG.Open.IsQuasisimple ↥(barX 3 K K) at h2
   rw [barX_self] at h2
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv Subgroup.topEquiv h2
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv Subgroup.topEquiv h2
 
 theorem layerSetup_of_lemma75 {B N K : Subgroup G} (h68 : Prop68Out B) (h75 : Lemma75Stmt B)
     (hK : IsHSet B K) (hN : N ≠ ⊤) (hBN : B ≤ N) (hcov : Covers3 N K) : LayerSetup B N K :=
@@ -77,8 +77,8 @@ theorem lemma711 (hS : GLStanding G 4 3) (hB : IsBOneMax 3 B) (h68 : Prop68Out B
   have hf₂ := h68 K₂ hK₂
   set J₁ := GLAPLayer 3 (K₁ ⊓ N) with hJ₁
   set J₂ := GLAPLayer 3 (K₂ ⊓ N) with hJ₂
-  have hJ₁N : J₁ ≤ N := (glaPLayer_le 3 _).trans inf_le_right
-  have hJ₂N : J₂ ≤ N := (glaPLayer_le 3 _).trans inf_le_right
+  have hJ₁N : J₁ ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
+  have hJ₂N : J₂ ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
   have hmem₁ : ∀ b, b ∈ centralizerQuot B K₁ ↔
       b ∈ B ∧ ∀ j ∈ J₁, b * j * b⁻¹ * j⁻¹ ∈ GLAPPrimeCoreOf 3 N := fun b =>
     ⟨L₁.comm_of_mem_centralizerQuot, fun h => L₁.mem_centralizerQuot_of_comm h.1 h.2⟩
@@ -153,10 +153,10 @@ theorem lemma712 (hS : GLStanding G 4 3) (hB : IsBOneMax 3 B) {M₀ : Subgroup G
   set M₂ := gammaOneThree B with hM₂
   set J₁ := GLAPLayer 3 (K₁ ⊓ N) with hJ₁
   set J₂ := GLAPLayer 3 (K₂ ⊓ N) with hJ₂
-  have hJ₁N : J₁ ≤ N := (glaPLayer_le 3 _).trans inf_le_right
-  have hJ₂N : J₂ ≤ N := (glaPLayer_le 3 _).trans inf_le_right
-  have hJ₁K : J₁ ≤ K₁ := (glaPLayer_le 3 _).trans inf_le_left
-  have hJ₂K : J₂ ≤ K₂ := (glaPLayer_le 3 _).trans inf_le_left
+  have hJ₁N : J₁ ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
+  have hJ₂N : J₂ ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
+  have hJ₁K : J₁ ≤ K₁ := (Proving.lbUp_layer_le_self 3 _).trans inf_le_left
+  have hJ₂K : J₂ ≤ K₂ := (Proving.lbUp_layer_le_self 3 _).trans inf_le_left
   have hO₁ : GLAPPrimeCoreOf 3 K₁ ≤ M₂ := glaPPrimeCoreOf_le_gammaOneThree hS hB hf₁.normalizes
   have hO₂ : GLAPPrimeCoreOf 3 K₂ ≤ M₂ := glaPPrimeCoreOf_le_gammaOneThree hS hB hf₂.normalizes
   have hON : GLAPPrimeCoreOf 3 N ≤ M₂ :=
@@ -223,7 +223,7 @@ theorem le_sup_gammaOneThree_of_mem_centralizerQuot (hS : GLStanding G 4 3) (hB 
   have hI := hf.ia x hxA hx1
   have hIK : bClosureIa K x = K' :=
     hU x hxB hx1 _ K' hI.component hxK'
-      ((le_centralizer_of_mem hB.1.1 hxB).trans hI.normal) hf₁.normalizes
+      ((LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hB.1.1 hxB).trans hI.normal) hf₁.normalizes
       hI.lThreeFour hf₁.lThreeFour hf₁.fK
   have h1 : K' ≤ kZeroOf B K ⊔ GLAPPrimeCoreOf 3 K' := by
     have := hI.le_kZero_sup
@@ -321,7 +321,7 @@ theorem exists_mul_normalizer_of_lemma714 (hS : GLStanding G 4 3) (hB : IsBOneMa
     have hcomp := glaPComponent_gLBConj hIa.component y
     rw [gLBConj_centralizer_singleton] at hcomp
     refine ⟨⟨_, hQB ha'Q, ha'1, hcomp⟩,
-      Or.inl (IsLThreeFour.of_mulEquiv (conjQuotEquiv 3 y (bClosureIa K a)) hIa.lThreeFour), ?_⟩
+      Or.inl (I28_8.isLThreeFour_of_equiv (conjQuotEquiv 3 y (bClosureIa K a)) hIa.lThreeFour), ?_⟩
     intro hle
     apply hIaM
     have h1 := gLBConj_mono y⁻¹ hle
@@ -364,7 +364,7 @@ theorem even_card_glaPPrimeCoreOf_of_le (h75 : Lemma75Stmt B) (h76 : Lemma76Stmt
   have h5 := h75 K hK N hne hBN hcov
   have hKl : GLAPLayer 3 (K ⊓ N) = K := by
     rw [inf_eq_left.2 hKN']
-    exact le_antisymm (glaPLayer_le 3 K) (le_glaPLayer_self hxK)
+    exact le_antisymm (Proving.lbUp_layer_le_self 3 K) (le_glaPLayer_self hxK)
   rw [hKl] at h5
   obtain ⟨I, hI, hIbar⟩ := exists_glaPComponent_barX_eq (p := 3) N h5
   have h6 := h76 K hK N hne hKN I hI hIbar

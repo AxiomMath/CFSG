@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFGBlock
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFHyp
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -161,7 +162,7 @@ theorem oddCoreIn_fixed_conjES_of_sq_neg_one (hF : Nat.card F = 3)
     show (QuadraticAlgebra.omega : GaussField F).re • v +
       (QuadraticAlgebra.omega : GaussField F).im • a v = a v
     rw [QuadraticAlgebra.re_omega, QuadraticAlgebra.im_omega, zero_smul, one_smul, zero_add]
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hfr := finrank_gauss (F := F) (V := V)
   have hodd : Odd (Nat.card (GaussField F)) := by rw [card_gaussField_eq_nine hF]; decide
   have h9 : 5 ≤ Nat.card (GaussField F) := by rw [card_gaussField_eq_nine hF]; norm_num

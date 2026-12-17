@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Iii
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Defs
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4StructMain
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4LoAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

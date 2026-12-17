@@ -197,31 +197,6 @@ theorem mul_mul_mem_planeAdd_iff {P H : Matrix (Fin 2) (Fin 2) F} (hP : IsUnit P
     rw [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ hH, Matrix.vecMul_one]
   rwa [e1, e2] at h'
 
-theorem exists_vecMulVec_of_det_eq_zero {X : Matrix (Fin 2) (Fin 2) F} (hX : X ≠ 0)
-    (hd : X.det = 0) : ∃ n u : Fin 2 → F, n ≠ 0 ∧ u ≠ 0 ∧ X = Matrix.vecMulVec n u := by
-  by_cases h0 : X 0 = 0
-  · have h1 : X 1 ≠ 0 := by
-      intro h1
-      apply hX
-      ext i j
-      fin_cases i
-      · exact congrFun h0 j
-      · exact congrFun h1 j
-    refine ⟨![0, 1], X 1, fun h => by simpa using congrFun h 1, h1, ?_⟩
-    ext i j
-    fin_cases i
-    · simpa [Matrix.vecMulVec_apply] using congrFun h0 j
-    · simp [Matrix.vecMulVec_apply]
-  · obtain ⟨c, hc⟩ : ∃ c : F, X 1 = c • X 0 := by
-      by_contra hcon
-      push Not at hcon
-      exact det_ne_zero_of_ne_smul h0 hcon (by rw [Matrix.det_fin_two] at hd; exact hd)
-    refine ⟨![1, c], X 0, fun h => by simpa using congrFun h 0, h0, ?_⟩
-    ext i j
-    fin_cases i
-    · simp [Matrix.vecMulVec_apply]
-    · simpa [Matrix.vecMulVec_apply] using congrFun hc j
-
 theorem forall_of_forall_det_eq_one {p : Matrix (Fin 2) (Fin 2) F → Prop}
     (hSL : ∀ g : Matrix (Fin 2) (Fin 2) F, g.det = 1 → p g)
     (hsub : ∀ A B, p A → p B → p (A - B)) (hmul : ∀ A B, p A → p B → p (A * B))

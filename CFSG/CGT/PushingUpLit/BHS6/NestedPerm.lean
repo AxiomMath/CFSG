@@ -54,14 +54,14 @@ theorem exists_isMaxSwapGroup_ge (hn : Odd n) {T' : Set (Equiv.Perm (Fin n))}
     intro T' hs hc hd
     have hle : 2 * T'.ncard ≤ n := two_mul_ncard_le hs hc
     obtain ⟨σ, hσ, hσt⟩ := exists_prod_swaps hs hc
-    have hsupp : σ.support.card = 2 * T'.ncard := by
+    have hsupp : σ.supportFinset.card = 2 * T'.ncard := by
       rw [← Equiv.Perm.sum_cycleType, hσt, Multiset.sum_replicate, smul_eq_mul]
       ring
-    have hfix : 2 ≤ (σ.supportᶜ).card := by
+    have hfix : 2 ≤ (σ.supportFinsetᶜ).card := by
       rw [Finset.card_compl, Fintype.card_fin, hsupp]
       omega
-    obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp (by omega : 1 < (σ.supportᶜ).card)
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at ha hb
+    obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp (by omega : 1 < (σ.supportFinsetᶜ).card)
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at ha hb
     have hfixT : ∀ t ∈ T', t a = a ∧ t b = b := by
       intro t ht
       have ht' : t ∈ σ.cycleFactorsFinset := by
@@ -70,10 +70,10 @@ theorem exists_isMaxSwapGroup_ge (hn : Odd n) {T' : Set (Equiv.Perm (Fin n))}
       have hcyc := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp ht').2
       refine ⟨?_, ?_⟩
       · by_contra hne
-        have := hcyc a (Equiv.Perm.mem_support.mpr hne)
+        have := hcyc a (Equiv.Perm.mem_supportFinset_iff.mpr hne)
         exact hne (this.trans ha)
       · by_contra hne
-        have := hcyc b (Equiv.Perm.mem_support.mpr hne)
+        have := hcyc b (Equiv.Perm.mem_supportFinset_iff.mpr hne)
         exact hne (this.trans hb)
     set t₁ : Equiv.Perm (Fin n) := Equiv.swap a b with ht₁
     have ht₁s : t₁.IsSwap := ⟨a, b, hab, rfl⟩

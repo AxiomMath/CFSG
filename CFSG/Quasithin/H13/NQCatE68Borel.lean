@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.E6EightBorel
 public import CFSG.GH74.Uniqueness.Bender.Models
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Basic
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -27,24 +29,6 @@ theorem benderType_of_rank_one {X : Type} [Group X] {k : ℕ} (hk : 2 ≤ k)
     have hmodel : CFSG.Theory.Comparator.PSU3Model k = CFSG.Open.PSU3 2 k :=
         CFSG.Models.benderPSU3Model_eq_psu3 k
     exact ⟨3, _, .unitary k hk (e.trans (MulEquiv.subgroupCongr hmodel.symm)), Or.inr rfl⟩
-
-theorem card_comap_of_surjective {G G' : Type*} [Group G] [Group G'] [Finite G] {f : G →* G'}
-    (hf : Function.Surjective f) (H : Subgroup G') :
-    Nat.card (H.comap f) = Nat.card H * Nat.card f.ker := by
-  have : Finite G' := Finite.of_surjective f hf
-  have h1 := Subgroup.card_mul_index (H.comap f)
-  rw [Subgroup.index_comap_of_surjective H hf] at h1
-  have h2 := Subgroup.card_mul_index H
-  have h3 : Nat.card G = Nat.card G' * Nat.card f.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-  have hpos : 0 < H.index := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
-  rw [← h2] at h3
-  rw [h3] at h1
-  have : Nat.card (H.comap f) * H.index = (Nat.card H * Nat.card f.ker) * H.index := by
-    rw [h1]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right hpos this
 
 theorem e68BorelKernel_holds : E6.E68BorelKernel := by
   intro L _ _ n hn hL hZ S hS p hp hpn
@@ -87,7 +71,7 @@ theorem e68BorelKernel_holds : E6.E68BorelKernel := by
   have hN : Subgroup.normalizer (S : Set L) =
       (Subgroup.normalizer ((S.map π : Subgroup (L ⧸ Z)) : Set (L ⧸ Z))).comap π := by
     rw [Subgroup.comap_normalizer_eq_of_surjective _ hπ, hcomap]
-  have hcard := card_comap_of_surjective hπ
+  have hcard := FeitThompson.natCard_comap_of_surjective hπ
     (Subgroup.normalizer ((S.map π : Subgroup (L ⧸ Z)) : Set (L ⧸ Z)))
   rw [← hN, hborel, QuotientGroup.ker_mk'] at hcard
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hZ

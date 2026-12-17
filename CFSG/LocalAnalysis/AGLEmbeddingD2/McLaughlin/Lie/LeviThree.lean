@@ -231,7 +231,7 @@ theorem rho_injective (h2 : (2 : F) = 0) : Function.Injective (L.rho F) := by
       · exact hvec i false
     have hx : (Pi.single a x : Fin 4 ⊕ Fin 4 → F) = x • Pi.single a 1 := by
       rw [← Pi.single_smul', smul_eq_mul, mul_one]
-    simp only [LinearEquiv.coe_coe, FunLike.coe_one_eq_id, id_eq, hx, map_smul, key]
+    simp only [LinearEquiv.coe_toLinearMap, FunLike.coe_one_eq_id, id_eq, hx, map_smul, key]
   have := isCentral_cliffordAlgebra_quadPlus F 4
   have hker : (g : spinGroup (quadPlus 4 F)) ∈ (spinAction (quadPlus 4 F)).ker :=
     MonoidHom.mem_ker.mpr hone

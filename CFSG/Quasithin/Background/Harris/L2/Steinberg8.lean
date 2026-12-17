@@ -280,7 +280,8 @@ theorem case16_holds : Case16Input := by
   have : Fact (repOf L φ).IsIrreducible := ⟨repOf_isIrreducible φ hs.L_irr⟩
   have : Finite (EndRing (repOf L φ)) := finite_endRing (repOf L φ)
   have hfin : Module.finrank (ZMod 2) V = 8 := by
-    have := finrank_eq_mul_of_card (V := V) (D := EndRing (repOf L φ)) (d := 1) (by simpa using hD)
+    have := finrank_eq_mul_of_card (V := V) (D := EndRing (repOf L φ)) (d := 1)
+      (by simpa only [pow_one] using hD)
     rw [this, hdim]
   have hb := hs.bound
   rw [hfin] at hb

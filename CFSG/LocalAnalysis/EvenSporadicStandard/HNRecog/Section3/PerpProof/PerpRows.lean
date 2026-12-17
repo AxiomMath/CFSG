@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.PerpProof.PerpBasic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,11 +11,8 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
 
-private theorem conj_fix_of_mem_Gx {a k : G} (hk : k ∈ Gx a) : k * a * k⁻¹ = a := by
-  rw [← mem_Gx.mp hk, mul_assoc, mul_inv_cancel, mul_one]
-
 private theorem mul_comm_of_mem_Gx {a k : G} (hk : k ∈ Gx a) : a * k = k * a := by
-  calc a * k = (k * a * k⁻¹) * k := by rw [conj_fix_of_mem_Gx hk]
+  calc a * k = (k * a * k⁻¹) * k := by rw [sixA_conj_fix hk]
     _ = k * a := by group
 
 private theorem isConj_conj {k a x : G} (h : IsConj a x) :
@@ -22,10 +20,7 @@ private theorem isConj_conj {k a x : G} (h : IsConj a x) :
   obtain ⟨c, rfl⟩ := isConj_iff.mp h
   exact isConj_iff.mpr ⟨k * c * k⁻¹, by group⟩
 
-private theorem orderOf_conj (k x : G) : orderOf (k * x * k⁻¹) = orderOf x := by
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj k) x)
-
-private theorem mul_conj_eq {a c k : G} (hk : k ∈ Gx a) :
+public theorem mul_conj_eq {a c k : G} (hk : k ∈ Gx a) :
     a * (k * c * k⁻¹) = k * (a * c) * k⁻¹ := by
   have hak := mul_comm_of_mem_Gx hk
   calc a * (k * c * k⁻¹) = (a * k) * c * k⁻¹ := by group
@@ -35,7 +30,7 @@ private theorem mul_conj_eq {a c k : G} (hk : k ∈ Gx a) :
 private theorem conj_mem_sBase {a x c k : G} (hk : k ∈ Gx a) (hc : c ∈ sBase a x) :
     k * c * k⁻¹ ∈ sBase a (k * x * k⁻¹) := by
   obtain ⟨hcA, hcx, hca, hcax⟩ := hc
-  have hka := conj_fix_of_mem_Gx hk
+  have hka := sixA_conj_fix hk
   refine ⟨?_, ?_, ?_, ?_⟩
   · simpa [hka] using isConj_conj (k := k) hcA
   · rw [show (k * x * k⁻¹) * (k * c * k⁻¹) = k * (x * c) * k⁻¹ by group]
@@ -55,7 +50,7 @@ private theorem conj_mem_sBase {a x c k : G} (hk : k ∈ Gx a) (hc : c ∈ sBase
 theorem perp_conj_mem_orb2A {a k x : G} (hk : k ∈ Gx a) (hx : x ∈ orb2A a a) :
     k * x * k⁻¹ ∈ orb2A a a := by
   obtain ⟨hxA, hxax⟩ := hx
-  have hka := conj_fix_of_mem_Gx hk
+  have hka := sixA_conj_fix hk
   refine ⟨?_, ?_⟩
   · simpa [hka] using isConj_conj (k := k) hxA
   · rw [mul_conj_eq hk]
@@ -65,7 +60,7 @@ theorem perp_conj_mem_inter {a c k x : G} (hk : k ∈ Gxy a c) (hx : x ∈ orb2A
     k * x * k⁻¹ ∈ orb2A a a ∩ orb2A a c := by
   obtain ⟨hx1, hx2⟩ := hx
   obtain ⟨hk1, hk2⟩ := mem_Gxy.mp hk
-  have hka := conj_fix_of_mem_Gx hk1
+  have hka := sixA_conj_fix hk1
   obtain ⟨hx2A, hx2cx⟩ := hx2
   refine ⟨perp_conj_mem_orb2A hk1 hx1, ?_, ?_⟩
   · simpa [hka] using isConj_conj (k := k) hx2A
@@ -90,7 +85,7 @@ theorem perp_conj_mem_sSet {a z x c k : G} (_h : IsF5Type a z) (hk : k ∈ Gx a)
     rw [mul_conj_eq hk, conj_pow]
     exact IsConj.trans hz (isConj_iff.mpr ⟨k, rfl⟩)
   · obtain ⟨hbase, ho⟩ := hc
-    exact ⟨conj_mem_sBase hk hbase, by rw [mul_conj_eq hk, orderOf_conj, ho]⟩
+    exact ⟨conj_mem_sBase hk hbase, by rw [mul_conj_eq hk, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ho]⟩
   · obtain ⟨hbase, hp⟩ := hc
     exact ⟨conj_mem_sBase hk hbase, by rw [mul_conj_eq hk, conj_pow, hp]⟩
 

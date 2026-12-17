@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithD37Real
 public import CFSG.Quasithin.Background.SmithD37Core
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,11 +17,6 @@ section Two
 
 variable {K : Type} [Field K]
 
-private theorem units_eq_one_of_natCard_two (hK : Nat.card K = 2) (c : Kˣ) : c = 1 := by
-  have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.mp h1).1
-  exact Subsingleton.elim c 1
-
 private theorem statedSL_eq_top_of_natCard_two (hK : Nat.card K = 2) (n : ℕ) :
     StatedSL n K = ⊤ := by
   rw [eq_top_iff]
@@ -28,22 +24,12 @@ private theorem statedSL_eq_top_of_natCard_two (hK : Nat.card K = 2) (n : ℕ) :
   apply Subgroup.subset_closure
   show (A : Matrix (Fin n) (Fin n) K).det = 1
   rw [← Matrix.GeneralLinearGroup.val_det_apply,
-    units_eq_one_of_natCard_two hK (Matrix.GeneralLinearGroup.det A), Units.val_one]
-
-private theorem statedScalars_subgroupOf_eq_bot_of_natCard_two (hK : Nat.card K = 2) (n : ℕ) :
-    (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro g ⟨c, hc⟩
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [show (g : Matrix.GeneralLinearGroup (Fin n) K) = _ from hc.symm,
-    units_eq_one_of_natCard_two hK c, map_one]
-  rfl
+    units_eq_one_of_card_eq_two hK (Matrix.GeneralLinearGroup.det A), Units.val_one]
 
 private noncomputable def statedProjEquivOfNatCardTwo (hK : Nat.card K = 2) (n : ℕ) :
     StatedProj (StatedSL n K) ≃* ↥(StatedSL n K) :=
   (QuotientGroup.quotientMulEquivOfEq
-    (statedScalars_subgroupOf_eq_bot_of_natCard_two hK n)).trans QuotientGroup.quotientBot
+    (RankThree.PartTwo.Sec21.FF79.statedScalars_subgroupOf_card_two hK n)).trans QuotientGroup.quotientBot
 
 private noncomputable def glEquivStatedSLOfNatCardTwo (hK : Nat.card K = 2) (n : ℕ) :
     Matrix.GeneralLinearGroup (Fin n) K ≃* ↥(StatedSL n K) :=
@@ -59,10 +45,6 @@ private theorem isPSL_three_two_of_mulEquiv_statedSL {X : Type} [Group X]
 end Two
 
 section Seven
-
-theorem natCard_of_isPSL_two_seven {X : Type} [Group X] (h : IsPSL 2 7 1 X) :
-    Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_seven h
 
 end Seven
 

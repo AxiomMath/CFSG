@@ -14,6 +14,7 @@ import CFSG.LargeExtraspecial.OrthoF2Inverted
 import CFSG.LargeExtraspecial.AS35QCoLin
 import CFSG.CGT.Timmesfeld75.OddCenter
 import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TSubA
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -218,7 +219,7 @@ theorem finrank_commSpace_eq_four_of_orderOf_eq_five (S : Setting z E F) {f : Hb
       (by norm_num) (by simpa [gf, hf5] using rhoLin_pow_orderOf_eq_one S f)] at hmem
     simpa using hmem
   have h4dvd : 4 ∣ finrank (ZMod 2) (commSpace gf) :=
-    CFSG.EvenSporadicStandard.HNRecog.Fpf.four_dvd_finrank_of_fixedFree
+    EvenSporadicStandard.HNRecog.Fpf.four_dvd_finrank_of_fixedFree_aux
       (gf : V →ₗ[ZMod 2] V) hgf5' (commSpace gf) hU hfix
   have hdimle : finrank (ZMod 2) (commSpace gf) ≤ 6 := by
     have := Submodule.finrank_mono (le_top : commSpace gf ≤ ⊤)

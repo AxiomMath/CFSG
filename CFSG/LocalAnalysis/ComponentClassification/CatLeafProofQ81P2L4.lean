@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2Base
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthNormal
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516CL4Graph
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -13,15 +15,6 @@ open CFSG.ComponentClassification.CatFactsL4U4 InvClassL TBlocks HBlocks Blocks 
 open CFSG.ComponentClassification.GSThmB.Cent516
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem ringAut_eq_one_of_card_three (hK : Nat.card K = 3) (a : K ≃+* K) : a = 1 := by
-  let : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 3 := by rwa [Nat.card_eq_fintype_card] at hK
-  let e : ZMod 3 ≃+* K := ZMod.ringEquivOfPrime K Nat.prime_three hcard
-  have h := Subsingleton.elim (e.trans a) e
-  ext x
-  obtain ⟨y, rfl⟩ := e.surjective x
-  exact DFunLike.congr_fun h y
 
 omit [Finite K] in
 theorem exists_odd_of_frame {A P D : GL (Fin 4) K} {μ : Kˣ}
@@ -212,7 +205,7 @@ theorem exists_odd_L4 (hK : Nat.card K = 3) (α : MulAut (projectiveSL 4 K)) (h�
     ∃ T : Set (projectiveSL 4 K), (∀ t ∈ T, α t = t ∧ Odd (orderOf t)) ∧
       2 ∣ Nat.card (closure T) := by
   obtain ⟨A, σ, ε, hε, hαeq⟩ := (automorphism_generation (K := K) (by norm_num : 3 ≤ 4)).2 α
-  obtain rfl := ringAut_eq_one_of_card_three hK σ
+  obtain rfl := ringEquiv_eq_one hK σ
   rw [map_one, mul_one] at hαeq
   subst hαeq
   rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hε with rfl | rfl

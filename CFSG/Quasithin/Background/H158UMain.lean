@@ -8,6 +8,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.AppendixH.H14.Vocab
 public import CFSG.Quasithin.Background.H158TNF
 public import CFSG.Quasithin.Background.HZ82Base
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -38,7 +39,7 @@ theorem rImg_fix {V : Type*} [CommGroup V] {Γ : Subgroup S24} (ρ : ↥Γ →* 
   refine eq_of_fixV_normalized (K := rImg ρ (pCoreOf 2 M)) (P := rImg ρ M) ?_ hz1 ?_ ?_
   · rintro _ ⟨m, hm, rfl⟩ _ ⟨κ, hκ, rfl⟩
     refine ⟨m * κ * m⁻¹, ?_, by simp [map_mul, map_inv]⟩
-    exact Subgroup.mem_subgroupOf.2 (conj_mem_pCoreOf 2 (Subgroup.mem_subgroupOf.1 hm)
+    exact Subgroup.mem_subgroupOf.2 (LinearAlgebra.RootGroupSL.pCoreOf_conj_mem 2 (Subgroup.mem_subgroupOf.1 hm)
       (Subgroup.mem_subgroupOf.1 hκ))
   · intro k hk
     exact (mem_fixV.1 (hfix ▸ Subgroup.mem_zpowers z)) k hk
@@ -95,7 +96,7 @@ theorem h158_main
   set g : ↥AutPerm := ⟨h, hh⟩ with hg
   set T : Subgroup ↥AutPerm := T₀.subgroupOf AutPerm with hT
   have hTcard : Nat.card ↥T = 2 ^ 10 := by
-    rw [hT, card_sylow_two cfg.sylow, factor_AutPerm]
+    rw [hT, card_sylow_two cfg.sylow, Monster.B.TwoA.Census.factorization_card_AutPerm]
   have hTS : ∀ t ∈ T, g⁻¹ * t * g ∈ stabUT := by
     intro t ht
     obtain ⟨x, hx, hxe⟩ := hhT (t : S24) (Subgroup.mem_subgroupOf.1 ht)
@@ -124,7 +125,7 @@ theorem h158_main
         rwa [hfixz] at this)
   have hb := hb_conj ρ e hcompat g T hTcard hTS hz1 hzT
   have hK := conj_trQ_le_perfectCore hh hTrh
-  refine hle.trans (hb.trans (commV_le_iff.2 fun φ hφ v => mem_commV ?_ v))
+  refine hle.trans (hb.trans (commV_le_iff.2 fun φ hφ v => AGLEmbeddingD2.GN.mem_commV_gen' ?_ v))
   obtain ⟨x, ⟨q, hq, rfl⟩, rfl⟩ := hφ
   exact ⟨g * q * g⁻¹, Subgroup.mem_subgroupOf.2 (hK ⟨(q : S24), Subgroup.mem_subgroupOf.1 hq, rfl⟩),
     rfl⟩

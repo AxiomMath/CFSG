@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,7 +70,7 @@ private lemma cross_ne_zero_aux
     (hnotr : ∀ g ∈ Subgroup.closure ({r, s} : Set (V ≃ₗ[ZMod p] V)), g ≠ 1 →
       ¬ (Module.finrank (ZMod p) (ggLinMove g) = 1 ∧ ggLinMove g ≤ ggLinFix {g}))
     (h0 : fr xs = 0) (hfsxr : fs xr ≠ 0) : False := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   obtain ⟨hxr0, -⟩ := ne_zero_of_apply_eq_two hp2 hfrx
   obtain ⟨hxs0, -⟩ := ne_zero_of_apply_eq_two hp2 hfsx
   have hr_eq : r = Module.reflection hfrx :=
@@ -199,3 +200,11 @@ theorem ggLin_adj_of_not_commute
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public lemma l04fD1_adj_symm {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+    [Module (ZMod p) V] {a b : V ≃ₗ[ZMod p] V} (h : GGLinAdj a b) : GGLinAdj b a :=
+  ⟨h.2, h.1⟩
+
+end CFSG.StandardType

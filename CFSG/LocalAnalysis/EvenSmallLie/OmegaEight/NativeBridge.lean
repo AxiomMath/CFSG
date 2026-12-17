@@ -149,3 +149,17 @@ theorem nonempty_mulEquiv_omegaT {X : Type} [Group X]
     omegaRestrictEquiv.symm⟩
 
 end CFSG.EvenSmallLie.OmegaEight
+
+end
+
+namespace CFSG.EvenSporadicStandard.Co3Std.CentT
+open Subgroup
+open CFSG.Blueprint
+open CFSG.EvenSmallLie.OmegaEight
+
+public theorem o8_card {Q : Type} [Group Q] (hQ : LieModel Q .POmegaPlus 4 2 1) :
+    Nat.card Q = 174182400 := by
+  obtain ⟨e⟩ := nonempty_mulEquiv_omegaT hQ
+  exact (Nat.card_congr e.toEquiv).trans card_omegaT
+
+end CFSG.EvenSporadicStandard.Co3Std.CentT

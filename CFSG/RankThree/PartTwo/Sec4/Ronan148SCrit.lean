@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRows
 public import CFSG.RankThree.PartTwo.Sec4.Item426RestNumerics
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -21,29 +23,23 @@ section Orders
       decide (q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) ∣ M)).map
         (fun q => q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)))
 
-theorem lt_of_cube_le {M B q : ℕ} (hM0 : 0 < M) (hB : M < B ^ 3) (hq : q ^ 3 ∣ M) : q < B := by
-  by_contra hqB
-  have h1 : B ^ 3 ≤ q ^ 3 := Nat.pow_le_pow_left (not_lt.mp hqB) 3
-  have h2 := Nat.le_of_dvd hM0 hq
-  omega
-
 theorem card_mem_typeOrders425 {X : Type} [Group X] [Finite X] (hXq : IsQuasisimple X)
     {M B : ℕ} (hM0 : 0 < M) (hB : M < B ^ 3) (hX : IsType425 X) (hM : Nat.card X ∣ M) :
     Nat.card X ∈ typeOrders425 M B := by
   unfold typeOrders425
   have hcardA : ∀ n : ℕ, 2 ≤ n → Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 :=
-    fun n hn => KFacts.KS14.card_alternatingGroup_fin hn
+    fun n hn => card_altGroup hn
   have hZ3 : Nat.card (Multiplicative (ZMod 3)) = 3 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
   rcases hX with hX | ⟨N, hN, ⟨eN⟩, ⟨eQ⟩⟩ | ⟨N, hN, ⟨eN⟩, ⟨eQ⟩⟩ | ⟨N, hN, ⟨eN⟩, ⟨eQ⟩⟩
-  · have hT : IsSLThreePi (⊤ : Subgroup X) := isSLThreePi_congr Subgroup.topEquiv.symm hX
+  · have hT : IsSLThreePi (⊤ : Subgroup X) := Sec19.SimsC198.iso_isSLThreePi Subgroup.topEquiv.symm hX
     have hTq : IsQuasisimple (⊤ : Subgroup X) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hXq
     obtain ⟨π, p, f, K, _, hK, hq, hq2, ⟨e⟩⟩ := exists_slPi_model hT hTq
     have hc := Sec13.card_slPi_three (π := π) hK
     rw [← Nat.card_congr e.toEquiv, Subgroup.card_top] at hc
     have hq3 : (p ^ f) ^ 3 ∣ M := (Dvd.intro _ (by rw [hc, mul_assoc])).trans hM
-    have hqB := lt_of_cube_le hM0 hB hq3
+    have hqB := CFSG.RankThree.PartTwo.Sec4.RonanK429H.lt_of_pow_three_dvd hM0 hB hq3
     cases π
     ·
       have hmod : p ^ f % 3 = 2 := hq
@@ -88,10 +84,10 @@ theorem twentySeven_dvd_card_of_isType425 {X : Type} [Group X] [Finite X]
     rcases ht with h | h | h <;> rw [h] <;> norm_num
   · simp only [Bool.and_eq_true, decide_eq_true_eq] at hq
     rw [← hqt, ← mul_assoc]
-    exact Item426Rest.twentySeven_dvd_sl hq.1.2
+    exact twentySeven_dvd_sl hq.1.2
   · simp only [Bool.and_eq_true, decide_eq_true_eq] at hq
     rw [← hqt, ← mul_assoc]
-    exact Item426Rest.twentySeven_dvd_su hq.1.2
+    exact twentySeven_dvd_su hq.1.2
 
 end Orders
 
@@ -162,7 +158,7 @@ theorem NoCQ425.of_mulEquiv (e : S ≃* T) (h : NoCQ425 T) : NoCQ425 S := by
   have eK : K ≃* K.map (e : S →* T) := K.equivMapOfInjective _ e.injective
   refine h (e s) (K.map (e : S →* T)) (by rw [MulEquiv.orderOf_eq]; exact hs3) ⟨s, hsK, rfl⟩
     ?_ (CFSG.LocalCores.isQuasisimple_of_mulEquiv eK hKq) (isType425_theta_congr eK hT)
-  rw [← map_centralizer_singleton_equiv e s]
+  rw [← t1428_map_centralizer e s]
   exact Subgroup.map_mono hKs
 
 end Criteria

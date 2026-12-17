@@ -41,12 +41,6 @@ theorem mem_rightPairFlipFiber_mk {M : Subgroup G} {t j : G} (hj : j ∈ involut
     j ∈ rightPairFlipFiber M t (rightCosetMk M j) :=
   ⟨hj, by rw [rightCosetTranslate_mk, one_mul]⟩
 
-theorem pointRoots_eq_of_localDatum {M : Subgroup G} {t : G}
-    (h : InvolutionPointLocalEmbedding M t) (s : G) :
-    pointRoots M t s = involutionPointClass t ∩ (M : Set G) ∩
-      (Subgroup.centralizer ({s} : Set G) : Set G) := by
-  rw [pointRoots, ← LocalCriterionNumerator.original_point_class_intersection_eq_conjugacyWithin h]
-
 variable [Finite G]
 
 theorem minimalLocalFailure_fixed_point_transport {H : Subgroup G} {z : G}

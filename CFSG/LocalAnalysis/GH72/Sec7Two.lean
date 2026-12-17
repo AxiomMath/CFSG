@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec7Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,26 +69,12 @@ theorem le_of_isSylowOf_of_odd_relIndex {Q K₀ M : Subgroup G} (hQ : IsSylowOf 
     rwa [inf_of_le_left hMK₀] at h
   have hv : (Nat.card K₀).factorization 2 = (Nat.card M).factorization 2 := by
     rw [← hK₀, Nat.factorization_mul (by rintro h; rw [h] at hodd; simp at hodd) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (by
         rw [← even_iff_two_dvd, Nat.not_even_iff_odd]; exact hodd), zero_add]
   have hcard : Nat.card Q ≤ Nat.card (Q ⊓ M : Subgroup G) := by
     rw [hQ.card_eq, hQM.card_eq, hv]
   have heq : Q ⊓ M = Q := Subgroup.eq_of_le_of_card_ge inf_le_left hcard
   exact heq ▸ inf_le_right
-
-omit [Finite G] in
-theorem Covers.mono {K J M₀ OM : Subgroup G} (h : Covers K M₀ OM) (hKJ : K ≤ J) :
-    Covers J M₀ OM :=
-  h.trans (sup_le_sup_right (inf_le_inf_right _ hKJ) _)
-
-omit [Finite G] in
-theorem commute_of_mul_self {V : Subgroup G} (hV : ∀ x ∈ V, x * x = 1) {x y : G} (hx : x ∈ V)
-    (hy : y ∈ V) : x * y = y * x := by
-  have hxy := hV _ (mul_mem hx hy)
-  have hx' := inv_eq_of_mul_eq_one_right (hV x hx)
-  have hy' := inv_eq_of_mul_eq_one_right (hV y hy)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y * x := by rw [mul_inv_rev, hx', hy']
 
 end Sec7
 
@@ -134,7 +122,7 @@ theorem normalizer_le_normalizer_of_four {P Q A Ast T' V M₁ M₀ M M₀st Mst 
     refine (centralizer_le hT'P).trans fun c hc => Subgroup.mem_normalizer_fintype fun t ht => ?_
     rw [(mem_centralizer_iff.mp hc t ht).symm, mul_inv_cancel_right]
     exact ht
-  have hcovJ : Covers J M₀st (O Mst) := Covers.mono hcov hKJ
+  have hcovJ : Covers J M₀st (O Mst) := G5a.covers_mono hcov hKJ
   obtain ⟨⟨x, hxT'⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hT'
   have hx1' : x ≠ 1 := fun h => hx1 (Subtype.ext h)
   have hxV : x ∈ V := hT'V hxT'
@@ -142,16 +130,16 @@ theorem normalizer_le_normalizer_of_four {P Q A Ast T' V M₁ M₀ M M₀st Mst 
   have hxJ : x ∈ J := le_normalizer hxT'
   set E := O J with hEdef
   have hEodd : Odd (Nat.card E) := card_O_odd J
-  have hJE : J ≤ normalizer (E : Set G) := CFSG.GH72.le_normalizer_O J
+  have hJE : J ≤ normalizer (E : Set G) := G4c.le_normalizer_O J
   have hEC : E ≤ C x := by
     intro e he
     rw [mem_centralizer_singleton_iff]
-    exact commute_of_odd_of_isPGroup hEodd hT'2 he hxT' (hJE hxJ) (O_le J he)
+    exact commute_of_odd_of_isPGroup hEodd hT'2 he hxT' (hJE hxJ) (G4b.O_le_self J he)
   have hEx : E ≤ O (C x) := by
     have h := h413 J hJ hcovJ x (by rw [hAstP]; exact hxV) hx1' hxJ
     exact (le_inf le_rfl hEC).trans h
   have hVJ : V ≤ J := fun v hv => Subgroup.mem_normalizer_fintype fun t ht => by
-    rw [commute_of_mul_self hV2 hv (hT'V ht), mul_inv_cancel_right]
+    rw [comm_of_sq hV2 hv (hT'V ht), mul_inv_cancel_right]
     exact ht
   have hAstJ : Ast ≤ J := hAsteq ▸ sup_le hVJ (hXqQ.trans (hQP.trans hKJ))
   have hXqJ : A ⊓ Q ≤ J := hXqQ.trans (hQP.trans hKJ)
@@ -204,7 +192,7 @@ theorem normalizer_le_normalizer_of_four {P Q A Ast T' V M₁ M₀ M M₀st Mst 
       refine le_of_normal_of_not_le g hg hgker hcenM₁ hperf inf_le_left ?_ ?_
       · refine (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun m hm => ?_
         exact inf_normalizer_le_normalizer_inf
-          ⟨le_normalizer hm, mem_normalizer_centralizer (hJE (hM₁J hm))⟩
+          ⟨le_normalizer hm, mem_normalizer_centralizer_of_mem (hJE (hM₁J hm))⟩
       · intro hle
         exact not_le_O_of_isPGroup hXq2 hXq1 ((le_inf hXqM₁ hXqE).trans hle)
     exact hU.trans inf_le_right

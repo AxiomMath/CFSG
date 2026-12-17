@@ -46,10 +46,10 @@ theorem i227m_fiCoverK_quotient (hK : FiCoverK K) (Y : Subgroup K) [Y.Normal]
     refine glaPPrimeCore_map_of_surjective Nat.prime_five ψ hsurj ?_
     rw [hψ, QuotientGroup.ker_mk']
     exact CFSG.pPrimeCore_coprime_card.coprime_dvd_right (Subgroup.card_dvd_of_le hY)
-  refine ⟨i227m_openKGroup_of_surjective hK.kgroup ψ hsurj, ?_, ?_, ?_⟩
+  refine ⟨Open.IsKGroup.of_surjective hK.kgroup ψ hsurj, ?_, ?_, ?_⟩
   · have : Group.IsPerfect K := Group.isPerfect_def.2 hK.perfect
     exact (Group.IsPerfect.ofSurjective hsurj).commutator_eq_top
-  · have h1 := i227m_glaPLayer_map Nat.prime_five ψ hcop
+  · have h1 := i145s_layer_map Nat.prime_five ψ hcop
     rw [Subgroup.map_top_of_surjective ψ hsurj, hK.layer] at h1
     rw [h1, Subgroup.map_top_of_surjective ψ hsurj]
   · obtain ⟨e⟩ := hK.fi

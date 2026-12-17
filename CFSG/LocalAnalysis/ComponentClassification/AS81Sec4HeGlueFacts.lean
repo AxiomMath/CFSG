@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeGlueTests
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModelsFactsC
 import all CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModels
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -173,25 +175,16 @@ end Count
 
 section Lists
 
-theorem getD_mem {α : Type*} {L : List α} {k : ℕ} (hk : k < L.length) (d : α) : L.getD k d ∈ L := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem hk
-
 theorem forall_mem_getD {α : Type*} {L : List (List α)} {P : α → Prop}
     (h : ∀ w ∈ L, ∀ l ∈ w, P l) (k : ℕ) : ∀ l ∈ L.getD k [], P l := by
   intro l hl
   by_cases hk : k < L.length
-  · exact h _ (getD_mem hk []) l hl
+  · exact h _ (getD_mem_list hk []) l hl
   · rw [List.getD_eq_default _ _ (not_lt.1 hk)] at hl
     simp at hl
 
 theorem toList_getD {α : Type*} (a : Array α) (k : ℕ) (d : α) : a.toList.getD k d = a.getD k d := by
   simp [List.getD_eq_getElem?_getD, Array.getD_eq_getD_getElem?]
-
-theorem getD_mem_toList {α : Type*} {a : Array α} {k : ℕ} (hk : k < a.size) (d : α) :
-    a.getD k d ∈ a.toList := by
-  rw [← toList_getD]
-  exact getD_mem (by simpa using hk) d
 
 end Lists
 
@@ -237,15 +230,15 @@ theorem valid64_of_mem {a : Array ℕ} (ha : a ∈ heRepE ∨ a ∈ heRepF ∨ a
 
 theorem valid_repE {i k : ℕ} (hi : i < 4) (hk : k < 2) : validA 64 (repE i k) = true := by
   have hl := (heCheckValid_parts hg).2.2.2.2.2.2.1
-  exact valid64_of_mem hg (Or.inl (getD_mem (by omega) _))
+  exact valid64_of_mem hg (Or.inl (getD_mem_list (by omega) _))
 
 theorem valid_repF {i k : ℕ} (hi : i < 4) (hk : k < 2) : validA 64 (repF i k) = true := by
   have hl := (heCheckValid_parts hg).2.2.2.2.2.2.2.1
-  exact valid64_of_mem hg (Or.inr (Or.inl (getD_mem (by omega) _)))
+  exact valid64_of_mem hg (Or.inr (Or.inl (getD_mem_list (by omega) _)))
 
 theorem valid_conjF {j : ℕ} (hj : j < 4) : validA 64 (heConjF.getD j #[]) = true := by
   have hl := (heCheckValid_parts hg).2.2.2.2.2.2.2.2.1
-  exact valid64_of_mem hg (Or.inr (Or.inr (Or.inl (getD_mem (by omega) _))))
+  exact valid64_of_mem hg (Or.inr (Or.inr (Or.inl (getD_mem_list (by omega) _))))
 
 theorem valid_piEArr {k : ℕ} (hk : k < 8) : validA 64 (hePiEArrs.getD k #[]) = true := by
   have hl := (heCheckValid_parts hg).2.2.2.2.2.2.2.2.2.1
@@ -382,7 +375,7 @@ theorem valid_gensC (s : Bool) : ∀ a ∈ heGensC s, validA 32 a = true :=
 
 theorem gC_mem (s : Bool) {k : ℕ} (hk : k < 2) : gC s k ∈ heP12C s := by
   rw [heP12C_eq]
-  exact gen_mem_grpN (getD_mem (by rw [length_heGensC]; exact hk) _)
+  exact gen_mem_grpN (getD_mem_list (by rw [length_heGensC]; exact hk) _)
 
 include hg in
 theorem valid_pairE {i : ℕ} (hi : i < 4) : ∀ a ∈ pairE i, validA 64 a = true := by
@@ -459,14 +452,14 @@ theorem src_rels (s : Bool) : ∀ r ∈ heRelsP, wval (gC s) r = 1 := by
   exact range_rels hg r hr' l hl
 
 theorem src_ord (s : Bool) : gC s 1 ^ 12 = 1 ∧ gC s 1 ^ 6 ≠ 1 ∧ gC s 1 ^ 4 ≠ 1 := by
-  have hv := valid_gensC hm s _ (getD_mem (k := 1) (by rw [length_heGensC]; norm_num) #[])
+  have hv := valid_gensC hm s _ (getD_mem_list (k := 1) (by rw [length_heGensC]; norm_num) #[])
   refine (isOrd12_iff (rep_of_validA hv)).1 ?_
   cases s
   · exact (heCheckSrc_parts hg).2.2.1
   · exact (heCheckSrc_parts hg).2.2.2.1
 
 theorem src_cent (s : Bool) : Nat.card ↥(heP12C s ⊓ centralizer {gC s 1}) = 12 := by
-  have hv := valid_gensC hm s _ (getD_mem (k := 1) (by rw [length_heGensC]; norm_num) #[])
+  have hv := valid_gensC hm s _ (getD_mem_list (k := 1) (by rw [length_heGensC]; norm_num) #[])
   rw [heP12C_eq, card_inf_centralizer_eq_length base32_lt (enum_gensC hm s) hv]
   cases s
   · exact (heCheckSrc_parts hg).2.2.2.2.1
@@ -659,7 +652,7 @@ theorem range_wordsB (s : Bool) (k : ℕ) : ∀ l ∈ (wordsB s).getD k [], l / 
 
 theorem wordsB_getD_mem (s : Bool) {k : ℕ} (hk : k < 4) :
     (wordsB s).getD k [] ∈ heWordsBE ++ heWordsBF :=
-  wordsB_sub s _ (getD_mem (by cases s <;> exact hk) _)
+  wordsB_sub s _ (getD_mem_list (by cases s <;> exact hk) _)
 
 theorem length_pairE (i : ℕ) : (pairE i).length = 2 := rfl
 
@@ -745,7 +738,7 @@ theorem mem_heB0_of_imgC (hF : HexaFacts) {s : Bool} (φ : ↥(heP12C s) →* �
     have hk4 : k < 4 := by rwa [length_heBCGens] at hk
     rw [← List.getD_eq_getElem _ #[] hk]
     have hmemP : permOfArr 32 (heBCGens.getD k #[]) ∈ heP12C s :=
-      BC_le_P_of hm s (gen_mem_grpN (getD_mem hk _))
+      BC_le_P_of hm s (gen_mem_grpN (getD_mem_list hk _))
     refine ⟨⟨_, hmemP⟩, ?_, rfl⟩
     have hwr := range_wordsB hg s k
     have hwB := wordsB_getD_mem s hk4

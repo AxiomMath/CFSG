@@ -1,10 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Lang.D4Three.CharThreeData
-public import CFSG.HardMathSupport.Lang.D4Three.StableSylow
 public import CFSG.Quasithin.H13.NQCatLieCartanG2
 public import CFSG.HardMathSupport.Lang.D4Three.BorelLayers
 public import CFSG.HardMathSupport.Lang.D4Three.DiagSquare
+import CFSG.Mathlib.GroupTheory.Sylow
 
 set_option linter.unusedSectionVars false
 
@@ -20,13 +20,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem permLattice_injective' {τ : Tag} (π : Equiv.Perm (Fin τ.rank)) :
-    Function.Injective (permLattice π : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) := by
-  intro v w h
-  funext i
-  have := congrFun h (π i)
-  simpa [permLattice] using this
-
 @[expose] def d4LayerAct {β : MulAut ↥(adjointGroup Tag.D4 K)} {g : ModGL Tag.D4 K} (hg : BorelScalar g)
     (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K) (ε : ℕ)
     (hβ : ∀ x : ↥(adjointGroup Tag.D4 K),
@@ -35,14 +28,14 @@ theorem permLattice_injective' {τ : Tag} (π : Equiv.Perm (Fin τ.rank)) :
   layerAct_of_borel_monomial hg (d4F K a σ ε) (permLattice (d4Rho ^ ε))
     (exists_d4F_pinnedX a σ ε).choose σ
     (fun γ hγ => isRoot_permLattice_d4Rho_pow hγ ε)
-    (fun γ => height_permLattice _ _) (fun γ γ' _ _ h => permLattice_injective' _ h)
+    (fun γ => ToralSign.height_permLattice _ _) (fun γ γ' _ _ h => ToralSign.permLattice_injective _ h)
     (exists_d4F_pinnedX a σ ε).choose_spec hβ
     (fun k δ => ⟨permLattice (d4Rho ^ (2 * ε)) δ.1,
-      isRoot_permLattice_d4Rho_pow δ.2.1 _, by rw [height_permLattice]; exact δ.2.2⟩)
+      isRoot_permLattice_d4Rho_pow δ.2.1 _, by rw [ToralSign.height_permLattice]; exact δ.2.2⟩)
     (fun k δ => by
       change permLattice (d4Rho ^ ε) (permLattice (d4Rho ^ (2 * ε)) δ.1) = δ.1
-      rw [← permLattice_mul', ← pow_add, show ε + 2 * ε = 3 * ε by ring, pow_mul, d4Rho_pow_three,
-        one_pow, permLattice_one'])
+      rw [← LieType.Chevalley.permLattice_mul, ← pow_add, show ε + 2 * ε = 3 * ε by ring, pow_mul, CFSG.HardMathSupport.Lang.D4Three.d4Rho_pow_three',
+        one_pow, StandardType.GGFinModel.permLattice_one_aux])
 
 theorem d4F_one_apply (a : Fin Tag.D4.rank → Kˣ) (x : ModGL Tag.D4 K) :
     d4F K a (1 : K ≃+* K) 0 x = rootDiagUnit Tag.D4 a * x * (rootDiagUnit Tag.D4 a)⁻¹ := by
@@ -204,7 +197,7 @@ theorem twentySeven_dvd_fixedSubgroup_D4_char3_stable
       · refine monoN_coord_ne_zero_of_fixed (la.r k) (la.f k) σ ?_ hσ
         refine Subtype.ext ?_
         change permLattice (d4Rho ^ (2 * 0)) (goodRoot k) = goodRoot k
-        simp [permLattice_one']
+        simp [StandardType.GGFinModel.permLattice_one_aux]
     · have hε' : (⟨ε, hε3⟩ : Fin 3) ≠ 0 := by
         intro h
         exact hε0 (by simpa using congrArg Fin.val h)
@@ -263,7 +256,7 @@ theorem twentySeven_dvd_fixedSubgroup_D4_char3
     27 ∣ Nat.card ↥(fixedSubgroup α) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, hS⟩ := exists_stable_sylow_of_order_three α hα3
+  obtain ⟨S, hS⟩ := exists_sylow_map_eq_of_pow_three α hα3
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem Tag.D4).length
   obtain ⟨⟨P, hP⟩, -⟩ := exceptional_ordinary_Sylow_opposition Tag.D4 K 3 w₀ hw₀
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq (adjointGroup Tag.D4 K) P S

@@ -4,6 +4,10 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.StarBasic
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Lin
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5KSet
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,30 +19,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.EvenBN.Tits.N
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-omit [Finite Γ] in
-theorem exists_le_fusionIsSylowIn_two {D X : Subgroup Γ} (hD : IsPGroup 2 D) (hDX : D ≤ X) :
-    ∃ T : Subgroup Γ, D ≤ T ∧ fusionIsSylowIn 2 T X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := (hD.comap_subtype (K := X)).exists_le_sylow
-  refine ⟨(P : Subgroup X).map X.subtype,
-    fun u hu => ⟨⟨u, hDX hu⟩, hP (show (⟨u, hDX hu⟩ : X) ∈ D.comap X.subtype from hu), rfl⟩,
-    Subgroup.map_subtype_le _, P.isPGroup.map _, fun Q hQX hQ hPQ => ?_⟩
-  have h1 : Q.subgroupOf X = P := P.maximal_isPGroup.eq_of_ge hQ.comap_subtype
-    (fun x hx => hPQ ⟨x, hx, rfl⟩)
-  refine le_antisymm (fun q hq => ⟨⟨q, hQX hq⟩, ?_, rfl⟩) hPQ
-  rw [← h1]
-  exact hq
-
-omit [Finite Γ] in
-theorem mem_map_mulAutConj_iff {A : Subgroup Γ} {g a : Γ} :
-    a ∈ A.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * a * g ∈ A := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-
-omit [Finite Γ] in
-theorem card_map_mulAutConj (A : Subgroup Γ) (g : Γ) :
-    Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
-  card_map_of_injective (MulAut.conj g).injective
-
 namespace KSet
 
 variable {Hs C U K W0 W : Subgroup Γ} {x y t : Γ} (h : KSet Hs C U K W0 W x y t)
@@ -47,7 +27,7 @@ include h
 
 theorem card_le_of_elemAbelian_le_C {D : Subgroup Γ} (hDC : D ≤ C) (hD : IsElemAbelian 2 D) :
     Nat.card D ≤ 32 ∧ (Nat.card D = 32 → D = U ⊔ zpowers t) := by
-  obtain ⟨T, hDT, hT⟩ := exists_le_fusionIsSylowIn_two hD.isPGroup hDC
+  obtain ⟨T, hDT, hT⟩ := Goldschmidt.TICrit.exists_fusionIsSylowIn hD.isPGroup hDC
   have hA := h.A1 T hT
   have hU0 : U ⊔ zpowers t ∈ maxElemAbelian2 T := hA ▸ Set.mem_singleton _
   have hle : ∀ D' : Subgroup Γ, D' ≤ T → IsElemAbelian 2 D' → Nat.card D' ≤ 32 := fun D' hD'T hD' =>
@@ -62,7 +42,7 @@ theorem card_le_of_elemAbelian_le_centralizer_conj {g : Γ} (hg : g ∈ Hs) {X :
     Nat.card X ≤ 32 ∧ (Nat.card X = 32 → X = (U ⊔ zpowers t).map (MulAut.conj g).toMonoidHom) := by
   have hDC : X.map (MulAut.conj g⁻¹).toMonoidHom ≤ C := by
     intro b hb
-    rw [mem_map_mulAutConj_iff, inv_inv] at hb
+    rw [mem_conj_map, inv_inv] at hb
     obtain ⟨hbc, hbH⟩ := Subgroup.mem_inf.1 (hX hb)
     rw [mem_centralizer_singleton_iff] at hbc
     rw [h.C_cent]
@@ -78,7 +58,7 @@ theorem card_le_of_elemAbelian_le_centralizer_conj {g : Γ} (hg : g ∈ Hs) {X :
   refine ⟨h1, fun h32 => ?_⟩
   have hDU := h2 h32
   ext a
-  rw [mem_map_mulAutConj_iff, ← hDU, mem_map_mulAutConj_iff, inv_inv,
+  rw [mem_conj_map, ← hDU, mem_conj_map, inv_inv,
     show g * (g⁻¹ * a * g) * g⁻¹ = a by group]
 
 theorem six20 (hmax : maxElemAbelian2 K = {W}) {g : Γ} (hg : g ∈ Hs)
@@ -137,7 +117,7 @@ theorem six20 (hmax : maxElemAbelian2 K = {W}) {g : Γ} (hg : g ∈ Hs)
   have hZab : IsElemAbelian 2 Z := h.W_ab.mono inf_le_left
   have hsZ : ∀ a ∈ Z, ∀ b ∈ zpowers s, a * b = b * a := by
     intro a ha b hb
-    rcases mem_zpowers_sq_one hss hb with rfl | rfl
+    rcases mem_zpowers_involution hss hb with rfl | rfl
     · rw [mul_one, one_mul]
     · exact mem_centralizer_singleton_iff.1 ha.2
   have hnZ : zpowers s ≤ normalizer (Z : Set Γ) :=
@@ -146,7 +126,7 @@ theorem six20 (hmax : maxElemAbelian2 K = {W}) {g : Γ} (hg : g ∈ Hs)
   have hdisj : Disjoint Z (zpowers s) := by
     rw [disjoint_iff, eq_bot_iff]
     rintro a ⟨haZ, has⟩
-    rcases mem_zpowers_sq_one hss has with rfl | rfl
+    rcases mem_zpowers_involution hss has with rfl | rfl
     · exact one_mem _
     · exact absurd haZ.1 hsW
   have hsord : orderOf s = 2 := by
@@ -156,7 +136,7 @@ theorem six20 (hmax : maxElemAbelian2 K = {W}) {g : Γ} (hg : g ∈ Hs)
   have hEcard : Nat.card E = Nat.card Z * 2 := by
     rw [hEdef, CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer Z (zpowers s) hnZ hdisj,
       Nat.card_zpowers, hsord]
-  have hEab : IsElemAbelian 2 E := hZab.sup_of_commute (isElemAbelian_zpowers hs2) hsZ
+  have hEab : IsElemAbelian 2 E := hZab.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hs2) hsZ
   have hEle : E ≤ centralizer ({s} : Set Γ) ⊓ Hs := by
     refine sup_le (le_inf inf_le_right (inf_le_left.trans h.W_le_Hs)) ?_
     rw [zpowers_le]
@@ -171,9 +151,9 @@ theorem six20 (hmax : maxElemAbelian2 K = {W}) {g : Γ} (hg : g ∈ Hs)
     obtain ⟨z, hz, b, hb, rfl⟩ := Set.mem_mul.1 he'
     have hz' : z ∈ Z := hz
     have hwz : w * z * w⁻¹ = z := by rw [hWc w hw z (Subgroup.mem_inf.1 hz').1]; group
-    obtain hb1 | hb1 := mem_zpowers_sq_one hss hb
+    obtain hb1 | hb1 := mem_zpowers_involution hss hb
     · rw [hb1, mul_one, hwz]
-      exact mem_sup_left hz'
+      exact Subgroup.mem_sup_left hz'
     · rw [hb1]
       have hv : s * w * s ∈ W := by
         have h1 := (mem_normalizer_iff.1 hs w).1 hw
@@ -190,17 +170,17 @@ theorem six20 (hmax : maxElemAbelian2 K = {W}) {g : Γ} (hg : g ∈ Hs)
           _ = z * (w * s * w) * (s * s) := by rw [hss, mul_one]
           _ = z * (w * (s * w * s)) * s := by group
       rw [e']
-      exact mul_mem (mem_sup_left (mul_mem hz' (Subgroup.mem_inf.2 ⟨mul_mem hw hv, hcs⟩)))
-        (mem_sup_right (mem_zpowers s))
+      exact mul_mem (Subgroup.mem_sup_left (mul_mem hz' (Subgroup.mem_inf.2 ⟨mul_mem hw hv, hcs⟩)))
+        (Subgroup.mem_sup_right (mem_zpowers s))
   have hWE : ∀ w ∈ W, w ∈ normalizer (E : Set Γ) := fun w hw => mem_normalizer_iff.2 fun e =>
     ⟨hmap w hw e, fun he => by
       have := hmap w⁻¹ (Subgroup.inv_mem _ hw) _ he
       rwa [show w⁻¹ * (w * e * w⁻¹) * w⁻¹⁻¹ = e by group] at this⟩
   have hU0 : ∀ a, a ∈ U ⊔ zpowers t ↔ g * a * g⁻¹ ∈ E := fun a => by
-    rw [hEeq, mem_map_mulAutConj_iff, show g⁻¹ * (g * a * g⁻¹) * g = a by group]
+    rw [hEeq, mem_conj_map, show g⁻¹ * (g * a * g⁻¹) * g = a by group]
   have hWK : W.map (MulAut.conj g⁻¹).toMonoidHom ≤ K := by
     intro b hb
-    rw [mem_map_mulAutConj_iff, inv_inv] at hb
+    rw [mem_conj_map, inv_inv] at hb
     have hb' : b = g⁻¹ * (g * b * g⁻¹) * g := by group
     rw [h.K_def]
     refine ⟨mem_normalizer_iff.2 fun a => ?_, ?_⟩

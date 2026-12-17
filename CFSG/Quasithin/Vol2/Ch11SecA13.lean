@@ -21,9 +21,4 @@ theorem pCoreOf_normalizer_ne_bot_vi (h : Hyp11 G T L I n) {i : ℕ} (hi : 1 ≤
   rw [hb] at hle
   exact IsVi.ne_bot h hU hi (le_bot_iff.mp hle)
 
-omit [Finite G] in
-theorem autOn_perfect {K V : Subgroup G} (hKV : K ≤ Subgroup.normalizer (V : Set G))
-    (hKK : ⁅K, K⁆ = K) : ⁅autOn K V, autOn K V⁆ = autOn K V :=
-  CFSG.Quasithin.AutOn.autOn_perfect hKV hKK
-
 end CFSG.Quasithin.Vol2.Ch11.SecA

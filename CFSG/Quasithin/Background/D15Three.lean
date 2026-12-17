@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.D15Twelve
 public import CFSG.Quasithin.Background.D15Chief
 public import CFSG.Quasithin.Vol2.Ch3Sec1D12
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -40,10 +44,10 @@ theorem qInt_le_two_of {A H V : Subgroup G} (hV : IsElemAbelian 2 V) (hAH : A �
       ((Subgroup.centralizer (V : Set G)).relIndex A) ^ 2) :
     qInt H V hV ≤ 2 := by
   let _ := commGroupOfElemAbelian hV
-  have hne : autOn A V ≠ ⊥ := autOn_ne_bot_of_not_le_centralizer hAN hnc
+  have hne : autOn A V ≠ ⊥ := AutOn.autOn_ne_bot_of_not_le_centralizer hAN hnc
   have hel : IsElemAbelian2 (autOn A V) := isElemAbelian2_autOn hV hA hAN
   have hcard : Nat.card (autOn A V) = (Subgroup.centralizer (V : Set G)).relIndex A := by
-    rw [card_autOn_eq_relIndex hAN, Subgroup.inf_relIndex_left]
+    rw [AutOn.card_autOn_eq_relIndex hAN, Subgroup.inf_relIndex_left]
   have hfix : Nat.card (fixV (autOn A V)) =
       Nat.card (V ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) := card_fixV_autOn_eq hV hAN
   have hindex : (fixV (autOn A V)).index = (Subgroup.centralizer (A : Set G)).relIndex V := by
@@ -161,7 +165,7 @@ theorem sq_relIndex_le {V H B : Subgroup G}
     by_cases hEU : E ≤ Subgroup.centralizer (U : Set G)
     · refine ⟨?_, fun h => absurd hEU h⟩
       rw [Subgroup.relIndex_eq_one.mpr hEU, one_pow]
-      exact Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero _ _)
+      exact Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero_of_finite' _ _)
     obtain ⟨h, hh, hEW⟩ : ∃ h ∈ H, ¬ E ≤ Subgroup.centralizer (cjSub h V : Set G) := by
       by_contra hall
       push Not at hall
@@ -195,9 +199,9 @@ theorem sq_relIndex_le {V H B : Subgroup G}
       le_inf (Subgroup.le_centralizer_iff.mp inf_le_left) hWU
     have i3 : (Subgroup.centralizer (E : Set G)).relIndex W ≤
         (Subgroup.centralizer (E : Set G)).relIndex (Subgroup.centralizer (E' : Set G) ⊓ U) :=
-      Subgroup.relIndex_le_of_le_right hWE' (relIndex_ne_zero _ _)
+      Subgroup.relIndex_le_of_le_right hWE' (relIndex_ne_zero_of_finite' _ _)
     have hpos : 0 < (Subgroup.centralizer (E' : Set G)).relIndex U :=
-      Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+      Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     have hstrict : ((Subgroup.centralizer (U : Set G)).relIndex E) ^ 2 <
         (Subgroup.centralizer (E : Set G)).relIndex U := by
       rw [e1, e2, mul_pow, mul_comm ((Subgroup.centralizer (E : Set G)).relIndex _)]
@@ -219,9 +223,9 @@ theorem exists_quadratic_offender {U A₀ : Subgroup G} (hU : IsElemAbelian 2 U)
     Subgroup.normalizerMonoidHom_apply_apply_coe U (Subgroup.inclusion le_rfl g) v
   set X : Subgroup (MulAut U) := autOn A₀ U with hX
   have hX2 : IsA2 X X :=
-    ⟨le_rfl, autOn_ne_bot_of_not_le_centralizer hA₀N hnc, isElemAbelian2_autOn hU hA₀ hA₀N⟩
+    ⟨le_rfl, AutOn.autOn_ne_bot_of_not_le_centralizer hA₀N hnc, isElemAbelian2_autOn hU hA₀ hA₀N⟩
   have h0 : Nat.card U + 0 ≤ Nat.card X * Nat.card (fixV X) := by
-    rw [add_zero, hX, card_autOn_eq_relIndex hA₀N, card_fixV_autOn_eq hU hA₀N]
+    rw [add_zero, hX, AutOn.card_autOn_eq_relIndex hA₀N, card_fixV_autOn_eq hU hA₀N]
     exact hoff
   obtain ⟨B₁, -, hB₁, -⟩ := B1.exists_offender_below hX2 0 h0
   obtain ⟨B, hB, hmin⟩ := Set.exists_min_image {B : Subgroup (MulAut U) | IsFFStarOffender X B}
@@ -255,7 +259,7 @@ theorem exists_quadratic_offender {U A₀ : Subgroup G} (hU : IsElemAbelian 2 U)
     apply hB1
     rw [← hAB, eq_bot_iff]
     rintro _ ⟨n, hn, rfl⟩
-    exact Subgroup.mem_bot.mpr ((EmptyFaithfulMultiple.conjAct_eq_one_iff n).mpr (hle hn))
+    exact Subgroup.mem_bot.mpr ((AutOn.conjAct_eq_one_iff n).mpr (hle hn))
   ·
     have key : ∀ u ∈ U, ∀ a ∈ A, ⁅u, a⁆ ∈ U ⊓ Subgroup.centralizer (A : Set G) := by
       intro u hu a ha
@@ -284,7 +288,7 @@ theorem exists_quadratic_offender {U A₀ : Subgroup G} (hU : IsElemAbelian 2 U)
     refine le_bot_iff.mp ((Subgroup.commutator_mono hle le_rfl).trans (le_of_eq ?_))
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact inf_le_right
-  · rw [← hAB, card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hU hAN] at hBcard
+  · rw [← hAB, AutOn.card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hU hAN] at hBcard
     exact hBcard
 
 theorem inf_centralizer_le_pCoreOf {G₂ T M₂ U A : Subgroup G} (hmp : MinParabolic G₂ T M₂)
@@ -297,7 +301,7 @@ theorem inf_centralizer_le_pCoreOf {G₂ T M₂ U A : Subgroup G} (hmp : MinPara
   have hK : ¬ twoResidual G₂ ≤ G₂ ⊓ Subgroup.centralizer (U : Set G) := by
     intro hle
     apply hUP
-    rw [← F6.twoResidual_eq_oTwoUpper, Subgroup.commutator_comm,
+    rw [← H13.twoResidual_eq_oTwoUpper_bridge, Subgroup.commutator_comm,
       Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact hle.trans inf_le_right
   have hker := hmp.le_kerIn_of_not_twoResidual_le inf_le_left hCn hK
@@ -323,7 +327,7 @@ theorem centralizerMod_le_pCoreOf {G₂ T M₂ U L N A : Subgroup G} (hmp : MinP
     rw [e]
     exact h1
   have hCn : G₂ ≤ Subgroup.normalizer (C : Set G) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem (hconj g hg) fun c hc => by
+    r5e_mem_normalizer_of_conj (hconj g hg) fun c hc => by
       simpa using hconj g⁻¹ (G₂.inv_mem hg) c hc
   have hK : ¬ twoResidual G₂ ≤ C := by
     intro hle
@@ -332,7 +336,7 @@ theorem centralizerMod_le_pCoreOf {G₂ T M₂ U L N A : Subgroup G} (hmp : MinP
       hstep ?_
     rw [Subgroup.commutator_le]
     intro n hn p hp
-    have hpC : p ∈ C := hle ((F6.twoResidual_eq_oTwoUpper G₂).symm ▸ hp)
+    have hpC : p ∈ C := hle ((H13.twoResidual_eq_oTwoUpper_bridge G₂).symm ▸ hp)
     have h1 := L.inv_mem (hpC.2.2 n hn)
     rwa [show (p * n * p⁻¹ * n⁻¹)⁻¹ = ⁅n, p⁆ by rw [commutatorElement_def]; group] at h1
   have hker := hmp.le_kerIn_of_not_twoResidual_le (centralizerMod_le_left L G₂ N) hCn hK
@@ -363,7 +367,7 @@ theorem qInt_le_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.
   set U := conjClosure V G₂ with hUdef
   have hTG₁ : T ≤ G₁ := h.sylow₁.1
   have hTG₂ : T ≤ G₂ := h.sylow₂.1
-  have hR₂T : R₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂
+  have hR₂T : R₂ ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₂
   have hG₂R₂ : G₂ ≤ Subgroup.normalizer (R₂ : Set G) := le_normalizer_pCoreOf 2 G₂
   have hUR₂ : U ≤ R₂ := conjClosure_le fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hG₂R₂ hg) v).mp (hVR₂ hv)
@@ -385,7 +389,7 @@ theorem qInt_le_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.
   obtain ⟨A, hAA₀, hAU, hAquad, hAoff⟩ := exists_quadratic_offender hUe hA₀N hA₀.2.1 hA₀U
     (card_le_relIndex_mul_card hUe hUT hA₀)
   have hAT : A ≤ T := hAA₀.trans hA₀.1
-  have hAe : IsElemAbelian 2 A := isElemAbelian_mono hAA₀ hA₀.2.1
+  have hAe : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAA₀ hA₀.2.1
   by_contra hq
   have hq2 := fun E hE hEe hquad hnc =>
     sq_relIndex_lt_of_not_qInt_le_two hV h.reduced.2.1 hq (E := E) hE hEe hquad hnc
@@ -393,9 +397,9 @@ theorem qInt_le_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.
   have hBA : B ≤ A := inf_le_right
   have hCAU : A ⊓ Subgroup.centralizer (U : Set G) ≤ R₂ :=
     inf_centralizer_le_pCoreOf hmp hG₂U hUP hAT
-  have ha0 : 0 < R₂.relIndex A := Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+  have ha0 : 0 < R₂.relIndex A := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have hb0 : 0 < (Subgroup.centralizer (U : Set G)).relIndex B :=
-    Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+    Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have hab : (Subgroup.centralizer (U : Set G)).relIndex A =
       (Subgroup.centralizer (U : Set G)).relIndex B * R₂.relIndex A := by
     have := Subgroup.relIndex_inf_mul_relIndex (Subgroup.centralizer (U : Set G)) R₂ A
@@ -431,7 +435,7 @@ theorem qInt_le_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.
       rw [hAquad] at this
       exact this.trans bot_le
     refine (Subgroup.relIndex_le_of_le_left
-      (centralizerMod_le_pCoreOf hmp hUT hstep hnc hAT) (relIndex_ne_zero _ _)).trans ?_
+      (centralizerMod_le_pCoreOf hmp hUT hstep hnc hAT) (relIndex_ne_zero_of_finite' _ _)).trans ?_
     exact hD125 L' N' hstep hnc A hAT hAe hquadN
   have hQ : ∀ k ∈ G₂, ∀ E : Subgroup G, E ≤ B →
       ¬ E ≤ Subgroup.centralizer (cjSub k V : Set G) →
@@ -445,12 +449,12 @@ theorem qInt_le_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.
       rw [hAquad] at this
       exact le_bot_iff.mp this
     exact relIndex_conj_lt hq2 (hR₂T.trans hTG₁) (hG₂R₂ hk) (hEB.trans inf_le_left)
-      (isElemAbelian_mono hEA hAe) hquad hnc
+      (Fan86.Sigma3.elem_mono hEA hAe) hquad hnc
   obtain ⟨hiii, hiii'⟩ := sq_relIndex_le hQ B le_rfl
   have hiv : (Subgroup.centralizer (B : Set G)).relIndex U ≤
       (Subgroup.centralizer (A : Set G)).relIndex U :=
     Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le fun x hx => hBA hx)
-      (relIndex_ne_zero _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   obtain ⟨heq, hvb⟩ := eq_of_le_mul ha0 hb0 hi hii hiii hiv
   by_cases hBU : B ≤ Subgroup.centralizer (U : Set G)
   · have hb1 : (Subgroup.centralizer (U : Set G)).relIndex B = 1 :=

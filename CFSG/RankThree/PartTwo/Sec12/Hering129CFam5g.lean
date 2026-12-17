@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129CFam5d
 import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowM12
 import CFSG.RankThree.PartTwo.Sec4.Ronan148SNoCQ
 import CFSG.RankThree.PartTwo.Sec12.Hering129CRed1
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -53,46 +57,32 @@ end Lift
 
 section A6
 
-theorem factorization_three_360 : (360 : ℕ).factorization 3 = 2 := by
-  rw [show (360 : ℕ) = 3 ^ 2 * 40 by norm_num,
-    Nat.factorization_mul (show (3 : ℕ) ^ 2 ≠ 0 by norm_num) (show (40 : ℕ) ≠ 0 by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 40 by norm_num), add_zero]
-
-theorem mem_map_conj_iff {G : Type*} [Group G] (A : Subgroup G) (x h : G) :
-    h ∈ A.map (MulAut.conj x).toMonoidHom ↔ x⁻¹ * h * x ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ha
-  · intro hh
-    exact ⟨x⁻¹ * h * x, hh, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem a6_sylow_normalized (Q' : Sylow 3 (alternatingGroup (Fin 6))) :
     ∃ y : alternatingGroup (Fin 6), y ∈ Subgroup.normalizer
       ((Q' : Subgroup (alternatingGroup (Fin 6))) : Set (alternatingGroup (Fin 6))) ∧
       y * y ∉ (Q' : Subgroup (alternatingGroup (Fin 6))) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcard : Nat.card A6Q0 = 3 ^ (Nat.card (alternatingGroup (Fin 6))).factorization 3 := by
-    rw [card_A6Q0, card_alternatingGroup6, factorization_three_360]
+    rw [card_A6Q0, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, factorization_three_360]
     norm_num
   obtain ⟨x, hx⟩ := Sec4.Item434AltPerm.exists_le_map_conj_of_card hcard Q'.isPGroup
   have hcard' : Nat.card ↥(A6Q0.map (MulAut.conj x).toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj x).injective, card_A6Q0]
   have hQ'card : Nat.card (Q' : Subgroup (alternatingGroup (Fin 6))) = 9 := by
-    rw [Sylow.card_eq_multiplicity, card_alternatingGroup6, factorization_three_360]
+    rw [Sylow.card_eq_multiplicity, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, factorization_three_360]
     norm_num
   have heq : (Q' : Subgroup (alternatingGroup (Fin 6))) = A6Q0.map (MulAut.conj x).toMonoidHom :=
     Subgroup.eq_of_le_of_card_ge hx (by omega)
   refine ⟨x * m12y0A * x⁻¹, ?_, ?_⟩
   · rw [Subgroup.mem_normalizer_iff]
     intro z
-    rw [heq, mem_map_conj_iff, mem_map_conj_iff]
+    rw [heq, ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
     have h1 := A6Q0_conj (x⁻¹ * z * x)
     have h2 : x⁻¹ * (x * m12y0A * x⁻¹ * z * (x * m12y0A * x⁻¹)⁻¹) * x =
         m12y0A * (x⁻¹ * z * x) * m12y0A⁻¹ := by group
     rw [h2]
     exact h1
-  · rw [heq, mem_map_conj_iff]
+  · rw [heq, ffTorus_mem_map_conj_iff]
     have h3 : x⁻¹ * (x * m12y0A * x⁻¹ * (x * m12y0A * x⁻¹)) * x = m12y0A * m12y0A := by group
     rw [h3, mem_A6Q0_iff]
     exact m12y0_sq_not_mem
@@ -133,7 +123,7 @@ theorem PPair.false_M12 {S Lb : Type} [Group S] [Finite S] [Group Lb] {s : S}
   have hkerf : Nat.card f.ker = 3 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv, hL1080,
-      card_alternatingGroup6] at h1
+      CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
     omega
   set sJ : J := ⟨s, h.s_mem⟩ with hsJ
   have hsc : ∀ x : J, x * sJ = sJ * x := fun x =>
@@ -144,7 +134,7 @@ theorem PPair.false_M12 {S Lb : Type} [Group S] [Finite S] [Group Lb] {s : S}
       intro z
       obtain ⟨x, rfl⟩ := hF z
       rw [← map_mul, ← map_mul, hsc x]
-    rw [center_alternatingGroup_eq_bot (by norm_num : 4 ≤ 6)] at hz
+    rw [center_alt_bot (by norm_num : 4 ≤ 6)] at hz
     exact Subgroup.mem_bot.mp hz
   have hsJ3 : sJ ^ 3 = 1 := by
     apply Subtype.ext

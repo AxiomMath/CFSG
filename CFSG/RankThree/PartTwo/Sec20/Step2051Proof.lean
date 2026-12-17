@@ -26,7 +26,7 @@ theorem card_le_two_mul_of_not_four_dvd {T S Y M : Subgroup G}
   have hY0 : Nat.card Y ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card M).factorization 2 =
       (Y.relIndex M).factorization 2 + (Nat.card Y).factorization 2 := by
-    rw [← hYM', Nat.factorization_mul hidx0 hY0, Finsupp.add_apply]
+    rw [← hYM', Nat.factorization_mul hidx0 hY0, add_apply]
   have hle : (Y.relIndex M).factorization 2 ≤ 1 := by
     by_contra h
     push Not at h
@@ -43,7 +43,7 @@ theorem card_le_two_mul_of_not_four_dvd {T S Y M : Subgroup G}
 theorem card_le_of_isSylowOf_top {R T : Subgroup G} (hR : IsPGroup 2 R)
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤) : Nat.card R ≤ Nat.card T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨T', hT', hRT'⟩ := exists_isSylowOf_le hR (le_top : R ≤ ⊤)
+  obtain ⟨T', hT', hRT'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hR (le_top : R ≤ ⊤)
   calc Nat.card R ≤ Nat.card T' := Subgroup.card_le_of_le hRT'
     _ = Nat.card T := by rw [hT'.card_eq, hT.card_eq]
 
@@ -65,7 +65,7 @@ theorem step2051_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     · exact hidx h
     · exact hidx'
   obtain ⟨S, hS⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (M ⊓ N)
-  obtain ⟨R, hR, hSR⟩ := exists_isSylowOf_le hS.isPGroup (hS.le.trans inf_le_right)
+  obtain ⟨R, hR, hSR⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hS.isPGroup (hS.le.trans inf_le_right)
   have heq : R ⊓ M = S :=
     hS.eq_of_le (le_inf hSR (hS.le.trans inf_le_left))
       (le_inf inf_le_right (inf_le_left.trans hR.le))

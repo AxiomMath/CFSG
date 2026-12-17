@@ -13,14 +13,6 @@ namespace CFSG.Quasithin.E6
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial
 
-theorem ringEquiv_pow_eq_one {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
-    (σ : K ≃+* K) : σ ^ n = 1 := by
-  have hcard : Nat.card (K ≃+* K) = n :=
-    (finite_field_automorphism_fixed_field_cardinality Nat.prime_two hn hK).choose_spec.2.2.2.1
-  have : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by rw [hcard]; omega)
-  have h := pow_card_eq_one' (G := K ≃+* K) (x := σ)
-  rwa [hcard] at h
-
 section Linear
 
 open LinearFlag
@@ -41,17 +33,6 @@ theorem sq_mem_semilinearAutGroup (α : MulAut (projectiveSL 3 K)) :
     exact Subgroup.mem_top _
   · rw [sq]
     exact Subgroup.mul_self_mem_of_index_two h2 α
-
-omit [Finite K] in
-theorem exists_pow_conjAut_mul_fieldAut (B : GL (Fin 3) K) (τ : K ≃+* K) (k : ℕ) :
-    ∃ C : GL (Fin 3) K, (conjAut 3 K B * fieldAut 3 K τ) ^ k =
-      conjAut 3 K C * fieldAut 3 K (τ ^ k) := by
-  induction k with
-  | zero => exact ⟨1, by rw [pow_zero, pow_zero, map_one, map_one, one_mul]⟩
-  | succ k ih =>
-    obtain ⟨C, hC⟩ := ih
-    refine ⟨C * GeneralLinearGroup.map ((τ ^ k : K ≃+* K) : K →+* K) B, ?_⟩
-    rw [pow_succ, hC, conjAut_mul_fieldAut_mul, pow_succ]
 
 omit [Finite K] in
 theorem conjAut_pow_three_mem_inner (C : GL (Fin 3) K) :
@@ -77,8 +58,8 @@ theorem pow_six_mul_mem_inner_projectiveSL {n : ℕ} (hn : 1 ≤ n) (hK : Nat.ca
     (α : MulAut (projectiveSL 3 K)) :
     α ^ (6 * n) ∈ (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range := by
   obtain ⟨B, τ, hB⟩ := mem_semilinearAutGroup_iff.mp (sq_mem_semilinearAutGroup α)
-  obtain ⟨C, hC⟩ := exists_pow_conjAut_mul_fieldAut B τ n
-  rw [ringEquiv_pow_eq_one hn hK τ, map_one, mul_one] at hC
+  obtain ⟨C, hC⟩ := CGT.PushingUpLit.SolKNA.R4.TwinSocF4.L3.pow_conj_field B τ n
+  rw [H13.F431.L3.P3.autField_pow_eq_one hn hK τ, map_one, mul_one] at hC
   have e : α ^ (6 * n) = ((α ^ 2) ^ n) ^ 3 := by
     rw [← pow_mul, ← pow_mul]
     ring_nf
@@ -89,8 +70,8 @@ theorem mem_linearAutGroup_of_card_four (hK : Nat.card K = 2 ^ 2)
     {α : MulAut (projectiveSL 3 K)} {a : ℕ} (hα : α ^ 3 ^ a = 1) :
     α ∈ linearAutGroup 3 K := by
   obtain ⟨B, τ, hB⟩ := mem_semilinearAutGroup_iff.mp (sq_mem_semilinearAutGroup α)
-  obtain ⟨C, hC⟩ := exists_pow_conjAut_mul_fieldAut B τ 2
-  rw [ringEquiv_pow_eq_one (by norm_num) hK τ, map_one, mul_one] at hC
+  obtain ⟨C, hC⟩ := CGT.PushingUpLit.SolKNA.R4.TwinSocF4.L3.pow_conj_field B τ 2
+  rw [H13.F431.L3.P3.autField_pow_eq_one (by norm_num) hK τ, map_one, mul_one] at hC
   have h4 : α ^ 4 ∈ linearAutGroup 3 K := by
     rw [show α ^ 4 = (α ^ 2) ^ 2 by rw [← pow_mul], hB, hC]
     exact conjAut_mem_linearAutGroup C
@@ -161,7 +142,7 @@ theorem pow_two_mul_mem_inner_sp4 {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 
       exact Subgroup.mul_self_mem_of_index_two h2 α
   obtain ⟨B, τ, hB⟩ := mem_spSemilinearAutGroup_iff.mp hα2
   obtain ⟨C, hC⟩ := exists_pow_spConjAut_mul_fieldAut B τ n
-  rw [ringEquiv_pow_eq_one hn hF τ, map_one, mul_one] at hC
+  rw [H13.F431.L3.P3.autField_pow_eq_one hn hF τ, map_one, mul_one] at hC
   rw [pow_mul, hB, hC]
   exact conjAut_mem_inner_of_charTwo C
 

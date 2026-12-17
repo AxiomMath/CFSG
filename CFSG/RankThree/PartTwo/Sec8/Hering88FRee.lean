@@ -53,7 +53,7 @@ theorem false_of_isGammaTypeRee
   have hIY : sec8I L a ≤ Y := le_sup_left.trans hIJ
   have hIL : sec8I L a ≤ L := by
     rw [hIdef]
-    exact (Item87Proof.residual_le _).trans inf_le_left
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   obtain ⟨k₀, hk₀, hkp, ⟨e₀⟩⟩ := hRee
   have hRT : CFSG.Blueprint.ReeTitsModel (L ⧸ aschbacherSolvableCore 3 L) .twistedF4 2
       (2 * k₀ + 1) :=
@@ -67,7 +67,7 @@ theorem false_of_isGammaTypeRee
   have hperfF : Group.IsPerfect (ReeTag.F4.reeGamma k' b') :=
     ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb1 hk'⟩
   have hsimpF : IsSimpleGroup (ReeTag.F4.reeGamma k' b') :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb1 hk'
+    StandardType.gff_isSimpleGroup_reeGamma hb1 hk'
   have hCperf : Group.IsPerfect ↥C :=
     Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
   have hCsimple : IsSimpleGroup ↥C := φ.isSimpleGroup

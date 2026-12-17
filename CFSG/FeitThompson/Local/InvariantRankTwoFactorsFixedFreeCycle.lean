@@ -8,6 +8,12 @@ import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
 import CFSG.FeitThompson.Foundations.LiftHallByNormalComplement
 import CFSG.FeitThompson.Foundations.FullExponentCyclicLiftLayer
 import CFSG.FeitThompson.Foundations.CoprimeSubgroupInConjugateComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 open Pointwise
 
@@ -36,25 +42,6 @@ theorem sup_eq_of_coe_mul_eq {S S₀ S₁ : Subgroup G}
   have h : x ∈ (S₀ : Set G) * (S₁ : Set G) := by rw [hprod]; exact hx
   obtain ⟨a, ha, b, hb, rfl⟩ := h
   exact Subgroup.mul_mem_sup ha hb
-
-theorem le_normalizer_of_normal_subgroupOf {Z K : Subgroup G} (hZK : Z ≤ K)
-    (hn : (Z.subgroupOf K).Normal) : K ≤ normalizer (Z : Set G) :=
-  Subgroup.le_normalizer_iff.2 fun k hk z hz =>
-    (Subgroup.normal_subgroupOf_iff hZK).1 hn z k hz hk
-
-theorem normal_subgroupOf_of_le_normalizer {Z K : Subgroup G} (hZK : Z ≤ K)
-    (h : K ≤ normalizer (Z : Set G)) : (Z.subgroupOf K).Normal :=
-  (Subgroup.normal_subgroupOf_iff hZK).2 fun z k hz hk =>
-    Subgroup.le_normalizer_iff.1 h k hk z hz
-
-theorem subgroupOf_ne_bot {S T : Subgroup G} (hTS : T ≤ S) (hT : T ≠ ⊥) : T.subgroupOf S ≠ ⊥ := by
-  intro h
-  rw [← Subgroup.map_subgroupOf_eq_of_le hTS, h, Subgroup.map_bot] at hT
-  exact hT rfl
-
-theorem exponent_subgroupOf_eq {S T : Subgroup G} (hTS : T ≤ S) :
-    Monoid.exponent ↥(T.subgroupOf S) = Monoid.exponent ↥T :=
-  Monoid.exponent_eq_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hTS)
 
 theorem isCyclic_of_isCyclic_subgroupOf {S T : Subgroup G} (hTS : T ≤ S)
     (h : IsCyclic ↥(T.subgroupOf S)) : IsCyclic ↥T :=
@@ -86,7 +73,7 @@ theorem isCyclic_of_inf_eq_bot_of_three_notMem (hp : p.Prime) (hodd : Odd p) {A 
   by_contra hnc
   obtain ⟨E, hEA₀, -, ⟨f⟩⟩ := exists_normal_le_mulEquiv_pi_of_not_isCyclic hp hodd hAp A₀ hnc
   have hEcard : Nat.card ↥E = p ^ 2 := by
-    rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+    rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
   have hEexp : ∀ x ∈ E, x ^ p = 1 := fun x hx =>
     congrArg (Subgroup.subtype E)
       (f.injective (by rw [map_pow, pow_eq_one_pi_multiplicative_zmod, map_one]) :
@@ -137,8 +124,8 @@ theorem normal_subgroupOf_and_inf_centralizer_singleton_eq_bot [Finite G] (hp : 
       (top_inf_eq _)
   have hCB : H ⊓ centralizer (B : Set G) = ⊥ :=
     inf_centralizer_eq_bot_of_normalizer_not_le hNS
-      (hNZ.trans (normalizer_le_normalizer_map_subtype Z _)) (hreg B hBS hBcard)
-  exact ⟨normal_subgroupOf_of_le_normalizer hZU (hUN.trans hNZ), fun z hz hz1 =>
+      (hNZ.trans (normalizer_le_normalizer_map_characteristic Z _)) (hreg B hBS hBcard)
+  exact ⟨resX_normal hZU (hUN.trans hNZ), fun z hz hz1 =>
     inf_centralizer_singleton_eq_bot_of_inf_centralizer_eq_bot hp hSp hZS hBcard hOmega hCB hz hz1⟩
 
 theorem exists_cyclic_normal_exponent_eq_of_sup_eq [Finite G] (hp : p.Prime) (hodd : Odd p)
@@ -158,15 +145,15 @@ theorem exists_cyclic_normal_exponent_eq_of_sup_eq [Finite G] (hp : p.Prime) (ho
   let _ : CommGroup ↥S := { S.toGroup with mul_comm := fun a b => hSab.is_comm.comm a b }
   have hS₀S : S₀ ≤ S := hsup ▸ le_sup_left
   have hS₁S : S₁ ≤ S := hsup ▸ le_sup_right
-  have hUN : U ≤ normalizer (S : Set G) := le_normalizer_of_normal_subgroupOf hSU hSnormU
+  have hUN : U ≤ normalizer (S : Set G) := le_normalizer_of_subgroupOf_normal hSU hSnormU
   have hSN : S ≤ normalizer (S : Set G) := Subgroup.le_normalizer
   have hAdisj : S₀.subgroupOf S ⊓ S₁.subgroupOf S = ⊥ := by
-    rw [← inf_subgroupOf, hdisj, Subgroup.bot_subgroupOf]
+    rw [← CFSG.inf_subgroupOf, hdisj, Subgroup.bot_subgroupOf]
   have hc₀ : IsCyclic ↥S₀ := isCyclic_of_isCyclic_subgroupOf hS₀S
-    (isCyclic_of_inf_eq_bot_of_three_notMem hp hodd hSp h3 hAdisj (subgroupOf_ne_bot hS₁S hS₁nt))
+    (isCyclic_of_inf_eq_bot_of_three_notMem hp hodd hSp h3 hAdisj (subgroupOf_ne_bot_of_ne_bot hS₁S hS₁nt))
   have hc₁ : IsCyclic ↥S₁ := isCyclic_of_isCyclic_subgroupOf hS₁S
     (isCyclic_of_inf_eq_bot_of_three_notMem hp hodd hSp h3 (by rw [inf_comm]; exact hAdisj)
-      (subgroupOf_ne_bot hS₀S hS₀nt))
+      (subgroupOf_ne_bot_of_ne_bot hS₀S hS₀nt))
   have key : ∀ T T' : Subgroup G, T ≤ S → T' ≤ S → T ⊔ T' = S → T ≠ ⊥ → IsCyclic ↥T →
       normalizer (S : Set G) ≤ normalizer (T : Set G) →
       Monoid.exponent ↥T' ∣ Monoid.exponent ↥T →
@@ -183,9 +170,9 @@ theorem exists_cyclic_normal_exponent_eq_of_sup_eq [Finite G] (hp : p.Prime) (ho
       (hTS.trans hSU) hSp hTcyc hTnt hNS hTnorm hUN hreg
     exact ⟨T, hTS, hTcyc, hnorm, hexpS.symm, hff⟩
   have hN₀ : normalizer (S : Set G) ≤ normalizer (S₀ : Set G) :=
-    le_normalizer_of_normal_subgroupOf (hS₀S.trans hSN) hS₀norm
+    le_normalizer_of_subgroupOf_normal (hS₀S.trans hSN) hS₀norm
   have hN₁ : normalizer (S : Set G) ≤ normalizer (S₁ : Set G) :=
-    le_normalizer_of_normal_subgroupOf (hS₁S.trans hSN) hS₁norm
+    le_normalizer_of_subgroupOf_normal (hS₁S.trans hSN) hS₁norm
   obtain ⟨k₀, hk₀⟩ := (hSp.to_le hS₀S).exists_exponent_eq_pow
   obtain ⟨k₁, hk₁⟩ := (hSp.to_le hS₁S).exists_exponent_eq_pow
   rcases Nat.le_total k₁ k₀ with hle | hle

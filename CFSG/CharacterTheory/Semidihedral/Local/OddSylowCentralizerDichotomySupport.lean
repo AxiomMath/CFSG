@@ -49,9 +49,9 @@ theorem factorization_two_card_eq {n : ℕ} (hn : 4 ≤ n) (S0 : Sylow 2 G)
     norm_num at this
   have hidx0 : (S0 : Subgroup G).index ≠ 0 := Subgroup.index_ne_zero_of_finite
   rw [← Subgroup.card_mul_index (S0 : Subgroup G), Nat.factorization_mul (by rw [hS0]; positivity)
-    hidx0, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
+    hidx0, add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
   change (Nat.card S0).factorization 2 = n
-  rw [hS0, Nat.factorization_pow, Finsupp.smul_apply, Nat.prime_two.factorization_self, smul_eq_mul,
+  rw [hS0, Nat.factorization_pow, smul_apply, Nat.prime_two.factorization_self, smul_eq_mul,
     mul_one]
 
 theorem factorization_two_card_le {n : ℕ} (hn : 4 ≤ n) (S0 : Sylow 2 G)
@@ -70,7 +70,7 @@ theorem factorization_two_card_SL2 (F : Type) [Field F] [Finite F] (hodd : Odd (
   have hq2 : Nat.card F ^ 2 - 1 ≠ 0 := by
     have : 1 < Nat.card F ^ 2 := Nat.one_lt_pow (by norm_num) hq
     omega
-  rw [Nat.factorization_mul Nat.card_pos.ne' hq2, Finsupp.add_apply,
+  rw [Nat.factorization_mul Nat.card_pos.ne' hq2, add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h => by
       rw [← even_iff_two_dvd] at h
       exact (Nat.not_even_iff_odd.mpr hodd) h), zero_add]
@@ -183,7 +183,7 @@ theorem centralizer_eq_sup_of_le_NZ (t : G) (ht : orderOf t = 2) {D : Subgroup (
     Odd.of_dvd_nat (odd_card_N t) (Subgroup.card_dvd_of_le inf_le_right)
   rw [hcard, Nat.factorization_mul (Nat.pos_of_ne_zero (by
       intro h; rw [h] at hodd; exact (Nat.not_odd_zero hodd))).ne' (by norm_num),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (fun h => by
+    add_apply, Nat.factorization_eq_zero_of_not_dvd (fun h => by
       rw [← even_iff_two_dvd] at h
       exact (Nat.not_even_iff_odd.mpr hodd) h), zero_add, Nat.prime_two.factorization_self,
     pow_one]

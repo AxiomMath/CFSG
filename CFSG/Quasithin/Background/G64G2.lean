@@ -90,26 +90,6 @@ theorem zornMul_alt_left (w z : quasithinZorn F) :
   · simp [quasithinCross, Fin.sum_univ_three]
     ring
 
-theorem cayleyPolar_comm (x y : quasithinZorn F) : cayleyPolar x y = cayleyPolar y x := by
-  rw [cayleyPolar_eq, cayleyPolar_eq]
-  simp only [Fin.sum_univ_three]
-  ring
-
-theorem cayleyPolar_add_left (x y z : quasithinZorn F) :
-    cayleyPolar (x + y) z = cayleyPolar x z + cayleyPolar y z := by
-  simp only [cayleyPolar_eq, Fin.sum_univ_three, Prod.fst_add, Prod.snd_add, Pi.add_apply]
-  ring
-
-theorem cayleyPolar_add_right (x y z : quasithinZorn F) :
-    cayleyPolar x (y + z) = cayleyPolar x y + cayleyPolar x z := by
-  rw [cayleyPolar_comm, cayleyPolar_add_left, cayleyPolar_comm y, cayleyPolar_comm z]
-
-theorem cayleyPolar_smul_left (c : F) (x y : quasithinZorn F) :
-    cayleyPolar (c • x) y = c * cayleyPolar x y := by
-  simp only [cayleyPolar_eq, Fin.sum_univ_three, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply,
-    smul_eq_mul]
-  ring
-
 theorem cayleyPolar_one_left (y : quasithinZorn F) : cayleyPolar zornOne y = cayleyTr y := by
   simp only [cayleyPolar_eq, zornOne, cayleyTr, Pi.zero_apply, zero_mul, mul_zero, add_zero,
     Finset.sum_const_zero, one_mul, mul_one]
@@ -215,7 +195,7 @@ theorem false_of_transvec_zorn [CharP F 2] {g : quasithinZorn F ≃ₗ[F] quasit
     have h1 : cayleyPolar (y + (g y - y)) (x₁ + w) = cayleyPolar y x₁ := by
       rw [show y + (g y - y) = g y by abel, ← hgx₁]
       exact polar_eq_of_isZornAuto hg hy hx₁
-    rw [cayleyPolar_add_left, cayleyPolar_add_right, cayleyPolar_add_right] at h1
+    rw [ASInputs.C10KH.cayleyPolar_add_left, ASInputs.C10KH.cayleyPolar_add_right, ASInputs.C10KH.cayleyPolar_add_right] at h1
     linear_combination h1
   have hone : ∀ (c : F) (y : quasithinZorn F), cayleyTr y = 0 →
       cayleyPolar (c • zornOne) y = 0 := by
@@ -230,12 +210,12 @@ theorem false_of_transvec_zorn [CharP F 2] {g : quasithinZorn F ≃ₗ[F] quasit
     intro hB
     obtain ⟨y, hy, hwy⟩ := hnd
     apply hwy
-    rw [cayleyPolar_comm]
+    rw [ASInputs.C10KH.cayleyPolar_comm]
     have hk := hkey y hy
     rcases hall y hy with ⟨c, hc⟩ | ⟨c, hc⟩
     · rw [hc, hone c x₁ hx₁, hone c w hwtr] at hk
       linear_combination hk
-    · rw [hc, cayleyPolar_add_left, cayleyPolar_add_left, hone c x₁ hx₁, hone c w hwtr, hB,
+    · rw [hc, ASInputs.C10KH.cayleyPolar_add_left, ASInputs.C10KH.cayleyPolar_add_left, hone c x₁ hx₁, hone c w hwtr, hB,
         cayleyPolar_self] at hk
       linear_combination hk
   have hfix : ∀ y, cayleyTr y = 0 → cayleyPolar y w = 0 → g y = y := by
@@ -245,17 +225,17 @@ theorem false_of_transvec_zorn [CharP F 2] {g : quasithinZorn F ≃ₗ[F] quasit
       have e : g y = y + c • zornOne := by
         rw [← hc]
         abel
-      rw [e, cayleyNorm_add, cayleyNorm_smul_one, cayleyPolar_comm, hone c y hy] at hN
+      rw [e, cayleyNorm_add, cayleyNorm_smul_one, ASInputs.C10KH.cayleyPolar_comm, hone c y hy] at hN
       have hc0 : c * c = 0 := by linear_combination hN
       rw [e, mul_self_eq_zero.mp hc0, zero_smul, add_zero]
     · exfalso
       have hk := hkey y hy
-      rw [hc, hyw, cayleyPolar_add_left, cayleyPolar_add_left, hone c x₁ hx₁, hone c w hwtr,
+      rw [hc, hyw, ASInputs.C10KH.cayleyPolar_add_left, ASInputs.C10KH.cayleyPolar_add_left, hone c x₁ hx₁, hone c w hwtr,
         cayleyPolar_self] at hk
       exact hβ (by linear_combination hk)
   have hNw : cayleyNorm w = cayleyPolar w x₁ := by
     have hN := norm_eq_of_isZornAuto hg hx₁
-    rw [hgx₁, cayleyNorm_add, cayleyPolar_comm] at hN
+    rw [hgx₁, cayleyNorm_add, ASInputs.C10KH.cayleyPolar_comm] at hN
     linear_combination hN - cayleyPolar w x₁ * h2
   have hww : quasithinZornMul w w = cayleyPolar w x₁ • zornOne := by
     rw [zornMul_self_of_tr hwtr, hNw]
@@ -269,7 +249,7 @@ theorem false_of_transvec_zorn [CharP F 2] {g : quasithinZorn F ≃ₗ[F] quasit
   have hzx : cayleyPolar z x₁ = 0 := by rw [hzP]; exact hcx
   have hgz : g z = z := hfix z hztr (by rw [hzP]; exact hcw)
   have hp : cayleyTr (quasithinZornMul x₁ z) = 0 := by
-    rw [cayleyTr_zornMul hx₁ hztr, cayleyPolar_comm, hzx]
+    rw [cayleyTr_zornMul hx₁ hztr, ASInputs.C10KH.cayleyPolar_comm, hzx]
   have hgp : g (quasithinZornMul x₁ z) - quasithinZornMul x₁ z = quasithinZornMul w z := by
     rw [hg x₁ z, hgz, hgx₁, add_zornMul]
     abel
@@ -289,7 +269,7 @@ theorem false_of_transvec_zorn [CharP F 2] {g : quasithinZorn F ≃ₗ[F] quasit
   · rw [hgp] at hd
     rw [hd, zornMul_add, zornMul_smul, zornMul_one_right, hww] at halt
     have h1 := congrArg (fun t => cayleyPolar t x₁) halt
-    simp only [cayleyPolar_add_left, cayleyPolar_smul_left, cayleyPolar_one_left, hx₁, hzx,
+    simp only [ASInputs.C10KH.cayleyPolar_add_left, cayleyPolar_smul_left, cayleyPolar_one_left, hx₁, hzx,
       mul_zero, zero_add] at h1
     have hd0 : d = 0 := (mul_eq_zero.mp h1).resolve_right hβ
     rw [hd0, zero_smul, add_zero] at halt

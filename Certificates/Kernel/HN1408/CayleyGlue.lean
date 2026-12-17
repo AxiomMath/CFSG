@@ -4,6 +4,8 @@ public import Certificates.Kernel.HN1408.CayleyDefs
 public import Certificates.Kernel.HN1408.EnumH
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.CayleyCheck
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Sl25Strict
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -36,12 +38,6 @@ theorem pushes_size (g : Array T → Nat → T) (a : Array T) :
     ∀ n, (pushes g n a).size = a.size + n
   | 0 => rfl
   | n + 1 => by rw [pushes_succ, Array.size_push, pushes_size g a n]; omega
-
-theorem getD_push_lt {a : Array T} {x : T} {j : Nat} (d : T) (h : j < a.size) :
-    (a.push x).getD j d = a.getD j d := by
-  unfold Array.getD
-  rw [dite_eq_left (by rw [Array.size_push]; omega), dite_eq_left h]
-  exact Array.getElem_push_lt h
 
 theorem getD_push_eq (a : Array T) (x d : T) : (a.push x).getD a.size d = x := by
   unfold Array.getD
@@ -87,17 +83,11 @@ theorem cayleyImages_spec {T : Type} [Group T] (ts : Array T) (par lab : Array N
     change (pushes g k' #[1]).getD (par.getD (k' + 1) 0) 1 * ts.getD (lab.getD (k' + 1) 0) 1 = _
     rw [pushes_stable g #[1] 1 (n := k') (by rw [h1]; omega) (par.size - 1) (by omega)]
 
-theorem cyBA {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := (bAnd_iff _ _).1 h
-
 theorem ofFn_getD {α : Type} {n k : Nat} (f : Nat → α) (d : α) (hk : k < n) :
     (Array.ofFn (n := n) fun i => f i.val).getD k d = f k := by
   unfold Array.getD
   rw [dite_eq_left (by rw [Array.size_ofFn]; exact hk)]
   exact Array.getElem_ofFn ..
-
-theorem ofFn_getElem! {α : Type} [Inhabited α] {n k : Nat} (f : Nat → α) (hk : k < n) :
-    (Array.ofFn (n := n) fun i => f i.val)[k]! = f k := by
-  rw [getElem!_pos _ k (by rw [Array.size_ofFn]; exact hk), Array.getElem_ofFn]
 
 theorem cayleyOK_of {T : Type} [Group T] [DecidableEq T] (M : CodeM T) {cap m cnt c1 : Nat}
     {ws : List (List Nat)} {ts : List T} {tc C : List Nat}
@@ -109,21 +99,21 @@ theorem cayleyOK_of {T : Type} [Group T] [DecidableEq T] (M : CodeM T) {cap m cn
     cayleyOK cap m ws ts = true := by
   set K := ws.length with hK
   unfold cyHd at hd
-  obtain ⟨hd1, hd2⟩ := cyBA hd
-  obtain ⟨hd3, hd4⟩ := cyBA hd2
+  obtain ⟨hd1, hd2⟩ := SporSch.Pf.band_t hd
+  obtain ⟨hd3, hd4⟩ := SporSch.Pf.band_t hd2
   have hm : cnt = m := Nat.eq_of_beq_eq_true hd3
-  have hcnt : 0 < cnt := Nat.blt_eq.mp (cyBA hd4).1
+  have hcnt : 0 < cnt := Nat.blt_eq.mp (SporSch.Pf.band_t hd4).1
   have hg : ∀ j < K, GI j = WK (ws.getD j []) ∧ G j = idK ∧
       canonK 1408 11 (mask 11) (1408 * 11) (GJ j) = true ∧
       invEqK 1408 11 (mask 11) (1408 * 11) (GI j) (GJ j) = true := by
     intro j hj
-    obtain ⟨a, h8⟩ := cyBA (allN_spec hd1 j hj)
-    obtain ⟨b, h9⟩ := cyBA h8
-    obtain ⟨c, d⟩ := cyBA h9
+    obtain ⟨a, h8⟩ := SporSch.Pf.band_t (allN_spec hd1 j hj)
+    obtain ⟨b, h9⟩ := SporSch.Pf.band_t h8
+    obtain ⟨c, d⟩ := SporSch.Pf.band_t h9
     exact ⟨Nat.eq_of_beq_eq_true a, Nat.eq_of_beq_eq_true b, c, d⟩
   unfold cyRec at hr
-  obtain ⟨hp, hr2⟩ := cyBA hr
-  obtain ⟨hs, hcl⟩ := cyBA hr2
+  obtain ⟨hp, hr2⟩ := SporSch.Pf.band_t hr
+  obtain ⟨hs, hcl⟩ := SporSch.Pf.band_t hr2
   have hp' : ∀ i < cnt, penumPtK 1408 11 (mask 11) (1408 * 11) true G GI K cnt TT PL POS SRT SRI i =
       true := fun i hi => penumSl_spec hp i (Nat.zero_le _) (by omega) hi
   have hs' : ∀ i < cnt, hsortPtK 1408 11 (mask 11) cnt TT HS HSI i = true :=
@@ -149,10 +139,10 @@ theorem cayleyOK_of {T : Type} [Group T] [DecidableEq T] (M : CodeM T) {cap m cn
   obtain ⟨⟨-, h0⟩, hall⟩ := htree
   have htr : ∀ k, 1 ≤ k → k < cnt → parOf PL k < k ∧ labOf PL k < K := by
     intro k hk1 hk
-    have := allIn_eq_true.1 hall k hk1 (by rw [hsz]; exact hk)
+    have := PK.mth_allIn_iff.1 hall k hk1 (by rw [hsz]; exact hk)
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
-    have ep : (hRec 1408 11 cnt TT PL).2.1[k]! = parOf PL k := ofFn_getElem! (parOf PL) hk
-    have el : (hRec 1408 11 cnt TT PL).2.2[k]! = labOf PL k := ofFn_getElem! (labOf PL) hk
+    have ep : (hRec 1408 11 cnt TT PL).2.1[k]! = parOf PL k := ofFnH_get (parOf PL) hk
+    have el : (hRec 1408 11 cnt TT PL).2.2[k]! = labOf PL k := ofFnH_get (labOf PL) hk
     rw [ep, el, hgs] at this
     exact ⟨this.1.1, this.1.2⟩
   simp only [cayK, Bool.and_eq_true] at hc
@@ -188,9 +178,9 @@ theorem cayleyOK_of {T : Type} [Group T] [DecidableEq T] (M : CodeM T) {cap m cn
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
   refine ⟨⟨⟨⟨⟨⟨⟨eW, hlen⟩, by rw [hsz]; exact hcnt⟩, h0⟩, by rw [fsz, hpsz, hsz]⟩, f0⟩, ?_⟩, ?_⟩
   · unfold cayleyStepOK
-    rw [allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro k _ hk
-    rw [allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro i _ hi
     rw [hsz] at hk
     rw [hgs] at hi
@@ -219,9 +209,9 @@ theorem cayleyOK_of {T : Type} [Group T] [DecidableEq T] (M : CodeM T) {cap m cn
       exact Nat.eq_of_beq_eq_true (List.all_eq_true.1 (List.all_eq_true.1 c4 k
         (List.mem_range.2 hk)) i (List.mem_range.2 hi))
   · unfold distinctOK
-    rw [allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro a _ ha
-    rw [allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro b hab hb
     rw [fsz, hpsz] at ha hb
     apply decide_eq_true

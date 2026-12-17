@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAVi
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -25,30 +26,18 @@ theorem quotPCoreEquivOfSurjective {A B : Type*} [Group A] [Group B] [Finite A] 
         (CFSG.pCore_isPGroup (p := 2) (G := B)).comap_of_ker_isPGroup f hker
       have hn : ((CFSG.pCore 2 B).comap f).Normal :=
         (CFSG.pCore_normal (p := 2) (G := B)).comap f
-      exact (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (open_pCore_eq 2 A)
+      exact (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (Open.pCore_eq_pCore 2 A)
     · intro a ha
       have hn : ((CFSG.pCore 2 A).map f).Normal :=
         (CFSG.pCore_normal (p := 2) (G := A)).map f hf
       have hp : IsPGroup 2 ((CFSG.pCore 2 A).map f) :=
         (CFSG.pCore_isPGroup (p := 2) (G := A)).map f
-      have hle := (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (open_pCore_eq 2 B)
+      have hle := (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (Open.pCore_eq_pCore 2 B)
       exact hle (Subgroup.mem_map_of_mem f ha)
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hK.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective g hg)⟩
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem perfectCore_subgroupOf {X N : Subgroup G} (hX : X ≤ N) :
-    (perfectCore X).subgroupOf N = perfectCore (X.subgroupOf N) := by
-  have h1 : perfectCore X = (perfectCore (X.subgroupOf N)).map N.subtype := by
-    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hX]
-  rw [h1]
-  exact Subgroup.comap_map_eq_self_of_injective N.subtype_injective _
-
-theorem autOn_perfectCore {X V : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G)) :
-    autOn (perfectCore X) V = perfectCore (autOn X V) := by
-  unfold autOn
-  rw [perfectCore_subgroupOf hX, map_perfectCore]
 
 omit [Finite G] in
 theorem autOn_inf_normalizer {L V U : Subgroup G} (hU : U ≤ V) :

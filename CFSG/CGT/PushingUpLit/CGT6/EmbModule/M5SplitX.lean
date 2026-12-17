@@ -2,7 +2,8 @@ module
 
 public import CFSG.LieType.Multipliers.G23Bridge
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M5Split
-public import Certificates.Certificate271036
+import Certificates.Kernel.Misc.G23SplitFacts
+public import Certificates.Data.G23Emb
 
 public section
 
@@ -57,7 +58,7 @@ section Facts
 
 theorem split_facts_adjoint :
     SplitCfg (eltX σ uW) (eltX σ vW) (eltX σ z0W) (eltX σ a1W) (eltX σ a2W) (eltX σ cW) := by
-  have h := Certificates.certificate271036
+  have h := KD.Misc.G23F3.splitCheck_true
   simp only [splitCheck, Bool.and_eq_true, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18⟩ := h
   have hU : _ = toMat 3 14 splU := mat_eltX σ uW

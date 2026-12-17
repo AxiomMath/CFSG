@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33S
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Dih
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,14 +47,14 @@ theorem Env33.hZV' (E : Env33 x y K T V W f z) (hx : x ∉ zCenter V) :
       refine sup_le ((zpowers_le).2 ?_) ((zpowers_le).2 ?_)
       · exact mem_centralizer_singleton_iff.2 (E.hxcommK z E.hzP.2)
       · exact mem_centralizer_singleton_iff.2 E.cfg.hxf.symm
-    obtain ⟨m, hm, c, hc, hwmc⟩ := Thm1P310.exists_mul_of_mem_sup
-      (P := zpowers z ⊔ zpowers f) (D := zpowers x)
+    obtain ⟨m, hm, c, hc, hwmc⟩ := exists_mul_of_mem_sup_of_comm
+      (A := zpowers z ⊔ zpowers f) (B := zpowers x)
       (fun p hp d hd => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hd
         have hpx : p * x = x * p := mem_centralizer_singleton_iff.1 (hM hp)
         exact (Commute.zpow_right (show Commute p x from hpx) k).eq)
       (E.hZVle w hw)
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers E.hx2 hc with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self E.hx2 hc with h | h
     · rw [hwmc, h, mul_one]; exact hm
     · exfalso
       apply hx
@@ -75,13 +81,13 @@ theorem Env33.conj_data (E : Env33 x y K T V W f z) (hZV : zCenter V = zpowers z
   have hfZ : f ∈ zCenter V := ⟨E.cfg.f_mem_V, fun v hv => E.hVf v hv⟩
   have hD'V : (secD K f V).map (MulAut.conj b).toMonoidHom ≤ V := by
     intro e he
-    obtain ⟨d, hd, rfl⟩ := mem_map_conj.1 he
+    obtain ⟨d, hd, rfl⟩ := conj_map_mem.1 he
     exact hbn d (E.hDV hd)
   have hD'n : ∀ v ∈ V, ∀ e ∈ (secD K f V).map (MulAut.conj b).toMonoidHom,
       v * e * v⁻¹ ∈ (secD K f V).map (MulAut.conj b).toMonoidHom := by
     intro v hv e he
-    obtain ⟨d, hd, rfl⟩ := mem_map_conj.1 he
-    refine mem_map_conj.2 ⟨(b⁻¹ * v * b) * d * (b⁻¹ * v * b)⁻¹, E.hDn _ (hbn' v hv) d hd, ?_⟩
+    obtain ⟨d, hd, rfl⟩ := conj_map_mem.1 he
+    refine conj_map_mem.2 ⟨(b⁻¹ * v * b) * d * (b⁻¹ * v * b)⁻¹, E.hDn _ (hbn' v hv) d hd, ?_⟩
     group
   have hDD' : secD K f V ⊓ (secD K f V).map (MulAut.conj b).toMonoidHom = ⊥ := by
     by_contra hne
@@ -92,7 +98,7 @@ theorem Env33.conj_data (E : Env33 x y K T V W f z) (hZV : zCenter V = zpowers z
     have hwZ : w ∈ zCenter V := ⟨E.hDV hwD, fun v hv => hwc v hv⟩
     rw [hZV] at hwZ
     have hwf : w = f := by
-      rcases klein_cases E.hz2' E.hf2' hzf_comm hwZ with h | h | h | h
+      rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hz2' E.hf2' hzf_comm hwZ with h | h | h | h
       · exact absurd h hw1
       · exact absurd (h ▸ hwD) E.hzD
       · exact h
@@ -101,7 +107,7 @@ theorem Env33.conj_data (E : Env33 x y K T V W f z) (hZV : zCenter V = zpowers z
         have : z = w * f⁻¹ := by rw [h]; group
         rw [this]
         exact (secD K f V).mul_mem hwD ((secD K f V).inv_mem E.hfD)
-    obtain ⟨d, hd, hdw⟩ := mem_map_conj.1 hwD'
+    obtain ⟨d, hd, hdw⟩ := conj_map_mem.1 hwD'
     have hdZ : d ∈ zCenter V := by
       have : d = b⁻¹ * w * b := by rw [← hdw]; group
       rw [this]
@@ -110,7 +116,7 @@ theorem Env33.conj_data (E : Env33 x y K T V W f z) (hZV : zCenter V = zpowers z
       exact hfZ
     rw [hZV] at hdZ
     have hdf : d = f := by
-      rcases klein_cases E.hz2' E.hf2' hzf_comm hdZ with h | h | h | h
+      rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hz2' E.hf2' hzf_comm hdZ with h | h | h | h
       · exfalso
         apply hw1
         rw [← hdw, h]
@@ -125,7 +131,7 @@ theorem Env33.conj_data (E : Env33 x y K T V W f z) (hZV : zCenter V = zpowers z
     apply hbf
     rw [hdf] at hdw
     rw [hdw, hwf]
-  exact ⟨hD'V, hD'n, hDD', commute_of_inf_eq_bot E.hDV hD'V E.hDn hD'n hDD'⟩
+  exact ⟨hD'V, hD'n, hDD', P34.commute_of_inf_bot E.hDV hD'V E.hDn hD'n hDD'⟩
 
 omit [Finite G] in
 theorem card_of_isDihedralTwoGroup {P : Subgroup G} {n : ℕ} (h : IVK.IsDihedralTwoGroup ↥P n) :
@@ -160,7 +166,7 @@ theorem Env33.hV_eq_PD (E : Env33 x y K T V W f z) (hP8 : Nat.card ↥(T ⊓ K) 
     · rw [Thm1L34.card_kBar_of_hasL2Model hK2]
       obtain ⟨k, hk⟩ := hrodd
       have hr2 : r ^ 2 = 2 * (2 * k * (k + 1)) + 1 := by rw [hk]; ring
-      rw [hr2, PumpClass.ordA_one_odd, Nat.add_sub_cancel]
+      rw [hr2, ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd, Nat.add_sub_cancel]
       exact ⟨(2 * k * (k + 1) + 1) * (2 * (2 * k * (k + 1)) + 1), by ring⟩
     · rw [Thm1L34.card_kBar_of_alt7 hKA7, hr5']
       norm_num
@@ -212,7 +218,7 @@ theorem Env33.hV_eq_PD (E : Env33 x y K T V W f z) (hP8 : Nat.card ↥(T ⊓ K) 
   have hEcard : Nat.card (innDiagSub e₀) = r * (r ^ 2 - 1) := by
     rw [IVK.card_innDiagSub e₀ hF₀, Thm1L34.card_kBar_of_hasL2Model hJmodel]
     obtain ⟨k, rfl⟩ := hrodd
-    rw [PumpClass.ordA_one_odd]
+    rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
     have h2 : (2 * k + 1) ^ 2 - 1 = 4 * k * (k + 1) := by
       have : (2 * k + 1) ^ 2 = 4 * k * (k + 1) + 1 := by ring
       omega
@@ -234,22 +240,6 @@ theorem Env33.hV_eq_PD (E : Env33 x y K T V W f z) (hP8 : Nat.card ↥(T ⊓ K) 
   refine ⟨(p : G), hpP, ((p⁻¹ * ⟨v, hv⟩ : ↥V) : G), hqD, ?_⟩
   simp
 
-omit [Finite G] in
-theorem unique_decomp {P D : Subgroup G} (hPD : P ⊓ D = ⊥) {p p' d d' : G} (hp : p ∈ P)
-    (hp' : p' ∈ P) (hd : d ∈ D) (hd' : d' ∈ D) (h : p * d = p' * d') : p = p' ∧ d = d' := by
-  have h1 : p'⁻¹ * p = d' * d⁻¹ := by
-    calc p'⁻¹ * p = p'⁻¹ * (p * d) * d⁻¹ := by group
-      _ = p'⁻¹ * (p' * d') * d⁻¹ := by rw [h]
-      _ = d' * d⁻¹ := by group
-  have h2 : p'⁻¹ * p ∈ P ⊓ D := ⟨P.mul_mem (P.inv_mem hp') hp, h1 ▸ D.mul_mem hd' (D.inv_mem hd)⟩
-  rw [hPD, Subgroup.mem_bot] at h2
-  have h3 : p = p' := by
-    calc p = p' * (p'⁻¹ * p) := by group
-      _ = p' := by rw [h2, mul_one]
-  refine ⟨h3, ?_⟩
-  rw [h3] at h
-  exact mul_left_cancel h
-
 theorem Env33.key_d (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) = 4) {g : G}
     (hgN : g ∈ normalizer (V : Set G))
     (hg : (secD K f V).map (MulAut.conj g).toMonoidHom ≠ secD K f V) : x ∈ zCenter V := by
@@ -264,7 +254,7 @@ theorem Env33.key_d (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) 
       sup_le ((zpowers_le).2 E.hxD) ((zpowers_le).2 E.hfD)
     exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hD4, E.hkleinCard])).symm
   have hDcl : ∀ d ∈ secD K f V, d = 1 ∨ d = x ∨ d = f ∨ d = x * f := fun d hd =>
-    klein_cases E.hx2 E.hf2' E.cfg.hxf (hDeq ▸ hd)
+    ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hf2' E.cfg.hxf (hDeq ▸ hd)
   have hdd : ∀ d ∈ secD K f V, d * d = 1 := fun d hd =>
     mul_self_eq_one_of_mem_klein E.hx2 E.hf2' E.cfg.hxf (hDeq ▸ hd)
   have hPcD : ∀ p ∈ T ⊓ K, ∀ d ∈ secD K f V, p * d = d * p := by
@@ -288,7 +278,7 @@ theorem Env33.key_d (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) 
         _ = f * g := by rw [h])
     have hle : (secD K f V).map (MulAut.conj g).toMonoidHom ≤ secD K f V := by
       intro e he
-      obtain ⟨d, hd, rfl⟩ := mem_map_conj.1 he
+      obtain ⟨d, hd, rfl⟩ := conj_map_mem.1 he
       rw [E.hDeq] at hd ⊢
       exact ⟨hgn d hd.1, P34Real.CMK_conj E.hJn hgC hd.2⟩
     exact Subgroup.eq_of_le_of_card_ge hle
@@ -303,7 +293,7 @@ theorem Env33.key_d (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) 
     calc f = g⁻¹ * (g * f * g⁻¹) * g := by group
       _ = 1 := by rw [h]; group
   have hfg : g * f * g⁻¹ = z ∨ g * f * g⁻¹ = z * f := by
-    rcases klein_cases E.hz2' E.hf2' hzf_comm hgfZ with h | h | h | h
+    rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hz2' E.hf2' hzf_comm hgfZ with h | h | h | h
     · exact absurd h hgf1
     · exact Or.inl h
     · exact absurd h hgf
@@ -313,9 +303,9 @@ theorem Env33.key_d (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) 
     · exact ⟨1, (secD K f V).one_mem, by simp, by rw [h]; simp⟩
     · exact ⟨f, E.hfD, E.hf2', h⟩
   have hxg' : g * x * g⁻¹ ∈ (secD K f V).map (MulAut.conj g).toMonoidHom :=
-    mem_map_conj.2 ⟨x, E.hxD, rfl⟩
+    conj_map_mem.2 ⟨x, E.hxD, rfl⟩
   have hfg'' : g * f * g⁻¹ ∈ (secD K f V).map (MulAut.conj g).toMonoidHom :=
-    mem_map_conj.2 ⟨f, E.hfD, rfl⟩
+    conj_map_mem.2 ⟨f, E.hfD, rfl⟩
   have hxgV : g * x * g⁻¹ ∈ V := hD'V hxg'
   have hxgx : g * x * g⁻¹ * x = x * (g * x * g⁻¹) := (hcommD x E.hxD _ hxg').symm
   have hxg2 : g * x * g⁻¹ * (g * x * g⁻¹) = 1 := by
@@ -323,7 +313,7 @@ theorem Env33.key_d (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) 
       _ = 1 := by rw [E.hx2]; group
   have hmemPD : g * x * g⁻¹ ∈ (T ⊓ K) ⊔ secD K f V := by
     rw [hDeq]; exact E.hOmega1S _ hxgV hxgx hxg2
-  obtain ⟨p, hp, d, hd, hxgpd⟩ := Thm1P310.exists_mul_of_mem_sup hPcD hmemPD
+  obtain ⟨p, hp, d, hd, hxgpd⟩ := exists_mul_of_mem_sup_of_comm hPcD hmemPD
   have hdd1 := hdd d hd
   have hp2 : p * p = 1 := by
     have h1 : (p * d) * (p * d) = p * p * (d * d) := by
@@ -380,7 +370,7 @@ theorem Env33.key_d (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) 
       rw [hxgpd]
       calc c * (p * d) * c⁻¹ = (c * p * c⁻¹) * (c * d * c⁻¹) := by group
         _ = (c * p * c⁻¹) * d := by rw [hcd]
-    obtain ⟨e, he, hec⟩ := mem_map_conj.1 hcxg
+    obtain ⟨e, he, hec⟩ := conj_map_mem.1 hcxg
     rcases hDcl e he with h | h | h | h
     · exfalso
       have h1 : c * (g * x * g⁻¹) * c⁻¹ = 1 := by rw [← hec, h]; group
@@ -393,7 +383,7 @@ theorem Env33.key_d (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) 
         calc (c * p * c⁻¹) * d = c * (g * x * g⁻¹) * c⁻¹ := hcxg_eq.symm
           _ = g * x * g⁻¹ := hxc
           _ = p * d := hxgpd
-      exact (unique_decomp E.hPD ((T ⊓ K).mul_mem ((T ⊓ K).mul_mem hc hp) ((T ⊓ K).inv_mem hc))
+      exact (eq_of_mul_eq_of_inf_eq_bot E.hPD ((T ⊓ K).mul_mem ((T ⊓ K).mul_mem hc hp) ((T ⊓ K).inv_mem hc))
         hp hd hd h1).1
     · exfalso
       have hxc : c * (g * x * g⁻¹) * c⁻¹ = g * f * g⁻¹ := by rw [← hec, h]
@@ -417,7 +407,7 @@ theorem Env33.key_d (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) 
           _ = p * (d * z) * d₁ := by group
           _ = p * (z * d) * d₁ := by rw [hz]
           _ = (p * z) * (d * d₁) := by group
-      exact (unique_decomp E.hPD ((T ⊓ K).mul_mem ((T ⊓ K).mul_mem hc hp) ((T ⊓ K).inv_mem hc))
+      exact (eq_of_mul_eq_of_inf_eq_bot E.hPD ((T ⊓ K).mul_mem ((T ⊓ K).mul_mem hc hp) ((T ⊓ K).inv_mem hc))
         ((T ⊓ K).mul_mem hp E.hzP) hd ((secD K f V).mul_mem hd hd₁D) h1).1
   obtain ⟨n, hn3, hdihn⟩ := E.hdih
   have hn : n = 3 := by
@@ -490,11 +480,11 @@ theorem Env33.false_of_xf (E : Env33 x y K T V W f z) {b : G} (hbN : b ∈ norma
       _ = x * (b * s * b⁻¹) := by
         calc b * (x * s) * b⁻¹ = (b * x * b⁻¹) * (b * s * b⁻¹) := by group
           _ = x * (b * s * b⁻¹) := by rw [hbx]
-  have hbSN : b ∈ normalizer (S : Set G) := Thm1L3.mem_normalizer_of_conj_le hbSn
+  have hbSN : b ∈ normalizer (S : Set G) := mem_normalizer_of_forall_conj_mem hbSn
   set N : Subgroup G := S ⊔ zpowers b with hN
   have hNC : N ≤ centralizer ({x} : Set G) := sup_le hSC ((zpowers_le).2 hbC)
   have hN2 : IsPGroup 2 ↥N :=
-    hS2.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_eq_one hb2el) ((zpowers_le).2 hbSN)
+    hS2.to_sup_of_normal_left' (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hb2el) ((zpowers_le).2 hbSN)
   have hPS : T ⊓ K ≤ S :=
     le_inf E.hPV (fun p hp => mem_centralizer_singleton_iff.2 (E.hxcommK p hp.2))
   have hPN : T ⊓ K ≤ N := hPS.trans le_sup_left
@@ -580,7 +570,7 @@ theorem Env33.false_of_xf (E : Env33 x y K T V W f z) {b : G} (hbN : b ∈ norma
       rwa [show ωb (QuotientGroup.mk ⟨n, hn⟩) = ωN ⟨n, hn⟩ from QuotientGroup.lift_mk _ _ _] at this
     have hinn : Back.actHom E.hKN ⟨n, hNC hn⟩ ∈ innAut (kBar K) := hω3 _ (hcommσ n hn) hωn
     have hnP := E.exists_mem_P_of_inn hN2 hNC hPN n hn hinn
-    obtain ⟨p, hp, c, hc, hpc⟩ := Thm1P310.exists_mul_of_mem_sup (P := T ⊓ K) (D := zpowers x)
+    obtain ⟨p, hp, c, hc, hpc⟩ := exists_mul_of_mem_sup_of_comm (A := T ⊓ K) (B := zpowers x)
       (fun p hp d hd => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hd
         exact (Commute.zpow_right (show Commute p x from E.hxcommK p hp.2) k).eq) hnP
@@ -651,7 +641,7 @@ theorem Env33.hPcD4 (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) 
   intro p hp d hd
   have hpx : p * x = x * p := E.hxcommK p hp.2
   have hpf : p * f = f * p := (E.hfP p hp).symm
-  rcases klein_cases E.hx2 E.hf2' E.cfg.hxf (E.hDeq4 hD4 ▸ hd) with h | h | h | h <;> rw [h]
+  rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hf2' E.cfg.hxf (E.hDeq4 hD4 ▸ hd) with h | h | h | h <;> rw [h]
   · simp
   · exact hpx
   · exact hpf
@@ -688,13 +678,13 @@ theorem Env33.false_of_VW (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K
       calc b * f = (b * f * b⁻¹) * b := by group
         _ = f * b := by rw [h]
     have hbfD : b * f * b⁻¹ ∈ secD K f V := by
-      rw [← hDb]; exact mem_map_conj.2 ⟨f, E.hfD, rfl⟩
+      rw [← hDb]; exact conj_map_mem.2 ⟨f, E.hfD, rfl⟩
     have hbf1 : b * f * b⁻¹ ≠ 1 := by
       intro h
       apply E.hf1
       calc f = b⁻¹ * (b * f * b⁻¹) * b := by group
         _ = 1 := by rw [h]; group
-    rcases klein_cases E.hx2 E.hf2' E.cfg.hxf (E.hDeq4 hD4 ▸ hbfD) with h | h | h | h
+    rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hf2' E.cfg.hxf (E.hDeq4 hD4 ▸ hbfD) with h | h | h | h
     · exact hbf1 h
     · apply hx
       refine ⟨E.cfg.x_mem_V, fun v hv => ?_⟩

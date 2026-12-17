@@ -31,23 +31,8 @@ universe u
 
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
 
-/-- `U = O(H)` is normal in `H = C_G(t)`. -/
-private theorem centralizerSetup_U_isNormalIn_H
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) : IsNormalIn c.U c.H := by
-  refine ⟨?_, ?_⟩
-  · exact Subgroup.map_subtype_le (pPrimeCore 2 c.H)
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨p, hp, rfl⟩
-    have hconj : (⟨h, hh⟩ : ↥c.H) * p * (⟨h, hh⟩ : ↥c.H)⁻¹ ∈
-        pPrimeCore 2 c.H :=
-      (pPrimeCore_normal (p := 2) (G := c.H)).conj_mem
-        p hp (⟨h, hh⟩ : ↥c.H)
-    exact Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥c.H) * p * (⟨h, hh⟩ : ↥c.H)⁻¹, hconj, by simp⟩
-
 /-- Every element of the odd core `U = O(H)` has odd order. -/
-private theorem odd_order_of_mem_U
+public theorem odd_order_of_mem_U
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) : ∀ x : G, x ∈ c.U → Odd (orderOf x) := by
   intro x hx
@@ -65,7 +50,7 @@ private theorem odd_order_of_mem_U
 /-- An element of `U ∩ M` inverted by `s` lies in the component `E`: modulo
 `E`, conjugation by `s` is trivial while inversion gives an element of order
 two, and oddness of `U` forces that quotient image to be trivial. -/
-private theorem mem_E_of_inverted
+public theorem mem_E_of_inverted
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) (w : SecondCaseWitness c)
     (d : SecondCaseComponentData w)
@@ -93,7 +78,7 @@ private theorem mem_E_of_inverted
   let Esub : Subgroup (↥w.M) := d.E.subgroupOf w.M
   have hEsubNormal : Esub.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := w.M) (N := d.E)
-      (le_normalizer_of_isNormalIn d.E_normal)
+      (le_normalizer_of_isNormalIn_local d.E_normal)
   let : Esub.Normal := hEsubNormal
   let p : w.M →* w.M ⧸ Esub := QuotientGroup.mk' Esub
   let yM : w.M := ⟨y, hyM⟩
@@ -137,18 +122,6 @@ private theorem mem_E_of_inverted
   have hyEsub : yM ∈ Esub :=
     (QuotientGroup.eq_one_iff (N := Esub) yM).mp hp1'
   exact (Subgroup.mem_subgroupOf.mp hyEsub)
-
-/-- Powers of an element inverted by `s` are inverted by `s`. -/
-private theorem zpow_inverted_of_generator_inverted
-    {G : Type u} [Group G] {s z : G} (h : s * z * s⁻¹ = z⁻¹) (k : ℤ) :
-    s * z ^ k * s⁻¹ = (z ^ k)⁻¹ := by
-  calc
-    s * z ^ k * s⁻¹ = (MulAut.conj s) (z ^ k) := (MulAut.conj_apply s (z ^ k)).symm
-    _ = ((MulAut.conj s) z) ^ k := by rw [map_zpow]
-    _ = (z⁻¹) ^ k := by rw [MulAut.conj_apply, h]
-    _ = (z ^ k)⁻¹ := by
-      rw [← zpow_neg]
-      simp
 
 /-- Section 4, equations (1)--(2) (involution half): the inverted elements
 of `X = U ∩ M` form a cyclic subgroup `K`, and `X = K ⊔ C_X(s)`. -/
@@ -232,7 +205,7 @@ public theorem secondCase_involution_decomposition
   have hsX : ∀ x : G, x ∈ X → sG * x * sG⁻¹ ∈ X := by
     intro x hx
     rw [Subgroup.mem_inf] at hx ⊢
-    refine ⟨(centralizerSetup_U_isNormalIn_H c).2 sG hsH x hx.1, ?_⟩
+    refine ⟨(U_isNormalIn_H c).2 sG hsH x hx.1, ?_⟩
     exact w.M.mul_mem (w.M.mul_mem hsM hx.2) (w.M.inv_mem hsM)
   -- cyclic generator of the quotient image and a lift
   let : IsCyclic Xbar := hcycXbar
@@ -260,7 +233,7 @@ public theorem secondCase_involution_decomposition
   have hzU : (zE : G) ∈ c.U := by
     change sG * (xE : G) * sG⁻¹ * (xE : G) ∈ c.U
     exact c.U.mul_mem
-      ((centralizerSetup_U_isNormalIn_H c).2 sG hsH (xE : G) hxU) hxU
+      ((U_isNormalIn_H c).2 sG hsH (xE : G) hxU) hxU
   -- choose the odd square root of `z⁻¹` inside `U ∩ Z(E)`
   let ZU : Subgroup d.E := c.U.subgroupOf d.E ⊓ Subgroup.center d.E
   have hZUodd : Odd (Nat.card ZU) := by
@@ -370,7 +343,7 @@ public theorem secondCase_involution_decomposition
       exact ⟨hK_le_X hyK, by
         rcases Subgroup.mem_zpowers_iff.mp hyK with ⟨n, hn⟩
         subst y
-        exact zpow_inverted_of_generator_inverted hkinvG n⟩
+        exact inverts_zpow hkinvG n⟩
     · rintro ⟨hyX, hys⟩
       have hyU : y ∈ c.U := hyX.1
       have hyM : y ∈ w.M := hyX.2
@@ -427,7 +400,7 @@ public theorem secondCase_involution_decomposition
           _ = y⁻¹ * ((y * kG ^ (-n)) * y) := by rw [h']
           _ = kG ^ (-n) * y := by group
       have hk_neg_inv : sG * kG ^ (-n) * sG⁻¹ = (kG ^ (-n))⁻¹ :=
-        zpow_inverted_of_generator_inverted hkinvG (-n)
+        inverts_zpow hkinvG (-n)
       have hs_inv : sG * rG * sG⁻¹ = rG⁻¹ := by
         rw [hr_def]
         calc
@@ -472,7 +445,7 @@ public theorem secondCase_involution_decomposition
     exact hx.1
   have hB_le_NK : B ≤ Subgroup.normalizer (K : Set G) := by
     intro b hbB
-    exact le_normalizer_of_isNormalIn hKnormal (hB_le_X hbB)
+    exact le_normalizer_of_isNormalIn_local hKnormal (hB_le_X hbB)
   have hcarrier : (↑(K ⊔ B) : Set G) = (K : Set G) * (B : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left K B hB_le_NK
   have hBK_eq : (B : Set G) * (K : Set G) = (K : Set G) * (B : Set G) :=

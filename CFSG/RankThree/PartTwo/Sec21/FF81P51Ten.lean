@@ -74,8 +74,8 @@ variable {Γ : Subgroup GL4}
 theorem mem_Om_iff_pat (h : Hyp Γ) {m : Fin 7 → Bool} (hm : (cfgOf Γ).1 = m) (v : V) :
     v ∈ Om Γ ↔ Pat m v := by
   rw [om_iff h, hm]
-  exact ⟨fun ⟨h1, h2⟩ => ⟨fun h0 => not_zero_mem_nonzeroL (h0 ▸ h1), h2⟩,
-    fun ⟨h1, h2⟩ => ⟨mem_nonzeroL v h1, h2⟩⟩
+  exact ⟨fun ⟨h1, h2⟩ => ⟨fun h0 => Certificates.Kernel.C899051.not_zero_mem_nonzeroL (h0 ▸ h1), h2⟩,
+    fun ⟨h1, h2⟩ => ⟨Certificates.Kernel.C899051.mem_nonzeroL v h1, h2⟩⟩
 
 theorem mulVec_mem_Om_iff {x : GL4} (hx : x ∈ Γ) {v : V} : (x : Mat) *ᵥ v ∈ Om Γ ↔ v ∈ Om Γ := by
   refine ⟨fun hv => ?_, mulVec_mem_Om (coe_mem_GM hx)⟩
@@ -97,18 +97,18 @@ theorem step (h : Hyp Γ) (h5 : FiveInv Γ) {x : GL4} (hx : x ∈ Γ) {c u : V}
   have hyv : (y : Mat) *ᵥ v = -v := by rw [hvdef, conj_mulVec, hsM, hS1, Matrix.mulVec_neg]
   have hy0 : (y : Mat) *ᵥ e 0 = e 0 := hfix _ hyc hyu
   have hyT : (y : Mat)ᵀ * (y : Mat) = 1 := by
-    have := (H0L_transpose _ (stab_H0L h hy (Or.inl hy0))).2
+    have := (Certificates.Kernel.C899051.H0L_transpose _ (stab_H0L h hy (Or.inl hy0))).2
     rwa [mm_eq] at this
   have h0v : e 0 ⬝ᵥ v = 0 := dot_eq_zero_of_eigen hyT hy0 hyv
   have hcv : c ⬝ᵥ v = 0 := dot_eq_zero_of_eigen hyT hyc hyv
   have hc0 : c ≠ 0 := fun h0 => by
     rw [h0, ← Matrix.mulVec_zero (x : Mat)] at hc
-    exact e0_ne_zero (mulVec_inj x hc)
+    exact Certificates.Kernel.C899051.e0_ne_zero (mulVec_inj x hc)
   have hv0 : v ≠ 0 := fun h0 => by
     have : e 1 = 0 := mulVec_inj x (by rw [Matrix.mulVec_zero]; exact h0)
     exact absurd this (by decide)
-  have hcN := mem_nonzeroL c hc0
-  have hvN := mem_nonzeroL v hv0
+  have hcN := Certificates.Kernel.C899051.mem_nonzeroL c hc0
+  have hvN := Certificates.Kernel.C899051.mem_nonzeroL v hv0
   rcases wtU_split c hcN v hvN hcw h0v hcv with h1 | h2
   · exact ⟨hvN, h0v, h1⟩
   obtain ⟨A, hA, hA0, hAc, hAv⟩ := five_norm c hcN v hvN hcw h0v hcv h2
@@ -135,7 +135,7 @@ theorem ne_mE (h : Hyp Γ) (h5 : FiveInv Γ) : (cfgOf Γ).1 ≠ mE := by
     have : (x : Mat) *ᵥ (e 0 + 2 • e 2) ∈ Om Γ := by
       rw [Matrix.mulVec_add, Matrix.mulVec_smul, hx2]; exact (hO _).2 hp
     exact npE022 ((hO _).1 ((mulVec_mem_Om_iff hx).1 this))
-  have hcw := wtU_E c (mem_nonzeroL c (ne_zero_of_mem_Om hcO)) ((hO c).1 hcO) h1 h2
+  have hcw := wtU_E c (Certificates.Kernel.C899051.mem_nonzeroL c (ne_zero_of_mem_Om hcO)) ((hO c).1 hcO) h1 h2
   obtain ⟨hvN, h0v, hv1⟩ := step h h5 hx rfl hcw hx2 (fun _ _ hyu => hyu) (fun _ hA0 _ => hA0)
   have hmem : (x : Mat) *ᵥ (e 1 + e 2) ∈ Om Γ := (mulVec_mem_Om_iff hx).2 ((hO _).2 pE12)
   rw [Matrix.mulVec_add, hx2] at hmem
@@ -160,7 +160,7 @@ theorem ne_mC (h : Hyp Γ) (h5 : FiveInv Γ) : (cfgOf Γ).1 ≠ mC := by
     have := (mulVec_mem_Om_iff hx).2 ((hO _).2 pC022)
     rw [Matrix.mulVec_add, Matrix.mulVec_smul, hx2] at this
     exact (hO _).1 this
-  have hcw := wtU_C c (mem_nonzeroL c (ne_zero_of_mem_Om hcO)) ((hO c).1 hcO) h1 h2
+  have hcw := wtU_C c (Certificates.Kernel.C899051.mem_nonzeroL c (ne_zero_of_mem_Om hcO)) ((hO c).1 hcO) h1 h2
   have hfix : ∀ y : Mat, y *ᵥ c = c → y *ᵥ (e 0 - c) = e 0 - c → y *ᵥ e 0 = e 0 := by
     intro y hyc hyu
     have := Matrix.mulVec_add y c (e 0 - c)

@@ -5,7 +5,6 @@ public import Certificates.Kernel.Ly3085.Cent
 public import Certificates.Kernel.Ly3085.Omega.Base2
 public import CFSG.Sporadic.Ly.OmegaAct
 public import CFSG.Certificates.Kernel.LyOmega.PackSound
-public import CFSG.Certificates.Kernel.LyOmega.GlueSound
 public import CFSG.Certificates.Kernel.LyOmega.SoundB1
 public import CFSG.Certificates.Kernel.LyOmega.SoundB2
 public import CFSG.Certificates.Kernel.LyOmega.SoundB3
@@ -13,6 +12,11 @@ public import CFSG.Certificates.Kernel.LyOmega.SoundB4
 public import CFSG.Certificates.Kernel.SporSch.StrNl
 public import CFSG.RankThree.Native.LySeedOperator
 public import CFSG.LinearAlgebra.SelfAdjointRankFactorization
+import CFSG.Certificates.Kernel.LyOmega.SoundCNode
+import CFSG.Certificates.Kernel.LyOmega.SoundMulCore
+public import CFSG.Certificates.Kernel.LyOmega.TreeSound
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public noncomputable section
 
@@ -68,19 +72,17 @@ theorem one_facts : LCanon 12 111 111 CFSG.KD.LyOm.BC.ONEF ∧ bigM CFSG.KD.LyOm
 theorem fmul {X Y : ℕ} (hX : LCanon 12 111 111 X) (hY : LCanon 12 111 111 Y) :
     LCanon 12 111 111 (CFSG.KC.LyOm.fMul CFSG.KD.LyOm.BC X Y) ∧
       bigM (CFSG.KC.LyOm.fMul CFSG.KD.LyOm.BC X Y) = bigM X * bigM Y :=
-  fMul_sound hBC hX hY
+  MC.fMul_sound hBC hX hY
 
 theorem bmul {X Y : ℕ} (hX : LCanon 12 7 111 X) (hY : LCanon 12 111 111 Y) :
     LCanon 12 7 111 (CFSG.KC.LyOm.bMul CFSG.KD.LyOm.BC X Y) ∧
       blkM (CFSG.KC.LyOm.bMul CFSG.KD.LyOm.BC X Y) = blkM X * bigM Y :=
-  bMul_sound hBC hX hY
+  MC.bMul_sound hBC hX hY
 
 theorem smul7 {X Y : ℕ} (hX : LCanon 11 7 7 X) (hY : LCanon 11 7 7 Y) :
     LCanon 11 7 7 (CFSG.KC.LyOm.sMul CFSG.KD.LyOm.SC X Y) ∧
       smM (CFSG.KC.LyOm.sMul CFSG.KD.LyOm.SC X Y) = smM X * smM Y :=
-  sMul_sound hSC hX hY
-
-theorem beq_eq {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
+  MC.sMul_sound hSC hX hY
 
 theorem allL_mem {f : ℕ → Bool} : ∀ {l : List ℕ}, CFSG.KD.LyOm.allL f l = true → ∀ x ∈ l, f x = true
   | [], _, x, hx => absurd hx List.not_mem_nil
@@ -133,8 +135,8 @@ theorem t_facts : Tm * TIm = 1 ∧ TIm * Tm = 1 := by
   have cT := vld_mem (X := CFSG.KD.LyOm.T) (by memL)
   have cTI := vld_mem (X := CFSG.KD.LyOm.TI) (by memL)
   refine ⟨?_, ?_⟩
-  · rw [Tm, TIm, ← (fmul cT cTI).2, beq_eq CFSG.KD.LyOm.tti, one_facts.2]
-  · rw [Tm, TIm, ← (fmul cTI cT).2, beq_eq CFSG.KD.LyOm.tit, one_facts.2]
+  · rw [Tm, TIm, ← (fmul cT cTI).2, Nat.eq_of_beq_eq_true CFSG.KD.LyOm.tti, one_facts.2]
+  · rw [Tm, TIm, ← (fmul cTI cT).2, Nat.eq_of_beq_eq_true CFSG.KD.LyOm.tit, one_facts.2]
 
 theorem mat_transpose_inv (hseed : LySeed) (g : J hseed) :
     (mat hseed g)ᵀ * (mat hseed g⁻¹)ᵀ = 1 := by
@@ -148,9 +150,9 @@ theorem p_of (hseed : LySeed) {g : J hseed} {P PI Gt : ℕ} (cP : LCanon 12 111 
     Tm * bigM P * TIm = (mat hseed g)ᵀ ∧ Tm * bigM PI * TIm = (mat hseed g⁻¹)ᵀ := by
   have cT := vld_mem (X := CFSG.KD.LyOm.T) (by memL)
   have e1 : Tm * bigM P = (mat hseed g)ᵀ * Tm := by
-    rw [Tm, ← (fmul cT cP).2, beq_eq hp, (fmul cGt cT).2, hGt]
+    rw [Tm, ← (fmul cT cP).2, Nat.eq_of_beq_eq_true hp, (fmul cGt cT).2, hGt]
   have e2 : bigM P * bigM PI = 1 := by
-    rw [← (fmul cP cPI).2, beq_eq hpi, one_facts.2]
+    rw [← (fmul cP cPI).2, Nat.eq_of_beq_eq_true hpi, one_facts.2]
   have h1 : Tm * bigM P * TIm = (mat hseed g)ᵀ := by
     rw [e1, Matrix.mul_assoc, t_facts.1, Matrix.mul_one]
   refine ⟨h1, ?_⟩
@@ -179,10 +181,10 @@ theorem p_facts (hseed : LySeed) :
   have cG0 := vld_mem (X := CFSG.KD.LyOm.Gt0) (by memL)
   have cG1 := vld_mem (X := CFSG.KD.LyOm.Gt1) (by memL)
   have hG0 : bigM CFSG.KD.LyOm.Gt0 = (mat hseed (aStar hseed 2))ᵀ := by
-    rw [← beq_eq CFSG.KD.LyOm.gt0, (SB2.fTr_sound (af_facts hseed (j := 2) (by norm_num)).1).2,
+    rw [← Nat.eq_of_beq_eq_true CFSG.KD.LyOm.gt0, (SB2.fTr_sound (af_facts hseed (j := 2) (by norm_num)).1).2,
       (af_facts hseed (j := 2) (by norm_num)).2.1]
   have hG1 : bigM CFSG.KD.LyOm.Gt1 = (mat hseed (aStar hseed 3))ᵀ := by
-    rw [← beq_eq CFSG.KD.LyOm.gt1, (SB2.fTr_sound (af_facts hseed (j := 3) (by norm_num)).1).2,
+    rw [← Nat.eq_of_beq_eq_true CFSG.KD.LyOm.gt1, (SB2.fTr_sound (af_facts hseed (j := 3) (by norm_num)).1).2,
       (af_facts hseed (j := 3) (by norm_num)).2.1]
   obtain ⟨a0, b0⟩ := p_of hseed cP0 cPI0 cG0 hG0 CFSG.KD.LyOm.p0 CFSG.KD.LyOm.pi0
   obtain ⟨a1, b1⟩ := p_of hseed cP1 cPI1 cG1 hG1 CFSG.KD.LyOm.p1 CFSG.KD.LyOm.pi1
@@ -207,7 +209,7 @@ theorem gp_facts (hseed : LySeed) {l : ℕ}
 theorem fWord_cons (G : ℕ → ℕ) (X l : ℕ) (w : List ℕ) :
     CFSG.KC.LyOm.fWord CFSG.KD.LyOm.BC G X (l :: w) =
       CFSG.KC.LyOm.fWord CFSG.KD.LyOm.BC G (CFSG.KC.LyOm.fMul CFSG.KD.LyOm.BC X (G l)) w :=
-  strictN_eq' _ _
+  CFSG.KS.Ord.strictN_eqO _ _
 
 theorem fWord_append (G : ℕ → ℕ) : ∀ (u v : List ℕ) (X : ℕ),
     CFSG.KC.LyOm.fWord CFSG.KD.LyOm.BC G X (u ++ v) =
@@ -291,7 +293,7 @@ theorem up_eq : bigM LySv.UP = lyU * E7 := by
   ext i j
   rw [bigM_toMat, LySvF.up_eq, toMat_apply]
   simp only [CFSG.KS.SporSch.LySev.padU, Matrix.mul_apply, E7]
-  rw [CFSG.KS.SporSch.LyM.ofFn_get! _ i.2, CFSG.KS.SporSch.LyM.ofFn_get! _ j.2]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ i.2, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ j.2]
   by_cases hj : j.val < 7
   · rw [ite_eq_left hj, uArr_get i.val i.2 j.val hj]
     rw [Finset.sum_eq_single ⟨j.val, hj⟩]
@@ -326,8 +328,6 @@ theorem mul_E7_apply {m : Type*} (M : Matrix m (Fin 7) (ZMod 5)) (r : m) (c : Fi
     simp [E7, this]
   · simp
 
-theorem fldW_eq'' (r o w : ℕ) : CFSG.KC.LL.fldW r o w = r / 2 ^ o % 2 ^ w := fldW_eq r o w
-
 theorem fld_eq (r o : ℕ) {m w : ℕ} (hm : m = 2 ^ w - 1) :
     Nat.land (Nat.shiftRight r o) m = r / 2 ^ o % 2 ^ w := by
   subst hm
@@ -346,7 +346,7 @@ theorem fl_eq : bigM CFSG.KD.LyOm.FL = lyF := by
   rw [lyF, toMat_apply]
   unfold bpForm CFSG.Sporadic.Ly.Native.matOfDigits CFSG.Sporadic.Ly.Native.digitsOf
   simp only
-  rw [CFSG.KS.SporSch.LyM.ofFn_get! _ i.2, CFSG.KS.SporSch.LyM.ofFn_get! _ j.2, hs]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ i.2, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ j.2, hs]
   have ht : 111 * i.val + j.val < 12321 := by omega
   have hl : 111 * i.val + j.val < (CFSG.KD.LyOm.LyFDT.chars.filter (· ≠ '\n')).length := by
     rw [hlen]
@@ -373,11 +373,11 @@ theorem ss_facts : LCanon 11 7 7 CFSG.KD.LyOm.SS ∧ smM CFSG.KD.LyOm.SS = lySma
   generalize hs : CFSG.KD.LyOm.SC = s at h
   obtain ⟨h1, h2⟩ := bAnd_true h
   subst hX hs
-  refine ⟨sVld_sound hSC h1, ?_⟩
+  refine ⟨CentPf.sVld' hSC h1, ?_⟩
   have hr := recAnd (p := fun t => Nat.beq (CFSG.KC.LyOm.sEnt CFSG.KD.LyOm.SS (Nat.div t 7)
     (Nat.mod t 7)) (Nat.land (Nat.shiftRight LySv.DG (Nat.mul 4 (Nat.add 777 t))) 15)) 49 h2
   ext i j
-  have e := beq_eq (hr (7 * i.val + j.val) (by omega))
+  have e := Nat.eq_of_beq_eq_true (hr (7 * i.val + j.val) (by omega))
   have d1 : Nat.div (7 * i.val + j.val) 7 = i.val := by
     change (7 * i.val + j.val) / 7 = i.val
     omega
@@ -386,7 +386,7 @@ theorem ss_facts : LCanon 11 7 7 CFSG.KD.LyOm.SS ∧ smM CFSG.KD.LyOm.SS = lySma
     omega
   rw [d1, d2] at e
   unfold CFSG.KC.LyOm.sEnt at e
-  rw [fldW_eq] at e
+  rw [CFSG.KS.SporSch.HNXP.fldW_eq] at e
   simp only [smM, ent, lySmall, Matrix.of_apply]
   rw [LySvF.bp_eq, LySvD.bpD_get (by omega)]
   have e3 : 77 * i.val + 11 * j.val = 11 * 7 * i.val + 11 * j.val := by ring
@@ -402,7 +402,7 @@ theorem ut_of
     LCanon 12 7 111 UT ∧ blkM UT = (mat hseed (abWord hseed w) * lyU)ᵀ := by
   unfold CFSG.KD.LyOm.utOK at h
   obtain ⟨h1, h2⟩ := bAnd_true h
-  refine ⟨bVld_sound hBC h1, ?_⟩
+  refine ⟨CN.bVld_sound hBC h1, ?_⟩
   have htr := SB1.trOK_sound h2
   obtain ⟨cw, ew⟩ := gab_word hseed w _ hw one_facts.1
   have cU : LCanon 12 111 111 LySv.UP := canon_vld LySv.vUP
@@ -423,7 +423,7 @@ theorem pp_of (hseed : LySeed) {UT PP : ℕ} {g : J hseed}
     LCanon 11 7 7 PP ∧ smM PP = (mat hseed g * lyU)ᵀ * lyF * lyU := by
   unfold CFSG.KD.LyOm.ppOK at h
   obtain ⟨h1, h2⟩ := bAnd_true h
-  refine ⟨sVld_sound hSC h1, ?_⟩
+  refine ⟨CentPf.sVld' hSC h1, ?_⟩
   have cFL := vld_mem (X := CFSG.KD.LyOm.FL) (by memL)
   have cU : LCanon 12 111 111 LySv.UP := canon_vld LySv.vUP
   have b1 := bmul cUT cFL
@@ -440,7 +440,7 @@ theorem be_of {PP BE : ℕ} (cPP : LCanon 11 7 7 PP) (h : CFSG.KD.LyOm.beOK PP B
     LCanon 11 7 7 BE ∧
       smM BE = (smM PP)ᵀ * (smM CFSG.KD.LyOm.SS)ᵀ * smM PP := by
   unfold CFSG.KD.LyOm.beOK at h
-  have e := beq_eq h
+  have e := Nat.eq_of_beq_eq_true h
   obtain ⟨cT, eT⟩ := CFSG.KS.LyOm.Pack.sTr_sound cPP
   obtain ⟨cS, eS⟩ := CFSG.KS.LyOm.Pack.sTr_sound ss_facts.1
   have m1 := smul7 cS cPP
@@ -486,7 +486,7 @@ theorem lyF_symm : lyFᵀ = lyF := by
   obtain ⟨h1, -⟩ := bAnd_true h
   subst hX
   have cFL := vld_mem (X := CFSG.KD.LyOm.FL) (by memL)
-  rw [← fl_eq, ← (SB2.fTr_sound cFL).2, beq_eq h1]
+  rw [← fl_eq, ← (SB2.fTr_sound cFL).2, Nat.eq_of_beq_eq_true h1]
 
 theorem rep_facts
     (hseed : LySeed) {UT PP BE : ℕ} {w : List ℕ} (hw : ∀ l ∈ w, l < 4)
@@ -575,10 +575,10 @@ theorem beta_parts : CFSG.KD.LyOm.BE1 = 0 ∧ CFSG.KD.LyOm.BE2 ≠ CFSG.KD.LyOm.
     unfold CFSG.KC.Ord.notB
     rw [Nat.beq_refl]
     exact Bool.false_ne_true
-  refine ⟨beq_eq a1, nb a2, sVld_sound hSC a3, ?_, sVld_sound hSC a5, ?_, nb a7, sVld_sound hSC a8,
-    nb a9, beq_eq a10⟩
-  · rw [beq_eq a4, smM_one]
-  · rw [beq_eq a6, smM_one]
+  refine ⟨Nat.eq_of_beq_eq_true a1, nb a2, CentPf.sVld' hSC a3, ?_, CentPf.sVld' hSC a5, ?_, nb a7, CentPf.sVld' hSC a8,
+    nb a9, Nat.eq_of_beq_eq_true a10⟩
+  · rw [Nat.eq_of_beq_eq_true a4, smM_one]
+  · rw [Nat.eq_of_beq_eq_true a6, smM_one]
 
 theorem imOp_opE
     (hseed : LySeed) :

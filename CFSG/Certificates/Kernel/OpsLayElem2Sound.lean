@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.OpsLayElem2
 public import CFSG.Certificates.Kernel.OpsLayGKFSound
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem elem2OK_of (S : Sim O₀ O) {Xs : List M} {xs : List Nat} (h : List.Fora
     elem2OK O₀ Xs tests = true := by
   unfold elem2OK at he ⊢
   simp only [Bool.and_eq_true] at he ⊢
-  exact ⟨⟨all_of_forall₂ (p := sqOK O₀) (q := sqOK O)
+  exact ⟨⟨all_of_forall₂ (P := sqOK O₀) (p := sqOK O)
     (fun _ _ hX hs => S.eq (S.mul hX hX) S.one hs) h he.1.1, S.commsOK h he.1.2⟩,
     kerOK2_of S h hT he.2⟩
 

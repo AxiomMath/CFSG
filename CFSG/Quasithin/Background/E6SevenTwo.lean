@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.E6TenBlock
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,17 +14,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_mul_zpow_of_mem {U : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normalizer (U : Set G))
-    {x : G} (hx : x ∈ U ⊔ Subgroup.zpowers c) : ∃ u ∈ U, ∃ k : ℤ, x = u * c ^ k := by
-  have hset : ((U ⊔ Subgroup.zpowers c : Subgroup G) : Set G) =
-      (U : Set G) * (Subgroup.zpowers c : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left U _ (Subgroup.zpowers_le.2 hcN)
-  have hx' : x ∈ ((U ⊔ Subgroup.zpowers c : Subgroup G) : Set G) := hx
-  rw [hset] at hx'
-  obtain ⟨u, hu, y, ⟨k, rfl⟩, rfl⟩ := hx'
-  exact ⟨u, hu, k, rfl⟩
-
 theorem exists_inner_of_alt3 {U : Subgroup G} {c g : G} (hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a)
     (hU1 : U ≠ ⊥) (hc3 : orderOf c = 3) (hcN : c ∈ Subgroup.normalizer (U : Set G))
     (hcfix : ∀ u ∈ U, u ≠ 1 → c * u * c⁻¹ ≠ u)
@@ -31,7 +22,7 @@ theorem exists_inner_of_alt3 {U : Subgroup G} {c g : G} (hUc : ∀ a ∈ U, ∀ 
     ∃ u ∈ U, ∀ l ∈ U ⊔ Subgroup.zpowers c, g * l * g⁻¹ = u * l * u⁻¹ := by
   have hgc : g * c * g⁻¹ ∈ U ⊔ Subgroup.zpowers c :=
     (Subgroup.mem_normalizer_iff.1 hgN c).1 (Subgroup.mem_sup_right (Subgroup.mem_zpowers c))
-  obtain ⟨u₀, hu₀, k, hk⟩ := exists_mul_zpow_of_mem hcN hgc
+  obtain ⟨u₀, hu₀, k, hk⟩ := exists_mul_zpow_of_mem_sup hcN hgc
   have hact : ∀ u ∈ U, c ^ (k - 1) * u * (c ^ (k - 1))⁻¹ = u := by
     intro u hu
     have hcu : c * u * c⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.1 hcN u).1 hu
@@ -157,24 +148,6 @@ theorem exists_inner_of_alt3 {U : Subgroup G} {c g : G} (hUc : ∀ a ∈ U, ∀ 
       rw [hk, huc]
   exact fun l hl => hle hl
 
-omit [Finite G] in
-theorem eq_of_ne_one_of_card_le_two {X : Type*} [Group X] [Finite X] (h : Nat.card X ≤ 2)
-    {x y : X} (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  by_contra hxy
-  let f : Fin 3 → X := fun i => if i = 0 then 1 else if i = 1 then x else y
-  have hinj : Function.Injective f := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp only [f] at hij
-    all_goals first
-      | rfl
-      | (exfalso; simp only [Fin.reduceFinMk, Fin.isValue, ↓reduceIte] at hij
-         first
-          | exact hx hij.symm | exact hx hij | exact hy hij.symm | exact hy hij
-          | exact hxy hij | exact hxy hij.symm)
-  have := Nat.card_le_card_of_injective f hinj
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
-
 theorem relIndex_le_two_of_alt3 {K L Q V : Subgroup G} (hK : CharTwo K) (hL : IsBlock2 K L)
     (h3 : IsAltType L 3) (hQ : IsSylowTwoOf Q K) (hJ : L = ⁅L, thompsonJ Q⁆) (hVQ : V ≤ Q)
     (hQV : Q ≤ Subgroup.centralizer (V : Set G)) :
@@ -183,7 +156,7 @@ theorem relIndex_le_two_of_alt3 {K L Q V : Subgroup G} (hK : CharTwo K) (hL : Is
   obtain ⟨hQU, hU4, hUsq, hUc, hL12, hZ, c, hcL, hc3, hcN, hcfix, hLeq⟩ :=
     IsShort2.alt3_structure hL.1 h3
   set U := blockU L with hUdef
-  have hUL : U ≤ L := (C1.blockU_le_blockQ hL.1).trans (C1.blockQ_le L)
+  have hUL : U ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hL.1).trans (Setup.Campbell.blockQ_le_self L)
   have hUQ : U ≤ Q := by
     rw [← hQU]
     exact (Setup.Campbell.pCoreOf_le_of_isSubnormal 2 hL.2.1 hL.2.2).trans
@@ -217,7 +190,7 @@ theorem relIndex_le_two_of_alt3 {K L Q V : Subgroup G} (hK : CharTwo K) (hL : Is
       _ = b := by rw [h1, mul_one]
   have hJN : thompsonJ Q ≤ Subgroup.normalizer (L : Set G) := by
     intro q hq
-    have h1 := A3.sup_le_normalizer_commutator L (thompsonJ Q) (Subgroup.mem_sup_right hq)
+    have h1 := ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized L (thompsonJ Q) (Subgroup.mem_sup_right hq)
     rwa [← hJ] at h1
   obtain ⟨q, hqJ, hqU⟩ : ∃ q ∈ thompsonJ Q, ∃ u ∈ U, q * u * q⁻¹ ≠ u := by
     by_contra hall
@@ -235,7 +208,7 @@ theorem relIndex_le_two_of_alt3 {K L Q V : Subgroup G} (hK : CharTwo K) (hL : Is
       rw [hLeq] at hl
       have e : l * q * l⁻¹ * q⁻¹ = l * (q * l * q⁻¹)⁻¹ := by group
       rw [e, hwl l hl]
-      obtain ⟨u, hu, k, rfl⟩ := exists_mul_zpow_of_mem hcN hl
+      obtain ⟨u, hu, k, rfl⟩ := exists_mul_zpow_of_mem_sup hcN hl
       have hckN : c ^ k ∈ Subgroup.normalizer (U : Set G) := Subgroup.zpow_mem _ hcN k
       have e2 : u * c ^ k * (w * (u * c ^ k) * w⁻¹)⁻¹ =
           u * (c ^ k * w * (c ^ k)⁻¹) * u⁻¹ * w⁻¹ := by group
@@ -311,7 +284,7 @@ theorem relIndex_le_two_of_alt3 {K L Q V : Subgroup G} (hK : CharTwo K) (hL : Is
     have ha1 := hne1 ha hn₁ hal
     have hb1 := hne1 hb hn₂ hbl
     have hab : a = b := by
-      have := eq_of_ne_one_of_card_le_two hCU2 (x := ⟨a, ha⟩) (y := ⟨b, hb⟩)
+      have := eq_of_ne_one_of_card_le_two hCU2 (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
         (fun h => ha1 (congrArg Subtype.val h)) (fun h => hb1 (congrArg Subtype.val h))
       exact congrArg Subtype.val this
     subst hab

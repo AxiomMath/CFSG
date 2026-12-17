@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35StdA1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std1
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,18 +29,11 @@ theorem exists_edge_not_Qv (hS : Sit H M S) {l β : Geo H M} (hβ : β ∈ nbrs 
   have hker : ψ.ker = (stab l ⊓ stab β).subgroupOf (stab l) := by
     ext x
     rw [MonoidHom.mem_ker, hψ x, Subgroup.mem_subgroupOf]
-    exact ⟨fun h => Qv_le_edge hS.glob.amalg hβ h, fun h => hcon _ h⟩
+    exact ⟨fun h => Qv_le_inf hS.glob.amalg hβ h, fun h => hcon _ h⟩
   have hodd := (sylow_stab_inf_left hS.glob.amalg hβ).2.2
   rw [← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hs, Subgroup.card_top,
-    card_perm3] at hodd
+    card_perm_three] at hodd
   exact hodd (by norm_num)
-
-theorem centerOf_stab_bot (hS : Sit H M S) {l : Geo H M} (hl : vtype l = true) :
-    centerOf (stab l) = ⊥ := by
-  obtain ⟨β, δ, δ', hn, -⟩ := nbrs_S3 hS hl
-  have hβ : β ∈ nbrs l := by rw [hn]; simp
-  exact centerOf_eq_bot_of_Zv_central hS.glob.amalg (mem_nbrs_symm.mp hβ)
-    (hS.glob.central β (vtype_nbr_S3 hl hβ))
 
 omit [Finite G] in
 theorem commute_of_words {l : Geo H M} {ψ : ↥(stab l) →* Equiv.Perm (Fin 3)}
@@ -119,11 +115,11 @@ theorem fixed_trivial (hS : Sit H M S) {l β : Geo H M} (hl : vtype l = true)
         calc (a * b) * x⁻¹ * (a * b)⁻¹ = ((a * b) * x * (a * b)⁻¹)⁻¹ := by group
           _ = x⁻¹ := by rw [hx.2]⟩ }
   have hT2 := (sylow_stab_inf_left hS.glob.amalg hβ).2.1
-  have hFT : F ≤ stab l ⊓ stab β := fun y hy => Qv_le_edge hS.glob.amalg hβ hy.1.1
+  have hFT : F ≤ stab l ⊓ stab β := fun y hy => Qv_le_inf hS.glob.amalg hβ hy.1.1
   have hnorm : ∀ t ∈ stab l, ∀ y ∈ F, t * y * t⁻¹ ∈ F := fun t ht y hy =>
     ⟨hy.1.conj hψ ht, conj_fixed hψ hc hc3 ht hy.1 hy.2⟩
   have hTn : stab l ⊓ stab β ≤ Subgroup.normalizer (F : Set G) := fun t ht =>
-    F53B3.O1.mem_normalizer_of_conj (fun n hn => hnorm t ht.1 n hn)
+    mem_normalizer_of_conj' (fun n hn => hnorm t ht.1 n hn)
       (fun n hn => by simpa using hnorm t⁻¹ (Subgroup.inv_mem _ ht.1) n hn)
   have hFne : F ≠ ⊥ := by
     intro h
@@ -131,7 +127,7 @@ theorem fixed_trivial (hS : Sit H M S) {l β : Geo H M} (hl : vtype l = true)
     rw [h, Subgroup.mem_bot] at this
     exact hne this
   obtain ⟨⟨e', he'⟩, he1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (F53B3.O1.inf_centralizer_ne_bot_of_normalized hT2 hFT hTn hFne)
+    (inf_centralizer_ne_bot_of_le hT2 hFT hTn hFne)
   obtain ⟨heF, heC⟩ := Subgroup.mem_inf.mp he'
   have hcomT : ∀ t ∈ stab l ⊓ stab β, Commute e' t := fun t ht =>
     (Subgroup.mem_centralizer_iff.mp heC t ht).symm
@@ -147,10 +143,10 @@ theorem fixed_trivial (hS : Sit H M S) {l β : Geo H M} (hl : vtype l = true)
         _ = e' := by rw [mul_assoc, hea.eq, inv_mul_cancel_left]
     exact (mul_inv_eq_iff_eq_mul.mp h4).symm
   have hall := commute_of_words hψ ha.1 hb h1 h2 h1' h2' h12 hea hbc
-    (fun q hq => hcomT q (Qv_le_edge hS.glob.amalg hβ hq))
+    (fun q hq => hcomT q (Qv_le_inf hS.glob.amalg hβ hq))
   have hmem : e' ∈ centerOf (stab l) :=
     ⟨pCoreOf_le 2 _ heF.1.1, Subgroup.mem_centralizer_iff.mpr fun g hg => (hall g hg).eq.symm⟩
-  rw [centerOf_stab_bot hS hl] at hmem
+  rw [C1.centerOf_stab_eq_bot hS hl] at hmem
   exact he1 (Subtype.ext (Subgroup.mem_bot.mp hmem))
 
 end S35.Std

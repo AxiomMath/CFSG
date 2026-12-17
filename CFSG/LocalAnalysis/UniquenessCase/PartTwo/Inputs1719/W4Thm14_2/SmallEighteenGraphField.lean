@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Background.GoldschmidtG22M12IdentLinear
 public import CFSG.Quasithin.Background.VolIExtraspecialRank
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bGamma
 import CFSG.LocalAnalysis.RankThreeUC.GN15FFOLinkPSLAut
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -36,7 +38,7 @@ private lemma frobPow_eq_frobSL_of_odd (hF : Fintype.card F = 2 ^ 2) {j : ℕ} (
     simpa using X7a.frobSL_iterate_card (F := F) (f := 2) hF g
   apply MonoidHom.ext
   intro g
-  rw [X7Sec.frobPow_eq_iterate]
+  rw [RankThreeUC.S15.GN15.FFO.PSL.frobPow_eq_iterate]
   induction t generalizing g with
   | zero => rfl
   | succ t ih =>
@@ -89,7 +91,7 @@ private lemma mulAut_comp_self_eq_id {j : ℕ}
     ∀ x : SL(3, F), al (al x) = x := by
   classical
   have : Group.IsPerfect (SL(3, F)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3) le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3) le_rfl
   have hint : ∀ x : SL(3, F), X7a.Intertwines ρ a x (al x) := by
     intro x u
     have h := hb x u
@@ -234,7 +236,7 @@ private lemma p0_conj_d0 (ω : F) (hω0 : ω ≠ 0) (hω3 : ω ^ 3 = 1) :
     graphFieldPerm⁻¹ * graphFieldDiag ω hω3 * graphFieldPerm =
       zHeis ω hω0 hω3 * graphFieldDiag ω hω3 := by
   have hp_inv : (graphFieldPerm (F := F))⁻¹ = graphFieldPerm * graphFieldPerm := by
-    rw [← pow_two, (CFSG.Fischer.Classification.sq_eq_inv_of_pow_three p0_pow_three).symm]
+    rw [← pow_two, (pow_two_eq_inv p0_pow_three).symm]
   rw [hp_inv]
   apply Subtype.ext
   show (graphFieldPerm * graphFieldPerm * graphFieldDiag ω hω3 * graphFieldPerm).val =
@@ -277,7 +279,7 @@ omit [Fintype F] in
 private lemma d0_mul_p0_inv_pow_three (ω : F) (hω3 : ω ^ 3 = 1) :
     (graphFieldDiag ω hω3 * graphFieldPerm⁻¹) ^ 3 = 1 := by
   have hp_inv : (graphFieldPerm (F := F))⁻¹ = graphFieldPerm * graphFieldPerm := by
-    rw [← pow_two, (CFSG.Fischer.Classification.sq_eq_inv_of_pow_three p0_pow_three).symm]
+    rw [← pow_two, (pow_two_eq_inv p0_pow_three).symm]
   rw [hp_inv]
   apply Subtype.ext
   show ((graphFieldDiag ω hω3 * (graphFieldPerm * graphFieldPerm)) ^ 3).val = (1 : SL(3, F)).val
@@ -298,7 +300,7 @@ private lemma slGraphFieldAut_d0 (ω : F) (hω3 : ω ^ 3 = 1) :
     CFSG.ComponentClassification.CatalogueBGraphField.slGraphFieldAut 3 F graphFieldFrob
         (graphFieldDiag ω hω3) = graphFieldDiag ω hω3 := by
   have hd_inv : (graphFieldDiag ω hω3)⁻¹ = graphFieldDiag ω hω3 * graphFieldDiag ω hω3 := by
-    rw [← pow_two, (sq_eq_inv_of_pow_three (d0_pow_three ω hω3)).symm]
+    rw [← pow_two, (pow_two_eq_inv (d0_pow_three ω hω3)).symm]
   apply Matrix.SpecialLinearGroup.toGL_injective
   rw [CFSG.ComponentClassification.CatalogueBGraphField.toGL_slGraphFieldAut]
   apply Units.ext
@@ -316,7 +318,7 @@ private lemma slGraphFieldAut_p0 :
     CFSG.ComponentClassification.CatalogueBGraphField.slGraphFieldAut 3 F graphFieldFrob
         (graphFieldPerm (F := F)) = graphFieldPerm (F := F) := by
   have hp_inv : (graphFieldPerm (F := F))⁻¹ = graphFieldPerm * graphFieldPerm := by
-    rw [← pow_two, (sq_eq_inv_of_pow_three p0_pow_three).symm]
+    rw [← pow_two, (pow_two_eq_inv p0_pow_three).symm]
   apply Matrix.SpecialLinearGroup.toGL_injective
   rw [CFSG.ComponentClassification.CatalogueBGraphField.toGL_slGraphFieldAut]
   apply Units.ext

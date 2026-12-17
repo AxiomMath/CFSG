@@ -20,6 +20,7 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.RankThree.PartOne.K128.D4Syl
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -70,7 +71,7 @@ theorem nonempty_autIn_d4 {Y : Type} [Group Y] {f : ℕ} (hev : Even f)
     exact hσ c
   have h3L : ∀ b, 3 ∣ Nat.card (orbitField TwistTag.D4 K σ.toRingHom b) - 1 := fun b => by
     rw [card_orbitField_D4_orientation Nat.prime_two hf1 hK (Or.inl rfl) hσ' b, ← pow_mul]
-    have h := two_pow_mod_three_of_even (hev.mul_right (TwistTag.D4.orbit b).card)
+    have h := two_pow_mod_three_even (hev.mul_right (TwistTag.D4.orbit b).card)
     have h1 : 1 ≤ 2 ^ (f * (TwistTag.D4.orbit b).card) := Nat.one_le_two_pow
     omega
   obtain ⟨y, hyM, hyH⟩ := Sec4.Res417Seven.exists_conj_le_graphFixedRootTorus σ hσ3 a (h3L a)
@@ -94,7 +95,7 @@ theorem nonempty_autIn_d4 {Y : Type} [Group Y] {f : ℕ} (hev : Even f)
     rw [conj_pow, conj_pow, ← map_pow, hB.2 d hd, map_one, mul_one, mul_inv_cancel, mul_one,
       mul_inv_cancel]
   have hVcomm : ∀ s ∈ V.subgroupOf C, ∀ t ∈ V.subgroupOf C, s * t = t * s := fun s hs t ht =>
-    Subtype.ext (K133H.graphFixedRootTorus_comm σ.toRingHom (Subgroup.mem_subgroupOf.1 hs).1
+    Subtype.ext (LocalAnalysis.GLTheoremA.I2015.td4n_graphFixedRootTorus_comm σ.toRingHom (Subgroup.mem_subgroupOf.1 hs).1
       (Subgroup.mem_subgroupOf.1 ht).1)
   have hVexp : ∀ t ∈ V.subgroupOf C, t ^ 3 = 1 := fun t ht => Subtype.ext (by
     rw [Subgroup.coe_pow]

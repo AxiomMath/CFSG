@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.LocalQT.Lat7
 public import CFSG.Certificates.Kernel.LocalQTBfsKSound
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Comp
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Make
+import CFSG.Init.Core
 
 public section
 
@@ -66,7 +67,7 @@ theorem rnc7_inj (hn : n ≤ 128) : Function.Injective (rnc7 : RN n → ℕ) := 
   exact this.symm
 
 theorem beq_rnc7 (hn : n ≤ 128) (x y : RN n) : (x == y) = Nat.beq (rnc7 x) (rnc7 y) := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, P.beq_iff, (rnc7_inj hn).eq_iff]
+  rw [Bool.eq_iff_iff, beq_iff_eq, beq_eq_true, (rnc7_inj hn).eq_iff]
 
 theorem map_rnc7_enc (L : List (Perm (Fin n))) : (L.map RN.enc).map rnc7 = L.map code7 := by
   rw [List.map_map]

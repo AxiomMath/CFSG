@@ -20,30 +20,6 @@ section Abs
 
 variable {G : Type} [Group G] [Finite G] {Y : Subgroup G}
 
-theorem mk_ne_one_of_involution {z : G} (hzY : z ∈ Y) (hz2 : z * z = 1) (hz1 : z ≠ 1) :
-    (QuotientGroup.mk ⟨z, hzY⟩ : ↥Y ⧸ classicalInvolutionOddCore ↥Y) ≠ 1 := by
-  intro h
-  rw [QuotientGroup.eq_one_iff] at h
-  have hzo : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz2) hz1
-  have hdvd : orderOf (⟨⟨z, hzY⟩, h⟩ : ↥(classicalInvolutionOddCore ↥Y)) ∣
-      Nat.card (classicalInvolutionOddCore ↥Y) := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hzo] at hdvd
-  exact (Nat.not_even_iff_odd.mpr (CFSG.ComponentClassification.OddCore.odd_card ↥Y))
-    (even_iff_two_dvd.mpr hdvd)
-
-theorem conj_ne_one_of_center_eq_bot {M : Type} [Group M] (hcen : Subgroup.center M = ⊥)
-    {w : M} (hw : w ≠ 1) : MulAut.conj w ≠ 1 := by
-  intro h
-  apply hw
-  have hwc : w ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut M => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * w = w * g * w⁻¹ * w := by rw [h1]
-      _ = w * g := by group
-  rwa [hcen, Subgroup.mem_bot] at hwc
-
 theorem mem_zStarOf_of_layerAut_eq_conj {d z : G} {H : Subgroup G}
     (hHY : ∀ h ∈ H, conjSub h Y = Y) (hHd : ∀ h ∈ H, h * d = d * h) (hzH : z ∈ H)
     (hdY : conjSub d Y = Y) (hzY : z ∈ Y)
@@ -214,106 +190,6 @@ theorem not_mem_zStarOf_of_layerAut_trivial {z : G} {F : Subgroup G} (hF2 : IsPG
   have hodd : Odd (Nat.card N) := CFSG.ComponentClassification.OddCore.odd_card ↥Y
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd)
 
-
-theorem not_mem_zStarOf_of_fix_of_normalizes {Y F : Subgroup G} (hF2 : IsPGroup 2 F)
-    (hFY : ∀ e ∈ F, conjSub e Y = Y) {z : G} (hzY : z ∈ Y) (hz2 : z * z = 1)
-    {x : ↥Y ⧸ classicalInvolutionOddCore ↥Y}
-    (hfix : ∀ e (he : e ∈ F), C25Y.layerAut Y (hFY e he) x = x)
-    (hxz : x * QuotientGroup.mk ⟨z, hzY⟩ * x⁻¹ ≠ QuotientGroup.mk ⟨z, hzY⟩)
-    (hxzc : (x * QuotientGroup.mk ⟨z, hzY⟩ * x⁻¹) * QuotientGroup.mk ⟨z, hzY⟩ =
-      QuotientGroup.mk ⟨z, hzY⟩ * (x * QuotientGroup.mk ⟨z, hzY⟩ * x⁻¹)) :
-    z ∉ zStarOf (Subgroup.centralizer (F : Set G)) := by
-  classical
-  intro hz
-  obtain ⟨x₀, rfl⟩ := QuotientGroup.mk_surjective x
-  set C := Subgroup.centralizer (F : Set G) with hC
-  have hOodd : Odd (Nat.card (oddCoreOf Y)) := by
-    unfold oddCoreOf
-    rw [Subgroup.card_map_of_injective Y.subtype_injective]
-    exact CFSG.ComponentClassification.OddCore.odd_card ↥Y
-  have hAN : ∀ a ∈ F, ∀ n ∈ oddCoreOf Y, a * n * a⁻¹ ∈ oddCoreOf Y := by
-    intro a ha n hn
-    have h1 : a * n * a⁻¹ ∈ conjSub a (oddCoreOf Y) := Generic.conj_mem_conjSub hn
-    rwa [← Thompson.oddCoreOf_conjSub_eq, hFY a ha] at h1
-  have hx : ∀ a ∈ F, (x₀ : G)⁻¹ * (a * x₀ * a⁻¹) ∈ oddCoreOf Y := by
-    intro a ha
-    have h1 := hfix a ha
-    rw [C25Y.layerAut_mk, QuotientGroup.eq] at h1
-    refine Subgroup.mem_map.mpr ⟨_, (classicalInvolutionOddCore ↥Y).inv_mem h1, ?_⟩
-    simp [C25Y.coe_conjOnSub, mul_assoc]
-  obtain ⟨n, hn, hfixn⟩ := exists_fixed_mem_coset_of_isPGroup hF2 hOodd hAN hx
-  have hnY : n ∈ Y := Subgroup.map_subtype_le _ hn
-  have hx₁Y : (x₀ : G) * n ∈ Y := Y.mul_mem x₀.2 hnY
-  have hx₁C : (x₀ : G) * n ∈ C := by
-    rw [hC, Subgroup.mem_centralizer_iff]
-    intro e he
-    have := hfixn e he
-    calc e * ((x₀ : G) * n) = e * ((x₀ : G) * n) * e⁻¹ * e := by group
-      _ = (x₀ : G) * n * e := by rw [this]
-  have hx₁bar : (QuotientGroup.mk (⟨(x₀ : G) * n, hx₁Y⟩ : ↥Y) :
-      ↥Y ⧸ classicalInvolutionOddCore ↥Y) = QuotientGroup.mk x₀ := by
-    rw [QuotientGroup.eq]
-    obtain ⟨n', hn', hn'n⟩ := Subgroup.mem_map.mp hn
-    have e : (⟨(x₀ : G) * n, hx₁Y⟩ : ↥Y)⁻¹ * x₀ = n'⁻¹ := by
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      rw [show ((n' : ↥Y) : G) = n from hn'n]
-      group
-    rw [e]
-    exact (classicalInvolutionOddCore ↥Y).inv_mem hn'
-  have hc := ((C25W.mem_zStarOf_iff C).mp hz).2 ((x₀ : G) * n)⁻¹ (C.inv_mem hx₁C)
-  set c : G := z⁻¹ * ((x₀ : G) * n)⁻¹⁻¹ * z * ((x₀ : G) * n)⁻¹ with hcdef
-  have hcY : c ∈ Y :=
-    Y.mul_mem (Y.mul_mem (Y.mul_mem (Y.inv_mem hzY) (Y.inv_mem (Y.inv_mem hx₁Y))) hzY)
-      (Y.inv_mem hx₁Y)
-  have hcodd : Odd (orderOf c) := by
-    obtain ⟨c', hc', hc'c⟩ := Subgroup.mem_map.mp hc
-    have h1 : orderOf c' ∣ Nat.card (classicalInvolutionOddCore ↥C) := by
-      have := orderOf_dvd_natCard (⟨c', hc'⟩ : ↥(classicalInvolutionOddCore ↥C))
-      rwa [Subgroup.orderOf_mk] at this
-    have h2 : orderOf c = orderOf c' := by
-      rw [← hc'c, Subgroup.subtype_apply, Subgroup.orderOf_coe]
-    rw [h2]
-    exact Odd.of_dvd_nat (CFSG.ComponentClassification.OddCore.odd_card ↥C) h1
-  set zb : ↥Y ⧸ classicalInvolutionOddCore ↥Y := QuotientGroup.mk ⟨z, hzY⟩ with hzb
-  set xb : ↥Y ⧸ classicalInvolutionOddCore ↥Y := QuotientGroup.mk x₀ with hxb
-  have hπc : (QuotientGroup.mk ⟨c, hcY⟩ : ↥Y ⧸ classicalInvolutionOddCore ↥Y) =
-      zb⁻¹ * (xb * zb * xb⁻¹) := by
-    have e1 : (⟨c, hcY⟩ : ↥Y) = (⟨z, hzY⟩ : ↥Y)⁻¹ * ⟨(x₀ : G) * n, hx₁Y⟩ * ⟨z, hzY⟩ *
-        (⟨(x₀ : G) * n, hx₁Y⟩ : ↥Y)⁻¹ := by
-      apply Subtype.ext
-      simp [hcdef]
-    rw [e1, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
-      QuotientGroup.mk_inv, hx₁bar, ← hzb]
-    group
-  have hzb2 : zb * zb = 1 := by
-    rw [hzb, ← QuotientGroup.mk_mul]
-    have : (⟨z, hzY⟩ : ↥Y) * ⟨z, hzY⟩ = 1 := Subtype.ext hz2
-    rw [this, QuotientGroup.mk_one]
-  have hzi : zb⁻¹ = zb := by
-    calc zb⁻¹ = zb⁻¹ * (zb * zb) := by rw [hzb2, mul_one]
-      _ = zb := by group
-  have hw2 : (xb * zb * xb⁻¹) * (xb * zb * xb⁻¹) = 1 := by
-    calc (xb * zb * xb⁻¹) * (xb * zb * xb⁻¹) = xb * (zb * zb) * xb⁻¹ := by group
-      _ = 1 := by rw [hzb2]; group
-  have hord : orderOf (zb⁻¹ * (xb * zb * xb⁻¹)) = 2 := by
-    rw [hzi]
-    refine orderOf_eq_prime ?_ ?_
-    · rw [pow_two]
-      calc zb * (xb * zb * xb⁻¹) * (zb * (xb * zb * xb⁻¹)) =
-            zb * ((xb * zb * xb⁻¹) * zb) * (xb * zb * xb⁻¹) := by group
-        _ = zb * (zb * (xb * zb * xb⁻¹)) * (xb * zb * xb⁻¹) := by rw [hxzc]
-        _ = (zb * zb) * ((xb * zb * xb⁻¹) * (xb * zb * xb⁻¹)) := by group
-        _ = 1 := by rw [hzb2, hw2, one_mul]
-    · intro h1
-      apply hxz
-      calc xb * zb * xb⁻¹ = zb⁻¹ * (zb * (xb * zb * xb⁻¹)) := by group
-        _ = zb := by rw [h1, mul_one, hzi]
-  have hdvd : orderOf (QuotientGroup.mk ⟨c, hcY⟩ : ↥Y ⧸ classicalInvolutionOddCore ↥Y) ∣
-      orderOf (⟨c, hcY⟩ : ↥Y) :=
-    orderOf_map_dvd (QuotientGroup.mk' (classicalInvolutionOddCore ↥Y)) _
-  rw [hπc, hord, Subgroup.orderOf_mk] at hdvd
-  exact (Nat.not_even_iff_odd.mpr hcodd) (even_iff_two_dvd.mpr hdvd)
 
 
 end Abs

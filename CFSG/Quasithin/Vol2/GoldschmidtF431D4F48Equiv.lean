@@ -70,7 +70,7 @@ theorem f48_equiv_small {Y₀ : Type} [Group Y₀] [Finite Y₀] (β : S.α.Comp
   have hall1 : ∀ p w, f (f1 (c := β) p • w) = f1 (c := S.ι) p • f w := by
     intro p w
     have := hrig π (fun x z => by
-        rw [hπ, f1_eq_f2 β x, hE2, Equiv.apply_symm_apply, f1_eq_f2 S.ι x])
+        rw [hπ, ASVolI.burnsideF4n_f1_alpha1 β x, hE2, Equiv.apply_symm_apply, ASVolI.burnsideF4n_f1_alpha1 S.ι x])
       (fun p z hz => by
         have hw : Near S.m β (f.symm z) := (hNear _).1 (by rw [Equiv.apply_symm_apply]; exact hz)
         rw [hπ, hE1 p _ hw, Equiv.apply_symm_apply]) hX p (f w)
@@ -85,7 +85,7 @@ theorem f48_equiv_small {Y₀ : Type} [Group Y₀] [Finite Y₀] (β : S.α.Comp
   have hΨ2' : ∀ q, Ψ (f2 (c := β) q) = Tι (f2 (c := S.ι) q) := hΨ2
   have hrange : ∀ g : β.G0, Ψ g ∈ Tι.range := by
     have hh : Tι.range.comap Ψ = ⊤ := by
-      rw [eq_top_iff, ← f1_sup_f2 β]
+      rw [eq_top_iff, ← H13.F431.U42.f48_f1_sup_f2 β]
       refine sup_le ?_ ?_
       · rintro _ ⟨p, rfl⟩
         exact ⟨f1 p, (hΨ1 p).symm⟩
@@ -104,7 +104,7 @@ theorem f48_equiv_small {Y₀ : Type} [Group Y₀] [Finite Y₀] (β : S.α.Comp
     hTι (by rw [hθ, hΨ2'])
   have hsurj : Function.Surjective θ := by
     have hh : θ.range = ⊤ := by
-      rw [eq_top_iff, ← f1_sup_f2 S.ι]
+      rw [eq_top_iff, ← H13.F431.U42.f48_f1_sup_f2 S.ι]
       refine sup_le ?_ ?_
       · rintro _ ⟨p, rfl⟩
         exact ⟨f1 p, hθ1 p⟩

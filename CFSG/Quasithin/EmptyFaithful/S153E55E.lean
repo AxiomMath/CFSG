@@ -36,9 +36,9 @@ theorem centerOf_P_le_V (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂
   have hA2 : IsPGroup 2 (centerOf (Pgp153 T M V₁ Mc g)) := hP2.to_le inf_le_left
   have hYUA : Y153 Mc M ⊔ UH153 T M V₁ Mc ≤
       Subgroup.normalizer ((centerOf (Pgp153 T M V₁ Mc g) : Subgroup G) : Set G) :=
-    (YU_le_normalizer_P hI).trans (normalizer_le_normalizer_centerOf _)
+    (YU_le_normalizer_P hI).trans (A4.normalizer_le_normalizer_centerOf _)
   have hTA : T ≤ Subgroup.normalizer ((centerOf (Pgp153 T M V₁ Mc g) : Subgroup G) : Set G) :=
-    (T_le_normalizer_P hI cx).trans (normalizer_le_normalizer_centerOf _)
+    (T_le_normalizer_P hI cx).trans (A4.normalizer_le_normalizer_centerOf _)
   have hy₁A := hYUA hy₁YU
   have hy₂A := hYUA hy₂YU
   have hVN : ∀ y ∈ Y153 Mc M ⊔ UH153 T M V₁ Mc, y ∈ Subgroup.normalizer (VZ T M : Set G) :=
@@ -195,8 +195,8 @@ theorem centerOf_P_le_V (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂
     intro tt htT w hw
     obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hw
     rw [map_mul]
-    exact Subgroup.mul_mem _ (key tt htT y₁ hy₁Y hy₁f a (mem_fixV_zpowers_iff.mp ha))
-      (key tt htT y₂ hy₂Y hy₂f b (mem_fixV_zpowers_iff.mp hb))
+    exact Subgroup.mul_mem _ (key tt htT y₁ hy₁Y hy₁f a (mem_fixV_zpowers_iff_apply.mp ha))
+      (key tt htT y₂ hy₂Y hy₂f b (mem_fixV_zpowers_iff_apply.mp hb))
   have hCbot : C = ⊥ := by
     by_contra hne
     have hT2 : IsPGroup 2 T := cx.c.hyp.isSylowTwoOf.2.1

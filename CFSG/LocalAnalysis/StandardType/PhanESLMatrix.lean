@@ -13,66 +13,21 @@ open scoped MatrixGroups
 
 variable {Fld : Type} [Field Fld]
 
-private theorem hmbMat_sl2Upper_eq_componentInitial (c : Fld) :
-    sl2Upper (k := Fld) c = CFSG.LocalAnalysis.ComponentInitial.sl2Upper Fld c :=
-  Subtype.ext rfl
-
-private theorem hmbMat_sl2Lower_eq_componentInitial (c : Fld) :
-    sl2Lower (k := Fld) c = CFSG.LocalAnalysis.ComponentInitial.sl2Lower Fld c :=
-  Subtype.ext rfl
-
-theorem sl2_hom_ext {G : Type*} [Group G] {φ ψ : SL(2, Fld) →* G}
-    (hu : ∀ c, φ (sl2Upper c) = ψ (sl2Upper c)) (hl : ∀ c, φ (sl2Lower c) = ψ (sl2Lower c)) :
-    φ = ψ := by
-  have hgen : Subgroup.closure (Set.range (sl2Upper (k := Fld)) ∪
-      Set.range (sl2Lower (k := Fld))) = ⊤ := by
-    rw [eq_top_iff, ← CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower (K := Fld)]
-    refine (Subgroup.closure_le _).2 ?_
-    rintro x (⟨c, rfl⟩ | ⟨c, rfl⟩)
-    · rw [← hmbMat_sl2Upper_eq_componentInitial]
-      exact Subgroup.subset_closure (Or.inl ⟨c, rfl⟩)
-    · rw [← hmbMat_sl2Lower_eq_componentInitial]
-      exact Subgroup.subset_closure (Or.inr ⟨c, rfl⟩)
-  refine MonoidHom.eq_of_eqOn_dense hgen ?_
-  rintro x (⟨c, rfl⟩ | ⟨c, rfl⟩)
-  · exact hu c
-  · exact hl c
-
-theorem sl3_hom_ext {G : Type*} [Group G] {φ ψ : SL(3, Fld) →* G}
-    (h0 : φ.comp (WeakCT.blk Fld 0) = ψ.comp (WeakCT.blk Fld 0))
-    (h1 : φ.comp (WeakCT.blk Fld 1) = ψ.comp (WeakCT.blk Fld 1)) : φ = ψ := by
-  have h0' : ∀ A, φ (WeakCT.blk Fld 0 A) = ψ (WeakCT.blk Fld 0 A) :=
-    fun A => DFunLike.congr_fun h0 A
-  have h1' : ∀ A, φ (WeakCT.blk Fld 1 A) = ψ (WeakCT.blk Fld 1 A) :=
-    fun A => DFunLike.congr_fun h1 A
-  have htop : MonoidHom.eqLocus φ ψ = ⊤ := by
-    rw [eq_top_iff, ← WeakCT.B12_sup_B23 (K := Fld)]
-    refine sup_le ?_ ?_
-    · rintro x ⟨A, rfl⟩
-      exact h0' A
-    · rintro x ⟨A, rfl⟩
-      exact h1' A
-  refine MonoidHom.ext fun x => ?_
-  have hx : x ∈ MonoidHom.eqLocus φ ψ := by
-    rw [htop]
-    exact Subgroup.mem_top x
-  exact hx
-
 variable (θ : Fld →+* Fld)
 
 theorem slSigma_sl2Upper (c : Fld) : slSigma θ 2 (sl2Upper c) = sl2Lower (-θ c) := by
   refine Subtype.ext ?_
-  rw [coe_slSigma, coe_sl2Lower, Matrix.adjugate_fin_two]
+  rw [coe_slSigma, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.adjugate_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.transpose_apply, Matrix.map_apply, coe_sl2Upper]
+    simp [Matrix.transpose_apply, Matrix.map_apply, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
 
 theorem slSigma_sl2Lower (c : Fld) : slSigma θ 2 (sl2Lower c) = sl2Upper (-θ c) := by
   refine Subtype.ext ?_
-  rw [coe_slSigma, coe_sl2Upper, Matrix.adjugate_fin_two]
+  rw [coe_slSigma, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.adjugate_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.transpose_apply, Matrix.map_apply, coe_sl2Lower]
+    simp [Matrix.transpose_apply, Matrix.map_apply, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
 
 theorem slSigma_torusHom (a : Fldˣ) :
     slSigma θ 2 (WeakCT.torusHom Fld a) = WeakCT.torusHom Fld (Units.map θ.toMonoidHom a)⁻¹ := by
@@ -246,7 +201,7 @@ theorem exists_mul_mem_slSU (hθ : ∀ c, θ (θ c) = c)
     let β : SL(2, Fld) := sl2Upper ((M : Matrix (Fin 2) (Fin 2) Fld) 0 1 / d)
     have hβB : β ∈ sl2Borel Fld := by
       show (β : Matrix (Fin 2) (Fin 2) Fld) 1 0 = 0
-      simp [β, coe_sl2Upper]
+      simp [β, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     have hMdet : (M : Matrix (Fin 2) (Fin 2) Fld) 0 0 * d
         - (M : Matrix (Fin 2) (Fin 2) Fld) 0 1
           * (M : Matrix (Fin 2) (Fin 2) Fld) 1 0 = 1 := by
@@ -257,7 +212,7 @@ theorem exists_mul_mem_slSU (hθ : ∀ c, θ (θ c) = c)
     rw [hd] at hMdet
     have hβcoe : (β : Matrix (Fin 2) (Fin 2) Fld)
         = !![1, (M : Matrix (Fin 2) (Fin 2) Fld) 0 1 / d; 0, 1] := by
-      simp [β, coe_sl2Upper]
+      simp [β, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     have hγcoe : (γ : Matrix (Fin 2) (Fin 2) Fld)
         = !![d⁻¹, 0; (M : Matrix (Fin 2) (Fin 2) Fld) 1 0, d] := rfl
     have hβγ : M = β * γ := by
@@ -291,7 +246,7 @@ theorem sl2_eq_torusHom_of_normalizes (A : SL(2, Fld))
       simpa [mul_assoc] using h1
     have hmat := congrArg (fun B : SL(2, Fld) => (B : Matrix (Fin 2) (Fin 2) Fld)) hdA
     have h := congrFun (congrFun hmat 1) 1
-    simp [Matrix.mul_apply, Fin.sum_univ_two, coe_sl2Upper] at h
+    simp [Matrix.mul_apply, Fin.sum_univ_two, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at h
     linear_combination h
   have h01 : (A : Matrix (Fin 2) (Fin 2) Fld) 0 1 = 0 := by
     obtain ⟨d, hd⟩ := hl 1
@@ -300,7 +255,7 @@ theorem sl2_eq_torusHom_of_normalizes (A : SL(2, Fld))
       simpa [mul_assoc] using h1
     have hmat := congrArg (fun B : SL(2, Fld) => (B : Matrix (Fin 2) (Fin 2) Fld)) hdA
     have h := congrFun (congrFun hmat 0) 0
-    simp [Matrix.mul_apply, Fin.sum_univ_two, coe_sl2Lower] at h
+    simp [Matrix.mul_apply, Fin.sum_univ_two, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe] at h
     linear_combination h
   have hdet : (A : Matrix (Fin 2) (Fin 2) Fld) 0 0 * (A : Matrix (Fin 2) (Fin 2) Fld) 1 1 = 1 := by
     have h : (A : Matrix (Fin 2) (Fin 2) Fld).det = 1 := A.2
@@ -325,7 +280,7 @@ private theorem hmbMat_apply_one_zero_of_normalizes (A : SL(3, Fld))
   have h1 := congrFun (congrFun hmat 1) 1
   have h2 := congrFun (congrFun hmat 2) 1
   simp [Matrix.mul_apply, Fin.sum_univ_three, WeakCT.blk, WeakCT.coe_blockSL_three_zero,
-    coe_sl2Upper] at h1 h2
+    CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at h1 h2
   exact ⟨by linear_combination h1, by linear_combination h2⟩
 
 private theorem hmbMat_apply_zero_one_of_normalizes (A : SL(3, Fld))
@@ -341,7 +296,7 @@ private theorem hmbMat_apply_zero_one_of_normalizes (A : SL(3, Fld))
   have h0 := congrFun (congrFun hmat 0) 0
   have h2 := congrFun (congrFun hmat 2) 0
   simp [Matrix.mul_apply, Fin.sum_univ_three, WeakCT.blk, WeakCT.coe_blockSL_three_zero,
-    coe_sl2Lower] at h0 h2
+    CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe] at h0 h2
   exact ⟨by linear_combination h0, by linear_combination h2⟩
 
 private theorem hmbMat_apply_zero_two_of_normalizes (A : SL(3, Fld))
@@ -357,7 +312,7 @@ private theorem hmbMat_apply_zero_two_of_normalizes (A : SL(3, Fld))
   have h0 := congrFun (congrFun hmat 0) 1
   have h1 := congrFun (congrFun hmat 1) 1
   simp [Matrix.mul_apply, Fin.sum_univ_three, WeakCT.blk, WeakCT.coe_blockSL_three_one,
-    coe_sl2Lower] at h0 h1
+    CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe] at h0 h1
   exact ⟨by linear_combination h0, by linear_combination h1⟩
 
 theorem sl3_eq_of_normalizes (A : SL(3, Fld))

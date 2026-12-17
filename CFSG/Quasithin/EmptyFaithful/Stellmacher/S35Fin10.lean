@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin3
 public import CFSG.Permutation.FinPackDec
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -132,8 +134,6 @@ theorem e5_enc : enc (1 : Perm (Fin 5)) = e5 := by
   unfold e5
   decide +kernel
 
-theorem hn5 : 5 ≤ 16 := by norm_num
-
 @[expose] def crd (w : orth.W) (i : Fin 5) : ZMod 2 :=
   Multiplicative.toAdd (w : ↥(G6.coreMod 5)).1 i
 
@@ -159,8 +159,6 @@ abbrev pairUp (p q r s : Fin 5) : Prop := (p = q ∧ r = s) ∨ (p = r ∧ q = s
 theorem oddW : ∀ p q r s : Fin 5, ¬ pairUp p q r s →
     ∃ j m : Fin 5, epv j m p + -epv j m q ≠ epv j m r + -epv j m s := by
   decide +kernel
-
-theorem zmod2_swap : ∀ x y : ZMod 2, x + -y = y + -x := by decide
 
 theorem zmod2_cancel : ∀ x y : ZMod 2, x + -x = y + -y := by decide
 
@@ -232,15 +230,15 @@ theorem pairK_iff (p q r s : Fin 5) : pairK p q r s = true ↔ pairUp p q r s :=
 
 theorem pK_iff (a b : Perm (Fin 5)) :
     pK (enc a) (enc b) = true ↔ ∀ i : Fin 5, pairUp (b⁻¹ (a⁻¹ i)) (a⁻¹ i) (b⁻¹ i) i := by
-  rw [pK, allLtK_iff, invCK_enc hn5, invCK_enc hn5]
+  rw [pK, allLtK_iff, invCK_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, invCK_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5]
   refine Iff.trans ⟨fun h (i : Fin 5) => h i i.2, fun h i hi => h ⟨i, hi⟩⟩ ?_
-  simp only [rd_enc hn5, pairK_iff]
+  simp only [rd_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, pairK_iff]
 
 theorem allP_iff (x y : Perm (Fin 5)) : allP (enc x) (enc y) = true ↔
     ∀ a ∈ kl x y, ∀ b ∈ kl x y, ∀ i : Fin 5, pairUp (b⁻¹ (a⁻¹ i)) (a⁻¹ i) (b⁻¹ i) i := by
   have hk : klK (enc x) (enc y) = [1, x, y, x * y].map enc := by
     rw [klK, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_nil, e5_enc,
-      enc_mul hn5]
+      enc_mul EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5]
   have hm : ∀ a, a ∈ kl x y ↔ a ∈ [1, x, y, x * y] := fun a => by simp [kl]
   simp only [allP, hk, allK_iff, List.forall_mem_map, pK_iff, hm]
 
@@ -248,10 +246,10 @@ theorem mem_invL (y : Perm (Fin 5)) (hy : y ∈ invF) : memK (enc y) invL = true
   obtain ⟨hy1, hyy⟩ := mem_invF.1 hy
   have h := walkK_sound inv_walk y
   have h1 : Nat.beq (enc y) e5 = false := by
-    rw [← e5_enc, beq_enc_eq_decide hn5]
+    rw [← e5_enc, beq_enc_eq_decide EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5]
     exact decide_eq_false hy1
   have h2 : Nat.beq (mulK 5 (enc y) (enc y)) e5 = true := by
-    rw [← e5_enc, mulK_enc hn5, hyy, Nat.beq_refl]
+    rw [← e5_enc, mulK_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, hyy, Nat.beq_refl]
   rw [h1, h2, Bool.not_true, Bool.false_or, Bool.false_or] at h
   exact h
 
@@ -267,20 +265,20 @@ theorem quadKl_iff : ∀ x ∈ invF, ∀ y ∈ invF, x ≠ y → x * y = y * x �
   obtain ⟨hx1, hxx⟩ := mem_invF.1 hx
   have h := walkK_sound quad_walk x
   have h1 : Nat.beq (enc x) e5 = false := by
-    rw [← e5_enc, beq_enc_eq_decide hn5]
+    rw [← e5_enc, beq_enc_eq_decide EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5]
     exact decide_eq_false hx1
   have h2 : Nat.beq (mulK 5 (enc x) (enc x)) e5 = true := by
-    rw [← e5_enc, mulK_enc hn5, hxx, Nat.beq_refl]
+    rw [← e5_enc, mulK_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, hxx, Nat.beq_refl]
   rw [h1, h2, Bool.not_true, Bool.false_or, Bool.false_or] at h
   have h3 := allK_iff.1 h _ (memK_iff.1 (mem_invL y hy))
   have h4 : Nat.beq (enc x) (enc y) = false := by
-    rw [beq_enc_eq_decide hn5]
+    rw [beq_enc_eq_decide EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5]
     exact decide_eq_false hxy
   have h5 : Nat.beq (mulK 5 (enc x) (enc y)) (mulK 5 (enc y) (enc x)) = true := by
-    rw [mulK_enc hn5, mulK_enc hn5, hc, Nat.beq_refl]
+    rw [mulK_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, mulK_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, hc, Nat.beq_refl]
   rw [h4, h5, Bool.not_true, Bool.false_or, Bool.false_or, beq_iff_eq] at h3
-  rw [h3, Bool.or_eq_true, Bool.not_eq_true', Bool.not_eq_true', evenK_enc_eq_decide hn5,
-    evenK_enc_eq_decide hn5, decide_eq_false_iff_not, decide_eq_false_iff_not]
+  rw [h3, Bool.or_eq_true, Bool.not_eq_true', Bool.not_eq_true', evenK_enc_eq_decide EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5,
+    evenK_enc_eq_decide EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, decide_eq_false_iff_not, decide_eq_false_iff_not]
 
 theorem isQuad_closure_pair_iff {x y : Perm (Fin 5)} (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hxy : x ≠ y)
     (hxx : x * x = 1) (hyy : y * y = 1) (hc : x * y = y * x) :
@@ -306,7 +304,7 @@ theorem isQuad_zpowers {x : Perm (Fin 5)} (hx : x * x = 1) : IsQuad (Subgroup.zp
   have key : ∀ x : Perm (Fin 5), x * x = 1 → ∀ w ∈ commF x, orth.act x w = w := by
     unfold commF; decide +kernel
   intro a ha w hw
-  rw [mem_zpowers_iff_of_mul_self hx] at ha
+  rw [mem_zpowers_sq hx] at ha
   rw [mem_commW_zpowers_iff] at hw
   rcases ha with rfl | rfl
   · rw [map_one]; rfl

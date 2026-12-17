@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf23Orb4Data
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf9Sev3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,26 +23,6 @@ variable (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent) (hHull : PrintedHull)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {S : Sylow 2 G}
   {R W H : Subgroup G}
-
-theorem exists_g_hCS {z g t : G} (hSylz : IsSylow2In ((S : Subgroup G) ⊓ Subgroup.centralizer ({z} : Set G))
-      (Subgroup.centralizer ({z} : Set G)))
-    (ht : t = g * z * g⁻¹) (hzH : Subgroup.centralizer ({z} : Set G) ≤ H) (hg : g ∉ H) :
-    ∃ g' : G, g' ∉ H ∧ t = g' * z * g'⁻¹ ∧
-      ∀ x ∈ (S : Subgroup G), t * x = x * t → x ∈ conjSub g' (S : Subgroup G) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.exists_g_hCS hSylz ht hzH hg
-
-theorem endgame_cases_Q8 (hΩ : HypOmegaGen Ω)
-    (hq8 : ∀ M ∈ Ω, ∀ P : Subgroup G, IsSylow2In P M → Nonempty (↥P ≃* QuaternionGroup 2))
-    {H : Subgroup G} {t : G}
-    (hbad : ∀ M ∈ Ω, IsUniqueInvolution M t → ∀ u ∈ M, orderOf u = 4 → u ∉ H)
-    {K₁ : Subgroup G} (hK₁ : K₁ ∈ Ω) (ht : IsUniqueInvolution K₁ t) {S₁ R₁ : Subgroup G}
-    (hS₁ : IsPGroup 2 S₁) (hR₁ : IsSylow2In R₁ K₁) (hR₁S : R₁ ≤ S₁) {d₁ d₂ : G}
-    (hd₁S : d₁ ∈ S₁) (hd₂S : d₂ ∈ S₁)
-    (g₁ : GoodInv H t d₁) (g₂ : GoodInv H t d₂) (g₃ : GoodInv H t (d₁ * d₂))
-    (hc : d₁ * d₂ = d₂ * d₁) :
-    conjSub d₁ K₁ ≠ K₁ ∧ conjSub d₂ K₁ ≠ K₁ ∧ conjSub (d₁ * d₂) K₁ ≠ K₁ :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.endgame_cases_Q8 hΩ hq8 hbad hK₁ ht hS₁ hR₁
-    hR₁S hd₁S hd₂S g₁ g₂ g₃ hc
 
 @[expose] def E187Orbit4Q8 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (Ω : Set (Subgroup G)) (K : Subgroup G) (S : Sylow 2 G)
@@ -62,7 +44,7 @@ theorem MinCexQ8.part2 (h : E18_6Q8) (h4 : E18_4CQ8) (hO4 : E187Orbit4Q8)
     (hzH : Subgroup.centralizer ({z} : Set G) ≤ H) :
     ∀ x : G, x * z * x⁻¹ ∈ H → x ∈ H := by
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hM : EtaMeet Ω := etaMeet_of_gen hΩ
   have hq8 : ∀ M ∈ Ω, ∀ P : Subgroup G, IsSylow2In P M → Nonempty (↥P ≃* QuaternionGroup 2) :=
     fun M hM => TwinDisc.forall_sylow_iso_of_exists (c.stand.q8 M hM)
@@ -75,7 +57,7 @@ theorem MinCexQ8.part2 (h : E18_6Q8) (h4 : E18_4CQ8) (hO4 : E187Orbit4Q8)
   by_contra hg
   have hz2' : orderOf (g * z * g⁻¹) = 2 := by
     rw [orderOf_conj_mul_inv_eq]
-    exact orderOf_eq_two_of_sq hz.ne_one hz.sq
+    exact orderOf_eq_two_of_involution hz.ne_one hz.sq
   have hv : IsPGroup 2 (Subgroup.zpowers (g * z * g⁻¹)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2']; norm_num)
   obtain ⟨h₁, hh₁H, hh₁⟩ := exists_conj_mem_of_sylow_le hSH hgt hv
@@ -94,7 +76,7 @@ theorem MinCexQ8.part2 (h : E18_6Q8) (h4 : E18_4CQ8) (hO4 : E187Orbit4Q8)
   obtain ⟨g₃, hg₃H, ht₃S, hCSyl⟩ := exists_good_t hSH hg₁H (ht₀ ▸ ht₀S)
   obtain ⟨t, ht₃⟩ : ∃ t, t = g₃ * z * g₃⁻¹ := ⟨_, rfl⟩
   rw [← ht₃] at ht₃S hCSyl
-  obtain ⟨g₂, hg₂H, ht, hCS⟩ := exists_g_hCS hSylz ht₃ hzH hg₃H
+  obtain ⟨g₂, hg₂H, ht, hCS⟩ := TwinThmE.exists_g_hCS hSylz ht₃ hzH hg₃H
   have hgood : GoodFourWD (S' : Subgroup G) H W' t := by
     by_cases hcomm : t * z = z * t
     · exact c'.goodFourD_of_commute hOdd hCent hHull hz hzH hg₂H ht ht₃S hcomm
@@ -109,7 +91,7 @@ theorem MinCexQ8.part2 (h : E18_6Q8) (h4 : E18_4CQ8) (hO4 : E187Orbit4Q8)
   have hWS : W' ≤ (S' : Subgroup G) := c'.stand.hW.2.1
   have hdS : ∀ d : G, d ∈ W' → GoodInv H t d → d ∈ conjSub g₂ (S' : Subgroup G) :=
     fun d hd gd => hCS d (hWS hd) gd.comm_t.symm
-  obtain ⟨m₁, m₂, m₃⟩ := endgame_cases_Q8 hΩ hq8 hbad hK₁ hK₁t
+  obtain ⟨m₁, m₂, m₃⟩ := TwinThmE.endgame_cases_Q8 hΩ hq8 hbad hK₁ hK₁t
     (isPGroup_conjSub g₂ S'.isPGroup) (hRsyl.conj g₂) (conjSub_mono hRS) (hdS d₁ hW₁ g₁')
     (hdS d₂ hW₂ g₂') g₁' g₂' g₃' hc
   exact hO4 G Ω K S' R W' H c' z g₂ t d₁ d₂ hz hzW' hzH hSylz hg₂H ht ht₃S hCS hCSyl g₁' g₂' g₃' hc

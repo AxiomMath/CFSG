@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection7.theorem_7_2
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -14,28 +16,6 @@ section
 
 variable {G : Type*} [Group G] [Finite G]
 
-private theorem CFSG.primeRank_le_card {R : Type*} [Group R] [Finite R] (q : ℕ) :
-    primeRank q R ≤ Nat.card R := by
-  let S : Set ℕ :=
-    {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧ n ≤ generatorRank A}
-  have hSbdd : BddAbove S := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨A, _hAq, _hAcomm, hnA⟩
-    exact le_trans hnA (le_trans (generatorRank_le_card_local (H := A)) (Subgroup.card_le_card_group A))
-  by_cases hS : S.Nonempty
-  · have hsSup_mem : sSup S ∈ S := Nat.sSup_mem hS hSbdd
-    rcases hsSup_mem with ⟨A, _hAq, _hAcomm, hsSup_le⟩
-    rw [primeRank]
-    exact le_trans hsSup_le (le_trans (generatorRank_le_card_local (H := A)) (Subgroup.card_le_card_group A))
-  · have hSempty : S = ∅ := Set.not_nonempty_iff_eq_empty.mp hS
-    have hSet :
-        {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧ n ≤ generatorRank A} =
-          ∅ := by
-      simpa [S] using hSempty
-    rw [primeRank, hSet]
-    simp
-
 private theorem CFSG.exists_pSubgroup_two_le_generatorRank_of_one_lt_groupRank
     {R : Type*} [Group R] [Finite R] (hrank : 1 < groupRank R) :
     ∃ p : Nat.Primes, ∃ B : Subgroup R,
@@ -47,7 +27,7 @@ private theorem CFSG.exists_pSubgroup_two_le_generatorRank_of_one_lt_groupRank
     refine ⟨Nat.card R, ?_⟩
     intro n hn
     rcases hn with ⟨q, _hqprime, hnq⟩
-    exact le_trans hnq (primeRank_le_card (R := R) q)
+    exact le_trans hnq (CFSG.primeRank_le_card (R := R) q)
   have hSnonempty : S.Nonempty := by
     by_contra hS
     have hSempty : S = ∅ := Set.not_nonempty_iff_eq_empty.mp hS
@@ -64,7 +44,7 @@ private theorem CFSG.exists_pSubgroup_two_le_generatorRank_of_one_lt_groupRank
     refine ⟨Nat.card R, ?_⟩
     intro n hn
     rcases hn with ⟨B, _hBq, _hBcomm, hnB⟩
-    exact le_trans hnB (le_trans (generatorRank_le_card_local (H := B)) (Subgroup.card_le_card_group B))
+    exact le_trans hnB (le_trans (CFSG.generatorRank_le_card (G := B)) (Subgroup.card_le_card_group B))
   have hTnonempty : T.Nonempty := by
     by_contra hT
     have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
@@ -106,7 +86,7 @@ public theorem CFSG.theorem_7_3
     simpa [S] using IsPGroup.map (p := q.val) (H := (S₀ : Subgroup C)) S₀.isPGroup C.subtype
   have hSfam : S ∈ section7HFamily (⊤ : Subgroup G) A ({q} : Set Nat.Primes) := by
     refine ⟨le_top, isPiSubgroup_singleton_of_isPGroup hS_q, ?_⟩
-    exact (le_centralizer_of_le_centralizer hS_le_C).trans (centralizer_le_normalizer S)
+    exact (CFSG.le_centralizer_comm hS_le_C).trans (centralizer_le_normalizer S)
   obtain ⟨R, hR, hS_le_R⟩ := exists_mem_section7HStarFamily_of_mem_family hSfam
   have hRfam : R ∈ section7HFamily (⊤ : Subgroup G) A ({q} : Set Nat.Primes) :=
     section7HStarFamily.mem_family hR
@@ -166,7 +146,7 @@ public theorem CFSG.theorem_7_3
     simpa using Nat.coprime_pow_primes 1 n₁ p.2 q.2 hpval_ne_qval
   have hBQ₁fix_top :
       (⨆ (x : B) (_ : x ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers x)) ↥Q₁) = ⊤ := by
-    simpa using proposition_1_16_a (G := ↥Q₁) (A := B) p.val hcopBQ₁ hB_noncyc
+    simpa using CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := ↥Q₁) (A := B) p.val hcopBQ₁ hB_noncyc
   obtain ⟨x₁, hx₁_ne, hx₁Q₁fix_nonbot⟩ :=
     exists_nontrivial_zpowers_fixedPoint_nonbot (A := B) (G := ↥Q₁) hBQ₁fix_top
   let x₁Center : Subgroup.center A := x₁
@@ -223,7 +203,7 @@ public theorem CFSG.theorem_7_3
     simpa using Nat.coprime_pow_primes 1 n₂ p.2 q.2 hpval_ne_qval
   have hBQ₂fix_top :
       (⨆ (x : B) (_ : x ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers x)) ↥Q₂) = ⊤ := by
-    simpa using proposition_1_16_a (G := ↥Q₂) (A := B) p.val hcopBQ₂ hB_noncyc
+    simpa using CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := ↥Q₂) (A := B) p.val hcopBQ₂ hB_noncyc
   obtain ⟨x₂, hx₂_ne, hx₂Q₂fix_nonbot⟩ :=
     exists_nontrivial_zpowers_fixedPoint_nonbot (A := B) (G := ↥Q₂) hBQ₂fix_top
   let x₂Center : Subgroup.center A := x₂
@@ -281,3 +261,22 @@ public theorem CFSG.theorem_7_3
     _ = Q₁.conjBy ((g * f : section7K A) : G) := by simp
 
 end
+
+namespace CFSG.StandardType.KGUniv
+open scoped commutatorElement
+
+public theorem eq_of_central_displacement_hom_aux {G H : Type*} [Group G] [Group H]
+    [Group.IsPerfect G] (f g : G →* H)
+    (h : ∀ x, (g x)⁻¹ * f x ∈ Subgroup.center H) : f = g := by
+  have hfg : ∀ x, f x = g x * ((g x)⁻¹ * f x) := fun x => by group
+  have hle : commutator G ≤ MonoidHom.eqLocus f g := by
+    rw [_root_.commutator_def G, Subgroup.commutator_le]
+    intro a _ b _
+    show f ⁅a, b⁆ = g ⁅a, b⁆
+    rw [map_commutatorElement, map_commutatorElement, hfg a, hfg b]
+    exact comm_mul_central _ _ (h a) (h b)
+  rw [Group.IsPerfect.commutator_eq_top] at hle
+  ext x
+  exact hle (Subgroup.mem_top x)
+
+end CFSG.StandardType.KGUniv

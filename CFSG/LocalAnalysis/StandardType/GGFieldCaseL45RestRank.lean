@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RestOmega
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RestCore
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,8 +36,8 @@ theorem mul_pow_mul_mul_pow_mem_iff {V : Subgroup G} {e₁ e₂ g₁ g₂ : G} (
     (he₂ : e₂ ∈ V) (hg₁ : g₁ ∈ Subgroup.normalizer (V : Set G))
     (hg₂ : g₂ ∈ Subgroup.normalizer (V : Set G)) (i j : ℕ) :
     (e₁ * g₁) ^ i * (e₂ * g₂) ^ j ∈ V ↔ g₁ ^ i * g₂ ^ j ∈ V := by
-  have h₁ := mul_pow_mul_inv_pow_mem he₁ hg₁ i
-  have h₂ := mul_pow_mul_inv_pow_mem he₂ hg₂ j
+  have h₁ := mul_pow_mul_inv_mem he₁ hg₁ i
+  have h₂ := mul_pow_mul_inv_mem he₂ hg₂ j
   have h₃ : g₁ ^ i * ((e₂ * g₂) ^ j * (g₂ ^ j)⁻¹) * (g₁ ^ i)⁻¹ ∈ V :=
     (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hg₁ i) _).mp h₂
   have e : (e₁ * g₁) ^ i * (e₂ * g₂) ^ j =

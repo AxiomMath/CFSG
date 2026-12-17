@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGNotCDefs
 public import CFSG.LocalAnalysis.StandardType.GGKGNotCLabel
 public import CFSG.LocalAnalysis.StandardType.GGKGDefs
 import CFSG.LocalAnalysis.StandardType.GGKGNcRank4
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -61,7 +62,7 @@ theorem kgNotC_twE6_of_inndiag
       (h : ModGL TwistTag.E6.tag K) h.2 (twistedE6InndiagConj_apply h)
       (by rw [← Subgroup.coe_pow, hp1]; rfl) (fun h' => hh1 (Subtype.ext h'))
   have hTame :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime LS hp
+    HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime LS hp
       (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.natCast_ne_zero_algebraicClosure_of_ne
         q.prime_p hp hK hpq) (fun h => absurd h (by decide)) hT hap h1
   obtain ⟨i, hqi, hJR⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup
@@ -69,7 +70,7 @@ theorem kgNotC_twE6_of_inndiag
   let eJ : ↥J ≃* ↥(rationalComponent LS.ρ LS.Γ (rootCharHom a) i) :=
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
   have hℓL : ringChar (AlgebraicClosure K) = q.p := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure]
+    rw [ringChar_algebraicClosure]
     exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow
       (n := q.exponent * 2) q.prime_p (by have := q.exponent_pos; omega)
       (by rw [hK, ← pow_mul])
@@ -106,7 +107,7 @@ theorem kgNotC_twE6
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .twistedE6 0 2 n := hM
   have hn : 1 ≤ n := hLM.admissible.2.1
   obtain ⟨-, K₀, _, _, hK₀, σ₀, hσ₀, ⟨e₀⟩⟩ :=
-    CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   let q : TauCeti.PrimePower := ⟨2, n, Nat.prime_two, by omega⟩
   have hq : q.card = 2 ^ n := TauCeti.PrimePower.card_def q
   have hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid := TauCeti.LieTypeIndex.valid_twistedE6 q

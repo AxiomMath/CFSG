@@ -24,7 +24,6 @@ public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Bender1970.S3.Setup
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -38,7 +37,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -53,6 +51,7 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -137,7 +136,7 @@ theorem suzuki_center_eq_bot {L : Type*} [Group L] [Finite L] [Group.IsPerfect L
   let e' := e.trans (suzukiCoverNativeEquiv n)
   let η := e'.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
   have hker : η.ker = Subgroup.center L :=
-    CFSG.QuasithinUnique.RankOneRecog.ker_comp_centerQuotient e'
+    ker_comp_mk'_center e'
   have hη : Function.Surjective η := e'.surjective.comp (QuotientGroup.mk'_surjective _)
   have hp' : IsPGroup 2 η.ker := by
     rw [hker]

@@ -47,7 +47,7 @@ theorem false_of_stronglyClosed (hyp : Hyp25 p f Ω K K' W S R R' z t u₁ u₂)
     (hEA : E ≤ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
     (hE1 : E ≠ ⊥) (hsc : fusionStronglyClosed (E : Set G) S) : False := by
   have hs : Hyp23Setting p f Ω K K' z := hyp.std.setting
-  have hKns := not_isSolvable_of_mem_mod hs.stand.hyp hs.stand.mem hs.hz
+  have hKns := StronglyEmbedded.UniqueCoset.not_isSolvable_of_mem hs.stand.hyp hs.stand.mem hs.hz
   have hnonab : ∃ a b : G, a * b ≠ b * a := by
     by_contra hab
     push Not at hab

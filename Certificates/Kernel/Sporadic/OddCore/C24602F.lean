@@ -20,6 +20,7 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Misc.RuInvHash
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
 public import CFSG.Monster.Code.Weights
+import CFSG.Shared.Certificates.Kernel.SporSch.PairJ3.Tab
 
 public section
 
@@ -37,27 +38,21 @@ open CertificateChecks.KernelSporSch
 
 local notation "⟪" x "⟫" => tabT (unpack 6156 13 x)
 
-theorem hn : szOK 6156 13 = true := J3BetaA5.base.1
-
 theorem bTbl : j3BetaTbl 7 = ⟪bK⟫ := J3BetaA5.beta_tab (by norm_num)
-
-theorem c2462hsF_eq (cnt : Nat) (T HS HSI : Nat → Nat) :
-    hsortPtKF 6156 13 (mask 13) cnt T HS HSI = hsortPtK 6156 13 (mask 13) cnt T HS HSI :=
-  funext (hsortPtKF_eq 6156 13 cnt T HS HSI)
 
 theorem s8H : slK C2462S8.cnt (hsortPtK 6156 13 (mask 13) C2462S8.cnt C2462S8.T C2462S8.HS
     C2462S8.HSI) 0 C2462S8.cnt = true := by
-  rw [← c2462hsF_eq]
+  rw [← S16J3.s16j3hsF_eq]
   exact s8HF
 
 theorem s27H : slK C2462S27.cnt (hsortPtK 6156 13 (mask 13) C2462S27.cnt C2462S27.T C2462S27.HS
     C2462S27.HSI) 0 C2462S27.cnt = true := by
-  rw [← c2462hsF_eq]
+  rw [← S16J3.s16j3hsF_eq]
   exact s27HF
 
 theorem s5H : slK C2462S5.cnt (hsortPtK 6156 13 (mask 13) C2462S5.cnt C2462S5.T C2462S5.HS
     C2462S5.HSI) 0 C2462S5.cnt = true := by
-  rw [← c2462hsF_eq]
+  rw [← S16J3.s16j3hsF_eq]
   exact s5HF
 
 theorem gens_rep : CFSG.KS.ConjRun.GensRep 6156 13 (mask 13) 5 PJ3.S PJ3.SI PJ3Check.g := by
@@ -65,9 +60,9 @@ theorem gens_rep : CFSG.KS.ConjRun.GensRep 6156 13 (mask 13) 5 PJ3.S PJ3.SI PJ3C
   intro l hl p hp
   obtain ⟨h1, h2⟩ := PJ3Check.rep_g l hl
   refine ⟨?_, ?_⟩
-  · rw [← CFSG.KS.Raw.Orb.unpack_get hp]
+  · rw [← SporSch.unpack_getT hp]
     exact h1 ⟨p, hp⟩
-  · rw [← CFSG.KS.Raw.Orb.unpack_get hp]
+  · rw [← SporSch.unpack_getT hp]
     exact h2 ⟨p, hp⟩
 
 theorem gens_mem :
@@ -75,7 +70,7 @@ theorem gens_mem :
   intro l hl
   have h : PJ3Check.g l = j3StrongPerm l := by
     unfold PJ3Check.g j3StrongPerm
-    rw [PJ3Check.arr_eq l hl]
+    rw [PJ3Cert.arr_eq l hl]
   rw [h]
   exact CFSG.ComponentClassification.RankTwoSporadic.J3.j3StrongPerm_mem hl
 
@@ -114,7 +109,7 @@ theorem sub_facts {k cnt m : Nat}
     rw [getElem!_pos _ j (by simpa [gs] using hj)]
     simp [gs]
   have hen : enumOK 6156 40 m gs = true :=
-    enumOK_of hn (fun j hj => (hg j hj).1) htabs
+    enumOK_of CertificateChecks.KernelSporSch.J3KT.szOK' (fun j hj => (hg j hj).1) htabs
       (fun j hj => ⟨(hg j hj).2.2.2.1, (hg j hj).2.2.1⟩) hh
       (fun i hi => penumSl_spec hE i (Nat.zero_le _) (by omega) hi)
       (fun i hi => slK_spec hH i (Nat.zero_le _) (by omega) hi)
@@ -155,7 +150,7 @@ theorem countComm :
     rwa [natArr_tabT cb] at h'
   have hB : ∀ p (hp : p < 6156), pg 13 (mask 13) bK p = (x ⟨p, hp⟩ : Nat) := by
     intro p hp
-    rw [← CFSG.KS.Raw.Orb.unpack_get hp]
+    rw [← SporSch.unpack_getT hp]
     exact hxc ⟨p, hp⟩
   have hNv : C24602D.N = 46512 := Nat.eq_of_beq_eq_true hN
   have hnext := CFSG.KS.ConjRun.nextK_of_runs (C := 12) (L := 4096) runs

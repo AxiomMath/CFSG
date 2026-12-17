@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalCorrespondenceSwap
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitQuotSL
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup.CommPowFour
 
 public noncomputable section
 
@@ -10,30 +13,19 @@ namespace CFSG.ComponentClassification.TBLit
 open CFSG Subgroup CFSG.Blueprint CFSG.ComponentClassification.UnbalancingLocal
 open scoped commutatorElement Pointwise MatrixGroups
 
-private theorem sl2Three_commutator_pow_four :
-    ∀ a b : SL(2, ZMod 3), ⁅a, b⁆ ^ 4 = 1 := by
-  decide +kernel
-
-private theorem sl2Three_pow_four_mul :
-    ∀ a b : SL(2, ZMod 3), a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by
-  decide +kernel
-
-private theorem sl2Three_exists_pow_four_ne : ∃ a : SL(2, ZMod 3), a ^ 4 ≠ 1 := by
-  decide +kernel
-
 theorem not_isPerfect_sl2Three : ¬ Group.IsPerfect SL(2, ZMod 3) := by
   intro h
   let Q : Subgroup SL(2, ZMod 3) :=
     { carrier := {g | g ^ 4 = 1}
       one_mem' := one_pow 4
-      mul_mem' := fun {a b} ha hb => sl2Three_pow_four_mul a b ha hb
+      mul_mem' := fun {a b} ha hb => kl_q8_mul a b ha hb
       inv_mem' := fun {a} ha => by
         change a⁻¹ ^ 4 = 1
         rw [inv_pow, show a ^ 4 = 1 from ha, inv_one] }
   have hle : commutator SL(2, ZMod 3) ≤ Q := by
     rw [commutator_def, Subgroup.commutator_def, closure_le]
     rintro _ ⟨a, -, b, -, rfl⟩
-    exact sl2Three_commutator_pow_four a b
+    exact comm_pow_four a b
   obtain ⟨a, ha⟩ := sl2Three_exists_pow_four_ne
   exact ha (hle (h.commutator_eq_top ▸ mem_top a))
 
@@ -184,7 +176,7 @@ theorem swap_analysis (hGA : GriessMultipliersAllModels) (hGC : GriessMultiplier
       exact inv_mem (hαAB u)
     rw [mem_center_iff]
     intro v
-    exact Subtype.ext (hDcent _ (mem_inf.mpr ⟨u.2, huB⟩) _ (mem_sup_left v.2)).symm
+    exact Subtype.ext (hDcent _ (mem_inf.mpr ⟨u.2, huB⟩) _ (Subgroup.mem_sup_left v.2)).symm
   have hδkerB : ∀ u : A, δ u = 1 → (u : H ⧸ pPrimeCore 2 H) ∈ B := by
     intro u hu
     have h1 : ((δ u : ↥(T₀.map π)) : H ⧸ pPrimeCore 2 H) = 1 := congrArg Subtype.val hu
@@ -206,14 +198,14 @@ theorem swap_analysis (hGA : GriessMultipliersAllModels) (hGC : GriessMultiplier
     intro Q _ e
     have h1 : Nat.card ((center Q).map e.toMonoidHom) = Nat.card (center Q) :=
       card_map_of_injective (by exact e.injective)
-    rw [map_center_mulEquiv e] at h1
+    rw [center_map_mulEquiv e] at h1
     rw [← h1]
     exact ABGLocalTools.card_center_sl2 hF
   have hAcomp : IsComponent A := (UnbalancingLocal.Correspondence.image_components h₁ h₂ hne).1
   have hAcore := UnbalancingLocal.Correspondence.pPrimeCore_eq_bot_of_isComponent hAcomp
-  have hZA2 : IsPGroup 2 (center A) := center_isPGroup_two_of_pPrimeCore_eq_bot hAcore
+  have hZA2 : IsPGroup 2 (center A) := Sol78.center_isPGroup_two hAcore
   have : Group.IsPerfect A := hAq.1
-  have hcomap := Quasisimple.center_comap_of_central_kernel δ hδsurj hδker
+  have hcomap := comap_center_eq_center δ hδsurj hδker
   let φ : A →* ↥(T₀.map π) ⧸ center ↥(T₀.map π) := (QuotientGroup.mk' _).comp δ
   have hφ : Function.Surjective φ := (QuotientGroup.mk'_surjective _).comp hδsurj
   have hφker : φ.ker = center A := by
@@ -221,7 +213,7 @@ theorem swap_analysis (hGA : GriessMultipliersAllModels) (hGC : GriessMultiplier
   let eAZ : A ⧸ center A ≃* PSL(2, GaloisField p n) :=
     ((QuotientGroup.quotientMulEquivOfEq hφker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)).trans
-      (QuotientGroup.congr _ _ eTb (map_center_mulEquiv eTb))
+      (QuotientGroup.congr _ _ eTb (center_map_mulEquiv eTb))
   have hm : LieModel (A ⧸ center A) .PSL 2 p n := lieModel_psl_two_of_equiv_psl (by omega) eAZ
   have hZ1 : center A ≠ ⊥ := by
     intro hbot
@@ -264,7 +256,7 @@ theorem swap_analysis (hGA : GriessMultipliersAllModels) (hGC : GriessMultiplier
       intro h1
       have h2 : π g = 1 := congrArg Subtype.val h1
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-      exact not_mem_pPrimeCore_of_orderOf_two hg h2
+      exact FooteLit.not_mem_pPrimeCore_two_of_orderOf hg h2
     have hδz : δ z₀ ∈ center ↥(T₀.map π) := map_mem_center_of_surjective hδsurj hz₀c
     have hδz1 : δ z₀ ≠ 1 := by
       intro h1

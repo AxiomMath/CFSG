@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9CC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -143,7 +147,7 @@ theorem mem_of_mem_normalizer_pair_five [Finite X] {H N F : Subgroup X} {t e₀ 
         group
       rw [e1, map_mul, map_mul, map_inv, map_inv, hρ1 _ (hconjN a a.2), hρb']
       group
-    have hyNN : y'' ∈ normalizer ((N ⊔ Nt : Subgroup X) : Set X) := sup_mem_normalizer hy''N hy''Nt
+    have hyNN : y'' ∈ normalizer ((N ⊔ Nt : Subgroup X) : Set X) := mem_normalizer_sup_of_mem hy''N hy''Nt
     have hw : ∀ f ∈ F, y'' * f * y''⁻¹ * f⁻¹ ∈ O := by
       intro f hf
       have hfN : f ∈ normalizer (N : Set X) := hFNNt hf
@@ -184,13 +188,13 @@ theorem mem_of_mem_normalizer_pair_five [Finite X] {H N F : Subgroup X} {t e₀ 
         change y'' * f * y''⁻¹ = _
         group
       rw [h1]
-      exact mul_mem (mem_sup_right (hw f hf)) (mem_sup_left hf)
+      exact mul_mem (Subgroup.mem_sup_right (hw f hf)) (Subgroup.mem_sup_left hf)
     obtain ⟨k, hk, hkF⟩ := exists_conj_of_le_sup_odd' hFO hF2 hOodd hAle
       (card_map_of_injective (MulAut.conj y'').injective)
     have hkN : k * y'' ∈ normalizer (F : Set X) := by
       rw [mem_normalizer_iff_map_conj_eq]
       change F.map (MulAut.conj (k * y'')).toMonoidHom = F
-      rw [map_conj_mul]
+      rw [LieType.Chevalley.map_conj_mul]
       exact hkF
     have hkH : k ∈ H := (sup_le hFH' hOC) hk
     have hy''H : y'' ∈ H := by
@@ -205,8 +209,8 @@ theorem mem_of_mem_normalizer_pair_five [Finite X] {H N F : Subgroup X} {t e₀ 
     rw [mem_normalizer_iff_map_conj_eq]
     change Nt.map (MulAut.conj h').toMonoidHom = Nt
     have hhN' : N.map (MulAut.conj h).toMonoidHom = N := mem_normalizer_iff_map_conj_eq.mp hhN
-    rw [hNtdef, map_conj_map_conj, hh'def, show t * h * t⁻¹ * t = t * h by group,
-      ← map_conj_map_conj, hhN']
+    rw [hNtdef, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hh'def, show t * h * t⁻¹ * t = t * h by group,
+      ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hhN']
   have hh'H : h' ∈ H := mul_mem (mul_mem htH hhH) (inv_mem htH)
   have hρh' : ρN ⟨h', hh'N⟩ = 1 := by
     have h1 := hρ.eq_one_of_mem_coreActionKernel (by norm_num) hhK

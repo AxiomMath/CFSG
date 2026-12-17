@@ -25,7 +25,7 @@ theorem card_fixV_sq_le_of_inverts_fpf {z t : MulAut W} (hz3 : z ^ 3 = 1)
     intro c
     have := congrArg (fun f : MulAut W => f c) hz3
     simpa [pow_succ, MulAut.mul_apply] using this
-  have hmemC : ∀ c : W, c ∈ C ↔ t c = c := fun c => mem_fixV_zpowers_iff
+  have hmemC : ∀ c : W, c ∈ C ↔ t c = c := fun c => Vol2.Ch10.SecB.KL7.mem_fixV_zp
   let f : ↥C × ↥C → W := fun p => (p.1 : W) * z (p.2 : W)
   have hf : Function.Injective f := by
     rintro ⟨a, b⟩ ⟨a', b'⟩ h
@@ -76,7 +76,7 @@ theorem weight_lt_of_inverts_fpf {z t : MulAut W} (hz3 : z ^ 3 = 1)
   have h3 : Nat.card E < (fixV (Subgroup.zpowers t)).index :=
     lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le _) (lt_of_lt_of_le hE h2)
   exact h3.trans_le (Subgroup.index_antitone
-    (QuasithinUnique.Setup.X1.fixV_anti ((Subgroup.zpowers_le).2 htE)))
+    (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti ((Subgroup.zpowers_le).2 htE)))
 
 open CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542 (binRep binModule binRep_injective)
 

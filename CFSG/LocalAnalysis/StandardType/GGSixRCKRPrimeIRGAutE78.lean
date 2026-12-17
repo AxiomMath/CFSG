@@ -70,7 +70,7 @@ theorem irgRootPairAut_E7
           (fun z => e7Data_valid.mem_rootGroup (GaloisField 2 g))
           (fun c => (hform i c).2)
     · intro i hlong
-      exact ⟨single_mem_roots (D := (ggU .E7 0 g).D) i, Or.inl hlong⟩
+      exact ⟨AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := (ggU .E7 0 g).D) i, Or.inl hlong⟩
 
 theorem irgRootPairAut_E8
     {g : ℕ} (hadm : StatedLieAdmissible .E8 0 2 g) : IRGRootPairAut .E8 0 g := by
@@ -102,6 +102,6 @@ theorem irgRootPairAut_E8
           (fun z => mem_rootGroup_iff (isRoot_neg_single Tag.E8 i) z)
           (fun c => (hform i c).2)
     · intro i hlong
-      exact ⟨single_mem_roots (D := (ggU .E8 0 g).D) i, Or.inl hlong⟩
+      exact ⟨AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := (ggU .E8 0 g).D) i, Or.inl hlong⟩
 
 end CFSG.StandardType.RCKRP

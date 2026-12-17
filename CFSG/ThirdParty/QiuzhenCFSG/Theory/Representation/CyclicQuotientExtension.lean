@@ -345,7 +345,7 @@ def CFSG.p22b_subrepInclusion {ρ : Representation F H V} (S : Subrepresentation
   rfl
 
 omit [H.Normal] in
-theorem CFSG.p22b_repMapRangeNeBotOfNeZero
+public theorem CFSG.p22b_repMapRangeNeBotOfNeZero
     {V₁ : Type*} [AddCommGroup V₁] [Module F V₁]
     {V₂ : Type*} [AddCommGroup V₂] [Module F V₂]
     {ρ₁ : Representation F H V₁} {ρ₂ : Representation F H V₂}
@@ -829,34 +829,6 @@ noncomputable def CFSG.p22b_funProjToCoset (ρ : Representation F H V) (q : G �
         (p22b_funProj (G := G) (H := H) ρ q) h f
     simp
 
-theorem CFSG.p22b_conjugateRep_irreducible
-    (ρ : Representation F H V) (g : G) [Representation.IsIrreducible ρ] :
-    Representation.IsIrreducible (conjugateRep ρ g) := by
-  let e : H ≃* H := {
-    toFun := fun h => ⟨g⁻¹ * (h : G) * g, by
-      simpa using (inferInstance : H.Normal).conj_mem h h.prop g⁻¹⟩
-    invFun := fun h => ⟨g * (h : G) * g⁻¹, by
-      simpa using (inferInstance : H.Normal).conj_mem h h.prop g⟩
-    left_inv := by
-      intro a
-      apply Subtype.ext
-      simp [mul_assoc]
-    right_inv := by
-      intro a
-      apply Subtype.ext
-      simp [mul_assoc]
-    map_mul' := by
-      intro a b
-      apply Subtype.ext
-      simp [mul_assoc] }
-  exact
-    RepEquiv.irreducible_of_group_iso
-      (ρ := ρ) (σ := conjugateRep ρ g) e
-      (by
-        intro h v
-        simp [e, Theory.Representation.conjugateRep_apply, mul_assoc])
-      inferInstance
-
 theorem CFSG.p22b_funCosetSubrep_irreducible
     (ρ : Representation F H V) [Representation.IsIrreducible ρ] (q : G ⧸ H) :
     @Representation.IsIrreducible H F
@@ -875,7 +847,7 @@ theorem CFSG.p22b_funCosetSubrep_irreducible
         inferInstance inferInstance inferInstance inferInstance
         ((p22b_funCosetSubrep (G := G) (H := H) ρ (g : G ⧸ H)).toRepresentation) := by
     let : Representation.IsIrreducible (ρ := conjugateRep (ρ := ρ) g) :=
-      p22b_conjugateRep_irreducible (G := G) (H := H) ρ g
+      CFSG.p22b_conjugateRep_irreducible (G := G) (H := H) ρ g
     exact (RepEquiv.irreducible_euqiv e).2 inferInstance
   rw [← hg]
   exact hIrr

@@ -159,7 +159,7 @@ theorem input23_19ExcThreeRest5_holds : InputsSeitz11.Input23_19ExcThreeRest5 :=
     exists_indexNine_of_mulEquiv θ (Claims1310u.twE6TwoStarIndexNine_holds L σ hL4 hσ2) hAel
   have hE27 : 27 ≤ Nat.card E := by omega
   obtain ⟨F, hFE, hFc⟩ :=
-    InputsSeitz10.exists_card_twentySeven_orthEight (GL83.CompFam.elem_mono hAel hEA) hE27
+    InputsSeitz10.exists_card_twentySeven_orthEight (IsElemAbelian.mono hAel hEA) hE27
   exact InputsSeitz10.le_glbCore_of_e27_twoGroup (d := ⟨.twistedE6 q, hv⟩) hB hq.1 eK le_rfl hC
     (hFE.trans hEA) hFc hU0 hU2 fun φ hφ u hu => hEU φ (hFE hφ) u hu
 

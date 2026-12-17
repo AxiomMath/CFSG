@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SporSch.TitsSyl
 public import CFSG.Certificates.Kernel.SporSch.TitsCntSound
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -87,7 +88,7 @@ theorem invTB_eq {kS kO BP NS CH T B t0 t1 t2 t3 t4 : Nat} {PS PSI LR TR TRI : N
   have e3 : baseEqF BP 5 (fun i => g (g i)) (fun i => i) =
       eqA 1755 (compA 1755 X X) (idA 1755) :=
     baseEqF_eq hsep hbl hBP (rep_compA rX rX) rep_idA (G.mul_mem hσ hσ) G.one_mem
-      (fun i hi => by rw [CFSG.Monster.B.Co2.compA_get hi, hgx _ hi, hgx _ (rX.lt hi)]) hid
+      (fun i hi => by rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, hgx _ hi, hgx _ (rX.lt hi)]) hid
   have e4 : baseEqF BP 5 g (fun i => i) = eqA 1755 X (idA 1755) :=
     baseEqF_eq hsep hbl hBP rX rep_idA hσ G.one_mem hgx hid
   have e5 : baseEqF BP 5 g (pgR T) = eqA 1755 X (unpack 1755 11 T) :=

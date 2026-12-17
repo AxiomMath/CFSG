@@ -35,7 +35,7 @@ theorem commV_eq_of_shape (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgroup (Mul
   obtain ⟨hsup, hfaith⟩ := eq_sup_fixV_of_shape hV hA hL hLA hW hshape
   have hAW := a_stab_irr hV hA hL hLA hW
   obtain ⟨hinv, hcomm, hlt, -⟩ := mem_irrPlus_top_iff.1 hW
-  have hLst : L ≤ stabSub W := B1.le_stabSub_of_invariant hinv
+  have hLst : L ≤ stabSub W := le_stabSub_of_forall hinv
   have hAcQ : A ≤ centQuot W := by
     intro a ha v
     have hv : v ∈ W ⊔ fixV A := by rw [hsup]; trivial
@@ -61,27 +61,11 @@ theorem commV_eq_of_shape (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgroup (Mul
       exact this
   exact ⟨hcV, hsup, hfaith, hAcQ, hLcQ⟩
 
-omit [Finite V] in
-theorem commV_invariant_of_commute {L : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ l ∈ L, g * l = l * g) : ∀ w ∈ commV L, g w ∈ commV L := by
-  intro w hw
-  unfold commV at hw ⊢
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨l, hl, v, rfl⟩ := hx
-    apply Subgroup.subset_closure
-    refine ⟨l, hl, g v, ?_⟩
-    have h1 : g (l v) = l (g v) := congrArg (fun x : MulAut V => x v) (hg l hl)
-    rw [map_mul, map_inv, h1]
-  | one => simp
-  | mul x y _ _ ihx ihy => simpa using (Subgroup.closure _).mul_mem ihx ihy
-  | inv x _ ih => simpa using (Subgroup.closure _).inv_mem ih
-
 theorem comm_trivial_on_commV (hV : ∀ v : V, v ^ 2 = 1) {L K : Subgroup (MulAut V)}
     (hK : CFSG.Open.IsQuasisimple ↥K) (hKL : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k)
     (hW : commV L ∈ IrrPlus L (⊤ : Subgroup V)) : ∀ k ∈ K, ∀ w ∈ commV L, k w = w :=
   trivial_of_perfect_commute hV hW ⟨hK.1⟩ hKL fun k hk w hw =>
-    commV_invariant_of_commute (fun l hl => hKL k hk l hl) w hw
+    SmithB57.commV_inv_of_comm (fun l hl => hKL k hk l hl) w hw
 
 omit [Finite V] in
 theorem comm_trivial_on_commV_of_elem (hV : ∀ v : V, v ^ 2 = 1) {L A : Subgroup (MulAut V)}
@@ -89,7 +73,7 @@ theorem comm_trivial_on_commV_of_elem (hV : ∀ v : V, v ^ 2 = 1) {L A : Subgrou
     (hW : commV L ∈ IrrPlus L (⊤ : Subgroup V)) : ∀ a ∈ A, ∀ w ∈ commV L, a w = w := by
   intro a ha w hw
   refine trivial_of_sq_one_commute hV hW (g := a) (fun l hl => hAL a ha l hl)
-    (fun w hw => commV_invariant_of_commute (fun l hl => hAL a ha l hl) w hw) ?_ w hw
+    (fun w hw => SmithB57.commV_inv_of_comm (fun l hl => hAL a ha l hl) w hw) ?_ w hw
   intro w' _
   have : a ^ 2 = 1 := hA.2 a ha
   have h2 : (a * a) w' = w' := by rw [← pow_two, this]; rfl

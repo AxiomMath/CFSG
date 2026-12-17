@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscS16D
 public import CFSG.ClassicalInvolution.Asc77.AscS16B
 public import CFSG.ClassicalInvolution.Asc77.AscS22G
 public import CFSG.ClassicalInvolution.Asc77.AscT7BThmE
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,7 +62,7 @@ theorem layer_hall (hR1 : Z2NoD8 p) (h : Hyp22Setting p f Ω K K' K₃ z u₁ u�
     obtain ⟨x, -, y, -, hxy⟩ :=
       (hΩ.isQuatSub_of_mem_RSet hp (mem_RSet_of_isSylow2In h.stand.mem hV)).exists_not_commute
     have hucen : u₁ * u₂ ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-    exact hu1 (T7B.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hucen g'))
+    exact hu1 (T7A.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hucen g'))
   obtain ⟨hS, hlt⟩ := S22.layer_section hp hq hΩ h.stand.aEmpty hu2 hnc
   have hK₃Ω : K₃ ∈ tqMembers Ω (u₁ * u₂) := S22.mem_tqMembers_of_twin h h.hK₃ h.hK₃K h.hK₃K'
   have hzY : z ∈ exactLayer Ω (u₁ * u₂) := z_mem_layer h

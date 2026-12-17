@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.H13.O3Tac
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -96,7 +97,7 @@ theorem o3_ovC11 : ((D.omNL.drop (11 * 1200)).take 1200).all (o3ovF 1 ∘ unpack
 
 theorem o3_ovY1 : (gamE 1).all (o3ovF 1) = true := by
   rw [show gamE 1 = omNE from rfl, omNE_eq, List.all_map]
-  apply CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 1200 12 (by decide +kernel)
+  apply CFSG.all_of_keyChunks _ _ 1200 12 (by decide +kernel)
   intro j hj
   interval_cases j
   · exact o3_ovC0

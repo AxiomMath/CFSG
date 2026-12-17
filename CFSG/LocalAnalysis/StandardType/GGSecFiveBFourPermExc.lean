@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBFourPermExcDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRestOriginalWeyl
-public import Certificates.Certificate709540
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBFourPermExcCoord
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBFourPermExcWit
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBFourPermExcLabel
@@ -14,6 +13,8 @@ import CFSG.LocalAnalysis.StandardType.GGTCJHolds
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosWeylSys
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallE8
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallRankDefs
+public import Certificates.Kernel.WEMK.Glue
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 

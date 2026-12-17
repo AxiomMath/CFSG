@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,23 +42,5 @@ theorem odd_eq_bot_of_hom_two_kernel {G Q : Type*} [Group G] [Finite G] [Group Q
   · obtain ⟨m, hm⟩ := hodd
     obtain ⟨k, hk⟩ := h2
     omega
-
-theorem card_gLAPPrimeCoreOf_centralizer_conj {G : Type*} [Group G] (p : ℕ) (c x : G) :
-    Nat.card (GLAPPrimeCoreOf p (Subgroup.centralizer ({c * x * c⁻¹} : Set G))) =
-      Nat.card (GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set G))) := by
-  have hψ : Function.Injective (MulAut.conj c : G ≃* G).toMonoidHom :=
-    (MulAut.conj c : G ≃* G).injective
-  have hmap := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective p
-    (MulAut.conj c : G ≃* G).toMonoidHom hψ (Subgroup.centralizer ({x} : Set G))
-  have hc := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_inf_centralizer_of_injective
-    (MulAut.conj c : G ≃* G).toMonoidHom hψ ⊤ x
-  rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj c : G ≃* G).surjective,
-    top_inf_eq] at hc
-  have hs : (MulAut.conj c : G ≃* G).toMonoidHom x = c * x * c⁻¹ := by
-    simp [MulAut.conj_apply]
-  rw [hs] at hc
-  rw [hc] at hmap
-  rw [← hmap]
-  exact Subgroup.card_map_of_injective hψ
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven

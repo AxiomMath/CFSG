@@ -6,28 +6,14 @@ public import CFSG.LieType.RootSystem.Cartan
 public import Mathlib.GroupTheory.Coxeter.Basic
 public import Mathlib.Logic.Relation
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 section DihedralEdges
-
-private lemma ggInv_of_sq_eq_one {G : Type*} [Group G] {a : G} (h : a * a = 1) : a⁻¹ = a :=
-  (mul_eq_one_iff_inv_eq).mp h
-
-private lemma ggDihedral_braid {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : (a * b) ^ 3 = 1) : a * b * a = b * a * b := by
-  have h1 : a * b * a * b * a * b = 1 := by
-    simpa [pow_succ, mul_assoc] using hab
-  have h3 : (a * b * a) * (b * a * b) = 1 := by
-    calc (a * b * a) * (b * a * b) = a * b * a * b * a * b := by group
-      _ = 1 := h1
-  have h4 : (b * a * b) * (b * a * b) = 1 := by
-    calc (b * a * b) * (b * a * b) = b * a * (b * b) * a * b := by group
-      _ = b * (a * a) * b := by rw [hb]; group
-      _ = 1 := by simp [ha, hb]
-  exact mul_right_cancel (h3.trans h4.symm)
 
 private lemma ggDihedral_ababa {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hbraid : a * b * a = b * a * b) : a * b * a * b * a = b := by
@@ -48,9 +34,9 @@ private lemma ggDihedral_babab {G : Type*} [Group G] {a b : G} (ha : a * a = 1) 
 private lemma ggDihedral_conj_aba_a {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
     (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) :
     (a * b * a) * a * (a * b * a)⁻¹ = b := by
-  have ha_inv : a⁻¹ = a := ggInv_of_sq_eq_one ha
-  have hb_inv : b⁻¹ = b := ggInv_of_sq_eq_one hb
-  have hbraid : a * b * a = b * a * b := ggDihedral_braid ha hb hab
+  have ha_inv : a⁻¹ = a := inv_eq_of_sq ha
+  have hb_inv : b⁻¹ = b := inv_eq_of_sq hb
+  have hbraid : a * b * a = b * a * b := braid_of_pow_three ha hb hab
   have haba_inv : (a * b * a)⁻¹ = a * b * a := by
     rw [mul_inv_rev, mul_inv_rev, ha_inv, hb_inv]; group
   calc (a * b * a) * a * (a * b * a)⁻¹ = a * b * a * a * a * b * a := by rw [haba_inv]; group
@@ -61,9 +47,9 @@ private lemma ggDihedral_conj_aba_a {G : Type*} [Group G] {a b : G} (ha : a * a 
 private lemma ggDihedral_conj_aba_b {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
     (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) :
     (a * b * a) * b * (a * b * a)⁻¹ = a := by
-  have ha_inv : a⁻¹ = a := ggInv_of_sq_eq_one ha
-  have hb_inv : b⁻¹ = b := ggInv_of_sq_eq_one hb
-  have hbraid : a * b * a = b * a * b := ggDihedral_braid ha hb hab
+  have ha_inv : a⁻¹ = a := inv_eq_of_sq ha
+  have hb_inv : b⁻¹ = b := inv_eq_of_sq hb
+  have hbraid : a * b * a = b * a * b := braid_of_pow_three ha hb hab
   have haba_inv : (a * b * a)⁻¹ = a * b * a := by
     rw [mul_inv_rev, mul_inv_rev, ha_inv, hb_inv]; group
   calc (a * b * a) * b * (a * b * a)⁻¹ = a * b * a * b * a * b * a := by rw [haba_inv]; group
@@ -71,19 +57,10 @@ private lemma ggDihedral_conj_aba_b {G : Type*} [Group G] {a b : G} (ha : a * a 
     _ = b * b * a := by rw [ggDihedral_ababa ha hb hbraid]
     _ = a := by rw [hb]; group
 
-private lemma ggDihedral_conj_ab_a {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) : (a * b) * a * (a * b)⁻¹ = b := by
-  have ha_inv : a⁻¹ = a := ggInv_of_sq_eq_one ha
-  have hb_inv : b⁻¹ = b := ggInv_of_sq_eq_one hb
-  have hbraid : a * b * a = b * a * b := ggDihedral_braid ha hb hab
-  have hab_inv : (a * b)⁻¹ = b * a := by rw [mul_inv_rev, ha_inv, hb_inv]
-  calc (a * b) * a * (a * b)⁻¹ = a * b * a * b * a := by rw [hab_inv]; group
-    _ = b := ggDihedral_ababa ha hb hbraid
-
 private lemma ggDihedral_conj_ab_b {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
     (hb : b * b = 1) (_hab : (a * b) ^ 3 = 1) : (a * b) * b * (a * b)⁻¹ = a * b * a := by
-  have ha_inv : a⁻¹ = a := ggInv_of_sq_eq_one ha
-  have hb_inv : b⁻¹ = b := ggInv_of_sq_eq_one hb
+  have ha_inv : a⁻¹ = a := inv_eq_of_sq ha
+  have hb_inv : b⁻¹ = b := inv_eq_of_sq hb
   have hab_inv : (a * b)⁻¹ = b * a := by rw [mul_inv_rev, ha_inv, hb_inv]
   calc (a * b) * b * (a * b)⁻¹ = a * b * b * b * a := by rw [hab_inv]; group
     _ = a * b * (b * b) * a := by group
@@ -91,9 +68,9 @@ private lemma ggDihedral_conj_ab_b {G : Type*} [Group G] {a b : G} (ha : a * a =
 
 private lemma ggDihedral_conj_ba_a {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
     (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) : (b * a) * a * (b * a)⁻¹ = a * b * a := by
-  have ha_inv : a⁻¹ = a := ggInv_of_sq_eq_one ha
-  have hb_inv : b⁻¹ = b := ggInv_of_sq_eq_one hb
-  have hbraid : a * b * a = b * a * b := ggDihedral_braid ha hb hab
+  have ha_inv : a⁻¹ = a := inv_eq_of_sq ha
+  have hb_inv : b⁻¹ = b := inv_eq_of_sq hb
+  have hbraid : a * b * a = b * a * b := braid_of_pow_three ha hb hab
   have hba_inv : (b * a)⁻¹ = a * b := by rw [mul_inv_rev, ha_inv, hb_inv]
   calc (b * a) * a * (b * a)⁻¹ = b * a * a * a * b := by rw [hba_inv]; group
     _ = b * (a * a) * a * b := by group
@@ -102,9 +79,9 @@ private lemma ggDihedral_conj_ba_a {G : Type*} [Group G] {a b : G} (ha : a * a =
 
 private lemma ggDihedral_conj_ba_b {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
     (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) : (b * a) * b * (b * a)⁻¹ = a := by
-  have ha_inv : a⁻¹ = a := ggInv_of_sq_eq_one ha
-  have hb_inv : b⁻¹ = b := ggInv_of_sq_eq_one hb
-  have hbraid : a * b * a = b * a * b := ggDihedral_braid ha hb hab
+  have ha_inv : a⁻¹ = a := inv_eq_of_sq ha
+  have hb_inv : b⁻¹ = b := inv_eq_of_sq hb
+  have hbraid : a * b * a = b * a * b := braid_of_pow_three ha hb hab
   have hba_inv : (b * a)⁻¹ = a * b := by rw [mul_inv_rev, ha_inv, hb_inv]
   calc (b * a) * b * (b * a)⁻¹ = b * a * b * a * b := by rw [hba_inv]; group
     _ = a := ggDihedral_babab ha hb hbraid
@@ -113,7 +90,7 @@ private lemma ggDihedral_conj_a {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
     (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) :
     ∀ r : G, (r = a ∨ r = b ∨ r = a * b * a) →
       (a * r * a⁻¹ = a ∨ a * r * a⁻¹ = b ∨ a * r * a⁻¹ = a * b * a) := by
-  have ha_inv : a⁻¹ = a := ggInv_of_sq_eq_one ha
+  have ha_inv : a⁻¹ = a := inv_eq_of_sq ha
   intro r hr
   rcases hr with rfl | rfl | rfl
   · left; simp [ha, ha_inv]
@@ -127,8 +104,8 @@ private lemma ggDihedral_conj_b {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
     (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) :
     ∀ r : G, (r = a ∨ r = b ∨ r = a * b * a) →
       (b * r * b⁻¹ = a ∨ b * r * b⁻¹ = b ∨ b * r * b⁻¹ = a * b * a) := by
-  have hb_inv : b⁻¹ = b := ggInv_of_sq_eq_one hb
-  have hbraid : a * b * a = b * a * b := ggDihedral_braid ha hb hab
+  have hb_inv : b⁻¹ = b := inv_eq_of_sq hb
+  have hbraid : a * b * a = b * a * b := braid_of_pow_three ha hb hab
   intro r hr
   rcases hr with rfl | rfl | rfl
   · right; right; rw [hb_inv]; exact hbraid.symm
@@ -141,9 +118,9 @@ theorem ggDihedral_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b
     (hab : (a * b) ^ 3 = 1) {t t' : G} (ht : t = a ∨ t = b ∨ t = a * b * a)
     (ht' : t' = a ∨ t' = b ∨ t' = a * b * a) (hne : t ≠ t') :
     ∃ w : G, w * a * w⁻¹ = t ∧ w * b * w⁻¹ = t' := by
-  have ha_inv : a⁻¹ = a := ggInv_of_sq_eq_one ha
-  have hb_inv : b⁻¹ = b := ggInv_of_sq_eq_one hb
-  have hbraid : a * b * a = b * a * b := ggDihedral_braid ha hb hab
+  have ha_inv : a⁻¹ = a := inv_eq_of_sq ha
+  have hb_inv : b⁻¹ = b := inv_eq_of_sq hb
+  have hbraid : a * b * a = b * a * b := braid_of_pow_three ha hb hab
   have hbab : b * a * b = a * b * a := hbraid.symm
   rcases ht with hta | htb | htaba
   · rw [hta] at hne ⊢
@@ -161,7 +138,7 @@ theorem ggDihedral_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b
     · rw [ht'b] at hne
       exact absurd rfl hne
     · rw [ht'aba] at hne ⊢
-      exact ⟨a * b, ggDihedral_conj_ab_a ha hb hab, ggDihedral_conj_ab_b ha hb hab⟩
+      exact ⟨a * b, conj_eq_of_cube ha hb hab, ggDihedral_conj_ab_b ha hb hab⟩
   · rw [htaba] at hne ⊢
     rcases ht' with ht'a | ht'b | ht'aba
     · rw [ht'a] at hne ⊢
@@ -175,8 +152,8 @@ theorem ggDihedral_conj_mem {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb
     (hab : (a * b) ^ 3 = 1) {v : G} (hv : v ∈ Subgroup.closure ({a, b} : Set G)) {k : G}
     (hk : k = a ∨ k = b) :
     v * k * v⁻¹ = a ∨ v * k * v⁻¹ = b ∨ v * k * v⁻¹ = a * b * a := by
-  have ha_inv : a⁻¹ = a := ggInv_of_sq_eq_one ha
-  have hb_inv : b⁻¹ = b := ggInv_of_sq_eq_one hb
+  have ha_inv : a⁻¹ = a := inv_eq_of_sq ha
+  have hb_inv : b⁻¹ = b := inv_eq_of_sq hb
   have key : ∀ w : G, w ∈ Subgroup.closure ({a, b} : Set G) →
       ∀ r : G, (r = a ∨ r = b ∨ r = a * b * a) →
         (w * r * w⁻¹ = a ∨ w * r * w⁻¹ = b ∨ w * r * w⁻¹ = a * b * a) := by
@@ -211,7 +188,7 @@ private lemma ggCox_pow {ι : Type*} {M : CoxeterMatrix ι} (i j : ι) :
   simpa [CoxeterMatrix.toCoxeterSystem_simple] using M.toCoxeterSystem.simple_mul_simple_pow i j
 
 private lemma ggCox_inv {ι : Type*} {M : CoxeterMatrix ι} (i : ι) :
-    (M.simple i)⁻¹ = M.simple i := ggInv_of_sq_eq_one (ggCox_sq i)
+    (M.simple i)⁻¹ = M.simple i := inv_eq_of_sq (ggCox_sq i)
 
 private lemma ggCox_comm_of_sq {ι : Type*} {M : CoxeterMatrix ι} {i j : ι}
     (h : (M.simple i * M.simple j) ^ 2 = 1) :
@@ -228,9 +205,9 @@ private lemma ggConj_word_xyz_left {G : Type*} [Group G] {x y z : G} (hx2 : x * 
     (hy2 : y * y = 1) (hz2 : z * z = 1) (hxy : x * y * x = y * x * y)
     (_hyz : y * z * y = z * y * z) (hxz : x * z = z * x) :
     (x * y * z) * x * (x * y * z)⁻¹ = y := by
-  have hx_inv : x⁻¹ = x := ggInv_of_sq_eq_one hx2
-  have hy_inv : y⁻¹ = y := ggInv_of_sq_eq_one hy2
-  have hz_inv : z⁻¹ = z := ggInv_of_sq_eq_one hz2
+  have hx_inv : x⁻¹ = x := inv_eq_of_sq hx2
+  have hy_inv : y⁻¹ = y := inv_eq_of_sq hy2
+  have hz_inv : z⁻¹ = z := inv_eq_of_sq hz2
   calc (x * y * z) * x * (x * y * z)⁻¹ = x * y * (z * x * z) * y * x := by
         rw [mul_inv_rev, mul_inv_rev, hz_inv, hy_inv, hx_inv]; group
     _ = x * y * (x * (z * z)) * y * x := by rw [hxz.symm]; group
@@ -245,9 +222,9 @@ private lemma ggConj_word_xyz_right {G : Type*} [Group G] {x y z : G} (hx2 : x *
     (hy2 : y * y = 1) (hz2 : z * z = 1) (_hxy : x * y * x = y * x * y)
     (hyz : y * z * y = z * y * z) (hxz : x * z = z * x) :
     (x * y * z) * y * (x * y * z)⁻¹ = z := by
-  have hx_inv : x⁻¹ = x := ggInv_of_sq_eq_one hx2
-  have hy_inv : y⁻¹ = y := ggInv_of_sq_eq_one hy2
-  have hz_inv : z⁻¹ = z := ggInv_of_sq_eq_one hz2
+  have hx_inv : x⁻¹ = x := inv_eq_of_sq hx2
+  have hy_inv : y⁻¹ = y := inv_eq_of_sq hy2
+  have hz_inv : z⁻¹ = z := inv_eq_of_sq hz2
   calc (x * y * z) * y * (x * y * z)⁻¹ = x * y * (z * y * z) * y * x := by
         rw [mul_inv_rev, mul_inv_rev, hz_inv, hy_inv, hx_inv]; group
     _ = x * (y * z * y) * z * y * x := by group
@@ -279,9 +256,9 @@ private lemma ggEdge_pivot {ι : Type*} {M : CoxeterMatrix ι}
     have hyz3 : (M.simple y * M.simple z) ^ 3 = 1 := by simpa [hyz] using ggCox_pow (M := M) y z
     have hxz2' : (M.simple x * M.simple z) ^ 2 = 1 := by simpa [hxz2] using ggCox_pow (M := M) x z
     have hbraid_xy : M.simple x * M.simple y * M.simple x = M.simple y * M.simple x * M.simple y :=
-      ggDihedral_braid hx2 hy2 hxy3
+      braid_of_pow_three hx2 hy2 hxy3
     have hbraid_yz : M.simple y * M.simple z * M.simple y = M.simple z * M.simple y * M.simple z :=
-      ggDihedral_braid hy2 hz2 hyz3
+      braid_of_pow_three hy2 hz2 hyz3
     have hcomm_xz : M.simple x * M.simple z = M.simple z * M.simple x := ggCox_comm_of_sq hxz2'
     refine ⟨M.simple x * M.simple y * M.simple z, ?_, ?_⟩
     · exact ggConj_word_xyz_left hx2 hy2 hz2 hbraid_xy hbraid_yz hcomm_xz
@@ -321,14 +298,6 @@ end DihedralEdges
 open CFSG.LieType.RootSystem
 
 variable {ι : Type}
-
-private theorem ggIntCartan_three {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ} (hC : GGIntCartan M C)
-    {a b : ι} (hab : a ≠ b) (hm : M a b = 3) : C a b = -1 ∧ C b a = -1 := by
-  rcases hC.2 a b hab with ⟨h2, -⟩ | ⟨-, h1, h2⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
-  · exfalso; omega
-  · exact ⟨h1, h2⟩
-  · exfalso; omega
-  · exfalso; omega
 
 private theorem coxeter_simple_comm {M : CoxeterMatrix ι} {W : Type*} [Group W]
     (cs : CoxeterSystem M W) {j k : ι} (h : M.M j k = 2) :

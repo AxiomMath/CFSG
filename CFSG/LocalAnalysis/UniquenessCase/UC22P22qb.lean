@@ -16,7 +16,7 @@ open CFSG.CGT.Timmesfeld75 (IsTI conjSubgroup)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem uc22p22qb_mem_of_isTI (D : Data G) {V₀ : Subgroup G} (hV₀ : InCalV D.M V₀)
+public theorem uc22p22qb_mem_of_isTI (D : Data G) {V₀ : Subgroup G} (hV₀ : InCalV D.M V₀)
     (hTI₀ : IsTI V₀) {t g : G} (ht : t ∈ V₀) (ht1 : t ≠ 1) (hg : g⁻¹ * t * g ∈ V₀) : g ∈ D.M := by
   have hmem : t ∈ V₀ ⊓ conjSubgroup g V₀ := ⟨ht, CFSG.CGT.Timmesfeld75.mem_conjSubgroup.mpr hg⟩
   have hne : V₀ ⊓ conjSubgroup g V₀ ≠ ⊥ := fun h => ht1 (Subgroup.mem_bot.mp (h ▸ hmem))

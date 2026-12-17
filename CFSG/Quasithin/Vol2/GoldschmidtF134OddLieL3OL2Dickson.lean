@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieL3OL2Arith
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddDickson
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.Quasithin.H13.NQCore.L2Odd
 
 open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open scoped MatrixGroups
-
-theorem card_perm_four' : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
 
 theorem three_dvd_sq_sub_one {p m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     3 ∣ (p ^ m) ^ 2 - 1 := by
@@ -89,9 +87,9 @@ theorem false_of_dickson {p k m : ℕ} [hp : Fact p.Prime]
     rw [DihedralGroup.nat_card] at hc'
     rw [hc'] at hpH
     exact hdiv z hz (((Nat.Prime.dvd_mul hp.out).1 hpH).resolve_left hodd)
-  · exact h3 (by rw [Nat.card_congr e.toEquiv, card_alternating_four']; norm_num)
-  · exact h3 (by rw [Nat.card_congr e.toEquiv, card_perm_four']; norm_num)
-  · exact h3 (by rw [Nat.card_congr e.toEquiv, card_alternating_five']; norm_num)
+  · exact h3 (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]; norm_num)
+  · exact h3 (by rw [Nat.card_congr e.toEquiv, card_perm_four]; norm_num)
+  · exact h3 (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]; norm_num)
   · have hHt : Nat.card H = t * p ^ n := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup P, hQt, hPc]
     have h2t : 2 ^ k ∣ t * p ^ n := by

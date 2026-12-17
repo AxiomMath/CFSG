@@ -3,19 +3,13 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticDihedralSections
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticsSolvableLinear
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LinearGroups
 
 universe v
-
-theorem isPGroup_closure_one_pair {Γ : Type*} [Group Γ] {p : ℕ} (hp : p.Prime) {Y : Γ}
-    (hY : Y ^ p = 1) : IsPGroup p (Subgroup.closure ({1, Y} : Set Γ)) := by
-  rw [Subgroup.closure_insert_one, ← Subgroup.zpowers_eq_closure]
-  rcases (Nat.dvd_prime hp).mp (orderOf_dvd_of_pow_eq_one hY) with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem two_quadratic_images_isPGroup_of_odd_sections {G : Type*} [Group G] [Finite G]
     {F : Type*} [Field F] {p : ℕ} (hp : p.Prime) (hodd : Odd p) [CharP F p]

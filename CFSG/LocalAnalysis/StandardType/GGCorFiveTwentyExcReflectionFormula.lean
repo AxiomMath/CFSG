@@ -88,10 +88,10 @@ theorem rootReflection_eq_of_forall_inner_ne_zero (hτ : ∀ i, τ.symmetrizer i
   obtain ⟨c', hc'⟩ := Submodule.mem_span_singleton.1 hα'x
   obtain ⟨c₀, -, hinner⟩ := exists_inner_ofLattice_eq_iform τ
   have hα2 : (iform α α : ℝ) = 2 := by
-    rw [CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ hα]
+    rw [TableBExcTwo.iform_self_eq_two_of_isRoot hτ hα]
     norm_num
   have hα'2 : (iform α' α' : ℝ) = 2 := by
-    rw [CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ hα']
+    rw [TableBExcTwo.iform_self_eq_two_of_isRoot hτ hα']
     norm_num
   have hcx : inner ℝ (ofLattice α) (ofLattice α) = c ^ 2 * inner ℝ x x := by
     rw [← hc, real_inner_smul_left, real_inner_smul_right]

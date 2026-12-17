@@ -29,7 +29,7 @@ theorem iff_cvPlus [IsMulCommutative ↥(vPlus L T)] {x : ↥(L ⊔ T)} (hxT : (
     (v : ↥(vPlus L T)) :
     v ∈ cvPlus L T ↔ conjOf (vPlus L T) (L ⊔ T) e.hX x v ∈ cvPlus L T := by
   have hM : conjSub (x : G) (mPlus L T) = mPlus L T :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure_right L T hxT)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure_right L T hxT)
   have hC : conjSub (x : G) (Subgroup.centralizer (mPlus L T : Set G)) =
       Subgroup.centralizer (mPlus L T : Set G) := by
     rw [← conjSub_centralizer, hM]
@@ -38,7 +38,7 @@ theorem iff_cvPlus [IsMulCommutative ↥(vPlus L T)] {x : ↥(L ⊔ T)} (hxT : (
 theorem iff_tildeComm [IsMulCommutative ↥(vPlus L T)] {x : ↥(L ⊔ T)} (hxT : (x : G) ∈ T)
     (hxL : conjSub (x : G) L = L) (v : ↥(vPlus L T)) :
     v ∈ tildeComm L T L ↔ conjOf (vPlus L T) (L ⊔ T) e.hX x v ∈ tildeComm L T L := by
-  have hV : conjSub (x : G) (vPlus L T) = vPlus L T := F7.conjSub_eq_of_mem_normalizer (e.hX x.2)
+  have hV : conjSub (x : G) (vPlus L T) = vPlus L T := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (e.hX x.2)
   have hVL : conjSub (x : G) ⁅vPlus L T, L⁆ = ⁅vPlus L T, L⁆ := by
     rw [← conjSub_commutator, hV, hxL]
   exact iff_sup_of_iff (conjOf (vPlus L T) (L ⊔ T) e.hX x)
@@ -71,7 +71,7 @@ theorem autOn_inf_le : autOn (T ⊓ L) (vPlus L T) ≤ autOn L (vPlus L T) := by
 theorem conjSub_autOn_inf {x : ↥(L ⊔ T)} (hxT : (x : G) ∈ T) (hxL : conjSub (x : G) L = L) :
     conjSub (conjOf (vPlus L T) (L ⊔ T) e.hX x) (autOn (T ⊓ L) (vPlus L T)) =
       autOn (T ⊓ L) (vPlus L T) := by
-  rw [conjSub_autOn, conjSub_inf, hxL, F7.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hxT)]
+  rw [conjSub_autOn, conjSub_inf, hxL, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hxT)]
 
 end Sett
 

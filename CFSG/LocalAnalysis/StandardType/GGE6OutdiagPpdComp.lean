@@ -12,7 +12,6 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate13657
@@ -45,13 +44,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -66,7 +63,6 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
@@ -175,7 +171,7 @@ theorem exists_orderOf_ppd_of_orbit_three
     {r : ℕ} (hr : IsTwoPowPpd f 9 r) :
     ∃ z ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i, orderOf z = r := by
   classical
-  have : CharP L 2 := CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow S hq
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S hq
   have hf : 1 ≤ f := by
     by_contra h0
     have h := S.hqpow.1
@@ -199,7 +195,7 @@ theorem exists_orderOf_ppd_of_orbit_three
   have hw3 := CFSG.LocalAnalysis.GLTheoremA.T158.e6d4t2_cube_mem hap hwa
   obtain ⟨u, hu, hwu⟩ := exists_restrict_of_mem_kernelReflectionGroup hw3 i
   rw [hΨ] at hu hwu
-  obtain ⟨π, hπ⟩ := CFSG.LocalAnalysis.GLTheoremA.K1419E.l3u3_inn_weyl_perm hψ (κ := 1) one_ne_zero
+  obtain ⟨π, hπ⟩ := Assembly.frame_weyl_perm hψ (κ := 1) one_ne_zero
     (fun x y hxy => by rw [hnorm x y hxy]; norm_num) hu
   have hsplit : ∀ x y, x ≠ y → (S.ρ : (Fin Tag.E6.rank → ℤ) → _)^[componentOrbitLength S.ρ
       (componentRoots (rootCharHom a) i)] (σ x y) = σ (π x) (π y) := by
@@ -266,7 +262,7 @@ theorem exists_orderOf_ppd_of_triality
     (hnin : ¬ twistInner (componentRoots (rootCharHom a) i) S.ρ) {r : ℕ} (hr : IsTwoPowPpd f 12 r) :
     ∃ z ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i, orderOf z = r := by
   classical
-  have : CharP L 2 := CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow S hq
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S hq
   have hf : 1 ≤ f := by
     by_contra h0
     have h := S.hqpow.1

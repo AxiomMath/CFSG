@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Witness
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -27,7 +28,7 @@ theorem not_isCyclic_sylow (h : IsDoubleCoverA7 π z) (P : Sylow 2 E) :
   have hnorm := IsCyclic.normalizer_le_centralizer hmin hcyc
   have hcomp := IsCyclic.isComplement' hmin hcyc
   let f := MonoidHom.transferSylow P hnorm
-  have hf := hom_trivial_of_perfect_of_commute h.perfect f (fun x y =>
+  have hf := Quasithin.H13.Ch9.KGFF.eq_one_of_perfect h.perfect f (fun x y =>
     (IsMulCommutative.is_comm (M := ↥(P : Subgroup E))).comm (f x) (f y))
   have hker : f.ker = ⊤ := by
     ext x

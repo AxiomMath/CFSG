@@ -23,7 +23,7 @@ attribute [local instance] commGroupOfFact
     HStar H →* MulAut ↥(tildeOf V₁ (conjClosure I H)) :=
   QuotientGroup.lift (CFSG.pCore 2 ↥H)
     (actH h.H_le_normalizer_V₁ (le_normalizer_conjClosure I H)) (fun x hx =>
-      h.actH_eq_one_of_mem_pCoreOf hIU ((CFSG.mem_openPCoreOf_iff x).2 hx))
+      h.actH_eq_one_of_mem_pCoreOf hIU ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).2 hx))
 
 theorem rhoQ_mk [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))]
     (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure Vp H) (x : ↥H) :
@@ -144,7 +144,7 @@ theorem false_of_normalizer [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I 
       exact ⟨n, hn, l, hl, by
         show ((x : MulAut ↥(tildeOf V₁ (conjClosure I H))) l) * l⁻¹ = (rhoQ h hIU n) l * l⁻¹
         rw [← hnx]⟩
-  obtain ⟨m₀, hm₀M, hm₀C⟩ := _root_.IsConcreteLE.exists_of_lt hCM
+  obtain ⟨m₀, hm₀M, hm₀C⟩ := _root_.exists_mem_notMem_of_lt hCM
   have hm₀1 : m₀ ≠ 1 := fun h1 => hm₀C (by rw [h1]; exact C.one_mem)
   have hfix := hfpf (iotaQ h hIU m₀) (fun e he => by
     rw [psiH_iotaQ h hIU, hEtriv e he m₀ hm₀M])

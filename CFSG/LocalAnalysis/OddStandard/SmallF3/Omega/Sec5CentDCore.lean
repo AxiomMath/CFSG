@@ -51,7 +51,7 @@ theorem sec5cd_scalar_W {x : simGroup Q}
   have hxw : ∀ X : Mat2, (x : V ≃ₗ[ZMod 3] V) (D.iota X) = c • D.iota X := fun X => by
     rw [hσ]
     have h := hc X
-    simp only [LinearEquiv.coe_coe] at h
+    simp only [LinearEquiv.coe_toLinearMap] at h
     rw [h, map_smul]
   refine ⟨c, ?_, hxw⟩
   rintro rfl

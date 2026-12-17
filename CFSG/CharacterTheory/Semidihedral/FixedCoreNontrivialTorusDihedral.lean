@@ -1,6 +1,12 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -74,10 +80,10 @@ theorem centralizer_map_mk [Finite E] {O : Subgroup E} [O.Normal] (hO : Odd (Nat
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
     have hP : IsPGroup 2 (Subgroup.zpowers u) := fun p => ⟨1, by
       apply Subtype.ext
-      rcases zpowers_cases_of_mul_self hu p p.2 with h | h <;> simp [h, pow_two, hu]⟩
+      rcases zpowers_involution hu p p.2 with h | h <;> simp [h, pow_two, hu]⟩
     have hxO : ∀ p ∈ Subgroup.zpowers u, x⁻¹ * p * x * p⁻¹ ∈ O := by
       intro p hp
-      rcases zpowers_cases_of_mul_self hu p hp with h | h
+      rcases zpowers_involution hu p hp with h | h
       · rw [h]
         simp
       · rw [h]
@@ -96,22 +102,6 @@ theorem centralizer_map_mk [Finite E] {O : Subgroup E} [O.Normal] (hO : Odd (Nat
         (Subgroup.mem_centralizer_iff.mp hxo u (Subgroup.mem_zpowers u)).symm
     · have ho' : QuotientGroup.mk' O o = 1 := (QuotientGroup.eq_one_iff o).mpr ho
       rw [map_mul, ho', mul_one]
-
-theorem map_centralizer_mulEquiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (y : X) :
-    (Subgroup.centralizer ({y} : Set X)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ y} : Set Y) := by
-  ext z
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg φ h
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h'
-    exact h'
-  · intro h
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
 
 theorem dihedral_odd_core [Finite E] {U D : Subgroup E} (hU : IsCyclic U) {m : ℕ} (hm : Odd m)
     (hcard : Nat.card U = 2 * m) {w : E} (hw2 : w * w = 1)
@@ -205,7 +195,7 @@ theorem dihedral_odd_core [Finite E] {U D : Subgroup E} (hU : IsCyclic U) {m : �
       exact Subgroup.mem_zpowers_iff.mpr ⟨j, by rw [← zpow_natCast, ← zpow_mul]; push_cast; ring_nf⟩
     · exfalso
       exact hoU (by
-        rw [eq_one_of_mul_self_eq_one_of_odd hodd (hsq o o.2 hoU)]
+        rw [eq_one_of_odd_of_mul_self hodd (hsq o o.2 hoU)]
         exact U.one_mem)
   have hOeq : CFSG.pPrimeCore 2 D = O₁.subgroupOf D := le_antisymm hle2 hle1
   have key : ∀ y ∈ U, y * y = 1 → y ≠ 1 → y = (g : E) ^ m := by
@@ -255,9 +245,9 @@ theorem LocalData.card_sup_dihedral [Finite G] (h : LocalData t s d J B W)
   have hnorm : ∀ x, (∀ w ∈ W, x * w * x⁻¹ ∈ W) → (∀ b ∈ B, x * b * x⁻¹ ∈ B) →
       x ∈ Subgroup.normalizer ((W ⊔ B : Subgroup G) : Set G) := by
     intro x hxW hxB
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
-    obtain ⟨w, hw, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hy
+    obtain ⟨w, hw, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
     have heq : x * (w * b) * x⁻¹ = (x * w * x⁻¹) * (x * b * x⁻¹) := by group
     rw [heq]
     exact Subgroup.mul_mem_sup (hxW w hw) (hxB b hb)
@@ -282,7 +272,7 @@ theorem LocalData.card_sup_dihedral [Finite G] (h : LocalData t s d J B W)
   have hdisj : Disjoint (W ⊔ B) (Subgroup.zpowers d ⊔ Subgroup.zpowers s) := by
     rw [Subgroup.disjoint_def]
     intro x hx1 hx2
-    exact eq_one_of_mem_of_odd h.dihedral_isPGroup hx2
+    exact eq_one_of_odd_of_mem_pGroup h.dihedral_isPGroup hx2
       (hoddWB.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hx1))
   rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hPN hdisj,
     hWBcard, h.dihedral_card]

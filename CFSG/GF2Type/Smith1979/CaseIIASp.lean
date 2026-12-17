@@ -50,6 +50,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -60,44 +63,7 @@ namespace CFSG.GF2Type.Smith1979.Case2.Sp
 
 open Module
 
-theorem zmod2_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  have : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
-  exact this a b h
-
-theorem zmod2_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  have : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by decide
-  exact this a h
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  have : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  exact this a
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  have : ∀ a : ZMod 2, a + a = 0 := by decide
-  exact this a
-
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W]
-
-omit [FiniteDimensional (ZMod 2) W] in
-theorem vec_add_self (u : W) : u + u = 0 := by
-  rw [← two_smul (ZMod 2) u]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
-omit [FiniteDimensional (ZMod 2) W] in
-theorem neg_vec (u : W) : -u = u := by
-  rw [neg_eq_iff_add_eq_zero, vec_add_self]
-
-omit [FiniteDimensional (ZMod 2) W] in
-theorem vec_eq_of_add_eq_zero {u v : W} (h : u + v = 0) : u = v := by
-  rw [eq_neg_of_add_eq_zero_left h, neg_vec]
-
-omit [FiniteDimensional (ZMod 2) W] in
-theorem alt_symm (α : LinearMap.BilinForm (ZMod 2) W) (hα : ∀ u, α u u = 0) (u v : W) :
-    α u v = α v u := by
-  have h := hα (u + v)
-  simp only [map_add, LinearMap.add_apply, hα u, hα v, zero_add, add_zero] at h
-  exact (zmod2_add_eq_zero h).symm
 
 structure SpData (ω : LinearMap.BilinForm (ZMod 2) W) (V : Submodule (ZMod 2) W) : Prop where
   alt : ∀ u, ω u u = 0
@@ -148,7 +114,7 @@ variable {X : Type*} [AddCommGroup X] [Module (ZMod 2) X] [FiniteDimensional (ZM
 theorem exists_dual_of_notMem {p : Submodule (ZMod 2) X} {x : X} (hx : x ∉ p) :
     ∃ φ : Module.Dual (ZMod 2) X, φ x = 1 ∧ ∀ y ∈ p, φ y = 0 := by
   obtain ⟨φ, hφx, hφp⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
-  refine ⟨φ, zmod2_eq_one_of_ne_zero hφx, fun y hy => ?_⟩
+  refine ⟨φ, zmod_two_eq_one hφx, fun y hy => ?_⟩
   have : φ y ∈ p.map φ := ⟨y, hy, rfl⟩
   rw [hφp] at this
   exact this
@@ -224,9 +190,9 @@ theorem exists_fix_apply_eq (_hX : finrank (ZMod 2) X = 3) {a x y : X}
       have h3 : (α • a + y) + (x + x) = 0 := by
         calc (α • a + y) + (x + x) = (α • a + (x + y)) + x := by abel
           _ = x + x := by rw [hαβ]
-          _ = 0 := vec_add_self x
-      rw [vec_add_self, add_zero] at h3
-      have : y = α • a := (vec_eq_of_add_eq_zero (by rwa [add_comm] at h3))
+          _ = 0 := f2_add_self x
+      rw [f2_add_self, add_zero] at h3
+      have : y = α • a := (eq_of_add_eq_zero_V (by rwa [add_comm] at h3))
       rw [this]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self a)
   obtain ⟨φ, hφx, hφp⟩ := exists_dual_of_notMem hxp
@@ -234,7 +200,7 @@ theorem exists_fix_apply_eq (_hX : finrank (ZMod 2) X = 3) {a x y : X}
   have hφxy : φ (x + y) = 0 := hφp _ (Submodule.subset_span (by simp))
   refine ⟨LinearEquiv.transvection hφxy, ?_, ?_⟩
   · rw [LinearEquiv.transvection.apply, hφa, zero_smul, add_zero]
-  · rw [LinearEquiv.transvection.apply, hφx, one_smul, ← add_assoc, vec_add_self, zero_add]
+  · rw [LinearEquiv.transvection.apply, hφx, one_smul, ← add_assoc, f2_add_self, zero_add]
 
 theorem alt_form_eq_zero (hX : finrank (ZMod 2) X = 3) (β : LinearMap.BilinForm (ZMod 2) X)
     (halt : ∀ x, β x x = 0)
@@ -287,7 +253,7 @@ theorem end_eq_zero_or_id (hX : finrank (ZMod 2) X = 3) (ψ : X →ₗ[ZMod 2] X
       · subst hcx
         rw [hx] at hc
         exact hc0 hc.symm
-      · have hne : c + x ≠ 0 := fun h0 => hcx (vec_eq_of_add_eq_zero h0)
+      · have hne : c + x ≠ 0 := fun h0 => hcx (eq_of_add_eq_zero_V h0)
         rcases step (c + x) hne with h0 | h0
         · rw [map_add, hc, hx, add_zero] at h0
           exact hc0 h0
@@ -309,7 +275,7 @@ theorem eq_zero_of_conj (hX : finrank (ZMod 2) X = 3) (ψ : X →ₗ[ZMod 2] X)
     (h : X ≃ₗ[ZMod 2] X) (c : ZMod 2) (hc : ∀ x, h.symm (ψ (h x)) = ψ x + c • x) : c = 0 := by
   have h1 : h.symm.conj ψ = ψ + c • (1 : X →ₗ[ZMod 2] X) := by
     ext x
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_symm, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     exact hc x
   have h2 := LinearMap.trace_conj' ψ h.symm
@@ -337,7 +303,7 @@ theorem exists_apply_eq (_hX : finrank (ZMod 2) X = 3) {x y : X} (hx : x ≠ 0) 
   obtain ⟨φ, hφx, hφp⟩ := exists_dual_of_notMem hx'
   have hφxy : φ (x + y) = 0 := hφp _ (Submodule.mem_span_singleton_self _)
   refine ⟨LinearEquiv.transvection hφxy, ?_⟩
-  rw [LinearEquiv.transvection.apply, hφx, one_smul, ← add_assoc, vec_add_self, zero_add]
+  rw [LinearEquiv.transvection.apply, hφx, one_smul, ← add_assoc, f2_add_self, zero_add]
 
 end GL3
 
@@ -423,9 +389,9 @@ theorem flat_transvection {φ : Module.Dual (ZMod 2) V} {c : V} (h : φ c = 0)
       rw [e2, ← e3]
       calc (v' : W) + ((v' : W) + φ v • (c : W)) = ((v' : W) + (v' : W)) + φ v • (c : W) := by
             rw [add_assoc]
-        _ = φ v • (c : W) := by rw [vec_add_self, zero_add]
+        _ = φ v • (c : W) := by rw [f2_add_self, zero_add]
     calc (v' : W) = (v : W) + ((v : W) + (v' : W)) := by
-          rw [← add_assoc, vec_add_self, zero_add]
+          rw [← add_assoc, f2_add_self, zero_add]
       _ = (v : W) + φ v • (c : W) := by rw [add_comm (v : W) (v' : W), this]
   have e5 : ω (γ w) (v : W) = ω w (v' : W) := by
     have := hΓ.isom γ hγ w (v' : W)
@@ -606,7 +572,7 @@ theorem rel (u u' : W) : ω (x u - u) u' = ω (x u' - u') u := by
     have := h
     linear_combination this
   rw [D.symm b u]
-  exact (zmod2_add_eq_zero h').symm
+  exact (CFSG.zmod2_eq_of_add_eq_zero h').symm
 
 theorem theta_add (u u' : W) :
     ω (x (u + u') - (u + u')) (u + u') = ω (x u - u) u + ω (x u' - u') u' := by
@@ -614,7 +580,7 @@ theorem theta_add (u u' : W) :
   rw [e]
   simp only [map_add, LinearMap.add_apply]
   rw [hx.rel D u u']
-  have hself := zmod2_add_self (ω (x u' - u') u)
+  have hself := two_add_self (ω (x u' - u') u)
   linear_combination hself
 
 omit [FiniteDimensional (ZMod 2) W] D hx in
@@ -646,7 +612,7 @@ theorem theta_mul {y : W ≃ₗ[ZMod 2] W} (hy : IsF ω V y) (u : W) :
 theorem theta_inv (u : W) : ω (x⁻¹ u - u) u = ω (x u - u) u := by
   have h := hx.theta_mul D (hx.inv) u
   rw [mul_inv_cancel, FunLike.coe_one_eq_id, id_eq, sub_self, map_zero, LinearMap.zero_apply] at h
-  exact (zmod2_add_eq_zero h.symm).symm
+  exact (CFSG.zmod2_eq_of_add_eq_zero h.symm).symm
 
 omit [FiniteDimensional (ZMod 2) W] D hx in
 theorem theta_conj {g : W ≃ₗ[ZMod 2] W} (hg : ∀ u v, ω (g u) (g v) = ω u v) (u : W) :
@@ -721,7 +687,7 @@ theorem IsGamma.mem_of_normalizes (D : SpData ω V) (hΓ : IsGamma ω V Γ)
     have h0 := hΓ0 _ hz hzF u
     rw [hy'F.theta_mul D hconjF u, CFSG.GF2Type.Smith1979.Case2.Sp.IsF.theta_conj hgF u,
       hy'F.theta_inv D (g.symm u)] at h0
-    exact (zmod2_add_eq_zero h0).symm
+    exact (CFSG.zmod2_eq_of_add_eq_zero h0).symm
   have hθV : ∀ v ∈ V, hy'F.theta D v = 0 := fun v hv => hy'F.theta_eq_zero_of_mem D hv
   obtain ⟨d, hdV, hd⟩ := D.exists_dual (hy'F.theta D) hθV
   have hdfix : ∀ g ∈ Γ, g d = d := by
@@ -841,7 +807,7 @@ theorem card_AltGrp_le (D : SpData ω V) : Nat.card (AltGrp ω V D) ≤ 8 := by
       e.ext fun j => hδ j
     rw [map_add, map_add, hx.1.triv v hv, hx'.1.triv v hv]
     have := LinearMap.congr_fun hX1 xw
-    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe] at this
+    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap] at this
     rw [this]
   have hcard : Nat.card (Fin 3 → ZMod 2) = 8 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card]
@@ -960,7 +926,7 @@ theorem eq_transvection (D : SpData ω V) {a : W} (ha0 : a ≠ 0) {x : W ≃ₗ[
   rw [D.symm a u₁, hu₁] at h
   have h' : ξ u = ξ u₁ * ω u a := by
     have h2 : ξ u₁ * ω u a + ξ u = 0 := by linear_combination h
-    exact (zmod2_add_eq_zero h2).symm
+    exact (CFSG.zmod2_eq_of_add_eq_zero h2).symm
   rw [hxu u, h']
 
 theorem eq_perp_of_stable (D : SpData ω V) (hΓ : IsGamma ω V Γ) {a : W} (haV : a ∈ V)
@@ -1016,7 +982,7 @@ theorem eq_perp_of_stable (D : SpData ω V) (hΓ : IsGamma ω V Γ) {a : W} (haV
       have hr' : r • a = d₀ + a := congrArg Subtype.val hr
       rcases zmod2_cases r with rfl | rfl
       · rw [zero_smul] at hr'
-        exact hne (vec_eq_of_add_eq_zero hr'.symm)
+        exact hne (eq_of_add_eq_zero_V hr'.symm)
       · rw [one_smul] at hr'
         exact hd₀0 (add_eq_right.mp hr'.symm)
     obtain ⟨h, hha, hhd⟩ := exists_fix_apply_eq D.finrank_V hxs hys
@@ -1030,7 +996,7 @@ theorem eq_perp_of_stable (D : SpData ω V) (hΓ : IsGamma ω V Γ) {a : W} (haV
       rw [hhd] at this
       exact this
     have hγs : γ.symm d₀ = d₀ + a := by
-      rw [LinearEquiv.symm_apply_eq, map_add, hγd, hγa, add_assoc, vec_add_self, add_zero]
+      rw [LinearEquiv.symm_apply_eq, map_add, hγd, hγa, add_assoc, f2_add_self, add_zero]
     have key : ∀ d, ω d₀ d = 0 → ω a d = 0 := by
       intro d hd
       have h1 := hst γ hγ hγa d ((hDeq d).mpr hd)
@@ -1053,10 +1019,10 @@ theorem eq_perp_of_stable (D : SpData ω V) (hΓ : IsGamma ω V Γ) {a : W} (haV
       intro w
       have h0 : ω d₀ (w + ω d₀ w • u₁) = 0 := by
         rw [map_add, map_smul, hd₀u₁, smul_eq_mul, mul_one]
-        exact zmod2_add_self _
+        exact two_add_self _
       have h1 := key _ h0
       rw [map_add, map_smul, hu₁, smul_eq_mul, mul_one] at h1
-      exact (zmod2_add_eq_zero h1)
+      exact (CFSG.zmod2_eq_of_add_eq_zero h1)
     apply hne
     have : a - d₀ = 0 := D.eq_zero_of_forall fun w => by
       rw [map_sub, LinearMap.sub_apply, hforall w, sub_self]
@@ -1073,9 +1039,9 @@ theorem sub_mem_span_of_all {a u₁ : W} (hu₁ : ω u₁ a = 1) {y : W ≃ₗ[Z
   have hw'a : ω w' a = 0 := by
     rw [hw', map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, hu₁, smul_eq_mul,
       mul_one]
-    exact zmod2_add_self _
+    exact two_add_self _
   have e2 : w = w' + ω w a • u₁ := by
-    rw [hw', add_assoc, vec_add_self (ω w a • u₁), add_zero]
+    rw [hw', add_assoc, f2_add_self (ω w a • u₁), add_zero]
   have e1 : y w = y w' + ω w a • y u₁ := by
     have := congrArg y e2
     rw [map_add, map_smul] at this
@@ -1106,13 +1072,13 @@ theorem theta_eq_mul {a u₁ : W} (D : SpData ω V) (hu₁ : ω u₁ a = 1)
   set c := ω u a with hc
   have hu' : ω (u + c • u₁) a = 0 := by
     rw [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, hu₁, smul_eq_mul, mul_one]
-    exact zmod2_add_self _
+    exact two_add_self _
   have h3 : ω (y (u + c • u₁) - (u + c • u₁)) (u + c • u₁) = 0 := by
     obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (hy (u + c • u₁) hu')
     rw [← hr, map_smul, LinearMap.smul_apply, D.symm a _, hu', smul_zero]
   have h1 := hyF.theta_add D (u + c • u₁) (c • u₁)
   have h2 := CFSG.GF2Type.Smith1979.Case2.Sp.IsF.theta_smul (ω := ω) (x := y) c u₁
-  have e : u + c • u₁ + c • u₁ = u := by rw [add_assoc, vec_add_self, add_zero]
+  have e : u + c • u₁ + c • u₁ = u := by rw [add_assoc, f2_add_self, add_zero]
   rw [e, h3, h2, zero_add, smul_eq_mul] at h1
   exact h1
 
@@ -1158,7 +1124,7 @@ theorem alt_of_Lambda (D : SpData ω V) (hΓ : IsGamma ω V Γ) {a : W} (haV : a
       apply hc₁
       obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp h
       have : c₁ = r • aV + c₀V := by
-        calc c₁ = (c₀V + c₁) + c₀V := by rw [add_comm c₀V c₁, add_assoc, vec_add_self, add_zero]
+        calc c₁ = (c₀V + c₁) + c₀V := by rw [add_comm c₀V c₁, add_assoc, f2_add_self, add_zero]
           _ = r • aV + c₀V := by rw [← hr]
       rw [this]
       exact add_mem (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
@@ -1190,9 +1156,9 @@ theorem alt_of_Lambda (D : SpData ω V) (hΓ : IsGamma ω V Γ) {a : W} (haV : a
       set h := γ.symm u₁ + u₁ with hh
       have hha : ω h a = 0 := by
         rw [hh, map_add, LinearMap.add_apply, hΓ.isom_symm hγ, hγa, hu₁]
-        exact zmod2_add_self _
+        exact two_add_self _
       have hγu₁ : γ.symm u₁ = u₁ + h := by
-        rw [hh, add_comm (γ.symm u₁) u₁, ← add_assoc, vec_add_self, zero_add]
+        rw [hh, add_comm (γ.symm u₁) u₁, ← add_assoc, f2_add_self, zero_add]
       obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (hΛc x hx h hha)
       refine ⟨r, ?_⟩
       have e1 : (γ * x * γ⁻¹) u₁ - u₁ = γ (x (γ.symm u₁) - γ.symm u₁) := by
@@ -1224,7 +1190,7 @@ theorem alt_of_Lambda (D : SpData ω V) (hΓ : IsGamma ω V Γ) {a : W} (haV : a
           (c₀ + c₀) + (c₁ + c₁) + (r₁ • a + r₂ • a) := by
         rw [← hc₀]
         abel
-      rw [this, vec_add_self c₀, vec_add_self (c₁ : W), zero_add, zero_add, ← add_smul]
+      rw [this, f2_add_self c₀, f2_add_self (c₁ : W), zero_add, zero_add, ← add_smul]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self a)
     have hya := sub_mem_span_of_all hu₁ (hΛc _ hy) hy1
     have hy1' := eq_one_of_mem_span D ha0 hiso hτ hy hya
@@ -1234,7 +1200,7 @@ theorem alt_of_Lambda (D : SpData ω V) (hΓ : IsGamma ω V Γ) {a : W} (haV : a
       rw [sub_self, map_zero, LinearMap.zero_apply]
     rw [(hxF.mul (hconjF γ₁ hγ₁)).theta_mul D (hconjF γ₂ hγ₂), hxF.theta_mul D (hconjF γ₁ hγ₁),
       hκeq γ₁ hγ₁ hγ₁a, hκeq γ₂ hγ₂ hγ₂a] at h0
-    have hs := zmod2_add_self (ω (x u₁ - u₁) u₁)
+    have hs := two_add_self (ω (x u₁ - u₁) u₁)
     linear_combination h0 - hs
 
 end PointStab

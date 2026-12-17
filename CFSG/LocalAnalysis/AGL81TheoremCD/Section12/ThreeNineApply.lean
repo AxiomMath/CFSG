@@ -76,13 +76,6 @@ theorem gammaOver_subgroupOf_le {Y : Type} [Group Y] [Finite Y] {q : ℕ} (hq : 
       (by rintro _ ⟨y, hy, rfl⟩; exact Subgroup.mem_subgroupOf.mp (hF hy))
       (hk.trans (CFSG.SectionRank.pRank_le_map hq N.subtype N.subtype_injective F)))
 
-private theorem ne_bot_of_one_le_pRank {Y : Type} [Group Y] [Finite Y] {q : ℕ} (hq : 1 < q)
-    {F : Subgroup Y} (hF : 1 ≤ CFSG.Open.pRank q F) : F ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨E, hE, -, hc⟩ := CFSG.SectionRank.exists_pRank hq (⊥ : Subgroup Y)
-  rw [le_bot_iff.mp hE, Subgroup.card_bot] at hc
-  exact (Nat.one_lt_pow (by omega) hq).ne' hc.symm
-
 theorem threeNineConclusion_of_threeNineHyp (h39 : ThreeNine) {X : Type} [Group X] [Finite X]
     {K E D X₁ : Subgroup X} {p d : ℕ}
     (h : CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineHyp K E D X₁ p d) :
@@ -177,12 +170,6 @@ private theorem subgroupOf_lt {Y : Type} [Group Y] {N K D X₁ : Subgroup Y}
   rw [inf_eq_left.mpr hX₁N, inf_eq_left.mpr (sup_le hKN hDN)] at h
   exact hlt.ne h
 
-private theorem subgroupOf_ne_bot {Y : Type} [Group Y] {N D : Subgroup Y} (hDN : D ≤ N)
-    (hD1 : D ≠ ⊥) : D.subgroupOf N ≠ ⊥ := by
-  intro hbot
-  rw [Subgroup.subgroupOf_eq_bot, disjoint_iff, inf_eq_left.mpr hDN] at hbot
-  exact hD1 hbot
-
 private theorem gammaOver_subgroupOf_le_of {Y : Type} [Group Y] [Finite Y]
     {N E K D X₁ : Subgroup Y} {p : ℕ} (hKN : K ≤ N) (hDN : D ≤ N) (hp : 1 < p)
     (hΓ : ∀ F : Subgroup Y, F ≤ E → 1 ≤ CFSG.Open.pRank p F →
@@ -258,7 +245,7 @@ theorem threeNineHyp_subgroupOf {Y : Type} [Group Y] [Finite Y] {N K E D X₁ : 
           Subgroup.map_subgroupOf_eq_of_le hDN, ← MonoidHom.range_eq_map,
           Subgroup.range_subtype]
         exact hD
-      D_ne_bot := subgroupOf_ne_bot hDN hD1
+      D_ne_bot := map_subgroupOf_ne_bot_Tor4 hDN hD1
       lt := subgroupOf_lt hKN hDN hX₁N hlt
       gammaE := gammaOver_subgroupOf_le_of hKN hDN hp.one_lt hΓE
       gammaD := gammaIn_subgroupOf_le hKN hDN hd.one_lt hΓD
@@ -291,7 +278,7 @@ private theorem gammaOver_starImg_E_le_of_twelveCtx {E : Subgroup G}
     ∀ F : Subgroup (StarGroup p H), F ≤ starImg p H E → 1 ≤ CFSG.Open.pRank p F →
       Subgroup.normalizer (F : Set (StarGroup p H)) ⊓ (C ⊔ D) ≤
         starImg p H M ⊓ (C ⊔ D) := fun _ hF hk =>
-  inf_le_inf_right _ ((CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hF hk).trans
+  inf_le_inf_right _ ((GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hF hk).trans
     hS.rankThreeGamma_starImg_E_le_gen)
 
 private theorem gammaIn_starImg_D_le_of_twelveCtx (h : TwelveCtx G M p Q H)

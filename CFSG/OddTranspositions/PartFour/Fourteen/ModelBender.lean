@@ -9,6 +9,7 @@ import CFSG.RankThree.SteinbergR3ELargeEvenLinearTwoCover
 import CFSG.CGT.PushingUp.BenderBridge
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.Models.BenderSuzuki
+import CFSG.Shared.Open.Catalog
 
 public section
 

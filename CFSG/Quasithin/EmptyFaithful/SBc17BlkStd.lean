@@ -25,11 +25,6 @@ namespace SBc17
 
 namespace BlkStd
 
-theorem uElt_injective {F : Type} [Field F] : Function.Injective (uElt : F → SL2 F) := by
-  intro x y h
-  have h01 := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simpa [uElt] using h01
-
 theorem four_le_natCard {F : Type} [Field F] [Fintype F] (hq : 4 ≤ Fintype.card F) :
     4 ≤ Nat.card (SL2 F) := by
   calc 4 ≤ Fintype.card F := hq
@@ -55,9 +50,6 @@ theorem mem_normalizer_iff_conj {H : Type*} [Group H] {P U : Subgroup H} {c : H}
       group
     rwa [e2] at h1
 
-theorem mem_pCore_iff_coe {G : Type*} [Group G] {L : Subgroup G} (x : ↥L) :
-    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff x).symm
-
 end BlkStd
 
 variable {G : Type*} [Group G]
@@ -82,7 +74,7 @@ theorem exists_std_position (hS : SylowConjStatement) (hN : NormalizerUpperState
     intro x hx
     rw [hker] at hx
     rw [Subgroup.mem_subgroupOf]
-    exact hQS ((BlkStd.mem_pCore_iff_coe x).1 hx)
+    exact hQS ((A38c8.mem_pCore_iff_coe' x).1 hx)
   set P : Subgroup (SL2 F) := (S.subgroupOf L).map α with hPdef
   have hPS : P.comap α = S.subgroupOf L := by
     rw [hPdef, Subgroup.comap_map_eq, sup_eq_left.2 hKS]
@@ -111,7 +103,7 @@ theorem exists_std_position (hS : SylowConjStatement) (hN : NormalizerUpperState
       rw [Subgroup.map_eq_bot_iff]
       intro x hx
       rw [hker]
-      exact (BlkStd.mem_pCore_iff_coe x).2 (Subgroup.mem_subgroupOf.1 hx)
+      exact (A38c8.mem_pCore_iff_coe' x).2 (Subgroup.mem_subgroupOf.1 hx)
     rw [h1, Subgroup.map_sup, h2, sup_bot_eq]
   obtain ⟨g₀, hg₀⟩ := hα c
   refine ⟨(g₀ : G), g₀.2, ?_, ?_⟩

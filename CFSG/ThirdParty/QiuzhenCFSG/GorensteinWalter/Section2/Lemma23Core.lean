@@ -2,9 +2,10 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970API
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970 -- the [1]-statements 1.6/1.7 (sorrys until the Bender1970_* modules land; then re-exported proved)
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.MinimalCounterexample -- minimalCounterexample_isSimple
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma23IIHelpers -- oddCore_inversion_of_disjoint
+public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_17iii
+public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_19
 
 namespace CFSG
 end CFSG
@@ -57,16 +58,6 @@ from Fact 1.5(ii): `D := O₂'(M)` is a `2'`-group acted on by the involution
 `x = c · i` with `c` fixed by `t` and `i` inverted by `t`; the fixed part is
 trivial, so `x` itself is inverted by `t`.
 -/
-
-/-- If the odd core of `M` avoids `Ĥ`, then `t` inverts it whenever
-`t ∈ M`.  This valid specialization is retained for independent callers;
-it is not the source-corrected `lemma_2_3_ii`. -/
-public theorem lemma_2_3_ii_inverts_of_core_disjoint
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (M : Subgroup G)
-    (hcore : oddCoreOf M ⊓ c.Hhat = ⊥) :
-    c.t ∈ M → ∀ x : G, x ∈ (oddCoreOf M : Set G) → c.t * x * c.t⁻¹ = x⁻¹ := by
-  exact oddCore_inversion_of_disjoint c M hcore
 
 /-! ## Lemma 2.3(iii): the equality alternative via Bender [1, 1.6]
 

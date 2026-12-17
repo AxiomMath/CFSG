@@ -6,6 +6,11 @@ public import CFSG.LargeExtraspecial.O62Rank
 public import CFSG.RankThree.Literature.FSmithInvolution
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -23,9 +28,6 @@ section Group
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_zpowers {i : G} (hi : i * i = 1) : IsElemAbelian 2 (zpowers i) :=
-  CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact hi)
-
 theorem two_le_pRank [Finite G] {H : Subgroup G} {z i : G} (hz : orderOf z = 2)
     (hi : i * i = 1) (hiz : i ∉ zpowers z) (hc : i * z = z * i) (hiH : i ∈ H) (hzH : z ∈ H) :
     2 ≤ Open.pRank 2 H := by
@@ -42,15 +44,15 @@ theorem two_le_pRank [Finite G] {H : Subgroup G} {z i : G} (hz : orderOf z = 2)
     intro x hx
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
     exact (Commute.zpow_left (show Commute z i from hc.symm) n).eq
-  have hE := isElemAbelian_sup_of_le_centralizer (isElemAbelian_zpowers hz2)
-    (isElemAbelian_zpowers hi) hzi
+  have hE := isElemAbelian_sup_of_le_centralizer (QuasithinUnique.A5.zpowers_isElemAbelian hz2)
+    (QuasithinUnique.A5.zpowers_isElemAbelian hi) hzi
   have hinf : zpowers z ⊓ zpowers i = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxz, hxi⟩
-    rcases Sec2.eq_one_or_eq_of_mem_zpowers hoi hxi with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hoi hxi with h | h
     · exact (mem_bot).mpr h
     · exact absurd (h ▸ hxz) hiz
-  have hcard := card_sup_mul_card_inf (H := zpowers z) (R := zpowers i)
+  have hcard := card_sup_mul_card_inf_ch62 (A := zpowers z) (C := zpowers i)
     (hiz'.trans (centralizer_le_normalizer _))
   rw [hinf, card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hoi, hz] at hcard
   refine CFSG.SectionRank.le_pRank one_lt_two (sup_le (zpowers_le.mpr hzH) (zpowers_le.mpr hiH))
@@ -62,20 +64,16 @@ end Group
 
 section Vectors
 
-theorem add_self (v : Fin 6 → ZMod 2) : v + v = 0 := by
-  funext k
-  exact CharTwo.add_self_eq_zero (v k)
-
 theorem add_ne_zero_of_ne {v w : Fin 6 → ZMod 2} (h : v ≠ w) : v + w ≠ 0 := by
   intro h0
   apply h
   have := congrArg (· + w) h0
-  simp only [add_assoc, add_self, add_zero, zero_add] at this
+  simp only [add_assoc, w6_add_self, add_zero, zero_add] at this
   exact this
 
 theorem polar_self (w : Fin 6 → ZMod 2) : QuadraticMap.polar Sec2Omega.qMinusForm w w = 0 := by
-  rw [QuadraticMap.polar, add_self, QuadraticMap.map_zero]
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (Sec2Omega.qMinusForm w) with
+  rw [QuadraticMap.polar, w6_add_self, QuadraticMap.map_zero]
+  rcases zmod2_cases (Sec2Omega.qMinusForm w) with
     h | h <;> rw [h] <;> decide
 
 theorem polar_eq_one {w₁ w₂ : Fin 6 → ZMod 2} (h1 : qMinus w₁ = 1) (h2 : qMinus w₂ = 1)
@@ -96,18 +94,18 @@ theorem reflect_mul_reflect_ne {w₁ w₂ : Fin 6 → ZMod 2} (h1 : qMinus w₁ 
     rw [QuadraticMap.polar_comm]
     exact hp
   have e1 : reflect Sec2Omega.qMinusForm w₂ w₁ = w₁ + w₂ := by
-    rw [reflect_apply_of_map_eq_one hq2, hp, one_smul]
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hq2, hp, one_smul]
   have e2 : reflect Sec2Omega.qMinusForm w₁ w₁ = w₁ := by
-    rw [reflect_apply_of_map_eq_one hq1, polar_self, zero_smul, add_zero]
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hq1, polar_self, zero_smul, add_zero]
   have e3 : reflect Sec2Omega.qMinusForm w₁ (w₁ + w₂) = w₂ := by
-    rw [reflect_apply_of_map_eq_one hq1, QuadraticMap.polar_add_left, polar_self, hp', zero_add,
-      one_smul, add_comm w₁ w₂, add_assoc, add_self, add_zero]
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hq1, QuadraticMap.polar_add_left, polar_self, hp', zero_add,
+      one_smul, add_comm w₁ w₂, add_assoc, w6_add_self, add_zero]
   have e := congrArg (fun f : (Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 → ZMod 2) => f w₁) h
   simp only [mul_apply_eq_comp] at e
   rw [e1, e3, e2, e1] at e
   apply hw₁
   have := congrArg (· + w₂) e
-  simp only [add_assoc, add_self, add_zero] at this
+  simp only [add_assoc, w6_add_self, add_zero] at this
   exact this.symm
 
 theorem mem_of_card_eq
@@ -128,16 +126,16 @@ theorem mem_of_card_eq
     exact (Commute.zpow_left (show Commute r x from (hrU x hx).symm) n).eq
   have hle' : zpowers r ≤ centralizer (U : Set _) :=
     zpowers_le.mpr (mem_centralizer_iff.mpr fun x hx => hrU x hx)
-  have hE := isElemAbelian_sup_of_le_centralizer hEU (isElemAbelian_zpowers hr2) hle
+  have hE := isElemAbelian_sup_of_le_centralizer hEU (QuasithinUnique.A5.zpowers_isElemAbelian hr2) hle
   have hr1 : r ≠ 1 := fun h => hr (h ▸ U.one_mem)
   have hor : orderOf r = 2 := orderOf_eq_prime (by rw [sq, hr2]) hr1
   have hinf : U ⊓ zpowers r = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxU, hxr⟩
-    rcases Sec2.eq_one_or_eq_of_mem_zpowers hor hxr with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hor hxr with h | h
     · exact (mem_bot).mpr h
     · exact absurd (h ▸ hxU) hr
-  have hcard := card_sup_mul_card_inf (H := U) (R := zpowers r)
+  have hcard := card_sup_mul_card_inf_ch62 (A := U) (C := zpowers r)
     (hle'.trans (centralizer_le_normalizer _))
   rw [hinf, card_bot, mul_one, Nat.card_zpowers, hor, hU] at hcard
   have hbound := LargeExtraspecial.O62.card_le_of_elemAbelian Sec2Omega.finrank_fin_six
@@ -162,7 +160,7 @@ theorem card_le_two_mul_card (hz : orderOf z = 2) {X : Subgroup G} (hXQ : X ≤ 
     intro a ha
     have h1 := (Sec2.psi_eq_iff hadd hker ha (Sec2.lift_mem hsurj (ψ a))).mp
       (Sec2.psi_lift hsurj _).symm
-    rcases Sec2.eq_one_or_eq_of_mem_zpowers hz h1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hz h1 with h | h
     · exact Or.inl (mul_inv_eq_one.mp h)
     · right
       rw [← h]
@@ -212,7 +210,7 @@ theorem mem_Q_of_isPGroup (h24 : Step24) (h26 : Step26) (h212 : Step212) (h216 :
       (hH2.to_le inf_le_left)
   have hQn : (Q.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hQH).mpr hHN
   have hQ' : CFSG.IsExtraspecialPGroup 2 (Q.subgroupOf H) :=
-    CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (subgroupOfEquivOfLe hQH).symm hQ.q8.1
   let _ := CFSG.GroupTheory.extraspecialQuotientModule hQ'
   have hCQ' : centralizer ((Q.subgroupOf H : Subgroup H) : Set H) ≤ Q.subgroupOf H := by
@@ -239,7 +237,7 @@ theorem mem_Q_of_isPGroup (h24 : Step24) (h26 : Step26) (h212 : Step212) (h216 :
     have e : (((CFSG.RankThree.Literature.FSmith.conjAut hQn ⟨r, hrH⟩ x * x⁻¹ :
         ↥(Q.subgroupOf H)) : ↥H) : G) = r * ((x : H) : G) * r⁻¹ * ((x : H) : G)⁻¹ := by
       simp [CFSG.RankThree.Literature.FSmith.conjAut_apply]
-    rcases Sec2.eq_one_or_eq_of_mem_zpowers hQ.order hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hQ.order hmem with h | h
     · left
       exact Subtype.ext (e.trans h)
     · right
@@ -260,7 +258,7 @@ theorem one_lt_pRank_inf (h24 : Step24) (h26 : Step26)
     intro x hx
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hx
     refine mem_zpowers_iff.mpr ⟨k, ?_⟩
-    have h1 : c⁻¹ * z ^ k * c = z ^ k := by simpa using Sec2.conj_zpow_eq hcz' k
+    have h1 : c⁻¹ * z ^ k * c = z ^ k := by simpa using a1413CaseI_conj_zpow_eq hcz' k
     calc z ^ k = c⁻¹ * z ^ k * c := h1.symm
       _ = c⁻¹ * (c * x * c⁻¹) * c := by rw [hk]
       _ = x := by group
@@ -279,7 +277,7 @@ theorem one_lt_pRank_inf (h24 : Step24) (h26 : Step26)
         _ = z * (c * x * c⁻¹) := by rw [hcz, mul_inv_cancel_right]
     exact mul_left_cancel (mul_right_cancel (e1.trans (h1.trans e2.symm)))
   have hsqQ : ∀ a ∈ Q, a * a ∈ zpowers z := fun a ha =>
-    (hker _ (Q.mul_mem ha ha)).mp (by rw [hadd a ha a ha]; exact Sec2W.add_self (ψ a))
+    (hker _ (Q.mul_mem ha ha)).mp (by rw [hadd a ha a ha]; exact w6_add_self (ψ a))
   have hcommQ : ∀ a ∈ Q, ∀ b ∈ Q, a * b * a⁻¹ * b⁻¹ ∈ zpowers z := fun a ha b hb =>
     commutator_mem_of_extraspecial hQ.q8.1 hQ.centerIn_Q ha hb
   have hsqQc : ∀ a ∈ Qc, a * a ∈ zpowers z := fun a ha => hzc _ (by
@@ -299,7 +297,7 @@ theorem one_lt_pRank_inf (h24 : Step24) (h26 : Step26)
     omega
   have hns : ∀ a ∈ Q ⊓ Qc, ψ a ≠ 0 → qMinus (ψ a) = 1 := by
     intro a ha ha0
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (qMinus (ψ a)) with h | h
+    rcases zmod2_cases (qMinus (ψ a)) with h | h
     · exact absurd ((hker a ha.1).mpr (hinv a ha ((hsq a ha.1).mp h))) ha0
     · exact h
   have hK : Qc ≤ normalizer (Q : Set G) ⊓ centralizer ({z} : Set G) := le_inf hN hQcz

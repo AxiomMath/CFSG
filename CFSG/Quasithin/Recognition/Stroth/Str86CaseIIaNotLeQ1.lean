@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaNatZ1
 public import CFSG.Quasithin.Background.F6F613Basic
 public import TauCeti.Algebra.Group.Subgroup.ModularLaw
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem str86_caseIIa_notLe_q1_eq_z1
   have hHZ : H ≤ Subgroup.normalizer (Z1 L1 L2 S : Set G) := by
     rw [hHdef]
     exact str86_sup_normalizes_z1 hF hSB hk hFc hU3
-  have hZ1Q1 : Z1 L1 L2 S ≤ Q1 L1 L2 S := omegaOneCenterOf_le (Q1 L1 L2 S)
+  have hZ1Q1 : Z1 L1 L2 S ≤ Q1 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)
   have hZ1S : Z1 L1 L2 S ≤ S := hZ1Q1.trans hQ1S
   have hHP1 : H ≤ P1 L1 L2 S := by
     rw [hHdef, show P1 L1 L2 S = L1 ⊔ bigB L1 L2 S from rfl]
@@ -146,7 +147,7 @@ theorem str86_caseIIa_notLe_q1_eq_z1
   have hKH : M ⊔ Q1 L1 L2 S ≤ H :=
     sup_le hMH (hQ1S.trans hSH)
   have hKN : H ≤ Subgroup.normalizer ((M ⊔ Q1 L1 L2 S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (X := H) (H := M) (K := Q1 L1 L2 S)
+    A1a.le_normalizer_sup (K := H) (S₁ := M) (S₂ := Q1 L1 L2 S)
       (le_normalizer_conjClosure E H) hQ1nH
   have hQK : pCoreOf 2 H ≤ M ⊔ Q1 L1 L2 S := by
     rw [hQ1core]
@@ -166,8 +167,8 @@ theorem str86_caseIIa_notLe_q1_eq_z1
       rwa [hQ1core] at hmem
   have hO2M : oTwoUpper H ≤ M := by
     have hHsup : H ≤ M ⊔ Q1 L1 L2 S := hKHtop.ge
-    exact CFSG.Quasithin.Vol2.Ch11.SecD.oTwoUpper_le_of_le_sup'
-      (X := H) (Y := M) (T := Q1 L1 L2 S) hHsup
+    exact SBd2.oTwoUpper_le_of_le_sup_two
+      (X := H) (A := M) (B := Q1 L1 L2 S) hHsup
       (pCoreOf_isPGroup 2 (P1 L1 L2 S)) hQ1NM
   have hO2supS : oTwoUpper H ⊔ S = H := by
     have h1 : oTwoUpper H ⊔ Q1 L1 L2 S = H := by
@@ -222,7 +223,7 @@ theorem str86_caseIIa_notLe_q1_eq_z1
       have hhM : h ∈ M := hO2M hh
       have hc : ⁅x, h⁆ ∈ Z1 L1 L2 S :=
         hQ1MZ (Subgroup.commutator_mem_commutator hx hhM)
-      have hc2 : ⁅x, h⁆ ^ 2 = 1 := sq_eq_one_of_mem_omegaOneCenterOf hc
+      have hc2 : ⁅x, h⁆ ^ 2 = 1 := A4.sq_eq_one_of_mem_omegaOneCenterOf hc
       have hxc : x * ⁅x, h⁆ = ⁅x, h⁆ * x :=
         mem_centralizer_of_mem_omegaOneCenterOf hc hx
       have hcinv : ⁅x, h⁆⁻¹ = ⁅x, h⁆ := (mul_eq_one_iff_inv_eq).mp (by
@@ -269,7 +270,7 @@ theorem str86_caseIIa_notLe_q1_eq_z1
       calc y * x = (x * y)⁻¹ := by rw [mul_inv_rev, hxinv, hyinv]
         _ = x * y := hxyinv
     exact mem_omegaOneCenterOf hx hcent hx2
-  exact le_antisymm hQ1Z (omegaOneCenterOf_le (Q1 L1 L2 S))
+  exact le_antisymm hQ1Z (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S))
 
 end CFSG.Quasithin.Stroth
 

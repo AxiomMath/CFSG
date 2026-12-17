@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight69S7MPairsLocal
-public import Certificates.Certificate1567001
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight69S7MPairsTab
+import Certificates.Kernel.McL5Pairs.Glue
 
 public section
 
@@ -33,8 +33,8 @@ theorem mcl_pairs_check_spec :
     joinWords.map (fun e => (e.1, e.2.1)) = joinIndex ∧
     (∀ e ∈ joinWords, joinOK mclBT5 e = true) ∧
     chainOK mclB0T = true := by
-  have h := Certificates.certificate1567001
-  simp only [check, Bool.and_eq_true, List.all_eq_true, allBelow_eq_true, beq_iff_eq,
+  have h := CertificateChecks.KernelMcL5Pairs.check_true
+  simp only [check, Bool.and_eq_true, List.all_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq,
     and_assoc] at h
   obtain ⟨-, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩

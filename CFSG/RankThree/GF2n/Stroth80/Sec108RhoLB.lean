@@ -202,19 +202,6 @@ theorem Sec108Data.exists_LB_rho (u : Fin 3 → AM.K) (hu : u 0 = 0) :
   exact frame_conj_vecMulVec P μ
 
 omit [(Q.subgroupOf M).Normal] in
-private theorem bV_sum_ne_zero {β : Fin 3 → AM.K} (hβ : β ≠ 0) :
-    (∑ i, β i • (D.bV AM i : AM.M₀.E)) ≠ 0 := by
-  intro h
-  apply hβ
-  have hzero : (∑ i, β i • D.bV AM i : ↥(AM.Vsp hc t)) = 0 := by
-    apply Subtype.ext
-    simpa using h
-  have hβ0 := (Fintype.linearIndependent_iffₛ.mp (D.bV AM).linearIndependent) β 0
-    (by simpa using hzero)
-  refine funext fun i => ?_
-  simpa using hβ0 i
-
-omit [(Q.subgroupOf M).Normal] in
 private theorem B_eV_sum (β : Fin 3 → AM.K) (i : Fin 3) :
     AM.M₀.B (D.eV AM i) (∑ j, β j • (D.bV AM j : AM.M₀.E)) = β i := by
   rw [map_sum]
@@ -229,7 +216,7 @@ private theorem maps_Bsp_of_mem_normalizer_sup {r : G} (hrH : r ∈ H0 M Z)
   obtain ⟨b, hbB, hbQ, hpi⟩ := (D.mem_Bsp AM).mp hw
   have hxN : r * b * r⁻¹ ∈ B ⊔ Z :=
     (Subgroup.mem_normalizer_iff.mp hrN b).mp (Subgroup.mem_sup_left hbB)
-  obtain ⟨b', hb'B, z, hzZ, hxeq⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨b', hb'B, z, hzZ, hxeq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (fun b hb z hz => (Smith81.Z_central hc.hyp hz (hc.le hb)).symm) hxN
   rw [D.mem_Bsp AM, ← hpi, ← AM.φ_π ⟨r, hrH⟩ b hbQ, hxeq]
   have hker : AM.M₀.π z = 0 := (AM.M₀.π_ker z (hc.Z_le_Q hzZ)).mpr hzZ
@@ -241,7 +228,7 @@ private theorem mem_normalizer_sup_of_maps_Bsp {r : G} (hrH : r ∈ H0 M Z)
     (hmap : ∀ w ∈ D.Bsp AM, AM.φ ⟨r, hrH⟩ w ∈ D.Bsp AM) :
     r ∈ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G) := by
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  obtain ⟨b, hbB, z, hzZ, hxeq⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨b, hbB, z, hzZ, hxeq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (fun b hb z hz => (Smith81.Z_central hc.hyp hz (hc.le hb)).symm) hx
   rw [hxeq, show r * (b * z) * r⁻¹ = (r * b * r⁻¹) * (r * z * r⁻¹) by group]
   have hwb : AM.M₀.π (r * b * r⁻¹) ∈ D.Bsp AM := by
@@ -266,7 +253,7 @@ private theorem matV_mulVec_eq_smul_of_maps_Bsp {r : G} (hrH : r ∈ H0 M Z)
     (hmap : ∀ w ∈ D.Bsp AM, AM.φ ⟨r, hrH⟩ w ∈ D.Bsp AM) :
     ∃ c : AM.K, D.matV AM ⟨r, hrH⟩ *ᵥ β = c • β := by
   let v : AM.M₀.E := ∑ i, β i • (D.bV AM i : AM.M₀.E)
-  have hvne : v ≠ 0 := bV_sum_ne_zero D AM hβ
+  have hvne : v ≠ 0 := Sec108Data.bV_sum_ne_zero D AM hβ
   have hspan : D.Bsp AM = AM.K ∙ v :=
     eq_span_singleton_of_mem_of_finrank_eq_one (D.finrank_Bsp AM) hβB hvne
   have hvmem : AM.φ ⟨r, hrH⟩ v ∈ AM.K ∙ v := hspan ▸ hmap v hβB
@@ -324,7 +311,7 @@ private theorem maps_Bsp_of_matV_mulVec_eq_smul {r : G} (hrR : r ∈ Rt M (LB M 
     ∀ w ∈ D.Bsp AM, AM.φ ⟨r, D.Rt_le_H0 hrR⟩ w ∈ D.Bsp AM := by
   obtain ⟨c, hc⟩ := hA
   let v : AM.M₀.E := ∑ i, β i • (D.bV AM i : AM.M₀.E)
-  have hvne : v ≠ 0 := bV_sum_ne_zero D AM hβ
+  have hvne : v ≠ 0 := Sec108Data.bV_sum_ne_zero D AM hβ
   have hspan : D.Bsp AM = AM.K ∙ v :=
     eq_span_singleton_of_mem_of_finrank_eq_one (D.finrank_Bsp AM) hβB hvne
   have hphi : AM.φ ⟨r, D.Rt_le_H0 hrR⟩ v = c • v :=
@@ -346,7 +333,7 @@ private theorem mem_normalizer_of_piM_mem_normalizer (hc : Ctx M Q Z B) {L : Sub
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
   have hx' : (h⁻¹ * r) * x * (h⁻¹ * r)⁻¹ ∈ L :=
     L.mul_mem (L.mul_mem hqL hx) (L.inv_mem hqL)
-  have hhN' : h ∈ Subgroup.normalizer (L : Set G) := conjSubgroup_eq_self_iff.mp hhN
+  have hhN' : h ∈ Subgroup.normalizer (L : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hhN
   have hconj : h * ((h⁻¹ * r) * x * (h⁻¹ * r)⁻¹) * h⁻¹ ∈ L :=
     (Subgroup.mem_normalizer_iff.mp hhN' _).mp hx'
   rwa [show r * x * r⁻¹ = h * ((h⁻¹ * r) * x * (h⁻¹ * r)⁻¹) * h⁻¹ by group]
@@ -363,7 +350,7 @@ private theorem mem_normalizer_bar_LB_iff_mem_normalizer_sup
       (mem_normalizer_of_piM_mem_normalizer hc le_sup_left hc.LB_le_M hrM h)
   · intro h
     exact HS6.piM_mem_normalizer (hc.hyp.Q_normal.1) hrM
-      (conjSubgroup_eq_self_iff.mpr ((stroth_11_1a hc D.hyp.width (by norm_num) hrM).mp h))
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((stroth_11_1a hc D.hyp.width (by norm_num) hrM).mp h))
 
 omit [(Q.subgroupOf M).Normal] in
 private theorem matV_mulVec_smul_iff_mem_normalizer_sup {r : G}

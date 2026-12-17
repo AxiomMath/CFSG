@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -379,16 +380,6 @@ theorem exists_swap_involution {Q₀ Q₁ : Sylow 2 K} (h : Q₀ ≠ Q₁) :
   · rw [← pow_add, ← two_mul, pow_mul, pow_two, pow_orderOf_eq_one]
   · rw [hpow, mul_smul, hg₀, hj₁]
   · rw [hpow, mul_smul, hg₁, hj₀]
-
-omit [Finite K] H in
-theorem isPGroup_two_zpowers_of_mul_self {b : K} (hb : b * b = 1) :
-    IsPGroup 2 (Subgroup.zpowers b) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have hb2 : b ^ 2 = 1 := by rw [pow_two]; exact hb
-  rw [Subgroup.coe_pow, ← hn, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [hb2]
 
 include H in
 theorem exists_inverted_pair {Q₀ Q₁ : Sylow 2 K} (h : Q₀ ≠ Q₁) :

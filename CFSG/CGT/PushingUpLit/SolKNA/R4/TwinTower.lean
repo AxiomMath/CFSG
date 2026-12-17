@@ -26,7 +26,7 @@ theorem thm1RTwinBelowR_of_casesL {r : ℕ} (hr : 3 ≤ r) (hA : ∀ n, TwinCore
   | zero => exact fun _ _ _ => thm1RTwinBelowR_zero r
   | succ n ih =>
     intro hBelow hT hL
-    have hBelow' : CIT3Below n := cit3Below_mono (Nat.le_succ n) hBelow
+    have hBelow' : CIT3Below n := CFSG.ClassicalInvolution.Q3.CIT3Below.mono (Nat.le_succ n) hBelow
     have hT' : TightBelowR r n := TL4.Induct.tightBelowR_mono (Nat.le_succ n) hT
     have hL' : LowerTwinR r n := hL.mono (Nat.le_succ n)
     have hTw := ih hBelow' hT' hL'

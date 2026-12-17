@@ -18,7 +18,7 @@ theorem isUnit_det_symmetrizedCartan_three {τ : Tag} (hτ : τ = .E7 ∨ τ = .
   rcases hτ with rfl | rfl
   · rw [ExcFrames.det_symmetrizedCartan_E7]
     decide
-  · rw [ExcFrames.det_symmetrizedCartan_E8, Int.cast_one]
+  · rw [TableCRes.famD4Index_det_std_E8, Int.cast_one]
     exact isUnit_one
 
 theorem smul_eq_neg_of_langFrame_two

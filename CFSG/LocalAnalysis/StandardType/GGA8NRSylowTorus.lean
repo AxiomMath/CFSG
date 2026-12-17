@@ -10,23 +10,6 @@ open CFSG CFSG.Assembly CFSG.Open
 
 open scoped Pointwise
 
-private theorem a8nr_comm_of_mem {G : Type*} [Group G] {p : ℕ} {H : Subgroup G}
-    (hH : IsElemAbelian p H) {a b : G} (ha : a ∈ H) (hb : b ∈ H) : a * b = b * a := by
-  let : IsMulCommutative ↥H := hH.1
-  exact setLike_mul_comm ha hb
-
-private theorem a8nr_isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {E : Subgroup G} (f : G →* H) (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun z hz => ?_⟩
-  · obtain ⟨x, hx, hxu⟩ := u.2
-    obtain ⟨y, hy, hyv⟩ := v.2
-    apply Subtype.ext
-    change (u : H) * (v : H) = (v : H) * (u : H)
-    rw [← hxu, ← hyv, ← map_mul, ← map_mul, a8nr_comm_of_mem hE hx hy]
-  · obtain ⟨x, hx, rfl⟩ := hz
-    rw [← map_pow, hE.2 x hx, map_one]
-
 private theorem a8nr_sylow_eq_conj_torus
     (P : Sylow 7 (GGSL9V ≃ₗ[ZMod 2] GGSL9V)) :
     ∃ g : GGSL9V ≃ₗ[ZMod 2] GGSL9V,
@@ -94,7 +77,7 @@ theorem ggA8NR_sylowTorus {G : Type} [Group G] {Bs K : Subgroup G}
     · apply Subtype.ext
       exact hpow (x : G) (Subgroup.mem_inf.mp hx).1
   have hEab' : IsElemAbelian 7 (E.map ρ₀.toMonoidHom) :=
-    a8nr_isElemAbelian_map ρ₀.toMonoidHom hEab
+    ltqSl_isElemAbelian_map ρ₀.toMonoidHom hEab
   have hE'p : IsPGroup 7 ↥(E.map ρ₀.toMonoidHom) := by
     rw [isPGroup_iff_orderOf_dvd_pow]
     intro x
@@ -109,7 +92,7 @@ theorem ggA8NR_sylowTorus {G : Type} [Group G] {Bs K : Subgroup G}
   obtain ⟨g, hPg⟩ := a8nr_sylow_eq_conj_torus P
   have hPab : IsElemAbelian 7 (P : Subgroup (GGSL9V ≃ₗ[ZMod 2] GGSL9V)) := by
     rw [hPg]
-    exact a8nr_isElemAbelian_map (MulAut.conj g).toMonoidHom isElemAbelian_ggSL9Torus
+    exact ltqSl_isElemAbelian_map (MulAut.conj g).toMonoidHom isElemAbelian_ggSL9Torus
   let S₀ : Subgroup ↥K := (P : Subgroup (GGSL9V ≃ₗ[ZMod 2] GGSL9V)).comap ρ₀.toMonoidHom
   have hS0E : S₀ ≤ E := by
     intro s hs

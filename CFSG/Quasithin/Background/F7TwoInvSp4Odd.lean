@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvAutWrap
 public import CFSG.Quasithin.Background.F7TwoInvSp4OddGen
 public import CFSG.Quasithin.Background.F7TwoInvSp4OddWeyl
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,33 +45,11 @@ section Main
 variable [Finite K]
 
 omit [CharP K 2] in
-theorem exists_ne_zero_ne_one (h : 3 ≤ Nat.card K) : ∃ x : K, x ≠ 0 ∧ x ≠ 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [hcon x hx]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
-
-omit [CharP K 2] in
 theorem sq_pow_eq {m : ℕ} (hK : Nat.card K = 2 ^ (2 * m + 1)) (x : K) :
     (x ^ 2 ^ (2 * m)) ^ 2 = x := by
   have : Fintype K := Fintype.ofFinite K
   rw [← pow_mul, show 2 ^ (2 * m) * 2 = 2 ^ (2 * m + 1) by ring, ← hK, Nat.card_eq_fintype_card,
     FiniteField.pow_card]
-
-omit [CharP K 2] in
-theorem pow_pow_eq {m : ℕ} (hK : Nat.card K = 2 ^ (2 * m + 1)) (y : K) :
-    (y ^ 2 ^ (m + 1)) ^ 2 ^ m = y := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [← pow_mul, show 2 ^ (m + 1) * 2 ^ m = 2 ^ (2 * m + 1) by ring, ← hK,
-    Nat.card_eq_fintype_card, FiniteField.pow_card]
 
 omit [Finite K] in
 theorem isSimpleGroup_antiSp (h4 : 4 ≤ Nat.card K) :
@@ -97,7 +76,7 @@ theorem invAutGen_antiSp_of_torus {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 
   have hq : 2 ^ 2 ≤ 2 ^ (2 * m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have h4 : 4 ≤ Nat.card K := by rw [hK]; simpa using hq
   obtain ⟨hsimple, hnonab⟩ := isSimpleGroup_antiSp h4
-  obtain ⟨x₀, hx0, hx1⟩ := exists_ne_zero_ne_one (K := K) (by omega)
+  obtain ⟨x₀, hx0, hx1⟩ := exists_ne_zero_ne_one_of_three_le_card (K := K) (by omega)
   have hx : (1 : K) + x₀ ≠ 0 := fun h => hx1 (by
     have : x₀ = -1 := by linear_combination h
     rw [this]

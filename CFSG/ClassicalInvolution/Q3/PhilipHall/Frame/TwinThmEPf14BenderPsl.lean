@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSL2
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveFixedPoints
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Comparator.Defs
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -60,9 +64,6 @@ theorem pow_four_injective : Function.Injective (fun x : K => x ^ 4) := by
     have := sub_pow_char_pow (R := K) (p := 2) (n := 2) x y
     simpa [h] using this
   exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h1)
-
-theorem exists_pow_four (u : K) : ∃ μ : K, μ ^ 4 = u :=
-  (Finite.injective_iff_surjective.mp pow_four_injective) u
 
 theorem sq_eq_one_of_pow_four (M : Matrix (Fin 2) (Fin 2) K) (h : M ^ 4 = 1) : M ^ 2 = 1 := by
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
@@ -140,7 +141,7 @@ theorem pgl2_sq_eq_one_of_pow_four (g : PGL2 K) (h : g ^ 4 = 1) : g ^ 2 = 1 := b
   obtain ⟨x, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective (n := Fin 2) (R := K) g
   rw [← map_pow] at h ⊢
   obtain ⟨u, hu⟩ := CFSG.LinearGroups.mk_eq_one_iff_exists_scalar.mp h
-  obtain ⟨μ, hμ⟩ := exists_pow_four (u : K)
+  obtain ⟨μ, hμ⟩ := RankThree.PartOne.S15K.exists_pow_four_eq (u : K)
   have hμ0 : μ ≠ 0 := by
     rintro rfl
     exact u.ne_zero (by rw [← hμ]; norm_num)
@@ -272,20 +273,6 @@ end Final
 
 section Embed
 
-theorem conjNormal_injective {G : Type} [Group G] (F : Subgroup G) [F.Normal]
-    (hC : Subgroup.centralizer (F : Set G) = ⊥) : Function.Injective (MulAut.conjNormal (H := F)) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have : g ∈ Subgroup.centralizer (F : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have := congrArg (fun α : MulAut F => (α ⟨h, hh⟩ : G)) hg
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at this
-    calc h * g = (g * h * g⁻¹) * g := by rw [this]
-      _ = g * h := by group
-  rw [hC] at this
-  exact (Subgroup.mem_bot).mp this
-
 theorem no_q8_of_psl2 {G : Type} [Group G] (F : Subgroup G) [F.Normal]
     (hC : Subgroup.centralizer (F : Set G) = ⊥) (n : ℕ)
     (e : F ≃* CFSG.Theory.Comparator.PSL2Model n) (R : Subgroup G) (eR : R ≃* QuaternionGroup 2) :
@@ -293,7 +280,7 @@ theorem no_q8_of_psl2 {G : Type} [Group G] (F : Subgroup G) [F.Normal]
   let ρ : G →* MulAut (CFSG.Theory.Comparator.PSL2Model n) :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal (H := F))
   have hρ : Function.Injective ρ := by
-    refine (MulAut.congr e).injective.comp (conjNormal_injective F hC)
+    refine (MulAut.congr e).injective.comp (conjNormal_injective_of_centralizer_eq_bot F hC)
   exact no_q8_mulAut_psl2 (K := GaloisField 2 n) (R.map ρ)
     ((Subgroup.equivMapOfInjective R ρ hρ).symm.trans eR)
 

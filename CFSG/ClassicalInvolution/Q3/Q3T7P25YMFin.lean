@@ -16,9 +16,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T7P25
 theorem layer5SqThree_proved : Layer5SqThree :=
   Q3T8.Asc77.C25W.layer5Sq_proved
 
-theorem cent5Three_proved : Q3T8.Asc77.C25W.Cent5 :=
-  Q3T8.Asc77.C25W.cent5_proved
-
 theorem layerTwinFactsFive3_proved : Q3T8.Asc77.CX.LayerTwinFactsFive3 := by
   unfold Q3T8.Asc77.CX.LayerTwinFactsFive3
   intros

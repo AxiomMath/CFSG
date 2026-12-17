@@ -481,7 +481,7 @@ theorem phi3_perx_dvd (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Pr
   have hnC : phi3N L ∈ adjointGroup .E6 L := canonicalRep_mem_adjointGroup _ L _
   have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
     rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
-    exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [CFSG.RankThree.Classical2.rootChar_neg', hα.2, inv_one]⟩
+    exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
   have hpqN : p ∣ Nat.card K ^ 2 + Nat.card K + 1 := by exact_mod_cast hpq
   have finish : ∀ {ι' : Type} (KL : KernelLayer (phi3N L) (Units.map (entrywiseHom Fr))
       (torusRootKernel h) K ι'), (∀ i, p ∣ Nat.card ↥(KL.P i)) →

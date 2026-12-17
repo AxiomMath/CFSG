@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelRoot
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import CFSG.ClassicalGroups.Orthogonal.Transitive
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -32,10 +34,7 @@ structure MinusThreeFrame (Q : QuadraticForm K N) (e f p p' u v : N) : Prop wher
 variable [CharP K 2]
 
 private theorem polar_self_charTwo (x : N) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
-
-private theorem two_smul_vec (x : N) : (2 : K) • x = 0 := by
-  rw [CharTwo.two_eq_zero, zero_smul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
 
 private theorem linearIndependent_six {e f p p' u v : N} (he : Q e = 0) (hf : Q f = 0)
     (hp : Q p = 0) (hp' : Q p' = 0) (hef : polar Q e f = 1) (hpp' : polar Q p p' = 1)
@@ -393,15 +392,15 @@ theorem eichler_mul_eichler_ne_of_quadrangle {a b a' b' : N} (ha : Q a = 0) (hb 
   have hbb'' : polar Q b' b = 1 := by rw [polar_comm]; exact hbb'
   have hb'a' : polar Q b' a' = 0 := by rw [polar_comm]; exact ha'b'
   have e1 : eichler Q a b' a' = a' + b' := by
-    rw [eichler_apply_of_singular ha hb' hab', haa'', ha'b', one_smul, zero_smul, add_zero]
+    rw [RankThree.GF2n.Smith81.eichler_apply_charTwo ha hb' hab', haa'', ha'b', one_smul, zero_smul, add_zero]
   have e2 : eichler Q b a' a' = a' := by
-    rw [eichler_apply_of_singular hb ha' hba', ha'b, polar_self_charTwo, zero_smul, zero_smul,
+    rw [RankThree.GF2n.Smith81.eichler_apply_charTwo hb ha' hba', ha'b, polar_self_charTwo, zero_smul, zero_smul,
       add_zero, add_zero]
   have e3 : eichler Q b a' (a' + b') = b' := by
-    rw [eichler_apply_of_singular hb ha' hba']
+    rw [RankThree.GF2n.Smith81.eichler_apply_charTwo hb ha' hba']
     simp only [polar_add_left, ha'b, hbb'', polar_self_charTwo, hb'a', zero_add, zero_smul,
       add_zero, one_smul]
-    linear_combination (norm := module) two_smul_vec (K := K) a'
+    linear_combination (norm := module) two_smul_eq_zero_charTwo (K := K) a'
   have h1 := congrArg (fun g => g a') h
   simp only [mul_apply_eq_comp, e1, e2, e3] at h1
   have h2 : a' = 0 := by
@@ -438,21 +437,21 @@ private theorem MinusThreeFrame.torus_aux {e f p p' u v : N} (hF : MinusThreeFra
   have E1p : eichler Q p d p = p := eichler_apply_self _ _
   have E1p' : eichler Q p d p' = p' + d + c • p := by
     rw [eichler_apply hF.p_sing hpd, hp'p, hp'd, ← hc]
-    linear_combination (norm := module) (-c) • two_smul_vec (K := K) p
+    linear_combination (norm := module) (-c) • two_smul_eq_zero_charTwo (K := K) p
   have E2p' : eichler Q p' d' p' = p' := eichler_apply_self _ _
   have E2p : eichler Q p' d' p = p + d' + c⁻¹ • p' := by
     rw [eichler_apply hF.p'_sing hp'd'', hF.pp', hpd', hQd']
-    linear_combination (norm := module) (-c⁻¹) • two_smul_vec (K := K) p'
+    linear_combination (norm := module) (-c⁻¹) • two_smul_eq_zero_charTwo (K := K) p'
   have E1d' : eichler Q p d d' = d' := eichler_apply_of_polar_eq_zero hd'p hd'd
   have E2d : eichler Q p' d' d = d := eichler_apply_of_polar_eq_zero hdp' hdd'
   have step1 : eichler Q p d (eichler Q p' d' p) = c⁻¹ • p' := by
     rw [E2p, map_add, map_add, map_smul, E1p, E1d', E1p']
-    linear_combination (norm := module) hd' + h1 + two_smul_vec (K := K) p +
-      c⁻¹ • two_smul_vec (K := K) d
+    linear_combination (norm := module) hd' + h1 + two_smul_eq_zero_charTwo (K := K) p +
+      c⁻¹ • two_smul_eq_zero_charTwo (K := K) d
   have step2 : eichler Q p' d' (eichler Q p d p') = c • p := by
     rw [E1p', map_add, map_add, map_smul, E2p', E2d, E2p]
-    linear_combination (norm := module) hcd' + h6 + two_smul_vec (K := K) p' +
-      two_smul_vec (K := K) d
+    linear_combination (norm := module) hcd' + h6 + two_smul_eq_zero_charTwo (K := K) p' +
+      two_smul_eq_zero_charTwo (K := K) d
   have he1 : eichler Q p d e = e := eichler_apply_of_polar_eq_zero hF.ep hed
   have he2 : eichler Q p' d' e = e := eichler_apply_of_polar_eq_zero hF.ep' hed'
   have hf1 : eichler Q p d f = f := eichler_apply_of_polar_eq_zero hF.fp hfd
@@ -546,7 +545,7 @@ private theorem MinusThreeFrame.exists_fix_to_smul {e f p p' u v : N}
       eichler_apply_of_polar_eq_zero hF.ep' hew, eichler_apply_of_polar_eq_zero hF.fp' hfw, c,
       hc, ?_⟩
     rw [eichler_apply hF.p'_sing hpw, hpa, haw, hcw, hQw]
-    linear_combination (norm := module) x • two_smul_vec (K := K) u + y • two_smul_vec (K := K) v
+    linear_combination (norm := module) x • two_smul_eq_zero_charTwo (K := K) u + y • two_smul_eq_zero_charTwo (K := K) v
 
 theorem MinusThreeFrame.exists_mem_elementaryGroup_flag [Finite K] {e f p p' u v : N}
     (hF : MinusThreeFrame Q e f p p' u v) (hnd : (polarBilin Q).Nondegenerate) {a b c : N}
@@ -636,5 +635,23 @@ theorem MinusThreeFrame.natCard_rootGroup [Finite K] {e f p p' u v : N}
       rw [hb, zero_smul, add_zero, add_comm (a • e), eichler_add_smul_self hF.e_sing]
   rw [← Nat.card_congr (Equiv.ofBijective φ hφ), Nat.card_fun]
   simp
+
+end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+open QuadraticMap
+open Module
+variable {K' : Type*} [Field K'] [CharP K' 2] [Finite K'] {N : Type*} [AddCommGroup N] [Module K' N] [FiniteDimensional K' N] {QN : QuadraticForm K' N}
+
+omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
+public theorem linearIndependent_pair_of_perp
+    (hnd : ∀ x : N, (∀ y, polar QN x y = 0) → x = 0) {e f s : N} (hef : polar QN e f = 1)
+    (hsf : polar QN s f = 0) (hs0 : s ≠ 0) : LinearIndependent K' ![e, s] := by
+  obtain ⟨z, hz⟩ : ∃ z, polar QN s z ≠ 0 := by
+    by_contra! h
+    exact hs0 (hnd s h)
+  exact linearIndependent_pair_of_polar (by rw [hef]; exact one_ne_zero) hsf hz
 
 end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel

@@ -136,11 +136,11 @@ theorem orth_lineAct_iff (hF : Nat.card F = 9) (g : StatedSU 3 3 F) (a b : Nonis
   constructor
   · intro hO x hx y hy
     have := hO _ (Submodule.mem_map_of_mem hx) _ (Submodule.mem_map_of_mem hy)
-    rwa [Matrix.toLin'_apply, Matrix.toLin'_apply, isometry_of_mem hF h] at this
+    rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, isometry_of_mem hF h] at this
   · intro hO x hx y hy
     obtain ⟨x', hx', rfl⟩ := Submodule.mem_map.mp hx
     obtain ⟨y', hy', rfl⟩ := Submodule.mem_map.mp hy
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, isometry_of_mem hF h]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, isometry_of_mem hF h]
     exact hO x' hx' y' hy'
 
 theorem lineAct_injective (hF : Nat.card F = 9) (g : StatedSU 3 3 F) :

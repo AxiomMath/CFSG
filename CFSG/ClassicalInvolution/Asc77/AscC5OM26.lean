@@ -5,8 +5,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.LinearAutFrame
 public import CFSG.ClassicalInvolution.Asc77.AscC25W15
 public import CFSG.ClassicalInvolution.Asc77.AscC5O5M8
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM23
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
+public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
 
 public section
 
@@ -275,7 +275,7 @@ theorem eq_one_of_odd_normal (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)
     intro h
     rw [← MonoidHom.mem_ker, fr.ker, mem_spScalars_iff] at h
     rcases h with h | h
-    · exact longInv_ne_one h2 0 h
+    · exact NDB.Model.longInv_ne_one h2 0 h
     · exact negOne_not_mem_L h2 0 (h ▸ longInv_mem 0)
   have hz2 : fr.ψ (longInv F 2 0) * fr.ψ (longInv F 2 0) = 1 := by
     rw [← map_mul, longInv_mul_self, map_one]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151TBNorm
 public import CFSG.Quasithin.EmptyFaithful.S151TBTyp
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_17
 
 public section
 
@@ -27,17 +28,11 @@ theorem ker_eq_bot_of_statedSL_three_two {E : Type} [Group E] [Finite E] [Group.
   · intro r hr _ _ hre
     exact absurd (Nat.dvd_one.1 hre) hr.out.ne_one
 
-theorem nonempty_mulEquiv_statedSL_of_isPSL {K : Type} [Group K] (h : IsPSL 3 2 1 K) :
-    Nonempty (K ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2))) := by
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := h
-  exact ⟨e.trans ((CFSG.QuasithinUnique.Setup.Family.statedProjSL_equiv_of_card_two 3 F
-    (by rw [hcard]; norm_num)).trans (specialLinearGroupEquivStatedSL 3 (ZMod 2)))⟩
-
 theorem lStar_center_eq_bot_of_psl32 {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hq : CFSG.IsQuasisimple (LStar L)) (h : IsPSL 3 2 1 (LStar L ⧸ Subgroup.center (LStar L))) :
     Subgroup.center (LStar L) = ⊥ := by
   have : Group.IsPerfect (LStar L) := hq.1
-  obtain ⟨e⟩ := nonempty_mulEquiv_statedSL_of_isPSL h
+  obtain ⟨e⟩ := HSRuLoc.Mod.nonempty_statedSL_of_isPSL h
   let π : LStar L →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center (LStar L)))
   have hπ : Function.Surjective π := e.surjective.comp (QuotientGroup.mk'_surjective _)
@@ -54,14 +49,14 @@ theorem exists_epi_sl3_two {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hq : CFSG.IsQuasisimple (LStar L)) (h : IsPSL 3 2 1 (LStar L ⧸ Subgroup.center (LStar L))) :
     ∃ α : ↥L →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)),
       Function.Surjective α ∧ α.ker = CFSG.pCore 2 ↥L := by
-  obtain ⟨e⟩ := nonempty_mulEquiv_statedSL_of_isPSL h
+  obtain ⟨e⟩ := HSRuLoc.Mod.nonempty_statedSL_of_isPSL h
   exact exists_epi_of_center_bot (lStar_center_eq_bot_of_psl32 hq h) e
 
 theorem card_lStar_of_psl32 {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hq : CFSG.IsQuasisimple (LStar L)) (h : IsPSL 3 2 1 (LStar L ⧸ Subgroup.center (LStar L))) :
     Nat.card (LStar L) = 168 := by
   have hcen := lStar_center_eq_bot_of_psl32 hq h
-  obtain ⟨e⟩ := nonempty_mulEquiv_statedSL_of_isPSL h
+  obtain ⟨e⟩ := HSRuLoc.Mod.nonempty_statedSL_of_isPSL h
   let e' : (LStar L ⧸ Subgroup.center (LStar L)) ≃* LStar L :=
     (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
   rw [← Nat.card_congr e'.toEquiv, Nat.card_congr e.toEquiv,

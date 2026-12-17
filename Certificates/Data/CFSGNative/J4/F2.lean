@@ -123,3 +123,15 @@ end V2
     (List.range mats.size).all fun k => eqRows (mulRows mats[k]! invs[k]!) idRows
 
 end CFSG.Sporadic.J4.Native
+
+end
+
+namespace CFSG.KC.J4Q
+open CFSG.Sporadic.J4.Native
+
+public theorem _root_.CFSG.KC.J4Q.frTable_getB (Y : Array V2) {i : Nat} (hi : i < 3584) :
+    (frTable Y)[i]! = frEntry Y (i / 256) (i % 256) := by
+  unfold frTable
+  rw [getElem!_pos _ _ (by rw [Array.size_ofFn]; omega), Array.getElem_ofFn]
+
+end CFSG.KC.J4Q

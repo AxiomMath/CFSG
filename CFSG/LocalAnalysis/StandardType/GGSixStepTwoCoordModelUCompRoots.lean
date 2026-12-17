@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelUCompTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryNonsplitCount
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -124,7 +125,7 @@ theorem exists_negQ_of_roots [CharP E 2] (h : UnitaryFieldData 2 f K) (hp : p.Pr
   set ψ := AddChar.zmodChar p hζ.pow_eq_one with hψ
   have hpK : (p : K) ≠ 0 := by
     have : CharP K 2 := h.charP
-    rw [CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+    rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   have hQ : ((Nat.card K : ℕ) : ZMod p) = (-((2 ^ f : ℕ) : ZMod p)) ^ 2 := by
     rw [neg_sq, ← Nat.cast_pow, h.card, ← pow_mul, mul_comm f 2]

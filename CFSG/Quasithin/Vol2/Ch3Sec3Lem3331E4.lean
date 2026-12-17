@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3331S
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -85,32 +90,6 @@ end Lift
 section Recog
 
 variable {G : Type} [Group G]
-
-theorem eq_one_or_of_mem_zpowers {z x : G} (hz : z * z = 1) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
-theorem card_zpowers_le_two {z : G} (hz : z * z = 1) : Nat.card (Subgroup.zpowers z) ≤ 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_le_of_pow_eq_one (by norm_num) (by rw [sq]; exact hz)
-
-theorem card_sup_le_mul [Finite G] {H K : Subgroup G} (hK : K ≤ Subgroup.normalizer (H : Set G)) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  let f : ↥H × ↥K → ↥(H ⊔ K) := fun x =>
-    ⟨(x.1 : G) * x.2, Subgroup.mul_mem_sup x.1.2 x.2.2⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨y, hy⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hK).mp hy
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective f hf
-  rwa [Nat.card_prod] at this
 
 theorem eq_one_of_mul_eq_one {z z' e₁ e₂ F₁ F₂ E₁ E₂ : G} (hz : z ≠ 1)
     (hz' : z' ∉ Subgroup.zpowers z) (he₁ : e₁ ∉ Subgroup.zpowers z ⊔ Subgroup.zpowers z')
@@ -346,9 +325,9 @@ theorem exists_e [Finite G] {W : Subgroup G} {z z' : G} (hW : 16 ≤ Nat.card W)
     ∃ e₁ ∈ W, ∃ e₂ ∈ W, e₁ ∉ Subgroup.zpowers z ⊔ Subgroup.zpowers z' ∧
       e₂ ∉ Subgroup.zpowers z ⊔ Subgroup.zpowers z' ⊔ Subgroup.zpowers e₁ := by
   have hZ₂ : Nat.card ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers z') ≤ 4 := by
-    have h1 := card_sup_le_mul (zpowers_le_normalizer_of_commute hzz')
-    have h2 := card_zpowers_le_two hzz
-    have h3 := card_zpowers_le_two hz'z'
+    have h1 := extq_card_sup_le (zpowers_le_normalizer_of_commute hzz')
+    have h2 := CGT.M24S.NSSecond.card_zpowers_le_two hzz
+    have h3 := CGT.M24S.NSSecond.card_zpowers_le_two hz'z'
     nlinarith
   obtain ⟨e₁, he₁W, he₁Z⟩ : ∃ e ∈ W, e ∉ Subgroup.zpowers z ⊔ Subgroup.zpowers z' := by
     by_contra hcon
@@ -357,8 +336,8 @@ theorem exists_e [Finite G] {W : Subgroup G} {z z' : G} (hW : 16 ≤ Nat.card W)
       W ≤ Subgroup.zpowers z ⊔ Subgroup.zpowers z')
     omega
   have hZ₃ : Nat.card ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers z' ⊔ Subgroup.zpowers e₁) ≤ 8 := by
-    have h1 := card_sup_le_mul (zpowers_le_normalizer_sup (hWz e₁ he₁W) (hWz' e₁ he₁W))
-    have h2 := card_zpowers_le_two (hWe e₁ he₁W)
+    have h1 := extq_card_sup_le (zpowers_le_normalizer_sup (hWz e₁ he₁W) (hWz' e₁ he₁W))
+    have h2 := CGT.M24S.NSSecond.card_zpowers_le_two (hWe e₁ he₁W)
     nlinarith
   obtain ⟨e₂, he₂W, he₂Z⟩ : ∃ e ∈ W,
       e ∉ Subgroup.zpowers z ⊔ Subgroup.zpowers z' ⊔ Subgroup.zpowers e₁ := by
@@ -397,7 +376,7 @@ theorem card_sup_le_64 [Finite G] {U C Zl : Subgroup G} {z : G}
     (hz1 : z ≠ 1) (hzz : z * z = 1) : Nat.card ↥(U ⊔ C) ≤ 64 := by
   by_cases hZ : Zl = ⊥
   · rw [hZ, Subgroup.card_bot, mul_one] at hU
-    have := card_sup_le_mul hCU
+    have := extq_card_sup_le hCU
     rw [hU, hC] at this
     omega
   obtain ⟨y, hy1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hZ
@@ -413,7 +392,7 @@ theorem card_sup_le_64 [Finite G] {U C Zl : Subgroup G} {z : G}
       · rw [h1]
         exact Subgroup.mem_zpowers _
     have h1 := Subgroup.card_le_of_le hle
-    have h2 := card_zpowers_le_two hzz
+    have h2 := CGT.M24S.NSSecond.card_zpowers_le_two hzz
     have h3 := (Subgroup.one_lt_card_iff_ne_bot _).mpr hZ
     omega
   rw [hZl2] at hU
@@ -428,8 +407,8 @@ theorem card_sup_le_64 [Finite G] {U C Zl : Subgroup G} {z : G}
     show (Subgroup.zpowers z).relIndex C = 2
     omega
   have hle := Lem3331S.card_le_two_mul (A := U) (Z := U ⊔ C) (fun x hx y hy hxU hyU => by
-    obtain ⟨u₁, hu₁, k₁, hk₁, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCU).mp hx
-    obtain ⟨u₂, hu₂, k₂, hk₂, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCU).mp hy
+    obtain ⟨u₁, hu₁, k₁, hk₁, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCU).mp hx
+    obtain ⟨u₂, hu₂, k₂, hk₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCU).mp hy
     have hk₁U : k₁ ∉ Subgroup.zpowers z := fun h1 => hxU (U.mul_mem hu₁ (hzpU h1))
     have hk₂U : k₂ ∉ Subgroup.zpowers z := fun h1 => hyU (U.mul_mem hu₂ (hzpU h1))
     have hk : k₁⁻¹ * k₂ ∈ Subgroup.zpowers z := by
@@ -504,7 +483,7 @@ theorem exists_rho₁ {Q C Vd : Subgroup G} [Finite G] {u z : G} (huQ : u ∈ Q)
     push Not at hcon
     have h1 : Nat.card C ≤ Nat.card (Subgroup.zpowers z) :=
       Subgroup.card_le_of_le (fun x hx => hcon x hx)
-    have h2 := card_zpowers_le_two hzz
+    have h2 := CGT.M24S.NSSecond.card_zpowers_le_two hzz
     omega
   have hcc : c * c = 1 := by rw [← sq]; exact hCe c hcC
   have hc1 : c ≠ 1 := fun h1 => hcz (h1 ▸ Subgroup.one_mem _)
@@ -598,7 +577,7 @@ theorem exists_u [Finite G]
   have hQ2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hQT : Q ≤ T := pCoreOf_le_of_isSylowTwoOf h.toSetup331.isSylowTwoOf
   have hCT : C ≤ T := inf_le_left
-  have hCe : IsElemAbelian 2 C := isElemAbelian_of_frattini_eq_bot (hT2.to_le hCT) hFTC
+  have hCe : IsElemAbelian 2 C := ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (hT2.to_le hCT) hFTC
   have hCab : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := fun a ha b hb => by
     have := hCe.1
     exact setLike_mul_comm ha hb
@@ -618,7 +597,7 @@ theorem exists_u [Finite G]
     exact hF (frattini_eq_bot_of_isElemAbelian (Lem3331.isElemAbelian_of_sq_eq_one hall))
   have hCVe : ∀ x ∈ C ⊔ V, x ^ 2 = 1 := by
     intro x hx
-    obtain ⟨c, hc, v, hv, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hVN).mp hx
+    obtain ⟨c, hc, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hVN).mp hx
     have hcv : Commute c v := (hVZ v hv c (hCQ hc)).symm
     rw [hcv.mul_pow, hCe.2 c hc, hVe.2 v hv, one_mul]
   have hCVQ : C ⊔ V ≤ Q := sup_le hCQ hVQ
@@ -740,7 +719,7 @@ theorem step3_3_31E4_aux [Finite G]
   have hT2 : IsPGroup 2 ↥T := h.sylow.1
   have hQT : Q ≤ T := pCoreOf_le_of_isSylowTwoOf h.toSetup331.isSylowTwoOf
   have hCT : C ≤ T := inf_le_left
-  have hCe : IsElemAbelian 2 C := isElemAbelian_of_frattini_eq_bot (hT2.to_le hCT) hFTC
+  have hCe : IsElemAbelian 2 C := ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (hT2.to_le hCT) hFTC
   have hCab : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := fun a ha b hb => by
     have := hCe.1
     exact setLike_mul_comm ha hb
@@ -758,8 +737,8 @@ theorem step3_3_31E4_aux [Finite G]
   have huN : u ∈ Subgroup.normalizer (C : Set G) := hCN (hQT huQ)
   have hdT : d ∈ Subgroup.normalizer (T : Set G) := h.DN hdD
   have hUV : U ≤ V := h.blockU_le_vPlus h38 h39 hA6.1 hTL
-  have hZT : Z ≤ T := L246C127.omegaOneCenter_le_self T
-  have hZcT : Z ≤ Subgroup.centralizer (T : Set G) := L246C127.omegaOneCenter_le_centralizer T
+  have hZT : Z ≤ T := quasithinOmegaOneCenter_le_self T
+  have hZcT : Z ≤ Subgroup.centralizer (T : Set G) := N1246.Z_le_CT T
   have hZV : Z ≤ V := le_conjClosure _ _
   have hCVd : C ≤ Subgroup.centralizer (Vd : Set G) := fun c hc =>
     Subgroup.mem_centralizer_iff.mpr fun w hw =>
@@ -780,13 +759,13 @@ theorem step3_3_31E4_aux [Finite G]
     by_cases hy1 : y = 1
     · exact Or.inl hy1
     · right
-      exact congrArg Subtype.val (Lem3328.eq_of_card_two hZ2 (x := ⟨y, hy⟩) (y := ⟨z, hzZL⟩)
+      exact congrArg Subtype.val (eq_of_ne_one_of_card_two hZ2 (a := ⟨y, hy⟩) (b := ⟨z, hzZL⟩)
         (fun h' => hy1 (congrArg Subtype.val h')) hz1')
   have hCu' : ∀ y ∈ C, y * u = u * y → y = 1 ∨ y = z := fun y hy hyu => hZLz y (hCu y hy hyu)
   obtain ⟨c, hcC, -, ρ₁, hρ₁Q, hρ₁Vd, hρ₁z, hcρ₁⟩ := exists_rho₁ huQ huVd huN hu2 hCQ hCVd
     hCab hCe.2 hzC (hzT u (hQT huQ)) hCu' hk4
   obtain ⟨ρ, β, hβs, hβk, hβe, hρT, -, -, -, hK, -⟩ := CZA6.exists_rho_cZ h38 h39 h hA6 hTL
-  have hVdV : ∀ w ∈ Vd, d * w * d⁻¹ ∈ V := fun w hw => Lem3331S.mem_conjugate_iff.mp hw
+  have hVdV : ∀ w ∈ Vd, d * w * d⁻¹ ∈ V := fun w hw => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw
   have hVdT : Vd ≤ T := fun x hx => by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hdT) _).mp (hVT (hVdV x hx))
     simpa [mul_assoc] using this
@@ -808,7 +787,7 @@ theorem step3_3_31E4_aux [Finite G]
   have hz'1 : (v * w₀) ^ 2 ≠ 1 := fun h1 => hzUZ (by rw [hzUe, h1]; exact Subgroup.one_mem _)
   have hz'z : (v * w₀) ^ 2 ∉ Subgroup.zpowers z := by
     intro hmem
-    rcases eq_one_or_of_mem_zpowers hzz hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hmem with h1 | h1
     · exact hz'1 h1
     · apply hzUZ
       have hzU : zU = z := hzUe.trans h1

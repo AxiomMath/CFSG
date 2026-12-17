@@ -117,7 +117,7 @@ theorem su4_twin_sq {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K p]
     (hxR : x ∈ R) (hx2 : x * x = 1) (hx1 : x ≠ 1) (hx'R' : x' ∈ R') (hx'2 : x' * x' = 1)
     (hx'1 : x' ≠ 1) {c : Su K p f 4} (hc : c ∈ Subgroup.center (Su K p f 4))
     (hcc : c * c = x * x') : p ^ f % 4 = 3 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   obtain ⟨i, hi⟩ := hR
@@ -237,7 +237,7 @@ theorem sp4_twin_sq_false {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {R R' : Subg
   have hxx'c : x * x' ∈ Subgroup.center (StatedSp 2 F) := by
     rw [← hcc]
     exact mul_mem hc hc
-  obtain ⟨r, hr⟩ := exists_scalar_of_mem_center hxx'c
+  obtain ⟨r, hr⟩ := ComponentClassification.OddSelector.exists_scalar_of_mem_center_statedSp hxx'c
   have hr' : mat 2 F (x * x') = Matrix.scalar _ (r : F) := by
     rw [mat_apply, hr, Matrix.GeneralLinearGroup.coe_scalar]
   have hcomm' : x * x' = x' * x := hcomm x hxR x' hx'R'
@@ -263,7 +263,7 @@ theorem sp4_twin_sq_false {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {R R' : Subg
       rw [← inv_eq_of_mul_eq_one_right hx2]
       exact (inv_eq_of_mul_eq_one_right h1).symm
     rw [hRlr, hR'lr, ← hxi, ← hxi', hxx'']
-  · obtain ⟨ρ, hρ⟩ := exists_scalar_of_mem_center hc
+  · obtain ⟨ρ, hρ⟩ := ComponentClassification.OddSelector.exists_scalar_of_mem_center_statedSp hc
     have hρ' : mat 2 F c = Matrix.scalar _ (ρ : F) := by
       rw [mat_apply, hρ, Matrix.GeneralLinearGroup.coe_scalar]
     have hρρ : (ρ : F) * ρ = -1 := by

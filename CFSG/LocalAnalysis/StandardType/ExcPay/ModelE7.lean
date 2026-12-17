@@ -94,7 +94,7 @@ private theorem excPayM_ratPoints_eq_image {p f : ℕ} {ht : GGExcFive .E7} (hf 
     unfold ratPoints
     rw [Subgroup.mem_inf]
     constructor
-    · exact CFSG.SeitzReduction.E7Pilot.baseChangeGL_mem_adjointGroup_of_E7
+    · exact SeitzReduction.E8Pilot.baseChangeGL_mem_adjointGroup_E7
         (ggRatEmb f) ⟨x, hx⟩
     · change Units.map (entrywiseHom (ggFrobT f)) (baseChangeGL (ggRatEmb f) x) =
         baseChangeGL (ggRatEmb f) x
@@ -104,7 +104,7 @@ private theorem excPayM_ratPoints_eq_image {p f : ℕ} {ht : GGExcFive .E7} (hf 
         have hmem : ggRatEmb f c ∈ Set.range (ggRatEmb f) := ⟨c, rfl⟩
         rw [ggRatEmb_range hf] at hmem
         exact hmem
-      rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
         CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
 
 theorem datumModel_Γ_eq_model_E7 {p f : ℕ} {ht : GGExcFive .E7} (hf : 1 ≤ f)

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.E111L2A
 public import CFSG.Quasithin.EmptyFaithful.E111RSub
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsDihedral
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -39,7 +42,7 @@ theorem central_unique {P : Subgroup G} {m : ℕ} (hm : 2 ≤ m) (eP : ↥P ≃*
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   have heven : Even (2 ^ m) := (Nat.even_pow' (by omega)).mpr even_two
-  have hcard := CFSG.ComponentClassification.AutL2Facts.card_center_dihedral h4 heven
+  have hcard := card_center_dihedral h4 heven
   obtain ⟨c, -, hc⟩ := (Nat.card_eq_two_iff' (1 : ↥(Subgroup.center (DihedralGroup (2 ^ m))))).mp
     hcard
   have hne : ∀ y (hy : y ∈ P), y ≠ 1 → eP ⟨y, hy⟩ ≠ 1 := by
@@ -78,21 +81,14 @@ theorem sub_centralizer (hp7 : 7 ≤ p) {D V : Subgroup G} (hD : IsPSL 2 p 1 ↥
   apply le_antisymm
   · rintro x ⟨hx, hxD⟩
     have hx' : (⟨x, hxD⟩ : ↥D) ∈ Subgroup.centralizer ((V.subgroupOf D : Subgroup ↥D) : Set ↥D) :=
-      (E111R.mem_centralizer_subgroupOf_iff hVD).mpr hx
+      (C58.mem_centralizer_subgroupOf_iff' hVD).mpr hx
     rw [hc] at hx'
     exact hx'
   · intro v hv
     refine Subgroup.mem_inf.mpr ⟨?_, hVD hv⟩
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact kleinFour_comm hV hw hv
-
-theorem sub_normalizer_eq {D V : Subgroup G} (hVD : V ≤ D) :
-    Subgroup.normalizer ((V.subgroupOf D : Subgroup ↥D) : Set ↥D) =
-      (Subgroup.normalizer (V : Set G) ⊓ D).subgroupOf D := by
-  ext k
-  rw [E111R.mem_normalizer_subgroupOf_iff, Subgroup.mem_subgroupOf, inf_eq_left.mpr hVD]
-  exact ⟨fun h => ⟨h, k.2⟩, fun h => h.1⟩
+    exact kleinFour_mul_comm hV hw hv
 
 theorem sub_card_normalizer [Finite G] (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7)
     {D V : Subgroup G} (hD : IsPSL 2 p 1 ↥D) (hVD : V ≤ D) (hV : IsKleinFour ↥V) :

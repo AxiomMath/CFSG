@@ -266,9 +266,9 @@ theorem exists_vanish_family (h34 : Stroth34Statement) (h310chi : Stroth310ChiSt
       rwa [commutatorElement_inv] at this
     refine ⟨hyM, conjSubgroup_mem_H0 hc hZ0H hg hy, fun v hv => ?_, fun r hr => ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp
-        (conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hyM hyt)) v).mp hv
+        (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hyM hyt)) v).mp hv
     · exact (Subgroup.mem_normalizer_iff.mp
-        (conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hyM hyt)) r).mp hr
+        (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hyM hyt)) r).mp hr
   have hxmem : g * t * g⁻¹ ∈ conjSubgroup g Z0 := by
     rw [mem_conjSubgroup]
     simpa [mul_assoc] using htZ0
@@ -317,10 +317,10 @@ theorem exists_vanish_family (h34 : Stroth34Statement) (h310chi : Stroth310ChiSt
     have h3 : w - Fx w - Fx w + w = (w + w) - (Fx w + Fx w) := by abel
     rw [h3, h2v, h2v, sub_zero]
   have hmv : ∀ w, (LinearMap.toMatrix' T) *ᵥ w = T w := fun w => by
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   have mat_eq : ∀ (P N : Matrix ι ι K), (∀ w, P *ᵥ w = N *ᵥ w) → P = N := fun P N h =>
     Matrix.toLin'.injective (LinearMap.ext fun w => by
-      simpa [Matrix.toLin'_apply] using h w)
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h w)
   refine ⟨T, hT2, fun c => ?_, fun k => ?_⟩
   ·
     obtain ⟨y, hyZ, hyM, hy⟩ := exists_conj_family hc htM hS ψ θ hθ hψA hA0b hg c

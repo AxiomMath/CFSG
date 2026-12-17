@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixA6RedDefs
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionCyclic
 public import CFSG.LocalAnalysis.StandardType.GGRankOneSl2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -18,7 +20,7 @@ private theorem ggA6_transvection_fin_two_zero_one {F : Type} [Field F] (t : F) 
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [Matrix.SpecialLinearGroup.transvection_coe,
-      CFSG.LieType.Steinberg.coe_sl2Upper]
+      CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
 
 private theorem ggA6_transvection_fin_two_one_zero {F : Type} [Field F] (t : F) :
     Matrix.SpecialLinearGroup.transvection (i := (1 : Fin 2)) (j := 0) (by decide) t =
@@ -26,7 +28,7 @@ private theorem ggA6_transvection_fin_two_one_zero {F : Type} [Field F] (t : F) 
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [Matrix.SpecialLinearGroup.transvection_coe,
-      CFSG.LieType.Steinberg.coe_sl2Lower]
+      CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
 
 private theorem injective_of_ker_le_center_sl2 {F : Type} [Field F] [CharP F 2]
     {X : Type} [Group X] (ψ : Matrix.SpecialLinearGroup (Fin 2) F →* X)
@@ -34,7 +36,7 @@ private theorem injective_of_ker_le_center_sl2 {F : Type} [Field F] [CharP F 2]
     Function.Injective ψ := by
   rw [← MonoidHom.ker_eq_bot_iff, Subgroup.eq_bot_iff_forall]
   intro u hu
-  exact PsiDiag.sl2_eq_one_of_mem_center (hker hu)
+  exact eq_one_of_mem_center_sl2' (hker hu)
 
 private theorem exists_conj_eq_conjSL_one {F : Type} [Field F] [Finite F] [CharP F 2]
     {X : Type} [Group X] (ψ : Matrix.SpecialLinearGroup (Fin 2) F →* X)
@@ -78,7 +80,7 @@ private theorem exists_conj_eq_conjSL_one {F : Type} [Field F] [Finite F] [CharP
   refine ⟨InnerDiagA.diagGL d, fun u => ?_⟩
   have hβψ : β = ψ.comp (InnerDiagA.conjSL (InnerDiagA.diagGL d)) := by
     refine MonoidHom.eq_of_eqOn_dense
-      (CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top (k := F)) ?_
+      (HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top (k := F)) ?_
     intro u hu
     rcases hu with ⟨c, rfl⟩ | ⟨c, rfl⟩
     · rw [← ggA6_transvection_fin_two_zero_one c, hχ' 0 1 (by decide) c, MonoidHom.comp_apply,

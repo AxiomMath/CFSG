@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec97FiveLineX
 import CFSG.RankThree.GF2n.Smith81.Sec220TvLemmas
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Schur
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -59,7 +60,7 @@ private theorem right_action_data (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec
       C.det = 1 ∧ b ᵥ* C = b ∧
       (C = 1 ∨ ∃ u0 : Fin 2 → K, u0 ≠ 0 ∧ 1 - C = Matrix.vecMulVec u0 b) := by
   classical
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt hs.toSec5.mem
   have hHX : ∀ h, h ∈ rightF K ↔
       ∃ s : ↥(Rt M (LB M Q B) t), (s : G) ∈ X ∧ Ψ K (φ s) = h := by
@@ -128,7 +129,7 @@ private theorem left_action_data (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9
         ∃ u0 : Fin 2 → K, u0 ≠ 0 ∧
           (Amat : Matrix (Fin 2) (Fin 2) K) - 1 = Matrix.vecMulVec a u0) := by
   classical
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt hs.toSec5.mem
   have hHX : ∀ h, h ∈ leftF K ↔
       ∃ s : ↥(Rt M (LB M Q B) t), (s : G) ∈ X ∧ Ψ K (φ s) = h := by
@@ -207,7 +208,7 @@ private theorem comm_le_left (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp 
     obtain ⟨⟨-, -, -, hYR, -, -, -⟩, -, -⟩ := hsplit
     exact hYR
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hHY : ∀ h, h ∈ leftF K ↔
       ∃ s : ↥(Rt M (LB M Q B) t), (s : G) ∈ Y ∧ Ψ K (φ s) = h := by
@@ -270,7 +271,7 @@ private theorem comm_le_right (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp
     obtain ⟨⟨-, -, -, hYR, -, -, -⟩, -, -⟩ := hsplit
     exact hYR
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hHY : ∀ h, h ∈ rightF K ↔
       ∃ s : ↥(Rt M (LB M Q B) t), (s : G) ∈ Y ∧ Ψ K (φ s) = h := by
@@ -431,7 +432,7 @@ private theorem uline_le_comm_left (h34 : Stroth34Statement) (h311a : Stroth311a
     obtain ⟨⟨-, -, -, hYR, -, -, -⟩, -, -⟩ := hsplit
     exact hYR
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hHY : ∀ h, h ∈ leftF K ↔
       ∃ s : ↥(Rt M (LB M Q B) t), (s : G) ∈ Y ∧ Ψ K (φ s) = h := by
@@ -510,7 +511,7 @@ private theorem uline_le_comm_right (h34 : Stroth34Statement) (h311a : Stroth311
     obtain ⟨⟨-, -, -, hYR, -, -, -⟩, -, -⟩ := hsplit
     exact hYR
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hHY : ∀ h, h ∈ rightF K ↔
       ∃ s : ↥(Rt M (LB M Q B) t), (s : G) ∈ Y ∧ Ψ K (φ s) = h := by
@@ -657,9 +658,9 @@ private theorem sup_uline_conj_eq (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec
       Subgroup.normalizer (Uline Z B Y : Set G) :=
     Subgroup.le_normalizer_iff_commutator_le_left.mpr hcomm
   have hcardUx : Nat.card ↥(conjSubgroup x (Uline Z B Y)) = Nat.card ↥(Uline Z B Y) :=
-    card_conjSubgroup x (Uline Z B Y)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hUxNorm (L := Uline Z B Y)
-    (E := conjSubgroup x (Uline Z B Y))
+    natCard_conjSubgroup x (Uline Z B Y)
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hUxNorm (A := Uline Z B Y)
+    (B := conjSubgroup x (Uline Z B Y))
   rw [hinter, hcardU, hcardUx] at hprod
   have hprod' : Nat.card ↥(Uline Z B Y ⊔ conjSubgroup x (Uline Z B Y)) * Nat.card Z =
       Nat.card Z ^ 5 * Nat.card Z := by
@@ -705,7 +706,7 @@ private theorem compl_left_inter (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9
   have hYR : Y ≤ Rt M (LB M Q B) t := by
     obtain ⟨⟨-, -, -, hYR, -, -, -⟩, -, -⟩ := hsplit
     exact hYR
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt hs.toSec5.mem
   have hHY : ∀ h, h ∈ leftF K ↔
       ∃ s : ↥(Rt M (LB M Q B) t), (s : G) ∈ Y ∧ Ψ K (φ s) = h := by
@@ -813,7 +814,7 @@ private theorem exists_ulineY_compl_right (hc : Ctx M Q Z B) {n : ℕ} {t : G} (
   classical
   obtain ⟨⟨-, hXR, -, hYR, -, -, -⟩, -, -⟩ := hsplit
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hHY : ∀ h, h ∈ rightF K ↔
       ∃ s : ↥(Rt M (LB M Q B) t), (s : G) ∈ Y ∧ Ψ K (φ s) = h := by
@@ -888,7 +889,7 @@ theorem exists_ulineY_compl (h34 : Stroth34Statement) (h311a : Stroth311aStateme
     obtain ⟨⟨-, -, -, hYR, -, -, -⟩, -, -⟩ := hsplit
     exact hYR
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   rcases hfac with ⟨hYeq, hXeq⟩ | ⟨hYeq, hXeq⟩
   · obtain ⟨x, hxX, hinter⟩ := exists_ulineY_compl_left hc hs hsplit

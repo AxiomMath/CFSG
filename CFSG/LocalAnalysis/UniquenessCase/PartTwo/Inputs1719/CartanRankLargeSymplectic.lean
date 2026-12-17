@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusInverters
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSetup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CartanCoverTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -124,7 +125,7 @@ theorem k_CartanRankLarge_psp :
     by_contra hf
     interval_cases f <;> norm_num at hq2
   obtain ⟨r, hr, hr2, -, hrdvd⟩ :=
-    CFSG.RankThree.PartOne.KFU.exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    exists_prime_ne_five_dvd_two_pow_sub_one hf2
   have hrdvd' : r ∣ Nat.card F - 1 := by rw [hFcard]; exact hrdvd
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨ζ, hζo⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) r (by rwa [Nat.card_units])
@@ -149,7 +150,7 @@ theorem k_CartanRankLarge_psp :
     simpa [D] using hcommS
   have hU : IsSylowTwoOf (unipotent n F) ⊤ := by
     obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := F) 2 n
-    exact hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hbound := le_pRank_normalizerQuotient_of_comap_comm (φ := φ) hφ hkerle hr hr2 hDexp
     hDcomm (k := 4) (by rw [hDcard]) hU hDnormalizer S hS
   exact ⟨r, hr, hr2, hrdvd, by omega⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.Geometry.Points
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 

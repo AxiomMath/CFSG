@@ -11,41 +11,6 @@ open scoped Pointwise commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-theorem nine3_A_mem_omega (hc : Nine3Choice V T A K S X p g x) :
-    A ∈ omegaIn V K (nineE V K) :=
-  ⟨hc.core.A_mem_nineOmegaIn.1, hc.core.A_mem_nineOmegaIn.2.trans hc.core.S_le_K⟩
-
-theorem nine3_comm_of_mem_omega (hc : Nine3Choice V T A K S X p g x)
-    (hI : Nine3IFacts V K S) {U : Subgroup G} (hU : U ∈ omegaIn V K (nineE V K)) :
-    ⁅nineI V K, U⁆ = U ⊓ pCoreOf 2 K := by
-  obtain ⟨k, hk, hUk⟩ :=
-    nine_two_transitive hc.core.hyp7 hc.core.rk_gt hc.core.hyp.base.toTwoPTwoIrred
-      A (nine3_A_mem_omega hc) U hU
-  have h := congrArg (fun H : Subgroup G => conjSubgroup H k)
-    (hI.comm A hc.core.A_mem_nineOmegaIn)
-  rw [E3.conjSubgroup_commutator, E3.conjSubgroup_inf,
-    Nine3Core.conjSubgroup_nineI hk, Nine3Core.conjSubgroup_pCoreOf K hk] at h
-  simpa [hUk] using h
-
-theorem nine3_relIndex_of_mem_omega (hc : Nine3Choice V T A K S X p g x)
-    {U : Subgroup G} (hU : U ∈ omegaIn V K (nineE V K)) :
-    (U ⊓ pCoreOf 2 K).relIndex U = 2 := by
-  obtain ⟨k, hk, hUk⟩ :=
-    nine_two_transitive hc.core.hyp7 hc.core.rk_gt hc.core.hyp.base.toTwoPTwoIrred
-      A (nine3_A_mem_omega hc) U hU
-  have hbase : (pCoreOf 2 K).relIndex A = 2 :=
-    nine_two_relIndex hc.core.hyp7 hc.core.rk_gt hc.core.hyp hc.core.A_mem_nineOmegaIn
-  have hA : (A ⊓ pCoreOf 2 K).relIndex A = 2 := by
-    rw [inf_comm, Subgroup.inf_relIndex_right]
-    exact hbase
-  have hmap := Subgroup.relIndex_map_map_of_injective (H := A ⊓ pCoreOf 2 K) (K := A)
-    (f := (MulAut.conj k⁻¹).toMonoidHom) (MulAut.conj k⁻¹).injective
-  have hleft : (conjSubgroup (A ⊓ pCoreOf 2 K) k).relIndex (conjSubgroup A k) =
-      (A ⊓ pCoreOf 2 K).relIndex A := by
-    simpa only [CFSG.Quasithin.conjSubgroup] using hmap
-  rw [hUk, ← Nine3Core.conjSubgroup_pCoreOf K hk, ← E3.conjSubgroup_inf]
-  exact hleft.trans hA
-
 theorem nine3_inf_S_X (hc : Nine3Choice V T A K S X p g x) : S ⊓ X = ⊥ := by
   have : Fact (Nat.Prime p) := ⟨hc.core.hyp.base.prime⟩
   rw [inf_comm]
@@ -124,7 +89,7 @@ theorem nine3_c_mem_sup (hc : Nine3Choice V T A K S X p g x) {a x : G}
   have hmem : ⁅a, x⁻¹⁆ ∈ ⁅K, pCoreOf 2 K ⊔ X⁆ :=
     Subgroup.commutator_mem_commutator haK hxP
   have ha2 : a * a = 1 := by
-    have h := (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
+    have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
       hc.core.A_mem_nineOmegaIn.1).2 a ha
     simpa [pow_two] using h
   have hcomm : ⁅a, x⁻¹⁆ = a * (x⁻¹ * a * x) := by
@@ -146,7 +111,7 @@ theorem nine3_c_pow_two_ne_one (hc : Nine3Choice V T A K S X p g x)
   have hxc : x * c * x⁻¹ ∈ pCoreOf 2 K :=
     (Nine3Core.mem_pCoreOf_conj_iff K hxK).mp hcR
   have ha2 : a * a = 1 := by
-    have h := (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
+    have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
       hc.core.A_mem_nineOmegaIn.1).2 a ha
     simpa [pow_two] using h
   have hxa : ⁅x, a⁆ ∈ pCoreOf 2 K := by
@@ -188,7 +153,7 @@ theorem nine3_c_pow_two_ne_one (hc : Nine3Choice V T A K S X p g x)
           ((pCoreOf 2 K).inv_mem hbaR)
       have hb_eq : b = (b * a) * a := by
         have ha2 : a * a = 1 := by
-          have h := (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
+          have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
             hc.core.A_mem_nineOmegaIn.1).2 a ha
           simpa [pow_two] using h
         rw [mul_assoc, ha2, mul_one]

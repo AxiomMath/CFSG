@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -57,10 +58,6 @@ structure Cfg {G : Type*} [Group G] (A B : Subgroup G) : Prop where
   card : Nat.card ↥(A ⊔ B) = 32
 
 theorem q8_central : ∀ u : Q8, (∀ w : Q8, u * w = w * u) → u = 1 ∨ u = a 2 := by decide +kernel
-
-theorem q8_a2_sq : (a 2 : Q8) * a 2 = 1 := by decide +kernel
-
-theorem q8_a2_ne_one : (a 2 : Q8) ≠ 1 := by decide +kernel
 
 theorem q8_a2_central : ∀ w : Q8, (a 2 : Q8) * w = w * a 2 := by decide +kernel
 
@@ -164,7 +161,7 @@ theorem pi_not_injective (h : Cfg A B) : ¬ Function.Injective h.pi := by
 theorem z_mem_A (h : Cfg A B) : h.z ∈ A := h.phiA_mem _
 
 theorem z_ne_one (h : Cfg A B) : h.z ≠ 1 := fun hz =>
-  q8_a2_ne_one (h.phiA_inj (by rw [map_one]; exact hz))
+  q8_ne (h.phiA_inj (by rw [map_one]; exact hz))
 
 theorem z_mul_self (h : Cfg A B) : h.z * h.z = 1 := by
   rw [z, ← map_mul, q8_a2_sq, map_one]
@@ -180,10 +177,10 @@ theorem pi_kappa (h : Cfg A B) : h.pi kappa = 1 := by
     · rfl
     · exfalso
       have : h.phiB (a 2) = 1 := by simpa [pi_apply] using hm
-      exact q8_a2_ne_one (h.phiB_inj (by rw [this, map_one]))
+      exact q8_ne (h.phiB_inj (by rw [this, map_one]))
     · exfalso
       have : h.phiA (a 2) = 1 := by simpa [pi_apply] using hm
-      exact q8_a2_ne_one (h.phiA_inj (by rw [this, map_one]))
+      exact q8_ne (h.phiA_inj (by rw [this, map_one]))
     · exact absurd hm hcon
   exact h.pi_not_injective hinj
 
@@ -196,10 +193,10 @@ theorem pi_eq_one_iff (h : Cfg A B) (m : Q8 × Q8) : h.pi m = 1 ↔ m = 1 ∨ m 
     · exact Or.inl rfl
     · exfalso
       have : h.phiB (a 2) = 1 := by simpa [pi_apply] using hm
-      exact q8_a2_ne_one (h.phiB_inj (by rw [this, map_one]))
+      exact q8_ne (h.phiB_inj (by rw [this, map_one]))
     · exfalso
       have : h.phiA (a 2) = 1 := by simpa [pi_apply] using hm
-      exact q8_a2_ne_one (h.phiA_inj (by rw [this, map_one]))
+      exact q8_ne (h.phiA_inj (by rw [this, map_one]))
     · exact Or.inr rfl
   · rintro (rfl | rfl)
     · exact map_one _

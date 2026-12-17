@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS13
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreTrivial
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreTwin
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem eq_one_or_eq_of_twin_conj {K : Subgroup F} {z : F} (hK : IsClassical2A7 
       exact J.mul_mem (J.inv_mem hvJ) hvJ'
     exact AscFusion.eq_one_of_mem_inf_of_isPGroup hJt hKz hne hyJ hyK hy2
   · have hJ₂t : IsClassical2A7 ⊤ (conjSub x J) t := classical_conjSub_of_commute hJ hxt
-    have hJne : conjSub x J ≠ J := fun h => hxJ (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+    have hJne : conjSub x J ≠ J := fun h => hxJ (Asc77.ih8_mem_normalizer_of_conjSub_eq h)
     obtain ⟨-, -, hcomm⟩ := twin_facts hJ₂t hJ hJne
     have hw : x * v * x⁻¹ ∈ conjSub x J := conj_mem_conjSub hvJ
     have hcw : ⁅x * v * x⁻¹, v⁆ ∈ oddCoreOf (conjSub x J) ⊓ oddCoreOf J :=
@@ -124,7 +125,7 @@ theorem not_forall_comm_of_twin {K : Subgroup F} {z : F} (hK : IsClassical2A7 �
   have ht2 : t * t = 1 := hJt.sq
   have hK' : IsClassical2A7 ⊤ (conjSub v⁻¹ K) z :=
     classical_conjSub_of_commute hK (inv_comm_of_comm hvz)
-  have hvz' : v⁻¹ * z * v = z := conj_eq_of_comm hvz
+  have hvz' : v⁻¹ * z * v = z := conj_eq_of_commute hvz
   have htQ : ∀ q ∈ R ⊓ K, t * q = q * t := by
     intro q hq'
     have h1 : ⁅t, q⁆ ∈ oddCoreOf K := htriv q hq'.2
@@ -169,7 +170,7 @@ theorem not_forall_comm_of_twin {K : Subgroup F} {z : F} (hK : IsClassical2A7 �
     · exfalso
       have haa' : v⁻¹ * a * v = a := (inv_mul_eq_one.mp h1).symm
       have haK' : a ∈ conjSub v⁻¹ K := haa' ▸ ha'mem.2
-      have ha4 : orderOf a = 4 := AscFusion.orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha2
+      have ha4 : orderOf a = 4 := orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha2
       exact hvK (eq_of_mem_of_mem hK hK' haK haK' ha2' (by omega)).symm
     · calc v⁻¹ * a * v = a * (a⁻¹ * (v⁻¹ * a * v)) := by group
         _ = a * t := by rw [h1]

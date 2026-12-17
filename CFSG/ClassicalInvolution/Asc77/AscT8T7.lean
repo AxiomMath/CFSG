@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8S2Odd
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Section
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -108,7 +109,7 @@ theorem secFam_nbr (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     intro r hr
     have hnorm : r ∈ Subgroup.normalizer
         ((M ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf (hR'N hr) (Subgroup.le_normalizer (hR'c hr))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hR'N hr) (Subgroup.le_normalizer (hR'c hr))
     exact perfectResidualOf_normalizer_contains _ hnorm
   have hnbrΛ : (exactCore c M').subgroupOf Y ∈
       omegaNbr (restrictFamily (centralizingMembers (exactFamily Ω c) {c}) Y)

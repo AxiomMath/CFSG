@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qStdLocV
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qNFqSpec
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -11,19 +13,6 @@ namespace CFSG.Quasithin.H13.F431.D4q.StdLoc
 open CFSG.ComponentClassification.RankTwoExceptional.D4 CFSG.LieType.Chevalley CFSG.Blueprint
   CFSG.Blueprint.Chevalley CFSG.Quasithin.H13.F431.D4q.Struct CFSG.Quasithin.H13.F431.D4q.NFq
 open scoped commutatorElement
-
-theorem conj_mem_of_gen {G : Type} [Group G] {S : Set G} {H : Subgroup G} {g : G}
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ H) {v : G} (hv : v ∈ Subgroup.closure S) : g * v * g⁻¹ ∈ H := by
-  refine Subgroup.closure_induction (p := fun v _ => g * v * g⁻¹ ∈ H) h ?_ ?_ ?_ hv
-  · simp
-  · intro x y _ _ hx hy
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]
-    exact mul_mem hx hy
-  · intro x _ hx
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem hx
 
 
 set_option linter.unusedSectionVars false
@@ -77,14 +66,14 @@ include hσ in
 theorem trialityMiddleRep_mem_normalizer_d4Va :
     trialityMiddleRep K ∈ Subgroup.normalizer (d4Va σ : Set (ModGL TwistTag.D4.tag K)) := by
   have h1 : ∀ v ∈ d4Va σ, trialityMiddleRep K * v * (trialityMiddleRep K)⁻¹ ∈ d4Va σ :=
-    fun v hv => conj_mem_of_gen (fun s hs => by
+    fun v hv => StandardType.GGFF.Setting.conj_mem_closure (fun s hs => by
       rcases hs with ⟨c, rfl⟩ | ⟨c, rfl⟩
       · rw [trialityMiddleRep_conj_d4x₅]
         exact d4x₆_mem_d4Va σ c
       · rw [trialityMiddleRep_conj_d4x₆]
         exact d4x₅_mem_d4Va σ c) hv
   have h2 : ∀ v ∈ d4Va σ, (trialityMiddleRep K)⁻¹ * v * trialityMiddleRep K ∈ d4Va σ :=
-    fun v hv => conj_mem_of_gen (g := (trialityMiddleRep K)⁻¹) (fun s hs => by
+    fun v hv => StandardType.GGFF.Setting.conj_mem_closure (n := (trialityMiddleRep K)⁻¹) (fun s hs => by
       rcases hs with ⟨c, rfl⟩ | ⟨c, rfl⟩
       · have : (trialityMiddleRep K)⁻¹ * d4x₅ K c * ((trialityMiddleRep K)⁻¹)⁻¹ = d4x₆ K c := by
           rw [← trialityMiddleRep_conj_d4x₆ (c : K)]

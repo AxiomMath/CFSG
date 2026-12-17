@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.Timmesfeld75.PaperSteps
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,24 +11,6 @@ namespace CFSG.CGT.T75Q
 
 open CFSG.Open CFSG.CGT.Timmesfeld75 CFSG.Assembly.LowTwoRank
 open scoped MatrixGroups Matrix
-
-theorem card_SL_four_two {F : Type} [Field F] [Finite F] (h : Nat.card F = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 4) F) = 20160 := by
-  have : Fintype F := Fintype.ofFinite _
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, h]
-  decide
-
-theorem card_SL_five_two {F : Type} [Field F] [Finite F] (h : Nat.card F = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 5) F) = 9999360 := by
-  have : Fintype F := Fintype.ofFinite _
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, h]
-  decide
-
-theorem card_SL_three_four {F : Type} [Field F] [Finite F] (h : Nat.card F = 4) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) = 60480 := by
-  have : Fintype F := Fintype.ofFinite _
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, h]
-  decide
 
 theorem card_statedProj_dvd (n : ℕ) {F : Type} [Field F] [Finite F] :
     Nat.card (StatedProj (StatedSL n F)) ∣ Nat.card (Matrix.SpecialLinearGroup (Fin n) F) := by
@@ -64,7 +47,7 @@ theorem card_hSub_of_natural_four {T H : Subgroup G} (hTH : T ≤ H) (hT : Nat.c
     simpa using this
   have hq : Nat.card (↥H ⧸ T.subgroupOf H) = 20160 := by
     rw [Nat.card_congr e.toEquiv]
-    exact card_SL_four_two hF2
+    exact card_sl_four hF2
   have hTs : Nat.card (T.subgroupOf H) = 16 := by
     rw [← hT]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH).toEquiv

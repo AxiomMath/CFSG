@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Balance.BootstrapDischarge
 public import CFSG.ClassicalInvolution.Balance.QNineStage
 public import CFSG.ClassicalInvolution.Generic.CoreAssemblyPieces
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

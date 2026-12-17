@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 import CFSG.LocalAnalysis.RankThreeTheoremC.HasPrimeConstraintBridge
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityRank
 import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -84,7 +86,7 @@ theorem ExtremalObstruction.signalizer_le_glbPrimeCore_normalizer_zpowers (hS : 
     le_normalizer_zpowers_of_le_centralizer hzc
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   have hcon := hext.isPConstrained_of_five_le hS hKF1 hp hp5 hPD hPN₀
     (hS.normalizer_zpowers_ne_top hz1) hzH hzD hz1 hzc hzp (normal_zpowers_subtype_mk z hzH)
   exact CFSG.AGLEmbedding.signalizer_le_glbPrimeCore_of_contains hprime hodd
@@ -104,7 +106,7 @@ theorem ExtremalObstruction.inf_centralizer_le_glbPrimeCore_of_coprime (hS : Set
       GLBPrimeCore p (normalizer ((zpowers d : Subgroup G) : Set G)) := by
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   obtain ⟨g, hgD, hgz⟩ := hext.exists_mem_normalizer_zpowers_eq hS hD1 hp hPD hDab hCD hzD hz1
     hzc hN₀M hdD hd1
   have hNd : normalizer ((zpowers d : Subgroup G) : Set G) =
@@ -119,7 +121,7 @@ theorem ExtremalObstruction.inf_centralizer_le_glbPrimeCore_of_coprime (hS : Set
       hN₀M hYN hY hDY) ?_ (hT.of_dvd_right (Subgroup.card_dvd_of_le inf_le_left))
     (le_trans (le_inf hDT (hdC.trans le_normalizer)) inf_normalizer_le_normalizer_inf)
   rw [← hNd]
-  exact inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers d)
+  exact inf_le_right.trans (ggCentralizer_le_normalizer_zpowers d)
 
 theorem ExtremalObstruction.inf_centralizer_le_glbPrimeCore (hS : Setting G)
     (hD1 : TheoremD1 G) (hKF1 : KF1At G) {p : ℕ} (hp : p ∈ rankThreeSigmaA G)

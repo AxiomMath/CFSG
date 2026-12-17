@@ -12,20 +12,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] {K R R' : Subgroup G} {z u₁ u₂ a : G}
 
-theorem comm_of_isUniqueInvolution_gen {J : Subgroup G} {w x : G} (hw : IsUniqueInvolution J w)
-    (hx : x ∈ J) : x * w = w * x := by
-  have h1 : x * w * x⁻¹ ∈ J := J.mul_mem (J.mul_mem hx hw.mem) (J.inv_mem hx)
-  have h2 : (x * w * x⁻¹) * (x * w * x⁻¹) = 1 := by
-    calc (x * w * x⁻¹) * (x * w * x⁻¹) = x * (w * w) * x⁻¹ := by group
-      _ = 1 := by rw [hw.sq]; group
-  rcases hw.unique _ h1 h2 with h | h
-  · exfalso
-    apply hw.ne_one
-    calc w = x⁻¹ * (x * w * x⁻¹) * x := by group
-      _ = 1 := by rw [h]; group
-  · calc x * w = (x * w * x⁻¹) * x := by group
-      _ = w * x := by rw [h]
-
 theorem not_conj_au_gen
     (hz : IsUniqueInvolution K z)
     (hz1 : z ≠ 1)
@@ -51,7 +37,7 @@ theorem not_conj_au_gen
     have hu₁c : ∀ r ∈ R, u₁ * r = r * u₁ := by
       intro r hr
       have hra : a * r = r * a := haR r hr
-      have hrz : r * z = z * r := comm_of_isUniqueInvolution_gen hz (hRK hr)
+      have hrz : r * z = z * r := Q3.Sec13.e15i_central hz (hRK hr)
       have hru₂ : r * u₂ = u₂ * r := hcomm r hr u₂ hu₂R'
       have e : u₁ = a⁻¹ * z * u₂⁻¹ := by
         calc u₁ = a⁻¹ * (a * (u₁ * u₂)) * u₂⁻¹ := by group

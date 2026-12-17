@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLe
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLeafNeDual
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLeafStar
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLeafDualPairOrth
+import CFSG.Mathlib.LinearAlgebra.FreeModule.PID
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -118,7 +120,11 @@ theorem nbrpmmx_K_sl
     have hGh := gram_transpose n f
     have hinv : Fadj n f (Fadj n f e') = e' :=
       Geo.formAdj_formAdj (RingHom.id (GaloisField 2 f)) (fun x => rfl) hG hGh e'
-    have hrk'' : rk f (Fadj n f e') = rk f e' := rank_formAdj hG
+    have hrk'' : rk f (Fadj n f e') = rk f e' := by
+      have h1 := rank_formAdj hG (M := e')
+      rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+        ← Matrix.toLin'_apply', ← Matrix.toLin'_apply'] at h1
+      exact h1
     have hsumJ : e_J * e' + e_J * Fadj n f e' = e_J := by
       rw [← mul_add, ← hεeq', heJε']
     have hJe' : e_J * e' = 0 ∨ e_J * e' = e_J := by

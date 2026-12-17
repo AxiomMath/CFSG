@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A6S13834F
 public import CFSG.Quasithin.Background.C2Blocks
 public import CFSG.Quasithin.H13.A6S1357
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -40,16 +43,16 @@ theorem mk_eq_mk_iff (x y : ↥(evenWeight 6)) :
   · rintro (h | h)
     · left
       have := congrArg (· + (y : Fin 6 → ZMod 2)) h
-      simpa [add_assoc, vadd_self] using this
+      simpa [add_assoc, w6_add_self] using this
     · right
       have := congrArg (· + (y : Fin 6 → ZMod 2)) h
-      simp only [add_assoc, vadd_self, add_zero] at this
+      simp only [add_assoc, w6_add_self, add_zero] at this
       rw [this, add_comm]
   · rintro (h | h)
     · left
-      rw [h, vadd_self]
+      rw [h, w6_add_self]
     · right
-      rw [h, add_right_comm, vadd_self, zero_add]
+      rw [h, add_right_comm, w6_add_self, zero_add]
 
 theorem mk_eq_zero_iff (x : ↥(evenWeight 6)) :
     (QuotientAddGroup.mk x : AltHeart 6) = 0 ↔
@@ -60,14 +63,14 @@ theorem mk_eq_zero_iff (x : ↥(evenWeight 6)) :
   simp only [AddSubgroup.coe_zero, zero_add]
 
 theorem inLn_ones (a b : Fin 6 → ZMod 2) : InLn a b onesV :=
-  Or.inr (Or.inl (vadd_self _))
+  Or.inr (Or.inl (w6_add_self _))
 
 theorem inL_maps {a b c d : Fin 6 → ZMod 2} {f : (Fin 6 → ZMod 2) → Fin 6 → ZMod 2}
     (hf : ∀ v w, f (v + w) = f v + f w) (ha : InL c d (f a)) (hb : InL c d (f b))
     {v : Fin 6 → ZMod 2} (hv : InL a b v) : InL c d (f v) := by
   have h0 : f 0 = 0 := by
     have h := hf 0 0
-    rw [add_zero, vadd_self] at h
+    rw [add_zero, w6_add_self] at h
     exact h
   rcases hv with hv | hv | hv | hv <;> rw [hv]
   · rw [h0]; exact Or.inl rfl
@@ -80,7 +83,7 @@ theorem inLn_maps {a b c d : Fin 6 → ZMod 2} {f : (Fin 6 → ZMod 2) → Fin 6
     (hb : InLn c d (f b)) {v : Fin 6 → ZMod 2} (hv : InLn a b v) : InLn c d (f v) := by
   have h0 : f 0 = 0 := by
     have h := hf 0 0
-    rw [add_zero, vadd_self] at h
+    rw [add_zero, w6_add_self] at h
     exact h
   have key : ∀ w, InL a b w → InLn c d (f w) := by
     intro w hw
@@ -94,7 +97,7 @@ theorem inLn_maps {a b c d : Fin 6 → ZMod 2} {f : (Fin 6 → ZMod 2) → Fin 6
   · have h2 := key _ hv
     rw [hf, h1] at h2
     have := inLn_add h2 (inLn_ones c d)
-    rwa [add_assoc, vadd_self, add_zero] at this
+    rwa [add_assoc, w6_add_self, add_zero] at this
 
 theorem dv_facts : InW4 (dv 0 1) ∧ InW4 (dv 0 2) ∧ InW3 (dv 0 1) ∧ InW3 (dv 0 2) ∧
     InW2 (dv 0 1) ∧ dv 0 1 ≠ 1 ∧ dv 0 1 ≠ e0123 ∧ dv 0 2 ≠ 1 ∧ dv 0 2 ≠ e0123 ∧
@@ -233,7 +236,7 @@ theorem eight_dvd_card_map {G : Type} [Group G] [Finite G] {H T : Subgroup G}
   rw [hidx] at hcard
   have h360 : 360 ∣ Nat.card ρ.range := by
     have := Subgroup.card_dvd_of_le hA
-    rwa [card_alt6] at this
+    rwa [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
   have hcop : Nat.Coprime 8 (T.subgroupOf H).index := by
     have h2 : Nat.Coprime 2 (T.subgroupOf H).index := (Nat.Prime.coprime_iff_not_dvd
       Nat.prime_two).mpr hodd
@@ -313,13 +316,6 @@ theorem card_eq_of_conj {X Y : Subgroup (Perm (Fin 6))} (τ : Perm (Fin 6))
 @[expose] def onesE : ↥(evenWeight 6) :=
   ⟨onesV, by simpa [evenWeight] using sum_ones⟩
 
-theorem sum_eq_zero (x : ↥(evenWeight 6)) : ∑ i, (x : Fin 6 → ZMod 2) i = 0 := by
-  have := x.2
-  simpa [evenWeight] using this
-
-theorem zmod2_add_one : ∀ c : ZMod 2, c ≠ 0 → c + 1 = 0 := by
-  decide
-
 theorem exists_rep5 (x : AltHeart 6) :
     ∃ r : ↥(evenWeight 6), (QuotientAddGroup.mk r : AltHeart 6) = x ∧
       (r : Fin 6 → ZMod 2) 5 = 0 := by
@@ -337,7 +333,7 @@ theorem mk_eq_of {r y : ↥(evenWeight 6)}
   rcases h with h | h
   · exact Or.inl h
   · right
-    rw [← h, add_assoc, vadd_self, add_zero]
+    rw [← h, add_assoc, w6_add_self, add_zero]
 
 namespace Setting4
 
@@ -384,19 +380,19 @@ theorem inLn_of_V3 {u : G} (hu : u ∈ S.V3) (r : ↥(evenWeight 6))
     rw [hb, toAdd_one, mk_eq_zero_iff] at hr
     rcases hr with hr | hr
     · exact Or.inl (Or.inl hr)
-    · exact Or.inr (Or.inl (by rw [hr]; exact vadd_self _))
+    · exact Or.inr (Or.inl (by rw [hr]; exact w6_add_self _))
   · have hb := S.beta_eq_of hβk (u := ⟨u, S.V3_le_UH hu⟩)
       (w := ⟨S.u1, S.V3_le_UH S.u1_mem_V3⟩) h
     rw [hb, ← hra, mk_eq_mk_iff] at hr
     rcases hr with hr | hr
     · exact Or.inl (Or.inr (Or.inl hr))
-    · exact Or.inr (Or.inr (Or.inl (by rw [hr, add_assoc, vadd_self, add_zero])))
+    · exact Or.inr (Or.inr (Or.inl (by rw [hr, add_assoc, w6_add_self, add_zero])))
   · have hb := S.beta_eq_of hβk (u := ⟨u, S.V3_le_UH hu⟩)
       (w := ⟨S.u2, S.V3_le_UH S.u2_mem_V3⟩) h
     rw [hb, ← hrb, mk_eq_mk_iff] at hr
     rcases hr with hr | hr
     · exact Or.inl (Or.inr (Or.inr (Or.inl hr)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl (by rw [hr, add_assoc, vadd_self, add_zero]))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (by rw [hr, add_assoc, w6_add_self, add_zero]))))
   · have h12 : S.u1 * S.u2 ∈ S.V3 := S.V3.mul_mem S.u1_mem_V3 S.u2_mem_V3
     have hb := S.beta_eq_of hβk (u := ⟨u, S.V3_le_UH hu⟩) (w := ⟨S.u1 * S.u2, S.V3_le_UH h12⟩) h
     have e : β ⟨S.u1 * S.u2, S.V3_le_UH h12⟩ =
@@ -405,7 +401,7 @@ theorem inLn_of_V3 {u : G} (hu : u ∈ S.V3) (r : ↥(evenWeight 6))
     rw [hb, e, toAdd_mul, ← hra, ← hrb, ← QuotientAddGroup.mk_add, mk_eq_mk_iff] at hr
     rcases hr with hr | hr
     · exact Or.inl (Or.inr (Or.inr (Or.inr hr)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (by rw [hr, add_assoc, vadd_self, add_zero]; rfl))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (by rw [hr, add_assoc, w6_add_self, add_zero]; rfl))))
 
 theorem mem_V3_of_inLn (w : ↥(conjClosure S.V3 S.G1)) (r : ↥(evenWeight 6))
     (hr : (QuotientAddGroup.mk r : AltHeart 6) = Multiplicative.toAdd (β w))
@@ -509,7 +505,7 @@ theorem exists_norm5 (v : Fin 6 → ZMod 2) :
   · exact ⟨v + onesV, Or.inr rfl, zmod2_add_one _ h⟩
 
 theorem add_ones_add_ones (v : Fin 6 → ZMod 2) : v + onesV + onesV = v := by
-  rw [add_assoc, vadd_self, add_zero]
+  rw [add_assoc, w6_add_self, add_zero]
 
 theorem inLn_of_mem {c d v x : Fin 6 → ZMod 2} (hx : InL c d x) (h : v = x ∨ v = x + onesV) :
     InLn c d v := by
@@ -565,7 +561,7 @@ theorem exists_tau_nat (hT8 : 8 ∣ Nat.card ((T.subgroupOf S.G1).map ρ)) :
       (by rcases h with h | h; exact Or.inl h; exact Or.inr (by rw [h, add_ones_add_ones]))
     rw [hra, hrb] at e
     exact S.mem_V1_of_beta_eq hβk (Multiplicative.toAdd.injective e)
-  obtain ⟨τ₁, -, h1⟩ := relabel_nat _ (sum_eq_zero ra) ha0 ha1
+  obtain ⟨τ₁, -, h1⟩ := relabel_nat _ (A6Coc.sum_eq_zero_of_mem ra) ha0 ha1
   obtain ⟨b₁, hb₁, hb₁5⟩ := exists_norm5 (vp τ₁⁻¹ (rb : Fin 6 → ZMod 2))
   have hE : InL e0123v b₁ e0123v := Or.inr (Or.inl rfl)
   have hB : InL e0123v b₁ b₁ := Or.inr (Or.inr (Or.inl rfl))
@@ -589,9 +585,9 @@ theorem exists_tau_nat (hT8 : 8 ∣ Nat.card ((T.subgroupOf S.G1).map ρ)) :
     exact h8
   have hsum : ∑ i, b₁ i = 0 := by
     rcases hb₁ with h | h <;> rw [h]
-    · rw [sum_vp]; exact sum_eq_zero rb
+    · rw [sum_vp]; exact A6Coc.sum_eq_zero_of_mem rb
     · simp only [Pi.add_apply]
-      rw [Finset.sum_add_distrib, sum_vp, sum_eq_zero rb, sum_ones, add_zero]
+      rw [Finset.sum_add_distrib, sum_vp, A6Coc.sum_eq_zero_of_mem rb, sum_ones, add_zero]
   have hne0 : b₁ ≠ 0 := by
     intro h
     rcases hb₁ with h' | h'
@@ -645,9 +641,6 @@ theorem wtv_eq_six : ∀ v : Fin 6 → ZMod 2, wtv v = 6 → v = onesV := by
 
 theorem wtv_ones : wtv onesV = 6 := by
   decide +kernel
-
-theorem ew_add_self (x : ↥(evenWeight 6)) : x + x = 0 :=
-  Subtype.ext (vadd_self (x : Fin 6 → ZMod 2))
 
 namespace Setting4
 
@@ -941,7 +934,7 @@ theorem exists_tau_cover (hL1T : S.L1 ⊔ T ≤ S.G1)
     intro h
     apply hba
     rw [wtv_eq_six b (by rw [hwt.1, h, wtv_ones]), h]
-  obtain ⟨τ₁, -, hd⟩ := relabel_cover a (sum_eq_zero _) ha0 ha1
+  obtain ⟨τ₁, -, hd⟩ := relabel_cover a (A6Coc.sum_eq_zero_of_mem _) ha0 ha1
   set d := vp τ₁⁻¹ a with hd_def
   set b₁ := vp τ₁⁻¹ b with hb₁_def
   have hconj₁ := stabSub_conj (a := a) (b := b) (c := d) (d := b₁) (τ := τ₁)
@@ -952,7 +945,7 @@ theorem exists_tau_cover (hL1T : S.L1 ⊔ T ≤ S.G1)
     rw [← card_stabSub, ← card_eq_of_conj τ₁ hconj₁]
     exact h8
   have hyp : HypC d b₁ := by
-    refine ⟨by rw [hb₁_def, sum_vp]; exact sum_eq_zero _, ?_, ?_, ?_, ?_⟩
+    refine ⟨by rw [hb₁_def, sum_vp]; exact A6Coc.sum_eq_zero_of_mem _, ?_, ?_, ?_, ?_⟩
     · intro h
       apply hb0
       rw [← vp_vp_inv τ₁ b, ← hb₁_def, h, vp_zero]

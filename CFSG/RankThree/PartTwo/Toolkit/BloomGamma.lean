@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Toolkit.Statements
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -16,17 +17,15 @@ local notation "GL33" => GL (Fin 3) (ZMod 3)
 
 local notation "K27" => GaloisField 3 3
 
-theorem natCard_K27 : Nat.card K27 = 27 := GaloisField.card 3 3 (by norm_num)
-
 theorem finrank_K27 : Module.finrank (ZMod 3) K27 = 3 := GaloisField.finrank 3 (by norm_num)
 
 theorem pow_27_K27 (x : K27) : x ^ 27 = x := by
   have : Fintype K27 := Fintype.ofFinite K27
   have h := FiniteField.pow_card x
-  rwa [← Nat.card_eq_fintype_card, natCard_K27] at h
+  rwa [← Nat.card_eq_fintype_card, card_galoisField_three_three] at h
 
 theorem natCard_units_K27 : Nat.card K27ˣ = 26 := by
-  rw [Nat.card_units, natCard_K27]
+  rw [Nat.card_units, card_galoisField_three_three]
 
 @[expose] noncomputable def frobL : K27 →ₗ[ZMod 3] K27 where
   toFun x := x ^ 3
@@ -83,9 +82,9 @@ theorem gl_ext_e {g h : GL33}
     (hgh : ∀ v, e ((g : Matrix (Fin 3) (Fin 3) (ZMod 3)) *ᵥ v) =
       e ((h : Matrix (Fin 3) (Fin 3) (ZMod 3)) *ᵥ v)) : g = h := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact e.injective (hgh v)
 
 @[expose] noncomputable def muE : K27ˣ →* GL33 where
@@ -269,13 +268,13 @@ theorem isSemilinearNormalizer_FE (h78 : Nat.card (normalizer (FE e : Set GL33))
 noncomputable def glEquiv (g : GL33) : (Fin 3 → ZMod 3) ≃ₗ[ZMod 3] (Fin 3 → ZMod 3) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) (ZMod 3)))
     (Matrix.toLin' ((g⁻¹ : GL33) : Matrix (Fin 3) (Fin 3) (ZMod 3)))
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      Matrix.mulVecLin_one])
 
 theorem glEquiv_apply (g : GL33) (v : Fin 3 → ZMod 3) :
-    glEquiv g v = (g : Matrix (Fin 3) (Fin 3) (ZMod 3)) *ᵥ v := Matrix.toLin'_apply _ _
+    glEquiv g v = (g : Matrix (Fin 3) (Fin 3) (ZMod 3)) *ᵥ v := Matrix.mulVecLin_apply _ _
 
 theorem muE_conj (g : GL33) (c : K27ˣ) :
     muE ((glEquiv g⁻¹).trans e) c = g * muE e c * g⁻¹ := by

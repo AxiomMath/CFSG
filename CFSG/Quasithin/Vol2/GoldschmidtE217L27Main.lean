@@ -13,7 +13,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerParab1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSect4
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.F6Amalgams
 public import CFSG.Quasithin.Background.F9G2
@@ -29,8 +28,9 @@ public import CFSG.Quasithin.EmptyFaithful.S146ThreeB
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -62,7 +62,7 @@ theorem exists_mem_not_mem {B Z : Subgroup G} (hZB : Z ≤ B) (hB : Nat.card B =
   have hlt : Z < B := lt_of_le_of_ne hZB fun h => by
     have : Nat.card Z = Nat.card B := by rw [h]
     omega
-  obtain ⟨b, hb, hbZ⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hb, hbZ⟩ := exists_mem_notMem_of_lt hlt
   exact ⟨b, hb, hbZ⟩
 
 theorem exists_z {H T M V K : Subgroup G} (h : Hyp2 H T M V) (hL : L27c ↥(E2.star M H K)) {x : G}
@@ -182,7 +182,7 @@ theorem r3Pkg2c7_holds :
   have hKH : K ≤ H := le_of_mem_cComp hKc
   have hMH : M ≤ H := hmp.maximal.1.le
   have hJ : kerIn M H = pCoreOf 2 H := kerIn_eq_pCoreOf_of_L27 hS hC2 hpsl
-  have hJT : kerIn M H ≤ T := hJ ▸ B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+  have hJT : kerIn M H ≤ T := hJ ▸ pCoreOf_le_of_isSylowTwoOf hmp.isSylow
   have hX := asHyp_star_of_psl2 hmp hKc hS.eq_sup hC2 (p := 7) (e := 1) (by norm_num) (Or.inl rfl)
     hpsl
   obtain ⟨F, hFf, hFfin, hF7, ⟨θ⟩⟩ := exists_mulEquiv_psl_seven hpsl

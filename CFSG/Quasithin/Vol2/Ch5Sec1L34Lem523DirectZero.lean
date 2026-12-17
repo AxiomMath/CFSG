@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -8,14 +10,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 open scoped Pointwise
-
-theorem mul_comm_of_isMulCommutative {M : Type} [Group M] {H : Subgroup M}
-    (hH : IsMulCommutative ↥H) {a b : M} (ha : a ∈ H) (hb : b ∈ H) : a * b = b * a :=
-  congrArg Subtype.val (hH.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem isMulCommutative_of_comm' {M : Type} [Group M] {H : Subgroup M}
-    (h : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) : IsMulCommutative ↥H :=
-  ⟨⟨fun a b => Subtype.ext (h a a.2 b b.2)⟩⟩
 
 variable {G : Type} [Group G] [Finite G] {T M L V H B D D₃ Z₁ : Subgroup G} {n : ℕ}
 
@@ -38,7 +32,7 @@ theorem V₂_le_G₁ : conjClosure Z₁ D₃ ≤ Subgroup.centralizer (Z₁ : Se
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
   have := (s.isElemAbelian_V₂).1
-  exact mul_comm_of_isMulCommutative this (le_conjClosure Z₁ D₃ (show z ∈ Z₁ from hz)) hy
+  exact v_comm this (le_conjClosure Z₁ D₃ (show z ∈ Z₁ from hz)) hy
 
 theorem U_le_G₁ : conjClosure (conjClosure Z₁ D₃) (Subgroup.centralizer (Z₁ : Set G)) ≤
     Subgroup.centralizer (Z₁ : Set G) :=
@@ -55,10 +49,10 @@ theorem isElemAbelian_tildeOf_U (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) :
     IsElemAbelian 2 (tildeOf Z₁ (conjClosure (conjClosure Z₁ D₃)
       (Subgroup.centralizer (Z₁ : Set G)))) := by
   have hle := s.tildeOf_U_le h5114 hF
-  refine ⟨isMulCommutative_of_comm' fun x hx y hy => ?_, fun x hx => ?_⟩
+  refine ⟨otg2_isMulCommutative fun x hx y hy => ?_, fun x hx => ?_⟩
   · exact (mem_centralizer_of_mem_omegaOneCenterOf (hle hx)
-      (omegaOneCenterOf_le _ (hle hy))).symm
-  · exact sq_eq_one_of_mem_omegaOneCenterOf (hle hx)
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hle hy))).symm
+  · exact A4.sq_eq_one_of_mem_omegaOneCenterOf (hle hx)
 
 theorem inv_mul_mem_Z₁ (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) {x y : G}
     (hx : x ∈ conjClosure (conjClosure Z₁ D₃) (Subgroup.centralizer (Z₁ : Set G)))
@@ -67,7 +61,7 @@ theorem inv_mul_mem_Z₁ (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) {x y : G}
   set U := conjClosure (conjClosure Z₁ D₃) (Subgroup.centralizer (Z₁ : Set G)) with hUdef
   have hxN : x ∈ Subgroup.normalizer (Z₁ : Set G) := s.U_le_normalizer_Z₁ h5114 hF hx
   have hyN : y ∈ Subgroup.normalizer (Z₁ : Set G) := s.U_le_normalizer_Z₁ h5114 hF hy
-  have hc := mul_comm_of_isMulCommutative (s.isElemAbelian_tildeOf_U h5114 hF).1
+  have hc := v_comm (s.isElemAbelian_tildeOf_U h5114 hF).1
     (secMk_mem_secImg (A := Subgroup.normalizer (Z₁ : Set G)) (B := Z₁) (X := U)
       (x := ⟨x, hxN⟩) hx)
     (secMk_mem_secImg (A := Subgroup.normalizer (Z₁ : Set G)) (B := Z₁) (X := U)
@@ -122,7 +116,7 @@ theorem isMulCommutative_U_of_commutator_eq_bot (_h5114 : Stmt5_1_14_first) (_hF
     calc u * (g * y * g⁻¹) = g * (g⁻¹ * u * g * y) * g⁻¹ := by group
       _ = g * (y * (g⁻¹ * u * g)) * g⁻¹ := by rw [h2]
       _ = g * y * g⁻¹ * u := by group
-  exact isMulCommutative_of_comm' fun x hx y hy =>
+  exact otg2_isMulCommutative fun x hx y hy =>
     Subgroup.mem_centralizer_iff.mp (hUC hx) y hy |>.symm
 
 theorem commutator_V₂_U_eq (h5114 : Stmt5_1_14_first) (hF : L2TorusFact)

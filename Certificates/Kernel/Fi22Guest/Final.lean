@@ -44,7 +44,7 @@ theorem movesK_spec {f : Nat → Nat} (h : movesK f = true) : ∃ w < 3510, f w 
 
 theorem iterK_succ (f : Nat → Nat) (m y : Nat) : iterK f (m + 1) y = f (iterK f m y) := by
   change strictN (iterK f m y) f = _
-  rw [Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
 
 theorem iterK_congr {f g : Nat → Nat} (hfg : ∀ z < 3510, f z = g z ∧ g z < 3510) :
     ∀ (m : Nat) {y : Nat}, y < 3510 → iterK f m y = iterK g m y ∧ iterK g m y < 3510
@@ -54,15 +54,12 @@ theorem iterK_congr {f g : Nat → Nat} (hfg : ∀ z < 3510, f z = g z ∧ g z <
     rw [iterK_succ, iterK_succ, e]
     exact hfg _ hl
 
-theorem compT_TR' {n : Nat} {P Q : Table} {f g : Nat → Nat} (hP : TR n P f) (hQ : TR n Q g) :
-    TR n (compT n P Q) fun x => f (g x) := compT_TR hP hQ
-
 theorem powT_TR {n : Nat} (hn : n < 2 ^ 32) {P : Table} {f : Nat → Nat} (hP : TR n P f) :
     ∀ e, TR n (powT n e P) (iterK f e)
   | 0 => idT_TR hn
   | e + 1 => by
     have h := compT_TR hP (powT_TR hn hP e)
-    exact TR_congr h fun i _ => (iterK_succ f e i).symm
+    exact CFSG.KC.Co2Eleven.Snd.tr_congr h fun i _ => (iterK_succ f e i).symm
 
 theorem letter_inv (l : Nat × Bool) {y : Nat} (hy : y < 3510) : F (l.1, !l.2) (F l y) = y := by
   obtain ⟨i, b⟩ := l
@@ -71,7 +68,7 @@ theorem letter_inv (l : Nat × Bool) {y : Nat} (hy : y < 3510) : F (l.1, !l.2) (
   by_cases hi : i = 0
   · subst hi
     have h0 := (CertificateChecks.KernelFi22C.tree_facts hy).2.2.1
-    cases b <;> simp only [↓reduceIte, reg_lk (show (0 : Nat) < 2 by norm_num)] <;> exact h0
+    cases b <;> simp only [↓reduceIte, CertificateChecks.KernelFi22C.reg_lk (show (0 : Nat) < 2 by norm_num)] <;> exact h0
   · cases b
     · simp only [hi, ↓reduceIte, Bool.not_false]
       exact hg.2.2.2.2
@@ -183,18 +180,18 @@ theorem eFold_TR {ss : List Int} (hss : ∀ s ∈ ss, s ≠ 0 ∧ s.natAbs ≤ 1
   | cons s ss ih =>
     have h := compT_TR (wordTab_TR (by norm_num) hL (eLetterWord s))
       (ih fun t ht => hss t (List.mem_cons_of_mem s ht))
-    refine TR_congr h fun y hy => ?_
+    refine CFSG.KC.Co2Eleven.Snd.tr_congr h fun y hy => ?_
     have hin := ((ih fun t ht => hss t (List.mem_cons_of_mem s ht)).2 y hy).2
     change wordF F (eLetterWord s)
         (List.rec (motive := fun _ => Nat) y (fun s _ ih => strictN ih fun z => lmap s z) ss) =
       strictN (List.rec (motive := fun _ => Nat) y (fun s _ ih => strictN ih fun z => lmap s z) ss)
         fun z => lmap s z
-    rw [Raw.Orb.strictN_eq, lmap_eq (hss s List.mem_cons_self) hin]
+    rw [QMdlK.strictN_q, lmap_eq (hss s List.mem_cons_self) hin]
 
 theorem eT_TR {i : Nat} (hi : i < 4) :
     TR 3510 (eTab 3510 orbL.alpha orbL.alpha orbL.beta (invT 3510 orbL.beta) i) (eT i) := by
   have h := eFold_TR (eData_ok i hi)
-  refine TR_congr h fun y hy => ?_
+  refine CFSG.KC.Co2Eleven.Snd.tr_congr h fun y hy => ?_
   exact (Nat.eq_of_beq_eq_true (allN_spec (allN_spec e_ok i hi) y hy)).symm
 
 theorem eT_lt {i : Nat} (hi : i < 4) {y : Nat} (hy : y < 3510) : eT i y < 3510 :=
@@ -307,11 +304,9 @@ theorem qWord_eq {j : Nat} (hj : j ≤ 5) {z : Nat} (hz : z < 3510) :
 
 theorem nData_ok : ∀ k < 18, (List.getD nData k (0, 0, [])).1 ≤ 5 := by decide +kernel
 
-theorem rel_ok' : relChk = true := rel_ok
-
 theorem rel_pt {z : Nat} (hz : z < 3510) :
     iterK (tb 0) 5 z = z ∧ iterK (tb 1) 5 z = z ∧ tb 0 (tb 1 z) = tb 1 (tb 0 z) := by
-  have h := rel_ok'
+  have h := CertificateChecks.KernelFi22Guest.rel_ok
   rw [relChk.eq_1, bAnd_iff] at h
   have h1 := allN_spec h.1 z hz
   rw [bAnd_iff, bAnd_iff] at h1
@@ -321,7 +316,7 @@ theorem rel_nq {k : Nat} (hk : k < 18) {z : Nat} (hz : z < 3510) :
     nT k (qMap (List.getD nData k (0, 0, [])).1 z) =
       iterK (qMap (List.getD nData k (0, 0, [])).1) (List.getD nData k (0, 0, [])).2.1
         (nT k z) := by
-  have h := rel_ok'
+  have h := CertificateChecks.KernelFi22Guest.rel_ok
   rw [relChk.eq_1, bAnd_iff] at h
   have h2 := allN_spec h.2 k hk
   rw [Raw.Orb.strictB_eq, Raw.Orb.strictB_eq] at h2

@@ -34,9 +34,9 @@ theorem not_mem_tq_u (hc : P23Cfg n Y R S t K' W u e g) :
   have hb₁K : b₁ ∈ tightCore R := hR.1 hb₁R
   have hb'K' : b' ∈ K' := hR'.1 hb'R'
   have hbt : b' ∈ trivialOnQuot (tightCore R) :=
-    Q3T8.Asc77.T7L.twin_le_trivialOnQuot hΩ hK'Ω hK hc.std.hne hzK' hz hb'K'
+    Q3T8.Asc77.T7J.twin_le_trivialOnQuot hΩ hK'Ω hK hc.std.hne hzK' hz hb'K'
   have hat : b₁ ∈ trivialOnQuot K' :=
-    Q3T8.Asc77.T7L.twin_le_trivialOnQuot hΩ hK hK'Ω hc.std.hne.symm hz hzK' hb₁K
+    Q3T8.Asc77.T7J.twin_le_trivialOnQuot hΩ hK hK'Ω hc.std.hne.symm hz hzK' hb₁K
   have hsq : ∀ {x : Y}, (x = 1 ∨ x = t) → x * x = t → False := by
     intro x hx hxx
     rcases hx with rfl | rfl

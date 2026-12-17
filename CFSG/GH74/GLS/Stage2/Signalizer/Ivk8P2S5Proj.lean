@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Prf
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -35,7 +36,7 @@ theorem proj_onto {K L J : Subgroup G} (hKL : ∀ a ∈ K, ∀ b ∈ L, a * b = 
   have hφ : ∀ x : ↥K × ↥L, φ x = (x.1 : G) * (x.2 : G) := fun x => by simp [φ]
   have hrange : ∀ g ∈ K ⊔ L, ∃ x : ↥K × ↥L, φ x = g := by
     intro g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hKL hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hKL hg
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), by rw [hφ]⟩
   let Jt : Subgroup (↥K × ↥L) := J.comap φ
   let θ : ↥K × ↥L →* (↥K ⧸ Subgroup.center ↥K) :=

@@ -54,11 +54,11 @@ variable [Finite K] [CharP K 2]
   ι_one_apply _ := rfl
   lev_zero_uSL := by
     intro s
-    rw [LeviData.ofCover_lev, MonoidHom.comp_apply, levi_zero, Frame.leviOne_uSL]
+    rw [LeviData.ofCover_lev, MonoidHom.comp_apply, levi_zero, FieldFourCover.leviOne_uSL]
     rfl
   lev_one_uSL := by
     intro s
-    rw [LeviData.ofCover_lev, MonoidHom.comp_apply, levi_one, Frame.leviTwo_uSL]
+    rw [LeviData.ofCover_lev, MonoidHom.comp_apply, levi_one, FieldFourCover.leviTwo_uSL]
     rfl
   braid := by
     simp only [LeviData.ofCover_lev, MonoidHom.comp_apply, ← map_mul, levi_zero, levi_one,

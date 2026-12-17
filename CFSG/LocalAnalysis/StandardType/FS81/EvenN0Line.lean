@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.EvenN0Mat
 public import CFSG.LocalAnalysis.StandardType.FS81.EvenN0Rep
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -16,13 +18,9 @@ namespace EvenN0Line
 
 variable {n : ℕ}
 
-theorem add_self_zmod (a : ZMod 3) : a + a = -a := by
-  revert a
-  decide
-
 theorem add_self {k : ℕ} (v : Fin k → ZMod 3) : v + v = -v := by
   funext i
-  exact add_self_zmod (v i)
+  exact zmod_add_self (v i)
 
 @[expose] def coeff {n : ℕ} (A : GL (Fin (n + 1)) (ZMod 3)) : Fin (n + 1) → ZMod 3 :=
   fun j => ((A⁻¹ : GL (Fin (n + 1)) (ZMod 3)) :
@@ -50,25 +48,6 @@ theorem refl_mulVec {τ : GL (Fin (n + 1)) (ZMod 3)}
   rw [gl_conj_mulVec, hτ, tau0Mat_mulVec_add, Matrix.mulVec_add, Matrix.mulVec_smul,
     gl_mulVec_inv_mulVec]
   rfl
-
-theorem refl_neg_self {τ : GL (Fin (n + 1)) (ZMod 3)}
-    (hτ : (τ : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) = tau0Mat n)
-    (A : GL (Fin (n + 1)) (ZMod 3)) :
-    ((A * τ * A⁻¹ : GL (Fin (n + 1)) (ZMod 3)) :
-      Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ
-      ((A : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ Pi.single 0 1) =
-      -((A : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ Pi.single 0 1) := by
-  rw [refl_mulVec hτ]
-  have h1 : coeff A ⬝ᵥ ((A : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ
-      Pi.single 0 1) = 1 := by
-    rw [show coeff A ⬝ᵥ ((A : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ
-        Pi.single 0 1) =
-      (((A⁻¹ : GL (Fin (n + 1)) (ZMod 3)) : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ
-        ((A : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ Pi.single 0 1)) 0 from rfl,
-      gl_inv_mulVec_mulVec]
-    rfl
-  rw [h1, one_smul]
-  exact add_self _
 
 theorem refl_inv {Xg : Subgroup (GL (Fin (n + 1)) (ZMod 3))}
     {τ : GL (Fin (n + 1)) (ZMod 3)}
@@ -294,10 +273,6 @@ theorem swap_sign_mulVec_eq {k : ℕ} {v : Fin k → ZMod 3} {i j : Fin k} {s : 
     · simp only [Equiv.symm_swap, Equiv.swap_apply_of_ne_of_ne hx hy]
       rw [ite_eq_right (by tauto), one_mul]
 
-theorem tau_mulVec_eq {v : Fin (n + 1) → ZMod 3} (hv0 : v 0 = 0) :
-    tau0Mat n *ᵥ v = v := by
-  rw [tau0Mat_mulVec_add, hv0, zero_smul, add_zero]
-
 structure Hyp {n : ℕ} (Xg : Subgroup (GL (Fin (n + 1)) (ZMod 3)))
     (τ : GL (Fin (n + 1)) (ZMod 3)) where
   tau_mat : (τ : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) = tau0Mat n
@@ -357,7 +332,7 @@ theorem root_f_zero {Xg : Subgroup (GL (Fin (n + 1)) (ZMod 3))}
     (hi : i ≠ 0) (hj : j ≠ 0) : D.f 0 = 0 := by
   have ha0 : (Pi.single i 1 + Pi.single j s : Fin (n + 1) → ZMod 3) 0 = 0 := by
     simp [Pi.single_eq_of_ne (Ne.symm hi), Pi.single_eq_of_ne (Ne.symm hj)]
-  have h := coeff_rel D (tau0Mat_mem_evenN0 n) (tau_mulVec_eq ha0)
+  have h := coeff_rel D (tau0Mat_mem_evenN0 n) (tau0Mat_mulVec_of_apply_zero ha0)
     (l := 0) (m := 0) (c := -1) (by rw [← neg_single]; exact tau0Mat_mulVec_e0 n)
   rw [mul_neg_one] at h
   exact zmod3_eq_zero_of_eq_neg h.symm
@@ -428,7 +403,7 @@ theorem root_sum_axis {τ : GL (Fin (n + 1)) (ZMod 3)}
     (ha : (B : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ Pi.single 0 1 =
       Pi.single i 1 + Pi.single j s) :
     coeff B ⬝ᵥ (Pi.single i 1 + Pi.single j s) = 1 := by
-  have hneg := refl_neg_self hτ B
+  have hneg := conj_tau0_neg_mulVec_e0 hτ B
   rw [ha] at hneg
   have hmul := refl_mulVec hτ B (Pi.single i 1 + Pi.single j s)
   rw [ha] at hmul

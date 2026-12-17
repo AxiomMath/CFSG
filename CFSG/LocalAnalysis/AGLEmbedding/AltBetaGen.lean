@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.Perm.Cycle.Concrete
 import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -18,21 +20,9 @@ theorem swap_mul_swap_rotate {a b c : α} (hab : a ≠ b) (hac : a ≠ c) :
   rw [← swap_mul_swap_mul_swap hab hac]
   simp only [← mul_assoc, swap_mul_self, one_mul]
 
-omit [Fintype α] in
-theorem swap_mul_swap_eq_mul {x u v w : α} (hxu : x ≠ u) (hxv : x ≠ v) :
-    swap u v * swap v w = swap x u * swap u v * (swap x v * swap v w) := by
-  have h : swap x v = swap u v * swap x u * swap u v := by
-    rw [swap_mul_swap_mul_swap hxu hxv, swap_comm]
-  rw [h]
-  simp only [mul_assoc, swap_mul_self_mul]
-
-theorem support_swap_mul_swap_of_ne {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    (swap a b * swap b c).support = {a, b, c} :=
-  support_swap_mul_swap (by simp [hab, hac, hbc])
-
 theorem isThreeCycle_swap_mul_swap {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     (swap a b * swap b c).IsThreeCycle := by
-  rw [← card_support_eq_three_iff, support_swap_mul_swap_of_ne hab hac hbc]
+  rw [← card_supportFinset_eq_three_iff, support_swap_mul_swap_of_ne hab hac hbc]
   exact card_eq_three.mpr ⟨a, b, c, hab, hac, hbc, rfl⟩
 
 theorem alternatingGroup_le_of_swap_mul_swap_mem {H : Subgroup (Perm α)}
@@ -41,7 +31,7 @@ theorem alternatingGroup_le_of_swap_mul_swap_mem {H : Subgroup (Perm α)}
   rw [← closure_three_cycles_eq_alternating, Subgroup.closure_le]
   intro g hg
   have hg : g.IsThreeCycle := hg
-  obtain ⟨a, b, c, hab, hac, hbc, hs⟩ := card_eq_three.mp hg.card_support
+  obtain ⟨a, b, c, hab, hac, hbc, hs⟩ := card_eq_three.mp hg.card_supportFinset
   rcases AlternatingAutomorphism.eq_or_eq_inv_of_support_eq (isThreeCycle_swap_mul_swap hab hac hbc)
     hg (by rw [support_swap_mul_swap_of_ne hab hac hbc, hs]) with h1 | h1
   · rw [h1]
@@ -50,7 +40,7 @@ theorem alternatingGroup_le_of_swap_mul_swap_mem {H : Subgroup (Perm α)}
     exact inv_mem (h a b c hab hac hbc)
 
 theorem swap_mul_swap_mem_of_notMem {H : Subgroup (Perm α)} {S : Finset α}
-    (hS : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support S → g ∈ H) {a b c : α}
+    (hS : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset S → g ∈ H) {a b c : α}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (ha : a ∉ S) (hb : b ∉ S) (hc : c ∉ S) :
     swap a b * swap b c ∈ H :=
   hS _ (isThreeCycle_swap_mul_swap hab hac hbc) (by
@@ -60,8 +50,8 @@ theorem swap_mul_swap_mem_of_notMem {H : Subgroup (Perm α)} {S : Finset α}
 section Gen
 
 variable {H : Subgroup (Perm α)} {S₁ S₂ : Finset α}
-  (hS₁ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support S₁ → g ∈ H)
-  (hS₂ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support S₂ → g ∈ H)
+  (hS₁ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset S₁ → g ∈ H)
+  (hS₂ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset S₂ → g ∈ H)
   (hd : _root_.Disjoint S₁ S₂) (h1 : 1 < #S₁) (h2 : 1 < #S₂)
 
 include hS₁ hS₂ hd h1 h2 in
@@ -142,18 +132,18 @@ theorem alternatingGroup_le_of_disjoint {x : α} (hx1 : x ∉ S₁) (hx2 : x ∉
 end Gen
 
 theorem exists_isCycle_support_eq {s : Finset α} (hs : 2 ≤ #s) :
-    ∃ c : Perm α, c.IsCycle ∧ c.support = s := by
+    ∃ c : Perm α, c.IsCycle ∧ c.supportFinset = s := by
   refine ⟨s.toList.formPerm, List.isCycle_formPerm s.nodup_toList (by rwa [Finset.length_toList]),
     ?_⟩
-  rw [List.support_formPerm_of_nodup _ s.nodup_toList, Finset.toList_toFinset]
+  rw [List.supportFinset_formPerm_of_nodup _ s.nodup_toList, Finset.toList_toFinset]
   intro x hx
   have := congrArg List.length hx
   rw [Finset.length_toList, List.length_singleton] at this
   omega
 
 theorem exists_two_disjoint_cycles {p : ℕ} (hp : 2 ≤ p) (hcard : 2 * p + 1 ≤ Fintype.card α) :
-    ∃ c₁ c₂ : Perm α, c₁.IsCycle ∧ c₂.IsCycle ∧ #c₁.support = p ∧ #c₂.support = p ∧
-      _root_.Disjoint c₁.support c₂.support ∧ ∃ x, x ∉ c₁.support ∧ x ∉ c₂.support := by
+    ∃ c₁ c₂ : Perm α, c₁.IsCycle ∧ c₂.IsCycle ∧ #c₁.supportFinset = p ∧ #c₂.supportFinset = p ∧
+      _root_.Disjoint c₁.supportFinset c₂.supportFinset ∧ ∃ x, x ∉ c₁.supportFinset ∧ x ∉ c₂.supportFinset := by
   obtain ⟨s₁, -, hs₁⟩ := Finset.exists_subset_card_eq (s := (univ : Finset α)) (n := p)
     (by rw [card_univ]; omega)
   obtain ⟨s₂, hs₂u, hs₂⟩ := Finset.exists_subset_card_eq (s := univ \ s₁) (n := p)
@@ -169,7 +159,7 @@ theorem exists_two_disjoint_cycles {p : ℕ} (hp : 2 ≤ p) (hcard : 2 * p + 1 �
   simp only [Finset.mem_sdiff, mem_univ, mem_union, true_and, not_or] at hx
   exact ⟨c₁, c₂, hc₁, hc₂, hs₁, hs₂, hd, x, hx⟩
 
-theorem mem_alternatingGroup_of_isCycle {c : Perm α} (hc : c.IsCycle) (hodd : Odd #c.support) :
+theorem mem_alternatingGroup_of_isCycle {c : Perm α} (hc : c.IsCycle) (hodd : Odd #c.supportFinset) :
     c ∈ alternatingGroup α := by
   rw [mem_alternatingGroup, hc.sign, hodd.neg_one_pow, neg_neg]
 

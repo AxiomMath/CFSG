@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSkewCore
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -112,7 +113,7 @@ theorem conjAut_pow_eight_of_commute_skewNs [Finite K] (h3 : Nat.card K = 3) (k 
       fromBlocks (fourMat K k) 0 0 (fourMat K k) = fromBlocks (fourMat K k) 0 0 (fourMat K k) *
         ((D : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) :
     conjAut 2 K (D ^ 2 ^ 3) = 1 := by
-  have h2 := two_ne_zero_of_three h3
+  have h2 := two_ne_zero_of_card_three h3
   set M := ((D : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) with hM
   have hblk : M = epsM (-1) M.toBlocks₁₁ M.toBlocks₂₁ := eq_epsM_of_commute hDA
   have hG : fromBlocks (fourMat K k) 0 0 (fourMat K k) = epsM (-1) (fourMat K k) 0 := by
@@ -150,7 +151,7 @@ theorem skewNs_oddCoreIn_eq_bot_two_three [Finite K] (h3 : Nat.card K = 3)
       B) {d : K} (hd : ∀ l : K, l ^ 2 ≠ d) (hd0 : d ≠ 0) :
     oddCoreIn B (conjAut 2 K (skewNsGsp 2 K hd0)) = ⊥ := by
   have hdm : d = -1 := by
-    rcases three_elements h3 d with h | h | h
+    rcases eq_zero_or_one_or_neg_one h3 d with h | h | h
     · exact absurd h hd0
     · exact absurd (by rw [h, one_pow]) (hd 1)
     · exact h

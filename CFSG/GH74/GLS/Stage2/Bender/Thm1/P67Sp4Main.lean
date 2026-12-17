@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Sp4C
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Sp4HP
 public import CFSG.GH74.GLS.Stage2.OddAut.SL2OddNormal
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87MultMilestone
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Models.Blueprint
 
 public section
 
@@ -14,21 +16,11 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
 open Subgroup CFSG CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.GH74.GLS.Stage2.Bender.Thm1.Sp4
 
-theorem center_eq_bot_of_simple {Y : Type} [Group Y] (hY : IsSimpleGroup Y)
-    (hn : ∃ a b : Y, a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  obtain ⟨a₀, b₀, hab₀⟩ := hn
-  rcases hY.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    apply hab₀
-    have ha : a₀ ∈ Subgroup.center Y := h ▸ Subgroup.mem_top a₀
-    exact (Subgroup.mem_center_iff.mp ha b₀).symm
-
 theorem cf67CoreFull_stated {K : Type} [Field K] [Finite K] {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hn : 1 ≤ n) (hK : Nat.card K = p ^ n) : CF67CoreFull (StatedProj (StatedSp 2 K)) := by
   classical
   intro hs hnab r V Z h2 h3
-  have hcen := center_eq_bot_of_simple hs hnab
+  have hcen := center_eq_bot_of_simple' hs hnab
   have : Fintype K := Fintype.ofFinite K
   have hpf : Fact p.Prime := ⟨hp⟩
   have hcp : CharP K p := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
@@ -63,7 +55,7 @@ theorem cf67Sp4_thm
   exfalso
   obtain ⟨p, f, hp, hf, hp2, hlie⟩ := hF
   have hm : CFSG.Models.LieModel (J ⧸ Subgroup.center J) .PSp 2 p f :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hlie
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hlie
   have hg : genericOrders .PSp 2 p f = (Nat.gcd 2 (p ^ f - 1), 1) := rfl
   have he : exceptionalOrders .PSp 2 p f = (1, 1) := rfl
   have hne : (genericOrders .PSp 2 p f).1 * (genericOrders .PSp 2 p f).2 *

@@ -90,7 +90,7 @@ theorem keep_diag (h2 : (2 : E) ≠ 0) {S : sesqUnitaryGroup B}
   let M : Matrix (Fin 2) (Fin 2) E := LinearMap.toMatrix' S₀
   have hM : ∀ u, M *ᵥ u = S₀ u := by
     intro u
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   have hMc : ∀ g : SpecialLinearGroup (Fin 2) E,
       M * (g : Matrix (Fin 2) (Fin 2) E) = (g : Matrix (Fin 2) (Fin 2) E) * M := by
     intro g

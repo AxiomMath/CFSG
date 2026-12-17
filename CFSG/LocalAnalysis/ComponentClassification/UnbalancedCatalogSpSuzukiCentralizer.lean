@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzu
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpOuter
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -371,7 +374,7 @@ theorem centralizer_range_suzukiInner (hK : Nat.card K = 2 ^ (2 * m + 1)) :
       rw [glMat_minorAut_pow_of_mem hK _ (suzukiSElt m K u 0).2] at h4
       simpa [coe_suzukiSElt, suzukiS] using h4.symm
     have hFrpow : Fr ^ ((m + 1) * (j : ℕ)) = 1 :=
-      RingEquiv.ext fun u => by rw [SpChain.ringAut_pow_apply_of_sq hFr, hfixu]; rfl
+      RingEquiv.ext fun u => by rw [ringAut_pow_apply_of_sq hFr, hfixu]; rfl
     have hdvd := orderOf_dvd_of_pow_eq_one hFrpow
     rw [hord] at hdvd
     have hcop : Nat.Coprime (2 * m + 1) (m + 1) := by
@@ -386,12 +389,6 @@ theorem centralizer_range_suzukiInner (hK : Nat.card K = 2 ^ (2 * m + 1)) :
     rw [← inner_inf_centralizer_eta hK] at hn
     exact Subgroup.mem_centralizer_singleton_iff.mp hn.2
 
-theorem mulAut_mul_conj_mul_inv {P : Type*} [Group P] (α : MulAut P) (x : P) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  refine MulEquiv.ext fun y => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
-
 variable (K m) in
 @[expose] def etaProductHom : etaProduct K m →* MulAut (StatedProj (StatedSp 2 K)) :=
   SemidirectProduct.lift ((spInner 2 K).comp (antiSpEquiv K).toMonoidHom)
@@ -400,7 +397,7 @@ variable (K m) in
     fun ε => by
       refine MonoidHom.ext fun g => ?_
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-      rw [MulAut.conj_apply, spInner_eq_conj, spInner_eq_conj, mulAut_mul_conj_mul_inv]
+      rw [MulAut.conj_apply, spInner_eq_conj, spInner_eq_conj, Fischer.mul_conj_mul_inv]
       change MulAut.conj (proj 2 K (antiSpEquiv K ((ε : MulAut (antiSp K)) g))) =
         MulAut.conj (((antiSpEquiv K).trans (projSpEquiv K)) ((ε : MulAut (antiSp K))
           (((antiSpEquiv K).trans (projSpEquiv K)).symm

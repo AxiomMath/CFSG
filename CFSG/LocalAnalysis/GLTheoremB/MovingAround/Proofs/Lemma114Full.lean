@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma114Layer
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma114
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec10Closed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,16 +41,6 @@ theorem comm_of_neg {G : Type} [Group G] [Finite G] {p : ℕ} [_hp : Fact p.Prim
   calc k * x = (k * x * k⁻¹ * x⁻¹) * (x * k) := by group
     _ = x * k := by rw [hmem, one_mul]
 
-theorem isoInvariant_isCatalogGroup_of :
-    CFSG.KCore.IsoInvariant (@CFSG.Open.IsCatalogGroup) := by
-  intro X Y _ _ e h
-  obtain ⟨i, ⟨f⟩⟩ := h
-  exact ⟨i, ⟨e.trans f⟩⟩
-
-theorem isKGroup_quotient_pPrime {G : Type} [Group G] [Finite G] {p : ℕ} {H : Subgroup G}
-    (hH : CFSG.Open.IsKGroup ↥H) : CFSG.Open.IsKGroup (↥H ⧸ GLAPPrimeCore p ↥H) :=
-  CFSG.KCore.KGroupNonab.quotient isoInvariant_isCatalogGroup_of hH (GLAPPrimeCore p ↥H)
-
 theorem exists_sylow_layer_normalized {Y : Type} [Group Y] [Finite Y] {p : ℕ} [hp : Fact p.Prime]
     {T : Subgroup Y} (hT : IsPGroup p ↥T) :
     ∃ Q : Subgroup Y, IsSylowIn p (Lemma114Layer.layerOf Y) Q ∧
@@ -61,7 +54,7 @@ theorem exists_sylow_layer_normalized {Y : Type} [Group Y] [Finite Y] {p : ℕ} 
     have hLn : (Lemma114Layer.layerOf Y).Normal := Lemma114Layer.layerOf_normal (Y := Y)
     exact hLn.conj_mem x hx g
   refine ⟨(S : Subgroup Y) ⊓ Lemma114Layer.layerOf Y, ⟨inf_le_right, ?_, ?_⟩, ?_⟩
-  · exact Lemma114Layer.isPGroup_of_le' S.isPGroup inf_le_left
+  · exact isPGroup_of_le_of S.isPGroup inf_le_left
   · intro R hR hRp hle
     exact Lemma114Layer.sylow_inter_normal hS' le_top hNn R hR hRp hle
   · intro y hy x hx
@@ -129,38 +122,10 @@ theorem l114f_isPGroup_elemAbelian {G : Type} [Group G] [Finite G] {p : ℕ} [hp
   · exact ⟨0, by rw [h1, pow_zero]⟩
   · exact ⟨1, by rw [h1, pow_one]⟩
 
-theorem l114f_card_eq_pow_pRank {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {E : Subgroup G} (hE : IsElemAbelian p E) : Nat.card E = p ^ CFSG.Open.pRank p E := by
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 (l114f_isPGroup_elemAbelian hE)
-  unfold CFSG.Open.pRank
-  have hgr : IsGreatest {k | ∃ F : Subgroup G, F ≤ E ∧ IsElemAbelian p F ∧ Nat.card F = p ^ k} n := by
-    refine ⟨⟨E, le_rfl, hE, hn⟩, ?_⟩
-    rintro k ⟨F, hFE, -, hFk⟩
-    have hle : p ^ k ≤ p ^ n := by
-      rw [← hFk, ← hn]
-      exact Subgroup.card_le_of_le hFE
-    exact (Nat.pow_le_pow_iff_right hp.out.one_lt).1 hle
-  rw [hgr.csSup_eq, hn]
-
 theorem l114f_isPGroup_barX {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {C S : Subgroup G}
     (hSC : S ≤ C) (hS : IsPGroup p ↥S) : IsPGroup p ↥(barX p C S) := by
   unfold barX
   exact (hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSC).symm).map _
-
-theorem l114f_barX_mono {G : Type} [Group G] {p : ℕ} {C S T : Subgroup G} (h : S ≤ T) :
-    barX p C S ≤ barX p C T := by
-  intro y hy
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-  exact Subgroup.mem_map.2 ⟨x, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)), rfl⟩
-
-theorem l114f_isPGroup_zpowers {Y : Type} [Group Y] {p : ℕ} [_hp : Fact p.Prime] {g : Y}
-    (hg : g ^ p = 1) : IsPGroup p ↥(Subgroup.zpowers g) := by
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  have hx : (x : Y) ^ p = 1 := by
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 x.2
-    rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-  simpa [pow_one] using hx
 
 theorem l114f_sylow_glbConj {Y : Type} [Group Y] [Finite Y] {p : ℕ} [hp : Fact p.Prime]
     {L Q₁ Q₂ : Subgroup Y} (h₁ : IsSylowIn p L Q₁) (h₂ : IsSylowIn p L Q₂) :
@@ -260,7 +225,7 @@ theorem l114f_le_normalizer_glaPPrimeCore_centralizer {Y : Type} [Group Y] [Fini
     (hST : S ≤ T) :
     S ≤ Subgroup.normalizer (GLAPPrimeCoreOf p (Subgroup.centralizer (Q : Set Y)) : Set Y) := by
   have h1 : S ≤ Subgroup.normalizer ((Subgroup.centralizer (Q : Set Y) : Subgroup Y) : Set Y) := by
-    apply Lemma114Layer.le_normalizer_of_conj
+    apply W_le_normalizer_of
     intro w hw c hc
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro q hq
@@ -387,13 +352,13 @@ theorem l114f_hyperplane {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.
   intro B hB hcard z hz
   obtain ⟨R, hRE, hRB, hRrank⟩ := exists_le_barX_eq hp.out hEp hEC hB
   have hRC : R ≤ C := hRE.trans hEC
-  have hRp : IsPGroup p ↥R := Lemma114Layer.isPGroup_of_le' hEp hRE
-  have hRel : IsElemAbelian p R := isElemAbelian_mono hEel hRE
+  have hRp : IsPGroup p ↥R := isPGroup_of_le_of hEp hRE
+  have hRel : IsElemAbelian p R := RankFourTheoremC.crossRank_isElemAbelian_of_le hEel hRE
   have hBel : IsElemAbelian p B := by
     rw [← hRB]; exact isElemAbelian_barX hRel
   have hEbel : IsElemAbelian p (barX p C E) := isElemAbelian_barX hEel
-  have hcardB := l114f_card_eq_pow_pRank hBel
-  have hcardE := l114f_card_eq_pow_pRank hEbel
+  have hcardB := l1110_card_eq_pow_pRank hBel
+  have hcardE := l1110_card_eq_pow_pRank hEbel
   have hrkE : CFSG.Open.pRank p (barX p C E) = CFSG.Open.pRank p E :=
     rank_barX_of_isPGroup hp.out hEp hEC
   have hB2 : 2 ≤ CFSG.Open.pRank p B := by
@@ -483,9 +448,9 @@ theorem clause_iii_of {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A : Sub
   have he1 : e ≠ 1 := h.he.2
   have haA : a ∈ A := h.ha.1
   have hEC : E ≤ Cg e := fun x hx => Subgroup.mem_centralizer_iff.2 fun g hg => by
-    rw [Set.mem_singleton_iff.1 hg]; exact elemAbelian_comm hEel heE hx
+    rw [Set.mem_singleton_iff.1 hg]; exact StandardType.a8nr_comm_of_mem hEel heE hx
   have hAC : A ≤ Cg e := fun x hx => Subgroup.mem_centralizer_iff.2 fun g hg => by
-    rw [Set.mem_singleton_iff.1 hg]; exact elemAbelian_comm hAel heA hx
+    rw [Set.mem_singleton_iff.1 hg]; exact StandardType.a8nr_comm_of_mem hAel heA hx
   have hEp : IsPGroup p ↥E := l114f_isPGroup_elemAbelian hEel
   have hGz : Subgroup.center G = ⊥ := by
     rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center G) with h1 | h1
@@ -505,7 +470,7 @@ theorem clause_iii_of {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A : Sub
     rw [hGz, Subgroup.mem_bot] at hez
     exact he1 hez
   have hIsKC : CFSG.Open.IsKGroup ↥(Cg e) := isKGroup_of_isKProper h.standing.kProper hCne
-  have hIsKY := isKGroup_quotient_pPrime (p := p) hIsKC
+  have hIsKY := isKGroup_barX_quotient (p := p) hIsKC
   have hOY : GLAPPrimeCore p (↥(Cg e) ⧸ GLAPPrimeCore p ↥(Cg e)) = ⊥ :=
     glaPPrimeCore_quotient_eq_bot hp.out
   have hT : IsPGroup p ↥(barX p (Cg e) (E ⊔ A)) :=
@@ -521,11 +486,11 @@ theorem clause_iii_of {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A : Sub
   have hZ : GLAPPrimeCoreOf p (Subgroup.centralizer
       (Q : Set (↥(Cg e) ⧸ GLAPPrimeCore p ↥(Cg e)))) ≤ barX p (Cg e) (M ⊓ Cg e) := by
     refine le_of_hyperplanes (isElemAbelian_barX hEel) ?_
-      (l114f_le_normalizer_glaPPrimeCore_centralizer hQn (l114f_barX_mono le_sup_left)) ?_ ?_
+      (l114f_le_normalizer_glaPPrimeCore_centralizer hQn (Lemma129.barX_mono129 le_sup_left)) ?_ ?_
     · rw [rank_barX_of_isPGroup hp.out hEp hEC]; exact hEr
     · exact Lemma114Layer.coprime_card_glaPPrimeCoreOf _
     · exact fun B hB hcard z _ hz => l114f_hyperplane hEC hEp hEel hEr hEM B hB hcard z hz
-  have hXC2 : GLAPPrimeCoreOf p (Cg2 e a) ≤ Cg2 e a := Lemma114Layer.glaPPrimeCoreOf_le_self p _
+  have hXC2 : GLAPPrimeCoreOf p (Cg2 e a) ≤ Cg2 e a := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _
   have hCg2 : Cg2 e a ≤ Cg e := fun x hx => Subgroup.mem_centralizer_iff.2 fun g hg => by
     rw [Set.mem_singleton_iff.1 hg]
     exact Subgroup.mem_centralizer_iff.1 hx e (Set.mem_insert _ _)
@@ -538,7 +503,7 @@ theorem clause_iii_of {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A : Sub
       rcases hg with hg | hg
       · rw [hg]; exact Subgroup.mem_centralizer_iff.1 hc _ (Set.mem_singleton _)
       · rw [Set.mem_singleton_iff.1 hg]; exact hac
-    exact Lemma114Layer.le_normalizer_glaPPrimeCoreOf p (Cg2 e a) hcW
+    exact GLTheoremA.S3.le_normalizer_glaPPrimeCoreOf' p (Cg2 e a) hcW
   have hXa : ∀ x ∈ GLAPPrimeCoreOf p (Cg2 e a), a * x = x * a := fun x hx =>
     Subgroup.mem_centralizer_iff.1 (hXC2 hx) a (Set.mem_insert_of_mem _ (Set.mem_singleton a))
   have hWp : ¬ p ∣ Nat.card ↥(GLAPPrimeCoreOf p (Cg2 e a)) :=

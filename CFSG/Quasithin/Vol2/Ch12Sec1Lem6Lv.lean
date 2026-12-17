@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem6Gen
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem6Par
 public import CFSG.Quasithin.Vol2.KGFactH91B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -15,49 +20,6 @@ open scoped Matrix commutatorElement
 namespace Sec1216Lv
 
 variable {G : Type} [Group G]
-
-theorem eq_bot_of_perfect_two [Finite G] {X : Subgroup G} (hX : ⁅X, X⁆ = X) (h2 : IsPGroup 2 X) :
-    X = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have : Nontrivial ↥X := (Subgroup.nontrivial_iff_ne_bot X).2 hne
-  have : Group.IsNilpotent ↥X := h2.isNilpotent
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial ↥X).ne
-    (Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr hX))
-
-theorem perfect_le_of_le_sup_two [Finite G] {L N P : Subgroup G} (hLp : ⁅L, L⁆ = L)
-    (hNL : N ≤ L) (hNn : ∀ l ∈ L, ∀ x ∈ N, l * x * l⁻¹ ∈ N) (hP : IsPGroup 2 P) (hPL : P ≤ L)
-    (hle : L ≤ N ⊔ P) : L ≤ N := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hNnormal : (N.subgroupOf L).Normal := ⟨fun x hx l => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hNn l l.2 x hx⟩
-  have hQ2 : IsPGroup 2 (↥L ⧸ N.subgroupOf L) := by
-    intro q
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    have hxN : x ∈ N.subgroupOf L ⊔ P.subgroupOf L := by
-      rw [← Subgroup.subgroupOf_sup hNL hPL]
-      exact hle x.2
-    obtain ⟨y, hy, z, hz, hyz⟩ := Subgroup.mem_sup_of_normal_left.mp hxN
-    have hPpL : IsPGroup 2 (P.subgroupOf L) :=
-      hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPL).symm
-    obtain ⟨k, hk⟩ := hPpL ⟨z, hz⟩
-    refine ⟨k, ?_⟩
-    have e : (QuotientGroup.mk x : ↥L ⧸ N.subgroupOf L) = QuotientGroup.mk z := by
-      rw [← hyz, QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff y).mpr hy, one_mul]
-    rw [e, ← QuotientGroup.mk_pow]
-    have : z ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    rw [this, QuotientGroup.mk_one]
-  have : Group.IsNilpotent (↥L ⧸ N.subgroupOf L) := hQ2.isNilpotent
-  have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hLp
-  have hsub : Subsingleton (↥L ⧸ N.subgroupOf L) := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    exact Group.IsPerfect.not_isNilpotent (↥L ⧸ N.subgroupOf L) ‹_›
-  intro x hx
-  have h1 : (QuotientGroup.mk (⟨x, hx⟩ : ↥L) : ↥L ⧸ N.subgroupOf L) = 1 := Subsingleton.elim _ _
-  exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff (⟨x, hx⟩ : ↥L)).mp h1)
 
 theorem mem_cComp_of_hom [Finite G] {X T : Subgroup G} {S : Type} [Group S] [IsSimpleGroup S]
     (hX : ⁅X, X⁆ = X) (hX1 : X ≠ ⊥) (hTX : T ≤ Subgroup.normalizer (X : Set G)) (f : ↥X →* S)
@@ -113,7 +75,7 @@ theorem lv_perfect [Finite G] (L : Subgroup G) (v : G) : ⁅lv L v, lv L v⁆ = 
 theorem le_normalizer_lv {L X : Subgroup G} {v : G}
     (hXL : X ≤ Subgroup.normalizer (L : Set G)) (hXv : X ≤ Subgroup.centralizer ({v} : Set G)) :
     X ≤ Subgroup.normalizer (lv L v : Set G) := fun _ hx =>
-  normalizer_le_normalizer_perfectCore _ (Sec1216Gen.mem_normalizer_inf (hXL hx)
+  normalizer_le_normalizer_perfectCore _ (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXL hx)
     (Subgroup.le_normalizer (hXv hx)))
 
 structure Setting [Finite G] (T L V V₁ V₂ : Subgroup G) (n : ℕ) (v : G) where
@@ -199,14 +161,14 @@ theorem V₁_le_commutator : V₁ ≤ ⁅V₁, lv L v⁆ := by
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
   obtain ⟨hx0, hxv, hxa, hxva⟩ := hx
   obtain ⟨A, hA₀, hA⟩ := Sec1216Gen.exists_sl_fix (y := x + S.C₁.E a) S.x₀_ne hx0 hxv
-    (fun h => hxa (VecStab.eq_of_add_eq_zero h))
-    (fun h => hxva (by rw [← h, add_assoc, VecStab.add_self, add_zero]))
+    (fun h => hxa (vec_eq_of_add_eq_zero h))
+    (fun h => hxva (by rw [← h, add_assoc, inv_add_self_fin, add_zero]))
   obtain ⟨l, hl, hlA⟩ := S.exists_mem_lv (g := A) hA₀
   have hb : S.C₁.inv x ∈ V₁ := S.C₁.inv_mem x
   have key : a = S.C₁.inv x * ((l : G) * S.C₁.inv x * (l : G)⁻¹) := by
     apply S.C₁.inj a ha _ (V₁.mul_mem hb (S.C₁.conj_mem l hb))
     rw [S.C₁.map_mul _ hb _ (S.C₁.conj_mem l hb), S.C₁.conj l _ hb, hlA, S.C₁.E_inv, hA,
-      ← add_assoc, VecStab.add_self, zero_add]
+      ← add_assoc, inv_add_self_fin, zero_add]
   have e : S.C₁.inv x * ((l : G) * S.C₁.inv x * (l : G)⁻¹) = ⁅S.C₁.inv x, (l : G)⁆ := by
     rw [commutatorElement_def, S.ctx.inv_eq (S.ctx.V₁_le hb)]
     group
@@ -225,13 +187,13 @@ theorem U₂_le_lv : S.ctx.U₂ ≤ lv L v := by
   have hc0 : S.C₁.E v ⬝ᵥ S.C₂.E c = 0 := hc.2
   obtain ⟨y, hy, hy0, hyc⟩ := VecStab.exists_perp_ne S.three_le' S.x₀_ne (S.C₂.E c)
   obtain ⟨g, hg, hgy⟩ := VecStab.exists_dual' (w' := y + S.C₂.E c) S.x₀_ne hy0
-    (fun h => hyc (VecStab.eq_of_add_eq_zero h)) hy (by rw [dotProduct_add, hy, hc0, add_zero])
+    (fun h => hyc (vec_eq_of_add_eq_zero h)) hy (by rw [dotProduct_add, hy, hc0, add_zero])
   obtain ⟨l, hl, hlg⟩ := S.exists_mem_lv hg
   have hd : S.C₂.inv y ∈ V₂ := S.C₂.inv_mem y
   have key : c = S.C₂.inv y * ((l : G) * S.C₂.inv y * (l : G)⁻¹) := by
     apply S.C₂.inj c hcV _ (V₂.mul_mem hd (S.C₂.conj_mem l hd))
     rw [S.C₂.map_mul _ hd _ (S.C₂.conj_mem l hd), S.C₂.conj l _ hd, S.hd, hlg, S.C₂.E_inv, hgy,
-      ← add_assoc, VecStab.add_self, zero_add]
+      ← add_assoc, inv_add_self_fin, zero_add]
   rw [key]
   exact S.mul_conj_mem (S.ctx.V₂_le hd) hl
 

@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofGammaInner
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofCent
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -141,7 +142,7 @@ theorem isoPGUThree_barCentralizer_of_projSU {m : ℕ} (hm : 2 ≤ m)
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) (by omega : 2 ≤ 3 * m))
   rcases Nat.even_or_odd m with hme | hmo
   · have hme3 : Even (3 * m) := hme.mul_left 3
-    have hq := Item82OneProof.two_pow_mod_three_of_even hme3
+    have hq := two_pow_mod_three_even hme3
     set E := e₁.trans (projSUEquivUnitaryPSU 2 (3 * m) hU)
     rcases KFacts.inducesKindPSU3_diagonal_or_field (h := hU) L hq2 hx3 hout E with hd | hf
     · exact (false_of_inducesKind_diagonal (psu3_inndiag_cube (by omega)) hd hx3).elim
@@ -150,7 +151,7 @@ theorem isoPGUThree_barCentralizer_of_projSU {m : ℕ} (hm : 2 ≤ m)
       exact hC
   · have hmo3 : Odd (3 * m) := Nat.odd_mul.mpr ⟨by decide, hmo⟩
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      KFacts.center_eq_bot_of_mulEquiv_fwd (e₁.trans (projSUEquivUnitaryPSU 2 (3 * m) hU)).symm
+      center_eq_bot_congr (e₁.trans (projSUEquivUnitaryPSU 2 (3 * m) hU)).symm
         (KFacts.center_unitaryPSU_three_eq_bot hU hq2)
     have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) =
         CFSG.Open.ordTwistedA 2 (2 ^ (3 * m)) :=
@@ -178,7 +179,7 @@ theorem barCentralizer_of_isUnitaryTwo {m : ℕ} (hm : 2 ≤ m)
   · rcases Nat.even_or_odd m with hme | hmo
     · obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := hS
       obtain ⟨e₂⟩ := Item82OneProof.nonempty_statedSU_mulEquiv_projSU (by omega : 1 ≤ 3 * m)
-        (Item82OneProof.two_pow_mod_three_of_even (hme.mul_left 3)) hK
+        (two_pow_mod_three_even (hme.mul_left 3)) hK
       exact Or.inl (isoPGUThree_barCentralizer_of_projSU hm (e₁.trans e₂) hx3 hk)
     · rcases hk with hk | hk
       · exact Or.inr (KFacts.isoSUThree_barCentralizer_of_inducesStdKind hmo hS hx3 hk)
@@ -255,7 +256,7 @@ theorem kF89BNotCentIUnitary_of
     have := hq.1
     have hperf : Group.IsPerfect (barCentralizer (Subgroup.zpowers a) L) :=
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-    have htop := KFacts.perfectResidual_eq_top_of_isPerfect hperf
+    have htop := LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hperf
     have eP : perfectResidual (barCentralizer (Subgroup.zpowers a) L) ≃*
         CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ n) K :=
       (MulEquiv.subgroupCongr htop).trans (Subgroup.topEquiv.trans e)

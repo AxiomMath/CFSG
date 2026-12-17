@@ -2,6 +2,12 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -40,18 +46,6 @@ private lemma zmem_right {K₁ K₂ : Subgroup X} {z : X} (hinf : K₁ ⊓ K₂ 
   have h : z ∈ K₁ ⊓ K₂ := by rw [hinf]; exact Subgroup.mem_zpowers z
   exact h.2
 
-private lemma zsq {z : X} (hz2 : orderOf z = 2) : z * z = 1 := by
-  rw [← sq, ← hz2]
-  exact pow_orderOf_eq_one z
-
-private lemma zne {z : X} (hz2 : orderOf z = 2) : z ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hz2
-  exact absurd hz2 (by decide)
-
-private lemma zinv {z : X} (hz2 : orderOf z = 2) : z⁻¹ = z :=
-  inv_eq_of_mul_eq_one_right (zsq hz2)
-
 private lemma mem_inf_cases {K₁ K₂ : Subgroup X} {z : X} (hinf : K₁ ⊓ K₂ = Subgroup.zpowers z)
     (hz2 : orderOf z = 2) {x : X} (h₁ : x ∈ K₁) (h₂ : x ∈ K₂) : x = 1 ∨ x = z := by
   have hx : x ∈ Subgroup.zpowers z := by rw [← hinf]; exact ⟨h₁, h₂⟩
@@ -66,25 +60,6 @@ private lemma mem_inf_cases {K₁ K₂ : Subgroup X} {z : X} (hinf : K₁ ⊓ K�
     rw [← h2]
     simp [h]
 
-private lemma mem_sup_iff {K₁ K₂ : Subgroup X} (hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
-    {x : X} : x ∈ K₁ ⊔ K₂ ↔ ∃ a ∈ K₁, ∃ b ∈ K₂, a * b = x := by
-  have hLE : K₁ ≤ Subgroup.normalizer (K₂ : Set X) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      rw [hcomm a ha b hb, mul_inv_cancel_right]
-      exact hb
-    · intro hb
-      have hc : a * (a * b * a⁻¹) = (a * b * a⁻¹) * a := hcomm a ha _ hb
-      have h2 : a * (a * b * a⁻¹) = a * b := by rw [hc, inv_mul_cancel_right]
-      have h3 : a * b * a⁻¹ = b := mul_left_cancel h2
-      rwa [h3] at hb
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right K₁ K₂ hLE
-  rw [← SetLike.mem_coe, h, Set.mem_mul]
-  rfl
-
 private lemma conjClass_card [Finite X] {K₁ K₂ : Subgroup X} {z s : X}
     (hinf : K₁ ⊓ K₂ = Subgroup.zpowers z) (hz2 : orderOf z = 2)
     (hzs : z * s = s * z) (hs₁ : ∀ a ∈ K₁, s * a * s⁻¹ ∈ K₂) :
@@ -98,7 +73,7 @@ private lemma conjClass_card [Finite X] {K₁ K₂ : Subgroup X} {z s : X}
     refine ⟨g * z₁, ?_, ?_⟩
     · intro h
       have h1 : (g : X) * z = g := congrArg Subtype.val h
-      exact zne hz2 (mul_eq_left.mp h1)
+      exact OddStandard.Solomon75.sca_ne_one hz2 (mul_eq_left.mp h1)
     · intro g'
       constructor
       · intro e
@@ -179,7 +154,7 @@ private lemma pair_eq {K₁ K₂ : Subgroup X} {z : X} (hinf : K₁ ⊓ K₂ = S
     have e0 : v * v'⁻¹ = z := by rw [← hm]; exact h1
     have e : v = z * v' := mul_inv_eq_iff_eq_mul.mp e0
     have e1 : v' = z * v := by
-      rw [e, ← mul_assoc, zsq hz2, one_mul]
+      rw [e, ← mul_assoc, mul_self_eq_one_of_orderOf_eq_two hz2, one_mul]
     exact e1.trans (hzc v hv)
 
 private lemma prod_mem {K₁ K₂ : Subgroup X} {z : X} (hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
@@ -191,14 +166,14 @@ private lemma prod_mem {K₁ K₂ : Subgroup X} {z : X} (hcomm : ∀ a ∈ K₁,
     intro huK₂
     rcases mem_inf_cases hinf hz2 hu huK₂ with h | h
     · rw [h, mul_one] at hu2
-      exact zne hz2 hu2.symm
-    · rw [h, zsq hz2] at hu2
-      exact zne hz2 hu2.symm
+      exact OddStandard.Solomon75.sca_ne_one hz2 hu2.symm
+    · rw [h, mul_self_eq_one_of_orderOf_eq_two hz2] at hu2
+      exact OddStandard.Solomon75.sca_ne_one hz2 hu2.symm
   refine ⟨mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hv), ?_, ?_, ?_⟩
   · calc u * v * (u * v) = u * (v * u) * v := by group
       _ = u * (u * v) * v := by rw [← hcomm u hu v hv]
       _ = (u * u) * (v * v) := by group
-      _ = 1 := by rw [hu2, hv2, zsq hz2]
+      _ = 1 := by rw [hu2, hv2, mul_self_eq_one_of_orderOf_eq_two hz2]
   · intro h
     apply hbad
     rw [eq_inv_of_mul_eq_one_left h]
@@ -215,7 +190,7 @@ private lemma prod_decomp {K₁ K₂ : Subgroup X} {z t : X}
     (hK₁inv : ∀ a ∈ K₁, a * a = 1 → a = 1 ∨ a = z)
     {a : X} (ha : a ∈ K₁ ⊔ K₂) (ha2 : a * a = 1) (ha1 : a ≠ 1) (haz : a ≠ z) :
     ∃ u ∈ K₁, ∃ v ∈ K₂, u * u = z ∧ v * v = z ∧ u * v = a := by
-  obtain ⟨a₁, h₁, a₂, h₂, rfl⟩ := (mem_sup_iff hcomm).mp ha
+  obtain ⟨a₁, h₁, a₂, h₂, rfl⟩ := (mem_sup_of_forall_commute hcomm).mp ha
   have hsq : (a₁ * a₁) * (a₂ * a₂) = 1 := by
     calc (a₁ * a₁) * (a₂ * a₂) = a₁ * (a₁ * a₂) * a₂ := by group
       _ = a₁ * (a₂ * a₁) * a₂ := by rw [hcomm a₁ h₁ a₂ h₂]
@@ -249,12 +224,12 @@ private lemma prod_decomp {K₁ K₂ : Subgroup X} {z t : X}
     · exact ha1 (by rw [hc, hd, one_mul])
     · exact haz (by rw [hc, hd, one_mul])
     · exact haz (by rw [hc, hd, mul_one])
-    · exact ha1 (by rw [hc, hd, zsq hz2])
+    · exact ha1 (by rw [hc, hd, mul_self_eq_one_of_orderOf_eq_two hz2])
   · refine ⟨a₁, h₁, a₂, h₂, hs, ?_, rfl⟩
     rw [hs] at hsq
     calc a₂ * a₂ = z⁻¹ * (z * (a₂ * a₂)) := by group
       _ = z⁻¹ := by rw [hsq]; group
-      _ = z := zinv hz2
+      _ = z := z_inv_eq hz2
 
 end Setting
 
@@ -290,15 +265,15 @@ theorem Jone_card {X : Type} [Group X] [Finite X] (K₁ K₂ : Subgroup X) (z t 
     have hu2' : u * u = z := hu2
     have hv2' : v * v = z := hv2
     have huz : (u * z) * (u * z) = z := by
-      rw [sq_mul_z (hcomm u hu z hz₂) (zsq hz2)]; exact hu2'
+      rw [sq_mul_z (hcomm u hu z hz₂) (mul_self_eq_one_of_orderOf_eq_two hz2)]; exact hu2'
     have hvz : (v * z) * (v * z) = z := by
-      rw [sq_mul_z (hzc v hv).symm (zsq hz2)]; exact hv2'
+      rw [sq_mul_z (hzc v hv).symm (mul_self_eq_one_of_orderOf_eq_two hz2)]; exact hv2'
     refine ⟨(⟨⟨u * z, mul_mem hu hz₁⟩, huz⟩, ⟨⟨v * z, mul_mem hv hz₂⟩, hvz⟩), ?_, ?_⟩
     · intro h
       have h1 : u * z = u :=
         congrArg (fun w : {u : K₁ // (u : X) * u = z} × {v : K₂ // (v : X) * v = z} =>
           ((w.1 : K₁) : X)) h
-      exact zne hz2 (mul_eq_left.mp h1)
+      exact OddStandard.Solomon75.sca_ne_one hz2 (mul_eq_left.mp h1)
     · intro c
       constructor
       · obtain ⟨⟨⟨u', hu'⟩, hu2''⟩, ⟨⟨v', hv'⟩, hv2''⟩⟩ := c
@@ -313,7 +288,7 @@ theorem Jone_card {X : Type} [Group X] [Finite X] (K₁ K₂ : Subgroup X) (z t 
           calc u * z * (v * z) = u * (z * v) * z := by group
             _ = u * (v * z) * z := by rw [hzc v hv]
             _ = u * v * (z * z) := by group
-            _ = u * v := by rw [zsq hz2, mul_one]
+            _ = u * v := by rw [mul_self_eq_one_of_orderOf_eq_two hz2, mul_one]
   have hrange : ∀ a : X, (a ∈ K₁ ⊔ K₂ ∧ a * a = 1 ∧ a ≠ 1 ∧ a ≠ z) ↔ a ∈ Set.range μ := by
     intro a
     constructor

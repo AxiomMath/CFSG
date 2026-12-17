@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.Step1917StepsZ2
 import CFSG.RankThree.PartTwo.Sec19.Step1919O2
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -109,7 +110,7 @@ theorem exists_of_threeCentralZ2 {L T : Subgroup G} {z : G} (hTL : IsSylowOf 3 (
     intro h
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
     obtain ⟨j, hj⟩ := (CFSG.pCore_isPGroup (p := 2) (G := L)) ⟨z', h⟩
-    exact hz1 (eq_one_of_pow_two_pow_of_pow_three_pow
+    exact hz1 (Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three
       (by simpa [hz'] using congrArg (fun w : N => ((w : L) : G)) hj) hk)
   obtain ⟨Pb, hPb3, hxPb, h2, hZ⟩ := hX (π z') hx1 ⟨S₀.mapSurjective hπs, ⟨z', hz'S₀, rfl⟩, by
     rintro _ ⟨s, hs, rfl⟩
@@ -135,7 +136,7 @@ theorem exists_of_threeCentralZ2 {L T : Subgroup G} {z : G} (hTL : IsSylowOf 3 (
     have hR' : a⁻¹ * b ∈ R := R.mul_mem (R.inv_mem ha) hb
     obtain ⟨j, hj⟩ := (CFSG.pCore_isPGroup (p := 2) (G := L)) ⟨_, hN'⟩
     obtain ⟨i, hi⟩ := hR3 ⟨_, hR'⟩
-    have h1 : a⁻¹ * b = 1 := eq_one_of_pow_two_pow_of_pow_three_pow
+    have h1 : a⁻¹ * b = 1 := Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three
       (by simpa using congrArg (fun w : N => (w : L)) hj)
       (by simpa using congrArg (fun w : R => (w : L)) hi)
     exact (inv_mul_eq_one.mp h1)

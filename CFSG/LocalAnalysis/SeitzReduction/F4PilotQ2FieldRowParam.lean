@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwist
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -181,7 +182,7 @@ theorem nonempty_q2FieldParam (N : AmalgamNeighbour) {E : Subgroup G}
   have hεr : ε.range = perfectCore (MonoidHom.eqLocus
       (E.normalizerMonoidHom ⟨t, hN⟩).toMonoidHom (MonoidHom.id _)) := by
     apply map_injective E.subtype_injective
-    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom hN, hfix, hεrange]
+    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom_eq hN, hfix, hεrange]
   obtain ⟨ψ', hψ'⟩ := exists_mulEquiv_statedSpMap_eq_of_involution (fixSubfield σ).subtype hσ
     (apply_eq_iff_mem_range_fixSubfield_subtype σ) ((neighbourLeviEquiv K N).trans ψ₀) hθθ ε
     hεinj hεr

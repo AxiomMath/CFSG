@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S10TwoB
 public import CFSG.LargeExtraspecial.S4EightMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -42,7 +44,7 @@ theorem exists_cube_lift (hCE : CentralExtInput.{u}) {γ : Gm} (hγ : γ ^ 3 = 1
     rw [hh, Subgroup.coe_pow, ← pow_mul, show 4 ^ e * 3 = 3 * 2 ^ e * 2 ^ e by
       rw [show (4 : ℕ) = 2 * 2 by rfl, mul_pow]; ring, pow_mul, pow_mul, hpow, one_pow]
   have hπh : F.π h = γ := by
-    rw [hh, map_pow, hr, pow_four_pow_of_cube hγ e]
+    rw [hh, map_pow, hr, pow_four_pow_eq hγ e]
   obtain ⟨k, hk⟩ := MonoidHom.mem_range.mp (Rbar_le_Mbar h.2)
   have hkR : S.ρ k ∈ Rbar S g t := hk ▸ h.2
   refine ⟨k, hkR, by rw [hk]; exact hh3, ?_⟩
@@ -147,9 +149,9 @@ theorem Abar_inf_Lbar_conj (X : Hyp10 S g t) (F : Frame X) {k : S.M}
       (fun v hv => ⟨hv.1.1, fun x hx => ?_⟩)
     have h1 := Lbar_apply_sub_mem_span' X.haQ hv.1.1 hx.1.1
     have h2 := Lbar_apply_sub_mem_span' (conj_mem_QG' S k.2 X.haQ) hv.2.1 hx.2
-    rcases mem_span_cl_iff.mp h1 with h0 | ha
+    rcases mem_span_singleton_iff.mp h1 with h0 | ha
     · exact sub_eq_zero.mp h0
-    · rcases mem_span_cl_iff.mp h2 with h0 | hc'
+    · rcases mem_span_singleton_iff.mp h2 with h0 | hc'
       · exact sub_eq_zero.mp h0
       · exact absurd (hc'.symm.trans ha) hca
   have hcard := card_mul_two_pow_finrank_fix X.H X.C hK'L

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2SwapUniquePair
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -17,16 +20,16 @@ theorem ordD_two_pow {g n : ℕ} (hg : 1 ≤ g) (hn : 1 ≤ n) :
     ordD n (2 ^ g) = (2 ^ g) ^ (n * (n - 1)) * ((2 ^ g) ^ n - 1) *
       ∏ i ∈ Finset.Icc 1 (n - 1), ((2 ^ g) ^ (2 * i) - 1) := by
   rw [ordD, Timmesfeld.ClassicalOrders.gcd_four_eq_one
-    (Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hg hn), Nat.div_one]
+    (odd_pow_sub_one_two_pow hg hn), Nat.div_one]
 
 theorem ordTwistedD_two_pow {g n : ℕ} (hg : 1 ≤ g) (hn : 1 ≤ n) :
     ordTwistedD n (2 ^ g) = (2 ^ g) ^ (n * (n - 1)) * ((2 ^ g) ^ n + 1) *
       ∏ i ∈ Finset.Icc 1 (n - 1), ((2 ^ g) ^ (2 * i) - 1) := by
   rw [ordTwistedD, Timmesfeld.ClassicalOrders.gcd_four_eq_one
-    (Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one hg hn), Nat.div_one]
+    (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hg hn), Nat.div_one]
 
 theorem two_pow_pow_sub_one_ne_zero {g m : ℕ} (hg : 1 ≤ g) (hm : 1 ≤ m) : (2 ^ g) ^ m - 1 ≠ 0 :=
-  (Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hg hm).pos.ne'
+  (odd_pow_sub_one_two_pow hg hm).pos.ne'
 
 theorem prod_two_pow_sub_one_ne_zero {g n : ℕ} (hg : 1 ≤ g) :
     ∏ i ∈ Finset.Icc 1 (n - 1), ((2 ^ g) ^ (2 * i) - 1) ≠ 0 :=
@@ -38,7 +41,7 @@ theorem not_two_dvd_prod {g n : ℕ} (hg : 1 ≤ g) :
   rw [Prime.dvd_finsetProd_iff Nat.prime_two.prime]
   rintro ⟨i, hi, h2⟩
   have := (Finset.mem_Icc.1 hi).1
-  exact (Nat.not_even_iff_odd.2 (Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hg
+  exact (Nat.not_even_iff_odd.2 (odd_pow_sub_one_two_pow hg
     (by omega : 1 ≤ 2 * i))) (even_iff_two_dvd.2 h2)
 
 theorem factorization_two_ordD {g n : ℕ} (hg : 1 ≤ g) (hn : 1 ≤ n) :
@@ -47,10 +50,10 @@ theorem factorization_two_ordD {g n : ℕ} (hg : 1 ≤ g) (hn : 1 ≤ n) :
     mul_ne_zero (by positivity) (two_pow_pow_sub_one_ne_zero hg hn)
   rw [ordD_two_pow hg hn, Nat.factorization_mul h0 (prod_two_pow_sub_one_ne_zero hg),
     Nat.factorization_mul (by positivity) (two_pow_pow_sub_one_ne_zero hg hn)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.factorization_eq_zero_of_not_dvd (not_two_dvd_prod hg),
     Nat.factorization_eq_zero_of_not_dvd (fun h => Nat.not_even_iff_odd.2
-      (Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hg hn) (even_iff_two_dvd.2 h)),
+      (odd_pow_sub_one_two_pow hg hn) (even_iff_two_dvd.2 h)),
     ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two]
   simp
 
@@ -59,17 +62,12 @@ theorem factorization_two_ordTwistedD {g n : ℕ} (hg : 1 ≤ g) (hn : 1 ≤ n) 
   rw [ordTwistedD_two_pow hg hn,
     Nat.factorization_mul (by positivity) (prod_two_pow_sub_one_ne_zero hg),
     Nat.factorization_mul (by positivity) (by positivity)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.factorization_eq_zero_of_not_dvd (not_two_dvd_prod hg),
     Nat.factorization_eq_zero_of_not_dvd (fun h => Nat.not_even_iff_odd.2
-      (Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one hg hn) (even_iff_two_dvd.2 h)),
+      (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hg hn) (even_iff_two_dvd.2 h)),
     ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two]
   simp
-
-theorem three_dvd_four_pow_sub_one (g : ℕ) : 3 ∣ 4 ^ g - 1 := by
-  have h : 4 ^ g ≡ 1 ^ g [MOD 3] := Nat.ModEq.pow g (by decide)
-  rw [one_pow] at h
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).1 h.symm
 
 theorem not_three_dvd_four_pow (g : ℕ) : ¬ 3 ∣ 4 ^ g := fun h =>
   absurd (Nat.prime_three.dvd_of_dvd_pow h) (by decide)
@@ -105,7 +103,7 @@ theorem factorization_three_prod {g n : ℕ} (hg : 1 ≤ g) :
       ∑ i ∈ Finset.Icc 1 (n - 1), ((4 ^ g - 1).factorization 3 + i.factorization 3) := by
   rw [Nat.factorization_prod fun i hi =>
     two_pow_pow_sub_one_ne_zero hg (by have := (Finset.mem_Icc.1 hi).1; omega),
-    Finset.sum_apply']
+    _root_.sum_apply]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi1 := (Finset.mem_Icc.1 hi).1
   rw [two_pow_pow_two_mul, factorization_three_four_pow_pow_sub_one hg (by omega)]
@@ -115,12 +113,12 @@ theorem factorization_three_prod_sq {g n : ℕ} (hg : 1 ≤ g) :
       ∑ i ∈ Finset.Icc 1 (n - 1), ((4 ^ g - 1).factorization 3 + i.factorization 3) := by
   rw [Nat.factorization_prod fun i hi =>
     two_pow_pow_sub_one_ne_zero (by omega : 1 ≤ 2 * g)
-      (by have := (Finset.mem_Icc.1 hi).1; omega), Finset.sum_apply']
+      (by have := (Finset.mem_Icc.1 hi).1; omega), _root_.sum_apply]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi1 := (Finset.mem_Icc.1 hi).1
   rw [two_pow_two_mul_pow, factorization_three_four_pow_pow_sub_one hg (by omega),
     Nat.factorization_mul (by norm_num) (by omega)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 3 ∣ 2), zero_add]
 
 theorem le_factorization_three_ord {g n A : ℕ} (hg : 1 ≤ g) (hn : 1 ≤ n)
@@ -132,12 +130,12 @@ theorem le_factorization_three_ord {g n A : ℕ} (hg : 1 ≤ g) (hn : 1 ≤ n)
     have h0 : (2 ^ g) ^ (n * (n - 1)) * ((2 ^ g) ^ n - 1) ≠ 0 :=
       mul_ne_zero (by positivity) (two_pow_pow_sub_one_ne_zero hg hn)
     rw [Nat.factorization_mul h0 (prod_two_pow_sub_one_ne_zero hg)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [factorization_three_prod hg]
     omega
   · rw [ordTwistedD_two_pow hg hn]
     rw [Nat.factorization_mul (by positivity) (prod_two_pow_sub_one_ne_zero hg)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [factorization_three_prod hg]
     omega
 
@@ -157,14 +155,14 @@ theorem factorization_three_ord_sq_le {g n C : ℕ} (hg : 1 ≤ g) (hn : 1 ≤ n
       mul_ne_zero (by positivity) (two_pow_pow_sub_one_ne_zero hg2 hn)
     rw [Nat.factorization_mul h0 (prod_two_pow_sub_one_ne_zero hg2),
       Nat.factorization_mul (by positivity) (two_pow_pow_sub_one_ne_zero hg2 hn)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [factorization_three_prod_sq hg, hpow, two_pow_two_mul_pow,
       factorization_three_four_pow_pow_sub_one hg (by omega)]
     omega
   · rw [ordTwistedD_two_pow hg2 hn]
     rw [Nat.factorization_mul (by positivity) (prod_two_pow_sub_one_ne_zero hg2),
       Nat.factorization_mul (by positivity) (by positivity)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have hplus : ((2 ^ (2 * g)) ^ n + 1).factorization 3 = 0 := by
       refine Nat.factorization_eq_zero_of_not_dvd fun h => ?_
       rw [two_pow_two_mul_pow] at h
@@ -224,7 +222,7 @@ theorem not_mul_dvd_ord_sq {g n A B C : ℕ} (hg : 1 ≤ g) (hn : 4 ≤ n)
       exact mul_ne_zero (by positivity) (prod_two_pow_sub_one_ne_zero hg2)
   have hle := (Nat.factorization_le_iff_dvd (mul_ne_zero hA0 hB0) hC0).2 hdvd 3
   rw [Nat.factorization_mul hA0 hB0] at hle
-  simp only [Finsupp.add_apply] at hle
+  simp only [add_apply] at hle
   have h1 := le_factorization_three_ord hg (by omega) hA
   have h2 := le_factorization_three_ord hg (by omega) hB
   have h3 := factorization_three_ord_sq_le hg (by omega) hC

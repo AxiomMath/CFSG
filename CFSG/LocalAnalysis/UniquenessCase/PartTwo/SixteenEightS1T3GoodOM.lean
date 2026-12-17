@@ -22,7 +22,6 @@ public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.EightTenGiven
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.EightTenSplit
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.TwoGroupExtension
 public import CFSG.Holt.Centralizer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.FixedBlock

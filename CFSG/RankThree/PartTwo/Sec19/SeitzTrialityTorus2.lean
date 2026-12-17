@@ -28,20 +28,6 @@ theorem exists_sl2_involution {k : Type*} [Field k] (h2 : (2 : k) = 0) :
       (y : Matrix (Fin 2) (Fin 2) k) 0 1) h
     simp [t] at this
 
-theorem mem_centralizer_conj_iff {G : Type*} [Group G] (g a k : G) :
-    k ∈ Subgroup.centralizer ({g * a * g⁻¹} : Set G) ↔
-      g⁻¹ * k * g ∈ Subgroup.centralizer ({a} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g⁻¹ * k * g * a = g⁻¹ * (k * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * a * g⁻¹) * k) * g := by rw [h]
-      _ = a * (g⁻¹ * k * g) := by group
-  · intro h
-    calc k * (g * a * g⁻¹) = g * ((g⁻¹ * k * g) * a) * g⁻¹ := by group
-      _ = g * (a * (g⁻¹ * k * g)) * g⁻¹ := by rw [h]
-      _ = (g * a * g⁻¹) * k := by group
-
 theorem centralizer_le_of_mem_zpowers {G : Type*} [Group G] {a b : G}
     (h : a ∈ Subgroup.zpowers b) :
     Subgroup.centralizer ({b} : Set G) ≤ Subgroup.centralizer ({a} : Set G) := by
@@ -61,12 +47,6 @@ theorem zpowers_eq_of_mem_zpowers_prime {G : Type*} [Group G] {p : ℕ} (hp : p.
     rw [Nat.card_zpowers, orderOf_eq_prime ha ha1]
   have : Finite (Subgroup.zpowers b) := Nat.finite_of_card_ne_zero (by rw [hcard]; exact hp.ne_zero)
   exact Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).mpr h) (by rw [hcard, hcarda])
-
-theorem commutator_self_le {G : Type*} [Group G] (C : Subgroup G) : ⁅C, C⁆ ≤ C := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
-    (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
 
 end Plain
 
@@ -167,7 +147,7 @@ theorem classX_centralizer_inj {n : ℕ} (P : D4Par n X σ) (hn : 2 ≤ n) {x₁
   obtain ⟨hx2D, -⟩ := classX_layer σ P hn h2
   rw [← hc] at hx2D
   have hD : ⁅Subgroup.centralizer ({x₁} : Set (C0 σ)), Subgroup.centralizer ({x₁} : Set (C0 σ))⁆ ≤
-      Subgroup.centralizer ({x₁} : Set (C0 σ)) := commutator_self_le _
+      Subgroup.centralizer ({x₁} : Set (C0 σ)) := Subgroup.commutator_le_self _
   have hx2 : x₂ ∈ Subgroup.zpowers x₁ := by
     refine hz x₂ hx2D h2.1 (fun d hd => ?_)
     have hd2 : d ∈ Subgroup.centralizer ({x₂} : Set (C0 σ)) := hc ▸ hD hd

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.Asc81cTenFourA
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -68,7 +69,7 @@ private theorem s16h_e3_gl3_centralizer_seven
       have hScard : Nat.card (S : Subgroup (GL (Fin 3) (ZMod 2))) = 7 := by rw [hS, hP]
       rw [hScard, show (168 : ℕ) = 24 * 7 by norm_num] at hcK
       exact Nat.eq_of_mul_eq_mul_right (by norm_num) hcK
-    rcases CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh.eq_bot_or_eq_top_of_normal K
+    rcases ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two.eq_bot_or_eq_top_of_normal K
       with hbot | htop
     · rw [hbot, Subgroup.card_bot] at hKcard; omega
     · rw [htop, Subgroup.card_top, CFSG.ComponentClassification.GHarris.card_GL32_gh] at hKcard
@@ -181,7 +182,7 @@ theorem s16h_e3_gl3_K_structure {K : Type} [Group K] [Finite K]
         exact Subgroup.mem_map.mpr
           ⟨y * k * y⁻¹, hK1normal.conj_mem k hk y, by simp [map_mul]⟩
       have hNbot : K1.map π₂ = ⊥ := by
-        rcases CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+        rcases ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
           |>.eq_bot_or_eq_top_of_normal (K1.map π₂) with hbot | htop
         · exact hbot
         · exfalso

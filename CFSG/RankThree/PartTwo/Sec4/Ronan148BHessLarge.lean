@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148BHessCore
 import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -12,42 +15,12 @@ open scoped MatrixGroups
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-theorem eq_or_eq_sq_of_root {F : Type*} [Field F] {ω t : F} (hω : ω ^ 2 + ω + 1 = 0)
-    (ht : t ^ 2 + t + 1 = 0) : t = ω ∨ t = ω ^ 2 := by
-  have h3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
-  have : (t - ω) * (t - ω ^ 2) = 0 := by
-    linear_combination ht - t * hω + h3
-  rcases mul_eq_zero.mp this with h | h
-  · exact Or.inl (by linear_combination h)
-  · exact Or.inr (by linear_combination h)
-
-theorem exists_root_zmod (hp1 : p % 3 = 1) : ∃ a : ZMod p, a ^ 2 + a + 1 = 0 := by
-  have hcard : Fintype.card (ZMod p)ˣ = p - 1 := ZMod.card_units p
-  have h3 : 3 ∣ Fintype.card (ZMod p)ˣ := by
-    rw [hcard]
-    omega
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card 3 h3
-  refine ⟨(u : ZMod p), ?_⟩
-  have hu3 : (u : ZMod p) ^ 3 = 1 := by
-    have := pow_orderOf_eq_one u
-    rw [hu] at this
-    rw [← Units.val_pow_eq_pow_val, this, Units.val_one]
-  have hu1 : (u : ZMod p) ≠ 1 := by
-    intro h
-    have : u = 1 := Units.ext h
-    rw [this, orderOf_one] at hu
-    omega
-  have : ((u : ZMod p) - 1) * ((u : ZMod p) ^ 2 + (u : ZMod p) + 1) = 0 := by
-    linear_combination hu3
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hu1)
-
 theorem hessPhi_mem_hessH_linear {F : Type} [Field F] [CharP F p]
     (hp23 : 23 ≤ p) (hp1 : p % 3 = 1) {ω : F} (hω : ω ^ 2 + ω + 1 = 0) (h3 : (3 : F) ≠ 0) :
     hessPhi hω h3 ∈ hessH hω h3 := by
   have hp2 : p ≠ 2 := by omega
   have hp3 : p ≠ 3 := by omega
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of hp2
+  have h2 : (2 : F) ≠ 0 := Chevalley.two_ne_zero_of_charP hp2
   obtain ⟨a, ha⟩ := exists_root_zmod hp1
   set ψ : ZMod p →+* F := ZMod.castHom (dvd_refl p) F with hψdef
   have hψa : (ψ a) ^ 2 + ψ a + 1 = 0 := by
@@ -74,7 +47,7 @@ theorem hessPhi_mem_hessH_linear {F : Type} [Field F] [CharP F p]
   have h13₀ : (13 : ZMod p) ≠ 0 := by exact_mod_cast hne 13 (by norm_num) (by omega)
   have hk : Nat.card (ZMod p) = p ^ 1 := by rw [Nat.card_zmod, pow_one]
   have hG : Nat.card (⊤ : Subgroup SL(2, ZMod p)) ≤ p * (p ^ 2 - 1) := by
-    rw [Subgroup.card_top, card_sl2_field, Nat.card_zmod]
+    rw [Subgroup.card_top, BenderSuzuki.External.huppert614_card_specialLinearGroup, Nat.card_zmod]
   obtain ⟨r, hr, hz⟩ := exists_rot_z2_mem_closure hω hk hp23 ψ hω₀ h2₀ h3₀ h5₀ h13₀ ⊤ hG
     (Subgroup.mem_top _) (Subgroup.mem_top _) (Subgroup.mem_top _) (Subgroup.mem_top _)
     (Subgroup.mem_top _)
@@ -119,7 +92,7 @@ theorem hessPhi_mem_hessH_unitary {F : Type} [Field F] [CharP F p]
     hessPhi hω h3 ∈ hessH hω h3 := by
   have hp2 : p ≠ 2 := by omega
   have hp3 : p ≠ 3 := by omega
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of hp2
+  have h2 : (2 : F) ≠ 0 := Chevalley.two_ne_zero_of_charP hp2
   have hirr : Fact (Irreducible (hessPoly p)) := ⟨hessPoly_irreducible hp2'⟩
   have hne0 : hessPoly p ≠ 0 := hirr.out.ne_zero
   let pb := AdjoinRoot.powerBasis hne0

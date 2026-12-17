@@ -463,3 +463,17 @@ end L3Wr
 end H
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.ASVolI
+open scoped commutatorElement MatrixGroups
+open CFSG.Quasithin
+open CFSG.Quasithin.H.L3Wr
+
+public theorem card_T0 : Nat.card T0 = 2 ^ 7 := by
+  unfold T0
+  rw [card_map_prod_sup_tau, card_U3]
+  norm_num
+
+end CFSG.ASVolI

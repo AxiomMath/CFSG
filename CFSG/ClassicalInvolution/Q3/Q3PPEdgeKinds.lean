@@ -20,7 +20,7 @@ theorem commFund_of_connected {t : StatedLieTag} {n : ℕ} {c : CompData}
     (hc : c = CompData.model t n) (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n 3 1)
     (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) (hnA1 : ¬ (t = .PSL ∧ n = 2))
     (hconn : CommFamilyConnected c.fund) : ∀ R ∈ c.fund, ∃ S ∈ c.fund, Commutes R S := by
-  have hsc := singleClass_of_eq_model hc hfund hadm hG2 hD4
+  have hsc := EX.singleClass_of_kind hc hfund hadm hG2 hD4
   subst hc
   intro R₁ hR₁
   obtain ⟨R, hR, S, hS, hRS, -⟩ := exists_commuting_pair_ne3 hfund hadm hG2 hD4 hnA1 hconn hR₁

@@ -225,12 +225,12 @@ theorem isConj_of_card_cycleType_eq {σ τ : Perm (Fin 10)} (hσ : σ * σ = 1) 
 
 theorem isSwap_of_card_cycleType_eq_one {σ : Perm (Fin 10)} (hσ : σ * σ = 1)
     (h : Multiset.card σ.cycleType = 1) : σ.IsSwap := by
-  rw [← Equiv.Perm.card_support_eq_two, card_support_eq_two_mul_card_cycleType hσ, h]
+  rw [← Equiv.Perm.card_supportFinset_eq_two, card_support_eq_two_mul_card_cycleType hσ, h]
 
 theorem card_cycleType_le_five {σ : Perm (Fin 10)} (hσ : σ * σ = 1) :
     Multiset.card σ.cycleType ≤ 5 := by
   have h := card_support_eq_two_mul_card_cycleType hσ
-  have hle : σ.support.card ≤ 10 := by simpa using Finset.card_le_univ σ.support
+  have hle : σ.supportFinset.card ≤ 10 := by simpa using Finset.card_le_univ σ.supportFinset
   omega
 
 theorem card_cycleType_of_isSwap {σ : Perm (Fin 10)} (h : σ.IsSwap) :
@@ -239,11 +239,9 @@ theorem card_cycleType_of_isSwap {σ : Perm (Fin 10)} (h : σ.IsSwap) :
   simp
 
 private theorem card_cycleType_eq_of_support_card {σ : Perm (Fin 10)} (hσ : σ * σ = 1) {k : ℕ}
-    (hs : σ.support.card = 2 * k) : Multiset.card σ.cycleType = k := by
+    (hs : σ.supportFinset.card = 2 * k) : Multiset.card σ.cycleType = k := by
   have h := card_support_eq_two_mul_card_cycleType hσ
   omega
-
-private theorem tau0_mul_self : τ₀ * τ₀ = 1 := by decide
 
 private theorem r_two_mul_self : r₂ * r₂ = 1 := by decide
 
@@ -251,10 +249,10 @@ private theorem tau0_mul_r_two_mul_self : (τ₀ * r₂) * (τ₀ * r₂) = 1 :=
 
 private theorem rho_four_mul_self : ρ₄ * ρ₄ = 1 := by decide
 
-private theorem tau0_mul_rho_four_mul_self : (τ₀ * ρ₄) * (τ₀ * ρ₄) = 1 := by decide
+public theorem tau0_mul_rho_four_mul_self : (τ₀ * ρ₄) * (τ₀ * ρ₄) = 1 := by decide
 
 private theorem card_cycleType_tau0 : Multiset.card τ₀.cycleType = 1 :=
-  card_cycleType_eq_of_support_card tau0_mul_self (by decide)
+  card_cycleType_eq_of_support_card τ₀_mul_self (by decide)
 
 private theorem card_cycleType_r_two : Multiset.card r₂.cycleType = 2 :=
   card_cycleType_eq_of_support_card r_two_mul_self (by decide)
@@ -265,7 +263,7 @@ private theorem card_cycleType_tau0_mul_r_two : Multiset.card (τ₀ * r₂).cyc
 private theorem card_cycleType_rho_four : Multiset.card ρ₄.cycleType = 4 :=
   card_cycleType_eq_of_support_card rho_four_mul_self (by decide)
 
-private theorem card_cycleType_tau0_mul_rho_four : Multiset.card (τ₀ * ρ₄).cycleType = 5 :=
+public theorem card_cycleType_tau0_mul_rho_four : Multiset.card (τ₀ * ρ₄).cycleType = 5 :=
   card_cycleType_eq_of_support_card tau0_mul_rho_four_mul_self (by decide)
 
 theorem isConj_rep_of_card_cycleType {σ : Perm (Fin 10)} (hσ : σ * σ = 1) :
@@ -276,7 +274,7 @@ theorem isConj_rep_of_card_cycleType {σ : Perm (Fin 10)} (hσ : σ * σ = 1) :
     (Multiset.card σ.cycleType = 5 → IsConj σ (τ₀ * ρ₄)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro h
-    exact isConj_of_card_cycleType_eq hσ tau0_mul_self (h.trans card_cycleType_tau0.symm)
+    exact isConj_of_card_cycleType_eq hσ τ₀_mul_self (h.trans card_cycleType_tau0.symm)
   · intro h
     exact isConj_of_card_cycleType_eq hσ r_two_mul_self (h.trans card_cycleType_r_two.symm)
   · intro h
@@ -289,3 +287,50 @@ theorem isConj_rep_of_card_cycleType {σ : Perm (Fin 10)} (hσ : σ * σ = 1) :
       (h.trans card_cycleType_tau0_mul_rho_four.symm)
 
 end CFSG.OddStandard.AltStdSec.SwapPattern
+
+end
+
+namespace CFSG.OddStandard.AltStdSec.SwapPattern
+open Equiv
+open Equiv.Perm
+
+public theorem liftS8_mul_self_of_mul_self {ρ : Perm (Fin 8)} (hρ : ρ * ρ = 1) :
+    liftS8 ρ * liftS8 ρ = 1 := by
+  rw [← map_mul, hρ, map_one]
+
+end CFSG.OddStandard.AltStdSec.SwapPattern
+
+namespace CFSG.OddStandard.AltStdSec.SwapPartner
+open Equiv
+open Equiv.Perm
+open CFSG.OddStandard.AltStdSec.SwapPattern
+
+public theorem liftS8_swap_zero_one : liftS8 (swap (0 : Fin 8) 1) = swap (0 : Fin 10) 1 := by
+  rw [liftS8_swap]
+  congr 1
+
+end CFSG.OddStandard.AltStdSec.SwapPartner
+
+namespace CFSG.OddStandard.AltStdSec.SwapPartner.UFrame
+open Equiv
+open Equiv.Perm
+open CFSG.OddStandard.AltStdSec.SwapPattern
+open scoped commutatorElement
+
+public theorem u_liftS8_apply_zero {ρ : Perm (Fin 8)} (h0 : ρ 0 = 0) : liftS8 ρ 0 = 0 := by
+  rw [show (0 : Fin 10) = Fin.castLEEmb (by norm_num : 8 ≤ 10) (0 : Fin 8) from rfl,
+    liftS8, Equiv.Perm.viaEmbeddingHom_apply, Equiv.Perm.viaEmbedding_apply, h0]
+
+end CFSG.OddStandard.AltStdSec.SwapPartner.UFrame
+
+namespace CFSG.OddStandard.AltStdSec.SwapPartner.UFrame
+open Equiv
+open Equiv.Perm
+open CFSG.OddStandard.AltStdSec.SwapPattern
+open scoped commutatorElement
+
+public theorem u_liftS8_apply_one {ρ : Perm (Fin 8)} (h1 : ρ 1 = 1) : liftS8 ρ 1 = 1 := by
+  rw [show (1 : Fin 10) = Fin.castLEEmb (by norm_num : 8 ≤ 10) (1 : Fin 8) from rfl,
+    liftS8, Equiv.Perm.viaEmbeddingHom_apply, Equiv.Perm.viaEmbedding_apply, h1]
+
+end CFSG.OddStandard.AltStdSec.SwapPartner.UFrame

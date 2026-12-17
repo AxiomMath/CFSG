@@ -5,6 +5,12 @@ import CFSG.RankThree.PartOne.KF.ClsSpUpper
 import CFSG.RankThree.PartOne.KF.SpSylow
 import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofChevTwo
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -22,24 +28,6 @@ noncomputable def projSpEquivSp (K : Type) [Field K] [Finite K] [CharP K 2] :
     projSp 2 K ≃* StatedSp 2 K :=
   (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage (StatedSp 2 K)).symm.trans
     (KFU.spEquivProj (K := K) (by norm_num)).symm
-
-theorem not_three_dvd_two_pow_sub_one {n : ℕ} (hn : Odd n) : ¬ 3 ∣ 2 ^ n - 1 := by
-  have h := (two_pow_mod_three n).2 hn
-  generalize 2 ^ n = m at h ⊢
-  omega
-
-theorem three_dvd_two_pow_sub_one {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  have h := (two_pow_mod_three n).1 hn
-  exact (Nat.modEq_iff_dvd' Nat.one_le_two_pow).mp h.symm
-
-theorem exists_primitiveRoot_three {K : Type} [Field K] [Finite K]
-    (hdvd : 3 ∣ Nat.card K - 1) : ∃ ζ : Kˣ, IsPrimitiveRoot ζ 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdvd' : 3 ∣ Nat.card Kˣ := by rw [Nat.card_units]; exact hdvd
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 3 hdvd'
-  refine ⟨z, ?_⟩
-  have := IsPrimitiveRoot.orderOf z
-  rwa [hz] at this
 
 theorem k417NoDatumSp4Odd_holds : K417NoDatumSp4Odd := by
   intro n hn D hD
@@ -81,7 +69,7 @@ theorem k417NoDatumSp4Odd_holds : K417NoDatumSp4Odd := by
     exact not_three_dvd_two_pow_sub_one hn
   obtain ⟨a, ha1, ha2, hcard⟩ := card_le_of_normalizes (spForm 2 K) (natRep (StatedSp 2 K))
     (isIsometric_natRep_statedSp 2 K) (natRep_injective _) Nat.prime_three (by norm_num)
-    (natCast_ne_zero_of_ne_two Nat.prime_three (by norm_num)) (d := 2) (by norm_num) hdiv
+    (natCast_ne_zero_of_odd Nat.prime_three (by norm_num)) (d := 2) (by norm_num) hdiv
     hT'2 hT'1 hF'T' hcomm hexp
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin] at ha2 hcard
   have hF'card : Nat.card F' = Nat.card F := Subgroup.card_map_of_injective e.injective
@@ -95,7 +83,7 @@ theorem k417DatumSp4Even_holds : K417DatumSp4Even := by
   obtain ⟨hDe, hmax, -⟩ := hD
   set K := GaloisField 2 n with hKdef
   have hK : Nat.card K = 2 ^ n := GaloisField.card 2 n (by omega)
-  have hdvd : 3 ∣ Nat.card K - 1 := by rw [hK]; exact three_dvd_two_pow_sub_one hev
+  have hdvd : 3 ∣ Nat.card K - 1 := by rw [hK]; exact three_dvd_two_pow_sub_one_of_even hev
   have hζ := exists_primitiveRoot_three hdvd
   let e₀ : projSp 2 K ≃* spRev K := (projSpEquivSp K).trans (spRevEquiv K)
   set T : Subgroup (spRev K) := (d8Tor 3 K 4).subgroupOf (spRev K) with hTdef

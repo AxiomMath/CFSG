@@ -12,6 +12,15 @@ public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.RankThree.PartOne.S11d.OrthModels
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
 public import CFSG.LocalAnalysis.StandardType.MarkingClassical
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
+import CFSG.LocalAnalysis.EvenBN.G2.Automorphisms
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -39,19 +48,6 @@ theorem orthBlockMarkW_of_orthBlockMark {p : ℕ} {G₀ : Type} [Group G₀] {J�
   obtain ⟨lab, hlab, htri, -, hraw⟩ := h
   exact ⟨lab, hlab, htri, hraw⟩
 
-theorem orth_commutator_eq_top_of_surjective {A B : Type*} [Group A] [Group B]
-    (hA : commutator A = ⊤) (f : A →* B) (hf : Function.Surjective f) : commutator B = ⊤ := by
-  have h := Subgroup.map_commutator (⊤ : Subgroup A) ⊤ f
-  rw [Subgroup.map_top_of_surjective f hf] at h
-  rw [commutator_def, ← h, ← commutator_def, hA, Subgroup.map_top_of_surjective f hf]
-
-theorem orth_commutator_eq_top_of_glaPComponent {G : Type} [Group G] {p : ℕ} {X J : Subgroup G}
-    (hJ : GLAPComponent p X J) : commutator ↥J = ⊤ := by
-  have h1 := Subgroup.map_subtype_commutator J
-  rw [CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hJ] at h1
-  have h2 : (⊤ : Subgroup ↥J).map J.subtype = J := by rw [Subgroup.map_top, Subgroup.range_subtype]
-  exact Subgroup.map_injective J.subtype_injective (h1.trans h2.symm)
-
 section Certs
 
 theorem orth_marking_notInner {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp : p.Prime)
@@ -64,7 +60,7 @@ theorem orth_marking_notInner {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp :
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) (hraw : OrthRealized lab J₀) :
     CFSG.Assembly.LargeEvenMarking (PQuot p J) fun lab' _R _ I _ θ =>
       lab' = lab ∧ MulAut.congr θ (MI.indAut p J y hy) ∉ I := by
-  have hperfJ : commutator ↥J = ⊤ := orth_commutator_eq_top_of_glaPComponent hJ
+  have hperfJ : commutator ↥J = ⊤ := S9.basic_commutator_top hJ
   have hperf0 : commutator ↥J₀ = ⊤ := orth_commutator_eq_top_of_surjective hperfJ ρ hρs
   have hperfQ : commutator (PQuot p J) = ⊤ :=
     (isQuasisimple_pQuot_of_glaPComponent hp hJ).1
@@ -75,7 +71,7 @@ theorem orth_marking_notInner {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp :
   have hΘker : Θ.ker ≤ Subgroup.center ↥J := by
     intro l hl
     have h1 : ρ l ∈ Subgroup.center ↥J₀ := hΘk hl
-    refine Y10GInnLin.mem_center_of_commutator_mem_center hperfJ fun j => hρk ?_
+    refine ggrk_mem_center_of_commutator_mem_center hperfJ fun j => hρk ?_
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 h1 (ρ j)).symm
   obtain ⟨e, he⟩ := l154_exists_pSimple_equiv hp hJ hs Θ hΘsurj hΘker
@@ -324,10 +320,6 @@ theorem orth_conjAct_inclusion {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm
   rw [matrixDerivedConjugation_val, matrixDerivedInclusion_val]
   simp
 
-theorem orth_congr_conj {R Γ : Type*} [Group R] [Group Γ] (e : R ≃* Γ) (r : R) :
-    MulAut.congr e (MulAut.conj r) = MulAut.conj (e r) :=
-  MulEquiv.ext fun z => by simp [MulAut.congr_apply, MulAut.conj_apply]
-
 section Certs
 
 theorem orth_plus_marking_data (hOD : Y10GFldOrth.OrthLabelDict) {p : ℕ} (hp : p.Prime)
@@ -404,19 +396,10 @@ theorem orth_plus_marking_data (hOD : Y10GFldOrth.OrthLabelDict) {p : ℕ} (hp :
     have h1 : (MulAut.conj ru * f₀ * (MulAut.conj ru)⁻¹) (θ q) = θ q' := hindy _ _ hqq'
     have key : conjAct (coordinateQuadPlus m K) (gu * gf * gu⁻¹) =
         MulAut.congr Θ (MulAut.conj ru * f₀ * (MulAut.conj ru)⁻¹) := by
-      rw [map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, orth_congr_conj, hσ, hgu,
+      rw [map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, congr_conj_eq, hσ, hgu,
         orth_conjAct_inclusion, hgf, ← AutOm.fieldAutP_apply]
     rw [key, MulEquiv.trans_apply, MulEquiv.trans_apply, MulAut.congr_apply, MulEquiv.trans_apply,
       MulEquiv.trans_apply, MulEquiv.symm_apply_apply, h1]
-
-theorem orth_orderOf_frobenius {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
-    (hf : Nat.card K = 2 ^ f) (hf1 : 1 ≤ f) : orderOf (frobeniusEquiv K 2) = f := by
-  obtain ⟨σ, hσ, hord, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      Nat.prime_two hf1 hf
-  have hσφ : σ = frobeniusEquiv K 2 := RingEquiv.ext fun a => by
-    rw [hσ, frobeniusEquiv_apply, frobenius_def]
-  rw [← hσφ, hord]
 
 theorem orth_minus_marking_data (hOD : Y10GFldOrth.OrthLabelDict) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {x y : Ω}
@@ -474,7 +457,7 @@ theorem orth_minus_marking_data (hOD : Y10GFldOrth.OrthLabelDict) {p : ℕ} (hp 
     rw [hgu, matrixDerivedInclusion_val, hgfr]
     simp
   have hfp : f₀ ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one f₀
-  have hFord := orth_orderOf_frobenius hcard hf1
+  have hFord := EvenBN.G2.orderOf_frobeniusEquiv hcard hf1
   have := hs
   have hsS : IsSimpleGroup (PSimple p S) := θ.isSimpleGroup
   have hnaS : ∃ a b : PSimple p S, a * b ≠ b * a := by
@@ -507,7 +490,7 @@ theorem orth_minus_marking_data (hOD : Y10GFldOrth.OrthLabelDict) {p : ℕ} (hp 
     have h1 : (MulAut.conj ru * f₀ * (MulAut.conj ru)⁻¹) (θ q) = θ q' := hindy _ _ hqq'
     have key : conjAct Qm (gu * gf * gu⁻¹) =
         MulAut.congr Θ (MulAut.conj ru * f₀ * (MulAut.conj ru)⁻¹) := by
-      rw [map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, orth_congr_conj, hk, hgu,
+      rw [map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, congr_conj_eq, hk, hgu,
         orth_conjAct_inclusion, hτ]
     rw [key, MulEquiv.trans_apply, MulEquiv.trans_apply, MulAut.congr_apply, MulEquiv.trans_apply,
       MulEquiv.trans_apply, MulEquiv.symm_apply_apply, h1]
@@ -626,7 +609,7 @@ theorem orth_trace_matrixLinearIso (A : GL (Fin d) K) :
       ((matrixLinearIso A : (Fin d → K) ≃ₗ[K] (Fin d → K)) : (Fin d → K) →ₗ[K] (Fin d → K)) =
       Matrix.trace (A : Matrix (Fin d) (Fin d) K) := by
   rw [orth_matrixLinearIso_toLinearMap, LinearMap.trace_eq_matrix_trace K (Pi.basisFun K (Fin d)),
-    LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
+    LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 theorem orth_trace_semiConj (g : coordinateSemilinearGroup d K)
     (ω : (Fin d → K) ≃ₗ[K] (Fin d → K)) :
@@ -852,22 +835,6 @@ theorem orth_indAut_eq_conj {G : Type} [Group G] {x : Ω} (hxN : x ∈ Subgroup.
   apply e.injective
   rw [hAx _ _ hrel, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
-theorem orth_fixSubgroup_conj {G : Type*} [Group G] (a : G) :
-    fixSubgroup (MulAut.conj a) = Subgroup.centralizer ({a} : Set G) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-theorem orth_fixSubgroup_congr {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (β : MulAut G) :
-    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : G →* G') := by
-  ext z
-  rw [mem_fixSubgroup]
-  refine Iff.trans ?_ (Subgroup.mem_map_equiv (f := e)).symm
-  rw [mem_fixSubgroup]
-  show e (β (e.symm z)) = z ↔ β (e.symm z) = e.symm z
-  exact e.eq_symm_apply.symm
-
 end Pipeline
 
 @[expose] def OrthD4Fact : Prop :=
@@ -931,18 +898,18 @@ theorem orth_core_block {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Gr
   have hJS : J ≤ S := hJ.1.trans inf_le_left
   have hxN' : x⁻¹ ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.inv_mem _ hxN
   have hJ' : GLAPComponent p (S ⊓ Subgroup.centralizer ({x⁻¹} : Set Ω)) J := by
-    rw [l154_centralizer_inv_singleton]; exact hJ
+    rw [centralizer_inv_singleton]; exact hJ
   have hTc := glaPComponent_chevTransfer hp hxN'
-    (l154_isPGroup_zpowers_of_pow_eq_one (by simp [inv_pow, hxp])) hJ'
+    (isPGroup_zpowers_four (by simp [inv_pow, hxp])) hJ'
   have hconj := orth_indAut_eq_conj hxN e A hAx
   set a : PSimple p S := e.symm A with ha_def
   have hTc' : GLAPComponent p (fixSubgroup (MulAut.conj a)) (chevTransfer p S J) := by
     rw [← hconj]; exact hTc
   have hcen : Subgroup.center (PSimple p S) = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm hsS hnaS
+    sd_center_eq_bot_of_simple hsS hnaS
   have hap : a ^ p = 1 := by
     have h1 : MulAut.conj (a ^ p) = 1 := by
-      rw [map_pow, ← hconj]; exact l154_indAut_pow_eq_one hxN hxp
+      rw [map_pow, ← hconj]; exact FP.indAut_pow_eq_one hxN hxp
     have h2 : a ^ p ∈ Subgroup.center (PSimple p S) := by
       rw [Subgroup.mem_center_iff]
       intro z
@@ -974,7 +941,7 @@ theorem orth_core_block {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Gr
   have hcompT : CFSG.Open.IsComponentOf ((chevTransfer p S J).map (eT : PSimple p S →* _))
       (Subgroup.centralizer ({eT a} : Set (ProjOrthDerived Q))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map eT hcomp
-    rwa [← orth_fixSubgroup_congr, orth_congr_conj, orth_fixSubgroup_conj] at h1
+    rwa [← GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k, congr_conj_eq, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at h1
   have haT : (eT a) ^ p = 1 := by rw [← map_pow, hap, map_one]
   have hpK : p ≠ ringChar K := by rw [ringChar.eq K 2]; exact hp2
   obtain ⟨x', hx', hcase⟩ :=
@@ -1174,7 +1141,7 @@ theorem l154NIDOn_and_TD4On_of_omegaNT {Q : TauCeti.CFSGIndex → Prop} (hΩ : L
       exact (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).1 h3
     have eS : PQuot p S ≃* ↥S := (QuotientGroup.quotientMulEquivOfEq hSp).trans QuotientGroup.quotientBot
     have hqS : CFSG.Open.IsQuasisimple ↥S := hqPS.of_mulEquiv eS.symm
-    have hcS : IsChevSimple 2 (PSimple p S) := isChevSimple_congr (psimpleIso eK) hc
+    have hcS : IsChevSimple 2 (PSimple p S) := I141F.isChevSimple_congr' (psimpleIso eK) hc
     have hQS : catalogIs (PSimple p S) Q := catalog_forth hp hKH hN hQ
     have hxp' : (⟨x, hxH⟩ : ↥H) ^ p = 1 := Subtype.ext hxp
     have hyp' : (⟨y, hyH⟩ : ↥H) ^ p = 1 := Subtype.ext hyp
@@ -1306,23 +1273,6 @@ theorem orth_ker_mk'_comp_le_center {A B : Type*} [Group A] [Group B] (e : A ≃
   refine Subgroup.mem_center_iff.2 fun g => e.injective ?_
   rw [map_mul, map_mul]
   exact Subgroup.mem_center_iff.1 (hZ ha) (e g)
-
-theorem orth_exists_noncomm_of_surjective {A B : Type*} [Group A] [Group B] [Nontrivial B]
-    (hA : Group.IsPerfect A) (f : A →* B) (hf : Function.Surjective f) : ∃ a b : B, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hB : commutator B = ⊤ :=
-    orth_commutator_eq_top_of_surjective (Group.isPerfect_def.mp hA) f hf
-  have hbot : commutator B = ⊥ := by
-    rw [commutator_def, eq_bot_iff, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact h a b
-  obtain ⟨u, hu⟩ := exists_ne (1 : B)
-  apply hu
-  have : u ∈ commutator B := by rw [hB]; exact Subgroup.mem_top u
-  rw [hbot, Subgroup.mem_bot] at this
-  exact this
 
 section Linear
 
@@ -1518,7 +1468,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 
 theorem orthTorusLin_apply (e f : V) (t : K) (v : V) :
     orthTorusLin Q e f t v = v + ((t - 1) * polar Q v f) • e + ((t⁻¹ - 1) * polar Q v e) • f := by
-  simp [orthTorusLin, mul_smul]
+  simp [orthTorusLin, mul_smul, polar_comm _ f v, polar_comm _ e v]
 
 variable {e f : V} (he : Q e = 0) (hf : Q f = 0) (hef : polar Q e f = 1)
 include he hf hef
@@ -1576,10 +1526,6 @@ theorem orthTorus_mul (s t : Kˣ) : orthTorus he hf hef s * orthTorus he hf hef 
   LinearEquiv.ext fun v => by
     rw [mul_apply_eq_comp]
     exact orthTorusLin_comp he hf hef s.ne_zero t.ne_zero v
-
-theorem orth_Q_add_ef : Q (e + f) = 1 := by
-  rw [QuadraticMap.map_add (⇑Q), he, hf, hef]
-  ring
 
 theorem orth_reflect_torus_reflect (t : Kˣ) :
     CFSG.ClassicalGroups.Orthogonal.reflect Q (e + f) * orthTorus he hf hef t *
@@ -1725,16 +1671,6 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
       exact Subgroup.map_comap_eq_self_of_surjective
         (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K).surjective _))
 
-theorem orth_statedScalars_subgroupOf_le_center (H : Subgroup (GL ι K)) :
-    (StatedScalars ι K).subgroupOf H ≤ Subgroup.center ↥H := by
-  intro z hz
-  rw [Subgroup.mem_subgroupOf] at hz
-  obtain ⟨c, hc⟩ := hz
-  refine Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_
-  show (g : GL ι K) * z = z * g
-  rw [← hc]
-  exact (CFSG.LieType.SemisimpleCentralizers.HeldLang.scalar_mul_comm c (g : GL ι K)).symm
-
 end StatedBridge
 
 section LargeFixed
@@ -1761,7 +1697,7 @@ theorem orthRealized_fixed_plus (hx : OddOrderIsometry Q p x) {s f : ℕ} (hs4 :
     (QuotientGroup.mk' _).comp e.toMonoidHom with hΘ₁
   have hΘs : Function.Surjective Θ₁ := (QuotientGroup.mk'_surjective _).comp e.surjective
   exact ⟨K, inferInstance, inferInstance, hK, hsimp, orth_exists_noncomm_of_surjective hq.1 Θ₁ hΘs,
-    subset_rfl, Θ₁, hΘs, orth_ker_mk'_comp_le_center e _ (orth_statedScalars_subgroupOf_le_center _)⟩
+    subset_rfl, Θ₁, hΘs, orth_ker_mk'_comp_le_center e _ (StatedAPI.statedScalars_subgroupOf_le_center _)⟩
 
 omit [CharP K 2] in
 theorem orthRealized_fixed_minus (hx : OddOrderIsometry Q p x) {s f : ℕ} (hs4 : 4 ≤ s)
@@ -1787,7 +1723,7 @@ theorem orthRealized_fixed_minus (hx : OddOrderIsometry Q p x) {s f : ℕ} (hs4 
   refine ⟨K, inferInstance, inferInstance, hK, b, c, hirr, hsimp,
     orth_exists_noncomm_of_surjective hq.1 Θ₁ hΘs, subset_rfl, Θ₁, hΘs, ?_⟩
   intro ω hω
-  apply orth_ker_mk'_comp_le_center e _ (orth_statedScalars_subgroupOf_le_center _)
+  apply orth_ker_mk'_comp_le_center e _ (StatedAPI.statedScalars_subgroupOf_le_center _)
   rw [MonoidHom.mem_ker] at hω ⊢
   exact (map_eq_one_iff _ (omegaMinusProjEquiv s b c).symm.injective).1 hω
 

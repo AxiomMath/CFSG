@@ -185,7 +185,7 @@ theorem normalizer_U0_le :
     rw [hb₁]
     exact Subgroup.mul_mem _ hN₁ hb
   have hb₁S : b₁ ∈ stabV0 F := by
-    rw [mem_stabV0, hb₁, g2Act_mul_apply, hc, g2Act_smul, ← map_inv, g2Act_g2T_eu, smul_eu]
+    rw [mem_stabV0, hb₁, g2Act_mul_apply, hc, JonesParshall.g2Act_smul, ← map_inv, g2Act_g2T_eu, smul_eu]
     congr 1
     simp [hs₁, hc0]
   have h01 := levi1Mat_01_eq_zero hb₁S hb₁N

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.NQBlockOriginalSupplements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -47,8 +49,8 @@ theorem oTwoUpper_sup_eq_of_perfect {K T : Subgroup G} (hK : ⁅K, K⁆ = K) (hT
     obtain ⟨k, hk, t, ht, rfl⟩ := hx'
     obtain ⟨n, hn⟩ := hT ⟨t, ht⟩
     refine ⟨n, ?_⟩
-    have hkB : k ∈ K ⊔ T := mem_sup_left hk
-    have htB : t ∈ K ⊔ T := mem_sup_right ht
+    have hkB : k ∈ K ⊔ T := Subgroup.mem_sup_left hk
+    have htB : t ∈ K ⊔ T := Subgroup.mem_sup_right ht
     have e1 : (⟨k * t, hx⟩ : ↥(K ⊔ T)) = ⟨k, hkB⟩ * ⟨t, htB⟩ := rfl
     have e2 : QuotientGroup.mk' (K.subgroupOf (K ⊔ T)) ⟨k, hkB⟩ = 1 :=
       (QuotientGroup.eq_one_iff _).mpr (mem_subgroupOf.mpr hk)
@@ -70,13 +72,6 @@ end OTwo
 section Sylow
 
 variable {G : Type} [Group G] [Finite G] {T L M : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ normalizer (A : Set G))
-    (hB : x ∈ normalizer (B : Set G)) : x ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [mem_inf, mem_inf, hA y, hB y]
 
 theorem mem_radical_of_central (h : QTNQ T L M) {b : ↥L}
     (hb : ∀ x : ↥L, x⁻¹ * (b * x * b⁻¹) ∈ CFSG.solvableRadical ↥L) :
@@ -141,7 +136,7 @@ theorem inf_normalizer_le_inf_normalizer_sylow (h : QTNQ T L M) {R : Subgroup G}
   rw [← originalCentralizer_inf_eq h hR]
   intro x hx
   obtain ⟨hxL, hxR⟩ := mem_inf.mp hx
-  exact mem_inf.mpr ⟨hxL, mem_normalizer_inf hxR (le_normalizer hxL)⟩
+  exact mem_inf.mpr ⟨hxL, LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxR (le_normalizer hxL)⟩
 
 theorem originalK_le_sylowResidual (h : QTNQ T L M) :
     nqOriginalK T L ≤ (CFSG.perfectResidual ↥(L ⊓ normalizer
@@ -199,13 +194,13 @@ theorem sylowResidual_le_originalK (h : QTNQ T L M) :
     rw [subgroupOf_self, top_sup_eq]
   let eL : L.subgroupOf L ≃* L := subgroupOfEquivOfLe hLL
   have hSQT : CFSG.IsStronglyQuasithin (L.subgroupOf L) := fun r hr hr2 => by
-    rw [CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv eL r]
+    rw [pRank_congr_of_mulEquiv eL r]
     exact NQBlock.isStronglyQuasithin_L_of_qtnq h r hr hr2
   have hLC : CFSG.IsCComponent (⊤ : Subgroup (L.subgroupOf L)) := by
     have h1 := NQBlock.isCComponent_map_mulEquiv eL.symm (NQSetup.isCComponent_top_of_qtnq h)
     rwa [← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr eL.symm.surjective] at h1
   let qO : (L.subgroupOf L ⧸ CFSG.pCore 2 (L.subgroupOf L)) ≃* (L ⧸ CFSG.pCore 2 L) :=
-    QuotientGroup.congr _ _ eL (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 eL)
+    QuotientGroup.congr _ _ eL (pCore_map_iso 2 eL)
   have hq : ¬ CFSG.IsQuasisimple (L.subgroupOf L ⧸ CFSG.pCore 2 (L.subgroupOf L)) :=
     fun hq' => h.not_quasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv qO hq')
   obtain ⟨C', hC'⟩ := NQBlock.exists_quotientCentralizer (L.subgroupOf L)
@@ -256,7 +251,7 @@ theorem le_normalizer_originalK (h : QTNQ T L M) {I : Subgroup G}
   rw [originalK_eq_sylowResidual h, ← perfectCore_eq_map_perfectResidual]
   refine le_trans ?_ (normalizer_le_normalizer_perfectCore _)
   intro x hx
-  exact mem_normalizer_inf (hIL hx) (le_normalizer (hIS hx))
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hIL hx) (le_normalizer (hIS hx))
 
 theorem oTwoUpper_originalK_sup (h : QTNQ T L M) :
     oTwoUpper (nqOriginalK T L ⊔ T) = nqOriginalK T L := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma44
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_sylow_eq_of_normalizer_le_of_isSylowTwoIn {S M : Subgroup G} (hS 
     exact mem_subgroupOf.mp this
   have hnil : Group.IsNilpotent Q := Q.isPGroup.isNilpotent
   obtain ⟨y, hyN, hyS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyN' : (y : G) ∈ normalizer (S : Set G) := by
     rw [mem_normalizer_iff]
     intro s
@@ -45,7 +47,7 @@ theorem exists_sylow_eq_of_normalizer_le_of_isSylowTwoIn {S M : Subgroup G} (hS 
   have hQ' : IsPGroup 2 ↥(S ⊔ zpowers (y : G)) :=
     Q.isPGroup.to_le (sup_le hSQ (zpowers_le.mpr y.2))
   have heq := hS.eq_of_le le_sup_left (sup_le hS.1 (zpowers_le.mpr hyM)) hQ'
-  have hyS' : (y : G) ∈ S ⊔ zpowers (y : G) := mem_sup_right (mem_zpowers (y : G))
+  have hyS' : (y : G) ∈ S ⊔ zpowers (y : G) := Subgroup.mem_sup_right (mem_zpowers (y : G))
   rw [heq] at hyS'
   exact hyS (mem_subgroupOf.mpr hyS')
 

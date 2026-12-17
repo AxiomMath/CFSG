@@ -20,7 +20,7 @@ theorem validOK_facts :
     mulRows 24 (rr 23) (rr 24) = idRows 24 ∧ mulRows 24 (rr 17) (rr 25) = idRows 24 ∧
     (∀ i < 8, mulRows 24 (rr (brayIdx[i]!)) (rr (brayInvIdx[i]!)) = idRows 24) ∧
     isT4 code4 = true := by
-  have h := validOK_true
+  have h := CertificateChecks.KernelCo1M.c73_valid
   simp only [validOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   obtain ⟨⟨⟨⟨⟨hA, hB⟩, hC⟩, hD⟩, hE⟩, hF⟩ := h
   exact ⟨hA, hB, hC, hD, hE, hF⟩
@@ -29,7 +29,7 @@ theorem fixOK_facts :
     (∀ i ∈ [23, 17, 27, 86] ++ brayIdx ++ sIdx ++ zIdx.flatten, isFixedN (Mt i) code4 = true) ∧
     mulRows 24 (rr 27) (rr 27) = idRows 24 ∧ mulRows 24 (rr 86) (rr 86) = idRows 24 ∧
     (∀ i ∈ brayIdx, mulRows 24 (rr i) (rr 27) = mulRows 24 (rr 27) (rr i)) := by
-  have h := fixOK_true
+  have h := CertificateChecks.KernelCo1M.c73_fix
   simp only [fixOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨hA, hB⟩, hC⟩, hD⟩ := h
   exact ⟨hA, hB, hC, hD⟩
@@ -39,7 +39,7 @@ theorem partnerOK_facts :
       mulRows 24 (rr z) (rr (sIdx[k]!)) = mulRows 24 (rr (sIdx[k]!)) (rr z)) ∧
       mulRows 24 (rr (pvIdx[k]!)) (rr (pvIdx[k]! + 1)) = idRows 24 ∧
       rr (sIdx[k]!) = mulRows 24 (mulRows 24 (rr (pvIdx[k]!)) (rr 27)) (rr (pvIdx[k]! + 1)) := by
-  have h := partnerOK_true
+  have h := CertificateChecks.KernelCo1M.c73_partner
   simp only [partnerOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   intro k hk
   obtain ⟨⟨hA, hB⟩, hC⟩ := h k hk
@@ -50,7 +50,7 @@ theorem conjOK_facts :
     mulRows 24 (rr 93) (rr 89) = mulRows 24 (rr 86) (rr 93) ∧
     orderN (mulRows 24 (rr 27) (rr 70)) = 3 ∧ orderN (mulRows 24 (rr 27) (rr 73)) = 3 ∧
     orderN (mulRows 24 (rr 27) (rr 76)) = 5 := by
-  have h := conjOK_true
+  have h := CertificateChecks.KernelCo1M.c73_conj
   simp only [conjOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨hA, hB⟩, hC⟩, hD⟩, hE⟩ := h
   exact ⟨hA, hB, hC, hD, hE⟩
@@ -164,7 +164,7 @@ theorem orders_facts
 theorem fixOK₂_facts : fixCount [Mt 27] = 65536 ∧
     fixCount4 [Mt 27] (transposeRows 24 qRows) (orbitOf 2 98280).pts
       (posTable 24 (orbitOf 2 98280).pts) 98280 = 32535 := by
-  have h := fixOK₂_true
+  have h := CertificateChecks.KernelCo1M.c73_fix2
   simp only [fixOK₂, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 

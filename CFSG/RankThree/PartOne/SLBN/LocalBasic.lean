@@ -36,32 +36,6 @@ theorem commute_of_commutator_le_center {G : Type*} [Group G] {H₁ H₂ : Subgr
   rw [Subgroup.mem_bot]
   exact commutatorElement_eq_one_iff_mul_comm.mpr ((Subgroup.mem_center_iff.mp (hc hc') h).symm)
 
-theorem mem_center_of_forall_commutator_mem_center {G : Type*} [Group G] [Group.IsPerfect G]
-    {x : G} (h : ∀ w : G, ⁅x, w⁆ ∈ Subgroup.center G) : x ∈ Subgroup.center G := by
-  have hperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = (⊤ : Subgroup G) := by
-    have := Group.IsPerfect.commutator_eq_top (G := G)
-    rwa [_root_.commutator_def] at this
-  have hc : ⁅(⊤ : Subgroup G), Subgroup.zpowers x⁆ ≤ Subgroup.center G := by
-    rw [Subgroup.commutator_le]
-    intro g _ k hk
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
-    have hgx : ⁅g, x⁆ ∈ Subgroup.center G := by
-      rw [← commutatorElement_inv]
-      exact Subgroup.inv_mem _ (h g)
-    have hcen : Commute ⁅g, x⁆ x := ((Subgroup.mem_center_iff.mp hgx) x).symm
-    have hz : g * x * g⁻¹ = ⁅g, x⁆ * x := by rw [commutatorElement_def]; group
-    have hm : g * x ^ m * g⁻¹ = ⁅g, x⁆ ^ m * x ^ m := by
-      rw [← conj_zpow, hz, Commute.mul_zpow hcen]
-    have : ⁅g, x ^ m⁆ = ⁅g, x⁆ ^ m := by
-      rw [commutatorElement_def, hm]
-      group
-    rw [this]
-    exact Subgroup.zpow_mem _ hgx m
-  rw [Subgroup.mem_center_iff]
-  intro w
-  exact (commute_of_commutator_le_center hperf hc w (Subgroup.mem_top w) x
-    (Subgroup.mem_zpowers x))
-
 end Perfect
 
 section Comp

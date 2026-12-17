@@ -37,55 +37,17 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.M
 
 variable {C : Type*} [Group C] [Finite C]
-
-omit [Finite C] in
-theorem card_sup_mul_card_inf {A B : Subgroup C} (hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  let μ : A × B →* C :=
-    MonoidHom.noncommCoprod A.subtype B.subtype fun x y => hcomm x x.2 y y.2
-  have hμ : ∀ x : A × B, μ x = (x.1 : C) * x.2 := fun _ => rfl
-  have hrange : μ.range = A ⊔ B := by
-    refine (MonoidHom.noncommCoprod_range A.subtype B.subtype _).trans ?_
-    rw [Subgroup.range_subtype, Subgroup.range_subtype]
-  have hker : Nat.card μ.ker = Nat.card ↥(A ⊓ B) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : C), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : C)⁻¹, B.inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact B.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Subtype.ext (Prod.ext rfl (Subtype.ext h))
-  have h := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at h
-  rwa [mul_comm]
-
-omit [Finite C] in
-theorem eq_one_of_pow_two_pow_of_pow_three_pow {x : C} {k j : ℕ} (h2 : x ^ (2 ^ k) = 1)
-    (h3 : x ^ (3 ^ j) = 1) : x = 1 := by
-  have h := pow_gcd_eq_one.2 ⟨h2, h3⟩
-  have hcop : Nat.Coprime (2 ^ k) (3 ^ j) :=
-    Nat.Coprime.pow k j (by norm_num)
-  rwa [hcop.gcd_eq_one, pow_one] at h
-
-omit [Finite C] in
-theorem card_eq_mul_relIndex {K H : Subgroup C} (hKH : K ≤ H) :
-    Nat.card ↥K * K.relIndex H = Nat.card ↥H := by
-  have hmul := (K.subgroupOf H).card_mul_index
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv] at hmul
-  exact hmul
 
 theorem card_sylow_inf_normal (P : Sylow 3 C) (N : Subgroup C) [N.Normal] :
     Nat.card ↥((P : Subgroup C) ⊓ N) = 3 ^ (Nat.card N).factorization 3 ∧
@@ -118,10 +80,10 @@ theorem exists_sylow_sup_inf {U V : Subgroup C} [U.Normal] [V.Normal]
     intro x hx
     obtain ⟨k, hk⟩ := h2 x ⟨hx.1.2, hx.2.2⟩
     obtain ⟨j, hj⟩ := P.isPGroup ⟨x, hx.1.1⟩
-    exact (Subgroup.mem_bot.mpr (eq_one_of_pow_two_pow_of_pow_three_pow hk
+    exact (Subgroup.mem_bot.mpr (Quasithin.He9.WrH.eq_one_of_pow_two_three hk
       (by simpa using congrArg Subtype.val hj)))
   have hcardAB : Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-    have := card_sup_mul_card_inf hAB
+    have := card_sup_mul_card_inf_of_comm hAB
     rwa [hAB1, Subgroup.card_bot, mul_one] at this
   obtain ⟨hAc, hAi⟩ := card_sylow_inf_normal P U
   obtain ⟨hBc, hBi⟩ := card_sylow_inf_normal P' V
@@ -132,9 +94,9 @@ theorem exists_sylow_sup_inf {U V : Subgroup C} [U.Normal] [V.Normal]
     exact Subgroup.mul_mem_sup hu hv
   have hdvd1 : Nat.card ↥(P : Subgroup C) ∣ Nat.card ↥(U ⊔ V) := Subgroup.card_dvd_of_le hPle
   have hUV : Nat.card ↥(U ⊔ V) ∣ Nat.card ↥U * Nat.card ↥V :=
-    Dvd.intro _ (card_sup_mul_card_inf hcomm)
-  have hU' := card_eq_mul_relIndex (inf_le_right : (P : Subgroup C) ⊓ U ≤ U)
-  have hV' := card_eq_mul_relIndex (inf_le_right : (P' : Subgroup C) ⊓ V ≤ V)
+    Dvd.intro _ (card_sup_mul_card_inf_of_comm hcomm)
+  have hU' := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_right : (P : Subgroup C) ⊓ U ≤ U)
+  have hV' := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_right : (P' : Subgroup C) ⊓ V ≤ V)
   have hPcard : Nat.card ↥(P : Subgroup C) = 3 ^ (Nat.card C).factorization 3 :=
     P.card_eq_multiplicity
   have hcop : Nat.Coprime (Nat.card ↥(P : Subgroup C))

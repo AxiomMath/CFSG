@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.TwistNativeType
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +55,7 @@ theorem coordL_cl_yprod (c : ℕ) :
   have hpol := nativeSetting.polar_cl_eq_zero_iff (yH_mem_QG (((i : ℕ) + 4) % 8))
     (yprodH_mem_QG (c % 256))
   rw [coe_comm_iff, centEmb_yH, centEmb_yprodH] at hpol
-  rcases zmod_two_cases (QuadraticMap.polar nativeSetting.q
+  rcases zmod2_cases (QuadraticMap.polar nativeSetting.q
     (nativeSetting.cl (yH (((i : ℕ) + 4) % 8) : NativeSporadic.Co1))
     (nativeSetting.cl (yprodH (c % 256) : NativeSporadic.Co1))) with h0 | h1
   · rw [h0]
@@ -89,7 +90,7 @@ theorem q₀_coordL (v : nativeSetting.Qt) : q₀ (coordL v) = nativeSetting.q v
     rw [sq, ← centEmb_yprodH, ← map_mul, ← Subgroup.coe_mul, ← map_one centEmb,
       centEmb_injective.eq_iff, ← Subgroup.coe_one, Subtype.coe_inj]
   rw [hsq, yprodG_sq_eq_one_iff hc] at hq
-  rcases zmod_two_cases (nativeSetting.q (nativeSetting.cl (yprodH c : NativeSporadic.Co1)))
+  rcases zmod2_cases (nativeSetting.q (nativeSetting.cl (yprodH c : NativeSporadic.Co1)))
     with h0 | h1
   · rw [h0, ind_eq_zero_iff]
     exact hq.1 h0
@@ -148,5 +149,31 @@ theorem phi_bv_of_conj (h : centralizer ({aNC} : Set NativeSporadic.Co1)) (m : L
   · rw [h1, Subgroup.coe_mul]
     exact (congrArg coordIso (nativeSetting.cl_mul_z (yprodH_mem_QG _))).trans
       (coordIso_cl_yprod _)
+
+end CFSG.Sporadic.Co1Patterson.TwistNative
+
+end
+
+namespace CFSG.Sporadic.Co1Patterson.TwistNative
+open Subgroup
+open CFSG.Sporadic.Co1Block
+open CFSG.Sporadic.Co1Schreier
+open CFSG.Blueprint (NativeSporadic.Co1)
+
+public theorem rep_z_row : MRep iotaARows (centEmb typeSystemC.z) := by
+  rw [show centEmb typeSystemC.z = aG from centEmb_zM]
+  exact rep_iotaA
+
+end CFSG.Sporadic.Co1Patterson.TwistNative
+
+namespace CFSG.Sporadic.Co1Patterson.TwistNative
+open Subgroup
+open CFSG.Sporadic.Co1Block
+open CFSG.Sporadic.Co1Schreier
+open CFSG.Blueprint (NativeSporadic.Co1)
+
+public theorem rep_wz_row : MRep (Native.mul (yRow 0) iotaARows) (centEmb (yH 0 * typeSystemC.z)) := by
+  rw [map_mul]
+  exact rep_w_row.mul rep_z_row
 
 end CFSG.Sporadic.Co1Patterson.TwistNative

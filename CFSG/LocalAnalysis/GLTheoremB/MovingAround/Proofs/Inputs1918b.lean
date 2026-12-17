@@ -76,7 +76,6 @@ public import CFSG.RankThree.Lattice.SteinbergBIE6EvenBruhat
 public import CFSG.RankThree.Lattice.SteinbergBIE6Qplus
 public import CFSG.RankThree.PartOne.KE.E8NineData
 public import CFSG.RankThree.PartOne.KE.NativeCyclicMain
-public import CFSG.RankThree.PartOne.KS.HeSevenCheck
 public import CFSG.RankThree.PartOne.KS.Plane
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalLemmas
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalRelative
@@ -88,6 +87,10 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
 public import Certificates.Data.HSFiveCheck
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -292,7 +295,7 @@ theorem InnerStepAt.of_mulEquiv {S S' : Type} [Group S] [Group S'] {p : ℕ} (e 
   have hC : (innerAut S ⊓ Subgroup.centralizer ({x} : Set (MulAut S))).map φ.toMonoidHom =
       innerAut S' ⊓ Subgroup.centralizer ({φ x} : Set (MulAut S')) := by
     rw [Subgroup.map_inf _ _ _ φ.injective, hinn,
-      CFSG.RankThree.PartOne.map_centralizer_singleton_mulEquiv]
+      map_centralizer_singleton_eq]
   have ht' : φ t ∈ pCoreOf 2 (innerAut S' ⊓ Subgroup.centralizer ({φ x} : Set (MulAut S'))) := by
     rw [← hC, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 φ]
     exact Subgroup.mem_map_of_mem _ ht
@@ -333,17 +336,6 @@ theorem innerStepAt_primeFormP {ℓ f n p : ℕ} {K : Type} [Field K] (h : Unita
   rw [h2, Subgroup.card_bot] at hdvd
   norm_num at hdvd
 
-theorem mem_of_prime_dvd_prod {p : ℕ} (hp : p.Prime) :
-    ∀ l : List ℕ, (∀ q ∈ l, q.Prime) → p ∣ l.prod → p ∈ l
-  | [], _, h => absurd (Nat.dvd_one.1 h) hp.one_lt.ne'
-  | q :: l, hl, h => by
-    rw [List.prod_cons] at h
-    rcases (Nat.Prime.dvd_mul hp).1 h with h1 | h1
-    · rw [(Nat.prime_dvd_prime_iff_eq hp (hl q List.mem_cons_self)).1 h1]
-      exact List.mem_cons_self
-    · exact List.mem_cons_of_mem _
-        (mem_of_prime_dvd_prod hp l (fun r hr => hl r (List.mem_cons_of_mem _ hr)) h1)
-
 theorem prime_dvd_three_pow_orderOf_sub_one {p : ℕ} (hp : p.Prime) :
     p ∣ 3 ^ orderOf ((3 : ℕ) : ZMod p) - 1 := by
   have : Fact p.Prime := ⟨hp⟩
@@ -372,7 +364,7 @@ theorem prime_cases_of_dvd {p e : ℕ} (hp : p.Prime) (hdvd : p ∣ 3 ^ e - 1) :
 
 theorem innerStepAt_of_rankLE1 {S : Type} [Group S] [Finite S] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hZ : Subgroup.center S = ⊥) (h : RankLE1 p S) : InnerStepAt p S := by
-  have hinj := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   refine innerStepAt_of_plane hp hp2 fun E hEI hE hEc a ha ha1 _ => ?_
   set E' : Subgroup S := E.comap (MulAut.conj : S →* MulAut S) with hE'
   have hmap : E'.map (MulAut.conj : S →* MulAut S) = E := by
@@ -450,10 +442,6 @@ section Exc
 
 open CFSG.Blueprint.Chevalley CFSG.RankThree.PartOne CFSG.RankThree.Chevalley
 open CFSG.LieType.SeitzGeneration (Cat exists_catEquiv_adjointGroup)
-
-theorem p_eq_three_of_card {q : TauCeti.PrimePower} (hq : q.card = 3) : q.p = 3 := by
-  rw [TauCeti.PrimePower.card_def] at hq
-  exact ((Nat.Prime.pow_eq_iff Nat.prime_three).1 hq).1
 
 theorem innerStepAt_cat_E6
     {S : Type} [Group S] [Finite S] (hZ : Subgroup.center S = ⊥)

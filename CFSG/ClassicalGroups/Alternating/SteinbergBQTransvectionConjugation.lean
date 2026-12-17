@@ -37,3 +37,10 @@ theorem symplecticTransvection_smul (hB : B.IsAlt) (μ : K) (a : V) (c : K) :
 end SteinbergBQ
 
 end CFSG.ClassicalGroups.Alternating
+
+end
+
+namespace CFSG.ClassicalGroups.Alternating
+variable {K : Type*} [Field K]
+
+end CFSG.ClassicalGroups.Alternating

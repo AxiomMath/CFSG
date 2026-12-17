@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.QuaternionEmbedding
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -24,8 +26,8 @@ open scoped Classical
       ; Multiplicative.ofAdd (x.1 + x.2.1 + if x.2.2 = 0 then 0 else (h : ZMod (2 * h)))) =
       Multiplicative.ofAdd (a + b + if e = 0 then 0 else (h : ZMod (2 * h))) *
         Multiplicative.ofAdd (c + d + if f = 0 then 0 else (h : ZMod (2 * h)))
-    rcases swap_exponent_cases e with rfl | rfl <;>
-      rcases swap_exponent_cases f with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl <;>
+      rcases zmod2_cases f with rfl | rfl
     · rw [element_base_mul]
       apply Multiplicative.toAdd.injective
       change a + c + (b + d) + 0 = (a + b + 0) + (c + d + 0)
@@ -58,7 +60,7 @@ theorem quaternionQuotientProjection_ker (h : ℕ) :
     element (2 * h) a b e ∈ quaternionSubgroup h
   constructor
   · intro hg
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · change Multiplicative.ofAdd (a + b + 0) = 1 at hg
       have hs : a + b + 0 = 0 := congrArg Multiplicative.toAdd hg
       have hb : b = -a := by linear_combination hs

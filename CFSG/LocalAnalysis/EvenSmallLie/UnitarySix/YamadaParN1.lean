@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParMain
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParQuot
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndConj
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,36 +15,6 @@ open Subgroup Matrix
 open scoped commutatorElement
 
 @[expose] def nOne {G : Type*} [Group G] (D₁ K₁ D₂ : Subgroup G) : Subgroup G := D₁ ⊔ K₁ ⊔ D₂
-
-theorem conj_mem_sup_of_normalizer {G : Type*} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ normalizer (H : Set G)) (hK : g ∈ normalizer (K : Set G)) {x : G} (hx : x ∈ H ⊔ K) :
-    g * x * g⁻¹ ∈ H ⊔ K := by
-  rw [Subgroup.sup_eq_closure] at hx ⊢
-  refine Subgroup.closure_induction (p := fun x _ => g * x * g⁻¹ ∈ closure ((H : Set G) ∪ K))
-    ?_ ?_ ?_ ?_ hx
-  · rintro y (hy | hy)
-    · exact Subgroup.subset_closure (Or.inl ((mem_normalizer_iff.mp hH y).mp hy))
-    · exact Subgroup.subset_closure (Or.inr ((mem_normalizer_iff.mp hK y).mp hy))
-  · simp
-  · intro a b _ _ ha hb
-    have := mul_mem ha hb
-    simpa [mul_assoc] using this
-  · intro a _ ha
-    have := inv_mem ha
-    simpa [mul_assoc] using this
-
-theorem mem_normalizer_sup' {G : Type*} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ normalizer (H : Set G)) (hK : g ∈ normalizer (K : Set G)) :
-    g ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => conj_mem_sup_of_normalizer hH hK hx, fun hx => ?_⟩
-  have := conj_mem_sup_of_normalizer (inv_mem hH) (inv_mem hK) hx
-  simpa [mul_assoc] using this
-
-theorem card_subgroupOf_of_le {G : Type*} [Group G] {H K : Subgroup G} (hle : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
 
 section Hyp
 
@@ -91,22 +64,6 @@ structure Y13Hyp (t : G) (D₁ V₁ A₁ K₁ D₂ : Subgroup G) (θ : K₁ ≃*
 
 end Hyp
 
-theorem mem_normalizer_of_conj_eq {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : ∀ x ∈ H, g * x * g⁻¹ = x) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx; rwa [hg x hx]
-  · intro hx
-    have h3 := hg (g * x * g⁻¹) hx
-    have h2 : g * x * g⁻¹ = x := by
-      have : g * (g * x * g⁻¹) = g * x := by
-        calc g * (g * x * g⁻¹) = (g * (g * x * g⁻¹) * g⁻¹) * g := by group
-          _ = (g * x * g⁻¹) * g := by rw [h3]
-          _ = g * x := by group
-      exact mul_left_cancel this
-    rwa [h2] at hx
-
 section Derived
 
 variable {G : Type} [Group G] {t : G} {D₁ V₁ A₁ K₁ D₂ : Subgroup G} {θ : K₁ ≃* SU42b}
@@ -129,16 +86,16 @@ theorem Y13Hyp.nOne_le_normalizer : nOne D₁ K₁ D₂ ≤ normalizer (D₁ : S
 theorem Y13Hyp.nOne_le_normalizer_V₁ : nOne D₁ K₁ D₂ ≤ normalizer (V₁ : Set G) := by
   refine sup_le (sup_le ?_ ?_) ?_
   · intro x hx
-    exact mem_normalizer_of_conj_eq fun v hv => by
+    exact mem_normalizer_of_forall_conj_eq fun v hv => by
       rw [← h.sec.central v hv x hx, mul_inv_cancel_right]
   · intro k hk
-    exact mem_normalizer_of_conj_eq fun v hv => h.K₁_cent k hk v hv
+    exact mem_normalizer_of_forall_conj_eq fun v hv => h.K₁_cent k hk v hv
   · intro d hd
-    exact mem_normalizer_of_conj_eq fun v hv => by
+    exact mem_normalizer_of_forall_conj_eq fun v hv => by
       rw [h.D₂_comm d hd v (h.V₁_le_D₂ hv), mul_inv_cancel_right]
 
 theorem Y13Hyp.t_mem_normalizer : t ∈ normalizer ((nOne D₁ K₁ D₂ : Subgroup G) : Set G) :=
-  mem_normalizer_sup' (mem_normalizer_sup' h.t_D₁ (mem_normalizer_of_conj_eq fun k hk => by
+  mem_normalizer_sup' (mem_normalizer_sup' h.t_D₁ (mem_normalizer_of_forall_conj_eq fun k hk => by
     rw [h.K₁_t k hk, mul_inv_cancel_right])) h.t_D₂
 
 end Derived
@@ -302,7 +259,7 @@ theorem Y13Hyp.mkG_eq_iff (n n' : nOne D₁ K₁ D₂) :
 omit [(D₁.subgroupOf (nOne D₁ K₁ D₂)).Normal] in
 theorem Y13Hyp.card_W : Nat.card (secW D₁ V₁) = 2 ^ 16 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (V₁.subgroupOf D₁)
-  rw [card_subgroupOf_of_le h.sec.le, h.card_D₁, h.card_V₁] at h1
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq h.sec.le, h.card_D₁, h.card_V₁] at h1
   change Nat.card (↥D₁ ⧸ V₁.subgroupOf D₁) = 2 ^ 16
   omega
 
@@ -505,7 +462,7 @@ theorem Y13Hyp.r3_D_card [Finite G] : Nat.card (DG h) ≤ 2 ^ 8 := by
     simp
   have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (dmap h).ker
   have hk : Nat.card (D₁.subgroupOf D₂) = Nat.card (D₁ ⊓ D₂ : Subgroup G) := by
-    have := card_subgroupOf_of_le (G := G) (H := D₁ ⊓ D₂) (K := D₂) inf_le_right
+    have := GH74.GLS.TwoThin.card_subgroupOf_eq (G := G) (A := D₁ ⊓ D₂) (T := D₂) inf_le_right
     rwa [Subgroup.inf_subgroupOf_right] at this
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange (dmap h)).toEquiv, hker, h.card_D₂,
     hk] at hcard
@@ -782,7 +739,7 @@ theorem Y13Hyp.unitary_back (X : Subgroup (↥(nOne D₁ K₁ D₂) ⧸ D₁.sub
         change mkG D₁ K₁ D₂ ⟨m, _⟩ = 1
         rw [← map_one (mkG D₁ K₁ D₂), Y13Hyp.mkG_eq_iff]
         simpa using hm
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    exact Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective φ hsurj)).symm h4
 

@@ -28,7 +28,7 @@ theorem nt_le_of_sylow {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t
   have hSH : S ≤ H := le_inf hSC hSD
   have hRC : Rt M (LB M Q B) t ≤ C := fun r hr =>
     Subgroup.mem_inf.mpr ⟨hH.ctx.Rt_le_CommQ t hr, hH.ctx.Rt_le_H0 t hr⟩
-  have hNC : N ≤ C := (orthE1_Nt_le_Rt M (LB M Q B) t).trans hRC
+  have hNC : N ≤ C := (SubCfg.Nt_le_Rt M (LB M Q B) t).trans hRC
   have hND : N ≤ D := by
     rw [hDdef]
     unfold E1Dpre
@@ -53,12 +53,12 @@ theorem nt_le_of_sylow {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t
     rw [Subgroup.mem_subgroupOf] at ha ⊢
     simpa using hNorm (g : G) g.2 (a : G) ha⟩
   have hNpg : IsPGroup 2 (N.subgroupOf H) :=
-    (caseASylow_Nt_isPGroup M (LB M Q B) t).comap_subtype
+    (orth_Nt_isPGroup M (LB M Q B) t).comap_subtype
   have hSpg : IsPGroup 2 S := by
     obtain ⟨hn, hq⟩ := hS2
     have := hn
     obtain ⟨a, ha⟩ := (IsPGroup.iff_card).mp hq
-    obtain ⟨b, hb⟩ := (IsPGroup.iff_card).mp (isPGroup_Q' hH.ctx.hyp)
+    obtain ⟨b, hb⟩ := (IsPGroup.iff_card).mp (Stroth80.isPGroup_Q hH.ctx.hyp)
     refine IsPGroup.of_card (n := a + b) ?_
     rw [← orthE1_card_quot_mul hQS, ha, hb, pow_add]
   have hSpg' : IsPGroup 2 (S.subgroupOf H) := hSpg.comap_subtype

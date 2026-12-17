@@ -10,17 +10,17 @@ namespace CertificateChecks.Batch17006
 
 open CFSG CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Quasithin.H13.U3 Matrix
 
-private theorem kWords_fix_0 : ∀ b ∈ [1, 18], ∀ k ∈ kWords b, wordApply k 15 = 15 ∧ wordApply k b = b := by
+public theorem kWords_fix_0 : ∀ b ∈ [1, 18], ∀ k ∈ kWords b, wordApply k 15 = 15 ∧ wordApply k b = b := by
   decide +kernel
 
-private theorem kWords_fixed_only_1 : ∀ b ∈ [1, 18], ∀ c < 64, (kWords b).all (fun k => wordApply k c == c) →
+public theorem kWords_fixed_only_1 : ∀ b ∈ [1, 18], ∀ c < 64, (kWords b).all (fun k => wordApply k c == c) →
     c = 0 ∨ c = 15 ∨ c = b ∨ c = 15 ^^^ b := by
   decide +kernel
 
-private theorem deriveSteps_ok_2 : deriveCheck [1, 2, 4, 8, 16, 32] deriveSteps = true := by
+public theorem deriveSteps_ok_2 : deriveCheck [1, 2, 4, 8, 16, 32] deriveSteps = true := by
   decide +kernel
 
-private theorem deriveSteps_cover_3 : ∀ c < 64, c = 0 ∨ c ∈ [1, 2, 4, 8, 16, 32] ∨
+public theorem deriveSteps_cover_3 : ∀ c < 64, c = 0 ∨ c ∈ [1, 2, 4, 8, 16, 32] ∨
     c ∈ deriveSteps.map Prod.fst := by
   decide +kernel
 

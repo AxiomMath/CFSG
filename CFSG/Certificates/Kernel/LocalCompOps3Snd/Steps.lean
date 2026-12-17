@@ -65,8 +65,8 @@ theorem stepOK_of_pair {c : Lay} {Vk P : ℕ → ℕ} {n a b : ℕ} (h : stepOK 
       Vk n = c.mul (Vk (Nat.land (P n) 1048575)) (Vk (Nat.shiftRight (P n) 20)) := by
     unfold stepOK at h
     simp only [SecS.strictB_eq] at h
-    obtain ⟨ha', h⟩ := SecS.andT h
-    obtain ⟨hb', h⟩ := SecS.andT h
+    obtain ⟨ha', h⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨hb', h⟩ := KS.Mat3.andB_true3 h
     exact ⟨Nat.blt_eq.mp ha', Nat.blt_eq.mp hb', Nat.eq_of_beq_eq_true h⟩
   rw [hP] at h1 h2 h3
   rw [(land_add_shift (b := b) ha).1] at h1 h3
@@ -78,8 +78,8 @@ theorem stepOK_spec {c : Lay} {Vk P : ℕ → ℕ} {n : ℕ} (h : stepOK c Vk P 
       Vk n = c.mul (Vk (Nat.land (P n) 1048575)) (Vk (Nat.shiftRight (P n) 20)) := by
   unfold stepOK at h
   simp only [SecS.strictB_eq] at h
-  obtain ⟨ha, h⟩ := SecS.andT h
-  obtain ⟨hb, h⟩ := SecS.andT h
+  obtain ⟨ha, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hb, h⟩ := KS.Mat3.andB_true3 h
   exact ⟨Nat.blt_eq.mp ha, Nat.blt_eq.mp hb, Nat.eq_of_beq_eq_true h⟩
 
 theorem expoK_spec {c : Lay} {Vk P : ℕ → ℕ} {N : ℕ} (hV : Vals c Vk P N) (a : ℕ) :

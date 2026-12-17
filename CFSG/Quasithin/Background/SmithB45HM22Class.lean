@@ -32,6 +32,7 @@ theorem hatM22Act_liftW (r : List ℤ) (q : ℕ) :
         hatM22Act (wordΓ (cosetW.getD q [])) := by
   rw [liftW, wordΓ_append, wordΓ_append, wordΓ_invW, map_mul, map_mul, map_inv]
 
+set_option maxHeartbeats 1000000 in
 theorem exists_conj_liftW
     {h : ↥hatH} {c r : Equiv.Perm (Fin 22)} (hc : c ∈ NativeSporadic.M22)
     (hσ : hatM22Act (h : ↥hatM22Γ₀) = c * r * c⁻¹) {wr : List ℤ} (hwr : IsLetters wr)

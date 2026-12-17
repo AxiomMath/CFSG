@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.F4InnerComp
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResOutF4
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Image
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.CompSLOB
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -37,9 +38,9 @@ theorem lieSEightNoAt_F4 (hLO : LieOrderBridge) :
   have hnab : ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hY
   have hZ : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ :=
-    lieSEightD4_center_eq_bot inferInstance hnab
+    sd_center_eq_bot_of_simple inferInstance hnab
   have hqS : CFSG.Open.IsQuasisimple (Y ⧸ Subgroup.center Y) :=
-    lieSEightD4_isQuasisimple inferInstance hnab
+    HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple inferInstance hnab
   let eS : (Y ⧸ Subgroup.center Y) ⧸ Subgroup.center (Y ⧸ Subgroup.center Y) ≃*
       (TauCeti.CFSGIndex.lie ⟨.F4 q, hv⟩).Group :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e
@@ -62,7 +63,7 @@ theorem lieSEightNoAt_F4 (hLO : LieOrderBridge) :
   subst hα'
   set s : Y ⧸ Subgroup.center Y := θ.symm g with hs
   have hs3 : s ^ 3 = 1 := by
-    apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_pow, hα3, map_one]
   have hs1 : s ≠ 1 := fun h => hα1 (by rw [h, map_one])
   have hsT : IsSimpleGroup ↥(⊤ : Subgroup (Y ⧸ Subgroup.center Y)) :=
@@ -73,7 +74,7 @@ theorem lieSEightNoAt_F4 (hLO : LieOrderBridge) :
       have := congrArg (Subgroup.topEquiv (G := Y ⧸ Subgroup.center Y)) h
       simpa using this)⟩
   have hqT : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup (Y ⧸ Subgroup.center Y)) :=
-    lieSEightD4_isQuasisimple hsT hnabT
+    HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hsT hnabT
   have hLieT : IsLieQuot ↥(⊤ : Subgroup (Y ⧸ Subgroup.center Y)) IsF4EightIndex := by
     obtain ⟨d', hd', ⟨e''⟩⟩ := hLieS
     exact ⟨d', hd', ⟨(QuotientGroup.congr _ _ Subgroup.topEquiv
@@ -92,7 +93,7 @@ theorem lieSEightNoAt_F4 (hLO : LieOrderBridge) :
     (Subgroup.mem_normalizer_iff.2 fun h => by simp) hs3 hnc ⟨s, Subgroup.mem_top s, by simp⟩
   have hJ' : GLAPComponent 3
       (⊤ ⊓ Subgroup.centralizer ({s} : Set (Y ⧸ Subgroup.center Y))) J := by
-    rw [top_inf_eq, ← CFSG.HardMathSupport.Dickson.Bal207.OrthFix.fixSubgroup_conj_eq_centralizer]
+    rw [top_inf_eq, ← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact hJ
   obtain ⟨hJq, d', hd', ⟨eJ⟩⟩ := hcl.1 J hJ'
   have hc1 := hLO d' _ ⟨eJ⟩

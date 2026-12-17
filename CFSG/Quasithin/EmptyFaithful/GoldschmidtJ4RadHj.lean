@@ -1,19 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import Certificates.Kernel.J4Count.StarsBase2
 
 public section
 
 namespace CFSG.Quasithin.J4Rad
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs
-
-theorem not_isSolvable_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ¬ Group.IsSolvable G := by
-  intro hs
-  have hc : ∀ a b : G, a * b = b * a := IsSimpleGroup.comm_iff_isSolvable.mpr hs
-  let _ : CommGroup G := { (inferInstance : Group G) with mul_comm := hc }
-  exact h IsSimpleGroup.prime_card
 
 theorem le_of_solvable_normal_of_simple_quotient {Γ : Type*} [Group Γ] {H E R : Subgroup Γ}
     [hEn : (E.subgroupOf H).Normal] [hsimple : IsSimpleGroup (↥H ⧸ E.subgroupOf H)]
@@ -57,7 +52,7 @@ theorem le_Eg_of_solvable_normal {R : Subgroup J} (hRH : R ≤ Hj)
     (hN : Hj ≤ Subgroup.normalizer (R : Set J)) (hs : Group.IsSolvable ↥R) : R ≤ Eg uJ 11 := by
   have := isSimpleGroup_Hj_quotient
   refine le_of_solvable_normal_of_simple_quotient (E := Eg uJ 11) ?_ hRH hN hs
-  rw [card_Hj_quotient]
+  rw [CertificateChecks.KernelJ4Count.Stars.card_Hj_quotient]
   norm_num
 
 theorem rad_Hj {R : Subgroup J} (hRH : R ≤ Hj) (hN : Hj ≤ Subgroup.normalizer (R : Set J))

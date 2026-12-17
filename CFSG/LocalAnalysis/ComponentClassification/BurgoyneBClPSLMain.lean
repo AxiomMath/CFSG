@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBClGraph
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBClField
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 

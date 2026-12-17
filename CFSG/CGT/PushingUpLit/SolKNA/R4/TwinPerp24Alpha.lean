@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23Odd
 public import CFSG.ClassicalInvolution.Asc77.AscT7AFrame
 public import CFSG.ClassicalInvolution.Asc77.WP3L54Prelim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -43,7 +45,7 @@ theorem le_normalizer_alphaOf {A : Subgroup Y} (hA2 : IsPGroup 2 A) {a : Y} (ha 
   refine Subgroup.mul_mem _ ?_ ?_
   · exact (alphaOf A).le_normalizer (commutator_le_alphaOf ha ha1 hp)
   · refine mem_normalizer_alphaOf ?_
-    refine Lemma54Proof.mem_normalizer_of_forall_commute fun x hx => ?_
+    refine normalizer_of_commute fun x hx => ?_
     exact (Subgroup.mem_centralizer_iff.mp hq.2 x hx).symm
 
 theorem le_normalizer_of_alphaOf_eq_bot {A : Subgroup Y} {a : Y} (ha : a ∈ A) (ha1 : a ≠ 1)
@@ -56,7 +58,7 @@ theorem le_normalizer_of_alphaOf_eq_bot {A : Subgroup Y} {a : Y} (ha : a ∈ A) 
   intro c hc
   obtain ⟨o, ho, n, -, hn, rfl⟩ := hfac c hc
   refine Subgroup.mul_mem _ ?_ hn
-  refine Lemma54Proof.mem_normalizer_of_forall_commute fun x hx => ?_
+  refine normalizer_of_commute fun x hx => ?_
   exact Perp23.commute_of_alpha hα ha ha1 ho hx
 
 end Alpha
@@ -95,26 +97,6 @@ theorem closure_pair_comm {a b : Y} (ha : a * a = 1) (hab : a * b = b * a) {x y 
   | mul y z _ _ h1 h2 => rw [← mul_assoc, h1, mul_assoc, h2, mul_assoc]
   | inv y _ h => exact Commute.inv_right h
 
-theorem closure_pair_sq {a b : Y} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    ∀ x ∈ Subgroup.closure ({a, b} : Set Y), x * x = 1 := by
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact ha
-    · rw [Set.mem_singleton_iff.mp hx]
-      exact hb
-  | one => simp
-  | mul x y hx hy h1 h2 =>
-    have hc := closure_pair_comm ha hab hy hx
-    calc x * y * (x * y) = x * (y * x) * y := by group
-      _ = x * (x * y) * y := by rw [hc]
-      _ = (x * x) * (y * y) := by group
-      _ = 1 := by rw [h1, h2, one_mul]
-  | inv x _ h =>
-    rw [inv_mul_eq_iff_eq_mul, mul_one]
-    exact (eq_inv_of_mul_eq_one_left h).symm
-
 theorem closure_pair_mul {a b : Y} (ha : a * a = 1) :
     Subgroup.closure ({a, a * b} : Set Y) = Subgroup.closure ({a, b} : Set Y) := by
   apply le_antisymm
@@ -132,12 +114,6 @@ theorem closure_pair_mul {a b : Y} (ha : a * a = 1) :
         Subgroup.mul_mem _ (Subgroup.subset_closure (Set.mem_insert _ _))
           (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
       rwa [← mul_assoc, ha, one_mul] at h1
-
-theorem isPGroup_two_of_sq {E : Subgroup Y} (h : ∀ x ∈ E, x * x = 1) : IsPGroup 2 E := by
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  have := h x x.2
-  simpa [pow_two] using this
 
 end Pair
 

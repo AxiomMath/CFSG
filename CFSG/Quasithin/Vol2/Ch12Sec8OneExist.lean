@@ -221,3 +221,15 @@ theorem exists_v2_of_hyp1281One (h1222 : Stmt12_2_2) {T L V V₁ : Subgroup G} {
       ∃ g ∈ p128 T L V, g ∉ Subgroup.normalizer (V₁ : Set G)
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.L32NSym
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+public theorem card_of_natural {X W : Subgroup G} [IsMulCommutative ↥W]
+    (hnat : BinaryNaturalSL (V := ↥W) (autOn X W) ⊤ ⊥ 3 1) : Nat.card W = 8 :=
+  (card_and_sq_of_binaryNaturalSL hnat).1
+
+end CFSG.Quasithin.H13.L32NSym

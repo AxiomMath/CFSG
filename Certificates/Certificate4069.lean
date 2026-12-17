@@ -7,7 +7,6 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Outer
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M12CheckInputs
 import Certificates.Kernel.LocalQT.Syl.C4069
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -15,6 +14,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.SectionRank.SQT
+public import CFSG.Foundations.Catalog
 
 public section
 

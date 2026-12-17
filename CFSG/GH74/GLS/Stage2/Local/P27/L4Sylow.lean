@@ -11,65 +11,10 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_sylow_of_isSylowOf_top {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) :
-    ∃ Q : Sylow 2 G, (Q : Subgroup G) = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff] at hS
-  obtain ⟨-, hP, hdvd⟩ := hS
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hP.toSylow hdvd, IsPGroup.toSylow_coe hP hdvd⟩
-
 theorem isCentralInvolution_of_mem_center_sylow {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) {v : G}
     (hv2 : orderOf v = 2) (hvS : v ∈ S) (hvc : ∀ s ∈ S, s * v = v * s) : IsCentralInvolution v := by
-  obtain ⟨Q, hQ⟩ := exists_sylow_of_isSylowOf_top hS
+  obtain ⟨Q, hQ⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   exact ⟨hv2, Q, hQ ▸ hvS, fun s hs => hvc s (hQ ▸ hs)⟩
-
-omit [Finite G] in
-theorem mem_of_isSylowOf_of_central {X T : Subgroup G} (hT : IsSylowOf 2 T X) {u : G} (huX : u ∈ X)
-    (hu2 : orderOf u = 2) (huc : ∀ x ∈ X, x * u = u * x) : u ∈ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, rfl⟩ := hT
-  set N : Subgroup ↥X := (zpowers u).subgroupOf X with hN
-  have hNn : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    have hn' : (n : G) ∈ zpowers u := hn
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hn'
-    have hgn : (g : G) * (n : G) = (n : G) * (g : G) := by
-      rw [← hk]
-      exact (Commute.zpow_right (huc (g : G) g.2 : Commute (g : G) u) k).eq
-    show ((g * n * g⁻¹ : ↥X) : G) ∈ zpowers u
-    have : ((g * n * g⁻¹ : ↥X) : G) = (n : G) := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      calc (g : G) * (n : G) * (g : G)⁻¹ = (n : G) * (g : G) * (g : G)⁻¹ := by rw [hgn]
-        _ = (n : G) := by group
-    rw [this]
-    exact hn'
-  have hNp : IsPGroup 2 ↥N := by
-    rw [IsPGroup.iff_orderOf]
-    intro g
-    have hg : (g : G) ∈ zpowers u := g.2
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hg
-    have hsq : (g : ↥X) ^ 2 = 1 := by
-      apply Subtype.ext
-      simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-      rw [pow_two]
-      have h1 : ((g : ↥X) : G) = u ^ k := hk.symm
-      rw [h1, ← zpow_add, ← two_mul, zpow_mul]
-      have : u ^ (2 : ℤ) = 1 := by
-        have := pow_orderOf_eq_one u
-        rw [hu2] at this
-        exact_mod_cast this
-      rw [this, one_zpow]
-    have hdvd : orderOf (g : ↥N) ∣ 2 := by
-      apply orderOf_dvd_of_pow_eq_one
-      apply Subtype.ext
-      simpa using hsq
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · exact ⟨0, by simpa using h⟩
-    · exact ⟨1, by simpa using h⟩
-  have hNle := IsPGroup.le_sylow_of_normal hNp Q
-  have hu' : (⟨u, huX⟩ : ↥X) ∈ N := Subgroup.mem_zpowers u
-  exact ⟨⟨u, huX⟩, hNle hu', rfl⟩
 
 theorem isSylowOf_inf_centralizer_of_index_two {S : Subgroup G} {u : G}
     (hS : IsSylowOf 2 S ⊤) (hu2 : orderOf u = 2)
@@ -81,7 +26,7 @@ theorem isSylowOf_inf_centralizer_of_index_two {S : Subgroup G} {u : G}
   have huX : u ∈ X := mem_centralizer_iff.2 (fun h hh => by rw [Set.mem_singleton_iff.1 hh])
   have huc : ∀ x ∈ X, x * u = u * x := fun x hx => (mem_centralizer_iff.1 hx u rfl).symm
   obtain ⟨T₀, hT₀⟩ := exists_isSylowOf 2 X
-  have huT₀ : u ∈ T₀ := mem_of_isSylowOf_of_central hT₀ huX hu2 huc
+  have huT₀ : u ∈ T₀ := Generic.BProg.B2.SD.TwoA7Term.mem_of_isSylowOf_of_central hT₀ huX hu2 huc
   obtain ⟨c, -, hc⟩ := CFSG.ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hS
     (le_top : T₀ ≤ ⊤) hT₀.isPGroup
   set v := c * u * c⁻¹ with hv
@@ -142,45 +87,5 @@ theorem isSylowOf_inf_centralizer_of_index_two {S : Subgroup G} {u : G}
     exact Subgroup.card_le_of_le this
   have h3 : Nat.card ↥(S ⊓ X) = Nat.card ↥T₀ := by omega
   exact isSylowOf_of_card inf_le_right (by rw [h3, hT₀.card_eq])
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge_of_le' {X A : Subgroup G} (hAX : A ≤ X) (hA : IsPGroup 2 ↥A) :
-    ∃ B : Subgroup G, IsSylowOf 2 B X ∧ A ≤ B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hA' : IsPGroup 2 ↥(A.subgroupOf X) := hA.comap_subtype
-  obtain ⟨Q, hQ⟩ := hA'.exists_le_sylow
-  refine ⟨(Q : Subgroup X).map X.subtype, ⟨Q, rfl⟩, fun a ha => ?_⟩
-  exact ⟨⟨a, hAX ha⟩, hQ ha, rfl⟩
-
-theorem isSylowOf_top_of_central {z : G} {S : Subgroup G} (hz : IsCentralInvolution z)
-    (hS : IsSylowOf 2 S (centralizer ({z} : Set G))) : IsSylowOf 2 S ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, Q, hzQ, hzc⟩ := hz
-  have hQC : (Q : Subgroup G) ≤ centralizer ({z} : Set G) := fun q hq =>
-    mem_centralizer_iff.2 (fun h hh => by rw [Set.mem_singleton_iff.1 hh]; exact (hzc q hq).symm)
-  obtain ⟨c, -, hc⟩ := CFSG.ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hS hQC Q.isPGroup
-  have hQS : cj c (Q : Subgroup G) ≤ S := by
-    rintro y ⟨q, hq, rfl⟩
-    exact hc q hq
-  have h1 : Nat.card ↥(Q : Subgroup G) ≤ Nat.card ↥S := by
-    rw [← card_cj c (Q : Subgroup G)]
-    exact Subgroup.card_le_of_le hQS
-  have h2 : Nat.card ↥S ≤ Nat.card ↥(Q : Subgroup G) := by
-    have hQ' : IsSylowOf 2 (Q : Subgroup G) ⊤ := by
-      rw [isSylowOf_iff]
-      refine ⟨le_top, Q.isPGroup, ?_⟩
-      rw [Subgroup.relIndex_top_right]
-      exact Q.not_dvd_index
-    obtain ⟨k, -, hk⟩ := CFSG.ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hQ'
-      (le_top : S ≤ ⊤) hS.isPGroup
-    have : cj k S ≤ (Q : Subgroup G) := by
-      rintro y ⟨s, hs, rfl⟩
-      exact hk s hs
-    rw [← card_cj k S]
-    exact Subgroup.card_le_of_le this
-  have hQeq : Nat.card ↥S = Nat.card ↥(Q : Subgroup G) := le_antisymm h2 h1
-  refine isSylowOf_of_card le_top ?_
-  rw [hQeq, Sylow.card_eq_multiplicity Q]
-  simp
 
 end CFSG.GH74.GLS.Stage2.Local.P27

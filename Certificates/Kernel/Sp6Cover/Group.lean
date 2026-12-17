@@ -1,15 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CertificateChecks.KernelSp6Cover
 
 variable {G : Type*} [Group G]
-
-theorem pow_mod_three {a : G} (ha : a ^ 3 = 1) (n : ℕ) : a ^ n = a ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, ha, one_pow, one_mul]
 
 theorem mul_form {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : a * b = b * a)
     (i j k l : ℕ) :
@@ -20,7 +18,7 @@ theorem mul_form {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : a * b = b * 
     _ = a ^ i * (a ^ k * b ^ j) * b ^ l := by rw [hc.eq]
     _ = a ^ (i + k) * b ^ (j + l) := by simp only [pow_add, mul_assoc]
     _ = a ^ ((i + k) % 3) * b ^ ((j + l) % 3) := by
-        rw [← pow_mod_three ha, ← pow_mod_three hb]
+        rw [← CFSG.pow_mod_three ha, ← CFSG.pow_mod_three hb]
 
 theorem closure_pair_form {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : a * b = b * a) :
     ∀ x ∈ Subgroup.closure ({a, b} : Set G), ∃ i < 3, ∃ j < 3, x = a ^ i * b ^ j := by
@@ -78,7 +76,7 @@ theorem card_closure_pair {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : a *
 
 theorem factorization_4608_three : (4608 : ℕ).factorization 3 = 2 := by
   rw [show (4608 : ℕ) = 3 ^ 2 * 512 by norm_num, Nat.factorization_mul (by positivity) (by norm_num),
-    Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_three,
+    add_apply, Nat.factorization_pow_self Nat.prime_three,
     Nat.factorization_eq_zero_of_not_dvd (p := 3) (by norm_num : ¬ 3 ∣ 512)]
 
 noncomputable def sylowOf [Finite G] (hG : Nat.card G = 4608) {P : Subgroup G}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Combinatorics.AperiodicOppositeComponentsSigma
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Metric
 
 public section
 
@@ -29,15 +30,6 @@ theorem eq_of_mid (H : MooreHyp G) {a b x y : V} (hab : G.dist a b = 4)
   subst hnn
   exact pred_unique H.cyc H.conn (k := 2) (by norm_num)
     (show G.dist a nx = 2 + 1 from hdn hax hxn hbn) hxn.symm hyn.symm hax hay
-
-omit [Fintype V] [DecidableEq V] in
-theorem exists_adj_adj_of_dist_two {W : Type*} {Γ : SimpleGraph W} {x y : W}
-    (hr : Γ.Reachable x y) (h : Γ.dist x y = 2) : ∃ a, Γ.Adj x a ∧ Γ.Adj a y := by
-  obtain ⟨p, hp⟩ := hr.exists_walk_length_eq_dist
-  rw [h] at hp
-  rcases p with _ | ⟨h₁, _ | ⟨h₂, _ | ⟨h₃, p⟩⟩⟩ <;>
-    simp only [SimpleGraph.Walk.length_cons, SimpleGraph.Walk.length_nil] at hp <;> try omega
-  exact ⟨_, h₁, h₂⟩
 
 variable {col : G.Coloring Bool} {w : {v : V // col v = false}} {ℓ : Fin 3 → V}
   {p : Fin 3 → Fin 2 → {v : V // col v = false}}

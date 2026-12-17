@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4F2Abs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4q
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -40,31 +41,7 @@ theorem eight_dvd_ordL2 {q : ℕ} (hq : Odd q) : 8 ∣ Cat8.ordL2 (q ^ 2) := by
 
 section General
 
-theorem inn_normal (G : Type*) [Group G] : ((MulAut.conj : G →* MulAut G).range).Normal := by
-  refine ⟨fun x hx φ => ?_⟩
-  obtain ⟨g, rfl⟩ := hx
-  refine ⟨φ g, ?_⟩
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply,
-    MulAut.inv_apply]
-
 variable {G : Type*} [Group G]
-
-theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
-
-theorem conj_mem_commutator {H : Subgroup G} {x : G} (hx : ∀ h ∈ H, x * h * x⁻¹ ∈ H) {y : G}
-    (hy : y ∈ ⁅H, H⁆) : x * y * x⁻¹ ∈ ⁅H, H⁆ := by
-  have h1 : H.map (MulAut.conj x).toMonoidHom ≤ H := by
-    rintro _ ⟨h, hh, rfl⟩
-    exact hx h hh
-  have h2 : (MulAut.conj x).toMonoidHom y ∈ (⁅H, H⁆ : Subgroup G).map
-      (MulAut.conj x).toMonoidHom := mem_map_of_mem _ hy
-  rw [Subgroup.map_commutator] at h2
-  exact commutator_mono h1 h1 h2
 
 theorem relIndex_eq_two {I Q : Subgroup G} [I.Normal] {a : G} (ha2 : a * a = 1) (haI : a ∉ I)
     (haQ : a ∈ Q) (hQ : Q ≤ I ⊔ zpowers a) : I.relIndex Q = 2 := by
@@ -72,7 +49,7 @@ theorem relIndex_eq_two {I Q : Subgroup G} [I.Normal] {a : G} (ha2 : a * a = 1) 
   refine ⟨⟨a, haQ⟩, fun b => ?_⟩
   rw [mem_subgroupOf, mem_subgroupOf]
   simp only [Subgroup.coe_mul]
-  rcases CatFactsSp4.mem_or_mul_mem_of_mem_sup ha2 (hQ b.2) with hb | hb
+  rcases mem_sup_zpowers_or ha2 (hQ b.2) with hb | hb
   · refine Or.inr ⟨hb, fun h => haI ?_⟩
     have := mul_mem (inv_mem hb) h
     rwa [inv_mul_cancel_left] at this
@@ -177,7 +154,7 @@ theorem mem_of_normalizes {C Q : Subgroup G} {g : G} (hgC : g ∈ C) (hQC : Q �
   have hle : zpowers g' ≤ normalizer ((T : Subgroup C) : Set C) := zpowers_le.mpr hgT
   have hsup := hp.to_sup_of_normal_right' T.isPGroup hle
   have heq := T.maximal_isPGroup.eq_of_ge hsup le_sup_right
-  have hgT' : g' ∈ (T : Subgroup C) := heq ▸ mem_sup_left (mem_zpowers g')
+  have hgT' : g' ∈ (T : Subgroup C) := heq ▸ Subgroup.mem_sup_left (mem_zpowers g')
   rw [hT] at hgT'
   exact hgT'
 

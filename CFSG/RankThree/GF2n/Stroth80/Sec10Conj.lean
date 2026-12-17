@@ -12,10 +12,6 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G]
 
-private theorem conjSubgroup_sup_aux (g : G) (A B : Subgroup G) :
-    conjSubgroup g (A ⊔ B) = conjSubgroup g A ⊔ conjSubgroup g B :=
-  Subgroup.map_sup A B (MulAut.conj g).toMonoidHom
-
 private def idxConj (g t : G) (M L : Subgroup G) :
     {m : G // m ∈ M ∧ t ∈ conjSubgroup m L} ≃
       {m' : G // m' ∈ conjSubgroup g M ∧
@@ -66,7 +62,7 @@ theorem Vt_conjG (g : G) (M L B Z : Subgroup G) (t : G) :
         g * t * g⁻¹ ∈ conjSubgroup m' (conjSubgroup g L)},
         conjSubgroup j.1 (conjSubgroup g B) := by
     simp only [Vt, iSup_and, iSup_subtype]
-  rw [hV, hV', conjSubgroup_sup_aux]
+  rw [hV, hV', Tim77.conjSubgroup_sup_t77]
   have hmap : conjSubgroup g
       (⨆ i : {m : G // m ∈ M ∧ t ∈ conjSubgroup m L}, conjSubgroup i.1 B) =
       ⨆ i : {m : G // m ∈ M ∧ t ∈ conjSubgroup m L},
@@ -125,7 +121,7 @@ theorem GenByB.conjG {M Q B : Subgroup G} (h : GenByB M Q B) (g : G) :
 theorem Width.conjG {Q Z : Subgroup G} {n : ℕ} (h : Width Q Z n) (g : G) :
     Width (conjSubgroup g Q) (conjSubgroup g Z) n := by
   unfold Width at h ⊢
-  rw [card_conjSubgroup, card_conjSubgroup, h]
+  rw [natCard_conjSubgroup, natCard_conjSubgroup, h]
 
 theorem Sec5Hyp.conjG [Finite G] {M Q Z B : Subgroup G}
     {hc : Ctx M Q Z B} {n : ℕ} {t : G} (h : Sec5Hyp hc n t) (g : G) :
@@ -230,7 +226,7 @@ theorem SLMNat.conjG [Finite G] {M Q Z B : Subgroup G}
     SLMNat (hc.conjBy g) (g * t * g⁻¹) m := by
   obtain ⟨K, hK, hKf, hcard, hrep⟩ := h
   refine ⟨K, hK, hKf, ?_, ?_⟩
-  · rw [card_conjSubgroup]
+  · rw [natCard_conjSubgroup]
     exact hcard
   · rw [Smith81.LB_conj, Smith81.Rt_conj, Vt_conjG, Ctx.CN_conjG]
     exact hrep.conjG g
@@ -240,7 +236,7 @@ theorem SpMNat.conjG [Finite G] {M Q Z B : Subgroup G}
     SpMNat (hc.conjBy g) (g * t * g⁻¹) m := by
   obtain ⟨K, hK, hKf, hcard, hrep⟩ := h
   refine ⟨K, hK, hKf, ?_, ?_⟩
-  · rw [card_conjSubgroup]
+  · rw [natCard_conjSubgroup]
     exact hcard
   · rw [Smith81.LB_conj, Smith81.Rt_conj, Vt_conjG, Ctx.CN_conjG]
     exact hrep.conjG g

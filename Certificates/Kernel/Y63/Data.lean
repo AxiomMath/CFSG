@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.Y63.D
+import CFSG.Init.Prelude
 
 public section
 
@@ -71,16 +72,13 @@ theorem allY63_iff {n : ℕ} {f : ℕ → Bool} : allY63 n f = true ↔ ∀ i < 
 @[expose] def czB (D : Data) (k a b : ℕ) : Bool :=
   Nat.beq (mqF D k a b) (mqF D k b a) || Nat.beq (mqF D k a b) (mqF D k D.z (mqF D k b a))
 
-theorem nbeq_eq_decide (a b : ℕ) : Nat.beq a b = decide (a = b) :=
-  Bool.eq_iff_iff.2 (by simp)
-
 theorem mq_eq_mqF (D : Data) (k x y : ℕ) : D.mq k x y = mqF D k x y := by
   change _ = D.mt (x % 512) (cond (Nat.beq (x / 512) 1) (D.tau k (y % 512)) (y % 512)) +
     512 * cond (Nat.beq (x / 512) (y / 512)) 0 1
-  simp only [Data.mq, nbeq_eq_decide, Bool.cond_decide]
+  simp only [Data.mq, CFSG.cen_beq, Bool.cond_decide]
 
 theorem decide_cz (D : Data) (k a b : ℕ) : decide (D.cz k a b) = czB D k a b := by
-  simp only [Data.cz, czB, mq_eq_mqF, nbeq_eq_decide, Bool.decide_or]
+  simp only [Data.cz, czB, mq_eq_mqF, CFSG.cen_beq, Bool.decide_or]
 
 theorem czAll_of {D : Data} {k : ℕ} (u : ℕ → ℕ) (hu : D.u0 k = (List.range 128).map u)
     (h : allY63 128 (fun i => allY63 128 fun j => czB D k (u i) (u j)) = true) :
@@ -99,7 +97,7 @@ theorem candSpec_of {D : Data} {k : ℕ} (h1 : ∀ w ∈ D.cw k, D.WitOK k w)
   refine ⟨h1, fun x hx h0 hq hl => h2 x hx h0 (by rwa [← mq_eq_mqF]) ?_⟩
   have e : D.Cen k x = (List.range 1024).filter fun y => Nat.beq (mqF D k x y) (mqF D k y x) :=
     List.filter_congr fun y _ => by
-      rw [mq_eq_mqF, mq_eq_mqF, nbeq_eq_decide]
+      rw [mq_eq_mqF, mq_eq_mqF, CFSG.cen_beq]
       exact Bool.eq_iff_iff.2 (by simp)
   rwa [← e]
 
@@ -113,7 +111,7 @@ theorem uClos_of_pos {D : Data} {k : ℕ} (u : ℕ → ℕ) (p : ℕ → ℕ →
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 ha
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hb
   have hij := allY63_iff.1 (allY63_iff.1 h i (List.mem_range.1 hi)) j (List.mem_range.1 hj)
-  simp only [Bool.and_eq_true, Nat.blt_eq, nbeq_eq_decide, decide_eq_true_eq] at hij
+  simp only [Bool.and_eq_true, Nat.blt_eq, CFSG.cen_beq, decide_eq_true_eq] at hij
   obtain ⟨hp, he⟩ := hij
   exact List.mem_map.2 ⟨p i j, List.mem_range.2 hp, (he.symm.trans (mq_eq_mqF D k _ _).symm)⟩
 

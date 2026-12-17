@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09A8Core
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I1312A8
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I1312Lie
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,13 +37,13 @@ theorem a8_comm_of_mc {G : Type*} [Group G] [IsMulCommutative G] (a b : G) : a *
 theorem a8_three_orbit (g : Perm (Fin 8)) (hc : g.cycleType = {3}) (hg3 : g ^ 3 = 1) :
     ∃ x : Fin 8, g x ≠ x ∧ g x ≠ (g ^ 2) x ∧ x ≠ (g ^ 2) x ∧
       ∀ y, g y ≠ y → y = x ∨ y = g x ∨ y = (g ^ 2) x := by
-  have hs : g.support.card = 3 := by
+  have hs : g.supportFinset.card = 3 := by
     have := sum_cycleType g
     rw [hc] at this
     simpa using this.symm
-  obtain ⟨x, hx⟩ : g.support.Nonempty := by
+  obtain ⟨x, hx⟩ : g.supportFinset.Nonempty := by
     rw [← Finset.card_pos, hs]; norm_num
-  have hgx : g x ≠ x := mem_support.1 hx
+  have hgx : g x ≠ x := mem_supportFinset_iff.1 hx
   have hE : g ((g ^ 2) x) = x := by
     have e : g ^ 3 = g * g ^ 2 := pow_succ' g 2
     have := congrArg (fun π : Perm (Fin 8) => π x) hg3
@@ -56,10 +59,10 @@ theorem a8_three_orbit (g : Perm (Fin 8)) (hc : g.cycleType = {3}) (hg3 : g ^ 3 
     have h2 : (g ^ 2) x = g (g x) := by rw [pow_two, Perm.mul_apply]
     rw [← h] at h2
     exact (g.injective h2).symm
-  have hsub : ({x, g x, (g ^ 2) x} : Finset (Fin 8)) ⊆ g.support := by
+  have hsub : ({x, g x, (g ^ 2) x} : Finset (Fin 8)) ⊆ g.supportFinset := by
     intro y hy
     simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    rw [mem_support]
+    rw [mem_supportFinset_iff]
     rcases hy with rfl | rfl | rfl
     · exact hgx
     · intro h
@@ -76,17 +79,17 @@ theorem a8_three_orbit (g : Perm (Fin 8)) (hc : g.cycleType = {3}) (hg3 : g ^ 3 
     simp [hgx.symm, h2x.symm]
   have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hcard3, hs])
   refine ⟨x, hgx, hgg, h2x.symm, fun y hy => ?_⟩
-  have : y ∈ g.support := mem_support.2 hy
+  have : y ∈ g.supportFinset := mem_supportFinset_iff.2 hy
   rw [← heq] at this
   simpa using this
 
-theorem a8_two_fixed (g : Perm (Fin 8)) (hs : g.support.card ≤ 6) :
+theorem a8_two_fixed (g : Perm (Fin 8)) (hs : g.supportFinset.card ≤ 6) :
     ∃ u v : Fin 8, u ≠ v ∧ g u = u ∧ g v = v := by
   have hcard : 1 < (Finset.univ.filter fun y : Fin 8 => g y = y).card := by
     have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 8)))
       (fun y : Fin 8 => g y = y)
-    have hsupp : (Finset.univ.filter fun y : Fin 8 => ¬ g y = y) = g.support := by
-      ext y; simp [mem_support]
+    have hsupp : (Finset.univ.filter fun y : Fin 8 => ¬ g y = y) = g.supportFinset := by
+      ext y; simp [mem_supportFinset_iff]
     rw [hsupp, Finset.card_univ, Fintype.card_fin] at h
     omega
   obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.1 hcard
@@ -224,7 +227,7 @@ theorem a8_norm_fix (R : Subgroup (Perm (Fin 8))) (n : Perm (Fin 8))
   have h1 := h _ h'
   simp only [Perm.mul_apply] at h1
   have h2 := congrArg (⇑n) h1
-  rwa [a8_app_inv] at h2
+  rwa [perm_apply_inv] at h2
 
 theorem a8_klein_fixT {a b c d : Fin 8} (R : Subgroup (Perm (Fin 8))) (t : Perm (Fin 8))
     (htR : t ∈ R) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
@@ -243,7 +246,7 @@ theorem a8_klein_fixT {a b c d : Fin 8} (R : Subgroup (Perm (Fin 8))) (t : Perm 
     exact this
   · intro hy
     have h2 := a8_norm_fix R n⁻¹ (inv_mem hn) (n y) (fun r hr => hfixt r hr _ hy) t htR
-    simpa only [a8_inv_app] using h2
+    simpa only [ae8k_inv_apply] using h2
 
 theorem a8_caseA (g : Perm (Fin 8)) (hc : g.cycleType = {3}) (hg3 : g ^ 3 = 1)
     (R : Subgroup (Perm (Fin 8))) (hR : IsPGroup 2 R) (hne : R ≠ ⊥)
@@ -270,26 +273,26 @@ theorem a8_caseA (g : Perm (Fin 8)) (hc : g.cycleType = {3}) (hg3 : g ^ 3 = 1)
     · exact (hfix t htR).1
     · exact (hfix t htR).2.1
     · exact (hfix t htR).2.2
-  have hsupp4 : t.support.card = 4 := by
+  have hsupp4 : t.supportFinset.card = 4 := by
     have hsign := a8_sign_involution t ht2
     rw [hRA t htR] at hsign
-    have heven : Even (t.support.card / 2) :=
+    have heven : Even (t.supportFinset.card / 2) :=
       (neg_one_pow_eq_one_iff_even (by decide)).1 hsign.symm
-    have hsub : t.support ⊆ Finset.univ \ Sg := fun y hy => Finset.mem_sdiff.2
-      ⟨Finset.mem_univ _, fun hyS => mem_support.1 hy (htSg y hyS)⟩
+    have hsub : t.supportFinset ⊆ Finset.univ \ Sg := fun y hy => Finset.mem_sdiff.2
+      ⟨Finset.mem_univ _, fun hyS => mem_supportFinset_iff.1 hy (htSg y hyS)⟩
     have hle := Finset.card_le_card hsub
     rw [Finset.card_univ_sdiff, Fintype.card_fin, hSgc] at hle
-    have hpos : t.support.card ≠ 0 := by
-      rw [Ne, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff]; exact ht1
-    obtain ⟨m, hm⟩ := two_dvd_card_support ht2
+    have hpos : t.supportFinset.card ≠ 0 := by
+      rw [Ne, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff]; exact ht1
+    obtain ⟨m, hm⟩ := two_dvd_card_supportFinset ht2
     obtain ⟨j, hj⟩ := heven
     omega
   set F : Finset (Fin 8) := Finset.univ.filter (fun y => t y = y) with hFdef
   have hFc : F.card = 4 := by
     have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 8)))
       (fun y : Fin 8 => t y = y)
-    rw [show (Finset.univ.filter fun y : Fin 8 => ¬ t y = y) = t.support from by
-      ext y; simp [mem_support], hsupp4, Finset.card_univ, Fintype.card_fin] at h
+    rw [show (Finset.univ.filter fun y : Fin 8 => ¬ t y = y) = t.supportFinset from by
+      ext y; simp [mem_supportFinset_iff], hsupp4, Finset.card_univ, Fintype.card_fin] at h
     rw [hFdef]; omega
   have hSgF : Sg ⊆ F := fun y hy => by
     rw [hFdef, Finset.mem_filter]; exact ⟨Finset.mem_univ _, htSg y hy⟩
@@ -418,7 +421,7 @@ theorem a8_caseB (g : Perm (Fin 8)) (hc : g.cycleType = {3, 3})
       (∀ w ∈ W, w ∈ Subgroup.normalizer (R : Set (Perm (Fin 8)))) ∧
       (∀ n ∈ Subgroup.normalizer (R : Set (Perm (Fin 8))), ∀ w ∈ W, n * w * n⁻¹ ∈ W) ∧
       ∃ w ∈ W, g * w ≠ w * g := by
-  have hs6 : g.support.card = 6 := by
+  have hs6 : g.supportFinset.card = 6 := by
     have := g.sum_cycleType
     simp [hc] at this
     omega
@@ -447,25 +450,25 @@ theorem a8_caseB (g : Perm (Fin 8)) (hc : g.cycleType = {3, 3})
         calc n * t = (n * t * n⁻¹) * n := by group
           _ = t * n := by rw [h']
       simpa [Perm.mul_apply] using congrArg (fun π : Perm (Fin 8) => π y) hcm
-  have hsupp : t.support.card = 4 ∨ t.support.card = 8 := by
+  have hsupp : t.supportFinset.card = 4 ∨ t.supportFinset.card = 8 := by
     have hsign := a8_sign_involution t ht2
     rw [hRA t htR] at hsign
-    have heven : Even (t.support.card / 2) :=
+    have heven : Even (t.supportFinset.card / 2) :=
       (neg_one_pow_eq_one_iff_even (by decide)).1 hsign.symm
-    have hpos : t.support.card ≠ 0 := by
-      rw [Ne, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff]
+    have hpos : t.supportFinset.card ≠ 0 := by
+      rw [Ne, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff]
       exact ht1
-    obtain ⟨m, hm⟩ := two_dvd_card_support ht2
+    obtain ⟨m, hm⟩ := two_dvd_card_supportFinset ht2
     obtain ⟨j, hj⟩ := heven
-    have hle : t.support.card ≤ 8 := by simpa using Finset.card_le_univ t.support
+    have hle : t.supportFinset.card ≤ 8 := by simpa using Finset.card_le_univ t.supportFinset
     omega
   rcases hsupp with h4 | h8
   ·
     have hFc : (Finset.univ.filter fun y : Fin 8 => t y = y).card = 4 := by
       have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 8)))
         (fun y : Fin 8 => t y = y)
-      rw [show (Finset.univ.filter fun y : Fin 8 => ¬ t y = y) = t.support from by
-        ext y; simp [mem_support], h4, Finset.card_univ, Fintype.card_fin] at h
+      rw [show (Finset.univ.filter fun y : Fin 8 => ¬ t y = y) = t.supportFinset from by
+        ext y; simp [mem_supportFinset_iff], h4, Finset.card_univ, Fintype.card_fin] at h
       omega
     obtain ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, hmem⟩ := a8_four_pts _ hFc
     have hmt : ∀ y, t y = y ↔ (y = a ∨ y = b ∨ y = c ∨ y = d) := fun y => by
@@ -492,8 +495,8 @@ theorem a8_caseB (g : Perm (Fin 8)) (hc : g.cycleType = {3, 3})
   ·
     have hfp : ∀ y, t y ≠ y := by
       intro y hy
-      have hsub : t.support ⊆ Finset.univ.erase y := fun z hz => Finset.mem_erase.2
-        ⟨fun h => (mem_support.1 hz) (h ▸ hy), Finset.mem_univ _⟩
+      have hsub : t.supportFinset ⊆ Finset.univ.erase y := fun z hz => Finset.mem_erase.2
+        ⟨fun h => (mem_supportFinset_iff.1 hz) (h ▸ hy), Finset.mem_univ _⟩
       have := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin, h8] at this
       omega
@@ -522,7 +525,7 @@ theorem a8_core_prime (g : Perm (Fin 8)) (p : ℕ) (hp : p.Prime) (hpodd : Odd p
       (∀ n ∈ Subgroup.normalizer (R : Set (Perm (Fin 8))), ∀ w ∈ W, n * w * n⁻¹ ∈ W) ∧
       ∃ w ∈ W, g * w ≠ w * g := by
   have hg3 : g ^ p = 1 := hord ▸ pow_orderOf_eq_one g
-  obtain ⟨k, hk, hkp⟩ := CFSG.LocalAnalysis.GLTheoremA.cycleType_of_prime_order g hp hord
+  obtain ⟨k, hk, hkp⟩ := cycleType_of_prime_order g hp hord
   have hk0 : k ≠ 0 := by
     rintro rfl
     have h0 : g = 1 := Equiv.Perm.cycleType_eq_zero.1 (by rw [hk, Multiset.replicate_zero])
@@ -534,7 +537,7 @@ theorem a8_core_prime (g : Perm (Fin 8)) (p : ℕ) (hp : p.Prime) (hpodd : Odd p
     · exact a8_caseB g (by rw [hk]; rfl) R hR hne hRA hcomm
   · exfalso
     have hc : g.cycleType = {5} := by rw [hk, show k = 1 by omega]; rfl
-    have hs5 : g.support.card = 5 := by
+    have hs5 : g.supportFinset.card = 5 := by
       have := sum_cycleType g
       rw [hc] at this
       simpa using this.symm
@@ -590,28 +593,6 @@ theorem a8_core (g : Perm (Fin 8)) (hodd : Odd (orderOf g)) (hg1 : g ≠ 1)
   push Not at hall
   obtain ⟨w, hw, hne'⟩ := h5
   exact hne' (Commute.pow_left (show Commute g w from hall w hw) _).eq
-
-theorem a8_center_alt8_bot : Subgroup.center (alternatingGroup (Fin 8)) = ⊥ := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 8)))
-    with h | h
-  · exact h
-  · exfalso
-    have hm1 : (swap (0 : Fin 8) 1 * swap 1 2) ∈ alternatingGroup (Fin 8) := by
-      rw [mem_alternatingGroup, Perm.sign_mul, sign_swap (by decide), sign_swap (by decide)]
-      norm_num
-    have hm2 : (swap (0 : Fin 8) 1 * swap 1 3) ∈ alternatingGroup (Fin 8) := by
-      rw [mem_alternatingGroup, Perm.sign_mul, sign_swap (by decide), sign_swap (by decide)]
-      norm_num
-    have hnc : (swap (0 : Fin 8) 1 * swap 1 2) * (swap 0 1 * swap 1 3) ≠
-        (swap (0 : Fin 8) 1 * swap 1 3) * (swap 0 1 * swap 1 2) := by decide
-    have ha : (⟨_, hm1⟩ : alternatingGroup (Fin 8)) ∈ Subgroup.center (alternatingGroup (Fin 8)) :=
-      h ▸ Subgroup.mem_top _
-    have hc := (Subgroup.mem_center_iff.1 ha) ⟨_, hm2⟩
-    have hc' : (swap (0 : Fin 8) 1 * swap 1 3) * (swap 0 1 * swap 1 2) =
-        (swap (0 : Fin 8) 1 * swap 1 2) * (swap 0 1 * swap 1 3) := congrArg Subtype.val hc
-    exact hnc hc'.symm
 
 theorem a8_center_bot {H : Type} [Group H] [Finite H] (hperf : commutator H = ⊤)
     (e : H ⧸ Subgroup.center H ≃* alternatingGroup (Fin 8))
@@ -684,7 +665,7 @@ theorem a8_main {H : Type} [Group H] [Finite H] (Q : Subgroup H) (α : MulAut H)
         have h2 := congrArg (fun φ : MulAut (alternatingGroup (Fin 8)) => φ x) h1
         simp only [MulAut.conj_apply, MulAut.one_apply] at h2
         exact (mul_inv_eq_iff_eq_mul.1 h2).symm
-      rw [a8_center_alt8_bot, Subgroup.mem_bot] at hcen
+      rw [center_alt8_eq_bot, Subgroup.mem_bot] at hcen
       exact hcen
     rw [Subgroup.orderOf_coe]
     exact Odd.of_dvd_nat hmodd (orderOf_dvd_of_pow_eq_one hgm)

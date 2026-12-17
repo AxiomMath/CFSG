@@ -28,7 +28,7 @@ private lemma fk3_coord_ab {ε : ZMod 3} (fr : PFrame Q FFE8Idx (ffE8Norm ε))
   have h1 : QuadraticMap.polar Q (fr.b (Sum.inl m)) (γ (fr.b (Sum.inr 0))) = 0 := by
     rw [QuadraticMap.polar_comm]
     conv_lhs => rw [← hγγ]
-    rw [ffOutFFE8Cent_polar_sim hγ, ffOutFFE8Cent_polar_basis fr (Sum.inr 0), hy]
+    rw [ffOutFFE8Def_polar_similitude hγ, ffOutFFE8Cent_polar_basis fr (Sum.inr 0), hy]
     simp
   rw [ffOutFFE8Cent_polar_basis fr (Sum.inl m)] at h1
   have h2 : (2 : ZMod 3) * ffE8Norm ε (Sum.inl m) ≠ 0 := by

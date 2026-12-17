@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.C2E6ExteriorCubeKernel
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourRoots
 public import CFSG.LieType.Chevalley.C2E6StandardFixedTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -50,11 +51,6 @@ theorem psiA_eq_one_iff (g : groupA) :
       Subtype.ext (h _ (phiA.symm x).2)
     rw [this, LinearEquiv.apply_symm_apply]
 
-theorem jA_mem_setA (t : Fin 5) : jA t ∈ setA := by
-  fin_cases t
-  exacts [Or.inl rfl, Or.inr (Or.inl rfl), Or.inr (Or.inr (Or.inl rfl)),
-    Or.inr (Or.inr (Or.inr (Or.inl rfl))), Or.inr (Or.inr (Or.inr (Or.inr rfl)))]
-
 theorem xUnit_mem_groupA
     (t : Fin 5) (c : K) : xUnit Tag.E6 K (jA t) c ∈ groupA :=
   Subgroup.subset_closure ⟨jA t, jA_mem_setA t, c, Or.inl rfl⟩
@@ -90,11 +86,6 @@ theorem psiA_yUnit (t : Fin 5) (c : K) :
 
 @[expose] def upAdjSet : Set (SpecialLinearGroup (Fin 6) K) :=
   {g | ∃ (t : Fin 5) (c : K), g = upAdj t c}
-
-theorem commutator_mem_closure {G : Type*} [Group G] {S : Set G} {a b : G}
-    (ha : a ∈ Subgroup.closure S) (hb : b ∈ Subgroup.closure S) : ⁅a, b⁆ ∈ Subgroup.closure S := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem upper_mem_closure_upAdjSet : ∀ (d : ℕ) {i j : Fin 6} (hij : i < j),
     j.val = i.val + d + 1 → ∀ c : K,

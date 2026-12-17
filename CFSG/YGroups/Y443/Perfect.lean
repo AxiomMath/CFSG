@@ -3,6 +3,7 @@ module
 public import CFSG.YGroups.Y443.Basic
 public import CFSG.YGroups.Y443.OddInvolutionDiagram
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -37,21 +38,17 @@ theorem terminal_commute_node {k i : Fin 3} (hki : k ≠ i) (j : Fin (monsterY44
   · rintro ⟨h, -⟩
     exact hki h
 
-theorem succ_ne (i : Fin 3) : i + 1 ≠ i := by
-  revert i
-  decide
-
 theorem exists_commute_adj {s t : MonsterY443Gen} (h : MonsterY443Adj s t) :
     ∃ k : MonsterY443Gen, Commute (PresentedGroup.of k : MonsterY443) (PresentedGroup.of s) ∧
       Commute (PresentedGroup.of k : MonsterY443) (PresentedGroup.of t) := by
   rcases s with _ | ⟨i, j⟩ <;> rcases t with _ | ⟨i', j'⟩
   · exact absurd h id
-  · exact ⟨terminal (i' + 1), terminal_commute_none _, terminal_commute_node (succ_ne i') j'⟩
-  · exact ⟨terminal (i + 1), terminal_commute_node (succ_ne i) j, terminal_commute_none _⟩
+  · exact ⟨terminal (i' + 1), terminal_commute_none _, terminal_commute_node (fin3_add1_ne i') j'⟩
+  · exact ⟨terminal (i + 1), terminal_commute_node (fin3_add1_ne i) j, terminal_commute_none _⟩
   · obtain ⟨hi, -⟩ := h
     subst hi
-    exact ⟨terminal (i + 1), terminal_commute_node (succ_ne i) j,
-      terminal_commute_node (succ_ne i) j'⟩
+    exact ⟨terminal (i + 1), terminal_commute_node (fin3_add1_ne i) j,
+      terminal_commute_node (fin3_add1_ne i) j'⟩
 
 end Y443
 

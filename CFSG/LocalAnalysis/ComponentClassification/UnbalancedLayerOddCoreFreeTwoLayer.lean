@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddFixed
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalPComponentCore
 public import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectNormalizerLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,11 +76,6 @@ theorem centralizer_inf_normal_displacementSubgroup (Z : Subgroup H) (t : H) :
   have h := key w⁻¹ (inv_mem hw) _ hx
   rwa [show w⁻¹ * (w * x * w⁻¹) * w⁻¹⁻¹ = x by group] at h
 
-theorem map_conj_eq_conjugate (K : Subgroup H) (g : H) :
-    K.map (MulAut.conj g).toMonoidHom = conjugate K g⁻¹ := by
-  unfold conjugate
-  rw [inv_inv]
-
 variable [Finite H]
 
 theorem fittingSubgroup_le_pCore_two (hO : pPrimeCore 2 H = ⊥) :
@@ -95,30 +93,6 @@ theorem fittingSubgroup_le_pCore_two (hO : pPrimeCore 2 H = ⊥) :
       exact Nat.Coprime.pow_right n ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm h2))
     rw [hO] at hle
     exact hle.trans bot_le
-
-omit [Finite H] in
-theorem center_layer_le_fittingSubgroup :
-    (center (layer H)).map (layer H).subtype ≤ fittingSubgroup H := by
-  have : (layer H).Characteristic := layer_characteristic
-  have hE : (layer H).Normal := inferInstance
-  have hZn : ((center (layer H)).map (layer H).subtype).Normal := by
-    constructor
-    intro z hz h
-    obtain ⟨hzE, hzc⟩ := (mem_map_center_iff _).mp hz
-    refine (mem_map_center_iff _).mpr ⟨hE.conj_mem z hzE h, ?_⟩
-    rw [mem_centralizer_iff]
-    intro e he
-    have he' : h⁻¹ * e * h ∈ layer H := by simpa using hE.conj_mem e he h⁻¹
-    have hez := mem_centralizer_iff.mp hzc _ he'
-    calc e * (h * z * h⁻¹) = h * ((h⁻¹ * e * h) * z) * h⁻¹ := by group
-      _ = h * (z * (h⁻¹ * e * h)) * h⁻¹ := by rw [hez]
-      _ = h * z * h⁻¹ * e := by group
-  have hZc : IsMulCommutative ((center (layer H)).map (layer H).subtype) := by
-    refine isMulCommutative_iff.mpr fun x y => Subtype.ext ?_
-    obtain ⟨-, hxc⟩ := (mem_map_center_iff _).mp x.2
-    obtain ⟨hyE, -⟩ := (mem_map_center_iff _).mp y.2
-    exact (mem_centralizer_iff.mp hxc _ hyE).symm
-  exact fitting_characteristic.2.2 _ hZn inferInstance
 
 theorem two_component_le_layer (hO : pPrimeCore 2 H = ⊥) {t : H} (ht : orderOf t = 2)
     (hout : ∀ K : Subgroup H, IsComponent K →
@@ -151,7 +125,7 @@ theorem two_component_le_layer (hO : pPrimeCore 2 H = ⊥) {t : H} (ht : orderOf
   have hLF : ⁅L, fittingSubgroup H⁆ = ⊥ :=
     le_bot_iff.mp (hLP ▸ commutator_mono le_rfl (fittingSubgroup_le_pCore_two hO))
   have hLZ : L ≤ centralizer (Z : Set H) := commutator_eq_bot_iff_le_centralizer.mp
-    (le_bot_iff.mp (hLF ▸ commutator_mono le_rfl center_layer_le_fittingSubgroup))
+    (le_bot_iff.mp (hLF ▸ commutator_mono le_rfl WholeGroup.center_layer_le_fittingSubgroup))
   set U := displacementSubgroup Z t with hUdef
   have hCU := centralizer_inf_le_displacementSubgroup Z t
   have hLCC : L ≤ centralizer (Z : Set H) ⊓ centralizer ({t} : Set H) := le_inf hLZ hLC
@@ -207,17 +181,17 @@ theorem two_component_le_layer (hO : pPrimeCore 2 H = ⊥) {t : H} (ht : orderOf
           _ = t * l⁻¹ := by group
       have hc := pair_le_centralizer_pair hK (isComponent_conjugate hK l⁻¹) htt hne1 hne2
       have hlu : l * u * l⁻¹ ∈ conjugate K l⁻¹ ⊔ conjugate (conjugate K l⁻¹) t := by
-        rw [← conjugate_conjugate_comm K hl't, ← conjugate_sup]
-        have h := conj_mem_conjugate huK l⁻¹
+        rw [← conjugate_conjugate_comm K hl't, ← SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate]
+        have h := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc huK l⁻¹
         rwa [inv_inv] at h
       have hcomm : Commute u (l * u * l⁻¹) := (mem_centralizer_iff.mp (hc huK) _ hlu).symm
       have hδa : (l * u * l⁻¹ * u⁻¹) ^ 2 ^ a = 1 := by
         rw [hcomm.symm.inv_right.mul_pow, conj_pow, inv_pow, hua]
         simp
-      have hδ := eq_one_of_mem_of_pow_two_pow hOodd (hdisp l hl u huN) hδa
+      have hδ := eq_one_of_mem_odd hOodd (hdisp l hl u huN) hδa
       have hlu' : l * u * l⁻¹ = u := mul_inv_eq_one.mp hδ
       apply hk₀u
-      have hk₀c := mem_centralizer_iff.mp (hc (mem_sup_left hk₀)) _ hlu
+      have hk₀c := mem_centralizer_iff.mp (hc (Subgroup.mem_sup_left hk₀)) _ hlu
       rwa [hlu'] at hk₀c
     let action : L →* MulAut H := MulAut.conj.comp L.subtype
     let permutationAction := ComponentAutomorphisms.subgroupAction action
@@ -227,7 +201,7 @@ theorem two_component_le_layer (hO : pPrimeCore 2 H = ⊥) {t : H} (ht : orderOf
     have hinvolution : Function.Involutive involution := by
       intro X
       change (X.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = X
-      rw [map_conj_eq_conjugate, map_conj_eq_conjugate, htinv,
+      rw [StandardSubgroupAPI.map_conj_eq_conjugate_inv, StandardSubgroupAPI.map_conj_eq_conjugate_inv, htinv,
         conjugate_conjugate_self_of_mul_self htt]
     have hcommutes : ∀ l : L, Commute involution (permutationAction l) := fun l =>
       ((show Commute t (l : H) from (mem_centralizer_singleton_iff.mp (hLC l.2)).symm).map
@@ -236,7 +210,7 @@ theorem two_component_le_layer (hO : pPrimeCore 2 H = ⊥) {t : H} (ht : orderOf
       intro l
       change K.map (MulAut.conj (l : H)).toMonoidHom = K ∨
         K.map (MulAut.conj (l : H)).toMonoidHom = K.map (MulAut.conj t).toMonoidHom
-      rw [map_conj_eq_conjugate, map_conj_eq_conjugate, htinv]
+      rw [StandardSubgroupAPI.map_conj_eq_conjugate_inv, StandardSubgroupAPI.map_conj_eq_conjugate_inv, htinv]
       exact hpair l l.2
     intro x hx
     apply mem_normalizer_iff_map_conj_eq.mpr

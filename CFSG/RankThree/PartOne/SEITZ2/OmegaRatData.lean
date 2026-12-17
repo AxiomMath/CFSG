@@ -146,7 +146,7 @@ theorem ratGroupData (h : OmegaSetup K k σ p f₀ b c) :
       polar (omegaQuad K (b : K) (c : K)) (vecIncl k u₀) (vecIncl k w₀) = 0 →
         polar (omegaQuad k b c) u₀ w₀ = 0 := fun u₀ w₀ hu => by
     have h1 : ((polar (omegaQuad k b c) u₀ w₀ : k) : K) = 0 :=
-      (polar_vecIncl k hext u₀ w₀).symm.trans hu
+      (KCOrthogonalSubfield.polar_vecIncl k hext u₀ w₀).symm.trans hu
     exact_mod_cast h1
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · have hle : elementaryGroup (omegaQuad k b c) ≤
@@ -206,7 +206,7 @@ theorem ratGroupData (h : OmegaSetup K k σ p f₀ b c) :
     have hu' : omegaQuad K (b : K) (c : K) (vecIncl k u) = 0 := by rw [hext u, hu]; rfl
     have hw' : omegaQuad K (b : K) (c : K) (vecIncl k w) = 0 := by rw [hext w, hw]; rfl
     have huw' : polar (omegaQuad K (b : K) (c : K)) (vecIncl k u) (vecIncl k w) = 0 := by
-      rw [polar_vecIncl k hext, huw]
+      rw [KCOrthogonalSubfield.polar_vecIncl k hext, huw]
       rfl
     exact ⟨vecIncl k u, vecIncl k w, (hrat _).2 fun j => (u j).2, (hrat _).2 fun j => (w j).2,
       hu', hw', huw', (liftLin_eichler k hext hu huw).symm⟩
@@ -217,12 +217,12 @@ theorem ratGroupData (h : OmegaSetup K k σ p f₀ b c) :
     have hQy0 := hsing y₀ hQy
     have hxy0 := hpol x₀ y₀ hxy
     have hx00 : x₀ ≠ 0 := fun h0 => hx0 (by rw [h0]; funext i; rfl)
-    have hya0 : ∀ a : k, y₀ ≠ a • x₀ := fun a h0 => hya (a : K) (by rw [h0, vecIncl_smul])
+    have hya0 : ∀ a : k, y₀ ≠ a • x₀ := fun a h0 => hya (a : K) (by rw [h0, SignalizerFunctorTheorem.NonLocal.Orth.vecIncl_smul'])
     obtain ⟨g, hg, hgx, a, hga⟩ :=
       (omegaFrame k b c h.b_ne_zero).exists_normal_form hQk hQx0 hQy0 hxy0 hx00 hya0
     refine ⟨liftLin k g, ⟨g, hg, rfl⟩, ?_, (a : K), ?_⟩
     · rw [liftLin_apply_vecIncl, hgx, omegaFrame_e_eq h]
-    · rw [liftLin_apply_vecIncl, hga, vecIncl_add, vecIncl_smul, omegaFrame_e_eq h,
+    · rw [liftLin_apply_vecIncl, hga, vecIncl_add, SignalizerFunctorTheorem.NonLocal.Orth.vecIncl_smul', omegaFrame_e_eq h,
         omegaFrame_e_eq h]
 
 end WithChar

@@ -41,11 +41,6 @@ section Sylow
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {K K' V₀ : Subgroup G} {z : G}
 
-omit [Finite G] in
-theorem le_centralizer_of_isUniqueInvolution (hz : IsUniqueInvolution K z) :
-    K ≤ Subgroup.centralizer ({z} : Set G) := fun _ hw =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (hz.commute_of_mem hw).symm
-
 theorem exists_sylow_setup (hΩ : ConjInvariant Ω) (hz : IsUniqueInvolution K z)
     (hz' : IsUniqueInvolution K' z) (htw : twinSet Ω K = {K, K'}) (hne : K' ≠ K)
     (hKN : K ≤ Subgroup.normalizer (K' : Set G)) (hK'N : K' ≤ Subgroup.normalizer (K : Set G))
@@ -54,7 +49,7 @@ theorem exists_sylow_setup (hΩ : ConjInvariant Ω) (hz : IsUniqueInvolution K z
       IsSylow2In (K' ⊓ (S : Subgroup G)) K' := by
   have hCN := le_normalizer_sup_pair hΩ hz htw hne
   have hM : K ⊔ K' ≤ Subgroup.centralizer ({z} : Set G) :=
-    sup_le (le_centralizer_of_isUniqueInvolution hz) (le_centralizer_of_isUniqueInvolution hz')
+    sup_le (Q3.PhilipHall.Frame.le_centralizer_of_unique hz) (Q3.PhilipHall.Frame.le_centralizer_of_unique hz')
   obtain ⟨Q, hQ, hV₀Q⟩ := IsSylow2In.exists_ge hV₀2 hV₀C
   obtain ⟨S, hQS⟩ := hQ.2.1.exists_le_sylow
   have h1 := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hQ hM hCN
@@ -138,7 +133,7 @@ theorem exists_W_setup (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f 
   obtain ⟨η, hη, hinv⟩ := (l6_9_proved p f hp hq G Ω hΩ S).1
   refine ⟨η, hη, hinv, ⟨η, ⟨S, hη, hinv⟩, rfl⟩, iSup₂_le fun U hU => (hη.1 hU).2, ?_⟩
   intro s hs
-  exact mem_normalizer_of_conjSub_le (conjSub_iSup_le' (hinv s hs))
+  exact Thompson.mem_normalizer_of_conjSub_le (AschTight.Sec7.conjSub_iSup_le (hinv s hs))
 
 end Sylow
 

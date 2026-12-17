@@ -2,6 +2,9 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -112,16 +115,9 @@ theorem pgl2_zmod3 : ∀ A B : GL (Fin 2) (ZMod 3), IsScl (B * B) → ¬ IsScl B
     IsScl (A * B * (B * A)⁻¹) → IsScl (A ^ 4) := by
   decide +kernel
 
-theorem exists_zmod_iso {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    Nonempty (F ≃+* ZMod 3) := by
-  have : Fintype F := Fintype.ofFinite F
-  have h : Fintype.card F = Fintype.card (ZMod 3) := by
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, hF]
-  exact ⟨FiniteField.ringEquivOfCardEq h⟩
-
 theorem pgl2_cent_four {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3)
     (g c : PGL(2, F)) (hc2 : c ^ 2 = 1) (hc1 : c ≠ 1) (h : g * c = c * g) : g ^ 4 = 1 := by
-  obtain ⟨φ⟩ := exists_zmod_iso hF
+  obtain ⟨φ⟩ := nonempty_ringEquiv_zmod_three hF
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk A =>
   induction c using Matrix.ProjGenLinGroup.induction_on with | mk B =>
   have hBB : IsScl (B * B) := by
@@ -146,8 +142,6 @@ namespace KL3G2
 
 open Matrix
 
-theorem sl2_pow8 : ∀ s : SL(2, ZMod 3), s ^ 8 = 1 → s ^ 4 = 1 := by decide +kernel
-
 theorem map_injective_sl {R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
     (hf : Function.Injective f) (n : ℕ) :
     Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin n) f) := by
@@ -159,19 +153,19 @@ theorem map_injective_sl {R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
 
 theorem sl2_orderOf_ne_eight {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) (s : SL(2, F)) :
     orderOf s ≠ 8 := by
-  obtain ⟨φ⟩ := exists_zmod_iso hF
+  obtain ⟨φ⟩ := nonempty_ringEquiv_zmod_three hF
   let ψ : SL(2, F) →* SL(2, ZMod 3) := Matrix.SpecialLinearGroup.map (φ : F →+* ZMod 3)
   have hψ : Function.Injective ψ := map_injective_sl _ φ.injective 2
   intro h8
   have h1 : s ^ 8 = 1 := by rw [← h8]; exact pow_orderOf_eq_one s
-  have h2 : ψ s ^ 4 = 1 := sl2_pow8 (ψ s) (by rw [← map_pow, h1, map_one])
+  have h2 : ψ s ^ 4 = 1 := ClassicalInvolution.Q3.Q3T6.exponent_aux (ψ s) (by rw [← map_pow, h1, map_one])
   have h3 : s ^ 4 = 1 := hψ (by rw [map_pow, h2, map_one])
   have := orderOf_dvd_of_pow_eq_one h3
   rw [h8] at this
   omega
 
 theorem orderOf_z0 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) : orderOf (z0 F) = 2 := by
-  obtain ⟨φ⟩ := exists_zmod_iso hF
+  obtain ⟨φ⟩ := nonempty_ringEquiv_zmod_three hF
   let ψ : SL(3, ZMod 3) →* SL(3, F) := Matrix.SpecialLinearGroup.map (φ.symm : ZMod 3 →+* F)
   have hψ : Function.Injective ψ := map_injective_sl _ φ.symm.injective 3
   have hz : z0 F = ψ (z0 (ZMod 3)) := (map_z0 _).symm
@@ -179,7 +173,7 @@ theorem orderOf_z0 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) : order
   exact orderOf_eq_prime (by simpa [pow_two] using z0_sq_zmod) z0_ne_one_zmod
 
 theorem orderOf_d0 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) : orderOf (d0 F) = 8 := by
-  obtain ⟨φ⟩ := exists_zmod_iso hF
+  obtain ⟨φ⟩ := nonempty_ringEquiv_zmod_three hF
   let ψ : SL(3, ZMod 3) →* SL(3, F) := Matrix.SpecialLinearGroup.map (φ.symm : ZMod 3 →+* F)
   have hψ : Function.Injective ψ := map_injective_sl _ φ.symm.injective 3
   have hd : d0 F = ψ (d0 (ZMod 3)) := (map_d0 _).symm
@@ -190,7 +184,7 @@ theorem orderOf_d0 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) : order
 
 theorem z0_d0_comm {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
     z0 F * d0 F = d0 F * z0 F := by
-  obtain ⟨φ⟩ := exists_zmod_iso hF
+  obtain ⟨φ⟩ := nonempty_ringEquiv_zmod_three hF
   let ψ : SL(3, ZMod 3) →* SL(3, F) := Matrix.SpecialLinearGroup.map (φ.symm : ZMod 3 →+* F)
   rw [← map_z0 φ.symm.toRingHom, ← map_d0 φ.symm.toRingHom, ← map_mul, ← map_mul, d0_comm_zmod]
 

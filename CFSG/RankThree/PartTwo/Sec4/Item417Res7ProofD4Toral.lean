@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res7ProofD4Levi
 import CFSG.RankThree.PartTwo.Sec4.Item417Res7ProofG2OddB
 import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
+import CFSG.LieType.Chevalley.E6GraphLeviTheta
+import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.Centralizers
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public section
 
@@ -18,28 +21,6 @@ namespace Res417Seven
 section SL2
 
 variable {F : Type} [Field F]
-
-theorem HSL_mul_uSL_mul_inv (t : Fˣ) (c : F) :
-    HSL t * uSL c * (HSL t)⁻¹ = uSL ((t : F) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, uSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
-theorem HSL_mul_vSL_mul_inv (t : Fˣ) (c : F) :
-    HSL t * vSL c * (HSL t)⁻¹ = vSL (((t⁻¹ : Fˣ) : F) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
-theorem HSL_inv (t : Fˣ) : (HSL t)⁻¹ = HSL t⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp [HSL, Matrix.mul_apply, Fin.sum_univ_two]
 
 end SL2
 
@@ -84,15 +65,15 @@ theorem exists_mul_orbitH_inv_mem_centralizer [Finite K] [CharP K 2] (σ : K →
   have hnx : ∀ c, n⁻¹ * (orbitX TwistTag.D4 K σ a c : ModGL TwistTag.D4.tag K) * n =
       orbitX TwistTag.D4 K σ a (((Units.mk0 r hr0)⁻¹ : (orbitField TwistTag.D4 K σ a)ˣ) ^ 2 *
         c : orbitField TwistTag.D4 K σ a) := fun c => by
-    rw [hn, ← orbitRankOneHom_uSL, ← map_inv, ← map_mul, ← map_mul, HSL_inv]
-    rw [show (HSL (Units.mk0 r hr0)) = (HSL (Units.mk0 r hr0)⁻¹)⁻¹ by rw [HSL_inv, inv_inv],
-      HSL_mul_uSL_mul_inv, orbitRankOneHom_uSL]
+    rw [hn, ← orbitRankOneHom_uSL, ← map_inv, ← map_mul, ← map_mul, StandardType.splitDiagHSL_inv]
+    rw [show (HSL (Units.mk0 r hr0)) = (HSL (Units.mk0 r hr0)⁻¹)⁻¹ by rw [StandardType.splitDiagHSL_inv, inv_inv],
+      ClassicalInvolution.G2D4Models.HSL_conj_uSL_tt, orbitRankOneHom_uSL]
   have hny : ∀ c, n⁻¹ * (orbitY TwistTag.D4 K σ a c : ModGL TwistTag.D4.tag K) * n =
       orbitY TwistTag.D4 K σ a ((Units.mk0 r hr0 : orbitField TwistTag.D4 K σ a) ^ 2 * c) :=
     fun c => by
-      rw [hn, ← orbitRankOneHom_vSL, ← map_inv, ← map_mul, ← map_mul, HSL_inv]
-      rw [show (HSL (Units.mk0 r hr0)) = (HSL (Units.mk0 r hr0)⁻¹)⁻¹ by rw [HSL_inv, inv_inv],
-        HSL_mul_vSL_mul_inv, orbitRankOneHom_vSL, inv_inv]
+      rw [hn, ← orbitRankOneHom_vSL, ← map_inv, ← map_mul, ← map_mul, StandardType.splitDiagHSL_inv]
+      rw [show (HSL (Units.mk0 r hr0)) = (HSL (Units.mk0 r hr0)⁻¹)⁻¹ by rw [StandardType.splitDiagHSL_inv, inv_inv],
+        ClassicalInvolution.ModelFacts.Levi.HSL_conj_vSL_A2, orbitRankOneHom_vSL, inv_inv]
   have hgen : ∀ s ∈ Set.range (fun c : orbitField TwistTag.D4 K σ a =>
       (orbitX TwistTag.D4 K σ a c : ModGL TwistTag.D4.tag K)) ∪
       Set.range (fun c : orbitField TwistTag.D4 K σ a =>
@@ -148,7 +129,7 @@ theorem eq_one_of_mem_range_of_mem_centralizer [CharP K 2] (σ : K ≃+* K) (hσ
   have hcomm : ∀ B, A * B = B * A := fun B => hinj (by
     rw [map_mul, map_mul]
     exact ((Subgroup.mem_centralizer_iff.1 hmc) (R B) ⟨B, rfl⟩).symm)
-  rw [sl2_eq_one_of_commute (hcomm _) (hcomm _), map_one]
+  rw [StandardType.ExcFramesHalf.eq_one_of_commute_uSL_vSL_charTwo (hcomm _) (hcomm _), map_one]
 
 theorem exists_conj_le_graphFixedRootTorus [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ : σ ^ 3 = 1)
     (a : Fin TwistTag.D4.foldedTag.rank)

@@ -555,3 +555,132 @@ public theorem CFSG.Op_p'p_eq_pCore_of_pPrimeCore_eq_bot (hbot : pPrimeCore p G 
           simpa using (Subgroup.comap_map_eq_self (f := q) (H := pCore p G) hker_le)
 
 end PPrimeCoreQuotient
+
+namespace CFSG.BenderSuzuki
+
+/-- An odd-order subgroup maps trivially to a 2-group quotient. -/
+public theorem odd_subgroup_le_of_quotient_isPGroup_two
+    {G : Type*} [Group G] [Finite G] {T O B : Subgroup G}
+    [(O.subgroupOf B).Normal]
+    (hTB : T ≤ B)
+    (hTodd : Odd (Nat.card T))
+    (hquot2 : IsPGroup 2 (B ⧸ O.subgroupOf B)) :
+    T ≤ O := by
+  classical
+  let OB : Subgroup B := O.subgroupOf B
+  let : OB.Normal := by
+    change (O.subgroupOf B).Normal
+    infer_instance
+  let TB : Subgroup B := T.subgroupOf B
+  let qB : B →* B ⧸ OB := QuotientGroup.mk' OB
+  let Tbar : Subgroup (B ⧸ OB) := TB.map qB
+  have hTbar2 : IsPGroup 2 Tbar := hquot2.to_subgroup Tbar
+  have hTbarOdd : Odd (Nat.card Tbar) := by
+    apply hTodd.of_dvd_nat
+    have hdiv : Nat.card Tbar ∣ Nat.card TB :=
+      Subgroup.card_map_dvd (H := TB) qB
+    simpa [TB, rankThree_card_subgroupOf_eq T B hTB] using hdiv
+  have hTbarCard : Nat.card Tbar = 1 := by
+    rcases hTbar2.card_eq_or_dvd with hcard | hdiv
+    · exact hcard
+    · exact False.elim (hTbarOdd.not_two_dvd_nat hdiv)
+  have hTbarBot : Tbar = ⊥ := Subgroup.card_eq_one.mp hTbarCard
+  intro t ht
+  let tB : B := ⟨t, hTB ht⟩
+  have htbar : qB tB ∈ Tbar :=
+    Subgroup.mem_map_of_mem qB (show tB ∈ TB from ht)
+  have htone : qB tB = 1 := by simpa [hTbarBot] using htbar
+  exact (QuotientGroup.eq_one_iff (N := OB) (x := tB)).1 htone
+
+end CFSG.BenderSuzuki
+
+section
+
+end
+
+namespace CFSG.BenderSuzuki.External
+
+/-- Under a normal `p`-complement, a Sylow `p`-subgroup maps onto the
+canonical `p`-core quotient. -/
+public theorem sylow_map_quotient_pPrimeCore_eq_top_of_hasNormalPComplement
+    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (hcomp : HasNormalPComplement p G) (S : Sylow p G) :
+    (S : Subgroup G).map (QuotientGroup.mk' (pPrimeCore p G)) = ⊤ := by
+  classical
+  let N : Subgroup G := pPrimeCore p G
+  let q : G →* G ⧸ N := QuotientGroup.mk' N
+  let Q := G ⧸ N
+  have hQp : IsPGroup p Q :=
+    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement
+      (p := p) (H := G) hcomp
+  let Tmap : Sylow p Q :=
+    S.mapSurjective (f := q) (QuotientGroup.mk'_surjective N)
+  have htop_p : IsPGroup p (⊤ : Subgroup Q) := by
+    simpa using hQp.to_subgroup (⊤ : Subgroup Q)
+  let Ttop : Sylow p Q :=
+    IsPGroup.toSylow (G := Q) (p := p) htop_p (by
+      simpa using (Fact.out : Nat.Prime p).not_dvd_one)
+  have hTtop_normal : (Ttop : Subgroup Q).Normal := by
+    have hTtop_eq : (Ttop : Subgroup Q) = ⊤ := by
+      dsimp [Ttop]
+    rw [hTtop_eq]
+    infer_instance
+  have : Unique (Sylow p Q) := Sylow.unique_of_normal Ttop hTtop_normal
+  have hSylow_eq : Tmap = Ttop := Subsingleton.elim _ _
+  change (Tmap : Subgroup Q) = ⊤
+  simpa [Tmap, Ttop, IsPGroup.toSylow_coe, q, N, Q] using
+    congrArg (fun P : Sylow p Q => (P : Subgroup Q)) hSylow_eq
+
+end CFSG.BenderSuzuki.External
+
+namespace CFSG.BenderSuzuki.External
+universe u
+
+/-- A normal `p`-complement survives quotienting by a normal subgroup contained
+in the canonical `p'`-core. -/
+public theorem hkt_hasNormalPComplement_quotient_of_le_pPrimeCore
+    {H : Type u} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
+    {p : ℕ} [Fact p.Prime]
+    (hN_le_core : N ≤ pPrimeCore p H) (hcomp : HasNormalPComplement p H) :
+    HasNormalPComplement p (H ⧸ N) := by
+  classical
+  let q : H →* H ⧸ N := QuotientGroup.mk' N
+  let C : Subgroup (H ⧸ N) := (pPrimeCore p H).map q
+  have hCnormal : C.Normal :=
+    Subgroup.Normal.map (inferInstance : (pPrimeCore p H).Normal) q
+      (QuotientGroup.mk'_surjective N)
+  have hCcop : Nat.Coprime p (Nat.card C) := by
+    exact Nat.Coprime.of_dvd_right
+      (Subgroup.card_map_dvd (H := pPrimeCore p H) q)
+      (pPrimeCore_coprime_card (G := H) (p := p))
+  have hquot_core_p : IsPGroup p (H ⧸ pPrimeCore p H) :=
+    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement
+      (p := p) (H := H) hcomp
+  have hquot_p : IsPGroup p ((H ⧸ N) ⧸ C) := by
+    let e : (H ⧸ N) ⧸ C ≃* H ⧸ pPrimeCore p H :=
+      QuotientGroup.quotientQuotientEquivQuotient
+        (N := N) (M := pPrimeCore p H) hN_le_core
+    exact hquot_core_p.of_equiv e.symm
+  exact ⟨C, hCnormal, hCcop, hquot_p⟩
+
+end CFSG.BenderSuzuki.External
+
+namespace CFSG.Quasithin.J4Fam
+
+public theorem pCore_eq_bot_of_simple {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
+    (hna : ∃ a b : S, a * b ≠ b * a) : CFSG.pCore 2 S = ⊥ := by
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 S) with h | h
+  · exact h
+  · exfalso
+    have hP : IsPGroup 2 S := by
+      intro g
+      have := (CFSG.pCore_isPGroup (p := 2) (G := S)) ⟨g, by rw [h]; trivial⟩
+      obtain ⟨k, hk⟩ := this
+      exact ⟨k, by simpa using congrArg Subtype.val hk⟩
+    have : Group.IsNilpotent S := hP.isNilpotent
+    have hs : Group.IsSolvable S := inferInstance
+    have := (IsSimpleGroup.comm_iff_isSolvable (G := S)).2 hs
+    obtain ⟨a, b, hab⟩ := hna
+    exact hab (this a b)
+
+end CFSG.Quasithin.J4Fam

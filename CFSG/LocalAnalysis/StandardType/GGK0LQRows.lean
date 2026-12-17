@@ -32,10 +32,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
 variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2]
   {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
 
-private theorem lk0xlqrows_marks_length (T : GGKacType) :
-    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
-  cases T <;> rfl
-
 omit [IsAlgClosed Omega] in
 theorem lq_p_ne_zero (hpair : GGKacExcPair lab p) : (p : Omega) ≠ 0 := by
   intro h
@@ -46,7 +42,7 @@ omit [CharP Omega 2] in
 theorem lq_zero_length_lt (A : K0LangMark Omega lab p R I phi) :
     ((List.range (k0DiagOf A.row.T).marks.length).filter
       (fun i => decide (A.row.s.getD i 0 = 0))).length < (k0DiagOf A.row.T).marks.length := by
-  have hsum := ggKacShVecs_sum (k0DiagOf A.row.T).marks p A.row.s A.row.s_mem
+  have hsum := k0patVecs_sum (k0DiagOf A.row.T).marks p A.row.s A.row.s_mem
   have hp : 0 < p := by
     obtain ⟨N⟩ := k0Normal_nonempty A
     exact N.zero_lt
@@ -90,7 +86,7 @@ theorem lq_shape_K0 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     · rintro ⟨x, hx, rfl⟩
       have hx_lt : x < A.row.diagram.marks.length := by
         have := (hbs.2.2 x hx).1
-        rw [KacRow.diagram, lk0xlqrows_marks_length A.row.T, A.tau_eq]
+        rw [KacRow.diagram, GGK0MarkedKacIface1587.k0Kac_marks_length A.row.T, A.tau_eq]
         exact this
       exact ⟨⟨x, hx_lt⟩, hx, (lq_nodeMap_eq A ⟨x, hx_lt⟩).symm⟩
   rw [P.repr_roots j, hset]
@@ -211,14 +207,14 @@ theorem lq_row_A
     rw [lq_shape_K0 A P j, hct, hlen]
     rfl
   have hn1 : 1 ≤ A.row.D.orbits[j].lab.n := lq_orbit_n_pos A P j hlab.1
-  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall A.a_pow
+  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one A.a_pow
   have hdesc := lq_descriptor_eq A P j
   rw [hct] at hdesc
   by_cases htw : lqTw A P j = 1
   · have hk : twistKind A.setup.ρ (rootCharHom A.a) (P.repr j) = .inner := by
       by_cases h2 : r = 2
       · exact (lq_kind_of_A2 A P j (by rw [hlen, h2]) (by rw [hct])).1 htw
-      · exact (lq_kind_A A P j (by rw [hlen]; omega) (by rw [hct]) hn).1 htw
+      · exact (lqKindA_aux A P j (by rw [hlen]; omega) (by rw [hct]) hn).1 htw
     have hlabel : A.row.D.orbits[j].lab = ⟨.A, r, A.row.D.orbits[j].lab.n⟩ := by
       have h := congrArg (fun o => o.lab) hdesc
       simp only [k0LabelOf, htw, ite_true] at h
@@ -237,7 +233,7 @@ theorem lq_row_A
   · have hk : twistKind A.setup.ρ (rootCharHom A.a) (P.repr j) = .suN := by
       by_cases h2 : r = 2
       · exact (lq_kind_of_A2 A P j (by rw [hlen, h2]) (by rw [hct])).2 htw
-      · exact (lq_kind_A A P j (by rw [hlen]; omega) (by rw [hct]) hn).2 htw
+      · exact (lqKindA_aux A P j (by rw [hlen]; omega) (by rw [hct]) hn).2 htw
     have hnot : ¬ (compRank (componentRoots (rootCharHom A.a) (P.repr j)) = 2 ∧
         A.row.D.orbits[j].lab.n = 1) := by
       rintro ⟨h2, hN1⟩
@@ -296,7 +292,7 @@ theorem lq_row_D
     rw [lq_shape_K0 A P j, hct, hlen]
     exact (Nat.mul_assoc 2 r (r - 1)).symm
   have hn1 : 1 ≤ A.row.D.orbits[j].lab.n := lq_orbit_n_pos A P j hlab.1
-  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall A.a_pow
+  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one A.a_pow
   have hT : A.row.T ≠ .F4 := (lq_fam_facts A P j).2.2.2.2.2.1 (by rw [hct])
   have hτ : A.tau = .E6 ∨ A.tau = .E7 ∨ A.tau = .E8 := by
     rcases lk0xlqrows_tau A with ⟨h, -⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩
@@ -434,7 +430,7 @@ theorem lq_row_E7
       omega
     · exact h
   have hn1 : 1 ≤ A.row.D.orbits[j].lab.n := lq_orbit_n_pos A P j hlab.1
-  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall A.a_pow
+  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one A.a_pow
   have hdesc := lq_descriptor_eq A P j
   have hlabel : A.row.D.orbits[j].lab = ⟨.E7, 0, A.row.D.orbits[j].lab.n⟩ := by
     have h := congrArg (fun o => o.lab) hdesc
@@ -479,7 +475,7 @@ theorem lq_row_E6
     · exact Or.inl h
     · exact Or.inr h
   have hn1 : 1 ≤ A.row.D.orbits[j].lab.n := lq_orbit_n_pos A P j hlab.1
-  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall A.a_pow
+  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one A.a_pow
   have hdesc := lq_descriptor_eq A P j
   obtain ⟨hk1, hk2⟩ := lq_kind_E6 A P j hlen hE (by rw [hn])
   by_cases htw : lqTw A P j = 1
@@ -544,24 +540,6 @@ private theorem lk0xlqrows_rec_C2_gen
   rw [h2] at h
   exact h
 
-private theorem lk0xlqrows_rec_B2der_gen
-    {τ : Tag} (hτ : τ = .F4) {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
-    {p₀ p : ℕ} (S : LangSetup τ L p₀) (hp : p.Prime) (hpL : (p : L) ≠ 0)
-    {a : Fin τ.rank → Lˣ} (hT : rootDiagUnit τ a ∈ S.D.torus)
-    (hTp : rootDiagUnit τ a ^ p = 1) (h1 : rootDiagUnit τ a ≠ 1)
-    (i : KernelComponent (rootCharHom a))
-    (h2 : compRank (componentRoots (rootCharHom a) i) = 2)
-    (hn : (componentRoots (rootCharHom a) i).ncard = 8)
-    (hinner : twistInner (componentRoots (rootCharHom a) i)
-      ((S.ρ : (Fin τ.rank → ℤ) → _)^[componentOrbitLength S.ρ
-        (componentRoots (rootCharHom a) i)]))
-    {N : ℕ} (hN : S.D.q ^ componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) = 2 ^ N)
-    (hN1 : N = 1) :
-    GGHasLabel ⟨.B2der, 0, 1⟩
-      (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
-        Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) :=
-  lq_rec_B2der hτ S hp hpL hT hTp h1 i h2 hn hinner hN hN1
-
 private theorem lk0xlqrows_label_C2_one (tw : ℕ) {nEff : ℕ} (h : nEff = 1) :
     (k0LabelOf .C 2 tw nEff).lab = ⟨.B2der, 0, 1⟩ := by
   subst h
@@ -605,7 +583,7 @@ theorem lq_row_C
     obtain ⟨-, -, hz⟩ := lq_nodes_basic A P j
     have hs : ∀ x ∈ ([0, 1, 2, 3] : List ℕ), A.row.s.getD x 0 = 0 := fun x hx =>
       (hz x (by rw [hc]; exact hx)).2
-    have hsum := ggKacShVecs_sum (k0DiagOf A.row.T).marks p A.row.s A.row.s_mem
+    have hsum := k0patVecs_sum (k0DiagOf A.row.T).marks p A.row.s A.row.s_mem
     have hm : (k0DiagOf A.row.T).marks = [1, 2, 3, 4, 2] := by rw [hT]; rfl
     rw [Fin.sum_univ_eq_sum_range (fun i => (k0DiagOf A.row.T).marks.getD i 0 * A.row.s.getD i 0)
       _, hm] at hsum
@@ -630,7 +608,7 @@ theorem lq_row_C
     rfl
   have hτ : A.tau = .F4 := lk0xlqrows_tau_F4 A hT
   have hn1 : 1 ≤ A.row.D.orbits[j].lab.n := lq_orbit_n_pos A P j hlab.1
-  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall A.a_pow
+  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one A.a_pow
   have hdesc := lq_descriptor_eq A P j
   rw [hct] at hdesc
   have hlabel : A.row.D.orbits[j].lab = ⟨.C, 3, A.row.D.orbits[j].lab.n⟩ := by
@@ -671,7 +649,7 @@ theorem lq_row_C2
   have hτ : A.tau = .F4 :=
     lk0xlqrows_tau_F4 A ((lq_fam_facts A P j).2.2.2.2.1 (by rw [hct]))
   have hn1 : 1 ≤ A.row.D.orbits[j].lab.n := lq_orbit_n_pos A P j hlab.1
-  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall A.a_pow
+  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one A.a_pow
   have hin := lq_twistInner_of_shape A P j hrank hn (by omega) (by omega) (by omega) (by omega)
   have hdesc := lq_descriptor_eq A P j
   have hnE : A.row.D.orbits[j].lab.n = (P.orbitNodes j).length * lab.n := by
@@ -682,7 +660,7 @@ theorem lq_row_C2
       rw [hdesc]
       exact lk0xlqrows_label_C2_one _ (by rw [← hnE]; exact hN1)
     refine ⟨by rw [hlabel]; exact ⟨le_refl 1, rfl, rfl⟩, ?_⟩
-    have h := lk0xlqrows_rec_B2der_gen hτ A.setup hpair.1 (lq_p_ne_zero hpair) A.a_torus hTp
+    have h := lq_rec_B2der hτ A.setup hpair.1 (lq_p_ne_zero hpair) A.a_torus hTp
       A.a_ne (P.repr j) hrank hn hin (lq_qpow A P j) hN1
     rw [hlabel]
     exact h

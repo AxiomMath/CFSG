@@ -28,7 +28,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.RankThree.PartOne.FOC.CompCommutator
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public noncomputable section
 
@@ -52,7 +51,7 @@ theorem mem_of_full_three_card
   let S := E ⊔ C
   let : CFSG.IsElementaryAbelian 3 E := hE.isElementaryAbelian
   let : CFSG.IsElementaryAbelian 3 C :=
-    (CFSG.Open.isElemAbelian_zpowers hg3).isElementaryAbelian
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hg3).isElementaryAbelian
   have hCE : C ≤ Subgroup.centralizer (E : Set (V ≃ₗ[K] V)) :=
     Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_iff.mpr fun e he => (hgE e he).symm)
   let : CFSG.IsElementaryAbelian 3 S := CFSG.IsElementaryAbelian.sup_of_le_centralizer hCE

@@ -22,19 +22,10 @@ theorem image_getD_lt {G : Type*} [Group G] (gens : List G) :
     obtain ⟨l, hl, rfl⟩ := List.getElem_of_mem hg
     exact ⟨l, hl, by rw [List.getD_eq_getElem _ _ hl]⟩
 
-theorem setOf_mem_pair {G : Type*} (a b : G) : {g | g ∈ [a, b]} = ({a, b} : Set G) := by
-  ext g
-  simp
-
 theorem setOf_mem_four {G : Type*} (a b c d : G) :
     {g | g ∈ [a, b, c, d]} = ({a, b, c, d} : Set G) := by
   ext g
   simp
-
-theorem rowsMatrix_toArray_getElem! {L : List Native.Rows} {l : ℕ} (hl : l < L.length) :
-    rowsMatrix 24 L.toArray[l]! = rowsMatrix 24 (L.getD l Native.one) := by
-  rw [getElem!_pos L.toArray l (by simpa using hl), List.getElem_toArray,
-    List.getD_eq_getElem _ _ hl]
 
 theorem rep_arr {Gs : List Native.Rows} {gens : List GL24} (hG : List.Forall₂ MRep Gs gens) :
     ∀ l < Gs.toArray.size, valHom ((fun l => gens.getD l 1) l) =

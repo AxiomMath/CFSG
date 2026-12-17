@@ -3,14 +3,13 @@ module
 public import CFSG.Monster.Xi.Grey
 public import CFSG.Monster.Lagrangian
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Monster.Xi
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin
-
-private theorem zmod2_add_self' : ∀ c : ZMod 2, c + c = 0 := by decide
 
 private theorem forall_fin6 {P : (Fin 6 → ZMod 2) → Prop}
     (h : ∀ a b c d e f : ZMod 2, P ![a, b, c, d, e, f]) : ∀ μ, P μ := by
@@ -180,7 +179,7 @@ theorem lowerPairs_subset_Hstar : lowerPairs ⊆ Hstar := by
   refine mem_Hstar_iff.2 fun μ => ?_
   rw [pair_mk, dotProduct_add, dotProduct_single, dotProduct_single, mul_one, mul_one,
     coe_greyC_lower μ j hr, coe_greyC_lower μ j hs]
-  exact zmod2_add_self' _
+  exact two_add_self _
 
 private theorem single_lower : ∀ j : Fin 6,
     Pi.single (coord 1 j) 1 = g j + greyGamma (fun k => if k = j then 0 else 1) +

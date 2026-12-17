@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSplit
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,13 +58,6 @@ theorem Represents.exists_scalar {x : G} {X X' : GL ι K} (hX : Represents e x X
   rw [h] at hc
   rw [hc]
   group
-
-theorem eq_one_of_odd_of_pow {M : Type*} [Monoid M] {z : M} (hodd : Odd (orderOf z)) {k : ℕ}
-    (hk : z ^ 2 ^ k = 1) : z = 1 := by
-  have hdvd := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime (orderOf z) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop hdvd)
 
 theorem eq_of_represents (hZ : Odd (Nat.card (center ↥A))) {y y' : G} {X : GL ι K}
     (hy : Represents e y X) (hy' : Represents e y' X) {k k' : ℕ} (h2 : y ^ 2 ^ k = 1)

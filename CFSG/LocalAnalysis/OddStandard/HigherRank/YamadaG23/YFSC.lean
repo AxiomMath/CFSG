@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YFQ8
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YFGen
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YFR
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,44 +14,10 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
 
-private lemma conjSub_mul {G : Type} [Group G] (a b : G) (Y : Subgroup G) :
-    conjSub (a * b) Y = conjSub a (conjSub b Y) := by
-  unfold conjSub
-  rw [Subgroup.map_map (g := (MulAut.conj a).toMonoidHom) (f := (MulAut.conj b).toMonoidHom)]
-  congr 1
-  ext x
-  change MulAut.conj (a * b) x = MulAut.conj a (MulAut.conj b x)
-  rw [MulAut.conj_apply, MulAut.conj_apply, MulAut.conj_apply]
-  group
-
 private lemma mem_normalizer_iff_conjSub_eq {G : Type} [Group G] {H : Subgroup G} {g : G} :
     g ∈ normalizer (H : Set G) ↔ conjSub g H = H := by
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   rfl
-
-private lemma frame_Sσ_eq_sup {Γ : Type} [Group Γ] (fr : Frame Γ) :
-    fr.Sσ = fr.S ⊔ closure ({fr.σ} : Set Γ) := by
-  rw [Frame.Sσ, SFrame.S, ← Subgroup.closure_union]
-  congr 1
-  ext x
-  simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
-  tauto
-
-private lemma zpow_two_eq_one_or_self {Γ : Type} [Group Γ] {x : Γ} (hx : x ^ 2 = 1) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · left
-    rw [orderOf_eq_one_iff.mp h1, one_zpow]
-  · have hmod := zpow_mod_orderOf x k
-    rw [h2] at hmod
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [← hmod, show k % ((2 : ℕ) : ℤ) = 0 from by simpa using h0]
-      simp
-    · right
-      rw [← hmod, show k % ((2 : ℕ) : ℤ) = 1 from by simpa using h1]
-      simp
 
 private lemma mem_sup_closure_or {Γ : Type} [Group Γ] {S : Subgroup Γ} {σ : Γ}
     (hσ : σ ^ 2 = 1) (hnorm : ∀ s ∈ S, σ * s * σ⁻¹ ∈ S) :
@@ -65,7 +32,7 @@ private lemma mem_sup_closure_or {Γ : Type} [Group Γ] {S : Subgroup Γ} {σ : 
     · exact Or.inl hyS
     · rw [← Subgroup.zpowers_eq_closure] at hyσ
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hyσ
-      rcases zpow_two_eq_one_or_self hσ k with h1 | hσ'
+      rcases rankBound_zpow_cases hσ k with h1 | hσ'
       · exact Or.inl (by rw [← hk, h1]; exact S.one_mem)
       · exact Or.inr ⟨1, S.one_mem, by rw [← hk, hσ', one_mul]⟩
   · exact Or.inl S.one_mem
@@ -141,7 +108,7 @@ theorem s3_R1_RneT (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     obtain ⟨y, hyS, hy | hy⟩ := s3_R_cases s hS h31 r hr
     · rw [hy]
       exact mem_normalizer_iff_conjSub_eq.mp (hS_NU hyS)
-    · rw [hy, conjSub_mul y s.t U, htN]
+    · rw [hy, y7c_conjSub_mul y s.t U, htN]
       exact mem_normalizer_iff_conjSub_eq.mp (hS_NU hyS)
   have hle_R : normIn e.T₁ U ⊓ s.T ≤ s.R := by
     intro y hy
@@ -179,7 +146,7 @@ theorem s3_R1_RneT (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
           (Subgroup.mem_normalizer_iff.mp (frame_sigma_normalizes s.fr' s.facts.1) a).mp ha
       have hjy_dec : jy ∈ s.fr'.S ∨ ∃ p ∈ s.fr'.S, jy = p * s.fr'.σ := by
         refine mem_sup_closure_or (hσ := frame_sigma_sq s.fr' s.facts.1) hnormσ jy ?_
-        rwa [← frame_Sσ_eq_sup s.fr']
+        rwa [← y4_Sσ_eq_sup s.fr']
       rcases hjy_dec with hjyS' | ⟨p, hpS, hp_eq⟩
       · exact absurd hjyS' hjyS
       · obtain ⟨-, g, hgT, -, hgActs, -⟩ := fusionDef_aut s hS h31 hOut hRT
@@ -206,8 +173,8 @@ theorem s3_R1_RneT (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
         have hrU : conjSub r U = U := mem_normalizer_iff_conjSub_eq.mp (hS_NU hrS)
         have hgU : conjSub g U = V := s3_swap hS hZ s hgT hgActs
         have hconj : conjSub y U = conjSub r V := by
-          rw [hy_eq, conjSub_mul (r * g) (s.t ^ m) U,
-            conjSub_mul r g (conjSub (s.t ^ m) U), htmU, hgU]
+          rw [hy_eq, y7c_conjSub_mul (r * g) (s.t ^ m) U,
+            y7c_conjSub_mul r g (conjSub (s.t ^ m) U), htmU, hgU]
         have hne : conjSub r V ≠ U := by
           have hinj : Function.Injective (Subgroup.map (MulAut.conj r).toMonoidHom) :=
             Subgroup.map_injective (MulAut.conj r).injective
@@ -226,7 +193,7 @@ theorem s3_R1_RneT (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     rw [hmem_R1 x]
     exact ⟨fun h => h.2, fun h => ⟨hx, h⟩⟩
   rcases hpermb b hb with ⟨hbU, hbV⟩ | ⟨hbU, hbV⟩
-  · have hbg_eq : conjSub (b * g) U = V := by rw [conjSub_mul b g U, hgU, hbV]
+  · have hbg_eq : conjSub (b * g) U = V := by rw [y7c_conjSub_mul b g U, hgU, hbV]
     refine Or.inr ⟨(hbR1 b hb).mpr hbU, ?_⟩
     rw [hbR1 (b * g) (e.T₁.mul_mem hb hgT1), hbg_eq]
     exact fun h => hUV h.symm
@@ -234,7 +201,7 @@ theorem s3_R1_RneT (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
       rw [hbR1 b hb]
       exact fun h => hUV (hbU.symm.trans h).symm
     have hbg_in : b * g ∈ normIn e.T₁ U := by
-      rw [hbR1 (b * g) (e.T₁.mul_mem hb hgT1), conjSub_mul b g U, hgU, hbV]
+      rw [hbR1 (b * g) (e.T₁.mul_mem hb hgT1), y7c_conjSub_mul b g U, hgU, hbV]
     exact Or.inl ⟨hbg_in, hb_notin⟩
 
 end CFSG.OddStandard.HigherRank.YamadaG23

@@ -16,8 +16,6 @@ import CFSG.LieType.Chevalley.C2E6StandardFixedData
 import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
-import CFSG.LieType.Universal.Spin.Roots
-import CFSG.LieType.Universal.Unitary
 import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData
@@ -43,7 +41,7 @@ theorem entrywise_eq_one_of_conj_pinnedElt
   obtain ⟨w, hw⟩ := SeitzReduction.EPilot.exists_smul_eq_highRoot_of_pos hτ hβ hβp
   set n := canonicalRep (coxeterSystem τ) K w with hn_def
   have hn : ∀ c, n * pinnedX τ K β c * n⁻¹ = pinnedX τ K (SeitzReduction.highRoot τ) c :=
-    fun c => by rw [hn_def, canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hβ c, hw]
+    fun c => by rw [hn_def, RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hβ c, hw]
   have hg' : ∀ c, n * g * n⁻¹ * pinnedX τ K (SeitzReduction.highRoot τ) (σ c) *
       (n * g * n⁻¹)⁻¹ = pinnedX τ K (SeitzReduction.highRoot τ) c := by
     intro c

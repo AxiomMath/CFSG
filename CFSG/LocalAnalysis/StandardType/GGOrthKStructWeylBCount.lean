@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOrthKStructDefs
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,17 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open CFSG.StandardType.GGHalf CFSG.StandardType.SpJoin
   CFSG.LieType.Universal.SpecialLinear Matrix
-
-private theorem okCnt_inv_eq_self {x : Multiplicative (ZMod 3)} (h : x⁻¹ = x) : x = 1 := by
-  revert x
-  decide
-
-private theorem okCnt_card_zmod3 : Nat.card (Multiplicative (ZMod 3)) = 3 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-
-private theorem okCnt_card_pi (k : ℕ) :
-    Nat.card (Fin k → Multiplicative (ZMod 3)) = 3 ^ k := by
-  rw [Nat.card_fun, Nat.card_fin, okCnt_card_zmod3]
 
 private theorem okCnt_coordInv_update_one {k : ℕ} (i : Fin k)
     (b : Fin k → Multiplicative (ZMod 3)) :
@@ -38,7 +29,7 @@ private noncomputable def okCnt_invEquiv {k : ℕ} (i : Fin k) :
   invFun b := (⟨Function.update b i 1, okCnt_coordInv_update_one i b⟩, b i)
   left_inv := by
     rintro ⟨⟨a, ha⟩, s⟩
-    have hai : a i = 1 := okCnt_inv_eq_self (by
+    have hai : a i = 1 := eq_one_of_inv_eq_self (by
       have h := congrFun ha i
       rwa [coordInv_apply, Function.update_apply, ite_eq_left rfl] at h)
     have hfirst : Function.update (Function.update a i s) i 1 = a := by
@@ -106,14 +97,14 @@ theorem ggOrthKStruct_refl_count {k : ℕ} (i : Fin k) :
             coordPerm k 3 (Equiv.swap i ⟨i.val + 1, hlt⟩) a = a} ×
             Multiplicative (ZMod 3)) = Nat.card (Fin k → Multiplicative (ZMod 3)) :=
         Nat.card_congr (okCnt_swapEquiv i ⟨i.val + 1, hlt⟩ hij)
-      rw [Nat.card_prod, okCnt_card_zmod3, okCnt_card_pi k] at h1
+      rw [Nat.card_prod, wreath_card_zmod_three, okEq_card_coords k] at h1
       exact h1
     · have hsp : spReflPerm k 3 i = coordInv k 3 i := spReflPerm_of_not_lt k 3 i hlt
       rw [hsp]
       have h1 : Nat.card ({a : Fin k → Multiplicative (ZMod 3) // coordInv k 3 i a = a} ×
             Multiplicative (ZMod 3)) = Nat.card (Fin k → Multiplicative (ZMod 3)) :=
         Nat.card_congr (okCnt_invEquiv i)
-      rw [Nat.card_prod, okCnt_card_zmod3, okCnt_card_pi k] at h1
+      rw [Nat.card_prod, wreath_card_zmod_three, okEq_card_coords k] at h1
       exact h1
 
 end CFSG.StandardType

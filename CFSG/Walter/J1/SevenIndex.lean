@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.J1.Seven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,7 +21,7 @@ theorem exists_mul_of_involution {x t : G} (hx1 : x ≠ 1) (hx : Nat.Coprime (or
       Set G)) :
     w * t ∈ Subgroup.centralizer ({x} : Set G) := by
   set A := Subgroup.centralizer ({x} : Set G)
-  have hw2 := (orderOf_eq_two_iff.mp hw).1
+  have hw2 := (orderOf_two_iff.mp hw).1
   have hwinv : ∀ a ∈ A, w * a * w⁻¹ = a⁻¹ :=
     inv_of_inf_centralizer_eq_bot hw2 hwN (by
       rw [inf_comm]
@@ -43,10 +47,10 @@ theorem exists_mem_centralizer_of_mem_normalizer {x t : G} (hx1 : x ≠ 1)
       Set G)) :
     ∃ b ∈ Subgroup.centralizer ({x} : Set G), b⁻¹ * g ∈ Subgroup.centralizer ({t} : Set G) := by
   set A := Subgroup.centralizer ({x} : Set G)
-  have ht2 := (orderOf_eq_two_iff.mp ht).1
+  have ht2 := (orderOf_two_iff.mp ht).1
   have htinv : ∀ a ∈ A, t * a * t⁻¹ = a⁻¹ := h.inv_of_mem_centralizer hx1 hx ht htx
   have htN : t ∈ Subgroup.normalizer (A : Set G) :=
-    mem_normalizer_of_conj_mem fun a ha => by rw [htinv a ha]; exact A.inv_mem ha
+    mem_normalizer_of_forall fun a ha => by rw [htinv a ha]; exact A.inv_mem ha
   have hw : orderOf (g * t * g⁻¹) = 2 := by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, ht]
   have hwN : g * t * g⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hg htN) (Subgroup.inv_mem _ hg)
@@ -186,7 +190,7 @@ theorem eq_one_of_conj_mem_normalizer {x t : G} (hx1 : x ≠ 1) (hx : Nat.Coprim
   have hCa := h.centralizer_eq_of_mem hx1 hx ht htx ha ha1
   apply hg
   have hginv : g⁻¹ ∈ Subgroup.normalizer (A : Set G) := by
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     rw [inv_inv]
     have hwa : w ∈ Subgroup.centralizer ({a} : Set G) := hCa ▸ hw
     change g⁻¹ * w * g ∈ Subgroup.centralizer ({x} : Set G)
@@ -227,7 +231,7 @@ theorem dvd_index_sub_one {x t : G} (hx1 : x ≠ 1) (hx : Nat.Coprime (orderOf x
       one_smul := fun q => Subtype.ext (one_smul G (q : G ⧸ N))
       mul_smul := fun a b q => Subtype.ext (mul_smul (a : G) (b : G) (q : G ⧸ N)) }
   have : Finite F := Set.toFinite _ |>.to_subtype
-  have hdvd := card_dvd_of_free (K := A) (X := F) (by
+  have hdvd := Sporadic.FischerOddCore.card_dvd_of_free (K := A) (X := F) (by
     rintro a ⟨q, hq⟩ haq
     have h1 : (a : G) • q = q := congrArg Subtype.val haq
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q

@@ -12,13 +12,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom onCenterQuotient
   onCenterQuotient_apply_mk)
 
-theorem cover_hom_mkC {L : Type*} [Group L] (h : Cover →* L) (v : List (Fin 5 × Bool)) :
-    h (mkC v) = FreeGroup.lift (fun i => h (PresentedGroup.of i)) (FreeGroup.mk v) := by
-  rw [mkC, ← MonoidHom.comp_apply]
-  exact DFunLike.congr_fun (FreeGroup.ext_hom _ _ fun i => by
-    rw [MonoidHom.comp_apply, FreeGroup.lift_apply_of]
-    rfl) _
-
 theorem center_eq_cover_word
     {L : Type*} [Group L] (q : L →* T46) (hker : q.ker = center L) (h : Cover →* L)
     (hhs : Function.Surjective h) (hhq : ∀ x, q (h x) = coverπ x) {z : L} (hz : z ∈ center L) :
@@ -86,10 +79,10 @@ theorem not_lift_diagonal_of_fix
     lift_eq_lift_substWord_of_lift q hq hker.le genE deltaWords diagonalAut.toMonoidHom hδ ℓ hℓ
       α.toMonoidHom hfix' t hα w
   have eA : h (mkC obsWordA) = h (mkC obsWordA') := by
-    rw [cover_hom_mkC, cover_hom_mkC]
+    rw [EvenSmallLie.UnitarySix.hom_mkC_eq_lift, EvenSmallLie.UnitarySix.hom_mkC_eq_lift]
     exact key obsWordA (mk_substWord_commGenWords_mem_commutator _) lift_genE_obsWordA
   have eB : h (mkC obsWordB) = h (mkC obsWordB') := by
-    rw [cover_hom_mkC, cover_hom_mkC]
+    rw [EvenSmallLie.UnitarySix.hom_mkC_eq_lift, EvenSmallLie.UnitarySix.hom_mkC_eq_lift]
     exact key obsWordB (mk_substWord_commGenWords_mem_commutator _) lift_genE_obsWordB
   rw [obsWordA, mkC_substWord_commGenWords, mkC_obsWordA', map_mul] at eA
   rw [obsWordB, mkC_substWord_commGenWords, mkC_obsWordB', map_mul, map_pow] at eB

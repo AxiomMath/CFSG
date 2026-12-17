@@ -5,6 +5,7 @@ import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import CFSG.Quasithin.Recognition.St84.G24Tools
 import CFSG.Quasithin.Background.SpecialPGroupCenter
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

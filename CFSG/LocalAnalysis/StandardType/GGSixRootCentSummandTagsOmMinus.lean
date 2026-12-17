@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerOmega
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoEightBasic
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusTenBasic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

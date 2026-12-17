@@ -18,16 +18,13 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P T B : Subgroup G} {e : ℕ
 
 theorem prime (hc : BinaryActionRankCounterexample G p P T B e ρ) : p.Prime := hc.oddPrimeClassTwoAction.setting.prime
 
-theorem elemAbelian (hc : BinaryActionRankCounterexample G p P T B e ρ) : CFSG.Open.IsElemAbelian p P :=
-  isElemAbelian_of_binary_rank_counterexample hc
-
 set_option warn.classDefReducibility false in
 @[expose] noncomputable def pCommGroup (hc : BinaryActionRankCounterexample G p P T B e ρ) : CommGroup ↥P :=
   { (inferInstance : Group ↥P) with
-    mul_comm := fun a b => (elemAbelian hc).1.is_comm.comm a b }
+    mul_comm := fun a b => (isElemAbelian_of_binary_rank_counterexample hc).1.is_comm.comm a b }
 
 theorem pExp (hc : BinaryActionRankCounterexample G p P T B e ρ) : ∀ x : ↥P, x ^ p = 1 := fun x =>
-  Subtype.ext (by simpa using (elemAbelian hc).2 x x.2)
+  Subtype.ext (by simpa using (isElemAbelian_of_binary_rank_counterexample hc).2 x x.2)
 
 @[expose] def Space (_hc : BinaryActionRankCounterexample G p P T B e ρ) : Type := Additive ↥P
 

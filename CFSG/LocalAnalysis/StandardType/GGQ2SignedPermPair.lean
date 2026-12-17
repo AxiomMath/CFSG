@@ -9,15 +9,6 @@ namespace CFSG.StandardType.GGQ2Frame.PlaneRaw
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem swapEquiv_mul_self (t : ℕ) (i j : Fin t) :
-    swapEquiv t i j * swapEquiv t i j = 1 := by
-  ext u k
-  simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, swapEquiv_apply]
-  have h : ∀ x : Fin t, Equiv.swap i j (Equiv.swap i j x) = x := by
-    intro x
-    simp
-  rw [h]
-
 private theorem swapEquiv_comm (t : ℕ) (i j : Fin t) :
     swapEquiv t j i = swapEquiv t i j := by
   ext u k

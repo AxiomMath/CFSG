@@ -20,7 +20,7 @@ omit [Finite G] in
 theorem sec8_conj_Vone {g : G} {Q V B' C' : Subgroup G} (hQ : conjSubgroup g Q = Q)
     (hV : conjSubgroup g V = V) :
     conjSubgroup g (Vone Q B' C' V) = Vone Q (conjSubgroup g B') (conjSubgroup g C') V := by
-  simp only [Vone, CFSG.RankThree.GF2n.conjSubgroup_inf, conjSubgroup_sup', QB_conj, hQ, hV]
+  simp only [Vone, CFSG.RankThree.GF2n.conjSubgroup_inf, Tim77.conjSubgroup_sup_t77, QB_conj, hQ, hV]
 
 theorem sec8_point_of_vec {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec8Hyp hc n t) {m : ℕ}
     {K : Type} [Field K] [Finite K] {φ : ↥(Rt M (LB M Q B) t) →* GL (Fin m ⊕ Fin m) K}
@@ -200,7 +200,7 @@ theorem sec8_canon_exists_h (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
     sec8_conjSubgroup_eq_of_mem_normalizer hgV
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hCV : conjSubgroup r B ⊔ Z ≤ Vt M (LB M Q B) B Z t := hc.conj_Rt_le_Vt ht hrR
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBg : conjSubgroup g B ⊔ Z ≤ Vt M (LB M Q B) B Z t := by
     refine sup_le ?_ hZV
     have h1 : conjSubgroup g B ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) :=

@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Balance.TheoremQNormalizer
 public import CFSG.ClassicalInvolution.Generic.Frame
 public import CFSG.ClassicalInvolution.Reduction
 import CFSG.ClassicalInvolution.PerfectCase.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,7 +23,7 @@ theorem conjInvariant_conjugateSet (J : Subgroup G) : ConjInvariant (conjugateSe
   rintro n K ⟨g, rfl⟩
   refine ⟨g * n⁻¹, ?_⟩
   show (J.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj n).toMonoidHom = _
-  rw [map_map_conj]
+  rw [Subgroup.map_conj_map_conj]
   simp
 
 @[expose] def HasEFrameRank4 (J : Subgroup G) : Prop :=
@@ -73,20 +75,13 @@ theorem card_closure_pair_le {a b : G} (hab : a * b = b * a) (ha : a * a = 1) (h
   rw [h2, Set.ncard_coe_finset]
   exact Finset.card_le_four
 
-theorem isPGroup_two_of_mul_self_eq_one {H : Subgroup G} (h : ∀ x ∈ H, x * x = 1) :
-    IsPGroup 2 H := by
-  intro x
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simpa [pow_two] using h x x.2
-
 theorem exists_card_eight_of_isElemAbelian [Finite G] {L : Subgroup G} (hL : IsElemAbelian 2 L)
     (h8 : 8 ≤ Nat.card L) {a b : G} (ha : a ∈ L) (hb : b ∈ L) :
     ∃ E₀ : Subgroup G, E₀ ≤ L ∧ IsElemAbelian 2 E₀ ∧ Nat.card E₀ = 8 ∧ a ∈ E₀ ∧ b ∈ E₀ := by
   have hsq : ∀ x ∈ L, x * x = 1 := fun x hx => by
     have := hL.2 x hx
     rwa [pow_two] at this
-  obtain ⟨m, hm⟩ := (isPGroup_two_of_mul_self_eq_one hsq).exists_card_eq
+  obtain ⟨m, hm⟩ := (isPGroup_of_mul_self hsq).exists_card_eq
   have h8L : 2 ^ 3 ∣ Nat.card L := by
     rw [hm] at h8 ⊢
     refine Nat.pow_dvd_pow 2 ?_
@@ -101,7 +96,7 @@ theorem exists_card_eight_of_isElemAbelian [Finite G] {L : Subgroup G} (hL : IsE
     · exact ha
     · exact hb
   have hV8 : Nat.card V ∣ 2 ^ 3 := by
-    obtain ⟨k, hk⟩ := (isPGroup_two_of_mul_self_eq_one fun x hx => hsq x (hVL hx)).exists_card_eq
+    obtain ⟨k, hk⟩ := (isPGroup_of_mul_self fun x hx => hsq x (hVL hx)).exists_card_eq
     have h4 : Nat.card V ≤ 4 := card_closure_pair_le hab (hsq a ha) (hsq b hb)
     rw [hk] at h4 ⊢
     refine Nat.pow_dvd_pow 2 ?_
@@ -154,7 +149,7 @@ theorem toralFrame_isQuasisimple (Fr : ToralFrame F Ω E S) {L : Subgroup G} (hL
   obtain ⟨φ, rfl, hD⟩ := Fr.inSigma hL
   have h4 : 4 ≤ Nat.card F := by have := Fr.five; omega
   let e : SL(2, F) ≃* φ.range := MonoidHom.ofInjective hD.inj
-  exact Components.quasisimple_of_equiv e.symm (isQuasisimple_specialLinearGroup_two h4)
+  exact Open.IsQuasisimple.of_mulEquiv e.symm (isQuasisimple_specialLinearGroup_two h4)
 
 theorem commutator_eq_top_of_mem_frame (Fr : ToralFrame F Ω E S) {L : Subgroup G} (hL : L ∈ S) :
     commutator L = ⊤ :=

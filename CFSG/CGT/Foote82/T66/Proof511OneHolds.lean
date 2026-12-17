@@ -8,6 +8,7 @@ public import CFSG.CGT.Foote82.T66.Proof511PSL43
 public import CFSG.CGT.Foote82.T66.Proof511Cover
 public import CFSG.Milestones.CL_LIT_GH74_sectional_two_rank_four
 public import CFSG.CGT.Foote82.T66.Proof511SylLie
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

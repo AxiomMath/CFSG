@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalScalarKernelGeometry
 public import CFSG.ClassicalGroups.Orthogonal.Lines
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

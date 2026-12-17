@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuX17Odd
 import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuGold
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCenter
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuTrans
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -240,7 +241,7 @@ theorem dempwolff217
           obtain ⟨n, rfl⟩ := hz
           exact (Commute.zpow_left (show Commute f a from congrArg Subtype.val
             (hAel.1.is_comm.comm ⟨f, hfA⟩ ⟨a, ha⟩)) n).eq
-      have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hcomm
+      have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hcomm
       have hinf : zpowers f ⊓ zpowers a = ⊥ := by
         rw [eq_bot_iff]
         intro z hz

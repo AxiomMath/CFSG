@@ -1,14 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeGlue
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeGlueCert
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModelsCert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeNormXR
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeInputs
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeEnd
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeCase
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.LocalComp.HeGlueCheck
+import Certificates.Kernel.LocalComp.HeModelCheck
 
 public section
 
@@ -25,34 +27,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {A R : Subgroup G} {g : G} {E F S₁ Q : Subgroup G}
   {z : G}
-
-theorem z_mem_of_card (hQ : Sec4Q G A R g E F S₁ Q z) {X : Subgroup G}
-    (hQX : Q ≤ normalizer (X : Set G)) (hcard : Nat.card (Q ⊓ X : Subgroup G) = 16) : z ∈ X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent Q := hQ.extraspecial.1.isNilpotent
-  have hN : (X.subgroupOf Q).Normal := by
-    constructor
-    intro x hx q
-    rw [mem_subgroupOf] at hx ⊢
-    simp only [coe_mul, coe_inv]
-    exact (mem_normalizer_iff.mp (hQX q.2) x).mp hx
-  have hne : X.subgroupOf Q ≠ ⊥ := by
-    intro h
-    have h1 : Nat.card (X.subgroupOf Q) = 16 := by
-      rw [← hcard, inf_comm, ← inf_subgroupOf_right X Q]
-      exact Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv
-    rw [h, card_bot] at h1
-    exact absurd h1 (by norm_num)
-  obtain ⟨y, hy1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyX : ((y : Q) : G) ∈ X := mem_subgroupOf.mp (mem_inf.mp y.2).1
-  have hyZ : ((y : Q) : G) ∈ centerIn Q := by
-    refine mem_centerIn.mpr ⟨(y : Q).2, mem_centralizer_iff.mpr fun w hw => ?_⟩
-    exact congrArg Subtype.val ((mem_center_iff.mp (mem_inf.mp y.2).2) ⟨w, hw⟩)
-  rw [hQ.center_Q] at hyZ
-  rcases eq_one_or_eq_of_mem_zpowers hQ.order_z hyZ with h | h
-  · exact absurd (Subtype.ext (Subtype.ext h)) hy1
-  · rwa [← h]
 
 omit [Finite G] in
 theorem centralizer_le_of_mulEquiv {X : Subgroup G} (hzX : z ∈ X)
@@ -179,14 +153,6 @@ theorem map_subgroupOf_range_eq {P K : Type*} [Group P] [Group K] (Φ : P →* G
       exact ha
     · simp
 
-omit [Finite G] in
-theorem map_map_conj {P K : Type*} [Group P] [Group K] (ψ : P →* K) (π : P) (S : Subgroup P) :
-    (S.map (MulAut.conj π).toMonoidHom).map ψ = (S.map ψ).map (MulAut.conj (ψ π)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 theorem isSporadic_of_hePiHom
     (hQ : Sec4Q G A R g E F S₁ Q z) (hs : IsSimpleGroup G)
     (hO2 : pCoreOf 2 (centralizer ({z} : Set G)) = Q) (hRA : R ≤ A)
@@ -222,7 +188,7 @@ theorem isSporadic_of_hePiHom
       exact Subtype.ext (MonoidHom.ofInjective_apply hinj).symm
     simp [he, hψP, this]
   have hRM : (R.subgroupOf H).map (HeEnd.transportHom e) = M := by
-    rw [hT, map_subgroupOf_range_eq, hRΦ, map_map_conj, MonoidHom.map_closure, hM]
+    rw [hT, map_subgroupOf_range_eq, hRΦ, map_map_conj_comm, MonoidHom.map_closure, hM]
     rfl
   have hzH : z ∈ H := hCΦ (mem_centralizer_singleton_iff.mpr rfl)
   have hEL : E ≤ AS76b.oUpperTwoPrime (normalizer (E : Set G)) :=
@@ -287,8 +253,8 @@ theorem sec4HeCase_of_cent
   intro G _ _ A R g E F S₁ Q z hQ hs hO2 hY h46 hNX hS₁ hC
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF : HexaFacts := hexaFacts
-  have hm : heModelCheck = true := he_modelCheck
-  have hg : heGlueCheck = true := he_glueCheck
+  have hm : heModelCheck = true := CertificateChecks.KernelLC.HeModelCheck.heModelCheck_true
+  have hg : heGlueCheck = true := CertificateChecks.KernelLC.HeGlue.heGlueCheck_true
   have hM : HeModelFacts := heModelFacts_of hm hF
   have hset := hQ.setting
   have hFr := hset.frame

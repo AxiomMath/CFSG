@@ -9,6 +9,8 @@ public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.J4Count.HOrder
+import Certificates.Kernel.J4Count.KFacts
 
 public noncomputable section
 
@@ -21,13 +23,13 @@ theorem fam_J4_local_subgroup_order :
     Nat.card K = 244823040 ∧ (∀ k ∈ K, (∀ n ∈ N, k * n * k⁻¹ = n) → k = 1) ∧
       N ≤ H ∧ K ≤ H ∧ (N.subgroupOf H).Normal ∧ N ⊓ K = ⊥ ∧ N ⊔ K = H ∧
       Nat.card H = 501397585920 ∧ CFSG.IsElementaryAbelian 2 N ∧ Nat.card N = 2048 := by
-  refine ⟨card_K, fun k hk hc => ?_, N_le_H, K_le_H, N_normal_in_H, by rw [inf_comm, K_inf_N],
-    N_sup_K, card_H, N_isElementaryAbelian, by rw [card_N]; norm_num⟩
+  refine ⟨CertificateChecks.KernelJ4Count.card_K', fun k hk hc => ?_, N_le_H, K_le_H, N_normal_in_H, by rw [inf_comm, K_inf_N],
+    N_sup_K, CertificateChecks.KernelJ4Count.card_H', N_isElementaryAbelian, by rw [card_N]; norm_num⟩
   have h1 : ρK ⟨k, hk⟩ = 1 := by
     refine MulEquiv.ext fun n => Subtype.ext ?_
     rw [ρK_apply, MulAut.one_apply]
     exact hc n n.2
-  have := ρK_injective (h1.trans (map_one ρK).symm)
+  have := CertificateChecks.KernelJ4Count.ρK_injective' (h1.trans (map_one ρK).symm)
   rwa [Subgroup.mk_eq_one] at this
 
 theorem R3E_J4_exact_local_eleven_dimensional_binary_action :
@@ -98,7 +100,7 @@ theorem QT_unique_J4_local_normal_module_irreducible :
         have hc := Subgroup.mem_centralizer_iff.1 hh.1 n n.2
         rw [← hc, mul_inv_cancel_right]
       have h2 : (⟨h, hh.2⟩ : H) ∈ N.subgroupOf H := by
-        rw [← ker_ρH]
+        rw [← CertificateChecks.KernelJ4Count.ker_ρH']
         exact h1
       exact Subgroup.mem_subgroupOf.1 h2
     · have : IsMulCommutative N := N_isElementaryAbelian.toIsMulCommutative

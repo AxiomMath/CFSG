@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsSecOrder
 public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaCent
 public import CFSG.RankThree.GF2n.Stroth80.Sec78ZtOm4
 public import CFSG.RankThree.GF2n.Stroth80.Sec7EndBridge
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -22,7 +23,7 @@ theorem comm_mem_CN_of_vanish (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have hrM : r ∈ M := hc.Rt_le_M t hr
   have hyN : y ∈ Subgroup.normalizer (Rt M (LB M Q B) t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hyM hyt)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hyM hyt)
   have hrV : r ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
     hc.Rt_normalizes_Vt ht hr
   have hZn : ∀ m ∈ M, ∀ z ∈ Z, m * z * m⁻¹ ∈ Z := fun m hm z hz =>
@@ -60,12 +61,12 @@ theorem card_Vt_orthogonal (hc : Ctx M Q Z B) {t : G} {m : ℕ} (hm : 2 ≤ m)
     (h : OmegaPlusNat hc t m ∨ OmegaMinusNat hc t m) :
     Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z * Nat.card Z ^ (2 * m) := by
   rcases h with ⟨K, hF, hFin, hK, hnat⟩ | ⟨K, hF, hFin, hK, b, c, hirr, hnat⟩
-  · have h1 := card_of_naturalRep hnat sec39_Z_le_Vt hK
+  · have h1 := card_of_naturalRep hnat aux_Z_le_Vt hK
     have hι : Fintype.card (Fin m ⊕ Fin m) = 2 * m := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
     rwa [hι] at h1
-  · have h1 := card_of_naturalRep hnat sec39_Z_le_Vt hK
+  · have h1 := card_of_naturalRep hnat aux_Z_le_Vt hK
     have hι : Fintype.card (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) = 2 * m := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -104,8 +105,8 @@ theorem card_sup_mul_card_inf_conj (hc : Ctx M Q Z B) {V : Subgroup G} (hZV : Z 
       group
     rw [key]
     exact (conjSubgroup g V).mul_mem (hZW hc') hy
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hVn
-  rw [card_conjSubgroup] at hprod
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hVn
+  rw [natCard_conjSubgroup] at hprod
   rw [sup_comm, inf_comm]
   exact hprod
 
@@ -123,13 +124,13 @@ theorem comm_LB_Wt_mem_QB (hc : Ctx M Q Z B) {V : Subgroup G} (hBV : B ≤ V) {�
     Subgroup.centralizer_le_normalizer (B : Set G)
       (Subgroup.mem_centralizer_iff.mpr fun h hh =>
         Subgroup.mem_centralizer_iff.mp hwC h (hBV hh))
-  have hconj : conjSubgroup w B = B := conjSubgroup_eq_self_iff.mpr hwB
+  have hconj : conjSubgroup w B = B := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hwB
   have hQB : conjSubgroup w (QB B) = QB B := by
     have h1 := QB_conj w B
     rw [hconj] at h1
     exact h1.symm
   have hwN : w ∈ Subgroup.normalizer ((QB B : Subgroup G) : Set G) :=
-    conjSubgroup_eq_self_iff.mp hQB
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hQB
   have hwz : ∀ z ∈ QB B, w * z * w⁻¹ ∈ QB B := fun z hz =>
     (Subgroup.mem_normalizer_iff.mp hwN z).mp hz
   obtain ⟨s, hs, y, hy, rfl⟩ := hc.exists_mul_of_mem_LB hα
@@ -167,7 +168,7 @@ theorem comm_conjMod_mem_conj (h310chi : Stroth310ChiStatement) (hc : Ctx M Q Z 
   have hV : Vt M (LB M Q B) B Z t = Ut Q Z t :=
     (h310chi G M Q Z B hc n t hs.toSec5 (Or.inr hs.omegaNat)).1
   have hZW : Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
-    hc.Z_le_conjSubgroup sec39_Z_le_Vt hg
+    hc.Z_le_conjSubgroup aux_Z_le_Vt hg
   obtain ⟨q₀, hq₀, rfl⟩ : ∃ q₀ ∈ Q, x = q₀ * (g * t * g⁻¹) :=
     ⟨x * (g * t * g⁻¹)⁻¹, hq, by group⟩
   refine ⟨g, hg, fun w hw => ?_⟩
@@ -216,7 +217,7 @@ theorem natPoints_of_omegaMinusNat (hPts : Sec5NatPointsOmegaStatement) (hc : Ct
     hPts G M Q Z B hc n t hs.toSec5 hs.omegaNat r hr.mem hr.plane
   have hMinus' := hom
   obtain ⟨_, _, _, hK₀, _, _, _, hrep₀⟩ := hom
-  have hcard₀ := card_of_naturalRep hrep₀ sec39_Z_le_Vt hK₀
+  have hcard₀ := card_of_naturalRep hrep₀ aux_Z_le_Vt hK₀
   have hι₀ : Fintype.card (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) = 2 * m := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     omega
@@ -227,7 +228,7 @@ theorem natPoints_of_omegaMinusNat (hPts : Sec5NatPointsOmegaStatement) (hc : Ct
   · exfalso
     have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
         (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+    have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
     have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -237,7 +238,7 @@ theorem natPoints_of_omegaMinusNat (hPts : Sec5NatPointsOmegaStatement) (hc : Ct
   · have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
         (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
         (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+    have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
     have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -269,7 +270,7 @@ theorem card_Vt_inf_QB_omegaMinus (h34 : Stroth34Statement) (hRoot : Stroth310Ro
   obtain ⟨u, -, hu0, -, hW, -, -⟩ := hc.omega_points_core h34 hRoot hs5 hnatSO hK
     (ElemMatrixIso.minus hm hirr) hQ h3 hX φ hφ hker ψ hψ hsing
   have hZW0 : Z ≤ Vt M (LB M Q B) B Z t ⊓ QB B :=
-    le_inf (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
+    le_inf (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
   have hW0card : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB B) =
       Nat.card Z * Nat.card K ^ (Fintype.card (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) - 1) := by
     have h1 := card_eq_of_secVec (Z := Z) ψ hZW0 inf_le_left

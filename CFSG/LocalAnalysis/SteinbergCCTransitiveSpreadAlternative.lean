@@ -14,8 +14,8 @@ theorem le_or_le_of_subset_union {U R W : Submodule (ZMod 2) V}
     (h : ∀ w ∈ W, w ∈ U ∨ w ∈ R) : W ≤ U ∨ W ≤ R := by
   by_contra hcon
   push Not at hcon
-  obtain ⟨x, hxW, hxU⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
-  obtain ⟨y, hyW, hyR⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.2
+  obtain ⟨x, hxW, hxU⟩ := not_le_iff_exists_mem_notMem.mp hcon.1
+  obtain ⟨y, hyW, hyR⟩ := not_le_iff_exists_mem_notMem.mp hcon.2
   have hxR : x ∈ R := (h x hxW).resolve_left hxU
   have hyU : y ∈ U := (h y hyW).resolve_right hyR
   rcases h (x + y) (W.add_mem hxW hyW) with hU | hR

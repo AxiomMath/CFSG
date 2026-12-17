@@ -12,20 +12,6 @@ open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [Q.Normal]
 
-private theorem centerOf_conj_mem (g : C) {z : C} (hz : z ∈ centerOf Q) :
-    g * z * g⁻¹ ∈ centerOf Q := by
-  obtain ⟨hzQ, hzc⟩ := Subgroup.mem_inf.mp hz
-  refine Subgroup.mem_inf.mpr ⟨(inferInstance : Q.Normal).conj_mem z hzQ g, ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hxQ : g⁻¹ * x * g ∈ Q := by
-    simpa using (inferInstance : Q.Normal).conj_mem x hx g⁻¹
-  have h1 : (g⁻¹ * x * g) * z = z * (g⁻¹ * x * g) :=
-    (Subgroup.mem_centralizer_iff.mp hzc) (g⁻¹ * x * g) hxQ
-  calc x * (g * z * g⁻¹) = g * ((g⁻¹ * x * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-    _ = (g * z * g⁻¹) * x := by group
-
 theorem AschbacherHyp.centralizer_commutator_le_of_le_commutator [Finite C]
     (hC : AschbacherHyp C Q) (hQL : Q ≤ commutator C) :
     centralizer (commutator C : Set C) ≤ centerOf Q := by

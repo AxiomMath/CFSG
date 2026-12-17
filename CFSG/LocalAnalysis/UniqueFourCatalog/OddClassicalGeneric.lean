@@ -2,31 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.QuotientWitness
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.QuasisimpleCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.UniqueFourCatalog
-
-private theorem conj_mem_centralizer_aux {H : Type} [Group H] (N : Subgroup H) [N.Normal]
-    (hNc : N ≤ Subgroup.center H) {t g k : H} (hg : g * t * g⁻¹ * t⁻¹ ∈ N)
-    (hk : k * t = t * k) : g * k * g⁻¹ * t = t * (g * k * g⁻¹) := by
-  have hw : g⁻¹ * t * g * t⁻¹ ∈ N := by
-    have h1 := N.inv_mem ((inferInstance : N.Normal).conj_mem _ hg g⁻¹)
-    convert h1 using 1
-    group
-  set w := g⁻¹ * t * g * t⁻¹ with hw_def
-  have hwc := Subgroup.mem_center_iff.mp (hNc hw)
-  have hcomm : k * (g⁻¹ * t * g) = (g⁻¹ * t * g) * k := by
-    have e1 : g⁻¹ * t * g = w * t := by rw [hw_def]; group
-    rw [e1]
-    calc k * (w * t) = (k * w) * t := (mul_assoc _ _ _).symm
-      _ = (w * k) * t := by rw [hwc k]
-      _ = w * (k * t) := mul_assoc _ _ _
-      _ = w * (t * k) := by rw [hk]
-      _ = (w * t) * k := (mul_assoc _ _ _).symm
-  calc g * k * g⁻¹ * t = g * (k * (g⁻¹ * t * g)) * g⁻¹ := by group
-    _ = g * ((g⁻¹ * t * g) * k) * g⁻¹ := by rw [hcomm]
-    _ = t * (g * k * g⁻¹) := by group
 
 theorem not_isCharTwoType_quotient_of_quasisimple {H : Type} [Group H] [Finite H]
     (N : Subgroup H) [N.Normal] (hNc : N ≤ Subgroup.center H) {t : H} (htN : t ∉ N)
@@ -66,7 +46,7 @@ theorem not_isCharTwoType_quotient_of_quasisimple {H : Type} [Group H] [Finite H
     rw [hk, mul_inv_cancel_right, mul_inv_cancel]
     exact N.one_mem
   · rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
-    exact conj_mem_centralizer_aux N hNc hg hk
+    exact conj_mem_centralizer_of_mem_center N hNc hg hk
   · rw [Subgroup.mem_centralizer_singleton_iff]
     exact hJt j hj
   · rw [Subgroup.mem_centralizer_singleton_iff] at hg

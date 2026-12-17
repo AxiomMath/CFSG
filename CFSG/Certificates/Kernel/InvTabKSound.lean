@@ -5,7 +5,6 @@ public import CFSG.Quasithin.Background.SmithB45ExcHSRuPIT
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeArr
 import CFSG.Certificates.Kernel.Spor.PackWord
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -13,6 +12,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.SectionRank.SQT
+public import CFSG.Foundations.Catalog
 
 public section
 

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Background.G64RealizeSec
 public import CFSG.Quasithin.Background.FFC4Small1
 public import CFSG.Quasithin.EmptyFaithful.LRed3Bridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -26,8 +30,8 @@ theorem false_of_d310Two_of_card {T L : Subgroup (MulAut W)} {U : Subgroup W}
   rcases hcases with ⟨n, K, _, _, hK, π, hπ⟩ | ⟨n, K, _, _, hK, π, hπ⟩ | ⟨π, hπ⟩ |
     ⟨K, _, _, hK, π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩ | ⟨α, π, hπ⟩
   ·
-    have hn := FFC.one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hn := one_le_of_card_field hK
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX0 : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
     have hX : Nat.card L = 2 ^ (n * 3) * ((2 ^ (n * 2) - 1) * (2 ^ (n * 3) - 1)) := by
@@ -39,8 +43,8 @@ theorem false_of_d310Two_of_card {T L : Subgroup (MulAut W)} {U : Subgroup W}
       norm_num at hbig
     · exact h16 (hX ▸ Dvd.dvd.mul_right (pow_dvd_pow 2 (by omega)) _)
   ·
-    have hn := FFC.one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hn := one_le_of_card_field hK
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
     have hX0 : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
@@ -51,25 +55,25 @@ theorem false_of_d310Two_of_card {T L : Subgroup (MulAut W)} {U : Subgroup W}
     exact h16 (hX ▸ Dvd.dvd.mul_right (pow_dvd_pow 2 (by omega)) _)
   ·
     have h1 := Nat.card_le_card_of_surjective (α := ↥(alternatingGroup (Fin 6))) π hπ.1
-    rw [card_alternatingGroup1527d 6 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
     have h1 : Nat.card ↥L ∣ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 K) :=
       Subgroup.card_dvd_of_surjective (f := π) hπ.1
-    rw [card_statedSL1527d (d := 4) (by norm_num), hK] at h1
+    rw [StatedAPI.card_statedSL_eq_prod (d := 4) (by norm_num), hK] at h1
     norm_num [Finset.prod_Icc_succ_top] at h1
     rcases hc with hc | hc <;> rw [hc] at h1 <;> norm_num at h1
   ·
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
-    rw [hX, card_statedSL1527d (d := 5) (by norm_num), hK] at hc
+    rw [hX, StatedAPI.card_statedSL_eq_prod (d := 5) (by norm_num), hK] at hc
     norm_num [Finset.prod_Icc_succ_top] at hc
   ·
     have h1 : Nat.card ↥L ∣ Nat.card ↥(alternatingGroup (Fin 7)) :=
       Subgroup.card_dvd_of_surjective (f := π) hπ.1
-    rw [card_alternatingGroup1527d 7 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     rcases hc with hc | hc <;> rw [hc] at h1 <;> norm_num at h1
 

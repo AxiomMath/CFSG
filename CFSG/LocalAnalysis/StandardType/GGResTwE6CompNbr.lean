@@ -16,15 +16,6 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l6cL_dvd_of_split_twE6 {m : ℕ}
-    (h : LargeEvenSplit 3 (⟨.twE6, 0, m⟩ : LargeEvenLabel)) : 3 ∣ 2 ^ m + 1 := by
-  rcases h with ⟨huntw, -⟩ | ⟨-, -, hdvd⟩ | ⟨h, -⟩ | ⟨hn1, -⟩
-  · simp [LargeEvenUntwisted] at huntw
-  · exact hdvd
-  · rcases h with h | h <;> simp at h
-  · have hm1 : m = 1 := by simpa using hn1
-    rw [hm1]; norm_num
-
 theorem ggTwE6Comp_L_false
     {G : Type} [Group G] [Finite G] (hRig : GGLabelRigidInput) (hRB : GGTwE6ThreeBstarRankInput)
     {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hcfg : GGConfig p B Bs x L D J)
@@ -120,7 +111,7 @@ theorem ggTwE6Comp_L_false
   rw [hDy, ggInf_centralizer_pair hLx] at hcomp
   have hJcomp := ggIsComponentOf_ggFixSub_normalizerMonoidHom hyN hcomp
   have hJlab : GGHasLabel labJ (↥(J.subgroupOf L) ⧸ Subgroup.center ↥(J.subgroupOf L)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr (Subgroup.center ↥(J.subgroupOf L))
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr (Subgroup.center ↥(J.subgroupOf L))
       (Subgroup.center ↥J) (Subgroup.subgroupOfEquivOfLe hJL) (Subgroup.map_center_eq _)).symm hJ
   have hcard : 3 ^ 5 ≤ Nat.card (ggGamma L hN).range :=
     hRB G 3 B Bs x L D J hcfg hME6 hN
@@ -189,7 +180,7 @@ theorem ggTwE6Comp_K_false
       Subtype.ext (by simpa using hx1)
     rw [h1, map_one]
   obtain ⟨R, _, θ, I, F, hBsI, hP⟩ :=
-    exists_innerDiagDatum_of_labelAll hRig hinnK hΛX hX hKG hN
+    exists_datum_of_label hRig hinnK hΛX hX hKG hN
   have hφe : ∃ φ ∈ I, ∀ l : ↥K, φ (ggQuotHom θ l) = ggQuotHom θ (e l) := by
     refine ⟨ggLAut K θ ⟨x, hxN⟩, hBsI x hxBs, fun l => ?_⟩
     rw [ggQuotHom_apply, ggQuotHom_apply]
@@ -202,7 +193,7 @@ theorem ggTwE6Comp_K_false
     ggIsComponentOf_ggFixSub_normalizerMonoidHom hxN hcomp
   have hHasLabelJ : GGHasLabel labJ
       (↥(J.subgroupOf K) ⧸ Subgroup.center ↥(J.subgroupOf K)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK).symm
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK).symm
       (Subgroup.map_center_eq _)) hJ
   have hPair := hP ↥K (ggQuotHom θ) (ggQuotHom_surjective θ)
     (by rw [ker_ggQuotHom]) hperfK e he3 hφe (J.subgroupOf K) hJcomp hHasLabelJ

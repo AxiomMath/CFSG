@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.GraphFixedParabolicPointwiseRigidity
 public import CFSG.LieType.Chevalley.OddTrialityAutomorphismNormalForm
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 section D4Core
 
-
-theorem burnsideF411a_sigma_pow_three {K : Type} [Field K] [Finite K] {q : ℕ}
-    (hK : Nat.card K = q ^ 3) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ q) : σ ^ 3 = 1 :=
-  RingEquiv.ext fun c => by
-    rw [pow_succ, pow_two, RingAut.mul_apply, RingAut.mul_apply]
-    exact ringEquiv_cube_apply_eq hK hσ c
 
 theorem burnsideF411a_D4_inner_of_fix {p f : ℕ} [Fact p.Prime] (hf : 1 ≤ f) {K : Type} [Field K]
     [Finite K] [CharP K p] (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K)
@@ -30,7 +25,7 @@ theorem burnsideF411a_D4_inner_of_fix {p f : ℕ} [Fact p.Prime] (hf : 1 ≤ f) 
   obtain ⟨c, β, hU, hV, rfl⟩ :=
     (exceptional_fixed_Sylow_opposition TwistTag.D4 K p σ w₀ hw₀).2.2.2.2.2 α
   obtain ⟨u, δ, rfl⟩ := exists_normalActor_eq_D4 (Fact.out : p.Prime) hf hK σ hσ ⟨hU, hV⟩
-  have hσ3 : σ ^ TwistTag.D4.order = 1 := burnsideF411a_sigma_pow_three hK hσ
+  have hσ3 : σ ^ TwistTag.D4.order = 1 := triD4_sigma_cube hK hσ
   have hJ : (∅ : Set (Fin TwistTag.D4.foldedTag.rank)) ≠ Set.univ := by
     have : Nonempty (Fin TwistTag.D4.foldedTag.rank) := ⟨⟨0, by decide⟩⟩
     exact Set.empty_ne_univ

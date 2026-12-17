@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -44,14 +46,10 @@ theorem a6T0_card : Nat.card a6T0 = 9 := by
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_coe_set_eq, Set.ncard_coe_finset, a6T0perm_card]
 
-theorem card_altSix : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem card_sylow_altSix_le (S : Sylow 3 (alternatingGroup (Fin 6))) : Nat.card S ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨k, hk⟩ := S.isPGroup.exists_card_eq
-  have hdvd : Nat.card S ∣ 360 := card_altSix ▸ Subgroup.card_subgroup_dvd_card _
+  have hdvd : Nat.card S ∣ 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six ▸ Subgroup.card_subgroup_dvd_card _
   rw [hk] at hdvd ⊢
   by_contra h
   push Not at h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.D6ModelRootAux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -37,9 +38,9 @@ theorem lin_flipGL_mem_planeSpan (P S : Finset (Fin 6)) {v : V12}
 theorem rootL_eq_map_conj (B P : Finset (Fin 6)) :
     rootL B P = (rootL B ∅).map (MulAut.conj (lin (flipGL (ZMod 2) P))).toMonoidHom := by
   have hB : rootL B ∅ = (siegelBlockGL (ZMod 2) B).map lin := by
-    rw [rootL, flipGL_empty, map_conj_one_eq]
+    rw [rootL, flipGL_empty, map_conj_one']
   rw [hB, rootL]
-  exact CFSG.StandardType.FrameRoute.FS81.SuppAux.map_conj_map lin (flipGL (ZMod 2) P)
+  exact map_map_conj_comm lin (flipGL (ZMod 2) P)
     (siegelBlockGL (ZMod 2) B)
 
 private theorem lin_flipGL_mul_self (P : Finset (Fin 6)) :

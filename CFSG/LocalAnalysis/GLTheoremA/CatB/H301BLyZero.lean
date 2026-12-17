@@ -19,8 +19,8 @@ theorem not_isThreeCycle_of_mem {W : Subgroup (Perm X)} (hW : IsPGroup 2 W) {g :
   exact absurd (Nat.prime_three.dvd_of_dvd_pow hd) (by norm_num)
 
 theorem false_of_swap_mem {E W : Subgroup (Perm X)} (c : Config E) (hW : IsPGroup 2 W)
-    (hEW : E ≤ normalizer W) {i : Fin 3} {x y : X} (hx : x ∈ (c.a i).support)
-    (hy : y ∈ (c.a i).support) (hxy : x ≠ y) (hs : Equiv.swap x y ∈ W) : False := by
+    (hEW : E ≤ normalizer W) {i : Fin 3} {x y : X} (hx : x ∈ (c.a i).supportFinset)
+    (hy : y ∈ (c.a i).supportFinset) (hxy : x ≠ y) (hs : Equiv.swap x y ∈ W) : False := by
   set a := c.a i with ha
   have hcub : a ^ 3 = 1 := c.a_cube i
   have hsup := c.support_eq i hx
@@ -48,11 +48,11 @@ theorem false_of_swap_mem {E W : Subgroup (Perm X)} (c : Config E) (hW : IsPGrou
 
 theorem swap_mem_of_orbit_two {E W : Subgroup (Perm X)} (c : Config E) (hE : IsPGroup 3 E)
     (hW : IsPGroup 2 W) (hEW : E ≤ normalizer W) (hp : ∀ w ∈ W, w c.p = c.p)
-    (hq : ∀ w ∈ W, w c.q = c.q) {i : Fin 3} {x y : X} (hx : x ∈ (c.a i).support)
-    (hy : y ∈ (c.a i).support) (hxy : x ≠ y) {w : Perm X} (hw : w ∈ W) (hwx : w x = y)
+    (hq : ∀ w ∈ W, w c.q = c.q) {i : Fin 3} {x y : X} (hx : x ∈ (c.a i).supportFinset)
+    (hy : y ∈ (c.a i).supportFinset) (hxy : x ≠ y) {w : Perm X} (hw : w ∈ W) (hwx : w x = y)
     (h2 : ∀ w' ∈ W, w' x = x ∨ w' x = y) : Equiv.swap x y ∈ W := by
   obtain ⟨w0, hw0, hw0x, hcomm⟩ := exists_comm_elt hE hW hEW ⟨w, hw, hwx⟩
-  have hout : ∀ z, z ∉ (c.a i).support → w0 z = z := by
+  have hout : ∀ z, z ∉ (c.a i).supportFinset → w0 z = z := by
     intro z hz
     by_cases hzp : z = c.p
     · rw [hzp]; exact hp w0 hw0
@@ -76,12 +76,12 @@ theorem swap_mem_of_orbit_two {E W : Subgroup (Perm X)} (c : Config E) (hE : IsP
     by_cases huy : u = y
     · rw [huy, hw0y, Equiv.swap_apply_right]
     rw [Equiv.swap_apply_of_ne_of_ne hux huy]
-    by_cases hu : u ∈ (c.a i).support
-    · have hmem : w0 u ∈ (c.a i).support := by
+    by_cases hu : u ∈ (c.a i).supportFinset
+    · have hmem : w0 u ∈ (c.a i).supportFinset := by
         by_contra hn
         have h2' : w0 u = u := w0.injective (hout _ hn)
         exact hn (by rw [h2']; exact hu)
-      have hsub : (c.a i).support = {x, y, u} := by
+      have hsub : (c.a i).supportFinset = {x, y, u} := by
         refine (Finset.eq_of_subset_of_card_le (s := ({x, y, u} : Finset X)) ?_ ?_).symm
         · intro v hv
           simp only [Finset.mem_insert, Finset.mem_singleton] at hv
@@ -117,12 +117,12 @@ theorem eq_bot_of_fix {E W : Subgroup (Perm X)} (c : Config E) (hE : IsPGroup 3 
     exact ⟨fun h => hxp (v.injective (h.trans (hp v hv).symm)),
       fun h => hxq (v.injective (h.trans (hq v hv).symm))⟩
   have hk' : (orbit W x : Set X).ncard = 2 ^ k := by rw [← Nat.card_coe_set_eq]; exact hk
-  by_cases hA : ∃ m, ∀ z ∈ (orbit W x : Set X), z ∈ (c.a m).support
+  by_cases hA : ∃ m, ∀ z ∈ (orbit W x : Set X), z ∈ (c.a m).supportFinset
   · obtain ⟨m, hm⟩ := hA
     have hmi : m = i := c.mem_inj (hm x hxΩ) hi
     rw [hmi] at hm
     have hle : (orbit W x : Set X).ncard ≤ 3 :=
-      (Set.ncard_le_ncard (t := ((c.a i).support : Set X)) (fun z hz => hm z hz)
+      (Set.ncard_le_ncard (t := ((c.a i).supportFinset : Set X)) (fun z hz => hm z hz)
         (Finset.finite_toSet _)).trans (by rw [Set.ncard_coe_finset, c.supp_card])
     have hge : 1 < (orbit W x : Set X).ncard :=
       (Set.one_lt_ncard_iff (Set.toFinite _)).2 ⟨x, w x, hxΩ, hyΩ, hx.symm⟩
@@ -143,7 +143,7 @@ theorem eq_bot_of_fix {E W : Subgroup (Perm X)} (c : Config E) (hE : IsPGroup 3 
       omega
     exact false_of_swap_mem c hW hEW hi (hm _ hyΩ) hx.symm
       (swap_mem_of_orbit_two c hE hW hEW hp hq hi (hm _ hyΩ) hx.symm hw rfl h2)
-  · have hB : ∀ m, ∃ z ∈ (orbit W x : Set X), z ∉ (c.a m).support := fun m => by
+  · have hB : ∀ m, ∃ z ∈ (orbit W x : Set X), z ∉ (c.a m).supportFinset := fun m => by
       by_contra h
       exact hA ⟨m, fun z hz => by_contra fun hn => h ⟨z, hz, hn⟩⟩
     let F : Subgroup (Perm X) := E ⊓ setStab (orbit W x : Set X)

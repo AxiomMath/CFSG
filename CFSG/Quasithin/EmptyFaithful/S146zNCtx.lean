@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zThreeC
 public import CFSG.Quasithin.EmptyFaithful.S146xRk
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -62,11 +67,11 @@ theorem CCtx.ofDecomp (S : Setting146 G T M) (c19 : Conc14619 T M) (hKc : K ∈ 
       hZU₂ := hdec.Z₂ }
 
 theorem CCtx.hsZ (c : CCtx T M K U₁ U₂ s) : s ∈ Subgroup.normalizer (Zz : Set G) :=
-  Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T c.hs)
+  Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T c.hs)
 
 theorem CCtx.conjSub_ne (c : CCtx T M K U₁ U₂ s) : conjSub s U₁ ≠ U₁ := by
   intro heq
-  have hsU : s ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq heq
+  have hsU : s ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self heq
   have hsZ := c.hsZ
   set X : Subgroup G := K ⊔ Subgroup.zpowers s with hX
   have hXZ : X ≤ Subgroup.normalizer (Zz : Set G) :=
@@ -81,7 +86,7 @@ theorem CCtx.conjSub_ne (c : CCtx T M K U₁ U₂ s) : conjSub s U₁ ≠ U₁ :
   have e1 : c.hSec.rho k = secRho hXZ hXU ⟨k, hkX⟩ :=
     secRho_congr c.hSec.KZ c.hSec.KU hXZ hXU rfl
   have e2 : c.hSec.rho (conjAct K ⟨s, c.hsK⟩ k) = secRho hXZ hXU ⟨s * (k : G) * s⁻¹, hk'⟩ :=
-    secRho_congr c.hSec.KZ c.hSec.KU hXZ hXU (conjAct_apply_coe' K ⟨s, c.hsK⟩ k)
+    secRho_congr c.hSec.KZ c.hSec.KU hXZ hXU (AutOn.coe_conjAct_apply K ⟨s, c.hsK⟩ k)
   rw [e1, e2]
   have e3 : (⟨s * (k : G) * s⁻¹, hk'⟩ : ↥X) = ⟨s, hsX⟩ * ⟨k, hkX⟩ * ⟨s, hsX⟩⁻¹ := Subtype.ext rfl
   rw [e3, map_mul, map_mul, map_inv]
@@ -126,20 +131,20 @@ theorem CCtx.irr₂ (c : CCtx T M K U₁ U₂ s) {W : Subgroup G} (hZW : Zz ≤ 
     rwa [e] at h3
   have hKW' : K ≤ Subgroup.normalizer (W' : Set G) := by
     intro k hk
-    apply mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     have hk' : s⁻¹ * k * s ∈ K := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ c.hsK) k).mp hk
       simpa using this
     have e : k * s⁻¹ = s⁻¹ * (s * k * s⁻¹) := by group
     rw [hW', ← conjSub_mul, e, conjSub_mul]
     have hsk : s * k * s⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp c.hsK k).mp hk
-    rw [conjSub_eq_of_mem_normalizer (hKW hsk)]
+    rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hKW hsk)]
   have hWW : W = conjSub s W' := by
     rw [hW', ← conjSub_mul, mul_inv_cancel, conjSub_one]
   rcases c.hSec.irr W' hZW' hW'U hKW' with h | h
   · left
     rw [hWW, h]
-    exact conjSub_eq_of_mem_normalizer hsZ
+    exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hsZ
   · right
     rw [hWW, h]
     exact c.hU₂.symm
@@ -148,9 +153,9 @@ theorem CCtx.mem_normalizer_sup (c : CCtx T M K U₁ U₂ s) {a : G}
     (haK : a ∈ Subgroup.normalizer (K : Set G)) (haU : a ∈ Subgroup.normalizer (uOfL22 T M : Set G))
     (haZ : a ∈ Subgroup.normalizer (Zz : Set G)) :
     a ∈ Subgroup.normalizer ((U₁ ⊔ U₂ : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conjSub_eq
-  rw [← c.hsup, conjSub_sup, conjSub_commutator', conjSub_eq_of_mem_normalizer haU,
-    conjSub_eq_of_mem_normalizer haK, conjSub_eq_of_mem_normalizer haZ]
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
+  rw [← c.hsup, conjSub_sup, H13.conjSub_commutator', SzVB.OddAux.conjSub_eq_of_mem_normalizer' haU,
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' haK, SzVB.OddAux.conjSub_eq_of_mem_normalizer' haZ]
 
 theorem CCtx.sub_eq_or (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {X : Subgroup G}
     (hZX : Zz ≤ X) (hXsup : X ≤ U₁ ⊔ U₂) (hKX : K ≤ Subgroup.normalizer (X : Set G))
@@ -214,9 +219,9 @@ theorem CCtx.normalizer_or (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {
     conjSub a U₁ = U₁ ∨ conjSub a U₁ = U₂ := by
   refine c.sub_eq_or S ?_ ?_ (le_normalizer_conjSub haK c.hSec.KU) (natCard_conjSub_eq a U₁)
   · have := conjSub_mono a c.hSec.le
-    rwa [conjSub_eq_of_mem_normalizer haZ] at this
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' haZ] at this
   · have := conjSub_mono a (le_sup_left : U₁ ≤ U₁ ⊔ U₂)
-    rwa [conjSub_eq_of_mem_normalizer (c.mem_normalizer_sup haK haU haZ)] at this
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (c.mem_normalizer_sup haK haU haZ)] at this
 
 theorem CCtx.ne_U₂ (c : CCtx T M K U₁ U₂ s) : U₁ ≠ U₂ := by
   intro h
@@ -228,10 +233,10 @@ theorem CCtx.conjSub_U₂ (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {a
     conjSub a U₂ = U₂ := by
   have hZY : Zz ≤ conjSub a U₂ := by
     have := conjSub_mono a c.hZU₂
-    rwa [conjSub_eq_of_mem_normalizer haZ] at this
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' haZ] at this
   have hY : conjSub a U₂ ≤ U₁ ⊔ U₂ := by
     have := conjSub_mono a (le_sup_right : U₂ ≤ U₁ ⊔ U₂)
-    rwa [conjSub_eq_of_mem_normalizer (c.mem_normalizer_sup haK haU haZ)] at this
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (c.mem_normalizer_sup haK haU haZ)] at this
   have hcard : Nat.card (conjSub a U₂) = Nat.card U₁ := by
     rw [natCard_conjSub_eq, c.hU₂, natCard_conjSub_eq]
   rcases c.sub_eq_or S hZY hY (le_normalizer_conjSub haK c.le_normalizer_U₂) hcard with h | h
@@ -257,7 +262,7 @@ theorem mulAut_eq_one_of_central {W : Type*} [Group W] [Finite W]
     (ψ : MulAut W) (hψ : ∀ φ : MulAut W, φ * ψ = ψ * φ) : ψ = 1 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e₀⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq
+  obtain ⟨e₀⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq
     (n := 3) (by rw [h8]; norm_num)
   let Φ : MulAut W ≃* MulAut (Multiplicative CFSG.Quasithin.L3.Vec) := MulAut.congr e₀
   let Ψ := Φ.trans (CFSG.SectionRank.Ccomm.mulAutEquivGL (p := 2) 3)
@@ -266,7 +271,7 @@ theorem mulAut_eq_one_of_central {W : Type*} [Group W] [Finite W]
     intro g
     obtain ⟨φ, rfl⟩ := Ψ.surjective g
     rw [← map_mul, ← map_mul, hψ φ]
-  rw [CFSG.QuasithinUnique.Setup.Family.center_GL32, Subgroup.mem_bot] at hc
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hc
   exact Ψ.injective (hc.trans (map_one Ψ).symm)
 
 theorem CCtx.centralizes_of_trivial₁ (c : CCtx T M K U₁ U₂ s) {a : G}
@@ -290,7 +295,7 @@ theorem CCtx.trivial₁_of_centralizes (c : CCtx T M K U₁ U₂ s) {a : G}
   have haX : a ∈ X := Subgroup.mem_sup_right (Subgroup.mem_zpowers a)
   have hel := c.hSec.isElemAbelian_tilde
   have hψ : secRho hXZ hXU ⟨a, haX⟩ = 1 := by
-    refine mulAut_eq_one_of_central (fun x y => Subtype.ext (isElemAbelian_comm hel x.2 y.2))
+    refine mulAut_eq_one_of_central (fun x y => Subtype.ext (StandardType.a8nr_comm_of_mem hel x.2 y.2))
       (fun x => Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel x.2))
       c.hSec.card_tilde _ (fun φ => ?_)
     obtain ⟨k, hk⟩ := c.hSec.exists_rho_eq c.hsimple c.hQ' c.h168 φ
@@ -324,7 +329,7 @@ theorem CCtx.trivial_both (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {a
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hsH : s ∈ mcOf T := hG.1.1 c.hs
   have hsU : s ∈ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _ hsH
-  have h1 := c.trivial₁_of_centralizes haK haZ (mem_normalizer_of_conjSub_eq haU₁) h
+  have h1 := c.trivial₁_of_centralizes haK haZ (SBc13.mem_normalizer_of_conjSub_eq_self haU₁) h
   refine ⟨h1, fun w hw => ?_⟩
   set a' := s⁻¹ * a * s with ha'
   have ha'K : a' ∈ Subgroup.normalizer (K : Set G) :=
@@ -345,7 +350,7 @@ theorem CCtx.trivial_both (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {a
     have := (Subgroup.mem_normalizer_iff.mp
       (Subgroup.inv_mem _ (normalizer_le_normalizer_pCoreOf 2 K c.hsK)) _).mp h2
     simpa using this
-  have h3 := c.trivial₁_of_centralizes ha'K ha'Z (mem_normalizer_of_conjSub_eq ha'U₁) ha'cent
+  have h3 := c.trivial₁_of_centralizes ha'K ha'Z (SBc13.mem_normalizer_of_conjSub_eq_self ha'U₁) ha'cent
   have hw' : s⁻¹ * w * s ∈ U₁ := mem_conjSub.mp (c.hU₂ ▸ hw)
   have h4 := h3 _ hw'
   have e : a * w * a⁻¹ * w⁻¹ = s * (a' * (s⁻¹ * w * s) * a'⁻¹ * (s⁻¹ * w * s)⁻¹) * s⁻¹ := by
@@ -361,7 +366,7 @@ theorem CCtx.false_of_swap (c : CCtx T M K U₁ U₂ s) {a : G}
   set z := a⁻¹ * s with hz
   have hzU₁ : conjSub z U₁ = U₁ := by
     rw [hz, conjSub_mul, ← c.hU₂, ← hsw, conjSub_conjSub_inv]
-  have hzU : z ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq hzU₁
+  have hzU : z ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hzU₁
   have hzZ : z ∈ Subgroup.normalizer (Zz : Set G) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ haZ) hsZ
   set X : Subgroup G := K ⊔ Subgroup.zpowers z with hX
@@ -379,7 +384,7 @@ theorem CCtx.false_of_swap (c : CCtx T M K U₁ U₂ s) {a : G}
   have e1 : c.hSec.rho k = secRho hXZ hXU ⟨k, hkX⟩ :=
     secRho_congr c.hSec.KZ c.hSec.KU hXZ hXU rfl
   have e2 : c.hSec.rho (conjAct K ⟨s, c.hsK⟩ k) = secRho hXZ hXU ⟨k', hk'X⟩ :=
-    secRho_congr c.hSec.KZ c.hSec.KU hXZ hXU (conjAct_apply_coe' K ⟨s, c.hsK⟩ k)
+    secRho_congr c.hSec.KZ c.hSec.KU hXZ hXU (AutOn.coe_conjAct_apply K ⟨s, c.hsK⟩ k)
   rw [e1, e2]
   have hoO : a⁻¹ * k' * a * k'⁻¹ ∈ pCoreOf 2 K := by
     have h1 := h k' hk'K
@@ -420,7 +425,7 @@ theorem CCtx.trivial_of_centralizes (S : Setting146 G T M) (c : CCtx T M K U₁ 
   · obtain ⟨h1, h2⟩ := c.trivial_both S haK haU haZ hin h
     intro y hy
     have hN₁₂ : U₁ ≤ Subgroup.normalizer (U₂ : Set G) :=
-      le_normalizer_of_forall_commute fun x hx y hy =>
+      CFSG.q_normalizes_of_comm fun x hx y hy =>
         S.comm_of_mem_conjClosure (c.hU₁U hx) (c.hU₂U hy)
     have hy' : y ∈ ((U₁ ⊔ U₂ : Subgroup G) : Set G) := hy
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN₁₂] at hy'
@@ -444,7 +449,7 @@ theorem CCtx.rank_le_two (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {X 
       QuotientGroup.mk (conjAutOn K (x : G) (hXK x.2) k) := fun x k =>
     kbarActHom_mk K (Subgroup.inclusion hXK x) k
   have hcommX : ∀ x y : ↥X, x * y = y * x := fun x y =>
-    Subtype.ext (isElemAbelian_comm hXab x.2 y.2)
+    Subtype.ext (StandardType.a8nr_comm_of_mem hXab x.2 y.2)
   have hsqX : ∀ x : ↥X, x ^ 2 = 1 := fun x =>
     Subtype.ext (by simpa using isElemAbelian_pow_eq_one hXab x.2)
   have hEA : CFSG.IsElementaryAbelian 2 ↥(Φ.range) := by
@@ -514,7 +519,7 @@ theorem CCtx.not_swap (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {a : G
       S.comm_of_mem_conjClosure (sup_le c.hU₁U c.hU₂U (centralizerMod_le_left _ _ _ hx)) (c.hU₁U hy))
   have h2 : Subgroup.relIndex Zz U₁ ∣ (C ⊓ U₁).relIndex U₁ :=
     Subgroup.relIndex_dvd_of_le_left U₁ hCU₁
-  have hpos : 0 < (C ⊓ U₁).relIndex U₁ := Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _)
+  have hpos : 0 < (C ⊓ U₁).relIndex U₁ := Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
   have := Nat.le_of_dvd hpos h2
   rw [c.hSec.card] at this
   omega
@@ -526,7 +531,7 @@ theorem CCtx.exists_k (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {x : G
     (haZ : x ∈ Subgroup.normalizer (Zz : Set G)) (hx₁ : conjSub x U₁ = U₁) :
     ∃ k ∈ K, ∀ y ∈ U₁ ⊔ U₂, ((k : G)⁻¹ * x) * y * ((k : G)⁻¹ * x)⁻¹ * y⁻¹ ∈ Zz := by
   classical
-  have hxU₁ : x ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq hx₁
+  have hxU₁ : x ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hx₁
   set X : Subgroup G := K ⊔ Subgroup.zpowers x with hX
   have hXZ : X ≤ Subgroup.normalizer (Zz : Set G) := sup_le c.hSec.KZ (Subgroup.zpowers_le.mpr haZ)
   have hXU : X ≤ Subgroup.normalizer (U₁ : Set G) := sup_le c.hSec.KU (Subgroup.zpowers_le.mpr hxU₁)
@@ -564,7 +569,7 @@ theorem CCtx.exists_sigma (c : CCtx T M K U₁ U₂ s) :
   set ρ := c.hSec.rho with hρ
   set ν : MulAut ↥K := conjAct K ⟨s⁻¹, Subgroup.inv_mem _ c.hsK⟩ with hν
   have hνcoe : ∀ k : ↥K, ((ν k : ↥K) : G) = s⁻¹ * (k : G) * s := fun k => by
-    have := conjAct_apply_coe' K ⟨s⁻¹, Subgroup.inv_mem _ c.hsK⟩ k
+    have := AutOn.coe_conjAct_apply K ⟨s⁻¹, Subgroup.inv_mem _ c.hsK⟩ k
     simpa using this
   have hker : ∀ k : ↥K, ρ k = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
     intro k

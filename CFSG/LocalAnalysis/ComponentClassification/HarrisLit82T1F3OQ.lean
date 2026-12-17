@@ -18,19 +18,6 @@ open scoped MatrixGroups
 
 namespace F3FG
 
-theorem lieModel_classical {S : Type} [Group S] {τ : StatedLieTag} {n p f : ℕ}
-    (ht : τ ∈ classicalTags) (h : LieModel S τ n p f) : StatedClassicalModel S τ n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
-
-theorem lieModel_exceptional {S : Type} [Group S] {τ : StatedLieTag} {n p f : ℕ}
-    (ht : τ ∈ chevalleyExceptionalTags) (h : LieModel S τ n p f) :
-    ChevalleyExceptionalModel S τ p f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h ht
-
-theorem lieModel_reeTits {S : Type} [Group S] {τ : StatedLieTag} {n p f : ℕ}
-    (ht : τ ∈ reeTitsTags) (h : LieModel S τ n p f) : ReeTitsModel S τ p f :=
-  (CFSG.Blueprint.LieModel.reeTitsModel h ht).2
-
 theorem false_of_lieModel_twistedB2 {S : Type} [Group S] {n p f : ℕ} (hp : p ≠ 2)
     (h : LieModel S .twistedB2 n p f) : False := by
   rcases h with ⟨ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, -, h⟩
@@ -80,10 +67,10 @@ theorem outNoA4_of_lieModel_three {S : Type} [Group S] [Finite S] {τ : StatedLi
     exact outNoA4_of_chevalleyExceptionalModel (lieModel_exceptional (by decide) hm) h32
   | trialityD4 =>
     exact outNoA4_of_chevalleyExceptionalModel (lieModel_exceptional (by decide) hm) h32
-  | twistedG2 => exact outNoA4_of_reeTitsModel_twistedG2 (lieModel_reeTits (by decide) hm)
+  | twistedG2 => exact outNoA4_of_reeTitsModel_twistedG2 (GH74.Generic.S3.L3Ord.reeTits_clause (by decide) hm)
   | twistedB2 => exact (false_of_lieModel_twistedB2 h32 hm).elim
-  | twistedF4 => exact absurd (lieModel_reeTits (by decide) hm).1.2.2.2.1 h32
-  | Tits => exact absurd (lieModel_reeTits (by decide) hm).1.2.2.2.1 h32
+  | twistedF4 => exact absurd (GH74.Generic.S3.L3Ord.reeTits_clause (by decide) hm).1.2.2.2.1 h32
+  | Tits => exact absurd (GH74.Generic.S3.L3Ord.reeTits_clause (by decide) hm).1.2.2.2.1 h32
 
 theorem harris82OutQuatThree_of_orth
     (hO : Harris82OutQuatThreeOrth) : Harris82OutQuatThree := by

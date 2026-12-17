@@ -2,8 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278AN
 public import CFSG.ClassicalInvolution.Q3.TL4OddFrNbr
-public import CFSG.ClassicalInvolution.Q3.TL4WylB
-public import CFSG.ClassicalInvolution.Q3.TL4WylB2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.ClassicalInvolution.Q3.Q3CLWylA
+import CFSG.ClassicalInvolution.Q3.Q3CLWylB
+public import CFSG.ClassicalInvolution.Asc77.AscT8YB2
 
 public section
 
@@ -71,7 +73,7 @@ theorem centralizer_le_sigmaNorm_of_layerY_le {n : ℕ} (h : TypeRFam r Ω) (hT4
       (secImg Ω x (conjSub c K)) (secImg_mem hKc) hconj
     have hne : secImg Ω x (conjSub c K) ≠ secImg Ω x K := fun e =>
       hconj ⟨1, by rw [conjSub_one, e]⟩
-    have hnbr := mem_omegaNbr_of_commutes (secImg_mem hKc) hne hc'
+    have hnbr := C25J.mem_omegaNbr_of_commutes' (secImg_mem hKc) hne hc'
     obtain ⟨m, hm, hmn⟩ := exists_conj_omegaNbr_of_secImg h hK hKc hnbr
     have hmK : conjSub (m : G) K ∈ dComp Ω K := (T8.mem_sigmaNorm_iff hcl hK.1).mp (hY m.2)
     exact Relation.ReflTransGen.tail hmK ⟨hcl c K hK.1, Or.inl hmn⟩
@@ -99,7 +101,7 @@ theorem TightStd8R.wyl_exists_triFrame (hs : TightStd8R r n Rd Sd z J S R T W t)
   refine ⟨P, hP, ?_⟩
   intro hmem
   have hcomm : z * t = t * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hs.hyp hs.hz hs.hJ hs.ht
-  rcases eq_of_mem_closure_pair hs.hz.sq hs.ht.sq hcomm hmem with h | h | h | h
+  rcases fzfus_mem_four hs.hz.sq hs.ht.sq hcomm hmem with h | h | h | h
   · exact (F.hz 2).ne_one h
   · exact F.hinj 2 0 (by decide) (h.trans F.hz0.symm)
   · exact F.hinj 2 1 (by decide) (h.trans F.hz1.symm)
@@ -124,7 +126,7 @@ theorem TightStd8R.alphaConst_of_wylD4 (hF : TightAlphaFrameR r n)
           alphaOf (Subgroup.closure ({t₁, z} : Set Y)) =
             alphaOf (Subgroup.closure ({t₂, z} : Set Y)) := by
   obtain ⟨F⟩ :=
-    Wyl.exists_frameData hs.toStd8Core hμ (Wyl.not_dbarConnected_of_ne hs.toStd8Core hne)
+    Q3CL.Wyl.exists_frameData hs.toStd8Core hμ (Q3CL.Wyl.not_dbarConnected_of_ne hs.toStd8Core hne)
   obtain ⟨P, hP, hind⟩ := hs.wyl_exists_triFrame F
   exact hF Y Rd Sd z hs.large hdisc ⟨_, _, P, hP, by simpa using hind⟩
 
@@ -139,7 +141,7 @@ theorem TightStd8R.alphaOf_odd_of_wylD4 (hH : TightHyp51TriR r n)
       ∀ M' ∈ twinSet (CoreAssembly.conjClass (tightCore Rd)) M, M' = M := fun M hM =>
     T8.noTwins_of_mem hΩ.conjInvariant hs.trans hs.noTwins hM
   obtain ⟨F⟩ :=
-    Wyl.exists_frameData hs.toStd8Core hμ (Wyl.not_dbarConnected_of_ne hs.toStd8Core hne)
+    Q3CL.Wyl.exists_frameData hs.toStd8Core hμ (Q3CL.Wyl.not_dbarConnected_of_ne hs.toStd8Core hne)
   obtain ⟨P, hP, hind⟩ := hs.wyl_exists_triFrame F
   have hHyp : Hyp51 (Subgroup.closure ({z, t, F.zz 2} : Set Y)) :=
     hH Y Rd Sd z hs.large ![tightCore Rd, J, (F.ρ 2).K] ![z, t, F.zz 2] P hP hind

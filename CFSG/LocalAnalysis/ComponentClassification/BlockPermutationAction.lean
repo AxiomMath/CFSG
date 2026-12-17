@@ -39,7 +39,7 @@ theorem apply_label {G : Type*} [Group G] [Finite G]
       UniversalOrbitBlock.conjugate (label point).val actor.val := by
   change (label (label.symm _)).val = _
   rw [label.apply_symm_apply]
-  simp only [Equiv.trans_apply, Equiv.symm_symm]
+  simp only [Equiv.symm_symm]
   rfl
 
 theorem orbit_card {G : Type*} [Group G] [Finite G]

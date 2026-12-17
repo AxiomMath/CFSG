@@ -6,6 +6,9 @@ import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.ClassicalInvolution.Sp62Rec.FourLift
 import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -67,7 +70,7 @@ theorem exists_two_subgroup_of_preserves {L F₀ : Subgroup G}
   set Tt : Subgroup G := (T.comap (QuotientGroup.mk' θ)).map L.subtype with hTt
   have hcard : Nat.card Tt = Nat.card T * Nat.card θ := by
     rw [hTt, Subgroup.card_map_of_injective L.subtype_injective,
-      CFSG.ClassicalInvolution.Sp62Rec.natCard_comap_mk]
+      card_comap_mk]
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hT2
   have hk1 : 1 ≤ k := by
     by_contra h
@@ -96,7 +99,7 @@ theorem exists_two_subgroup_of_preserves {L F₀ : Subgroup G}
     rw [Subgroup.coe_subtype, Sec4.coe_normalizerMonoidHom]
     rfl
   obtain ⟨R, -, hR2, hF₀R, hRcard⟩ :=
-    Sec17.HeadProof.exists_invariant_sylow hF₀ h3 hF₀T Nat.prime_two
+    Ronan1422IQB.exists_invariant_sylow_of_three hF₀ h3 hF₀T Nat.prime_two
   refine ⟨R, ?_, hR2, hF₀R⟩
   intro hR
   rw [hR, Subgroup.card_bot] at hRcard
@@ -185,7 +188,7 @@ theorem step148OmegaRankThreeNine_of (hKF : KF148FieldE27) (hU : Step148OmegaRan
     omega
   have hrangeab : CFSG.Open.IsElemAbelian 3 ψ.range := by
     rw [hψ, MonoidHom.range_comp, Subgroup.range_subtype]
-    exact isElemAbelian_map _ hF'ab
+    exact HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hF'ab
   obtain ⟨B, hBE, hB9, T, hT, hT2, hBT⟩ := hKF _ p f hf hiso h9 hbad ψ.range hrangeab hrange27
   set F₀' := B.comap ψ with hF₀'
   have hF₀'card : Nat.card F₀' = 27 := by

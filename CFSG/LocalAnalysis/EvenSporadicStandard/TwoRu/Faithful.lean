@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.FourthPowerFacts
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +21,7 @@ theorem injective_of_ker_zpowers {L J Y : Type*} [Group L] [Finite L] [Group J] 
     intro x hx
     obtain ⟨hxψ, hxq⟩ := mem_inf.1 hx
     rw [hker] at hxq
-    rcases eq_one_or_eq_of_mem_zpowers ht hxq with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers ht hxq with h1 | h1
     · exact h1 ▸ one_mem _
     · exact absurd (h1 ▸ (MonoidHom.mem_ker.1 hxψ)) hψ
   rw [← MonoidHom.ker_eq_bot_iff]

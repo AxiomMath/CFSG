@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Lines
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Plane
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -28,22 +30,6 @@ private theorem le_of_forall_inf_centralizer_le_plane {B R O : Subgroup G} (hp :
   exact (inf_le_inf_left R (centralizer_le (Set.singleton_subset_iff.mpr hmem))).trans
     (h _ (hrange ⟨_, rfl⟩) hne)
 
-private theorem coprime_card_of_isPGroup_two (hp : p.Prime) (hp2 : p ≠ 2) {R : Subgroup G}
-    (hR : IsPGroup 2 R) : p.Coprime (Nat.card R) := by
-  obtain ⟨n, hn⟩ := hR.exists_card_eq
-  rw [hn]
-  exact Nat.Coprime.pow_right n ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
-
-omit [Finite G] in
-private theorem not_mem_of_isPGroup_two (hp : p.Prime) (hp2 : p ≠ 2) {R : Subgroup G}
-    (hR : IsPGroup 2 R) {z : G} (hz1 : z ≠ 1) (hzp : z ^ p = 1) : z ∉ R := by
-  intro hzR
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := hR ⟨z, hzR⟩
-  have hk' : z ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hdvd : p ∣ 2 ^ k := orderOf_eq_prime hzp hz1 ▸ orderOf_dvd_of_pow_eq_one hk'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd))
-
 private theorem centralizer_singleton_le_of_mem_zpowers {y : G} (hp : p.Prime) (hz1 : z ≠ 1)
     (hzp : z ^ p = 1) (hy : y ∈ zpowers z) (hy1 : y ≠ 1) :
     centralizer ({y} : Set G) ≤ centralizer ({z} : Set G) := by
@@ -58,13 +44,6 @@ private theorem centralizer_singleton_le_of_mem_zpowers {y : G} (hp : p.Prime) (
   intro v hv
   rw [mem_centralizer_singleton_iff] at hv ⊢
   exact hk ▸ (Commute.zpow_right hv k).eq
-
-omit [Finite G] in
-private theorem le_normalizer_pCoreOf (H : Subgroup G) : H ≤ normalizer (pCoreOf 2 H : Set G) := by
-  have hn : ((pCoreOf 2 H).subgroupOf H).Normal :=
-    CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 H H le_rfl
-      (by rw [Subgroup.subgroupOf_self]; infer_instance)
-  exact le_normalizer_of_normal_subgroupOf (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 H)
 
 theorem exists_mem_inf_centralizer_not_commute_of_le (hS : Situation G p P M) (hx : Point P M x)
     (hz : Central P z) {T : Subgroup G} (hT2 : IsPGroup 2 T)
@@ -118,7 +97,7 @@ theorem exists_mem_inf_centralizer_not_commute_of_le (hS : Situation G p P M) (h
     rw [mem_centralizer_iff]
     intro r hr
     exact mem_centralizer_singleton_iff.mp (hTz (hNT hr))
-  exact not_mem_of_isPGroup_two hp hp2 hN2 hz.ne_one hz.pow_eq_one
+  exact sr629_not_mem_of_isPGroup_two hp hp2 hN2 hz.ne_one hz.pow_eq_one
     (hS.toGlobal.d1Global.charTwo M hS.loc.maxLocal.1 ⟨hS.sylow_le hz.mem, hzC⟩)
 
 theorem exists_mem_inf_centralizer_not_commute (hS : Situation G p P M) (hx : Point P M x)
@@ -128,8 +107,8 @@ theorem exists_mem_inf_centralizer_not_commute (hS : Situation G p P M) (hx : Po
   have hp2 := hS.ne_two
   have hN2 : IsPGroup 2 (pCoreOf 2 M) :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M
-  have hNM : pCoreOf 2 M ≤ M := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 M
-  have hMN : M ≤ normalizer (pCoreOf 2 M : Set G) := le_normalizer_pCoreOf M
+  have hNM : pCoreOf 2 M ≤ M := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M
+  have hMN : M ≤ normalizer (pCoreOf 2 M : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   have hKM : rankThreePrimeCore p M ≤ M := sSup_le fun _ hK => hK.1
   have hNK : pCoreOf 2 M ≤ rankThreePrimeCore p M :=
     le_sSup ⟨hNM, normal_subgroupOf_of_le_normalizer hMN,
@@ -152,6 +131,6 @@ theorem exists_mem_pCoreOf_inf_centralizer_not_commute (hS : Situation G p P M)
     ∃ v ∈ pCoreOf 2 M ⊓ centralizer ({x} : Set G), z * v ≠ v * z :=
   exists_mem_inf_centralizer_not_commute_of_le hS hx hz
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M)
-    (hS.sylow_le.trans (le_normalizer_pCoreOf M)) le_rfl
+    (hS.sylow_le.trans (AGLEmbeddingD2.le_normalizer_twoCore M)) le_rfl
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

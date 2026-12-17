@@ -141,7 +141,7 @@ theorem ggLinearFrameEqInput_holds : GGLinearFrameEqInput := by
     have hbot : J = ⊥ := by
       rw [hJI]
       exact LinFrameSL.ggFrameBlock_eq_bot_of_card_le_one ψ P (by omega)
-    exact LinSemisimple.false_of_isQuasisimple_of_commute hJ.2.2 fun a ha b hb => by
+    exact RootPlaneA.false_of_isQuasisimple_of_comm hJ.2.2 fun a ha b hb => by
       rw [hbot, Subgroup.mem_bot] at ha hb
       rw [ha, hb]
   obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.mp (by omega : 1 < I₀.card)

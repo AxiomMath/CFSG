@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneThirteenFour
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneThirteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -77,35 +78,6 @@ theorem isSylowTwoOf_of_stabilizer {W : Type} [AddCommGroup W] [Module (ZMod 2) 
   · exact hSi h
   · exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h)
 
-theorem pRank_le_one_of_sylow_cyclic' {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
-    (h : ∀ P : Sylow p X, IsCyclic ↥(P : Subgroup X)) :
-    CFSG.Open.pRank p (⊤ : Subgroup X) ≤ 1 := by
-  refine CFSG.SectionRank.pRank_le hp.one_lt ?_
-  intro E _ hE
-  have hpE : IsPGroup p E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨P, hEP⟩ := hpE.exists_le_sylow
-  have hcycP : IsCyclic ↥(P : Subgroup X) := h P
-  have hcyc : IsCyclic ↥E := by
-    have : IsCyclic ↥(E.subgroupOf (P : Subgroup X)) := Subgroup.isCyclic _
-    exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hEP).toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hEP).surjective
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have hord : orderOf g = Nat.card E := orderOf_eq_card_of_forall_mem_zpowers hg
-  have hgp : g ^ p = 1 := Subtype.ext (by simpa using hE.2 g g.2)
-  have hdvd : Nat.card E ∣ p := hord ▸ orderOf_dvd_of_pow_eq_one hgp
-  rw [pow_one]
-  exact Nat.le_of_dvd hp.pos hdvd
-
-theorem two_le_pRank_of_not_isCyclic' {P : Type} [Group P] [Finite P] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hP : IsPGroup p P) (hnc : ¬ IsCyclic P) :
-    2 ≤ CFSG.Open.pRank p (⊤ : Subgroup P) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fact (IsPGroup p P) := ⟨hP⟩
-  obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a hp2 hnc
-  exact CFSG.SectionRank.le_pRank hp.one_lt le_top
-    ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p S).1 hSel) hScard
-
 theorem two_le_pRank_of_surjective' {A Q : Type} [Group A] [Finite A] [Group Q] [Finite Q]
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (f : A →* Q) (hf : Function.Surjective f)
     (h : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup Q)) : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup A) := by
@@ -130,7 +102,7 @@ theorem two_le_pRank_of_surjective' {A Q : Type} [Group A] [Finite A] [Group Q] 
         fun x => ⟨x, x.2, rfl⟩) : ↥(P' : Subgroup A) →* ↥((P' : Subgroup A).map f)) ?_
     rintro ⟨_, x, hx, rfl⟩
     exact ⟨⟨x, hx⟩, rfl⟩
-  have h1 := pRank_le_one_of_sylow_cyclic' hp hcycQ
+  have h1 := LocalAnalysis.RankFourTheoremC.pRank_le_one_of_sylow_isCyclic hp hcycQ
   omega
 
 variable {G : Type} [Group G] [Finite G]
@@ -159,7 +131,7 @@ theorem lt_zU_of_elemAbelian (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V 
     refine (L128A.HatU.mem_img D).2 ⟨h, ?_, hhN, rfl⟩
     have h1 := hYv _ hy
     have heq' : centerOf (u128 V V₁) = V₁ := heq.symm
-    rw [D.ρ_π ⟨h, hhN⟩ a haU, D.π_eq_iff _ (L128A.HatU.conj_mem hhN haU) a haU, heq'] at h1
+    rw [D.ρ_π ⟨h, hhN⟩ a haU, D.π_eq_iff _ (conj_mem_of_mem_normalizer' hhN haU) a haU, heq'] at h1
     set c := (h * a * h⁻¹)⁻¹ * a with hcdef
     have hcV := hs.v1.1 h1
     have hha : h * a * h⁻¹ = a * c⁻¹ := by rw [hcdef]; group

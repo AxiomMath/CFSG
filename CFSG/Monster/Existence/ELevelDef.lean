@@ -27,7 +27,7 @@ theorem rhoGriess_mul (q q' : Q) : rhoGriess (q * q') = rhoGriess q' * rhoGriess
 theorem rhoGriess_one : rhoGriess 1 = 1 := Subtype.ext Short.rhoEquiv_one
 
 theorem rhoGriess_inv (q : Q) : rhoGriess q⁻¹ = (rhoGriess q)⁻¹ :=
-  Subtype.ext (Short.rhoEquiv_inv q)
+  Subtype.ext (AxisCount.rhoEquiv_inv' q)
 
 theorem rhoGriess_injective : Function.Injective rhoGriess := fun _ _ h =>
   rhoEquiv_injective (congrArg Subtype.val h)
@@ -93,5 +93,39 @@ theorem mem_Gvis_of_mem_cent_xGriess {h : MGriess} (hh : h ∈ Subgroup.centrali
     IsShortCoord (coordOf (q' * (q * cosetW i * conjQ (cosetPair i) q))) →
     q' * (q * cosetW i * conjQ (cosetPair i) q) = (q * cosetW i * conjQ (cosetPair i) q) * q' →
     conjQ (cosetPair i) (q⁻¹ * q' * q) = q' → False
+
+end CFSG.Monster.Existence
+
+end
+
+namespace CFSG.Monster.Existence
+
+public theorem rhoGriess_rOneTwo : rhoGriess rOneTwo = tGriess * uGriess := by
+  rw [← rTwo_mul_rStar, rhoGriess_mul, rhoGriess_rStar, rhoGriess_rTwo]
+
+end CFSG.Monster.Existence
+
+namespace CFSG.Monster.Existence
+open scoped commutatorElement
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.B.Short
+open CFSG.Monster.B
+
+public theorem rhoGriess_mem_FE_iff {q : Q} :
+    rhoGriess q ∈ FE ↔ q = 1 ∨ q = rStar ∨ q = rTwo ∨ q = rOneTwo := by
+  constructor
+  · rintro (h | h | h | h)
+    · exact .inl (rhoGriess_injective (h.trans rhoGriess_one.symm))
+    · exact .inr (.inl (rhoGriess_injective (h.trans rhoGriess_rStar.symm)))
+    · exact .inr (.inr (.inl (rhoGriess_injective (h.trans rhoGriess_rTwo.symm))))
+    · exact .inr (.inr (.inr (rhoGriess_injective (h.trans rhoGriess_rOneTwo.symm))))
+  · rintro (rfl | rfl | rfl | rfl)
+    · exact .inl rhoGriess_one
+    · exact .inr (.inl rhoGriess_rStar)
+    · exact .inr (.inr (.inl rhoGriess_rTwo))
+    · exact .inr (.inr (.inr rhoGriess_rOneTwo))
 
 end CFSG.Monster.Existence

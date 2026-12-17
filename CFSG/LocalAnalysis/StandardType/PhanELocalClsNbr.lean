@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalCls
 public import CFSG.LocalAnalysis.StandardType.PhanELocalAdm
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -19,7 +20,7 @@ theorem cls_commonNbr (D : ClsData K) {β : ℕ} (h : ClsHyp D β) : AdmCommonNb
     rw [hS]
     exact le_trans Finset.card_image_le hcard
   obtain ⟨c, hokc, hc1, hcS⟩ := h.col S hScard
-  obtain ⟨u, hu0, hc_eq⟩ := CFSG.ClassicalInvolution.Phan.exists_eq_span_of_finrank_eq_one hc1
+  obtain ⟨u, hu0, hc_eq⟩ := exists_eq_span_of_finrank_eq_one hc1
   obtain ⟨t₀, ht₀⟩ := rho_surjective u
   set t : Submodule K (Fin 4 → K) := K ∙ t₀ with ht
   have ht0 : t₀ ≠ 0 := by

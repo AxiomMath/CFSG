@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapFiveX
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapFiveSwap
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -70,7 +72,7 @@ theorem gap5_exists_quotAut {X Y : Type} [Group X] [Group Y] (ψ : X →* Y)
 theorem gap5_fusionOddCore_char {X : Type} [Group X] [Finite X] :
     Odd (Nat.card (fusionOddCore X)) ∧
       ∀ a : MulAut X, ∀ q ∈ fusionOddCore X, a q ∈ fusionOddCore X := by
-  refine ⟨CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore X, ?_⟩
+  refine ⟨CGT.Timmesfeld75.odd_card_fusionOddCore X, ?_⟩
   intro a q hq
   have hmap : ((fusionOddCore X).map a.toMonoidHom).Normal :=
     (fusionOddCore_normal X).map a.toMonoidHom a.surjective
@@ -78,8 +80,8 @@ theorem gap5_fusionOddCore_char {X : Type} [Group X] [Finite X] :
     Subgroup.card_map_of_injective (f := a.toMonoidHom) a.injective
   have hodd : Odd (Nat.card ((fusionOddCore X).map a.toMonoidHom)) := by
     rw [hcard]
-    exact CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore X
-  exact CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hodd
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore X
+  exact EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hodd
     (Subgroup.mem_map_of_mem a.toMonoidHom hq)
 
 theorem gap5_closure_involutions {X : Type} [Group X] {S : Subgroup X} (hS : BarSituation X S) :
@@ -93,15 +95,6 @@ theorem gap5_closure_involutions {X : Type} [Group X] {S : Subgroup X} (hS : Bar
   show c * a * c⁻¹ * (c * a * c⁻¹) = 1
   calc c * a * c⁻¹ * (c * a * c⁻¹) = c * (a * a) * c⁻¹ := by group
     _ = 1 := by rw [h1]; group
-
-theorem gap5_mem_zpowers_of_mul_self {Y : Type} [Group Y] {d x : Y} (hd : d * d = 1)
-    (hx : x ∈ Subgroup.zpowers d) : x = 1 ∨ x = d := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hd, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hd, one_zpow, one_mul, zpow_one]
 
 theorem gap5_abstract {X : Type} [Group X] [Finite X] {S Z₁ : Subgroup X} {r : ℕ} {U : Type}
     [Group U] (hS : BarSituation X S) (h2 : Nat.card S = 2) (hc : CentralInSylow X S)
@@ -120,7 +113,7 @@ theorem gap5_abstract {X : Type} [Group X] [Finite X] {S Z₁ : Subgroup X} {r :
   have hψs : Function.Surjective ψ := QuotientGroup.mk'_surjective Z₁
   have hψk : ∀ x, ψ x = 1 ↔ x ∈ Z₁ := fun x => QuotientGroup.eq_one_iff x
   have hodd_center : Odd (Nat.card (Subgroup.center X)) :=
-    odd_card_center_of_pCore_eq_bot hS.pCore_eq_bot
+    GroupTheory.odd_card_center_of_pCore hS.pCore_eq_bot
   have hZodd : Odd (Nat.card Z₁) := Odd.of_dvd_nat hodd_center (Subgroup.card_dvd_of_le hZc)
   have hker : ψ.ker = Z₁ := QuotientGroup.ker_mk' Z₁
   have hcen : ∀ a ∈ ρ.range, ∀ q ∈ Subgroup.center X, a q ∈ Subgroup.center X := by
@@ -197,7 +190,7 @@ theorem gap5_abstract {X : Type} [Group X] [Finite X] {S Z₁ : Subgroup X} {r :
     have h1 : α u' τ = ψ (x * s' * x⁻¹) := by rw [← hψw, hα, hρ']
     have h2' : ψ (x * s' * x⁻¹) = y * ψ s' * y⁻¹ := by rw [map_mul, map_mul, map_inv, hx]
     have h3 : ψ s' ∈ Subgroup.zpowers d := hSd ▸ Subgroup.mem_map_of_mem ψ hs'
-    rcases gap5_mem_zpowers_of_mul_self hd2 h3 with h4 | h4
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hd2 h3 with h4 | h4
     · exfalso
       rw [h2', h4, mul_one, mul_inv_cancel] at h1
       exact hτ1 ((MulEquiv.map_eq_one_iff (α u')).1 h1)

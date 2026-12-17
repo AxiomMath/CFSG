@@ -20,27 +20,15 @@ namespace CFSG.KS.PK
 
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.O73
 
-private theorem wordPF_lt_o73w {n w : Nat} (Ps : List Nat)
-    (hPs : ∀ c < Ps.length, ∀ x < n, fd w (Ps.getD c 0) x < n) (wd : List Nat) :
-    ∀ x < n, wordPF w Ps wd x < n := by
-  induction wd with
-  | nil => intro x hx; exact hx
-  | cons c wd ih =>
-    intro x hx
-    change (if c < Ps.length then fd w (Ps.getD c 0) (wordPF w Ps wd x) else wordPF w Ps wd x) < n
-    split
-    next hc => exact hPs c hc _ (ih x hx)
-    next => exact ih x hx
-
 theorem o73WordP_append {n w : Nat} (hw : n ≤ 2 ^ w) (Ps : List Nat)
     (hPs : ∀ c < Ps.length, ∀ x < n, fd w (Ps.getD c 0) x < n) (a b : List Nat) :
     wordP n w Ps (a ++ b) = compP n w (wordP n w Ps a) (wordP n w Ps b) := by
   simp only [wordP_eq_of_maps hw Ps hPs, compP_eq]
   apply enc_congr
   intro x hx
-  have hb := wordPF_lt_o73w Ps hPs b x hx
-  rw [fd_enc (fun i hi => Nat.lt_of_lt_of_le (wordPF_lt_o73w Ps hPs b i hi) hw) hx,
-    fd_enc (fun i hi => Nat.lt_of_lt_of_le (wordPF_lt_o73w Ps hPs a i hi) hw) hb]
+  have hb := wordPF_lt Ps hPs b x hx
+  rw [fd_enc (fun i hi => Nat.lt_of_lt_of_le (wordPF_lt Ps hPs b i hi) hw) hx,
+    fd_enc (fun i hi => Nat.lt_of_lt_of_le (wordPF_lt Ps hPs a i hi) hw) hb]
   unfold wordPF
   rw [List.foldr_append]
 

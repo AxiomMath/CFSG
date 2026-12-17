@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Leaves.G112Basis
 public import CFSG.GH74.QTGen4.Ch6.G112A2
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -39,9 +40,6 @@ theorem wit_spec (b : Basis (Fin 4) (ZMod 2) V) (N : V →ₗ[ZMod 2] V)
     rw [hg, enc_basis] at e
     simpa using e
 
-theorem finite_aut [Finite V] : Finite (V ≃ₗ[ZMod 2] V) :=
-  Finite.of_injective (fun γ : V ≃ₗ[ZMod 2] V => (γ : V → V)) DFunLike.coe_injective
-
 theorem finCore [Finite V] (B : LinearMap.BilinForm (ZMod 2) V)
     (hd : Module.finrank (ZMod 2) V = 4) (halt : ∀ v, B v v = 0)
     (hnd : ∀ v, (∀ w, B v w = 0) → v = 0)
@@ -54,7 +52,7 @@ theorem finCore [Finite V] (B : LinearMap.BilinForm (ZMod 2) V)
     ∃ γ ∈ Γ, (∀ w ∈ LinearMap.range (t.toLinearMap - LinearMap.id),
         γ w ∈ LinearMap.range (t.toLinearMap - LinearMap.id)) ∧ γ v₁ ≠ v₁ := by
   classical
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_aut
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_gl
   have htiso : ∀ v w, B (t v) (t w) = B v w := hΓ t htΓ
   obtain ⟨b, hb0, hGram, htb0, htb1, htb2, htb3, hU⟩ :=
     exists_adapted_basis B hd halt hnd t htiso ht2 hrk hBt v₁ hv₁ hv₁U

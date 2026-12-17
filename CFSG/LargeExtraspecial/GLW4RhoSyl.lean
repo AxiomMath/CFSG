@@ -122,8 +122,8 @@ theorem mem_QG_of_K₀ (e : Basis (Fin 4) (ZMod 2) C.At) {τ : G} (hτM : τ ∈
   have hcol : ∀ j : Fin 4, N j j = 0 → matX C e y *ᵥ Pi.single j 1 = Pi.single j 1 := by
     intro j hj
     ext i
-    rw [mulVec_single_apply, matX, LinearMap.toMatrix_apply, LinearEquiv.coe_coe, hfix j hj,
-      Basis.repr_self, Finsupp.single_eq_pi_single]
+    rw [mulVec_single_apply, matX, LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, hfix j hj,
+      Basis.repr_self, Finsupp.coe_single]
   have hg := hK.eq_one_of_fix (hcol 0 (by decide)) (hcol 1 (by decide)) (hcol 3 (by decide))
   have hy1 : y = 1 := matX_injective e (by rw [hg, matX_one])
   refine (S.ρ_eq_one_iff ⟨x, hxM⟩).mp ?_

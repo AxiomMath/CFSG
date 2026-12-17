@@ -16,6 +16,8 @@ public import CFSG.Certificates.Kernel.Misc.ArrEnumSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 public import Certificates.Data.CFSGNative.SporadicSchreier.MathieuOddCore
 public import Certificates.Kernel.Misc.Perm.CertBind
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Sort.Lemmas
 
 public section
 
@@ -30,11 +32,6 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2T CFSG.Certificates.Nati
 open CFSG.Sporadic.Schreier.Co3.Native (hexLine layoutOK)
 open CFSG.Monster.B.Co2 (allLt_iff)
 open CFSG.KC.Bfs (replayLoop replayOK)
-
-theorem good_mm' {A B : ℕ} (hA : ∀ v ∈ co2FiveV, vmul 22 v A ∈ co2FiveV)
-    (hB : ∀ v ∈ co2FiveV, vmul 22 v B ∈ co2FiveV) : Good (mmK A B) := by
-  rw [hmm]
-  exact ⟨maps_mmul hA hB, mmul_lt _ _⟩
 
 theorem hexLine_append (b c : ByteArray) {L : Nat} (h : (L + 1) * (3 * 2300 + 1) ≤ b.size + 1) :
     hexLine (b ++ c) 3 2300 L = hexLine b 3 2300 L := by
@@ -203,7 +200,7 @@ theorem fuse_ok : fuseCheck () = true := by
       rw [hmm]
       exact maps_mmul hi.2.1 (eG hp').2.1
     rw [(eG hk).1, (eG hp').1, fuse_get hg', conj_good hi (eG hp').2,
-      eqA_good (eG hk).2 (good_mm' hA hi.1)]
+      eqA_good (eG hk).2 (CertificateChecks.KernelMisc.Co2K.good_mmM hA hi.1)]
 
 theorem good_tree {P I : ℕ → ℕ} {g M : ℕ} (hg : g + 1 < 6) (h0 : Nat.beq (P 0) I22 = true)
     (ht : allN M (treeK P I g) = true) : ∀ j < M, Good (P j) := by
@@ -243,7 +240,7 @@ theorem treeOK_intro {n : ℕ} {gs : Array (Array ℕ)} {ps : List ℕ}
   subst hp
   unfold treeOK
   simp only [Bool.and_eq_true, allLt_iff, decide_eq_true_eq, beq_iff_eq]
-  refine ⟨⟨⟨⟨h1, h2⟩, h3⟩, fun i hi => ?_⟩, CFSG.KC.Bfs.pairwise_lt_mergeSort h5⟩
+  refine ⟨⟨⟨⟨h1, h2⟩, h3⟩, fun i hi => ?_⟩, SporSch.VOrb.TowerLib.mergeSort_lt h5⟩
   rw [Bool.or_eq_true, beq_iff_eq]
   rcases Nat.eq_zero_or_pos i with h | h
   · exact Or.inl h

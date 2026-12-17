@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineFiveFamilies
+import Certificates.Kernel.LocalQT.SR.McL
 
 public section
 
@@ -73,7 +74,7 @@ theorem threeNineThreeMcLRank_holds : ThreeNineThreeMcLRank := by
   obtain ⟨e'⟩ := hK
   dsimp only [CFSG.Blueprint.NativeSporadic.Carrier] at e'
   have : Finite CFSG.Blueprint.NativeSporadic.McL := Finite.of_equiv K e'.toEquiv
-  obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.McL_elementary_three_rank_four
+  obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.mcl_elem
   have h1 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.McL) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_top hE hc
   exact h1.trans_eq (CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) e').symm

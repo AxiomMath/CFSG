@@ -75,11 +75,4 @@ end CFSG.KC.Census.Restrict
 
 namespace CFSG.KC.Census
 
-theorem injective_of_card_le_range {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (h : Nat.card G ≤ Nat.card f.range) : Function.Injective f := by
-  have hs : Function.Surjective f.rangeRestrict := MonoidHom.rangeRestrict_surjective f
-  have hb := hs.bijective_of_nat_card_le h
-  intro a b hab
-  exact hb.1 (Subtype.ext hab)
-
 end CFSG.KC.Census

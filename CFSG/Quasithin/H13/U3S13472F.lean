@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.U3S13472E
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,40 +40,6 @@ theorem isTwoCent_conj_iff {K : Subgroup G} {g : G} (hg : g ∈ normalizer (K : 
     IsTwoCent K (g * z * g⁻¹) ↔ IsTwoCent K z := by
   refine ⟨isTwoCent_of_conj hg, fun h => isTwoCent_of_conj (g := g⁻¹) (inv_mem hg) ?_⟩
   rwa [show g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z by group]
-
-theorem mem_normalizer_of_conj_le {H : Subgroup G} {y : G} (h : ∀ x ∈ H, y * x * y⁻¹ ∈ H) :
-    y ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj y).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj y).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj y).injective])
-  refine mem_normalizer_iff.mpr fun x => ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨x', hx', hxx⟩ := hx
-  have : x' = x := by
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hxx
-    have := congrArg (fun z => y⁻¹ * z * y) hxx
-    simpa [mul_assoc] using this
-  rwa [← this]
-
-theorem isSylowTwoOf_conj {P K : Subgroup G} (hP : IsSylowTwoOf P K) {g : G}
-    (hg : g ∈ normalizer (K : Set G)) : IsSylowTwoOf (P.map (MulAut.conj g).toMonoidHom) K := by
-  have hKmap : K.map (MulAut.conj g).toMonoidHom = K := by
-    refine Subgroup.eq_of_le_of_card_ge ?_
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-    rintro _ ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.1 hg x).1 hx
-  refine ⟨?_, hP.2.1.map _, ?_⟩
-  · rw [← hKmap]
-    exact map_mono hP.1
-  · have h1 := Subgroup.relIndex_map_map_of_injective P K
-      (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-    rw [← hKmap]
-    show ¬ 2 ∣ Subgroup.relIndex _ _
-    rw [h1]
-    exact hP.2.2
 
 theorem normalizer_Z_le (D : Data2 S H₁ H₂) {X : Subgroup G} (hS : SettingX D X) :
     X ⊓ normalizer (quasithinOmegaOneCenter T : Set G) ≤ T := by
@@ -146,9 +113,9 @@ theorem normalizer_Z_le (D : Data2 S H₁ H₂) {X : Subgroup G} (hS : SettingX 
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
     rw [pow_succ', pow_mul, sq, h1]
   have hTN : T ≤ normalizer (quasithinOmegaOneCenter T : Set G) := fun t ht =>
-    mem_normalizer_of_conj_le fun z hz => by
+    mem_normalizer_of_forall_conj_mem fun z hz => by
       rw [show t * z * t⁻¹ = z by
-        rw [mem_centralizer_iff.1 (s134_Z_le_center T hz).2 t ht, mul_inv_cancel_right]]
+        rw [mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T hz).2 t ht, mul_inv_cancel_right]]
       exact hz
   exact (A4.isSylowTwoOf_iff_maximal.1 hS.sylow).2.2 _ inf_le_left hP (le_inf hS.TX hTN)
 
@@ -159,7 +126,7 @@ theorem eq_H0_of (D : Data2 S H₁ H₂) {X : Subgroup G} (hS : SettingX D X)
   have hXV : X ≤ normalizer (v0Of T H₁ H₂ : Set G) := hW ▸ hS.reduced.2.1
   have hgK : g ∈ normalizer (D.K₀ : Set G) := hS.hNX hg
   have hsyl : IsSylowTwoOf (T ⊓ D.K₀) D.K₀ := A4.isSylowTwoOf_inf_normal hS.sylow hS.KX hS.hNX
-  obtain ⟨k, hk, hkS⟩ := A4.exists_conj_of_isSylowTwoOf hsyl (isSylowTwoOf_conj hsyl hgK)
+  obtain ⟨k, hk, hkS⟩ := A4.exists_conj_of_isSylowTwoOf hsyl (Vol2.Ch10.SecD.isSylowTwoOf_map_conj hsyl hgK)
   have hconj : ∀ s ∈ T ⊓ D.K₀, (k⁻¹ * g)⁻¹ * s * (k⁻¹ * g) ∈ T ⊓ D.K₀ := by
     intro s hs
     have h1 : k * s * k⁻¹ ∈ (T ⊓ D.K₀).map (MulAut.conj g).toMonoidHom :=
@@ -181,16 +148,16 @@ theorem eq_H0_of (D : Data2 S H₁ H₂) {X : Subgroup G} (hS : SettingX D X)
     refine D.mem_Z_of_fixed hzV fun s hs => ?_
     have hs' := hconj s hs
     have hc : ((k⁻¹ * g)⁻¹ * s * (k⁻¹ * g)) * z = z * ((k⁻¹ * g)⁻¹ * s * (k⁻¹ * g)) :=
-      mem_centralizer_iff.1 (s134_Z_le_center T hz).2 _ hs'.1
+      mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T hz).2 _ hs'.1
     calc s * ((k⁻¹ * g) * z * (k⁻¹ * g)⁻¹) =
         (k⁻¹ * g) * (((k⁻¹ * g)⁻¹ * s * (k⁻¹ * g)) * z) * (k⁻¹ * g)⁻¹ := by group
       _ = (k⁻¹ * g) * (z * ((k⁻¹ * g)⁻¹ * s * (k⁻¹ * g))) * (k⁻¹ * g)⁻¹ := by rw [hc]
       _ = (k⁻¹ * g) * z * (k⁻¹ * g)⁻¹ * s := by group
   have hhT : k⁻¹ * g ∈ T :=
-    normalizer_Z_le D hS ⟨hhX, mem_normalizer_of_conj_le hhZ⟩
+    normalizer_Z_le D hS ⟨hhX, mem_normalizer_of_forall_conj_mem hhZ⟩
   have e : g = k * (k⁻¹ * g) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hk) (mem_sup_right hhT)
+  exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hhT)
 
 end P2
 

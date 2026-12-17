@@ -70,14 +70,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.Models.Transport
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.A3Structure314
 public import CFSG.Quasithin.Background.A3Structure319
@@ -89,10 +81,8 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -156,41 +146,41 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSpOrderThree
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.Fi22Schreier
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate9124
 public import Certificates.Kernel.J4Count.Prim
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.Data.Finset.Lattice.Lemmas
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Multiset.AddSub
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_5
+import CFSG.Shared.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 
 public section
 
@@ -207,34 +197,12 @@ private theorem ggK1Abu_unitaryFieldData {nf : ℕ} (hnf : 1 ≤ nf) {K : Type} 
     (hK : Nat.card K = (2 ^ nf) ^ 2) : UnitaryFieldData 2 nf K :=
   ⟨Nat.prime_two, hnf, by rw [hK, ← pow_mul, mul_comm]⟩
 
-private theorem ggK1Abu_glEnd_mul {N : ℕ} {K : Type} [Field K] (g g' : GL (Fin N) K) :
-    ggK1A_glEnd (g * g') = ggK1A_glEnd g * ggK1A_glEnd g' := by
-  unfold ggK1A_glEnd
-  rw [Units.val_mul, Matrix.toLin'_mul]
-  rfl
-
-private theorem ggK1Abu_glEnd_one {N : ℕ} {K : Type} [Field K] :
-    ggK1A_glEnd (1 : GL (Fin N) K) = 1 := by
-  unfold ggK1A_glEnd
-  rw [Units.val_one, Matrix.toLin'_one]
-  rfl
-
-private theorem ggK1Abu_glEnd_pow {N : ℕ} {K : Type} [Field K] (g : GL (Fin N) K) (n : ℕ) :
-    ggK1A_glEnd (g ^ n) = (ggK1A_glEnd g) ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, ggK1Abu_glEnd_one]
-  | succ n ih => rw [pow_succ, ggK1Abu_glEnd_mul, ih, pow_succ]
-
-private theorem ggK1Abu_glEnd_pow_eq_one {p N : ℕ} {K : Type} [Field K]
-    {g : GL (Fin N) K} (hg : g ^ p = 1) : (ggK1A_glEnd g) ^ p = 1 := by
-  rw [← ggK1Abu_glEnd_pow, hg, ggK1Abu_glEnd_one]
-
 private theorem ggK1Abu_dvd_X_pow_sub_one {p N : ℕ} {K : Type} [Field K]
     {g : GL (Fin N) K} (hg : g ^ p = 1) {a : K[X]}
     (ha : a ∈ primaryFactors (ggK1A_glEnd g)) : a ∣ X ^ p - 1 :=
   (mem_primaryFactors.mp ha).2.2.trans
     (minpoly.dvd K (ggK1A_glEnd g)
-      (by rw [map_sub, map_pow, aeval_X, map_one, ggK1Abu_glEnd_pow_eq_one hg, sub_self]))
+      (by rw [map_sub, map_pow, aeval_X, map_one, cenLA_glEnd_pow_eq_one hg, sub_self]))
 
 private noncomputable def ggK1Abu_iota (N nf : ℕ) (K : Type) [Field K] :
     ↥(LargeEvenSUGroup (Fin N) K (2 ^ nf)) →* LinearMap.GeneralLinearGroup K (Fin N → K) :=
@@ -291,8 +259,8 @@ private theorem ggK1Abu_hsq {p N nf : ℕ} {K : Type} [Field K] [Finite K]
   have hx : (ggK1A_glEnd xhat.1) ^ p = 1 := by
     rw [show ggK1A_glEnd xhat.1 =
       Matrix.toLin' (xhat.1 : Matrix (Fin N) (Fin N) K) from rfl,
-      ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hval]
-    exact Matrix.toLin'_one
+      Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hval]
+    exact Matrix.mulVecLin_one
   rw [map_sub, map_pow, aeval_X, aeval_C, map_one, hx, sub_self]
 
 private theorem ggK1Abu_primaryData {p N nf : ℕ} {K : Type} [Field K] [Finite K]
@@ -351,13 +319,6 @@ private theorem ggK1Abu_rep_mem {nf N : ℕ} {K : Type} [Field K]
     (ggK1Abu_rep h xhat O : K[X]) ∈ O.1 := by
   rw [← ggK1Abu_rep_orbit h xhat O]
   exact Or.inl rfl
-
-private theorem ggK1Abu_fixSub_conj_eq_centralizer {X : Type*} [Group X] (x : X) :
-    ggFixSub (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_ggFixSub, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 private theorem ggK1Abu_conj_mem_A {nf N : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 nf K) (xhat : ↥(LargeEvenSUGroup (Fin N) K (2 ^ nf)))
@@ -519,29 +480,6 @@ private theorem ggK1Abu_X_sub_one_mem_iff {N nf : ℕ} {K : Type} [Field K] [Fin
     have := ggK1Abu_X_sub_one_not_mem_mult xhat hsq hmem
     omega
 
-private theorem ggK1Abu_filter_cons (m : List ℕ) :
-    Multiset.ofList (m.filter (fun x => decide (x ≠ 0))) =
-      (if m.getD 0 0 ≠ 0 then ({m.getD 0 0} : Multiset ℕ) else 0) +
-        Multiset.ofList (m.tail.filter (fun x => decide (x ≠ 0))) := by
-  cases m with
-  | nil => simp
-  | cons a t =>
-    rw [List.filter_cons]
-    by_cases ha : a = 0
-    · simp [ha, List.getD]
-    · simp [ha, List.getD]
-
-private theorem ggK1Abu_multOrd_eq_one_or_two {p nf : ℕ}
-    (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) :
-    ggMultOrd p nf = 1 ∨ ggMultOrd p nf = 2 := by
-  unfold ggMultOrd
-  by_cases h1 : p ∣ 2 ^ nf - 1
-  · left; rw [ite_eq_left h1]
-  · right; rw [ite_eq_right h1]
-    rcases hdvd with h | h
-    · exact absurd h h1
-    · rw [ite_eq_left h]
-
 private theorem ggK1Abu_expected_trivial {p nf : ℕ} {m : List ℕ} (hd : ggMultOrd p nf = 2)
     (hlen : m.length = p) :
     ggK1ACo_expectedKinds p nf true m =
@@ -581,24 +519,6 @@ private theorem ggK1Abu_expected_nontrivial {p nf : ℕ} {m : List ℕ} (hd : gg
   by_cases h0 : 0 < m.headD 0
   · rw [ite_eq_left h0, ite_eq_left h0]; rfl
   · rw [ite_eq_right h0, ite_eq_right h0]; rfl
-
-private theorem ggK1Abu_range_filter_sl (m : List ℕ) (e : ℕ) :
-    ((List.range (e + 1)).filter (fun j => decide (1 ≤ j ∧ 0 < m.getD j 0))).map
-      (fun j => ggK1ACo_Kind.sl (m.getD j 0) 2) =
-    (((List.range e).map (fun j => m.getD (j + 1) 0)).filter (fun x => decide (x ≠ 0))).map
-      (fun x => ggK1ACo_Kind.sl x 2) := by
-  rw [List.range_succ_eq_map, List.filter_cons]
-  have h0 : ¬ (((fun j => decide (1 ≤ j ∧ 0 < m.getD j 0)) 0) = true) := by simp
-  rw [ite_eq_right h0]
-  rw [ggK1CBl_map_filter_eq]
-  conv_rhs => rw [ggK1CBl_map_filter_eq]
-  rw [List.map_map, List.map_map]
-  congr 1
-  apply List.filter_congr
-  intro k _
-  simp only [Nat.succ_eq_add_one]
-  rw [decide_eq_decide]
-  omega
 
 private theorem ggK1Abu_range_iota {nf N : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 nf K) :
@@ -735,11 +655,6 @@ private theorem ggK1Abu_selfDual_eq_X_sub_one {p N nf : ℕ} {K : Type} [Field K
   rw [haμ, hμ1]
   simp
 
-private theorem ggK1Abu_union_val {α : Type*} [DecidableEq α] {s t : Finset α}
-    (h : Disjoint s t) : (s ∪ t).val = s.val + t.val := by
-  rw [← Finset.disjUnion_eq_union s t h]
-  rfl
-
 private theorem ggK1Abu_univ_sum {α β : Type} [Fintype α] [Fintype β] [DecidableEq α]
     [DecidableEq β] :
     (Finset.univ : Finset (α ⊕ β)) =
@@ -756,7 +671,7 @@ private theorem ggK1Abu_univ_sum_map {α β γ : Type} [Fintype α] [Fintype β]
         (Finset.univ : Finset β).val.map (fun b => f (Sum.inr b)) := by
   classical
   rw [ggK1Abu_univ_sum,
-    ggK1Abu_union_val (by
+    union_val_of_disjoint (by
       rw [Finset.disjoint_left]
       intro x hx hx'
       rcases Finset.mem_map.mp hx with ⟨a, -, ha⟩
@@ -805,7 +720,7 @@ private theorem ggK1Abu_nonSelfDual_map_eq_two_P {nf N : ℕ} {K : Type} [Field 
     intro a ha ha'
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ha'
     exact hP.2.2 p hp ha
-  rw [hPr, ggK1Abu_union_val hdisj, Multiset.map_add]
+  rw [hPr, union_val_of_disjoint hdisj, Multiset.map_add]
   have hinj : ∀ a ∈ P, ∀ b ∈ P, dualPoly h.bar a = dualPoly h.bar b → a = b := by
     intro a ha b hb hab
     exact dualPoly_injOn H (hP.1 a ha).1 (hP.1 b hb).1 hab
@@ -1142,7 +1057,7 @@ private theorem ggK1Abu_kind_multiset_d2 {p nf N : ℕ} {K : Type} [Field K] [Fi
         Multiset.ofList (m.tail.filter (fun j => decide (j ≠ 0))) := by
       rw [htail]; rfl
     rw [hsplit, Multiset.map_add, hX1, hSDF]
-    rw [ggK1Abu_filter_cons m]
+    rw [ggK1Abl_filter_cons m]
     by_cases h0 : m.getD 0 0 = 0
     · rw [ite_eq_right (by omega : ¬ 0 < m.getD 0 0), ite_eq_right (by omega : ¬ m.getD 0 0 ≠ 0)]
     · rw [ite_eq_left (by omega : 0 < m.getD 0 0), ite_eq_left (by omega : m.getD 0 0 ≠ 0)]
@@ -1400,12 +1315,6 @@ private theorem ggK1Abu_palindrome_filter {H : ℕ} {l : List ℕ} (hlen : l.len
   rw [Multiset.coe_add, Multiset.coe_eq_coe]
   exact (List.reverse_perm _).append_left _
 
-private theorem ggK1Abu_getD_tail (l : List ℕ) (j : ℕ) :
-    l.tail.getD j 0 = l.getD (j + 1) 0 := by
-  cases l with
-  | nil => rfl
-  | cons a t => rfl
-
 private theorem ggK1Abu_tail_filter_symm {p : ℕ} {m : List ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hlen : m.length = p)
     (hsym : ∀ j, j < p → m.getD ((p - j) % p) 0 = m.getD j 0) :
@@ -1420,9 +1329,9 @@ private theorem ggK1Abu_tail_filter_symm {p : ℕ} {m : List ℕ} (hp : p.Prime)
       m.tail.getD j 0 = m.tail.getD (2 * (p / 2) - 1 - j) 0 := by
     intro j hj
     have hj1 : j + 1 < p := by omega
-    rw [show m.tail.getD j 0 = m.getD (j + 1) 0 from ggK1Abu_getD_tail m j,
+    rw [show m.tail.getD j 0 = m.getD (j + 1) 0 from getD_tail' m j,
       show m.tail.getD (2 * (p / 2) - 1 - j) 0 = m.getD (2 * (p / 2) - 1 - j + 1) 0 from
-        ggK1Abu_getD_tail m (2 * (p / 2) - 1 - j)]
+        getD_tail' m (2 * (p / 2) - 1 - j)]
     have h2 : 2 * (p / 2) - 1 - j + 1 = p - 1 - j := by omega
     rw [h2]
     have hsym_j := hsym (j + 1) (by omega)
@@ -1577,28 +1486,6 @@ private theorem ggK1Abu_kind_multiset_d1 {p nf N : ℕ} {K : Type} [Field K] [Fi
 private def ggK1Abu_Small (nf m : ℕ) : Prop :=
   m ≤ 1 ∨ (m = 2 ∧ nf = 1) ∨ (m = 3 ∧ nf = 1)
 
-private theorem ggK1Abu_two_pow_lt_four {nf : ℕ} (hnf : 1 ≤ nf) : 2 ^ nf < 4 ↔ nf = 1 := by
-  constructor
-  · intro h
-    by_contra hne
-    have h2 : 2 ≤ nf := by omega
-    have hle : 2 ^ 2 ≤ 2 ^ nf := Nat.pow_le_pow_right (by norm_num) h2
-    norm_num at hle
-    omega
-  · rintro rfl
-    norm_num
-
-private theorem ggK1Abu_two_pow_lt_three {nf : ℕ} (hnf : 1 ≤ nf) : 2 ^ nf < 3 ↔ nf = 1 := by
-  constructor
-  · intro h
-    by_contra hne
-    have h2 : 2 ≤ nf := by omega
-    have hle : 2 ^ 2 ≤ 2 ^ nf := Nat.pow_le_pow_right (by norm_num) h2
-    norm_num at hle
-    omega
-  · rintro rfl
-    norm_num
-
 private theorem ggK1Abu_small_iff {nf m : ℕ} (hnf : 1 ≤ nf) :
     (m ≤ 1 ∨ ¬ ((m = 2 → 4 ≤ 2 ^ nf) ∧ (m = 3 → 3 ≤ 2 ^ nf))) ↔ ggK1Abu_Small nf m := by
   unfold ggK1Abu_Small
@@ -1669,26 +1556,6 @@ private theorem ggK1Abu_qs_sl_two {nf m : ℕ} (hm : 1 ≤ m) :
       rintro ⟨-, h⟩; omega
     simp [ggK1ACo_kindOrbit, ggMultBlockA]
 
-private theorem ggK1Abu_card_primeFactors_two_three (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (2 ^ a * 3 ^ b).primeFactors.card ≤ 2 := by
-  rw [Nat.primeFactors_mul (by positivity) (by positivity),
-    Nat.primeFactors_prime_pow ha Nat.prime_two, Nat.primeFactors_prime_pow hb Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
-private theorem ggK1Abu_isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (ha : a ≠ 0) (hb : b ≠ 0) (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G :=
-  CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
-    (h ▸ ggK1Abu_card_primeFactors_two_three a b ha hb)
-
-private theorem ggK1Abu_finite_generalLinearGroup {ℓ g : ℕ} {E : Type} [Field E]
-    (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] : Finite (LinearMap.GeneralLinearGroup E W) := by
-  have := hE.finite
-  have : Finite W := Module.finite_of_finite E
-  have : Finite (Module.End E W) :=
-    Finite.of_injective _ (DFunLike.coe_injective (F := W →ₗ[E] W))
-  exact Finite.of_injective _ Units.val_injective
-
 private theorem ggK1Abu_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : Type} [Field E]
     (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
     [FiniteDimensional E W] {Hf : W →ₛₗ[hE.bar] W →ₗ[E] E} (hHf : Hf.IsSymm)
@@ -1698,7 +1565,7 @@ private theorem ggK1Abu_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : 
   have hq2 : 2 ≤ ℓ ^ g := by
     have := Nat.one_lt_pow (by have := hE.one_le; omega : g ≠ 0) hE.prime.one_lt
     omega
-  have := ggK1Abu_finite_generalLinearGroup hE (W := W)
+  have := kitTame_finite_generalLinearGroup hE (W := W)
   by_cases hm : 2 ≤ Module.finrank E W
   · have hq : ¬ ((Module.finrank E W = 2 → 4 ≤ ℓ ^ g) ∧
         (Module.finrank E W = 3 → 3 ≤ ℓ ^ g)) := by
@@ -1725,21 +1592,21 @@ private theorem ggK1Abu_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : 
           ∏ i ∈ Finset.Icc 1 2, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 18 := by
         norm_num [Finset.prod_Icc_succ_top]
       have h18 : Nat.card ↥(sesqUnitaryGroup Hf) = 18 := by exact_mod_cast hcard.trans e
-      exact ggK1Abu_isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
+      exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
         (by rw [h18]; norm_num)
     · rw [hm2, hQ] at hcard
       have e : ((3 : ℕ) : ℤ) ^ (2 * (2 - 1) / 2) *
           ∏ i ∈ Finset.Icc 1 2, (((3 : ℕ) : ℤ) ^ i - (-1) ^ i) = 96 := by
         norm_num [Finset.prod_Icc_succ_top]
       have h96 : Nat.card ↥(sesqUnitaryGroup Hf) = 96 := by exact_mod_cast hcard.trans e
-      exact ggK1Abu_isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
+      exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
         (by rw [h96]; norm_num)
     · rw [hm3, hQ] at hcard
       have e : ((2 : ℕ) : ℤ) ^ (3 * (3 - 1) / 2) *
           ∏ i ∈ Finset.Icc 1 3, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 648 := by
         norm_num [Finset.prod_Icc_succ_top]
       have h648 : Nat.card ↥(sesqUnitaryGroup Hf) = 648 := by exact_mod_cast hcard.trans e
-      exact ggK1Abu_isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
+      exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
         (by rw [h648]; norm_num)
   · refine Group.isSolvable_of_comm fun a b => Subtype.ext (Units.ext ?_)
     have := (CFSG.RankThree.PartOne.KCUnitary.End_commute_of_finrank_le_one (E := E) (W := W)
@@ -2092,41 +1959,6 @@ private theorem ggK1Abu_hsolv_aux {p nf N : ℕ} {K : Type} [Field K] [Finite K]
     rw [htrue] at hqs
     exact Bool.noConfusion hqs
 
-private theorem ggK1Abu_fixSub_eq_fixSubgroup {X : Type*} [Group X] (α : MulAut X) :
-    ggFixSub α = CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α := by
-  ext g
-  rw [mem_ggFixSub, CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup]
-
-private theorem ggK1Abu_isSolvable_pi_finite {ι : Type*} [Finite ι] {G : ι → Type*}
-    [∀ i, Group (G i)] [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
-    intro m
-    induction m with
-    | zero =>
-      simp only [Subgroup.derivedSeries_zero]
-      rw [Subgroup.pi_top]
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
-            Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ
-              (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
-            Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
-            simp_rw [Subgroup.derivedSeries_succ]
-  choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
-  rw [eq_bot_iff]
-  refine (hle _).trans ?_
-  rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
-  intro i
-  rw [eq_bot_iff, ← hd i]
-  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
-
 private theorem ggK1Abu_A_dualPoly {nf N : ℕ} {K : Type} [Field K] [Finite K]
     (h : UnitaryFieldData 2 nf K) (xhat : ↥(LargeEvenSUGroup (Fin N) K (2 ^ nf)))
     (H : UnitaryPrimaryData h.bar (idForm h N) (ggK1Abu_iota N nf K xhat))
@@ -2192,7 +2024,7 @@ private theorem ggK1Abu_hcomp {p nf N : ℕ} {K : Type} [Field K] [Finite K]
   have hfix : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj xhat) =
       Subgroup.centralizer ({xhat} : Set G) := by
     rw [← ggK1Abu_fixSub_eq_fixSubgroup (MulAut.conj xhat),
-      ggK1Abu_fixSub_conj_eq_centralizer]
+      ggK1CDv_fixSub_conj]
   have hcommφ : ∀ g : ↥(CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj xhat)),
       Commute ((ggK1Abu_iota N nf K) g.1 : Module.End K (Fin N → K))
         ((ggK1Abu_iota N nf K) xhat : Module.End K (Fin N → K)) := by
@@ -2227,7 +2059,7 @@ private theorem ggK1Abu_hcomp {p nf N : ℕ} {K : Type} [Field K] [Finite K]
   have : ∀ b : bad, Group.IsSolvable ↥(ρ b).range := fun b =>
     CFSG.HardMathSupport.Dickson.Sec6.I1431.t6psuh_isSolvable_range_blockRestrict_of_not_good
       (hK := h) (B := idForm h N) (x := x) hq H b.1 b.2 φ hφU
-  have : Group.IsSolvable ((b : bad) → ↥(ρ b).range) := ggK1Abu_isSolvable_pi_finite
+  have : Group.IsSolvable ((b : bad) → ↥(ρ b).range) := isSolvable_pi_of_finite
   have : Group.IsSolvable ((b : Φ) → (AdjoinRoot (b : K[X]))ˣ) := inferInstance
   let ψ : ↥(CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj xhat)) →*
       ((b : Φ) → (AdjoinRoot (b : K[X]))ˣ) × ((b : bad) → ↥(ρ b).range) :=
@@ -2333,7 +2165,7 @@ theorem ggK1ACo_uni_blocks_exists {p nf N : ℕ} {K : Type} [Field K] [Finite K]
     exact ggK1Abu_comm h xhat H O O' hOO' a ha b hb
   · intro O
     exact ggK1Abu_A_le_centralizer h xhat _
-  · rcases ggK1Abu_multOrd_eq_one_or_two hdvd with hd1 | hd2
+  · rcases cenM_ggMultOrd_eq_one_or_two hdvd with hd1 | hd2
     · exact ggK1Abu_kind_multiset_d1 hp hp2 hnf hK hdvd hxp hsq hm hd1
     · exact ggK1Abu_kind_multiset_d2 hp hp2 hnf hK hdvd hxp hsq hm hd2
   · intro O
@@ -2348,8 +2180,8 @@ theorem ggK1ACo_uni_blocks_exists {p nf N : ℕ} {K : Type} [Field K] [Finite K]
         Subgroup.centralizer ({xhat} : Set ↥(LargeEvenSUGroup (Fin N) K (2 ^ nf))) :=
       ggK1Abu_A_le_centralizer h xhat _
     refine ⟨?_, ?_, ?_⟩
-    · rw [ggK1Abu_fixSub_conj_eq_centralizer]; exact hleO
-    · rw [ggK1Abu_fixSub_conj_eq_centralizer]
+    · rw [ggK1CDv_fixSub_conj]; exact hleO
+    · rw [ggK1CDv_fixSub_conj]
       refine CFSG.Assembly.IsSubnormal.step hleO ?_ (CFSG.Assembly.IsSubnormal.refl _)
       refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢

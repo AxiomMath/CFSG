@@ -21,7 +21,7 @@ theorem iform_a2Root_single_check : ∀ j : Fin (Tag.rank .E7),
   decide +kernel
 
 theorem iform_a2Root (v : Fin (Tag.rank .E7) → ℤ) : iform a2Root v = v 2 - v 0 := by
-  rw [F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   simp only [iform_a2Root_single_check, mul_sub, mul_ite, mul_one, mul_zero,
     Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
@@ -139,7 +139,7 @@ theorem mem_parabolicSubgroup_a2PerpNodes_of_commute (hK1 : ∀ u : Kˣ, u = 1)
     (hgx : g * pinnedX .E7 K a2Root 1 = pinnedX .E7 K a2Root 1 * g) :
     g ∈ parabolicSubgroup .E7 K a2PerpNodes := by
   have hH := torusGroup_eq_bot_of_forall_units_eq_one (τ := .E7) hK1
-  have hgC : g ∈ adjointGroup .E7 K := rootSpan_le_adjointGroup' _ hgD
+  have hgC : g ∈ adjointGroup .E7 K := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hgD
   have hDM : rootSpan .E7 K (perpRoots .E7) ≤ parabolicLevi .E7 K (perpNodes .E7) := by
     rw [← parabolicRoots_perpNodes, ← subsystemGroup_eq_rootSpan]
     exact le_sup_right
@@ -335,7 +335,7 @@ theorem adjointGroup_inf_centralizer_highRootSL2_inf_centralizer_a2SL2 [CharP K 
     adjointGroup .E7 K ⊓ centralizer (highRootSL2 .E7 K : Set (ModGL .E7 K)) ⊓
         centralizer (a2SL2 K : Set (ModGL .E7 K)) =
       rootSpan .E7 K (parabolicRoots .E7 a2PerpNodes) := by
-  refine le_antisymm (fun g hg => ?_) (le_inf (le_inf (rootSpan_le_adjointGroup' _)
+  refine le_antisymm (fun g hg => ?_) (le_inf (le_inf (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
     rootSpan_a2PerpNodes_le_centralizer_highRootSL2) rootSpan_a2PerpNodes_le_centralizer_a2SL2)
   obtain ⟨hg1, hgJ'⟩ := mem_inf.1 hg
   obtain ⟨hgC, hgJ⟩ := mem_inf.1 hg1
@@ -343,7 +343,7 @@ theorem adjointGroup_inf_centralizer_highRootSL2_inf_centralizer_a2SL2 [CharP K 
     rw [← adjointGroup_inf_centralizer_highRootSL2_eq_of_charTwo (Or.inr (Or.inl rfl))]
     exact mem_inf.2 ⟨hgC, hgJ⟩
   have hx : pinnedX .E7 K a2Root 1 ∈ a2SL2 K :=
-    mem_sup_left (mem_rootSubgroup.2 ⟨1, rfl⟩)
+    Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨1, rfl⟩)
   have hgP := mem_parabolicSubgroup_a2PerpNodes_of_commute hK1 hgD
     (mem_centralizer_iff.1 hgJ' _ hx).symm
   exact mem_rootSpan_a2PerpNodes_of_mem_parabolicSubgroup hK1 hgD hgP hgJ'

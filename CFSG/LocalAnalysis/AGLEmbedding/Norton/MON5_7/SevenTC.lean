@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.SevenTCLemmas
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.Gen7.Gen
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.Heisenberg
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,8 +19,6 @@ namespace CFSG.AGLEmbedding.Norton.MON5_7
 open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Griess CFSG.Monster.Generated
   CFSG.YGroups.Y443 CFSG.YGroups.Y443Native
 open scoped commutatorElement
-
-instance factPrimeSeven : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
 
 @[expose] noncomputable def planeDZ : Subgroup Gmat := Subgroup.closure ({dG, zG} : Set Gmat)
 
@@ -52,15 +51,6 @@ theorem pow_fin2 {G : Type*} [Group G] {a b : G} {p : ℕ} (ha : a ^ p = 1) (hb 
 theorem pow_fin3 {G : Type*} [Group G] {a b c : G} {p : ℕ} (ha : a ^ p = 1) (hb : b ^ p = 1)
     (hc : c ^ p = 1) : ∀ i : Fin 3, (![a, b, c] : Fin 3 → G) i ^ p = 1 := by
   intro i; fin_cases i <;> first | exact ha | exact hb | exact hc
-
-theorem conj_of_mul_eq {G : Type*} [Group G] {g a b : G} (h : g * a = b * g) :
-    g * a * g⁻¹ = b := by
-  rw [h]; group
-
-theorem conj_of_comm {G : Type*} [Group G] {g a : G} (h : a * g = g * a) : g * a * g⁻¹ = a := by
-  rw [← h]; group
-
-theorem tG_inv : tG⁻¹ = tG := inv_eq_of_mul_eq_one_right tG_sq
 
 theorem eG_dG_comm : eG * dG = dG * eG := dG_eG_comm.symm
 theorem eG_zG_comm : eG * zG = zG * eG := zG_eG_comm.symm
@@ -106,8 +96,8 @@ theorem heisS_isPGroup : IsPGroup 7 heisS := by
 theorem dG_mem_normalizer_heisS : dG ∈ Subgroup.normalizer (heisS : Set Gmat) := by
   have : Finite Gmat := generated_rational_group_finite_simple.2.2
   exact mem_normalizer_closure_pair (a := xG) (b := eG)
-    (by rw [conj_of_comm xG_dG_comm]; exact xG_mem_heisS)
-    (by rw [conj_of_comm eG_dG_comm]; exact eG_mem_heisS)
+    (by rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq xG_dG_comm]; exact xG_mem_heisS)
+    (by rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq eG_dG_comm]; exact eG_mem_heisS)
 
 theorem pGrp_isPGroup : IsPGroup 7 pGrp := by
   have hz : IsPGroup 7 (Subgroup.zpowers dG) :=
@@ -274,27 +264,27 @@ theorem tG_mem_N_DZ : tG ∈ Subgroup.normalizer (planeDZ : Set Gmat) := by
 theorem eG_mem_N_DZ : eG ∈ Subgroup.normalizer (planeDZ : Set Gmat) := by
   have : Finite Gmat := generated_rational_group_finite_simple.2.2
   refine mem_normalizer_closure_pair (a := dG) (b := zG) ?_ ?_
-  · rw [conj_of_comm dG_eG_comm]; exact dG_mem_DZ
-  · rw [conj_of_comm zG_eG_comm]; exact zG_mem_DZ
+  · rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq dG_eG_comm]; exact dG_mem_DZ
+  · rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq zG_eG_comm]; exact zG_mem_DZ
 
 theorem xG_mem_N_DZ : xG ∈ Subgroup.normalizer (planeDZ : Set Gmat) := by
   have : Finite Gmat := generated_rational_group_finite_simple.2.2
   refine mem_normalizer_closure_pair (a := dG) (b := zG) ?_ ?_
-  · rw [conj_of_comm dG_xG_comm]; exact dG_mem_DZ
-  · rw [conj_of_comm zG_xG_comm]; exact zG_mem_DZ
+  · rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq dG_xG_comm]; exact dG_mem_DZ
+  · rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq zG_xG_comm]; exact zG_mem_DZ
 
 theorem iG_mem_N_DY : iG ∈ Subgroup.normalizer (planeDY : Set Gmat) := by
   have : Finite Gmat := generated_rational_group_finite_simple.2.2
   refine mem_normalizer_closure_pair (a := dG) (b := y7G) ?_ ?_
-  · rw [conj_of_comm dG_iG_comm]; exact dG_mem_DY
-  · rw [conj_of_comm yG_iG_comm]; exact yG_mem_DY
+  · rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq dG_iG_comm]; exact dG_mem_DY
+  · rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq yG_iG_comm]; exact yG_mem_DY
 
 theorem gG_mem_N_DX : gG ∈ Subgroup.normalizer (planeDX : Set Gmat) := by
   have : Finite Gmat := generated_rational_group_finite_simple.2.2
   refine mem_normalizer_closure_pair (a := dG) (b := xG) ?_ ?_
-  · rw [conj_of_mul_eq gG_dG]
+  · rw [conj_eq_of_mul_eq gG_dG]
     exact Subgroup.mul_mem _ (Subgroup.pow_mem _ xG_mem_DX 3) dG_mem_DX
-  · rw [conj_of_mul_eq gG_xG]
+  · rw [conj_eq_of_mul_eq gG_xG]
     exact Subgroup.mul_mem _ (Subgroup.pow_mem _ xG_mem_DX 6) (Subgroup.pow_mem _ dG_mem_DX 3)
 
 theorem tcGenDatum_seven_gmat : CFSG.AGLEmbedding.TCGenDatum Gmat 7 := by
@@ -326,12 +316,12 @@ theorem matrix_act0 : ∀ a b : ZMod 7, a + b * 3 = a → a * 3 + b * 6 = b → 
   decide
 
 theorem act_d : gG * dG * gG⁻¹ = dG * xG ^ 3 := by
-  have h1 : gG * dG * gG⁻¹ = xG ^ 3 * dG := conj_of_mul_eq gG_dG
+  have h1 : gG * dG * gG⁻¹ = xG ^ 3 * dG := conj_eq_of_mul_eq gG_dG
   rw [h1]
   exact (Commute.pow_left (Commute.symm (show Commute dG xG from dG_xG_comm)) 3).eq
 
 theorem act_x : gG * xG * gG⁻¹ = dG ^ 3 * xG ^ 6 := by
-  have h1 : gG * xG * gG⁻¹ = xG ^ 6 * dG ^ 3 := conj_of_mul_eq gG_xG
+  have h1 : gG * xG * gG⁻¹ = xG ^ 6 * dG ^ 3 := conj_eq_of_mul_eq gG_xG
   rw [h1]
   exact ((Commute.pow_pow (Commute.symm (show Commute dG xG from dG_xG_comm)) 6 3)).eq
 
@@ -392,11 +382,11 @@ theorem coverPointDatum_seven_gmat : CFSG.AGLEmbedding.CoverPointDatum Gmat 7 :=
     · show tG * dG * tG⁻¹ = dG ^ 1
       rw [tG_inv, tG_dG, pow_one]
     · show eG * dG * eG⁻¹ = dG ^ 1
-      rw [conj_of_comm dG_eG_comm, pow_one]
+      rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq dG_eG_comm, pow_one]
     · show xG * dG * xG⁻¹ = dG ^ 1
-      rw [conj_of_comm dG_xG_comm, pow_one]
+      rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq dG_xG_comm, pow_one]
     · show iG * dG * iG⁻¹ = dG ^ 1
-      rw [conj_of_comm dG_iG_comm, pow_one]
+      rw [RankThree.Chevalley.SteinbergBT.TrialityPlane.conj_eq_of_mul_eq dG_iG_comm, pow_one]
   · have hle : Set.range (fun i : Fin Gen7.gen7Gens.size => gw Gen7.gen7Gens[i]) ⊆
         Set.range moduleDX.g ∪ ⋃ j : Fin 1, Set.range ((fun _ => ![tG, eG, xG, iG]) j) := by
       rintro _ ⟨i, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S10EightS
 public import CFSG.LargeExtraspecial.S10EightQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -101,8 +102,8 @@ theorem good_of_commute (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g)
   have hfz' : f * S.z = S.z * f := S.mem_M_iff.mp (S.QG_le_M hfQ)
   have hαcl : αf ∉ closure ({f, S.z} : Set G) := by
     intro h
-    rcases (mem_closure_pair_iff hff S.z_mul_z hfz').mp h with h1 | h1 | h1 | h1
-    · exact conj_z_ne_one S _ h1
+    rcases (mem_closure_pair_of_invol hff S.z_mul_z hfz').mp h with h1 | h1 | h1 | h1
+    · exact Setting.s12_conj_z_ne_one S _ h1
     · exact hαff (by rw [h1])
     · exact conj_ne_z' S (kf * kd).2 X.H.conj_ne h1
     · exact hαff (by rw [h1, S.cl_mul_z hfQ])

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.InvariantSubgroup
 public import CFSG.ClassicalGroups.Linear.CentreGroupsOrderThree
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -52,7 +54,7 @@ theorem exists_inv_data_centre (n : ℕ) (K : Type) [Field K] [CharP K 2] (hn : 
   set y₀ := transvSL hψd0 with hy₀
   set x := psl n K y₀ with hx
   have hy₀c : (((y₀ : StatedSL n K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ c = c + d := by
-    rw [hy₀, coe_transvSL, one_add_vecMulVec_mulVec, hψc, one_smul, add_comm]
+    rw [hy₀, coe_transvSL, mulVec_one_add_vecMulVec, hψc, one_smul, add_comm]
   have hxW : conjSubgroup x (cg n K c) = cg n K (c + d) := by
     rw [hx, conjSubgroup_cg, hy₀c]
   have hc' : c + d ∉ Submodule.span K {c} := by
@@ -90,7 +92,7 @@ theorem exists_inv_data_centre (n : ℕ) (K : Type) [Field K] [CharP K 2] (hn : 
       have ht : psl n K X ∈ cg n K c := psl_transvSL_mem_cg hac
       have hXcd : (((X : StatedSL n K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ (c + d) =
           c + d := by
-        rw [hX, coe_transvSL, one_add_vecMulVec_mulVec, dotProduct_add, hac, had, add_zero,
+        rw [hX, coe_transvSL, mulVec_one_add_vecMulVec, dotProduct_add, hac, had, add_zero,
           zero_smul, add_zero]
       have htN : psl n K X ∈ Subgroup.normalizer
           (cg n K (c + d) : Set (StatedProj (StatedSL n K))) := by
@@ -99,7 +101,7 @@ theorem exists_inv_data_centre (n : ℕ) (K : Type) [Field K] [CharP K 2] (hn : 
       rw [mem_normalizer_iff_conjSubgroup_eq, conjSubgroup_cg] at h1
       have hXu : (((X : StatedSL n K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ u =
           u + c := by
-        rw [hX, coe_transvSL, one_add_vecMulVec_mulVec, haU, one_smul, add_comm]
+        rw [hX, coe_transvSL, mulVec_one_add_vecMulVec, haU, one_smul, add_comm]
       rw [hXu] at h1
       obtain ⟨μ, hμ⟩ := eq_smul_of_cg_eq n K hn u (u + c) hu0 h1.symm
       have hcu : c = (μ - 1) • u := by

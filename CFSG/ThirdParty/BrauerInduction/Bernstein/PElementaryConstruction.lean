@@ -84,7 +84,7 @@ lemma f_apply_mul_pSingular_eq_sum
         constructor
         · intro h_in_E
           have ha_inv_in : a⁻¹ ∈ E_subgroup p a :=
-              (E_subgroup p a).inv_mem (mem_sup_left (mem_zpowers a))
+              (E_subgroup p a).inv_mem (Subgroup.mem_sup_left (mem_zpowers a))
           have h_mul := (E_subgroup p a).mul_mem ha_inv_in h_in_E
           have h_cancel : a⁻¹ * (a * (x * s * x⁻¹)) = x * s * x⁻¹ := by group
           rw [h_cancel] at h_mul
@@ -100,8 +100,8 @@ lemma f_apply_mul_pSingular_eq_sum
           have hz_mem_P : z ∈ h_elem.P := by exact (mem_P_iff_pSingular h_elem).mpr hz_sing
           exact mem_carrier.mp hz_mem_P
         · intro h_in_P
-          have h_P_in_E : x * s * x⁻¹ ∈ E_subgroup p a := mem_sup_right h_in_P
-          have h_a_in_E : a ∈ E_subgroup p a := mem_sup_left (mem_zpowers a)
+          have h_P_in_E : x * s * x⁻¹ ∈ E_subgroup p a := Subgroup.mem_sup_right h_in_P
+          have h_a_in_E : a ∈ E_subgroup p a := Subgroup.mem_sup_left (mem_zpowers a)
           exact (E_subgroup p a).mul_mem h_a_in_E h_P_in_E
       by_cases hP : x * s * x⁻¹ ∈ P_of_Z p a
       · have hE : x * (a * s) * x⁻¹ ∈ E_subgroup p a := h_E_iff.mpr hP

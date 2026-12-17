@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Vol2.GoldschmidtE217E4Z
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Abs
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4L27Inv
 public import CFSG.Quasithin.Vol2.GoldschmidtE217L2Dih
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -53,14 +58,14 @@ theorem e4_core
   have hza : Subgroup.zpowers a ⊓ A₁ = ⊥ := by
     rw [eq_bot_iff]
     rintro z ⟨hz, hzA⟩
-    rcases P3.eq_one_or_eq_of_mem_zpowers ha2 hz with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hz with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hzA.2 haC
   have hza2 : Nat.card (Subgroup.zpowers a) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact ha2) ha1
   have hcardE : Nat.card E = 2 * Nat.card A₁ := by
-    have := card_sup_eq_mul (fun x hx y hy => hEc x ((Subgroup.zpowers_le).2 haE hx) y
+    have := card_sup_of_comm (fun x hx y hy => hEc x ((Subgroup.zpowers_le).2 haE hx) y
       ((inf_le_left : A₁ ≤ E) hy)) hza
     rw [← hEa, hza2] at this
     exact this
@@ -92,7 +97,7 @@ theorem e4_core
   have hA₁' : ∀ e ∈ E, (∀ k ∈ K₁, e * k = k * e) → e = 1 ∨ e = b₁ := fun e he hek => by
     have heA : e ∈ A₁ := ⟨he, Subgroup.mem_centralizer_iff.2 fun k hk => (hek k hk).symm⟩
     rw [← hzp] at heA
-    exact P3.eq_one_or_eq_of_mem_zpowers hb₁2 heA
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self hb₁2 heA
   obtain ⟨hne, hclos, hb₂C, hvS⟩ := e4_pair hKn hc h₁ hz₁ hz₂ hcard hCK hK₂.symm htS hSE hEc hE2
     hE4' hb₁E hb₁C hb₁1 hA₁'
   set b₂ : Y := t * b₁ * t⁻¹ with hb₂
@@ -120,7 +125,7 @@ theorem e4_core
   have hU2 : ∀ e ∈ E, e ∈ A₁ ∨ b₂ * e ∈ A₁ := by
     intro e he
     rw [← hclos] at he
-    rcases E217R3.klein_closure hb₁2 hb₂2 hcomm e he with rfl | rfl | rfl | rfl
+    rcases RankThree.PartTwo.Sec21.Hering214.klein_closure hb₁2 hb₂2 hcomm e he with rfl | rfl | rfl | rfl
     · exact Or.inl A₁.one_mem
     · exact Or.inl hb₁A
     · right
@@ -161,7 +166,7 @@ theorem e4_core
   have hL₂ : L27 ↥K₂ := L27.of_mulEquiv θ₂ (l27_psl hF7)
   obtain ⟨Ā, T₀, hA9, hT₀S, hT₀N, hirr, ⟨k₁, hk₁, k₂, hk₂, hvk, hk₁T, hk₂T⟩, -, hvinv⟩ :=
     exists_pair_of_swap hSsyl hKn hc hd hL₁ hL₂ hK₂.symm htS hvS hv2 hv1 hvN
-  obtain ⟨hk₁b, hk₂b⟩ := eq_of_mul_eq_of_inf_eq_bot hd hk₁ hb₂K₁ hk₂ hb₁K₂ (hvk.symm.trans hcomm)
+  obtain ⟨hk₁b, hk₂b⟩ := eq_of_mul_eq_mul hd hk₁ hb₂K₁ hk₂ hb₁K₂ (hvk.symm.trans hcomm)
   have hb₂T : b₂ ∈ T₀ := hk₁b ▸ hk₁T
   have hb₁T : b₁ ∈ T₀ := hk₂b ▸ hk₂T
   have hET : E ≤ T₀ := by

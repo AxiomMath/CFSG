@@ -83,7 +83,7 @@ theorem s17_47_false_of_inP11 {D : Data G} {V₀ V L X : Subgroup G} {p n l : �
     unfold mBar at hm4
     exact hm4
   have hrank := hW4 (Vtil ⊥ V hV.isElemAbelian)
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV.isElemAbelian)
+    (s15_LP_vtil_sq_eq_one ⊥ V hV.isElemAbelian)
     (Mbar D.M ⊥ V hV.isElemAbelian) (barSub ⊥ V hV.isElemAbelian L) hK hO2 hbasic hLY hLn
     hshape ⟨_, hTY, hTsyl, hswapbar⟩ hm4'
   have hp := D.sig_prime p ctx.p_mem

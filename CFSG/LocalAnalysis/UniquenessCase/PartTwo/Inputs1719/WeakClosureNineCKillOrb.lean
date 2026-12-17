@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCKillGen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -24,7 +28,7 @@ theorem le_orbJoin (Lb K : Subgroup X) : Lb ≤ orbJoin Lb K := by
 theorem le_normalizer_orbJoin {Lb K M : Subgroup X}
     (h : ∀ c ∈ K, M ≤ normalizer (conjSubgroup Lb c : Set X)) :
     M ≤ normalizer (orbJoin Lb K : Set X) :=
-  le_normalizer_iSup fun d => h d d.2
+  le_normalizer_iSup_of_forall fun d => h d d.2
 
 theorem le_centralizer_orbJoin {Lb K M : Subgroup X}
     (h : ∀ c ∈ K, M ≤ centralizer (conjSubgroup Lb c : Set X)) :
@@ -39,7 +43,7 @@ theorem orbJoin_le {Lb K M : Subgroup X} (hLM : Lb ≤ M) (hKM : K ≤ normalize
 
 theorem le_normalizer_orbJoin_self (Lb K : Subgroup X) :
     K ≤ normalizer (orbJoin Lb K : Set X) := by
-  refine NFW.le_normalizer_of_conj_mem fun s hs x hx => ?_
+  refine le_normalizer_of_forall_conj fun s hs x hx => ?_
   have hle : (orbJoin Lb K).map (MulAut.conj s).toMonoidHom ≤ orbJoin Lb K := by
     rw [orbJoin, Subgroup.map_iSup]
     refine iSup_le fun d => ?_
@@ -108,7 +112,7 @@ theorem le_centralizer_conj {K : Subgroup X} (t : X)
     (hn : conjSubgroup Lb t ≤ normalizer (K : Set X)) (hK : IsPGroup 2 ↥K) :
     K ≤ centralizer (conjSubgroup Lb t : Set X) := by
   have hbot : K ⊓ conjSubgroup Lb t = ⊥ := eq_bot_of_le_conj c t inf_le_right
-    (fun l hl => mem_normalizer_inf (hn hl) (le_normalizer hl)) (hK.to_le inf_le_left)
+    (fun l hl => seven_twelve_root_mem_normalizer_inf (hn hl) (le_normalizer hl)) (hK.to_le inf_le_left)
   intro k hk
   rw [mem_centralizer_iff]
   intro l hl
@@ -131,6 +135,6 @@ theorem T1_inf_centralizer_le_pCore :
       Subgroup.mem_centralizer_iff.mpr fun z hz =>
         ((Subgroup.mem_centralizer_iff.mp hz.2) l hl).symm
     exact Subgroup.centralizer_le_normalizer _ hl'
-  · exact fun t ht => mem_normalizer_inf (le_normalizer ht) (mem_normalizer_centralizer ht.2)
+  · exact fun t ht => seven_twelve_root_mem_normalizer_inf (le_normalizer ht) (CFSG.mem_normalizer_centralizer_of_mem ht.2)
 
 end CFSG.LocalAnalysis.WeakClosure81.TC914.Kill

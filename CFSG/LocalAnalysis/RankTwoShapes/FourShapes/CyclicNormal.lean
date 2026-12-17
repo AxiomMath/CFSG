@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.SquareRoots
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.CyclicCriterion
 public import CFSG.LocalAnalysis.LargeEvenClassification.MaximalAbelian
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -29,15 +34,6 @@ theorem autExponent_injective (H : Type*) [Group H] [IsCyclic H] {n : ℕ} [NeZe
   intro σ τ hστ
   ext g
   rw [autExponent_apply H hn σ g, autExponent_apply H hn τ g, hστ]
-
-theorem mulAut_mul_comm_of_isCyclic {H : Type*} [Group H] [IsCyclic H] (σ τ : MulAut H) :
-    σ * τ = τ * σ := by
-  obtain ⟨m, hm⟩ := MonoidHom.map_cyclic σ.toMonoidHom
-  obtain ⟨m', hm'⟩ := MonoidHom.map_cyclic τ.toMonoidHom
-  have h1 : ∀ x, σ x = x ^ m := hm
-  have h2 : ∀ x, τ x = x ^ m' := hm'
-  ext g
-  rw [MulAut.mul_apply, MulAut.mul_apply, h1, h2, h2, h1, ← zpow_mul, ← zpow_mul, mul_comm]
 
 theorem one_add_two_pow_mul_self {a : ℕ} (ha : 2 ≤ a) :
     ((1 + 2 ^ (a - 1) : ZMod (2 ^ a))) * (1 + 2 ^ (a - 1)) = 1 := by
@@ -256,10 +252,6 @@ theorem unipotent_extension_involutions {G : Type*} [Group G] {a : ℕ} (ha : 3 
     exact pow_eq_one_or_of_two_pow_dvd (by omega) hh
       ((Nat.mul_dvd_mul_iff_left (by norm_num)).mp hg2)
 
-theorem inv_conj_pow {G : Type*} [Group G] (x b : G) (i : ℕ) :
-    (x⁻¹ * b * x) ^ i = x⁻¹ * b ^ i * x := by
-  simpa using conj_pow (a := x⁻¹) (b := b) (i := i)
-
 theorem unipotent_cyclic_extension_involution_hull {L : Type*} [Group L] [Finite L] {a : ℕ}
     (ha : 3 ≤ a) (h : L) (hh : orderOf h = 2 ^ a) (hindex : (Subgroup.zpowers h).index = 2)
     (x : L) (hx : x ∉ Subgroup.zpowers h) (hconj : x⁻¹ * h * x = h ^ (1 + 2 ^ (a - 1))) :
@@ -282,7 +274,7 @@ theorem unipotent_cyclic_extension_involution_hull {L : Type*} [Group L] [Finite
       rw [show b + 2 - 1 = b + 1 by omega, show b + 2 - 2 = b by omega]
       ring
     have h1 : x⁻¹ * h ^ (1 + 2 ^ (a - 1)) * x = h := by
-      rw [← inv_conj_pow, hconj, ← pow_mul, hsq, pow_add, pow_one, pow_mul, ← hh,
+      rw [← Wreathed.BrauerWong.inv_conj_pow, hconj, ← pow_mul, hsq, pow_add, pow_one, pow_mul, ← hh,
         pow_orderOf_eq_one, one_pow, mul_one]
     calc x * h * x⁻¹ = x * (x⁻¹ * h ^ (1 + 2 ^ (a - 1)) * x) * x⁻¹ := by rw [h1]
       _ = h ^ (1 + 2 ^ (a - 1)) := by group
@@ -456,7 +448,7 @@ theorem cyclic_abelian_normal_index_two {P : Type*} [Group P] [Finite P] (hP : I
   by_contra hidx
   push Not at hidx
   let φ : P →* MulAut H := MulAut.conjNormal
-  have hker : φ.ker = H := (Helpers.conjNormal_ker_eq_centralizer H).trans hcent
+  have hker : φ.ker = H := (ker_conjNormal H).trans hcent
   have hΓ : 2 < Nat.card φ.range := by
     rw [← Subgroup.index_ker, hker]
     exact hidx
@@ -528,7 +520,7 @@ theorem cyclic_abelian_normal_index_two {P : Type*} [Group P] [Finite P] (hP : I
   have hcommAut : ∀ p q : P, p * q * p⁻¹ * q⁻¹ ∈ H := by
     intro p q
     rw [← hker, MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv,
-      mulAut_mul_comm_of_isCyclic (φ p) (φ q)]
+      mulAut_comm_of_isCyclic (φ p) (φ q)]
     group
   have hconjy : ∀ p : P, p * y * p⁻¹ = y ∨ p * y * p⁻¹ = z * y := by
     intro p

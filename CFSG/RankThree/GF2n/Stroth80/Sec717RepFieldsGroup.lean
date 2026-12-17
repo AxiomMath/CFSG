@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec717RepInputs
 public import CFSG.RankThree.GF2n.Stroth80.Sec717RepLinAlg
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 

@@ -17,7 +17,7 @@ section Chevalley
 theorem two_le_pRank_three_isG2 {f : ℕ} {X : Type} [Group X] [Finite X] (h : IsG2 2 f X) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
   obtain ⟨-, K, _, hKfin, hKcard, ⟨e⟩⟩ := h
-  have hch : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hKcard
+  have hch : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   obtain ⟨hZ, hZA, hZZ, -⟩ := charTwo_facts_of_rankOne witnessG2 witnessG2_check
     witnessG2_orthoCheck (K := K) (fun i => rankOneZ_facts_g2 (witnessG2.simple i))
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e]
@@ -32,7 +32,7 @@ theorem two_le_pRank_three_is3D4 {f : ℕ} {X : Type} [Group X] [Finite X] (h : 
   have hK : Nat.card K = (2 ^ f) ^ 3 := by rw [hKcard]; rfl
   have : Fintype K := Fintype.ofFinite K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow (f := 3 * f)
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 3 * f)
     (by rw [hK, ← pow_mul, mul_comm])
   have hbij : Function.Bijective σ₀ :=
     ⟨σ₀.injective, Finite.surjective_of_injective σ₀.injective⟩

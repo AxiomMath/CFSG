@@ -74,7 +74,7 @@ theorem mem_sup_Z_iff_secVec {D V : Subgroup G} {K : Type} [Field K] {ι : Type}
     (y : ↥V) : (y : G) ∈ D ⊔ Z ↔ ∃ c : K, secVec ψ y = c • w := by
   constructor
   · intro hy
-    obtain ⟨d, hd, z, hz, hyz⟩ := exists_mul_of_mem_sup hcent hy
+    obtain ⟨d, hd, z, hz, hyz⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcent hy
     have e : y = ⟨d, hDV hd⟩ * ⟨z, hZV hz⟩ := Subtype.ext hyz
     obtain ⟨c, hc⟩ := (hD (secVec ψ ⟨d, hDV hd⟩)).mp ⟨⟨d, hDV hd⟩, hd, rfl⟩
     refine ⟨c, ?_⟩
@@ -103,7 +103,7 @@ theorem Ctx.conj_sup_eq_of_mulVec_eq (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : 
     conjSubgroup m B ⊔ Z = conjSubgroup (r : G) B ⊔ Z := by
   have hD : Ctx M Q Z (conjSubgroup m B) := hc.conj_of_mem hm
   have hDV : conjSubgroup m B ≤ Vt M (LB M Q B) B Z t := le_trans le_sup_left hmV
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVR := hc.Rt_normalizes_Vt hs.mem
   have hCr : Ctx M Q Z (conjSubgroup (r : G) B) := hc.conj_of_mem (hc.Rt_le_M t r.2)
   have hrV : conjSubgroup (r : G) B ⊔ Z ≤ Vt M (LB M Q B) B Z t :=

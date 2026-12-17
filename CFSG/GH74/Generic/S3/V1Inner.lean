@@ -41,8 +41,8 @@ theorem exists_v1_choice {t : StatedLieTag} {p f : ℕ} {v w : G} {Iv Iw Ivw P :
     obtain ⟨hS2, hSmax⟩ := isMax_map_center Q hodd
     have hX : StatedClassicalModel (↥Ivw ⧸ center ↥Ivw) t 3 p f := by
       rcases C.tag with rfl | rfl
-      · exact stated_of_lieModel_PSL C.model_vw
-      · exact stated_of_lieModel_PSU C.model_vw
+      · exact BProg.B2.T4.T4OutCore.stated_PSL C.model_vw
+      · exact BProg.B2.T4.T4OutCore.stated_PSU C.model_vw
     obtain ⟨a, ha, b, hb, ha2, hb2, hab, ha1, hb1, hne⟩ :=
       KGroups.L3Eps.l3eps_sylow_four C.tag C.prime.2.1 hX hS2 hSmax
     obtain ⟨qa, hqa, rfl⟩ := ha

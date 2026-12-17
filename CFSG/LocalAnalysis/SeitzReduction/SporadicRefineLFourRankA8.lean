@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSLFourA8
 public import CFSG.Sporadic.Recognition.McLCentralizerCert
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,10 +55,10 @@ theorem card_le_sixteen_of_le_P0_of_commute {W : Subgroup (Perm (Fin 8))} (hW : 
       Subtype.ext (pn_inj (congrArg Subtype.val hab))
     calc 32 ≤ Nat.card W := h32
       _ ≤ Nat.card {b // b ∈ l} := Nat.card_le_card_of_injective f hf
-      _ ≤ l.length := card_subtype_mem_le_length l
+      _ ≤ l.length := natCard_mem_le l
   let f : W → {a // a ∈ L8} := fun w => ⟨pn w, hmem w⟩
   have hf : Function.Injective f := fun a b hab => Subtype.ext (pn_inj (congrArg Subtype.val hab))
-  have h1 := (Nat.card_le_card_of_injective f hf).trans (card_subtype_mem_le_length L8)
+  have h1 := (Nat.card_le_card_of_injective f hf).trans (natCard_mem_le L8)
   have h8 : L8.length ≤ 8 := p0_abelian_check
   omega
 
@@ -89,27 +93,14 @@ theorem card_le_sixteen_of_alternating_of_commute {T : Subgroup (alternatingGrou
   rw [← hcard]
   exact card_le_sixteen_of_le_P0_of_commute hW₀P hW₀c
 
-theorem mul_comm_of_mul_self {X : Type*} [Group X] {E : Subgroup X}
-    (hE : ∀ x ∈ E, x * x = 1) {a b : X} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have hab := hE (a * b) (E.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hE a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hE b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha', hb']
-
-theorem isPGroup_two_of_mul_self {X : Type*} [Group X] {E : Subgroup X}
-    (hE : ∀ x ∈ E, x * x = 1) : IsPGroup 2 E := fun x =>
-  ⟨1, Subtype.ext (by rw [pow_one, Subgroup.coe_pow, sq, Subgroup.coe_one]; exact hE _ x.2)⟩
-
 theorem card_le_sixteen_of_mulEquiv_alternating {X : Type*} [Group X]
     (φ : X ≃* alternatingGroup (Fin 8)) {E : Subgroup X} (hE : ∀ x ∈ E, x * x = 1) :
     Nat.card E ≤ 16 := by
   have hE' : ∀ y ∈ E.map φ.toMonoidHom, y * y = 1 := by
     rintro _ ⟨x, hx, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, ← map_mul, hE x hx, map_one]
-  have h := card_le_sixteen_of_alternating_of_commute (isPGroup_two_of_mul_self hE')
-    (fun a ha b hb => mul_comm_of_mul_self hE' ha hb)
+  have h := card_le_sixteen_of_alternating_of_commute (isPGroup_of_mul_self hE')
+    (fun a ha b hb => comm_of_sq hE' ha hb)
   rwa [card_map_of_injective φ.injective] at h
 
 section McL
@@ -132,7 +123,7 @@ theorem mcl_card_le_of_mul_self {S : Type} [Group S] [Finite S] (e : S ≃* CFSG
   have hEC : E ≤ C := by
     intro x hx
     rw [hC, mem_centralizer_singleton_iff]
-    exact mul_comm_of_mul_self hE hx s.2
+    exact comm_of_sq hE hx s.2
   set E' : Subgroup C := E.subgroupOf C with hE'
   have hE'card : Nat.card E' = Nat.card E := Nat.card_congr (subgroupOfEquivOfLe hEC).toEquiv
   set ψ : C →* alternatingGroup (Fin 8) :=

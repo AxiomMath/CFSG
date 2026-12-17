@@ -20,33 +20,6 @@ open Subgroup Matrix CFSG.Open CFSG.LieType.SeitzGeneration CFSG.Assembly.LowTwo
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.RankThree.Classical (spForm)
 
-private theorem mem_of_congr_eq_conj {G : Type} [Group G] {L : Subgroup G} [L.Normal]
-    (hC : Subgroup.centralizer (L : Set G) = ⊥) {X : Type} [Group X] (ψ : ↥L ≃* X) {t : G}
-    {g' : X} (h : MulAut.congr ψ (MulAut.conjNormal t) = MulAut.conj g') : t ∈ L := by
-  set l₀ : ↥L := ψ.symm g' with hl₀
-  have hσx : ∀ x : ↥L, MulAut.conjNormal t x = l₀ * x * l₀⁻¹ := by
-    intro x
-    have h1 : ψ (MulAut.conjNormal t x) = MulAut.congr ψ (MulAut.conjNormal t) (ψ x) := by
-      simp [MulAut.congr_apply]
-    rw [h, MulAut.conj_apply] at h1
-    apply ψ.injective
-    rw [h1, map_mul, map_mul, map_inv, hl₀, MulEquiv.apply_symm_apply]
-  have hc : (l₀ : G)⁻¹ * t ∈ Subgroup.centralizer (L : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have h1 := congrArg Subtype.val (hσx ⟨x, hx⟩)
-    rw [MulAut.conjNormal_apply] at h1
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h1
-    calc x * ((l₀ : G)⁻¹ * t) = (l₀ : G)⁻¹ * ((l₀ : G) * x * (l₀ : G)⁻¹) * t := by group
-      _ = (l₀ : G)⁻¹ * (t * x * t⁻¹) * t := by rw [h1]
-      _ = (l₀ : G)⁻¹ * t * x := by group
-  rw [hC, Subgroup.mem_bot] at hc
-  have ht : t = l₀ := by
-    calc t = (l₀ : G) * ((l₀ : G)⁻¹ * t) := by group
-      _ = l₀ := by rw [hc, mul_one]
-  rw [ht]
-  exact l₀.2
-
 @[expose] def SeitzFourSp4DiagAniso : Prop :=
   ∀ (F : Type) [Field F] [Finite F], ringChar F ≠ 2 →
     ∀ E : Subgroup (MulAut (StatedProj (StatedSp 2 F))), IsElemAbelian 2 E → Nat.card E = 4 →
@@ -76,7 +49,7 @@ theorem seitzFourOuter_psp_of_sp4DiagAniso (hD : SeitzFourSp4DiagAniso) :
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 2 hE _
   have h4' : Nat.card E' = 2 ^ 2 := by
     rw [Subgroup.card_map_of_injective
-      (Subgroup.conjNormal_injective_of_centralizer_eq_bot hC), h4]
+      (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
     norm_num
   set E'' : Subgroup (MulAut (StatedProj (StatedSp n K))) :=
     E'.map (MulAut.congr eS).toMonoidHom with hE''

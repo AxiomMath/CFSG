@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf14Final
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUOdd
+import CFSG.Mathlib.RingTheory.Extension.Presentation.Submersive
 
 public section
 
@@ -22,23 +23,6 @@ open scoped MatrixGroups
 
 namespace TwinDisc
 
-theorem not_isPGroup_two_sl2_three : ¬ IsPGroup 2 SL(2, ZMod 3) := by
-  intro h
-  obtain ⟨x, hx, hne⟩ : ∃ x : SL(2, ZMod 3), x ^ 3 = 1 ∧ x ≠ 1 := by
-    refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩, ?_, ?_⟩
-    · ext i j
-      fin_cases i <;> fin_cases j <;> simp <;> decide
-    · intro e
-      have := congrArg (fun g : SL(2, ZMod 3) => (g : Matrix (Fin 2) (Fin 2) (ZMod 3)) 0 1) e
-      simp at this
-  have h3 : orderOf x = 3 := orderOf_eq_prime hx hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp h x
-  rw [h3] at hk
-  have h32 : (3 : ℕ) ∣ 2 ^ k := by rw [← hk]
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h32
-  omega
-
 section Sec
 
 variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
@@ -48,7 +32,7 @@ theorem q8Section_tight (hS : Q8Section X Φ) : ∀ K ∈ Φ, tightCore K = K :=
   rcases hS.hyp.omega2 K hK with h | h
   · exact h
   · obtain ⟨e⟩ := h
-    exact absurd ((hS.two K hK).of_equiv e) not_isPGroup_two_sl2_three
+    exact absurd ((hS.two K hK).of_equiv e) not_isPGroup_sl2_three
 
 theorem twinE4_of_exitSec_sec (hS : Q8Section X Φ)
     (htrans : ∀ K ∈ Φ, ∀ L ∈ Φ, ∃ g : X, conjSub g K = L)

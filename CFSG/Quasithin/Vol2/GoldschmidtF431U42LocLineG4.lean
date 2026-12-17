@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocLineG3
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocLineG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem local_line {g : G} (hcomm : (g * C.z * g⁻¹) * C.tG = C.tG * (g * C.z 
   refine ⟨a, m, haP, hmP, haΦ, hV, ha2, ha1, hnc, ?_⟩
   intro W hW hu ht
   obtain ⟨k, hk⟩ := hW
-  have hWmem : ∀ x, x ∈ W ↔ k⁻¹ * x * k ∈ C.V2 := fun x => by rw [hk]; exact mem_map_conj
+  have hWmem : ∀ x, x ∈ W ↔ k⁻¹ * x * k ∈ C.V2 := fun x => by rw [hk]; exact mem_map_conj_iff'
   have hWab : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := by
     intro x hx y hy
     have := C.V2_comm ((hWmem x).1 hx) ((hWmem y).1 hy)
@@ -44,7 +45,7 @@ theorem local_line {g : G} (hcomm : (g * C.z * g⁻¹) * C.tG = C.tG * (g * C.z 
   obtain ⟨hEab, hEsq, hEcard⟩ := C.pre1_props hWab hWsq hu
   have hAmem : ∀ x, x ∈ W.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ W := by
     intro x
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     simp
   have hcardW : Nat.card W = Nat.card C.V2 := by
     rw [hk, Subgroup.card_map_of_injective (MulAut.conj k).injective]
@@ -59,7 +60,7 @@ theorem local_line {g : G} (hcomm : (g * C.z * g⁻¹) * C.tG = C.tG * (g * C.z 
   have hVeq : Vconj m = Vconj m' := Vconj_eq_of_image_eq (hfix.symm.trans hfix')
   have hE : C.pre1 (W.map (MulAut.conj g⁻¹).toMonoidHom) = Vconj m := by rw [hEm', hVeq]
   have hRHS : ∀ x, x ∈ C.V2.map (MulAut.conj (g * C.Φ1 m)).toMonoidHom ↔
-      (g * C.Φ1 m)⁻¹ * x * (g * C.Φ1 m) ∈ C.V2 := fun x => mem_map_conj
+      (g * C.Φ1 m)⁻¹ * x * (g * C.Φ1 m) ∈ C.V2 := fun x => mem_map_conj_iff'
   ext x
   rw [hRHS]
   have hΦm : ∀ y ∈ P1, C.Φ1 (m⁻¹ * y * m) = (C.Φ1 m)⁻¹ * C.Φ1 y * C.Φ1 m := by

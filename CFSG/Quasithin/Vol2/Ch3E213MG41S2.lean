@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41S1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,12 +31,6 @@ theorem exists_basis (hspan : Submodule.span k (normC G₀) = ⊤) :
 
 theorem c2_injective : Function.Injective (c2 : ZMod 2 →+* k) :=
   ZMod.castHom_injective k
-
-omit [CharP k 2] in
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 theorem c2_eq_zero_or_one (a : ZMod 2) : c2 a = (0 : k) ∨ c2 a = (1 : k) := by
   rcases zmod2_cases a with rfl | rfl

@@ -48,7 +48,16 @@ theorem certificate2216 : (Data.T32Chain.generators.all (fun g => g.size == 32) 
           sortedImage Data.PSL21Chain.generators[j]! Data.targetFanoBlocks[i]! ==
             Data.targetFanoBlocks[(Data.PSL120Chain.generators[j]!)[i]!]!.toList) = true
     ) :=
-  ⟨KernelSpor.ON5K.t32_part, KernelSpor.ON5K.m120_part_proved, KernelSpor.ON5K.psl_part,
+  ⟨KernelSpor.ON5K.t32_part, CertificateChecks.KernelSpor.ON5K.m120_part, KernelSpor.ON5K.psl_part,
     KernelSpor.ON5K.fano_part⟩
 
 end Certificates
+
+end
+
+namespace CFSG.ONSchreier
+
+public theorem psl120_size :
+    Data.PSL120Chain.generators.size = 12 := CertificateChecks.KernelSpor.ON5K.fano_part.2.2.2.1
+
+end CFSG.ONSchreier

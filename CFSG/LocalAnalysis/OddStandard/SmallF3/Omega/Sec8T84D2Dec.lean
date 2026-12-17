@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D1Def
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D1Pair
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D2Rho
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,17 +13,6 @@ open Subgroup CFSG.Blueprint
 open CFSG.EvenSporadicStandard.HSStd.Zassenhaus.A6A6
 
 variable {G : Type} [Group G] [Finite G] {t : G} {E X1 X2 : Subgroup G}
-
-omit [Finite G] in
-private theorem mem_centralizer_of_conj_eq {Y : Subgroup G} {x : G}
-    (h : ∀ e ∈ Y, x * e * x⁻¹ = e) : x ∈ centralizer (Y : Set G) := by
-  rw [mem_centralizer_iff]
-  intro e he
-  have h' := h e he
-  have hx : x * e = e * x := by
-    calc x * e = (x * e * x⁻¹) * x := by group
-      _ = e * x := by rw [h']
-  exact hx.symm
 
 omit [Finite G] in
 private theorem isElemAbelian_map_subtype {Y : Subgroup G} {Y' : Subgroup ↥Y}
@@ -59,7 +49,7 @@ private theorem sec8t84d2_faith_aux {Y : Subgroup G} {F1' F2' : Subgroup ↥E}
   have ha1 : a = 1 := MulEquiv.ext (fun e => by
     have he : e ∈ fixSub a := by rw [htop]; exact Subgroup.mem_top e
     simpa using (mem_fixSub.mp he))
-  apply mem_centralizer_of_conj_eq
+  apply ggMem_centralizer_of_conj
   intro e he
   have h := hae ⟨e, he⟩
   rw [ha1] at h

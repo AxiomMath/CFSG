@@ -71,7 +71,7 @@ theorem d4_toral_split_normalizes {p f : ℕ} [Fact p.Prime] (hf : 1 ≤ f) (K :
     d4PermMat hM (d4PermMat_sub_det_ne_zero hq2) (inv_mem hz)
   set F := twistHom TwistTag.D4 L Fr with hF
   have hFs : F s = s * z⁻¹ := by simpa using hs
-  have hsG : s ∈ adjointGroup TwistTag.D4.tag L := torusGroup_le_adjointGroup' hsT
+  have hsG : s ∈ adjointGroup TwistTag.D4.tag L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hsT
   have hy' : s * y ∈ adjointGroup TwistTag.D4.tag L := mul_mem hsG hy
   have hFy' : F (s * y) = s * y := by
     rw [map_mul, hFs, hFy]

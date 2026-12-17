@@ -53,21 +53,15 @@ theorem exists_isHypTransport_four {a : ℕ} {K : Type} [Field K] (h : UnitaryFi
     simpa using CharTwo.add_self_eq_zero (1 : K)
   exact exists_isHypTransport_first h (r := 2) (ε := 0) (by norm_num) ha0 ha
 
-private lemma transportInv_mulVec_mulVec_Q05 {p f : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData p f K) {r ε : ℕ}
-    {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K} (hR : IsHypTransport h R)
-    (v : HypIndex r ε → K) : transportInv h R *ᵥ (R *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, transportInv_mul hR, Matrix.one_mulVec]
-
 private lemma mulVec_injective_of_isHypTransport_Q05 {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) {r ε : ℕ}
     {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K} (hR : IsHypTransport h R) :
     Function.Injective fun v : HypIndex r ε → K => R *ᵥ v := by
   intro u v huv
   have huv' := congrArg (fun w => transportInv h R *ᵥ w) huv
-  rwa [transportInv_mulVec_mulVec_Q05 h hR u, transportInv_mulVec_mulVec_Q05 h hR v] at huv'
+  rwa [NatBorelIrr.transportInv_mulVec_mulVec_L13 h hR u, NatBorelIrr.transportInv_mulVec_mulVec_L13 h hR v] at huv'
 
-private lemma hypTransport_mulVec_Q05 {p f : ℕ} {K : Type} [Field K]
+public lemma hypTransport_mulVec_Q05 {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) {r ε : ℕ}
     {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K} (hR : IsHypTransport h R)
     (g : hypSU h r ε) {e₀ : Fin (2 * r + ε) → K} {e₁ : HypIndex r ε → K}
@@ -76,7 +70,7 @@ private lemma hypTransport_mulVec_Q05 {p f : ℕ} {K : Type} [Field K]
       Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K) *ᵥ e₀ =
       R *ᵥ (((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) *ᵥ e₁) := by
   rw [coe_hypTransport, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← he,
-    transportInv_mulVec_mulVec_Q05 h hR e₁]
+    NatBorelIrr.transportInv_mulVec_mulVec_L13 h hR e₁]
 
 private lemma mulVec_single_eq_smul_Q05 {K : Type} [Field K] (G : Matrix Ix Ix K)
     (h : ∀ a, a ≠ ie1 → G a ie1 = 0) :

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAOrth
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAProj
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUGraphTools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -179,10 +181,10 @@ theorem ka_outCentral_pu (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) {A : uU h
     · exact Or.inl h1
     · exact Or.inr h1
   have hNl : h.norm l ≠ 0 :=
-    CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.norm_ne_zero_of_ne_zero h hl0
+    LieType.SeitzGeneration.singerU_norm_ne_zero h hl0
   have hσN : h.norm (σ l * l⁻¹) = 1 := by
     have h1 : h.norm (σ l) = h.norm l := by
-      rw [UnitaryFieldData.norm, UnitaryFieldData.norm, ← map_bar h σ, ← map_mul]
+      rw [UnitaryFieldData.norm, UnitaryFieldData.norm, ← UnitaryHigher.map_bar_comm h σ, ← map_mul]
       rcases hN with e | e <;> (rw [UnitaryFieldData.norm] at e; rw [e]; simp)
     have h2 : h.norm l⁻¹ = (h.norm l)⁻¹ := by
       rw [UnitaryFieldData.norm, UnitaryFieldData.norm, map_inv₀, ← mul_inv]
@@ -238,28 +240,12 @@ theorem ka_center_bot_pu (hK : Nat.card K = (p ^ f) ^ 2) (hn : 3 ≤ n)
     exact Group.IsPerfect.not_isSolvable (StatedProj (StatedSU n (p ^ f) K))
       (inferInstance : Group.IsSolvable (StatedProj (StatedSU n (p ^ f) K)))
 
-theorem ka_conj_inj_of_center_bot {Y : Type} [Group Y] (hc : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  intro y z hyz
-  have hz : z⁻¹ * y ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : y * g * y⁻¹ = z * g * z⁻¹ := by
-      have := congrArg (fun φ : MulAut Y => φ g) hyz
-      simpa [MulAut.conj_apply] using this
-    calc g * (z⁻¹ * y) = z⁻¹ * (z * g * z⁻¹) * y := by group
-      _ = z⁻¹ * (y * g * y⁻¹) * y := by rw [h1]
-      _ = z⁻¹ * y * g := by group
-  rw [hc, Subgroup.mem_bot] at hz
-  calc y = z * (z⁻¹ * y) := by group
-    _ = z := by rw [hz, mul_one]
-
 theorem ka_conj_inj_pu (hK : Nat.card K = (p ^ f) ^ 2) (hn : 3 ≤ n)
     (hnq : (n, p ^ f) ≠ (3, 2)) :
     Function.Injective
       (MulAut.conj : StatedProj (StatedSU n (p ^ f) K) →*
         MulAut (StatedProj (StatedSU n (p ^ f) K))) :=
-  ka_conj_inj_of_center_bot (ka_center_bot_pu hK hn hnq)
+  conj_inj_of_center_bot (ka_center_bot_pu hK hn hnq)
 
 end UCenter
 

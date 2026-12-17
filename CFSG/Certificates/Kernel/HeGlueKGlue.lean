@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.HeModelKGlue
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeGlueTests
+import CFSG.Shared.Certificates.Kernel.BfsPinAlg
 
 public section
 
@@ -36,9 +37,6 @@ theorem beq_PP {a b : Nat} (ha : PP n w a) (hb : PP n w b) :
   rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
   exact PP_eq_iff ha hb
 
-theorem _root_.CFSG.KC.BfsPin.PP.mulK {a b : Nat} (ha : PP n w a) (hb : PP n w b) :
-    PP n w (mul n w a b) := ha.mul hb
-
 theorem sg_mul {a b : Nat} (ha : PP n w a) (hb : PP n w b) :
     sg n w (mul n w a b) = sg n w a * sg n w b :=
   (rep_sg (ha.mul hb)).unique (by
@@ -60,7 +58,7 @@ theorem pinvS_pidn (hsz : szOK n w = true) : pinvS n w (mask w) (pidn n w) = pid
 theorem sg_conj {c x : Nat} (hc : PP n w c) (hx : PP n w x) :
     sg n w (conj n w c x) = sg n w c * sg n w x * (sg n w c)⁻¹ := by
   unfold CFSG.KC.HexaK.conj
-  rw [strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP]
   change sg n w (mul n w c (mul n w x (pinvS n w (mask w) c))) = _
   rw [sg_mul hc (hx.mulK hc.inv), sg_mul hx hc.inv, sg_pinv hc, mul_assoc]
 
@@ -70,11 +68,11 @@ theorem sg_pw {a : Nat} (ha : PP n w a) : ∀ k, sg n w (pw n w a k) = sg n w a 
     rw [sg_id ha.sz, pow_zero]
   | k + 1 => by
     change sg n w (strictN (pw n w a k) fun acc => mul n w a acc) = _
-    rw [strictN_eq', sg_mul ha (ha.pwK k), sg_pw ha k, pow_succ']
+    rw [CFSG.KS.PF.strictN_eqP, sg_mul ha (ha.pwK k), sg_pw ha k, pow_succ']
 
 theorem conjW_eq (c x : Nat) : conjW n w c (pinvS n w (mask w) c) x = conj n w c x := by
   unfold conjW CFSG.KC.HexaK.conj
-  rw [strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem PP_of_permOK2 {p q : Nat} (hsz : szOK n w = true)
@@ -91,13 +89,13 @@ theorem PP_of_permOK2 {p q : Nat} (hsz : szOK n w = true)
 theorem PP_of_invOK {a b : Nat} (hsz : szOK n w = true) (h : invOK n w a b = true) :
     PP n w a := by
   unfold invOK at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   exact PP_of_permOK2 hsz h.1
 
 theorem inv_of_invOK {a b : Nat} (ha : PP n w a) (h : invOK n w a b = true) :
     b = pinvS n w (mask w) a := by
   unfold invOK at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   have rb := rep_inv_of_isInvA (rep_sg ha) (CFSG.KS.Raw.Orb.isInvA_unpack h.1)
   have e := (eqA_iff rb (rep_sg_inv ha)).2 rfl
   rw [eqA_unpack h.2 ha.inv.1] at e
@@ -126,7 +124,7 @@ theorem letK_eq (hW : WG n w gs g G GI) (l : Nat) :
     rw [Nat.shiftRight_eq_div_pow]
   have e2 : Nat.land l 1 = l % 2 := Nat.and_one_is_mod l
   unfold letK CFSG.ComponentClassification.AS81.HeTri.letterA
-  rw [strictN_eq', e1, e2, hW.gs, getD_map_range]
+  rw [CFSG.KS.PF.strictN_eqP, e1, e2, hW.gs, getD_map_range]
   by_cases hj : l / 2 < g
   · rw [ite_eq_left hj, Nat.blt_eq.mpr hj]
     by_cases hl : l % 2 = 0
@@ -160,7 +158,7 @@ theorem evalAcc_eq (hW : WG n w gs g G GI) : ∀ (r : List Nat) (acc : Nat), PP 
     have e2 : evalAcc n w g G GI (l :: r) acc =
         evalAcc n w g G GI r (pcomp n w (mask w) acc (letK n w g G GI l)) := by
       change strictN (mul n w acc (letK n w g G GI l)) (evalAcc n w g G GI r) = _
-      rw [strictN_eq']
+      rw [CFSG.KS.PF.strictN_eqP]
       rfl
     rw [List.foldl_cons, e, compA_PP h p, e2]
     exact evalAcc_eq hW r _ (h.mul p)
@@ -177,7 +175,7 @@ theorem relsK_eq (n w g : Nat) (G GI : Nat → Nat) (rs : List (List Nat)) :
   | nil => rfl
   | cons r rs ih =>
     change CFSG.KLie.CT.andB (relK n w g G GI r) (relsK n w g G GI rs) = _
-    rw [ih, andB_eq, List.all_cons]
+    rw [ih, CertificateChecks.KernelCo1B.andB_eq_and, List.all_cons]
 
 theorem relsW_eq (n w g : Nat) (G GI : Nat → Nat) (rs : List (List Nat)) (f : Nat) :
     relsW n w g G GI rs f = relsK n w g G GI rs := by
@@ -185,7 +183,7 @@ theorem relsW_eq (n w g : Nat) (G GI : Nat → Nat) (rs : List (List Nat)) (f : 
   cases hb : Nat.blt f rs.length
   · rfl
   · change CFSG.KLie.CT.andB _ _ = _
-    rw [andB_eq]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and]
     cases hr : relsK n w g G GI rs
     · exact Bool.and_false _
     · rw [relsK_eq, List.all_eq_true] at hr
@@ -211,7 +209,7 @@ theorem ord12_eq {x : Nat} (hx : PP n w x) : isOrd12 n (unpack n w x) = ord12K n
   have p12 := p6.mulK p6
   have hi := PP.id hsz
   unfold isOrd12 ord12K
-  simp only [strictB_eq', andB_eq, notB_eq]
+  simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq]
   rw [HeModelK.powN_PP hx, HeModelK.powN_PP hx, HeModelK.powN_PP hx, idA_eq hsz,
     eqA_PP (hx.pwK 12) hi, eqA_PP (hx.pwK 6) hi, eqA_PP (hx.pwK 4) hi, beq_PP (hx.pwK 12) hi,
     beq_PP (hx.pwK 6) hi,
@@ -284,7 +282,7 @@ theorem memS_body {N x k : Nat} {T S : Nat → Nat} (hd : distinctK N T S = true
       refine (hnot fun j hj e => ?_).symm
       obtain ⟨k', hk', rfl⟩ := hsurj j hj
       subst e
-      simp only [orB_eq, andB_eq, Bool.or_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq,
+      simp only [HeAutK.oB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.or_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq,
         Nat.ble_eq, Nat.succ_eq_add_one] at h2
       rcases h2 with ⟨rfl, h2⟩ | ⟨hk, hx, h3⟩
       · have := hmono 0 k' (Nat.zero_le _) hk'
@@ -297,7 +295,7 @@ theorem memS_body {N x k : Nat} {T S : Nat → Nat} (hd : distinctK N T S = true
         · have := hmono k' k h4 hk
           omega
   · change true = _
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h1
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h1
     rw [anyN_eq]
     refine (List.any_eq_true.2 ⟨S k, List.mem_range.2 (hS k h1.1), ?_⟩).symm
     rw [← h1.2]
@@ -306,7 +304,7 @@ theorem memS_body {N x k : Nat} {T S : Nat → Nat} (hd : distinctK N T S = true
 theorem memS_eq {N h x : Nat} {T S : Nat → Nat} (hd : distinctK N T S = true) :
     memS N T S h x = CFSG.KC.HexaK.inL N T x := by
   unfold memS CFSG.KC.HexaK.inL
-  rw [strictB_eq', strictB_eq', strictB_eq']
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
   exact memS_body hd
 
 theorem classOK_sound {d : GK} {m a b : Nat} {X E S : Nat → Nat}
@@ -315,7 +313,7 @@ theorem classOK_sound {d : GK} {m a b : Nat} {X E S : Nat → Nat}
     (hT : ∀ i < d.N23, PP 64 7 (d.T23 i)) (h : classOK d m X a b = true) :
     ∀ i < d.N23, conj 64 7 (d.T23 i) a ≠ b := by
   unfold classOK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨h0, h1, h2, h3, h4⟩ := h
   have hm : 0 < m := Nat.blt_eq.mp h0
   have hX : ∀ s < m, X s < d.N23 := fun s hs => Nat.blt_eq.mp (allN_spec h1 s hs)
@@ -325,10 +323,10 @@ theorem classOK_sound {d : GK} {m a b : Nat} {X E S : Nat → Nat}
       d.T23 (X t) = conj 64 7 (d.G23 k) (d.T23 (X s)) := by
     intro s hs k hk
     have e := allN_spec h4 s hs
-    rw [strictB_eq'] at e
+    rw [CFSG.KS.PF.strictB_eqP] at e
     have e2 := allN_spec e k hk
-    rw [strictB_eq', hI k hk, conjW_eq] at e2
-    obtain ⟨t, ht, e3⟩ := anyN_spec e2
+    rw [CFSG.KS.PF.strictB_eqP, hI k hk, conjW_eq] at e2
+    obtain ⟨t, ht, e3⟩ := FixBoundK.Pair.fbkP_anyN e2
     exact ⟨t, ht, Nat.eq_of_beq_eq_true e3⟩
   have q0 : ∀ s < m, ∃ t < m, d.T23 (X t) = conj 64 7 (pidn 64 7) (d.T23 (X s)) := fun s hs =>
     ⟨s, hs, (PP_eq_iff (hPX s hs) ((PP.id hsz).conjK (hPX s hs))).2 (by
@@ -355,7 +353,7 @@ theorem classOK_sound {d : GK} {m a b : Nat} {X E S : Nat → Nat}
   rw [Nat.eq_of_beq_eq_true h2] at et
   have h5 : Nat.beq (d.T23 (X t)) b = true := Nat.beq_eq.mpr (et.trans e)
   have h6 := allN_spec h3 t ht
-  rw [notB_eq, h5] at h6
+  rw [O8.PA.ctNotB_eq, h5] at h6
   exact absurd h6 (by decide)
 
 end CFSG.KC.HeGlueK

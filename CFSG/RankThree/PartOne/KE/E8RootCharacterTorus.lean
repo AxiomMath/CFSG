@@ -73,6 +73,6 @@ theorem E8_entrywiseFixedGroup_eq_fixedFieldImage (M : Type) [Field M] [Finite M
     exact Units.ext rfl
   refine ⟨rootDiagUnit Tag.E8 a', ?_, ?_⟩
   · exact rootDiagUnit_E8_mem_adjointGroup a'
-  · rw [baseChangeGL_rootDiagUnit, ha']
+  · rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha']
 
 end CFSG.RankThree.PartOne.KE

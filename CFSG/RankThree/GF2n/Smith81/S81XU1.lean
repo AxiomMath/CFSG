@@ -52,11 +52,11 @@ theorem ucF_det (hω : ω + σ ω = 1) {g : GL (Fin 6) F}
 
 theorem rho_pt0_ucF (hω : ω + σ ω = 1) (g : GL (Fin 6) F) :
     rho F g (pt0 F) = rho F (frameGL σ ω hω) (rho F (ucF σ hω g) (p0 F)) := by
-  rw [← rho_mul_apply]
+  rw [← A5Cube.m5a_rho_mul_apply]
   have h : frameGL σ ω hω * ucF σ hω g = g * frameGL σ ω hω := by
     simp only [ucF]
     group
-  rw [h, rho_mul_apply, rho_frameGL_p0 ω hω]
+  rw [h, A5Cube.m5a_rho_mul_apply, rho_frameGL_p0 ω hω]
 
 theorem beta_pt0_rho_eq_zero_iff (hω : ω + σ ω = 1) {g : GL (Fin 6) F}
     (hg : (g : Matrix (Fin 6) (Fin 6) F).det = 1) :
@@ -82,57 +82,6 @@ section Transvec
 
 variable {F : Type} [Field F]
 
-theorem u6_isTransvec_of_inter {S S' : Submodule F (Fin 6 → F)} {τ : GL (Fin 6) F}
-    (hτ : τ ∈ UnipGL F S ⊓ UnipGL F S') (hL : Module.finrank F ↥(S ⊓ S') = 1) (hne : τ ≠ 1) :
-    IsTransvec F τ := by
-  obtain ⟨N, hN⟩ : ∃ N : Matrix (Fin 6) (Fin 6) F, N = (τ : Matrix (Fin 6) (Fin 6) F) - 1 :=
-    ⟨_, rfl⟩
-  have hNv : ∀ v : Fin 6 → F, N.mulVec v = (τ : Matrix (Fin 6) (Fin 6) F).mulVec v - v := by
-    intro v
-    rw [hN, Matrix.sub_mulVec, Matrix.one_mulVec]
-  have hmem : ∀ v : Fin 6 → F, N.mulVec v ∈ S ⊓ S' := by
-    intro v
-    rw [hNv]
-    exact inf_UnipGL_sub_mem hτ v
-  have hfix : ∀ v : Fin 6 → F,
-      (τ : Matrix (Fin 6) (Fin 6) F).mulVec (N.mulVec v) = N.mulVec v := by
-    intro v
-    exact inf_UnipGL_fix_sup hτ ((inf_le_left.trans le_sup_left : S ⊓ S' ≤ S ⊔ S') (hmem v))
-  have hNN : N * N = 0 := by
-    rw [Matrix.ext_iff_mulVec]
-    intro v
-    rw [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec, hNv (N.mulVec v), hfix v, sub_self]
-  have hN0 : N ≠ 0 := by
-    intro h0
-    apply hne
-    apply Units.ext
-    rw [Units.val_one]
-    rw [hN, sub_eq_zero] at h0
-    exact h0
-  have hex : ∃ v : Fin 6 → F, N.mulVec v ≠ 0 := by
-    by_contra hcon
-    apply hN0
-    rw [Matrix.ext_iff_mulVec]
-    intro v
-    rw [Matrix.zero_mulVec]
-    by_contra hv
-    exact hcon ⟨v, hv⟩
-  have hrank_pos : 0 < Matrix.rank N := by
-    obtain ⟨v, hv⟩ := hex
-    unfold Matrix.rank
-    rw [Module.finrank_pos_iff_exists_ne_zero]
-    exact ⟨⟨N.mulVec v, LinearMap.mem_range.mpr ⟨v, rfl⟩⟩, fun h => hv (congrArg Subtype.val h)⟩
-  have hrank_le : Matrix.rank N ≤ 1 := by
-    have hle : LinearMap.range N.mulVecLin ≤ S ⊓ S' := by
-      rintro _ ⟨v, rfl⟩
-      exact hmem v
-    have h := Submodule.finrank_mono hle
-    rw [hL] at h
-    exact h
-  unfold IsTransvec
-  rw [← hN]
-  exact ⟨hNN, by omega⟩
-
 end Transvec
 
 section WDict
@@ -141,34 +90,16 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {σ : F ≃+* F} {ω : F} {
   {e : K ≃+* Fσ σ}
 
 omit [Finite F] [CharP F 2] in
-private theorem u6x_val_sub (x y : E3UWspace σ e) : e3uVal (x - y) = e3uVal x - e3uVal y := rfl
-
-omit [Finite F] [CharP F 2] in
-private theorem u6x_val_smul (c : K) (x : E3UWspace σ e) :
-    e3uVal (c • x) = ((e c : Fσ σ) : F) • e3uVal x := rfl
-
-omit [Finite F] [CharP F 2] in
-private theorem u6x_val_p0 : e3uVal (e3uP0 σ e) = pt0 F := rfl
-
-omit [Finite F] [CharP F 2] in
-private theorem u6x_val_mem (x : E3UWspace σ e) : e3uVal x ∈ Wsub σ :=
-  mem_Wform_iff.mp (show Wform σ from x).2
-
-omit [Finite F] [CharP F 2] in
-private theorem u6x_inj {x y : E3UWspace σ e} (h : e3uVal x = e3uVal y) : x = y :=
-  Subtype.ext h
-
-omit [Finite F] [CharP F 2] in
 theorem u6_mem_span_p0_of_val (hσ : ∀ c, σ (σ c) = c) {y : E3UWspace σ e} {c : F}
     (h : e3uVal y = c • pt0 F) : y ∈ Submodule.span K {e3uP0 σ e} := by
   have hσc : σ c = c :=
-    smul_mem_Fq_of_mem_Wsub hσ (u6x_val_mem y) (mem_Wsub_iff.mpr theta_pt0) pt0_ne_zero h
+    smul_mem_Fq_of_mem_Wsub hσ (u6ML_val_mem y) (mem_Wsub_iff.mpr theta_pt0) pt0_ne_zero h
   have hcmem : c ∈ Fσ σ := mem_Fσ_iff.mpr hσc
   rw [Submodule.mem_span_singleton]
-  refine ⟨e.symm ⟨c, hcmem⟩, u6x_inj ?_⟩
+  refine ⟨e.symm ⟨c, hcmem⟩, u6ML_inj ?_⟩
   have hek : ((e (e.symm ⟨c, hcmem⟩) : Fσ σ) : F) = c :=
     congrArg Subtype.val (e.apply_symm_apply ⟨c, hcmem⟩)
-  rw [u6x_val_smul, hek, h, u6x_val_p0]
+  rw [u6ML_val_smul, hek, h, u6ML_val_p0]
 
 omit [Finite F] in
 theorem u6_wact_mem_W0 (hσ : IsUnitaryInvolution σ) (hω : ω + σ ω = 1) (g : SUid σ 6)
@@ -191,10 +122,10 @@ theorem u6_wact_mem_W0 (hσ : IsUnitaryInvolution σ) (hω : ω + σ ω = 1) (g 
   have h1 : rho F (g' : GL (Fin 6) F) (rho F (g : GL (Fin 6) F) (pt0 F)) =
       rho F (frameGL σ ω hω) (rho F (ucF σ hω (g' : GL (Fin 6) F))
         (rho F (ucF σ hω (g : GL (Fin 6) F)) (p0 F))) := by
-    rw [← rho_mul_apply, rho_pt0_ucF hω (g' * g), ucF_mul, rho_mul_apply]
+    rw [← A5Cube.m5a_rho_mul_apply, rho_pt0_ucF hω (g' * g), ucF_mul, A5Cube.m5a_rho_mul_apply]
   have h2 := congrArg (rho F (frameGL σ ω hω)) hc
   simp only [rhoEquiv_apply, map_smul, map_sub, hS] at h2
-  rw [u6x_val_sub, e3uWact_val, e3uWact_val, u6x_val_p0, h1, rho_pt0_ucF hω g]
+  rw [u6ML_val_sub, e3uWact_val, e3uWact_val, u6ML_val_p0, h1, rho_pt0_ucF hω g]
   exact h2.symm
 
 omit [Finite F] in
@@ -267,7 +198,7 @@ theorem u6_transvec_of_kdim_one (hσ : IsUnitaryInvolution σ) (hω : ω + σ ω
     rw [inf_comm]
     exact hk
   have hne' : ucF σ hω (ũ : GL (Fin 6) F) ≠ 1 := fun h => hne ((ucF_eq_one_iff hω _).mp h)
-  have hT := u6_isTransvec_of_inter hmem hL hne'
+  have hT := A5Cube.a5_isTransvec_of_inter hmem hL hne'
   have hback : (ũ : GL (Fin 6) F) = S * ucF σ hω (ũ : GL (Fin 6) F) * S⁻¹ := by
     simp only [ucF, hSdef]
     group
@@ -317,7 +248,7 @@ theorem imgS0_ucF_eq (hω : ω + σ ω = 1) {h : GL (Fin 6) F} {c : F} (hc : c �
   have hinj : Function.Injective (rho F (frameGL σ ω hω)) := by
     intro x y hxy
     have h2 := congrArg (rho F (frameGL σ ω hω)⁻¹) hxy
-    rw [← rho_mul_apply, ← rho_mul_apply, inv_mul_cancel, rho_one] at h2
+    rw [← A5Cube.m5a_rho_mul_apply, ← A5Cube.m5a_rho_mul_apply, inv_mul_cancel, A5Cube.rho_one_scr] at h2
     exact h2
   exact hinj e1.symm
 
@@ -346,9 +277,9 @@ theorem conj_mem_e3uU0Sub (hσ : IsUnitaryInvolution σ) (hω : ω + σ ω = 1) 
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hinv, hfix t htS0, hts']
 
 omit [Finite F] in
-private theorem u6x_val_wact_p0 (h : SUid σ 6) :
+public theorem u6x_val_wact_p0 (h : SUid σ 6) :
     e3uVal (e3uWact σ e h (e3uP0 σ e)) = rho F (h : GL (Fin 6) F) (pt0 F) := by
-  rw [e3uWact_val, u6x_val_p0]
+  rw [e3uWact_val, u6ML_val_p0]
 
 omit [Finite F] in
 theorem u6_U_norm (hσ : IsUnitaryInvolution σ) (hω : ω + σ ω = 1) (e : K ≃+* Fσ σ) :
@@ -364,11 +295,11 @@ theorem u6_U_norm (hσ : IsUnitaryInvolution σ) (hω : ω + σ ω = 1) (e : K �
     exact Subtype.ext h0
   have hrho : rho F (ĥ : GL (Fin 6) F) (pt0 F) = ((e c : Fσ σ) : F) • pt0 F := by
     have h1 := congrArg e3uVal hpc
-    rwa [u6x_val_wact_p0, u6x_val_smul, u6x_val_p0] at h1
+    rwa [u6x_val_wact_p0, u6ML_val_smul, u6ML_val_p0] at h1
   have hrho' : rho F ((ĥ⁻¹ : SUid σ 6) : GL (Fin 6) F) (pt0 F) =
       (((e c : Fσ σ) : F))⁻¹ • pt0 F := by
     have h2 := congrArg (rho F ((ĥ⁻¹ : SUid σ 6) : GL (Fin 6) F)) hrho
-    rw [← rho_mul_apply, Subgroup.coe_inv, inv_mul_cancel, rho_one, map_smul] at h2
+    rw [← A5Cube.m5a_rho_mul_apply, Subgroup.coe_inv, inv_mul_cancel, A5Cube.rho_one_scr, map_smul] at h2
     rw [← Subgroup.coe_inv] at h2
     have h3 : (((e c : Fσ σ) : F))⁻¹ • (pt0 F : Cube F) =
         (((e c : Fσ σ) : F))⁻¹ • (((e c : Fσ σ) : F) • rho F ((ĥ⁻¹ : SUid σ 6) : GL (Fin 6) F) (pt0 F)) := by

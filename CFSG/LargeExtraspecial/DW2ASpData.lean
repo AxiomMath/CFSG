@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DW2AStruct
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +29,7 @@ theorem add_mem_of_not_mem_hyperplane [FiniteDimensional (ZMod 2) V] {W H : Subm
   rcases zmod2_cases μ with rfl | rfl
   · rw [zero_smul, add_zero] at hw'H
     exact absurd hh hw'H
-  · rw [one_smul, add_comm h w, ← add_assoc, add_self_zmod2, zero_add]
+  · rw [one_smul, add_comm h w, ← add_assoc, f2_add_self, zero_add]
     exact hh
 
 theorem ind_add [FiniteDimensional (ZMod 2) V] {W H : Submodule (ZMod 2) V} (hHW : H ≤ W)

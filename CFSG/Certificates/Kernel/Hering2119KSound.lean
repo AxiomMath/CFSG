@@ -25,17 +25,15 @@ theorem smulK_eq (k : Nat) (x : V4C) : smulK k x = x.smul k := rfl
 
 theorem oneK_eq : oneK = M4C.one := rfl
 
-theorem nat_beq_iff {a b : Nat} : Nat.beq a b = true ↔ a = b := Nat.beq_eq_true_eq a b ▸ Iff.rfl
-
 theorem eqM_iff {A B : M4C} : eqM A B = true ↔ A = B := by
   cases A
   cases B
-  simp only [eqM, Bool.and_eq_true, nat_beq_iff, M4C.mk.injEq, and_assoc]
+  simp only [eqM, Bool.and_eq_true, GL62.beq_gl, M4C.mk.injEq, and_assoc]
 
 theorem eqV_iff {x y : V4C} : eqV x y = true ↔ x = y := by
   cases x
   cases y
-  simp only [eqV, Bool.and_eq_true, nat_beq_iff, V4C.mk.injEq, and_assoc]
+  simp only [eqV, Bool.and_eq_true, GL62.beq_gl, V4C.mk.injEq, and_assoc]
 
 theorem eqP_iff {p q : M4C × M4C} : eqP p q = true ↔ p = q := by
   rw [eqP, Bool.and_eq_true, eqM_iff, eqM_iff, Prod.ext_iff]
@@ -143,7 +141,7 @@ theorem quad_zero_of_item {a : V4} (ha : inA a) {c0 c1 c2 : F3} {T : M4}
   linear_combination hh2 + a 0 * e2 + a 1 * e3
 
 theorem beq_mod_zero (n : Nat) : Nat.beq (Nat.mod n 3) 0 = true ↔ (n : F3) = 0 := by
-  rw [nat_beq_iff, ← ZMod.natCast_mod n 3]
+  rw [GL62.beq_gl, ← ZMod.natCast_mod n 3]
   have : n % 3 < 3 := Nat.mod_lt _ (by norm_num)
   change n % 3 = 0 ↔ _
   generalize n % 3 = r at this ⊢
@@ -259,7 +257,7 @@ theorem item_mem_L {j : Fin 4} {N L : List (M4C × M4C)} (hn : nOK (lineK j.val)
 theorem perm_of_permOK {s1 s2 s3 : Nat} (h : permOK s1 s2 s3 = true) :
     ∃ σ : Equiv.Perm (Fin 4), σ 0 = 0 ∧ (σ 1).val = s1 ∧ (σ 2).val = s2 ∧ (σ 3).val = s3 := by
   simp only [permOK, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true', Bool.eq_false_iff, ne_eq,
-    nat_beq_iff] at h
+    GL62.beq_gl] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨a1, b1⟩, a2⟩, b2⟩, a3⟩, b3⟩, n12⟩, n13⟩, n23⟩ := h
   let f : Fin 4 → Fin 4 := ![0, ⟨s1, b1⟩, ⟨s2, b2⟩, ⟨s3, b3⟩]
   have hf : Function.Injective f := by
@@ -296,7 +294,7 @@ theorem colK_toV (h : M4C) (i : Fin 4) : (colK h i.val).toV = fun r => h.toM r i
 
 theorem simK_sound {h : M4C} {m : Nat} (hs : simK h m = true) (x y : V4) :
     omega4 (h.toM *ᵥ x) (h.toM *ᵥ y) = (m : F3) * omega4 x y := by
-  simp only [simK, Bool.and_eq_true, nat_beq_iff] at hs
+  simp only [simK, Bool.and_eq_true, GL62.beq_gl] at hs
   obtain ⟨⟨⟨⟨⟨h02, h13⟩, h01⟩, h03⟩, h12⟩, h23⟩ := hs
   have f : ∀ i j : Fin 4, ∀ k : Nat, omK (colK h i.val) (colK h j.val) = k →
       omega4 (fun r => h.toM r i) (fun r => h.toM r j) = (k : F3) := by
@@ -312,7 +310,7 @@ theorem simK_sound {h : M4C} {m : Nat} (hs : simK h m = true) (x y : V4) :
 theorem conjOK_sound {R0 R1 : M4C × M4C} {e : ConjK} (h : conjOK R0 R1 e = true) :
     (∃ σ : Equiv.Perm (Fin 4), σ 0 = 0 ∧ NormElS e.h.toM e.h'.toM (e.m : F3) σ) ∧
       (conjP (e.h, e.h') (e.X, e.T) = R0 ∨ conjP (e.h, e.h') (e.X, e.T) = R1) := by
-  simp only [conjOK, Bool.and_eq_true, Bool.or_eq_true, eqM_iff, nat_beq_iff] at h
+  simp only [conjOK, Bool.and_eq_true, Bool.or_eq_true, eqM_iff, GL62.beq_gl] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hmi, him⟩, hm⟩, hs⟩, hp⟩, l0⟩, l1⟩, l2⟩, l3⟩, hR⟩ := h
   obtain ⟨σ, hσ0, hσ1, hσ2, hσ3⟩ := perm_of_permOK hp
   refine ⟨⟨σ, hσ0, ?_, ?_, ?_, simK_sound hs, ?_⟩, ?_⟩
@@ -425,7 +423,7 @@ theorem wordK_mem {Sg : Set M4} {X0 T0 X T : M4C} (h1 : X0.toM ∈ Submonoid.clo
     rcases selK_cases X0 T0 X T l with e | e | e | e <;> rw [e] <;> assumption
 
 theorem anzK_sound {v : V4C} (hv : v.Valid) (h : anzK v = true) : inA v.toV ∧ v.toV ≠ 0 := by
-  simp only [anzK, Bool.and_eq_true, Bool.not_eq_true', nat_beq_iff,
+  simp only [anzK, Bool.and_eq_true, Bool.not_eq_true', GL62.beq_gl,
     Bool.eq_false_iff, ne_eq] at h
   obtain ⟨⟨hc, hd⟩, hab⟩ := h
   refine ⟨⟨by simp [V4C.toV, hc], by simp [V4C.toV, hd]⟩, fun h0 => ?_⟩
@@ -436,7 +434,7 @@ theorem anzK_sound {v : V4C} (hv : v.Valid) (h : anzK v = true) : inA v.toV ∧ 
 theorem inFHK_sound {a : V4C} {X : M4C} {v : V4C} (hv : v.Valid) {c : Nat}
     (h : inFHK a X v (addK v (smulK (Nat.mul 2 c) a)) = true) :
     InF a.toV X.toM v.toV ∧ ¬ InH a.toV X.toM v.toV := by
-  simp only [inFHK, Bool.and_eq_true, Bool.not_eq_true', nat_beq_iff] at h
+  simp only [inFHK, Bool.and_eq_true, Bool.not_eq_true', GL62.beq_gl] at h
   obtain ⟨⟨hf, ho⟩, hn⟩ := h
   have hhv : (addK v (smulK (Nat.mul 2 c) a)).Valid := V4C.valid_add _ _
   have hfix := (mv_eq_iff hhv).mp (by rw [← mvK_eq]; exact eqV_iff.mp hf)
@@ -450,7 +448,7 @@ theorem inFHK_sound {a : V4C} {X : M4C} {v : V4C} (hv : v.Valid) {c : Nat}
   · rintro ⟨h1, h2⟩
     have e1 : fixK X v = true := eqV_iff.mpr (by rw [mvK_eq]; exact (mv_eq_iff hv).mpr h1)
     have e2 : Nat.beq (omK a v) 0 = true :=
-      nat_beq_iff.mpr ((om_eq_iff a v (by norm_num)).mpr (by simpa using h2))
+      GL62.beq_gl.mpr ((om_eq_iff a v (by norm_num)).mpr (by simpa using h2))
     rw [e1, e2] at hn
     exact absurd hn (by decide)
 

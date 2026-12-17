@@ -112,7 +112,7 @@ theorem exists_mulAut_apply_eq_ch611 (hE : ∀ u : E, u ^ 2 = 1) {x y : E} (hx :
   · exact ⟨1, hxy⟩
   have hxyc : x ∉ Subgroup.zpowers (x * y) := by
     intro h
-    rcases (CFSG.Quasithin.Vol2.Ch10.SecD.mem_zpowers_iff_of_sq (hE (x * y))).mp h with h1 | h1
+    rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (hE (x * y))).mp h with h1 | h1
     · exact hx h1
     · apply hy
       have := congrArg (x⁻¹ * ·) h1
@@ -139,7 +139,7 @@ theorem isTransv_of_comm_ch611 (hE : ∀ u : E, u ^ 2 = 1) {x : E} (hx : x ≠ 1
   push Not at hcon
   have hw : g u * u⁻¹ ∉ Subgroup.zpowers x := by
     intro h
-    rcases (CFSG.Quasithin.Vol2.Ch10.SecD.mem_zpowers_iff_of_sq (hE x)).mp h with h1 | h1
+    rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (hE x)).mp h with h1 | h1
     · exact hcon.1 h1
     · exact hcon.2 h1
   obtain ⟨f, hf, hfw⟩ := exists_hom_sep_ch611 hE hw

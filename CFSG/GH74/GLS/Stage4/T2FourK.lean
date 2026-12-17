@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2FourBuild
 public import CFSG.GH74.GLS.Stage4.T2P53e
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -103,7 +107,7 @@ theorem t2Four_K_nine (hSet : Ch6Setup G Gs 9 9 z K₁ K₂ F₁ F₂) (hRem : C
       rwa [Subgroup.mem_subgroupOf] at this
     have hcomm : ∀ a ∈ N.H ⊓ N.K₁, ∀ b ∈ N.H ⊓ N.K₂, a * b = b * a := fun a ha b hb =>
       hLoc.K_comm a ha.2 b hb.2
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hcomm (x * x)).1 hmem
+    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hcomm (x * x)).1 hmem
     have h8 : ∀ (P : Subgroup G) (c : G), c ∈ P → Nat.card ↥P = 8 → c ^ 8 = 1 := by
       intro P c hc hP
       have := pow_card_eq_one' (G := ↥P) (x := (⟨c, hc⟩ : ↥P))
@@ -196,9 +200,9 @@ theorem t2B_not_cent_K₁ (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂)
   have htC₁ : t ∈ oPrimeResidualOf 2 (centralizer ({z} : Set G)) := by
     rw [← hgen]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have htK : t ∉ K₁ ⊔ K₂ := t2B_t_notin hSet hRem
-  have hxt : x * t⁻¹ ∈ K₁ ⊔ K₂ := t2C_outer_coset hidx hx htC₁ hxK htK
+  have hxt : x * t⁻¹ ∈ K₁ ⊔ K₂ := mul_inv_mem_of_relIndex_two hidx hx htC₁ hxK htK
   obtain ⟨e, g, hns, hact⟩ := hRem.diag₁
-  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hSet.comm _).1 hxt
+  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hSet.comm _).1 hxt
   have hxe : ∀ y₀ ∈ K₁, t * y₀ * t⁻¹ = a⁻¹ * y₀ * a := by
     intro y₀ hy₀
     have h1 := hcent y₀ hy₀
@@ -250,7 +254,7 @@ theorem t2B_hnc (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem : C
   have hyC : y ∈ centralizer ({z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 hyz
   have hyC₁ := hC₁ hyC
   by_cases hyK : y ∈ K₁ ⊔ K₂
-  · obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hSet.comm y).1 hyK
+  · obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hSet.comm y).1 hyK
     have haz : a ∈ Subgroup.zpowers z := by
       refine hZ₁ a ha (fun k hk => ?_)
       have h1 := hcon k hk
@@ -268,7 +272,7 @@ theorem t2B_hnc (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem : C
           _ = k * a * b := by group
       exact mul_right_cancel this
     have ha1 : a * a = 1 := by
-      rcases t2C_zpowers_cases hzz haz with h | h
+      rcases zpowers_cases hzz haz with h | h
       · rw [h]; simp
       · rw [h]; exact hzz
     have hbb : b * b = 1 := by
@@ -281,7 +285,7 @@ theorem t2B_hnc (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem : C
       rw [hab] at hy2'
       rw [this, ha1, one_mul] at hy2'
       exact hy2'
-    rcases t2C_zpowers_cases hzz haz with ha' | ha' <;> rcases hK₂inv b hb hbb with hb' | hb'
+    rcases zpowers_cases hzz haz with ha' | ha' <;> rcases hK₂inv b hb hbb with hb' | hb'
     · exact hy1 (by rw [hab, ha', hb']; simp)
     · exact hyne (by rw [hab, ha', hb']; simp)
     · exact hyne (by rw [hab, ha', hb']; simp)

@@ -50,46 +50,6 @@ section Helpers
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
 
-theorem isPGroup_three_OTwoQuot_Yp (hF : Facts15311 T M V₁ Yp I) : IsPGroup 3 (OTwoQuot Yp) := by
-  rcases hF.struct_Yp with he | ⟨-, hcard, -⟩
-  · obtain ⟨e⟩ := he
-    have h3 : ∀ m : Multiplicative (Fin 2 → ZMod 3), m ^ 3 ^ 1 = 1 := by
-      intro m
-      apply Multiplicative.toAdd.injective
-      funext i
-      have h1 : ∀ a : ZMod 3, 3 • a = 0 := by decide
-      simpa [toAdd_pow] using h1 (Multiplicative.toAdd m i)
-    intro x
-    refine ⟨1, ?_⟩
-    apply e.injective
-    rw [map_pow, map_one]
-    exact h3 _
-  · exact IsPGroup.of_card (n := 3) hcard
-
-theorem exists_orderOf_eq_three_pow (hF : Facts15311 T M V₁ Yp I) {x : G} (hx : x ∈ Yp)
-    (hodd : Odd (orderOf x)) : ∃ k : ℕ, orderOf x = 3 ^ k := by
-  have hP := isPGroup_three_OTwoQuot_Yp hF
-  let y : ↥Yp := ⟨x, hx⟩
-  obtain ⟨k, hk⟩ := hP (QuotientGroup.mk y : OTwoQuot Yp)
-  have hmem : y ^ 3 ^ k ∈ CFSG.Open.pCore 2 ↥Yp := by
-    have : (QuotientGroup.mk (y ^ 3 ^ k) : OTwoQuot Yp) = 1 := by
-      rw [QuotientGroup.mk_pow]
-      exact hk
-    exact (QuotientGroup.eq_one_iff _).mp this
-  obtain ⟨j, hj⟩ := (CFSG.LieType.BorelTits.pCore_isPGroup 2 :
-    IsPGroup 2 (CFSG.Open.pCore 2 ↥Yp)) ⟨y ^ 3 ^ k, hmem⟩
-  have hpow : y ^ (3 ^ k * 2 ^ j) = 1 := by
-    have := congrArg Subtype.val hj
-    simpa [pow_mul] using this
-  have hord : orderOf y ∣ 3 ^ k * 2 ^ j := orderOf_dvd_of_pow_eq_one hpow
-  have hx' : orderOf y = orderOf x := Subgroup.orderOf_mk x hx
-  have hodd' : Odd (orderOf y) := hx' ▸ hodd
-  have hcop : Nat.Coprime (orderOf y) (2 ^ j) :=
-    Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hodd')
-  have h3 : orderOf y ∣ 3 ^ k := hcop.dvd_of_dvd_mul_right hord
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h3
-  exact ⟨i, hx' ▸ hi⟩
-
 theorem exists_solvable_overgroup_three (c : Ctx15316 T Mc M V₁ V₂ Yp I L t) :
     ∃ X : Subgroup G, Sgp153 T V₁ ⊓ L ≤ X ∧ X ≤ L ∧ Group.IsSolvable ↥X ∧ 3 ∣ Nat.card ↥X := by
   classical
@@ -99,7 +59,7 @@ theorem exists_solvable_overgroup_three (c : Ctx15316 T Mc M V₁ V₂ Yp I L t)
   have hSY : Sgp153 T V₁ ⊓ L ≤ Subgroup.normalizer (Yp : Set G) :=
     inf_le_left.trans (Sgp153_le_normalizer_Yp hh)
   have hSn : Sgp153 T V₁ ⊓ L ≤ Subgroup.normalizer (YL153 Yp L : Set G) :=
-    (F7.le_normalizer_inf hSY (inf_le_right.trans Subgroup.le_normalizer)).trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hSY (inf_le_right.trans Subgroup.le_normalizer)).trans
       (normalizer_le_normalizer_oTwoUpper _)
   have hYLle : YL153 Yp L ≤ Yp ⊓ L := oTwoUpper_le _
   have hYsolv : Group.IsSolvable ↥Yp := isSolvable_Yp hF
@@ -108,12 +68,12 @@ theorem exists_solvable_overgroup_three (c : Ctx15316 T Mc M V₁ V₂ Yp I L t)
       (f := Subgroup.inclusion (hYLle.trans inf_le_left)) (Subgroup.inclusion_injective _)
   have hSLsolv : Group.IsSolvable ↥(Sgp153 T V₁ ⊓ L) := by
     have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-      isSylowTwoOf_inf_of_isSubnormal
+      L246C127.isSylowTwoOf_inf_of_isSubnormal'
         (subnormal_of_mem_cComp (mem_cComp_of_mem_cComp_thompsonJ hLc)) hF.sylow
-    exact F1.isSolvable_of_isPGroup_two hSL.2.1
+    exact H13.S126T2.isSolvable_of_isPGroup hSL.2.1
   refine ⟨YL153 Yp L ⊔ (Sgp153 T V₁ ⊓ L), le_sup_right,
     sup_le (hYLle.trans inf_le_right) inf_le_right,
-    F1.isSolvable_sup_of_le_normalizer hYLsolv hSLsolv hSn, ?_⟩
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hYLsolv hSLsolv hSn, ?_⟩
   obtain ⟨x, hxY, hxo, hx1⟩ : ∃ x ∈ Yp ⊓ L, Odd (orderOf x) ∧ x ≠ 1 := by
     by_contra hno
     push Not at hno
@@ -170,7 +130,7 @@ theorem input15317_of_named_inputs (hcover : AsA36NoOddCover)
   obtain ⟨hLc, -, -, -, -, hLq⟩ := c.conc
   have hLI : L ∈ cComp I := mem_cComp_of_mem_cComp_thompsonJ hLc
   have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-    isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLI) hF.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLI) hF.sylow
   have hsqI : SQTKGroup ↥I := (lemma_15_3_15_one c.ctx.hyp c.ctx.inH c.facts).sqtk
   have hY : Yp ≤ thetaOf I :=
     calc Yp = thetaOf (M ⊓ I) := hF.theta

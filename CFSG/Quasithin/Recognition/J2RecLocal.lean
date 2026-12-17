@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.J2RecDefs
 public import CFSG.Quasithin.Recognition.J2RecQ8D8
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,9 +15,6 @@ namespace IsTypeH2
 
 variable {G : Type} [Group G] {z : G}
 
-theorem z_mem_centralizer (z : G) : z ∈ Subgroup.centralizer ({z} : Set G) :=
-  Subgroup.mem_centralizer_iff.2 fun g hg => by rw [Set.mem_singleton_iff.mp hg]
-
 theorem orderOf_eq (h : IsTypeH2 G z) : orderOf z = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact orderOf_eq_prime h.sq h.ne_one
@@ -26,7 +25,7 @@ theorem z_mem_pCoreOf (h : IsTypeH2 G z) :
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, h.orderOf_eq, pow_one]
   have hle : Subgroup.zpowers z ≤ Subgroup.centralizer ({z} : Set G) :=
-    Subgroup.zpowers_le.2 (z_mem_centralizer z)
+    Subgroup.zpowers_le.2 (mem_centralizer_self z)
   have hn : Subgroup.centralizer ({z} : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
     intro g hg
@@ -110,26 +109,6 @@ theorem eq_one_or_eq_of_mem_center_sylow (h : IsTypeH2 G z) {S : Subgroup G}
       pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) := h.charTwo
   exact h.eq_one_or_eq_of_mem_center (hCT ⟨hyH, hyC⟩) fun q hq => hc q (hQS hq)
 
-private theorem eq_of_inf_normalizer_le_aux {P S : Subgroup G} (hP : IsPGroup 2 P) (hSP : S ≤ P)
-    (hN : P ⊓ Subgroup.normalizer (S : Set G) ≤ S) : S = P := by
-  by_contra hne
-  have hIPlt : S.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun htop => hne ?_
-    refine le_antisymm hSP fun x hx => ?_
-    have : (⟨x, hx⟩ : P) ∈ S.subgroupOf P := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
-  have hlt : S.subgroupOf P < Subgroup.normalizer ((S.subgroupOf P : Subgroup P) : Set P) :=
-    hnc _ hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  have hxNorm : (x : G) ∈ Subgroup.normalizer (S : Set G) := by
-    have hxsub : x ∈ (Subgroup.normalizer (S : Set G)).subgroupOf P := by
-      rw [Subgroup.subgroupOf_normalizer_eq hSP]
-      exact hxN
-    exact Subgroup.mem_subgroupOf.mp hxsub
-  exact hxnot (Subgroup.mem_subgroupOf.mpr (hN ⟨x.2, hxNorm⟩))
-
 theorem isSylowTwoOf_top (h : IsTypeH2 G z) {S : Subgroup G}
     (hS : IsSylowTwoOf S (Subgroup.centralizer ({z} : Set G))) : IsSylowTwoOf S ⊤ := by
   have hS' := hS
@@ -138,8 +117,8 @@ theorem isSylowTwoOf_top (h : IsTypeH2 G z) {S : Subgroup G}
   refine ⟨le_top, hS2, fun P _ hP hSP => ?_⟩
   by_contra hPS
   have hne : ¬ P ⊓ Subgroup.normalizer (S : Set G) ≤ S := fun hle =>
-    hPS (le_of_eq (eq_of_inf_normalizer_le_aux hP hSP hle).symm)
-  obtain ⟨n, ⟨hnP, hnN⟩, hnS⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+    hPS (le_of_eq (eq_of_inf_normalizer_le hP hSP hle).symm)
+  obtain ⟨n, ⟨hnP, hnN⟩, hnS⟩ := not_le_iff_exists_mem_notMem.mp hne
   have hzS : z ∈ S := pCoreOf_le_sylow hS' h.z_mem_pCoreOf
   have hnz : n * z * n⁻¹ = z := by
     have h1 : n * z * n⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hnN z).mp hzS

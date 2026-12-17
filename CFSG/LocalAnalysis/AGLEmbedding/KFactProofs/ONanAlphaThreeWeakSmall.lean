@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverRankFiveCensus
 import CFSG.Sporadic.Bridge.ONSurj
 import CFSG.Sporadic.Bridge.M22
 import CFSG.Alternating.Multipliers.Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -28,15 +30,6 @@ theorem sylow_card_dvd_27 {K : Type} [Group K] [Finite K] (T : Sylow 3 K) {m : �
   have hcop : Nat.Coprime (3 ^ k) m :=
     Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hm)
   exact hcop.dvd_of_dvd_mul_right hdvd
-
-theorem isCyclic_of_card_le_three {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 3) :
-    IsCyclic G := by
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  interval_cases hc : Nat.card G
-  · obtain ⟨hs, -⟩ := Nat.card_eq_one_iff_unique.mp hc
-    exact isCyclic_of_subsingleton
-  · exact isCyclic_of_prime_card (p := 2) hc
-  · exact isCyclic_of_prime_card (p := 3) hc
 
 theorem not_commutative_sylow {K : Type} [Group K] [Finite K] [Group.IsPerfect K] {p : ℕ}
     [Fact p.Prime] (T : Sylow p K) {z : K} (hz : z ∈ Subgroup.center K) (hzo : orderOf z = p) :
@@ -96,7 +89,7 @@ theorem false_of_sylow_card_dvd_27 {K : Type} [Group K] [Finite K] [Group.IsPerf
             (Subgroup.center (T : Subgroup K)).index := Nat.mul_le_mul_right _ h9
       omega
     have : IsCyclic ((T : Subgroup K) ⧸ Subgroup.center (T : Subgroup K)) :=
-      isCyclic_of_card_le_three (by rw [← Subgroup.index_eq_card]; exact hi3)
+      OddStandard.AltStdSec.SwapPartner.isCyclic_of_card_le_three (by rw [← Subgroup.index_eq_card]; exact hi3)
     have hcomm := MonoidHom.isMulCommutative_of_isCyclic_of_ker_le_center
       (QuotientGroup.mk' (Subgroup.center (T : Subgroup K))) (QuotientGroup.ker_mk' _).le
     exact hnc fun a ha b hb => congrArg Subtype.val (hcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -135,12 +128,6 @@ theorem false_of_cover_order {K X : Type} [Group K] [Finite K] [Group X] [Group.
   obtain ⟨z, hzZ, hzo⟩ := exists_central_of_order_prime Nat.prime_three hZ hZp
   exact false_of_sylow_card_dvd_27 T (sylow_card_dvd_27 T hK hm) hzZ hzo hT
 
-theorem card_alternatingGroup_fin (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp
-
 theorem false_alt_hyp {K : Type} [Group K] [Finite K]
     (hq : CFSG.IsQuasisimple K) (hZ : Subgroup.center K ≠ ⊥)
     (hZp : IsPGroup 3 (Subgroup.center K)) {n : ℕ} (hn : 5 ≤ n) (h67 : n = 6 ∨ n = 7)
@@ -153,11 +140,11 @@ theorem false_alt_hyp {K : Type} [Group K] [Finite K]
   have hdvd12 : Nat.card (Subgroup.center K) ∣ 12 := hdvd6.trans (by norm_num)
   rcases h67 with rfl | rfl
   · have h6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-      rw [card_alternatingGroup_fin 6 (by norm_num)]
+      rw [Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       rfl
     exact false_of_cover_order hZ hZp e h6 hdvd12 (m := 40) (by norm_num) (by norm_num) T hT
   · have h7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-      rw [card_alternatingGroup_fin 7 (by norm_num)]
+      rw [Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       rfl
     exact false_of_cover_order hZ hZp e h7 hdvd12 (m := 280) (by norm_num) (by norm_num) T hT
 

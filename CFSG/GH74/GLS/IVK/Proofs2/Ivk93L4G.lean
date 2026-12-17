@@ -83,7 +83,7 @@ theorem ivk93_l4 (h93 : Ivk93Pair) (hres : Ivk93OneClassRes) {ε : Bool}
       exact O2Of_ne_of_index_two hN hidx
   have hxz : ∀ {x : G}, TwoClassData G z S L₁ L₂ q x → ¬ IsConj z x := fun {x} hx h => hx.x_nonCentral (by
     obtain ⟨c, hc⟩ := isConj_iff.1 h
-    have := isCentralInvolution_of_equiv (MulAut.conj c) hctx.central
+    have := isCentralInvolution_map (MulAut.conj c) hctx.central
     have hx' : (MulAut.conj c) z = x := by
       show c * z * c⁻¹ = x
       exact hc
@@ -215,7 +215,7 @@ theorem ivk93_l4 (h93 : Ivk93Pair) (hres : Ivk93OneClassRes) {ε : Bool}
         exact false_of_J_one_class hctx hCH hPerf hp.pair hx
           (CFSG.GH74.GLS.Stage2.Final.modelOneClass _ p f hp' hp2 (Or.inr ⟨h38, hm⟩))
     · exfalso
-      exact false_of_J_one_class hctx hCH hPerf hp.pair hx (g2_one_class hp' hp2 hm)
+      exact false_of_J_one_class hctx hCH hPerf hp.pair hx (Ivk47ab.ivk_4_7a_G2_aux hp' hp2 hm)
 
 end L4
 

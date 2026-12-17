@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesRankPLiftLinUni
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesRankPLinUniLin
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesRankPLinUniUni
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofCoverSU
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.RankP
 
 open CFSG Subgroup CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.RankFourTheoremC (exists_cover_linear exists_cover_unitary
-  l212in_projectiveSLEquivStated exists_char_pow_card)
+  l212in_projectiveSLEquivStated)
 
 theorem gl83I66TwoLinUni_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) :
     GL83I66TwoLinUni := by
@@ -61,7 +62,7 @@ theorem gl83I66TwoLinUni_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) :
         exact absurd e.injective.subsingleton (not_subsingleton _)
       · exact h
     have hn5 : 5 ≤ n := hf5.trans (Nat.le_of_dvd hn0 hfn)
-    obtain ⟨r, m, hr, hchar, -, hFr⟩ := exists_char_pow_card F
+    obtain ⟨r, m, hr, hchar, -, hFr⟩ := exists_charP_card F
     have : Fact r.Prime := ⟨hr⟩
     have := hchar
     obtain ⟨f', -, hqf⟩ : ∃ f' ≤ m, q = r ^ f' := by

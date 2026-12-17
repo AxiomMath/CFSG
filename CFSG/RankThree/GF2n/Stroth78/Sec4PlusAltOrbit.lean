@@ -7,6 +7,7 @@ import CFSG.RankThree.GF2n.Stroth78.Sec3SevenFix
 import CFSG.RankThree.GF2n.Stroth78.Sec2Six
 import CFSG.GroupTheory.IndexMapNormal
 import CFSG.CGT.A8S.OddInvolutionIndex
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -347,7 +348,7 @@ theorem sq_eq_one_of_mem_ZQ (S : Setting z E F) {u : G} (hu : u ∈ ZQ z) : u ^ 
       Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (E_le_ZQ S ha)).2 z (z_mem_Q S)
     exact (Commute.zpow_right (show Commute a z from hza.symm) k).eq
   rw [ZQ_eq S] at hu
-  obtain ⟨e, he, w, hw, rfl⟩ := CFSG.CGT.T75H.exists_mul_of_mem_sup_of_comm hcomm hu
+  obtain ⟨e, he, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hu
   have he2 : e ^ 2 = 1 := S.hyp.elemAbelian.2 e he
   have hw2 : w ^ 2 = 1 := by
     rcases eq_one_or_z_of_mem_zpowers S hw with h1 | h1

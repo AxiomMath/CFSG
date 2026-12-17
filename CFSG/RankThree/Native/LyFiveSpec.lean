@@ -1,8 +1,12 @@
 module
 
-public import CFSG.RankThree.Native.LyFiveCheck
 public import CFSG.RankThree.Native.LyFiveImages
 public import CFSG.RankThree.Native.LyFiveCosets
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Ly3085.Five.Glue
+import Certificates.Kernel.SporSch.Ly.Five8130
+import Certificates.Kernel.SporSch.Ly.Five8131
+public import Certificates.Certificate8130
 
 public noncomputable section
 
@@ -19,26 +23,6 @@ open CFSG.Sporadic.He.Native (toMat toMat_mulM toMat_powM toMat_idM toMat_eq_of_
 section Generic
 
 variable {M N : Type*} [Monoid M] [Monoid N]
-
-theorem fiveSlpStep_map (f : M →* N) (r : ℕ → M) (ins : FiveIns) :
-    fiveSlpStep (f ∘ r) ins = f ∘ fiveSlpStep r ins := by
-  cases ins with
-  | mu i j k =>
-    funext m
-    simp only [fiveSlpStep, Function.comp_apply, Function.update_apply]
-    split_ifs <;> simp [map_mul]
-  | pwr e i k =>
-    funext m
-    simp only [fiveSlpStep, Function.comp_apply, Function.update_apply]
-    split_ifs <;> simp [map_pow]
-
-theorem fiveSlpRun_map (f : M →* N) (prog : List FiveIns) (r : ℕ → M) :
-    fiveSlpRun prog (f ∘ r) = f ∘ fiveSlpRun prog r := by
-  induction prog generalizing r with
-  | nil => rfl
-  | cons ins prog ih =>
-    simp only [fiveSlpRun, List.foldl_cons] at ih ⊢
-    rw [fiveSlpStep_map, ih]
 
 theorem fiveInit_map (f : M →* N) (g₁ g₂ : M) : f ∘ fiveInit g₁ g₂ = fiveInit (f g₁) (f g₂) := by
   funext k
@@ -166,7 +150,7 @@ theorem toMat_lyFiveRegsArr {k : ℕ} (hk : k < 65) :
 theorem lyMatHom_regs (k : ℕ) :
     lyMatHom (fiveSlpRun lyFiveProg (fiveInit (a lySeed) (b lySeed)) k) =
       fiveSlpRun lyFiveProg (fiveInit mA mB) k := by
-  have h := congrFun (fiveSlpRun_map lyMatHom lyFiveProg (fiveInit (a lySeed) (b lySeed))) k
+  have h := congrFun (CertificateChecks.KernelLy.Omega.fiveSlpRun_map' lyMatHom lyFiveProg (fiveInit (a lySeed) (b lySeed))) k
   rw [fiveInit_map] at h
   exact h.symm
 
@@ -180,7 +164,7 @@ theorem ly_five_small_parts :
     lyFiveChkA25 = true ∧ lyFiveChkX = true ∧ lyFiveChkB8 = true ∧ lyFiveChkB4 = true ∧
       lyFiveChkBX = true ∧ (∀ i, lyFiveChkV i = true) ∧ (∀ i j, lyFiveChkComm i j = true) ∧
       ∀ i, lyFiveChkConj i = true := by
-  have h := ly_five_small_check
+  have h := CertificateChecks.KernelSporSch.LyFR.small
   simp only [lyFiveSmallCheck, Bool.and_eq_true, List.all_eq_true, List.mem_finRange,
     forall_const] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
@@ -191,7 +175,7 @@ theorem ly_five_tree_parts :
       lyFiveQArr.size = 5760 ∧
       (∀ k < 2880, k = 0 ∨ (lyFiveParArr[k]! < k ∧ lyFiveGenArr[k]! < 2)) ∧
       ∀ t < 5760, lyFiveNextArr[t]! < 2880 ∧ lyFiveQArr[t]! < 3125 := by
-  have h := ly_five_tree_check
+  have h := CertificateChecks.KernelSporSch.LyFR.tree
   simp only [lyFiveTreeCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
@@ -256,10 +240,6 @@ theorem lyMatHom_nf (c : ZMod 5) (e : Fin 4 → ZMod 5) :
   have h3 : ((3 : Fin 4) : ℕ) = 3 := rfl
   rw [fiveNF, fiveNFDirect]
   simp only [map_mul, map_pow, lyMatHom_VJ, lyMatHom_XJ, toMat_mulM, toMat_powM, h0, h1, h2, h3]
-
-theorem getElem!_ofFn_lt {α : Type*} [Inhabited α] {n : ℕ} (f : Fin n → α) {i : ℕ} (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem toMat_lyFiveVPow (i : ℕ) {k : ℕ} (hk : k < 5) :
     toMat 5 111 (lyFiveVPow i)[k]! = toMat 5 111 lyFiveVArr[i]! ^ k := by
@@ -496,10 +476,10 @@ theorem lyFiveTb_inj {k l : ℕ} (hk : k < 2880) (hl : l < 2880) (h : lyFiveTb k
   have hs := lyFiveTbArr_size
   rw [getElem!_pos _ k (by omega), getElem!_pos _ l (by omega), ← Array.getElem_toList,
     ← Array.getElem_toList] at h2
-  exact (List.Nodup.getElem_inj_iff ly_five_tb_nodup).1 h2
+  exact (List.Nodup.getElem_inj_iff CertificateChecks.KernelSporSch.LyFT.nodup).1 h2
 
 theorem ly_five_rels_parts : ∀ k < 2880, lyFiveRelOK k 0 = true ∧ lyFiveRelOK k 1 = true := by
-  have h := ly_five_rels_check
+  have h := CertificateChecks.KernelSporSch.LyFR.rels
   simp only [lyFiveRelsCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true] at h
   exact h
 

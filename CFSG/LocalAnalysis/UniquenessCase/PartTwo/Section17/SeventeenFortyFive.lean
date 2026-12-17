@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
 import CFSG.LocalAnalysis.UniquenessCase.UC6S898b
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -92,7 +93,7 @@ theorem s17_45_su3_arithmetic {n : ℕ} (hpow : IsPowTwo n) (hn1 : n ≠ 1) :
     exact pow_ne_zero k two_ne_zero
   obtain ⟨q, hq, hq3, hqdvd⟩ := UC6S898.exists_prime_gt_three_dvd (n := n)
     (by obtain ⟨m, hm⟩ := heven; omega) (by obtain ⟨m, hm⟩ := heven; omega)
-  refine ⟨heven, UC6S898.not_three_dvd_two_pow_add_one_of_even heven, q, hq, ?_, hqdvd⟩
+  refine ⟨heven, not_three_dvd_two_pow_add_one_of_even heven, q, hq, ?_, hqdvd⟩
   have hq4 : q ≠ 4 := by
     rintro rfl
     exact (by norm_num : ¬ Nat.Prime 4) hq

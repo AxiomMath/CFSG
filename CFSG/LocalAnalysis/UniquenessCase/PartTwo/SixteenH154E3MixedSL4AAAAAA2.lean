@@ -58,7 +58,7 @@ theorem s16h_sl4_scalar_mbar_fpf
       refine ⟨a, ha, ?_⟩
       change φ * a * φ⁻¹ = a
       rw [hcent a ha, mul_assoc, mul_inv_cancel, mul_one]
-  have hcomm := CFSG.Quasithin.Asc81c.commSub_map_conj (lBar ⊥ V hV L) φ
+  have hcomm := s15_Infra_commSub_top_map_conj (lBar ⊥ V hV L) φ
   have hstab : ∀ v ∈ commSub ⊤ (lBar ⊥ V hV L), φ v ∈ commSub ⊤ (lBar ⊥ V hV L) := by
     intro v hv
     have h1 : φ v ∈ (commSub ⊤ (lBar ⊥ V hV L)).map φ.toMonoidHom := ⟨v, hv, rfl⟩
@@ -68,7 +68,7 @@ theorem s16h_sl4_scalar_mbar_fpf
       y v ∈ commSub ⊤ (lBar ⊥ V hV L) :=
     fun y hy v hv => CFSG.Quasithin.Asc81c.commSub_stable' hy hv
   have hred := s16h_commSub_inf_fixV_zpowers_eq (W := Vtil ⊥ V hV)
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV) (Y := lBar ⊥ V hV L) (g := φ)
+    (s15_LP_vtil_sq_eq_one ⊥ V hV) (Y := lBar ⊥ V hV L) (g := φ)
     (by rw [hφ3]; decide) hcent hVY hstab hgen
   have hCZ : commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (Subgroup.zpowers φ) ≤
       commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L) := by

@@ -2,48 +2,14 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.GroupTheory.QuaternionCentralizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.QuaternionCentralizers
 
 public section
 
 namespace CFSG.ComponentClassification.SmallLocal
 
 open DihedralGroup
-
-theorem card_le_of_forall_mem_finset {X : Type*} [Group X] {E : Subgroup X} (F : Finset X)
-    (h : ∀ x ∈ E, x ∈ F) : Nat.card E ≤ F.card := by
-  have h1 := Nat.card_le_card_of_injective (fun x : E => (⟨x, h x x.2⟩ : F))
-    fun a b hab => Subtype.ext (by simpa using hab)
-  rwa [Nat.card_eq_finsetCard] at h1
-
-theorem dihedral_card_le_four_of_mul_self_eq_one {m : ℕ} [NeZero m]
-    (E : Subgroup (DihedralGroup (2 * m))) (hE : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 4 := by
-  classical
-  have hr : ∀ j : ZMod (2 * m), r j ∈ E → j = 0 ∨ j = (m : ZMod (2 * m)) := by
-    intro j hj
-    have h := hE _ hj
-    rw [r_mul_r, one_def, r.injEq, ← two_mul] at h
-    exact (CFSG.GroupTheory.two_mul_eq_zero_iff_zmod j).mp h
-  by_cases hs : ∃ i, sr i ∈ E
-  · obtain ⟨i, hi⟩ := hs
-    have hsub : ∀ x ∈ E,
-        x ∈ ({r 0, r (m : ZMod (2 * m)), sr i, sr (i + (m : ZMod (2 * m)))} : Finset _) := by
-      intro x hx
-      cases x with
-      | r j => rcases hr j hx with rfl | rfl <;> simp
-      | sr j =>
-        rcases hr (j - i) (by rw [← sr_mul_sr]; exact mul_mem hi hx) with h | h
-        · rw [sub_eq_zero.mp h]
-          simp
-        · rw [sub_eq_iff_eq_add.mp h, add_comm]
-          simp
-    exact (card_le_of_forall_mem_finset _ hsub).trans Finset.card_le_four
-  · push Not at hs
-    have hsub : ∀ x ∈ E, x ∈ ({r 0, r (m : ZMod (2 * m))} : Finset _) := by
-      intro x hx
-      cases x with
-      | r j => rcases hr j hx with rfl | rfl <;> simp
-      | sr j => exact absurd hx (hs j)
-    exact (card_le_of_forall_mem_finset _ hsub).trans (Finset.card_le_two.trans (by norm_num))
 
 theorem not_injective_quaternion_dihedral {n : ℕ} (φ : QuaternionGroup 2 →* DihedralGroup n) :
     ¬ Function.Injective φ := by
@@ -94,7 +60,7 @@ theorem dihedral_sylow_rank_and_quaternion_obstructions {G : Type*} [Group G] [F
       rintro _ ⟨a, rfl⟩
       rw [← map_mul, ← pow_two, Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
         (IsElementaryAbelian.exponent_dvd_p 2 A) a, map_one]
-    have h4 := dihedral_card_le_four_of_mul_self_eq_one f.range hsq
+    have h4 := Quasithin.card_le_four_of_dihedral_sq f.range hsq
     rw [← Nat.card_congr (MonoidHom.ofInjective hf).toEquiv, hcard] at h4
     by_contra hr
     have h8 : 2 ^ 3 ≤ 2 ^ r := Nat.pow_le_pow_right (by norm_num) (by omega)

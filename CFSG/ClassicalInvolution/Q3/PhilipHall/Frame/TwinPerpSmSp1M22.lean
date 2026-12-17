@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmSp1Wit
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM22Model
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Outer
 public import Certificates.Certificate397505
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -43,13 +44,13 @@ theorem leaf_m22 {n : ℕ} :
     obtain ⟨ψ₀⟩ := hF
     have ψ : ↥(genFittingFStar Y) ≃* ↥CFSG.Blueprint.NativeSporadic.M22 := ψ₀
     have := hP.core.simple
-    have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+    have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
     obtain ⟨e₀⟩ := m22AutModel.nonempty_mulEquiv
     refine ⟨⟨ψ₀.trans (e₀.symm.trans (Subgroup.equivMapOfInjective _ iota iota_injective))⟩, ?_⟩
     exact isPGroup_core_of_oddCore hP
       (CFSG.Sporadic.Schreier.oddCore_centralizer_eq_bot_of_normal
         CFSG.Sporadic.Schreier.m22_inner_oddCore CFSG.Sporadic.Schreier.m22_mulAut_card
         CFSG.Sporadic.Schreier.m22_outer_oddCore (genFittingFStar Y) ψ
-        (Nobq.centralizer_genFittingFStar_eq_bot hP.core.nonab) t hP.core.datum.order)
+        (centralizer_genFittingFStar_eq_bot hP.core.nonab) t hP.core.datum.order)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1

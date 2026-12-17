@@ -12,16 +12,12 @@ namespace CertificateChecks.Batch73
 
 open CFSG CFSG.LieType CFSG.LieType.Chevalley CFSG.LieType.Chevalley.RootOps
 
-private theorem g2_conjRange_0_12 : conjRange .G2 0 12 = true := by decide +kernel
+public theorem g2_conjRange_0_12 : conjRange .G2 0 12 = true := by decide +kernel
 
 end CertificateChecks.Batch73
 
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG CFSG.LieType CFSG.LieType.Chevalley CFSG.LieType.Chevalley.RootOps in
-theorem certificate73 : (conjRange .G2 0 12 = true) := by
-  exact CertificateChecks.Batch73.g2_conjRange_0_12
 
 end Certificates

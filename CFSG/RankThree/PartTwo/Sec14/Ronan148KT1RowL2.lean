@@ -37,6 +37,6 @@ theorem rowOf143_psl2 (p e : ℕ) [Fact p.Prime] (he : 1 ≤ e) :
         CFSG.RankThree.PartTwo.Sec6.BThreeCensus.isSolvable_of_not_three_dvd_psl2
           (GaloisField.card p e (by omega)) _ (by rw [hcard]; exact hY3)
       exact Group.isSolvable_of_surjective (f := e'.symm.toMonoidHom) e'.symm.surjective
-    exact CFSG.RankThree.PartTwo.Sec6.BThreeCensus.eq_bot_of_isPerfect_of_isSolvable hYperf hYsol
+    exact Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hYperf hYsol
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148K

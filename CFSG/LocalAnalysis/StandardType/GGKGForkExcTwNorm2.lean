@@ -195,8 +195,8 @@ theorem ggKGTn_normalizer_weyl
         canonicalRep (coxeterSystem TwistTag.E6.tag) L (weylTwist TwistTag.E6 u) *
         (canonicalRep (coxeterSystem TwistTag.E6.tag) L F.v)⁻¹ = _
     rw [canonicalRep_inv_of_charTwo (M := L) F.v,
-      ← canonicalRep_mul_of_charTwo (M := L) F.v (weylTwist TwistTag.E6 u),
-      ← canonicalRep_mul_of_charTwo (M := L) (F.v * weylTwist TwistTag.E6 u) F.v⁻¹]
+      ← KG87B.canonicalRep_mul_two (K := L) F.v (weylTwist TwistTag.E6 u),
+      ← KG87B.canonicalRep_mul_two (K := L) (F.v * weylTwist TwistTag.E6 u) F.v⁻¹]
   have hstep_h : y = (nv * twistHom TwistTag.E6 L F.Fr h * nv⁻¹) *
       canonicalRep (coxeterSystem TwistTag.E6.tag) L (F.v * weylTwist TwistTag.E6 u * F.v⁻¹) := by
     calc y = nv * twistHom TwistTag.E6 L F.Fr y * nv⁻¹ := hstep.symm
@@ -250,7 +250,7 @@ theorem ggKGTn_normalizer_weyl
         canonicalRep (coxeterSystem TwistTag.E6.tag) L
           (F.v * weylTwist TwistTag.E6 u * F.v⁻¹) *
           (canonicalRep (coxeterSystem TwistTag.E6.tag) L u)⁻¹ := by
-      rw [canonicalRep_mul_of_charTwo (M := L) (F.v * weylTwist TwistTag.E6 u * F.v⁻¹) u⁻¹,
+      rw [KG87B.canonicalRep_mul_two (K := L) (F.v * weylTwist TwistTag.E6 u * F.v⁻¹) u⁻¹,
         canonicalRep_inv_of_charTwo (M := L) u]
     rw [hrew]
     exact hHn'

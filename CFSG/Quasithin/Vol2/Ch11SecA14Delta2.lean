@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecA14Delta
 public import CFSG.Quasithin.Vol2.Ch11SecA14Conj
 public import CFSG.Quasithin.Vol2.Ch11SecAFactsDelta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,7 +51,7 @@ theorem le_normalizer_lOf {L U X : Subgroup G} (hL : X ≤ Subgroup.normalizer (
   intro t ht
   refine mem_normalizer_of_map_le ?_
   rw [map_conj_lOf U (hL ht)]
-  rw [map_conj_eq_of_mem_normalizer (hU ht)]
+  rw [map_conj_eq_self (hU ht)]
 
 theorem isPGroup_lOf_inf (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) (U : Subgroup G) :
     IsPGroup 2 ↥(LOf L U ⊓ Subgroup.centralizer (fsuV T I : Set G)) := by

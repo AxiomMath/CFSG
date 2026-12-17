@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoUThompson
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem le_scalarKer_of_le_sup_centralizer {G : Type} [Group G] {S K L U E : Sub
     K ≤ scalarKer S U E := by
   have hLC : L ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
     (Subgroup.le_normalizer : L ≤ Subgroup.normalizer (L : Set G)).trans
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup L)
+      (normalizer_le_centralizer_normalizer L)
   have hmul : ((L ⊔ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) =
       (L : Set G) * (Subgroup.centralizer (L : Set G) : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right L _ hLC
@@ -73,7 +74,7 @@ private theorem le_gnA_of_gnImg_baum_le_scalarKer {X : Type} [Group X] [Finite X
     hEnorm.trans (normalizer_le_gnImg_normalizer_baum hT hST hbaum)
   have hNB : Subgroup.normalizer (CFSG.Quasithin.baum T : Set X) ≤
       Subgroup.normalizer (T₂ : Set X) := by
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (T₂.subgroupOf (CFSG.Quasithin.baum T))
     rwa [Subgroup.map_subgroupOf_eq_of_le hT₂B] at h
   exact le_inf (hN.trans (Subgroup.map_mono hNB)) hELs
@@ -94,7 +95,7 @@ private theorem le_gnA_of_not_gnImg_baum_le_scalarKer {X : Type} [Group X] [Fini
     (hT₁ : T₁ ≤ CFSG.Quasithin.omegaOneCenterOf T) :
     E ≤ gnA T T₁ Ls := by
   classical
-  obtain ⟨s, hsbaum, hsnot⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨s, hsbaum, hsnot⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hsT : s ∈ gnImg T T := Subgroup.map_mono (CFSG.Quasithin.C1GN.baum_le T) hsbaum
   have hnotmem : ¬ ∀ e ∈ E, s * e * s⁻¹ * e⁻¹ ∈ gnImg T T ⊓ Ls := by
     intro h

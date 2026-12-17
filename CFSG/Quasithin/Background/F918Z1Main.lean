@@ -14,8 +14,8 @@ theorem fixV_eq_bot_of_irrPlus {V : Type} [CommGroup V] [Finite V] (hexp : ∀ v
       U = fixV (D ⊔ X) ∨ U = ⊤)
     (hDnt : ¬ D ≤ centSec ⊤ (fixV (D ⊔ X))) (hXnt : ¬ X ≤ centSec ⊤ (fixV (D ⊔ X))) :
     fixV (D ⊔ X) = ⊥ := by
-  have hD : D ≤ stabSub (fixV (D ⊔ X)) := le_sup_left.trans (D37Lift.le_stabSub_fixV (D ⊔ X))
-  have hX : X ≤ stabSub (fixV (D ⊔ X)) := le_sup_right.trans (D37Lift.le_stabSub_fixV (D ⊔ X))
+  have hD : D ≤ stabSub (fixV (D ⊔ X)) := le_sup_left.trans (LocalAnalysis.UniquenessCase.PartTwo.s16h_le_stabSub_fixV (D ⊔ X))
+  have hX : X ≤ stabSub (fixV (D ⊔ X)) := le_sup_right.trans (LocalAnalysis.UniquenessCase.PartTwo.s16h_le_stabSub_fixV (D ⊔ X))
   have hnt : Nontrivial (V ⧸ fixV (D ⊔ X)) := by
     rw [QuotientGroup.nontrivial_iff]
     intro hC

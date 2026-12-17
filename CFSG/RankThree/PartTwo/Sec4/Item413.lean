@@ -18,7 +18,7 @@ theorem card_center_thetaQuot_dvd {L : Subgroup G} (hL : CFSG.IsQuasisimple L) :
     Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) ∣
       Nat.card (Subgroup.center L) := by
   rw [(CFSG.LocalCores.quasisimple_central_quotient hL _
-    (aschbacherSolvableCore_le_center hL)).2.2]
+    (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL)).2.2]
   exact Subgroup.card_map_dvd (Subgroup.center L) (QuotientGroup.mk' (aschbacherSolvableCore 3 L))
 
 theorem map_congr_range_conj_le {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)

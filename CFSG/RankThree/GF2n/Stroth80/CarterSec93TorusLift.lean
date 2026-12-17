@@ -85,6 +85,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec9Chain
 public import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.Defs
 public import CFSG.RankThree.Literature.FSmithTheorem2
 public import CFSG.RankThree.PartOne.S11c.G2Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -102,7 +103,7 @@ theorem sup_Fhat_le_normalizer (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n :
     LB M Q B ⊔ Fhat M Q B h ≤ Subgroup.normalizer (LB M Q B : Set G) := by
   refine sup_le Subgroup.le_normalizer ?_
   intro f hf
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   exact (pCoreIn_conj_LB_eq h34 hs hh hf).1
 
 theorem conj_LB_eq_of_le_sup_Fhat (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
@@ -167,7 +168,7 @@ theorem torus_transitive_of_relIndex_eq
   have hrel : (Fhat M Q B h).relIndex (LB M Q B) = Nat.card Z := by
     have hLn : LB M Q B ≤ Subgroup.normalizer (Fhat M Q B h : Set G) :=
       (le_sup_left : LB M Q B ≤ Xhat M Q B h).trans
-        (le_normalizer_pCoreIn (Xhat M Q B h))
+        (PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore (Xhat M Q B h))
     have hcard := relIndex_mul_card_eq_card_sup hLn
     rw [hsyl] at hcard
     have hFpos : 0 < Nat.card ↥(Fhat M Q B h) := Nat.card_pos
@@ -385,8 +386,8 @@ theorem torus_transitive_of_hcase
   have hZF : Z0 ⊓ Fhat M Q B h = Q := le_antisymm hcase (le_inf hQZ0 hQF)
   have hZ0norm : Z0 ≤ Subgroup.normalizer (Fhat M Q B h : Set G) :=
     hZ0L.trans ((le_sup_left : LB M Q B ≤ LB M Q B ⊔ conjSubgroup h (LB M Q B)).trans
-      (le_normalizer_pCoreIn (Xhat M Q B h)))
-  have hprodZ := card_sup_mul_card_inf_of_le_normalizer (A := Z0) (F := Fhat M Q B h) hZ0norm
+      (PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore (Xhat M Q B h)))
+  have hprodZ := nfCard_sup_mul_card_inf (A := Z0) (B := Fhat M Q B h) hZ0norm
   rw [hZF] at hprodZ
   have hlow : Nat.card Q * Nat.card Z ≤ Nat.card Z0 :=
     centre95CardLower_holds91 h34 h311a h311bComm G M Q Z B hc n t hs Z0 cfg.hZ0

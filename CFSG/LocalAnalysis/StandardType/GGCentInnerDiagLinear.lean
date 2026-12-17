@@ -49,7 +49,7 @@ private theorem map_subgroupOf_eq_statedSL {H : Type} [Group H] {F : Subgroup H}
   have hcomp : CFSG.IsComponent (C0.subgroupOf F) :=
     (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hC0.1).1 hC0
   have hmap : CFSG.IsComponent ((C0.subgroupOf F).map e.toMonoidHom) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent e hcomp
+    LocalCores.isComponent_map_mulEquiv e hcomp
   exact (CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_top_iff_native _).2 hmap
 
 public noncomputable def componentEquivStatedSLOfMulEquiv {H : Type} [Group H]
@@ -203,7 +203,7 @@ private theorem recipeEquiv_statedSLQuotEquivLargeEvenProj_mk {m : ℕ} {E : Typ
     exact h.symm
   exact h1.trans h2.symm
 
-private theorem specialLinearGroupEquivStatedSL_symm_slConjugation {m : ℕ} {E : Type} [Field E]
+public theorem specialLinearGroupEquivStatedSL_symm_slConjugation {m : ℕ} {E : Type} [Field E]
     {A : GL (Fin m) E} {l l' : StatedSL m E}
     (h : (l' : GL (Fin m) E) = A * (l : GL (Fin m) E) * A⁻¹) :
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E).symm l' =
@@ -365,7 +365,7 @@ public theorem not_largeEvenInduces_of_semilinear_linearBlock {H : Type} [Group 
   have := congrArg (fun f : MulAut (LinearFlag.projectiveSL m E) => f y) hcomp
   simpa using this.symm
 
-private theorem largeEvenRawDatumLegacy_linear {m f : ℕ} {E : Type} [Field E] [Finite E]
+public theorem largeEvenRawDatumLegacy_linear {m f : ℕ} {E : Type} [Field E] [Finite E]
     (hm : 1 ≤ m) (hcard : Nat.card E = 2 ^ f) (Q : LargeEvenRawCont)
     (hQ : Q (LargeEvenProj (LargeEvenSLGroup (Fin m) E))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin m) E)) Set.univ)
@@ -375,15 +375,7 @@ private theorem largeEvenRawDatumLegacy_linear {m f : ℕ} {E : Type} [Field E] 
   rw [show m - 1 + 1 = m from Nat.sub_add_cancel (by omega)]
   exact ⟨E, inferInstance, inferInstance, hcard, hQ⟩
 
-private theorem largeEvenInLambda2_linearLabel {m f : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f)
-    (hmf : m = 2 → 2 ≤ f) :
-    LargeEvenInLambda2 (⟨.A, m - 1, f⟩ : LargeEvenLabel) := by
-  refine ⟨hf, by show 1 ≤ m - 1; omega, ?_⟩
-  intro h
-  have h' : m - 1 = 1 := by simpa using h
-  exact hmf (by omega)
-
-private theorem largeEvenMarking_statedSL_linear {m f : ℕ} {E : Type} [Field E] [Finite E]
+public theorem largeEvenMarking_statedSL_linear {m f : ℕ} {E : Type} [Field E] [Finite E]
     (hcard : Nat.card E = 2 ^ f)
     (hperf : commutator (StatedSL m E) = ⊤)
     (hsimp : IsSimpleGroup (StatedSL m E ⧸ Subgroup.center (StatedSL m E)))
@@ -392,7 +384,7 @@ private theorem largeEvenMarking_statedSL_linear {m f : ℕ} {E : Type} [Field E
       (fun lab _ _ I _ θ => GGChevStTag lab ∧
         ∀ ε ∈ (⊤ : Subgroup (GL (Fin m) E)), ∃ φ ∈ I,
           LargeEvenInduces θ (fun l l' => (l' : GL (Fin m) E) = ε⁻¹ * l * ε) φ) := by
-  refine ⟨hperf, ⟨⟨.A, m - 1, f⟩, largeEvenInLambda2_linearLabel hm hf hmf, ?_⟩⟩
+  refine ⟨hperf, ⟨⟨.A, m - 1, f⟩, TablePThreeKG.orthTTwATwo_lambda2_A hm hf hmf, ?_⟩⟩
   · refine largeEvenRawDatumLegacy_linear (by omega) hcard _ ?_
     let θ : StatedSL m E ⧸ Subgroup.center (StatedSL m E) ≃*
         LargeEvenProj (LargeEvenSLGroup (Fin m) E) :=
@@ -402,7 +394,7 @@ private theorem largeEvenMarking_statedSL_linear {m f : ℕ} {E : Type} [Field E
       exists_mul_ne_mul_centerQuot_of_perfect hperf inferInstance
     refine ⟨?_, ?_, θ, by simp [GGChevStTag], ?_⟩
     · exact θ.symm.isSimpleGroup_congr.mpr hsimp
-    · exact nonabelian_of_mulEquiv θ hnab
+    · exact exists_noncomm_of_mulEquiv' θ hnab
     · intro ε _
       let A : GL (Fin m) E := ε⁻¹
       let φ : MulAut (LargeEvenProj (LargeEvenSLGroup (Fin m) E)) :=
@@ -423,13 +415,13 @@ private theorem largeEvenMarking_statedSL_linear {m f : ℕ} {E : Type} [Field E
       rw [← specialLinearGroupEquivStatedSL_symm_slConjugation (A := A)
         (by simpa [A] using hll')]
 
-private theorem two_le_of_isSimpleGroup_centerQuot_statedSL {m : ℕ} {E : Type} [Field E]
+public theorem two_le_of_isSimpleGroup_centerQuot_statedSL {m : ℕ} {E : Type} [Field E]
     [Finite E]
     (hsimp : IsSimpleGroup (StatedSL m E ⧸ Subgroup.center (StatedSL m E))) : 2 ≤ m := by
   by_contra h
   have hm1 : m ≤ 1 := by omega
   have hsub : Subsingleton (StatedSL m E) :=
-    CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one hm1
+    LocalAnalysis.UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one hm1
   have hntq : Nontrivial (StatedSL m E ⧸ Subgroup.center (StatedSL m E)) :=
     hsimp.toNontrivial
   have hsubq : Subsingleton (StatedSL m E ⧸ Subgroup.center (StatedSL m E)) := by
@@ -446,7 +438,7 @@ private theorem two_le_of_isSimpleGroup_centerQuot_statedSL {m : ℕ} {E : Type}
   obtain ⟨a, b, hab⟩ := hntq
   exact hab (hsubq.elim a b)
 
-private theorem two_le_of_card_two_statedSL {f : ℕ} {E : Type} [Field E] [Finite E]
+public theorem two_le_of_card_two_statedSL {f : ℕ} {E : Type} [Field E] [Finite E]
     (hf : 1 ≤ f) (hcard : Nat.card E = 2 ^ f)
     (hperf : commutator (StatedSL 2 E) = ⊤)
     (hsimp : IsSimpleGroup (StatedSL 2 E ⧸ Subgroup.center (StatedSL 2 E))) : 2 ≤ f := by
@@ -519,11 +511,11 @@ public theorem largeEvenMarking_linearBlock_of_semilinear {H : Type} [Group H]
     subst m
     exact two_le_of_card_two_statedSL hf hcard hperf hsimp
   refine ⟨hC0.2.2.1, ⟨⟨.A, m - 1, f⟩,
-    largeEvenInLambda2_linearLabel hm hf hmf, ?_⟩⟩
+    TablePThreeKG.orthTTwATwo_lambda2_A hm hf hmf, ?_⟩⟩
   refine largeEvenRawDatumLegacy_linear (by omega) hcard _ ?_
   refine ⟨?_, ?_, linearBlockQuotientMarking e hC0, ?_⟩
   · exact statedSLQuotEquivLargeEvenProj.isSimpleGroup_congr.mp hsimp
-  · exact nonabelian_of_mulEquiv statedSLQuotEquivLargeEvenProj
+  · exact exists_noncomm_of_mulEquiv' statedSLQuotEquivLargeEvenProj
       (exists_mul_ne_mul_centerQuot_of_perfect hperf inferInstance)
   · exact not_largeEvenInduces_of_semilinear_linearBlock e hC0 hm f' B τ hτ hsq rfl
 
@@ -557,7 +549,7 @@ theorem exists_linear_label_of_isComponentOf_iso_generalLinear
       LargeEvenProj (LargeEvenSLGroup (Fin m) E) :=
     (QuotientGroup.congr _ _ ec (Subgroup.map_center_eq (f := ec))).trans
       statedSLQuotEquivLargeEvenProj
-  exact ⟨f, hf, hcard, largeEvenInLambda2_linearLabel hm hf hmf,
+  exact ⟨f, hf, hcard, TablePThreeKG.orthTTwATwo_lambda2_A hm hf hmf,
     ggHasLabel_linear_of_supplied (by omega) hcard θ⟩
 
 theorem ggE0Concl_top_statedSL {m : ℕ} {E : Type} [Field E] [Finite E] [CharP E 2] :

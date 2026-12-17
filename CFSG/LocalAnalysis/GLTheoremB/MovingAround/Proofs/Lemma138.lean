@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma137
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -69,27 +71,6 @@ namespace Lemma138
 @[expose] def gammaTwoIn {X : Type} [Group X] [Finite X] (p : ℕ) (B J : Subgroup X) : Subgroup X :=
   ⨆ (U : Subgroup X) (_ : U ≤ B) (_ : 2 ≤ CFSG.Open.pRank p U), J ⊓ Subgroup.normalizer (U : Set X)
 
-theorem glaPLayer_le_self {X : Type} [Group X] [Finite X] (p : ℕ) (Z : Subgroup X) :
-    GLAPLayer p Z ≤ Z :=
-  sSup_le fun _L hL => hL.1
-
-theorem le_of_simple_inf {Q : Type} [Group Q] {K N : Subgroup Q} (hKs : IsSimpleGroup ↥K)
-    (hN : ∀ k ∈ K, ∀ x ∈ N, k * x * k⁻¹ ∈ N) {w : Q} (hwK : w ∈ K) (hwN : w ∈ N) (hw1 : w ≠ 1) :
-    K ≤ N := by
-  let M : Subgroup ↥K := N.subgroupOf K
-  have : M.Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have := hN (g : Q) g.2 (n : Q) hn
-    simpa using this⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M with h | h
-  · exfalso
-    have hmem : (⟨w, hwK⟩ : ↥K) ∈ M := Subgroup.mem_subgroupOf.2 hwN
-    rw [h, Subgroup.mem_bot] at hmem
-    exact hw1 (congrArg Subtype.val hmem)
-  · intro k hk
-    have hkM : (⟨k, hk⟩ : ↥K) ∈ M := by rw [h]; exact Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.1 hkM
-
 theorem isQuasisimple_of_simple_nonabelian {H : Type} [Group H] [IsSimpleGroup H]
     (hnc : ¬ IsMulCommutative H) : CFSG.Open.IsQuasisimple H := by
   refine ⟨?_, ?_⟩
@@ -151,7 +132,7 @@ theorem core_isComponent
     (hWK : W ≤ K) (hWne : W ≠ ⊥) :
     IsComponentOf K ⊤ := by
   have := hKs
-  have hBp : IsPGroup p ↥B := Lemma137.isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup p ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   have hFp : IsPGroup p ↥Ft := IsPGroup.to_le hBp hFB
   have hFN : Ft ≤ Subgroup.normalizer (Y : Set Q) := by
     rw [Subgroup.normalizer_eq_top]
@@ -162,18 +143,18 @@ theorem core_isComponent
   obtain ⟨⟨w, hwW⟩, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hWne
   have hw1' : w ≠ 1 := fun h => hw1 (Subtype.ext h)
   have hKY : K ≤ Y :=
-    le_of_simple_inf hKs (fun k _ x hx => hYn.conj_mem x hx k)
+    GLTheoremA.S8.HNRows.le_of_simple hKs (fun k _ x hx => hYn.conj_mem x hx k)
       (hWK hwW) (hWY hwW) hw1'
   have hWX : W ≤ ⨆ g ∈ Y, GLBConj g W := by
     have h1 := le_iSup₂ (f := fun g (_ : g ∈ Y) => GLBConj g W) (1 : Q) Y.one_mem
     rw [gLBConj_one] at h1
     exact h1
   have hKX : K ≤ ⨆ g ∈ Y, GLBConj g W :=
-    le_of_simple_inf hKs (fun k hk x hx => mem_iSup_conj (hKY hk) hx)
+    GLTheoremA.S8.HNRows.le_of_simple hKs (fun k hk x hx => mem_iSup_conj (hKY hk) hx)
       (hWK hwW) (hWX hwW) hw1'
   obtain ⟨S, hS1, -, hS3, hS4⟩ := hI226 Q p hp Y Ft hYL hYA hFp hFN W hW
   have hCtop : ∀ C ∈ S, IsComponentOf C ⊤ := fun C hC =>
-    ⟨le_top, isSubnormal_trans' (hS1 C hC).2.1 (isSubnormal_of_normal hYn), (hS1 C hC).2.2⟩
+    ⟨le_top, GLTheoremA.I142N.isSubnormal_trans' (hS1 C hC).2.1 (isSubnormal_of_normal hYn), (hS1 C hC).2.2⟩
   have hSM : ∀ C ∈ S, C ≤ M' := by
     intro C hC
     by_contra hCM
@@ -205,7 +186,7 @@ theorem core_isComponent
       unfold gammaTwoIn
       exact iSup_le fun U => iSup_le fun hU => iSup_le fun hr =>
         (inf_le_right).trans (hΓM U hU hr)
-    have hKsub : IsSubnormal K (gammaTwoIn p B C) := isSubnormal_of_le_of_le hKM hKΓ hΓle
+    have hKsub : IsSubnormal K (gammaTwoIn p B C) := Quasithin.A3.subnormal_of_le_of_le hKM hKΓ hΓle
     have hKcomp : IsComponentOf K (gammaTwoIn p B C) :=
       ⟨hKΓ, hKsub, isQuasisimple_of_simple_nonabelian hKnc⟩
     have hGam := hI2711 Q p hp hp2 C B (hKG C (hCtop C hC)) (hCtop C hC).2.2 hB hBC
@@ -213,9 +194,9 @@ theorem core_isComponent
     exact hCM (hGam.le.trans hΓle)
   have hXM : (⨆ C ∈ S, C) ≤ M' := iSup₂_le fun C hC => hSM C hC
   have hKX' : K ≤ ⨆ C ∈ S, C := hKX.trans (le_of_eq hS3)
-  have hKsubX : IsSubnormal K (⨆ C ∈ S, C) := isSubnormal_of_le_of_le hKM hKX' hXM
+  have hKsubX : IsSubnormal K (⨆ C ∈ S, C) := Quasithin.A3.subnormal_of_le_of_le hKM hKX' hXM
   have hXtop : IsSubnormal (⨆ C ∈ S, C) ⊤ := isSubnormal_iSup_components S hCtop
-  exact ⟨le_top, isSubnormal_trans' hKsubX hXtop, isQuasisimple_of_simple_nonabelian hKnc⟩
+  exact ⟨le_top, GLTheoremA.I142N.isSubnormal_trans' hKsubX hXtop, isQuasisimple_of_simple_nonabelian hKnc⟩
 
 end Lemma138
 

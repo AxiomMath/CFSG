@@ -16,10 +16,6 @@ open CFSG.RankThree.PartOne.Sec66T (LocalRankLeTwo)
 
 namespace OddRank
 
-theorem isElementaryAbelian_of_isElemAbelian {Y : Type*} [Group Y] {p : ℕ} {V : Subgroup Y}
-    (h : CFSG.Assembly.IsElemAbelian p V) : CFSG.IsElementaryAbelian p V :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp h
-
 theorem not_localRankLeTwo_of_involution {T : Type} [Group T] [Finite T] {p r : ℕ} (hp : p.Prime)
     (hr : 3 ≤ r) {u : T} (hu : orderOf u = 2) {V : Subgroup T}
     (hVu : V ≤ Subgroup.centralizer ({u} : Set T)) (hV : CFSG.IsElementaryAbelian p V)
@@ -96,7 +92,7 @@ theorem not_localRankLeTwo_psl_odd {T : Type} [Group T] [Finite T] {p n ℓ f : 
     omega
   rw [hr] at hVcard
   exact not_localRankLeTwo_of_involution hp (by omega) hu (le_inf_iff.mp hV).2
-    (isElementaryAbelian_of_isElemAbelian hVab) hVcard
+    (Open.IsElemAbelian.isElementaryAbelian hVab) hVcard
 
 theorem not_localRankLeTwo_psu_odd {T : Type} [Group T] [Finite T] {p n ℓ f : ℕ}
     (hp : p.Prime) (hp3 : 3 < p) (hℓ2 : ℓ ≠ 2) (hmod : StatedClassicalModel T .PSU n ℓ f)
@@ -131,7 +127,7 @@ theorem not_localRankLeTwo_psu_odd {T : Type} [Group T] [Finite T] {p n ℓ f : 
     omega
   have hVcard' : Nat.card V = p ^ (n - 2) := by rw [← hr]; exact hVcard
   exact not_localRankLeTwo_of_involution hp (by omega) hu (le_inf_iff.mp hV).2
-    (isElementaryAbelian_of_isElemAbelian hVab) hVcard'
+    (Open.IsElemAbelian.isElementaryAbelian hVab) hVcard'
 
 end OddRank
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S46FFExt
 public import CFSG.Quasithin.MS93.S4A42Cob
 public import CFSG.Quasithin.Background.D14Dual
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -41,12 +42,12 @@ theorem inf_ker_eq_bot (ρ : SL3 F →* MulAut X) (hnt : ∃ g x, ρ g x ≠ x)
   rw [eq_bot_iff]
   rintro b ⟨hb, hbk⟩
   have hc := ker_le_center ρ hnt hbk
-  exact eq_one_of_pow_three (pow_three_eq_one_of_mem_center hc) (e := 1)
+  exact eq_one_of_pow_three_of_pow_two_pow627 (ML3.pow_three_eq_one_of_mem_center hc) (k := 1)
     (by simpa using hB2 b hb)
 
 theorem card_map_eq (ρ : SL3 F →* MulAut X) (hnt : ∃ g x, ρ g x ≠ x)
     {B : Subgroup (SL3 F)} (hB2 : ∀ b ∈ B, b ^ 2 = 1) : Nat.card (B.map ρ) = Nat.card B := by
-  have h := B1More.card_map_mul_card_inf_ker B ρ
+  have h := S143.card_map_mul_card_inf_ker_of_hom B ρ
   rwa [inf_ker_eq_bot ρ hnt hB2, Subgroup.card_bot, mul_one] at h
 
 omit [Finite F] in
@@ -103,12 +104,6 @@ theorem card_commN_rootGroup02_le {F' : Type} [Field F'] [Finite F'] :
   · subst hk
     simp
   · simp [Pi.single_eq_of_ne hk, hy k hk]
-
-omit [Finite X] in
-theorem dualGrp_sq (f : DualGrp X) : f ^ 2 = 1 := by
-  refine DualGrp.ext fun x => ?_
-  have h : ∀ m : Multiplicative (ZMod 2), m ^ 2 = 1 := by decide
-  exact h (f x)
 
 omit [Finite X] in
 theorem dualAnn_top : dualAnn (⊤ : Subgroup X) = ⊥ := by
@@ -311,7 +306,7 @@ theorem natCoord_of_dualOff (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL
     rwa [← range_dualRho] at h1
   obtain ⟨F', iF', fF', hFF', σs, θs, hθs⟩ :=
     exists_natCoord ρs h14 hSQ hsq hF dualGrp_sq hirrs hnts hffs
-  have : CharP F' 2 := FFC.charP_two_of_card_pow (hFF'.trans hF)
+  have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hFF'.trans hF)
   have hff : IsFFModule ρ.range := isFFModule_of_natCoord_dual hX2 ρ hθs
   exact exists_natCoord ρ h14 hSQ hsq hF hX2 hirr hnt hff
 
@@ -329,17 +324,6 @@ theorem card_mul_card_le_of_ne_top {S : Submodule F' (Fin 3 → F')} (hS : S ≠
     rwa [Module.finrank_fin_fun] at this
   rw [h1, ← pow_succ']
   exact Nat.pow_le_pow_right Nat.card_pos (by omega)
-
-omit [Finite F'] in
-theorem fixN_ne_top {E : Subgroup (SL3 F')} (hE : E ≠ ⊥) : fixN E ≠ ⊤ := by
-  intro h
-  apply hE
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_bot]
-  refine eq_one_of_mulVec_eq_self fun x => ?_
-  have hx : x ∈ fixN E := by rw [h]; trivial
-  exact hx g hg
 
 variable {V : Type} [CommGroup V] {K : Subgroup (MulAut V)} {σ : SL3 F' ≃* ↥K}
   {θ : V ≃* Multiplicative (Fin 3 → F')}
@@ -464,7 +448,7 @@ theorem le_card_commV (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     (fun g u hu => by rw [Subgroup.mem_bot] at hu ⊢; rw [hu, map_one]) bot_le
     (commV_range_ne_bot ρ hnt).symm
   have hcomm := card_commV_sec_le ρ hYinv hM₀inv hM₀Y B
-  obtain ⟨F', iF', fF', hFF', σ, θ, hθ⟩ := natCoord_of_dualOff h14 hSQ hsq hF (sec_sq hX2)
+  obtain ⟨F', iF', fF', hFF', σ, θ, hθ⟩ := natCoord_of_dualOff h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2)
     (secRho ρ hYinv hM₀inv) hirrS hntS hB hB2 hBc (hcomm.trans hcard)
   have h1 := le_card_commV_of_coord hθ (Subgroup.map_le_range _ B)
     (map_ne_bot (secRho ρ hYinv hM₀inv) hntS hB hB2)
@@ -564,7 +548,7 @@ theorem ffSplit (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     refine Subgroup.mem_sup_right ?_
     rintro _ ⟨g, rfl⟩
     exact hnt g x
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   set Y := commV ρ.range with hYdef
   have hYinv : ∀ g, ∀ x ∈ Y, ρ g x ∈ Y := fun g x hx => commV_inv ρ g hx
   obtain ⟨M₀, hM₀inv, -, hM₀Y, hirrS, hntS⟩ := exists_irr_sec ρ (R := ⊥)
@@ -583,8 +567,8 @@ theorem ffSplit (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
   have hffS := sec_ff ρ hYinv hM₀inv hM₀Y hAK (map_ne_bot ρ hnt hB hB2)
     (isElemAbelian2_map ρ hB2 hBc) hcardX hfaith
   obtain ⟨F', iF', fF', hFF', σ, θ, hθ⟩ :=
-    exists_natCoord ρS h14 hSQ hsq hF (sec_sq hX2) hirrS hntS hffS
-  have : CharP F' 2 := FFC.charP_two_of_card_pow (hFF'.trans hF)
+    exists_natCoord ρS h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) hirrS hntS hffS
+  have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hFF'.trans hF)
   have hb := card_mul_card_fixV_le hθ (Subgroup.map_le_range ρS B)
     (map_ne_bot ρS hntS hB hB2)
   rw [hFF', hρS, map_secRho] at hb
@@ -643,7 +627,7 @@ theorem ffSplit (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
   have hτc : ∀ k, τ k = 1 → k ^ 3 = 1 := by
     intro k hk
     have h1 : ρS k = 1 := by rw [← hστ k, hk, map_one]; rfl
-    exact pow_three_eq_one_of_mem_center (ker_le_center ρS hntS (MonoidHom.mem_ker.mpr h1))
+    exact ML3.pow_three_eq_one_of_mem_center (ker_le_center ρS hntS (MonoidHom.mem_ker.mpr h1))
   have hBτ : B.map τ ≠ ⊥ := by
     intro hbot
     apply hB
@@ -709,7 +693,7 @@ theorem dualOff_decomp (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
               Multiplicative.ofAdd ((τ g : Matrix (Fin 3) (Fin 3) F') *ᵥ
                 Multiplicative.toAdd (θ p)) := by
   have : Group.IsPerfect (SL3 F) := isPerfect_SL3
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   set P := commV ρ.range with hPdef
   set C := fixV ρ.range with hCdef
   have hPinv : ∀ g, ∀ x ∈ P, ρ g x ∈ P := fun g _ hx => commV_inv ρ g hx
@@ -736,7 +720,7 @@ theorem dualOff_decomp (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     left
     obtain ⟨M₀, hM₀inv, hJM₀, hM₀P, -, hntS⟩ := exists_irr_sec ρ hJ hJP hJe
     have hcS := card_commV_sec_le ρ hPinv hM₀inv hM₀P B
-    have hlow := le_card_commV h14 hSQ hsq hF (sec_sq hX2) (secRho ρ hPinv hM₀inv) hntS hB hB2
+    have hlow := le_card_commV h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) (secRho ρ hPinv hM₀inv) hntS hB hB2
       hBc (hcS.trans (hcomm.trans hqB))
     have hmul := card_commV_sec_mul_le ρ hPinv hM₀inv hM₀P B
     have hle := Subgroup.card_le_of_le (commOn_le_commV (B.map ρ) P)
@@ -795,7 +779,7 @@ theorem dualOff_decomp (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     rw [Subgroup.coe_pow, hX2, Subgroup.coe_one])
   obtain ⟨F', iF', fF', hFF', σ, θ, hθ⟩ := natCoord_of_dualOff h14 hSQ hsq hF hP2 ρP hirrP'
     hntP hB hB2 hBc (hcommP.trans (hcomm.trans hqB))
-  have : CharP F' 2 := FFC.charP_two_of_card_pow (hFF'.trans hF)
+  have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hFF'.trans hF)
   set τ : SL3 F →* SL3 F' := σ.symm.toMonoidHom.comp ρP.rangeRestrict with hτ
   have hτs : Function.Surjective τ := σ.symm.surjective.comp ρP.rangeRestrict_surjective
   have hστ : ∀ g, (σ (τ g) : MulAut ↥P) = ρP g := by
@@ -808,7 +792,7 @@ theorem dualOff_decomp (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
   have hτc : ∀ k, τ k = 1 → k ^ 3 = 1 := by
     intro k hk
     have h1 : ρP k = 1 := by rw [← hστ k, hk, map_one]; rfl
-    exact pow_three_eq_one_of_mem_center (ker_le_center ρP hntP (MonoidHom.mem_ker.mpr h1))
+    exact ML3.pow_three_eq_one_of_mem_center (ker_le_center ρP hntP (MonoidHom.mem_ker.mpr h1))
   refine ⟨hPC, ?_, F', iF', fF', hFF', τ, θ, hτs, hτe⟩
   obtain ⟨⟨t, htB⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hB
   have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
@@ -1005,7 +989,7 @@ theorem le_index_fixV (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
   have hffS := sec_ff ρ hYinv hM₀inv hM₀Y hAK (map_ne_bot ρ hnt hB hB2)
     (isElemAbelian2_map ρ hB2 hBc) hcardX hfaith
   obtain ⟨F', iF', fF', hFF', σ, θ, hθ⟩ := exists_natCoord (secRho ρ hYinv hM₀inv) h14 hSQ hsq
-    hF (sec_sq hX2) hirrS hntS hffS
+    hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) hirrS hntS hffS
   have hb := card_mul_card_fixV_le hθ (Subgroup.map_le_range _ B)
     (map_ne_bot (secRho ρ hYinv hM₀inv) hntS hB hB2)
   rw [hFF'] at hb
@@ -1020,7 +1004,7 @@ theorem ffOff_decomp (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     (hqB : Nat.card F ≤ Nat.card B)
     (hidx : Nat.card X ≤ Nat.card F * Nat.card (fixV (B.map ρ))) : IsNatDecomp ρ := by
   have : Group.IsPerfect (SL3 F) := isPerfect_SL3
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   set P := commV ρ.range with hPdef
   set C := fixV ρ.range with hCdef
   have hPinv : ∀ g, ∀ x ∈ P, ρ g x ∈ P := fun g _ hx => commV_inv ρ g hx
@@ -1069,7 +1053,7 @@ theorem ffOff_decomp (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     have hffS := sec_ff ρ hPinv hM₀inv hM₀P hAK (map_ne_bot ρ hnt hB hB2)
       (isElemAbelian2_map ρ hB2 hBc) hcardX hfaith
     obtain ⟨F', iF', fF', hFF', σ, θ, hθ⟩ := exists_natCoord (secRho ρ hPinv hM₀inv) h14 hSQ
-      hsq hF (sec_sq hX2) hirrS hntS hffS
+      hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) hirrS hntS hffS
     have hb := card_mul_card_fixV_le hθ (Subgroup.map_le_range _ B)
       (map_ne_bot (secRho ρ hPinv hM₀inv) hntS hB hB2)
     rw [hFF', map_secRho] at hb

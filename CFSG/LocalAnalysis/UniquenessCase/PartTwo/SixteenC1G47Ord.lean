@@ -22,7 +22,7 @@ theorem r16_47_ord_gap_holds
     R16_47_ord_gap D := by
   intro V₀ V L hV hS hc hL hU4 x hx hch hSyl h46 hcard h hh hstar w hwV hw hnc
   have hP := hS.setting.hyp151.hyp125.pairFacts
-  have hVc : InCalV D.M V := hyp123_inCalV hS.setting.hyp151.hyp125.1
+  have hVc : InCalV D.M V := inCalV_of_hyp123 hS.setting.hyp151.hyp125.1
   have hzV : x.val ∈ V := x.val_mem
   have hN : normalizer (V : Set G) = D.M := hS.setting.hyp151.hyp125.normalizer_eq
   have hN₀ : D.M ≤ normalizer (V₀ : Set G) := hP.le_normalizer₀

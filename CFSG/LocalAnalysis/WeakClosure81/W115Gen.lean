@@ -35,19 +35,6 @@ private theorem w115_rkIdx_finset_inf_le {ι : Type*} {W : Type*} [CommGroup W] 
       rw [Finset.inf_insert, Finset.sum_insert ha]
       exact le_trans (rkIdx_inf_le hW (A a) (s.inf A)) (add_le_add le_rfl ih)
 
-theorem w115_fixV_eq_bot_of_isIrrOn {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
-    (hirr : IsIrrOn L ⊤ ⊥) (hL : L ≠ ⊥) : fixV L = ⊥ := by
-  rcases hirr.2.2.2 (fixV L) (fun g hg u hu => by rw [hu g hg]; exact hu) bot_le le_top with h | h
-  · exact h
-  · exfalso
-    apply hL
-    rw [eq_bot_iff]
-    intro g hg
-    rw [Subgroup.mem_bot]
-    ext w
-    have : w ∈ fixV L := by rw [h]; trivial
-    exact this g hg
-
 theorem w115_rk_le_four_mul {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {L : Subgroup (MulAut W)} (hL : fixV L = ⊥) {s : MulAut W} (c : Fin 4 → MulAut W)
     (hc : ∀ i, ∃ g : MulAut W, c i = g * s * g⁻¹)
@@ -152,7 +139,7 @@ theorem w115_even_rkIdx_fixV_of_commute {W : Type} [CommGroup W] [Finite W]
       simpa using hh
     rcases Nat.even_or_odd (rk W) with h' | h'
     · exact h'
-    · rw [CFSG.two_pow_mod_three_of_odd h'] at h
+    · rw [GLTheoremA.T123C.two_pow_mod_three h'] at h
       norm_num at h
   have hevenK : Even (rk K) := by
     have h : 2 ^ rk K % 3 = 1 := by
@@ -162,7 +149,7 @@ theorem w115_even_rkIdx_fixV_of_commute {W : Type} [CommGroup W] [Finite W]
       simpa using hh
     rcases Nat.even_or_odd (rk K) with h' | h'
     · exact h'
-    · rw [CFSG.two_pow_mod_three_of_odd h'] at h
+    · rw [GLTheoremA.T123C.two_pow_mod_three h'] at h
       norm_num at h
   have hsub : rkIdx K = rk W - rk K := by
     have h := rk_add_rkIdx K
@@ -227,7 +214,7 @@ theorem w116_card_cover {X : Type} [Group X] [Finite X]
   obtain ⟨e⟩ := hSp
   have hcard : Nat.card (X ⧸ Subgroup.center X) = 443520 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.RankThree.PartTwo.Sec4.Census.card_m22_eq
+    exact CFSG.Sporadic.Mathieu.card_M22
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), hcard, hZ,
     Nat.mul_comm]
 

@@ -4,6 +4,7 @@ public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -52,34 +53,6 @@ theorem exists_eq_of_isComponent_of_le_iSup {Q : Type} [Group Q] [Finite Q] {S :
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
   exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hcomm a b])
-
-theorem isQuasisimple_of_open {X : Type} [Group X] (h : CFSG.Open.IsQuasisimple X) :
-    CFSG.IsQuasisimple X := by
-  obtain ⟨hc, hs⟩ := h
-  have hperf : Group.IsPerfect X := Group.isPerfect_def.mpr hc
-  refine ⟨hperf, hs, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hperfQ : Group.IsPerfect (X ⧸ Subgroup.center X) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center X))
-      (QuotientGroup.mk'_surjective _)
-  have hbot : commutator (X ⧸ Subgroup.center X) = ⊥ := by
-    rw [eq_bot_iff, _root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact hab x y
-  have htop : commutator (X ⧸ Subgroup.center X) = ⊤ := Group.isPerfect_def.mp hperfQ
-  have hnt : Nontrivial (X ⧸ Subgroup.center X) := hs.toNontrivial
-  obtain ⟨x, y, hxy⟩ := hnt
-  apply hxy
-  have hx : x ∈ commutator (X ⧸ Subgroup.center X) := htop ▸ Subgroup.mem_top x
-  have hy : y ∈ commutator (X ⧸ Subgroup.center X) := htop ▸ Subgroup.mem_top y
-  rw [hbot, Subgroup.mem_bot] at hx hy
-  rw [hx, hy]
-
-theorem isSubnormal_subgroupOf_of_open {X : Type} [Group X] {A B : Subgroup X}
-    (h : CFSG.Open.IsSubnormal A B) : (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
 
 variable {G : Type} [Group G] [Finite G]
 

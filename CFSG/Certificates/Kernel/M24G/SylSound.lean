@@ -6,6 +6,9 @@ import CFSG.Certificates.Kernel.M24G.ReplayFacts
 import CFSG.Certificates.Kernel.M24G.FixOctSound
 import CFSG.Certificates.Kernel.M24G.StepsSound
 import CFSG.Certificates.Kernel.M24G.ToddSound
+import CFSG.Init.Data.List.BasicAux
+import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -46,7 +49,7 @@ theorem syl_tripleSteps_eq : Native.s0Tabs.map Native.imgTriple = sylTripleSteps
   unfold sylTripleSteps
   refine List.map_congr_left fun g _ => ?_
   funext x
-  simp only [Native.imgTriple, sylTripleF, arr_getElem!]
+  simp only [Native.imgTriple, sylTripleF, get!_nat]
 
 theorem syl_ospSteps_eq : Native.lTabs.map Native.imgOSP = sylOSPSteps := by
   unfold sylOSPSteps
@@ -135,7 +138,7 @@ theorem sylSeen_spec : ∀ (cs : List Nat) (M : Nat), sylSeen cs M = true →
 
 theorem syl_sext_get {SL : List (List Nat)} (hS : Native.sextList () = SL.toArray) {q : Nat}
     (hq : q < SL.length) : (Native.sextList ())[q]! = SL[q] := by
-  rw [hS, toArray_getElem!_eq_getD, duad_getD_lt _ _ hq]
+  rw [hS, toArray_get!, getD_lt _ _ hq]
 
 theorem syl_cls_of {SL : List (List Nat)} (hS : Native.sextList () = SL.toArray)
     (h : sylClsF SL = true) : (Native.sextList ()).size = 1771 ∧
@@ -164,7 +167,7 @@ theorem syl_TS_get {TS : List (List Nat)} (hTS : Native.trioSexts () = TS.toArra
     (hp : p < 3795) : TS.getD p [] = (List.range Native.nSext).filter fun q =>
       Native.trioIn (Native.trioList ())[p]! (Native.sextList ())[q]! := by
   have e := congrArg (fun A : Array (List Nat) => A[p]!) hTS
-  simp only [toArray_getElem!_eq_getD] at e
+  simp only [toArray_get!] at e
   have e' : TS.getD p [] = (Native.trioSexts ())[p]! := e.symm
   rw [e']
   unfold Native.trioSexts
@@ -211,24 +214,20 @@ theorem syl_v0_of {SL TS : List (List Nat)} (hS : Native.sextList () = SL.toArra
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨?_, h2, h3⟩
   rw [sortL_eq_sortN, syl_through_eq hTS hT0, hS]
-  simp only [toArray_getElem!_eq_getD]
+  simp only [toArray_get!]
   exact h1
-
-theorem syl_eq_of_xor {x y : Nat} (h : x ^^^ y = 0) : x = y := by
-  have := congrArg (· ^^^ y) h
-  simpa [Nat.xor_assoc] using this
 
 theorem syl_xor_ne {x y : Nat} (h : x ^^^ y ≠ 0) : x ≠ y := fun e => h (by rw [e, Nat.xor_self])
 
 theorem syl_sp8_nodup {v w : Nat} (h1 : v ≠ 0) (h2 : v ≠ 31) (h3 : w ≠ 0) (h4 : w ≠ 31)
     (h5 : w ≠ v) (h6 : w ≠ 31 ^^^ v) : (Native.sp8 v w).Nodup := by
   have a0 : (31 : Nat) ≠ 0 := by decide
-  have a2 : 31 ^^^ v ≠ 0 := fun e => h2 (syl_eq_of_xor e).symm
-  have a4 : 31 ^^^ w ≠ 0 := fun e => h4 (syl_eq_of_xor e).symm
-  have a5 : v ^^^ w ≠ 0 := fun e => h5 (syl_eq_of_xor e).symm
+  have a2 : 31 ^^^ v ≠ 0 := fun e => h2 (Nat.eq_of_xor_eq_zero e).symm
+  have a4 : 31 ^^^ w ≠ 0 := fun e => h4 (Nat.eq_of_xor_eq_zero e).symm
+  have a5 : v ^^^ w ≠ 0 := fun e => h5 (Nat.eq_of_xor_eq_zero e).symm
   have a6 : 31 ^^^ (v ^^^ w) ≠ 0 := by
     rw [← Nat.xor_assoc]
-    exact fun e => h6 (syl_eq_of_xor e).symm
+    exact fun e => h6 (Nat.eq_of_xor_eq_zero e).symm
   have lc : ∀ a b c : Nat, a ^^^ (b ^^^ c) = b ^^^ (a ^^^ c) := fun a b c => by
     rw [← Nat.xor_assoc, Nat.xor_comm a b, Nat.xor_assoc]
   have cc : ∀ a b : Nat, a ^^^ (a ^^^ b) = b := fun a b => by

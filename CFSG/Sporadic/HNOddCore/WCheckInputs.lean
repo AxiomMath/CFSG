@@ -1,8 +1,8 @@
 
 module
+public import CFSG.Sporadic.HNOddCore.PCheckInputs
+public meta import CFSG.Sporadic.HNOddCore.PCheckInputs
 
-public import CFSG.Sporadic.HNOddCore.PCheckBase
-public meta import CFSG.Sporadic.HNOddCore.PCheckBase
 
 public section
 

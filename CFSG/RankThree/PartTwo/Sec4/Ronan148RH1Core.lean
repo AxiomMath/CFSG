@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,18 +15,14 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 @[expose] def IsA5Type (X : Type) [Group X] : Prop :=
   Nonempty (X ≃* alternatingGroup (Fin 5))
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
 theorem IsA5Type.card {X : Type} [Group X] (h : IsA5Type X) : Nat.card X = 60 := by
   obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
 
 theorem IsA5Type.nontrivial {X : Type} [Group X] (h : IsA5Type X) : Nontrivial X := by
   obtain ⟨e⟩ := h
   have : Nontrivial (alternatingGroup (Fin 5)) := by
-    rw [← Finite.one_lt_card_iff_nontrivial, card_alternatingGroup_five]
+    rw [← Finite.one_lt_card_iff_nontrivial, card_alternatingGroup_fin_five]
     norm_num
   exact e.toEquiv.nontrivial
 
@@ -142,7 +140,7 @@ theorem Good427.of_mulEquiv_centralizer (e : S ≃* G') {s : S}
     (h : Good427 (Subgroup.centralizer ({e s} : Set G'))) :
     Good427 (Subgroup.centralizer ({s} : Set S)) := by
   refine Good427.of_map e.toMonoidHom e.injective ?_
-  have hm := RonanK429H.map_centralizer_singleton e.toMonoidHom e.injective s
+  have hm := k329o3f_centralizer_map e.toMonoidHom e.injective s
   rw [MonoidHom.range_eq_top_of_surjective _ e.surjective, inf_top_eq] at hm
   rw [hm]
   exact h
@@ -192,7 +190,7 @@ theorem noCfgS427_of_subgroupModel [Finite S] {P : Subgroup G'} (e : S ≃* P)
     · intro hy
       exact ⟨e.symm ⟨y, hy⟩, by simp [f]⟩
   refine Good427.of_map f hf ?_
-  rw [RonanK429H.map_centralizer_singleton f hf s, hr]
+  rw [k329o3f_centralizer_map f hf s, hr]
   exact h (f s) (e s).2 (by rw [orderOf_injective f hf s]; exact hs)
 
 theorem noCfgS427_of_model [Finite S] (e : S ≃* G') (hZ : Subgroup.center S = ⊥)
@@ -212,14 +210,14 @@ theorem good427_of_card_dvd {C : Subgroup S} {M : ℕ} (hC : Nat.card C ∣ M) (
     Good427 C := by
   intro K hKC _ _ hT
   apply h60
-  obtain ⟨a, ha⟩ := exists_card_eq_mul_two_pow K
+  obtain ⟨a, ha⟩ := Quasithin.card_eq_quot_mul_two_pow K
   have h1 : Nat.card (K ⧸ CFSG.pCore 2 K) ∣ Nat.card K := ha ▸ Dvd.intro _ rfl
   rw [hT.card] at h1
   exact h1.trans ((Subgroup.card_dvd_of_le hKC).trans hC)
 
 theorem exists_card_eq_sixty_mul {K : Subgroup S} (hT : IsA5Type (K ⧸ CFSG.pCore 2 K)) :
     ∃ a : ℕ, Nat.card K = 60 * 2 ^ a := by
-  obtain ⟨a, ha⟩ := exists_card_eq_mul_two_pow K
+  obtain ⟨a, ha⟩ := Quasithin.card_eq_quot_mul_two_pow K
   exact ⟨a, by rw [ha, hT.card]⟩
 
 theorem good427_of_isQuasisimple {C : Subgroup S} (hC : IsQuasisimple C)
@@ -228,13 +226,13 @@ theorem good427_of_isQuasisimple {C : Subgroup S} (hC : IsQuasisimple C)
   have : Group.IsPerfect K := hKq.1
   have := hT.nontrivial
   have : Nontrivial K := (QuotientGroup.mk'_surjective (CFSG.pCore 2 K)).nontrivial
-  rcases Res429.eq_top_or_le_center_of_isSubnormal hC hKs with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hC hKs with htop | hcen
   · have hKeq : K = C := le_antisymm hKC (Subgroup.subgroupOf_eq_top.mp htop)
     subst hKeq
     have hO : CFSG.pCore 2 K = ⊥ := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      have hle := pCore_two_le_center' hC
+      have hle := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hC
       have h2 : IsPGroup 2 (CFSG.pCore 2 K) := CFSG.pCore_isPGroup
       rw [eq_bot_iff]
       intro x hx
@@ -282,7 +280,7 @@ theorem isComponent_subgroupOf_of_isA5Type {C K : Subgroup S} (hKC : K ≤ C)
     have := hT.nontrivial
     have : Nontrivial K := eQ.symm.toEquiv.nontrivial
     exact eK.toEquiv.nontrivial
-  exact isQuasisimple_of_isSimpleGroup'
+  exact Quasithin.H13.isQuasisimple_of_isSimpleGroup_of_isPerfect
 
 theorem not_isPGroup_three_of_isA5Type {K : Subgroup S} [Group.IsPerfect K]
     (hT : IsA5Type (K ⧸ CFSG.pCore 2 K)) (h : IsPGroup 3 K) : False := by
@@ -299,7 +297,7 @@ theorem good427_of_selfCentralizing' {C R : Subgroup S} (hRC : R ≤ C)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set R' : Subgroup C := R.subgroupOf C
-  have hR'n : R'.Normal := normal_subgroupOf_of_forall_conj' hRn
+  have hR'n : R'.Normal := normal_of_conj hRn
   have hO : CFSG.pCore 2 C = ⊥ := by
     set O := CFSG.pCore 2 C
     have hO2 : IsPGroup 2 O := CFSG.pCore_isPGroup

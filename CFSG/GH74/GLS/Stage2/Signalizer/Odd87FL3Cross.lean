@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.GH74.KGroups.L3EpsOrder
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CrossL3
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -21,22 +24,10 @@ theorem card_projectiveSL_three {F : Type} [Field F] [Finite F] :
   unfold psl3Order
   rw [← hSL, hPS, hZ, Nat.mul_div_cancel _ (Nat.gcd_pos_of_pos_left _ (by norm_num))]
 
-theorem card_sl_two_of_card_three {F : Type} [Field F] [Finite F] (h : Nat.card F = 3) :
-    Nat.card SL(2, F) = 24 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hq : Fintype.card F = 3 := by rw [← Nat.card_eq_fintype_card]; exact h
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, hq]
-  norm_num
-
 theorem card_projectiveSL_three_of_card_three {F : Type} [Field F] [Finite F] (h : Nat.card F = 3) :
     Nat.card (projectiveSL 3 F) = 5616 := by
   rw [card_projectiveSL_three, h]
   norm_num [psl3Order]
-
-theorem isSimpleGroup_projectiveSL_three (F : Type) [Field F] : IsSimpleGroup (projectiveSL 3 F) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3) (by omega) (Or.inl le_rfl)).2.1
-  exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F).symm.isSimpleGroup
 
 theorem prime_eq_thirteen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : ¬ p ∣ 3) (h : p ∣ 5616) : p = 13 := by
   have h5616 : (5616 : ℕ) = 2 * 2 * 2 * 2 * 3 * 3 * 3 * 13 := by norm_num
@@ -47,14 +38,6 @@ theorem prime_eq_thirteen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : ¬ p �
     | exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h) hp2
     | exact absurd h hp3
     | exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h
-
-theorem factorization_5616_thirteen : Nat.factorization 5616 13 = 1 := by
-  have h : (5616 : ℕ) = 13 * 432 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-  have h13 : Nat.factorization 13 13 = 1 := by
-    simp [Nat.Prime.factorization_self (by norm_num : Nat.Prime 13)]
-  have h432 : Nat.factorization 432 13 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h13, h432]
 
 theorem fl3_cross_three {A : Type} [Group A] [Finite A] {K : Subgroup A} {F : Type} [Field F] [Finite F]
     (hF3 : Nat.card F = 3) (e : ↥K ≃* projectiveSL 3 F) {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
@@ -128,7 +111,7 @@ theorem fl3_cross_three {A : Type} [Group A] [Finite A] {K : Subgroup A} {F : Ty
       first | rfl | omega
   have htop : normalizer ((P : Subgroup K) : Set K) = ⊤ := Subgroup.index_eq_one.1 hone
   have hnorm : (P : Subgroup K).Normal := Subgroup.normalizer_eq_top_iff.1 htop
-  have := isSimpleGroup_projectiveSL_three F
+  have := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F
   have : IsSimpleGroup K := e.isSimpleGroup
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (P : Subgroup K) with h | h
   · rw [h, Subgroup.card_bot] at hPc

@@ -88,7 +88,7 @@ theorem classify_odd
         have hσ0j : ((a * φ3 s * a⁻¹ : ↥AutPerm) : Equiv.Perm (Fin 24)) j =
             σh (((φ3 s : ↥AutPerm) : Equiv.Perm (Fin 24)) (σh⁻¹ j)) := rfl
         rw [hσ0j, hσh, hs, hcA _ (σh⁻¹ j).2, ← hσh (σh⁻¹ j), hj]
-      exact CFSG.Quasithin.H.ModChk.perm_eq_of_hasArr h0 CFSG.Quasithin.H153.hasArr_tP
+      exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h0 CFSG.Quasithin.H153.hasArr_tP
     refine ⟨a * c, ?_⟩
     have hgroup : (a * c) * y * (a * c)⁻¹ = a * (c * y * c⁻¹) * a⁻¹ := by group
     rw [hgroup, hcφ, haφ]

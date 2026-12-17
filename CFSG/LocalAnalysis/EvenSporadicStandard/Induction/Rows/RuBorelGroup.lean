@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzInvCent
 public import Certificates.Certificate27121
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -73,7 +75,7 @@ theorem borel_normalizes {w : String} (hw : w ∈ borelGens) :
 theorem kG_mem_normalizer {w : String} (hw : w ∈ borelGens) :
     kG w ∈ Subgroup.normalizer (R0 : Set (Equiv.Perm (Fin 4060))) := by
   have : Finite R0 := Nat.finite_of_card_ne_zero (by rw [card_R0]; norm_num)
-  exact mem_normalizer_of_conj_mem (borel_normalizes hw)
+  exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (borel_normalizes hw)
 
 @[expose] def N' : Subgroup (Equiv.Perm (Fin 4060)) :=
   closure {g | ∃ w ∈ borelGens, g = kG w}

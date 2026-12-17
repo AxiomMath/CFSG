@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4GO3Def
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAOrth
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -17,8 +19,8 @@ theorem ka_orthData_nonsplit_three {K : Type} [Field K] [Finite K] (h3 : Nat.car
     (hns : ¬ ∃ S : Submodule K (Fin 4 → K), Module.finrank K ↥S = 2 ∧
       ∀ x ∈ S, matrixQuadraticForm R x = 0) :
     OrthComponentData 4 K R := by
-  have hK : ringChar K ≠ 2 := ka_ringChar_ne_two_of_card_three h3
-  have hodd := odd_card_of_ringChar_ne_two K hK
+  have hK : ringChar K ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three h3
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   set Q := matrixQuadraticForm R with hQ
   have hQnd := polarBilin_matrixQuadraticForm_nondegenerate hK R hR
@@ -29,7 +31,7 @@ theorem ka_orthData_nonsplit_three {K : Type} [Field K] [Finite K] (h3 : Nat.car
     have hq := CatalogueBOrthogonal.derived_quasisimple Q h2 hQnd hT3.ge hTQ
     have hq' := isQuasisimple_trans e hq
     rw [trans_commutator] at hq'
-    refine ⟨commutator_eq_self_of_isQuasisimple hq', 1,
+    refine ⟨HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq', 1,
       fun _ => ⁅CatalogueBGraphForm.isometryGroup 4 K R, CatalogueBGraphForm.isometryGroup 4 K R⁆,
       by simp, fun _ => ⟨hq', le_rfl, ?_⟩⟩
     intro x hx l hl
@@ -94,7 +96,7 @@ theorem kaL4GOrthThreeNS_thm :
       (A : Matrix (Fin 4) (Fin 4) F)ᵀ = A → ¬ KAL4Split A →
       KAAll (conjAut 4 F A * dualAut 4 F) := by
   intro F _ _ h3 A hA hns
-  have hK : ringChar F ≠ 2 := ka_ringChar_ne_two_of_card_three h3
+  have hK : ringChar F ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three h3
   refine ka_all_of_orth (by norm_num) hK A hA ?_
   rintro w hw ⟨P, hP⟩
   have hsym : ((diagGL hw.1 : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)ᵀ = diagGL hw.1 := by

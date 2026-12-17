@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public noncomputable section
 
@@ -18,14 +19,6 @@ theorem conjActOn_apply (V : Subgroup T) [V.Normal] (A : Subgroup T) (a : A) (v 
     ((conjActOn V A a v : V) : T) = a * v * (a : T)⁻¹ :=
   rfl
 
-theorem isElementaryAbelian_of_le {p : ℕ} {X A : Subgroup T} (hXA : X ≤ A)
-    (hA : CFSG.IsElementaryAbelian p A) : CFSG.IsElementaryAbelian p X :=
-  CFSG.IsElementaryAbelian.of_le hA hXA
-
-theorem commute_of_isElementaryAbelian {p : ℕ} {A : Subgroup T}
-    (hA : CFSG.IsElementaryAbelian p A) {x y : T} (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x :=
-  congrArg Subtype.val (hA.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 variable [Finite T]
 
 theorem card_mul_card_centralizer_le {p : ℕ} {V A X : Subgroup T}
@@ -35,8 +28,8 @@ theorem card_mul_card_centralizer_le {p : ℕ} {V A X : Subgroup T}
     Nat.card X * Nat.card (V ⊓ centralizer (X : Set T) : Subgroup T) ≤
       Nat.card A * Nat.card (A ⊓ V : Subgroup T) := by
   set Y := V ⊓ centralizer (X : Set T) with hY
-  have hXe : CFSG.IsElementaryAbelian p X := isElementaryAbelian_of_le hXA hA
-  have hYe : CFSG.IsElementaryAbelian p Y := isElementaryAbelian_of_le inf_le_left hV
+  have hXe : CFSG.IsElementaryAbelian p X := BlueprintB2.isElementaryAbelian_of_le hXA hA
+  have hYe : CFSG.IsElementaryAbelian p Y := BlueprintB2.isElementaryAbelian_of_le inf_le_left hV
   have hYX : Y ≤ centralizer (X : Set T) := inf_le_right
   have hEe : CFSG.IsElementaryAbelian p (X ⊔ Y : Subgroup T) :=
     CFSG.IsElementaryAbelian.sup_of_le_centralizer hYX
@@ -54,7 +47,7 @@ theorem inf_centralizer_eq_inf {p : ℕ} {V A : Subgroup T} (hV : CFSG.IsElement
     (hmax : ∀ E : Subgroup T, CFSG.IsElementaryAbelian p E → Nat.card E ≤ Nat.card A) :
     V ⊓ centralizer (A : Set T) = A ⊓ V := by
   have hYe : CFSG.IsElementaryAbelian p (V ⊓ centralizer (A : Set T) : Subgroup T) :=
-    isElementaryAbelian_of_le inf_le_left hV
+    BlueprintB2.isElementaryAbelian_of_le inf_le_left hV
   have hEe : CFSG.IsElementaryAbelian p (A ⊔ V ⊓ centralizer (A : Set T) : Subgroup T) :=
     CFSG.IsElementaryAbelian.sup_of_le_centralizer inf_le_right
   have hEA : A ⊔ V ⊓ centralizer (A : Set T) = A :=

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W19EightAux
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightTrans
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightTwo
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -91,7 +92,7 @@ theorem exists_card_commEB (c : MinCex193 D V₀ V p X) (h162 : W3Thm162Gt2 G)
       exact F.inv_mem hmem
     have hc1V : ⁅(a₁ : G), e⁆ ∈ conjSubgroup V₀ g :=
       hs1 B hB (Subgroup.commutator_mem_commutator ha₁A heB)
-    refine ⟨e, he, hιe, hc1V, ?_, commutator_mem_of_le_normalizer h.normalizer_E a₁.2 he⟩
+    refine ⟨e, he, hιe, hc1V, ?_, comm_left_mem h.normalizer_E a₁.2 he⟩
     intro hc1
     apply hmv
     have h1 := M.ρ_sub_ι h.normalizer_E a₁ he

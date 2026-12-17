@@ -91,7 +91,7 @@ theorem exists_sylow_of_wT {T W : Subgroup G} (hTsyl : IsSylowTwoIn T (normalize
     exact mem_subgroupOf.mp this
   have hnil : Group.IsNilpotent Q := Q.isPGroup.isNilpotent
   obtain ⟨y, hyN, hyT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hconj : ∀ z ∈ T, (y : G) * z * (y : G)⁻¹ ∈ T := by
     intro z hz
     have hzQ : z ∈ Q := hTQ hz

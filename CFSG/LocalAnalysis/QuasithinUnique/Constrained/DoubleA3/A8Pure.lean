@@ -2,18 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A8Data
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4Block
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.QuasithinUnique.DoubleA3
 
 open Equiv Equiv.Perm Subgroup CFSG.QuasithinUnique
-
-theorem factorization_two_360 : (360 : ℕ).factorization 2 = 3 := by
-  have h : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 45)]
 
 theorem card_fixerAlt_zero_one_le : Nat.card (fixerAlt {0, 1}) ≤ 360 := by
   have h := card_fixerAlt_le {0, 1} (by decide)
@@ -213,7 +208,7 @@ theorem tabA8_pure {K L₁ L₂ U₁ U₂ D : Subgroup (Perm (Fin 8))}
   have hKeq : K = fixerAlt {0, 1} :=
     Subgroup.eq_of_le_of_card_ge hKle (by rw [hKcard]; exact card_fixerAlt_zero_one_le)
   have htwo : twoPart K = 8 := by
-    rw [twoPart, hKcard, factorization_two_360]
+    rw [twoPart, hKcard, factorization_360]
     norm_num
   have hSylD : IsSylowTwoOf D K :=
     isSylowTwoOf_of_card_eq hD (IsPGroup.of_card (n := 3) (by rw [hD8]; norm_num))

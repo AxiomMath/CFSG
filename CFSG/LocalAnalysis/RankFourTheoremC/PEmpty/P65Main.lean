@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65Coprime
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L63
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S628Inputs
+import CFSG.Shared.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs_2
 
 public section
 
@@ -20,15 +21,7 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (SmallRankPlane SmallRankSylowTwo Smal
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G}
 
-theorem p65_plane65 (hS : Situation G p P M) (hx : Point P M x) (hz : Central P z) :
-    Plane65 p P M x z := by
-  have hprime := hS.prime
-  refine ⟨hprime, hS.p_ge,
-    CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.toGlobal.d1Global.kProper M
-      hx.ne_top, plane_of_central hS hx hz, hS.sylow_le, hz.centralizes, hS.four_le_pRank,
-    hx.pRank_centralizer_le hS, hx.sylow, fun N _ hN => eq_top_of_isPGroup_quotient hS N hN⟩
-
-private theorem p65_exists_isMax {B F : Subgroup G} {f : ℕ} (hF : IsFInvariantIn f B M F) :
+public theorem p65_exists_isMax {B F : Subgroup G} {f : ℕ} (hF : IsFInvariantIn f B M F) :
     ∃ Fs : Subgroup G, F ≤ Fs ∧ IsMaxFInvariantIn f B M Fs := by
   classical
   obtain ⟨Fs, ⟨hFs, hFFs⟩, hmax⟩ := Set.exists_max_image

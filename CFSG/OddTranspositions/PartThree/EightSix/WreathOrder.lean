@@ -9,10 +9,8 @@ import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-import CFSG.Permutation.BurnsideSchur
 import CFSG.Timmesfeld.Bridge.Asc72Lift
 import CFSG.Timmesfeld.Moufang.Three
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Special.TwoCore
 
 public section

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2FSpComm
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public noncomputable section
 
@@ -71,7 +72,7 @@ theorem hasWit_sp_dbl [NeZero r] [CharP K 2] {v : MulAut (StatedProj (StatedSp r
   have h3 : h ^ 3 = 1 := by
     apply spMat_injective
     rw [pow_three', spMat_mul, spMat_mul, hH, spMat_one, ← pow_three',
-      pow_three_of_rel (mat_add_self h2) haa hbb haba hbab]
+      cube_eq_one (mat_add_self h2) haa hbb haba hbab]
   have hinv : h⁻¹ = tb * ta := by
     rw [hh, _root_.mul_inv_rev, inv_eq_of_mul_eq_one_right (spOf_mul_self h2 haa _),
       inv_eq_of_mul_eq_one_right (spOf_mul_self h2 hbb _)]

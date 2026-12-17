@@ -10,16 +10,6 @@ open CFSG.KC.Th CFSG.KC.Th.BigS
 
 variable {RB : ℕ → ℕ} {c rm ONE : ℕ}
 
-private theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-private theorem regBelow_spec {a r : ℕ} (h : regBelow a r = true) : 0 < a ∧ a < r := by
-  obtain ⟨h1, h2⟩ := andB_eq_true h
-  exact ⟨by simpa using h1, by simpa using h2⟩
-
 private noncomputable def innerLoop (f : ℕ → ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ :=
   Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ S => S)
     (fun _ ih J S => CFSG.KC.Loop.strictN (f S (bitsN J 0 28)) (ih (J >>> 28)))
@@ -40,7 +30,7 @@ private theorem innerLoop_succ (f : ℕ → ℕ → ℕ) (n J S : ℕ) :
     innerLoop f (n + 1) J S = innerLoop f n (J >>> 28) (f S (bitsN J 0 28)) := by
   have e : innerLoop f (n + 1) J S =
       CFSG.KC.Loop.strictN (f S (bitsN J 0 28)) (innerLoop f n (J >>> 28)) := rfl
-  rw [e, strictN_eq]
+  rw [e, KS.Ord.strictN_eqO]
 
 private theorem innerLoop_eq (f : ℕ → ℕ → ℕ) :
     ∀ n J S, innerLoop f n J S = (instrs n J).foldl f S
@@ -51,7 +41,7 @@ private theorem chunkLoop_cons (f : ℕ → ℕ → ℕ) (C : ℕ) (Cs : List �
     chunkLoop f (C :: Cs) S = chunkLoop f Cs (innerLoop f (C &&& 255) (C >>> 8) S) := by
   have e : chunkLoop f (C :: Cs) S =
       CFSG.KC.Loop.strictN (innerLoop f (C &&& 255) (C >>> 8) S) (chunkLoop f Cs) := rfl
-  rw [e, strictN_eq]
+  rw [e, KS.Ord.strictN_eqO]
 
 private theorem chunkLoop_eq (f : ℕ → ℕ → ℕ) :
     ∀ Cs S, chunkLoop f Cs S = (prog Cs).foldl f S
@@ -79,7 +69,7 @@ private theorem slpStep_pos {S ins : ℕ} (h : 0 < slpStep RB c rm ONE S ins) :
   cases hb : andB (Nat.blt 0 S) (insOK RB c rm ONE S ins)
   · rw [hb] at h
     exact absurd h (Nat.lt_irrefl 0)
-  · obtain ⟨h1, h2⟩ := andB_eq_true hb
+  · obtain ⟨h1, h2⟩ := andB_split hb
     exact ⟨rfl, by simpa using h1, h2⟩
 
 private noncomputable def insF (RB : ℕ → ℕ) (c rm ONE r k a b e : ℕ) : Bool :=
@@ -108,15 +98,15 @@ private theorem insF_cases {r k a b e : ℕ} (h : insF RB c rm ONE r k a b e = t
       · rw [h2] at h
         exact absurd h Bool.false_ne_true
       · rw [h2] at h
-        obtain ⟨ha, hm⟩ := andB_eq_true h
+        obtain ⟨ha, hm⟩ := andB_split h
         exact Or.inr (Or.inr ⟨regBelow_spec ha, Nat.eq_of_beq_eq_true hm⟩)
     · rw [h1] at h
-      obtain ⟨ha, h'⟩ := andB_eq_true h
-      obtain ⟨he, hp⟩ := andB_eq_true h'
+      obtain ⟨ha, h'⟩ := andB_split h
+      obtain ⟨he, hp⟩ := andB_split h'
       exact Or.inr (Or.inl ⟨regBelow_spec ha, by simpa using he, Nat.eq_of_beq_eq_true hp⟩)
   · rw [h0] at h
-    obtain ⟨ha, h'⟩ := andB_eq_true h
-    obtain ⟨hb, hm⟩ := andB_eq_true h'
+    obtain ⟨ha, h'⟩ := andB_split h
+    obtain ⟨hb, hm⟩ := andB_split h'
     exact Or.inl ⟨Nat.eq_of_beq_eq_true h0, regBelow_spec ha, regBelow_spec hb,
       Nat.eq_of_beq_eq_true hm⟩
 
@@ -229,10 +219,10 @@ private theorem marked_markF {m r k a b j : ℕ} (h : marked (markF m r k a b) j
       · rw [h0] at hc
         exact hc
       · rw [h0] at hc
-        exact (andB_eq_true hc).1
+        exact (andB_split hc).1
     · have h0 : Nat.beq k 0 = true := by simp [hk]
       rw [h0] at hc
-      exact (andB_eq_true hc).2
+      exact (andB_split hc).2
 
 private theorem markStep_eq {S : ℕ} (m : ℕ) (hS : S + 1 < 2048) (ins : ℕ) :
     markStep (S + 2048 * m) ins =

@@ -107,12 +107,12 @@ theorem geometry7 (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) {Q : QuadraticForm K
       rfl
     have hgU : ∀ u ∈ U, g u ∈ U := by
       rintro _ ⟨y, rfl⟩
-      have := congrArg (fun m : Module.End K V => m y) (commute_av_of F₀ _ hY)
+      have := congrArg (fun m : Module.End K V => m y) (KC3.commute_av F₀ _ hY)
       simp only [mul_apply_eq_comp] at this
       exact ⟨_, this.symm⟩
     have hgU' : ∀ u ∈ U, g⁻¹ u ∈ U := by
       rintro _ ⟨y, rfl⟩
-      have := congrArg (fun m : Module.End K V => m y) (commute_av_of F₀ _ hY')
+      have := congrArg (fun m : Module.End K V => m y) (KC3.commute_av F₀ _ hY')
       simp only [mul_apply_eq_comp] at this
       exact ⟨_, this.symm⟩
     exact hHvnorm g hg hgU hgU' h hh

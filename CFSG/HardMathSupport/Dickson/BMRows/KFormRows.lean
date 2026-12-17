@@ -32,6 +32,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRu3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporSuz
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporTh
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporTh7
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -53,7 +54,7 @@ open CFSG.LocalAnalysis.GLTheoremA.I1416QRows
 theorem qrow_of_ne_BM {s : TauCeti.SporadicName} (hsB : s ≠ .B) (hsM : s ≠ .M) (p : ℕ) :
     I1416QRows.I1416QRow s p := by
   have hOut : SporadicOuterLeTwo := sporadicOuterLeTwo_holds
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOrd : SporadicOrdersTable := sporadicOrdersTable_holds
   have hb : LieOrderBridge := lieOrderBridge_holds
   cases s
@@ -117,7 +118,7 @@ open CFSG.LocalAnalysis.GLTheoremA.I1416Rows
 theorem row_of_ne_BM {s : TauCeti.SporadicName} (hsB : s ≠ .B) (hsM : s ≠ .M) (p : ℕ) :
     I1416Rows.I1416SporRow s p := by
   have hOut : SporadicOuterLeTwo := sporadicOuterLeTwo_holds
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOrd : SporadicOrdersTable := sporadicOrdersTable_holds
   have hb : LieOrderBridge := lieOrderBridge_holds
   cases s
@@ -181,7 +182,7 @@ open CFSG.LocalAnalysis.GLTheoremA.Chev2Rows
 theorem crow_of_ne_BM {s : TauCeti.SporadicName} (hsB : s ≠ .B) (hsM : s ≠ .M) (p : ℕ) :
     Chev2Rows.CRow s p := by
   have hOut : SporadicOuterLeTwo := sporadicOuterLeTwo_holds
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOrd : SporadicOrdersTable := sporadicOrdersTable_holds
   have hb : LieOrderBridge := lieOrderBridge_holds
   cases s

@@ -19,6 +19,7 @@ import CFSG.Quasithin.Vol2.Ch3Sec1Aux
 import CFSG.RankThree.PartOne.S11d.FinalLemmas
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.Quasithin.Background.A3Structure318Star
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 
@@ -299,13 +300,13 @@ theorem CaseOneCtx.jBarAct_R
 
 private theorem CaseOneCtx.isSubnormal_J_H {M H E Q J R T : Subgroup G}
     (c : CaseOneCtx G M H E Q J R T) : (J.subgroupOf H).IsSubnormal :=
-  CFSG.GroupTheory.isSubnormal_subgroupOf_trans c.choice.isKComp.1 (kSub_le 3 M H)
+  fj_isSubnormal_subgroupOf_trans c.choice.isKComp.1 (kSub_le 3 M H)
     (IsKComp.isSubnormal c.choice.isKComp) (kSub_subgroupOf_isSubnormal 3 M H)
 
 private theorem CaseOneCtx.pCoreOf_two_J_le_R {M H E Q J R T : Subgroup G}
     (c : CaseOneCtx G M H E Q J R T) : CFSG.Open.pCoreOf 2 J ≤ R :=
   (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_subnormal 2
-    ((CFSG.Quasithin.isSubnormal_iff_subgroupOf
+    ((IsSubnormal.iff_subgroupOf
       (c.choice.isKComp.1.trans (kSub_le 3 M H))).mpr c.isSubnormal_J_H)).trans c.core_le_R
 
 private theorem pCoreOf_two_le_pPrimeCore_three (J : Subgroup G) :
@@ -591,13 +592,13 @@ private theorem join_le_normalizer_joinOmega (J R : Subgroup G) :
 omit [Finite G] in
 private theorem isElemAbelian_joinOmega (J R : Subgroup G) :
     IsElemAbelian 2 (joinOmega J R) :=
-  CFSG.Quasithin.B2F.isElemAbelian_omegaOneCenterOf _
+  RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
 
 omit [Finite G] in
 private theorem pCoreOf_join_le_centralizer_joinOmega (J R : Subgroup G) :
     CFSG.Open.pCoreOf 2 (J ⊔ R) ≤ Subgroup.centralizer (joinOmega J R : Set G) :=
   Subgroup.le_centralizer_iff.mp
-    ((CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf _).trans inf_le_right)
+    ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right)
 
 private theorem CaseOneCtx.R_ne_bot {M H E Q J R T : Subgroup G}
     (c : CaseOneCtx G M H E Q J R T) : R ≠ ⊥ := by
@@ -639,20 +640,12 @@ private theorem CaseOneCtx.exists_char_case_a {M H E Q J R T : Subgroup G}
       exact hZY hz)).trans (Subgroup.centralizer_le_normalizer _))
 
 omit [Finite G] in
-private theorem le_normalizer_centralizer_of_le_normalizer {Y X : Subgroup G}
-    (hXY : X ≤ Subgroup.normalizer (Y : Set G)) :
-    X ≤ Subgroup.normalizer (Subgroup.centralizer (Y : Set G) : Set G) :=
-  hXY.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer
-    (Subgroup.centralizer_le_normalizer (Y : Set G))).mp
-      (Subgroup.normal_subgroupOf_centralizer_normalizer (Y : Set G)))
-
-omit [Finite G] in
 private theorem commutator_centralizer_le {X Y : Subgroup G}
     (hXY : X ≤ Subgroup.normalizer (Y : Set G)) :
     ⁅Subgroup.centralizer (Y : Set G), X⁆ ≤ Subgroup.centralizer (Y : Set G) := by
   rw [Subgroup.commutator_comm]
   exact Subgroup.le_normalizer_iff_commutator_le_right.mp
-    (le_normalizer_centralizer_of_le_normalizer hXY)
+    (le_normalizer_centralizer_of_le hXY)
 
 private theorem card_centralizer_conj_le {Y : Subgroup G} {a h : G}
     (hYmap : Y.map (MulAut.conj h).toMonoidHom = Y) :
@@ -719,24 +712,13 @@ private theorem card_le_two_mul_centralizer_of_offender {R O Y A : Subgroup G} {
     _ ≤ 2 * Nat.card ↥(Y ⊓ Subgroup.centralizer ({a} : Set G)) :=
         Nat.mul_le_mul hrelAY hcard_le
 
-omit [Finite G] in
-private theorem exists_maxElemAbelian_not_le {R O : Subgroup G}
-    (h : ¬ CFSG.Quasithin.thompsonJ R ≤ O) :
-    ∃ A : Subgroup G, CFSG.Quasithin.IsMaxElemAbelian R A ∧ ¬ A ≤ O := by
-  by_contra hall
-  apply h
-  rw [CFSG.Quasithin.thompsonJ]
-  exact iSup₂_le fun A hA => by
-    by_contra hAO
-    exact hall ⟨A, hA, hAO⟩
-
 private theorem CaseOneCtx.centralizer_join_inter_J_le_oTwoZStar
     {M H E Q J R T : Subgroup G} (c : CaseOneCtx G M H E Q J R T)
     (hnot : ¬ J ≤ Subgroup.centralizer (joinOmega J R : Set G)) :
     Subgroup.centralizer (joinOmega J R : Set G) ⊓ J ≤ oTwoZStar J := by
   have hX_NC : J ⊔ R ≤ Subgroup.normalizer
       (Subgroup.centralizer (joinOmega J R : Set G) : Set G) :=
-    le_normalizer_centralizer_of_le_normalizer (join_le_normalizer_joinOmega J R)
+    le_normalizer_centralizer_of_le (join_le_normalizer_joinOmega J R)
   refine IsKComp.le_oTwoZStar_of_normal c.choice.isKComp inf_le_right ?_ ?_
   · rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
     exact (le_inf ((le_sup_left : J ≤ J ⊔ R).trans hX_NC) Subgroup.le_normalizer).trans
@@ -824,7 +806,7 @@ private theorem CaseOneCtx.thompsonJ_le_pCoreOf_join_of_not_centralizes
     (hnot : ¬ J ≤ Subgroup.centralizer (joinOmega J R : Set G)) :
     CFSG.Quasithin.thompsonJ R ≤ CFSG.Open.pCoreOf 2 (J ⊔ R) := by
   by_contra hthom
-  obtain ⟨A, hA, hAO⟩ := exists_maxElemAbelian_not_le hthom
+  obtain ⟨A, hA, hAO⟩ := Quasithin.S15223.exists_isMaxElemAbelian_not_le hthom
   obtain ⟨a, haA, haO⟩ := Set.not_subset.mp hAO
   have hjoin := c.joinStructure h142
   have hXleN : J ⊔ R ≤ Subgroup.normalizer (J : Set G) :=
@@ -872,7 +854,7 @@ private theorem CaseOneCtx.exists_char_case_b
   · exact CFSG.Quasithin.normalizer_le_normalizer_thompsonJ R
   · have heq : CFSG.Quasithin.thompsonJ (CFSG.Open.pCoreOf 2 (J ⊔ R)) =
         CFSG.Quasithin.thompsonJ R :=
-      CFSG.Quasithin.B6.thompsonJ_eq_of_le hthom hO_le_R
+      QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hthom hO_le_R
     have h : J ⊔ R ≤ Subgroup.normalizer
         (CFSG.Quasithin.thompsonJ (CFSG.Open.pCoreOf 2 (J ⊔ R)) : Set G) :=
       hXO.trans (CFSG.Quasithin.normalizer_le_normalizer_thompsonJ _)

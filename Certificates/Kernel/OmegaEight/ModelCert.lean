@@ -15,6 +15,7 @@ public import Certificates.Kernel.OmegaEight.ModelLetters
 public import Certificates.Kernel.OmegaEight.CPM
 public import Certificates.Kernel.OmegaEight.Til
 public import Certificates.Kernel.LocalComp.Weyl3185
+import CFSG.Shared.Certificates.Kernel.O8SoundDefs
 
 public section
 
@@ -120,11 +121,11 @@ theorem psiTM (y : ℕ) (hy : y < 64) : (psiT .minus y).toList =
 
 theorem basicP : basicCheck .plus = true := by
   rw [basicCheck_eq]
-  exact basic_sound levelsLp levelsPP levelsUP psiTP pArrP_bind uArrP_bind bindGP urP_bind kBasicP
+  exact basic_sound levelsLp levelsPP levelsUP psiTP pArrP_bind uArrP_bind gP urP_bind kBasicP
 
 theorem basicM : basicCheck .minus = true := by
   rw [basicCheck_eq]
-  exact basic_sound levelsLm levelsPM levelsUM psiTM pArrM_bind uArrM_bind bindGM urM_bind kBasicM
+  exact basic_sound levelsLm levelsPM levelsUM psiTM pArrM_bind uArrM_bind gM urM_bind kBasicM
 
 theorem memU_eq (ε : Eps) : memU ε = memG (deg ε) (uS ε) (uBaseA ε) := by
   funext g

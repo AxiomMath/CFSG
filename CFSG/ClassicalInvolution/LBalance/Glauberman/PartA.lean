@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.SemidirectSetup
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.PGroupCommutator
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.Lemma1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,28 +15,6 @@ open SemidirectProduct CFSG.ABGLocalTools
 section PartA
 
 variable {G : Type} [Group G] [Finite G] {S : Subgroup G} {A : Subgroup (MulAut G)}
-
-theorem mem_normalizer_zpowers_of_commute {Ω : Type*} [Group Ω] {t a : Ω} (h : Commute t a) :
-    t ∈ Subgroup.normalizer (Subgroup.zpowers a : Set Ω) := by
-  have key : ∀ y ∈ Subgroup.zpowers a, t * y * t⁻¹ = y := by
-    intro y hy
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [(h.zpow_right i).eq]
-    group
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [key y hy]
-    exact hy
-  · intro hy
-    obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have hy' : y = a ^ i := by
-      calc y = t⁻¹ * (t * y * t⁻¹) * t := by group
-        _ = t⁻¹ * a ^ i * t := by rw [hi]
-        _ = a ^ i := by rw [(h.inv_left.zpow_right i).eq]; group
-    rw [hy']
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers a) i
 
 omit [Finite G] in
 theorem inr_comm_of_right_central {hA : ∀ α ∈ A, ∀ s ∈ S, α s = s} {q : AutExt A} (hq : q.left ∈ S)
@@ -63,7 +43,7 @@ theorem isMulCommutative_of_isPGroup_two
   have hτ'c : ∀ t ∈ T, t * τ' = τ' * t := fun t ht =>
     (inr_comm_of_right_central (hA := hA) ht.1 τ (hτc t.right)).symm
   have hPT : T ≤ Subgroup.normalizer (P : Set (AutExt A)) := fun t ht =>
-    mem_normalizer_zpowers_of_commute (hτ'c t ht)
+    zElement_mem_normalizer_zpowers_of_commute (hτ'c t ht)
   have hPleT : P ≤ T := Subgroup.zpowers_le.2 hτ'T
   obtain ⟨Q, ⟨hPQ, hQT, hb, hc, h, hhmem, ⟨r, hr, hr2, n, hord⟩, hhP⟩, hgen⟩ :=
     lemma1_generated hTH hPT hPleT hgH hgT hgN
@@ -178,7 +158,7 @@ theorem isMulCommutative_of_isPGroup_two
             (hxc α _ (hx β).1) (hxc β _ (hmemV α)) (hxc β _ (hmemV β))
       _ = τ' := hτ'eq.symm
   apply hhP
-  apply mem_normalizer_zpowers_of_commute
+  apply zElement_mem_normalizer_zpowers_of_commute
   calc h * τ' = h * (h⁻¹ * τ' * h) := by rw [key]
     _ = τ' * h := by group
 

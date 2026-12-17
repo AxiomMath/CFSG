@@ -29,21 +29,6 @@ variable {p f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
 @[simp] theorem uMat_ff (x : UHeis h) : uMat x (.inr (.inr 0)) (.inr (.inr 0)) = 1 := by
   simp [uMat]
 
-omit [Field K] in
-theorem matrix_ext_hyp {A B : Matrix (HypIndex 1 1) (HypIndex 1 1) K}
-    (h11 : A (.inl 0) (.inl 0) = B (.inl 0) (.inl 0))
-    (h12 : A (.inl 0) (.inr (.inl 0)) = B (.inl 0) (.inr (.inl 0)))
-    (h13 : A (.inl 0) (.inr (.inr 0)) = B (.inl 0) (.inr (.inr 0)))
-    (h21 : A (.inr (.inl 0)) (.inl 0) = B (.inr (.inl 0)) (.inl 0))
-    (h22 : A (.inr (.inl 0)) (.inr (.inl 0)) = B (.inr (.inl 0)) (.inr (.inl 0)))
-    (h23 : A (.inr (.inl 0)) (.inr (.inr 0)) = B (.inr (.inl 0)) (.inr (.inr 0)))
-    (h31 : A (.inr (.inr 0)) (.inl 0) = B (.inr (.inr 0)) (.inl 0))
-    (h32 : A (.inr (.inr 0)) (.inr (.inl 0)) = B (.inr (.inr 0)) (.inr (.inl 0)))
-    (h33 : A (.inr (.inr 0)) (.inr (.inr 0)) = B (.inr (.inr 0)) (.inr (.inr 0))) : A = B := by
-  ext i j
-  rcases i with i | i | i <;> rcases j with j | j | j <;>
-    (obtain rfl := Subsingleton.elim i 0) <;> (obtain rfl := Subsingleton.elim j 0) <;> assumption
-
 theorem uMat_mul (x y : UHeis h) : uMat (x * y) = uMat x * uMat y := by
   simp only [uMat, blk3_mul]
   congr 1 <;> ext i j <;> (obtain rfl := Subsingleton.elim i 0) <;>

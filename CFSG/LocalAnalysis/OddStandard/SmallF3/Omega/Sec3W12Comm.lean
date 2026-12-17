@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3W12Ord
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4ChainDiag
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,21 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem centralizer_pair_le_left' (x y : G) :
-    centralizer ({x, y} : Set G) ≤ centralizer ({x} : Set G) :=
-  Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Set.mem_insert x {y}))
-
-private theorem le_centralizer_pair' {K : Subgroup G} {x y : G}
-    (hx : K ≤ centralizer ({x} : Set G)) (hy : K ≤ centralizer ({y} : Set G)) :
-    K ≤ centralizer ({x, y} : Set G) := by
-  intro z hz
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  rcases hw with rfl | hw
-  · exact Subgroup.mem_centralizer_iff.mp (hx hz) _ (Set.mem_singleton _)
-  · rw [Set.mem_singleton_iff.mp hw]
-    exact Subgroup.mem_centralizer_iff.mp (hy hz) _ (Set.mem_singleton _)
 
 theorem commutator_zpowers_eq_self_or_le_centralizer {K : Subgroup G} (hK : IsQuasisimple K)
     {x : G} (hx : CFSG.conjugate K x = K) :
@@ -63,7 +49,7 @@ theorem isComponentIn_centralizer_of_commute [Finite G] (h36 : Asc82Lemma36) {t 
   have hXx : X ≤ centralizer ({x} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hxX a ha)
   have hXpair : IsComponentIn X (centralizer ({x₀, x} : Set G)) :=
-    hXx₀.mono (le_centralizer_pair' hXx₀.le hXx) (centralizer_pair_le_left' x₀ x)
+    hXx₀.mono (le_centralizer_pair_clB hXx₀.le hXx) (centralizer_pair_le_left' x₀ x)
   obtain ⟨K, hK, hXle⟩ := hS.lBalance x₀ x hx₀ hx hcomm X hXpair
   have hKF : InFStar K := hS.a2 x₀ x hx₀ hx hcomm X K hXpair hK hXle hXF
   by_cases hKx : CFSG.conjugate K x₀ = K

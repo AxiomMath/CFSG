@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddComm
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddInv
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddStrong
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -54,7 +55,7 @@ theorem mem_of_fixed_of_inv_opp (S : Slice D L D₃ Y H q)
   have hWU : W ≤ U := hUW.1.le
   have hUnW : U ≤ normalizer (W : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hWU).mp hUW.normal
-  have hnW₂ := UC6S846.normalizer_le_normalizer_pCoreOf W
+  have hnW₂ := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf W
   have hp : ¬ Nat.card A ∣ Nat.card (pCoreOf 2 W) := by
     have h2 : IsPGroup 2 (pCoreOf 2 W) := CFSG.pCore_isPGroup.map W.subtype
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2
@@ -72,7 +73,7 @@ theorem mem_of_fixed_of_inv_opp (S : Slice D L D₃ Y H q)
   intro n hnU hnA
   have hnC : n ∈ centralizer (A : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun a ha => mul_inv_eq_iff_eq_mul.mp (hnA a ha)
-  exact hUM ⟨hnU, hN A (hAX.trans (opp_le 3 Y)) hA (hA.odd_of_ne_two hA2)
+  exact hUM ⟨hnU, hN A (hAX.trans (F09.opp_le_self 3 Y)) hA (hA.odd_of_ne_two hA2)
     (Subgroup.centralizer_le_normalizer _ hnC)⟩
 
 end Slice

@@ -13,6 +13,10 @@ public import CFSG.Certificates.Kernel.Spor.PEnumCSound
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.MulHCaySound
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -61,14 +65,6 @@ theorem t_invs : ∀ j < 8, invEqK 276 9 (mask 9) (276 * 9) (Co3T.S j) (Co3T.SI 
 
 theorem e_tabs : TabsOK 276 9 8 Co3E.GI co3TTbls := TabsOK_congr (fun _ hj => (gen_ok hj).1) t_tabs
 
-theorem cover {L N : Nat} {P : Nat → Prop} (hL : 0 < L)
-    (h : ∀ s < N, ∀ i, L * s ≤ i → i < L * s + L → P i) : ∀ i < L * N, P i := by
-  intro i hi
-  refine h (i / L) (Nat.div_lt_of_lt_mul hi) i (Nat.mul_div_le i L) ?_
-  have := Nat.lt_mul_div_succ i hL
-  rw [Nat.mul_add, Nat.mul_one] at this
-  exact this
-
 theorem hsGo_succ (n w m cnt : Nat) (T HS HSI : Nat → Nat) (r i a : Nat) :
     hsGo n w m cnt T HS HSI (r + 1) i a = strictB (r32 HS i) (fun s => bAnd(Nat.blt s cnt,
       bAnd(Nat.beq (r32 HSI s) i, bIf(Nat.blt (Nat.succ i) cnt,
@@ -86,12 +82,12 @@ theorem hsGo_spec {n w m cnt : Nat} {T HS HSI : Nat → Nat} : ∀ r i a,
     omega
   | succ r ih =>
     intro i a h ha j h1 h2 h3
-    simp only [hsGo_succ, strictB_eq'', bAnd_iff] at h
+    simp only [hsGo_succ, PackFld.strictB_eqP, bAnd_iff] at h
     obtain ⟨hs, hi, hn⟩ := h
     by_cases hij : j = i
     · subst hij
       unfold hsortPtK
-      simp only [strictB_eq'', bAnd_iff]
+      simp only [PackFld.strictB_eqP, bAnd_iff]
       refine ⟨hs, hi, ?_⟩
       cases hc : Nat.blt (Nat.succ j) cnt
       · rfl
@@ -115,7 +111,7 @@ theorem e_hs : ∀ i < Co3E.cnt, hsortPtK 276 9 (mask 9) Co3E.cnt Co3E.T Co3E.HS
 theorem clChk_all : ∀ c < Co3E.cnt * 16, clChkK c = true := by
   have hc : Co3E.cnt * 16 = 4096 * 4 := by rw [hcnt]
   rw [hc]
-  refine cover (L := 4096) (N := 4) (by norm_num) fun s hs i h1 h2 => ?_
+  refine CFSG.cover' (L := 4096) (N := 4) (by norm_num) fun s hs i h1 h2 => ?_
   have hi : i < Nat.mul Co3E.cnt 16 := by
     change i < Co3E.cnt * 16
     rw [hcnt]
@@ -151,13 +147,13 @@ theorem e_fw {i j : Nat} (hi : i < Co3E.cnt) (hj : j < 8) :
 theorem findPt_of {cnt c : Nat} {T Q POS : Nat → Nat} (h1 : r32 POS c < cnt)
     (h2 : T (r32 POS c) = Q c) : findPtK cnt T Q POS c = true := by
   unfold findPtK
-  rw [strictB_eq'', bAnd_iff]
+  rw [PackFld.strictB_eqP, bAnd_iff]
   exact ⟨Nat.blt_eq.mpr h1, Nat.beq_eq.mpr h2⟩
 
 theorem e_pc : ∀ i < Co3E.cnt, CFSG.KS.PEnumC.penumPtC 8 16 Co3E.cnt Co3E.T Co3E.PL Co3E.POS
     Co3ECl Co3E.SRT Co3E.SRI i = true := by
   rw [hcnt]
-  refine cover (L := 512) (N := 2) (by norm_num) fun s hs i h1 h2 => ?_
+  refine CFSG.cover' (L := 512) (N := 2) (by norm_num) fun s hs i h1 h2 => ?_
   have hi : i < Co3E.cnt := by rw [hcnt]; omega
   interval_cases s
   · exact CFSG.KS.PEnumC.penumSlC_spec eE0 i h1 h2 hi
@@ -227,9 +223,6 @@ theorem e_pe : ∀ i < Co3E.cnt, penumPtK 276 9 (mask 9) (276 * 9) true Co3E.G C
   · rw [bothK_lt hj, (gen_ok hj).1]
   · rw [(gen_ok hj).1]
     exact (gen_ok hj).2.2.1
-
-theorem e_canon : ∀ i < Co3E.cnt, canonK 276 9 (mask 9) (276 * 9) (Co3E.T i) = true :=
-  fun i hi => penumPt_canon (e_pe i hi)
 
 @[expose] noncomputable def ER : Array Table × Array Nat × Array Nat :=
   hRec 276 9 Co3E.cnt Co3E.T Co3E.PL
@@ -351,8 +344,8 @@ theorem pg_pcomp {p q x : Nat} (hp : canonK 276 9 (mask 9) (276 * 9) p = true)
     (hq : canonK 276 9 (mask 9) (276 * 9) q = true) (hx : x < 276) :
     pg 9 (mask 9) (pcomp 276 9 (mask 9) p q) x = pg 9 (mask 9) p (pg 9 (mask 9) q x) := by
   have h := congrArg (·[x]!) (compA_unpack hp hq)
-  rw [CFSG.KC.Misc.PairCount.unpack_get hx, OddCore.compA_get hx,
-    CFSG.KC.Misc.PairCount.unpack_get hx, CFSG.KC.Misc.PairCount.unpack_get (pg_lt hq hx)] at h
+  rw [SporSch.unpack_getT hx, OddCore.compA_get hx,
+    SporSch.unpack_getT hx, SporSch.unpack_getT (pg_lt hq hx)] at h
   exact h.symm
 
 theorem miss_false {k S x : Nat} (hk : k < 191) (hS : canonK 276 9 (mask 9) (276 * 9) S = true)
@@ -382,9 +375,9 @@ theorem fus_facts {i : Nat} (hi : i < Co3E.cnt) (hinv : involK (Co3E.T i) = true
     · exact slK_spec fus2 i b (by omega) hi
     · exact slK_spec fus3 i c (by rw [hcnt] at hi; omega) hi
   unfold fusPtK at h
-  rw [strictB_eq'', hinv] at h
+  rw [PackFld.strictB_eqP, hinv] at h
   change strictB (r32 Co3WJ i) _ = true at h
-  rw [strictB_eq'', strictB_eq''] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   obtain ⟨hj, hp, hf, hall⟩ := (by simpa only [bAnd_iff] using h :
     Nat.blt (r32 Co3WJ i) 191 = true ∧ Nat.blt (r32 Co3PI i) 191 = true ∧
       fusesK (r32 Co3WJ i) (Co3E.T i) = true ∧ allN 191 (fun j' =>
@@ -397,7 +390,7 @@ theorem fus_facts {i : Nat} (hi : i < Co3E.cnt) (hinv : involK (Co3E.T i) = true
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true e) hne
   rw [hb] at hm
-  exact miss_false hj' (e_canon i hi) hm
+  exact miss_false hj' (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi) hm
 
 theorem wit_mem {k : Nat} (hk : k < 191) :
     (co3FusionTbl k, co3FusionFlags.getD k false) ∈ co3FusionWits :=
@@ -421,7 +414,7 @@ theorem anyZ {i : Nat} (hi : i < Co3E.cnt) (hinv : involK (Co3E.T i) = true) :
   · rintro ⟨w, hw, h⟩
     obtain ⟨k, hk, rfl⟩ := wit_of hw
     simp only [Bool.and_eq_true] at h
-    rw [fuses_eq hk (e_canon i hi)] at h
+    rw [fuses_eq hk (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)] at h
     by_contra hne
     have hk1 : fl k = 1 := (fl01 hk).2 h.1
     rw [hno k hk (by rw [hk1]; exact Ne.symm hne)] at h
@@ -429,7 +422,7 @@ theorem anyZ {i : Nat} (hi : i < Co3E.cnt) (hinv : involK (Co3E.T i) = true) :
   · intro h1
     refine ⟨_, wit_mem hj, ?_⟩
     simp only [Bool.and_eq_true]
-    rw [fuses_eq hj (e_canon i hi)]
+    rw [fuses_eq hj (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)]
     exact ⟨(fl01 hj).1 h1, hf⟩
 
 theorem anyT {i : Nat} (hi : i < Co3E.cnt) (hinv : involK (Co3E.T i) = true) :
@@ -448,7 +441,7 @@ theorem anyT {i : Nat} (hi : i < Co3E.cnt) (hinv : involK (Co3E.T i) = true) :
   · rintro ⟨w, hw, h⟩
     obtain ⟨k, hk, rfl⟩ := wit_of hw
     simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
-    rw [fuses_eq hk (e_canon i hi)] at h
+    rw [fuses_eq hk (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)] at h
     have hk0 : fl k ≠ 1 := fun e => by rw [(fl01 hk).1 e] at h; exact absurd h.1 (by decide)
     cases e : Nat.beq (fl (r32 Co3WJ i)) 1
     · rfl
@@ -458,7 +451,7 @@ theorem anyT {i : Nat} (hi : i < Co3E.cnt) (hinv : involK (Co3E.T i) = true) :
   · intro h1
     refine ⟨_, wit_mem hj, ?_⟩
     simp only [Bool.and_eq_true, Bool.not_eq_true']
-    rw [fuses_eq hj (e_canon i hi)]
+    rw [fuses_eq hj (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)]
     refine ⟨?_, hf⟩
     cases e : Nat.beq (fl (r32 Co3WJ i)) 1
     · have hne : fl (r32 Co3WJ i) ≠ 1 := fun h => by rw [h] at e; exact absurd e (by decide)
@@ -482,10 +475,10 @@ theorem inv_all : (ER.1.filter (involOK 276)).all (fun s => co3FusionWits.any (c
   rw [Array.mem_filter] at hs
   obtain ⟨hm, hinv⟩ := hs
   obtain ⟨i, hi, rfl⟩ := ER_mem hm
-  rw [involOK_unpack (e_canon i hi)] at hinv
+  rw [involOK_unpack (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)] at hinv
   obtain ⟨hj, hf, -⟩ := fus_facts hi hinv
   rw [List.any_eq_true]
-  exact ⟨_, wit_mem hj, by rw [fuses_eq hj (e_canon i hi)]; exact hf⟩
+  exact ⟨_, wit_mem hj, by rw [fuses_eq hj (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)]; exact hf⟩
 
 theorem cnt_of {q : Table → Bool} {q' : Nat → Bool}
     (h : ∀ i < Co3E.cnt, q (tabT (unpack 276 9 (Co3E.T i))) = q' i) :
@@ -508,13 +501,13 @@ theorem cnts : cntBelowK Co3E.cnt (fun i => strictB (Co3E.T i) involK) 16 = 191 
 
 theorem cntI : (ER.1.filter (involOK 276)).size = 191 := by
   rw [cnt_of (q' := fun i => strictB (Co3E.T i) involK)
-    (fun i hi => by rw [strictB_eq'', involOK_unpack (e_canon i hi)]), cnts.1]
+    (fun i hi => by rw [PackFld.strictB_eqP, involOK_unpack (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)]), cnts.1]
 
 theorem cntZ : ((ER.1.filter (involOK 276)).filter fun s =>
     co3FusionWits.any fun w => w.2 && co3FusesTo s w).size = 55 := by
   rw [Array.filter_filter, cnt_of (q' := fun i => bAnd(strictB (Co3E.T i) involK,
     Nat.beq (fl (r32 Co3WJ i)) 1)) (fun i hi => ?_), cnts.2.1]
-  rw [strictB_eq'', involOK_unpack (e_canon i hi)]
+  rw [PackFld.strictB_eqP, involOK_unpack (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)]
   cases h : involK (Co3E.T i)
   · simp only [Bool.and_false]
   · rw [anyZ hi h]
@@ -524,7 +517,7 @@ theorem cntT : ((ER.1.filter (involOK 276)).filter fun s =>
     co3FusionWits.any fun w => !w.2 && co3FusesTo s w).size = 136 := by
   rw [Array.filter_filter, cnt_of (q' := fun i => bAnd(strictB (Co3E.T i) involK,
     bIf(Nat.beq (fl (r32 Co3WJ i)) 1, false, true))) (fun i hi => ?_), cnts.2.2]
-  rw [strictB_eq'', involOK_unpack (e_canon i hi)]
+  rw [PackFld.strictB_eqP, involOK_unpack (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)]
   cases h : involK (Co3E.T i)
   · simp only [Bool.and_false]
   · rw [anyT hi h]
@@ -534,7 +527,7 @@ theorem facts2271 : co3FusionOK = true := by
   unfold co3FusionOK
   simp only [Bool.and_eq_true, beq_iff_eq]
   rw [e_sound.1]
-  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨gens_ok, e_sound.2.1⟩, closedOK_of e_canon (TabsOK_both t_tabs t_invs) e_cl⟩,
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨gens_ok, e_sound.2.1⟩, closedOK_of CertificateChecks.KernelSpor.Co3Fus.e_canon0 (TabsOK_both t_tabs t_invs) e_cl⟩,
     e_sound.2.2⟩, ?_⟩, wits_ok⟩, cntI⟩, inv_all⟩, cntZ⟩, cntT⟩
   rw [ER, hRec_size, hcnt]
 

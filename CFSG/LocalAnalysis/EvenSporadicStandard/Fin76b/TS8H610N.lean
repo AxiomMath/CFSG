@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8H610B
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8EAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -36,7 +38,7 @@ theorem Fnorm_inner (hM : OuterMFacts E S z t) {α : G} (hα : AlphaSpec S z t �
 
 theorem CFz_eq (hM : OuterMFacts E S z t) {α : G} (hα : AlphaSpec S z t α) :
     Fsub h hα ⊓ centralizer ({z} : Set G) = E ⊔ zpowers z := by
-  have hzF : z ∈ Fsub h hα := h.U_le_Fsub hα (mem_sup_left h.zS)
+  have hzF : z ∈ Fsub h hα := h.U_le_Fsub hα (Subgroup.mem_sup_left h.zS)
   apply le_antisymm
   · rintro m ⟨hmF, hmc⟩
     have hmz : m * z = z * m := mem_centralizer_singleton_iff.1 hmc
@@ -55,11 +57,11 @@ theorem CFz_eq (hM : OuterMFacts E S z t) {α : G} (hα : AlphaSpec S z t α) :
         _ = (e'⁻¹ * z) * m := by group
         _ = (z * e'⁻¹) * m := by rw [he'z]
         _ = z * (e'⁻¹ * m) := by group
-    have hzmem : z ∈ E ⊔ zpowers z := mem_sup_right (mem_zpowers z)
-    have htmem : t ∈ E ⊔ zpowers z := mem_sup_left h.t_mem_E
+    have hzmem : z ∈ E ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
+    have htmem : t ∈ E ⊔ zpowers z := Subgroup.mem_sup_left h.t_mem_E
     have hm : m = e' * (e'⁻¹ * m) := by group
     rw [hm]
-    refine mul_mem (mem_sup_left he') ?_
+    refine mul_mem (Subgroup.mem_sup_left he') ?_
     rcases hM.centZ _ hcE hcz with h1 | h1 | h1 | h1
     · rw [h1]; exact one_mem _
     · rw [h1]; exact hzmem
@@ -67,7 +69,7 @@ theorem CFz_eq (hM : OuterMFacts E S z t) {α : G} (hα : AlphaSpec S z t α) :
     · rw [h1]; exact mul_mem htmem hzmem
   · refine sup_le ?_ ?_
     · intro e he
-      exact ⟨h.U_le_Fsub hα (mem_sup_right he),
+      exact ⟨h.U_le_Fsub hα (Subgroup.mem_sup_right he),
         mem_centralizer_singleton_iff.2 (h.S_comm_E z h.zS e he).symm⟩
     · rw [zpowers_le]
       exact ⟨hzF, mem_centralizer_singleton_iff.2 rfl⟩
@@ -81,7 +83,7 @@ theorem card_CFz (hM : OuterMFacts E S z t) {α : G} (hα : AlphaSpec S z t α) 
   have hd : Disjoint E (zpowers z) := by
     rw [Subgroup.disjoint_def]
     intro x hxE hxz
-    rcases mem_zpowers_sq_eq_one h.z_sq hxz with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hxz with h1 | h1
     · exact h1
     · exfalso
       rw [h1] at hxE

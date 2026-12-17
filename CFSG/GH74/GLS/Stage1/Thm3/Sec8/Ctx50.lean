@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx44
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,7 +52,7 @@ theorem YData_of_concl86 (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h)
     have hs' : s ∈ Y ⊔ D := by
       rw [← hC.2.1]
       exact hsS
-    obtain ⟨d, hd, y', hy', hsd⟩ := Basic.mem_sup_of_le_normalizer' (A := D) (B := Y)
+    obtain ⟨d, hd, y', hy', hsd⟩ := mem_sup_of_normalizer (A := D) (B := Y)
       (fun d hd => hSN (hDS hd)) (sup_comm Y D ▸ hs')
     have hyd : d * y' * d⁻¹ ∈ Y :=
       (Subgroup.mem_normalizer_iff.1 (hSN (hDS hd)) y').1 hy'
@@ -68,7 +70,7 @@ theorem cfg88 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
   obtain ⟨hD, hY⟩ := hs.YData_of_concl86 hC hE
   subst hD
   obtain ⟨htP, hto, htu', hth'⟩ := hC.2.2.2.2.1
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hto
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two hto
   have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have htu : t * u * t⁻¹ = u * z := by rw [ht'] at htu' ⊢; exact htu'
   have hth : t * h * t⁻¹ = h⁻¹ := by rw [ht'] at hth' ⊢; exact hth'
@@ -89,7 +91,7 @@ theorem cfg88 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
   have hz0 : Nat.card ↥(Nh S h ⊓ Wsub S U) = orderOf w := by rw [hD₀, Nat.card_zpowers]
   have hD4 : Nat.card ↥(Nh S h) = 4 := by omega
   have hw2o : orderOf w = 2 := by omega
-  have hw2 : w * w = 1 := mul_self_eq_one_of_orderOf_eq_two hw2o
+  have hw2 : w * w = 1 := mul_self_of_orderOf_eq_two hw2o
   have hS256 : Nat.card ↥S = 2 ^ 8 := by
     have := hY.card_S hII hs
     rw [hD4] at this

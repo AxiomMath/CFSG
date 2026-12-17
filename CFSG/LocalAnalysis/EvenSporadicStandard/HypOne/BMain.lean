@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.BRowFinal
 public import CFSG.Monster.B.Final.PinnedBOrder
 public import CFSG.Monster.B.Pinned.Primes.SeedGL
 public import CFSG.RankThree.PartOne.SPOR.OuterB
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -52,8 +54,8 @@ theorem hypothesisOne_B_of_roots (h2 : BabyRootClassLarge 2) (h3 : BabyRootClass
   have hfin := CFSG.Monster.B.Pinned.finite_B
   obtain ⟨-, -, -, hs, hcard⟩ := CFSG.Monster.B.pinned_B_explicit_native_isomorphism_simplicity_and_order
   have hcenter : center NativeSporadic.B = ⊥ :=
-    center_eq_bot_of_isSimpleGroup (by rw [hcard]; norm_num)
-  refine hypothesisOne_of_inner (conj_injective_of_center_eq_bot hcenter) allInner_B
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcard]; norm_num)
+  refine hypothesisOne_of_inner (conj_injective_of_center_bot hcenter) allInner_B
     (fun y hy => ?_)
   exact SmallNormalFree.of_noNormalFour (oddCore_centralizer_B hy)
     (noNormalFour_centralizer_B h2 h3 hy)

@@ -219,7 +219,7 @@ theorem hinf_autSub {P : Subgroup (MulAut W)} (hPI : P ≤ stabSub I) :
   · rintro ⟨x, hx, rfl⟩
     exact ⟨⟨(x : MulAut W), hPI x.2⟩, Subgroup.mem_subgroupOf.mp hx, rfl⟩
   · rintro ⟨g, hg, rfl⟩
-    refine ⟨⟨g, (uc22p21c_Hinf_le P) hg⟩, Subgroup.mem_subgroupOf.mpr hg, rfl⟩
+    refine ⟨⟨g, (UC22.uc22s209_hinf_le P) hg⟩, Subgroup.mem_subgroupOf.mpr hg, rfl⟩
 
 end Central
 
@@ -230,7 +230,7 @@ theorem hinf_autSub_ne_bot_and_nParam [Finite W] {I : Subgroup W} {L P : Subgrou
   have : Finite (MulAut W) :=
     Finite.of_injective (fun f : MulAut W => (f : W → W)) DFunLike.coe_injective
   have hPI : P ≤ stabSub I := hPL.trans hLI
-  have hHI : Hinf P ≤ stabSub I := (uc22p21c_Hinf_le P).trans hPI
+  have hHI : Hinf P ≤ stabSub I := (UC22.uc22s209_hinf_le P).trans hPI
   have hinf' : Hinf (autSub P I) ≠ ⊥ := by
     rw [hinf_autSub hPI]
     intro hbot
@@ -242,11 +242,11 @@ theorem hinf_autSub_ne_bot_and_nParam [Finite W] {I : Subgroup W} {L P : Subgrou
         have hmem : ((resTo hHI ⟨x, hx⟩ : ↥(autSub (Hinf P) I)) : MulAut ↥I) ∈
             (⊥ : Subgroup (MulAut ↥I)) := hbot ▸ (resTo hHI ⟨x, hx⟩).2
         exact Subgroup.mem_bot.mp hmem
-      have hxL : (⟨x, (uc22p21c_Hinf_le P |>.trans hPL) hx⟩ : ↥L) ∈ (resTo hLI).ker := by
+      have hxL : (⟨x, (UC22.uc22s209_hinf_le P |>.trans hPL) hx⟩ : ↥L) ∈ (resTo hLI).ker := by
         rw [MonoidHom.mem_ker, resTo_eq_one_iff]
         exact (resTo_eq_one_iff hHI _).mp hx1
       have := Subgroup.mem_center_iff.mp (ker_resTo_le_center hq hLI hne hxL)
-        ⟨y, (uc22p21c_Hinf_le P |>.trans hPL) hy⟩
+        ⟨y, (UC22.uc22s209_hinf_le P |>.trans hPL) hy⟩
       exact (congrArg Subtype.val this).symm
     rw [← uc22p21c_Hinf_perfect P, eq_bot_iff, Subgroup.commutator_le]
     intro x hx y hy
@@ -263,13 +263,13 @@ theorem hinf_autSub_ne_bot_and_nParam [Finite W] {I : Subgroup W} {L P : Subgrou
     have hx1 : resTo hHI x = 1 := by
       have := congrArg (MulEquiv.subgroupCongr (hinf_autSub hPI).symm).symm hx
       simpa [ψ] using this
-    have hxL : (⟨x, (uc22p21c_Hinf_le P |>.trans hPL) x.2⟩ : ↥L) ∈ (resTo hLI).ker := by
+    have hxL : (⟨x, (UC22.uc22s209_hinf_le P |>.trans hPL) x.2⟩ : ↥L) ∈ (resTo hLI).ker := by
       rw [MonoidHom.mem_ker, resTo_eq_one_iff]
       exact (resTo_eq_one_iff hHI _).mp hx1
     rw [Subgroup.mem_center_iff]
     intro y
     have := Subgroup.mem_center_iff.mp (ker_resTo_le_center hq hLI hne hxL)
-      ⟨y, (uc22p21c_Hinf_le P |>.trans hPL) y.2⟩
+      ⟨y, (UC22.uc22s209_hinf_le P |>.trans hPL) y.2⟩
     exact Subtype.ext (show (y : MulAut W) * x = x * y from congrArg Subtype.val this)
   exact nParam_of_surjective_central ψ hψ hker (uc22p21c_Hinf_perfect _) hinf' hN
 

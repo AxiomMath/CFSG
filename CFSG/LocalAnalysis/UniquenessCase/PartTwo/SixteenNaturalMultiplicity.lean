@@ -283,7 +283,7 @@ private theorem finrank_quot_eq_nine (h : ThreeNat A L T) (hL : IsL3 ↥L 1) :
   have h1 : padicValNat 2 (Nat.card ↥(⊤ : Subgroup (V ⧸ modFix L (⊤ : Subgroup V)))) = 9 := hrk
   rw [Subgroup.card_top] at h1
   have h3 : padicValNat 2 (2 ^ Module.finrank (ZMod 2) (Additive (V ⧸ modFix L ⊤))) = 9 := by
-    rw [← MulAutTwo.card_eq_pow_finrank (V := V ⧸ modFix L (⊤ : Subgroup V))]
+    rw [← card_eq_pow_finrank_fag (V := V ⧸ modFix L (⊤ : Subgroup V))]
     exact h1
   rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h3
   exact h3

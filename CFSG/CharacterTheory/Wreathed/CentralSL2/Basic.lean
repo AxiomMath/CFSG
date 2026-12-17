@@ -503,26 +503,6 @@ theorem card_centralExtension :
     rw [← h]; ring
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) this
 
-theorem card_SL_two :
-    Nat.card (SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, Fin.prod_univ_two]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  rw [Nat.card_eq_fintype_card]
-  have hq : 1 ≤ Fintype.card F := Fintype.card_pos
-  have hq2 : Fintype.card F - 1 ≠ 0 := by
-    have : 2 ≤ Fintype.card F := by
-      have := Fintype.one_lt_card (α := F)
-      omega
-    omega
-  have hfac : (Fintype.card F ^ 2 - 1) * (Fintype.card F ^ 2 - Fintype.card F) =
-      Fintype.card F * (Fintype.card F ^ 2 - 1) * (Fintype.card F - 1) := by
-    have : Fintype.card F ^ 2 - Fintype.card F = Fintype.card F * (Fintype.card F - 1) := by
-      rw [Nat.mul_sub, mul_one, sq]
-    rw [this]
-    ring
-  rw [hfac, Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hq2)]
-
 end Cardinality
 
 end CFSG.Wreathed.CentralSL2

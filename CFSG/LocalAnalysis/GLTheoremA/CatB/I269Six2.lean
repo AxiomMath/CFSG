@@ -29,12 +29,6 @@ theorem mem_UG_of_M6 (x : M6) : (x : GL (Fin 6) F4) ∈ primeFormUnitary hF4 (id
 
 theorem det_M6 (x : M6) : (mM6 x).det = 1 := det_eq_one_of_mem_statedSU' 6 x.2
 
-theorem f4_cube (a : F4) (ha : a ≠ 0) : a ^ 3 = 1 := by
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rw [F4.card] at h
-  norm_num at h
-  exact h
-
 theorem f4_add_ne (a b : F4) (h : a ≠ b) : a + b ≠ 0 := by
   intro hab
   apply h
@@ -42,7 +36,7 @@ theorem f4_add_ne (a b : F4) (h : a ≠ b) : a + b ≠ 0 := by
 
 theorem f4_pair (l a : F4) (h : l ^ 4 * a * a = 1) : a = l := by
   have hl : l ≠ 0 := by rintro rfl; simp at h
-  have hl3 := f4_cube l hl
+  have hl3 := Monster.B.Classical.ThreePlane.cube_eq_one l hl
   have h4 : l ^ 4 = l := by rw [show l ^ 4 = l ^ 3 * l by ring, hl3, one_mul]
   rw [h4] at h
   have h2 : a ^ 2 = l ^ 2 := by
@@ -58,7 +52,7 @@ theorem f4_pair (l a : F4) (h : l ^ 4 * a * a = 1) : a = l := by
 
 theorem f4_single (l a : F4) (h : l ^ 5 * a = 1) : a = l := by
   have hl : l ≠ 0 := by rintro rfl; simp at h
-  have hl3 := f4_cube l hl
+  have hl3 := Monster.B.Classical.ThreePlane.cube_eq_one l hl
   have h5 : l ^ 5 = l ^ 2 := by rw [show l ^ 5 = l ^ 3 * l ^ 2 by ring, hl3, one_mul]
   rw [h5] at h
   calc a = l ^ 3 * a := by rw [hl3, one_mul]

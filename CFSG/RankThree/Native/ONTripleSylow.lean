@@ -93,7 +93,7 @@ theorem card_GM : Nat.card GM = 1382446517760 := card_M
 
 theorem factorization_card_GM : (Nat.card GM).factorization 3 = 5 := by
   rw [card_GM, show (1382446517760 : ℕ) = 3 ^ 5 * 5689080320 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

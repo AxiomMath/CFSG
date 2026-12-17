@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbLinThreeAlg
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitParab
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -169,26 +173,6 @@ section Rel
 
 variable {K : Type} [Field K]
 
-theorem eq_of_inv_mul_mem_center' {H G : Type*} [Group H] [Group G] [Group.IsPerfect H]
-    (f₁ f₂ : H →* G) (hc : ∀ g, (f₁ g)⁻¹ * f₂ g ∈ Subgroup.center G) : f₁ = f₂ := by
-  let δ : H →* G := MonoidHom.mk' (fun g => (f₁ g)⁻¹ * f₂ g) (fun a b => by
-    have h := Subgroup.mem_center_iff.mp (hc a) (f₁ b)⁻¹
-    simp only [map_mul, _root_.mul_inv_rev]
-    calc (f₁ b)⁻¹ * (f₁ a)⁻¹ * (f₂ a * f₂ b)
-        = ((f₁ b)⁻¹ * ((f₁ a)⁻¹ * f₂ a)) * f₂ b := by group
-      _ = (f₁ a)⁻¹ * f₂ a * ((f₁ b)⁻¹ * f₂ b) := by rw [h]; group)
-  have hker : ⁅(⊤ : Subgroup H), ⊤⁆ ≤ δ.ker := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp (hc a) (δ b)).symm
-  have htop : ⁅(⊤ : Subgroup H), ⊤⁆ = ⊤ := Group.isPerfect_def.mp inferInstance
-  rw [htop] at hker
-  ext g
-  have := hker (Subgroup.mem_top g)
-  rw [MonoidHom.mem_ker] at this
-  exact inv_mul_eq_one.mp this
-
 theorem rel_of_fixes {n : ℕ} (Dt : Subgroup (SpecialLinearGroup (Fin n) K)) (hDp : ⁅Dt, Dt⁆ = Dt)
     (A : GL (Fin n) K) (σ : K ≃+* K) (α : MulAut (projectiveSL n K))
     (hα : α = conjAut n K A * fieldAut n K σ) (hfix : ∀ g ∈ Dt, α (proj n K g) = proj n K g) :
@@ -199,7 +183,7 @@ theorem rel_of_fixes {n : ℕ} (Dt : Subgroup (SpecialLinearGroup (Fin n) K)) (h
     (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation n K A).toMonoidHom.comp
       (SpecialLinearGroup.map σ.toRingHom) with hφ
   have hkey : φ.comp Dt.subtype = Dt.subtype := by
-    refine eq_of_inv_mul_mem_center' _ _ fun g => ?_
+    refine eq_of_inv_mul_mem_center _ _ fun g => ?_
     have h1 := hfix g g.2
     rw [hα, MulAut.mul_apply, fieldAut_proj, conjAut_proj] at h1
     have h2 := proj_eq_proj_iff.1 h1
@@ -286,12 +270,6 @@ theorem det_blk_ne_zero (A : GL (Fin 3) K) (hA : LZ (A : Matrix (Fin 3) (Fin 3) 
   rw [h, mul_zero] at hd
   exact (Matrix.isUnit_iff_isUnit_det _).1 A.isUnit |>.ne_zero hd
 
-omit [Finite K] [CharP K 2] in
-theorem fixed_pow {σ : K ≃+* K} {x : K} (h : σ x = x) (k : ℕ) : (σ ^ k) x = x := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ']; exact (congrArg σ ih).trans h
-
 theorem not_three_dvd_orderOf (Dt : Subgroup (SpecialLinearGroup (Fin 3) K)) (hDp : ⁅Dt, Dt⁆ = Dt)
     (hDQ : Dt ≤ stabilizer (flagSpace 3 K 1)) {b : ℕ}
     (hb : b = padicValNat 3 (Nat.card K ^ 2 - 1)) (hb1 : 1 ≤ b)
@@ -339,26 +317,6 @@ section Eps
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem map_toMonoidHom_mul' {G : Type*} [Group G] (α β : MulAut G) (H : Subgroup G) :
-    H.map (α * β).toMonoidHom = (H.map β.toMonoidHom).map α.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-omit [Finite K] [CharP K 2] in
-theorem finrank_coordImage' {n : ℕ} (σ : K ≃+* K) (W : Submodule K (Fin n → K)) :
-    Module.finrank K (coordImage σ W) = Module.finrank K W := by
-  let j : W ≃+ coordImage σ W :=
-    { toFun := fun w => ⟨fun i => σ (w.1 i), coord_mem_coordImage w.2⟩
-      invFun := fun v => ⟨fun i => σ.symm (v.1 i), v.2⟩
-      left_inv := fun w => by ext i; simp
-      right_inv := fun v => by ext i; simp
-      map_add' := fun v w => by ext i; simp }
-  have h := rank_eq_of_equiv_equiv (σ : K → K) j σ.bijective (fun r w => by
-    refine Subtype.ext (funext fun i => ?_)
-    show σ (((r • w : W) : Fin n → K) i) = (σ r • (j w : coordImage σ W) : Fin n → K) i
-    simp [j])
-  rw [Module.finrank, Module.finrank, h]
-
 omit [Finite K] [CharP K 2] in
 theorem finrank_map_mulVecLin' {n : ℕ} (A : GL (Fin n) K) (W : Submodule K (Fin n → K)) :
     Module.finrank K (W.map (mulVecLin (A : Matrix (Fin n) (Fin n) K))) = Module.finrank K W := by
@@ -393,7 +351,7 @@ theorem not_typeExchanging (A : GL (Fin 3) K) (σ : K ≃+* K) :
   set W' := (coordImage σ (dotOrth W₁)).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) with hW'
   have hmap : (projStabilizer W₁).map
       (conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K).toMonoidHom = projStabilizer W' := by
-    rw [map_toMonoidHom_mul', map_toMonoidHom_mul', h9, h8, h7]
+    rw [map_mulAut_mul, map_mulAut_mul, h9, h8, h7]
   have hrank : Module.finrank K W' = 2 := by
     rw [hW', finrank_map_mulVecLin', finrank_coordImage', finrank_dotOrth, hW₁rank]
   obtain ⟨-, hdisj, -⟩ := intrinsic_extremal_parabolics (K := K) (n := 3) 2 (le_refl 3)
@@ -410,10 +368,6 @@ end Eps
 section Scalar
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-theorem map_one_ringEquiv (M : Matrix (Fin 3) (Fin 3) K) : M.map (⇑(1 : K ≃+* K)) = M := by
-  ext i j; rfl
 
 omit [Finite K] [CharP K 2] in
 theorem map_one_ringEquiv2 (M : Matrix (Fin 2) (Fin 2) K) : M.map (⇑(1 : K ≃+* K)) = M := by
@@ -485,7 +439,7 @@ theorem scalar_of_rel (Dt : Subgroup (SpecialLinearGroup (Fin 3) K)) (hDp : ⁅D
   have hrel' : ∀ g ∈ Dt, (B : Matrix (Fin 3) (Fin 3) K) *
       (g : Matrix (Fin 3) (Fin 3) K).map (⇑(1 : K ≃+* K)) =
       (g : Matrix (Fin 3) (Fin 3) K) * (B : Matrix (Fin 3) (Fin 3) K) := by
-    intro g hg; rw [map_one_ringEquiv]; exact hrel g hg
+    intro g hg; rw [map_one_ringAut]; exact hrel g hg
   have hLZ := LZ_of_rel Dt hDp hDQ hb1 hst hord B 1 hrel'
   refine ⟨hLZ, ?_⟩
   have hbr := blk_rel Dt hDQ B 1 hLZ hrel'
@@ -604,11 +558,6 @@ theorem three_dvd_card_sq_sub_one : 3 ∣ Nat.card K ^ 2 - 1 := by
   rw [Nat.card_eq_fintype_card, hf, ← pow_mul, mul_comm, pow_mul]
   simpa using Nat.sub_dvd_pow_sub_pow 4 1 f
 
-omit [Finite K] [CharP K 2] in
-theorem conjAut_scalar (c : Kˣ) :
-    conjAut 3 K (Matrix.GeneralLinearGroup.scalar (Fin 3) c) = 1 := by
-  simp [conjAut, CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_scalar]
-
 theorem cyclic_of_fixing_perfect (D : Subgroup (projectiveSL 3 K)) (hDp : ⁅D, D⁆ = D)
     (hDP : D ≤ projStabilizer (flagSpace 3 K 1)) (s : projectiveSL 3 K) (hsD : s ∈ D)
     (hs : orderOf s = 3 ^ padicValNat 3 (Nat.card K ^ 2 - 1))
@@ -647,7 +596,7 @@ theorem cyclic_of_fixing_perfect (D : Subgroup (projectiveSL 3 K)) (hDp : ⁅D, 
         (g : Matrix (Fin 3) (Fin 3) K) * (B : Matrix (Fin 3) (Fin 3) K) := by
       intro g hg
       have := hrel g hg
-      rwa [map_one_ringEquiv] at this
+      rwa [map_one_ringAut] at this
     exact scalar_of_rel Dt hDtp hDtQ hb1 hst hord B hrel'
   have hfacts : ∀ B : G, (B.1 : Matrix (Fin 3) (Fin 3) K) 1 1 ≠ 0 ∧
       (B.1 : Matrix (Fin 3) (Fin 3) K) 0 0 ≠ 0 := fun B => by
@@ -703,7 +652,7 @@ theorem cyclic_of_fixing_perfect (D : Subgroup (projectiveSL 3 K)) (hDp : ⁅D, 
         (linear_combination (B.1 : Matrix (Fin 3) (Fin 3) K) 0 0 *
           (B.1 : Matrix (Fin 3) (Fin 3) K) 0 2 * h2')
     have hsq : (conjAut 3 K B.1) ^ 2 = 1 := by
-      rw [sq, ← map_mul, hBB, conjAut_scalar]
+      rw [sq, ← map_mul, hBB, ASVolI.burnsideF447_conjAut_scalar]
     have hα2 : ((c B : U)) ^ 2 = 1 := Subtype.ext (by
       rw [Subgroup.coe_pow, hcval]; exact hsq)
     obtain ⟨k, hk⟩ := hU3 (c B)

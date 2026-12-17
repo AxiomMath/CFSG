@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M23L34Rels
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -120,7 +122,7 @@ theorem quasisimple_closure_of_cover {G : Type} [Group G]
     rw [Subgroup.coe_pow, Subgroup.coe_mul]
     exact h7.symm
   have hclJ : Subgroup.closure ({u', v'} : Set ↥J) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top hJ' huJ hvJ
+    closure_pair_top hJ' huJ hvJ
   have hclQ :
       Subgroup.closure ({QuotientGroup.mk' N u', QuotientGroup.mk' N v'} : Set (↥J ⧸ N)) = ⊤ := by
     have h1 : Subgroup.closure (QuotientGroup.mk' N '' ({u', v'} : Set ↥J)) = ⊤ := by
@@ -207,7 +209,7 @@ theorem quasisimple_closure_of_cover {G : Type} [Group G]
     rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hab.2
   have hclJ2 : Subgroup.closure ({y', e'} : Set ↥J) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top hJdef hyJ heJ
+    closure_pair_top hJdef hyJ heJ
   have hcomm_top : commutator ↥J = ⊤ := by
     have hle : Subgroup.closure ({y', e'} : Set ↥J) ≤ commutator ↥J := by
       rw [Subgroup.closure_le]

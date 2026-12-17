@@ -44,7 +44,6 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.E2Statements
 import CFSG.Quasithin.Background.InternalSecB51
@@ -68,7 +67,6 @@ import CFSG.Quasithin.Vol2.Ch11StatementsB
 import CFSG.Quasithin.Vol2.Ch11StatementsE
 import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 import CFSG.RankThree.LocalRank.SelectorCases
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KLC.LayerData
 import CFSG.RankThree.PartOne.KLCE.EngineGroup
 import CFSG.RankThree.PartOne.KLCE.TypeSL
@@ -116,10 +114,10 @@ theorem commutator_eq_bot_of_mem_fundamentalSubgroups_trialityD4 (hp2 : p ≠ 2)
   have hWR' := centralizer_le_normalizer_of_mem_fundamentalSubgroups hp2 hfund hadm hR' hz'
   have hRN : R ≤
       Subgroup.normalizer (R' : Set (Generic.modelUniv .trialityD4 0 p e Fact.out).K) :=
-    (Disconnected.AschTight.Sec6Gen.le_centralizer_of_isUniqueInvolution hz).trans hWR'
+    (Q3.PhilipHall.Frame.le_centralizer_of_unique hz).trans hWR'
   have hR'N : R' ≤
       Subgroup.normalizer (R : Set (Generic.modelUniv .trialityD4 0 p e Fact.out).K) :=
-    (Disconnected.AschTight.Sec6Gen.le_centralizer_of_isUniqueInvolution hz').trans hWR
+    (Q3.PhilipHall.Frame.le_centralizer_of_unique hz').trans hWR
   by_cases hconj : ∃ g, R' = R.map (MulAut.conj g).toMonoidHom
   · obtain ⟨g, hg⟩ := hconj
     have hg' : R' = Generic.conjSub g R := hg

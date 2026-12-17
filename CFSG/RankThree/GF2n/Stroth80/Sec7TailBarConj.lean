@@ -21,13 +21,13 @@ theorem bar_injective_of_ge {S T : Subgroup G} (hQS : Q ≤ S) (hQT : Q ≤ T) (
   ext x
   constructor
   · intro hx
-    have h1 := (mk_mem_bar_iff_sec4 hQS ⟨x, hSM hx⟩).mpr hx
+    have h1 := (mk_mem_bar_iff hQS ⟨x, hSM hx⟩).mpr hx
     rw [h] at h1
-    exact (mk_mem_bar_iff_sec4 hQT _).mp h1
+    exact (mk_mem_bar_iff hQT _).mp h1
   · intro hx
-    have h1 := (mk_mem_bar_iff_sec4 hQT ⟨x, hTM hx⟩).mpr hx
+    have h1 := (mk_mem_bar_iff hQT ⟨x, hTM hx⟩).mpr hx
     rw [← h] at h1
-    exact (mk_mem_bar_iff_sec4 hQS _).mp h1
+    exact (mk_mem_bar_iff hQS _).mp h1
 
 omit [Finite G] in
 theorem Q_le_conjSubgroup {S : Subgroup G} (hQS : Q ≤ S) (hQM : Q ≤ M) (g : M) :
@@ -45,8 +45,8 @@ theorem conjSubgroup_bar {S : Subgroup G} (hQS : Q ≤ S) (hQM : Q ≤ M) (g : M
   have hQc := Q_le_conjSubgroup hQS hQM g
   ext z
   obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) z
-  rw [mem_conjSubgroup, ← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff_sec4 hQS,
-    mk_mem_bar_iff_sec4 hQc, mem_conjSubgroup]
+  rw [mem_conjSubgroup, ← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff hQS,
+    mk_mem_bar_iff hQc, mem_conjSubgroup]
   simp [mul_assoc]
 
 theorem pCore_hat_eq_bot (hc : Ctx M Q Z B) [(Q.subgroupOf (H0 M Z)).Normal] :
@@ -114,7 +114,7 @@ theorem exists_Hconj_of_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp 
       have : gb = (gb⁻¹)⁻¹ := (inv_inv gb).symm
       rw [this, hgky]; group
     rw [e, ← CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
-      CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem hk)]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem hk)]
   have hcb : conjSubgroup gb (bar M Q Z0) = bar M Q (conjSubgroup g Z0) :=
     conjSubgroup_bar hQZ0 hQM ⟨g, hg⟩
   refine ⟨y⁻¹, (bar M Q (H0 M Z)).inv_mem hy, ?_, ?_⟩

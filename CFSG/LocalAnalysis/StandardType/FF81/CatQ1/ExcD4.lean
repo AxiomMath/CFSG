@@ -38,14 +38,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.A318POutCheap
 public import CFSG.Quasithin.Background.A3Structure312
@@ -68,7 +60,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSubfield
 public import CFSG.RankThree.PartOne.KC.SymplecticMultiplicity
 public import CFSG.RankThree.PartOne.KC.SymplecticOrthogonalNoninner
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
 public import CFSG.RankThree.PartOne.S11c.Sec66TModels
@@ -93,77 +84,26 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.PartTwo.Toolkit.M12Local
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J4SOuter
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1001Base
 public import Certificates.Certificate10027
 public import Certificates.Certificate1004
 public import Certificates.Certificate1006
 public import Certificates.Certificate1007
-public import Certificates.Certificate1007Base
-public import Certificates.Certificate1008
 public import Certificates.Certificate1010
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
 public import Certificates.Certificate1011
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate1013
-public import Certificates.Certificate1014
-public import Certificates.Certificate1014Base
-public import Certificates.Certificate1015
-public import Certificates.Certificate1017
-public import Certificates.Certificate1018
-public import Certificates.Certificate1018Base
-public import Certificates.Certificate1019
 public import Certificates.Certificate14953
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2160
-public import Certificates.Certificate2207
-public import Certificates.Certificate2246
 public import Certificates.Certificate2293
-public import Certificates.Certificate2294
-public import Certificates.Certificate2304
-public import Certificates.Certificate2305
-public import Certificates.Certificate2308
 public import Certificates.Certificate2323
-public import Certificates.Certificate3037
-public import Certificates.Certificate3037Base
-public import Certificates.Certificate3038
-public import Certificates.Certificate3038Base
-public import Certificates.Certificate3148
-public import Certificates.Certificate3148Base
-public import Certificates.Certificate3150
-public import Certificates.Certificate3150Base
-public import Certificates.Certificate3151
-public import Certificates.Certificate3151Base
-public import Certificates.Certificate3152
-public import Certificates.Certificate3152Base
-public import Certificates.Certificate3153
-public import Certificates.Certificate3153Base
-public import Certificates.Certificate3154
-public import Certificates.Certificate3154Base
 public import Certificates.Certificate5133
 public import Certificates.Certificate6006
 public import Certificates.Certificate8153
@@ -174,6 +114,31 @@ public import Certificates.Certificate8166
 public import Certificates.Certificate8169
 public import Certificates.Certificate8171
 public import Certificates.Certificate9124
+public import CFSG.Sporadic.SuzOddCore.GammaStab
+public import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import Certificates.Data.CFSGNative.Fi22.LH
+public import Certificates.Data.CFSGNative.Fi23.Tr
+public import CFSG.Certificates.KernelBound
+public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22FaithfulCheckInputs
+public import CFSG.Sporadic.Fi23.InvCertInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Derivs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Inputs
+public import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+public import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+public import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.Monster.B.Fischer.Fi22CentralizerCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
 
 public section
 
@@ -202,7 +167,7 @@ theorem outerThreeBig_D4
   have hu3' : MulAut.congr φ u ^ 3 = 1 := by rw [← map_pow, hu3, map_one]
   have hu_inn : u ∉ inner K := fun ⟨k, hk⟩ => hout k hk.symm
   have hout2 : MulAut.congr φ u ∉ inner (adjointGroup Tag.D4 (GaloisField q.p q.exponent)) :=
-    fun hin => hu_inn ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff φ u).mp hin)
+    fun hin => hu_inn ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv φ u).mp hin)
   have h27 := hF (GaloisField q.p q.exponent) (MulAut.congr φ u) hu3' hout2
   rw [CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr φ u] at h27
   exact Or.inl h27

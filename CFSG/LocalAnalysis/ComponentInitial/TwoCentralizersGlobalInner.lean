@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.TwoCentralizerIntersectionCenter
 public import CFSG.GroupActions.SubgroupStabilizerOuterBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,34 +13,6 @@ open Subgroup CFSG.GroupActions
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem map_centralizer_singleton_of_apply_eq {α : MulAut G} {x : G} (hx : α x = x) :
-    (centralizer ({x} : Set G)).map α.toMonoidHom = centralizer ({x} : Set G) := by
-  ext g
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    have hh' : h * x = x * h := mem_centralizer_singleton_iff.1 hh
-    rw [mem_centralizer_singleton_iff]
-    change α h * x = x * α h
-    rw [← hx, ← map_mul, hh', map_mul]
-  · intro hg
-    have hg' : g * x = x * g := mem_centralizer_singleton_iff.1 hg
-    refine ⟨α.symm g, ?_, α.apply_symm_apply g⟩
-    rw [mem_centralizer_singleton_iff]
-    have hx' : α.symm x = x := by rw [MulEquiv.symm_apply_eq, hx]
-    change α.symm g * x = x * α.symm g
-    rw [← hx', ← map_mul, hg', map_mul]
-
-theorem inner_of_mulEquiv {K K' : Type*} [Group K] [Group K'] (φ : K ≃* K')
-    (h : ∀ β : MulAut K, ∃ k, β = MulAut.conj k) : ∀ γ : MulAut K', ∃ k', γ = MulAut.conj k' := by
-  intro γ
-  obtain ⟨k, hk⟩ := h ((φ.trans γ).trans φ.symm)
-  refine ⟨φ k, ?_⟩
-  ext k'
-  have h1 := congrArg (fun β : MulAut K => φ (β (φ.symm k'))) hk
-  simp only [MulEquiv.trans_apply, MulEquiv.apply_symm_apply, MulAut.conj_apply] at h1
-  rw [MulAut.conj_apply, h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 variable [Finite G]
 
@@ -154,7 +128,7 @@ theorem two_centralizers_force_global_inner_automorphisms {x : G} (hx : orderOf 
         rw [MulAut.conj_apply, inv_inv]
         group
   have hautH₁ : ∀ γ : MulAut (centralizer ({y} : Set G)), ∃ k, γ = MulAut.conj k :=
-    inner_of_mulEquiv (((MulAut.conj τ⁻¹).subgroupMap (centralizer ({x} : Set G))).trans
+    forall_eq_conj_of_mulEquiv (((MulAut.conj τ⁻¹).subgroupMap (centralizer ({x} : Set G))).trans
       (MulEquiv.subgroupCongr hHH₁)) hautH
   obtain ⟨d', hd'⟩ := hautH₁ (subgroupStabRestrict _ ⟨α₂, hα₂H₁⟩)
   have hα₂k : ∀ k ∈ centralizer ({y} : Set G), α₂ k = d' * k * (d' : G)⁻¹ := by

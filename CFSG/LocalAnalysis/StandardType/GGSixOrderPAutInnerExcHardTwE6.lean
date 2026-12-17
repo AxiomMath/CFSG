@@ -34,11 +34,8 @@ public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -82,7 +79,7 @@ theorem sylowTorus_or_card_lt_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
       · have h2c : degCountTw (orderOf (((ℓ ^ f : ℕ)) : ZMod p)) = 2 := by omega
         obtain ⟨e, he⟩ : ∃ e, orderOf (((ℓ ^ f : ℕ)) : ZMod p) = e := ⟨_, rfl⟩
         rw [he] at h2c
-        rcases degCountTw_eq_two h2c with rfl | rfl
+        rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCountTw_eq_two' h2c with rfl | rfl
         · have hle := (sylowTorus_twistedE6_three hℓ hf K hK σ hσ hp he).rankLE2 hp le_rfl A hA
           omega
         · have hle := (sylowTorus_twistedE6_four hℓ hf K hK σ hσ hp he).rankLE2 hp le_rfl A hA

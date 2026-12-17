@@ -3,35 +3,14 @@ module
 public import CFSG.Open.StatedDefs
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.Transvection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13.Ch4.NSB
 
 open Matrix
-
-theorem statedSL_zmod_two_eq_top (m : ℕ) :
-    CFSG.Open.StatedSL m (ZMod 2) = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  have hu : IsUnit (g : Matrix (Fin m) (Fin m) (ZMod 2)).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp g.isUnit
-  have hdet : (g : Matrix (Fin m) (Fin m) (ZMod 2)).det = 1 := by
-    have hne : (g : Matrix (Fin m) (Fin m) (ZMod 2)).det ≠ 0 := isUnit_iff_ne_zero.mp hu
-    clear hu
-    revert hne
-    generalize (g : Matrix (Fin m) (Fin m) (ZMod 2)).det = d
-    revert d
-    decide
-  have hmem : g ∈ {A : GL (Fin m) (ZMod 2) | (A : Matrix (Fin m) (Fin m) (ZMod 2)).det = 1} :=
-    hdet
-  exact Subgroup.subset_closure hmem
-
-private theorem transvection_mulVec_zmod_two {m : ℕ} (i j : Fin m) (w : Fin m → ZMod 2) :
-    (Matrix.transvection i j (1 : ZMod 2)).mulVec w = w + Pi.single i (w j) := by
-  funext l
-  simp [Matrix.transvection, Matrix.add_mulVec, Matrix.single_mulVec, Pi.single_apply,
-    Function.update_apply]
 
 private theorem transvection_isUnit_det_zmod_two {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
     IsUnit (Matrix.transvection i j (1 : ZMod 2)).det := by
@@ -61,7 +40,7 @@ theorem invariant_subspace_gl (m : ℕ) (W : Submodule (ZMod 2) (Fin m → ZMod 
       Matrix.GeneralLinearGroup.mk'' (Matrix.transvection i j (1 : ZMod 2))
         (transvection_isUnit_det_zmod_two hij)
     have hg : (Matrix.transvection i j (1 : ZMod 2)).mulVec w ∈ W := hW g w hwW
-    rw [transvection_mulVec_zmod_two, hwj] at hg
+    rw [transvection_mulVec_nsbg, hwj] at hg
     exact (W.add_mem_iff_right hwW).mp hg
   have hej : (Pi.single j (1 : ZMod 2) : Fin m → ZMod 2) ∈ W := by
     have hS : (∑ l ∈ Finset.univ.erase j,
@@ -93,9 +72,6 @@ theorem invariant_subspace_gl (m : ℕ) (W : Submodule (ZMod 2) (Fin m → ZMod 
   rw [hv]
   exact W.sum_mem fun i _ => W.smul_mem _ (hall i)
 
-private theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by
-  decide
-
 theorem natural_twist {X : Type*} [Group X] {m k : ℕ} (hm : 0 < m) (hk : 0 < k)
     (ρ ρ' : X →* GL (Fin m) (ZMod 2)) (hρ : Function.Surjective ρ)
     (Φ : (Fin k → Fin m → ZMod 2) ≃+ (Fin k → Fin m → ZMod 2))
@@ -107,7 +83,7 @@ theorem natural_twist {X : Type*} [Group X] {m k : ℕ} (hm : 0 < m) (hk : 0 < k
     { toFun := fun u => Φ u
       map_add' := fun u v => Φ.map_add u v
       map_smul' := fun c u => by
-        rcases zmod_two_cases c with rfl | rfl <;> simp }
+        rcases zmod2_cases c with rfl | rfl <;> simp }
   let Ψ : Fin k → Fin k → (Fin m → ZMod 2) →ₗ[ZMod 2] (Fin m → ZMod 2) := fun i j =>
     (LinearMap.proj i).comp
       (Φl.comp (LinearMap.single (ZMod 2) (fun _ : Fin k => Fin m → ZMod 2) j))
@@ -185,13 +161,13 @@ theorem natural_twist {X : Type*} [Group X] {m k : ℕ} (hm : 0 < m) (hk : 0 < k
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hQm, hPm, Matrix.one_mulVec, ← he,
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hQm, hPm, Matrix.one_mulVec, ← he,
       LinearEquiv.apply_symm_apply]
   have hQP : Qm * Pm = 1 := by
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hQm, hPm, Matrix.one_mulVec, ← he,
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hQm, hPm, Matrix.one_mulVec, ← he,
       LinearEquiv.symm_apply_apply]
   have hcomm : ∀ x : X, Pm * (ρ x : Matrix (Fin m) (Fin m) (ZMod 2)) =
       (ρ' x : Matrix (Fin m) (Fin m) (ZMod 2)) * Pm := by
@@ -199,7 +175,7 @@ theorem natural_twist {X : Type*} [Group X] {m k : ℕ} (hm : 0 < m) (hk : 0 < k
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hPm]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hPm]
     exact hblock x i0 j0 v
   refine ⟨⟨Pm, Qm, hPQ, hQP⟩, fun x => ?_⟩
   apply Units.ext

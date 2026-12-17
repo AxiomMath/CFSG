@@ -12,12 +12,6 @@ namespace CFSG.LargeExtraspecial.SMod20
 
 open CFSG.SmithE CFSG.F4.Native CFSG.Fischer
 
-theorem f4mul_lt_four (x y : ℕ) : f4mul x y < 4 := by
-  dsimp only [f4mul]
-  generalize x % 2 * (y % 2) + x / 2 * (y / 2) = a
-  generalize x % 2 * (y / 2) + x / 2 * (y % 2) + x / 2 * (y / 2) = b
-  omega
-
 theorem wedgeCode_foldl_lt (W : ℕ × ℕ × ℕ) (n : ℕ) :
     (List.range n).foldl (fun acc k => acc + f4mul (wedgeScalar W) (pluck W k) * 4 ^ k) 0 <
       4 ^ n := by
@@ -25,7 +19,7 @@ theorem wedgeCode_foldl_lt (W : ℕ × ℕ × ℕ) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, pow_succ]
-    have h := f4mul_lt_four (wedgeScalar W) (pluck W n)
+    have h := CFSG.SmithE.K.f4mul_lt (wedgeScalar W) (pluck W n)
     have h4 : f4mul (wedgeScalar W) (pluck W n) * 4 ^ n ≤ 3 * 4 ^ n :=
       Nat.mul_le_mul_right _ (by omega)
     omega

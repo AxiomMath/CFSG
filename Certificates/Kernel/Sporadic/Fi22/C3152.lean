@@ -12,6 +12,7 @@ public import Certificates.Kernel.Fi22Core.Matrix
 public import Certificates.Kernel.Sporadic.Fi22.G3147
 public import CFSG.Monster.B.Fischer.Fi22FaithfulCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 
 public section
 
@@ -21,19 +22,6 @@ namespace CertificateChecks.KernelSpor.F3152
 
 open CFSG.F3.Native CFSG.KS.F3L CFSG.KS.F3152 CFSG.Monster.B.Fischer CFSG.Monster.B.Fischer.Native
 open CFSG.KS.Raw CFSG.KC.Enum CFSG.Monster.B.Co2.Native CertificateChecks.KernelFi22C
-
-theorem parLt_true {n chunks : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    parLt n chunks p = true := by
-  unfold parLt
-  rw [List.all_eq_true]
-  intro x hx
-  obtain ⟨c, -, rfl⟩ := List.mem_map.1 hx
-  change allLt (n / chunks + 1) (fun k => !(decide (c * (n / chunks + 1) + k < n)) ||
-    p (c * (n / chunks + 1) + k)) = true
-  refine CFSG.Monster.B.Co2.allLt_iff.2 fun k _ => ?_
-  by_cases hk : c * (n / chunks + 1) + k < n
-  · simp [h _ hk]
-  · simp [hk]
 
 theorem any_of {n : Nat} {f : (i : Nat) → i < n → Bool} {i : Nat} (hi : i < n) (h : f i hi = true) :
     Nat.any n f = true := by
@@ -87,7 +75,7 @@ theorem polar_eq {r : Nat} (hr : r < 3510) : polarRows fi22FormsBytes (752 * r) 
 theorem ti_get : TI.CH.length = 1 ∧ (∀ r < 1, TI.CH[r]? = some ((TI.CH.getD r (0, 0)).1, 752) ∧
     lineOK ((fun _ => SL 3510) r) (TI.CH.getD r (0, 0)).1 = true) := by
   have h := inv_line
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   rw [nilK_iff, dropK_eq, List.drop_eq_nil_iff] at h2
   have h2' : TI.CH.length ≤ 1 := h2
@@ -147,7 +135,7 @@ theorem pullB_at {r : Nat} (hr : r < 3510) :
 
 theorem tr_eqs : trLane 77 LA = SL 3512 ∧ trLane 77 LB = SL 3513 := by
   have h := tr_ok
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact ⟨eqV_iff.1 h.1, eqV_iff.1 h.2⟩
 
 theorem action_of {k : Nat} (hk : k < 2) {A : Array V} {LAx LAt : V} (hA : A = unlane 77 LAx)
@@ -158,7 +146,7 @@ theorem action_of {k : Nat} (hk : k < 2) {A : Array V} {LAx LAt : V} (hA : A = u
     actionOK fi22FormsBytes (fi22ChainGen k) A 4 = true := by
   unfold actionOK
   dsimp only
-  apply parLt_true
+  apply CFSG.KC.Fi22Snd.parLt_of_all
   intro r hr
   obtain ⟨h1, h2⟩ := hpull r hr
   rw [gen_get hk hr, Bool.and_eq_true, decide_eq_true_eq]
@@ -176,7 +164,7 @@ theorem inv_ok :
     pullbackOK fi22InvFormBytes 0 fi22InvFormBytes 0 CFSG.Sporadic.Fi22.Native.matB
       (transpose 77 CFSG.Sporadic.Fi22.Native.matB) = true := by
   have h := inv_pull
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact ⟨pullback_of_lanes matA_eq canons.1.wf tr_eqs.1 polar_inv polar_inv (eqV_iff.1 h.1),
     pullback_of_lanes matB_eq canons.2.1.wf tr_eqs.2 polar_inv polar_inv (eqV_iff.1 h.2)⟩
 
@@ -217,7 +205,7 @@ theorem any2_of {f g : Nat → Nat}
 
 theorem distinct_ok : distinctOK fi22FormsBytes 4 = true := by
   unfold distinctOK
-  apply parLt_true
+  apply CFSG.KC.Fi22Snd.parLt_of_all
   intro r hr
   rw [CFSG.Monster.B.Co2.allLt_iff]
   intro r' hr'
@@ -243,7 +231,7 @@ theorem rowsK_spec {L : V} : ∀ (l : List V) (i n : Nat), rowsK L l i n = true 
   | x :: l, i, n, h, t, ht => by
     change Bool.rec (motive := fun _ => Bool) false (rowsK L l (Nat.succ i) (Nat.pred n))
       (eqV x (blk 77 L i)) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
     rcases t with _ | t
     · rw [List.getElem_cons_zero, eqV_iff.1 h.1, Nat.add_zero]
     · rw [List.getElem_cons_succ, rowsK_spec l _ _ h.2 t (by simpa using ht)]
@@ -265,7 +253,7 @@ theorem bi_wf : wfM fi22Bi = true := by
 
 theorem bi_inv : eqM 77 (mul 77 (polarRows fi22InvFormBytes 0) fi22Bi) (idM 77) = true := by
   have h := bi_id
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   have e : mulLane 77 (spreadE 77 77) (SL 3510) (SL 3511) = LI := (eqV_iff.1 h.1).trans (eqV_iff.1 h.2)
   rw [polar_inv, bi_eq, mul_unlane (by norm_num), idM_eq, e]
   exact eqM_self (unlane_size _ _)

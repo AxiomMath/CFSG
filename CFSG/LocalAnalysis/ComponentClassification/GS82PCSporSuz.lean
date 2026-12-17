@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSporOrd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.ResidualA8Proof
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7CF24Main
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.ComponentClassification.GS82PumpInputs.PCSpor
 
 open CFSG Subgroup CFSG.Blueprint CFSG.ComponentClassification.CatLeaf HarrisLit.T1.SporRow
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem eq_eight_of_factorial_div_two {n : ℕ} (h : n.factorial / 2 = 20160) : n = 8 := by
-  by_cases hn : n < 9
-  · interval_cases n <;> simp_all [Nat.factorial]
-  · have h1 : Nat.factorial 9 ≤ n.factorial := Nat.factorial_le (not_lt.1 hn)
-    have h2 : Nat.factorial 9 / 2 ≤ n.factorial / 2 := Nat.div_le_div_right h1
-    rw [h] at h2
-    exact absurd h2 (by decide)
 
 
 theorem false_of_suz (hMcard : Nat.card Open.MonsterY443Derived = Open.monsterOrder)
@@ -74,7 +67,7 @@ theorem false_of_suz (hMcard : Nat.card Open.MonsterY443Derived = Open.monsterOr
     have hFix : fixedSubgroup β = CatFactsL4U4.OutInv.fixSub β := by
       ext x
       exact Iff.rfl
-    have hge := GSThmB.cf24CenterGe Y h.quasisimple (isPGroup_center_of_pPrimeCore_eq_bot h.oddCore)
+    have hge := GSThmB.cf24CenterGe Y h.quasisimple (Sol78.center_isPGroup_two h.oddCore)
       ⟨e⟩ β (MulEquiv.ext h.inv) T (hFix ▸ h.le) (hFix ▸ hI.compT) hLT
     have hcard : Nat.card (center T) ≤ 2 := by
       rw [← hZ, ← Subgroup.card_map_of_injective T.subtype_injective]

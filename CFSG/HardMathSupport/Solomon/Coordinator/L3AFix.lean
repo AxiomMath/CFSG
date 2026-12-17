@@ -7,6 +7,9 @@ import CFSG.Quasithin.Vol2.F134Orders
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Omega
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -21,19 +24,12 @@ section Cover
 
 variable {π : Bool} {p f : ℕ} {K : Type} [Field K]
 
-theorem frobGL_comp_eq' {K : Type} [Field K] {ψ ψ' : K ≃+* K} (h : ∀ c, ψ' (ψ c) = c)
-    (A : GL (Fin 3) K) : frobGL ψ' (frobGL ψ A) = A := by
-  apply Units.ext
-  rw [coe_frobGL, coe_frobGL]
-  ext i k
-  simp only [Matrix.map_apply, h]
-
 @[expose] noncomputable def frobSL (hK : PiField π p f K) (σ : K ≃+* K) :
     MulAut ↥(slPi π 3 (p ^ f) K) where
   toFun s := ⟨frobGL σ s, frobGL_mem_slPi hK σ s.2⟩
   invFun s := ⟨frobGL σ.symm s, frobGL_mem_slPi hK σ.symm s.2⟩
-  left_inv s := Subtype.ext (frobGL_comp_eq' (fun c => σ.symm_apply_apply c) s)
-  right_inv s := Subtype.ext (frobGL_comp_eq' (fun c => σ.apply_symm_apply c) s)
+  left_inv s := Subtype.ext (RankThree.PartTwo.Sec4.frobGL_comp_eq (fun c => σ.symm_apply_apply c) s)
+  right_inv s := Subtype.ext (RankThree.PartTwo.Sec4.frobGL_comp_eq (fun c => σ.apply_symm_apply c) s)
   map_mul' _ _ := Subtype.ext (map_mul (frobGL σ) _ _)
 
 theorem coe_frobSL (hK : PiField π p f K) (σ : K ≃+* K) (s : ↥(slPi π 3 (p ^ f) K)) :
@@ -63,14 +59,6 @@ theorem exists_three_mul (hK : PiField π p f K) {σ : K ≃+* K} (hσ : orderOf
   · exact h3
   · exact (Nat.Coprime.dvd_of_dvd_mul_left (by norm_num) h3 : 3 ∣ f) |> fun h => by
       obtain ⟨k, hk⟩ := h; exact ⟨k, hk⟩
-
-theorem eq_or_eq_sq_of_pow' {F : Type} [Field F] {r : ℕ} {φ ψ : F ≃+* F} (hφ : ∀ c, φ c = c ^ r)
-    (hψ : (∀ c, ψ c = c ^ r) ∨ ∀ c, ψ c = c ^ (r ^ 2)) : ψ = φ ∨ ψ = φ ^ 2 := by
-  rcases hψ with h | h
-  · exact Or.inl (RingEquiv.ext fun c => by rw [h, hφ])
-  · refine Or.inr (RingEquiv.ext fun c => ?_)
-    have h2 : (φ ^ 2) c = φ (φ c) := by rw [pow_two, RingAut.mul_apply]
-    rw [h, h2, hφ, hφ, ← pow_mul, pow_two]
 
 theorem exists_fixed_data (hK : PiField π p f K) {σ : K ≃+* K} (hσ : orderOf σ = 3) :
     ∃ (f₀ : ℕ) (φ : K ≃+* K) (K₀ : Subfield K), f = 3 * f₀ ∧
@@ -102,14 +90,6 @@ theorem exists_fixed_data (hK : PiField π p f K) {σ : K ≃+* K} (hσ : orderO
     have h2 : 2 * n / 3 = n / 3 * 2 := by omega
     rw [h, h2, pow_mul]
 
-theorem isQuasisimple_open {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨(Group.isPerfect_def (G := Q)).1 h.1, h.2.1⟩
-
-theorem isQuasisimple_open_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
-    (h : CFSG.Open.IsQuasisimple X') : CFSG.Open.IsQuasisimple X :=
-  CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm h
-
 theorem isQuasisimple_slPi (hK : PiField π p f K) (hq : π = false → p ^ f ≠ 2) :
     CFSG.Open.IsQuasisimple ↥(slPi π 3 (p ^ f) K) := by
   have := hK.finite
@@ -120,10 +100,10 @@ theorem isQuasisimple_slPi (hK : PiField π p f K) (hq : π = false → p ^ f �
     have hnq : ((3 : ℕ), p ^ f) ≠ (3, 2) := fun h => by
       simp only [Prod.mk.injEq, true_and] at h
       exact hq rfl h
-    exact isQuasisimple_open
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hcard le_rfl hnq).1
   · have h := CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 K le_rfl
-    exact isQuasisimple_open_of_mulEquiv (statedSLEquiv 3 K) (isQuasisimple_open h)
+    exact Open.IsQuasisimple.of_mulEquiv (statedSLEquiv 3 K) (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h)
 
 structure FrobData (hK : PiField π p f K) (σ : K ≃+* K) where
   f₀ : ℕ
@@ -274,11 +254,6 @@ theorem isQuasisimple_quotient_center {X : Type*} [Group X] (hq : CFSG.Open.IsQu
   have := hq.2
   exact e.isSimpleGroup
 
-theorem commutator_le_self {Y : Type*} [Group Y] (F : Subgroup Y) : ⁅F, F⁆ ≤ F := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem fixData_frobSL (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (h8 : π = false → p ^ f ≠ 8) {σ : K ≃+* K} (hσ : orderOf σ = 3) :
     FixData ↥(slPi π 3 (p ^ f) K) (frobSL hK σ) := by
@@ -286,7 +261,7 @@ theorem fixData_frobSL (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   have hq₀ := d.modThree hq
   have hne : π = false → p ^ d.f₀ ≠ 2 := fun h h2 => h8 h (by rw [d.pow_eq, h2]; norm_num)
   have hqs : CFSG.Open.IsQuasisimple ↥(fixSub (frobSL hK σ)) :=
-    isQuasisimple_open_of_mulEquiv d.fixEquiv (isQuasisimple_slPi d.hP hne)
+    Open.IsQuasisimple.of_mulEquiv d.fixEquiv (isQuasisimple_slPi d.hP hne)
   have hcen : ∀ z : ↥(slPi π 3 (p ^ f) K), z ∈ Subgroup.center ↥(slPi π 3 (p ^ f) K) →
       z ∈ d.incl.range := fun z hz => by
     rw [← d.map_center_incl hq] at hz
@@ -297,7 +272,7 @@ theorem fixData_frobSL (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     have := Subgroup.map_center_eq d.fixEquiv
     rw [← this]
     exact ⟨z, hz, rfl⟩
-  refine ⟨fixSub (frobSL hK σ), le_rfl, commutator_le_self _, fun a ha => ⟨0, by simpa using ha⟩,
+  refine ⟨fixSub (frobSL hK σ), le_rfl, Subgroup.commutator_le_self _, fun a ha => ⟨0, by simpa using ha⟩,
     hqs, ?_, ?_, ?_, ?_, ?_, fun _ => ⟨rfl, ?_⟩⟩
   ·
     cases π
@@ -397,13 +372,13 @@ theorem fixData_frobSL_proj (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   have hS₀p : Group.IsPerfect ↥(slPi π 3 (p ^ d.f₀) d.K₀) :=
     (Group.isPerfect_def).2 hS₀q.1
   have hcSP : Subgroup.center ↥(S.map pm) = ⊥ :=
-    center_eq_bot_of_mulEquiv_of_center_eq_bot e1.symm
+    GorensteinWalter.center_eq_bot_of_mulEquiv e1.symm
       (Group.IsPerfect.center_quotient_center_eq_bot _)
   refine ⟨S.map pm, ?_, fixSub_commutator_le_map hsurj hker hc,
     fun a ha => exists_pow_mem_map_fixSub hsurj hker h3 hc ha, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     rw [mem_fixSub, ← hc, mem_fixSub.1 hx]
-  · exact isQuasisimple_open_of_mulEquiv e1.symm (isQuasisimple_quotient_center hS₀q)
+  · exact Open.IsQuasisimple.of_mulEquiv e1.symm (isQuasisimple_quotient_center hS₀q)
   · exact isL3Type_of_mulEquiv e1 (isL3Type_slPi_quot d.hP hq₀)
   · intro z hz
     rw [hcSP] at hz
@@ -424,12 +399,6 @@ theorem fixData_frobSL_proj (hK : PiField π p f K) (hq : ModThree π (p ^ f))
 
 end Cover
 
-
-theorem isSLThreeEpsAny_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsSLThreeEpsAny Y) : IsSLThreeEpsAny Y' := by
-  rcases h with ⟨K, hK, hf, hc, ⟨g⟩⟩ | ⟨K, hK, hf, q, hc, hq, hq2, ⟨g⟩⟩
-  · exact Or.inl ⟨K, hK, hf, hc, ⟨e.symm.trans g⟩⟩
-  · exact Or.inr ⟨K, hK, hf, q, hc, hq, hq2, ⟨e.symm.trans g⟩⟩
 
 theorem fixSub_congr {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y') (α : MulAut Y) :
     fixSub (MulAut.congr e α) = (fixSub α).map e.toMonoidHom := by
@@ -464,7 +433,7 @@ theorem FixData.congr {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {α : M
     obtain ⟨a, ha, rfl⟩ := ha'
     obtain ⟨n, hn⟩ := hpow a ha
     exact ⟨n, ⟨a ^ 3 ^ n, hn, by simp⟩⟩
-  · exact isQuasisimple_open_of_mulEquiv g.symm hqs
+  · exact Open.IsQuasisimple.of_mulEquiv g.symm hqs
   · exact isL3Type_of_mulEquiv g hty
   · intro z' hz'
     have h1 : g.symm z' ∈ Subgroup.center ↥S := by
@@ -494,6 +463,6 @@ theorem FixData.congr {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {α : M
     rw [← hZ] at hz'
     obtain ⟨z, hz, rfl⟩ := hz'
     obtain ⟨hFS, hAny⟩ := hex ⟨z, hz, fun h => hz'1 (by simp [h])⟩
-    exact ⟨by rw [hF, hFS], isSLThreeEpsAny_of_mulEquiv g hAny⟩
+    exact ⟨by rw [hF, hFS], LocalBalance.Lemma512Ns.isSLThreeEpsAny_congr g hAny⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator

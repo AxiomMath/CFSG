@@ -73,11 +73,6 @@ theorem conjV_eq_one_of_conjZ_eq_one_of_sq_mem_centralizer (h : Tim79a.ParrottHy
   exact h1
 
 omit [Finite G] in
-private theorem card_center_J (h : Tim79a.ParrottHyp z) : Nat.card (Subgroup.center (J z)) = 4 := by
-  rw [← card_centerIn_J h, centerIn_eq_map_center,
-    Subgroup.card_map_of_injective (J z).subtype_injective]
-
-omit [Finite G] in
 private theorem centralizer_J_inf_H_le (h : Tim79a.ParrottHyp z) :
     H z ⊓ Subgroup.centralizer (J z : Set G) ≤ J z := by
   obtain ⟨-, -, -, hcent, -⟩ := h
@@ -98,7 +93,7 @@ private theorem prime_eq_two_of_mem_ker (h : Tim79a.ParrottHyp z) {y : ↥(H z)}
     calc (c : G) * (y : G) = ((y : G) * (c : G) * (y : G)⁻¹) * (y : G) := by rw [h1]
       _ = (y : G) * (c : G) := by group
   rw [inf_eq_right.mpr hZle, hVy, map_one, MulAction.fixedBy_one_eq_univ, Nat.card_univ,
-    card_center_J h, QuotientV.card_V h] at hcard
+    card_center_subgroupOf_J h, QuotientV.card_V h] at hcard
   have htop : centralizerJ y = ⊤ := by
     rw [← Subgroup.card_eq_iff_eq_top, hcard, card_J h]
     norm_num

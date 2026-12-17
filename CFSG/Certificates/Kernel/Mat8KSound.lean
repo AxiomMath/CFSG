@@ -1,18 +1,14 @@
 module
 
 public import Certificates.Data.Kernel.Mat8K
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Core
 
 public section
 
 namespace CFSG.KC.Mat8K
 
 open CFSG.Quasithin.H13.Mat8Cert
-
-theorem beq_symm {α : Type} [BEq α] [LawfulBEq α] (x y : α) : (x == y) = (y == x) := by
-  by_cases h : x = y
-  · subst h
-    rfl
-  · rw [beq_eq_false_iff_ne.mpr h, beq_eq_false_iff_ne.mpr (Ne.symm h)]
 
 theorem BT.mem_tip {α : Type} [BEq α] (d k : ℕ) (xs : List α) (y : α) :
     BT.mem d k (.tip xs) y = xs.contains y := by
@@ -98,19 +94,6 @@ theorem nodupNAux_iff : ∀ (l : List ℕ) (t : BT ℕ),
 theorem nodupNT_iff (l : List ℕ) : nodupNT l = true ↔ l.Nodup := by
   rw [nodupNT, nodupNAux_iff]
   simp [memN_empty]
-
-theorem isChain_mergeSort_iff (l : List ℕ) :
-    (l.mergeSort).IsChain (· < ·) ↔ l.Nodup := by
-  have hs : (l.mergeSort).Pairwise (fun a b => decide (a ≤ b) = true) :=
-    List.pairwise_mergeSort (fun a b c hab hbc => by simp at *; omega)
-      (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) l
-  have hs' : (l.mergeSort).Pairwise (· ≤ ·) := hs.imp (fun h => by simpa using h)
-  rw [List.isChain_iff_pairwise, ← (List.mergeSort_perm l _).nodup_iff]
-  constructor
-  · intro h
-    exact h.imp (fun h => ne_of_lt h)
-  · intro h
-    exact (hs'.and h).imp (fun h => lt_of_le_of_ne h.1 h.2)
 
 theorem decide_isChain_mergeSort (l : List ℕ) :
     decide ((l.mergeSort).IsChain (· < ·)) = nodupNT l := by

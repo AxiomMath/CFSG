@@ -6,6 +6,7 @@ public import CFSG.LieType.SteinbergBREvenSymplecticThreeRank
 public import CFSG.CharacterTheory.Wreathed.OddLinearThreeCentralizerCore
 public import CFSG.RankThree.PartOne.S11c.J4Plane
 public import CFSG.LieType.SteinbergBRLieModelRankOneClassifier
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,42 +29,11 @@ open scoped Pointwise
 
 section Tools
 
-theorem sq_dvd_card_of_not_isCyclic' {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {P : Subgroup G} (hP : IsPGroup p P) (hnc : ¬ IsCyclic P) : p ^ 2 ∣ Nat.card P := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  rw [hk]
-  apply pow_dvd_pow
-  by_contra hlt
-  have hk1 : k = 0 ∨ k = 1 := by omega
-  rcases hk1 with rfl | rfl
-  · rw [pow_zero] at hk
-    have : Subsingleton P := (Nat.card_eq_one_iff_unique.mp hk).1
-    exact hnc isCyclic_of_subsingleton
-  · rw [pow_one] at hk
-    exact hnc (isCyclic_of_prime_card hk)
-
-theorem pCore_two_eq_bot_of_simple {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : CFSG.pCore 2 S = ⊥ := by
-  have hN : (CFSG.pCore 2 S).Normal := CFSG.pCore_normal
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 S) with h | h
-  · exact h
-  · exfalso
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hp : IsPGroup 2 S := by
-      have h1 : IsPGroup 2 (CFSG.pCore 2 S) := CFSG.pCore_isPGroup
-      rw [h] at h1
-      exact IsPGroup.of_equiv h1 Subgroup.topEquiv
-    obtain ⟨a, b, hab⟩ := hnab
-    have hnil := hp.isNilpotent
-    have hsolv : Group.IsSolvable S := inferInstance
-    exact hab ((IsSimpleGroup.comm_iff_isSolvable).mpr hsolv a b)
-
 theorem sup_lt_top_of_not_quasisimple {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
     (hnab : ∃ a b : S, a * b ≠ b * a) {B T : Subgroup S} (hB : B ∈ cComp (B ⊔ T))
     (hBq : ¬ CFSG.IsQuasisimple (↥B ⧸ CFSG.pCore 2 ↥B)) : B ⊔ T < ⊤ := by
   have hBnq : ¬ CFSG.IsQuasisimple ↥B := fun h =>
-    hBq (NQCat.isQuasisimple_quotient_pCore_of_isQuasisimple h)
+    hBq (NQTerm.isQuasisimple_quotient_pCore_two h)
   refine lt_top_iff_ne_top.mpr fun htop => hBnq ?_
   have hBc : B ∈ cComp (⊤ : Subgroup S) := htop ▸ hB
   have hsub : B.IsSubnormal :=
@@ -71,7 +41,7 @@ theorem sup_lt_top_of_not_quasisimple {S : Type*} [Group S] [Finite S] [IsSimple
       ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open B ⊤).2
         (subnormal_of_mem_cComp hBc))
   obtain ⟨hSq, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hSq hsub with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hSq hsub with
     hBtop | hcen
   · rw [hBtop]
     exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr Subgroup.topEquiv).2 hSq
@@ -191,7 +161,7 @@ theorem eq_of_statedPSL_three (hPL3 : PrimeLinearThreeAmbientPrime)
     refine ⟨Units.mk0 r hr0, Units.ext (by simpa using hr3), ?_⟩
     rw [← hrd]
     rfl
-  have hO2 := pCore_two_eq_bot_of_simple hnab
+  have hO2 := J4Fam.pCore_eq_bot_of_simple hnab
   let α : S ⧸ CFSG.pCore 2 S ≃* CFSG.Wreathed.OddLinearThreeCentralizerCore.SL3 F ⧸ D :=
     ((QuotientGroup.quotientMulEquivOfEq hO2).trans QuotientGroup.quotientBot).trans
       (e.trans (projectiveSpecialLinearGroupEquivStatedProj 3 F).symm)
@@ -232,7 +202,7 @@ theorem ambient_witness_data
   obtain ⟨-, hUp, hUnc, hUT, -, -⟩ := hP _ hS0
   refine ⟨Subgroup.map_mono hXA, hXbn, hXb2, IsPGroup.of_equiv hXp e, ?_,
     _, Subgroup.map_mono (map_subtype_le _), hUp, hUnc, hUT⟩
-  rw [← CFSG.LieType.SteinbergBR.RankOneClassifier.pRank_eq_of_mulEquiv e p]
+  rw [← AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport e p]
   exact hXr
 
 theorem two_original_prime_witnesses_force_exceptional_simple_ambient_quotient_of
@@ -283,7 +253,7 @@ theorem two_original_prime_witnesses_force_exceptional_simple_ambient_quotient_o
     · exact Or.inr (Or.inr (Or.inl hF4))
     · exact Or.inr (Or.inr (Or.inr hTits))
   · exfalso
-    have hsq := (sq_dvd_card_of_not_isCyclic' hq hUq hUqnc).trans
+    have hsq := (sq_dvd_card_of_not_isCyclic hq hUq hUqnc).trans
       (Subgroup.card_subgroup_dvd_card Uq)
     rw [Nat.card_congr eJ.toEquiv, CFSG.Sporadic.J4.card_J4] at hsq
     exact hpq (hp11.trans (CFSG.RankThree.PartOne.eq_eleven_of_sq_dvd_card_J4 hq hq5 hsq).symm)

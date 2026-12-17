@@ -11,6 +11,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovQOver
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovQJ4
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovP6
 public import CFSG.Quasithin.Vol2.Ch9Sec3FFBRank
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -64,7 +65,7 @@ theorem cov_gz_false
   have hθK : (K.subgroupOf H).map θ = alternatingGroup (Fin 5) := map_twoResidual_perm5_cv H θ hθs
   have hy3ord : orderOf y = 3 := orderOf_eq_prime hy3 hy1
   have hyK : y ∈ K := by
-    rw [hKdef, F6.twoResidual_eq_oTwoUpper H]
+    rw [hKdef, twoResidual_eq_oTwoUpper_bridge H]
     exact Subgroup.subset_closure ⟨hyH, by rw [hy3ord]; decide⟩
   have hyJ : y ∉ kerIn (H ⊓ M) H := fun h => hθy (hθJ ⟨y, hyH⟩ h)
   have hKKz : K ≤ Kz := by
@@ -109,10 +110,10 @@ theorem cov_gz_false
         (QuotientGroup.mk' (CFSG.pCore 2 ↥Kz) ⟨y, hLK hyL⟩) :=
       { S2 := hS.1
         Sodd := hS.2
-        SP := cov_modO2Image_mono (inf_le_inf_right Kz hTH)
-        KP := cov_modO2Image_mono (le_inf hKH hKKz)
+        SP := L32A.modO2Image_mono (inf_le_inf_right Kz hTH)
+        KP := L32A.modO2Image_mono (le_inf hKH hKKz)
         P9 := cov_Q_P9 hH9
-        Kperf := kzBq_commutator_kz3 hKKz hKperf
+        Kperf := Vol2.Ch11.SecS.modO2Image_perfect hKKz hKperf
         ytK := hmemK
         Kphi := ⟨φ, hφs, hφy⟩
         Bperf := hBperf

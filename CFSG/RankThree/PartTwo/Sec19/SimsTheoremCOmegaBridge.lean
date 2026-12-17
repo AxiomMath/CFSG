@@ -7,8 +7,11 @@ import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.Timmesfeld.Orders.ClassicalOrthogonal
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
-public import CFSG.Foundations
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Defs
+public import CFSG.Foundations.Catalog
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,18 +56,11 @@ theorem card_orthogonalGroup_eq_two_mul {V : Type*} [AddCommGroup V] [Module (ZM
     CFSG.RankThree.OrthogonalInvolutions.relIndex_omegaGroup] at hidx
   exact hidx.symm
 
-theorem finrank_plus (n : ℕ) : Module.finrank (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) = 2 * n := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
-  ring
-
 theorem finrank_minus (k : ℕ) :
     Module.finrank (ZMod 2) (Fin k ⊕ Fin k ⊕ Fin 2 → ZMod 2) = 2 * k + 2 := by
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
     Fintype.card_fin]
   ring
-
-theorem irreducible_one_one : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0 := by
-  decide
 
 theorem card_omegaPlusTwo {k : ℕ} (hk : 2 ≤ k) :
     (Nat.card (omegaPlusTwo (k + 1)) : ℤ) =
@@ -72,7 +68,7 @@ theorem card_omegaPlusTwo {k : ℕ} (hk : 2 ≤ k) :
   have hQ := CFSG.LieType.Universal.Spin.coe_quadPlus (k + 1) (ZMod 2)
   have hnd := CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus (k + 1) (ZMod 2)
   have h6 : 6 ≤ Module.finrank (ZMod 2) (Fin (k + 1) ⊕ Fin (k + 1) → ZMod 2) := by
-    rw [finrank_plus]
+    rw [finrank_sp]
     omega
   have hO := (CFSG.Timmesfeld.ClassicalOrders.card_quadPlus (K := ZMod 2) k).2
   rw [card_orthogonalGroup_eq_two_mul hnd h6, Nat.card_zmod] at hO
@@ -85,11 +81,11 @@ theorem card_omegaMinusTwo {k : ℕ} (hk : 2 ≤ k) :
       2 ^ (k * (k + 1)) * (2 ^ (k + 1) + 1) * ∏ i ∈ Finset.Icc 1 k, ((2 : ℤ) ^ (2 * i) - 1) := by
   have hQ := CFSG.LieType.Universal.Spin.coe_quadMinus (k + 1) (ZMod 2) (1 : ZMod 2) 1
   have hnd := CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite (k + 1)
-    (ZMod 2) irreducible_one_one
+    (ZMod 2) omHirrZ
   have h6 : 6 ≤ Module.finrank (ZMod 2) (Fin (k + 1 - 1) ⊕ Fin (k + 1 - 1) ⊕ Fin 2 → ZMod 2) := by
     rw [finrank_minus]
     omega
-  have hO := (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus (K := ZMod 2) k irreducible_one_one).2
+  have hO := (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus (K := ZMod 2) k omHirrZ).2
   rw [card_orthogonalGroup_eq_two_mul hnd h6, Nat.card_zmod] at hO
   have h1 : Nat.card (omegaMinusTwo k) =
       Nat.card ↥⁅TauCeti.QuadraticMap.orthogonalGroup
@@ -100,11 +96,6 @@ theorem card_omegaMinusTwo {k : ℕ} (hk : 2 ≤ k) :
   rw [h1]
   push_cast at hO
   linarith
-
-theorem odd_prod_four_pow_sub_one (k : ℕ) :
-    Odd (∏ i ∈ Finset.Icc 1 k, ((2 : ℤ) ^ (2 * i) - 1)) :=
-  Finset.prod_induction _ Odd (fun _ _ ha hb => ha.mul hb) odd_one fun i hi =>
-    (even_two.pow_of_ne_zero (by have := (Finset.mem_Icc.mp hi).1; omega)).sub_odd odd_one
 
 theorem exists_odd_of_int_eq {N a : ℕ} {r : ℤ} (hr : Odd r) (hN : (N : ℤ) = 2 ^ a * r) :
     ∃ s : ℕ, Odd s ∧ N = 2 ^ a * s := by
@@ -129,7 +120,7 @@ theorem exists_card_omegaPlusTwo {m : ℕ} (hm : 3 ≤ m) :
   rw [mul_assoc] at h
   have hodd : Odd ((2 : ℤ) ^ (k + 1) - 1) :=
     (even_two.pow_of_ne_zero (by omega)).sub_odd odd_one
-  obtain ⟨s, hs, hN⟩ := exists_odd_of_int_eq (hodd.mul (odd_prod_four_pow_sub_one k)) h
+  obtain ⟨s, hs, hN⟩ := exists_odd_of_int_eq (hodd.mul (odd_prod_two_pow_sub_one k)) h
   refine ⟨s, hs, ?_⟩
   rw [hN, show (k + 1) * (k + 1 - 1) = k * (k + 1) by
     rw [Nat.add_sub_cancel]; ring]
@@ -140,8 +131,23 @@ theorem exists_card_omegaMinusTwo {m : ℕ} (hm : 2 ≤ m) :
   rw [mul_assoc] at h
   have hodd : Odd ((2 : ℤ) ^ (m + 1) + 1) :=
     (even_two.pow_of_ne_zero (by omega)).add_odd odd_one
-  obtain ⟨s, hs, hN⟩ := exists_odd_of_int_eq (hodd.mul (odd_prod_four_pow_sub_one m)) h
+  obtain ⟨s, hs, hN⟩ := exists_odd_of_int_eq (hodd.mul (odd_prod_two_pow_sub_one m)) h
   refine ⟨s, hs, ?_⟩
   rw [hN, mul_comm (m + 1) m]
 
 end CFSG.RankThree.PartTwo.Sec19.SimsTheoremC
+
+end
+
+namespace CFSG.CGT.Foote82.MC2
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec19.SimsTheoremC
+
+public theorem card_omegaMinusTwo_three : Nat.card ↥(omegaMinusTwo 3) = 197406720 := by
+  have h := card_omegaMinusTwo (k := 3) (by norm_num)
+  have : (Nat.card ↥(omegaMinusTwo 3) : ℤ) = 197406720 := by
+    rw [h]
+    decide
+  exact_mod_cast this
+
+end CFSG.CGT.Foote82.MC2

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.O2Core
 public import CFSG.CGT.Timmesfeld75.CentralQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -117,10 +118,10 @@ theorem mem_of_mem_sup_normalClosureInf_of_mem_conj {T : Subgroup K} (hT : IsWC 
       have huN : u ∈ CFSG.pCore 2 K := hN₀N hu
       have h1 : ⁅b, u⁆ ∈ T := by
         rw [← commutatorElement_inv u b]
-        exact T.inv_mem (comm_mem_of_mem_normalizer (le_normalizer_of_normal_pGroup hT hN2 huN) hb)
+        exact T.inv_mem (commutator_mem_of_normalizes (le_normalizer_of_normal_pGroup hT hN2 huN) hb)
       have h2 : ⁅b * n', u⁆ ∈ conjSubgroup h T := by
         rw [← commutatorElement_inv u (b * n')]
-        exact (conjSubgroup h T).inv_mem (comm_mem_of_mem_normalizer
+        exact (conjSubgroup h T).inv_mem (commutator_mem_of_normalizes
           (le_normalizer_of_normal_pGroup (hT.conj h) hN2 huN) hah)
       have hcomm : n' * u = u * n' := elemAbelian_mul_comm hN₀ab hn' hu
       have h3 : ⁅b * n', u⁆ = ⁅b, u⁆ := by
@@ -208,7 +209,7 @@ theorem isWC_map_normalClosureInf {T : Subgroup K} (hT : IsWC T) :
       · have hbot := hT.inf_conj_eq_bot hgT
         have h1 : ⁅x, b⁆ ∈ conjSubgroup g T := by
           rw [← commutatorElement_inv b x]
-          exact (conjSubgroup g T).inv_mem (comm_mem_of_mem_normalizer hbN hx)
+          exact (conjSubgroup g T).inv_mem (commutator_mem_of_normalizes hbN hx)
         have h3 : ⁅x, b⁆ ∈ T ⊓ conjSubgroup g T := ⟨hxT x hx, h1⟩
         rw [hbot, Subgroup.mem_bot] at h3
         exact (commutatorElement_eq_one_iff_mul_comm.1 h3).symm

@@ -4,11 +4,11 @@ public import CFSG.Sporadic.Co1.Module.CoTwoAutOrbit
 public import CFSG.Sporadic.Co2Rank3.AutBound
 public import CFSG.Sporadic.Co1.Module.CoTwoAutGraphLit
 public import Certificates.Certificate10065
-public meta import CFSG.Sporadic.Co2Rank3.Check
 public meta import CFSG.Sporadic.Co1.Module.Orbits
 public meta import CFSG.Sporadic.Co1.Module.Forms
 public meta import Certificates.Data.CFSGNative.Co1.CoTwoAutData
 public meta import Certificates.Data.CFSGNative.Co1.CoTwoAutOrbit
+public meta import CFSG.Sporadic.Co2Rank3.CheckBase
 
 public section
 

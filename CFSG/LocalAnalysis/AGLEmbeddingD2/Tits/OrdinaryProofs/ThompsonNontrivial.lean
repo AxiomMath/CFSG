@@ -42,20 +42,6 @@ theorem le_pRank_of_card (S : Type*) [Group S] [Finite S] (A : Subgroup S)
   rw [hB] at h1
   exact le_trans (Nat.lt_two_pow_self).le h1
 
-theorem exists_max_rank_elemAbelian (S : Type*) [Group S] [Finite S] :
-    ∃ A : Subgroup S, IsElementaryAbelian 2 A ∧ Nat.card A = 2 ^ pRank 2 S := by
-  have hne : {r : ℕ | ∃ A : Subgroup S, IsElementaryAbelian 2 A ∧ Nat.card A = 2 ^ r}.Nonempty :=
-    ⟨0, Subgroup.zpowers (1 : S), IsElementaryAbelian.zpowers_of_pow_eq_one (one_pow 2), by
-      rw [Nat.card_zpowers, orderOf_one, pow_zero]⟩
-  have hbdd : BddAbove {r : ℕ | ∃ A : Subgroup S, IsElementaryAbelian 2 A ∧ Nat.card A = 2 ^ r} := by
-    refine ⟨Nat.card S, ?_⟩
-    rintro r ⟨B, -, hB⟩
-    have h1 : Nat.card B ≤ Nat.card S := Subgroup.card_le_card_group B
-    rw [hB] at h1
-    exact le_trans (Nat.lt_two_pow_self).le h1
-  obtain ⟨A, hA, hcard⟩ := Nat.sSup_mem hne hbdd
-  exact ⟨A, hA, hcard⟩
-
 theorem isElementaryAbelian_of_pointwise {p : ℕ} {G : Type*} [Group G] (B : Subgroup G)
     (hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hpow : ∀ x ∈ B, x ^ p = 1) :
     IsElementaryAbelian p B := CFSG.IsElementaryAbelian.of_forall hcomm hpow

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinOCore
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSpOdd
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinCls
 public import CFSG.LocalAnalysis.ComponentClassification.EvenOrthSelector
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -56,7 +59,7 @@ theorem hinConcl_orth_model {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y] {K
   have hX0 : CFSG.Assembly.IsComponentOf ((GSThmB.layerIn (fixedPoints τ)).map θ.toMonoidHom)
       (fixedSubgroup α) := by
     rw [← hfix0]
-    exact SymmetricLocal.isComponentOf_map_of_injective _ θ.injective (isComponentOf_layerIn hL)
+    exact StandardType.E6ThreeModel.isComponentOf_map_of_injective _ θ.injective (isComponentOf_layerIn hL)
   have hs0 : SmallSource ((GSThmB.layerIn (fixedPoints τ)).map θ.toMonoidHom) :=
     smallSource_of_mulEquiv ((GSThmB.layerIn (fixedPoints τ)).equivMapOfInjective _ θ.injective)
       (smallSource_layerIn hp hp2 hm h16 hL)
@@ -127,11 +130,11 @@ theorem hinFor_orthogonal_even : HinFor fun Y _ => ∃ (t : Assembly.LowTwoRank.
       Assembly.LowTwoRank.StatedClassicalModel Y t n 2 f := by
   intro Y _ _ _ ⟨t, n, f, ht, h⟩ hnab p m hp hp2 hm h16 _ τ hτ hL
   exfalso
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, -, -, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hcomp := isComponentOf_map_conj_layer hZ hL
-  have hLCW := LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp
+  have hLCW := Assembly.IsComponentOf.of_le_of_le hcomp
     (le_inf (hLW τ) hcomp.1) inf_le_right
   have hn : 4 ≤ n := by
     rcases ht with rfl | rfl

@@ -103,12 +103,12 @@ theorem d4x₆_mem_centerOf_perfectCore_Pst0 (hK4 : 4 ≤ Nat.card K) {w : Cm σ
   have hP0C : P0 σ ≤ graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
     graphFixedParabolic_le _ _ _ _
   refine ⟨?_, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
-  · refine (CFSG.Quasithin.H13.Sec53F.TriD4.mem_perfectCore_subgroupOf hP0C w).2
+  · refine (Sec53F.ReeF4.mem_perfectCore_subgroupOf hP0C w).2
       (CFSG.Quasithin.H13.Sec53F.TriD4.posUnipotent_le_perfectCore_P0 σ
         (toRingHom_pow_three_d4 σ hσ) hK4 ?_)
     rw [hw, d4x₆_eq_d4v σ]
     exact d4v_mem_graphFixedPosUnipotent σ hσ (map_zero σ) (map_zero σ) hf
-  · have hg' := (CFSG.Quasithin.H13.Sec53F.TriD4.mem_perfectCore_subgroupOf hP0C g).1 hg
+  · have hg' := (Sec53F.ReeF4.mem_perfectCore_subgroupOf hP0C g).1 hg
     refine Subtype.ext ?_
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hw]
     exact perfectCore_P0_commute_d4x₆ σ hσ hg' f

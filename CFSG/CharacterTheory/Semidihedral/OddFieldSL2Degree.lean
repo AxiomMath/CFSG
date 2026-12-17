@@ -85,7 +85,7 @@ theorem odd_field_SL2_irreducible_degree_is_not_divisible_by_two_times_character
   have hθH : IsIrreducibleCharacterOnGroup θH :=
     isIrreducibleCharacterOnGroup_of_mem_blocksIrr (comp_mulEquiv_mem_blocksIrr e.symm hθ)
   obtain ⟨χ, hχ, -, a, -, ha, -, hdeg⟩ := exists_irreducible_positive_degree_multiple H θH hθH
-  obtain ⟨n, hn, hθn⟩ := blocksIrr_one_eq_natCast hθ
+  obtain ⟨n, hn, hθn⟩ := Walter.Ward.exists_deg hθ
   have hdθH : degree θH = n := by
     change θ (e.symm 1) = n
     rw [map_one]

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630FiveC
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630FivePx
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Aux
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,20 +15,6 @@ open CFSG.Open Subgroup
 open CFSG.LocalAnalysis.RankThreeTheoremC (smallRankF smallRankR smallRankIsQ8D8 SmallRankPlane)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_centralizer_of_mem {F : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (F : Set G)) :
-    g ∈ normalizer ((centralizer (F : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    exact conj_mem_centralizer_of_mem_normalizer hg hk
-  · intro hk
-    have h := conj_mem_centralizer_of_mem_normalizer ((normalizer (F : Set G)).inv_mem hg) hk
-    convert h using 1
-    group
 
 theorem stepFiveFPF_of (hGAP : KFactAutQ8D8Five) : StepFiveFPF := by
   intro G _ _ p P M x z T f hL
@@ -72,7 +61,7 @@ theorem stepFiveFPF_of (hGAP : KFactAutQ8D8Five) : StepFiveFPF := by
   have hxC : x ∈ C := mem_centralizer_iff.mpr
     (fun a ha => mem_centralizer_singleton_iff.mp (smallRankF_le_centralizer (p := 5) hf ha))
   have hzN : z ∈ N := central_mem_normalizer_smallRankF hp5' hf hx hL.central.centralizes
-  have hzNC : z ∈ normalizer (C : Set G) := normalizer_centralizer_of_mem hzN
+  have hzNC : z ∈ normalizer (C : Set G) := mem_normalizer_centralizer_of_mem_normalizer hzN
   have hzC : z ∉ C := by
     intro hzC
     obtain ⟨a', ha'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hFne
@@ -97,7 +86,7 @@ theorem stepFiveFPF_of (hGAP : KFactAutQ8D8Five) : StepFiveFPF := by
         intro y hy
         have hyA : y ∈ Q ⊓ C := by rw [hAeq]; exact hy
         have hqy : q * y * q⁻¹ ∈ Q := Q.mul_mem (Q.mul_mem hq hyA.1) (Q.inv_mem hq)
-        have hqyC : q * y * q⁻¹ ∈ C := conj_mem_centralizer_of_mem_normalizer hqN hyA.2
+        have hqyC : q * y * q⁻¹ ∈ C := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hqN hyA.2
         have hmem : q * y * q⁻¹ ∈ Q ⊓ C := ⟨hqy, hqyC⟩
         rw [hAeq] at hmem
         exact hmem
@@ -158,7 +147,7 @@ theorem stepFiveFPF_of (hGAP : KFactAutQ8D8Five) : StepFiveFPF := by
     have h1 : MulAut.conj g a = a := by
       rw [MulAut.conj_apply]
       exact hfix
-    have h2 := pow_fixes h1 m
+    have h2 := HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed h1 m
     rw [← map_pow, MulAut.conj_apply] at h2
     exact h2
   have hg'C : g' ∉ C := by
@@ -219,7 +208,7 @@ theorem stepFiveFPF_of (hGAP : KFactAutQ8D8Five) : StepFiveFPF := by
   have hcomm_ba : b * a' = a' * b := by
     calc b * a' = (b * a' * b⁻¹) * b := by group
       _ = a' * b := by rw [hbfix]
-  have hxB : x ∈ zpowers x ⊔ zpowers z := mem_sup_left (mem_zpowers x)
+  have hxB : x ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers x)
   have hxa' : x ∈ centralizer ({a'} : Set G) :=
     mem_centralizer_singleton_iff.mpr
       (mem_centralizer_singleton_iff.mp (smallRankF_le_centralizer (p := 5) hf ha'F)).symm
@@ -241,7 +230,7 @@ theorem stepFiveFPF_of (hGAP : KFactAutQ8D8Five) : StepFiveFPF := by
       Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, hB.card_eq]; norm_num)
     have hzb : z ∈ zpowers x ⊔ zpowers b := by
       rw [heq]
-      exact mem_sup_right (mem_zpowers z)
+      exact Subgroup.mem_sup_right (mem_zpowers z)
     have hcent : zpowers x ⊔ zpowers b ≤ centralizer ({a'} : Set G) :=
       sup_le (zpowers_le.mpr hxa') (zpowers_le.mpr hba')
     have hza' : z * a' = a' * z := mem_centralizer_singleton_iff.mp (hcent hzb)
@@ -252,7 +241,7 @@ theorem stepFiveFPF_of (hGAP : KFactAutQ8D8Five) : StepFiveFPF := by
   have hbC : b ∈ C := zpowers_le.mpr hxC hbx
   have hg'C' : g' ∈ C := by
     rw [← hgb]
-    exact conj_mem_centralizer_of_mem_normalizer n.2 hbC
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer n.2 hbC
   exact hg'C hg'C'
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630

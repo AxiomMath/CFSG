@@ -19,8 +19,8 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitar
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
-public import CFSG.Walter.J1
 public import CFSG.Walter.W67.Section5.Lemma57
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -60,7 +60,7 @@ theorem pumpUp_eq_of_pPrimeCore_eq_bot {u z : G} {K J : Subgroup G}
   have hpump' := hpump
   obtain ⟨⟨hxo, -, hKc⟩, ⟨hx'o, -, -⟩, hx'x, hx'K, hK'p⟩ := hpump
   have hKsub : (K.subgroupOf (centralizer ({u} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (isPCompIn_two_iff.mp hKc).2.1
+    Open.IsSubnormal.mathlib (isPCompIn_two_iff.mp hKc).2.1
       Subgroup.IsSubnormal.top
   have hOK : pPrimeCore 2 ↥K = ⊥ := pPrimeCore_eq_bot_of_subnormal hKc.1 hKsub hOu
   have hOKG : pPrimeCoreOf 2 K = ⊥ := by
@@ -160,7 +160,7 @@ theorem pumpUp_eq_of_pPrimeCore_eq_bot {u z : G} {K J : Subgroup G}
     exact this
   have hKJ : K ≤ J := hKΛ.trans hΛJ
   have hJsub : (J.subgroupOf Y').IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hK'2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hK'2.1 Subgroup.IsSubnormal.top
   have hJY : J ≤ Y' := hK'p.1.trans (pumpUp_le_centralizer K z)
   have hOJ : pPrimeCore 2 ↥J = ⊥ := pPrimeCore_eq_bot_of_subnormal hJY hJsub hOz
   have hcard : Nat.card ↥J = Nat.card ↥K := by

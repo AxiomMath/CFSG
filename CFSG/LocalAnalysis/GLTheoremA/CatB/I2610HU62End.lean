@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Dickson.Bal207.ExcU62
 import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFixInf
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsL33b
 import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp6Comp
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -197,15 +198,15 @@ theorem not_catalogIs_isL2prime_of_quot_u62 {L : Type} [Group L] [Finite L]
   by_cases hβbar1 : βbar = 1
   · have hfix : fixSubgroup βbar = ⊤ := by
       rw [hβbar1]
-      exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33.fixSubgroup_one
+      exact rtd_fixSubgroup_one
     have hJtop : GLAPComponent 3 (⊤ : Subgroup S) (J.map π) := by
       rwa [hfix] at hJ'
     have hScard : Nat.card S = 9196830720 := card_quot_u62 hq e
     have hna : ∃ a b : S, a * b ≠ b * a :=
-      CFSG.LocalAnalysis.GLTheoremA.LevelLieSp6.exists_noncomm_of_simple_not_prime (by
+      exists_noncomm_of_simple_not_prime (by
         rw [hScard]
         norm_num)
-    obtain ⟨eS⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv Nat.prime_three hna hJtop
+    obtain ⟨eS⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hna hJtop
     have hXcard : Nat.card (PSimple 3 J) = 9196830720 :=
       hcard.trans ((Nat.card_congr eS.toEquiv).trans hScard)
     exact not_catalogIs_isL2prime_of_card_eq_u62 hXcard hcat

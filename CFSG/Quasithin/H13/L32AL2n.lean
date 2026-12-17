@@ -141,9 +141,9 @@ theorem caseOne_of_red (hD36 : D36) (hD37 : D37)
   have X : TopCtx T L V K W t₀ := ⟨R, C, hW⟩
   obtain ⟨γ₀, γ₀', g₀, s₀⟩ := hF.exists_F8Setup
   obtain ⟨γ, γ', g, s, hpos, hle, -⟩ := hF.lemma_14_5_18_four s₀ (hall _ _ _ s₀)
-  have hUp : IsPGroup 2 ↥(conjClosure V (A6.g1 T V)) := F7.isPGroup_of_isElemAbelian hF.F911_3
+  have hUp : IsPGroup 2 ↥(conjClosure V (A6.g1 T V)) := G92.isPGroup_two_of_elem hF.F911_3
   have hUγp : IsPGroup 2 ↥(F8.Uγ V (A6.g1 T V) (g : G)) :=
-    F7.isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+    G92.isPGroup_two_of_elem hF.isElemAbelian_Uγ
   have h4 := X.card_img_lt_four hD36 hD37 hA37 hA38 h76 h33 h36 hlist h29 h1222 h1332 h1334 s
     hpos hle
   have hcard : Nat.card (X.img (F8.Uγ V (A6.g1 T V) (g : G))) =
@@ -194,15 +194,15 @@ theorem caseOne_of_red (hD36 : D36) (hD37 : D37)
       simpa using this
     have eA : F8.A₁ (fsuV1 T V) (k : G) = Quasithin.conjSub (y : G) (fsuV1 T V) := by
       have e : (y : G) = (k : G) * ((k : G)⁻¹ * (y : G)) := by group
-      rw [F8.A₁, e, Quasithin.conjSub_mul, F7.conjSub_eq_of_mem_normalizer
+      rw [F8.A₁, e, Quasithin.conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
         (hF.toHypF91.H_normalizes_V₁ hky)]
     have hγ2k : (F8.Dγ V (fsuV1 T V) (A6.g1 T V) (k : G)).relIndex
         (F8.Uγ V (A6.g1 T V) (k : G)) = 2 := by
-      rw [eDγ, eU, F9.relIndex_conjSub]
+      rw [eDγ, eU, F6.GoldAmLab6.relIndex_conjSub_eq]
       exact hH2
     have hH2k : (F8.DH V (fsuV1 T V) (A6.g1 T V) (k : G)).relIndex
         (conjClosure V (A6.g1 T V)) = 2 := by
-      rw [eDH, ← eB, F9.relIndex_conjSub]
+      rw [eDH, ← eB, F6.GoldAmLab6.relIndex_conjSub_eq]
       exact hγ2
     have h := A₁_le_of_relIndex hF sk hγ2k hH2k hnt
     rw [eA, ← eB] at h
@@ -222,6 +222,6 @@ theorem lemma14_7_32_L2_mod_of
     Lemma14_7_32_L2_mod := by
   intro G _ _ T L V K R
   exact caseOne_of_red hD36 hD37 hA37 hA38 h76 h33 h36 hlist h29 h1222 h1332 h1334 R
-    (Setting147.hypF98 R.S (stmt13_3_2_two_of h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222)
+    (Setting147.hypF98 R.S (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222)
 
 end CFSG.Quasithin.H13.L32A.L2

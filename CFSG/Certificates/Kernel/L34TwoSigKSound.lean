@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.L34TwoSigK
 public import CFSG.Certificates.Kernel.L34ScanSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.KC.L34Two
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.L34K CFSG.KC.L34KSnd
 open CFSG.KC.L34Scan CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 open CFSG.KLie.CT (andB orB notB)
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem sigSl_spec {n w B1 B2 nb L K N : Nat} {BT BTI T W : Nat → Nat} (hN : N = L * K)
     (hL : 0 < L) (h : ∀ s < K, sigSl n w B1 B2 BT BTI nb T W L s = true) :
@@ -28,11 +23,11 @@ theorem sigSl_spec {n w B1 B2 nb L K N : Nat} {BT BTI T W : Nat → Nat} (hN : N
     exact (Nat.div_lt_iff_lt_mul hL).2 (by rw [Nat.mul_comm]; exact hi)
   have h1 := h (i / L) hs
   unfold sigSl at h1
-  rw [strictB_eq] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 h1 (i % L) (Nat.mod_lt _ hL)
-  rw [strictB_eq] at h'
+  rw [CFSG.KS.PF.strictB_eqP] at h'
   have e : Nat.add (Nat.mul L (i / L)) (i % L) = i := Nat.div_add_mod i L
-  rw [e, strictB_eq, strictB_eq] at h'
+  rw [e, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h'
   exact h'
 
 theorem tabRep_iter : ∀ (k : Nat) {t : Tab} {g : Equiv.Perm (Fin 42)}, TabRep t g →
@@ -46,7 +41,7 @@ theorem pow_beq_iff {x : Nat} {g : Equiv.Perm (Fin 42)}
     (hx : canonK 42 6 (mask 6) (42 * 6) x = true) (h : TabRep (unpack 42 6 x) g) :
     Nat.beq (pow2K 42 6 8 x) (pidn 42 6) = true ↔ g ^ 256 = 1 := by
   rw [← beq_unpack (pow2K_canon hx 8) (canon_pidn hsz42), pow2K_unpack hx,
-    ← idTab_unpack' hsz42]
+    ← PEnum.idTab_unpack hsz42]
   exact (tabRep_iter 8 h).beq_iff TabRep.idTab
 
 variable {nb : Nat} {BT BTI : Nat → Nat} {B₀ : Subgroup (Equiv.Perm (Fin 42))}
@@ -62,13 +57,13 @@ theorem conjK_rep (hB : ConjOK nb BT BTI B₀) {d x : Nat} {g : Equiv.Perm (Fin 
     canonK 42 6 (mask 6) (42 * 6) (conjK 42 6 BT BTI nb d x) = true ∧
       ∃ c ∈ B₀, TabRep (unpack 42 6 (conjK 42 6 BT BTI nb d x)) (c * g * c⁻¹) := by
   unfold conjK
-  rw [strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
   obtain ⟨c1, c2, ce, c, hc, hrep⟩ := hB.2 _ (Nat.mod_lt _ hB.1)
   have hinv : TabRep (unpack 42 6 (BTI ((d - 1) % nb))) c⁻¹ :=
-    hrep.inv (size_unpack _) (by rw [comp_unpack' c2 c1, ce, ← idTab_unpack' hsz42])
+    hrep.inv (size_unpack _) (by rw [KD.LQT.HO.comp_unp c2 c1, ce, ← PEnum.idTab_unpack hsz42])
   refine ⟨canonK_pcomp (canonK_pcomp c1 hx) c2, c, hc, ?_⟩
   have hr := (hrep.comp hg).comp hinv
-  rw [comp_unpack' c1 hx, comp_unpack' (canonK_pcomp c1 hx) c2] at hr
+  rw [KD.LQT.HO.comp_unp c1 hx, KD.LQT.HO.comp_unp (canonK_pcomp c1 hx) c2] at hr
   exact hr
 
 theorem wordK_rep (hB : ConjOK nb BT BTI B₀) {x : Nat} {g : Equiv.Perm (Fin 42)}
@@ -78,14 +73,14 @@ theorem wordK_rep (hB : ConjOK nb BT BTI B₀) {x : Nat} {g : Equiv.Perm (Fin 42
         TabRep (unpack 42 6 (wordK 42 6 BT BTI nb x f wd)) v
   | 0, _ => ⟨canon_pidn hsz42, 1, Subgroup.one_mem _, by
       change TabRep (unpack 42 6 (pidn 42 6)) 1
-      rw [← idTab_unpack' hsz42]
+      rw [← PEnum.idTab_unpack hsz42]
       exact TabRep.idTab⟩
   | f + 1, wd => by
     have e : wordK 42 6 BT BTI nb x (f + 1) wd = strictN (Nat.land wd 15) fun d =>
         nIf(Nat.beq d 0, pidn 42 6,
           pcomp 42 6 (mask 6) (conjK 42 6 BT BTI nb d x)
             (wordK 42 6 BT BTI nb x f (Nat.shiftRight wd 4))) := rfl
-    rw [e, strictN_eq]
+    rw [e, CFSG.KS.PF.strictN_eqP]
     cases Nat.beq (Nat.land wd 15) 0
     · obtain ⟨cc, c, hc, hcr⟩ := conjK_rep hB (d := Nat.land wd 15) hx hg
       obtain ⟨cw, v, hv, hvr⟩ := wordK_rep hB hx hg f (Nat.shiftRight wd 4)
@@ -93,11 +88,11 @@ theorem wordK_rep (hB : ConjOK nb BT BTI B₀) {x : Nat} {g : Equiv.Perm (Fin 42
         Subgroup.mul_mem _ (Subgroup.subset_closure ⟨c, hc, rfl⟩) hv, ?_⟩
       change TabRep (unpack 42 6 (pcomp 42 6 (mask 6) (conjK 42 6 BT BTI nb (Nat.land wd 15) x)
         (wordK 42 6 BT BTI nb x f (Nat.shiftRight wd 4)))) _
-      rw [← comp_unpack' cc cw]
+      rw [← KD.LQT.HO.comp_unp cc cw]
       exact hcr.comp hvr
     · exact ⟨canon_pidn hsz42, 1, Subgroup.one_mem _, by
         change TabRep (unpack 42 6 (pidn 42 6)) 1
-        rw [← idTab_unpack' hsz42]
+        rw [← PEnum.idTab_unpack hsz42]
         exact TabRep.idTab⟩
 
 theorem commPt_rep {x b : Nat} {g h : Equiv.Perm (Fin 42)}
@@ -145,8 +140,8 @@ theorem badP_spec {n w x p : Nat} (h : badP n w x p = true) :
     (pg w (mask w) x)^[256] p ≠ p := by
   intro h256
   unfold badP at h
-  rw [strictB_eq] at h
-  simp only [andB_iff, notB_iff] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  simp only [SortTree.andB_true_iff, U45.notB45] at h
   obtain ⟨h1, h2⟩ := h
   have hpos := Nat.blt_eq.mp h1
   obtain ⟨hl, hmin⟩ := cycL_spec n (pg w (mask w) x p) 1 (Nat.pos_iff_ne_zero.1 hpos) rfl
@@ -166,7 +161,7 @@ theorem cycNP_spec {n w x : Nat} : ∀ k p, cycNP n w x k p = true → p + k ≤
   | 0, _, h, _, _ => Bool.false_ne_true h
   | k + 1, p, h, hk, hall => by
     have e : cycNP n w x (k + 1) p = orB (badP n w x p) (cycNP n w x k (Nat.succ p)) := rfl
-    rw [e, orB_iff] at h
+    rw [e, Sporadic.Co1.Module.Odd.orB73] at h
     rcases h with h | h
     · exact badP_spec h (hall p (by omega))
     · exact cycNP_spec k (p + 1) h (by omega) hall
@@ -193,12 +188,12 @@ theorem twoSig_of {N B1 B2 : Nat} {T W : Nat → Nat} {R : Subgroup (Equiv.Perm 
   obtain ⟨t, ht, hrt⟩ := hR.complete r hr
   obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem ht
   rw [size_pts] at hi
-  rw [pts_get' hi] at hrt
+  rw [L34Inv.pts_get' hi] at hrt
   have hx := hT i hi
   have hk := h i hi
   unfold sigK at hk
-  rw [strictB_eq] at hk
-  simp only [orB_iff, notB_iff, andB_iff] at hk
+  rw [CFSG.KS.PF.strictB_eqP] at hk
+  simp only [Sporadic.Co1.Module.Odd.orB73, U45.notB45, SortTree.andB_true_iff] at hk
   rcases hk with h1 | ⟨c1, c2⟩ | h3 | h3
   · exact (cycNP_spec 7 0 h1 (by norm_num) (fix256 hx hrt h2)).elim
   · left

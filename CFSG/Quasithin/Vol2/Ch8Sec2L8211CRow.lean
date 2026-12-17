@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L8211CGrp
 public import CFSG.Quasithin.Vol2.Ch8Sec2HFactsC
 public import CFSG.Quasithin.Background.HZCode22B
 public import CFSG.Quasithin.Background.HZCoc24C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -84,7 +86,7 @@ theorem isQS_parz22 {V : Type} [CommGroup V] [Finite V] {H : Subgroup (MulAut V)
     (hS : CFSG.Quasithin.H13.IsSylowVec82 H z) :
     Nontrivial ↥(CFSG.Quasithin.H13.parz82 H z) ∧ IsQS ↥(CFSG.Quasithin.H13.parz82 H z) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut V) := CFSG.Quasithin.H.ZTrans.finite_mulAut_z
+  have : Finite (MulAut V) := finite_mulAut_z
   obtain ⟨S, hSH, hS', hzS⟩ := hS
   obtain ⟨e, he, hez⟩ := CFSG.Quasithin.H.Code22.exists_equiv_z0 h hz1 hSH hS' hzS
   have h1 : (CFSG.Quasithin.H13.parz82 H z).map (CFSG.Quasithin.H.congrHom e) =
@@ -144,7 +146,7 @@ theorem isQS_parz24 {V : Type} [CommGroup V] [Finite V] {H : Subgroup (MulAut V)
     (hS : CFSG.Quasithin.H13.IsSylowVec82 H z) :
     Nontrivial ↥(CFSG.Quasithin.H13.parz82 H z) ∧ IsQS ↥(CFSG.Quasithin.H13.parz82 H z) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut V) := CFSG.Quasithin.H.ZTrans.finite_mulAut_z
+  have : Finite (MulAut V) := finite_mulAut_z
   obtain ⟨S, hSH, hS', hzS⟩ := hS
   obtain ⟨e, he, hez⟩ := CFSG.Quasithin.H.Coc24.exists_equiv_z0 h hz1 hSH hS' hzS
   have h1 : (CFSG.Quasithin.H13.parz82 H z).map (CFSG.Quasithin.H.congrHom e) =

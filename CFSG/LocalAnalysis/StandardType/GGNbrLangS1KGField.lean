@@ -55,6 +55,9 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFldExcCore
 import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs
 import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs105
 import CFSG.LocalAnalysis.GLTheoremA.S9.InputsClosing
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -68,11 +71,6 @@ open CFSG CFSG.Assembly
       ∃ labJ : LargeEvenLabel, LargeEvenInLambda2 labJ ∧
         GGHasLabel labJ (↥J₀ ⧸ Subgroup.center ↥J₀) ∧ labJ.n * p = lab.n ∧
         ((labJ.tag = lab.tag ∧ labJ.rank = lab.rank) ∨ (lab.tag = .twF4 ∧ labJ.tag = .twF4der))
-
-private theorem kgFieldCompContE7Aux_nonabelian {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
 
 private noncomputable def kgFieldCompContE7Aux_fixEquiv {R : Type} [Group R]
     (φ u f : MulAut R) (hφ : φ = u * f * u⁻¹) :
@@ -127,7 +125,7 @@ theorem kgFieldCompCont_E7 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : Large
     exact eQ.isSimpleGroup
   have hRnab : ∃ a b : LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 7) K false),
       a * b ≠ b * a :=
-    kgFieldCompContE7Aux_nonabelian eQ.symm hq.2.2
+    exists_noncomm_of_mulEquiv' eQ.symm hq.2.2
   obtain ⟨f', hf'F, u', hu'I, hord', heq⟩ :=
     hconj hRsimple hRnab u hu f hf hufI hufp
   have hφu' : φ = u' * f' * u'⁻¹ := hφeq.trans heq
@@ -152,14 +150,14 @@ theorem kgFieldCompCont_E7 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : Large
     exact eQ₀.isSimpleGroup
   have hR₀nab : ∃ a b : LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 7) k false),
       a * b ≠ b * a :=
-    kgFieldCompContE7Aux_nonabelian eQ₀.symm hq₀.2.2
+    exists_noncomm_of_mulEquiv' eQ₀.symm hq₀.2.2
   have : IsSimpleGroup (LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 7) k false)) :=
     hR₀simple
   have hCsimple : IsSimpleGroup C := eR₀.isSimpleGroup
   have : IsSimpleGroup C := hCsimple
   have hCnab : ∃ a b : C, a * b ≠ b * a :=
-    kgFieldCompContE7Aux_nonabelian eR₀.symm hR₀nab
-  have hcenterC : Subgroup.center C = ⊥ := center_eq_bot_of_simple_nonabelian hCnab
+    exists_noncomm_of_mulEquiv' eR₀.symm hR₀nab
+  have hcenterC : Subgroup.center C = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hCnab
   have hJ₀eqC : J₀ = C :=
     CFSG.ComponentClassification.ExcSelector.eq_of_isComponentOf_of_isSimpleGroup (J := C) hJ₀
   have hcenterJ₀ : Subgroup.center ↥J₀ = ⊥ := by

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S5CPath
 public import CFSG.Quasithin.MS93.S511SNXZ
 public import CFSG.Quasithin.MS93.S511SSt1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -191,7 +193,7 @@ theorem false_of_conf (h32 : S32) (hd : S5.IsSp4Data M T L k F a)
         refine le_trans (Subgroup.map_mono (Subgroup.comap_mono ?_)) hle
         have e1 : (Qv _ (P (2 * i))).map (MulAut.conj c⁻¹).toMonoidHom = Qv _ (P (2 * i + 4)) := by
           rw [← PU.qv_smul, ← hcs, inv_smul_smul]
-        rw [hg', mul_inv_rev, PU.map_conj_mul, e1]
+        rw [hg', mul_inv_rev, map_conj_mul_eq, e1]
         exact Subgroup.map_mono hEQ1
       have hcard : 2 ^ k < (Qv _ (P (2 * i + 2))).relIndex (Qv _ (P (2 * i))) := by
         have h2 : 2 ≤ 2 ^ k := by

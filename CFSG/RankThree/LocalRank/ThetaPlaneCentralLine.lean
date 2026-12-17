@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.LocalRank.ThetaPlaneAlpha
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaRankThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +24,7 @@ theorem centralLine_le_center (a : X) :
   exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2)
 
 instance centralLine_normal (a : X) : (centralLine a).Normal :=
-  normal_of_le_center _ (centralLine_le_center a)
+  subgroup_normal_of_central _ (centralLine_le_center a)
 
 theorem theta_plane_alpha_central_line_quotient_lifting [Finite X] {p : ℕ} (hp : p.Prime)
     (A : Subgroup X) (hA : CFSG.Assembly.IsElemAbelian p A) (hAcard : Nat.card A = p ^ 3)
@@ -45,7 +47,7 @@ theorem theta_plane_alpha_central_line_quotient_lifting [Finite X] {p : ℕ} (hp
       Nat.card (QuotientGroup.mk' (centralLine a)).ker = p ∧
       Nat.card (A.subgroupOf (Subgroup.centralizer ({a} : Set X))) = p ^ 3 := by
     intro a ha ha1
-    have hAC := commutative_plane_le_element_centralizer A hA.1 a ha
+    have hAC := abelian_actor_le_element_centralizer A hA.1 a ha
     refine ⟨hAC, ?_, ?_, ?_⟩
     · rw [QuotientGroup.ker_mk']
       apply Subgroup.zpowers_le.mpr
@@ -65,7 +67,7 @@ theorem theta_plane_alpha_central_line_quotient_lifting [Finite X] {p : ℕ} (hp
       Subgroup.mem_subgroupOf.mpr (hE (Subgroup.mem_subgroupOf.mp hx))
     have hcomm : IsMulCommutative (E.subgroupOf (Subgroup.centralizer ({a} : Set X))) :=
       elementary_plane_commutative_of_le p _ _
-        (isElemAbelian_subgroupOf p A (Subgroup.centralizer ({a} : Set X)) hA) hplaneLe
+        (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf p A (Subgroup.centralizer ({a} : Set X)) hA) hplaneLe
     have hplaneCard : Nat.card (E.subgroupOf (Subgroup.centralizer ({a} : Set X))) = p ^ 2 := by
       rw [← hEcard]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hE.trans hAC)).toEquiv

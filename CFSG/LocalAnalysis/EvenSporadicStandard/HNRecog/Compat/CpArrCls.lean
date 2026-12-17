@@ -12,12 +12,6 @@ open Section3
 
 variable {G : Type} [Group G] {a z : G}
 
-theorem cp_mul_self_eq_one (h : F5Std a z) {x : G}
-    (hx : IsConj a x ∨ IsConj z x) : x * x = 1 := by
-  have h1 := pow_orderOf_eq_one x
-  rw [h.orderOf_eq_two hx] at h1
-  simpa [pow_two] using h1
-
 theorem cp_ne_self_of_orb2A (h : F5Std a z) {b : G} (hb : b ∈ orb2A a a) : b ≠ a := by
   intro hba
   have h1 : IsConj a 1 := by

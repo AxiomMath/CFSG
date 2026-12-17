@@ -79,7 +79,7 @@ theorem actA_coe (g : GL32) (X : traceZeroEnd Vec3) :
 theorem toMatrix'_repV (g : GL32) :
     LinearMap.toMatrix' (repV g : Vec3 →ₗ[ZMod 2] Vec3) = (g : Mat3) := by
   have : (repV g : Vec3 →ₗ[ZMod 2] Vec3) = Matrix.toLin' (g : Mat3) := LinearMap.ext fun v => rfl
-  rw [this, LinearMap.toMatrix'_toLin']
+  rw [this, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 theorem map_toMatrix'_traceZeroEnd :
     (traceZeroEnd Vec3).map

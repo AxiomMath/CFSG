@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 public import CFSG.LargeExtraspecial.AS35YRFrameY
 public import CFSG.LargeExtraspecial.OrthoF2PairsCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -26,7 +31,7 @@ theorem refl1_apply {v : V} (hv : q v = 1) (x : V) : refl1 q v hv x = x + polar 
   let _ : Invertible (q v) := invertibleOfNonzero (by rw [hv]; exact one_ne_zero)
   have hinv : ⅟(q v) = 1 := by rw [invOf_eq_inv, hv, inv_one]
   change TauCeti.QuadraticMap.reflection q v x = _
-  rw [TauCeti.QuadraticMap.reflection_apply, hinv, one_mul, polar_comm, sub_YR]
+  rw [TauCeti.QuadraticMap.reflection_apply, hinv, one_mul, polar_comm, e_sub]
 
 theorem refl1_mem {v : V} (hv : q v = 1) : refl1 q v hv ∈ TauCeti.QuadraticMap.orthogonalGroup q :=
   letI : Invertible (q v) := invertibleOfNonzero (by rw [hv]; exact one_ne_zero)
@@ -35,10 +40,6 @@ theorem refl1_mem {v : V} (hv : q v = 1) : refl1 q v hv ∈ TauCeti.QuadraticMap
 theorem refl1_mul_self {v : V} (hv : q v = 1) : refl1 q v hv * refl1 q v hv = 1 :=
   letI : Invertible (q v) := invertibleOfNonzero (by rw [hv]; exact one_ne_zero)
   TauCeti.QuadraticMap.reflection_mul_self q v
-
-theorem polar_self_YR (x : V) : polar q x x = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul]
-  exact CharTwo.add_self_eq_zero _
 
 theorem finrank_commSpace_refl1 [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondegenerate)
     {v : V} (hv : q v = 1) : finrank (ZMod 2) (commSpace (refl1 q v hv)) = 1 :=
@@ -59,7 +60,7 @@ theorem polar_eq_one_of_anisotropic {U : Submodule (ZMod 2) V}
     intro h
     apply hxy
     have := congrArg (· + y) h
-    simpa [add_assoc, add_self_YR] using this
+    simpa [add_assoc, f2_add_self] using this
   have h1 := hU _ (U.add_mem hx hy) hxy0
   rw [QuadraticMap.map_add q, hU x hx hx0, hU y hy hy0] at h1
   have h11 : (1 : ZMod 2) + 1 = 0 := rfl
@@ -81,7 +82,7 @@ theorem finrank_le_two_of_anisotropic [FiniteDimensional (ZMod 2) V] {U : Submod
     have hrel : (1 : ZMod 2) • (f 0 : V) + (1 : ZMod 2) • (f 1 : V) + (1 : ZMod 2) • (f 2 : V) =
         0 := by
       rw [one_smul, one_smul, one_smul, ← h, add_comm (f 1 : V) (f 2 : V),
-        add_assoc (f 2 : V) (f 1 : V) (f 1 : V), add_self_YR, add_zero, add_self_YR]
+        add_assoc (f 2 : V) (f 1 : V) (f 1 : V), f2_add_self, add_zero, f2_add_self]
     have := Fintype.linearIndependent_iff.mp hf' ![1, 1, 1] (by
       simpa [Fin.sum_univ_three] using hrel) 0
     exact absurd this (by decide)
@@ -89,22 +90,13 @@ theorem finrank_le_two_of_anisotropic [FiniteDimensional (ZMod 2) V] {U : Submod
     intro h
     apply hinj 1 2 (by decide)
     have := congrArg (· + (f 2 : V)) h
-    simpa [add_assoc, add_self_YR] using this
+    simpa [add_assoc, f2_add_self] using this
   have h01 := polar_eq_one_of_anisotropic hU (f 0).2 (f 1).2 (hne 0) (hne 1) (hinj 0 1 (by decide))
   have h02 := polar_eq_one_of_anisotropic hU (f 0).2 (f 2).2 (hne 0) (hne 2) (hinj 0 2 (by decide))
   have h012 := polar_eq_one_of_anisotropic hU (f 0).2 (U.add_mem (f 1).2 (f 2).2) (hne 0) hsum0
     (Ne.symm hsum)
   rw [polar_add_right, h01, h02] at h012
   exact absurd h012 (by decide)
-
-theorem exists_two_of_two_le_finrank [FiniteDimensional (ZMod 2) V] {U : Submodule (ZMod 2) V}
-    (hU : 2 ≤ finrank (ZMod 2) U) :
-    ∃ x ∈ U, ∃ y ∈ U, x ≠ 0 ∧ y ≠ 0 ∧ x ≠ y := by
-  obtain ⟨f, hf⟩ := exists_linearIndependent_of_le_finrank (R := ZMod 2) (M := U) (n := 2) hU
-  have hf' : LinearIndependent (ZMod 2) (fun i => (f i : V)) :=
-    hf.map' U.subtype (Submodule.ker_subtype U)
-  exact ⟨f 0, (f 0).2, f 1, (f 1).2, hf'.ne_zero 0, hf'.ne_zero 1,
-    fun h => absurd (hf'.injective h) (by decide)⟩
 
 namespace Frame
 
@@ -204,9 +196,9 @@ theorem false_of_omega [FiniteDimensional (ZMod 2) V] [Finite P]
       by_contra hcon
       push Not at hcon
       exact hy0 (hnd y hyY hcon)
-    have h1 : polar q y y' = 1 := (zmod2_cases_YR _).resolve_left hyy'
-    rcases zmod2_cases_YR (q y) with hq0 | hq1
-    · rcases zmod2_cases_YR (q y') with hq0' | hq1'
+    have h1 : polar q y y' = 1 := (zmod2_cases _).resolve_left hyy'
+    rcases zmod2_cases (q y) with hq0 | hq1
+    · rcases zmod2_cases (q y') with hq0' | hq1'
       · refine ⟨y + y', Y.add_mem hyY hy'Y, ?_⟩
         rw [QuadraticMap.map_add q, hq0, hq0', h1, zero_add, zero_add]
       · exact ⟨y', hy'Y, hq1'⟩
@@ -230,7 +222,7 @@ theorem false_of_omega [FiniteDimensional (ZMod 2) V] [Finite P]
     by_contra hcon
     push Not at hcon
     obtain ⟨hwY, z, hz, hzw⟩ := hcon
-    have hz1 : polar q z w = 1 := (zmod2_cases_YR _).resolve_left hzw
+    have hz1 : polar q z w = 1 := (zmod2_cases _).resolve_left hzw
     have := Y.sub_mem (hreflY w hwX hw z hz) hz
     rw [refl1_apply, hz1, one_smul, add_sub_cancel_left] at this
     exact hwY this
@@ -259,7 +251,7 @@ theorem false_of_omega [FiniteDimensional (ZMod 2) V] [Finite P]
   have hsup := Submodule.finrank_sup_add_finrank_inf_eq Y W
   have hXle' := Submodule.finrank_mono hXle
   have hdimW : 2 ≤ finrank (ZMod 2) W := by omega
-  obtain ⟨w₀, hw₀W, w₁, hw₁W, hw₀0, hw₁0, hw₀₁⟩ := exists_two_of_two_le_finrank hdimW
+  obtain ⟨w₀, hw₀W, w₁, hw₁W, hw₀0, hw₁0, hw₀₁⟩ := exists_pair_of_two_le hdimW
   have hconst : ∀ z ∈ Y, z ≠ 0 → ∀ z' ∈ W, z' ≠ 0 → q z = q z' := by
     intro z hz hz0 z' hz' hz'0
     by_contra hne
@@ -267,7 +259,7 @@ theorem false_of_omega [FiniteDimensional (ZMod 2) V] [Finite P]
     have hpol : polar q z z' = 0 := by rw [polar_comm]; exact hz'Y z hz
     have hsum : q (z + z') = 1 := by
       rw [QuadraticMap.map_add q, hpol, add_zero]
-      rcases zmod2_cases_YR (q z) with h0 | h1 <;> rcases zmod2_cases_YR (q z') with h0' | h1'
+      rcases zmod2_cases (q z) with h0 | h1 <;> rcases zmod2_cases (q z') with h0' | h1'
       · exact absurd (h0.trans h0'.symm) hne
       · rw [h0, h1', zero_add]
       · rw [h1, h0', add_zero]
@@ -285,7 +277,7 @@ theorem false_of_omega [FiniteDimensional (ZMod 2) V] [Finite P]
       exact this
   have hqY : ∀ z ∈ Y, z ≠ 0 → q z = 1 := by
     intro z hz hz0
-    rcases zmod2_cases_YR (q z) with h0 | h1
+    rcases zmod2_cases (q z) with h0 | h1
     · exfalso
       have hall : ∀ x ∈ Y, q x = 0 := fun x hx => by
         by_cases hx0 : x = 0
@@ -300,7 +292,7 @@ theorem false_of_omega [FiniteDimensional (ZMod 2) V] [Finite P]
   have hY2 := finrank_le_two_of_anisotropic hqY
   have hW2 := finrank_le_two_of_anisotropic hqW
   have hdimY2 : 2 ≤ finrank (ZMod 2) Y := by omega
-  obtain ⟨y₁, hy₁, y₂, hy₂, hy₁0, hy₂0, hy₁₂⟩ := exists_two_of_two_le_finrank hdimY2
+  obtain ⟨y₁, hy₁, y₂, hy₂, hy₁0, hy₂0, hy₁₂⟩ := exists_pair_of_two_le hdimY2
   obtain ⟨hw₀X, hw₀Y⟩ := hmemW w₀ hw₀W
   obtain ⟨hw₁X, hw₁Y⟩ := hmemW w₁ hw₁W
   have hp₁₂ := polar_eq_one_of_anisotropic hqY hy₁ hy₂ hy₁0 hy₂0 hy₁₂
@@ -327,7 +319,7 @@ theorem false_of_omega [FiniteDimensional (ZMod 2) V] [Finite P]
   have hpw : polar q y₁ w = 1 := by
     rw [hw, polar_add_right, hp₁₂, polar_comm, hw₁Y y₁ hy₁, add_zero]
   rw [siegel_apply hqu hqw huw, hpu, hpw, zero_smul, add_zero, one_smul, hu, ← add_assoc,
-    add_self_YR, zero_add] at hS
+    f2_add_self, zero_add] at hS
   exact hw₀0 (hnd w₀ hS hw₀Y)
 
 end RadHyp

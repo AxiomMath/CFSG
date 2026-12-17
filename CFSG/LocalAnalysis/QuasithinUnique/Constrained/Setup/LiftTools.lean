@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBasic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -20,44 +21,6 @@ theorem fixSub_sup (ρ : X →* (V ≃ₗ[k] V)) (A D : Subgroup X) :
   have hle : A ⊔ D ≤ (MulAction.stabilizer (V ≃ₗ[k] V) v).comap ρ :=
     sup_le (fun a ha => hv'.1 a ha) (fun d hd => hv'.2 d hd)
   exact fun b hb => hle hb
-
-theorem natCard_sup_of_commute_of_disjoint {A D : Subgroup X}
-    (h : ∀ a ∈ A, ∀ d ∈ D, a * d = d * a) (hd : Disjoint A D) :
-    Nat.card ↥(A ⊔ D) = Nat.card A * Nat.card D := by
-  have hA : A ≤ Subgroup.normalizer (D : Set X) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro d
-    constructor
-    · intro hdD
-      rw [show a * d * a⁻¹ = d from by rw [h a ha d hdD]; group]
-      exact hdD
-    · intro hdD
-      have hc := h a ha _ hdD
-      have h2 : a⁻¹ * (a * d * a⁻¹) * a = a * d * a⁻¹ := by
-        rw [mul_assoc, ← hc, ← mul_assoc, inv_mul_cancel, one_mul]
-      have hb2 : d = a * d * a⁻¹ := by
-        calc d = a⁻¹ * (a * d * a⁻¹) * a := by group
-          _ = a * d * a⁻¹ := h2
-      rw [hb2]
-      exact hdD
-  have hset : ((A ⊔ D : Subgroup X) : Set X) = (A : Set X) * (D : Set X) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right _ _ hA
-  have hinj := Subgroup.mul_injective_of_disjoint hd
-  let f : A × D → (A ⊔ D : Subgroup X) := fun g => ⟨g.1 * g.2, by
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left g.1.2) (Subgroup.mem_sup_right g.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · intro x y hxy
-      apply hinj
-      exact congrArg Subtype.val hxy
-    · intro y
-      have hy : (y : X) ∈ ((A ⊔ D : Subgroup X) : Set X) := y.2
-      rw [hset] at hy
-      obtain ⟨a, ha, d, hd', hy'⟩ := hy
-      exact ⟨(⟨a, ha⟩, ⟨d, hd'⟩), Subtype.ext hy'⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
 
 theorem fixed_codimensions_add [Finite V] (ρ : X →* (V ≃ₗ[k] V)) (A D : Subgroup X)
     (hcomm : ∀ a ∈ A, ∀ d ∈ D, a * d = d * a) (W : Submodule k V) (hDW : W ≤ fixSub ρ D)
@@ -124,7 +87,7 @@ theorem fixed_codimensions_add [Finite V] (ρ : X →* (V ≃ₗ[k] V)) (A D : S
       congr 1
       omega
     have hAD : Nat.card ↥(A ⊔ D) = Nat.card A * Nat.card D :=
-      natCard_sup_of_commute_of_disjoint hcomm hdisj
+      RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm hdisj
     have hmain : weight ρ (A ⊔ D) * Nat.card V = weight ρ A * weight ρ D := by
       unfold weight
       calc Nat.card ↥(A ⊔ D) * Nat.card ↥(fixSub ρ (A ⊔ D)) * Nat.card V

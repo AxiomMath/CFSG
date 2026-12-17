@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieParabolicCharBorel
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -22,12 +23,6 @@ theorem borel_le_normalizer_unipotent (D : RootWeightDatum K) :
     exact graphFixedRootBorel_le_normalizer_graphFixedPosUnipotent
       (t := t) (K := K) (σ := σ.toRingHom)
 
-private theorem top_map_subtype_eq {α : Type*} [Group α] (G : Subgroup α) :
-    (⊤ : Subgroup G).map G.subtype = G := by
-  ext x
-  exact ⟨fun hx => Subgroup.map_subtype_le ⊤ hx,
-    fun hx => Subgroup.mem_map.2 ⟨⟨x, hx⟩, trivial, rfl⟩⟩
-
 theorem isCharacteristicP_of_normalizer_sylow_le [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p]
     (D : RootWeightDatum K) {S X : Subgroup D.group} (hS : IsPGroup p S) (hSi : ¬ p ∣ S.index)
     (hNX : Subgroup.normalizer (S : Set D.group) ≤ X) (hX : X ≠ ⊤) :
@@ -39,7 +34,7 @@ theorem isCharacteristicP_of_normalizer_sylow_le [Finite K] (p : ℕ) [Fact p.Pr
   have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
   have hS₀coe : (S₀ : Subgroup D.group) = S := IsPGroup.toSylow_coe hS hSi
   have hmap : S.map (MulAut.conj g).toMonoidHom = D.unipotent.subgroupOf D.group := by
-    rw [← hS₀coe, ← coe_smul_sylow_eq_map g S₀, hg, hP₀]
+    rw [← hS₀coe, ← Glauberman.sylow_smul_subgroup_eq_map_conj g S₀, hg, hP₀]
   have hnormalizer_le : Subgroup.normalizer (D.unipotent.subgroupOf D.group) ≤
       X.map (MulAut.conj g).toMonoidHom := by
     rw [← hmap, ← Subgroup.map_equiv_normalizer_eq S (MulAut.conj g)]

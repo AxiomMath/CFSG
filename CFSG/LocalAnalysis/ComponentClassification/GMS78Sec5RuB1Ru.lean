@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1Uniq
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1Ind
 public import CFSG.Sporadic.Schreier.RuAutInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -67,32 +73,6 @@ theorem mem_left_of_mul_of_pow_two {A C : Subgroup G} (hAC : A ⊓ C = ⊥)
   rw [orderOf_eq_one_iff.mp h2, mul_one]
   exact ha
 
-omit [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer' {X : Subgroup G} {n c : G}
-    (hn : n ∈ normalizer (X : Set G)) (hc : c ∈ centralizer (X : Set G)) :
-    n * c * n⁻¹ ∈ centralizer (X : Set G) := by
-  rw [mem_centralizer_iff]
-  intro x hx
-  have hx' : n⁻¹ * x * n ∈ X := by
-    have := (mem_normalizer_iff.mp (inv_mem hn) x).mp hx
-    simpa using this
-  have h1 := mem_centralizer_iff.mp hc _ hx'
-  calc x * (n * c * n⁻¹) = n * ((n⁻¹ * x * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * x * n)) * n⁻¹ := by rw [h1]
-    _ = n * c * n⁻¹ * x := by group
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer_b1 (X : Subgroup G) :
-    normalizer (X : Set G) ≤ normalizer (centralizer (X : Set G) : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · exact conj_mem_centralizer_of_mem_normalizer' hn
-  · intro hc
-    have h1 := conj_mem_centralizer_of_mem_normalizer' (inv_mem hn) hc
-    simpa [mul_assoc] using h1
-
 namespace Sec3
 
 structure B1Frame (L T L₀ : Subgroup G) : Prop where
@@ -124,7 +104,7 @@ theorem centralizer_le_normalizer_oddCoreIn
     {t : G} (ht : t ∈ T ⊓ centralizer (L : Set G)) (ht1 : t ≠ 1) :
     centralizer ({t} : Set G) ≤ normalizer (AS76b.oddCoreIn (centralizer (L : Set G)) : Set G) := by
   have hstd := hM.hyp.standard
-  have hKt := AS76b.tightlyEmbedded_centralizer hstd
+  have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hT₀el := h3.isElemAbelian_T₀ hF
   intro y hy
   have hzK : zpowers t ≤ centralizer (L : Set G) := zpowers_le.mpr (mem_inf.mp ht).2
@@ -132,9 +112,9 @@ theorem centralizer_le_normalizer_oddCoreIn
     rw [Nat.card_zpowers, orderOf_eq_prime (hT₀el.2 t ht) ht1]
     exact even_two
   refine AS76b.normalizer_le_normalizer_oddCoreIn _
-    (AS76b.Lemma37.normalizer_le_of_le_of_even hKt hzK hev ?_)
+    (StandardSubgroupAPI.normalizer_le_normalizer_of_le_of_even hKt hzK hev ?_)
   have hc : Commute y t := mem_centralizer_singleton_iff.mp hy
-  refine mem_normalizer_of_conj_mem_of_finite fun z hz => ?_
+  refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
   obtain ⟨k, rfl⟩ := hz
   refine ⟨k, ?_⟩
   simp only
@@ -151,7 +131,7 @@ theorem exists_b1Frame
   set W := AS76b.oddCoreIn K with hWdef
   set N₀ := normalizer (W : Set G) with hN₀def
   have hstd := hM.hyp.standard
-  have hKt := AS76b.tightlyEmbedded_centralizer hstd
+  have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK : normalizer (K : Set G) = normalizer (L : Set G) :=
     AS76b.normalizer_centralizer_eq hstd
   have hWodd : Odd (Nat.card W) := AS76b.odd_card_oddCoreIn K
@@ -162,7 +142,7 @@ theorem exists_b1Frame
     rw [hM.hyp.oddCore, le_bot_iff] at h1
     exact hW h1
   have hLW : L ≤ centralizer (W : Set G) := fun l hl => mem_centralizer_iff.mpr fun w hw =>
-    (mem_centralizer_iff.mp (AS76b.oddCoreIn_le K hw) l hl).symm
+    (mem_centralizer_iff.mp (Asc76X.oddCoreIn_le K hw) l hl).symm
   have hLN : L ≤ N₀ := hLW.trans (centralizer_le_normalizer _)
   have hKN : K ≤ N₀ := AS76b.le_normalizer_oddCoreIn K
   have hMN : normalizer (L : Set G) ≤ N₀ := hNK ▸ AS76b.normalizer_le_normalizer_oddCoreIn K
@@ -173,13 +153,13 @@ theorem exists_b1Frame
   have hL₀N : L₀ ≤ N₀ := map_subtype_le _
   have hL₀n : N₀ ≤ normalizer (L₀ : Set G) := by
     have : (rankTwoX (L.subgroupOf N₀)).Normal := normalClosure_normal
-    exact AS76b.le_normalizer_map_subtype_of_normal N₀ _
+    exact uc22s218_le_normalizer_map_subtype N₀ _
   have hLL₀ : L ≤ L₀ := fun l hl =>
     ⟨⟨l, hLN hl⟩, subset_normalClosure (mem_subgroupOf.mpr hl), rfl⟩
   have hL₀W : L₀ ≤ centralizer (W : Set G) := by
     have hn : ((centralizer (W : Set G)).subgroupOf N₀).Normal :=
       (normal_subgroupOf_iff_le_normalizer (centralizer_le_normalizer W)).mpr
-        (normalizer_le_normalizer_centralizer_b1 W)
+        (normalizer_le_normalizer_CE W)
     have h1 : rankTwoX (L.subgroupOf N₀) ≤ (centralizer (W : Set G)).subgroupOf N₀ :=
       normalClosure_le_normal fun x hx => mem_subgroupOf.mpr (hLW (mem_subgroupOf.mp hx))
     rintro _ ⟨x, hx, rfl⟩
@@ -229,7 +209,7 @@ theorem exists_b1Frame
   have hCeq : centralizer (L₀ : Set G) = W := by
     refine le_antisymm ?_ hWC
     refine hM.le_oddCoreIn_of_le_normalizer_gmsV h3 hF hZ h4 hCodd fun v hv => ?_
-    exact normalizer_le_normalizer_centralizer_b1 L₀ (hL₀n (hVN hv))
+    exact normalizer_le_normalizer_CE L₀ (hL₀n (hVN hv))
   have hNL₀ : normalizer (L₀ : Set G) ≤ L₀ ⊔ W := by
     intro n hn
     obtain ⟨l, hl, hln⟩ := hdecomp n hn

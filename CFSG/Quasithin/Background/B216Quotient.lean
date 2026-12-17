@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B2FactorizationSolvable
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem structure_of_not_le_of_quot (hred : IsTwoReducedIn H V)
     intro g hg
     obtain ⟨y, hy, rfl⟩ := (mem_autI hV).1 hg
     have hyN : (y : G) ∈ Subgroup.normalizer (V : Set G) := y.2
-    rw [conjAut_eq_map, autI_cjSub hV hyN (thompsonJ H),
+    rw [B3.conjAut_eq_map_conj, autI_cjSub hV hyN (thompsonJ H),
       cjSub_eq_of_mem_normalizer (normalizer_le_normalizer_thompsonJ H (Subgroup.le_normalizer hy))]
   have hdec := hb.decomp hW I hI𝓗
   refine ⟨I, ?_, hN, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -174,7 +175,7 @@ theorem rank_inf_centralizer_of_quot (hred : IsTwoReducedIn H V)
   have hV : IsElemAbelian 2 V := hred.2.2.1
   have hVH : V ≤ H := hred.1
   have hHN : H ≤ Subgroup.normalizer (V : Set G) := hred.2.1
-  have hVT : V ≤ T := (le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_le_of_isSylowTwoOf hT)
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := hT.1.trans hHN
   by_cases hJ : thompsonJ T ≤ Subgroup.centralizer (V : Set G)
   ·

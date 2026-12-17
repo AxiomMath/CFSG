@@ -86,18 +86,15 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G] (S : Setting G)
 
-theorem finrank_Qt_of_width_four (hw : S.width = 4) : finrank (ZMod 2) S.Qt = 8 := by
-  rw [S.finrank_Qt_eq_two_mul_width, hw]
-
 theorem map_Mbar_eq_omega_of_card (hw : S.width = 4) (hM : Nat.card S.Mbar = 174182400) :
     S.Mbar.map S.O.subtype = timmesfeldOmega S.q := by
   rw [s12_timmesfeldOmega_eq S.q S.q_nondegenerate]
-  exact (isPlusType_and_map_eq_omegaGroup_of_card S.q_nondegenerate (finrank_Qt_of_width_four S hw)
+  exact (isPlusType_and_map_eq_omegaGroup_of_card S.q_nondegenerate (AS35QCo.finrank_eq_eight S hw)
     S.Mbar hM).2
 
 theorem isPlusType_of_card (hw : S.width = 4) (hM : Nat.card S.Mbar = 174182400) :
     IsPlusType S.q :=
-  (isPlusType_and_map_eq_omegaGroup_of_card S.q_nondegenerate (finrank_Qt_of_width_four S hw)
+  (isPlusType_and_map_eq_omegaGroup_of_card S.q_nondegenerate (AS35QCo.finrank_eq_eight S hw)
     S.Mbar hM).1
 
 theorem isConj_of_mem_QG_of_omega (h5 : 5 ≤ finrank (ZMod 2) S.Qt)

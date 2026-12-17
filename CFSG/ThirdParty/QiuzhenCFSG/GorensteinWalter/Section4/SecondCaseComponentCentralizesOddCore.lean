@@ -46,7 +46,7 @@ public theorem secondCase_component_centralizes_oddCore
   have hEN : componentLayerOf M ≤
       Subgroup.normalizer (O : Set G) :=
     (componentLayerOf_isNormalIn M).1.trans
-      (le_normalizer_of_isNormalIn hOnorm)
+      (le_normalizer_of_isNormalIn_local hOnorm)
   have hcomm := componentLayerOf_centralizes_solvable_of_le_normalizer
     M O hOleM hOsolv hEN
   have hcent : componentLayerOf M ≤

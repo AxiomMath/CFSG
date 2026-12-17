@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFoote47GenA7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -110,7 +111,7 @@ theorem invCentSup_d8A7 : invCentSup d8A7 = ⊤ := by
 theorem invCentSup_a7_eq_top (R : Sylow 2 (alternatingGroup (Fin 7))) :
     invCentSup (R : Subgroup (alternatingGroup (Fin 7))) = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (alternatingGroup (Fin 7)) = 2520 := AutL2Facts.card_alternatingGroup_seven
+  have hcard : Nat.card (alternatingGroup (Fin 7)) = 2520 := card_alt7
   set R₀ : Sylow 2 (alternatingGroup (Fin 7)) := Sylow.ofCard d8A7 (by
     rw [card_d8A7, hcard]
     rw [show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num,

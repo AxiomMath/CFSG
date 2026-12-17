@@ -27,11 +27,9 @@ import CFSG.LieType.Multipliers.U43Action
 import CFSG.LieType.Multipliers.U43BridgeInputs
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.Monster.B.TwoA.Amalgam.Data
@@ -46,18 +44,9 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
 import Certificates.Certificate10012
-import Certificates.Certificate10013
-import Certificates.Certificate10014
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
 import Certificates.Certificate3006
@@ -67,6 +56,12 @@ import Certificates.Certificate3063
 import Certificates.Certificate3077
 import Certificates.Certificate3082
 import Certificates.Certificate3083
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.LieType.Multipliers.U43Kernel
+import Certificates.Certificate10017
 
 public section
 
@@ -90,15 +85,6 @@ namespace Proof15Res3NT
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_commutator {A H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hH ha),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hK ha)]
-
 theorem isPGroup_sigTwo {X : Type} [Group X] [Finite X] (a : X) : IsPGroup 2 (sigTwo a) :=
   CFSG.pCore_isPGroup.map _
 
@@ -106,13 +92,13 @@ theorem centralizer_le_normalizer_sigTwo {X : Type} [Group X] [Finite X] (a : X)
     Subgroup.centralizer ({a} : Set X) ≤ Subgroup.normalizer (sigTwo a : Set X) := by
   have h1 := Proof15Res3L325Image.le_normalizer_inSubgroup_theta
     (Subgroup.centralizer ({a} : Set X))
-  exact h1.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  exact h1.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
     (CFSG.pCore 2 ↥(inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({a} : Set X)))))
 
 theorem map_sigTwo {X : Type} [Group X] [Finite X] (σ : MulAut X) (a : X) :
     (sigTwo a).map σ.toMonoidHom = sigTwo (σ a) := by
   unfold sigTwo
-  rw [KFacts.KP4.map_pCore_two, KFacts.KP4.map_theta, KFacts.KP4.map_centralizer_singleton]
+  rw [GF2n.Stroth80.map_inSubgroup_pCore_two_equiv, KFacts.KP4.map_theta, map_centralizer_singleton_eq]
 
 theorem theta_eq_bot
     (h135 : Item135) {A L : Subgroup G} {c : G}
@@ -145,7 +131,7 @@ theorem exists_commutator_le_of_ctx159 {A L : Subgroup G} {c : G} (ctx : Ctx159 
     (show 3 ∣ 9 by norm_num).trans (ctx.card_inf ▸ Subgroup.card_dvd_of_le inf_le_right)
   have hCL : Subgroup.centralizer (D : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers c).trans
+      ((ggCentralizer_le_normalizer_zpowers c).trans
         (Sec16.normalizer_zpowers_le_normalizer_L h h3L))
   refine ⟨⁅Q ⊓ Subgroup.centralizer (D : Set G), A ⊓ L⁆, ?_, ?_, hQD, ?_⟩
   · refine hQ2.to_le ((Subgroup.commutator_le).mpr fun g₁ hg₁ g₂ hg₂ => ?_)
@@ -153,8 +139,8 @@ theorem exists_commutator_le_of_ctx159 {A L : Subgroup G} {c : G} (ctx : Ctx159 
     have h1 : g₂ * g₁⁻¹ * g₂⁻¹ ∈ Q :=
       (Subgroup.mem_normalizer_iff.mp (hAQ hg₂.1) g₁⁻¹).mp (Q.inv_mem hg₁.1)
     simpa [mul_assoc] using Q.mul_mem hg₁.1 h1
-  · exact le_normalizer_commutator (Late.le_normalizer_inf hAQ (hAD.trans Subgroup.le_normalizer))
-      (Late.le_normalizer_inf Subgroup.le_normalizer hD.le_normalizer)
+  · exact le_normalizer_commutator_of (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAD.trans Subgroup.le_normalizer))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hD.le_normalizer)
   · refine (Subgroup.commutator_le).mpr fun g₁ hg₁ g₂ hg₂ => ?_
     rw [commutatorElement_def]
     exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp (hCL hg₁.2) g₂).mp hg₂.2) (L.inv_mem hg₂.2)
@@ -237,7 +223,7 @@ theorem not_transOn_of_pair (h142 : Item142R) {A L : Subgroup G} {c : G} (h : Se
     have hRc : (U.comap π).map L.subtype ≤ Subgroup.centralizer ({c} : Set G) :=
       (Subgroup.map_subtype_le _).trans hD.le_centralizer
     exact ⟨⟨Proof15Res3W.mem_scriptQ_of_le_centralizer h142 h hR2 hAR hRc,
-      hRc.trans (centralizer_singleton_le_normalizer_zpowers c)⟩,
+      hRc.trans (ggCentralizer_le_normalizer_zpowers c)⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr hR2⟩
   set R₁ := (U₁.comap π).map L.subtype with hR₁def
   set R₂ := (U₂.comap π).map L.subtype with hR₂def
@@ -361,7 +347,7 @@ theorem step159Y0NotTrans_of
       exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp (hR₀m.prop.2.2 he')).le
     ·
       have hJ : R₀ ⊔ R₁ ∈ invariantPiSubgroups ⊤ Ab (piCompl 3) := by
-        refine ⟨le_top, ?_, le_normalizer_sup hR₀m.prop.2.2 hR₁m.prop.2.2⟩
+        refine ⟨le_top, ?_, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hR₀m.prop.2.2 hR₁m.prop.2.2⟩
         rw [isPiSubgroup_piCompl_iff Nat.prime_three]
         obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h2
         rw [hn]

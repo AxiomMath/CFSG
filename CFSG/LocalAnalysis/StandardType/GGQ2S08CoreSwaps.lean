@@ -1,27 +1,17 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
 namespace CFSG.StandardType
 
-private lemma ggQ2s08k5_eq_swap_of_apply_ne {m : ℕ} {x : Equiv.Perm (Fin m)} (hx : x.IsSwap)
-    {u : Fin m} (hu : x u ≠ u) : x = Equiv.swap u (x u) := by
-  obtain ⟨p, q, hpq, rfl⟩ := hx
-  have hupq : u = p ∨ u = q := (Equiv.swap_apply_ne_self_iff.mp hu).2
-  rcases hupq with h | h
-  · subst h
-    simp
-  · subst h
-    rw [Equiv.swap_comm]
-    simp
-
 private lemma ggQ2s08k5_not_commute_of_moves {m : ℕ} {x y : Equiv.Perm (Fin m)}
     (hx : x.IsSwap) (hy : y.IsSwap) (hxy : x ≠ y) {u : Fin m} (hxu : x u ≠ u)
     (hyu : y u ≠ u) : x * y ≠ y * x := by
-  have hx' : x = Equiv.swap u (x u) := ggQ2s08k5_eq_swap_of_apply_ne hx hxu
-  have hy' : y = Equiv.swap u (y u) := ggQ2s08k5_eq_swap_of_apply_ne hy hyu
+  have hx' : x = Equiv.swap u (x u) := eq_swap_of_apply_ne hx hxu
+  have hy' : y = Equiv.swap u (y u) := eq_swap_of_apply_ne hy hyu
   have hvu : u ≠ x u := fun h => hxu h.symm
   have hwu : u ≠ y u := fun h => hyu h.symm
   have hvw : x u ≠ y u := by
@@ -59,8 +49,8 @@ private lemma ggQ2s08k5_common_of_pow_three {m : ℕ} {x y : Equiv.Perm (Fin m)}
 private lemma ggQ2s08k5_isThreeCycle_of_common {m : ℕ} {x y : Equiv.Perm (Fin m)}
     (hx : x.IsSwap) (hy : y.IsSwap) (hxy : x ≠ y) {u : Fin m} (hxu : x u ≠ u)
     (hyu : y u ≠ u) : (x * y).IsThreeCycle := by
-  have hx' : x = Equiv.swap u (x u) := ggQ2s08k5_eq_swap_of_apply_ne hx hxu
-  have hy' : y = Equiv.swap u (y u) := ggQ2s08k5_eq_swap_of_apply_ne hy hyu
+  have hx' : x = Equiv.swap u (x u) := eq_swap_of_apply_ne hx hxu
+  have hy' : y = Equiv.swap u (y u) := eq_swap_of_apply_ne hy hyu
   have hvu : u ≠ x u := fun h => hxu h.symm
   have hwu : u ≠ y u := fun h => hyu h.symm
   have hvw : x u ≠ y u := by
@@ -141,7 +131,7 @@ private theorem ggQ2s08k5_swap_path_aux {m : ℕ} (hm : 0 < m) (ℓ : ℕ)
         · have ha0v : a 0 ≠ τ ⟨1, by omega⟩ (a 1) := by
             intro h
             have hτ1 : τ ⟨1, by omega⟩ = Equiv.swap (a 1) (τ ⟨1, by omega⟩ (a 1)) :=
-              ggQ2s08k5_eq_swap_of_apply_ne (hsw ⟨1, by omega⟩) hq
+              eq_swap_of_apply_ne (hsw ⟨1, by omega⟩) hq
             apply hne01
             rw [hτ0, hτ1, h]
             exact Equiv.swap_comm _ _
@@ -167,7 +157,7 @@ private theorem ggQ2s08k5_swap_path_aux {m : ℕ} (hm : 0 < m) (ℓ : ℕ)
             rcases hi' with rfl | rfl
             · simpa using hτ0
             · have hτ1 : τ ⟨1, by omega⟩ = Equiv.swap (a 1) (τ ⟨1, by omega⟩ (a 1)) :=
-                ggQ2s08k5_eq_swap_of_apply_ne (hsw ⟨1, by omega⟩) hq
+                eq_swap_of_apply_ne (hsw ⟨1, by omega⟩) hq
               simpa using hτ1
         · have hp : τ ⟨1, by omega⟩ (a 0) ≠ a 0 := by
             rcases hu with h | h
@@ -175,7 +165,7 @@ private theorem ggQ2s08k5_swap_path_aux {m : ℕ} (hm : 0 < m) (ℓ : ℕ)
             · rw [h] at hu1
               exact absurd hu1 hq
           have hτ1 : τ ⟨1, by omega⟩ = Equiv.swap (a 0) (τ ⟨1, by omega⟩ (a 0)) :=
-            ggQ2s08k5_eq_swap_of_apply_ne (hsw ⟨1, by omega⟩) hp
+            eq_swap_of_apply_ne (hsw ⟨1, by omega⟩) hp
           have ha1v : a 1 ≠ τ ⟨1, by omega⟩ (a 0) := by
             intro h
             apply hne01
@@ -239,7 +229,7 @@ private theorem ggQ2s08k5_swap_path_aux {m : ℕ} (hm : 0 < m) (ℓ : ℕ)
           rwa [huy] at hu_k2
         have hw_eq : τ ⟨k + 2, by omega⟩ =
             Equiv.swap (a (k + 2)) (τ ⟨k + 2, by omega⟩ (a (k + 2))) :=
-          ggQ2s08k5_eq_swap_of_apply_ne (hsw ⟨k + 2, by omega⟩) hnext_moves
+          eq_swap_of_apply_ne (hsw ⟨k + 2, by omega⟩) hnext_moves
         have hv_ne_last : τ ⟨k + 2, by omega⟩ (a (k + 2)) ≠ a (k + 2) := hnext_moves
         have hv_ne_x : τ ⟨k + 2, by omega⟩ (a (k + 2)) ≠ a (k + 1) := by
           intro h

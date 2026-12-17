@@ -106,7 +106,7 @@ theorem b42TypeU33_autSec (hKJ : K ≤ stabSub J) (hKC : K ≤ stabSub C)
   have e1 : ↥K ⧸ Subgroup.center ↥K ≃* ↥(autSec K J C) ⧸ Subgroup.center ↥(autSec K J C) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans
       (e.trans ((QuotientGroup.quotientMulEquivOfEq hZ').trans QuotientGroup.quotientBot).symm)
-  exact isPSU_congr e1 hPSU
+  exact IsPSU.of_mulEquiv e1 hPSU
 
 theorem irr_autSec (hKJ : K ≤ stabSub J) (hKC : K ≤ stabSub C) (hCJ : C ≤ J)
     (hirr : ∀ J' : Subgroup V, C ≤ J' → J' ≤ J → (∀ k ∈ K, ∀ v ∈ J', k v ∈ J') →

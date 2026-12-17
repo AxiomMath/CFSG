@@ -19,7 +19,7 @@ theorem exists_conj_sylow_ge {S : Sylow 2 G} {H : Subgroup G} (hSH : (S : Subgro
     ∃ h ∈ H, U ≤ conjSub h (S : Subgroup G) := by
   have hP : IsPGroup 2 (U.subgroupOf H) := hU.comap_subtype
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hP
-  obtain ⟨h, hh⟩ := exists_conjSub_eq_of_sylow (G := ↥H) (S.subtype hSH) Q
+  obtain ⟨h, hh⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥H) (S.subtype hSH) Q
   refine ⟨h, h.2, fun x hx => ?_⟩
   have hxQ : (⟨x, hUH hx⟩ : ↥H) ∈ (Q : Subgroup ↥H) :=
     hQ (by simpa [Subgroup.mem_subgroupOf] using hx)
@@ -53,10 +53,6 @@ theorem mem_zpowers_of_isUniqueInvolution {K : Subgroup G} {z w : G}
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers w) _
 
 end Finite
-
-theorem centralizer_zpowers_eq_singleton (u : G) :
-    Subgroup.centralizer (Subgroup.zpowers u : Set G) = Subgroup.centralizer ({u} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem sq_eq_one_of_mem_closure {W : Subgroup G} (hW : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x)
     {X : Set G} (hXW : X ⊆ W) (hX : ∀ x ∈ X, x * x = 1) {e : G}

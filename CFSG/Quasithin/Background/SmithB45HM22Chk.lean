@@ -117,8 +117,9 @@ theorem blockW_eq_of_blockOK {N : ℕ} {T : PM} {ns : List ℕ} {stds : List PM}
         simp at this
         omega
       · rfl
-  rw [blockW, LinearMap.comp_apply, LinearMap.comp_apply, he, Matrix.toLin'_apply,
-    toMat_mulVec_single, resW_toVec hwin, Matrix.toLin'_apply, toMat_mulVec_single]
+  rw [blockW, LinearMap.comp_apply, LinearMap.comp_apply, he, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    toMat_mulVec_single, resW_toVec hwin, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    toMat_mulVec_single]
   exact PV.toVec_eq_of_eqv h2
 
 structure PSpin where

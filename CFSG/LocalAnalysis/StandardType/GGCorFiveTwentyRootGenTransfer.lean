@@ -110,7 +110,7 @@ theorem ggRootCompGenAvoiding_of_rootGenAvoid {p : ℕ} (hp : p.Prime) (hp2 : p 
       rwa [inf_eq_right.mpr hCz] at h
     have hmap := map_ggHypCent_eq hp hp2 hBs hBsN hn hgX hg htr.1 hover
     have hJc : IsComponentOf (J.map X.subtype) (X ⊓ Subgroup.centralizer (ggFixG Bs t : Set G)) :=
-      hmap ▸ isComponentOf_map_of_injective X.subtype X.subtype_injective hcomp
+      hmap ▸ E6ThreeModel.isComponentOf_map_of_injective X.subtype X.subtype_injective hcomp
     have hJC : IsComponentOf (J.map X.subtype) (Subgroup.centralizer (ggFixG Bs t : Set G)) :=
       ⟨hJc.1.trans inf_le_right, hJc.2.1.trans hsub, hJc.2.2⟩
     have hpJ' : p ∣ Nat.card (J.map X.subtype) := by

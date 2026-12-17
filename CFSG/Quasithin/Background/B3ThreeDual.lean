@@ -166,7 +166,7 @@ theorem card_dual (hn : 5 ≤ n) :
   have hnt : Nontrivial (Mod.V n Mod.ut0) := (B3_1_1 hn).1
   have hexp : Monoid.exponent (Mod.V n Mod.ut0) = 2 := by
     have hdvd : Monoid.exponent (Mod.V n Mod.ut0) ∣ 2 :=
-      Monoid.exponent_dvd_of_forall_pow_eq_one (V_sq' Mod.ut0)
+      Monoid.exponent_dvd_of_forall_pow_eq_one (CFSG.Quasithin.B3.V_sq Mod.ut0)
     have hne : Monoid.exponent (Mod.V n Mod.ut0) ≠ 1 := fun h => by
       obtain ⟨a, b, hab⟩ := exists_pair_ne (Mod.V n Mod.ut0)
       apply hab

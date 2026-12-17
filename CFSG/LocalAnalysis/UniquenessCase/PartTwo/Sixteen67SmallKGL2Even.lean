@@ -9,6 +9,9 @@ import CFSG.Quasithin.Background.F918Z4c2Real
 import CFSG.Walter.PSL2Facts.Even
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67SmallElem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -49,12 +52,12 @@ theorem k67BPrimeOneAt_psl2_even {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q
   obtain ⟨hf2, hPSL⟩ := s1667_kg_l2even_params h
   obtain ⟨-, -, -, -, F, hF, hFin, hcard, ⟨e⟩⟩ :=
     CFSG.ComponentClassification.AutL2Facts.lieModel_psl2_data h
-  have : CharP F 2 := CFSG.Quasithin.Z4c2.charP_two_of_card_eq_two_pow (by simpa using hcard)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by simpa using hcard)
   let φ : Q →* MulAut ↥J := MulAut.conjNormal
-  have hinj : Function.Injective φ := s1667_kg_conjNormal_injective J hC
+  have hinj : Function.Injective φ := conjNormal_injective_of_centralizer_eq_bot J hC
   let E : Subgroup (MulAut ↥J) := A.map φ
   have hA2 : CFSG.Quasithin.IsElemAb2 A :=
-    ⟨fun a ha b hb => comm_of_isElemAbelian hA ha hb, hA.2⟩
+    ⟨fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA ha hb, hA.2⟩
   have hE : CFSG.Quasithin.IsElemAb2 E := hA2.map φ
   have : Finite ↥E := Finite.of_equiv ↥A (Subgroup.equivMapOfInjective A φ hinj).toEquiv
   have hcardE : Nat.card E = Nat.card A := Subgroup.card_map_of_injective hinj
@@ -101,7 +104,7 @@ theorem k67CaseIIIAt_psl2_even {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q) 
   obtain ⟨s', -, hsx', k, hk⟩ := s1667_kg_exists_two_element_inverting hw
   have hsx : (s' : Q) * x * (s' : Q)⁻¹ = x⁻¹ := congrArg Subtype.val hsx'
   have hsmem : (s' : Q) ∈ normalizer ((zpowers x : Subgroup Q) : Set Q) :=
-    s1667_kg_mem_normalizer_zpowers_of_inv hsx
+    stepA_mem_normalizer hsx
   have hxmem : x ∈ normalizer ((zpowers x : Subgroup Q) : Set Q) :=
     Subgroup.le_normalizer (Subgroup.mem_zpowers x)
   exact s1667_kg_false_of_inverting_two_element

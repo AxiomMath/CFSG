@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.A3L3.Defs
 public import CFSG.Milestones.ASVolI.A3OddFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -71,66 +73,18 @@ theorem burnsideA315y_map_alpha_of_le {G P : Type} [Group G] [Group P] (L : Subg
   · rintro ⟨y, ⟨l, hl, rfl⟩, rfl⟩
     exact ⟨(l : G), Subgroup.mem_subgroupOf.1 hl, burnsideA315y_alpha_of_mem L e _ l.2⟩
 
-theorem burnsideA315y_exists_equiv_sylow {L P : Type} [Group L] [Group P] [Finite P] (e : L ≃* P)
-    {Q : Subgroup L} {R : Subgroup P} (hQ : CFSG.QuasithinUnique.IsSylowTwoOf Q ⊤)
-    (hR : CFSG.QuasithinUnique.IsSylowTwoOf R ⊤) : ∃ e' : L ≃* P, Q.map e'.toMonoidHom = R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨h1, h2⟩ := CFSG.Quasithin.H13.FiveNorm.isSylowTwoOf_top_index
-    (CFSG.Quasithin.H13.FiveNorm.isSylowTwoOf_map_mulEquiv e hQ)
-  obtain ⟨h3, h4⟩ := CFSG.Quasithin.H13.FiveNorm.isSylowTwoOf_top_index hR
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P (h1.toSylow h2) (h3.toSylow h4)
-  refine ⟨e.trans (MulAut.conj g), ?_⟩
-  have hR' : R = MulAut.conj g • Q.map e.toMonoidHom :=
-    (congrArg (fun S : Sylow 2 P => (S : Subgroup P)) hg).symm
-  rw [hR']
-  ext x
-  rw [Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    exact ⟨e q, ⟨q, hq, rfl⟩, rfl⟩
-  · rintro ⟨y, ⟨q, hq, rfl⟩, rfl⟩
-    exact ⟨q, hq, rfl⟩
-
-theorem burnsideA315y_isSylowTwoOf_subgroupOf {G : Type} [Group G] {L T : Subgroup G} [L.Normal]
-    (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤) :
-    CFSG.QuasithinUnique.IsSylowTwoOf ((T ⊓ L).subgroupOf L) ⊤ := by
-  have hsyl := burnsideA315x_sylow_inf (L := L) hT
-  refine ⟨le_top, hsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm, ?_⟩
-  have h1 : (((T ⊓ L).subgroupOf L).subgroupOf (⊤ : Subgroup ↥L)).index =
-      ((T ⊓ L).subgroupOf L).index := by
-    change ((T ⊓ L).subgroupOf L).relIndex ⊤ = _
-    exact Subgroup.relIndex_top_right _
-  rw [h1]
-  exact hsyl.2.2
-
 theorem burnsideA315y_exists_alpha_sylow {G P : Type} [Group G] [Group P] [Finite P]
     {L T : Subgroup G} [L.Normal] (e : ↥L ≃* P) (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤)
     {R : Subgroup P} (hR : CFSG.QuasithinUnique.IsSylowTwoOf R ⊤) :
     ∃ e' : ↥L ≃* P,
       (T ⊓ L).map (burnsideA315y_alpha L e') = R.map (MulAut.conj : P →* MulAut P) := by
   obtain ⟨e', he'⟩ :=
-    burnsideA315y_exists_equiv_sylow e (burnsideA315y_isSylowTwoOf_subgroupOf hT) hR
+    Quasithin.Stellmacher.L3YC.exists_iso_sylow_eq e (burnsideAut_isSylowTwoOf_subgroupOf hT) hR
   exact ⟨e', by rw [burnsideA315y_map_alpha_of_le L e' inf_le_right, he']⟩
 
 section Transport
 
 variable {G X : Type} [Group G] [Group X] {α : G →* X}
-
-theorem burnsideA315y_mem_normalizer_of_map (hα : Function.Injective α) {B : Subgroup G} {g : G}
-    (h : α g ∈ Subgroup.normalizer ((B.map α : Subgroup X) : Set X)) :
-    g ∈ Subgroup.normalizer (B : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro b
-  have hb := h (α b)
-  rwa [Subgroup.mem_map_iff_mem hα, ← map_inv, ← map_mul, ← map_mul,
-    Subgroup.mem_map_iff_mem hα] at hb
-
-theorem burnsideA315y_map_mem_centralizer {K : Subgroup G} {g : G}
-    (h : g ∈ Subgroup.centralizer (K : Set G)) :
-    α g ∈ Subgroup.centralizer ((K.map α : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_centralizer_iff] at h ⊢
-  rintro _ ⟨k, hk, rfl⟩
-  rw [← map_mul, ← map_mul, h k hk]
 
 theorem burnsideA315y_mem_centralizer_of_map (hα : Function.Injective α) {K : Subgroup G} {g : G}
     (h : α g ∈ Subgroup.centralizer ((K.map α : Subgroup X) : Set X)) :
@@ -140,25 +94,6 @@ theorem burnsideA315y_mem_centralizer_of_map (hα : Function.Injective α) {K : 
   apply hα
   rw [map_mul, map_mul]
   exact h (α k) (Subgroup.mem_map_of_mem α hk)
-
-theorem burnsideA315y_map_inf_centralizer (hα : Function.Injective α) (I K : Subgroup G) :
-    (I ⊓ Subgroup.centralizer (K : Set G)).map α =
-      I.map α ⊓ Subgroup.centralizer ((K.map α : Subgroup X) : Set X) := by
-  apply le_antisymm
-  · rintro _ ⟨x, ⟨hxI, hxC⟩, rfl⟩
-    exact ⟨Subgroup.mem_map_of_mem α hxI, burnsideA315y_map_mem_centralizer hxC⟩
-  · rintro _ ⟨⟨x, hxI, rfl⟩, hxC⟩
-    exact ⟨x, ⟨hxI, burnsideA315y_mem_centralizer_of_map hα hxC⟩, rfl⟩
-
-theorem burnsideA315y_map_inf_normalizer (hα : Function.Injective α) (I U : Subgroup G) :
-    (I ⊓ Subgroup.normalizer (U : Set G)).map α =
-      I.map α ⊓ Subgroup.normalizer ((U.map α : Subgroup X) : Set X) := by
-  apply le_antisymm
-  · rintro _ ⟨x, ⟨hxI, hxN⟩, rfl⟩
-    exact ⟨Subgroup.mem_map_of_mem α hxI,
-      Subgroup.le_normalizer_map α (Subgroup.mem_map_of_mem α hxN)⟩
-  · rintro _ ⟨⟨x, hxI, rfl⟩, hxN⟩
-    exact ⟨x, ⟨hxI, burnsideA315y_mem_normalizer_of_map hα hxN⟩, rfl⟩
 
 theorem burnsideA315y_isCyclic_of_map (hα : Function.Injective α) {H : Subgroup G}
     (h : IsCyclic ↥(H.map α)) : IsCyclic ↥H := by
@@ -280,7 +215,7 @@ theorem burnsideA315y_pullback {G X : Type} [Group G] [Group X] [Finite G]
     subst hδ
     have hBL : B ≤ L := (Subgroup.map_le_map_iff_of_injective hα).1 hBL'
     have hSB : T ⊓ L ≤ Subgroup.normalizer (B : Set G) := fun s hs =>
-      burnsideA315y_mem_normalizer_of_map hα (hSN (Subgroup.mem_map_of_mem α hs))
+      mem_normalizer_of_map_inj hα (hSN (Subgroup.mem_map_of_mem α hs))
     refine ⟨p, hp, hp2, hL, hBL, burnsideA315y_isElemAbelian_of_map hα hE, ?_⟩
     refine ⟨burnsideA315y_le_normalizer hT hBL hperm hBodd hSB, ?_, ?_⟩
     · intro hB
@@ -303,14 +238,14 @@ theorem burnsideA315y_pullback {G X : Type} [Group G] [Group X] [Finite G]
       rw [← Subgroup.map_sup] at h1
       exact h1.trans (Subgroup.map_le_range α _)
     rw [← Subgroup.map_sup] at hH'
-    rw [← Subgroup.map_inf_eq B K α hα, ← burnsideA315y_map_inf_centralizer hα B K,
+    rw [← Subgroup.map_inf_eq B K α hα, ← map_inf_centralizer_subgroup hα B K,
       ← Subgroup.map_sup] at hBeq
     rw [← Subgroup.map_inf_eq B K α hα] at hcyc1
-    rw [← burnsideA315y_map_inf_centralizer hα B K] at hcyc2 hCH hcard
+    rw [← map_inf_centralizer_subgroup hα B K] at hcyc2 hCH hcard
     rw [Subgroup.card_map_of_injective hα] at hcard
-    rw [← Subgroup.map_inf_eq B K α hα, ← burnsideA315y_map_inf_centralizer hα B K,
+    rw [← Subgroup.map_inf_eq B K α hα, ← map_inf_centralizer_subgroup hα B K,
       ← Subgroup.map_inf_eq (T ⊓ L) K α hα, ← burnsideA315y_map_inf_normalizer hα (T ⊓ L) B,
-      ← burnsideA315y_map_inf_centralizer hα (T ⊓ L ⊓ Subgroup.normalizer (B : Set G))
+      ← map_inf_centralizer_subgroup hα (T ⊓ L ⊓ Subgroup.normalizer (B : Set G))
         (B ⊓ Subgroup.centralizer (K : Set G)),
       Subgroup.card_map_of_injective hα] at hlast
     refine ⟨δ, p, hp, hp2, hL, K, (Subgroup.map_le_map_iff_of_injective hα).1 hK'L,

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.CuspidalInduction
+import CFSG.Shared.CharacterTheory.Blocks.NormTwo
 
 public section
 
@@ -164,7 +165,7 @@ theorem exists_irr_induced_index_two
     norm_num
   have hvc : inducedFunction A (fun a => μ a) ∈ BlocksVChar C :=
     CFSG.Wreathed.CentralSL2.inducedFunction_mem_blocksVChar A μ
-  exact ⟨_, mem_blocksIrr_of_virtual_norm_one hvc hnorm (by rw [hone]; norm_num), hone, hval,
+  exact ⟨_, PSL2Table.mem_blocksIrr_of_norm_one hvc hnorm (by rw [hone]; norm_num), hone, hval,
     hzero⟩
 
 end CFSG.GH74.GLS.Stage4.Q3n

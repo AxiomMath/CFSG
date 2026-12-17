@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR24
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR22
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR23
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,7 +57,7 @@ theorem b_thm2_p72c_row2_of_leaf (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2)
       refine Nat.card_le_card_of_injective (Subgroup.inclusion (h0 ▸ hU.1)) (Subgroup.inclusion_injective _)
     rw [hU.2.2] at this
     simp at this
-  obtain ⟨z, hzP, hz2, hzc⟩ := Th2.exists_central_involution hP2 hPne
+  obtain ⟨z, hzP, hz2, hzc⟩ := exists_central_involution_of_isPGroup hP2 hPne
   set E : Subgroup G := B ⊓ (T ⊓ CxK x K) with hE
   have hEB : E ≤ B := inf_le_left
   have hEQ : E ≤ T ⊓ CxK x K := inf_le_right
@@ -67,13 +69,13 @@ theorem b_thm2_p72c_row2_of_leaf (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2)
     have hEPrk : pRank 2 ↥EP = 2 := by rw [hpick.rank_P]; exact pRank_eq_two_of_rankTwoShape hP
     have hzEP : z ∈ EP := by
       by_contra hzn
-      have hzel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hz2
+      have hzel := isElementaryAbelian_zpowers_of_orderOf_two hz2
       have hcdz : CommDisj (zpowers z) EP := by
         refine ⟨fun p hp q hq => ?_, ?_⟩
         · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hp
           exact (Commute.zpow_left (show Commute z q from hzc q hq.2) m).eq
         · refine eq_bot_iff.2 fun w hw => ?_
-          rcases mem_zpowers_two hz2 hw.1 with h0 | h0
+          rcases eq_one_or_eq_of_mem_zpowers_two hz2 hw.1 with h0 | h0
           · simp [h0]
           · exact absurd (h0 ▸ hw.2) hzn
       have hrk3 := hcdz.pRank_sup hzel hEPel le_rfl le_rfl
@@ -92,9 +94,9 @@ theorem b_thm2_p72c_row2_of_leaf (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2)
     intro p hp q hq
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hp
     exact (Commute.zpow_left (show Commute z q from hBc z hzB q (hEB hq)) m).eq
-  obtain ⟨p, hp, e₁, he₁, hve⟩ := exists_mul_of_mem_sup_of_commute hcommzE hvA
+  obtain ⟨p, hp, e₁, he₁, hve⟩ := exists_mul_of_mem_sup_of_comm hcommzE hvA
   have hve1 : ∃ e₁ ∈ E, e₁ ≠ 1 ∧ v = z * e₁ := by
-    rcases mem_zpowers_two hz2 hp with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_two hz2 hp with h0 | h0
     · exfalso
       apply hvE
       rw [hve, h0, one_mul]

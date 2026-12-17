@@ -96,7 +96,7 @@ theorem eighteen_one_five_mem_centralizer (D : Data G) {V₀ V : Subgroup G} (h 
       have hle : V₀ ≤ CFSG.CGT.Timmesfeld75.conjSubgroup g V₀ :=
         (le_of_eq heq.symm).trans inf_le_right
       have hcardC : Nat.card (CFSG.CGT.Timmesfeld75.conjSubgroup g V₀) = Nat.card V₀ :=
-        CFSG.CGT.Timmesfeld75.card_conjSubgroup g V₀
+        RankThree.GF2n.Stroth80.natCard_conjSubgroup g V₀
       have heqC : V₀ = CFSG.CGT.Timmesfeld75.conjSubgroup g V₀ :=
         Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcardC)
       have hgN : g ∈ Subgroup.normalizer (V₀ : Set G) :=
@@ -201,7 +201,7 @@ theorem eighteen_one_five_mem_centralizer (D : Data G) {V₀ V : Subgroup G} (h 
     have h := E3.card_eq_two_pow_mul hVgP hAg
     rwa [hmQ] at h
   have hVle : Nat.card V ≤ 2 ^ (i + 1) * Nat.card C := by
-    calc Nat.card V = Nat.card (conjSubgroup V g) := (E3.card_conjSubgroup V g).symm
+    calc Nat.card V = Nat.card (conjSubgroup V g) := (S153E.card_conjSubgroup153 V g).symm
       _ = 2 ^ i * Nat.card A := hVgcard
       _ ≤ 2 ^ i * (2 * Nat.card C) := Nat.mul_le_mul_left _ hcardA
       _ = 2 ^ (i + 1) * Nat.card C := by rw [pow_succ]; ring
@@ -234,7 +234,7 @@ theorem exists_mem_cClos_not_mem_V₀ (D : Data G) {V₀ V : Subgroup G} (h : Hy
     s15_LP_isPGroup_barSub hV D.sylowM.isPGroup
   have hfix : fixV (barSub V₀ V hV D.T) ≠ ⊥ :=
     @CFSG.Quasithin.MS93.S38E.fixV_ne_bot_of_isPGroup (Vtil V₀ V hV) _ _ hnt
-      (s15_Infra_vtil_sq_eq_one V₀ V hV) (barSub V₀ V hV D.T) hTbar2
+      (s15_LP_vtil_sq_eq_one V₀ V hV) (barSub V₀ V hV D.T) hTbar2
   obtain ⟨y, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hfix
   obtain ⟨x, hx⟩ := mkTil_surjective V₀ V hV (y : Vtil V₀ V hV)
   let v : G := x.val
@@ -298,7 +298,7 @@ theorem eighteen_two_of_calO_one
     exact_mod_cast h1
   have hXTn : ¬ InFSq 0 (UC22.conjClosure D.M L ⊔ D.T) :=
     not_inFSq_zero_of_isQuasisimple_bar2 (X := L)
-      ((TwelveTwentyThree.le_conjClosure D.M L).trans le_sup_left) h.hL.1.2.2
+      ((InS3.Campbell340.le_conjClosure_self D.M L).trans le_sup_left) h.hL.1.2.2
   have hnpos : 1 ≤ n := by
     rcases Nat.eq_zero_or_pos n with h0 | h0
     · exact absurd (h0 ▸ hF _ hXT) hXTn
@@ -397,7 +397,7 @@ theorem eighteen_two_of_calO_one
     calc barSub V₀ V hV H = barSub V₀ V hV (D.T ⊔ twoResidual H) := by
           conv_lhs => rw [← hsup]
       _ = barSub V₀ V hV D.T ⊔ barSub V₀ V hV (twoResidual H) :=
-        s16c7_barSub_sup V₀ V hV hstabT hstabS
+        s16h_uelem_barSub_sup V₀ V hV hstabT hstabS
       _ = barSub V₀ V hV D.T := by rw [hSbot, sup_bot_eq]
   set K : Subgroup G := (⨆ H ∈ Δ, H) ⊓ normalizer (E3.wClos V 0 D.T : Set G) with hK
   have hTK : D.T ≤ K := by
@@ -429,7 +429,7 @@ theorem eighteen_two_of_calO_one
   have hcalM : calMOf K = {D.M} := hcl K hTK hKA hKbar
   have hloc : IsTwoLocal (normalizer (E3.wClos V 0 D.T : Set G)) := by
     refine ⟨E3.wClos V 0 D.T, ?_, ?_, rfl⟩
-    · exact E3.wClos_ne_bot hV (TwelveTwentyTwo.le_T_of_hyp125 h.hyp125)
+    · exact E3.wClos_ne_bot hV (s15_13A_le_T h.hyp125)
         (lt_of_lt_of_le Nat.zero_lt_one
           (show 1 ≤ rk ↥V from one_le_mSub_of_ne_bot hV hP.ne_bot))
     · exact (TwelveTwentyTwo.isPGroup_T D).to_le (E3.wClos_le 0 D.T)

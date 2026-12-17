@@ -84,20 +84,6 @@ end Naturality
 
 section GeneralField
 
-theorem c3RootSubgroup_eq_rootGroup_alg {K : Type} [Field K] {γ : Fin 3 → ℤ}
-    (hγ : γ ∈ roots (isFiniteType_cartanC 3) ∅) :
-    CFSG.StandardType.F4ExplicitPos.C3Range.c3RootSubgroup (K := K) γ =
-      (CFSG.LieType.Universal.Symplectic.rootDatum 3 K).rootGroup γ := by
-  have hp := Sp.isParametrization (n := 3) (F := K) γ (by rwa [Sp.Φ_roots])
-  rw [CFSG.StandardType.F4ExplicitPos.C3Range.c3RootSubgroup]
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro _ ⟨c, rfl⟩
-    exact (hp.1 _).2 ⟨c, rfl⟩
-  · intro g hg
-    obtain ⟨c, rfl⟩ := (hp.1 g).1 hg
-    exact Subgroup.subset_closure ⟨c, rfl⟩
-
 theorem iSup_c3RootSubgroup_eq_top_alg (K : Type) [Field K] :
     (⨆ γ ∈ roots (isFiniteType_cartanC 3) ∅,
       CFSG.StandardType.F4ExplicitPos.C3Range.c3RootSubgroup (K := K) γ) = ⊤ := by
@@ -105,7 +91,7 @@ theorem iSup_c3RootSubgroup_eq_top_alg (K : Type) [Field K] :
         CFSG.StandardType.F4ExplicitPos.C3Range.c3RootSubgroup (K := K) γ)
       = ⨆ γ ∈ roots (isFiniteType_cartanC 3) ∅,
           (CFSG.LieType.Universal.Symplectic.rootDatum 3 K).rootGroup γ from
-    iSup_congr fun γ => iSup_congr fun hγ => c3RootSubgroup_eq_rootGroup_alg (K := K) hγ]
+    iSup_congr fun γ => iSup_congr fun hγ => C3Range.c3RootSubgroup_eq_rootGroup (K := K) hγ]
   exact (CFSG.LieType.Universal.Symplectic.isCTGroupDatum 3 K).iSup_eq_top
 
 theorem f4Par_coe_eq_pinnedX_alg

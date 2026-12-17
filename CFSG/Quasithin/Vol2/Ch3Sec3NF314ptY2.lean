@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptMod
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -162,7 +164,7 @@ theorem false_of_commutator_le (hPSL : IsPSL 3 2 1 ↥(autOn L (vPlus L T)))
   apply hy2
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
-  have hvV : v ∈ V := commutator_le_of_le_normalizer (fun x hx => e.hX (e.L2_le hx)) hv
+  have hvV : v ∈ V := commutator_le_left_of_le_normalizer (fun x hx => e.hX (e.L2_le hx)) hv
   have h1 : v * l₂ = l₂ * v := Subgroup.mem_centralizer_iff.mp hl₂C v hvV
   have h2 : l * v = v * l := e.L_centralizes_V2 hI hl hv
   rw [hyll']
@@ -182,7 +184,7 @@ theorem a38Types_L2 : A38Types (↥(CFSG.conjugate L t) ⧸ CFSG.pCore 2 ↥(CFS
       h1 (Subgroup.mem_sup_right e.ht)
     obtain ⟨-, h2⟩ := e.swap_conj e.ht e.htn
     apply e.L_ne_L2
-    exact h2.symm.trans (A38.map_conj_eq_iff.mpr ht)
+    exact h2.symm.trans (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr ht)
   · exact h
 
 theorem not_isPGroup_autOn_L2 (hPSL : IsPSL 3 2 1 ↥(autOn L (vPlus L T))) :

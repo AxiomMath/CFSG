@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HeisTorusDefs
 public import CFSG.LieType.SeitzGeneration.HeisLinearFourier
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -90,13 +91,6 @@ theorem diag_comm_of_range {I : Finset (Fin p)} {Y : Matrix (Fin p) (Fin p) F}
     rw [add_mul, one_mul, mul_add, mul_one, hYEY, add_zero, mul_sub, mul_one]
     abel
   rw [hconj, ← hfac, mul_assoc, Matrix.mul_nonsing_inv (1 + Y) hx, mul_one]
-
-theorem geom_sum_fin_eq_zero {u : F} (hu : u ^ p = 1) (hu1 : u ≠ 1) :
-    ∑ k : Fin p, u ^ (k : ℕ) = 0 := by
-  rw [Fin.sum_univ_eq_sum_range (fun k => u ^ k) p]
-  have h := geom_sum_mul u p
-  rw [hu, sub_self] at h
-  exact (mul_eq_zero.mp h).resolve_right (sub_ne_zero.mpr hu1)
 
 theorem heis_natCast_ne_zero {ζ : F} (hζ : IsPrimitiveRoot ζ p) (hp : 2 ≤ p) :
     (p : F) ≠ 0 := by

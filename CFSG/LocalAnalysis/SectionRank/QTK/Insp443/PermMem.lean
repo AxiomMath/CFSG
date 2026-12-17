@@ -32,7 +32,7 @@ theorem mem_of_count_list (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : Valid
     unfold inSp
     rw [List.any_eq_true, List.mem_map]
     refine exists_congr fun u => and_congr_right fun hu => ?_
-    exact tblEq_iff_eq (rep_tabPerm (hts' u hu)) hS
+    exact KS.Tbl.tblEq_iff_eq (rep_tabPerm (hts' u hu)) hS
   have h1 := card_subtype_eq_countProducts hn Q hQ hfP
   rw [hcnt] at h1
   have h2 := card_subtype_mem_list hnd

@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartOne.K1320.L4Psl2
 public import CFSG.RankThree.PartOne.K1320.FrameGen
 public import CFSG.RankThree.PartOne.K1320.Members
 public import CFSG.RankThree.PartOne.S13K.Pair134
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -190,8 +191,8 @@ theorem u_data {c : G} (h : Sec12Hyp G p A c L E) (hF13 : Sec13Facts G p A c L E
     Sec12Three.mem_torusImage_iff.2 ⟨fr.w, fr.wL, fr.wE, rfl⟩
   set a : DihedralGroup 4 := eL ⟨fr.r₀, fr.mem₀L⟩ with ha
   set x : DihedralGroup 4 := eL ⟨conjAut E fr.w fr.wE, hxL⟩ with hx
-  have hr02 : fr.r₀ * fr.r₀ = 1 := RefFacts.mul_self_eq_one fr.mem₀.1
-  have hr0'2 : fr.r₀' * fr.r₀' = 1 := RefFacts.mul_self_eq_one fr.mem₀'.1
+  have hr02 : fr.r₀ * fr.r₀ = 1 := S15K.ReflCtx.mul_self_eq_one_of fr.mem₀.1
+  have hr0'2 : fr.r₀' * fr.r₀' = 1 := S15K.ReflCtx.mul_self_eq_one_of fr.mem₀'.1
   have ha2 : a * a = 1 := by
     rw [ha, ← map_mul]
     have : (⟨fr.r₀, fr.mem₀L⟩ * ⟨fr.r₀, fr.mem₀L⟩ : ↥(torusImage E L)) = 1 := Subtype.ext hr02
@@ -283,16 +284,7 @@ theorem commClause_conj {p : ℕ} {E : Subgroup G} {w : G}
   obtain ⟨h1, h2⟩ := h
   rw [kZero_conj p s hw, kZero_conj p t hw, Equivariance.centralizer_conjBy]
   refine ⟨(conjBy_le_conjBy_iff w).2 h1, ?_⟩
-  rw [← conjBy_inf, h2, conjBy_bot]
-
-omit [Finite G] in
-theorem commClause_symm {K K' : Subgroup G}
-    (h : K ≤ Subgroup.centralizer (K' : Set G) ∧ K ⊓ K' = ⊥) :
-    K' ≤ Subgroup.centralizer (K : Set G) ∧ K' ⊓ K = ⊥ := by
-  refine ⟨fun x hx => ?_, by rw [inf_comm]; exact h.2⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact (Subgroup.mem_centralizer_iff.1 (h.1 hy) x hx).symm
+  rw [← HESS.inf_conjBy, h2, conjBy_bot]
 
 
 namespace Row8Frame
@@ -339,14 +331,14 @@ theorem not_conj_zstar {c : G} (h : Sec12Hyp G p A c L E) (hF : Sec12Facts G p A
   have hc00 := fr.kz_comm h hF13 hZ
   have hcK0 : kZero p E zs ≤ Subgroup.centralizer (kZero p E fr.r₀ : Set G) ∧
       kZero p E zs ⊓ kZero p E fr.r₀ = ⊥ := by
-    have := commClause_conj (p := p) hy₁ (commClause_symm hc00)
+    have := commClause_conj (p := p) hy₁ (commuting_symm hc00)
     rw [hy₁g, hg₁a, hg₁b] at this
     exact this
   have hcK0' : kZero p E zs ≤ Subgroup.centralizer (kZero p E fr.r₀' : Set G) ∧
       kZero p E zs ⊓ kZero p E fr.r₀' = ⊥ := by
     have := commClause_conj (p := p) hy₂ hc00
     rw [hy₂g, hg₂a, hg₂b] at this
-    exact (commClause_symm this)
+    exact (commuting_symm this)
   have hRN : R ≤ Subgroup.normalizer (kZero p E zs : Set G) := fun x hx =>
     mem_normalizer_kZero zs (hRE x hx)
   have hRK : R ⊓ kZero p E zs = ⊥ := by

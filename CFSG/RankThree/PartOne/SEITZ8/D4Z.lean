@@ -16,18 +16,18 @@ variable {K : Type} [Field K]
     z (Sum.inl (nd 0)) + z (Sum.inl (nd 1)) + z (Sum.inl (nd 3)) = 0}
   add_mem' := fun {x y} hx hy =>
     ⟨fun γ => by rw [coordAt_add, hx.1 γ, hy.1 γ, add_zero],
-      by rw [Finsupp.add_apply, hx.2.1, hy.2.1, add_zero],
+      by rw [add_apply, hx.2.1, hy.2.1, add_zero],
       by
-        simp only [Finsupp.add_apply]
+        simp only [add_apply]
         calc _ = (x (Sum.inl (nd 0)) + x (Sum.inl (nd 1)) + x (Sum.inl (nd 3))) +
               (y (Sum.inl (nd 0)) + y (Sum.inl (nd 1)) + y (Sum.inl (nd 3))) := by ring
           _ = 0 := by rw [hx.2.2, hy.2.2, add_zero]⟩
   zero_mem' := ⟨fun γ => by simp [coordAt], by simp, by simp⟩
   smul_mem' := fun c x hx =>
     ⟨fun γ => by rw [coordAt_smul, hx.1 γ, mul_zero],
-      by rw [Finsupp.smul_apply, hx.2.1, smul_zero],
+      by rw [smul_apply, hx.2.1, smul_zero],
       by
-        simp only [Finsupp.smul_apply, smul_eq_mul]
+        simp only [smul_apply, smul_eq_mul]
         calc _ = c * (x (Sum.inl (nd 0)) + x (Sum.inl (nd 1)) + x (Sum.inl (nd 3))) := by ring
           _ = 0 := by rw [hx.2.2, mul_zero]⟩
 
@@ -40,7 +40,7 @@ theorem hVec_apply_inl (j j' : Fin d4.rank) :
     (hVec d4 K j') (Sum.inl j) = if j' = j then 1 else 0 := by
   show (Finsupp.single (Sum.inl j') (1 : K) : RootModule d4 K) (Sum.inl j) = _
   rw [Finsupp.single_apply]
-  simp
+  simp [eq_comm]
 
 omit [CharP K 2] in
 theorem hVec_apply_inr (j : Fin d4.rank) (β : {v // IsRoot d4 v}) :
@@ -54,7 +54,7 @@ theorem Zsub_eq_four {z : RootModule d4 K} (hz : z ∈ Zsub K) :
     z = z (Sum.inl (nd 0)) • hVec d4 K (nd 0) + z (Sum.inl (nd 1)) • hVec d4 K (nd 1) +
       z (Sum.inl (nd 2)) • hVec d4 K (nd 2) + z (Sum.inl (nd 3)) • hVec d4 K (nd 3) := by
   refine Finsupp.ext fun b => ?_
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+  simp only [add_apply, smul_apply, smul_eq_mul]
   rcases b with j | ⟨β, hβ⟩
   · have hj : j.val < 4 := j.2
     have : j.val = 0 ∨ j.val = 1 ∨ j.val = 2 ∨ j.val = 3 := by omega
@@ -186,10 +186,10 @@ theorem ratMod_add_Z {y w : RootModule d4 K} (hy : RatMod k y) (hw : w ∈ Zsub 
   refine ⟨fun γ => ?_, ?_, ?_⟩
   · rw [coordAt_add, hw.1 γ, add_zero]
     exact hy.1 γ
-  · rw [Finsupp.add_apply, hw.2.1, add_zero]
+  · rw [add_apply, hw.2.1, add_zero]
     exact hy.2.1
   · have h1 := hy.2.2
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have e : y (Sum.inl (nd 0)) + w (Sum.inl (nd 0)) + (y (Sum.inl (nd 1)) + w (Sum.inl (nd 1))) +
         (y (Sum.inl (nd 3)) + w (Sum.inl (nd 3))) =
           (y (Sum.inl (nd 0)) + y (Sum.inl (nd 1)) + y (Sum.inl (nd 3))) +
@@ -201,7 +201,7 @@ theorem hVec_add_mem_Z_13 : hVec d4 K (nd 1) + hVec d4 K (nd 3) ∈ Zsub K := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   refine ⟨fun γ => by rw [coordAt_add, coordAt_hVec, coordAt_hVec, add_zero], ?_, ?_⟩
   · simp [hVec_apply_inl, nd, Fin.ext_iff]
-  · simp only [Finsupp.add_apply, hVec_apply_inl, nd, Fin.ext_iff]
+  · simp only [add_apply, hVec_apply_inl, nd, Fin.ext_iff]
     norm_num
     linear_combination h2
 
@@ -209,7 +209,7 @@ theorem hVec_add_mem_Z_03 : hVec d4 K (nd 0) + hVec d4 K (nd 3) ∈ Zsub K := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   refine ⟨fun γ => by rw [coordAt_add, coordAt_hVec, coordAt_hVec, add_zero], ?_, ?_⟩
   · simp [hVec_apply_inl, nd, Fin.ext_iff]
-  · simp only [Finsupp.add_apply, hVec_apply_inl, nd, Fin.ext_iff]
+  · simp only [add_apply, hVec_apply_inl, nd, Fin.ext_iff]
     norm_num
     linear_combination h2
 
@@ -217,7 +217,7 @@ theorem hVec_add_mem_Z_01 : hVec d4 K (nd 0) + hVec d4 K (nd 1) ∈ Zsub K := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   refine ⟨fun γ => by rw [coordAt_add, coordAt_hVec, coordAt_hVec, add_zero], ?_, ?_⟩
   · simp [hVec_apply_inl, nd, Fin.ext_iff]
-  · simp only [Finsupp.add_apply, hVec_apply_inl, nd, Fin.ext_iff]
+  · simp only [add_apply, hVec_apply_inl, nd, Fin.ext_iff]
     norm_num
     linear_combination h2
 
@@ -281,12 +281,12 @@ theorem mapRange_sub_mem_Z (δ : K →+* K) (hk : ∀ c ∈ k, δ c = c) {y : Ro
   · by_cases hγ : IsRoot d4 γ
     · have h1 := hy.1 γ
       rw [coordAt_eq hγ] at h1 ⊢
-      simp only [Finsupp.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply]
+      simp only [FunLike.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply]
       rw [hk _ h1, sub_self]
     · simp [coordAt, hγ]
-  · simp only [Finsupp.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply]
+  · simp only [FunLike.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply]
     rw [hk _ hy.2.1, sub_self]
-  · simp only [Finsupp.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply]
+  · simp only [FunLike.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply]
     have h1 := hy.2.2
     have e := hk _ h1
     rw [map_add, map_add] at e

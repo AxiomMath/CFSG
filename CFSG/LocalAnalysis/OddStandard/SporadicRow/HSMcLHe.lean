@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SporadicRow.Components
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporDataA
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -36,7 +37,7 @@ theorem sporOddComps_He
   fun S _ _ _ _ e t ht B hB _ => by
     have h := Sporadic.SmallOddCore.cti_he_involution_local_components_simple_quotient_order
       ⟨e⟩ ht (isComponentOf_map hB)
-    rw [card_quotient_center_map] at h
+    rw [card_quotient_center_map_centralizer] at h
     rw [h]
     exact not_oddLieOrder_L34
 

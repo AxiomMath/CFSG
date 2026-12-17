@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.EmptyFaithful.S145Cop
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,22 +21,9 @@ variable {V : Type*} [CommGroup V]
 
 theorem commHom_apply (b : MulAut V) (v : V) : commHom b v = b v * v⁻¹ := rfl
 
-theorem zpow_apply_eq_of_apply_eq {b : MulAut V} {v : V} (h : b v = v) (k : ℤ) :
-    (b ^ k) v = v := by
-  induction k using Int.induction_on with
-  | zero => simp
-  | succ n ih => rw [zpow_add_one, MulAut.mul_apply, h, ih]
-  | pred n ih =>
-    have h' : b.symm v = v := (MulEquiv.symm_apply_eq b).mpr h.symm
-    rw [zpow_sub_one, MulAut.mul_apply, MulAut.inv_apply, h', ih]
-
-theorem mem_fixV_zpowers_iff {b : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers b) ↔ b v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem ker_commHom (b : MulAut V) : (commHom b).ker = fixV (Subgroup.zpowers b) := by
   ext v
-  rw [MonoidHom.mem_ker, commHom_apply, mem_fixV_zpowers_iff, mul_inv_eq_one]
+  rw [MonoidHom.mem_ker, commHom_apply, mem_fixV_zpowers_iff_apply, mul_inv_eq_one]
 
 theorem zpow_eq_one_or_self {b : MulAut V} (hb : b * b = 1) (k : ℤ) :
     b ^ k = 1 ∨ b ^ k = b := by
@@ -73,7 +61,7 @@ theorem commV_le_fixV_of_sq (hV : ∀ v : V, v ^ 2 = 1) {b : MulAut V} (hb : b *
     commV (Subgroup.zpowers b) ≤ fixV (Subgroup.zpowers b) := by
   rw [← range_commHom_eq_commV hb]
   rintro _ ⟨v, rfl⟩
-  rw [mem_fixV_zpowers_iff, commHom_apply, map_mul, map_inv]
+  rw [mem_fixV_zpowers_iff_apply, commHom_apply, map_mul, map_inv]
   have hbb : b (b v) = v := by
     have := congrArg (fun φ : MulAut V => φ v) hb
     simpa using this
@@ -131,12 +119,12 @@ theorem eq_one_of_centralizes_commV [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {b y 
       calc u * (y ^ k) v * (u * v)⁻¹ = (u * u⁻¹) * ((y ^ k) v * v⁻¹) := by
             rw [mul_inv]; ac_rfl
         _ = (y ^ k) v * v⁻¹ := by rw [mul_inv_cancel, one_mul]
-    have hmem : (y ^ k) v * v⁻¹ ∈ fixV (Subgroup.zpowers b) := mem_fixV_zpowers_iff.mpr hc1
+    have hmem : (y ^ k) v * v⁻¹ ∈ fixV (Subgroup.zpowers b) := mem_fixV_zpowers_iff_apply.mpr hc1
     exact hcen _ (hfix hmem)
   have hle : commV (Subgroup.zpowers y) ≤ fixV (Subgroup.zpowers y) := by
     rw [commV, Subgroup.closure_le]
     rintro _ ⟨x, hx, v, rfl⟩
-    exact mem_fixV_zpowers_iff.mpr (hkey x hx v)
+    exact mem_fixV_zpowers_iff_apply.mpr (hkey x hx v)
   have hbot : commV (Subgroup.zpowers y) = ⊥ := by
     have := hc.disjoint
     rw [Subgroup.disjoint_def] at this
@@ -285,36 +273,6 @@ theorem exists_three_power_lift {Γ Λ : Type*} [Group Γ] [Group Λ] (φ : Γ �
       rw [Nat.mod_eq_of_lt h13]
     have hkdecomp : k = 3 * (k / 3) + 1 := by omega
     rw [map_pow, hkdecomp, pow_succ, pow_mul, hy3, one_pow, one_mul]
-
-theorem exists_central_of_normalized {G : Type*} [Group G] [Finite G] {T W : Subgroup G}
-    (hT : IsPGroup 2 T) (hWT : W ≤ T)
-    (hN : T ≤ Subgroup.normalizer (W : Set G)) (hW1 : W ≠ ⊥) :
-    ∃ w ∈ W, w ≠ 1 ∧ ∀ t ∈ T, t * w = w * t := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnorm : (W.subgroupOf T).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hWT).mpr hN
-  have hne : W.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hW1
-    rw [eq_bot_iff]
-    intro x hx
-    have hmem : (⟨x, hWT hx⟩ : T) ∈ W.subgroupOf T := hx
-    rw [h, Subgroup.mem_bot] at hmem
-    have := congrArg Subtype.val hmem
-    simpa using this
-  have h := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
-  obtain ⟨⟨m, hm⟩, hm1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h
-  have hmW : m ∈ W.subgroupOf T := (Subgroup.mem_inf.mp hm).1
-  have hmZ : m ∈ Subgroup.center T := (Subgroup.mem_inf.mp hm).2
-  refine ⟨m, hmW, ?_, fun t ht => ?_⟩
-  · intro h1
-    apply hm1
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa using h1
-  · have := Subgroup.mem_center_iff.mp hmZ ⟨t, ht⟩
-    have h2 := congrArg Subtype.val this
-    simpa using h2
 
 end S152N2
 

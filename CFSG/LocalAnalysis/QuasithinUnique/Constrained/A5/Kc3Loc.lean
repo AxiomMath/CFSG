@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Data
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCOffender
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3NSBig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,12 +36,6 @@ theorem mem_normalizer_map {E : Subgroup K} (n : K) :
     φ n ∈ Subgroup.normalizer ((E.map φ.toMonoidHom : Subgroup K') : Set K') ↔
       n ∈ Subgroup.normalizer (E : Set K) := by
   rw [← Subgroup.map_equiv_normalizer_eq E φ, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
-theorem card_normalizer_map (E : Subgroup K) :
-    Nat.card (Subgroup.normalizer ((E.map φ.toMonoidHom : Subgroup K') : Set K')) =
-      Nat.card (Subgroup.normalizer (E : Set K)) := by
-  rw [← Subgroup.map_equiv_normalizer_eq E φ]
-  exact Subgroup.card_map_of_injective φ.injective
 
 theorem IsTransvec.map {E : Subgroup K} {n : K} (h : IsTransvec E n) :
     IsTransvec (E.map φ.toMonoidHom) (φ n) := by

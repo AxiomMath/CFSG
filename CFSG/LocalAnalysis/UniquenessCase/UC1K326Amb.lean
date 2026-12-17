@@ -5,6 +5,7 @@ public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.GH74.GLS.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_3
 
 public section
 
@@ -82,16 +83,6 @@ theorem normalizer_le_normalizer_jOf (h : Hyp326 G n P) :
   ⟨fun _ hg => mem_normalizer_jOf_of_mem_normalizer h (Subgroup.le_normalizer hg),
    fun _ hg => mem_normalizer_jOf_of_mem_normalizer h hg⟩
 
-theorem pCore_le_sylow (h : IsSylowOf 3 P ⊤) : CFSG.pCore 3 G ≤ P := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdvd : ¬ 3 ∣ P.index := by
-    have h' := (CFSG.ABGLocalTools.isSylowOf_iff.mp h).2.2
-    rwa [Subgroup.relIndex_top_right] at h'
-  have : (CFSG.pCore 3 G).Normal := CFSG.pCore_normal
-  have hle := (CFSG.pCore_isPGroup (p := 3) (G := G)).le_sylow_of_normal
-    (h.isPGroup.toSylow hdvd)
-  simpa using hle
-
 omit [Finite G] in
 theorem le_oPrimeResidual_of_sylow (h : IsSylowOf 3 P ⊤) :
     P ≤ CFSG.GH74.GLS.oPrimeResidual 3 G := by
@@ -107,7 +98,7 @@ theorem genFittingFitting_eq_pCore (hc : CFSG.pPrimeCore 3 G = ⊥) :
     refine sSup_le ?_
     rintro N ⟨hNn, hNnil⟩
     have : N.Normal := hNn
-    have htop := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥N) (p := 3) hNnil
+    have htop := GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := ↥N) (p := 3) hNnil
     have hmap : N ≤ (CFSG.pCore 3 ↥N).map N.subtype ⊔
         (CFSG.pPrimeCore 3 ↥N).map N.subtype := by
       have h := Subgroup.map_mono (f := N.subtype) htop

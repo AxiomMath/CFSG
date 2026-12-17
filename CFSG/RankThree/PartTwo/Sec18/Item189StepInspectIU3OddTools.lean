@@ -59,14 +59,6 @@ theorem eq_one_of_pow_three_u3odd189 {M : Type*} [Monoid M] {q : ℕ} (hq : q % 
     _ = c ^ 3 := by rw [pow_three]
     _ = 1 := h3
 
-theorem injective_vec_three_u3odd189 {K : Type*} {a b c : K} (hab : a ≠ b) (hac : a ≠ c)
-    (hbc : b ≠ c) : Function.Injective ![a, b, c] := by
-  intro i j h
-  fin_cases i <;> fin_cases j
-  all_goals first
-    | rfl
-    | (exfalso; revert h; simp [hab, hac, hbc, hab.symm, hac.symm, hbc.symm])
-
 section Diag
 
 variable {K : Type*} [Field K] {n : ℕ}

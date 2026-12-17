@@ -30,7 +30,7 @@ theorem card_quotient_frattini_le_pow_four {q : ℕ} [Fact q.Prime] {W : Type} [
       hrank'
   obtain ⟨k, hk⟩ := (hW.to_quotient (_root_.commutator W)).exists_card_eq
   have hQcomm : IsMulCommutative (W ⧸ _root_.commutator W) :=
-    CFSG.RankThree.PartTwo.isMulCommutative_quotient_commutator
+    instIsMulCommutativeQuotientSubgroupCommutator
   have hQexp : ∀ x : W ⧸ _root_.commutator W, x ^ q = 1 :=
     CFSG.RankThree.PartTwo.quotient_pow_eq_one hexp _
   have htopcomm : IsMulCommutative (⊤ : Subgroup (W ⧸ _root_.commutator W)) :=

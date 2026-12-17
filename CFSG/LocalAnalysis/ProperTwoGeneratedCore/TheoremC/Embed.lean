@@ -21,7 +21,7 @@ theorem twoCore_le_point (hJ : HighRankCaseTwo Y u z P J) : CFSG.Open.pCore 2 X 
 
 theorem twoCore_subgroupOf_le_center (hJ : HighRankCaseTwo Y u z P J) :
     (CFSG.Open.pCore 2 X).subgroupOf J ≤ Subgroup.center J := by
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hJ.component.1
+  rcases LocalCores.quasisimple_normal_subgroups hJ.component.1
       (inferInstance : ((CFSG.Open.pCore 2 X).subgroupOf J).Normal) with h | h
   · exact absurd ((Subgroup.subgroupOf_eq_top.mp h).trans hJ.twoCore_le_point) hJ.not_le
   · exact h

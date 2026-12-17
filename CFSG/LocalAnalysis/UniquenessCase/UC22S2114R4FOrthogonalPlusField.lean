@@ -160,7 +160,7 @@ theorem uc22s2114r4f_exists_fpf_orthogonalPlus {K : Type} [Field K] [Finite K]
     intro a b hab
     exact Prod.ext (hj (congrArg Prod.fst hab)) (hj (congrArg Prod.snd hab)))
   have hQnz : ∃ v, coordinateQuadPlus (c + 4) K v ≠ 0 :=
-    CFSG.RankThree.PartOne.AUTSL.exists_ne_zero_of_polar_nondegenerate (by omega) _
+    cM1_exists_Q_ne_zero (by omega) _
       (regular_coordinateQuadPlus _ K (by omega)).1
   have hproj : Function.Injective (matrixProjectiveProjection (coordinateQuadPlus (c + 4) K)) :=
     (CFSG.RankThree.PartOne.AUTSL.derivedProjEquiv _ hQnz).injective
@@ -203,7 +203,7 @@ theorem uc22s2114r4f_orthogonalPlus_field_descent {Y : Type} [Group Y] [Finite Y
   have hθr : θ ^ r = 1 := hθ ▸ pow_orderOf_eq_one θ
   have hβr : β ^ r = 1 := by rw [← map_pow, hθr, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hout ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θY θ).mp hin)
+    fun hin => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θY θ).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout
     (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = r := orderOf_eq_prime hβr hβ1

@@ -31,8 +31,8 @@ theorem map_subtype_iSup_rootPair
   rw [Subgroup.map_iSup, pairSpan, iSup_range]
   refine iSup_congr fun k => ?_
   rw [Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) (map_subtype_rootGroup _ (hrt k))
-    (map_subtype_rootGroup _ (IsRoot.neg (hrt k)))
+  exact congrArg₂ (· ⊔ ·) (StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (hrt k))
+    (StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg (hrt k)))
 
 theorem lieModel_pairSpan_of_frame
     {τ : Tag} {K : Type} [Field K] {r : ℕ} (rt : Fin r → Fin τ.rank → ℤ)
@@ -48,7 +48,7 @@ theorem lieModel_pairSpan_of_frame
   let e : U ≃* pairSpan τ K (Set.range rt) :=
     (U.equivMapOfInjective _ (adjointGroup τ K).subtype_injective).trans
       (MulEquiv.subgroupCongr (map_subtype_iSup_rootPair rt hrt))
-  exact lieModel_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie
+  exact Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie
 
 theorem oddLieCentralQuotient_pairSpan_of_frame
     {τ : Tag} {K : Type} [Field K] {r : ℕ} (rt : Fin r → Fin τ.rank → ℤ)
@@ -62,11 +62,6 @@ theorem oddLieCentralQuotient_pairSpan_of_frame
   ⟨t, n, f, hadm, lieModel_pairSpan_of_frame rt hrt hlie⟩
 
 @[expose] def e7Node (i : Fin 7) : Fin (Tag.rank .E7) := i
-
-theorem e7_neighbour : ∀ i : Fin (Tag.rank .E7), ∃ l,
-    Tag.cartan .E7 i l = -1 ∧ Tag.cartan .E7 l i = -1 := by
-  intro i
-  fin_cases i <;> decide
 
 theorem exists_e7_chevalleyExtras
     (K : Type) [Field K] :
@@ -166,7 +161,7 @@ theorem oddLieCentralQuotient_pairSpan_A1
       obtain ⟨k, hk⟩ := hodd
       omega
     have := (hfin.1 h3').1
-    exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
       (Group.isSolvable_of_isSolvable_injective (f := e₀.toMonoidHom) e₀.injective)
 
 end CFSG.ComponentClassification.CatLeafProof

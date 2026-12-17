@@ -62,11 +62,6 @@ theorem ggQ2d6_W6_le {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
       (by rw [N.automizer_K]; exact Subgroup.subset_closure ⟨Fr.e i, rfl⟩)
   · exact ggQ2_d6_coord_simple Fr i
 
-private lemma ggQ2d6l_layer_le {G : Type} [Group G] (H : Subgroup G) :
-    LargeEvenLayer H ≤ H := by
-  change sSup {K : Subgroup G | IsComponentOf K H} ≤ H
-  exact sSup_le fun K hK => hK.1
-
 theorem ggQ2d6_J6_le_linAL {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) {K : Subgroup G}
     {N : GGQ2NbrDatum 3 Bs K} {b : N.Λ} {y : G} {hy : y ∈ Bs}
@@ -77,7 +72,7 @@ theorem ggQ2d6_J6_le_linAL {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {
     have hPre : LargeEvenStdSubPre 3 B x L D J := hStd.1
     have hJeq : J = LargeEvenLayer (L ⊓ Subgroup.centralizer (D : Set G)) := hPre.2.2.2.2.1
     rw [hJeq]
-    exact (ggQ2d6l_layer_le _).trans inf_le_left
+    exact (ggLayer_le _).trans inf_le_left
   rw [J6, linAL]
   refine (Subgroup.closure_le _).mpr ?_
   rintro g ⟨j, hj, rfl⟩

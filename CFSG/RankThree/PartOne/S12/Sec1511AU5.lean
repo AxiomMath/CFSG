@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S12.Sec1511Fam
 public import CFSG.RankThree.PartOne.S12.Sec1511Tools
 public import CFSG.RankThree.PartOne.S12.Sec153
 public import CFSG.RankThree.PartOne.U5K.KernelTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -113,7 +115,7 @@ theorem kf1511A_of_inputs (h1510 : Node1510) (hU5 : U5FiveInndiag) (hMod : KFU5M
   have hEel : IsElementaryAbelian 5 ↥E := h.E_elem
   have hAE : A ≤ E := h.A_le_E
   have hAcard : Nat.card ↥A = 5 ^ 3 := h.A_card
-  have hAel : IsElementaryAbelian 5 ↥A := elemAbelian_of_le hEel hAE
+  have hAel : IsElementaryAbelian 5 ↥A := AlphaTheory.isElementaryAbelian_of_le_alpha hEel hAE
   have hchar : CFSG.IsCharacteristicPType G 2 := h.setup.2.2.2.1
   have hout' : Outcome152 5 E A (lieGenerated 5 E) := Or.inr (Or.inr (Or.inr (Or.inr hout)))
   have hN : ∀ U : Subgroup G, U ≤ E → U ≠ ⊥ →
@@ -131,7 +133,7 @@ theorem kf1511A_of_inputs (h1510 : Node1510) (hU5 : U5FiveInndiag) (hMod : KFU5M
   have hAN : A ≤ lieNormalizer 5 E := hAE.trans hEN
   have hcent : ∀ a ∈ A, a ≠ 1 → Subgroup.centralizer ({a} : Set G) ≤ lieNormalizer 5 E := by
     intro a ha ha1
-    refine (StrongP.centralizer_singleton_le_normalizer_zpowers a).trans
+    refine (ggSix_centralizer_le_normalizer_zpowers a).trans
       (hN _ (Subgroup.zpowers_le.2 (hAE ha)) ?_)
     rw [Ne, Subgroup.zpowers_eq_bot]
     exact ha1
@@ -180,7 +182,7 @@ theorem kf1511A_of_inputs (h1510 : Node1510) (hU5 : U5FiveInndiag) (hMod : KFU5M
       exact Subtype.ext (Subtype.ext h2)
     have hrange : Ab = (ρ.comp A'.subtype).range := by
       ext y
-      simp [Ab, Subgroup.mem_map, MonoidHom.mem_range]
+      simp [Ab, Subgroup.mem_map]
     have hcardA' : Nat.card ↥A' = Nat.card ↥A :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAN).toEquiv
     rw [hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, hcardA', hAcard]

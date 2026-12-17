@@ -170,12 +170,12 @@ theorem IsGomi410bSetting.exists_autOn_eq {S L H W : Subgroup Ω}
   have hKsubL : (K.subgroupOf L).IsSubnormal :=
     subgroupOf_preimage_isSubnormal_bres hset hMsub
   have hKsubG : (K.subgroupOf G).IsSubnormal :=
-    isSubnormal_subgroupOf_trans inf_le_left hset.le hKsubL hset.subnormal
+    fj_isSubnormal_subgroupOf_trans inf_le_left hset.le hKsubL hset.subnormal
   have hBK : twoResidual K ≤ K := twoResidual_le K
   have hBnorm : ((twoResidual K).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hBK).mpr (le_normalizer_twoResidual K)
   have hBsubG : ((twoResidual K).subgroupOf G).IsSubnormal :=
-    isSubnormal_subgroupOf_trans hBK (inf_le_left.trans hset.le) hBnorm.isSubnormal hKsubG
+    fj_isSubnormal_subgroupOf_trans hBK (inf_le_left.trans hset.le) hBnorm.isSubnormal hKsubG
   refine ⟨twoResidual K, hBK.trans inf_le_left, hBsubG, twoResidual_twoResidual K, ?_⟩
   exact autOn_twoResidual_preimage_bres hLN hML hMres
 

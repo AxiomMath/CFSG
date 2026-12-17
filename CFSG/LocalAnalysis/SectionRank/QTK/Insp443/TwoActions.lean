@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Perf
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -49,9 +52,9 @@ theorem false_of_two_actions {B S : Type} [Group B] [Finite B] [Group S] [Finite
   have hcardB' : Nat.card (B ⧸ P) = Nat.card αb.ker * Nat.card S := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup αb.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective αb hαbs).toEquiv, mul_comm]
-  have h60 : Nat.card ρb.range = 60 := by rw [hρbr, card_alt5]
+  have h60 : Nat.card ρb.range = 60 := by rw [hρbr, card_alternatingGroup_fin_five]
   have hSna := nonabelian_of_card168 hS
-  have hA5 := alt5_simple
+  have hA5 := isSimpleGroup_alt5
   set X := ρb.ker with hX
   set Y := αb.ker with hY
   have hXinj : Function.Injective (αb.comp X.subtype) := by
@@ -135,12 +138,12 @@ theorem false_of_two_actions {B S : Type} [Group B] [Finite B] [Group S] [Finite
   let eY : ↥Y ≃* ↥(alternatingGroup (Fin 5)) := MulEquiv.ofBijective ρY ⟨hρYi, hρYs⟩
   have hqX : CFSG.IsQuasisimple ↥X :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eX.symm
-      (CFSG.Quasithin.KGC31.Hex.isQuasisimple_of_simple hSs hSna)
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hSs hSna)
   have hqY : CFSG.IsQuasisimple ↥Y :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eY.symm
-      (CFSG.Quasithin.KGC31.Hex.isQuasisimple_of_simple hA5 alt5_nonabelian)
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hA5 RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian)
   have h := hcard X Y (MonoidHom.normal_ker ρb) (MonoidHom.normal_ker αb) hqX hqY
-  rw [Nat.card_congr eX.toEquiv, Nat.card_congr eY.toEquiv, hS, card_alt5] at h
+  rw [Nat.card_congr eX.toEquiv, Nat.card_congr eY.toEquiv, hS, card_alternatingGroup_fin_five] at h
   norm_num at h
 
 end CFSG.SectionRank.QTK.Insp443

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Co2Smith.HPCount
 public import CFSG.Sporadic.Co2Smith.HPRep
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -95,7 +97,7 @@ theorem card_eq_cnt_aux {α : Type*} (M N : ℕ) (f : ℕ → ℕ → α)
   refine Finset.sum_congr rfl fun n hn => ?_
   have hn' := Finset.mem_range.mp hn
   by_cases hgn : g n
-  · rw [ite_eq_left hgn, length_filter_range, Finset.card_filter]
+  · rw [ite_eq_left hgn, len_filter_range, Finset.card_filter]
     refine Finset.sum_congr rfl fun e he => ?_
     have he' := Finset.mem_range.mp he
     simp only [hP e he' n hn' hgn]
@@ -103,5 +105,14 @@ theorem card_eq_cnt_aux {α : Type*} (M N : ℕ) (f : ℕ → ℕ → α)
     refine Finset.sum_eq_zero fun e he => ?_
     have he' := Finset.mem_range.mp he
     rw [ite_eq_right fun h => hgn (hg e he' n hn' h)]
+
+end CFSG.Sporadic.Co2Smith
+
+end
+
+namespace CFSG.Sporadic.Co2Smith
+
+public theorem zCz_comm (g : Cz) : g * zCz = zCz * g :=
+  Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2)
 
 end CFSG.Sporadic.Co2Smith

@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.OmegaEight.SB3872
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem mulK_split (c d : ℕ) : ∃ a M, a < 128 ∧ M < 512 ∧
   have e1 : 128 * (c / 128) / 2 ^ 7 % 512 = c / 2 ^ 7 % 512 := by omega
   have e2 : 128 * (c / 128) % 128 = 0 := by omega
   unfold mulK sMulG
-  simp only [strictN_eq', l127, l511, shr_eq, e1, e2]
+  simp only [CFSG.KS.QMdlK.strictN_q, l127, l511, CFSG.sh_div, e1, e2]
   have z : ∀ x : ℕ, Nat.xor 0 x = x := fun x => Nat.zero_xor x
   exact ⟨_, _, Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num), rfl, by rw [z]; rfl⟩
 
@@ -31,7 +32,7 @@ theorem chi_row (x y : ℕ) (hx : x < 128) (hy : y < 512) :
   rw [chiS_get, Nat.mod_eq_of_lt hlt, decide_eq_true hlt, Bool.true_and]
   unfold nfEK nfEG
   rw [nIf_blt, ite_eq_left hlt]
-  simp only [l127, shr_eq, Nat.mul_eq]
+  simp only [l127, CFSG.sh_div, Nat.mul_eq]
   have e1 : (x + 128 * y) / 2 ^ 7 = y := by omega
   have e2 : (x + 128 * y) % 128 = x := by omega
   have h128 : (128 : ℕ) = 2 ^ 7 := by norm_num

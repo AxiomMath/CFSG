@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146B0
 public import CFSG.Quasithin.EmptyFaithful.S146R5
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -183,15 +185,6 @@ end Sec8
 
 section Aut
 
-theorem card_mulAut_of_card_eight {W : Type*} [Group W] [Finite W]
-    (hcomm : ∀ a b : W, a * b = b * a) (hsq : ∀ a : W, a ^ 2 = 1) (h8 : Nat.card W = 8) :
-    Nat.card (MulAut W) = 168 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq
-    (n := 3) (by rw [h8]; norm_num)
-  rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
-  simp [Fin.prod_univ_succ]
-
 variable [Finite G] {K Z U₁ : Subgroup G}
 
 omit [Finite G] in
@@ -214,10 +207,10 @@ theorem Sec8.autOn_eq_top (h : Sec8 K Z U₁) (hsimple : IsSimpleGroup (KBar K))
   have hge : 168 ≤ (centralizerMod Z K U₁).relIndex K := by
     have hd := Subgroup.relIndex_dvd_of_le_left K hC₁
     rw [h168] at hd
-    exact Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _)) hd
+    exact Nat.le_of_dvd (Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)) hd
   have hel := h.isElemAbelian_tilde
   have hAut : Nat.card (MulAut ↥(tildeOf Z U₁)) = 168 :=
-    card_mulAut_of_card_eight (fun a b => Subtype.ext (isElemAbelian_comm hel a.2 b.2))
+    card_mulAut_of_card_eight (fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hel a.2 b.2))
       (fun a => Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2))
       h.card_tilde
   refine Subgroup.eq_top_of_card_eq _ (le_antisymm (Subgroup.card_le_card_group _) ?_)
@@ -236,7 +229,7 @@ theorem Sec8.rho_coe (h : Sec8 K Z U₁) (k : ↥K) (w : ↥(tildeOf Z U₁)) :
         SecQuot (Subgroup.normalizer (Z : Set G)) Z) =
       secMk (Subgroup.normalizer (Z : Set G)) Z (Subgroup.inclusion h.KZ k) * w *
         (secMk (Subgroup.normalizer (Z : Set G)) Z (Subgroup.inclusion h.KZ k))⁻¹ :=
-  conjAct_apply_coe' (tildeOf Z U₁) _ w
+  AutOn.coe_conjAct_apply (tildeOf Z U₁) _ w
 
 omit [Finite G] in
 theorem Sec8.mem_centralizerMod_of_rho_eq_one (h : Sec8 K Z U₁) {k : ↥K} (hk : h.rho k = 1) :
@@ -261,7 +254,7 @@ theorem Sec8.exists_rho_eq (h : Sec8 K Z U₁) (hsimple : IsSimpleGroup (KBar K)
     ∃ k : ↥K, h.rho k = ψ := by
   have htop := h.autOn_eq_top hsimple hQ h168
   have hψ : ψ ∈ autOn (tildeOf Z K) (tildeOf Z U₁) := by rw [htop]; exact Subgroup.mem_top _
-  obtain ⟨g, hgK, hg⟩ := mem_autOn_iff.mp hψ
+  obtain ⟨g, hgK, hg⟩ := AutOn.mem_autOn_iff.mp hψ
   obtain ⟨x, hxK, hx⟩ := mem_secImg.mp hgK
   refine ⟨⟨(x : G), hxK⟩, ?_⟩
   rw [← hg]
@@ -287,7 +280,7 @@ theorem Sec8.false_of_twisted (h : Sec8 K Z U₁) (hsimple : IsSimpleGroup (KBar
       rw [h1]
       exact mul_inv_cancel _
     have h4 := hC (h.mem_centralizerMod_of_rho_eq_one h2)
-    simpa [conjAct_apply_coe'] using h4
+    simpa [AutOn.coe_conjAct_apply] using h4
   have hk' : s⁻¹ * (k₀ : G) * s ∈ K := by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hsK) (k₀ : G)).mp k₀.2
     simpa using this
@@ -385,7 +378,7 @@ theorem twisted_conj (hWE : W ⊓ E = ⊥) (ψ : MulAut ↥W)
   obtain ⟨e', he', hce'⟩ := hψ (conjAct W ⟨g, hgW⟩ w₀)
   have h1 : c * ((conjAct W ⟨g, hgW⟩ w₀ : ↥W) : Γ) * c⁻¹ =
       (c * g * c⁻¹) * (c * (w₀ : Γ) * c⁻¹) * (c * g * c⁻¹)⁻¹ := by
-    rw [conjAct_apply_coe']
+    rw [AutOn.coe_conjAct_apply]
     group
   have h2 : (c * g * c⁻¹) * (c * (w₀ : Γ) * c⁻¹) * (c * g * c⁻¹)⁻¹ =
       ((c * g * c⁻¹) * (ψ w₀ : Γ) * (c * g * c⁻¹)⁻¹) * ((c * g * c⁻¹) * e * (c * g * c⁻¹)⁻¹) := by
@@ -398,7 +391,7 @@ theorem twisted_conj (hWE : W ⊓ E = ⊥) (ψ : MulAut ↥W)
   have h3 := eq_of_mul_eq_of_inf_eq_bot hWE (ψ (conjAct W ⟨g, hgW⟩ w₀)).2 hmemW he' hmemE
     (by rw [← hce', h1, h2])
   show ((ψ (conjAct W ⟨g, hgW⟩ w₀) : ↥W) : Γ) = ((conjAct W ⟨c * g * c⁻¹, hg'W⟩ w : ↥W) : Γ)
-  rw [h3, hw₀, conjAct_apply_coe']
+  rw [h3, hw₀, AutOn.coe_conjAct_apply]
 
 end Twisted
 

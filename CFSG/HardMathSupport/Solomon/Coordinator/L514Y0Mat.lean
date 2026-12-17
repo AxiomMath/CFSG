@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -75,16 +77,6 @@ theorem l514y0_D_not_scalar (η : Kˣ) (h3 : η ^ 3 ≠ 1) :
     exact e
   exact Units.ext (by simpa using this)
 
-theorem l514y0_frobGL_scalar (σ : K ≃+* K) (c : Kˣ) :
-    frobGL σ (GeneralLinearGroup.scalar (Fin 3) c) =
-      GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) c) := by
-  apply Units.ext
-  rw [coe_frobGL, GeneralLinearGroup.coe_scalar, GeneralLinearGroup.coe_scalar]
-  ext i j
-  by_cases h : i = j
-  · subst h; simp [Matrix.scalar_apply]
-  · simp [Matrix.scalar_apply, h]
-
 theorem l514y0_frobGL_diagE (σ : K ≃+* K) (e : Kˣ) :
     frobGL σ (diagE e) = diagE (Units.map (σ : K →* K) e) := by
   apply Units.ext
@@ -105,7 +97,7 @@ theorem l514y0_frobGL_D (σ : K ≃+* K) (η : Kˣ) (hη : σ ((η : K) ^ 3) = (
   · unfold l514y0_D
     have e1 : Units.map (σ : K →* K) (η ^ 3) = η ^ 3 := by rw [map_pow, ← hη', h3]
     have e2 : Units.map (σ : K →* K) η⁻¹ = η'⁻¹ := by rw [map_inv]
-    rw [map_mul, l514y0_frobGL_scalar, l514y0_frobGL_diagE, e1, e2, ← mul_assoc, ← map_mul]
+    rw [map_mul, RankThree.PartTwo.Sec4.frobGL_scalar, l514y0_frobGL_diagE, e1, e2, ← mul_assoc, ← map_mul]
     congr 2
     group
 
@@ -219,23 +211,6 @@ end Mem
 
 section Eta
 
-theorem l514y0_cube_root_cases {K : Type} [Field K] {ζ t : K} (hζ3 : ζ ^ 3 = 1) (hζ : ζ ≠ 1)
-    (ht3 : t ^ 3 = 1) (ht : t ≠ 1) : t = ζ ∨ t = ζ ^ 2 := by
-  have h1 : ζ ^ 2 + ζ + 1 = 0 := by
-    have : (ζ - 1) * (ζ ^ 2 + ζ + 1) = 0 := by linear_combination hζ3
-    rcases mul_eq_zero.1 this with h | h
-    · exact absurd (sub_eq_zero.1 h) hζ
-    · exact h
-  have h2 : t ^ 2 + t + 1 = 0 := by
-    have : (t - 1) * (t ^ 2 + t + 1) = 0 := by linear_combination ht3
-    rcases mul_eq_zero.1 this with h | h
-    · exact absurd (sub_eq_zero.1 h) ht
-    · exact h
-  have : (t - ζ) * (t - ζ ^ 2) = 0 := by linear_combination h2 - t * h1 + hζ3
-  rcases mul_eq_zero.1 this with h | h
-  · exact Or.inl (sub_eq_zero.1 h)
-  · exact Or.inr (sub_eq_zero.1 h)
-
 theorem l514y0_exists_eta {K : Type} [Field K] [Finite K] (h9 : 9 ∣ Nat.card K - 1) {ζ : K}
     (hζ3 : ζ ^ 3 = 1) (hζ : ζ ≠ 1) : ∃ η : Kˣ, η ^ 9 = 1 ∧ (η : K) ^ 3 = ζ := by
   have hcard : Nat.card (rootsOfUnity 9 K) = 9 := CFSG.LinearGroups.card_rootsOfUnity_of_dvd h9
@@ -254,7 +229,7 @@ theorem l514y0_exists_eta {K : Type} [Field K] [Finite K] (h9 : 9 ∣ Nat.card K
     have := congrArg Units.val h91
     simpa [← pow_mul] using this
   have ht : (η₁ : K) ^ 3 ≠ 1 := fun h => h31 (Units.ext (by simpa using h))
-  rcases l514y0_cube_root_cases hζ3 hζ ht3 ht with h | h
+  rcases eq_tau_or_sq hζ3 hζ ht3 ht with h | h
   · exact ⟨η₁, h91, h⟩
   · refine ⟨η₁ ^ 2, by rw [← pow_mul, mul_comm, pow_mul, h91, one_pow], ?_⟩
     rw [Units.val_pow_eq_pow_val, ← pow_mul, mul_comm, pow_mul, h, ← pow_mul]

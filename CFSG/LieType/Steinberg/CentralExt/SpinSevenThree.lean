@@ -3,6 +3,10 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.SpinOddThree
 public import CFSG.LieType.Multipliers.O73
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -10,9 +14,8 @@ open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.LieType.Steinberg
   CFSG.LieType.Steinberg.SpinFrame CFSG.LieType.RootSystem CFSG.Assembly.LowTwoRank
 open CFSG.LieType.Steinberg.SpinOdd (IsRootVec IsShort isShort_single elt elt_of_isLong
   elt_of_isShort shortElt_eq)
-open CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed (single_add_single_apply_of_ne'
-  negPair_swap single_add_single_add_not two_mul_boolSign not_isLong_single_two swapPair_swap
-  not_isLong_add_disjoint)
+open CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed (negPair_swap single_add_single_add_not
+  two_mul_boolSign not_isLong_single_two swapPair_swap not_isLong_add_disjoint)
 open scoped commutatorElement
 
 namespace CFSG.LieType.Steinberg.CentralExt.SpinOddClosed
@@ -92,7 +95,7 @@ theorem sep_or_comm_orth [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : Ty
       ∀ a b, Y γ a * Y δ b * (Y γ a)⁻¹ ∈ ⨆ (ε : Fin n → ℤ)
         (_ : ε ∈ roots (isFiniteType_cartanB n) ∅ ∧
           (ε = δ ∨ ∃ p : ℕ × ℕ, 0 < p.1 ∧ 0 < p.2 ∧ ε = p.1 • γ + p.2 • δ)), chevRoot Y ε := by
-  have h2 : (2 : K) ≠ 0 := FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   obtain ⟨hne, hne'⟩ := toStdB_ne_of_linIndepPair hli
   have hmem : (∀ a b, Y γ a * Y δ b = Y δ b * Y γ a) → ∀ a b, Y γ a * Y δ b * (Y γ a)⁻¹ ∈
       ⨆ (ε : Fin n → ℤ) (_ : ε ∈ roots (isFiniteType_cartanB n) ∅ ∧
@@ -105,7 +108,7 @@ theorem sep_or_comm_orth [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : Ty
     rcases isRootVec_of_mem hδ with ⟨k, l, hkl, u, v, he'⟩ | ⟨k, u, he'⟩
   ·
     have hγe : Even (toStdB n γ i + toStdB n γ j) := by
-      rw [he, single_add_single_apply_left hij, single_add_single_apply_right hij]
+      rw [he, single_add_single_apply_left hij, ggDPair_apply_right hij]
       exact even_boolSign_add s t
     by_cases hk : k ≠ i ∧ k ≠ j
     · by_cases hl : l ≠ i ∧ l ≠ j
@@ -133,10 +136,10 @@ theorem sep_or_comm_orth [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : Ty
         have hl' : l = i ∨ l = j := by tauto
         rw [he']
         rcases hl' with rfl | rfl
-        · rw [single_add_single_apply_right hkl,
-            single_add_single_apply_of_ne' hk.2.symm hij.symm, add_zero]
+        · rw [ggDPair_apply_right hkl,
+            single_add_single_apply_of_ne hk.2.symm hij.symm, add_zero]
           exact odd_boolSign v
-        · rw [single_add_single_apply_of_ne' hk.1.symm hij, single_add_single_apply_right hkl,
+        · rw [single_add_single_apply_of_ne hk.1.symm hij, ggDPair_apply_right hkl,
             zero_add]
           exact odd_boolSign v
     by_cases hl : l ≠ i ∧ l ≠ j
@@ -147,9 +150,9 @@ theorem sep_or_comm_orth [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : Ty
       rw [he']
       rcases hk' with rfl | rfl
       · rw [single_add_single_apply_left hkl,
-          single_add_single_apply_of_ne' hij.symm hl.2.symm, add_zero]
+          single_add_single_apply_of_ne hij.symm hl.2.symm, add_zero]
         exact odd_boolSign u
-      · rw [single_add_single_apply_of_ne' hij hl.1.symm, single_add_single_apply_left hkl,
+      · rw [single_add_single_apply_of_ne hij hl.1.symm, single_add_single_apply_left hkl,
           zero_add]
         exact odd_boolSign u
     right
@@ -162,7 +165,7 @@ theorem sep_or_comm_orth [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : Ty
       · exact ⟨u, v, he'⟩
       · exact ⟨v, u, by rw [he', add_comm]⟩
       · exact absurd rfl hkl
-    obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne hn i j
+    obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
     have hγl : IsLong (toStdB n γ) := by rw [he]; exact isLong_single_add_single hij s t
     have hδl : IsLong (toStdB n δ) := by rw [he'']; exact isLong_single_add_single hij u' v'
     refine hmem ?_
@@ -207,7 +210,7 @@ theorem sep_or_comm_orth [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : Ty
       exact hmem (horth γ δ ⟨i, j, k, s, t, u, hij, hk.1, hk.2, he, he'⟩)
     · left
       refine exists_sep_of_parity h2 hij ?_ ?_
-      · rw [he, single_add_single_apply_left hij, single_add_single_apply_right hij]
+      · rw [he, single_add_single_apply_left hij, ggDPair_apply_right hij]
         exact even_boolSign_add s t
       · have hk' : k = i ∨ k = j := by tauto
         rw [he']
@@ -223,18 +226,18 @@ theorem sep_or_comm_orth [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : Ty
     · left
       have hk' : i = k ∨ i = l := by tauto
       rcases hk' with rfl | rfl
-      · obtain ⟨m, hmi, hml⟩ := exists_ne_and_ne hn i l
+      · obtain ⟨m, hmi, hml⟩ := exists_ne_ne hn i l
         refine exists_sep_of_parity h2 hml.symm ?_ ?_
         · rw [he, Pi.single_eq_of_ne hkl.symm, Pi.single_eq_of_ne hmi, add_zero]
           exact ⟨0, rfl⟩
-        · rw [he', single_add_single_apply_right hkl, single_add_single_apply_of_ne' hmi hml,
+        · rw [he', ggDPair_apply_right hkl, single_add_single_apply_of_ne hmi hml,
             add_zero]
           exact odd_boolSign v
-      · obtain ⟨m, hmi, hmk⟩ := exists_ne_and_ne hn i k
+      · obtain ⟨m, hmi, hmk⟩ := exists_ne_ne hn i k
         refine exists_sep_of_parity h2 hmk.symm ?_ ?_
         · rw [he, Pi.single_eq_of_ne hkl, Pi.single_eq_of_ne hmi, add_zero]
           exact ⟨0, rfl⟩
-        · rw [he', single_add_single_apply_left hkl, single_add_single_apply_of_ne' hmk hmi,
+        · rw [he', single_add_single_apply_left hkl, single_add_single_apply_of_ne hmk hmi,
             add_zero]
           exact odd_boolSign u
   ·
@@ -250,7 +253,7 @@ theorem sep_or_comm_orth [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : Ty
         simp [boolSign]
       · exact hne (by rw [he, he'])
     left
-    obtain ⟨m, hmi, hmk⟩ := exists_ne_and_ne hn i k
+    obtain ⟨m, hmi, hmk⟩ := exists_ne_ne hn i k
     refine exists_sep_of_parity h2 hmk.symm ?_ ?_
     · rw [he, Pi.single_eq_of_ne hki, Pi.single_eq_of_ne hmi, add_zero]
       exact ⟨0, rfl⟩
@@ -261,7 +264,7 @@ theorem isRootLift_X_three [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : 
     {π : E →* spinGroup (quadOdd n K)} (hπ : Function.Surjective π)
     (hcen : π.ker ≤ Subgroup.center E) {γ : Fin n → ℤ}
     (hγ : γ ∈ roots (isFiniteType_cartanB n) ∅) : IsRootLift π γ (X π γ) := by
-  have h2 : (2 : K) ≠ 0 := FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have hm1 := neg_one_ne_one_of_two h2
   have h0 : TorusLift.commPairing hcen hπ (x_add (K := K) γ) = 0 := by
     rcases isRootVec_of_mem hγ with h | h
@@ -269,13 +272,13 @@ theorem isRootLift_X_three [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {E : 
     · exact commPairing_eq_zero_short hcen hπ hn (by omega) hγ h
   obtain ⟨p, hp⟩ : ∃ p : TorIdx n K, chi p γ ≠ 1 := by
     rcases isRootVec_of_mem hγ with ⟨i, j, hij, s, t, he⟩ | ⟨i, s, he⟩
-    · obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne hn i j
+    · obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
       refine ⟨.long i m hmi.symm true true (-1), ?_⟩
       rw [chi_long_neg_one, he, SpinTorus.single_add_single_dotProduct,
-        single_add_single_apply_left hmi.symm, single_add_single_apply_of_ne' hij.symm hmj.symm,
+        single_add_single_apply_left hmi.symm, single_add_single_apply_of_ne hij.symm hmj.symm,
         mul_one, mul_zero, add_zero, SpinPlusClosed.neg_one_zpow_boolSign]
       exact hm1
-    · obtain ⟨m, hmi, -⟩ := exists_ne_and_ne hn i i
+    · obtain ⟨m, hmi, -⟩ := exists_ne_ne hn i i
       refine ⟨.long i m hmi.symm true true (-1), ?_⟩
       rw [chi_long_neg_one, he, single_dotProduct, single_add_single_apply_left hmi.symm,
         mul_one, SpinPlusClosed.neg_one_zpow_boolSign]
@@ -288,7 +291,7 @@ theorem exists_section_of_orth [Finite K] (hK : Nat.card K = 3) (hn : 3 ≤ n) {
     (hY : ∀ γ ∈ roots (isFiniteType_cartanB n) ∅, IsRootLift π γ (Y γ))
     (horth : ∀ γ δ, IsOrthPair γ δ → ∀ a b, Y γ a * Y δ b = Y δ b * Y γ a) :
     ∃ σ : spinGroup (quadOdd n K) →* E, ∀ g, π (σ g) = g := by
-  have h2 : (2 : K) ≠ 0 := FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   obtain ⟨O⟩ := nonempty_commOrder_ofCartan (oddDatum n K).isFiniteType
     (Dv := (oddDatum n K).divisible) rfl
   exact HalfSpaceLift.exists_section_of_lift' hcen rfl
@@ -313,9 +316,9 @@ theorem commutator_mem_zpowers_of_add [Finite K] (hK : Nat.card K = 3) {E : Type
     rw [add_zero] at h
     exact left_eq_mul.1 h
   have hadd1 : ∀ s s' t, ⁅Y (s + s'), Y' t⁆ = ⁅Y s, Y' t⁆ * ⁅Y s', Y' t⁆ := fun s s' t => by
-    rw [hY, TorusLift.commutatorElement_mul_left_of_central (hc s' t)]
+    rw [hY, commutatorElement_mul_left_of_mem_center (hc s' t)]
   have hadd2 : ∀ s t t', ⁅Y s, Y' (t + t')⁆ = ⁅Y s, Y' t⁆ * ⁅Y s, Y' t'⁆ := fun s t t' => by
-    rw [hY', TorusLift.commutatorElement_mul_right_of_central (hc s t')]
+    rw [hY', commutatorElement_mul_right_of_mem_center (hc s t')]
   have hc0 : ∀ t, ⁅Y 0, Y' t⁆ = 1 := fun t => by
     rw [hY0, commutatorElement_one_left]
   have hc0' : ∀ s, ⁅Y s, Y' 0⁆ = 1 := fun s => by
@@ -330,11 +333,11 @@ theorem commutator_mem_zpowers_of_add [Finite K] (hK : Nat.card K = 3) {E : Type
     exact eq_inv_of_mul_eq_one_right h.symm
   refine ⟨?_, fun s t => ?_⟩
   · rw [pow_three, ← mul_assoc, ← hadd1, ← hadd1, show (1 : K) + 1 + 1 = 3 by norm_num,
-      WeylLift.three_eq_zero hK, hc0]
+      three_eq_zero_of_card hK, hc0]
   · set c := ⁅Y 1, Y' 1⁆
     have hc1 : c ∈ Subgroup.zpowers c := Subgroup.mem_zpowers c
-    rcases WeylLift.eq_zero_or_one_or_neg_one hK s with rfl | rfl | rfl <;>
-      rcases WeylLift.eq_zero_or_one_or_neg_one hK t with rfl | rfl | rfl <;>
+    rcases eq_zero_or_one_or_neg_one hK s with rfl | rfl | rfl <;>
+      rcases eq_zero_or_one_or_neg_one hK t with rfl | rfl | rfl <;>
       (try simp only [hc0, hc0', hneg1, hneg2, inv_inv]) <;>
       first
         | exact Subgroup.one_mem _
@@ -546,7 +549,7 @@ theorem pomegaOdd_three_three_hopfMultiplier
     commutator (StatedProj (StatedOmega (StatedQuadOdd 3 K))) = ⊤ ∧
       Nonempty (CFSG.Open.griessHopfMultiplier (StatedProj (StatedOmega (StatedQuadOdd 3 K))) ≃*
         Multiplicative (ZMod 2) × Multiplicative (ZMod 3)) := by
-  have h2 : (2 : K) ≠ 0 := FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have hn : 3 ≤ 3 := le_rfl
   set X := StatedProj (StatedOmega (StatedQuadOdd 3 K)) with hXdef
   set q := spinToStatedProj (quadOdd 3 K) (range_spinMatrix_quadOdd h2 hn)

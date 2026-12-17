@@ -3,6 +3,9 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.DW2ModBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -23,9 +26,6 @@ variable {β} (hβ : β.IsAlt) {ε : E → ZMod 2}
   (hR : ∀ c c' : E, β c c' = 1 → ε (c + c') = ε c + ε c')
 include hβ
 
-theorem isAlt_apply_comm (u v : E) : β u v = β v u := by
-  rw [← LinearMap.BilinForm.IsAlt.neg_eq hβ u v, ZMod.neg_eq_self_mod_two]
-
 omit [Module (ZMod 2) E] hβ in
 theorem defect_comm (c c' : E) : defect ε c c' = defect ε c' c := by
   simp only [defect, add_comm c c']
@@ -34,7 +34,7 @@ theorem defect_comm (c c' : E) : defect ε c c' = defect ε c' c := by
 omit hβ in
 theorem defect_add (c c' : E) : defect ε c (c + c') = defect ε c c' := by
   simp only [defect]
-  rw [← add_assoc, add_self_zmod2, zero_add]
+  rw [← add_assoc, f2_add_self, zero_add]
   ring
 
 omit hβ in
@@ -48,7 +48,7 @@ theorem defect_eq_of_move {c c' d : E} (h1 : β c c' = 0) (h2 : β c' d = 0) (h3
   rw [← add_assoc] at e2
   simp only [defect]
   have : ε (c + c') = ε c + ε (c' + d) + ε d := by
-    rw [← e2, e1, add_assoc, add_self_zmod2, add_zero]
+    rw [← e2, e1, add_assoc, f2_add_self, add_zero]
   rw [this]
   ring_nf
   rw [show (2 : ZMod 2) = 0 from rfl]
@@ -61,7 +61,7 @@ theorem exists_apply_eq_apply_eq (hnd : ∀ a : E, a ≠ 0 → ∃ b, β a b = 1
   obtain ⟨e₂, he₂⟩ := hnd c' hc'
   have hsum : c + c' ≠ 0 := fun h => hcc' (by
     have := congrArg (· + c') h
-    simpa [add_assoc, add_self_zmod2] using this)
+    simpa [add_assoc, f2_add_self] using this)
   obtain ⟨e₃, he₃⟩ := hnd (c + c') hsum
   rw [map_add, LinearMap.add_apply] at he₃
   have hall : ∀ a b : ZMod 2, ∃ e, β c e = a ∧ β c' e = b := by
@@ -111,15 +111,15 @@ theorem defect_eq_of_share (hnd : ∀ a : E, a ≠ 0 → ∃ b, β a b = 1) {c c
   obtain ⟨f', hf'1, hf'2, hf'3⟩ : ∃ f', β c' f' = 0 ∧ β d f' = 1 ∧ β e f' = 1 := by
     rcases zmod2_cases (β e f) with h | h
     · refine ⟨f + c, ?_, ?_, ?_⟩
-      · rw [map_add, hf1, isAlt_apply_comm hβ c' c, hβcc', add_zero]
-      · rw [map_add, hf2, isAlt_apply_comm hβ d c, h3', add_zero]
-      · rw [map_add, h, isAlt_apply_comm hβ e c, he2, zero_add]
+      · rw [map_add, hf1, alt_comm hβ c' c, hβcc', add_zero]
+      · rw [map_add, hf2, alt_comm hβ d c, h3', add_zero]
+      · rw [map_add, h, alt_comm hβ e c, he2, zero_add]
     · exact ⟨f, hf1, hf2, h⟩
   have m1 := defect_eq_of_move hR hβcc' he1 he2
   have m2 := defect_eq_of_move (ε := ε) hR (c := e) (c' := c') (d := f')
-    (by rw [isAlt_apply_comm hβ e c', he1]) hf'1 hf'3
+    (by rw [alt_comm hβ e c', he1]) hf'1 hf'3
   have m3 := defect_eq_of_move (ε := ε) hR (c := d) (c' := c') (d := f')
-    (by rw [isAlt_apply_comm hβ d c', hβc'd]) hf'1 hf'2
+    (by rw [alt_comm hβ d c', hβc'd]) hf'1 hf'2
   rw [m1, defect_comm c' e, m2, ← m3, defect_comm]
 
 include hR in
@@ -129,22 +129,22 @@ theorem defect_eq_of_isIsoPair (hnd : ∀ a : E, a ≠ 0 → ∃ b, β a b = 1) 
   obtain ⟨he, he', hee', hβee'⟩ := h2
   have hsum : e + e' ≠ 0 := fun h => hee' (by
     have := congrArg (· + e') h
-    simpa [add_assoc, add_self_zmod2] using this)
+    simpa [add_assoc, f2_add_self] using this)
   obtain ⟨f, f', hpair, hβcf, hdef⟩ : ∃ f f', IsIsoPair β f f' ∧ β c f = 0 ∧
       defect ε e e' = defect ε f f' := by
     rcases zmod2_cases (β c e) with h | h
     · exact ⟨e, e', ⟨he, he', hee', hβee'⟩, h, rfl⟩
     rcases zmod2_cases (β c e') with h' | h'
-    · exact ⟨e', e, ⟨he', he, Ne.symm hee', by rw [isAlt_apply_comm hβ, hβee']⟩, h',
+    · exact ⟨e', e, ⟨he', he, Ne.symm hee', by rw [alt_comm hβ, hβee']⟩, h',
         defect_comm e e'⟩
     · refine ⟨e + e', e, ⟨hsum, he, fun h0 => he' ?_, ?_⟩, ?_, ?_⟩
       · have := congrArg (e + ·) h0.symm
-        simpa [← add_assoc, add_self_zmod2] using this.symm
-      · rw [map_add, LinearMap.add_apply, hβ e, isAlt_apply_comm hβ e' e, hβee', add_zero]
+        simpa [← add_assoc, f2_add_self] using this.symm
+      · rw [map_add, LinearMap.add_apply, hβ e, alt_comm hβ e' e, hβee', add_zero]
       · rw [map_add, h, h']
         rfl
       · rw [defect_comm (e + e') e, defect_add]
-  have hc'c : IsIsoPair β c' c := ⟨hc', hc, Ne.symm hcc', by rw [isAlt_apply_comm hβ, hβcc']⟩
+  have hc'c : IsIsoPair β c' c := ⟨hc', hc, Ne.symm hcc', by rw [alt_comm hβ, hβcc']⟩
   rw [hdef, defect_comm c c']
   by_cases hfc : f = c
   · rw [hfc] at hpair ⊢
@@ -163,7 +163,7 @@ theorem exists_eq_of_defect_eq_zero [FiniteDimensional (ZMod 2) E] (hnd : β.Non
     by_cases hc' : c' = 0
     · rw [hc', add_zero, hε0, add_zero]
     by_cases hcc' : c = c'
-    · rw [hcc', add_self_zmod2, hε0, add_self_zmod2]
+    · rw [hcc', f2_add_self, hε0, f2_add_self]
     rcases zmod2_cases (β c c') with h | h
     · have := hD c c' ⟨hc, hc', hcc', h⟩
       simp only [defect] at this

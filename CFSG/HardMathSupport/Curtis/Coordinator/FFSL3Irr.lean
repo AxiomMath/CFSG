@@ -189,7 +189,7 @@ theorem commutator_trivial_of_isIrrPlus {V : Type} [CommGroup V] [Finite V]
   set T : Subgroup (MulAut (Sec U C)) := (P.subgroupOf (secStab U C)).map (secRep U C) with hT
   have hirrS : XMod.IsIrrSec ↥S (⊥ : Subgroup (Sec U C)) ⊤ := by
     refine ⟨?_, fun J hJ _ _ => ?_⟩
-    · obtain ⟨x, hxU, hxC⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 hsec.1).2
+    · obtain ⟨x, hxU, hxC⟩ := (lt_iff_le_and_exists_mem_notMem.1 hsec.1).2
       refine lt_of_le_of_ne bot_le fun h => hxC ?_
       have h1 : (QuotientGroup.mk ⟨x, hxU⟩ : Sec U C) ∈ (⊥ : Subgroup (Sec U C)) := by
         rw [h]; trivial

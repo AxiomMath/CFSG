@@ -30,7 +30,7 @@ theorem isMulCommutative_normalizerQuotient_projUnitriangular {n : ℕ} {K : Typ
   obtain ⟨cy, hcy, hyc⟩ := Subgroup.mem_map.mp hy
   have hcomm : ⁅bx, cy⁆ ∈
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular n K := by
-    have h := CFSG.Quasithin.SteinbergBI.commutator_mem_unitriangular hbx hcy
+    have h := Quasithin.H13.L32A.C.SkPf.comm_mem_unitriangular hbx hcy
     simpa [commutatorElement_def] using h
   have hmem : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.proj n K ⁅bx, cy⁆ ∈
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projUnitriangular n K :=

@@ -62,10 +62,10 @@ theorem pair_dich (hS : SchreierFor InCatalog) (h133 : KF133Two) {G : Type} [Gro
   have hetE : e ∈ autFixedInG E t := (Subgroup.mem_inf.mp hee).2
   have heE : e ∈ E := Subgroup.map_subtype_le _ hesE
   obtain ⟨I₁, hI₁, hK₀I₁⟩ := exists_thetaComponentsAt_ge_of_hyp h hS he1
-    (isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)) hesE
+    (AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)) hesE
     (kZero_le_centralizer_fixed p E s) (kZero_mem_thetaComponents hp hqs)
   obtain ⟨I₂, hI₂, hK₀I₂⟩ := exists_thetaComponentsAt_ge_of_hyp h hS he1
-    (isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)) hetE
+    (AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)) hetE
     (kZero_le_centralizer_fixed p E t) (kZero_mem_thetaComponents hp hqt)
   have hKsI₁ : Ks ≤ I₁ := (IsKt.le_kZero hKs.1).trans hK₀I₁
   have hKtI₂ : Kt ≤ I₂ := (IsKt.le_kZero hKt.1).trans hK₀I₂

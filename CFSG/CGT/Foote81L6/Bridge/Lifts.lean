@@ -1,18 +1,13 @@
 module
 
 public import CFSG.CGT.Foote81L6.Bridge.FooteModel
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
 namespace CFSG.CGT.Foote81L6.Bridge
 
 open Subgroup
-
-theorem mul_mul_mul_self_of_comm {G : Type*} [Group G] {a b : G} (h : a * b = b * a) :
-    (a * b) * (a * b) = (a * a) * (b * b) := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [h]
-    _ = a * a * (b * b) := by group
 
 namespace Gen
 
@@ -149,9 +144,9 @@ theorem sq_eq_of_πT_eq {p p' : P n} (h : πT n p' = πT n p) : p' * p' = p * p 
     · simp
     · exact cP_mul_cP n
     · exact zP_mul_zP n
-    · rw [mul_mul_mul_self_of_comm (Subgroup.mem_center_iff.1 (zP_mem_center n) (cP n)),
+    · rw [mul_mul_self_of_commute (Subgroup.mem_center_iff.1 (zP_mem_center n) (cP n)),
         cP_mul_cP, zP_mul_zP, one_mul]
-  rw [mul_mul_mul_self_of_comm (hcen p), hsq, mul_one]
+  rw [mul_mul_self_of_commute (hcen p), hsq, mul_one]
 
 theorem liftsSqZ_of {p : P n}
     (hp : (p : PHat n) * (p : PHat n) = (PHat.zF : PHat n) ∨
@@ -261,7 +256,7 @@ theorem lifts_i : ∀ x ∈ AT hn, orderOf x = 2 → x ≠ aT n → ∀ r ∈ B�
   obtain ⟨R, rfl, hR, hR2, -, -⟩ := B₀_lift hn hr hr2
   rw [h1, ← map_mul]
   refine liftsSq1_of (Or.inr ?_)
-  rw [Subgroup.coe_mul, mul_mul_mul_self_of_comm (coe_comm_of_mem_Atil_Btil hX hR),
+  rw [Subgroup.coe_mul, mul_mul_self_of_commute (coe_comm_of_mem_Atil_Btil hX hR),
     h3, Gen.sA_rA_pow_sq, hR2, Gen.zF_mul_cz]
 
 theorem lifts_ii : ∀ r ∈ B₀T hn, orderOf r = 2 → LiftsSq1 (r * b₁T hn) := by
@@ -269,7 +264,7 @@ theorem lifts_ii : ∀ r ∈ B₀T hn, orderOf r = 2 → LiftsSq1 (r * b₁T hn)
   obtain ⟨R, rfl, -, hR2, hRb, -⟩ := B₀_lift hn hr hr2
   rw [b₁T_eq' hn, ← map_mul]
   refine liftsSq1_of (Or.inl ?_)
-  rw [Subgroup.coe_mul, coe_toP Gen.det_b₁H, mul_mul_mul_self_of_comm hRb, hR2,
+  rw [Subgroup.coe_mul, coe_toP Gen.det_b₁H, mul_mul_self_of_commute hRb, hR2,
     Gen.b₁H_sq hn, Gen.cz_mul_cz]
 
 theorem lifts_iv : ∀ x ∈ AT hn, orderOf x = 2 → x ≠ aT n → ∀ r ∈ B₀T hn, orderOf r = 2 →
@@ -283,13 +278,13 @@ theorem lifts_iv : ∀ x ∈ AT hn, orderOf x = 2 → x ≠ aT n → ∀ r ∈ B
   constructor
   · rw [h1, b₁T_eq' hn, ← map_mul, ← map_mul, mul_assoc]
     refine liftsSqZ_of (Or.inl ?_)
-    rw [Subgroup.coe_mul, mul_mul_mul_self_of_comm
+    rw [Subgroup.coe_mul, mul_mul_self_of_commute
       (coe_comm_of_mem_Atil_Btil hX (mul_mem hR hb₁)), h3, Gen.sA_rA_pow_sq, Subgroup.coe_mul,
-      coe_toP Gen.det_b₁H, mul_mul_mul_self_of_comm hRb, hR2, Gen.b₁H_sq hn, Gen.cz_mul_cz,
+      coe_toP Gen.det_b₁H, mul_mul_self_of_commute hRb, hR2, Gen.b₁H_sq hn, Gen.cz_mul_cz,
       mul_one]
   · rw [h1, b₀T_eq' hn, ← map_mul]
     refine liftsSq1_of (Or.inr ?_)
-    rw [Subgroup.coe_mul, mul_mul_mul_self_of_comm (coe_comm_of_mem_Atil_Btil hX hb₀),
+    rw [Subgroup.coe_mul, mul_mul_self_of_commute (coe_comm_of_mem_Atil_Btil hX hb₀),
       h3, Gen.sA_rA_pow_sq, coe_toP Gen.det_b₀H, Gen.b₀H_sq hn, Gen.zF_mul_cz]
 
 theorem lifts_v : ∀ r ∈ B₀T hn, orderOf r = 2 → LiftsSq1 (r * (tT n * r * (tT n)⁻¹)) := by
@@ -297,7 +292,7 @@ theorem lifts_v : ∀ r ∈ B₀T hn, orderOf r = 2 → LiftsSq1 (r * (tT n * r 
   obtain ⟨R, rfl, -, hR2, -, R', hR', -, hR'2, hRR'⟩ := B₀_lift hn hr hr2
   rw [hR', ← map_mul]
   refine liftsSq1_of (Or.inl ?_)
-  rw [Subgroup.coe_mul, mul_mul_mul_self_of_comm hRR', hR2, hR'2, Gen.cz_mul_cz]
+  rw [Subgroup.coe_mul, mul_mul_self_of_commute hRR', hR2, hR'2, Gen.cz_mul_cz]
 
 @[expose] noncomputable def bT : TM n := b₀T hn * b₁T hn
 
@@ -307,13 +302,13 @@ theorem bT_mem_BT : bT hn ∈ BT hn :=
 theorem bT_mul_bT : bT hn * bT hn = 1 := by
   have hb : b₀T hn * b₁T hn = b₁T hn * b₀T hn :=
     B₀T_comm_B₁T hn _ (b₀T_mem hn) _ (b₁T_mem hn)
-  rw [bT, mul_mul_mul_self_of_comm hb, b₀T_mul_b₀T hn, b₁T_mul_b₁T hn, one_mul]
+  rw [bT, mul_mul_self_of_commute hb, b₀T_mul_b₀T hn, b₁T_mul_b₁T hn, one_mul]
 
 theorem bT_comm_AT {x : TM n} (hx : x ∈ AT hn) : x * bT hn = bT hn * x :=
   AT_comm_BT hn x hx _ (bT_mem_BT hn)
 
 theorem sAbT_mul_self : (sAT n * bT hn) * (sAT n * bT hn) = 1 := by
-  rw [mul_mul_mul_self_of_comm (bT_comm_AT hn (sAT_mem_AT hn)), sAT_mul_sAT hn, bT_mul_bT hn,
+  rw [mul_mul_self_of_commute (bT_comm_AT hn (sAT_mem_AT hn)), sAT_mul_sAT hn, bT_mul_bT hn,
     one_mul]
 
 theorem sAbT_conj_rAT : (sAT n * bT hn) * rAT n * (sAT n * bT hn)⁻¹ = (rAT n)⁻¹ := by
@@ -347,9 +342,9 @@ theorem lifts_Astar : ∀ x ∈ (footeCoreModel hn).Astar, orderOf x = 2 → Lif
     rw [mul_assoc, (bT_comm_AT hn (pow_mem (rAT_mem_AT hn) _)).symm, ← mul_assoc, h1, bT,
       b₀T_eq' hn, b₁T_eq' hn, ← map_mul, ← map_mul]
     refine liftsSqZ_of (Or.inl ?_)
-    rw [Subgroup.coe_mul, mul_mul_mul_self_of_comm (coe_comm_of_mem_Atil_Btil hX hb),
+    rw [Subgroup.coe_mul, mul_mul_self_of_commute (coe_comm_of_mem_Atil_Btil hX hb),
       h3, Gen.sA_rA_pow_sq, Subgroup.coe_mul, coe_toP Gen.det_b₀H, coe_toP Gen.det_b₁H,
-      mul_mul_mul_self_of_comm (Gen.commute_b₀H_b₁H hn).eq, Gen.b₀H_sq hn, Gen.b₁H_sq hn,
+      mul_mul_self_of_commute (Gen.commute_b₀H_b₁H hn).eq, Gen.b₀H_sq hn, Gen.b₁H_sq hn,
       Gen.cz_mul_cz, mul_one]
 
 end CFSG.CGT.Foote81L6.Bridge

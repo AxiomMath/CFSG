@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec21.ThreeLocalSporProofKS611
 import CFSG.RankThree.PartTwo.Sec6.Item66Used
 import CFSG.RankThree.PartTwo.Sec12.Item125Act
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res3ProofUPlus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -111,7 +112,7 @@ theorem false_of_coverCase_plus (hK2 : KS611G2AutCent) {A E L T : Subgroup G} {c
     rw [hx', hγ, MonoidHom.comp_apply, hl, centerQuotAut_conj]
   have hEe : CFSG.Assembly.IsElemAbelian 3 E := Sec5.isElemAbelian_of_le hAe hEA
   have hEN : CFSG.Assembly.IsElemAbelian 3 (E.subgroupOf N) := by
-    refine Item434Kit.isElemAbelian_of_map_injective N.subtype_injective ?_
+    refine HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' N.subtype_injective ?_
     rw [Subgroup.map_subgroupOf_eq_of_le hEL]
     exact hEe
   have hFe : CFSG.Assembly.IsElemAbelian 3 F :=
@@ -145,7 +146,7 @@ theorem false_of_coverCase_plus (hK2 : KS611G2AutCent) {A E L T : Subgroup G} {c
     have h2 : Nat.card F * Nat.card f.ker ≤ 8 * 3 := Nat.mul_le_mul (by omega) hker
     omega
   have hTN' : CFSG.Assembly.IsElemAbelian 2 (T.subgroupOf N) := by
-    refine Item434Kit.isElemAbelian_of_map_injective N.subtype_injective ?_
+    refine HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' N.subtype_injective ?_
     rw [Subgroup.map_subgroupOf_eq_of_le hTN]
     exact hTab
   have hVe : CFSG.Assembly.IsElemAbelian 2 V :=
@@ -159,7 +160,7 @@ theorem false_of_coverCase_plus (hK2 : KS611G2AutCent) {A E L T : Subgroup G} {c
         ⟨Subgroup.mem_subgroupOf.mp hyT, hyC⟩
       rw [hTθ, Subgroup.mem_bot] at hmem
       exact Subgroup.mem_bot.mpr (Subtype.ext hmem)
-    rw [hV, card_map_of_inf_ker_eq_bot γ hker, ← hT4]
+    rw [hV, LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot γ hker, ← hT4]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTN).toEquiv
   have hcomm : ∀ f ∈ F, ∀ v ∈ V, f * v = v * f := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
@@ -188,7 +189,7 @@ theorem item611UPlusCent_of_res4Fix (h45 : Sec4.Item4_5) (h41 : Sec4.Item4_1Larg
   obtain ⟨hEmem, hEA⟩ := hE
   have hEe : CFSG.Assembly.IsElemAbelian 3 E := hEmem.1
   have hE27 : Nat.card E = 27 := hEmem.2.1
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEe
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEe
   obtain ⟨hTU, hTE⟩ := hT
   obtain ⟨hET, hTab, hT4⟩ := mem_fourGroups_iff.mp hTU
   have hT2 : IsPGroup 2 T := IsPGroup.of_card (n := 2) (by rw [hT4]; norm_num)

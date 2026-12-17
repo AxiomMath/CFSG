@@ -3,6 +3,9 @@ module
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.Gorenstein.RelativeZJ
 public import CFSG.LocalAnalysis.ABGTheoremB.ZJCovering
 public import CFSG.LocalAnalysis.ABGTheoremB.IV7Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,26 +19,6 @@ universe u
 section General
 
 variable {G : Type u} [Group G] [Finite G]
-
-private theorem prr2_thompsonCenter_subgroupOf_map {Y P : Subgroup G} (hPY : P ≤ Y) :
-    (thompsonCenter (G := Y) (P.subgroupOf Y)).map Y.subtype = thompsonCenter (G := G) P := by
-  have h1 := thompsonCenter_top_map_subtype (G := Y) (P.subgroupOf Y)
-  have h2 := thompsonCenter_top_map_subtype (G := G) P
-  have h3 := thompsonCenter_top_map_mulEquiv (G := P.subgroupOf Y)
-    (Subgroup.subgroupOfEquivOfLe hPY)
-  rw [← h1, ← h2, ← h3, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
-omit [Finite G] in
-private theorem prr2_map_normalizer {Y : Subgroup G} (Q : Subgroup Y) :
-    (Subgroup.normalizer (Q : Set Y)).map Y.subtype =
-      Y ⊓ Subgroup.normalizer ((Q.map Y.subtype : Subgroup G) : Set G) := by
-  have hle : Q.map Y.subtype ≤ Y := Subgroup.map_subtype_le Q
-  have hQ : (Q.map Y.subtype).subgroupOf Y = Q :=
-    Subgroup.comap_map_eq_self_of_injective Y.subtype_injective Q
-  have h := Subgroup.subgroupOf_normalizer_eq hle
-  rw [hQ] at h
-  rw [← h, Subgroup.subgroupOf_map_subtype, inf_comm]
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -79,45 +62,10 @@ private theorem prr2_thompsonCenter_map_mk' {V : Subgroup G} (hV : IsPGroup p V)
     _ = thompsonCenter (G := G ⧸ pPrimeCore p G) (V.map q) :=
       thompsonCenter_top_map_subtype (G := G ⧸ pPrimeCore p G) (V.map q)
 
-omit [Finite G] [Fact p.Prime] in
-private theorem prr2_le_pPrimeCoreIn {X K : Subgroup G} (hXK : X ≤ K)
-    (hKX : K ≤ Subgroup.normalizer (X : Set G)) (hX : Nat.Coprime p (Nat.card X)) :
-    X ≤ pPrimeCoreIn p K := by
-  have hn : (X.subgroupOf K).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hXK).mpr hKX
-  have hc : Nat.Coprime p (Nat.card (X.subgroupOf K)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXK).toEquiv]
-  have hle : X.subgroupOf K ≤ CFSG.pPrimeCore p K := le_sSup ⟨hn, hc⟩
-  intro x hx
-  exact ⟨⟨x, hXK hx⟩, hle hx, rfl⟩
-
-private theorem prr2_mem_normalizer_of_conj_mem {J : Subgroup G} {g : G}
-    (h : ∀ y ∈ J, g * y * g⁻¹ ∈ J) : g ∈ Subgroup.normalizer (J : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-private theorem prr2_normalizer_le_normalizer_map {Y : Subgroup G} (A : Subgroup Y)
-    [hA : A.Characteristic] :
-    Subgroup.normalizer (Y : Set G) ≤
-      Subgroup.normalizer ((A.map Y.subtype : Subgroup G) : Set G) := by
-  intro g hg
-  apply prr2_mem_normalizer_of_conj_mem
-  rintro _ ⟨a, ha, rfl⟩
-  have hfix := hA.fixed (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩)
-  have hmem : a ∈ Subgroup.comap (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩).toMonoidHom A := by
-    rw [hfix]
-    exact ha
-  refine ⟨_, hmem, ?_⟩
-  change (((Subgroup.normalizerMonoidHom Y ⟨g, hg⟩) a : Y) : G) = g * a * g⁻¹
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-
 private theorem prr2_pPrimeCoreIn_le {O K : Subgroup G} (hOK : O ≤ K)
     (hKO : K ≤ Subgroup.normalizer (O : Set G)) : pPrimeCoreIn p O ≤ pPrimeCoreIn p K := by
-  refine prr2_le_pPrimeCoreIn ((pPrimeCoreIn_le p O).trans hOK)
-    (hKO.trans (prr2_normalizer_le_normalizer_map (CFSG.pPrimeCore p O))) ?_
+  refine V56.le_pPrimeCoreIn ((pPrimeCoreIn_le p O).trans hOK)
+    (hKO.trans (zjc_normalizer_le_normalizer_map (CFSG.pPrimeCore p O))) ?_
   rw [pPrimeCoreIn, Subgroup.card_map_of_injective O.subtype_injective]
   exact CFSG.pPrimeCore_coprime_card
 
@@ -161,13 +109,13 @@ theorem propR2 (hσ : σ.IsValid) {K U : Subgroup G}
   set U' : Subgroup K := U.subgroupOf K
   have hU'p : IsPGroup σ.p U' := hUp.comap_subtype
   set Z' : Subgroup K := thompsonCenter (G := K) U'
-  have hZ'map : Z'.map K.subtype = Z := prr2_thompsonCenter_subgroupOf_map hUK
+  have hZ'map : Z'.map K.subtype = Z := zjc_thompsonCenter_subgroupOf_map hUK
   have hNmap : (Subgroup.normalizer (Z' : Set K)).map K.subtype =
       K ⊓ Subgroup.normalizer (Z : Set G) := by
-    rw [prr2_map_normalizer, hZ'map]
+    rw [zjc_map_normalizer, hZ'map]
   set M : Subgroup K := CFSG.pPrimeCore σ.p K
   have hMO : M ≤ oddCore K := by
-    apply le_oddCore_of_normal (CFSG.pPrimeCore_normal (p := σ.p) (G := K))
+    apply ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (CFSG.pPrimeCore_normal (p := σ.p) (G := K))
     rw [← Subgroup.card_map_of_injective K.subtype_injective]
     exact hModd
   have hR1' : oddCore K ≤ M ⊔ Subgroup.normalizer (Z' : Set K) := by
@@ -226,7 +174,7 @@ theorem propR2 (hσ : σ.IsValid) {K U : Subgroup G}
     have hXO : ∀ x ∈ X, x ^ 2 = 1 → x ∈ oddCore K := by
       intro x hx hx2
       have h1 : φ x = 1 :=
-        RelativeZJ.rzj_eq_one_of_mem_pGroup_sq_eq_one hp2 _
+        eq_one_of_mem_pGroup_sq_eq_one hp2 _
           (CFSG.pCore_isPGroup (p := σ.p) (G := (K ⧸ M) ⧸ Ostar)) hx
           (by rw [← map_pow, hx2, map_one])
       have h2 : q x ∈ Ostar := (QuotientGroup.eq_one_iff (q x)).mp h1
@@ -244,9 +192,9 @@ theorem propR2 (hσ : σ.IsValid) {K U : Subgroup G}
       have hdvd : orderOf (x : K) ∣ Nat.card (oddCore K) :=
         Subgroup.orderOf_dvd_natCard _ (hXO x x.2 hx2)
       rw [Subgroup.orderOf_coe, hx] at hdvd
-      exact (Nat.not_even_iff_odd.mpr (CFSG.ABGTheoremB.odd_card_oddCore K))
+      exact (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K))
         (even_iff_two_dvd.mpr hdvd)
-    have hXle : X ≤ oddCore K := le_oddCore_of_normal hXn hXodd
+    have hXle : X ≤ oddCore K := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hXn hXodd
     rw [eq_bot_iff]
     intro y hy
     obtain ⟨k, rfl⟩ := hφs y
@@ -268,7 +216,7 @@ theorem propR2 (hσ : σ.IsValid) {K U : Subgroup G}
       have hL₂ : oddCoreIn K < (L.comap q).map K.subtype :=
         (Subgroup.map_lt_map_iff_of_injective K.subtype_injective).mpr hOL₁
       have hKL₂ : K ≤ Subgroup.normalizer (((L.comap q).map K.subtype : Subgroup G) : Set G) :=
-        CFSG.ABGTheoremB.le_normalizer_map_subtype K (L.comap q)
+        le_normalizer_map_subtype' K (L.comap q)
       have h2 : K ≤ (L.comap q).map K.subtype ⊔ (K ⊓ Subgroup.normalizer (Z : Set G)) :=
         (h_R_2_3 _ hL₂ (Subgroup.map_subtype_le _) hKL₂).trans
           (sup_le le_sup_left (hRb.trans (sup_le le_sup_right (hL₂.le.trans le_sup_left))))

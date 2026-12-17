@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpAut
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpLevi
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,12 +16,6 @@ open SymplecticHigher (flagStabilizer fieldSp)
 
 section Aut
 
-theorem mulAut_mul_conj_mul_inv {G : Type*} [Group G] (a : MulAut G) (g : G) :
-    a * MulAut.conj g * a⁻¹ = MulAut.conj (a g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  rw [MulAut.apply_inv_self]
-
 variable {r : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 
 omit [Finite K] in
@@ -31,7 +27,7 @@ theorem eq_of_forall_conj_eq {g h : StatedSp r K} (hgh : ∀ x, g * x * g⁻¹ =
     calc x * (h⁻¹ * g) = h⁻¹ * (h * x * h⁻¹) * g := by group
       _ = h⁻¹ * (g * x * g⁻¹) * g := by rw [hgh x]
       _ = (h⁻¹ * g) * x := by group
-  rw [center_statedSp_eq_bot, Subgroup.mem_bot] at hc
+  rw [KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at hc
   exact (inv_mul_eq_one.mp hc).symm
 
 end Aut
@@ -71,7 +67,7 @@ theorem eq_one_of_forall_commute_spResBlock (m : ℕ) {γ : StatedSp m K}
     have := hcomm x
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at this
     exact this
-  rw [center_statedSp_eq_bot, Subgroup.mem_bot] at hγ
+  rw [KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at hγ
   exact hγ
 
 end Res
@@ -147,7 +143,7 @@ theorem exists_pow_two_eq_one_conj_fieldSp (hI : ∀ i ∈ I, 1 ≤ i ∧ i ≤ 
       (MulAut.conj (g' : StatedSp r K) * fieldSp r K σ)⁻¹ *
         (MulAut.conj (g : StatedSp r K) ^ (((2 ^ k : ℕ)) : ℤ))⁻¹ =
       MulAut.conj (D : StatedSp r K) := by
-    rw [mulAut_mul_conj_mul_inv, zpow_natCast, ← map_pow, ← map_inv, ← map_mul]
+    rw [Fischer.mul_conj_mul_inv, zpow_natCast, ← map_pow, ← map_inv, ← map_mul]
     congr 1
   rw [hX, ← map_pow, hpow', map_one]
 

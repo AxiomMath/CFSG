@@ -21,12 +21,6 @@ theorem ff79_four_le_pRank {A H : Subgroup G} (hA : IsElemAb 3 4 A) (hAH : A ≤
   · intro x hx
     exact elemPow_eq_one_of_isElementaryAbelian (A := A) x hx
 
-theorem ff79_pRank_le_card (H : Subgroup G) : CFSG.Open.pRank 3 H ≤ Nat.card G := by
-  refine csSup_le' ?_
-  rintro k ⟨E, -, -, hE⟩
-  have h1 : 3 ^ k ≤ Nat.card G := hE ▸ Subgroup.card_le_card_group E
-  exact (Nat.lt_pow_self (by norm_num)).le.trans h1
-
 theorem ff79_no_rank_four_in_two_local {W A : Subgroup G} (hW : W ≠ ⊥) (hW2 : IsPGroup 2 W)
     (hA : IsElemAb 3 4 A) (hr : localRank 3 G = 3) : ¬ A ≤ Nor W := by
   intro hAN

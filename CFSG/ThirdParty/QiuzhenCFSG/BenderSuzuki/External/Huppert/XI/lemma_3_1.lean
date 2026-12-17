@@ -38,7 +38,7 @@ private theorem binaryGaloisField_tits_square_root_unique
       (∀ x, sigma (sigma x) = x ^ 2) → sigma = pi := by
   let K := BinaryGaloisField (2 * m + 1)
   let toAlg : (K ≃+* K) → (K ≃ₐ[ZMod 2] K) := fun e =>
-    AlgEquiv.ofRingEquiv (f := e) (fun x => by
+    AlgEquiv.ofCommutes (e := e) (fun x => by
       have hcomp : e.toRingHom.comp (algebraMap (ZMod 2) K) =
           algebraMap (ZMod 2) K := Subsingleton.elim _ _
       exact DFunLike.congr_fun hcomp x)

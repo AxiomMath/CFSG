@@ -234,20 +234,6 @@ end
 
 section BurnsideC2c
 
-private theorem burnsideC2c_exists_sylow {G : Type} [Group G] [Finite G] {M R : Subgroup G}
-    (hR : IsPGroup 2 R) (hRM : R ≤ M) :
-    ∃ T : Subgroup G, CFSG.QuasithinUnique.IsSylowTwoOf T M ∧ R ≤ T := by
-  have hR' : IsPGroup 2 (R.comap M.subtype) := hR.comap_subtype
-  obtain ⟨P, hP⟩ := hR'.exists_le_sylow
-  have hsub : ((P : Subgroup ↥M).map M.subtype).subgroupOf M = (P : Subgroup ↥M) :=
-    Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
-  refine ⟨(P : Subgroup ↥M).map M.subtype,
-    ⟨Subgroup.map_subtype_le _, P.isPGroup.map _, ?_⟩, ?_⟩
-  · rw [hsub]
-    exact P.not_dvd_index
-  · intro x hx
-    exact Subgroup.mem_map.mpr ⟨⟨x, hRM hx⟩, hP (Subgroup.mem_comap.mpr hx), rfl⟩
-
 end BurnsideC2c
 
 section
@@ -303,7 +289,7 @@ open CFSG.Quasithin in
 theorem as_C_2_12
     : C_2_12 := by
   intro G _ _ H R M L V h
-  obtain ⟨T, hT, hRT⟩ := burnsideC2c_exists_sylow h.pgroup h.le_M
+  obtain ⟨T, hT, hRT⟩ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2dich_exists_sylow h.pgroup h.le_M
   have hA3 : CFSG.Quasithin.A3Orbits G :=
     CFSG.Quasithin.a3Orbits_of_a37_a38 CFSG.Quasithin.H13.a3ForSQTK_holds.1
       CFSG.Quasithin.H13.a3ForSQTK_holds.2.1
@@ -325,7 +311,7 @@ open CFSG.Quasithin in
 theorem as_C_2_13
     : C_2_13 := by
   intro G _ _ H R M L V h hF
-  obtain ⟨T, hT, hRT⟩ := burnsideC2c_exists_sylow h.pgroup h.le_M
+  obtain ⟨T, hT, hRT⟩ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2dich_exists_sylow h.pgroup h.le_M
   have hA3 : CFSG.Quasithin.A3Orbits G :=
     CFSG.Quasithin.a3Orbits_of_a37_a38 CFSG.Quasithin.H13.a3ForSQTK_holds.1
       CFSG.Quasithin.H13.a3ForSQTK_holds.2.1

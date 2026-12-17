@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieTools
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -24,11 +26,6 @@ private theorem wcSRk_lt (i : Fin (m + 2) ⊕ Fin (m + 2)) : wcSRk m i < 2 * m +
   · simp only [wcSRk, Sum.elim_inr]
     omega
 
-private theorem wcS_ne10 : (1 : Fin (m + 2)) ≠ 0 := by
-  intro h
-  have := congrArg Fin.val h
-  simp at this
-
 private theorem wcS_single_ne {i j k l : Fin (m + 2)} {c : F}
     (h : (Matrix.single i j c : Matrix (Fin (m + 2)) (Fin (m + 2)) F) k l ≠ 0) :
     i = k ∧ j = l := by
@@ -37,11 +34,11 @@ private theorem wcS_single_ne {i j k l : Fin (m + 2)} {c : F}
 
 private theorem wcS_sq01 :
     (Matrix.single (0 : Fin (m + 2)) (1 : Fin (m + 2)) (1 : F)) * Matrix.single 0 1 1 = 0 :=
-  Matrix.single_mul_single_of_ne _ _ _ _ wcS_ne10 _
+  Matrix.single_mul_single_of_ne _ _ _ _ fin_one_ne_zero' _
 
 private theorem wcS_sq10 :
     (Matrix.single (1 : Fin (m + 2)) (0 : Fin (m + 2)) (1 : F)) * Matrix.single 1 0 1 = 0 :=
-  Matrix.single_mul_single_of_ne _ _ _ _ wcS_ne10.symm _
+  Matrix.single_mul_single_of_ne _ _ _ _ fin_one_ne_zero'.symm _
 
 private theorem wcS_unit_pair {R : Type*} [Ring R] {E : R} (h : E * E = 0) :
     (1 + E) * (1 - E) = 1 ∧ (1 - E) * (1 + E) = 1 := by
@@ -173,7 +170,7 @@ private theorem wcS_ne :
   have h' := congrArg (fun g : GL (Fin (m + 2) ⊕ Fin (m + 2)) F =>
     (g : Matrix (Fin (m + 2) ⊕ Fin (m + 2)) (Fin (m + 2) ⊕ Fin (m + 2)) F)) h
   have := congrFun (congrFun h' (Sum.inl 0)) (Sum.inr 1)
-  simp [wcSXU, wcSYU, wcSX, wcSY, Matrix.fromBlocks_multiply, wcSS, wcSA, wcSD, wcS_ne10.symm] at this
+  simp [wcSXU, wcSYU, wcSX, wcSY, Matrix.fromBlocks_multiply, wcSS, wcSA, wcSD, fin_one_ne_zero'.symm] at this
 
 private theorem wcS_nonscalarPPair {p : ℕ} [Fact p.Prime] [CharP F p] :
     NonscalarPPair p (StatedSp (m + 2) F) := by
@@ -187,15 +184,10 @@ private theorem wcS_nonscalarPPair {p : ℕ} [Fact p.Prime] [CharP F p] :
 
 end Symplectic
 
-private theorem wcS_charP {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
-    (h : Nat.card F = p ^ f) : CharP F p := by
-  have := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, h])
-
 theorem wcOn_psp {K : Type} [Group K] [Finite K] {n p f : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2)
     (hn : 2 ≤ n) (h : CFSG.Open.StatedClassicalModel K .PSp n p f) : WCOn p K := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
-  have : CharP F p := wcS_charP hF
+  have : CharP F p := SectionRank.charP_of_natCard_eq_pow hF
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   exact (wcS_nonscalarPPair (F := F) (m := m) (p := p)).wcOn e
 

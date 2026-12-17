@@ -10,6 +10,10 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6Aut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.A6PowNine
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -121,24 +125,6 @@ section Commutator
 
 variable {Q : Type*} [Group Q]
 
-private theorem mem_normalizer_commutator {J : Subgroup Q} {a : Q}
-    (ha : a ∈ Subgroup.normalizer (J : Set Q)) :
-    a ∈ Subgroup.normalizer ((⁅J, J⁆ : Subgroup Q) : Set Q) := by
-  have key : ∀ b ∈ Subgroup.normalizer (J : Set Q), ∀ d ∈ ⁅J, J⁆, b * d * b⁻¹ ∈ ⁅J, J⁆ := by
-    intro b hb d hd
-    have hle : ⁅J, J⁆ ≤ (⁅J, J⁆ : Subgroup Q).comap (MulAut.conj b).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro g₁ hg₁ g₂ hg₂
-      have h1 : b * g₁ * b⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp hb g₁).mp hg₁
-      have h2 : b * g₂ * b⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp hb g₂).mp hg₂
-      rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, map_commutatorElement, MulAut.conj_apply,
-        MulAut.conj_apply]
-      exact Subgroup.commutator_mem_commutator h1 h2
-    exact hle hd
-  refine Subgroup.mem_normalizer_iff.mpr fun d => ⟨key a ha d, fun h => ?_⟩
-  have := key a⁻¹ (inv_mem ha) _ h
-  simpa [mul_assoc] using this
-
 private theorem exists_equiv_commutator {J : Subgroup Q}
     (hZ : Nat.card (Subgroup.center ↥J) = 3)
     (e : ↥J ⧸ Subgroup.center ↥J ≃* alternatingGroup (Fin 6)) (hne : commutator ↥J ≠ ⊤) :
@@ -249,10 +235,6 @@ private theorem exists_hom_conj {D Ā : Subgroup Q}
     simpa only [map_mul, map_inv, MulEquiv.symm_apply_apply] using this
   exact congrArg Subtype.val h3'
 
-private theorem pow_three_of_pow_nine :
-    ∀ g : alternatingGroup (Fin 6), g ^ 9 = 1 → g ^ 3 = 1 := by
-  decide +kernel
-
 private theorem exists_sylow_centralizing [Finite Q] {D Ā : Subgroup Q}
     (ψ : ↥D ≃* alternatingGroup (Fin 6)) (θ : ↥Ā →* ↥D)
     (hθ : ∀ (a : ↥Ā) (d : ↥D), ((θ a : ↥D) : Q) * d * ((θ a : ↥D) : Q)⁻¹ = a * d * a⁻¹)
@@ -272,7 +254,7 @@ private theorem exists_sylow_centralizing [Finite Q] {D Ā : Subgroup Q}
   obtain ⟨S, hFS⟩ := hF.exists_le_sylow
   have hD360 : Nat.card ↥D = 360 := by
     rw [Nat.card_congr ψ.toEquiv]
-    exact CFSG.QuasithinUnique.DoubleA3.card_alt6'
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hS9 : Nat.card (S : Subgroup ↥D) = 3 ^ 2 := by
     rw [Sylow.card_eq_multiplicity, hD360]
     have : Nat.factorization 360 3 = 2 := by decide +kernel
@@ -286,7 +268,7 @@ private theorem exists_sylow_centralizing [Finite Q] {D Ā : Subgroup Q}
       rw [hS9] at this
       exact congrArg Subtype.val this
     apply ψ.injective
-    rw [map_pow, pow_three_of_pow_nine _ (by rw [← map_pow, h9, map_one]), map_one]
+    rw [map_pow, A6_pow_nine _ (by rw [← map_pow, h9, map_one]), map_one]
   refine ⟨(S : Subgroup ↥D).map D.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective D.subtype_injective, hS9]
     norm_num
@@ -330,7 +312,7 @@ theorem commutator_eq_top_of_elemAbelian {Ā J₁ J₂ : Subgroup Q}
   rw [← hZ₁] at hDZ
   have hDJ : (⁅J₁, J₁⁆ : Subgroup Q) ≤ J₁ := Subgroup.commutator_le_self J₁
   have hĀD : Ā ≤ Subgroup.normalizer ((⁅J₁, J₁⁆ : Subgroup Q) : Set Q) := fun a ha =>
-    mem_normalizer_commutator (hĀJ₁ ha)
+    mem_normalizer_commutator_self (hĀJ₁ ha)
   obtain ⟨θ, hθ⟩ := exists_hom_conj ψ hĀD hĀ3
   obtain ⟨E, hED, hE9, hE3, hEc⟩ := exists_sylow_centralizing ψ θ hθ hĀ3
   have hEĀ : E ≤ Ā := fun e he =>

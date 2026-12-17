@@ -9,6 +9,8 @@ public import CFSG.Certificates.Kernel.SporSch.HNNat
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.SporSch.HNF5KronSound
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Core
+import CFSG.Init.GetElem
 
 public section
 
@@ -43,17 +45,13 @@ theorem mulC {K l r : ℕ} (hK : K < 104) (ho : HNC.OP K = 0) (hl : HNC.L K = l)
     (hr : HNC.R K = r) : ∀ i < 133, vm5 (sc r) (sc l i) = sc K i := by
   subst hl hr
   have hs := CFSG.KC.Pack.allN_spec specLt K hK
-  rw [CFSG.KC.Pack.band_iff, Nat.blt_eq, Nat.blt_eq] at hs
+  rw [CFSG.band_true, Nat.blt_eq, Nat.blt_eq] at hs
   exact (entK hK).2.1 ho (canon _ hs.1) (canon _ hs.2)
 
 theorem copyC {K l : ℕ} (hK : K < 104) (ho : HNC.OP K = 1) (hl : HNC.L K = l) :
     ∀ i < 133, sc l i = sc K i := by
   subst hl
   exact (entK hK).2.2 ho
-
-theorem rows_eq {X T : ℕ → ℕ} (h : allN 133 (fun i => Nat.beq (X i) (T i)) = true) :
-    rows5 X = rows5 T :=
-  rows5_congr fun i hi => Nat.eq_of_beq_eq_true (allN_spec h i hi)
 
 theorem mul_eq {K l r : ℕ} (hl1 : l < 104) (hr1 : r < 104) (hK : K < 104) (ho : HNC.OP K = 0)
     (hl : HNC.L K = l) (hr : HNC.R K = r) :
@@ -305,7 +303,7 @@ theorem pinv_rho {c : ℕ} (hc : c < 2) {y : ℕ} (hy : y < 12) :
 theorem nat_w {c : ℕ} (hc : c < 2) :
     peq 12 (pword 12 HNNat.natS (pinvs 12 HNNat.natS) IntrinsicData.wHWord[c]!)
       (natArr IntrinsicData.wNat[c]!) = true :=
-  HNNat.peq_maps fun x hx => by
+  KernelSpor.ON.peq_of fun x hx => by
     rw [HNNat.natWord_pt (letters_H c hc) hx, (nat_facts c hc).2.1 x hx]
 
 theorem nat_inv {c : ℕ} (hc : c < 2) :
@@ -322,7 +320,7 @@ theorem tripleArr_get {k y : ℕ} (hy : y < 12) : (tripleArr k)[y]! = trip k y :
 theorem nat_conj {c : ℕ} (hc : c < 2) :
     peq 12 (pcomp 12 (pcomp 12 (natArr IntrinsicData.rho[c]!) (tripleArr IntrinsicData.wCycles[c]!))
       (pinvCand 12 (natArr IntrinsicData.rho[c]!))) (natArr IntrinsicData.wNat[c]!) = true :=
-  HNNat.peq_maps fun x hx => by
+  KernelSpor.ON.peq_of fun x hx => by
     obtain ⟨-, -, -, ht⟩ := nat_facts c hc
     obtain ⟨h1, h2, h3⟩ := ht x hx
     rw [CFSG.KS.PW.pcomp_get' hx, pinv_rho hc hx, CFSG.KS.PW.pcomp_get' h1, tripleArr_get h1, h3]
@@ -332,14 +330,6 @@ theorem small_ok : IntrinsicData.wRoot.size = 2 ∧ IntrinsicData.wHWord.size = 
     ∀ c < 2, (IntrinsicData.wRoot[c]!.all fun l => l == 1 || l == 2) = true ∧
       plettersOK 17 IntrinsicData.wHWord[c]! = true := by decide +kernel
 
-private theorem arr2_get0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := by
-  rw [getElem!_pos _ 0 (by simp)]
-  rfl
-
-private theorem arr2_get1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := by
-  rw [getElem!_pos _ 1 (by simp)]
-  rfl
-
 theorem intrinsicChecks_arr :
     intrinsicChecks (hnsData.orbit ()) = true := by
   obtain ⟨z1, z2, z3, z4, z5, z6⟩ := small_ok
@@ -348,7 +338,7 @@ theorem intrinsicChecks_arr :
   rw [hns_n, natTab_alpha, natTab_beta, regs_get (k := 1) (by omega), regs_get (k := 2) (by omega),
     hS_eq, pinvs2, pword_arrJ SJ_arrs _ fun l hl => letters_S l hl]
   simp only [Bool.and_eq_true, and_assoc, beq_iff_eq]
-  refine ⟨by simp, by rw [arr2_get0]; exact pisInv_arrJ _, by rw [arr2_get1]; exact pisInv_arrJ _,
+  refine ⟨by simp, by rw [CFSG.arr2_get0]; exact pisInv_arrJ _, by rw [CFSG.arr2_get1]; exact pisInv_arrJ _,
     z1, z2, z3, z4, z5, ?_⟩
   refine CFSG.ONSchreier.allBelowN_iff.2 fun c hc => ?_
   have hp := z6 c hc

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K73L27
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -305,11 +306,6 @@ theorem exists_two_subgroup_of_card_eq_three {X : Type*} [Group X]
 
 section Aut
 
-theorem card_eq_card_ker_mul_card_range {P Q : Type*} [Group P] [Group Q] (f : P →* Q) :
-    Nat.card P = Nat.card f.ker * Nat.card f.range := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, mul_comm]
-
 theorem card_ringAut_galoisField_three_three :
     Nat.card (GaloisField 3 3 ≃+* GaloisField 3 3) = 3 := by
   exact (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_three
@@ -364,7 +360,7 @@ theorem card_le_of_isPGroup_three_mulAut_psl2_27
     Nat.finite_of_card_ne_zero (by rw [card_ringAut_galoisField_three_three]; norm_num)
   have hcard3 : Nat.card f.range ≤ 3 :=
     (Subgroup.card_le_card_group _).trans (le_of_eq card_ringAut_galoisField_three_three)
-  rw [card_eq_card_ker_mul_card_range f]
+  rw [orth_card_eq_ker_mul_range f]
   calc Nat.card f.ker * Nat.card f.range ≤ 27 * 3 := Nat.mul_le_mul hcard2 hcard3
     _ = 81 := by norm_num
 

@@ -57,7 +57,7 @@ theorem not_big152_of_sl25
     CFSG.RankThree.PartOne.N143.normal_solvable_le_center hQ hN'n hN's
   have hodd : Odd (Nat.card N') := by
     have hZ : Odd (Nat.card (Subgroup.center (↥Y ⧸ O))) :=
-      CFSG.RankThree.PartTwo.Sec15.F153L3C2.odd_card_center_of_pCore_eq_bot
+      Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot
         (CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot (p := 2) (H := ↥Y))
     exact Odd.of_dvd_nat hZ (Subgroup.card_dvd_of_le hN'c)
   let ψ : ↥Y →* (↥Y ⧸ O) ⧸ N' := (QuotientGroup.mk' N').comp (QuotientGroup.mk' O)
@@ -94,7 +94,7 @@ theorem item152Big_of
   · exfalso
     have hsl := (isQuasisimple_or_isSL25Case h.toTheoremFourHyp h44 hexcl hY hM hYM hF hX hYX
       hΔ).resolve_left hq
-    exact not_big152_of_sl25 hY hYX (isQuasisimple_theta_of_mem_thetaComponentsIn hX) hsl hbig
+    exact not_big152_of_sl25 hY hYX (Sec18.quasisimple_of_mem_thetaComponentsIn hX) hsl hbig
 
 theorem item152BigR_of
     (h44 : Sec4.Item4_4) (hcomp : Step152CompR) (hexcl : Step152ExclR) : Item152BigR :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3SFano
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RMain
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

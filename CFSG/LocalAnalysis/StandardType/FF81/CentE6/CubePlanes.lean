@@ -93,7 +93,7 @@ private lemma w3_self23 (x y : Fin 6) : w3 x y y = 0 := A5Cube.ι3_eq_snd_thd (e
 private lemma transvection_mulVec_e6 (a b m : Fin 6) :
     (Matrix.transvection a b (1 : ZMod 2)).mulVec (e6 m) =
       e6 m + (if m = b then e6 a else 0) := by
-  rw [← Matrix.toLin'_apply]
+  rw [← Matrix.mulVecLin_apply]
   change CFSG.LieType.Chevalley.ExteriorCube.transvLin a b (1 : ZMod 2) (Pi.single m 1) =
     Pi.single m 1 + (if m = b then Pi.single a 1 else 0)
   rw [CFSG.LieType.Chevalley.ExteriorCube.transvLin_single]
@@ -517,13 +517,9 @@ private lemma w3_0_in_spanLines (u v : Fin 6) (hu5 : u ≠ 5) (hv5 : v ≠ 5) :
     · rw [w3_swap23]; exact Submodule.subset_span (by simp [lineGens])
     · rw [w3_self23]; exact Submodule.zero_mem spanLines
 
-private lemma elem_0_5 : elem 0 5 = CFSG.Holt.SL6.stdTransvection := by
-  rw [elem, dite_eq_right (by decide)]
-  rfl
-
 private lemma transvection_W_mem (x y z : Fin 6) (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z) :
     (cubeAct CFSG.Holt.SL6.stdTransvection - 1) (w3 x y z) ∈ spanLines := by
-  rw [show CFSG.Holt.SL6.stdTransvection = elem 0 5 from elem_0_5.symm]
+  rw [show CFSG.Holt.SL6.stdTransvection = elem 0 5 from elem_zero_five.symm]
   rw [LinearMap.sub_apply, cubeAct_elem_w3 0 5 (by decide) x y z]
   by_cases hx : x = 5
   · rw [ite_eq_left hx, ite_eq_right (Ne.symm (hx ▸ hxy)), ite_eq_right (Ne.symm (hx ▸ hxz))]

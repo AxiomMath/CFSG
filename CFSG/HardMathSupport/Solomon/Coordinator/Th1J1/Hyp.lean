@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Zero
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,13 +43,13 @@ theorem Hyp.exists_O2 {R S : Subgroup G} (h : Hyp R S) :
         have key : ∀ r : R, ∀ y ∈ K.map R.subtype, (r : G) * y * (r : G)⁻¹ ∈ K.map R.subtype := by
           rintro r _ ⟨k, hk, rfl⟩
           exact ⟨r * k * r⁻¹, hKn.conj_mem k hk r, by simp⟩
-        exact mem_normalizer_of_conj_mem' (key ⟨_, hr⟩) (fun y hy => by
+        exact mem_normalizer_of_both (key ⟨_, hr⟩) (fun y hy => by
           simpa using key ⟨_, R.inv_mem hr⟩ y hy))
       (by rwa [Subgroup.card_map_of_injective R.subtype_injective])
     exact le_of_eq ((Subgroup.map_eq_bot_iff_of_injective K R.subtype_injective).1 hbot)
   have hchar : CFSG.IsCharacteristicP 2 ↥R :=
     CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot ↥R 2 hcore
-      layer_eq_bot_of_solvable'
+      WholeGroup.layer_eq_bot_of_isSolvable
   have hCP : Subgroup.centralizer (CFSG.pCore 2 ↥R : Set ↥R) ≤ CFSG.pCore 2 ↥R := hchar
   have hnorm : (CFSG.pCore 2 ↥R).Normal := CFSG.pCore_normal
   have hp2 : IsPGroup 2 (CFSG.pCore 2 ↥R) := CFSG.pCore_isPGroup
@@ -61,7 +64,7 @@ theorem Hyp.exists_O2 {R S : Subgroup G} (h : Hyp R S) :
         (r : G) * y * (r : G)⁻¹ ∈ (CFSG.pCore 2 ↥R).map R.subtype := by
       rintro r _ ⟨k, hk, rfl⟩
       exact ⟨r * k * r⁻¹, hnorm.conj_mem k hk r, by simp⟩
-    exact mem_normalizer_of_conj_mem' (key ⟨_, hr⟩) (fun y hy => by
+    exact mem_normalizer_of_both (key ⟨_, hr⟩) (fun y hy => by
       simpa using key ⟨_, R.inv_mem hr⟩ y hy)
   ·
     intro K hKR hKn hK2 x hxK

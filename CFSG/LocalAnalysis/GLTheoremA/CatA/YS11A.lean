@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.CrossChar
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Models
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514BBalance
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3VMain
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -27,15 +28,15 @@ private theorem layerLayerInf_eq {p : ℕ} (hp : p.Prime) (M E : Subgroup G)
       GLAPLayer p (M ⊓ Subgroup.centralizer (E : Set G)) := by
   set A : Subgroup G := M ⊓ Subgroup.centralizer (E : Set G) with hA
   set B : Subgroup G := GLAPLayer p M ⊓ Subgroup.centralizer (E : Set G) with hB
-  have hBA : B ≤ A := le_inf (inf_le_left.trans (i183_glaPLayer_le p M)) inf_le_right
+  have hBA : B ≤ A := le_inf (inf_le_left.trans (HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p M)) inf_le_right
   have hnorm : (B.subgroupOf A).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hBA]
     exact fun g hg => i183_mem_normalizer_inf (i183v_le_normalizer_glaPLayer p M hg.1)
       (Subgroup.le_normalizer hg.2)
   apply le_antisymm
   · refine sSup_le fun J hJ => le_sSup ?_
-    exact i183v_comp_up hp hJ hBA
-      (isSubnormal_trans' hJ.2.1 (CFSG.Quasithin.A3.subnormal_of_normal hBA hnorm))
+    exact HardMathSupport.Solomon.UniquenessMaximal.ia_comp_up hp hJ hBA
+      (I142N.isSubnormal_trans' hJ.2.1 (CFSG.Quasithin.A3.subnormal_of_normal hBA hnorm))
   · refine sSup_le fun J hJ => le_sSup ?_
     exact glaPComponent_of_le hp hJ
       (le_inf ((le_sSup hJ).trans hbal) (hJ.1.trans inf_le_right)) hBA
@@ -46,7 +47,7 @@ private theorem glaPLayer_centralizer_le_top {p : ℕ} (hp : p.Prime)
     GLAPLayer p (Subgroup.centralizer (P : Set G)) ≤ GLAPLayer p (⊤ : Subgroup G) := by
   have : Fact p.Prime := ⟨hp⟩
   have hKP' : CFSG.IsKProper G :=
-    CFSG.ComponentClassification.CatalogueKProper.isKProper_of_kProper
+    ComponentInitial.isKProper_of_kProper
       (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.1 hKP)
   rw [i183_glaPLayer_eq, i183_glaPLayer_eq]
   refine l514b_lBalancePLayer_centralizer_le (fun M x hxM hx => ?_) P hP
@@ -92,22 +93,6 @@ end LBalanceEqInput
 section LevelTwoInput
 
 
-private theorem ys11a_hOrd : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput :=
-  CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
-
-private theorem ys11a_pp_two_one (q : TauCeti.PrimePower) (h : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 := by
-  have hc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
-  rw [h] at hc
-  have hdvd : q.p ∣ 2 := by
-    rw [hc]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  have hp : q.p = 2 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 hdvd
-  refine ⟨hp, ?_⟩
-  rw [hp] at hc
-  exact Nat.pow_right_injective (le_refl 2)
-    (show 2 ^ q.exponent = 2 ^ 1 by rw [pow_one]; exact hc.symm)
-
 private theorem ys11a_lieModel_tA {S : Type} [Group S] (r : ℕ) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.twistedA r q).Valid)
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.twistedA r q, hv⟩).Group) :
@@ -124,7 +109,7 @@ private theorem ys11a_lieModel_D4 {S : Type} [Group S] (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.D 4 q).Valid) (hq : q.card = 2)
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.D 4 q, hv⟩).Group) :
     CFSG.Blueprint.LieModel S CFSG.Open.StatedLieTag.POmegaPlus 4 2 1 := by
-  obtain ⟨hp, hf⟩ := ys11a_pp_two_one q hq
+  obtain ⟨hp, hf⟩ := primePower_two q hq
   have h := CFSG.Models.lieModel_D 4 q hv e
   rw [hp, hf] at h
   exact CFSG.Models.LieModel.toBlueprint (by decide) h
@@ -133,7 +118,7 @@ private theorem ys11a_lieModel_U5 {S : Type} [Group S] (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.twistedA 4 q).Valid) (hq : q.card = 2)
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.twistedA 4 q, hv⟩).Group) :
     CFSG.Blueprint.LieModel S CFSG.Open.StatedLieTag.PSU 5 2 1 := by
-  obtain ⟨hp, hf⟩ := ys11a_pp_two_one q hq
+  obtain ⟨hp, hf⟩ := primePower_two q hq
   have h : CFSG.Blueprint.LieModel S CFSG.Open.StatedLieTag.PSU (4 + 1) q.p q.exponent :=
     ys11a_lieModel_tA 4 q hv e
   rw [hp, hf] at h
@@ -143,7 +128,7 @@ private theorem ys11a_lieModel_U6 {S : Type} [Group S] (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.twistedA 5 q).Valid) (hq : q.card = 2)
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.twistedA 5 q, hv⟩).Group) :
     CFSG.Blueprint.LieModel S CFSG.Open.StatedLieTag.PSU 6 2 1 := by
-  obtain ⟨hp, hf⟩ := ys11a_pp_two_one q hq
+  obtain ⟨hp, hf⟩ := primePower_two q hq
   have h : CFSG.Blueprint.LieModel S CFSG.Open.StatedLieTag.PSU (5 + 1) q.p q.exponent :=
     ys11a_lieModel_tA 5 q hv e
   rw [hp, hf] at h
@@ -155,7 +140,7 @@ private theorem ys11a_card_L28 {Y : Type} [Group Y] (q : TauCeti.PrimePower)
     Nat.card Y = 504 := by
   have hY : CFSG.Blueprint.LieModel Y CFSG.Open.StatedLieTag.PSL 2 q.p q.exponent :=
     CFSG.Models.LieModel.toBlueprint (by decide) (CFSG.Models.lieModel_A 1 q hv e)
-  have hord := (ys11a_hOrd Y _ 2 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
+  have hord := (ComponentClassification.CatLeafProof.lieOrderFormulasInput Y _ 2 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
   rw [← TauCeti.PrimePower.card_def q, hq] at hord
   have h1 : CFSG.ComponentClassification.CatLeaf.lieOrderDivisor
       CFSG.Open.StatedLieTag.PSL 2 8 = 1 := by decide
@@ -170,7 +155,7 @@ private theorem ys11a_card_U42 {Y : Type} [Group Y] (q : TauCeti.PrimePower)
     Nat.card Y = 25920 := by
   have hY : CFSG.Blueprint.LieModel Y CFSG.Open.StatedLieTag.PSU 4 q.p q.exponent :=
     ys11a_lieModel_tA 3 q hv e
-  have hord := (ys11a_hOrd Y _ 4 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
+  have hord := (ComponentClassification.CatLeafProof.lieOrderFormulasInput Y _ 4 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
   rw [← TauCeti.PrimePower.card_def q, hq] at hord
   have h1 : CFSG.ComponentClassification.CatLeaf.lieOrderDivisor
       CFSG.Open.StatedLieTag.PSU 4 2 = 1 := by decide
@@ -229,7 +214,7 @@ private theorem ys11a_not_chev3 {S : Type} [Group S]
         · exact ⟨_, _, _, ys11a_lieModel_U6 q hv (by simpa using hi) e,
             Or.inr (Or.inr ⟨rfl, rfl, rfl⟩)⟩
   obtain ⟨t, n, f, hL, hcase⟩ := key
-  have hord := (ys11a_hOrd S t n 2 f (CFSG.Blueprint.LieModel.admissible hL) hL).2.1
+  have hord := (ComponentClassification.CatLeafProof.lieOrderFormulasInput S t n 2 f (CFSG.Blueprint.LieModel.admissible hL) hL).2.1
   rcases hC with hA | hB
   ·
     obtain ⟨j, hj, ⟨e'⟩⟩ := hA
@@ -251,7 +236,7 @@ private theorem ys11a_not_chev3 {S : Type} [Group S]
           exact h3
         exact ⟨t', n', 3, f', Nat.prime_three, by decide, CFSG.Blueprint.LieModel.admissible hY3, hY3⟩
     rcases hcase with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-      exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two ys11a_hOrd hL
+      exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two ComponentClassification.CatLeafProof.lieOrderFormulasInput hL
         (by decide) (by decide) (by decide) hodd
   ·
     obtain ⟨j, hj, ⟨e'⟩⟩ := hB

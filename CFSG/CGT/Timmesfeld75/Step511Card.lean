@@ -48,7 +48,7 @@ theorem step511_card (h214 : Lemma214) (hInv : InvolutionClassInput)
   set X := T ⊔ T₁ with hXdef
   set N : Subgroup ↥X := (cfgM T T₁).subgroupOf X with hNdef
   have hN2 : IsPGroup 2 N :=
-    (isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM).comap_subtype
+    (Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM).comap_subtype
   have hfpf : ∀ y : ↥X, Odd (orderOf (QuotientGroup.mk y : ↥X ⧸ N)) →
       (QuotientGroup.mk y : ↥X ⧸ N) ≠ 1 → ∀ n ∈ N, y * n * y⁻¹ = n → n = 1 := by
     intro y hodd hy1 n hn hfix

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13End15D
 public import CFSG.ClassicalInvolution.Q3.Sec13EndPolar
 import CFSG.ClassicalInvolution.Q3.Q3T6DConj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -67,43 +68,21 @@ open Classical in
 @[expose] noncomputable def betaPt (Ω : Set (Subgroup G)) (b d : G) : ZMod 2 :=
   if hb : ∃ M ∈ Ω, IsUniqueInvolution M b then bnorm hb.choose d else 0
 
-omit [Finite G] in
-private theorem e15f_mem_zGroup {Ω : Set (Subgroup G)} {L : Subgroup G} {u : G}
-    (hL : L ∈ Ω) (hu : IsUniqueInvolution L u) : u ∈ zGroup Ω :=
-  Subgroup.subset_closure ⟨L, hL, hu⟩
-
-private theorem e15f_map_one {V : Type*} [Group V] {F : V → ZMod 2}
-    (hF : ∀ x y, F (x * y) = F x + F y) : F 1 = 0 := by
-  have e : F 1 = F 1 + F 1 := by
-    have h := hF 1 1
-    rwa [mul_one] at h
-  have key : ∀ t : ZMod 2, t = t + t → t = 0 := by decide
-  exact key _ e
-
-private theorem e15f_map_inv {V : Type*} [Group V] {F : V → ZMod 2}
+public theorem e15f_map_inv {V : Type*} [Group V] {F : V → ZMod 2}
     (hF : ∀ x y, F (x * y) = F x + F y) (y : V) : F y⁻¹ = F y := by
   have e : 0 = F y⁻¹ + F y := by
     have h := hF y⁻¹ y
-    rwa [inv_mul_cancel, e15f_map_one hF] at h
+    rwa [inv_mul_cancel, e8f_map_one hF] at h
   have key : ∀ p q : ZMod 2, 0 = p + q → p = q := by decide
   exact key _ _ e
 
-private theorem e15f_symm {V : Type*} [Group V] {bf : V → V → ZMod 2}
-    (hL : ∀ a a' b : V, bf (a * a') b = bf a b + bf a' b)
-    (hR : ∀ a b b' : V, bf a (b * b') = bf a b + bf a b') (halt : ∀ a : V, bf a a = 0)
-    (a b : V) : bf a b = bf b a := by
-  have h := halt (a * b)
-  simp only [hL, hR, halt, zero_add, add_zero] at h
-  have key : ∀ p q : ZMod 2, p + q = 0 → p = q := by decide
-  exact key _ _ h
-
 omit [Finite G] in
-private theorem e15f_closure_zPoints (Ω : Set (Subgroup G)) :
+public theorem e15f_closure_zPoints (Ω : Set (Subgroup G)) :
     Subgroup.closure (zPoints Ω) = ⊤ :=
   Subgroup.closure_closure_coe_preimage (k := zSet Ω)
 
 omit [Finite G] in
-private theorem e15f_eq_of_eq_on_zPoints {Ω : Set (Subgroup G)}
+public theorem e15f_eq_of_eq_on_zPoints {Ω : Set (Subgroup G)}
     (hgen : Subgroup.closure (zPoints Ω) = ⊤) {F F' : zGroup Ω → ZMod 2}
     (hF : ∀ x y, F (x * y) = F x + F y) (hF' : ∀ x y, F' (x * y) = F' x + F' y)
     (h : ∀ x ∈ zPoints Ω, F x = F' x) (x : zGroup Ω) : F x = F' x := by
@@ -112,14 +91,14 @@ private theorem e15f_eq_of_eq_on_zPoints {Ω : Set (Subgroup G)}
     exact Subgroup.mem_top x
   induction hx using Subgroup.closure_induction with
   | mem y hy => exact h y hy
-  | one => rw [e15f_map_one hF, e15f_map_one hF']
+  | one => rw [e8f_map_one hF, e8f_map_one hF']
   | mul y z _ _ hy hz => rw [hF, hF', hy, hz]
   | inv y _ hy => rw [e15f_map_inv hF, e15f_map_inv hF', hy]
 
 omit [Finite G] in
-private theorem e15f_conj_mem {Ω : Set (Subgroup G)} (h : EndHyp Ω) (g : G) {a : G}
+public theorem e15f_conj_mem {Ω : Set (Subgroup G)} (h : EndHyp Ω) (g : G) {a : G}
     (ha : a ∈ zGroup Ω) : g * a * g⁻¹ ∈ zGroup Ω :=
-  (zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant).conj_mem a ha g
+  (deb_zGroup_normal_of h.thmD.hyp.conjInvariant).conj_mem a ha g
 
 private def e15f_cj {Ω : Set (Subgroup G)} (h : EndHyp Ω) (g : G) (a : zGroup Ω) :
     zGroup Ω :=
@@ -131,7 +110,7 @@ private theorem e15f_cj_val {Ω : Set (Subgroup G)} (h : EndHyp Ω) (g : G) (a :
   rfl
 
 omit [Finite G] in
-private theorem e15f_normalizer_conj (g d : G) (A : Subgroup G) :
+public theorem e15f_normalizer_conj (g d : G) (A : Subgroup G) :
     g * d * g⁻¹ ∈ Subgroup.normalizer (conjSub g A : Set G) ↔
       d ∈ Subgroup.normalizer (A : Set G) := by
   rw [mem_normalizer_iff_conjSub_eq, mem_normalizer_iff_conjSub_eq]
@@ -141,7 +120,7 @@ private theorem e15f_normalizer_conj (g d : G) (A : Subgroup G) :
   exact (conjSub_injective g).eq_iff
 
 omit [Finite G] in
-private theorem e15f_bnorm_eq_zero_iff (M : Subgroup G) (d : G) :
+public theorem e15f_bnorm_eq_zero_iff (M : Subgroup G) (d : G) :
     bnorm M d = 0 ↔ d ∈ Subgroup.normalizer (M : Set G) := by
   unfold bnorm
   by_cases hd : d ∈ Subgroup.normalizer (M : Set G)
@@ -153,7 +132,7 @@ private theorem e15f_bnorm_eq_zero_iff (M : Subgroup G) (d : G) :
 private theorem e15f_conj_mem_twinSet {Ω : Set (Subgroup G)} (h : EndHyp Ω) (h9 : Perp9 Ω)
     {M : Subgroup G} (hM : M ∈ Ω) {b : G} (hb : IsUniqueInvolution M b) {d : G}
     (hd : d ∈ zGroup Ω) : conjSub d M ∈ twinSet Ω M := by
-  have hc : d * b = b * d := h.zGroup_comm h9 d hd b (e15f_mem_zGroup hM hb)
+  have hc : d * b = b * d := h.zGroup_comm h9 d hd b (e18b_mem_zGroup hM hb)
   have hconj := hb.conj d
   have e : d * b * d⁻¹ = b := by rw [hc, mul_inv_cancel_right]
   rw [e] at hconj
@@ -305,7 +284,7 @@ theorem exists_biadditive (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z
   have hB1 : ∀ a a' b : zGroup Ω, B (a * a') b = B a b + B a' b := hB1₀
   have hB2 : ∀ a b b' : zGroup Ω, B a (b * b') = B a b + B a b' := hB2₀
   have hB3 : ∀ a : zGroup Ω, B a a = 0 := hB3₀
-  have hsymm : ∀ a b, B a b = B b a := fun a b => e15f_symm (bf := B) hB1 hB2 hB3 a b
+  have hsymm : ∀ a b, B a b = B b a := fun a b => e8f_symm (bf := B) hB1 hB2 hB3 a b
   have hcj_pts : ∀ g : G, ∀ a ∈ zPoints Ω, e15f_cj h g a ∈ zPoints Ω := by
     intro g a ha
     obtain ⟨A, hA, hau⟩ := ha
@@ -357,7 +336,7 @@ theorem nondeg_of_biadditive (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K
     ∀ a : zGroup Ω, (∀ b : zGroup Ω, bf a b = 0) → a = 1 := by
   clear _hmul
   have hone : ∀ b : zGroup Ω, bf 1 b = 0 := fun b =>
-    e15f_map_one (F := fun x => bf x b) (fun x y => hmulL x y b)
+    e8f_map_one (F := fun x => bf x b) (fun x y => hmulL x y b)
   have hinvL : ∀ a b : zGroup Ω, bf a⁻¹ b = bf a b := fun a b =>
     e15f_map_inv (F := fun x => bf x b) (fun x y => hmulL x y b) a
   have hconjR : ∀ (g : G) (a : zGroup Ω), (∀ b, bf a b = 0) →
@@ -392,7 +371,7 @@ theorem nondeg_of_biadditive (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K
       | mul x y _ _ hx hy => exact fun b => by rw [hmulL, hx b, hy b, add_zero]
       | inv x _ hx => exact fun b => by rw [hinvL, hx b]
     obtain ⟨d₀, hd₀, hsw⟩ := h.exists_mem_zGroup_swap h9 s h13
-    have hdN := (hspec K s.mem ⟨z, e15f_mem_zGroup s.mem s.isInv⟩ s.isInv ⟨d₀, hd₀⟩).mp
+    have hdN := (hspec K s.mem ⟨z, e18b_mem_zGroup s.mem s.isInv⟩ s.isInv ⟨d₀, hd₀⟩).mp
       (hdall ⟨d₀, hd₀⟩ _)
     have hK : conjSub d₀ K = K := mem_normalizer_iff_conjSub_eq.mp hdN
     exact s.ne (hK.symm.trans hsw)
@@ -400,7 +379,7 @@ theorem nondeg_of_biadditive (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K
       ∀ l ∈ L, l * r.1 = r.1 * l := by
     intro L hL r hr l hl
     obtain ⟨u, hu⟩ := Sec6Gen.exists_uniqueInvolution h.thmD.hyp hL
-    have huD : u ∈ zGroup Ω := e15f_mem_zGroup hL hu
+    have huD : u ∈ zGroup Ω := e18b_mem_zGroup hL hu
     have hrN : r.1 ∈ Subgroup.normalizer (L : Set G) :=
       (hspec L hL ⟨u, huD⟩ hu r).mp (hr _)
     have hcL : l * r.1 * l⁻¹ * r.1⁻¹ ∈ L := by
@@ -458,7 +437,7 @@ variable {Ω : Set (Subgroup G)} {bf : zGroup Ω → zGroup Ω → ZMod 2}
 
 omit [Finite G] in
 theorem symm (hbf : IsEndForm Ω bf) (a b : zGroup Ω) : bf a b = bf b a :=
-  e15f_symm (bf := bf) (fun a a' b => hbf.mul_left a a' b)
+  e8f_symm (bf := bf) (fun a a' b => hbf.mul_left a a' b)
     (fun a b b' => hbf.mul_right a b b') hbf.alt a b
 
 omit [Finite G] in

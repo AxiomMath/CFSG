@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.SchurZassenhaus
 import CFSG.StronglyEmbedded.SteinbergCDOddOrderStableActions
 import CFSG.GroupTheory.SolvableMinimalNormalNode
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -46,7 +48,7 @@ theorem quotient [Finite X] (h : SevenData X Y) (N : Subgroup X) [N.Normal] (hYN
       exact Subtype.ext (Subgroup.disjoint_def.mp hYN y.2 hyN)
     have hrange : ((QuotientGroup.mk' N).comp Y.subtype).range = Y.map (QuotientGroup.mk' N) := by
       ext q
-      simp [MonoidHom.mem_range, Subgroup.mem_map]
+      simp [Subgroup.mem_map]
     rw [← h.ycard, ← hrange]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
   gen := by
@@ -239,25 +241,6 @@ theorem central_of_three {X : Type} [Group X] [Finite X] (hodd : Odd (Nat.card X
   have hx : x ∈ Subgroup.centralizer (N : Set X) := by rw [hcen]; exact Subgroup.mem_top x
   exact (Subgroup.mem_centralizer_iff.mp hx n hn).symm
 
-theorem mem_normalizer_of_conj_mem_aux {X : Type*} [Group X] {A : Subgroup X} {g : X}
-    (h : ∀ x ∈ A, g * x * g⁻¹ ∈ A) (h' : ∀ x ∈ A, g⁻¹ * x * g ∈ A) :
-    g ∈ Subgroup.normalizer (A : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
-
-theorem prime_dvd_315 {r : ℕ} (hr : r.Prime) (hd : r ∣ 315) : r = 3 ∨ r = 5 ∨ r = 7 := by
-  have h : r ∣ 3 * 3 * 5 * 7 := by simpa using hd
-  rcases (Nat.Prime.dvd_mul hr).mp h with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hr).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hr).mp h2 with h3 | h3
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h3)
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h3)
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_five).mp h2))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp h1))
-
 theorem central_of_other_prime {X : Type} [Group X] [Finite X] {Y : Subgroup X}
     (h : SevenData X Y) {N : Subgroup X} [hN : N.Normal] {r d : ℕ} (hr : r.Prime) (hr3 : r ≠ 3)
     (hr7 : r ≠ 7) (hNcard : Nat.card ↥N = r ^ d) : ∀ n ∈ N, ∀ x : X, x * n = n * x := by
@@ -310,7 +293,7 @@ theorem central_of_other_prime {X : Type} [Group X] [Finite X] {Y : Subgroup X}
           have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
           have hcyc : IsCyclic ↥A := isCyclic_of_prime_card hA5
           have hynorm : y ∈ Subgroup.normalizer (A : Set X) := by
-            refine mem_normalizer_of_conj_mem_aux (fun x hx => ?_) (fun x hx => ?_)
+            refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
             · exact Subgroup.mem_inf.mpr ⟨H.mul_mem (H.mul_mem hyH (Subgroup.mem_inf.mp hx).1)
                 (H.inv_mem hyH), hN.conj_mem x (Subgroup.mem_inf.mp hx).2 y⟩
             · exact Subgroup.mem_inf.mpr ⟨H.mul_mem (H.mul_mem (H.inv_mem hyH)

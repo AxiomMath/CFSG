@@ -17,22 +17,6 @@ theorem comm_of_card_nine {X : Type*} [Group X] (E : Subgroup X) (hE : Nat.card 
   have := (IsPGroup.isMulCommutative_of_card_eq_prime_sq h9).is_comm.comm
   exact congrArg Subtype.val (this (⟨a, ha⟩ : E) ⟨b, hb⟩)
 
-theorem card_centralizer_singleton_mulEquiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (v : X) :
-    Nat.card (centralizer ({φ v} : Set Y)) = Nat.card (centralizer ({v} : Set X)) := by
-  refine Nat.card_congr
-    { toFun := fun a => ⟨φ.symm a.1, ?_⟩
-      invFun := fun a => ⟨φ a.1, ?_⟩
-      left_inv := fun a => Subtype.ext (by simp)
-      right_inv := fun a => Subtype.ext (by simp) }
-  · have h := mem_centralizer_singleton_iff.mp a.2
-    rw [mem_centralizer_singleton_iff]
-    apply φ.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact h
-  · have h := mem_centralizer_singleton_iff.mp a.2
-    rw [mem_centralizer_singleton_iff]
-    exact h.map φ
-
 theorem sSup_cores_eq {X : Type*} [Group X] [Finite X] (E K : Subgroup X)
     (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hEK : E ≤ normalizer (K : Set X))
     (hKle : K ≤ ⨆ (x : X) (_ : x ∈ E) (_ : x ≠ 1), pPrimeCoreOf 3 (K ⊓ centralizer ({x} : Set X))) :

@@ -28,6 +28,7 @@ public import CFSG.RankThree.PartTwo.Sec11.SimsR1OddCentThree
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1OddTwoLocal
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1OddTwoStar
 public import CFSG.RankThree.PartTwo.Sec9.Hyp91SmallBridge
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item422Proof
 
 public section
 
@@ -66,7 +67,7 @@ theorem component_center_eq_bot_of_sylow_narrow
     rw [hn]
     exact dvd_pow_self 3 hn0
   have hS4 : SectionFourHyp ↥J :=
-    CFSG.RankThree.PartTwo.Sec4.Item462Proof.sectionFourHyp_component_of_largePrime h1 hC hJ
+    Sec4.Item41Narrow.sectionFourHyp_component h1 hC hJ
   rcases item4_3_split (Q := ↥J ⧸ Subgroup.center ↥J) (h43 ↥J hS4 hJ.1 hdvd) with hA | hB
   · obtain ⟨P, hP⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rs hJ.2
     obtain ⟨x, hx, y, hy, hx3, hy3, hxy⟩ := hFa ↥J hJ.1 hZ3 hne (threeCoverModelA'_of_sectionFourHyp
@@ -104,7 +105,7 @@ theorem censusDCentreless_core_narrow
     rw [hd']
     exact inv_mem (Subgroup.mem_zpowers c)
   have hCtop : Subgroup.centralizer ({c * d} : Set G) ≠ ⊤ :=
-    CFSG.RankThree.PartTwo.Sec6.centralizer_ne_top_of_ne_one hG hcd1
+    Sec17.Proof1711.centralizer_ne_top hG hcd1
   have hC : SectionFourHyp (CAt (c * d)) := hG.sectionFourHyp hCtop
   obtain ⟨Rs, hR, hcomm⟩ := cd_Rbar_shape h45 h113 h hT
   exact component_center_eq_bot_of_sylow_narrow h1 h2 h43 hFa hFb hC Rs hR hcomm hJ
@@ -176,7 +177,7 @@ namespace Close
 theorem narrow_sec11Item116
     : Sec11.Item116 :=
   Sec11.item116_of_standing_narrow closed_sec9Item97 closed_sec9Item98 closed_sec11Item113
-    closed_sec4Item4_1LargePrime closed_sec4Item4_1ThreeCover closed_sec4Item4_3
+    CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
 
 theorem narrow_sec11Item117
     : Sec11.Item117 :=
@@ -185,7 +186,7 @@ theorem narrow_sec11Item117
 
 theorem narrow_sec11Item118
     : Sec11.Item118 :=
-  Sec11.item118_of narrow_sec11Item117 closed_sec4Item4_5 closed_sec4Item4_8
+  Sec11.item118_of narrow_sec11Item117 CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec4Item4_8
 
 theorem narrow_sec11Item119
     : Sec11.Item119 :=
@@ -194,43 +195,43 @@ theorem narrow_sec11Item119
 
 theorem narrow_sec11Item1116
     : Sec11.Item1116 :=
-  Sec11.item1116_of_item82 closed_sec4Item4_5 closed_sec11Item113 narrow_sec11Item117
+  Sec11.item1116_of_item82 CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec11Item113 narrow_sec11Item117
     closed_sec8Item82One narrow_sec11Item118 narrow_sec11Item119 closed_sec11CentBound119
 
 theorem narrow_sec11Item1117
     : Sec11.Item1117 :=
-  Sec11.item1117_of_res7' closed_sec4Item4_5 closed_sec4Item4_8 closed_sec9Item97
+  Sec11.item1117_of_res7' CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec4Item4_8 closed_sec9Item97
     closed_sec11Item113 narrow_sec11Item117 narrow_sec11Item118 narrow_sec11Item119
     closed_sec8Item82One closed_sec10Item1016 narrow_sec11Item1116 closed_sec11KFact1117CubeG2
-    closed_sec11KFact1117CubeL3 closed_sec11AutThree1129
+    CFSG.RankThree.PartTwo.Sec11.KS11LieProof.kFact1117CubeL3 closed_sec11AutThree1129
 
 theorem narrow_sec11Item11131
     : Sec11.Item11131 :=
-  Sec11.item11131_of_item82 closed_sec8Item82One narrow_sec11Item118 closed_sec4Item4_5
+  Sec11.item11131_of_item82 closed_sec8Item82One narrow_sec11Item118 CFSG.RankThree.PartTwo.Sec4.rank3II_4_5
 
 theorem narrow_sec11Item11133Field
     : Sec11.Item11133Field :=
-  Sec11.item11133Field_of_item82 closed_sec4Item4_5 closed_sec4Item4_8 closed_sec8Item82One
+  Sec11.item11133Field_of_item82 CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec4Item4_8 closed_sec8Item82One
     narrow_sec11Item118
 
 theorem narrow_sec11KFact1118InvElt
     : Sec11.KFact1118InvElt :=
-  Sec11.kFact1118InvElt_of_basic closed_sec4Item4_5 narrow_sec11Item117
+  Sec11.kFact1118InvElt_of_basic CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 narrow_sec11Item117
 
 theorem narrow_sec11SetUp1118
     : Sec11.SetUp1118 :=
-  Sec11.setUp1118_of_res5_invElt closed_sec4Item4_5 closed_sec4Item4_6 closed_sec11Item113
+  Sec11.setUp1118_of_res5_invElt CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec4Item4_6 closed_sec11Item113
     narrow_sec11Item117 narrow_sec11Item119 narrow_sec11Item11131
-    narrow_sec11Item11133Field narrow_sec11Item1117 closed_sec11KFact1118Triality46
+    narrow_sec11Item11133Field narrow_sec11Item1117 CFSG.RankThree.PartTwo.Sec11.kFact1118Triality46
     narrow_sec11KFact1118InvElt
 
 theorem narrow_sec11Step1119CommG2
     : Sec11.Step1119CommG2 :=
-  Sec11.step1119CommG2_of_model closed_sec4Item4_5 narrow_sec11Item117
+  Sec11.step1119CommG2_of_model CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 narrow_sec11Item117
 
 theorem narrow_sec11Step1119CommD4
     : Sec11.Step1119CommD4 :=
-  Sec11.step1119CommD4_of_basic closed_sec4Item4_5 narrow_sec11Item117
+  Sec11.step1119CommD4_of_basic CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 narrow_sec11Item117
 
 theorem narrow_sec11Step1119CommL3
     : Sec11.Step1119CommL3 :=
@@ -243,7 +244,7 @@ theorem narrow_sec11Step1119Comm
 
 theorem narrow_sec11Step1119SymS
     : Sec11.Step1119SymS :=
-  Sec11.step1119SymS_of closed_sec4Item4_5 closed_sec4Item4_8 closed_sec11Item113
+  Sec11.step1119SymS_of CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec4Item4_8 closed_sec11Item113
     narrow_sec11Item117
 
 theorem narrow_sec11Step1119SymTypes
@@ -253,7 +254,7 @@ theorem narrow_sec11Step1119SymTypes
 
 theorem narrow_sec11Step1119SymC
     : Sec11.Step1119SymC :=
-  Sec11.step1119SymC_of_types closed_sec4Item4_5 closed_sec4Item4_8 closed_sec9Item97
+  Sec11.step1119SymC_of_types CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec4Item4_8 closed_sec9Item97
     closed_sec11Item113 narrow_sec11Item117 narrow_sec11Item119 closed_sec10Item1016
     narrow_sec11Item1116 narrow_sec11Item1117 narrow_sec11Step1119SymTypes
 
@@ -264,7 +265,7 @@ theorem narrow_sec11Step1119Sym
 
 theorem narrow_sec11Item1119
     : Sec11.Item1119 :=
-  Sec11.item1119_of closed_sec4Item4_5 closed_sec11Item113 narrow_sec11Item117
+  Sec11.item1119_of CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec11Item113 narrow_sec11Item117
     narrow_sec11Step1119Comm narrow_sec11Step1119Sym
 
 theorem narrow_sec11Item1120
@@ -273,9 +274,9 @@ theorem narrow_sec11Item1120
 
 theorem narrow_sec11Sec11BigNever
     : Sec11.Sec11BigNever :=
-  Sec11.sec11BigNever_of_res4 closed_sec4Item4_5 closed_sec4Item4_8 closed_sec11Item113
+  Sec11.sec11BigNever_of_res4 CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec4Item4_8 closed_sec11Item113
     narrow_sec11Item117 narrow_sec11Item1119 narrow_sec11Item1120
-    closed_sec11KFact1121Lists
+    CFSG.RankThree.PartTwo.Sec11.kFact1121Lists
 
 theorem narrow_sec11Item1118
     : Sec11.Item1118 :=
@@ -284,21 +285,21 @@ theorem narrow_sec11Item1118
 
 theorem narrow_sec11Item1115
     : Sec11.Item1115 :=
-  Sec11.item1115_of_mhoV closed_sec4Item4_5 closed_sec11Item113 narrow_sec11Item117
+  Sec11.item1115_of_mhoV CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec11Item113 narrow_sec11Item117
 
 theorem narrow_sec11Item1121N
     : Sec11.Item1121N :=
-  Sec11.item1121N_of closed_sec4Item4_5 closed_sec4Item4_8 closed_sec11Item113 narrow_sec11Item117 narrow_sec11Item1115 narrow_sec11Item1120 closed_sec11KFact1121Lists
+  Sec11.item1121N_of CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec4Item4_8 closed_sec11Item113 narrow_sec11Item117 narrow_sec11Item1115 narrow_sec11Item1120 CFSG.RankThree.PartTwo.Sec11.kFact1121Lists
 
 theorem narrow_sec11Inverter1118
     : Sec11.Inverter1118 :=
-  Sec11.inverter1118_of_res4 closed_sec4Item4_5 closed_sec4Item4_8 closed_sec11Item113
+  Sec11.inverter1118_of_res4 CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec4Item4_8 closed_sec11Item113
     narrow_sec11Item117 narrow_sec11Item1119 narrow_sec11Item1120
-    closed_sec11KFact1121Lists
+    CFSG.RankThree.PartTwo.Sec11.kFact1121Lists
 
 theorem narrow_sec11Item1123
     : Sec11.Item1123 :=
-  Sec11.item1123_of closed_sec4Item4_5 closed_sec11Item113 narrow_sec11Item117
+  Sec11.item1123_of CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec11Item113 narrow_sec11Item117
     narrow_sec11Item1117 narrow_sec11Item1119 narrow_sec11Item1120
     narrow_sec11Item1121N narrow_sec11Inverter1118
 
@@ -308,7 +309,7 @@ theorem narrow_sec11Item119Used
 
 theorem narrow_sec11Sylow1129
     : Sec11.Sylow1129 :=
-  Sec11.sylow1129_of_res7' closed_sec4Item4_5 closed_sec11Item113 narrow_sec11Item117
+  Sec11.sylow1129_of_res7' CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec11Item113 narrow_sec11Item117
     narrow_sec11Item118 narrow_sec11Item119Used closed_sec11AutThree1129
 
 theorem narrow_sec11Final1128
@@ -321,22 +322,22 @@ theorem narrow_sec11Choose1128
 
 theorem narrow_sec11Item1128
     : Sec11.Item1128 :=
-  Sec11.item1128_of closed_sec4Item4_5 narrow_sec11Item1116 narrow_sec11Item1117
+  Sec11.item1128_of CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 narrow_sec11Item1116 narrow_sec11Item1117
     narrow_sec11Item1118 narrow_sec11Choose1128
 
 theorem narrow_sec11Item1132
     : Sec11.Item1132 :=
-  Sec11.item1132_of_res7' closed_sec4Item4_5 closed_sec11Item113 narrow_sec11Item117
+  Sec11.item1132_of_res7' CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec11Item113 narrow_sec11Item117
     narrow_sec11Item118 narrow_sec11Item119Used closed_sec11AutThree1129
 
 theorem narrow_sec11Sec11DataExists
     : Sec11.Sec11DataExists :=
-  Sec11.sec11DataExists_of closed_sec9Item97 closed_sec4Item4_5 closed_sec11Item113
+  Sec11.sec11DataExists_of closed_sec9Item97 CFSG.RankThree.PartTwo.Sec4.rank3II_4_5 closed_sec11Item113
     narrow_sec11Item117 narrow_sec11Item119
 
 theorem narrow_sec11Item1134E27
     : Sec11.Item1134E27 :=
-  Sec11.item1134E27_of_steps_final1128 closed_sec10Item1016 closed_sec9Item97 closed_sec4Item4_5
+  Sec11.item1134E27_of_steps_final1128 closed_sec10Item1016 closed_sec9Item97 CFSG.RankThree.PartTwo.Sec4.rank3II_4_5
     closed_sec4Item4_8 closed_sec11Item113 narrow_sec11Item117 narrow_sec11Sec11DataExists
     narrow_sec11Item1116 narrow_sec11Item1117 narrow_sec11SetUp1118
     narrow_sec11Item1119 narrow_sec11Item1123 narrow_sec11Inverter1118
@@ -345,7 +346,7 @@ theorem narrow_sec11Item1134E27
 theorem narrow_sec11Sec11Never
     : Sec11.Sec11Never :=
   Sec11.sec11Never_of narrow_sec11Sec11DataExists narrow_sec11Item1128
-    narrow_sec11Item1132 closed_sec11Item1133
+    narrow_sec11Item1132 CFSG.RankThree.PartTwo.Sec11.item1133
 
 theorem narrow_sec11Hyp91Never
     : Sec11.Hyp91Never :=
@@ -360,14 +361,6 @@ theorem narrow_sec11Item1134E27N
   Sec11.item1134E27N_of narrow_sec9Hyp91SmallNever
 
 end Close
-
-theorem item1134E27_of_standing_narrow
-    : Item1134E27 :=
-  Close.narrow_sec11Item1134E27
-
-theorem item1134E27N_of_standing_narrow
-    : Item1134E27N :=
-  Close.narrow_sec11Item1134E27N
 
 end Certified
 

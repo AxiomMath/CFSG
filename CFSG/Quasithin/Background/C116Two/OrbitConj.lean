@@ -62,12 +62,6 @@ theorem blockZ_conjByElt (a : G) (L : Subgroup G) :
   unfold conjByElt
   rw [Subgroup.map_inf _ _ _ hinj]
 
-theorem card_conjByElt (a : G) (K : Subgroup G) :
-    Nat.card ↥(conjByElt a K) = Nat.card ↥K := by
-  have hinj : Function.Injective (MulAut.conj a).toMonoidHom := (MulAut.conj a).injective
-  unfold conjByElt
-  exact Subgroup.card_map_of_injective hinj
-
 theorem card_blockU_conjByElt (a : G) (L : Subgroup G) :
     Nat.card ↥(blockU (conjByElt a L)) = Nat.card ↥(blockU L) := by
   rw [blockU_conjByElt, card_conjByElt]
@@ -76,18 +70,10 @@ theorem card_blockZ_conjByElt (a : G) (L : Subgroup G) :
     Nat.card ↥(blockZ (conjByElt a L)) = Nat.card ↥(blockZ L) := by
   rw [blockZ_conjByElt, card_conjByElt]
 
-theorem conjByElt_one (K : Subgroup G) : conjByElt 1 K = K := by
-  ext x
-  simp [mem_conjByElt]
-
 theorem conjByElt_mul (b a : G) (K : Subgroup G) :
     conjByElt b (conjByElt a K) = conjByElt (b * a) K := by
   ext x
   simp only [mem_conjByElt, mul_inv_rev, mul_assoc]
-
-theorem conjByElt_inv_conjByElt (a : G) (K : Subgroup G) :
-    conjByElt a⁻¹ (conjByElt a K) = K := by
-  rw [conjByElt_mul, inv_mul_cancel, conjByElt_one]
 
 theorem conjByElt_mem_orbitBlocks {A : Subgroup G} {a : G} (ha : a ∈ A) (L : Subgroup G) :
     conjByElt a L ∈ orbitBlocks A L :=
@@ -117,17 +103,9 @@ theorem orbitC_eq_iSup (A L : Subgroup G) :
     unfold orbitC
     exact le_iSup₂_of_le a ha (le_of_eq (congrArg blockZ hi))
 
-theorem blockU_le_left (L : Subgroup G) : blockU L ≤ L := by
-  unfold blockU
-  rw [Subgroup.commutator_le]
-  intro q hq l hl
-  have hqL : q ∈ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L hq
-  simp only [commutatorElement_def]
-  exact L.mul_mem (L.mul_mem (L.mul_mem hqL hl) (L.inv_mem hqL)) (L.inv_mem hl)
-
 theorem blockU_le_orbitW (A L : Subgroup G) : blockU L ≤ orbitW A L := by
   unfold orbitW
-  exact le_iSup₂_of_le (1 : G) A.one_mem (le_of_eq (by rw [conjByElt_one]))
+  exact le_iSup₂_of_le (1 : G) A.one_mem (le_of_eq (by rw [C2Eleven.conjByElt_one]))
 
 theorem conjByElt_eq_self_iff_normalizer (g : G) (L : Subgroup G) :
     conjByElt g L = L ↔ g ∈ Subgroup.normalizer (L : Set G) := by
@@ -153,7 +131,7 @@ theorem conjByElt_eq_iff (a a' : G) (L : Subgroup G) :
   rw [← conjByElt_eq_self_iff_normalizer (a'⁻¹ * a) L]
   constructor
   · intro h
-    rw [← conjByElt_mul, h, conjByElt_mul, inv_mul_cancel, conjByElt_one]
+    rw [← conjByElt_mul, h, conjByElt_mul, inv_mul_cancel, C2Eleven.conjByElt_one]
   · intro h
     have h2 : conjByElt a' (conjByElt (a'⁻¹ * a) L) = conjByElt a' L := by rw [h]
     have e : a' * (a'⁻¹ * a) = a := by group

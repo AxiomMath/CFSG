@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3T313A
 public import CFSG.Quasithin.Vol2.Ch3T313B
 public import CFSG.Quasithin.Vol2.Ch11SecOE4F
 public import CFSG.Quasithin.Vol2.Ch11SecOE2B
+import CFSG.Shared.Quasithin.Vol2.Ch3Sec1Defs
 
 public section
 

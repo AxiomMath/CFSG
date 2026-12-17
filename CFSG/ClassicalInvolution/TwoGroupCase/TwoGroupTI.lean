@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.TwoGroupCase.CommutingFamily
 public import CFSG.ClassicalInvolution.TwoGroupCase.SylowOf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -120,7 +122,7 @@ theorem card_le_of_le_normalizer [Finite G] (hA : A ≤ Subgroup.normalizer (V :
 theorem le_normalizer_of_le_normalizer [Finite G] (hA : A ≤ Subgroup.normalizer (V : Set G))
     (hcard : Nat.card V = Nat.card A) : V ≤ Subgroup.normalizer (A : Set G) := by
   by_contra hV
-  obtain ⟨v, hv, hvn⟩ := IsConcreteLE.not_le_iff_exists.mp hV
+  obtain ⟨v, hv, hvn⟩ := not_le_iff_exists_mem_notMem.mp hV
   have h1 := d.card_le_of_le_normalizer hA hv hvn
   have h2 : Nat.card (V ⊓ Subgroup.normalizer (A : Set G) : Subgroup G) ≤ Nat.card V :=
     Subgroup.card_le_of_le inf_le_left
@@ -157,7 +159,7 @@ theorem conj_mem_sup {v y : G} (hv : v ∈ V)
       (V ⊓ Subgroup.normalizer (A : Set G)) ⊔ (A ⊓ Subgroup.normalizer (V : Set G)) := by
   obtain ⟨u, hu, b, hb, rfl⟩ := d.exists_mul_of_mem_sup hy
   have hvu : v * u = u * v :=
-    commute_of_mul_self_eq_one (d.exp_V v hv) (d.exp_V u hu.1) (d.exp_V (v * u) (V.mul_mem hv hu.1))
+    Monster.GMS.mul_comm_of_mul_self_eq_one (d.exp_V v hv) (d.exp_V u hu.1) (d.exp_V (v * u) (V.mul_mem hv hu.1))
   have hw := d.commutator_mem hv hb
   have e : v * (u * b) * v⁻¹ = (u * (v * b * v⁻¹ * b⁻¹)) * b := by
     calc v * (u * b) * v⁻¹ = (v * u) * b * v⁻¹ := by group
@@ -170,8 +172,8 @@ theorem false_of_not_le_normalizer [Finite G] (hU : V ⊓ Subgroup.normalizer (A
     (hV : ¬ V ≤ Subgroup.normalizer (A : Set G)) (hA : ¬ A ≤ Subgroup.normalizer (V : Set G)) :
     False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨v₀, hv₀, hv₀n⟩ := IsConcreteLE.not_le_iff_exists.mp hV
-  obtain ⟨a₀, ha₀, ha₀n⟩ := IsConcreteLE.not_le_iff_exists.mp hA
+  obtain ⟨v₀, hv₀, hv₀n⟩ := not_le_iff_exists_mem_notMem.mp hV
+  obtain ⟨a₀, ha₀, ha₀n⟩ := not_le_iff_exists_mem_notMem.mp hA
   set Y : Subgroup G :=
     (V ⊓ Subgroup.normalizer (A : Set G)) ⊔ (A ⊓ Subgroup.normalizer (V : Set G)) with hY
   set X₀ : Subgroup G := V ⊔ A with hX₀
@@ -180,9 +182,9 @@ theorem false_of_not_le_normalizer [Finite G] (hU : V ⊓ Subgroup.normalizer (A
   have hYX₀ : Y ≤ X₀ := sup_le (inf_le_left.trans hVX₀) (inf_le_left.trans hAX₀)
   have hX₀2 : IsPGroup 2 X₀ := d.two.to_le (sup_le d.le_V d.le_A)
   have hYV : V ≤ Subgroup.normalizer (Y : Set G) :=
-    le_normalizer_of_conj_mem fun v hv y hy => d.conj_mem_sup hv hy
+    HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun v hv y hy => d.conj_mem_sup hv hy
   have hYA : A ≤ Subgroup.normalizer (Y : Set G) := by
-    refine le_normalizer_of_conj_mem fun a ha y hy => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun a ha y hy => ?_
     have hy' : y ∈
         (A ⊓ Subgroup.normalizer (V : Set G)) ⊔ (V ⊓ Subgroup.normalizer (A : Set G)) := by
       rwa [hY, sup_comm] at hy
@@ -209,7 +211,7 @@ theorem false_of_not_le_normalizer [Finite G] (hU : V ⊓ Subgroup.normalizer (A
     exact congrArg Subtype.val this
   obtain ⟨u, hu, b, hb, hzub⟩ := d.exists_mul_of_mem_sup hzY
   have hvu : v₀ * u = u * v₀ :=
-    commute_of_mul_self_eq_one (d.exp_V v₀ hv₀) (d.exp_V u hu.1)
+    Monster.GMS.mul_comm_of_mul_self_eq_one (d.exp_V v₀ hv₀) (d.exp_V u hu.1)
       (d.exp_V (v₀ * u) (V.mul_mem hv₀ hu.1))
   have hb1 : b = 1 := by
     by_contra hb1

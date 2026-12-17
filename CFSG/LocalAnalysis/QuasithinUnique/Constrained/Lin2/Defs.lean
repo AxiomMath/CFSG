@@ -74,3 +74,52 @@ structure Lin2Cfg2 (G : Type) [Group G] [Finite G] (T M H S L : Subgroup G) (n :
     (h : Lin2Cfg G T M H S L n D), P G T M H S L D n h
 
 end CFSG.QuasithinUnique.Lin2
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecC
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isHallTwoPrimeOf_conj {U X : Subgroup G}
+    (hU : QuasithinUnique.Lin2.IsHallTwoPrimeOf U X) {y : G} (hy : y ∈ X) :
+    QuasithinUnique.Lin2.IsHallTwoPrimeOf (U.map (MulAut.conj y).toMonoidHom) X := by
+  obtain ⟨hUX, hodd, k, hk⟩ := hU
+  have hc : Nat.card (U.map (MulAut.conj y).toMonoidHom) = Nat.card U :=
+    Subgroup.card_map_of_injective (MulAut.conj y).injective
+  have hle : U.map (MulAut.conj y).toMonoidHom ≤ X := by
+    rintro _ ⟨u, hu, rfl⟩
+    exact X.mul_mem (X.mul_mem hy (hUX hu)) (X.inv_mem hy)
+  refine ⟨hle, hc ▸ hodd, k, ?_⟩
+  have h1 := Subgroup.relIndex_mul_card (U.map (MulAut.conj y).toMonoidHom) X
+  have h2 := Subgroup.relIndex_mul_card U X
+  rw [inf_eq_left.mpr hle, hc] at h1
+  rw [inf_eq_left.mpr hUX, hk] at h2
+  rw [← h2] at h1
+  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
+
+end CFSG.Quasithin.Vol2.Ch11.SecC
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+open Subgroup
+open CFSG.QuasithinUnique.Lin2 (ActsRegularlyOn nonIdentity)
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem inf_centralizer_eq_bot_of_regular_action {V X : Subgroup G}
+    (hcommV : ⁅V, X⁆ ≤ V) (hcomm_ne : ⁅V, X⁆ ≠ ⊥)
+    (hreg : ActsRegularlyOn X (nonIdentity ⁅V, X⁆)) :
+    X ⊓ Subgroup.centralizer (V : Set G) = ⊥ := by
+  rw [eq_bot_iff]
+  rintro x hx
+  obtain ⟨hxX, hxV⟩ := Subgroup.mem_inf.1 hx
+  obtain ⟨⟨z, hzmem⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hcomm_ne
+  have hzV : z ∈ V := hcommV hzmem
+  have hzfix : x⁻¹ * z * x = z := by
+    have h1 := (Subgroup.mem_centralizer_iff.1 hxV) z hzV
+    simp only [mul_assoc]
+    rw [h1, inv_mul_cancel_left]
+  exact Subgroup.mem_bot.2 (hreg.2.2 z ⟨hzmem, fun h => hz1 (Subtype.ext h)⟩ x hxX hzfix)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17

@@ -13,10 +13,6 @@ namespace OmegaModel
 
 variable {W : Type} [CommGroup W] (S : OmegaModel W)
 
-private theorem finite_mulAut_theta (S : OmegaModel W) : Finite (MulAut W) := by
-  have : Finite W := Finite.of_injective (S.e : W → Multiplicative (OmI → S.K)) S.e.injective
-  exact Finite.of_injective (fun g : MulAut W => (g : W → W)) DFunLike.coe_injective
-
 theorem card_ringEquiv_four (hK : Nat.card S.K = 4) : Nat.card (S.K ≃+* S.K) = 2 :=
   CFSG.AGLEmbedding.UnitaryModel.card_ringEquiv S.K 2 2 (by rw [hK]; norm_num)
 

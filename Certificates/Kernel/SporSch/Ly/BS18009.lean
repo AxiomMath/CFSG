@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.SporSch.LyMatSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -18,43 +19,36 @@ open CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.LyBS
 
 local notation "U" X:max => unpackL 111 12 1332 X
 
-theorem andOf {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact absurd h Bool.false_ne_true
-
 theorem hv {X : Nat} (h : vld X = true) : validM 5 (111 * 1332) L H X = true := h
 
 theorem mulE {X Y : Nat} (hX : vld X = true) (hY : vld Y = true) :
-    mulM 5 111 (U X) (U Y) = U (mul X Y) := (mulR_eq consts (hv hX) (hv hY)).1
+    mulM 5 111 (U X) (U Y) = U (mul X Y) := (CFSG.KS.SporSch.LyM.mulR_eqL consts (hv hX) (hv hY)).1
 
 theorem mulV {X Y : Nat} (hX : vld X = true) (hY : vld Y = true) : vld (mul X Y) = true :=
-  (mulR_eq consts (hv hX) (hv hY)).2
+  (CFSG.KS.SporSch.LyM.mulR_eqL consts (hv hX) (hv hY)).2
 
-theorem idE : idM 111 = U ONE := (idM_eq consts).1
+theorem idE : idM 111 = U ONE := (CFSG.KS.SporSch.LyM.idM_eqL consts).1
 
-theorem vOne : vld ONE = true := (idM_eq consts).2
+theorem vOne : vld ONE = true := (CFSG.KS.SporSch.LyM.idM_eqL consts).2
 
 theorem beqE {X Y : Nat} (hX : vld X = true) (hY : vld Y = true) :
-    (U X == U Y) = Nat.beq X Y := beq_eq consts (hv hX) (hv hY)
+    (U X == U Y) = Nat.beq X Y := CFSG.KS.SporSch.LyM.beq_eqL consts (hv hX) (hv hY)
 
 theorem bl {i k : Nat} (h : i < k) : Nat.blt i k = true := Nat.blt_eq.mpr h
 
-theorem bl' {i k : Nat} (h : ¬ i < k) : Nat.blt i k = false :=
-  Bool.eq_false_iff.mpr fun h' => h (Nat.blt_eq.mp h')
-
 theorem matA_eq : matA = U A := by
   have e : matA = rowsOf 5 111 seedA := rfl
-  rw [e, LySA.eq, payRunP_eq (w := 12) (S := 1332) _ (by norm_num) (by norm_num) (by norm_num),
+  rw [e, LySA.eq, CFSG.KS.SporSch.LyM.payRunP_eqL (w := 12) (S := 1332) _ (by norm_num) (by norm_num) (by norm_num),
     Nat.eq_of_beq_eq_true payA]
 
 theorem matB_eq : matB = U B := by
   have e : matB = rowsOf 5 111 seedB := rfl
-  rw [e, LySB.eq, payRunP_eq (w := 12) (S := 1332) _ (by norm_num) (by norm_num) (by norm_num),
+  rw [e, LySB.eq, CFSG.KS.SporSch.LyM.payRunP_eqL (w := 12) (S := 1332) _ (by norm_num) (by norm_num) (by norm_num),
     Nat.eq_of_beq_eq_true payB]
 
 theorem b4_eq : powM 5 111 matB 4 = U B4 := by
   rw [matB_eq]
-  rw [(powM_eq consts (hv vB) 4).1, Nat.eq_of_beq_eq_true pB4]
+  rw [(CFSG.KS.SporSch.LyM.powM_eqL consts (hv vB) 4).1, Nat.eq_of_beq_eq_true pB4]
 
 theorem chain {G GI K : Nat → Nat} {W : List Int} {m c : Nat}
     (h : ∀ k < m, Nat.beq (wordR 5 12 1332 111 8 L H CM RM G GI (K k)
@@ -92,7 +86,7 @@ theorem vCFx {k : Nat} (hk : k ≤ 12) (i : Nat) : vld (CFx k i) = true ∧ vld 
   by_cases h : i < k
   · rw [bl h]
     exact vCFi (by omega)
-  · rw [bl' h]
+  · rw [CFSG.blt_false h]
     exact ⟨vOne, vOne⟩
 
 theorem pairAt_rep {acc : Array (Mat × Mat)} {k : Nat} (h : Rep acc k) (i : Nat) :
@@ -102,7 +96,7 @@ theorem pairAt_rep {acc : Array (Mat × Mat)} {k : Nat} (h : Rep acc k) (i : Nat
   by_cases hi : i < k
   · rw [bl hi, ← h.2 i hi, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem (by omega),
       Option.getD_some, getElem!_pos acc i (by omega)]
-  · rw [bl' hi, Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega), Option.getD_none,
+  · rw [CFSG.blt_false hi, Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega), Option.getD_none,
       idE]
 
 theorem word_of {G GI : Nat → Nat} {g gi : Nat → Mat} (hg : ∀ i, g i = U (G i))
@@ -136,7 +130,7 @@ theorem extend_rep : ∀ (ws : List (List Int)) (acc : Array (Mat × Mat)) (k : 
     simp only [Nat.add_zero, List.getD_cons_zero] at h0
     rw [Nat.eq_of_beq_eq_true h0] at hX
     have hinv : invM 5 111 (U (CF k)) = U (CI k) :=
-      invM_eq (by norm_num) consts (hv (vCFi hk').1) (hv (vCFi hk').2)
+      CFSG.KS.SporSch.LyM.invM_eqL (by norm_num) consts (hv (vCFi hk').1) (hv (vCFi hk').2)
         (allN_spec iCF k hk')
     have hrep : Rep (acc.push (U (CF k), U (CI k))) (k + 1) := by
       refine ⟨by rw [Array.size_push, h.1], fun i hi => ?_⟩
@@ -216,10 +210,10 @@ theorem cs_rep : Rep (cStarArr (U B4)) 12 := by
           invM 5 111 (evalWordM seedM (seedMInv (U B4)) seedWord1))] (cDerivations ()).toList :=
     rfl
   have i0 : invM 5 111 (U (CF 0)) = U (CI 0) :=
-    invM_eq (by norm_num) consts (hv (vCFi (by omega)).1) (hv (vCFi (by omega)).2)
+    CFSG.KS.SporSch.LyM.invM_eqL (by norm_num) consts (hv (vCFi (by omega)).1) (hv (vCFi (by omega)).2)
       (allN_spec iCF 0 (by omega))
   have i1 : invM 5 111 (U (CF 1)) = U (CI 1) :=
-    invM_eq (by norm_num) consts (hv (vCFi (by omega)).1) (hv (vCFi (by omega)).2)
+    CFSG.KS.SporSch.LyM.invM_eqL (by norm_num) consts (hv (vCFi (by omega)).1) (hv (vCFi (by omega)).2)
       (allN_spec iCF 1 (by omega))
   rw [e, c0_eq, c1_eq, i0, i1]
   have h2 : Rep #[(U (CF 0), U (CI 0)), (U (CF 1), U (CI 1))] 2 := by
@@ -258,7 +252,7 @@ theorem cz_eq (j : Nat) : bsCzM (cStarArr (U B4)) j = U (CZ j) := by
   · simp only [h, ↓reduceIte]
     rw [bl h, csCF, CFx, bl h]
   · simp only [h, ↓reduceIte]
-    rw [bl' h, matA_eq]
+    rw [CFSG.blt_false h, matA_eq]
 
 theorem czi_eq (j : Nat) : bsCzMi (cStarArr (U B4)) j = U (CZI j) := by
   unfold bsCzMi CZI
@@ -266,14 +260,14 @@ theorem czi_eq (j : Nat) : bsCzMi (cStarArr (U B4)) j = U (CZI j) := by
   · simp only [h, ↓reduceIte]
     rw [bl h, csCI, CIx, bl h]
   · simp only [h, ↓reduceIte]
-    rw [bl' h, matA_eq]
+    rw [CFSG.blt_false h, matA_eq]
 
 theorem vCZ (j : Nat) : vld (CZ j) = true ∧ vld (CZI j) = true := by
   unfold CZ CZI
   by_cases h : j < 12
   · rw [bl h]
     exact vCFi h
-  · rw [bl' h]
+  · rw [CFSG.blt_false h]
     exact ⟨vA, vA⟩
 
 theorem vTSi {i : Nat} (hi : i < 10) : vld (TS i) = true := allN_spec vTS i hi
@@ -294,7 +288,7 @@ theorem vTSx (i : Nat) : vld (TSx i) = true := by
   by_cases h : i < 10
   · rw [bl h]
     exact vTSi h
-  · rw [bl' h]
+  · rw [CFSG.blt_false h]
     exact vOne
 
 theorem vTISx (i : Nat) : vld (TISx i) = true := by
@@ -302,7 +296,7 @@ theorem vTISx (i : Nat) : vld (TISx i) = true := by
   by_cases h : i < 9
   · rw [bl h]
     exact mulV (vTSi (by omega)) (vTSi (by omega))
-  · rw [bl' h]
+  · rw [CFSG.blt_false h]
     by_cases h9 : i = 9
     · subst h9
       exact vA
@@ -317,7 +311,7 @@ theorem ta_eq : (fun i => (Array.ofFn (n := 10) fun i => bsTM (cStarArr (U B4)) 
   by_cases h : i < 10
   · rw [bl h, Array.getElem?_eq_getElem (by simpa using h), Option.getD_some, Array.getElem_ofFn,
       bsTM_eq h]
-  · rw [bl' h, Array.getElem?_eq_none (by simpa using h), Option.getD_none, idE]
+  · rw [CFSG.blt_false h, Array.getElem?_eq_none (by simpa using h), Option.getD_none, idE]
 
 theorem tia_eq : (fun i => (Array.ofFn (n := 10) fun i => bsTMi (cStarArr (U B4)) i.val).getD i
     (idM 111)) = fun i => U (TISx i) := by
@@ -333,9 +327,9 @@ theorem tia_eq : (fun i => (Array.ofFn (n := 10) fun i => bsTMi (cStarArr (U B4)
     · have : i = 9 := by omega
       subst this
       simp only [Nat.lt_irrefl, ↓reduceIte]
-      rw [bl' (by omega), matA_eq]
+      rw [CFSG.blt_false (by omega), matA_eq]
       rfl
-  · rw [Array.getElem?_eq_none (by simpa using h), Option.getD_none, idE, bl' (by omega)]
+  · rw [Array.getElem?_eq_none (by simpa using h), Option.getD_none, idE, CFSG.blt_false (by omega)]
     have hb : Nat.beq i 9 = false :=
       Bool.eq_false_iff.mpr fun h' => by have := Nat.eq_of_beq_eq_true h'; omega
     rw [hb]
@@ -343,13 +337,13 @@ theorem tia_eq : (fun i => (Array.ofFn (n := 10) fun i => bsTMi (cStarArr (U B4)
 theorem mf_eq : mulM 5 111 (mulM 5 111 (mulM 5 111 (sylowGens (cStarArr (U B4)))[2]!
     (sylowGens (cStarArr (U B4)))[1]!) (sylowGens (cStarArr (U B4)))[2]!)
     (sylowGens (cStarArr (U B4)))[1]! = U MF := by
-  obtain ⟨v1, v2⟩ := andOf (a := vld U1) (b := vld U2) vU
+  obtain ⟨v1, v2⟩ := SporSch.Pf.band_t (a := vld U1) (b := vld U2) vU
   rw [us1_eq, us2_eq, mulE v2 v1, mulE (mulV v2 v1) v2, mulE (mulV (mulV v2 v1) v2) v1,
     Nat.eq_of_beq_eq_true mf]
 
 theorem vMs : vld MF = true ∧ vld HM = true ∧ vld MG = true := by
-  obtain ⟨a, b⟩ := andOf (a := vld MF) (b := bAnd(vld HM, vld MG)) vM
-  exact ⟨a, andOf (a := vld HM) (b := vld MG) b⟩
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t (a := vld MF) (b := bAnd(vld HM, vld MG)) vM
+  exact ⟨a, SporSch.Pf.band_t (a := vld HM) (b := vld MG) b⟩
 
 theorem hm_eq : r3eHM (U B4) = U HM := by
   unfold r3eHM
@@ -359,9 +353,9 @@ theorem hm_eq : r3eHM (U B4) = U HM := by
 theorem mg_eq : r3eGM (U HM) (U MF) = U MG := by
   obtain ⟨vf, vh, _⟩ := vMs
   unfold r3eGM
-  rw [mulE vh vf, matA_eq, mulE vA vh, (powM_eq consts (hv (mulV vh vf)) 7).1,
-    (powM_eq consts (hv (mulV vA vh)) 4).1,
-    mulE (powM_eq consts (hv (mulV vh vf)) 7).2 (powM_eq consts (hv (mulV vA vh)) 4).2]
+  rw [mulE vh vf, matA_eq, mulE vA vh, (CFSG.KS.SporSch.LyM.powM_eqL consts (hv (mulV vh vf)) 7).1,
+    (CFSG.KS.SporSch.LyM.powM_eqL consts (hv (mulV vA vh)) 4).1,
+    mulE (CFSG.KS.SporSch.LyM.powM_eqL consts (hv (mulV vh vf)) 7).2 (CFSG.KS.SporSch.LyM.powM_eqL consts (hv (mulV vA vh)) 4).2]
   exact congrArg (unpackL 111 12 1332) (Nat.eq_of_beq_eq_true mg)
 
 theorem word_checks : bsWordChecks (fun i => U (TSx i)) (fun i => U (TISx i)) (U MF) (U MG) =
@@ -421,3 +415,27 @@ theorem facts : bsCertificate () = true := by
 end CertificateChecks.KernelSporSch.LyBSF
 
 end
+
+namespace CertificateChecks.KernelLyDih
+open CertificateChecks.KernelSporSch.LyBS
+set_option maxRecDepth 400000
+
+public theorem vGS (i : Nat) : vld (GS i) = true := by
+  unfold GS
+  cases Nat.beq i 0
+  · exact vB
+  · exact vA
+
+end CertificateChecks.KernelLyDih
+
+namespace CertificateChecks.KernelLyDih
+open CertificateChecks.KernelSporSch.LyBS
+set_option maxRecDepth 400000
+
+public theorem vGSI (i : Nat) : vld (GSI i) = true := by
+  unfold GSI
+  cases Nat.beq i 0
+  · exact vB4
+  · exact vA
+
+end CertificateChecks.KernelLyDih

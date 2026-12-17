@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native36
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native38
 public import CFSG.Quasithin.Background.KnownMultTypes
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -24,7 +25,7 @@ theorem modO2Image_inf_of_pCoreOf_le {T A : Subgroup Γ} (hOT : pCoreOf 2 H ≤ 
   have hat' := hat
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hat'
   have h2 : ((a⁻¹ * t : ↥H) : Γ) ∈ pCoreOf 2 H := by
-    rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨_, hat', rfl⟩
   have haT : (a : Γ) ∈ T := by
     have := T.mul_mem (Subgroup.mem_subgroupOf.mp ht) (T.inv_mem (hOT h2))
@@ -115,7 +116,7 @@ theorem exists_twoComp (h38 : Vol2Native.A38ForSQTKCat) {G : Type} [Group G] [Fi
     have hQH : Q ∈ cComp H := cComp_mem_of_subnormal hKsn hQ
     have hQle : modO2Image H Q ≤ modO2Image H K₁ ⊔ modO2Image H T := by
       have h1 : Q ≤ K₁ ⊔ T := (le_of_mem_cComp hQ).trans (hKeq ▸ A3.conjClosure_le_sup K₁ T)
-      rw [← modO2Image_sup hK₁H hTH.1]
+      rw [← L32A.R727.modO2Image_sup hK₁H hTH.1]
       exact Subgroup.map_mono fun x hx => h1 hx
     have hQc := cComp_mem_of_le (modO2Image_mem_cComp hQH) hQle le_top
     rw [hcC] at hQc
@@ -124,7 +125,7 @@ theorem exists_twoComp (h38 : Vol2Native.A38ForSQTKCat) {G : Type} [Group G] [Fi
     · exact Or.inr (modO2Image_injOn H hQH hK₂ (h1.trans hK₂b.symm))
   refine ⟨K₂, hK₂, ⟨t', Subgroup.mem_subgroupOf.mp ht', rfl⟩, fun he => htbN ?_, hKeq2, hCK,
     fun x hx y hy => ?_, ?_⟩
-  · apply A38.map_conj_eq_iff.mp
+  · apply LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
     rw [← hK₂b, he]
   · rw [hK₂b] at hy
     have h1 := Subgroup.commutator_mem_commutator hx hy
@@ -158,7 +159,7 @@ theorem TwoComp.borelOf_le {G : Type} [Group G] [Finite G] {T H K₁ K₂ : Subg
   have hTb : IsSylowTwoOf (modO2Image H T) ⊤ := Vol2.Ch11.SecS.isSylowTwoOf_modO2Image hTH
   have hKb : modO2Image H (oTwoUpper H) = modO2Image H K₁ ⊔ modO2Image H K₂ := by
     rw [tc.sup]
-    exact modO2Image_sup hK₁H hK₂H
+    exact L32A.R727.modO2Image_sup hK₁H hK₂H
   have hKnorm : (modO2Image H (oTwoUpper H)).Normal := by
     have : ((oTwoUpper H).subgroupOf H).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hKN
@@ -251,7 +252,7 @@ theorem stmt5_2_L2Two_of (h38 : Vol2Native.A38ForSQTKCat) (hRL : RankOneListedFa
       le_antisymm (perfectCore_le_of_sup_solvable le_sup_left
         ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hP₁N) rfl hBks)
         (le_perfectCore_of_perfect le_sup_left hK₁.2.1)
-    have hTK₁ : IsSylowTwoOf (T ⊓ K₁) K₁ := A312.isSylowTwoOf_inf_of_subnormal hK₁.2.2.1 hTH
+    have hTK₁ : IsSylowTwoOf (T ⊓ K₁) K₁ := L246C127.isSylowTwoOf_inf_of_isSubnormal' hK₁.2.2.1 hTH
     have hOK₁ : pCoreOf 2 K₁ ≤ T ⊓ K₁ := F7.isSylowTwoOf_pCoreOf_le hTK₁
     have hTK₁Bk : T ⊓ K₁ ≤ Bk :=
       le_inf (inf_le_right.trans hK₁K) ((inf_le_inf_left T hK₁K).trans Subgroup.le_normalizer)
@@ -287,20 +288,15 @@ theorem stmt5_2_L2Two_of (h38 : Vol2Native.A38ForSQTKCat) (hRL : RankOneListedFa
     rw [← hcore]
     exact (hXP P₁ hP₁r).trans (normalizer_le_normalizer_perfectCore P₁)
 
-theorem a38ForSQTKCat_holds :
-    Vol2Native.A38ForSQTKCat :=
-  Vol2Native.a38ForSQTKCat_of_facts CFSG.Quasithin.mult2Fact Vol2Native.a134SQTKFactCat
-    Vol2Native.a36CoreForSQTKCat_proved Vol2Native.a37ForSQTKCat_proved
-
 theorem stmt5_2_L2Lie_of_inputs
     (hU3 : FactU3Cover) (hF : FactL2LieParabolic) (hRL : RankOneListedFacts.{0})
     (h515 : Stmt5_1_5) (h510 : Stmt5_1_10) : Stmt5_2_L2Lie :=
-  stmt5_2_L2Lie_of hU3 hF (stmt5_2_L2Two_of a38ForSQTKCat_holds hRL hU3 h515 h510) h510
+  stmt5_2_L2Lie_of hU3 hF (stmt5_2_L2Two_of A7.a38ForSQTKCat_holds hRL hU3 h515 h510) h510
 
 theorem stmt5_2_1_par_of_inputs
     (hU3 : FactU3Cover) (hF : FactL2LieParabolic) (hRL : RankOneListedFacts.{0})
     (h515 : Stmt5_1_5) (h510 : Stmt5_1_10) : Stmt5_2_1_par :=
-  stmt5_2_1_par_of hF (stmt5_2_L2Two_of a38ForSQTKCat_holds hRL hU3 h515 h510) h510
+  stmt5_2_1_par_of hF (stmt5_2_L2Two_of A7.a38ForSQTKCat_holds hRL hU3 h515 h510) h510
 
 theorem rankTwoParabolicFact_of (hF : FactL2LieParabolic) : RankTwoParabolicFact := by
   intro X _ _ k hk htype S P hS hNP hPne hPmax hsolv

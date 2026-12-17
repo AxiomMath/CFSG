@@ -20,7 +20,7 @@ theorem pCore_odd_eq_bot_of_mem_cComp {X L : Subgroup G} (hL : L ∈ cComp X) (h
     Subgroup.comap_map_eq_self_of_injective L.subtype_injective P
   have hnormL : ((P.map L.subtype).subgroupOf L).Normal := by rw [hcomap]; exact hPn
   have hsubL : IsSubnormal (P.map L.subtype) L := A3.subnormal_of_normal hPL hnormL
-  have hsubX : IsSubnormal (P.map L.subtype) X := A3.subnormal_trans hsubL (subnormal_of_mem_cComp hL)
+  have hsubX : IsSubnormal (P.map L.subtype) X := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsubL (subnormal_of_mem_cComp hL)
   have hodd : Odd (Nat.card (P.map L.subtype)) := by
     have : Fact p.Prime := ⟨hp⟩
     obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := p) (G := ↥L)).exists_card_eq

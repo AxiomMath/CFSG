@@ -27,3 +27,21 @@ open CFSG.KLie.CT (orN pw2 maskN)
 end CFSG.KC.BfsPin
 
 end
+
+namespace CertificateChecks.KernelSpor.S2307
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KC.BfsPin
+set_option maxRecDepth 400000
+
+public theorem keyK_congr {ps : List Nat} {t u : Nat}
+    (h : ∀ p ∈ ps, pg 11 (mask 11) t p = pg 11 (mask 11) u p) :
+    keyK 1782 11 ps t = keyK 1782 11 ps u := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    change Nat.add (pg 11 (mask 11) t p) (Nat.mul 1782 (keyK 1782 11 ps t)) =
+      Nat.add (pg 11 (mask 11) u p) (Nat.mul 1782 (keyK 1782 11 ps u))
+    rw [h p List.mem_cons_self, ih fun q hq => h q (List.mem_cons_of_mem p hq)]
+
+end CertificateChecks.KernelSpor.S2307

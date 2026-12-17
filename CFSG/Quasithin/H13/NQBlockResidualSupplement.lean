@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -10,13 +13,6 @@ namespace CFSG.Quasithin.H13.NQBlock
 open Subgroup
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem isSylowOf_top {p : ℕ} [Fact p.Prime] (T : Sylow p G) :
-    CFSG.ABGLocalTools.IsSylowOf p (T : Subgroup G) ⊤ := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff]
-  refine ⟨le_top, T.isPGroup, ?_⟩
-  rw [relIndex_top_right]
-  exact T.not_dvd_index
 
 theorem frattini_le_sup {p : ℕ} [Fact p.Prime] {R Y X : Subgroup G} (hYX : Y ≤ X)
     (hXY : X ≤ normalizer (Y : Set G)) (hR : CFSG.ABGLocalTools.IsSylowOf p R Y) :
@@ -63,24 +59,6 @@ theorem isSylowOf_sup_of_inf {p : ℕ} [Fact p.Prime] {N₁ R : Subgroup G}
   rw [inf_relIndex_right, ← h1]
   exact hd
 
-omit [Finite G] in
-theorem mem_normalizer_inf {A C : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hC : g ∈ normalizer (C : Set G)) : g ∈ normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hC ⊢
-  intro x
-  have h1 := hA x
-  have h2 := hC x
-  exact ⟨fun hx => ⟨h1.mp hx.1, h2.mp hx.2⟩, fun hx => ⟨h1.mpr hx.1, h2.mpr hx.2⟩⟩
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {Y : Subgroup G} {g : G} (h1 : ∀ y ∈ Y, g * y * g⁻¹ ∈ Y)
-    (h2 : ∀ y ∈ Y, g⁻¹ * y * g ∈ Y) : g ∈ normalizer (Y : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h1 y, fun hy => ?_⟩
-  have h := h2 _ hy
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at h
-
 theorem supplement_frattini {L N R L₁ : Subgroup G} (T : Sylow 2 G) [N.Normal]
     (hRT : R ≤ T) (hTNR : (T : Subgroup G) ⊓ N ≤ R)
     (hRc : ∀ r ∈ R, ∀ l ∈ L, l * r * l⁻¹ * r⁻¹ ∈ N)
@@ -93,10 +71,10 @@ theorem supplement_frattini {L N R L₁ : Subgroup G} (T : Sylow 2 G) [N.Normal]
   have hRR : R ≤ normalizer (R : Set G) := le_normalizer
   have hL₁L₁ : L₁ ≤ normalizer (L₁ : Set G) := le_normalizer
   have hTN₁ : (T : Subgroup G) ≤ normalizer ((L₁ ⊓ N : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_inf (hTL₁ ht) (hNtop ▸ mem_top t)
+    mem_normalizer_inf_of_mem (hTL₁ ht) (hNtop ▸ mem_top t)
   have hRN₁ : R ≤ normalizer ((L₁ ⊓ N : Subgroup G) : Set G) := hRT.trans hTN₁
   have hS1 : CFSG.ABGLocalTools.IsSylowOf 2 (T : Subgroup G) ((L₁ ⊓ N) ⊔ T) :=
-    (isSylowOf_top T).of_le le_sup_right le_top
+    (SeitzReduction.RankOne.gmi_isSylowOf_top T).of_le le_sup_right le_top
   have hS2 := hS1.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hTN₁)
   have hTR : (T : Subgroup G) ⊓ (L₁ ⊓ N) = R ⊓ (L₁ ⊓ N) :=
     le_antisymm (le_inf ((inf_le_inf_left _ inf_le_right).trans hTNR) inf_le_right)
@@ -109,7 +87,7 @@ theorem supplement_frattini {L N R L₁ : Subgroup G} (T : Sylow 2 G) [N.Normal]
     rw [coe_mul_of_right_le_normalizer_left _ _ hRN₁, Set.mem_mul] at hy'
     obtain ⟨n, hn, r, hr, rfl⟩ := hy'
     have hn' : l * n * l⁻¹ ∈ L₁ ⊓ N :=
-      (mem_normalizer_iff.mp (mem_normalizer_inf (hL₁L₁ hl) (hNtop ▸ mem_top l))
+      (mem_normalizer_iff.mp (mem_normalizer_inf_of_mem (hL₁L₁ hl) (hNtop ▸ mem_top l))
         n).mp hn
     have hc : l * r * l⁻¹ * r⁻¹ ∈ L₁ ⊓ N := by
       refine mem_inf.mpr ⟨?_, hRc r hr l (hL₁L hl)⟩
@@ -118,7 +96,7 @@ theorem supplement_frattini {L N R L₁ : Subgroup G} (T : Sylow 2 G) [N.Normal]
       rw [show l * r * l⁻¹ * r⁻¹ = l * (r * l⁻¹ * r⁻¹) by group]
       exact mul_mem hl h1
     rw [show l * (n * r) * l⁻¹ = (l * n * l⁻¹) * (l * r * l⁻¹ * r⁻¹) * r by group]
-    exact mul_mem (mul_mem (mem_sup_left hn') (mem_sup_left hc)) (mem_sup_right hr)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hn') (Subgroup.mem_sup_left hc)) (Subgroup.mem_sup_right hr)
   have hconjR : ∀ r ∈ R, ∀ y ∈ (L₁ ⊓ N) ⊔ R, r * y * r⁻¹ ∈ (L₁ ⊓ N) ⊔ R := by
     intro r hr y hy
     have hy' : y ∈ (((L₁ ⊓ N) ⊔ R : Subgroup G) : Set G) := hy
@@ -126,10 +104,10 @@ theorem supplement_frattini {L N R L₁ : Subgroup G} (T : Sylow 2 G) [N.Normal]
     obtain ⟨n, hn, r', hr', rfl⟩ := hy'
     have hn' : r * n * r⁻¹ ∈ L₁ ⊓ N := (mem_normalizer_iff.mp (hRN₁ hr) n).mp hn
     rw [show r * (n * r') * r⁻¹ = (r * n * r⁻¹) * (r * r' * r⁻¹) by group]
-    exact mul_mem (mem_sup_left hn') (mem_sup_right (mul_mem (mul_mem hr hr') (inv_mem hr)))
+    exact mul_mem (Subgroup.mem_sup_left hn') (Subgroup.mem_sup_right (mul_mem (mul_mem hr hr') (inv_mem hr)))
   have hXY : L₁ ⊔ R ≤ normalizer (((L₁ ⊓ N) ⊔ R : Subgroup G) : Set G) := by
-    refine sup_le (fun l hl => mem_normalizer_of_conj_mem (hconj l hl) ?_)
-      (fun r hr => mem_normalizer_of_conj_mem (hconjR r hr) ?_)
+    refine sup_le (fun l hl => mem_normalizer_of_both (hconj l hl) ?_)
+      (fun r hr => mem_normalizer_of_both (hconjR r hr) ?_)
     · intro y hy
       simpa using hconj l⁻¹ (inv_mem hl) y hy
     · intro y hy
@@ -138,7 +116,7 @@ theorem supplement_frattini {L N R L₁ : Subgroup G} (T : Sylow 2 G) [N.Normal]
   have hFr := frattini_le_sup hYX hXY hS3
   refine le_antisymm (fun l hl => ?_) (sup_le inf_le_left inf_le_left)
   have hl' : l ∈ ((((L₁ ⊓ N) ⊔ R) ⊔ ((L₁ ⊔ R) ⊓ normalizer (R : Set G)) : Subgroup G) :
-      Set G) := hFr (mem_sup_left hl)
+      Set G) := hFr (Subgroup.mem_sup_left hl)
   rw [coe_mul_of_right_le_normalizer_left _ _ (inf_le_left.trans hXY), Set.mem_mul] at hl'
   obtain ⟨y, hy, a, ha, rfl⟩ := hl'
   have hy' : y ∈ (((L₁ ⊓ N) ⊔ R : Subgroup G) : Set G) := hy
@@ -162,7 +140,7 @@ theorem supplement_frattini {L N R L₁ : Subgroup G} (T : Sylow 2 G) [N.Normal]
   have hA : a₁ * (r * r') ∈ L₁ ⊓ normalizer (R : Set G) :=
     mem_inf.mpr ⟨mul_mem ha₁L hr'', mul_mem ha₁N (hRR (mul_mem hr hr'))⟩
   rw [show n * r * (l' * r') = n * (a₁ * (r * r')) by rw [ha₁]; group]
-  exact mul_mem (mem_sup_left hn) (mem_sup_right hA)
+  exact mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right hA)
 
 theorem supplement_residual_eq {L N R K L₁ : Subgroup G} (T : Sylow 2 G) [N.Normal]
     (hRT : R ≤ T) (hTNR : (T : Subgroup G) ⊓ N ≤ R)
@@ -204,19 +182,19 @@ theorem supplement_residual_eq {L N R K L₁ : Subgroup G} (T : Sylow 2 G) [N.No
     exact perfectCore_mono (inf_le_inf_right _ hL₁L)
   have hKdec : K = K₁ ⊔ (K ⊓ N) := by
     refine le_antisymm (fun k hk => ?_) (sup_le hK₁K inf_le_left)
-    have hk' : k ∈ ((N ⊔ K₁ : Subgroup G) : Set G) := hLNK₁ (hLNK ▸ mem_sup_right hk)
+    have hk' : k ∈ ((N ⊔ K₁ : Subgroup G) : Set G) := hLNK₁ (hLNK ▸ Subgroup.mem_sup_right hk)
     rw [coe_mul_of_right_le_normalizer_left _ _ (hNtop ▸ le_top), Set.mem_mul] at hk'
     obtain ⟨n, hn, k₁, hk₁, rfl⟩ := hk'
     have hnK : n ∈ K := by
       have := mul_mem hk (inv_mem (hK₁K hk₁))
       rwa [mul_inv_cancel_right] at this
     rw [sup_comm]
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hnK, hn⟩)) (mem_sup_right hk₁)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hnK, hn⟩)) (Subgroup.mem_sup_right hk₁)
   have hRR : R ≤ normalizer (R : Set G) := le_normalizer
   have hNN : normalizer (R : Set G) ≤
       normalizer ((normalizer (R : Set G) : Subgroup G) : Set G) := le_normalizer
   have hRA : R ≤ normalizer (A₁ : Set G) := fun r hr =>
-    mem_normalizer_inf (hRL₁ hr) (hNN (hRR hr))
+    mem_normalizer_inf_of_mem (hRL₁ hr) (hNN (hRR hr))
   have hRK₁ : R ≤ normalizer (K₁ : Set G) := hRA.trans (normalizer_le_normalizer_perfectCore A₁)
   have hKK₁ : K ≤ normalizer (K₁ : Set G) := by
     rw [hKdec]
@@ -238,6 +216,6 @@ theorem supplement_residual_eq {L N R K L₁ : Subgroup G} (T : Sylow 2 G) [N.No
   have hnL : n ∈ L₁ := by
     have := mul_mem hl (inv_mem (hKL₁ hk))
     rwa [mul_inv_cancel_right] at this
-  exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hnL, hn⟩)) (mem_sup_right hk)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hnL, hn⟩)) (Subgroup.mem_sup_right hk)
 
 end CFSG.Quasithin.H13.NQBlock

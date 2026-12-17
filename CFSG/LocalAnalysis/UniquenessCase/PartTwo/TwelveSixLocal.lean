@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsSetting
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEight
 import CFSG.LocalAnalysis.WeakClosure81.Eleven
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -77,33 +78,14 @@ theorem pCoreOf_ne_bot_of_mem_hSet (D : Data G) {H : Subgroup G}
   rw [h1]
   exact D.M.one_mem
 
-theorem exists_mem_calMOf_le (D : Data G) {H : Subgroup G}
-    (hH : H ∈ CFSG.LocalAnalysis.RankThreeUC.hSet D.T D.M) : ∃ N ∈ calMOf D.T, H ≤ N := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hloc : IsTwoLocal (normalizer (pCoreOf 2 H : Set G)) :=
-    ⟨pCoreOf 2 H, pCoreOf_ne_bot_of_mem_hSet D hH,
-      CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H, rfl⟩
-  obtain ⟨N, hN, hle⟩ := exists_isMaxTwoLocalSubgroup_le hloc
-  have hHN : H ≤ N := (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H).trans hle
-  exact ⟨N, ⟨hN, hH.1.trans hHN⟩, hHN⟩
-
-theorem ne_top_of_mem_hSet (D : Data G) {H : Subgroup G}
-    (hH : H ∈ CFSG.LocalAnalysis.RankThreeUC.hSet D.T D.M) : H ≠ ⊤ := by
-  have := D.standing.simple
-  obtain ⟨N, hN, hHN⟩ := exists_mem_calMOf_le D hH
-  intro htop
-  apply CFSG.PreuniquenessRankFour.Helpers.twoLocal_ne_top D.standing.nonab hN.1.1
-  rw [← top_le_iff, ← htop]
-  exact hHN
-
 theorem isKGroup_of_mem_hSet (D : Data G) {H : Subgroup G}
     (hH : H ∈ CFSG.LocalAnalysis.RankThreeUC.hSet D.T D.M) : CFSG.Open.IsKGroup ↥H :=
-  D.standing.kProper.isKGroup H (ne_top_of_mem_hSet D hH)
+  D.standing.kProper.isKGroup H (UC22.uc22p20c_ne_top D hH)
 
 theorem pRank_three_le_one (D : Data G) (h66 : UC6.R6_6 D) {H : Subgroup G}
     (hH : H ∈ CFSG.LocalAnalysis.RankThreeUC.hSet D.T D.M) (hsp : IsStronglyPEmbedded 3 D.M) :
     CFSG.Open.pRank 3 H ≤ 1 := by
-  obtain ⟨N, hN, hHN⟩ := exists_mem_calMOf_le D hH
+  obtain ⟨N, hN, hHN⟩ := UC22.uc22p20a_exists_mem_calMOf D hH
   by_contra h
   have h2 : 2 ≤ CFSG.Open.pRank 3 N := by
     have := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) hHN
@@ -113,7 +95,7 @@ theorem pRank_three_le_one (D : Data G) (h66 : UC6.R6_6 D) {H : Subgroup G}
 
 theorem pRank_three_le_three (D : Data G) (h66 : UC6.R6_6 D) {H : Subgroup G}
     (hH : H ∈ CFSG.LocalAnalysis.RankThreeUC.hSet D.T D.M) : CFSG.Open.pRank 3 H ≤ 3 := by
-  obtain ⟨N, hN, hHN⟩ := exists_mem_calMOf_le D hH
+  obtain ⟨N, hN, hHN⟩ := UC22.uc22p20a_exists_mem_calMOf D hH
   by_contra h
   have h4 : 4 ≤ CFSG.Open.pRank 3 N := by
     have := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) hHN
@@ -124,7 +106,7 @@ theorem pRank_three_le_three (D : Data G) (h66 : UC6.R6_6 D) {H : Subgroup G}
 theorem pRank_inf_le_one (D : Data G) (h66 : UC6.R6_6 D) {H : Subgroup G}
     (hH : H ∈ CFSG.LocalAnalysis.RankThreeUC.hSet D.T D.M) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h3 : 3 < CFSG.Open.pRank p H) : CFSG.Open.pRank p (H ⊓ D.M) ≤ 1 := by
-  obtain ⟨N, hN, hHN⟩ := exists_mem_calMOf_le D hH
+  obtain ⟨N, hN, hHN⟩ := UC22.uc22p20a_exists_mem_calMOf D hH
   by_contra h
   have h4 : 4 ≤ CFSG.Open.pRank p N := by
     have := CFSG.SectionRank.pRank_mono hp.one_lt hHN
@@ -140,7 +122,7 @@ theorem pRank_inf_conjSubgroup_le_one (D : Data G) (h66 : UC6.R6_6 D) {H : Subgr
     (hH : H ∈ CFSG.LocalAnalysis.RankThreeUC.hSet D.T D.M) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h3 : 3 < CFSG.Open.pRank p H) (g : G) :
     CFSG.Open.pRank p (H ⊓ conjSubgroup D.M g) ≤ 1 := by
-  obtain ⟨N, hN, hHN⟩ := exists_mem_calMOf_le D hH
+  obtain ⟨N, hN, hHN⟩ := UC22.uc22p20a_exists_mem_calMOf D hH
   by_contra h
   set f : G →* G := (MulAut.conj g).toMonoidHom with hf
   have hfi : Function.Injective f := (MulAut.conj g).injective

@@ -12,6 +12,9 @@ public import CFSG.Quasithin.Vol2.KGFactC31HeScan
 public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.HeldB.InnerClass
+import Certificates.Kernel.SchreierFam.He725F
+import CFSG.Shared.Certificates.Kernel.He7223.GlueOrd
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -37,14 +40,14 @@ private theorem letters_l7GenW : l7GenW.all (lettersOK 2) = true := by
   obtain ⟨hx, hc⟩ := h
   rw [l7GenW]
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  exact ⟨hx, lettersOK_append (lettersOK_append hc hx) (lettersOK_invW hc)⟩
+  exact ⟨hx, Sporadic.Co2Schreier.nineLettersOK_append (Sporadic.Co2Schreier.nineLettersOK_append hc hx) (lettersOK_invW hc)⟩
 
 private theorem permOfArr_l7S {i : ℕ}
     (hi : i < l7GenW.length) : permOfArr 8330 l7S[i]! = elt (l7GenW.getD i []) := by
   have hF := chainCheckFacts k_he_chain
   have hj : i < l7S.size := by rw [l7S_size]; omega
   have h := hF.strong_inv i hj
-  rw [rawInvs, map_getElem! _ _ hj] at h
+  rw [rawInvs, getElem!_map_of_lt _ _ hj] at h
   have hl : lettersOK 2 (l7GenW.getD i []) = true :=
     List.all_eq_true.1 letters_l7GenW _
       (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi)
@@ -70,12 +73,6 @@ theorem L7_eq :
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hw
     exact ⟨i, hi, by rw [permOfArr_l7S hi, List.getD_eq_getElem _ _ hi]⟩
-
-theorem elt_l7Gen :
-    elt (c7W ++ x7W ++ invW c7W) = elt c7W * elt x7W * (elt c7W)⁻¹ := by
-  have h := k_he_letters
-  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true] at h
-  exact elt_conjW (lettersOK_mono (by norm_num) h.2) (lettersOK_mono (by norm_num) h.1)
 
 theorem orderOf_x7 :
     orderOf (elt x7W) = 7 := by
@@ -191,7 +188,7 @@ private theorem card_inf_eNorm_E :
     intro x hx
     exact Subgroup.mem_subgroupOf.mpr (Ns_le (Subgroup.mem_subgroupOf.mp hx))
   have hcardX : Nat.card (nsGrp.subgroupOf heP) = 138240 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Ns_le.trans inf_le_left)).toEquiv, card_Ns]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Ns_le.trans inf_le_left)).toEquiv, CertificateChecks.KernelHe7223.card_nsGrp]
   obtain ⟨m, hm, h1, h2⟩ := row_of_le hsub (by rw [hcardX]; norm_num) hYne
   have hdvd' : 138240 ∣ m.order := by
     rw [← h1, ← hcardX]
@@ -210,7 +207,7 @@ private theorem card_inf_eNorm_Q :
     intro x hx
     exact Subgroup.mem_subgroupOf.mpr (N7_le (Subgroup.mem_subgroupOf.mp hx))
   have hcardX : Nat.card (n7Grp.subgroupOf heP) = 21504 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (N7_le.trans inf_le_left)).toEquiv, card_N7]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (N7_le.trans inf_le_left)).toEquiv, CertificateChecks.KernelHe7223.card_n7Grp]
   obtain ⟨m, hm, h1, h2⟩ := row_of_le hsub (by rw [hcardX]; norm_num) hYne
   have hdvd' : 21504 ∣ m.order := by
     rw [← h1, ← hcardX]
@@ -229,7 +226,7 @@ private theorem card_pCoreOf_inf_eNorm_Q :
     intro x hx
     exact Subgroup.mem_subgroupOf.mpr (N7_le (Subgroup.mem_subgroupOf.mp hx))
   have hcardX : Nat.card (n7Grp.subgroupOf heP) = 21504 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (N7_le.trans inf_le_left)).toEquiv, card_N7]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (N7_le.trans inf_le_left)).toEquiv, CertificateChecks.KernelHe7223.card_n7Grp]
   obtain ⟨m, hm, h1, h2⟩ := row_of_le hsub (by rw [hcardX]; norm_num) hYne
   have hdvd' : 21504 ∣ m.order := by
     rw [← h1, ← hcardX]
@@ -246,12 +243,12 @@ private theorem card_pCoreOf_inf_eNorm_Q :
 theorem heP_inf_eNorm_E :
     heP ⊓ eNorm basis_E = nsGrp := by
   have hcard := card_inf_eNorm_E
-  exact (Subgroup.eq_of_le_of_card_ge Ns_le (by rw [hcard, card_Ns])).symm
+  exact (Subgroup.eq_of_le_of_card_ge Ns_le (by rw [hcard, CertificateChecks.KernelHe7223.card_nsGrp])).symm
 
 theorem heP_inf_eNorm_Q :
     heP ⊓ eNorm basis_Q = n7Grp := by
   have hcard := card_inf_eNorm_Q
-  exact (Subgroup.eq_of_le_of_card_ge N7_le (by rw [hcard, card_N7])).symm
+  exact (Subgroup.eq_of_le_of_card_ge N7_le (by rw [hcard, CertificateChecks.KernelHe7223.card_n7Grp])).symm
 
 theorem card_pCoreOf_N7 :
     Nat.card ↥(pCoreOf 2 n7Grp) = 128 := by
@@ -267,11 +264,11 @@ theorem L7_eq_N7 :
     rcases hw with hw | hw
     · rw [hw]
       exact x7_mem
-    · rw [hw, elt_l7Gen]
+    · rw [hw, CertificateChecks.KernelSchreierFam.He725.w1_elt]
       exact (heP ⊓ eNorm basis_Q).mul_mem
         ((heP ⊓ eNorm basis_Q).mul_mem c7_mem x7_mem) ((heP ⊓ eNorm basis_Q).inv_mem c7_mem)
   rw [heP_inf_eNorm_Q] at hL
-  exact Subgroup.eq_of_le_of_card_ge hL (by rw [card_L7, card_N7])
+  exact Subgroup.eq_of_le_of_card_ge hL (by rw [card_L7, CertificateChecks.KernelHe7223.card_n7Grp])
 
 end CFSG.SectionRank.QTK.Insp443.He
 

@@ -19,7 +19,7 @@ theorem seven_nine_in (hIn : OrthReflParabolic) (h : Hyp73 V H E J) {X : Type} [
     (hL : IsSevenNineGroup ↥L {x : ↥L | (x : X) ∈ barSub (kSub V H E) φ V ∧ x ≠ 1}) : False := by
   have : Finite X := Finite.of_surjective φ hφ.surjective
   obtain ⟨_, -, -, hVnotle⟩ := mem_omegaSet.mp h.mem
-  obtain ⟨v, hvV, hvO⟩ := IsConcreteLE.not_le_iff_exists.mp hVnotle
+  obtain ⟨v, hvV, hvO⟩ := not_le_iff_exists_mem_notMem.mp hVnotle
   have hvJ : v ∉ J := fun hvJ => hvO (h.pcore_le hvJ)
   have hS : barSub (kSub V H E) φ V ≠ ⊥ := by
     intro hbot

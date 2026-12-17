@@ -35,16 +35,6 @@ theorem det_rowMat (j : Fin n) {a : Fin n → F} (ha : a j = 0) : (rowMat j a).d
   rw [vecMulVec_eq Unit, det_one_add_replicateCol_mul_replicateRow, dotProduct_single, ha]
   simp
 
-theorem sl_coe_inv_mul (g : SpecialLinearGroup (Fin n) F) :
-    ((g⁻¹ : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) *
-      (g : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← SpecialLinearGroup.coe_mul, inv_mul_cancel, SpecialLinearGroup.coe_one]
-
-theorem sl_coe_mul_inv (g : SpecialLinearGroup (Fin n) F) :
-    (g : Matrix (Fin n) (Fin n) F) *
-      ((g⁻¹ : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← SpecialLinearGroup.coe_mul, mul_inv_cancel, SpecialLinearGroup.coe_one]
-
 @[expose] def rowSL (j : Fin n) (a : Fin n → F) (ha : a j = 0) : SpecialLinearGroup (Fin n) F :=
   ⟨rowMat j a, det_rowMat j ha⟩
 

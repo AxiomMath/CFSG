@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -19,11 +22,6 @@ noncomputable def cosetValue (X : G ⧸ H) : A :=
   if h : (Quotient.out X)⁻¹ * g * Quotient.out X ∈ H then ϕ ⟨_, h⟩ else 1
 
 variable {g}
-
-theorem smul_coe_eq_iff {x : G} : g • (x : G ⧸ H) = x ↔ x⁻¹ * g * x ∈ H := by
-  rw [MulAction.Quotient.smul_mk, QuotientGroup.eq, smul_eq_mul]
-  have e : (g * x)⁻¹ * x = (x⁻¹ * g * x)⁻¹ := by group
-  rw [e, inv_mem_iff]
 
 theorem smul_eq_self_iff_out {X : G ⧸ H} :
     g • X = X ↔ (Quotient.out X)⁻¹ * g * Quotient.out X ∈ H := by
@@ -60,18 +58,6 @@ theorem eq_of_mem_orbit_zpowers {α : Type*} [MulAction G α] {g : G} {X Y : α}
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hk
   have hg : g ∈ stabilizer G X := hX
   exact (stabilizer G X).zpow_mem hg n
-
-theorem minimalPeriod_dvd_orderOf {α : Type*} [MulAction G α] (g : G) (X : α) :
-    Function.minimalPeriod (fun x => g • x) X ∣ orderOf g := by
-  apply Function.IsPeriodicPt.minimalPeriod_dvd
-  change (fun x => g • x)^[orderOf g] X = X
-  rw [smul_iterate]
-  simp [pow_orderOf_eq_one]
-
-theorem orderOf_conj (x g : G) : orderOf (x⁻¹ * g * x) = orderOf g := by
-  rw [← orderOf_injective (MulAut.conj x⁻¹).toMonoidHom (MulAut.conj x⁻¹).injective g]
-  congr 1
-  simp
 
 theorem transfer_eq_prod_fixed_of_orderOf_lt [Finite G] {H : Subgroup G} {A : Type*}
     [CommGroup A] (ϕ : H →* A) (g : G) [Fintype (G ⧸ H)] [DecidableEq (G ⧸ H)]
@@ -127,7 +113,7 @@ theorem transfer_eq_prod_fixed_of_orderOf_lt [Finite G] {H : Subgroup G} {A : Ty
       rintro h
       rw [h, zero_dvd_iff] at hkdvd
       omega
-    rw [Subgroup.coe_mk, orderOf_conj, orderOf_pow_of_dvd hk0 hkdvd]
+    rw [Subgroup.coe_mk, orderOf_conj_inv, orderOf_pow_of_dvd hk0 hkdvd]
     exact Nat.div_lt_self hpos (by omega)
 
 theorem transfer_comp {H : Subgroup G} [H.FiniteIndex] {A B : Type*} [CommGroup A]

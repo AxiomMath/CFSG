@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.SmithL6KR
 public import CFSG.Certificates.Kernel.SmithL6KOSound
 public import CFSG.Certificates.Kernel.SmithL6KWSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -118,7 +120,7 @@ theorem swP_conjP {p q : Nat × Nat} (hp : TvP p) (hq : TvP q) :
 theorem trTauT_get {k : Nat} (hk : k < 1953) :
     trTauT[k]! = tvIdxTab[codeOf (swP (tvPair k))]! := by
   unfold trTauT codeOf swP
-  exact ofFn_get! (fun k : Fin 1953 =>
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun k : Fin 1953 =>
     tvIdxTab[64 * trSw (tvPair k.val).2 + trSw (tvPair k.val).1]!) hk
 
 theorem trTauT_spec {k : Nat} (hk : k < 1953) :
@@ -159,15 +161,6 @@ theorem lift_facts {s : Array Nat} {f : Nat → Nat} (hs : ∀ x < 1953, s[x]! =
     exact ⟨h1 x hx, h2 x hx⟩
   · rw [tvTab_get hp hx, hs _ (tvImg_lt hp hx), hs p hp, hs x hx,
       tvTab_get (h1 p hp) (h1 x hx), h3 p hp x hx]
-
-theorem mem_planePts0 {P : List Nat} (hP : planePts 0 = P.toArray) {x : Nat} (hx : x ∈ P) :
-    x < 1953 ∧ inPlane 0 x = true := by
-  have hx' : x ∈ planePts 0 := by
-    rw [hP]
-    exact List.mem_toArray.2 hx
-  unfold planePts at hx'
-  rw [List.mem_toArray, List.mem_filter, List.mem_range] at hx'
-  exact hx'
 
 theorem lift_W0 {s : Array Nat} {f : Nat → Nat} {P : List Nat} (hP : planePts 0 = P.toArray)
     (hs : ∀ x < 1953, s[x]! = f x) (h : fixW0K P f = true) :

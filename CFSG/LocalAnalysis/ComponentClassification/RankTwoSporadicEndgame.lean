@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ2EndBasic
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ2Exc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -60,16 +65,6 @@ section Quot
 
 variable {H : Type*} [Group H]
 
-theorem center_eq_bot_of_not_prime [IsSimpleGroup H] (hp : ¬ (Nat.card H).Prime) :
-    center H = ⊥ := by
-  rcases (center H).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative H := ⟨⟨fun a b => by
-      have hb : b ∈ center H := by rw [h]; trivial
-      exact (mem_center_iff.mp hb a)⟩⟩
-    exact hp ((Group.is_simple_iff_prime_card).mp inferInstance)
-
 theorem center_quot_eq_map (hZ : center (H ⧸ center H) = ⊥) {O : Subgroup H} [O.Normal]
     (hO : O ≤ center H) : center (H ⧸ O) = (center H).map (QuotientGroup.mk' O) := by
   apply le_antisymm
@@ -117,10 +112,6 @@ section Tools
 
 variable {M : Type*} [Group M]
 
-theorem commElem_mem {H : Subgroup M} {x y : M} (hx : x ∈ H) (hy : y ∈ H) : ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
-
 @[expose] def tree3 (x : Fin 8 → M) : M :=
   ⁅⁅⁅x 0, x 1⁆, ⁅x 2, x 3⁆⁆, ⁅⁅x 4, x 5⁆, ⁅x 6, x 7⁆⁆⁆
 
@@ -129,24 +120,8 @@ theorem map_tree3 {N : Type*} [Group N] (f : M →* N) (x : Fin 8 → M) :
   simp only [tree3, map_commutatorElement, Function.comp_apply]
 
 theorem tree3_mem {H : Subgroup M} {x : Fin 8 → M} (hx : ∀ i, x i ∈ H) : tree3 x ∈ H :=
-  commElem_mem (commElem_mem (commElem_mem (hx 0) (hx 1)) (commElem_mem (hx 2) (hx 3)))
-    (commElem_mem (commElem_mem (hx 4) (hx 5)) (commElem_mem (hx 6) (hx 7)))
-
-theorem commute_of_mem_closure {S T : Set M} (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) {x y : M}
-    (hx : x ∈ closure S) (hy : y ∈ closure T) : x * y = y * x := by
-  have h1 : closure T ≤ centralizer S := by
-    rw [closure_le]
-    intro t ht
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro s hs
-    exact h s hs t ht
-  have h2 : closure S ≤ centralizer (closure T : Set M) := by
-    rw [closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro t ht
-    exact (mem_centralizer_iff.mp (h1 ht) s hs).symm
-  exact (mem_centralizer_iff.mp (h2 hx) y hy).symm
+  commutatorElement_mem (commutatorElement_mem (commutatorElement_mem (hx 0) (hx 1)) (commutatorElement_mem (hx 2) (hx 3)))
+    (commutatorElement_mem (commutatorElement_mem (hx 4) (hx 5)) (commutatorElement_mem (hx 6) (hx 7)))
 
 theorem commutator_closure_le {S : Set M} {N : Subgroup M}
     (hN : ∀ s ∈ S, ∀ n ∈ N, s * n * s⁻¹ ∈ N ∧ s⁻¹ * n * s ∈ N)
@@ -207,7 +182,7 @@ variable {G : Type} [Group G] {A : Subgroup G}
 
 @[expose] def conjNorm (A : Subgroup G) (g : G) :
     normalizer (rightConjugate A g : Set G) →* normalizer (A : Set G) where
-  toFun y := ⟨g * y * g⁻¹, (mem_normalizer_conj_iff A g y).mp y.2⟩
+  toFun y := ⟨g * y * g⁻¹, (RankTwoOddLie.mem_normalizer_rightConjugate_iff' A g y).mp y.2⟩
   map_one' := by
     apply Subtype.ext
     simp
@@ -274,7 +249,7 @@ theorem odd_card_center_of_lift (h32 : AS76b.Lemma32) {G : Type} [Group G] [Fini
     have h' := odd_orderOf_of_mem_centerPowRange h
     rw [Subgroup.orderOf_coe, hz₂] at h'
     exact absurd h' (by decide)
-  have hZbar : center (↥A ⧸ center ↥A) = ⊥ := center_eq_bot_of_not_prime hprime
+  have hZbar : center (↥A ⧸ center ↥A) = ⊥ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hprime
   have hcL : center (↥A ⧸ O) = (center ↥A).map (QuotientGroup.mk' O) :=
     center_quot_eq_map hZbar hOZ
   have eL : (↥A ⧸ O) ⧸ center (↥A ⧸ O) ≃* ↥A ⧸ center ↥A :=
@@ -469,7 +444,7 @@ theorem false_of_endgame (h32 : AS76b.Lemma32) {G : Type} [Group G] [Finite G] {
     obtain ⟨es, hes, hesψ⟩ := mem_of_excClass hw (m := ⟨s, hTN hs⟩) hs
     obtain ⟨ey, hey, heyψ⟩ := mem_of_excClass hw (m := ⟨y, hTN hy⟩) hy
     refine commute_conj_of_map hψ hZ (s := ⟨s, hTN hs⟩) (y := ⟨y, hTN hy⟩) haA
-      (y' := aN⁻¹ * ⟨y, hTN hy⟩ * aN) rfl (commute_of_sq_eq_one hTab hs hy) (hTab s hs)
+      (y' := aN⁻¹ * ⟨y, hTN hy⟩ * aN) rfl (FooteLit.commute_of_sq_eq_one hTab hs hy) (hTab s hs)
       (hTab y hy) (hTX _ hs) ?_
     apply Subtype.ext
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, hesψ, heyψ, haψ]
@@ -572,7 +547,7 @@ theorem false_of_endgame (h32 : AS76b.Lemma32) {G : Type} [Group G] [Finite G] {
     congr 1
     apply Subtype.ext
     simp only [Subgroup.coe_mul, conjNorm_apply, hL]
-    have hlA : ⁅b i, b j⁆ ∈ A := commElem_mem (hbA i) (hbA j)
+    have hlA : ⁅b i, b j⁆ ∈ A := commutatorElement_mem (hbA i) (hbA j)
     have hc' : ⁅b i, b j⁆ * (g⁻¹ * r₀ * g) = (g⁻¹ * r₀ * g) * ⁅b i, b j⁆ :=
       mem_centralizer_iff.mp hr _ hlA
     calc g * ⁅b i, b j⁆ * g⁻¹ * r₀ = g * (⁅b i, b j⁆ * (g⁻¹ * r₀ * g)) * g⁻¹ := by group
@@ -603,7 +578,7 @@ theorem false_of_endgame (h32 : AS76b.Lemma32) {G : Type} [Group G] [Finite G] {
     intro y z hy hz
     have h1 : Θ ⁅y, z⁆ ∈ R ⊓ centralizer (E₀ : Set (Equiv.Perm (Fin n))) := by
       rw [map_commutatorElement]
-      exact commElem_mem hy hz
+      exact commutatorElement_mem hy hz
     refine mem_inf.mpr ⟨?_, (mem_inf.mp h1).2⟩
     rw [hΘ', map_commutatorElement]
     have h2 : ((⁅φ y, φ z⁆ : ↥R) : Equiv.Perm (Fin n)) ∈ P := hcomm (φ y) (φ z)
@@ -660,7 +635,7 @@ theorem false_of_endgame (h32 : AS76b.Lemma32) {G : Type} [Group G] [Finite G] {
         rw [mem_rightConjugate_iff, ht'G]
         simpa [mul_assoc] using htT
       rw [← hQT]
-      exact mem_sup_right h1
+      exact Subgroup.mem_sup_right h1
     obtain ⟨e', he', he'ψ⟩ := mem_of_excClass hw ht'T
     apply hnot₀
     have h1 := ht'ψ.symm.trans he'ψ

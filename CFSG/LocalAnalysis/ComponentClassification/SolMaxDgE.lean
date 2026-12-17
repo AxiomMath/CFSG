@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDgD
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDgC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,7 +23,7 @@ open CFSG Subgroup Equiv
     ∀ (ψ : ↥M' ⧸ Open.fusionZStar ↥M' ≃* alternatingGroup (Fin 7))
       (ρ' : ↥(normalizer (M' : Set X)) →* Perm (Fin 7)), IsPermActionZ ψ ρ' →
     a ∈ M' ⊔ M'.map (MulAut.conj c).toMonoidHom →
-    ∀ haN : a ∈ normalizer (M' : Set X), (ρ' ⟨a, haN⟩).supportᶜ.card = 3 →
+    ∀ haN : a ∈ normalizer (M' : Set X), (ρ' ⟨a, haN⟩).supportFinsetᶜ.card = 3 →
     ∀ hON : (pPrimeCore 2 ↥(centralizer ({a} : Set X))).map (centralizer ({a} : Set X)).subtype ⊓
         centralizer ({β} : Set X) ≤ normalizer (M' : Set X),
     (∀ (z : X) (hz : z ∈ (pPrimeCore 2 ↥(centralizer ({a} : Set X))).map
@@ -76,11 +78,11 @@ theorem signalizerFivePumpBetaDiagInput_of_diagInverted (hbal : Sol78.BalanceTwo
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M _ hMC).mp hMpc).2.2
   have hMsub : (M.subgroupOf (centralizer ({c} : Set X))).IsSubnormal := hMpc.choose_spec.2.1
   have hE : zpowers β ≤ UnbalancedLayer.coreActionKernel M := zpowers_le.mpr hβK
-  have hE2 : IsPGroup 2 (zpowers β) := isPGroup_zpowers_of_mul_self hβ2'
+  have hE2 : IsPGroup 2 (zpowers β) := isPGroup_two_zpowers_of_mul_self hβ2'
   have hβCc : β ∈ centralizer ({c} : Set X) := mem_centralizer_singleton_iff.mpr hβc
   have hEX : zpowers β ≤ centralizer ({c} : Set X) := zpowers_le.mpr hβCc
   have hCE : centralizer ((zpowers β : Subgroup X) : Set X) = centralizer ({β} : Set X) :=
-    centralizer_zpowers_eq' β
+    centralizer_zpowers' β
   set L := GSLit.fixedLayer M (zpowers β) with hLdef
   have hLpc := GSLit.fixedLayer_isPComponent hMC hMsub hEX hE hE2 hMq
   rw [hCE, inf_comm] at hLpc
@@ -91,7 +93,7 @@ theorem signalizerFivePumpBetaDiagInput_of_diagInverted (hbal : Sol78.BalanceTwo
     mem_inf.2 ⟨(mem_inf.1 (hle hz)).2, hMC (hLM hz)⟩
   obtain ⟨hsup, hcoreL⟩ := GSLit.fixedLayer_sup_pPrimeCore hMq hE hE2
   obtain ⟨θL, hθL⟩ := exists_coreQuot_of_sup hLM hsup θM
-  have hLperf : ⁅L, L⁆ = L := UnbalancedCorr.commutator_eq_of_isPComponent hLY hLpc
+  have hLperf : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLY hLpc
   have hLq : Nontrivial (↥L ⧸ pPrimeCore 2 ↥L) := nontrivial_coreQuot_of_seven θL
   have hcl := GSLit.fixedLayer_eq_closure hMq hE hE2
   have hcore : (pPrimeCore 2 ↥L).map L.subtype ≤ (pPrimeCore 2 ↥M).map M.subtype := by
@@ -111,13 +113,13 @@ theorem signalizerFivePumpBetaDiagInput_of_diagInverted (hbal : Sol78.BalanceTwo
   obtain ⟨hsurjL, hAL, hOL⟩ := image_of_seven hLN hLperf hresL θL hneL
   have hcard := card_support_eq_of_two_actions hρ hLM θL (fun x hxL _ => hθL ⟨x, hxL⟩) hLN
     hsurjL hAL hOL haL
-  have ha3 : (ρ' ⟨a, hLN haL⟩).supportᶜ.card = 3 := by
-    have h1 : (ρ ⟨a, haM⟩).supportᶜ.card = 7 - (ρ ⟨a, haM⟩).support.card := by
+  have ha3 : (ρ' ⟨a, hLN haL⟩).supportFinsetᶜ.card = 3 := by
+    have h1 : (ρ ⟨a, haM⟩).supportFinsetᶜ.card = 7 - (ρ ⟨a, haM⟩).supportFinset.card := by
       rw [Finset.card_compl, Fintype.card_fin]
-    have h2 : (ρ ⟨a, haM⟩).support.card ≤ 7 := by
-      have := Finset.card_le_univ (ρ ⟨a, haM⟩).support
+    have h2 : (ρ ⟨a, haM⟩).supportFinset.card ≤ 7 := by
+      have := Finset.card_le_univ (ρ ⟨a, haM⟩).supportFinset
       rwa [Fintype.card_fin] at this
-    have h4 : (ρ' ⟨a, hLN haL⟩).support.card = (ρ ⟨a, haM⟩).support.card := hcard
+    have h4 : (ρ' ⟨a, hLN haL⟩).supportFinset.card = (ρ ⟨a, haM⟩).supportFinset.card := hcard
     rw [Finset.card_compl, Fintype.card_fin, h4]
     omega
   have hON := inf_le_normalizer_of_balance hbal hao hβo hβa.symm hM'Y hM'pc
@@ -145,7 +147,7 @@ theorem signalizerFivePumpBetaDiagInput_of_diagInverted (hbal : Sol78.BalanceTwo
     hOaodd.of_dvd_nat (card_dvd_of_le inf_le_left)
   have hβCa : β ∈ centralizer ({a} : Set X) := mem_centralizer_singleton_iff.mpr hβa
   have hβX₀ : zpowers β ≤ normalizer ((Oa ⊓ centralizer ({c} : Set X) : Subgroup X) : Set X) :=
-    zpowers_le.mpr (inf_mem_normalizer' (le_normalizer_pPrimeCore (le_normalizer hβCa))
+    zpowers_le.mpr (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pPrimeCore (le_normalizer hβCa))
       (le_normalizer hβCc))
   have hβM : β ∈ normalizer (M : Set X) := hβK.1
   have hβN : zpowers β ≤ normalizer (M : Set X) := zpowers_le.mpr hβM
@@ -156,7 +158,7 @@ theorem signalizerFivePumpBetaDiagInput_of_diagInverted (hbal : Sol78.BalanceTwo
     have h1 : (⟨β ^ k, hβN hg⟩ : ↥(normalizer (M : Set X))) = ⟨β, hβM⟩ ^ k := rfl
     rw [h1, map_zpow, hρβ, one_zpow]
   obtain ⟨x', hx'X₀, hx'β, hx'1⟩ := exists_centralizing_of_ne_one hX₀N hX₀odd
-    (isPGroup_zpowers_of_mul_self hβ2') hβX₀ hβN hA1 hxX₀ hx1
+    (isPGroup_two_zpowers_of_mul_self hβ2') hβX₀ hβN hA1 hxX₀ hx1
   have hx'β' : x' * β = β * x' := (mem_centralizer_iff.mp hx'β β (mem_zpowers β)).symm
   have hx'Oa : x' ∈ Oa := (mem_inf.mp hx'X₀).1
   have hx'Cc : x' ∈ centralizer ({c} : Set X) := (mem_inf.mp hx'X₀).2

@@ -80,7 +80,7 @@ theorem e7Enn_frame
   have hC : Tag.E7.cartan = CartanMatrix.E 7 := cartanE_eq 7
   have hM : CFSG.LieType.RootSystem.coxeterMatrix
       (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) = CoxeterMatrix.E₇ :=
-    FrameRoute.coxeterE7_eq.symm
+    pnx_hmat_E7.symm
   have hm : Odd (Nat.card K + 1) := by
     let : Fintype K := Fintype.ofFinite K
     have hEven : Even (Nat.card K) := by
@@ -88,7 +88,7 @@ theorem e7Enn_frame
       exact FiniteField.even_card_of_char_two (ringChar.eq K 2)
     exact hEven.add_one
   have hdet : IsUnit ((Tag.E7.cartan.det : ℤ) : ZMod (Nat.card K + 1)) := by
-    rw [det_cartan_E7]
+    rw [CFSG.LieType.Chevalley.det_cartan_E7]
     simpa using (ZMod.isUnit_iff_coprime 2 (Nat.card K + 1)).mpr
       (Nat.coprime_two_left.mpr hm)
   obtain ⟨B, hCB', hBC'⟩ := exists_int_matrix_inverse_mod_of_isUnit_det Tag.E7.cartan hdet

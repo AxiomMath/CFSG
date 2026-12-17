@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -150,7 +151,7 @@ theorem key_step {G : Type} [Group G] [Finite G] (x : G) (hx : x * x = 1) (N M :
       left_inv := fun p => rfl
       right_inv := fun q => rfl }
   have hcm : Nat.card (Fx.comap f) = Nat.card Fx * Nat.card Nn := by
-    have := card_comap_of_surjective f hfsurj Fx
+    have := ggRCSS_card_comap_of_surjective f hfsurj Fx
     rw [hfker] at this; exact this
   have hFxcard : Nat.card Fx = Nat.card {v : V // σ v = v} :=
     Nat.card_congr (Equiv.subtypeEquivRight hFx)
@@ -234,20 +235,6 @@ theorem chain_two {G : Type} [Group G] [Finite G] (x : G) (hx : x * x = 1) :
       _ = c * (c⁻¹ * y * c) * c⁻¹ := by rw [hc₁']
       _ = y := by group
 
-theorem zpowers_of_sq_eq_one {X : Type*} [Group X] (x : X) (hx : x * x = 1) :
-    ∀ h ∈ zpowers x, h = 1 ∨ h = x := by
-  intro h hh
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  have hx2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  have : x ^ k = x ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul]
-    simp [hx2]
-  rw [this]
-  have : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases this with h0 | h1
-  · left; rw [h0]; simp
-  · right; rw [h1]; simp
-
 theorem mul_self_eq_one_of_orderOf_eq_two {G : Type*} [Group G] {x : G} (hx : orderOf x = 2) :
     x * x = 1 := by
   have := pow_orderOf_eq_one x
@@ -260,30 +247,5 @@ theorem ig_10_31 : IG_10_31 := by
   have := chain_two x hx2 n Pi hP0 hfree y (by rw [hPn]; exact hy) hy2
   rw [hPn] at this
   exact this
-
-theorem mem_sup_of_commute' {G : Type*} [Group G] {Q₁ Q₂ : Subgroup G}
-    (hcomm : ∀ a ∈ Q₁, ∀ b ∈ Q₂, a * b = b * a) {g : G} (hg : g ∈ Q₁ ⊔ Q₂) :
-    ∃ a ∈ Q₁, ∃ b ∈ Q₂, a * b = g := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ a ∈ Q₁, ∃ b ∈ Q₂, a * b = g}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        have := hcomm a' ha' b hb
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [this]
-          _ = a * b * (a' * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        have := hcomm a ha b hb
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [this] }
-  have : Q₁ ⊔ Q₂ ≤ S := by
-    apply sup_le
-    · intro a ha; exact ⟨a, ha, 1, one_mem _, by simp⟩
-    · intro b hb; exact ⟨1, one_mem _, b, hb, by simp⟩
-  exact this hg
 
 end CFSG.GH74.GLS.Bg.TwoGroups

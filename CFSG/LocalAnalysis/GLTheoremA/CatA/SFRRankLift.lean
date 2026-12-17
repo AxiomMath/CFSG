@@ -25,10 +25,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem isElemAbelian_of_forall {G : Type*} [Group G] {p : ℕ} (H : Subgroup G)
-    (hc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (he : ∀ x ∈ H, x ^ p = 1) : IsElemAbelian p H :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a.1 a.2 b.1 b.2)⟩⟩, he⟩
-
 private theorem congr_pow_three (e : X ≃* Y) {β : MulAut X} (hβ : β ^ 3 = 1) :
     MulAut.congr e β ^ 3 = 1 := by
   rw [← map_pow, hβ, map_one]
@@ -48,7 +44,7 @@ theorem innerThree_of_mulEquiv (e : X ≃* Y) (h : InnerThree Y) : InnerThree X 
 theorem coreThree_of_mulEquiv (e : X ≃* Y) (h : CoreThree Y) : CoreThree X := by
   intro y hy
   obtain ⟨E, hE, hEa, hEc⟩ := h (e y) (by rw [← map_pow, hy, map_one])
-  refine ⟨E.map (e.symm : Y →* X), ?_, KD264Lie.X1LinCore.Std.isElemAbelian_map' _ hEa, ?_⟩
+  refine ⟨E.map (e.symm : Y →* X), ?_, RankThreeTheoremC.r1s_isElemAbelian_map _ hEa, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (hE hx)
@@ -76,26 +72,6 @@ theorem autRankFour_of_inner (hZ : Subgroup.center X = ⊥) (hinn : InnerThree X
   refine ⟨E, fun x hx => ?_, hEa, hEc⟩
   rw [mem_fixSubgroup, MulAut.conj_apply, ← Subgroup.mem_centralizer_singleton_iff.1 (hE hx),
     mul_inv_cancel_right]
-
-theorem center_quotient_center_eq_bot {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ := by
-  have hs : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (Q ⧸ Subgroup.center Q)) with
-    h1 | h1
-  · exact h1
-  · exfalso
-    have hcomm : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top a) b).symm
-    have hle : commutator Q ≤ Subgroup.center Q := by
-      rw [commutator, Subgroup.commutator_le]
-      intro x _ y _
-      rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-        commutatorElement_eq_one_iff_mul_comm]
-      exact hcomm _ _
-    have htop : (⊤ : Subgroup Q) ≤ Subgroup.center Q := hQ.1 ▸ hle
-    obtain ⟨a, ha⟩ := (nontrivial_iff_exists_ne (1 : Q ⧸ Subgroup.center Q)).mp hs.toNontrivial
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    exact ha ((QuotientGroup.eq_one_iff x).mpr (htop (Subgroup.mem_top x)))
 
 theorem exists_elemAb_fix_of_quotient {Q : Type*} [Group Q] [Finite Q]
     (hZ3 : ∀ z ∈ Subgroup.center Q, z ^ 3 = 1 → z = 1)
@@ -150,7 +126,7 @@ theorem exists_elemAb_fix_of_quotient {Q : Type*} [Group Q] [Finite Q]
     rw [h2] at h3
     exact Subgroup.mem_bot.1 h3
   have hHEb : ∀ h ∈ H, π h ∈ Eb := fun h hh => hHP hh
-  refine ⟨H, ?_, isElemAbelian_of_forall H ?_ ?_, hHc⟩
+  refine ⟨H, ?_, AGLEmbedding.isElemAbelian_of_forall H ?_ ?_, hHc⟩
   ·
     intro e he
     rw [mem_fixSubgroup]

@@ -3,6 +3,10 @@ module
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,42 +15,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U5
 namespace LinCase
 
 open Subgroup
-
-theorem linodd_mem_map_conj_iff {G : Type*} [Group G] {H : Subgroup G} {j x : G} :
-    x ∈ H.map (MulAut.conj j).toMonoidHom ↔ j⁻¹ * x * j ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨j⁻¹ * x * j, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem linodd_mem_normalizer_of_map_eq {G : Type*} [Group G] {n : G} {A : Subgroup G}
-    (h : A.map (MulAut.conj n).toMonoidHom = A) : n ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : n * x * n⁻¹ ∈ A.map (MulAut.conj n).toMonoidHom :=
-      ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by simpa [MulAut.conj_apply] using hyx
-    rwa [← this]
-
-theorem linodd_map_conj_mul {G : Type*} [Group G] (b t : G) (A : Subgroup G) :
-    A.map (MulAut.conj (b * t)).toMonoidHom =
-      (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj b).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem linodd_mem_normalizer_sup {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  Subgroup.inf_normalizer_le_normalizer_sup A B (Subgroup.mem_inf.2 ⟨hA, hB⟩)
 
 theorem linodd_mem_normalizer_D {G : Type*} [Group G] {D X L : Subgroup G} (hDL : D ≤ L)
     (hXL : X ≤ L) (hLD : L ≤ normalizer (D : Set G)) {d : G} (hd : d ∈ D) :
@@ -77,38 +45,6 @@ theorem linodd_mem_normalizer_D {G : Type*} [Group G] {D X L : Subgroup G} (hDL 
     have e : d⁻¹ * (d * h * d⁻¹) * d⁻¹⁻¹ = h := by group
     rwa [e] at h2
 
-theorem linodd_le_normalizer_of_comm {G : Type*} [Group G] {X Y : Subgroup G}
-    (hcomm : ∀ x ∈ X, ∀ y ∈ Y, y * x = x * y) : Y ≤ normalizer (X : Set G) := by
-  intro y hy
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : y * h * y⁻¹ = h := by
-      rw [hcomm h hh y hy]
-      group
-    rw [e]
-    exact hh
-  · intro hh
-    have hc := hcomm _ hh y hy
-    have e2 : y⁻¹ * (y * h * y⁻¹) * y = y * h * y⁻¹ := by
-      calc y⁻¹ * (y * h * y⁻¹) * y = y⁻¹ * ((y * h * y⁻¹) * y) := by group
-        _ = y⁻¹ * (y * (y * h * y⁻¹)) := by rw [hc]
-        _ = y * h * y⁻¹ := by group
-    have key : y⁻¹ * (y * h * y⁻¹) * y ∈ X := by
-      rw [e2]
-      exact hh
-    have e : y⁻¹ * (y * h * y⁻¹) * y = h := by group
-    rwa [e] at key
-
-theorem linodd_mem_sup_decomp {G : Type*} [Group G] {A K : Subgroup G}
-    (hK : K ≤ normalizer (A : Set G)) {g : G} (hg : g ∈ A ⊔ K) :
-    ∃ a ∈ A, ∃ k ∈ K, a * k = g := by
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left A K hK
-  have hg' : g ∈ ((A ⊔ K : Subgroup G) : Set G) := hg
-  rw [h] at hg'
-  exact Set.mem_mul.1 hg'
-
 theorem linodd_dec_of_le {G : Type*} [Group G] {L D X Y : Subgroup G}
     (hLeq : L = D ⊔ (X ⊔ Y)) (hK : X ⊔ Y ≤ normalizer (D : Set G))
     (hY : Y ≤ normalizer (X : Set G)) :
@@ -138,10 +74,6 @@ theorem linodd_eq_one_of_mem_inter {G : Type*} [Group G] {D X Y : Subgroup G}
   rw [hXYbot, Subgroup.mem_bot] at hx1
   rw [hd1, hx1, mul_one]
 
-theorem linodd_conj_mem {G : Type*} [Group G] {j : G} {S : Subgroup G}
-    (hj : j ∈ normalizer (S : Set G)) {s : G} (hs : s ∈ S) : j * s * j⁻¹ ∈ S :=
-  (mem_normalizer_iff.1 hj s).1 hs
-
 theorem linodd_conj_inv_mem {G : Type*} [Group G] {j : G} {S : Subgroup G}
     (hj : j ∈ normalizer (S : Set G)) {s : G} (hs : s ∈ S) : j⁻¹ * s * j ∈ S := by
   have h := (mem_normalizer_iff.1 (inv_mem hj) s).1 hs
@@ -166,24 +98,6 @@ theorem linodd_bot_or_le {G : Type*} [Group G] {X H : Subgroup G} (hXs : IsSimpl
       rw [h]
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.1 hmem
-
-theorem linodd_eq_one_of_central {G : Type*} [Group G] {X : Subgroup G} (hXs : IsSimpleGroup X)
-    (hXn : ∃ a b : X, a * b ≠ b * a) {x : G} (hx : x ∈ X)
-    (hc : ∀ x' ∈ X, x' * x = x * x') : x = 1 := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center X) with h | h
-  · have hmem : (⟨x, hx⟩ : X) ∈ Subgroup.center X := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      exact Subtype.ext (hc g.1 g.2)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact congrArg Subtype.val hmem
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hXn
-    apply hab
-    have ha : a ∈ Subgroup.center X := by
-      rw [h]
-      exact Subgroup.mem_top _
-    exact (Subgroup.mem_center_iff.1 ha b).symm
 
 theorem linodd_le_D_of_bot {G : Type*} [Group G] {L D X Y H : Subgroup G}
     (hXs : IsSimpleGroup X) (hXn : ∃ a b : X, a * b ≠ b * a)
@@ -268,9 +182,9 @@ theorem linodd_core {G : Type*} [Group G] {L D X Y : Subgroup G}
   have hDN : D ≤ normalizer ((D ⊔ X : Subgroup G) : Set G) := fun d hd =>
     linodd_mem_normalizer_D hDL hXL hLD hd
   have hXN : X ≤ normalizer ((D ⊔ X : Subgroup G) : Set G) := fun x hx =>
-    linodd_mem_normalizer_sup (hXD hx) (le_normalizer hx)
+    mem_normalizer_sup' (hXD hx) (le_normalizer hx)
   have hYN : Y ≤ normalizer ((D ⊔ X : Subgroup G) : Set G) := fun y hy =>
-    linodd_mem_normalizer_sup (hYD hy) (hYX hy)
+    mem_normalizer_sup' (hYD hy) (hYX hy)
   have hLN : L ≤ normalizer ((D ⊔ X : Subgroup G) : Set G) := by
     rw [hLeq]
     exact sup_le hDN (sup_le hXN hYN)
@@ -357,11 +271,11 @@ theorem normalizer_sup_of_odd {G : Type*} [Group G] [Finite G] {L D X Y : Subgro
     (hcomm y hy x hx).symm
   have h1 := linodd_core hDL hLD hXL hYL hLeq hDXY hcomm hXYbot hXs hXn hYs hYn hjL hjD
     (H := (D ⊔ X : Subgroup G).map (MulAut.conj j).toMonoidHom)
-    (fun x => linodd_mem_map_conj_iff)
+    (fun x => mem_map_conj_iff')
   have h2 := linodd_core hDL hLD hYL hXL (by rw [hLeq, sup_comm Y X])
     (by rw [sup_comm Y X]; exact hDXY) hcomm' (by rw [inf_comm]; exact hXYbot) hYs hYn hXs hXn
     hjL hjD (H := (D ⊔ Y : Subgroup G).map (MulAut.conj j).toMonoidHom)
-    (fun x => linodd_mem_map_conj_iff)
+    (fun x => mem_map_conj_iff')
   have hinj : Function.Injective (Subgroup.map (MulAut.conj j).toMonoidHom) :=
     Subgroup.map_injective (MulAut.conj j).injective
   have hsq : ((D ⊔ X : Subgroup G).map (MulAut.conj j).toMonoidHom).map
@@ -376,7 +290,7 @@ theorem normalizer_sup_of_odd {G : Type*} [Group G] [Finite G] {L D X Y : Subgro
       · rw [h1, h2]
   have hjj : j * j ∈ Subgroup.normalizer ((D ⊔ X : Subgroup G) : Set G) := by
     apply linodd_mem_normalizer_of_map_eq
-    rw [linodd_map_conj_mul j j, hsq]
+    rw [LieType.Chevalley.map_conj_mul j j, hsq]
   obtain ⟨m, hm⟩ := hjodd
   have hpow : j ^ (2 * (m + 1)) = j := by
     rw [show 2 * (m + 1) = orderOf j + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]

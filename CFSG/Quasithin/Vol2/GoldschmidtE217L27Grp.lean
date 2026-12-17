@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217L27Odd
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -54,19 +55,6 @@ theorem Setting.sylow3 (hS : Setting X K) {a a' : X} (ha : a ∈ K) (ha3 : a ^ 3
     (fun h => ha1 (congrArg Subtype.val h)) (Subtype.ext (by simpa using ha'3))
     (fun h => ha'1 (congrArg Subtype.val h))
   exact ⟨g, g.2, i, by simpa using congrArg Subtype.val hg⟩
-
-theorem pow_three_cases {z : X} (hz3 : z ^ 3 = 1) (i : ℕ) :
-    z ^ i = 1 ∨ z ^ i = z ∨ z ^ i = z⁻¹ := by
-  have h : z ^ i = z ^ (i % 3) := by
-    conv_lhs => rw [← Nat.mod_add_div i 3, pow_add, pow_mul, hz3, one_pow, mul_one]
-  rw [h]
-  have : i % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  interval_cases hi : i % 3
-  · left; simp
-  · right; left; simp
-  · right; right
-    have : z ^ 2 * z = 1 := by rw [← pow_succ]; exact hz3
-    exact eq_inv_of_mul_eq_one_left this
 
 theorem pow_eq_one_of_two_mul {z : X} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) {j : ℕ}
     (h : z ^ (2 * j) = 1) : z ^ j = 1 := by

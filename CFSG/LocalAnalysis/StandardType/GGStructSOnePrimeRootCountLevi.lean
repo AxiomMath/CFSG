@@ -78,17 +78,16 @@ public import CFSG.RankThree.PartOne.KE.E8NineData
 public import CFSG.RankThree.PartOne.KE.NativeCyclicMain
 public import CFSG.RankThree.PartOne.KF4.EvenDescent
 public import CFSG.RankThree.PartOne.S11d.OrthCaseH
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Open CFSG.LieType.ChevTwo CFSG.Timmesfeld.ClassicalOrders
-
-private theorem odd_sub_one_of_even {q : ℕ} (hq : Even q) (h2 : 2 ≤ q) : Odd (q - 1) := by
-  obtain ⟨r, rfl⟩ := hq
-  have hr : 1 ≤ r := by omega
-  exact ⟨r - 1, by omega⟩
 
 private theorem odd_add_one_of_even {q : ℕ} (hq : Even q) : Odd (q + 1) := by
   obtain ⟨r, rfl⟩ := hq
@@ -100,21 +99,6 @@ private theorem gcd_two_sub_one_of_even {q : ℕ} (hq : Even q) (h2 : 2 ≤ q) :
 
 private theorem gcd_two_add_one_of_even {q : ℕ} (hq : Even q) : Nat.gcd 2 (q + 1) = 1 :=
   Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.mpr (odd_add_one_of_even hq))
-
-theorem four_le_card_of_charP_two_of_ne_two (E : Type) [Field E] [Fintype E] [CharP E 2]
-    (h : Fintype.card E ≠ 2) : 4 ≤ Fintype.card E := by
-  obtain ⟨n, -, hn⟩ := FiniteField.card E 2
-  have h2 : 2 ≤ Fintype.card E := Fintype.one_lt_card
-  rw [hn] at h h2 ⊢
-  have hn2 : 2 ≤ (n : ℕ) := by
-    by_contra hlt
-    have hle : (n : ℕ) ≤ 1 := by omega
-    have hp2 : 2 ^ (n : ℕ) ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hle
-    simp only [pow_one] at hp2
-    have hge3 : 3 ≤ 2 ^ (n : ℕ) := by omega
-    omega
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) hn2
 
 private theorem ggSpLayerOrd_one {q : ℕ} (hq : Even q) (h2 : 2 ≤ q) :
     ggSpLayerOrd 1 q = ordA 1 q := by
@@ -163,8 +147,8 @@ theorem isChevTwoLayeredBy_specialLinear (n : Type) [Fintype n] [DecidableEq n]
       let e2n : n ≃ Fin 2 := Fintype.equivFinOfCardEq hcardn
       let ere2 : Matrix.SpecialLinearGroup n E ≃* Matrix.SpecialLinearGroup (Fin 2) E :=
         CFSG.RankThree.PartOne.KFCL.BlockSL.reindexSL e2n
-      obtain ⟨e2⟩ := CFSG.StandardType.RCSPSL.nonempty_sl2_equiv_perm
-        (F := E) (by rwa [Nat.card_eq_fintype_card])
+      obtain ⟨e2⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two
+        (K := E) (by rwa [Nat.card_eq_fintype_card])
       have : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
       have hsolv2 : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) :=
         Group.isSolvable_of_isSolvable_injective (f := e2.toMonoidHom) e2.injective
@@ -216,7 +200,7 @@ private theorem isChevTwoLayeredBy_comm_sp_four_two (E : Type) [Field E] [Fintyp
   have hk : Nat.card E = 2 := by rwa [Nat.card_eq_fintype_card]
   let eSp : StatedSp 2 E ≃* CFSG.ComponentClassification.PresentationLocal.sympFour :=
     (CFSG.Monster.Existence.Compat.statedProjEquivOfBot (StatedSp 2 E)
-      (CFSG.Monster.Existence.Compat.statedScalars_eq_bot hk)).symm.trans
+      (LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hk)).symm.trans
       (CFSG.RankThree.PartOne.KCSpComm.statedProjEquivSympFour hk)
   have hmap : (commutator (StatedSp 2 E)).map eSp.toMonoidHom =
       commutator CFSG.ComponentClassification.PresentationLocal.sympFour := by
@@ -344,7 +328,7 @@ theorem isChevTwoLayeredBy_statedSU (m q : ℕ) (K : Type) [Field K] [Fintype K]
     omega
   have hKq : Nat.card K = q ^ 2 := by rwa [Nat.card_eq_fintype_card]
   obtain ⟨hp, f, hf, hqf⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.prime_ringChar_and_eq_pow_of_card_sq
+    LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq
       K q hKq hq2
   have hring : ringChar K = 2 := ringChar.eq K 2
   have hqpow : q = 2 ^ f := by rw [hring] at hqf; exact hqf

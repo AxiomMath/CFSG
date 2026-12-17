@@ -88,3 +88,51 @@ open CFSG.KLie.CT CFSG.KC.Loop
 end CFSG.KC.GMS
 
 end
+
+namespace CFSG.KC.GMS.CzJ
+
+public theorem neGet_eq {α : Type} (d : α) (l : List α) (k : Nat) : neGet d l k = l.getD k d := by
+  induction l generalizing k with
+  | nil => rfl
+  | cons a l ih =>
+    cases k with
+    | zero => rfl
+    | succ k =>
+      change neGet d l k = _
+      rw [ih, List.getD_cons_succ]
+
+end CFSG.KC.GMS.CzJ
+
+namespace CFSG.KC.GMS.CzJ
+
+public theorem neStrictB_eq (y : Nat) (k : Nat → Bool) : neStrictB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.GMS.CzJ
+
+namespace CFSG.KC.GMS.CzJ
+open CFSG.KLie.CT
+open CFSG.KC.GMS
+
+public theorem neAllL_iff {α : Type} {p : α → Bool} {l : List α} :
+    neAllL p l = true ↔ ∀ x ∈ l, p x = true := by
+  induction l with
+  | nil => exact ⟨fun _ x hx => absurd hx List.not_mem_nil, fun _ => rfl⟩
+  | cons a l ih =>
+    change andB (p a) (neAllL p l) = true ↔ _
+    rw [SortTree.andB_true_iff, ih, List.forall_mem_cons]
+
+end CFSG.KC.GMS.CzJ
+
+namespace CFSG.KC.GMS.S17
+open CFSG.KC.Loop
+
+public theorem neLen_eq {α : Type} (l : List α) : neLen l = l.length := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    change strictN (neLen l) Nat.succ = _
+    rw [KS.Ord.strictN_eqO, ih]
+    rfl
+
+end CFSG.KC.GMS.S17

@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalStabilizer
 public import CFSG.RankThree.GF2n.Stroth80.CarterSec11CMIsometry
 public import CFSG.RankThree.GF2n.Stroth80.Sec1110TwoCentralizer
 public import CFSG.RankThree.GF2n.Stroth80.Sec11A2Line
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -73,7 +75,7 @@ private theorem card_le_two_mul_card_stabilizer {K V : Type} [Field K] [AddCommG
     omega
   · have hle : A0 ≤ A := fun t ht => ht.1
     have hlt : A0 < A := lt_of_le_of_ne hle hA0
-    obtain ⟨s₀, hs₀A, hs₀A0⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨s₀, hs₀A, hs₀A0⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hs₀not : ¬ ∀ w ∈ W, s₀ w ∈ W := fun h => hs₀A0 ⟨hs₀A, h⟩
     have hs₀swap : (∀ w ∈ W, s₀ w ∈ W') ∧ (∀ w ∈ W', s₀ w ∈ W) := by
       rcases hdich s₀ hs₀A with h | h
@@ -535,7 +537,7 @@ private theorem card_range_eq_card_bar_of_ker (hc : Ctx M Q Z B)
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe sec39_Q_le_LB).toEquiv
   have h1 := Subgroup.card_ker_mul_card_range f
   rw [hker, hcardker] at h1
-  have h2 := bar_card_mul_card_of_le (M := M) (S := LB M Q B) sec39_Q_le_LB hc.LB_le_M
+  have h2 := Tim37.card_bar_mul_card_of_le (M := M) (S := LB M Q B) sec39_Q_le_LB hc.LB_le_M
   have h3 : Nat.card Q * Nat.card f.range =
       Nat.card Q * Nat.card (bar M Q (LB M Q B)) := by
     calc Nat.card Q * Nat.card f.range = Nat.card (LB M Q B) := h1
@@ -873,7 +875,7 @@ private theorem card_D_le (hc : Ctx M Q Z B)
   · exact card_D_le_of_stabilizer hc hD φ hφπ hf D hDmem hA0mem hA0eq (hbV := hbV) (hbW := hbW) hbB
   · have hle : A0 ≤ f.range := fun t ht => (hA0mem t).mp ht |>.1
     have hlt : A0 < f.range := lt_of_le_of_ne hle hA0eq
-    obtain ⟨s₀, hs₀A, hs₀A0⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨s₀, hs₀A, hs₀A0⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hs₀not : ¬ ∀ w ∈ W, s₀ w ∈ W := fun h => hs₀A0 ((hA0mem s₀).mpr ⟨hs₀A, h⟩)
     have hs₀swap : (∀ w ∈ W, s₀ w ∈ W') ∧ (∀ w ∈ W', s₀ w ∈ W) := by
       rcases hdich s₀ hs₀A with h | h

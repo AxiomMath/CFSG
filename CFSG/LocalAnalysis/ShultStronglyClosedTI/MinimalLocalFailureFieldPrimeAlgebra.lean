@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeFrobenius
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeAlgebraCyclic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldAlgebra
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -166,7 +167,7 @@ theorem field_prime_parameter_bounds {p e : ℕ} (hp : p.Prime) (hpe : p ∣ e) 
     (hpq : p ∣ 2 ^ e - 1) : p ≠ 2 ∧ p ∣ 2 ^ (e / p) - 1 ∧ 4 ≤ 2 ^ (e / p) := by
   have hp2 : p ≠ 2 := by
     rintro rfl
-    exact (Nat.not_even_iff_odd.mpr (odd_two_pow_sub_one he)) (even_iff_two_dvd.mpr hpq)
+    exact (Nat.not_even_iff_odd.mpr (odd_two_pow_sub_one' he)) (even_iff_two_dvd.mpr hpq)
   obtain ⟨f, rfl⟩ := hpe
   rw [Nat.mul_div_cancel_left f hp.pos]
   have hf : 1 ≤ f := by

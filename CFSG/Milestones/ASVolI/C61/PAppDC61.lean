@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C61.PAppDD9
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -46,7 +47,7 @@ theorem c61_gen {T M H S L : Subgroup G} (C : GCfg T M H S L)
   have hbaum : ∀ x ∈ M₀, x ∉ S → baum S = pCoreOf 2 H ⊔ conjR (pCoreOf 2 H) x := by
     intro x hx hxS
     have m : GMate S T M₀ x := ⟨hSM, hMT, h2, hx, hxS⟩
-    refine C56.baum_eq_sup_conj (L := L) (normalizer_of_relIndex_two hSM h2 hx) ?_ ?_
+    refine C56.baum_eq_sup_conj (L := L) (le_normalizer_of_relIndex_two hSM h2 hx) ?_ ?_
     · rw [GMate.baumD_eq (m := m) C, ← C.hUdef, C.hQeq, sup_comm]
     · rw [GMate.baumD_eq (m := m) C, ← C.hUdef]
       exact GMate.B_eq (m := m) C

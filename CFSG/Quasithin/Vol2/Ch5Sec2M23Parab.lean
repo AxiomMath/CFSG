@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23L34
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

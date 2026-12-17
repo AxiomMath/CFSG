@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.SmithL6KT
 public import Certificates.Data.SmithL6Aut
 public import Certificates.Data.SmithL6Faith
 public import CFSG.Certificates.Kernel.SmithL6KSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -50,14 +55,6 @@ theorem chkTvImg_holds : chkTvImg = true := by
   rw [tvTab_get hj ha, tvTab_get hj (tvImg_lt hj ha)]
   exact ⟨tvImg_lt hj ha, tvImg_tvImg hj ha⟩
 
-theorem find?_congr {l : List Nat} {p q : Nat → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.find? p = l.find? q := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.find?_cons, List.find?_cons, h x List.mem_cons_self,
-      ih fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
 theorem Reach.roots {n m : Nat} {isRoot isRoot' : Nat → Bool} {edge : Nat → Nat → Nat → Bool}
     (h : Reach n m isRoot edge) (hr : ∀ v < n, isRoot v = true → isRoot' v = true) :
     Reach n m isRoot' edge :=
@@ -86,8 +83,8 @@ theorem stabCls_eq {a : Nat} (ha : a < 1953) : stabCls a = stabClsK C a := by
 theorem stabRep_eq {c : Nat} (hc : c < 7) : stabRep c = (repsK C).getD c 0 := by
   unfold stabRep stabReps repsK
   rw [getElem!_pos _ c (by simpa using hc), Array.getElem_map, Array.getElem_range,
-    getD_of_lt (by simpa using hc), List.getElem_map, List.getElem_range]
-  rw [find?_congr (q := fun a => stabClsK C a == c)
+    KC.U6Three.getD_lt (by simpa using hc), List.getElem_map, List.getElem_range]
+  rw [find?_congr' (q := fun a => stabClsK C a == c)
     fun a ha => by rw [stabCls_eq hC (List.mem_range.mp ha)]]
 
 include hI
@@ -111,8 +108,8 @@ theorem stabReach {roots : List Nat} {recs : List (Nat × Nat × Nat)}
     have hl : roots.length = 7 := by rw [← hreps, repsK, List.length_map, List.length_range]
     have hc7 : c < 7 := hl ▸ hc
     have e := List.all_eq_true.mp hcls c (List.mem_range.mpr hc7)
-    rw [beq_iff_eq, getD_of_lt hc] at e
-    rw [beq_iff_eq, stabCls_eq hC hv, e, stabRep_eq hC hc7, hreps, getD_of_lt hc]
+    rw [beq_iff_eq, KC.U6Three.getD_lt hc] at e
+    rw [beq_iff_eq, stabCls_eq hC hv, e, stabRep_eq hC hc7, hreps, KC.U6Three.getD_lt hc]
   · unfold stabEdgeK at he
     rwa [tvImgP_eq hC hI hg (by omega), tvImgP_eq hC hI hg hu, ← stabCls_eq hC hu,
       ← stabCls_eq hC hv] at he
@@ -195,12 +192,6 @@ theorem decCols_nil_aux (D : List (Nat × Nat × Nat)) (acc : Nat) :
 
 theorem decCols_nil (D : List (Nat × Nat × Nat)) : decCols D [] = 0 := decCols_nil_aux D 0
 
-theorem getD_map_list {α β : Type} (f : α → β) (d : α) :
-    ∀ (L : List α) (k : Nat), (L.map f).getD k (f d) = f (L.getD k d)
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, k + 1 => getD_map_list f d L k
-
 theorem chkTvArrInj_of {L : List (List Nat)} {D : List (Nat × Nat × Nat)} {cs : List Nat}
     (hL : ∀ k < 1953, (tvCols k).toList = L.getD k [])
     (hcs : ∀ k < 1953, codeOf (tvPair k) = cs.getD k 0) (hdec : L.map (decCols D) = cs) :
@@ -212,8 +203,8 @@ theorem chkTvArrInj_of {L : List (List Nat)} {D : List (Nat × Nat × Nat)} {cs 
   simp only [List.all_eq_true, List.mem_range, bne_iff_ne, ne_eq]
   intro b hb a hab he
   unfold tvArr at he
-  rw [ofFn_get! (fun k : Fin 1953 => tvCols k.val) (by omega),
-    ofFn_get! (fun k : Fin 1953 => tvCols k.val) hb] at he
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun k : Fin 1953 => tvCols k.val) (by omega),
+    GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun k : Fin 1953 => tvCols k.val) hb] at he
   have e := congrArg Array.toList he
   rw [hL a (by omega), hL b hb] at e
   have := codeOf_tvPair_inj (j := a) (k := b) (by omega) hb (by rw [hc a (by omega), hc b hb, e])

@@ -44,7 +44,7 @@ theorem prop59_aux (hII : II4_4_4_center) (hF : FStar_C) (h95 : III2_9_5_r2)
   have haK₂O : a ∈ K₂ ⊔ Oz z := by
     have h1 : a = a * k⁻¹ * k := by group
     rw [h1]
-    exact mul_mem (hOle hfs) (mem_sup_left hk)
+    exact mul_mem (hOle hfs) (Subgroup.mem_sup_left hk)
   have hSyl := Pof_card hM (K := K₂) (Or.inr rfl)
   have hinf := inf_sup_le_of_odd hM.S_pgroup hSyl card_Oz_odd (le_normalizer_Oz hK₂C)
   have haK₂ : a ∈ K₂ := hinf ⟨haS, haK₂O⟩

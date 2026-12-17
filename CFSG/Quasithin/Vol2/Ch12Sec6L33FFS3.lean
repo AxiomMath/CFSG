@@ -25,12 +25,6 @@ theorem not_isStrongFFModule_of_subsingleton {V : Type} [CommGroup V] (hV : Subs
   rw [Subgroup.mem_bot]
   exact Subsingleton.elim φ 1
 
-omit [Finite G] in
-theorem comm_flip_mem {P : Subgroup G} {b q : G} (h : b * q * b⁻¹ * q⁻¹ ∈ P) :
-    q * b * q⁻¹ * b⁻¹ ∈ P := by
-  have := P.inv_mem h
-  simpa [mul_assoc] using this
-
 variable {A B H : Subgroup G}
 
 omit [Finite G] in

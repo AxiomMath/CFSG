@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.E3Prop
 public import CFSG.Quasithin.Vol2.Ch11SecABasic
 public import CFSG.Quasithin.Vol2.Ch11StatementsE
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,23 +16,7 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 
 variable {G : Type} [Group G]
 
-theorem oTwoUpper_oTwoUpper (H : Subgroup G) : oTwoUpper (oTwoUpper H) = oTwoUpper H := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx.1 hx.2) hx.2
-
 variable [Finite G]
-
-theorem oTwoUpper_sup_eq {T H : Subgroup G} (hT : QuasithinUnique.IsSylowTwoOf T H) :
-    oTwoUpper H ⊔ T = H :=
-  le_antisymm (sup_le (oTwoUpper_le H) hT.1)
-    (F7.isSylowTwoOf_le_sup_of_two_power hT (le_normalizer_oTwoUpper H)
-      fun _ hx => exists_pow_mem_oTwoUpper H hx)
-
-omit [Finite G] in
-theorem pCore_eq_subgroupOf (K : Subgroup G) :
-    CFSG.pCore 2 ↥K = (pCoreOf 2 K).subgroupOf K := by
-  rw [pCoreOf, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective K.subtype_injective]
 
 variable {T L I : Subgroup G} {n : ℕ}
 
@@ -64,10 +49,10 @@ theorem commutator_eq_bot_of_le_centralizer (hyp : Hyp11 G T L I n) {V₁ H : Su
     ⁅quasithinOmegaOneCenter T, H⁆ = ⊥ := by
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.le_centralizer_iff]
   have hT := SecA.isSylowTwoOf_of_isHStar hyp h31.hstar
-  refine (oTwoUpper_sup_eq hT).ge.trans
+  refine (C1Pack12.oTwoUpper_sup_eq_of_sylow hT).ge.trans
     (sup_le (hK.trans (Subgroup.centralizer_le (le_conjClosure _ H))) ?_)
   exact Subgroup.le_centralizer_iff.mp
-    ((E3.omegaOneCenter_le_inf_centralizer T).trans inf_le_right)
+    ((B2F.omegaOneCenter_le_inf_centralizer T).trans inf_le_right)
 
 theorem le_centralizer_of_sup {H W : Subgroup G}
     (hKW : oTwoUpper H ≤ Subgroup.normalizer (W : Set G))
@@ -78,19 +63,19 @@ theorem le_centralizer_of_sup {H W : Subgroup G}
   set K := oTwoUpper H
   set C' := K ⊓ Subgroup.centralizer (W : Set G)
   suffices hKC : K ≤ C' from hKC.trans inf_le_right
-  refine (oTwoUpper_oTwoUpper H).ge.trans (oTwoUpper_le_of_pow_mem fun x hx => ?_)
+  refine (S15221.oTwoUpper_idem_eq H).ge.trans (oTwoUpper_le_of_pow_mem fun x hx => ?_)
   obtain ⟨c, hc, p, hp, rfl⟩ := h x hx
   obtain ⟨j, hj⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) ⟨p, hp⟩
   have hj' : p ^ 2 ^ j = 1 := congrArg Subtype.val hj
   have hpK : p ∈ K := CFSG.LieType.BorelTits.pCoreOf_le 2 K hp
   have hpN : p ∈ Subgroup.normalizer (C' : Set G) := by
     have h1 := Subgroup.le_normalizer hpK
-    have h2 := A1a.le_normalizer_centralizer hKW hpK
+    have h2 := le_normalizer_centralizer_of hKW hpK
     rw [Subgroup.mem_normalizer_iff] at h1 h2 ⊢
     intro y
     simp only [C', Subgroup.mem_inf]
     rw [h1 y, h2 y]
-  obtain ⟨c', hc', hpow⟩ := A4.exists_pow_mul_eq hc hpN (2 ^ j)
+  obtain ⟨c', hc', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hc hpN (2 ^ j)
   exact ⟨j, by rw [hpow, hj', mul_one]; exact hc'⟩
 
 theorem inf_centralizer_VZ_eq (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6) {V₁ H : Subgroup G}
@@ -120,7 +105,7 @@ theorem inf_centralizer_VZ_eq (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6) {V₁ H 
       QuotientGroup.ker_mk'] at hbot
     intro x hx
     have := hbot ((hmemC ⟨x, hx.1⟩).mpr hx.2)
-    rw [show P = (pCoreOf 2 K).subgroupOf K from pCore_eq_subgroupOf K,
+    rw [show P = (pCoreOf 2 K).subgroupOf K from HSRuLoc.Lift.pCore_eq_subgroupOf_pCoreOf K,
       Subgroup.mem_subgroupOf] at this
     exact this
   · exfalso
@@ -133,7 +118,7 @@ theorem inf_centralizer_VZ_eq (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6) {V₁ H 
     have hcx : QuotientGroup.mk' P c = QuotientGroup.mk' P ⟨x, hx⟩ := e.injective hcy
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hcx
     refine ⟨c, ⟨c.2, (hmemC c).mp hc⟩, ((c⁻¹ * ⟨x, hx⟩ : ↥K) : G), ?_, ?_⟩
-    · rw [show P = (pCoreOf 2 K).subgroupOf K from pCore_eq_subgroupOf K,
+    · rw [show P = (pCoreOf 2 K).subgroupOf K from HSRuLoc.Lift.pCore_eq_subgroupOf_pCoreOf K,
         Subgroup.mem_subgroupOf] at hcx
       exact hcx
     · simp
@@ -143,7 +128,7 @@ theorem ker_autOnHom_VZ (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6) {V₁ H : Subg
     (hnot : ¬ Concl11_3_2 T L I n V₁ H)
     (hKV : oTwoUpper H ≤ Subgroup.normalizer (VZ T H : Set G)) :
     (autOnHom (oTwoUpper H) (VZ T H) hKV).ker = CFSG.pCore 2 ↥(oTwoUpper H) := by
-  rw [ker_autOnHom, pCore_eq_subgroupOf, ← inf_centralizer_VZ_eq h1135 h1136 hyp hV₁ h31 hnot]
+  rw [ker_autOnHom, HSRuLoc.Lift.pCore_eq_subgroupOf_pCoreOf, ← inf_centralizer_VZ_eq h1135 h1136 hyp hV₁ h31 hnot]
   ext x
   simp [Subgroup.mem_subgroupOf]
 

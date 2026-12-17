@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOOrth2
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCore
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSL3X
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -21,18 +22,6 @@ open scoped MatrixGroups
 namespace P58b3L
 
 variable {K : Type} [Field K]
-
-theorem not_isSquare_neg_one_of_card_three [Finite K] (hK3 : Nat.card K = 3) :
-    ¬ IsSquare (-1 : K) := by
-  rintro ⟨s, hs⟩
-  have h2 := Foote5.OddLieCore.two_ne_zero_of_card hK3
-  rcases Foote5.OddLieCore.eq_zero_or_one_or_neg_one hK3 s with h | h | h
-  · rw [h, mul_zero] at hs
-    exact one_ne_zero (neg_eq_zero.mp hs)
-  · rw [h, mul_one] at hs
-    exact h2 (by linear_combination -hs)
-  · rw [h, neg_one_mul, neg_neg] at hs
-    exact h2 (by linear_combination -hs)
 
 theorem pow_four_eq_one_of_commute_unitarySU {E : Type} [Field E] (h : UnitaryFieldData 3 1 E)
     {n : ℕ} (hn : 2 ≤ n) {Y : GL (Fin n) E} (hY : Y ∈ uGrp h.bar (1 : Matrix (Fin n) (Fin n) E))
@@ -242,7 +231,7 @@ theorem eq_one_of_odd_of_pc [Finite K] (hK3 : Nat.card K = 3) {n : ℕ} (hn : 3 
       (⁅Z, Z⁆).subgroupOf (matrixDerived (oQ R)) := by
     apply Subgroup.map_injective (matrixDerived (oQ R)).subtype_injective
     rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hZΩ,
-      Burgoyne.PSL.commutator_eq_self_of_isQuasisimple hq]
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq]
   have hψ : ∀ g, MulAut.conj (projH (matrixDerived (oQ R)) B) (projH _ g) =
       projH _ ((MulAut.conj B).toMonoidHom g) := fun g => by
     simp only [MulAut.conj_apply, MulEquiv.coe_toMonoidHom, map_mul, map_inv]

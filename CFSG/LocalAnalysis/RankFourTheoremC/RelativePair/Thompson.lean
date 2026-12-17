@@ -63,7 +63,7 @@ theorem ObstructionSetting.normalizerExponent (hS : ObstructionSetting G) (hD1 :
     obtain ⟨k, hk⟩ := P.isPGroup ⟨n, hnP⟩
     exact ⟨k, congrArg Subtype.val hk⟩
   have hnz : n * z = z * n := mem_centralizer_iff.mp hzc n hnP
-  obtain ⟨g₁, hg₁N, hg₁M⟩ := IsConcreteLE.not_le_iff_exists.mp hd.ext.obstruction.2.2.2
+  obtain ⟨g₁, hg₁N, hg₁M⟩ := not_le_iff_exists_mem_notMem.mp hd.ext.obstruction.2.2.2
   have hg₁z : g₁ * z * g₁⁻¹ ∉ zpowers z := by
     intro hmem
     apply hg₁M

@@ -1,15 +1,13 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.CtDec
 
 open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-
-theorem q8_invol_eq : ∀ q : QuaternionGroup 2, q * q = 1 → q ≠ 1 → q = QuaternionGroup.a 2 := by
-  decide +kernel
 
 theorem q8_card_sq : Fintype.card {q : QuaternionGroup 2 // q * q = QuaternionGroup.a 2} = 6 := by
   decide +kernel

@@ -58,7 +58,7 @@ theorem cover_of_JOK (hstep : ∀ k < 5, StepOK s0Tabs k) {L₀ : List Tab} (h :
     · exact ((hp x hx0).2.2 z (hsub z hz)).1
 
 theorem jTabs_eq_of_JOK {L₀ : List Tab} (hs : L₀.Pairwise tabR) (h : JOK L₀) : jTabs = L₀ := by
-  have hc : CheckProp := of_decide_eq_true Certificates.certificate25930
+  have hc : CheckProp := of_decide_eq_true CertificateChecks.Batch25930.check_0
   obtain ⟨L, hL, hsub⟩ := cover_of_JOK hc.1 h 4 (by norm_num)
   obtain ⟨a, ha⟩ := List.length_eq_one_iff.1 hc.2.1
   have hLa : L = a := by

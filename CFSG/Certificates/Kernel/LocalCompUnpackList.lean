@@ -37,3 +37,16 @@ theorem toArray_eq_of_bindListFromK {l : List Nat} {w P : Nat} (h : bindListFrom
 end CFSG.KS.Raw
 
 end
+
+namespace CertificateChecks.KernelLC.BindL
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem bindA_eq {A : Array Nat} {n w P : Nat}
+    (h : (Nat.beq A.size n && bindListFromK A.toList w P 0) = true) : A = unpack n w P := by
+  rw [Bool.and_eq_true] at h
+  have e := toArray_eq_of_bindListFromK h.2
+  rw [Array.toArray_toList, Array.length_toList, Nat.eq_of_beq_eq_true h.1] at e
+  exact e
+
+end CertificateChecks.KernelLC.BindL

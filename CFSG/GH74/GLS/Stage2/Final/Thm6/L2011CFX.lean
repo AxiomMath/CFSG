@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.GH74.GLS.IVK.Proofs2.Stmt413
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,25 +15,6 @@ section Inn
 
 variable {K : Type} [Group K]
 
-theorem conj_normal' (f : MulAut K) (g : K) : f * MulAut.conj g * f⁻¹ = MulAut.conj (f g) := by
-  ext h
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
-theorem conj_injective_of_center (hZ : ∀ k : K, (∀ g : K, g * k = k * g) → k = 1) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro a b hab
-  have h : ∀ g : K, a * g * a⁻¹ = b * g * b⁻¹ := fun g => by
-    have := congrArg (fun f : MulAut K => f g) hab
-    simpa [MulAut.conj_apply] using this
-  have hc : b⁻¹ * a = 1 := by
-    apply hZ
-    intro g
-    have h1 := h g
-    calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [h1]
-      _ = (b⁻¹ * a) * g := by group
-  exact (inv_mul_eq_one.1 hc).symm
-
 variable (X : Subgroup (MulAut K)) (hX : ∀ k : K, MulAut.conj k ∈ X)
 
 @[expose] def innIn : K →* ↥X := (MulAut.conj : K →* MulAut K).codRestrict X hX
@@ -42,7 +24,7 @@ variable (X : Subgroup (MulAut K)) (hX : ∀ k : K, MulAut.conj k ∈ X)
 theorem innIn_injective (hZ : ∀ k : K, (∀ g : K, g * k = k * g) → k = 1) :
     Function.Injective (innIn X hX) := by
   intro a b hab
-  exact conj_injective_of_center hZ (congrArg Subtype.val hab)
+  exact conj_injective_of_center_trivial hZ (congrArg Subtype.val hab)
 
 @[expose] def innRange : Subgroup ↥X := (innIn X hX).range
 
@@ -54,7 +36,7 @@ theorem innRange_normal : (innRange X hX).Normal := by
   refine ⟨(g : MulAut K) k, ?_⟩
   apply Subtype.ext
   simp only [coe_innIn, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact (conj_normal' (g : MulAut K) k).symm
+  exact (mul_conj_mul_inv (g : MulAut K) k).symm
 
 theorem centralizer_innRange_eq_bot (hZ : ∀ k : K, (∀ g : K, g * k = k * g) → k = 1) :
     centralizer ((innRange X hX : Subgroup ↥X) : Set ↥X) = ⊥ := by
@@ -66,8 +48,8 @@ theorem centralizer_innRange_eq_bot (hZ : ∀ k : K, (∀ g : K, g * k = k * g) 
   have hc := Subgroup.mem_centralizer_iff.1 hγ (innIn X hX k) (innIn_mem_innRange X hX k)
   have h1 : MulAut.conj k * (γ : MulAut K) = (γ : MulAut K) * MulAut.conj k := congrArg Subtype.val hc
   have h2 : MulAut.conj ((γ : MulAut K) k) = MulAut.conj k := by
-    rw [← conj_normal', ← h1]; group
-  have := conj_injective_of_center hZ h2
+    rw [← mul_conj_mul_inv, ← h1]; group
+  have := conj_injective_of_center_trivial hZ h2
   simpa using this
 
 theorem mem_centralizer_innIn (hZ : ∀ k : K, (∀ g : K, g * k = k * g) → k = 1) (x : K) (γ : ↥X) :
@@ -77,12 +59,12 @@ theorem mem_centralizer_innIn (hZ : ∀ k : K, (∀ g : K, g * k = k * g) → k 
   · intro h
     have h1 : (γ : MulAut K) * MulAut.conj x = MulAut.conj x * (γ : MulAut K) := congrArg Subtype.val h
     have h2 : MulAut.conj ((γ : MulAut K) x) = MulAut.conj x := by
-      rw [← conj_normal', h1]; group
-    exact conj_injective_of_center hZ h2
+      rw [← mul_conj_mul_inv, h1]; group
+    exact conj_injective_of_center_trivial hZ h2
   · intro h
     apply Subtype.ext
     have h2 : (γ : MulAut K) * MulAut.conj x * (γ : MulAut K)⁻¹ = MulAut.conj x := by
-      rw [conj_normal', h]
+      rw [mul_conj_mul_inv, h]
     simp only [coe_innIn, Subgroup.coe_mul]
     calc (γ : MulAut K) * MulAut.conj x = ((γ : MulAut K) * MulAut.conj x * (γ : MulAut K)⁻¹) * (γ : MulAut K) := by
           group
@@ -123,7 +105,7 @@ end Inn
 theorem isG2Sp4L4U4_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {q : ℕ}
     (h : IsG2Sp4L4U4_fixed A q) : IsG2Sp4L4U4_fixed B q := by
   rcases h with ⟨p, f, hp, hq, hm⟩ | ⟨F, iF, fF, hF, ⟨f⟩⟩ | ⟨h8, hl⟩ | ⟨h8, hl⟩
-  · exact Or.inl ⟨p, f, hp, hq, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
+  · exact Or.inl ⟨p, f, hp, hq, Blueprint.LieModel.of_mulEquiv e hm⟩
   · exact Or.inr (Or.inl ⟨F, iF, fF, hF, ⟨e.symm.trans f⟩⟩)
   · refine Or.inr (Or.inr (Or.inl ⟨h8, ?_⟩))
     rcases hl with ⟨h1, F, i1, i2, hF, ⟨f⟩⟩ | ⟨h1, F, i1, i2, hF, ⟨f⟩⟩
@@ -133,12 +115,6 @@ theorem isG2Sp4L4U4_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {q 
     rcases hl with ⟨h1, F, i1, i2, hF, ⟨f⟩⟩ | ⟨h1, F, i1, i2, hF, ⟨f⟩⟩
     · exact Or.inl ⟨h1, F, i1, i2, hF, ⟨e.symm.trans f⟩⟩
     · exact Or.inr ⟨h1, F, i1, i2, hF, ⟨e.symm.trans f⟩⟩
-
-theorem isLnEps_of_equiv' {n : ℕ} {A B : Type} [Group A] [Group B] {ε : ℤ} {q : ℕ} (e : A ≃* B)
-    (h : IsLnEps n A ε q) : IsLnEps n B ε q := by
-  rcases h with ⟨h1, F, i1, i2, hF, ⟨f⟩⟩ | ⟨h1, F, i1, i2, hF, ⟨f⟩⟩
-  · exact Or.inl ⟨h1, F, i1, i2, hF, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨h1, F, i1, i2, hF, ⟨e.symm.trans f⟩⟩
 
 section Sylow
 

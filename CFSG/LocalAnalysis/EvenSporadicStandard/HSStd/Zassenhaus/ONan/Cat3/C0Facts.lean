@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.Cat3Defs
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Graded.External
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -189,13 +191,10 @@ private lemma lcm_three_mem {m a : ℕ}
   have ha' : a = 1 ∨ a = 3 := (Nat.dvd_prime Nat.prime_three).mp ha
   rcases ha' with rfl | rfl <;> fin_cases hm <;> decide
 
-private lemma natCard_multiplicative_zmod_three : Nat.card (Multiplicative (ZMod 3)) = 3 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 private lemma orderOf_multiplicative_zmod_three_dvd (a : Multiplicative (ZMod 3)) :
     orderOf a ∣ 3 := by
   have h : orderOf a ∣ Nat.card (Multiplicative (ZMod 3)) := orderOf_dvd_natCard a
-  rwa [natCard_multiplicative_zmod_three] at h
+  rwa [wreath_card_zmod_three] at h
 
 private theorem prod_three_perm_abelian_card_le_18
     {B : Subgroup (Multiplicative (ZMod 3) × Equiv.Perm (Fin 5))}
@@ -220,7 +219,7 @@ private theorem prod_three_perm_abelian_card_le_18
       rw [h1, h2]
     calc Nat.card φ.ker ≤ Nat.card (Multiplicative (ZMod 3)) :=
           Nat.card_le_card_of_injective _ hinj
-      _ = 3 := natCard_multiplicative_zmod_three
+      _ = 3 := wreath_card_zmod_three
   have hrange : Nat.card φ.range ≤ 6 := by
     apply perm_five_abelian_card_le_six
     intro a ha b hb
@@ -232,12 +231,6 @@ private theorem prod_three_perm_abelian_card_le_18
     rw [← map_mul, ← map_mul, hab]
   rw [← card_ker_mul_card_range φ]
   exact (Nat.mul_le_mul hker hrange).trans (by norm_num)
-
-private lemma orderOf_finRotate_five : orderOf (finRotate 5) = 5 := by
-  have hcyc : Equiv.Perm.IsCycle (finRotate 5) :=
-    isCycle_finRotate_of_le (n := 5) (by norm_num)
-  rw [hcyc.orderOf, support_finRotate_of_le (n := 5) (by norm_num)]
-  simp
 
 private lemma threeA5OrS5_elim {C : Type*} [Group C] {P : Prop} (h : ThreeA5OrS5 C)
     (hA : (C ≃* Multiplicative (ZMod 3) × ↥(alternatingGroup (Fin 5))) → P)
@@ -251,11 +244,11 @@ variable {C : Type*} [Group C]
 theorem card (h : ThreeA5OrS5 C) : Nat.card C = 180 ∨ Nat.card C = 360 := by
   refine threeA5OrS5_elim h (fun e => ?_) (fun e => ?_)
   · left
-    rw [Nat.card_congr e.toEquiv, Nat.card_prod, natCard_multiplicative_zmod_three,
+    rw [Nat.card_congr e.toEquiv, Nat.card_prod, wreath_card_zmod_three,
       nat_card_alternatingGroup]
     norm_num [Nat.card_eq_fintype_card]
   · right
-    rw [Nat.card_congr e.toEquiv, Nat.card_prod, natCard_multiplicative_zmod_three, Nat.card_perm]
+    rw [Nat.card_congr e.toEquiv, Nat.card_prod, wreath_card_zmod_three, Nat.card_perm]
     norm_num [Nat.card_eq_fintype_card]
 
 theorem orderOf_mem (h : ThreeA5OrS5 C) (g : C) :

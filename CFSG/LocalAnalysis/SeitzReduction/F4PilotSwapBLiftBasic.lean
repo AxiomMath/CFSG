@@ -7,6 +7,11 @@ public import CFSG.Quasithin.Background.A3ComponentsBasic
 import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
 import CFSG.LocalAnalysis.ComponentInitial.AlternatingOuterBound
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27ComponentLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -19,21 +24,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 section General
 
 variable {Y : Type*} [Group Y]
-
-theorem map_conj_map_conj_eq_map_conj_mul (H : Subgroup Y) (g s : Y) :
-    (H.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      H.map (MulAut.conj (g * s)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
-
-theorem isPGroup_two_zpowers_of_mul_self {s : Y} (hs : s * s = 1) : IsPGroup 2 (zpowers s) := by
-  have h2 : orderOf s ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, sq]; exact hs)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
 
 theorem centralizer_inf_centralizer_le_centralizer_sup {A B : Subgroup Y} :
     centralizer (A : Set Y) ⊓ centralizer (B : Set Y) ≤
@@ -54,10 +44,10 @@ theorem sup_centralizer_inf_sup_centralizer_le {A B : Subgroup Y}
     (A ⊔ centralizer (A : Set Y)) ⊓ (B ⊔ centralizer (B : Set Y)) ≤ A ⊔ B := by
   rintro x ⟨hx1, hx2⟩
   obtain ⟨a, ha, c, hc, rfl⟩ :=
-    CFSG.ComponentClassification.M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha c hc => mem_centralizer_iff.1 hc a ha) hx1
   obtain ⟨b, hb, c', hc', hbc⟩ :=
-    CFSG.ComponentClassification.M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun b hb c hc => mem_centralizer_iff.1 hc b hb) hx2
   have hBA : A ≤ centralizer (B : Set Y) := le_centralizer_iff.1 hAB
   have hz1 : c * b⁻¹ ∈ centralizer (A : Set Y) := mul_mem hc (inv_mem (hAB hb))
@@ -75,18 +65,6 @@ theorem sup_centralizer_inf_sup_centralizer_le {A B : Subgroup Y}
 
 variable [Finite Y]
 
-theorem eq_of_mem_of_card_le_two {U : Subgroup Y} (hU : Nat.card U ≤ 2) {a b : Y} (ha : a ∈ U)
-    (hb : b ∈ U) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  have hcard : Nat.card U = 2 := by
-    have h1 : 1 < Nat.card U := by
-      rw [Finite.one_lt_card_iff_nontrivial]
-      exact ⟨⟨⟨a, ha⟩, 1, fun h => ha1 (congrArg Subtype.val h)⟩⟩
-    omega
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : U)).1 hcard
-  have e1 : (⟨a, ha⟩ : U) = y := huniq _ (fun h => ha1 (congrArg Subtype.val h))
-  have e2 : (⟨b, hb⟩ : U) = y := huniq _ (fun h => hb1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (e1.trans e2.symm)
-
 theorem false_of_isComponent_le {C K' : Subgroup Y}
     (hsyl : ∀ U : Subgroup Y, IsPGroup 2 U → U ≤ C → Nat.card U ≤ 2)
     (hK' : IsComponent K') (hle : K' ≤ C) : False := by
@@ -102,11 +80,6 @@ theorem false_of_isComponent_le {C K' : Subgroup Y}
     ((map_subtype_le U).trans hle)
   rw [card_map_of_injective K'.subtype_injective, hU] at h
   norm_num at h
-
-omit [Finite Y] in
-theorem isComponent_map_conj {Kc : Subgroup Y} (hKc : IsComponent Kc) (g : Y) :
-    IsComponent (Kc.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hKc
 
 end General
 
@@ -138,8 +111,8 @@ variable [Finite Y]
 theorem SwapComponentData.conj_eq_or_eq (h : SwapComponentData s Kc D) (g : Y) :
     Kc.map (MulAut.conj g).toMonoidHom = Kc ∨
       Kc.map (MulAut.conj g).toMonoidHom = Kc.map (MulAut.conj s).toMonoidHom := by
-  have hg := isComponent_map_conj h.isComponent g
-  have hs := isComponent_map_conj h.isComponent s
+  have hg := CGT.PushingUpLit.CGT6.isComponent_map_conj h.isComponent g
+  have hs := CGT.PushingUpLit.CGT6.isComponent_map_conj h.isComponent s
   rcases CFSG.LocalCores.distinct_components_commute hg h.isComponent with h1 | h1
   · exact Or.inl h1
   rcases CFSG.LocalCores.distinct_components_commute hg hs with h2 | h2
@@ -156,24 +129,24 @@ theorem SwapComponentData.map_conj_conj_of_eq (h : SwapComponentData s Kc D) {g 
     (hg : Kc.map (MulAut.conj g).toMonoidHom = Kc) :
     (Kc.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom =
       Kc.map (MulAut.conj s).toMonoidHom := by
-  rw [map_conj_map_conj_eq_map_conj_mul]
+  rw [szz_map_conj_mul]
   rcases h.conj_eq_or_eq (g * s) with h1 | h1
   · exfalso
     apply h.ne
     apply map_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-    rw [map_conj_map_conj_eq_map_conj_mul, h1, hg]
+    rw [szz_map_conj_mul, h1, hg]
   · exact h1
 
 theorem SwapComponentData.map_conj_conj_of_eq_conj (h : SwapComponentData s Kc D) {g : Y}
     (hg : Kc.map (MulAut.conj g).toMonoidHom = Kc.map (MulAut.conj s).toMonoidHom) :
     (Kc.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom = Kc := by
-  rw [map_conj_map_conj_eq_map_conj_mul]
+  rw [szz_map_conj_mul]
   rcases h.conj_eq_or_eq (g * s) with h1 | h1
   · exact h1
   · exfalso
     apply h.ne
     apply map_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-    rw [map_conj_map_conj_eq_map_conj_mul, h1, hg]
+    rw [szz_map_conj_mul, h1, hg]
 
 theorem SwapComponentData.map_conj_sup (h : SwapComponentData s Kc D) (g : Y) :
     (Kc ⊔ Kc.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom =
@@ -226,8 +199,8 @@ theorem SwapComponentData.centralizer_sup_eq_bot (h : SwapComponentData s Kc D)
       (isPGroup_two_zpowers_of_mul_self hmm) hsm
   have hUC : zpowers s ⊔ zpowers m ≤ centralizer (D : Set Y) :=
     sup_le (zpowers_le.2 h.mem_centralizer) (zpowers_le.2 (hCD hm))
-  have hsm' := eq_of_mem_of_card_le_two (h.sylow _ hUp hUC) (mem_sup_left (mem_zpowers s))
-    (mem_sup_right (mem_zpowers m)) hs1 hm1
+  have hsm' := eq_of_mem_of_card_le_two (h.sylow _ hUp hUC) (Subgroup.mem_sup_left (mem_zpowers s))
+    (Subgroup.mem_sup_right (mem_zpowers m)) hs1 hm1
   exact hsK (hsm' ▸ centralizer_le (le_sup_left : Kc ≤ E) hm)
 
 theorem SwapComponentData.centralizer_inf_centralizer_eq_bot (h : SwapComponentData s Kc D)
@@ -273,7 +246,7 @@ theorem SwapComponentData.exists_sign (h : SwapComponentData s Kc D) :
     intro g k
     have hgk : Kc.map (MulAut.conj (g * k)).toMonoidHom =
         (Kc.map (MulAut.conj k).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-      (map_conj_map_conj_eq_map_conj_mul Kc g k).symm
+      (szz_map_conj_mul Kc g k).symm
     rcases h.conj_eq_or_eq k with hk | hk
     · rw [(hχ0 k).2 hk, add_zero, hχdef (g * k), hχdef g, hgk, hk]
     · have hk' : Kc.map (MulAut.conj k).toMonoidHom ≠ Kc := hk ▸ h.ne

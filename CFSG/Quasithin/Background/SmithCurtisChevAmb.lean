@@ -30,28 +30,15 @@ theorem mem_rootSubgroup_neg_single
   rw [mem_rootSubgroup]
   simp only [pinnedX_neg_single]
 
-theorem height_neg_single (i : Fin τ.rank) : height (-Pi.single i 1 : Fin τ.rank → ℤ) = -1 := by
-  rw [height_neg, height_single]
-
-theorem rootSubgroup_le_posUnipotent'
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
-    (hpos : 0 < height α) : rootSubgroup τ K α ≤ posUnipotent τ K :=
-  le_iSup₂_of_le α ⟨hα, hpos⟩ le_rfl
-
 theorem rootSubgroup_le_negUnipotent'
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (hneg : height α < 0) : rootSubgroup τ K α ≤ negUnipotent τ K :=
   le_iSup₂_of_le α ⟨hα, hneg⟩ le_rfl
 
-theorem rootSubgroup_single_le
-    (i : Fin τ.rank) :
-    rootSubgroup τ K (Pi.single i 1) ≤ posUnipotent τ K :=
-  rootSubgroup_le_posUnipotent' (isRoot_single τ i) (by rw [height_single]; exact one_pos)
-
 theorem rootSubgroup_neg_single_le
     (i : Fin τ.rank) :
     rootSubgroup τ K (-Pi.single i 1) ≤ negUnipotent τ K :=
-  rootSubgroup_le_negUnipotent' (isRoot_neg_single τ i) (by rw [height_neg_single]; omega)
+  rootSubgroup_le_negUnipotent' (isRoot_neg_single τ i) (by rw [Blueprint.Chevalley.height_neg_single]; omega)
 
 theorem posComplement_le
     (i : Fin τ.rank) : posComplement τ K i ≤ posUnipotent τ K :=
@@ -61,24 +48,10 @@ theorem negComplement_le
     (i : Fin τ.rank) : negComplement τ K i ≤ negUnipotent τ K :=
   iSup₂_le fun γ hγ => le_iSup₂_of_le γ ⟨hγ.1, hγ.2.1⟩ le_rfl
 
-theorem xUnit_mem_rootSubgroup
-    (i : Fin τ.rank) (c : K) :
-    xUnit τ K i c ∈ rootSubgroup τ K (Pi.single i 1) :=
-  mem_rootSubgroup_single.mpr ⟨c, rfl⟩
-
 theorem yUnit_mem_rootSubgroup
     (i : Fin τ.rank) (c : K) :
     yUnit τ K i c ∈ rootSubgroup τ K (-Pi.single i 1) :=
   mem_rootSubgroup_neg_single.mpr ⟨c, rfl⟩
-
-theorem xUnit_injective
-    (i : Fin τ.rank) : Function.Injective (xUnit τ K i) :=
-  fun _ _ h => xOp_injective i (congrArg Units.val h)
-
-theorem rootSpan_singleton
-    (α : Fin τ.rank → ℤ) :
-    rootSpan τ K {α} = rootSubgroup τ K α := by
-  simp [rootSpan]
 
 theorem torusGroup_le_normalizer_rootSpan
     (S : Set (Fin τ.rank → ℤ))
@@ -99,13 +72,6 @@ theorem torus_conj_mem_rootSpan
     (hS : ∀ α ∈ S, IsRoot τ α) {h : ModGL τ K} (hh : h ∈ torusGroup τ K) {g : ModGL τ K}
     (hg : g ∈ rootSpan τ K S) : h * g * h⁻¹ ∈ rootSpan τ K S :=
   (Subgroup.mem_normalizer_iff.mp (torusGroup_le_normalizer_rootSpan S hS hh) g).mp hg
-
-theorem weylElt_conj_xUnit
-    (i : Fin τ.rank) (c : K) :
-    weylElt τ K i 1 * xUnit τ K i c * (weylElt τ K i 1)⁻¹ = yUnit τ K i (-c) := by
-  refine Units.ext ?_
-  rw [Units.val_mul, Units.val_mul, coe_xUnit, weylElt_mul_xOp_mul_inv, coe_yUnit]
-  simp
 
 theorem weylElt_conj_yUnit
     (i : Fin τ.rank) (c : K) :
@@ -180,27 +146,17 @@ theorem yUnit_eq
   have hd : torusElt τ K i (-c) ∈ torusGroup τ K := torusElt_mem_torusGroup i _
   refine ⟨(torusElt τ K i (-c))⁻¹, inv_mem hd,
     (torusElt τ K i (-c))⁻¹ * xUnit τ K i c * ((torusElt τ K i (-c))⁻¹)⁻¹, ?_,
-    xUnit τ K i ((c⁻¹ : Kˣ) : K), xUnit_mem_rootSubgroup i _, ?_⟩
+    xUnit τ K i ((c⁻¹ : Kˣ) : K), SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_rootSubgroup i _, ?_⟩
   · rw [← rootSpan_singleton]
     refine torus_conj_mem_rootSpan (by simp [isRoot_single]) (inv_mem hd) ?_
     rw [rootSpan_singleton]
-    exact xUnit_mem_rootSubgroup i _
+    exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_rootSubgroup i _
   · have e2 : yUnit τ K i c = (xUnit τ K i (-(c : K)) * torusElt τ K i (-c))⁻¹ *
         (weylElt τ K i 1 * xUnit τ K i ((c⁻¹ : Kˣ) : K)) := by
       rw [e]
       group
     rw [e2, mul_inv_rev, ← xUnit_neg, neg_neg]
     group
-
-theorem isRoot_neg {v : Fin τ.rank → ℤ} (hv : IsRoot τ v) : IsRoot τ (-v) :=
-  CFSG.LieType.Chevalley.IsRoot.neg hv
-
-theorem reflect_neg' (i : Fin τ.rank) (u : Fin τ.rank → ℤ) :
-    reflect τ i (-u) = -reflect τ i u := by
-  ext j
-  simp only [reflect, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul, mul_neg,
-    Finset.sum_neg_distrib]
-  ring
 
 theorem reflect_image_negComplementRoots
     (i : Fin τ.rank) :
@@ -211,21 +167,21 @@ theorem reflect_image_negComplementRoots
   constructor
   · rintro ⟨β, ⟨hβ, hneg, hne⟩, rfl⟩
     have h1 := hb.mapsTo (show -β ∈ {α | IsRoot τ α ∧ 0 < height α ∧ α ≠ Pi.single i 1} from
-      ⟨isRoot_neg hβ, by rw [height_neg]; omega,
+      ⟨LieType.Steinberg.TagRoots.isRoot_neg hβ, by rw [height_neg]; omega,
         fun h => hne (by rw [← neg_neg β, h])⟩)
     obtain ⟨h1r, h1p, h1n⟩ := h1
-    rw [reflect_neg'] at h1r h1p h1n
-    refine ⟨by simpa using isRoot_neg h1r, by rw [height_neg] at h1p; omega,
+    rw [LieType.Steinberg.Adjoint.reflect_neg] at h1r h1p h1n
+    refine ⟨by simpa using LieType.Steinberg.TagRoots.isRoot_neg h1r, by rw [height_neg] at h1p; omega,
       fun h => h1n ?_⟩
     rw [h, neg_neg]
   · rintro ⟨hγ, hneg, hne⟩
     obtain ⟨β, ⟨hβ, hpos, hβne⟩, hβeq⟩ := hb.surjOn (show -γ ∈
       {α | IsRoot τ α ∧ 0 < height α ∧ α ≠ Pi.single i 1} from
-      ⟨isRoot_neg hγ, by rw [height_neg]; omega,
+      ⟨LieType.Steinberg.TagRoots.isRoot_neg hγ, by rw [height_neg]; omega,
         fun h => hne (by rw [← neg_neg γ, h])⟩)
-    refine ⟨-β, ⟨isRoot_neg hβ, by rw [height_neg]; omega,
+    refine ⟨-β, ⟨LieType.Steinberg.TagRoots.isRoot_neg hβ, by rw [height_neg]; omega,
       fun h => hβne (by rw [← neg_neg β, h, neg_neg])⟩, ?_⟩
-    rw [reflect_neg', hβeq, neg_neg]
+    rw [LieType.Steinberg.Adjoint.reflect_neg, hβeq, neg_neg]
 
 theorem map_conj_weylElt_negComplement
     (i : Fin τ.rank) :
@@ -284,9 +240,9 @@ theorem map_conj_posUnipotent
   simp only [Set.mem_ofPred_eq, height_neg]
   constructor
   · rintro ⟨h1, h2⟩
-    exact ⟨by simpa using isRoot_neg h1, by omega⟩
+    exact ⟨by simpa using LieType.Steinberg.TagRoots.isRoot_neg h1, by omega⟩
   · rintro ⟨h1, h2⟩
-    exact ⟨isRoot_neg h1, by omega⟩
+    exact ⟨LieType.Steinberg.TagRoots.isRoot_neg h1, by omega⟩
 
 theorem map_conj_posComplement
     (i : Fin τ.rank) :
@@ -300,10 +256,10 @@ theorem map_conj_posComplement
   simp only [Set.mem_ofPred_eq, height_neg]
   constructor
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨by simpa using isRoot_neg h1, by omega,
+    exact ⟨by simpa using LieType.Steinberg.TagRoots.isRoot_neg h1, by omega,
       fun h => h3 (by rw [h, neg_neg])⟩
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨isRoot_neg h1, by omega, fun h => h3 (by rw [← neg_neg γ, h])⟩
+    exact ⟨LieType.Steinberg.TagRoots.isRoot_neg h1, by omega, fun h => h3 (by rw [← neg_neg γ, h])⟩
 
 theorem map_conj_rootSubgroup_single
     (i : Fin τ.rank) :
@@ -342,7 +298,7 @@ theorem negComplement_normal
   have hnorm := (simple_positive_root_complement τ K i).2.1
   have hxv : x * v * x⁻¹ ∈ posComplement τ K i := by
     have hn := (Subgroup.normal_subgroupOf_iff (posComplement_le i)).1 hnorm
-    exact hn v x hv (rootSubgroup_single_le i hx)
+    exact hn v x hv (QuasithinUnique.K1.simpleRootSubgroup_le_posUnipotent i hx)
   exact ⟨x * v * x⁻¹, hxv, by simp only [map_mul, map_inv]⟩
 
 theorem xUnit_conj_negComplement

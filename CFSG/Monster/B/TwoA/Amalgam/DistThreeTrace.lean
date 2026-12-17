@@ -21,13 +21,14 @@ theorem coe_basisV23
 
 theorem basisV23_repr (x : V23) (k : Fin 23) :
     basisV23.repr x k = Rbasis.repr (x : Vst) (aIdx k) := by
-  have h : (Finsupp.lapply k).comp basisV23.repr.toLinearMap =
-      (Finsupp.lapply (aIdx k)).comp (Rbasis.repr.toLinearMap.comp V23.subtype) := by
+  have h : (FunLike.evalLinearMap ℚ (Fin 23 →₀ ℚ) k).comp basisV23.repr.toLinearMap =
+      (FunLike.evalLinearMap ℚ (Fin 4371 →₀ ℚ) (aIdx k)).comp
+        (Rbasis.repr.toLinearMap.comp V23.subtype) := by
     refine basisV23.ext fun s => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
-      Finsupp.lapply_apply, Submodule.subtype_apply, coe_basisV23]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.repr_self,
+      FunLike.evalLinearMap_apply, Submodule.subtype_apply, coe_basisV23]
     rw [Finsupp.single_apply, Finsupp.single_apply]
-    by_cases hsk : s = k
+    by_cases hsk : k = s
     · rw [ite_eq_left hsk, ite_eq_left (congrArg aIdx hsk)]
     · rw [ite_eq_right hsk, ite_eq_right (fun h' => hsk (aIdx_injective h'))]
   exact LinearMap.congr_fun h x

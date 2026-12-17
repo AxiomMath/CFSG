@@ -39,31 +39,9 @@ section SL2
 
 variable {K : Type} [Field K]
 
-theorem excOth_uSL_add (a b : K) : uSL (a + b) = uSL a * uSL b := by
-  apply SL2_ext <;> simp [coe_uSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply,
-    Fin.sum_univ_two]; ring
-
-theorem excOth_vSL_add (a b : K) : vSL (a + b) = vSL a * vSL b := by
-  apply SL2_ext <;> simp [coe_vSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply,
-    Fin.sum_univ_two]
-
-theorem excOth_uSL_zero : (uSL (0 : K)) = 1 := by
-  apply SL2_ext <;> simp [coe_uSL]
-
-theorem excOth_vSL_zero : (vSL (0 : K)) = 1 := by
-  apply SL2_ext <;> simp [coe_vSL]
-
-theorem excOth_uSL_inv (a : K) : (uSL a)⁻¹ = uSL (-a) := by
-  rw [inv_eq_of_mul_eq_one_right]
-  rw [← excOth_uSL_add, add_neg_cancel, excOth_uSL_zero]
-
-theorem excOth_vSL_inv (a : K) : (vSL a)⁻¹ = vSL (-a) := by
-  rw [inv_eq_of_mul_eq_one_right]
-  rw [← excOth_vSL_add, add_neg_cancel, excOth_vSL_zero]
-
 theorem excOth_comm_uv_entry (s t : K) :
     ((⁅uSL s, vSL t⁆ : SL2 K) : Matrix (Fin 2) (Fin 2) K) 1 0 = s * t ^ 2 := by
-  rw [commutatorElement_def, excOth_uSL_inv, excOth_vSL_inv]
+  rw [commutatorElement_def, ClassicalInvolution.ModelFacts.E7Model.uSL_inv_eq, excOth_vSL_inv]
   simp [coe_uSL, coe_vSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
   ring
 
@@ -71,16 +49,16 @@ theorem excOth_comm_u_one_entry (M : SL2 K) :
     ((⁅M, uSL 1⁆ : SL2 K) : Matrix (Fin 2) (Fin 2) K) 1 0 =
       -((M : Matrix (Fin 2) (Fin 2) K) 1 0) ^ 2 := by
   have hdet := det_SL2 M
-  rw [commutatorElement_def, excOth_uSL_inv]
+  rw [commutatorElement_def, ClassicalInvolution.ModelFacts.E7Model.uSL_inv_eq]
   simp [coe_uSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
     Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
   ring
 
 @[expose] def excOth_uHom (K : Type) [Field K] : Multiplicative K →* SL2 K :=
-  MonoidHom.mk' (fun s => uSL (Multiplicative.toAdd s)) fun _a _b => excOth_uSL_add _ _
+  MonoidHom.mk' (fun s => uSL (Multiplicative.toAdd s)) fun _a _b => RankThree.CentralLift.LinearRoots.uSL_add _ _
 
 @[expose] def excOth_vHom (K : Type) [Field K] : Multiplicative K →* SL2 K :=
-  MonoidHom.mk' (fun s => vSL (Multiplicative.toAdd s)) fun _a _b => excOth_vSL_add _ _
+  MonoidHom.mk' (fun s => vSL (Multiplicative.toAdd s)) fun _a _b => RankThree.CentralLiftSO.Lift.vSL_add _ _
 
 theorem excOth_sl2_heis {G : Type*} [Group G] {F : Type} [Field F]
     (φ : (G ⧸ Subgroup.center G) ≃* StatedProj (StatedSL 2 F)) (ρ : SL2 K →* G)
@@ -144,13 +122,6 @@ theorem excOth_SL2_closure :
     exact C.mul_mem (hH _) (hu _)
   · rw [eq_uSL_mul_HSL_mul_WSL_mul_uSL hc]
     exact C.mul_mem (C.mul_mem (C.mul_mem (hu _) (hH _)) hW) (hu _)
-
-theorem excOth_SL2_hom_ext {G : Type*} [Group G] {f g : SL2 K →* G}
-    (hu : ∀ t, f (uSL t) = g (uSL t)) (hv : ∀ t, f (vSL t) = g (vSL t)) : f = g := by
-  refine MonoidHom.eq_of_eqOn_dense excOth_SL2_closure ?_
-  rintro _ (⟨t, rfl⟩ | ⟨t, rfl⟩)
-  · exact hu t
-  · exact hv t
 
 end Gen
 

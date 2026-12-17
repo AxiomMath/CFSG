@@ -9,6 +9,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Sporadic.SetAction
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.ProjLine
 public import CFSG.Quasithin.Recognition.CertF9
 public import CFSG.RankThree.PartTwo.Sec4.StatementsComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -154,7 +157,7 @@ theorem exponent_P3 : Monoid.exponent P3 = 3 := by
 theorem isHeisThree_P3 : IsHeisThree P3 := ⟨isExtraspecial_P3, card_P3, exponent_P3⟩
 
 theorem inf_centralizer_P3 : P3 ⊓ centralizer (P3 : Set GJ) = zpowers ⁅xJ, yJ⁆ := by
-  rw [inf_centralizer_eq_map_center]
+  rw [inf_centralizer_self_eq]
   have hcen : Nat.card (center P3) = 3 := isExtraspecial_P3.2.2.2
   have hz : (⟨⁅xJ, yJ⁆, z_mem_P3⟩ : P3) ∈ center P3 := by
     rw [mem_center_iff]
@@ -366,12 +369,8 @@ theorem inCert_P3 {t : Array ℕ} {g : GJ} (ht : Rep 315 t g.1) (hg : g ∈ P3) 
     inCert cP3 t = true :=
   inCert_of_mem enum_spec.1 ht (P3_eq_subOf ▸ hg)
 
-theorem mem_normalizer_of_conj_gens {G : Type*} [Group G] [Finite G] {S : Set G} {g : G}
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ closure S) : g ∈ normalizer ((closure S : Subgroup G) : Set G) :=
-  mem_normalizer_closure_of_conj_mem h
-
 theorem h8_mem_normalizer : h8J ∈ normalizer ((P3 : Subgroup GJ) : Set GJ) := by
-  refine mem_normalizer_of_conj_gens ?_
+  refine mem_normalizer_closure ?_
   rintro s (rfl | rfl)
   · exact mem_P3_of_inCert (rep_conj rep_h8 (okA_spec elts_spec.2.2.2.2.1).1 rep_x)
       elts_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -846,10 +845,6 @@ theorem image_actsBy {F : Array (Array ℕ)} {m k : ℕ} (hm : F.size = m) (h : 
   exact mapsInto_spec ht (S := F[(i : ℕ)]!) (T := F[(listFun m (Fin.pos i) l i : ℕ)]!)
     (by rw [e]; exact hi)
 
-theorem gensCz_size : gensCzArr.size = 2 := rfl
-
-theorem gensNZ_size : gensNZArr.size = 3 := rfl
-
 theorem gCz_mem (k : ℕ) (hk : k < gensCzArr.size) :
     gElt gensCzArr gensCz_spec k hk ∈ centralizer ({zJ} : Set GJ) := by
   rw [centralizer_z]
@@ -916,16 +911,6 @@ theorem centralizer_zpowers_eq (g : GJ) :
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hk
     exact ((Commute.zpow_right (show Commute c g from h) n).eq).symm
 
-theorem isExtOf_of_mulEquiv {X Y A B : Type*} [Group X] [Group Y] [Group A] [Group B]
-    (e : X ≃* Y) (h : IsExtOf Y A B) : IsExtOf X A B := by
-  obtain ⟨K, hK, ⟨eK⟩, ⟨eQ⟩⟩ := h
-  have hmap : (K.comap e.toMonoidHom).map e.toMonoidHom = K :=
-    Subgroup.map_comap_eq_self_of_surjective e.surjective K
-  refine ⟨K.comap e.toMonoidHom, hK.comap _, ⟨?_⟩, ⟨?_⟩⟩
-  · exact ((K.comap e.toMonoidHom).equivMapOfInjective e.toMonoidHom e.injective).trans
-      ((MulEquiv.subgroupCongr hmap).trans eK)
-  · exact (QuotientGroup.congr _ _ e hmap).trans eQ
-
 theorem isExtOf_of_hom {X : Type*} [Group X] (f : X →* Equiv.Perm (Fin 6))
     (hrange : f.range = alternatingGroup (Fin 6)) (hker : Nat.card f.ker = 3) :
     IsExtOf X (alternatingGroup (Fin 6)) (Multiplicative (ZMod 3)) := by
@@ -937,7 +922,7 @@ theorem isExtOf_of_hom {X : Type*} [Group X] (f : X →* Equiv.Perm (Fin 6))
 theorem isExtOf_centralizer :
     IsExtOf (centralizer ((zpowers zJ : Subgroup GJ) : Set GJ)) (alternatingGroup (Fin 6))
       (Multiplicative (ZMod 3)) :=
-  isExtOf_of_mulEquiv (MulEquiv.subgroupCongr (centralizer_zpowers_eq zJ))
+  Sec19.Step1914MoreProof.isExtOf_of_mulEquiv' (MulEquiv.subgroupCongr (centralizer_zpowers_eq zJ))
     (isExtOf_of_hom act6 range_act6 card_ker_act6)
 
 theorem z_mem_NZ : zJ ∈ normalizer ((zpowers zJ : Subgroup GJ) : Set GJ) :=
@@ -1076,3 +1061,31 @@ theorem quotient_normalizer_Z :
       ((MonoidHom.ofInjective (mobHom_injective GF9)).symm.trans (pglCongr gf9Equiv))))⟩
 
 end CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+
+end
+
+namespace CFSG.RankThree.PartTwo.J2Residue
+
+public theorem _root_.CFSG.RankThree.PartTwo.J2Residue.threeCentral_zJ :
+    ∃ S : Sylow 3 Sec4.Sporadic.J2.GJ, Sec4.Sporadic.J2.zJ ∈ (S : Subgroup Sec4.Sporadic.J2.GJ) ∧
+      (S : Subgroup Sec4.Sporadic.J2.GJ) ≤ Subgroup.centralizer {Sec4.Sporadic.J2.zJ} := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hcard : Nat.card Sec4.Sporadic.J2.P3 =
+      3 ^ (Nat.card Sec4.Sporadic.J2.GJ).factorization 3 := by
+    rw [Sec4.Sporadic.J2.card_P3, Sec4.Sporadic.J2.card_GJ,
+      CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
+        (show 604800 = 3 ^ 3 * 22400 by norm_num) (by norm_num)]
+    norm_num
+  have hz : Sec4.Sporadic.J2.zJ ∈ Sec4.Sporadic.J2.P3 ⊓
+      Subgroup.centralizer (Sec4.Sporadic.J2.P3 : Set Sec4.Sporadic.J2.GJ) := by
+    rw [Sec4.Sporadic.J2.inf_centralizer_P3, ← Sec4.Sporadic.J2.z_eq]
+    exact Subgroup.mem_zpowers _
+  refine ⟨Sylow.ofCard _ hcard, ?_, ?_⟩
+  · rw [Sylow.coe_ofCard]
+    exact hz.1
+  · rw [Sylow.coe_ofCard]
+    intro p hp
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Subgroup.mem_centralizer_iff.1 hz.2 p hp
+
+end CFSG.RankThree.PartTwo.J2Residue

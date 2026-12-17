@@ -5,6 +5,7 @@ import all CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Gen
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -238,7 +239,7 @@ theorem classify7 {B : Subgroup (Perm (Fin 7))} (hB1 : B ≠ ⊥)
       alternatingGroup (Fin 7) ≤ Subgroup.closure {x | ∃ i, ∃ b ∈ B, x = f i * b * (f i)⁻¹}) ∨
       Res7 (↑B) (Nat.card B) := by
   classical
-  have hB2 : IsPGroup 2 B := isPGroup_two_of_sq B h2
+  have hB2 : IsPGroup 2 B := isPGroup_two_of_forall_sq B h2
   obtain ⟨σ, hσ⟩ := exists_conj_mem P7 card_P7 hB2
   set T : Finset (Perm (Fin 7)) := Finset.univ.filter (fun x => σ * x * σ⁻¹ ∈ B) with hT
   have hmemT : ∀ x, x ∈ T ↔ σ * x * σ⁻¹ ∈ B := fun x => by simp [hT]

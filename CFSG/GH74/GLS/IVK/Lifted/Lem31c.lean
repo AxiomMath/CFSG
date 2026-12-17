@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Lem52
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Closed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -97,7 +99,7 @@ theorem exists_central_of_normal_card_two {H : Type} [Group H] (N : Subgroup H) 
     have hmem' : g * (u : H) * g⁻¹ ∈ zpowers (u : H) := by
       rw [h1]
       exact hmem
-    rcases eq_one_or_of_mem_zpowers_two hu' hmem' with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hu' hmem' with h | h
     · exfalso
       have : (u : H) = 1 := by
         have h2 : g⁻¹ * (g * (u : H) * g⁻¹) * g = u := by group
@@ -174,7 +176,7 @@ theorem phi_not_inner_of_pglQuot {K : Subgroup G} {z w : G} {q : ℕ} (hK : HatS
       exact hXinn x
     · rintro _ ⟨y, rfl⟩
       obtain ⟨k, rfl⟩ := hatMk_surjective K y
-      have hkX : (k : G) ∈ X := mem_sup_left k.2
+      have hkX : (k : G) ∈ X := Subgroup.mem_sup_left k.2
       refine ⟨QuotientGroup.mk ⟨(k : G), hkX⟩, ?_⟩
       show Φ ⟨(k : G), hkX⟩ = MulAut.conj (hatMk K k)
       rw [hΦ]
@@ -184,7 +186,7 @@ theorem phi_not_inner_of_pglQuot {K : Subgroup G} {z w : G} {q : ℕ} (hK : HatS
     have h2 : (MulAut.conj : Hat K →* MulAut (Hat K)).ker = Subgroup.center (Hat K) := by
       ext y
       rw [MonoidHom.mem_ker]
-      exact ⟨mem_center_of_conj_eq_one, conj_eq_one_of_mem_center⟩
+      exact ⟨ii4_mem_center_of_conj_eq_one, conj_eq_one_of_mem_center⟩
     rw [h2, hcen] at h1
     exact h1
   have hquot : Nat.card (↥X ⧸ N₀) = q * (q ^ 2 - 1) := by
@@ -219,11 +221,11 @@ theorem exists_conj_of_mul_mem_odd {O : Subgroup G} (hOodd : Odd (Nat.card ↥O)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H₀ : Subgroup G := O ⊔ zpowers x' with hH₀
-  have hx'H : x' ∈ H₀ := mem_sup_right (mem_zpowers x')
+  have hx'H : x' ∈ H₀ := Subgroup.mem_sup_right (mem_zpowers x')
   have hxH : x ∈ H₀ := by
     have : x = (x * x'⁻¹) * x' := by group
     rw [this]
-    exact mul_mem (mem_sup_left hxO) hx'H
+    exact mul_mem (Subgroup.mem_sup_left hxO) hx'H
   have hord' : orderOf x' = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx'2) hx1'
   have hord : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1
   have hx'O : x' ∉ O := by
@@ -270,7 +272,7 @@ theorem exists_conj_of_mul_mem_odd {O : Subgroup G} (hOodd : Odd (Nat.card ↥O)
   have hOpos : 0 < Nat.card ↥O := Nat.card_pos
   have hfac : (Nat.card ↥H₀).factorization 2 = 1 := by
     rw [← hcardmul, Nat.factorization_mul (by norm_num) hOpos.ne']
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have : (Nat.card ↥O).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by
         intro h
@@ -300,7 +302,7 @@ theorem exists_conj_of_mul_mem_odd {O : Subgroup G} (hOodd : Odd (Nat.card ↥O)
     rw [hconj]
     simp [mul_assoc]
   refine ⟨(g : G), g.2, ?_⟩
-  rcases eq_one_or_of_mem_zpowers_two hx'Ho hmem with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two hx'Ho hmem with h | h
   · exfalso
     have h1 : xH = 1 := by
       have h2 : g⁻¹ * (g * xH * g⁻¹) * g = xH := by group
@@ -462,7 +464,7 @@ theorem comp_facts (h44 : II4_44) (hII : II4_4_4_center) {z : G} {S K₁ K₂ : 
   have hM := m4_of_std hII hstd
   obtain ⟨hwS, hw12, htw, ⟨hPY, hSPY⟩, hS1, hint, hpgl⟩ := hconcl
   have hw2 : orderOf w = 2 := hw12.resolve_left hw1
-  have hww : w * w = 1 := mul_self_eq_one_of_orderOf_eq_two hw2
+  have hww : w * w = 1 := mul_self_of_orderOf_eq_two hw2
   have hz2 : orderOf z = 2 := hstd.orderOf_z
   have hAmem : A ∈ ({K₁, K₂} : Set (Subgroup G)) := by simpa using hAc
   have hOK := std4_hatOK h44 hstd hAmem
@@ -474,7 +476,7 @@ theorem comp_facts (h44 : II4_44) (hII : II4_4_4_center) {z : G} {S K₁ K₂ : 
   have hwN1 : w ∈ normalizer (K₁ : Set G) := by
     have : w ∈ S1 S K₁ := by
       rw [hS1]
-      exact mem_sup_right (mem_zpowers w)
+      exact Subgroup.mem_sup_right (mem_zpowers w)
     exact this.2
   have hwNA : w ∈ normalizer (A : Set G) := by
     rcases hAc with rfl | rfl
@@ -525,7 +527,7 @@ theorem comp_facts (h44 : II4_44) (hII : II4_4_4_center) {z : G} {S K₁ K₂ : 
     intro h1
     have hwc : w ∈ cSec A := (phi_eq_one_iff A hwNA).1 h1
     have hwz : w = z := eq_z_of_mem_Qof hM hAc hmQA hz2 ⟨hwS, hwc⟩ hw2
-    have h2 : z ∈ Pz S z ⊓ Ysub t w := ⟨hzP, hwz ▸ mem_sup_right (mem_zpowers w)⟩
+    have h2 : z ∈ Pz S z ⊓ Ysub t w := ⟨hzP, hwz ▸ Subgroup.mem_sup_right (mem_zpowers w)⟩
     rw [hPY, Subgroup.mem_bot] at h2
     rw [h2, orderOf_one] at hz2
     omega
@@ -604,11 +606,11 @@ theorem ivk_3_1c_lifted_of_II4 (h44 : II4_44) (hII : II4_4_4_center) (hFS : FSta
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hC.std.std
   have hM := m4_of_std hII hstd
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx2
-  have hx'x' : x' * x' = 1 := mul_self_eq_one_of_orderOf_eq_two hx'2
-  have hx1 : x ≠ 1 := ne_one_of_orderOf_eq_two hx2
-  have hx'1 : x' ≠ 1 := ne_one_of_orderOf_eq_two hx'2
-  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hstd.orderOf_z
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hx2
+  have hx'x' : x' * x' = 1 := mul_self_of_orderOf_eq_two hx'2
+  have hx1 : x ≠ 1 := fendel_ne_one hx2
+  have hx'1 : x' ≠ 1 := fendel_ne_one hx'2
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hstd.orderOf_z
   obtain ⟨hxN₁, hx'N₁, ⟨k₁, hk₁, hk₁c⟩, ⟨d₁, hd₁, o₁, ho₁, hd₁x⟩⟩ :=
     comp_facts h44 hII hC hconcl hw1 (A := K₁) (Or.inl rfl) hxP hx'P hxx hx'x'
   obtain ⟨hxN₂, hx'N₂, ⟨k₂, hk₂, hk₂c⟩, -⟩ :=
@@ -699,7 +701,7 @@ theorem ivk_3_1c_lifted_of_II4 (h44 : II4_44) (hII : II4_4_4_center) (hFS : FSta
     group
   obtain ⟨g, hg, hgx⟩ := exists_conj_of_mul_mem_odd (O := Oz z) card_Oz_odd hx₀2 hx'x' hx₀1 hx'1
     (fun n hn => Oz_conj hx'C hn) heO
-  have hgC : g ∈ Cz z := sup_le (TwoThin.pPrimeCoreOf_le (Cz z)) (zpowers_le.2 hx'C) hg
+  have hgC : g ∈ Cz z := sup_le (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z)) (zpowers_le.2 hx'C) hg
   refine ⟨g * e, mul_mem hgC heC, ?_⟩
   calc g * e * x * (g * e)⁻¹ = g * (e * x * e⁻¹) * g⁻¹ := by group
     _ = x' := hgx

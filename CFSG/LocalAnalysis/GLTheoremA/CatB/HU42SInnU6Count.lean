@@ -147,10 +147,10 @@ theorem card_le_of_fixes_isotropic {Q : Type} [Finite Q] (ρ : Q → Module.End 
       obtain ⟨x', rfl⟩ := hz
       intro x hx
       have hne : x'.1 ≠ x := fun h => hx (h ▸ x'.2)
-      rw [Basis.repr_self, Finsupp.single_apply, ite_eq_right hne]
+      rw [Basis.repr_self, Finsupp.single_apply, ite_eq_right hne.symm]
     | zero => intro x _; simp
-    | add y z _ _ hy hz => intro x hx; rw [map_add, Finsupp.add_apply, hy x hx, hz x hx, add_zero]
-    | smul c y _ hy => intro x hx; rw [map_smul, Finsupp.smul_apply, hy x hx, smul_zero]
+    | add y z _ _ hy hz => intro x hx; rw [map_add, add_apply, hy x hx, hz x hx, add_zero]
+    | smul c y _ hy => intro x hx; rw [map_smul, _root_.smul_apply, hy x hx, smul_zero]
   have orthVJ : ∀ r ∈ R, ∀ y ∈ VJ, hermF r y = 0 := by
     intro r hr y hy
     have hrc := Rcoord r hr

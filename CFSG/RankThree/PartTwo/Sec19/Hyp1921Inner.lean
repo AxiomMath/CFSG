@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec19.Hyp1921Fixed
 import CFSG.RankThree.PartTwo.Sec19.Hyp1921Image
 import CFSG.RankThree.PartTwo.Sec19.Hyp1921NotLeM
 public import CFSG.RankThree.PartTwo.Sec20.OneBasics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -71,7 +72,7 @@ theorem Hyp1921.card_map_inf_Q (h : Hyp1921 G A M N L) {Q : Subgroup G}
   have hB'card : Nat.card ((Q ⊓ L).subgroupOf L) = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : Q ⊓ L ≤ L)).toEquiv,
       h.card_inf_Q hQ]
-  have h1 := Sec20.card_eq_card_map_mul_inf_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
     ((Q ⊓ L).subgroupOf L)
   have hB'3 : IsPGroup 3 ((Q ⊓ L).subgroupOf L) := hB3.comap_subtype
   rw [QuotientGroup.ker_mk', Sec20.card_inf_eq_one_of_isPGroup hB'3
@@ -130,24 +131,6 @@ private theorem mul_comm_of_mem_sectionCentralizer_inf (h : Hyp1921 G A M N L)
   calc f * b = (f * b * f⁻¹ * b⁻¹)⁻¹⁻¹ * (b * f) := by group
     _ = b * f := by rw [h2, inv_one, inv_one, one_mul]
 
-private theorem mem_zpowers_of_isCyclic_of_pow_three {K : Subgroup G} (hK : IsCyclic K) {c : G}
-    (hcK : c ∈ K) (hc3 : orderOf c = 3) {x : G} (hxK : x ∈ K) (hx3 : x ^ 3 = 1) :
-    x ∈ Subgroup.zpowers c := by
-  by_cases hx1 : x = 1
-  · rw [hx1]
-    exact Subgroup.one_mem _
-  have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
-  have hc'3 : orderOf (⟨c, hcK⟩ : K) = 3 := by rw [Subgroup.orderOf_mk c hcK, hc3]
-  have hx'3 : orderOf (⟨x, hxK⟩ : K) = 3 := by rw [Subgroup.orderOf_mk x hxK, hxo]
-  have heq : Subgroup.zpowers (⟨c, hcK⟩ : K) = Subgroup.zpowers (⟨x, hxK⟩ : K) :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by
-      rw [Nat.card_zpowers, Nat.card_zpowers, hc'3, hx'3])
-  have hx'mem : (⟨x, hxK⟩ : K) ∈ Subgroup.zpowers (⟨c, hcK⟩ : K) := by
-    rw [heq]
-    exact Subgroup.mem_zpowers _
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx'mem
-  exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 omit [Finite G] in
 theorem zpowers_le_normalizer_zpowers_of_commute {c x : G} (hcomm : x * c = c * x) :
     Subgroup.zpowers x ≤ Subgroup.normalizer ((Subgroup.zpowers c : Subgroup G) : Set G) := by
@@ -202,7 +185,7 @@ theorem Hyp1921.mem_sup_of_inner (h : Hyp1921 G A M N L) {Q : Subgroup G}
   have hzB : z ∈ Bb := by
     have hBb3 : IsPGroup 3 Bb := IsPGroup.of_card (n := 2) (by rw [hBb9]; norm_num)
     have hz3' : IsPGroup 3 (Subgroup.zpowers z) :=
-      (CFSG.Open.isElemAbelian_zpowers hz3).isPGroup
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3).isPGroup
     have hznormB : Subgroup.zpowers z ≤ Subgroup.normalizer (Bb : Set (↥L ⧸ CFSG.pCore 2 ↥L)) :=
       Subgroup.zpowers_le.mpr (Subgroup.mem_normalizer_fintype hznorm)
     have hS3 : IsPGroup 3 (Bb ⊔ Subgroup.zpowers z : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L)) :=
@@ -241,7 +224,7 @@ theorem Hyp1921.mem_sup_of_inner (h : Hyp1921 G A M N L) {Q : Subgroup G}
     exact ⟨hAQ hcmem.1, hcmem.2⟩
   have hq'K : q * (b' : G)⁻¹ ∈ K := by
     rw [← SetLike.mem_coe, hK]; exact hq'S
-  have hmem := mem_zpowers_of_isCyclic_of_pow_three hcyc hcK (h.orderOf_eq_three hc) hq'K hq'3
+  have hmem := centralQ_mem_zpowers_of_isCyclic hcyc hcK (h.orderOf_eq_three hc) hq'K hq'3
   have := Subgroup.mul_mem_sup hmem hbQL
   simpa using this
 
@@ -277,8 +260,8 @@ theorem Hyp1921.barAut_mem_range
   have hXN : X ≤ Subgroup.normalizer (L : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr hcN) (Subgroup.zpowers_le.mpr hqN)
   have hX3 : IsPGroup 3 X :=
-    (CFSG.Open.isElemAbelian_zpowers hc3).isPGroup.to_sup_of_normal_left'
-      (CFSG.Open.isElemAbelian_zpowers hq3).isPGroup hle
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc3).isPGroup.to_sup_of_normal_left'
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hq3).isPGroup hle
   have hfix : ∀ (x : G) (hx : x ∈ X), Sec3.Sims321.barAut L ⟨x, hXN hx⟩ y = y := by
     intro x hx
     have hx' : x ∈ ((Subgroup.zpowers c : Set G) * (Subgroup.zpowers q : Set G)) := by

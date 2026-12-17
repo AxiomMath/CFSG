@@ -119,7 +119,7 @@ theorem mem_inner_of_mulEquiv_alternating {T : Type} [Group T] {n p : ℕ} (hp :
   have hα' : (MulAut.congr e α) ^ p = 1 := by rw [← map_pow, hα, map_one]
   obtain ⟨x, hx⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.KD264Inner.exists_unique_inner (n := n) hp hp2 hn hα'
-  refine (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e α).mp ?_
+  refine (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp ?_
   rw [hx]
   exact ⟨x, rfl⟩
 
@@ -153,7 +153,7 @@ theorem mem_inner_of_reeTitsModel_Tits {T : Type} [Group T] [Finite T] {ℓ f p 
       CFSG.ComponentClassification.OuterAutomorphisms.inner
         CFSG.Sporadic.Schreier.Tits.titsD :=
     mem_inner_of_card_outer_le_two hp hp2 hout hα'
-  exact (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e α).mp hmem
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hmem
 
 end TitsInner
 
@@ -167,7 +167,7 @@ theorem mem_inner_of_mulEquiv_carrier {T : Type} [Group T] [Finite T]
   have hα' : (MulAut.congr e α) ^ p = 1 := by rw [← map_pow, hα, map_one]
   have hmem := mem_inner_of_card_outer_le_two hp hp2
     (CFSG.AGLEmbeddingD2.card_outer_carrier_le_two_of_ne_M s hs) hα'
-  exact (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e α).mp hmem
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hmem
 
 end CarrierInner
 

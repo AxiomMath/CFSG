@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.GoldschmidtS146RLatGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -105,17 +106,17 @@ theorem rankTwoBorel_of_rb {X S : Subgroup Ω} (hSX : S ≤ X) (h : RBProp (S.su
     intro r hr
     have hrX : r ∈ X := hRX hr
     have := ha _ hSR' hRs' (Subgroup.mem_subgroupOf.mpr hr : (⟨r, hrX⟩ : ↥X) ∈ R.subgroupOf X)
-    exact (SBd8.mem_normalizer_subgroupOf_iff hSX ⟨r, hrX⟩).mp this
+    exact (kg7One_mem_normalizer_iff hSX ⟨r, hrX⟩).mp this
   · rintro ⟨y, ⟨hyN, hyX⟩, hy3⟩
     have hy' : (⟨y, hyX⟩ : ↥X) ∈ Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X) :=
-      (SBd8.mem_normalizer_subgroupOf_iff hSX ⟨y, hyX⟩).mpr hyN
+      (kg7One_mem_normalizer_iff hSX ⟨y, hyX⟩).mpr hyN
     have hy3' : orderOf (⟨y, hyX⟩ : ↥X) = 3 := by
       rw [← hy3]
       exact Subgroup.orderOf_mk y hyX
     obtain ⟨E, hE, hE3, hEe, hEc⟩ := hb ⟨⟨y, hyX⟩, hy', hy3'⟩
     refine ⟨E.map X.subtype, ?_, ?_, ?_, ?_⟩
     · rintro _ ⟨e, he, rfl⟩
-      exact ⟨(SBd8.mem_normalizer_subgroupOf_iff hSX e).mp (hE he), e.2⟩
+      exact ⟨(kg7One_mem_normalizer_iff hSX e).mp (hE he), e.2⟩
     · exact hE3.of_equiv (Subgroup.equivMapOfInjective E _ X.subtype_injective)
     · rintro _ ⟨x, hx, rfl⟩
       have := hEe x hx
@@ -132,7 +133,7 @@ theorem rankTwoBorel_of_model {X S : Subgroup Ω} {Y : Type} [Group Y] [Finite Y
           (∀ x ∈ E, x ^ 3 = 1) ∧ Nat.card E = 9) := by
   have hSt : IsSylowTwoOf (S.subgroupOf X) ⊤ := (SBd8.isSylowTwoOf_iff_subgroupOf hS.1).mp hS
   have hW : IsSylowTwoOf ((S.subgroupOf X).map e.toMonoidHom) ⊤ := by
-    have := GoldS146R.isSylowTwoOf_top_map_equiv e hSt
+    have := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hSt
     exact this
   have hRW := rbProp_of_sylow h hU₀ hW
   have hback := hRW.map e.symm

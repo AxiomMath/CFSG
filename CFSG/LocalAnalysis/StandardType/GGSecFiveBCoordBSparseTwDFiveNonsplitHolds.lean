@@ -63,8 +63,8 @@ theorem ggSecFiveBCoordBSparseTwDFiveNonsplitInput_holds :
       Subgroup.mem_map_of_mem (MulAut.conj w).toMonoidHom hxBs
   have hLwc : CFSG.Open.IsComponentOf (L.map (MulAut.conj w).toMonoidHom)
       (Subgroup.centralizer ({w * x * w⁻¹} : Set G)) := by
-    have h := CFSG.isComponentOf_map_mulEquiv (MulAut.conj w) hLc
-    rw [CFSG.centralizer_singleton_map] at h
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map (MulAut.conj w) hLc
+    rw [map_centralizer_singleton_eq] at h
     exact h
   have hX₁ : ∀ b : ↥Bs, (b : G) ∈ L → eta b (π' (Fin.last (k + 3))) = 1 := by
     intro b hb

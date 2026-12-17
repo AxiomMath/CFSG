@@ -33,7 +33,7 @@ theorem isPGroup_G0C :
 
 theorem hG0n : L ⊔ baum (pCoreOf 2 P) ≤
     normalizer (((L ⊔ baum (pCoreOf 2 P)) ⊓ centralizer (V : Set G) : Subgroup G) : Set G) :=
-  B2F.le_normalizer_inf Subgroup.le_normalizer (fun _ hg =>
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (fun _ hg =>
     B2F.normalizer_le_normalizer_centralizer V (h.hG0N hg))
 
 end Base
@@ -48,7 +48,7 @@ theorem hAL : ¬ A ≤ autI h.hVe L := by
   obtain ⟨-, hA1, hAe, hbest⟩ := hA.off
   refine hF.no_off A hle hA1 hAe ?_
   have h0 := hbest ⊥ bot_le
-  rwa [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul] at h0
+  rwa [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at h0
 
 theorem hX_eq : autI h.hVe L ⊔ A = autI h.hVe X := by
   have hLX : autI h.hVe L ≤ autI h.hVe X := autI_mono h.hVe h.hLX
@@ -67,7 +67,7 @@ theorem pCoreOf_G0 : pCoreOf 2 (L ⊔ baum (pCoreOf 2 P)) =
     (L ⊔ baum (pCoreOf 2 P)) ⊓ centralizer (V : Set G) := by
   apply le_antisymm
   · have h1 := A38c5.autI_pCoreOf h.hVe h.hG0N h.isPGroup_G0C
-    rw [h.autI_G0 E hF hA, C124.pCoreOf_autI_eq_bot h.hVe h.hred] at h1
+    rw [h.autI_G0 E hF hA, C1Pack.pCoreOf_autI_eq_bot h.hVe h.hred] at h1
     exact le_inf (pCoreOf_le 2 _)
       ((autI_eq_bot_iff h.hVe ((pCoreOf_le 2 _).trans h.hG0N)).1 h1)
   · exact le_pCoreOf_of_le_normalizer 2 inf_le_left h.hG0n h.isPGroup_G0C

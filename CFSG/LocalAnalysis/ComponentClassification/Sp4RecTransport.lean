@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -29,21 +30,6 @@ theorem isPComponent_subgroupOf_map_iff (e : A ≃* B) {L X : Subgroup A} (hLX :
     exact this
   · rintro ⟨x, hxL, rfl⟩
     exact ⟨⟨x, hLX hxL⟩, hxL, rfl⟩
-
-omit [Finite A] [Finite B] in
-theorem map_centralizer_singleton_equiv (e : A ≃* B) (x : A) :
-    (centralizer ({x} : Set A)).map e.toMonoidHom = centralizer ({e x} : Set B) := by
-  ext y
-  obtain ⟨y, rfl⟩ := e.surjective y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  simp only [MulEquiv.symm_apply_apply]
-  constructor
-  · intro h
-    rw [commute_iff_eq] at h ⊢
-    simpa using congrArg e h
-  · intro h
-    rw [commute_iff_eq] at h ⊢
-    simpa using congrArg e.symm h
 
 end Generic
 
@@ -119,7 +105,7 @@ theorem type_K : (∃ n : ℕ, (n = 5 ∨ n = 6 ∨ n = 7) ∧
   obtain ⟨eJK⟩ := c.quotient_J_K
   rcases c.type_J with ⟨n, hn, ⟨e⟩⟩ | ⟨p, f, hp, hp2, hf, h5, hL⟩
   · exact .inl ⟨n, hn, ⟨eJK.symm.trans e⟩⟩
-  · exact .inr ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv eJK hL⟩
+  · exact .inr ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv eJK hL⟩
 
 theorem pRank_quotient_le_one : CFSG.pRank 2 (c.K ⧸ pPrimeCore 2 c.K) ≤ 1 :=
   (rankOne_witness_of_doubleCover CatFactsSmall.cfDoubleCover c.K c.isQuasisimple_K
@@ -133,7 +119,7 @@ theorem a_mem_centralizer_b : c.a ∈ centralizer ({c.b} : Set H) :=
 theorem conjugate_K_le_G : conjugate c.K c.a ≤ generalizedFitting H := by
   have : (generalizedFitting H).Normal := LocalCores.generalized_fitting_characteristic.2
   intro x hx
-  have h1 := c.K_le_G (mem_conjugate_iff.mp hx)
+  have h1 := c.K_le_G (SolAltLit.mem_conjugate_iff_conj.mp hx)
   have h2 : x = c.a⁻¹ * (c.a * x * c.a⁻¹) * c.a⁻¹⁻¹ := by group
   rw [h2]
   exact Subgroup.Normal.conj_mem (self := this) _ h1 _
@@ -146,7 +132,7 @@ theorem isPComponent_conjugate_K :
   UnbalancedCorr.isPComponent_conjugate_subgroupOf c.a_mem_centralizer_b c.isPComponent_K
 
 theorem b_mem_conjugate_K : c.b ∈ conjugate c.K c.a := by
-  rw [mem_conjugate_iff, c.mul_comm_ab, mul_assoc, mul_inv_cancel, mul_one]
+  rw [SolAltLit.mem_conjugate_iff_conj, c.mul_comm_ab, mul_assoc, mul_inv_cancel, mul_one]
   exact c.b_mem_K
 
 theorem involution_eq_b {u : H} (hu : u ∈ c.K) (hu2 : orderOf u = 2) : u = c.b := by
@@ -208,7 +194,7 @@ theorem involution_eq_b {u : H} (hu : u ∈ c.K) (hu2 : orderOf u = 2) : u = c.b
 
 theorem involution_eq_b' {u : H} (hu : u ∈ conjugate c.K c.a) (hu2 : orderOf u = 2) :
     u = c.b := by
-  have h1 := c.involution_eq_b (mem_conjugate_iff.mp hu) (by
+  have h1 := c.involution_eq_b (SolAltLit.mem_conjugate_iff_conj.mp hu) (by
     rw [show c.a * u * c.a⁻¹ = (MulAut.conj c.a) u from rfl, MulEquiv.orderOf_eq]; exact hu2)
   have h2 : u = c.a⁻¹ * (c.a * u * c.a⁻¹) * c.a := by group
   rw [h2, h1, mul_assoc, ← c.mul_comm_ab, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -218,12 +204,12 @@ theorem sylow_centralizer (T : Subgroup H) (hT : IsPGroup 2 T)
     Nat.card T ≤ 2 := by
   refine c.sylow T hT fun t ht => mem_inf.mpr ⟨?_, B5a.centralizer_le_coreActionKernel _ (hTC ht)⟩
   rw [mem_centralizer_singleton_iff]
-  exact (mem_centralizer_iff.mp (hTC ht) c.b (mem_sup_left c.b_mem_K)).symm
+  exact (mem_centralizer_iff.mp (hTC ht) c.b (Subgroup.mem_sup_left c.b_mem_K)).symm
 
 theorem map_centralizer_b {M : Type*} [Group M] (θ : ↥(generalizedFitting H) ≃* M) :
     ((centralizer ({c.b} : Set H)).subgroupOf (generalizedFitting H)).map θ.toMonoidHom =
       centralizer ({θ ⟨c.b, c.b_mem_G⟩} : Set M) := by
-  rw [← map_centralizer_singleton_equiv θ]
+  rw [← map_centralizer_singleton_eq θ]
   congr 1
   ext x
   rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
@@ -342,14 +328,14 @@ theorem pairConfig {M : Type*} [Group M] [Finite M] (θ : ↥(generalizedFitting
         intro k hk
         rw [mem_centralizer_singleton_iff]
         have h1 := mem_centralizer_iff.mp htC (θ ⟨k, c.K_le_G hk⟩)
-          (mem_sup_left ⟨⟨k, c.K_le_G hk⟩, mem_subgroupOf.mpr hk, rfl⟩)
+          (Subgroup.mem_sup_left ⟨⟨k, c.K_le_G hk⟩, mem_subgroupOf.mpr hk, rfl⟩)
         have h2 := congrArg (fun z => ((θ.symm z : generalizedFitting H) : H)) h1
         simpa [commute_iff_eq] using h2
       have hKa : conjugate c.K c.a ≤ centralizer ({(θ.symm t : H)} : Set H) := by
         intro k hk
         rw [mem_centralizer_singleton_iff]
         have h1 := mem_centralizer_iff.mp htC (θ ⟨k, c.conjugate_K_le_G hk⟩)
-          (mem_sup_right ⟨⟨k, c.conjugate_K_le_G hk⟩, mem_subgroupOf.mpr hk, rfl⟩)
+          (Subgroup.mem_sup_right ⟨⟨k, c.conjugate_K_le_G hk⟩, mem_subgroupOf.mpr hk, rfl⟩)
         have h2 := congrArg (fun z => ((θ.symm z : generalizedFitting H) : H)) h1
         simpa [commute_iff_eq] using h2
       rw [mem_centralizer_iff]

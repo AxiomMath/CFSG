@@ -386,11 +386,11 @@ theorem mem_closure_centralizers (hU : UnitaryFieldData ℓ f K) (hp5 : 5 ≤ p)
             = g := MulEquiv.apply_symm_apply _ g
         have h2 := congrArg (fun φ : LinearMap.GeneralLinearGroup K (Fin n → K) =>
           (φ : Module.End K (Fin n → K)) v) h1
-        simpa [Matrix.GeneralLinearGroup.coe_toLin, Matrix.toLin'_apply] using h2
+        simpa [Matrix.GeneralLinearGroup.coe_toLin, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h2
       have heq : (g : Module.End K (Fin n → K)) = Matrix.toLin' (gm : Matrix (Fin n) (Fin n) K) :=
-        LinearMap.ext fun v => by rw [Matrix.toLin'_apply, hgm]
+        LinearMap.ext fun v => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hgm]
       refine ⟨⟨gm, (mem_SUid_iff σ).mpr ⟨?_, fun v w => ?_⟩⟩, fun v => hgm v⟩
-      · rw [← LinearMap.det_toLin', ← heq]
+      · rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', ← heq]
         exact hgdet
       · rw [hgm, hgm, ← idForm_eq_herm hU, ← idForm_eq_herm hU]
         exact hgsesq v w

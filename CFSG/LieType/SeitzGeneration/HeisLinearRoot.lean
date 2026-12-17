@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HeisLinearFourier
 public import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Transvection
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,22 +14,11 @@ open Matrix Fin.NatCast Fin.CommRing
 
 open scoped commutatorElement
 
-theorem mem_of_conj {G : Type*} [Group G] {K : Subgroup G} {g x y : G} (hg : g ∈ K)
-    (hx : x ∈ K) (h : g * x = y * g) : y ∈ K := by
-  have e : y = g * x * g⁻¹ := by rw [h, mul_inv_cancel_right]
-  rw [e]
-  exact K.mul_mem (K.mul_mem hg hx) (K.inv_mem hg)
-
 theorem mem_of_mul_eq_mul {G : Type*} [Group G] {K : Subgroup G} {g x y : G} (hg : g ∈ K)
     (hx : x ∈ K) (h : x * g = g * y) : y ∈ K := by
   have e : y = g⁻¹ * (x * g) := by rw [h, inv_mul_cancel_left]
   rw [e, ← mul_assoc]
   exact K.mul_mem (K.mul_mem (K.inv_mem hg) hx) hg
-
-theorem commutator_mem_of_mem {G : Type*} [Group G] {K : Subgroup G} {x y : G} (hx : x ∈ K)
-    (hy : y ∈ K) : ⁅x, y⁆ ∈ K := by
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem hx hy) (K.inv_mem hx)) (K.inv_mem hy)
 
 theorem shift_ne {p : ℕ} [NeZero p] {a b : Fin p} (hab : a ≠ b) : a + 1 ≠ b + 1 :=
   fun h => hab (add_right_cancel h)
@@ -65,20 +57,6 @@ theorem transvection_congr {F : Type*} [Field F] {p : ℕ} {a b a' b' : Fin p} (
   subst ha
   subst hb
   rfl
-
-theorem exists_ne_ne {p : ℕ} (hp3 : 3 ≤ p) (i j : Fin p) :
-    ∃ k : Fin p, k ≠ i ∧ k ≠ j := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin p)) ⊆ {i, j} := by
-    intro k _
-    by_cases hk : k = i
-    · simp [hk]
-    · simp [h k hk]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({i, j} : Finset (Fin p)).card ≤ 2 := Finset.card_le_two
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  omega
 
 @[expose] def rootDiagT {F : Type*} [Field F] {p : ℕ} (i k : Fin p) (a : F) : Fin p → F :=
   fun x => if x = i then a else if x = k then a⁻¹ else 1
@@ -245,7 +223,7 @@ theorem transvection_mem_progression {F : Type*} [Field F] {p : ℕ} [NeZero p] 
     have key := Matrix.SpecialLinearGroup.commutatorElement_transvection hac hcb hab d 1
     rw [mul_one] at key
     rw [← key]
-    exact commutator_mem_of_mem e1 e2
+    exact commutatorElement_mem e1 e2
 
 theorem transvection_mem_of_progression {F : Type*} [Field F] {p : ℕ} [NeZero p]
     (hp : p.Prime) {K : Subgroup (Matrix.SpecialLinearGroup (Fin p) F)} {δ : Fin p}

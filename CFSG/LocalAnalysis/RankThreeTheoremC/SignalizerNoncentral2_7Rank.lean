@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GeneratorRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneTransvection
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_10
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -76,7 +78,7 @@ theorem D_eq_sup {d : G} (hdD : d ∈ D) (hdU : d ∉ U) : D = U ⊔ zpowers d :
   · exfalso
     apply hdU
     rw [← h]
-    exact mem_sup_right (mem_zpowers d)
+    exact Subgroup.mem_sup_right (mem_zpowers d)
   · exact h.symm
 
 theorem commutator_mem_U {y d : G} (hyP : y ∈ (P : Subgroup G)) (hyU : y ∈ centralizer (U : Set G))
@@ -182,7 +184,7 @@ theorem D2_le_R : D2 P D ≤ R P U := fun _ ha =>
   ⟨ha.1, mem_centralizer_iff.mpr fun x hx => mem_centralizer_iff.mp ha.2 x (hc.U_le_D hx)⟩
 
 theorem PD2 : (P : Subgroup G) ≤ normalizer (D2 P D : Set G) :=
-  (le_inf le_normalizer (hc.PD.trans (normalizer_le_normalizer_centralizer D))).trans
+  (le_inf le_normalizer (hc.PD.trans (normalizer_le_normalizer_CE D))).trans
     inf_normalizer_le_normalizer_inf
 
 theorem mem_Z_of_mem_D2 {a : G} (ha : a ∈ D2 P D) (hap : a ^ p = 1) :
@@ -210,7 +212,7 @@ theorem isMetacyclic_sup {y : G} (hy : y ∈ (P : Subgroup G)) :
   classical
   set H : Subgroup G := D2 P D ⊔ zpowers y with hH
   have hD2H : D2 P D ≤ H := le_sup_left
-  have hyH : y ∈ H := mem_sup_right (mem_zpowers y)
+  have hyH : y ∈ H := Subgroup.mem_sup_right (mem_zpowers y)
   have hHP : H ≤ (P : Subgroup G) := sup_le inf_le_left (zpowers_le.mpr hy)
   have hzP : zpowers y ≤ normalizer (D2 P D : Set G) := zpowers_le.mpr (hc.PD2 hy)
   have := hc.isCyclic_D2
@@ -243,7 +245,7 @@ theorem commute_of_mem_sup {y z : G} (hy : y ∈ (P : Subgroup G)) (hyp : y ^ p 
   set H : Subgroup G := D2 P D ⊔ zpowers y with hH
   have hHP : H ≤ (P : Subgroup G) := sup_le inf_le_left (zpowers_le.mpr hy)
   have hHp : IsPGroup p H := P.isPGroup.to_le hHP
-  have hyH : y ∈ H := mem_sup_right (mem_zpowers y)
+  have hyH : y ∈ H := Subgroup.mem_sup_right (mem_zpowers y)
   by_cases hcyc : IsCyclic H
   · exact congrArg Subtype.val
       ((IsCyclic.isMulCommutative (α := H)).is_comm.comm ⟨y, hyH⟩ ⟨z, hz⟩)
@@ -338,8 +340,8 @@ theorem commute_of_pow_eq_one {y y' : G} (hy : y ∈ R P U) (hy' : y' ∈ R P U)
     rw [h3, (hukcomm.inv_right).mul_pow, hy'p, one_mul, inv_pow, ← zpow_natCast, ← zpow_mul,
       mul_comm, zpow_mul, zpow_natCast, hup, one_zpow, inv_one]
   have hy''mem : c * y ^ s ∈ D2 P D ⊔ zpowers y :=
-    (D2 P D ⊔ zpowers y).mul_mem (mem_sup_left ⟨hcP, hcG⟩)
-      (mem_sup_right (pow_mem (mem_zpowers y) s))
+    (D2 P D ⊔ zpowers y).mul_mem (Subgroup.mem_sup_left ⟨hcP, hcG⟩)
+      (Subgroup.mem_sup_right (pow_mem (mem_zpowers y) s))
   have hcomm := hc.commute_of_mem_sup hy.1 hyp hy''mem hy''p
   have hycomm : y * u ^ k = u ^ k * y := (Commute.zpow_right (R_comm_U (U := U) hy hc.uU) k).eq
   rw [hy'eq, ← mul_assoc, mul_assoc y (c * y ^ s) (u ^ k)]

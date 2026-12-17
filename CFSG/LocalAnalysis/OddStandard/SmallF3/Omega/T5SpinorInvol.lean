@@ -16,18 +16,6 @@ open TauCeti QuadraticMap CFSG.ClassicalInvolution CFSG.ClassicalGroups.Orthogon
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-omit [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] in
-private lemma aux_t5_list_prod_pair (l : List V) (f : V → (ZMod 3)ˣ) :
-    (l.map (fun v => ((-1 : (ZMod 3)ˣ), squareClassHom (f v)))).prod =
-      (((-1 : (ZMod 3)ˣ) ^ l.length, squareClassHom ((l.map f).prod))) := by
-  induction l with
-  | nil =>
-    simp only [List.map_nil, List.prod_nil, List.length_nil, pow_zero, map_one]
-    rfl
-  | cons a l ih =>
-    simp only [List.map_cons, List.prod_cons, List.length_cons, ih, pow_succ, map_mul]
-    exact Prod.ext (mul_comm _ _) rfl
-
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma aux_t5_prod_reflect_eq_of_span (_hQ : Q.Nondegenerate) {t : OGroup Q}
     (htt : t * t = 1) {l : List V} (hl0 : ∀ a ∈ l, Q a ≠ 0)
@@ -101,7 +89,7 @@ theorem t5_detSpinorNorm_involution (hQ : Q.Nondegenerate) {t : OGroup Q} (htt :
     intro v hv
     simp [f, hl0 v hv]
   have hdisc' := hdisc ((l.map f).prod) hval
-  rw [hdet, aux_t5_list_prod_pair]
+  rw [hdet, aux_list_prod_pair]
   refine Prod.ext ?_ ?_
   · rw [hlen]
     rfl

@@ -40,7 +40,7 @@ theorem ι_injective : Function.Injective P.ι :=
 
 theorem yi_mem_S₁ : P.V.yi ∈ P.V.D.S₁ := P.V.E_le_S₁ (Frame.yi_mem_E _)
 
-theorem B_le_S₁ : S.B ≤ P.V.D.S₁ := (B_le_E' S P.V.yi).trans P.V.E_le_S₁
+theorem B_le_S₁ : S.B ≤ P.V.D.S₁ := (KD8ab.B_le_E S P.V.yi).trans P.V.E_le_S₁
 
 theorem w₂N_mem_S₁ : P.w₂N ∈ P.V.D.S₁ := by
   rcases P.w₂N_eq with h | h <;> rw [h]

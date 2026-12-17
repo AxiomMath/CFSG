@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRowsA
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAutSylow
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Open.GLADefs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -35,7 +38,7 @@ theorem qcompOK_of_normal_record {n p : ℕ} {P R : Subgroup (Equiv.Perm (Fin n)
     have := congrArg (fun z => ((eL z : ↥D) : Equiv.Perm (Fin n))) he
     simpa using this
   have hLq : CFSG.Open.IsQuasisimple ↥L :=
-    CFSG.HardMathSupport.Dickson.I271.isQuasisimpleOpen_of_simple_nonab hLnab
+    UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hLnab
   have hxcent : x ∈ Subgroup.centralizer (D : Set (Equiv.Perm (Fin n))) := by
     have : x ∈ Subgroup.zpowers x := Subgroup.mem_zpowers x
     rw [← hDcent] at this
@@ -61,7 +64,7 @@ theorem qcompOK_of_normal_record {n p : ℕ} {P R : Subgroup (Equiv.Perm (Fin n)
   have hcoreQ : GLAPPrimeCore p ↥Cq = ⊥ := by
     let e1 : ↥Cq ≃* ↥(Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin n))) ⊓ P) :=
       (Cq.equivMapOfInjective P.subtype P.subtype_injective).trans
-        (MulEquiv.subgroupCongr (CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype' P k))
+        (MulEquiv.subgroupCongr (map_centralizer_subtype' P k))
     have h0 := (CFSG.HardMathSupport.Dickson.I271.glaPPrimeCoreOf_eq_bot_iff_glaPPrimeCore p _).1
       hcore
     rw [← glaPPrimeCore_map_iso p e1.symm, h0, Subgroup.map_bot]
@@ -83,11 +86,11 @@ theorem qcompOK_of_normal_record {n p : ℕ} {P R : Subgroup (Equiv.Perm (Fin n)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p ↥L) with h | h
     · exact h
     · exfalso
-      have hcop := GL83.PiGen.coprime_card_glaPPrimeCore hp ↥L
+      have hcop := ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp ↥L
       rw [h, Subgroup.card_top, Nat.card_congr eL.toEquiv] at hcop
       exact (Nat.Prime.coprime_iff_not_dvd hp).1 hcop hpD
   have hZL : Subgroup.center ↥L = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hLnab
+    center_eq_bot_of_nonabelian hLnab
   intro I hI
   have hIL : I = L :=
     CFSG.HardMathSupport.Dickson.I271.eq_of_glaPComponent_of_normal_quasisimple hp hLC hLn hLq
@@ -118,7 +121,7 @@ theorem qrow_J2_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.J2.card_J2
   have hpr : ¬ (Nat.card ↥j2P).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥j2P, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥j2P _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥j2P _ hfin hs hpr
   have b : ↥j2P ≃* (TauCeti.CFSGIndex.sporadic .J2).Group := e.symm.trans (hbr .J2).some
   have hlineQ : ∀ i, Subgroup.zpowers (j2FiveLine i) ≤ j2FiveQ ∧
       Nat.card (Subgroup.zpowers (j2FiveLine i)) = 5 := by
@@ -148,7 +151,7 @@ theorem qrow_J2_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
         (Subgroup.inclusion_injective hDP)
       refine qcompOK_of_normal_record Nat.prime_five hM.le (hmem i) hC hDC hDn hDs hDnab hDP
         hDcent (orderOf_j2FiveLine i) ?_ (by rw [hDcard]; norm_num) (qtypeOK_A5 (Or.inr rfl)
-          (@CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
+          (@QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
             hDfin hDs hDcard).some)
       exact gLAPPrimeCoreOf_inf_eq_bot_of_ambient Nat.prime_five hM.le hM.conj_mem
         (gLAPPrimeCoreOf_j2FiveC_eq_bot i)
@@ -185,7 +188,7 @@ theorem qrow_Co3_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Co3.card_Co3
   have hpr : ¬ (Nat.card ↥co3P).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥co3P, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥co3P _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥co3P _ hfin hs hpr
   have b : ↥co3P ≃* (TauCeti.CFSGIndex.sporadic .Co3).Group := e.symm.trans (hbr .Co3).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ j, Subgroup.zpowers (co3FiveLine j) ≤ co3FiveQ ∧
@@ -216,7 +219,7 @@ theorem qrow_Co3_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
       (hmem 0) hC0 hD hDs hDnab hDP hDcent (hord 0)
       (gLAPPrimeCoreOf_co3FiveRecord_eq_bot 0 (Or.inl rfl)) (by rw [hDcard]; norm_num)
       (qtypeOK_A5 (Or.inr rfl)
-        (@CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
+        (@QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
           hDfin hDs hDcard).some)
   have hL25 : QCompOK 5 (⟨co3FiveLine 25, hmem 25⟩ : ↥co3P) := by
     have hAP : co3FiveA ≤ co3P := fun a ha => (hC25 ▸ hAC ha : a ∈ _ ⊓ co3P).2
@@ -263,7 +266,7 @@ theorem qrow_He_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.He.card_He
   have hpr : ¬ (Nat.card ↥heP).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥heP, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥heP _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥heP _ hfin hs hpr
   have b : ↥heP ≃* (TauCeti.CFSGIndex.sporadic .He).Group := e.symm.trans (hbr .He).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ j, Subgroup.zpowers (heFiveLine j) ≤ heFiveQ ∧
@@ -285,7 +288,7 @@ theorem qrow_He_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
       (gLAPPrimeCoreOf_inf_eq_bot_of_ambient Nat.prime_five hM.le hM.conj_mem
         gLAPPrimeCoreOf_heFiveRecord_eq_bot) (by rw [hDcard]; norm_num)
       (qtypeOK_A5 (Or.inr rfl)
-        (@CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
+        (@QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
           hDfin hDs hDcard).some)
   have hline : ∀ j, QCompOK 5 (⟨heFiveLine j, hmem j⟩ : ↥heP) := by
     intro j
@@ -325,7 +328,7 @@ theorem qrow_Co2_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Co2.card_Co2
   have hpr : ¬ (Nat.card ↥co2P).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥co2P, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥co2P _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥co2P _ hfin hs hpr
   have b : ↥co2P ≃* (TauCeti.CFSGIndex.sporadic .Co2).Group := e.symm.trans (hbr .Co2).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ j, Subgroup.zpowers (co2FiveLine j) ≤ co2FiveQ ∧
@@ -365,7 +368,7 @@ theorem qrow_Co2_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     exact qcompOK_of_derived_record (C := co2FiveC1) (D := co2FiveD) Nat.prime_five le_rfl
       (hmem 1) hC1 hD hDs hDnab hDP hDcent (hord 1) hcore (by rw [hDcard]; norm_num)
       (qtypeOK_A5 (Or.inr rfl)
-        (@CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
+        (@QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
           hDfin hDs hDcard).some)
   have hline : ∀ j, QCompOK 5 (⟨co2FiveLine j, hmem j⟩ : ↥co2P) := by
     intro j
@@ -412,7 +415,7 @@ theorem qrow_He_seven (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.He.card_He
   have hpr : ¬ (Nat.card ↥heP).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥heP, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥heP _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥heP _ hfin hs hpr
   have b : ↥heP ≃* (TauCeti.CFSGIndex.sporadic .He).Group := e.symm.trans (hbr .He).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ j, Subgroup.zpowers (heSevenLine j) ≤ heSevenQ ∧

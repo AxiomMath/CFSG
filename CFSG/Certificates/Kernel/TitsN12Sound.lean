@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.TitsN12K
+import CFSG.Init.Core
 
 public section
 
@@ -8,14 +9,11 @@ namespace CFSG.KC.TitsN12Sound
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch CFSG.KC.TitsN12K
 
-theorem beq_iff (x y : Nat) : Nat.beq x y = true ↔ x = y :=
-  ⟨Nat.eq_of_beq_eq_true, fun e => e ▸ Nat.beq_refl x⟩
-
 theorem in2_iff (a b x : Nat) : in2 a b x = true ↔ x = a ∨ x = b := by
   unfold in2
   cases h : Nat.beq x a
   · change Nat.beq x b = true ↔ _
-    rw [beq_iff]
+    rw [nat_beq_iff]
     have : x ≠ a := Nat.ne_of_beq_eq_false h
     exact ⟨Or.inr, fun h' => h'.resolve_left this⟩
   · exact ⟨fun _ => Or.inl (Nat.eq_of_beq_eq_true h), fun _ => rfl⟩

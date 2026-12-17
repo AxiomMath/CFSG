@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.F431.AInv
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModG2
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,10 +33,10 @@ theorem burnsideF4m_invCent_G2 {f : ℕ} (hf : 2 ≤ f) {D : Type} [Group D] [Fi
     rw [Subgroup.map_map]
     rfl
   have hU : A.TD.map ε.toMonoidHom = posUnipotentSub Tag.G2 K := by
-    rw [hε, hT, burnsideF4m_map_conj_inv_map]
+    rw [hε, hT, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   have hmapε : ∀ (S : Subgroup D) (S' : Subgroup ↥(adjointGroup Tag.G2 K)),
       S.map ε₀.toMonoidHom = S'.map (MulAut.conj c).toMonoidHom → S.map ε.toMonoidHom = S' :=
-    fun S S' h => by rw [hε, h, burnsideF4m_map_conj_inv_map]
+    fun S S' h => by rw [hε, h, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   have S1 := G2.g2_stdTwo hf hKcard
   have fin2 : ∀ i : Fin Tag.G2.rank, i = ⟨0, by decide⟩ ∨ i = ⟨1, by decide⟩ := by decide
   have hne01 : Setup.X6.g2Index 0 ≠ Setup.X6.g2Index 1 := fun h =>
@@ -71,7 +73,7 @@ theorem burnsideF4m_centInput_G2 (hyp : HypF_4_4 .G2 2 f Gp M₁ M₂) (hf : 2 �
   obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF4g_chart_G2 hyp.toHypF_4_4g
   let := fK
   have := finK
-  have : CharP K 2 := burnsideF4f_charP_of_card (by omega) hcard
+  have : CharP K 2 := burnsideB49_charP_two (by omega) hcard
   have hK3 : 3 ≤ Nat.card K := by
     rw [hcard]
     have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf

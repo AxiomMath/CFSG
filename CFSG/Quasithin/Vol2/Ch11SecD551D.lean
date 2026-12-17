@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecD551C
 public import CFSG.Quasithin.Vol2.Ch11SecD551B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +27,7 @@ theorem kOf_cComp_centralizer (hTI : PointsTIFact) (h1102 : Stmt11_0_2) (h1110 :
       (Subgroup.normalizer (V₁ : Set G)) :=
     IsSubnormal.step hCN inferInstance (IsSubnormal.refl _)
   exact ⟨hK.1, hK.2.1, A3.subnormal_of_le_of_le hK.2.2.1 hKC hCN,
-    fun K' hlt h1 hp hsn => hK.2.2.2 K' hlt h1 hp (A3.subnormal_trans hsn hCsn)⟩
+    fun K' hlt h1 hp hsn => hK.2.2.2 K' hlt h1 hp (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsn hCsn)⟩
 
 theorem pCoreOf_kOf_le_ROf (h : Hyp11 G T L I n) {V₁ : Subgroup G}
     (hV₁ : IsVi T L I n 1 V₁) :
@@ -42,7 +45,7 @@ theorem pCoreOf_kOf_le_ROf (h : Hyp11 G T L I n) {V₁ : Subgroup G}
     (le_ROf' (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans le_sup_left)
       (sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K) hTQ)).trans
-      (pCoreOf_two_le_of_isSylowTwoOf hsylT)
+      (F53Push.pCoreOf_le_of_sylow hsylT)
   exact ⟨le_ROf hQT (hT2.to_le hQT)
     ((le_conjClosure _ _).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)) hTQ, hQT⟩
 
@@ -57,7 +60,7 @@ theorem isSolvable_sup_of_isPGroup {R N : Subgroup G} (hR : IsPGroup 2 R)
     intro q
     induction q using QuotientGroup.induction_on with
     | H x =>
-      obtain ⟨k, hk⟩ := E1.exists_pow_mem_of_mem_sup hR hRN (by rw [sup_comm]; exact x.2)
+      obtain ⟨k, hk⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hR hRN (by rw [sup_comm]; exact x.2)
       refine ⟨k, ?_⟩
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
       exact hk
@@ -96,7 +99,7 @@ theorem false_of_case_one (hFact : FactSolvPointG2) (hMult : SL2pMultFact) (hTI 
   have hV₁R : V₁ ≤ R₁ := le_ROf hV₁T (hT2.to_le hV₁T) (lOf_le_normalizer L V₁) hTN
   have heven : Even (Nat.card ↥(R₁ ⊔ P)) := by
     rw [even_iff_two_dvd]
-    exact dvd_trans (two_dvd_card_of_ne_bot (hT2.to_le hV₁T) (SecA.IsVi.ne_bot h hV₁ le_rfl))
+    exact dvd_trans (two_dvd_card_of_isPGroup (hT2.to_le hV₁T) (SecA.IsVi.ne_bot h hV₁ le_rfl))
       (Subgroup.card_dvd_of_le (hV₁R.trans le_sup_left))
   have hle := le_M_of_sylow_R₁ h1102 h1110 h1122 h hG2 hV₁ hS
     (nParam_eq_one_of_le_one (E1.solvable_nParam_le_one hsolv) heven)
@@ -137,7 +140,7 @@ theorem false_of_case_two (hSig : L2pSignalizerFact) (h1102 : Stmt11_0_2) (h1110
     refine hle.trans (CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_right ?_
       (hR₁2.to_le inf_le_left))
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun l hl =>
-      mem_normalizer_inf (hXR (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXR (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
   have hRK : ⁅R₁, K⁆ ≤ Q := hSig G K L₁ R₁ p n hp hp11 h.one_lt hpsl hL₁K
     (perfectCore_perfect _) ((h1110 G T L I n h).2.1 1 (Or.inl rfl) V₁ hV₁) hR₁2
     (hR₁T.trans hTK) (hR₁T.trans hTL₁) hRL
@@ -165,9 +168,9 @@ theorem false_of_case_two (hSig : L2pSignalizerFact) (h1102 : Stmt11_0_2) (h1110
   have hRQT : R₁ ⊔ Q ≤ T := sup_le hR₁T hQT
   have hRO : R₁ ≤ pCoreOf 2 (K ⊔ T) := le_sup_left.trans
     (le_ROf' (hT2.to_le hRQT) (hRQT.trans le_sup_right)
-      (sup_le hKN (le_normalizer_sup (le_sup_right.trans hXR) hTQ)))
+      (sup_le hKN (Ch4.CentK.le_normalizer_sup_centKU5 (le_sup_right.trans hXR) hTQ)))
   have hOR : pCoreOf 2 (K ⊔ T) ≤ R₁ :=
-    le_ROf (pCoreOf_two_le_of_isSylowTwoOf
+    le_ROf (F53Push.pCoreOf_le_of_sylow
         (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
       (hL₁K.trans (le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)))

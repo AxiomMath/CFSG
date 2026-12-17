@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec53aProof
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailBasic
 public import CFSG.RankThree.GF2n.Stroth80.Sec8HPoints
 public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsAux
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -42,7 +43,7 @@ theorem sec52a_card_Vt_inf_QB_plus (h34 : Stroth34Statement)
   obtain ⟨u, -, hu0, -, hW, -, -⟩ := hc.omega_points_core h34 hRoot hs hnatSO hK
     (ElemMatrixIso.plus hm) hQ h3 hX φ hφ hker ψ hψ hsing
   have hZW0 : Z ≤ Vt M (LB M Q B) B Z t ⊓ QB B :=
-    le_inf (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
+    le_inf (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
   have hW0card : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB B) =
       Nat.card Z * Nat.card K ^ (Fintype.card (Fin m ⊕ Fin m) - 1) := by
     have h1 := card_eq_of_secVec (Z := Z) ψ hZW0 inf_le_left
@@ -82,7 +83,7 @@ theorem sec52a_card_Vt_inf_QB_minus (h34 : Stroth34Statement)
   obtain ⟨u, -, hu0, -, hW, -, -⟩ := hc.omega_points_core h34 hRoot hs hnatSO hK
     (ElemMatrixIso.minus hm hirr) hQ h3 hX φ hφ hker ψ hψ hsing
   have hZW0 : Z ≤ Vt M (LB M Q B) B Z t ⊓ QB B :=
-    le_inf (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
+    le_inf (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
   have hW0card : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB B) =
       Nat.card Z * Nat.card K ^ (Fintype.card (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) - 1) := by
     have h1 := card_eq_of_secVec (Z := Z) ψ hZW0 inf_le_left
@@ -182,7 +183,7 @@ theorem sec52a_card_QB_inf_Wt (h34 : Stroth34Statement)
       Nat.card_congr (Equiv.subtypeEquivRight fun e => (hVsub_mem e).symm)
     have hQcard : Nat.card ↥(Vt M (LB M Q B) B Z t) =
         Nat.card Z * Nat.card (M₀.img (Vt M (LB M Q B) B Z t)) :=
-      M₀.card_eq hVQ sec39_Z_le_Vt
+      M₀.card_eq hVQ aux_Z_le_Vt
     have hVcard' : Nat.card ↥Vsub = Nat.card Z ^ (2 * m) := by
       rw [hVcardImg]
       refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_
@@ -210,7 +211,7 @@ theorem sec52a_card_QB_inf_Wt (h34 : Stroth34Statement)
         exact ⟨hx, hxB⟩
     have hinfimg : M₀.img ((Q ⊓ QB B) ⊓ Vt M (LB M Q B) B Z t) =
         M₀.img (Q ⊓ QB B) ⊓ M₀.img (Vt M (LB M Q B) B Z t) :=
-      quadModel_img_inf M₀ (le_inf hc.Z_le_Q hc.Z_le_QB.1) sec39_Z_le_Vt inf_le_left hVQ
+      quadModel_img_inf M₀ (le_inf hc.Z_le_Q hc.Z_le_QB.1) aux_Z_le_Vt inf_le_left hVQ
     have hset : ∀ e, e ∈ U ⊓ Vsub ↔ e ∈ M₀.img (Vt M (LB M Q B) B Z t ⊓ QB B) := by
       intro e
       rw [Submodule.mem_inf, hUmem, hVsub_mem, hsetV]
@@ -226,7 +227,7 @@ theorem sec52a_card_QB_inf_Wt (h34 : Stroth34Statement)
       have h1 : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB B) =
           Nat.card Z * Nat.card (M₀.img (Vt M (LB M Q B) B Z t ⊓ QB B)) :=
         M₀.card_eq ((inf_le_left : Vt M (LB M Q B) B Z t ⊓ QB B ≤ _).trans hVQ)
-          (le_inf sec39_Z_le_Vt hc.Z_le_QB.1)
+          (le_inf aux_Z_le_Vt hc.Z_le_QB.1)
       rw [hVQB] at h1
       refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_
       rw [← h1, ← pow_succ', show 2 * m - 1 + 1 = 2 * m by omega]
@@ -346,11 +347,11 @@ theorem sec52a_conj_sup_Z_of_mem_CN (hc : Ctx M Q Z B) {n : ℕ} {t : G}
   have hcCl : Ctx M Q Z (conjSubgroup l C) := hcC.conj_of_mem hlM
   have hCcard : Nat.card ↥C = Nat.card Z := by
     obtain ⟨g, hg⟩ := hcC.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hcardC : Nat.card ↥(C ⊔ Z) = Nat.card Z * Nat.card Z := by
     rw [hcC.card_sup_Z, hCcard]
   have hcardCl : Nat.card ↥(conjSubgroup l C ⊔ Z) = Nat.card Z * Nat.card Z := by
-    rw [hcCl.card_sup_Z, card_conjSubgroup, hCcard]
+    rw [hcCl.card_sup_Z, natCard_conjSubgroup, hCcard]
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcardCl, hcardC])
 
 theorem sec52a_QB_inf_normalizes_of_mem_CN (hc : Ctx M Q Z B) {n : ℕ} {t : G}
@@ -367,7 +368,7 @@ theorem sec52a_QB_inf_normalizes_of_mem_CN (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     sec8_inf_QB_eq_of_sup_eq hcCl hcC hCeq
   have h2 : conjSubgroup l (Q ⊓ QB (conjSubgroup r B)) = Q ⊓ QB (conjSubgroup r B) := by
     rw [conjSubgroup_inf, hc.conj_Q_eq hlM, ← QB_conj, h1]
-  exact conjSubgroup_eq_self_iff.mp h2
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h2
 
 theorem sec52a_comm_mem_Z_of_mem_CN (h34 : Stroth34Statement)
     (hRoot : Stroth310RootStatement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
@@ -507,11 +508,11 @@ theorem sec52a_prod_decomp (h34 : Stroth34Statement)
   have hAV : A ≤ V := inf_le_left
   have hDV : D ≤ V := inf_le_left
   have hVconj : conjSubgroup r V = V :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr)
   have hDconj : D = conjSubgroup r A := by
     rw [hDdef, hAdef, hCdef, QB_conj, conjSubgroup_inf, hVconj]
   have hDcard : Nat.card ↥D = Nat.card Z ^ (2 * m) := by
-    rw [hDconj, card_conjSubgroup, hVQB]
+    rw [hDconj, natCard_conjSubgroup, hVQB]
   have hAcard : Nat.card ↥A = Nat.card Z ^ (2 * m) := hVQB
   have hDrelV : D.relIndex V = Nat.card Z := by
     have h1 := Subgroup.relIndex_mul_card (H := D) (K := V)
@@ -533,7 +534,7 @@ theorem sec52a_prod_decomp (h34 : Stroth34Statement)
     exact hmem
   have hBcard : Nat.card ↥B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have : IsMulCommutative ↥A :=
     ⟨⟨fun x y => Subtype.ext (hVcomm x.1 (hAV x.2) y.1 (hAV y.2))⟩⟩
   let f : ↥B → ↥A ⧸ (D.subgroupOf A) := fun b =>
@@ -569,7 +570,7 @@ theorem sec52a_prod_decomp (h34 : Stroth34Statement)
   have hrQ : r ∈ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2 hrM
   have hrV : r ∈ Subgroup.normalizer (V : Set G) := hc.Rt_normalizes_Vt ht hr
   have hWconj : conjSubgroup r W = W := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     refine Subgroup.mem_normalizer_iff.mpr fun w => ⟨fun hw => ?_, fun hw => ?_⟩
     · exact conj_mem_Wt hrQ hrV hw
     · have h1 := conj_mem_Wt (V := V) (l := r⁻¹) (Subgroup.inv_mem _ hrQ)
@@ -580,7 +581,7 @@ theorem sec52a_prod_decomp (h34 : Stroth34Statement)
     show QB C ⊓ W = conjSubgroup r (QB B ⊓ W)
     rw [hCdef, QB_conj, conjSubgroup_inf, hWconj]
   have hX₂c : Nat.card ↥X₂ = Nat.card Z ^ n := by
-    rw [hX₂eq, card_conjSubgroup, hX₁c]
+    rw [hX₂eq, natCard_conjSubgroup, hX₁c]
   have hnorm : X₂ ≤ Subgroup.normalizer (X₁ : Set G) := by
     rw [Subgroup.le_normalizer_iff_commutator_le_right]
     refine Subgroup.commutator_le.mpr fun b hb a ha => ?_
@@ -596,7 +597,7 @@ theorem sec52a_prod_decomp (h34 : Stroth34Statement)
         = Nat.card Z ^ (2 * n + 2) := hWmul
       _ = Nat.card Z ^ (2 * n - 2 * m + 1) * Nat.card Z ^ (2 * m + 1) := by
           rw [← pow_add]; congr 1; omega
-  have hsupmul := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hsupmul := GroupTheory.card_sup_mul_card_inf_of_normalizes hnorm
   rw [hX₁c, hX₂c] at hsupmul
   have hge : Nat.card Z ^ (2 * n - 2 * m + 1) ≤ Nat.card ↥(X₁ ⊔ X₂) := by
     refine Nat.le_of_mul_le_mul_right ?_ (pow_pos hqpos (2 * m - 1))

@@ -9,6 +9,7 @@ import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib
 public import CFSG.Fischer.T46Unitary
+import CFSG.Shared.Sporadic.Fi22.Setup
 
 public section
 
@@ -70,7 +71,7 @@ theorem basis_spec {b : ℕ} (hb : b < 10) :
   have hx : ∀ y < 3510, idx 3510 x y = gK (c / 128) (c % 128) y := leaf_idx hk hj
   have hG : ∀ y < 3510, c25240bK b y = idx 3510 x y := fun y hy => by
     unfold c25240bK
-    rw [Raw.Orb.strictN_eq, hx y hy]
+    rw [QMdlK.strictN_q, hx y hy]
     rfl
   have hf : c24671flagF (c25240bK b) = true := Raw.Orb.allN_iff.1 c25240flag_ok b hb
   unfold c24671flagF at hf
@@ -82,7 +83,7 @@ theorem basis_spec {b : ℕ} (hb : b < 10) :
     have hq' := QL_lt q hq
     have := allFix_spec hsq q hq
     unfold KernelFi22S.sq at this
-    rw [Raw.Orb.strictN_eq, hG q hq', hG _ (idx_lt x hq'), ← idx_mul] at this
+    rw [QMdlK.strictN_q, hG q hq', hG _ (idx_lt x hq'), ← idx_mul] at this
     exact this
   have h3 : (x * a) ^ 3 = 1 := by
     rw [pow_three']
@@ -90,7 +91,7 @@ theorem basis_spec {b : ℕ} (hb : b < 10) :
     have hq' := QL_lt q hq
     have := allFix_spec hcb q hq
     unfold cb at this
-    simp only [Raw.Orb.strictN_eq] at this
+    simp only [QMdlK.strictN_q] at this
     have e : ∀ y < 3510, c25240bK b (gA y) = idx 3510 (x * a) y := fun y hy => by
       rw [gA_idx hy, hG _ (idx_lt a hy)]
       exact (idx_mul x a y).symm
@@ -166,7 +167,7 @@ theorem anyC_spec {G : Nat → Nat} {y : J} (hG : ∀ x < 3510, G x = idx 3510 y
       have hci : c⁻¹ = c := inv_eq_of_mul_eq_one_right hcc
       have hH : ∀ x < 3510, c25240cj u G x = idx 3510 (c * y * c⁻¹) x := fun x hx => by
         unfold c25240cj
-        rw [Raw.Orb.strictN_eq, Raw.Orb.strictN_eq, cK_eq hu hx, hG _ (idx_lt c hx),
+        rw [QMdlK.strictN_q, QMdlK.strictN_q, cK_eq hu hx, hG _ (idx_lt c hx),
           cK_eq hu (idx_lt y (idx_lt c hx)), hci, idx_mul, idx_mul]
       exact ⟨c, mem_of_inE hH hc⟩
     · rw [ite_eq_right hc] at h
@@ -201,7 +202,7 @@ theorem exists_conj_of_mem_slvl {y : J} (hy : y ∈ slvl 0) (hy2 : y ^ 2 = 1) :
     have hq' := QL_lt q hq
     apply hne
     unfold KernelFi22S.sq
-    rw [Raw.Orb.strictN_eq, hG q hq', hG _ (idx_lt y hq'), ← idx_mul, ← pow_two, hy2, idx_one]
+    rw [QMdlK.strictN_q, hG q hq', hG _ (idx_lt y hq'), ← idx_mul, ← pow_two, hy2, idx_one]
   rw [ite_eq_right h1, Raw.Orb.bIf_eq] at hl
   by_cases h2 : allFix (gK k0 k1) = true
   · have e : y = 1 := one_of_QL fun q hq => by

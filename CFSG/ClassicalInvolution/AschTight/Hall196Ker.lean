@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Hall196QD
 public import CFSG.ClassicalInvolution.AschTight.Hall196XG
+import CFSG.Shared.ClassicalInvolution.AschTight.E2StarTargets
 
 public section
 
@@ -18,10 +19,10 @@ theorem eq_one_or_eq_of_mem_inter (hd : Sec19Data p f K z S W)
     (hbY : b ∈ sec19Y K z) (hb2 : IsPGroup 2 (Subgroup.zpowers b)) : b = 1 ∨ b = z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hI := isUniqueInvolution_of_tight hd.tight.toTightBranch
-  have hNC := normalizer_eq_centralizer_of_tight hd.tight.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq hd.tight.toTightBranch
   have hR := isSylow2In_inf_of_le_normalizer S (hd.hSz.trans hNC.ge)
   obtain ⟨R₁, hR₁, hbR₁⟩ := IsSylow2In.exists_ge hb2 (Subgroup.zpowers_le.mpr hbK)
-  obtain ⟨k, hk, hkR⟩ := exists_conjSub_eq_of_isSylow2In hR hR₁
+  obtain ⟨k, hk, hkR⟩ := Thompson.exists_conj_of_isSylow2In hR hR₁
   have hb' : b ∈ conjSub k ((S : Subgroup G) ⊓ K) := hkR ▸ hbR₁ (Subgroup.mem_zpowers b)
   rw [mem_conjSub_iff] at hb'
   have hkz : k⁻¹ ∈ Subgroup.centralizer ({z} : Set G) :=

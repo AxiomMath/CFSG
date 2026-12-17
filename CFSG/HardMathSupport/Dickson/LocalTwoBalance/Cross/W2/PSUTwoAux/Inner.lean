@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DBase
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DCube
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DGood
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalOuter
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_perp_frame (u : Fin m → Fin n → K) (hmn : m < n) :
     omega
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
     (Submodule.one_le_finrank_iff.mp h3)
-  exact ⟨w, hw0, by simpa [Matrix.toLin'_apply] using hw⟩
+  exact ⟨w, hw0, by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hw⟩
 
 section Small
 
@@ -96,7 +97,7 @@ theorem small_eigen_scalar (hn : 4 ≤ n) (hq : ℓ ^ f = 2) (hm : m = 2 ∨ m =
     have hmat : frameEmb h u ((Y : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) =
         (c : K) • (1 : Matrix (Fin n) (Fin n) K) := by
       have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) hc
-      rw [← scalar_coe_eq_smul_one, ← this]
+      rw [← val_scalar_gl, ← this]
       rfl
     have h1 := frameEmb_mulVec_of_adj_eq_zero (h := h) (u := u)
       ((Y : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) hw
@@ -202,7 +203,7 @@ theorem eigen_scalar_of_finrank_eq_one {xm Mm : Matrix (Fin n) (Fin n) K} {ν : 
       have := mem_primaryComponent_X_sub_C.1 v₀.2
       simpa using this
     rw [mem_primaryComponent_X_sub_C]
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [Matrix.mulVec_mulVec, hcomm, ← Matrix.mulVec_mulVec, hv₀e, Matrix.mulVec_smul]
   obtain ⟨c, hc⟩ := hv₀ ⟨_, h1⟩
   have hc' : c • (v₀ : Fin n → K) = Mm *ᵥ (v₀ : Fin n → K) :=
@@ -255,7 +256,7 @@ theorem eq_one_of_mem_localDeltaIn_inner (hn : 4 ≤ n) (hq : ℓ ^ f = 2)
       · exact absurd ⟨v, hv0, hv⟩ hev
     obtain ⟨v₀, hv₀, hv₀e⟩ := hev
     have hνp : ν ^ 3 = 1 := eigenvalue_pow_eq_one hx hv₀ hv₀e
-    have hνb : h.bar ν * ν = 1 := bar_eq_inv_of_pow_eq_one h hpq hνp
+    have hνb : h.bar ν * ν = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hνp
     set T : Module.End K (Fin n → K) := ((toLinU h n x :
       LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) with hT
     have hTe : ∀ v, T v = xm *ᵥ v := fun v => rfl

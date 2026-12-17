@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34Out
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -94,7 +98,7 @@ theorem mul_tau32_eq_one {s : GL32} (h : (MulAut.conj s * tau32) * (MulAut.conj 
       _ = (s * tau32 s) * ((s * tau32 s)⁻¹ * (s * ((tau32 s) * y * (tau32 s)⁻¹) * s⁻¹) *
           (s * tau32 s)) := by rw [h2]
       _ = (s * tau32 s) * y := by group
-  rw [center_GL32] at hc
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32] at hc
   exact Subgroup.mem_bot.mp hc
 
 theorem transpose_eq_of_mul_tau32 {s : GL32} (h : s * tau32 s = 1) :
@@ -110,15 +114,10 @@ theorem transpose_eq_of_mul_tau32 {s : GL32} (h : s * tau32 s = 1) :
     _ = (s : Mat3) * (((s⁻¹ : GL32) : Mat3) * (s : Mat3)ᵀ) := by rw [Matrix.mul_assoc]
     _ = (s : Mat3) := by rw [h2, Matrix.mul_one]
 
-theorem det_gl32 (g : GL32) : ((g : GL32) : Mat3).det = 1 := by
-  have h1 : Matrix.GeneralLinearGroup.det g = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-  simpa using h2
-
 theorem exists_eq_mul_tau32_inv {s : GL32} (h : s * tau32 s = 1) :
     ∃ g : GL32, s = g * tau32 g⁻¹ := by
   obtain ⟨H, hdet, hH⟩ := mat3_symm_eq_mul_transpose (s : Mat3) (transpose_eq_of_mul_tau32 h)
-    (det_gl32 s)
+    (LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one s)
   refine ⟨Matrix.GeneralLinearGroup.mk'' H (by rw [hdet]; exact isUnit_one), Units.ext ?_⟩
   rw [Units.val_mul, coe_tau32, inv_inv]
   simpa using hH.symm
@@ -184,20 +183,10 @@ theorem alpha0_mem_sylowT {t : GL32} (ht : t ∈ sylowT) : alpha0 t ∈ sylowT :
   rw [alpha0_apply, Units.val_mul, Units.val_mul, coe_tau32]
   exact antiDiag_unitri a b c
 
-theorem mem_smul_sylow_iff' {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (g y : G) :
-    y ∈ (g • P : Sylow p G) ↔ g⁻¹ * y * g ∈ P := by
-  change y ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * y * g ∈ (P : Subgroup G)
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-
-theorem sylowT_card : Nat.card sylowT = 8 := by
-  rw [Nat.card_congr tripleEquiv.symm]
-  simp
-
 theorem exists_conj_sylowT {P : Subgroup GL32} (hP : Nat.card P = 8) :
     ∃ h : GL32, ∀ y : GL32, y ∈ P ↔ h⁻¹ * y * h ∈ sylowT := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcardG : Nat.card GL32 = 168 := card_GL_three_zmod_two
+  have hcardG : Nat.card GL32 = 168 := card_gl32
   have hidx : ∀ Q : Subgroup GL32, Nat.card Q = 8 → ¬ 2 ∣ Q.index := by
     intro Q hQ hd
     have h1 := Subgroup.card_mul_index Q
@@ -208,10 +197,10 @@ theorem exists_conj_sylowT {P : Subgroup GL32} (hP : Nat.card P = 8) :
   have hpg : ∀ Q : Subgroup GL32, Nat.card Q = 8 → IsPGroup 2 Q := fun Q hQ =>
     IsPGroup.of_card (n := 3) (by rw [hQ]; norm_num)
   let SP : Sylow 2 GL32 := (hpg P hP).toSylow (hidx P hP)
-  let ST : Sylow 2 GL32 := (hpg sylowT sylowT_card).toSylow (hidx sylowT sylowT_card)
+  let ST : Sylow 2 GL32 := (hpg sylowT CFSG.QuasithinUnique.Setup.Family.card_sylowT).toSylow (hidx sylowT CFSG.QuasithinUnique.Setup.Family.card_sylowT)
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq GL32 ST SP
   refine ⟨h, fun y => ?_⟩
-  have hy : y ∈ SP ↔ h⁻¹ * y * h ∈ ST := by rw [← hh]; exact mem_smul_sylow_iff' ST h y
+  have hy : y ∈ SP ↔ h⁻¹ * y * h ∈ ST := by rw [← hh]; exact mem_sylow_smul_iff_inv_mul_mul_mem ST h y
   exact hy
 
 theorem exists_outer_inv32 (P : Subgroup GL32) (hP : Nat.card P = 8) :
@@ -250,19 +239,16 @@ section Transport
 
 variable {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
 
-theorem congr_apply_eq (α : MulAut Y) (y' : Y') :
-    (MulAut.congr e α) y' = e (α (e.symm y')) := rfl
-
 theorem isInner_congr_of_isInner {α : MulAut Y} (h : IsInner α) : IsInner (MulAut.congr e α) := by
   obtain ⟨k, hk⟩ := h
   refine ⟨e k, fun y' => ?_⟩
-  rw [congr_apply_eq, hk, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
+  rw [szT_congr_apply, hk, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem isInner_of_isInner_congr {α : MulAut Y} (h : IsInner (MulAut.congr e α)) : IsInner α := by
   obtain ⟨k', hk'⟩ := h
   refine ⟨e.symm k', fun y => ?_⟩
   have h1 := hk' (e y)
-  rw [congr_apply_eq, MulEquiv.symm_apply_apply] at h1
+  rw [szT_congr_apply, MulEquiv.symm_apply_apply] at h1
   apply e.injective
   rw [h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
@@ -274,11 +260,11 @@ theorem card_autFix_congr (α : MulAut Y) :
       left_inv := fun k => Subtype.ext (by simp)
       right_inv := fun k => Subtype.ext (by simp) }
   · have h1 := mem_autFix.mp k.2
-    rw [congr_apply_eq] at h1
+    rw [szT_congr_apply] at h1
     apply e.injective
     rw [h1]
     simp
-  · rw [mem_autFix, congr_apply_eq]
+  · rw [mem_autFix, szT_congr_apply]
     have h1 := mem_autFix.mp k.2
     simp [h1]
 
@@ -311,7 +297,7 @@ theorem L27Aut.of_mulEquiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Finite
       obtain ⟨p, hp, hpe⟩ := h1
       have h2 : ((MulAut.congr e).symm α') y = e.symm (α' (e y)) := by
         have := congrArg (fun φ : MulAut Y' => φ (e y)) ((MulAut.congr e).apply_symm_apply α').symm
-        simp only [congr_apply_eq, MulEquiv.symm_apply_apply] at this
+        simp only [CFSG.szT_congr_apply, MulEquiv.symm_apply_apply] at this
         apply e.injective
         rw [MulEquiv.apply_symm_apply, this]
       rw [h2, ← hpe]

@@ -9,6 +9,7 @@ import CFSG.HardMathSupport.Dickson.Bal207.UniOrder
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 import CFSG.LargeExtraspecial.A2ModOrd
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem su38Toral_of_projOrth (hTor : OrthSU38ToralInput) (hFix : OrthUniAutFixI
       Subtype.ext (ctx.scp.2.1.2 a haB)
     rw [← map_pow, h3, map_one]
   have hβ1 : uniAut e ⟨a, hBK haB⟩ ≠ 1 := fun h1 =>
-    not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1
+    not_mem_centralizer_of_faithful ctx.disj haA ha1
       (mem_centralizer_of_uniAut_eq_one e hKq.1 (hBK haB) h1)
   by_cases hin : ∃ s : ProjOrthDerived Q, MulAut.conj s = uniAut e ⟨a, hBK haB⟩
   · obtain ⟨s, hs⟩ := hin

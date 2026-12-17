@@ -21,7 +21,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.Blueprint CFSG.Sporadi
 
 theorem outer_carrier_J4_odd :
     Odd (Nat.card (Outer (NativeSporadic.Carrier .J4))) := by
-  rw [@card_outer_congr (NativeSporadic.Carrier .J4) J (NativeSporadic.carrierGroup .J4)
+  rw [@RankThree.PartOne.card_outer_eq_of_mulEquiv (NativeSporadic.Carrier .J4) J (NativeSporadic.carrierGroup .J4)
     (Subgroup.toGroup J) (seedEquiv j4Facts.mat)]
   exact CTU_J4_outer_automorphism_group_odd_order
 

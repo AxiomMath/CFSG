@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Sqtk
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row17Comp
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -24,7 +26,7 @@ theorem CampbellHyp.isSimple_quot (h : CampbellHyp X K R P) :
   let e : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* GL32 :=
     (QuotientGroup.quotientMulEquivOfEq hker'.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective f hf)
-  have : IsSimpleGroup GL32 := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have : IsSimpleGroup GL32 := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact e.isSimpleGroup
 
 theorem CampbellHyp.K_mem_cComp (h : CampbellHyp X K R P) : K ∈ CFSG.Quasithin.cComp X :=
@@ -54,12 +56,6 @@ theorem lie2_nonempty_quotEquiv (h : CampbellHyp X K R P) :
   obtain ⟨f, hf, hker⟩ := lie2_exists_hom h
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective f hf)⟩
-
-theorem lie2_center_GL32 : Subgroup.center GL32 = ⊥ := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-  rintro _ ⟨r, rfl⟩
-  rw [Subsingleton.elim r 1, map_one]
-  exact Subgroup.one_mem _
 
 theorem lie2_center_eq_bot {G : Type} [Group G] (e : G ≃* GL32) : Subgroup.center G = ⊥ := by
   rw [eq_bot_iff]
@@ -98,7 +94,7 @@ theorem CampbellHyp.exists_modO2Surj (h : CampbellHyp X K R P) :
       Fintype.card F = 2 ∧ CFSG.Quasithin.IsModO2Surj K α := by
   obtain ⟨f, hf, hker⟩ := lie2_exists_hom h
   have hmem : ∀ k : ↥K, f k ∈ StatedSL 3 (ZMod 2) := fun k => by
-    rw [statedSL_zmod_two_eq_top]
+    rw [UniquenessCase.PartTwo.s16t3_special_statedSL_three_zmod_two_eq_top]
     trivial
   refine ⟨ZMod 2, inferInstance, inferInstance, f.codRestrict (StatedSL 3 (ZMod 2)) hmem,
     ZMod.card 2, ?_, ?_⟩

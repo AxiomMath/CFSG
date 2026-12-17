@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Wales154Assembly
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKTypeTheta
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec15.Wales154Five
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.GH74.L5U5.Ident
 
 public section
 
@@ -27,18 +29,6 @@ theorem not_isLThreeEpsAt_of_card_a10 {X : Type} [Group X] (hX : Nat.card X = 18
   KFacts.KS14.not_isLThreeEpsAt_of_card hX
     (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSL_a10)
     (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_a10) p f
-
-omit [Finite G] in
-theorem center_eq_bot_of_isQuasisimple_of_isSimple {Q : Type*} [Group Q]
-    (hq : CFSG.IsQuasisimple Q) (hs : IsSimpleGroup Q) : Subgroup.center Q = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    have : Nontrivial Q := CFSG.LocalCores.isQuasisimple_nontrivial hq
-    have : Group.IsPerfect Q := hq.1
-    have hcomm : ∀ a b : Q, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-    exact Group.IsPerfect.not_isSolvable Q (_root_.Group.isSolvable_of_comm hcomm)
 
 @[expose] noncomputable def Item154L3Point (P : ℕ → Prop) : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G) (L : Subgroup G),
@@ -78,7 +68,7 @@ theorem item154ProperWhenNHJ_L3_of (h148 : Item148R) (h134 : Item134) (h48 : Sec
   intro G _ _ A c L hR hNHJ Y hY X hX hXY hYX ⟨p, f, hp, hf, hp3, hε⟩ R hRm
   have hq : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y) := hY.1.2.2.2
   have hs := Main148.isSimpleGroup_of_isLThreeEpsAt148 hf hε
-  have hZ := center_eq_bot_of_isQuasisimple_of_isSimple hq hs
+  have hZ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hs
   have heq := pPrimeCore_eq_pCore_of_center_eq_bot hY.1 hZ
   set eY : ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y ≃* ↥Y ⧸ CFSG.pCore 2 ↥Y :=
     QuotientGroup.quotientMulEquivOfEq heq with heYdef
@@ -87,7 +77,7 @@ theorem item154ProperWhenNHJ_L3_of (h148 : Item148R) (h134 : Item134) (h48 : Sec
     Group.IsPerfect.ofSurjective (f := eY.symm.toMonoidHom) eY.symm.surjective
   have : Nontrivial (↥Y ⧸ CFSG.pCore 2 ↥Y) := CFSG.LocalCores.isQuasisimple_nontrivial hq
   have : Nontrivial (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) := eY.symm.injective.nontrivial
-  have hε3 : IsLThreeEpsAt (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) p f := IsLThreeEpsAt.of_mulEquiv eY.symm hε
+  have hε3 : IsLThreeEpsAt (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) p f := Main148.isLThreeEpsAt_congr148 eY.symm hε
   have hdisp : ∀ (c' : G) (L' : Subgroup G) (r e f : ℕ) (_ : Fact r.Prime), 1 ≤ e → 1 ≤ f →
       f ∣ e → Subgroup.zpowers c' ∈ omegaA A →
       (∀ y ∈ Y, c' * y * c'⁻¹ * y⁻¹ ∈ pPrimeCoreOf 3 Y) →
@@ -106,22 +96,22 @@ theorem item154ProperWhenNHJ_L3_of (h148 : Item148R) (h134 : Item134) (h48 : Sec
   · rcases (hR.chosen136.2 c' hc' L' hL').1 with ⟨⟨φJ⟩⟩ | ⟨r, e, hr, he, hiso⟩ | ⟨⟨φ7⟩⟩ |
         ⟨⟨φM⟩⟩ | ⟨⟨φM⟩⟩
     · exact (hNHJ (allPointsHJ_of_point h134 h48 hR.toSec14Std hc' hL' ⟨φJ⟩)).elim
-    · have hiso' := Proof1515.isoLThreePi_congr ψ.symm hiso
+    · have hiso' := isoLThreePi_of_mulEquiv' ψ.symm hiso
       exact hdisp c' L' r e e hr he he dvd_rfl hc' htriv hL' hiso
         (Sec14.isLThreeEpsAt_of_isoLThreePi148 hiso')
-    · exact (Proof1515.not_isLThreeEpsAt_of_card_2520
-        (by rw [Nat.card_congr (ψ.trans φ7).toEquiv, card_alternatingGroup_seven]) p f hε3).elim
+    · exact (Item148Rank.not_isLThreeEpsAt_of_card_2520
+        (by rw [Nat.card_congr (ψ.trans φ7).toEquiv, card_alt7]) p f hε3).elim
     · exact (KFacts.KS14.not_isLThreeEpsAt_M22 p f
-        (IsLThreeEpsAt.of_mulEquiv (ψ.trans φM) hε3)).elim
+        (Main148.isLThreeEpsAt_congr148 (ψ.trans φM) hε3)).elim
     · exact (KFacts.KS14.not_isLThreeEpsAt_M12 p f
-        (IsLThreeEpsAt.of_mulEquiv (ψ.trans φM) hε3)).elim
-  · exact (Proof1515.not_isLThreeEpsAt_of_card_2520
-      (by rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_seven]) p f hε3).elim
+        (Main148.isLThreeEpsAt_congr148 (ψ.trans φM) hε3)).elim
+  · exact (Item148Rank.not_isLThreeEpsAt_of_card_2520
+      (by rw [Nat.card_congr ψ.toEquiv, card_alt7]) p f hε3).elim
   · exact hdisp c' L' r (f' * e') f' hr (Nat.mul_pos hf' he') hf' (Dvd.intro e' rfl) hc' htriv
       hL' hiso hε'
   · obtain ⟨ψ⟩ := ψ
     exact (not_isLThreeEpsAt_of_card_a10
-      (by rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_ten]) p f hε3).elim
+      (by rw [Nat.card_congr ψ.toEquiv, card_alt_ten]) p f hε3).elim
   · exact h5 G A c L hR hNHJ Y hY X hX hXY hYX c₅ L₅ n m hc₅ hL₅ hn hm hiso hε5 hC hC5 R hRm
 
 end Read

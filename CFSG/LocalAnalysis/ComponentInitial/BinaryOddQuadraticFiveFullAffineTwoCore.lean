@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveOrthogonalGroup
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -44,7 +47,7 @@ theorem tr_zero : tr (0 : E × ZMod 2) = 1 :=
     rfl
 
 theorem tr_rV_mul_self : tr (rV : E × ZMod 2) * tr rV = 1 := by
-  rw [← tr_add, add_self_eq_zero_zmod_two, tr_zero]
+  rw [← tr_add, f2_add_self, tr_zero]
 
 theorem conj_tr (k : (E × ZMod 2) ≃ᵃ[ZMod 2] (E × ZMod 2)) (v : E × ZMod 2) :
     k * tr v * k⁻¹ = tr (k.linear v) :=
@@ -74,7 +77,7 @@ theorem toAff_eq (g : (E × ZMod 2) ≃ₗ[ZMod 2] (E × ZMod 2)) : toAff g = g.
     fun B => by
       change B + (lam * b A.1 B.1) • rV + (lam * b A.1 (B + (lam * b A.1 B.1) • rV).1) • rV = B
       simp only [Prod.fst_add, Prod.smul_fst, rV, smul_zero, add_zero]
-      rw [add_assoc, add_self_eq_zero_zmod_two, add_zero]
+      rw [add_assoc, f2_add_self, add_zero]
 
 @[expose] def twoCoreMap (b : LinearMap.BilinForm (ZMod 2) E) (lam : ZMod 2)
     (A : E × ZMod 2) : (E × ZMod 2) ≃ᵃ[ZMod 2] (E × ZMod 2) :=
@@ -108,7 +111,7 @@ theorem twoCoreMap_mul (b : LinearMap.BilinForm (ZMod 2) E) (lam : ZMod 2)
     rintro _ ⟨A, rfl⟩
     refine ⟨A, eq_inv_of_mul_eq_one_left ?_⟩
     rw [twoCoreMap_mul, hb.self_eq_zero, mul_zero, zero_smul, add_zero,
-      add_self_eq_zero_zmod_two]
+      f2_add_self]
     exact AffineEquiv.ext fun B => by
       rw [twoCoreMap_apply]
       simp
@@ -251,7 +254,7 @@ theorem tr_rV_mem [FiniteDimensional (ZMod 2) E] (hE : Module.finrank (ZMod 2) E
     rw [tr_zero]
     exact K.one_mem
   smul_mem' := fun c v hv => by
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · change tr ((0 : ZMod 2) • v) ∈ K
       rw [zero_smul, tr_zero]
       exact K.one_mem
@@ -282,7 +285,7 @@ theorem linear_rV [FiniteDimensional (ZMod 2) E] (hE : Module.finrank (ZMod 2) E
       exact K.mul_mem (K.mul_mem hk hr) (K.inv_mem hk)
     rw [hT, Submodule.mem_span_singleton] at h1
     obtain ⟨c, hc⟩ := h1
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       exact absurd (k.linear.injective (hc.symm.trans (map_zero _).symm)) hrV
     · rw [← hc, one_smul]
@@ -324,7 +327,7 @@ theorem eq_one_of_fst [FiniteDimensional (ZMod 2) E] (hnd : b.Nondegenerate)
     {k : (E × ZMod 2) ≃ᵃ[ZMod 2] (E × ZMod 2)} (hk : k ∈ K) (h0 : k 0 = 0)
     (h : ∀ B, (k B).1 = B.1) : k = 1 := by
   obtain ⟨s, hs⟩ := exists_hEquiv_eq hnd hQ (linear_mem_of_apply_zero hK hk h0)
-  have hs1 : s = 1 := Subtype.ext (gl_ext fun x => by
+  have hs1 : s = 1 := Subtype.ext (i285_ext fun x => by
     have h1 := h (x, 0)
     rw [aff_apply, h0, add_zero, hs, hEquiv_apply] at h1
     exact h1)
@@ -338,13 +341,13 @@ theorem fst_eq_iff [FiniteDimensional (ZMod 2) E] (hE : Module.finrank (ZMod 2) 
   constructor
   · intro h
     have h1 : (k 0).1 = 0 := h 0
-    rcases zmod_two_cases (k 0).2 with h2 | h2
+    rcases zmod2_cases (k 0).2 with h2 | h2
     · exact Or.inl (eq_one_of_fst hnd hQ hK hk (Prod.ext h1 h2) h)
     · right
       have hk' : tr rV * k ∈ K := K.mul_mem (tr_rV_mem hE hb hnd hQ hK) hk
       have hk'0 : (tr rV * k : (E × ZMod 2) ≃ᵃ[ZMod 2] (E × ZMod 2)) 0 = 0 := by
         change rV + k 0 = 0
-        rw [show k 0 = rV from Prod.ext h1 h2, add_self_eq_zero_zmod_two]
+        rw [show k 0 = rV from Prod.ext h1 h2, f2_add_self]
       have h3 := eq_one_of_fst hnd hQ hK hk' hk'0 fun B => by
         change (rV + k B).1 = B.1
         rw [Prod.fst_add, h B]
@@ -433,7 +436,7 @@ theorem exists_mem_pSub_fst (e : E) :
         rw [fst_apply_of_mem_pSub hp, hpe, hpe', add_comm]⟩
       zero_mem' := ⟨1, P.one_mem, rfl⟩
       smul_mem' := fun c e ⟨p, hp, hpe⟩ => by
-        rcases zmod_two_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · exact ⟨1, P.one_mem, by rw [zero_smul]; rfl⟩
         · exact ⟨p, hp, by rw [one_smul, hpe]⟩ }
   rcases eq_bot_or_eq_top_of_invariant hb hnd TE (fun s e ⟨p, hp, hpe⟩ => by
@@ -476,8 +479,8 @@ theorem exists_mem_pSub_apply_zero (A : E × ZMod 2) :
     ∃ p ∈ pSub hE hb hnd hQ hK, p 0 = A := by
   obtain ⟨p, hp, hpe⟩ := exists_mem_pSub_fst (hE := hE) (hb := hb) (hnd := hnd) (hQ := hQ)
     (hK := hK) A.1
-  rcases zmod_two_cases ((p 0).2 + A.2) with h | h
-  · exact ⟨p, hp, Prod.ext hpe (eq_of_add_eq_zero_zmod2 h)⟩
+  rcases zmod2_cases ((p 0).2 + A.2) with h | h
+  · exact ⟨p, hp, Prod.ext hpe (eq_of_add_eq_zero_V h)⟩
   · refine ⟨tr rV * p, (pSub hE hb hnd hQ hK).mul_mem tr_rV_mem_pSub hp, Prod.ext ?_ ?_⟩
     · change (rV + p 0).1 = A.1
       rw [Prod.fst_add, hpe]
@@ -594,7 +597,7 @@ theorem exists_lin2_eq :
   let Ψ : LinearMap.BilinForm (ZMod 2) E := LinearMap.mk₂ (ZMod 2) (fun e x => lin2 (pE e) x)
     (fun e e' x => hadd e e' x)
     (fun c e x => by
-      rcases zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul, hzero, zero_smul]
       · rw [one_smul, one_smul])
     (fun e x y => map_add _ x y)
@@ -685,7 +688,7 @@ theorem isElemAbelian_twoCoreGroup (hb : b.IsAlt) (lam : ZMod 2) :
     abel
   · rintro _ ⟨A, rfl⟩
     rw [sq, twoCoreMap_mul, hb.self_eq_zero, mul_zero, zero_smul, add_zero,
-      add_self_eq_zero_zmod_two, twoCoreMap_zero]
+      f2_add_self, twoCoreMap_zero]
 
 theorem twoCoreGroup_regular (hb : b.IsAlt) (lam : ZMod 2) (x y : E × ZMod 2) :
     ∃! p, p ∈ twoCoreGroup hb lam ∧ p x = y := by

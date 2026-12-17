@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCKOutPB
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs3
 public import CFSG.HardMathSupport.Lang.Coordinator.ONanOuterSylowCyc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.OuterArith
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -73,7 +74,7 @@ theorem kOutP_of_fixedOrder (hLie : LieOrderFormulasInput)
         have hT3 : ¬ (t = .trialityD4 ∧ p = 3) := fun h => by omega
         exact mem_inner_of_lie_model_cyc hLie hb hadm hmodel ht hp hp2 hpJ hdiv hD4 hT3 hTp hTi hαp
           hαT
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     refine mem_inner_of_not_dvd_card_outer hp ?_ hαp
     rw [Nat.card_congr (equivalence (e.trans e')).toEquiv]

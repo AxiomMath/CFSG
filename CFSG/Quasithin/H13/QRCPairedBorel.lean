@@ -1,6 +1,14 @@
 module
 
 public import CFSG.Quasithin.H13.QRCPairedSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,20 +22,6 @@ open scoped MatrixGroups
 variable {A : Type*} [Group A] {k : Type} [Field k]
 
 section Lemmas
-
-theorem mem_normalizer_sup {X Y : Subgroup A} {g : A} (hX : g ∈ normalizer (X : Set A))
-    (hY : g ∈ normalizer (Y : Set A)) : g ∈ normalizer ((X ⊔ Y : Subgroup A) : Set A) := by
-  have h1 : (X ⊔ Y).map (MulAut.conj g).toMonoidHom = X ⊔ Y := by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' hX, map_conj_eq_of_mem_normalizer' hY]
-  refine mem_normalizer_iff.2 fun y => ⟨fun hy => ?_, fun hy => ?_⟩
-  · rw [← h1]
-    exact ⟨y, hy, rfl⟩
-  · rw [← h1] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have : z = y := by
-      have h2 : g * z * g⁻¹ = g * y * g⁻¹ := hzy
-      simpa using h2
-    rwa [← this]
 
 theorem sup_inf_eq_of_normalizes {W R K : Subgroup A} (hRW : R ≤ normalizer (W : Set A))
     (hWK : W ≤ K) (hKR : K ⊓ R = ⊥) : (W ⊔ R) ⊓ K = W := by
@@ -86,7 +80,7 @@ theorem fieldAut_eq_one_of_torus (σ : RingAut k)
         (Units.mk0 x hx)⁻¹) ∈ sl2UpperUnipotentSubgroup k ⊓ (splitTorusSLHom k).range :=
       ⟨h1, ⟨_, rfl⟩⟩
     rw [sl2_upperUnipotent_inf_torus, mem_bot, ← map_one (splitTorusSLHom k)] at h2
-    have h3 := splitTorusSLHom_injective h2
+    have h3 := OddPrimeInverters.splitTorusSLHom_injective h2
     rw [mul_inv_eq_one] at h3
     have h4 := congrArg Units.val h3
     simpa using h4
@@ -196,7 +190,7 @@ theorem paired_borel (hk : Nat.card k = 2 ^ n) (hn : 2 ≤ n)
   have hn1 : 1 ≤ n := by omega
   obtain ⟨s, hsR, hs⟩ := hsw
   have hs' : K₂.map (MulAut.conj s⁻¹).toMonoidHom = K₁ := by
-    rw [← hs, ← map_conj_mul, inv_mul_cancel]
+    rw [← hs, ← map_conj_mul_eq, inv_mul_cancel]
     have : (MulAut.conj (1 : A)).toMonoidHom = MonoidHom.id A := by
       ext y
       simp
@@ -247,7 +241,7 @@ theorem paired_borel (hk : Nat.card k = 2 ^ n) (hn : 2 ≤ n)
   have hBK : B ⊓ K = B₁₂ := by
     refine le_antisymm (fun x hx => ?_) (le_inf (le_sup_left.trans hNB) hB₁₂K)
     obtain ⟨hxB, hxK⟩ := mem_inf.1 hx
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hxK
+    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := mem_sup_of_comm hc hxK
     have hm₁ : x₁ ∈ stdSub θ₁ Bb := by
       refine mem_stdSub_borel_of_conj hk hn1 θ₁ hB₁B hK₁B hx₁ fun b hb => ?_
       have hbK : b ∈ K₁ := stdSub_le _ _ hb
@@ -279,20 +273,20 @@ theorem paired_borel (hk : Nat.card k = 2 ^ n) (hn : 2 ≤ n)
   refine ⟨hBN, hBK, hSK, ?_⟩
   have hU2 : IsPGroup 2 U :=
     (isPGroup_stdSub_upperUnipotent hk θ₁).to_sup_of_normal_left'
-      (isPGroup_stdSub_upperUnipotent hk θ₂) (le_normalizer_of_commute fun a ha b hb =>
+      (isPGroup_stdSub_upperUnipotent hk θ₂) (le_normalizer_of_elementwise_commute fun a ha b hb =>
         hc a (stdSub_le _ _ ha) b (stdSub_le _ _ hb))
   have hB₁U : stdSub θ₁ Bb ≤ normalizer (U : Set A) := by
     intro b hb
-    refine mem_normalizer_sup ?_ ?_
+    refine mem_normalizer_sup' ?_ ?_
     · have h1 := stdSub_normalizer_le θ₁ Ū
       rw [sl2_normalizer_upperUnipotent] at h1
       exact h1 hb
-    · exact mem_normalizer_of_commute fun y hy =>
+    · exact mem_normalizer_of_commutes fun y hy =>
         hc b (stdSub_le _ _ hb) y (stdSub_le _ _ hy)
   have hB₂U : stdSub θ₂ Bb ≤ normalizer (U : Set A) := by
     intro b hb
-    refine mem_normalizer_sup ?_ ?_
-    · exact mem_normalizer_of_commute fun y hy =>
+    refine mem_normalizer_sup' ?_ ?_
+    · exact mem_normalizer_of_commutes fun y hy =>
         hc' b (stdSub_le _ _ hb) y (stdSub_le _ _ hy)
     · have h1 := stdSub_normalizer_le θ₂ Ū
       rw [sl2_normalizer_upperUnipotent] at h1
@@ -333,10 +327,10 @@ theorem paired_borel (hk : Nat.card k = 2 ^ n) (hn : 2 ≤ n)
     exact le_sup_right
   have htor₁ : ∀ a : kˣ, ((θ₁.symm (splitTorusSLHom k a) : K₁) : A) ∈ B ∧
       ((θ₁.symm (splitTorusSLHom k a) : K₁) : A) ∈ K := fun a =>
-    ⟨hB₁B (coe_symm_mem_stdSub θ₁ (htB ⟨a, rfl⟩)), mem_sup_left (θ₁.symm _).2⟩
+    ⟨hB₁B (coe_symm_mem_stdSub θ₁ (htB ⟨a, rfl⟩)), Subgroup.mem_sup_left (θ₁.symm _).2⟩
   have htor₂ : ∀ a : kˣ, ((θ₂.symm (splitTorusSLHom k a) : K₂) : A) ∈ B ∧
       ((θ₂.symm (splitTorusSLHom k a) : K₂) : A) ∈ K := fun a =>
-    ⟨hB₂B (coe_symm_mem_stdSub θ₂ (htB ⟨a, rfl⟩)), mem_sup_right (θ₂.symm _).2⟩
+    ⟨hB₂B (coe_symm_mem_stdSub θ₂ (htB ⟨a, rfl⟩)), Subgroup.mem_sup_right (θ₂.symm _).2⟩
   have hU₁ : U ⊓ K₁ ≤ stdSub θ₁ Ū := by
     rw [← sup_inf_eq_of_le hc hd (stdSub_le θ₁ Ū)]
     exact inf_le_inf_right _ (sup_le_sup_left (stdSub_le θ₂ Ū) _)
@@ -361,7 +355,7 @@ theorem paired_borel (hk : Nat.card k = 2 ^ n) (hn : 2 ≤ n)
       have e₂ := hfix h₂ htor₂ hU₂
       subst e₁ e₂
       refine hCK r fun x hx => ?_
-      obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hx
+      obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := mem_sup_of_comm hc hx
       have f₁ : r * x₁ * r⁻¹ = x₁ := by
         have := h₁.apply ⟨x₁, hx₁⟩
         rw [sl_map_one] at this
@@ -383,11 +377,11 @@ theorem paired_borel (hk : Nat.card k = 2 ^ n) (hn : 2 ≤ n)
       set c : K₁ := θ₁.symm (splitTorusSLHom k a)
       have hc₂ : r * c * r⁻¹ ∈ K₂ := h₁.mem c.2
       have h1 := hcomm c (htor₁ a).1 (htor₁ a).2
-      obtain ⟨u₁, hu₁, u₂, hu₂, hu⟩ := exists_mul_of_mem_sup_of_commute
+      obtain ⟨u₁, hu₁, u₂, hu₂, hu⟩ := mem_sup_of_comm
         (fun a ha b hb => hc a (stdSub_le _ _ ha) b (stdSub_le _ _ hb)) h1
       have h2 : (c : A)⁻¹ * (r * c * r⁻¹) = u₁ * u₂ := by
         rw [hu, hc _ (K₁.inv_mem c.2) _ hc₂]
-      obtain ⟨e₁, -⟩ := eq_of_mul_eq_mul_of_inf_eq_bot hd (K₁.inv_mem c.2)
+      obtain ⟨e₁, -⟩ := eq_of_mul_eq_mul hd (K₁.inv_mem c.2)
         (stdSub_le _ _ hu₁) hc₂ (stdSub_le _ _ hu₂) h2
       have h3 : (c : A) ∈ stdSub θ₁ Ū := by
         have := (stdSub θ₁ Ū).inv_mem (e₁ ▸ hu₁ : (c : A)⁻¹ ∈ stdSub θ₁ Ū)
@@ -398,7 +392,7 @@ theorem paired_borel (hk : Nat.card k = 2 ^ n) (hn : 2 ≤ n)
         have : (⟨(c : A), c.2⟩ : K₁) = c := rfl
         rwa [this, MulEquiv.apply_symm_apply] at h4
       rw [sl2_upperUnipotent_inf_torus, mem_bot, ← map_one (splitTorusSLHom k)] at h5
-      exact ha (splitTorusSLHom_injective h5)
+      exact ha (OddPrimeInverters.splitTorusSLHom_injective h5)
   subst hr1
   simpa using hu
 

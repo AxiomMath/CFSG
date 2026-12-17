@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveNineExFixT
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveNineExFixS
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG.SignalizerFunctorTheorem.Quadratic (LGL)
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {M V₀ V U S H : Subgroup G}
-
-private theorem w16c_odd_card_fusionOddCore (H : Type) [Group H] [Finite H] :
-    Odd (Nat.card (fusionOddCore H)) := by
-  have h : fusionOddCore H = CFSG.pPrimeCore 2 H := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    exact and_congr Iff.rfl Nat.coprime_two_left.symm
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := H))
 
 private theorem w16c_pow_mem_center_of_isExtraspecial {Y : Type} [Group Y] {N : Subgroup Y}
     {q : ℕ} (hN : CFSG.IsExtraspecial q ↥N) {x : Y} (hx : x ∈ N) :
@@ -80,7 +71,7 @@ theorem false_of_kernel (c : ExCfg M V₀ V U S H φ p)
   let Sstar : Subgroup (LGL 2 D.W) := D.img Kn
   have hp2 : p ≠ 2 := by
     intro hp_eq
-    have hodd := w16c_odd_card_fusionOddCore X
+    have hodd := OddCoreLiftSC.odd_card_fusionOddCore X
     rw [c.card, hp_eq] at hodd
     norm_num at hodd
   have hbar_card : Nat.card (SevenK.barSub K φ V) = 2 := by

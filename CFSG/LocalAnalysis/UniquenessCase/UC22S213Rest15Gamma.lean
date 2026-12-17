@@ -16,6 +16,8 @@ import CFSG.CGT.Foote82.D1Steps
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight69R875
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 
 
@@ -44,7 +46,7 @@ theorem rankThreeGamma_le_of_small_sigma_rank
   have hp2 := S.hp.1.2.1
   have hLM : L ≤ S.M := hL.1.le
   have hLtop : L ≠ ⊤ := ne_top_of_le_ne_top
-    (uc22p20a_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
+    (uc22br4_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
   have hAut := UC6.R869S.pRank_mulAut_bar2_le_two hOut
     (hS.kProper.isKGroup L hLtop) hL.2.2 hp hp2 hpL
   obtain ⟨B, hBM, hBel, hBc⟩ :=
@@ -109,7 +111,7 @@ theorem pRank_le_of_mem_uniqueSet_of_le
     rw [← Subgroup.map_subgroupOf_eq_of_le hEH]
     exact Subgroup.map_mono hES
   have hPM : P ≤ M :=
-    PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup hM hE hEP hP.isPGroup
+    PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup hM hE hEP hP.isPGroup
   exact CFSG.pRank_le_of_isSylowOf_le hp hP.le hP hPM
 
 theorem rest15_exists_e9_mem_uniqueSet_of_centralizesBar
@@ -224,10 +226,10 @@ theorem rest15_overgroup_core_le_of_centralizesBar
     rw [← Subgroup.map_subgroupOf_eq_of_le hEH]
     exact Subgroup.map_mono hEP
   have hQM : Q ≤ S.M :=
-    PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup S.maxLocal hEU hEQ
+    PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup S.maxLocal hEU hEQ
       (P.isPGroup.map H.subtype)
   have hO3 : (CFSG.pCore 3 H).map H.subtype ≤ S.M :=
-    (Subgroup.map_mono (CFSG.fitting_pCore_le_sylow P)).trans hQM
+    (Subgroup.map_mono (BenderSuzuki.External.hkt_pCore_le_sylow P)).trans hQM
   have hO3map : (CFSG.pPrimeCore 3 H).map H.subtype ≤ S.M := by
     rwa [CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_eq_map
       Nat.prime_three H] at hO3'
@@ -297,7 +299,7 @@ theorem isComponentOf_inf_of_sup_pCore_of_pCore_eq_bot
         inf_eq_left.mpr (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L)]
     rwa [he] at h
   have hbot : pCoreOf 2 L ⊓ H = ⊥ := by
-    have h := hOinf.trans (CFSG.CGT.Foote82.pCoreOf_le_pCoreOf_of_isSubnormal hsub)
+    have h := hOinf.trans (PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hsub)
     rw [hO2] at h
     exact le_bot_iff.mp h
   have heq : L ⊓ H = X := by
@@ -316,7 +318,7 @@ theorem isComponentOf_inf_of_sup_pCore_of_pCore_eq_bot
     exact hx
   have hXsub : IsSubnormal X (H ⊓ M) := heq ▸ hsub
   have hX2 : pCoreOf 2 X = ⊥ := by
-    have h := CFSG.CGT.Foote82.pCoreOf_le_pCoreOf_of_isSubnormal hXsub
+    have h := PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hXsub
     rw [hO2] at h
     exact le_bot_iff.mp h
   have h2 : CFSG.pCore 2 X = ⊥ := by

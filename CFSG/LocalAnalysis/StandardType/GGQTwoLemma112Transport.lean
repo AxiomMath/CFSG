@@ -16,7 +16,7 @@ private theorem ggQ2xKDt_sub_mem (D : GGQ2Lin 3) (g : D.V ≃ₗ[ZMod 3] D.V)
   refine Subgroup.closure_induction
     (p := fun g _ => ∀ v : D.V, g v - v ∈ ggQ2xKDt_U0 D) ?_ ?_ ?_ ?_ hg v
   · rintro g ⟨k, hk, rfl⟩ v
-    rw [ggQ2xKDt_simpleRefl_apply]
+    rw [ggQ2xCN_simpleRefl_apply]
     have hmem : D.coroot k ∈ ggQ2xKDt_U0 D :=
       Submodule.subset_span ⟨⟨k, hk⟩, rfl⟩
     let c : D.V := D.root k v • D.coroot k
@@ -52,7 +52,7 @@ private theorem ggQ2xKDt_conj_coroot_mem (D : GGQ2Lin 3) (S : D.V ≃ₗ[ZMod 3]
     rw [map_smul, D.pairing, D.isCartan.1 j]
     decide
   have hr : D.simpleRefl j v0 = v0 - D.coroot j := by
-    rw [ggQ2xKDt_simpleRefl_apply, hv0, one_smul]
+    rw [ggQ2xCN_simpleRefl_apply, hv0, one_smul]
   have hvr : v0 - D.simpleRefl j v0 = D.coroot j := by
     rw [hr]; abel
   have hmem : (S * D.simpleRefl j * S⁻¹) (S v0) - S v0 ∈ ggQ2xKDt_U0 D :=
@@ -309,7 +309,7 @@ theorem ggQ2xKDt_range_res (D : GGQ2Lin 3) {n : ℕ}
       refine Subgroup.subset_closure ⟨i, ?_⟩
       intro v
       apply Subtype.ext
-      rw [ggQ2xKDt_res_apply D _ (v : D.V) v.2, ggQ2xKDt_simpleRefl_apply]
+      rw [ggQ2xKDt_res_apply D _ (v : D.V) v.2, ggQ2xCN_simpleRefl_apply]
       simp [ggQ2xKDt_α', ggQ2xKDt_h', hki]
     · change ggQ2xKDt_res D (1 : D.parab {k | k ≠ D.a}) ∈
         ggQ2WeylOf (ggQ2xKDt_h' D e) (ggQ2xKDt_α' D e)
@@ -331,7 +331,7 @@ theorem ggQ2xKDt_range_res (D : GGQ2Lin 3) {n : ℕ}
     apply LinearEquiv.ext
     intro v
     apply Subtype.ext
-    rw [ggQ2xKDt_res_apply D _ (v : D.V) v.2, ggQ2xKDt_simpleRefl_apply]
+    rw [ggQ2xKDt_res_apply D _ (v : D.V) v.2, ggQ2xCN_simpleRefl_apply]
     exact (congrArg Subtype.val (ht v)).symm
 
 noncomputable def ggQ2xKDt_T' (D : GGQ2Lin 3) (T : D.V ≃ₗ[ZMod 3] D.V)

@@ -240,7 +240,7 @@ theorem exists_twoParRad_of_isElemAbelian {X : Type} [Group X] [Finite X]
       ∃ s ∈ S₀, s ∉ Subgroup.centralizer (R : Set X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hR2 : IsPGroup 2 R := IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num)
-  obtain ⟨S₀, hS₀, hRS₀⟩ := A4.exists_isSylowTwoOf_ge le_top hR2
+  obtain ⟨S₀, hS₀, hRS₀⟩ := Loc442Q.exists_sylowTwo_ge le_top hR2
   obtain ⟨k, _, hk, e, he⟩ := exists_mulEquiv_sylow_eq hX hS₀
   have : Finite k := LinearFieldFour.finite_of_card_eq_four hk
   have hEU : R.map e.toMonoidHom ≤ projUnitriangular 3 k := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214D4RLine
 public import CFSG.RankThree.PartTwo.Sec21.Hering214D4RRefl
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4Shape
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityAB
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -105,7 +106,7 @@ theorem outer_reflection_shape (P : D4Par n F σ) {Ē : Subgroup (MulAut (C0 σ)
     · rw [h]; exact Subgroup.mem_zpowers σ
     · rw [h]; exact Subgroup.pow_mem _ (Subgroup.mem_zpowers σ) 2
   have hrange_ne : Θ'.range ≠ ⊥ := by
-    obtain ⟨a, haE, haI⟩ := IsConcreteLE.not_le_iff_exists.mp hout
+    obtain ⟨a, haE, haI⟩ := not_le_iff_exists_mem_notMem.mp hout
     intro hbot
     apply haI
     have : Θ a = 1 := by
@@ -175,13 +176,13 @@ theorem outer_reflection_shape (P : D4Par n F σ) {Ē : Subgroup (MulAut (C0 σ)
   have hel : (e : MulAut (C0 σ)) * l = l * e := congrArg Subtype.val (mul_comm' e l)
   have hβg : (e : MulAut (C0 σ)) g = g := by
     apply hinj
-    rw [← mulAut_mul_conj_mul_inv, hg, hel]
+    rw [← mul_conj_mul_inv, hg, hel]
     group
   have hφe' : c * (e : MulAut (C0 σ)) * c⁻¹ = e := congrArg Subtype.val hφe
   have hβx : (e : MulAut (C0 σ)) x = x := by
     apply hinj
     have hce : c * (e : MulAut (C0 σ)) = e * c := mul_inv_eq_iff_eq_mul.mp hφe'
-    rw [← mulAut_mul_conj_mul_inv, ← hc, ← hce]
+    rw [← mul_conj_mul_inv, ← hc, ← hce]
     group
   have hnot : MulAut.conj g ∉ Subgroup.zpowers (e : MulAut (C0 σ)) := by
     rintro ⟨k, hk0⟩

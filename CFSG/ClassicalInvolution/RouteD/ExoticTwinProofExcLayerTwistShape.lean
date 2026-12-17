@@ -86,7 +86,7 @@ theorem e6Certificate_root_theta : e6Certificate.root 70 = e6Theta :=
   List.ofFn_injective (by decide : List.ofFn (e6Certificate.root 70) = List.ofFn e6Theta)
 
 theorem isRoot_e6Theta : IsRoot .E6 e6Theta :=
-  (RootCertificate.isRoot_iff e6Certificate_check).2 ⟨70, by decide, e6Certificate_root_theta⟩
+  (RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2 ⟨70, by decide, e6Certificate_root_theta⟩
 
 theorem shapeOKAt_E6_mask2 :
     ShapeOKAt e6Certificate (natBits (τ := .E6) 2) 70
@@ -99,7 +99,7 @@ theorem shapeOKAt_E6_mask2 :
 theorem layerShape_E6_mask2 :
     LayerShape (signMaskChar .E6 2) e6Theta (Pi.single ⟨3, by decide⟩ 1)
       (Pi.single ⟨2, by decide⟩ 1) := by
-  have h := LayerShape.of_shapeOKAt e6Certificate_check shapeOKAt_E6_mask2
+  have h := LayerShape.of_shapeOKAt CertificateChecks.Batch113.e6Certificate_check shapeOKAt_E6_mask2
   have e1 : e6Certificate.root 70 = e6Theta := e6Certificate_root_theta
   have e2 : e6Certificate.root 3 = (Pi.single ⟨3, by decide⟩ 1 : Fin Tag.E6.rank → ℤ) := by
     decide

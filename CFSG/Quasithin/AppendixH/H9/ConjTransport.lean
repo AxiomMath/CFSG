@@ -75,23 +75,16 @@ theorem conjAut_zpowers (g t : MulAut V) :
   rw [conjAut, MonoidHom.map_zpowers]
   simp [MulAut.conj_apply]
 
-private theorem isElemAbelian_map {p : ℕ} {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    {E : Subgroup X} (h : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  have : IsMulCommutative E := h.1
-  refine ⟨inferInstance, fun x hx => ?_⟩
-  obtain ⟨y, hy, rfl⟩ := hx
-  rw [← map_pow, h.2 y hy, map_one]
-
 theorem isElemAbelian_conjAut_iff (p : ℕ) (g : MulAut V) (A : Subgroup (MulAut V)) :
     IsElemAbelian p (conjAut g A) ↔ IsElemAbelian p A := by
   constructor
   · intro h
-    have h' := isElemAbelian_map (MulAut.conj g⁻¹).toMonoidHom h
+    have h' := StandardType.ggIE_isElemAbelian_map (MulAut.conj g⁻¹).toMonoidHom h
     rw [← conjAut] at h'
     rw [← conjAut_mul, inv_mul_cancel, conjAut_one] at h'
     exact h'
   · intro h
-    exact isElemAbelian_map (MulAut.conj g).toMonoidHom h
+    exact StandardType.ggIE_isElemAbelian_map (MulAut.conj g).toMonoidHom h
 
 private theorem isElemAbelian2_conjAut_of_mem {g : MulAut V} {A : Subgroup (MulAut V)}
     (h : IsElemAbelian2 A) : IsElemAbelian2 (conjAut g A) := by
@@ -488,3 +481,14 @@ theorem twoResidual_eq_self_of_isPerfect {G : Type*} [Group G] [Finite G] {H : S
   simpa using (Subgroup.mem_subgroupOf (H := N) (K := H)).mp hxK
 
 end CFSG.ASVolI.ChH
+
+end
+
+namespace CFSG.ASVolI.ChH.Transport
+variable {V : Type*} [CommGroup V]
+
+public theorem conjAut_inv_conjAut (g : MulAut V) (A : Subgroup (MulAut V)) :
+    conjAut g⁻¹ (conjAut g A) = A := by
+  rw [← conjAut_mul, inv_mul_cancel, conjAut_one]
+
+end CFSG.ASVolI.ChH.Transport

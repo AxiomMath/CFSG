@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TIYPOutGen
 public import CFSG.ClassicalInvolution.Q3.Q3TLKGlobal
 public import CFSG.ClassicalInvolution.Q3.Q3TLKMF
 public import CFSG.ClassicalInvolution.Q3.Q3TLKLink
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -71,7 +72,7 @@ theorem false_of_sqDichotomy3 (h3 : OddThreeFreeInput) (hnab : ∃ x y : G, x * 
   have hsqt : locMk (conjClass3 K) e.u ⟨t, hty⟩ * locMk (conjClass3 K) e.u ⟨t, hty⟩ = 1 := by
     rw [← map_mul]
     have : (⟨t, hty⟩ : ↥(locLayer (conjClass3 K) e.u)) * ⟨t, hty⟩ = 1 :=
-      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two3 hJt.orderOf_eq_two)
+      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hJt.orderOf_eq_two)
     rw [this, map_one]
   have hnt : locMk (conjClass3 K) e.u ⟨t, hty⟩ ≠ 1 := locMk_involution_ne_one3 hJu hJt
   obtain ⟨hxJ2, hxJ1⟩ := involution_lift3 D i hnc hRJ.2.1 hxJR hsqt hnt hxJ
@@ -90,8 +91,8 @@ theorem false_of_sqDichotomy3 (h3 : OddThreeFreeInput) (hnab : ∃ x y : G, x * 
   have hccN : e.a * e.a ∈ Subgroup.normalizer (locLayer (conjClass3 K) e.u : Set G) :=
     Subgroup.mul_mem _ hcN hcN
   have hzu : z * e.u = e.u * z :=
-    (e.u_comm_z (CFSG.ClassicalInvolution.isSubnormal_le hR.cls.subnormal)
-      (CFSG.ClassicalInvolution.isSubnormal_le clsT.subnormal)).symm
+    (e.u_comm_z (Open.IsSubnormal.le hR.cls.subnormal)
+      (Open.IsSubnormal.le clsT.subnormal)).symm
   have hzN : z ∈ Subgroup.normalizer (locLayer (conjClass3 K) e.u : Set G) :=
     centralizer_le_normalizer_centralizingLayer hΩ.conjInvariant e.u
       (Subgroup.mem_centralizer_singleton_iff.mpr hzu)

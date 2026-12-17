@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4QNsq
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Filter.AtTopBot.Field
 
 public section
 
@@ -83,7 +85,7 @@ theorem base_up_explicit [Finite F] (hF : ringChar F ≠ 2) (hF4 : Nat.card F % 
     ∃ s0 s1 : F, s0 ^ 2 - c * s1 ^ 2 = m * c ∧
       Uel (!![2 * s0, c * (2 * s1); 2 * s1, 2 * s0]) ∈ Γ := by
   have hc0 : c ≠ 0 := ne_zero_of_not_isSquare hc
-  obtain ⟨s0, s1, hn⟩ := exists_norm_eq hF hc0 (m * c)
+  obtain ⟨s0, s1, hn⟩ := exists_sq_sub_mul_sq hF hc0 (m * c)
   obtain ⟨p, hp⟩ := exists_two_sq_sq (F := F) hF hF4
   let a : Matrix.SpecialLinearGroup (Fin 4) F := ⟨Ab c m p s0 s1, det_Ab c m p s0 s1 hc0 hm hn hp⟩
   let u : Matrix.SpecialLinearGroup (Fin 4) F := ⟨Ub c m s0 s1, det_Ub c m s0 s1 hm hn⟩
@@ -179,7 +181,7 @@ theorem base_low_uniform [Finite F] (hF : ringChar F ≠ 2) (hF4 : Nat.card F % 
     ∃ s t : F, (s ≠ 0 ∨ t ≠ 0) ∧ Lel (!![s, c * t; t, s]) ∈ Γ := by
   have hc0 : c ≠ 0 := ne_zero_of_not_isSquare hc
   obtain ⟨s0, s1, hn, hup⟩ := GenLocL4QNsqU.base_up_explicit hF hF4 hc hm Γ H1 H2
-  obtain ⟨w0, w1, hw⟩ := exists_norm_eq hF hc0 m
+  obtain ⟨w0, w1, hw⟩ := exists_sq_sub_mul_sq hF hc0 m
   let w : Matrix.SpecialLinearGroup (Fin 4) F :=
     ⟨GenLocL4QNsqU.Wb c m w0 w1, GenLocL4QNsqU.det_Wb c m w0 w1 hm hw⟩
   have hwΓ : w ∈ Γ := H1 w (G1_comm_X c m 0 w0 w1 hm) (G1_comm_Y c m 0 w0 w1 hm)

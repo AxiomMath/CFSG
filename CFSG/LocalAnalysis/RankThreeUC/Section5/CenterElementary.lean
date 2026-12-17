@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Section5.SpecialCommutatorCenterEqC
 public import CFSG.LocalAnalysis.RankThreeUC.Section3.CoprimeSpecialGroups.CommPowPow
 import all CFSG.LocalAnalysis.RankThreeUC.Section3.CoprimeSpecialGroups.CommPowPow
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.Local.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem center_sq_eq_one {X : Type} [Group X] [Finite X] (S : Subgroup X)
   have hcomm : ∀ x y : S, ⁅x, y⁆ ^ 2 = 1 := fun x y => by
     have hz : ⁅x, y⁆ ∈ Subgroup.center S := by
       rw [← hcc]; exact Subgroup.commutator_mem_commutator trivial trivial
-    have := Section3.CoprimeSpecialGroups.comm_pow_pow hz 2 1
+    have := commutatorElement_pow_pow_of_mem_center hz 2 1
     rw [pow_one, mul_one] at this
     rw [← this]
     exact commutatorElement_eq_one_iff_mul_comm.mpr ((Subgroup.mem_center_iff.mp (hsq x)) y).symm

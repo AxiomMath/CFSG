@@ -17,7 +17,7 @@ theorem exists_rootDiagUnit_mem_rootSpan_pair
   have hτ' : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := Or.inr hτ
   have hχ : ∀ γ, rootChar (fun j => ζ ^ iform β (Pi.single j 1)) γ = ζ ^ iform β γ := by
     intro γ
-    rw [SeitzReduction.F4Pilot.iform_eq_sum_mul_iform_single β γ, rootChar,
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right β γ, rootChar,
       ← Finset.prod_zpow_eq_zpow_sum]
     exact Finset.prod_congr rfl fun j _ => by rw [← zpow_mul, mul_comm]
   obtain ⟨v, i, hv⟩ := isRoot_iff_exists_smul_single.1 hβ

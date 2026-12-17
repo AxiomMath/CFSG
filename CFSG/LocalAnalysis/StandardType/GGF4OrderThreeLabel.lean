@@ -20,7 +20,6 @@ public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
 public import CFSG.Combinatorics.AperiodicOppositeComponents
@@ -29,7 +28,6 @@ public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.HardMathSupport.Dickson.I271.I202Full
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.CompSLOB
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacD
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacF4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
@@ -77,22 +75,16 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -144,27 +136,15 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1914TriSeitz434
 public import CFSG.RankThree.PartTwo.Sec19.Step199Proof
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-public import Certificates.Certificate10050
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -194,17 +174,26 @@ import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EForms
 import CFSG.LocalAnalysis.ComponentClassification.OddSelectorInner
 import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocle
 import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem ggHasLabel_C_of_statedClassicalModel {X : Type} [Group X] {n f : ℕ}
-    (h : CFSG.Open.StatedClassicalModel X .PSp n 2 f) : GGHasLabel ⟨.C, n, f⟩ X := by
-  obtain ⟨-, K, hF, hfin, hcard, ⟨e⟩⟩ := h
-  exact ⟨K, hF, hfin, hcard, ⟨e⟩⟩
 
 private theorem map_centralizer_singleton_eq_of_ker_eq_center {H G : Type} [Group H] [Group G]
     (π : H →* G) (hπ : Function.Surjective π) (hker : π.ker = Subgroup.center H)
@@ -255,7 +244,7 @@ private theorem component_le_map_of_ker_eq_center {H G : Type} [Group H] [Group 
       (fun g hg => hker ▸ MonoidHom.mem_ker.mpr hg) hJ'
   have hK'J : K' ≤ J := by
     rw [hJ]
-    exact CFSG.StandardType.le_largeEvenLayer ((isComponentOf_iff_open).mpr hK'c)
+    exact ggLe_layer ((isComponentOf_iff_open).mpr hK'c)
   calc J' = K'.map π := hK'map.symm
     _ ≤ J.map π := Subgroup.map_mono hK'J
 
@@ -272,7 +261,7 @@ private theorem nonempty_centerQuotientEquiv_subgroupMap {H G : Type} [Group H] 
     intro y
     apply Subtype.ext
     exact Subgroup.mem_center_iff.mp (hker ▸ hx) (y : H)
-  exact CFSG.RankThree.PartOne.nonempty_centerQuotientEquiv_of_surjective hP
+  exact Goldschmidt.G37.nonempty_centerQuotientEquiv hP
     (π.subgroupMap J) (MonoidHom.subgroupMap_surjective π J) hkerJ
 
 section CentralCover
@@ -286,7 +275,7 @@ theorem exists_surjective_adjointGroupF4_of_ggHasLabel {H : Type} [Group H] {f :
   let : Field K := hF
   let : Finite K := hfin
   have : CharP K 2 :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma56Ns.charP_two_of_card hcard
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   obtain ⟨eC⟩ := centerQuot_chevGroup_equiv (K := K) Tag.F4
   let e0 : CFSG.Blueprint.AdjointQuotient Tag.F4 K ≃* adjointGroup Tag.F4 K :=
     (QuotientGroup.quotientMulEquivOfEq
@@ -317,7 +306,7 @@ theorem not_three_dvd_card_center_of_ggHasLabel_F4 {H : Type} [Group H] [Finite 
   let : Field K := hF
   let : Finite K := hfin
   have : CharP K 2 :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma56Ns.charP_two_of_card hcard
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hcp := ExcSplitL.ggCenterPrime_recipe_F4 (K := K) Nat.prime_three (by norm_num)
   let ψ : H →* TableBF4.RecipeGroup K :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center H))
@@ -388,7 +377,7 @@ theorem ggF4OrderThree_layer_label {H : Type} [Group H] [Finite H] [Group.IsPerf
     orderOf_eq_prime (p := 3) (hp := h3) (by rw [← map_pow, hz3, map_one]) hπz1
   have hmodel := f4_order_three_model hcard π hπ hker hz3 hπzord hZ hJ hJc
   obtain ⟨eJ⟩ := nonempty_centerQuotientEquiv_subgroupMap π hker hJc.2.2
-  exact ggHasLabel_C_of_statedClassicalModel
+  exact GGK0LQ.lqRecC_hasLabel_of_model
     (CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv eJ.symm hmodel)
 
 end CFSG.StandardType

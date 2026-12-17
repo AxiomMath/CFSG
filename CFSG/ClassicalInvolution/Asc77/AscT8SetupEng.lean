@@ -28,7 +28,7 @@ theorem c27_setupE {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ omegaNbr Ω K)
   obtain ⟨S, hS⟩ := (hTJ'.2.1.to_sup_of_normal_right' hRK.2.1 hRn).exists_le_sylow
   obtain ⟨η, hη, hηinv⟩ := hl69 S
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer ((⨆ U ∈ η, U : Subgroup G) : Set G) :=
-    le_normalizer_biSup_of_acts hηinv
+    RouteD.TWT4.le_normalizer_iSup_of_forall hηinv
   exact ⟨S, R, T, ⨆ U ∈ η, U, ⟨mem_RSet_of_isSylow2In hK hRK, hRK.1, le_sup_right.trans hS⟩,
     ⟨hT, hTJ, le_sup_left.trans hS⟩,
     ⟨⟨η, ⟨S, hη, hηinv⟩, rfl⟩, iSup₂_le fun U hU => (hη.1 hU).2,

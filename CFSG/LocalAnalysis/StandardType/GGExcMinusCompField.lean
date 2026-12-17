@@ -51,10 +51,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import CFSG.LocalAnalysis.StandardType.GGInnLocalDefs

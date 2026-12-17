@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.AppendixH.H9.H93.ExplicitDefs
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,13 +20,9 @@ instance : DecidablePred A2Fixed := fun x => inferInstanceAs (Decidable (x 0 = x
 instance (ε a b : Fin 4 → ZMod 2) : Decidable (A2Fixes ε a b) :=
   inferInstanceAs (Decidable (A2fst ε a b = a ∧ A2snd ε a b = b))
 
-theorem A2vec_zero : ∀ ε : Fin 4 → ZMod 2, A2vec ε 0 = 0 := by decide
-
 theorem A2vec_of_A2Fixed : ∀ ε x : Fin 4 → ZMod 2, A2Fixed x → A2vec ε x = x := by decide
 
 theorem A2Fixed_zero : A2Fixed 0 := by decide
-
-theorem A2_add_self : ∀ a : Fin 4 → ZMod 2, a + a = 0 := by decide
 
 theorem A2_eps3_eq_one_of_ne_zero : ∀ ε : Fin 4 → ZMod 2, ε 3 ≠ 0 → ε 3 = 1 := by decide
 
@@ -42,9 +40,6 @@ theorem forall_A2Fixes_iff : ∀ a b : Fin 4 → ZMod 2,
 
 theorem A2Fixes_iff_of_eps3_eq_one : ∀ ε : Fin 4 → ZMod 2, ε 3 = 1 → ∀ a b : Fin 4 → ZMod 2,
     A2Fixes ε a b ↔ A2vec ε b = a := by decide
-
-theorem A2vec_add : ∀ ε u v : Fin 4 → ZMod 2, A2vec ε (u + v) = A2vec ε u + A2vec ε v := by
-  decide
 
 theorem A2Fixed_add : ∀ x y : Fin 4 → ZMod 2, A2Fixed x → A2Fixed y → A2Fixed (x + y) := by
   decide

@@ -4,23 +4,13 @@ public import CFSG.LieType.Ree.SmallReeFrattini
 public import CFSG.LieType.Ree.SmallReeBorelCosetAction
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeSeriesCoverTrivialPrime
 public import CFSG.LieType.Steinberg.CentralExt.FiniteFieldPairing
+import CFSG.Mathlib.Algebra.Group.Int.Defs
 
 public section
 
 namespace CFSG.LieType.Steinberg.CentralExt.SmallReeClosed
 
 open CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag CFSG.Blueprint.Chevalley
-
-theorem dvd_pow_sub_pow_mod (f n : ℕ) : ((3 : ℤ) ^ f - 1) ∣ (3 : ℤ) ^ n - 3 ^ (n % f) := by
-  have h : (3 : ℤ) ^ n = ((3 : ℤ) ^ f) ^ (n / f) * 3 ^ (n % f) := by
-    rw [← pow_mul, ← pow_add, Nat.div_add_mod]
-  rw [h, ← sub_one_mul]
-  apply dvd_mul_of_dvd_left
-  simpa using sub_dvd_pow_sub_pow ((3 : ℤ) ^ f) 1 (n / f)
-
-theorem three_pow_mul_le {e f : ℕ} (h : e < f) : (3 : ℤ) ^ e * 3 ≤ 3 ^ f := by
-  rw [← pow_succ]
-  exact pow_le_pow_right₀ (by norm_num) h
 
 theorem odd_three_pow (e : ℕ) : Odd ((3 : ℤ) ^ e) := Odd.pow (by decide)
 

@@ -14,10 +14,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem oddCore_eq_pPrimeCore_two (G : Type*) [Group G] :
-    CFSG.oddCore G = CFSG.pPrimeCore 2 G :=
-  (CFSG.oddCore_eq_piCore G).trans (CFSG.pPrimeCore_eq_piCore G 2).symm
-
 theorem Sec5Pair.proj_subnormal {K₁ K₂ : Subgroup G} {z : G} (h : Sec5Pair K₁ K₂ z)
     {P : Subgroup G} (_hP : P ≤ K₁ ⊔ K₂) (hsn : (P.subgroupOf (K₁ ⊔ K₂)).IsSubnormal) :
     ∃ P₂ : Subgroup G, P₂ ≤ K₂ ∧ (P₂.subgroupOf K₂).IsSubnormal ∧
@@ -72,14 +68,14 @@ theorem Sec5Pair.oddCore_subnormal [Finite G] {K₁ K₂ : Subgroup G} {z : G}
     (h : Sec5Pair K₁ K₂ z) {P : Subgroup G} (hP : P ≤ K₁ ⊔ K₂)
     (hsn : (P.subgroupOf (K₁ ⊔ K₂)).IsSubnormal) : CFSG.oddCore ↥P = ⊥ := by
   have hPp : CFSG.pPrimeCore 2 ↥(K₁ ⊔ K₂) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact h.oddCore_bot
   have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal (X := P.subgroupOf (K₁ ⊔ K₂)) hsn
   rw [hPp, le_bot_iff,
     Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)] at h1
   have h2 := CFSG.pPrimeCore_map_iso 2 (Subgroup.subgroupOfEquivOfLe hP)
   rw [h1, Subgroup.map_bot] at h2
-  rw [oddCore_eq_pPrimeCore_two]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact h2.symm
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -161,13 +161,13 @@ theorem ιU3_mk (g : unitarySU p f K 3) :
 theorem unitaryOp_toSesqU3 (A : GL (Fin 3) K)
     (hA : uStar h (A : Matrix (Fin 3) (Fin 3) K) * (A : Matrix (Fin 3) (Fin 3) K) = 1) :
     unitaryOp (toSesqU3 h A hA) = Matrix.toLin' (A : Matrix (Fin 3) (Fin 3) K) :=
-  LinearMap.ext fun x => (Matrix.toLin'_apply _ x).symm
+  LinearMap.ext fun x => (Matrix.mulVecLin_apply _ x).symm
 
 theorem unitaryOp_toSesqUnitary3 (g : unitarySU p f K 3) :
     unitaryOp (EscapingNotOddUnitary.toSesqUnitary h 3 g) =
       Matrix.toLin' ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) :=
   LinearMap.ext fun x => (EscapingNotOddUnitary.toSesqUnitary_apply h 3 g x).trans
-    (Matrix.toLin'_apply _ _).symm
+    (Matrix.mulVecLin_apply _ _).symm
 
 theorem u3_inner_false [Finite K] (hp2 : p ≠ 2)
     {β : MulAut (StatedProj (StatedSU 3 (p ^ f) K))} (hβ1 : β ≠ 1)
@@ -206,9 +206,9 @@ theorem u3_inner_false [Finite K] (hp2 : p ≠ 2)
       apply LinearMap.ext
       intro v
       have h1 : unitaryOp T (Matrix.toLin' (↑A⁻¹ : Matrix (Fin 3) (Fin 3) K) v) = v := by
-        rw [hTdef, unitaryOp_toSesqU3, Matrix.toLin'_apply, Matrix.toLin'_apply,
-          Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Matrix.one_mulVec]
+        rw [hTdef, unitaryOp_toSesqU3, Matrix.toLin'_apply', Matrix.toLin'_apply',
+          Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Units.val_mul,
+          mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
       have hinvT : unitaryOp T⁻¹ * unitaryOp T = 1 := by
         rw [show unitaryOp T⁻¹ * unitaryOp T = unitaryOp (T⁻¹ * T) from rfl, inv_mul_cancel]
         rfl
@@ -216,9 +216,9 @@ theorem u3_inner_false [Finite K] (hp2 : p ≠ 2)
           (Matrix.toLin' (↑A⁻¹ : Matrix (Fin 3) (Fin 3) K) v)) := by rw [h1]
         _ = Matrix.toLin' (↑A⁻¹ : Matrix (Fin 3) (Fin 3) K) v := by
           rw [← mul_apply_eq_comp, hinvT, one_apply_eq_self]
-    rw [hTi, hTdef, unitaryOp_toSesqU3, unitaryOp_toSesqUnitary3, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hψA,
-      Matrix.mul_assoc]
+    rw [hTi, hTdef, unitaryOp_toSesqU3, unitaryOp_toSesqUnitary3, Matrix.toLin'_apply',
+      Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hψA, Matrix.mul_assoc]
   have key := Catalog7L4EU.isComponentOf_map_of_intertwine (ιU3 h) (ιU3_injective h)
     (ιU3_range_normal h) he hX'
   have hc₀ : h.norm c₀ = 1 := by
@@ -233,7 +233,8 @@ theorem u3_inner_false [Finite K] (hp2 : p ≠ 2)
     refine ⟨c₀, hc₀, ?_⟩
     change unitaryOp (T * T) = c₀ • 1
     rw [show unitaryOp (T * T) = unitaryOp T * unitaryOp T from rfl, hTdef, unitaryOp_toSesqU3,
-      Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hAA, map_smul, Matrix.toLin'_one]
+      Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hAA,
+      ← Matrix.toLin'_apply', map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hT1 : QuotientGroup.mk' Zs T ≠ 1 := by
     intro h1
@@ -243,7 +244,7 @@ theorem u3_inner_false [Finite K] (hp2 : p ≠ 2)
     rw [hTdef, unitaryOp_toSesqU3] at hd
     have hAd : (A : Matrix (Fin 3) (Fin 3) K) = d • 1 := by
       apply Matrix.toLin'.injective
-      rw [hd, map_smul, Matrix.toLin'_one]
+      rw [hd, map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
       rfl
     apply hβ1
     apply MulEquiv.ext
@@ -282,7 +283,7 @@ theorem u3_inner_false [Finite K] (hp2 : p ≠ 2)
       _ = g := by rw [← h1, mul_inv_cancel_right]
   obtain ⟨Y, hY, ⟨σY, hσYs, hσYk, hσYv⟩, -⟩ :=
     OddClassSelector.central_lift _ hZc _ hφZ hφφ hX₂
-  rw [CatalogueBUnitaryB.fixedSubgroup_conj] at hY
+  rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hY
   have eX : X' ≃* X'.map (ιU3 h) := X'.equivMapOfInjective _ (ιU3_injective h)
   have hs₂ : SmallSource (X'.map (ιU3 h)) := OddClassSelector.smallSource_of_mulEquiv eX hs
   exact OddClassSelector.Catalog7L3.su_linear_false3 h hp2 (by rw [Module.finrank_fin_fun])

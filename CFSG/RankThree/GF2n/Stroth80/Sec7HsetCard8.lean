@@ -30,7 +30,7 @@ theorem sec7_Hset_card8 [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
   have hK2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hZK : Nat.card Z = Nat.card K := hS.card.symm
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZQB : Z ≤ QB B := hc.Z_le_QB.1
   have hLZ : Z ≤ Q ⊓ QB B := le_inf hc.Z_le_Q hZQB
   have hreg := hS.model.reg

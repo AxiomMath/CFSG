@@ -2,6 +2,9 @@ module
 
 public import CFSG.Goldschmidt75.Sig3Bal
 public import CFSG.SignalizerFunctorTheorem.Solvable.SmallPrimes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -83,21 +86,21 @@ theorem inf_centralizer_le_thetaOne {V B X : Subgroup G} {b c : G} (hV : IsPGrou
     Odd.of_dvd_nat hXodd (card_dvd_of_le inf_le_left)
   have hcN : zpowers c ≤ normalizer ((X ⊓ centralizer ({b} : Set G) : Subgroup G) : Set G) := by
     rw [zpowers_le]
-    exact mem_normalizer_inf (hXN hcB) (le_normalizer (mem_centralizer_singleton_iff.mpr hcb))
-  have hfac := le_commutator_sup_inf (isPGroup_zpowers hc2) hcN hYodd
+    exact mem_normalizer_inf_of_mem (hXN hcB) (le_normalizer (mem_centralizer_singleton_iff.mpr hcb))
+  have hfac := ComponentClassification.FooteLit.le_commutator_sup_inf_centralizer (isPGroup_zpowers_of_two hc2) hcN hYodd
   refine hfac.trans (sup_le ((commutator_mono hYO (zpowers_le.mpr hcV)).trans le_sup_left) ?_)
   have hZ : X ⊓ centralizer ({b} : Set G) ⊓ centralizer ((zpowers c : Subgroup G) : Set G) ≤
       oddCent c ⊓ oddCent b := by
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     refine le_inf ?_ (inf_le_left.trans hYO)
     exact (inf_le_inf_right _ inf_le_left).trans (hXC c hcB hc2)
   refine hZ.trans ?_
   have hZN : V ≤ normalizer ((oddCent c ⊓ oddCent b : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_le (hVc.trans (centralizer_le_normalizer_oddCent c))
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf (hVc.trans (centralizer_le_normalizer_oddCent c))
       (hVb.trans (centralizer_le_normalizer_oddCent b))
   have hZodd : Odd (Nat.card (oddCent c ⊓ oddCent b : Subgroup G)) :=
     Odd.of_dvd_nat (Balance.odd_card_oddCoreOf _) (card_dvd_of_le inf_le_right)
-  refine (le_commutator_sup_inf hV hZN hZodd).trans (sup_le_sup
+  refine (ComponentClassification.FooteLit.le_commutator_sup_inf_centralizer hV hZN hZodd).trans (sup_le_sup
     (commutator_mono inf_le_right le_rfl) (le_inf ?_ (inf_le_left.trans inf_le_right)))
   exact (inf_le_inf_right _ inf_le_left).trans (oddCent_inf_le_oddCentSub hcV)
 
@@ -107,8 +110,8 @@ theorem le_wE_of_mem_NSet (hp : FourPair S₁ S₂ V₁ V₂) (hsep : CoreSep S�
   obtain ⟨-, hθ⟩ := wE_spec hp hsep
   have hB₀E : zpowers b₁ ⊔ zpowers b₂ ≤ V₁ ⊔ V₂ :=
     sup_le_sup (zpowers_le.mpr hb₁) (zpowers_le.mpr hb₂)
-  have hb₁E : b₁ ∈ V₁ ⊔ V₂ := mem_sup_left hb₁
-  have hb₂E : b₂ ∈ V₁ ⊔ V₂ := mem_sup_right hb₂
+  have hb₁E : b₁ ∈ V₁ ⊔ V₂ := Subgroup.mem_sup_left hb₁
+  have hb₂E : b₂ ∈ V₁ ⊔ V₂ := Subgroup.mem_sup_right hb₂
   have hord₁ : orderOf b₁ = 2 := hp.orderOf_eq_two hb₁E hb₁1
   have hord₂ : orderOf b₂ = 2 := hp.orderOf_eq_two hb₂E hb₂1
   have hB₀el : IsElemAbelian 2 (zpowers b₁ ⊔ zpowers b₂ : Subgroup G) :=
@@ -143,10 +146,10 @@ theorem le_wE_of_mem_NSet (hp : FourPair S₁ S₂ V₁ V₂) (hsep : CoreSep S�
   · exact inf_centralizer_le_thetaOne hp.isPGroup_left
       (le_sup_left.trans (hp.le_centralizer_of_mem hbE))
       (le_sup_left.trans (hp.le_centralizer_of_mem hb₁E)) hb₁ hord₁
-      (mem_sup_left (mem_zpowers b₁)) hb2 hbB (hp.commute_mem hb₁E hbE) hX
+      (Subgroup.mem_sup_left (mem_zpowers b₁)) hb2 hbB (hp.commute_mem hb₁E hbE) hX
   · exact inf_centralizer_le_thetaOne hp.isPGroup_right
       (le_sup_right.trans (hp.le_centralizer_of_mem hbE))
       (le_sup_right.trans (hp.le_centralizer_of_mem hb₂E)) hb₂ hord₂
-      (mem_sup_right (mem_zpowers b₂)) hb2 hbB (hp.commute_mem hb₂E hbE) hX
+      (Subgroup.mem_sup_right (mem_zpowers b₂)) hb2 hbB (hp.commute_mem hb₂E hbE) hX
 
 end CFSG.Goldschmidt75

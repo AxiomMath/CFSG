@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.BHS7.CoverTransfer
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -11,17 +13,6 @@ namespace CFSG.CGT.PushingUpLit.BHS7
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.Campbell
 open scoped commutatorElement
-
-theorem card_sup_mul_card_inf_of_normal_aux {P : Type*} [Group P] (A N : Subgroup P)
-    [N.Normal] :
-    Nat.card (A ⊔ N : Subgroup P) * Nat.card (A ⊓ N : Subgroup P) =
-      Nat.card A * Nat.card N := by
-  have h1 : N.relIndex (A ⊔ N) = N.relIndex A := Subgroup.relIndex_sup_right A N
-  have h2 := Subgroup.relIndex_mul_card (H := N) (K := A ⊔ N)
-  have h3 := Subgroup.relIndex_mul_card (H := N) (K := A)
-  rw [inf_eq_left.mpr le_sup_right, h1] at h2
-  rw [inf_comm] at h3
-  rw [← h2, ← h3, mul_right_comm]
 
 theorem aimg_commutative {P : Type*} [Group P] {S Q U : Subgroup P} (α : S ≃* S) (hUQ : U ≤ Q)
     (hUc : ∀ q ∈ Q, ∀ u ∈ U, q * u = u * q) :
@@ -85,15 +76,15 @@ theorem eq_sup_inf_centralizer_of_aimg
       refine ⟨⟨hUQ hxU, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩, hxU⟩
       exact Subgroup.mem_centralizer_iff.mp hxc y (hU'S hy)
   have e5 : Nat.card S * Nat.card Z = Nat.card U * Nat.card Q := by
-    have h1 := card_sup_mul_card_inf_of_normal_aux U' Q
+    have h1 := card_sup_mul_card_inf_of_normal' U' Q
     rw [sup_comm U' Q, ← hSα, hZ, card_aimg hZS, card_aimg hUS] at h1
     exact h1
   have e6 : Nat.card S * Nat.card R = Nat.card C * Nat.card Q := by
-    have h1 := card_sup_mul_card_inf_of_normal_aux (S ⊓ Subgroup.centralizer (U' : Set P)) Q
+    have h1 := card_sup_mul_card_inf_of_normal' (S ⊓ Subgroup.centralizer (U' : Set P)) Q
     rw [hQĈ, hQĈinf, hĈcard] at h1
     exact h1
   have e7 : Nat.card (U ⊔ R : Subgroup P) * Nat.card Z = Nat.card R * Nat.card U := by
-    have h1 := card_sup_mul_card_inf_of_normal_aux R U
+    have h1 := card_sup_mul_card_inf_of_normal' R U
     rw [hUR, sup_comm] at h1
     exact h1
   have hpos : 0 < Nat.card Z * Nat.card S :=

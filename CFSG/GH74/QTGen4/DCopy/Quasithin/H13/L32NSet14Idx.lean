@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NSet14Idx
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14Act
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -49,7 +51,7 @@ theorem pCoreOf_L1T_le_F4 : pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ≤ trivSub V
   intro q hq
   have hq' : x * q * x⁻¹ ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) :=
     (mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
-      (mem_sup_left hxL)) q).mp hq
+      (Subgroup.mem_sup_left hxL)) q).mp hq
   have hqq := h2el _ (mul_mem hq hq')
   have e : (⟨q * (x * q * x⁻¹), hHX (CFSG.LieType.BorelTits.pCoreOf_le 2 _
       (mul_mem hq hq'))⟩ : ↥(nX T V)) = ⟨q, hHX (CFSG.LieType.BorelTits.pCoreOf_le 2 _ hq)⟩ *
@@ -165,7 +167,7 @@ theorem exists_T_not_triv_F4 : ∃ t ∈ T, t ∉ trivSub V (fsuV1 T V) := by
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hm', one_zpow]
   obtain ⟨Q, hQ⟩ := hyp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥(nX T V) Q (hTp.toSylow hTidx)
-  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := mem_smul_sylow.mpr (by
+  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := mem_smul_sylow_iff_inv_mul_mul_mem.mpr (by
     rw [show g⁻¹ * (g * ⟨y, hyX⟩ * g⁻¹) * g = ⟨y, hyX⟩ by group]
     exact hQ (mem_zpowers _))
   rw [hg] at hmem

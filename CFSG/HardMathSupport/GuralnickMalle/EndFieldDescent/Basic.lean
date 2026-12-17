@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection2.EndFieldRep
 public import CFSG.Walter.Bender1970.S1.FixedPointFreeBaseChange
 public import CFSG.HardMathSupport.GuralnickMalle.BasicGeneral
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -121,25 +122,6 @@ section Descent
 
 variable [Finite G]
 
-theorem conj_inv_mem_of_conj_mem {U : Subgroup G} {h : G}
-    (hh : ∀ u ∈ U, h * u * h⁻¹ ∈ U) :
-    ∀ u ∈ U, h⁻¹ * u * h ∈ U := by
-  classical
-  have hinj : Function.Injective fun x : U => (⟨h * x.1 * h⁻¹, hh x.1 x.2⟩ : U) := by
-    intro x y hxy
-    have hxy' : h * x.1 * h⁻¹ = h * y.1 * h⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (by
-      have := mul_left_cancel (mul_right_cancel hxy')
-      exact this)
-  intro u hu
-  obtain ⟨w, hw⟩ := Finite.surjective_of_injective hinj ⟨u, hu⟩
-  have hw' : h * w.1 * h⁻¹ = u := congrArg Subtype.val hw
-  have : w.1 = h⁻¹ * u * h := by
-    rw [← hw']
-    group
-  rw [← this]
-  exact w.2
-
 theorem map_fixSubGen_of_conj_mem {U : Subgroup G} {h : G}
     (hh : ∀ u ∈ U, h * u * h⁻¹ ∈ U) (w : ρ.asModule)
     (hw : w ∈ fixSubGen (endFieldRep ρ) U) :
@@ -153,7 +135,7 @@ theorem map_fixSubGen_of_conj_mem {U : Subgroup G} {h : G}
     _ = endFieldRep ρ h (endFieldRep ρ (h⁻¹ * u * h) w) := by
         rw [map_mul, mul_apply_eq_comp]
     _ = endFieldRep ρ h w := by
-        rw [hw _ (conj_inv_mem_of_conj_mem hh u hu)]
+        rw [hw _ (conj_mem_inv hh u hu)]
 
 theorem exists_algebraMap_of_finrank_fixSubGen_eq_one (k : Type*) [Field k]
     [Algebra (End F[G] ρ.asModule) k] (U : Subgroup G) (h : G)
@@ -177,7 +159,7 @@ theorem exists_algebraMap_of_finrank_fixSubGen_eq_one (k : Type*) [Field k]
   have hdimC : finrank K C = 1 := by
     rw [← finrank_fixSubGen_extendScalars ρ k U]
     exact h1
-  have hCinv : ∀ u ∈ U, h⁻¹ * u * h ∈ U := conj_inv_mem_of_conj_mem hh
+  have hCinv : ∀ u ∈ U, h⁻¹ * u * h ∈ U := conj_mem_inv hh
   let ψ : C →ₗ[K] C :=
     { toFun := fun w => ⟨σ h w.1, map_fixSubGen_of_conj_mem ρ hh w.1 w.2⟩
       map_add' := fun x y => by

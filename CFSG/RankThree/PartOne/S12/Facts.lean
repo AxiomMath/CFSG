@@ -28,3 +28,18 @@ theorem Sec12Facts.of_nodes (h122 : Node122) (h122b : Node122b) (h123 : Node123)
     h125 G p A c L E h⟩
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartOne.K1320
+open CFSG.RankThree
+open scoped commutatorElement
+set_option maxRecDepth 100000
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {B : Subgroup G} {c' : G} {J : Subgroup G} {E : Subgroup G}
+
+public theorem torusImage_le_reflectionGroup (hF' : Sec12Facts G p B c' J E) :
+    torusImage E J ≤ reflectionGroup p E := by
+  rw [hF'.three.1]
+  exact Subgroup.closure_mono (fun x hx => hx.1)
+
+end CFSG.RankThree.PartOne.K1320

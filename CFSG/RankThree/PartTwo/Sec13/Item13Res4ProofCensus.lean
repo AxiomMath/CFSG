@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.StatementsComponents
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,10 +49,6 @@ theorem exists_orderOf_eq_three_forall_fixed [Finite X] {B : Subgroup (MulAut X)
     exact Nat.modEq_zero_iff_dvd.mp (hmod.symm.trans (Nat.modEq_zero_iff_dvd.mpr h3))
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := fixedSubgroup B) 3 hF3
   exact ⟨x, by rw [Subgroup.orderOf_coe, hx], x.2⟩
-
-theorem card_eq_card_ker_mul_card_range {H H' : Type*} [Group H] [Group H'] (f : H →* H') :
-    Nat.card H = Nat.card f.ker * Nat.card f.range := by
-  rw [← Subgroup.index_ker, Subgroup.card_mul_index]
 
 theorem not_le_range_conj [Finite X] {B : Subgroup (MulAut X)} (hB : ∀ β ∈ B, β ^ 3 = 1)
     (hB9 : Nat.card B = 9) {Z₀ : Subgroup X} (hZ₀ : Nat.card Z₀ ≤ 3)
@@ -117,8 +114,8 @@ theorem not_le_range_conj [Finite X] {B : Subgroup (MulAut X)} (hB : ∀ β ∈ 
     · intro w w' h
       simp only [Subtype.mk.injEq] at h
       exact Subtype.ext (Subtype.ext h)
-  have h1 := card_eq_card_ker_mul_card_range ψ
-  have h2 := card_eq_card_ker_mul_card_range f
+  have h1 := orth_card_eq_ker_mul_range ψ
+  have h2 := orth_card_eq_ker_mul_range f
   have h3 : Nat.card f.range ≤ Nat.card ψ.ker := Subgroup.card_le_of_le hfr
   rw [hψr, hB9] at h1
   have hk : 0 < Nat.card ψ.ker := Nat.card_pos

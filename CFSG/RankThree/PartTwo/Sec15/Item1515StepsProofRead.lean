@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14PGL
 import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.RankThree.PartTwo.Sec15.Item157
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -76,7 +77,7 @@ theorem not_isA6CoverTimesA5_of_isQuasisimple (hq : IsQuasisimple Q) :
     omega
   · subst h
     have : Nontrivial (alternatingGroup (Fin 5)) := by
-      have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := card_alternatingGroup_five
+      have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := card_alternatingGroup_fin_five
       rw [← Finite.one_lt_card_iff_nontrivial]
       omega
     exact (not_nontrivial_iff_subsingleton.mpr inferInstance) eV.symm.injective.nontrivial
@@ -108,21 +109,6 @@ end Quasisimple
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem three_dvd_card_of_mem_scriptY4 {A Y : Subgroup G} {LB : Subgroup G → Subgroup G}
-    (hY : Y ∈ scriptY4 A LB) : 3 ∣ Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) := by
-  have hO2 : CFSG.pCore 2 ↥Y ≠ ⊤ := by
-    intro h2
-    obtain ⟨-, -, -, -, hs, -⟩ := hY
-    have hnt := hs.toNontrivial
-    obtain ⟨x, hx⟩ := exists_ne (1 : (↥Y ⧸ CFSG.pCore 2 ↥Y) ⧸
-      Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y))
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
-    apply hx
-    rw [(QuotientGroup.eq_one_iff y).mpr (h2 ▸ Subgroup.mem_top y)]
-    rfl
-  exact three_dvd_card_quotient_of_eq_oPrimeResidualOf hY.2.1 (CFSG.pCore 2 ↥Y) hO2
-
 theorem pPrimeCore_ne_top_of_mem_scriptY4 {A Y : Subgroup G} {LB : Subgroup G → Subgroup G}
     (hY : Y ∈ scriptY4 A LB) : CFSG.pPrimeCore 3 ↥Y ≠ ⊤ := by
   intro htop
@@ -153,22 +139,8 @@ theorem isQuasisimple_quot_pPrimeCore {A Y : Subgroup G} {LB : Subgroup G → Su
     · exact hc
   exact CFSG.LocalCores.isQuasisimple_of_surjective hq f hsurj hker
 
-theorem isoLThreePi_congr {X X' : Type} [Group X] [Group X'] (e : X ≃* X') {p f : ℕ}
-    [Fact p.Prime] (h : Sec4.IsoLThreePi X p f) : Sec4.IsoLThreePi X' p f := by
-  rcases h with ⟨h1, ⟨φ⟩⟩ | ⟨h2, ⟨φ⟩⟩
-  · exact Or.inl ⟨h1, ⟨e.symm.trans φ⟩⟩
-  · exact Or.inr ⟨h2, ⟨e.symm.trans φ⟩⟩
-
-theorem isTripleCover_congr {X X' S : Type*} [Group X] [Group X'] [Group S] (e : X ≃* X')
-    (h : Sec4.IsTripleCover X S) : Sec4.IsTripleCover X' S := by
-  obtain ⟨hcard, ⟨φ⟩⟩ := h
-  have hc : (Subgroup.center X).map e.toMonoidHom = Subgroup.center X' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ⟨(QuotientGroup.congr _ _ e hc).symm.trans φ⟩⟩
-  rw [← hc, Subgroup.card_map_of_injective e.injective, hcard]
-
 theorem nontrivial_alternatingGroup_five : Nontrivial (alternatingGroup (Fin 5)) := by
-  rw [← Finite.one_lt_card_iff_nontrivial, card_alternatingGroup_five]
+  rw [← Finite.one_lt_card_iff_nontrivial, card_alternatingGroup_fin_five]
   norm_num
 
 theorem nontrivial_J2 : Nontrivial CFSG.Blueprint.NativeSporadic.J2 := by
@@ -239,15 +211,15 @@ theorem cases148_of_mem_scriptY4 {A : Subgroup G} {LB : Subgroup G → Subgroup 
       exact Or.inl ⟨e0.symm.trans φ⟩
     · obtain ⟨φ⟩ := hφ
       exact Or.inr (Or.inl ⟨hL, ⟨e0.symm.trans φ⟩⟩)
-    · exact Or.inr (Or.inr (Or.inl ⟨p, f, e, hp, hf, he, hiso, IsLThreeEpsAt.of_mulEquiv e0 hε⟩))
-    · exact Or.inr (Or.inr (Or.inr ⟨hJ, Or.inl (isTripleCover_congr e0 h6)⟩))
+    · exact Or.inr (Or.inr (Or.inl ⟨p, f, e, hp, hf, he, hiso, Main148.isLThreeEpsAt_congr148 e0 hε⟩))
+    · exact Or.inr (Or.inr (Or.inr ⟨hJ, Or.inl (KFacts.KS14.isTripleCover_congr e0 h6)⟩))
     · obtain ⟨φ⟩ := hφ
       exact Or.inr (Or.inr (Or.inr ⟨hJ, Or.inr ⟨e0.symm.trans φ⟩⟩))
   ·
     obtain ⟨c', d, L', hc', hL', hJ, -, -, -, -, h⟩ := h3
     rcases h with hON | hCP | hA6A5 | hφ | hφ | ⟨h7, hφ⟩
     · exact Or.inr (Or.inl ⟨c', L', hc', hL', hJ,
-        Or.inl (isTripleCover_congr e0 hON)⟩)
+        Or.inl (KFacts.KS14.isTripleCover_congr e0 hON)⟩)
     · exact (not_isCentralProductA6Covers_of_isQuasisimple hqX hCP).elim
     · exact (not_isA6CoverTimesA5_of_isQuasisimple hqX hA6A5).elim
     · obtain ⟨φ⟩ := hφ
@@ -262,7 +234,7 @@ theorem cases148_of_mem_scriptY4 {A : Subgroup G} {LB : Subgroup G → Subgroup 
     exact Or.inr (Or.inr (Or.inl ⟨⟨e0.symm.trans φ⟩, hL7, hW⟩))
   ·
     obtain ⟨c', -, L', n, m, hc', hL', hn, hm, hiso, -, -, -, hε, -⟩ := h5
-    exact Or.inr (Or.inr (Or.inr ⟨c', L', n, m, hc', hL', hn, hm, isoLThreePi_congr e0 hiso,
+    exact Or.inr (Or.inr (Or.inr ⟨c', L', n, m, hc', hL', hn, hm, isoLThreePi_of_mulEquiv' e0 hiso,
       hε⟩))
   ·
     obtain ⟨hφ, -⟩ := h6
@@ -308,7 +280,7 @@ theorem cases148_of_mem_scriptY4 {A : Subgroup G} {LB : Subgroup G → Subgroup 
     have key : ∀ J : Subgroup G, J ≤ Y → img148 A Y J = ⊥ →
         ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Y (J ⊔ A)) p f → False := by
       intro J hJY hJ p f hZ
-      rw [img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
+      rw [Sec14.img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
       obtain ⟨a, b, hab⟩ := KFacts.KS14.ks15Z3PGLNonabelian _ p f hZ
       exact hab (img148_comm hAab a b)
     rcases hbot with h | h

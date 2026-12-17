@@ -63,7 +63,7 @@ theorem card_sylow_two_of_isReeType_one {L : Type} [Group L] [Finite L]
   have hS'card : Nat.card (S' : Subgroup L) = 2 ^ f := Sylow.card_eq_multiplicity S'
   have h24fac : (24 : ℕ).factorization 2 = 3 := by
     rw [show (24 : ℕ) = 2 ^ 3 * 3 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
   have hf_le : f ≤ 3 := by

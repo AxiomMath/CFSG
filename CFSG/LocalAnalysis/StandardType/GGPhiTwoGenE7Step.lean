@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenLabels
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoRank
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.RootCharacterConjugation
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,7 +42,7 @@ theorem e7A1D6_le_iSup_phiTwoComp
     have h : 2 ^ 2 ≤ 2 ^ (fv : ℕ) := by rw [← hKcard]; norm_num at hK4 ⊢; exact hK4
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp h
   have hp : p.Prime := Fact.out
-  have h2ne : (2 : ZMod p) ≠ 0 := ggPhiTwoStep_two_ne_zero hp2
+  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hθne : (fun j => (e7Theta j : ZMod p)) ≠ 0 := by
     intro hcon
     have hne : ¬ ∀ j, (p : ℤ) ∣ e7Theta j :=
@@ -213,7 +214,7 @@ theorem e7A1D6_le_iSup_phiTwoComp
     have hyadj : y ∈ adjointGroup .E7 (AlgebraicClosure K) := by
       rw [hydef]
       exact mul_mem (mul_mem (inv_mem hg0C)
-        (CFSG.StandardType.TableBExcTwo.baseChangeGL_mem_adjointGroup
+        (Quasithin.R3c18.baseChangeGL_mem_adj
           (algebraMap K (AlgebraicClosure K)) (g.1).2)) hg0C
     have hycomm : ∀ t : Fin Tag.E7.rank → ZMod p,
         y * rootDiagUnit .E7 (TableBExc.E6Three.zetaVec ζ hζ t) =

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.LinModelDefs
 public import CFSG.LocalAnalysis.EvenBN.U5.LinSec42E
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -25,19 +29,6 @@ theorem mem_of_two_pow_odd_pow (E : Subgroup G) {z : G} {a m : ℕ} (hz : z ^ 2 
   obtain ⟨s, hs⟩ := exists_pow_eq_self_of_coprime hcop
   have := E.pow_mem hzm s
   rwa [hs] at this
-
-theorem comm_mul_central {c c' : G} (hc : c ∈ Subgroup.center G) (hc' : c' ∈ Subgroup.center G)
-    (a b : G) : ⁅a * c, b * c'⁆ = ⁅a, b⁆ := by
-  have hc1 : ∀ g : G, c * g = g * c := fun g => (Subgroup.mem_center_iff.1 hc g).symm
-  have hc2 : ∀ g : G, c' * g = g * c' := fun g => (Subgroup.mem_center_iff.1 hc' g).symm
-  calc ⁅a * c, b * c'⁆ = a * (c * b) * c' * c⁻¹ * a⁻¹ * c'⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * (b * c) * c' * c⁻¹ * a⁻¹ * c'⁻¹ * b⁻¹ := by rw [hc1 b]
-    _ = a * b * (c * c') * c⁻¹ * a⁻¹ * c'⁻¹ * b⁻¹ := by group
-    _ = a * b * (c' * c) * c⁻¹ * a⁻¹ * c'⁻¹ * b⁻¹ := by rw [hc1 c']
-    _ = a * b * (c' * a⁻¹) * c'⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * c') * c'⁻¹ * b⁻¹ := by rw [hc2 a⁻¹]
-    _ = ⁅a, b⁆ := by simp only [commutatorElement_def]; group
 
 end Arith
 
@@ -91,7 +82,7 @@ theorem aut_trivial {E N : Subgroup Γ} [E.Normal] (_hEN : E ≤ N)
     have hq : q (⁅a, b⁆⁻¹ * α ⁅a, b⁆) = 1 := by
       rw [map_commutatorElement α a b, hαa, hαb]
       simp only [map_mul, map_inv, map_commutatorElement]
-      rw [comm_mul_central (hcentral na hna) (hcentral nb hnb), inv_mul_cancel]
+      rw [commutator_mul_central_gc (hcentral na hna) (hcentral nb hnb), inv_mul_cancel]
     have hmem : ⁅a, b⁆⁻¹ * α ⁅a, b⁆ ∈ E := (QuotientGroup.eq_one_iff _).1 hq
     exact hmem
   have hall : (⊤ : Subgroup Γ) ≤ T := hperf.trans (sup_le hcomm hET)
@@ -395,7 +386,7 @@ theorem card_fix_le (h : OutCtx L E N R) (hF7 : LinCase.L3FixedStatement) {f : �
     · exact inf_le_inf_right _ h.EN
   have hcard1 := lin_card_image_mul L N Z hZL
   rw [hNZ] at hcard1
-  have hcard2 := Common.card_sup_mul_card_inf_eq (A := E) (B := Z) (hZL.trans h.LE)
+  have hcard2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := E) (B := Z) (hZL.trans h.LE)
   have hk : 0 < Nat.card (E ⊓ Z : Subgroup G) := Nat.card_pos
   have heq : Nat.card (E ⊔ Z : Subgroup G) = Nat.card E * Nat.card (imgSE L N Z) := by
     refine Nat.eq_of_mul_eq_mul_right hk ?_

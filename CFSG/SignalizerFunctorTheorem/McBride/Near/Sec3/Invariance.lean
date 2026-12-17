@@ -37,10 +37,6 @@ theorem Admits.sup {Q X Y : Subgroup G} (hX : Admits Q X) (hY : Admits Q Y) :
 theorem Admits.mono_left {Q Q' X : Subgroup G} (h : Admits Q X) (hQ : Q' ≤ Q) : Admits Q' X :=
   hQ.trans h
 
-theorem commute_of_mem {A : Subgroup G} (hA : IsMulCommutative A) {g a : G} (hg : g ∈ A)
-    (ha : a ∈ A) : Commute g a :=
-  congrArg Subtype.val (hA.is_comm.comm (⟨g, hg⟩ : A) ⟨a, ha⟩)
-
 theorem commute_conj_iff {a u k : G} (hu : Commute u a) :
     Commute (u * k * u⁻¹) a ↔ Commute k a := by
   have h1 : u * a * u⁻¹ = a := by rw [hu.eq, mul_assoc, mul_inv_cancel, mul_one]

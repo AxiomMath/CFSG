@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S12TriA
 public import CFSG.Fischer.Classification.Basic.Trichotomy
 public import CFSG.Fischer.Classification.PartII.O3.Kill
 public import CFSG.Fischer.Classification.PartII.O3.Single
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -131,15 +132,6 @@ theorem four_le_ncard_localClass (hP : Pair X D) {d : X}
   calc 4 = ({x, y, s, x * s * x} : Set X).ncard := h4.symm
     _ ≤ (LocalClass D d).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
 
-theorem mem_normalizer_of_conj {G : Type*} [Group G] {N : Subgroup G} {c : G}
-    (h1 : ∀ n ∈ N, c * n * c⁻¹ ∈ N) (h2 : ∀ n ∈ N, c⁻¹ * n * c ∈ N) :
-    c ∈ normalizer (N : Set G) := by
-  rw [mem_normalizer_iff]
-  intro n
-  refine ⟨h1 n, fun h => ?_⟩
-  have := h2 _ h
-  simpa [mul_assoc] using this
-
 open Classical in
 @[expose] noncomputable def piHom {d : X} (h2 : (commutator X).index = 2) (hd2 : d * d = 1) :
     centralizer ({d} : Set X) →* X where
@@ -173,12 +165,6 @@ theorem index_commutator_eq_two (hP : Pair X D) {d : X} (hdX : d ∉ commutator 
     hdX (by rw [Subgroup.index_eq_one.mp h]; exact mem_top d)
   omega
 
-theorem localGroup_le_centralizer_self (d : X) :
-    LocalGroup D d ≤ centralizer ({d} : Set X) := by
-  rw [LocalGroup, closure_le]
-  intro f hf
-  exact mem_centralizer_singleton_iff.mpr hf.2.2
-
 theorem conj_mem_localGroup_of_commute (hP : Pair X D) {d c : X} (hc : c * d = d * c) {l : X}
     (hl : l ∈ LocalGroup D d) : c * l * c⁻¹ ∈ LocalGroup D d := by
   have hle : (LocalGroup D d).map (MulAut.conj c).toMonoidHom ≤ LocalGroup D d := by
@@ -210,7 +196,7 @@ theorem triGood_of_local (hH : Hyp X D) (hna : ∃ a b : commutator X, a * b ≠
   have := Pair.finite hP
   have h2 := index_commutator_eq_two hP hdX
   have hd2 : d * d = 1 := Pair.mul_self hP hd
-  have hLC := localGroup_le_centralizer_self (D := D) d
+  have hLC := Recognition.R3.localGroup_le_centralizer (E := D) d
   set L := LocalGroup D d with hL
   set π : L →* X := (piHom h2 hd2).comp (Subgroup.inclusion hLC) with hπ
   have hπv : ∀ l : L, π l = if (l : X) ∈ commutator X then (l : X) else l * d := fun l =>
@@ -247,7 +233,7 @@ theorem triGood_of_local (hH : Hyp X D) (hna : ∃ a b : commutator X, a * b ≠
       calc c * l * c⁻¹ * d = c * l * (c⁻¹ * d) := by group
         _ = c * (l * d) * c⁻¹ := by rw [hc']; group
   have hNn : commutator X ⊓ centralizer {d} ≤ normalizer (N : Set X) := fun c hc =>
-    mem_normalizer_of_conj (hconj c hc) (by simpa using hconj c⁻¹ (inv_mem hc))
+    mem_normalizer_of_both (hconj c hc) (by simpa using hconj c⁻¹ (inv_mem hc))
   have hCN : ∀ c ∈ commutator X ⊓ centralizer {d}, (∀ n ∈ N, c * n = n * c) → c = 1 := by
     rintro c ⟨hcX, hcd⟩ hcN
     have hcd' : c * d = d * c := mem_centralizer_singleton_iff.mp hcd

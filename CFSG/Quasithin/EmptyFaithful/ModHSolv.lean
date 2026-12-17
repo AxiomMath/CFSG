@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.ModHBr
 public import CFSG.Quasithin.EmptyFaithful.ModGRed2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -29,7 +32,7 @@ theorem isSolvable_sup_of_le_normalizer {G : Type} [Group G] [Finite G] {Y S : S
   have hρ : Function.Surjective ρ := by
     intro q
     obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    obtain ⟨p, hp, t, ht, hz⟩ := ModG.Red.exists_mul_of_mem_sup' hN z.2
+    obtain ⟨p, hp, t, ht, hz⟩ := SBd8.mem_sup_of_le_normalizer hN z.2
     refine ⟨⟨⟨t, hSZ ht⟩, Subgroup.mem_subgroupOf.mpr ht⟩, ?_⟩
     show QuotientGroup.mk (⟨t, hSZ ht⟩ : ↥(Y ⊔ S)) = QuotientGroup.mk z
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -51,12 +54,12 @@ theorem solvNine_of_sylow {X : Type} [Group X] [Finite X] {S₀ : Subgroup X}
     (h : ∀ Y : Subgroup X, S₀ ≤ Subgroup.normalizer (Y : Set X) → Group.IsSolvable ↥Y →
       9 ∣ Nat.card ↥Y → False) : SolvNine X := by
   intro P Y hP hN hs h9
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hS₀ hP
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hS₀ hP
   let φ : X ≃* X := MulAut.conj g⁻¹
   refine h (Y.map φ.toMonoidHom) ?_ ?_ ?_
   · intro s hs'
     have hPs : g * s * g⁻¹ ∈ P := by rw [← hg]; exact ⟨s, hs', rfl⟩
-    have h1 := (R3c11.mem_normalizer_map_equiv_iff φ Y (g * s * g⁻¹)).mpr (hN hPs)
+    have h1 := (mem_normalizer_map_mulEquiv φ Y (g * s * g⁻¹)).mpr (hN hPs)
     have h2 : φ (g * s * g⁻¹) = s := by simp [φ, mul_assoc]
     rwa [h2] at h1
   · have := hs

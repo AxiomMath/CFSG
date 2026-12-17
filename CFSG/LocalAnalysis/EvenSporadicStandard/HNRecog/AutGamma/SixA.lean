@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,15 +19,9 @@ private lemma help_inv (ha : a * a = 1) (hx : x * x = 1) :
     (a * x)⁻¹ = x * a := by
   rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right ha]
 
-private lemma help_ar (ha : a * a = 1) : a * (a * x) = x := by
-  rw [← mul_assoc a a x, ha, one_mul]
-
-private lemma help_rx (hx : x * x = 1) : (a * x) * x = a := by
-  rw [mul_assoc, hx, mul_one]
-
 private lemma help_ar_shift (ha : a * a = 1) (hx : x * x = 1) :
     a * (a * x) = (a * x)⁻¹ * a := by
-  rw [help_inv ha hx, help_ar ha]
+  rw [help_inv ha hx, klein_aab ha]
   rw [mul_assoc, ha, mul_one]
 
 private lemma help_ra (ha : a * a = 1) (hx : x * x = 1) :
@@ -40,17 +35,9 @@ private lemma help_reflect (ha : a * a = 1) (hx : x * x = 1) :
   rw [help_inv ha hx, pow_two]
   group
 
-private lemma help_ar_pow (ha : a * a = 1) (hx : x * x = 1) (n : ℕ) :
-    a * (a * x) ^ n = ((a * x) ^ n)⁻¹ * a := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      conv_lhs => rw [pow_succ, ← mul_assoc, ih, mul_assoc]
-      rw [help_ar_shift ha hx, ← mul_assoc, ← mul_inv_rev, ← pow_succ']
-
 private lemma help_c (hx : x * x = 1) : (a * x) ^ 3 * x = (a * x) ^ 2 * a := by
   conv_lhs => rw [pow_succ]
-  rw [mul_assoc, help_rx hx]
+  rw [mul_assoc, mul_z_z hx]
 
 private lemma help_lhs1 (ha : a * a = 1) (hx : x * x = 1) :
     (a * x)⁻¹ * x * (a * x) = a * (a * x) ^ 3 := by
@@ -58,7 +45,7 @@ private lemma help_lhs1 (ha : a * a = 1) (hx : x * x = 1) :
     rw [help_inv ha hx, pow_two]
     group
   have h2 : a * (a * x) ^ 3 = x * (a * x) ^ 2 := by
-    conv_lhs => rw [pow_succ', ← mul_assoc, help_ar ha]
+    conv_lhs => rw [pow_succ', ← mul_assoc, klein_aab ha]
   exact h1.trans h2.symm
 
 end Dihedral
@@ -113,7 +100,7 @@ theorem sixA_mul_mem_orb3A (hF : IsF5Type a z) (hL : F5Local G a z) {x : G}
       _ = t * (a * x) := by group
   have hbt : (a * x) ^ 3 * t = t * (a * x) ^ 3 := (hrt.pow_left 3).eq
   have hbx : (a * x) ^ 3 * x = x * (a * x) ^ 3 := by
-    have hxar : x = a * (a * x) := (help_ar (x := x) ha).symm
+    have hxar : x = a * (a * x) := (klein_aab (b := x) ha).symm
     have hcomm_a : Commute a ((a * x) ^ 3) := by
       rw [commute_iff_eq]; exact hcent
     have hcomm_r : Commute (a * x) ((a * x) ^ 3) := (Commute.refl (a * x)).pow_right 3

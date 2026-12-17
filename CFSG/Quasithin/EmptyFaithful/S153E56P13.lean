@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E56P11
 public import CFSG.Quasithin.EmptyFaithful.S153E56P12
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -155,7 +157,7 @@ theorem QX_eq_conj : XStar153 T M V₁ Mc (conjSubgroup (Xgp153 T M V₁ Mc y) t
 
 theorem card_QX : Nat.card (XStar153 T M V₁ Mc (conjSubgroup (Xgp153 T M V₁ Mc y) t₁)) =
     2 ^ (s + 1) := by
-  rw [QX_eq_conj S, card_conjSubgroup', card_PX S]
+  rw [QX_eq_conj S, H13.Sec1217.card_conj1217, card_PX S]
 
 theorem QX_comm {h h' : MulAut (Ut T M V₁ Mc)}
     (hh : h ∈ XStar153 T M V₁ Mc (conjSubgroup (Xgp153 T M V₁ Mc y) t₁))

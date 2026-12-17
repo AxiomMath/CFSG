@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveSplit
-public import Certificates.Certificate26964
+import Certificates.Kernel.HSStd.S5Three
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveFinite
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_mulEquiv_of_central_five
     rw [map_mul, map_mul] at this
     exact congrArg Prod.snd this
   obtain ⟨i, j, k, l, hij, hkl, hik, hil, hjk, hjl, hτs, hμ⟩ :=
-    Certificates.certificate26964 (ψ x).2 (ψ y₁).2 (ψ y₂).2 (hsq2 x hx) hτ1 hμ₁ hμ₂ hcube
+    CertificateChecks.KernelHSStd.s5ThreeProp_kernel (ψ x).2 (ψ y₁).2 (ψ y₂).2 (hsq2 x hx) hτ1 hμ₁ hμ₂ hcube
       hne12 hcomm₁ hcomm₂
   rcases hμ with hμ | hμ
   · exact exists_mulEquiv_of_central_ext_prod_five hz hz2 hr hr5 ψ hψs hψk hx hy₁ hxy₁ hij hkl

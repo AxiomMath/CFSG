@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.EgawaDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Orbit
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,9 +19,7 @@ theorem NL_normalizes {n : G} (hn : n ∈ egNL L A) : n ∈ normalizer (A : Set 
 theorem NL_mem {n : G} (hn : n ∈ egNL L A) : n ∈ L :=
   (mem_inf.1 hn).2
 
-theorem mem_V_of_mem {a : G} (ha : a ∈ A) : a ∈ egV A z := mem_sup_left ha
-
-theorem z_mem_V : z ∈ egV A z := mem_sup_right (mem_zpowers z)
+theorem mem_V_of_mem {a : G} (ha : a ∈ A) : a ∈ egV A z := Subgroup.mem_sup_left ha
 
 theorem mem_M_of_mem_V {v : G} (hv : v ∈ egV A z) : v ∈ egM A z := le_normalizer hv
 
@@ -55,7 +54,7 @@ theorem zpowers_le_centralizer (hAL : A ≤ L) : zpowers z ≤ centralizer (A : 
 theorem mem_V (hAL : A ≤ L) {v : G} (hv : v ∈ egV A z) : ∃ a ∈ A, v = a ∨ v = a * z := by
   obtain ⟨a, ha, b, hb, rfl⟩ :=
     exists_mul_of_mem_sup_of_le_centralizer (zpowers_le_centralizer hs hAL) hv
-  rcases eq_one_or_eq_of_mul_self (mul_self_z hs) hb with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (mul_self_z hs) hb with rfl | rfl
   · exact ⟨a, ha, Or.inl (mul_one a)⟩
   · exact ⟨a, ha, Or.inr rfl⟩
 
@@ -126,7 +125,7 @@ theorem mem_V_of_comm (hAL : A ≤ L) (hcent : ∀ l ∈ L, (∀ a ∈ A, l * a 
   obtain ⟨l, hl, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hs.z_central hg
   have hlA : l ∈ A := by
     refine hcent l hl fun a ha => ?_
-    rcases eq_one_or_eq_of_mul_self (mul_self_z hs) hb with hb1 | hbz
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (mul_self_z hs) hb with hb1 | hbz
     · rw [hb1] at hgA
       simpa using hgA a ha
     · rw [hbz] at hgA
@@ -139,7 +138,7 @@ theorem mem_V_of_comm (hAL : A ≤ L) (hcent : ∀ l ∈ L, (∀ a ∈ A, l * a 
           _ = a * (l * z) := h1
           _ = a * l * z := by group
       exact mul_right_cancel this
-  exact mul_mem (mem_V_of_mem hlA) (mem_sup_right hb)
+  exact mul_mem (mem_V_of_mem hlA) (Subgroup.mem_sup_right hb)
 
 theorem not_dvd_card_M (hAL : A ≤ L) (hF : SextetFacts L A) {p : ℕ} [Fact p.Prime] (hp2 : 2 < p)
     (hmod : ∀ d < 7, ¬ 2 ^ d ≡ 2 ^ 7 [MOD p]) : ¬ p ∣ Nat.card (egM A z) := by

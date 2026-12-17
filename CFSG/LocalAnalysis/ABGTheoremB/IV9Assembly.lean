@@ -21,29 +21,6 @@ namespace Setting
 
 variable {G : Type u} [Group G] [Finite G] (σ : Setting G)
 
-omit [Finite G] in
-private theorem iv9a_mem_normalizer_of_characteristic {P Q : Subgroup G} (hQP : Q ≤ P)
-    (hchar : (Q.subgroupOf P).Characteristic) {g : G}
-    (hg : g ∈ Subgroup.normalizer (P : Set G)) : g ∈ Subgroup.normalizer (Q : Set G) := by
-  have key : ∀ h : G, h ∈ Subgroup.normalizer (P : Set G) → ∀ q ∈ Q, h * q * h⁻¹ ∈ Q := by
-    intro h hh q hq
-    have hPh : P.map (MulAut.conj h).toMonoidHom = P :=
-      Subgroup.mem_normalizer_iff_map_conj_eq.mp hh
-    let φ : P ≃* P := ((MulAut.conj h).subgroupMap P).trans (MulEquiv.subgroupCongr hPh)
-    have hφ : ((φ ⟨q, hQP hq⟩ : P) : G) = h * q * h⁻¹ := rfl
-    have hmem : (⟨q, hQP hq⟩ : P) ∈ Q.subgroupOf P := hq
-    have := (Subgroup.characteristic_iff_le_comap.mp hchar) φ hmem
-    rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf] at this
-    rw [← hφ]
-    exact this
-  rw [Subgroup.mem_normalizer_iff]
-  intro q
-  constructor
-  · exact key g hg q
-  · intro hq
-    have := key g⁻¹ (inv_mem hg) _ hq
-    simpa [mul_assoc] using this
-
 theorem propIV91_of (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.IVNFacts)
     (h_II54 : ∀ H : Subgroup G, σ.D ≤ H → IsDGroupWrt (σ.T.subgroupOf H) →
       ∀ F : Subgroup G, F ≤ H → Odd (Nat.card F) → σ.T ≤ Subgroup.normalizer (F : Set G) →
@@ -136,7 +113,7 @@ theorem propIV91_of (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.IVNFac
       have h95 := σ.lemmaIV95_iii hσ hII hr d hc hQ h81 h83 h92 h_II34 h_II57 h_II56
         (h_II58 r hrp hr2)
       have hTQP : σ.T ≤ Subgroup.normalizer (d.Q : Set G) ⊓ Subgroup.centralizer (d.P : Set G) :=
-        le_inf (fun _ ht => iv9a_mem_normalizer_of_characteristic d.Q_le d.Q_characteristic
+        le_inf (fun _ ht => mem_normalizer_of_characteristic d.Q_le d.Q_characteristic
             (d.P_D ((σ.T_le_D hσ) ht)))
           (Subgroup.le_centralizer_iff.mp d.P_sylow.le)
       have h95iii : 3 ∣ automizerIndex (σ.T.subgroupOf (Subgroup.centralizer (d.P : Set G))) :=

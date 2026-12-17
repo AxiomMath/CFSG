@@ -15,16 +15,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_of_sq {E : Subgroup G} (hE : ∀ x ∈ E, x * x = 1) : IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => by rw [pow_two]; exact hE x hx⟩
-  apply Subtype.ext
-  have ha := hE a a.2
-  have hb := hE b b.2
-  have hab := hE (a * b) (mul_mem a.2 b.2)
-  have h1 : ((a : G) * b)⁻¹ = (a : G) * b := inv_eq_of_mul_eq_one_right hab
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb] at h1
-  exact h1.symm
-
 namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
@@ -168,7 +158,7 @@ theorem M_inf_normalizer_V2_le_normalizer_E (h : KuHyp G T M H P z) {E : Subgrou
       refine ⟨⟨_, hxE, ?_⟩, hx.1⟩
       rw [hconj]; group
   have huniq := h.E_unique ⟨hER, hEel, hEc, hEV⟩
-    ⟨hE'R, isElemAbelian_of_sq hE'sq, hE'c, hE'V⟩
+    ⟨hE'R, ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self hE'sq, hE'c, hE'V⟩
   rw [Subgroup.mem_normalizer_iff]
   intro x
   constructor

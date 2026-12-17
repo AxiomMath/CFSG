@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallReeBorel
 public import CFSG.RankThree.SteinbergR3ESmallReeCosetDescent
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.SmallReeWard
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeFixedPoints
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -283,12 +284,6 @@ theorem mem_q0_of_cube (hK : Nat.card K = 3 ^ (2 * 1 + 1)) {x : ReeTag.G2.reeGam
 
 theorem conj_pow3 {G : Type} [Group G] (a b : G) : (a * b * a⁻¹) ^ 3 = a * b ^ 3 * a⁻¹ := by
   simp only [pow_succ, pow_zero, one_mul, mul_assoc, inv_mul_cancel_left]
-
-theorem fact_1512 : Nat.factorization 1512 3 = 3 := by
-  rw [show (1512 : ℕ) = 3 ^ 3 * 56 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num)]
-  rw [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three]
-  rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
 
 set_option maxHeartbeats 400000 in
 theorem exists_conj_z0_mem (hK : Nat.card K = 3 ^ (2 * 1 + 1)) (X : Subgroup (ReeTag.G2.reeGamma K 1))

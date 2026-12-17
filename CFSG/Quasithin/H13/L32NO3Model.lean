@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate7191
 public import CFSG.Quasithin.H13.L32NS7Model
+import Certificates.Kernel.H13.O3
+public import CFSG.Quasithin.H13.L32NO3Inputs
 
 public section
 
@@ -9,13 +10,10 @@ namespace CFSG.Quasithin.H13.O3Cert
 
 open Mat8Cert CFSG.Quasithin.H13.L1442M S7Cert S8Cert G5Cert
 
-theorem o3Check_eq : o3Check = true :=
-  Certificates.certificate7191
-
 theorem o3Check_parts :
     basicB = true ∧ h1B = true ∧ ∀ c ∈ [0, 1], pB c = true ∧ wB c = true ∧ invB c = true ∧
       ovB c = true ∧ kB c = true ∧ cenB c = true := by
-  have h := o3Check_eq
+  have h := CertificateChecks.KernelH13.o3Check_true
   simp only [o3Check, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, h2, fun c hc => ?_⟩

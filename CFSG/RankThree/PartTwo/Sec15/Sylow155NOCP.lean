@@ -14,14 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem isTripleCover_congr_aux {X X' S : Type*} [Group X] [Group X'] [Group S]
-    (e : X ≃* X') (h : Sec4.IsTripleCover X S) : Sec4.IsTripleCover X' S := by
-  obtain ⟨hcard, ⟨φ⟩⟩ := h
-  have hc : (Subgroup.center X).map e.toMonoidHom = Subgroup.center X' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ⟨(QuotientGroup.congr _ _ e hc).symm.trans φ⟩⟩
-  rw [← hc, Subgroup.card_map_of_injective e.injective, hcard]
-
 private theorem subgroupOf_le_theta {θ' X : Subgroup G}
     (hX : X ≤ Subgroup.normalizer (θ' : Set G)) (hθ3 : ¬ 3 ∣ Nat.card θ')
     (hcp : IsCentralProductA6Covers (↥X ⧸ aschbacherSolvableCore 3 ↥X)) :
@@ -92,7 +84,7 @@ theorem centralizer_le_normalizer_of_cp {A : Subgroup G} {e d : G} {X : Subgroup
       ((pPrimeCoreOf 3 (Subgroup.centralizer ({e} : Set G)) ⊔ X : Subgroup G) : Set G) := by
   rcases hinv with h | ⟨-, -, h6, -⟩
   · exact h
-  · have h1080 := HJRes2.card_of_isTripleCover_six h6
+  · have h1080 := Res7DescFix.card_eq_of_isTripleCover_a6 h6
     have h388800 := Ronan148V.card_of_isCentralProductA6Covers hcp
     have h := h1080.symm.trans h388800
     omega
@@ -121,7 +113,7 @@ theorem exists_cp_quot {C O X : Subgroup G} (hXC : X ≤ C) (hOC : O ≤ C)
   · rw [← Subgroup.map_commutator, hUVc, Subgroup.map_bot]
   · rw [← Subgroup.map_inf_eq _ _ ι hinj, Subgroup.card_map_of_injective hinj]
     exact hUVcard
-  · exact isTripleCover_congr_aux (Subgroup.equivMapOfInjective U ι hinj) hU
-  · exact isTripleCover_congr_aux (Subgroup.equivMapOfInjective V ι hinj) hV
+  · exact KFacts.KS14.isTripleCover_congr (Subgroup.equivMapOfInjective U ι hinj) hU
+  · exact KFacts.KS14.isTripleCover_congr (Subgroup.equivMapOfInjective V ι hinj) hV
 
 end CFSG.RankThree.PartTwo.Sec15.Sylow155NO

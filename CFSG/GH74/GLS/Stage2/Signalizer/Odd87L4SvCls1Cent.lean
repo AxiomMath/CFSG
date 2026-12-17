@@ -85,7 +85,7 @@ theorem l4_cls1_cent3_std [Finite F] (hF : Nat.card F = 3) (x : SL(4, F))
     conjAut 4 F (B0 F) (proj 4 F x) = proj 4 F x := by
   have h3 : (3 : F) = 0 := by
     have := Fintype.ofFinite F
-    have h0 := FiniteField.cast_card_eq_zero F
+    have h0 := Nat.cast_card_eq_zero F
     rw [← Nat.card_eq_fintype_card, hF] at h0
     exact_mod_cast h0
   have hu := congrArg Subtype.val

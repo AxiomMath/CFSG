@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLGraphBase
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinOrthLow
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearHigherBPureGraph
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -44,18 +47,13 @@ theorem A6Hyp.false_of_commuting_components {n : ℕ} {K : Type} [Field K] [Fini
   · have e1 : ↥(La.subgroupOf Ω) ⧸ center ↥(La.subgroupOf Ω) ≃* alternatingGroup (Fin 6) := by
       let eL := Subgroup.subgroupOfEquivOfLe hLaΩ
       exact (QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).trans eA
-    rw [Nat.card_congr e1.toEquiv, a6sq_card]
+    rw [Nat.card_congr e1.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   · intro hle
     obtain ⟨a, b, hab⟩ := CatLeafProof.exists_mul_ne_of_isQuasisimple hLb (MulEquiv.refl ↥Lb)
     have ha : (⟨a.1, hLbΩ a.2⟩ : ↥Ω) ∈ Lb.subgroupOf Ω := a.2
     have h1 := Subgroup.mem_center_iff.1 (hle ha) ⟨b.1, hLbΩ b.2⟩
     have h2 : a.1 * b.1 = b.1 * a.1 := congrArg (Subtype.val : ↥Ω → G₀) h1.symm
     exact hab (Subtype.ext h2)
-
-theorem centerQuotient_map_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H) (N : Subgroup G) :
-    Nonempty (N ⧸ center N ≃* (N.map e.toMonoidHom) ⧸ center (N.map e.toMonoidHom)) :=
-  ⟨QuotientGroup.congr _ _ (N.equivMapOfInjective e.toMonoidHom e.injective)
-    (Subgroup.map_center_eq _)⟩
 
 open CFSG.ComponentClassification.CatalogueBLinearHigherB in
 theorem a6_pureGraph_not_four_two (hO : LieOrderFormulasInput) {K : Type} [Field K] [Finite K]

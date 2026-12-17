@@ -116,13 +116,6 @@ section Stabilizer
 
 variable {L : Type*} [Group L] {P Z : Subgroup L}
 
-theorem subgroupOf_le_center (hZc : Z ≤ centralizer (P : Set L)) :
-    Z.subgroupOf P ≤ center P := by
-  intro x hx
-  refine mem_center_iff.2 fun g => Subtype.ext ?_
-  push_cast
-  exact (mem_centralizer_iff.1 (hZc hx)) _ g.2
-
 variable [P.Normal] [Z.Normal]
 
 theorem conjClassFun_ne_of_free [Finite L] (hZc : Z ≤ centralizer (P : Set L))

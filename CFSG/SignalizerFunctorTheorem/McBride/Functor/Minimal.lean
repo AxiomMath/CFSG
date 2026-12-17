@@ -15,11 +15,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride
 variable {Cl : SigClass.{u}} {G : Type u} [Group G] [Finite G] {p : ℕ} {A : Subgroup G}
   {θ : G → Subgroup G}
 
-private theorem card_lt_of_ne_top {K : Subgroup G} (h : K ≠ ⊤) : Nat.card K < Nat.card G := by
-  have proper : K < ⊤ := lt_top_iff_ne_top.mpr h
-  simpa only [Subgroup.card_top] using
-    CFSG.SignalizerFunctor.Helpers.subgroup_card_strict_mono proper
-
 private theorem exists_greatest_le_of_subgroup (hCl : IsSigClass p Cl)
     (hA : IsElemAbelian p A) (hθ : IsFunctor p A θ) (hC : ∀ a ∈ A, a ≠ 1 → Cl G A (θ a))
     (IH : CompleteBelow p Cl (Nat.card G) (Nat.card A)) {K : Subgroup G} (hAK : A ≤ K)
@@ -71,7 +66,7 @@ theorem eq_bot_of_normal_of_incomplete (hp : p.Prime) (hCl : IsSigClass p Cl)
   have hf : Set.InjOn π A := injOn_of_coprime_ker hp hA hkerc
   have hinj : Function.Injective (π.domRestrict A) :=
     CFSG.SignalizerFunctor.Helpers.actor_image_injective_of_coprime_kernel p hp π A
-      (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA) hkerc
+      (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA) hkerc
   have hlt : Nat.card (G ⧸ N) < Nat.card G := by
     have h1 : 1 < Nat.card N := N.one_lt_card_iff_ne_bot.mpr hne
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
@@ -99,7 +94,7 @@ theorem isLocallyCompleteIn_of_incomplete (hp : p.Prime) (hCl : IsSigClass p Cl)
     have : X.Normal := Subgroup.normalizer_eq_top_iff.mp h
     exact hX1 (eq_bot_of_normal_of_incomplete hp hCl hA hθ hC IH hinc hX)
   obtain ⟨W, hW, hWK, hmax⟩ :=
-    exists_greatest_le_of_subgroup hCl hA hθ hC IH hAX (card_lt_of_ne_top hne)
+    exists_greatest_le_of_subgroup hCl hA hθ hC IH hAX (Quasithin.F53Mod.card_lt_of_ne_top hne)
   exact ⟨W, hW, hWK, fun Z hZ hZK => hmax Z hZ hZK⟩
 
 theorem sSup_signalizers_sup_eq_top (_hp : p.Prime) (hCl : IsSigClass p Cl)
@@ -109,7 +104,7 @@ theorem sSup_signalizers_sup_eq_top (_hp : p.Prime) (hCl : IsSigClass p Cl)
     sSup (signalizers p A θ (Cl G A)) ⊔ A = ⊤ := by
   by_contra hne
   obtain ⟨W, hW, hWK, hmax⟩ := exists_greatest_le_of_subgroup hCl hA hθ hC IH
-    (le_sup_right : A ≤ sSup (signalizers p A θ (Cl G A)) ⊔ A) (card_lt_of_ne_top hne)
+    (le_sup_right : A ≤ sSup (signalizers p A θ (Cl G A)) ⊔ A) (Quasithin.F53Mod.card_lt_of_ne_top hne)
   exact hinc ⟨W, hW, fun Y hY => hmax Y hY ((le_sSup hY).trans le_sup_left)⟩
 
 theorem minimal_counterexample_structure (hp : p.Prime) (hCl : IsSigClass p Cl)

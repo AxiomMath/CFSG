@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.FrameFour
 public import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 public import CFSG.GroupTheory.CoprimeActionSupport.FaithfulIrreduciblePCoreTrivial
 import CFSG.GroupTheory.CommuteOfSqEqOne
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -316,7 +317,7 @@ private theorem znn_case_order_two (hp : p ≠ 2) (hn : 4 ≤ Module.finrank (ZM
     apply Subtype.ext
     simpa using ht.1
   have hcomm_lin : Commute (t' : U ≃ₗ[ZMod p] U) (tA : U ≃ₗ[ZMod p] U) := by
-    refine CFSG.commute_of_sq_eq_one (by rw [sq]; exact ht'.1) (by rw [sq]; exact ht.1) ?_
+    refine mul_comm_of_sq (by rw [sq]; exact ht'.1) (by rw [sq]; exact ht.1) ?_
     rw [sq]
     simpa [Subgroup.coe_mul] using congrArg (fun x : A => (x : U ≃ₗ[ZMod p] U)) hsq
   have hne : tA ≠ t' := by

@@ -1,6 +1,15 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutNodesCheck
+import Certificates.Kernel.LocalQT.HSAut.F4146
+public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
+public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutNodesCheckInputs
+public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuter
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuter
+public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs3
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs3
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19UHSA6
+public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19UHSFusion
 
 public section
 
@@ -13,12 +22,12 @@ open scoped commutatorElement
 theorem nodes_parts
     : chkSizes = true ∧ chkEnum = true ∧ chkConj = true ∧ chkScan = true ∧
     chkR1 = true := by
-  have h := nodesCheck_eq
+  have h := KD.LQT.HN.nodes_check
   simpa only [nodesCheck, Bool.and_eq_true, and_assoc] using h
 
 theorem letter_size : ∀ l < 3, (UHS.letterArr l).size = 3850 := by
   have h := nodes_parts.1
-  simp only [chkSizes, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, and_assoc] at h
+  simp only [chkSizes, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, and_assoc] at h
   exact h.1
 
 theorem tabRep_letter
@@ -109,7 +118,7 @@ theorem sizes_parts : (∀ l < 3, (UHS.letterArr l).size = 3850) ∧
     CFSG.Sporadic.SmallOddCore.permOK 3850 hsOuterTbl = true ∧
     CFSG.Sporadic.SmallOddCore.permOK 3850 r1T = true ∧ r1T.size = 3850 := by
   have h := nodes_parts.1
-  simp only [chkSizes, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, and_assoc] at h
+  simp only [chkSizes, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨h1, fun l hl => ?_, h3, h4, h5⟩
   have := h2 l hl
@@ -191,7 +200,7 @@ theorem centralizer_nodes
     rw [a0Row_C]
     exact ⟨hx'P, Subgroup.mem_centralizer_singleton_iff.2 hx'a⟩
   obtain ⟨k, hk, hkrep⟩ := enumerates_A0.exists_pos hmem
-  have hrow : scanRow k = true := (allBelow_eq_true.1 hscan) k hk
+  have hrow : scanRow k = true := (KS.BfsReplay.allBelow_iff.1 hscan) k hk
   have hxk : TabRep (scanTab k) x := by
     have := hg.conjTab hkrep hgi'
     have e : gPerm * x' * gPerm⁻¹ = x := by simp only [hx']; group

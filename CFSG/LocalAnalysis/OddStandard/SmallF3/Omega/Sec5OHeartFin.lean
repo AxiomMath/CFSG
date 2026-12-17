@@ -57,11 +57,6 @@ theorem sec5o_gamma_inv {e f : Fin 6} (hef : e ≠ f) :
     decide +kernel
   exact key e f hef
 
-theorem sec5o_isEvenVec_pair : IsEvenVec (Pi.single 6 (1 : ZMod 2) + Pi.single 7 1 :
-    Fin 8 → ZMod 2) := by
-  unfold IsEvenVec
-  decide +kernel
-
 theorem sec5o_isEvenVec_unit (i : Fin 6) :
     IsEvenVec (Pi.single (sec5oPt i) (1 : ZMod 2) + Pi.single 6 1 : Fin 8 → ZMod 2) := by
   revert i

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOPairNorm
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalStabilizerRigidityGeometry
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Fam
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 

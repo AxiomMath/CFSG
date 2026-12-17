@@ -3,14 +3,15 @@ module
 public import CFSG.Sporadic.Ly.KeySpec
 public import CFSG.Sporadic.Th.TableSpec
 public import CFSG.Sporadic.Ly.RREF
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Sporadic.Ly.KeySpec
 
 public section
 
 namespace CFSG.Sporadic.Ly
 
 open Native Matrix Finset
-open CFSG.Sporadic.He.Native (toMat fold_add_eq_sum)
-open CFSG.Sporadic.Th (allIn_eq_true)
+open CFSG.Sporadic.He.Native (toMat)
 
 @[expose] def mat7 (X : Array ℕ) : Matrix (Fin 7) (Fin 7) (ZMod 5) :=
   Matrix.of fun a b => (X[7 * a.val + b.val]! : ZMod 5)
@@ -19,10 +20,6 @@ theorem ofFn49_get {f : Fin 49 → ℕ} {a b : ℕ} (ha : a < 7) (hb : b < 7) :
     (Array.ofFn f)[7 * a + b]! = f ⟨7 * a + b, by omega⟩ := by
   rw [getElem!_pos _ (7 * a + b) (by simp; omega), Array.getElem_ofFn]
 
-theorem fold7_cast (f : ℕ → ℕ) :
-    ((Nat.fold 7 (fun l _ acc => acc + f l) 0 : ℕ) : ZMod 5) = ∑ l : Fin 7, (f l.val : ZMod 5) := by
-  rw [fold_add_eq_sum, Nat.cast_sum, ← Fin.sum_univ_eq_sum_range (fun l => (f l : ZMod 5)) 7]
-
 theorem mat7_mul7 (X Y : Array ℕ) : mat7 (mul7 X Y) = mat7 X * mat7 Y := by
   ext a b
   rw [mat7, of_apply, Matrix.mul_apply]
@@ -30,7 +27,7 @@ theorem mat7_mul7 (X Y : Array ℕ) : mat7 (mul7 X Y) = mat7 X * mat7 Y := by
   rw [ofFn49_get a.isLt b.isLt]
   simp only
   rw [show (7 * a.val + b.val) / 7 = a.val by omega, show (7 * a.val + b.val) % 7 = b.val by omega,
-    ZMod.natCast_mod, fold7_cast]
+    ZMod.natCast_mod, fold7_eq]
   refine Finset.sum_congr rfl fun l _ => ?_
   simp only [mat7, of_apply]
   push_cast
@@ -43,7 +40,7 @@ theorem mat7_congr7 (P S : Array ℕ) : mat7 (congr7 P S) = mat7 P * mat7 S * (m
   rw [ofFn49_get a.isLt b.isLt]
   simp only
   rw [show (7 * a.val + b.val) / 7 = a.val by omega, show (7 * a.val + b.val) % 7 = b.val by omega,
-    ZMod.natCast_mod, fold7_cast]
+    ZMod.natCast_mod, fold7_eq]
   refine Finset.sum_congr rfl fun l _ => ?_
   simp only [mat7, of_apply, transpose_apply]
   push_cast
@@ -168,13 +165,13 @@ theorem rrefOK_spec {ds : Array ByteArray} {piv : Array ℕ} (h : rrefOK ds piv 
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, -⟩, h4⟩, h5⟩, h6⟩ := h
   refine ⟨h1, h2, fun m hm => ?_, fun m hm l hl => ?_, fun m hm j hj => ?_⟩
-  · have := (allIn_eq_true.1 h4) m (Nat.zero_le _) hm
+  · have := (KS.PK.mth_allIn_iff.1 h4) m (Nat.zero_le _) hm
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq] at this
     exact this
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 h5) m (Nat.zero_le _) hm)) l (Nat.zero_le _) hl
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h5) m (Nat.zero_le _) hm)) l (Nat.zero_le _) hl
     simp only [beq_iff_eq] at this
     rw [this]
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 h6) m (Nat.zero_le _) hm)) j (Nat.zero_le _) hj
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h6) m (Nat.zero_le _) hm)) j (Nat.zero_le _) hj
     simpa using this
 
 theorem pivFun_strictMono {f : Fin 7 → Fin 111} (h : ∀ m : Fin 7, ∀ hm : m.val + 1 < 7,

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.E23.SymThreeAgree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.E23.SylowIndep
 public import CFSG.CGT.PushingUpLit.BHS5.FiveSixGen
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

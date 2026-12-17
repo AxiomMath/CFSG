@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.C135.C136
 public import CFSG.Milestones.ASVolI.C135.P4d
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Holds
 public import CFSG.Milestones.ASVolI.C135.P5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -47,7 +49,7 @@ theorem burnsideC135_C_1_35_of_threeOne (h134 : burnsideC135_C134W)
     · exact CFSG.Quasithin.H13.Ch4.asC135Three_holds G X R L n F' α' hMSp hL hG hXL hn hF' hα'
         hCL h1 h2
     · have hn1 : n = 1 := by
-        have := burnsideC135_one_le_n hF
+        have := one_le_of_card_eq_two_pow hF
         omega
       rw [hn1, pow_one] at hF'
       exact hOne G X R L F' α' hMSp hL hG hXL hF' hα' hCL h1 h2
@@ -86,7 +88,7 @@ theorem burnsideC135_C_1_35_of_threeOne (h134 : burnsideC135_C134W)
   ·
     obtain ⟨hsq₁, -⟩ := burnsideC135_W_sq hD
     refine ⟨W₁, ⟨(hD.le_Q₁.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 L)).trans hLX,
-      ⟨⟨⟨fun a b => Subtype.ext (burnsideC135_comm_of_sq hsq₁ a.2 b.2)⟩⟩, fun x hx => by
+      ⟨⟨⟨fun a b => Subtype.ext (four_comm hsq₁ a.2 b.2)⟩⟩, fun x hx => by
         rw [sq]; exact hsq₁ x hx⟩, fun B hBX hB => ?_⟩, ?_⟩
     · rw [burnsideC135_card_dual hD hD.le₁ hD.dual₁_onto hD.dual₁_ker]
       exact burnsideC135_card_elemAb_le hF' hMSp hG hα' hLX hXL hQO hP h1 h2 hBX hB

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigDefs
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreSwaps
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -13,30 +15,9 @@ variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma ggQ2s08bf4_coxeterB_apply (n : ℕ) (u v : Fin n) :
-    CoxeterMatrix.B n u v =
-      if u = v then 1
-      else if ((u = n - 1 ∧ v = n - 2) ∨ (v = n - 1 ∧ u = n - 2)) then 4
-      else if ((u.val + 1 = v.val) ∨ (v.val + 1 = u.val)) then 3 else 2 := by
-  show (if u = v then 1
-      else if (u = n - 1 ∧ v = n - 2 ∨ v = n - 1 ∧ u = n - 2) then 4
-      else if (v.val + 1 = u.val ∨ u.val + 1 = v.val) then 3 else 2) =
-    (if u = v then 1
-      else if ((u = n - 1 ∧ v = n - 2) ∨ (v = n - 1 ∧ u = n - 2)) then 4
-      else if (u.val + 1 = v.val ∨ v.val + 1 = u.val) then 3 else 2)
-  by_cases huv : u = v
-  · rw [ite_eq_left huv, ite_eq_left huv]
-  · rw [ite_eq_right huv, ite_eq_right huv]
-    by_cases h4 : (u = n - 1 ∧ v = n - 2 ∨ v = n - 1 ∧ u = n - 2)
-    · rw [ite_eq_left h4, ite_eq_left h4]
-    · rw [ite_eq_right h4, ite_eq_right h4]
-      by_cases h : (v.val + 1 = u.val ∨ u.val + 1 = v.val)
-      · rw [ite_eq_left h, ite_eq_left (h.elim Or.inr Or.inl)]
-      · rw [ite_eq_right h, ite_eq_right (fun hh => h (hh.elim Or.inr Or.inl))]
-
 private lemma ggQ2s08bf4_coxeterB_double (r : ℕ) (hr : 2 ≤ r) :
     CoxeterMatrix.B r ⟨r - 1, by omega⟩ ⟨r - 2, by omega⟩ = 4 := by
-  rw [ggQ2s08bf4_coxeterB_apply]
+  rw [l05nDP1_B_apply]
   have huv : (⟨r - 1, by omega⟩ : Fin r) ≠ ⟨r - 2, by omega⟩ := by
     intro h; have := congrArg Fin.val h; simp only at this; omega
   rw [ite_eq_right huv]
@@ -49,56 +30,62 @@ private lemma ggQ2s08bf4_coxeterB_double (r : ℕ) (hr : 2 ≤ r) :
 
 private lemma ggQ2s08bf4_coxeterD_adj1 (r : ℕ) (hr : 9 ≤ r) :
     ggCoxeterMatrixD r ⟨r - 3, by omega⟩ ⟨r - 4, by omega⟩ = 3 := by
-  rw [ggCoxeterMatrixD_apply]
+  rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev]
   have hne : (⟨r - 3, by omega⟩ : Fin r) ≠ ⟨r - 4, by omega⟩ := by
     intro h; have := congrArg Fin.val h; simp only at this; omega
   rw [ite_eq_right hne]
-  have hD : CartanMatrix.D r ⟨r - 3, by omega⟩ ⟨r - 4, by omega⟩ ≠ 0 := by
-    have h1 : CartanMatrix.D r ⟨r - 3, by omega⟩ ⟨r - 4, by omega⟩ = -1 := by
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  have hD : (CartanMatrix.D r).submatrix Fin.rev Fin.rev ⟨r - 3, by omega⟩
+      ⟨r - 4, by omega⟩ ≠ 0 := by
+    have h1 : (CartanMatrix.D r).submatrix Fin.rev Fin.rev ⟨r - 3, by omega⟩
+        ⟨r - 4, by omega⟩ = -1 := by
+      simp only [D_apply']
       split_ifs <;> omega
     rw [h1]; norm_num
   rw [ite_eq_right hD]
 
 private lemma ggQ2s08bf4_coxeterD_adj2 (r : ℕ) (hr : 9 ≤ r) :
     ggCoxeterMatrixD r ⟨r - 3, by omega⟩ ⟨r - 2, by omega⟩ = 3 := by
-  rw [ggCoxeterMatrixD_apply]
+  rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev]
   have hne : (⟨r - 3, by omega⟩ : Fin r) ≠ ⟨r - 2, by omega⟩ := by
     intro h; have := congrArg Fin.val h; simp only at this; omega
   rw [ite_eq_right hne]
-  have hD : CartanMatrix.D r ⟨r - 3, by omega⟩ ⟨r - 2, by omega⟩ ≠ 0 := by
-    have h1 : CartanMatrix.D r ⟨r - 3, by omega⟩ ⟨r - 2, by omega⟩ = -1 := by
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  have hD : (CartanMatrix.D r).submatrix Fin.rev Fin.rev ⟨r - 3, by omega⟩
+      ⟨r - 2, by omega⟩ ≠ 0 := by
+    have h1 : (CartanMatrix.D r).submatrix Fin.rev Fin.rev ⟨r - 3, by omega⟩
+        ⟨r - 2, by omega⟩ = -1 := by
+      simp only [D_apply']
       split_ifs <;> omega
     rw [h1]; norm_num
   rw [ite_eq_right hD]
 
 private lemma ggQ2s08bf4_coxeterD_adj3 (r : ℕ) (hr : 9 ≤ r) :
     ggCoxeterMatrixD r ⟨r - 3, by omega⟩ ⟨r - 1, by omega⟩ = 3 := by
-  rw [ggCoxeterMatrixD_apply]
+  rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev]
   have hne : (⟨r - 3, by omega⟩ : Fin r) ≠ ⟨r - 1, by omega⟩ := by
     intro h; have := congrArg Fin.val h; simp only at this; omega
   rw [ite_eq_right hne]
-  have hD : CartanMatrix.D r ⟨r - 3, by omega⟩ ⟨r - 1, by omega⟩ ≠ 0 := by
-    have h1 : CartanMatrix.D r ⟨r - 3, by omega⟩ ⟨r - 1, by omega⟩ = -1 := by
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  have hD : (CartanMatrix.D r).submatrix Fin.rev Fin.rev ⟨r - 3, by omega⟩
+      ⟨r - 1, by omega⟩ ≠ 0 := by
+    have h1 : (CartanMatrix.D r).submatrix Fin.rev Fin.rev ⟨r - 3, by omega⟩
+        ⟨r - 1, by omega⟩ = -1 := by
+      simp only [D_apply']
       split_ifs <;> omega
     rw [h1]; norm_num
   rw [ite_eq_right hD]
 
 private lemma ggQ2s08bf4_coxeterD_nonadj12 (r : ℕ) (hr : 9 ≤ r) :
     ggCoxeterMatrixD r ⟨r - 4, by omega⟩ ⟨r - 2, by omega⟩ = 2 := by
-  simp only [ggCoxeterMatrixD_apply, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [ggCoxeterMatrixD_apply, D_rev_rev_apply, Fin.ext_iff]
   split_ifs <;> omega
 
 private lemma ggQ2s08bf4_coxeterD_nonadj13 (r : ℕ) (hr : 9 ≤ r) :
     ggCoxeterMatrixD r ⟨r - 4, by omega⟩ ⟨r - 1, by omega⟩ = 2 := by
-  simp only [ggCoxeterMatrixD_apply, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [ggCoxeterMatrixD_apply, D_rev_rev_apply, Fin.ext_iff]
   split_ifs <;> omega
 
 private lemma ggQ2s08bf4_coxeterD_nonadj23 (r : ℕ) (hr : 9 ≤ r) :
     ggCoxeterMatrixD r ⟨r - 2, by omega⟩ ⟨r - 1, by omega⟩ = 2 := by
-  simp only [ggCoxeterMatrixD_apply, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [ggCoxeterMatrixD_apply, D_rev_rev_apply, Fin.ext_iff]
   split_ifs <;> omega
 
 private theorem ggQ2s08bf4_swap_of_perm_refl {N : ℕ} {f0 : Fin N → Vn N}
@@ -178,7 +165,7 @@ private theorem ggQ2s08bf4_swap_of_perm_refl {N : ℕ} {f0 : Fin N → Vn N}
       push Not at h
       obtain ⟨hca, hcb⟩ := h
       have heval := congrArg (fun y : Fin N →₀ ZMod 3 => y (σ c)) hrepr
-      rw [Finsupp.smul_apply, Finsupp.sub_apply, Finsupp.sub_apply,
+      rw [smul_apply, sub_apply, sub_apply,
         Finsupp.single_eq_of_ne hcb, Finsupp.single_eq_of_ne hca,
         Finsupp.single_eq_same, Finsupp.single_eq_of_ne hc] at heval
       have h01 : (0 : ZMod 3) = 1 := by simp at heval

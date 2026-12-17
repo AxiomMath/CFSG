@@ -29,7 +29,7 @@ theorem polar_fiveQuad (k : ℕ) (ε : Bool) (x y : Fin (k + 1) → ZMod 5) :
     QuadraticMap.polar (fiveQuad k ε) x y = 2 * fiveForm k ε x y := by
   unfold QuadraticMap.polar
   simp only [fiveQuad_apply]
-  rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right,
+  rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right,
     fiveForm_comm k ε y x]
   ring
 
@@ -109,7 +109,7 @@ theorem fiveForm_e0_add_e1 (k : ℕ) (hk : 2 ≤ k) (ε : Bool) :
     have := congrArg Fin.val h
     simp [Fin.last] at this
     omega
-  rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right]
+  rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right]
   rw [fiveForm_single_self k ε (0 : Fin (k + 1)) hl0,
     fiveForm_single_ne k ε h01,
     fiveForm_single_ne k ε h01.symm,
@@ -131,5 +131,15 @@ theorem exists_mem_fiveReflections (k : ℕ) (hk : 4 ≤ k) (ε π : Bool) :
       decide
     · rw [fiveForm_e0 k (by omega) ε]
       decide
+
+end CFSG.OddTranspositions.PartThree
+
+end
+
+namespace CFSG.OddTranspositions.PartThree
+
+public theorem isSquare_mul_of_iff :
+    ∀ a b : ZMod 5, (IsSquare a ↔ IsSquare b) → IsSquare (a * b) := by
+  decide
 
 end CFSG.OddTranspositions.PartThree

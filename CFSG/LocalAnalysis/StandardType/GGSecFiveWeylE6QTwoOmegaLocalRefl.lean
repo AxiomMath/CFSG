@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaLocalLin
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaLocalAutAux7
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaLocalReflAux
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem six_le_ncard_isReflection_fix_of_omegaPlus (hK : Nat.card K = 2) {Bs L :
       r ⟨e, heBs⟩ = ⟨e, heBs⟩} := by
   classical
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   obtain ⟨hxBs, hxL, hxord, hEbot, hExbot⟩ := bstar_basic hZ2 hBs hx1 hBL
   have hcompl : Subgroup.IsComplement' (EB Bs L) ((Subgroup.zpowers x).subgroupOf Bs) :=
     bstar_isComplement hBs hcard hcardE hxBs hxord hExbot

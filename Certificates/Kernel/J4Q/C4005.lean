@@ -24,7 +24,7 @@ theorem fix_of (s n : Nat) (ms : List Nat)
   refine List.all_eq_true.2 fun l hl => ?_
   obtain ⟨i, hi, rfl⟩ := List.mem_range'.1 hl
   have hk := allR_spec h i hi
-  rw [strictB_eq] at hk
+  rw [CFSG.KC.J4NPV.vj_strictB_eq] at hk
   obtain ⟨hw, hv⟩ := pathVec_enc (repPaths.getD (s + 1 * i) [])
   refine List.all_eq_true.2 fun c hc => ?_
   obtain ⟨hw2, hv2⟩ := etaVec_enc hw c

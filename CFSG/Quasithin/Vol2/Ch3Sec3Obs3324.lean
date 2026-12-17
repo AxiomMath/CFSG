@@ -7,6 +7,8 @@ public import CFSG.Quasithin.EmptyFaithful.SzN15Br2
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.EmptyFaithful.LRed3FourB
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7Base
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -20,56 +22,20 @@ namespace Obs3324
 
 variable {G : Type} [Group G]
 
-theorem nonempty_quot_equiv {L : Subgroup G} {H : Type} [Group H] (α : ↥L →* H)
-    (hα : Function.Surjective α) (hker : α.ker = CFSG.pCore 2 ↥L) :
-    Nonempty ((↥L ⧸ CFSG.pCore 2 ↥L) ≃* H) :=
-  ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective α hα)⟩
-
 noncomputable def quotCenterEquiv {X : Type} [Group X] (hc : Subgroup.center X = ⊥) :
     X ⧸ Subgroup.center X ≃* X :=
   (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
 
-theorem isPSU_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : IsPSU 3 3 1 Y) :
-    IsPSU 3 3 1 X := by
-  obtain ⟨hv, K, hK1, hK2, hK3, ⟨f⟩⟩ := h
-  exact ⟨hv, K, hK1, hK2, hK3, ⟨e.trans f⟩⟩
-
-theorem exists_ne_zero_one {K : Type} [Field K] [Finite K] (hK : 2 < Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective (fun x : K => decide (x = 0)) := by
-    intro a b hab
-    by_cases ha : a = 0 <;> by_cases hb : b = 0
-    · rw [ha, hb]
-    · simp [ha, hb] at hab
-    · simp [ha, hb] at hab
-    · rw [hcon a ha, hcon b hb]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
-  omega
-
 theorem commutator_quasithinG2_eq {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 < n)
     (hK : Nat.card K = 2 ^ n) : ⁅quasithinG2 K, quasithinG2 K⁆ = quasithinG2 K := by
-  have : CharP K 2 := FFC.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h4 : 2 < Nat.card K := by
     rw [hK]
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one h4
+  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one' h4
   rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
     JonesParshall.cayley_commutator_eq hc0 hc1]
-
-theorem lieModel_of_alt5 {X : Type} [Group X]
-    (e : X ≃* alternatingGroup (Fin 5)) : LieModel X .PSL 2 2 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (Or.inl (by rw [hK]; norm_num))
-  exact Or.inl ⟨by decide, ⟨Nat.prime_two, by norm_num, by decide⟩, GaloisField 2 2,
-    inferInstance, inferInstance, hK, ⟨e.trans e5.symm⟩⟩
 
 theorem isPSU_of_g2Two
     {X : Type} [Group X] {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
@@ -110,10 +76,10 @@ theorem false_of_sp4_or_sl3 {L W : Subgroup G} (hLW : L ≤ Subgroup.normalizer 
   have hle := (quot_data hLW hker hnt hq).2
   rcases hb with ⟨-, F, _, _, hF, α, hαs, hαk, -⟩ | ⟨n, F, _, _, α, hF, hmod⟩
   · have hx := SzN15.xOrd_autOn hLW hker hnt hq
-      (Or.inr ⟨F, inferInstance, inferInstance, hF, nonempty_quot_equiv α hαs hαk⟩)
+      (Or.inr ⟨F, inferInstance, inferInstance, hF, S153D.nonempty_quot_mulEquiv_of_surjective α hαs hαk⟩)
     have := hx.1
     rcases hcard with h | h | h <;> omega
-  · obtain ⟨e⟩ := nonempty_quot_equiv α hmod.1 hmod.2
+  · obtain ⟨e⟩ := S153D.nonempty_quot_mulEquiv_of_surjective α hmod.1 hmod.2
     have h1 : 1 < Fintype.card F := Fintype.one_lt_card
     rcases Nat.lt_or_ge n 2 with hn | hn
     · interval_cases n
@@ -203,7 +169,7 @@ theorem obs3_3_24_of
   ·
     rcases h3 with ⟨⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩
     · rw [hML] at e
-      exact absurd (Obs3324.lieModel_of_alt5 e) (hnL2 2)
+      exact absurd (OddStandard.Seitz77.lieModel_of_alt e) (hnL2 2)
     · rw [hML] at e
       exact ((h22 G T M L D h).false e).elim
   ·
@@ -238,7 +204,7 @@ theorem obs3_3_24_of
           have hc0 := SBc11.center_eq_bot_of_list (Or.inr (Or.inr hP))
           exact hfin (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
             (Obs3324.isPSU_of_equiv (eZ.trans (Obs3324.quotCenterEquiv hc0)) hP))))))))
-            (Or.inr (Or.inl (SBc11.card_of_isPSU_three_three hP)))
+            (Or.inr (Or.inl (Vol2.Ch11.SecA.card_of_isPSU_three hP)))
       · rw [Obs3324.commutator_quasithinG2_eq hn hK] at e
         exact ((h16 G T M L D h n K hn hK).2.2.false e).elim
   ·

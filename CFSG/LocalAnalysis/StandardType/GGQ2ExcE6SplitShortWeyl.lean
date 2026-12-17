@@ -20,24 +20,6 @@ noncomputable section
 
 variable {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} {S : LangSetup .E6 L p}
 
-private theorem conjSLn_WSL_uSL_of_charTwo' {L : Type} [Field L] [CharP L 2] (c : L) :
-    CFSG.RankThree.Classical2.conjSLn (Matrix.SpecialLinearGroup.toGL WSL) (uSL c) = vSL c := by
-  rw [CFSG.RankThree.Classical2.conjSLn_toGL]
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv, coe_uSL,
-    coe_vSL, coe_WSL]
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two, CharTwo.neg_eq]
-
-private theorem conjSLn_WSL_vSL_of_charTwo' {L : Type} [Field L] [CharP L 2] (c : L) :
-    CFSG.RankThree.Classical2.conjSLn (Matrix.SpecialLinearGroup.toGL WSL) (vSL c) = uSL c := by
-  rw [CFSG.RankThree.Classical2.conjSLn_toGL]
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv, coe_uSL,
-    coe_vSL, coe_WSL]
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two, CharTwo.neg_eq]
-
 private theorem step_rootSL2_pair_of_rho_neg
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup τ L p₀)
     {α α' : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hα' : IsRoot τ α') (hρ : S.ρ α = -α')
@@ -54,12 +36,12 @@ private theorem step_rootSL2_pair_of_rho_neg
           (CFSG.RankThree.Classical2.conjSLn (Matrix.SpecialLinearGroup.toGL WSL)
             (Matrix.SpecialLinearGroup.map Fr (uSL c)))
         rw [rootSL2_uSL_of_charTwo hα, step_pinnedX_of_charTwo S hα, hρ, map_uSL,
-          conjSLn_WSL_uSL_of_charTwo', rootSL2_vSL_of_charTwo hα', hFr]
+          LangRat.conjSLn_WSL_uSL_of_charTwo, rootSL2_vSL_of_charTwo hα', hFr]
       · change S.D.step (rootSL2 τ L α (vSL c)) = rootSL2 τ L α'
           (CFSG.RankThree.Classical2.conjSLn (Matrix.SpecialLinearGroup.toGL WSL)
             (Matrix.SpecialLinearGroup.map Fr (vSL c)))
         rw [rootSL2_vSL_of_charTwo hα, step_pinnedX_of_charTwo S (IsRoot.neg hα),
-          S.frob.neg_eq, hρ, neg_neg, map_vSL, conjSLn_WSL_vSL_of_charTwo',
+          S.frob.neg_eq, hρ, neg_neg, map_vSL, LangRat.conjSLn_WSL_vSL_of_charTwo,
           rootSL2_uSL_of_charTwo hα', hFr]
   exact DFunLike.congr_fun h X
 
@@ -67,7 +49,7 @@ theorem e6SplitWeyl_mem_e6SplitComponent (hS : E6SplitLangTwo S) {c : Finset (Ex
     {i : ExcRaw.Root 1} (hi : i ∈ c) (hshort : ExcRaw.tabFix1.getD i.val false = false) :
     e6SplitWeyl L i ∈ e6SplitComponent S c := by
   classical
-  have hchar : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow (f := 1) S
+  have hchar : CharP L 2 := LangRat.orbitTwo_charP_two (f := 1) S
     (by rw [hS.1, pow_one])
   let γ := e6SplitRoot i
   let β := permLattice (τ := .E6) e6SplitPerm γ

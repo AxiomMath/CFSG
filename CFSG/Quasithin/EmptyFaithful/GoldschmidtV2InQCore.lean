@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151ZY
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,11 +43,6 @@ theorem card_fixOf_conj (q g : MulAut V) : Nat.card (fixOf (q * g * q⁻¹)) = N
       simp [MulAut.mul_apply, hu']
   rw [h]
   exact Subgroup.card_map_of_injective (q : V ≃* V).injective
-
-theorem pow_apply_of_fix {g : MulAut V} {w : V} (hw : g w = w) (n : ℕ) : (g ^ n) w = w := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hw, ih]
 
 variable [Finite V]
 

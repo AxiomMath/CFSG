@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.G2SL3
 public import CFSG.Quasithin.Background.G2L2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -89,12 +92,12 @@ theorem alpha_eq_one_iff (x : Subgroup.normalizer (V : Set G)) :
     rw [h, MulAut.one_apply] at h1
     have h2 := D.ψ.injective h1
     have h3 := congrArg (fun v : V => (v : G)) h2
-    simpa [conjAct_coe_apply] using h3.symm
+    simpa [AutOn.coe_conjAct_apply] using h3.symm
   · intro h
     refine MulEquiv.ext fun w => ?_
     obtain ⟨v, rfl⟩ := D.ψ.surjective w
     rw [alpha_psi, MulAut.one_apply]
-    have : conjAct V x v = v := Subtype.ext (by rw [conjAct_coe_apply]; exact h v)
+    have : conjAct V x v = v := Subtype.ext (by rw [AutOn.coe_conjAct_apply]; exact h v)
     rw [this]
 
 end NatData3
@@ -139,7 +142,7 @@ variable [Finite G] {n : ℕ} {V V₁ L T H : Subgroup G} (S : L3Setting n V V�
 
 include S
 
-theorem O_le_T : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf S.hyp.base.sylow_LT
+theorem O_le_T : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow S.hyp.base.sylow_LT
 
 omit [Finite G] in
 theorem irreducible_L {Y : Subgroup G} (hYV : Y ≤ V)
@@ -152,7 +155,7 @@ theorem irreducible_L {Y : Subgroup G} (hYV : Y ≤ V)
     obtain ⟨y, hy, rfl⟩ := hx
     refine ⟨conjAct V ⟨a, D.hnorm a.2⟩ y, ?_, D.equiv a y⟩
     show (conjAct V ⟨a, D.hnorm a.2⟩ y : V) ∈ Y.subgroupOf V
-    rw [Subgroup.mem_subgroupOf, conjAct_coe_apply]
+    rw [Subgroup.mem_subgroupOf, AutOn.coe_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.1 (hY a.2) y).1 hy
   rcases natAct3_irreducible Yw hinv with h | h
   · left
@@ -176,7 +179,7 @@ theorem irreducible_L {Y : Subgroup G} (hYV : Y ≤ V)
 theorem O_centralizes_V : ∀ x ∈ pCoreOf 2 (L ⊔ T), ∀ v ∈ V, x * v * x⁻¹ = v := by
   let Z : Subgroup G := V ⊓ Subgroup.centralizer (pCoreOf 2 (L ⊔ T) : Set G)
   have hZne : Z ≠ ⊥ := by
-    obtain ⟨z, hzV, hz1, hz⟩ := exists_ne_one_mem_centralizer S.hyp.base.isPGroup_T
+    obtain ⟨z, hzV, hz1, hz⟩ := harE16_exists_mem_center S.hyp.base.isPGroup_T
       S.hyp.base.V_le_T S.hyp.base.T_le_normV S.V_ne_bot
     intro h
     have : z ∈ Z := ⟨hzV, Subgroup.mem_centralizer_iff.2 fun o ho => hz o (S.O_le_T ho)⟩
@@ -187,7 +190,7 @@ theorem O_centralizes_V : ∀ x ∈ pCoreOf 2 (L ⊔ T), ∀ v ∈ V, x * v * x�
     intro l hl
     have h1 : l ∈ Subgroup.normalizer (V : Set G) := S.D.hnorm hl
     have h2 : l ∈ Subgroup.normalizer (Subgroup.centralizer (pCoreOf 2 (L ⊔ T) : Set G) : Set G) :=
-      normalizer_le_normalizer_centralizer'' _
+      normalizer_le_centralizer_normalizer _
         (le_normalizer_pCoreOf 2 (L ⊔ T) ((le_sup_left : L ≤ L ⊔ T) hl))
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
   rcases S.irreducible_L hZV hZL with h | h
@@ -212,7 +215,7 @@ theorem alpha_eq_one_iff_mem_O {x : G} (hx : x ∈ L ⊔ T) :
     have hCnorm : L ⊔ T ≤ Subgroup.normalizer (C : Set G) :=
       fun y hy => Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hy,
-          normalizer_le_normalizer_centralizer'' _ (S.LT_le_normV hy)⟩
+          normalizer_le_centralizer_normalizer _ (S.LT_le_normV hy)⟩
     have hCle : C ≤ L ⊔ T := inf_le_left
     have hLC : ∀ l ∈ L, l ∈ C → l ∈ pCoreOf 2 (L ⊔ T) := by
       intro l hl hlC
@@ -229,12 +232,12 @@ theorem alpha_eq_one_iff_mem_O {x : G} (hx : x ∈ L ⊔ T) :
       rw [S.D.ker_eq] at h5
       exact h5
     have hpg : IsPGroup 2 C := by
-      refine isPGroup_two_of_forall fun c hc => ?_
+      refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun c hc => ?_
       obtain ⟨k, hk⟩ := exists_pow_two_pow_mem_of_le_normalizer S.hyp.base.T_le_normL
         S.hyp.base.isPGroup_T (hCle hc)
       have hkC : c ^ 2 ^ k ∈ C := C.pow_mem hc _
       have hkO := hLC _ hk hkC
-      obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one_of_mem (pCoreOf_isPGroup 2 (L ⊔ T)) hkO
+      obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one (pCoreOf_isPGroup 2 (L ⊔ T)) hkO
       exact ⟨j + k, by rw [pow_add, mul_comm, pow_mul, hj]⟩
     exact le_pCoreOf_of_le_normalizer 2 hCle hCnorm hpg hxC
   · intro hxO v
@@ -270,7 +273,7 @@ theorem alpha_U_eq_tq {u : G} (hu : u ∈ conjClosure V H) :
     have hcV : u * v * u⁻¹ * (v : G)⁻¹ ∈ V := S.hyp.base.le_V hc
     have hconj : conjAct V ⟨u, S.U_le_normV hu⟩ v = ⟨u * v * u⁻¹ * (v : G)⁻¹, hcV⟩ * v := by
       apply Subtype.ext
-      rw [conjAct_coe_apply]
+      rw [AutOn.coe_conjAct_apply]
       simp
     rw [hconj, map_mul, toAdd_mul]
     obtain ⟨c', hc'⟩ := (D.line ⟨u * v * u⁻¹ * (v : G)⁻¹, hcV⟩).1 hc
@@ -293,7 +296,7 @@ theorem alpha_U_eq_tq {u : G} (hu : u ∈ conjClosure V H) :
     have := congrArg (fun ρ : MulAut (W3 (GaloisField 2 n)) => ρ w) h1
     simpa using this
   have hc2 : ∃ k : ℕ, D.alpha ⟨u, S.U_le_normV hu⟩ ^ 2 ^ k = 1 := by
-    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem S.hyp.base.isPGroup_T (S.U_le_T hu)
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one S.hyp.base.isPGroup_T (S.U_le_T hu)
     refine ⟨k, ?_⟩
     rw [← map_pow]
     have : (⟨u, S.U_le_normV hu⟩ : Subgroup.normalizer (V : Set G)) ^ 2 ^ k = 1 :=
@@ -493,7 +496,7 @@ theorem conj_mem_V₁_of_stab (a : L) (ha : S.D.θ a ∈ Pt (vE (GaloisField 2 n
   obtain ⟨c, hc⟩ := (S.D.line v).1 hv
   obtain ⟨r, hr⟩ := ha
   have h1 := (S.D.line (conjAct V ⟨a, S.D.hnorm a.2⟩ v)).2 ⟨c * r, ?_⟩
-  · simpa [conjAct_coe_apply] using h1
+  · simpa [AutOn.coe_conjAct_apply] using h1
   · rw [S.D.equiv, natAct3_apply, toAdd_ofAdd, hc, smul_comm, hr, smul_smul]
 
 omit [Finite G] in
@@ -523,7 +526,7 @@ theorem theta_mem_Pt_of_normalizer (a : L) (ha : (a : G) ∈ Subgroup.normalizer
   have h1 : (a : G) * v₀ * (a : G)⁻¹ ∈ V₁ := (Subgroup.mem_normalizer_iff.1 ha _).1 hv₀1
   have hV : (a : G) * v₀ * (a : G)⁻¹ ∈ V := S.hyp.base.le_V h1
   have h2 : conjAct V ⟨a, S.D.hnorm a.2⟩ v₀ = ⟨(a : G) * v₀ * (a : G)⁻¹, hV⟩ :=
-    Subtype.ext (by rw [conjAct_coe_apply])
+    Subtype.ext (by rw [AutOn.coe_conjAct_apply])
   obtain ⟨c, hc⟩ := (S.D.line ⟨(a : G) * v₀ * (a : G)⁻¹, hV⟩).1 h1
   have h3 := S.D.equiv a v₀
   rw [h2, hψ, natAct3_apply, toAdd_ofAdd] at h3
@@ -854,7 +857,7 @@ theorem commutator_V_U_eq : ⁅V, conjClosure V H⁆ = V₁ := by
         S.D.ψ v * (S.D.alpha ⟨u, huN⟩ (S.D.ψ v))⁻¹ := by
       have e1 : (⟨(v : G) * ((u : G) * (v : G)⁻¹ * (u : G)⁻¹), hwV⟩ : V) =
           v * conjAct V ⟨u, huN⟩ v⁻¹ :=
-        Subtype.ext (by rw [Subgroup.coe_mul, conjAct_coe_apply]; simp)
+        Subtype.ext (by rw [Subgroup.coe_mul, AutOn.coe_conjAct_apply]; simp)
       rw [e1, map_mul, ← NatData3.alpha_psi, map_inv, map_inv]
     have hψx : S.D.ψ ⟨(v : G) * ((u : G) * (v : G)⁻¹ * (u : G)⁻¹), hwV⟩ = S.D.ψ ⟨x, hxV⟩ := by
       apply Multiplicative.toAdd.injective

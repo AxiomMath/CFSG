@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.BrauerLinearThree.NineCharacter
 public import CFSG.CharacterTheory.BrauerLinearThree.NineDegree
 public import CFSG.CharacterTheory.Semidihedral.Principal.FreeSixCharacterDefectFourSupport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -196,8 +198,8 @@ theorem exists_block_four_characters [Fintype G] (hq : Nat.card F % 4 = 3)
   let μ₁' : (oddTorus φ).subgroupOf (cT J) →* ℂˣ := μ₁.comp eE.toMonoidHom
   let ν₀ := ν.comp (centralizerInvJ₁Hom φ)
   let ν₁ := (ν.comp (dConj hWM)).comp (centralizerInvJ₁Hom φ)
-  obtain ⟨n₀, hn₀⟩ := exists_label_of_hom basisCs ν₀
-  obtain ⟨n₁, hn₁⟩ := exists_label_of_hom basisCs ν₁
+  obtain ⟨n₀, hn₀⟩ := Wreathed.CompatibleFamily.exists_linear_label basisCs ν₀
+  obtain ⟨n₁, hn₁⟩ := Wreathed.CompatibleFamily.exists_linear_label basisCs ν₁
   have hVmem : ∀ v : cT J,
       v ∈ Subgroup.closure ({⟨J, element_mem_centralizer_zpowers J⟩,
         ⟨invJ₁ φ, invJ₁_mem_cT φ⟩} : Set (cT J)) ↔ (v : G) ∈ fourV φ := by
@@ -402,10 +404,10 @@ theorem not_dvd_finrank_of_defect_fourV [Fintype G] (hq : Nat.card F % 4 = 3) (p
   obtain ⟨-, hdvd⟩ := hall 2 hcardV
   have hθdvd := hdvd θ hθ
   have h16 : 2 ^ 4 ∣ Nat.card (cT J) := by
-    have e : cT J = Subgroup.centralizer ({J} : Set G) := centralizer_zpowers_eq J
+    have e : cT J = Subgroup.centralizer ({J} : Set G) := centralizer_zpowers' J
     rw [e]
     have hc := card_centralizer_J φ
-    have hodd := odd_card_F h2
+    have hodd := odd_card_of_two_ne_zero h2
     obtain ⟨k, hk⟩ : 4 ∣ Nat.card F + 1 := by omega
     obtain ⟨k', hk'⟩ : 2 ∣ Nat.card F - 1 := by obtain ⟨j, hj⟩ := hodd; omega
     have h16' : 2 ^ 4 ∣ Nat.card (Subgroup.centralizer ({J} : Set G)) * Nat.card Z := by
@@ -474,16 +476,5 @@ theorem card_centralizer_invJ₁_cT :
     · rintro ⟨hxJ, hx₁⟩
       exact ⟨⟨x, mem_centralizer_zpowers_iff.mpr hxJ.symm⟩, Subtype.ext hx₁, rfl⟩
   rw [← hmap, Subgroup.card_map_of_injective (cT J).subtype_injective]
-
-omit [Finite F] in
-theorem eq_one_or_eq_of_mem_zpowers {g y : G} (hg : orderOf g = 2)
-    (hy : y ∈ Subgroup.zpowers g) : y = 1 ∨ y = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hg]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    simp only [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    simp only [Nat.cast_ofNat, h, zpow_one]
 
 end CFSG.BrauerLinearThree

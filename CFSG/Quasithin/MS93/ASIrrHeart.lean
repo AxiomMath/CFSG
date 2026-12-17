@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc9Heart
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -30,28 +31,6 @@ theorem permWeight_pairVec (σ : Equiv.Perm (Fin 6)) (a b : Fin 6) :
   rw [pairVec_apply, pairVec_apply]
   simp only [eVec, Pi.single_apply, Equiv.Perm.inv_eq_iff_eq]
 
-theorem alt6_two_transitive {a b c d : Fin 6} (hab : a ≠ b) (hcd : c ≠ d) :
-    ∃ τ : Equiv.Perm (Fin 6), τ ∈ alternatingGroup (Fin 6) ∧ τ a = c ∧ τ b = d := by
-  have h4 := alternatingGroup.isMultiplyPretransitive (Fin 6)
-  have hc : Nat.card (Fin 6) - 2 = 4 := by simp
-  rw [hc] at h4
-  have h2 : MulAction.IsMultiplyPretransitive (alternatingGroup (Fin 6)) (Fin 6) 2 :=
-    MulAction.isMultiplyPretransitive_of_le (n := 4) (by norm_num) (by simp)
-  let x : Fin 2 ↪ Fin 6 := ⟨![a, b], by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]⟩
-  let y : Fin 2 ↪ Fin 6 := ⟨![c, d], by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]⟩
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 6)) x y
-  refine ⟨g, g.2, ?_, ?_⟩
-  · exact congrArg (fun e : Fin 2 ↪ Fin 6 => e 0) hg
-  · exact congrArg (fun e : Fin 2 ↪ Fin 6 => e 1) hg
-
-private theorem zmod2_cases (u v w : ZMod 2) (h : u ≠ v) :
-    (w = u ∧ u + w = 0 ∧ v + u = 1 ∧ w + v = 1) ∨ (w = v ∧ u + w = 1 ∧ v + u = 1 ∧ w + v = 0) := by
-  revert u v w; decide
-
 theorem exists_pairVec_add (x : ↥(evenWeight 6)) {i j k : Fin 6} (hij : i ≠ j) (hik : i ≠ k)
     (hjk : j ≠ k) (hx : (x : Fin 6 → ZMod 2) i ≠ (x : Fin 6 → ZMod 2) j) :
     ∃ a b : Fin 6, a ≠ b ∧
@@ -74,7 +53,7 @@ theorem exists_pairVec_add (x : ↥(evenWeight 6)) {i j k : Fin 6} (hij : i ≠ 
   have ho : ∀ p, p ≠ i → p ≠ j → p ≠ k → Equiv.swap j k (Equiv.swap i j p) = p := by
     intro p hpi hpj hpk
     rw [Equiv.swap_apply_of_ne_of_ne hpi hpj, Equiv.swap_apply_of_ne_of_ne hpj hpk]
-  rcases zmod2_cases ((x : Fin 6 → ZMod 2) i) ((x : Fin 6 → ZMod 2) j)
+  rcases C41Pf.AltN.zmod2_cases ((x : Fin 6 → ZMod 2) i) ((x : Fin 6 → ZMod 2) j)
     ((x : Fin 6 → ZMod 2) k) hx with ⟨-, h1, h2, h3⟩ | ⟨-, h1, h2, h3⟩
   · refine ⟨j, k, hjk, Subtype.ext (funext fun p => ?_)⟩
     rw [hval, pairVec_apply]

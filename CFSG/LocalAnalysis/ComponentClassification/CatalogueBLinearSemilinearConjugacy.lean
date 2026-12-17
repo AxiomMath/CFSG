@@ -58,7 +58,7 @@ theorem odd_linear_field_involution_conjugacy
           (innerDiagonalAction n K H)⁻¹ := by
   have hodd : Odd (Nat.card K) := by rw [hcard]; exact hpodd.pow
   have htwo : (2 : K) ≠ 0 := Ring.two_ne_zero
-    (CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd)
+    (ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd)
   have hfaithful : 3 ≤ n ∨ 4 ≤ Nat.card K := by omega
   obtain ⟨hsigma, hconjugacy⟩ := field_involution_conjugacy n K hn hfaithful htwo
     A sigma hne hsquare

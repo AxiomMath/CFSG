@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Balance.ToralBalanceModel
 public import CFSG.ClassicalInvolution.Balance.PassTwoWeak
 import CFSG.ClassicalInvolution.LBalance.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,7 +57,7 @@ theorem LayerGenerationAt.of_model (hE2 : ∀ x ∈ E, x * x = 1) (hmodel : Laye
   have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
     intro f hf
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (comm_of_sq_eq_one hE2 ha (hF₀E hf)).symm
+    exact (comm_of_sq hE2 ha (hF₀E hf)).symm
   have hF2 : ∀ f ∈ F₀, f * f = 1 := fun f hf => hE2 f (hF₀E hf)
   have hF2bar : ∀ f ∈ modOdd a F₀, f * f = 1 := by
     rintro _ ⟨x, hx, rfl⟩
@@ -119,33 +121,11 @@ variable {F : Type*} [Field F] {G : Type} [Group G] [Finite G] {Ω : Set (Subgro
   {E : Subgroup G} {S : Set (Subgroup G)}
 
 omit [Finite G] in
-private theorem exists_two_ne_one_of_card_eq_four' {F₀ : Subgroup G} (h4 : Nat.card F₀ = 4) :
-    ∃ x ∈ F₀, ∃ y ∈ F₀, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  have hfin : Finite F₀ := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F₀
-  have hc : 2 < Fintype.card F₀ := by
-    rw [← Nat.card_eq_fintype_card]
-    omega
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp hc
-  by_cases ha1 : a = 1
-  · refine ⟨b, b.2, c, c.2, ?_, ?_, fun h => hbc (Subtype.ext h)⟩
-    · intro h
-      exact hab (ha1.trans (Subtype.ext h).symm)
-    · intro h
-      exact hac (ha1.trans (Subtype.ext h).symm)
-  · by_cases hb1 : b = 1
-    · refine ⟨a, a.2, c, c.2, fun h => ha1 (Subtype.ext h), ?_, fun h => hac (Subtype.ext h)⟩
-      intro h
-      exact hbc (hb1.trans (Subtype.ext h).symm)
-    · exact ⟨a, a.2, b, b.2, fun h => ha1 (Subtype.ext h), fun h => hb1 (Subtype.ext h),
-        fun h => hab (Subtype.ext h)⟩
-
-omit [Finite G] in
 theorem exists_mem_ne_one_mem_axisSub_weak (Fr : WeakPreFrame F Ω E S) {K : Subgroup G}
     (hK : K ∈ S) {F₀ : Subgroup G} (hF₀ : F₀ ≤ E) (h4 : Nat.card F₀ = 4) :
     ∃ f ∈ F₀, f ≠ 1 ∧ f ∈ axisSub E K := by
   obtain ⟨a, haE, -, hsplit⟩ := (Fr.weakInSigma hK).exists_split
-  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_two_ne_one_of_card_eq_four' h4
+  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_two_of_card_four h4
   by_cases hxK : x ∈ axisSub E K
   · exact ⟨x, hx, hx1, hxK⟩
   by_cases hyK : y ∈ axisSub E K

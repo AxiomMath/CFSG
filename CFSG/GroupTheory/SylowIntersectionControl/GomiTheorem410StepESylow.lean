@@ -35,18 +35,12 @@ private lemma autOn_map_subtype_eq_map_gomiBar_esyl {K : Subgroup ↥G} :
     _ = (K.map (gomiBar G)).map (autOn G (gomiV G)).subtype := by
         rw [subgroupOf_map_subtype_eq_esyl]
 
-private lemma isSylowTwoOf_map_subtype_esyl (P : Sylow 2 ↥G) :
-    IsSylowTwoOf (P.1.map G.subtype) G := by
-  refine ⟨Subgroup.map_subtype_le P.1, P.isPGroup.map G.subtype, ?_⟩
-  rw [subgroupOf_map_subtype_eq_esyl]
-  exact Sylow.not_dvd_index P
-
 theorem exists_isSylowTwoOf_autOn_eq {S : Subgroup (MulAut ↥(gomiV G))}
     (hS : IsSylowIn 2 S (autOn G (gomiV G))) :
     ∃ T : Subgroup Ω, IsSylowTwoOf T G ∧ autOn T (gomiV G) = S := by
   obtain ⟨P, hP⟩ := Sylow.mapSurjective_surjective (p := 2) (f := gomiBar G)
     (gomiBar_surjective G) hS.toSylow
-  refine ⟨P.1.map G.subtype, isSylowTwoOf_map_subtype_esyl P, ?_⟩
+  refine ⟨P.1.map G.subtype, Fin253.isSylowTwoOf_map_subtype_sylow P, ?_⟩
   rw [autOn_map_subtype_eq_map_gomiBar_esyl]
   have hmap : P.1.map (gomiBar G) = S.subgroupOf (autOn G (gomiV G)) := by
     have h := congrArg (fun Q : Sylow 2 ↥(autOn G (gomiV G)) =>

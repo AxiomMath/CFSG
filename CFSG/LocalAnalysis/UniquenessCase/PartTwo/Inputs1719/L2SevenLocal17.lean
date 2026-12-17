@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGroupFacts
 public import CFSG.Quasithin.Background.F6Amalgams
 public import CFSG.Quasithin.Background.F6SolvableQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -67,7 +68,7 @@ theorem K_L27Extension : ∀ (Y : Type) [Group Y] [Finite Y] (K : Subgroup Y),
     rw [hcent, hZK]
     simp
   have hker : (MulAut.conjNormal (H := K)).ker = ⊥ := by
-    rw [CFSG.LargeEvenClassification.Helpers.conjNormal_ker_eq_centralizer, hcen]
+    rw [ker_conjNormal, hcen]
   have hinj : Function.Injective (MulAut.conjNormal (H := K)) :=
     (MonoidHom.ker_eq_bot_iff _).mp hker
   have hKcard : Nat.card ↥K = 168 := card_of_isL2Odd_seven hL2

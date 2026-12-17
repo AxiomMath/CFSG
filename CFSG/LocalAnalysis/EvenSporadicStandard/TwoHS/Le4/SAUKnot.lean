@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAUOProps
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyNorm
 public import Certificates.Certificate26821
 public import Certificates.Certificate26822
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import Certificates.Kernel.TwoHSLe4.NormGlue
 
 public section
 
@@ -23,7 +25,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f s y n : G} {S₀ : 
 theorem exists_UFactsOf (H : Sect7Hyps G L f s y S₀ n) (hQ : Q0Facts)
     (h : Sect8Hyp C f n S₀) :
     ∃ sl : List M4, UFactsOf sl ∧ ∀ m ∈ normalizer (C.E : Set G), C.mat m ∈ sl := by
-  have hNC : NormComplete := Certificates.certificate26421
+  have hNC : NormComplete := CertificateChecks.KernelTwoHSLe4.Norm.normComplete
   have hCF : CandFacts := Certificates.certificate26422
   have hs2 : s ^ 2 ≠ f ^ 2 := by
     intro h2
@@ -52,7 +54,7 @@ theorem knotInLf_holds : ∀ hQ : Q0Facts, KNotInLf hQ := by
   have hwn : w ∈ normalizer (C.E : Set G) := hT.sylow.mem_normalizer_E hwT
   have hmat := h.mat_neg_of_comm hUS hwn (hS w hwn) hwE hwc
   intro hw
-  obtain ⟨l, hl, i, hw'⟩ := exists_mul_zpow_of_mem_sup (SAU.hcom H) hw
+  obtain ⟨l, hl, i, hw'⟩ := exists_mul_zpow_of_mem_sup_zpowers (SAU.hcom H) hw
   have hcw : w * f = f * w := by
     rw [hw']
     exact ((show Commute l f from SAU.hcom H l hl).mul_left

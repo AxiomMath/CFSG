@@ -4,26 +4,12 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Nat.BitIndices
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
 namespace CFSG.RepresentationTheory.SzMartineau
-
-theorem two_pow_self_eq_one (f : ℕ) : (2 : ZMod (2 ^ f - 1)) ^ f = 1 := by
-  change (((2 : ℕ) : ZMod (2 ^ f - 1)) ^ f) = 1
-  rw [← Nat.cast_pow]
-  have h : 2 ^ f = (2 ^ f - 1) + 1 := (Nat.sub_add_cancel Nat.one_le_two_pow).symm
-  rw [h, Nat.cast_add, ZMod.natCast_self, zero_add, Nat.cast_one]
-
-private lemma pow_two_lt_mod {f i : ℕ} (hf : 2 ≤ f) (hi : i < f) : 2 ^ i < 2 ^ f - 1 := by
-  have hmul : 2 ^ f = 2 * 2 ^ (f - 1) := by
-    conv_lhs => rw [← Nat.sub_add_cancel (by omega : 1 ≤ f)]
-    rw [pow_succ, mul_comm]
-  have hle : 2 ^ i ≤ 2 ^ (f - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hge : 2 ≤ 2 ^ (f - 1) := by
-    have h := Nat.one_lt_two_pow (by omega : f - 1 ≠ 0)
-    omega
-  omega
 
 private lemma pow_two_inj {f i j : ℕ} (hf : 2 ≤ f) (hi : i < f) (hj : j < f) :
     (2 : ZMod (2 ^ f - 1)) ^ i = 2 ^ j ↔ i = j := by
@@ -34,8 +20,8 @@ private lemma pow_two_inj {f i j : ℕ} (hf : 2 ≤ f) (hi : i < f) (hj : j < f)
       simpa using h
     have hnat : 2 ^ i = 2 ^ j := by
       have hval := congrArg ZMod.val hcast
-      rw [ZMod.val_natCast_of_lt (pow_two_lt_mod hf hi),
-        ZMod.val_natCast_of_lt (pow_two_lt_mod hf hj)] at hval
+      rw [ZMod.val_natCast_of_lt (two_pow_lt_of_lt hf hi),
+        ZMod.val_natCast_of_lt (two_pow_lt_of_lt hf hj)] at hval
       exact hval
     exact Nat.pow_right_injective (by norm_num) hnat
   · rintro rfl
@@ -43,7 +29,7 @@ private lemma pow_two_inj {f i j : ℕ} (hf : 2 ≤ f) (hi : i < f) (hj : j < f)
 
 theorem two_pow_eq_two_pow_iff {f u v : ℕ} (hf : 2 ≤ f) :
     (2 : ZMod (2 ^ f - 1)) ^ u = 2 ^ v ↔ u % f = v % f := by
-  have hpow : (2 : ZMod (2 ^ f - 1)) ^ f = 1 := two_pow_self_eq_one f
+  have hpow : (2 : ZMod (2 ^ f - 1)) ^ f = 1 := two_pow_one f
   constructor
   · intro h
     rw [pow_eq_pow_mod u hpow, pow_eq_pow_mod v hpow] at h
@@ -237,7 +223,7 @@ private lemma multiset_sum_two_pow_ne_zero {f : ℕ} (hf : 2 ≤ f) (n : ℕ) :
         simp only [M', Multiset.map_cons, Multiset.sum_cons]
         have hb : (2 : ZMod (2 ^ f - 1)) ^ ((a + 1) % f) =
             (2 : ZMod (2 ^ f - 1)) ^ a + 2 ^ a := by
-          rw [← pow_eq_pow_mod (a + 1) (two_pow_self_eq_one f), pow_succ]
+          rw [← pow_eq_pow_mod (a + 1) (two_pow_one f), pow_succ]
           ring
         rw [hb]
         ring
@@ -254,7 +240,7 @@ theorem sum_two_pow_ne_zero {f : ℕ} {l : List ℕ} (hl : l ≠ []) (hlf : l.le
       ((l.map (· % f)).map fun u => (2 : ZMod (2 ^ f - 1)) ^ u).sum := by
     rw [List.map_map]
     congr 1
-    exact List.map_congr_left (fun u _ => pow_eq_pow_mod u (two_pow_self_eq_one f))
+    exact List.map_congr_left (fun u _ => pow_eq_pow_mod u (two_pow_one f))
   rw [hsum_eq]
   refine multiset_sum_two_pow_ne_zero hf l.length (l.map (· % f)) ?_ ?_ ?_ ?_
   · simp
@@ -268,7 +254,7 @@ theorem two_pow_add_two_pow_eq_two_pow {f u v w : ℕ} (hf : 3 ≤ f)
     (h : (2 : ZMod (2 ^ f - 1)) ^ u + 2 ^ v = 2 ^ w) :
     u % f = v % f ∧ w % f = (u + 1) % f := by
   have hf2 : 2 ≤ f := by omega
-  have hpow : (2 : ZMod (2 ^ f - 1)) ^ f = 1 := two_pow_self_eq_one f
+  have hpow : (2 : ZMod (2 ^ f - 1)) ^ f = 1 := two_pow_one f
   rw [pow_eq_pow_mod u hpow, pow_eq_pow_mod v hpow, pow_eq_pow_mod w hpow] at h
   have hu : u % f < f := Nat.mod_lt _ (by omega)
   have hv : v % f < f := Nat.mod_lt _ (by omega)
@@ -294,7 +280,7 @@ theorem two_pow_add_two_pow_eq_two_pow {f u v w : ℕ} (hf : 3 ≤ f)
     rw [Nat.add_mod u 1 f, Nat.mod_eq_of_lt (by omega : 1 < f)]
   · have hlt : 2 ^ (u % f) + 2 ^ (v % f) < 2 ^ f - 1 :=
       two_pow_add_two_pow_lt hf hu hv huv
-    have hlw : 2 ^ (w % f) < 2 ^ f - 1 := pow_two_lt_mod hf2 hw
+    have hlw : 2 ^ (w % f) < 2 ^ f - 1 := two_pow_lt_of_lt hf2 hw
     have hnat : 2 ^ (u % f) + 2 ^ (v % f) = 2 ^ (w % f) := by
       have hcast : (((2 ^ (u % f) + 2 ^ (v % f) : ℕ)) : ZMod (2 ^ f - 1)) =
           ((2 ^ (w % f) : ℕ) : ZMod (2 ^ f - 1)) := by
@@ -307,7 +293,7 @@ theorem two_pow_add_two_pow_eq_two_pow_add_two_pow {f u v x y : ℕ} (hf : 3 ≤
     (h : (2 : ZMod (2 ^ f - 1)) ^ u + 2 ^ v = 2 ^ x + 2 ^ y) :
     (u % f = x % f ∧ v % f = y % f) ∨ (u % f = y % f ∧ v % f = x % f) := by
   have hf2 : 2 ≤ f := by omega
-  have hpow : (2 : ZMod (2 ^ f - 1)) ^ f = 1 := two_pow_self_eq_one f
+  have hpow : (2 : ZMod (2 ^ f - 1)) ^ f = 1 := two_pow_one f
   rw [pow_eq_pow_mod u hpow, pow_eq_pow_mod v hpow, pow_eq_pow_mod x hpow,
     pow_eq_pow_mod y hpow] at h
   have hu : u % f < f := Nat.mod_lt _ (by omega)

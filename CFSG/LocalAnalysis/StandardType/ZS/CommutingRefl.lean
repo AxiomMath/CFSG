@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 import CFSG.LocalAnalysis.StandardType.GGWitSlpmConjAux
 public import Mathlib.LinearAlgebra.Reflection
 import CFSG.LocalAnalysis.StandardType.GGWitSlpm
+import CFSG.Mathlib.LinearAlgebra.Reflection
 
 public section
 
@@ -12,32 +13,6 @@ namespace CFSG.StandardType.ZS
 open Module
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-private lemma commute_smul_eq {a b : U} {φ ψ : Dual (ZMod p) U}
-    (hφ : φ a = 2) (hψ : ψ b = 2)
-    (hcomm : Commute (reflection hφ) (reflection hψ)) (v : U) :
-    (φ b * ψ v) • a = (ψ a * φ v) • b := by
-  have key : (reflection hφ) ((reflection hψ) v) = (reflection hψ) ((reflection hφ) v) := by
-    change ((reflection hφ) * (reflection hψ)) v = ((reflection hψ) * (reflection hφ)) v
-    rw [hcomm]
-  have h1 : (reflection hφ) ((reflection hψ) v)
-      = v - ψ v • b - (φ v - ψ v * φ b) • a := by
-    rw [reflection_apply v hψ, reflection_apply _ hφ, map_sub, map_smul, smul_eq_mul]
-  have h2 : (reflection hψ) ((reflection hφ) v)
-      = v - φ v • a - (ψ v - φ v * ψ a) • b := by
-    rw [reflection_apply v hφ, reflection_apply _ hψ, map_sub, map_smul, smul_eq_mul]
-  have hE : v - ψ v • b - (φ v - ψ v * φ b) • a
-      = v - φ v • a - (ψ v - φ v * ψ a) • b :=
-    h1.symm.trans (key.trans h2)
-  have heq : (v - ψ v • b - (φ v - ψ v * φ b) • a)
-        - (v - φ v • a - (ψ v - φ v * ψ a) • b)
-      = (ψ v * φ b) • a - (φ v * ψ a) • b := by
-    module
-  have h0 : (ψ v * φ b) • a - (φ v * ψ a) • b = 0 := by
-    rw [← heq]
-    exact sub_eq_zero.mpr hE
-  exact sub_eq_zero.mp (by
-    rwa [mul_comm (ψ v) (φ b), mul_comm (φ v) (ψ a)] at h0)
 
 theorem reflection_eq_of_commute_of_mem_span (hp : p ≠ 2) {a b : U} {φ ψ : Dual (ZMod p) U}
     (hφ : φ a = 2) (hψ : ψ b = 2) (hcomm : Commute (reflection hφ) (reflection hψ))

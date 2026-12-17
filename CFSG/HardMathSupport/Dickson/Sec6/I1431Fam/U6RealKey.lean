@@ -136,7 +136,7 @@ theorem S1431Cfg.u6r_not_inner {P : Type} [Group P] [Finite P] {A : Subgroup (Mu
   obtain ⟨u, hu⟩ := hinn
   have hu' : MulAut.conj u = inducedBarHom J ⟨η, hs⟩ := hu
   exact hnot ⟨QuotientGroup.mk u, by
-    rw [← hu', CFSG.HardMathSupport.Solomon.Coordinator.centerDescend_conj]⟩
+    rw [← hu', RankThree.PartTwo.KFacts.centerDescend_conj]⟩
 
 section Key
 

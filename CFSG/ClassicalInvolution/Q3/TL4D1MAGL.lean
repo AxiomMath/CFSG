@@ -7,6 +7,9 @@ public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,15 +67,6 @@ theorem bin_aapply (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (b : Fin 3 �
     (x : Fin 8) : bin (aapply A b x) = A.1 *ᵥ bin x + b :=
   bin_binIdx _
 
-theorem inv_mul_val (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : (A⁻¹).1 * A.1 = 1 :=
-  congrArg Subtype.val (inv_mul_cancel A)
-
-theorem mul_inv_val (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : A.1 * (A⁻¹).1 = 1 :=
-  congrArg Subtype.val (mul_inv_cancel A)
-
-theorem two_smul_zero (v : Fin 3 → ZMod 2) : v + v = 0 :=
-  CFSG.ClassicalInvolution.Q3.TL4.vec_add_self_gen v
-
 theorem aapply_aapply (A B : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (b c : Fin 3 → ZMod 2)
     (x : Fin 8) : aapply A b (aapply B c x) = aapply (A * B) (A.1 *ᵥ c + b) x := by
   apply bin_injective
@@ -86,11 +80,11 @@ theorem aapply_one (x : Fin 8) : aapply 1 0 x = x := by
 
 theorem aapply_inv (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (b : Fin 3 → ZMod 2)
     (x : Fin 8) : aapply A⁻¹ ((A⁻¹).1 *ᵥ b) (aapply A b x) = x := by
-  rw [aapply_aapply, inv_mul_cancel, ← mulVec_add, two_smul_zero, mulVec_zero, aapply_one]
+  rw [aapply_aapply, inv_mul_cancel, ← mulVec_add, add_self_v, mulVec_zero, aapply_one]
 
 theorem aapply_inv' (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (b : Fin 3 → ZMod 2)
     (x : Fin 8) : aapply A b (aapply A⁻¹ ((A⁻¹).1 *ᵥ b) x) = x := by
-  rw [aapply_aapply, mul_inv_cancel, mulVec_mulVec, mul_inv_val, one_mulVec, two_smul_zero,
+  rw [aapply_aapply, mul_inv_cancel, mulVec_mulVec, mul_inv_val, one_mulVec, add_self_v,
     aapply_one]
 
 @[expose] def aperm (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (b : Fin 3 → ZMod 2) :

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEndFieldBasic
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeAut
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzBranches
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -78,7 +80,7 @@ theorem false_of_fieldRow_omegaPlus_of_unique (hNF : OmegaPlusAutNormalFormInput
       g ∈ normalizer (G₀ : Set G)) : False := by
   have : IsSimpleGroup G := hset.1
   obtain ⟨Φ, γ, hΦInn, hΦs, hγ2, hΦγ, hγs, hform⟩ := hNF F n hn
-  obtain ⟨g, hg, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨g, hg, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   obtain ⟨σ₀, -, -, hzp, hcard, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hg hFc

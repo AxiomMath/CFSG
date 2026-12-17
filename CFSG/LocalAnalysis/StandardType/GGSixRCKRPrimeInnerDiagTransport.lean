@@ -12,11 +12,6 @@ section
 
 variable {U' U X : Type*} [Group U'] [Group U] [Group X]
 
-private theorem mem_map_conj_iff' (H : Subgroup U) (w y : U) :
-    y ∈ H.map (MulAut.conj w).toMonoidHom ↔ w⁻¹ * y * w ∈ H := by
-  rw [Subgroup.mem_map_equiv]
-  rfl
-
 private theorem conj_mem_normalizer (e : U' ≃* U) {H' : Subgroup U'} {H : Subgroup U} {w : U}
     {h : U'} (hH : H'.map e.toMonoidHom = H.map (MulAut.conj w).toMonoidHom)
     (hh : h ∈ Subgroup.normalizer (H' : Set U')) :
@@ -25,7 +20,7 @@ private theorem conj_mem_normalizer (e : U' ≃* U) {H' : Subgroup U'} {H : Subg
   intro x
   have key : ∀ y : U, y ∈ H ↔ w * y * w⁻¹ ∈ H'.map e.toMonoidHom := by
     intro y
-    rw [hH, mem_map_conj_iff', show w⁻¹ * (w * y * w⁻¹) * w = y by group]
+    rw [hH, Quasithin.F53Mod.mem_map_conj, show w⁻¹ * (w * y * w⁻¹) * w = y by group]
   have hnorm : ∀ q : U', q ∈ H' ↔ h * q * h⁻¹ ∈ H' := Subgroup.mem_normalizer_iff.mp hh
   have hmap : ∀ p : U, p ∈ H'.map e.toMonoidHom ↔ e h * p * (e h)⁻¹ ∈ H'.map e.toMonoidHom := by
     intro p
@@ -78,7 +73,7 @@ theorem ggPsiInnerDiag_comp_symm_of_opposite_pair
     obtain ⟨h', hh'tor, hh'⟩ := hdiag β hβ
     refine ⟨w⁻¹ * e h' * w, htor h' hh'tor, fun z hz => ?_⟩
     have hz' : w * z * w⁻¹ ∈ (Δ'.rootGroup β).map e.toMonoidHom := by
-      rw [hβe, mem_map_conj_iff', show w⁻¹ * (w * z * w⁻¹) * w = z by group]
+      rw [hβe, Quasithin.F53Mod.mem_map_conj, show w⁻¹ * (w * z * w⁻¹) * w = z by group]
       exact hz
     obtain ⟨z', hz'mem, hz'eq⟩ := Subgroup.mem_map.mp hz'
     have hzeq : e.symm z = u⁻¹ * z' * u := by

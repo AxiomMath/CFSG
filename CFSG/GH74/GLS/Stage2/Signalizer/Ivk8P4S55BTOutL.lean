@@ -123,25 +123,6 @@ theorem outTwoNilp_of_outAbelian {Y : Type} [Group Y] [Finite Y]
     fun α δ hδ => ?_
   exact mul_mem (hN.conj_mem _ hδ _) (inv_mem hδ)
 
-theorem outTwoNilp_of_equiv {Y P : Type} [Group Y] [Group P] (e : Y ≃* P)
-    (h : OutTwoNilp P) : OutTwoNilp Y := by
-  obtain ⟨O, hO, hIO, hodd, h2⟩ := h
-  have hconj : ∀ w : MulAut Y, MulAut.congr e w ∈ (MulAut.conj : P →* MulAut P).range →
-      w ∈ (MulAut.conj : Y →* MulAut Y).range := by
-    rintro w ⟨p, hp⟩
-    refine ⟨e.symm p, (MulAut.congr e).injective ?_⟩
-    rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply]
-    exact hp
-  refine ⟨O.comap (MulAut.congr e).toMonoidHom, hO.comap _, ?_, fun w hw => ?_, fun y => ?_⟩
-  · rintro _ ⟨y, rfl⟩
-    show MulAut.congr e (MulAut.conj y) ∈ O
-    rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj]
-    exact hIO ⟨e y, rfl⟩
-  · obtain ⟨m, hm, hwm⟩ := hodd _ hw
-    exact ⟨m, hm, hconj _ (by rw [map_pow]; exact hwm)⟩
-  · obtain ⟨n, hn⟩ := h2 (MulAut.congr e y)
-    exact ⟨n, show MulAut.congr e (y ^ 2 ^ n) ∈ O by rwa [map_pow]⟩
-
 end OutL
 
 theorem outCell_fl2 : OutCell FL2 := by

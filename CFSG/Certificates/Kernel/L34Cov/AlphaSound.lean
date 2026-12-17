@@ -106,10 +106,6 @@ theorem mem_center_of_rowsOK {V : ℕ} (hV : vtOK V = true)
   rw [e]
   exact mul_mem hk (pow_mem z₃_mem_center c)
 
-theorem lift_cv_getD (hs : List (List (Fin 2 × Bool))) (w : List (Fin 2 × Bool)) :
-    FreeGroup.lift (fun j : Fin 2 => cv (hs.getD j [])) (FreeGroup.mk w) = cv (substWord hs w) :=
-  lift_substWord hs w
-
 theorem exists_alphaHom (uA uB : List (Fin 2 × Bool))
     (hA : (cv uA)⁻¹ * cv ((autWs uA uB).getD 0 []) ∈ center Cover)
     (hB : (cv uB)⁻¹ * cv ((autWs uA uB).getD 1 []) ∈ center Cover)

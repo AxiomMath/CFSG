@@ -27,14 +27,6 @@ private theorem card_hypSU_two_zero_nat (h : UnitaryFieldData 2 n K) :
   push_cast
   ring
 
-theorem three_dvd_two_pow_sub_one (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  have h : 2 ^ (m + m) = 4 ^ m := by
-    rw [← two_mul, pow_mul]
-    norm_num
-  rw [h]
-  exact Nat.sub_one_dvd_pow_sub_one 4 m
-
 theorem one_le_factorization_card_units (h : UnitaryFieldData 2 n K) :
     1 ≤ (Nat.card Kˣ).factorization 3 := by
   have hK : Nat.card K = 4 ^ n := by
@@ -65,7 +57,7 @@ theorem three_pow_factorization_dvd (h : UnitaryFieldData 2 n K) (hn : Even n) :
     have h1 : 1 < 2 ^ n := Nat.one_lt_pow (by have := h.one_le; omega) (by norm_num)
     omega
   have hfac : (Nat.card Kˣ).factorization 3 = (2 ^ n - 1).factorization 3 := by
-    rw [hKcard, Nat.factorization_mul hne1 hne2, Finsupp.add_apply,
+    rw [hKcard, Nat.factorization_mul hne1 hne2, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnot, zero_add]
   rw [hfac]
   exact Nat.ordProj_dvd (2 ^ n - 1) 3
@@ -104,16 +96,16 @@ theorem factorization_card_hypSU_two_zero (h : UnitaryFieldData 2 n K) (hn : Eve
       _ = ((2 ^ n) ^ 2 + 1) * ((2 ^ n) ^ 2 - 1) := Nat.sq_sub_sq _ _
       _ = ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 2 + 1) := by ring
   have h4fac : ((2 ^ n) ^ 4 - 1).factorization 3 = ((2 ^ n) ^ 2 - 1).factorization 3 := by
-    rw [h4eq, Nat.factorization_mul h2m h2p, Finsupp.add_apply,
+    rw [h4eq, Nat.factorization_mul h2m h2p, add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3q2p, add_zero]
   have hcard := card_hypSU_two_zero_nat h
   have hmain : (Nat.card (hypSU h 2 0)).factorization 3 =
       2 * ((2 ^ n) ^ 2 - 1).factorization 3 := by
     rw [hcard, Nat.factorization_mul (pow_ne_zero 6 hq0)
         (mul_ne_zero (mul_ne_zero h2m h3p) h4n),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h3q6, zero_add,
-      Nat.factorization_mul (mul_ne_zero h2m h3p) h4n, Finsupp.add_apply,
-      Nat.factorization_mul h2m h3p, Finsupp.add_apply,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd h3q6, zero_add,
+      Nat.factorization_mul (mul_ne_zero h2m h3p) h4n, add_apply,
+      Nat.factorization_mul h2m h3p, add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3q3, add_zero, h4fac]
     ring
   have hunits : Nat.card Kˣ = (2 ^ n) ^ 2 - 1 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBeta
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs13Stmts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

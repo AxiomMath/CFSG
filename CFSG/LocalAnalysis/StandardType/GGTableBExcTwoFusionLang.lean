@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoFusionCount
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLeviDescent
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -68,14 +70,6 @@ theorem sq_add_self_add_one_eq_zero {ω : Lˣ} (hω : orderOf ω = 3) :
 theorem pow_three_of_sq_add (hx : x ^ 2 + x + 1 = 0) : x ^ 3 = 1 := by
   linear_combination (x - 1) * hx
 
-theorem coe_nSL_one : ((nSL 1 : SL2 L) : Matrix (Fin 2) (Fin 2) L) = !![0, 1; -1, 0] := by
-  simp [nSL]
-
-theorem map_nSL_one (σ : L →+* L) : Matrix.SpecialLinearGroup.map σ (nSL 1) = nSL 1 := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_nSL_one]
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem map_uSL_mul_vSL {K : Type} [Field K] (f : K →+* L) :
     Matrix.SpecialLinearGroup.map f (uSL 1 * vSL 1) = uSL 1 * vSL 1 := by
   ext i j
@@ -131,21 +125,6 @@ theorem langP_mul_HSL {ω : Lˣ} (hx : (ω : L) ^ 2 + ω + 1 = 0) :
 
 end SL2
 
-theorem list_prod_ofFn_mul_of_ne {G : Type*} [Group G] :
-    ∀ {n : ℕ} (f g : Fin n → G), (∀ i j, i ≠ j → Commute (f i) (g j)) →
-      (List.ofFn fun i => f i * g i).prod = (List.ofFn f).prod * (List.ofFn g).prod
-  | 0, _, _, _ => by simp
-  | n + 1, f, g, h => by
-    rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_succ, List.prod_cons, List.prod_cons,
-      List.prod_cons, list_prod_ofFn_mul_of_ne (fun i => f i.succ) (fun i => g i.succ)
-        (fun i j hij => h i.succ j.succ fun e => hij (Fin.succ_injective _ e))]
-    have hc : Commute (g 0) (List.ofFn fun i => f i.succ).prod :=
-      Commute.list_prod_right _ _ fun x hx => by
-        obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hx
-        exact (h i.succ 0 (Fin.succ_ne_zero i)).symm
-    rw [mul_assoc, ← mul_assoc (g 0), hc.eq]
-    simp only [mul_assoc]
-
 section Frame
 
 variable
@@ -159,7 +138,7 @@ variable {L : Type} [Field L]
 
 theorem frameProd_mul (F : OrthFrame τ d) (A B : SL2 L) :
     frameProd L F (A * B) = frameProd L F A * frameProd L F B := by
-  rw [frameProd, frameProd, frameProd, ← list_prod_ofFn_mul_of_ne]
+  rw [frameProd, frameProd, frameProd, ← ofFn_prod_mul_eq]
   · simp only [map_mul]
   · intro i j hij
     exact commute_rho F hij A B
@@ -283,12 +262,6 @@ theorem eq_one_of_monomial_of_frob (hK : Nat.card K = 2) {m : ModGL τ (FiniteFi
 
 end Frob
 
-theorem commute_of_smul_eq_neg {τ : Tag} {w₀ : WeylGroup τ}
-    (hw : ∀ v : Fin τ.rank → ℤ, w₀ • v = -v)
-    (w : WeylGroup τ) : w₀ * w = w * w₀ := by
-  refine ext_single fun i => ?_
-  rw [mul_smul, mul_smul, hw, hw, smul_neg]
-
 section Descent
 
 variable
@@ -302,7 +275,7 @@ theorem exists_adjointMap_eq_of_frob (hτ : τ = .E7 ∨ τ = .E8)
   have hσg : baseChangeGL (frobHom K) (g : ModGL τ _) = g := congrArg Subtype.val hg
   have h1 : (g : ModGL τ _) ∈ entrywiseFixedGroup τ φ :=
     mem_entrywiseFixedGroup.2 ⟨g.2, by
-      rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self]; exact hσg⟩
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]; exact hσg⟩
   rw [entrywiseFixedGroup_eq_fixedFieldImage_of_ringChar_two (Or.inr (Or.inr (Or.inr hτ)))
     (ringChar.eq _ 2) φ, fixedFieldImage,
     map_adjointGroup_baseChangeGL_eq_of_range_eq (fixSubfield φ).subtype
@@ -347,7 +320,7 @@ theorem commute_frameProd_nSL_nWord (hK : Nat.card K = 2) (F : OrthFrame τ d)
   have hc1 : c = 1 := by
     refine Subtype.ext (eq_one_of_monomial_of_frob hK hcm ?_ ?_)
     · rw [hce, map_mul, map_mul, map_mul, map_inv, map_inv, hnw, weylQuotientHom_nWord,
-        commute_of_smul_eq_neg hw]
+        LocalAnalysis.GLTheoremA.KD264Lie.X1Exc.mul_comm_of_smul_neg hw]
       group
     · have h1 := adjointMap_frob_frameProd_nSL (K := K) F
       have h2 := adjointMap_nWord (frobHom K) (τ := τ) ω
@@ -599,7 +572,7 @@ theorem exists_conj_mem_highRootSL2_of_weylX (hτ : τ = .E7 ∨ τ = .E8) (F : 
   set Y := (X.map (MulAut.conj g).toMonoidHom).comap j with hY
   have hYidx : ¬ 3 ∣ Y.index := fun h => hidx (h.trans (index_comap_dvd hjinj g hXj))
   obtain ⟨x, hx⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_three hYidx
-    (TableB.isPGroup_of_isElemAbelian hA)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
   set E' := ((A.map (MulAut.conj x).toMonoidHom).map j).map (MulAut.conj g⁻¹).toMonoidHom with
     hE'def
   have hE'X : E' ≤ X := by

@@ -14,16 +14,6 @@ open CFSG.Quasithin.HSType
 
 variable {G : Type} [Group G]
 
-theorem lamS_le_alternating : lamS ≤ alternatingGroup (Fin 6) := by
-  rw [← closure_αS_βS, Subgroup.closure_le]
-  intro σ hσ
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hσ
-  rcases hσ with rfl | rfl
-  · rw [SetLike.mem_coe, Equiv.Perm.mem_alternatingGroup]
-    decide +kernel
-  · rw [SetLike.mem_coe, Equiv.Perm.mem_alternatingGroup]
-    decide +kernel
-
 namespace KuA6Model
 
 variable {E W V2 N : Subgroup G} {z : G}
@@ -47,7 +37,7 @@ theorem selfNormalizing_L2 (Ψ : KuA6Model E W V2 N z) :
   rw [Ψ.mem_pre_iff_of_mem hn]
   have hconj : ∀ y ∈ lamS, Ψ.π ⟨n, hn⟩ * y * (Ψ.π ⟨n, hn⟩)⁻¹ ∈ lamS := by
     intro y hy
-    obtain ⟨m, hm⟩ := Ψ.π_surj y (lamS_le_alternating hy)
+    obtain ⟨m, hm⟩ := Ψ.π_surj y (CFSG.Quasithin.HSType.lamS_le_alt hy)
     have hmL2 : (m : G) ∈ Ψ.L2 := by
       show (m : G) ∈ Ψ.pre lamS
       rw [Ψ.mem_pre_iff_of_mem m.2]
@@ -61,7 +51,7 @@ theorem selfNormalizing_L2 (Ψ : KuA6Model E W V2 N z) :
   have hNorm : NormLamS (Ψ.π ⟨n, hn⟩) := ⟨hconj _ αS_mem, hconj _ βS_mem⟩
   have hsign : Equiv.Perm.sign (Ψ.π ⟨n, hn⟩) = 1 :=
     Equiv.Perm.mem_alternatingGroup.mp (Ψ.π_alt ⟨n, hn⟩)
-  exact mem_lamS_of_normLamS _ hsign hNorm
+  exact Pack154.mem_lamS_of_normLamS_code _ hsign hNorm
 
 end KuA6Model
 

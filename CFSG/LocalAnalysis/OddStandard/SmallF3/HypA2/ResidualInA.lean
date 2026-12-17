@@ -9,8 +9,6 @@ namespace CFSG.OddStandard.SmallF3.HypA2
 
 open Subgroup CFSG.Blueprint CFSG.Open CFSG.ComponentClassification
 
-private theorem ordA_two_four : ordA 2 (2 ^ 2) = 20160 := by decide
-
 private theorem factorial_div_two_ne_orders (n : ℕ) (hn : 8 ≤ n) :
     n.factorial / 2 ≠ 4030387200 ∧ n.factorial / 2 ≠ 95040 ∧ n.factorial / 2 ≠ 604800 := by
   have hfac : ∀ m : ℕ, 8 ≤ m → m ≤ 14 → m.factorial / 2 ≠ 4030387200 ∧
@@ -51,7 +49,7 @@ private theorem inSA_of_order {S : Type} [Group S] [Finite S]
     exact hodd r hr hr2 hChev
   · intro h34
     have hc := GH74.card_of_lieModel_PSL (G := S) (n := 3) (p := 2) (f := 2) (by norm_num) h34
-    rw [ordA_two_four] at hc
+    rw [RankThree.PartOne.FLM.ordA_two_two] at hc
     omega
   · intro hHe
     exact hN2.1 (hord.trans ((hO S).1 hHe))
@@ -88,7 +86,7 @@ theorem inSA_of_alternating (hL : ResidualNotChevOdd) (hA8 : A8NotL34) (hO : Spo
 
 theorem inSA_of_hs (hL : ResidualNotChevOdd) (hO : SporadicOrders) {S : Type} [Group S]
     [Finite S] (h : NativeSporadic.IsSporadic S .HS) : InSA S := by
-  refine inSA_of_order hO (GH74.catalog_of_isSporadic h) (N := 44352000) ?_ (by norm_num)
+  refine inSA_of_order hO (EvenSporadicStandard.Induction.catalog_of_isSporadic h) (N := 44352000) ?_ (by norm_num)
     (by norm_num) ?_
   · exact ((hO S).2.2.2 h).symm
   · intro r hr hr2 hChev
@@ -102,7 +100,7 @@ theorem inSA_of_evenLie (hL : ResidualNotChevOdd) (hO : SporadicOrders) (hG : G2
   · refine inSA_of_order hO (GH74.catalog_of_lieModel hSp) (N := 979200) ?_ (by norm_num)
       (by norm_num) ?_
     · have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two
-        (GH74.statedClassicalModel_of_lieModel (G := S) (n := 2) (p := 2) (f := 2)
+        (LieModel.statedClassicalModel_of_ne_zero (G := S) (n := 2) (p := 2) (f := 2)
           (by norm_num) hSp)).2.2.1 rfl
       rw [hc]
       decide
@@ -117,7 +115,7 @@ theorem inSA_of_evenLie (hL : ResidualNotChevOdd) (hO : SporadicOrders) (hG : G2
   · refine inSA_of_order hO (GH74.catalog_of_lieModel hPSU5) (N := 13685760) ?_ (by norm_num)
       (by norm_num) ?_
     · have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two
-        (GH74.statedClassicalModel_of_lieModel (G := S) (n := 5) (p := 2) (f := 1)
+        (LieModel.statedClassicalModel_of_ne_zero (G := S) (n := 5) (p := 2) (f := 1)
           (by norm_num) hPSU5)).2.1 rfl
       rw [hc]
       decide

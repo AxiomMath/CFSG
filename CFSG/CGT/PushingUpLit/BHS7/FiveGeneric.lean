@@ -55,22 +55,18 @@ theorem mem_normalizer_of_le_iSup (hF : FiveFive P T M ℰ) {E : Subgroup (MulAu
         exact he'
   exact hle hx
 
-theorem apply_mem_commV_of_mem {E : Subgroup (MulAut V)} {e : MulAut V} (he : e ∈ E) {w : V}
-    (hw : w ∈ commV E) : e w ∈ commV E :=
-  CFSG.Quasithin.G6.apply_mem_commV (fun _ hy => E.mul_mem (E.mul_mem he hy) (E.inv_mem he)) hw
-
 @[expose] def restrE (E : Subgroup (MulAut V)) : Subgroup (MulAut V) where
   carrier := {x | ∃ e ∈ E, ∀ w ∈ commV E, x w = e w}
   one_mem' := ⟨1, E.one_mem, fun w _ => rfl⟩
   mul_mem' := by
     rintro x _ ⟨e, he, hxe⟩ ⟨e', he', hye⟩
     refine ⟨e * e', E.mul_mem he he', fun w hw => ?_⟩
-    rw [MulAut.mul_apply, hye w hw, hxe _ (apply_mem_commV_of_mem he' hw)]
+    rw [MulAut.mul_apply, hye w hw, hxe _ (BHS5.map_mem_commV_of_mem he' hw)]
     rfl
   inv_mem' := by
     rintro x ⟨e, he, hxe⟩
     refine ⟨e⁻¹, E.inv_mem he, fun w hw => ?_⟩
-    have h1 : e⁻¹ w ∈ commV E := apply_mem_commV_of_mem (E.inv_mem he) hw
+    have h1 : e⁻¹ w ∈ commV E := BHS5.map_mem_commV_of_mem (E.inv_mem he) hw
     have h2 : x (e⁻¹ w) = w := by
       rw [hxe _ h1]
       show e (e⁻¹ w) = w
@@ -92,16 +88,6 @@ theorem exists_comp_restr (hF : FiveFive P T M ℰ) {E : Subgroup (MulAut V)} (h
       rw [mem_fixV] at this
       exact this y hy
   exact hle hx
-
-theorem fix_of_le_iSup {S : Set (Subgroup (MulAut V))} {v : V} (h : ∀ E ∈ S, v ∈ fixV E)
-    {x : MulAut V} (hx : x ∈ ⨆ E ∈ S, E) : x v = v := by
-  have hle : (⨆ E ∈ S, E : Subgroup (MulAut V)) ≤ MulAction.stabilizer (MulAut V) v := by
-    refine iSup₂_le fun E hE y hy => ?_
-    rw [MulAction.mem_stabilizer_iff]
-    exact h E hE y hy
-  have := hle hx
-  rw [MulAction.mem_stabilizer_iff] at this
-  exact this
 
 theorem mem_genD_of_restr [Finite V] (hF : FiveFive P T M ℰ) {t : MulAut V}
     (hfix : ∀ v ∈ fixV (genD P), t v = v)
@@ -134,7 +120,7 @@ theorem mem_genD_of_restr [Finite V] (hF : FiveFive P T M ℰ) {t : MulAut V}
       · intro E'' hE'' w hw
         rcases Finset.mem_insert.mp hE'' with rfl | hE''s
         · rw [MulAut.mul_apply, hte w hw]
-          exact (hx'fix _ (apply_mem_commV_of_mem he hw)).symm
+          exact (hx'fix _ (BHS5.map_mem_commV_of_mem he hw)).symm
         · have hne : E'' ≠ E := fun h => hEs (h ▸ hE''s)
           have hew : e w = w := by
             have := hF.commV_le E'' (hsℰ hE''s) E hEℰ hne hw

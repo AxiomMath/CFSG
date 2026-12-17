@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifte
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ComponentCoverSimple
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.BarSubConjClosure
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_1.Defs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -67,7 +68,7 @@ theorem s1715six_w141 (hW141 : Inputs1719.W4Thm14_1Used) (D : Data G) (hx : Data
   have hbasic : IsBasicModule (Mbar D.M ⊥ V hV) :=
     TwelveSeventeen.isBasicModule D hx h61 h127 h1214 h hYne
   have hL3 : IsL3 (Bar2 L) 1 := isL3_one_of_isL2Over17_seven h7
-  have hsimple : IsSimpleGroup (Bar2 L) := isSimpleGroup_of_isL3 hL3
+  have hsimple : IsSimpleGroup (Bar2 L) := s168e3_isSimpleGroup_of_isL3 hL3
   obtain ⟨e⟩ := barSubBar2Equiv_of_isSimpleGroup h hL hLb hsimple
   have hL3b : IsL3 ↥(barSub ⊥ V hV L) 1 := CFSG.Blueprint.LieModel.of_mulEquiv e hL3
   have hXg : barSub ⊥ V hV (UC22.conjClosure D.M L) =
@@ -75,7 +76,7 @@ theorem s1715six_w141 (hW141 : Inputs1719.W4Thm14_1Used) (D : Data G) (hx : Data
         (barSub ⊥ V hV L).map (MulAut.conj g).toMonoidHom := by
     rw [barSub_conjClosure_eq_iSup_of_hyp125 h hLM, iSup_subtype']
   have hm' : E3.mParam (Mbar D.M ⊥ V hV) = 4 := by simpa [mBar] using hm4
-  exact hW141 (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+  exact hW141 (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV)
     (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L)
     (barSub ⊥ V hV (UC22.conjClosure D.M L))
     (centGroupIn (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L))
@@ -138,12 +139,12 @@ theorem gap17_15_paraSixBranches_of_inputs (D : Data G) (V₀ V L : Subgroup G) 
   have hbasic : IsBasicModule (Mbar D.M ⊥ V h.isElemAbelian) :=
     TwelveSeventeen.isBasicModule D hx h61 h127 h1214 h hYne
   have hL3 : IsL3 (Bar2 L) 1 := isL3_one_of_isL2Over17_seven h7
-  have hsimple : IsSimpleGroup (Bar2 L) := isSimpleGroup_of_isL3 hL3
+  have hsimple : IsSimpleGroup (Bar2 L) := s168e3_isSimpleGroup_of_isL3 hL3
   obtain ⟨ebar⟩ := barSubBar2Equiv_of_isSimpleGroup h hC.memL hLb hsimple
   have hL3b : IsL3 ↥(barSub ⊥ V h.isElemAbelian L) 1 :=
     CFSG.Blueprint.LieModel.of_mulEquiv ebar hL3
   have hsimpleb : IsSimpleGroup ↥(barSub ⊥ V h.isElemAbelian L) :=
-    isSimpleGroup_of_isL3 hL3b
+    s168e3_isSimpleGroup_of_isL3 hL3b
   by_cases hW : wTil ⊥ V h.isElemAbelian L = ⊤
   · refine Or.inr (s1715six_sig_eq_three D h hC.memL hLb hk2 hx h61 h127 hSg h880 h847 h8107
       h920 hL3 hL3b hcompK hnormIn h2 h3 hW

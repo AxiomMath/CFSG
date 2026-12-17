@@ -141,3 +141,30 @@ theorem fiveTwoLayerLeaf_of_clauses (hAlt : FiveTwoLayerAltClause) (hOdd : FiveP
       FiveTwoLayerOutcome (↥M ⧸ Open.fusionZStar ↥M)
 
 end CFSG.ComponentClassification.SolMax.FiveCat
+
+end
+
+namespace CFSG.ComponentClassification.SolMax.FiveCat
+
+public theorem _root_.CFSG.ComponentClassification.SolMax.SwapP2.fivePumpNonAlt_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
+    (h : FivePumpNonAlt S) : FivePumpNonAlt S' := by
+  unfold FivePumpNonAlt at h ⊢
+  rcases h with h | h | h | h | h | h | h | h | h | h
+  · exact Or.inl (Blueprint.LieModel.of_mulEquiv e h)
+  · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h))
+  · exact Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inl (Blueprint.LieModel.of_mulEquiv e h)))))))
+  · obtain ⟨e'⟩ := h
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.symm.trans e'⟩)))))))
+  · obtain ⟨e'⟩ := h
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inl ⟨e.symm.trans e'⟩))))))))
+  · obtain ⟨e'⟩ := h
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inr ⟨e.symm.trans e'⟩))))))))
+
+end CFSG.ComponentClassification.SolMax.FiveCat

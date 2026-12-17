@@ -1,10 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxTwoA
-public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixGen
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveN
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineE
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36ZA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.SolMax.SixGenF
+public import Certificates.Data.SolMaxSixGen
 
 public section
 
@@ -40,7 +43,7 @@ theorem isPComponent_map_conj_inv (S : Sig36 X t J 9 e E D) {g s : X} (hgs : g�
       calc g * y * g⁻¹ * t = g * (y * (g⁻¹ * t * g)) * g⁻¹ := by group
         _ = g * ((g⁻¹ * t * g) * y) * g⁻¹ := by rw [hy]
         _ = t * (g * y * g⁻¹) := by group
-  have h1 := isPComponent_map_conj S.pair.1.2.1 S.pair.1.2.2.1 g⁻¹
+  have h1 := isPComponent_subgroupOf_map_conj S.pair.1.2.1 S.pair.1.2.2.1 g⁻¹
   rw [hC] at h1
   exact ⟨hC ▸ map_mono S.pair.1.2.1, h1⟩
 
@@ -66,7 +69,7 @@ theorem false_of_cover_of_six (S : Sig36 X t J 9 e E D)
       g⁻¹ * y * g ∈ normalizer (Sol78.signalizerCompletion E E : Set X))
     (hC₁₂ : ∀ y ∈ centralizer ({v₁ * v₂} : Set X),
       g⁻¹ * y * g ∈ normalizer (Sol78.signalizerCompletion E E : Set X))
-    (h6 : (ρ ⟨v₁, hHN hv₁H⟩).support.card = 6) : False := by
+    (h6 : (ρ ⟨v₁, hHN hv₁H⟩).supportFinset.card = 6) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := normalizer (Sol78.signalizerCompletion E E : Set X) with hHdef
@@ -90,7 +93,7 @@ theorem false_of_cover_of_six (S : Sig36 X t J 9 e E D)
       _ = v₁ * (v₁ * v₂) * v₂ := by rw [h12]
       _ = (v₁ * v₁) * (v₂ * v₂) := by group
       _ = 1 := by rw [hv₁2, hv₂2, one_mul]
-  have h6J : (ρJ ⟨v₁, hv₁J⟩).support.card = 6 := by
+  have h6J : (ρJ ⟨v₁, hv₁J⟩).supportFinset.card = 6 := by
     rw [← card_support_rho_eq_rhoJ (by norm_num) hJM hsup hρ hρJ hv₁J (hHN hv₁H)]
     exact h6
   set Y : Subgroup X := (J ⊓ centralizer ({v₁} : Set X)) ⊔ (J ⊓ centralizer ({v₂} : Set X)) ⊔
@@ -104,9 +107,9 @@ theorem false_of_cover_of_six (S : Sig36 X t J 9 e E D)
     intro w hw hw2 hwt hwY b hb
     obtain ⟨hbc, hbA⟩ := mem_inf.mp hb
     set B : Subgroup X := zpowers t ⊔ zpowers w with hBdef
-    have hB2 : IsPGroup 2 B := (isPGroup_zpowers_of_mul_self ht2).to_sup_of_normal_left'
-      (isPGroup_zpowers_of_mul_self hw2)
-      (zpowers_le.mpr (mem_normalizer_zpowers_of_commute hwt.symm))
+    have hB2 : IsPGroup 2 B := (isPGroup_two_zpowers_of_mul_self ht2).to_sup_of_normal_left'
+      (isPGroup_two_zpowers_of_mul_self hw2)
+      (zpowers_le.mpr (mem_normalizer_zpowers_of_mul_eq_mul hwt.symm))
     have hBN : B ≤ normalizer (J : Set X) := sup_le (zpowers_le.mpr htJN) (zpowers_le.mpr hw)
     have hbB : ∀ (y : X) (hy : y ∈ B),
         (b : Perm (Fin 9)) * ρJ ⟨y, hBN hy⟩ = ρJ ⟨y, hBN hy⟩ * b := by
@@ -126,7 +129,7 @@ theorem false_of_cover_of_six (S : Sig36 X t J 9 e E D)
       exact (mem_centralizer_singleton_iff.mp (mem_comap.mp hy')).symm
     obtain ⟨x, hxC, hxθ⟩ := hρJ.exists_lift_of_isPGroup hBN hB2 (b := ⟨b, hbA⟩) hbB
     have hxw : (x : X) ∈ centralizer ({w} : Set X) := mem_centralizer_singleton_iff.mpr
-      ((mem_centralizer_iff.mp hxC w (mem_sup_right (mem_zpowers w))).symm)
+      ((mem_centralizer_iff.mp hxC w (Subgroup.mem_sup_right (mem_zpowers w))).symm)
     have hxY : (x : X) ∈ Y := hwY (mem_inf.mpr ⟨x.2, hxw⟩)
     refine ⟨⟨x, le_normalizer x.2⟩, hxY, ?_⟩
     rw [hρJ.apply_of_mem (by norm_num) x, hxθ]
@@ -146,7 +149,7 @@ theorem false_of_cover_of_six (S : Sig36 X t J 9 e E D)
     have h1 : (⟨v₁, hv₁J⟩ : ↥(normalizer (J : Set X))) * ⟨v₂, hv₂J⟩ = ⟨v₂, hv₂J⟩ * ⟨v₁, hv₁J⟩ :=
       Subtype.ext h12
     rw [h1]
-  have hgen := alternatingGroup_le_sup_centralizer_of_six hu2 hv2' huv h6J
+  have hgen := CertificateChecks.KernelSolMax.SixGen.fact22257 hu2 hv2' huv h6J
   have hAY : alternatingGroup (Fin 9) ≤ ρY := by
     refine hgen.trans (sup_le (sup_le ?_ ?_) ?_)
     · exact hlift v₁ hv₁J hv₁2 hv₁t (le_sup_left.trans le_sup_left)
@@ -172,7 +175,7 @@ theorem false_of_cover_of_six (S : Sig36 X t J 9 e E D)
       mem_core_of_mem_coreActionKernel hρJ (by norm_num) hkJ (hρJ.mem_coreActionKernel hkN hρk)
     have h2 : j = (y' : X) * k := by rw [hkdef]; group
     rw [h2]
-    exact mul_mem (mem_sup_left hyY) (mem_sup_right hkO)
+    exact mul_mem (Subgroup.mem_sup_left hyY) (Subgroup.mem_sup_right hkO)
   set φ : X →* X := (MulAut.conj g⁻¹).toMonoidHom with hφdef
   have hφ : ∀ x, φ x = g⁻¹ * x * g := fun x => by simp [hφdef]
   set N := J.map φ with hNdef
@@ -204,7 +207,7 @@ theorem false_of_cover_of_six (S : Sig36 X t J 9 e E D)
   have hsupN : Y' ⊔ (pPrimeCore 2 ↥N).map N.subtype = N := by
     rw [hNdef, hφdef, ← GSLit.map_map_pPrimeCore (MulAut.conj g⁻¹) J, hY'def, hφdef,
       ← Subgroup.map_sup, hYsup]
-  have hs2 : IsPGroup 2 (zpowers s) := isPGroup_zpowers_of_mul_self (by
+  have hs2 : IsPGroup 2 (zpowers s) := isPGroup_two_zpowers_of_mul_self (by
     rw [← hgs]
     calc g⁻¹ * t * g * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g := by group
       _ = 1 := by rw [ht2]; group)

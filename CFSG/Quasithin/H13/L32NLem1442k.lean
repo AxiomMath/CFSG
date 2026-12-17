@@ -23,10 +23,6 @@ theorem trF4_add (x y : F4) : trF4 (x + y) = trF4 x + trF4 y := by
 
 theorem trF4_zero : trF4 0 = 0 := rfl
 
-theorem F4_cases (a : F4) : a = 0 ∨ a = 1 ∨ a = F4.ω ∨ a = 1 + F4.ω := by
-  revert a
-  decide
-
 theorem exists_trace_of_biadd {f : F4 → F4 → ZMod 2}
     (h₁ : ∀ a a' c, f (a + a') c = f a c + f a' c) (h₂ : ∀ a c c', f a (c + c') = f a c + f a c')
     (h₃ : ∀ a c, f (F4.ω * a) (F4.ω * F4.ω * c) = f a c) :
@@ -82,7 +78,7 @@ theorem exists_trace_of_biadd {f : F4 → F4 → ZMod 2}
     exact h
   have hrow : ∀ a, d a 1 = 0 ∧ d a F4.ω = 0 := by
     intro a
-    rcases F4_cases a with rfl | rfl | rfl | rfl
+    rcases CertificateChecks.Batch16005.ringEquiv_F4_cases_2 a with rfl | rfl | rfl | rfl
     · exact ⟨hd0 _, hd0 _⟩
     · exact ⟨hd11, hd1ω⟩
     · exact ⟨hdω1, hdωω⟩
@@ -90,7 +86,7 @@ theorem exists_trace_of_biadd {f : F4 → F4 → ZMod 2}
       exact ⟨rfl, rfl⟩
   intro a c
   have hdac : d a c = 0 := by
-    rcases F4_cases c with rfl | rfl | rfl | rfl
+    rcases CertificateChecks.Batch16005.ringEquiv_F4_cases_2 c with rfl | rfl | rfl | rfl
     · exact hd0' a
     · exact (hrow a).1
     · exact (hrow a).2
@@ -105,10 +101,6 @@ theorem exists_trace_of_biadd {f : F4 → F4 → ZMod 2}
 
 theorem coe_sl (a b c d : F4) (h : a * d - b * c = 1) :
     (sl a b c d h : Matrix (Fin 2) (Fin 2) F4) = !![a, b; c, d] := rfl
-
-theorem f4_neg_eq_self (x : F4) : -x = x := rfl
-
-theorem f4_sub_eq_add (x y : F4) : x - y = x + y := rfl
 
 section Form
 
@@ -292,7 +284,7 @@ theorem exists_eq_trace_det (hq : ∀ X Y, q (X + Y) = q X + q Y + b X Y)
     · ext i j; fin_cases i <;> fin_cases j <;> simp
   rw [e1, e2]
   change f (X 0 0) (X 1 1) + f (X 0 1) (X 1 0) = _
-  rw [hl, hl, ← trF4_add, Matrix.det_fin_two, f4_sub_eq_add]
+  rw [hl, hl, ← trF4_add, Matrix.det_fin_two, LargeExtraspecial.SMod20.Aut.sub_eq_add_F4]
   congr 1
   ring
 

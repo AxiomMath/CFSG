@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134EvenClassicalProp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyOddRankOne
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyOddRankOneGlue
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -22,31 +24,6 @@ theorem three_dvd_card_of_pRank_eq_one {S : Type} [Group S] [Finite S]
   rw [← CFSG.SectionRank.pRank_eq_open_pRank_top, h3, pow_one] at hE
   rw [← hE]
   exact Subgroup.card_subgroup_dvd_card E
-
-theorem two_pow_odd_mod_three (a : ℕ) : 2 ^ (2 * a + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem not_three_dvd_suzuki_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := two_pow_odd_mod_three a
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  have h3 : Nat.Prime 3 := Nat.prime_three
-  intro h
-  rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-    · have := h3.dvd_of_dvd_pow h
-      omega
-    · omega
-  · omega
-
-theorem not_three_dvd_card_of_suzukiModel {S : Type} [Group S] {p f : ℕ}
-    (h : SuzukiModel S p f) : ¬ 3 ∣ Nat.card S := by
-  obtain ⟨-, a, -, K, _, _, rfl, hK, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK]
-  exact not_three_dvd_suzuki_order a
 
 theorem odd_rank_one_catalog_five_model_alternatives (S : Type) [Group S] [Finite S]
     [IsSimpleGroup S] (hnab : ∃ a b : S, a * b ≠ b * a) (hcat : Catalog S)
@@ -88,7 +65,7 @@ theorem odd_rank_one_catalog_five_model_alternatives (S : Type) [Group S] [Finit
       exact (hno (CFSG.QuasithinUnique.Setup.Family.trialityTwoHasRankTwo S hm)).elim
     · exact (CFSG.RankThree.Chevalley.odd_rank_one_excludes_all_Ree_Tits_models S hodd t p f
         hm).elim
-    · exact (not_three_dvd_card_of_suzukiModel hm (three_dvd_card_of_pRank_eq_one h3)).elim
+    · exact (PartTwo.KFacts.KP7.three_not_dvd_card hm (three_dvd_card_of_pRank_eq_one h3)).elim
   ·
     have hSQT : CFSG.IsStronglyQuasithin S := fun r hr hr2 => (hodd r hr hr2).trans (by norm_num)
     exact Or.inr (Or.inr (Or.inr (Or.inr

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15Xprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -152,7 +153,7 @@ theorem SC_sup_conjugate (h : Lv2513 N t zK) (F : K33Facts N.K) {x' : G}
     intro b hb
     rw [mem_centSKz_iff]
     refine ⟨hle hb, fun v hv => ?_⟩
-    have hc : x' * b * x'⁻¹ ∈ N.SC := BenderBranch.mem_conjugate_iff.mp hb
+    have hc : x' * b * x'⁻¹ ∈ N.SC := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hb
     have hvK : v ∈ N.K0 := N.K_le_K0 (threeCoreCent_le N.K zK hv)
     have hcv : v * (x' * b * x'⁻¹) = (x' * b * x'⁻¹) * v :=
       Subgroup.mem_centralizer_iff.mp (N.SC_le_centralizer hc) v hvK
@@ -174,7 +175,7 @@ theorem SC_sup_conjugate (h : Lv2513 N t zK) (F : K33Facts N.K) {x' : G}
       _ = (x'⁻¹ * (x' * b * x'⁻¹) * x') * v := alg _ hcv
       _ = b * v := by group
   refine ⟨sup_le hSCR hconjR, ?_, hcomm⟩
-  rw [BenderBranch.card_sup_of_commute_of_inf_eq_bot hcomm hinf, BenderBranch.card_conjugate]
+  rw [reduce_card_sup hcomm hinf, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
 
 theorem comm_mem_centSKz (h : Lv2513 N t zK) (F : K33Facts N.K)
     (hKt : Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (N.K : Set G)) {e x' : G}

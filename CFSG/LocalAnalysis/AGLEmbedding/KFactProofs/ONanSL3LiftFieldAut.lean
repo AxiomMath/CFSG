@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldArith
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaSL3LiftFrame
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.Sec4.LThreePiKind
 
 public section
 

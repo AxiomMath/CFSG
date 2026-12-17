@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.Delta
 public import CFSG.CGT.PushingUpLit.SolK.FourB
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -70,7 +71,7 @@ theorem DeltaJ_le_E (hT : TightData S) (hQe : QElem S) (hR : RSmall S) {w r : G}
       (fun k hk u hu => normalized_TOf M (w * r) hk hu)
   have hB : Subgroup.zpowers (w * r) ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
   have hB2 : IsPGroup 2 (Subgroup.zpowers (w * r)) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 hxQ)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 hxQ)
   have hcons := centralizer_two_constrained S.hyp.charTwo hB hB2
   intro g hg
   have hgW : g ∈ S.D.W := hg.1

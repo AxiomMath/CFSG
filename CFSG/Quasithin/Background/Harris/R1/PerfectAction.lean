@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.GapsPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,7 +21,7 @@ theorem perfect_fixes_of_card_le_four [Group.IsPerfect K] [Finite N] (θ : K →
       one_smul := fun z => Subtype.ext (by show θ 1 z.1 = z.1; simp)
       mul_smul := fun k l z => Subtype.ext (by show θ (k * l) z.1 = θ k (θ l z.1); simp) }
   intro k z hz
-  have h := perfect_smul_eq_of_card_le_four (L := K) (α := Z) hcard k ⟨z, hz⟩
+  have h := perfect_smul_eq_of_card_le_four (E := K) (S := Z) hcard k ⟨z, hz⟩
   exact congrArg Subtype.val h
 
 end Abstract

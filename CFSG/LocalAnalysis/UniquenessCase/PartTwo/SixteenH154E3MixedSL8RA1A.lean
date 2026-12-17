@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16h_sl28_map_conj_inv_of_map_conj {X : Type} [Group X] {L : Subgroup X} {a : X}
-    (h : L.map (MulAut.conj a).toMonoidHom = L) :
-    L.map (MulAut.conj a⁻¹).toMonoidHom = L :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.1
-    (inv_mem (Subgroup.mem_normalizer_iff_map_conj_eq.2 h))
 
 theorem s16h_sl28_z_sq_mem_nBar (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V L)
     (hs : s15 D.M ⊥ V h.hyp151.isElemAbelian L = 2) {x : G} (hxM : x ∈ D.M)
@@ -35,7 +30,7 @@ theorem s16h_sl28_z_sq_mem_nBar (D : Data G) {V L : Subgroup G} (h : Setting16 D
     intro hcon
     exact hxn ((s15_Infra_mem_nBar_iff h125 hV hxM).2 (by
       rw [s15_Infra_barSub_conjSubgroup ⊥ V hV (hMs hxM) L]
-      exact s16h_sl28_map_conj_inv_of_map_conj hcon))
+      exact map_conj_inv_eq_self hcon))
   have hperm := ((c23a_two_conj hs').2 a hamem hne).2
   have hsq : (lBar ⊥ V hV L).map (MulAut.conj (a * a)).toMonoidHom = lBar ⊥ V hV L := by
     have h1 := hperm a hamem
@@ -46,7 +41,7 @@ theorem s16h_sl28_z_sq_mem_nBar (D : Data G) {V L : Subgroup G} (h : Setting16 D
       ext u
       simp [MulAut.conj_apply, mul_assoc]
   have hmapinv : (lBar ⊥ V hV L).map (MulAut.conj (a * a)⁻¹).toMonoidHom =
-      lBar ⊥ V hV L := s16h_sl28_map_conj_inv_of_map_conj hsq
+      lBar ⊥ V hV L := map_conj_inv_eq_self hsq
   refine (s15_Infra_mem_nBar_iff h125 hV hx2M).2 ?_
   rw [s15_Infra_barSub_conjSubgroup ⊥ V hV (hMs hx2M) L]
   have hcast : actTil ⊥ V hV ⟨x * x, hMs hx2M⟩ = a * a := by

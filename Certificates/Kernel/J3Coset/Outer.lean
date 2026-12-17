@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J3Coset.Cover
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3OuterInvSound
 import Certificates.Kernel.J3Coset.ChecksSmall
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -70,7 +71,7 @@ theorem stab_orbit (hJ : Nat.card J = 50232960) {k : J} (hk : k ∈ stabilizer J
     change (ev g r.2.1 • ptB).val = q.val
     rw [ev_smul hg (codesIn_lt hc (by decide) (by decide))]
     exact hv.trans hrq
-  have hSn : S.ncard = 1944 := by rw [ncard_val_mem hnd hlt, List.length_map, hlen]
+  have hSn : S.ncard = 1944 := by rw [CFSG.ncard_fin_mem hnd hlt, List.length_map, hlen]
   have hidx := Subgroup.card_mul_index (stabilizer (stabilizer J pt0) ptB)
   rw [index_stabilizer, card_stab hJ hg] at hidx
   have hpos : 0 < Nat.card (stabilizer (stabilizer J pt0) ptB) := Nat.card_pos
@@ -210,7 +211,7 @@ theorem outer [IsSimpleGroup J] (hJ : Nat.card J = 50232960)
     have hyH : y ∈ stabilizer J pt0 := by rw [← hN]; exact hC hy
     obtain ⟨k, hk8, p, hp, rfl⟩ := D.decomp hyH
     have hzc : g 5 ^ k * p * z = z * (g 5 ^ k * p) := Subgroup.mem_centralizer_singleton_iff.1 hy
-    have hpz : p * z = z * p := (mem_centerOf.1 hz).2 p hp
+    have hpz : p * z = z * p := (A1c.mem_centerOf_iff.1 hz).2 p hp
     have hsz : g 5 ^ k * z = z * g 5 ^ k := by
       have h1 : g 5 ^ k * z * p = z * g 5 ^ k * p := by
         calc g 5 ^ k * z * p = g 5 ^ k * (p * z) := by rw [mul_assoc, hpz]

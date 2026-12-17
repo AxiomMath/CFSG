@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtCaseA
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -53,7 +54,7 @@ private theorem exists_class_root_aux (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   have ha0 : a ≠ 0 := by rintro rfl; exact hQa (map_zero Q)
   have hra' : r a' = -a' := by
     rw [hra'eq, CFSG.ClassicalGroups.Orthogonal.reflect_apply hQa'ne,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       mul_div_cancel_right₀ (2 : ZMod p) hQa'ne, two_smul]
     abel
   have hVr : HardMathSupport.Kantor79.movedSpace r = ZMod p ∙ a :=
@@ -126,7 +127,7 @@ theorem reflect_mem_of_isOrthOn (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   have hrefl : IsRefl p (CFSG.ClassicalGroups.Orthogonal.reflect Q u) :=
     isRefl_reflect hp hQune
   have hru_self : CFSG.ClassicalGroups.Orthogonal.reflect Q u u = -u :=
-    reflect_apply_self hQune
+    ComponentClassification.HarrisLit.Hin.reflect_self_eq hQune
   have hu0 : u ≠ 0 := by
     intro h
     rw [h] at hQune
@@ -309,7 +310,7 @@ private theorem polar_eq_zero_aux_u (hp5 : 5 ≤ p) [Module.Finite (ZMod p) U]
   have hru_refl : IsRefl p (CFSG.ClassicalGroups.Orthogonal.reflect Q u) :=
     isRefl_reflect hp hQune
   have hru_u : CFSG.ClassicalGroups.Orthogonal.reflect Q u u = -u :=
-    reflect_apply_self hQune
+    ComponentClassification.HarrisLit.Hin.reflect_self_eq hQune
   have hu0 : u ≠ 0 := by
     intro h
     rw [h] at hQune

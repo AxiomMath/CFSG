@@ -56,7 +56,7 @@ theorem e8Enn_frame
   let φ := E8ScalarTorus.coordHom F.D Fr hFr hΦ F.n_eq hw
   have hφ : Function.Injective φ :=
     E8ScalarTorus.coordHom_injective F.D Fr hFr hΦ F.n_eq hw
-  obtain ⟨l⟩ := E8ScalarTorus.exists_rootValue_equiv (K := K)
+  obtain ⟨l⟩ := ScalarLangTorus.exists_rootValue_equiv (K := K)
   have hζm : ζ ^ (Nat.card K + 1) = 1 := by
     obtain ⟨k, hk⟩ := hq
     rw [hk, pow_mul, hζ, one_pow]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSwapBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,9 +27,6 @@ theorem weight_comp_subtype (ρ : X →* (V ≃ₗ[k] V)) (A : Subgroup X) (B : 
     weight (ρ.comp A.subtype) B = weight ρ (B.map A.subtype) := by
   unfold weight
   rw [fixSub_comp_subtype, Subgroup.card_map_of_injective A.subtype_injective]
-
-theorem map_subtype_top (A : Subgroup X) : (⊤ : Subgroup ↥A).map A.subtype = A := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem map_mul_eq {M : Type*} [AddCommGroup M] [Module k M] (τ : X →* (M ≃ₗ[k] M)) (x y : X)
     (S : Submodule k M) :
@@ -59,9 +58,9 @@ theorem isSwap_bar (hAel : CFSG.IsElementaryAbelian 2 A) (hHA : ⁅H, A⁆ = H) 
     (hq : ∀ b ∈ A, ∀ v, ρ b (ρ a v - v) = ρ a v - v) {I : Submodule k V}
     (hI : IsGoodModule ρ H I) (hmove : ¬ I.map (ρ a : V →ₗ[k] V) ≤ I) :
     IsSwap (barHom ρ H) H A a (I.map (bar ρ H)) := by
-  have hI₂ : IsGoodModule ρ H (I.map (ρ a : V →ₗ[k] V)) := hI.map (mem_normalizer_of_normal H a)
+  have hI₂ : IsGoodModule ρ H (I.map (ρ a : V →ₗ[k] V)) := hI.map (Quasithin.A10.mem_normalizer_of_normal H a)
   have := hAel
-  refine ⟨fun x _ => mem_normalizer_of_normal H x, hHA, ha, ?_, ?_, hI.isSimpleSub_bar,
+  refine ⟨fun x _ => Quasithin.A10.mem_normalizer_of_normal H x, hHA, ha, ?_, ?_, hI.isSimpleSub_bar,
     hI.not_le_fixSub_bar, ?_, ?_⟩
   · have h2 := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := A) a ha
     rwa [pow_two] at h2
@@ -86,7 +85,7 @@ theorem swap_invariant (hAel : CFSG.IsElementaryAbelian 2 A) (hHA : ⁅H, A⁆ =
     Offender.IsInvariant ρ A (I ⊔ I.map (ρ a : V →ₗ[k] V)) ∧
       commSub ρ H (I ⊔ I.map (ρ a : V →ₗ[k] V)) = I ⊔ I.map (ρ a : V →ₗ[k] V) := by
   have hS := isSwap_bar ρ H A hAel hHA ha hq hI hmove
-  have hI₂ : IsGoodModule ρ H (I.map (ρ a : V →ₗ[k] V)) := hI.map (mem_normalizer_of_normal H a)
+  have hI₂ : IsGoodModule ρ H (I.map (ρ a : V →ₗ[k] V)) := hI.map (Quasithin.A10.mem_normalizer_of_normal H a)
   have hWH : Offender.IsInvariant ρ H (I ⊔ I.map (ρ a : V →ₗ[k] V)) :=
     isInvariant_sup' hI.inv hI₂.inv
   have hWc : commSub ρ H (I ⊔ I.map (ρ a : V →ₗ[k] V)) = I ⊔ I.map (ρ a : V →ₗ[k] V) := by
@@ -114,7 +113,7 @@ theorem swap_invariant (hAel : CFSG.IsElementaryAbelian 2 A) (hHA : ⁅H, A⁆ =
     | mem w hw =>
       obtain ⟨h, hh, d, hd, rfl⟩ := hw
       refine Submodule.subset_span ⟨b * h * b⁻¹,
-        conj_mem_of_mem_normalizer (mem_normalizer_of_normal H b) hh, d, hd, ?_⟩
+        conj_mem_of_mem_normalizer (Quasithin.A10.mem_normalizer_of_normal H b) hh, d, hd, ?_⟩
       rw [ρ_mul_apply, ρ_mul_apply, hDfix b⁻¹ (A.inv_mem hb) d hd]
     | zero => simp
     | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy

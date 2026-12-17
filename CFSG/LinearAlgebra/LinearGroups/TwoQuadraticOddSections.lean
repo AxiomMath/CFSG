@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticFieldEmbedding
 public import CFSG.LinearAlgebra.LinearGroups.QuadraticActions
 public import CFSG.LinearAlgebra.LinearGroups.RegularPermutationSign
 public import Mathlib.Algebra.CharP.Algebra
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,51 +13,6 @@ namespace CFSG.LinearGroups
 open Matrix
 
 universe v
-
-theorem SL2_coe_eq_neg_one_of_sq {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
-    (A : Matrix.SpecialLinearGroup (Fin 2) K) (hA : A ^ 2 = 1) (hA1 : A ≠ 1) :
-    (A : Matrix (Fin 2) (Fin 2) K) = -1 := by
-  have hdet : (A : Matrix (Fin 2) (Fin 2) K).det = 1 := A.2
-  have hsq : (A : Matrix (Fin 2) (Fin 2) K) * A = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, ← sq, hA, Matrix.SpecialLinearGroup.coe_one]
-  have e00 := congrFun (congrFun hsq 0) 0
-  have e01 := congrFun (congrFun hsq 0) 1
-  have e10 := congrFun (congrFun hsq 1) 0
-  have e11 := congrFun (congrFun hsq 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e00 e01 e10 e11
-  rw [Matrix.det_fin_two] at hdet
-  have htr : A 0 0 + A 1 1 ≠ 0 := by
-    intro h0
-    apply h2
-    linear_combination -e00 - hdet + A 0 0 * h0
-  have hβ : A 0 1 = 0 := by
-    have : A 0 1 * (A 0 0 + A 1 1) = 0 := by linear_combination e01
-    exact (mul_eq_zero.mp this).resolve_right htr
-  have hγ : A 1 0 = 0 := by
-    have : A 1 0 * (A 0 0 + A 1 1) = 0 := by linear_combination e10
-    exact (mul_eq_zero.mp this).resolve_right htr
-  rw [hβ, hγ] at hdet e00 e11
-  have hαδ : A 0 0 = A 1 1 := by
-    have h1 : A 0 0 * (A 0 0 - A 1 1) = 0 := by linear_combination e00 - hdet
-    have hα0 : A 0 0 ≠ 0 := by
-      intro h
-      rw [h] at e00
-      simp at e00
-    exact sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left hα0)
-  have hα : A 0 0 = 1 ∨ A 0 0 = -1 := by
-    have : (A 0 0 - 1) * (A 0 0 + 1) = 0 := by linear_combination e00
-    rcases mul_eq_zero.mp this with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (eq_neg_of_add_eq_zero_left h)
-  rcases hα with h1 | h1
-  · exfalso
-    apply hA1
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h1, hβ, hγ, ← hαδ]
-  · ext i j
-    fin_cases i <;> fin_cases j <;> simp [h1, hβ, hγ, ← hαδ]
 
 theorem two_quadratic_unique_involution {J : Type*} [Group J] {F : Type*} [Field F] {p : ℕ}
     (hp : p.Prime) (hodd : Odd p) [CharP F p] {V : Type v} [AddCommGroup V] [Module F V]

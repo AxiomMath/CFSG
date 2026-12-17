@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.GroupTheory.LocalCores.FittingNormal
 public import CFSG.RankThree.PartTwo.Sec3.TwoOfThreeNormalR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -70,19 +72,6 @@ private theorem layer_eq_inComps_sup_outComps (N : Subgroup X) :
   · rintro (⟨hK, _⟩ | ⟨hK, _⟩) <;> exact hK
 
 omit [Finite X] in
-private theorem exists_mul_of_mem_sup_of_le_centralizer {H K : Subgroup X}
-    (h : H ≤ Subgroup.centralizer (K : Set X)) {x : X} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  have hle : H ≤ Subgroup.normalizer (K : Set X) :=
-    h.trans (Subgroup.centralizer_le_normalizer (K : Set X))
-  have hcoe := Subgroup.coe_mul_of_left_le_normalizer_right H K hle
-  have hx' : x ∈ (H : Set X) * (K : Set X) := by
-    rw [← hcoe]
-    exact hx
-  rcases Set.mem_mul.mp hx' with ⟨h, hh, k, hk, hk'⟩
-  exact ⟨h, hh, k, hk, hk'.symm⟩
-
-omit [Finite X] in
 theorem s15_Three_layer_normal_eq {N : Subgroup X} (hN : N.Normal) :
     (CFSG.layer ↥N).map N.subtype = sSup {K : Subgroup X | CFSG.IsComponent K ∧ K ≤ N} := by
   change (CFSG.layer ↥N).map N.subtype = inComps N
@@ -135,8 +124,8 @@ theorem s15_Three_decomp {N : Subgroup X} (hN : N.Normal)
   have ha : a ∈ CFSG.fittingSubgroup X ⊔ (inComps N ⊔ outComps N) := by
     rw [← layer_eq_inComps_sup_outComps N, hF]
     exact Subgroup.mem_top a
-  obtain ⟨f, hf, e, he, hae⟩ := exists_mul_of_mem_sup_of_le_centralizer hsplitF ha
-  obtain ⟨e₁, he₁, e₂, he₂, hee⟩ := exists_mul_of_mem_sup_of_le_centralizer hsplitE he
+  obtain ⟨f, hf, e, he, hae⟩ := OddStandard.ChengHeld.exists_mul_of_mem_sup_of_le_centralizer hsplitF ha
+  obtain ⟨e₁, he₁, e₂, he₂, hee⟩ := OddStandard.ChengHeld.exists_mul_of_mem_sup_of_le_centralizer hsplitE he
   exact ⟨f, hf, e₁, he₁, e₂, he₂, by rw [hae, hee, mul_assoc]⟩
 
 private theorem fitting_le_centralizer_layer :
@@ -189,7 +178,7 @@ private theorem mem_centralizer_layer_of_centralizes_parts {N : Subgroup X} (hN 
   intro y hy
   rw [layer_eq_inComps_sup_outComps N] at hy
   obtain ⟨y₁, hy₁, y₂, hy₂, hyy⟩ :=
-    exists_mul_of_mem_sup_of_le_centralizer (inComps_le_centralizer_outComps hN) hy
+    OddStandard.ChengHeld.exists_mul_of_mem_sup_of_le_centralizer (inComps_le_centralizer_outComps hN) hy
   calc y * z = (y₁ * y₂) * z := by rw [hyy]
     _ = y₁ * (y₂ * z) := mul_assoc y₁ y₂ z
     _ = y₁ * (z * y₂) := by rw [Subgroup.mem_centralizer_iff.mp hz2 y₂ hy₂]
@@ -203,13 +192,6 @@ end Abstract
 section Generic
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-private theorem map_subtype_top_eq (H : Subgroup Γ) :
-    (⊤ : Subgroup ↥H).map H.subtype = H := by
-  refine le_antisymm (Subgroup.map_subtype_le ⊤) ?_
-  intro x hx
-  exact Subgroup.mem_map.mpr ⟨⟨x, hx⟩, trivial, rfl⟩
 
 private theorem s15_layer_map_le_of_mulEquiv {G H : Type*} [Group G] [Group H] [Finite G]
     (e : G ≃* H) : (CFSG.layer G).map e.toMonoidHom ≤ CFSG.layer H := by
@@ -236,20 +218,12 @@ private theorem s15_genFittingFStar_map_le_of_mulEquiv {G H : Type*} [Group G] [
   exact sup_le ((s15_fitting_map_le_of_mulEquiv e).trans le_sup_left)
     ((s15_layer_map_le_of_mulEquiv e).trans le_sup_right)
 
-omit [Finite Γ] in
-private theorem s15_fitting_sup_layer_of_fstar {A : Subgroup Γ} (hF : Fstar A = A) :
-    CFSG.fittingSubgroup ↥A ⊔ CFSG.layer ↥A = ⊤ := by
-  apply Subgroup.map_injective A.subtype_injective
-  rw [map_subtype_top_eq A, ← CFSG.generalizedFitting.eq_sup A,
-    ← CFSG.Adapters.genFittingFStar_eq_foundations A]
-  exact hF
-
 theorem s15_Three_fstar_of_normal {A B : Subgroup Γ} (hBA : B ≤ A)
     (hn : (B.subgroupOf A).Normal) (hF : Fstar A = A) : Fstar B = B := by
   let N : Subgroup ↥A := B.subgroupOf A
   have hNn : N.Normal := hn
   have hFA : CFSG.fittingSubgroup ↥A ⊔ CFSG.layer ↥A = ⊤ :=
-    s15_fitting_sup_layer_of_fstar hF
+    s15_Three_top_of_fstar hF
   have hFN : CFSG.Open.genFittingFStar ↥N = ⊤ := by
     rw [CFSG.Adapters.genFittingFStar_eq_foundations ↥N, CFSG.generalizedFitting.eq_sup ↥N]
     refine eq_top_iff.mpr fun n _ => ?_
@@ -313,7 +287,7 @@ theorem s15_Three_fstar_of_normal {A B : Subgroup Γ} (hBA : B ≤ A)
       (Subgroup.subgroupOfEquivOfLe hBA))
   change (CFSG.Open.genFittingFStar ↥B).map B.subtype = B
   rw [hGB]
-  exact map_subtype_top_eq B
+  exact map_top_subtype B
 
 theorem s15_Three_eq_cent_mul_layer {A B : Subgroup Γ} (hBA : B ≤ A)
     (hn : (B.subgroupOf A).Normal) (hF : Fstar A = A) :
@@ -322,7 +296,7 @@ theorem s15_Three_eq_cent_mul_layer {A B : Subgroup Γ} (hBA : B ≤ A)
   let N : Subgroup ↥A := B.subgroupOf A
   have hNn : N.Normal := hn
   have hFA : CFSG.fittingSubgroup ↥A ⊔ CFSG.layer ↥A = ⊤ :=
-    s15_fitting_sup_layer_of_fstar hF
+    s15_Three_top_of_fstar hF
   intro a ha
   obtain ⟨f, hf, e₁, he₁, e₂, he₂, hae⟩ := s15_Three_decomp hNn hFA ⟨a, ha⟩
   change e₁ ∈ inComps N at he₁

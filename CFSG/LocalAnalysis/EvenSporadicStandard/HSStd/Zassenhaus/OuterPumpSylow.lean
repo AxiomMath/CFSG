@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPump
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpSylowAlt8
 public import CFSG.Sporadic.HS
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -17,21 +20,8 @@ section QuotAut
 
 variable {M : Type*} [Group M]
 
-theorem map_center_eq_center (e : MulAut M) : (center M).map e.toMonoidHom = center M := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩ g
-    obtain ⟨h, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hz h]
-  · intro hy
-    refine ⟨e.symm y, fun g => ?_, by simp⟩
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hy (e g)
-
 @[expose] def sylowQuotAut (e : MulAut M) : MulAut (M ⧸ center M) :=
-  QuotientGroup.congr (center M) (center M) e (map_center_eq_center e)
+  QuotientGroup.congr (center M) (center M) e (map_center_mulAut e)
 
 theorem sylowQuotAut_mk (e : MulAut M) (m : M) :
     sylowQuotAut e (m : M ⧸ center M) = ((e m : M) : M ⧸ center M) := rfl
@@ -50,22 +40,6 @@ theorem sylowQuotAut_mk (e : MulAut M) (m : M) :
 theorem sylowQuotAutHom_mk (e : MulAut M) (m : M) :
     sylowQuotAutHom e (m : M ⧸ center M) = ((e m : M) : M ⧸ center M) := rfl
 
-theorem commutator_mul_central_left {x y c : M} (hc : c ∈ center M) :
-    ⁅x * c, y⁆ = ⁅x, y⁆ := by
-  have h := Subgroup.mem_center_iff.mp hc
-  have h1 : c * y * c⁻¹ = y := by rw [← h y]; simp
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * c * y * (c⁻¹ * x⁻¹) * y⁻¹ = x * (c * y * c⁻¹) * x⁻¹ * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h1]
-
-theorem commutator_mul_central_right {x y c : M} (hc : c ∈ center M) :
-    ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  have h := Subgroup.mem_center_iff.mp hc
-  have h1 : c * x⁻¹ * c⁻¹ = x⁻¹ := by rw [← h x⁻¹]; simp
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * (y * c) * x⁻¹ * (c⁻¹ * y⁻¹) = x * y * (c * x⁻¹ * c⁻¹) * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h1]
-
 theorem eq_one_of_sylowQuotAut_eq_one (hperf : commutator M = ⊤) (σ : MulAut M)
     (h : sylowQuotAutHom σ = 1) : σ = 1 := by
   have hc : ∀ x : M, x⁻¹ * σ x ∈ center M := by
@@ -79,8 +53,8 @@ theorem eq_one_of_sylowQuotAut_eq_one (hperf : commutator M = ⊤) (σ : MulAut 
     rw [commutator_def, Subgroup.commutator_le]
     intro a _ b _
     show σ ⁅a, b⁆ = ⁅a, b⁆
-    rw [map_commutatorElement, hσ a, hσ b, commutator_mul_central_left (hc a),
-      commutator_mul_central_right (hc b)]
+    rw [map_commutatorElement, hσ a, hσ b, StandardType.TwoLocalAt.commutatorElement_mul_center_left (hc a),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_right (hc b)]
   rw [hperf] at hF
   ext x
   exact hF (Subgroup.mem_top x)
@@ -99,9 +73,6 @@ theorem barRho_mk (M Q : Subgroup G) (hQ : Q ≤ normalizer (M : Set G)) (q : Q)
     barRho M Q hQ q (m : M ⧸ center M) =
       ((M.normalizerMonoidHom (Subgroup.inclusion hQ q) m : M) : M ⧸ center M) := rfl
 
-theorem coe_normalizerMonoidHom (M : Subgroup G) (d : normalizer (M : Set G)) (m : M) :
-    ((M.normalizerMonoidHom d m : M) : G) = (d : G) * m * (d : G)⁻¹ := rfl
-
 theorem mem_centralizer_of_barRho_eq_one {M Q : Subgroup G} (hperf : commutator ↥M = ⊤)
     (hQ : Q ≤ normalizer (M : Set G)) {q : Q} (h : barRho M Q hQ q = 1) :
     (q : G) ∈ centralizer (M : Set G) := by
@@ -111,7 +82,7 @@ theorem mem_centralizer_of_barRho_eq_one {M Q : Subgroup G} (hperf : commutator 
   have h1 : ((M.normalizerMonoidHom (Subgroup.inclusion hQ q) ⟨m, hm⟩ : M) : G) = m :=
     congrArg (fun f : MulAut M => ((f ⟨m, hm⟩ : M) : G)) hσ
   have h2 : (q : G) * m * (q : G)⁻¹ = m := by
-    have := coe_normalizerMonoidHom M (Subgroup.inclusion hQ q) ⟨m, hm⟩
+    have := nmh_coe M (Subgroup.inclusion hQ q) ⟨m, hm⟩
     rw [h1] at this
     exact this.symm
   rw [mul_inv_eq_iff_eq_mul] at h2
@@ -123,7 +94,7 @@ theorem barRho_apply_of_mem_centralizer (M Q K : Subgroup G) (hQ : Q ≤ normali
   rw [barRho_mk]
   congr 1
   apply Subtype.ext
-  rw [coe_normalizerMonoidHom]
+  rw [nmh_coe]
   have := Subgroup.mem_centralizer_iff.mp (hQK q.2) k hk
   show (q : G) * k * (q : G)⁻¹ = k
   rw [mul_inv_eq_iff_eq_mul]

@@ -67,30 +67,6 @@ theorem exists_conj_le_sylow {S : Sylow 2 G} {H P : Subgroup G} (hSH : (S : Subg
   simpa only [MulAut.smul_def, MulAut.conj_inv_apply, Subgroup.coe_mul, Subgroup.coe_inv]
     using hpQ
 
-theorem exists_mem_normalizer_not_mem {S N : Subgroup G} (hS : IsPGroup 2 S) (hNS : N ≤ S)
-    (hne : N ≠ S) : ∃ s ∈ S, s ∉ N ∧ s ∈ Subgroup.normalizer (N : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := S)
-  have hlt : N.subgroupOf S < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => hne (le_antisymm hNS fun x hx => ?_)
-    have : (⟨x, hx⟩ : S) ∈ N.subgroupOf S := htop ▸ Subgroup.mem_top _
-    exact this
-  obtain ⟨s, hs, hsN⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
-  refine ⟨(s : G), s.property, hsN, ?_⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hs' := Subgroup.mem_normalizer_iff.mp hs
-  constructor
-  · intro hh
-    have h1 := (hs' ⟨h, hNS hh⟩).mp hh
-    exact h1
-  · intro hh
-    have hhS : h ∈ S := by
-      have h2 := S.mul_mem (S.mul_mem (S.inv_mem s.property) (hNS hh)) s.property
-      simpa only [mul_assoc, inv_mul_cancel, mul_one, inv_mul_cancel_left] using h2
-    exact (hs' ⟨h, hhS⟩).mpr hh
-
 end Lemma34
 
 end CFSG.ComponentClassification.AschbacherStrongEmbedding

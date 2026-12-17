@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionField
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -59,10 +60,6 @@ theorem blockSwapJ_mul_transvection_mul [CharP K 2] (hr : r + r = n) {i i' j j' 
     blockSwapJ n r * transvection i j c * blockSwapJ n r = transvection i' j' c := by
   rw [transvection, transvection, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one,
     blockSwapJ_mul_self hr, blockSwapJ_mul_single hr hi, single_mul_blockSwapJ hr hj]
-
-theorem transvection_transpose_eq_transvection (i j : Fin n) (c : K) :
-    (transvection i j c)ᵀ = transvection j i c := by
-  rw [transvection, transvection, transpose_add, transpose_one, transpose_single]
 
 theorem transpose_mul_blockSwapJ_mul_eq [CharP K 2] (hr : r + r = n)
     (x : Matrix (Fin n) (Fin n) K) :

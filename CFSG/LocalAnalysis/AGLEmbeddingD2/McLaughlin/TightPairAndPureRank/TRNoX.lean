@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LocalCGTBridgeAux
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.ActionOnSub
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRSetup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.GlaubermanNiles
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -16,21 +17,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.QuasithinUnique CFSG.RankThreeCoreUniquene
   CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSubnormal_inf' {A B : Subgroup G} (h : IsSubnormal A B) (K : Subgroup G) :
-    IsSubnormal (A ⊓ K) (B ⊓ K) :=
-  h.inf K
-
-omit [Finite G] in
-theorem isSubnormal_subgroupOf' {A B : Subgroup G} (h : IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
-omit [Finite G] in
-theorem isSubnormal_trans'' {A B C : Subgroup G} (h1 : IsSubnormal A B) (h2 : IsSubnormal B C) :
-    IsSubnormal A C :=
-  h1.trans h2
 
 theorem noXBlock_of_decomp {M X₀ J T : Subgroup G} (hX : CFSG.AGLEmbeddingD2.NoXBlockFor G)
     (hM : GLBIsMaxTwoLocal M) (hT2 : IsPGroup 2 T) (hJX : J ≤ X₀) (hXM : X₀ ≤ M)
@@ -82,12 +68,12 @@ theorem noXBlock_of_decomp {M X₀ J T : Subgroup G} (hX : CFSG.AGLEmbeddingD2.N
     rintro _ ⟨y, hy, rfl⟩
     exact Subgroup.mem_subgroupOf.mp (hYD hy)
   have hs1 : IsSubnormal Y' X₀ := by
-    have h := cfsg_isSubnormal_map X₀.subtype hYsub
+    have h := IsSubnormal.map X₀.subtype hYsub
     rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
   have hs2 : IsSubnormal Y' J := by
-    have h := isSubnormal_inf' hs1 J
+    have h := ComponentClassification.GSThmB.Eight2.Three.open_inf hs1 J
     rwa [inf_eq_left.mpr hY'J, inf_eq_right.mpr hJX] at h
-  have hsub : IsSubnormal Y' M := isSubnormal_trans'' hs2 hJsub
+  have hsub : IsSubnormal Y' M := LocalAnalysis.RankThreeUC.S15.perfect_le_layer_sup_centralizer_aux1 hs2 hJsub
   have hXY : CFSG.RankThree.PartOne.InClassX ↥Y := CFSG.AGLEmbedding.NoXBlock.inClassX_of_inClassXBlock hY
   have hXY' : CFSG.RankThree.PartOne.InClassX ↥Y' :=
     CFSG.CGT.PushingUpLit.InClassX.of_mulEquiv (Y.equivMapOfInjective X₀.subtype
@@ -98,7 +84,7 @@ theorem noXBlock_of_decomp {M X₀ J T : Subgroup G} (hX : CFSG.AGLEmbeddingD2.N
 theorem isSubnormal_trJ {M S L₁ L₂ : Subgroup G} (h₁ : IsWeakSBlock M S L₁)
     (h₂ : IsWeakSBlock M S L₂) : IsSubnormal (trJ M L₁ L₂) M := by
   have hJM : trJ M L₁ L₂ ≤ M := sup_le (sup_le h₁.le h₂.le) (pCoreOf_le 2 M)
-  refine CFSG.Goldschmidt.G37.open_isSubnormal_of_subgroupOf hJM ?_
+  refine GH74.GLS.Stage2.Signalizer.Odd87.open_isSubnormal_of_subnormal hJM ?_
   have hQ : ((pCoreOf 2 M).subgroupOf M).IsSubnormal := by
     refine Subgroup.Normal.isSubnormal ?_
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le 2 M)]
@@ -106,8 +92,8 @@ theorem isSubnormal_trJ {M S L₁ L₂ : Subgroup G} (h₁ : IsWeakSBlock M S L�
   rw [trJ, Subgroup.subgroupOf_sup (sup_le h₁.le h₂.le) (pCoreOf_le 2 M),
     Subgroup.subgroupOf_sup h₁.le h₂.le]
   exact CFSG.GroupTheory.isSubnormal_sup
-    (CFSG.GroupTheory.isSubnormal_sup (isSubnormal_subgroupOf' h₁.subnormal)
-      (isSubnormal_subgroupOf' h₂.subnormal)) hQ
+    (CFSG.GroupTheory.isSubnormal_sup (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf h₁.subnormal)
+      (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf h₂.subnormal)) hQ
 
 theorem noXBlock_trX {M S L₁ L₂ T : Subgroup G} (hX : CFSG.AGLEmbeddingD2.NoXBlockFor G)
     (hM : GLBIsMaxTwoLocal M) (h₁ : IsWeakSBlock M S L₁) (h₂ : IsWeakSBlock M S L₂)
@@ -121,11 +107,6 @@ theorem noXBlock_trX {M S L₁ L₂ T : Subgroup G} (hX : CFSG.AGLEmbeddingD2.No
   have : t * j₀ * j * (t * j₀)⁻¹ = t * (j₀ * j * j₀⁻¹) * t⁻¹ := by group
   rw [this]
   exact hN t ht _ ((trJ M L₁ L₂).mul_mem ((trJ M L₁ L₂).mul_mem hj₀ hj) ((trJ M L₁ L₂).inv_mem hj₀))
-
-theorem cfsgIsKGroup_of_open {X : Type} [Group X] [Finite X] (hX : Open.IsKGroup X) :
-    CFSG.IsKGroup X :=
-  CFSG.KCore.KGroupNonab.kGroupAllSimple CFSG.Assembly.inCatalog_isoInvariant
-    CFSG.Assembly.inCatalog_containsAbelianSimple hX
 
 
 theorem gnSetting_trX {M S L₁ L₂ T : Subgroup G} (hX : CFSG.AGLEmbeddingD2.NoXBlockFor G)

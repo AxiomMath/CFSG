@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS7.BlockV
 public import CFSG.CGT.PushingUpLit.BHS7.Dedekind
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -138,7 +140,7 @@ theorem commutator_blockW_eq_bot_of_comm_mod (hG : CharTwo G) (hT : IsSylowOf 2 
         rw [← hperf, Subgroup.commutator_le]
         intro w hw g hg
         have hwNC : w ∈ N ⊔ C := by rw [h2, ← hWE]; exact hw
-        obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup'
+        obtain ⟨n, hn, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
           (fun n hn c hc => hWab n (by rw [hWE]; exact hNW hn) c (by rw [hWE]; exact hCW hc)) hwNC
         have hcg : c * g = g * c := (Subgroup.mem_centralizer_iff.mp hc.2 g hg).symm
         have h1 : ⁅n * c, g⁆ = n * (g * n⁻¹ * g⁻¹) := by

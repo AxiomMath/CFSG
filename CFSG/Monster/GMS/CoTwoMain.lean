@@ -19,7 +19,7 @@ theorem coTwoPerfect_of_facts
     (hF : Co2McLFacts) : CoTwoPerfect a z₀ := by
   intro t t' ht ht' hcomm hmul
   obtain ⟨b, z, u, h⟩ := exists_twoClasses I.sls I.tableV I.leech hG
-  obtain ⟨L⟩ := exists_leechSystem co1ModuleUniqueness (h.gms t' ht')
+  obtain ⟨L⟩ := exists_leechSystem CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness (h.gms t' ht')
   have htQ : t ∈ leechQ t' := h.mem_leechQ_of_isConj_mul ht ht' hcomm hmul
   exact L.commutator_centralizer_inf_one hF
     (L.isLeechTwo_iff.mp (h.isLeechTwo_of_mem ht' htQ ht))
@@ -29,7 +29,7 @@ theorem coTwoIrreducible_of_facts
     (hF : Co2McLFacts) : CoTwoIrreducible a z₀ := by
   intro t t' ht ht' hcomm hmul N htN ht'N hNle hinv
   obtain ⟨b, z, u, h⟩ := exists_twoClasses I.sls I.tableV I.leech hG
-  obtain ⟨L⟩ := exists_leechSystem co1ModuleUniqueness (h.gms t' ht')
+  obtain ⟨L⟩ := exists_leechSystem CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness (h.gms t' ht')
   have htQ : t ∈ leechQ t' := h.mem_leechQ_of_isConj_mul ht ht' hcomm hmul
   exact L.irreducible_centralizer_inf_one hF
     (L.isLeechTwo_iff.mp (h.isLeechTwo_of_mem ht' htQ ht)) N htN ht'N hNle hinv
@@ -42,7 +42,7 @@ theorem fourAPerfect_of_facts
   obtain ⟨b₀, z, u, h⟩ := exists_twoClasses I.sls I.tableV I.leech hG
   obtain ⟨hbQ, hxQ⟩ := h.fourANbr_data hb hx'
   have hwB : IsConj z₀ ((b * x) ^ 2) := hx'.2.2
-  obtain ⟨L⟩ := exists_leechSystem co1ModuleUniqueness (h.gms _ hwB)
+  obtain ⟨L⟩ := exists_leechSystem CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness (h.gms _ hwB)
   have hbL : b ∈ L.typeSet 0 := L.isLeechTwo_iff.mp (h.isLeechTwo_of_mem hwB hbQ hb)
   have hxL : x ∈ L.typeSet 0 := L.isLeechTwo_iff.mp (h.isLeechTwo_of_mem hwB hxQ hx'.1)
   have hsq : q₀ (L.vec (b * x)) = 1 :=

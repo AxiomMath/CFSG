@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbAltVoid
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.PermThreeCentralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -13,28 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
   {D : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)} {x : ↥M ⧸ CFSG.pCore 2 ↥M}
 
-theorem exists_mul_of_mem_sup_of_commute {X : Type*} [Group X] {P C : Subgroup X}
-    (hcomm : ∀ p ∈ P, ∀ c ∈ C, p * c = c * p) {y : X} (hy : y ∈ P ⊔ C) :
-    ∃ p ∈ P, ∃ c ∈ C, p * c = y := by
-  let Q : Subgroup X :=
-    { carrier := {y | ∃ p ∈ P, ∃ c ∈ C, p * c = y}
-      one_mem' := ⟨1, P.one_mem, 1, C.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨p, hp, c, hc, rfl⟩ ⟨p', hp', c', hc', rfl⟩
-        refine ⟨p * p', P.mul_mem hp hp', c * c', C.mul_mem hc hc', ?_⟩
-        calc p * p' * (c * c') = p * (p' * c) * c' := by group
-          _ = p * (c * p') * c' := by rw [hcomm p' hp' c hc]
-          _ = p * c * (p' * c') := by group
-      inv_mem' := by
-        rintro _ ⟨p, hp, c, hc, rfl⟩
-        refine ⟨p⁻¹, P.inv_mem hp, c⁻¹, C.inv_mem hc, ?_⟩
-        have h := hcomm p hp c hc
-        calc p⁻¹ * c⁻¹ = (c * p)⁻¹ := by group
-          _ = (p * c)⁻¹ := by rw [h] }
-  have : P ⊔ C ≤ Q :=
-    sup_le (fun p hp => ⟨p, hp, 1, C.one_mem, mul_one p⟩) (fun c hc => ⟨1, P.one_mem, c, hc, one_mul c⟩)
-  exact this hy
-
 theorem eq_one_of_central_alt (n : ℕ) (hn : 4 ≤ n) (z : alternatingGroup (Fin n))
     (hz : ∀ g, g * z = z * g) : z = 1 := by
   have h := alternatingGroup.center_eq_bot (α := Fin n) (by simpa using hn)
@@ -42,16 +23,11 @@ theorem eq_one_of_central_alt (n : ℕ) (hn : 4 ≤ n) (z : alternatingGroup (Fi
   rw [h, Subgroup.mem_bot] at this
   exact this
 
-theorem le_alternatingGroup_of_perfect {n : ℕ} {W : Subgroup (Equiv.Perm (Fin n))}
-    (hW : ⁅W, W⁆ = W) : W ≤ alternatingGroup (Fin n) := by
-  rw [← hW]
-  exact (Subgroup.commutator_mono le_top le_top).trans alternatingGroup.commutator_perm_le
-
 theorem false_of_blockThreeIbHyp_of_mulEquiv_alt20 (h : BlockThreeIbHyp M S L D x)
     (e : ↥(barM M L) ≃* alternatingGroup (Fin 20)) : False := by
   obtain ⟨-, -, -, -, -, -, -, -, -, hDle, -, -, hxD, hx3, hxC, free⟩ := id h
   have hPL : blockPL M S L ≤ barM M L := barM_mono inf_le_right
-  obtain ⟨p, hp, c, hc, hpc⟩ := exists_mul_of_mem_sup_of_commute (fun p hp c hc =>
+  obtain ⟨p, hp, c, hc, hpc⟩ := mem_sup_of_comm (fun p hp c hc =>
     Subgroup.mem_centralizer_iff.mp hc p (hPL hp)) (hDle hxD)
   have hpL : p ∈ barM M L := hPL hp
   have hcL : ∀ l ∈ barM M L, l * c = c * l := fun l hl => Subgroup.mem_centralizer_iff.mp hc l hl

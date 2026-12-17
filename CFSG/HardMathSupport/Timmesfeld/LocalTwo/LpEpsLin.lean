@@ -21,11 +21,6 @@ section Model
 
 variable {F : Type} [Field F] [Finite F] {p : ℕ}
 
-omit [Finite F] in
-theorem conjAut_scalar_eq_one {n : ℕ} (u : Fˣ) :
-    conjAut n F (GeneralLinearGroup.scalar (Fin n) u) = 1 :=
-  LinearFlag.conjAut_scalar u
-
 theorem exists_cyclic_quotient_linear {n : ℕ} (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (A : Subgroup (MulAut (projectiveSL n F))) (hA : IsElemAbelian p A) :
     ∃ (C : Type) (_ : Group C) (_ : IsCyclic C) (α : A →* C),
@@ -73,7 +68,7 @@ noncomputable def linUpperModel (hp : p.Prime) (hp2 : p ≠ 2) (hn : 3 ≤ p)
   scalar_ρ := fun g c hg => by
     have : g = GeneralLinearGroup.scalar (Fin p) c := hg
     rw [this]
-    exact conjAut_scalar_eq_one c
+    exact GH74.GLS.Stage2.Bender.Thm1.Ln.conjAut_scalar' c
   plane := fun A B hAB hAp hBp hA1 hBA H hH hnorm =>
     diagAbelianPlaneBalance_holds p F hn p hp hp2 hpF dvd_rfl A B hAB hAp hBp hA1 hBA H hH hnorm
   outer_bal := fun D hD hDl H hH =>

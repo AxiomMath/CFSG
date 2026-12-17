@@ -13,17 +13,6 @@ open CFSG.LieType.Universal.SpecialLinear Matrix
 @[expose] noncomputable def sl3fourEquiv : SpecialLinearGroup (Fin 3) F4 ≃* sl3four :=
   MonoidHom.ofInjective (resSL_injective 3)
 
-private theorem one_add_one_f2 : (1 : F2) + 1 = 0 := by
-  linear_combination gf2_two
-
-private theorem f2_cases (a : F2) : a = 0 ∨ a = 1 := by
-  have hcard : Nat.card F2 = 2 := by
-    simpa using GaloisField.card 2 1 (by omega)
-  by_cases hz : a = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq a hz).trans (huniq 1 one_ne_zero).symm)
-
 private theorem resBlocks_surjective (n : ℕ) : Function.Surjective (resBlocks n) := by
   change Function.Surjective ((Matrix.reindexRingEquiv F2 (finProdFinEquiv : Fin n × Fin 2 ≃ Fin (n * 2))).toRingHom ∘
     (Matrix.compRingEquiv (Fin n) (Fin 2) F2).toRingHom)
@@ -47,7 +36,7 @@ private theorem commutant_W (T : Matrix (Fin 2) (Fin 2) F2)
   have hW2 : ((!![0,1;1,1] : Matrix (Fin 2) (Fin 2) F2))^2 = !![1,1;1,0] := by
     rw [pow_two, Matrix.mul_fin_two]
     simp [one_add_one_f2]
-  rcases f2_cases (T 0 0) with h00 | h00 <;> rcases f2_cases (T 0 1) with h01v | h01v
+  rcases f2_eq_zero_or_one (T 0 0) with h00 | h00 <;> rcases f2_eq_zero_or_one (T 0 1) with h01v | h01v
   · refine ⟨0, ?_⟩
     rw [map_zero, hT, h00, h01v]
     ext i j; fin_cases i <;> fin_cases j <;> simp

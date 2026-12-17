@@ -68,7 +68,7 @@ theorem sylow_arith_lit
       ∃ s : ℕ, Nat.card ↥(Subgroup.normalizer ((Subgroup.zpowers g : Subgroup NativeSporadic.Co1) :
         Set NativeSporadic.Co1) ⊓ (vstab (toVecD 24 u1) ⊓ vstab (toVecD 24 u2))) * s =
           9196830720 ∧ s % p = 1 := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have hc := CFSG.Monster.GMS.U6Odd.norm_data (vstab (toVecD 24 u1) ⊓ vstab (toVecD 24 u2)) (p := p)
     (by rw [card_U0_lit h]; exact hp2) hg hord
   rw [card_U0_lit h] at hc
@@ -85,7 +85,7 @@ theorem norm_ex_five_lit
       Nat.card ↥(Subgroup.normalizer ((Subgroup.zpowers g : Subgroup NativeSporadic.Co1) :
         Set NativeSporadic.Co1) ⊓ (vstab (toVecD 24 u1) ⊓ vstab (toVecD 24 u2))) ∣ 120 := by
   obtain ⟨W, hW⟩ := h
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨hord, hmemK⟩ := lit_g hW hW.p5
   have hord' : orderOf (regG data5.g) = 5 := hord
@@ -115,7 +115,7 @@ theorem norm_ex_seven_lit
       Nat.card ↥(Subgroup.normalizer ((Subgroup.zpowers g : Subgroup NativeSporadic.Co1) :
         Set NativeSporadic.Co1) ⊓ (vstab (toVecD 24 u1) ⊓ vstab (toVecD 24 u2))) ∣ 42 := by
   obtain ⟨W, hW⟩ := h
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨hord, hmemK⟩ := lit_g hW hW.p7
   have hord' : orderOf (regG data7.g) = 7 := hord
@@ -149,7 +149,7 @@ theorem norm_ex_eleven_lit
       Nat.card ↥(Subgroup.normalizer ((Subgroup.zpowers g : Subgroup NativeSporadic.Co1) :
         Set NativeSporadic.Co1) ⊓ (vstab (toVecD 24 u1) ⊓ vstab (toVecD 24 u2))) ∣ 55 := by
   obtain ⟨W, hW⟩ := h
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have hp11 : Nat.Prime 11 := by norm_num
   have : Fact (Nat.Prime 11) := ⟨hp11⟩
   obtain ⟨hord, hmemK⟩ := lit_g hW hW.p11

@@ -8,6 +8,10 @@ public meta import CFSG.RankThree.PartTwo.Toolkit.Raw
 public meta import CFSG.RankThree.PartTwo.Toolkit.RawGL
 public import CFSG.RankThree.PartTwo.Toolkit.Bloom13Inputs
 public import Certificates.Certificate8171
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -41,9 +45,6 @@ theorem cover13Codes_eq : cover13Codes = cover13.map Raw.code := by
   unfold cover13Codes cover13 f0Codes
   exact key _ _ _
 
-theorem bloom13_check : bloom13Check = true :=
-  Certificates.certificate8171
-
 theorem bloom13_parts :
     (rpowR cR 13 = rone ∧ cR ≠ rone) ∧
     (∀ p ∈ nf0Pairs, rmul p.1 p.2 = rone ∧ rmul (rmul p.1 cR) p.2 ∈ f0R ∧ rdet p.1 ≠ 0) ∧
@@ -53,7 +54,7 @@ theorem bloom13_parts :
     (∀ x : R9, rpowR x 13 = rone → x ≠ rone → Raw.code x ∈ cover13.map Raw.code) ∧
     (∀ r ∈ reps13, rdet r ≠ 0 ∧ rpowR r 13 = rone ∧
       ∃ C P L : ℕ, slCoverP [Raw.code cR, Raw.code r] C P L 5616 = true) := by
-  have h := bloom13_check
+  have h := Certificates.certificate8171
   simp only [bloom13Check, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, List.all_eq_true,
     List.contains_iff_mem, decide_eq_true_eq, List.mem_range] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
@@ -161,12 +162,8 @@ theorem card_NF0 : Nat.card (normalizer (F0 : Set GL33)) = 78 := by
     ← Nat.card_congr (List.Nodup.getEquiv _ hnd), Nat.card_eq_fintype_card, Fintype.card_fin]
   rfl
 
-theorem card_GL33 : Nat.card GL33 = 11232 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
-
 theorem factorization_GL33 : (Nat.card GL33).factorization 13 = 1 := by
-  rw [card_GL33]
+  rw [card_gl3]
   exact CFSG.RankThree.Asc83Table.factorization_eq_of_eq (by norm_num)
     (show 11232 = 13 ^ 1 * 864 by norm_num) (by norm_num)
 
@@ -283,7 +280,7 @@ theorem statedSL_le_sup
     apply hne
     rw [hg, ← h, hback]
   have hc2 : Nat.card F₂' = 13 := by
-    rw [hF₂', CFSG.RankThree.Asc83Table.card_map_conj, h₂]
+    rw [hF₂', LocalAnalysis.GLTheoremA.H1017.card_map_conj, h₂]
   have hle := statedSL_le_sup_F0 hc2 hne'
   intro s hs
   have hs' : g⁻¹ * s * g ∈ CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 3) := by

@@ -16,6 +16,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NModule
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14Act
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -28,12 +29,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [CFSG.GH74.QTGen4.Finite4 G] {T L V H Y : Subgroup G} {γ γ' : F8.Geom T L H}
   {g : ↥((L ⊔ T) ⊔ H)}
-
-omit [CFSG.GH74.QTGen4.Finite4 G] in
-
-private theorem conjAct_val (A : Subgroup G) {q : G} (hq : q ∈ Subgroup.normalizer (A : Set G))
-    (a : ↥A) : ((conjAct A ⟨q, hq⟩ a : ↥A) : G) = q * a * q⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe A (Subgroup.inclusion le_rfl ⟨q, hq⟩) a
 
 namespace Ctx_F4
 open CFSG.Quasithin.H13.L32A.S2.Ctx_F4
@@ -90,7 +85,7 @@ theorem autOn_eq_top_F4 (s : F8Setup T V L H γ γ' g)
           _ = x * q := by rw [h]; group
       · calc q * (x : G) * q⁻¹ = (q * x * q⁻¹ * (x : G)⁻¹) * x := by group
           _ = z * x := by rw [h]
-          _ = x * z := F7.isElemAbelian_comm hA (D.V₁_le hz) x.2
+          _ = x * z := StandardType.a8nr_comm_of_mem hA (D.V₁_le hz) x.2
 
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   obtain ⟨l, hl, hl3, hlz, hla, -⟩ := exists_x_cube_F4 S14 hz hz1 ha haV hc hcV
@@ -124,7 +119,7 @@ theorem autOn_eq_top_F4 (s : F8Setup T V L H γ γ' g)
       exact Subgroup.one_mem _
     · have h1 := congrArg Subtype.val h
       rw [conjAct_val, Subgroup.coe_mul, hvz] at h1
-      rw [h1, F7.isElemAbelian_comm hA a.2 (D.V₁_le hz), mul_inv_cancel_right]
+      rw [h1, StandardType.a8nr_comm_of_mem hA a.2 (D.V₁_le hz), mul_inv_cancel_right]
       exact hz
 
   have hlt : F8.Dγ V (fsuV1 T V) H (g : G) < F8.Uγ V H (g : G) := by
@@ -153,7 +148,7 @@ theorem autOn_eq_top_F4 (s : F8Setup T V L H γ γ' g)
   have hyg' : (y : G) * (g : G) ∈ H := by simpa using hyg
   have eA : Quasithin.conjSub (y : G) (F8.A₁ (fsuV1 T V) (g : G)) = fsuV1 T V := by
     rw [F8.A₁, ← Quasithin.conjSub_mul,
-      F7.conjSub_eq_of_mem_normalizer (C.h98.H_normalizes_V₁ hyg')]
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (C.h98.H_normalizes_V₁ hyg')]
   have hzkV : (y : G) * z * (y : G)⁻¹ ∉ fsuV1 T V := by
     intro hm
     rw [← eA, Quasithin.mem_conjSub] at hm

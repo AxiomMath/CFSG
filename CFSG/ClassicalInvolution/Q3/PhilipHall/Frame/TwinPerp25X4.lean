@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X3
 public import CFSG.ClassicalInvolution.Asc77.AscCX9U
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -187,7 +188,7 @@ theorem noMixParity_of_leaves (hQ : P25X_QTF) (hF : P25X_NoFace) : NoMixParity :
     intro d hd hd1
     refine ⟨hbadD d hd, hnomix d (hDA hd) ?_ (hbadD d hd)⟩
     intro hdz
-    rcases mem_zpowers_of_sq hz2 hdz with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers hz2 hdz with h1 | h1
     · exact hd1 h1
     · exact hzne d hd h1.symm
   have hne1 : ∀ d ∈ ({d₁, d₂, d₁ * d₂} : Set G), d ≠ 1 := by

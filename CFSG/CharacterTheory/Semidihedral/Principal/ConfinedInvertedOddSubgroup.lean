@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.RegularityInvertedOddFactorSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveOrdersSupport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,7 +42,7 @@ theorem centralizer_involution_isConj_reflection {n : ℕ} (hn : 4 ≤ n) {S : S
     apply Subtype.ext
     rw [hφ, ha, MulEquiv.apply_symm_apply]
   have ha2 : orderOf a = 2 := by
-    rw [← orderOf_injective φ hφinj a, hφa, ← isConj_orderOf_eq hxy, hx2]
+    rw [← orderOf_injective φ hφinj a, hφa, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy, hx2]
   rcases (involution_iff n (by omega) a).mp ha2 with hz | ⟨j, hj⟩
   · exfalso
     apply hxt

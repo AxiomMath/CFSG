@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU7Gen
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,7 +33,7 @@ theorem exists_normalizer_conj {X : Type*} [Group X] [Finite X] {R O : Subgroup 
   obtain ⟨c, hc, hcR⟩ := CFSG.GH74.GLS.Bg.Thompson.exists_conj_into_sylow (p := 2) hRgN hRgp
     le_sup_left hRp hidx
   have hnN : c⁻¹ * g ∈ normalizer (R : Set X) := by
-    apply Gen.mem_normalizer_of_conj_le
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro r hr
     have := hcR (g * r * g⁻¹) ⟨r, hr, by simp [MulAut.conj_apply]⟩
     have e : c⁻¹ * g * r * (c⁻¹ * g)⁻¹ = c⁻¹ * (g * r * g⁻¹) * c := by group
@@ -51,7 +55,7 @@ theorem exists_normalizer_conj {X : Type*} [Group X] [Finite X] {R O : Subgroup 
       have := (inferInstance : O.Normal).conj_mem o⁻¹ (O.inv_mem ho) e₁⁻¹
       simpa [mul_assoc] using this) ho
   have h3 : e₁⁻¹ * (o⁻¹ * e₁ * o) ∈ R ⊓ O := ⟨h1, h2⟩
-  rw [Gen.inf_eq_bot_of_isPGroup hRp hOodd, Subgroup.mem_bot] at h3
+  rw [Quasithin.RonanF13.inf_eq_bot_of_odd hRp hOodd, Subgroup.mem_bot] at h3
   have h4 : o⁻¹ * e₁ * o = e₁ := (inv_mul_eq_one.1 h3).symm
   rw [h4, he₁_def]
   group

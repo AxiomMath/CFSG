@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutSimilitude
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OIUj
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -159,7 +160,7 @@ theorem mul_self_eq_neg_one_of_involution (hp2 : p ≠ 2) {δ : h.fixedFieldˣ}
       · right
         apply Subtype.ext
         rw [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-        exact CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq
+        exact SL2_coe_eq_neg_one_of_sq
           (OIL.two_ne_zero_ext (δ : h.fixedField) h2) g (by rw [pow_two, h1]) hg1
     have hy1 : y g = 1 := by
       have hU1 : Umat δ h2 g = 1 :=

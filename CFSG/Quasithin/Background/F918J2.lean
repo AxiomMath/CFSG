@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B69Red
 public import CFSG.Quasithin.Background.F918H3
 public import CFSG.Quasithin.Background.InternalSecBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
 section General
-
-theorem insp5a_sec_mul_pow_mem {G : Type*} [Group G] {K : Subgroup G} {k σ : G} (hk : k ∈ K)
-    (hσ : σ ∈ Subgroup.normalizer (K : Set G)) (n : ℕ) : ∃ k' ∈ K, (k * σ) ^ n = k' * σ ^ n := by
-  induction n with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨k', hk', hn⟩ := ih
-    have hσn : σ ^ n ∈ Subgroup.normalizer (K : Set G) := Subgroup.pow_mem _ hσ n
-    have hc : σ ^ n * k * (σ ^ n)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hσn k).mp hk
-    refine ⟨k' * (σ ^ n * k * (σ ^ n)⁻¹), K.mul_mem hk' hc, ?_⟩
-    rw [pow_succ, hn]
-    group
 
 theorem insp5a_sec_exists_ne_of_commV_eq {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     {V : Subgroup W} (hcomm : commV L = V) (hns : ¬ Group.IsSolvable ↥L) :
@@ -58,27 +47,16 @@ variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V
 omit [Finite W] in
 theorem insp5a_sec_Mp_le_stabSub (hD : D31 M Mp T L V) : Mp ≤ stabSub V := by
   have hinv := hD.irr.2.1
-  exact le_stabSub_of_forall_mem fun x hx w hw => hinv ⟨x, hx⟩ w hw
-
-omit [Finite W] in
-theorem insp5a_sec_L_le_Mp (hD : D31 M Mp T L V) : L ≤ Mp := by
-  rw [hD.Mp_eq]
-  exact le_conjClosure L T
-
-omit [Finite W] in
-theorem insp5a_sec_T_le_normalizer (hD : D31 M Mp T L V) :
-    T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
-  rw [hD.Mp_eq]
-  exact le_normalizer_conjClosure L T
+  exact RonanD34.leStab_of_inv fun x hx w hw => hinv ⟨x, hx⟩ w hw
 
 omit [Finite W] in
 theorem insp5a_sec_sup_le_normalizer (hD : D31 M Mp T L V) :
     Mp ⊔ T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) :=
-  sup_le Subgroup.le_normalizer (insp5a_sec_T_le_normalizer hD)
+  sup_le Subgroup.le_normalizer (n1_T_le_normalizer hD)
 
 omit [Finite W] in
 theorem insp5a_le_stabSub (hD : D31 M Mp T L V) : L ≤ stabSub V :=
-  (insp5a_sec_L_le_Mp hD).trans (insp5a_sec_Mp_le_stabSub hD)
+  (n1_L_le_Mp hD).trans (insp5a_sec_Mp_le_stabSub hD)
 
 theorem insp5a_sec_exists_ne (hD : D31 M Mp T L V) (hcomm : commV L = V) :
     ∃ l ∈ L, ∃ v ∈ V, l v ≠ v :=
@@ -199,7 +177,7 @@ theorem insp5a_sec_two (hD : D31 M Mp T L V) (hact : ∀ a ∈ Mp, ∃ l ∈ L, 
   intro x hx
   obtain ⟨g, hg, rfl⟩ := mem_autSub.mp hx
   have hg' : (g : MulAut W) ∈ ((Mp ⊔ T : Subgroup (MulAut W)) : Set (MulAut W)) := hg
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left Mp T (insp5a_sec_T_le_normalizer hD)] at hg'
+  rw [Subgroup.coe_mul_of_right_le_normalizer_left Mp T (n1_T_le_normalizer hD)] at hg'
   obtain ⟨m, hm, s, hs, hms⟩ := hg'
   have hLs : L ≤ stabSub V := insp5a_le_stabSub hD
   have hmV : m ∈ stabSub V := insp5a_sec_Mp_le_stabSub hD hm
@@ -237,7 +215,7 @@ theorem insp5a_sec_two (hD : D31 M Mp T L V) (hact : ∀ a ∈ Mp, ∃ l ∈ L, 
     rw [this]
     exact mem_autSub.mpr ⟨⟨l, hLs hl⟩, hl, rfl⟩
   have hgms : g = ⟨m, hmV⟩ * ⟨s, hsV⟩ := Subtype.ext hms.symm
-  obtain ⟨k', hk', hpow⟩ := insp5a_sec_mul_pow_mem hκ hσN (2 ^ e)
+  obtain ⟨k', hk', hpow⟩ := mul_pow_mem_of_normalizes hκ hσN (2 ^ e)
   refine ⟨e, ?_⟩
   rw [hgms, map_mul, hpow, hσe, mul_one]
   exact hk'
@@ -272,18 +250,7 @@ theorem insp5a_sec_fix (hD : D31 M Mp T L V) :
   obtain ⟨g, hg, rfl⟩ := mem_autSub.mp hφ
   apply Subtype.ext
   rw [resHom_apply]
-  exact (Subgroup.mem_subgroupOf.mp hu).2 _ (insp5a_sec_L_le_Mp hD hg)
-
-omit [Finite W] in
-theorem insp5a_sec_comm (hLs : L ≤ stabSub V) (hc : commSub V L = V) : commV (autSub L V) = ⊤ := by
-  have h1 := map_commSub_autSub hLs (⊤ : Subgroup ↥V)
-  have htop : (⊤ : Subgroup ↥V).map V.subtype = V := by
-    rw [← MonoidHom.range_eq_map]
-    exact V.range_subtype
-  rw [htop, hc] at h1
-  rw [commV_eq_commSub]
-  apply Subgroup.map_injective V.subtype_injective
-  rw [h1, htop]
+  exact (Subgroup.mem_subgroupOf.mp hu).2 _ (n1_L_le_Mp hD hg)
 
 omit [Finite W] in
 theorem insp5a_sec_lt (hD : D31 M Mp T L V) : (V ⊓ fixV Mp).subgroupOf V < ⊤ := by
@@ -347,7 +314,7 @@ theorem insp5a_qsec (hD : D31 M Mp T L V) (htT : t ∈ T)
   have hne : autSub L V ≠ ⊥ :=
     autSub_ne_bot_of_exists hLs le_rfl (insp5a_sec_exists_ne hD hcomm)
   have hle : autSub L V ≤ autSub (Mp ⊔ T) V :=
-    autSub_mono ((insp5a_sec_L_le_Mp hD).trans le_sup_left) V
+    autSub_mono ((n1_L_le_Mp hD).trans le_sup_left) V
   have hstab := insp5a_sec_stab hD
   have hfix := insp5a_sec_fix hD
   have hsimple := insp5a_sec_isSimpleGroup hL38

@@ -29,7 +29,7 @@ theorem TableBExc.adjointGroup_inf_centralizer_torusPow_of_ne_two
   have : Fact p.Prime := ⟨hp⟩
   have hTcomm := (triangular_borel_structure.{0, 0} τ k).1
   refine le_antisymm (fun z hz => ?_) (le_inf
-    CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup fun h hh =>
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup fun h hh =>
       Subgroup.mem_centralizer_iff.2 fun x hx => hTcomm _ hx.1 _ hh)
   obtain ⟨hzC, hzV⟩ := Subgroup.mem_inf.1 hz
   obtain ⟨ζ, hζo⟩ := exists_prime_orderOf_dvd_card' p hpk
@@ -43,7 +43,7 @@ theorem TableBExc.adjointGroup_inf_centralizer_torusPow_of_ne_two
       {h : ModGL τ k | h ∈ torusGroup τ k ∧ h ^ p = 1} := fun i =>
     ⟨hfullp (a i) (fun j => by simpa using congrFun (hap i) j), by
       have h1 : rootDiagUnit τ (a i) ^ p = rootDiagUnit τ (a i ^ p) :=
-        ExcSplitL.rootDiagUnit_pow' (a i) p
+        LieType.Chevalley.rootDiagUnit_pow (a i) p
       rw [h1, hap i, rootDiagUnit_one]⟩
   have hfam : z ∈ CFSG.HardMathSupport.Timmesfeld.Torality.familyCentralizer τ k a := by
     refine CFSG.HardMathSupport.Timmesfeld.Torality.mem_familyCentralizer.2
@@ -59,7 +59,7 @@ theorem TableBExc.adjointGroup_inf_centralizer_torusPow_of_ne_two
     obtain ⟨j, hj⟩ := hnot
     have h1 : rootChar (a j) α = 1 := hαtriv j
     dsimp only [a] at h1
-    rw [ExcSplitL.rootChar_mulSingle] at h1
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv] at h1
     have h2 : (p : ℤ) ∣ α j := by
       rw [← hζo]
       exact orderOf_dvd_iff_zpow_eq_one.2 h1
@@ -105,7 +105,7 @@ theorem ggTorusGenR_adjoint_of_split {τ : Tag} {p : ℕ} (hp : p.Prime) (hp2 : 
         {h : ModGL τ K | h ∈ torusGroup τ K ∧ h ^ p = 1} := by
       rw [Subgroup.mem_centralizer_iff]
       intro h hh
-      have hhA : (⟨h, CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup hh.1⟩ :
+      have hhA : (⟨h, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hh.1⟩ :
           adjointGroup τ K) ∈ A := by
         rw [hA, TableBExc.mem_torusPow]
         exact ⟨hh.1, Subtype.ext hh.2⟩

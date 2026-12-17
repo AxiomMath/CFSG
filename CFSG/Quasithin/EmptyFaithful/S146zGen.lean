@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146E6
 public import CFSG.Quasithin.EmptyFaithful.S146E10
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -162,7 +163,7 @@ theorem relIndex_inf_le_relIndex {A B Ω : Subgroup G} (hB : B ≤ Ω) (hA : A �
   rw [← key]
   have := Subgroup.relIndex_mul_relIndex A (A ⊔ B) Ω hAP hPΩ
   rw [← this]
-  exact Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _))
+  exact Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _))
 
 end General1
 
@@ -218,7 +219,7 @@ theorem exists_u_of_relIndex_eight {Z E : Subgroup G} {a : G}
   have hq := relIndex_centralizerMod_sq_le hEc hE2 hZE haE ha2 haZ
   rw [h8] at hq
   set C := centralizerMod Z E (Subgroup.zpowers a) with hC
-  have hpos : 0 < C.relIndex E := Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _)
+  have hpos : 0 < C.relIndex E := Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
   have hle2 : C.relIndex E ≤ 2 := by
     by_contra h
     push Not at h

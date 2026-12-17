@@ -2,6 +2,12 @@ module
 
 public import Certificates.Data.Kernel.C7155.Check
 public import CFSG.Quasithin.H13.NQCatT513L35Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -24,47 +30,15 @@ abbrev Tri := ZMod 5 × ZMod 5 × ZMod 5
 
 @[expose] def Prop5 (v w : Fin 3 → ZMod 5) : Prop := ∃ μ : ZMod 5, μ ≠ 0 ∧ w = μ • v
 
-theorem k7_andB {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem k7_orB {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem k7_notB {a : Bool} : notB a = true ↔ a = false := by
-  cases a <;> decide
-
-theorem k7_beq {x y : ℕ} : Nat.beq x y = true ↔ x = y :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => by
-    subst h
-    exact Nat.beq_refl x⟩
-
-theorem k7_beq_false {x y : ℕ} : Nat.beq x y = false ↔ ¬ x = y := by
-  rw [← Bool.not_eq_true, k7_beq]
-
-theorem k7_strictN (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem k7_strictB (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
   cases y <;> rfl
-
-theorem k7_nadd (x y : ℕ) : Nat.add x y = x + y := rfl
-
-theorem k7_nmul (x y : ℕ) : Nat.mul x y = x * y := rfl
-
-theorem k7_nmod (x y : ℕ) : Nat.mod x y = x % y := rfl
-
-theorem k7_nsub (x y : ℕ) : Nat.sub x y = x - y := rfl
-
-theorem k7_shl (a b : ℕ) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
-theorem k7_land (a b : ℕ) : Nat.land a b = a &&& b := rfl
 
 theorem k7_allN {n : ℕ} {f : ℕ → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | succ n ih =>
     change andB (f n) (allN n f) = true ↔ _
-    rw [k7_andB, ih]
+    rw [KS.SlpPc.slw_and, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
@@ -79,7 +53,7 @@ theorem k7_anyN {n : ℕ} {f : ℕ → Bool} : anyN n f = true ↔ ∃ i < n, f 
     exact ⟨fun h => (Bool.false_ne_true h).elim, fun ⟨i, hi, _⟩ => absurd hi (Nat.not_lt_zero i)⟩
   | succ n ih =>
     change orB (f n) (anyN n f) = true ↔ _
-    rw [k7_orB, ih]
+    rw [KS.SlpPc.slw_or, ih]
     constructor
     · rintro (h | ⟨i, hi, h⟩)
       · exact ⟨n, Nat.lt_succ_self n, h⟩
@@ -94,7 +68,7 @@ theorem k7_anyL {L : List ℕ} {f : ℕ → Bool} : anyL L f = true ↔ ∃ t �
   | nil => exact ⟨fun h => (Bool.false_ne_true h).elim, fun ⟨_, ht, _⟩ => by simp at ht⟩
   | cons a L ih =>
     change orB (f a) (anyL L f) = true ↔ _
-    rw [k7_orB, ih]
+    rw [KS.SlpPc.slw_or, ih]
     simp only [List.mem_cons, exists_eq_or_imp]
 
 theorem k7_four : (4 : ZMod 5) = -1 := by decide
@@ -104,26 +78,16 @@ theorem k7_lt8 {a : ℕ} (h : a < 5) : a < 8 := by omega
 theorem k7_mod_lt8 (x : ℕ) : Nat.mod x 5 < 8 :=
   Nat.lt_of_lt_of_le (Nat.mod_lt x (by norm_num)) (by norm_num)
 
-theorem k7_cast_mod (n : ℕ) : ((n % 5 : ℕ) : ZMod 5) = n := ZMod.natCast_mod n 5
-
-theorem k7_natCast_inj {a b : ℕ} (ha : a < 5) (hb : b < 5) (h : (a : ZMod 5) = b) : a = b := by
-  have e := congrArg ZMod.val h
-  rwa [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at e
-
-theorem k7_cast_eq_zero {x : ℕ} (hx : x < 5) : (x : ZMod 5) = 0 ↔ x = 0 :=
-  ⟨fun h => k7_natCast_inj hx (by norm_num) (by rw [h, Nat.cast_zero]), fun h => by
-    rw [h, Nat.cast_zero]⟩
-
 theorem k7_d3_lt (a b c x y z : ℕ) : d3 a b c x y z < 5 := by
   unfold d3
   exact Nat.mod_lt _ (by norm_num)
 
 theorem k7_cast_d3 (a b c x y z : ℕ) :
     ((d3 a b c x y z : ℕ) : ZMod 5) = a * x + b * y + c * z := by
-  simp only [d3, k7_nadd, k7_nmul, k7_nmod, k7_cast_mod, Nat.cast_add, Nat.cast_mul]
+  simp only [d3, CFSG.r_add, CFSG.r_mul, CFSG.nmod_eq, k7_cast_mod, Nat.cast_add, Nat.cast_mul]
 
 theorem k7_cast_inv5 (a : ℕ) : ((inv5 a : ℕ) : ZMod 5) = (a : ZMod 5) ^ 3 := by
-  simp only [inv5, k7_nmul, k7_nmod, k7_cast_mod, Nat.cast_mul]
+  simp only [inv5, CFSG.r_mul, CFSG.nmod_eq, k7_cast_mod, Nat.cast_mul]
   ring
 
 theorem k7_chiAt_lt (t c l : ℕ) : chiAt t c l < 5 := by
@@ -133,7 +97,7 @@ theorem k7_chiAt_lt (t c l : ℕ) : chiAt t c l < 5 := by
 theorem k7_cast_chiAt (t c l : ℕ) :
     ((chiAt t c l : ℕ) : ZMod 5) =
       (l : ZMod 5) ^ 3 - (t : ZMod 5) * (l : ZMod 5) ^ 2 + (c : ZMod 5) * l - 1 := by
-  simp only [chiAt, k7_nadd, k7_nmul, k7_nmod, k7_cast_mod, Nat.cast_add, Nat.cast_mul,
+  simp only [chiAt, CFSG.r_add, CFSG.r_mul, CFSG.nmod_eq, k7_cast_mod, Nat.cast_add, Nat.cast_mul,
     Nat.cast_ofNat, k7_four]
   ring
 
@@ -143,7 +107,7 @@ theorem k7_ent (M s : ℕ) : ent M s = M / 2 ^ s % 8 := by
 
 theorem k7_ent_pk3 {a0 a1 a2 : ℕ} (h0 : a0 < 8) (h1 : a1 < 8) (h2 : a2 < 8) :
     ent (pk3 a0 a1 a2) 0 = a0 ∧ ent (pk3 a0 a1 a2) 3 = a1 ∧ ent (pk3 a0 a1 a2) 6 = a2 := by
-  simp only [k7_ent, pk3, k7_nadd, k7_shl, Nat.reducePow]
+  simp only [k7_ent, pk3, CFSG.r_add, k7_shl, Nat.reducePow]
   refine ⟨?_, ?_, ?_⟩ <;> omega
 
 theorem k7_e0 {a : ℕ} {R : ℕ} (ha : a < 8) : ent (a + 8 * R) 0 = a := by
@@ -209,18 +173,18 @@ theorem k7_land_lane (P s : ℕ) : P &&& 7 <<< s = 0 ↔ ent P s = 0 := by
 theorem k7_m1 (P : ℕ) :
     Nat.land P 16744896 = 0 ↔ ent P 6 = 0 ∧ ent P 15 = 0 ∧ ent P 18 = 0 ∧ ent P 21 = 0 := by
   have e : (16744896 : ℕ) = 7 <<< 6 ||| 7 <<< 15 ||| 7 <<< 18 ||| 7 <<< 21 := by decide +kernel
-  rw [k7_land, e, Nat.and_or_distrib_left, Nat.and_or_distrib_left, Nat.and_or_distrib_left,
+  rw [raw_land, e, Nat.and_or_distrib_left, Nat.and_or_distrib_left, Nat.and_or_distrib_left,
     Nat.or_eq_zero_iff, Nat.or_eq_zero_iff, Nat.or_eq_zero_iff, k7_land_lane, k7_land_lane,
     k7_land_lane, k7_land_lane]
   tauto
 
 theorem k7_m2 (P : ℕ) : Nat.land P 3640 = 0 ↔ ent P 3 = 0 ∧ ent P 9 = 0 := by
   have e : (3640 : ℕ) = 7 <<< 3 ||| 7 <<< 9 := by decide +kernel
-  rw [k7_land, e, Nat.and_or_distrib_left, Nat.or_eq_zero_iff, k7_land_lane, k7_land_lane]
+  rw [raw_land, e, Nat.and_or_distrib_left, Nat.or_eq_zero_iff, k7_land_lane, k7_land_lane]
 
 theorem k7_m3 (P : ℕ) : Nat.land P 28679 = 0 ↔ ent P 0 = 0 ∧ ent P 12 = 0 := by
   have e : (28679 : ℕ) = 7 <<< 0 ||| 7 <<< 12 := by decide +kernel
-  rw [k7_land, e, Nat.and_or_distrib_left, Nat.or_eq_zero_iff, k7_land_lane, k7_land_lane]
+  rw [raw_land, e, Nat.and_or_distrib_left, Nat.or_eq_zero_iff, k7_land_lane, k7_land_lane]
 
 theorem k7_mulA_one (t c : ZMod 5) (a : Tri) : mulA t c a (1, 0, 0) = a := by
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only [mulA] <;> ring
@@ -253,10 +217,10 @@ theorem k7_decT8 : decT 8 = (0, 1, 0) := by decide +kernel
 theorem k7_decT_mulQ (t c P Q : ℕ) :
     decT (mulQ t c P Q) = mulA t c (decT P) (decT Q) := by
   unfold mulQ mul3
-  simp only [k7_strictN]
+  simp only [KS.Ord.strictN_eqO]
   rw [k7_decT_pk3 (k7_mod_lt8 _) (k7_mod_lt8 _) (k7_mod_lt8 _)]
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;>
-    simp only [decT, mulA, k7_nadd, k7_nmul, k7_nmod, k7_cast_mod, Nat.cast_add, Nat.cast_mul,
+    simp only [decT, mulA, CFSG.r_add, CFSG.r_mul, CFSG.nmod_eq, k7_cast_mod, Nat.cast_add, Nat.cast_mul,
       Nat.cast_ofNat, Nat.cast_one, k7_four] <;>
     ring
 
@@ -264,7 +228,7 @@ theorem k7_decT_subOne (P : ℕ) : decT (subOne P) = decT P - (1, 0, 0) := by
   have hs : P - P % 8 = 8 * (P / 8) := by omega
   have hr : (P % 8 + 4) % 5 < 8 := by omega
   have e : subOne P = (P % 8 + 4) % 5 + 8 * (P / 8) := by
-    simp only [subOne, k7_ent, k7_nadd, k7_nmod, k7_nsub, pow_zero, Nat.div_one, hs]
+    simp only [subOne, k7_ent, CFSG.r_add, CFSG.nmod_eq, CFSG.r_sub, pow_zero, Nat.div_one, hs]
   have e0 : ent (subOne P) 0 = (ent P 0 + 4) % 5 := by
     rw [e, k7_e0 hr, k7_ent, pow_zero, Nat.div_one]
   have e3 : ent (subOne P) 3 = ent P 3 := by
@@ -297,7 +261,7 @@ theorem k7_pq (t c : ℕ) : ∀ (bits : List Bool) (r n : ℕ),
     have key := k7_pq t c bs (strictN (mulQ t c r r) fun s =>
       Bool.rec (motive := fun _ => ℕ) s (mulQ t c s 8) b) (2 * n + b.toNat)
     refine key ?_
-    rw [k7_strictN]
+    rw [KS.Ord.strictN_eqO]
     have hs : decT (mulQ t c r r) = powA (t : ZMod 5) (c : ZMod 5) (2 * n) := by
       rw [k7_decT_mulQ, h, two_mul, k7_powA_add]
     cases b
@@ -319,7 +283,7 @@ theorem bucketsOK_sound (h : bucketsOK bits11625 = true) (t c : ZMod 5) :
   have hb : bucketOK bits11625 t.val c.val = true :=
     k7_allN.1 (k7_allN.1 h t.val (ZMod.val_lt t)) c.val (ZMod.val_lt c)
   unfold bucketOK at hb
-  simp only [k7_orB, k7_andB, k7_notB, k7_beq, k7_beq_false, k7_strictB, k7_anyN,
+  simp only [KS.SlpPc.slw_or, KS.SlpPc.slw_and, KS.SlpPc.slw_not, beq_eq_true, nbeq_false, k7_strictB, k7_anyN,
     k7_allN] at hb
   rcases hb with ⟨u0, -, u1, -, u2, -, hu⟩ | ⟨h31, hroot⟩ | ⟨h3, h3'⟩
   · left
@@ -327,7 +291,7 @@ theorem bucketsOK_sound (h : bucketsOK bits11625 = true) (t c : ZMod 5) :
     have e := congrArg decT hu
     rw [k7_decT_mulQ, k7_decT_subOne, k7_powQ, k7_pq t.val c.val bits11625 1 0 k7_decT1,
       k7_binV, k7_decT_pk3 (by norm_num) (k7_mod_lt8 _) (k7_lt8 (ZMod.val_lt t))] at e
-    simp only [k7_nmod, k7_nmul, k7_cast_mod, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, ht,
+    simp only [CFSG.nmod_eq, CFSG.r_mul, k7_cast_mod, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, ht,
       hc, k7_four] at e
     rw [e, neg_one_mul]
   · right
@@ -337,7 +301,7 @@ theorem bucketsOK_sound (h : bucketsOK bits11625 = true) (t c : ZMod 5) :
       rw [k7_powQ, k7_pq t.val c.val bits31 1 0 k7_decT1, k7_binV31, k7_decT1, ht, hc] at e
       exact e
     · apply hroot l.val (ZMod.val_lt l)
-      apply k7_natCast_inj (k7_chiAt_lt _ _ _) (by norm_num)
+      apply nat_eq_of_cast (k7_chiAt_lt _ _ _) (by norm_num)
       rw [k7_cast_chiAt, ht, hc, ZMod.natCast_zmod_val, Nat.cast_zero]
       exact hl
   · right
@@ -361,7 +325,7 @@ theorem k7_mulM_eq (A B : ℕ) : mulM A B = mul9 (ent A 0) (ent A 3) (ent A 6) (
     (ent A 12) (ent A 15) (ent A 18) (ent A 21) (ent A 24) (ent B 0) (ent B 3) (ent B 6)
     (ent B 9) (ent B 12) (ent B 15) (ent B 18) (ent B 21) (ent B 24) := by
   unfold mulM
-  rw [k7_strictN, k7_strictN]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
 
 theorem k7_decM_mulM (A B : ℕ) : decM (mulM A B) = decM A * decM B := by
   rw [k7_mulM_eq, mul9, k7_decM_pk9 (k7_lt8 (k7_d3_lt _ _ _ _ _ _)) (k7_lt8 (k7_d3_lt _ _ _ _ _ _))
@@ -382,7 +346,7 @@ theorem k7_decM_idM : decM idM = 1 := by
 
 theorem k7_pow5M (A : ℕ) : pow5M A = mulM (mulM (mulM A A) (mulM A A)) A := by
   unfold pow5M
-  rw [k7_strictN, k7_strictN]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
 
 theorem k7_decM_pow5M (A : ℕ) : decM (pow5M A) = decM A ^ 5 := by
   rw [k7_pow5M, k7_decM_mulM, k7_decM_mulM, k7_decM_mulM]
@@ -398,15 +362,15 @@ theorem k7_pk9_eq {x0 x1 x2 x3 x4 x5 x6 x7 x8 y0 y1 y2 y3 y4 y5 y6 y7 y8 : ℕ}
   rw [k7_decM_pk9 (k7_lt8 hx0) (k7_lt8 hx1) (k7_lt8 hx2) (k7_lt8 hx3) (k7_lt8 hx4) (k7_lt8 hx5)
     (k7_lt8 hx6) (k7_lt8 hx7) (k7_lt8 hx8), k7_decM_pk9 (k7_lt8 hy0) (k7_lt8 hy1) (k7_lt8 hy2)
     (k7_lt8 hy3) (k7_lt8 hy4) (k7_lt8 hy5) (k7_lt8 hy6) (k7_lt8 hy7) (k7_lt8 hy8)] at h
-  have q0 := k7_natCast_inj hx0 hy0 (congrFun (congrFun h 0) 0)
-  have q1 := k7_natCast_inj hx1 hy1 (congrFun (congrFun h 0) 1)
-  have q2 := k7_natCast_inj hx2 hy2 (congrFun (congrFun h 0) 2)
-  have q3 := k7_natCast_inj hx3 hy3 (congrFun (congrFun h 1) 0)
-  have q4 := k7_natCast_inj hx4 hy4 (congrFun (congrFun h 1) 1)
-  have q5 := k7_natCast_inj hx5 hy5 (congrFun (congrFun h 1) 2)
-  have q6 := k7_natCast_inj hx6 hy6 (congrFun (congrFun h 2) 0)
-  have q7 := k7_natCast_inj hx7 hy7 (congrFun (congrFun h 2) 1)
-  have q8 := k7_natCast_inj hx8 hy8 (congrFun (congrFun h 2) 2)
+  have q0 := nat_eq_of_cast hx0 hy0 (congrFun (congrFun h 0) 0)
+  have q1 := nat_eq_of_cast hx1 hy1 (congrFun (congrFun h 0) 1)
+  have q2 := nat_eq_of_cast hx2 hy2 (congrFun (congrFun h 0) 2)
+  have q3 := nat_eq_of_cast hx3 hy3 (congrFun (congrFun h 1) 0)
+  have q4 := nat_eq_of_cast hx4 hy4 (congrFun (congrFun h 1) 1)
+  have q5 := nat_eq_of_cast hx5 hy5 (congrFun (congrFun h 1) 2)
+  have q6 := nat_eq_of_cast hx6 hy6 (congrFun (congrFun h 2) 0)
+  have q7 := nat_eq_of_cast hx7 hy7 (congrFun (congrFun h 2) 1)
+  have q8 := nat_eq_of_cast hx8 hy8 (congrFun (congrFun h 2) 2)
   rw [q0, q1, q2, q3, q4, q5, q6, q7, q8]
 
 theorem k7_mulM_eq_idM {A B : ℕ} (h : decM (mulM A B) = 1) : mulM A B = idM := by
@@ -432,7 +396,7 @@ theorem k7_inT_pk9 {x0 x1 x2 x3 x4 x5 x6 x7 x8 : ℕ} (h0 : x0 < 5) (h1 : x1 < 5
   have f7 := (k7_cast_eq_zero h7).1 m21
   have f8 : x8 ≠ 0 := fun e => m22 ((k7_cast_eq_zero h8).2 e)
   unfold inT
-  simp only [k7_andB, k7_orB, k7_notB, k7_beq, k7_beq_false, k7_m1, k7_m2, k7_m3, e0, e1, e2, e3,
+  simp only [KS.SlpPc.slw_and, KS.SlpPc.slw_or, KS.SlpPc.slw_not, beq_eq_true, nbeq_false, k7_m1, k7_m2, k7_m3, e0, e1, e2, e3,
     e4, e5, e6, e7, e8]
   rcases hm with ⟨m01, m10, m00, m11⟩ | ⟨m00, m11, m01, m10⟩
   · have f1 := (k7_cast_eq_zero h1).1 m01
@@ -467,7 +431,7 @@ theorem k7_refAux (A u : ℕ) : ∀ (k G : ℕ), refAux A u k G = true →
   | 0, _, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | k + 1, G, h, i, hi => by
     change andB (notB (inT (mulM G u))) (refAux A u k (mulM A G)) = true at h
-    rw [k7_andB, k7_notB] at h
+    rw [KS.SlpPc.slw_and, KS.SlpPc.slw_not] at h
     cases i with
     | zero => exact h.1
     | succ i =>
@@ -492,7 +456,7 @@ theorem k7_img (M : ℕ) (x y : ZMod 5) : img M x.val y.val = nrm (decM M *ᵥ !
     rw [k7_cast_d3, hx, hy, Nat.cast_one]
     simp [decM, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
   unfold img nrm
-  simp only [k7_strictN, k7_nadd, k7_nmul, k7_nmod, v0, v1, v2]
+  simp only [KS.Ord.strictN_eqO, CFSG.r_add, CFSG.r_mul, CFSG.nmod_eq, v0, v1, v2]
   rw [← k7_cast_inv5, ← Nat.cast_mul, ← Nat.cast_mul, ZMod.val_natCast, ZMod.val_natCast]
 
 theorem k7_nrm_smul {v w : Fin 3 → ZMod 5} (h : Prop5 v w) : nrm w = nrm v := by
@@ -532,7 +496,7 @@ theorem ptOK_sound (h : ptOKL tC = true) (x y : ZMod 5) (hxy : x ≠ 0 ∨ y ≠
   have hp : ptElt tC x.val y.val = true :=
     k7_allN.1 (k7_allN.1 h x.val (ZMod.val_lt x)) y.val (ZMod.val_lt y)
   unfold ptElt at hp
-  simp only [k7_orB, k7_andB, k7_beq, ZMod.val_eq_zero, k7_anyL] at hp
+  simp only [KS.SlpPc.slw_or, KS.SlpPc.slw_and, beq_eq_true, ZMod.val_eq_zero, k7_anyL] at hp
   rcases hp with ⟨hx, hy⟩ | ⟨u, hu, hd⟩
   · rcases hxy with hxy | hxy
     · exact absurd hx hxy
@@ -543,7 +507,7 @@ theorem ptOK_sound (h : ptOKL tC = true) (x y : ZMod 5) (hxy : x ≠ 0 ∨ y ≠
     intro i
     fin_cases i
     exacts [c0, c1, c2, c3, hu]
-  simp only [dist5, neB, k7_andB, k7_notB, k7_beq_false] at hd
+  simp only [dist5, neB, KS.SlpPc.slw_and, KS.SlpPc.slw_not, nbeq_false] at hd
   obtain ⟨⟨h01, h02, h03, h04⟩, ⟨h12, h13, h14⟩, ⟨h23, h24⟩, h34⟩ := hd
   have hne := k7_fin5 (q := fun i => img (k7L u i) x.val y.val) h01 h02 h03 h04 h12 h13 h14 h23
     h24 h34
@@ -582,7 +546,7 @@ theorem levOK_sound (h : levOKL tC = true) (g : G35)
   unfold levOKL at h
   have hc := k7_allN.1 (k7_allN.1 (k7_allN.1 (k7_allN.1 h _ (ZMod.val_lt (M 0 0))) _
     (ZMod.val_lt (M 0 1))) _ (ZMod.val_lt (M 1 0))) _ (ZMod.val_lt (M 1 1))
-  simp only [levElt, k7_orB, k7_notB, k7_beq, k7_beq_false, k7_strictB] at hc
+  simp only [levElt, KS.SlpPc.slw_or, KS.SlpPc.slw_not, beq_eq_true, nbeq_false, k7_strictB] at hc
   set G := pk9 (M 0 0).val (M 0 1).val 0 (M 1 0).val (M 1 1).val 0 0 0 1 with hG
   have hGM : decM G = M := by
     rw [hG, k7_decM_pk9 (k7_lt8 (ZMod.val_lt _)) (k7_lt8 (ZMod.val_lt _)) (by norm_num)
@@ -593,8 +557,8 @@ theorem levOK_sound (h : levOKL tC = true) (g : G35)
   rcases hc with k1 | k1 | k1 | k1
   · exfalso
     apply k1
-    apply k7_natCast_inj (Nat.mod_lt _ (by norm_num)) (by norm_num : (1 : ℕ) < 5)
-    simp only [k7_nadd, k7_nmul, k7_cast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
+    apply nat_eq_of_cast (Nat.mod_lt _ (by norm_num)) (by norm_num : (1 : ℕ) < 5)
+    simp only [CFSG.r_add, CFSG.r_mul, k7_cast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
       Nat.cast_one, ZMod.natCast_zmod_val, k7_four]
     linear_combination hdet
   · exfalso

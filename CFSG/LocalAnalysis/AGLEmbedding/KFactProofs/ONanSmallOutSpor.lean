@@ -11,6 +11,8 @@ public import CFSG.Sporadic.Schreier.TitsAutD
 public import CFSG.Sporadic.Recognition.McLASInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueOuterTwoPartSporadicCases
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicBetaSmall2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -18,9 +20,6 @@ namespace CFSG.AGLEmbedding.KFactProofs.SmallIdent
 
 open CFSG.Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem not_dvd_of_card_dvd_two {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : n ∣ 2) : ¬ p ∣ n :=
-  fun hd => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hd.trans h))
 
 theorem autPInner_of_isM11
     {p : ℕ} {K : Type} [Group K] [Finite K] (hK : IsSporadicGroup .M11 K) : AutPInner p K := by

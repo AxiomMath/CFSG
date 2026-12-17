@@ -5,6 +5,9 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -27,7 +30,7 @@ theorem exists_fixed_of_two_group (D : Subgroup (V ≃ₗ[K] V)) (hD : ∀ g ∈
     exact Subtype.ext (hD (g : V ≃ₗ[K] V) g.2)
   have h2K : 2 ∣ Nat.card K := by
     have hord : addOrderOf (1 : K) = 2 :=
-      addOrderOf_eq_prime (by rw [two_nsmul, charTwo_add_self]) one_ne_zero
+      addOrderOf_eq_prime (by rw [two_nsmul, add_self_K]) one_ne_zero
     have hdvd := addOrderOf_dvd_natCard (1 : K)
     rwa [hord] at hdvd
   have hfin : 1 ≤ Module.finrank K U := Submodule.one_le_finrank_iff.mpr hne

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,8 +21,8 @@ theorem E_le_C : Em O z K₁ K₂ ≤ centralizer ({z} : Set G) := by
 theorem E_norm [Finite G] (h : M4 O FA SD z S K₁ K₂) {c e : G}
     (hc : c ∈ centralizer ({z} : Set G)) (he : e ∈ Em O z K₁ K₂) : c * e * c⁻¹ ∈ Em O z K₁ K₂ := by
   obtain ⟨⟨heK, heO, hcm⟩, heC⟩ := he
-  obtain ⟨he1, he2⟩ := mem_normalizer_comp heK
-  obtain ⟨heO1, heO2⟩ := mem_normalizer_comp heO
+  obtain ⟨he1, he2⟩ := normalizer_conj_mem heK
+  obtain ⟨heO1, heO2⟩ := normalizer_conj_mem heO
   have heC' : e ∈ centralizer ({z} : Set G) := heC
   have hcC : c * e * c⁻¹ ∈ centralizer ({z} : Set G) := mul_mem (mul_mem hc heC') (inv_mem hc)
   refine ⟨⟨?_, ?_, ?_⟩, hcC⟩
@@ -72,7 +73,7 @@ theorem R_char [Finite G] (h : M4 O FA SD z S K₁ K₂) {w : G} (hwS : w ∈ S)
     obtain ⟨b, hb, a, ha, rfl⟩ := Set.mem_mul.1 hx'
     have e : c * (b * a) * c⁻¹ = (c * b * c⁻¹) * (c * a * c⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_right (h.E_norm hc hb)) (mem_sup_left (h.C_norm_K hc ha))
+    exact mul_mem (Subgroup.mem_sup_right (h.E_norm hc hb)) (Subgroup.mem_sup_left (h.C_norm_K hc ha))
   have hsyl : Syl2In (S ⊓ (A ⊔ B)) (A ⊔ B) := h.S_syl.inf_normal hHC hnormH
   have hres := Syl2In.eq_sup_of_normalizing (A := A) (B := B) hBA
     (fun x hx n hn => h.C_norm_K (hHC hx) hn) (fun x hx n hn => h.E_norm (hHC hx) hn) hsyl

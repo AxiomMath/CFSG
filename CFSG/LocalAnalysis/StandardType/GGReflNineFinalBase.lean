@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGReflExtFinal
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeNineAllDefs
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallNineDepChart
 public import Certificates.Data.CFSGNative.NineAll.Check
+import CFSG.Mathlib.Data.List.Basic
 
 @[expose] public section
 
@@ -80,11 +81,11 @@ theorem vec9_hvec (i : ℕ) (j : Fin 9) :
     ((((hvec8 i).getD j 0 : ℕ)) : ZMod 3) = (nineFrame9 ()).vec (hvec8 i ++ [0]) j := by
   show _ = ((((hvec8 i ++ [0]).getD j.val 0 : ℕ)) : ZMod 3)
   by_cases hj : j.val < 8
-  · rw [getD_append_left' (hvec8 i) [0] j.val (by rw [pk5_hvec8_length]; exact hj)]
+  · rw [pk4_getD_append_left (hvec8 i) [0] j.val (by rw [TwoNodeSmall.pk4_hvec8_length]; exact hj)]
   · have hj8 : j.val = 8 := by have := j.isLt; omega
-    rw [hj8, getD_append_right' (hvec8 i) [0] 8 (by rw [pk5_hvec8_length])
-      (by simp [pk5_hvec8_length]), pk5_hvec8_length, Nat.sub_self,
-      List.getD_eq_default (hvec8 i) 0 (by simp [pk5_hvec8_length])]
+    rw [hj8, pk4_getD_append_right (hvec8 i) [0] 8 (by rw [TwoNodeSmall.pk4_hvec8_length])
+      (by simp [TwoNodeSmall.pk4_hvec8_length]), TwoNodeSmall.pk4_hvec8_length, Nat.sub_self,
+      List.getD_eq_default (hvec8 i) 0 (by simp [TwoNodeSmall.pk4_hvec8_length])]
     simp
 
 theorem vec9_alpha (i : Fin 8) (j : Fin 9) :
@@ -93,10 +94,10 @@ theorem vec9_alpha (i : Fin 8) (j : Fin 9) :
       (nineFrame9 ()).vec (alpha8 i.val ++ [if i.val = 0 then 1 else 0]) j := by
   show _ = ((((alpha8 i.val ++ [if i.val = 0 then 1 else 0]).getD j.val 0 : ℕ)) : ZMod 3)
   by_cases hj : j.val < 8
-  · rw [getD_append_left' (alpha8 i.val) _ j.val (by rw [pk5_alpha8_length]; exact hj),
+  · rw [pk4_getD_append_left (alpha8 i.val) _ j.val (by rw [pk5_alpha8_length]; exact hj),
       ite_eq_right (by omega), add_zero]
   · have hj8 : j.val = 8 := by have := j.isLt; omega
-    rw [hj8, getD_append_right' (alpha8 i.val) _ 8 (by rw [pk5_alpha8_length])
+    rw [hj8, pk4_getD_append_right (alpha8 i.val) _ 8 (by rw [pk5_alpha8_length])
       (by simp [pk5_alpha8_length]), pk5_alpha8_length, Nat.sub_self,
       List.getD_eq_default (alpha8 i.val) 0 (by simp [pk5_alpha8_length]), ite_eq_left rfl]
     by_cases hi0 : (i : ℕ) = 0

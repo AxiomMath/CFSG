@@ -86,7 +86,7 @@ theorem y6_mem : y6 ∈ Z6 :=
   Subgroup.subset_closure (List.mem_append_right _ (List.mem_singleton_self _))
 
 theorem y6_pow : y6 ^ 7 = 1 := by
-  apply eq_of_tab_eq (n := 24)
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_pow_L, tab_y6, tab_one_L]
   decide +kernel
 

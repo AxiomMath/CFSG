@@ -6,6 +6,9 @@ public import Mathlib.GroupTheory.Transfer
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -20,8 +23,6 @@ namespace TransferExtremal
 
 variable {G : Type*} [Group G]
 
-theorem zmod_two_one_add_one : (1 : ZMod 2) + 1 = 0 := rfl
-
 open _root_.Classical in
 @[expose] noncomputable def sgn (H M : Subgroup G) (hM : M.relIndex H = 2) :
     H →* Multiplicative (ZMod 2) where
@@ -31,7 +32,7 @@ open _root_.Classical in
     have hmul := Subgroup.mul_mem_iff_of_index_two (H := M.subgroupOf H) hM (a := h) (b := k)
     simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] at hmul
     by_cases h1 : (h : G) ∈ M <;> by_cases h2 : (k : G) ∈ M <;>
-      simp [h1, h2, hmul, ← ofAdd_add, zmod_two_one_add_one]
+      simp [h1, h2, hmul, ← ofAdd_add, CFSG.one_add_one_zmod_two]
 
 open _root_.Classical in
 theorem toAdd_sgn (H M : Subgroup G) (hM : M.relIndex H = 2) (h : H) :
@@ -101,26 +102,6 @@ theorem conj_out_mem_of_smul_eq (H : Subgroup G) {g : G} {x : G ⧸ H} (hx : g �
     x.out⁻¹ * g * x.out ∈ H := by
   rw [← smul_coe_eq_iff_conj_mem, QuotientGroup.out_eq']
   exact hx
-
-theorem centralizer_conj_eq_map (t y : G) :
-    Subgroup.centralizer {y⁻¹ * t * y} =
-      (Subgroup.centralizer {t}).map (MulAut.conj y⁻¹).toMonoidHom := by
-  ext z
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map]
-  constructor
-  · intro hz
-    refine ⟨y * z * y⁻¹, Subgroup.mem_centralizer_singleton_iff.2 ?_, ?_⟩
-    · calc y * z * y⁻¹ * t = y * (z * (y⁻¹ * t * y)) * y⁻¹ := by group
-        _ = y * ((y⁻¹ * t * y) * z) * y⁻¹ := by rw [hz]
-        _ = t * (y * z * y⁻¹) := by group
-    · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-  · rintro ⟨c, hc, rfl⟩
-    have hc' := Subgroup.mem_centralizer_singleton_iff.1 hc
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    calc y⁻¹ * c * y * (y⁻¹ * t * y) = y⁻¹ * (c * t) * y := by group
-      _ = y⁻¹ * (t * c) * y := by rw [hc']
-      _ = y⁻¹ * t * y * (y⁻¹ * c * y) := by group
 
 open _root_.Classical in
 theorem natCard_subtype_and_add (α : Type*) [Finite α] (p q : α → Prop) :
@@ -216,7 +197,7 @@ theorem exists_conj_mem_odd_relIndex_of_transfer {G : Type*} [Group G] [Finite G
   refine ⟨(a : G ⧸ (T : Subgroup G)).out⁻¹, ?_, ?_⟩
   · rw [inv_inv]
     exact a.2.2
-  · rw [inv_inv, centralizer_conj_eq_map]
+  · rw [inv_inv, centralizer_conj_singleton]
     have hle : ((S : Subgroup C).map C.subtype).map
         (MulAut.conj (a : G ⧸ (T : Subgroup G)).out⁻¹).toMonoidHom ≤ (T : Subgroup G) := by
       rintro _ ⟨w, ⟨s, hs, rfl⟩, rfl⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma43
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBSub1
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -45,18 +46,6 @@ theorem card_zpowers_sup_le {G : Type*} [Group G] [Finite G] {a γ : G} (ha : a 
   · rw [card_sup_zpowers hn hu2 haz]
     omega
 
-theorem comm_conj_iff {G : Type*} [Group G] (d g a : G) :
-    a * g = g * a ↔ (d⁻¹ * a * d) * (d⁻¹ * g * d) = (d⁻¹ * g * d) * (d⁻¹ * a * d) := by
-  constructor
-  · intro h
-    calc d⁻¹ * a * d * (d⁻¹ * g * d) = d⁻¹ * (a * g) * d := by group
-      _ = d⁻¹ * (g * a) * d := by rw [h]
-      _ = d⁻¹ * g * d * (d⁻¹ * a * d) := by group
-  · intro h
-    calc a * g = d * (d⁻¹ * a * d * (d⁻¹ * g * d)) * d⁻¹ := by group
-      _ = d * (d⁻¹ * g * d * (d⁻¹ * a * d)) * d⁻¹ := by rw [h]
-      _ = g * a := by group
-
 end EndB
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ} {S : Subgroup X}
@@ -82,7 +71,7 @@ theorem card_centralizer_le_of_not_mem_T (hs : Setting46e t L p f S w z V i j)
   have h8 : Nat.card ↥((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w) ⊓ centralizer {τ}) ≤ 8 := by
     rcases hcent with h | ⟨γ, hγT, hγ2, h⟩ <;> rw [h]
     · have hzt : t * z = z * t :=
-        (mem_centralizer_singleton_iff.mp (hTt (mem_sup_left (mem_sup_right
+        (mem_centralizer_singleton_iff.mp (hTt (Subgroup.mem_sup_left (Subgroup.mem_sup_right
           hs.setup.z_mem)))).symm
       exact (card_closure_pair_le ht2 hz2 hzt).trans (by norm_num)
     · have htγ : t * γ = γ * t := (mem_centralizer_singleton_iff.mp (hTt hγT)).symm
@@ -145,7 +134,7 @@ theorem false_of_conj_t_twoPart (hKF : AutPSL2FusionInput) (hs : Setting46e t L 
     calc c⁻¹ * r * c * t = c⁻¹ * (r * (c * t * c⁻¹)) * c := by group
       _ = c⁻¹ * ((c * t * c⁻¹) * r) * c := by rw [h1]
       _ = t * (c⁻¹ * r * c) := by group
-  obtain ⟨S', hS', hR'S'⟩ := exists_isSylowOf_ge (hR2.map _) hR'H
+  obtain ⟨S', hS', hR'S'⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge (hR2.map _) hR'H
   obtain ⟨k, hkH, hk⟩ := hs.sylow.exists_mem_conj hS'
   have hkt : k * t = t * k := mem_centralizer_singleton_iff.mp hkH
   set d := c * k with hd
@@ -163,7 +152,7 @@ theorem false_of_conj_t_twoPart (hKF : AutPSL2FusionInput) (hs : Setting46e t L 
     rw [hτ, sq, show d⁻¹ * β * d * (d⁻¹ * β * d) = d⁻¹ * (β * β) * d by group, ← sq, hβ2]
     group
   have hconj : ∀ (g a b : X), a * g = g * a ↔ (d⁻¹ * a * d) * (d⁻¹ * g * d) =
-      (d⁻¹ * g * d) * (d⁻¹ * a * d) := fun g a _ => comm_conj_iff d g a
+      (d⁻¹ * g * d) * (d⁻¹ * a * d) := fun g a _ => conj_comm_iff_gen d g a
   have hcardC : Nat.card ↥C = Nat.card ↥(H ⊓ centralizer {τ}) := by
     refine card_eq_of_conj_iff d fun x => ?_
     rw [hC, hH, mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
@@ -185,7 +174,7 @@ theorem false_of_conj_t_twoPart (hKF : AutPSL2FusionInput) (hs : Setting46e t L 
       have hmτ : m⁻¹ * (m * τ * m⁻¹) * m = τ := by group
       rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
         mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
-        comm_conj_iff m t x, hmt, comm_conj_iff m (m * τ * m⁻¹) x, hmτ]
+        conj_comm_iff_gen m t x, hmt, conj_comm_iff_gen m (m * τ * m⁻¹) x, hmτ]
       simp only [commute_iff_eq]
     have h1 := card_le_twoPart (hs.lemma45.isSylowOf_T.isPGroup) hTle
     rw [twoPart, hcard', ← hcardC, ← twoPart, hC, ← hRcard, hT64] at h1

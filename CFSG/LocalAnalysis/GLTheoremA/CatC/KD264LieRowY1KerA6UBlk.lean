@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -62,14 +63,6 @@ theorem bar_bar_of (h : UnitaryFieldData p f K) (x : K) : h.bar (h.bar x) = x :=
   rw [UnitaryFieldData.bar_apply, UnitaryFieldData.bar_apply, ← pow_mul, e]
   exact FiniteField.pow_card x
 
-theorem GL_mul_inv_mat (A : GL (Fin 3) K) :
-    (A : Matrix (Fin 3) (Fin 3) K) * ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 :=
-  Units.mul_inv A
-
-theorem GL_inv_mul_mat (A : GL (Fin 3) K) :
-    ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * (A : Matrix (Fin 3) (Fin 3) K) = 1 :=
-  Units.inv_mul A
-
 theorem map_zero_bar (h : UnitaryFieldData p f K) :
     (0 : Matrix (Fin 3) (Fin 3) K).map h.bar = 0 :=
   Matrix.map_zero _ (map_zero _)
@@ -90,19 +83,19 @@ theorem blk_diag_mul (X X' Y Y' : Matrix (Fin 3) (Fin 3) K) :
 theorem lowBlk_mul_upper (h : UnitaryFieldData p f K) (A : GL (Fin 3) K) :
     lowBlk h A * ((A : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ = 1 := by
   unfold lowBlk
-  rw [← Matrix.transpose_mul, ← Matrix.map_mul, GL_mul_inv_mat, map_one_bar h, transpose_one]
+  rw [← Matrix.transpose_mul, ← Matrix.map_mul, gl_mul_inv, map_one_bar h, transpose_one]
 
 theorem upper_mul_lowBlk (h : UnitaryFieldData p f K) (A : GL (Fin 3) K) :
     ((A : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ * lowBlk h A = 1 := by
   unfold lowBlk
-  rw [← Matrix.transpose_mul, ← Matrix.map_mul, GL_inv_mul_mat, map_one_bar h, transpose_one]
+  rw [← Matrix.transpose_mul, ← Matrix.map_mul, gl_inv_mul, map_one_bar h, transpose_one]
 
 @[expose] noncomputable def Mh (h : UnitaryFieldData p f K) (A : GL (Fin 3) K) : GL (Fin 6) K :=
   ⟨blk (A : Matrix (Fin 3) (Fin 3) K) 0 0 (lowBlk h A),
     blk ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0
       ((A : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ,
-    by rw [blk_diag_mul, GL_mul_inv_mat, lowBlk_mul_upper h, blk_one],
-    by rw [blk_diag_mul, GL_inv_mul_mat, upper_mul_lowBlk h, blk_one]⟩
+    by rw [blk_diag_mul, gl_mul_inv, lowBlk_mul_upper h, blk_one],
+    by rw [blk_diag_mul, gl_inv_mul, upper_mul_lowBlk h, blk_one]⟩
 
 theorem Mh_val (h : UnitaryFieldData p f K) (A : GL (Fin 3) K) :
     ((Mh h A : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) =
@@ -136,7 +129,7 @@ theorem Mh_mem (h : UnitaryFieldData p f K) (A : GL (Fin 3) K) (hA : (A : Matrix
     Mh h A ∈ gramSU h (hypJ : Matrix (Fin 6) (Fin 6) K) := by
   rw [mem_gramSU]
   have hdet : ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    have h1 := congrArg Matrix.det (GL_inv_mul_mat A)
+    have h1 := congrArg Matrix.det (gl_inv_mul A)
     rw [Matrix.det_mul, hA, mul_one, Matrix.det_one] at h1
     exact h1
   refine ⟨?_, ?_⟩
@@ -145,7 +138,7 @@ theorem Mh_mem (h : UnitaryFieldData p f K) (A : GL (Fin 3) K) (hA : (A : Matrix
     have hY : ((A : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ * lowBlk h A = 1 :=
       upper_mul_lowBlk h A
     have hZ : ((lowBlk h A).map h.bar)ᵀ * (A : Matrix (Fin 3) (Fin 3) K) = 1 := by
-      rw [lowBlk_map_bar h A, GL_inv_mul_mat A]
+      rw [lowBlk_map_bar h A, gl_inv_mul A]
     rw [hv, blk_map, blk_transpose, hypJ, blk_mul, blk_mul]
     simp only [map_zero_bar h, transpose_zero, mul_zero, zero_mul, add_zero, zero_add, mul_one,
       hY, hZ]

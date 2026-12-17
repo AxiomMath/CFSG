@@ -71,3 +71,23 @@ namespace CFSG.KC.Th
 end CFSG.KC.Th
 
 end
+
+namespace CFSG.KC.Th.Spec
+
+public theorem stAndB {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
+  cases a <;> cases b <;> simp [andB]
+
+end CFSG.KC.Th.Spec
+
+namespace CFSG.KC.Th.Spec
+
+public theorem andB_split {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
+  cases a <;> cases b <;> simp_all [andB]
+
+end CFSG.KC.Th.Spec
+
+namespace CFSG.KC.Th.Spec
+
+public theorem plAndB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
+
+end CFSG.KC.Th.Spec

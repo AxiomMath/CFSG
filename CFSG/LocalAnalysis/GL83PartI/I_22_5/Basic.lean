@@ -59,56 +59,6 @@ theorem cj_eq_of_comm {c : G} {K : Subgroup G} (h : ∀ x ∈ K, c * x = x * c) 
     rw [h x hx]
     group
 
-theorem mem_sup_of_commute {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  have hle : H ≤ Subgroup.normalizer (K : Set G) := fun h hh =>
-    Subgroup.centralizer_le_normalizer (K : Set G)
-      (Subgroup.mem_centralizer_iff.2 fun k hk => (hc h hh k hk).symm)
-  have hco := Subgroup.coe_mul_of_left_le_normalizer_right H K hle
-  constructor
-  · intro hx
-    have hx' : x ∈ (↑(H ⊔ K) : Set G) := hx
-    rw [hco] at hx'
-    obtain ⟨h, hh, k, hk, rfl⟩ := hx'
-    exact ⟨h, hh, k, hk, rfl⟩
-  · rintro ⟨h, hh, k, hk, rfl⟩
-    exact Subgroup.mul_mem_sup hh hk
-
-theorem card_sup_of_commute_of_inf_eq_bot [Finite G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) (hd : H ⊓ K = ⊥) :
-    Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
-  have hf : Function.Injective (fun hk : H × K => ((hk.1 : G) * (hk.2 : G))) := by
-    rintro ⟨⟨h, hh⟩, ⟨k, hk⟩⟩ ⟨⟨h', hh'⟩, ⟨k', hk'⟩⟩ heq
-    have hheq : h * k = h' * k' := heq
-    have h1 : h'⁻¹ * h = k' * k⁻¹ := by
-      calc h'⁻¹ * h = h'⁻¹ * (h * k) * k⁻¹ := by group
-        _ = h'⁻¹ * (h' * k') * k⁻¹ := by rw [hheq]
-        _ = k' * k⁻¹ := by group
-    have hmem : h'⁻¹ * h ∈ H ⊓ K :=
-      ⟨H.mul_mem (H.inv_mem hh') hh, h1 ▸ K.mul_mem hk' (K.inv_mem hk)⟩
-    rw [hd, Subgroup.mem_bot] at hmem
-    have e1 : h = h' := (inv_mul_eq_one.1 hmem).symm
-    have e2 : k = k' := by
-      have : k' * k⁻¹ = 1 := by rw [← h1]; exact hmem
-      exact (mul_inv_eq_one.1 this).symm
-    subst e1; subst e2
-    rfl
-  have hr : (↑(H ⊔ K : Subgroup G) : Set G) =
-      Set.range (fun hk : H × K => ((hk.1 : G) * (hk.2 : G))) := by
-    ext x
-    rw [SetLike.mem_coe, mem_sup_of_commute hc]
-    constructor
-    · rintro ⟨h, hh, k, hk, rfl⟩
-      exact ⟨⟨⟨h, hh⟩, ⟨k, hk⟩⟩, rfl⟩
-    · rintro ⟨⟨h, k⟩, rfl⟩
-      exact ⟨h, h.2, k, k.2, rfl⟩
-  have h1 : Nat.card (↑(H ⊔ K : Subgroup G) : Set G) =
-      Nat.card (Set.range (fun hk : H × K => ((hk.1 : G) * (hk.2 : G)))) := by rw [hr]
-  calc Nat.card (H ⊔ K : Subgroup G) = Nat.card (↑(H ⊔ K : Subgroup G) : Set G) := rfl
-    _ = Nat.card (Set.range (fun hk : H × K => ((hk.1 : G) * (hk.2 : G)))) := h1
-    _ = Nat.card (H × K) := Nat.card_range_of_injective hf
-    _ = Nat.card H * Nat.card K := Nat.card_prod _ _
-
 theorem comm_of_iSup {ι κ : Sort*} (X : ι → Subgroup G) (Y : κ → Subgroup G)
     (h : ∀ i j, ∀ x ∈ X i, ∀ y ∈ Y j, x * y = y * x) :
     ∀ x ∈ ⨆ i, X i, ∀ y ∈ ⨆ j, Y j, x * y = y * x := by
@@ -133,18 +83,9 @@ section Elem
 
 variable {p : ℕ}
 
-theorem elem_comm {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G} (ha : a ∈ E) (hb : b ∈ E) :
-    a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-theorem elem_mono {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-theorem isPGroup_of_elem {E : Subgroup G} (hE : IsElemAbelian p E) : IsPGroup p E :=
-  CFSG.Open.IsElemAbelian.isPGroup hE
-
 theorem exists_card_eq_pow [Fact p.Prime] [Finite G] {E : Subgroup G} (hE : IsElemAbelian p E) :
     ∃ k : ℕ, Nat.card E = p ^ k :=
-  IsPGroup.iff_card.1 (isPGroup_of_elem hE)
+  IsPGroup.iff_card.1 (IsElemAbelian.isPGroup hE)
 
 theorem zpowers_commute {H : Subgroup G} {z : G} (hz : ∀ h ∈ H, h * z = z * h) :
     ∀ h ∈ H, ∀ k ∈ Subgroup.zpowers z, h * k = k * h := by
@@ -186,9 +127,9 @@ theorem card_sup_zpowers [Fact p.Prime] [Finite G] {B H : Subgroup G} (hB : IsEl
   have hord : orderOf z = p := orderOf_eq_prime (hB.2 z hz) hz1
   have hZcard : Nat.card (Subgroup.zpowers z) = p := by rw [Nat.card_zpowers, hord]
   have hc : ∀ h ∈ H, ∀ k ∈ Subgroup.zpowers z, h * k = k * h :=
-    zpowers_commute fun h hh => elem_comm hB (hHB hh) hz
+    zpowers_commute fun h hh => IsElemAbelian.comm hB (hHB hh) hz
   have hd : H ⊓ Subgroup.zpowers z = ⊥ := inf_zpowers_eq_bot hord hzH
-  rw [card_sup_of_commute_of_inf_eq_bot hc hd, hZcard, mul_comm]
+  rw [CFSG.Quasithin.H13.S126L26.card_sup_of_comm hc hd, hZcard, mul_comm]
 
 end Elem
 
@@ -222,46 +163,6 @@ theorem card_eq_of_complement {p : ℕ} [Fact p.Prime] [Finite G] {B B' : Subgro
   have heq : B' ⊔ Subgroup.zpowers b = B := le_antisymm hle hsup
   rw [← heq]
   exact card_sup_zpowers hB hB'B hb hbB'
-
-theorem quasisimple_nonabelian {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ∃ x y : Q, x * y ≠ y * x := by
-  by_contra h
-  have hcomm : IsMulCommutative Q := ⟨⟨fun a b => by
-    by_contra hne
-    exact h ⟨a, b, hne⟩⟩⟩
-  have hbot : commutator Q = ⊥ := commutator_eq_bot Q
-  have htop : (⊤ : Subgroup Q) = ⊥ := by rw [← hQ.1]; exact hbot
-  have hnt := CFSG.ComponentClassification.Quasisimple.nontrivial hQ
-  have htriv : Subsingleton Q := ⟨fun x y => by
-    have hx : x ∈ (⊥ : Subgroup Q) := htop ▸ Subgroup.mem_top x
-    have hy : y ∈ (⊥ : Subgroup Q) := htop ▸ Subgroup.mem_top y
-    rw [Subgroup.mem_bot] at hx hy
-    rw [hx, hy]⟩
-  exact not_subsingleton Q htriv
-
-theorem quasisimple_quotient_nonabelian {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ∃ s t : Q ⧸ Subgroup.center Q, s * t ≠ t * s := by
-  by_contra h
-  obtain ⟨x, y, hxy⟩ := quasisimple_nonabelian hQ
-  have hcomm : ∀ s t : Q ⧸ Subgroup.center Q, s * t = t * s := fun s t => by
-    by_contra hne
-    exact h ⟨s, t, hne⟩
-  have hcentral : ∀ a b : Q, a * b * a⁻¹ * b⁻¹ ∈ Subgroup.center Q := by
-    intro a b
-    have h1 : (QuotientGroup.mk (a * b * a⁻¹ * b⁻¹) : Q ⧸ Subgroup.center Q) = 1 := by
-      have := commutatorElement_eq_one_iff_mul_comm.2
-        (hcomm (QuotientGroup.mk a) (QuotientGroup.mk b))
-      rw [commutatorElement_def] at this
-      simpa using this
-    exact (QuotientGroup.eq_one_iff _).1 h1
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.2 fun a _ b _ => ?_
-    rw [commutatorElement_def]
-    exact hcentral a b
-  rw [hQ.1] at hle
-  have hx : x ∈ Subgroup.center Q := hle (Subgroup.mem_top x)
-  exact hxy (Subgroup.mem_center_iff.1 hx y).symm
 
 theorem endo_eq_id_of_central {Q : Type*} [Group Q] (hperf : commutator Q = ⊤) (φ : Q →* Q)
     (h : ∀ x, (φ x)⁻¹ * x ∈ Subgroup.center Q) : ∀ x, φ x = x := by

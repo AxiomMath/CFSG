@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSource
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -204,9 +206,9 @@ theorem small_standard_source_even_unitary_model_exclusion_stated {X : Type} [Gr
       exact cubeSub_ne_of_between (a := 49) (N := 124800) (by norm_num) (by norm_num)
         (by norm_num) (Nat.card K₀) (by rw [← hXq, hX62])
   ·
-    have hX7 : Nat.card X = 2520 := (Nat.card_congr e.toEquiv).trans card_alternating_seven
+    have hX7 : Nat.card X = 2520 := (Nat.card_congr e.toEquiv).trans card_alt7
     rw [hX7, show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num] at hdvd
-    have hle := two_pow_dvd_of_dvd_mul_odd (by decide) hdvd
+    have hle := StandardType.ggAKFG_le_of_two_pow_dvd (by decide) hdvd
     have hg1 : g = 1 := by nlinarith
     have hn' : (2 * r + ε) * (2 * r + ε - 1) / 2 = 3 := by nlinarith
     subst hg1
@@ -223,7 +225,7 @@ theorem small_standard_source_even_unitary_model_exclusion_stated {X : Type} [Gr
       (Nat.card_congr χ.toEquiv).trans (card_psl_three_four K₃ (by rw [hK₃]; norm_num))
     have hdvd' := hdvd
     rw [hX3, show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num] at hdvd'
-    have hle := two_pow_dvd_of_dvd_mul_odd (by decide) hdvd'
+    have hle := StandardType.ggAKFG_le_of_two_pow_dvd (by decide) hdvd'
     have hm : 2 * r + ε = 3 ∨ 2 * r + ε = 4 := by
       rcases Nat.lt_or_ge (2 * r + ε) 5 with h' | h'
       · omega

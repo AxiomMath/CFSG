@@ -4,6 +4,11 @@ public import CFSG.Quasithin.MS93.S43FC1
 public import CFSG.Quasithin.MS93.S4AFMain
 import CFSG.Quasithin.MS93.S34FCore
 import CFSG.Quasithin.MS93.S34GB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -26,15 +31,15 @@ theorem inf_centralizer_Uq_eq_of_isSL3U :
     M ⊓ Subgroup.centralizer (Uq M T L : Set G) = pCoreOf 2 M := by
   obtain ⟨-, -, n, F, _, _, a, hn, has, hnat⟩ := hU
   have hF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  refine le_antisymm ?_ (le_inf (pCoreOf_le' M) (S34F.pCoreOf_le_centralizer_Uq h))
+  refine le_antisymm ?_ (le_inf (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) (S38H.pCoreOf_le_centralizer_Uq h))
   have hKn : M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (Uq M T L : Set G) :
       Subgroup G) : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer
-      (le_normalizer_centralizer (le_normalizer_Uq h.le_normalizer))
+    le_normalizer_inf' Subgroup.le_normalizer
+      (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Uq h.le_normalizer))
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hKn ?_
   have hker := QjAux.ker_le_pCore_of_surjective_sl3 h.quasisimple hF (toSL3_surjective has)
   rintro ⟨k, hkM, hkC⟩
-  obtain ⟨e, he⟩ := QjAux.exists_pow_mem_of_mem_sup (h.le.trans h.le_normalizer) h.isPGroup
+  obtain ⟨e, he⟩ := pow_two_mem_of_sup (h.le.trans h.le_normalizer) h.isPGroup
     (h.eq_sup ▸ hkM)
   have hkeC : k ^ 2 ^ e ∈ Subgroup.centralizer (Uq M T L : Set G) := Subgroup.pow_mem _ hkC _
   have hψ1 : toSL3 a ⟨k ^ 2 ^ e, he⟩ = 1 := by
@@ -75,7 +80,7 @@ theorem sq_eq_one_of_mem_zv_gen {ρ : Vtx (puAmalgam h.le)} {z : (puAmalgam h.le
   · rw [zv_of_isMVtx _ hρ] at hz
     exact (isElemAbelian_zm _ h.hyp20 h.critDist_pos hρ).2 z hz
   · rw [zv_of_not_isMVtx _ hρ] at hz
-    exact sq_eq_one_of_mem_omegaOneCenterOf hz
+    exact RankThree.PartTwo.Sec15.SimsBaumann.sbomz_sq_eq_one hz
 
 theorem sq_mem_zm_of_mem_vv_gen {δ : Vtx (puAmalgam h.le)}
     (hVc : ⁅Vv (puAmalgam h.le) δ, Vv (puAmalgam h.le) δ⁆ ≤ ZM (puAmalgam h.le) δ)
@@ -135,7 +140,7 @@ theorem not_commutator_ltil_le_flat (hb : 2 < critDist (puAmalgam h.le))
   have hRn : stab (puAmalgam h.le) δ ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) δ, Qv (puAmalgam h.le) δ⁆ ⊔ ZM (puAmalgam h.le) δ :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn (stab_le_normalizer_qv _ δ))
+    (le_inf (CFSG.le_normalizer_commutator_of hVn (stab_le_normalizer_qv _ δ))
       (stab_le_normalizer_zm _ δ)).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hRV : ⁅Vv (puAmalgam h.le) δ, Qv (puAmalgam h.le) δ⁆ ⊔ ZM (puAmalgam h.le) δ ≤
       Vv (puAmalgam h.le) δ :=
@@ -211,7 +216,7 @@ theorem sqtkGroup_SL3_of_flat (hSQ : SQTKQuot) {F : Type} [Field F] [Fintype F]
     {φ : ↥(L ⊔ pCoreOf 2 M) →* ↥(StatedSL 3 F)} (hφs : Function.Surjective φ) :
     SQTKGroup (SL3 F) :=
   hSQ ↥(L ⊔ pCoreOf 2 M) (SL3 F)
-    (InternalSec.sqtkGroup_mono h.sqtk (sup_le h.L_le (pCoreOf_le' M))) (toSL3 φ)
+    (InternalSec.sqtkGroup_mono h.sqtk (sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M))) (toSL3 φ)
     (toSL3_surjective hφs) S46.isQuasisimple_SL3
 
 end Nontrivial
@@ -240,7 +245,7 @@ theorem isC1Flat_of_crit (h14 : MS14AS) (hSQ : SQTKQuot) (h : PUHyp M T L) (hU :
   have hZV := zm_le_vv h hδ
   have hQf : Qv (puAmalgam h.le) δ ≤ S34F.flat h δ := qv_le_flat h hδ
   have hfs := flat_le_stab h δ
-  have : Finite ↥(stab (puAmalgam h.le) δ) := finite_stab h hδ
+  have : Finite ↥(stab (puAmalgam h.le) δ) := S310.finite_stab_of_isMVtx h hδ
   have : Finite ↥(S34F.flat h δ) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hfs)
   have : Finite ↥(Vv (puAmalgam h.le) δ) := Finite.of_injective _
@@ -328,7 +333,7 @@ theorem isC1Flat_of_crit (h14 : MS14AS) (hSQ : SQTKQuot) (h : PUHyp M T L) (hU :
   have hi := fix_commV_ker h14 hSQ hsq hFn hX2 (toSL3 ψ₀) hψs hQ hQ2 ρ hLh hA2 hAc hqA hcomm hN
   obtain ⟨C, hKC, hCfix, hPC, hPiC, F', iF', fF', hFF', τ, β', hτs, hβ's, hβ'k, hβ'e⟩ :=
     natSplit_quot h14 hSQ hsq hFn hX2 (toSL3 ψ₀) hψs hQ ρ hA2 hAc hqA hcomm
-      (fun h' => hN ((G6.commV_mono (Subgroup.map_le_range ρ Lh)).trans h'))
+      (fun h' => hN ((H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ Lh)).trans h'))
   have hKq := pre_commV hρ hπk hZV hπs hQf
   have hKP : pre π (commV ρ.range) =
       ⁅Vv (puAmalgam h.le) δ, S34F.flat h δ⁆ ⊔ ZM (puAmalgam h.le) δ := by
@@ -353,7 +358,7 @@ theorem isC1Flat_of_crit (h14 : MS14AS) (hSQ : SQTKQuot) (h : PUHyp M T L) (hU :
   · exact (specialLinearGroupEquivStatedSL 3 F').surjective.comp hτs
   · rw [← hKP, ← hKq]
     exact isSumOfNaturalModulesVia_pre hρ hπs (fun k x hx => commV_inv ρ k hx)
-      (G6.commV_mono (Subgroup.map_le_range ρ Q)) τ β' hβ's hβ'k hβ'e
+      (H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ Q)) τ β' hβ's hβ'k hβ'e
 
 end Main
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.J3CoverMain
 public import Certificates.Certificate291370
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.PrimaryCells
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -21,7 +22,7 @@ theorem card_hopfMultiplier_of_mulEquiv_J
     Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier Y) = 3 := by
   have h : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier Y) =
       Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (CFSG.Sporadic.J3.J j3Data)) :=
-    card_hopfMultiplier_eq_of_mulEquiv e
+    OddStandard.ONanRec.B2.card_hopfMultiplier_congr e
   have h' := card_hopfMultiplier_J_of_certificate
   exact h.trans h'
 

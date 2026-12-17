@@ -420,29 +420,29 @@ theorem ggQ2_fullCoords_A8 {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     hPx hPS
 
 private lemma dDet_unit (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) :
-    IsUnit ((CartanMatrix.D r).map (Int.castRingHom (ZMod 3))).det := by
+    IsUnit (((CartanMatrix.D r).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3))).det := by
   interval_cases r
   · exact Matrix.isUnit_det_of_right_inverse
-      (A := (CartanMatrix.D 4).map (Int.castRingHom (ZMod 3)))
+      (A := ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)))
       (by decide +kernel :
-        (CartanMatrix.D 4).map (Int.castRingHom (ZMod 3)) *
+        ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)) *
           !![1, 1, 2, 2;
              1, 2, 1, 1;
              2, 1, 1, 2;
              2, 1, 2, 1] = 1)
   · exact Matrix.isUnit_det_of_right_inverse
-      (A := (CartanMatrix.D 5).map (Int.castRingHom (ZMod 3)))
+      (A := ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)))
       (by decide +kernel :
-        (CartanMatrix.D 5).map (Int.castRingHom (ZMod 3)) *
+        ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)) *
           !![1, 1, 1, 2, 2;
              1, 2, 2, 1, 1;
              1, 2, 0, 0, 0;
              2, 1, 0, 2, 0;
              2, 1, 0, 0, 2] = 1)
   · exact Matrix.isUnit_det_of_right_inverse
-      (A := (CartanMatrix.D 6).map (Int.castRingHom (ZMod 3)))
+      (A := ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)))
       (by decide +kernel :
-        (CartanMatrix.D 6).map (Int.castRingHom (ZMod 3)) *
+        ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)) *
           !![1, 1, 1, 1, 2, 2;
              1, 2, 2, 2, 1, 1;
              1, 2, 0, 0, 0, 0;
@@ -450,9 +450,9 @@ private lemma dDet_unit (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) :
              2, 1, 0, 2, 0, 1;
              2, 1, 0, 2, 1, 0] = 1)
   · exact Matrix.isUnit_det_of_right_inverse
-      (A := (CartanMatrix.D 7).map (Int.castRingHom (ZMod 3)))
+      (A := ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)))
       (by decide +kernel :
-        (CartanMatrix.D 7).map (Int.castRingHom (ZMod 3)) *
+        ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)) *
           !![1, 1, 1, 1, 1, 2, 2;
              1, 2, 2, 2, 2, 1, 1;
              1, 2, 0, 0, 0, 0, 0;
@@ -461,9 +461,9 @@ private lemma dDet_unit (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) :
              2, 1, 0, 2, 1, 1, 2;
              2, 1, 0, 2, 1, 2, 1] = 1)
   · exact Matrix.isUnit_det_of_right_inverse
-      (A := (CartanMatrix.D 8).map (Int.castRingHom (ZMod 3)))
+      (A := ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)))
       (by decide +kernel :
-        (CartanMatrix.D 8).map (Int.castRingHom (ZMod 3)) *
+        ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)) *
           !![1, 1, 1, 1, 1, 1, 2, 2;
              1, 2, 2, 2, 2, 2, 1, 1;
              1, 2, 0, 0, 0, 0, 0, 0;
@@ -725,12 +725,14 @@ theorem ggQ2_fullCoords_C (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) {G : Type} [
 
 theorem ggQ2_fullCoords_D (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) {G : Type} [Group G]
     {Bs L : Subgroup G} {x : G} (M : GGQ2LDatum 3 Bs L x) (hx : M.xV ∉ M.coSpan)
-    (e : Fin r ≃ M.Λ) (hC : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D r i j) :
+    (e : Fin r ≃ M.Λ)
+        (hC : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D r).submatrix Fin.rev Fin.rev i j) :
     ∃ κ : M.V ≃ₗ[ZMod 3] TestLin.Vn (r + 1), κ M.xV = frameFullX r ∧
       ∀ k v, κ (ggLin (p := 3) M.model (M.simple (e k)) (κ.symm v)) = dFullS r k v := by
   have hρ : Function.Surjective M.rootMap :=
     ggQ2LDatum_rootMap_surjective M
-      (isUnit_cartan_det_of_reindex M e (CartanMatrix.D r) hC (dDet_unit r hr4 hr8))
+      (isUnit_cartan_det_of_reindex M e ((CartanMatrix.D r).submatrix Fin.rev Fin.rev) hC
+          (dDet_unit r hr4 hr8))
   interval_cases r
   ·
     have hQP : ∀ y : Option (Fin 4) → ZMod 3, dRootQ 4 (dRec 4 (by omega) y) = y := by
@@ -745,14 +747,15 @@ theorem ggQ2_fullCoords_D (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) {G : Type} [
       fin_cases a <;> decide +kernel
     have hQx : dRootQ 4 (frameFullX 4) = Pi.single none 1 := by decide +kernel
     have hQS : ∀ k : Fin 4, (dRootQ 4).comp (dFullS 4 k).toLinearMap =
-        (rootCoordReflLin (CartanMatrix.D 4) k).comp (dRootQ 4) := by
+        (rootCoordReflLin ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) k).comp (dRootQ 4) := by
       intro k
       apply linearMap_eq_of_basis
       intro a
       fin_cases k <;> fin_cases a <;> decide +kernel
     obtain ⟨P, hPx, hPS⟩ := coordsData (dRootQ 4) (dRec 4 (by omega)) (frameFullX 4)
-      (dFullS 4) (CartanMatrix.D 4) hQP hPQ hQx hQS
-    exact ggQ2LDatum_coords_of_root M hρ hx e (CartanMatrix.D 4) hC P (frameFullX 4)
+      (dFullS 4) ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) hQP hPQ hQx hQS
+    exact ggQ2LDatum_coords_of_root M hρ hx e ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) hC P
+        (frameFullX 4)
       (dFullS 4) hPx hPS
   ·
     have hQP : ∀ y : Option (Fin 5) → ZMod 3, dRootQ 5 (dRec 5 (by omega) y) = y := by
@@ -767,14 +770,15 @@ theorem ggQ2_fullCoords_D (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) {G : Type} [
       fin_cases a <;> decide +kernel
     have hQx : dRootQ 5 (frameFullX 5) = Pi.single none 1 := by decide +kernel
     have hQS : ∀ k : Fin 5, (dRootQ 5).comp (dFullS 5 k).toLinearMap =
-        (rootCoordReflLin (CartanMatrix.D 5) k).comp (dRootQ 5) := by
+        (rootCoordReflLin ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) k).comp (dRootQ 5) := by
       intro k
       apply linearMap_eq_of_basis
       intro a
       fin_cases k <;> fin_cases a <;> decide +kernel
     obtain ⟨P, hPx, hPS⟩ := coordsData (dRootQ 5) (dRec 5 (by omega)) (frameFullX 5)
-      (dFullS 5) (CartanMatrix.D 5) hQP hPQ hQx hQS
-    exact ggQ2LDatum_coords_of_root M hρ hx e (CartanMatrix.D 5) hC P (frameFullX 5)
+      (dFullS 5) ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) hQP hPQ hQx hQS
+    exact ggQ2LDatum_coords_of_root M hρ hx e ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) hC P
+        (frameFullX 5)
       (dFullS 5) hPx hPS
   ·
     have hQP : ∀ y : Option (Fin 6) → ZMod 3, dRootQ 6 (dRec 6 (by omega) y) = y := by
@@ -789,14 +793,15 @@ theorem ggQ2_fullCoords_D (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) {G : Type} [
       fin_cases a <;> decide +kernel
     have hQx : dRootQ 6 (frameFullX 6) = Pi.single none 1 := by decide +kernel
     have hQS : ∀ k : Fin 6, (dRootQ 6).comp (dFullS 6 k).toLinearMap =
-        (rootCoordReflLin (CartanMatrix.D 6) k).comp (dRootQ 6) := by
+        (rootCoordReflLin ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) k).comp (dRootQ 6) := by
       intro k
       apply linearMap_eq_of_basis
       intro a
       fin_cases k <;> fin_cases a <;> decide +kernel
     obtain ⟨P, hPx, hPS⟩ := coordsData (dRootQ 6) (dRec 6 (by omega)) (frameFullX 6)
-      (dFullS 6) (CartanMatrix.D 6) hQP hPQ hQx hQS
-    exact ggQ2LDatum_coords_of_root M hρ hx e (CartanMatrix.D 6) hC P (frameFullX 6)
+      (dFullS 6) ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) hQP hPQ hQx hQS
+    exact ggQ2LDatum_coords_of_root M hρ hx e ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) hC P
+        (frameFullX 6)
       (dFullS 6) hPx hPS
   ·
     have hQP : ∀ y : Option (Fin 7) → ZMod 3, dRootQ 7 (dRec 7 (by omega) y) = y := by
@@ -811,14 +816,15 @@ theorem ggQ2_fullCoords_D (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) {G : Type} [
       fin_cases a <;> decide +kernel
     have hQx : dRootQ 7 (frameFullX 7) = Pi.single none 1 := by decide +kernel
     have hQS : ∀ k : Fin 7, (dRootQ 7).comp (dFullS 7 k).toLinearMap =
-        (rootCoordReflLin (CartanMatrix.D 7) k).comp (dRootQ 7) := by
+        (rootCoordReflLin ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) k).comp (dRootQ 7) := by
       intro k
       apply linearMap_eq_of_basis
       intro a
       fin_cases k <;> fin_cases a <;> decide +kernel
     obtain ⟨P, hPx, hPS⟩ := coordsData (dRootQ 7) (dRec 7 (by omega)) (frameFullX 7)
-      (dFullS 7) (CartanMatrix.D 7) hQP hPQ hQx hQS
-    exact ggQ2LDatum_coords_of_root M hρ hx e (CartanMatrix.D 7) hC P (frameFullX 7)
+      (dFullS 7) ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) hQP hPQ hQx hQS
+    exact ggQ2LDatum_coords_of_root M hρ hx e ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) hC P
+        (frameFullX 7)
       (dFullS 7) hPx hPS
   ·
     have hQP : ∀ y : Option (Fin 8) → ZMod 3, dRootQ 8 (dRec 8 (by omega) y) = y := by
@@ -833,14 +839,15 @@ theorem ggQ2_fullCoords_D (r : ℕ) (hr4 : 4 ≤ r) (hr8 : r ≤ 8) {G : Type} [
       fin_cases a <;> decide +kernel
     have hQx : dRootQ 8 (frameFullX 8) = Pi.single none 1 := by decide +kernel
     have hQS : ∀ k : Fin 8, (dRootQ 8).comp (dFullS 8 k).toLinearMap =
-        (rootCoordReflLin (CartanMatrix.D 8) k).comp (dRootQ 8) := by
+        (rootCoordReflLin ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) k).comp (dRootQ 8) := by
       intro k
       apply linearMap_eq_of_basis
       intro a
       fin_cases k <;> fin_cases a <;> decide +kernel
     obtain ⟨P, hPx, hPS⟩ := coordsData (dRootQ 8) (dRec 8 (by omega)) (frameFullX 8)
-      (dFullS 8) (CartanMatrix.D 8) hQP hPQ hQx hQS
-    exact ggQ2LDatum_coords_of_root M hρ hx e (CartanMatrix.D 8) hC P (frameFullX 8)
+      (dFullS 8) ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) hQP hPQ hQx hQS
+    exact ggQ2LDatum_coords_of_root M hρ hx e ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) hC P
+        (frameFullX 8)
       (dFullS 8) hPx hPS
 
 end CFSG.StandardType

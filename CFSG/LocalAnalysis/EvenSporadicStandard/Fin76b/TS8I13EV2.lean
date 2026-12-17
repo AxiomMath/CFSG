@@ -85,7 +85,7 @@ theorem not_conj_z_of_even {Rs : Subgroup G} (hR : c.IsRs Rs)
   obtain ⟨q, hq, hρq⟩ := c.exists_rho_Qs e₃ e₄
   have hqbN : q * b₁ ∈ c.N1 := mul_mem (c.Qs_le_N1 hq) (c.B_le_N1 hb₁)
   have hqbS : q * b₁ ∈ c.QB1 b₁ b₂ :=
-    mul_mem (c.Qs_le_QB1 hq) (c.B1_le_QB1 (mem_sup_left (mem_zpowers b₁)))
+    mul_mem (c.Qs_le_QB1 hq) (c.B1_le_QB1 (Subgroup.mem_sup_left (mem_zpowers b₁)))
   have hρb₁ : c.rho ⟨b₁, c.B_le_N1 hb₁⟩ = (c.kappa ⟨b₁, hb₁⟩, c.kappa ⟨b₁, hb₁⟩) :=
     c.rho_B ⟨b₁, hb₁⟩
   have hval : c.rho ⟨q * b₁, hqbN⟩ = c.rho ⟨y, hyN⟩ := by

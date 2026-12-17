@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Second
 import CFSG.GroupTheory.OddOverlap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.CanLoc
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35HLambda
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -108,7 +110,7 @@ theorem false_of_diag_swap (h4 : FourAConcl K L N₀)
     rw [hdinv]
     exact hcomm (g : H) g.2 _ ((D.map (MulAut.conj t).toMonoidHom).inv_mem (hmem d))
   have hE : Group.IsPerfect ↥φ.range := Group.IsPerfect.range φ
-  obtain ⟨e₁⟩ := cqEquiv_of_central_cover φ.rangeRestrict φ.rangeRestrict_surjective hker
+  obtain ⟨e₁⟩ := cqEquiv_of_cover φ.rangeRestrict φ.rangeRestrict_surjective hker
   obtain ⟨e₂⟩ := hiso
   exact h4.1 (isSection_of_perfect hEΛ ⟨e₁.symm.trans e₂⟩)
 
@@ -119,7 +121,7 @@ theorem false_of_diag_stable (h4 : FourAConcl K L N₀)
     (hiso : Nonempty ((↥D ⧸ center ↥D) ≃* (↥K ⧸ center ↥K)))
     (hDt : D.map (MulAut.conj t).toMonoidHom = D) : False := by
   have htD : t ∈ normalizer (D : Set H) :=
-    CFSG.EvenSporadicStandard.Solomon78.mem_normalizer_iff_map_conj_eq.2 hDt
+    sz32b_mem_normalizer_iff_map.2 hDt
   set α : MulAut ↥D := Subgroup.normalizerMonoidHom D ⟨t, htD⟩ with hα
   have hαapp : ∀ d : ↥D, ((α d : ↥D) : H) = t * d * t⁻¹ := fun d =>
     Subgroup.normalizerMonoidHom_apply_apply_coe D ⟨t, htD⟩ d
@@ -214,13 +216,6 @@ theorem false_of_diag_stable (h4 : FourAConcl K L N₀)
         exact (hne a a' hab').elim
       · rw [hg, mul_left_inj] at hab'
         exact Prod.ext (hf hab') rfl
-
-omit [Finite H] in
-theorem centralizer_le_normalizer_of_order_two {L : Subgroup H} (hL : StdBare L) {t : H}
-    (ht : t ∈ centralizer (L : Set H)) (ht2 : orderOf t = 2) :
-    centralizer ({t} : Set H) ≤ normalizer (L : Set H) := fun _ hy =>
-  CFSG.StandardSubgroupAPI.mem_of_odd_inf_map_conj_of_commute hL.2 ht ht2
-    (mem_centralizer_singleton_iff.1 hy)
 
 theorem false_of_diag (h4 : FourAConcl K L N₀)
     (hCt : centralizer ({t} : Set H) ≤ normalizer (L : Set H)) (ht2 : t * t = 1)

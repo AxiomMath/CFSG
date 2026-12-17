@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.CoreE
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.After
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,21 +19,6 @@ open Subgroup CFSG.GH74.GLS.Stage1.Thm6 CFSG.GH74.GLS.Stage1.Thm6.Sec12
 section Aux
 
 variable {G : Type*} [Group G] [Finite G] {x z : G} {S T P Q Rd F : Subgroup G}
-
-theorem mem_normalizer_of_forward {H : Subgroup G} {g : G} (h : ∀ e ∈ H, g * e * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro e
-  refine ⟨fun he => h e he, fun he => ?_⟩
-  let φ : H → H := fun e' => ⟨g * e' * g⁻¹, h e' e'.2⟩
-  have hinj : Function.Injective φ := by
-    intro e1 e2 h12
-    apply Subtype.ext
-    exact conj_inj g (congrArg Subtype.val h12)
-  obtain ⟨e', he'⟩ := Finite.injective_iff_surjective.1 hinj ⟨g * e * g⁻¹, he⟩
-  have h3 : g * (e' : G) * g⁻¹ = g * e * g⁻¹ := congrArg Subtype.val he'
-  rw [← conj_inj g h3]
-  exact e'.2
 
 theorem exists_central_invol (h : HBase G x S T P Q Rd F) :
     ∃ y ∈ S, y ≠ 1 ∧ y * y = 1 ∧ ∀ s ∈ S, y * s = s * y := by
@@ -69,10 +61,10 @@ theorem card_E (h : HBase G x S T P Q Rd F) {V : Subgroup G} (hVP : V ≤ P) (hV
   have hd : V ⊓ Subgroup.zpowers x = ⊥ := by
     rw [eq_bot_iff]
     rintro c ⟨hcV, hcx⟩
-    rcases zpowers_sq_cases h.x_sq hcx with rfl | rfl
+    rcases mem_zpowers_involution h.x_sq hcx with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hcV hxV
-  rw [card_sup_of_commute hc hd, hV.2, card_zpowers_of_sq h.x_sq h.x_ne_one]
+  rw [card_sup_of_comm hc hd, hV.2, card_zpowers_of_sq h.x_sq h.x_ne_one]
 
 theorem omegaZ_le_E (h : HBase G x S T P Q Rd F) (h127 : After127 G x z S T P Q Rd F)
     {V : Subgroup G} (hVP : V ≤ P) (hV : IsFour V) (hzV : z ∈ V) :
@@ -103,7 +95,7 @@ theorem exists_ctx (h : HBase G x S T P Q Rd F) (h127 : After127 G x z S T P Q R
   have hxcomm : ∀ w ∈ V, x * w = w * x := fun w hw => h.x_central w (h.P_le_T (hVP hw))
   have hfx' : f * x * f⁻¹ = x := by rw [hfx]; group
   have hfN : f ∈ Subgroup.normalizer ((V ⊔ Subgroup.zpowers x : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_forward
+    apply mem_normalizer_of_forall
     intro e he
     have hle : V ⊔ Subgroup.zpowers x ≤ Hconj f (V ⊔ Subgroup.zpowers x) :=
       sup_le (fun w hw => mem_Hconj.2 (Subgroup.mem_sup_left (hfV w hw)))
@@ -146,30 +138,6 @@ section Count
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem ncard_conj_mul_card_inf_centralizer (N : Subgroup G) (g : G) :
-    {y | ∃ n ∈ N, n * g * n⁻¹ = y}.ncard *
-      Nat.card (N ⊓ Subgroup.centralizer {g} : Subgroup G) = Nat.card N := by
-  let _ : MulAction N G :=
-    MulAction.compHom G ((ConjAct.toConjAct : G ≃* ConjAct G).toMonoidHom.comp N.subtype)
-  have hsmul : ∀ (x : N) (y : G), x • y = (x : G) * y * (x : G)⁻¹ := fun x y =>
-    ConjAct.toConjAct_smul (x : G) y
-  have horb : MulAction.orbit N g = {y | ∃ x ∈ N, x * g * x⁻¹ = y} := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x, x.2, (hsmul x g).symm⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, hsmul _ g⟩
-  have hstab : MulAction.stabilizer N g = (Subgroup.centralizer {g}).subgroupOf N := by
-    ext x
-    rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, commute_iff_eq]
-  have h := (MulAction.stabilizer N g).index_mul_card
-  rw [MulAction.index_stabilizer, horb, hstab, ← Subgroup.inf_subgroupOf_left,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h
-  exact h
-
 end Count
 
 section Sylow
@@ -189,7 +157,7 @@ theorem two_lt_relIndex_of_sylow (h : HBase G x S T P Q Rd F) {V : Subgroup G} {
     ext y'
     constructor
     · rintro ⟨n, hn, rfl⟩
-      have hnE : n * x * n⁻¹ ∈ V ⊔ Subgroup.zpowers x := Ctx.conjE hn Ctx.x_mem_E
+      have hnE : n * x * n⁻¹ ∈ V ⊔ Subgroup.zpowers x := Ctx.conjE hn x_mem_E
       have hnc : ConjTo x (n * x * n⁻¹) := ⟨n, rfl⟩
       rcases c.E_cases hnE with hV' | ⟨w, hw, hw'⟩
       · exact absurd hnc ((c.V_iff hnE).1 hV')
@@ -253,7 +221,7 @@ theorem sylow_of_normal (h : HBase G x S T P Q Rd F) {V : Subgroup G} {a : G} (h
       (Subgroup.normalizer ((V ⊔ Subgroup.zpowers x : Subgroup G) : Set G)) := by
   have hTN : ∀ t ∈ T, t ∈ Subgroup.normalizer ((V ⊔ Subgroup.zpowers x : Subgroup G) : Set G) := by
     intro t ht
-    apply mem_normalizer_of_forward
+    apply mem_normalizer_of_forall
     intro e he
     exact hnorm.2 t ht e he
   have hSN : S ≤ Subgroup.normalizer ((V ⊔ Subgroup.zpowers x : Subgroup G) : Set G) := by

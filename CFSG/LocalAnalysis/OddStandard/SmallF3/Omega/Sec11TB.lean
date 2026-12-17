@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S105S
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11Idx
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,7 +18,7 @@ theorem sec11_class_T [Finite G] (h37 : Asc82Lemma37) (h103 : Asc82Lemma103) {t 
   have hzt : z * t = t * z :=
     Subgroup.mem_centralizer_singleton_iff.mp (hctx.sylow.1 hctx.mem_S)
   have hz2 : orderOf z = 2 := hctx.toSec10Z.pocket.1
-  have hnorm : T ≤ normalizer (S : Set G) := sec11_le_normalizer_of_relIndex_two hST hidx
+  have hnorm : T ≤ normalizer (S : Set G) := k32_le_normalizer_of_index_two hST hidx
   have h103' : omega1 (centerIn S) = zpowers z ⊔ zpowers t := h103 G t L S z hctx.toSec10Z
   have ht_omega : t ∈ omega1 (centerIn S) := by
     rw [h103']
@@ -51,7 +51,7 @@ theorem sec11_class_T [Finite G] (h37 : Asc82Lemma37) (h103 : Asc82Lemma103) {t 
       have h1 : S.relIndex T = 1 := Subgroup.relIndex_eq_one.mpr hle
       rw [hidx] at h1
       exact absurd h1 (by norm_num)
-    obtain ⟨τ, hτT, hτS⟩ := IsConcreteLE.not_le_iff_exists.mp hnotTS
+    obtain ⟨τ, hτT, hτS⟩ := not_le_iff_exists_mem_notMem.mp hnotTS
     have hτC : τ ∉ centralizer ({t} : Set G) := by
       intro hτc
       let Q : Subgroup G := T ⊓ centralizer ({t} : Set G)

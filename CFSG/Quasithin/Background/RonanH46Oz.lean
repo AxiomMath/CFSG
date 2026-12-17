@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanH44Orth
 public import CFSG.Quasithin.Background.RonanH46Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -157,12 +158,6 @@ theorem inducesOn_map_equiv {V : Type*} [CommGroup V] {A A' : Type*} [CommGroup 
     show e (β u') = e (γ (e.symm (e (β u))))
     rw [e.symm_apply_apply, hgβ u u' huu']
 
-theorem exists_ringEquiv_zmod2 {F : Type} [Field F] (hF : Nat.card F = 2) :
-    Nonempty (F ≃+* ZMod 2) := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
-  have : Fintype F := Fintype.ofFinite F
-  exact ⟨(ZMod.ringEquivOfPrime F Nat.prime_two (by rw [← Nat.card_eq_fintype_card, hF])).symm⟩
-
 theorem inducesOn_of_nineOrth {n : ℕ} {F : Type} [Field F] {scalar : F →+* K} {a : F}
     {S : Subgroup (HMod n K)} {G : Subgroup (MulAut (HMod n K))} (hn : 1 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) (hS : S = blkW n K) (hG : G = LW hK)
@@ -201,7 +196,7 @@ theorem part2a (hK : Nat.card K = (2 ^ 1) ^ 2) :
         (CFSG.Quasithin.H11Proof.orthMinus (ZMod 2) 1)) := by
   obtain ⟨F, hFi, hcard, scalar, a, -, hpoly, hNine⟩ :=
     nineOrth_exists (n := 1) (S := blkW 1 K) (G := LW hK) le_rfl hK rfl rfl
-  obtain ⟨ψ⟩ := exists_ringEquiv_zmod2 (F := F) (by rw [hcard, pow_one])
+  obtain ⟨ψ⟩ := exists_ringEquiv_zmod_two (F := F) (by rw [hcard, pow_one])
   have ha0 : a ≠ 0 := fun h0 => hpoly 0 (by simp [h0])
   have hψ0 : ψ a ≠ 0 := fun h0 => ha0 (ψ.injective (by rw [h0, map_zero]))
   have ha : ψ a = 1 := by

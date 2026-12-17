@@ -7,7 +7,6 @@ public import CFSG.GH74.GLS.Stage4.T2P56Star
 public import CFSG.GH74.GLS.Stage4.T2TSingRed
 public import CFSG.GH74.GLS.Stage4.RestX2Q1
 public import CFSG.Certificates.WordSubgroupRel
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.GLS.Bg.TwoGroups.A44Dict
 public import CFSG.GH74.GLS.Bg.TwoGroups.L23Class
@@ -29,7 +28,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Universal.SpinOmega.Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFiveStructure
@@ -42,7 +40,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveInv
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -58,25 +55,13 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -92,6 +77,15 @@ public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -111,11 +105,6 @@ theorem perfect_of_sl2 {Y : Type} [Group Y] {K : Subgroup Y} {F : Type} [Field F
   have hp := CFSG.LinearGroups.special_linear_dimension_two_perfect (K := F) ⟨s, hs⟩
   have : Group.IsPerfect ↥K := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   exact Subgroup.isPerfect_iff.1 this
-
-theorem hasSL2Model_subgroupOf {G : Type} [Group G] {X K : Subgroup G} (hKX : K ≤ X) {P : ℕ → Prop}
-    (h : HasSL2Model ↥K P) : HasSL2Model ↥(K.subgroupOf X) P := by
-  obtain ⟨F, iF, iFin, hF, ⟨e⟩⟩ := h
-  exact ⟨F, iF, iFin, hF, ⟨(Subgroup.subgroupOfEquivOfLe hKX).trans e⟩⟩
 
 end Aux
 
@@ -240,7 +229,7 @@ theorem exists_J_core (hL : SDWreathedLayer) (hL3 : LU.Local.L3Cover)
   have hSL₂ : HasSL2Model ↥N.K₂ (fun q => q = p ^ n) :=
     ⟨F₂, inferInstance, hSet.finite₂, hSet.card₂.trans hn,
       ⟨e₂.trans (specialLinearGroupEquivStatedSL 2 F₂)⟩⟩
-  have hK' := hasSL2Model_subgroupOf hK₂X hSL₂
+  have hK' := hasSL2Model_subgroupOf' hK₂X hSL₂
   have hCK' : ∀ c : ↥X, c * z' = z' * c → ∀ k ∈ N.K₂.subgroupOf X, c * k * c⁻¹ ∈ N.K₂.subgroupOf X :=
     fun c hc k hk => (t2Ctx_all_normK hSet hRem hLoc rfl rfl rfl rfl rfl (congrArg Subtype.val hc)).2
       (k : G) hk

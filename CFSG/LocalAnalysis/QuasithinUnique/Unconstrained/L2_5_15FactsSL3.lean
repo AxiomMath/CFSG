@@ -18,8 +18,6 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public meta import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 public meta import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
-public import CFSG.ClassicalGroups
-public meta import CFSG.ClassicalGroups
 public import CFSG.LieType.BorelTits.CompleteFlag
 public meta import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
@@ -42,6 +40,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Certificates.Kernel.LocalQTR9K4145Sound
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public meta import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public meta import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Model
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -50,12 +56,9 @@ namespace CFSG.QuasithinUnique.Unc25K1
 open CFSG.Open CFSG.Quasithin
 open scoped MatrixGroups
 
-theorem card_S3_fintype : Fintype.card S3 = 5616 :=
-  Certificates.certificate4145.2.2.1
-
 theorem card_S3 : Nat.card S3 = 5616 := by
   rw [Nat.card_eq_fintype_card]
-  exact card_S3_fintype
+  exact KC.LQT.R.card_S3k
 
 theorem raw_combined : ∀ r ∈ rawList,
     (((rmul r (rr u0S) = rmul (rr u0S) r ∧ rmul r (rmul r r) = rone) ↔ r ∈ TlS.map rr) ∧
@@ -99,14 +102,14 @@ theorem hconjS : ∀ u : S3, u ≠ 1 → u ^ 2 = 1 → ∃ g : S3, g * u0S * g�
   intro u hu1 hu2
   have hu1' : rr u ≠ rone := fun h => hu1 ((rr_eq_one_iff u).2 h)
   have hu2' : rmul (rr u) (rr u) = rone := by
-    rw [← rr_mul, ← rr_one]
+    rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_one]
     exact congrArg rr (by rw [← sq]; exact hu2)
   obtain ⟨g', hg', hgg⟩ := raw_conj (rr u) (rr_mem u) hu1' hu2'
   have hdet : rdet g' = 1 := det_of_mem_rawList hg'
   refine ⟨ofR9 g' hdet, ?_⟩
   have : ofR9 g' hdet * u0S = u * ofR9 g' hdet := by
     apply rr_inj
-    rw [rr_mul, rr_mul, rr_ofR9]
+    rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, rr_ofR9]
     exact hgg
   rw [mul_inv_eq_iff_eq_mul]
   exact this
@@ -213,14 +216,12 @@ theorem psl33_equiv {X : Type} [Group X] (h : StatedClassicalModel X .PSL 3 3 1)
   exact ⟨(e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm).trans
     (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv eF.symm (Fin 3))⟩
 
-theorem zmod3_cube_eq_one : ∀ r : ZMod 3, r ^ 3 = 1 → r = 1 := by decide
-
 theorem center_S3_eq_bot : Subgroup.center S3 = ⊥ := by
   ext A
   rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
   constructor
   · rintro ⟨r, hr, hrA⟩
-    have hr1 : r = 1 := zmod3_cube_eq_one r (by simpa [Fintype.card_fin] using hr)
+    have hr1 : r = 1 := cube_one r (by simpa [Fintype.card_fin] using hr)
     subst hr1
     apply Subtype.ext
     rw [← hrA]

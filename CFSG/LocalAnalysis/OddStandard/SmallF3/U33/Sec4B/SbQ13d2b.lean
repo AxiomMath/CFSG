@@ -21,12 +21,6 @@ private theorem q13d_gam_zpow_inv (h : Q13Om t L S x₁ x₂ lam rho tau om) (k 
     t * (t * om) ^ k * t⁻¹ = ((t * om) ^ k)⁻¹ := by
   rw [← conj_zpow (a := t) (b := t * om) (i := k), q13d_gam_inv h, inv_zpow]
 
-private theorem q13d_gam_comm (h : Q13Om t L S x₁ x₂ lam rho tau om)
-    (hII : closure ({t, om} : Set G) ⊓
-      centralizer ((q13A t tau x₁ x₂ rho : Subgroup G) : Set G) = zpowers (t * om))
-    (a : G) (ha : a ∈ q13A t tau x₁ x₂ rho) : Commute (t * om) a :=
-  q13d_gam_cent_A h hII a ha
-
 private theorem q13d_gam_zpow_cent (h : Q13Om t L S x₁ x₂ lam rho tau om)
     (hII : closure ({t, om} : Set G) ⊓
       centralizer ((q13A t tau x₁ x₂ rho : Subgroup G) : Set G) = zpowers (t * om))

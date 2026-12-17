@@ -49,7 +49,7 @@ theorem s16t_rk_vtil_le_gen (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup 
     have hwt : commSub ⊤ (K m) =
         (wTil V₀ V hV L).map ((actTil V₀ V hV ⟨(m : G), hMs m.2⟩)⁻¹).toMonoidHom :=
       s15_Infra_wTil_conjSubgroup V₀ V L hV (hMs m.2)
-    rw [hwt, s15_Lin_rk_map]
+    rw [hwt, Quasithin.rk_map_aut_eq]
   have hsum : (∑ b : ↥(Set.range K),
         rk ↥(commSub ⊤ (b : Subgroup (MulAut (Vtil V₀ V hV))))) =
       s15 D.M V₀ V hV L * rk ↥(wTil V₀ V hV L) := by
@@ -83,7 +83,7 @@ theorem s16t_false_of_case153_3_gen (D : Data G) (h1217 : R1217 D) {V₀ V L : S
     (s16c13bc_lBar_le_pCoreOf D hV hc Nat.prime_three hLp hc.ne_bot).trans
       (s16t_pCoreOf_le_fstarBar D hV 3)
   have hE9 : Nat.card ↥(fstarBar D.M V₀ V hV) = 9 := by
-    simpa using s16c167_card_isElemAbelianOfRank hE
+    simpa using s1614e3_card_ieor hE
   have hs := s16t_s15_le_two D hc.setting.hyp151 hV hc.ne_bot hE9
     (fun φ hφ x hx => s16t_fstarBar_conj_mem D hV hφ hx) hLE hcard
   have hb := s16t_rk_vtil_le_gen D h1217 hc.setting.hyp151 hV hc.ne_bot
@@ -101,7 +101,7 @@ theorem s16t_one_lt_mBar_of_three (D : Data G) (h1217 : R1217 D) (h153 : R15_3Sm
     exact le_bot_iff.mp
       ((barSub_mono V₀ V hV hc.setting.hyp151.le).trans (le_of_eq hbot))
   have hne : mBar D.M V₀ V hV ≠ 0 :=
-    r1613g_mParam_ne_zero (s15_Infra_vtil_sq_eq_one V₀ V hV) hMne
+    r1613g_mParam_ne_zero (s15_LP_vtil_sq_eq_one V₀ V hV) hMne
   have hm1 : mBar D.M V₀ V hV = 1 := by omega
   rcases sixteen_one D h1217 h153 hc.setting.hyp151 hc.setting.hyp16.small hV hc.ne_bot hm1 with
     h1 | h2 | h3

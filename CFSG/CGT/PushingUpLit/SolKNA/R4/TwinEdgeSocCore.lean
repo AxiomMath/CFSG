@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeLift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -9,18 +11,11 @@ namespace CFSG.CGT.PushingUpLit.SolKNA.R4
 open CFSG CFSG.Open CFSG.ClassicalInvolution.Asc77
 open scoped commutatorElement
 
-theorem soc_a_pow {n : ℕ} (i : ZMod (2 * n)) (m : ℕ) :
-    (QuaternionGroup.a i : QuaternionGroup n) ^ m =
-      QuaternionGroup.a ((m : ZMod (2 * n)) * i) := by
-  induction m with
-  | zero => simp [QuaternionGroup.a_zero]
-  | succ m ih => rw [pow_succ, ih, QuaternionGroup.a_mul_a]; congr 1; push_cast; ring
-
 theorem soc_a_two_mul_mem {n : ℕ} [NeZero n] (k : ZMod (2 * n)) :
     (QuaternionGroup.a (2 * k) : QuaternionGroup n) ∈
       Subgroup.zpowers (QuaternionGroup.a 2 : QuaternionGroup n) := by
   have : (QuaternionGroup.a (2 * k) : QuaternionGroup n) = (QuaternionGroup.a 2) ^ k.val := by
-    rw [soc_a_pow, ZMod.natCast_zmod_val, mul_comm]
+    rw [a_pow_nat, ZMod.natCast_zmod_val, mul_comm]
   rw [this]
   exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
 
@@ -75,10 +70,6 @@ theorem soc_quaternion_sq_eq_one_of_central {n : ℕ} [NeZero n] (hn : 2 ≤ n)
 section Quat
 
 variable {G : Type} [Group G] {R : Subgroup G} {n : ℕ} [NeZero n]
-
-theorem soc_commutator_le_self (P : Subgroup G) : ⁅P, P⁆ ≤ P :=
-  Subgroup.commutator_le.mpr fun _x hx _y hy =>
-    P.mul_mem (P.mul_mem (P.mul_mem hx hy) (P.inv_mem hx)) (P.inv_mem hy)
 
 theorem soc_commutator_eq_zpowers (e : ↥R ≃* QuaternionGroup n) :
     ⁅R, R⁆ = Subgroup.zpowers ((e.symm (QuaternionGroup.a 2) : ↥R) : G) := by
@@ -149,7 +140,7 @@ theorem soc_isSylow2In_commutator {K P N : Subgroup G}
     (hK2 : IsPGroup 2 (↥K ⧸ classicalInvolutionOddCore ↥K)) (hP : IsSylow2In P K)
     (hPN : ⁅P, P⁆ ≤ N) (hNK : N ≤ ⁅K, K⁆) : IsSylow2In ⁅P, P⁆ N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨hPN, hP.2.1.to_le (soc_commutator_le_self P), fun V hVN hV2 hle => ?_⟩
+  refine ⟨hPN, hP.2.1.to_le (sd_commutator_self_le P), fun V hVN hV2 hle => ?_⟩
   set O := classicalInvolutionOddCore ↥K with hO
   let π : ↥K →* ↥K ⧸ O := QuotientGroup.mk' O
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective O
@@ -171,7 +162,7 @@ theorem soc_isSylow2In_commutator {K P N : Subgroup G}
     exact MonoidHom.range_eq_top.mpr hπ
   refine le_antisymm (fun x hx => ?_) hle
   have hxKK : x ∈ ⁅K, K⁆ := hNK (hVN hx)
-  have hxK : x ∈ K := soc_commutator_le_self K hxKK
+  have hxK : x ∈ K := sd_commutator_self_le K hxKK
   have hxc : (⟨x, hxK⟩ : ↥K) ∈ ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ := by
     rw [← hcomK] at hxKK
     obtain ⟨y, hy, hyx⟩ := hxKK

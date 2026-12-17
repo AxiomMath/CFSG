@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.StronglyEmbedded
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 import CFSG.LocalAnalysis.AGL81TheoremCD.FrobeniusRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.LayerNormal
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Helpers
 
 public section
 
@@ -30,11 +31,11 @@ theorem mem_uniqueFourSigma_of_two_le_pRank (hU : uniqueFourUnique G)
   have : Fact p.Prime := ⟨hp.1⟩
   obtain ⟨E, hEN, hEel, hEcard⟩ :=
     CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank (p := p) (k := 2) h2
-  obtain ⟨N', hN', hpN'⟩ := exists_maxLocal_mem_sigma hp
+  obtain ⟨N', hN', hpN'⟩ := UniqueFourCatalog.exists_maxLocal_mem_sigma hp
   obtain ⟨P, hPN', -⟩ := exists_sylow_le_of_sigma hU hN' hpN'
   obtain ⟨g, hg⟩ := exists_le_uniqueFourConj_sylow (IsElemAbelian.isPGroup hEel) P
   have hEN' : E ≤ uniqueFourConj g N' := hg.trans (uniqueFourConj_mono hPN' g)
-  have hE2 : 2 ≤ Open.pRank p E := le_pRank_of_elemAbelian (k := 2) hp.1 le_rfl hEel hEcard
+  have hE2 : 2 ≤ Open.pRank p E := GLTheoremA.S11.y10xE_le_pRank (k := 2) hp.1 le_rfl hEel hEcard
   have hN'g : uniqueFourIsMaxTwoLocal (uniqueFourConj g N') := isMaxTwoLocal_conj hN' g
   have hpN'g : p ∈ uniqueFourSigma (uniqueFourConj g N') := mem_uniqueFourSigma_conj hpN' g
   have hle : N ≤ uniqueFourConj g N' := sec61 hU hN'g hpN'g hEN' hE2 hN.1 hEN
@@ -184,7 +185,7 @@ theorem cStarGen_of_unique4 (hS : Standing4 G) (hU : uniqueFourUnique G) : CStar
   exists_maxLocal := by
     intro p hp
     have hpβ : p ∈ uniqueFourBeta G := (sigmaA_eq_uniqueFourBeta hS) ▸ hp
-    obtain ⟨N, hN, hpN⟩ := exists_maxLocal_mem_sigma hpβ
+    obtain ⟨N, hN, hpN⟩ := UniqueFourCatalog.exists_maxLocal_mem_sigma hpβ
     refine ⟨N, hN, ?_⟩
     rw [sigmaM_eq_uniqueFourSigma hS hU hN]
     exact hpN

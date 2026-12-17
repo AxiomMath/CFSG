@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowPieces
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -64,7 +65,7 @@ section Centralizer
 theorem diag_eq_one_of_row (hK : Nat.card K = 2) {n : ℕ} (x : SpecialLinearGroup (Fin n) K)
     (a : Fin n) (hrow : ∀ b, b ≠ a → (x : Matrix (Fin n) (Fin n) K) a b = 0) :
     (x : Matrix (Fin n) (Fin n) K) a a = 1 := by
-  refine q2_eq_one_of_ne_zero hK fun h0 => ?_
+  refine eq_one_of_card_two hK fun h0 => ?_
   have hdet := x.2
   rw [Matrix.det_eq_zero_of_row_eq_zero a fun b => by
     by_cases hb : b = a

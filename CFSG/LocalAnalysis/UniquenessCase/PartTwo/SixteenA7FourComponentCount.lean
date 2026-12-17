@@ -9,6 +9,8 @@ public import CFSG.Quasithin.Background.F918V5GComp
 public import CFSG.Quasithin.Background.FFC8A
 public import CFSG.Quasithin.EmptyFaithful.R3cBase
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Rank
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -70,7 +72,7 @@ private theorem s16a7f_actual_of_conj
     (H.equivMapOfInjective (MulAut.conj φ).toMonoidHom (MulAut.conj φ).injective).isSimpleGroup_congr.mp
       hsimpleH
   have hcomp' : IsComponentOf H' A := by
-    simpa [H', H, A] using CFSG.Quasithin.F918V5G.isComponentOf_map_conj hcomp hφ
+    simpa [H', H, A] using CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hφ
   have hrankH : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥H) :=
     s16a7f_two_le_pRank_of_a7Four hrow
   have hrankH' : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥H') := by

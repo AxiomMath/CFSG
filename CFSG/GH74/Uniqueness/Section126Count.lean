@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.Section126
 public import CFSG.GH74.Uniqueness.Section126Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -26,7 +30,7 @@ theorem lemma126_isConj_of_commute (S : ZDSetup X Z M) (h : LData c n i) {u : X}
   have hu₀M : g₀⁻¹ * u * g₀ ∈ M :=
     S.prodDisc.centralizer_le_of_mem hz₀Z hg₀ (Subgroup.mem_centralizer_singleton_iff.mpr hu₀c)
   obtain ⟨m, hm, hmu⟩ := S.exists_mem_conj_of_isPGroup huM
-    (sec126_isPGroup_zpowers_of_orderOf_eq_two hu2) hu₀M
+    (isPGroup_zpowers_of_two hu2) hu₀M
   have hz₀H : g₀⁻¹ * z'' * g₀ ∈ zHull Z M := Subgroup.subset_closure ⟨hz₀Z, hg₀⟩
   have hz₁H : m * (g₀⁻¹ * z'' * g₀) * m⁻¹ ∈ zHull Z M := h.sec126_conj_mem_zHull' hm hz₀H
   have hz₁1 : m * (g₀⁻¹ * z'' * g₀) * m⁻¹ ≠ 1 := by
@@ -67,7 +71,7 @@ theorem lemma126_odd (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈ 
   have hz2 : orderOf c.z = 2 := S.invariant.1 c.z c.hz
   obtain ⟨g, hg⟩ := isConj_iff.mp (S.prodDisc.isConj_of_mem S.invariant c.hz hz')
   have hzg : c.z = g⁻¹ * z' * g := by rw [← hg]; group
-  have hũ2 : orderOf (g⁻¹ * u * g) = 2 := sec126_orderOf_conj_eq_two hu2 g
+  have hũ2 : orderOf (g⁻¹ * u * g) = 2 := sec7l77_orderOf_s hu2 g
   have hũZ : g⁻¹ * u * g ∉ Z := by
     intro hmem
     apply S.sec126_not_mem_of_mem_dGrp c.htM huD
@@ -76,7 +80,7 @@ theorem lemma126_odd (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈ 
   obtain ⟨hcard, hsec⟩ := h.dihedral (g⁻¹ * u * g) hũ2 hũZ
   have hordũ : orderOf (g⁻¹ * u * g * c.z) = 2 * d := by
     have : g⁻¹ * u * g * c.z = g⁻¹ * (u * z') * g := by rw [hzg]; group
-    rw [this, sec126_orderOf_conj_inv_eq, hd]
+    rw [this, GF2Type.CenterFour.orderOf_conj_eq', hd]
   have hcardeq : Nat.card ↥(closure ({g⁻¹ * u * g, c.z} : Set X)) = 4 * d := by
     rw [card_closure_pair_involutions hũ2 hz2, hordũ]
     ring
@@ -87,7 +91,7 @@ theorem lemma126_odd (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈ 
     obtain ⟨-, hũM, hũc⟩ := hsec ((g⁻¹ * u * g * c.z) ^ 2)
       (Subgroup.npow_mem_zpowers _ _) (orderOf_pow_half hordũ (by omega)) h8
     obtain ⟨m, hm, hmu⟩ := S.exists_mem_conj_of_isPGroup huM
-      (sec126_isPGroup_zpowers_of_orderOf_eq_two hu2) hũM
+      (isPGroup_zpowers_of_two hu2) hũM
     apply hũc
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
@@ -101,7 +105,7 @@ theorem lemma126_c_core (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u �
     (hu2 : orderOf u = 2) (ha : zHull Z M ≤ centralizer ({u} : Set X))
     (hfirst : ∀ x ∈ deltaSet Z M u, x = u ∨ IsConj (u * c.z) x) {z' : X} (hz' : z' ∈ Z) {w : X}
     (hw2 : orderOf w = 2) (hw : w ∈ zpowers (u * z')) : IsConj (u * c.z) w := by
-  have hu1 : u * u = 1 := sec126_involution_mul_self hu2
+  have hu1 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
   have hz'1 : z' * z' = 1 := S.invariant.mul_self_eq_one hz'
   have huZ := S.sec126_not_mem_of_mem_dGrp c.htM huD
   have hnc : ¬ IsConj u z' := fun hc => huZ (S.invariant.isConj_mem hz' hc)
@@ -136,11 +140,11 @@ theorem lemma126_c (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈ c.
     have hz'Z : z' ∈ Z := S.invariant.isConj_mem c.hz hz'c'.symm
     have hz''Z : g⁻¹ * z' * g ∈ Z := S.invariant.2 z' hz'Z g
     have hmem' : g⁻¹ * w * g ∈ zpowers (u * (g⁻¹ * z' * g)) := by
-      have := sec126_mem_zpowers_conj g hwmem'
+      have := mem_zpowers_conj g hwmem'
       have e : g⁻¹ * (u' * z') * g = u * (g⁻¹ * z' * g) := by rw [← hg]; group
       rwa [e] at this
     have hconj := lemma126_c_core S h huD hu2 ha hfirst hz''Z
-      (sec126_orderOf_conj_eq_two hw2 g) hmem'
+      (sec7l77_orderOf_s hw2 g) hmem'
     exact hwn (hconj.trans (isConj_iff.mpr ⟨g, by group⟩))
   rw [thompsonPairCount, hempty]
   simp
@@ -150,9 +154,9 @@ theorem lemma126_d (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈ c.
     (hb : ∀ u' ∈ deltaSet Z M u, u' ≠ u → centralizer ({u'} : Set X) ≤ M)
     (hns : ¬ Shears Z M u) (hzu : u * c.z = c.z * u) :
     thompsonPairCount u c.z (u * c.z) = 1 := by
-  have hu1 : u * u = 1 := sec126_involution_mul_self hu2
+  have hu1 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
   have hz2 : orderOf c.z = 2 := S.invariant.1 c.z c.hz
-  have hz1 : c.z * c.z = 1 := sec126_involution_mul_self hz2
+  have hz1 : c.z * c.z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
   have hzH : c.z ∈ zHull Z M := Subgroup.subset_closure ⟨c.hz, c.hzM⟩
   have huz1 : (u * c.z) * (u * c.z) = 1 := by
     calc (u * c.z) * (u * c.z) = u * (c.z * u) * c.z := by group

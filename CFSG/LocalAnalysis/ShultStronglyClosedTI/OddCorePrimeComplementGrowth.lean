@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddCorePrimeComplementGrowthCore
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddCorePrimeComplementGrowthSylow
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,7 +49,7 @@ theorem odd_core_normalizer_generation_strict_prime_complement_growth
         hnormR hnormP
     have hAnormal : (A.map J.subtype).Normal :=
       primeComplementGrowth_normal_of_normalizer_generation J (A.map J.subtype) z hgen
-        (primeComplementGrowth_normalizer_le_characteristic_image_normalizer J A) hzA
+        (normalizer_le_normalizer_map_characteristic J A) hzA
     have hAbot : A.map J.subtype = ⊥ :=
       hcorefree (A.map J.subtype) hAnormal (Subgroup.map_subtype_le A)
     have hAone : A = ⊥ := by

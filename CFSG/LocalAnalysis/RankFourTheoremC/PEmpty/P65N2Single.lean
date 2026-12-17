@@ -32,7 +32,7 @@ theorem p65N2_of_sig (hpl : Plane65 p P X x z)
     exact Nat.Coprime.pow_right k ((Nat.coprime_primes hprime hf).mpr hfp.symm)
   have hFD : Fs ≤ coreA p X := by
     have h := hsig Fs hF.1.1 hF3 hF.1.2.2
-    rwa [CFSG.LocalAnalysis.RankThreeTheoremC.rankThreePrimeCore_eq_map_primeComplementCore] at h
+    rwa [RankThreeTheoremC.stepA_primeCore_eq_map] at h
   exact p65N2_of_sylow hpl hf hf2 hfp hF (p65N2_sylow_of_le_core hpl hf hF hFD) hRN hR4 hcyc
 
 end P65N2

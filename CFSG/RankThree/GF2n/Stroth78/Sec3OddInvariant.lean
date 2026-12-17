@@ -7,7 +7,7 @@ import CFSG.RankThree.GF2n.Stroth78.Sec2Six
 import CFSG.RankThree.GF2n.Stroth78.Sec2Seventeen
 import CFSG.RankThree.GF2n.Stroth78.Sec3FixedVector
 import CFSG.RankThree.GF2n.Stroth78.Sec3Single
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 

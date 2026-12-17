@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTOddRigid
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphLinearNeighbour
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelPiece
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -215,7 +216,7 @@ theorem exists_mulEquiv_ctOddPSL_eq [Finite F] {K : Type} [Field K]
   have hθ'app : ∀ y, θ' y = ψ.symm (θ (ψ y)) := fun _ => rfl
   have hθ'2 : θ' ^ 2 = 1 := by rw [sq, hθ', ← map_mul, hθ, map_one]
   have hθ'fix : LieModel (fixedSubgroup θ') .PSp m 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ψ.symm θ) hθfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ψ.symm θ) hθfix
   obtain ⟨H, hθ'H⟩ := exists_conjAut_eq_ctGraphPSL (by omega) (by omega : 1 ≤ f) hF hθ'2 hθE
     hθ'fix
   set c := conjAut (2 * m + 1) F H with hc
@@ -238,7 +239,7 @@ theorem exists_mulEquiv_ctOddPSL_eq [Finite F] {K : Type} [Field K]
     rw [hθψ₁]
     exact ψ₁.injective.eq_iff
   have htop : ⁅(⊤ : Subgroup (StatedSp m F)), (⊤ : Subgroup (StatedSp m F))⁆ = ⊤ := by
-    have := isPerfect_statedSp_of_four_le hF4 m
+    have := SymplecticSixCover.isPerfect_statedSp_of_four_le hF4 m
     rw [← _root_.commutator_def]
     exact Group.IsPerfect.commutator_eq_top
   have hperf : ⁅(ctOddPSL m F).range.map ψ₁.toMonoidHom,

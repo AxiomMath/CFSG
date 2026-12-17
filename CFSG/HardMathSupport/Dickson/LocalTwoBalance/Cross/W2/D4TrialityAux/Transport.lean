@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.FamOpen
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAux.Basic
 public import CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.Bridge
 public import CFSG.RankThree.PartOne.K133C.InnerPlane
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,7 +30,7 @@ theorem d4TrialityPlaneThreeBalance_of_coreFree (h : D4TrialityCoreFree) :
   have hx3 : t ^ 3 = 1 := hD.2 t htD
   have ht1 : t ≠ 1 := fun h1 => htE (h1 ▸ Subgroup.one_mem _)
   obtain ⟨hnd, hT⟩ := regular_coordinateQuadPlus 4 K (by norm_num)
-  have hinj := K133C.conj_injective_of_center_bot
+  have hinj := conj_injective_of_center_bot
     (KCOrthogonalSubfield.center_matrix_eq_bot (by norm_num) hnd hT)
   have : Finite (matrixProjectiveDerived (coordinateQuadPlus 4 K)) := inferInstance
   exact localDeltaIn_eq_bot_of_coreFree Nat.prime_three hinj hH htD ht1 (h K hK3 t hx3 htE)

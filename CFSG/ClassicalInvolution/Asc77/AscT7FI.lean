@@ -29,7 +29,7 @@ theorem exists_W_of_isPGroup (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMo
   have hηG : η ∈ etaG Ω := ⟨S, hη, hηinv⟩
   have hηS : ∀ V ∈ η, V ≤ (S : Subgroup G) := fun V hV => (hη.1 hV).2
   refine ⟨⨆ V ∈ η, V, ⟨η, hηG, rfl⟩, fun R hR hRP => ⟨hR, ?_⟩⟩
-  exact le_normalizer_biSup_of_acts
+  exact RouteD.TWT4.le_normalizer_iSup_of_forall
     ((l6_10_proved p f hp hq G Ω hΩ S η hηG hηS).1 R hR (hRP.trans hS))
 
 end Chain

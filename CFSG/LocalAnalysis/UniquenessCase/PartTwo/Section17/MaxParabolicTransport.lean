@@ -72,7 +72,7 @@ theorem opp_eq_of_isSimpleGroup_bar2 [Finite G] {P J S : Subgroup G} (hJP : J �
     rw [QuotientGroup.ker_mk']
     intro x hx
     have hx' : (x : G) ∈ CFSG.Open.pCoreOf 2 J :=
-      (CFSG.mem_openPCoreOf_iff (p := 2) (H := J) x).2 (by simpa [O] using hx)
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := J) x).2 (by simpa [O] using hx)
     exact Subgroup.mem_subgroupOf.mpr (hOleE hx')
   have hNnorm : (((Opp 2 P).subgroupOf J).map π).Normal :=
     Subgroup.Normal.map hEnormJ π (QuotientGroup.mk'_surjective O)
@@ -88,7 +88,7 @@ theorem opp_eq_of_isSimpleGroup_bar2 [Finite G] {P J S : Subgroup G} (hJP : J �
       have heJ : e ∈ J := hEJ he
       have hmem : (⟨e, heJ⟩ : ↥J) ∈ CFSG.pCore 2 ↥J :=
         hEsub_le (Subgroup.mem_subgroupOf.mpr he)
-      exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := J) ⟨e, heJ⟩).2 hmem
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := J) ⟨e, heJ⟩).2 hmem
     have hSO : S ≤ CFSG.Open.pCoreOf 2 J := hSE.trans hEO
     have hOJ : CFSG.Open.pCoreOf 2 J ≤ J := CFSG.openPCoreOf_le 2 J
     have hOrel : (CFSG.Open.pCoreOf 2 J).relIndex J = Nat.card (Bar2 J) := by

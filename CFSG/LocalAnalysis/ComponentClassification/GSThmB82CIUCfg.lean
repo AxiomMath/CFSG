@@ -64,3 +64,14 @@ theorem cfQPUJ6Statement_of_rows (hE : CFQPUJ6Exc) (hA : CFQPUJ6Alt) (hC : CFQPU
   · exact hS M p f hc hspor
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB
+
+public theorem _root_.CFSG.ComponentClassification.GSThmB.QPUJ6Cl.isL4U4Mod4_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {p f : ℕ}
+    (h : IsL4U4Mod4 Y p f) : IsL4U4Mod4 Y' p f :=
+  h.imp (fun h1 => ⟨Blueprint.LieModel.of_mulEquiv e h1.1, h1.2⟩)
+    (fun h1 => ⟨Blueprint.LieModel.of_mulEquiv e h1.1, h1.2⟩)
+
+end CFSG.ComponentClassification.GSThmB

@@ -7,6 +7,10 @@ public import CFSG.GH74.GLS.IVK.Proofs2.C3RankAdd
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -92,7 +96,7 @@ theorem x_not_mem_of_le {x : G} {K P : Subgroup G} (hpair : IsIL2Pair x K)
   have hxp : IsPGroup 2 ↥(zpowers x) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, hx2]; norm_num)
   have hcop : Nat.Coprime 2 (Nat.card ↥(pPrimeCoreOf 2 K)) :=
-    Nat.coprime_two_left.mpr (TwoThin.card_pPrimeCoreOf_odd K)
+    Nat.coprime_two_left.mpr (Stage2.Signalizer.L52Two.odd_card_O K)
   exact hx1 (eq_one_of_mem_of_coprime hcop hxp h3 (Subgroup.mem_zpowers x))
 
 omit [Finite G] in
@@ -104,14 +108,14 @@ theorem zpowers_sup_facts {x : G} {P : Subgroup G} (hx : x * x = 1) (hx1 : x ≠
   have hcomm : ∀ u ∈ zpowers x, ∀ v ∈ P, u * v = v * u := by
     intro u hu v hv
     have hxv : x * v = v * x := (mem_centralizer_singleton_iff.1 (hPX hv)).symm
-    rcases P89.mem_zpowers_of_sq hsq hu with h | h
+    rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hsq hu with h | h
     · rw [h]; simp
     · rw [h]; exact hxv
   refine ⟨hcomm, ?_, ?_⟩
   · intro q hq
-    obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_commute hcomm hq
+    obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_comm hcomm hq
     have huu : u * u = 1 := by
-      rcases P89.mem_zpowers_of_sq hsq hu with h | h
+      rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hsq hu with h | h
       · rw [h]; simp
       · rw [h]; exact hx
     calc u * v * (u * v) = u * (v * u) * v := by group
@@ -121,10 +125,10 @@ theorem zpowers_sup_facts {x : G} {P : Subgroup G} (hx : x * x = 1) (hx1 : x ≠
   · have hinf : zpowers x ⊓ P = ⊥ := by
       rw [eq_bot_iff]
       rintro g ⟨hg1, hg2⟩
-      rcases P89.mem_zpowers_of_sq hsq hg1 with h | h
+      rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hsq hg1 with h | h
       · rw [h]; exact Subgroup.one_mem _
       · rw [h] at hg2; exact absurd hg2 hxP
-    rw [P89.card_sup_of_commute hcomm hinf, P89.card_zpowers_two hsq hx1]
+    rw [card_sup_eq_mul hcomm hinf, card_zpowers_two hsq hx1]
 
 theorem center_kBar_eq_bot
     (hL34 : B_gen4_noL34_elem) (hG : Gen4 G) {x : G} {K : Subgroup G} (hpair : IsIL2Pair x K)
@@ -134,12 +138,12 @@ theorem center_kBar_eq_bot
   · obtain ⟨p, f, hp, hf, hodd, hL⟩ := hA
     have hs : IsSimpleGroup (kBar K) :=
       (CFSG.LieType.Catalog.lieModel_finite_simple _ _ _ _ _ hL).2.2
-    exact center_eq_bot_of_simple_quasisimple hs hq
+    exact Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   · have hs : IsSimpleGroup (kBar K) := by
       obtain ⟨e⟩ := hB
       have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
       exact e.isSimpleGroup
-    exact center_eq_bot_of_simple_quasisimple hs hq
+    exact Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   · exact (hL34 G hG x K hpair.1 hpair.2 hC).elim
 
 theorem mem_normalizer_of_mem_centralizer
@@ -178,7 +182,7 @@ theorem mem_normalizer_of_mem_centralizer
     (LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hq
       (by rw [hcen, Subgroup.card_bot]; exact odd_one))
   have hVsq : ∀ v ∈ V, v * v = 1 := fun v hv => by
-    have := (isElemAbelian_iff.1 hVel).2 v hv
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hVel).2 v hv
     rwa [sq] at this
   obtain ⟨P, hPK, hPsq, hP4⟩ := exists_lift_klein K V hVsq (by rw [hV4])
   set P' : Subgroup G := cmap a P with hP'
@@ -208,7 +212,7 @@ theorem mem_normalizer_of_mem_centralizer
   have hBea : CFSG.IsElementaryAbelian 2 ↥B := isElementaryAbelian_two_of_mul_self B hBsq
   have hxsecK : x ∈ centralizerSection K (pPrimeCoreOf 2 K) :=
     Back.mem_centralizerSection_of_centralizes
-      (fun k hk => (mem_centralizer_singleton_iff.1 (hKX hk)).symm) (TwoThin.pPrimeCoreOf_le K)
+      (fun k hk => (mem_centralizer_singleton_iff.1 (hKX hk)).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)
   have hBsec : B ≤ centralizerSection K (pPrimeCoreOf 2 K) :=
     sup_le ((Subgroup.zpowers_le).2 hxsecK) (hP'K'.trans hsec)
   obtain ⟨m, Q, hm2, hQsq, hQcard⟩ := exists_big_elemAbelian K B hBea hBsec V hVsq

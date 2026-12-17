@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterFix
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActTorus
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActNorm
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterLang
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs
 
 public section
 
@@ -229,7 +230,7 @@ theorem centerQuotientHom_mem_innAutDerived_twoDExcRankFour
     exact hle hx
   have hFg : F g = g :=
     iterHom_step_fixed_of_center_eq_bot i hZ F
-      (iterHom_eq_self_of_fixed hyF s) hFmem hFsurj hgS hgconj
+      (HardMathSupport.Dickson.Sec6.Up34Exc.iterHom_eq_self_of_fixed hyF s) hFmem hFsurj hgS hgconj
   have hgC : g ∈ hD.C := hD.full g hgS (by simpa [F] using hFg)
   have hθS : ∀ c : ↥hD.C, (c : ModGL τ L) ∈ componentRootSpan L (rootCharHom a) i :=
     fun c => hD.le c.2

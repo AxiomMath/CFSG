@@ -52,7 +52,7 @@ theorem elemCommute_of_le {A C A' C' : Subgroup Y} (hA : A ≤ A') (hC : C ≤ C
 theorem gen_B0 {B K U : Subgroup Y} {x β : Y} (hB : IsElemAbelian 3 B) (hxB : x ∈ B)
     (hβB : β ∈ B) (hβK : Cent K β) (hUK : U ≤ K) :
     β ∈ Subgroup.normalizer ((WU x U : Subgroup Y) : Set Y) := by
-  have hβx : β * x = x * β := isElemAbelian_commute hB hβB hxB
+  have hβx : β * x = x * β := RankThreeUC.S15.tiPair_comm hB hβB hxB
   have h2 : Cent (cj x K) β := cent_cj hβx hβK
   have h3 : Cent (cj (x * x) K) β := by
     rw [show cj (x * x) K = cj x (cj x K) from (cj_mul x x K)]
@@ -61,7 +61,7 @@ theorem gen_B0 {B K U : Subgroup Y} {x β : Y} (hB : IsElemAbelian 3 B) (hxB : x
 
 theorem gen_m0 {B U : Subgroup Y} {x m : Y} (hB : IsElemAbelian 3 B) (hxB : x ∈ B) (hmB : m ∈ B)
     (hmU : cj m U = U) : m ∈ Subgroup.normalizer ((WU x U : Subgroup Y) : Set Y) := by
-  have hmx : m * x = x * m := isElemAbelian_commute hB hmB hxB
+  have hmx : m * x = x * m := RankThreeUC.S15.tiPair_comm hB hmB hxB
   have hmxx : m * (x * x) = (x * x) * m := by
     rw [← mul_assoc, hmx, mul_assoc, hmx, ← mul_assoc]
   apply mem_normalizer_WU hmU

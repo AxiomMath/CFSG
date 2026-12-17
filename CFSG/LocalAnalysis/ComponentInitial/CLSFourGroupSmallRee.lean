@@ -38,10 +38,10 @@ theorem small_Ree_prime_field_derived_fixed_four_group (a : ℕ) (K : Type) [Fie
       exact ReeTag.canonicalRep_longest_mem_reeGamma (K := K) (a := a) hw₀
   have : Finite D := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hZ : Odd (Nat.card (Subgroup.center D)) := by
-    rw [center_eq_bot_of_isSimpleGroup hnc, Subgroup.card_bot]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc, Subgroup.card_bot]
     exact odd_one
   obtain ⟨A₀, ⟨hc, hp⟩, hcard₀⟩ := exists_four_group_of_two_le_pRank
-    (two_le_pRank_of_isQuasisimple_of_odd_center (isQuasisimple_of_isSimpleGroup hnc) hZ)
+    (two_le_pRank_of_isQuasisimple_of_odd_center (RankThreeTheoremC.zja_isQuasisimple_of_simple hnc) hZ)
   set f : D →* ModGL ReeTag.G2.tag K := (baseChangeGL ι).comp D.subtype with hf
   have hfinj : Function.Injective f := hinj.comp D.subtype_injective
   have hfD : ∀ x : D, f x ∈ D.map (baseChangeGL ι) := fun x => ⟨x, x.2, rfl⟩

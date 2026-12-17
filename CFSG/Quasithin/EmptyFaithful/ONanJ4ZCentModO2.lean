@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ONanJ4ZCentGroup
 public import CFSG.Quasithin.Background.A3Structure312Defs
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem perfect_le_of_index_two {H N P : Subgroup G} (hidx : (N.subgroupOf H).in
   have : IsCyclic (↥H ⧸ N.subgroupOf H) := isCyclic_of_prime_card hcard
   let _ : CommGroup (↥H ⧸ N.subgroupOf H) := IsCyclic.commGroup
   let π : ↥H →* ↥H ⧸ N.subgroupOf H := QuotientGroup.mk' (N.subgroupOf H)
-  have hperf : ⁅P.subgroupOf H, P.subgroupOf H⁆ = P.subgroupOf H := perfect_subgroupOf hPH hP
+  have hperf : ⁅P.subgroupOf H, P.subgroupOf H⁆ = P.subgroupOf H := commutator_subgroupOf_self hPH hP
   have hmap : ⁅(P.subgroupOf H).map π, (P.subgroupOf H).map π⁆ = (P.subgroupOf H).map π := by
     rw [← Subgroup.map_commutator, hperf]
   have hbot : (P.subgroupOf H).map π = ⊥ := by
@@ -39,9 +40,6 @@ theorem perfect_le_of_index_two {H N P : Subgroup G} (hidx : (N.subgroupOf H).in
   exact h1
 
 end Index
-
-theorem pCoreOf_two_eq_map {G : Type*} [Group G] (B : Subgroup G) :
-    CFSG.Open.pCoreOf 2 B = (CFSG.pCore 2 ↥B).map B.subtype := CFSG.openPCoreOf_eq_map_pCore 2 B
 
 theorem le_pCoreOf_of_solvable_normal {G : Type} [Group G] [Finite G] {B N : Subgroup G}
     (hS : IsSimpleGroup (ModO2 B)) (hnc : ¬ (Nat.card (ModO2 B)).Prime) (hNB : N ≤ B)
@@ -67,7 +65,7 @@ theorem le_pCoreOf_of_solvable_normal {G : Type} [Group G] [Finite G] {B N : Sub
   · intro x hx
     have h1 : π ⟨x, hNB hx⟩ ∈ (N.subgroupOf B).map π := ⟨⟨x, hNB hx⟩, hx, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    rw [pCoreOf_two_eq_map]
+    rw [S153M.pCoreTwo_pCoreOf_eq]
     exact ⟨⟨x, hNB hx⟩, h1, rfl⟩
   · exfalso
     rw [h] at hmsol

@@ -63,7 +63,7 @@ theorem strRoot_spec
 theorem rootVec_strRoot_eq_zero
     {R : Type*} [CommRing R] (hk : τ.cartan i k = -3) {m : ℤ}
     (hm : m < 0 ∨ 3 < m) : rootVec τ R (strRoot i k m) = 0 :=
-  rootVec_of_not_isRoot' fun h => by
+  Blueprint.Chevalley.rootVec_of_not_isRoot fun h => by
     have := (isRoot_strRoot_iff hk m).1 h
     omega
 
@@ -125,7 +125,7 @@ theorem hasMatOn_one : HasMatOn R lab 1 1 := by
 theorem HasMatOn.apply (hlab : Function.Injective lab) {A : Module.End R (RootModule τ R)}
     {M : Matrix (Fin n) (Fin n) R} (h : HasMatOn R lab A M) (a b : Fin n) :
     A (Finsupp.single (lab b) 1) (lab a) = M a b := by
-  rw [h b, Finsupp.finsetSum_apply]
+  rw [h b, sum_apply]
   simp [Finsupp.single_apply, hlab.eq_iff]
 
 end MatOn
@@ -223,7 +223,7 @@ theorem strLabel_injective :
 theorem rootVec_strRoot
     {R : Type*} [CommRing R] (m : Fin 4) :
     rootVec τ R (strRoot i k (m : ℕ)) = Finsupp.single (strLabel hk m) 1 :=
-  rootVec_of_isRoot' _
+  Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot _
 
 variable {R : Type*} [CommRing R]
 
@@ -301,7 +301,7 @@ theorem eq_one_of_mem_normalizer_of_rankOne_hom
   rw [map_mul, map_mul, map_inv, hx, hy, hy] at he'
   have h00 := congrArg (fun s : Matrix.SpecialLinearGroup (Fin 2) K =>
     (s : Matrix (Fin 2) (Fin 2) K) 0 0) he'
-  simp [Matrix.SpecialLinearGroup.coe_inv, coe_sl2Upper, coe_sl2Lower, Matrix.mul_apply,
+  simp [Matrix.SpecialLinearGroup.coe_inv, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
     Fin.sum_univ_two, Matrix.adjugate_fin_two] at h00
   rw [h00, F.eltElement_zero]
 
@@ -381,14 +381,14 @@ theorem strRestrict_x
     strRestrict F hk ((rankOneRels (K := K) F i).x c) =
       sym3 K (sl2Upper c : Matrix.SpecialLinearGroup (Fin 2) K) := by
   change strMat hk (endHom K (F.eltElement (simpleRoot τ i) c)) = _
-  rw [endHom_xElt, strMat_eq hk (hasMatOn_xOp hk c), coe_sl2Upper]
+  rw [endHom_xElt, strMat_eq hk (hasMatOn_xOp hk c), HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
 
 theorem strRestrict_y
     (c : K) :
     strRestrict F hk ((rankOneRels (K := K) F i).y c) =
       sym3 K (sl2Lower c : Matrix.SpecialLinearGroup (Fin 2) K) := by
   change strMat hk (endHom K (F.eltElement (-simpleRoot τ i) c)) = _
-  rw [endHom_yElt, strMat_eq hk (hasMatOn_yOp hk c), coe_sl2Lower]
+  rw [endHom_yElt, strMat_eq hk (hasMatOn_yOp hk c), HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
 
 theorem strRestrict_mem_range
     (g : CurtisTits.rankOne (rootGroup F K) i) :

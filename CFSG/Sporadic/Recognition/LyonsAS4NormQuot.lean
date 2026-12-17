@@ -5,6 +5,8 @@ public import CFSG.Sporadic.Recognition.LyonsAS4Quot
 public import CFSG.Sporadic.Recognition.LyonsAS4PermAut
 public import CFSG.Sporadic.Recognition.McLASInvolutions
 public import CFSG.Sporadic.Recognition.McLCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -48,7 +50,7 @@ theorem conj_eq_or_inv {X n : K} (hX3 : X ^ 3 = 1) (hX1 : X ≠ 1) (hn : n ∈ N
     n * X * n⁻¹ = X ∨ n * X * n⁻¹ = X⁻¹ := by
   have h := (mem_normalizer_iff.1 hn X).1 (Subgroup.mem_zpowers X)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h
-  rcases zpow_cases hX3 k with h1 | h1 | h1
+  rcases zpow_eq_of_pow_three hX3 k with h1 | h1 | h1
   · exfalso
     rw [h1] at hk
     apply hX1
@@ -61,15 +63,6 @@ theorem conj_eq_or_inv {X n : K} (hX3 : X ^ 3 = 1) (hX1 : X ≠ 1) (hn : n ∈ N
     rw [h1] at hk
     rw [← hk]
     exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hX3])
-
-theorem center_eq_bot_of_simple {K : Type*} [Group K] (hs : IsSimpleGroup K)
-    (hnab : ∃ a b : K, a * b ≠ b * a) : Subgroup.center K = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ Subgroup.center K := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
 
 end Generic
 
@@ -174,7 +167,7 @@ theorem mem_zpowers_of_normQuotAut_eq_one (D : LyData G t ρ) (hx3 : x ^ 3 = 1)
       rw [hnyt, map_mul, h1, one_mul] at hn
       exact hn
     obtain ⟨hsimple, hnab, -⟩ := D.centQuot_facts hx3 hx
-    have hcen := center_eq_bot_of_simple hsimple hnab
+    have hcen := sd_center_eq_bot_of_simple hsimple hnab
     have htq : tQuot x ∈ Subgroup.center (CentQuot (x : G)) := by
       rw [Subgroup.mem_center_iff]
       intro q
@@ -365,7 +358,7 @@ theorem normQuot_mulEquiv_aut (D : LyData G t ρ) (hx3 : x ^ 3 = 1) (hx : ρ x =
     (hout : Nat.card (Outer (CentQuot (x : G))) = 2) :
     Nonempty (NormQuot (x : G) ≃* MulAut (CentQuot (x : G))) := by
   obtain ⟨hsimple, hnab, -⟩ := D.centQuot_facts hx3 hx
-  have hcen := center_eq_bot_of_simple hsimple hnab
+  have hcen := sd_center_eq_bot_of_simple hsimple hnab
   have hinj := D.normQuotAutQuot_injective hx3 hx
   have hcard : Nat.card (MulAut (CentQuot (x : G))) ≤ Nat.card (NormQuot (x : G)) := by
     rw [card_mulAut_of_outer hcen hout, D.card_normQuot hx3 hx]

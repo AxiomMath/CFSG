@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC17
 public import CFSG.Goldschmidt.Steps.Sec89a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SD
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -45,7 +46,7 @@ theorem tG_Qtau (_htau : ∀ a ∈ ctxQ t tau x₁ x₂ rho, tau * a * tau⁻¹ 
     exact hg.t_ne_one ht
   have hzM : zpowers tau ≤ ctxM t tau x₁ x₂ := Subgroup.zpowers_le.mpr hg.tau_mem_M
   obtain ⟨q, hq, c, hc, hqc⟩ := mem_sup_of_normalizes
-    (A := ctxQ t tau x₁ x₂ rho) (C := zpowers tau)
+    (N := ctxQ t tau x₁ x₂ rho) (A := zpowers tau)
     (fun c hc a ha => hg.normal_Q.2 c (hzM hc) a ha) hu
   rcases mem_zpowers_tau hg hc with hc1 | hctau
   · have huq : u = q := by rw [hqc, hc1, mul_one]

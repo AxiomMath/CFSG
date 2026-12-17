@@ -4,6 +4,7 @@ public import Certificates.Kernel.HNDce2.RelsGlue
 public import Certificates.Kernel.HNDce2.Glue
 public import CFSG.Certificates.Kernel.Misc.Coset.TableFactSub
 public import Certificates.Kernel.HNDce2.TabsA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,7 +85,7 @@ theorem card_PC1_le_tf : Finite PC1 ∧ Nat.card PC1 ≤ 704 * 126000 :=
 theorem hnPsi_injective_gf_tf : Function.Injective (hnPsi hnGens_gf) := by
   obtain ⟨hfin, hle⟩ := card_PC1_le_tf
   have := hfin
-  refine injective_of_card_le (hnPsi hnGens_gf) ?_
+  refine CFSG.injective_of_card_le (hnPsi hnGens_gf) ?_
   rw [range_hnPsi hnGens_gf, closure_sigma_eq]
   exact hle.trans (le_trans (by norm_num) card_closure_ge)
 

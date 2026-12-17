@@ -21,10 +21,10 @@ theorem cycOddPerm_inner_of_equiv {X M : Type} [Group X] [Group M] [Finite M] [I
       constructor
       rintro ⟨_, ⟨x, rfl⟩⟩ ⟨_, ⟨y, rfl⟩⟩
       have hx : MulAut.conj x = 1 := by
-        rw [← MonoidHom.mem_ker, ker_conj_eq_center, hc]
+        rw [← MonoidHom.mem_ker, qtwoDB40_ker_conj, hc]
         exact Subgroup.mem_top x
       have hy : MulAut.conj y = 1 := by
-        rw [← MonoidHom.mem_ker, ker_conj_eq_center, hc]
+        rw [← MonoidHom.mem_ker, qtwoDB40_ker_conj, hc]
         exact Subgroup.mem_top y
       exact Subtype.ext (hx.trans hy.symm)
     rw [pow_zero]
@@ -38,14 +38,6 @@ theorem kind_of_star {A : Type} [Group A] [Finite A] {Q R S B D : Subgroup A}
       d ^ (3 ^ k * n) ∈ Subgroup.centralizer (Q : Set A) :=
   (three_or_of_inner hst.S_le_Q hst.D_le_Q hst.S_two hst.sylow_Q hst.D_cyclic hst.D_odd
     hst.perm_D hout hDT).resolve_left h3
-
-theorem mem_inner_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∀ ψ : MulAut Y, ψ ∈ inner Y) (φ : MulAut X) : φ ∈ inner X := by
-  have h1 := h (MulAut.congr e φ)
-  rw [← inner_map_congr e] at h1
-  obtain ⟨ψ, hψ, hψe⟩ := h1
-  have : ψ = φ := (MulAut.congr e).injective hψe
-  rwa [← this]
 
 theorem factType513Prime_of
     (hA7 : CycOddPerm (alternatingGroup (Fin 7)) fun _ => False)

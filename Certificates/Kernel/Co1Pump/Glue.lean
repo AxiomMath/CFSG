@@ -24,14 +24,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -40,13 +32,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -56,15 +43,15 @@ public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+import Certificates.Kernel.Co1ThreeK.GlueNodes
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -100,7 +87,7 @@ theorem fusOK_spec {gs : List Nat} {G : Nat → Nat} {D : Nat} :
   | cons r L ih =>
     intro k h
     rw [fusOK_cons] at h
-    obtain ⟨h1, h2⟩ := bAnd_eq h
+    obtain ⟨h1, h2⟩ := CFSG.KC.Benes.andB_true h
     obtain ⟨hl, hall⟩ := ih (Nat.succ k) h2
     refine ⟨by simp only [List.length_cons]; omega, fun i hi => ?_⟩
     cases i with
@@ -127,13 +114,13 @@ theorem recOK_spec {gs : List Nat} {G : Nat → Nat} {D j p g : Nat}
     (Nat.beq p j) = c at h
   cases c with
   | true =>
-    obtain ⟨h1, h2⟩ := bAnd_eq hc
+    obtain ⟨h1, h2⟩ := CFSG.KC.Benes.andB_true hc
     exact Or.inl ⟨Nat.eq_of_beq_eq_true h1, rootK_spec h2⟩
   | false =>
-    obtain ⟨h1, h⟩ := bAnd_eq h
-    obtain ⟨h2, h⟩ := bAnd_eq h
-    obtain ⟨h3, h⟩ := bAnd_eq h
-    obtain ⟨h4, h5⟩ := bAnd_eq h
+    obtain ⟨h1, h⟩ := CFSG.KC.Benes.andB_true h
+    obtain ⟨h2, h⟩ := CFSG.KC.Benes.andB_true h
+    obtain ⟨h3, h⟩ := CFSG.KC.Benes.andB_true h
+    obtain ⟨h4, h5⟩ := CFSG.KC.Benes.andB_true h
     simp only [Nat.blt_eq] at h1 h2 h3 h4
     exact Or.inr ⟨h1, h2, h3, h4, Nat.eq_of_beq_eq_true h5⟩
 
@@ -145,7 +132,7 @@ theorem rep_G {i : Nat} (hi : i < 3) :
   have hl : CFSG.KS.SporSch.M24.lettersK 75 [14 + 2 * i] = true := by
     interval_cases i <;> decide +kernel
   have hw : wordWK L.M L.MI [14 + 2 * i] = ch36909G i := by interval_cases i <;> decide +kernel
-  have e := Co1T.wordL_rep [14 + 2 * i]
+  have e := KernelCo1ThreeK.wordL_repK [14 + 2 * i]
   rwa [wordL_eq hl, hw] at e
 
 theorem conj_of_rows {X A B : Nat} {x a b : ↥GA} (hx : MRep (unpack 24 24 X) (x : GL24))
@@ -217,16 +204,16 @@ theorem conj_facts {w : List Nat} {X A B : Nat} {a b : ↥GA} (ha : MRep (unpack
     (hb : MRep (unpack 24 24 B) (b : GL24)) (h : conjOK L.M L.MI w X A B = true) :
     MRep (unpack 24 24 X) (Co1T.wG w : GL24) ∧ Co1T.wG w * a = b * Co1T.wG w := by
   unfold conjOK at h
-  obtain ⟨hl, h⟩ := bAnd_eq h
-  obtain ⟨hw, hc⟩ := bAnd_eq h
+  obtain ⟨hl, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hw, hc⟩ := CFSG.KC.Benes.andB_true h
   have hrep : MRep (unpack 24 24 X) (Co1T.wG w : GL24) := by
-    have e := Co1T.wordL_rep w
+    have e := KernelCo1ThreeK.wordL_repK w
     rwa [wordL_eq hl, Nat.eq_of_beq_eq_true hw] at e
   exact ⟨hrep, conj_of_rows hrep ha hb (Nat.eq_of_beq_eq_true hc)⟩
 
 theorem rep_root {j : Nat} (hj : j < 3) : MRep (unpack 24 24 (R.M j)) (Co1T.root j : GL24) := by
   obtain ⟨h1, h2, -⟩ := KernelCo1ThreeK.rootK hj
-  have e := Co1T.wordL_rep (Co1T.Data.rootWords.getD j [])
+  have e := KernelCo1ThreeK.wordL_repK (Co1T.Data.rootWords.getD j [])
   rwa [wordL_eq h1, Nat.eq_of_beq_eq_true h2] at e
 
 theorem kill_facts :

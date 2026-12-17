@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153QDef
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,10 +14,6 @@ namespace Q4A
 variable {W : Type} [CommGroup W] {z : MulAut W}
 
 theorem isPt_iff {o : Subgroup W} : IsPt z o ↔ Nat.card ↥o = 4 ∧ ∀ w ∈ o, z w ∈ o := Iff.rfl
-
-theorem z_cube_apply (hz3 : z ^ 3 = 1) (w : W) : z (z (z w)) = w := by
-  have h := congrArg (fun g : MulAut W => g w) hz3
-  simpa [pow_succ, MulAut.mul_apply] using h
 
 theorem z_ne_one {w : W} (hw : w ≠ 1) : z w ≠ 1 := fun h => hw (z.injective (h.trans (map_one z).symm))
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAction
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -65,10 +66,6 @@ def multiplicativeActionOfMulAutHom
       action first (action second (element : Value))
     rw [map_mul]
     rfl
-
-theorem abelianization_of_surjective {Value : Type*} [Group Value] :
-    Function.Surjective (Group.Abelianization.of : Value →* Group.Abelianization Value) := by
-  exact Quotient.mk_surjective
 
 @[expose] def abelianizationActionHom
     {Actor Value : Type*} [Monoid Actor] [Group Value]

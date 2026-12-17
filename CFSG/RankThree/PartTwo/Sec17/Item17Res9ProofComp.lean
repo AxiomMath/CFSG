@@ -16,13 +16,12 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 public import Certificates.Certificate2326
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate43
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
+public import Certificates.Data.CFSGNative.Mathieu.M22
+public import Certificates.Data.CFSGNative.Mathieu.M12
+public import Certificates.Data.CFSGNative.ON.Certificate
 
 public section
 
@@ -108,7 +107,7 @@ theorem false_of_le_sup_of_ne {K X O J L₀ : Subgroup H} (hK : K ∈ thetaCompo
       exact hKL
   have hJ3' : ¬ 3 ∣ Nat.card (J.map π) := fun h => hJ3 (h.trans (Subgroup.card_map_dvd J π))
   have hJN : J.map π ≤ Subgroup.normalizer (N : Set (H ⧸ θ)) := by
-    refine Sec14.le_normalizer_sup ?_ ?_
+    refine Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 ?_ ?_
     · rw [Subgroup.normalizer_eq_top_iff.mpr hOn]
       exact le_top
     · exact (Subgroup.map_mono hJL₀).trans (Subgroup.le_normalizer_map π)

@@ -119,7 +119,7 @@ theorem rho_mem_rbar (c : Ctx M B H S K z) {n : G} (hn : n ∈ H)
 
 theorem rbar_ne_bot (c : Ctx M B H S K z) (hR : pCoreOf 2 H < kRad H S K) :
     rbar K S ≠ ⊥ := by
-  obtain ⟨r, hrR, hrO⟩ := _root_.IsConcreteLE.exists_of_lt hR
+  obtain ⟨r, hrR, hrO⟩ := _root_.exists_mem_notMem_of_lt hR
   obtain ⟨hrS, hrKO⟩ := mem_inf.mp hrR
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right K (pCoreOf 2 H)
     (c.K_le.trans c.H_le_normalizer_core)] at hrKO

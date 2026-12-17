@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.HardMathSupport.Timmesfeld.Proving.CommutingProduct
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_FamilyCard
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,53 +13,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 open CFSG.Open
 
 variable {G : Type*} [Group G] {p : ℕ}
-
-theorem isElemAbelian_comm {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-theorem isElemAbelian_pow_eq_one {E : Subgroup G} (hE : IsElemAbelian p E) {a : G} (ha : a ∈ E) :
-    a ^ p = 1 :=
-  hE.2 a ha
-
-theorem isElemAbelian_of_forall {E : Subgroup G} (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a)
-    (hp : ∀ x ∈ E, x ^ p = 1) : IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
-
-theorem isElemAbelian_mono {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-theorem mem_sup_iff_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} : x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  constructor
-  · intro hx
-    have hrange : (Proving.mulOfCommute A B hc).range = A ⊔ B := by
-      apply le_antisymm
-      · intro y hy
-        obtain ⟨q, rfl⟩ := MonoidHom.mem_range.mp hy
-        rw [Proving.mulOfCommute_apply]
-        exact mul_mem (Subgroup.mem_sup_left q.1.2) (Subgroup.mem_sup_right q.2.2)
-      · apply sup_le
-        · intro a ha
-          exact MonoidHom.mem_range.mpr ⟨(⟨a, ha⟩, 1), by simp [Proving.mulOfCommute_apply]⟩
-        · intro b hb
-          exact MonoidHom.mem_range.mpr ⟨(1, ⟨b, hb⟩), by simp [Proving.mulOfCommute_apply]⟩
-    rw [← hrange] at hx
-    obtain ⟨q, rfl⟩ := MonoidHom.mem_range.mp hx
-    exact ⟨q.1, q.1.2, q.2, q.2.2, Proving.mulOfCommute_apply A B hc q⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
-
-theorem isElemAbelian_sup_of_commute {A B : Subgroup G} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian p (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hc
-
-theorem isElemAbelian_exists_card_eq_pow [Finite G] (hp : p.Prime) {E : Subgroup G}
-    (hE : IsElemAbelian p E) : ∃ n : ℕ, Nat.card E = p ^ n := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hP : IsPGroup p E := fun g => ⟨1, by
-    apply Subtype.ext
-    simpa using isElemAbelian_pow_eq_one hE g.2⟩
-  exact (IsPGroup.iff_card).1 hP
 
 theorem isElemAbelian_card_le_pow [Finite G] (hp : p.Prime) {W Zk : Subgroup G}
     (hW : IsElemAbelian p W) (hWZ : W ≤ Zk) {z : ℕ} (hz : pRank p Zk ≤ z) :
@@ -72,9 +26,9 @@ theorem card_mul_le_card_sup_mul_pow [Finite G] (hp : p.Prime) {A B W : Subgroup
     (hA : IsElemAbelian p A) (hB : IsElemAbelian p B) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hW : A ⊓ B ≤ W) {s : ℕ} (hs : pRank p W ≤ s) :
     IsElemAbelian p (A ⊔ B) ∧ Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) * p ^ s := by
-  refine ⟨isElemAbelian_sup_of_commute hA hB hc, ?_⟩
-  have hint : IsElemAbelian p (A ⊓ B) := isElemAbelian_mono hA inf_le_left
-  have h1 := Proving.card_sup_mul_card_inf A B hc
+  refine ⟨IsElemAbelian.sup_of_commute hA hB hc, ?_⟩
+  have hint : IsElemAbelian p (A ⊓ B) := IsElemAbelian.mono hA inf_le_left
+  have h1 := k3_card_sup_mul_card_inf A B hc
   have h2 : Nat.card ↥(A ⊓ B) ≤ p ^ s := isElemAbelian_card_le_pow hp hint hW hs
   calc Nat.card A * Nat.card B = Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) :=
         h1.symm
@@ -166,18 +120,18 @@ theorem CommFam.le_pRank_add_card_mul [Fintype ι] [DecidableEq ι] [Finite G]
 theorem CommFam.isElemAbelian_iSup [Fintype ι] [DecidableEq ι] {E : ι → Subgroup G}
     (h : CommFam E) (hEa : ∀ k, IsElemAbelian p (E k)) : IsElemAbelian p (⨆ k, E k) := by
   rw [← range_famProd h]
-  refine isElemAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
+  refine Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (fun a ha b hb => ?_) (fun a ha => ?_)
   · obtain ⟨f, rfl⟩ := ha
     obtain ⟨g, rfl⟩ := hb
     rw [← map_mul, ← map_mul]
     congr 1
     funext k
-    exact Subtype.ext (isElemAbelian_comm (hEa k) (f k).2 (g k).2)
+    exact Subtype.ext (IsElemAbelian.comm (hEa k) (f k).2 (g k).2)
   · obtain ⟨f, rfl⟩ := ha
     rw [← map_pow]
     have : f ^ p = 1 := by
       funext k
-      exact Subtype.ext (isElemAbelian_pow_eq_one (hEa k) (f k).2)
+      exact Subtype.ext (Quasithin.F7.isElemAbelian_pow_eq_one (hEa k) (f k).2)
     rw [this, map_one]
 
 theorem CommFam.isElemAbelian_card_iSup_of_iSupIndep [Fintype ι] [DecidableEq ι] [Finite G]

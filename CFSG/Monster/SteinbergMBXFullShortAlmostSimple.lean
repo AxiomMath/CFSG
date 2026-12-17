@@ -16,11 +16,6 @@ open CFSG.Monster CFSG.Monster.B
 
 namespace FullShortAlmostSimple
 
-theorem isSimpleGroup_Shat :
-    IsSimpleGroup Shat := by
-  have := short_centralizer_generated_quotient_simple.2.2.1
-  exact (MonoidHom.ofInjective iotaD_injective).symm.isSimpleGroup
-
 theorem Shat_nonabelian :
     ∃ a ∈ Shat, ∃ b ∈ Shat, a * b ≠ b * a := by
   obtain ⟨-, hnt, -, -⟩ := short_centralizer_generated_quotient_simple
@@ -34,35 +29,9 @@ theorem Shat_nonabelian :
   exact ⟨iotaD c, ⟨c, rfl⟩, iotaD d, ⟨d, rfl⟩, fun h =>
     hd (iotaD_injective (by rw [map_mul, map_mul]; exact h.symm))⟩
 
-theorem isElementaryAbelian_Vhat : IsElementaryAbelian 2 Vhat := by
-  have := isKleinFour_Vhat
-  exact { toIsMulCommutative := IsKleinFour.isMulCommutative
-          exponent_dvd_p := dvd_of_eq IsKleinFour.exponent_two }
-
 theorem tauhat_conj_iotaD (c : Cbar) :
     tauhat * iotaD c * tauhat⁻¹ = iotaD (taubar * c * taubar⁻¹) := by
   rw [tauhat, map_mul, map_mul, map_inv]
-
-theorem taubar_conj_mem_Vbar {c : Cbar} (hc : c ∈ Vbar) : taubar * c * taubar⁻¹ ∈ Vbar := by
-  rcases (mem_Vbar_iff c).1 hc with rfl | rfl | rfl | rfl
-  · rw [mul_one, mul_inv_cancel]
-    exact Vbar.one_mem
-  · rw [taubar_conj_xbar]
-    exact ybar_mem_Vbar
-  · rw [taubar_conj_ybar]
-    exact zbar_mem_Vbar
-  · rw [taubar_conj_zbar]
-    exact xbar_mem_Vbar
-
-theorem taubar_conj_ne {c : Cbar} (hc : c ∈ Vbar) (hc1 : c ≠ 1) : taubar * c * taubar⁻¹ ≠ c := by
-  rcases (mem_Vbar_iff c).1 hc with rfl | rfl | rfl | rfl
-  · exact absurd rfl hc1
-  · rw [taubar_conj_xbar]
-    exact xbar_ne_ybar.symm
-  · rw [taubar_conj_ybar]
-    exact ybar_ne_zbar.symm
-  · rw [taubar_conj_zbar]
-    exact zbar_ne_xbar.symm
 
 theorem exists_sylow_le_Shat :
     ∃ P : Sylow 2 Dfull, (P : Subgroup Dfull) ≤ Shat ∧ Nat.card (Subgroup.center P) = 2 := by

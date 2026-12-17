@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.RankTwo.LevisMinusN
 public import CFSG.Timmesfeld.ARS.CaseMFrame
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -58,17 +60,6 @@ theorem toStdB_eq_zero_of_mem_roots {γ : Fin (n - 1) → ℤ}
       exact ha' (by simp [hc])
     exact absurd (e1.trans e2.symm) h1
 
-theorem eq_smul_add_smul {m : ℕ} {γ : Fin m → ℤ} {i j : Fin m} (hij : i ≠ j)
-    (h : ∀ l, l ≠ i → l ≠ j → γ l = 0) : γ = γ i • Pi.single i 1 + γ j • Pi.single j 1 := by
-  funext l
-  by_cases hi : l = i
-  · subst hi
-    simp [hij]
-  · by_cases hj : l = j
-    · subst hj
-      simp [hi]
-    · simp [hi, hj, h l hi hj]
-
 theorem ht_smul_add_smul {m : ℕ} (i j : Fin m) (p q : ℤ) :
     Steinberg.ht (p • Pi.single i 1 + q • Pi.single j 1 : Fin m → ℤ) = p + q := by
   rw [ht_add]
@@ -116,7 +107,7 @@ theorem minus_pos_roots_A2 {i j : Fin (n - 1)} (hi : i.val + 3 < n) (hj : j.val 
     (hs : ∀ l, l ≠ i → l ≠ j → γ l = 0) (hp : 0 < Steinberg.ht γ) :
     γ = Pi.single i 1 ∨ γ = Pi.single i 1 + Pi.single j 1 ∨ γ = Pi.single j 1 := by
   have hij : i ≠ j := Fin.ne_of_val_ne (by omega)
-  have e := eq_smul_add_smul hij hs
+  have e := eq_of_support hij hs
   generalize γ i = p at e
   generalize γ j = q at e
   rw [e] at hγ hp ⊢
@@ -137,7 +128,7 @@ theorem minus_pos_roots_B2 {i j : Fin (n - 1)} (hj : j.val = i.val + 1) {γ : Fi
     γ = Pi.single i 1 ∨ γ = Pi.single j 1 ∨ γ = Pi.single i 1 + Pi.single j 1 ∨
       γ = Pi.single i 1 + 2 • Pi.single j 1 := by
   have hij : i ≠ j := Fin.ne_of_val_ne (by omega)
-  have e := eq_smul_add_smul hij hs
+  have e := eq_of_support hij hs
   generalize γ i = p at e
   generalize γ j = q at e
   rw [e] at hγ hp ⊢
@@ -166,7 +157,7 @@ theorem minus_pos_roots_A1A1 {i j : Fin (n - 1)} (hij : i.val + 2 ≤ j.val) {γ
     (hs : ∀ l, l ≠ i → l ≠ j → γ l = 0) (hp : 0 < Steinberg.ht γ) :
     γ = Pi.single i 1 ∨ γ = Pi.single j 1 := by
   have hne : i ≠ j := Fin.ne_of_val_ne (by omega)
-  have e := eq_smul_add_smul hne hs
+  have e := eq_of_support hne hs
   generalize γ i = p at e
   generalize γ j = q at e
   rw [e] at hγ hp ⊢
@@ -214,9 +205,6 @@ end Roots
 section Prod
 
 variable {n : ℕ} {F : Type} [Field F] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
-
-theorem ne_of_apply_ne' {m : ℕ} {v w : Fin m → ℤ} (k : Fin m) (h : v k ≠ w k) : v ≠ w :=
-  fun e => h (congrFun e k)
 
 theorem minus_prod_A2 {i : Fin (n - 1)} (hi : i.val + 3 < n) :
     ProdInjectiveFor (minusRootGroup n hirr) ([Pi.single i 1,

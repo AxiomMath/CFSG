@@ -16,19 +16,6 @@ open CFSG Subgroup CFSG.Blueprint
 open CFSG.Sporadic.Schreier CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Th.Native
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem index_ne_two_of_isPerfect {G : Type*} [Group G] (hG : Group.IsPerfect G)
-    (H : Subgroup G) : H.index ≠ 2 := by
-  intro h2
-  have hc : commutator G ≤ H := by
-    rw [commutator_def, commutator_le]
-    intro a _ b _
-    rw [commutatorElement_def, mul_mem_iff_of_index_two h2, mul_mem_iff_of_index_two h2,
-      mul_mem_iff_of_index_two h2, inv_mem_iff, inv_mem_iff]
-    tauto
-  rw [hG.commutator_eq_top, top_le_iff] at hc
-  rw [hc, index_top] at h2
-  norm_num at h2
-
 section McL
 
 
@@ -37,11 +24,11 @@ theorem false_of_mcl_index_two {S : Type} [Group S] (e : S ≃* NativeSporadic.M
     False := by
   obtain ⟨hperf, -, -⟩ :=
     Sporadic.Recognition.McLCentralizer.mcl_involution_centralizer_alt8_of_certificate ⟨e⟩ hs
-  let φ := MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf s)
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)
   have : Group.IsPerfect (centralizer ({s} : Set S)) := hperf
   have hperf' : Group.IsPerfect (fixedSubgroup (MulAut.conj s)) :=
     Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
-  exact index_ne_two_of_isPerfect hperf' H hH
+  exact ComponentClassification.UnbalancedGS.index_ne_two_of_perfect hperf' H hH
 
 end McL
 

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Basic
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundation
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCriterion
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -75,10 +77,10 @@ theorem le_sup_of_le_sup_centralizer {A R T : Subgroup G}
   have hsup : R ⊔ zpowers y = R :=
     hR.eq_of_le le_sup_left (sup_le hR.le (zpowers_le.mpr hyK))
       (hR.isPGroup.to_sup_of_normal_right' hy2 hRN)
-  have hyR' : y ∈ R := hsup ▸ mem_sup_right (mem_zpowers y)
+  have hyR' : y ∈ R := hsup ▸ Subgroup.mem_sup_right (mem_zpowers y)
   have hzA : z ∈ A := (zpowers_le.mpr hk2) hz
   rw [hkyz, mul_assoc]
-  exact mul_mem (mem_sup_right hyR') (mem_sup_left (A.mul_mem hzA ha))
+  exact mul_mem (Subgroup.mem_sup_right hyR') (Subgroup.mem_sup_left (A.mul_mem hzA ha))
 
 end Elements
 
@@ -94,7 +96,7 @@ theorem rightConjugate_le_normalizer {A R : Subgroup G} (hA : standardComponentI
   intro x hx
   rw [← normalizer_centralizer_eq hA]
   refine RankTwoSporadic.mem_normalizer_of_commute_of_tightlyEmbedded
-    (tightlyEmbedded_centralizer hA) (hR.le r.2) (fun h => hr1 (Subtype.ext h))
+    (standardComponentIsStandard.tightlyEmbedded_centralizer hA) (hR.le r.2) (fun h => hr1 (Subtype.ext h))
     (hRe.2 r r.2) ?_
   exact (mem_centralizer_iff.mp (hgc hx) r r.2).symm
 
@@ -112,7 +114,7 @@ theorem step11_of
     obtain ⟨g, hg, R', T, hR', hT, -, -, hcomm, -, -⟩ :=
       section3Config_of h32 h33 RankTwoFoundation.asc75Theorem4 asc08Lemma34 G A hA
     obtain ⟨c, hcK, hc⟩ := hR.exists_mem_conj hR'
-    have hRg := AschbacherTheorem3.isSylowOf_rightConjugate hR g
+    have hRg := RankTwoSporadic.J2End.isSylowOf_conj hR g
     obtain ⟨k, hkK, hk⟩ := hRg.exists_mem_conj hT
     refine ⟨g * k⁻¹ * c, fun hmem => hg ?_, fun x hx => ?_⟩
     ·
@@ -146,9 +148,9 @@ theorem step11_of
       have h3 : x * r = r * x := by simpa [mul_assoc] using h2
       exact h3.symm
   ·
-    have hR1 : R ≠ ⊥ := isSylowOf_ne_bot_of_even hR (tightlyEmbedded_centralizer hA.standard).1
+    have hR1 : R ≠ ⊥ := isSylowOf_ne_bot_of_even hR (standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard).1
     have hRgN := rightConjugate_le_normalizer hA.standard hR hRe hR1 hgc
-    have hRg := AschbacherTheorem3.isSylowOf_rightConjugate hR g
+    have hRg := RankTwoSporadic.J2End.isSylowOf_conj hR g
     have hRgT : IsSylowOf 2 (rightConjugate R g)
         (rightConjugate (centralizer (A : Set G)) g ⊓ normalizer (A : Set G)) :=
       hRg.of_le (le_inf hRg.le hRgN) inf_le_left

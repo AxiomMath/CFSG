@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33Cover
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33ZStar
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -30,7 +32,7 @@ theorem IsIntrinsicIn.comm_mem {H L : Subgroup X} {u : X} (h : IsIntrinsicIn X H
     exact oTwoPrimeOf_le _
   have hEnorm : oPrimeResidualOf 2 (L ⊓ centralizer ({u} : Set X)) ≤
       normalizer (pPrimeCoreOf 2 L : Set X) := fun e he =>
-    mem_normalizer_pPrimeCoreOf_of_mem (hEle he).1
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hEle he).1
   have hl' : l ∈ pPrimeCoreOf 2 L ⊔ oPrimeResidualOf 2 (L ⊓ centralizer ({u} : Set X)) := by
     rw [← heq]; exact hl
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hEnorm] at hl'
@@ -40,7 +42,7 @@ theorem IsIntrinsicIn.comm_mem {H L : Subgroup X} {u : X} (h : IsIntrinsicIn X H
       (Subgroup.mem_centralizer_singleton_iff.1 (hEle he).2)
   have hid : ⁅o * e, u⁆ = o * ⁅e, u⁆ * o⁻¹ * ⁅o, u⁆ := by
     simp only [commutatorElement_def]; group
-  have hun : u ∈ normalizer (pPrimeCoreOf 2 L : Set X) := mem_normalizer_pPrimeCoreOf_of_mem huL
+  have hun : u ∈ normalizer (pPrimeCoreOf 2 L : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem huL
   have hou : ⁅o, u⁆ = o * (u * o⁻¹ * u⁻¹) := by
     simp only [commutatorElement_def]; group
   rw [hid, heu]
@@ -52,7 +54,7 @@ theorem IsIntrinsicIn.comm_mem {H L : Subgroup X} {u : X} (h : IsIntrinsicIn X H
 omit [Finite X] in
 theorem IsIntrinsicIn.mem_zStar {H L : Subgroup X} {u : X} (h : IsIntrinsicIn X H L u) :
     u ∈ zStar L :=
-  ⟨h.2.1, Subgroup.le_normalizer h.2.1, mem_normalizer_pPrimeCoreOf_of_mem h.2.1,
+  ⟨h.2.1, Subgroup.le_normalizer h.2.1, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem h.2.1,
     fun k hk => h.comm_mem k hk⟩
 
 omit [Finite X] in
@@ -76,7 +78,7 @@ theorem IsIntrinsicIn.exists_witness_centralizer {H L T : Subgroup X} {u : X}
   have hcT : c ∈ centralizer (T : Set X) := hc.2
   have hodd : Odd (Nat.card (pPrimeCoreOf 2 L)) := odd_card_oddCoreOf L
   have hAN : Subgroup.zpowers c ≤ normalizer (pPrimeCoreOf 2 L : Set X) :=
-    Subgroup.zpowers_le.2 (mem_normalizer_pPrimeCoreOf_of_mem hcL)
+    Subgroup.zpowers_le.2 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hcL)
   have hx : u ∈ Subgroup.zpowers c ⊔ pPrimeCoreOf 2 L := by
     have := Subgroup.mul_mem_sup (Subgroup.mem_zpowers c) hcu
     rwa [mul_inv_cancel_left] at this
@@ -104,17 +106,6 @@ theorem aux_dedekind {A O F : Subgroup X} (hFA : F ≤ A) (hFO : F ≤ normalize
     rw [h1]
     exact A.mul_mem hx (A.inv_mem (hFA hf))
   exact Subgroup.mul_mem_sup ⟨hoA, ho⟩ hf
-
-omit [Finite X] in
-theorem aux_mem_normalizer_centralizer_singleton {t u : X} (h : t * u = u * t) :
-    t ∈ normalizer (centralizer ({u} : Set X) : Set X) := by
-  apply mem_normalizer_of_map_conj_eq
-  have h1 := centralizer_singleton_map_mulEquiv (MulAut.conj t) u
-  have h2 : (MulAut.conj t) u = u := by
-    rw [MulAut.conj_apply, h]
-    group
-  rw [h2] at h1
-  exact h1.symm
 
 theorem IsIntrinsicIn.descend {H L T : Subgroup X} {u : X} {n : ℕ} (h : IsIntrinsicIn X H L u)
     (hn : IsDoubleCoverOfAlt (↥L ⧸ pPrimeCore 2 ↥L) n) (hT : IsPGroup 2 ↥T)
@@ -154,10 +145,10 @@ theorem IsIntrinsicIn.descend {H L T : Subgroup X} {u : X} {n : ℕ} (h : IsIntr
   have hTEu : T ≤ normalizer (Eu : Set X) := by
     refine oTwoPrimeOf_normalizes (A := T) (H := L ⊓ centralizer ({u} : Set X)) ?_
     intro t ht
-    exact mem_normalizer_inf (hTc' t ht).1 (aux_mem_normalizer_centralizer_singleton (hut t ht))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTc' t ht).1 (mem_normalizer_centralizer_singleton (hut t ht))
   have hEuQ : primeResidual 2 ↥Eu = ⊤ := primeResidual_oTwoPrimeOf _
   have hEuO : T ≤ normalizer (pPrimeCoreOf 2 Eu : Set X) :=
-    hTEu.trans (normalizer_le_normalizer_pPrimeCoreOf Eu)
+    hTEu.trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two Eu)
   have hEucomm : ∀ k ∈ Eu, ∀ t ∈ T, ⁅k, t⁆ ∈ pPrimeCoreOf 2 Eu := by
     intro k hk t ht
     have h1 : ⁅k, t⁆ ∈ Eu := by

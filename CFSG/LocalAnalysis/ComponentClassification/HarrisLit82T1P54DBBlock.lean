@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -41,20 +42,10 @@ theorem statedOmega_le_isoGroup (Q : (ι → K) → K) : StatedOmega Q ≤ isoGr
   rw [statedOmega_eq]
   exact Subgroup.commutator_le_self _
 
-theorem conj_mem_commutator {G : Type*} [Group G] {H : Subgroup G} {h x : G} (hh : h ∈ H)
-    (hx : x ∈ ⁅H, H⁆) : h * x * h⁻¹ ∈ ⁅H, H⁆ := by
-  have hH : H.map (MulAut.conj h).toMonoidHom ≤ H := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact mul_mem (mul_mem hh hy) (inv_mem hh)
-  have h1 : (MulAut.conj h).toMonoidHom x ∈ (⁅H, H⁆).map (MulAut.conj h).toMonoidHom :=
-    mem_map_of_mem _ hx
-  rw [map_commutator] at h1
-  exact commutator_mono hH hH h1
-
 theorem conj_mem_statedOmega {Q : (ι → K) → K} {h x : GL ι K} (hh : h ∈ isoGroup Q)
     (hx : x ∈ StatedOmega Q) : h * x * h⁻¹ ∈ StatedOmega Q := by
   rw [statedOmega_eq] at hx ⊢
-  exact conj_mem_commutator hh hx
+  exact conj_mem_commutator_self hh hx
 
 end Iso
 

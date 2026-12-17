@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcDataTw
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.RootTw
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,12 +51,6 @@ end Conclusions
 
 section Helpers
 
-theorem l154_mem_normalizer_of_normal {Ω : Type} [Group Ω] {S : Subgroup Ω} (hSn : S.Normal)
-    (x : Ω) : x ∈ Subgroup.normalizer (S : Set Ω) := by
-  have := hSn
-  rw [Subgroup.normalizer_eq_top S]
-  exact Subgroup.mem_top x
-
 theorem l154_centMod_of_conj_one {p : ℕ} {Ω : Type} [Group Ω] {S : Subgroup Ω} {x : Ω}
     (hqS : CFSG.Open.IsQuasisimple ↥S) (hxN : x ∈ Subgroup.normalizer (S : Set Ω)) {M : Type}
     [Group M] {H : Subgroup M} (θ : PSimple p S ≃* ↥H) (φx : MulAut ↥H)
@@ -80,7 +75,7 @@ theorem l154_langPicture_twE6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Typ
     (hJy : y ∈ Subgroup.normalizer (J : Set Ω)) (hcm : ¬ CentMod p S x) :
     L154LangPicture p y J := by
   classical
-  have hxN := l154_mem_normalizer_of_normal hSn x
+  have hxN := CFSG.normalizer_of_normal hSn x
   obtain ⟨K, _, _, e, k, σ, θ, φx, φy, h, T, hchar, he, hK, hσ, hT, hh, hhp, hfix, -, hφx, hφy,
     hindx, hindy⟩ := excTwE6_marking_data hp hp2 hQ hxp hyp hxy hInn hF
   have := hchar
@@ -104,7 +99,7 @@ theorem l154_langPicture_triD4 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Ty
     (hJy : y ∈ Subgroup.normalizer (J : Set Ω)) (hcm : ¬ CentMod p S x) :
     p ≠ 3 ∧ L154LangPicture p y J := by
   classical
-  have hxN := l154_mem_normalizer_of_normal hSn x
+  have hxN := CFSG.normalizer_of_normal hSn x
   obtain ⟨K, _, _, e, j, k, σ, θ, φx, φy, h, T, hchar, he, hjp, hK, hσ, hT, hh, hhp, hfix, -,
     hφx, hφy, hindx, hindy⟩ := excTriD4_marking_data hp hp2 hQ hxp hyp hxy hInn hF
   have := hchar

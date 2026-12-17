@@ -6,6 +6,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCFExceptionalModelCover
 public import CFSG.LocalAnalysis.EvenSmallLie.CyclicKernelSylow
 public import CFSG.LieType.Chevalley.EvenOuterInvolutionOddCoreE7E8
 public import CFSG.LieType.Chevalley.EvenOuterInvolutionOddCoreF4
+import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 
 public section
 
@@ -56,7 +57,7 @@ theorem hypothesisOne_E7_E8_of_inner
       rcases hτ with h | h
       · exact .inr (.inr (.inl h))
       · exact .inr (.inr (.inr (.inl h)))
-    exact (CFSG.RankThree.Chevalley.oddCore_eq_pPrimeCore_two' _).trans
+    exact (ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two _).trans
       (even_exceptional_inner_involution_full_centralizer_odd_core.1 τ f K hf hK hτ' H hIH α hαI hα)
   · exact even_E7_E8_outer_involution_full_centralizer_odd_core τ hτ hf K hK H hIH hαI hα
 
@@ -65,7 +66,7 @@ theorem hypothesisOne_F4_of_inner
     (hin : InnerInvolutionInput (adjointGroup .F4 K)) : HypothesisOne (adjointGroup .F4 K) := by
   refine hypothesisOne_of_inputs (fun H hIH α _ hα => ?_) hin (outerInvolutionInput_F4 hf K hK)
   by_cases hαI : α ∈ inner (adjointGroup .F4 K)
-  · exact (CFSG.RankThree.Chevalley.oddCore_eq_pPrimeCore_two' _).trans
+  · exact (ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two _).trans
       (even_exceptional_inner_involution_full_centralizer_odd_core.1 .F4 f K hf hK (.inl rfl) H
         hIH α hαI hα)
   · exact even_F4_outer_involution_full_centralizer_odd_core hf K hK H hIH hαI hα
@@ -76,7 +77,7 @@ theorem hypothesisOne_E6_of_inputs
     (hout : OuterInvolutionInput (adjointGroup .E6 K)) : HypothesisOne (adjointGroup .E6 K) := by
   refine hypothesisOne_of_inputs (fun H hIH α hαH hα => ?_) hin hout
   by_cases hαI : α ∈ inner (adjointGroup .E6 K)
-  · exact (CFSG.RankThree.Chevalley.oddCore_eq_pPrimeCore_two' _).trans
+  · exact (ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two _).trans
       (even_exceptional_inner_involution_full_centralizer_odd_core.1 .E6 f K hf hK (.inr (.inl rfl))
         H hIH α hαI hα)
   · exact (CFSG.RankThree.Chevalley.even_E6_twisted_E6_outer_involution_full_centralizer_odd_core
@@ -90,7 +91,7 @@ theorem hypothesisOne_twistedE6_of_inputs
     HypothesisOne (graphFixedRootGroup .E6 K σ.toRingHom) := by
   refine hypothesisOne_of_inputs (fun H hIH α hαH hα => ?_) hin hout
   by_cases hαI : α ∈ inner (graphFixedRootGroup .E6 K σ.toRingHom)
-  · exact (CFSG.RankThree.Chevalley.oddCore_eq_pPrimeCore_two' _).trans
+  · exact (ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two _).trans
       (even_exceptional_inner_involution_full_centralizer_odd_core.2 .E6 f K σ hf hK hσ H hIH α
         hαI hα)
   · exact (CFSG.RankThree.Chevalley.even_E6_twisted_E6_outer_involution_full_centralizer_odd_core

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcComp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCBasic
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -12,9 +15,8 @@ open Module Matrix CFSG Subgroup CFSG.ComponentClassification.CatalogueBOrthogon
 open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.Burgoyne.O CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.C (blockP exists_block_mul_of_commute
-  commute_of_mem_oIsoBlock commutatorElement_mul_mul commute_sign_of_mem
-  matrixDerived_le_isometryGroup)
-open CFSG.ComponentClassification.Burgoyne.PSL (diagGL commutatorElement_mul_mem_center)
+  commute_of_mem_oIsoBlock commute_sign_of_mem matrixDerived_le_isometryGroup)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] {d : ℕ}
@@ -28,10 +30,10 @@ theorem le_oBlock_sup (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i, w i
   intro a ha b hb
   obtain ⟨a₁, ha₁, a₂, ha₂, hae⟩ := exists_block_mul_of_commute hK hw J (hiso a ha) (hfix a ha)
   obtain ⟨b₁, hb₁, b₂, hb₂, hbe⟩ := exists_block_mul_of_commute hK hw J (hiso b hb) (hfix b hb)
-  rw [hae, hbe, commutatorElement_mul_mul (fun m hm n hn => commute_of_mem_oIsoBlock hw hm hn)
+  rw [hae, hbe, commutatorElement_mul_ch615 (fun m hm n hn => commute_of_mem_oIsoBlock hw hm hn)
     ha₁ hb₁ ha₂ hb₂]
-  exact mul_mem (mem_sup_left (commutator_mem_commutator ha₁ hb₁))
-    (mem_sup_right (commutator_mem_commutator ha₂ hb₂))
+  exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator ha₁ hb₁))
+    (Subgroup.mem_sup_right (commutator_mem_commutator ha₂ hb₂))
 
 theorem blockP_le_autFixed (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
     (J I : Finset (Fin d)) (hI : I = J ∨ I = Jᶜ) :
@@ -54,32 +56,14 @@ theorem blockP_commute {w : Fin d → K} (hw : ∀ i, w i ≠ 0) (J : Finset (Fi
   exact Subtype.ext (commute_of_mem_oIsoBlock hw (oBlock_le_oIsoBlock hw _ (mem_subgroupOf.1 hx))
     (oBlock_le_oIsoBlock hw _ (mem_subgroupOf.1 hy)))
 
-theorem le_normalizer_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ normalizer (A : Set G) := by
-  intro b hb
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : b * h * b⁻¹ = h := by rw [← hAB h hh b hb, mul_inv_cancel_right]
-    rw [e]
-    exact hh
-  · intro hh
-    have hc := hAB _ hh b hb
-    have e : b * h = b * (b * h * b⁻¹) := by
-      rw [← hc]
-      group
-    rw [mul_left_cancel e]
-    exact hh
-
 theorem normal_blockP {w : Fin d → K} (hw : ∀ i, w i ≠ 0) (J I : Finset (Fin d))
     (hI : I = J ∨ I = Jᶜ) :
     ((blockP K hw I).subgroupOf (blockP K hw J ⊔ blockP K hw Jᶜ)).Normal := by
   rcases hI with rfl | rfl
   · rw [normal_subgroupOf_iff_le_normalizer le_sup_left]
-    exact sup_le le_normalizer (le_normalizer_of_commute fun a ha b hb => blockP_commute hw I ha hb)
+    exact sup_le le_normalizer (le_normalizer_of_elementwise_commute fun a ha b hb => blockP_commute hw I ha hb)
   · rw [normal_subgroupOf_iff_le_normalizer le_sup_right]
-    exact sup_le (le_normalizer_of_commute fun a ha b hb => (blockP_commute hw J hb ha).symm)
+    exact sup_le (le_normalizer_of_elementwise_commute fun a ha b hb => (blockP_commute hw J hb ha).symm)
       le_normalizer
 
 theorem le_oBlock_of_map_le {w : Fin d → K} (hw : ∀ i, w i ≠ 0) {I : Finset (Fin d)}
@@ -99,7 +83,7 @@ theorem le_oBlock_of_map_le {w : Fin d → K} (hw : ∀ i, w i ≠ 0) {I : Finse
   obtain ⟨ω₁, hω₁, z₁, hz₁, e₁⟩ := hlift a ha
   obtain ⟨ω₂, hω₂, z₂, hz₂, e₂⟩ := hlift b hb
   have e : ⁅(⟨a, hle ha⟩ : H), ⟨b, hle hb⟩⁆ = ⁅ω₁, ω₂⁆ := by
-    rw [e₁, e₂, commutatorElement_mul_mem_center ω₁ ω₂ hz₁ hz₂]
+    rw [e₁, e₂, comm_mul_central ω₁ ω₂ hz₁ hz₂]
   have e' := congrArg Subtype.val e
   change ⁅a, b⁆ = ⁅(ω₁ : GL (Fin d) K), (ω₂ : GL (Fin d) K)⁆ at e'
   rw [e', commutatorElement_def]

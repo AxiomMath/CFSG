@@ -29,7 +29,7 @@ theorem rd_eq (w p j : Nat) : rd w p j = pg w (mask w) p j := by
   apply Nat.eq_of_testBit_eq
   intro k
   rw [PF.testBit_pgM]
-  simp only [e1, e2, e3, e4, e5, hq, hr, PF.mask_eq, Nat.shiftLeft_eq, Nat.one_mul,
+  simp only [e1, e2, e3, e4, e5, hq, hr, Orb.mask_eq', Nat.shiftLeft_eq, Nat.one_mul,
     Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
   by_cases hk : k < w
   · have hj : w * j = w * 16 * (j / 16) + w * (j % 16) := by
@@ -142,21 +142,19 @@ theorem wimg_cons (w : Nat) (S SI : Nat → Nat) (z : Int) (wd : List Int) (i : 
 
 variable {n w : Nat}
 
-theorem n32 (hn : n < 16777216) : n < 2 ^ 32 := Nat.lt_trans hn (by decide)
-
 theorem wordK_shr (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (S SI : Nat → Nat) :
     ∀ wd : List Int, wordK n w (mask w) (pidn n w) S SI wd >>> (n * w) = 0
   | [] => PF.pidn_shr hn hw
   | z :: wd => by
     rw [wordK_cons]
-    exact PF.pcomp_shr _ _ (n32 hn) (PF.w_pos hw)
+    exact PF.pcomp_shr _ _ (Raw.schP_lt32 hn) (PF.w_pos hw)
 
 theorem pg_wordK (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (S SI : Nat → Nat) :
     ∀ (wd : List Int) (i : Nat), i < n →
       pg w (mask w) (wordK n w (mask w) (pidn n w) S SI wd) i = wimg w S SI wd i
   | [], i, hi => PF.pg_pidn hn hw hi
   | z :: wd, i, hi => by
-    rw [wordK_cons, PF.pg_pcomp (n32 hn) hi, pg_wordK hn hw S SI wd i hi, wimg_cons, rd_eq]
+    rw [wordK_cons, PF.pg_pcomp (Raw.schP_lt32 hn) hi, pg_wordK hn hw S SI wd i hi, wimg_cons, rd_eq]
 
 theorem beq_of_fields {p q : Nat} (hw : 0 < w) (hp : p >>> (n * w) = 0) :
     Nat.beq p q = (Nat.beq (Nat.shiftRight q (Nat.mul n w)) 0 &&
@@ -200,13 +198,13 @@ theorem beq_pcomp_pidn (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (T TI : Nat) :
   constructor
   · intro e i hi
     have := congrArg (fun X => pg w (mask w) X i) e
-    simp only [PF.pg_pcomp (n32 hn) hi, PF.pg_pidn hn hw hi] at this
+    simp only [PF.pg_pcomp (Raw.schP_lt32 hn) hi, PF.pg_pidn hn hw hi] at this
     rw [rd_eq, rd_eq, this]
     exact Nat.beq_refl _
   · intro h
-    refine PF.eq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ (n32 hn) (PF.w_pos hw))
+    refine PF.eq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ (Raw.schP_lt32 hn) (PF.w_pos hw))
       (PF.pidn_shr hn hw) fun i hi => ?_
-    rw [PF.pg_pcomp (n32 hn) hi, PF.pg_pidn hn hw hi, ← rd_eq, ← rd_eq]
+    rw [PF.pg_pcomp (Raw.schP_lt32 hn) hi, PF.pg_pidn hn hw hi, ← rd_eq, ← rd_eq]
     exact Nat.eq_of_beq_eq_true (h i hi)
 
 theorem beq_pcomp_r (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (t g T : Nat) :
@@ -214,15 +212,15 @@ theorem beq_pcomp_r (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (t g T : Nat) :
       allN n (fun i => Nat.beq (rd w t i) (rd w g (rd w T i)))) := by
   rw [show Nat.beq t (pcomp n w (mask w) g T) = Nat.beq (pcomp n w (mask w) g T) t by
     rw [Bool.eq_iff_iff, Nat.beq_eq, Nat.beq_eq]; exact eq_comm,
-    beq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ (n32 hn) (PF.w_pos hw))]
+    beq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ (Raw.schP_lt32 hn) (PF.w_pos hw))]
   congr 1
   rw [Bool.eq_iff_iff, Raw.Orb.allN_iff, Raw.Orb.allN_iff]
   constructor
   · intro h i hi
-    rw [rd_eq, rd_eq, rd_eq, ← PF.pg_pcomp (n32 hn) hi, Nat.eq_of_beq_eq_true (h i hi)]
+    rw [rd_eq, rd_eq, rd_eq, ← PF.pg_pcomp (Raw.schP_lt32 hn) hi, Nat.eq_of_beq_eq_true (h i hi)]
     exact Nat.beq_refl _
   · intro h i hi
-    rw [PF.pg_pcomp (n32 hn) hi, ← rd_eq, ← rd_eq, ← rd_eq, Nat.eq_of_beq_eq_true (h i hi)]
+    rw [PF.pg_pcomp (Raw.schP_lt32 hn) hi, ← rd_eq, ← rd_eq, ← rd_eq, Nat.eq_of_beq_eq_true (h i hi)]
     exact Nat.beq_refl _
 
 theorem beq_pcomp_pcomp (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (a b c d : Nat) :
@@ -232,13 +230,13 @@ theorem beq_pcomp_pcomp (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (a b c d : Nat)
   constructor
   · intro e i hi
     have := congrArg (fun X => pg w (mask w) X i) e
-    simp only [PF.pg_pcomp (n32 hn) hi] at this
+    simp only [PF.pg_pcomp (Raw.schP_lt32 hn) hi] at this
     rw [rd_eq, rd_eq, rd_eq, rd_eq, this]
     exact Nat.beq_refl _
   · intro h
-    refine PF.eq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ (n32 hn) (PF.w_pos hw))
-      (PF.pcomp_shr _ _ (n32 hn) (PF.w_pos hw)) fun i hi => ?_
-    rw [PF.pg_pcomp (n32 hn) hi, PF.pg_pcomp (n32 hn) hi, ← rd_eq, ← rd_eq, ← rd_eq, ← rd_eq]
+    refine PF.eq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ (Raw.schP_lt32 hn) (PF.w_pos hw))
+      (PF.pcomp_shr _ _ (Raw.schP_lt32 hn) (PF.w_pos hw)) fun i hi => ?_
+    rw [PF.pg_pcomp (Raw.schP_lt32 hn) hi, PF.pg_pcomp (Raw.schP_lt32 hn) hi, ← rd_eq, ← rd_eq, ← rd_eq, ← rd_eq]
     exact Nat.eq_of_beq_eq_true (h i hi)
 
 theorem beq_pcomp_pidnT (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (H T TI : Nat) :

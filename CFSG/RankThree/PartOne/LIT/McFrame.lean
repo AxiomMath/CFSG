@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.LIT.McBasic
 public import CFSG.RankThree.Classical.TransvectionGeneration
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -16,16 +17,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 variable {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
   (H : Subgroup (V ≃ₗ[ZMod p] V))
 
-private theorem exists_dual_one_of_notMem {W : Submodule (ZMod p) V} {x : V} (hx : x ∉ W) :
-    ∃ f : Module.Dual (ZMod p) V, f x = 1 ∧ ∀ y ∈ W, f y = 0 := by
-  obtain ⟨ψ, hψx, hψ⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
-  refine ⟨(ψ x)⁻¹ • ψ, ?_, fun y hy => ?_⟩
-  · rw [LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hψx]
-  · have h : ψ y ∈ W.map ψ := Submodule.mem_map_of_mem hy
-    rw [hψ, Submodule.mem_bot] at h
-    rw [LinearMap.smul_apply, h, smul_zero]
-
-private theorem finrank_span_pair_eq_two {v w : V} {f : Module.Dual (ZMod p) V} (hv : v ≠ 0)
+public theorem finrank_span_pair_eq_two {v w : V} {f : Module.Dual (ZMod p) V} (hv : v ≠ 0)
     (hfv : f v = 0) (hfw : f w ≠ 0) :
     Module.finrank (ZMod p) (Submodule.span (ZMod p) {v, w}) = 2 := by
   have hli : LinearIndependent (ZMod p) ![v, w] := by

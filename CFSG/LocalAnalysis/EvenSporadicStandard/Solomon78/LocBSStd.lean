@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobLocal
 public import CFSG.LocalAnalysis.EvenSmallLie.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,9 +34,9 @@ theorem standard_of_unique {K : Subgroup X} {u : X} (hK : CFSG.Open.IsQuasisimpl
     rw [mem_normalizer_iff]
     intro x
     constructor
-    · exact fun hx => CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer hg hx
+    · exact fun hx => conj_mem_centralizer_of_mem_normalizer hg hx
     · intro hx
-      have h1 := CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer (inv_mem hg) hx
+      have h1 := conj_mem_centralizer_of_mem_normalizer (inv_mem hg) hx
       rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h1
   have hKg_perf : ∀ g : X, Group.IsPerfect (K.map (MulAut.conj g).toMonoidHom) := by
     intro g

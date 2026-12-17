@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.WCBasic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,20 +26,13 @@ theorem mul_comm_of_conj_mul_comm {g a b : G}
     _ = g * (g⁻¹ * b * g * (g⁻¹ * a * g)) * g⁻¹ := by rw [h]
     _ = b * a := by group
 
-theorem isPGroup_two_of_isElemAbelian {T : Subgroup G} (hT : IsElemAbelian 2 T) :
-    IsPGroup 2 T := CFSG.Open.IsElemAbelian.isPGroup hT
-
-theorem card_conjSubgroup (g : G) (T : Subgroup G) :
-    Nat.card (conjSubgroup g T) = Nat.card T :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem conjSubgroup_eq_of_le [Finite G] {T : Subgroup G} {g : G} (h : conjSubgroup g T ≤ T) :
     conjSubgroup g T = T :=
-  Subgroup.eq_of_le_of_card_ge h (card_conjSubgroup g T).ge
+  Subgroup.eq_of_le_of_card_ge h (RankThree.GF2n.Stroth80.natCard_conjSubgroup g T).ge
 
 theorem conjSubgroup_eq_of_ge [Finite G] {T : Subgroup G} {g : G} (h : T ≤ conjSubgroup g T) :
     conjSubgroup g T = T :=
-  (Subgroup.eq_of_le_of_card_ge h (card_conjSubgroup g T).le).symm
+  (Subgroup.eq_of_le_of_card_ge h (RankThree.GF2n.Stroth80.natCard_conjSubgroup g T).le).symm
 
 end Conjugates
 
@@ -138,9 +133,9 @@ theorem eq_of_le_normalizer_of_isWC [Finite G] {T U : Subgroup G} (hT : IsWC T)
   by_cases hbot : T = ⊥
   · subst hbot
     simp [conjSubgroup]
-  obtain ⟨h, hhT, hhC, hcomm⟩ := exists_fixed_mod_of_pGroup (isPGroup_two_of_isElemAbelian hT.1)
+  obtain ⟨h, hhT, hhC, hcomm⟩ := exists_fixed_mod_of_pGroup (Quasithin.G92.isPGroup_two_of_elem hT.1)
     (fun x hx y hy => elemAbelian_mul_comm hT.1 hx hy)
-    (isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hT.1 g))
+    (Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hT.1 g))
     (fun a ha t ht => conj_mem_of_mem_normalizer (hN ha) ht) (bot_le : (⊥ : Subgroup G) ≤ T)
     (fun hb => hbot hb.symm)
     (fun a _ c hc => by rw [Subgroup.mem_bot.1 hc]; simp)
@@ -155,28 +150,6 @@ theorem eq_of_le_normalizer_of_isWC [Finite G] {T U : Subgroup G} (hT : IsWC T)
 end WeaklyClosed
 
 section PGroupConjugates
-
-theorem exists_mem_normalizer_not_mem_of_pGroup [Finite G] {S H : Subgroup G} (hS : IsPGroup 2 S)
-    (hHS : H ≤ S) (hne : H ≠ S) :
-    ∃ x ∈ S, x ∈ Subgroup.normalizer (H : Set G) ∧ x ∉ H := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : H.subgroupOf S < ⊤ :=
-    lt_top_iff_ne_top.2 fun h => hne (le_antisymm hHS (Subgroup.subgroupOf_eq_top.1 h))
-  obtain ⟨x, hx, hxn⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  refine ⟨x, x.2, ?_, hxn⟩
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · intro hh
-    have := (hx ⟨h, hHS hh⟩).1 (by simpa [Subgroup.mem_subgroupOf] using hh)
-    simpa [Subgroup.mem_subgroupOf] using this
-  · intro hh
-    have hhS : h ∈ S := by
-      have : (x : G)⁻¹ * (x * h * x⁻¹) * x ∈ S :=
-        S.mul_mem (S.mul_mem (S.inv_mem x.2) (hHS hh)) x.2
-      simpa [mul_assoc] using this
-    have := (hx ⟨h, hhS⟩).2 (by simpa [Subgroup.mem_subgroupOf] using hh)
-    simpa [Subgroup.mem_subgroupOf] using this
 
 theorem eq_of_conj_le_pGroup [Finite G] {T S : Subgroup G} (hT : IsWC T) (hS : IsPGroup 2 S)
     (hTS : T ≤ S) {g : G} (hg : conjSubgroup g T ≤ S) : conjSubgroup g T = T := by
@@ -262,10 +235,10 @@ theorem eq_of_conj_le_centralizer_of_corBHyp [Finite G] {T : Subgroup G}
   have hAC : ∀ a ∈ conjSubgroup g T, ∀ h ∈ T ⊓ Subgroup.normalizer (conjSubgroup g T : Set G),
       a * h = h * a := by
     intro a ha h hh
-    have h1 : ⁅a, h⁆ ∈ T := comm_mem_of_mem_normalizer (hAN ha) hh.1
+    have h1 : ⁅a, h⁆ ∈ T := commutator_mem_of_normalizes (hAN ha) hh.1
     have h2 : ⁅a, h⁆ ∈ conjSubgroup g T := by
       rw [← commutatorElement_inv]
-      exact (conjSubgroup g T).inv_mem (comm_mem_of_mem_normalizer hh.2 ha)
+      exact (conjSubgroup g T).inv_mem (commutator_mem_of_normalizes hh.2 ha)
     have h3 : ⁅a, h⁆ ∈ T ⊓ conjSubgroup g T := ⟨h1, h2⟩
     rw [hTA, Subgroup.mem_bot] at h3
     exact commutatorElement_eq_one_iff_mul_comm.1 h3
@@ -273,9 +246,9 @@ theorem eq_of_conj_le_centralizer_of_corBHyp [Finite G] {T : Subgroup G}
     intro hCT
     refine hne ((hiff g).1 fun x hx y hy => ?_)
     exact (hAC y hy x (by rw [hCT]; exact hx)).symm
-  obtain ⟨h, hhT, hhC, hcomm⟩ := exists_fixed_mod_of_pGroup (isPGroup_two_of_isElemAbelian hab)
+  obtain ⟨h, hhT, hhC, hcomm⟩ := exists_fixed_mod_of_pGroup (Quasithin.G92.isPGroup_two_of_elem hab)
     (fun x hx y hy => elemAbelian_mul_comm hab hx hy)
-    (isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hab g))
+    (Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hab g))
     (fun a ha t ht => conj_mem_of_mem_normalizer (hAN ha) ht) inf_le_left hCne hAC
   have hid : conjSubgroup g (conjSubgroup (g⁻¹ * h * g) T) = conjSubgroup h (conjSubgroup g T) := by
     rw [conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup,

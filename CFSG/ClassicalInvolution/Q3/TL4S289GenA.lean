@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn26Mv
 public import CFSG.ClassicalInvolution.Q3.TL4S289Lnk
 public import CFSG.ClassicalInvolution.Q3.TL4LinkCases
 public import CFSG.RankThree.OddKernel.FixedPlaneKernel
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -281,7 +283,7 @@ theorem linkLayer_le_starMoveGrp (hL : TightLargeHypR 3 n Y R S t) {J : Subgroup
       orderOf_eq_prime (by
         rw [sq]
         exact Subtype.ext (show u * w * (u * w) = 1 by
-          rw [mul_mul_self_of_comm huw, hu.sq, hF.invK.sq, one_mul]))
+          rw [alg_sq huw, hu.sq, hF.invK.sq, one_mul]))
         (fun h => huw1 (congrArg Subtype.val h))
     refine sup_le ?_ ?_
     · rw [hbw, ← CFSG.RankThree.OddKernel.map_centralizer_eq_of_odd π hπs hodd2 how]

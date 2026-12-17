@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Smith81.LinOddDefs
 public import CFSG.RankThree.GF2n.Smith81.LinRank
 public import CFSG.RankThree.GF2n.Smith81.LinGammaAlg
 public import CFSG.RankThree.GF2n.Smith81.LinGammaCoord
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization
 
 public section
 
@@ -73,10 +75,10 @@ theorem range_eq_ker (B : LinearMap.BilinForm K E) (Qf : E → K) (hK2 : (2 : K)
     rintro _ ⟨e, rfl⟩
     exact LinearMap.mem_ker.mpr (hNN e)
   refine ⟨Submodule.eq_of_le_of_finrank_eq hle (by omega), hQN, ?_, ?_⟩
-  · have h := CFSG.RankThree.GF2n.finrank_map_add_finrank_inf_ker N W₁
+  · have h := HardMathSupport.Timmesfeld.DFour.finrank_map_add_finrank_inf_ker N W₁
     rw [inf_comm]
     omega
-  · have h := CFSG.RankThree.GF2n.finrank_map_add_finrank_inf_ker N W₂
+  · have h := HardMathSupport.Timmesfeld.DFour.finrank_map_add_finrank_inf_ker N W₂
     rw [inf_comm]
     omega
 
@@ -169,7 +171,7 @@ theorem gamma_conclusions_of_card_gen [Finite G]
         have := Q.mul_mem (Q.mul_mem (Q.inv_mem (hZQ hz)) hhQ') (hZQ hz)
         rwa [show z⁻¹ * (z * h * z⁻¹) * z = h by group] at this
       rwa [show z * h * z⁻¹ = h by rw [Z_central H hz hhQ]; group] at hh
-  have hprod := card_sup_mul_card_inf_of_normalizer hZn
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hZn
   unfold HasDimOn at hdim
   rw [hdim, hrcard] at hprod
   have h1 : Nat.card Z ^ (m + 1) * Nat.card ↥(⁅V, Subgroup.zpowers x⁆ ⊓ Z) =

@@ -80,7 +80,7 @@ theorem seeds : ∀ k < 46, ∀ j < 693, fi22UnitaryPoint ((fi22OuterArr693 (15 
   intro k hk j hj
   have h := allN_spec (rows k hk) j hj
   rw [Bool.and_eq_true, Nat.blt_eq, beq_iff_eq] at h
-  rw [Fi22F1O.arr693_eq (by omega), Orb.unpack_get hj, B_eq h.1, ← h.2, V_eq hk, B_eq hj,
+  rw [Fi22F1O.arr693_eq (by omega), SporSch.unpack_getT hj, B_eq h.1, ← h.2, V_eq hk, B_eq hj,
     tv_dec, norm_dec]
 
 theorem ufacts : Bound.UFacts :=
@@ -124,17 +124,17 @@ theorem chain : rawChainOK 693 ((fi22OuterStrong693 2).extract 0 fi22OuterUnitar
 
 private theorem perm16_zero : (fi22OuterPerm693 16 0 : Nat) = 2 := by
   have r16 := rep_fi22OuterPerm693 (L := 16) (by norm_num)
-  rw [← r16 0, Fi22F1O.arr693_eq (by norm_num), Orb.unpack_get (by norm_num)]
+  rw [← r16 0, Fi22F1O.arr693_eq (by norm_num), SporSch.unpack_getT (by norm_num)]
   decide +kernel
 
 private theorem perm15_zero : (fi22OuterPerm693 15 0 : Nat) = 0 := by
   have r15 := rep_fi22OuterPerm693 (L := 15) (by norm_num)
-  rw [← r15 0, Fi22F1O.arr693_eq (by norm_num), Orb.unpack_get (by norm_num)]
+  rw [← r15 0, Fi22F1O.arr693_eq (by norm_num), SporSch.unpack_getT (by norm_num)]
   decide +kernel
 
 private theorem perm15_two : (fi22OuterPerm693 15 2 : Nat) = 1 := by
   have r15 := rep_fi22OuterPerm693 (L := 15) (by norm_num)
-  rw [← r15 2, Fi22F1O.arr693_eq (by norm_num), Orb.unpack_get (by norm_num)]
+  rw [← r15 2, Fi22F1O.arr693_eq (by norm_num), SporSch.unpack_getT (by norm_num)]
   decide +kernel
 
 private theorem perm_noncomm_of_values (σ τ : Equiv.Perm (Fin 693))

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B514Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888R1b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888R2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -16,31 +18,17 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r : G}
   {B A K₁ K₂ : Subgroup G} {h : G}
 
-omit [Finite G] in
-private lemma s888parF_zpow_eq_one_or_self {a : G} (ha : a * a = 1) {x : G}
-    (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : a ^ (2 : ℕ) = 1 := by rwa [pow_two]
-  rw [zpow_eq_zpow_emod' k h2]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    show a ^ (k % (2 : ℤ)) = 1
-    rw [hk]; simp
-  · right
-    show a ^ (k % (2 : ℤ)) = a
-    rw [hk]; simp
-
 private lemma s888parF_t_not_mem_zpowers_z (h37 : Asc82Lemma37)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) : t ∉ zpowers z := by
   intro ht
-  rcases s888parF_zpow_eq_one_or_self c.z_mul_self ht with h1 | hz
+  rcases zpowers_cases c.z_mul_self ht with h1 | hz
   · exact c.t_ne_one h1
   · exact c.t_ne_z h37 hz
 
 private lemma s888parF_z_not_mem_zpowers_t (h37 : Asc82Lemma37)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) : z ∉ zpowers t := by
   intro hz
-  rcases s888parF_zpow_eq_one_or_self c.t_mul_self hz with h1 | ht
+  rcases zpowers_cases c.t_mul_self hz with h1 | ht
   · exact c.z_ne_one h1
   · exact c.t_ne_z h37 ht.symm
 
@@ -91,7 +79,7 @@ theorem par_inf_cent_le (h52a : Asc82Lemma52a) (h37 : Asc82Lemma37)
     · intro x hx
       have hxsq : x * x ∈ zpowers z :=
         Sec5B517Q8.sq_mem_zpowers hq hij hx.1.1
-      rcases s888parF_zpow_eq_one_or_self c.z_mul_self hxsq with h1 | hz
+      rcases zpowers_cases c.z_mul_self hxsq with h1 | hz
       · exact h1
       · exact absurd (hz ▸ mul_mem hx.2 hx.2) (s888parF_z_not_mem_centralizer h37 c)
   intro x hxR hxt hxD

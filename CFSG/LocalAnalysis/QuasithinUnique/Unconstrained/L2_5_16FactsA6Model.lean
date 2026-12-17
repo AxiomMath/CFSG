@@ -3,16 +3,13 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsS6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinA6
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.QuasithinUnique.Unc25K1.A6Model
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts Equiv
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem exists_pslEquiv :
     ∃ (θ : ↥s6 →* Perm (Fin 6)) (ψ : ↥A6Models.psl29 ≃* alternatingGroup (Fin 6)),
@@ -25,7 +22,7 @@ theorem exists_pslEquiv :
   have hinj : Function.Injective ψ₀ := fun a b h =>
     Subgroup.inclusion_injective _ (hθinj (congrArg Subtype.val h))
   have hbij : Function.Bijective ψ₀ :=
-    hinj.bijective_of_nat_card_le (by rw [card_psl29, card_alt6])
+    hinj.bijective_of_nat_card_le (by rw [card_psl29, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
   exact ⟨θ, MulEquiv.ofBijective ψ₀ hbij, hθinj, fun x => rfl⟩
 
 @[expose] def conjAut (a : ↥A6Models.autA6) : MulAut ↥A6Models.psl29 where

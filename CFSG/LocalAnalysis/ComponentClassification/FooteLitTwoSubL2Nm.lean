@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5L2Model
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -16,12 +17,6 @@ theorem twist_pow' (ε : Bool) (x : Fˣ) (j : ℕ) : twist F ε (x ^ j) = twist 
   cases ε
   · rfl
   · simp [inv_pow]
-
-theorem finite_pGammaL2 : Finite (PGammaL2 F) := by
-  have : Finite (PGL2 F) :=
-    Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
-  exact Finite.of_injective (fun x : PGammaL2 F => (x.left, x.right)) fun x y hxy =>
-    SemidirectProduct.ext (congrArg Prod.fst hxy) (congrArg Prod.snd hxy)
 
 theorem mem_zpowers_sq_iff (hodd : IsOddPrimePower (Nat.card F)) (b : Fˣ) :
     b ∈ zpowers (stdGen F ^ 2) ↔ b ^ 2 ^ (twoVal F - 1) = 1 := by
@@ -45,7 +40,7 @@ theorem stdGen_pow_half (hodd : IsOddPrimePower (Nat.card F)) :
   have h1 := one_le_twoVal hodd
   have h2 : stdGen F ^ 2 ^ (twoVal F - 1) * stdGen F ^ 2 ^ (twoVal F - 1) = 1 := by
     rw [pow_half_mul_self hodd, ← orderOf_stdGen, pow_orderOf_eq_one]
-  rcases eq_one_or_neg_one_of_mul_self h2 with h | h
+  rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one h2 with h | h
   · exfalso
     have h3 := orderOf_le_of_pow_eq_one (by positivity) h
     rw [orderOf_stdGen] at h3
@@ -55,7 +50,7 @@ theorem stdGen_pow_half (hodd : IsOddPrimePower (Nat.card F)) :
 
 theorem pow_half_eq_one_or (hodd : IsOddPrimePower (Nat.card F)) {b : Fˣ}
     (hb : b ^ 2 ^ twoVal F = 1) : b ^ 2 ^ (twoVal F - 1) = 1 ∨ b ^ 2 ^ (twoVal F - 1) = -1 := by
-  apply eq_one_or_neg_one_of_mul_self
+  apply GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one
   rw [pow_half_mul_self hodd, hb]
 
 theorem nm_mem_stdT_iff (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare (-1 : F))

@@ -5,6 +5,7 @@ import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 import CFSG.LocalAnalysis.ComponentInitial.ParabolicLocalCharacteristicTransfer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -124,21 +125,6 @@ theorem exists_orderOf_eq_two_of_isPGroup {G : Type*} [Group G] [Finite G] (T : 
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := T) 2 h2
   exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
 
-theorem isSolvable_centralizer_of_isSolvable_centralizer_coe {G : Type*} [Group G]
-    (H : Subgroup G) (t : H) (h : Group.IsSolvable (centralizer ({(t : G)} : Set G))) :
-    Group.IsSolvable (centralizer ({t} : Set H)) := by
-  let f : centralizer ({t} : Set H) →* centralizer ({(t : G)} : Set G) :=
-    ((H.subtype.comp (centralizer ({t} : Set H)).subtype)).codRestrict
-      (centralizer ({(t : G)} : Set G)) (by
-        intro x
-        rw [mem_centralizer_singleton_iff]
-        have := mem_centralizer_singleton_iff.mp x.2
-        exact congrArg Subtype.val this)
-  refine Group.isSolvable_of_isSolvable_injective (f := f) ?_
-  intro x y hxy
-  have h1 : (f x).1 = (f y).1 := congrArg Subtype.val hxy
-  exact Subtype.ext (Subtype.ext h1)
-
 theorem isTwoConstrained_of_isPLocal {G : Type*} [Group G] [Finite G]
     (hsolv : ∀ x : G, orderOf x = 2 → Group.IsSolvable (centralizer ({x} : Set G)))
     (H : Subgroup G) (hH : IsPLocal 2 H) : IsTwoConstrained H := by
@@ -149,6 +135,6 @@ theorem isTwoConstrained_of_isPLocal {G : Type*} [Group G] [Finite G]
   exact isTwoConstrained_of_normal_pGroup_of_isSolvable_centralizer (T.subgroupOf H)
     (hT2.of_equiv (subgroupOfEquivOfLe hTH).symm) (t := (⟨t, hTH htT⟩ : H))
     (mem_subgroupOf.mpr htT)
-    (isSolvable_centralizer_of_isSolvable_centralizer_coe H ⟨t, hTH htT⟩ (hsolv t ht2))
+    (isSolvable_centralizer_subgroup H ⟨t, hTH htT⟩ (hsolv t ht2))
 
 end CFSG.GH74

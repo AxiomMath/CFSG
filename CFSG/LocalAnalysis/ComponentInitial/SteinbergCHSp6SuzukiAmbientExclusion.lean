@@ -36,22 +36,6 @@ local notation "M₃" => Matrix (Fin 3) (Fin 3) (ZMod 2)
 
 namespace SteinbergCH
 
-theorem lieModel_of_center_eq_bot {X : Type} [Group X] (hX : center X = ⊥) {t : StatedLieTag}
-    {n p f : ℕ} (h : CFSG.Blueprint.LieModel (X ⧸ center X) t n p f) :
-    CFSG.Blueprint.LieModel X t n p f :=
-  CFSG.Blueprint.LieModel.of_quotient_center hX h
-
-theorem oddCore_eq_bot_of_involution {G : Type} [Group G] [Finite G] (hG : IsSimpleGroup G)
-    {z : G} (hz : orderOf z = 2) : CFSG.oddCore G = ⊥ := by
-  rw [CFSG.oddCore, sSup_eq_bot]
-  rintro N ⟨hNn, hNodd⟩
-  rcases @Subgroup.Normal.eq_bot_or_eq_top G _ hG N hNn with h | h
-  · exact h
-  · exfalso
-    rw [h, Subgroup.card_top] at hNodd
-    have h2 : 2 ∣ Nat.card G := hz ▸ orderOf_dvd_natCard z
-    exact (Nat.not_even_iff_odd.mpr hNodd) (even_iff_two_dvd.mpr h2)
-
 theorem not_normal_of_mem_centralizer {G : Type} [Group G] (hG : IsSimpleGroup G)
     (hGn : ∃ x y : G, x * y ≠ y * x) {L : Subgroup G} (hLq : CFSG.Assembly.IsQuasisimple L)
     {z : G} (hzC : z ∈ centralizer (L : Set G)) (hz1 : z ≠ 1) : ¬ L.Normal := by
@@ -179,7 +163,7 @@ theorem standard_binary_symplectic_six_elementary_lagrangian_Suzuki_ambient_excl
     rintro rfl
     rw [orderOf_one] at hz
     exact absurd hz (by norm_num)
-  have hG : CFSG.oddCore G = ⊥ := SteinbergCH.oddCore_eq_bot_of_involution hGs hz
+  have hG : CFSG.oddCore G = ⊥ := EvenSporadicStandard.HSStd.Zassenhaus.asm_oddCore_eq_bot hGs hz
   have hLn : ¬ L.Normal := SteinbergCH.not_normal_of_mem_centralizer hGs hGn hL.1 hzC hz1
   have hmodelL : CFSG.Blueprint.LieModel L .PSp 3 2 1 :=
     SteinbergCH.lieModel_of_center_eq_bot hZ hmodel

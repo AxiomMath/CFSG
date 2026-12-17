@@ -126,7 +126,7 @@ theorem rckRootLine_of_chevalleyExtras {K : Type} [Group K] {D : UniversalRootDa
   have hreflrefl : CFSG.LieType.RootSystem.reflection D.cartan i
       (CFSG.LieType.RootSystem.reflection D.cartan i β) = β := by
     have h := congrArg (fun f : Module.End ℤ (Fin D.rank → ℤ) => f β)
-      (CFSG.LieType.RootSystem.reflection_mul_self (D.isFiniteType.apply_self i))
+      (CFSG.LieType.RootSystem.reflection_mul_self (D.isFiniteType.isGeneralizedCartan.diag i))
     simpa [mul_apply_eq_comp] using h
   have hrefl : CFSG.LieType.RootSystem.reflection D.cartan i β ∈ D.roots := by
     have h := (CFSG.LieType.Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible).refl_mem
@@ -137,7 +137,7 @@ theorem rckRootLine_of_chevalleyExtras {K : Type} [Group K] {D : UniversalRootDa
   have hsum : (∑ j, D.cartan i j *
       (CFSG.LieType.RootSystem.reflection D.cartan i β) j) = -c₀ := by
     rw [← CFSG.LieType.RootSystem.coroot_apply,
-      CFSG.LieType.RootSystem.coroot_reflection (D.isFiniteType.apply_self i),
+      CFSG.LieType.RootSystem.coroot_reflection (D.isFiniteType.isGeneralizedCartan.diag i),
       CFSG.LieType.RootSystem.coroot_apply]
   have hesβ1 : (esβ : F) = 1 := by
     rcases hesβ with h | h

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256i2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256j
 import all CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256i2
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -129,7 +132,7 @@ theorem charElem_mem_map_CQ (hK : ringChar K = ℓ) (hℓp : ℓ.Prime) {a : Fin
   obtain ⟨Nt, hNt, hlN⟩ := exists_coprime_pow_eq_one_algClosure hℓp hK l
   have htN : t ^ Nt = 1 := by
     rw [hl]
-    exact rootDiagUnit_pow_eq_one_of_forall hlN
+    exact HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hlN
   have hvC : v ∈ CQ σ i := by
     rw [hvtx]
     exact mem_of_charElem_of_mul htN' htN hNt hx (by rw [← hvtx]; exact hvn)
@@ -160,7 +163,7 @@ theorem compCharElem_inner_three (hK : ringChar K = 3) {p : ℕ} (hp : p.Prime) 
       exact CFSG.HardMathSupport.Timmesfeld.CrossChar.isPerfect_componentRootSpan_of_sq_ne_one
         (K := fixSubfield σ) (χ := rootCharHom a) ht₀ i
     · have hL3 : ringChar (AlgebraicClosure K) = 3 := by
-        rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure, hK]
+        rw [ringChar_algebraicClosure, hK]
       have : CharP (AlgebraicClosure K) 3 := hL3 ▸ ringChar.charP (AlgebraicClosure K)
       have h2L : (2 : AlgebraicClosure K) ≠ 0 := by
         intro h
@@ -170,7 +173,7 @@ theorem compCharElem_inner_three (hK : ringChar K = 3) {p : ℕ} (hp : p.Prime) 
       have h2 : (2 : fixSubfield σ) ≠ 0 := fun h => h2L (by
         have h' := congrArg (fixSubfield σ).subtype h
         rwa [map_ofNat, map_zero] at h')
-      have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+      have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
       have hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
         cases τ <;> simp
       rcases hτ with rfl | rfl | hτ | hτ | hτ | hτ
@@ -373,7 +376,7 @@ theorem exists_perfect_mul_coprime_three (hK : ringChar K = 3) {p : ℕ} (hp : p
         Nat.Coprime (Nat.card (orbitCharClosure S 3 O.1)) p}, orbitCharClosure S 3 O.1.1 := ⟨_, rfl⟩
   have hPperf : ⁅P, P⁆ = P := by
     rw [hPdef]
-    exact commutator_iSup_eq_charQ Pf hPfperf
+    exact Quasithin.A3.commutator_iSup_eq_of_perfect Pf hPfperf
   have hPle : P ≤ S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
     rw [hPdef]
     exact iSup_le hPfle
@@ -473,7 +476,7 @@ theorem qGenCoprime_three_of_langSetup {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   classical
   intro s hs ⟨n, hn⟩
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hι β _ hβ, hrange]
+    rw [GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ, hrange]
   have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a}).comap ι = fixSubgroup β := by
     rw [← hfix]
     exact Subgroup.comap_map_eq_self_of_injective hι _
@@ -496,14 +499,14 @@ theorem qGenCoprime_three_of_langSetup {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   have hcompR : ∀ i : Q, IsComponentOf (R i.1) (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a}) := by
     intro i
     obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i.1
-    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple i.2⟩
+    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, GLTheoremA.T263.DX.open_of_native i.2⟩
   have hRrange : ∀ i : Q, R i.1 ≤ ι.range := fun i => (hcompR i).1.trans hCdrange
   let Fq : Q → Subgroup C := fun i => (R i.1).comap ι
   have hmapF : (⨆ i, Fq i).map ι = ⨆ i : Q, R i.1 := by
     rw [Subgroup.map_iSup]
     exact iSup_congr fun i => Subgroup.map_comap_eq_self (hRrange i)
   have hLℓ : ringChar (AlgebraicClosure K) = 3 := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure, hK]
+    rw [ringChar_algebraicClosure, hK]
   have hFchev : ∀ i : Q, Inputs256e.IsChevSub 3 β (Fq i) := by
     intro i
     have hc := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isComponentOf_comap_of_injective ι hι
@@ -514,7 +517,7 @@ theorem qGenCoprime_three_of_langSetup {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
       (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self (hRrange i)))
     have hdata := hres τ (AlgebraicClosure K) p₀ S a hT hap h1 i.1 i.2
     rw [hLℓ] at hdata
-    exact ⟨hsub, hq, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr
+    exact ⟨hsub, hq, GLTheoremA.I141F.isChevSimple_congr'
       (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm hdata.chev⟩
   have hgF : g ∈ (⨆ i, Fq i).map ι := by
     rw [hmapF]

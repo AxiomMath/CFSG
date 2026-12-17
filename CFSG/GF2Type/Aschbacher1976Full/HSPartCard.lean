@@ -4,6 +4,8 @@ public import CFSG.GF2Type.Aschbacher1976Full.HSBurnsideLayer2
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartCardSylow
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartCardBound
 public import CFSG.GF2Type.Aschbacher1976Full.WidthZ1
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,23 +27,9 @@ theorem ZF_inv_conj_eq {z : G} {w : ℕ} {Z A : Subgroup G} (hD : Width.Z4Data z
 
 theorem isPGroup_ZF {z u : G} {w : ℕ} {Z A : Subgroup G} (hD : Width.Z4Data z w Z A)
     (hz : orderOf z = 2) (hF2 : IsPGroup 2 (Fz z)) (hu : IsConj z u) : IsPGroup 2 ↥(ZF u) := by
-  obtain ⟨g, rfl⟩ := BL.exists_inv_conj hu
+  obtain ⟨g, rfl⟩ := exists_inv_conj hu
   rw [ZF_inv_conj_eq hD hz hF2]
-  exact IsPGroup.of_card (n := 2) (by rw [Width.card_conjugate', hD.card_Z]; norm_num)
-
-theorem three_le_card {E : Subgroup G} {a b c : G} (ha : a ∈ E) (hb : b ∈ E) (hc : c ∈ E)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) : 3 ≤ Nat.card E := by
-  have h3 : ({a, b, c} : Set G).ncard = 3 := Set.ncard_eq_three.mpr ⟨a, b, c, hab, hac, hbc, rfl⟩
-  have hsub : ({a, b, c} : Set G) ⊆ (E : Set G) := by
-    intro x hx
-    rcases hx with rfl | rfl | rfl
-    · exact ha
-    · exact hb
-    · exact hc
-  have h := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [h3] at h
-  have e : Nat.card E = (E : Set G).ncard := Nat.card_coe_set_eq (E : Set G)
-  omega
+  exact IsPGroup.of_card (n := 2) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hD.card_Z]; norm_num)
 
 theorem eq_four_or_eight {n : ℕ} (h3 : 3 ≤ 2 ^ n) (h8 : 2 ^ n ≤ 8) : 2 ^ n = 4 ∨ 2 ^ n = 8 := by
   have hn : n ≤ 3 := by
@@ -85,7 +73,7 @@ theorem hsPartCard_holds : HSPartCard := by
     Subgroup.subset_closure ⟨hucj, le_sup_left.trans hKT⟩
   have hz1 : z ≠ 1 := fun h => by simp [h] at hz
   have h3 : 3 ≤ Nat.card ↥(ET (T : Subgroup G) z) :=
-    Card.three_le_card (one_mem _) hz_mem hu_mem hz1.symm (BL.ne_one_of_isConj hz hucj).symm
+    three_le_card_of_distinct (one_mem _) hz_mem hu_mem hz1.symm (BL.ne_one_of_isConj hz hucj).symm
       hunz.symm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hF2.to_le hETF)

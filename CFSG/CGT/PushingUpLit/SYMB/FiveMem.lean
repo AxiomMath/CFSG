@@ -40,7 +40,7 @@ theorem V_le_T (S : SymSetting G T V 5 φ ψ T') : V ≤ T :=
 omit [Finite Γ] in
 theorem V₁_elemAbelian (S : SymSetting G T V 5 φ ψ T') (hV : V1Iso S V₁) :
     IsElemAbelian 2 V₁ :=
-  isElemAbelian_of_le' S.data.elemAbelian hV.le
+  LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le S.data.elemAbelian hV.le
 
 omit [Finite Γ] in
 theorem V₁_comm_ker (S : SymSetting G T V 5 φ ψ T') (hV : V1Iso S V₁) {v r : Γ} (hv : v ∈ V₁)
@@ -63,11 +63,11 @@ theorem V₁_inf_eq (S : SymSetting G T V 5 φ ψ T') (hV : V1Iso S V₁) {A : S
   rw [← hV.inf_centralizer_eq_Cfix hAG]
   apply le_antisymm
   · intro v hv
-    exact ⟨hv.1, Subgroup.mem_centralizer_iff.2 fun a ha => elemAb_comm hA.2.1 ha hv.2⟩
+    exact ⟨hv.1, Subgroup.mem_centralizer_iff.2 fun a ha => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA.2.1 ha hv.2⟩
   · intro v hv
     refine ⟨hv.1, ?_⟩
     have hX : V₁ ⊓ Subgroup.centralizer (A : Set Γ) ≤ A := by
-      refine maxElemAb_le_of_commute hA (isElemAbelian_of_le' (V₁_elemAbelian S hV) inf_le_left)
+      refine maxElemAb_le_of_commute hA (LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le (V₁_elemAbelian S hV) inf_le_left)
         (inf_le_left.trans (hV.le.trans (V_le_T S))) fun x hx a ha => ?_
       exact (Subgroup.mem_centralizer_iff.1 hx.2 a ha).symm
     exact hX hv
@@ -79,7 +79,7 @@ theorem sixteen_le (S : SymSetting G T V 5 φ ψ T') (hV : V1Iso S V₁) {A : Su
   have hV₁R : V₁ ≤ kerG G φ := hV.le.trans (V_le_kerG S)
   set AR : Subgroup Γ := A ⊓ kerG G φ with hAR
   have hARA : AR ≤ A := inf_le_left
-  have hARel : IsElemAbelian 2 AR := isElemAbelian_of_le' hA.2.1 hARA
+  have hARel : IsElemAbelian 2 AR := LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le hA.2.1 hARA
   have hjoin : IsElemAbelian 2 (V₁ ⊔ AR) :=
     isElemAbelian_sup_of_commute (V₁_elemAbelian S hV) hARel fun v hv r hr =>
       V₁_comm_ker S hV hv (Subgroup.mem_inf.1 hr).2

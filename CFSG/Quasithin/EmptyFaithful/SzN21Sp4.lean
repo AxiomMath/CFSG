@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN21Sl3
 public import CFSG.Quasithin.EmptyFaithful.SzN2Sp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -16,13 +19,6 @@ namespace SzN21
 section Sp4
 
 variable {K : Type} [Field K]
-
-theorem exists_units_orderThree_of_dvd [Finite K] (h : 3 ∣ Nat.card K - 1) :
-    ∃ ω : Kˣ, orderOf ω = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h' : 3 ∣ Nat.card Kˣ := by rw [Nat.card_units]; exact h
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' 3 h'
-  exact ⟨ω, hω⟩
 
 theorem three_dvd_sub_one_of_dvd_mul {q a b e : ℕ} (hq : q = 2 ^ e) (h : 3 ∣ q ^ a * (q - 1) ^ b) :
     3 ∣ q - 1 := by
@@ -72,14 +68,14 @@ theorem rbProp_unipotent_two [Finite K] [CharP K 2] {e : ℕ} (hK : Nat.card K =
     have h5 : 1 < Nat.card K ^ (2 ^ 2) := Nat.one_lt_pow (by norm_num) (by omega)
     omega
   · intro R hUR hRs
-    exact sp4_solvable_overgroup_le_normalizer hK4 (unipotent 2 K) R isSylowTwoOf_unipotent hUR hRs
+    exact sp4_solvable_overgroup_le_normalizer hK4 (unipotent 2 K) R LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top hUR hRs
   · rintro ⟨y, hy, hy3⟩
     rw [normalizer_unipotent] at hy
     have hdvd : 3 ∣ Nat.card (borelSubgroup 2 K) := by
       have := orderOf_dvd_natCard (⟨y, hy⟩ : borelSubgroup 2 K)
       rwa [Subgroup.orderOf_mk, hy3] at this
     rw [card_borelSubgroup] at hdvd
-    obtain ⟨ω, hω⟩ := exists_units_orderThree_of_dvd (three_dvd_sub_one_of_dvd_mul hK hdvd)
+    obtain ⟨ω, hω⟩ := exists_unit_orderOf_three (three_dvd_sub_one_of_dvd_mul hK hdvd)
     obtain ⟨E, hE, hE3, hEe, hEc⟩ := exists_elemAbelian_nine (torusSp4 K) torusSp4_injective
       (N := borelSubgroup 2 K) torusSp4_mem_borel hω
     exact ⟨E, by rw [normalizer_unipotent]; exact hE, hE3, hEe, hEc⟩
@@ -96,8 +92,8 @@ theorem rankTwoBorel_sp4 {Ω : Type} [Group Ω] {X S : Subgroup Ω} [Finite K] {
   have hcard : Fintype.card K = 2 ^ e := by rw [← Nat.card_eq_fintype_card]; exact hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcp : CharP K 2 := charP_of_card_eq_prime_pow hcard
-  have h4 := exists_finset_card_four (four_le_card_of_two_pow hK he)
-  exact rankTwoBorel_of_model iso hS isSylowTwoOf_unipotent (rbProp_unipotent_two hK h4)
+  have h4 := exists_finset_four (four_le_of_card hK he)
+  exact rankTwoBorel_of_model iso hS LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top (rbProp_unipotent_two hK h4)
 
 end Sp4
 

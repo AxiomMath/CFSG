@@ -9,6 +9,7 @@ import CFSG.Certificates.Kernel.Co2ElevenSnd.Level
 import CFSG.Certificates.Kernel.Co2ElevenSnd.Sift
 import CFSG.Certificates.Kernel.Spor.PK.NatChain
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -78,14 +79,6 @@ private theorem centK_facts {WV : Nat → Nat} {ws : List (List Int)} {ids : Lis
   unfold centK at h
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, Nat.beq_eq] at h
   exact ⟨h.1, nodup_of_nodupK h.2⟩
-
-private theorem arr_getD (a : Array Nat) (i : Nat) : a[i]! = a.toList.getD i 0 := by
-  rw [← Array.getElem!_toList, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rfl
-
-private theorem getD_mem {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  rw [List.getD_eq_getElem _ _ h]
-  exact List.getElem_mem h
 
 private theorem foldl_mul_congr {f g : Nat → Nat} : ∀ (l : List Nat) (a : Nat),
     (∀ i ∈ l, f i = g i) →
@@ -165,7 +158,7 @@ private theorem tree_eq {LC : Array Table} {LCf : Nat → Nat} {NL : Nat} {base 
     (hb : ∀ b ∈ base.toList, b < 2300) (hi : i < base.size) :
     (chainTrees 2300 LC base)[i]! =
       treeOf 2300 (BS.run (tabF LC) (lvK LCf NL base.toList i) 2300 (base.toList.getD i 0)) := by
-  have hr : base.toList.getD i 0 < 2300 := hb _ (getD_mem (by simpa using hi))
+  have hr : base.toList.getD i 0 < 2300 := hb _ (KS.PK.bs_getD_mem (by simpa using hi))
   have hF : ∀ l ∈ (lvK LCf NL base.toList i).toArray.toList, ∀ x < 2300, tabF LC l x < 2300 := by
     intro l hl x hx
     have hl' : l ∈ lvK LCf NL base.toList i := by simpa using hl
@@ -173,7 +166,7 @@ private theorem tree_eq {LC : Array Table} {LCf : Nat → Nat} {NL : Nat} {base 
     show ap LC[l]! x < 2300
     rw [h'.1]
     exact h'.2
-  rw [trees_get hi, lev_eq hLs hTR hb i, arr_getD base i, treeBFS_eq (by decide) hr hF,
+  rw [trees_get hi, lev_eq hLs hTR hb i, LQT.BW.Pf.arr_getN base i, treeBFS_eq (by decide) hr hF,
     List.toList_toArray]
 
 private theorem basics {words : Array (List Int)} {is ih : Nat} {chain : List Nat}
@@ -266,7 +259,7 @@ private theorem common {words : Array (List Int)} {is ih : Nat} {chain : Array N
   have hr : ∀ i < m, (baseK WV is ih m).getD i 0 < 2300 := by
     intro i hi
     rw [← hbase]
-    exact hb _ (getD_mem (by simpa [hbs] using hi))
+    exact hb _ (KS.PK.bs_getD_mem (by simpa [hbs] using hi))
   have hts : trees.size = m := by
     rw [et]
     simp [chainTrees, hbs]
@@ -322,7 +315,7 @@ private theorem common {words : Array (List Int)} {is ih : Nat} {chain : Array N
     rw [List.all_eq_true]
     intro i hi
     have hi' := List.mem_range.1 hi
-    rw [htree i hi', lev_eq hLCs' hLC' hb i, arr_getD base i, hbase]
+    rw [htree i hi', lev_eq hLCs' hLC' hb i, LQT.BW.Pf.arr_getN base i, hbase]
     exact treeOK_of_level hLC' (hr i hi') (hlv i hi')
   ·
     rw [foldl_mul_congr (f := fun i => trees[i]!.pts.size) (g := fun i => szs.getD i 0)
@@ -392,8 +385,8 @@ private theorem seven_extras {words : Array (List Int)} {is ih : Nat} {ids : Arr
         unfold centTabs7
         rw [getElem!_pos _ t (by simpa using ht), Array.getElem_map, Array.getElem_range,
           getElem!_pos _ (t % 8) (by simpa using ht8), Array.getElem_map,
-          ← getElem!_pos ids (t % 8) ht8, arr_getD ids (t % 8)]
-      have hmem : ids.toList.getD (t % 8) 0 ∈ ids.toList := getD_mem (by rw [hl8]; omega)
+          ← getElem!_pos ids (t % 8) ht8, LQT.BW.Pf.arr_getN ids (t % 8)]
+      have hmem : ids.toList.getD (t % 8) 0 ∈ ids.toList := KS.PK.bs_getD_mem (by rw [hl8]; omega)
       have hC := compT_TR' (powT_TR' hY (t / 8)) (hw _ hmem)
       have a1 : ap (compT 2300 (powT 2300 (t / 8) Y) L[2 * ids.toList.getD (t % 8) 0]!) ω =
           itr (ap12 (WV is)) (t / 8) (ap12 (WV (ids.toList.getD (t % 8) 0)) ω) :=

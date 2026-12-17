@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryHermitian
 public import CFSG.LinearAlgebra.UnitaryInvolutionIndex.UnitaryForm
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.Unitary
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -87,11 +88,6 @@ theorem hermForm_separatingLeft : (hermForm hK J).SeparatingLeft := by
     simpa using h
   exact J.form_nondegenerate (Matrix.exists_vecMul_eq_zero_iff.mp ⟨_, hσx, hvec⟩)
 
-theorem toLin_apply' (g : GL (Fin n) K) (x : Fin n → K) :
-    ((Matrix.GeneralLinearGroup.toLin g : LinearMap.GeneralLinearGroup K (Fin n → K)) :
-      (Fin n → K) →ₗ[K] Fin n → K) x = (g : Matrix (Fin n) (Fin n) K) *ᵥ x :=
-  rfl
-
 theorem forall_hermForm_mulVec_iff (hJ : ∀ c, J.conj c = hK.bar c)
     (A : Matrix (Fin n) (Fin n) K) :
     (∀ x y, hermForm hK J (A *ᵥ x) (A *ᵥ y) = hermForm hK J x y) ↔
@@ -111,12 +107,12 @@ theorem toLin_mem_sesqSpecialUnitaryGroup_iff (hJ : ∀ c, J.conj c = hK.bar c)
     Matrix.GeneralLinearGroup.toLin g ∈ sesqSpecialUnitaryGroup (hermForm hK J) ↔
       g ∈ J.specialSubgroup := by
   rw [mem_sesqSpecialUnitaryGroup, mem_sesqUnitaryGroup, HermitianForm.mem_specialSubgroup_iff]
-  simp only [toLin_apply']
+  simp only [CFSG.toLin_val_apply]
   rw [forall_hermForm_mulVec_iff hJ]
   have hdet : LinearMap.det ((Matrix.GeneralLinearGroup.toLin g :
       LinearMap.GeneralLinearGroup K (Fin n → K)) : (Fin n → K) →ₗ[K] Fin n → K) =
       (g : Matrix (Fin n) (Fin n) K).det := by
-    rw [Matrix.GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply', LinearMap.det_toLin']
+    rw [Matrix.GeneralLinearGroup.coe_toLin, Matrix.det_mulVecLin]
   rw [hdet, Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply, Units.val_one]
 
 variable (hK) in

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HFL3U3
 public import CFSG.Quasithin.Background.HL3NineM
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,19 +13,9 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
 
 omit [Finite K] in
-theorem eq_one_of_pow_two_pow {x : K} {k : ℕ} (h : x ^ 2 ^ k = 1) : x = 1 := by
-  induction k with
-  | zero => simpa using h
-  | succ k ih =>
-    apply ih
-    apply eq_one_of_sq_eq_one
-    rw [← sq, ← pow_mul, ← pow_succ]
-    exact h
-
-omit [Finite K] in
 theorem det_eq_one_of_pow {B : GL (Fin 3) K} {k : ℕ} (h : B ^ 2 ^ k = 1) :
     (B : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-  apply eq_one_of_pow_two_pow (k := k)
+  apply eq_one_of_pow_two_pow (n := k)
   rw [← Matrix.det_pow, ← Units.val_pow_eq_pow_val, h, Units.val_one, Matrix.det_one]
 
 omit [Finite K] in

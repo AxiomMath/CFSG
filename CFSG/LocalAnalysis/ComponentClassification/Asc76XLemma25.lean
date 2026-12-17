@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma23
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalTightCommuting
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -66,7 +70,7 @@ theorem commutes_of_mem [Finite G] (hF : TIFamily S Δ) {R₁ R₂ : Subgroup G}
     (h₂ : R₂ ∈ Δ) (hne : R₁ ≠ R₂) (hN : R₂ ≤ normalizer (R₁ : Set G)) : Commutes R₁ R₂ := by
   have hinf := hF.inf_eq_bot R₁ h₁ R₂ h₂ hne
   have hXS : R₂ ⊔ R₁ ≤ S := sup_le (hF.le_S R₂ h₂) (hF.le_S R₁ h₁)
-  have hprod := card_sup_mul_card_inf hN
+  have hprod := card_sup_mul_card_inf_of_normalizes hN
   rw [inf_comm, hinf, card_bot, mul_one] at hprod
   have hXcard : Nat.card (R₂ ⊔ R₁ : Subgroup G) ≤ Nat.card R₂ * Nat.card R₂ := by
     rw [hprod, hF.card_eq R₁ h₁ R₂ h₂]
@@ -81,7 +85,7 @@ theorem commutes_of_mem [Finite G] (hF : TIFamily S Δ) {R₁ R₂ : Subgroup G}
       have : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
       rw [this]
       exact mul_mem ha h1
-    · have h1 : a * b * a⁻¹ ∈ R₂ := (mem_normalizer_iff.mp (hXN (mem_sup_right ha)) b).mp hb
+    · have h1 : a * b * a⁻¹ ∈ R₂ := (mem_normalizer_iff.mp (hXN (Subgroup.mem_sup_right ha)) b).mp hb
       exact mul_mem h1 (inv_mem hb)
   rw [hinf, mem_bot] at hc
   calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
@@ -139,7 +143,7 @@ theorem commutes_of_permutes (hF : TIFamily S Δ) {Γ : Set (Subgroup G)} (hΓ :
       exact mem_centralizer_singleton_iff.mp (hle hw)
     have hzNT : z ∈ normalizer (T : Set G) :=
       hF.mem_normalizer_of_mem hT ((zpowers_le).mpr hyT) (zpowers_ne_bot_of_ne_one hy1)
-        (hRS hzR) (mem_normalizer_zpowers_of_commute hzy)
+        (hRS hzR) (normalizer_zpowers_of_commute hzy)
     by_cases hcase : ∀ t' ∈ T, z * t' * z⁻¹ * t'⁻¹ = 1
     · have hTN : T ≤ normalizer (R : Set G) := by
         intro t' ht'
@@ -148,7 +152,7 @@ theorem commutes_of_permutes (hF : TIFamily S Δ) {Γ : Set (Subgroup G)} (hΓ :
           calc t' * z = (z * t' * z⁻¹ * t'⁻¹)⁻¹ * (z * t') := by group
             _ = z * t' := by rw [h1, inv_one, one_mul]
         exact hF.mem_normalizer_of_mem hRΔ ((zpowers_le).mpr hzR) (zpowers_ne_bot_of_ne_one hz1)
-          (hTS ht') (mem_normalizer_zpowers_of_commute htz)
+          (hTS ht') (normalizer_zpowers_of_commute htz)
       exact hTRc (hF.commutes_of_mem hRΔ hT (Ne.symm hTR) hTN).symm
     · push Not at hcase
       obtain ⟨t', ht', hc1⟩ := hcase
@@ -179,7 +183,7 @@ theorem commutes_of_permutes (hF : TIFamily S Δ) {Γ : Set (Subgroup G)} (hΓ :
       have hRN : R ≤ normalizer (T : Set G) := by
         intro r hr
         exact hF.mem_normalizer_of_mem hT ((zpowers_le).mpr hcT) (zpowers_ne_bot_of_ne_one hc1)
-          (hRS hr) (mem_normalizer_zpowers_of_commute (hcW r (hRW R hRΓ hr)))
+          (hRS hr) (normalizer_zpowers_of_commute (hcW r (hRW R hRΓ hr)))
       exact hTRc (hF.commutes_of_mem hT hRΔ hTR hRN)
   have hTW1 : ∀ w ∈ T, w ∈ W → w = 1 := by
     intro w hwT hwW
@@ -249,8 +253,8 @@ theorem commutes_of_permutes (hF : TIFamily S Δ) {Γ : Set (Subgroup G)} (hΓ :
     norm_num at huo
   set a1 := y⁻¹ * u * y with ha1
   set a2 := t⁻¹ * u * t with ha2
-  have ha1R : a1 ∈ R1 := conj_mem_rightConjugate huR y
-  have ha2R : a2 ∈ R2 := conj_mem_rightConjugate huR t
+  have ha1R : a1 ∈ R1 := GoldschmidtFour.conj_mem_rightConjugate huR y
+  have ha2R : a2 ∈ R2 := GoldschmidtFour.conj_mem_rightConjugate huR t
   have c01 : u * a1 = a1 * u := hcomm R hRΓ R1 hR1Γ hR01 u huR a1 ha1R
   have c02 : u * a2 = a2 * u := hcomm R hRΓ R2 hR2Γ hR02 u huR a2 ha2R
   have c12 : a1 * a2 = a2 * a1 := hcomm R1 hR1Γ R2 hR2Γ hR12 a1 ha1R a2 ha2R
@@ -265,7 +269,7 @@ theorem commutes_of_permutes (hF : TIFamily S Δ) {Γ : Set (Subgroup G)} (hΓ :
     intro c hcW hct
     have hcNT : c ∈ normalizer (T : Set G) :=
       hF.mem_normalizer_of_mem hT ((zpowers_le).mpr htT) (zpowers_ne_bot_of_ne_one ht1)
-        (hWS hcW) (mem_normalizer_zpowers_of_commute hct.symm)
+        (hWS hcW) (normalizer_zpowers_of_commute hct.symm)
     have hkT : y * c * y⁻¹ * c⁻¹ ∈ T := by
       have h1 := (mem_normalizer_iff.mp hcNT y⁻¹).mp (inv_mem hyT)
       have h2 := mul_mem hyT h1
@@ -401,7 +405,7 @@ theorem commutes (hF : TIFamily S Δ) :
     by_contra hMS
     have hlt : M < S := lt_of_le_of_ne inf_le_left hMS
     obtain ⟨s, hsS, hsM, hsN⟩ :=
-      LiteratureLocal.TightCommuting.exists_mem_normalizer_not_mem hF.pGroup hlt
+      LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt hF.pGroup hlt
     exact hsM (hm4 s hsS hsN)
   have hm6 : ∀ T ∈ Δ, T ∈ Γ := fun T hT => hm3 T hT (hm5 ▸ hF.le_S T hT)
   intro R₁ h₁ R₂ h₂ h12

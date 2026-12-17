@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Ctx
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Setup2
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,14 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
-
-omit [Finite G] in
-private theorem gen49t_mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hB h]
 
 private theorem gen49t_exists_mem_U (hG : Gen5Global G) (hl : Gen5Local G p P M x)
     {R : Subgroup G} (hRP : R ≤ (P : Subgroup G)) (hRe : IsElemAbelian p R)
@@ -86,7 +79,7 @@ private theorem gen49t_centralizer_inf_le (hG : Gen5Global G) (hl : Gen5Local G 
     refine KL p (gen5_five_le hG hl) (gen5L x) (gen5_psl hG hl) u huU.2 (orderOf_eq_prime hup hu1)
       _ inf_le_right (fun h => hF (h.trans (Subgroup.card_dvd_of_le
         (inf_le_left.trans inf_le_left)))) ?_
-    exact gen49t_mem_normalizer_inf (gen49t_mem_normalizer_inf (hRF huR)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hRF huR)
       (Subgroup.le_normalizer huC)) (Subgroup.le_normalizer huU.2)
   intro f hf
   obtain ⟨hfF, hfC⟩ := hf
@@ -126,7 +119,7 @@ theorem gen49_invariant_le (hG : Gen5Global G) (hl : Gen5Local G p P M x)
   have hu1' : (u : G) ≠ 1 := fun h => hu1 (Subtype.ext h)
   by_cases hux : (u : G) ∈ zpowers x
   · have hxu : x ∈ zpowers (u : G) := by
-      rw [← eq_zpowers_of_card_eq_prime hXc hux hu1']
+      rw [← zpowers_eq_of_mem_ne_one hXc hux hu1']
       exact mem_zpowers x
     have hC : centralizer ((zpowers (u : G) : Subgroup G) : Set G) =
         centralizer ({(u : G)} : Set G) := by

@@ -2,7 +2,6 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP5A
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearAut
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -13,6 +12,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalFamily
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearStrong
 public import Certificates.Certificate113
+import CFSG.Mathlib.Data.Matrix.Basis
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -86,7 +87,7 @@ theorem commute_of_conj_eq (A : GL (Fin 3) k) (u : Matrix.SpecialLinearGroup (Fi
     (hu : (u : M3) * E * ((u⁻¹ : Matrix.SpecialLinearGroup (Fin 3) k) : M3) = Y) :
     ((u⁻¹ : Matrix.SpecialLinearGroup (Fin 3) k) : M3) * A * E =
       E * (((u⁻¹ : Matrix.SpecialLinearGroup (Fin 3) k) : M3) * A) := by
-  have hAinv := CFSG.QuasithinUnique.K1.coe_inv_mul_coe A
+  have hAinv := RankThree.PartOne.KCUnitaryLog.coe_inv_mul A
   have hu1 : ((u⁻¹ : Matrix.SpecialLinearGroup (Fin 3) k) : M3) * (u : M3) = 1 := by
     rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
   have h1 : (A : M3) * E = Y * A := by
@@ -119,7 +120,7 @@ theorem inner_of_fixes_mod_pzz [Finite k] [CharP k 2] (β : MulAut (projectiveSL
     refine ⟨c, CFSG.QuasithinUnique.K1.eq_of_proj_eq_of_mul_self_eq_one (by norm_num) ?_ ?_ hc⟩
     · rw [← map_mul, uu_mul_self, hab, uu_zero, map_one]
     · rw [uu_mul_self, hab, uu_zero]
-  have hAinv := CFSG.QuasithinUnique.K1.coe_inv_mul_coe A
+  have hAinv := RankThree.PartOne.KCUnitaryLog.coe_inv_mul A
   rcases (show ε = 0 ∨ ε = 1 by omega) with rfl | rfl
   ·
     have hconj01 : ∀ t : k, ∃ c : k,
@@ -129,7 +130,7 @@ theorem inner_of_fixes_mod_pzz [Finite k] [CharP k 2] (β : MulAut (projectiveSL
       obtain ⟨c, hc⟩ := hroot t 0 (mul_zero t)
       have h := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 3) k => (g : M3)) hc
       rw [CFSG.QuasithinUnique.K1.coe_stdAut_zero, coe_uu_one',
-        CFSG.QuasithinUnique.K1.map_one_add_single, coe_uu_one] at h
+        map_one_add_single, coe_uu_one] at h
       exact ⟨c, CFSG.QuasithinUnique.K1.conj_eq_of_conj_one_add A h⟩
     obtain ⟨a, hE01⟩ := hconj01 1
     rw [map_one] at hE01
@@ -148,7 +149,7 @@ theorem inner_of_fixes_mod_pzz [Finite k] [CharP k 2] (β : MulAut (projectiveSL
         single 1 2 1 + single 0 2 b := by
       have h := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 3) k => (g : M3)) hb
       rw [CFSG.QuasithinUnique.K1.coe_stdAut_zero, coe_uu_two',
-        CFSG.QuasithinUnique.K1.map_one_add_single, map_one, coe_uu_two] at h
+        map_one_add_single, map_one, coe_uu_two] at h
       exact CFSG.QuasithinUnique.K1.conj_eq_of_conj_one_add A h
     set u₁ : Matrix.SpecialLinearGroup (Fin 3) k := uu b (-a) 0 with hu₁
     have hc01 := commute_of_conj_eq A u₁ hE01 (conj_single_zero_one a b)
@@ -194,13 +195,13 @@ theorem inner_of_fixes_mod_pzz [Finite k] [CharP k 2] (β : MulAut (projectiveSL
         single 0 1 1 + single 0 2 c₁ := by
       have h := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 3) k => (g : M3)) hc₁
       rw [CFSG.QuasithinUnique.K1.coe_stdAut_one, inv_transpose_uu_one,
-        CFSG.QuasithinUnique.K1.map_one_add_single, map_neg, map_one, coe_uu_one] at h
+        map_one_add_single, map_neg, map_one, coe_uu_one] at h
       exact CFSG.QuasithinUnique.K1.conj_eq_of_conj_one_add A h
     have e₂ : (A : M3) * single 2 1 (-1) * ((A⁻¹ : GL (Fin 3) k) : M3) =
         single 1 2 1 + single 0 2 c₂ := by
       have h := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 3) k => (g : M3)) hc₂
       rw [CFSG.QuasithinUnique.K1.coe_stdAut_one, inv_transpose_uu_two,
-        CFSG.QuasithinUnique.K1.map_one_add_single, map_neg, map_one, coe_uu_two] at h
+        map_one_add_single, map_neg, map_one, coe_uu_two] at h
       exact CFSG.QuasithinUnique.K1.conj_eq_of_conj_one_add A h
     have hprod := CFSG.QuasithinUnique.K1.conj_mul_conj (A : M3) _ (single 1 0 (-1))
       (single 2 1 (-1)) hAinv

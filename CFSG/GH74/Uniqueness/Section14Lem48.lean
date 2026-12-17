@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.Section14Lem48Aux
 public import CFSG.GH74.Uniqueness.Section14Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,37 +27,10 @@ theorem U_comm_L (F : Facts14 Z M t n r L K J Mo P U T S2) {u l : X} (hu : u ∈
   exact (h l hl).symm
 
 omit [Finite X] in
-theorem U_comm (F : Facts14 Z M t n r L K J Mo P U T S2) : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a :=
-  comm_of_mul_self_eq_one F.U_sq
-
-omit [Finite X] in
-theorem Mo_le_T (F : Facts14 Z M t n r L K J Mo P U T S2) : Mo ≤ T := by
-  rw [F.T_eq]
-  exact F.Mo_le_P.trans le_sup_left
-
-omit [Finite X] in
-theorem U_le_T (F : Facts14 Z M t n r L K J Mo P U T S2) : U ≤ T := by
-  rw [F.T_eq]
-  exact le_sup_right
-
-omit [Finite X] in
-theorem P_le_T (F : Facts14 Z M t n r L K J Mo P U T S2) : P ≤ T := by
-  rw [F.T_eq]
-  exact le_sup_left
-
-omit [Finite X] in
 theorem mem_T (F : Facts14 Z M t n r L K J Mo P U T S2) {x : X} (hx : x ∈ T) :
     ∃ p ∈ P, ∃ u ∈ U, x = p * u := by
   rw [F.T_eq] at hx
-  exact exists_mul_of_mem_sup (fun p hp u hu => (U_comm_L F hu (F.P_le_L hp)).symm) hx
-
-omit [Finite X] in
-theorem Mo_inf_U (F : Facts14 Z M t n r L K J Mo P U T S2) : Mo ⊓ U = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : x ∈ L ⊓ J := ⟨F.P_le_L (F.Mo_le_P hx.1), F.U_le_J hx.2⟩
-  rw [F.L_inf_J] at h1
-  exact h1
+  exact exists_mul_of_mem_sup_of_comm (fun p hp u hu => (U_comm_L F hu (F.P_le_L hp)).symm) hx
 
 omit [Finite X] in
 theorem exists_ne_one_of_U (F : Facts14 Z M t n r L K J Mo P U T S2) : ∃ u ∈ U, u ≠ 1 := by
@@ -149,7 +125,7 @@ theorem D_norm_U (F : Facts14 Z M t n r L K J Mo P U T S2) (hU2 : 2 < Nat.card U
 
 theorem D_le_normalizer_U (F : Facts14 Z M t n r L K J Mo P U T S2) (hU2 : 2 < Nat.card U) :
     dGrp M t ≤ normalizer (U : Set X) := fun d hd =>
-  mem_normalizer_of_forall (fun x hx => D_norm_U F hU2 hd hx)
+  mem_normalizer_of_conj' (fun x hx => D_norm_U F hU2 hd hx)
     (fun x hx => by simpa using D_norm_U F hU2 (inv_mem hd) hx)
 
 theorem D_le_normalizer_T (F : Facts14 Z M t n r L K J Mo P U T S2) (hU2 : 2 < Nat.card U) :
@@ -162,7 +138,7 @@ theorem D_le_normalizer_T (F : Facts14 Z M t n r L K J Mo P U T S2) (hU2 : 2 < N
     refine T.mul_mem (P_le_T F ?_) (U_le_T F (D_norm_U F hU2 hd hu))
     exact (Subgroup.mem_normalizer_iff.mp (F.D_norm_P hd) p).mp hp
   intro d hd
-  exact mem_normalizer_of_forall (key d hd)
+  exact mem_normalizer_of_conj' (key d hd)
     (fun x hx => by simpa using key d⁻¹ (inv_mem hd) x hx)
 
 theorem two_lt_card_U (F : Facts14 Z M t n r L K J Mo P U T S2) (hne : Nat.card U ≠ 2) :
@@ -196,7 +172,7 @@ theorem exists_A (F : Facts14 Z M t n r L K J Mo P U T S2) (h147 : Concl147 n K 
       K ≤ normalizer (A : Set X) := by
   obtain ⟨y, hyJ, hyp, hyd⟩ := exists_prime_elt F
   refine h147.complement y hyJ hyp hyd ?_
-  exact mem_normalizer_of_forall (fun x hx => F.big_U hU2 y hyJ x hx)
+  exact mem_normalizer_of_conj' (fun x hx => F.big_U hU2 y hyJ x hx)
     (fun x hx => by simpa using F.big_U hU2 y⁻¹ (inv_mem hyJ) x hx)
 
 theorem exists_ne_one_of_card (F : Facts14 Z M t n r L K J Mo P U T S2) {A : Subgroup X}
@@ -252,7 +228,7 @@ theorem exists_g (F : Facts14 Z M t n r L K J Mo P U T S2) (h146 : Concl146 M t 
   have hcomm : ∀ m ∈ Mo, ∀ a' ∈ A, m * a' = a' * m := fun m hm a' ha' =>
     Mo_comm_S2 h146 (hAS ha') m hm
   have hWsq : ∀ w ∈ Mo ⊔ A, w * w = 1 := mul_self_eq_one_of_mem_sup F.Mo_sq hAsq hcomm
-  have hWcomm := comm_of_mul_self_eq_one hWsq
+  have hWcomm := abelian_of_sq hWsq
   have hTsyl : ABGLocalTools.IsSylowOf 2 T (centralizer ({g₀ * a * g₀⁻¹} : Set X)) :=
     F.T_sylow.of_le (T_le_centralizer_u F hg₀ hu1) (centralizer_le_normalizer_L F hg₀ hu1)
   have hQmem : ∀ x ∈ (Mo ⊔ A).map (MulAut.conj g₀).toMonoidHom,
@@ -269,7 +245,7 @@ theorem exists_g (F : Facts14 Z M t n r L K J Mo P U T S2) (h146 : Concl146 M t 
       _ = g₀ * (a * w) * g₀⁻¹ := by rw [h]
       _ = g₀ * a * g₀⁻¹ * (g₀ * w * g₀⁻¹) := by group
   have hQp : IsPGroup 2 ((Mo ⊔ A).map (MulAut.conj g₀).toMonoidHom) :=
-    isPGroup_two_of_mul_self_eq_one (fun x hx => by
+    isPGroup_two_of_sq (fun x hx => by
       obtain ⟨w, hw, rfl⟩ := hQmem x hx
       calc g₀ * w * g₀⁻¹ * (g₀ * w * g₀⁻¹) = g₀ * (w * w) * g₀⁻¹ := by group
         _ = 1 := by rw [hWsq w hw]; group)
@@ -301,7 +277,7 @@ theorem exists_eq_conj (F : Facts14 Z M t n r L K J Mo P U T S2)
     intro m hm
     exact (U_comm_L F hu (F.P_le_L (F.Mo_le_P hm))).symm
   have h1 : Nat.card (Mo ⊔ A : Subgroup X) = 2 ^ n * 2 ^ n := by
-    have h := card_sup_mul_card_inf' hAMo
+    have h := Walter.W67.Sec52.card_sup_mul_card_inf hAMo
     have hbot : Mo ⊓ A = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -311,7 +287,7 @@ theorem exists_eq_conj (F : Facts14 Z M t n r L K J Mo P U T S2)
     rw [hbot, Subgroup.card_bot, mul_one, F.card_Mo, hAcard, sup_comm] at h
     exact h
   have h2 : Nat.card (Mo ⊔ U : Subgroup X) ≤ 2 ^ n * 2 ^ n := by
-    have h := card_sup_mul_card_inf' hUMo
+    have h := Walter.W67.Sec52.card_sup_mul_card_inf hUMo
     rw [Mo_inf_U F, Subgroup.card_bot, mul_one, F.card_Mo, sup_comm] at h
     rw [h]
     exact Nat.mul_le_mul_left _ F.card_U_le
@@ -328,15 +304,10 @@ theorem exists_eq_conj (F : Facts14 Z M t n r L K J Mo P U T S2)
   exact ⟨w, hw, rfl⟩
 
 omit [Finite X] in
-theorem K_le_M (F : Facts14 Z M t n r L K J Mo P U T S2) : K ≤ M := by
-  rw [F.K_eq]
-  exact inf_le_left.trans inf_le_left
-
-omit [Finite X] in
 theorem K_norm_W (F : Facts14 Z M t n r L K J Mo P U T S2) {A : Subgroup X}
     (hKA : K ≤ normalizer (A : Set X)) (hcomm : ∀ m ∈ Mo, ∀ a ∈ A, m * a = a * m) {k : X}
     (hk : k ∈ K) {w : X} (hw : w ∈ Mo ⊔ A) : k * w * k⁻¹ ∈ Mo ⊔ A := by
-  obtain ⟨m, hm, a, ha, rfl⟩ := exists_mul_of_mem_sup hcomm hw
+  obtain ⟨m, hm, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hw
   have e : k * (m * a) * k⁻¹ = (k * m * k⁻¹) * (k * a * k⁻¹) := by group
   rw [e]
   exact Subgroup.mul_mem_sup (F.Mo_normal k (K_le_M F hk) m hm)
@@ -354,7 +325,7 @@ theorem mem_normalizer_T (F : Facts14 Z M t n r L K J Mo P U T S2) {c : X}
     calc w * (c * x * c⁻¹) = c * ((c⁻¹ * w * c) * x) * c⁻¹ := by group
       _ = c * (x * (c⁻¹ * w * c)) * c⁻¹ := by rw [hxc]
       _ = c * x * c⁻¹ * w := by group
-  refine mem_normalizer_of_forall (key c h2) (fun x hx => ?_)
+  refine mem_normalizer_of_conj' (key c h2) (fun x hx => ?_)
   have := key c⁻¹ (fun w hw => by simpa using h1 w hw) x hx
   simpa using this
 
@@ -412,7 +383,7 @@ theorem U_le_sup (F : Facts14 Z M t n r L K J Mo P U T S2) (h146 : Concl146 M t 
     (hsK : ∀ k ∈ K, s * (g * k * g⁻¹) * s⁻¹ ∈ dGrp M t) : ∀ u ∈ U, u ∈ Mo ⊔ A := by
   have hKD : K ≤ conjugate (dGrp M t) (s * g) := by
     intro k hk
-    rw [mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv]
     have e : s * g * k * (s * g)⁻¹ = s * (g * k * g⁻¹) * s⁻¹ := by group
     rw [e]
     exact hsK k hk
@@ -423,7 +394,7 @@ theorem U_le_sup (F : Facts14 Z M t n r L K J Mo P U T S2) (h146 : Concl146 M t 
     have : u ∈ conjugate (dGrp M t) (s * g) := by
       rw [hcD]
       exact huD
-    exact mem_conjugate_iff.mp this
+    exact Bender.mem_conjugate_iff_mul_inv.mp this
   have h2 : s * g * u * (s * g)⁻¹ ∈ U := by
     refine mem_of_normal_sylow F.U_sylow_D (fun d hd v hv => D_norm_U F hU2 hd hv) h1 (k := 1) ?_
     have h := F.U_sq u hu
@@ -448,7 +419,7 @@ theorem false_of_U_le (F : Facts14 Z M t n r L K J Mo P U T S2) {A : Subgroup X}
     (hAT : A ⊓ T = ⊥) (hcomm : ∀ m ∈ Mo, ∀ a ∈ A, m * a = a * m)
     (h : ∀ u ∈ U, u ∈ Mo ⊔ A) : False := by
   obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_U F
-  obtain ⟨m, hm, a, ha, rfl⟩ := exists_mul_of_mem_sup hcomm (h u hu)
+  obtain ⟨m, hm, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (h u hu)
   have haT : a ∈ T := by
     have e : a = m⁻¹ * (m * a) := by group
     rw [e]

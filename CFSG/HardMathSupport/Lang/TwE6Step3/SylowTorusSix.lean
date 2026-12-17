@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSylow
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 

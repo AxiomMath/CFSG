@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSData
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSFactor
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveNModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,7 +19,7 @@ theorem xab_mul_proj_pointRadElem_ne {n : ℕ} {K : Type} [Field K] [CharP K 2]
       LinearFlag.proj n K (pointRadElem c (Pi.single d 1)) * xab hdd' 1 := by
   intro h
   rw [xab, ← map_mul, ← map_mul] at h
-  have h1 := proj_injective_of_natCard_eq_two hK h
+  have h1 := proj_injective_of_card_two hK h
   have h3 : ((SpecialLinearGroup.transvection hdd' (1 : K) * pointRadElem c (Pi.single d 1) :
       SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) c d' =
       ((pointRadElem c (Pi.single d 1) * SpecialLinearGroup.transvection hdd' 1 :
@@ -89,7 +91,7 @@ theorem swapPart_five_of_swap
     rw [hX₀z, modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCX : centralizer (modelToG e X₀ : Set G) = centralizer ({xG} : Set G) := by
-    rw [hXz, centralizer_zpowers_eq]
+    rw [hXz, centralizer_zpowers_om]
   have hxB : x ∈ blockSL (K := K) ({c}ᶜ : Finset (Fin 5)) :=
     blockSL_mono hcsub (by rw [← rootSL2_eq]; exact hX₀ hxX)
   have hxN : xG ∈ normalizer (W₁ : Set G) := hLW (symm_mem_modelToG e hxB)
@@ -112,13 +114,13 @@ theorem swapPart_five_of_swap
   have hW₀' : W₀ = W₁ ⊓ centralizer ({xG} : Set G) := by rw [hW₀, hCX]
   have hW₀2 : ∀ w ∈ W₀, w * w = 1 := fun w hw => hW₁2 w (Subgroup.mem_inf.1 hw).1
   have hWc : ∀ v ∈ W₀, ∀ w ∈ W₀, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₀2 hv hw
+    comm_of_sq hW₀2 hv hw
   have hW₀c : Nat.card W₀ = 2 ^ 4 := by
     rw [hW₀', card_inf_centralizer_eq_sq hW₁2 ht2 htW₁ hsurj hxN hxt hx3G, hV₀, hV₀card]
     norm_num
   have hW₀X : W₀ ≤ centralizer (modelToG e X₀ : Set G) := inf_le_right
   have htW₀ : t ∈ normalizer (W₀ : Set G) := by
-    rw [hW₀']; exact mem_normalizer_inf_centralizer htW₁ hxt.symm
+    rw [hW₀']; exact h1b_mem_normalizer_inf_centralizer htW₁ hxt.symm
   have hV₀' : W₀ ⊓ centralizer ({t} : Set G) = modelToG e (pointRadOn c {d, d'}) := by
     rw [hW₀', inf_right_comm, hV₀]
   obtain ⟨Y₀, hY₀, -, hY₀c⟩ := exists_torusQ1 (K := K) (n := 5) hdd'
@@ -131,7 +133,7 @@ theorem swapPart_five_of_swap
     rw [hY₀z, modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCY : centralizer (modelToG e Y₀ : Set G) = centralizer ({yG} : Set G) := by
-    rw [hYz, centralizer_zpowers_eq]
+    rw [hYz, centralizer_zpowers_om]
   have hyS₀ : y ∈ blockSL (K := K) {d, d'} := by
     rw [← rootSL2_eq]
     exact hY₀ hyY
@@ -155,7 +157,7 @@ theorem swapPart_five_of_swap
     have h' : e.symm y * e.symm x = e.symm x * e.symm y := by rw [← map_mul, h, map_mul]
     exact congrArg Subtype.val h'
   have hyW₀ : yG ∈ normalizer (W₀ : Set G) := by
-    rw [hW₀']; exact mem_normalizer_inf_centralizer hyN hyx
+    rw [hW₀']; exact h1b_mem_normalizer_inf_centralizer hyN hyx
   have hy0 : W₀ ⊓ centralizer ({yG} : Set G) = ⊥ := by
     rw [hW₀']
     refine inf_centralizer_inf_eq_bot hW₁2 ht2 htW₁ hxt hyt ?_
@@ -175,7 +177,7 @@ theorem swapPart_five_of_swap
       rw [← map_mul, h, map_mul]
     exact congrArg Subtype.val h'
   have huW₀ : uG ∈ normalizer (W₀ : Set G) := by
-    rw [hW₀']; exact mem_normalizer_inf_centralizer huN hux
+    rw [hW₀']; exact h1b_mem_normalizer_inf_centralizer huN hux
   have hu2 : uG * uG = 1 := by
     rw [huG, ← Subgroup.coe_mul, ← map_mul, xab_mul_self_of_charTwo, map_one, Subgroup.coe_one]
   have huC : uG ∉ centralizer (W₀ : Set G) := by

@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCore
 public import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -19,22 +20,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen
 open Subgroup
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem self_le_normalizer_inf_normal {R N : Subgroup Y} [hN : N.Normal] :
-    R ≤ normalizer ((R ⊓ N : Subgroup Y) : Set Y) :=
-  (le_inf Subgroup.le_normalizer (le_top.trans (Subgroup.normalizer_eq_top (H := N)).ge)).trans
-    Subgroup.inf_normalizer_le_normalizer_inf
-
-omit [Finite Y] in
-theorem inf_centralizer_self_eq_bot_of_center {K : Subgroup Y} (hZ : center K = ⊥) :
-    K ⊓ centralizer (K : Set Y) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro z ⟨hzK, hzC⟩
-  have h : (⟨z, hzK⟩ : K) ∈ center K :=
-    Subgroup.mem_center_iff.mpr fun g => Subtype.ext (Subgroup.mem_centralizer_iff.mp hzC g g.2)
-  rw [hZ, Subgroup.mem_bot] at h
-  exact (Subgroup.mem_bot).mpr (congrArg Subtype.val h)
 
 theorem exists_orderOf_eq_mem_center_of_le_sylow {p : ℕ} [Fact p.Prime] {R N : Subgroup Y}
     (hR : IsPGroup p R) (hNR : N ≤ R) (hRN : R ≤ normalizer (N : Set Y)) (hN : N ≠ ⊥) :
@@ -70,7 +55,7 @@ theorem normalizer_zpowers_le_glbCoreOne {p : ℕ} (hp : 1 < p) {E : Subgroup Y}
     normalizer ((zpowers z : Subgroup Y) : Set Y) ≤ CFSG.Open.GLBCore p 1 E := by
   have hzp : z ^ p = 1 := hz ▸ pow_orderOf_eq_one z
   have hrank : 1 ≤ CFSG.Open.pRank p (zpowers z) :=
-    CFSG.SectionRank.le_pRank hp le_rfl (CFSG.Open.isElemAbelian_zpowers hzp)
+    CFSG.SectionRank.le_pRank hp le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp)
       (by rw [Nat.card_zpowers, hz, pow_one])
   exact le_sSup ⟨zpowers z, zpowers_le.mpr hzE, hrank, rfl⟩
 
@@ -182,7 +167,7 @@ theorem card_inf_sylow_of_le_normalizer {p : ℕ} [Fact p.Prime] (R : Sylow p Y)
   have : (M.subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hML).mpr (sup_le Subgroup.le_normalizer hRM)
   obtain ⟨P, hP⟩ :=
-    CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal (R.subtype hRL) (M.subgroupOf L)
+    exists_sylow_inf_normal (R.subtype hRL) (M.subgroupOf L)
   have h4 : ((R.subtype hRL : Sylow p L) : Subgroup L) ⊓ M.subgroupOf L =
       ((R : Subgroup Y) ⊓ M).subgroupOf L := by
     rw [Sylow.coe_subtype]

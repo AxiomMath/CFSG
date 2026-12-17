@@ -9,16 +9,6 @@ namespace CFSG.GH74.Uniqueness.SU.SU1
 
 open Subgroup
 
-theorem mem_zpowers_subtype {P : Type} [Group P] {Q : Subgroup P} {a x : Q} :
-    x ∈ zpowers a ↔ (x : P) ∈ zpowers (a : P) := by
-  constructor
-  · intro hx
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact Subgroup.mem_zpowers_iff.mpr ⟨m, by rw [← hm]; simp⟩
-  · intro hx
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact Subgroup.mem_zpowers_iff.mpr ⟨m, Subtype.ext (by simpa using hm)⟩
-
 theorem exists_normal_four_of_card_eight {P : Type} [Group P] [Finite P] (hP : IsPGroup 2 P)
     {Q : Subgroup P} [hQ : Q.Normal] {E : Subgroup P} (hEQ : E ≤ Q)
     (hE : Open.IsElemAbelian 2 E) (hc : Nat.card E = 2 ^ 3) :
@@ -33,14 +23,14 @@ theorem exists_normal_four_of_card_eight {P : Type} [Group P] [Finite P] (hP : I
       (⟨y, hyQ⟩ : Q)⁻¹ * g ∈ zpowers (⟨a, haQ⟩ : Q) := by
     intro g
     rcases hcos g g.2 with h | h
-    · exact Or.inl (mem_zpowers_subtype.mpr h)
-    · exact Or.inr (mem_zpowers_subtype.mpr (by simpa using h))
+    · exact Or.inl (OddStandard.ChengHeld.mem_zpowers_sub_iff.mpr h)
+    · exact Or.inr (OddStandard.ChengHeld.mem_zpowers_sub_iff.mpr (by simpa using h))
   have hy2Q : (⟨y, hyQ⟩ : Q) * ⟨y, hyQ⟩ ∈ zpowers (⟨a, haQ⟩ : Q) :=
-    mem_zpowers_subtype.mpr (by simpa using hy2)
+    OddStandard.ChengHeld.mem_zpowers_sub_iff.mpr (by simpa using hy2)
   have hyQ' : (⟨y, hyQ⟩ : Q) ∉ zpowers (⟨a, haQ⟩ : Q) := fun h =>
-    hyA (by simpa using mem_zpowers_subtype.mp h)
+    hyA (by simpa using OddStandard.ChengHeld.mem_zpowers_sub_iff.mp h)
   have hidx : (zpowers (⟨a, haQ⟩ : Q)).index = 2 := index_eq_two_of_cosets hy2Q hyQ' hcosQ
-  have hE2 := (isElemAbelian_iff.mp hE).2
+  have hE2 := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2
   have hle := card_le_four_of_cyclic_index_two hidx (E := E.subgroupOf Q) (fun x hx => by
     apply Subtype.ext
     have := hE2 x.1 (Subgroup.mem_subgroupOf.mp hx)
@@ -56,8 +46,8 @@ theorem exists_normal_fourGroup_of_pRank_ge_three {G : Type} [Group G] [Finite G
       Nat.card U = 4 := by
   obtain ⟨E, hEP, hE, hEc⟩ := exists_isElemAbelian_of_le_pRank Nat.prime_two h3
   have hE' : Open.IsElemAbelian 2 (E.subgroupOf P) := by
-    have hE1 := isElemAbelian_iff.mp hE
-    rw [isElemAbelian_iff]
+    have hE1 := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE
+    rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     refine ⟨fun a ha b hb => Subtype.ext (hE1.1 a ha b hb), fun a ha => ?_⟩
     apply Subtype.ext
     simpa using hE1.2 a ha
@@ -83,8 +73,8 @@ theorem exists_normal_fourGroup_of_pRank_ge_three {G : Type} [Group G] [Finite G
         calc P.subtype (⟨g, hg⟩⁻¹ * u * ⟨g, hg⟩) = g⁻¹ * (P.subtype u) * g := by simp
           _ = g⁻¹ * (g * h * g⁻¹) * g := by rw [e]
           _ = h := by group
-  · have hU'1 := isElemAbelian_iff.mp hU'el
-    rw [isElemAbelian_iff]
+  · have hU'1 := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hU'el
+    rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
     · obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hx
       obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hy

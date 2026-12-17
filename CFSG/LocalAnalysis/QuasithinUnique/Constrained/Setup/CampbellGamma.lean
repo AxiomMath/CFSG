@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderSemilinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -109,13 +110,6 @@ theorem slPerm_eq_semilinPerm (A : SpecialLinearGroup (Fin 2) k) :
 theorem slPerm_mem_Gamma (A : SpecialLinearGroup (Fin 2) k) : slPerm k A ∈ Gamma k :=
   semilinPerm_mem A 1
 
-theorem eq_one_of_forall_smul_vec {g : SpecialLinearGroup (Fin 2) k}
-    (hall : ∀ w : Fin 2 → k, g • w = w) : g = 1 := by
-  ext i j
-  have := congrFun (hall (Pi.single j 1)) i
-  rw [Matrix.SpecialLinearGroup.smul_def] at this
-  simpa [Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.one_apply] using this
-
 theorem slPerm_injective : Function.Injective (slPerm k) := by
   intro A B h
   have hall : ∀ w : Fin 2 → k, (A⁻¹ * B) • w = w := fun w => by
@@ -213,3 +207,19 @@ theorem mem_rootPerm {ℓ : ℙ k (Fin 2 → k)} {g : Equiv.Perm (Fin 2 → k)} 
 end Gamma
 
 end CFSG.QuasithinUnique.Setup.Campbell
+
+end
+
+namespace CFSG.Quasithin.F6.PushS3
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open CFSG.QuasithinUnique.Setup.Campbell
+open scoped commutatorElement
+variable {k : Type*} [Field k]
+
+public theorem slPerm_apply_mulVec' (A : Matrix.SpecialLinearGroup (Fin 2) k) (w : Fin 2 → k) :
+    slPerm k A w = (A : Matrix (Fin 2) (Fin 2) k).mulVec w := by
+  rw [slPerm_apply, Matrix.SpecialLinearGroup.smul_def]
+  rfl
+
+end CFSG.Quasithin.F6.PushS3

@@ -8,6 +8,10 @@ import Mathlib.Data.Nat.Totient
 import Mathlib.Data.Rat.Floor
 import Mathlib.Data.Sym.Sym2.Init
 import Mathlib.Tactic.NormNum.GCD
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Sort.Lemmas
 
 public section
 
@@ -17,27 +21,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Monster.B.Fischer CFSG.KC.Bfs
 
 @[expose] noncomputable def codeArr (w len C : Nat) : Array Nat :=
   Array.ofFn (n := len) fun t => pg w (mask w) C t.val
-
-theorem mem_orRec (f : Nat → Nat) (x : Nat) : ∀ len : Nat,
-    (Nat.rec (motive := fun _ => Nat) 0 (fun t acc => Nat.lor acc (Nat.shiftLeft 1 (f t))) len :
-      Nat).testBit x = true ↔ ∃ t < len, f t = x
-  | 0 => by simp
-  | len + 1 => by
-    change (Nat.lor (Nat.rec (motive := fun _ => Nat) 0
-      (fun t acc => Nat.lor acc (Nat.shiftLeft 1 (f t))) len) (Nat.shiftLeft 1 (f len))).testBit x
-        = true ↔ _
-    rw [show ∀ a b : Nat, Nat.lor a b = a ||| b from fun _ _ => rfl, Nat.testBit_or,
-      Bool.or_eq_true, mem_orRec f x len, show ∀ a : Nat, Nat.shiftLeft 1 a = 1 <<< a from
-        fun _ => rfl, Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq]
-    constructor
-    · rintro (⟨t, ht, e⟩ | e)
-      · exact ⟨t, by omega, e⟩
-      · exact ⟨len, by omega, e⟩
-    · rintro ⟨t, ht, e⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 ht with h | h
-      · exact Or.inl ⟨t, h, e⟩
-      · subst h
-        exact Or.inr e
 
 theorem mem_maskK {w len C x : Nat} :
     (maskK w len C).testBit x = true ↔ ∃ t < len, pg w (mask w) C t = x :=
@@ -83,36 +66,11 @@ theorem mem_eqMaskK {w P Q x : Nat} : ∀ n : Nat,
         · exact Or.inl ⟨h, h2⟩
         · exact Or.inr h.symm
 
-theorem eq_of_pairwise_lt : ∀ {l₁ l₂ : List Nat}, l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) →
-    (∀ x, x ∈ l₁ ↔ x ∈ l₂) → l₁ = l₂
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, h => absurd ((h b).2 (List.mem_cons_self ..)) (by simp)
-  | a :: _, [], _, _, h => absurd ((h a).1 (List.mem_cons_self ..)) (by simp)
-  | a :: l₁, b :: l₂, h₁, h₂, h => by
-    rw [List.pairwise_cons] at h₁ h₂
-    have hab : a = b := by
-      rcases List.mem_cons.1 ((h a).1 (List.mem_cons_self ..)) with e | e
-      · exact e
-      · rcases List.mem_cons.1 ((h b).2 (List.mem_cons_self ..)) with e' | e'
-        · exact e'.symm
-        · exact absurd (h₁.1 b e') (Nat.lt_asymm (h₂.1 a e))
-    subst hab
-    refine congrArg (a :: ·) (eq_of_pairwise_lt h₁.2 h₂.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩)
-    · rcases List.mem_cons.1 ((h x).1 (List.mem_cons_of_mem _ hx)) with e | e
-      · exact absurd (h₁.1 x hx) (by omega)
-      · exact e
-    · rcases List.mem_cons.1 ((h x).2 (List.mem_cons_of_mem _ hx)) with e | e
-      · exact absurd (h₂.1 x hx) (by omega)
-      · exact e
-
 theorem band {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
     a = true ∧ b = true := by
   cases a
   · exact absurd h Bool.false_ne_true
   · exact ⟨rfl, h⟩
-
-theorem unpack_get {n w P p : Nat} (hp : p < n) : (unpack n w P)[p]! = pg w (mask w) P p := by
-  rw [unpack, getElem!_pos _ p (by simpa using hp), Array.getElem_ofFn]
 
 theorem codeOK_facts {n w len C M : Nat} (h : codeOK n w len C M = true) :
     (∀ t < len, pg w (mask w) C t < n) ∧
@@ -168,7 +126,7 @@ theorem act_code {n w len P C C' M M' : Nat}
   have hget : ∀ i ∈ (codeArr w len C).toList, (unpack n w P)[i]! = pg w (mask w) P i := by
     intro i hi
     obtain ⟨t, ht, rfl⟩ := mem_codeArr.1 hi
-    exact unpack_get (c1 t ht)
+    exact SporSch.unpack_getT (c1 t ht)
   have hl : (codeArr w len C).toList.map (fun i => (unpack n w P)[i]!) =
       (codeArr w len C).toList.map (pg w (mask w) P) := List.map_congr_left hget
   have hnd : ((codeArr w len C).toList.map (pg w (mask w) P)).Nodup := by
@@ -177,7 +135,7 @@ theorem act_code {n w len P C C' M M' : Nat}
     obtain ⟨s, hs, rfl⟩ := mem_codeArr.1 hy
     exact hinj _ (c1 t ht) _ (c1 s hs) e
   rw [hl]
-  have hs := pairwise_lt_mergeSort hnd
+  have hs := SporSch.VOrb.TowerLib.mergeSort_lt hnd
   have e := eq_of_pairwise_lt hs (pairwise_codeArr hC') fun x => by
     rw [(List.mergeSort_perm _ _).mem_iff, List.mem_map, mem_codeArr, ← mem_maskK, m', ← himg,
       mem_imgK]
@@ -200,10 +158,10 @@ theorem filter_code {n w len P Q C M : Nat} (hC : codeOK n w len C M = true)
     rw [List.mem_filter, List.mem_range, mem_codeArr, ← mem_maskK, m, ← hm, mem_eqMaskK]
     constructor
     · rintro ⟨h1, h2⟩
-      rw [unpack_get h1, unpack_get h1] at h2
+      rw [SporSch.unpack_getT h1, SporSch.unpack_getT h1] at h2
       exact ⟨h1, by simpa using h2⟩
     · rintro ⟨h1, h2⟩
-      rw [unpack_get h1, unpack_get h1]
+      rw [SporSch.unpack_getT h1, SporSch.unpack_getT h1]
       exact ⟨h1, by simpa using h2⟩
   rw [e]
 
@@ -222,8 +180,6 @@ theorem foldl_code (b w C : Nat) : ∀ len : Nat,
     rw [ih]
     rfl
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem closK_spec {w len ng Np i : Nat} {G C M X E : Nat → Nat}
     (h : closK w len ng Np G C M X E i = true) :
     ∀ k < ng, ∃ j < Np, imgK w len (G k) (C (X i)) = M (X j) := by
@@ -231,7 +187,7 @@ theorem closK_spec {w len ng Np i : Nat} {G C M X E : Nat → Nat}
   rw [Orb.allN_iff] at h
   intro k hk
   have h1 := h k hk
-  rw [strictB_eq] at h1
+  rw [Orb.strictB_eq] at h1
   obtain ⟨h2, h3⟩ := band h1
   exact ⟨_, Nat.blt_eq.mp h2, Nat.eq_of_beq_eq_true h3⟩
 
@@ -248,7 +204,7 @@ theorem treeK_spec {w len ng i : Nat} {G C M X D : Nat → Nat}
   change strictB (Nat.mod (D i) 65536) (fun p => strictB (Nat.div (D i) 65536) fun l =>
     bAnd(Nat.blt p i, bAnd(Nat.blt l ng, Nat.beq (imgK w len (G l) (C (X p))) (M (X i))))) = true
     at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [Orb.strictB_eq, Orb.strictB_eq] at h
   obtain ⟨h1, h2⟩ := band h
   obtain ⟨h2, h3⟩ := band h2
   exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2, Nat.eq_of_beq_eq_true h3⟩

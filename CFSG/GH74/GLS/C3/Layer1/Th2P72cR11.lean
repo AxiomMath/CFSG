@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalL2Core
 public import CFSG.GroupTheory.ABGLocalTools.FixedPointCount
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -48,14 +49,6 @@ theorem eq_top_of_normal_not_le {J : Type*} [Group J] [Finite J] [Group.IsPerfec
   have hnt : Nontrivial (J ⧸ R) := not_subsingleton_iff_nontrivial.1 hnsub
   exact Group.IsPerfect.not_isSolvable (J ⧸ R) hsolv
 
-theorem eq_top_of_isPGroup_quotient {J : Type*} [Group J] [Finite J] [Group.IsPerfect J] {p : ℕ}
-    [Fact p.Prime] (N : Subgroup J) [N.Normal] (h : IsPGroup p (J ⧸ N)) : N = ⊤ := by
-  by_contra hne
-  have hnsub : ¬ Subsingleton (J ⧸ N) := fun hs => hne ((QuotientGroup.subsingleton_iff).1 hs)
-  have hnt : Nontrivial (J ⧸ N) := not_subsingleton_iff_nontrivial.1 hnsub
-  have hnil : Group.IsNilpotent (J ⧸ N) := h.isNilpotent
-  exact Group.IsPerfect.not_isSolvable (J ⧸ N) inferInstance
-
 @[expose] def PStableAct (p : ℕ) {J Q : Type*} [Group J] [Group Q] (ρ : J →* MulAut Q) : Prop :=
   ∀ x : J, (∀ u : Q, ρ x⁻¹ (u⁻¹ * ρ x⁻¹ u) = u⁻¹ * ρ x⁻¹ u) →
     QuotientGroup.mk' ρ.ker x ∈ pCore p (J ⧸ ρ.ker)
@@ -81,7 +74,7 @@ theorem exists_not_quadratic {J : Type*} [Group J] [Finite J] [Group.IsPerfect J
     intro g
     obtain ⟨n, hn⟩ := pCore_isPGroup (p := p) (G := J ⧸ ρ.ker) ⟨g, hcore g⟩
     exact ⟨n, congrArg Subtype.val hn⟩
-  have hker : ρ.ker = ⊤ := eq_top_of_isPGroup_quotient ρ.ker hpg
+  have hker : ρ.ker = ⊤ := eq_top_of_perfect_pgroup_quotient ρ.ker hpg
   apply hx1
   have : x ∈ ρ.ker := by rw [hker]; trivial
   exact this
@@ -109,7 +102,7 @@ theorem frattini_action_ne_one {J : Type*} [Group J] [Finite J] [Group.IsPerfect
     refine ⟨Nat.card (MulAut P), ?_⟩
     rw [← QuotientGroup.mk_pow]
     exact (QuotientGroup.eq_one_iff _).2 (by rw [MonoidHom.mem_ker, map_pow]; exact hall j)
-  have hker : ρ.ker = ⊤ := eq_top_of_isPGroup_quotient ρ.ker hpg
+  have hker : ρ.ker = ⊤ := eq_top_of_perfect_pgroup_quotient ρ.ker hpg
   apply hx1
   have : x ∈ ρ.ker := by rw [hker]; trivial
   exact this

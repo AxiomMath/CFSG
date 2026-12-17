@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48NCoverShape
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanThreeCoverSpor
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicMultD1
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem kFactThreeCoverInvolve_of_multD1
       (K ⧸ Subgroup.center K ≃* (TauCeti.CFSGIndex.sporadic t).Group) →
         IsCyclic (Subgroup.center K) := fun ht e =>
     isCyclic_center_of_dvd hZ hZne
-      ((hD.card_center_dvd_three_of_mem (isQuasisimple_of_open hq) hZ ht e).trans (by norm_num))
+      ((hD.card_center_dvd_three_of_mem (Quasithin.E2.isQuasisimple_of_open hq) hZ ht e).trans (by norm_num))
   refine ⟨fun d hd => ?_, isEmpty_alternating_nine hq hZ hZne, fun s hs => ⟨fun e => ?_⟩⟩
   · rcases hd with ⟨n, hn⟩ | hd
     · exact isEmpty_linTwo_three hq hZ hZne hn

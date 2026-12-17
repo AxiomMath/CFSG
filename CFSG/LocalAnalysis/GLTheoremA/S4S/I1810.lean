@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Lemma413
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_10Reduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -78,7 +85,7 @@ theorem i1810S_false_reduced (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
   have hQX' : IsPGroup q (Q.subgroupOf X) :=
     hQq.of_equiv (Subgroup.subgroupOfEquivOfLe hQX).symm
   set QX : Sylow q X := hQX'.toSylow hQi with hQXdef
-  obtain ⟨n, hn⟩ := i1810_exists_derivedSeries_succ_eq C
+  obtain ⟨n, hn⟩ := exists_derivedSeries_succ_eq C
   set D₀ : Subgroup C := Subgroup.derivedSeries C n with hD₀
   have : Group.IsPerfect D₀ :=
     Subgroup.isPerfect_iff.2 (by rw [hD₀, ← Subgroup.derivedSeries_succ, hn])
@@ -109,11 +116,11 @@ theorem i1810S_false_reduced (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
     refine ⟨⟨d, hd⟩, ?_⟩
     rw [← QuotientGroup.eq]
     exact hdg
-  have hXK : CFSG.Open.IsKGroup X := CFSG.LocalAnalysis.GLTheoremB.isKGroup_subgroup' hΛ X
+  have hXK : CFSG.Open.IsKGroup X := Open.IsKGroup.subgroup hΛ X
   have hXp : Nat.Coprime p (Nat.card X) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXV) hVp
   have hO : CFSG.pPrimeCore q X = ⊥ := by
-    have hNn := i1810_map_normal_of_characteristic (N := X) (CFSG.pPrimeCore q X)
+    have hNn := normal_map_of_characteristic (N := X) (CFSG.pPrimeCore q X)
     have hN := hOq _ hNn (Subgroup.map_subtype_le _) (by
       rw [Subgroup.card_map_of_injective X.subtype_injective]
       exact CFSG.pPrimeCore_coprime_card)
@@ -187,7 +194,7 @@ theorem i1810S_false (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
     (hCV : Subgroup.centralizer (Q : Set Λ) ⊔ V = ⊤) : False := by
   have : Fact q.Prime := ⟨hq⟩
   set N : Subgroup Λ := (CFSG.pPrimeCore q X).map X.subtype with hNdef
-  have hNn : N.Normal := i1810_map_normal_of_characteristic _
+  have hNn : N.Normal := normal_map_of_characteristic _
   have hNX : N ≤ X := Subgroup.map_subtype_le _
   have hNq : Nat.Coprime q (Nat.card N) := by
     rw [hNdef, Subgroup.card_map_of_injective X.subtype_injective]
@@ -204,9 +211,9 @@ theorem i1810S_false (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
   have hVn' : (V.map π).Normal := hVn.map π hπ
   have hXn' : (X.map π).Normal := hXn.map π hπ
   have hcardX : Nat.card X = Nat.card N * Nat.card (X.map π) := by
-    rw [← i1810_card_comap_mk N (X.map π)]
+    rw [← card_comap_mk_eq_mul N (X.map π)]
     exact congrArg (fun H : Subgroup Λ => Nat.card H) (hcomap X hNX).symm
-  refine i1810S_false_reduced hSch (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hΛ N) hp hq
+  refine i1810S_false_reduced hSch (Open.IsKGroup.quotient hΛ N) hp hq
     (V.map π) (Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd V π) hVp)
     (by rw [← hmaptop, ← Subgroup.map_commutator, hperf])
     (by
@@ -228,7 +235,7 @@ theorem i1810S_false (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
         have h := Subgroup.comap_mono (f := π) hN'X
         rwa [hcomap X hNX] at h
       have hcop : Nat.Coprime q (Nat.card (N'.comap π)) := by
-        rw [i1810_card_comap_mk N N']
+        rw [card_comap_mk_eq_mul N N']
         exact Nat.Coprime.mul_right hNq hN'q
       have hsub : (N'.comap π).subgroupOf X ≤ CFSG.pPrimeCore q X := by
         refine le_sSup ⟨hM.subgroupOf X, ?_⟩
@@ -281,7 +288,7 @@ theorem i1810S_centralizer_le (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
     rw [CFSG.pPrimeCore_eq_bot_iff]
     intro K hK hKc
     have hle : K.comap π ≤ V :=
-      le_sSup ⟨hK.comap π, by rw [i1810_card_comap_mk V K]; exact Nat.Coprime.mul_right hVp hKc⟩
+      le_sSup ⟨hK.comap π, by rw [card_comap_mk_eq_mul V K]; exact Nat.Coprime.mul_right hVp hKc⟩
     rw [eq_bot_iff, ← Subgroup.map_comap_eq_self_of_surjective hπ K]
     exact (Subgroup.map_mono hle).trans (le_of_eq ((Subgroup.map_eq_bot_iff V).2 hker.ge))
   have hZp : Subgroup.center (Λ ⧸ V) ≤ CFSG.pCore p (Λ ⧸ V) := by
@@ -344,7 +351,7 @@ theorem i1810S_dichotomy {p : ℕ} (hp : p.Prime) {Y K₁ B M : Subgroup G}
         (S.comap (QuotientGroup.mk' (GLAPPrimeCore p ↥K))).map K.subtype := by
       intro b hb
       have hJK : GLBConj b K₁ ≤ K := (hconj b hb).1
-      rw [← i183_barX_le_iff hJK, hS]
+      rw [← Prop95Parts.barX_le_iff hJK, hS]
       rcases i183_le_or_commutator_eq_bot hp (hconj b hb) hMK with h | h
       · exact absurd h (hex b hb)
       · exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 h
@@ -359,31 +366,6 @@ theorem i1810S_dichotomy {p : ℕ} (hp : p.Prime) {Y K₁ B M : Subgroup G}
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact Subgroup.mem_centralizer_iff.1 (Subgroup.mem_comap.1 hk'S) _ hmbar
     exact ⟨⁅(⟨m, hMK hm⟩ : ↥K), k'⁆, (QuotientGroup.eq_one_iff _).1 hcomm, rfl⟩
-
-omit [Finite G] in
-private theorem le_normalizer_centralizer_of_le' {A R : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (R : Set G)) :
-    A ≤ Subgroup.normalizer ((Subgroup.centralizer (R : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ b ∈ A, ∀ c ∈ Subgroup.centralizer (R : Set G),
-      b * c * b⁻¹ ∈ Subgroup.centralizer (R : Set G) := by
-    intro b hb c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro r hr
-    have hr' : b⁻¹ * r * b ∈ R := by
-      have := (Subgroup.mem_normalizer_iff.1 (h (A.inv_mem hb)) r).1 hr
-      simpa using this
-    have hcr := Subgroup.mem_centralizer_iff.1 hc _ hr'
-    calc r * (b * c * b⁻¹) = b * ((b⁻¹ * r * b) * c) * b⁻¹ := by group
-      _ = b * (c * (b⁻¹ * r * b)) * b⁻¹ := by rw [hcr]
-      _ = b * c * b⁻¹ * r := by group
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key a ha x
-  · intro hx
-    have := key a⁻¹ (A.inv_mem ha) _ hx
-    simpa [mul_assoc] using this
 
 theorem i1810UsedAt_of_schreier
     (hS : CFSG.ComponentClassification.CatalogueRelativeB.CatalogueSchreier)
@@ -400,7 +382,7 @@ theorem i1810UsedAt_of_schreier
   have hΛ : CFSG.Open.IsKGroup ↥K :=
     hY.of_injective (Subgroup.inclusion hKY) (Subgroup.inclusion_injective hKY)
   have hperfK : (⁅K, K⁆ : Subgroup G) = K := by
-    refine le_antisymm (commutator_self_le K) ?_
+    refine le_antisymm (Subgroup.commutator_le_self K) ?_
     calc K = GLAPLayer p K := hlay.symm
       _ ≤ ⁅K, K⁆ := sSup_le fun L hL =>
         (glaPComponent_perfect hL).symm.le.trans (Subgroup.commutator_mono hL.1 hL.1)
@@ -452,7 +434,7 @@ theorem i1810UsedAt_of_schreier
   set C : Subgroup G := K ⊓ Subgroup.centralizer (R : Set G)
   set V : Subgroup G := GLAPPrimeCoreOf p K
   have hCsub : C.subgroupOf K = Subgroup.centralizer ((R.subgroupOf K : Subgroup ↥K) : Set ↥K) :=
-    i183_subgroupOf_inf_centralizer hRK
+    subgroupOf_centralizer hRK
   have hMsub : (C ⊔ V).subgroupOf K =
       Subgroup.centralizer ((R.subgroupOf K : Subgroup ↥K) : Set ↥K) ⊔ GLAPPrimeCore p ↥K := by
     rw [Subgroup.subgroupOf_sup inf_le_left hVK, hCsub, hVsub]
@@ -462,7 +444,7 @@ theorem i1810UsedAt_of_schreier
       hXV hQX hQq hQi
   have hMK : C ⊔ V ≤ K := sup_le inf_le_left hVK
   have hBM : B ≤ Subgroup.normalizer ((C ⊔ V : Subgroup G) : Set G) :=
-    le_normalizer_sup (le_normalizer_inf hBK (le_normalizer_centralizer_of_le' hBR))
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_inf' hBK (le_normalizer_centralizer_of_le_normalizer hBR))
       (hBK.trans (normalizer_le_normalizer_glaPPrimeCoreOf p K))
   have hdich := i1810S_dichotomy hp hK₁ hBY hMK hBM
   have hdichΛ : Subgroup.centralizer ((R.subgroupOf K : Subgroup ↥K) : Set ↥K) ⊔

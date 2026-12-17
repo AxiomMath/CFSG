@@ -296,8 +296,8 @@ theorem distOK_true :
   unfold distOK
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨by simp [repTabs, geomWords_size], rfl⟩,
-    allIn_eq_true.2 fun i _ hi => by interval_cases i <;> rfl⟩,
-    allIn_eq_true.2 fun i _ hi => ?_⟩
+    CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => by interval_cases i <;> rfl⟩,
+    CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => ?_⟩
   set T := (repTabs (mTabs ()) (geomWords (mTabs ())))[i]!
   set g := wordG (letterPerm mQ 2) (treeWord mTree (gRoot i))
   have hT : Rep 920808 T g := repTabs_rep hi

@@ -11,21 +11,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_zpowers {g r : G} (h : g * r * g⁻¹ ∈ zpowers r) :
-    g ∈ normalizer (zpowers r : Set G) := by
-  have hmap : (zpowers r).map (MulAut.conj g).toMonoidHom = zpowers r := by
-    refine Subgroup.eq_of_le_of_card_ge ?_
-      (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-    rw [MonoidHom.map_zpowers]
-    exact zpowers_le.2 (by simpa using h)
-  refine mem_normalizer_iff.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← hmap]
-    exact ⟨x, hx, by simp⟩
-  · rw [← hmap] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    rwa [← mul_left_cancel (mul_right_cancel hyx)]
-
 theorem exists_conj_mem_zpowers {H : Subgroup G} {p : ℕ} [hp : Fact p.Prime]
     (hH : ¬ p ^ 2 ∣ Nat.card H) {x y : G} (hx : x ∈ H) (hy : y ∈ H) (hxo : orderOf x = p)
     (hyo : orderOf y = p) : ∃ d ∈ H, d * y * d⁻¹ ∈ zpowers x := by

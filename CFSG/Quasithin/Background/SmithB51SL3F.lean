@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB51SL3E
 public import CFSG.Quasithin.Background.HSL3Bridge
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -173,13 +175,13 @@ theorem exists_natSec_samePi [Finite K] [CharP K 2] {W₁ U₁ W₂ U₂ : Subgr
         rw [hαmat, coe_slEquiv, CFSG.QuasithinUnique.K1.coe_stdAut_one, ht,
           MulEquiv.symm_apply_apply, Matrix.SpecialLinearGroup.transvection_inv,
           Matrix.SpecialLinearGroup.transvection_coe, Matrix.transpose_add, Matrix.transpose_one,
-          Matrix.transpose_single, CFSG.QuasithinUnique.K1.map_one_add_single, map_neg, map_one]
+          Matrix.transpose_single, map_one_add_single, map_neg, map_one]
       have hfix : slAct (α t) ((M : Matrix (Fin 3) (Fin 3) K) *ᵥ v) =
           (M : Matrix (Fin 3) (Fin 3) K) *ᵥ v := by
         show (((α t : ↥(StatedSL 3 K)) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ _ = _
         have hMM : ((M⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
             ((M : Matrix (Fin 3) (Fin 3) K) *ᵥ v) = v := by
-          rw [Matrix.mulVec_mulVec, CFSG.QuasithinUnique.K1.coe_inv_mul_coe, Matrix.one_mulVec]
+          rw [Matrix.mulVec_mulVec, RankThree.PartOne.KCUnitaryLog.coe_inv_mul, Matrix.one_mulVec]
         rw [hmat, ← Matrix.mulVec_mulVec, hMM, ← Matrix.mulVec_mulVec]
         congr 1
         have := H.transvection_mulVec 2 j (-1 : K) v
@@ -199,7 +201,7 @@ theorem exists_natSec_samePi [Finite K] [CharP K 2] {W₁ U₁ W₂ U₂ : Subgr
         key 0 (by decide) (Pi.single 2 1) (by simp)]
       simp
     have h1 := hall (((M⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ Pi.single 2 1)
-    rw [Matrix.mulVec_mulVec, CFSG.QuasithinUnique.K1.coe_mul_coe_inv, Matrix.one_mulVec,
+    rw [Matrix.mulVec_mulVec, ClassicalInvolution.Balance.StrongBalance.val_mul_val_inv', Matrix.one_mulVec,
       Pi.single_eq_same] at h1
     exact one_ne_zero h1
 
@@ -237,7 +239,7 @@ theorem exists_sl3Std (hA21 : AsA21SQTKSection) (hB42 : AsB42) (hA36 : AsA36NoOd
     (hU : commV L ∉ IrrPlus L ⊤) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) (eL : ↥L ≃* ↥(StatedSL 3 K)) : Nonempty (SL3Std G L) := by
   obtain ⟨m⟩ := exists_sl3Mod hA21 hB42 hA36 hIH hV h hU hK eL
-  have : CharP m.K 2 := charP_two_of_card_eq m.hK
+  have : CharP m.K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' m.hK
   obtain ⟨e₁, he₁, -⟩ := m.e₁.standardize m.hax₁
   obtain ⟨e₂, he₂, he₂f⟩ := m.e₂.standardize m.hax₂
   obtain ⟨e₂', hπ⟩ := exists_natSec_samePi e₁ e₂ he₁ he₂

@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.Sporadic.Tits.Bind2264
-public import CFSG.Certificates.Kernel.BfsPinSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.BfsPinUnpack
@@ -121,3 +120,20 @@ theorem titsEArr_eq {j : Nat} (hj : j < 2) : titsEArr j = unpack 1755 11 (Ep j) 
 end CertificateChecks.KernelSpor.Tits2264
 
 end
+
+namespace CertificateChecks.KernelMisc.E7043
+open CFSG
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CertificateChecks.KernelSpor.Tits2264
+set_option maxRecDepth 400000
+
+public theorem invU {P : Nat} (h : permC P = true) :
+    invCand 1755 (unpack 1755 11 P) = unpack 1755 11 (pinvS 1755 11 (mask 11) P) :=
+  CFSG.KC.BfsPin.invCand_unpack (permC_spec h).1
+
+end CertificateChecks.KernelMisc.E7043

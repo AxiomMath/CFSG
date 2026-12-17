@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma88
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneSmallBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,15 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T123C
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 open CFSG.HardMathSupport.Solomon.LocalBalance (barAut)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom)
-
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] {S H : Subgroup G}
-    (h : ∀ g ∈ S, ∀ x ∈ H, g * x * g⁻¹ ∈ H) : S ≤ Subgroup.normalizer (H : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (S.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 theorem exists_two_le_of_center_quot {Q : Type*} [Group Q] [Finite Q] (Φ : Set (MulAut Q))
     {U : Subgroup (Q ⧸ Subgroup.center Q)} (hU : U ≠ ⊥) (hU2 : IsPGroup 2 U)
@@ -126,7 +119,7 @@ theorem exists_twoSubgroup_le_of_chevAut {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   set W : Subgroup G := W₀.map K.subtype
   have hWK : W ≤ K := Subgroup.map_subtype_le _
   have hEW : E ≤ Subgroup.normalizer (W : Set G) := by
-    refine le_normalizer_of_conj_mem fun e he w hw => ?_
+    refine le_normalizer_of_forall_conj fun e he w hw => ?_
     obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 hw
     refine Subgroup.mem_map.2 ⟨K.normalizerMonoidHom ⟨e, hEK he⟩ k, ?_, rfl⟩
     show pQuotHom p K (K.normalizerMonoidHom ⟨e, hEK he⟩ k) ∈ P
@@ -143,7 +136,7 @@ theorem exists_twoSubgroup_le_of_chevAut {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hW2 : 2 ∣ Nat.card W := by
     rw [hcard]
     obtain ⟨x, hx⟩ :=
-      exists_prime_orderOf_dvd_card' (G := P) 2 (S8.L89.two_dvd_card_of_two hP2 hP1)
+      exists_prime_orderOf_dvd_card' (G := P) 2 (two_dvd_card_of_isPGroup hP2 hP1)
     obtain ⟨k, hk⟩ := pQuotHom_surjective p K (x : PQuot p K)
     have hkW : k ∈ W₀ := by
       show pQuotHom p K k ∈ P

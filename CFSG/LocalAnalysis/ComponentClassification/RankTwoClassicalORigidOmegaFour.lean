@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOFourPerf
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOPlusLevi
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidLinBarW
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -234,11 +240,6 @@ section Fix
 
 variable {K : Type} [Field K] [CharP K 2] [Finite K]
 
-omit [CharP K 2] [Finite K] in
-theorem eq_zero_of_mul_eq_self {t a : K} (ht : t ≠ 1) (h : t * a = a) : a = 0 := by
-  have h1 : (t - 1) * a = 0 := by rw [sub_mul, one_mul, h, sub_self]
-  exact (mul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr ht)
-
 omit [CharP K 2] in
 theorem eq_zero_of_forall_statedOmega_quadPlus_two (h4 : 4 ≤ Nat.card K)
     {w : Fin 2 ⊕ Fin 2 → K}
@@ -246,7 +247,7 @@ theorem eq_zero_of_forall_statedOmega_quadPlus_two (h4 : 4 ≤ Nat.card K)
   have hSL : commutator SL(2, K) = ⊤ :=
     (CFSG.LinearGroups.special_linear_dimension_two_perfect
       (exists_finset_four h4)).commutator_eq_top
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one h4
+  obtain ⟨t, ht0, ht1⟩ := stab9_exists_mu h4
   obtain ⟨A, hA⟩ := exists_diag_sl2 ht0
   have hmem : (rhoTwoMat (K := K)).toHomUnits A ∈ StatedOmega (StatedQuadPlus 2 K) := by
     refine mem_statedOmega_of_perfect hSL (rhoTwoMat (K := K)).toHomUnits
@@ -263,13 +264,13 @@ theorem eq_zero_of_forall_statedOmega_quadPlus_two (h4 : 4 ≤ Nat.card K)
   have hc := congrFun h c
   rw [rhoTwoMat_apply, hadj, hA] at hc
   rcases c with s | s <;> fin_cases s
-  · refine eq_zero_of_mul_eq_self ht1 ?_
+  · refine LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht1 ?_
     simpa [mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two] using hc
-  · refine eq_zero_of_mul_eq_self ht1' ?_
+  · refine LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht1' ?_
     simpa [mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two] using hc
-  · refine eq_zero_of_mul_eq_self ht1' ?_
+  · refine LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht1' ?_
     simpa [mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two] using hc
-  · refine eq_zero_of_mul_eq_self ht1 ?_
+  · refine LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht1 ?_
     simpa [mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two] using hc
 
 end Fix

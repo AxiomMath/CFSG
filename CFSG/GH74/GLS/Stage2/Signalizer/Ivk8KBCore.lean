@@ -192,7 +192,7 @@ theorem four_le_pRank_S_of_e16 (h : ∃ F : Subgroup (Equiv.Perm (Fin 42)), F �
   have hk : Nat.card ↥(F.subgroupOf S) = 2 ^ 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFS).toEquiv, hF16]
     norm_num
-  exact RankThree.Coprime.le_pRank_of_isElementaryAbelian one_lt_two hE hk
+  exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card one_lt_two hE hk
 
 
 theorem exists_normal_E

@@ -11,21 +11,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
 open scoped MatrixGroups commutatorElement
 open Matrix
 
-theorem eq_zero_or_one_or_neg_one_f3 (a : F3) : a = 0 ∨ a = 1 ∨ a = -1 := by
-  classical
-  have : Fintype F3 := Fintype.ofFinite _
-  have hcard : Fintype.card F3 = 3 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact CFSG.ClassicalInvolution.Q3.Q3W.card_gf3
-  have h := FiniteField.pow_card a
-  rw [hcard] at h
-  have h3 : a * (a - 1) * (a + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp h3 with h4 | h4
-  · rcases mul_eq_zero.mp h4 with h5 | h5
-    · exact Or.inl h5
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h5))
-  · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h4))
-
 section Additive
 
 variable {G : Type} [Group G]
@@ -43,7 +28,7 @@ theorem add_map_neg {f : F3 → G} (hf : ∀ s t, f (s + t) = f s * f t) (s : F3
 theorem eq_of_add_of_one {f g : F3 → G} (hf : ∀ s t, f (s + t) = f s * f t)
     (hg : ∀ s t, g (s + t) = g s * g t) (h1 : f 1 = g 1) : f = g := by
   funext u
-  rcases eq_zero_or_one_or_neg_one_f3 u with rfl | rfl | rfl
+  rcases Q3ZB.f3_eq_zero_or_one_or_neg_one u with rfl | rfl | rfl
   · rw [add_map_zero hf, add_map_zero hg]
   · exact h1
   · rw [add_map_neg hf, add_map_neg hg, h1]
@@ -79,11 +64,11 @@ theorem form_F1_F0 : form bF1 bF0 = 0 := by
   simp [form_apply, Fintype.sum_sum_type, Pi.single_apply]
 
 theorem form_EE (a b c d : F3) : form (a • bE0 + b • bE1) (c • bE0 + d • bE1) = 0 := by
-  simp [form_add_left, form_add_right, form_smul_left, form_smul_right, form_self, form_E0_E1,
+  simp [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_right, form_self, form_E0_E1,
     form_E1_E0]
 
 theorem form_FF (a b c d : F3) : form (a • bF0 + b • bF1) (c • bF0 + d • bF1) = 0 := by
-  simp [form_add_left, form_add_right, form_smul_left, form_smul_right, form_self, form_F0_F1,
+  simp [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_right, form_self, form_F0_F1,
     form_F1_F0]
 
 section PhCalc

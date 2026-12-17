@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L106A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TQ8
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS2
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS1
 
 public section
 
@@ -11,24 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem oddCoreIn_le_X (X : Subgroup G) : oddCoreIn X ≤ X :=
-  Subgroup.map_subtype_le (CFSG.oddCore X)
-
-private theorem odd_card_oddCoreIn_X [Finite G] (X : Subgroup G) :
-    Odd (Nat.card (oddCoreIn X)) :=
-  CFSG.ClassicalInvolution.Balance.odd_card_oddCoreIn X
-
-private theorem twoCoreIn_le_X (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-private theorem conj_mem_twoCoreIn {X : Subgroup G} {x y : G} (hx : x ∈ X)
-    (hy : y ∈ twoCoreIn X) : x * y * x⁻¹ ∈ twoCoreIn X := by
-  obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hy
-  refine Subgroup.mem_map.mpr ⟨⟨x, hx⟩ * m * ⟨x, hx⟩⁻¹, ?_, ?_⟩
-  · exact (CFSG.pCore_normal (p := 2) (G := ↥X)).conj_mem m hm ⟨x, hx⟩
-  · simp
 
 theorem sl23_exists_q_c (g : SL23) : ∃ q c : SL23, q ^ 4 = 1 ∧ c ^ 3 = 1 ∧ g = q * c := by
   have h : ∀ g : SL23, ∃ c : SL23, c ^ 3 = 1 ∧ (g * c⁻¹) ^ 4 = 1 := by decide
@@ -75,7 +58,7 @@ theorem sec11_pocket_decomp2 [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82Fa
   rwa [sec11_secQ_swap] at h
 
 theorem sec11_Q_le_sup (K1 K2 : Subgroup G) : secQ K1 K2 ≤ K1 ⊔ K2 :=
-  twoCoreIn_le_X (K1 ⊔ K2)
+  twoCoreIn_le (K1 ⊔ K2)
 
 theorem sec11_conj_mem_Q {K1 K2 : Subgroup G} {k q : G} (hk : k ∈ K1 ⊔ K2)
     (hq : q ∈ secQ K1 K2) : k * q * k⁻¹ ∈ secQ K1 K2 :=
@@ -92,18 +75,13 @@ theorem sec11_Q_inf_oddCore [Finite G] {K1 K2 X : Subgroup G} {y : G} (hy : y �
   have hk' : orderOf y = 2 ^ k :=
     (Subgroup.orderOf_coe (⟨y, hy⟩ : secQ K1 K2)).trans hk
   have hodd : Odd (orderOf y) :=
-    Odd.of_dvd_nat (odd_card_oddCoreIn_X X) (Subgroup.orderOf_dvd_natCard _ hyX)
+    Odd.of_dvd_nat (s888GT3_odd_card_oddCoreIn X) (Subgroup.orderOf_dvd_natCard _ hyX)
   rw [hk'] at hodd
   have hk0 : k = 0 := by
     by_contra hne
     exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
   rw [hk0, pow_zero] at hk'
   exact orderOf_eq_one_iff.mp hk'
-
-theorem sec11_K0_le (t z : G) :
-    secK0 t z ≤ centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G) := by
-  unfold secK0 oTwoRes
-  exact (Subgroup.closure_le _).mpr (fun x hx => hx.1)
 
 theorem sec11_conj_mem_oddCoreIn [Finite G] {X : Subgroup G} {c : G}
     (hc : c ∈ normalizer (X : Set G)) {y : G} (hy : y ∈ oddCoreIn X) :
@@ -117,7 +95,7 @@ theorem sec11_conj_mem_oddCoreIn [Finite G] {X : Subgroup G} {c : G}
     exact hc1 u (oddCoreIn_le_X X hu)
   have hSodd : Odd (Nat.card S) := by
     rw [hS, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-    exact odd_card_oddCoreIn_X X
+    exact s888GT3_odd_card_oddCoreIn X
   have hSn : ∀ h ∈ X, ∀ s ∈ S, h * s * h⁻¹ ∈ S := by
     intro h hh s hs
     obtain ⟨u, hu, rfl⟩ := hs
@@ -149,7 +127,7 @@ theorem sec11_K0_eq_sup [Finite G] (hK0 : Asc82Lemma10K0) {t : G} {L S : Subgrou
     exact le_sup_left.trans le_sup_left
   have hO2 : oddCoreIn (centralizer ({t} : Set G)) ≤ oddCoreIn (secK0 t z) := by
     refine CFSG.ClassicalInvolution.Balance.le_oddCoreIn_of_normalizes hOle ?_
-      (odd_card_oddCoreIn_X _)
+      (s888GT3_odd_card_oddCoreIn _)
     intro k hk
     exact CFSG.ClassicalInvolution.Balance.normalizer_oddCoreIn _ ((sec11_K0_le t z hk).1)
   apply le_antisymm
@@ -200,11 +178,11 @@ theorem sec11_cent_K0_Q [Finite G] (hK0 : Asc82Lemma10K0) (hP5 : Asc82FactPocket
     have h3 : q = k * q * k⁻¹ := h1.symm.trans h2
     calc k * q = (k * q * k⁻¹) * k := by group
       _ = q * k := by rw [← h3]
-  obtain ⟨a1, ha1, a2, ha2, hka⟩ := exists_mul_of_mem_sup_of_commute hcomm12 hk
+  obtain ⟨a1, ha1, a2, ha2, hka⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm12 hk
   have hz1 : a1 ∈ zpowers z := by
     refine sec10KS_cent_Qi hP5 hC5 hpsp hctx a1 ha1 ?_
     intro b hb
-    have hbK1 : b ∈ K1 := twoCoreIn_le_X K1 hb
+    have hbK1 : b ∈ K1 := twoCoreIn_le K1 hb
     have hbQ : b ∈ secQ K1 K2 := by rw [hQsup]; exact Subgroup.mem_sup_left hb
     have hkb : k * b = b * k := hkc b hbQ
     have key : a1 * b * a2 = b * a1 * a2 := by
@@ -219,7 +197,7 @@ theorem sec11_cent_K0_Q [Finite G] (hK0 : Asc82Lemma10K0) (hP5 : Asc82FactPocket
   have hz2 : a2 ∈ zpowers z := by
     refine sec10KS_cent_Qi hP5 hC5 hpsp hctx.swap a2 ha2 ?_
     intro b hb
-    have hbK2 : b ∈ K2 := twoCoreIn_le_X K2 hb
+    have hbK2 : b ∈ K2 := twoCoreIn_le K2 hb
     have hbQ : b ∈ secQ K1 K2 := by rw [hQsup]; exact Subgroup.mem_sup_right hb
     have hkb : k * b = b * k := hkc b hbQ
     have key : a1 * (a2 * b) = a1 * (b * a2) := by

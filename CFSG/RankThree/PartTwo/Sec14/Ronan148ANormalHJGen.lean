@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148ANormalHJA6Two
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofPGL
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -79,7 +82,7 @@ theorem false_of_conj_le_member148 {A Y : Subgroup G} (hY : Y ∈ scriptY A) [(k
       rw [inf_eq_left.mpr hOU] at h1
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1
   have hKK : K ≤ Subgroup.centralizer (K : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := fun k hk =>
-    Subgroup.centralizer_le hKXO (mem_centralizer_sup (hKC hk) (hKO hk))
+    Subgroup.centralizer_le hKXO (FeitThompson.mem_centralizer_sup (hKC hk) (hKO hk))
   have hcomm : IsMulCommutative ↥K := Subgroup.le_centralizer_iff_isMulCommutative.mp hKK
   have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
   have : Group.IsPerfect ↥K := hK.1.1
@@ -206,7 +209,7 @@ theorem step148NormalHJA6One2_of_three (hThree : Step148NormalHJA6One3) :
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     exact heq'
   have hKc : IsComponent ((img148 A Y J).map (MulAut.conj x).toMonoidHom) :=
-    Res2LBal.isComponent_conj hJc x
+    Sec4.dmr_conj_isComponent hJc x
   have h3K : 3 ∣ Nat.card ↥((img148 A Y J).map (MulAut.conj x).toMonoidHom) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
     exact h3J'

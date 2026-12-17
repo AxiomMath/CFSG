@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Th.Max3.Quotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -92,7 +93,7 @@ theorem conj_nf {g : J} (hg : g ∈ M) (s : ZMod 2) (v : Vec) :
   refine ⟨s + t, ?_⟩
   rw [nf_eq_zpow_mul s v, ← zpow_mul_nf s t]
   have hc : g * z ^ s.val = z ^ s.val * g := by
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases s with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl
     · simp
     · rw [CFSG.Certificates.ExtraspecialNF.val_one_two, pow_one]
       exact (commute_z_of_mem_M hg).symm.eq

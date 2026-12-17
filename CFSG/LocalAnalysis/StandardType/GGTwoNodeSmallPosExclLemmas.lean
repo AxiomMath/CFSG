@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallSem
 public import CFSG.Sporadic.HNSchreier.Algebra
 public import CFSG.Sporadic.He.Setup
 public import Certificates.Data.CFSGNative.TwoNodeSmall.CorePos
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -182,13 +183,6 @@ lemma pxe_vec_unitP (P : Pt) (i : Fin P.D) :
   · subst h; simp
   · rw [Pi.single_eq_of_ne h, ite_eq_right (fun hh => h (Fin.ext hh))]
     simp
-
-lemma pxe_foldl_add (l : List ℕ) : l.foldl (· + ·) 0 = l.sum := by
-  have h : ∀ a : ℕ, l.foldl (· + ·) a = a + l.sum := by
-    induction l with
-    | nil => intro a; simp
-    | cons x xs ih => intro a; rw [List.foldl_cons, List.sum_cons, ih (a + x), Nat.add_assoc]
-  simpa using h 0
 
 lemma pxe_sum_range_cast (p n : ℕ) (f : ℕ → ℕ) :
     ((((List.range n).map f).sum : ℕ) : ZMod p) = ∑ i : Fin n, ((f i.val : ℕ) : ZMod p) := by

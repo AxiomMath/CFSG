@@ -584,7 +584,7 @@ theorem false_of_half_ne (hS : Sec4Setting G Ω) (hαβ : α ≠ β)
       intro p hp hcardn
       by_cases hempty : bad p = ∅
       · exact ih p hp (by rw [hempty]; exact Nat.zero_le _)
-      · obtain ⟨k, hk⟩ := Finset.nonempty_iff_ne_empty.mpr hempty
+      · obtain ⟨k, hk⟩ := Finset.ne_empty_iff_nonempty.mp hempty
         have hk1 : k ≠ C.i₁ := fun h => (Finset.mem_filter.mp hk).2 (h ▸ hgood₁ p)
         have hqp : (sj k hk1 : G) * p ∈ C.calP := C.calP.mul_mem (hsjP k hk1) hp
         have hc := Finset.card_le_card (hstep p hp k hk hk1)

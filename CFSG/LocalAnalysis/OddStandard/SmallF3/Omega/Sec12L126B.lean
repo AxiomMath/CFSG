@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11Steps
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126Base
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L46
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,11 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem sec126_mul_self_of_orderOf {t : G} (ht : orderOf t = 2) : t * t = 1 := by
-  have := pow_orderOf_eq_one t
-  rw [ht, pow_two] at this
-  exact this
 
 theorem sec126_V_facts [Finite G] (hp : Asc82Pre11) (h120 : Asc82Lemma120)
     (h121 : Asc82Lemma121) (h124 : Asc82Lemma124) {t : G} {L S : Subgroup G} {z : G}
@@ -30,7 +28,7 @@ theorem sec126_V_facts [Finite G] (hp : Asc82Pre11) (h120 : Asc82Lemma120)
   obtain ⟨hpsp, htC, htL, htS, hSN, hsyl⟩ := hp.basic G t L S z hctx.toSec10Z
   obtain ⟨⟨hAE, -⟩, -, -, ⟨-, -, hE3⟩, -, -⟩ := h120 G t L S z K1 K2 E hctx
   obtain ⟨-, hVsup, hVinf, hEN, -, -, hNat⟩ := h121 G t L S z K1 K2 E hctx
-  have ht2 : t * t = 1 := sec126_mul_self_of_orderOf hctx.involution
+  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hctx.involution
   have ht1 : t ≠ 1 := by
     intro h
     have := hctx.involution
@@ -85,7 +83,7 @@ theorem sec126_not_conj_mem [Finite G] {t : G} {V : Subgroup G}
         _ = g⁻¹ * (t * x) * g := by group
     exact mul_left_cancel (mul_right_cancel h3)
   have h := hrank _ hle (sec4_isElemAbelian_conjugate hV g⁻¹)
-  rw [sec126_card_conjugate] at h
+  rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h
   omega
 
 end CFSG.OddStandard.SmallF3.Omega

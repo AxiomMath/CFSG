@@ -232,7 +232,7 @@ theorem harris82Lemma411U4_holds : Harris82Lemma411U4 := by
     have hΦconj : ∀ x : X, Φ (MulAut.conj x) = MulAut.conj (e' (QuotientGroup.mk' (center X) x)) :=
       fun x => by
         change MulAut.congr e' (PerfectAutomorphisms.onCenterQuotient (MulAut.conj x)) = _
-        rw [onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
+        rw [GMS78.onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
     have hconjΦ : ∀ y, ∃ x : X, MulAut.conj y = Φ (MulAut.conj x) := fun y => by
       obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (center X) (e'.symm y)
       exact ⟨x, by rw [hΦconj, hx, MulEquiv.apply_symm_apply]⟩

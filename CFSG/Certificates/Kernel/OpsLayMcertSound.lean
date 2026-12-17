@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.OpsLayMcert
 public import CFSG.Certificates.Kernel.OpsLayKSnd
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -147,21 +148,6 @@ theorem runL_of_chunks {c : Lay} {prog : List Op} {k m : Nat} {S : Nat → List 
   rw [← e]
   exact key m le_rfl
 
-theorem all_of_chunks {α : Type} {p : α → Bool} {fs : List α} {k m : Nat}
-    (hm : fs.length ≤ m * k) (h : ∀ i < m, ((fs.drop (i * k)).take k).all p = true) :
-    fs.all p = true := by
-  have key : ∀ j ≤ m, (fs.take (j * k)).all p = true := by
-    intro j
-    induction j with
-    | zero => intro _; simp
-    | succ j ih =>
-      intro hj
-      rw [Nat.succ_mul, List.take_add, List.all_append, ih (by omega), h j (by omega)]
-      rfl
-  have e : fs.take (m * k) = fs := List.take_of_length_le hm
-  rw [← e]
-  exact key m le_rfl
-
 theorem seedsLC_sound {c : Lay} {d A B : Nat} {LA LB : List Char} {sA sB : String}
     (hc : c.ok = true) (hp : c.p = 3) (hd : c.d = d)
     (hA : decOK c A LA = true) (hB : decOK c B LB = true)
@@ -179,7 +165,7 @@ theorem seedsLC_sound {c : Lay} {d A B : Nat} {LA LB : List Char} {sA sB : Strin
     exact runL_of_chunks hm hch
   refine seeds_of_runL hc hp hd hA hB hsA hsB hprog hrA hrB ?_ (by rw [hrun]; exact he)
   rw [hrun]
-  exact all_of_chunks hmf hf
+  exact all_of_groups hmf hf
 
 end CFSG.KC.OpsLayK
 

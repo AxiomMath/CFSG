@@ -125,8 +125,8 @@ theorem pair_sym (hRefl : KF136Refl) {p : ℕ} {A : Subgroup G} {c : G} {L E : S
       hZ.card_fixS_y]
   obtain ⟨t, ht, htΓ, hty⟩ := hRefl G p A c L E h hF hF13 hT hEA hrow _ hy_mem hZ.y_sq
     ⟨hcE, hZ.y_c⟩ hybar
-  have htc : t ⟨c, hcE⟩ = ⟨c, hcE⟩ := apply_c_of_mem_torusImage h hcE htΓ
-  have ht2 : t * t = 1 := RefFacts.mul_self_eq_one ht.1
+  have htc : t ⟨c, hcE⟩ = ⟨c, hcE⟩ := Sec13Base.fixes_c_of_mem_torusImage h hcE htΓ
+  have ht2 : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht.1
   have hty' : ∀ b ∈ Invol.invS u, t b = Invol.yOf u (conjAut E w hw) b := fun b hb =>
     (hty b ((hBL b).1 hb)).symm
   obtain ⟨z, hz⟩ : ∃ z : MulAut ↥E, z = Invol.yOf u (conjAut E w hw) * t := ⟨_, rfl⟩
@@ -154,7 +154,7 @@ theorem pair_sym (hRefl : KF136Refl) {p : ℕ} {A : Subgroup G} {c : G} {L E : S
     exact conj_mem_reflectionSet hp ht hw'
   refine ⟨z, t, hzD, ht, htΓ, hzconj, ?_, hzsq, ⟨hcE, hzc⟩, fun b hb => hzb b ((hBL b).2 hb)⟩
   intro g hg
-  exact hUD.comm_of_fixes hzc hzb (apply_c_of_mem_torusImage h hcE hg) (hucomm g hg).symm
+  exact hUD.comm_of_fixes hzc hzb (Sec13Base.fixes_c_of_mem_torusImage h hcE hg) (hucomm g hg).symm
 
 omit [Finite G] in
 theorem pair_comm_inv {E : Subgroup G} (u a : MulAut E)

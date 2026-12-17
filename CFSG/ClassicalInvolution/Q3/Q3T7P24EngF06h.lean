@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF06x
 public import CFSG.ClassicalInvolution.Asc77.AscS24BCyc2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -128,7 +129,7 @@ theorem Dg_involution (h3a : ∀ a : G, a * a = 1 → R ≤ Subgroup.centralizer
     have hy : (μ e : G) * (μ e : G) = 1 := by
       have h := congrArg (fun q => (μ q : G)) he
       simpa only [map_mul, map_one, Subgroup.coe_mul, OneMemClass.coe_one] using h
-    rcases eq_one_or_eq_sq_of_mem_zpowers C.orderOf_x₃ (μ e).2 hy with h | h
+    rcases pt_eq_one_or_sq_of_mem_zpowers C.orderOf_x₃ (μ e).2 hy with h | h
     · left
       apply hμ
       rw [map_one]

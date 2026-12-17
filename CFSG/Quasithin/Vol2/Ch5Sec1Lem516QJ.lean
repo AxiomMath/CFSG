@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516QLine
 public import CFSG.CGT.PushingUpLit.BHS.SL2Normalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -30,7 +32,7 @@ theorem le_pCoreOf_of_inf_le [Finite G] (hS : Setting516 T L D R) {K : Subgroup 
     obtain ⟨l, hl, t, ht, rfl⟩ := hx
     obtain ⟨a, ha⟩ := hS.isPGroup ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := pow_mul_mem_of_mem_normalizer hl (hTN ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTN ht) (2 ^ a)
     rw [hta, mul_one] at he
     have hC : (l * t) ^ 2 ^ a ∈ K := Subgroup.pow_mem _ hxK _
     rw [he] at hC
@@ -55,7 +57,7 @@ theorem exists_perm (hc : QCoord L N S F ψ Y) (x : ↥(normNL N L)) :
       Multiplicative.toAdd (Y (conjAct N ⟨x, x.2.1⟩ w)) = π (Multiplicative.toAdd (Y w)) := by
   set f := conjAct N ⟨(x : G), x.2.1⟩ with hf
   have hker : ∀ w, Y (f w) = 1 ↔ Y w = 1 := fun w => by
-    rw [hc.ker, hc.ker, hf, conjAct_apply_coe]
+    rw [hc.ker, hc.ker, hf, Ch4.G2Ru.conjAct_apply_coe]
     exact (Subgroup.mem_normalizer_iff.mp
       (F7.normalizer_le_normalizer_centralizer L x.2.2) w).symm
   have hmap : Y.ker.map f.toMonoidHom = Y.ker := by
@@ -131,7 +133,7 @@ theorem permHom_eq_one (hc : QCoord L N S F ψ Y) (x : ↥(normNL N L))
   rw [← hc.permHom_spec, Equiv.Perm.one_apply]
   congr 2
   apply Subtype.ext
-  rw [conjAct_apply_coe]
+  rw [Ch4.G2Ru.conjAct_apply_coe]
   show (x : G) * w * (x : G)⁻¹ = w
   rw [← Subgroup.mem_centralizer_iff.mp hx w w.2, mul_inv_cancel_right]
 
@@ -164,7 +166,7 @@ theorem exists_mul_of_isMaxElemAbelian [Finite G] [Finite F] [CharP F 2]
     exact ⟨y.2, hy⟩
   have hKLT : K ≤ L ⊔ T := fun x hx => (hKmem x hx).1
   have hKn : L ⊔ T ≤ Subgroup.normalizer (K : Set G) := fun g hg =>
-    mem_normalizer_of_conj_mem fun x hx => by
+    mem_normalizer_of_forall_conj_mem fun x hx => by
       obtain ⟨hxLT, hx1⟩ := hKmem x hx
       refine hmemK _ (mul_mem (mul_mem hg hxLT) (inv_mem hg)) ?_
       have e : (⟨g * x * g⁻¹, hLTX (mul_mem (mul_mem hg hxLT) (inv_mem hg))⟩ :
@@ -177,7 +179,7 @@ theorem exists_mul_of_isMaxElemAbelian [Finite G] [Finite F] [CharP F 2]
     rcases hS.simple _ inf_le_left hnorm with hle | heq
     · exact hle
     · exfalso
-      obtain ⟨g, hgL, hg⟩ := mem_autOn_iff.mp (ψ.symm (unipSL 1)).2
+      obtain ⟨g, hgL, hg⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm (unipSL 1)).2
       obtain ⟨hgLT, hg1⟩ := hKmem _ (heq.symm.le hgL).2
       rw [hc.permHom_of_mem (g : G) (hLTX hgLT) hgL] at hg1
       have h2 : autHom hc.le_normalizer ⟨(g : G), hgL⟩ = ψ.symm (unipSL 1) := Subtype.ext hg
@@ -206,7 +208,7 @@ theorem exists_mul_of_isMaxElemAbelian [Finite G] [Finite F] [CharP F 2]
     intro b hb g
     rw [hB] at hb
     obtain ⟨x, rfl⟩ := hb
-    obtain ⟨l, hlL, hl⟩ := mem_autOn_iff.mp (ψ.symm g).2
+    obtain ⟨l, hlL, hl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm g).2
     have hxL : (x : G) ∈ Subgroup.normalizer (L : Set G) := hS.le_normalizer (hAT x.2)
     have hxl : (x : G) * l * (x : G)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hxL l).mp hlL
     refine ⟨ψ (autHom hc.le_normalizer ⟨_, hxl⟩), ?_⟩
@@ -284,7 +286,7 @@ theorem exists_mul_of_isMaxElemAbelian [Finite G] [Finite F] [CharP F 2]
       rw [MonoidHom.comp_apply, ← hc.permHom_spec]
       congr 2
       apply Subtype.ext
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       show (x : G) * w * (x : G)⁻¹ = w
       rw [Subgroup.mem_centralizer_iff.mp hw x x.2, mul_inv_cancel_right]
     have h1 : cd.index ≤ (((Subgroup.centralizer (A : Set G)).subgroupOf N).map Y).index :=
@@ -325,7 +327,7 @@ theorem exists_mul_of_isMaxElemAbelian [Finite G] [Finite F] [CharP F 2]
     rw [← hℓ, hB]
     exact ⟨⟨a, ha⟩, rfl⟩
   obtain ⟨g, -, hg⟩ := mem_rootPerm.mp hmem
-  obtain ⟨l, hlL, hl⟩ := mem_autOn_iff.mp (ψ.symm g).2
+  obtain ⟨l, hlL, hl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm g).2
   have h2 : autHom hc.le_normalizer ⟨(l : G), hlL⟩ = ψ.symm g := Subtype.ext hl
   have hlX : (l : G) ∈ QCoord.normNL N L := hLTX (Subgroup.mem_sup_left hlL)
   have h3 : hc.permHom ⟨l, hlX⟩ = hc.permHom ⟨a, hAX ha⟩ := by

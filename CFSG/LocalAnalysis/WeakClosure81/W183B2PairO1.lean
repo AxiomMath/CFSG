@@ -17,20 +17,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem w183b2_conjSubgroup_sup (A B : Subgroup G) (c : G) :
-    conjSubgroup (A ⊔ B) c = conjSubgroup A c ⊔ conjSubgroup B c :=
-  Subgroup.map_sup A B (MulAut.conj c⁻¹).toMonoidHom
-
-omit [Finite G] in
-private theorem w183b2_conjSubgroup_coe_mul (A B U : Subgroup G) (c : G)
-    (h : (A : Set G) = (B : Set G) * (U : Set G)) :
-    (conjSubgroup A c : Set G) = (conjSubgroup B c : Set G) * (conjSubgroup U c : Set G) := by
-  change (A.map (MulAut.conj c⁻¹).toMonoidHom : Set G) =
-    (B.map (MulAut.conj c⁻¹).toMonoidHom : Set G) *
-      (U.map (MulAut.conj c⁻¹).toMonoidHom : Set G)
-  simp only [Subgroup.coe_map, h, Set.image_mul]
-
-omit [Finite G] in
 private theorem w183b2_oFirst_conj (n : ℕ) (M V₀ V : Subgroup G) (c x : G) :
     OFirst n (conjSubgroup M c) (conjSubgroup V₀ c) (conjSubgroup V c) (c⁻¹ * x * c) ↔
       OFirst n M V₀ V x := by
@@ -50,7 +36,7 @@ private theorem w183b2_oFirst_conj (n : ℕ) (M V₀ V : Subgroup G) (c x : G) :
       conjSubgroup (V₀ ⊓ conjSubgroup M x) c :=
     (E3.conjSubgroup_inf V₀ (conjSubgroup M x) c).symm
   unfold OFirst
-  simp only [hVx, hMx, hle, hquot, conjSubgroup_eq_bot_iff, hinf, ne_eq]
+  simp only [hVx, hMx, hle, hquot, Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff, hinf, ne_eq]
 
 omit [Finite G] in
 private theorem w183b2_oDual_conj (n : ℕ) (M V₀ V : Subgroup G) (c x : G) :
@@ -77,7 +63,7 @@ private theorem w183b2_oDual_conj (n : ℕ) (M V₀ V : Subgroup G) (c x : G) :
       conjSubgroup (conjSubgroup V₀ x ⊓ M) c :=
     (E3.conjSubgroup_inf (conjSubgroup V₀ x) M c).symm
   unfold ODual
-  simp only [hVx, hMx, hV₀x, hle, hquot, conjSubgroup_eq_bot_iff, hinf, ne_eq]
+  simp only [hVx, hMx, hV₀x, hle, hquot, Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff, hinf, ne_eq]
 
 omit [Finite G] in
 private theorem w183b2_inCalO_conj (n : ℕ) (M V₀ V : Subgroup G) (c x : G) :
@@ -101,7 +87,7 @@ private theorem w183b2_inCalOStar_conj_aux (n : ℕ) (M V₀ V : Subgroup G) (c 
     group
   have hL : conjSubgroup V c ⊔ conjSubgroup (conjSubgroup V c) (c⁻¹ * x * c) =
       conjSubgroup (V ⊔ conjSubgroup V x) c := by
-    rw [hVx, w183b2_conjSubgroup_sup]
+    rw [hVx, nineThree_conj_sup]
   have hI : conjSubgroup (conjSubgroup V x ⊓ M) c =
       conjSubgroup (conjSubgroup V c) (c⁻¹ * x * c) ⊓ conjSubgroup M c := by
     rw [E3.conjSubgroup_inf, conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup,
@@ -116,7 +102,7 @@ private theorem w183b2_inCalOStar_conj_aux (n : ℕ) (M V₀ V : Subgroup G) (c 
   refine ⟨(w183b2_inCalO_conj n M V₀ V c x).2 hO, conjSubgroup K c, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact hL.symm ▸ s16c1_normal_conj hKnorm c
   · rw [← hI, ← hJ]
-    exact w183b2_conjSubgroup_coe_mul K (conjSubgroup V x ⊓ M) (V ⊓ conjSubgroup M x) c hKset
+    exact UniquenessCase.PartTwo.s16c1_conjSubgroup_coe_mul K (conjSubgroup V x ⊓ M) (V ⊓ conjSubgroup M x) c hKset
   · let : ((conjSubgroup K c).subgroupOf (conjSubgroup (V ⊔ conjSubgroup V x) c)).Normal :=
       s16c1_normal_conj hKnorm c
     have hqs : QuotShape (conjSubgroup (V ⊔ conjSubgroup V x) c) (conjSubgroup K c)
@@ -144,7 +130,7 @@ private theorem w183b2_inCalOStar_conj_aux (n : ℕ) (M V₀ V : Subgroup G) (c 
     rw [h0, ← E3.conjSubgroup_commutator]
     exact E3.conjSubgroup_mono_left c hcomm
   · have h := congrArg (fun X : Subgroup G => conjSubgroup X c) hcentral
-    simp only [E3.conjSubgroup_inf, E3.conjSubgroup_centralizer, w183b2_conjSubgroup_sup, hI,
+    simp only [E3.conjSubgroup_inf, E3.conjSubgroup_centralizer, nineThree_conj_sup, hI,
       hVx] at h
     simpa only [hVx] using h
   · intro hEq
@@ -154,7 +140,7 @@ private theorem w183b2_inCalOStar_conj_aux (n : ℕ) (M V₀ V : Subgroup G) (c 
     have h' := congrArg (fun X : Subgroup G => conjSubgroup X c⁻¹) hEq'
     have hLHS : conjSubgroup ((conjSubgroup V c ⊓ conjSubgroup (conjSubgroup V x) c) ⊔
         conjSubgroup V₀ c) c⁻¹ = (V ⊓ conjSubgroup V x) ⊔ V₀ := by
-      rw [w183b2_conjSubgroup_sup, E3.conjSubgroup_inf, conjSubgroup_conjSubgroup_inv,
+      rw [nineThree_conj_sup, E3.conjSubgroup_inf, conjSubgroup_conjSubgroup_inv,
         conjSubgroup_conjSubgroup_inv, conjSubgroup_conjSubgroup_inv]
     have hRHS : conjSubgroup (conjSubgroup V c ⊓ conjSubgroup (conjSubgroup M x) c) c⁻¹ =
         V ⊓ conjSubgroup M x := by
@@ -192,7 +178,7 @@ variable {D : Data G} {V₀ V H : Subgroup G} {i : ℕ}
 private theorem w183b2_eOmegaZ_le_conj_M (x : Ctx188 D V₀ V H i 3) {g : G}
     (hg : Gam183 V H (eOmegaZ H D.T) i g) : eOmegaZ H D.T ≤ conjSubgroup D.M g := by
   have hbot := x.inf_ne_bot_of_gam183 hg
-  obtain ⟨w, hw, hwbot⟩ := _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hbot)
+  obtain ⟨w, hw, hwbot⟩ := _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hbot)
   have hw1 : w ≠ 1 := fun h1 => hwbot (Subgroup.mem_bot.mpr h1)
   have hwCent : eOmegaZ H D.T ≤ Subgroup.centralizer ({w} : Set G) :=
     (Subgroup.le_centralizer_iff_isMulCommutative.mpr x.hyp.isElemAbelian_eOmegaZ.1).trans

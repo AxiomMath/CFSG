@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPZTrivTypeA
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -388,7 +389,7 @@ theorem ggPZ_fixed_trivial_typeA
     intro k m
     by_cases hkm : k = m
     · rw [hkm]
-    · obtain ⟨j, hjk, hjm⟩ := TypeANbrDvd.exists_ne_of_two h3d k m
+    · obtain ⟨j, hjk, hjm⟩ := exists_ne_ne h3d k m
       have hconjact := ha₀t.conj_perm (Equiv.swap k m)⁻¹
       rw [hperm (Equiv.swap k m)] at hconjact
       have hratio := ha₀t.ratio hφ'ker hconjact hjk.symm

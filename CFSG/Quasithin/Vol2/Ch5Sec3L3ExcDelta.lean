@@ -83,11 +83,6 @@ theorem f4im_lift_mul (k : ZMod 2) : f4im (f4lift k * F4.ω) = k := by
   revert k
   decide
 
-theorem f4_cases (c : F4) : c = 0 ∨ c = 1 ∨ c = F4.ω ∨ c = F4.ω + 1 := by
-  obtain ⟨i⟩ := c
-  revert i
-  decide
-
 namespace ExcNF
 
 variable {G : Type} [Group G] {T S V₁ V₂ Z : Subgroup G} (N : ExcNF T S V₁ V₂ Z)
@@ -251,7 +246,7 @@ theorem δ_conj_ω (hST : S ≤ T) {t : G} (ht : t ∈ T) :
 
 theorem Z_cases (c : F4) : N.Φ (c, 0, 0) ∈ Subgroup.zpowers (N.Φ (1, 0, 0)) ∨
     ∃ w ∈ Subgroup.zpowers (N.Φ (1, 0, 0)), N.Φ (c, 0, 0) = N.Φ (F4.ω, 0, 0) * w := by
-  rcases f4_cases c with rfl | rfl | rfl | rfl
+  rcases LargeExtraspecial.SMod20.Aut.F4_cases c with rfl | rfl | rfl | rfl
   · exact Or.inl ((N.Φ_mem_zpowers_iff).mpr ⟨Or.inl rfl, rfl, rfl⟩)
   · exact Or.inl ((N.Φ_mem_zpowers_iff).mpr ⟨Or.inr rfl, rfl, rfl⟩)
   · exact Or.inr ⟨1, Subgroup.one_mem _, (mul_one _).symm⟩

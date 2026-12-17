@@ -81,7 +81,7 @@ theorem noSL25In_of_card_lt {X : Type} [Group X] [Finite X]
     (h : ∀ E : Subgroup X, IsElemAbelian 2 E → Nat.card E < 32) : NoSL25In X := by
   intro T hT B hB hne hTB hD
   have hE : IsElemAbelian 2 ((CFSG.pCore 2 ↥B).map B.subtype) :=
-    Lin2.isElemAbelian_map' hD.isElemAbelian_pCore B.subtype
+    LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hD.isElemAbelian_pCore B.subtype
   have hcard : Nat.card ((CFSG.pCore 2 ↥B).map B.subtype) = 32 := by
     rw [Subgroup.card_map_of_injective B.subtype_injective]
     exact hD.card_pCore

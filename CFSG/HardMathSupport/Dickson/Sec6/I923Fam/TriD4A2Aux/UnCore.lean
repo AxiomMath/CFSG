@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4A2Aux.UnResidual
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.G2Class
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.DualOddOne
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -126,8 +127,8 @@ theorem noL2Layer_a2_minus {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
     (s : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) (hs : D4MinusToral p f hp K σ s) :
     NoL2Layer (MulAut.conj s * fieldActor (t := TwistTag.D4) σ σ) := by
   have : Fact p.Prime := ⟨hp⟩
-  have := TriD4Aux.finite_graphFixedRootGroup_D4 σ
-  have hp3 : p % 3 = 2 := un_mod3_of_pow hf hq
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
+  have hp3 : p % 3 = 2 := mod_three_eq_two hf hq
   have hp5 : 5 ≤ p := by
     have := hp.two_le
     omega

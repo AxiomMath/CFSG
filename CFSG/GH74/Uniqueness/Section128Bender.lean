@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section123
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -8,48 +11,7 @@ namespace CFSG.GH74.Uniqueness
 
 open Subgroup
 
-theorem ncard_pairs_eq_mul {α β : Type*} [Finite α] [Finite β] (A : Set α) (B : α → Set β) (k : ℕ)
-    (hB : ∀ a ∈ A, (B a).ncard = k) :
-    {p : α × β | p.1 ∈ A ∧ p.2 ∈ B p.1}.ncard = A.ncard * k := by
-  classical
-  have := Fintype.ofFinite α
-  have := Fintype.ofFinite β
-  have h1 : {p : α × β | p.1 ∈ A ∧ p.2 ∈ B p.1} =
-      ↑(Finset.univ.filter fun p : α × β => p.1 ∈ A ∧ p.2 ∈ B p.1) := by
-    ext p
-    simp
-  have h2 : A = ↑(Finset.univ.filter fun a : α => a ∈ A) := by
-    ext a
-    simp
-  have h3 : ∀ a, B a = ↑(Finset.univ.filter fun b : β => b ∈ B a) := by
-    intro a
-    ext b
-    simp
-  rw [h1, Set.ncard_coe_finset, Finset.card_filter, Fintype.sum_prod_type]
-  conv_rhs => rw [h2, Set.ncard_coe_finset, Finset.card_filter, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  by_cases ha : a ∈ A
-  · have hk := hB a ha
-    rw [h3 a, Set.ncard_coe_finset] at hk
-    simp only [ha, true_and, ite_true, one_mul]
-    rw [← hk, Finset.card_filter]
-  · simp [ha]
-
 namespace Sec128B
-
-theorem mul_self_of_orderOf_eq_two {H : Type*} [Group H] {x : H} (hx : orderOf x = 2) :
-    x * x = 1 := by
-  rw [← sq, ← hx]
-  exact pow_orderOf_eq_one x
-
-theorem ne_one_of_orderOf_eq_two {H : Type*} [Group H] {x : H} (hx : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hx
-  omega
-
-theorem orderOf_eq_two_of_mul_self {H : Type*} [Group H] {x : H} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    orderOf x = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact hx) hx1
 
 theorem exists_sylow_mem_of_orderOf_eq_two {K : Type*} [Group K] [Finite K] {a : K}
     (ha : orderOf a = 2) : ∃ Q : Sylow 2 K, a ∈ (Q : Subgroup K) := by
@@ -86,12 +48,12 @@ theorem BenderType.ncard_involutions
     ext a
     constructor
     · intro ha
-      exact hc.isConj_of_involutions (Sec128B.mul_self_of_orderOf_eq_two hz2) hz1
-        (Sec128B.mul_self_of_orderOf_eq_two ha) (Sec128B.ne_one_of_orderOf_eq_two ha)
+      exact hc.isConj_of_involutions (mul_self_of_orderOf_eq_two hz2) hz1
+        (mul_self_of_orderOf_eq_two ha) (fendel_ne_one ha)
     · intro ha
       change orderOf a = 2
       rw [← hz2]
-      exact (CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj ha).symm
+      exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five ha).symm
   have hmul :=
     CFSG.ShultStronglyClosedTI.InvolutionCounting.card_centralizer_mul_card_conjugatesOf z
   rw [hc.card_centralizer hz hz1, hc.card_group, Nat.card_coe_set_eq] at hmul
@@ -124,15 +86,15 @@ theorem BenderType.odd_orderOf_mul_iff
     {K : Type*} [Group K] [Finite K] {n i e : ℕ}
     (h : BenderType K n i e) {a b : K} (ha : orderOf a = 2) (hb : orderOf b = 2) :
     Odd (orderOf (a * b)) ↔ a = b ∨ a * b ≠ b * a := by
-  have ha2 := Sec128B.mul_self_of_orderOf_eq_two ha
-  have hb2 := Sec128B.mul_self_of_orderOf_eq_two hb
+  have ha2 := mul_self_of_orderOf_eq_two ha
+  have hb2 := mul_self_of_orderOf_eq_two hb
   constructor
   · intro hodd
     by_contra hcon
     rw [not_or, not_not] at hcon
     obtain ⟨hne, hcomm⟩ := hcon
     have hab : orderOf (a * b) = 2 := by
-      refine Sec128B.orderOf_eq_two_of_mul_self ?_ ?_
+      refine orderOf_eq_two' ?_ ?_
       · calc a * b * (a * b) = a * (b * a) * b := by group
           _ = a * (a * b) * b := by rw [hcomm]
           _ = (a * a) * (b * b) := by group
@@ -152,7 +114,7 @@ theorem BenderType.odd_orderOf_mul_iff
         omega
       obtain ⟨hv2, hv1, hav, hbv, -⟩ :=
         dihedral_even ha2 hb2 hkpos (by omega : orderOf (a * b) = 2 * k)
-      have hv : orderOf ((a * b) ^ k) = 2 := Sec128B.orderOf_eq_two_of_mul_self hv2 hv1
+      have hv : orderOf ((a * b) ^ k) = 2 := orderOf_eq_two' hv2 hv1
       obtain ⟨Q, hQ⟩ := Sec128B.exists_sylow_mem_of_orderOf_eq_two hv
       obtain ⟨t, hc⟩ := h.exists_benderCore Q
       have hvM : (a * b) ^ k ∈ borel (Q : Subgroup K) := le_borel _ hQ
@@ -199,7 +161,7 @@ theorem BenderType.ncard_oddPairs
   have hset : {p : K × K | orderOf p.1 = 2 ∧ orderOf p.2 = 2 ∧ Odd (orderOf (p.1 * p.2))} =
       {p : K × K | p.1 ∈ {a : K | orderOf a = 2} ∧
         p.2 ∈ (fun a : K => {b : K | orderOf b = 2 ∧ Odd (orderOf (a * b))}) p.1} := rfl
-  rw [hset, ncard_pairs_eq_mul _ _ _ hfib, h.ncard_involutions]
+  rw [hset, ncard_pairs _ _ _ hfib, h.ncard_involutions]
 
 end Bender
 
@@ -213,8 +175,8 @@ theorem ncard_oddPairs_quotient_center {G : Type} [Group G] [Finite G]
     intro a ha
     have h1 : π a ≠ 1 := fun h1 =>
       CFSG.OddInversion.notMem_of_odd_card hodd ha ((QuotientGroup.eq_one_iff a).mp h1)
-    refine Sec128B.orderOf_eq_two_of_mul_self ?_ h1
-    rw [← map_mul, Sec128B.mul_self_of_orderOf_eq_two ha, map_one]
+    refine orderOf_eq_two' ?_ h1
+    rw [← map_mul, mul_self_of_orderOf_eq_two ha, map_one]
   have hoddiff : ∀ x : G, Odd (orderOf x) ↔ Odd (orderOf (π x)) := by
     intro x
     refine ⟨fun hx => Odd.of_dvd_nat hx (orderOf_map_dvd π x), fun hx => ?_⟩
@@ -228,16 +190,16 @@ theorem ncard_oddPairs_quotient_center {G : Type} [Group G] [Finite G]
     exact Odd.of_dvd_nat (hx.mul hodd2) hdvd
   have hinj : ∀ a b : G, orderOf a = 2 → orderOf b = 2 → π a = π b → a = b := by
     intro a b ha hb hab
-    exact A2.eq_of_inv_mul_mem_of_odd hodd le_rfl (Sec128B.mul_self_of_orderOf_eq_two ha)
-      (Sec128B.mul_self_of_orderOf_eq_two hb) (QuotientGroup.eq.mp hab)
+    exact A2.eq_of_inv_mul_mem_of_odd hodd le_rfl (mul_self_of_orderOf_eq_two ha)
+      (mul_self_of_orderOf_eq_two hb) (QuotientGroup.eq.mp hab)
   have hlift : ∀ x : G ⧸ center G, orderOf x = 2 → ∃ a : G, orderOf a = 2 ∧ π a = x := by
     intro x hx
     obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective x
     have hcN : c ∉ center G := fun hc =>
-      Sec128B.ne_one_of_orderOf_eq_two hx ((QuotientGroup.eq_one_iff c).mpr hc)
+      fendel_ne_one hx ((QuotientGroup.eq_one_iff c).mpr hc)
     have hcc : c * c ∈ center G := (QuotientGroup.eq_one_iff (c * c)).mp (by
       rw [QuotientGroup.mk_mul]
-      exact Sec128B.mul_self_of_orderOf_eq_two hx)
+      exact mul_self_of_orderOf_eq_two hx)
     obtain ⟨y, -, hy2, hyc⟩ := exists_involution_mem_zpowers_coset hodd hcc hcN
     refine ⟨y, hy2, ?_⟩
     have h1 : π (y * c⁻¹) = 1 := (QuotientGroup.eq_one_iff _).mpr hyc
@@ -310,7 +272,7 @@ theorem BenderSub.ncard_oddPairs
         Odd (orderOf (p.1 * p.2))}.ncard =
       (2 ^ n - 1) * ((2 ^ n) ^ i + 1) * ((2 ^ n) ^ i * (2 ^ n - 1) + 1) := by
   rw [ncard_oddPairs_subgroup F,
-    ncard_oddPairs_quotient_center (A2.odd_card_center_of_benderSub hB)]
+    ncard_oddPairs_quotient_center (Cor166.benderSub_odd_card_center hB)]
   exact hB.bender.ncard_oddPairs
 
 end CFSG.GH74.Uniqueness

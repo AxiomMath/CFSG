@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RMK4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RMY
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUG3
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoreInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,7 +69,7 @@ theorem mem_OG_iff_aux {a : G} (ha : a ∈ centralizer ({β} : Set G)) :
     exact ⟨⟨a, ha⟩, h, rfl⟩
 
 theorem cent_le_Kst (β : G) : centralizer ({β} : Set G) ≤ Kst β := fun k hk =>
-  mem_normalizer_zpowers_of_conj (Or.inl (by
+  Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inl (by
     have := mem_centralizer_singleton_iff.1 hk
     calc k * β * k⁻¹ = β * k * k⁻¹ := by rw [this]
       _ = β := by group))
@@ -97,12 +98,6 @@ theorem cK_conj (hβ3 : orderOf β = 3) {y : G} (hy : y ∈ centralizer ({β} : 
   rw [cK_apply]
   rfl
 
-theorem oddAut_conj {Y : Type*} [Group Y] (c : Y) :
-    oddAut Y (MulAut.conj c) = MulAut.conj (QuotientGroup.mk c) := by
-  ext s
-  induction s using QuotientGroup.induction_on
-  simp [MulAut.conj_apply]
-
 theorem hom_conj {q : Equiv.Perm (Fin 820)} (hq : q ∈ U43Ext) :
     U16.autModel_U43Ext.hom (MulAut.conj (⟨q, hq⟩ : ↥U43Ext)) = q :=
   U16.autModel_U43Ext.elt_eq (U16.U43Ext_le_U43ExtStar hq) (fun p => by
@@ -122,7 +117,7 @@ theorem psiHom_inner (hβ3 : orderOf β = 3)
         Equiv.Perm (Fin 820)) := by
   have h1 : psiHom hβ3 θ ⟨y, cent_le_Kst β hy⟩ = U16.autModel_U43Ext.hom
       (MulAut.congr θ (oddAut ↥(centralizer ({β} : Set G)) (cK hβ3 ⟨y, cent_le_Kst β hy⟩))) := rfl
-  rw [h1, cK_conj hβ3 hy, oddAut_conj]
+  rw [h1, cK_conj hβ3 hy, ComponentClassification.Foote5.oddAut_conj]
   have h2 : MulAut.congr θ (MulAut.conj (QuotientGroup.mk (⟨y, hy⟩ : ↥(centralizer ({β} : Set G))))) =
       MulAut.conj (θ (QuotientGroup.mk (⟨y, hy⟩ : ↥(centralizer ({β} : Set G))))) := by
     ext p

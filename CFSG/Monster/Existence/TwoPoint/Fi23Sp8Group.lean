@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIs
 public import CFSG.ClassicalGroups.Symplectic.Model
 public import CFSG.Blueprint.Catalog
 public import CFSG.ClassicalGroups.Alternating.Generation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,20 +20,6 @@ open CFSG.Assembly.LowTwoRank
 open LinearMap (BilinForm)
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem zmod2_ite_xor (x y : Bool) :
-    (if xor x y = true then 1 else 0 : ZMod 2) =
-      (if x = true then 1 else 0) + (if y = true then 1 else 0) := by
-  cases x <;> cases y <;> decide
-
-theorem zmod2_ite_and (x y : Bool) :
-    (if (x && y) = true then 1 else 0 : ZMod 2) =
-      (if x = true then 1 else 0) * (if y = true then 1 else 0) := by
-  cases x <;> cases y <;> decide
-
-theorem zmod2_ite_inj (x y : Bool)
-    (h : (if x = true then 1 else 0 : ZMod 2) = if y = true then 1 else 0) : x = y := by
-  cases x <;> cases y <;> first | rfl | exact absurd h (by decide)
 
 def vecOf (n : ℕ) : V8 := fun j =>
   match j with
@@ -46,9 +34,9 @@ theorem vecOf_xor (a b : ℕ) : vecOf (a ^^^ b) = vecOf a + vecOf b := by
   funext j
   rcases j with i | i
   · simp only [vecOf, Nat.testBit_xor, Pi.add_apply]
-    exact zmod2_ite_xor _ _
+    exact Quasithin.D35Chk.ite_xor_zmod _ _
   · simp only [vecOf, Nat.testBit_xor, Pi.add_apply]
-    exact zmod2_ite_xor _ _
+    exact Quasithin.D35Chk.ite_xor_zmod _ _
 
 theorem vecOf_ite (c : Bool) (a : ℕ) :
     vecOf (if c = true then a else 0) = (if c = true then 1 else 0 : ZMod 2) • vecOf a := by
@@ -61,11 +49,11 @@ theorem vecOf_inj {a b : ℕ} (ha : a < 256) (hb : b < 256) (h : vecOf a = vecOf
   · by_cases hi4 : i < 4
     · have := congrFun h (Sum.inl ⟨i, hi4⟩)
       simp only [vecOf] at this
-      exact zmod2_ite_inj _ _ this
+      exact ite_inj _ _ this
     · have := congrFun h (Sum.inr ⟨i - 4, by omega⟩)
       simp only [vecOf] at this
       rw [show 4 + (i - 4) = i by omega] at this
-      exact zmod2_ite_inj _ _ this
+      exact ite_inj _ _ this
   · have h8 : (256 : ℕ) ≤ 2 ^ i := by
       calc (256 : ℕ) = 2 ^ 8 := by norm_num
         _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -87,7 +75,7 @@ theorem Bf_vecOf
         (xor (a.testBit 1 && b.testBit 5) (a.testBit 5 && b.testBit 1)))
       (xor (xor (a.testBit 2 && b.testBit 6) (a.testBit 6 && b.testBit 2))
         (xor (a.testBit 3 && b.testBit 7) (a.testBit 7 && b.testBit 3)))) from rfl]
-  simp only [zmod2_ite_xor, zmod2_ite_and]
+  simp only [Quasithin.D35Chk.ite_xor_zmod, Quasithin.D35Chk.ite_and_zmod]
   simp only [vecOf, Fin.sum_univ_four, Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.reduceMod,
     Nat.reduceAdd]
   ring
@@ -428,18 +416,18 @@ theorem isCoatom_spL :
       omega
   · exact absurd (eq_spL_of_le hC.le h8) hC.ne'
 
-noncomputable def bilinEquiv : bilinIsometryGroup Bf ≃* LinearMap.BilinForm.isometryGroup Bf :=
+noncomputable def bilinEquiv : bilinIsometryGroup Bf ≃* LinearMap.isometryGroup Bf :=
   ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V8).subgroupMap
       (bilinIsometryGroup Bf)).trans
     (MulEquiv.subgroupCongr (by
       ext g
       constructor
       · rintro ⟨h, hh, rfl⟩
-        exact LinearMap.BilinForm.mem_isometryGroup_iff.2 hh
+        exact LinearMap.mem_isometryGroup_iff.2 hh
       · intro hg
         refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V8).symm g, ?_,
           (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V8).apply_symm_apply g⟩
-        exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg))
+        exact LinearMap.mem_isometryGroup_iff.1 hg))
 
 theorem Bf_toMatrix :
     LinearMap.BilinForm.toMatrix (Pi.basisFun (ZMod 2) (Fin 4 ⊕ Fin 4)) Bf =

@@ -9,6 +9,7 @@ import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -114,24 +115,6 @@ theorem sylowNoncyclicCentralizers_of_model
   rw [← k1471n1_map_conj]
   exact isCyclic_of_surjective ((MulAut.conj g).toMonoidHom.subgroupMap _)
     (MonoidHom.subgroupMap_surjective _ _)
-
-private theorem k1471n2_map_eq {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (S : Subgroup Y)
-    (q : Y) :
-    (S ⊓ Subgroup.centralizer ({q} : Set Y)).map e.toMonoidHom =
-      S.map e.toMonoidHom ⊓ Subgroup.centralizer ({e q} : Set Y') := by
-  ext x
-  constructor
-  · rintro ⟨y, ⟨hyS, hyc⟩, rfl⟩
-    refine ⟨⟨y, hyS, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    have h := (Subgroup.mem_centralizer_singleton_iff.1 hyc).eq
-    show e y * e q = e q * e y
-    simpa only [map_mul] using congrArg e h
-  · rintro ⟨⟨y, hyS, rfl⟩, hxc⟩
-    refine ⟨y, ⟨hyS, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, rfl⟩
-    have h := (Subgroup.mem_centralizer_singleton_iff.1 hxc).eq
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h
 
 theorem sylowNoncyclicCentralizers_of_mulEquiv
     {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Finite Y'] (e : Y ≃* Y')

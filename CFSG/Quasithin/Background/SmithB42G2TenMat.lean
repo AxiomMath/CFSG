@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aTensor
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -201,7 +202,7 @@ theorem fixed_line_and_irreducible (hp : p.Prime) (ρ : Representation k G V) (P
       rw [hc₀, smul_smul, div_mul_cancel₀ _ hc₀ne, hc]
     · rw [Submodule.span_le, Set.singleton_subset_iff]
       exact hv
-  refine ⟨hfix, (isIrreducible_iff ρ).mpr ⟨⟨v, 0, hv0⟩, fun W hW => ?_⟩⟩
+  refine ⟨hfix, (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mpr ⟨⟨v, 0, hv0⟩, fun W hW => ?_⟩⟩
   by_cases hbot : W = ⊥
   · exact Or.inl hbot
   right

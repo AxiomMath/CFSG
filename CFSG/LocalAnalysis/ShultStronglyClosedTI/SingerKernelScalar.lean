@@ -41,7 +41,7 @@ theorem mem_range_of_sq_mem {k F : Type*} [Field k] [Field F] [Algebra k F] [Fin
   by_cases hb0 : b = 0
   · exact ⟨0, by rw [hb0, map_zero]⟩
   have hodd : Odd (Fintype.card F - 1) := by
-    have h2 : 2 ∣ Fintype.card F := (CharP.cast_eq_zero_iff F 2 _).mp (FiniteField.cast_card_eq_zero F)
+    have h2 : 2 ∣ Fintype.card F := (CharP.cast_eq_zero_iff F 2 _).mp (Nat.cast_card_eq_zero F)
     have h1 : 1 < Fintype.card F := Fintype.one_lt_card
     obtain ⟨m, hm⟩ := h2
     exact ⟨m - 1, by omega⟩
@@ -104,13 +104,13 @@ theorem exists_eq_smul_of_forall_smul_eq [Finite F] [CharP F 2] {Δ : Set (ℙ k
         intro i _
         fin_cases i
         · show f (α • x) = α • (α • x)
-          simp only [f, LinearEquiv.coe_coe, map_smul, hα]
+          simp only [f, LinearEquiv.coe_toLinearMap, map_smul, hα]
         · show f (β • y) = β • (β • y)
-          simp only [f, LinearEquiv.coe_coe, map_smul, hβ]
+          simp only [f, LinearEquiv.coe_toLinearMap, map_smul, hβ]
         · show f (-(μ • ((b : F) * x))) = α' • -(μ • ((b : F) * x))
-          simp only [f, LinearEquiv.coe_coe, map_neg, map_smul, hα', smul_neg, smul_comm α' μ]
+          simp only [f, LinearEquiv.coe_toLinearMap, map_neg, map_smul, hα', smul_neg, smul_comm α' μ]
         · show f (-(μ • ((b : F) * y))) = β' • -(μ • ((b : F) * y))
-          simp only [f, LinearEquiv.coe_coe, map_neg, map_smul, hβ', smul_neg, smul_comm β' μ])
+          simp only [f, LinearEquiv.coe_toLinearMap, map_neg, map_smul, hβ', smul_neg, smul_comm β' μ])
       (by
         rw [Fin.sum_univ_four]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -163,7 +163,7 @@ theorem exists_eq_smul_of_forall_smul_eq [Finite F] [CharP F 2] {Δ : Set (ℙ k
     refine huniq hbx0 hα' ?_
     rw [← hc, ← Algebra.smul_def, map_smul, hα, smul_comm]
   obtain ⟨p₀, hp₀⟩ : Δ.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro rfl
     simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot] at hspan
     exact bot_ne_top hspan
@@ -177,7 +177,7 @@ theorem exists_eq_smul_of_forall_smul_eq [Finite F] [CharP F 2] {Δ : Set (ℙ k
       LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, sub_eq_zero]
     have hp' : Projectivization.mk k p.rep p.rep_ne_zero ∈ Δ := by rwa [mk_rep]
     obtain ⟨α, hα⟩ := heig p.rep_ne_zero hp'
-    rw [LinearEquiv.coe_coe, hα, hsame p.rep_ne_zero p₀.rep_ne_zero hp' hp₀' hα hc]
+    rw [LinearEquiv.coe_toLinearMap, hα, hsame p.rep_ne_zero p₀.rep_ne_zero hp' hp₀' hα hc]
   have := hle hW
   rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply,
     sub_eq_zero] at this

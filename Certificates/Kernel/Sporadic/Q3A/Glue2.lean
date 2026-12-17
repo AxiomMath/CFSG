@@ -2,6 +2,10 @@ module
 
 public import Certificates.Kernel.Sporadic.Q3A.Glue
 import Mathlib.Data.Finset.Card
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -23,7 +27,7 @@ theorem countK_eq (n : Nat) (p : Nat → Bool) : countK n p = ((List.range n).fi
   induction L with
   | nil => rfl
   | cons a L ih =>
-    rw [List.foldr_cons, ih, List.filter_cons, nIf_eq]
+    rw [List.foldr_cons, ih, List.filter_cons, CFSG.KC.SlpM.chk_nIf]
     cases p a <;> simp
 
 theorem filter_range_eq {n : Nat} {p : Nat → Bool} {L : List Nat} (hs : L.Pairwise (· < ·))
@@ -72,38 +76,38 @@ theorem fr_parts {i : Nat} (hi : i < 22880) :
       frootK (fparK i) = frootK i ∧ actK (XK (flabK i)) (fparK i) = i) := by
   have h := hf i hi
   unfold frOK at h
-  rw [sB] at h
-  obtain ⟨h1, h2⟩ := (band _ _).1 h
-  obtain ⟨h2, h3⟩ := (band _ _).1 h2
-  refine ⟨nblt.1 h1, nbeq.1 h2, fun e => ?_, fun e => ?_⟩
-  · rw [bIf_eq, ite_eq_left (nbeq.2 e)] at h3
-    exact nbeq.1 h3
-  · rw [bIf_eq, ite_eq_right (fun e' => e (nbeq.1 e')), sB, sB] at h3
-    obtain ⟨h4, h5⟩ := (band _ _).1 h3
-    obtain ⟨h5, h6⟩ := (band _ _).1 h5
-    obtain ⟨h6, h7⟩ := (band _ _).1 h6
-    obtain ⟨h7, h8⟩ := (band _ _).1 h7
-    exact ⟨nblt.1 h4, nblt.1 h5, nblt.1 h6, nbeq.1 h7, nbeq.1 h8⟩
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
+  obtain ⟨h2, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
+  refine ⟨CFSG.blt_eq_true.1 h1, CFSG.beq_eq_true.1 h2, fun e => ?_, fun e => ?_⟩
+  · rw [Orb.bIf_eq, ite_eq_left (CFSG.beq_eq_true.2 e)] at h3
+    exact CFSG.beq_eq_true.1 h3
+  · rw [Orb.bIf_eq, ite_eq_right (fun e' => e (CFSG.beq_eq_true.1 e')), CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h3
+    obtain ⟨h4, h5⟩ := (CFSG.KS.bAnd_iff _ _).1 h3
+    obtain ⟨h5, h6⟩ := (CFSG.KS.bAnd_iff _ _).1 h5
+    obtain ⟨h6, h7⟩ := (CFSG.KS.bAnd_iff _ _).1 h6
+    obtain ⟨h7, h8⟩ := (CFSG.KS.bAnd_iff _ _).1 h7
+    exact ⟨CFSG.blt_eq_true.1 h4, CFSG.blt_eq_true.1 h5, CFSG.blt_eq_true.1 h6, CFSG.beq_eq_true.1 h7, CFSG.beq_eq_true.1 h8⟩
 
 theorem roots_parts : countK 22880 (fun i => Nat.beq (frootK i) i) = 5 ∧ frootK 0 = 0 ∧
     frootK 1 = 1 ∧ frootK 2 = 2 ∧ frootK 10 = 10 ∧ frootK 202 = 202 := by
   have h := kRoots
   unfold rootsOK at h
-  simp only [band, nbeq] at h
+  simp only [CFSG.KS.bAnd_iff, CFSG.beq_eq_true] at h
   exact h
 
 theorem roots_list : (List.range 22880).filter (fun i => Nat.beq (frootK i) i) = [0, 1, 2, 10, 202] := by
   obtain ⟨hc, h0, h1, h2, h10, h202⟩ := roots_parts
   refine filter_range_eq (by decide) (fun x hx => ?_) (by rw [← countK_eq, hc]; rfl)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl <;> refine ⟨by norm_num, nbeq.2 ?_⟩ <;> assumption
+  rcases hx with rfl | rfl | rfl | rfl | rfl <;> refine ⟨by norm_num, CFSG.beq_eq_true.2 ?_⟩ <;> assumption
 
 include hf in
 theorem froot_root {y : Nat} (hy : y < 22880) :
     frootK y = 0 ∨ frootK y = 1 ∨ frootK y = 2 ∨ frootK y = 10 ∨ frootK y = 202 := by
   obtain ⟨hlt, hrr, -⟩ := fr_parts hf hy
   have hm : frootK y ∈ (List.range 22880).filter (fun i => Nat.beq (frootK i) i) :=
-    List.mem_filter.2 ⟨List.mem_range.2 hlt, nbeq.2 hrr⟩
+    List.mem_filter.2 ⟨List.mem_range.2 hlt, CFSG.beq_eq_true.2 hrr⟩
   rw [roots_list] at hm
   simpa using hm
 
@@ -111,7 +115,7 @@ theorem roots_eq : roots = #[0, 1, 2, 10, 202] := by
   apply Array.ext'
   unfold roots
   rw [Array.toList_filter, Array.toList_range, List.toList_toArray]
-  exact (List.filter_congr fun i hi => by rw [froot_get (List.mem_range.1 hi), beqN]).trans
+  exact (List.filter_congr fun i hi => by rw [froot_get (List.mem_range.1 hi), CFSG.KC.NatBuckets.beqN]).trans
     roots_list
 
 theorem isInvol_P {g : Array Nat} {G : Nat} (h : P g G) : isInvol g = invoK G := by
@@ -142,7 +146,7 @@ theorem adj0_eq {r : Nat} (hr : r < 22880) : adj0 r = adj0K r := by
   rw [isInvol_P (p_comp h1 hq), isInvol_P (p_comp h1 hq2), isInvol_P (p_comp h2 hq),
     isInvol_P (p_comp h2 hq2)]
   unfold adj0K
-  rw [sB, sB, sB, bne, beqN]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, bne, CFSG.KC.NatBuckets.beqN]
   cases Nat.beq r 0 <;> cases invoK (pc RHO (pc (cA r) (pc RHO (cIA r)))) <;>
     cases invoK (pc RHO (pc (pc (cA r) (pc RHO (cIA r))) (pc (cA r) (pc RHO (cIA r))))) <;>
     cases invoK (pc (pc RHO RHO) (pc (cA r) (pc RHO (cIA r)))) <;> rfl
@@ -150,31 +154,31 @@ theorem adj0_eq {r : Nat} (hr : r < 22880) : adj0 r = adj0K r := by
 theorem kroot_bool {r : Nat} (h : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 10 ∨ r = 202) :
     Nat.beq (frootK r) r = true := by
   obtain ⟨-, h0, h1, h2, h10, h202⟩ := roots_parts
-  rcases h with rfl | rfl | rfl | rfl | rfl <;> exact nbeq.2 (by assumption)
+  rcases h with rfl | rfl | rfl | rfl | rfl <;> exact CFSG.beq_eq_true.2 (by assumption)
 
 include hv hf in
 theorem isNbr0_eq (y : Nat) : isNbr0 y = bAnd(Nat.blt y 22880, Nat.beq (frootK y) 10) := by
   unfold isNbr0
   by_cases hy : y < 22880
   · have hyb : decide (y < 22880) = true := decide_eq_true hy
-    rw [hyb, Bool.true_and, (nblt.2 hy : Nat.blt y 22880 = true), froot_get hy]
+    rw [hyb, Bool.true_and, (CFSG.blt_eq_true.2 hy : Nat.blt y 22880 = true), froot_get hy]
     have hr := froot_root hf hy
     have hrl : frootK y < 22880 := (fr_parts hf hy).1
     unfold adj0Arr
     rw [getElem!_pos _ _ (by simpa using hrl), Array.getElem_map, Array.getElem_range,
-      froot_get hrl, beqN, kroot_bool hr, Bool.true_and, adj0_eq hv hrl]
+      froot_get hrl, CFSG.KC.NatBuckets.beqN, kroot_bool hr, Bool.true_and, adj0_eq hv hrl]
     rcases hr with h | h | h | h | h <;> rw [h]
     · rfl
-    · rw [nbeq_false (by decide : (1 : Nat) ≠ 10)]
+    · rw [CFSG.KC.SlpM.chk_beq_false (by decide : (1 : Nat) ≠ 10)]
       simpa using kA1
-    · rw [nbeq_false (by decide : (2 : Nat) ≠ 10)]
+    · rw [CFSG.KC.SlpM.chk_beq_false (by decide : (2 : Nat) ≠ 10)]
       simpa using kA2
     · rw [kA10]
       rfl
-    · rw [nbeq_false (by decide : (202 : Nat) ≠ 10)]
+    · rw [CFSG.KC.SlpM.chk_beq_false (by decide : (202 : Nat) ≠ 10)]
       simpa using kA202
   · have hyb : decide (y < 22880) = false := decide_eq_false hy
-    rw [hyb, Bool.false_and, Bool.eq_false_iff.2 fun e => hy (nblt.1 e)]
+    rw [hyb, Bool.false_and, Bool.eq_false_iff.2 fun e => hy (CFSG.blt_eq_true.1 e)]
 
 end Checks
 

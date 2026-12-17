@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourA6Core
 public import CFSG.Alternating.Multipliers.OddKernel
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourA6Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -171,21 +174,6 @@ end Helpers
 section GenericCards
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem card_map_of_inf_ker_eq_bot (f : G →* H) {K : Subgroup G} (hK : K ⊓ f.ker = ⊥) :
-    Nat.card (K.map f) = Nat.card K := by
-  have hinj : Function.Injective (f.comp K.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff]
-    rw [eq_bot_iff]
-    intro x hx
-    have h1 : (x : G) ∈ f.ker := hx
-    have h2 : (x : G) ∈ K ⊓ f.ker := ⟨x.2, h1⟩
-    rw [hK] at h2
-    exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.mem_bot.mp h2))
-  have hrange : (f.comp K.subtype).range = K.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem card_inf_mul_index {V : Type*} [Group V] [Finite V] (hc : ∀ a b : V, a * b = b * a)
     {A K : Subgroup V} (hsup : A ⊔ K = ⊤) : Nat.card ↥(A ⊓ K) * K.index = Nat.card A := by
@@ -392,7 +380,7 @@ theorem stabComm_eq_top_of_nontrivial_center (S : A6Setting θ J Y₀) (hZ : Sub
     rw [hJZ] at h2
     exact ha1 (Subgroup.mem_bot.mp h2)
   have hJ4 : Nat.card (J.map fz) = 4 := by
-    rw [card_map_of_inf_ker_eq_bot fz (by rw [hker]; exact hJZ)]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot fz (by rw [hker]; exact hJZ)]
     exact S.Jcard
   have hJexp' : ∀ x ∈ J.map fz, x * x = 1 := by
     rintro _ ⟨a, ha, rfl⟩
@@ -487,7 +475,7 @@ theorem stabComm_eq_top_of_nontrivial_center (S : A6Setting θ J Y₀) (hZ : Sub
     rw [← hyb]
     exact ⟨y, hyJ, rfl⟩
   have hcardY : Nat.card (Y₀.map fz) = 60 := by
-    rw [card_map_of_inf_ker_eq_bot fz (by rw [hker]; exact hYZ)]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot fz (by rw [hker]; exact hYZ)]
     exact S.Y60
   have hsupfz : (Y₀.map fz) ⊔ Subgroup.zpowers (fz b) = ⊤ :=
     sup_zpowers_eq_top_of_card_sixty e₀ hcardY hbY

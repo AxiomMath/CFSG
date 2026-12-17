@@ -70,3 +70,44 @@ structure Hyp184 (S : Sylow 2 G) (U M : Subgroup G) : Prop extends Hyp184Core S 
 end Finite
 
 end CFSG.GH74.Uniqueness.SU.SU4
+
+end
+
+namespace CFSG.GH74.Uniqueness.SU.SU10
+open Subgroup
+open CFSG.GH74.Uniqueness.SU.SU4
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.GH74.Uniqueness.SU.SU4.sylow_isSylowIn_top (S : Sylow 2 G) : IsSylowIn ⊤ (S : Subgroup G) := by
+  refine ⟨le_top, S.isPGroup, ?_⟩
+  have hdvd : (S : Subgroup G).relIndex ⊤ = (S : Subgroup G).index :=
+    Subgroup.relIndex_top_right _
+  rw [hdvd]
+  exact Nat.not_even_iff_odd.mp fun hev => S.not_dvd_index (even_iff_two_dvd.mp hev)
+
+end CFSG.GH74.Uniqueness.SU.SU10
+
+namespace CFSG.GH74.Uniqueness.SU.SU10
+open Subgroup
+open CFSG.GH74.Uniqueness.SU.SU4
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_isSylowIn (X : Subgroup G) : ∃ P : Subgroup G, IsSylowIn X P := by
+  obtain ⟨Q⟩ : Nonempty (Sylow 2 ↥X) := inferInstance
+  refine ⟨(Q : Subgroup ↥X).map X.subtype, Subgroup.map_subtype_le _,
+    Q.isPGroup.map X.subtype, ?_⟩
+  have h0 : ((Q : Subgroup ↥X).map X.subtype).subgroupOf X = (Q : Subgroup ↥X) := by
+    ext x
+    rw [Subgroup.mem_subgroupOf]
+    constructor
+    · rintro ⟨y, hy, hyx⟩
+      have : y = x := Subtype.ext hyx
+      rwa [← this]
+    · intro hx
+      exact ⟨x, hx, rfl⟩
+  have h1 : ((Q : Subgroup ↥X).map X.subtype).relIndex X = (Q : Subgroup ↥X).index := by
+    rw [Subgroup.relIndex, h0]
+  rw [h1]
+  exact Nat.not_even_iff_odd.mp fun hev => Q.not_dvd_index (even_iff_two_dvd.mp hev)
+
+end CFSG.GH74.Uniqueness.SU.SU10

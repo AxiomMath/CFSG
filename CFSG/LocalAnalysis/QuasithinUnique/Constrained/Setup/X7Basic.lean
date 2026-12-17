@@ -50,37 +50,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
 namespace CFSG.QuasithinUnique.Setup.X7
-
-theorem isIrreducible_iff {G k V : Type*} [Monoid G] [Field k] [AddCommGroup V] [Module k V]
-    (ρ : Representation k G V) : ρ.IsIrreducible ↔ Nontrivial V ∧
-    ∀ U : Submodule k V, (∀ g, ∀ u ∈ U, ρ g u ∈ U) → U = ⊥ ∨ U = ⊤ := by
-  constructor
-  · intro h
-    refine ⟨?_, fun U hU => ?_⟩
-    · by_contra hv
-      rw [not_nontrivial_iff_subsingleton] at hv
-      exact bot_ne_top (α := Subrepresentation ρ)
-        (Subrepresentation.toSubmodule_injective (Subsingleton.elim _ _))
-    · rcases h.eq_bot_or_eq_top (⟨U, fun g _ hv => hU g _ hv⟩ : Subrepresentation ρ) with h1 | h1
-      · exact Or.inl (congrArg Subrepresentation.toSubmodule h1)
-      · exact Or.inr (congrArg Subrepresentation.toSubmodule h1)
-  · rintro ⟨hv, h⟩
-    have hnt : Nontrivial (Subrepresentation ρ) := by
-      refine ⟨⊥, ⊤, fun h' => ?_⟩
-      obtain ⟨x, y, hxy⟩ := hv
-      have h1 : (⊥ : Subrepresentation ρ).toSubmodule = (⊤ : Subrepresentation ρ).toSubmodule :=
-        congrArg Subrepresentation.toSubmodule h'
-      have h2 : (⊥ : Submodule k V) = ⊤ := h1
-      have h3 : x - y ∈ (⊥ : Submodule k V) := h2 ▸ Submodule.mem_top
-      exact hxy (sub_eq_zero.mp ((Submodule.mem_bot k).mp h3))
-    refine ⟨fun Z => ?_⟩
-    rcases h Z.toSubmodule (fun g u hu => Z.apply_mem_toSubmodule g hu) with h1 | h1
-    · exact Or.inl (Subrepresentation.toSubmodule_injective h1)
-    · exact Or.inr (Subrepresentation.toSubmodule_injective h1)
 
 @[expose] def fixedSub {G k V : Type*} [Group G] [Field k] [AddCommMonoid V] [Module k V]
     (ρ : Representation k G V) (H : Subgroup G) : Submodule k V where
@@ -240,7 +214,7 @@ theorem equivFun_orbit_basis (ρ : G →* (V →ₗ[k] V)) (b : Module.Basis G k
   classical
   have : (b.equivFun : V →ₗ[k] (G → k)) ∘ₗ ρ g = regRep k g ∘ₗ (b.equivFun : V →ₗ[k] (G → k)) := by
     refine b.ext (fun h => ?_)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.equivFun_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.equivFun_apply,
       Module.Basis.repr_self]
     rw [← hb]
     funext g'
@@ -250,7 +224,7 @@ theorem equivFun_orbit_basis (ρ : G →* (V →ₗ[k] V)) (b : Module.Basis G k
     by_cases h' : g * h = g'
     · simp [key.mp h']
     · have hne : ¬ h = g⁻¹ * g' := fun hh => h' (key.mpr hh)
-      simp [h', hne]
+      simp [Ne.symm h', Ne.symm hne]
   exact congrArg (fun T : V →ₗ[k] (G → k) => T x) this
 
 
@@ -343,7 +317,7 @@ theorem fixedSub_eq_span_and_irreducible (hp : p.Prime) (ρ : Representation k G
       rw [Set.mem_singleton_iff] at hx
       subst hx
       exact hv
-  refine ⟨hfix, (isIrreducible_iff ρ).mpr ⟨⟨v, 0, hv0⟩, fun W hW => ?_⟩⟩
+  refine ⟨hfix, (SL2Modules.isIrreducible_iff ρ).mpr ⟨⟨v, 0, hv0⟩, fun W hW => ?_⟩⟩
   by_cases hbot : W = ⊥
   · exact Or.inl hbot
   right

@@ -79,7 +79,7 @@ theorem he_nineData
     intro htop
     have h1 := congrArg (fun K : Subgroup CFSG.Sporadic.He.J => Nat.card K) htop
     simp only [Subgroup.card_top] at h1
-    rw [he_card, he_member_card hHe 2 (by norm_num)] at h1
+    rw [KD.HeDc.he_card, he_member_card hHe 2 (by norm_num)] at h1
     revert h1
     decide
   have hbetween : ∀ K : Subgroup CFSG.Sporadic.He.J, (heCtx hHe).S ≤ K → K ≤ (heCtx hHe).Y 2 →

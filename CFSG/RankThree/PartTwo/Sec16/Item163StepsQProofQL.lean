@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,20 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec16
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.PartTwo.Sec15
   CFSG.GH74.GLS
-
-theorem checkSL_a7 : ∀ q < 14, 2 ≤ q → q ^ 3 ∣ 2520 →
-    2520 * Nat.gcd 3 (q - 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  decide
-
-theorem checkSU_a7 : ∀ q < 14, 2 ≤ q → q ^ 3 ∣ 2520 →
-    2520 * Nat.gcd 3 (q + 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
-  decide
-
-theorem not_isoLThreePi_of_card_eq_2520 {X : Type} [Group X] (hX : Nat.card X = 2520)
-    (p e : ℕ) [Fact p.Prime] : ¬ Sec4.IsoLThreePi X p e :=
-  KFacts.KS14.not_isoLThreePi_of_card hX
-    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSL_a7)
-    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_a7) p e
 
 section Groups
 
@@ -122,7 +110,7 @@ theorem exists_two_of_elemAbelian_m22
   have hφb : φ b = g * b * g⁻¹ := rfl
   have hcen : (Subgroup.centralizer ({b} : Set G22)).map φ.toMonoidHom =
       Subgroup.centralizer ({lineE i} : Set G22) := by
-    rw [CFSG.RankThree.PartTwo.map_centralizer_singleton φ b, hφb, hi]
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ b, hφb, hi]
   have hφφ : ∀ x : G22, φ.symm (φ x) = x := fun x => φ.symm_apply_apply x
   have hV4 : Nat.card ((V i).map φ.symm.toMonoidHom) = 4 := by
     rw [Subgroup.card_map_of_injective φ.symm.injective, card_V]
@@ -154,7 +142,7 @@ theorem exists_two_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (by rw [Subgroup.card_map_of_injective e.injective, hE9])
   refine ⟨S.map e.symm.toMonoidHom, fun h0 => hS1 ?_, hS2.map _, fun x hx => ?_⟩
   · have := congrArg (Subgroup.map e.toMonoidHom) h0
-    rwa [CFSG.RankThree.PartTwo.map_map_symm, Subgroup.map_bot] at this
+    rwa [LargeEvenClassification.Helpers.subgroup_map_forward_inverse_mulEquiv, Subgroup.map_bot] at this
   · have hx' : e x ∈ Subgroup.normalizer (S : Set Y) := hES (Subgroup.mem_map_of_mem _ hx)
     have hN := Subgroup.mem_map_of_mem e.symm.toMonoidHom hx'
     rw [Subgroup.map_equiv_normalizer_eq] at hN
@@ -165,11 +153,6 @@ end Groups
 section Lift
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {A L : Subgroup G}
-    (hA : CFSG.Assembly.IsElemAbelian p A) : CFSG.Assembly.IsElemAbelian p (A.subgroupOf L) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hA L
 
 theorem hasInvEven_of_inner {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L)
     (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) (hAc : A = Subgroup.zpowers c ⊔ (A ⊓ L))
@@ -188,7 +171,7 @@ theorem hasInvEven_of_inner {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15
     rw [hAb, hπ, card_map_mk_subgroupOf hD.isElemAbelian, h9]
   have hEab : CFSG.Assembly.IsElemAbelian 3 Ab :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π _
-      (isElemAbelian_subgroupOf hD.isElemAbelian)
+      (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hD.isElemAbelian)
   obtain ⟨Sb, hSb1, hSb2, hSbN⟩ := hX Ab hEab hE9
   have h2Sb : 2 ∣ Nat.card Sb := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hSb2

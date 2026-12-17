@@ -23,23 +23,21 @@ theorem cE_mem_H : cE ∈ CFSG.Sporadic.J4Schreier.H := by
   rw [← CertificateChecks.KernelJ4Count.stabilizer_v]
   exact cE_smul_v
 
-theorem H_eq_Hj : CFSG.Sporadic.J4Schreier.H = Hj := CertificateChecks.KernelJ4Count.H_eq_Hj'
-
 theorem cE_mem_Hj : cE ∈ Hj := by
-  rw [← H_eq_Hj]
+  rw [← CertificateChecks.KernelJ4Count.H_eq_Hj']
   exact cE_mem_H
 
 theorem N_eq_Eg : CFSG.Sporadic.J4Schreier.N = Eg uJ 11 := by
   classical
   have hNH : CFSG.Sporadic.J4Schreier.N ≤ Hj := by
-    rw [← H_eq_Hj]
+    rw [← CertificateChecks.KernelJ4Count.H_eq_Hj']
     exact CFSG.Sporadic.J4Schreier.N_le_H
   set N' : Subgroup Hj := CFSG.Sporadic.J4Schreier.N.subgroupOf Hj
   have hn : N'.Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have hg : (g : J) ∈ CFSG.Sporadic.J4Schreier.H := by
-      rw [H_eq_Hj]
+      rw [CertificateChecks.KernelJ4Count.H_eq_Hj']
       exact g.2
     simpa using CFSG.Sporadic.J4Schreier.conj_mem_N_of_mem_H _ hg _ hn
   set E' : Subgroup Hj := (Eg uJ 11).subgroupOf Hj

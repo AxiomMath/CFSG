@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotF6Count
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotRootCentralizerPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,23 +67,6 @@ theorem commute_eichlerTriple {g : (Fin d → K) ≃ₗ[K] (Fin d → K)}
       (g * eichler Q (Pi.single a 1) (w₁ + c • Pi.single b 1) * g⁻¹) *
         (g * eichler Q (Pi.single b 1) w₂ * g⁻¹) * g := by group
     _ = _ := by rw [e1, e2]
-
-theorem map_inf_centralizer_of_injective {C G : Type*} [Group C] [Group G] {φ : C →* G}
-    (hφ : Function.Injective φ) (A B : Subgroup C) :
-    (A ⊓ centralizer (B : Set C)).map φ =
-      A.map φ ⊓ centralizer ((B.map φ : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨hyA, hyB⟩ := mem_inf.1 hy
-    refine mem_inf.2 ⟨⟨y, hyA, rfl⟩, mem_centralizer_iff.2 ?_⟩
-    rintro _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_iff.1 hyB b hb]
-  · intro hx
-    obtain ⟨⟨y, hyA, rfl⟩, hyB⟩ := mem_inf.1 hx
-    refine ⟨y, mem_inf.2 ⟨hyA, mem_centralizer_iff.2 fun b hb => hφ ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact mem_centralizer_iff.1 hyB (φ b) ⟨b, hb, rfl⟩
 
 variable [Finite K] [CharP K 2]
 

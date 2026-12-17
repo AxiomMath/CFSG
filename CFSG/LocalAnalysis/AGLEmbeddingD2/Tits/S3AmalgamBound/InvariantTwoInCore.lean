@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.L34CentralTw
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.TwoLocalN1
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerSylow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Proved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -189,7 +190,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.le_glbPrimeCo
     simpa [mul_assoc] using this
   have hcard : Nat.card N = Nat.card Xb * Nat.card W := by
     rw [hN, Subgroup.card_map_of_injective H.subtype_injective]
-    have h1 := card_eq_card_map_mul_card_inf_ker π Y'
+    have h1 := card_eq_card_map_mul_card_inf π Y'
     have h2 : Y'.map π = Xb := Subgroup.map_comap_eq_self_of_surjective
       (QuotientGroup.mk'_surjective W) Xb
     have h3 : Y' ⊓ π.ker = π.ker := inf_eq_right.2 (fun w hw => by

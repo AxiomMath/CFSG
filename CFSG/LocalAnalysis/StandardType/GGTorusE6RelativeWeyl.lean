@@ -47,7 +47,7 @@ theorem coxeter_rev (i j : Fin Tag.F4.rank) :
     (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan Tag.F4))
         (f4RevTag i) (f4RevTag j) =
       (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan Tag.F4)) i j := by
-  rw [← CFSG.StandardType.FrameRoute.coxeterF4_eq]
+  rw [← pnx_hmat_F4]
   exact coxeterF4_rev i j
 
 def revHom : WeylGroup Tag.F4 →* WeylGroup Tag.F4 :=

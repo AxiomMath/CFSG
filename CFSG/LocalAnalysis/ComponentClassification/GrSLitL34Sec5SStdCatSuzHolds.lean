@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenOuter
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

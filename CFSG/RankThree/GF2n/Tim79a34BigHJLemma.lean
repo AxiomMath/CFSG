@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+public import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,20 +13,6 @@ open scoped commutatorElement
 namespace NormalSection
 
 variable {Mg : Type*} [Group Mg] (P V : Subgroup Mg) [P.Normal] [V.Normal]
-
-theorem map_conjNormal_subgroupOf (m : Mg) :
-    (V.subgroupOf P).map ((MulAut.conjNormal (H := P) m : ↥P ≃* ↥P) : ↥P →* ↥P) =
-      V.subgroupOf P := by
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.map_le_iff_le_comap]
-    intro x hx
-    have hx' : (x : Mg) ∈ V := hx
-    exact (inferInstance : V.Normal).conj_mem _ hx' m
-  · intro y hy
-    have hy' : (y : Mg) ∈ V := hy
-    refine Subgroup.mem_map.mpr ⟨(MulAut.conjNormal m)⁻¹ y, ?_, ?_⟩
-    · exact (inferInstance : V.Normal).conj_mem _ hy' m⁻¹
-    · simp
 
 @[expose] def conjEquiv (m : Mg) : (↥P ⧸ V.subgroupOf P) ≃* (↥P ⧸ V.subgroupOf P) :=
   QuotientGroup.congr (V.subgroupOf P) (V.subgroupOf P) (MulAut.conjNormal m)
@@ -110,7 +98,7 @@ theorem hj_data_of_pq {Mg : Type} [Group Mg] [Finite Mg] (Q P V : Subgroup Mg)
     (hcard : Nat.card P = 2 ^ 8 * Nat.card V)
     (hnt : ∃ m : Mg, (m : Mg ⧸ Q) ∈ Lb ∧ ∃ x ∈ P, ⁅m, x⁆ ∉ V) :
     ∃ ρ : Jg →* Matrix.GeneralLinearGroup (Fin 8) (ZMod 2), Function.Injective ρ := by
-  obtain ⟨c⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨c⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (NormalSection.quot_mul_comm hcomm)
     (fun a => by rw [pow_two]; exact NormalSection.quot_mul_self hsq a)
     (NormalSection.quot_card hVP hcard)

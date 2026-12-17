@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtTwE6
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Two
 public import CFSG.CGT.PushingUpLit.BHSSym.SylowTransfer
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -59,19 +61,6 @@ private theorem lk0xttb_sylow_in_torus {τ : Tag} {L : Type} [Field L] {p : ℕ}
   intro x hx
   exact Subgroup.mem_subgroupOf.2 (hP1T hx)
 
-private theorem lk0xttb_permLattice_one {τ : Tag} (u : Fin τ.rank → ℤ) :
-    permLattice (1 : Equiv.Perm (Fin τ.rank)) u = u := rfl
-
-private theorem lk0xttb_permCongr_one {R N : ℕ} (h : R = N) :
-    (finCongr h).permCongr (1 : Equiv.Perm (Fin R)) = (1 : Equiv.Perm (Fin N)) := by
-  subst h
-  rfl
-
-private theorem lk0xttb_permLattice_permCongr_one {τ : Tag} {R : ℕ}
-    (h : R = τ.rank) (u : Fin τ.rank → ℤ) :
-    permLattice ((finCongr h).permCongr (1 : Equiv.Perm (Fin R))) u = u := by
-  rw [lk0xttb_permCongr_one, lk0xttb_permLattice_one]
-
 private theorem lk0xttb_hv (x : Fin (langTag .twistedE6).rank → ℤ) :
     ((coxeterSystem (langTag .twistedE6)).wordProd
       (twE6TwoWord : List (Fin (langTag .twistedE6).rank))) • x =
@@ -85,17 +74,6 @@ private theorem lk0xttb_hv (x : Fin (langTag .twistedE6).rank → ℤ) :
   rw [toMat_lmul, ← Matrix.mulVec_mulVec]
   congr 1
   exact (permLattice_E6_eq x).symm
-
-private theorem lk0xttb_ggGraph_invol (u : Fin (langTag .twistedE6).rank → ℤ) :
-    ggGraphLat .twistedE6 (ggGraphLat .twistedE6 u) = u := by
-  ext j
-  fin_cases j <;> rfl
-
-private theorem lk0xttb_hv_tw (x : Fin TwistTag.E6.tag.rank → ℤ) :
-    ((coxeterSystem TwistTag.E6.tag).wordProd twE6TwoWord) • x =
-      toMat TwistTag.E6.tag.rank twE6TwoMat *ᵥ permLattice TwistTag.E6.perm x := by
-  rw [wordProd_smul_eq_wordMat_mulVec, twE6Two_wordMat, toMat_lmul, permLattice_E6_eq,
-    Matrix.mulVec_mulVec]
 
 private theorem lk0xttb_hΦ (x : ℤ) :
     ((cyclotomic 1 ℤ).eval (-x)).natAbs = ((cyclotomic 2 ℤ).eval x).natAbs := by
@@ -119,7 +97,7 @@ private theorem lk0xttb_ggWeylLaw {p f : ℕ} (_hp : p.Prime) (h7 : 7 ≤ p) (hp
     unfold eps
     rw [ite_eq_right hndvd]
   rw [hε, piB_twistedE6_of_dvd f hpf,
-    lk0xttb_permLattice_permCongr_one (rank_eq_langTag f ht) u, neg_one_smul]
+    GGFinModel.permLattice_permCongr_one_aux (rank_eq_langTag f ht) u, neg_one_smul]
   rw [lk0xttb_hv (ggGraphLat .twistedE6 u)]
   rw [lk0xttb_ggGraph_invol u]
   have hM : toMat (langTag .twistedE6).rank twE6TwoMat = -1 := by
@@ -152,7 +130,7 @@ theorem twE6_tt_unitary :
   let v : WeylGroup TwistTag.E6.tag := (coxeterSystem TwistTag.E6.tag).wordProd twE6TwoWord
   let M : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ :=
     toMat TwistTag.E6.tag.rank twE6TwoMat
-  have hv : ∀ x, v • x = M *ᵥ permLattice TwistTag.E6.perm x := lk0xttb_hv_tw
+  have hv : ∀ x, v • x = M *ᵥ permLattice TwistTag.E6.perm x := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.e6Two_hv
   obtain ⟨g0, hg0C, hg0⟩ := lang_conjugator_twisted K (ℓ := 2) (f := f) hf GGL v
   let D : LangDatum TwistTag.E6.tag GGL :=
     LangDatum.ofTwist TwistTag.E6 (ggFrobT f) (2 ^ f) (ggFrobT_apply f) v hg0C hg0
@@ -192,7 +170,7 @@ theorem twE6_tt_unitary :
       intro h
       have : (((2 ^ f : ℕ)) : ZMod p) = 1 := orderOf_eq_one_iff.1 h
       rw [hqf] at this
-      exact neg_one_ne_one_zmod hp (by omega) this
+      exact linAlg_neg_one_ne hp (by omega) this
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
     · exact absurd h hne1
     · exact h

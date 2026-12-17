@@ -3,6 +3,10 @@ module
 public import CFSG.LargeExtraspecial.S3bConj
 public import CFSG.LargeExtraspecial.S3bTenGeom
 public import CFSG.LargeExtraspecial.S4Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -20,14 +24,14 @@ variable {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
 
 theorem eq_of_add_eq_zero' {x y : U} (h : x + y = 0) : y = x := by
   have := eq_neg_of_add_eq_zero_right h
-  rwa [vec_neg] at this
+  rwa [neg_eq_self'] at this
 
 theorem exists_ne_zero_q_eq_zero (Q : QuadraticForm (ZMod 2) U) {W : Submodule (ZMod 2) U}
     [FiniteDimensional (ZMod 2) W] (hW : 3 ≤ finrank (ZMod 2) W) :
     ∃ x ∈ W, x ≠ 0 ∧ Q x = 0 := by
   by_contra hcon
   push Not at hcon
-  have hQ : ∀ x ∈ W, x ≠ 0 → Q x = 1 := fun x hx hx0 => zmod2_eq_one_of_ne_zero (hcon x hx hx0)
+  have hQ : ∀ x ∈ W, x ≠ 0 → Q x = 1 := fun x hx hx0 => zmod_two_eq_one (hcon x hx hx0)
   obtain ⟨u₁, hu₁W, hu₁⟩ : ∃ u ∈ W, u ≠ 0 :=
     Submodule.exists_mem_ne_zero_of_ne_bot fun h => by
       rw [h, finrank_bot] at hW
@@ -37,7 +41,7 @@ theorem exists_ne_zero_q_eq_zero (Q : QuadraticForm (ZMod 2) U) {W : Submodule (
     have h1 := finrank_span_le_card (R := ZMod 2) ({u₁} : Set U)
     rw [Set.toFinset_singleton, Finset.card_singleton, h] at h1
     omega
-  obtain ⟨u₂, hu₂W, hu₂⟩ := IsConcreteLE.exists_of_lt hlt1
+  obtain ⟨u₂, hu₂W, hu₂⟩ := exists_mem_notMem_of_lt hlt1
   have hle2 : Submodule.span (ZMod 2) ({u₁, u₂} : Set U) ≤ W := by
     rw [Submodule.span_le]
     rintro x (rfl | rfl)
@@ -53,7 +57,7 @@ theorem exists_ne_zero_q_eq_zero (Q : QuadraticForm (ZMod 2) U) {W : Submodule (
       omega
     rw [h] at h1
     omega
-  obtain ⟨u₃, hu₃W, hu₃⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨u₃, hu₃W, hu₃⟩ := exists_mem_notMem_of_lt hlt2
   have hm1 : u₁ ∈ Submodule.span (ZMod 2) ({u₁, u₂} : Set U) := Submodule.subset_span (by simp)
   have hm2 : u₂ ∈ Submodule.span (ZMod 2) ({u₁, u₂} : Set U) := Submodule.subset_span (by simp)
   have hn2 : u₂ ≠ 0 := fun h => hu₂ (h ▸ Submodule.zero_mem _)
@@ -80,7 +84,7 @@ theorem exists_hyperbolic_pair [FiniteDimensional (ZMod 2) U] {Q : QuadraticForm
       rw [LinearMap.BilinForm.mem_orthogonal_iff]
       intro u hu
       rw [polarBilin_apply_apply]
-      rcases zmod2_eq_zero_or_eq_one (polar Q u v) with h | h
+      rcases A2Mod.zmodTwo_eq_zero_or_one (polar Q u v) with h | h
       · exact h
       · exact absurd h (hcon u hu v hv)
     have h1 := Submodule.finrank_mono hle
@@ -90,7 +94,7 @@ theorem exists_hyperbolic_pair [FiniteDimensional (ZMod 2) U] {Q : QuadraticForm
   have hsing : ∀ v ∈ F, Q (v + Q v • d) = 0 := by
     intro v hv
     rw [map_add_eq, map_smul_zmod2, hQd, mul_one, polar_smul_right, hFd v hv, smul_zero,
-      add_zero, zmod2_add_self]
+      add_zero, Quasithin.G11.g12_add_self]
   refine ⟨u + Q u • d, add_mem hu (Submodule.smul_mem _ _ hdF), w + Q w • d,
     add_mem hw (Submodule.smul_mem _ _ hdF), hsing u hu, hsing w hw, ?_⟩
   rw [polar_add_left, polar_add_right, polar_add_right, polar_smul_right, polar_smul_left,
@@ -104,7 +108,7 @@ theorem finrank_ker_add_one [FiniteDimensional (ZMod 2) U] {β : LinearMap.Bilin
     by_contra h
     push Not at h
     exact hc (hnd.1 c h)
-  have hy1 := zmod2_eq_one_of_ne_zero hy
+  have hy1 := zmod_two_eq_one hy
   have hrange : LinearMap.range (β c) = ⊤ := by
     rw [LinearMap.range_eq_top]
     intro e
@@ -126,7 +130,7 @@ theorem finrank_le_finrank_add_one_of_add_mem [FiniteDimensional (ZMod 2) U]
     by_cases hvF : v ∈ F₀
     · exact Submodule.mem_sup_left hvF
     · have h1 := h v hv v₀ hv₀F hvF hv₀
-      have e : v = (v + v₀) + v₀ := by rw [add_assoc, vec_add_self, add_zero]
+      have e : v = (v + v₀) + v₀ := by rw [add_assoc, f2_add_self, add_zero]
       rw [e]
       exact add_mem (Submodule.mem_sup_left h1)
         (Submodule.mem_sup_right (Submodule.mem_span_singleton_self v₀))
@@ -151,7 +155,7 @@ theorem exists_swap_of_mem_Qa {g₁ c : G} (haQ : g₁ * S.z * g₁⁻¹ ∈ S.Q
   have hTz : T.z = a := rfl
   have hc1 : c ≠ 1 := by
     rw [← hg₂]
-    exact conj_z_ne_one S g₂
+    exact Setting.s12_conj_z_ne_one S g₂
   have ha2 : a * a = 1 := by
     rw [← hTz]
     exact T.z_mul_z
@@ -190,7 +194,7 @@ theorem exists_swap_of_mem_Qa {g₁ c : G} (haQ : g₁ * S.z * g₁⁻¹ ∈ S.Q
   set T' := S.conjBy k with hT'
   have hT'z : T'.z = a * c := hkz
   obtain ⟨y, hy, hyz, hya⟩ := T'.exists_conj_eq_mul_z_of_commute haQk hzQk
-    (conj_z_ne_one S g₁) (by rw [hT'z]; exact fun h => hac_a (hkz.trans h.symm))
+    (Setting.s12_conj_z_ne_one S g₁) (by rw [hT'z]; exact fun h => hac_a (hkz.trans h.symm))
     (fun h => haz h.symm) (by
       rw [hT'z, ← mul_assoc, ha2, one_mul]
       exact fun h => hcz h.symm)

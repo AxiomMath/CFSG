@@ -9,7 +9,6 @@ public import CFSG.LocalAnalysis.StandardType.GGE6DepZLPhiAct
 public import CFSG.LocalAnalysis.StandardType.GGE6DepZLFaith
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelActs
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
 
 public section
 
@@ -195,7 +194,7 @@ theorem ggE6Dep_frameLIn (hRig : GGLabelRigidInput) (hZL : GGE6DepZLKnown)
       rw [toMul_ofMul] at h1
       rw [hφeq, h1, hΦι (Additive.ofMul (ψ' b)), hψ'g b, hgv, ← hΦι]
     have hψ'invx : ψ'⁻¹ ⟨x, hxBs⟩ = ⟨x, hxBs⟩ :=
-      ggAutomizer_fix_of_centralizes hxBs hLx ψ'⁻¹ (Subgroup.inv_mem _ hψ'A)
+      ggResII_automizer_fix hxBs hLx ψ'⁻¹ (Subgroup.inv_mem _ hψ'A)
     have hθb : ∀ b : ↥Bs, ((b⁻¹ * (ψ'⁻¹ * φ) b : ↥Bs) : G) ∈ Subgroup.zpowers x := by
       intro b
       have h1 : Additive.ofMul ((ψ' b)⁻¹ * φ b) ∈

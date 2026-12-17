@@ -27,12 +27,8 @@ import CFSG.GroupTheory.PCore.SubgroupCore
 import CFSG.CGT.PushingUpLit.BHS.NaturalDefs
 import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -80,6 +76,9 @@ import CFSG.Quasithin.Vol2.Ch1Faithful
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 import CFSG.RankThree.PartTwo.Sec19.Item194Used
 import CFSG.RankThree.PartTwo.Sec4.T444.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -443,7 +442,7 @@ theorem normalizes_diagonal_of_supportTwo
   rcases htable i j k π hij hik hjk hfix with h | h
   · rw [h.1] at hwa
     rw [h.2] at hwc
-    obtain ⟨ha', hc'⟩ := CFSG.RankThree.PartTwo.Sec13.L3Proof.eq_and_eq_of_mul_eq
+    obtain ⟨ha', hc'⟩ := wreath_uniq
       hdisj hwa ha hwc hc hprod
     have hh : (MulAut.conj w) (a * c⁻¹) = a * c⁻¹ := by rw [map_mul, map_inv, ha', hc']
     rw [hh]
@@ -452,7 +451,7 @@ theorem normalizes_diagonal_of_supportTwo
     have hprod' : (MulAut.conj w) c * (MulAut.conj w) a = a * c := by
       rw [d.S_commute _ _ (d.A_le_S j hwa) (d.A_le_S i hwc)] at hprod
       exact hprod
-    obtain ⟨hc', ha'⟩ := CFSG.RankThree.PartTwo.Sec13.L3Proof.eq_and_eq_of_mul_eq
+    obtain ⟨hc', ha'⟩ := wreath_uniq
       hdisj hwc ha hwa hc hprod'
     have hh : (MulAut.conj w) (a * c⁻¹) = (a * c⁻¹)⁻¹ := by
       calc (MulAut.conj w) (a * c⁻¹) = c * a⁻¹ := by rw [map_mul, map_inv, ha', hc']
@@ -783,11 +782,11 @@ theorem exists_centralizer_not_le_of_factorization_of_plane
     exact mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hA.1.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩))
   have hCN : C ≤ normalizer (N : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype C (CFSG.pPrimeCore p C)
+    le_normalizer_map_subtype' C (CFSG.pPrimeCore p C)
   have hNp : ¬ p ∣ Nat.card N := by
     change ¬ p ∣ Nat.card ((CFSG.pPrimeCore p C).map C.subtype)
     rw [Subgroup.card_map_of_injective C.subtype_injective]
-    exact (hp.coprime_iff_not_dvd).mp (CFSG.coprime_card_pPrimeCore p C)
+    exact (hp.coprime_iff_not_dvd).mp (GLTheoremA.MI.pPrimeCore_coprime_card_any p C)
   have hpow : ∀ b : E, b ^ p = 1 := fun b =>
     Subtype.ext (hA.2 b (hEA b.2))
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane
@@ -893,7 +892,7 @@ theorem maximal_AA_of_pRank_top_le_three
 theorem twoLocalPrimeRank_centralizer_le_three
     (c : Ctx82E3 D) (a : G) :
     CFSG.Open.twoLocalPrimeRank 3 ↥(centralizer ({a} : Set G)) ≤ 3 := by
-  have h := CFSG.LocalAnalysis.RankThreeUC.AGL81C.twoLocalPrimeRank_subgroup_le
+  have h := UCK.twoLocalPrimeRank_subgroup_le'
     Nat.prime_three (centralizer ({a} : Set G))
   have he := CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_le_evenRank
     (G := G) 3 Nat.prime_three (by norm_num)

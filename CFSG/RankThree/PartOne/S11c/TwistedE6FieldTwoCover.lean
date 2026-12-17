@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.S11c.EvenRootInverters
 public import CFSG.LieType.Chevalley.TwistedE6FieldTwoCyclicKernel
 public import CFSG.Monster.B.E6.StandardSimple
 public import CFSG.RankThree.PartOne.KP.UnitaryTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -53,15 +55,11 @@ theorem central_cover_of_levi_le {Cg : Type*} [Group Cg] (L : Subgroup Cg)
   exact ⟨U.map YL.subtype, IsElementaryAbelian.map _, by
     rw [Subgroup.card_map_of_injective YL.subtype_injective, hUc], Subgroup.map_subtype_le U⟩
 
-theorem two_eq_zero_stdField : (2 : C2E6Overlap.K) = 0 := by
-  have := CharP.cast_eq_zero C2E6Overlap.K 2
-  exact_mod_cast this
-
 theorem pinnedX_theta_one_mem_stdGroup :
     pinnedX Tag.E6 C2E6Overlap.K e6HighestRoot 1 ∈ stdGroup := by
   let _ : Algebra (ZMod 2) C2E6Overlap.K := ZMod.algebra C2E6Overlap.K 2
   have hle := thetaRankOneGroup_le_graphFixedRootGroup (k := ZMod 2) (K := C2E6Overlap.K)
-    two_eq_zero_stdField (σ := barHom) (fun c => by
+    CFSG.LieType.Chevalley.C2E6Std.RelativeRoots.two_eq_zero_K (σ := barHom) (fun c => by
       rw [Nat.card_zmod]
       exact CFSG.Monster.B.E6.barHom_eq_pow c)
   refine hle ?_
@@ -86,12 +84,12 @@ theorem commute_stdTheta_of_mem_stdLeviIn {l : stdGroup} (hl : l ∈ stdLeviIn) 
     show i ∈ C2E6Std.setA ↔ i ≠ (1 : Fin 6)
     fin_cases i <;> simp [C2E6Std.setA]
   rw [hA] at h1
-  have h2 := subsystemGroup_le_centralizer_thetaSL2 (E := C2E6Overlap.K) two_eq_zero_stdField h1
+  have h2 := subsystemGroup_le_centralizer_thetaSL2 (E := C2E6Overlap.K) CFSG.LieType.Chevalley.C2E6Std.RelativeRoots.two_eq_zero_K h1
   have h3 : thetaSL2 C2E6Overlap.K (uSL 1) ∈
       (((thetaSL2 C2E6Overlap.K).range : Subgroup _) : Set (ModGL TwistTag.E6.tag C2E6Overlap.K)) :=
     Set.mem_range_self (uSL 1)
   have h4 := Subgroup.mem_centralizer_iff.mp h2 _ h3
-  rw [thetaSL2_uSL two_eq_zero_stdField] at h4
+  rw [thetaSL2_uSL CFSG.LieType.Chevalley.C2E6Std.RelativeRoots.two_eq_zero_K] at h4
   exact Subtype.ext h4
 
 theorem twisted_E6_field_two_actual_central_cover_local_three_rank_four {X : Type} [Group X]
@@ -143,7 +141,7 @@ theorem twisted_E6_field_two_actual_central_cover_local_three_rank_four {X : Typ
       (le_inf_iff.1 hAle).2 hAab hAcard
   have hw : FourRankWitness X Y 3 :=
     ⟨u, u.2, huo, A, hAle, hAab, hAcard,
-      (le_inf_iff.1 hAle).2.trans (CFSG.RankThree.CentralCover.centralizer_le_normalizer_zpowers _),
+      (le_inf_iff.1 hAle).2.trans (ggSix_centralizer_le_normalizer_zpowers _),
       CFSG.RankThree.CentralCover.isTwoLocal_normalizer_zpowers huo, hrank⟩
   exact ⟨hw, hrank, four_le_twoLocalOddRank_of_fourRankWitness Nat.prime_three (by norm_num) hw⟩
 

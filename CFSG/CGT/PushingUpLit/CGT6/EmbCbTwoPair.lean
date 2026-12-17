@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbTwoBase
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbStruct
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,22 +13,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUp CFSG.Open Equiv
 
 variable {V : Type} [CommGroup V] {Y : Subgroup (MulAut V)} {m : ℕ}
-
-theorem cbtSwap_comm {α : Type*} [DecidableEq α] {a b c d : α} (hac : a ≠ c) (had : a ≠ d)
-    (hbc : b ≠ c) (hbd : b ≠ d) : swap a b * swap c d = swap c d * swap a b := by
-  ext x
-  simp only [Perm.mul_apply]
-  by_cases h1 : x = a
-  · rw [h1, swap_apply_of_ne_of_ne hac had, swap_apply_left, swap_apply_of_ne_of_ne hbc hbd]
-  by_cases h2 : x = b
-  · rw [h2, swap_apply_of_ne_of_ne hbc hbd, swap_apply_right, swap_apply_of_ne_of_ne hac had]
-  by_cases h3 : x = c
-  · rw [h3, swap_apply_left, swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hbc),
-      swap_apply_of_ne_of_ne (Ne.symm had) (Ne.symm hbd), swap_apply_left]
-  by_cases h4 : x = d
-  · rw [h4, swap_apply_right, swap_apply_of_ne_of_ne (Ne.symm had) (Ne.symm hbd),
-      swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hbc), swap_apply_right]
-  simp only [swap_apply_of_ne_of_ne h1 h2, swap_apply_of_ne_of_ne h3 h4]
 
 @[expose] def cbtN (g : MulAut V) (v : V) : V := g v * v⁻¹
 
@@ -106,7 +93,7 @@ theorem pairElt_theta : L.D.θ (L.pairElt hxy) = L.pairPerm hxy := L.D.θ.apply_
 
 theorem swap_comm_ab (x y : Fin m) :
     swap (L.j x) (L.j y) * swap L.D.a L.D.b = swap L.D.a L.D.b * swap (L.j x) (L.j y) :=
-  cbtSwap_comm (L.hja x) (L.hjb x) (L.hja y) (L.hjb y)
+  Permutation.SymmetricCoxeter.swap_mul_swap_comm (L.hja x) (L.hjb x) (L.hja y) (L.hjb y)
 
 theorem pairPerm_sq :
     (swap (L.j x) (L.j y) * swap L.D.a L.D.b) * (swap (L.j x) (L.j y) * swap L.D.a L.D.b) = 1 := by
@@ -342,7 +329,7 @@ theorem exists_N_preimage [Finite V] (hm : 7 ≤ m) (hodd : Odd m) (ht2 : t * t 
   have hrange : commV (Subgroup.zpowers t) ≤ (MonoidHom.mk' (cbtN t) (cbtN_mul t)).range := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨z, hz, v, rfl⟩
-    rcases cb_mem_zpowers_sq hsq hz with h | h
+    rcases zpowers_eq_of_sq hsq hz with h | h
     · exact ⟨1, by simp [cbtN, h]⟩
     · exact ⟨v, by simp [cbtN, h]⟩
   obtain ⟨v, hv⟩ := hrange hu.2
@@ -355,7 +342,7 @@ theorem exists_N_preimage [Finite V] (hm : 7 ≤ m) (hodd : Odd m) (ht2 : t * t 
   rw [cbtN_mul] at hv'
   have h1 : cbtN t w ∈ commV X := by
     unfold cbtN
-    exact Subgroup.mul_mem _ (cb_commV_invariant_of_normalizing L.D.hn hw) (Subgroup.inv_mem _ hw)
+    exact Subgroup.mul_mem _ (commV_invariant_norm L.D.hn hw) (Subgroup.inv_mem _ hw)
   have h2 : cbtN t w ∈ fixV X := by
     have : cbtN t w = u * (cbtN t f)⁻¹ := by rw [← hv']; group
     rw [this]

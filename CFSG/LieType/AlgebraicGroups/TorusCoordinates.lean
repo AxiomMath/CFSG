@@ -29,7 +29,7 @@ theorem isSemisimplePoint_of_torus
     (t : WithConv (T →ₐ[k] k)) : TauCeti.HopfAlgebra.IsSemisimplePoint t := by
   obtain ⟨r, ⟨e⟩⟩ := exists_coordinateEquiv_of_torus T hT
   have hs := TauCeti.DiagonalizableGroup.isSemisimplePoint
-    (BialgHom.mapDomain (e : MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ)) →ₐc[k] T) t)
+    (BialgHom.mapDomain e.toBialgHom t)
   exact (TauCeti.HopfAlgebra.isSemisimplePoint_mapDomain_iff e t).mp hs
 
 

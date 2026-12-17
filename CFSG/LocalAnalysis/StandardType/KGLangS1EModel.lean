@@ -26,6 +26,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.LocalAnalysis.StandardType.KGLangTorusDatumOfModels
 import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -33,11 +34,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.C14Exc
-
-private theorem kgLangS1EModelAux_nonabelian {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
 
 set_option maxHeartbeats 2000000 in
 set_option synthInstance.maxHeartbeats 400000 in
@@ -102,7 +98,7 @@ theorem kgLangS1E_J0_model_E7
     have : IsSimpleGroup (CFSG.Blueprint.AdjointQuotient .E7 K₁) := hq₁.2.1
     exact eQ.isSimpleGroup
   have hRnab : ∃ a b : R, a * b ≠ b * a :=
-    kgLangS1EModelAux_nonabelian eQ.symm hq₁.2.2
+    exists_noncomm_of_mulEquiv' eQ.symm hq₁.2.2
   have hT : TableB.torusSubgroup (LargeEvenCartanE 7) K₁ = ⊤ :=
     TableB.torusSubgroup_eq_top_of_mul_eq_smul (LargeEvenCartanE 7) K₁
       TableB.cartanE7_adj (TableB.exists_sq_eq_of_charTwo K₁)
@@ -225,7 +221,7 @@ theorem kgLangS1E_J0_model_E7
         Subgroup.center ↥(adjointGroup .E7 k)) := hq_k.2.1
     exact (eC.trans ebot.symm).isSimpleGroup
   have hCna : ∃ a b : ↥C, a * b ≠ b * a :=
-    kgLangS1EModelAux_nonabelian (eC.trans ebot.symm).symm hq_k.2.2
+    exists_noncomm_of_mulEquiv' (eC.trans ebot.symm).symm hq_k.2.2
   obtain ⟨hcov1, hcov2, hcov3, hcov4⟩ :=
     kgLangS1E_component_cover (p := 3) (by norm_num) θ hZ hξp3 hCs hCna hJ₀
   let fbase : ↥J₀ →* ↥C :=

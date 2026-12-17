@@ -169,7 +169,7 @@ theorem far_all {t : Nat} (ht : t < 2) : ∀ k < 12600, farAtK t (MSt t) k = tru
       · exact Far0.all c hc
       · exact Far1.all c hc
     unfold farChunk at h
-    rw [strictB_eq'] at h
+    rw [KernelCo1B.strictB_eq] at h
     exact h
   exact chunks_all (by decide) hc
 
@@ -189,10 +189,10 @@ theorem far_parts {t k : Nat} (ht : t < 2) (hk : k < 12600) :
         (dclsK (mulWK (mulWK (mulWK (RFX t) (xeP k)) AL) (mulWK (xeiP k) (RFXi t)))) = true := by
   have h := far_all ht k hk
   unfold farAtK at h
-  rw [strictB_eq', strictB_eq', strictB_eq'] at h
+  rw [KernelCo1B.strictB_eq, KernelCo1B.strictB_eq, KernelCo1B.strictB_eq] at h
   obtain ⟨h1, h2⟩ := CFSG.KC.TreeK.andB_true h
   refine ⟨?_, h2⟩
-  rcases orB_true h1 with e | e
+  rcases CFSG.KC.Co1M.orB_true h1 with e | e
   · refine Or.inr ?_
     rw [masks_eq ht, bit_bitsOf] at e
     exact e
@@ -215,11 +215,11 @@ theorem ronan2 {t : Nat} (ht : t < 2) : ronanCheck2 t = true := by
       obtain ⟨h1, h2⟩ := CFSG.KC.TreeK.andB_true h
       obtain ⟨h3, h4⟩ := CFSG.KC.TreeK.andB_true h1
       rw [nodesL_get hr', parsL_get hr']
-      refine ⟨lt_of_blt' h3, h4, ?_⟩
-      rcases orB_true h2 with e | e
+      refine ⟨CFSG.KS.Co2LE.blt_lt' h3, h4, ?_⟩
+      rcases CFSG.KC.Co1M.orB_true h2 with e | e
       · exact Or.inl (Nat.eq_of_beq_eq_true e)
       · obtain ⟨e1, e2⟩ := CFSG.KC.TreeK.andB_true e
-        have hp := lt_of_blt' e1
+        have hp := CFSG.KS.Co2LE.blt_lt' e1
         refine Or.inr ⟨hp, ?_⟩
         rw [nodesL_get (by omega)]
         exact e2
@@ -235,7 +235,7 @@ theorem ronan2 {t : Nat} (ht : t < 2) : ronanCheck2 t = true := by
     have h := (far_parts ht hm').2
     simp only [nbrX, repP, vtxR, conjA, xeK_eq hm', xeiK_eq hm', repX_eq, repXi_eq, iotaA_K, repRows_eq,
       CFSG.KC.F2W.mul_unpackW, dcls_eq, wit_get hm']
-    simp only [RF, RFX, RFXi, mulWK, orB_eq, andB_eq, notB_eq] at h
+    simp only [RF, RFX, RFXi, mulWK, CFSG.KC.HeAutK.oB_eq, CertificateChecks.KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq] at h
     by_cases hw : WTt t m = 0
     · rw [ite_eq_left_of_eq_true _ _ (eq_true hw)]
       rw [hw] at h

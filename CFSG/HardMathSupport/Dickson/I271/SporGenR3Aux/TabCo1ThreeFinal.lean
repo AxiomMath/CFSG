@@ -4,6 +4,11 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeC
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeB
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeMoore
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeE
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Co1ThreeK.GlueNodes
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Certificates.Kernel.Co1ThreeK.GlueQ
 
 public section
 
@@ -23,11 +28,6 @@ theorem shapeRkAt_conj {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp : p.Prime)
     (h : ShapeRkAt p Good Rk x) (c : Q) : ShapeRkAt p Good Rk (c * x * c⁻¹) :=
   ShapeRkAt.of_equiv hp hGood hRk (MulAut.conj c) h
 
-theorem three_ne_one_of_orderOf {G : Type} [Group G] {t : G} (h : orderOf t = 3) : t ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at h
-  exact absurd h (by norm_num)
-
 end Conj
 
 section Census
@@ -38,10 +38,10 @@ theorem tabCo1_census_three (s : ↥GA) (hs : orderOf s = 3) :
       (MRep (rootRows 0) (x : GL24) ∨ MRep (rootRows 1) (x : GL24) ∨
         MRep (rootRows 2) (x : GL24) ∨
         MRep (mul (mul (aRows 1) (aRows 4)) (aRows 5)) (x : GL24)) := by
-  have := CFSG.Sporadic.Co1Schreier.finite_GA
-  obtain ⟨g, -, hg⟩ := @CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full
+  have := Foote.E27.Co1S0.finite_GA
+  obtain ⟨g, -, hg⟩ := @RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card
     ↥GA (Subgroup.toGroup GA) 3 ⟨Nat.prime_three⟩ ⊤ Qg inferInstance le_top
-    (by rw [card_Qg, factorization_card_GA]) s (Subgroup.mem_top s) hs
+    (by rw [CertificateChecks.KernelCo1ThreeK.card_QgK, factorization_card_GA]) s (Subgroup.mem_top s) hs
   set t := g⁻¹ * s * g with htdef
   have hto : orderOf t = 3 := by
     have := orderOf_conj_GA g⁻¹ s
@@ -50,7 +50,7 @@ theorem tabCo1_census_three (s : ↥GA) (hs : orderOf s = 3) :
   have hst : s = g * t * g⁻¹ := by rw [htdef]; group
   rcases fusion_root hg hto with hE | ⟨j, hj, c, ht'⟩
   · obtain ⟨g', x, hx, hcases⟩ := tabCo1_threeE_census t hE
-      (@three_ne_one_of_orderOf ↥GA (Subgroup.toGroup GA) t hto)
+      (@ne_one_of_orderOf_three ↥GA (Subgroup.toGroup GA) t hto)
     refine ⟨g * g', x, ?_, ?_⟩
     · rw [hst, hx]
       group
@@ -61,7 +61,7 @@ theorem tabCo1_census_three (s : ↥GA) (hs : orderOf s = 3) :
   · refine ⟨g * c, root j, ?_, ?_⟩
     · rw [hst, ht']
       group
-    · have hr : MRep (rootRows j) (root j : GL24) := wordL_rep _
+    · have hr : MRep (rootRows j) (root j : GL24) := CertificateChecks.KernelCo1ThreeK.wordL_repK _
       rcases hj with rfl | rfl | rfl
       · exact Or.inl hr
       · exact Or.inr (Or.inl hr)
@@ -81,7 +81,7 @@ theorem tabCo1_centShapeRk_three
     (h3A : ∀ x : ↥GA, MRep (mul (mul (aRows 1) (aRows 4)) (aRows 5)) (x : GL24) →
       ShapeRkAt 3 (GoodSpor 3 [.Suz]) (RkSpor 3 [.Suz]) x) :
     CentShapeRk 3 (GoodSpor 3 [.Suz]) (RkSpor 3 [.Suz]) ↥GA := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro k hk1 hk3
   obtain ⟨g, x, hx, hcases⟩ := tabCo1_census_three k (orderOf_eq_prime hk3 hk1)
@@ -100,9 +100,9 @@ theorem centShapeRk_Co1_three
     (h3A : ∀ x : ↥GA, MRep (mul (mul (aRows 1) (aRows 4)) (aRows 5)) (x : GL24) →
       ShapeRkAt 3 (GoodSpor 3 [.Suz]) (RkSpor 3 [.Suz]) x) :
     CentShapeRk 3 (GoodSpor 3 [.Suz]) (RkSpor 3 [.Suz]) (NativeSporadic.Carrier .Co1) := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   have : Finite (NativeSporadic.Carrier .Co1) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .Co1 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .Co1 (by decide)
   have h := tabCo1_centShapeRk_three (hBr .Suz) h3A
   have e : ↥GA ≃* NativeSporadic.Carrier .Co1 := co1MatEquiv.symm
   exact CentShapeRk.of_equiv (Q := ↥GA) (Q' := NativeSporadic.Carrier .Co1) Nat.prime_three

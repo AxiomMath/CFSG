@@ -4,6 +4,7 @@ public import Certificates.Kernel.AE5X.Checks
 public import Certificates.Kernel.AE5Sq.Glue
 public import CFSG.Certificates.Kernel.WrPackXSound
 public import Certificates.Data.AE5X
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -42,16 +43,16 @@ theorem hV16 : ∀ v ∈ V16lit, ∃ x : Fin 5 → ZMod 2, ∑ i, x i = 0 ∧ v 
 
 theorem isAE_of (σ : Equiv.Perm (Fin 5)) (x : Fin 5 → ZMod 2) (hσ : Equiv.Perm.sign σ = 1)
     (hx : ∑ i, x i = 0) : isAE (ofVec x * ofPerm σ) = true := by
-  have h : ofVec x * ofPerm σ = (⟨x, σ⟩ : Wr 5) := ofVec_mul_ofPerm ⟨x, σ⟩
+  have h : ofVec x * ofPerm σ = (⟨x, σ⟩ : Wr 5) := ClassicalInvolution.Q3.TL4.Mdl117.ofVec_mul_ofPerm ⟨x, σ⟩
   rw [h]
   simp only [isAE, Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨hx, hσ⟩
 
-theorem pm5 (x y : Wr 5) : pm 5 (enc x) (enc y) = enc (x * y) := pm_enc hn5 x y
+theorem pm5 (x y : Wr 5) : pm 5 (enc x) (enc y) = enc (x * y) := pm_enc alt5_le8 x y
 
-theorem eqPiP5 (x y : Wr 5) : eqPiP 5 pilit (enc x) (enc y) = eqPi x y := eqPiP_enc hn5 hp5 x y
+theorem eqPiP5 (x y : Wr 5) : eqPiP 5 pilit (enc x) (enc y) = eqPi x y := eqPiP_enc alt5_le8 hp5 x y
 
-theorem inPiP5 (x : Wr 5) : inPiP e10L pilit (enc x) = inPi x := inPiP_enc hn5 heX hp5 x
+theorem inPiP5 (x : Wr 5) : inPiP e10L pilit (enc x) = inPi x := inPiP_enc alt5_le8 heX hp5 x
 
 theorem cj5g (x w v : Wr 5) : cj 5 (enc x) (enc w) (enc v) = enc (w * x * v) := by
   unfold cj
@@ -61,7 +62,7 @@ theorem inVP5 (x : Wr 5) : inVP 5 e10L (enc x) = inV x := by
   unfold inVP inV
   rw [← heX]
   refine Bool.eq_iff_iff.2 ?_
-  rw [samePerm_iff hn5, decide_eq_true_iff]
+  rw [samePerm_iff alt5_le8, decide_eq_true_iff]
   rfl
 
 theorem ord4W_eq (x : Wr 5) : ord4W x = ord4Pi x := rfl
@@ -127,13 +128,13 @@ theorem Ms3_eq : Ms3lit = M10W.map (List.map fun m => (enc m, enc (m * allOnes 5
   refine List.map_congr_left fun L _ => ?_
   simp only [Function.comp_apply, List.map_map]
   refine List.map_congr_left fun m _ => ?_
-  rw [Function.comp_apply, ord4P_enc hn5 heX hp5, ← hp5, pm5]
+  rw [Function.comp_apply, ord4P_enc alt5_le8 heX hp5, ← hp5, pm5]
   rfl
 
 theorem excOK_eq (c : Wr 5) : excOK c = excOKP 5 Ms3lit (enc c) (enc c⁻¹) := by
   rw [Ms3_eq, ← labs_map]
   unfold excOK excOKP
-  simp only [List.all_map, Function.comp_def, strictB_eq, cj5g, beq_enc hn5]
+  simp only [List.all_map, Function.comp_def, strictB_eq, cj5g, beq_enc alt5_le8]
   rfl
 
 theorem chkCent_k : chkCent () = true := by
@@ -159,7 +160,7 @@ theorem chkCent_k : chkCent () = true := by
         exact hcond.1
       · rw [eqPi_symm]
         exact hcond.2
-    obtain ⟨c', hc', hcc⟩ := centOK_sound hn5 hp5 hc c (mem_P120lit c.perm) (mem_Vlit c.vec) hs
+    obtain ⟨c', hc', hcc⟩ := centOK_sound alt5_le8 hp5 hc c (mem_P120lit c.perm) (mem_Vlit c.vec) hs
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hc'
     subst hc'
     exact inPi_of_eqPi_one hcc
@@ -169,7 +170,7 @@ theorem chkCent_k : chkCent () = true := by
 
 theorem chkOdd_k : chkOdd () = true := by
   have hC : Mall2lit = (M10W.flatten ++ M10W.flatten.map (· * allOnes 5)).map enc := by
-    rw [pinsX.2.2, pins2.2.2.1, ← List.map_flatten, dbl_enc hn5 hp5]
+    rw [pinsX.2.2, pins2.2.2.1, ← List.map_flatten, dbl_enc alt5_le8 hp5]
   unfold chkOdd
   rw [List.all_eq_true]
   intro l hl
@@ -184,10 +185,10 @@ theorem chkOdd_k : chkOdd () = true := by
       rw [eqPi_symm]
       exact List.all_eq_true.1 hcm s hs
     obtain ⟨c', hc', hcc⟩ :=
-      centOK_sound hn5 hp5 hcent c (mem_P120lit c.perm) (mem_Vlit c.vec) hs
+      centOK_sound alt5_le8 hp5 hcent c (mem_P120lit c.perm) (mem_Vlit c.vec) hs
     have hmem := mem_dbl_of_eqPi hc' hcc
     have h15 := List.all_eq_true.1 x5_odd15 (enc c) (by rw [hC]; exact List.mem_map_of_mem hmem)
-    rw [pw_enc hn5 heX c 15, inPiP5, inPiP5] at h15
+    rw [pw_enc alt5_le8 heX c 15, inPiP5, inPiP5] at h15
     exact h15
   · rw [Bool.not_eq_true] at hcm
     rw [hcm]
@@ -222,7 +223,7 @@ theorem chkA2_of (p q : Lab) {P2 : List Nat} {W : List ((Nat × Nat) × Nat)}
     have hw' := List.all_eq_true.1 hW w hw
     simp only [Bool.and_eq_true] at hw'
     obtain ⟨⟨hok, hz⟩, hn⟩ := hw'
-    obtain ⟨σ, x, hσ, hx, h1, h2⟩ := okW_sound hn5 hP60 hV16 hok
+    obtain ⟨σ, x, hσ, hx, h1, h2⟩ := okW_sound alt5_le8 hP60 hV16 hok
     refine ⟨ofVec x * ofPerm σ, h1, h2, ?_⟩
     simp only [nrm, Finset.mem_filter, Finset.mem_univ, true_and, Bool.and_eq_true]
     refine ⟨⟨isAE_of σ x hσ hx, ?_⟩, ?_⟩
@@ -264,9 +265,9 @@ theorem chkA3_of (p q : Lab) {w3 : (Nat × Nat) × Nat}
   unfold a3P at h
   simp only [strictB_eq, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨hok, hX1⟩, hX2⟩, hX3⟩, hX4⟩, hzp⟩, hQ⟩ := h
-  obtain ⟨σ, x, hσ, hx, h1, h2⟩ := okW_sound hn5 hP60 hV16 hok
+  obtain ⟨σ, x, hσ, hx, h1, h2⟩ := okW_sound alt5_le8 hP60 hV16 hok
   rw [enc_zW, h1, h2, cj5g] at hX1 hX2 hX3 hX4 hQ
-  rw [enc_zW, ← heX, samePerm_iff hn5] at hzp
+  rw [enc_zW, ← heX, samePerm_iff alt5_le8] at hzp
   have hzp' : (zW p).perm = 1 := hzp
   have hsinv := conj_inv_self (ofVec x * ofPerm σ) (zW p) hzp'
   refine decide_eq_true ⟨ofVec x * ofPerm σ, Finset.mem_univ _, ?_⟩
@@ -279,7 +280,7 @@ theorem chkA3_of (p q : Lab) {w3 : (Nat × Nat) × Nat}
     simpa only [List.all_map, List.any_map, Function.comp_def, cj5g, eqPiP5] using hX2
   · simpa only [eqPiP5] using hX3
   · rw [pins2.2.2.1, ← labs_map, List.map_map] at hX4
-    simpa only [List.any_map, Function.comp_def, pm5, ord4P_enc hn5 heX hp5, eqPiP5, ord4W_eq]
+    simpa only [List.any_map, Function.comp_def, pm5, ord4P_enc alt5_le8 heX hp5, eqPiP5, ord4W_eq]
       using hX4
   · rw [finAll_iff']
     intro c _
@@ -308,13 +309,13 @@ theorem chkA5_of (p q : Lab) {P2 : List Nat}
       have hb0 : (c * c * b0 ()).perm = (b0 () * (c * c)).perm := eqPi_perm' hcond.2
       have ha : samePerm 5 (enc (ofPerm c.perm * ofPerm c.perm * a0 ()))
           (enc (a0 () * (ofPerm c.perm * ofPerm c.perm))) = true :=
-        (samePerm_iff hn5 _ _).2 ha0
+        (samePerm_iff alt5_le8 _ _).2 ha0
       have hb : samePerm 5 (enc (ofPerm c.perm * ofPerm c.perm * b0 ()))
           (enc (b0 () * (ofPerm c.perm * ofPerm c.perm))) = true :=
-        (samePerm_iff hn5 _ _).2 hb0
+        (samePerm_iff alt5_le8 _ _).2 hb0
       rw [ha, hb]
       rfl
-    have hf := allPF_sound hn5 h c (mem_P120lit c.perm) (mem_Vlit c.vec) hg
+    have hf := allPF_sound alt5_le8 h c (mem_P120lit c.perm) (mem_Vlit c.vec) hg
     simp only [strictB_eq, pm5, eqPiP5] at hf
     rw [← normG_eq p q c hP2, ← excOK_eq c, List.any_map, List.any_map] at hf
     simpa only [Function.comp_def, inVP5, cj5g, eqPiP5] using hf

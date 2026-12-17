@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,11 +18,6 @@ section Transport
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem congr_conj_eq (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem ReflectsE.map_mulEquiv (e : X ≃* Y) {Ē : Subgroup (MulAut X)} (h : ReflectsE X Ē) :
     ReflectsE Y (Ē.map (MulAut.congr e).toMonoidHom) := by
   obtain ⟨x, ε₁, hε₁, ε₂, hε₂, h1, h2, hnorm, hfix, hinv⟩ := h
@@ -33,9 +29,9 @@ theorem ReflectsE.map_mulEquiv (e : X ≃* Y) {Ē : Subgroup (MulAut X)} (h : Re
     exact h2 ((MulAut.congr e).injective (h.trans (map_one (MulAut.congr e)).symm))
   · rintro _ ⟨σ, hσ, rfl⟩
     refine ⟨MulAut.conj x * σ * (MulAut.conj x)⁻¹, hnorm σ hσ, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, map_mul, map_inv, congr_conj_eq]
-  · rw [← congr_conj_eq, ← map_inv, ← map_mul, ← map_mul, hfix]
-  · rw [← congr_conj_eq, ← map_inv, ← map_mul, ← map_mul, hinv, map_inv]
+    simp only [MulEquiv.coe_toMonoidHom, map_mul, map_inv, congr_conj']
+  · rw [← congr_conj', ← map_inv, ← map_mul, ← map_mul, hfix]
+  · rw [← congr_conj', ← map_inv, ← map_mul, ← map_mul, hinv, map_inv]
 
 end Transport
 

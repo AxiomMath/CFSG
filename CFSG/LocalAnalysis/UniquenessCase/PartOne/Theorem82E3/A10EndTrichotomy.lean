@@ -18,9 +18,9 @@ variable {c : Ctx82E3 D}
 private theorem le_M_of_two_altOff (F : A10Frame c) {H : Subgroup G}
     (hH : CFSG.Open.IsTwoLocal H) {a b : G} (haA : a ∈ F.A) (hbA : b ∈ F.A)
     (ha3 : F.deg (Subgroup.zpowers a) = 3) (hb3 : F.deg (Subgroup.zpowers b) = 3)
-    (haltA : A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).support ≤
+    (haltA : A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≤
       ((H ⊓ D.M).subgroupOf D.M).map F.phiA)
-    (haltB : A10Perm.altOff (F.phiA ⟨b, F.A_le_M hbA⟩).support ≤
+    (haltB : A10Perm.altOff (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset ≤
       ((H ⊓ D.M).subgroupOf D.M).map F.phiA)
     (hba : b ∉ Subgroup.zpowers a) : H ≤ D.M := by
   have haL : a ∈ c.L := F.P_le_L (F.A_le haA)
@@ -31,12 +31,12 @@ private theorem le_M_of_two_altOff (F : A10Frame c) {H : Subgroup G}
   have hφb_at : F.phiA ⟨b, F.A_le_M hbA⟩ ∈ A10Perm.atilde := by
     rw [← F.map_A_phiA]
     exact Subgroup.mem_map_of_mem F.phiA (Subgroup.mem_subgroupOf.mpr hbA)
-  have hsuppa : (F.phiA ⟨a, F.A_le_M haA⟩).support.card = 3 := by
+  have hsuppa : (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card = 3 := by
     rw [← F.deg_zpowers_eq haL, ha3]
-  have hsuppb : (F.phiA ⟨b, F.A_le_M hbA⟩).support.card = 3 := by
+  have hsuppb : (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset.card = 3 := by
     rw [← F.deg_zpowers_eq hbL, hb3]
-  have hsuppne : (F.phiA ⟨a, F.A_le_M haA⟩).support ≠
-      (F.phiA ⟨b, F.A_le_M hbA⟩).support := by
+  have hsuppne : (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≠
+      (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset := by
     intro heq
     have hmem : F.phiA ⟨b, F.A_le_M hbA⟩ ∈
         Subgroup.zpowers (F.phiA ⟨a, F.A_le_M haA⟩) :=
@@ -61,7 +61,7 @@ theorem trichotomy (F : A10Frame c) (hF : A10Facts F)
       (CFSG.ABGLocalTools.IsSylowOf 3 F.A H ∧
         ∃ (a : G) (haA : a ∈ F.A), F.deg (Subgroup.zpowers a) = 3 ∧
           H ⊓ Subgroup.centralizer ({a} : Set G) ≤ D.M ∧
-          A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).support ≤
+          A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≤
             ((H ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf D.M).map F.phiA ∧
           (∀ h ∈ H, h * a * h⁻¹ ∈ F.A → h * a * h⁻¹ ∈ Subgroup.zpowers a) ∧
           ∀ b ∈ F.A, b ∉ Subgroup.zpowers a →
@@ -80,7 +80,7 @@ theorem trichotomy (F : A10Frame c) (hF : A10Facts F)
   obtain ⟨a, haA, ha1, W, hW_le, hW_norm, hW_cop, hW_core⟩ := h1
   have ha_data : F.deg (Subgroup.zpowers a) = 3 ∧
       H ⊓ Subgroup.centralizer ({a} : Set G) ≤ D.M ∧
-      A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).support ≤
+      A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≤
         ((H ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf D.M).map F.phiA := by
     rcases dichotomy_centralizer F hF hC hAH haA ha1 with hcore | hdata
     · exact absurd (hcore W hW_le hW_norm hW_cop) hW_core

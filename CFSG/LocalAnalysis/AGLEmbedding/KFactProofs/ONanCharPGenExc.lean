@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCover
 public import CFSG.LieType.HighestRoot.GenModels
 public import CFSG.LieType.HighestRoot.ModelCenter
 public import CFSG.Adapters.TauCetiExceptional.B1Exceptional
+import CFSG.Mathlib.RingTheory.Ideal.Defs
 
 public section
 
@@ -14,17 +15,6 @@ namespace CFSG.AGLEmbedding.CharPGen
 open CFSG.Open hiding StatedLieTag StatedLieAdmissible
 open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal CFSG.LieType.CurtisTits
   CFSG.LieType.RootSystem CFSG.LieType.Steinberg
-
-theorem eq_one_of_mem_center_of_pow_prime_pow {K : Type*} [Group K] {p : ℕ}
-    (hcen : ∀ z ∈ Subgroup.center K, z ^ p = 1 → z = 1) {x : K} {k : ℕ} :
-    x ∈ Subgroup.center K → x ^ p ^ k = 1 → x = 1 := by
-  induction k generalizing x with
-  | zero => intro _ h; simpa using h
-  | succ k ih =>
-    intro hx hk
-    refine hcen x hx (ih (pow_mem hx p) ?_)
-    rw [← pow_mul, ← pow_succ']
-    exact hk
 
 theorem exists_pGroup_of_central_cover {K X : Type} [Group K] [Finite K] [Group X] [Finite X]
     {p : ℕ} (hp : p.Prime) {D : UniversalRootDatum K} {nn : Fin D.rank → K}

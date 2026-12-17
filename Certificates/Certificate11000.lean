@@ -10,13 +10,13 @@ namespace CertificateChecks.Batch11000
 
 open CFSG CFSG.ComponentClassification CFSG.ComponentClassification.M12Cover CFSG.ComponentClassification.M12Cover.InternalSylow CFSG.Blueprint CFSG.ComponentClassification.CentralCover
 
-private theorem cocycleCheck_eq_0 : cocycleCheck = true := by
+public theorem cocycleCheck_eq_0 : cocycleCheck = true := by
   decide +kernel
 
-private theorem diagCheck_eq_1 : diagCheck = true := by
+public theorem diagCheck_eq_1 : diagCheck = true := by
   decide +kernel
 
-private theorem autCheck_eq_2 : autCheck = true := by
+public theorem autCheck_eq_2 : autCheck = true := by
   decide +kernel
 
 end CertificateChecks.Batch11000

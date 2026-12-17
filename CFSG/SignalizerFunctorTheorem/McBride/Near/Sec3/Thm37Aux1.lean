@@ -28,7 +28,7 @@ theorem sol_eq_bot_of_pair (h : NearAsolvAction p A G) (hP : (Q, ⊥) ∈ iPairs
     sup_le (sup_le (hQG.trans hSn) (hD.trans hSn)) hSA
   have hSQ : Admits (Q ⊔ cenIn G (A : Set Γ) ⊔ A) (sol G ⊓ Q) :=
     Admits.inf hSH (Thm33a.pair_admits_H hP)
-  rcases Thm33a.chief_dichotomy (Thm33a.pair_chief hP) hSQ inf_le_right with h1 | h1
+  rcases Thm33a.chief_dichotomy (Thm32.chief_of_mem_iPairsY hP) hSQ inf_le_right with h1 | h1
   · refine eq_bot_iff.mpr fun s hs => ?_
     have hsG : s ∈ Q ⊔ cenIn G (A : Set Γ) := hG ▸ sol_le G hs
     have hGQ : G ≤ Subgroup.normalizer (Q : Set Γ) :=
@@ -53,7 +53,7 @@ theorem sol_eq_bot_of_pair (h : NearAsolvAction p A G) (hP : (Q, ⊥) ∈ iPairs
               (inv_mem hy)
         have h3 := h1 h2
         simpa using h3
-    rw [Thm33a.pair_secCenIn hP] at hsec
+    rw [Thm32.secCen_of_mem_iPairsY hP] at hsec
     exact hsec
   · exfalso
     rw [sup_bot_eq] at h1
@@ -62,15 +62,15 @@ theorem sol_eq_bot_of_pair (h : NearAsolvAction p A G) (hP : (Q, ⊥) ∈ iPairs
 theorem le_kOf_of_pair (h : NearAsolvAction p A G) (hsol : sol G = ⊥)
     (hP : (Q, ⊥) ∈ iPairsY A G Y) (hG : G = Q ⊔ cenIn G (A : Set Γ)) : Q ≤ kOf G := by
   have hQG : Q ≤ G := Thm33a.pair_le hP
-  have hKG : Admits G (kOf G) := Nonsolv.le_normalizer_kOf G
-  have hKA : Admits A (kOf G) := h.admits.trans (Thm211.normalizer_le_normalizer_kOf G)
+  have hKG : Admits G (kOf G) := Thm41Aux.le_normalizer_kOf G
+  have hKA : Admits A (kOf G) := h.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf G)
   have hKH : Admits (Q ⊔ cenIn G (A : Set Γ) ⊔ A) (kOf G) :=
     sup_le (sup_le (hQG.trans hKG) (inf_le_left.trans hKG)) hKA
   have hB : Admits (Q ⊔ cenIn G (A : Set Γ) ⊔ A) (kOf G ⊓ Q) :=
     Admits.inf hKH (Thm33a.pair_admits_H hP)
   have hGQ : Admits G Q :=
     hG ▸ sup_le Subgroup.le_normalizer (le_sup_left.trans (Thm33a.pair_admits_left hP))
-  rcases Thm33a.chief_dichotomy (Thm33a.pair_chief hP) hB inf_le_right with h1 | h1
+  rcases Thm33a.chief_dichotomy (Thm32.chief_of_mem_iPairsY hP) hB inf_le_right with h1 | h1
   · exfalso
     have hQC : Q ≤ Subgroup.centralizer (kOf G : Set Γ) := by
       intro q hq
@@ -95,7 +95,7 @@ theorem decomp_of_pair
   obtain ⟨hdp, hk2⟩ := lemma213b h hsol hG1 (hTQ.trans hQK) hTadm hTperf
   have hx : x ∈ cenIn (kOf G) (A : Set Γ) := Subgroup.mem_inf.mpr ⟨hQK hxQ, hxA⟩
   rw [← hdp.sup_eq] at hx
-  obtain ⟨j, hj, l, hl, rfl⟩ := (mem_sup_iff_of_commute hdp.commute).mp hx
+  obtain ⟨j, hj, l, hl, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hdp.commute).mp hx
   rw [hk2] at hl
   refine ⟨l, (Subgroup.mem_inf.mp hl).1, j, ?_, (hdp.commute j hj l (hk2 ▸ hl)).eq⟩
   exact (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hj).1).2

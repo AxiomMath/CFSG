@@ -15,15 +15,6 @@ open scoped commutatorElement Matrix
 
 set_option linter.unusedSectionVars false
 
-private theorem eqvGen_map {α β : Type*} {R : α → α → Prop} {R' : β → β → Prop} (f : α → β)
-    (hf : ∀ x y, R x y → R' (f x) (f y)) {x y : α} (h : Relation.EqvGen R x y) :
-    Relation.EqvGen R' (f x) (f y) := by
-  induction h with
-  | rel x y h => exact Relation.EqvGen.rel _ _ (hf x y h)
-  | refl x => exact Relation.EqvGen.refl _
-  | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
-
 section Orbit
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
@@ -79,7 +70,7 @@ theorem outer_exists_image_component (hT : rootDiagUnit τ a ∈ S.D.torus)
   · rintro ⟨γ, ⟨hγ, hγi⟩, rfl⟩
     refine ⟨outer_rho_mem_kernelRoots S hT hγ, ?_⟩
     have h1 : Relation.EqvGen _ (⟨γ, hγ⟩ : kernelRoots (rootCharHom a)) γ₀ := Quotient.exact hγi
-    exact Quotient.sound (eqvGen_map (R := fun α β : kernelRoots (rootCharHom a) =>
+    exact Quotient.sound (eqvGen_map' (R := fun α β : kernelRoots (rootCharHom a) =>
       (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0)
       (R' := fun α β : kernelRoots (rootCharHom a) =>
       (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0)
@@ -88,7 +79,7 @@ theorem outer_exists_image_component (hT : rootDiagUnit τ a ∈ S.D.torus)
     refine ⟨S.ρ.symm δ, ⟨outer_rho_symm_mem_kernelRoots S hT hδ, ?_⟩, by simp⟩
     have h1 : Relation.EqvGen _ (⟨δ, hδ⟩ : kernelRoots (rootCharHom a))
         (outerRhoSigma S hT γ₀) := Quotient.exact hδi
-    have h2 := eqvGen_map (R := fun α β : kernelRoots (rootCharHom a) =>
+    have h2 := eqvGen_map' (R := fun α β : kernelRoots (rootCharHom a) =>
       (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0)
       (R' := fun α β : kernelRoots (rootCharHom a) =>
       (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0)

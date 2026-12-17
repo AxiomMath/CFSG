@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29Sc
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -8,18 +10,10 @@ namespace CFSG.ComponentClassification.GSThmB.P29
 
 open CFSG Subgroup DihedralGroup
 
-theorem mem_conjugate_iff {G : Type*} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  rw [conjugate, Subgroup.mem_map_equiv]
-  simp
-
 namespace Model
 
 variable {P : Type*} [Group P] {L : Subgroup P} {ι : P} {J : Subgroup P} {m : ℕ}
   (M : Model L ι J m)
-
-theorem conj_iota_eq {c : P} (hc : c ∈ centralizer ({ι} : Set P)) : c * ι * c⁻¹ = ι := by
-  rw [mem_centralizer_singleton_iff.mp hc, mul_inv_cancel_right]
 
 include M in
 theorem conj_mem_J {c : P} (hc : c ∈ centralizer ({ι} : Set P) ⊓ L) {x : P} (hx : x ∈ J) :

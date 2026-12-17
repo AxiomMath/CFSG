@@ -10,27 +10,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 namespace Item424Res5
 
-theorem exists_normForm_eq {K : Type*} [Field K] [Finite K] (h3 : (3 : K) ≠ 0) (c : K) :
-    ∃ s t : K, s ^ 2 - s * t + t ^ 2 = c := by
-  have := Fintype.ofFinite K
-  by_cases h2 : ringChar K = 2
-  · obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two h2 c
-    exact ⟨r, 0, by rw [hr]; ring⟩
-  · have hodd : Fintype.card K % 2 = 1 := by
-      have := (FiniteField.even_card_iff_char_two (F := K)).not.mp h2
-      omega
-    have hf : (Polynomial.X ^ 2 : Polynomial K).degree = 2 := by
-      rw [Polynomial.degree_X_pow]
-      rfl
-    have hg : (Polynomial.C 3 * Polynomial.X ^ 2 - Polynomial.C c : Polynomial K).degree = 2 := by
-      rw [Polynomial.degree_sub_C (by rw [Polynomial.degree_C_mul_X_pow 2 h3]; norm_num),
-        Polynomial.degree_C_mul_X_pow 2 h3]
-      rfl
-    obtain ⟨x, y, hxy⟩ := FiniteField.exists_root_sum_quadratic hf hg hodd
-    simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_mul,
-      Polynomial.eval_C] at hxy
-    exact ⟨x + y, 2 * y, by linear_combination hxy⟩
-
 section Plane
 
 variable {Y : Type*} [Group Y]
@@ -142,7 +121,7 @@ theorem exists_autIn_of_sq_inv {D : Subgroup X} {h : X} (hN : h ∈ Subgroup.nor
     have e : σ ^ 2 = D.normalizerMonoidHom ⟨h ^ 2, Subgroup.pow_mem _ hN 2⟩ := by
       rw [hσ, ← map_pow]
       rfl
-    rw [e, normalizerMonoidHom_apply_coe]
+    rw [e, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact h2 y y.2
   refine ⟨σ, mem_autIn_iff.mpr ⟨h, hN, Subgroup.mem_top h, rfl⟩, ?_, ?_⟩
   · refine MulEquiv.ext fun y => Subtype.ext ?_

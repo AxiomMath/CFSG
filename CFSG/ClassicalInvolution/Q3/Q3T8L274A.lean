@@ -4,6 +4,11 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7LayerQ
 public import CFSG.ClassicalInvolution.Q3.Q3T7LayerAE
 public import CFSG.ClassicalInvolution.Asc77.AscT8LayerCl
 public import CFSG.ClassicalInvolution.Asc77.AscC25J10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.ClassicalInvolution.Asc77.AscT8BasicEng
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -53,7 +58,7 @@ theorem _root_.CFSG.ClassicalInvolution.Asc77.T8.XMem.trivialOnQuot3 (hΩ : HypO
     (hx : x * x = 1) (h : XMem Ω x K) :
     x ∈ trivialOnQuot K := by
   obtain ⟨hK, hN, R, hR, hRx⟩ := h
-  have hV : IsPGroup 2 ↥(Subgroup.zpowers x) := isPGroup_zpowers_of_sq hx
+  have hV : IsPGroup 2 ↥(Subgroup.zpowers x) := isPGroup_zpowers_of_mul_self hx
   refine ⟨hN, fun k hk => ?_⟩
   exact Sec6Gen.centSylow hΩ hK hR hV
     (fun y hy => mem_normalizer_iff_conjSub_eq.mp
@@ -81,20 +86,16 @@ structure LayerHyp (Ω : Set (Subgroup G)) (x : G) : Prop where
   quot : HypOmegaGen (layerFam3 Ω x)
 
 theorem LayerHyp.hc2 (L : LayerHyp Ω x) : IsPGroup 2 (Subgroup.zpowers x) :=
-  isPGroup_zpowers_of_sq L.sq
+  isPGroup_zpowers_of_mul_self L.sq
 
 theorem LayerHyp.of_stand3 {K₀ : Subgroup G} (hs : AscStand3 Ω K₀) (hx : x * x = 1)
     (hne : (tqMembers3 Ω x).Nonempty) : LayerHyp Ω x where
   gen := hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) hs.hyp
   sq := hx
   pair := hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1)
-    (hypOmegaModU_exactPair3 hs (isPGroup_zpowers_of_sq hx) hne)
+    (hypOmegaModU_exactPair3 hs (isPGroup_zpowers_of_mul_self hx) hne)
   quot := hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1)
-    (Q3T7.hypOmegaModU_layerFam3 hs (isPGroup_zpowers_of_sq hx) hne)
-
-theorem exactCore3_le_exactLayer3' {K : Subgroup G} (hK : K ∈ tqMembers3 Ω x) :
-    exactCore3 x K ≤ exactLayer3 Ω x :=
-  exactCore3_le_exactLayer3 hK
+    (Q3T7.hypOmegaModU_layerFam3 hs (isPGroup_zpowers_of_mul_self hx) hne)
 
 theorem subgroupOf_mem_exactPair3 {K : Subgroup G} (hK : K ∈ tqMembers3 Ω x) :
     (exactCore3 x K).subgroupOf (exactLayer3 Ω x) ∈ exactPair3 Ω x :=
@@ -117,13 +118,13 @@ theorem odd_natCard_oddCore_exactLayer3 :
 theorem exactCore3_conj_cen {n : G} (hn : n ∈ cenZ x) (K : Subgroup G) :
     conjSub n (exactCore3 x K) = exactCore3 x (conjSub n K) := by
   have h := exactCore3_conjSub n x K
-  rw [conj_eq_of_mem_centralizer_singleton (cenZ_eq_centralizer x ▸ hn)] at h
+  rw [t_conj_of_mem_C (cenZ_eq_centralizer x ▸ hn)] at h
   exact h.symm
 
 theorem mem_normalizer_exactCore3 {K : Subgroup G} {j : G}
     (hjK : j ∈ Subgroup.normalizer (K : Set G)) (hjx : j ∈ cenZ x) :
     j ∈ Subgroup.normalizer ((exactCore3 x K : Subgroup G) : Set G) :=
-  mem_normalizer_inf hjK (Subgroup.le_normalizer (cenZ_eq_centralizer x ▸ hjx))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hjK (Subgroup.le_normalizer (cenZ_eq_centralizer x ▸ hjx))
 
 theorem exactLayer3_le_cenZ (Ω : Set (Subgroup G)) (x : G) : exactLayer3 Ω x ≤ cenZ x :=
   (cenZ_eq_centralizer x).symm ▸ exactLayer3_le_centralizer Ω x
@@ -150,7 +151,7 @@ theorem layerImg3_omegaNbr {K J P : Subgroup G} (hK : K ∈ tqMembers3 Ω x)
   have htN : (t : G) ∈ Subgroup.normalizer ((exactCore3 x K : Subgroup G) : Set G) :=
     mem_normalizer_exactCore3 htK htx
   have htN' := (mem_normalizer_subgroupOf_iff (exactCore3_le_exactLayer3 hK)).mp htN
-  exact mem_normalizer_map_hom _ htN'
+  exact soc_mem_normalizer_map _ htN'
 
 theorem layerImg3_ne {K J P Q : Subgroup G} (hK : K ∈ tqMembers3 Ω x) (hJ : J ∈ tqMembers3 Ω x)
     (hP : IsSylow2In P K) (hQ : IsSylow2In Q J) (hPx : P ≤ cenZ x) (hQx : Q ≤ cenZ x)
@@ -179,7 +180,7 @@ theorem layerImg3_ne {K J P Q : Subgroup G} (hK : K ∈ tqMembers3 Ω x) (hJ : J
       (QuotientGroup.mk' (classicalInvolutionOddCore ↥(exactLayer3 Ω x)))) := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, hc' a ha b hb]
-  have heq := eq_of_commutes_isSylow2In hPs hQs hcmap
+  have heq := T8.eq_of_commutes_isSylow2InE hPs hQs hcmap
   have h1 := le_of_map_le_of_commutes _ hodd hP1.2.1 hQ1.2.1 hc' heq.ge
   have h2 := le_of_map_le_of_commutes _ hodd hQ1.2.1 hP1.2.1 hc'' heq.le
   have hPY : P ≤ exactLayer3 Ω x := hPL.1.trans (exactCore3_le_exactLayer3 hK)
@@ -337,14 +338,14 @@ theorem exists_oddCore_conj_mem_dComp3 (L : LayerHyp Ω x) {K : Subgroup G}
         conjSub_mem_tqMembers3 L.gen.conjInvariant hν₁c' hM₁
       have hM₂b : layerImg3 Ω x (conjSub ν₁ M₁) = b :=
         (layerImg3_conj_of_mem_oddCore hν₁).trans hb'
-      have hdc : dComp Ω (conjSub ν₁ M₁) = dComp Ω K := dComp_eq_of_mem hK.1 hM₂
+      have hdc : dComp Ω (conjSub ν₁ M₁) = dComp Ω K := T7A.dComp_eq_of_mem hK.1 hM₂
       rcases hadj with hc1 | hc2
       · rw [← hM₂b, ← hMc] at hc1
         obtain ⟨m, hm, hmn⟩ := exists_oddCore_conj_omegaNbr3 L hM₂X hM' hc1
         refine ⟨m⁻¹, (oddCoreOf _).inv_mem hm, ?_⟩
         have h1 := omegaNbr_conj L.gen.conjInvariant hmn m⁻¹
         rw [conjSub_inv_conjSub] at h1
-        have h2 := mem_dComp_of_mem_omegaNbr h1
+        have h2 := T7A.mem_dComp_of_mem_omegaNbr h1
         rwa [hdc] at h2
       · rw [← hM₂b, ← hMc] at hc2
         obtain ⟨m, hm, hmn⟩ := exists_oddCore_conj_omegaNbr3 L hM' hM₂X hc2

@@ -21,7 +21,7 @@ theorem normalizer_P_le : Subgroup.normalizer (h.P : Set G) ≤ c.S.M := by
       Subgroup.normalizer (h.P : Set G) ⊓
         Subgroup.normalizer (Subgroup.centralizer (h.P : Set G) : Set G) :=
     le_inf le_rfl
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup h.P)
+      (normalizer_le_centralizer_normalizer h.P)
   have hNz : Subgroup.normalizer (h.P : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers h.z : Set G) := by
     have h' := hNP.trans Subgroup.inf_normalizer_le_normalizer_inf

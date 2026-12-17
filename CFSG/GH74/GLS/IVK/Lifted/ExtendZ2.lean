@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.GroupAux
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,25 +13,6 @@ section Z2
 
 variable {H : Type} [Group H] {N : Subgroup H} {x : H}
 
-theorem mem_sup_zpowers_cases (hx2 : x * x = 1) (hxN : ∀ n ∈ N, x * n * x⁻¹ ∈ N) {g : H}
-    (hg : g ∈ N ⊔ zpowers x) : g ∈ N ∨ ∃ n ∈ N, g = n * x := by
-  have hxnorm : x ∈ normalizer (N : Set H) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro n
-    refine ⟨hxN n, fun h => ?_⟩
-    have h2 := hxN _ h
-    have e : x * (x * n * x⁻¹) * x⁻¹ = n := by
-      calc x * (x * n * x⁻¹) * x⁻¹ = (x * x) * n * (x * x)⁻¹ := by group
-        _ = n := by rw [hx2]; group
-    rwa [e] at h2
-  obtain ⟨o, ho, i, rfl⟩ := exists_mul_zpow_of_mem_sup hxnorm hg
-  rcases zpow_eq_one_or_self hx2 i with h | h
-  · left
-    rw [h, mul_one]
-    exact ho
-  · right
-    exact ⟨o, ho, by rw [h]⟩
-
 theorem exists_mulEquiv_sup_zpowers {H H' : Type} [Group H] [Group H'] {N : Subgroup H} {x : H}
     {N' : Subgroup H'} {x' : H'} (hx2 : x * x = 1) (hx'2 : x' * x' = 1)
     (hxN : ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hx'N : ∀ n ∈ N', x' * n * x'⁻¹ ∈ N')
@@ -38,8 +20,8 @@ theorem exists_mulEquiv_sup_zpowers {H H' : Type} [Group H] [Group H'] {N : Subg
     (hθ : ∀ n : ↥N, ∀ h : x * (n : H) * x⁻¹ ∈ N,
       ((θ ⟨x * (n : H) * x⁻¹, h⟩ : ↥N') : H') = x' * ((θ n : ↥N') : H') * x'⁻¹) :
     ∃ θh : ↥(N ⊔ zpowers x) ≃* ↥(N' ⊔ zpowers x'),
-      (∀ n : ↥N, ((θh ⟨(n : H), mem_sup_left n.2⟩ : ↥(N' ⊔ zpowers x')) : H') = ((θ n : ↥N') : H')) ∧
-      ((θh ⟨x, mem_sup_right (mem_zpowers x)⟩ : ↥(N' ⊔ zpowers x')) : H') = x' := by
+      (∀ n : ↥N, ((θh ⟨(n : H), Subgroup.mem_sup_left n.2⟩ : ↥(N' ⊔ zpowers x')) : H') = ((θ n : ↥N') : H')) ∧
+      ((θh ⟨x, Subgroup.mem_sup_right (mem_zpowers x)⟩ : ↥(N' ⊔ zpowers x')) : H') = x' := by
   classical
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   have hx'i : x'⁻¹ = x' := inv_eq_of_mul_eq_one_right hx'2
@@ -83,15 +65,15 @@ theorem exists_mulEquiv_sup_zpowers {H H' : Type} [Group H] [Group H'] {N : Subg
     simp [F, this]
   have hFmem : ∀ g ∈ N ⊔ zpowers x, F g ∈ N' ⊔ zpowers x' := by
     intro g hg
-    rcases mem_sup_zpowers_cases hx2 hxN hg with h | ⟨n, hn, rfl⟩
+    rcases gens_mem_sup hx2 hxN hg with h | ⟨n, hn, rfl⟩
     · rw [hF1 g h]
-      exact mem_sup_left (hθ₀mem g h)
+      exact Subgroup.mem_sup_left (hθ₀mem g h)
     · rw [hF2 n hn]
-      exact mul_mem (mem_sup_left (hθ₀mem n hn)) (mem_sup_right (mem_zpowers x'))
+      exact mul_mem (Subgroup.mem_sup_left (hθ₀mem n hn)) (Subgroup.mem_sup_right (mem_zpowers x'))
   have hFmul : ∀ g₁ ∈ N ⊔ zpowers x, ∀ g₂ ∈ N ⊔ zpowers x, F (g₁ * g₂) = F g₁ * F g₂ := by
     intro g₁ hg₁ g₂ hg₂
-    rcases mem_sup_zpowers_cases hx2 hxN hg₁ with h₁ | ⟨n₁, hn₁, rfl⟩ <;>
-    rcases mem_sup_zpowers_cases hx2 hxN hg₂ with h₂ | ⟨n₂, hn₂, rfl⟩
+    rcases gens_mem_sup hx2 hxN hg₁ with h₁ | ⟨n₁, hn₁, rfl⟩ <;>
+    rcases gens_mem_sup hx2 hxN hg₂ with h₂ | ⟨n₂, hn₂, rfl⟩
     · rw [hF1 _ (mul_mem h₁ h₂), hF1 _ h₁, hF1 _ h₂, hθ₀m _ h₁ _ h₂]
     · have e : g₁ * (n₂ * x) = (g₁ * n₂) * x := by group
       rw [e, hF2 _ (mul_mem h₁ hn₂), hF1 _ h₁, hF2 _ hn₂, hθ₀m _ h₁ _ hn₂, mul_assoc]
@@ -118,8 +100,8 @@ theorem exists_mulEquiv_sup_zpowers {H H' : Type} [Group H] [Group H'] {N : Subg
     intro g₁ g₂ h
     have h' : F g₁ = F g₂ := congrArg Subtype.val h
     apply Subtype.ext
-    rcases mem_sup_zpowers_cases hx2 hxN g₁.2 with h₁ | ⟨n₁, hn₁, hg₁⟩ <;>
-    rcases mem_sup_zpowers_cases hx2 hxN g₂.2 with h₂ | ⟨n₂, hn₂, hg₂⟩
+    rcases gens_mem_sup hx2 hxN g₁.2 with h₁ | ⟨n₁, hn₁, hg₁⟩ <;>
+    rcases gens_mem_sup hx2 hxN g₂.2 with h₂ | ⟨n₂, hn₂, hg₂⟩
     · rw [hF1 _ h₁, hF1 _ h₂] at h'
       exact hθ₀inj _ h₁ _ h₂ h'
     · rw [hg₂, hF1 _ h₁, hF2 _ hn₂] at h'
@@ -139,13 +121,13 @@ theorem exists_mulEquiv_sup_zpowers {H H' : Type} [Group H] [Group H'] {N : Subg
       rw [hg₁, hg₂, hθ₀inj _ hn₁ _ hn₂ h3]
   have hsurj : Function.Surjective Φ := by
     intro g'
-    rcases mem_sup_zpowers_cases hx'2 hx'N g'.2 with h' | ⟨n', hn', hg'⟩
+    rcases gens_mem_sup hx'2 hx'N g'.2 with h' | ⟨n', hn', hg'⟩
     · obtain ⟨n, hn⟩ := θ.surjective ⟨g', h'⟩
-      refine ⟨⟨(n : H), mem_sup_left n.2⟩, Subtype.ext ?_⟩
+      refine ⟨⟨(n : H), Subgroup.mem_sup_left n.2⟩, Subtype.ext ?_⟩
       rw [hΦ, hF1 _ n.2, hθ₀ _ n.2]
       exact congrArg (fun a : ↥N' => (a : H')) hn
     · obtain ⟨n, hn⟩ := θ.surjective ⟨n', hn'⟩
-      refine ⟨⟨(n : H) * x, mul_mem (mem_sup_left n.2) (mem_sup_right (mem_zpowers x))⟩,
+      refine ⟨⟨(n : H) * x, mul_mem (Subgroup.mem_sup_left n.2) (Subgroup.mem_sup_right (mem_zpowers x))⟩,
         Subtype.ext ?_⟩
       rw [hΦ, hF2 _ n.2, hθ₀ _ n.2, hg']
       exact congrArg (fun a : ↥N' => (a : H') * x') hn

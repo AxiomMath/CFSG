@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FClType
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FClComp
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,21 +16,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem centralizer_pair_le_right_clB (x y : G) :
-    centralizer ({x, y} : Set G) ≤ centralizer ({y} : Set G) :=
-  Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (by simp))
-
-private theorem le_centralizer_pair_clB {K : Subgroup G} {x y : G}
-    (hx : K ≤ centralizer ({x} : Set G)) (hy : K ≤ centralizer ({y} : Set G)) :
-    K ≤ centralizer ({x, y} : Set G) := by
-  intro z hz
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  rcases hw with rfl | hw
-  · exact Subgroup.mem_centralizer_iff.mp (hx hz) _ (Set.mem_singleton _)
-  · rw [Set.mem_singleton_iff.mp hw]
-    exact Subgroup.mem_centralizer_iff.mp (hy hz) _ (Set.mem_singleton _)
 
 theorem sec4FCl_claimB [Finite G] (h36 : Asc82Lemma36) {t : G} {L S : Subgroup G} {z : G}
     (hctx : Sec4Ctx G t L S z) {g : G} (hgc : g⁻¹ * t * g ∈ centralizer ({t} : Set G))
@@ -45,7 +31,7 @@ theorem sec4FCl_claimB [Finite G] (h36 : Asc82Lemma36) {t : G} {L S : Subgroup G
   have htcs : t ∈ centralizer ({s} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hst.symm
   have hconj : CFSG.conjugate L' t = L' := conjugate_eq_self_of_lemma36 h36 hS' t htcs
-  have hsn : t ∈ normalizer (L' : Set G) := mem_normalizer_of_conjugate_eq hconj
+  have hsn : t ∈ normalizer (L' : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hconj
   have ht2 : t * t = 1 := by
     have h := pow_orderOf_eq_one t
     rwa [hctx.involution, pow_two] at h
@@ -57,7 +43,7 @@ theorem sec4FCl_claimB [Finite G] (h36 : Asc82Lemma36) {t : G} {L S : Subgroup G
     have hpair : L' ≤ centralizer ({t, s} : Set G) :=
       le_centralizer_pair_clB hL't hS'.component.le
     have hL'c : IsComponentIn L' (centralizer ({t, s} : Set G)) :=
-      hS'.component.mono hpair (centralizer_pair_le_right_clB t s)
+      hS'.component.mono hpair (centralizer_pair_le t s)
     have hX' : IsComponentIn X (centralizer ({t, s} : Set G)) :=
       sec4FCl_isComponentIn_pair hctx.component hX
     have hXeq : X = L' := IsComponentIn.eq_of_le hX' hL'c hXL'

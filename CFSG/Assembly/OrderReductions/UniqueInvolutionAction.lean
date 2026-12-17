@@ -121,12 +121,12 @@ theorem perfect_unique_involution_action_card_mod_four {group points : Type*} [G
   have even_half : Even ((Fintype.card points - 1) / 2) :=
     (neg_one_pow_eq_one_iff_even (R := ℤˣ) (by decide)).mp sign_formula.symm
   have two_divides : 2 ∣ Fintype.card points - 1 := by
-    have support_divides := Equiv.Perm.two_dvd_card_support permutation_square
-    have support_card : permutation.support.card = Fintype.card points - 1 := by
-      have support_complement : (permutation.support : Set points) =
+    have support_divides := Equiv.Perm.two_dvd_card_supportFinset permutation_square
+    have support_card : permutation.supportFinset.card = Fintype.card points - 1 := by
+      have support_complement : (permutation.supportFinset : Set points) =
           (Function.fixedPoints permutation)ᶜ := by
         ext point
-        exact Equiv.Perm.mem_support
+        exact Equiv.Perm.mem_supportFinset_iff
       rw [← Set.ncard_coe_finset, support_complement, Set.ncard_compl,
         ← Set.ncard_coe, Set.ncard_univ]
       simp only [Nat.card_eq_fintype_card, fixed_card]

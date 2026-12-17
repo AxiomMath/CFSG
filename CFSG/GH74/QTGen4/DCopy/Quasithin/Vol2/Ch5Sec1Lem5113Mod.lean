@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Mod
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113Steps
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -35,7 +39,7 @@ theorem inf_centralizer_eq_bot_F4 (h432 : Stmt4_3_2_F4) (m : Main513 G T M L V H
   have hY2 : IsPGroup 2 Y :=
     h.sylow.1.to_le (inf_le_left.trans (quasithinOmegaOneCenter_le_self T))
   have hloc : IsTwoLocal (Subgroup.normalizer (Y : Set G)) := ⟨Y, hne, hY2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hLY : L ≤ Subgroup.normalizer (Y : Set G) := by
     refine le_trans (fun l hl => ?_) (Subgroup.centralizer_le_normalizer _)
     rw [Subgroup.mem_centralizer_iff]
@@ -60,7 +64,7 @@ theorem stmt5_1_13_mod_of_F4 (h513 : Stmt5_1_3_F4) (h432 : Stmt4_3_2_F4)
   have hV := m.module
   set Z := quasithinOmegaOneCenter T with hZdef
   have hT2 : IsPGroup 2 T := h.sylow.1
-  have hTZ : T ≤ Subgroup.centralizer (Z : Set G) := Main513.T_le_centralizer_omega T
+  have hTZ : T ≤ Subgroup.centralizer (Z : Set G) := A5.T_le_centralizer_omegaOneCenter T
 
   have hTX : T ≤ X := hX ▸ hTZ
   have hKh₁X : Kh₁ ≤ X := A3.subnormal_le m.hat.1.2.2.1
@@ -86,7 +90,7 @@ theorem stmt5_1_13_mod_of_F4 (h513 : Stmt5_1_3_F4) (h432 : Stmt4_3_2_F4)
 
   have hTH : IsSylowTwoOf T H := h.isSylowTwoOf m.hyp.hStar.1.1
   have hKT : oTwoUpper H ⊔ T = H := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, ← twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hTH
   have hKZ : oTwoUpper H ≤ Subgroup.centralizer (Z : Set G) :=
     (m.lt.le.trans hKhX).trans hX.le
@@ -108,12 +112,12 @@ theorem stmt5_1_13_mod_of_F4 (h513 : Stmt5_1_3_F4) (h432 : Stmt4_3_2_F4)
     have hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a := fun a ha b hb =>
       hVel.1.is_comm.comm ⟨a, hsup ▸ Subgroup.mem_sup_left ha⟩
         ⟨b, hsup ▸ Subgroup.mem_sup_right hb⟩ |> congrArg Subtype.val
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm (hsup.symm ▸ hzV)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm (hsup.symm ▸ hzV)
     have hfix : d * (a * b) * d⁻¹ = a * b := by
       rw [← Subgroup.mem_centralizer_iff.mp hdZ (a * b) hzZ, mul_inv_cancel_right]
     have hda : d * a * d⁻¹ ∈ W₁ := (Subgroup.mem_normalizer_iff.mp (hL₁ hdL) a).mp ha
     have hdb : d * b * d⁻¹ ∈ W₂ := (Subgroup.mem_normalizer_iff.mp (hL₂ hdL) b).mp hb
-    have hab := eq_of_mul_eq hdisj hda ha hdb hb
+    have hab := CFSG.eq_of_mul_eq_of_inf_eq_bot hdisj hda ha hdb hb
       (by rw [← hfix]; group)
     by_cases ha1 : a = 1
     · have hb1 : b ≠ 1 := fun hb1 => hz1 (by rw [ha1, hb1, mul_one])
@@ -126,7 +130,7 @@ theorem stmt5_1_13_mod_of_F4 (h513 : Stmt5_1_3_F4) (h432 : Stmt4_3_2_F4)
     set N := ⁅V, L⁆ with hNdef
     have hNV : N ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
     have hTN : T ≤ Subgroup.normalizer (N : Set G) :=
-      le_normalizer_commutator_of hTV h.T_le_normalizer
+      A5.le_normalizer_commutator hTV h.T_le_normalizer
     obtain ⟨F, _, _, _, -, ψ, Y, hc⟩ := h3.exists_qcoord hS
     have hNL : ⁅N, L⁆ ≠ ⊥ := fun hb =>
       hc.not_le_centralizer (Subgroup.le_centralizer_iff.mp

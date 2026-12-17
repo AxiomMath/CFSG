@@ -10,6 +10,9 @@ import CFSG.Walter.Bender1970.S38.JR
 import CFSG.Walter.Bender1970.S4.Rank
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Goldschmidt.StatementsG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,17 +44,10 @@ theorem inv_of_inf_eq_bot {K : Subgroup G} {a : G} (ha2 : a * a = 1)
   exact congrArg Subtype.val this
 
 omit [Finite G] in
-theorem mem_centralizer_of_forall_conj {K : Subgroup G} {c : G}
-    (h : ∀ y ∈ K, c * y * c⁻¹ = y) : c ∈ Subgroup.centralizer (K : Set G) :=
-  Subgroup.mem_centralizer_iff.mpr fun y hy => by
-    calc y * c = (c * y * c⁻¹) * c := by rw [h y hy]
-      _ = c * y := by group
-
-omit [Finite G] in
 theorem commutator_mem_centralizer_of_le {K : Subgroup G} {x a : G}
     (hx : x ∈ Subgroup.normalizer (K : Set G)) (ha : K ≤ Subgroup.centralizer ({a} : Set G)) :
     x * a * x⁻¹ * a⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-  refine mem_centralizer_of_forall_conj fun y hy => ?_
+  refine ggMem_centralizer_of_conj fun y hy => ?_
   have hy' : x⁻¹ * y * x ∈ K := by
     simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) y).mp hy
   have e1 : a⁻¹ * y * a = y := by
@@ -68,7 +64,7 @@ theorem commutator_mem_centralizer_of_inv {K : Subgroup G} {x a : G} (ha2 : a * 
     (hx : x ∈ Subgroup.normalizer (K : Set G)) (ha : ∀ y ∈ K, a * y * a⁻¹ = y⁻¹) :
     x * a * x⁻¹ * a⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
-  refine mem_centralizer_of_forall_conj fun y hy => ?_
+  refine ggMem_centralizer_of_conj fun y hy => ?_
   have hy' : x⁻¹ * y * x ∈ K := by
     simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) y).mp hy
   have e1 : a⁻¹ * y * a = y⁻¹ := by
@@ -102,16 +98,16 @@ theorem not_isPGroup_fstar (h64 : S_G64) (hset : GoldSetting G S A) (h4 : Nat.ca
   have hFn := generalizedFittingSubgroupOf_isNormalIn H
   have hdisj : ∀ z ∈ generalizedFittingSubgroupOf H, z ∈ oddCoreOf H → z = 1 := fun z hz hzO => by
     obtain ⟨k, hk⟩ := hFq ⟨z, hz⟩
-    exact eq_one_of_pow_two_of_odd (odd_card_oddCoreOf H) hzO (k := k)
+    exact eq_one_of_two_elem (odd_card_oddCoreOf H) hzO (a := k)
       (by simpa using congrArg Subtype.val hk)
   have hO1 : oddCoreOf H = ⊥ := by
     refine eq_bot_iff.mpr fun y hy => Subgroup.mem_bot.mpr ?_
-    have hyH : y ∈ H := oddCoreOf_le H hy
+    have hyH : y ∈ H := G310.oddCoreOf_le H hy
     have hyC : y ∈ Subgroup.centralizer (generalizedFittingSubgroupOf H : Set G) := by
       refine Subgroup.mem_centralizer_iff.mpr fun f hf => ?_
       have hfH : f ∈ H := hFn.1 hf
       have h1 : y * f * y⁻¹ * f⁻¹ ∈ oddCoreOf H := by
-        have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreOf H hfH) y⁻¹).mp
+        have := (Subgroup.mem_normalizer_iff.mp (Completion.le_normalizer_oddCoreOf H hfH) y⁻¹).mp
           (Subgroup.inv_mem _ hy)
         simpa [mul_assoc] using Subgroup.mul_mem _ hy this
       have h2 : y * f * y⁻¹ * f⁻¹ ∈ generalizedFittingSubgroupOf H :=
@@ -119,7 +115,7 @@ theorem not_isPGroup_fstar (h64 : S_G64) (hset : GoldSetting G S A) (h4 : Nat.ca
       have h3 := hdisj _ h2 h1
       calc f * y = (y * f * y⁻¹ * f⁻¹)⁻¹ * (y * f) := by group
         _ = y * f := by rw [h3, inv_one, one_mul]
-    exact hdisj y (Walter.inf_centralizer_generalizedFitting_le H ⟨hyH, hyC⟩) hy
+    exact hdisj y (Walter.Bender35.inf_centralizer_le_generalizedFitting H ⟨hyH, hyC⟩) hy
   rw [hO1, Subgroup.commutator_bot_right]
 
 theorem pResidualOf_ne_bot (h64 : S_G64) (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
@@ -144,7 +140,7 @@ theorem mem_primesOfOrder_fitting [Finite G] {H P : Subgroup G} {p : ℕ} (hp : 
 theorem centralizer_le_normalizer_inf {H : Subgroup G} (hCH : Subgroup.centralizer (A : Set G) ≤ H)
     (p : ℕ) : Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer
       ((qCoreOf H p ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) := fun _ hc =>
-  mem_normalizer_inf (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) (hCH hc))
+  mem_normalizer_inf_of_mem (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) (hCH hc))
     (Subgroup.le_normalizer hc)
 
 theorem le_centralizer_of_isPGroup (h64 : S_G64) (h31 : S_G31) (h82 : S_G82)
@@ -170,7 +166,7 @@ theorem le_centralizer_of_isPGroup (h64 : S_G64) (h31 : S_G31) (h82 : S_G82)
     Subgroup.mem_centralizer_iff.mpr fun y hy => comm hset.elem hy hx
   have hAM : A ≤ M := (hAC.trans (centralizer_le_normalizer_inf hCH p)).trans hPM
   have haM : a ∈ M := hAM ha
-  have hS := sstar_of_le hset hM.1 hAM
+  have hS := G73.isSStarIn hset hM.1 hAM
   have hPle : qCoreOf H p ⊓ Subgroup.centralizer (A : Set G) ≤ qCoreOf H p := inf_le_left
   have haE : componentLayerOf M ≤ Subgroup.centralizer ({a} : Set G) := by
     refine sSup_le fun L hL => ?_
@@ -186,17 +182,17 @@ theorem le_centralizer_of_isPGroup (h64 : S_G64) (h31 : S_G31) (h82 : S_G82)
     by_cases hqF : q ∈ primesOfOrder (CFSG.fittingSubgroupOf H)
     · exact Or.inl (hHa ▸ qCoreOf_le_of_mem this hHco hp hPle hPM hq hqF
         (pResidualOf_ne_bot h64 hset h4 ha ha1 hH hq))
-    · refine Or.inr fun y hy => inv_of_inf_eq_bot (mul_self_eq_one hset.elem ha)
-        (le_normalizer_of_isNormalIn (qCoreOf_normal_in M q) haM) ?_ hy
+    · refine Or.inr fun y hy => inv_of_inf_eq_bot (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem ha)
+        (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M q) haM) ?_ hy
       rw [← hHa]
       exact qCoreOf_inf_eq_bot this hHco hp hPle hPM hq hqF
-  have ha2 : a * a = 1 := mul_self_eq_one hset.elem ha
+  have ha2 : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem ha
   have hpF := mem_primesOfOrder_fitting hp hPle hP1
   intro x hx
   set c := x * a * x⁻¹ * a⁻¹ with hc
   have hxM : x ∈ M := hP₁M hx
   have hxN : ∀ K : Subgroup G, IsNormalIn K M → x ∈ Subgroup.normalizer (K : Set G) :=
-    fun K hK => le_normalizer_of_isNormalIn hK hxM
+    fun K hK => GorensteinWalter.le_normalizer_of_isNormalIn_local hK hxM
   have hcK : ∀ K : Subgroup G, IsNormalIn K M → (K ≤ Subgroup.centralizer ({a} : Set G) ∨
       ∀ y ∈ K, a * y * a⁻¹ = y⁻¹) → K ≤ Subgroup.centralizer ({c} : Set G) := by
     intro K hK hKa y hy
@@ -218,7 +214,7 @@ theorem le_centralizer_of_isPGroup (h64 : S_G64) (h31 : S_G31) (h82 : S_G82)
     simpa [hc, mul_assoc] using P₁.mul_mem hx this
   have hcM : c ∈ M := hP₁M hcP
   have hcF : c ∈ generalizedFittingSubgroupOf M :=
-    Walter.inf_centralizer_generalizedFitting_le M ⟨hcM, hcC⟩
+    Walter.Bender35.inf_centralizer_le_generalizedFitting M ⟨hcM, hcC⟩
   have hcFit : c ∈ CFSG.fittingSubgroupOf M :=
     Walter.generalizedFittingSubgroupOf_inf_centralizer_le M
       ⟨hcF, Subgroup.centralizer_le (le_sup_right : componentLayerOf M ≤ _) hcC⟩

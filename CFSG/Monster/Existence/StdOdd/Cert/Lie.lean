@@ -89,7 +89,7 @@ theorem ofPt_smul
   have h : g • v = ⇑(labBasis.repr (g.1.val (ofPt v))) := by
     funext k
     rw [smul_def, labBasis_repr, ofPt_apply, map_sum]
-    simp only [map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul,
+    simp only [map_smul, FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul,
       Matrix.mulVec, dotProduct, glMat_apply, matOf_apply]
     exact Finset.sum_congr rfl fun l _ => mul_comm _ _
   rw [h, ofPt_repr]

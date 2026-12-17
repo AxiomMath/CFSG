@@ -23,11 +23,11 @@ theorem pRank_le_one_of_quasisimple (hCT : L34ProperFixedCenterTrivial)
   by_contra hr
   have hrank : 2 ≤ pRank 2 ↥(Open.fusionZStar ↥P) := by omega
   have hZ1 := hCT Q hQ hZ hcat σ hσ P hPF hP hPne htype hrank
-  have : IsSimpleGroup Q := UnbalancedCorr.isSimpleGroup_of_isQuasisimple_of_center_eq_bot hQ hZ1
+  have : IsSimpleGroup Q := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hQ hZ1
   have eQ : Q ⧸ center Q ≃* Q :=
     (QuotientGroup.quotientMulEquivOfEq hZ1).trans QuotientGroup.quotientBot
   have hcatQ : Blueprint.Catalog Q := SectionRank.catalog_of_mulEquiv eQ.symm hcat
-  rcases hPFS Q inferInstance (UnbalancedCorr.exists_ne_of_isQuasisimple hQ) hcatQ σ hσ P hPF hP
+  rcases hPFS Q inferInstance (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hQ) hcatQ σ hσ P hPF hP
     hPne htype with hH | hle
   · obtain ⟨eH⟩ := hH
     exact hHe.false eH
@@ -47,7 +47,7 @@ theorem exists_quotient_fixed_component {G : Type} [Group G] [Finite G] {a : G}
   have haN : a ∈ normalizer (M : Set G) := by
     rw [mem_normalizer_iff]
     intro y
-    rw [← UnbalancedLayer.mem_conjugate_iff, hMa]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hMa]
   set c : MulAut M := M.normalizerMonoidHom ⟨a, haN⟩ with hcdef
   have hcapp : ∀ x : M, ((c x : M) : G) = a * x * a⁻¹ := fun x => rfl
   have hc2 : ∀ x, c (c x) = x := by
@@ -58,7 +58,7 @@ theorem exists_quotient_fixed_component {G : Type} [Group G] [Finite G] {a : G}
       _ = x := by rw [haa]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({a} : Set G)).subgroupOf M := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hx
@@ -123,8 +123,8 @@ theorem false_of_proper_fixed_rank (hCT : L34ProperFixedCenterTrivial)
   obtain ⟨eS⟩ := nonempty_quotient_center_equiv_fusionZStar M
   have hcat : Blueprint.Catalog ((M ⧸ pPrimeCore 2 M) ⧸ center (M ⧸ pPrimeCore 2 M)) :=
     SectionRank.catalog_of_mulEquiv eS (catalog_fusionZStar_of_isPComponent hK hbtop hMb hMp)
-  have hle := pRank_le_one_of_quasisimple hCT hPFS hMq (HeK.isPGroup_center_quotient M) hcat hHe
-    hσ hPF hP hPne (LieType.CurtisTits.lieModel_of_mulEquiv eZ htype)
+  have hle := pRank_le_one_of_quasisimple hCT hPFS hMq (FooteLit.isPGroup_center_quotient_pPrimeCore M) hcat hHe
+    hσ hPF hP hPne (Blueprint.LieModel.of_mulEquiv eZ htype)
   rw [← pRank_fusionZStar_congr eO] at hle
   omega
 

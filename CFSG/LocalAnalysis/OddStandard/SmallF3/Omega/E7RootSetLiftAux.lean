@@ -16,7 +16,7 @@ open CFSG.OddStandard.SmallF3.Omega.E7RootSet
 open Certificates.OmegaSevenMax CFSG.HardMathSupport.Timmesfeld.LangTorus
 open CFSG.HardMathSupport.Timmesfeld.RootAut
 
-private theorem e7LiftP11_polarV_redV_aux (x y : Fin Tag.E7.rank → ℤ) :
+public theorem e7LiftP11_polarV_redV_aux (x y : Fin Tag.E7.rank → ℤ) :
     QuadraticMap.polar qForm (redV x) (redV y) = ((iform x y : ℤ) : ZMod 3) := by
   have hsym : Tag.symmetrizedCartan Tag.E7 = Tag.cartan Tag.E7 := by
     rw [Tag.symmetrizedCartan, Tag.symmetrizer]
@@ -29,10 +29,6 @@ private theorem e7LiftP11_polarV_redV_aux (x y : Fin Tag.E7.rank → ℤ) :
   norm_num
   rw [show (2 : ZMod 3) = -1 by decide]
   ring
-
-theorem e7LiftP11_polarV_redV (x y : Fin Tag.E7.rank → ℤ) :
-    QuadraticMap.polar qForm (redV x) (redV y) = ((iform x y : ℤ) : ZMod 3) :=
-  e7LiftP11_polarV_redV_aux x y
 
 theorem e7LiftP11_isRootComponent :
     IsRootComponent ({γ : Fin Tag.E7.rank → ℤ | IsRoot Tag.E7 γ}) := by

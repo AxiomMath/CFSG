@@ -9,6 +9,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.RankGe2Sz
 public import CFSG.CGT.PushingUpLit.SolKNA.SzSimpleProof
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieInspection
 import CFSG.LocalAnalysis.ComponentClassification.HallQ8Main
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
 
 public section
 

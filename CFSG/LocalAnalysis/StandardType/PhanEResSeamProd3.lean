@@ -122,12 +122,12 @@ theorem exists_seam_prod3 [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fin D.r
   refine ⟨hmbS3_chart hct hext Lx Ly Lz hx hy hz hxy hxz hyz hmxy hmxz hmyz hR,
     Dx * SpecialLinearGroup.toGL A₀x, Dy * SpecialLinearGroup.toGL A₀y,
     Dz * SpecialLinearGroup.toGL A₀z, ?_, ?_, ?_, ?_, ?_⟩
-  · exact StabV.mul (fun b _ => hmbSP_diag_stabV hDx (dx.getD b 0))
-      (hmbSP_blockSL_stabV (m := 1) dx A₀x hA₀x)
-  · exact StabV.mul (fun b _ => hmbSP_diag_stabV hDy (dy.getD b 0))
-      (hmbSP_blockSL_stabV (m := 1) dy A₀y hA₀y)
-  · exact StabV.mul (fun b _ => hmbSP_diag_stabV hDz (dz.getD b 0))
-      (hmbSP_blockSL_stabV (m := 1) dz A₀z hA₀z)
+  · exact StabV.mul (fun b _ => hmbSM_map_Vsub_diagonal hDx (dx.getD b 0))
+      (hmbSM_map_Vsub_of_mem_blockSL (m := 1) dx A₀x hA₀x)
+  · exact StabV.mul (fun b _ => hmbSM_map_Vsub_diagonal hDy (dy.getD b 0))
+      (hmbSM_map_Vsub_of_mem_blockSL (m := 1) dy A₀y hA₀y)
+  · exact StabV.mul (fun b _ => hmbSM_map_Vsub_diagonal hDz (dz.getD b 0))
+      (hmbSM_map_Vsub_of_mem_blockSL (m := 1) dz A₀z hA₀z)
   · exact hmbS3_core hct hext Lx Ly Lz hx hy hz hxy hxz hyz hmxy hmxz hmyz F hIJ hR hcore
       hdx hdy hdz hIx hIy hIz
   · intro Ax hAx Ay hAy Az hAz c c' hc hc'
@@ -311,8 +311,8 @@ theorem exists_seam_exch3 [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fin D.r
   refine ⟨hmbS3_chart hct hext Lx Ly Lz hx hy hz hxy hxz hyz hmxy hmxz hmyz hR,
     Dx * SpecialLinearGroup.toGL A₀x, Dy * SpecialLinearGroup.toGL A₀y,
     Dz * SpecialLinearGroup.toGL A₀z, ?_, ?_, ?_⟩
-  · exact StabV.mul (fun b _ => hmbSP_diag_stabV hDz (dz.getD b 0))
-      (hmbSP_blockSL_stabV (m := 1) dz A₀z hA₀z)
+  · exact StabV.mul (fun b _ => hmbSM_map_Vsub_diagonal hDz (dz.getD b 0))
+      (hmbSM_map_Vsub_of_mem_blockSL (m := 1) dz A₀z hA₀z)
   · intro c
     rw [hmbS3_core hct hext Lx Ly Lz hx hy hz hxy hxz hyz hmxy hmxz hmyz F hIJ hR hcore
       hcut hcut hdz hIx' hIy' hIz c, hmbSP_refSet_two]

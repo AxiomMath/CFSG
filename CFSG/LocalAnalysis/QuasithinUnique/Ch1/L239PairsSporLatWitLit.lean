@@ -115,7 +115,7 @@ theorem wit3_sound_of {lact : Array ℕ → Lab → Lab} (E : List Γ) {lbls : L
     apply hb1
     rw [hTb, h1, tab_one_toArray]
   have hb3' : quotElt E b ^ 3 = 1 := by
-    apply eq_of_tabArr_eq hB hbase
+    apply Quasithin.A312S.eq_of_tabArr_eq hB hbase
     rw [tab_pow, tab_one_toArray, ← hTb]
     exact hb3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -148,11 +148,11 @@ theorem wit3_sound_of {lact : Array ℕ → Lab → Lab} (E : List Γ) {lbls : L
   · left
     intro hxy
     apply hne
-    rw [← h1, ← h2, ← tabArr_mul, ← tabArr_mul, hxy]
+    rw [← h1, ← h2, ← Quasithin.A312S.tabArr_mul, ← Quasithin.A312S.tabArr_mul, hxy]
   · right
     intro hxx
     apply hne
-    rw [← h1, ← tabArr_mul, hxx, tab_one_toArray]
+    rw [← h1, ← Quasithin.A312S.tabArr_mul, hxx, tab_one_toArray]
 
 theorem witP_sound_of {lact : Array ℕ → Lab → Lab} (E : List Γ) {lbls : List Lab}
     (hcore : ∀ z : Γ, (∀ x ∈ lbls, lact (tab n z).toArray x = x) →
@@ -177,7 +177,7 @@ theorem witP_sound_of {lact : Array ℕ → Lab → Lab} (E : List Γ) {lbls : L
     apply hb1
     rw [hTb, h1, tab_one_toArray]
   have hbp' : quotElt E b ^ p = 1 := by
-    apply eq_of_tabArr_eq hB hbase
+    apply Quasithin.A312S.eq_of_tabArr_eq hB hbase
     rw [tab_pow, tab_one_toArray, ← hTb]
     exact hbp
   have : Fact p.Prime := ⟨hp⟩
@@ -188,7 +188,7 @@ theorem witP_sound_of {lact : Array ℕ → Lab → Lab} (E : List Γ) {lbls : L
     exact hq
   · intro heq
     apply hne
-    rw [hTq, hTb, ← tabArr_mul, ← tabArr_mul, heq]
+    rw [hTq, hTb, ← Quasithin.A312S.tabArr_mul, ← Quasithin.A312S.tabArr_mul, heq]
 
 end CFSG.QuasithinUnique.Vol2Native.L239
 

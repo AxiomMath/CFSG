@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.CommVBasics
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 set_option linter.unusedSectionVars false
 
@@ -26,21 +27,6 @@ theorem thompsonJ_le_baum (R : Subgroup G) : thompsonJ R ≤ baum R := by
   intro x hx
   exact ((Subgroup.mem_closure.1 hx) (centerOf (thompsonJ R)) fun _ hy => hy.1).2
 
-theorem autI_baum_fix (hVR : V ≤ R) (hRN : R ≤ Subgroup.normalizer (V : Set G))
-    {s : MulAut (IntMod V hV)} (hs : s ∈ autI hV (baum R)) {v : IntMod V hV}
-    (hv : v ∈ fixV (autI hV (thompsonJ R))) : s v = v := by
-  obtain ⟨g, hg, rfl⟩ := (mem_autI hV).1 hs
-  have hJN : thompsonJ R ≤ Subgroup.normalizer (V : Set G) := (thompsonJ_le R).trans hRN
-  have hvC : v.val ∈ Subgroup.centralizer (thompsonJ R : Set G) := (mem_fixV_autI hV hJN v).1 hv
-  have hvmem : v.val ∈ omegaOneCenterOf (thompsonJ R) := by
-    rw [← (omegaOne_centralizer_thompsonJ R).1]
-    exact Subgroup.subset_closure ⟨⟨hVR v.val_mem, hvC⟩, by
-      simpa [pow_two] using hV.2 v.val v.val_mem⟩
-  refine IntMod.val_injective ?_
-  rw [convI_apply_val]
-  have := Subgroup.mem_centralizer_iff.1 hg.2 v.val hvmem
-  rw [← this, mul_inv_cancel_right]
-
 end Baumann
 
 section FixV
@@ -55,17 +41,12 @@ theorem mem_fixV_iSup {ι : Sort*} (A : ι → Subgroup (MulAut W)) {u : W}
   · intro x y hx hy
     rw [MulAut.mul_apply, hy, hx]
 
-theorem apply_mem_commV {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (L : Set (MulAut W))) {u : W} (hu : u ∈ commV L) :
-    g u ∈ commV L :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hg hu
-
 theorem card_le_card_mul_inf [Finite W] (U : Subgroup W) (A : Subgroup (MulAut W))
     (h : Nat.card W ≤ Nat.card A * Nat.card (fixV A)) :
     Nat.card U ≤ Nat.card A * Nat.card ↥(fixV A ⊓ U) := by
   have hprod : Nat.card ↥(U ⊔ fixV A) * Nat.card ↥(U ⊓ fixV A) =
       Nat.card U * Nat.card (fixV A) :=
-    B2F.card_sup_mul_card_inf_of_commute fun a ha b hb => mul_comm a b
+    card_sup_mul_card_inf_of_comm fun a ha b hb => mul_comm a b
   have hle : Nat.card ↥(U ⊔ fixV A) ≤ Nat.card W := Subgroup.card_le_card_group _
   have hpos : 0 < Nat.card (fixV A) := Nat.card_pos
   rw [inf_comm] at hprod

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A7Nat1238YCoord
 public import CFSG.Quasithin.H13.A7IrrPlus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,7 +27,7 @@ theorem isCoatom_stab_supp7 {w : Fin 7 → ZMod 2} (hw : w ∈ evenWeight 7) (hw
   · by_contra hne
     apply hw0
     funext i
-    rcases zmodTwo_eq_zero_or_one (w i) with h0 | h1
+    rcases zmod2_cases (w i) with h0 | h1
     · exact h0
     · exact absurd ⟨i, Finset.mem_coe.2 (mem_supp7.2 h1)⟩ hne
   · by_contra hne

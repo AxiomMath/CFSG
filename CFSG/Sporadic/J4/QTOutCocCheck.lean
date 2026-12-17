@@ -25,12 +25,6 @@ theorem rel02_letters :
     ∀ r ∈ rel02, ∀ ℓ ∈ r, ℓ = 1 ∨ ℓ = -1 ∨ ℓ = 3 ∨ ℓ = -3 :=
   Certificates.certificate4020.2.2.2.1
 
-theorem stage1_eq : stage1 = [0, 1373] :=
-  Certificates.certificate4020.2.2.2.2.1
-
-theorem stage2_eq : stage2 = [0, 689] :=
-  Certificates.certificate4020.2.2.2.2.2.1
-
 theorem relAll_cases :
     relAll 0 0 = true ∧ relAll 1373 689 = true ∧ relAll 0 689 = false ∧
     relAll 1373 0 = false :=

@@ -13,6 +13,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.Sporadic.Bridge.M22
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -20,47 +23,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-private theorem s16k_pRank_le_of_not_dvd {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    {p k : ℕ} (hp : p.Prime) (h : ¬ p ^ (k + 1) ∣ Nat.card H) : CFSG.Open.pRank p H ≤ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  refine CFSG.SectionRank.pRank_le hp.one_lt (fun E hEH hE => ?_)
-  obtain ⟨m, hm⟩ := hE.isPGroup.exists_card_eq
-  have hdvd : p ^ m ∣ Nat.card H := hm ▸ Subgroup.card_dvd_of_le hEH
-  have hmk : m ≤ k := by
-    by_contra hlt
-    rw [not_le] at hlt
-    exact h ((pow_dvd_pow p (by omega : k + 1 ≤ m)).trans hdvd)
-  rw [hm]
-  exact Nat.pow_le_pow_right hp.pos hmk
-
-private theorem s16k_pRank_top_le_of_not_dvd {G : Type} [Group G] [Finite G] {p k : ℕ}
-    (hp : p.Prime) (h : ¬ p ^ (k + 1) ∣ Nat.card G) :
-    CFSG.Open.pRank p (⊤ : Subgroup G) ≤ k := by
-  refine s16k_pRank_le_of_not_dvd (H := ⊤) hp ?_
-  rwa [Subgroup.card_top]
-
-private theorem s16k_not_pow_dvd (N r : ℕ) (hr : 0 < r) (S T : Finset ℕ) (hN : N ≠ 0)
-    (hS : N.primeFactors = S) (hS' : ∀ q ∈ S, q ∉ T → ¬ q ^ r ∣ N) :
-    ∀ p : ℕ, p.Prime → p ∉ T → ¬ p ^ r ∣ N := by
-  intro p hp hpT h
-  have hmem : p ∈ S := by
-    rw [← hS]
-    exact Nat.mem_primeFactors.2 ⟨hp, (dvd_pow_self p (by omega)).trans h, hN⟩
-  exact hS' p hmem hpT h
-
-private theorem s16k_card_mulAut_dvd_of_outer_dvd {X : Type} [Group X] [Finite X] {k : ℕ}
-    (hk : Nat.card (Outer X) ∣ k) : Nat.card (MulAut X) ∣ k * Nat.card X := by
-  have : Finite (MulAut X) :=
-    Finite.of_injective (fun φ : MulAut X => (φ : X → X)) DFunLike.coe_injective
-  have hinner : Nat.card (inner X) ∣ Nat.card X := by
-    have h1 : Nat.card (inner X) = Nat.card (X ⧸ (MulAut.conj : X →* MulAut X).ker) :=
-      (Nat.card_congr
-        (QuotientGroup.quotientKerEquivRange (MulAut.conj : X →* MulAut X)).toEquiv).symm
-    rw [h1]
-    exact Subgroup.card_quotient_dvd_card _
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (inner X)]
-  exact mul_dvd_mul hk hinner
 
 private theorem s16k_pRank_mulAut_le_of_isPGroup_outer {X : Type} [Group X] [Finite X]
     (hZ : Subgroup.center X = ⊥) (hOut : IsPGroup 2 (Outer X)) {p : ℕ} (hp : p.Prime)
@@ -137,7 +99,7 @@ theorem s16k_pRank_aut_l32 {X : Type} [Group X] [Finite X] (hX : IsL3 X 1) {p : 
         · norm_num
         · norm_num)
       p hp (by simpa using hp2)
-  exact s16k_pRank_top_le_of_not_dvd hp fun hd => hnot (hd.trans hcard)
+  exact RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card hp fun hd => hnot (hd.trans hcard)
 
 theorem s16k_pRank_aut_l34 {X : Type} [Group X] [Finite X] (hX : IsLn X 3 2) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -152,11 +114,11 @@ theorem s16k_pRank_aut_l34 {X : Type} [Group X] [Finite X] (hX : IsLn X 3 2) {p 
     simpa using h
   have hcard : Nat.card (MulAut X) ∣ 12 * 20160 := by
     rw [show (12 * 20160 : ℕ) = 12 * Nat.card X by rw [hcardX]]
-    exact s16k_card_mulAut_dvd_of_outer_dvd (X := X) hout
+    exact RankThree.PartTwo.Sec14.Ronan148K.card_mulAut_dvd_of_outer_dvd (X := X) hout
   by_cases hp3 : p = 3
   · rw [ite_eq_left hp3, hp3]
     obtain ⟨K, hF, hFin, hK, ⟨e⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hX
+      ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hX
     let : Field K := hF
     have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
     have h3eq : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut X)) = 2 :=
@@ -176,7 +138,7 @@ theorem s16k_pRank_aut_l34 {X : Type} [Group X] [Finite X] (hX : IsLn X 3 2) {p 
           · norm_num
           · norm_num)
         p hp (by simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨hp2, hp3⟩)
-    exact s16k_pRank_top_le_of_not_dvd hp fun hd => hnot (hd.trans hcard)
+    exact RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card hp fun hd => hnot (hd.trans hcard)
 
 theorem s16k_pRank_aut_l5 {X : Type} [Group X] [Finite X] (hX : IsLn X 5 1) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -187,7 +149,7 @@ theorem s16k_pRank_aut_l5 {X : Type} [Group X] [Finite X] (hX : IsLn X 5 1) {p :
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_five_two hS
   have hout : Nat.card (Outer X) ∣ 2 := by
     obtain ⟨K, hF, hFin, hK, ⟨e⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hX
+      ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hX
     let : Field K := hF
     have hK2 : Nat.card K = 2 := by simpa using hK
     obtain ⟨hfin, hle⟩ := CFSG.SeitzReduction.SeitzQ2.card_outer_le_two_of_mulEquiv_PSL_two
@@ -197,7 +159,7 @@ theorem s16k_pRank_aut_l5 {X : Type} [Group X] [Finite X] (hX : IsLn X 5 1) {p :
     exact (Nat.dvd_prime Nat.prime_two).2 (by omega)
   have hcard : Nat.card (MulAut X) ∣ 2 * 9999360 := by
     rw [show (2 * 9999360 : ℕ) = 2 * Nat.card X by rw [hcardX]]
-    exact s16k_card_mulAut_dvd_of_outer_dvd (X := X) hout
+    exact RankThree.PartTwo.Sec14.Ronan148K.card_mulAut_dvd_of_outer_dvd (X := X) hout
   by_cases hp3 : p = 3
   · rw [ite_eq_left hp3]
     have hnot : ¬ p ^ 3 ∣ 2 * 9999360 :=
@@ -213,7 +175,7 @@ theorem s16k_pRank_aut_l5 {X : Type} [Group X] [Finite X] (hX : IsLn X 5 1) {p :
           · norm_num
           · norm_num)
         p hp (by simpa using hp2)
-    exact s16k_pRank_top_le_of_not_dvd (k := 2) hp fun hd => hnot (hd.trans hcard)
+    exact RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card (k := 2) hp fun hd => hnot (hd.trans hcard)
   · rw [ite_eq_right hp3]
     have hnot : ¬ p ^ 2 ∣ 2 * 9999360 :=
       s16k_not_pow_dvd (2 * 9999360) 2 (by norm_num) {2, 3, 5, 7, 31} {2, 3} (by norm_num)
@@ -228,7 +190,7 @@ theorem s16k_pRank_aut_l5 {X : Type} [Group X] [Finite X] (hX : IsLn X 5 1) {p :
           · norm_num
           · norm_num)
         p hp (by simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨hp2, hp3⟩)
-    exact s16k_pRank_top_le_of_not_dvd hp fun hd => hnot (hd.trans hcard)
+    exact RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card hp fun hd => hnot (hd.trans hcard)
 
 theorem s16k_pRank_aut_m22 (hOut : S16kOutM22) {X : Type} [Group X] [Finite X]
     (hX : IsSpor X .M22) {p : ℕ}
@@ -238,7 +200,7 @@ theorem s16k_pRank_aut_m22 (hOut : S16kOutM22) {X : Type} [Group X] [Finite X]
   have hout : Nat.card (Outer X) ∣ 2 := hOut X hX
   have hcard : Nat.card (MulAut X) ∣ 2 * 443520 := by
     rw [show (2 * 443520 : ℕ) = 2 * Nat.card X by rw [hcardX]]
-    exact s16k_card_mulAut_dvd_of_outer_dvd (X := X) hout
+    exact RankThree.PartTwo.Sec14.Ronan148K.card_mulAut_dvd_of_outer_dvd (X := X) hout
   by_cases hp3 : p = 3
   · rw [ite_eq_left hp3]
     have hnot : ¬ p ^ 3 ∣ 2 * 443520 :=
@@ -254,7 +216,7 @@ theorem s16k_pRank_aut_m22 (hOut : S16kOutM22) {X : Type} [Group X] [Finite X]
           · norm_num
           · norm_num)
         p hp (by simpa using hp2)
-    exact s16k_pRank_top_le_of_not_dvd (k := 2) hp fun hd => hnot (hd.trans hcard)
+    exact RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card (k := 2) hp fun hd => hnot (hd.trans hcard)
   · rw [ite_eq_right hp3]
     have hnot : ¬ p ^ 2 ∣ 2 * 443520 :=
       s16k_not_pow_dvd (2 * 443520) 2 (by norm_num) {2, 3, 5, 7, 11} {2, 3} (by norm_num)
@@ -269,7 +231,7 @@ theorem s16k_pRank_aut_m22 (hOut : S16kOutM22) {X : Type} [Group X] [Finite X]
           · norm_num
           · norm_num)
         p hp (by simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨hp2, hp3⟩)
-    exact s16k_pRank_top_le_of_not_dvd hp fun hd => hnot (hd.trans hcard)
+    exact RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card hp fun hd => hnot (hd.trans hcard)
 
 theorem s16k_pRank_aut_u33 {X : Type} [Group X] [Finite X]
     (hX : CFSG.Quasithin.B42TypeU33 X) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -302,7 +264,7 @@ theorem s16k_pRank_aut_u33 {X : Type} [Group X] [Finite X]
           · norm_num)
         p hp (by simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨hp2, hp3⟩)
     refine (s16k_pRank_mulAut_le_of_isPGroup_outer hZ hout hp hp2).trans ?_
-    refine s16k_pRank_top_le_of_not_dvd hp fun hd => ?_
+    refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card hp fun hd => ?_
     rw [hcardX] at hd
     exact hnot hd
 

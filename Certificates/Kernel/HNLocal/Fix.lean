@@ -9,8 +9,11 @@ import Certificates.Kernel.HN3166.Seed
 import CFSG.Certificates.Kernel.Orders.HN.Checks.K
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.HNLocal.Mat
+import CFSG.Certificates.Kernel.HNLocal.Row
 
 set_option maxRecDepth 400000
+set_option shiftLeft.threshold 1000000
 
 public section
 
@@ -57,7 +60,7 @@ theorem M_eq : M = 2 ^ 399 - 1 := by decide +kernel
 theorem tp_sound {G X : Nat} (hX : Canon 5 133 13 X) (h : Nat.beq G (trM X) = true) :
     Canon 5 133 13 G ∧ CFSG.KS.HNLocal.OM G = (CFSG.KS.HNLocal.OM X)ᵀ := by
   rw [Nat.eq_of_beq_eq_true h]
-  exact CFSG.KS.HNLocal.trM_sound hX
+  exact CFSG.KS.HNLocal.MatPf.trM_sound' hX
 
 theorem cGA : Canon 5 133 13 GA ∧ CFSG.KS.HNLocal.OM GA = (CFSG.KS.HNLocal.OM (RB (0 + 1)))ᵀ :=
   tp_sound (canon_root (r := 1) (by norm_num) (by norm_num)) tp_GA
@@ -91,10 +94,10 @@ theorem fix_root {j : Nat} (hj : j < 15) {G : Nat} (hc : Canon 5 133 13 G)
     (h : fixVec MS CFSG.KD.OrdHN.L CFSG.KD.OrdHN.H CM3 CFSG.KD.OrdHN.RM G V0 = true) :
     wG j • rootV = rootV := by
   rw [smul_eq_of hj hG]
-  exact (CFSG.KS.HNLocal.fixVec_sound consts masks cm hc V0_lt h).2
+  exact (CFSG.KS.HNLocal.RowPf.fixVec_sound' consts masks cm hc V0_lt h).2
 
 theorem root_canon : CFSG.KS.HNLocal.CCanon V0 :=
-  (CFSG.KS.HNLocal.fixVec_sound consts masks cm cGX2.1 V0_lt v0_GX2).1
+  (CFSG.KS.HNLocal.RowPf.fixVec_sound' consts masks cm cGX2.1 V0_lt v0_GX2).1
 
 theorem x2_root : wG 2 • rootV = rootV := fix_root (j := 2) (by norm_num) cGX2.1 cGX2.2 v0_GX2
 theorem x3_root : wG 3 • rootV = rootV := fix_root (j := 3) (by norm_num) cGX3.1 cGX3.2 v0_GX3
@@ -121,7 +124,7 @@ theorem act_W {j : Nat} (hj : j < 15) {G : Nat} (hc : Canon 5 133 13 G)
       ∀ r < nr, 133 * c + r = k.val → PI k.val < 462 ∧ CFSG.KS.HNLocal.CCanon (recX WC M (PI k.val)) ∧
         wG j • hnW k = CFSG.KS.HNLocal.cvec (recX WC (2 ^ 399 - 1) (PI k.val)) := by
     intro c nr hnr hc' r hr hk
-    obtain ⟨hp, hcan, hv⟩ := CFSG.KS.HNLocal.actLeaf_sound consts masks cm hc hnr hc' r hr
+    obtain ⟨hp, hcan, hv⟩ := CFSG.KS.HNLocal.RowPf.actLeaf_sound' consts masks cm hc hnr hc' r hr
     rw [hk] at hp hcan hv
     refine ⟨hp, hcan, ?_⟩
     rw [smul_eq_of hj hG, hnW, ← M_eq, ← hv]
@@ -259,7 +262,7 @@ theorem trace_wG {j r v w : Nat} (hj : j < 15) (h : Nat.beq (traceL (RB r)) v = 
     (hr : r = j + 1) (hv : v = w) : (mat Dt (wG j)).trace = (w : ZMod 5) := by
   subst hr hv
   rw [mat_wG j hj]
-  have := CFSG.KS.HNLocal.traceL_sound (canon_root (r := j + 1) (by omega) (by omega))
+  have := CFSG.KS.HNLocal.MatPf.traceL_sound' (canon_root (r := j + 1) (by omega) (by omega))
   rw [Nat.eq_of_beq_eq_true h] at this
   exact this.symm
 

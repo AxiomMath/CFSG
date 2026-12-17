@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.W67.Section6.Core62C
 public import CFSG.Walter.W67.Section5.Lemma54
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -243,7 +244,7 @@ theorem exists_sylow [Fact r.Prime] (hr2 : r ≠ 2) {J : G} (hJ : orderOf J = 2)
     exact ⟨⟨x, Subgroup.le_normalizer hx⟩, this hx, rfl⟩
   have hR'r : IsPGroup r R' := R.isPGroup.map _
   have hJR' : J ∈ Subgroup.normalizer (R' : Set G) := by
-    apply JT.mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     have := (Subgroup.mem_normalizer_iff.mp hR y).mp hy
     exact ⟨_, this, rfl⟩
@@ -338,7 +339,7 @@ theorem not_comm {u x : G} (hu : u ∈ L) (hu7 : orderOf u = 7) (hx : x ∈ L)
   have huxC : u ∈ Subgroup.centralizer ({x} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hux
   have huN : u ∈ Subgroup.normalizer (C : Set G) :=
-    Sec54.mem_normalizer_inf (hL.L_le_N hu) (Subgroup.le_normalizer huxC)
+    mem_normalizer_inf_C (hL.L_le_N hu) (Subgroup.le_normalizer huxC)
   have hmod7 := card_modEq_card_inf_centralizer (ℓ := 7) huN (k := 1)
     (by rw [pow_one, ← hu7, pow_orderOf_eq_one])
   have hbot : C ⊓ Subgroup.centralizer ({u} : Set G) = ⊥ := by
@@ -392,7 +393,7 @@ theorem not_inv {l t : G} (hl : l ∈ L) (hl1 : l ≠ 1) (hl7 : l ^ 7 = 1) (ht :
 omit [Finite G] in
 theorem factorization_seven : (Nat.card L).factorization 7 = 1 := by
   rw [hL.card_L, show (168 : ℕ) = 7 * 24 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 24)]
 
@@ -465,7 +466,7 @@ theorem exists_three {u : G} (hu : u ∈ L) (hu7 : orderOf u = 7) :
     exists_prime_orderOf_dvd_card' (G := N) 3 (by rw [hNcard]; norm_num)
   rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk] at hρo
   refine ⟨ρ, hρL, hρo, ?_, fun h => hL.not_comm hu hu7 hρL hρo h.symm⟩
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   have hxL : x ∈ L := huL hx
   have h2 : (⟨ρ, hρL⟩ : L) * ⟨x, hxL⟩ * (⟨ρ, hρL⟩ : L)⁻¹ ∈ (P : Subgroup L) :=

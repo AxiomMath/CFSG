@@ -14,27 +14,6 @@ namespace CFSG.ComponentClassification.FooteLit
 
 open CFSG Subgroup
 
-theorem oddCore_eq_pPrimeCore_two (G : Type*) [Group G] : oddCore G = pPrimeCore 2 G := by
-  simp only [oddCore, pPrimeCore, Nat.coprime_two_left]
-
-theorem open_isSubnormal_of_isPComponent {X : Type*} [Group X] {C J : Subgroup X} (hJC : J ≤ C)
-    (hJ : IsPComponent 2 (J.subgroupOf C)) : Open.IsSubnormal J C := by
-  obtain ⟨-, -, hsub, -, -⟩ := hJ
-  have h := Components.chain_of_mathlib_subnormal hsub
-  have hmap : ∀ {H K : Subgroup ↥C}, Open.IsSubnormal H K →
-      Open.IsSubnormal (H.map C.subtype) (K.map C.subtype) := by
-    intro H K hHK
-    induction hHK with
-    | refl H => exact .refl _
-    | @step H M K hHM hn _ ih =>
-      refine .step (map_mono hHM) ?_ ih
-      rw [normal_subgroupOf_iff (map_mono hHM)]
-      rintro _ _ ⟨h, hh, rfl⟩ ⟨m, hm, rfl⟩
-      exact ⟨m * h * m⁻¹, (normal_subgroupOf_iff hHM).mp hn h m hh hm, by simp⟩
-  have h' := hmap h
-  rwa [subgroupOf_map_subtype, inf_eq_left.mpr hJC, ← MonoidHom.range_eq_map,
-    range_subtype] at h'
-
 theorem isQuasisimple_quotient_of_isPComponent {X : Type*} [Group X] [Finite X]
     {C J : Subgroup X} (hJC : J ≤ C) (hJ : IsPComponent 2 (J.subgroupOf C)) :
     IsQuasisimple (J ⧸ pPrimeCore 2 J) := by
@@ -57,7 +36,7 @@ theorem classicalInvolutionWitness_of_pRank_le_one {G : Type} [Group G] (J : Sub
       ∀ S : Sylow 2 J, Nonempty ((S : Subgroup J) ≃* QuaternionGroup (2 ^ (r - 2))) := by
   have hAn : IsQuasisimple (J ⧸ CFSG.oddCore J) :=
     LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (oddCore_eq_pPrimeCore_two J)).symm hJq
+      (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two J)).symm hJq
   have hAq : Open.IsQuasisimple (J ⧸ CFSG.oddCore J) :=
     (AssemblyBPredicates.isQuasisimple_iff_native _).mpr hAn
   obtain ⟨-, _, -, -, -, hZcard, r, hr, hSJ, -, hTs, hTnab, hTsyl, hcover⟩ :=

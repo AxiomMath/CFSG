@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBXDatumResRest2Defs
 public import CFSG.LocalAnalysis.StandardType.GGF4ThreeNbrRankDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenNonSplitFamilies
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylKnownDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,16 +16,6 @@ private theorem rc_cover {p : ℕ} {lab : LargeEvenLabel} (hcov : ¬ GGTBTorCov 
     ∀ {r m N : ℕ} {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)},
       ¬ GGTBTorRowAt p lab r m N C M :=
   fun h => hcov ⟨_, _, _, _, _, h⟩
-
-private theorem rc_not_both {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ (p ∣ 2 ^ n - 1 ∧ p ∣ 2 ^ n + 1) := by
-  rintro ⟨h1, h2⟩
-  have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hsub : 2 ^ n + 1 - (2 ^ n - 1) = 2 := by omega
-  have hd : p ∣ 2 := by
-    rw [← hsub]
-    exact Nat.dvd_sub h2 h1
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hd)
 
 private theorem rc_cases_A {p r n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : 1 ≤ r)
     (hr1 : r = 1 → 2 ≤ n) (hcov : ¬ GGTBTorCov p ⟨.A, r, n⟩)

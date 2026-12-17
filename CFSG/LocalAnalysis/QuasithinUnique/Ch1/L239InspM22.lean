@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspM22Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22TMu
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.L239InspM22Data
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,7 +19,7 @@ open MulAction CFSG.Blueprint CFSG.Sporadic.Mathieu CFSG.Sporadic.Schreier
 namespace M22Insp
 
 theorem hgens : Subgroup.closure {g | g ∈ data.gens} = ⊤ := by
-  have h := closure_pair_eq_top m22_eq m22a.2 m22b.2
+  have h := closure_pair_top m22_eq m22a.2 m22b.2
   have hg : data.gens = [m22a, m22b] := rfl
   have : {g | g ∈ data.gens} = ({m22a, m22b} : Set ↥NativeSporadic.M22) := by
     rw [hg]
@@ -27,7 +31,7 @@ theorem hgens : Subgroup.closure {g | g ∈ data.gens} = ⊤ := by
 
 theorem hcard
     : Nat.card ↥NativeSporadic.M22 = data.H.length * (16 * data.T.length) := by
-  rw [m22_card, chk_H_len, chk_T_len']
+  rw [CFSG.Sporadic.Mathieu.card_M22, chk_H_len, chk_T_len']
 
 theorem delta_eq : (delta : Equiv.Perm (Fin 22)) = m22Delta := rfl
 
@@ -51,7 +55,7 @@ theorem hAut
 theorem alt6_not_pgroup : ¬ IsPGroup 2 (alternatingGroup (Fin 6)) := by
   intro h
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 h
-  rw [card_alt_six] at hk
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hk
   have hk9 : k < 9 := by
     by_contra hcon
     have : 2 ^ 9 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (not_lt.1 hcon)
@@ -66,7 +70,7 @@ theorem l239M22Parabolic
   obtain ⟨φ⟩ := hL
   let e : ↥L ≃* ↥NativeSporadic.M22 := φ
   exact M22Insp.data.parabolic M22Insp.valid M22Insp.hgens M22Insp.hcard M22Insp.hAut
-    (alternatingGroup.isSimpleGroup (by simp)) M22Insp.alt6_not_pgroup (Or.inl card_alt_six) e hRN
+    (alternatingGroup.isSimpleGroup (by simp)) M22Insp.alt6_not_pgroup (Or.inl ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six) e hRN
     hS
 
 end CFSG.QuasithinUnique.Vol2Native.L239

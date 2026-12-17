@@ -9,6 +9,8 @@ import CFSG.RankThree.GF2n.Parrott.SigmaStarEquality
 public import CFSG.RankThree.GF2n.Parrott.A1Section2Lemma13T
 public import CFSG.RankThree.GF2n.Parrott.Section2Cases
 public import CFSG.RankThree.GF2n.Parrott.Section2J0NormalFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -165,7 +167,7 @@ theorem exists_mul_of_mem_J_of_orderOf_eq_three (h : Tim79a.ParrottHyp z) {σ : 
   have hJ := J_eq_sup_centralizer_commutator_singleton_of (z := z) h hσ3
   have hn : ⁅(Subgroup.zpowers σ).map (H z).subtype, J z⁆ ≤
       Subgroup.normalizer (CJ z (σ : G) : Set G) :=
-    le_normalizer_of_commute fun r hr b hb => (commute_of_mem_CJ_of_mem_commutator h σ hb hr).symm
+    q_normalizes_of_comm fun r hr b hb => (commute_of_mem_CJ_of_mem_commutator h σ hb hr).symm
   have hj' : j ∈ (CJ z (σ : G) ⊔ ⁅(Subgroup.zpowers σ).map (H z).subtype, J z⁆ : Subgroup G) := by
     rw [show CJ z (σ : G) = J z ⊓ Subgroup.centralizer ({(σ : G)} : Set G) from inf_comm _ _,
       ← hJ]
@@ -185,12 +187,6 @@ theorem mem_centerIn_of_mem_CJ_of_commute (h : Tim79a.ParrottHyp z) {σ : ↥(H 
     _ = (b * c) * r := by rw [hcomm c hc]
     _ = b * (c * r) := by group
 
-theorem conjZ_sigma1Nine_mul_inv (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
-    (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 := by
-  rw [map_mul, map_inv, conjZ_sigma1Nine h D, conjZ_eq_one_of_qH_eq_sigma2 (z := z) D h hq₂,
-    inv_one, mul_one]
-
 theorem exists_mul_of_mem_CJ_mul_inv (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     (hEq : centralizerJ (sigma1Nine (z := z) D) = centralizerJ σ₂) {b : G}
     (hb : b ∈ CJ z ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)) :
@@ -201,7 +197,7 @@ theorem exists_mul_of_mem_CJ_mul_inv (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)
     (x := sigma1Nine (z := z) D * σ₂⁻¹) (CJ_sigma1Nine_le_CJ_mul_inv D hEq)
   have hn : CJ z ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) ⊓ sigma1Commutator (z := z) D ≤
       Subgroup.normalizer (CJ z (sigma1Nine (z := z) D : G) : Set G) :=
-    le_normalizer_of_commute fun q hq a ha =>
+    q_normalizes_of_comm fun q hq a ha =>
       (commute_of_mem_CJ_of_mem_commutator h (sigma1Nine (z := z) D) ha hq.2).symm
   rw [hsup, ← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hn] at hb
   obtain ⟨a, ha, q, hq, rfl⟩ := hb
@@ -232,35 +228,6 @@ theorem mem_inf_sigma1Commutator_conj_iff (h : Tim79a.ParrottHyp z) {σ₂ : ↥
       group
     rwa [e] at h3
 
-
-theorem conjV_fixes_Fsub_of_mem_P_H (h : Tim79a.ParrottHyp z)
-    (hJ0 : (J0sub (z := z) (D := D)).Normal) {y : ↥(H z)} (hy : y ∈ P_H D)
-    {v : QuotientV.V z} (hv : v ∈ Fsub (z := z) (sigma1Nine (z := z) D)) :
-    conjV h y v = v := by
-  have hq : qH (z := z) (D := D) y ∈
-      QP45.originalSubgroup.subgroupOf QA45.originalSubgroup :=
-    (mem_P_H_iff (z := z) (D := D) y).mp hy
-  let a : QP45.originalSubgroup :=
-    ⟨qH (z := z) (D := D) y, Subgroup.mem_subgroupOf.mp hq⟩
-  have hact : actFsub (z := z) (D := D) h hJ0
-      (QuotientGroup.mk' ((J z).subgroupOf (H z)) y) = 1 := by
-    have h1 : actQFsub (z := z) (D := D) h hJ0 a = 1 := by
-      rw [actQFsub_eq_one (z := z) (D := D) h hJ0]
-      rfl
-    have h2 : (D.toQA45 (z := z) (hN := hN)).symm
-        (Subgroup.inclusion QP45_le_QA45 a) =
-        QuotientGroup.mk' ((J z).subgroupOf (H z)) y := by
-      have h3 : Subgroup.inclusion QP45_le_QA45 a = qH (z := z) (D := D) y := rfl
-      rw [h3, toQA45_symm_qH]
-    simpa [actQFsub, h2] using h1
-  have happ : actionA h (QuotientGroup.mk' ((J z).subgroupOf (H z)) y) v = v := by
-    have hfix : actFsub (z := z) (D := D) h hJ0
-        (QuotientGroup.mk' ((J z).subgroupOf (H z)) y) ⟨v, hv⟩ = ⟨v, hv⟩ := by
-      rw [hact]
-      rfl
-    exact congrArg Subtype.val hfix
-  rw [← actionA_mk (z := z) h y]
-  exact happ
 
 theorem card_CJ_mul_inv_inf_sigma1Commutator (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     (hσ₂ : orderOf σ₂ = 3)
@@ -362,7 +329,7 @@ theorem conj_mul_inv_mem_centerIn_of_mem_P_H (h : Tim79a.ParrottHyp z) {σ₂ : 
   have hv : QuotientV.pi z ⟨a, haJ⟩ ∈ Fsub (z := z) (sigma1Nine (z := z) D) :=
     ⟨⟨a, haJ⟩, mem_centralizerJ_iff.mpr (Subgroup.mem_centralizer_singleton_iff.mp
       (mem_CJ.mp ha).1), rfl⟩
-  have hfix := conjV_fixes_Fsub_of_mem_P_H D h hJ0 hy hv
+  have hfix := P_H_conjV_fixes_Fsub D h hJ0 hy hv
   rw [conjV_pi_conj h y haJ] at hfix
   have hyaJ : (y : G) * a * (y : G)⁻¹ ∈ J z := H_conj_mem_J (z := z) y haJ
   have hone : QuotientV.pi z ⟨(y : G) * a * (y : G)⁻¹ * a⁻¹,
@@ -423,7 +390,7 @@ theorem conj_mul_inv_mem_zpowers_of_mem_inf_sigma1Commutator (h : Tim79a.Parrott
     have hq1 : qH D (g ^ 2) = 1 := by
       rw [map_pow, hg]
       apply Subtype.ext
-      simp [pow_two, t_sq]
+      simp [pow_two, CertificateChecks.Parrott946.Alg.t_sq]
     exact Subgroup.mem_subgroupOf.mp ((J_mem_iff D _).mpr hq1)
   have hk : ∀ v ∈ W, (conjV h g ^ 2 ^ 1) v = v := by
     intro v _
@@ -437,7 +404,7 @@ theorem conj_mul_inv_mem_zpowers_of_mem_inf_sigma1Commutator (h : Tim79a.Parrott
       rw [J_mem_iff D, map_mul, map_inv, map_mul, map_mul, hg, qH_sigma1Nine]
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one]
-      rw [t_commute_sigma1.symm]
+      rw [CertificateChecks.Parrott946.Alg.t_commute_sigma1.symm]
       group
     have e : conjV h (σ₁ * g) = conjV h (g * σ₁) := by
       have e1 : σ₁ * g = (g * σ₁) * ((g * σ₁)⁻¹ * (σ₁ * g)) := by group

@@ -71,24 +71,12 @@ theorem uc22pw_good_graph (hR2 : uc22pwCartanGraph) (D : Data G) {L : Subgroup G
   exact ⟨E, uc22pw_good_of_induced D hL hm' hnem hEU hab hodd hrank hpi hinv hα
     ⟨w, hw2, hwinv, hwtop⟩⟩
 
-theorem uc22pw_exists_noncomm_of_quasisimple {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y) :
-    ∃ a b : Y, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : Subgroup.center Y = ⊤ :=
-    (Subgroup.eq_top_iff' _).2 fun z => Subgroup.mem_center_iff.2 fun g => h g z
-  have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
-  have : Subsingleton (Y ⧸ Subgroup.center Y) := by
-    rw [hc]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact not_subsingleton _ ‹Subsingleton (Y ⧸ Subgroup.center Y)›
-
 theorem uc22pw_bar2_nonabelian (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M) :
     ∃ a b : Bar2 L, a * b ≠ b * a := by
   obtain ⟨K, hK, -⟩ := hL.2.2.2
   have hKL : K ≤ L := uc22p22a_le_of_isSubnormal hK.1
   obtain ⟨e, -⟩ := uc22p20d_bar2Equiv hKL hK.1
-  obtain ⟨a, b, hab⟩ := uc22pw_exists_noncomm_of_quasisimple hK.2.2
+  obtain ⟨a, b, hab⟩ := uc22p20g_nonab_of_quasisimple hK.2.2
   refine ⟨(e a : Bar2 L), (e b : Bar2 L), fun h => hab ?_⟩
   apply e.injective
   apply Subtype.ext

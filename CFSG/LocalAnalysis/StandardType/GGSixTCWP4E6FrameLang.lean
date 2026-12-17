@@ -9,8 +9,7 @@ public section
 
 namespace CFSG.StandardType.TableCRes
 
-open CFSG.StandardType.KGCentE6 (iform_comm_E6 iform_add_left_E6 iform_smul_left_E6
-  iform_sub_left_E6 iform_right_neg_E6)
+open CFSG.StandardType.KGCentE6 (iform_add_left_E6 iform_sub_left_E6)
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 
@@ -89,9 +88,6 @@ theorem e6fl_chainVec_eq' {c : List ℤ} (hc : c.length = 5) {δ₀ δ₁ δ₂ 
   obtain ⟨c0, c1, c2, c3, c4, rfl⟩ := e6fl_list5 c hc
   exact e6fl_chainVec_eq c0 c1 c2 c3 c4 h₀ h₁ h₂ h₃ h₄
 
-theorem e6fl_std30_len : ∀ c ∈ std30, c.length = 5 := by
-  decide +kernel
-
 theorem e6fl_a2_root : ∀ p ∈ e6CanonBases, ∀ m ∈ tcA2L p.1 p.2, m ∈ e6RootList := by
   decide +kernel
 
@@ -105,7 +101,7 @@ theorem e6fl_e6ip_iform {l m : List ℤ} (hl : l.length = 6) (hm : m.length = 6)
 theorem e6fl_e6ip_comm {l m : List ℤ} (hl : l.length = 6) (hm : m.length = 6) :
     e6ip l m = e6ip m l := by
   rw [e6fl_e6ip_iform hl hm, e6fl_e6ip_iform hm hl]
-  exact iform_comm_E6 _ _
+  exact TablePThreeKG.lib_iform_comm _ _
 
 theorem e6fl_lineL_mem (c₁ d₁ c₂ d₂ c₃ d₃ : List ℤ) (u₀ : ℤ × ℤ) (g : List ℤ) :
     g ∈ tcLineL c₁ d₁ c₂ d₂ c₃ d₃ u₀ ↔ g ∈ e6RootList ∧ g ∉ tcA2L c₁ d₁ ++ tcA2L c₂ d₂ ∧
@@ -329,12 +325,12 @@ theorem e6_frame_lang
           obtain ⟨c, hc, hcg⟩ := List.mem_map.1 hm2
           have hcg' : tcComb5 c δ₀ δ₁ δ₂ δ₃ δ₄ = List.ofFn γ := hcg
           refine ⟨c, hc, ?_⟩
-          rw [e6fl_chainVec_eq' (e6fl_std30_len c hc) l0 l1 l2 l3 l4, hcg', tcOfL_ofFn]
+          rw [e6fl_chainVec_eq' (std30_length c hc) l0 l1 l2 l3 l4, hcg', tcOfL_ofFn]
         · rintro ⟨c, hc, hγc⟩
           have hlen : (tcComb5 c δ₀ δ₁ δ₂ δ₃ δ₄).length = 6 :=
-            e6fl_comb5_len (e6fl_std30_len c hc) l0 l1 l2 l3 l4
+            e6fl_comb5_len (std30_length c hc) l0 l1 l2 l3 l4
           have hfc : List.ofFn γ = tcComb5 c δ₀ δ₁ δ₂ δ₃ δ₄ := by
-            rw [hγc, e6fl_chainVec_eq' (e6fl_std30_len c hc) l0 l1 l2 l3 l4, ofFn_ofL hlen]
+            rw [hγc, e6fl_chainVec_eq' (std30_length c hc) l0 l1 l2 l3 l4, ofFn_ofL hlen]
           have hm2 : List.ofFn γ ∈ std30.map (fun c => tcComb5 c δ₀ δ₁ δ₂ δ₃ δ₄) :=
             List.mem_map.2 ⟨c, hc, hfc.symm⟩
           exact List.mem_append.1 (hL2 _ hm2)

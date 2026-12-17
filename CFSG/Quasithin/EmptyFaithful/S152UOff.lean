@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152QB
 public import CFSG.Quasithin.EmptyFaithful.S151b111
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -21,20 +23,20 @@ theorem lift_offender {H U A B₁ : Subgroup G} (hA : IsMaxElemAbelian H A) (hU 
       (B₁ ⊔ (U ⊓ Subgroup.centralizer (B₁ : Set G))) ⊔ pCoreOf 2 H = B₁ ⊔ pCoreOf 2 H := by
   set C := U ⊓ Subgroup.centralizer (B₁ : Set G) with hC
   have hUH : U ≤ H := hUQ.trans (pCoreOf_le 2 H)
-  have hB₁e : IsElemAbelian 2 B₁ := B2F.isElemAbelian_mono hB₁A hA.2.1
-  have hCe : IsElemAbelian 2 C := B2F.isElemAbelian_mono inf_le_left hU
+  have hB₁e : IsElemAbelian 2 B₁ := Fan86.Sigma3.elem_mono hB₁A hA.2.1
+  have hCe : IsElemAbelian 2 C := Fan86.Sigma3.elem_mono inf_le_left hU
   have hcomm : ∀ b ∈ B₁, ∀ c ∈ C, b * c = c * b := fun b hb c hc =>
     Subgroup.mem_centralizer_iff.1 hc.2 b hb
   have hDe : IsElemAbelian 2 (B₁ ⊔ C) := B2F.isElemAbelian_sup_of_commute hB₁e hCe hcomm
   have hDH : B₁ ⊔ C ≤ H := sup_le (hB₁A.trans hA.1) (inf_le_left.trans hUH)
   have hDcard : Nat.card ↥(B₁ ⊔ C) * Nat.card ↥(B₁ ⊓ C) = Nat.card B₁ * Nat.card C :=
-    B2F.card_sup_mul_card_inf_of_commute hcomm
+    card_sup_mul_card_inf_of_comm hcomm
   have hinf : B₁ ⊓ C = B₁ ⊓ U := by
     apply le_antisymm
     · exact inf_le_inf_left _ inf_le_left
     · intro x hx
       refine ⟨hx.1, hx.2, Subgroup.mem_centralizer_iff.2 fun b hb => ?_⟩
-      exact B2F.isElemAbelian_comm hA.2.1 (hB₁A hb) (hB₁A hx.1)
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 (hB₁A hb) (hB₁A hx.1)
   rw [hinf] at hDcard
   have hpos : 0 < Nat.card ↥(B₁ ⊓ U) := Nat.card_pos
   have hDA : Nat.card ↥(B₁ ⊔ C) = Nat.card A := by
@@ -56,7 +58,7 @@ theorem card_inf_centralizer_eq {H U A : Subgroup G} (hA : IsMaxElemAbelian H A)
       exact ⟨inf_centralizer_le_of_isMaxElemAbelian hU hUH hA hx, hx.1⟩
     · intro hx
       exact ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun a ha =>
-        B2F.isElemAbelian_comm hA.2.1 ha hx.1⟩
+        LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hx.1⟩
   rw [h]
 
 end S152U

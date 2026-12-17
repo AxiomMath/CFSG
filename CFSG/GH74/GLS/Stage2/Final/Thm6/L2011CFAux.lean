@@ -4,6 +4,12 @@ public import CFSG.Foundations.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ControlCore
 public import CFSG.GH74.GLS.IVK.Proofs2.ConjComponent
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011CentCoreZ
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -39,14 +45,14 @@ theorem eq_of_le_sup_of_perfect {I B E : Subgroup Y} (hB : CFSG.IsComponent B)
       _ ≤ I := by
         rw [Subgroup.commutator_le]
         intro g₁ hg₁ g₂ hg₂
-        obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := ConjComponent.exists_mul_of_mem_sup hcomm (hEle hg₁)
-        obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := ConjComponent.exists_mul_of_mem_sup hcomm (hEle hg₂)
+        obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hEle hg₁)
+        obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hEle hg₂)
         have hb₂E : b₂ ∈ E := by
           have : b₂ = a₂⁻¹ * (a₂ * b₂) := by group
           rw [this]; exact E.mul_mem (E.inv_mem (hIE ha₂)) hg₂
         have e : ⁅a₁ * b₁, a₂ * b₂⁆ = ⁅a₁, a₂⁆ := by
           rw [hcomm a₁ ha₁ b₁ hb₁, hcomm a₂ ha₂ b₂ hb₂]
-          exact ConjComponent.commutatorElement_mul_mul (hcomm a₁ ha₁ b₁ hb₁).symm
+          exact commutatorElement_central_mul (hcomm a₁ ha₁ b₁ hb₁).symm
             (hcomm a₂ ha₂ b₁ hb₁).symm (hBc b₁ hb₁ b₂ hb₂E) (hcomm a₁ ha₁ b₂ hb₂).symm
             (hcomm a₂ ha₂ b₂ hb₂).symm
         rw [e]
@@ -79,7 +85,7 @@ theorem eq_or_eq_of_perfect_subnormal {I₁ I₂ E : Subgroup Y} {q : ℕ} (hq :
               _ = b⁻¹ * (b * (b * h * b⁻¹)) := by rw [hc]
               _ = b * h * b⁻¹ := by group
           rwa [← e] at hh
-    have hprod := CentCore.card_sup_mul_card_inf_of_le_normalizer hB
+    have hprod := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
     rw [← hE, hcardE, hinf, hcard₁, hcard₂] at hprod
     have hpos : 0 < q * (q ^ 2 - 1) := by
       by_contra h0
@@ -114,7 +120,7 @@ theorem eq_or_eq_of_perfect_subnormal {I₁ I₂ E : Subgroup Y} {q : ℕ} (hq :
       have : ⁅a, e⁆ ∈ (⊥ : Subgroup Y) := hI ▸ commutator_mem_commutator ha he
       rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
       exact this
-    obtain ⟨a, ha, b, hb, rfl⟩ := ConjComponent.exists_mul_of_mem_sup hcomm (hEle hg₁)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hEle hg₁)
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
     have e1 := hcc I₁ h1 a ha g₂ hg₂
     have e2 := hcc I₂ h2 b hb g₂ hg₂

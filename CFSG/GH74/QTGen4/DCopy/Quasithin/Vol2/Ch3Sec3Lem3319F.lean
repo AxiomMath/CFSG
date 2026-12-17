@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3319A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3319D
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3319F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -61,10 +62,10 @@ theorem false_of_extSq_F4
       Set G) := by
     intro t ht
     have hTTL : t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTL ht)
-    exact ChiefCount.mem_normalizer_inf (hTL ht)
-      (normalizer_le_normalizer_centralizer _ (ChiefCount.mem_normalizer_inf (hTV ht)
-        (normalizer_le_normalizer_centralizer _ hTTL)))
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hTL ht)
+    exact mem_normalizer_inf_of_mem (hTL ht)
+      (normalizer_le_centralizer_normalizer _ (mem_normalizer_inf_of_mem (hTV ht)
+        (normalizer_le_centralizer_normalizer _ hTTL)))
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := by
     rw [hYdef, L3316.liftCore, ← hPre]
     exact hTH.trans (normalizer_le_normalizer_perfectCore _)
@@ -86,7 +87,7 @@ theorem false_of_extSq_F4
     rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
   have hoffW : 2 ^ 10 ≤ Nat.card ↥B * Nat.card ↥(fixV B ⊓ W) := by
     have h1 := Subgroup.relIndex_mul_card (fixV B) W
-    have h2 := (relIndex_fixV_le_index B W).trans (index_fixV_le_card hB)
+    have h2 := (B513N.relIndex_fixV_le_index B W).trans (B42A57.index_fixV_le hB)
     rw [← hcardW, ← h1]
     exact Nat.mul_le_mul_right _ h2
   have hker : ∀ l : ↥L, α l = 1 ↔ conjOf V L hLV l = 1 := fun l => by
@@ -194,7 +195,7 @@ theorem false_of_extSq_F4
     have hyN : conjOf V L hLV ⟨y, hYL hy⟩ ∈ autOn (Y ⊔ T) V :=
       ⟨Subgroup.inclusion hLV ⟨y, hYL hy⟩, Subgroup.mem_subgroupOf.mpr (le_sup_left (a := Y) hy),
         rfl⟩
-    have hKN := autOn_le_normalizer (V := V)
+    have hKN := autOn_le_normalizer_82 (V := V)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T)) hyN
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.mp hKN _).mp hl

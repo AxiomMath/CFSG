@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Cocode24Mask
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -94,7 +96,7 @@ theorem Enum.IdxList.length_eq {E : Enum S} {V : List ℕ} {U : Subgroup (Perm (
     · intro u
       obtain ⟨i, hi, hiu⟩ := E.surj u.1 (hUS u.2)
       refine ⟨⟨i, (h.2 i).2 ⟨hi, hiu ▸ u.2⟩⟩, Subtype.ext hiu⟩
-  rw [← natCard_subtype_mem V h.1, Nat.card_congr (Equiv.ofBijective _ hbij)]
+  rw [← Quasithin.AppendixH.H12.Model.card_subtype_mem V h.1, Nat.card_congr (Equiv.ofBijective _ hbij)]
 
 theorem card_fixSyn_le {U : Subgroup (Perm (Fin 24))} {F : List ℕ}
     (hF : ∀ s ∈ fixSyn U, ∃ m ∈ F, synOfMask m = s) : Nat.card (fixSyn U) ≤ F.length := by
@@ -208,7 +210,7 @@ theorem children_sound (E : Enum S) {B U : Subgroup (Perm (Fin 24))} {t : ℕ} {
     Nat.card B * Nat.card (fixSyn B) ≤ 2 ^ 11 := by
   classical
   have hex : ∃ i, i < E.N ∧ E.e i ∈ B ∧ E.e i ∉ U := by
-    obtain ⟨x, hxB, hxU⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+    obtain ⟨x, hxB, hxU⟩ := not_le_iff_exists_mem_notMem.1 hne
     obtain ⟨i, hi, rfl⟩ := E.surj x (hBS hxB)
     exact ⟨i, hi, hxB, hxU⟩
   have hspec := Nat.find_spec hex

@@ -46,7 +46,7 @@ theorem clique_relation' (rep : ↥(muGroup Ω W) → Rep Ω W)
     have := pow_orderOf_eq_one u
     rwa [hu4] at this
   have huW : u ∈ W := huKW.2
-  have hzu : u * u = zP := sq_eq_involution_of_orderOf_four hzP huKW.1 hu4
+  have hzu : u * u = zP := Uniform.U4.mul_self_eq_of_orderOf_four hzP huKW.1 hu4
   have hu2 : u * u ≠ 1 := hzu ▸ hzP.ne_one
   have huW₀ : u ∈ c.UU rep (insert a (↑B : Set ↥(muGroup Ω W))) :=
     c.U4_le_UU_of_generates rep hrep hBΔ haΔ hdB hgen hconj hPΔ ⟨huKW.1, huW, hu_pow⟩

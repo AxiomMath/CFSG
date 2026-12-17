@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB25
 public import CFSG.Quasithin.Vol2.Ch11SecA14Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,16 +31,10 @@ theorem exists_mul_of_frattini {C M Q : Subgroup G} (hCM : C ≤ M)
   obtain ⟨h, hh, hle⟩ := exists_conj_le_of_isSylowTwoOf hQ hmQ hQ2
   have hcomp : cjSub h (cjSub m Q) = Q.map (MulAut.conj (h * m)).toMonoidHom := by
     ext y
-    rw [mem_cjSub, mem_cjSub, mem_map_conj]
+    rw [mem_cjSub, mem_cjSub, mem_conj_map]
     simp only [mul_inv_rev, mul_assoc, iff_self]
   refine ⟨h⁻¹, C.inv_mem hh, h * m, ⟨M.mul_mem (hCM hh) hm, ?_⟩, by group⟩
   exact mem_normalizer_of_map_le (hcomp ▸ hle)
-
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_le ?_
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
 
 theorem exists_conj_commutator_of_amalgam {G₀ G₁ G₂ T V : Subgroup G}
     (hamal : AmalgamHypV G₀ G₁ G₂ T V) (hV1 : V ≠ ⊥) (hW : E3.wClos V 0 T ≤ pCoreOf 2 G₂) :
@@ -75,7 +73,7 @@ theorem exists_conj_commutator_of_amalgam {G₀ G₁ G₂ T V : Subgroup G}
     simp [mem_conjSubgroup_iff]
   · rw [← conjSubgroup_conjSubgroup, ← e1]
     have hN : V ≤ Subgroup.normalizer (conjSub (x : G) V : Set G) :=
-      le_normalizer_of_commutator_le (hcl.trans inf_le_right)
+      late_le_normalizer_of_comm_le (hcl.trans inf_le_right)
     intro v hv
     have hv' : h⁻¹ * v * h⁻¹⁻¹ ∈ V :=
       ((Subgroup.mem_normalizer_iff.1 (hLTV (inv_mem hh))) v).1 hv

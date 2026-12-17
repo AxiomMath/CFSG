@@ -7,6 +7,7 @@ import CFSG.RankThree.GF2n.Tim78Normal
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res11ProofDelta
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,15 +27,6 @@ theorem commutator_zpowers_eq_bot_iff {H : Subgroup G} {x : G} :
     ⁅H, Subgroup.zpowers x⁆ = ⊥ ↔ H ≤ Subgroup.centralizer ({x} : Set G) := by
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.zpowers_eq_closure,
     Subgroup.centralizer_closure]
-
-theorem isTwoLocal_normalizer {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
-    (h : Sec17Std G A c L Y₀) :
-    CFSG.Assembly.IsTwoLocal (Subgroup.normalizer (Y₀ : Set G)) := by
-  have hmem : Subgroup.normalizer (Y₀ : Set G) ∈
-      CFSG.maximalTwoLocalsContaining ((Y₀ ⊔ A : Subgroup G) : Set G) :=
-    h.scriptM_eq ▸ Set.mem_singleton _
-  obtain ⟨P, hP1, hP2, hP⟩ := hmem.1.1
-  exact ⟨P, hP1, hP2, hP⟩
 
 theorem not_pCoreOf_le_centralizer {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
     (h : Sec17Std G A c L Y₀) :
@@ -95,7 +87,7 @@ theorem exists_choice_of (hFaith : Step1712Faith) {A : Subgroup G} {c : G} {L Y�
   have hcA : c ∈ A := h.toSec13Data.mem_A
   have hcord : orderOf c = 3 := h.toSec13Data.orderOf_eq
   have hc1 : c ≠ 1 := h.toSec13Data.ne_one
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hAM : A ≤ Subgroup.normalizer (Y₀ : Set G) := Subgroup.le_normalizer.trans h.normalizer_le
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := hAM.trans hMV
   have hVC : V ≤ Subgroup.centralizer ({c} : Set G) := commutator_zpowers_eq_bot_iff.mp hVc
@@ -166,7 +158,7 @@ theorem exists_choice_of (hFaith : Step1712Faith) {A : Subgroup G} {c : G} {L Y�
   have hWV : W ≤ V := inf_le_left
   have hW2 : IsPGroup 2 W := hV2.to_le hWV
   have hAW : A ≤ Subgroup.normalizer (W : Set G) :=
-    Late.le_normalizer_inf hAV (hAcen (hY'B.trans hBA))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAcen (hY'B.trans hBA))
   have hWa : W ≤ Subgroup.centralizer ({a} : Set G) :=
     inf_le_right.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haY'))
   obtain ⟨Z, hZp, hyZ⟩ := exists_commutatorPiece_not_mem hA.1 hW2 hAW (hBA hyB) hyW
@@ -196,9 +188,9 @@ theorem exists_choice_of (hFaith : Step1712Faith) {A : Subgroup G} {c : G} {L Y�
   have hAa : A ≤ Subgroup.normalizer (Subgroup.centralizer ({a} : Set G) : Set G) :=
     fun x hx => Subgroup.le_normalizer
       (Subgroup.mem_centralizer_singleton_iff.mpr (hAab x hx a haA))
-  have hcT₀ : c ∈ Subgroup.normalizer (T₀ : Set G) := Late.le_normalizer_inf hAP hAa hcA
+  have hcT₀ : c ∈ Subgroup.normalizer (T₀ : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAP hAa hcA
   have hZT₀ : Z ≤ Subgroup.normalizer (T₀ : Set G) :=
-    Late.le_normalizer_inf (hZV.trans hVP) (hZa.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hZV.trans hVP) (hZa.trans Subgroup.le_normalizer)
   have hcodd : Odd (orderOf c) := by
     rw [hcord]
     decide

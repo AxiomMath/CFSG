@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res2ProofHJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,102 +31,11 @@ variable {G : Type} [Group G] [Finite G] {A L Y : Subgroup G} {c : G}
 namespace Proof15Res4
 
 omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq_self {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      simpa [MulAut.conj_apply] using hyx
-    exact this ▸ hy
-
-omit [Finite G] in
-theorem map_conj_eq_self_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem map_conj_zpowers (w c : G) :
-    (Subgroup.zpowers c).map (MulAut.conj w).toMonoidHom = Subgroup.zpowers (w * c * w⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
-
-omit [Finite G] in
 theorem mem_of_isZCentral {L : Subgroup G} {d : G} (h : IsZCentral L d) : d ∈ L := by
   obtain ⟨S, hS, hZ⟩ := h
   have hd : d ∈ (Subgroup.center S).map S.subtype := hZ ▸ Subgroup.mem_zpowers d
   obtain ⟨s, -, rfl⟩ := hd
   exact hS.le s.2
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {d w : G}
-    (hw : w ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G)) :
-    w ∈ Subgroup.normalizer (Subgroup.centralizer ({d} : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G), ∀ x : G,
-      x ∈ Subgroup.centralizer ({d} : Set G) →
-        g * x * g⁻¹ ∈ Subgroup.centralizer ({d} : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    have hd' : g⁻¹ * d * g ∈ Subgroup.zpowers d := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) d).mp (Subgroup.mem_zpowers d)
-      simpa using this
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hd'
-    have hxk : x * d ^ k = d ^ k * x := (Commute.zpow_right hx k).eq
-    calc g * x * g⁻¹ * d = g * (x * (g⁻¹ * d * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * d * g) * x) * g⁻¹ := by rw [← hk, hxk]
-      _ = d * (g * x * g⁻¹) := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key w hw x, fun hx => ?_⟩
-  have := key w⁻¹ (inv_mem hw) _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem map_conj_one (H : Subgroup G) : H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext x
-  simp
-
-omit [Finite G] in
-theorem map_conj_mul (g h : G) (H : Subgroup G) :
-    H.map (MulAut.conj (g * h)).toMonoidHom =
-      (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_mem_scriptQPi' {w : G} (hw : w ∈ Subgroup.normalizer (A : Set G))
-    {Y Q : Subgroup G} {π : Set Nat.Primes} (hQ : Q ∈ scriptQPi A (lB A) Y π) :
-    Q.map (MulAut.conj w).toMonoidHom ∈
-      scriptQPi A (lB A) (Y.map (MulAut.conj w).toMonoidHom) π :=
-  ⟨⟨rank3II_14_4_5_lB hw hQ.1.1, Subgroup.map_mono hQ.1.2⟩,
-    fun q hq => hQ.2 q (by rwa [Subgroup.card_map_of_injective (MulAut.conj w).injective] at hq)⟩
-
-theorem map_conj_mem_scriptQPiStar' {w : G} (hw : w ∈ Subgroup.normalizer (A : Set G))
-    {Y Q : Subgroup G} {π : Set Nat.Primes} (hQ : Q ∈ scriptQPiStar A (lB A) Y π) :
-    Q.map (MulAut.conj w).toMonoidHom ∈
-      scriptQPiStar A (lB A) (Y.map (MulAut.conj w).toMonoidHom) π := by
-  refine ⟨map_conj_mem_scriptQPi' hw hQ.prop, fun V hV hle => ?_⟩
-  have hV' := map_conj_mem_scriptQPi' (inv_mem hw) hV
-  rw [← map_conj_mul, inv_mul_cancel, map_conj_one] at hV'
-  have hle' : Q ≤ V.map (MulAut.conj w⁻¹).toMonoidHom := by
-    have h := Subgroup.map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) hle
-    rwa [← map_conj_mul, inv_mul_cancel, map_conj_one] at h
-  have h := Subgroup.map_mono (f := (MulAut.conj w).toMonoidHom) (hQ.2 hV' hle')
-  rwa [← map_conj_mul, mul_inv_cancel, map_conj_one] at h
 
 theorem conj_eq_of_mem_coprime {A Y' : Subgroup G} (hA : IsPGroup 3 A)
     (hY' : Nat.Coprime 3 (Nat.card Y')) (hAY' : A ≤ Subgroup.normalizer (Y' : Set G))
@@ -229,12 +140,12 @@ theorem Conf1515HJ.inf_centralizer_le (h : Conf1515HJ A c L Y) (hT : Step1515HJT
       Subgroup.centralizer ({d} : Set G) := by
   obtain ⟨hB, hnd, hnc⟩ := h.facts_mul_pow hd1 hdZ hk
   obtain ⟨w, hwA, hwd, hwc⟩ := hT G A c L h.sec15R h.j2 h.omega_ne d hdA hd1 hdZ _ hB hnd
-  rw [map_conj_zpowers] at hwc
+  rw [spw_zpowers_conj] at hwc
   have hwcB : w * c * w⁻¹ ∈ Subgroup.closure {c, d} :=
     (Subgroup.zpowers_le.mpr hB) (hwc ▸ Subgroup.mem_zpowers _)
   have hwcn : w * c * w⁻¹ ∉ Subgroup.zpowers c := hnc _ hwc
   have hCeq : Subgroup.centralizer ({w * c * w⁻¹} : Set G) =
-      Subgroup.centralizer ({c * d ^ k} : Set G) := centralizer_singleton_eq_of_zpowers_eq hwc
+      Subgroup.centralizer ({c * d ^ k} : Set G) := centralizer_eq_of_zpowers_eq hwc
   have hU : ⁅CFSG.Open.pCoreOf 2 Y ⊓ Subgroup.centralizer ({w * c * w⁻¹} : Set G),
       Subgroup.zpowers d⁆ = ⊥ := by
     by_contra hne
@@ -271,26 +182,26 @@ theorem Conf1515HJ.odd_card (h : Conf1515HJ A c L Y) (hT : Step1515HJTrans)
   obtain ⟨Q, hQ, hQY⟩ := hQN G A c L Y h d hdA hd1 hdZ hodd
   obtain ⟨hB, hnd, hnc⟩ := h.facts_mul_pow hd1 hdZ (k := 1) (Or.inl rfl)
   obtain ⟨w, hwA, hwd, hwc⟩ := hT G A c L h.sec15R h.j2 h.omega_ne d hdA hd1 hdZ _ hB hnd
-  rw [map_conj_zpowers] at hwc
+  rw [spw_zpowers_conj] at hwc
   have hwcn : w * c * w⁻¹ ∉ Subgroup.zpowers c := hnc _ hwc
   set Y' := pPrimeCoreOf 3 (Subgroup.centralizer ({d} : Set G)) with hY'
   have hwY' : w ∈ Subgroup.normalizer (Y' : Set G) :=
-    normalizer_le_normalizer_pPrimeCoreOf 3 _ (mem_normalizer_centralizer hwd)
+    normalizer_le_normalizer_pPrimeCoreOf 3 _ (mem_normalizer_centralizer_of_mem_normalizer_zpowers hwd)
   have hQw : Q.map (MulAut.conj w).toMonoidHom ∈ scriptQPiStar A (lB A) Y' (piOf 2) := by
-    have := map_conj_mem_scriptQPiStar' hwA hQ
-    rwa [map_conj_eq_self_of_mem_normalizer hwY'] at this
+    have := Sec17.HeadProof.map_conj_mem_scriptQPiStar hwA hQ
+    rwa [map_conj_eq_self hwY'] at this
   have hAC : A ≤ Subgroup.centralizer ({d} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute hx hdA)
   have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) :=
     (hAC.trans Subgroup.le_normalizer).trans (normalizer_le_normalizer_pPrimeCoreOf 3 _)
   have hY'Y : Y' ∈ scriptY A := by
     refine ⟨fun htop => ?_, hAY'⟩
-    apply centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1
+    apply AGLEmbedding.centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1
     exact eq_top_iff.mpr (htop ▸ pPrimeCoreOf_le 3 _)
   obtain ⟨y, hy, hyQ⟩ := (hloc G A c L h.sec15R).1 Y' hY'Y Q hQ _ hQw
   have hw'Q : (y⁻¹ * w) ∈ Subgroup.normalizer (Q : Set G) := by
     refine mem_normalizer_of_map_conj_eq_self ?_
-    rw [map_conj_mul, hyQ, ← map_conj_mul, inv_mul_cancel, map_conj_one]
+    rw [swap_map_conj_mul, hyQ, ← swap_map_conj_mul, inv_mul_cancel, conj_map_one]
   have hw'A : (y⁻¹ * w) ∈ Subgroup.normalizer (A : Set G) := mul_mem (inv_mem hy.1) hwA
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
   have hyA : ∀ a ∈ A, y⁻¹ * a * y = a := fun a ha =>

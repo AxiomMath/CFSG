@@ -7,6 +7,7 @@ public import CFSG.LieType.SeitzGeneration.ExtSeitzReeF4Phi4
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Data.Finsupp.Basic
 
 public noncomputable section
 
@@ -32,12 +33,6 @@ theorem scEndFun_single (ι : k →+* k₁) (d : ℕ) (f : Module.End k (Fin d �
     scEndFun ι d f (Finsupp.single a 1) =
       Finsupp.mapRange ι ι.map_zero (f (Finsupp.single a 1)) := by
   simp [scEndFun]
-
-theorem mapRange_ι_add (ι : k →+* k₁) {d : ℕ} (v w : Fin d →₀ k) :
-    Finsupp.mapRange ι ι.map_zero (v + w) =
-      Finsupp.mapRange ι ι.map_zero v + Finsupp.mapRange ι ι.map_zero w := by
-  ext a
-  simp
 
 theorem mapRange_ι_smul (ι : k →+* k₁) {d : ℕ} (c : k) (v : Fin d →₀ k) :
     Finsupp.mapRange ι ι.map_zero (c • v) = ι c • Finsupp.mapRange ι ι.map_zero v := by
@@ -98,18 +93,11 @@ theorem scEnd_smul (ι : k →+* k₁) (d : ℕ) (c : k) (f : Module.End k (Fin 
   refine CFSG.LieType.Steinberg.Minuscule.ext_single fun a => ?_
   simp only [scEnd_apply, LinearMap.smul_apply, scEndFun_single, mapRange_ι_smul]
 
-theorem digVec_map (ι : k →+* k₁) (d c : ℕ) :
-    Finsupp.mapRange ι ι.map_zero (digVec k d c) = digVec k₁ d c := by
-  unfold digVec
-  split_ifs with h
-  · simp only [mapRange_ι_smul, Finsupp.mapRange_single, map_one, map_pow, map_neg]
-  · exact Finsupp.mapRange_zero
-
 theorem scEndFun_toEnd (ι : k →+* k₁) (d M : ℕ) :
     scEndFun ι d (CFSG.LieType.Steinberg.Minuscule.toEnd k d M) =
       CFSG.LieType.Steinberg.Minuscule.toEnd k₁ d M := by
   refine CFSG.LieType.Steinberg.Minuscule.ext_single fun a => ?_
-  rw [scEndFun_single, toEnd_single, toEnd_single, digVec_map]
+  rw [scEndFun_single, toEnd_single, toEnd_single, ClassicalInvolution.Phan.PhanE.q2nPE_mapRange_digVec]
 
 theorem scEnd_rootOp {τ : Tag} (D : MinData τ) (ι : k →+* k₁) (γ : Fin τ.rank → ℤ) :
     scEnd ι D.d (D.rootOp k γ) = D.rootOp k₁ γ := by
@@ -144,60 +132,6 @@ theorem scPhi_injective (ι : k →+* k₁) : Function.Injective (scPhi ι) := b
   intro g h hgh
   refine Subtype.ext (Units.map_injective (scEnd_injective ι e6Data.d) ?_)
   exact congrArg Subtype.val hgh
-
-theorem minGroup_hom_eq_of_gens {τ : Tag} {D : MinData τ} (hV : D.Valid) {H : Type*} [Group H]
-    (ψ₁ ψ₂ : ↥(hV.minGroup k) →* H)
-    (hgen : ∀ γ : Fin τ.rank → ℤ, IsRoot τ γ → ∀ c : k, ψ₁ (hV.xm k γ c) = ψ₂ (hV.xm k γ c)) :
-    ψ₁ = ψ₂ := by
-  have key : ∀ x : (Module.End k (Fin D.d →₀ k))ˣ,
-      x ∈ Subgroup.closure {g | ∃ γ, IsRoot τ γ ∧ ∃ c, g = hV.xu k γ c} →
-        ∀ h : x ∈ hV.minGroup k, ψ₁ ⟨x, h⟩ = ψ₂ ⟨x, h⟩ := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨γ, hγ, c, rfl⟩ := hx
-      intro h
-      exact hgen γ hγ c
-    | one =>
-      intro h
-      exact (map_one ψ₁).trans (map_one ψ₂).symm
-    | mul x y hx hy ihx ihy =>
-      intro h
-      have e : (⟨x * y, h⟩ : ↥(hV.minGroup k)) = ⟨x, hx⟩ * ⟨y, hy⟩ := rfl
-      rw [e, map_mul, map_mul]
-      exact congrArg₂ (· * ·) (ihx hx) (ihy hy)
-    | inv x hx ih =>
-      intro h
-      have e : (⟨x⁻¹, h⟩ : ↥(hV.minGroup k)) = (⟨x, hx⟩ : ↥(hV.minGroup k))⁻¹ := rfl
-      rw [e, map_inv, map_inv, ih hx]
-  refine MonoidHom.ext fun g => ?_
-  obtain ⟨x, hx⟩ := g
-  exact key x hx hx
-
-theorem baseChangeGL_eltUnit {τ : Tag} (F : RootOperatorFamily τ) (ι : k →+* k₁)
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (c : k) :
-    baseChangeGL (τ := τ) ι (F.eltUnit k ⟨α, hα⟩ c) = F.eltUnit k₁ ⟨α, hα⟩ (ι c) := by
-  have hk : F.eltUnit k ⟨α, hα⟩ c =
-      pinnedX τ k α (((F.pinnedFamilySign α : ℤ) : k) * c) := by
-    rw [F.pinnedX_eq_eltUnit k hα, ← mul_assoc, F.pinnedFamilySign_mul_self k α, one_mul]
-  rw [hk, baseChangeGL_pinnedX, F.pinnedX_eq_eltUnit k₁ hα, map_mul, map_intCast, ← mul_assoc,
-    F.pinnedFamilySign_mul_self k₁ α, one_mul]
-
-theorem yPar_coe_eltUnit {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ) (c : k) :
-    ((yPar (rootOperatorFamily .E6) e6AdjData_valid γ c : ↥(adjointGroup .E6 k)) :
-        ModGL .E6 k) =
-      (rootOperatorFamily .E6).eltUnit k ⟨γ, hγ⟩
-        ((relSignOr (rootOperatorFamily .E6) e6AdjData_valid γ : k) * c) := by
-  rw [yPar, xPar_of_isRoot hγ]
-  rfl
-
-theorem e6Isogeny_xm_coe_eltUnit [Finite k] {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ)
-    (c : k) :
-    ((e6Isogeny k (e6Data_valid.xm k γ c) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) =
-      (rootOperatorFamily .E6).eltUnit k ⟨γ, hγ⟩
-        ((relSignOr (rootOperatorFamily .E6) e6AdjData_valid γ : k) * c) := by
-  rw [e6Isogeny_xm k hγ c]
-  exact yPar_coe_eltUnit hγ c
 
 theorem e6_gen_compat [Finite k] [Finite k₁] (ι : k →+* k₁)
     {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ) (c : k) :

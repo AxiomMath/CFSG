@@ -46,7 +46,7 @@ theorem s16t3_cover_of_simple_odd (hset : Setting16 D V₀ V L) (h127 : R127 D)
   have hX_le : X ≤ D.M := by rw [hXdef]; exact inf_le_left
   have hCX : F11.CTilde D.M V₀ V ≤ X := by
     rw [hXdef, cTilde_eq_preBarSub_bot hV hMn]
-    exact s16w_preBarSub_mono bot_le
+    exact s16g_preBarSub_mono bot_le
   have hbarX : barSub V₀ V hV X = Kb := by
     rw [hXdef, barSub_preBarSub]
     exact inf_eq_left.2 hKM
@@ -60,7 +60,7 @@ theorem s16t3_cover_of_simple_odd (hset : Setting16 D V₀ V L) (h127 : R127 D)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     change x ∈ preBarSub D.M V₀ V hV Kb ↔ m * x * m⁻¹ ∈ preBarSub D.M V₀ V hV Kb
-    exact s16w_preBarSub_conj_mem hMs Kb hKM hKN hm
+    exact s16t_l4_preBarSub_conj_mem hMs Kb hKM hKN hm
   obtain ⟨Y, hY, -⟩ :=
     h119 V₀ V (Hyp125.hyp11 h127 hset.hyp16.hyp125) X hCX hX_le hlayerim
   have hY_le : Y ≤ D.M := hY.1.trans hX_le
@@ -106,7 +106,7 @@ theorem s16t3_cover_of_simple_odd (hset : Setting16 D V₀ V L) (h127 : R127 D)
       (Subgroup.inclusion_injective hle)
   have hperfY : Group.IsPerfect ↥Y := Subgroup.isPerfect_iff.mpr hY.2.1
   have hlayerY : CFSG.Open.rankThreeLayer (⊤ : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y)) = ⊤ :=
-    s16w_layer_top_of_O2E_eq hY.2.2.1
+    s16g_layer_top_of_O2E_eq hY.2.2.1
   let eQ : ↥Y ⧸ N ≃* ↥Kb :=
     (QuotientGroup.quotientKerEquivOfSurjective φ hφ).trans (MulEquiv.subgroupCongr hbarY)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -134,7 +134,7 @@ theorem s16t3_cover_of_simple_odd (hset : Setting16 D V₀ V L) (h127 : R127 D)
     have hP2 : IsPGroup 2 ↥(R.map f) := (CFSG.pCore_isPGroup (p := 2) (G := ↥Y)).map f
     have hP2n : (R.map f).Normal :=
       Subgroup.Normal.map (CFSG.pCore_normal (p := 2) (G := ↥Y)) f hf
-    rcases CFSG.ASVolI.A129Aux.normal_eq_top_or_le_center hKq hP2n with htop | hcen
+    rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hKq hP2n with htop | hcen
     · exfalso
       have h2X : IsPGroup 2 ↥Kb := by
         have htop' : IsPGroup 2 ↥(⊤ : Subgroup ↥Kb) := htop ▸ hP2

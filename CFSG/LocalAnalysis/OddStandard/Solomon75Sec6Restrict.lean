@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Parts
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Equiv
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33Cover
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma51Cover
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,20 +32,6 @@ theorem modOddCard_eq_of_covers {D K : Subgroup X} (hDK : D ≤ K)
     exact hcov.symm
   exact Nat.card_congr (nonempty_quot_mulEquiv_of_covers hDK hcov').some.toEquiv
 
-private theorem restr_odd_card (L : Subgroup X) : Odd (Nat.card (pPrimeCoreOf 2 L)) :=
-  odd_card_oddCoreOf L
-
-omit [Finite X] in
-private theorem restr_conj_mem {S : Subgroup X} {c h : X} (hc : c ∈ normalizer (S : Set X))
-    (hh : h ∈ S) : c * h * c⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.1 hc h).1 hh
-
-omit [Finite X] in
-private theorem restr_conj_inv_mem {S : Subgroup X} {c h : X} (hc : c ∈ normalizer (S : Set X))
-    (hh : h ∈ S) : c⁻¹ * h * c ∈ S := by
-  have := restr_conj_mem (Subgroup.inv_mem _ hc) hh
-  rwa [inv_inv] at this
-
 omit [Finite X] in
 private theorem restr_comm_mem {O : Subgroup X} {a b s : X} (hs : s ∈ normalizer (O : Set X))
     (ha : a ∈ normalizer (O : Set X)) (hm : b⁻¹ * a ∈ O) (has : a * s = s * a) :
@@ -53,25 +44,7 @@ private theorem restr_comm_mem {O : Subgroup X} {a b s : X} (hs : s ∈ normaliz
       _ = a * m⁻¹ * s * m * (a * s)⁻¹ := by rw [← has]
       _ = a * (m⁻¹ * (s * m * s⁻¹)) * a⁻¹ := by group
   rw [e]
-  exact restr_conj_mem ha (O.mul_mem (O.inv_mem hm) (restr_conj_mem hs hm))
-
-omit [Finite X] in
-private theorem restr_isSubnormal_inf {K D D' H : Subgroup X} (hHD : H ≤ D) (hHD' : H ≤ D')
-    (hK : (K.subgroupOf D).IsSubnormal) : ((K ⊓ D').subgroupOf H).IsSubnormal := by
-  have h1 : (K ⊓ D').subgroupOf H = (K.subgroupOf D).comap (Subgroup.inclusion hHD) := by
-    ext x
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap, Subgroup.mem_inf]
-    exact ⟨fun h => h.1, fun h => ⟨h, hHD' x.2⟩⟩
-  rw [h1]
-  exact hK.comap _
-
-private theorem restr_isPCompIn_oTwoPrimeOf {H A : Subgroup X} (hAH : A ≤ H)
-    (hA : (A.subgroupOf H).IsSubnormal) (hq : IsTwoGenQuasi ↥(oTwoPrimeOf A)) :
-    IsPCompIn 2 H (oTwoPrimeOf A) := by
-  have hEH : oTwoPrimeOf A ≤ H := (oTwoPrimeOf_le A).trans hAH
-  refine ⟨hEH, isPComponent_two_iff.2 ⟨?_, (isTwoGenQuasi_subgroupOf_iff hEH).2 hq⟩⟩
-  exact isSubnormal_subgroupOf_of_normal_of_subnormal hAH (oTwoPrimeOf_le A) hA
-    (normal_subgroupOf_oTwoPrimeOf A)
+  exact conj_mem_of_mem_normalizer' ha (O.mul_mem (O.inv_mem hm) (conj_mem_of_mem_normalizer' hs hm))
 
 private theorem restr_pPrimeCoreOf_le {F K : Subgroup X} (hFK : F ≤ K)
     (hcov : F.subgroupOf K ⊔ pPrimeCore 2 ↥K = ⊤) : pPrimeCoreOf 2 F ≤ pPrimeCoreOf 2 K := by
@@ -119,36 +92,13 @@ private theorem restr_mem_centralizerSection_of_le_cen {K G : Subgroup X} {v : X
   rw [hkfo, hid, hfv, mul_one]
   have hov : ⁅(o : X), v⁆ ∈ pPrimeCoreOf 2 K := by
     have h1 : v * (o : X)⁻¹ * v⁻¹ ∈ pPrimeCoreOf 2 K :=
-      restr_conj_mem hvO ((pPrimeCoreOf 2 K).inv_mem hoO)
+      conj_mem_of_mem_normalizer' hvO ((pPrimeCoreOf 2 K).inv_mem hoO)
     have : ⁅(o : X), v⁆ = (o : X) * (v * (o : X)⁻¹ * v⁻¹) := by
       simp only [commutatorElement_def]
       group
     rw [this]
     exact (pPrimeCoreOf 2 K).mul_mem hoO h1
-  exact restr_conj_mem (mem_normalizer_pPrimeCoreOf_of_mem f.2) hov
-
-private theorem restr_commutatorElement_mem {H M J : Subgroup X} (hM : IsPCompIn 2 H M)
-    (hJ : IsPCompIn 2 H J) (hne : M ≠ J) {m j : X} (hm : m ∈ M) (hj : j ∈ J) :
-    ⁅m, j⁆ ∈ pPrimeCoreOf 2 M := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hne' : M.subgroupOf H ≠ J.subgroupOf H := by
-    intro h
-    apply hne
-    rw [Subgroup.subgroupOf_inj, inf_of_le_left hM.1, inf_of_le_left hJ.1] at h
-    exact h
-  obtain ⟨-, -, hcore, -⟩ :=
-    (distinct_p_components_core_commutation 2 Nat.prime_two _ _ hM.2 hJ.2).2 hne'
-  have hc : ⁅(⟨m, hM.1 hm⟩ : ↥H), (⟨j, hJ.1 hj⟩ : ↥H)⁆ ∈
-      (pPrimeCore 2 ↥(M.subgroupOf H)).map (M.subgroupOf H).subtype :=
-    (hcore.trans inf_le_left) (Subgroup.commutator_mem_commutator hm hj)
-  obtain ⟨y, hy, hyeq⟩ := hc
-  let e : ↥(M.subgroupOf H) ≃* ↥M := Subgroup.subgroupOfEquivOfLe hM.1
-  have hey : e y ∈ pPrimeCore 2 ↥M := by
-    rw [← pPrimeCore_map_iso 2 e]
-    exact ⟨y, hy, rfl⟩
-  refine ⟨e y, hey, ?_⟩
-  change ((y : ↥H) : X) = ⁅m, j⁆
-  exact congrArg Subtype.val hyeq
+  exact conj_mem_of_mem_normalizer' (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem f.2) hov
 
 theorem isPCompIn_restrict {H L : Subgroup X} {g : X} (hL : IsPCompIn 2 H L) (hg2 : g ^ 2 = 1)
     (hgL : g ∈ centralizerSection L (pPrimeCoreOf 2 L)) :
@@ -160,8 +110,8 @@ theorem isPCompIn_restrict {H L : Subgroup X} {g : X} (hL : IsPCompIn 2 H L) (hg
   have hEL : oTwoPrimeOf (L ⊓ cen g) ≤ L := (oTwoPrimeOf_le _).trans inf_le_left
   have hEq : IsTwoGenQuasi ↥(oTwoPrimeOf (L ⊓ cen g)) :=
     isTwoGenQuasi_of_covers hEL hcov (primeResidual_oTwoPrimeOf _) hLq
-  exact ⟨restr_isPCompIn_oTwoPrimeOf (inf_le_inf_right _ hL.1)
-    (restr_isSubnormal_inf inf_le_left inf_le_right (isPComponent_two_iff.1 hL.2).1) hEq, hcov⟩
+  exact ⟨ctl_isPCompIn_oTwoPrimeOf (inf_le_inf_right _ hL.1)
+    (cn_isSubnormal_inf inf_le_left inf_le_right (isPComponent_two_iff.1 hL.2).1) hEq, hcov⟩
 
 private theorem restr_exists_isIntrinsicIn {H H' K : Subgroup X} {u g : X}
     (hK : IsIntrinsicIn X H K u)
@@ -212,10 +162,10 @@ private theorem restr_exists_isIntrinsicIn {H H' K : Subgroup X} {u g : X}
     exact hLveq.symm
   have hvK' : (a : X) ∈ centralizerSection K (pPrimeCoreOf 2 K) :=
     restr_mem_centralizerSection_of_le_cen (Subgroup.le_normalizer hvK)
-      (mem_normalizer_pPrimeCoreOf_of_mem hvK) hGK hGv hcovG
+      (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hvK) hGK hGv hcovG
   have hEO : E ⊓ pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 E := inf_pPrimeCoreOf_le_pPrimeCoreOf hEK
   have hvE : (a : X) ∈ centralizerSection E (pPrimeCoreOf 2 E) := by
-    refine ⟨Subgroup.le_normalizer haE, mem_normalizer_pPrimeCoreOf_of_mem haE,
+    refine ⟨Subgroup.le_normalizer haE, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem haE,
       fun e he => hEO ⟨?_, hvK'.2.2 e (hEK he)⟩⟩
     rw [commutatorElement_def]
     exact E.mul_mem (E.mul_mem (E.mul_mem he haE) (E.inv_mem he)) (E.inv_mem haE)
@@ -261,7 +211,7 @@ private theorem restr_comm_mem_oddCoreOf {L J : Subgroup X} {s : X} (hs : orderO
   have hJY : J ≤ Y := le_sup_left
   have hVY : W ⊔ N ≤ Y := le_sup_right
   have hLCn : L ⊓ C ≤ normalizer ((W ⊔ N : Subgroup X) : Set X) := fun c hc =>
-    mem_normalizer_sup (mem_normalizer_inf (mem_normalizer_pPrimeCoreOf_of_mem hc.1)
+    mem_normalizer_sup_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hc.1)
       (Subgroup.le_normalizer hc.2)) (le_normalizer_oddCoreOf C hc.2)
   have hYn : Y ≤ normalizer ((W ⊔ N : Subgroup X) : Set X) :=
     sup_le (hJL.trans (sup_le hLCn (le_sup_right.trans Subgroup.le_normalizer)))
@@ -279,8 +229,8 @@ private theorem restr_comm_mem_oddCoreOf {L J : Subgroup X} {s : X} (hs : orderO
       (fun c hc => le_normalizer_oddCoreOf C (Subgroup.mem_inf.1 hc).2) (odd_card_oddCoreOf C)
       hsWN hs2
     have hWodd : Odd (Nat.card W) :=
-      (restr_odd_card L).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-    rw [eq_one_of_pow_two_pow_of_mem_odd_subgroup hWodd ha ha2, mul_one, mul_inv_cancel] at hsa
+      (Stage2.Signalizer.L52Two.odd_card_O L).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
+    rw [eq_one_of_mem_odd hWodd ha ha2, mul_one, mul_inv_cancel] at hsa
     rw [hsa, orderOf_one] at hs
     exact absurd hs (by norm_num)
   · have hwWN : w ∈ W ⊔ N := Subgroup.mem_sup_left hw
@@ -311,7 +261,7 @@ private theorem restr_le_inf_cen_sup {L D J : Subgroup X} {s : X} (hs : orderOf 
   have hLDO : D ⊔ pPrimeCoreOf 2 L = L := (covers_subgroupOf_iff hDL).1 hcov
   have hODL : pPrimeCoreOf 2 D ≤ pPrimeCoreOf 2 L := restr_pPrimeCoreOf_le hDL hcov
   have hWodd : Odd (Nat.card ↥(pPrimeCoreOf 2 L ⊓ cen s)) :=
-    (restr_odd_card L).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
+    (Stage2.Signalizer.L52Two.odd_card_O L).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hNs : cen s ≤ normalizer (oddCoreOf (cen s) : Set X) := le_normalizer_oddCoreOf (cen s)
   have key : ∀ x ∈ J, ∀ k : ℕ, x ^ (2 ^ k) = 1 → x ∈ (D ⊓ cen s) ⊔ oddCoreOf (cen s) := by
     intro x hxJ k hxk
@@ -323,25 +273,25 @@ private theorem restr_le_inf_cen_sup {L D J : Subgroup X} {s : X} (hs : orderOf 
       rw [hLDO]
       exact ha.1
     obtain ⟨o₁, ho₁, b, hb, hbk, hab⟩ := exists_conj_twoElt_of_mem_sup_odd_X
-      (A := D) (N := pPrimeCoreOf 2 L) (fun d hd => mem_normalizer_pPrimeCoreOf_of_mem (hDL hd))
-      (restr_odd_card L) haDO hak
+      (A := D) (N := pPrimeCoreOf 2 L) (fun d hd => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hDL hd))
+      (Stage2.Signalizer.L52Two.odd_card_O L) haDO hak
     have hba : b⁻¹ * a ∈ pPrimeCoreOf 2 L := by
       have e : b⁻¹ * a = (b⁻¹ * o₁ * b) * o₁⁻¹ := by
         rw [hab]
         group
       rw [e]
       exact (pPrimeCoreOf 2 L).mul_mem
-        (restr_conj_inv_mem (mem_normalizer_pPrimeCoreOf_of_mem (hDL hb)) ho₁)
+        (conj_inv_mem_of_mem_normalizer (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hDL hb)) ho₁)
         ((pPrimeCoreOf 2 L).inv_mem ho₁)
     have hbs : ⁅b, s⁆ ∈ pPrimeCoreOf 2 D := by
       refine inf_pPrimeCoreOf_le_pPrimeCoreOf hDL ⟨?_, ?_⟩
       · rw [commutatorElement_def]
         exact D.mul_mem (D.mul_mem (D.mul_mem hb hsD) (D.inv_mem hb)) (D.inv_mem hsD)
-      · exact restr_comm_mem (mem_normalizer_pPrimeCoreOf_of_mem (hDL hsD))
-          (mem_normalizer_pPrimeCoreOf_of_mem ha.1) hba
+      · exact restr_comm_mem (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hDL hsD))
+          (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem ha.1) hba
           (Subgroup.mem_centralizer_singleton_iff.1 ha.2)
     obtain ⟨c, hc, -, hcb⟩ := exists_twoElt_centralizer_of_comm_mem hs2
-      (mem_normalizer_pPrimeCoreOf_of_mem hsD) hb hbs hbk
+      (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hsD) hb hbs hbk
     have hca : c⁻¹ * a ∈ pPrimeCoreOf 2 L ⊓ cen s := by
       refine ⟨?_, (cen s).mul_mem ((cen s).inv_mem hc.2) ha.2⟩
       have e : c⁻¹ * a = (c⁻¹ * b) * (b⁻¹ * a) := by group
@@ -353,15 +303,15 @@ private theorem restr_le_inf_cen_sup {L D J : Subgroup X} {s : X} (hs : orderOf 
       exact Subgroup.mul_mem_sup hc hca
     obtain ⟨w, hw, c', hc', -, hac⟩ := exists_conj_twoElt_of_mem_sup_odd_X
       (A := D ⊓ cen s) (N := pPrimeCoreOf 2 L ⊓ cen s)
-      (fun d hd => mem_normalizer_inf
-        (mem_normalizer_pPrimeCoreOf_of_mem (hDL (Subgroup.mem_inf.1 hd).1))
+      (fun d hd => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
+        (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hDL (Subgroup.mem_inf.1 hd).1))
         (Subgroup.le_normalizer (Subgroup.mem_inf.1 hd).2)) hWodd haDW hak
     have hc'x : c'⁻¹ * x ∈ oddCoreOf (cen s) := by
       have hxw : ⁅x⁻¹, w⁻¹⁆ ∈ oddCoreOf (cen s) :=
         restr_comm_mem_oddCoreOf hs hJ hJL (J.inv_mem hxJ) ((pPrimeCoreOf 2 L ⊓ cen s).inv_mem hw)
-      have h1 : x⁻¹ * o * x ∈ oddCoreOf (cen s) := restr_conj_inv_mem (hNs hxC) ho
+      have h1 : x⁻¹ * o * x ∈ oddCoreOf (cen s) := conj_inv_mem_of_mem_normalizer (hNs hxC) ho
       have h2 : w⁻¹ * (o⁻¹ * (x⁻¹ * o * x)) * w ∈ oddCoreOf (cen s) :=
-        restr_conj_inv_mem (hNs hw.2) ((oddCoreOf (cen s)).mul_mem
+        conj_inv_mem_of_mem_normalizer (hNs hw.2) ((oddCoreOf (cen s)).mul_mem
           ((oddCoreOf (cen s)).inv_mem ho) h1)
       have e : c'⁻¹ * x = (w⁻¹ * (o⁻¹ * (x⁻¹ * o * x)) * w) * (⁅x⁻¹, w⁻¹⁆)⁻¹ := by
         have hc'eq : c' = w⁻¹ * (o⁻¹ * x * o) * w := by
@@ -442,24 +392,12 @@ theorem modOddCard_iSup_restrict {H : Subgroup X} {g : X} {P : Subgroup X → Pr
     (sSup_eq_sup_iSup_restrict hP hg2 hgP)
 
 omit [Finite X] in
-private theorem restr_sec6KComp_isPCompIn {n : ℕ} {H L : Subgroup X} (hL : Sec6KComp X n H L) :
-    IsPCompIn 2 H L := by
-  rcases hL with ⟨⟨u, hu⟩, -⟩ | ⟨hM, -⟩
-  · exact hu.2.2.1
-  · exact hM.1
-
-omit [Finite X] in
-private theorem restr_sq_eq_one {g : X} (hg : orderOf g = 2) : g ^ 2 = 1 := by
-  rw [← hg]
-  exact pow_orderOf_eq_one g
-
-omit [Finite X] in
-private theorem restr_le_sec6K {n : ℕ} {H L : Subgroup X} (hL : Sec6KComp X n H L) :
+public theorem restr_le_sec6K {n : ℕ} {H L : Subgroup X} (hL : Sec6KComp X n H L) :
     L ≤ Sec6K X n H :=
   le_sSup (s := {L | Sec6KComp X n H L}) hL
 
 omit [Finite X] in
-private theorem restr_le_sec6M {n : ℕ} {H M : Subgroup X} (hM : Sec6MComp X n H M) :
+public theorem restr_le_sec6M {n : ℕ} {H M : Subgroup X} (hM : Sec6MComp X n H M) :
     M ≤ Sec6M X n H :=
   le_sSup (s := {M | Sec6MComp X n H M}) hM
 
@@ -468,7 +406,7 @@ private theorem restr_iSup_le_K {n : ℕ} {t g : X} (h51 : Sec6Lemma51 X n) (hg 
     (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), oTwoPrimeOf (L ⊓ cen g)) ≤
       Sec6K X n (cen g) := by
   refine (iSup₂_le fun L hL => ?_).trans (h51.sub g hg (cen t ⊓ cen g) inf_le_right).1
-  exact restr_le_sec6K (sec6KComp_restrict hL (restr_sq_eq_one hg) (hgS L hL))
+  exact restr_le_sec6K (sec6KComp_restrict hL (Sec6Fus.sq_eq_one_of_orderOf hg) (hgS L hL))
 
 omit [Finite X] in
 private theorem restr_iSup_le_Kt {n : ℕ} {t g : X} :
@@ -480,13 +418,13 @@ private theorem restr_modOddCard_K {n : ℕ} {t g : X} (hg : orderOf g = 2)
     (hgS : ∀ L, Sec6KComp X n (cen t) L → g ∈ centralizerSection L (pPrimeCoreOf 2 L)) :
     modOddCard (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), oTwoPrimeOf (L ⊓ cen g)) =
       modOddCard (Sec6K X n (cen t)) :=
-  modOddCard_iSup_restrict (fun _ hL => restr_sec6KComp_isPCompIn hL) (restr_sq_eq_one hg) hgS
+  modOddCard_iSup_restrict (fun _ hL => ctl_isPCompIn hL) (Sec6Fus.sq_eq_one_of_orderOf hg) hgS
 
 private theorem restr_modOddCard_M_le {n : ℕ} {t g : X} (h51 : Sec6Lemma51 X n)
     (hg : orderOf g = 2)
     (hgS : ∀ L, Sec6KComp X n (cen t) L → g ∈ centralizerSection L (pPrimeCoreOf 2 L)) :
     modOddCard (Sec6M X n (cen t)) ≤ modOddCard (Sec6M X n (cen g)) := by
-  have hg2 := restr_sq_eq_one hg
+  have hg2 := Sec6Fus.sq_eq_one_of_orderOf hg
   have hgM : ∀ L, Sec6MComp X n (cen t) L → g ∈ centralizerSection L (pPrimeCoreOf 2 L) :=
     fun L hL => hgS L (Or.inr hL)
   have hle : (⨆ (L : Subgroup X) (_ : Sec6MComp X n (cen t) L), oTwoPrimeOf (L ⊓ cen g)) ≤
@@ -500,7 +438,7 @@ private theorem restr_exists_sec6MComp {n : ℕ} {t g : X} (h51 : Sec6Lemma51 X 
     (hgS : ∀ L, Sec6KComp X n (cen t) L → g ∈ centralizerSection L (pPrimeCoreOf 2 L))
     (hex : ∃ M, Sec6MComp X n (cen t) M) : ∃ M, Sec6MComp X n (cen g) M := by
   obtain ⟨M, hM⟩ := hex
-  have hD := sec6MComp_restrict hM (restr_sq_eq_one hg) (hgS M (Or.inr hM))
+  have hD := sec6MComp_restrict hM (Sec6Fus.sq_eq_one_of_orderOf hg) (hgS M (Or.inr hM))
   have hDle : oTwoPrimeOf (M ⊓ cen g) ≤ Sec6M X n (cen g) :=
     (restr_le_sec6M hD).trans (h51.sub g hg (cen t ⊓ cen g) inf_le_right).2
   by_contra hno
@@ -517,12 +455,12 @@ private theorem restr_mem_centralizerSection_of_mem_sec6Q {n : ℕ} {t x : X} {L
   obtain ⟨hxt, hxQ⟩ := Subgroup.mem_inf.1 hx
   have hcomm : ∀ k ∈ Sec6K X n (cen t), ⁅k, x⁆ ∈ oddCoreOf (Sec6K X n (cen t)) :=
     (mem_QOf_iff.1 hxQ).2
-  have hKt : Sec6K X n (cen t) ≤ cen t := sSup_le fun L hL => (restr_sec6KComp_isPCompIn hL).1
+  have hKt : Sec6K X n (cen t) ≤ cen t := sSup_le fun L hL => (ctl_isPCompIn hL).1
   have hOK : oddCoreOf (Sec6K X n (cen t)) ≤ oddCoreOf (cen t) :=
     le_oddCoreOf_of_normalized ((oddCoreOf_le _).trans hKt)
-      ((Sec6K_cen_normal n t).trans (normalizer_le_normalizer_pPrimeCoreOf _))
+      ((Sec6K_cen_normal n t).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _))
       (odd_card_oddCoreOf _)
-  exact normalizes_isPCompIn_of_comm_mem (restr_sec6KComp_isPCompIn hL)
+  exact normalizes_isPCompIn_of_comm_mem (ctl_isPCompIn hL)
     (Subgroup.le_normalizer hxt) fun l hl => hOK (hcomm l (restr_le_sec6K hL hl))
 
 private theorem restr_mem_centralizerSection_of_isIntrinsicIn {H L A : Subgroup X} {u : X}
@@ -537,11 +475,11 @@ private theorem restr_mem_centralizerSection_of_isIntrinsicIn {H L A : Subgroup 
       rw [covers_subgroupOf_iff hGA, sup_comm]
       exact hAeq.symm
     exact restr_mem_centralizerSection_of_le_cen (Subgroup.le_normalizer huA)
-      (mem_normalizer_pPrimeCoreOf_of_mem huA) hGA ((oTwoPrimeOf_le _).trans inf_le_right) hcov
+      (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem huA) hGA ((oTwoPrimeOf_le _).trans inf_le_right) hcov
   · refine normalizes_isPCompIn_of_comm_mem hL (Subgroup.le_normalizer (hApc.1 huA))
       fun l hl => ?_
     exact pPrimeCoreOf_le_oddCoreOf hL.1 (isPComponent_two_iff.1 hL.2).1
-      (restr_commutatorElement_mem hL hApc hLA hl huA)
+      (ctl_commutatorElement_mem hL hApc hLA hl huA)
 
 private theorem restr_mem_K0_cen {n : ℕ} {H A : Subgroup X} {u : X}
     (hu : IsIntrinsicIn X H A u) (hAn : IsDoubleCoverOfAlt (↥A ⧸ pPrimeCore 2 ↥A) n) :
@@ -594,7 +532,7 @@ theorem sec6CentralChoiceHolds : Sec6CentralChoiceHolds := by
     exact hne (sSup_eq_bot.2 fun A hA => absurd hA fun h => hno ⟨A, h⟩)
   have hu2 : orderOf u = 2 := hu.1
   have hgS : ∀ L, Sec6KComp X n (cen t) L → u ∈ centralizerSection L (pPrimeCoreOf 2 L) :=
-    fun L hL => restr_mem_centralizerSection_of_isIntrinsicIn hu (restr_sec6KComp_isPCompIn hL)
+    fun L hL => restr_mem_centralizerSection_of_isIntrinsicIn hu (ctl_isPCompIn hL)
   have hK : modOddCard (Sec6K X n (cen t)) ≤ modOddCard (Sec6K X n (cen u)) :=
     (restr_modOddCard_K hu2 hgS).ge.trans (modOddCard_le_of_le (restr_iSup_le_K h51 hu2 hgS))
   have hM := restr_modOddCard_M_le h51 hu2 hgS
@@ -602,5 +540,38 @@ theorem sec6CentralChoiceHolds : Sec6CentralChoiceHolds := by
     fun s hs => (hch.maxM s hs).trans hM, fun s hs hsM heq => ?_⟩, fun _ => ?_⟩
   · exact (hch.maxK s hs hsM (heq.trans (le_antisymm (hch.maxM u hu2) hM))).trans hK
   · exact restr_mem_K0_cen hu hA₁n
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem sca_exists_inv_Mt {n : ℕ} {t : X} (hS : Sec6Setting X n t) :
+    ∃ m ∈ Sec6M X n (cen t), orderOf m = 2 := by
+  obtain ⟨L, hL⟩ := hS.choice.hasM
+  obtain ⟨m, hmL, hm2⟩ := ctl_exists_involution (bc_isTwoGenQuasi hL.1.1)
+  exact ⟨m, restr_le_sec6M hL hmL, hm2⟩
 
 end CFSG.OddStandard.Solomon75

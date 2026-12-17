@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.E6TwD4T2Sound
 public import Certificates.Kernel.E6TwD4T2.Data
 public import Certificates.Data.E6ThreeTwD4T2Gen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 set_option maxRecDepth 100000
 
@@ -45,9 +47,6 @@ theorem r3_root {p : ℕ} (hp : p < 72) (j : Fin Tag.E6.rank) :
     decide_eq_true_eq] at h
   rw [← ZMod.intCast_mod, Nat.cast_ofNat, h p hp j, Int.cast_natCast]
 
-theorem nat_zmod3 {n : ℕ} (h : n < 3) : (n : ZMod 3) = 0 ↔ n = 0 := by
-  interval_cases n <;> decide
-
 theorem dot3_cast (k : ℕ) (l : List ℕ) : ((dot3 k l : ℕ) : ZMod 3) =
     ∑ i ∈ Finset.range 6, ((k / 3 ^ i % 3 : ℕ) : ZMod 3) * ((l.getD i 0 : ℕ) : ZMod 3) := by
   unfold dot3
@@ -82,7 +81,7 @@ theorem fixes_iff (k : ℕ) {t : List ℕ} (ht : ∀ j < 6, t.getD j 0 < 72) :
       ((r3.getD (t.getD j 0) []).getD i 0 + (if i == j then 2 else 0)) % 3) = 0 ↔
       ((dot3 k (r3.getD (t.getD j 0) []) : ℕ) : ZMod 3) = ((k / 3 ^ j % 3 : ℕ) : ZMod 3)) := by
     intro j hj
-    rw [← nat_zmod3 (dot3_lt _ _), dot3_cast, dot3_cast]
+    rw [← CFSG.KC.FrameE78.cast_eq_zero_iff (dot3_lt _ _), dot3_cast, dot3_cast]
     rw [Finset.sum_congr rfl fun i hi => by
       rw [getD_range_map _ _ (Finset.mem_range.1 hi)]]
     simp only [ZMod.natCast_mod, Nat.cast_add, beq_iff_eq, Nat.cast_ite, Nat.cast_ofNat,

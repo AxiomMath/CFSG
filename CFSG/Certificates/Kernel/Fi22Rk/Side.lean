@@ -16,16 +16,6 @@ open CFSG.LocalAnalysis.GLTheoremA.H1017.Fi24RankNative
 
 variable {n w : Nat}
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem bIf_eq (c a b : Bool) : Bool.rec (motive := fun _ => Bool) b a c = if c = true then a else b := by
-  cases c <;> rfl
-
-theorem get_unpack {P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i :=
-  CFSG.KS.Raw.Orb.unpack_get hi
-
 theorem rows_of {m K F : Nat} {R : Nat → Nat} (hm : 0 < m) (hsz : szOK m w = true)
     (h : rowsK m w K F R = true) :
     (rowsOf m (unpack (m * K) w F)).size = K ∧
@@ -36,7 +26,7 @@ theorem rows_of {m K F : Nat} {R : Nat → Nat} (hm : 0 < m) (hsz : szOK m w = t
     rw [Array.size_ofFn, hs, Nat.mul_div_cancel_left K hm]
   refine ⟨hsize, fun k hk => ?_⟩
   have h1 := allN_spec h k hk
-  rw [strictB_eq] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   obtain ⟨hp, hx⟩ := (bAnd_iff _ _).1 h1
   refine ⟨?_, PP_of_permOK hsz hp⟩
   have hle : k * m + m ≤ m * K := by
@@ -61,8 +51,8 @@ theorem rows_of {m K F : Nat} {R : Nat → Nat} (hm : 0 < m) (hsz : szOK m w = t
       rw [hs]
       have : k + 1 ≤ K := hk
       nlinarith
-    rw [Array.getElem_extract, l _ _ hkx, l _ _ h3, get_unpack hxm,
-      get_unpack (by rw [← hs]; exact hkx)]
+    rw [Array.getElem_extract, l _ _ hkx, l _ _ h3, SporSch.unpack_getT hxm,
+      SporSch.unpack_getT (by rw [← hs]; exact hkx)]
     have e := Nat.eq_of_beq_eq_true (allN_spec hx x hxm)
     rw [← e]
     congr 1
@@ -198,23 +188,8 @@ theorem injOK_of {I : Array (Array Nat)} {SO : Nat → Nat} {p₀ : Nat} (hp : p
   intro j hj
   by_cases e : i = j
   · rw [e, beq_self_eq_true, Bool.true_or]
-  · rw [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, hI i hi, hI j hj, get_unpack hp, get_unpack hp]
+  · rw [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, hI i hi, hI j hj, SporSch.unpack_getT hp, SporSch.unpack_getT hp]
     exact Or.inr fun h' => e (hinj i hi j hj h')
-
-theorem permOK_isInvA {p q : Nat} (h : permOK n w (mask w) (n * w) p q = true) :
-    isInvA n (unpack n w p) (unpack n w q) = true := by
-  obtain ⟨-, -, hf⟩ := CFSG.KS.Raw.Orb.permOK_facts h
-  unfold isInvA
-  rw [allLt_iff]
-  intro i hi
-  obtain ⟨h1, h2⟩ := hf i hi
-  rw [get_unpack hi, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, get_unpack h1]
-  exact ⟨h1, h2⟩
-
-theorem isInvA_PP {p : Nat} (hp : PP n w p) :
-    isInvA n (unpack n w p) (invCand n (unpack n w p)) = true := by
-  rw [invCand_PP hp]
-  exact permOK_isInvA (CFSG.KS.PinvS.permOK_pinvS hp.1 hp.2)
 
 theorem permsOK_of {G mus : Array (Array Nat)} {GK MUK : Nat → Nat} (hAs : A.size = 5)
     (hGs : G.size = 2) (hMs : mus.size = 2)
@@ -243,17 +218,17 @@ theorem conjOK_of (_hsz : szOK n w = true) {I G mus : Array (Array Nat)} {GK MUK
   rw [allLt_iff]
   intro i hi
   have h1 := allN_spec (h l hl (i / 16) (by omega)) (i % 16) (Nat.mod_lt _ (by decide))
-  rw [strictB_eq] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   have ei : Nat.add (Nat.mul 16 (i / 16)) (i % 16) = i := by
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
-  rw [ei, bIf_eq, ite_eq_left (Nat.blt_eq.mpr hi)] at h1
+  rw [ei, Orb.bIf_eq, ite_eq_left (Nat.blt_eq.mpr hi)] at h1
   unfold conjAt at h1
-  rw [strictB_eq, strictB_eq, strictB_eq] at h1
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1
   obtain ⟨hj, he⟩ := (bAnd_iff _ _).1 h1
   have hj' := Nat.blt_eq.mp hj
   have hmu : (mus[l]!)[i]! = pg 8 255 (MUK l) i := by
-    rw [hM l hl, get_unpack hi]
+    rw [hM l hl, SporSch.unpack_getT hi]
     rfl
   obtain ⟨hGe, hGp⟩ := hG l hl
   have cgi := (PP.inv hGp).1

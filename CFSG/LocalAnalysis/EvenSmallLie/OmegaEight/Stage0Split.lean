@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage0Defs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Shape
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -70,13 +76,13 @@ theorem exists_shapeB [Finite G]
     h3 ▸ pow_relIndex_mem_of_le hn hx
   obtain ⟨m, k, hm3, hord⟩ := exists_pow_coprime_orderOf_eq (orderOf_pos h).ne' Nat.prime_three
   have hrH : h ^ m ∈ centralizer ({t} : Set G) := pow_mem hh m
-  have hrN : h ^ m ∉ L ⊔ zpowers t := fun hr => hhN (mem_of_pow_mem_of_coprime (hpow h hh) hr hm3)
+  have hrN : h ^ m ∉ L ⊔ zpowers t := fun hr => hhN (mem_of_coprime_pow_pow (hpow h hh) hr hm3)
   have hodd : Odd (orderOf (h ^ m)) := by
     rw [hord]
     exact Odd.pow (by decide)
   have hsup : L ⊔ zpowers t ⊔ zpowers (h ^ m) = centralizer ({t} : Set G) :=
     eq_of_relIndex_prime le_sup_left (sup_le hK.sup_le_centralizer (zpowers_le.2 hrH))
-      (h3 ▸ Nat.prime_three) (mem_sup_right (mem_zpowers _)) hrN
+      (h3 ▸ Nat.prime_three) (Subgroup.mem_sup_right (mem_zpowers _)) hrN
   refine ⟨h ^ m, ⟨hK.orderOf_eq, sup_le hK.le_centralizer (zpowers_le.2 hrH),
     hK.not_mem_sup_of_odd (hK.le_normalizer hrH) hodd, ?_, le_sup_left⟩, hrH, hrN,
     hpow _ hrH, ⟨k, hord⟩, h3⟩
@@ -92,11 +98,11 @@ theorem not_mem_sup_of_sq {b : G} (hbL : b ∈ normalizer (L : Set G)) (hb : b *
   by_cases hn : b ^ n = 1
   · rw [hn, mul_one] at hln
     exact hK.not_mem (hln ▸ hl)
-  · rw [eq_of_mem_zpowers_of_orderOf_eq_two hbo (zpow_mem (mem_zpowers b) n) hn] at hln
+  · rw [eq_of_mem_zpowers_of_ne_one hbo (zpow_mem (mem_zpowers b) n) hn] at hln
     apply hbN
     have : b = l⁻¹ * t := by rw [hln]; group
     rw [this]
-    exact mul_mem (mem_sup_left (inv_mem hl)) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hl)) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem shapeC_or_shapeC' [Finite G] (hlift : InvolutionLifting L)
     (h2 : (L ⊔ zpowers t).relIndex (centralizer ({t} : Set G)) = 2) :
@@ -107,11 +113,11 @@ theorem shapeC_or_shapeC' [Finite G] (hlift : InvolutionLifting L)
   obtain ⟨m, hm, hb⟩ := hK.exists_mul_sq hlift hh hhN (mul_self_mem_of_relIndex_eq_two h2 hh)
   have hbH : h * m ∈ centralizer ({t} : Set G) := mul_mem hh (hK.le_centralizer hm)
   have hbN : h * m ∉ L ⊔ zpowers t := fun hb' => hhN (by
-    simpa using mul_mem hb' (inv_mem (mem_sup_left hm : m ∈ L ⊔ zpowers t)))
+    simpa using mul_mem hb' (inv_mem (Subgroup.mem_sup_left hm : m ∈ L ⊔ zpowers t)))
   have hbL : h * m ∈ normalizer (L : Set G) := hK.le_normalizer hbH
   have hsup : L ⊔ zpowers t ⊔ zpowers (h * m) = centralizer ({t} : Set G) :=
     eq_of_relIndex_prime le_sup_left (sup_le hK.sup_le_centralizer (zpowers_le.2 hbH))
-      (h2 ▸ Nat.prime_two) (mem_sup_right (mem_zpowers _)) hbN
+      (h2 ▸ Nat.prime_two) (Subgroup.mem_sup_right (mem_zpowers _)) hbN
   rcases hb with hb1 | hbt
   · refine Or.inl ⟨h * m, ⟨hK.orderOf_eq, sup_le hK.le_centralizer (zpowers_le.2 hbH),
       hK.not_mem_sup_of_sq hbL hb1 hbN, ?_, le_sup_left⟩, hbH, hb1, hbN, h2⟩
@@ -122,7 +128,7 @@ theorem shapeC_or_shapeC' [Finite G] (hlift : InvolutionLifting L)
     · intro x hx hx1
       by_contra hxN
       have hy : x * (h * m)⁻¹ ∈ L ⊔ zpowers t :=
-        mul_mem_of_not_mem_of_relIndex_eq_two h2 hx (inv_mem hbH) hxN (fun h' => hbN (by
+        mul_mem_of_relIndex_two h2 hx (inv_mem hbH) hxN (fun h' => hbN (by
           simpa using inv_mem h'))
       have hl := hK.mul_conj_mem hbH hy
       have e : x * x = x * (h * m)⁻¹ * (h * m * (x * (h * m)⁻¹) * (h * m)⁻¹) *
@@ -142,7 +148,7 @@ theorem shapeC_or_shapeC' [Finite G] (hlift : InvolutionLifting L)
       rw [← hsup]
       refine sup_le (sup_le le_sup_left ?_) le_sup_right
       rw [zpowers_le, ← hbt]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
     (h6 : (L ⊔ zpowers t).relIndex (centralizer ({t} : Set G)) = 6) :
@@ -153,7 +159,7 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
     (h6 ▸ (by norm_num : 3 ∣ 6))
   obtain ⟨m, k, hm3, hord⟩ := exists_pow_coprime_orderOf_eq (orderOf_pos h₃).ne' Nat.prime_three
   have hrH : h₃ ^ m ∈ centralizer ({t} : Set G) := pow_mem hh₃ m
-  have hrN : h₃ ^ m ∉ L ⊔ zpowers t := fun hr => hh₃N (mem_of_pow_mem_of_coprime hh₃3 hr hm3)
+  have hrN : h₃ ^ m ∉ L ⊔ zpowers t := fun hr => hh₃N (mem_of_coprime_pow_pow hh₃3 hr hm3)
   have hr3 : (h₃ ^ m) ^ 3 ∈ L ⊔ zpowers t := by
     rw [← pow_mul, mul_comm, pow_mul]
     exact pow_mem hh₃3 m
@@ -167,11 +173,11 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
   obtain ⟨m₂, hm₂, hb⟩ := hK.exists_mul_sq hlift hh₂ hh₂N hh₂2
   have hbH : h₂ * m₂ ∈ centralizer ({t} : Set G) := mul_mem hh₂ (hK.le_centralizer hm₂)
   have hbN : h₂ * m₂ ∉ L ⊔ zpowers t := fun hb' => hh₂N (by
-    simpa using mul_mem hb' (inv_mem (mem_sup_left hm₂ : m₂ ∈ L ⊔ zpowers t)))
+    simpa using mul_mem hb' (inv_mem (Subgroup.mem_sup_left hm₂ : m₂ ∈ L ⊔ zpowers t)))
   have hbsq : h₂ * m₂ * (h₂ * m₂) ∈ L ⊔ zpowers t := by
     rcases hb with h | h <;> rw [h]
     · exact one_mem _
-    · exact mem_sup_right (mem_zpowers t)
+    · exact Subgroup.mem_sup_right (mem_zpowers t)
   have hK'H : L ⊔ zpowers t ⊔ zpowers (h₃ ^ m) ≤ centralizer ({t} : Set G) :=
     sup_le hK.sup_le_centralizer (zpowers_le.2 hrH)
   have hrNN : h₃ ^ m ∈ normalizer ((L ⊔ zpowers t : Subgroup G) : Set G) :=
@@ -193,17 +199,17 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
       exact zpow_mem hr3 n
     apply hbN
     rw [hyn]
-    exact mul_mem hy (mem_of_pow_mem_of_coprime h2n h3n (by norm_num))
+    exact mul_mem hy (mem_of_coprime_pow_pow h2n h3n (by norm_num))
   have hd := relIndex_mul_relIndex (L ⊔ zpowers t) _ _ le_sup_left hK'H
   rw [h6] at hd
   have hd1 : (L ⊔ zpowers t).relIndex (L ⊔ zpowers t ⊔ zpowers (h₃ ^ m)) ≠ 1 := fun h1 =>
-    hrN (relIndex_eq_one.1 h1 (mem_sup_right (mem_zpowers _)))
+    hrN (relIndex_eq_one.1 h1 (Subgroup.mem_sup_right (mem_zpowers _)))
   have hd2 : (L ⊔ zpowers t).relIndex (L ⊔ zpowers t ⊔ zpowers (h₃ ^ m)) ≠ 2 := by
     intro h2
     have hsq : (h₃ ^ m) ^ 2 ∈ L ⊔ zpowers t := by
       rw [sq]
-      exact mul_self_mem_of_relIndex_eq_two h2 (mem_sup_right (mem_zpowers _))
-    exact hrN (mem_of_pow_mem_of_coprime hsq hr3 (by norm_num))
+      exact mul_self_mem_of_relIndex_eq_two h2 (Subgroup.mem_sup_right (mem_zpowers _))
+    exact hrN (mem_of_coprime_pow_pow hsq hr3 (by norm_num))
   have he1 : (L ⊔ zpowers t ⊔ zpowers (h₃ ^ m)).relIndex (centralizer ({t} : Set G)) ≠ 1 :=
     fun h1 => hbK' (relIndex_eq_one.1 h1 hbH)
   have hK'2 : (L ⊔ zpowers t ⊔ zpowers (h₃ ^ m)).relIndex (centralizer ({t} : Set G)) = 2 := by
@@ -213,7 +219,7 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
   have hsup : L ⊔ zpowers t ⊔ zpowers (h₃ ^ m) ⊔ zpowers (h₂ * m₂) =
       centralizer ({t} : Set G) :=
     eq_of_relIndex_prime le_sup_left (sup_le hK'H (zpowers_le.2 hbH)) (hK'2 ▸ Nat.prime_two)
-      (mem_sup_right (mem_zpowers _)) hbK'
+      (Subgroup.mem_sup_right (mem_zpowers _)) hbK'
   set r := h₃ ^ m with hrdef
   set b := h₂ * m₂ with hbdef
   have htK : t ∉ L ⊔ zpowers r := hK.not_mem_sup_of_odd hrL hodd
@@ -227,7 +233,7 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
     · exact mem_centralizer_singleton_iff.1 (hKH hx)
   have hKK' : (L ⊔ zpowers r).relIndex (L ⊔ zpowers t ⊔ zpowers r) = 2 := by
     rw [hK'eq, relIndex_eq_two_iff]
-    refine ⟨t, mem_sup_right (mem_zpowers t), fun x hx => ?_⟩
+    refine ⟨t, Subgroup.mem_sup_right (mem_zpowers t), fun x hx => ?_⟩
     obtain ⟨u, hu, z, hz, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcommK hx
     rcases hK.mem_zpowers_iff.1 hz with rfl | rfl
     · rw [mul_one]
@@ -239,9 +245,9 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
     intro h hh x hx
     have hle : L ⊔ zpowers r ≤ (L ⊔ zpowers r).comap (MulAut.conj h).toMonoidHom := by
       refine sup_le (fun l hl => ?_) (zpowers_le.2 ?_)
-      · exact mem_sup_left ((mem_normalizer_iff.1 (hK.le_normalizer hh) l).1 hl)
+      · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hK.le_normalizer hh) l).1 hl)
       · have h1 : h * r * h⁻¹ ∈ L ⊔ zpowers t ⊔ zpowers r :=
-          conj_mem_of_relIndex_eq_two hK'2 hK'H hh (mem_sup_right (mem_zpowers r))
+          conj_mem_of_relIndex_eq_two hK'2 hK'H hh (Subgroup.mem_sup_right (mem_zpowers r))
         have h2 : Odd (orderOf (h * r * h⁻¹)) := by
           rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
           exact hodd
@@ -261,11 +267,11 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
       by_cases hn1 : b ^ n = 1
       · rw [hn1, mul_one] at hxn
         exact htK (hxn ▸ hx)
-      · rw [eq_of_mem_zpowers_of_orderOf_eq_two hbo (zpow_mem (mem_zpowers b) n) hn1] at hxn
+      · rw [eq_of_mem_zpowers_of_ne_one hbo (zpow_mem (mem_zpowers b) n) hn1] at hxn
         apply hbK'
         have : b = x⁻¹ * t := by rw [hxn]; group
         rw [this, hK'eq]
-        exact mul_mem (mem_sup_left (inv_mem hx)) (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left (inv_mem hx)) (Subgroup.mem_sup_right (mem_zpowers t))
     · rw [← hsup, hK'eq]
       exact sup_right_comm _ _ _
   ·
@@ -282,7 +288,7 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
       by_contra hxN
       obtain ⟨γ, hγ⟩ := exists_conj_mem_of_card_quotient hcard (by decide : Odd 3)
         (β := (⟨b, hbH⟩ : centralizer ({t} : Set G)))
-        (show b * b ∈ L ⊔ zpowers t by rw [hbt]; exact mem_sup_right (mem_zpowers t)) hbN
+        (show b * b ∈ L ⊔ zpowers t by rw [hbt]; exact Subgroup.mem_sup_right (mem_zpowers t)) hbN
         (α := (⟨x, hx⟩ : centralizer ({t} : Set G))) hxN
         (show x * x ∈ L ⊔ zpowers t by rw [hx1]; exact one_mem _)
       have hy : x⁻¹ * ((γ : G) * b * (γ : G)⁻¹) ∈ L ⊔ zpowers t := hγ
@@ -306,7 +312,7 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
       rw [← hsup, hK'eq]
       refine sup_le (sup_le le_sup_left ?_) le_sup_right
       rw [zpowers_le, ← hbt]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
     · intro x hx hxx
       obtain ⟨l, hl, n, rfl⟩ := (mem_sup_zpowers_iff hrL).1 hx
       have hc : r ^ n * l * (r ^ n)⁻¹ ∈ L := (mem_normalizer_iff.1 (zpow_mem hrL n) l).1 hl
@@ -319,7 +325,7 @@ theorem shapeD_or_shapeD' [Finite G] (hlift : InvolutionLifting L)
         rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_orderOf_eq_one,
           one_zpow]
         exact one_mem _
-      exact mul_mem hl (mem_of_pow_mem_of_coprime h2 hro (Nat.coprime_two_left.2 hodd))
+      exact mul_mem hl (mem_of_coprime_pow_pow h2 hro (Nat.coprime_two_left.2 hodd))
 
 theorem exists_shape [Finite G] (hlift : InvolutionLifting L)
     (hdvd : (L ⊔ zpowers t).relIndex (centralizer ({t} : Set G)) ∣ 6) :

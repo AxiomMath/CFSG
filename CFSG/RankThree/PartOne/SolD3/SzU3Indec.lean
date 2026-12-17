@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SolD3.USpecial
 public import CFSG.RankThree.PartOne.SolD3.Inputs3
 public import CFSG.CGT.PushingUpLit.STT.SzU3
+import CFSG.Shared.Open.Catalog
 
 public section
 

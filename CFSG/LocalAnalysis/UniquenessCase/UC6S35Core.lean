@@ -1,28 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Close
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC6
 
 open Subgroup CFSG.ABGLocalTools
-
-theorem comm_of_isCyclic {α : Type*} [Group α] [IsCyclic α] (a b : α) : a * b = b * a := by
-  let := IsCyclic.commGroup (α := α)
-  exact mul_comm a b
-
-theorem comm_of_mem_cyclic {G : Type*} [Group G] (H : Subgroup G) [IsCyclic H] {x y : G}
-    (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x :=
-  congrArg Subtype.val (comm_of_isCyclic (⟨x, hx⟩ : H) ⟨y, hy⟩)
-
-theorem inv_conj_inv_of_conj {G : Type*} [Group G] {n s : G} (h : n * s * n⁻¹ = s⁻¹) :
-    n⁻¹ * s * n = s⁻¹ := by
-  have h2 : n⁻¹ * s⁻¹ * n = s := by
-    rw [← h]
-    group
-  calc n⁻¹ * s * n = (n⁻¹ * s⁻¹ * n)⁻¹ := by group
-    _ = s⁻¹ := by rw [h2]
 
 theorem mulAut_eq_inv_of_isCyclic {S : Type} [Group S] [IsCyclic S] {a : ℕ}
     (hS : Nat.card S = 3 ^ a) {c : MulAut S} (hc2 : c * c = 1) (hc1 : c ≠ 1) (s : S) :
@@ -293,7 +279,7 @@ theorem exists_inverting_core {Kg : Type} [Group Kg] [Finite Kg] (U : Subgroup K
   have hnS' : ∀ z ∈ Z, (n : Kg ⧸ U)⁻¹ * (z : Kg ⧸ U) * (n : Kg ⧸ U) = (z : Kg ⧸ U)⁻¹ := by
     intro z hz
     rw [hn]
-    exact inv_conj_inv_of_conj (hnbS _ (hZbar' z hz))
+    exact conj_inv_of_inv (hnbS _ (hZbar' z hz))
   obtain ⟨Z', hZ'def⟩ : ∃ Z' : Subgroup Kg, Z' = Z.map (MulAut.conj n).toMonoidHom := ⟨_, rfl⟩
   have hZ'card : Nat.card Z' = 3 := by
     rw [hZ'def, Subgroup.card_map_of_injective (MulAut.conj n).injective, hZ]

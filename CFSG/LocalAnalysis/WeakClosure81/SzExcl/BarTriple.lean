@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SzExcl.OddCentralQuot
 public import CFSG.LocalAnalysis.WeakClosure81.SzExcl.SzTriple
 public import CFSG.LocalAnalysis.WeakClosure81.SzExcl.SzSqRoot
 public import CFSG.Quasithin.Background.F7TwoInvBenderInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,19 +35,6 @@ private theorem mk_conj {t c : X} {c' : X ⧸ fusionZStar X}
     ((c⁻¹ * t * c : X) : X ⧸ fusionZStar X) = c'⁻¹ * (t : X ⧸ fusionZStar X) * c' := by
   rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hc]
 
-private theorem conj_mul_self_eq_one {Y : Type} [Group Y] {s c : Y} (hs : s * s = 1) :
-    (c⁻¹ * s * c) * (c⁻¹ * s * c) = 1 := by
-  calc (c⁻¹ * s * c) * (c⁻¹ * s * c) = c⁻¹ * (s * s) * c := by group
-    _ = 1 := by rw [hs]; group
-
-private theorem conj_ne_one {Y : Type} [Group Y] {s c : Y} (hs : s ≠ 1) :
-    c⁻¹ * s * c ≠ 1 := by
-  intro h
-  apply hs
-  have hconj : c * (c⁻¹ * s * c) * c⁻¹ = s := by group
-  rw [h] at hconj
-  simpa using hconj.symm
-
 private theorem fusionZStar_setup [Finite X] (hO2 : CFSG.pCore 2 X = ⊥)
     (hodd : fusionOddCore X ≤ Subgroup.center X) {t : X} (ht : t * t = 1) (ht1 : t ≠ 1) :
     fusionZStar X ≤ Subgroup.center X ∧ Odd (Nat.card (fusionZStar X)) ∧
@@ -58,7 +46,7 @@ private theorem fusionZStar_setup [Finite X] (hO2 : CFSG.pCore 2 X = ⊥)
     rw [← QuotientGroup.mk_mul, ht, QuotientGroup.mk_one]
   have hs1 : (t : X ⧸ fusionZStar X) ≠ 1 := by
     intro h1
-    exact not_mem_of_mul_self hZodd ht ht1 ((QuotientGroup.eq_one_iff t).mp h1)
+    exact not_mem_of_odd hZodd ht ht1 ((QuotientGroup.eq_one_iff t).mp h1)
   exact ⟨hZc, hZodd, hs, hs1⟩
 
 private theorem exists_sqroot_mem_closure_of_benderType [Finite X]
@@ -81,8 +69,8 @@ private theorem exists_sqroot_mem_closure_of_benderType [Finite X]
   obtain ⟨-, -, hs, hs1⟩ := fusionZStar_setup hO2 hodd ht ht1
   obtain ⟨c₂', c₃', hcomm', hne', hnc₁₃', hnc₂₃'⟩ :=
     exists_szTriple (S := X ⧸ fusionZStar X) hS hs hs1
-  have h₂ := conj_mul_self_eq_one (c := c₂') hs
-  have h₃ := conj_mul_self_eq_one (c := c₃') hs
+  have h₂ := sevenTwelveMap_conj_sq_eq_one (c := c₂') hs
+  have h₃ := sevenTwelveMap_conj_sq_eq_one (c := c₃') hs
   have h₂' := conj_ne_one (c := c₂') hs1
   obtain ⟨γ, hγmem, hγsq⟩ :=
     exists_mul_self_eq_of_mem_closure (S := X ⧸ fusionZStar X) hS hs hs1 h₂ h₂' hcomm' hne' h₃
@@ -106,7 +94,7 @@ private theorem conj_relations_of_mk (hZc : fusionZStar X ≤ Subgroup.center X)
       (c₂⁻¹ * t * c₂) * (c₃⁻¹ * t * c₃) ≠ (c₃⁻¹ * t * c₃) * (c₂⁻¹ * t * c₂) := by
   have ht₂coe := mk_conj (t := t) hc₂
   have ht₃coe := mk_conj (t := t) hc₃
-  have ht₂sq : (c₂⁻¹ * t * c₂) * (c₂⁻¹ * t * c₂) = 1 := conj_mul_self_eq_one ht
+  have ht₂sq : (c₂⁻¹ * t * c₂) * (c₂⁻¹ * t * c₂) = 1 := sevenTwelveMap_conj_sq_eq_one ht
   refine ⟨?_, ?_, ?_, ?_⟩
   · refine commute_of_mk_commute hZc hZodd ht ht₂sq ?_
     rw [ht₂coe]
@@ -139,7 +127,7 @@ private theorem not_isPGroup_closure_of_mk [Finite X] {n : ℕ}
     rw [← QuotientGroup.mk_mul, ht, QuotientGroup.mk_one]
   have ht₃coe := mk_conj (t := t) hc₃
   have h₃ : (c₃'⁻¹ * (t : X ⧸ fusionZStar X) * c₃') *
-      (c₃'⁻¹ * (t : X ⧸ fusionZStar X) * c₃') = 1 := conj_mul_self_eq_one hs
+      (c₃'⁻¹ * (t : X ⧸ fusionZStar X) * c₃') = 1 := sevenTwelveMap_conj_sq_eq_one hs
   have hset : (QuotientGroup.mk' (fusionZStar X)) '' ({(t : X), (c₃⁻¹ * t * c₃ : X)} : Set X) =
       ({(t : X ⧸ fusionZStar X), ((c₃⁻¹ * t * c₃ : X) : X ⧸ fusionZStar X)} :
         Set (X ⧸ fusionZStar X)) := by

@@ -12,6 +12,8 @@ public import Certificates.Certificate116
 public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 set_option linter.unusedSectionVars false
 
@@ -22,39 +24,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Dickson.Bal207.D4Graph CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
-
-theorem d3f_congr_conj {G H : Type*} [Group G] [Group H] (θ : G ≃* H) (x : G) :
-    MulAut.congr θ (MulAut.conj x) = MulAut.conj (θ x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem d3f_isElemAbelian_map {G H : Type*} [Group G] [Group H] (f : G ≃* H) {A : Subgroup G}
-    (hA : CFSG.Open.IsElemAbelian 3 A) : CFSG.Open.IsElemAbelian 3 (A.map f.toMonoidHom) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, ⟨a', ha', rfl⟩⟩ := a
-    obtain ⟨_, ⟨b', hb', rfl⟩⟩ := b
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    change f a' * f b' = f b' * f a'
-    rw [← map_mul, ← map_mul, d3f_commute hA ha' hb']
-  · rintro _ ⟨x, hx, rfl⟩
-    change f x ^ 3 = 1
-    rw [← map_pow, hA.2 x hx, map_one]
-
-theorem charP_three_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 3 ^ n) :
-    CharP K 3 := by
-  have hn : n ≠ 0 := by
-    rintro rfl
-    have h1 : Nat.card K = 1 := by simpa using hK
-    have := Finite.one_lt_card (α := K)
-    omega
-  have := Fintype.ofFinite K
-  obtain ⟨m, hr, hcard⟩ := FiniteField.card K (ringChar K)
-  rw [Nat.card_eq_fintype_card, hcard] at hK
-  have hdvd : 3 ∣ ringChar K ^ (m : ℕ) := hK ▸ dvd_pow_self 3 hn
-  have h3 : ringChar K = 3 :=
-    ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hr).mp (Nat.prime_three.dvd_of_dvd_pow hdvd)).symm
-  exact h3 ▸ ringChar.charP K
 
 
 theorem d3TrialityCentRank_holds : D3TrialityCentRank := by
@@ -69,7 +38,7 @@ theorem d3TrialityCentRank_holds : D3TrialityCentRank := by
     apply htE
     have h1 : t = MulAut.conj (φ.symm y) := by
       apply (MulAut.congr φ).injective
-      rw [← hα, ← hy, d3f_congr_conj, MulEquiv.apply_symm_apply]
+      rw [← hα, ← hy, congr_conj_eq, MulEquiv.apply_symm_apply]
     rw [h1]
     exact CFSG.HardMathSupport.Timmesfeld.DefChar.Orth.inner_mem_matrixProjectiveImage _ _
   have hA' := d3f_isElemAbelian_map φ hA

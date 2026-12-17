@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1TorUniDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1TorUniScalar
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1TorUniLift
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1TorUniMark
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -17,14 +18,6 @@ open CFSG.LieType.SemisimpleCentralizers
 private theorem l02qu6_odd_of_dvd {m n : ℕ} (h : m ∣ n) (hn : Odd n) : Odd m := by
   obtain ⟨k, rfl⟩ := h
   exact (Nat.odd_mul.mp hn).1
-
-private theorem l02qu6_odd_card_sub_one {m : ℕ} (hm : 1 ≤ m) :
-    Odd ((2 ^ m) ^ 2 - 1) := by
-  have hm0 : m ≠ 0 := by omega
-  have h2m : Even (2 ^ m) := Even.pow_of_ne_zero even_two hm0
-  have hsq : Even ((2 ^ m) ^ 2) := by rw [pow_two]; exact h2m.mul_right (2 ^ m)
-  have h1 : 1 ≤ (2 ^ m) ^ 2 := Nat.one_le_pow 2 (2 ^ m) (pow_pos (by norm_num) m)
-  exact Nat.Even.sub_odd h1 hsq odd_one
 
 theorem q1RToral_uni : Q1RToralTransfer ToralUni UniOdd (fun _ _ _ => True) := by
   intro p hp hp2 lab hlab hU
@@ -56,7 +49,7 @@ theorem q1RToral_uni : Q1RToralTransfer ToralUni UniOdd (fun _ _ _ => True) := b
   obtain ⟨τ, hτ, hτQ⟩ := exists_unitaryInvolution (m := n) hm hK
   intro A hAab hAI hTor u huA huord J hJ
   let H : Subgroup (GL (Fin (l + 1)) K) := LargeEvenSUGroup (Fin (l + 1)) K (2 ^ n)
-  have hUF := unitaryFieldData_of_card (n := n) hm hK
+  have hUF := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field (n := n) hm hK
   have hS : LargeEvenGUSet (Fin (l + 1)) K (2 ^ n) ⊆
       ↑(Subgroup.normalizer (H : Set (GL (Fin (l + 1)) K))) :=
     TableBUE.gu_subset_normalizer (n := n) (d := l + 1) hUF

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,13 +17,10 @@ theorem twoRank_eq_of_mulEquiv {G H : Type*} [Group G] [Finite G] [Group H] [Fin
 
 namespace SmallRanks
 
-theorem isPGroup_two_of_isElemAbelian {G : Type*} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : IsPGroup 2 E := CFSG.Open.IsElemAbelian.isPGroup hE
-
 theorem exists_conj_le_sylow {G : Type*} [Group G] [Finite G] (S : Sylow 2 G) {E : Subgroup G}
     (hE : IsElemAbelian 2 E) :
     ∃ g : G, E.map (MulAut.conj g).toMonoidHom ≤ (S : Subgroup G) := by
-  obtain ⟨T, hET⟩ := (isPGroup_two_of_isElemAbelian hE).exists_le_sylow
+  obtain ⟨T, hET⟩ := (Quasithin.G92.isPGroup_two_of_elem hE).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G T S
   refine ⟨g, ?_⟩
   rintro _ ⟨e, he, rfl⟩
@@ -36,12 +35,6 @@ theorem twoRank_le_of_sylow {G : Type*} [Group G] [Finite G] (S : Sylow 2 G) {r 
   obtain ⟨g, hg⟩ := exists_conj_le_sylow S hE
   have h1 := h _ hg (isElemAbelian_map hE _)
   rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective] at h1
-
-theorem card_mul_relIndex_of_le {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  have h1 := (H.subgroupOf K).card_mul_index
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at h1
-  exact h1
 
 theorem card_le_two_of_sq_eq_one_cyclic {G : Type*} [Group G] [Finite G] (c : G)
     (E : Subgroup G) (hE : ∀ x ∈ E, x ^ 2 = 1) :
@@ -77,9 +70,9 @@ theorem twoRank_le_two_of_orderOf {G : Type*} [Group G] [Finite G] (c : G) (m : 
   have hCcard : Nat.card (Subgroup.zpowers c) = 2 ^ m := by rw [Nat.card_zpowers, hc]
   have hEC := card_le_two_of_sq_eq_one_cyclic c E (fun x hx => by simpa using hE.2 x hx)
   have hEC_le : E ⊓ Subgroup.zpowers c ≤ (S : Subgroup G) := inf_le_left.trans hES
-  have h1 := card_mul_relIndex_of_le hES
-  have h2 := card_mul_relIndex_of_le hCS
-  have h3 := card_mul_relIndex_of_le hEC_le
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hES
+  have h2 := ComponentClassification.AutL2Facts.card_mul_relIndex hCS
+  have h3 := ComponentClassification.AutL2Facts.card_mul_relIndex hEC_le
   have h4 := Subgroup.relIndex_inf_le (H := E) (K := Subgroup.zpowers c) (L := (S : Subgroup G))
   rw [hS] at h1 h2 h3
   rw [hCcard] at h2
@@ -104,12 +97,13 @@ theorem twoRank_le_two_of_orderOf {G : Type*} [Group G] [Finite G] (c : G) (m : 
   have := Nat.le_of_mul_le_mul_right h6 hipos
   simpa using this
 
-theorem factorization_two_pow_mul_odd {k n : ℕ} (hn : Odd n) :
-    (2 ^ k * n).factorization 2 = k := by
-  rw [Nat.factorization_mul (by positivity) hn.pos.ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hn.not_two_dvd_nat, add_zero]
-
 end SmallRanks
 
 end CFSG.GH74
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+
+end CFSG.Quasithin.H13

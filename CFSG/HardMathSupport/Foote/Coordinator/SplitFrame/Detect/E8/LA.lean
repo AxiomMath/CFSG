@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.LAData
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.Subfield.Defs
 
 public noncomputable section
 
@@ -9,9 +11,6 @@ namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzReduction
 
 variable {K : Type} [Field K] {a : (Fin Tag.E8.rank → ℤ) → (Fin Tag.E8.rank → ℤ) → ℤ}
-
-theorem cast_ne_zero_of_abs_eq_one {z : ℤ} (h : |z| = 1) : (z : K) ≠ 0 := by
-  rcases (abs_eq zero_le_one).1 h with rfl | rfl <;> simp
 
 theorem deg1_of_mRoots {μ : Fin Tag.E8.rank → ℤ} (h : μ ∈ mRoots) : μ ∈ deg1Roots :=
   Finset.mem_filter.2 ⟨(Finset.mem_filter.1 h).1, (Finset.mem_filter.1 h).2.1⟩
@@ -24,13 +23,6 @@ theorem top_words : ∀ μ ∈ topsE8, ∃ γ ∈ lxRoots, γ + μ ∈ rootFinse
     ∀ μ' ∈ topsE8, μ' ≠ μ → γ + μ' ∉ rootFinset .E8 := by
   simp only [topsE8, lxRoots, rootFinset_E8_eq]
   decide +kernel
-
-theorem exists_max_aux {P : ℕ → Prop} (h0 : P 0) : ∀ n, ¬ P n → ∃ k, P k ∧ ¬ P (k + 1)
-  | 0, h => absurd h0 h
-  | n + 1, h => by
-    by_cases hn : P n
-    · exact ⟨n, hn, h⟩
-    · exact exists_max_aux h0 n hn
 
 theorem exists_fixed_vector
     (W : Set ((Fin Tag.E8.rank → ℤ) → K))

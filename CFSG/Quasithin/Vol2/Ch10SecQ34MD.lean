@@ -14,11 +14,6 @@ theorem single_zero_vec (d : K) : (Pi.single 0 d : Fin 4 → K) = ![d, 0, 0, 0] 
   ext i
   fin_cases i <;> simp
 
-theorem W_single_three (d : K) : suzukiW K *ᵥ Pi.single 3 d = Pi.single 0 d := by
-  rw [mulVec_W]
-  ext i
-  fin_cases i <;> simp
-
 theorem W_single_two (d : K) : suzukiW K *ᵥ Pi.single 2 d = Pi.single 1 d := by
   rw [mulVec_W]
   ext i

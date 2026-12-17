@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.CertF8.Pack
 public import CFSG.Certificates.Kernel.G28.Sound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -57,12 +58,9 @@ theorem decomp {W n q : ℕ} (hW : 0 < W) (hq : q < W * n) :
   ⟨q / W, q % W, (Nat.div_lt_iff_lt_mul hW).2 (by rw [Nat.mul_comm]; exact hq), Nat.mod_lt _ hW,
     (Nat.div_add_mod q W).symm⟩
 
-theorem one_lt_two_pow' {W : ℕ} (hW : 0 < W) : (1 : ℕ) < 2 ^ W :=
-  Nat.one_lt_two_pow (by omega)
-
 theorem land_L {W n L : ℕ} (hW : 0 < W) (hL : L = pk W (List.replicate n 1)) (y : ℕ) :
     Nat.land y L = pk W ((List.range n).map fun i => if y.testBit (W * i) then 1 else 0) := by
-  have h1 := one_lt_two_pow' hW
+  have h1 := lt_two_pow_of_pos_q0 hW
   have hm : ∀ x ∈ (List.range n).map (fun i => if y.testBit (W * i) then 1 else 0), x < 2 ^ W := by
     intro x hx
     obtain ⟨i, _, rfl⟩ := List.mem_map.1 hx
@@ -96,7 +94,7 @@ theorem rep_eq {W n L r : ℕ} (hW : 0 < W) (hL : L = pk W (List.replicate n 1))
   change r * L = _
   rw [Nat.mul_comm, hL, pk_mul (fun x hx => by
     rw [List.eq_of_mem_replicate hx, Nat.one_mul]
-    exact ⟨one_lt_two_pow' hW, hr⟩), List.map_replicate, Nat.one_mul]
+    exact ⟨lt_two_pow_of_pos_q0 hW, hr⟩), List.map_replicate, Nat.one_mul]
 
 theorem rep_lt {W n L r : ℕ} (hW : 0 < W) (hL : L = pk W (List.replicate n 1)) (hr : r < 2 ^ W) :
     Nat.mul r L < 2 ^ (W * n) := by
@@ -118,7 +116,7 @@ theorem term_bit {n W L F : ℕ} (hW : 0 < W) (hL : L = pk W (List.replicate n 1
     intro x hx
     obtain ⟨i, _, rfl⟩ := List.mem_map.1 hx
     split
-    · exact ⟨one_lt_two_pow' hW, by omega⟩
+    · exact ⟨lt_two_pow_of_pos_q0 hW, by omega⟩
     · exact ⟨Nat.two_pow_pos W, by simp⟩
   have hm2 : ∀ x ∈ ((List.range n).map
       (fun i => if (Nat.shiftRight a o).testBit (W * i) then 1 else 0)).map (· * F), x < 2 ^ W := by

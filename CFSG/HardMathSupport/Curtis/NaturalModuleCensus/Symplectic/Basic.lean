@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public noncomputable section
 

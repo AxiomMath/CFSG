@@ -14,28 +14,17 @@ namespace CFSG.GH74.Generic.BProg.B2
 
 open CFSG Subgroup
 
-private theorem card_eq_two_pow_pRank_of_isElementaryAbelian {Y : Type} [Group Y] [Finite Y]
-    {B : Subgroup Y}
-    (hB : CFSG.IsElementaryAbelian 2 ↥B) : Nat.card ↥B = 2 ^ pRank 2 ↥B := by
-  obtain ⟨n, hn⟩ := (CFSG.IsElementaryAbelian.isPGroup 2 ↥B).exists_card_eq
-  rw [CFSG.pRank_eq_of_card_eq_pow one_lt_two hn]
-  exact hn
-
 private theorem le_iSup_inf_centralizer_of_card {Y : Type} [Group Y] [Finite Y] {D W : Subgroup Y}
     (hD : CFSG.IsElementaryAbelian 2 ↥D) (hr : 1 ≤ pRank 2 ↥D) (hW : Odd (Nat.card ↥W))
     (hDW : D ≤ normalizer (W : Set Y)) :
     W ≤ ⨆ S ∈ CFSG.Open.signalizerFunctorEk 2 (pRank 2 ↥D - 1) D, W ⊓ centralizer (S : Set Y) := by
   have hlarge : 2 ^ (pRank 2 ↥D - 1 + 1) ≤ Nat.card ↥D := by
-    rw [card_eq_two_pow_pRank_of_isElementaryAbelian hD]
+    rw [GLS.C3.Layer1.Back.card_eq_two_pow_pRank hD]
     exact Nat.pow_le_pow_right (by norm_num) (by omega)
   exact (CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2
     (pRank 2 ↥D - 1) Nat.prime_two D W
     ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 D).mp hD) hlarge hDW
     (Nat.coprime_two_left.mpr hW)).ge
-
-private theorem isElementaryAbelian_of_le_aux {Y : Type} [Group Y] {A B : Subgroup Y}
-    (hA : CFSG.IsElementaryAbelian 2 ↥A) (hBA : B ≤ A) : CFSG.IsElementaryAbelian 2 ↥B :=
-  CFSG.IsElementaryAbelian.of_le hA hBA
 
 theorem lemma_III2_910 {Y : Type} [Group Y] [Finite Y] {D W : Subgroup Y}
     (hD : CFSG.IsElementaryAbelian 2 ↥D) (hr : 2 ≤ pRank 2 ↥D) (hW : Odd (Nat.card ↥W))
@@ -54,7 +43,7 @@ theorem lemma_III2_910 {Y : Type} [Group Y] [Finite Y] {D W : Subgroup Y}
   have key : ∀ S ∈ CFSG.Open.signalizerFunctorEk 2 (pRank 2 ↥D - 1) D,
       W ⊓ centralizer (S : Set Y) ≤ centralizer ((pCore 2 Y : Subgroup Y) : Set Y) := by
     rintro S ⟨hSD, hScard⟩
-    have hSea : CFSG.IsElementaryAbelian 2 ↥S := isElementaryAbelian_of_le_aux hD hSD
+    have hSea : CFSG.IsElementaryAbelian 2 ↥S := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hD hSD
     have hSrank : pRank 2 ↥D - 1 ≤ pRank 2 ↥S := (CFSG.pRank_eq_of_card_eq_pow one_lt_two hScard).ge
     have hCW : centralizer (S : Set Y) ≤ normalizer (W : Set Y) := hgam S hSD hSrank
     refine CFSG.RankThreeCoreUniqueness.Helpers.ambient_subgroup_axb_centralizer_le 2 Nat.prime_two

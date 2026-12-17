@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section7Q
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -42,7 +43,7 @@ theorem le_centralizer_of_forall_pow_eq_one {p : ℕ} [hp : Fact p.Prime] (hp2 :
     have := hle hx
     rw [FixedPoints.mem_subgroup] at this
     exact this ⟨a, Subgroup.mem_zpowers a⟩
-  have htriv := theorem_1_11 (G := K) (A := L) hp2 hL hΩ
+  have htriv := theorem_1_11_direct (G := K) (A := L) hp2 hL hΩ
   intro y hy
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
@@ -151,12 +152,12 @@ theorem ne_inv_of_mem_normalizer_sylow
     norm_num
   have hVsq : ∀ x : VG, x * x = 1 := fun x => Subtype.ext
     (h.mul_self_of_isPGroup_two hp3 (V.isPGroup.map HG.subtype) x.2)
-  have hV : IsKleinFour VG := isKleinFour_of_card_four hVcard hVsq
+  have hV : IsKleinFour VG := ABGTheoremB.isKleinFour_of_card_four' hVcard hVsq
   have hyHG : y ∈ HG := ⟨⟨y, hyN⟩, hyH (by
     rw [Subgroup.mem_subgroupOf]
     exact Subgroup.mem_zpowers y), rfl⟩
   have hyV : y ∈ Subgroup.normalizer (VG : Set G) := by
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨v, hv, rfl⟩ := hx
     exact ⟨⟨y, hyHG⟩ * v * ⟨y, hyHG⟩⁻¹, hVn.conj_mem v hv ⟨y, hyHG⟩, rfl⟩
   obtain ⟨u, hu, hyu⟩ := h.exists_commute_of_mem_normalizer_kleinFour hp3 hV hyV hy

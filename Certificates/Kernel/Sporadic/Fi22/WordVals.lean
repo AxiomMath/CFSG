@@ -27,8 +27,8 @@ theorem X1_eq : wordK 3510 12 (mask 12) X2 Fi22W.G Fi22W.GI (((signedWord wx).dr
   Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem X_v : Fi22W.W (signedWord wx) = Xv := by
-  rw [Fi22W.W, ← List.take_append_drop 82 (signedWord wx), wordK_append,
-    ← List.take_append_drop 82 ((signedWord wx).drop 82), wordK_append, X2_eq, X1_eq]
+  rw [Fi22W.W, ← List.take_append_drop 82 (signedWord wx), CF24.wordK_append,
+    ← List.take_append_drop 82 ((signedWord wx).drop 82), CF24.wordK_append, X2_eq, X1_eq]
   exact Nat.eq_of_beq_eq_true (by quickRfl)
 
 #kc_natval Y2 := wordK 3510 12 (mask 12) (pidn 3510 12) Fi22W.G Fi22W.GI (((signedWord wy).drop 70).drop 70)
@@ -42,8 +42,8 @@ theorem Y1_eq : wordK 3510 12 (mask 12) Y2 Fi22W.G Fi22W.GI (((signedWord wy).dr
   Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem Y_v : Fi22W.W (signedWord wy) = Yv := by
-  rw [Fi22W.W, ← List.take_append_drop 70 (signedWord wy), wordK_append,
-    ← List.take_append_drop 70 ((signedWord wy).drop 70), wordK_append, Y2_eq, Y1_eq]
+  rw [Fi22W.W, ← List.take_append_drop 70 (signedWord wy), CF24.wordK_append,
+    ← List.take_append_drop 70 ((signedWord wy).drop 70), CF24.wordK_append, Y2_eq, Y1_eq]
   exact Nat.eq_of_beq_eq_true (by quickRfl)
 
 #kc_natval N12 := wordK 3510 12 (mask 12) (pidn 3510 12) Fi22W.G Fi22W.GI (((nw1).drop 90).drop 90)
@@ -57,8 +57,8 @@ theorem N11_eq : wordK 3510 12 (mask 12) N12 Fi22W.G Fi22W.GI (((nw1).drop 90).t
   Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem N1_v : Fi22W.W (nw1) = N1v := by
-  rw [Fi22W.W, ← List.take_append_drop 90 (nw1), wordK_append,
-    ← List.take_append_drop 90 ((nw1).drop 90), wordK_append, N12_eq, N11_eq]
+  rw [Fi22W.W, ← List.take_append_drop 90 (nw1), CF24.wordK_append,
+    ← List.take_append_drop 90 ((nw1).drop 90), CF24.wordK_append, N12_eq, N11_eq]
   exact Nat.eq_of_beq_eq_true (by quickRfl)
 
 #kc_natval N22 := wordK 3510 12 (mask 12) (pidn 3510 12) Fi22W.G Fi22W.GI (((nw2).drop 76).drop 76)
@@ -72,8 +72,8 @@ theorem N21_eq : wordK 3510 12 (mask 12) N22 Fi22W.G Fi22W.GI (((nw2).drop 76).t
   Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem N2_v : Fi22W.W (nw2) = N2v := by
-  rw [Fi22W.W, ← List.take_append_drop 76 (nw2), wordK_append,
-    ← List.take_append_drop 76 ((nw2).drop 76), wordK_append, N22_eq, N21_eq]
+  rw [Fi22W.W, ← List.take_append_drop 76 (nw2), CF24.wordK_append,
+    ← List.take_append_drop 76 ((nw2).drop 76), CF24.wordK_append, N22_eq, N21_eq]
   exact Nat.eq_of_beq_eq_true (by quickRfl)
 
 #kc_natval Hv := wordK 3510 12 (mask 12) (pidn 3510 12) Fi22W.G Fi22W.GI (hw)
@@ -93,8 +93,8 @@ theorem Z1_eq : wordK 3510 12 (mask 12) Z2 Fi22W.G Fi22W.GI (((zw).drop 71).take
   Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem Z_v : Fi22W.W (zw) = Zv := by
-  rw [Fi22W.W, ← List.take_append_drop 71 (zw), wordK_append,
-    ← List.take_append_drop 71 ((zw).drop 71), wordK_append, Z2_eq, Z1_eq]
+  rw [Fi22W.W, ← List.take_append_drop 71 (zw), CF24.wordK_append,
+    ← List.take_append_drop 71 ((zw).drop 71), CF24.wordK_append, Z2_eq, Z1_eq]
   exact Nat.eq_of_beq_eq_true (by quickRfl)
 
 #kc_natval U2 := wordK 3510 12 (mask 12) (pidn 3510 12) Fi22W.G Fi22W.GI (((uw).drop 73).drop 73)
@@ -108,8 +108,8 @@ theorem U1_eq : wordK 3510 12 (mask 12) U2 Fi22W.G Fi22W.GI (((uw).drop 73).take
   Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem U_v : Fi22W.W (uw) = Uv := by
-  rw [Fi22W.W, ← List.take_append_drop 73 (uw), wordK_append,
-    ← List.take_append_drop 73 ((uw).drop 73), wordK_append, U2_eq, U1_eq]
+  rw [Fi22W.W, ← List.take_append_drop 73 (uw), CF24.wordK_append,
+    ← List.take_append_drop 73 ((uw).drop 73), CF24.wordK_append, U2_eq, U1_eq]
   exact Nat.eq_of_beq_eq_true (by quickRfl)
 
 end CertificateChecks.KernelSpor.Fi22WV

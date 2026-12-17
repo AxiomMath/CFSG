@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaQStrong
 public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaQA5
 public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaQQuot
 public import CFSG.GroupTheory.SteinbergBSQuotientLifting
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -102,7 +104,7 @@ theorem lemmaQ_core (hKF1 : FF84KF1) (hKS : FF84KSOut) {X : Type} [Group X] [Fin
     pPrimeCore_coprime_card (p := 3) (G := X)
   have hO3 : ¬ 3 ∣ Nat.card (pPrimeCore 3 X) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hOcop
-  have hPO : P ⊓ pPrimeCore 3 X = ⊥ := lemmaQ_inf_eq_bot hPgrp hOcop
+  have hPO : P ⊓ pPrimeCore 3 X = ⊥ := cfg_inf_eq_bot hPgrp hOcop
   have hBO : B ⊓ pPrimeCore 3 X = ⊥ := eq_bot_iff.2 ((inf_le_inf hB le_rfl).trans hPO.le)
   have hAO : A ⊓ pPrimeCore 3 X = ⊥ := eq_bot_iff.2 ((inf_le_inf hA le_rfl).trans hPO.le)
   set π : X →* X ⧸ pPrimeCore 3 X := QuotientGroup.mk' (pPrimeCore 3 X) with hπdef

@@ -19,6 +19,7 @@ import Certificates.Kernel.HN1408.SylSSl6
 import Certificates.Kernel.HN1408.SylSSl7
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Certificates.Kernel.Spor.BaseMaskSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,18 +33,13 @@ open CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.HaradaM
   CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
 
-theorem perm_gens : ∀ g ∈ h1408Gens, CFSG.Sporadic.SmallOddCore.permOK 1408 g = true := by
-  intro g hg
-  obtain ⟨j, hj, rfl⟩ := mem_gens hg
-  exact (Bool.and_eq_true_iff.mp (gen_ok hj)).1
-
 theorem rep_word {wd : List ℕ} (hw : lettersOK wd = true) :
     Rep 1408 (tabT (unpack 1408 11 (WK wd))) (elemW wd) ∧ Cn (WK wd) := by
   obtain ⟨e, c⟩ := tabW_eq hw
   have hw' : ∀ l ∈ wd, 1 ≤ l ∧ l ≤ h1408Gens.length := by
     rw [h1408Gens_length]
     exact lettersOK_spec hw
-  have h' := rep_wordTbl'' (n := 1408) (by norm_num) perm_gens wd hw'
+  have h' := rep_wordTbl'' (n := 1408) (by norm_num) CFSG.EvenSporadicStandard.HNRecog.permOK_h1408Gens wd hw'
   rw [h1408Gens_map_tp] at h'
   refine ⟨?_, c⟩
   rw [← e]
@@ -64,8 +60,6 @@ theorem pt_pair {X Y : ℕ} {σ τ : Equiv.Perm (Fin 1408)} (hX : Cn X)
   rw [idx_mul, ← pt_rep hY hτ hp, pt_rep hX hσ hlt]
 
 theorem sWords_length : sWords.length = 5 := by decide
-
-theorem uWords_length : uWords.length = 6 := by decide
 
 theorem sWords_letters : ∀ j < 5, lettersOK (sWords.getD j []) = true := by decide
 
@@ -127,7 +121,7 @@ theorem exists_recS : ∃ x, RecS x := by
     rw [sWords_length] at e
     rw [e]
     rfl
-  refine ⟨x, ⟨h0, hr, fun i hi => (penumPt_specH (hp i hi)).1, hi, fun y => ?_⟩⟩
+  refine ⟨x, ⟨h0, hr, fun i hi => (PEnum.penumPt_spec (hp i hi)).1, hi, fun y => ?_⟩⟩
   rw [← hcl]
   exact hm y
 
@@ -283,7 +277,7 @@ theorem key_of_comm {s g : ℕ} (hs : s < 2048) (hg : g < 2048) (e : x s * x g =
     (by rw [R.pair hs hg (p := 0) (by norm_num), e, R.pair hg hs (p := 0) (by norm_num)])
 
 theorem card_S : Nat.card ↥(wordSubgroupP sWords) = 2 ^ 11 := by
-  rw [card_wordSubgroupP, card_of_mem_iff R.mem R.inj]
+  rw [card_wordSubgroupP, card_of_tab R.mem R.inj]
   norm_num
 
 theorem step {I : ℕ → ℕ} {o k : ℕ} (h : memberK 11 (mask 11) 2 0 2048 SylS.T I o k = true)
@@ -447,7 +441,7 @@ theorem A_eq : memG x SylS.FA 0 6 = wordSubgroup uWords := by
     rw [Nat.zero_add] at hb ⊢
     have hr := R.rep _ hb
     rw [hW j hj'] at hr
-    exact perm_eq_of_rep hr (rep_word (uWords_letters j hj')).1
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hr (rep_word (uWords_letters j hj')).1
   unfold memG wordSubgroup
   rw [hfg]
 

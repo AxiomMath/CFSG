@@ -86,13 +86,10 @@ theorem fixDim_of_mem_Q11 (hC : Nat.card (Subgroup.centralizer ({qx} : Set J)) �
   rw [fixDim_conj]
   exact finrank_rowFix_qx
 
-theorem not_dvd_card_J : ¬ 11 ^ 4 ∣ Nat.card J := by
-  rw [card_J_eq]; norm_num
-
 theorem eq_Q11_of_mem (hC : Nat.card (Subgroup.centralizer ({qx} : Set J)) ≤ 242)
     (Q' : Subgroup J) (hQ' : Nat.card Q' = 11 ^ 3) {u : J} (huQ : u ∈ Q11)
     (hnu : u ∉ Subgroup.zpowers qz) (huQ' : u ∈ Q') : Q' = Q11 := by
-  obtain ⟨g, hg⟩ := exists_conj_of_card_pow Q11 Q' card_Q11 hQ' not_dvd_card_J
+  obtain ⟨g, hg⟩ := exists_conj_of_card_pow Q11 Q' card_Q11 hQ' Quasithin.H13.NQCat.not_dvd_card_J4J_eleven
   have hcQ := Q11_commutator_mem_zpowers
   have hZQ := Q11_mem_zpowers_of_central
   obtain ⟨n, hn, hun⟩ := exists_conj_of_mem_Q11 hC u huQ hnu
@@ -107,7 +104,7 @@ theorem eq_Q11_of_mem (hC : Nat.card (Subgroup.centralizer ({qx} : Set J)) ≤ 2
 theorem prime_dvd_card_centralizer_qz {r : ℕ} (hr : r.Prime)
     (h : r ∣ Nat.card (Subgroup.centralizer ({qz} : Set J))) : r = 2 ∨ r = 3 ∨ r = 11 := by
   have h1 : r ∣ 2 ^ 21 * 3 ^ 3 * 5 * 7 * 11 ^ 3 * 23 * 29 * 31 * 37 * 43 := by
-    rw [← card_J_eq]
+    rw [← QT2.card_J_factored]
     exact h.trans (Subgroup.card_subgroup_dvd_card _)
   have hcases := prime_dvd_card_J_cases hr h1
   by_contra hne
@@ -125,7 +122,7 @@ theorem centralizer_qz_le_normalizer (hC : Nat.card (Subgroup.centralizer ({qx} 
     Subgroup.centralizer ({qz} : Set J) ≤ Subgroup.normalizer (Q11 : Set J) := by
   refine centralizer_le_normalizer_of_count Q11 qz orderOf_qz card_Q11 qz_mem
     (fun q hq => qz_commute_of_mem hq) ?_ card_normalizer_inf_centralizer_qz
-    (fun r hr h => prime_dvd_card_centralizer_qz hr h) card_J_eq
+    (fun r hr h => prime_dvd_card_centralizer_qz hr h) QT2.card_J_factored
   intro Q' hQ' _ hne g hg hgQ'
   by_contra hgz
   exact hne (eq_Q11_of_mem hC Q' hQ' hg hgz hgQ')
@@ -134,7 +131,7 @@ theorem normalizer_zpowers_qz_eq (hC : Nat.card (Subgroup.centralizer ({qx} : Se
     Subgroup.normalizer ((Subgroup.zpowers qz : Subgroup J) : Set J) =
       Subgroup.normalizer (Q11 : Set J) := by
   refine le_antisymm (@normalizer_zpowers_le_normalizer J (Subgroup.toGroup J) _ Q11 qz card_Q11
-    (fun q hq => qz_commute_of_mem hq) (centralizer_qz_le_normalizer hC) not_dvd_card_J) ?_
+    (fun q hq => qz_commute_of_mem hq) (centralizer_qz_le_normalizer hC) Quasithin.H13.NQCat.not_dvd_card_J4J_eleven) ?_
   intro n hn
   rw [Subgroup.mem_normalizer_iff]
   intro h

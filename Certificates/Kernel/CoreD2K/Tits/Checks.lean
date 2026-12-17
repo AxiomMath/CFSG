@@ -18,7 +18,6 @@ open Certificates.CoreD2Perm
 
 @[expose] def titsV : VData := { base := titsData, ys := [], gk := [], wAs := [], wBs := [] }
 
-theorem k_sz : szOK 1755 11 = true := by quickRfl
 theorem k_gens : gensK 1755 11 titsV GP GPI EG GT GTI = true := by quickRfl
 theorem k_pairs : pairsK 1755 11 titsData GP EG GT GTI = true := by quickRfl
 theorem k_norm : normK 1755 11 3 titsData.eW.length EG 1 0 1 1 = true := by quickRfl

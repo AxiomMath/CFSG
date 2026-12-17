@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S4EightRes4
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -23,8 +25,8 @@ theorem spRho_one_mul_apply (hβ : β.IsAlt) {a b e : V} (hab : β a b = 1) (hae
     (hbe : β b e = 0) (v : V) :
     (spRho hβ hae 1 * spRho hβ hbe 1) v =
       v + (β v a + β v b) • a + (β v b + β v e) • b + (β v a + β v e) • e := by
-  have hba : β b a = 1 := by rw [isAlt_symm hβ, hab]
-  have hea : β e a = 0 := by rw [isAlt_symm hβ, hae]
+  have hba : β b a = 1 := by rw [alt_comm hβ, hab]
+  have hea : β e a = 0 := by rw [alt_comm hβ, hae]
   rw [mul_apply_eq_comp, spRho_apply, spRho_apply]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hba,
     hea, hbe, hβ.self_eq_zero]
@@ -34,9 +36,9 @@ theorem pow_three_eq_one_of_apply (hβ : β.IsAlt) {a b e : V} (hab : β a b = 1
     (hae : β a e = 0) (hbe : β b e = 0) {g : V ≃ₗ[ZMod 2] V}
     (hg : ∀ v, g v = v + (β v a + β v b) • a + (β v b + β v e) • b + (β v a + β v e) • e) :
     g a = b ∧ g e = e ∧ g ^ 3 = 1 := by
-  have hba : β b a = 1 := by rw [isAlt_symm hβ, hab]
-  have hea : β e a = 0 := by rw [isAlt_symm hβ, hae]
-  have heb : β e b = 0 := by rw [isAlt_symm hβ, hbe]
+  have hba : β b a = 1 := by rw [alt_comm hβ, hab]
+  have hea : β e a = 0 := by rw [alt_comm hβ, hae]
+  have heb : β e b = 0 := by rw [alt_comm hβ, hbe]
   have hga : g a = b := by
     rw [hg, hβ.self_eq_zero, hab, hae]
     match_scalars <;> (ring_nf; first | done | reduce_mod_char)
@@ -62,7 +64,7 @@ variable [FiniteDimensional (ZMod 2) V]
 
 theorem spRho_zero_mem_of_conj (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) {X E : Subgroup (V ≃ₗ[ZMod 2] V)} {a : V} (ha : a ≠ 0)
-    (hXI : X ≤ LinearMap.BilinForm.isometryGroup β) (hEX : E ≤ X)
+    (hXI : X ≤ LinearMap.isometryGroup β) (hEX : E ≤ X)
     (hEU : E ≤ spPointRadical β a) (hcard : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E)
     (hτ : spTransvection β hβ a ∉ E) (htr : ∀ v : V, v ≠ 0 → ∃ x ∈ X, x a = v)
     (hnorm : ∀ x ∈ X, x a = a → x ∈ normalizer (E : Set (V ≃ₗ[ZMod 2] V)))
@@ -72,8 +74,8 @@ theorem spRho_zero_mem_of_conj (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     ∃ hx : β a (k⁻¹ e) = 0, spRho hβ hx 0 ∈ E := by
   classical
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
-  have hkI := LinearMap.BilinForm.mem_isometryGroup_iff.mp (hXI hk)
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
+  have hkI := LinearMap.mem_isometryGroup_iff.mp (hXI hk)
   have hke : k (k⁻¹ e) = e := k.apply_symm_apply e
   have hx : β a (k⁻¹ e) = 0 := by rw [← hkI a (k⁻¹ e), hke]; exact hbe
   refine ⟨hx, ?_⟩
@@ -88,7 +90,7 @@ theorem spRho_zero_mem_of_conj (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     have hne1 : (E.subgroupOf (spPointRadical β a)).index ≠ 1 := by
       intro h1'
       rw [Subgroup.index_eq_one] at h1'
-      have hmem : (⟨_, spTransvection_mem_U hβ a⟩ : spPointRadical β a) ∈
+      have hmem : (⟨_, spTransvection_mem_spPointRadical hβ a⟩ : spPointRadical β a) ∈
           E.subgroupOf (spPointRadical β a) := by
         rw [h1']; exact mem_top _
       exact hτ hmem
@@ -100,7 +102,7 @@ theorem spRho_zero_mem_of_conj (hβ : β.IsAlt) (hnd : β.Nondegenerate)
   have h1E : spRho hβ hx 1 ∈ E := by
     have hmul := (Subgroup.mul_mem_iff_of_index_two hidx
       (a := ⟨spRho hβ hx 0, spRho_mem_spPointRadical hβ hx 0⟩)
-      (b := ⟨_, spTransvection_mem_U hβ a⟩)).mpr
+      (b := ⟨_, spTransvection_mem_spPointRadical hβ a⟩)).mpr
       (iff_of_false (fun h' => hxE h') (fun h' => hτ h'))
     rw [spRho_one_eq]
     exact hmul

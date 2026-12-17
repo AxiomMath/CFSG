@@ -1,34 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKL7l
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecB.KL7
 
 open CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
-
-theorem eq_one_or_of_sq {G : Type*} [Group G] {t y : G} (ht : t ^ 2 = 1)
-    (hy : y ∈ Subgroup.zpowers t) : y = 1 ∨ y = t := by
-  have htt : t * t = 1 := by rw [← pow_two]; exact ht
-  let S : Subgroup G :=
-    { carrier := {1, t}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro a b ha hb
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb ⊢
-        rcases ha with ha | ha <;> rcases hb with hb | hb <;> rw [ha, hb]
-        · exact Or.inl (one_mul 1)
-        · exact Or.inr (one_mul t)
-        · exact Or.inr (mul_one t)
-        · exact Or.inl htt
-      inv_mem' := by
-        intro a ha
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha ⊢
-        rcases ha with ha | ha <;> rw [ha]
-        · exact Or.inl inv_one
-        · exact Or.inr (inv_eq_of_mul_eq_one_right htt) }
-  exact (Subgroup.zpowers_le.2 (show t ∈ S from Or.inr rfl)) hy
 
 variable {W : Type} [CommGroup W]
 
@@ -109,8 +88,8 @@ theorem aSet_two_nonempty : (E3.aSet 2 Mb).Nonempty := by
   have hfour : ∀ y ∈ A₀, y = 1 ∨ y = t₁ ∨ y = t₂ ∨ y = t₁ * t₂ := by
     intro y hy
     obtain ⟨x, hx, z, hz, rfl⟩ := hmem y hy
-    rcases eq_one_or_of_sq ht₁ hx with rfl | rfl <;>
-      rcases eq_one_or_of_sq ht₂ hz with rfl | rfl <;> simp
+    rcases mem_zpowers_of_sq ht₁ hx with rfl | rfl <;>
+      rcases mem_zpowers_of_sq ht₂ hz with rfl | rfl <;> simp
   have hfixA : fixV A₀ = fixV (Subgroup.zpowers t₁) := by
     apply le_antisymm
     · exact fun w hw g hg => hw g (Subgroup.mem_sup_left hg)
@@ -131,7 +110,7 @@ theorem aSet_two_nonempty : (E3.aSet 2 Mb).Nonempty := by
     have hle : Subgroup.zpowers t₁ ≤ A₀ := le_sup_left
     have hne' : Subgroup.zpowers t₁ ≠ A₀ := fun h0 => by
       have : t₂ ∈ Subgroup.zpowers t₁ := h0 ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers t₂)
-      rcases eq_one_or_of_sq ht₁ this with h1 | h1
+      rcases mem_zpowers_of_sq ht₁ this with h1 | h1
       · exact ht₂1 h1
       · exact ht₂ne₁ h1
     have hord : orderOf t₁ = 2 := by

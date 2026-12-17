@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3ClassicalSp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -263,7 +265,7 @@ theorem four_dvd_card_centralizer_of_PSU_three_five {T : Type} [Group T]
   set φ := FiniteField.ringEquivOfCardEq hcard
   set e : T ≃* PSU35 := (eT.trans (statedProjEquivOfEq (by rw [pow_one]))).trans
     (statedProjCongr (glCongr φ) (glCongr_statedSU φ 3 5) (glCongr_statedScalars φ))
-  rw [← card_centralizer_mulEquiv e x]
+  rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv e x]
   exact four_dvd_card_centralizer_PSU35 (e x) (by rw [MulEquiv.orderOf_eq]; exact hx)
 
 end Concrete

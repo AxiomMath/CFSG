@@ -28,7 +28,7 @@ theorem T₁_eq : B.T₁ = (φ.T : Subgroup X) := by
     have : (⟨y, hy⟩ : ↥(φ.T : Subgroup X)) ∈ B.T₁.subgroupOf φ.T := h ▸ mem_top _
     exact this
   obtain ⟨⟨y, hyT⟩, hyN, hyT₁⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyT₁' : y ∉ B.T₁ := fun h => hyT₁ (mem_subgroupOf.mpr h)
   have hconj : ∀ g ∈ B.T₁, y * g * y⁻¹ ∈ B.T₁ := fun g hg => by
     have := (mem_normalizer_iff.mp hyN ⟨g, B.T₁_le hg⟩).mp (mem_subgroupOf.mpr hg)

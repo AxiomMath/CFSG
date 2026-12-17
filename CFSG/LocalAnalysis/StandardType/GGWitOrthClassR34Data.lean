@@ -110,9 +110,6 @@ theorem owR34_chainA5_9 :
     owR34_XA5 14 = owR34_reflect owR34_wA5 (owR34_aA5 4) (owR34_XA5 12) := by
   decide +kernel
 
-theorem owR34_zmod3_eq_one_or_two : ∀ x : ZMod 3, x ≠ 0 → x = 1 ∨ x = 2 := by
-  decide +kernel
-
 end CFSG.StandardType.ZS
 
 end

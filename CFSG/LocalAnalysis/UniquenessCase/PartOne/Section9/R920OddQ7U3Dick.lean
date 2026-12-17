@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3Dickson
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,7 +20,7 @@ theorem psl2_normalizer_three_eq_or_top
     (hAH : Subgroup.normalizer (A : Set (PSL2MatrixGroup K)) ≤ H) :
     H = Subgroup.normalizer (A : Set (PSL2MatrixGroup K)) ∨ H = ⊤ := by
   have hp : p.Prime := Fact.out
-  have hf0 : f ≠ 0 := CFSG.BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hK
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hK
   have hodd : Nat.card K % 2 = 1 := by
     rw [hK]
     exact Nat.odd_iff.1 (hp.eq_two_or_odd'.resolve_left hp2).pow

@@ -5,6 +5,8 @@ public import Certificates.Data.YamakiZRig
 public import CFSG.Certificates.Kernel.Misc.BfsEnumSound
 public import CFSG.Certificates.Kernel.Misc.BfsKSound
 public import CFSG.Certificates.Kernel.Sp62Pk.Sound
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.G2Three.Tables
 
 public section
 
@@ -66,14 +68,6 @@ theorem decide_arrN {A B : ℕ} (hA : A < 2 ^ 36) (hB : B < 2 ^ 36) :
   apply Bool.eq_iff_iff.2
   rw [decide_eq_true_eq, Nat.beq_eq]
   exact ⟨arrN_inj hA hB, fun h => by rw [h]⟩
-
-theorem countP_range_congr {n : ℕ} {p q : ℕ → Bool} (h : ∀ i < n, p i = q i) :
-    (List.range n).countP p = (List.range n).countP q := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.range_succ, List.countP_append, List.countP_append, ih fun i hi => h i (by omega)]
-    simp [h n (by omega)]
 
 variable {R : ℕ → ℕ}
 

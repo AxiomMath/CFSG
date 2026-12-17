@@ -3,7 +3,12 @@ module
 public import CFSG.HardMathSupport.Dickson.Bal207.Fam3D42Outer
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434D42Link
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.L28Leaf
-public import Certificates.Certificate17525
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.D4.Facts
+import Certificates.Kernel.D4.L3Facts
+public import Certificates.Data.Fam3D42
+public meta import Certificates.Data.Fam3D42
+import CFSG.Shared.Quasithin.Recognition.CertF8
 
 public section
 
@@ -24,10 +29,10 @@ theorem caseA3_spec :
       Nat.card d4L = 504 ∧
       ∀ w ∈ l28Words, CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW
         (fun i : Fin 2 => permOfArr 2457 (lGens ())[i.val]!) w = 1 := by
-  have h := Certificates.certificate17525
+  have h := CertificateChecks.KernelD4.caseA3_ok
   simp only [caseA3Check, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h5⟩ := h
-  have hCe : enumOK 2457 d4CAGens d4Keys d4CACert = true := centOKP_enum d4_caseA_check
+  have hCe : enumOK 2457 d4CAGens d4Keys d4CACert = true := centOKP_enum CertificateChecks.KernelD4.caseA_ok
   have hval : ∀ k < d4CAGens.size, validA 2457 d4CAGens[k]! = true :=
     fun k hk => enumOK_gens_valid hCe hk
   obtain ⟨hder, hLcard⟩ := commutator_le_of_derivedLeOK d4Keys_lt hval h1
@@ -102,7 +107,7 @@ theorem compShape_x0
   have hZ : center ↥(d4L.subgroupOf d4P) = ⊥ := b3Lie_center_eq_bot hnab
   have hq : CFSG.Open.IsQuasisimple ↥(d4L.subgroupOf d4P) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
-      (LieSemisimple.isQuasisimple_of_isSimpleGroup hs hnab)
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnab)
   have hT : G28CompType (↥(d4L.subgroupOf d4P) ⧸ center ↥(d4L.subgroupOf d4P)) :=
     isoInvariant_g28CompType _ _ (((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).trans ((eN.trans eQ).trans e1.symm)).symm
@@ -138,6 +143,7 @@ theorem compShape_x1
       (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
   exact compShape_of_isSolvable _ (Group.isSolvable_of_isSolvable_injective hι)
 
+set_option maxRecDepth 100000 in
 theorem compShape_conj_d4P
     (y : ↥d4P) (hy : orderOf y = 3) : CompShape G28CompType (MulAut.conj y) := by
   have hyo : orderOf (y : Equiv.Perm (Fin 2457)) = 3 := by rw [orderOf_coe]; exact hy
@@ -154,7 +160,7 @@ theorem compShape_conj_d4P
     group
   refine CompShape.of_congr isoInvariant_g28CompType
     ((MulAut.conj κ⁻¹ : MulAut ↥d4P) : ↥d4P ≃* ↥d4P) ?_
-  rw [excRee_congr_self, ← map_inv MulAut.conj, ← map_mul MulAut.conj, ← map_mul MulAut.conj,
+  rw [congr_self_eq, ← map_inv MulAut.conj, ← map_mul MulAut.conj, ← map_mul MulAut.conj,
     inv_inv]
   rcases (by omega : d4Rec.getD j 0 = 0 ∨ d4Rec.getD j 0 = 1) with h | h
   · rw [h] at hz

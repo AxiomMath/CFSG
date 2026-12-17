@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAu
 import CFSG.GroupTheory.ABGLocalTools.PStabilityCoreGW
 import CFSG.CharacterTheory.Blocks.BrauerInduction
 import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -85,7 +89,7 @@ theorem mem_or_mul_mem_of_isCyclic_outer {N O W V : Subgroup M} [N.Normal] (hNO 
   by_cases hy1 : ψ y = 1
   · exact Or.inl (hker y hyW hy1)
   · have hy2 : orderOf (ψ y) = 2 := orderOf_eq_prime (by rw [sq, ← map_mul, hy, map_one]) hy1
-    have e := CFSG.ABGLocalTools.eq_of_orderOf_eq_two_of_isCyclic hy2 hτ2
+    have e := Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic hy2 hτ2
     refine Or.inr (hker _ (mul_mem hyW hτW) ?_)
     rw [map_mul, e, ← map_mul, hτ, map_one]
 
@@ -121,14 +125,14 @@ theorem mem_or_mul_mem_of_isCyclic_outer_bar {X S T : Subgroup G'} {t y : G'} (h
   have hW' : IsPGroup 2 (barSub X (T ⊔ zpowers y)) :=
     (hW.comap_subtype : IsPGroup 2 ((T ⊔ zpowers y).subgroupOf (normalizer (X : Set G')))).map _
   have hVW : barSub X S ≤ barSub X (T ⊔ zpowers y) :=
-    map_mono fun z hz => mem_subgroupOf.mpr (mem_sup_left (hST (mem_subgroupOf.mp hz)))
+    map_mono fun z hz => mem_subgroupOf.mpr (Subgroup.mem_sup_left (hST (mem_subgroupOf.mp hz)))
   have hWN : barSub X (T ⊔ zpowers y) ⊓ N = barSub X S :=
     eq_of_le_of_sylow_map hSyl (hW'.to_le inf_le_left) (le_inf hVW hSN) inf_le_right
   have htX : t ∈ normalizer (X : Set G') := hTX htT
   have hτW : barMap X ⟨t, htX⟩ ∈ barSub X (T ⊔ zpowers y) :=
-    ⟨⟨t, htX⟩, mem_subgroupOf.mpr (mem_sup_left htT), rfl⟩
+    ⟨⟨t, htX⟩, mem_subgroupOf.mpr (Subgroup.mem_sup_left htT), rfl⟩
   have hyW : barMap X ⟨y, hyX⟩ ∈ barSub X (T ⊔ zpowers y) :=
-    ⟨⟨y, hyX⟩, mem_subgroupOf.mpr (mem_sup_right (mem_zpowers y)), rfl⟩
+    ⟨⟨y, hyX⟩, mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers y)), rfl⟩
   have hτ : barMap X ⟨t, htX⟩ * barMap X ⟨t, htX⟩ = 1 := by
     rw [← map_mul, barMap_eq_one_iff]
     change t * t ∈ X
@@ -165,14 +169,14 @@ theorem mem_Q_of_inner (hS : Setup L K n φ (zpowers t) t) {W : Subgroup G} (hW 
   have h0 : l⁻¹ * x ∈ centralizer (L : Set G) :=
     inv_mul_mem_centralizer φ _ (φ.symm a) (by rw [MulEquiv.apply_symm_apply]; exact ha.symm)
   have hc : l⁻¹ * x ∈ zpowers t := hS.mem_T h0 (mul_mem (inv_mem (hS.L_le hlL)) hxC)
-  have hcW : l⁻¹ * x ∈ W := hQW (mem_sup_right hc)
+  have hcW : l⁻¹ * x ∈ W := hQW (Subgroup.mem_sup_right hc)
   have hlW : l ∈ W := by simpa using mul_mem hxW (inv_mem hcW)
   obtain ⟨R, hR⟩ := exists_sylow_pull (G := G) φ
   have hWL : W ⊓ L = pull φ (antiUnipotent K) := eq_of_le_of_sylow_map ⟨R, hR⟩
     hW.to_inf_left (le_inf (le_sup_left.trans hQW) (pull_le φ _)) inf_le_right
   have hlP : l ∈ pull φ (antiUnipotent K) := hWL ▸ mem_inf.mpr ⟨hlW, hlL⟩
-  simpa using mul_mem (mem_sup_left hlP : l ∈ pull φ (antiUnipotent K) ⊔ zpowers t)
-    (mem_sup_right hc)
+  simpa using mul_mem (Subgroup.mem_sup_left hlP : l ∈ pull φ (antiUnipotent K) ⊔ zpowers t)
+    (Subgroup.mem_sup_right hc)
 
 theorem comm_mem_P (hS : Setup L K n φ (zpowers t) t) {W : Subgroup G} (hW : IsPGroup 2 W)
     (hQW : pull φ (antiUnipotent K) ⊔ zpowers t ≤ W) {x y : G}
@@ -209,7 +213,7 @@ theorem comm_mem_P (hS : Setup L K n φ (zpowers t) t) {W : Subgroup G} (hW : Is
     obtain ⟨hzW, hzC⟩ := mem_inf.mp z.2
     have hzQ := mem_Q_of_inner hS hW hQW hzW hzC hq
     obtain ⟨p, hp, c, hc, hpc⟩ := hS.mem_Q.mp hzQ
-    have hcH : c ∈ H := mem_inf.mpr ⟨hQW (mem_sup_right hc), hS.T_le_C hc⟩
+    have hcH : c ∈ H := mem_inf.mpr ⟨hQW (Subgroup.mem_sup_right hc), hS.T_le_C hc⟩
     have hzc : (QuotientGroup.mk z : H ⧸ P.subgroupOf H) = QuotientGroup.mk ⟨c, hcH⟩ := by
       rw [QuotientGroup.eq, mem_subgroupOf]
       have hpc' : p * c = c * p := hS.comm_L_T (pull_le φ _ hp) hc
@@ -328,16 +332,16 @@ theorem normalizer_Q_le_normalizer_S (h : FCHyp L K n φ t)
     have hx' : g * x * g⁻¹ ∈ 𝐗[j].map (MulAut.conj g).toMonoidHom := ⟨x, hx, by simp⟩
     rcases h.map_B hg j with hk | hk
     · rw [map_X_eq h hbt hk] at hx'
-      exact mem_sup_left hx'
+      exact Subgroup.mem_sup_left hx'
     · rw [map_X_eq h hbt hk] at hx'
-      exact mem_sup_right hx'
-  exact mem_normalizer_of_conj_le fun x hx => conj_mem_of_sup (hX Axis.one) (hX Axis.two) hx
+      exact Subgroup.mem_sup_right hx'
+  exact mem_normalizer_of_forall fun x hx => conj_mem_of_sup (hX Axis.one) (hX Axis.two) hx
 
 theorem centralizer_inf_normalizer_le (h : FCHyp L K n φ t)
     (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) :
     𝐂 ⊓ normalizer (𝐓₀ : Set G) ≤ normalizer (𝐐 : Set G) := by
   rintro c ⟨hcC, hcN⟩
-  refine mem_normalizer_of_conj_le fun q hq => ?_
+  refine mem_normalizer_of_forall fun q hq => ?_
   have hqT : q ∈ 𝐓₀ ⊓ 𝐂 := (T_inf_C h hbt).ge hq
   rw [← T_inf_C h hbt]
   exact mem_inf.mpr ⟨(mem_normalizer_iff.mp hcN q).mp (mem_inf.mp hqT).1,
@@ -354,7 +358,7 @@ theorem exists_conj_of_conj_mem_T (h : FCHyp L K n φ t)
   rw [← SetLike.mem_coe, ← S_mul_t h hbt] at hg
   obtain ⟨s, hs, c, hc, hsc⟩ := Set.mem_mul.mp hg
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hc
-  rcases zpow_eq_one_or_eq h.setup.t_mul_t j with h1 | h1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq h.setup.t_mul_t j with h1 | h1
   · rw [h1, mul_one] at hsc
     rw [← hsc] at hgS
     exact absurd hs hgS
@@ -402,7 +406,7 @@ theorem isPerfect [IsSimpleGroup G] (φ : L ≃* antiSp K) : Group.IsPerfect G :
     have hx : uElt (1 : K) 0 0 0 = 1 := by
       refine eq_one_of_forall_commute fun z => φ.symm.injective (Subtype.ext ?_)
       rw [map_mul, map_mul, coe_mul, coe_mul, hab]
-    rw [← uElt_zero_eq_one] at hx
+    rw [← UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at hx
     exact one_ne_zero (uElt_inj hx).1
   · exact hc
 

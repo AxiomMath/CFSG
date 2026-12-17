@@ -13,10 +13,10 @@ theorem absD_of_planeFact {B : Subgroup (V7 ≃ₗ[ZMod 3] V7)} {k : Nat} (hP : 
     {G : V7 ≃ₗ[ZMod 3] V7} (hG : (G : V7 →ₗ[ZMod 3] V7) = twL k) :
     ∃ ψ ∈ B, ∀ v ∈ Dplane, ψ (G v) ∈ Dplane := by
   obtain ⟨ψ, hψB, h1, h2⟩ := hP
-  have hGv : ∀ v, twL k v = G v := fun v => by rw [← hG, LinearEquiv.coe_coe]
+  have hGv : ∀ v, twL k v = G v := fun v => by rw [← hG, LinearEquiv.coe_toLinearMap]
   rw [hGv, hGv] at h1 h2
   have hspan : Submodule.span (ZMod 3) {G e0, G wb} = Dplane.map (G : V7 →ₗ[ZMod 3] V7) := by
-    rw [Dplane, Submodule.map_span, Set.image_pair, LinearEquiv.coe_coe]
+    rw [Dplane, Submodule.map_span, Set.image_pair, LinearEquiv.coe_toLinearMap]
   have hle : Dplane.map (ψ : V7 →ₗ[ZMod 3] V7) ≤ Dplane.map (G : V7 →ₗ[ZMod 3] V7) := by
     rw [Dplane, Submodule.map_span, Submodule.span_le, Set.image_pair, Set.pair_subset_iff,
       ← Dplane, ← hspan]
@@ -29,7 +29,7 @@ theorem absD_of_planeFact {B : Subgroup (V7 ≃ₗ[ZMod 3] V7)} {k : Nat} (hP : 
     rw [heq]
     exact Submodule.mem_map_of_mem hv
   obtain ⟨u, hu, hψu⟩ := hm
-  rw [LinearEquiv.coe_coe] at hψu
+  rw [LinearEquiv.coe_toLinearMap] at hψu
   rw [← hψu]
   change ψ.symm (ψ u) ∈ Dplane
   rw [LinearEquiv.symm_apply_apply]

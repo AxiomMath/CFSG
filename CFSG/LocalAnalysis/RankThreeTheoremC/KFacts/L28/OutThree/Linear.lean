@@ -26,7 +26,6 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.AltSixBo
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.BlockCensus
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 import CFSG.RankThree.PartOne.N143.LowTwoRankSplit
 import CFSG.RankThree.PartOne.N143.SectionCenter
@@ -47,19 +46,20 @@ import CFSG.Sporadic.Bridge.TableSurj
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
 import CFSG.Sporadic.Fi24.Simple
-import CFSG.Sporadic.Presentation.Fi24PrimeExact
 import CFSG.StronglyEmbedded.BenderNormalSeries
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate1016Base
-import Certificates.Certificate19800
-import Certificates.Certificate2
-import Certificates.Certificate9207
 import Certificates.Certificate9591
 import Certificates.Certificate9594
 import Certificates.Certificate9595
 import Certificates.Certificate9597
 import Certificates.Certificate9602
+import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import Certificates.Certificate9113
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -120,12 +120,6 @@ theorem autThreePowInner_of_psl_two [Finite S] {p f : ℕ}
     ⟨e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F).symm⟩
   exact autThreePowInner_of_not_three_dvd_outer
     (not_three_dvd_of_dvd_mul hout hf3 (Nat.gcd_dvd_left 2 _))
-
-theorem gcd_three_sub_one {q : ℕ} (hq : q % 3 = 2) : Nat.gcd 3 (q - 1) = 1 :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega)
-
-theorem gcd_three_add_one {q : ℕ} (hq : q % 3 = 1) : Nat.gcd 3 (q + 1) = 1 :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega)
 
 theorem outCommInner_of_psl_three {p f : ℕ} (h : StatedClassicalModel S .PSL 3 p f)
     (hq : p ^ f % 3 = 2) : OutCommInner S := by

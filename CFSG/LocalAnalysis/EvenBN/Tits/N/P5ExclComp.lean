@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4GoldExcl
 import CFSG.Goldschmidt.Steps.LemmaXCore
 import CFSG.Goldschmidt.Steps.Red2Basic
 import CFSG.Goldschmidt.Steps.PropHSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -41,11 +45,6 @@ theorem eq_one_of_central_component {Q : Type} [Group Q] [Finite Q] (hO : goldsc
   rw [hR] at hzp
   exact Subgroup.mem_bot.1 hzp
 
-theorem map_mem_of_map_eq {Q : Type*} [Group Q] {e : MulAut Q} {K : Subgroup Q}
-    (h : K.map e.toMonoidHom = K) {k : Q} (hk : k ∈ K) : e k ∈ K := by
-  have : e k ∈ K.map e.toMonoidHom := ⟨k, hk, rfl⟩
-  rwa [h] at this
-
 theorem exists_preimage_of_map_eq {Q : Type*} [Group Q] {e : MulAut Q} {K : Subgroup Q}
     (h : K.map e.toMonoidHom = K) {k : Q} (hk : k ∈ K) : ∃ k' ∈ K, e k' = k := by
   rw [← h] at hk
@@ -66,8 +65,8 @@ theorem exists_involution_of_component {Q : Type} [Group Q] [Finite Q] (P : Sylo
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsub : K.IsSubnormal := G310.isSubnormal_of_isComponentOf hK
   obtain ⟨R, hR⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal P hsub
-  obtain ⟨s, hsR, hs2⟩ := PropHSetup.exists_orderOf_eq_two R.isPGroup
-    (R.ne_bot_of_dvd_card (LemmaX.two_dvd_card_of_isQuasisimple hK.2.2))
+  obtain ⟨s, hsR, hs2⟩ := ABGTheoremB.exists_orderOf_eq_two R.isPGroup
+    (R.ne_bot_of_dvd_card (GLTheoremA.I113.two_dvd_card_of_quasisimple hK.2.2))
   have hs2' : orderOf (s : Q) = 2 := (Subgroup.orderOf_coe s).trans hs2
   have h1 : (s : Q) ∈ (R : Subgroup K).map K.subtype := ⟨s, hsR, rfl⟩
   rw [hR] at h1
@@ -181,7 +180,7 @@ theorem comp_transitive {Q : Type} [Group Q] [Finite Q] (hO : goldschmidtOddCore
     have := hK.2.2.2
     exact e.symm.isSimpleGroup
   have hGT : goldschmidtSimpleType Q :=
-    Red2.goldschmidtSimpleType_of_mulEquiv e.symm (hgold _ hK)
+    ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e.symm (hgold _ hK)
   have hAbS : Ab ≤ (Sb : Subgroup Q) := by
     rw [hAb]
     exact sup_le (by rw [hR]; exact bot_le) ((closure_le _).2 fun t ht => ht.1.1)

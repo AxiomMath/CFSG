@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.CubicFrameCW
 public import CFSG.HardMathSupport.Lang.Proving.CubicIrreducible
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_inv_comb (B : Matrix (Fin n) (Fin n) K) {l : K}
       U * (c 0 • (1 : Matrix (Fin n) (Fin n) K) + c 1 • B + c 2 • B ^ 2) = 1 ∧
       (c 0 • (1 : Matrix (Fin n) (Fin n) K) + c 1 • B + c 2 • B ^ 2) * U = 1 := by
   classical
-  have hirr := CFSG.HardMathSupport.Lang.Proving.irreducible_X_pow_three_sub_C hl
+  have hirr := irreducible_X_pow_three_sub_C hl
   set g : Polynomial K := Polynomial.C (c 2) * Polynomial.X ^ 2 + Polynomial.C (c 1) * Polynomial.X +
     Polynomial.C (c 0) with hg
   have hcoef : ∀ k, g.coeff k = if k = 0 then c 0 else if k = 1 then c 1 else if k = 2 then c 2
@@ -105,11 +106,13 @@ theorem exists_dual_vec (B : Matrix (Fin n) (Fin n) K) {l : K}
     have := congrFun this i
     simpa using this
   have hrank : M.rank = 3 := by
-    rw [Matrix.rank_eq_finrank_span_row, finrank_span_eq_card hind]
+    rw [← Matrix.finrank_span_range_row, finrank_span_eq_card hind]
     simp
   have hrange : LinearMap.range M.mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← Matrix.rank, hrank]
+    have h3 : Module.finrank K (LinearMap.range M.mulVecLin) = 3 := by
+      rw [Matrix.finrank_range_mulVecLin]; exact hrank
+    rw [h3]
     simp
   have : (Pi.single 0 1 : Fin 3 → K) ∈ LinearMap.range M.mulVecLin := by
     rw [hrange]; trivial

@@ -24,7 +24,7 @@ theorem benderData_proj {A : Type*} [Group A] [Finite A] {K : Subgroup A} {k : T
     BenderData K ((projUnitriangular 2 k).map θ.symm.toMonoidHom) n ∧
       Subgroup.normalizer (((projUnitriangular 2 k).map θ.symm.toMonoidHom : Subgroup K) :
         Set K) = (projUpperTriangular 2 k).map θ.symm.toMonoidHom := by
-  have : CharP k 2 := CFSG.ShultStronglyClosedTI.LinearModel.charP_two_of_card hk
+  have : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk
   set e : K ≃* SL(2, k) := θ.trans (projSLEquiv (k := k)).symm with he
   have h1 : (sl2UpperUnipotentSubgroup k).map (projSLEquiv (k := k)).toMonoidHom =
       projUnitriangular 2 k := by

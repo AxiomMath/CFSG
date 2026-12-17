@@ -20,7 +20,7 @@ theorem isDoubleCover_of_even (h : Sec5Ctx X n z N A M)
   obtain ⟨e⟩ := quotOddCore_equiv h.hAN h.hNA (fun c hc => by
     obtain ⟨a, ha, o, ho, hc'⟩ := h.exists_decomp hc (heven c hc)
     exact ⟨a, ha, o, ho, hc'⟩)
-  exact isDoubleCoverOfAlt_congr' e hA
+  exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv e hA
 
 end Sec5Ctx
 
@@ -77,7 +77,7 @@ theorem sec5_main (hF : Solomon75Frac53) {X : Type} [Group X] [Finite X] {n : �
     intro t' ht'N ht'2 ht'1 ht'z hconj
     have hsec : IsSec5Inv X (zpowers z) t' :=
       ⟨ht'N, fun h2 => by
-          rcases (mem_zpowers_iff_of_orderOf_two hz).1 h2 with h3 | h3
+          rcases (gzNo_mem_zpowers_iff hz).1 h2 with h3 | h3
           · exact ht'1 h3
           · exact ht'z h3,
         ht'2, by

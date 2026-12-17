@@ -1,24 +1,13 @@
 module
 
 public import Certificates.Data.Kernel.PcReach
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
 namespace CFSG.KC.PcReach
 
 open CFSG.KC.Enum
-
-theorem land_one_eq (S q : Nat) :
-    Nat.land (Nat.shiftRight S q) 1 = if S.testBit q then 1 else 0 := by
-  change (S >>> q) &&& 1 = _
-  rw [Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one (S >>> q) with h | h <;>
-    simp [Nat.testBit, Nat.one_and_eq_mod_two, h]
-
-theorem testBit_lor_shift (S p q : Nat) :
-    (Nat.lor S (Nat.shiftLeft 1 p)).testBit q = (S.testBit q || decide (p = q)) := by
-  change (S ||| 1 <<< p).testBit q = _
-  rw [Nat.testBit_or, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow]
 
 theorem natRec_reach (w m : Nat) (G recs : List Nat) (X : Nat) :
     Nat.rec (motive := fun _ => Bool) (reachC w m G 0 recs)
@@ -43,7 +32,7 @@ theorem reachC_sound {w m : Nat} {G : List Nat} {P : Nat → Prop}
           (fun n _ => reachC w m G (Nat.succ n) recs)
           (Nat.lor S (Nat.shiftLeft 1 (Nat.land r m)))) := rfl
     rw [e, natRec_reach] at h
-    simp only [Bool.and_eq_true, Nat.blt_eq, land_one_eq] at h
+    simp only [Bool.and_eq_true, Nat.blt_eq, ExcExtK.land_one_bit] at h
     obtain ⟨⟨⟨⟨hq, hp⟩, hg⟩, hpg⟩, hrest⟩ := h
     have hq' : S.testBit (Nat.land (Nat.shiftRight r w) m) = true := by
       revert hq

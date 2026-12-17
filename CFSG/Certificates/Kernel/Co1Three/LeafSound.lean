@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Co1BWordSound
 import CFSG.Certificates.Kernel.Co1BInvSound
 import all CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Leaf
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeKit
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem lk_vmF (M x : ℕ) : toVecD 24 (vmF 24 M x) = (MatK M)ᵀ *ᵥ toVecD 24
 theorem lk_ext {A B : M24} (h : ∀ x : ℕ, A *ᵥ toVecD 24 x = B *ᵥ toVecD 24 x) : A = B := by
   ext i j
   have := congrFun (h (1 <<< j.val)) i
-  rw [toVecD_shiftLeft, Matrix.mulVec_single_one, Matrix.mulVec_single_one] at this
+  rw [HardMathSupport.Dickson.I271.TabCo1.toVecD_shiftLeft24, Matrix.mulVec_single_one, Matrix.mulVec_single_one] at this
   simpa using this
 
 theorem lk_selV_nil (c : ℕ) : selV [] c = 0 := by simp [selV]
@@ -78,7 +79,7 @@ theorem lk_selV_xor (Bv : List Vec24) (a b : ℕ) : selV Bv (a ^^^ b) = selV Bv 
   simp only [selV, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Nat.testBit_xor]
-  cases a.testBit k <;> cases b.testBit k <;> simp [vec_add_self]
+  cases a.testBit k <;> cases b.testBit k <;> simp [CertificateChecks.KernelSporSch.Co1Full2135.add_self]
 
 theorem lk_selV_mod (Bv : List Vec24) (c : ℕ) : selV Bv (c % 2 ^ Bv.length) = selV Bv c := by
   unfold selV
@@ -221,7 +222,7 @@ theorem lk_snocT {Hs : List Rows} {g' : Rows} {e : List ℕ} (he : e.length = Hs
     (hG : ∀ h ∈ Hs, rowsMatrix 24 g' * rowsMatrix 24 h = rowsMatrix 24 h * rowsMatrix 24 g')
     (a : ℕ) : (rowsMatrix 24 (eltR (Hs ++ [g']) (e ++ [a])))ᵀ =
       (rowsMatrix 24 (eltR Hs e))ᵀ * (rowsMatrix 24 g')ᵀ ^ a := by
-  rw [lk_eltR_snoc Hs g' e he, rowsMatrix_mul24, rowsMatrix_pow24,
+  rw [lk_eltR_snoc Hs g' e he, Sporadic.Co1Schreier.rowsMatrix_mul, rowsMatrix_pow24,
     comm_pow24 (comm_eltR hG e).symm a, Matrix.transpose_mul, Matrix.transpose_pow]
 
 theorem lk_step {Hs : List Rows} {g' : Rows} {gt : ℕ} (hgt : MatK gt = (rowsMatrix 24 g')ᵀ)
@@ -252,7 +253,7 @@ theorem lk_K : ∀ H : List ℕ, (∀ g ∈ H, ∀ h ∈ H, MatK g * MatK h = Ma
   induction H using List.reverseRecOn with
   | nil =>
     intro _
-    simp [expVecs, eltR, lk_matK_one, rowsMatrix_one24]
+    simp [expVecs, eltR, lk_matK_one, Sporadic.Co1Schreier.rowsMatrix_one]
   | append_singleton H g ih =>
     intro hc
     have ih' := ih fun a ha b hb => hc a (List.mem_append_left _ ha) b (List.mem_append_left _ hb)
@@ -327,7 +328,7 @@ theorem lk_spanK (FW : List ℕ) (PT : ℕ) : ∀ (S : List ℕ) (i : ℕ),
     i + S.length = 24 ∧ ∀ k < S.length, selK FW (S.getD k 0) = pw2 (i + k) ^^^ fget PT (i + k) 24
   | [], i, h => ⟨by simpa using Nat.eq_of_beq_eq_true h, fun k hk => absurd hk (Nat.not_lt_zero _)⟩
   | s :: S, i, h => by
-    obtain ⟨h1, h2⟩ := lp_andB ((lp_strictB _ _).symm.trans h)
+    obtain ⟨h1, h2⟩ := lp_andB ((SurjK.Pf.strictB_m _ _).symm.trans h)
     obtain ⟨e, hk⟩ := lk_spanK FW PT S (i + 1) h2
     refine ⟨by rw [List.length_cons]; omega, fun k hk' => ?_⟩
     cases k with
@@ -357,7 +358,7 @@ theorem lk_testK {XB : ℕ → ℕ} {PT : ℕ} {B : List ℕ} {j x : ℕ} (h : t
       crdK B (vmF 24 PT x) >>> j = 1 := by
   unfold testK at h
   obtain ⟨h1, h⟩ := lp_andB h
-  rw [lp_strictB, lp_strictB] at h
+  rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m] at h
   obtain ⟨h2, h3⟩ := lp_andB h
   exact ⟨h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
 
@@ -369,7 +370,7 @@ theorem lk_testsR {XB : ℕ → ℕ} {PT : ℕ} {B : List ℕ} : ∀ (T : List (
     ∀ i < T.length, ∀ x ∈ T.getD i [], testK XB PT B (j + i) x = true
   | [], _, _, i, hi => absurd hi (Nat.not_lt_zero _)
   | xs :: T, j, h, i, hi => by
-    obtain ⟨h1, h2⟩ := lp_andB ((lp_strictB _ _).symm.trans h)
+    obtain ⟨h1, h2⟩ := lp_andB ((SurjK.Pf.strictB_m _ _).symm.trans h)
     cases i with
     | zero =>
       intro x hx
@@ -558,7 +559,7 @@ theorem leafK_facts {XB : ℕ → ℕ} {G : List ℕ} {piM w : ℕ} {S B : List 
     (hX0 : ∀ x, memK XB x = true → x < 2 ^ 24) (h : leafK XB G piM w S B T = true) :
     LeafFacts (G.map (unpackR 24)) (fun x => memK XB x = true) T.flatten := by
   obtain ⟨hG, hbody⟩ := lp_andB h
-  rw [leafBodyK, lp_strictB] at hbody
+  rw [leafBodyK, SurjK.Pf.strictB_m] at hbody
   generalize hPT : selK (eltsK (trL G)) piM = PT at hbody
   obtain ⟨hPP, hb⟩ := lp_andB hbody
   obtain ⟨-, hb⟩ := lp_andB hb
@@ -582,7 +583,7 @@ theorem leafK_facts {XB : ℕ → ℕ} {G : List ℕ} {piM w : ℕ} {S B : List 
   have hBv : (B.map (toVecD 24)).length = B.length := List.length_map _
   obtain ⟨hlen, hrec⟩ := lp_andB htests
   have hTlen : T.length = B.length := by
-    rw [← lk_lenT, ← lp_lenL]
+    rw [← lk_lenT, ← Co1Sub.lenL_eq_length]
     exact Nat.eq_of_beq_eq_true hlen
   have hlev : ∀ i < T.length, ∀ x ∈ T.getD i [], testK XB PT B i x = true := fun i hi x hx => by
     have := lk_testsR T 0 hrec i hi x hx
@@ -612,17 +613,17 @@ theorem leafK_facts {XB : ℕ → ℕ} {G : List ℕ} {piM w : ℕ} {S B : List 
     obtain ⟨hS24, hSk⟩ := lk_spanK (fwK ET w) PT S 0 hspan
     have e := congrArg (toVecD 24) (hSk i.val (by omega))
     rw [lk_fwK, lk_selK_vmF hETv, Nat.zero_add, toVecD_xor, lp_pw2, lk_fget PT i.isLt, ← hP,
-      ← Nat.one_shiftLeft, toVecD_shiftLeft] at e
+      ← Nat.one_shiftLeft, HardMathSupport.Dickson.I271.TabCo1.toVecD_shiftLeft24] at e
     exact e.symm
   ·
     refine ⟨B.map (toVecD 24), fun b hb => ?_, fun v => ?_, fun N hN1 hN2 => ?_⟩
     · obtain ⟨b0, hb0, rfl⟩ := List.mem_map.1 hb
       rw [hP, (hB b0 hb0).2]
-    · obtain ⟨x, -, rfl⟩ := exists_toVecD v
+    · obtain ⟨x, -, rfl⟩ := Co1ThirteenGlue.toVecD_surj v
       have hcr : ∀ r < 24, selK B (crdK B (CFSG.KLie.CT.fget PT r 24)) =
           CFSG.KLie.CT.fget PT r 24 := fun r hr => by
         have := lp_allN hcrd r hr
-        rw [lp_strictB, lp_strictB] at this
+        rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m] at this
         exact Nat.eq_of_beq_eq_true (lp_andB this).2
       obtain ⟨a, ha⟩ := lp_e_span hcr x
       exact ⟨a, by rw [← lk_toVecD_selK, ← ha, hP]⟩
@@ -697,17 +698,12 @@ theorem leafK_facts {XB : ℕ → ℕ} {G : List ℕ} {piM w : ℕ} {S B : List 
       intro b hb
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hb
       have hk' : k < B.length := by rw [← hBv]; exact hk
-      have hkt : k < lenL t := by rw [lp_lenL, htl]; exact hk'
+      have hkt : k < lenL t := by rw [Co1Sub.lenL_eq_length, htl]; exact hk'
       have hc3 := lp_allN hcube k hkt
-      rw [lp_strictB, lp_pw2] at hc3
+      rw [SurjK.Pf.strictB_m, lp_pw2] at hc3
       have e := List.getD_eq_getElem (B.map (toVecD 24)) 0 hk
       rw [← e, ← lk_selV_pow _ hk, pow_succ, pow_two, ← Matrix.mulVec_mulVec,
         ← Matrix.mulVec_mulVec, hlin, hlin, hlin, Nat.eq_of_beq_eq_true hc3]
-
-theorem getD_mem_of_lt {α : Type*} {L : List α} {k : ℕ} (d : α) (hk : k < L.length) :
-    L.getD k d ∈ L := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem hk
 
 theorem eq_one_of_leafFacts {gs : List Rows} {X : ℕ → Prop} {T : List ℕ}
     (hF : LeafFacts gs X T) {n : M24}
@@ -799,9 +795,9 @@ theorem eq_one_of_leafFacts {gs : List Rows} {X : ℕ → Prop} {T : List ℕ}
     rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, ← Matrix.mulVec_mulVec, hnu'] at h4
     exact h4
   have hker : ∀ v : Vec24, P *ᵥ (v + P *ᵥ v) = 0 := fun v => by
-    rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, hP2, vec_add_self]
+    rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, hP2, CertificateChecks.KernelSporSch.Co1Full2135.add_self]
   have hnv : ∀ v : Vec24, n *ᵥ v = (v + P *ᵥ v) + n *ᵥ (P *ᵥ v) := fun v => by
-    rw [← hK _ (hker v), ← Matrix.mulVec_add, add_assoc, vec_add_self, add_zero]
+    rw [← hK _ (hker v), ← Matrix.mulVec_add, add_assoc, CertificateChecks.KernelSporSch.Co1Full2135.add_self, add_zero]
   have hb3 : ∀ b ∈ Bv, (n ^ 3) *ᵥ b = b := by
     refine hsearch n (fun b hb => ?_) (fun x hx => ?_)
     · obtain ⟨c, hc⟩ := hcrd (n *ᵥ b)
@@ -817,10 +813,10 @@ theorem eq_one_of_leafFacts {gs : List Rows} {X : ℕ → Prop} {T : List ℕ}
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [Finset.mem_range] at hk
     split_ifs
-    · exact hb3 _ (getD_mem_of_lt 0 hk)
+    · exact hb3 _ (getD_mem' 0 hk)
     · exact Matrix.mulVec_zero _
   refine matrix_eq_one_of_mulVec fun v => ?_
-  rw [hnv, hI, add_assoc, vec_add_self, add_zero]
+  rw [hnv, hI, add_assoc, CertificateChecks.KernelSporSch.Co1Full2135.add_self, add_zero]
 
 theorem eq_one_of_leafK {XB : ℕ → ℕ} {G : List ℕ} {piM w : ℕ} {S B : List ℕ} {T : List (List ℕ)}
     (hX0 : ∀ x, memK XB x = true → x < 2 ^ 24) (h : leafK XB G piM w S B T = true) {n : M24}

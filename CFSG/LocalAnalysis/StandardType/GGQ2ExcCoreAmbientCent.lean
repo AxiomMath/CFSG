@@ -76,7 +76,7 @@ theorem exists_weylTuple_of_mem_normalizer {T₀ : Subgroup (ModGL τ L)}
       h * (canonicalRep (coxeterSystem τ) L w * rootDiagUnit τ b *
         (canonicalRep (coxeterSystem τ) L w)⁻¹) * h⁻¹ by group,
     canonicalRep_conj_rootDiagUnit,
-    CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm hh
+    RankThree.Chevalley.commute_of_mem_torusGroup hh
       (rootDiagUnit_mem_torusGroup (τ := τ) (K := L) (weylTuple w b)),
     mul_inv_cancel_right]
 

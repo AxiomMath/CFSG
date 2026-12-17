@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Reduced
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponents
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,7 +27,7 @@ theorem isElemAbelian_sup_zpowers (hp : p.Prime) {J : Subgroup X} (hJ : IsElemAb
       p * Nat.card J ≤ Nat.card (J ⊔ Subgroup.zpowers t : Subgroup X) := by
   have : Fact p.Prime := ⟨hp⟩
   have hJt : IsElemAbelian p (J ⊔ Subgroup.zpowers t) :=
-    elementary_abelian_sup_of_commuting p hJ (isElemAbelian_zpowers ht)
+    elementary_abelian_sup_of_commuting p hJ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht)
       (Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr htC))
   refine ⟨hJt, prime_mul_card_le_of_lt (elementary_isPGroup p _ hJt)
     (lt_of_le_of_ne le_sup_left fun heq => htJ ?_)⟩
@@ -39,7 +40,7 @@ theorem two_le_pRank_of_commute (hp : p.Prime) {H : Subgroup X} {a b : X} (ha : 
     (hbn : b ∉ Subgroup.zpowers a) (haH : a ∈ H) (hbH : b ∈ H) : 2 ≤ Open.pRank p H := by
   have hap : a ^ p = 1 := ha ▸ pow_orderOf_eq_one a
   have hbp : b ^ p = 1 := hb ▸ pow_orderOf_eq_one b
-  obtain ⟨hE, hcard⟩ := isElemAbelian_sup_zpowers hp (isElemAbelian_zpowers hap) hbp hab hbn
+  obtain ⟨hE, hcard⟩ := isElemAbelian_sup_zpowers hp (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap) hbp hab hbn
   rw [Nat.card_zpowers, ha] at hcard
   exact le_pRank_of_isElemAbelian_of_pow_le_card hp hE
     (sup_le (Subgroup.zpowers_le.mpr haH) (Subgroup.zpowers_le.mpr hbH))

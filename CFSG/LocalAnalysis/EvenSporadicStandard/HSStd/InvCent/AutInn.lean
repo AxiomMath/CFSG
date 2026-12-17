@@ -5,6 +5,12 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 
 import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.A6
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Util.Perfect
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,42 +19,20 @@ namespace CFSG.EvenSporadicStandard.HSStd.InvCent
 open Subgroup
 open scoped commutatorElement
 
-theorem mulAut_mul_conj_mul_inv {A : Type*} [Group A] (σ : MulAut A) (a : A) :
-    σ * MulAut.conj a * σ⁻¹ = MulAut.conj (σ a) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-theorem mulAut_conj_injective {A : Type*} [Group A] [IsSimpleGroup A]
-    (hnab : ∃ a b : A, a * b ≠ b * a) :
-    Function.Injective (MulAut.conj : A →* MulAut A) := by
-  rw [← MonoidHom.ker_eq_bot_iff, Subgroup.eq_bot_iff_forall]
-  intro c hc
-  rw [MonoidHom.mem_ker] at hc
-  apply CFSG.EvenSporadicStandard.SolomonRed.eq_one_of_central_of_simple hnab
-  intro x
-  have h : c * x * c⁻¹ = x := by
-    have := congrArg (fun f : MulAut A => f x) hc
-    simpa [MulAut.conj_apply] using this
-  have h2 : c * x = x * c := by
-    calc c * x = c * x * c⁻¹ * c := by group
-      _ = x * c := by rw [h]
-  exact h2.symm
-
 theorem eq_one_of_commute_conj {A : Type*} [Group A] [IsSimpleGroup A]
     (hnab : ∃ a b : A, a * b ≠ b * a) {σ : MulAut A}
     (h : ∀ a : A, σ * MulAut.conj a = MulAut.conj a * σ) : σ = 1 := by
-  have hinj := mulAut_conj_injective hnab
+  have hinj := conj_injective_of_simple hnab
   ext a
   show σ a = a
   apply hinj
-  rw [← mulAut_mul_conj_mul_inv σ a, h a, mul_inv_cancel_right]
+  rw [← Fischer.mul_conj_mul_inv σ a, h a, mul_inv_cancel_right]
 
 theorem rhyp_mulAut {A : Type*} [Group A] [IsSimpleGroup A]
     (hnab : ∃ a b : A, a * b ≠ b * a) :
     RHyp (MulAut A) (MulAut.conj : A →* MulAut A).range := by
   have hinj : Function.Injective (MulAut.conj : A →* MulAut A) :=
-    mulAut_conj_injective hnab
+    conj_injective_of_simple hnab
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · infer_instance
   · exact (MonoidHom.ofInjective hinj).symm.isSimpleGroup
@@ -70,7 +54,7 @@ theorem rhyp_mulAut {A : Type*} [Group A] [IsSimpleGroup A]
       refine eq_one_of_commute_conj hnab fun a => ?_
       have hInn : σ * MulAut.conj a * σ⁻¹ * (MulAut.conj a)⁻¹ ∈
           (MulAut.conj : A →* MulAut A).range := by
-        rw [mulAut_mul_conj_mul_inv, ← map_inv, ← map_mul]
+        rw [Fischer.mul_conj_mul_inv, ← map_inv, ← map_mul]
         exact ⟨σ a * a⁻¹, rfl⟩
       have hNmem : σ * MulAut.conj a * σ⁻¹ * (MulAut.conj a)⁻¹ ∈ N := by
         have hc := hN.conj_mem σ⁻¹ (inv_mem hσ) (MulAut.conj a)
@@ -101,7 +85,7 @@ theorem commutator_mulAut_alt6 :
   have hcenter : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp)
   have hnab : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a :=
-    CFSG.EvenSporadicStandard.SolomonRed.exists_noncommute_of_center_eq_bot hcenter
+    exists_ne_comm_of_center_eq_bot hcenter
   apply le_antisymm
   · rw [_root_.commutator_def, Subgroup.commutator_le]
     intro α _ β _
@@ -116,7 +100,7 @@ theorem commutator_mulAut_alt6 :
     rw [h1]
     group
   · have hperf : Group.IsPerfect (alternatingGroup (Fin 6)) :=
-      isPerfect_of_simple_of_nonab' hnab
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
     have hperf' : _root_.commutator (alternatingGroup (Fin 6)) = ⊤ :=
       hperf.commutator_eq_top
     have hmap :

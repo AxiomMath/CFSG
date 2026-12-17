@@ -8,17 +8,12 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.Overgrou
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.TwoLocalSylow
 import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaHPara
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.AGL81I811Defs
 import CFSG.Adapters.QiuzhenLegacy.FeitThompson.Gorenstein.RelativeZJ
 import CFSG.GroupTheory.SteinbergCBFTCores
-import CFSG.Sporadic.Schreier.J4SCheckBase
 import CFSG.Sporadic.Schreier.J4SBinaryBase
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
 import Lean.Data.Json
@@ -141,6 +136,7 @@ import TauCeti.LinearAlgebra.QuadraticForm.Isometry
 import TauCeti.LinearAlgebra.QuadraticForm.Prod
 import TauCeti.LinearAlgebra.SymplecticGroup
 import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -152,17 +148,12 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (AutThreePowInner)
 @[expose] def OutCommInner (X : Type*) [Group X] : Prop :=
   ∀ α β : MulAut X, α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : X →* MulAut X).range
 
-theorem mulAut_congr_conj {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem OutCommInner.of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
     (h : OutCommInner X') : OutCommInner X := by
   intro α β
   obtain ⟨x', hx'⟩ := h (MulAut.congr e α) (MulAut.congr e β)
   refine ⟨e.symm x', (MulAut.congr e).injective ?_⟩
-  rw [mulAut_congr_conj, MulEquiv.apply_symm_apply, hx']
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply, hx']
   simp only [map_mul, map_inv]
 
 theorem outCommInner_of_forall_inner {X : Type*} [Group X]
@@ -226,14 +217,6 @@ theorem sup_centralizer_eq_map_comap (K : Subgroup Y) :
     rw [hn']
     exact mul_mem_sup k.2 hc
 
-theorem mulAut_pow_apply {X : Type*} [Group X] (ψ : MulAut X) (m : ℕ) (x : X) :
-    (ψ ^ m) x = ψ^[m] x := by
-  induction m generalizing x with
-  | zero => rfl
-  | succ m ih =>
-    rw [pow_succ, Function.iterate_succ_apply, ← ih]
-    rfl
-
 theorem mem_sup_centralizer_of_autThreePowInner {K : Subgroup Y} (hK : AutThreePowInner K)
     {d : Y} (hd : d ∈ normalizer (K : Set Y)) {n : ℕ} (hn : d ^ 3 ^ n = 1) :
     d ∈ K ⊔ centralizer (K : Set Y) := by
@@ -242,7 +225,7 @@ theorem mem_sup_centralizer_of_autThreePowInner {K : Subgroup Y} (hK : AutThreeP
   have hd1 : (⟨d, hd⟩ : normalizer (K : Set Y)) ^ 3 ^ n = 1 := Subtype.ext (by simpa using hn)
   have hψ : ∀ x, (K.normalizerMonoidHom ⟨d, hd⟩)^[3 ^ n] x = x := by
     intro x
-    rw [← mulAut_pow_apply, ← map_pow, hd1, map_one]
+    rw [← om_mulAut_pow_apply, ← map_pow, hd1, map_one]
     rfl
   obtain ⟨a, ha⟩ := hK _ n hψ
   exact ⟨a, MulEquiv.ext fun x => (ha x).symm⟩
@@ -359,17 +342,5 @@ theorem pRank_three_top_eq_one {X : Type} [Group X] [Finite X]
   · have : Subsingleton P := Finite.card_le_one_iff_subsingleton.mp (by rw [hk, pow_zero])
     infer_instance
   · exact isCyclic_of_prime_card (by rw [hk, pow_one])
-
-theorem one_le_pRank_three_top {X : Type} [Group X] [Finite X] (h : 3 ∣ Nat.card X) :
-    1 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 h
-  have hA : Nat.card (Subgroup.zpowers g) = 3 := by rw [Nat.card_zpowers, hg]
-  have : IsCyclic (Subgroup.zpowers g) := isCyclic_of_prime_card hA
-  refine CFSG.SectionRank.le_pRank (by norm_num) le_top
-    ⟨IsCyclic.isMulCommutative, fun x hx => ?_⟩ (k := 1) (by rw [hA, pow_one])
-  have h1 := pow_card_eq_one' (G := Subgroup.zpowers g) (x := ⟨x, hx⟩)
-  rw [hA] at h1
-  exact congrArg Subtype.val h1
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.L28.OutThree

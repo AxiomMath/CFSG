@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.OddDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Sylow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -106,7 +108,7 @@ theorem OddInv.transport_μ_apply (p : OddInv α) (σ : Perm α) (x : α) :
 theorem mem_sylOddSub {p : OddInv α} {σ : Perm α} :
     σ ∈ sylOddSub p ↔ ∀ x, σ x = x ∨ σ x = p.μ x := Iff.rfl
 
-private theorem ao1_sylOddSub_mul_self {p : OddInv α} {σ : Perm α} (hσ : σ ∈ sylOddSub p) :
+public theorem ao1_sylOddSub_mul_self {p : OddInv α} {σ : Perm α} (hσ : σ ∈ sylOddSub p) :
     σ * σ = 1 := by
   have hσ' := mem_sylOddSub.mp hσ
   ext z

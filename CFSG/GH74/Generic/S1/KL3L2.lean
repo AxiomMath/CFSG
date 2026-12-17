@@ -27,11 +27,7 @@ theorem mat_one : mat (1 : ↥(StatedSL 2 K)) = 1 := rfl
 theorem mat_inv_mul (u : ↥(StatedSL 2 K)) : mat u⁻¹ * mat u = 1 := by
   rw [← mat_mul, inv_mul_cancel, mat_one]
 
-theorem mem_statedSL_iff' (A : GL (Fin 2) K) :
-    A ∈ StatedSL 2 K ↔ (A : Matrix (Fin 2) (Fin 2) K).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
-theorem det_mat (u : ↥(StatedSL 2 K)) : (mat u).det = 1 := (mem_statedSL_iff' _).1 u.2
+theorem det_mat (u : ↥(StatedSL 2 K)) : (mat u).det = 1 := (ComponentClassification.AutL2Facts.mem_statedSL_iff _).1 u.2
 
 
 
@@ -251,7 +247,7 @@ theorem kl3FamL2 : KL3FamL2 := by
     Ring.two_ne_zero (CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp hp2 hK)
   have h3 : (3 : F) = 0 := by
     have : Fintype F := Fintype.ofFinite F
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [← Nat.card_eq_fintype_card, hF3] at h
     exact_mod_cast h
   let φ : SL(3, F) →* StatedProj (StatedSL 2 K) :=

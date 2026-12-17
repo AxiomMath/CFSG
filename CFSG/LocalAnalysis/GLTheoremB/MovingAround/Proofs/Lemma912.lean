@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.Input20_1Proof
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CatalogSchreier
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBInputs
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -91,7 +93,7 @@ theorem alt7_isQuasisimple : CFSG.Open.IsQuasisimple ↥(alternatingGroup (Fin 7
   have hc : Subgroup.center ↥(alternatingGroup (Fin 7)) = ⊥ :=
     alternatingGroup.center_eq_bot h4
   exact (((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).isSimpleGroup_congr).2
-    S7.isSimple_Alt7
+    alt7_simple
 
 end AlphaStar
 
@@ -147,15 +149,15 @@ theorem lemma912TypeWeak :
     · rintro _ ⟨J', hJ', rfl⟩
       obtain ⟨hp3', hJ'M, hsn, hperf, hhat⟩ := hJ'
       refine ⟨le_top, ?_, ?_⟩
-      · have h1 := isSubnormal_comap' M.subtype hsn
+      · have h1 := IsSubnormal.comap M.subtype hsn
         rw [show M.comap M.subtype = ⊤ from Subgroup.subgroupOf_self M] at h1
-        have h2 := isSubnormal_map' π h1
+        have h2 := IsSubnormal.map π h1
         rwa [Subgroup.map_top_of_surjective π (QuotientGroup.mk'_surjective N)] at h2
       · have e1 := quotEquivTwoImage hJ'M hsn
         obtain ⟨f⟩ := hhat
         have hq : CFSG.Open.IsQuasisimple (↥J' ⧸ CFSG.pCore 2 ↥J') :=
-          CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv f.symm alt7_isQuasisimple
-        exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e1 hq
+          RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv f.symm alt7_isQuasisimple
+        exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e1 hq
     · rintro _ ⟨J', hJ', rfl⟩
       obtain ⟨hp3', hJ'M, hsn, hperf, hhat⟩ := hJ'
       exact nonempty_quot_center_alt7_of_equiv (quotEquivTwoImage hJ'M hsn) (Or.inl hhat)
@@ -292,15 +294,15 @@ theorem lemma912TypeWeak :
     have hjN : (⟨(j : G), hJM j.2⟩ : ↥M) ∈ N := (QuotientGroup.eq_one_iff _).1 hj1
     rw [← hNG] at hjN
     have hjP : (j : G) ∈ pCoreOf 2 M := (Subgroup.mem_subgroupOf).1 hjN
-    rw [mem_pCore_two_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     have := pCoreOf_inf_le (r := 2) M J ⟨hjP, j.2⟩
     rwa [inf_eq_right.2 hJM] at this
   have hq : CFSG.Open.IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (quotEquivTwoImage hJle hJX.2.1).symm hJX.2.2.2.2.2
   have hsn : IsSubnormal ι.range (sSup ℒ ⊓ Subgroup.centralizer ({bt} : Set (↥M ⧸ N))) := by
     rw [hιr, hlift]
-    exact isSubnormal_map' π (isSubnormal_comap' M.subtype hJX.2.1)
+    exact IsSubnormal.map π (IsSubnormal.comap M.subtype hJX.2.1)
   exact hLdata.exists_equiv_alt7 hbt3 hbℒ ι hιE hιb hsn hperf (CFSG.pCore 2 ↥J) hO2 hker hq
 
 theorem lemma912S_of_typeWeak : Lemma912S := by
@@ -312,7 +314,7 @@ theorem lemma912S_of_typeWeak : Lemma912S := by
   set C := Subgroup.centralizer ({b} : Set G) with hC
   set X := alphaStarOf p M ⊓ C with hX
   have hBM : B ≤ M := le_of_isPreUniquenessTwoLocal hSt hB hM
-  have hBC : B ≤ C := le_centralizer_of_mem hB.1.1 hb
+  have hBC : B ≤ C := GLTheoremA.isElemAbelian_le_centralizer hB.1.1 hb
   have hH₀X : M ⊓ C ≤ Subgroup.normalizer (X : Set G) := by
     intro g hg
     rw [mem_normalizer_iff_gLBConj_eq, hX, gLBConj_inf,
@@ -406,8 +408,6 @@ theorem lemma912S_of_typeWeak : Lemma912S := by
     rw [this]
     exact ⟨sq, hsq, rfl⟩
 
-theorem lemma912S_proved : Lemma912S := lemma912S_of_typeWeak
-
 theorem lemma912_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemma912S)
     (i20 : Input20_1) (i11 : Input11_6) (l23 : Lemma23) : Lemma912 := by
   intro G _ _ m p hSt B M hB hM hp3 b hb hb1 J hJX
@@ -418,7 +418,7 @@ theorem lemma912_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
   set C := Subgroup.centralizer ({b} : Set G) with hC
   set X := alphaStarOf p M ⊓ C with hX
   have hBM : B ≤ M := le_of_isPreUniquenessTwoLocal hSt hB hM
-  have hBC : B ≤ C := le_centralizer_of_mem hB.1.1 hb
+  have hBC : B ≤ C := GLTheoremA.isElemAbelian_le_centralizer hB.1.1 hb
   have hCtop : C ≠ ⊤ := centralizer_singleton_ne_top hSt hb1
   have hXC : X ≤ C := inf_le_right
   set H₀ := M ⊓ C with hH₀
@@ -430,7 +430,7 @@ theorem lemma912_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
       mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer hg.2)]
   have hBX : B ≤ Subgroup.normalizer (X : Set G) := fun x hx => hH₀X ⟨hBM hx, hBC hx⟩
   have hJH₀ : IsSubnormal J H₀ :=
-    isSubnormal_trans' hJX.2.1 (IsSubnormal.step hXH₀
+    GLTheoremA.I142N.isSubnormal_trans' hJX.2.1 (IsSubnormal.step hXH₀
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hXH₀).2 hH₀X) (IsSubnormal.refl H₀))
   obtain ⟨S, hS2, hBS, hSJ, hJS⟩ := hS G m p hSt B M hB hM hp3 b hb hb1 J hJX
   set Js := bConjJoin B J with hJs
@@ -440,7 +440,7 @@ theorem lemma912_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
   set π := QuotientGroup.mk' (GLAPPrimeCore p ↥C) with hπ
   have hQcore : GLAPPrimeCore p (↥C ⧸ GLAPPrimeCore p ↥C) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   have hQ : CFSG.Open.IsKGroup (↥C ⧸ GLAPPrimeCore p ↥C) :=
-    isKGroup_quotient' (isKGroup_of_isKProper hSt.kProper hCtop) _
+    Open.IsKGroup.quotient (isKGroup_of_isKProper hSt.kProper hCtop) _
   have hOut : ∀ K : Subgroup (↥C ⧸ GLAPPrimeCore p ↥C), IsComponentOf K ⊤ →
       Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥K) :=
     fun K hK => outer_solvable_of_component hSch hQ hK
@@ -508,8 +508,8 @@ theorem lemma912_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
     have hLM : L ≤ M := (le_sSup ⟨hL, hbal⟩ : L ≤ lambdaOf p B b).trans hlam
     exact barX_mono p (le_inf hLM hL.1)
   have hJbar : IsSubnormal (barX p C J) ⊤ :=
-    isSubnormal_trans'
-      (isSubnormal_of_le_of_le (isSubnormal_barX p hJH₀)
+    GLTheoremA.I142N.isSubnormal_trans'
+      (Quasithin.A3.subnormal_of_le_of_le (isSubnormal_barX p hJH₀)
         ((barX_mono p (le_bConjJoin B J)).trans hYΛ) hΛ')
       (isSubnormal_iSup_components _ (fun K hK => hK.1))
   set P : Subgroup G := ((barX p C J).comap π).map C.subtype with hP
@@ -528,7 +528,7 @@ theorem lemma912_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
     rw [Subgroup.coe_subtype, this]
     exact M.mul_mem hc'M hK0M
   have hJC : IsSubnormal J C :=
-    isSubnormal_trans' (isSubnormal_of_le_of_le hJH₀ hJP hPH₀) hPC
+    GLTheoremA.I142N.isSubnormal_trans' (Quasithin.A3.subnormal_of_le_of_le hJH₀ hJP hPH₀) hPC
   exact isTwoPrimeComp_of_le hJX hXC hJC
 
 end Main
@@ -537,7 +537,7 @@ end Lemma912
 
 theorem lemma912_of_inputs (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (i11 : Input11_6) :
     Lemma912Statement :=
-  Lemma912.lemma912_of_S hSch Lemma912.lemma912S_proved input20_1_proved i11 lemma23_proved
+  Lemma912.lemma912_of_S hSch CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma912.lemma912S_of_typeWeak input20_1_proved i11 lemma23_proved
 
 section Certified
 

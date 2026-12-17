@@ -13,7 +13,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
   CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
 open CFSG.KC.Misc.ArrEnum (permB pp_of_permB permB_of_pp pp_of_permOK)
 open CertificateChecks.KernelMisc.HS100
-open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP and_of)
+open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP)
 open CertificateChecks.KernelMisc.HS100.S0 (cK)
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256c CFSG.RankThree.PartTwo.Sec4.Item434SporGen
 

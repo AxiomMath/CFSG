@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.GL83PartI.I713.UnitaryDiag
 public import CFSG.Quasithin.EmptyFaithful.T1515eD
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Quasithin.Background.C1GNA7Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem pCoreOf_le_cQuot (Y₀ : Subgroup G) : CFSG.Open.pCoreOf 2 Y₀ ≤ cQuo
   intro x hx
   have hxY : x ∈ Y₀ := CFSG.openPCoreOf_le 2 Y₀ hx
   have hxs : (⟨x, hxY⟩ : ↥Y₀) ∈ CFSG.pCore 2 ↥Y₀ :=
-    (CFSG.mem_openPCoreOf_iff (⟨x, hxY⟩ : ↥Y₀)).mp hx
+    (PropU.pu_mem_pCoreOf_iff (⟨x, hxY⟩ : ↥Y₀)).mp hx
   have hinv : (⟨x⁻¹, Y₀.inv_mem hxY⟩ : ↥Y₀) ∈ CFSG.pCore 2 ↥Y₀ :=
     (CFSG.pCore 2 ↥Y₀).inv_mem hxs
   have hN : (CFSG.pCore 2 ↥Y₀).Normal := CFSG.pCore_normal
@@ -48,7 +49,7 @@ theorem pCoreOf_le_cQuot (Y₀ : Subgroup G) : CFSG.Open.pCoreOf 2 Y₀ ≤ cQuo
   have hc : (⟨y, hy⟩ : ↥Y₀) * ⟨x⁻¹, Y₀.inv_mem hxY⟩ * (⟨y, hy⟩ : ↥Y₀)⁻¹ ∈ CFSG.pCore 2 ↥Y₀ :=
     hN.conj_mem _ hinv _
   have hmem : y * x⁻¹ * y⁻¹ ∈ CFSG.Open.pCoreOf 2 Y₀ :=
-    (CFSG.mem_openPCoreOf_iff ((⟨y, hy⟩ : ↥Y₀) * ⟨x⁻¹, Y₀.inv_mem hxY⟩ *
+    (PropU.pu_mem_pCoreOf_iff ((⟨y, hy⟩ : ↥Y₀) * ⟨x⁻¹, Y₀.inv_mem hxY⟩ *
       (⟨y, hy⟩ : ↥Y₀)⁻¹)).mpr hc
   have e : x * y * x⁻¹ * y⁻¹ = x * (y * x⁻¹ * y⁻¹) := by group
   rw [e]
@@ -280,14 +281,6 @@ theorem exists_noncomm_of_simple_pRank {X : Type} [Group X] [Finite X] [IsSimple
   have h1 := CFSG.SectionRank.pRank_le_one_of_isCyclic (p := 3) Nat.prime_three htop
   omega
 
-theorem three_dvd_card_of_two_le_pRank {X : Type} [Group X] [Finite X]
-    (hr : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X)) : 3 ∣ Nat.card X := by
-  obtain ⟨E, -, -, hE⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) (⊤ : Subgroup X)
-  have h9 : 3 ^ 2 ∣ Nat.card E := by
-    rw [hE]
-    exact pow_dvd_pow 3 hr
-  exact ((dvd_pow_self 3 two_ne_zero).trans h9).trans (Subgroup.card_subgroup_dvd_card E)
-
 theorem lBar_simple_and_pRank
     (h : Sec14Std G A c L) :
     IsSimpleGroup (↥L ⧸ aschbacherSolvableCore 3 ↥L) ∧
@@ -415,18 +408,6 @@ theorem inf_cQuot_le_theta (h : Sec17Std G A c L Y₀)
   have hmem : (⟨x, hxL⟩ : ↥L) ∈ S := Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨hxL, hxC⟩)
   exact Subgroup.mem_map.mpr ⟨⟨x, hxL⟩, hS_le hmem, rfl⟩
 
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer_D1 {H : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (H : Set G)) :
-    H.map (MulAut.conj x).toMonoidHom = H := by
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hx y).mp hy
-  · intro y hy
-    refine ⟨x⁻¹ * y * x⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp (inv_mem hx) y).mp hy, ?_⟩
-    show x * (x⁻¹ * y * x⁻¹⁻¹) * x⁻¹ = y
-    group
-
 abbrev nH (c : G) : Subgroup G := Subgroup.normalizer ((Subgroup.zpowers c : Subgroup G) : Set G)
 
 theorem normalizer_zpowers_le_normalizer_L (h : Sec14Std G A c L) (h3 : 3 ∣ Nat.card L) :
@@ -434,7 +415,7 @@ theorem normalizer_zpowers_le_normalizer_L (h : Sec14Std G A c L) (h3 : 3 ∣ Na
   intro x hx
   have hx' : x ∈ Subgroup.normalizer ((Subgroup.zpowers c : Subgroup G) : Set G) := hx
   have hmap : (Subgroup.zpowers c).map (MulAut.conj x).toMonoidHom = Subgroup.zpowers c :=
-    map_conj_eq_of_mem_normalizer_D1 hx'
+    map_conj_eq_self hx'
   have hzc : Subgroup.zpowers (x * c * x⁻¹) = Subgroup.zpowers c := by
     have h1 := MonoidHom.map_zpowers (MulAut.conj x).toMonoidHom c
     rw [hmap] at h1
@@ -450,11 +431,11 @@ theorem normalizer_zpowers_le_normalizer_L (h : Sec14Std G A c L) (h3 : 3 ∣ Na
     exact h3
   have hEq : L.map (MulAut.conj x).toMonoidHom = L :=
     (h.chosen136.2 c h.zpowers_mem_omegaA L h.mem_lA).2 _ hLc h3'
-  exact CFSG.RankThree.PartTwo.Sec14.mem_normalizer_of_map_conj_eq hEq
+  exact mem_normalizer_of_map_conj_eq_self hEq
 
 theorem le_nH_of_mem_lA (h : Sec14Std G A c L) : L ≤ nH c :=
   (CFSG.RankThree.PartTwo.Sec14.le_centralizer_of_mem_thetaComponentsAt h.mem_lA.1).trans
-    (CFSG.RankThree.PartTwo.Sec14.centralizer_singleton_le_normalizer_zpowers c)
+    (ggCentralizer_le_normalizer_zpowers c)
 
 theorem isSolvable_centralizer_of_pRank_aux {Γ : Type*} [Group Γ] [Finite Γ]
     (hO : CFSG.pPrimeCore 3 Γ = ⊥) {z : Γ} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
@@ -507,7 +488,7 @@ theorem case148One_of_img_three_prime {LB : Subgroup G → Subgroup G} {Y : Subg
   have hcop : Nat.Coprime 3 (Nat.card ↥(((deltaZero A LB Y).subgroupOf Y).map
       (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥Y)))) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hcard
-  have hle := CFSG.le_pPrimeCore_of_normal_coprime (G := ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) hnorm hcop
+  have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore (G := ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) hnorm hcop
   have hbot : CFSG.pPrimeCore 3 (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) = ⊥ :=
     CFSG.pPrimeCore_quotient_eq_bot Nat.prime_three
   rw [hbot] at hle

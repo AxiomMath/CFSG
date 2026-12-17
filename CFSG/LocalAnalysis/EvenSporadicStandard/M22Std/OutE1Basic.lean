@@ -93,7 +93,7 @@ theorem card_image (hzE : z ∈ E) : Nat.card (E.map θ) * 2 = Nat.card E := by
   let θE : E →* M := θ.comp E.subtype
   have hmap : E.map θ = θE.range := by
     ext m
-    simp [θE, Subgroup.mem_map, MonoidHom.mem_range]
+    simp [θE, Subgroup.mem_map]
   have hker : θE.ker = (zpowers z).subgroupOf E := by
     ext g
     simp only [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]

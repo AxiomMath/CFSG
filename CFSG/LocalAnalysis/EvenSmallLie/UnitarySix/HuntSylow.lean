@@ -39,40 +39,15 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
 namespace CFSG.EvenSmallLie.UnitarySix.Hunt
 
 open Subgroup
-
-theorem card_sylow_of_card_eq {K : Type*} [Group K] [Finite K] {p n m : ℕ} [hp : Fact p.Prime]
-    (hK : Nat.card K = p ^ n * m) (hm : ¬p ∣ m) (P : Sylow p K) : Nat.card P = p ^ n := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
-  rw [P.card_eq_multiplicity, hK, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0,
-    Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, hp.out.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd hm, smul_eq_mul, mul_one, add_zero]
-
-theorem four_dvd_card_support {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
-    (h2 : σ ^ 2 = 1) (hs : Equiv.Perm.sign σ = 1) : 4 ∣ σ.support.card := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc := Equiv.Perm.cycleType_of_pow_prime_eq_one h2
-  set k := Multiset.card σ.cycleType
-  have hsum : σ.support.card = k * 2 := by
-    rw [← Equiv.Perm.sum_cycleType, hc, Multiset.sum_replicate, smul_eq_mul]
-  have hsign := Equiv.Perm.sign_of_cycleType σ
-  rw [hs, hc, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at hsign
-  have he : Even (k * 2 + k) := by
-    rcases Nat.even_or_odd (k * 2 + k) with h | h
-    · exact h
-    · rw [h.neg_one_pow] at hsign
-      exact absurd hsign (by decide)
-  have hk : Even k := by
-    have h2k : Even (k * 2) := even_two.mul_left k
-    exact (Nat.even_add.1 he).1 h2k
-  obtain ⟨j, hj⟩ := hk
-  rw [hsum, hj]
-  exact ⟨j, by ring⟩
 
 variable {G : Type} [Group G]
 
@@ -146,8 +121,8 @@ theorem card_sylow_of_fixed [Finite G] (hG : ∀ K : Subgroup G, K.index ≠ 2) 
         calc (x : G) * t = t * x * t⁻¹ * t := by rw [hx']
           _ = t * x := by group
     rw [e, Set.ncard_image_of_injective _ Subtype.val_injective, Set.ncard_coe_finset]
-  have hcard : σ.support.card + 694 = Fintype.card {s : G // IsConj t s} := by
-    rw [← hfixσ, Equiv.Perm.support, add_comm, Finset.card_filter_add_card_filter_not,
+  have hcard : σ.supportFinset.card + 694 = Fintype.card {s : G // IsConj t s} := by
+    rw [← hfixσ, Equiv.Perm.supportFinset, add_comm, Finset.card_filter_add_card_filter_not,
       Finset.card_univ]
   have hidx : Fintype.card {s : G // IsConj t s} = (centralizer ({t} : Set G)).index := by
     rw [← ncard_isConj_eq_index, ← Nat.card_eq_fintype_card, ← Nat.card_coe_set_eq]
@@ -155,7 +130,7 @@ theorem card_sylow_of_fixed [Finite G] (hG : ∀ K : Subgroup G, K.index ≠ 2) 
   have hG' : Nat.card G = (centralizer ({t} : Set G)).index * Nat.card (centralizer {t}) :=
     (index_mul_card _).symm
   obtain ⟨j, hj⟩ := h4
-  refine card_sylow_of_card_eq (n := 17) (m := (347 + 2 * j) * 280665) ?_ (by omega) P
+  refine sylow_card_of (n := 17) (m := (347 + 2 * j) * 280665) ?_ (by omega) P
   rw [hG', ← hidx, ← hcard, hj, hC]
   ring
 
@@ -163,6 +138,6 @@ theorem card_sylow_normalizer [Finite G] {E : Subgroup G}
     (hN : Nat.card (normalizer (E : Set G)) = 2 ^ 10 * 443520)
     (T : Sylow 2 (normalizer (E : Set G))) : Nat.card T = 2 ^ 17 :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  card_sylow_of_card_eq (m := 3465) (by rw [hN]; norm_num) (by norm_num) T
+  sylow_card_of (m := 3465) (by rw [hN]; norm_num) (by norm_num) T
 
 end CFSG.EvenSmallLie.UnitarySix.Hunt

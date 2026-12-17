@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.FixedSL
 public import CFSG.GH74.GLS.IVK.L2.FixedCentralizer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,18 +74,13 @@ theorem card_fixedSubgroup_of_odd (hodd : Odd (orderOf σ)) (hq : Odd (Nat.card 
       Nat.card (fixedField σ) * (Nat.card (fixedField σ) ^ 2 - 1) / 2 :=
   (Nat.card_congr (fixedSubgroupEquivL2 e σ hodd).toEquiv).trans
     ((Nat.card_congr (L2.equivPSL (fixedField σ)).toEquiv).trans
-      (psl2_card_formula _ (isOddPrimePower_of_odd_card (odd_card_fixedField σ hq))))
+      (psl2_card_formula _ (ABGLocalTools.isOddPrimePower_card (odd_card_fixedField σ hq))))
 
 end Odd
 
 section Even
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] (e : K ≃* L2 F) (σ : F ≃+* F)
-
-theorem mul_conj_mul_inv_eq_conj_apply (f : MulAut K) (k : K) :
-    f * MulAut.conj k * f⁻¹ = MulAut.conj (f k) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem map_conj_fixedSubgroup_eq
     (hinj : Function.Injective (MulAut.conj : K →* MulAut K)) (f : MulAut K) :
@@ -97,7 +93,7 @@ theorem map_conj_fixedSubgroup_eq
     show MulAut.conj k ∈ centralizer ({f} : Set (MulAut K))
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hk' : f k = k := hk
-    have h := mul_conj_mul_inv_eq_conj_apply f k
+    have h := mul_conj_mul_inv f k
     rw [hk'] at h
     calc MulAut.conj k * f = f * MulAut.conj k * f⁻¹ * f := by rw [h]
       _ = f * MulAut.conj k := by group
@@ -107,7 +103,7 @@ theorem map_conj_fixedSubgroup_eq
     rw [Subgroup.mem_centralizer_singleton_iff] at hy'
     show f k = k
     apply hinj
-    rw [← mul_conj_mul_inv_eq_conj_apply, ← hy']
+    rw [← mul_conj_mul_inv, ← hy']
     group
 
 theorem map_conj_fixedSubgroup_of_even (heven : Even (orderOf σ)) :

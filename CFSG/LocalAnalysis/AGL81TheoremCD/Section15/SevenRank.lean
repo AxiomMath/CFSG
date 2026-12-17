@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526LN
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KHupGeFive
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Row159
 import CFSG.RankThree.OddKernel.RankOneQuotients
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15KFactsGroup
 
 public section
 
@@ -190,9 +192,9 @@ theorem ystar_normal_of_row1527 {G : Type} [Group G] [Finite G] {M T : Subgroup 
     apply hne
     simp [Ystar, h]
   obtain ⟨Ls, hLs⟩ := hex
-  have hLsY : Ls = Ystar (T.subgroupOf M) T₁ T₂ := hLN_aux_eq_ystar_of_simple hS hLs
+  have hLsY : Ls = Ystar (T.subgroupOf M) T₁ T₂ := S15.eq_ystar_of_simple hS hLs
   have huniq : ∀ Is, GNYComponent (T.subgroupOf M) T₁ T₂ Is → Is = Ls := fun Is hIs =>
-    (hLN_aux_eq_ystar_of_simple hS hIs).trans hLsY.symm
+    (S15.eq_ystar_of_simple hS hIs).trans hLsY.symm
   have hconj : ∀ g : ↥M ⧸ gnC (T.subgroupOf M),
       ¬ 7 ∣ Nat.card (Subgroup.center ↥(Ls.map (MulAut.conj g).toMonoidHom)) ∧
         7 ∣ Nat.card ↥(Ls.map (MulAut.conj g).toMonoidHom) := by

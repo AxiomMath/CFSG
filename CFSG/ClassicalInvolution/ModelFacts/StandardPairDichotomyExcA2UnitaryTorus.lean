@@ -167,8 +167,8 @@ theorem torusPair_conj {α : Fin τ.rank → ℤ} (hθ : IsRoot τ θ) (hδ : Is
       rootTorusSL2 τ k θ a * (rootTorusSL2 τ k δ b * pinnedX τ k α x *
         (rootTorusSL2 τ k δ b)⁻¹) * (rootTorusSL2 τ k θ a)⁻¹ := by group
     _ = _ := by
-      rw [← hm, ← hn, rootTorusSL2_conj_pinnedX_of_isRoot hδ hα,
-        rootTorusSL2_conj_pinnedX_of_isRoot hθ hα, Units.val_mul]
+      rw [← hm, ← hn, HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX hδ hα,
+        HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX hθ hα, Units.val_mul]
       congr 1
       ring
 
@@ -203,9 +203,9 @@ theorem torusPair_conj_neg_theta (hθ : IsRoot τ θ) (hδ : IsRoot τ δ) (h : 
   have h1' : iform θ θ ≠ 0 := h.pos.ne'
   have h2' : iform δ δ ≠ 0 := h.norm ▸ h1'
   rw [torusPair_conj hθ hδ (IsRoot.neg hθ) (n := -2) (m := 1)
-    (Int.ediv_eq_of_eq_mul_left h1' (by rw [iform_neg_right]; ring))
+    (Int.ediv_eq_of_eq_mul_left h1' (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd]; ring))
     (Int.ediv_eq_of_eq_mul_left h2' (by
-      rw [iform_neg_right, iform_comm δ θ]; linarith [h.cross, h.norm]))]
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_comm δ θ]; linarith [h.cross, h.norm]))]
   simp [mul_comm]
 
 theorem torusPair_conj_delta (hθ : IsRoot τ θ) (hδ : IsRoot τ δ) (h : A2Pairing θ δ)
@@ -224,8 +224,8 @@ theorem torusPair_conj_neg_delta (hθ : IsRoot τ θ) (hδ : IsRoot τ δ) (h : 
   have h1' : iform θ θ ≠ 0 := h.pos.ne'
   have h2' : iform δ δ ≠ 0 := h.norm ▸ h1'
   rw [torusPair_conj hθ hδ (IsRoot.neg hδ) (n := 1) (m := -2)
-    (Int.ediv_eq_of_eq_mul_left h1' (by rw [iform_neg_right]; linarith [h.cross]))
-    (Int.ediv_eq_of_eq_mul_left h2' (by rw [iform_neg_right]; ring))]
+    (Int.ediv_eq_of_eq_mul_left h1' (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd]; linarith [h.cross]))
+    (Int.ediv_eq_of_eq_mul_left h2' (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd]; ring))]
   simp [mul_comm]
 
 end TorusElement

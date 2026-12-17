@@ -35,7 +35,7 @@ private theorem ltqRc_add_eps_le_twoLocalRank_of_torusLift {X R : Type} [Group X
   obtain ⟨U, E, hUne, hU2, hEU, hEab, hEcard, hEker⟩ := hT X ψ hψs hker hcomm
   have hle : r ≤ LargeEvenTwoLocalRank 3 X :=
     TableB.le_twoLocalRank (p := 3) (by norm_num) ⟨U, hUne, hU2, rfl⟩
-      (TableB.le_pRank_of_le (by norm_num) hEU hEab hEcard)
+      (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card (by norm_num) hEU hEab hEcard)
   by_cases h3 : 3 ∣ Nat.card (Subgroup.center X)
   · rw [ite_eq_left h3]
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -73,7 +73,7 @@ private theorem ltqRc_add_eps_le_twoLocalRank_of_torusLift {X R : Type} [Group X
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
         rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx3, one_zpow]
     have hE'ab : IsElemAbelian 3 (E ⊔ Subgroup.zpowers x) :=
-      TableB.isElemAbelian_sup hEab hzab hcommxE
+      HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hEab hzab hcommxE
     have hE'card : Nat.card (E ⊔ Subgroup.zpowers x : Subgroup X) = 3 ^ (r + 1) := by
       have hcard := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer E
         (Subgroup.zpowers x) hNX hdisj
@@ -81,7 +81,7 @@ private theorem ltqRc_add_eps_le_twoLocalRank_of_torusLift {X R : Type} [Group X
     have hE'N : E ⊔ Subgroup.zpowers x ≤ Subgroup.normalizer (U : Set X) :=
       sup_le hEU (hzpcent.trans (Subgroup.center_le_normalizer (U : Set X)))
     exact TableB.le_twoLocalRank (p := 3) (by norm_num) ⟨U, hUne, hU2, rfl⟩
-      (TableB.le_pRank_of_le (by norm_num) hE'N hE'ab hE'card)
+      (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card (by norm_num) hE'N hE'ab hE'card)
   · rw [ite_eq_right h3, Nat.add_zero]
     exact hle
 

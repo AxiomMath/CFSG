@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -17,12 +18,6 @@ namespace CFSG.ProperTwoGeneratedCore
 open CFSG.SignalizerFunctor.Helpers CFSG.BenderSuzuki.External
 
 variable {K : Type*} [Group K]
-
-theorem involution_cyclic_actor_is_two_group (t : K) (ht : orderOf t = 2) :
-    IsPGroup 2 (Subgroup.zpowers t) := by
-  apply IsPGroup.of_card (n := 1)
-  rw [Nat.card_zpowers, ht]
-  rfl
 
 theorem involution_normalized_odd_subgroup_invariant_sylow [Finite K]
     (p : ℕ) (hp : p.Prime) (Y : Subgroup K) (t : K) (ht : orderOf t = 2)
@@ -36,7 +31,7 @@ theorem involution_normalized_odd_subgroup_invariant_sylow [Finite K]
     apply IsPGroup.of_card (n := 0)
     simp
   obtain ⟨P, _, hfixed⟩ := invariant_sylow_containing 2 p Nat.prime_two hp
-    (involution_cyclic_actor_is_two_group t ht) (Nat.coprime_two_left.mpr hYodd)
+    (zpowers_involution_pgroup t ht) (Nat.coprime_two_left.mpr hYodd)
     (⊥ : Subgroup Y) hbot (by
       intro a y hy
       have hyone := Subgroup.mem_bot.mp hy
@@ -63,7 +58,7 @@ theorem involution_normalized_odd_sylow_fixed_intersection [Finite K]
         (Y ⊓ Subgroup.centralizer ({t} : Set K)).subtype =
           (P : Subgroup Y).map Y.subtype ⊓ Subgroup.centralizer ({t} : Set K) := by
   have hR := normalized_sylow_centralizer_intersection 2 p Nat.prime_two hp
-    (Subgroup.zpowers t) Y (involution_cyclic_actor_is_two_group t ht) hnorm
+    (Subgroup.zpowers t) Y (zpowers_involution_pgroup t ht) hnorm
     (Nat.coprime_two_left.mpr hYodd) P (Subgroup.zpowers_le.mpr hPnorm)
   have hcent : Subgroup.centralizer (Subgroup.zpowers t : Set K) =
       Subgroup.centralizer ({t} : Set K) := by
@@ -108,7 +103,7 @@ theorem normal_subgroup_involution_invariant_two_sylow [Finite K]
     ∃ P : Sylow 2 B, t ∈ Subgroup.normalizer
       (((P : Subgroup B).map B.subtype : Subgroup K) : Set K) := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨R, hTR⟩ := (involution_cyclic_actor_is_two_group t ht).exists_le_sylow
+  obtain ⟨R, hTR⟩ := (zpowers_involution_pgroup t ht).exists_le_sylow
   let P := hallSylowSubgroupOfNormal R B
   have himage : (P : Subgroup B).map B.subtype = (R : Subgroup K) ⊓ B := by
     rw [hallSylowSubgroupOfNormal_coe, Subgroup.comap_subtype,

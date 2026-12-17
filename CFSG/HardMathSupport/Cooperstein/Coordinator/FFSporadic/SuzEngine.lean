@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OuterBound
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.HyperplaneCover
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HeisLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -182,7 +185,7 @@ theorem card_le_index_pow_of_psi_generation (hW : ∀ w : W, w * w = 1)
       List.replicate cs.length (fixV (Subgroup.zpowers b)).index := by
     rw [hbs, List.map_map, ← hlen, List.map_eq_replicate_iff]
     intro x hx
-    exact index_fixV_conj (x : MulAut W) b
+    exact HatM22.index_fixV_conj (x : MulAut W) b
   rw [hrep, List.prod_replicate]
 
 end Generation
@@ -226,12 +229,6 @@ local instance : Finite (MulAut W) :=
 
 open scoped commutatorElement
 
-private theorem orderOf_two_zmod_three' : orderOf (2 : ZMod 3) = 2 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m
-  decide
-
 theorem two_pow_22_le_card_of_fixfree (hW : ∀ w : W, w * w = 1) {U Z : Subgroup (MulAut W)}
     {u : MulAut W} (hZU : Z ≤ U) (hZc : ∀ z ∈ Z, ∀ f ∈ U, f * z = z * f)
     (hcomm : ∀ a ∈ U, ∀ b ∈ U, ⁅a, b⁆ ∈ Z) (hpow : ∀ a ∈ U, a ^ 3 ∈ Z)
@@ -258,7 +255,7 @@ theorem two_pow_22_le_card_of_fixfree (hW : ∀ w : W, w * w = 1) {U Z : Subgrou
     rw [hT, ← mem_powers_iff_mem_zpowers] at ht
     obtain ⟨n, rfl⟩ := ht
     exact hpowU n x hx
-  have hTU : T ≤ Subgroup.normalizer (U : Set (MulAut W)) := le_normalizer_of_conj_mem hTU'
+  have hTU : T ≤ Subgroup.normalizer (U : Set (MulAut W)) := le_normalizer_of_forall_conj hTU'
   have hord : orderOf u = 11 := orderOf_eq_prime hu11 hu1
   have hTcard : Nat.card T = 11 := by rw [hT, Nat.card_zpowers, hord]
   have hmod : ∀ R : Subgroup (MulAut W), R ≤ U → (∀ x ∈ R, u * x * u⁻¹ ∈ R) →
@@ -321,7 +318,7 @@ theorem two_pow_22_le_card_of_fixfree (hW : ∀ w : W, w * w = 1) {U Z : Subgrou
       have := D.relIndex_mul_card U
       rwa [hD, inf_eq_left.2 hDU] at this
     have hinv : ∀ x ∈ D, u * x * u⁻¹ ∈ D := fun x hx =>
-      conj_mem_of_le_normalizer hDT (Subgroup.mem_zpowers u) hx
+      mt113_conj_mem hDT (Subgroup.mem_zpowers u) hx
     have hm := hmod D hDU hinv
     have hdvd : Nat.card ↥(D ⊓ Z) ∣ Nat.card Z := Subgroup.card_dvd_of_le inf_le_right
     rcases hZcard with hZ | hZ
@@ -367,7 +364,7 @@ theorem two_pow_22_le_card_of_fixfree (hW : ∀ w : W, w * w = 1) {U Z : Subgrou
         rw [hle, hZ] at this
         omega
   have := two_pow_le_card_of_hyperplane_cover hW (p := 3) (by norm_num) hUc hUp hTU horb hcore
-  rwa [orderOf_two_zmod_three'] at this
+  rwa [orderOf_two_zmod_three] at this
 
 end TwentyTwo
 
@@ -379,26 +376,6 @@ local instance : Finite (MulAut W) :=
   Finite.of_injective (fun σ : MulAut W => (σ : W → W)) DFunLike.coe_injective
 
 open scoped commutatorElement
-
-theorem card_comap_of_surjective' {L S : Type*} [Group L] [Group S] [Finite L] (π : L →* S)
-    (hπ : Function.Surjective π) (A : Subgroup S) :
-    Nat.card (A.comap π) = Nat.card A * Nat.card π.ker := by
-  classical
-  set R : Subgroup L := A.comap π with hR
-  have hker : π.ker ≤ R := fun k hk => by
-    rw [hR, Subgroup.mem_comap, MonoidHom.mem_ker.mp hk]
-    exact A.one_mem
-  have hmap : R.map π = A := Subgroup.map_comap_eq_self_of_surjective hπ A
-  have h1 := Subgroup.card_mul_index (π.ker.subgroupOf R)
-  have h2 : (π.ker.subgroupOf R).index = Nat.card A := by
-    have : (π.ker.subgroupOf R) = (π.comp R.subtype).ker := by
-      ext x
-      simp [Subgroup.mem_subgroupOf]
-    rw [this, Subgroup.index_ker, MonoidHom.range_comp, Subgroup.range_subtype, hmap]
-  have h3 : Nat.card (π.ker.subgroupOf R) = Nat.card π.ker :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hker).toEquiv
-  rw [h2, h3] at h1
-  rw [← h1, mul_comm]
 
 theorem two_pow_22_le_card_of_cover (hW : ∀ w : W, w * w = 1) {L : Subgroup (MulAut W)}
     {S : Type} [Group S] (e : CQ L ≃* S)
@@ -460,7 +437,7 @@ theorem two_pow_22_le_card_of_cover (hW : ∀ w : W, w * w = 1) {L : Subgroup (M
   set F : Subgroup ↥L := A.comap π with hF
   have hFmem : ∀ x : ↥L, x ∈ F ↔ π x ∈ A := fun x => Iff.rfl
   have hFcard : Nat.card F = 243 * Nat.card (Subgroup.center ↥L) := by
-    rw [hF, card_comap_of_surjective' π hπ A, hAcard, hker]
+    rw [hF, ggRCSS_card_comap_of_surjective π hπ A, hAcard, hker]
   set U : Subgroup (MulAut W) := F.map L.subtype with hU
   set Z' : Subgroup (MulAut W) := (Subgroup.center ↥L).map L.subtype with hZ'
   have hUmem : ∀ x : MulAut W, x ∈ U ↔ ∃ y : ↥L, π y ∈ A ∧ (y : MulAut W) = x := by
@@ -569,7 +546,7 @@ theorem exclusion_of_three_generation (hW : ∀ w : W, w * w = 1) {L E : Subgrou
   have hfinW : Finite (MulAut W) :=
     Finite.of_injective (fun σ : MulAut W => (σ : W → W)) DFunLike.coe_injective
   have hperf : Group.IsPerfect ↥L := hq.1
-  have hL : L ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hL : L ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
   apply weight_lt_of_lt_index
   by_contra hcon
   push Not at hcon

@@ -31,9 +31,8 @@ import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.RankThree.PartOne.FOC.CompCommutator
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -51,31 +50,6 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
   {U : Fin k → Submodule F V} {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)}
   {u : Fin k → V} {c t : F}
 
-omit [Finite F] [FiniteDimensional F V] in
-private theorem two_smul_eq_zero_gen (x : V) : (2 : F) • x = 0 := by
-  rw [CharTwo.two_eq_zero, zero_smul]
-
-omit [Finite F] [CharP F 2] in
-private theorem framePoly_monic (t : F) : (framePoly t).Monic := by
-  unfold framePoly
-  monicity!
-
-omit [Finite F] [CharP F 2] in
-private theorem framePoly_natDegree (t : F) : (framePoly t).natDegree = 2 := by
-  unfold framePoly
-  compute_degree!
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem aeval_framePoly_apply (f : V ≃ₗ[F] V) (t : F) (v : V) :
-    aeval f.toLinearMap (framePoly t) v = f (f v) + t • f v + v := by
-  have h : aeval f.toLinearMap (framePoly t) =
-      f.toLinearMap * f.toLinearMap + t • f.toLinearMap + 1 := by
-    simp only [framePoly, map_add, map_mul, pow_two, aeval_X, aeval_C, aeval_one,
-      Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
-  rw [h, LinearMap.add_apply, LinearMap.add_apply, mul_apply_eq_comp, LinearMap.smul_apply,
-    one_apply_eq_self]
-  rfl
-
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem e_pow_eq_one (hF : IsCoherentFrame Q p U e E u c t) (a : Fin k) :
     ((e a : ↥(orthDerived Q)) : V ≃ₗ[F] V) ^ p = 1 := by
@@ -91,18 +65,6 @@ private theorem pow_apply_mem_of_maps_to {f : V ≃ₗ[F] V} {W : Submodule F V}
   | zero => intro x hx; simpa using hx
   | succ n ih => intro x hx; rw [pow_succ', mul_apply_eq_comp]; exact hf _ (ih x hx)
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem inv_eq_pow_e (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime) (a : Fin k) :
-    ((e a : V ≃ₗ[F] V))⁻¹ = (e a : V ≃ₗ[F] V) ^ (p - 1) := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_succ', Nat.sub_one_add_one hp.ne_zero, e_pow_eq_one hF a]
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem inv_apply_mem_e (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime) (a : Fin k) :
-    ∀ x ∈ U a, ((e a : V ≃ₗ[F] V))⁻¹ x ∈ U a := by
-  intro x hx
-  rw [inv_eq_pow_e hF hp a]
-  exact pow_apply_mem_of_maps_to (hF.maps_to a) (p - 1) x hx
-
 omit [Finite F] [FiniteDimensional F V] in
 private theorem inv_apply_eq_add_smul {f : V ≃ₗ[F] V} {v : V} {t : F}
     (hrot : f (f v) = t • f v + v) : f.symm v = f v + t • v := by
@@ -110,7 +72,7 @@ private theorem inv_apply_eq_add_smul {f : V ≃ₗ[F] V} {v : V} {t : F}
     have h := congrArg f.symm hrot
     simpa only [LinearEquiv.symm_apply_apply, map_add, map_smul] using h
   have h6 : t • v + (t • v + f.symm v) = f.symm v := by
-    rw [← add_assoc, ← two_smul F (t • v), two_smul_eq_zero_gen, zero_add]
+    rw [← add_assoc, ← two_smul F (t • v), NM_two_smul_zero, zero_add]
   calc f.symm v = t • v + (t • v + f.symm v) := h6.symm
     _ = t • v + f v := by rw [← h3]
     _ = f v + t • v := add_comm _ _
@@ -186,8 +148,8 @@ private theorem framePoly_aeval_apply_eq_zero_of_rot (hF : IsCoherentFrame Q p U
     calc t • f (u a) + u a + t • f (u a) + u a
         = (t • f (u a) + t • f (u a)) + (u a + u a) := by abel
       _ = 0 + 0 := by
-        rw [← two_smul F (t • f (u a)), ← two_smul F (u a), two_smul_eq_zero_gen,
-          two_smul_eq_zero_gen]
+        rw [← two_smul F (t • f (u a)), ← two_smul F (u a), NM_two_smul_zero,
+          NM_two_smul_zero]
       _ = 0 := by rw [add_zero]
   have hfv0 : aeval f.toLinearMap (framePoly t) (f (u a)) = 0 := by
     have hcomm : (aeval f.toLinearMap (framePoly t)) * f.toLinearMap =
@@ -208,91 +170,6 @@ private theorem framePoly_aeval_apply_eq_zero_of_rot (hF : IsCoherentFrame Q p U
     · exact LinearMap.mem_ker.mpr hfv0
   intro x hx
   exact hker (hspan.symm ▸ hx)
-
-omit [FiniteDimensional F V] in
-private theorem framePoly_irreducible (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpq : p ∣ Nat.card F + 1) (hF : IsCoherentFrame Q p U e E u c t) (a : Fin k) :
-    Irreducible (framePoly t) := by
-  refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot ?_ ?_
-  · rw [framePoly_natDegree]; norm_num
-  · intro lam hroot
-    have hev : lam ^ 2 + t * lam + 1 = 0 := by
-      simpa [framePoly] using hroot
-    set f : V ≃ₗ[F] V := (e a : V ≃ₗ[F] V) with hf
-    have hrot : f (f (u a)) = t • f (u a) + u a := by rw [hf]; exact hF.rot a
-    have htu : f (u a) ∈ U a := by rw [hf]; exact hF.maps_to a (u a) (hF.mem a)
-    have hmemv : u a + lam • f (u a) ∈ U a :=
-      add_mem (hF.mem a) (Submodule.smul_mem _ _ htu)
-    have hv0 : u a + lam • f (u a) ≠ 0 := by
-      intro h0
-      have h2 : (1 : F) • u a + lam • (e a : V ≃ₗ[F] V) (u a) = 0 := by
-        simpa [hf] using h0
-      exact one_ne_zero (linearIndependent_u_apply hF a (hF.polar_eq a) 1 lam h2).1
-    have hlam2 : lam ^ 2 = t * lam + 1 := by
-      have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-      linear_combination hev - (t * lam + 1) * h2
-    have heig : f (u a + lam • f (u a)) = lam • (u a + lam • f (u a)) := by
-      have huu : f (u a) + lam • (t • f (u a) + u a) =
-          lam • u a + (1 + lam * t) • f (u a) := by module
-      calc f (u a + lam • f (u a)) = f (u a) + lam • f (f (u a)) := by rw [map_add, map_smul]
-        _ = f (u a) + lam • (t • f (u a) + u a) := by rw [hrot]
-        _ = lam • u a + (1 + lam * t) • f (u a) := huu
-        _ = lam • u a + lam ^ 2 • f (u a) := by
-            rw [show (1 : F) + lam * t = lam ^ 2 by rw [hlam2]; ring]
-        _ = lam • (u a + lam • f (u a)) := by rw [smul_add, smul_smul, _root_.sq]
-    have hiter : ∀ n : ℕ,
-        (f ^ n) (u a + lam • f (u a)) = (lam ^ n) • (u a + lam • f (u a)) := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ n ih =>
-        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, heig, smul_smul, pow_succ]
-    have hfp : f ^ p = 1 := by
-      have h := e_pow_eq_one hF a
-      rw [hf]
-      simpa using h
-    have hlamp : lam ^ p = 1 := by
-      have h1 : (lam ^ p) • (u a + lam • f (u a)) = u a + lam • f (u a) := by
-        rw [← hiter p, hfp]
-        simp
-      have h2 : (lam ^ p - 1) • (u a + lam • f (u a)) = 0 := by
-        rw [sub_smul, h1, one_smul, sub_self]
-      rcases smul_eq_zero.mp h2 with h3 | h3
-      · exact sub_eq_zero.mp h3
-      · exact absurd h3 hv0
-    have hlam0 : lam ≠ 0 := by
-      intro h0
-      rw [h0, zero_pow hp.ne_zero] at hlamp
-      exact zero_ne_one hlamp
-    set lamu : Fˣ := Units.mk0 lam hlam0 with hlamu
-    have hval : (lamu : F) = lam := rfl
-    have hlamup : lamu ^ p = 1 := by
-      ext
-      rw [Units.val_pow_eq_pow_val, Units.val_one, hval]
-      exact hlamp
-    have hlamuq : lamu ^ (Nat.card F - 1) = 1 := by
-      have h1 : Nat.card Fˣ = Nat.card F - 1 := Nat.card_units F
-      rw [← h1]
-      exact pow_card_eq_one'
-    have hcop : Nat.Coprime p (Nat.card F - 1) := by
-      rw [hp.coprime_iff_not_dvd]
-      intro hd
-      have h2 : p ∣ 2 := by
-        have h := Nat.dvd_sub hpq hd
-        rwa [show Nat.card F + 1 - (Nat.card F - 1) = 2 by
-          have := Nat.card_pos (α := F); omega] at h
-      exact hp2 (le_antisymm (Nat.le_of_dvd (by norm_num) h2) hp.two_le)
-    have hord : orderOf lamu = 1 := by
-      have h1 : orderOf lamu ∣ p := orderOf_dvd_of_pow_eq_one hlamup
-      have h2 : orderOf lamu ∣ Nat.card F - 1 := orderOf_dvd_of_pow_eq_one hlamuq
-      have h3 : orderOf lamu ∣ Nat.gcd p (Nat.card F - 1) := Nat.dvd_gcd h1 h2
-      rwa [hcop.gcd_eq_one, Nat.dvd_one] at h3
-    have hlam1 : lam = 1 := by
-      have h1 : lamu = 1 := orderOf_eq_one_iff.mp hord
-      simpa [hlamu] using congrArg Units.val h1
-    have hfix : f (u a + lam • f (u a)) = u a + lam • f (u a) := by
-      rw [heig, hlam1, one_smul]
-    exact hv0 (hF.eq_zero_of_apply_eq a _ hmemv (by simpa [hf] using hfix))
 
 private def sgnElt (e : Fin k → ↥(orthDerived Q)) (a : Fin k) (s : Bool) : ↥(orthDerived Q) :=
   cond s (e a)⁻¹ (e a)
@@ -357,7 +234,7 @@ private theorem apply_mem_sgnElt (hF : IsCoherentFrame Q p U e E u c t) (hp : p.
   · simpa [sgnElt] using hF.maps_to a x hx
   · rw [sgnElt_true]
     simp only [Subgroup.coe_inv]
-    rw [inv_eq_pow_e hF hp a]
+    rw [inv_eq_pow hF hp a]
     exact pow_apply_mem_of_maps_to (hF.maps_to a) (p - 1) x hx
 
 omit [Finite F] in
@@ -370,7 +247,7 @@ private theorem framePoly_aeval_sgnElt (hF : IsCoherentFrame Q p U e E u c t) (h
       framePoly_aeval_apply_eq_zero_of_rot hF a (hF.maps_to a) (hF.rot a) (hF.polar_eq a)
   · rw [sgnElt_true]
     simp only [Subgroup.coe_inv]
-    exact framePoly_aeval_apply_eq_zero_of_rot hF a (inv_apply_mem_e hF hp a)
+    exact framePoly_aeval_apply_eq_zero_of_rot hF a (inv_apply_mem hF hp a)
       (rot_symm (hF.rot a)) (polar_u_inv_e hF a)
 
 omit [Finite F] [FiniteDimensional F V] in

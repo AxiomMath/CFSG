@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPRankBoundsEigen
 public import CFSG.LieType.BorelTits.UnitaryForm
 public import CFSG.Open.StatedAPI
 import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Model
+import CFSG.Init.Core
 
 public section
 
@@ -18,25 +19,13 @@ section SUInner
 
 variable {K : Type} [Field K]
 
-theorem det_eq_one_of_mem_statedSU {n q : ℕ} {A : GL (Fin n) K} (hA : A ∈ StatedSU n q K) :
-    (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hA
-
 theorem charP_two_of_card_four (hK : Nat.card K = (2 ^ 1) ^ 2) : CharP K 2 :=
   (⟨Nat.prime_two, le_rfl, by rw [hK]; norm_num⟩ :
     CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 K).charP
 
 variable [Finite K]
 
-omit [Finite K] in
-theorem scalars_statedSU_five_eq_bot (hK : Nat.card K = (2 ^ 1) ^ 2) :
-    (StatedScalars (Fin 5) K).subgroupOf (StatedSU 5 (2 ^ 1) K) = ⊥ :=
-  CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.statedScalars_subgroupOf_eq_bot hK
-
 end SUInner
-
-theorem exists_ne_ne_fin_five : ∀ a c : Fin 5, ∃ a₀ : Fin 5, a₀ ≠ a ∧ a₀ ≠ c := by
-  decide
 
 theorem card_subtype_ne_ne_fin_five :
     ∀ c a₀ : Fin 5, a₀ ≠ c → Fintype.card {i : Fin 5 // i ≠ c ∧ i ≠ a₀} = 3 := by
@@ -83,7 +72,7 @@ theorem eq_zero_of_orbit_suFive (hK : Nat.card K = (2 ^ 1) ^ 2)
     obtain ⟨x₀, hx₀, rfl⟩ := hmemEL x hx
     rw [hΦmat]
     change (ι'.mapMatrix ((x₀ : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K)).det = 1
-    rw [← RingHom.map_det, det_eq_one_of_mem_statedSU x₀.2, map_one]
+    rw [← RingHom.map_det, GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated x₀.2, map_one]
   have : Finite E₀ :=
     Finite.of_surjective _ ((StatedSU 5 (2 ^ 1) K).subtype.subgroupMap_surjective E)
   have : Finite EL := Finite.of_surjective _ (Φ.subgroupMap_surjective E₀)
@@ -116,7 +105,7 @@ theorem eq_zero_of_orbit_suFive (hK : Nat.card K = (2 ^ 1) ^ 2)
   have hdist : ∀ a c, (∀ x ∈ EL, d x a = d x c) → a = c := by
     intro a c hac
     by_contra hne
-    obtain ⟨a₀, ha₀a, ha₀c⟩ := exists_ne_ne_fin_five a c
+    obtain ⟨a₀, ha₀a, ha₀c⟩ := exists_ne_ne_five a c
     have hall : ∀ x ∈ EL, ∀ y ∈ EL, (∀ i, i ≠ c → i ≠ a₀ → d x i = d y i) → x = y := by
       intro x hx y hy hxy
       have h1 : ∀ i, i ≠ a₀ → d x i = d y i := by
@@ -228,7 +217,7 @@ theorem ggUFiveTwoLocalInnerInput_holds : GGUFiveTwoLocalInnerInput := by
   have : CharP K 2 := charP_two_of_card_four hK
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
   let e₁ : StatedProj (StatedSU 5 (2 ^ 1) K) ≃* StatedSU 5 (2 ^ 1) K :=
-    (QuotientGroup.quotientMulEquivOfEq (scalars_statedSU_five_eq_bot hK)).trans
+    (QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.EvenBN.UnitaryFiveTwo.statedScalars_subgroupOf_eq_bot hK)).trans
       QuotientGroup.quotientBot
   set j : X ≃* StatedSU 5 (2 ^ 1) K := e.trans e₁
   refine false_of_suFive hK (E.comap j.symm.toMonoidHom) (T.comap j.symm.toMonoidHom)

@@ -26,7 +26,7 @@ theorem ggG5_exists
         GGClauseW t n f p (ggPsiU t n f) (M.torusData (n := n) hf hp hp2 hreg).ggBfull (piB t p f)
           (M.torusData (n := n) hf hp hp2 hreg).ggCoord := by
   obtain ⟨F⟩ := ggG5_frame_exists (p := p) ht hf hp hp2 hreg
-  exact ⟨F.M, ggG5_rf hf hp hp2 hreg F, ggG5_f5 hf hp hp2 hreg F, ggG5_w hf hp hp2 hreg F⟩
+  exact ⟨F.M, ggG5_rf hf hp hp2 hreg F, g5_main hf hp hp2 hreg F, ggG5_w hf hp hp2 hreg F⟩
 
 end Glue
 

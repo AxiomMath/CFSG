@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma36TC
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,17 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts 
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem le_oddCoreIn_of_odd {H K : Subgroup G} (hKH : K ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hodd : Odd (Nat.card K)) :
-    K ≤ oddCoreIn H := by
-  have hnormal : (K.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hnorm
-  have hodd' : Odd (Nat.card (K.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-  have hle : K.subgroupOf H ≤ fusionOddCore H := le_sSup ⟨hnormal, hodd'⟩
-  intro k hk
-  exact ⟨⟨k, hKH hk⟩, hle hk, rfl⟩
 
 variable [Finite G]
 
@@ -52,7 +45,7 @@ theorem le_of_cyclic_sylow_of_oddCoreIn_eq_bot {G₂ B P : Subgroup G} (hBG : B 
   have hNodd : Odd (Nat.card ↥N) := by
     have h1 := congrArg (fun m => m.factorization 2) hmul'
     rw [Nat.factorization_mul Nat.card_pos.ne' (by positivity)] at h1
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same] at h1
     have h2 : (Nat.card ↥N).factorization 2 = 0 := by omega
     have h3 : ¬ 2 ∣ Nat.card ↥N := by
@@ -107,19 +100,13 @@ theorem le_of_cyclic_sylow_of_oddCoreIn_eq_bot {G₂ B P : Subgroup G} (hBG : B 
     have := key g⁻¹ (G₂.inv_mem hg) _ h
     have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rwa [e] at this
-  have hle := le_oddCoreIn_of_odd (hNbB.trans hBG) hNbnorm hNbodd
+  have hle := SBd14.le_oddCoreIn_of_normalizer (hNbB.trans hBG) hNbnorm hNbodd
   rw [hodd, le_bot_iff] at hle
   have hcard1 : Nat.card ↥N = 1 := by
     rw [← hcardNb, hle, Subgroup.card_bot]
   have hBP : Nat.card ↥B ≤ Nat.card ↥P := by
     rw [← hmul, hcard1, one_mul, hcardP]
   exact (Subgroup.eq_of_le_of_card_ge hPB hBP).symm.le
-
-theorem factorization_two_1440 : (1440 : ℕ).factorization 2 = 5 := by
-  have : (1440 : ℕ) = 2 ^ 5 * 45 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 45)]
 
 theorem twoPart_eq_of_surjective {G₂ B : Subgroup G} {A : Type*} [Group A] (ρ : ↥G₂ →* A)
     (hρ : Function.Surjective ρ) (hker : ρ.ker = B.subgroupOf G₂) (hBG : B ≤ G₂)
@@ -131,7 +118,7 @@ theorem twoPart_eq_of_surjective {G₂ B : Subgroup G} {A : Type*} [Group A] (ρ
   rw [h2] at h1
   unfold twoPart
   rw [← h1, Nat.factorization_mul Nat.card_pos.ne' (by norm_num)]
-  simp only [Finsupp.add_apply, factorization_two_1440, pow_add]
+  simp only [add_apply, factorization_1440, pow_add]
   norm_num
 
 end Generic
@@ -168,7 +155,7 @@ theorem A3A3K.sOne_inf_centralizer_le (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_
   by_contra hgR
   have hcs := hK.cs
   have hidx := hK.relIndex_baum_sOne hD h27_1
-  have hxS₁ : x ∈ sOne S x := mem_sup_right (Subgroup.mem_zpowers x)
+  have hxS₁ : x ∈ sOne S x := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   have hxR : x ∉ baum S := fun h => hK.x_not_mem ((inf_le_left : baum S ≤ S) h)
   have hr : x⁻¹ * g ∈ baum S :=
     (mem_or_inv_mul_mem_of_relIndex_two hidx hxS₁ hxR hgS₁).resolve_left hgR
@@ -250,8 +237,8 @@ theorem lemma2_4_36_of_claim1
   have hBn : centralizerElem z₂ ≤ Subgroup.normalizer
       ((centralizerElem z₂ ⊓ Subgroup.centralizer (K : Set G) : Subgroup G) : Set G) := by
     intro g hg
-    exact C5.mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (C5.mem_normalizer_centralizer (hG₂N hg))
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem (hG₂N hg))
   have hSB : IsSylowTwoOf (sOne S x ⊓ (centralizerElem z₂ ⊓ Subgroup.centralizer (K : Set G)))
       (centralizerElem z₂ ⊓ Subgroup.centralizer (K : Set G)) :=
     A4.isSylowTwoOf_inf_normal hS₁syl hBG hBn

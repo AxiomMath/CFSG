@@ -66,7 +66,7 @@ theorem exam_block (E : Lin2Hyp) (hcfg : Lin2Cfg G T M H S L n D) {s : G} (hs : 
   · refine ⟨m, hm, hm1, hsh, hlin, hU, hO, ?_⟩
     exact isSylowTwoOf_of_card_eq
       (inf_le_inf_right _ (E.Rsyl hcfg).1)
-      (hcfg.S_isPGroup.to_le (inf_le_left.trans (thompsonJ_le_self S))) hLs2.symm
+      (hcfg.S_isPGroup.to_le (inf_le_left.trans (Setup.Campbell.thompsonJ_le_self' S))) hLs2.symm
   · exfalso
     subst hn2
     norm_num at h4

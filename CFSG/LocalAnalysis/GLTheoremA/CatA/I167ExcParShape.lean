@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167ExcParDefs
+import CFSG.Shared.HardMathSupport.Timmesfeld.RootAut.Count
 
 public section
 
@@ -16,38 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 
 open CFSG.HardMathSupport.Timmesfeld.RootAut CFSG.LieType.Steinberg.Adjoint TauCeti
-
-private theorem exc_component_shape_aux1 (t : DynkinType) (ht : t.Valid) (i : Fin t.rank)
-    (j : Fin t.numRoots) :
-    (t.simplyConnectedRootDatum ht).toLinearMap
-        ((t.simplyConnectedRootDatum ht).root (t.simpleIndex ht i))
-        ((t.simplyConnectedRootDatum ht).coroot j)
-      = ∑ k, t.cartanMatrix i k * (t.simplyConnectedRootDatum ht).coroot j k := by
-  have hx : (t.simplyConnectedRootDatum ht).coroot j =
-      ∑ k, (t.simplyConnectedRootDatum ht).coroot j k •
-        (t.simplyConnectedRootDatum ht).coroot (t.simpleIndex ht k) := by
-    funext l
-    rw [Finset.sum_apply]
-    simp only [Pi.smul_apply, smul_eq_mul, DynkinType.coroot_simpleIndex, Pi.single_apply]
-    rw [Finset.sum_eq_single l]
-    · simp
-    · intro b _ hb; simp [show l ≠ b from fun h => hb h.symm]
-    · intro h; simp at h
-  conv_lhs => rw [hx]
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, smul_eq_mul, RootPairing.root_coroot_eq_pairing,
-    DynkinType.pairing_simpleIndex]
-  ring
-
-private theorem exc_component_shape_aux2 (t : DynkinType) (ht : t.Valid) (i : Fin t.rank)
-    (j : Fin t.numRoots) :
-    coordReflect t.cartanMatrix i ((t.simplyConnectedRootDatum ht).coroot j) =
-      (t.simplyConnectedRootDatum ht).coroot
-        ((t.simplyConnectedRootDatum ht).reflectionPerm (t.simpleIndex ht i) j) := by
-  rw [coordReflect, ← DynkinType.coroot_simpleIndex t ht i,
-    ← exc_component_shape_aux1 t ht i j,
-    ← RootPairing.reflectionPerm_coroot]
 
 private theorem exc_component_shape_aux3 (t : DynkinType) (ht : t.Valid) {x : Fin t.rank → ℤ}
     (hx : IsOrbitRoot t.cartanMatrix x) :
@@ -73,7 +42,7 @@ private theorem exc_component_shape_aux4 (t : DynkinType) (ht : t.Valid)
       let i0 := (t.simpleSupportEquivSimplyConnectedBase ht).symm a
       have hcoe : ((a : (t.simplyConnectedBase ht).support) : Fin t.numRoots) =
           t.simpleIndex ht i0 := by
-        rw [← DynkinType.coe_simpleSupportEquivSimplyConnectedBase t ht i0]
+        rw [← DynkinType.coe_simpleSupportEquivSimplyConnectedBase_apply t ht i0]
         exact (congrArg Subtype.val
           (Equiv.apply_symm_apply (t.simpleSupportEquivSimplyConnectedBase ht) a)).symm
       rw [hcoe, ← exc_component_shape_aux2 t ht i0]
@@ -89,7 +58,7 @@ private theorem exc_component_shape_aux5 (t : DynkinType) (ht : t.Valid) (j : Fi
     (t.simplyConnectedBase ht) w
   let i0 := (t.simpleSupportEquivSimplyConnectedBase ht).symm ⟨i, hi⟩
   have hi0 : t.simpleIndex ht i0 = i := by
-    rw [← DynkinType.coe_simpleSupportEquivSimplyConnectedBase t ht i0]
+    rw [← DynkinType.coe_simpleSupportEquivSimplyConnectedBase_apply t ht i0]
     exact congrArg Subtype.val
       (Equiv.apply_symm_apply (t.simpleSupportEquivSimplyConnectedBase ht) ⟨i, hi⟩)
   have hstart : IsOrbitRoot t.cartanMatrix
@@ -220,7 +189,7 @@ theorem exc_component_shape {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by
     rw [compRank_eq_card hΨ, hcardΔ]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   have hN : Ψ.ncard = t.numRoots := by
     rw [ncard_eq_ncard_orbit hΨ e he', exc_component_shape_aux6 t ht]
   have hnoG2 : NoG2 τ := exc_component_shape_aux7 hτ

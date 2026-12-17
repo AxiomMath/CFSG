@@ -66,7 +66,7 @@ private lemma l48gQ_perfect {L' R : Type} [Group L'] [Group R] (ψ : L' →* R)
       rw [Subgroup.mem_sup_of_normal_right] at ha hb
       obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := ha
       obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := hb
-      rw [CFSG.StandardType.Line63.H5.commutatorElement_mul_mul_central
+      rw [CFSG.commutatorElement_mul_center
         (hker hz₁) (hker hz₂)]
       exact Subgroup.commutator_mem_commutator hk₁ hk₂
     · exact Subgroup.commutator_mono le_sup_left le_sup_left

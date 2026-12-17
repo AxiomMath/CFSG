@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxTriality
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.InnerTw
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4InnerAux.SteinbergD4
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgExcCore
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -67,7 +68,7 @@ theorem triCompAction_holds : TriCompAction := by
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.natCast_ne_zero_algebraicClosure_of_ne
       q.prime_p hp hKq hpq
   have hTame :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime
+    LieSemisimple.langSetup_tame_of_prime
       S hp hpL (fun h => absurd h (by decide)) hT hap h1
   have hJ' : CFSG.Open.IsComponentOf J
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)) :=
@@ -75,7 +76,7 @@ theorem triCompAction_holds : TriCompAction := by
   obtain ⟨i, hqs, hJR⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup
       S hp ι hinj hrange (MulAut.conj x) hconj hT hap h1 hTame hJ'
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hA := CFSG.LocalAnalysis.GLTheoremA.KD264Lie.typeAShape_d4Class S hp hpL hTp h1 i
   have hAC : ringChar (AlgebraicClosure K) = 2 := by
     rw [ringChar_algebraicClosure]

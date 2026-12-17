@@ -126,14 +126,14 @@ theorem glaPLayer_eq_of_central_product {p : ℕ} (hp : p.Prime) {C N : Subgroup
     let e : ↥(N.subgroupOf C) ≃* ↥(barX p C N) :=
       (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
     have hqN' : CFSG.Open.IsQuasisimple ↥(N.subgroupOf C) :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hNC) hqN
     refine ⟨hNC, IsSubnormal.step hNC hnorm (IsSubnormal.refl C), ⟨le_top, ?_, ?_⟩, ?_⟩
     · have hn : (barX p C N).Normal := by
         have := hnorm.map π (QuotientGroup.mk'_surjective _)
         exact this
       exact IsSubnormal.step le_top (hn.subgroupOf ⊤) (IsSubnormal.refl ⊤)
-    · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm hqN'
+    · exact Open.IsQuasisimple.of_mulEquiv e.symm hqN'
     · intro J hJ _ hbar
       apply hJ.not_ge
       intro n hn
@@ -164,7 +164,7 @@ theorem glaPLayer_eq_of_central_product {p : ℕ} (hp : p.Prime) {C N : Subgroup
       rw [hKb]
       unfold barX
       rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-    exact eq_of_isSubnormal_of_simple (isSubnormal_of_le_of_le hK.2.1 hKN hNC) hKne
+    exact eq_of_isSubnormal_of_simple (Quasithin.A3.subnormal_of_le_of_le hK.2.1 hKN hNC) hKne
   have hset : {K | GLAPComponent p C K} = {N} := by
     ext K
     exact ⟨fun h => huniq K h, fun h => by rw [Set.mem_singleton_iff.1 h]; exact hcompN⟩

@@ -27,16 +27,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16n9b_main_dParam_three : dParam 3 = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
-private theorem s16n9b_main_dParam_seven : dParam 7 = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
 private theorem s16n9b_main_mem_sig {D : Data G} {p : ℕ} (h : D.sig = {p}) : p ∈ D.sig := by
   rw [h]
   exact Set.mem_singleton p
@@ -77,7 +67,7 @@ theorem s16n9b_main_gamma (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
   ·
     have h2' : Case168_2 D V₀ V hV L := (s16e_case168_2Star_iff D V₀ V L hV hV1).1 h2
     have hσ : 3 ∈ D.sig := s16n9b_main_mem_sig h2'.2.2
-    have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219 hσ
+    have hk : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 hσ
     exact s16n9b_main_of_good D hSg h1219 h16 hV hσ (N := 3) (by omega)
       (s16n9bGood_of_invFix (s16c2m_case2_invFix D h1217 hV hc hV0 h2'))
   ·
@@ -91,11 +81,11 @@ theorem s16n9b_main_gamma (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
     have hσ : p ∈ D.sig := h4At.2.2
     have hkp : D.k < dParam p := by
       rcases hp with rfl | rfl
-      · have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219 hσ
-        rw [s16n9b_main_dParam_three]
+      · have hk : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 hσ
+        rw [s16n9b_dParam_three]
         omega
-      · have hk : D.k ≤ 2 := s16c167_k_le_two D
-        rw [s16n9b_main_dParam_seven]
+      · have hk : D.k ≤ 2 := TwelveSeven.k_le_two D
+        rw [s16n9b_dParam_seven]
         omega
     by_cases hge : 3 ≤ CFSG.Open.pRank p (Mbar D.M V₀ V hV)
     · exact s16n9b_main_of_good D hSg h1219 h16 hV hσ (N := D.k + 2) (by omega)
@@ -107,7 +97,7 @@ theorem s16n9b_main_gamma (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
       (s16n9b_case5_good D hV hLM h5' D.k (D.k + mSub V₀))
   ·
     have hσ : 3 ∈ D.sig := s16n9b_main_mem_sig h6.2.2.2
-    have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219 hσ
+    have hk : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 hσ
     exact s16n9b_main_of_good D hSg h1219 h16 hV hσ (N := 3) (by omega)
       (s16n9bGood_of_invFix (s16n9b_case6_invFix D h1217 hV hc hV0 h6))
   ·
@@ -117,7 +107,7 @@ theorem s16n9b_main_gamma (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
     have h := r1613g_pRank_Mbar_le_two_of_case168_8 D hV h8
     exact s16n9b_main_of_pRank_lt D hSg h1219 h16 hV (s16n9b_main_mem_sig h8.2.2) (by omega)
   ·
-    have hk : D.k ≤ 2 := s16c167_k_le_two D
+    have hk : D.k ≤ 2 := TwelveSeven.k_le_two D
     exact s16n9b_main_of_good D hSg h1219 h16 hV (s16n9b_main_mem_sig h9.2.2.2.2) (N := 4)
       (by omega) (s16n9bGood_of_invFix (s16n9b_case9_invFix D h1217 hV hc hV0 h9))
   ·
@@ -125,11 +115,11 @@ theorem s16n9b_main_gamma (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
     have hσ : p ∈ D.sig := s16n9b_main_mem_sig h10At.2.2.2.1
     have hN : D.k + mSub V₀ ≤ 2 * dParam p - 1 := by
       rcases hp with rfl | rfl
-      · have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219 hσ
-        rw [s16n9b_main_dParam_three]
+      · have hk : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 hσ
+        rw [s16n9b_dParam_three]
         omega
-      · have hk : D.k ≤ 2 := s16c167_k_le_two D
-        rw [s16n9b_main_dParam_seven]
+      · have hk : D.k ≤ 2 := TwelveSeven.k_le_two D
+        rw [s16n9b_dParam_seven]
         omega
     exact s16n9b_main_of_good D hSg h1219 h16 hV hσ hN
       (s16n9bGood_of_invFix (s16n9b_case10_invFix D h1217 hV hc hV0 hp h10At))

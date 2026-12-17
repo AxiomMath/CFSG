@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.Quasithin.EmptyFaithful.S151S5A
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,41 +13,6 @@ namespace CFSG.Quasithin.S151S8
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.GammaExtra
 
 variable {G : Type} [Group G] {X Y : Subgroup G}
-
-theorem mem_sup_comm (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {g : G} (hg : g ∈ X ⊔ Y) :
-    ∃ x ∈ X, ∃ y ∈ Y, g = x * y := by
-  have hY : Y ≤ Subgroup.centralizer (X : Set G) := fun y hy =>
-    Subgroup.mem_centralizer_iff.mpr fun x hx => hc x hx y hy
-  exact S151S5.mem_mul_of_le_normalizer (A := X) (B := Y)
-    (hY.trans (Subgroup.centralizer_le_normalizer _)) hg
-
-theorem card_sup_of_comm [Finite G] {E F : Subgroup G} (hc : ∀ x ∈ E, ∀ y ∈ F, x * y = y * x)
-    (hEF : E ⊓ F = ⊥) : Nat.card ↥(E ⊔ F) = Nat.card ↥E * Nat.card ↥F := by
-  have hbij : Function.Bijective (fun p : ↥E × ↥F =>
-      (⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(E ⊔ F))) := by
-    constructor
-    · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ h
-      have h1 : a * b = a' * b' := congrArg Subtype.val h
-      have h2 : a'⁻¹ * a = b' * b⁻¹ := by
-        calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-          _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h1]
-          _ = b' * b⁻¹ := by group
-      have hmemE : a'⁻¹ * a ∈ E := E.mul_mem (E.inv_mem ha') ha
-      have hmemF : b' * b⁻¹ ∈ F := F.mul_mem hb' (F.inv_mem hb)
-      have hbot : a'⁻¹ * a ∈ E ⊓ F := ⟨hmemE, h2 ▸ hmemF⟩
-      rw [hEF, Subgroup.mem_bot, inv_mul_eq_one] at hbot
-      have hbb : b = b' := by
-        rw [← hbot] at h1
-        exact mul_left_cancel h1
-      exact Prod.ext (Subtype.ext hbot.symm) (Subtype.ext hbb)
-    · rintro ⟨g, hg⟩
-      obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_comm hc hg
-      exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
-  rw [Nat.card_congr (Equiv.ofBijective _ hbij).symm, Nat.card_prod]
-
-theorem isElemAbelian_sup_of_comm {E F : Subgroup G} (hE : IsElemAbelian 2 E)
-    (hF : IsElemAbelian 2 F) (hc : ∀ x ∈ E, ∀ y ∈ F, x * y = y * x) : IsElemAbelian 2 (E ⊔ F) :=
-  CFSG.Open.IsElemAbelian.sup_of_commute hE hF hc
 
 @[expose] def part (X Y A : Subgroup G) : Subgroup G := X ⊓ (A ⊔ Y)
 
@@ -59,7 +26,7 @@ theorem mem_part_iff (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {A : Subgrou
         (Subgroup.mem_centralizer_iff.mpr fun y hy => (hc x' hx' y hy).symm)
     have hAN : A ≤ Subgroup.normalizer (Y : Set G) :=
       hA.trans (sup_le hXY (fun y hy => Subgroup.le_normalizer hy))
-    obtain ⟨y, hy, a, ha, hxya⟩ := S151S5.mem_mul_of_le_normalizer (A := Y) (B := A) hAN
+    obtain ⟨y, hy, a, ha, hxya⟩ := exists_mul_of_sup (N := Y) (H := A) hAN
       (by rwa [sup_comm] at hxAY)
     refine ⟨y⁻¹, Y.inv_mem hy, ?_⟩
     have h1 : x * y⁻¹ = y⁻¹ * x := hc x hxX y⁻¹ (Y.inv_mem hy)
@@ -76,8 +43,8 @@ theorem part_le_left (A : Subgroup G) : part X Y A ≤ X := inf_le_left
 theorem isElemAbelian_part (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hbot : X ⊓ Y = ⊥)
     {A : Subgroup G} (hA : A ≤ X ⊔ Y) (hAe : IsElemAbelian 2 A) :
     IsElemAbelian 2 (part X Y A) := by
-  have hAc := isMulCommutative_iff_forall.mp hAe.1
-  refine ⟨isMulCommutative_iff_forall.mpr ?_, ?_⟩
+  have hAc := wsup_isMulCommutative_iff.mp hAe.1
+  refine ⟨wsup_isMulCommutative_iff.mpr ?_, ?_⟩
   · intro a ha b hb
     obtain ⟨haX, y, hy, hay⟩ := (mem_part_iff hc hA).mp ha
     obtain ⟨hbX, y', hy', hby⟩ := (mem_part_iff hc hA).mp hb
@@ -113,7 +80,7 @@ theorem isElemAbelian_part (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hbot 
 theorem le_part_sup (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {A : Subgroup G} (hA : A ≤ X ⊔ Y) :
     A ≤ part X Y A ⊔ part Y X A := by
   intro a ha
-  obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_comm hc (hA ha)
+  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm hc (hA ha)
   have hc' : ∀ y ∈ Y, ∀ x ∈ X, y * x = x * y := fun y hy x hx => (hc x hx y hy).symm
   have hA' : A ≤ Y ⊔ X := by rwa [sup_comm] at hA
   refine Subgroup.mul_mem_sup ((mem_part_iff hc hA).mpr ⟨hx, y, hy, ha⟩)
@@ -128,7 +95,7 @@ theorem part_le_of_split (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hbot : 
   intro x hx
   obtain ⟨hxX, y, hy, hxyA⟩ := (mem_part_iff hc (hAS.trans hSXY)).mp hx
   have hc2 : ∀ u ∈ S ⊓ X, ∀ v ∈ S ⊓ Y, u * v = v * u := fun u hu v hv => hc u hu.2 v hv.2
-  obtain ⟨s₁, hs₁, s₂, hs₂, hxy⟩ := mem_sup_comm hc2 (hsplit (hAS hxyA))
+  obtain ⟨s₁, hs₁, s₂, hs₂, hxy⟩ := exists_mul_of_mem_sup_of_comm hc2 (hsplit (hAS hxyA))
   have h1 : s₁⁻¹ * x = s₂ * y⁻¹ := by
     calc s₁⁻¹ * x = s₁⁻¹ * (x * y) * y⁻¹ := by group
       _ = s₁⁻¹ * (s₁ * s₂) * y⁻¹ := by rw [hxy]
@@ -170,7 +137,7 @@ theorem isMaxElemAbelian_part (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hb
   have hBcard : Nat.card ↥(part X Y A ⊔ part Y X A) ≤ Nat.card ↥A := hA.2.2 _ hBS hBe
   have hAB : A = part X Y A ⊔ part Y X A := Subgroup.eq_of_le_of_card_ge hAle hBcard
   have hAcard : Nat.card ↥A = Nat.card ↥(part X Y A) * Nat.card ↥(part Y X A) := by
-    have h := card_sup_of_comm hcP hPbot
+    have h := card_sup_of_commute_of_inf hcP hPbot
     rw [← hAB] at h
     exact h
   refine ⟨hAB, hPXS, hPXe, fun E hES hE => ?_⟩
@@ -185,7 +152,7 @@ theorem isMaxElemAbelian_part (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hb
   have hFe : IsElemAbelian 2 (E ⊔ part Y X A) := isElemAbelian_sup_of_comm hE hPYe hcEF
   have hFS : E ⊔ part Y X A ≤ S := sup_le (hES.trans inf_le_left) (hPYS.trans inf_le_left)
   have hFcard : Nat.card ↥(E ⊔ part Y X A) ≤ Nat.card ↥A := hA.2.2 _ hFS hFe
-  rw [card_sup_of_comm hcEF hEPbot] at hFcard
+  rw [card_sup_of_commute_of_inf hcEF hEPbot] at hFcard
   have hpos : 0 < Nat.card ↥(part Y X A) := Nat.card_pos
   have hmul : Nat.card ↥(part X Y A) * Nat.card ↥(part Y X A) <
       Nat.card ↥E * Nat.card ↥(part Y X A) := Nat.mul_lt_mul_of_pos_right hlt' hpos
@@ -197,7 +164,7 @@ theorem thompsonJ_le_of_split (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hb
   have hc' : ∀ y ∈ Y, ∀ x ∈ X, y * x = x * y := fun y hy x hx => (hc x hx y hy).symm
   have hbot' : Y ⊓ X = ⊥ := by rw [inf_comm]; exact hbot
   have hsplit' : S ≤ (S ⊓ Y) ⊔ (S ⊓ X) := by rwa [sup_comm] at hsplit
-  refine thompsonJ_le fun E hE => ?_
+  refine Setup.Campbell.thompsonJ_le_of_forall fun E hE => ?_
   obtain ⟨F, hF⟩ := exists_isMaxElemAbelian (S ⊓ Y)
   have hEX : E ≤ X := hE.1.trans inf_le_right
   have hFY : F ≤ Y := hF.1.trans inf_le_right
@@ -223,22 +190,22 @@ theorem thompsonJ_le_of_split (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hb
       exact inf_le_inf (part_le_left _) (part_le_left _)
     calc Nat.card ↥B ≤ Nat.card ↥(part X Y B ⊔ part Y X B) :=
           Subgroup.card_le_of_le (le_part_sup hc hBXY)
-      _ = Nat.card ↥(part X Y B) * Nat.card ↥(part Y X B) := card_sup_of_comm hcP hPbot
+      _ = Nat.card ↥(part X Y B) * Nat.card ↥(part Y X B) := card_sup_of_commute_of_inf hcP hPbot
       _ ≤ Nat.card ↥E * Nat.card ↥F := Nat.mul_le_mul h1 h2
-      _ = Nat.card ↥(E ⊔ F) := (card_sup_of_comm hcEF hEFbot).symm
-  exact (le_sup_left : E ≤ E ⊔ F).trans (le_thompsonJ hAmax)
+      _ = Nat.card ↥(E ⊔ F) := (card_sup_of_commute_of_inf hcEF hEFbot).symm
+  exact (le_sup_left : E ≤ E ⊔ F).trans (B6.le_thompsonJ hAmax)
 
 theorem thompsonJ_inf_le (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hbot : X ⊓ Y = ⊥)
     {S : Subgroup G} (hsplit : S ≤ (S ⊓ X) ⊔ (S ⊓ Y)) :
     thompsonJ S ⊓ X ≤ thompsonJ (S ⊓ X) := by
   have hJ : thompsonJ S ≤ thompsonJ (S ⊓ X) ⊔ Y := by
-    refine thompsonJ_le fun A hA => ?_
+    refine Setup.Campbell.thompsonJ_le_of_forall fun A hA => ?_
     obtain ⟨hAB, hAmax⟩ := isMaxElemAbelian_part hc hbot hsplit hA
     calc A = part X Y A ⊔ part Y X A := hAB
-      _ ≤ thompsonJ (S ⊓ X) ⊔ Y := sup_le_sup (le_thompsonJ hAmax) (part_le_left _)
+      _ ≤ thompsonJ (S ⊓ X) ⊔ Y := sup_le_sup (B6.le_thompsonJ hAmax) (part_le_left _)
   rintro x ⟨hxJ, hxX⟩
   have hJX : thompsonJ (S ⊓ X) ≤ X := (thompsonJ_le_self (S ⊓ X)).trans inf_le_right
-  obtain ⟨u, hu, y, hy, rfl⟩ := mem_sup_comm (X := thompsonJ (S ⊓ X)) (Y := Y)
+  obtain ⟨u, hu, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm (A := thompsonJ (S ⊓ X)) (B := Y)
     (fun u hu y hy => hc u (hJX hu) y hy) (hJ hxJ)
   have hyX : y ∈ X := by
     have := X.mul_mem (X.inv_mem (hJX hu)) hxX

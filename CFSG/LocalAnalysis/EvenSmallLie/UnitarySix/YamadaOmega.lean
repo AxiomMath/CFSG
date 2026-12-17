@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaNH
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Conjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,7 +12,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 
 open Subgroup CFSG.Quasithin CFSG.Sporadic.Schreier
-open SolomonWong (mul_comm_of_sq_eq_one)
 
 section G
 
@@ -263,7 +263,7 @@ theorem normalizer_le_of_omega
     rw [e, hb', hc', mul_inv_rev, ← mul_assoc, mul_assoc b, mul_inv_cancel, mul_one]
     exact mul_mem hb (inv_mem hc)
   intro x hx
-  exact mem_normalizer_of_conj (key x hx) (fun a ha => by
+  exact mem_normalizer_of_conj' (key x hx) (fun a ha => by
     have := key x⁻¹ (inv_mem hx) a ha
     rwa [inv_inv] at this)
 

@@ -141,7 +141,7 @@ theorem e6IsotropicToralInndiag_of_planeToralLang (h : E6PlaneToralLang) :
     rintro _ ⟨x, -, rfl⟩
     change Units.map (entrywiseHom Fr) (baseChangeGL ι₀ (x : ModGL Tag.E6 K)) =
       baseChangeGL ι₀ (x : ModGL Tag.E6 K)
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   obtain ⟨w, g0, hg0C, hg0, hin⟩ := h K h3 K₁ ι S hSab (E₀.map φ) hAS hexpA hcardA Fr hFr hFix
   exact ⟨w, Fr, hFr, g0, hg0C, hg0, fun x hx => hin _ ⟨x, hx, rfl⟩⟩

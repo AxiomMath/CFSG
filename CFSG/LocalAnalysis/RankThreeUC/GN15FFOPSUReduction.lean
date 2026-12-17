@@ -34,12 +34,8 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
@@ -126,7 +122,6 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
 
 public section
 

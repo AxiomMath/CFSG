@@ -9,6 +9,15 @@ import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthogonalCentre
 import CFSG.HardMathSupport.Cooperstein.Coordinator.Star
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CoprimeDoubleCommutator
 public import CFSG.LocalAnalysis.ComponentClassification.SolvableKernelContainment
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -57,7 +66,7 @@ private theorem exists_rep_of_setting_act (h : Setting M L V s) (hV2 : ∀ v ∈
     rw [mul_inv_cancel, hcls1] at this
     exact eq_neg_of_add_eq_zero_right this.symm
   let cu : ↥M → ↥U → ↥U := fun m u =>
-    ⟨(m : G) * u * (m : G)⁻¹, conj_mem_of_le_normalizer h.normU m.2 u.2⟩
+    ⟨(m : G) * u * (m : G)⁻¹, Quasithin.SzR1.MNU.Norm.conj_mem_Q h.normU m.2 u.2⟩
   have hρcu : ∀ m u, (ρ m : W →ₗ[ZMod 2] W) (cls u) = cls (cu m u) := fun m u =>
     hact m u (cu m u) rfl
   have hC : ∀ c : ↥M, (c : G) ∈ centralizer (V : Set G) → ρ c = 1 := by
@@ -92,7 +101,7 @@ private theorem exists_rep_of_setting_act (h : Setting M L V s) (hV2 : ∀ v ∈
     intro T hTN hCT x hxT hxn
     have hTM : T.map M.subtype ≤ M := Subgroup.map_subtype_le T
     have hMT : M ≤ normalizer ((T.map M.subtype : Subgroup G) : Set G) := by
-      apply le_normalizer_of_conj_mem
+      apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
       rintro g hg _ ⟨k, hk, rfl⟩
       exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, hTN.conj_mem k hk ⟨g, hg⟩, rfl⟩
     have hCT' : M ⊓ centralizer (V : Set G) ≤ T.map M.subtype := by
@@ -172,9 +181,9 @@ private theorem exists_rep_of_setting_act (h : Setting M L V s) (hV2 : ∀ v ∈
       ⟨hc.1, by rw [(hker ⟨c, hc.1⟩).mpr hc]; exact P.zero_mem⟩
     have hWU : Wp ≤ U := fun g hg => hg.1
     have hLW : L ≤ normalizer (Wp : Set G) := by
-      apply le_normalizer_of_conj_mem
+      apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
       rintro l hl g ⟨hg, hpg⟩
-      have hmem : l * g * l⁻¹ ∈ U := conj_mem_of_le_normalizer h.normU (h.le hl) hg
+      have hmem : l * g * l⁻¹ ∈ U := Quasithin.SzR1.MNU.Norm.conj_mem_Q h.normU (h.le hl) hg
       refine ⟨hmem, ?_⟩
       have := hP ⟨l, h.le hl⟩ _ hpg
       rw [hρcu] at this
@@ -204,7 +213,7 @@ private theorem exists_rep_of_setting_act (h : Setting M L V s) (hV2 : ∀ v ∈
       rw [hv]
       show _ = (u : G) * ((s : G) * u * (s : G)⁻¹)⁻¹
       simp only [commutatorElement_def]; group)
-    rw [e, hadd, hclsinv, ← hρcu, zmod2_neg]
+    rw [e, hadd, hclsinv, ← hρcu, neg_eq_self']
   have hexists : ∃ u1 : ↥U, (ρ s' : W →ₗ[ZMod 2] W) (cls u1) ≠ cls u1 := by
     by_contra hcon
     push Not at hcon
@@ -220,7 +229,7 @@ private theorem exists_rep_of_setting_act (h : Setting M L V s) (hV2 : ∀ v ∈
     intro h0
     apply hu1
     have := eq_neg_of_add_eq_zero_right h0
-    rw [this, zmod2_neg]
+    rw [this, neg_eq_self']
   have hrange : ∀ w : W, w + (ρ s' : W →ₗ[ZMod 2] W) w = 0 ∨
       w + (ρ s' : W →ₗ[ZMod 2] W) w = w0 := by
     intro w
@@ -289,9 +298,9 @@ private theorem center_eq_bot_of_shapeOut {Y : Type} [Group Y] (h : ShapeOut Y)
     ⟨m, hm, ⟨e⟩⟩
   · exact (isOrthogonalTwo_of_orth Q hQ e hsimp hnonab).1
   · obtain ⟨e6⟩ := nonempty_commutator_bilinIsometryGroup_alt_six hnd halt h4
-    exact center_eq_bot_of_mulEquiv (e.trans e6)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans e6)
       (alternatingGroup.center_eq_bot (by simp))
-  · exact center_eq_bot_of_mulEquiv e
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv e
       (alternatingGroup.center_eq_bot (by simpa using (by omega : 4 ≤ m)))
 
 variable {G : Type} [Group G] [Finite G]
@@ -305,14 +314,14 @@ private def commKer' (M W₁ W₂ : Subgroup G) (hW₂ : M ≤ normalizer (W₂ 
     have e : ⁅w, a * b⁆ = ⁅w, a⁆ * (a * ⁅w, b⁆ * a⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact W₂.mul_mem (ha' w hw) (TransvIrr.conj_mem_of_le_normalizer hW₂ ha (hb' w hw))
+    exact W₂.mul_mem (ha' w hw) (Quasithin.SzR1.MNU.Norm.conj_mem_Q hW₂ ha (hb' w hw))
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨M.inv_mem ha, fun w hw => ?_⟩
     have e : ⁅w, a⁻¹⁆ = a⁻¹ * ⁅w, a⁆⁻¹ * a⁻¹⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact TransvIrr.conj_mem_of_le_normalizer hW₂ (M.inv_mem ha) (W₂.inv_mem (ha' w hw))
+    exact Quasithin.SzR1.MNU.Norm.conj_mem_Q hW₂ (M.inv_mem ha) (W₂.inv_mem (ha' w hw))
 
 private theorem commutator_mem_of_center {X S L : Subgroup G}
     (hX : CFSG.Open.IsKGroup ↥X) (hA : Asc81bHyp X S) (hL : IsWeakSBlock X S L)
@@ -323,7 +332,7 @@ private theorem commutator_mem_of_center {X S L : Subgroup G}
   have hset := TransvIrr.setting_of hX hA hL hsS hgen hsn hZ
   have hSL := le_normalizer_of_isWeakSBlock hX hA hL
   have hV2 : ∀ v ∈ blockV S L, v * v = 1 := fun v hv => by
-    have := (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (CFSG.Open.pCoreOf 2 (L ⊔ S))).2 v hv
+    have := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (CFSG.Open.pCoreOf 2 (L ⊔ S))).2 v hv
     simpa [pow_two] using this
   obtain ⟨W, _, _, _, _, ρ, hirr, htr, hgenρ, hM, hperf, hL1, hs, hC, hact⟩ :=
     TransvIrr.exists_rep_of_setting_act hset hV2 hsn
@@ -376,7 +385,7 @@ private theorem commutator_mem_of_center {X S L : Subgroup G}
     have := hq.2
     exact e.symm.isSimpleGroup
   have hnonab : ∃ a b : _ ⧸ Subgroup.center ↥((L.subgroupOf (L ⊔ S)).map ρ), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := (CFSG.HardMathSupport.Cooperstein.Coordinator.isQuasisimple_of_open' hq).2.2
+    obtain ⟨a, b, hab⟩ := (Quasithin.B1Red.isQuasisimple_of_open hq).2.2
     refine ⟨e a, e b, fun h' => hab ?_⟩
     simpa using congrArg e.symm h'
   have hY := center_eq_bot_of_shapeOut hshape hsimp hnonab
@@ -401,7 +410,7 @@ section Coprime
 
 variable {G : Type} [Group G] [Finite G]
 
-open CFSG.AGLEmbedding (le_normalizer_commutator_of_le_normalizer commutator_le_left_of_le_normalizer)
+open CFSG.AGLEmbedding (le_normalizer_commutator_of_le_normalizer)
 
 private theorem coprime_card_zpowers {z : G} (hz : Odd (orderOf z)) {W : Subgroup G}
     (hW : IsPGroup 2 ↥W) : Nat.Coprime (Nat.card ↥(Subgroup.zpowers z)) (Nat.card ↥W) := by
@@ -418,7 +427,7 @@ private theorem commutator_zpowers_eq_bot {V U Cl : Subgroup G} {z : G} (hz : Od
   have hRV : R ≤ Subgroup.normalizer (V : Set G) := Subgroup.zpowers_le.mpr hzV
   have hRA : R ≤ Subgroup.normalizer ((⁅V, R⁆ : Subgroup G) : Set G) :=
     le_normalizer_commutator_of_le_normalizer hRV
-  have hAV : ⁅V, R⁆ ≤ V := commutator_le_left_of_le_normalizer hRV
+  have hAV : ⁅V, R⁆ ≤ V := comm_le_of_le_normalizer hRV
   have h2 : ⁅⁅⁅V, R⁆, R⁆, R⁆ = ⊥ := le_bot_iff.mp (by
     calc ⁅⁅⁅V, R⁆, R⁆, R⁆ ≤ ⁅⁅U, R⁆, R⁆ :=
           Subgroup.commutator_mono (Subgroup.commutator_mono hVU le_rfl) le_rfl
@@ -446,7 +455,7 @@ private theorem inf_pCoreOf_sup_le {S L : Subgroup G} :
   refine normal_pGroup_le_pCoreOf 2 _ L inf_le_left ?_
     ((pCoreOf_isPGroup 2 (L ⊔ S)).to_le inf_le_right)
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
-  exact common_normalizer_le_normalizer_inf L L _ Subgroup.le_normalizer
+  exact SignalizerFunctor.Helpers.normalizer_inf_of_le L L _ Subgroup.le_normalizer
     (le_sup_left.trans (localGroup_le_normalizer_pCoreOf 2 (L ⊔ S)))
 
 variable {X S L : Subgroup G}
@@ -532,9 +541,8 @@ variable {G : Type} [Group G] [Finite G]
 open CFSG.AGLEmbedding (HasIrreducibleCommutatorQuotient)
 open CFSG.QuasithinUnique (IsShort2 blockQ blockU blockZ)
 open CFSG.RankThreeCoreUniqueness.Helpers
-open CFSG.HardMathSupport.Cooperstein.Coordinator
-  (asc81bHyp_sup isQuasisimple_of_open' twoCore_sup_le)
-open CFSG.AGLEmbedding (le_normalizer_commutator_of_le_normalizer commutator_le_left_of_le_normalizer)
+open CFSG.HardMathSupport.Cooperstein.Coordinator (asc81bHyp_sup twoCore_sup_le)
+open CFSG.AGLEmbedding (le_normalizer_commutator_of_le_normalizer)
 
 private theorem noTwoQuotient {M L : Subgroup G} (hL : CFSG.AGLEmbedding.IsTwoPrimeComponent M L) :
     ∀ (N : Subgroup L) [N.Normal], IsPGroup 2 (L ⧸ N) → N = ⊤ := by
@@ -558,7 +566,7 @@ private theorem commutator_le_commutator_commutator_of_perfect {N L : Subgroup G
     le_normalizer_commutator_of_le_normalizer hLN
   have h2 : L ≤ Subgroup.normalizer ((⁅⁅N, L⁆, L⁆ : Subgroup G) : Set G) :=
     le_normalizer_commutator_of_le_normalizer h1
-  have := TransvIrr.commutator_commutator_le_of_rotate (A := L) (B := N) (C := L)
+  have := RankThree.PartTwo.Sec6.three_subgroups_mod (X := L) (Y := N) (Z := L)
     (N := ⁅⁅N, L⁆, L⁆) h2 (hNL.trans h2) h2
     (by rw [Subgroup.commutator_comm L N]) (by exact le_rfl)
   rw [hL, Subgroup.commutator_comm L N] at this
@@ -597,8 +605,8 @@ private noncomputable def quotPCoreEquiv {X : Subgroup G} (hL : IsTwoPrimeCompon
 omit [Finite G] in
 private theorem isQuasisimple_quotient_pCore {X : Subgroup G} (hL : IsTwoPrimeComponent X L) :
     CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) :=
-  isQuasisimple_of_open'
-    (CFSG.HardMathSupport.Cooperstein.Proving.isQuasisimple_of_mulEquiv'
+  Quasithin.B1Red.isQuasisimple_of_open
+    (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
       (quotPCoreEquiv hL).symm hL.component.2.2)
 
 end PCoreQuotient
@@ -629,9 +637,9 @@ private theorem commutator_pCoreOf_sup_le :
     (twoCore_sup_le hA hL hSL).trans hSL
   have h1 : ⁅CFSG.Open.pCoreOf 2 (L ⊔ S), L⁆ ≤ L := by
     rw [Subgroup.commutator_comm]
-    exact commutator_le_left_of_le_normalizer hQL
+    exact comm_le_of_le_normalizer hQL
   have h2 : ⁅CFSG.Open.pCoreOf 2 (L ⊔ S), L⁆ ≤ CFSG.Open.pCoreOf 2 (L ⊔ S) :=
-    commutator_le_left_of_le_normalizer (le_sup_left.trans (localGroup_le_normalizer_pCoreOf 2 (L ⊔ S)))
+    comm_le_of_le_normalizer (le_sup_left.trans (localGroup_le_normalizer_pCoreOf 2 (L ⊔ S)))
   exact (le_inf h1 h2).trans inf_pCoreOf_sup_le
 
 variable (hQV : ⁅CFSG.Open.pCoreOf 2 (L ⊔ S), L⁆ ≤ blockV S L)
@@ -655,14 +663,14 @@ private theorem blockU_eq : blockU L = ⁅blockV S L, L⁆ := by
           commutator_le_commutator_commutator_of_perfect (pCoreOf_le 2 L) hLN hL.perfect
       _ ≤ ⁅blockV S L, L⁆ := Subgroup.commutator_mono
           ((Subgroup.commutator_mono (pCoreOf_le_pCoreOf_sup hA hL) le_rfl).trans hQV) le_rfl
-  · have hVL : ⁅blockV S L, L⁆ ≤ blockV S L := commutator_le_left_of_le_normalizer hLV
+  · have hVL : ⁅blockV S L, L⁆ ≤ blockV S L := comm_le_of_le_normalizer hLV
     have hVN : ⁅blockV S L, L⁆ ≤ CFSG.Open.pCoreOf 2 L :=
       (Subgroup.commutator_mono hVQ le_rfl).trans hQLN
     calc ⁅blockV S L, L⁆
         ≤ ⁅⁅blockV S L, L⁆, L⁆ :=
           CFSG.AGLEmbedding.commutator_le_commutator_commutator_of_twoGroup
             (noTwoQuotient hL.toIsTwoPrimeComponent) hLV
-            (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _).1 (hV2.to_le hVL)
+            (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _).1 (hV2.to_le hVL)
       _ ≤ ⁅CFSG.Open.pCoreOf 2 L, L⁆ := Subgroup.commutator_mono hVN le_rfl
 
 private theorem blockU_clause :
@@ -671,12 +679,12 @@ private theorem blockU_clause :
   have hMV := sup_le_normalizer_blockV S L
   have hLN : L ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 L : Set G) :=
     localGroup_le_normalizer_pCoreOf 2 L
-  have hUN : blockU L ≤ CFSG.Open.pCoreOf 2 L := commutator_le_left_of_le_normalizer hLN
+  have hUN : blockU L ≤ CFSG.Open.pCoreOf 2 L := comm_le_of_le_normalizer hLN
   have hUV : blockU L ≤ blockV S L := by
     rw [blockU_eq hX hA hL hQV]
-    exact commutator_le_left_of_le_normalizer (le_sup_left.trans hMV)
+    exact comm_le_of_le_normalizer (le_sup_left.trans hMV)
   refine ⟨le_inf hUN fun u hu => ?_, fun x hx =>
-    (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _).2 x (hUV hx)⟩
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _).2 x (hUV hx)⟩
   rw [Subgroup.mem_centralizer_iff]
   intro n hn
   have hnV : n ∈ Subgroup.centralizer (blockV S L : Set G) :=
@@ -704,7 +712,7 @@ private theorem charTwo_clause (hirr : HasIrreducibleCommutatorQuotient L (block
   have hDn : D.Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun g hg => ?_
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, CFSG.Quasithin.InternalSec.le_normalizer_centralizer hLN hg⟩
+      ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer_of_le hLN hg⟩
   let π := barMHomSub hL.le
   have hπ := barMHomSub_surjective hL.le
   have hq := hL.component.2.2

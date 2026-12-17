@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -154,13 +155,6 @@ section Rigidity
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem card_specialLinear_of_card_four (hK : Nat.card K = 4) :
-    Nat.card (SpecialLinearGroup (Fin 2) K) = 60 := by
-  let _ := Fintype.ofFinite K
-  have hq : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  rw [Matrix.card_SL_field, hq, Fin.prod_univ_two]
-  norm_num
-
 theorem exists_mulEquiv_specialLinear {G : Type*} [Group G] (hK : Nat.card K = 4)
     (hperf : commutator G = ⊤) (hcard : Nat.card G = 60)
     (f : G →* Matrix (Fin 2) (Fin 2) K) (hf : Function.Injective f) :
@@ -192,7 +186,7 @@ theorem exists_mulEquiv_specialLinear {G : Type*} [Group G] (hK : Nat.card K = 4
   have hinj : Function.Injective f' := fun a b h => hf (congrArg Subtype.val h)
   have hbij : Function.Bijective f' :=
     (Nat.bijective_iff_injective_and_card f').2
-      ⟨hinj, by rw [hcard, card_specialLinear_of_card_four hK]⟩
+      ⟨hinj, by rw [hcard, card_sl2_four hK]⟩
   exact ⟨MulEquiv.ofBijective f' hbij, fun g => rfl⟩
 
 end Rigidity

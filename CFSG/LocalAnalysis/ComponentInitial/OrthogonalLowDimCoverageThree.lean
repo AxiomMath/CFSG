@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddQuadraticIsotropy
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalTraceZeroExhaustion
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalTraceZeroKernel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP4Lift
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_sl2_section_lift
   set θ : E →* SL(2, F) := θA.comp ρ with hθdef
   have hθ : Function.Surjective θ := hθA.comp hρ
   have hSL : Group.IsPerfect SL(2, F) := LinearGroups.special_linear_dimension_two_perfect
-    (LieType.Steinberg.CentralExt.SL2Closed.exists_four_of_five_le hF5)
+    (exists_card_eq_four hF5)
   have htop : Group.IsPerfect ↥(⊤ : Subgroup SL(2, F)) :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv (G := SL(2, F))).symm.toMonoidHom)
       (Subgroup.topEquiv (G := SL(2, F))).symm.surjective

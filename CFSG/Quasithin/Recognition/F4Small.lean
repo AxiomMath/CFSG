@@ -129,7 +129,7 @@ theorem Facts46.two_geods_cycle {p q : GPath c.graph m} (hp : p.IsGeodesic) (hq 
   have hz := GPath.cycSeq_adj p q (by omega) h0 hmm
   have hnb := GPath.cycSeq_nb p q hm (GPath.noBack_of_dist_eq (connected_graph c) p hp)
     (GPath.noBack_of_dist_eq (connected_graph c) q hq) h0 hmm h1 h2
-  have hper := GPath.cycSeq_per' p q
+  have hper := CFSG.Quasithin.GPath.cycSeq_per p q
   have hA : GPath.arc₁ _ hz m i ∈ GPath.nbPaths c.graph (GPath.cycSeq p q i) m :=
     ⟨GPath.arc₁_zero _ hz m i, GPath.arc₁_noBack _ hz hnb m i⟩
   have hB : GPath.arc₂ _ hz m i ∈ GPath.nbPaths c.graph (GPath.cycSeq p q i) m :=

@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.FOC.ExcD4Sylow
 public import CFSG.RankThree.PartOne.FOC.ExcD4Outer
 public import CFSG.RankThree.PartOne.KF.ClsExcD4
 public import CFSG.RankThree.PartOne.CTP.SeitzFineD4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -53,7 +54,7 @@ theorem fieldInnerIdx_trialityD4 (q : PrimePower) (hq2 : q.p = 2) :
   rw [hq2] at hm'
   have hf : 1 ≤ q.exponent := q.exponent_pos
   have hch : ChevalleyExceptionalModel T .trialityD4 2 q.exponent := ⟨⟨Nat.prime_two, hf, rfl⟩, hm'⟩
-  exact fieldInnerT_of_compN (center_eq_bot_of_nonab hs hnab)
+  exact fieldInnerT_of_compN (center_eq_bot_of_simple' hs hnab)
     (innerCompN_trialityD4 hp hp5 hch X hX σ hσ e)
     (OuterComp.of_mulEquiv e hp (outerComp_D4 hp hp5 hf X hX σ hσ))
 

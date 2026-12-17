@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 import CFSG.Quasithin.Background.B6Defs
 import CFSG.Quasithin.EmptyFaithful.SBd6Tw
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_2
 
 public section
 
@@ -38,15 +39,6 @@ end Centralizer
 section Sylow
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-private theorem isSylowTwoOf_unitriangular_three {F : Type} [Field F] [Finite F] [CharP F 2] :
-    IsSylowTwoOf (unitriangular 3 F) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := F) 2 (n := 3) (by norm_num)
-  rw [← hP]
-  refine ⟨le_top, P.isPGroup, ?_⟩
-  show ¬ 2 ∣ (P : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F)).relIndex ⊤
-  rw [Subgroup.relIndex_top_right]
-  exact P.not_dvd_index
 
 private theorem exists_unitriangular_sq_ne_one {F : Type} [Field F] :
     ∃ t ∈ unitriangular 3 F, t ^ 2 ≠ 1 := by

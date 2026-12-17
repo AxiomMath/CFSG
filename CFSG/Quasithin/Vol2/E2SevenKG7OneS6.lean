@@ -39,15 +39,12 @@ private theorem card_S06 : Nat.card S06 = 16 := by
       exact hr
   exact (card_of_list R6.enc_inj S06 _ hnd (fun _ => enc_mem_S06_iff) hs).trans hlen
 
-private theorem Nat_card_P6 : Nat.card P6 = 720 := by
-  rw [Nat.card_perm, Nat.card_fin]; decide
-
 theorem isSylowTwoOf_S06 : IsSylowTwoOf (S06 : Subgroup P6) ⊤ := by
   have h16 : Nat.card S06 = 2 ^ 4 := card_S06.trans (by norm_num)
   refine ⟨le_top, IsPGroup.of_card h16, ?_⟩
   rw [show (S06.subgroupOf ⊤).index = S06.index from Subgroup.relIndex_top_right S06]
   have h := Subgroup.card_mul_index S06
-  rw [card_S06, Nat_card_P6] at h
+  rw [card_S06, RonanE211.card_perm_six] at h
   omega
 
 private theorem conj_mem_D0_of_mem_normalizer_S06 {y : P6} (hy : y ∈ Subgroup.normalizer (S06 : Set P6))
@@ -65,8 +62,6 @@ theorem normalizer_S06_le : Subgroup.normalizer (S06 : Set P6) ≤ S06 := by
     have h := conj_mem_D0_of_mem_normalizer_S06 (Subgroup.inv_mem _ hx) hd'
     have e : x⁻¹ * (x * d * x⁻¹) * x⁻¹⁻¹ = d := by group
     rwa [e] at h
-
-private theorem zA_mem_Z6 : zA ∈ Z6 := Or.inl ⟨zA_mem_VA, zA_mem_VB⟩
 
 private theorem enc_zA_comm_s06 :
     ∀ r ∈ d0L ++ d0L.map (· * R6.enc zB), R6.enc zA * r = r * R6.enc zA := by
@@ -126,7 +121,7 @@ private theorem tuple_mem_S06 : ∀ a b e f : Fin 6, [a, b, zA a, zA b, e, f].No
 
 theorem centralizer_Z6_le_S06 : Subgroup.centralizer (Z6 : Set P6) ≤ S06 := by
   intro x hx
-  have hxz : x * zA = zA * x := (Subgroup.mem_centralizer_iff.1 hx zA zA_mem_Z6).symm
+  have hxz : x * zA = zA * x := (Subgroup.mem_centralizer_iff.1 hx zA RonanE27.zA_mem_Z6).symm
   have hc : ∀ i : Fin 6, x (zA i) = zA (x i) := fun i => by
     have h := congrArg (fun σ : P6 => σ i) hxz
     simpa only [Equiv.Perm.mul_apply] using h

@@ -13,22 +13,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 
 variable {f : ℕ} {F : Type} [Field F]
 
-theorem diagUnits_one : (diagUnits 1 1 1 : GL (Fin 3) F) = 1 := by
-  apply Units.ext
-  simp only [coe_diagUnits, Units.val_one]
-  rw [← diagonal_one]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
-theorem diagUnits_inv (a b e : Fˣ) : (diagUnits a b e)⁻¹ = diagUnits a⁻¹ b⁻¹ e⁻¹ := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [diagUnits_mul, mul_inv_cancel, mul_inv_cancel, mul_inv_cancel, diagUnits_one]
-
-theorem diagUnits_comm (a b e a' b' e' : Fˣ) :
-    diagUnits a b e * diagUnits a' b' e' = diagUnits a' b' e' * diagUnits a b e := by
-  rw [diagUnits_mul, diagUnits_mul, mul_comm a, mul_comm b, mul_comm e]
-
 theorem glAut_diagUnits (ρ : F ≃+* F) (a b e : Fˣ) :
     glAut ρ (diagUnits a b e) = diagUnits (Units.map (ρ : F →* F) a)
       (Units.map (ρ : F →* F) b) (Units.map (ρ : F →* F) e) := by
@@ -47,7 +31,7 @@ theorem conj_diagUnits_eq' (w₀ w₁ w₂ a b e : Fˣ) (k : ℕ) :
       = cycThree ^ k * (diagUnits w₀ w₁ w₂ * diagUnits a b e) * (diagUnits w₀ w₁ w₂)⁻¹ *
           (cycThree ^ k)⁻¹ := by group
     _ = cycThree ^ k * diagUnits a b e * (cycThree ^ k)⁻¹ := by
-        rw [diagUnits_comm]; group
+        rw [Sec12.KS128Move.diagUnits_comm]; group
 
 theorem cycThree_sq_conj_diagUnits' (a b e : Fˣ) :
     cycThree ^ 2 * diagUnits a b e * (cycThree ^ 2)⁻¹ = diagUnits b e a := by
@@ -82,11 +66,11 @@ variable (f F) in
     exact ⟨a * a', b * b', e * e', by rw [mul_pow, ha, ha', one_mul],
       by rw [mul_pow, hb, hb', one_mul], by rw [mul_pow, he, he', one_mul],
       by rw [Subgroup.coe_mul, hg, hg', diagUnits_mul]⟩
-  one_mem' := ⟨1, 1, 1, one_pow _, one_pow _, one_pow _, by rw [Subgroup.coe_one, diagUnits_one]⟩
+  one_mem' := ⟨1, 1, 1, one_pow _, one_pow _, one_pow _, by rw [Subgroup.coe_one, Sec12.KS128Move.diagUnits_one]⟩
   inv_mem' := by
     rintro g ⟨a, b, e, ha, hb, he, hg⟩
     exact ⟨a⁻¹, b⁻¹, e⁻¹, by rw [inv_pow, ha, inv_one], by rw [inv_pow, hb, inv_one],
-      by rw [inv_pow, he, inv_one], by rw [Subgroup.coe_inv, hg, diagUnits_inv]⟩
+      by rw [inv_pow, he, inv_one], by rw [Subgroup.coe_inv, hg, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv]⟩
 
 theorem mem_torusSU {m : ℕ} {g : unitarySU 2 f F 3} :
     g ∈ torusSU f F m ↔ ∃ a b e : Fˣ, a ^ m = 1 ∧ b ^ m = 1 ∧ e ^ m = 1 ∧
@@ -111,9 +95,9 @@ theorem not_three_dvd_card_diagTorusU {m : ℕ} (hm : Nat.Coprime m 3) :
     have hpow : ∀ j : ℕ, diagUnits a b e ^ j = diagUnits (a ^ j) (b ^ j) (e ^ j) := by
       intro j
       induction j with
-      | zero => rw [pow_zero, pow_zero, pow_zero, pow_zero, diagUnits_one]
+      | zero => rw [pow_zero, pow_zero, pow_zero, pow_zero, Sec12.KS128Move.diagUnits_one]
       | succ j ih => rw [pow_succ, ih, diagUnits_mul, ← pow_succ, ← pow_succ, ← pow_succ]
-    rw [hpow, ha, hb, he, diagUnits_one]
+    rw [hpow, ha, hb, he, Sec12.KS128Move.diagUnits_one]
   have hum : u ^ m = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow, ← hgu, ← map_pow, hgm, map_one, Subgroup.coe_one]
@@ -273,7 +257,7 @@ theorem exists_fixed_diagTorusU {m k : ℕ} (hm : Nat.Coprime m 3) (hk : k = 1 �
       X * Y = Y * X := by
     rintro X Y ⟨a, b, e, -, -, -, hX⟩ ⟨a', b', e', -, -, -, hY⟩
     apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, hX, hY, diagUnits_comm]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, hX, hY, Sec12.KS128Move.diagUnits_comm]
   have hρ1 : ρ' 1 = 1 := map_one ρ'
   have hρinv : ∀ x : Fˣ, ρ' x⁻¹ = (ρ' x)⁻¹ := fun x => map_inv ρ' x
   have hρ3' : ∀ x : Fˣ, ρ' (ρ' (ρ' x)) = x := fun x => Units.ext (hρ3 (x : F))

@@ -49,8 +49,8 @@ private theorem sup_Z_ne_of_not_mem_normalizer_LB (hc : Ctx M Q Z B) {D : Subgro
   have hσDZ := inv_not_mem_normalizer_sup_Z_of_not_mem_normalizer_LB hc hD hσM hσN
   intro h
   apply hσDZ
-  apply conjSubgroup_eq_self_iff.mp
-  rw [conjSubgroup_sup', hcD.conj_Z_eq (M.inv_mem hσM), ← h]
+  apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
+  rw [Tim77.conjSubgroup_sup_t77, hcD.conj_Z_eq (M.inv_mem hσM), ← h]
 
 private theorem conj_le_of_ne_sup_Z (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ}
     (H : Sec10Hyp hc n) {X' : Subgroup G} (hX' : IsClique101 M Q Z B X')
@@ -62,7 +62,7 @@ private theorem conj_le_of_ne_sup_Z (h34 : Stroth34Statement) {hc : Ctx M Q Z B}
   have hcD : Ctx M Q Z D := hD.ctx hc
   have hD' : IsRootB M B (conjSubgroup σ⁻¹ D) := hD.conj hσ
   have hR : Rt M (LB M Q D) τ ≠ LB M Q D := hD.Rt_ne H hD' hτD' hne
-  refine (sec39_conjB_le_Vt hσ ?_).trans
+  refine (aux_le_Vt hσ ?_).trans
     (IsSaturated101.Vt_le h34 H hX' hsat' hD hDX' hτ hτQ hR)
   rw [← hcD.LB_conj hσ]
   exact hτD'
@@ -100,7 +100,7 @@ private theorem sup_Z_eq_of_le_sup (hc : Ctx M Q Z B) {D : Subgroup G} (hD : IsR
   have hcD : Ctx M Q Z D := hD.ctx hc
   obtain ⟨p, hpQ, hpD⟩ := hcD.exists_conj_of_le_ZB hD' hle
   have e := hcD.conj_sup_Z_of_mem_Q hpQ
-  rw [conjSubgroup_sup', hcD.conj_Z_eq (hc.hyp.Q_normal.1 hpQ)] at e
+  rw [Tim77.conjSubgroup_sup_t77, hcD.conj_Z_eq (hc.hyp.Q_normal.1 hpQ)] at e
   rw [← hpD, e]
 
 theorem IsSaturated101.mem_normalizer_of_comm (h34 : Stroth34Statement) {hc : Ctx M Q Z B}

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Lie
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListD4
 public import CFSG.Quasithin.H13.NQCatBND4
 public import CFSG.Quasithin.H13.NQCatBNRee
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_coatom_of_conj {Y : Type} [Group Y] [Finite Y] {U₀ U P : Subgro
     (hU₀ : IsSylowTwoOf U₀ ⊤) (hU : IsSylowTwoOf U ⊤) (hUP : U₀ ≤ P) (hP : P ⋖ ⊤)
     (hs : Group.IsSolvable ↥P) :
     ∃ P' : Subgroup Y, U ≤ P' ∧ P' ⋖ ⊤ ∧ Group.IsSolvable ↥P' := by
-  obtain ⟨g, rfl⟩ := NQCat.exists_conj_map_eq hU₀ hU
+  obtain ⟨g, rfl⟩ := L32A.C.SkPf.exists_map_conj_eq hU₀ hU
   set e := MulAut.conj g
   refine ⟨P.map e.toMonoidHom, Subgroup.map_mono hUP, ?_, ?_⟩
   · have h1 := (apply_covBy_apply_iff (MulEquiv.mapSubgroup e)).mpr hP
@@ -56,7 +57,7 @@ theorem exists_coatom_linear_two {K : Type} [Field K] [Finite K] [CharP K 2]
     Group.isSolvable_of_surjective (f := π.subgroupMap _) (π.subgroupMap_surjective _)
   obtain ⟨Q, hQ⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
   have hU₀ : IsSylowTwoOf ((unitriangular 3 K).map π) ⊤ :=
-    NQCat.BN.isSylowTwoOf_map π hπ (hQ ▸ isSylowTwoOf_top_of_sylow Q)
+    NQCat.BN.isSylowTwoOf_map π hπ (hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q)
   exact exists_coatom_of_conj hU₀ hU (hres.2.1 0) ((hres.2.2.1 _ (hres.2.1 0)).mpr ⟨0, rfl⟩) hPs
 
 theorem exists_coatom_psl3_two {Y : Type} [Group Y] [Finite Y]
@@ -83,12 +84,6 @@ theorem exists_coatom_sl3_two {Y : Type} [Group Y] [Finite Y]
   rw [hx]
   exact Subgroup.one_mem _
 
-theorem solvOver_sl3 {K : Type} [Field K] [Finite K] [CharP K 2]
-    (hK4 : ∃ s : Finset K, s.card = 4) :
-    NQCat.SolvOver (SpecialLinearGroup (Fin 3) K) (unitriangular 3 K) := fun A hUA hA => by
-  rw [normalizer_unitriangular]
-  exact NQCat.SL3.le_upperTriangular_of_isSolvable hK4 hUA hA
-
 theorem solvOver_of_isSL3 {Y : Type} [Group Y] [Finite Y] {f : ℕ} (hf : 2 ≤ f)
     (hY : CFSG.Quasithin.IsSL3 (2 ^ f) Y) {U : Subgroup Y} (hU : IsSylowTwoOf U ⊤) :
     NQCat.SolvOver Y U := by
@@ -96,7 +91,7 @@ theorem solvOver_of_isSL3 {Y : Type} [Group Y] [Finite Y] {f : ℕ} (hf : 2 ≤ 
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hK
   have hK4 := NQCat.exists_finset_card_four_of_card hf hK
   obtain ⟨Q, hQ⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
-  exact NQCat.solvOver_of_sylow (solvOver_sl3 hK4) (hQ ▸ isSylowTwoOf_top_of_sylow Q)
+  exact NQCat.solvOver_of_sylow (solvOver_sl3 hK4) (hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q)
     ((specialLinearGroupEquivStatedSL 3 K).trans e.symm) hU
 
 theorem exists_coatom_d42

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F6GoldschmidtListCat
 public import CFSG.Quasithin.H13.L32AKGAutM12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.Quasithin.H13.L32A.T55
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 
 variable {D : Type} [Group D]
-
-theorem comm_of_sq_eq_one {U : Subgroup D} (hU2 : ∀ u ∈ U, u ^ 2 = 1) {a b : D} (ha : a ∈ U)
-    (hb : b ∈ U) : a * b = b * a := by
-  have hinv : ∀ u ∈ U, u⁻¹ = u := fun u hu =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hU2 u hu)
-  have h1 := hinv _ (U.mul_mem ha hb)
-  rw [mul_inv_rev, hinv _ hb, hinv _ ha] at h1
-  exact h1.symm
 
 theorem card_le_two_of_atMostOneInvolution {S : Type*} [Group S] [Finite S] (ι : S →* D)
     (hι : Function.Injective ι) {Z : Subgroup D} (hZ : F6.AtMostOneInvolution Z)
@@ -35,26 +28,13 @@ theorem card_le_two_of_atMostOneInvolution {S : Type*} [Group S] [Finite S] (ι 
   calc Nat.card S ≤ Nat.card Bool := Nat.card_le_card_of_injective _ hinj
     _ = 2 := by simp
 
-theorem conj_mem_centerOf {R : Subgroup D} {g z : D} (hg : g ∈ Subgroup.normalizer (R : Set D))
-    (hz : z ∈ centerOf R) : g * z * g⁻¹ ∈ centerOf R := by
-  obtain ⟨hzR, hzc⟩ := hz
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hzR,
-    Subgroup.mem_centralizer_iff.mpr fun r hr => ?_⟩
-  have hr' : g⁻¹ * r * g ∈ R := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) r).mp hr
-    rwa [inv_inv] at this
-  have hc : (g⁻¹ * r * g) * z = z * (g⁻¹ * r * g) := Subgroup.mem_centralizer_iff.mp hzc _ hr'
-  calc r * (g * z * g⁻¹) = g * ((g⁻¹ * r * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * r * g)) * g⁻¹ := by rw [hc]
-    _ = g * z * g⁻¹ * r := by group
-
 variable [Finite D]
 
 theorem card_le_four {R U : Subgroup D} (hUR : U ≤ R) (hU2 : ∀ u ∈ U, u ^ 2 = 1)
     (hZ : F6.AtMostOneInvolution (centerOf R)) (hcard : Nat.card R ≤ 2 * Nat.card U) :
     Nat.card U ≤ 4 := by
   have hc : ∀ {a b : D}, a ∈ U → b ∈ U → a * b = b * a := fun ha hb =>
-    comm_of_sq_eq_one hU2 ha hb
+    ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hU2 ha hb
   have hsq : ∀ u : ↥U, u ^ 2 = 1 := fun u => Subtype.ext (by simpa using hU2 u u.2)
   by_cases hRU : R ≤ U
   · have h := card_le_two_of_atMostOneInvolution U.subtype U.subtype_injective hZ
@@ -257,7 +237,7 @@ theorem false_of_goldschmidtAmalgam (hlist : F6.GoldschmidtS3ListCat.{0}) (hKG :
       Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (hQAT.trans inf_le_right)) hvB
     have hvZ : v ∈ centerOf (pCoreOf 2 A) := ⟨hA ⟨hvT.1, hvC⟩, hvC⟩
     refine hv1 (eq_one_of_mem_inf hAB hvT (Subgroup.mem_centralizer_iff.mpr fun a ha => ?_) hvB)
-    have hz := conj_mem_centerOf (le_normalizer_pCoreOf 2 A ha) hvZ
+    have hz := F112R.St84.u4q_conj_mem_centerOf (le_normalizer_pCoreOf 2 A ha) hvZ
     have hne : a * v * a⁻¹ ≠ 1 := fun h => hv1 (by
       calc v = a⁻¹ * (a * v * a⁻¹) * a := by group
         _ = 1 := by rw [h]; group)

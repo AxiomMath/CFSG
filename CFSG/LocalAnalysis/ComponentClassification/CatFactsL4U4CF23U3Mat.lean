@@ -110,13 +110,13 @@ theorem exists_su_conj_three (hp2 : p ≠ 2) {A A' : GL (Fin 3) K}
     (Matrix.mul_eq_one_comm_of_card_eq (Fin 3) (Fin 3) K rfl).mp hGu
   have hGA : Gm * (A : Matrix (Fin 3) (Fin 3) K) =
       c₁ • ((A' : Matrix (Fin 3) (Fin 3) K) * Gm.map h.bar) := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun u => ?_
     have e1 := hgτ (fun i => h.bar (u i))
     rw [antiunitaryMap_apply, antiunitaryMap_apply, ← hGv, ← hGv, bar_mulVec] at e1
     have e2 : (fun i => h.bar (h.bar (u i))) = u := funext fun i => h.bar_bar (u i)
     rw [e2] at e1
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, e1, Matrix.smul_mulVec,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, e1, Matrix.smul_mulVec,
       Matrix.mulVec_mulVec]
   set d := Gm.det with hd
   have hdbar : h.bar d * d = 1 := by

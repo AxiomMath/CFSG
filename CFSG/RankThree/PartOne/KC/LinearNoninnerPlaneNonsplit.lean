@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.LinearNoninnerPlaneGeneral
 public import CFSG.RankThree.PartOne.KC.LinearNonsplitSubfieldFixedGroup
 public import CFSG.RankThree.PartOne.KC.LinearCommutatorNodes
 public import CFSG.RankThree.PartOne.KC.ThetaCoreSimpleFixedGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,7 +14,6 @@ namespace CFSG.RankThree.PartOne
 open Subgroup CFSG CFSG.RankThree.LocalRank CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
-open CFSG.RankThree.GroupTheory.SteinbergBY (mulAut_conj_apply_eq)
 
 namespace KCLinPlane
 
@@ -58,7 +59,7 @@ theorem nonsplit_linear_prime_field_actor_solvable_core_trivial {ℓ p f n : ℕ
   have hB'conj : (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range ≤ B' := by
     rintro _ ⟨x, rfl⟩
     refine Subgroup.mem_map.mpr ⟨MulAut.conj (h x), hB ⟨h x, rfl⟩, ?_⟩
-    rw [hφapp, mulAut_conj_apply_eq h x]
+    rw [hφapp, conj_apply_eq h x]
     group
   have h1 := map_inSubgroup_theta_centralizer_mulEquiv hp φ B a
   rw [hφa, key B' hB'conj] at h1

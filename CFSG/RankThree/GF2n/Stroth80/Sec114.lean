@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec11Ebar
 public import CFSG.RankThree.GF2n.Stroth80.Sec114Alg
 public import CFSG.RankThree.GF2n.Stroth80.Sec111Order
 public import CFSG.RankThree.GF2n.Stroth80.Sec4Model
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -231,7 +232,7 @@ theorem stroth_11_4_of_line [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : �
         Subgroup.mem_map.mpr ⟨⟨t, htM⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
       have h1 := hcommKL z.1 z.2 _ hmem
       rw [← hgz] at h1
-      exact (mk_commute_iff ⟨(g : G), g.2.1⟩ ⟨t, htM⟩).mp h1
+      exact (caseA2_commute_iff ⟨(g : G), g.2.1⟩ ⟨t, htM⟩).mp h1
     obtain ⟨k, hk⟩ := stroth_11_1b_ii hc hw g.2 hL (hBcomm g hgfix)
     refine ⟨k, Subtype.ext ?_⟩
     have h1 : mkH M Q Z (g ^ 2 ^ k) = 1 :=

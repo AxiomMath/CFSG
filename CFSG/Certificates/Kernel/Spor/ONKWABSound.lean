@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Spor.ONKWAB
 public import CFSG.Certificates.Kernel.Spor.ONKWSound
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -19,13 +21,13 @@ theorem abTbHi {a i : Nat} (ha : a < 2 ^ 256) (hi : 256 ≤ i) : a.testBit i = f
 theorem abAddP_lt {a b c d : Nat} (ha : a < 2 ^ 256) (hb : b < 2 ^ 256) (hc : c < 2 ^ 256)
     (hd : d < 2 ^ 256) : addP a b c d < 2 ^ 256 :=
   Nat.lt_pow_two_of_testBit _ fun i hi => by
-    simp only [addP, hop_or, hop_and, hop_xor, abTbHi ha hi, abTbHi hb hi, abTbHi hc hi, abTbHi hd hi]
+    simp only [addP, tb_lor, tb_land, testBit_nxor, abTbHi ha hi, abTbHi hb hi, abTbHi hc hi, abTbHi hd hi]
     rfl
 
 theorem abAddM_lt {a b c d : Nat} (ha : a < 2 ^ 256) (hb : b < 2 ^ 256) (hc : c < 2 ^ 256)
     (hd : d < 2 ^ 256) : addM a b c d < 2 ^ 256 :=
   Nat.lt_pow_two_of_testBit _ fun i hi => by
-    simp only [addM, hop_or, hop_and, hop_xor, abTbHi ha hi, abTbHi hb hi, abTbHi hc hi, abTbHi hd hi]
+    simp only [addM, tb_lor, tb_land, testBit_nxor, abTbHi ha hi, abTbHi hb hi, abTbHi hc hi, abTbHi hd hi]
     rfl
 
 theorem abLor_pair {a b x y : Nat} (ha : a < 2 ^ 256) (hb : b < 2 ^ 256) :
@@ -33,9 +35,9 @@ theorem abLor_pair {a b x y : Nat} (ha : a < 2 ^ 256) (hb : b < 2 ^ 256) :
   apply Nat.eq_of_testBit_eq
   intro k
   have hab : Nat.lor a b < 2 ^ 256 := Nat.lt_pow_two_of_testBit _ fun i hi => by
-    simp only [hop_or, abTbHi ha hi, abTbHi hb hi]
+    simp only [tb_lor, abTbHi ha hi, abTbHi hb hi]
     rfl
-  rw [hop_or, Nat.testBit_two_pow_mul_add _ ha, Nat.testBit_two_pow_mul_add _ hb,
+  rw [tb_lor, Nat.testBit_two_pow_mul_add _ ha, Nat.testBit_two_pow_mul_add _ hb,
     Nat.testBit_two_pow_mul_add _ hab]
   split <;> simp
 
@@ -46,7 +48,7 @@ theorem abAddP_pair {a b c d a' b' c' d' : Nat} (ha : a < 2 ^ 256) (hb : b < 2 ^
   apply Nat.eq_of_testBit_eq
   intro k
   rw [Nat.testBit_two_pow_mul_add _ (abAddP_lt ha hb hc hd)]
-  simp only [addP, hop_or, hop_and, hop_xor, Nat.testBit_two_pow_mul_add _ ha,
+  simp only [addP, tb_lor, tb_land, testBit_nxor, Nat.testBit_two_pow_mul_add _ ha,
     Nat.testBit_two_pow_mul_add _ hb, Nat.testBit_two_pow_mul_add _ hc,
     Nat.testBit_two_pow_mul_add _ hd]
   split <;> rfl
@@ -58,7 +60,7 @@ theorem abAddM_pair {a b c d a' b' c' d' : Nat} (ha : a < 2 ^ 256) (hb : b < 2 ^
   apply Nat.eq_of_testBit_eq
   intro k
   rw [Nat.testBit_two_pow_mul_add _ (abAddM_lt ha hb hc hd)]
-  simp only [addM, hop_or, hop_and, hop_xor, Nat.testBit_two_pow_mul_add _ ha,
+  simp only [addM, tb_lor, tb_land, testBit_nxor, Nat.testBit_two_pow_mul_add _ ha,
     Nat.testBit_two_pow_mul_add _ hb, Nat.testBit_two_pow_mul_add _ hc,
     Nat.testBit_two_pow_mul_add _ hd]
   split <;> rfl
@@ -137,10 +139,10 @@ theorem wmvAB_spec {n : Nat} {xp xm gp gm : Nat → Nat} (hxp : Bd n xp) (hxm : 
     obtain ⟨hj, h⟩ := (bAnd_iff _ _).1 h
     have ha : a < 2 ^ 512 := by
       have := Nat.blt_eq.mp ha
-      rwa [PackFld.shl_eq, Nat.one_mul] at this
+      rwa [PF.shl_eq, Nat.one_mul] at this
     have hb2 : b < 2 ^ 512 := by
       have := Nat.blt_eq.mp hb'
-      rwa [PackFld.shl_eq, Nat.one_mul] at this
+      rwa [PF.shl_eq, Nat.one_mul] at this
     have hj : j < 512 := Nat.blt_eq.mp hj
     simp only [PackFld.strictB_eqP] at h
     have h1 : (1 : Nat) < 2 ^ (512 - j) := Nat.one_lt_two_pow (by omega)
@@ -148,9 +150,9 @@ theorem wmvAB_spec {n : Nat} {xp xm gp gm : Nat → Nat} (hxp : Bd n xp) (hxm : 
       enc_sel h1 n xp hxp
     have esm : selW (encF n xm) (encF n (fun _ => 1)) j = encF n (fun i => Nat.land (xm i >>> j) 1) :=
       enc_sel h1 n xm hxm
-    rw [esp, esm, abLor_shl (vP_lt a), abLor_shl (vM_lt ha)] at h
-    have hPa := vP_lt a
-    have hPb := vP_lt b
+    rw [esp, esm, abLor_shl (ONLane.vP_lt a), abLor_shl (vM_lt ha)] at h
+    have hPa := ONLane.vP_lt a
+    have hPb := ONLane.vP_lt b
     have hMa := vM_lt ha
     have hMb := vM_lt hb2
     have hcp := abPair_lt hPa hPb
@@ -212,9 +214,9 @@ theorem wmvAB_spec {n : Nat} {xp xm gp gm : Nat → Nat} (hxp : Bd n xp) (hxm : 
         abAddM_lt (hb i hi).2.1 (hb i hi).2.2.2 (btB i).1 (btB i).2⟩
     obtain ⟨ih0, ihA, ihB⟩ := wmvAB_spec hxp hxm hgp hgm hd LA LB (Nat.succ j) _ _ _ _ hb'' h i hi
     refine ⟨ih0, ?_, ?_⟩
-    · rw [mvL_cons, step_field (hd i hi)]
+    · rw [ON.mvL_cons, step_field (hd i hi)]
       exact ihA
-    · rw [mvL_cons, step_field (hd i hi)]
+    · rw [ON.mvL_cons, step_field (hd i hi)]
       exact ihB
 
 theorem abLor_mul {a b : Nat} (ha : a < 2 ^ 256) : Nat.lor a (b * 2 ^ 256) = 2 ^ 256 * b + a := by
@@ -245,7 +247,7 @@ theorem finAB_spec {LA LB : List Nat} {cnt : Nat} {fK fA fB : Nat → Nat} (hK :
     rw [this]
     exact enc_congr cnt _ _ fun i hi => field_hi (hf i hi)
   rw [hP hK, hM hK, hP hA, hM hA, hP hB, hM hB] at h
-  have bP : ∀ {f : Nat → Nat}, Bd cnt (fun i => vP (f i)) := fun _ _ => lt512_of_lt256 (vP_lt _)
+  have bP : ∀ {f : Nat → Nat}, Bd cnt (fun i => vP (f i)) := fun _ _ => lt512_of_lt256 (ONLane.vP_lt _)
   have bM : ∀ {f : Nat → Nat}, Bd cnt f → Bd cnt (fun i => vM (f i)) :=
     fun hf i hi => lt512_of_lt256 (vM_lt (hf i hi))
   have bS : ∀ {f : Nat → Nat}, (∀ i < cnt, f i < 2 ^ 256) → Bd cnt (fun i => f i * 2 ^ 256) :=
@@ -255,21 +257,21 @@ theorem finAB_spec {LA LB : List Nat} {cnt : Nat} {fK fA fB : Nat → Nat} (hK :
       Nat.lor (encF cnt f) (Nat.shiftLeft (encF cnt g) 256) =
         encF cnt (fun i => 2 ^ 256 * g i + f i) := by
     intro f g hf hg
-    rw [PackFld.shl_eq, enc_mul, enc_or (fun i hi => lt512_of_lt256 (hf i hi)) (bS hg)]
+    rw [PF.shl_eq, enc_mul, enc_or (fun i hi => lt512_of_lt256 (hf i hi)) (bS hg)]
     exact enc_congr cnt _ _ fun i hi => abLor_mul (hf i hi)
   have vMl : ∀ {f : Nat → Nat}, Bd cnt f → ∀ i < cnt, vM (f i) < 2 ^ 256 :=
     fun hf i hi => vM_lt (hf i hi)
-  rw [eG (fun i _ => vP_lt (fA i)) (fun i _ => vP_lt (fB i)),
+  rw [eG (fun i _ => ONLane.vP_lt (fA i)) (fun i _ => ONLane.vP_lt (fB i)),
     eG (vMl hA) (vMl hB)] at h
   have hd : ∀ i < cnt, vP (fK i) &&& vM (fK i) = 0 := fun i hi => (canon_bits (hc i hi)).1
-  have s := wmvAB_spec bP (bM hK) (fun i hi => abPair_lt (vP_lt (fA i)) (vP_lt (fB i)))
+  have s := wmvAB_spec bP (bM hK) (fun i hi => abPair_lt (ONLane.vP_lt (fA i)) (ONLane.vP_lt (fB i)))
     (fun i hi => abPair_lt (vMl hA i hi) (vMl hB i hi)) hd LA LB 0 (fun _ => 0) (fun _ => 0)
     (fun _ => 0) (fun _ => 0) (fun _ _ => ⟨Nat.two_pow_pos 256, Nat.two_pow_pos 256,
       Nat.two_pow_pos 256, Nat.two_pow_pos 256⟩) (by simp only [Nat.mul_zero, Nat.add_zero, enc_zero]; exact h)
   intro i hi
   obtain ⟨-, sA, sB⟩ := s i hi
-  have q1 := vP_lt (fA i)
-  have q2 := vP_lt (fB i)
+  have q1 := ONLane.vP_lt (fA i)
+  have q2 := ONLane.vP_lt (fB i)
   have q3 := vMl hA i hi
   have q4 := vMl hB i hi
   have m1 : (2 ^ 256 * vP (fB i) + vP (fA i)) % 2 ^ 256 = vP (fA i) := by omega
@@ -280,7 +282,7 @@ theorem finAB_spec {LA LB : List Nat} {cnt : Nat} {fK fA fB : Nat → Nat} (hK :
   rw [d1, d2] at sB
   have e : ∀ L, mv L (fK i) = mvL L (vP (fK i) >>> 0) (vM (fK i) >>> 0) 0 0 := by
     intro L
-    simp only [mv, PackFld.strictN_eqP, Nat.shiftRight_zero]
+    simp only [mv, QMdlK.strictN_q, Nat.shiftRight_zero]
   rw [e, e, sA, sB, vmk_vP_vM, vmk_vP_vM]
   exact ⟨rfl, rfl⟩
 

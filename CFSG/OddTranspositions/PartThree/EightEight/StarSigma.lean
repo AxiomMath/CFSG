@@ -12,6 +12,7 @@ import CFSG.OddTranspositions.PartThree.EightEight.ThirdCentralizer
 import CFSG.OddTranspositions.PartThree.EightFive.Transitive
 import CFSG.OddTranspositions.PartThree.EightSeven
 import CFSG.OddTranspositions.PartThree.HalphaConj
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -74,7 +75,7 @@ theorem conjOrbit_closure_conjOrbit_eq (hS : Setup G D) {x w y : G} (ht : IsTria
     exact mem_localGroup_of_mem (conjOrbit_subset_centSet hS.normal hxcent ha)
   have hnorm : ∀ p ∈ K, ∀ k ∈ K₁, p * k * p⁻¹ ∈ K₁ := by
     intro p hp k hk
-    exact conj_mem_closure (S := Δ₁) (fun a ha => conj_mem_conjOrbit hp ha) hk
+    exact conj_mem_closure_of_invariant (S := Δ₁) (fun a ha => conj_mem_conjOrbit hp ha) hk
   have hmain : ∀ k ∈ K, ∃ k₁ ∈ K₁, ∀ a ∈ Δ₁, k * a * k⁻¹ = k₁ * a * k₁⁻¹ := by
     intro k hk
     induction hk using Subgroup.closure_induction with

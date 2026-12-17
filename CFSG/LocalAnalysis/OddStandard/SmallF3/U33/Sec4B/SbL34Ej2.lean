@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S5g0
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -11,24 +13,6 @@ open CFSG.OddStandard.SmallF3.HarrisU33.L34 CFSG.OddStandard.SmallF3.HarrisU33.L
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-
-private theorem mem_normalizer_of_conj_sub_mem {W : Subgroup G} {g : G}
-    (h : ∀ w ∈ W, g * w * g⁻¹ ∈ W) : g ∈ Subgroup.normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ (le_of_eq ?_)
-  · rw [Subgroup.map_le_iff_le_comap]
-    intro w hw
-    simpa using h w hw
-  · exact (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm
-
-private theorem normalizer_zpowers_of_conj_mem {ρ g : G}
-    (h : g * ρ * g⁻¹ ∈ Subgroup.zpowers ρ) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers ρ : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_sub_mem ?_
-  intro w hw
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  rw [(conj_zpow (a := g) (b := ρ) (i := k)).symm]
-  exact (Subgroup.zpowers ρ).zpow_mem h k
 
 private theorem conj_mem_T_of_conj_rho (hc : Ctx4Q t L S x₁ x₂ lam rho tau) {x : G}
     (hx : x ∈ ctxLO t tau x₁ x₂) (hxrho : x⁻¹ * rho * x ∈ zpowers rho) {d : G}
@@ -92,7 +76,7 @@ theorem mem_M_of_conj_rho (ha : Ctx4A t L S x₁ x₂ lam rho tau) {c : G}
   have hcq := ha.toCtx4L.toCtx4Q
   have hs := isSylSL34_of_Ctx4L ha.toCtx4L
   have hcN : c ∈ Subgroup.normalizer ((zpowers rho : Subgroup G) : Set G) :=
-    normalizer_zpowers_of_conj_mem hc
+    mem_normalizer_zpowers_of_conj_mem hc
   have hcinv_rho : c⁻¹ * rho * c ∈ zpowers rho :=
     (Subgroup.mem_normalizer_iff''.mp hcN rho).mp (Subgroup.mem_zpowers rho)
   have hfwd := conj_mem_X_of_conj_rho hcq hs hcL hcinv_rho

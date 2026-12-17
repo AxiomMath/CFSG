@@ -3,16 +3,13 @@ module
 public import Certificates.Data.Kernel.U43Mod.Defs
 public import CFSG.Quasithin.H13.GoldschmidtU43ModInputs
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Core
 
 public section
 
 namespace CFSG.KS.U43Mod
 
 open CFSG.KC.Enum CFSG.KC.U43Mod CFSG.Quasithin.H13.U43
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
 
 @[expose] def LetRep (n : ℕ) (G Gi : ℕ → ℕ → ℕ) (g : ℕ → Equiv.Perm (Fin n)) (i : ℕ) : Prop :=
   ∀ q (hq : q < n), G i q = (g i ⟨q, hq⟩ : ℕ) ∧ Gi i q = ((g i)⁻¹ ⟨q, hq⟩ : ℕ)
@@ -47,7 +44,7 @@ theorem wv_eq : ∀ (w : List (ℕ × Bool)), (∀ l ∈ w, LetRep n G Gi g l.1)
   | l :: w, hw, q, hq => by
     have ih := wv_eq w (fun l' h' => hw l' (List.mem_cons_of_mem _ h')) q hq
     change strictN (wv G Gi w q) (lpt G Gi l) = _
-    rw [strictN_eq, ih, lpt_eq (hw l List.mem_cons_self) (Fin.is_lt _), evalG_cons,
+    rw [QMdlK.strictN_q, ih, lpt_eq (hw l List.mem_cons_self) (Fin.is_lt _), evalG_cons,
       Equiv.Perm.mul_apply]
 
 theorem wvI_eq : ∀ (w : List (ℕ × Bool)), (∀ l ∈ w, LetRep n G Gi g l.1) →
@@ -55,7 +52,7 @@ theorem wvI_eq : ∀ (w : List (ℕ × Bool)), (∀ l ∈ w, LetRep n G Gi g l.1
   | [], _, q, hq => by simp [wvI, evalG]
   | l :: w, hw, q, hq => by
     change strictN (lpt Gi G l q) (wvI G Gi w) = _
-    rw [strictN_eq, lpt_swap_eq (hw l List.mem_cons_self) hq,
+    rw [QMdlK.strictN_q, lpt_swap_eq (hw l List.mem_cons_self) hq,
       wvI_eq w (fun l' h' => hw l' (List.mem_cons_of_mem _ h')) _ (Fin.is_lt _), evalG_cons,
       mul_inv_rev, Equiv.Perm.mul_apply]
 
@@ -72,9 +69,6 @@ theorem letRep_wG {W : List (List (ℕ × Bool))} {i : ℕ}
   rw [wSel_eq]
   exact ⟨wv_eq _ hW q hq, wvI_eq _ hW q hq⟩
 
-theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => by rw [h]; exact Nat.beq_refl b⟩
-
 theorem baseEq_iff {bs : List ℕ} {f f' : ℕ → ℕ} :
     baseEq bs f f' = true ↔ ∀ p ∈ bs, f p = f' p := by
   induction bs with
@@ -82,7 +76,7 @@ theorem baseEq_iff {bs : List ℕ} {f f' : ℕ → ℕ} :
   | cons p bs ih =>
     change Bool.rec (motive := fun _ => Bool) false (baseEq bs f f') (Nat.beq (f p) (f' p)) =
       true ↔ _
-    rw [bAnd_iff, ih, List.forall_mem_cons, beq_iff]
+    rw [bAnd_iff, ih, List.forall_mem_cons, beq_eq_true]
 
 theorem relsB_iff {bs : List ℕ} {rs : List (List (ℕ × Bool))} :
     relsB bs G Gi rs = true ↔ ∀ r ∈ rs, ∀ p ∈ bs, wv G Gi r p = p := by

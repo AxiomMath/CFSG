@@ -13,18 +13,12 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem false_of_central_quaternion (hS : Asc82SchurU43) {J : Type} [Group J] [Finite J]
     (hJ : CFSG.IsQuasisimple J) (hJt : IsTwoU43 (J ⧸ oddCore J))
     {f : QuaternionGroup 2 →* J} (hf : Function.Injective f)
     (hz : f (QuaternionGroup.a 2) ∈ Subgroup.center J) : False := by
   classical
-  have hodd : Odd (Nat.card (CFSG.oddCore J)) := odd_card_oddCore' J
+  have hodd : Odd (Nat.card (CFSG.oddCore J)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore J
   let fbar : QuaternionGroup 2 →* J ⧸ oddCore J :=
     (QuotientGroup.mk' (oddCore J)).comp f
   have hfbar : Function.Injective fbar :=

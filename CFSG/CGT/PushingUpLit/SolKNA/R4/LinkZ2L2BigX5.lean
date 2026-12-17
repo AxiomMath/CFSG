@@ -37,7 +37,7 @@ theorem Z2SetR.pair_types (hs : Z2SetR r n R S t J u R₀ T₀ P) {y : Y}
   have ht := hs.large.datum.isUniqueInvolution_core
   have hK : tightCore R ∈ CoreAssembly.conjClass (tightCore R) := ⟨1, conjSub_one _⟩
   have hy2 : IsPGroup 2 ↥(Subgroup.zpowers y) :=
-    Balance.isPGroup_zpowers_of_mul_self_eq_one hyL.sq
+    RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hyL.sq
   have key : ∀ {M : Subgroup Y} {z : Y}, M ∈ CoreAssembly.conjClass (tightCore R) →
       IsUniqueInvolution M z → y ≠ z → y ∈ Subgroup.centralizer ({z} : Set Y) →
       ∃ V : Subgroup Y, IsSylow2In V (L ⊓ Subgroup.centralizer ({z} : Set Y)) ∧ y ∈ V ∧
@@ -78,7 +78,7 @@ theorem Z2SetR.innerModOdd_u_of_type4 (hs : Z2SetR r n R S t J u R₀ T₀ P) (h
     rw [commutatorElement_def]
     exact R₀.mul_mem hyq (R₀.inv_mem hq)
   have h1 : ⁅y, q⁆ = 1 :=
-    aux_eq_one_of_mem_odd (P := P) (odd_natCard_oddCoreOf _) hcomm (hs.hR₀P hcommR)
+    aux_eq_one_of_mem_odd (P := P) (Asc77.oddCoreOf_odd_natCard _) hcomm (hs.hR₀P hcommR)
   exact commutatorElement_eq_one_iff_mul_comm.mp h1
 
 theorem Z2SetR.innerModOdd_t_of_type4 (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 ≤ r) {y : Y}
@@ -92,7 +92,7 @@ theorem Z2SetR.innerModOdd_t_of_type4 (hs : Z2SetR r n R S t J u R₀ T₀ P) (h
     rw [commutatorElement_def]
     exact T₀.mul_mem hyq (T₀.inv_mem hq)
   have h1 : ⁅y, q⁆ = 1 :=
-    aux_eq_one_of_mem_odd (P := P) (odd_natCard_oddCoreOf _) hcomm (hs.hT₀P hcommT)
+    aux_eq_one_of_mem_odd (P := P) (Asc77.oddCoreOf_odd_natCard _) hcomm (hs.hT₀P hcommT)
   exact commutatorElement_eq_one_iff_mul_comm.mp h1
 
 end Cit3

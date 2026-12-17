@@ -20,10 +20,10 @@ theorem fixed_card_le_half
   obtain ⟨q,hq⟩ := exists_ne (1 : Q)
   have hne : q.val.val ≠ 1 := fun h => hq (Subtype.ext (Subtype.ext h))
   have hm := HighDegreeManningSupport.degree_le_two_mul_support P hcard h5 hnotAlt q.val.property hne
-  have hsub : fixedPoints Q X ⊆ (q.val.val.support : Set X)ᶜ := by
+  have hsub : fixedPoints Q X ⊆ (q.val.val.supportFinset : Set X)ᶜ := by
     intro y hy
-    change ¬ y ∈ q.val.val.support
-    rw [Equiv.Perm.mem_support,not_not]
+    change ¬ y ∈ q.val.val.supportFinset
+    rw [Equiv.Perm.mem_supportFinset_iff,not_not]
     have hh := hy q
     change q.val.val y = y at hh
     exact hh

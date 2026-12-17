@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511K
 public import CFSG.GH74.GLS.C3.Layer1.Thm1GlueJ
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -78,43 +81,6 @@ theorem exists_commutator_test {D : Subgroup G} (hD : IsPGroup 2 D) (h16 : 16 �
   · exact Or.inl (congrArg Subtype.val h1)
   · exact Or.inr (congrArg Subtype.val h1)
 
-omit [Finite G] in
-theorem mem_or_mul_mem_of_mem_sup {Q : Subgroup G} {r : G} (hr2 : r * r = 1)
-    (hrQ : r ∈ normalizer (Q : Set G)) {x : G} (hx : x ∈ Q ⊔ zpowers r) : x ∈ Q ∨ x * r ∈ Q := by
-  have hri : r⁻¹ = r := inv_eq_of_mul_eq_one_right hr2
-  have hconj : ∀ q ∈ Q, r * q * r⁻¹ ∈ Q := fun q hq => (mem_normalizer_iff.mp hrQ q).mp hq
-  let H : Subgroup G :=
-    { carrier := {x | x ∈ Q ∨ x * r ∈ Q}
-      one_mem' := Or.inl (one_mem Q)
-      mul_mem' := by
-        rintro x y (hx | hx) (hy | hy)
-        · exact Or.inl (mul_mem hx hy)
-        · exact Or.inr (by rw [mul_assoc]; exact mul_mem hx hy)
-        · right
-          have h1 := hconj y hy
-          rw [hri] at h1
-          rw [show x * y * r = (x * r) * (r * y * r) by
-            rw [show (x * r) * (r * y * r) = x * (r * r) * y * r by group, hr2, mul_one]]
-          exact mul_mem hx h1
-        · left
-          have h1 := hconj _ hy
-          rw [hri, show r * (y * r) * r = r * y * (r * r) by group, hr2, mul_one] at h1
-          rw [show x * y = (x * r) * (r * y) by
-            rw [show (x * r) * (r * y) = x * (r * r) * y by group, hr2, mul_one]]
-          exact mul_mem hx h1
-      inv_mem' := by
-        rintro x (hx | hx)
-        · exact Or.inl (inv_mem hx)
-        · right
-          have h1 := hconj _ (inv_mem hx)
-          rwa [hri, show r * (x * r)⁻¹ * r = x⁻¹ * r by
-            rw [mul_inv_rev, hri]
-            calc r * (r * x⁻¹) * r = (r * r) * x⁻¹ * r := by group
-              _ = x⁻¹ * r := by rw [hr2, one_mul]] at h1 }
-  have hle : Q ⊔ zpowers r ≤ H :=
-    sup_le (fun q hq => Or.inl hq) (zpowers_le.mpr (Or.inr (by rw [hr2]; exact one_mem Q)))
-  exact hle hx
-
 namespace Sec5
 
 variable {L₀ L Q S T : Subgroup G} {z t : G} (h : Sec5 G L₀ L Q S T z t)
@@ -138,7 +104,7 @@ theorem exists_test_Q_sup (hQ : 4 < Nat.card Q) {r : G} (hrS : r ∈ S) (hr2 : r
   have hdisj : Q ⊓ zpowers r = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers_sq hr2 (mem_inf.mp hx).2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hr2 (mem_inf.mp hx).2 with h1 | h1
     · rw [h1]; exact one_mem _
     · exact absurd (h1 ▸ (mem_inf.mp hx).1) hrQ
   have hr1 : r ≠ 1 := fun h1 => hrQ (h1 ▸ one_mem Q)
@@ -182,12 +148,12 @@ theorem exists_test_Q_sup (hQ : 4 < Nat.card Q) {r : G} (hrS : r ∈ S) (hr2 : r
     by_contra hall
     push Not at hall
     have hsub : Q ≤ Q ⊓ centralizer ({r} : Set G) := fun q hq =>
-      mem_inf.mpr ⟨hq, mem_centralizer_singleton_iff.mpr (hall q (mem_sup_left hq))⟩
+      mem_inf.mpr ⟨hq, mem_centralizer_singleton_iff.mpr (hall q (Subgroup.mem_sup_left hq))⟩
     have := card_le_of_le hsub
     omega
   have hrz' : r ≠ z := fun h1 => hrQ (h1 ▸ h.zQ)
   exact exists_commutator_test (h.isPGroup_S.to_le hDS) (by rw [hDcard]; omega)
-    (mem_sup_right (mem_zpowers r)) hr2 hr1 (mem_sup_left h.zQ) hz2 hz1 hzc hrz' hC hnab
+    (Subgroup.mem_sup_right (mem_zpowers r)) hr2 hr1 (Subgroup.mem_sup_left h.zQ) hz2 hz1 hzc hrz' hC hnab
 
 end Sec5
 

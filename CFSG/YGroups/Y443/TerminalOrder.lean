@@ -3,7 +3,9 @@ module
 public import CFSG.YGroups.Y443.EdgeIntersection
 public import CFSG.Sporadic.Bridge.BPresentation
 public import CFSG.Sporadic.Bridge.BSurj
-public import CFSG.Sporadic.B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.B433Alt.Bound
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,9 +23,9 @@ theorem toNativeB_surjective :
 
 theorem toNativeB_bijective
     : Function.Bijective toNativeB := by
-  have := YGroups.B433_finite_card_le.1
+  have := CertificateChecks.KernelB433.B433_finite_card_le.1
   exact toNativeB_surjective.bijective_of_nat_card_le
-    (YGroups.B433_finite_card_le.2.trans Sporadic.Bridge.B.card_le_card_B)
+    (CertificateChecks.KernelB433.B433_finite_card_le.2.trans Sporadic.Bridge.B.card_le_card_B)
 
 noncomputable def B433EquivB
     : B433 ≃* Blueprint.NativeSporadic.B :=
@@ -31,7 +33,7 @@ noncomputable def B433EquivB
 
 theorem B433_isSimpleGroup
     : IsSimpleGroup B433 := by
-  have h := Sporadic.B.fam_b_simplicity
+  have h := CFSG.Monster.B.isSimpleGroup_B
   exact @MulEquiv.isSimpleGroup B433 _ Blueprint.NativeSporadic.B _ h B433EquivB
 
 theorem B433_card_ge

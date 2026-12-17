@@ -27,7 +27,7 @@ theorem false_of_u48_27 (h : Ctx434Core G A M Q)
     · exact hZ
   set e : layer G ⧸ Subgroup.center (layer G) ≃* SU4 := e₀.trans equivSU4 with he
   have hA27 : Nat.card (A.map (quotConj e)) = 27 := by
-    rw [Item434Spor.card_map_quotConj h e, h27']
+    rw [Item434Cover.card_map_quotConj_eq h e, h27']
   by_cases hout : ∃ α ∈ A.map (quotConj e), fieldFactor4 α ≠ 1
   · exact false_of_outer h hZ e hA27 hout
   · push Not at hout

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,16 +14,6 @@ section Burnside
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem isSolvable_of_prime_divisors {p q : ℕ}
-    (h : ∀ r : ℕ, r.Prime → r ∣ Nat.card G → r = p ∨ r = q) : Group.IsSolvable G := by
-  classical
-  refine CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two ?_
-  have hsub : (Nat.card G).primeFactors ⊆ {p, q} := by
-    intro r hr
-    obtain ⟨hrp, hrd, -⟩ := Nat.mem_primeFactors.1 hr
-    simpa using h r hrp hrd
-  exact (Finset.card_le_card hsub).trans Finset.card_le_two
-
 theorem isSolvable_of_card_eq_pow_mul_pow {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime)
     (h : Nat.card G = p ^ a * q ^ b) : Group.IsSolvable G := by
   refine isSolvable_of_prime_divisors (p := p) (q := q) fun r hr hrd => ?_
@@ -31,20 +22,11 @@ theorem isSolvable_of_card_eq_pow_mul_pow {p q a b : ℕ} (hp : p.Prime) (hq : q
   · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr hp).1 (hr.dvd_of_dvd_pow h1))
   · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hr hq).1 (hr.dvd_of_dvd_pow h1))
 
-theorem isSolvable_of_card_dvd_two_pow_mul_three_pow {a b : ℕ}
-    (h : Nat.card G ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  refine isSolvable_of_prime_divisors (p := 2) (q := 3) fun r hr hrd => ?_
-  rcases (Nat.Prime.dvd_mul hr).1 (hrd.trans h) with h1 | h1
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h1))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 (hr.dvd_of_dvd_pow h1))
-
 theorem isSolvable_of_squarefree_card (h : Squarefree (Nat.card G)) : Group.IsSolvable G := by
   have : IsZGroup G := IsZGroup.of_squarefree h
   infer_instance
 
 end Burnside
-
-theorem prime_seven : Nat.Prime 7 := by norm_num
 
 theorem squarefree_thirty : Squarefree (30 : ℕ) := by
   rw [Nat.squarefree_iff_nodup_primeFactorsList (by norm_num)]
@@ -69,10 +51,10 @@ theorem eq_sixty_of_not_isSolvable (hH : ¬ Group.IsSolvable H) (hle : Nat.card 
   · exact absurd (isSolvable_of_squarefree_card (by rw [h]; exact squarefree_forty_two)) hH
   · exact absurd (isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three h) hH
   · exact absurd (isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_five h) hH
-  · exact absurd (isSolvable_of_card_eq_pow_mul_pow Nat.prime_two prime_seven h) hH
+  · exact absurd (isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_seven h) hH
   · exact absurd (isSolvable_of_card_eq_pow_mul_pow Nat.prime_three Nat.prime_five h) hH
-  · exact absurd (isSolvable_of_card_eq_pow_mul_pow Nat.prime_three prime_seven h) hH
-  · exact absurd (isSolvable_of_card_eq_pow_mul_pow Nat.prime_five prime_seven h) hH
+  · exact absurd (isSolvable_of_card_eq_pow_mul_pow Nat.prime_three Nat.prime_seven h) hH
+  · exact absurd (isSolvable_of_card_eq_pow_mul_pow Nat.prime_five Nat.prime_seven h) hH
 
 theorem card_eq_180_of_nonsolvable (Z : Subgroup H) (hZ : Nat.card Z = 3)
     (hZc : ∀ z ∈ Z, ∀ h : H, z * h = h * z) (hH : ¬ Group.IsSolvable H)
@@ -98,30 +80,6 @@ section Normalizer
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_zpowers_cases_of_orderOf_three {w x : G} (hord : orderOf w = 3)
-    (hx : x ∈ Subgroup.zpowers w) : x = 1 ∨ x = w ∨ x = w⁻¹ := by
-  have hw3 : w ^ 3 = 1 := by rw [← hord]; exact pow_orderOf_eq_one w
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hk : w ^ k = w ^ (k % 3) := by
-    have := zpow_mod_orderOf w k
-    rw [hord] at this
-    exact_mod_cast this.symm
-  rw [hk]
-  have h3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases h3 with h | h | h
-  · left
-    rw [h]
-    simp
-  · right
-    left
-    rw [h]
-    simp
-  · right
-    right
-    rw [h, zpow_two]
-    exact (inv_eq_of_mul_eq_one_right ((pow_three w).symm.trans hw3)).symm
-
 theorem eq_normalizer_zpowers_of_nonsolvable (hG : Nat.card G = 20160) {Γ : Subgroup G}
     {w a : G} (hord : orderOf w = 3) (hwΓ : w ∈ Γ) (haΓ : a ∈ Γ)
     (hnorm : ∀ γ ∈ Γ, γ * w * γ⁻¹ ∈ Subgroup.zpowers w) (haw : a * w * a⁻¹ = w⁻¹)
@@ -134,7 +92,7 @@ theorem eq_normalizer_zpowers_of_nonsolvable (hG : Nat.card G = 20160) {Γ : Sub
   have hmemCen : ∀ x, x ∈ Cen ↔ x * w = w * x := fun x => Subgroup.mem_centralizer_singleton_iff
   have hdich : ∀ γ ∈ Γ, γ ∈ Cen ∨ γ * w * γ⁻¹ = w⁻¹ := by
     intro γ hγ
-    rcases mem_zpowers_cases_of_orderOf_three hord (hnorm γ hγ) with h | h | h
+    rcases eq_of_mem_zpowers_three hord (hnorm γ hγ) with h | h | h
     · exfalso
       apply hw1
       have : w = γ⁻¹ * (γ * w * γ⁻¹) * γ := by group
@@ -255,7 +213,7 @@ theorem eq_normalizer_zpowers_of_nonsolvable (hG : Nat.card G = 20160) {Γ : Sub
       rw [Subgroup.mem_normalizer_iff] at hx
       have hxz : x * w * x⁻¹ ∈ Subgroup.zpowers w :=
         (hx w).1 (Subgroup.mem_zpowers w)
-      rcases mem_zpowers_cases_of_orderOf_three hord hxz with h | h | h
+      rcases eq_of_mem_zpowers_three hord hxz with h | h | h
       · exfalso
         apply hw1
         have : w = x⁻¹ * (x * w * x⁻¹) * x := by group

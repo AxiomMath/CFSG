@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.NormThreeGram
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 

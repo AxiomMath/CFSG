@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecALiftSyl
 public import CFSG.Quasithin.Vol2.Ch10SecQ34B0
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CB
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,17 +15,12 @@ open SecA
 
 variable {F : Type} [Field F]
 
-theorem sl_inv_mul (g : Matrix.SpecialLinearGroup (Fin 2) F) :
-    ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
-      (g : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 theorem mulVec_conj (g γ : Matrix.SpecialLinearGroup (Fin 2) F) (w : Fin 2 → F) :
     (g : Matrix (Fin 2) (Fin 2) F).mulVec ((γ : Matrix (Fin 2) (Fin 2) F).mulVec w) =
       ((g * γ * g⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) :
         Matrix (Fin 2) (Fin 2) F).mulVec ((g : Matrix (Fin 2) (Fin 2) F).mulVec w) := by
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc, sl_inv_mul, Matrix.mul_one]
+    Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc, coe_inv_mul_SL, Matrix.mul_one]
 
 theorem eq_one_of_sq_of_odd {M : Type*} [Monoid M] {d : M} (hd : d ^ 2 = 1)
     (hodd : Odd (orderOf d)) : d = 1 := by
@@ -68,7 +64,7 @@ theorem factNatBorelFix_holds : FactNatBorelFix := by
     intro v v' h
     have h1 := congrArg (fun z => ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
       Matrix (Fin 2) (Fin 2) K).mulVec z) h
-    simp only [hζ, Matrix.mulVec_mulVec, sl_inv_mul, Matrix.one_mulVec] at h1
+    simp only [hζ, Matrix.mulVec_mulVec, coe_inv_mul_SL, Matrix.one_mulVec] at h1
     have h2 : β v = β v' := by simpa using congrArg Multiplicative.ofAdd h1
     have h3 : β (v * v'⁻¹) = 1 := by rw [map_mul, map_inv, h2, mul_inv_cancel]
     exact mul_inv_eq_one.mp (Subgroup.mem_bot.mp ((hβk _).mp h3))

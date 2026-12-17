@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34OddNat
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsB
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL4S331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -66,16 +70,16 @@ theorem exists_natural_of_odd_F4 (hIrr : IrrPlusBaseNonempty) (h323 : Stmt3_2_3)
       · exact card_SL3_ne_L2_odd hF hn1 ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · exact card_statedSp_ne_L2_odd hF hn ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_alt 6 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
         exact L2_odd_ne_360 hn1 (h1.symm.trans (by norm_num [Nat.factorial]))
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_SL4_two] at h1
+        rw [card_SL_four_two] at h1
         exact L2_odd_ne_20160 hn h1.symm
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_SL5_two] at h1
+        rw [card_sl_five_zmod_two] at h1
         exact L2_odd_ne_9999360 hn h1.symm
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_alt 7 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
         exact L2_odd_ne_2520 hn1 (h1.symm.trans (by norm_num [Nat.factorial]))
   obtain ⟨hVeq, hTI⟩ := hcase
 

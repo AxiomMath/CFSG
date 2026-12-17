@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.LIT.McSpForm
 public import CFSG.RankThree.PartOne.LIT.McMitchell
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -14,15 +15,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
   (H : Subgroup (V ≃ₗ[ZMod p] V))
-
-private theorem exists_dual_one_of_notMem' {W : Submodule (ZMod p) V} {x : V} (hx : x ∉ W) :
-    ∃ f : Module.Dual (ZMod p) V, f x = 1 ∧ ∀ y ∈ W, f y = 0 := by
-  obtain ⟨ψ, hψx, hψ⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
-  refine ⟨(ψ x)⁻¹ • ψ, ?_, fun y hy => ?_⟩
-  · rw [LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hψx]
-  · have h : ψ y ∈ W.map ψ := Submodule.mem_map_of_mem hy
-    rw [hψ, Submodule.mem_bot] at h
-    rw [LinearMap.smul_apply, h, smul_zero]
 
 theorem IsFrame.exists_mem_apply_eq_of_notMem_span {U L : Submodule (ZMod p) V}
     (hF : IsFrame H U L) {u u' : V} (hu : u ∈ U) (hu' : u' ∈ U) (hu0 : u ≠ 0)
@@ -49,7 +41,7 @@ theorem IsFrame.exists_mem_apply_eq_of_notMem_span {U L : Submodule (ZMod p) V}
         rw [add_smul, one_smul]
         exact sub_eq_iff_eq_add.mp h2
       rw [mul_smul, ← h1, smul_smul, inv_mul_cancel₀ hs, one_smul]
-  obtain ⟨f, hfu, hfW⟩ := exists_dual_one_of_notMem' hnot
+  obtain ⟨f, hfu, hfW⟩ := exists_dual_one_of_notMem hnot
   have hfL : ∀ l ∈ L, f l = 0 := fun l hl => hfW l (Submodule.mem_sup_left hl)
   have hfc : f (u' - u) = 0 :=
     hfW _ (Submodule.mem_sup_right (Submodule.mem_span_singleton_self _))

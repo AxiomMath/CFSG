@@ -30,7 +30,7 @@ theorem scalar_of_commute_matrix (A : GL (Fin 3) F) (c : Fˣ)
     (by
       show _ * _ = _ * _
       rw [← map_mul, ← map_mul, hcomm])
-    (by rw [toLinAlgEquiv'_eq_toLin', LinearMap.det_toLin', hdet])
+    (by rw [toLinAlgEquiv'_eq_toLin', Matrix.toLin'_apply', Matrix.det_mulVecLin, hdet])
     (by
       rw [← map_pow, hg, hscal, AlgEquiv.commutes])
   refine ⟨s, ?_⟩

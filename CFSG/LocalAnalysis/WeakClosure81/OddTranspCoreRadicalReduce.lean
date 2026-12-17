@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Timmesfeld.Bridge.Asc72Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,8 +85,8 @@ theorem isOddTransp_quot (hord : orderOf s = 2) (hodd : IsOddTransp {x : X | IsC
       {y : X ⧸ fusionOddCore X | IsConj (QuotientGroup.mk' (fusionOddCore X) s) y} := by
   refine isOddTransp_quotient_class _ hodd fun hmem => ?_
   have hs1 : s = 1 :=
-    CFSG.Goldschmidt75.eq_one_of_mem_odd_of_two_power CFSG.Goldschmidt75.odd_card_oddCore hmem
-      (k := 1) (by rw [pow_one, ← hord, pow_orderOf_eq_one])
+    eq_one_of_two_elem CFSG.Goldschmidt75.odd_card_oddCore hmem
+      (a := 1) (by rw [pow_one, ← hord, pow_orderOf_eq_one])
   rw [hs1, orderOf_one] at hord
   exact absurd hord (by decide)
 

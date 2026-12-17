@@ -27,7 +27,7 @@ theorem z1_inf_centralizer_le_z2 (hF : Hyp111 L1 L2 S) :
     F7.isSylowTwoOf_pCoreOf_le (F112W.isSylowTwoOf_parabolic hR)
   have hQ2S : Q2 L1 L2 S ≤ S :=
     F7.isSylowTwoOf_pCoreOf_le (F112W.isSylowTwoOf_parabolic' hR)
-  have hzQ1 : z ∈ Q1 L1 L2 S := (omegaOneCenterOf_le (Q1 L1 L2 S)) hzZ1
+  have hzQ1 : z ∈ Q1 L1 L2 S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)) hzZ1
   have hz2 : z ^ 2 = 1 := CFSG.Quasithin.A4.sq_eq_one_of_mem_omegaOneCenterOf hzZ1
   have hzP2 : z ∈ P2 L1 L2 S :=
     (le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S)

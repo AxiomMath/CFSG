@@ -3,14 +3,11 @@ module
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.GroupTheory.Index
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
-
-theorem elation_count_card {G N : Type} [Group G] [Group N] (φ : G →* N) :
-    Nat.card G = Nat.card φ.ker * Nat.card φ.range := by
-  rw [← Subgroup.index_ker, Subgroup.card_mul_index]
 
 theorem elation_dual_data {K : Type} [Field K] [Finite K] {U : Type} [AddCommGroup U]
     [Module K U] [Module.Finite K U] {b : U} (hb : b ≠ 0) {Γ : Type} [Group Γ] [Finite Γ]

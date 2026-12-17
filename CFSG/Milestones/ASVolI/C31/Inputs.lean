@@ -13,10 +13,6 @@ theorem burnsideC31_outSolvable
       CFSG.Quasithin.OutSolvable (↥K ⧸ CFSG.pCore 2 ↥K) :=
   fun K hK hq => CFSG.Quasithin.C41Pf.outSolvable_of_isSQTKIn K hK hq
 
-theorem burnsideC31_inspC33 :
-    CFSG.Quasithin.InspC33 :=
-  CFSG.Quasithin.H13.InspC33P.inspC33_holds
-
 section LieStep
 
 theorem burnsideC31_c31LieStep
@@ -38,9 +34,5 @@ theorem burnsideC31_c31LieStep
     CFSG.Quasithin.schurMult2L42_holds CFSG.Quasithin.schurMult2L52_holds
 
 end LieStep
-
-theorem burnsideC31_inspC31Sporadic_of_KW
-    (hKW : CFSG.Quasithin.KGJ4.J4TwoLocalsKW) : CFSG.Quasithin.InspC31Sporadic :=
-  CFSG.Quasithin.KGC31.inspC31Sporadic_holds' hKW
 
 end CFSG.ASVolI

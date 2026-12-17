@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineFi22
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi24
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public section
 
@@ -61,7 +62,7 @@ theorem component_quotient_mulEquiv_subgroup {X Y : Type*} [Group X] [Group Y] (
     IsComponent (B.map e.toMonoidHom) ∧
       Nat.card (B ⧸ Subgroup.center B) =
         Nat.card (B.map e.toMonoidHom ⧸ Subgroup.center (B.map e.toMonoidHom)) :=
-  component_quotient_mulEquiv e hB
+  Sporadic.ONOddCore.component_card_of_mulEquiv e hB
 
 section Fi24
 

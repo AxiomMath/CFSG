@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {M X : Subgroup G} {n : ℕ}
 omit [Finite G] in
 private theorem eq_one_of_mem_pCoreOf_of_odd (H : Subgroup G) {r : G}
     (hr : r ∈ CFSG.Open.pCoreOf 2 H) {m : ℕ} (hm : Odd m) (hrm : r ^ m = 1) : r = 1 := by
-  obtain ⟨j, hj⟩ := isPGroup_pCoreOf' H ⟨r, hr⟩
+  obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf H ⟨r, hr⟩
   have hj' : r ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
   have h := pow_gcd_eq_one.2 ⟨hrm, hj'⟩
   rwa [((Nat.coprime_two_right.2 hm).pow_right j).gcd_eq_one, pow_one] at h

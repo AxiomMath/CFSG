@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.L2.BorelStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -122,11 +124,11 @@ open L2Borel
 
 theorem ivk_1_5e : IVK_1_5e := by
   intro F _ _ hF K _ _ e p n hp hcard W D hD hcyc hDcard
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hF.1
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hF.1
   have hDstab : D ≤ MulAction.stabilizer (MulAut K) (W : Subgroup K) := fun x hx => (hD hx).2
   have hDle := le_innDiagSub_of_cyclic_sylow hp hcard e h2 W hDstab hcyc hDcard
   have hDnot := not_le_innAut hp hcard hF.1 e h2 W hDstab hDcard
-  obtain ⟨t, htD, htInn⟩ := IsConcreteLE.not_le_iff_exists.1 hDnot
+  obtain ⟨t, htD, htInn⟩ := not_le_iff_exists_mem_notMem.1 hDnot
   have hsup : innAut K ⊔ D = innDiagSub e := by
     apply le_antisymm (sup_le (innAut_le_innDiagSub e) hDle)
     rw [← innAut_sup_zpowers_eq e hF (hDle htD) htInn]

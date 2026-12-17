@@ -1,6 +1,5 @@
 module
 
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCL34
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCCoreGammaAdapt
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCCoreGammaMove
 import CFSG.GH74.KGroups.L34Tables
@@ -8,6 +7,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Proved
 import CFSG.Adapters.TauCetiLieModels
 import CFSG.Models.Blueprint
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Defs
+import Certificates.Kernel.PermCent.KG5168Glue
+public import CFSG.GH74.KGroups.L34Aut
+public import Certificates.Certificate5168
 
 public section
 
@@ -81,7 +83,7 @@ theorem kFactTenNineWCGammaL34 :
           = ((M.Φ φ : Equiv.Perm (Fin 42)) * (M.e t : Equiv.Perm (Fin 42)) *
               (M.Φ φ : Equiv.Perm (Fin 42))⁻¹) * σ := by rw [← hs]
         _ = σ * ((M.e t : M.P) : Equiv.Perm (Fin 42)) := by simp [σ]
-    have hσP := l34_outer3 σ hσA h27 (hT' ▸ Subgroup.card_dvd_of_le hle)
+    have hσP := Kernel.PkCV.KGrp.K5168.outer3_mem_QP σ hσA h27 (hT' ▸ Subgroup.card_dvd_of_le hle)
     exact M.inner_of_mem φ (hP ▸ hσP)
   ·
     intro T a ha hoa _

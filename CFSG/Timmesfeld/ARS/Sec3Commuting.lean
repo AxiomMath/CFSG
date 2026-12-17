@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec3Natural
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

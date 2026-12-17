@@ -30,7 +30,7 @@ theorem mem_fixedField_iff (sigma : RingAut F) (c : F) :
 
 def ringAutPrimeEquiv (p : ℕ) [Fact p.Prime] [Algebra (ZMod p) F] :
     RingAut F ≃* (F ≃ₐ[ZMod p] F) where
-  toFun sigma := AlgEquiv.ofRingEquiv (fun c =>
+  toFun sigma := AlgEquiv.ofCommutes _ (fun c =>
     DFunLike.congr_fun (RingHom.ext_zmod
       (sigma.toRingHom.comp (algebraMap (ZMod p) F)) (algebraMap (ZMod p) F)) c)
   invFun := AlgEquiv.toRingEquiv
@@ -54,10 +54,6 @@ theorem fixedField_card_pow_order [Finite F] (sigma : RingAut F) :
       _ = orderOf sigma := Nat.card_zpowers sigma
   rw [← hdegree]
   exact Module.natCard_eq_pow_finrank
-
-theorem char_two_of_card [Finite F] {n : ℕ} (hcard : Nat.card F = 2 ^ n) : CharP F 2 := by
-  let : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (by simpa only [Fintype.card_eq_nat_card] using hcard)
 
 theorem cyclic_involutions_eq {G : Type u} [Group G] [IsCyclic G]
     (a b : G) (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.MultLie
 import CFSG.Models.Blueprint
 import CFSG.RankThree.PartOne.S12.ModelTransport
 public import CFSG.Blueprint.Catalog
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,37 +15,12 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 TauCeti
 
-private theorem u42_exists_lieIndex {S : Type} [Group S] {P : LieTypeIndex → Prop}
-    (h : catalogIs S (onLie P)) :
-    ∃ (d : LieTypeIndex) (hv : d.Valid), P d ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨d, hv⟩) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | cyclic _ _ => exact hi.elim
-  | alternating _ _ => exact hi.elim
-  | sporadic _ => exact hi.elim
-  | lie j => exact ⟨j.1, j.2, hi, ⟨e⟩⟩
-
-private theorem u42_lieIndex {S : Type} [Group S] (h : catalogIs S S9.isU4eight) :
-    ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedA 3 q).Valid), q.card = 8 ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.twistedA 3 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := u42_exists_lieIndex h
-  cases d with
-  | twistedA r q =>
-    rcases r with _ | _ | _ | _ | r
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact ⟨q, hv, hP, ⟨e⟩⟩
-    · exact hP.elim
-  | _ => exact hP.elim
-
 private theorem u42_model_iso {S : Type} [Group S] (h : catalogIs S S9.isU4eight) :
     CFSG.Blueprint.LieModel S .PSU (3 + 1) 2 3 ∧ Nonempty (S ≃* CFSG.PGLModel.projSU 4 2 3) := by
-  obtain ⟨q, hv, hq, ⟨e⟩⟩ := u42_lieIndex h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU4eight h
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   refine ⟨hm.toBlueprint (by decide), ?_⟩
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
@@ -73,7 +49,7 @@ theorem i1015U42At_holds (G : Type) [Group G] [Finite G] : I1015U42At G := by
     have := disjoint_iff.1 h
     rwa [inf_eq_left.2 hTL] at this
   obtain ⟨S, P, hP, hNU, -, -, hSN, -⟩ :=
-    CFSG.Milestones.cl_lit_borel_tits_local_parabolic_all_models ↥L .PSU (3 + 1) 2 3 hmB
+    LieType.BorelTits.lieModel_conclusion ↥L .PSU (3 + 1) 2 3 hmB
       (T.subgroupOf L) hU0 hUr
   have hPP : CFSG.RankThree.PartTwo.Sec19.IsProperParabolic P :=
     ⟨hP, S, hSN (by decide)⟩

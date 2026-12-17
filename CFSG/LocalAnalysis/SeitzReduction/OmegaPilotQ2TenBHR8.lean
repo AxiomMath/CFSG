@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2TenBSpor
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2Ten
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -154,7 +156,7 @@ theorem neighbour_overgroup_omega_four_one_of_seitzSetting {G : Type} [Group G] 
         ((D.subgroupOf (centralizer (X : Set G))).map
           (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) 4 1 :=
   neighbour_overgroup_omega_four_one hcat hspor hset.standardSetting.kProper
-    (F4Pilot.centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
+    (centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
       hX) htX ht hDX hDq htag (LinearPilot.lieModel_quotient_center_of_center_eq_bot hZD hDm)
     (odd_card_center_of_center_eq_bot hZD) hcomp hsyl hstd hnn
 
@@ -227,12 +229,12 @@ theorem omegaMinusTwoTenHR8Input_of_clauses (hcat : OmegaCatalogueClausesAt 4)
     (hspor : OmegaEightSporadicStatement) : OmegaMinusTwoTenHR8Input := by
   intro G _ _ L hset K _ _ _ b c hirr hK2 e t ht hKt hnn htX
   exact neighbour_overgroup_anisoTorus_five_two hset hcat hspor hK2 hirr e
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht rfl htX rfl hnn
+    (mem_centralizer_of_inf_eq_zpowers hKt) ht rfl htX rfl hnn
 
 theorem omegaPlusTwoTenHR8Input_of_clauses (hcat : OmegaCatalogueClausesAt 4)
     (hspor : OmegaEightSporadicStatement) : OmegaPlusTwoTenHR8Input := by
   intro G _ _ L hset K _ _ _ b c hirr hK2 e t ht hKt hnn htX
   exact neighbour_overgroup_plusAnisoTorus_three_two hset hcat hspor hK2 hirr e
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht rfl htX rfl hnn
+    (mem_centralizer_of_inf_eq_zpowers hKt) ht rfl htX rfl hnn
 
 end CFSG.SeitzReduction.OmegaPilot

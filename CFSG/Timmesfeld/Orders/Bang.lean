@@ -41,6 +41,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 
 public section
 
@@ -78,12 +81,6 @@ theorem primitive_of_orderOf {n p : ℕ} (h : orderOf (2 : ZMod p) = n) :
   have := orderOf_dvd_of_pow_eq_one ((dvd_two_pow_sub_one_iff k).mp hpk)
   rw [h] at this
   exact absurd (Nat.le_of_dvd hk this) (not_le.mpr hkn)
-
-theorem two_ne_zero_zmod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h2
-  have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h2
-  rw [ZMod.natCast_eq_zero_iff] at this
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp this)
 
 theorem padicValNat_le_one {n p a m : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (ha : 0 < a)
     (hn : n = p ^ a * m) (hm : orderOf (2 : ZMod p) = m) (hm0 : 0 < m) :
@@ -259,7 +256,7 @@ theorem exists_primitive_prime_dvd_two_pow_sub_one (n : ℕ) (hn : 2 ≤ n) (h6 
       have h1 : 1 % p = 1 := Nat.mod_eq_of_lt hp.one_lt
       have h2 : 2 % p = 2 := Nat.mod_eq_of_lt (by have := hp.two_le; omega)
       omega
-    have hmdvd : m ∣ p - 1 := hord ▸ ZMod.orderOf_dvd_card_sub_one (two_ne_zero_zmod hp2)
+    have hmdvd : m ∣ p - 1 := hord ▸ ZMod.orderOf_dvd_card_sub_one (two_ne_zero_of_ne_two hp2)
     rcases Nat.eq_zero_or_pos a with rfl | ha
     · rw [pow_zero, one_mul] at hnm
       subst hnm
@@ -341,26 +338,20 @@ theorem dvd_sub_one_iff (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (a : ℕ)
   · intro hka
     exact h.2.1.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hka)
 
-theorem two_pow_two_mul_sub_one (a : ℕ) : 2 ^ (2 * a) - 1 = (2 ^ a - 1) * (2 ^ a + 1) := by
-  have h1 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
-  have h2 : 1 ≤ 2 ^ (2 * a) := Nat.one_le_two_pow
-  zify [h1, h2]
-  ring
-
 theorem dvd_add_one_iff (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (a : ℕ) :
     p ∣ 2 ^ a + 1 ↔ k ∣ 2 * a ∧ ¬ k ∣ a := by
   have hp := h.1
   constructor
   · intro ha
     refine ⟨(h.dvd_sub_one_iff hk _).mp
-      ((two_pow_two_mul_sub_one a).symm ▸ dvd_mul_of_dvd_right ha _), fun hka => ?_⟩
+      ((two_pow_double_sub_one a).symm ▸ dvd_mul_of_dvd_right ha _), fun hka => ?_⟩
     have h1 := (h.dvd_sub_one_iff hk a).mpr hka
     have h2 := Nat.dvd_sub ha h1
     rw [show 2 ^ a + 1 - (2 ^ a - 1) = 2 by have := Nat.one_le_two_pow (n := a); omega] at h2
     exact h.ne_two hk ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
   · rintro ⟨h2a, hna⟩
     have h1 := (h.dvd_sub_one_iff hk _).mpr h2a
-    rw [two_pow_two_mul_sub_one] at h1
+    rw [two_pow_double_sub_one] at h1
     rcases hp.dvd_mul.mp h1 with h1 | h1
     · exact absurd ((h.dvd_sub_one_iff hk a).mp h1) hna
     · exact h1
@@ -380,3 +371,71 @@ theorem eq_two_of_dvd_three (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (h3 :
 end IsPrimitivePrimeDivisor
 
 end CFSG.Timmesfeld
+
+end
+
+namespace CFSG.Timmesfeld.Orders.PrimDiv
+variable {p : ℕ} {k : ℕ}
+
+public theorem _root_.CFSG.SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (f a : ℕ) :
+    p ∣ (2 ^ f) ^ a - 1 ↔ k ∣ f * a := by
+  rw [← pow_mul]; exact h.dvd_sub_one_iff hk _
+
+end CFSG.Timmesfeld.Orders.PrimDiv
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Excl147
+open CFSG.Timmesfeld
+
+public theorem _root_.CFSG.Quasithin.orderOf_two_eq_of_isPrimitivePrimeDivisor {ℓ k : ℕ} (h : IsPrimitivePrimeDivisor ℓ k) (hk : 0 < k) :
+    orderOf (2 : ZMod ℓ) = k := by
+  apply Nat.dvd_antisymm
+  · exact orderOf_dvd_of_pow_eq_one ((Bang.dvd_two_pow_sub_one_iff _).1 h.dvd)
+  · exact (h.dvd_sub_one_iff hk _).1 ((Bang.dvd_two_pow_sub_one_iff _).2 (pow_orderOf_eq_one _))
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.Excl147
+
+namespace CFSG.CGT.Timmesfeld75
+
+public theorem isPrimitivePrimeDivisor_eleven : CFSG.Timmesfeld.IsPrimitivePrimeDivisor 11 10 := by
+  refine ⟨by norm_num, by norm_num, fun j hj0 hj => ?_⟩
+  interval_cases j <;> norm_num
+
+end CFSG.CGT.Timmesfeld75
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem orderOf_two_dvd_of_dvd {p n : ℕ} (h : p ∣ 2 ^ n - 1) :
+    orderOf (2 : ZMod p) ∣ n :=
+  orderOf_dvd_of_pow_eq_one ((CFSG.Timmesfeld.Bang.dvd_two_pow_sub_one_iff n).mp h)
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.GF2Type.SmithTypeE
+
+public theorem isPrimitivePrimeDivisor_nineteen : Timmesfeld.IsPrimitivePrimeDivisor 19 18 :=
+  ⟨by norm_num, by norm_num, fun j hj0 hj => by interval_cases j <;> norm_num⟩
+
+end CFSG.GF2Type.SmithTypeE
+
+namespace CFSG.CGT.Timmesfeld75
+open CFSG.Timmesfeld
+open scoped MatrixGroups commutatorElement
+
+public theorem isPrimitivePrimeDivisor_seventeen : IsPrimitivePrimeDivisor 17 8 := by
+  refine ⟨by norm_num, by norm_num, fun j hj0 hj => ?_⟩
+  interval_cases j <;> norm_num
+
+end CFSG.CGT.Timmesfeld75
+
+namespace CFSG.SeitzReduction.RankOne.LieTwo
+open CFSG.Timmesfeld
+
+public theorem dvd_sub_one_of_isPrimitivePrimeDivisor {r K : ℕ} (hr : IsPrimitivePrimeDivisor r K)
+    (hK : 0 < K) : K ∣ r - 1 := by
+  have hp := hr.prime
+  have hcop : Nat.Coprime 2 r := (Nat.coprime_primes Nat.prime_two hp).2 (hr.ne_two hK).symm
+  have h1 : 2 ^ (r - 1) ≡ 1 [MOD r] := Nat.ModEq.pow_card_sub_one_eq_one hp hcop
+  have h2 : r ∣ 2 ^ (r - 1) - 1 := (Nat.modEq_iff_dvd' Nat.one_le_two_pow).1 h1.symm
+  exact (hr.dvd_sub_one_iff hK (r - 1)).1 h2
+
+end CFSG.SeitzReduction.RankOne.LieTwo

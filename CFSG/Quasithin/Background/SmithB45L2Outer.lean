@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45L2Inner
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesOuterCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

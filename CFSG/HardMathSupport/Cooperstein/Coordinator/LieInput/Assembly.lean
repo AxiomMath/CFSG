@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Sp
 public import CFSG.Quasithin.Background.C126RFCases
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -41,7 +43,7 @@ theorem isClassicalTwoOrG2_cases {Y : Type} [Group Y] [Finite Y]
     cases d with
     | A r q =>
       change q.p = 2 at hd
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := statedClassicalModel_PSL_of_lieA hv e
       rw [hd] at h
       exact Or.inl ⟨_, _, h⟩
     | twistedA r q => exact Or.inr (Or.inl ⟨⟨_, hv⟩, hd, ⟨e⟩⟩)
@@ -62,7 +64,7 @@ theorem isClassicalTwoOrG2_cases {Y : Type} [Group Y] [Finite Y]
     · obtain ⟨d, hv⟩ := d
       have hdq' : d = .A 1 q := hdq
       subst hdq'
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := statedClassicalModel_PSL_of_lieA hv e
       have hpe := (Nat.Prime.pow_eq_iff Nat.prime_seven).mp
         ((TauCeti.PrimePower.card_def q).symm.trans hq)
       rw [hpe.1, hpe.2] at hm
@@ -70,7 +72,7 @@ theorem isClassicalTwoOrG2_cases {Y : Type} [Group Y] [Finite Y]
     · obtain ⟨dd, hv⟩ := d
       have hdq' : dd = .twistedA 2 q := hdq
       subst hdq'
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at h
       exact Or.inr (Or.inr (Or.inr (Or.inl h)))

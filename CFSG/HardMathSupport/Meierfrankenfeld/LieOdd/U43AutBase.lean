@@ -4,6 +4,8 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43AutCheck
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.UnitOrder
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43InvBase
+import Certificates.Kernel.Multipliers.U43BFacts
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 @[expose] public section
 
@@ -60,8 +62,8 @@ theorem chainQ'_eq :
   ext g
   simp only [chainQ', Set.mem_ofPred_eq, RawSchreierDatum.mem_ofArrays_original,
     Set.mem_insert_iff, Set.mem_singleton_iff]
-  have h0 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 0 (by decide))).1
-  have h1 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 1 (by decide))).1
+  have h0 := (rep_permOfArr ((chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv 0 (by decide))).1
+  have h1 := (rep_permOfArr ((chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv 1 (by decide))).1
   have e0 : permOfArr 820 chainS[0]! = psi xElt := Rep.unique h0 rep_tabA
   have e1 : permOfArr 820 chainS[1]! = psi yElt := Rep.unique h1 rep_tabB
   constructor
@@ -76,7 +78,7 @@ theorem chainQ'_eq :
 theorem sift_iff {t : Array ℕ} {g : Gp} (hg : Rep 820 t g) :
     siftA 820 (rawLevels 820 chainS baseArr) baseArr 0 t = true ↔ g ∈ Nsub := by
   have h := siftA_iff_mem_originalSubgroup (Q := chainQ')
-    (chainArrays_ofArrays (chainCheckFacts chain_check).strong_inv) (by norm_num) chain_check hg
+    (chainArrays_ofArrays (chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv) (by norm_num) CertificateChecks.KernelU43B.chain_check hg
   rw [chainQ'_eq, closure_range] at h
   exact h
 
@@ -114,9 +116,6 @@ theorem mem_Nrm_of_gens {g : Gp}
 theorem rep_conjTab {c b : Array ℕ} {g h : Gp} (hc : Rep 820 c g) (hb : Rep 820 b h)
     (hi : Rep 820 (invCand 820 c) g⁻¹) : Rep 820 (conjTab c b) (g * h * g⁻¹) :=
   rep_compA (rep_compA hc hb) hi
-
-theorem rep_psi_x : Rep 820 tabA (psi xElt) := rep_tabA
-theorem rep_psi_y : Rep 820 tabB (psi yElt) := rep_tabB
 
 theorem dPerm_mem (hf : AutFacts) : dPerm ∈ Nrm := by
   have hx := (sift_iff (rep_conjTab (rep_dTab hf) rep_tabA (rep_dTab_inv hf))).1
@@ -193,9 +192,6 @@ theorem le_card_Nrm (hf : AutFacts) : 8 * 3265920 ≤ Nat.card Nrm := by
   rw [h2, card_Nsub] at h1
   nlinarith
 
-theorem rep_wordPsi (w : List ℕ) :
-    Rep 820 (wordTab w) (psi (wordElt w)) := rep_wordTab w
-
 theorem centralizer_trivial (hf : AutFacts) (z : Gp)
     (hz : ∀ n ∈ Nsub, z * n = n * z) : z = 1 := by
   have hfix : ∀ b ∈ cenGens.map (·.1), ∀ hb : b < 820, z ⟨b, hb⟩ = ⟨b, hb⟩ := by
@@ -212,7 +208,7 @@ theorem centralizer_trivial (hf : AutFacts) (z : Gp)
       intro gt hgt
       refine ⟨(psi (wordElt gt.2))⁻¹ * psi (wordElt gt.1), ?_, ?_⟩
       · exact Nsub.mul_mem (Nsub.inv_mem ⟨_, rfl⟩) ⟨_, rfl⟩
-      · exact rep_compA (rep_inv_of_isInvA (rep_wordPsi gt.2) (hc1 gt hgt).1) (rep_wordPsi gt.1)
+      · exact rep_compA (rep_inv_of_isInvA (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv.rep_wordTab gt.2) (hc1 gt hgt).1) (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv.rep_wordTab gt.1)
     have hall : ∀ gt ∈ bp.2, (stabElt gt)[(q : ℕ)]! = (q : ℕ) := by
       intro gt hgt
       obtain ⟨s, hsN, hrep⟩ := hstab gt hgt
@@ -249,7 +245,7 @@ theorem centralizer_trivial (hf : AutFacts) (z : Gp)
     intro r bp hbp hz0 w hw
     have hn : psi (wordElt w) ⟨bp, hbp⟩ = r := by
       apply Fin.ext
-      rw [← (rep_wordPsi w).apply hbp]
+      rw [← (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv.rep_wordTab w).apply hbp]
       exact hw
     have hmem : psi (wordElt w) ∈ Nsub := ⟨_, rfl⟩
     calc z r = z (psi (wordElt w) ⟨bp, hbp⟩) := by rw [hn]

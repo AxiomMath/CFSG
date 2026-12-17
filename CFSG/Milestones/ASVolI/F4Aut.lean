@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.F45.Two
 public import CFSG.Milestones.ASVolI.F4Conjugacy
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -158,7 +160,7 @@ theorem burnsideF45_normalizer_inf_eq {G : Type} [Group G] [Finite G] {R P B : S
       have hlt : R < P := lt_of_le_of_ne hRP (fun h' => hPR (h' ▸ le_rfl))
       have hRmax : ∀ X : Subgroup G, R < X → X = ⊤ := by
         intro X hX
-        obtain ⟨x, hxX, hxR⟩ := _root_.IsConcreteLE.exists_of_lt hX
+        obtain ⟨x, hxX, hxR⟩ := _root_.exists_mem_notMem_of_lt hX
         rw [eq_top_iff]
         intro g _
         by_cases hg : g ∈ R
@@ -430,12 +432,12 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley
 variable {K : Type} [Field K] [Finite K]
 
 theorem burnsideF45_g2_center_full : Subgroup.center (G2Native.FullModel K) = ⊥ :=
-  burnsideF45_center_quotient_eq_bot CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
+  center_quot_center_eq_bot CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
 
 
 theorem burnsideF45_g2_center_small (hK : Nat.card K = 2) :
     Subgroup.center (G2Native.SmallModel K) = ⊥ :=
-  burnsideF45_center_quotient_eq_bot (burnsideF4h_g2_center_derived hK)
+  center_quot_center_eq_bot (burnsideF4h_g2_center_derived hK)
 
 end G2dCenter
 
@@ -568,13 +570,13 @@ theorem burnsideF45_F43_Tits {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Su
   have hK : Nat.card K = 2 := by simpa using hK'
   obtain ⟨-, -, -, ι, hιinj, hιidx, -⟩ := burnsideF4h_titsParentAssembly K hscope
   have hZfull : Subgroup.center (↥(reeGroup K 0) ⧸ Subgroup.center ↥(reeGroup K 0)) = ⊥ :=
-    burnsideF45_center_quotient_eq_bot (burnsideF4h_ree_center_trivial hK')
+    center_quot_center_eq_bot (burnsideF4h_ree_center_trivial hK')
   obtain ⟨Φ, -⟩ := burnsideF4h_tits_gammaEquiv hK
-  obtain ⟨Θ, -⟩ := burnsideF4h_tits_commutator_equiv (reeGroup K 0) Φ
+  obtain ⟨Θ, -⟩ := burnsideF4gF4Two_commutator_equiv (reeGroup K 0) Φ
   have hZ : Subgroup.center ↥⁅reeGroup K 0, reeGroup K 0⁆ = ⊥ :=
-    burnsideF4h_tits_center_eq_bot_of_equiv Θ burnsideF4h_tits_center_titsD
+    center_bot_of_mulEquiv Θ CFSG.Sporadic.Schreier.Tits.titsD_center
   have hZsmall : Subgroup.center (DerivedCentralQuotient (reeGroup K 0)) = ⊥ :=
-    burnsideF45_center_quotient_eq_bot hZ
+    center_quot_center_eq_bot hZ
   obtain ⟨eC, -⟩ := burnsideF4h_tits_exists_derivedEquiv (reeGroup K 0) _ rfl hZ
   have hinj := burnsideF45_conjOn_injective ι hιinj hιidx hZsmall hZfull
   have hbij := hinj.bijective_of_nat_card_le (by
@@ -602,13 +604,13 @@ theorem burnsideF45_F43_ext_Tits {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ 
     burnsideF4h_titsParentAssembly K hscope
   have hloc := burnsideF4h_reeOrderedLocals_core K 0 hscope
   have hZfull : Subgroup.center (↥(reeGroup K 0) ⧸ Subgroup.center ↥(reeGroup K 0)) = ⊥ :=
-    burnsideF45_center_quotient_eq_bot (burnsideF4h_ree_center_trivial hK')
+    center_quot_center_eq_bot (burnsideF4h_ree_center_trivial hK')
   obtain ⟨Φ, -⟩ := burnsideF4h_tits_gammaEquiv hK
-  obtain ⟨Θ, -⟩ := burnsideF4h_tits_commutator_equiv (reeGroup K 0) Φ
+  obtain ⟨Θ, -⟩ := burnsideF4gF4Two_commutator_equiv (reeGroup K 0) Φ
   have hZ : Subgroup.center ↥⁅reeGroup K 0, reeGroup K 0⁆ = ⊥ :=
-    burnsideF4h_tits_center_eq_bot_of_equiv Θ burnsideF4h_tits_center_titsD
+    center_bot_of_mulEquiv Θ CFSG.Sporadic.Schreier.Tits.titsD_center
   have hZsmall : Subgroup.center (DerivedCentralQuotient (reeGroup K 0)) = ⊥ :=
-    burnsideF45_center_quotient_eq_bot hZ
+    center_quot_center_eq_bot hZ
   obtain ⟨eC, -⟩ := burnsideF4h_tits_exists_derivedEquiv (reeGroup K 0) _ rfl hZ
   have : IsSimpleGroup ↥titsD := titsD_simple
   have hsimple : IsSimpleGroup (DerivedCentralQuotient (reeGroup K 0)) := (eC.trans Θ).isSimpleGroup

@@ -70,24 +70,4 @@ theorem sec8t84d5_exists_mul_mem_sup_normalizer {S H : Subgroup G}
     ← hae (v * x * v⁻¹)]
   exact (Subgroup.mem_map_iff_mem (MulAut.conj v).injective).symm
 
-omit [Finite G] in
-theorem sec8t84d5_conj_mem_normalizer {H : Subgroup G} {t x : G}
-    (ht : t ∈ Subgroup.normalizer (H : Set G)) (hx : x ∈ Subgroup.normalizer (H : Set G)) :
-    t * x * t⁻¹ ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro e
-  constructor
-  · intro he
-    have h1 : t⁻¹ * e * t ∈ H := (Subgroup.mem_normalizer_iff''.mp ht e).mp he
-    have h2 : x * (t⁻¹ * e * t) * x⁻¹ ∈ H := (hx _).mp h1
-    have h3 : t * (x * (t⁻¹ * e * t) * x⁻¹) * t⁻¹ ∈ H := (ht _).mp h2
-    convert h3 using 1
-    group
-  · intro he
-    have h3 : t * (x * (t⁻¹ * e * t) * x⁻¹) * t⁻¹ ∈ H := by
-      convert he using 1
-      group
-    have h2 : x * (t⁻¹ * e * t) * x⁻¹ ∈ H := (ht _).mpr h3
-    exact (Subgroup.mem_normalizer_iff''.mp ht e).mpr ((hx _).mpr h2)
-
 end CFSG.OddStandard.SmallF3.Omega

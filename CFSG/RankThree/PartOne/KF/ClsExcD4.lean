@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.KF.ClsD4Torus
 public import CFSG.RankThree.PartOne.KF.ParabolicNormalizesFixed
 public import CFSG.LieType.BorelTits.Twisted
 public import CFSG.Quasithin.Vol2.F134LieD4Cells
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,11 +18,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Li
 open CFSG.Assembly.RankThreeEven (localRank)
 
 section Arithmetic
-
-theorem cube_sub_one (q : ℕ) (hq : 1 ≤ q) : q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-  simp only [Nat.add_sub_cancel]
-  exact Nat.sub_eq_of_eq_add (by ring)
 
 theorem cube_add_one (q : ℕ) (hq : 1 ≤ q) : q ^ 3 + 1 = (q ^ 2 + q + 1) * (q - 1) + 2 := by
   obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
@@ -118,7 +115,7 @@ theorem no_plane_D4 {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {n : ℕ} (
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK3 : Nat.card K = 2 ^ (3 * n) := by rw [hK, ← pow_mul, mul_comm]
-  have : CharP K 2 := charP_two_of_card_eq_two_pow hK3
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK3
   have hfin : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
   have hσ : Function.Surjective σ.toRingHom := σ.surjective
   have hq : 0 < 2 ^ n := by positivity

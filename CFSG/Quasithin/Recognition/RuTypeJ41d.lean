@@ -215,7 +215,7 @@ theorem card_Q0 : Nat.card M.Q0 = 2 ^ 6 := by
       ((M.Q0bar.comap (QuotientGroup.mk' M.UQ)) : Set (ruQ M.T)) := rfl
   rw [hpre] at h
   have h1 : Nat.card (M.Q0bar : Set M.Qbar) = 2 := M.card_Q0bar
-  rw [h1, card_subgroupOf_of_le M.U_le_Q, M.toRuData.card_U] at h
+  rw [h1, GH74.GLS.TwoThin.card_subgroupOf_eq M.U_le_Q, M.toRuData.card_U] at h
   have h2 : Nat.card ((M.Q0bar.comap (QuotientGroup.mk' M.UQ)) : Set (ruQ M.T)) =
       Nat.card (M.Q0bar.comap (QuotientGroup.mk' M.UQ)) := rfl
   rw [h2] at h

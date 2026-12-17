@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KY3
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KY4
 public import CFSG.RankThree.PartTwo.Sec4.Census.Transfer
 public import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -15,20 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec12
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSL projSU projImage)
-
-theorem center_eq_bot_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
-    (h : Subgroup.center X = ⊥) : Subgroup.center X' = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e.symm z ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hz (e g)
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  simpa using congrArg e hz'
 
 theorem not_three_dvd_of_isSLThreePiAt {X : Type} [Group X] {m : ℕ}
     (h : Sec4.IsSLThreePiAt X m) : ¬ 3 ∣ m := by
@@ -133,7 +122,7 @@ theorem gap129YShape_of (h424 : Sec4.Item4_24Used) (h45 : Sec4.Item4_5)
   have hYperf : Group.IsPerfect ↥Y := Sec6.isPerfect_of_mem_thetaComponentsAt hYx
   have hS4Y : SectionFourHyp ↥Y := by
     obtain ⟨hC4, -, -, -⟩ := Proof128.centralizer_setup hst hAF hA27 hxA hx1
-    have h1 := Sec4.sectionFourHyp_subgroup hC4
+    have h1 := Sec4.Census.sectionFourHyp_subgroup hC4
       (Y.subgroupOf (Subgroup.centralizer ({x} : Set G)))
     exact Sec4.Census.sectionFourHyp_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hYle) h1
   have lie_case : ∀ (r : TauCeti.PrimePower) (δ' : ℕ),
@@ -171,7 +160,7 @@ theorem gap129YShape_of (h424 : Sec4.Item4_24Used) (h45 : Sec4.Item4_5)
     have hθ : aschbacherSolvableCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
       hOTwo ↥Y hS4Y hYperf (Or.inr (Or.inr ⟨p, e, hp, he1, hIso⟩))
     have ePC := QuotientGroup.quotientMulEquivOfEq hθ
-    refine ⟨hLq, Or.inl ⟨p, e, hp, ?_⟩, center_eq_bot_of_mulEquiv ePC hZ⟩
+    refine ⟨hLq, Or.inl ⟨p, e, hp, ?_⟩, kdSporC_center_eq_bot_of_equiv ePC hZ⟩
     rcases hIso with ⟨h1, ⟨f⟩⟩ | ⟨h2, ⟨f⟩⟩
     · exact Or.inl ⟨h1, ⟨ePC.symm.trans f⟩⟩
     · exact Or.inr ⟨h2, ⟨ePC.symm.trans f⟩⟩
@@ -190,7 +179,7 @@ theorem gap129YShape_of (h424 : Sec4.Item4_24Used) (h45 : Sec4.Item4_5)
       have hGr : IsG2D4 X' r 1 := Or.inl ⟨rfl, hr, ⟨eX⟩⟩
       have hS := Hering129KModels.isSimpleGroup_of_isG2D4 hGr
       have hnc : ∃ a b : X', a * b ≠ b * a :=
-        Hering129KModels.exists_noncomm_of_perfect (Hering129KModels.isPerfect_of_isG2D4 hGr)
+        bad1517_aux_nonabelian_of_perfect (Hering129KModels.isPerfect_of_isG2D4 hGr)
       have eY := equivOfCommutatorTop hS hnc eC
       have hIso : Sec4.IsoGTwo (↥Y ⧸ aschbacherSolvableCore 3 ↥Y) r := ⟨hr, ⟨eY.trans eX⟩⟩
       have hθ : aschbacherSolvableCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
@@ -208,7 +197,7 @@ theorem gap129YShape_of (h424 : Sec4.Item4_24Used) (h45 : Sec4.Item4_5)
       have hGr : IsG2D4 X' r 3 := Or.inr ⟨rfl, hr, ⟨eX⟩⟩
       have hS := Hering129KModels.isSimpleGroup_of_isG2D4 hGr
       have hnc : ∃ a b : X', a * b ≠ b * a :=
-        Hering129KModels.exists_noncomm_of_perfect (Hering129KModels.isPerfect_of_isG2D4 hGr)
+        bad1517_aux_nonabelian_of_perfect (Hering129KModels.isPerfect_of_isG2D4 hGr)
       have eY := equivOfCommutatorTop hS hnc eC
       have hθ : aschbacherSolvableCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
         hOTwo ↥Y hS4Y hYperf (Or.inr (Or.inl ⟨r, hr, ⟨eY.trans eX⟩⟩))

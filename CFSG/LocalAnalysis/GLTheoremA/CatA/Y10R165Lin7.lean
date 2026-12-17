@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Om2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Lin2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Sp2
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Zsig
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 

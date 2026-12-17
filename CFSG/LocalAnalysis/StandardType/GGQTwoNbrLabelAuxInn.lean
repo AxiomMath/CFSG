@@ -12,19 +12,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem qTwoNbrLabel_card_outer_centerQuot {L : Subgroup G} {m : ℕ}
-    (h3 : ¬ 3 ∣ m) (hL : LieModel (L ⧸ Subgroup.center L) .PSU m 2 1) :
-    Nat.card (Outer (L ⧸ Subgroup.center L)) = 2 := by
-  have h4 : 4 ≤ m := qTwoLMFrameC_four_le hL
-  have h := LieModel.card_outer_psu hL (by omega) (by rintro ⟨hm, -⟩; omega)
-  rw [h]
-  have hcop : Nat.Coprime 3 m := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3
-  have hg : Nat.gcd m 3 = 1 := by
-    rw [Nat.gcd_comm]
-    exact hcop.gcd_eq_one
-  rw [show (2 : ℕ) ^ 1 + 1 = 3 by norm_num, hg]
-
-omit [Finite G] in
 theorem qTwoNbrLabel_inner {Bs K : Subgroup G} (hperf : commutator ↥K = ⊤)
     (hN : Bs ≤ Subgroup.normalizer (K : Set G))
     (hK : LieModel (↥K ⧸ Subgroup.center ↥K) .PSU 4 2 1) {b : G} (hb : b ∈ Bs)
@@ -42,7 +29,7 @@ theorem qTwoNbrLabel_inner {Bs K : Subgroup G} (hperf : commutator ↥K = ⊤)
   have hcard_dvd : Nat.card (Outer ↥K) ∣ 2 := by
     have h1 := Subgroup.card_dvd_of_injective (centerQuotientOuterHom ↥K)
       (centerQuotient_outer_injective ↥K)
-    rwa [qTwoNbrLabel_card_outer_centerQuot (L := K) (by norm_num) hK] at h1
+    rwa [qTwoLMPrimeC_base_card_outer_centerQuot (L := K) (by norm_num) hK] at h1
   set c : Outer ↥K :=
     QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥K) a₀ with hc
   have hc3 : c ^ 3 = 1 := by

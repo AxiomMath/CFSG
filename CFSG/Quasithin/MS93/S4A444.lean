@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S4A44Lin
 public import CFSG.Quasithin.MS93.S4A44Path
 public import CFSG.Quasithin.MS93.S4A44Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -69,7 +71,7 @@ theorem usup_eq_of_dloc_chain (hC : CentHyp (puAmalgam h.le))
         convert this using 3 <;> omega
       have hK3a := usup_eq_of_le_dloc h hfull hc hs (j := j + 2) (by omega) (by omega) hD
       have hK3b := usup_eq_of_le_dloc h hfull hc hs (j := j) hj2 (by omega) hDj
-      obtain ⟨δ, hδc, hδα⟩ := exists_isCritical_back _ h.hyp20 hb0 hV hc (n - j) (by omega)
+      obtain ⟨δ, hδc, hδα⟩ := iter_v _ h.hyp20 hb0 hV hc (n - j) (by omega)
       have e2 : critDist (puAmalgam h.le) - 2 * (n - j) = 2 * j := by omega
       rw [e2] at hδc
       have hδ : IsMVtx (puAmalgam h.le) δ := hδc.1
@@ -251,7 +253,7 @@ theorem commutator_conjCl_normalizer_not_le_zm (hC : CentHyp (puAmalgam h.le))
     le_normalizer_sup_of_commutator_le (hZs.trans hZn) (hle.trans le_sup_right)
   have hN2 : P' ≤ Subgroup.normalizer ((X ⊔ ZM (puAmalgam h.le) α : Subgroup _) :
       Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (le_normalizer_conjCl _ _) (inf_le_left.trans hZn)
+    A1a.le_normalizer_sup (le_normalizer_conjCl _ _) (inf_le_left.trans hZn)
   have hHs : stab (puAmalgam h.le) α ⊓ Subgroup.normalizer ((X ⊔ ZM (puAmalgam h.le) α :
       Subgroup _) : Set (puAmalgam h.le).Universal) = stab _ α := by
     refine eq_stab_of_le h hφ hC hb hα hαγ₀ inf_le_left (le_inf inf_le_left hN2) fun hle' => ?_
@@ -265,24 +267,24 @@ theorem commutator_conjCl_normalizer_not_le_zm (hC : CentHyp (puAmalgam h.le))
       (le_conjCl _ _).trans le_sup_left
     rw [zm_smul] at h1
     have h2 := Subgroup.map_mono (f := (MulAut.conj t₀⁻¹).toMonoidHom) h1
-    rw [Subgroup.map_map, map_conj_eq_of_mem_normalizer (hNn (inv_mem ht₀s))] at h2
+    rw [Subgroup.map_map, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hNn (inv_mem ht₀s))] at h2
     have e : ((MulAut.conj t₀⁻¹).toMonoidHom.comp (MulAut.conj t₀).toMonoidHom) =
         MonoidHom.id _ := by
       ext x
       simp
     rwa [e, Subgroup.map_id] at h2
   apply not_commutator_conjCl_le_zm h hφ hC hV hc
-  refine (Subgroup.commutator_mono (conjCl_le_of_le_normalizer hγX hNn) le_rfl).trans ?_
+  refine (Subgroup.commutator_mono (L441.conjCl_le_of_le_normalizer' hγX hNn) le_rfl).trans ?_
   have hγ₁ : ZM (puAmalgam h.le) (t₀ • geo _ α α' 2) ≤ stab _ α := by
     have hd2 : (puAmalgam h.le).treeGraph.dist α (t₀ • geo _ α α' 2) = 2 := by
       have h2 : (puAmalgam h.le).treeGraph.dist (t₀ • α) (t₀ • geo _ α α' 2) = 2 := by
-        rw [dist_smul]
+        rw [PU.dist_smul]
         exact dist_geo _ (by rw [hc.2.1]; have := two_le_critDist _ h.hyp20 hb0; omega)
       rwa [(mem_stab _).mp ht₀s] at h2
-    exact (zm_le_qv_of_dist_lt _ ((isMVtx_smul _ _ _).mpr (isMVtx_geo_two _ h.hyp20 hb0 hc))
+    exact (zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ _ _).mpr (isMVtx_geo_two _ h.hyp20 hb0 hc))
       (by rw [tdist_comm, hd2]; omega)).trans (qv_le_stab _ α)
   have hXs : X ≤ stab (puAmalgam h.le) α :=
-    conjCl_le_of_le_normalizer hγ₁ (inf_le_left.trans Subgroup.le_normalizer)
+    L441.conjCl_le_of_le_normalizer' hγ₁ (inf_le_left.trans Subgroup.le_normalizer)
   exact S4A.commutator_sup_le_of hle
     (Subgroup.le_normalizer_iff_commutator_le_left.mp (hZs.trans hZn)) (hXs.trans hZn)
     Subgroup.le_normalizer
@@ -295,13 +297,13 @@ theorem conjCl_zm_smul_le_vv {α α' : Vtx (puAmalgam h.le)} (hc : IsCritical (p
     conjCl H (ZM (puAmalgam h.le) (t₀ • geo _ α α' 2)) ≤ Vv (puAmalgam h.le) α := by
   have hb0 := h.critDist_pos
   have hγ₁ : IsMVtx (puAmalgam h.le) (t₀ • geo _ α α' 2) :=
-    (isMVtx_smul _ _ _).mpr (isMVtx_geo_two _ h.hyp20 hb0 hc)
+    (PU.isMVtx_smul _ _ _).mpr (isMVtx_geo_two _ h.hyp20 hb0 hc)
   have hd₁ : (puAmalgam h.le).treeGraph.dist α (t₀ • geo _ α α' 2) = 2 := by
     have h2 : (puAmalgam h.le).treeGraph.dist (t₀ • α) (t₀ • geo _ α α' 2) = 2 := by
-      rw [dist_smul]
+      rw [PU.dist_smul]
       exact dist_geo _ (by rw [hc.2.1]; have := two_le_critDist _ h.hyp20 hb0; omega)
     rwa [(mem_stab _).mp ht₀s] at h2
-  refine conjCl_le_of_le_normalizer ?_ (hH.trans (stab_le_normalizer_vv h α))
+  refine L441.conjCl_le_of_le_normalizer' ?_ (hH.trans (stab_le_normalizer_vv h α))
   rw [← zv_of_isMVtx _ hγ₁]
   exact zv_le_vv h hd₁.le
 
@@ -348,7 +350,7 @@ theorem commutator_conjCl_normalizer_eq_usup (hC : CentHyp (puAmalgam h.le))
     (qv_le_stab _ α))
   have hUX : Usup (puAmalgam h.le) α γ₀ ≤ X := by
     have hle := usup_le_of_inf_ne_bot h hφ hC hb hα hαγ₀ (N := X ⊓ Uloc h.le L α) inf_le_right
-      (le_normalizer_inf (le_normalizer_conjCl _ _)
+      (le_normalizer_inf' (le_normalizer_conjCl _ _)
         (inf_le_left.trans (stab_le_normalizer_uloc h α))) ?_
     · exact hle.trans inf_le_left
     · refine ne_bot_of_le_ne_bot (zh_inf_usup_ne_bot h hφ hC hα hαγ₀)
@@ -382,7 +384,7 @@ theorem commutator_conjCl_normalizer_eq_usup (hC : CentHyp (puAmalgam h.le))
     have hn : Usup (puAmalgam h.le) α γ₀ ≤ Subgroup.normalizer ((Uloc h.le L α ⊓
         Subgroup.centralizer (ZM (puAmalgam h.le) α' : Set (puAmalgam h.le).Universal) :
           Subgroup _) : Set (puAmalgam h.le).Universal) := by
-      refine le_normalizer_of_le_centralizer ?_
+      refine le_normalizer_of_le_centralizer' ?_
       refine (usup_le_uloc h hφ hα hαγ₀).trans ((uloc_le_zm h hfull hα).trans ?_)
       exact (zm_le_centralizer_qv _ h.hyp20 hα).trans (Subgroup.centralizer_le
         (inf_le_left.trans ((uloc_le_zm h hfull hα).trans (zm_le_qv_self _ hα hb0))))
@@ -514,7 +516,7 @@ theorem concl444_of (hC : CentHyp (puAmalgam h.le)) (hb : 4 < critDist (puAmalga
     simp [mul_assoc]
   refine ⟨p * t₀, mul_mem hpP.1 ht₀s, ?_, ?_⟩
   · rw [hconj, ← Subgroup.map_map, ← usup_smul, ht₀, (mem_stab _).mp ht₀s]
-    exact map_conj_eq_of_mem_normalizer hpP.2
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hpP.2
   · rw [hconj, ← Subgroup.map_map, ← zm_smul]
     exact hp
 

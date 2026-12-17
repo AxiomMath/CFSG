@@ -13,17 +13,17 @@ open Equiv Equiv.Perm
 @[expose] def altFiveVPerm : Perm (Fin 5) := Equiv.swap 2 3 * Equiv.swap 3 4
 
 set_option maxRecDepth 100000 in
-theorem words5 : ∀ σ : Perm (Fin 5), σ.support.card = 3 →
+theorem words5 : ∀ σ : Perm (Fin 5), σ.supportFinset.card = 3 →
     ∃ a b c d e f : Fin 3, σ = altFiveUPerm ^ (a : ℕ) * altFiveVPerm ^ (b : ℕ) *
       altFiveUPerm ^ (c : ℕ) * altFiveVPerm ^ (d : ℕ) * altFiveUPerm ^ (e : ℕ) *
       altFiveVPerm ^ (f : ℕ) := by
   decide +kernel
 
 @[expose] def altFiveU : alternatingGroup (Fin 5) :=
-  ⟨altFiveUPerm, IsThreeCycle.mem_alternatingGroup (card_support_eq_three_iff.mp (by decide))⟩
+  ⟨altFiveUPerm, IsThreeCycle.mem_alternatingGroup (card_supportFinset_eq_three_iff.mp (by decide))⟩
 
 @[expose] def altFiveV : alternatingGroup (Fin 5) :=
-  ⟨altFiveVPerm, IsThreeCycle.mem_alternatingGroup (card_support_eq_three_iff.mp (by decide))⟩
+  ⟨altFiveVPerm, IsThreeCycle.mem_alternatingGroup (card_supportFinset_eq_three_iff.mp (by decide))⟩
 
 theorem altFiveU_val : (altFiveU : Perm (Fin 5)) = altFiveUPerm := rfl
 
@@ -34,7 +34,7 @@ theorem altFive_closure_pair_eq_top :
   rw [eq_top_iff, ← alternatingGroup.closure_isThreeCycles_eq_top, Subgroup.closure_le]
   intro σ hσ
   have hσ' : (σ : Perm (Fin 5)).IsThreeCycle := hσ
-  obtain ⟨a, b, c, d, e, f, h⟩ := words5 _ hσ'.card_support
+  obtain ⟨a, b, c, d, e, f, h⟩ := words5 _ hσ'.card_supportFinset
   have hu : altFiveU ∈ Subgroup.closure ({altFiveU, altFiveV} : Set (alternatingGroup (Fin 5))) :=
     Subgroup.subset_closure (by simp)
   have hv : altFiveV ∈ Subgroup.closure ({altFiveU, altFiveV} : Set (alternatingGroup (Fin 5))) :=

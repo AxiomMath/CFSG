@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage1.Main.BrPairSwap
 public import CFSG.GH74.GLS.Stage1.Main.BrPairModel
 public import CFSG.GH74.GLS.Stage2.Final.ClassicalN
 public import CFSG.GH74.GLS.Stage2.Final.ModelIVK410Final
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ open scoped commutatorElement
 theorem exists_model7 {q : ℕ} (hodd : Odd q) (h5 : 5 ≤ q) (w1 : Prop) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = q) :
     ∃ (Gs : Type) (_ : Group Gs) (_ : Finite Gs) (p f : ℕ), IsClassicalModel Gs p f ∧ Model7 Gs q w1 := by
-  obtain ⟨p, f, hp, hf, hpf⟩ := exists_prime_pow_of_field F
+  obtain ⟨p, f, hp, hf, hpf⟩ := Generic.exists_prime_pow_card F
   have hqpf : q = p ^ f := hF.symm.trans hpf
   have hp2 : p ≠ 2 := prime_ne_two_of_odd hp hf hqpf hodd
   have h3 : 3 < p ^ f := by omega

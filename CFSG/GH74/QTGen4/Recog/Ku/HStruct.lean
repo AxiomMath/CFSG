@@ -3,6 +3,13 @@ module
 public import CFSG.GH74.QTGen4.Recog.Ku.HStructF
 public import CFSG.GH74.QTGen4.Recog.Ku.HStructI
 public import CFSG.GH74.QTGen4.Recog.Ku.Orders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,16 +23,6 @@ open scoped IsMulCommutative
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_pCoreOf_self (K : Subgroup G) :
-    K ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) := by
-  have hle : pCoreOf 2 K ≤ K := CFSG.LieType.BorelTits.pCoreOf_le 2 K
-  rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hle]
-  have hN : (pCoreOf 2 K).subgroupOf K = Open.pCore 2 K := by
-    ext y
-    simp [pCoreOf, Subgroup.mem_subgroupOf]
-  rw [hN]
-  exact CFSG.LieType.BorelTits.pCore_normal 2
 
 theorem conj_mem_commutator_of_mem {K L N : Subgroup G}
     (hK : N ≤ Subgroup.normalizer (K : Set G)) (hL : N ≤ Subgroup.normalizer (L : Set G))
@@ -47,59 +44,6 @@ theorem conj_mem_commutator_of_mem {K L N : Subgroup G}
   rw [Subgroup.mem_comap] at h2
   exact h2
 
-theorem le_normalizer_commutator_of {K L N : Subgroup G}
-    (hK : N ≤ Subgroup.normalizer (K : Set G)) (hL : N ≤ Subgroup.normalizer (L : Set G)) :
-    N ≤ Subgroup.normalizer ((⁅K, L⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact conj_mem_commutator_of_mem hK hL hg hx
-  · intro hx
-    have := conj_mem_commutator_of_mem hK hL (N.inv_mem hg) hx
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [e] at this
-
-theorem le_normalizer_centralizer_of {N W : Subgroup G}
-    (hW : N ≤ Subgroup.normalizer (W : Set G)) :
-    N ≤ Subgroup.normalizer (Subgroup.centralizer (W : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have aux : ∀ y ∈ Subgroup.centralizer (W : Set G), ∀ k ∈ N, k * y * k⁻¹ ∈
-      Subgroup.centralizer (W : Set G) := by
-    intro y hy k hk
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro w hw
-    have hw' : k⁻¹ * w * k⁻¹⁻¹ ∈ W :=
-      (Subgroup.mem_normalizer_iff.mp (hW (N.inv_mem hk)) w).mp hw
-    have hc := hy _ hw'
-    simp only [inv_inv] at hw' hc
-    calc w * (k * y * k⁻¹) = (k * (k⁻¹ * w * k) * k⁻¹) * (k * y * k⁻¹) := by group
-      _ = k * ((k⁻¹ * w * k) * y) * k⁻¹ := by group
-      _ = k * (y * (k⁻¹ * w * k)) * k⁻¹ := by rw [hc]
-      _ = k * y * k⁻¹ * (k * (k⁻¹ * w * k) * k⁻¹) := by group
-      _ = k * y * k⁻¹ * w := by group
-  constructor
-  · intro hx
-    exact aux x hx g hg
-  · intro hx
-    have := aux _ hx g⁻¹ (N.inv_mem hg)
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [e] at this
-
-theorem le_normalizer_inf_of {K L N : Subgroup G}
-    (hK : N ≤ Subgroup.normalizer (K : Set G)) (hL : N ≤ Subgroup.normalizer (L : Set G)) :
-    N ≤ Subgroup.normalizer ((K ⊓ L : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_normalizer_iff.mp (hK hg) x
-  have h2 := Subgroup.mem_normalizer_iff.mp (hL hg) x
-  simp only [Subgroup.mem_inf]
-  exact and_congr h1 h2
-
 namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
@@ -115,7 +59,7 @@ theorem pCore_H_le_T (h : KuHyp G T M H P z) : pCoreOf 2 H ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let S : Sylow 2 G := h.sylow.1.toSylow h.sylow.2
   have hTn : T ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
-    h.tH.trans (le_normalizer_pCoreOf_self H)
+    h.tH.trans (AGLEmbeddingD2.le_normalizer_twoCore H)
   have hsup : IsPGroup 2 (pCoreOf 2 H ⊔ T : Subgroup G) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_sup_of_normal_left' h.sylow.1 hTn
   have hEq : (pCoreOf 2 H ⊔ T : Subgroup G) = (S : Subgroup G) :=
@@ -127,7 +71,7 @@ theorem pCore_H_le_T (h : KuHyp G T M H P z) : pCoreOf 2 H ≤ T := by
 omit [Finite G] in
 theorem H_le_normalizer_pCore_H (_h : KuHyp G T M H P z) :
     H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
-  le_normalizer_pCoreOf_self H
+  AGLEmbeddingD2.le_normalizer_twoCore H
 
 theorem exists_x (h : KuHyp G T M H P z) :
     ∃ x ∈ H, orderOf x = 3 ∧ ∀ p ∈ P, x * p * x⁻¹ = p → p ∈ Subgroup.zpowers z := by
@@ -417,8 +361,8 @@ theorem sgn_sq_mul_gen {Q : Type*} [Group Q] {z : Q} (C : KuZCore Q z) (a b : Q)
   have hsym : KuZCore.pairQ a b = sgn c := by
     rw [← hc]
     exact C.pairQ_symm a b
-  rw [e, C.sgn_mul hcpair (KuZCore.mem_zpowers_cases C.z_sq hm),
-    C.sgn_mul (KuZCore.mem_zpowers_cases C.z_sq ha2) (KuZCore.mem_zpowers_cases C.z_sq hb2), hsym]
+  rw [e, C.sgn_mul hcpair (RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases C.z_sq hm),
+    C.sgn_mul (RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases C.z_sq ha2) (RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases C.z_sq hb2), hsym]
   abel
 
 omit [Finite G] in
@@ -633,7 +577,7 @@ theorem kuW_sq_eq_one (h : KuHyp G T M H P z) {x : G} (hx : x ∈ kuW P H) : x ^
     rw [← psi_eq_zero_iff, psi_mul, psi_inv, hpsiW0, hpsiX, neg_add_cancel]
   rw [h.center_P_eq] at hcz
   have hsq1 : (a * conjP hun a⁻¹) ^ 2 = 1 := sq_comm_eq_one h hun hB a
-  rcases KuZCore.mem_zpowers_cases h.kuZCore_P.z_sq hcz with hc1 | hc2
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.kuZCore_P.z_sq hcz with hc1 | hc2
   · have hXW : (a * conjP hun a⁻¹) = ⟨x, hxP⟩ := inv_mul_eq_one.mp hc1
     have e : ((a * conjP hun a⁻¹ : ↥P) : G) = x := congrArg Subtype.val hXW
     have h2 := congrArg Subtype.val hsq1
@@ -678,7 +622,7 @@ theorem isElemAbelian_kuW (h : KuHyp G T M H P z) : IsElemAbelian 2 (kuW P H) :=
 omit [Finite G] in
 theorem H_le_normalizer_kuW (h : KuHyp G T M H P z) :
     H ≤ Subgroup.normalizer (kuW P H : Set G) :=
-  le_normalizer_commutator_of h.hNormP (le_normalizer_pCoreOf_self H)
+  A5.le_normalizer_commutator h.hNormP (AGLEmbeddingD2.le_normalizer_twoCore H)
 
 omit [Finite G] in
 theorem psi_eq_zero_iff_mem_zpowers (h : KuHyp G T M H P z) {v : G} (hv : v ∈ P) :
@@ -702,7 +646,7 @@ theorem eq_or_z_mul_of_psi_eq (h : KuHyp G T M H P z) {a b : G} (ha : a ∈ P) (
     rw [← h.center_P_eq]
     exact (psi_eq_zero_iff _).mp h0
   have hm : b * a⁻¹ = 1 ∨ b * a⁻¹ = z := by
-    rcases KuZCore.mem_zpowers_cases h.kuZCore_P.z_sq hc with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.kuZCore_P.z_sq hc with h1 | h1
     · left
       have := congrArg Subtype.val h1
       simpa using this
@@ -833,8 +777,8 @@ theorem H_transitive_kuW (h : KuHyp G T M H P z) {w w' : G} (hw : w ∈ kuW P H)
 omit [Finite G] in
 theorem H_le_normalizer_kuA (h : KuHyp G T M H P z) :
     H ≤ Subgroup.normalizer (kuA P H : Set G) :=
-  le_normalizer_inf_of (le_normalizer_pCoreOf_self H)
-    (le_normalizer_centralizer_of h.H_le_normalizer_kuW)
+  le_normalizer_inf_of (AGLEmbeddingD2.le_normalizer_twoCore H)
+    (le_normalizer_centralizer_of_le_normalizer h.H_le_normalizer_kuW)
 
 theorem le_centralizer_kuW (h : KuHyp G T M H P z) :
     kuW P H ≤ Subgroup.centralizer (kuW P H : Set G) := by

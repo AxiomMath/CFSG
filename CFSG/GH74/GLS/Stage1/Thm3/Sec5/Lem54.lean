@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,8 +20,8 @@ theorem eq_z_of_central (hII : II4_4_4_center) (h : Std4 G z S K₁ K₂) {w : G
   obtain ⟨t₀, ht₀C, ht₀z, ht₀n⟩ := h.thm2
   have hcl := h.classical.2 t₀ ht₀C ht₀z ht₀n
   obtain ⟨S', hS'⟩ := hcl.2.2.2.1
-  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two h.orderOf_z
-  have hz1 : z ≠ 1 := ne_one_of_orderOf_eq_two h.orderOf_z
+  have hz2' : z * z = 1 := mul_self_of_orderOf_eq_two h.orderOf_z
+  have hz1 : z ≠ 1 := fendel_ne_one h.orderOf_z
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS'top : M.Syl2In (S' : Subgroup G) ⊤ :=
     ⟨le_top, S'.isPGroup, by simpa [Subgroup.relIndex_top_right] using Sylow.not_dvd_index S'⟩
@@ -43,7 +45,7 @@ theorem eq_z_of_central (hII : II4_4_4_center) (h : Std4 G z S K₁ K₂) {w : G
       · calc (c * v * c⁻¹) ^ 2 = (c * v * c⁻¹) * (c * v * c⁻¹) := pow_two _
           _ = c * (v * v) * c⁻¹ := by group
           _ = 1 := by rw [hv2]; group
-    rcases (M.mem_zpowers_of_sq hz2').1 hg with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self hz2').1 hg with h1 | h1
     · exact absurd (by
         have : v = c⁻¹ * (c * v * c⁻¹) * c := by group
         rw [this, h1]; group) hv1

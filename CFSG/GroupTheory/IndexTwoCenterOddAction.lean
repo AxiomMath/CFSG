@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
 public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -29,7 +30,7 @@ theorem commutator_eq_bot_of_center_not_le {A S Q : Subgroup H} (hAodd : Odd (Na
   have hQn : (Q.subgroupOf S).Normal := Subgroup.normal_of_index_eq_two hQrel
   have hsNQ : s ∈ Subgroup.normalizer (Q : Set H) :=
     Subgroup.le_normalizer_of_normal_subgroupOf (hK := hQn) hQleS hsS
-  obtain ⟨z, hzZS, hzQ⟩ := IsConcreteLE.not_le_iff_exists.mp hZS
+  obtain ⟨z, hzZS, hzQ⟩ := not_le_iff_exists_mem_notMem.mp hZS
   obtain ⟨zc, hzc, hz_eq⟩ := Subgroup.mem_map.mp hzZS
   have hzS : z ∈ S := by
     rw [← hz_eq]

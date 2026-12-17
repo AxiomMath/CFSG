@@ -17,7 +17,7 @@ theorem nonempty_mulEquiv_lie_of_statedProj {r : ℕ} (d : TauCeti.ValidLieTypeI
     Nonempty (StatedProj (StatedSp r k) ≃* (TauCeti.CFSGIndex.lie d).Group) := by
   classical
   let Fd := ↥d.fixedField
-  have : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite Fd := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   let _ : Fintype k := Fintype.ofFinite k
   let _ : Fintype Fd := Fintype.ofFinite Fd
   have hFd : Nat.card Fd = d.fieldOrder := TauCeti.ValidLieTypeIndex.card_fixedField d

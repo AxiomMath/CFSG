@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankClassRep
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutTrialityEightLin
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -31,14 +32,6 @@ theorem idx12 : (1 : Fin 4) ≠ 2 := by decide
 
 theorem idx03 : (0 : Fin 4) ≠ 3 := by decide
 
-theorem eq_of_act {x z : Om8 K} (h : ∀ y, act x y = act z y) : x = z := by
-  apply Subtype.ext
-  apply Units.ext
-  apply Matrix.toLin'.injective
-  refine LinearMap.ext fun y => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
-  exact h y
-
 section CharTwo
 
 variable [CharP K 2]
@@ -47,20 +40,20 @@ noncomputable abbrev ureg : Om8 K := X8 rootB 1 * X8 rootA 1 * X8 rootC 1 * X8 r
 
 theorem ureg_cd0f (y : Fin (2 * 4) → K) :
     cd (act (ureg (K := K)) y) 0 false = cd y 0 false + cd y 3 true := by
-  simp only [cd, ureg, act_mul, polar_act_X8 idx23 toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
+  simp only [cd, ureg, act_mul, polar_act_X8 fin4_two_ne_three toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
     polar_act_X8 idx03 toStdD_rootC, polar_act_X8 idx03 toStdD_rootD]
   simp
 
 theorem ureg_cd1f (y : Fin (2 * 4) → K) :
     cd (act (ureg (K := K)) y) 1 false = cd y 1 false + cd y 2 false := by
-  simp only [cd, ureg, act_mul, polar_act_X8 idx23 toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
+  simp only [cd, ureg, act_mul, polar_act_X8 fin4_two_ne_three toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
     polar_act_X8 idx03 toStdD_rootC, polar_act_X8 idx03 toStdD_rootD]
   simp
 
 theorem ureg_cd2f (y : Fin (2 * 4) → K) :
     cd (act (ureg (K := K)) y) 2 false =
       cd y 2 false + cd y 3 false + cd y 0 true + cd y 0 false + cd y 3 true := by
-  simp only [cd, ureg, act_mul, polar_act_X8 idx23 toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
+  simp only [cd, ureg, act_mul, polar_act_X8 fin4_two_ne_three toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
     polar_act_X8 idx03 toStdD_rootC, polar_act_X8 idx03 toStdD_rootD]
   simp
   simp only [CharTwo.sub_eq_add]
@@ -69,7 +62,7 @@ theorem ureg_cd2f (y : Fin (2 * 4) → K) :
 theorem ureg_cd3f (y : Fin (2 * 4) → K) :
     cd (act (ureg (K := K)) y) 3 false =
       cd y 3 false + cd y 0 true + cd y 0 false + cd y 3 true := by
-  simp only [cd, ureg, act_mul, polar_act_X8 idx23 toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
+  simp only [cd, ureg, act_mul, polar_act_X8 fin4_two_ne_three toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
     polar_act_X8 idx03 toStdD_rootC, polar_act_X8 idx03 toStdD_rootD]
   simp
   simp only [CharTwo.sub_eq_add]
@@ -77,26 +70,26 @@ theorem ureg_cd3f (y : Fin (2 * 4) → K) :
 
 theorem ureg_cd0t (y : Fin (2 * 4) → K) :
     cd (act (ureg (K := K)) y) 0 true = cd y 0 true + cd y 3 true := by
-  simp only [cd, ureg, act_mul, polar_act_X8 idx23 toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
+  simp only [cd, ureg, act_mul, polar_act_X8 fin4_two_ne_three toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
     polar_act_X8 idx03 toStdD_rootC, polar_act_X8 idx03 toStdD_rootD]
   simp
 
 theorem ureg_cd1t (y : Fin (2 * 4) → K) :
     cd (act (ureg (K := K)) y) 1 true = cd y 1 true := by
-  simp only [cd, ureg, act_mul, polar_act_X8 idx23 toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
+  simp only [cd, ureg, act_mul, polar_act_X8 fin4_two_ne_three toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
     polar_act_X8 idx03 toStdD_rootC, polar_act_X8 idx03 toStdD_rootD]
   simp
 
 theorem ureg_cd2t (y : Fin (2 * 4) → K) :
     cd (act (ureg (K := K)) y) 2 true = cd y 2 true + cd y 1 true := by
-  simp only [cd, ureg, act_mul, polar_act_X8 idx23 toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
+  simp only [cd, ureg, act_mul, polar_act_X8 fin4_two_ne_three toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
     polar_act_X8 idx03 toStdD_rootC, polar_act_X8 idx03 toStdD_rootD]
   simp
   simp only [CharTwo.sub_eq_add]
 
 theorem ureg_cd3t (y : Fin (2 * 4) → K) :
     cd (act (ureg (K := K)) y) 3 true = cd y 3 true + cd y 2 true + cd y 1 true := by
-  simp only [cd, ureg, act_mul, polar_act_X8 idx23 toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
+  simp only [cd, ureg, act_mul, polar_act_X8 fin4_two_ne_three toStdD_rootB, polar_act_X8 idx12 toStdD_rootA,
     polar_act_X8 idx03 toStdD_rootC, polar_act_X8 idx03 toStdD_rootD]
   simp
   simp only [CharTwo.sub_eq_add]

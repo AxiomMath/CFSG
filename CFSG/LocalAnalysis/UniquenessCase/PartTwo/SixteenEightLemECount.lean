@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Leaves.L14742Aut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase11
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,13 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 section Generic
 
 variable {T : Type*} [CommGroup T]
-
-private theorem s16f_not_sq_dvd_168 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
-    ¬ q ^ 2 ∣ 168 := by
-  intro h
-  have hle : q ^ 2 ≤ 168 := Nat.le_of_dvd (by norm_num) h
-  have hq13 : q ≤ 13 := by nlinarith
-  interval_cases q <;> first | exact hq2 rfl | (norm_num at h; done) | (norm_num at hq)
 
 private theorem s16f_map_eq_of_mem_stabSub {U : Subgroup T} {g : MulAut T}
     (hg : g ∈ stabSub U) : U.map (g : T →* T) = U := by
@@ -142,9 +136,9 @@ theorem s16f_card_le_sq_of_faithful [Finite T] (hT : ∀ v : T, v ^ 2 = 1)
   have hdvd₂ : Nat.card (MulAut ↥W₂') ∣ 168 :=
     CFSG.GH74.QTGen4.Leaves.L14742.card_mulAut_dvd_168 (fun a b => mul_comm a b) hpow₂ hle₂
   have hq₁' : ¬ q ^ 2 ∣ Nat.card (MulAut ↥W₁') :=
-    fun h => s16f_not_sq_dvd_168 hq hq2 (h.trans hdvd₁)
+    fun h => not_sq_dvd_168 hq hq2 (h.trans hdvd₁)
   have hq₂' : ¬ q ^ 2 ∣ Nat.card (MulAut ↥W₂') :=
-    fun h => s16f_not_sq_dvd_168 hq hq2 (h.trans hdvd₂)
+    fun h => not_sq_dvd_168 hq hq2 (h.trans hdvd₂)
   have hmap₁ : ∀ g : ↥E, W₁'.map (ψ g).toMonoidHom = W₁' := by
     intro g
     show (W₁.map (QuotientGroup.mk' U)).map (ψ g).toMonoidHom =

@@ -12,9 +12,6 @@ open CFSG.KC.BM CFSG.KC.BM.B64 CFSG.KC.BM.Lat CFSG.KC.YModel
 theorem pkt_andB_assoc (x y z : Bool) : andB (andB x y) z = andB x (andB y z) := by
   cases x <;> cases y <;> rfl
 
-theorem pkt_andB_eq_true {x y : Bool} : andB x y = true ↔ x = true ∧ y = true := by
-  cases x <;> cases y <;> simp [andB]
-
 @[expose] noncomputable def pktAllFrom (f : Nat → Bool) (a n : Nat) : Bool :=
   Nat.rec (motive := fun _ => Bool) true (fun i ih => andB ih (f (Nat.add a i))) n
 

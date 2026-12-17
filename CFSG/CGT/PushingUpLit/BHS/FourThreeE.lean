@@ -93,7 +93,7 @@ theorem four_eleven {P : Subgroup (MulAut V)}
       intro X hX hXM g hg hXg
       have hT₁M : IsSylowOf 2 T₁ M₁ := isSylowOf_of_le_of_le hH₁.syl hH₁.le_M hH₁.M_le
       obtain ⟨k, hkM, hk⟩ := Glauberman.exists_conj_le_of_isSylowOf hT₁M
-        (isPGroup_of_isElemAbelian2 (hH₁.elemAb X hX)) hXM
+        (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 (hH₁.elemAb X hX)) hXM
       have hkP₁ : k ∈ P₁ := hH₁.M_le hkM
       have hX'D₁ : conjSub k X ∈ D₁ := hnorm X hX k (hP₁N hkP₁)
       have hX'T₁ : conjSub k X ≤ T₁ := hk
@@ -118,9 +118,9 @@ theorem four_eleven {P : Subgroup (MulAut V)}
               rw [Set.mem_singleton_iff] at hB'X ⊢
               have h1 : conjSub n⁻¹ (conjSub k X) = conjSub k X := by
                 have := congrArg (conjSub n⁻¹) hfix
-                rw [FourTwoTools.conjSub_inv_conjSub] at this
+                rw [E1.conjSub_inv_left_cancel] at this
                 exact this.symm
-              calc B' = conjSub n⁻¹ (conjSub n B') := (FourTwoTools.conjSub_inv_conjSub n B').symm
+              calc B' = conjSub n⁻¹ (conjSub n B') := (E1.conjSub_inv_left_cancel n B').symm
                 _ = conjSub n⁻¹ (conjSub k X) := by rw [hB'X]
                 _ = conjSub k X := h1
         have hSM : setNormalizer P (U ∪ {conjSub k X}) ≤ M := by
@@ -141,7 +141,7 @@ theorem four_eleven {P : Subgroup (MulAut V)}
         (U := {conjSub k X}) (Set.singleton_subset_iff.2 ⟨hX'D₁, hX'T₁⟩) hlm hg' hX'g
       rw [conjSub_mul] at hres
       have h2 := congrArg (conjSub k⁻¹) hres
-      rw [FourTwoTools.conjSub_inv_conjSub, conjSub_self_of_mem (M₁.inv_mem hkM)] at h2
+      rw [E1.conjSub_inv_left_cancel, conjSub_self_of_mem (M₁.inv_mem hkM)] at h2
       exact h2
     have hLM : LocMax P₁ D₁ M₁ :=
       { hyp := hH₁.toHyp41
@@ -186,7 +186,7 @@ theorem four_eleven {P : Subgroup (MulAut V)}
       have hmem : conjSub g M ∈ mSet P M X := ⟨⟨g, hgP, rfl⟩, hXZ.trans hZg⟩
       rw [heq] at hmem
       have hYZ : Y ≤ Z := by
-        rw [hZ, hM₁, conjSub_inf, conjSub_self_of_mem hg]
+        rw [hZ, hM₁, E2.E22N.plumb_conj_inf, conjSub_self_of_mem hg]
         exact le_inf hmem.2 hY
       exact ⟨⟨g, hg, hZ⟩, hYZ⟩
     refine ⟨hLP, ⟨n, hn1, hSL⟩, hΛ2', fun X hX Y hY hXY heq => hΛ3 X (hD₁L X hX) Y (hD₁L Y hY)

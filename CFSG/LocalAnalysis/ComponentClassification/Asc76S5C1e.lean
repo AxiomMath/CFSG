@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1a
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -25,15 +27,15 @@ theorem conj (h : Overlap A R g T) {k : G} (hk : k ∈ normalizer (A : Set G)) :
   · have : g = g * k * k⁻¹ := by group
     rw [this]
     exact mul_mem hgk (inv_mem hk)
-  · have h1 := isSylowOf_rightConjugate h.sylow k
+  · have h1 := RankTwoSporadic.J2End.isSylowOf_conj h.sylow k
     rwa [AschbacherTheorem3.rightConjugate_inf, rightConjugate_mul, hNk] at h1
   · exact fun hb => h.ne_bot ((rightConjugate_eq_bot_iff).mp hb)
-  · have h1 := isSylowOf_rightConjugate h.sylowR k
+  · have h1 := RankTwoSporadic.J2End.isSylowOf_conj h.sylowR k
     have hK : AschbacherTightEmbedding.rightConjugate (centralizer (A : Set G)) k =
         centralizer (A : Set G) := (rightConjugate_eq_self_iff _ k).mpr
           (by rw [normalizer_centralizer_eq h.standard]; exact hk)
     rwa [hK] at h1
-  · rw [← AschbacherTheorem3.rightConjugate_normalizer]
+  · rw [← AS81.rightConjugate_normalizer]
     exact rightConjugate_le_rightConjugate h.normalizesR k
 
 theorem le_normalizer_inf_centralizer (h : Overlap A R g T)
@@ -55,7 +57,7 @@ theorem le_normalizer_inf_centralizer (h : Overlap A R g T)
   rcases H _ _ h' with hs | heq
   · exfalso
     apply hnot
-    have := isSylowOf_rightConjugate hs n⁻¹
+    have := RankTwoSporadic.J2End.isSylowOf_conj hs n⁻¹
     simpa only [rightConjugate_mul, mul_inv_cancel, rightConjugate_one, mul_inv_cancel_right]
       using this
   · have hc : AschbacherTightEmbedding.rightConjugate (R ⊓ centralizer (T : Set G)) n =
@@ -66,16 +68,6 @@ theorem le_normalizer_inf_centralizer (h : Overlap A R g T)
     exact (rightConjugate_eq_self_iff _ n).mp heq
 
 end Overlap
-
-theorem mem_normalizer_sup {X Y : Subgroup G} {a : G} (hX : a ∈ normalizer (X : Set G))
-    (hY : a ∈ normalizer (Y : Set G)) : a ∈ normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_conj_le ?_
-  rw [Subgroup.map_sup]
-  refine sup_le_sup ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.mp hX x).mp hx
-  · rintro _ ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hY y).mp hy
 
 omit [Finite G] in
 theorem sq_eq_one_of_pow_two_pow_eq_one {H : Type*} [Group H]
@@ -109,14 +101,14 @@ theorem sq_eq_one_of_caseL2 {K R T : Subgroup G} (hR : IsSylowOf 2 R K) {n : ℕ
   intro r hr
   obtain ⟨m, hm⟩ := hR.isPGroup ⟨r, hr⟩
   have hm' : r ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-  have hrY : r ∈ oUpperTwoPrime (K ⊔ T) := mem_oUpperTwoPrime (mem_sup_left (hR.le hr)) hm'
+  have hrY : r ∈ oUpperTwoPrime (K ⊔ T) := mem_oUpperTwoPrime (Subgroup.mem_sup_left (hR.le hr)) hm'
   have hy : φ ⟨r, hrY⟩ ^ 2 ^ m = 1 := by
     rw [← map_pow]
     have : (⟨r, hrY⟩ : oUpperTwoPrime (K ⊔ T)) ^ 2 ^ m = 1 := Subtype.ext (by simpa using hm')
     rw [this, map_one]
   have hy2 : φ ⟨r, hrY⟩ ^ 2 = 1 := by
     ext1
-    · exact sq_eq_one_multiplicative _
+    · exact sq_eq_one_pi _
     · show (φ ⟨r, hrY⟩).2 ^ 2 = 1
       exact sq_eq_one_sl2 (congrArg Prod.snd hy)
   have hr2 : (⟨r, hrY⟩ : oUpperTwoPrime (K ⊔ T)) ^ 2 ∈ φ.ker := by

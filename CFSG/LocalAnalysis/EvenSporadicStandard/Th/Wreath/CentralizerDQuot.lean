@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SecondLayerVMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,40 +15,6 @@ theorem centralizer_le_inf_normalizer_centralizer_omega1 {G : Type} [Group G] {D
   le_inf (Subgroup.centralizer_le_normalizer (D : Set G))
     (Subgroup.centralizer_le (s := (omega1 D hDc : Set G)) (t := (D : Set G))
       fun _ hx => (mem_omega1_iff.1 hx).1)
-
-theorem normalizer_conj_mem_centralizer {G : Type} [Group G] {D : Subgroup G} {m c : G}
-    (hm : m ∈ normalizer (D : Set G)) (hc : c ∈ centralizer (D : Set G)) :
-    m * c * m⁻¹ ∈ centralizer (D : Set G) := by
-  refine mem_centralizer_iff.2 fun d hd => ?_
-  have h1 : m⁻¹ * d * m ∈ D := (mem_normalizer_iff''.1 hm d).1 hd
-  have h2 : (m⁻¹ * d * m) * c = c * (m⁻¹ * d * m) :=
-    mem_centralizer_iff.1 hc _ h1
-  calc d * (m * c * m⁻¹) = m * ((m⁻¹ * d * m) * c) * m⁻¹ := by group
-    _ = m * (c * (m⁻¹ * d * m)) * m⁻¹ := by rw [h2]
-    _ = m * c * m⁻¹ * d := by group
-
-private theorem normalizer_conj_mem_normalizer {G : Type} [Group G] {D : Subgroup G} {m n : G}
-    (hm : m ∈ normalizer (D : Set G)) (hn : n ∈ normalizer (D : Set G)) :
-    m * n * m⁻¹ ∈ normalizer (D : Set G) := by
-  rw [mem_normalizer_iff] at hn ⊢
-  intro x
-  constructor
-  · intro hx
-    have h1 : m⁻¹ * x * m ∈ D := (mem_normalizer_iff''.1 hm x).1 hx
-    have h2 : n * (m⁻¹ * x * m) * n⁻¹ ∈ D := (hn (m⁻¹ * x * m)).1 h1
-    have h3 : m * (n * (m⁻¹ * x * m) * n⁻¹) * m⁻¹ ∈ D :=
-      (mem_normalizer_iff.1 hm _).1 h2
-    rw [show (m * n * m⁻¹) * x * (m * n * m⁻¹)⁻¹ =
-        m * (n * (m⁻¹ * x * m) * n⁻¹) * m⁻¹ by group]
-    exact h3
-  · intro hx
-    have h0 : m * (n * (m⁻¹ * x * m) * n⁻¹) * m⁻¹ ∈ D := by
-      rw [← show (m * n * m⁻¹) * x * (m * n * m⁻¹)⁻¹ =
-        m * (n * (m⁻¹ * x * m) * n⁻¹) * m⁻¹ by group]
-      exact hx
-    have h1 : n * (m⁻¹ * x * m) * n⁻¹ ∈ D := (mem_normalizer_iff.1 hm _).2 h0
-    have h2 : m⁻¹ * x * m ∈ D := (hn _).2 h1
-    exact (mem_normalizer_iff''.1 hm x).2 h2
 
 theorem normalizer_le_normalizer_omega1_of_comm {G : Type} [Group G] {D : Subgroup G}
     (hDc : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x) :
@@ -76,7 +43,7 @@ theorem normalizer_conj_mem_normalizer_inf_centralizer_omega1 {G : Type} [Group 
     (hκ : κ ∈ normalizer (D : Set G) ⊓ centralizer (omega1 D hDc : Set G)) : m * κ * m⁻¹ ∈
       normalizer (D : Set G) ⊓ centralizer (omega1 D hDc : Set G) := by
   obtain ⟨hκN, hκV⟩ := hκ
-  refine ⟨normalizer_conj_mem_normalizer hm hκN, ?_⟩
+  refine ⟨normalizer_normalizer_fwd hm hκN, ?_⟩
   refine mem_centralizer_iff.2 fun v hv => ?_
   have hmV : m ∈ normalizer (omega1 D hDc : Set G) :=
     normalizer_le_normalizer_omega1_of_comm hDc hm

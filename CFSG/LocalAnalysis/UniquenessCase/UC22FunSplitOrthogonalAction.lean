@@ -318,7 +318,7 @@ theorem model_frame_pair_conjugation_of_geometric
           Set (Subgroup (modelUniv t n p e hp.out).K)) =
       Subgroup.map π '' ({R (σ i, false), R (σ i, true)} :
         Set (Subgroup (modelUniv t n p e hp.out).K)) := by
-    simp only [Set.image_pair, CFSG.ClassicalInvolution.ModelFacts.map_conj_map,
+    simp only [Set.image_pair, k330c_map_conj_map,
       hmapF, hmapT, hσF, hσT]
     exact hperm i
   have hmem : ∀ {S}, S ∈
@@ -393,7 +393,7 @@ theorem exists_paired_conjPermHom_of_model_frame_permutations
         {(R (σ i, false)).map ψ, (R (σ i, true)).map ψ} := by
     intro i
     have hh := congrArg (Set.image (Subgroup.map ψ)) (hmodel i)
-    simpa only [Set.image_pair, CFSG.ClassicalInvolution.ModelFacts.map_conj_map] using hh
+    simpa only [Set.image_pair, k330c_map_conj_map] using hh
   exact ⟨⟨ψ u, mem_conjSetStab_of_paired_conjugation (fun k => (R k).map ψ) σ (ψ u) hψmodel⟩,
     paired_conjPermHom_fst (fun k => (R k).map ψ) ePair hePair σ (ψ u) hψmodel⟩
 

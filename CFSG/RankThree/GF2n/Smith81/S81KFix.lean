@@ -42,7 +42,7 @@ theorem moved6_witness {K : Type} [Field K] [CharP K 2] {b : Idx0}
     shiftW γ b, fun v => ?_⟩
   have key := xuWUnit_apply_coord hγ 1 v (shiftW γ b)
   rw [ite_eq_left hb', hbb, one_mul] at key
-  rw [Finsupp.sub_apply, vAut0_apply, key]
+  rw [sub_apply, vAut0_apply, key]
   ring
 
 theorem fix_rootRad0 {K : Type} [Field K] [CharP K 2] (v : W K)

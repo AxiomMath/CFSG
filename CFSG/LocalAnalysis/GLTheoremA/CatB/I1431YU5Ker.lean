@@ -99,7 +99,7 @@ theorem exists_frame (h : UnitaryFieldData 2 1 K) (W : Submodule K (HypIndex 2 1
     have h3 := finrank_perpW h W hk
     rw [← heq, hk] at h3
     omega
-  obtain ⟨m, hm, hmW⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hle hne)
+  obtain ⟨m, hm, hmW⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hle hne)
   have hm0 : m ≠ 0 := fun h0 => hmW (h0 ▸ W.zero_mem)
   have hinf : W ⊓ (K ∙ m) = ⊥ := by
     rw [eq_bot_iff]

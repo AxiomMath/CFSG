@@ -57,15 +57,6 @@ private theorem taprod_mem_iff {S S' : Subgroup X} {σ : MulAut X}
     (h : S.map σ.toMonoidHom = S') (x : X) : x ∈ S ↔ σ x ∈ S' := by
   rw [← h, mem_map_equiv, MulEquiv.symm_apply_apply]
 
-private theorem taprod_pow_mem {U : Subgroup X} {σ : MulAut X} (h : ∀ x ∈ U, σ x ∈ U)
-    (r : ℕ) : ∀ x ∈ U, (σ ^ r) x ∈ U := by
-  induction r with
-  | zero => exact fun x hx => by simpa using hx
-  | succ r ih =>
-    intro x hx
-    rw [pow_succ, MulAut.mul_apply]
-    exact ih _ (h x hx)
-
 private theorem taprod_inner {n : ℕ} (hodd : Odd n)
     {S : Subgroup X} (hS : IsL2 S n ∨ IsSz S n) {σ : MulAut X} {k : ℕ} (hσ : σ ^ 2 ^ k = 1)
     (hσS : ∀ x, x ∈ S ↔ σ x ∈ S) :
@@ -114,7 +105,7 @@ theorem eq_or_eq_inv_of_mulAut_of_torus_factor {n : ℕ}
     (hσU : U.map σ.toMonoidHom = U) :
     (∀ x ∈ U, σ x = x) ∨ ∀ x ∈ U, σ x = x⁻¹ := by
   obtain ⟨k, hk⟩ := hσ
-  have hpow := taprod_pow_mem fun x hx => (taprod_mem_iff hσU x).1 hx
+  have hpow := mulAut_pow_apply_mem_of_stable fun x hx => (taprod_mem_iff hσU x).1 hx
   have hF : ∀ {r : ℕ} {a : X}, a ∈ U → a ≠ 1 → (σ ^ r) a = a → ∀ x ∈ U, (σ ^ r) x = x :=
     fun ha ha1 hfix => taprod_fix hodd hS hUS hUc hcent hk (taprod_mem_iff hσS) ha ha1 hfix
   have hsq : ∀ i : ℕ, ∀ x, (σ ^ 2 ^ (i + 1)) x = (σ ^ 2 ^ i) ((σ ^ 2 ^ i) x) := fun i x => by

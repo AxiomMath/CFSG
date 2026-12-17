@@ -177,7 +177,7 @@ theorem ker_pOnto : pOnto.ker = pPlus.ker := by
     MonoidHom.ker_rangeRestrict]
 
 theorem lieModel_omega1T : CFSG.Blueprint.LieModel omega1T .POmegaPlus 4 2 1 :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv omegaRestrictEquiv lieModel_omegaT
+  Blueprint.LieModel.of_mulEquiv omegaRestrictEquiv lieModel_omegaT
 
 theorem zPlus_mem_center : zPlus ∈ center wPlus := by
   rw [mem_center_iff]
@@ -216,7 +216,7 @@ theorem card_center_wPlus : Nat.card (center wPlus) = 2 := by
 
 theorem lieModel_wPlus_quotient :
     CFSG.Blueprint.LieModel (wPlus ⧸ center wPlus) .POmegaPlus 4 2 1 :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv quotientCenterEquiv.symm lieModel_omega1T
+  Blueprint.LieModel.of_mulEquiv quotientCenterEquiv.symm lieModel_omega1T
 
 @[expose] def uArr : Array ℕ := compA 240 (wordArr (omWords.getD 4 [])) (wordArr (omWords.getD 6 []))
 
@@ -434,3 +434,16 @@ theorem exists_mulEquiv_wPlus (L : Type) [Group L] (hL : commutator L = ⊤)
   obtain ⟨θ, hθ⟩ := Cover.omega8plus_double_cover_mulEquiv L hL hZ hX lieModel_omega1T pOnto
     pOnto_surjective ker_pOnto_le_center (by rw [ker_pOnto, card_ker_pPlus])
   exact ⟨θ, hθ.trans (by rw [ker_pOnto, center_wPlus_eq])⟩
+
+end CFSG.EvenSmallLie.OmegaEight.Weyl
+end
+
+namespace CFSG.Sporadic.Co1Patterson.TwistNative
+open Subgroup
+open CFSG.EvenSmallLie.OmegaEight
+open CFSG.EvenSmallLie.OmegaEight.Weyl
+
+public theorem zPlus_mul_self :
+    zPlus * zPlus = 1 := Subtype.ext zPerm_mul_self
+
+end CFSG.Sporadic.Co1Patterson.TwistNative

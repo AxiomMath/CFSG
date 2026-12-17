@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.Co1Three.Nodes
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestSeeds
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Certificates.Kernel.Co1ThreeK.GlueQ
 
 public section
 
@@ -80,19 +83,9 @@ theorem mem_closure_of_chunk {j n : Nat} (hj : j < CH.length) (hn : InChunk CH W
 theorem inChunk {j m : Nat} (h1 : (CH.getD j (0, 0, [])).1 ≤ m)
     (h2 : m < (CH.getD j (0, 0, [])).1 + (WL j).length) : InChunk CH WL j m := ⟨h1, h2⟩
 
-theorem closure_pair_eq_top {G : Type*} [Group G] (H : Subgroup G) {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) (hH : H = Subgroup.closure {a, b}) :
-    Subgroup.closure ({(⟨a, ha⟩ : ↥H), ⟨b, hb⟩} : Set ↥H) = ⊤ := by
-  have h1 : Subgroup.map H.subtype (Subgroup.closure ({(⟨a, ha⟩ : ↥H), ⟨b, hb⟩} : Set ↥H)) = H := by
-    rw [MonoidHom.map_closure, Set.image_pair]
-    exact hH.symm
-  have h2 : Subgroup.map H.subtype ⊤ = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  exact Subgroup.map_injective H.subtype_injective (h1.trans h2.symm)
-
 theorem closure_A : Subgroup.closure ({nodeG 0, nodeG 1} : Set ↥GA) = ⊤ := by
   rw [nodeG_A₁, nodeG_A₂]
-  exact closure_pair_eq_top GA A₁_mem A₂_mem GA_eq
+  exact CFSG.closure_pair_eq_top GA A₁_mem A₂_mem GA_eq
 
 theorem class_gen (S₀ : Subgroup ↥GA) (hS₀ : IsPGroup 3 S₀) (x₀ : ↥GA) (S : List Nat)
     {j₁ j₂ n₁ n₂ : Nat} (hj₁ : j₁ < CH.length) (hj₂ : j₂ < CH.length)
@@ -240,7 +233,7 @@ theorem complete (s : ↥GA) (hs : orderOf s = 3) :
   have : Finite ↥GA := Co1T.finite_GA
   have hQcard : Nat.card Co1T.Qg = 3 ^ (Nat.card ↥(⊤ : Subgroup ↥GA)).factorization 3 := by
     rw [KernelCo1ThreeK.card_QgK, Co1T.factorization_card_GA]
-  obtain ⟨g, -, hgq⟩ := @Co3T.exists_conj_mem_of_full ↥GA (Subgroup.toGroup GA) 3
+  obtain ⟨g, -, hgq⟩ := @CFSG.RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card ↥GA (Subgroup.toGroup GA) 3
     ⟨Nat.prime_three⟩ ⊤ Co1T.Qg inferInstance le_top hQcard s (Subgroup.mem_top s) hs
   have hto : orderOf (g⁻¹ * s * g) = 3 := by
     have h := Co1T.orderOf_conj_GA g⁻¹ s

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.OddKernel.TwoRankTwo
 public import CFSG.LocalAnalysis.RankTwoShapes.SingleInvolutionClass
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +58,7 @@ theorem four_group_weights [Finite W] (hp2 : p ≠ 2) (hWcomm : ∀ x y : W, x *
   have hWp : IsPGroup p W := fun x => ⟨1, by rw [pow_one, hWpow]⟩
   obtain ⟨n, hn⟩ := hWp.exists_card_eq
   obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWcomm hWpow hn
-  have h2K : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2K : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hinv := coordLin_involution e hσ
   have hinvτ := coordLin_involution e hτ
   have hcomm := coordLin_comm e hστ
@@ -297,7 +298,7 @@ theorem exists_common_fixed_dim {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {W
         rw [← sq, ← hr₀, pow_orderOf_eq_one]
         rfl
       exact (coordLin_eq_neg_iff cw _).1
-        (eq_neg_of_fixSpace_eq_bot (two_ne_zero_zmod hp2) _ (coordLin_involution cw hsq) h0)
+        (eq_neg_of_fixSpace_eq_bot (two_ne_zero_of_ne_two hp2) _ (coordLin_involution cw hsq) h0)
     omega
   · have hgc := isConj_iff.1 (hRconj r₀ r hr₀ hr)
     obtain ⟨g, rfl⟩ := hgc

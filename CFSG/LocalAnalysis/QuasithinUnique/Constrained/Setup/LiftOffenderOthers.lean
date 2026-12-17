@@ -149,7 +149,7 @@ theorem component_fixes_I [Finite V] {G L A C : Subgroup (V ≃ₗ[ZMod 2] V)}
   have hi' : i ∈ commGL L I := by rw [hsec.comm]; exact hi
   have := hkerD hi'
   rw [LinearMap.mem_ker] at this
-  simp only [D, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_coe, id_eq] at this
+  simp only [D, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_coe, id_eq] at this
   exact sub_eq_zero.1 this
 
 theorem component_commutes_A [Finite V] (hQ : QuadBestOffendersNormalize (ZMod 2) V)

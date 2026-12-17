@@ -32,14 +32,14 @@ theorem fixedVector3_of_modulePairFV
   have hT2 : IsPGroup 2 ↥T := hT.2.1
   have hqd : QuasiData V L := hq
   have PH := pairHyp_autI hVred hT hL hqd P
-  have hO2 := L246C127.pCoreOf_autI_eq_bot hVe hVred
+  have hO2 := C1Pack.pCoreOf_autI_eq_bot hVe hVred
   have hJV : ¬ thompsonJ T ≤ Subgroup.centralizer (V : Set G) :=
     not_thompsonJ_le_centralizer' hHN hLH hnJ
   have hFF : IsFFModule (autI hVe H) := isFFModule_autI hVe hVH hHN hT hJV
   have hB53 := b53Hyp_autI hSQ hVred
   have hL₁J := le_ffJ_autI hVred hT hL hqd hnJ
   have hJn := ffJ_le_normalizer_autI hVred hL hqd
-  have hno := noBigSL3_autI h38 hH hVred hT hSQ hL hqd P
+  have hno := nb3_autI_of_certs h38 hH hVred hT hSQ hL hqd P
   have hA : ∀ A ∈ offenderImages hVe T, IsFFStarOffender (autI hVe H) A := by
     intro A hA
     have h1 := offenderImages_isFFStarOffender hVe hVT hTNV hA
@@ -52,10 +52,10 @@ theorem fixedVector3_of_modulePairFV
     exact h2.to_le (autI_mono hVe (GammaExtra.thompsonJ_le_self T))
   have hAQ : ∀ A ∈ offenderImages hVe T, A ≤ autI hVe (thompsonJ T) := by
     rintro A ⟨A₀, hA₀, rfl⟩
-    exact autI_mono hVe (GammaExtra.le_thompsonJ hA₀.1)
+    exact autI_mono hVe (B6.le_thompsonJ hA₀.1)
   have hQG : autI hVe (thompsonJ T) ≤ ffJ (autI hVe H) := by
     rw [autI_thompsonJ hVe hTNV]
-    exact iSup_le fun A => iSup_le fun hAP => iSup_le fun _ => B6.le_ffJ (hA A hAP)
+    exact iSup_le fun A => iSup_le fun hAP => iSup_le fun _ => B19.le_ffJ (hA A hAP)
   obtain ⟨w, hwL₁, hwL₂, hwA⟩ := hM (IntMod V hVe) IntMod.sq_eq_one _ _ _ _ PH hO2 hFF hB53 hL₁J
     hJn hno (offenderImages hVe T) (autI hVe (thompsonJ T)) hQ2 hQG hA hAQ
   have hQfix : ∀ q ∈ autI hVe (thompsonJ T), q w = w := by
@@ -89,7 +89,7 @@ theorem fixedVector3_of_modulePairFV
     have hxH : x ∈ H := hTH hxT
     have hLx : x * l * x⁻¹ ∈ L.map (MulAut.conj t).toMonoidHom := by
       rcases P.dich x hxH with h | h
-      · exact absurd (A38.map_conj_eq_iff.mp h) hxN
+      · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h) hxN
       · rw [← h]
         exact ⟨l, hl, by simp [MulAut.conj_apply]⟩
     have hgH : x * l * x⁻¹ ∈ H := le_of_mem_cComp P.hLt hLx

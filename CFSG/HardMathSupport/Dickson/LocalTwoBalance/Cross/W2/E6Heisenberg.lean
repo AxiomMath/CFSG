@@ -75,7 +75,7 @@ theorem e6HeisenbergDiagThreeBalance_holds : E6HeisenbergDiagThreeBalance := by
     rw [hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
   have hFix : Units.map (entrywiseHom Fr) (baseChangeGL ι₀ (g₁ : ModGL Tag.E6 K)) =
       baseChangeGL ι₀ (g₁ : ModGL Tag.E6 K) := by
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hpq : Nat.Coprime 3 (ℓ ^ (f : ℕ)) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2
@@ -86,7 +86,7 @@ theorem e6HeisenbergDiagThreeBalance_holds : E6HeisenbergDiagThreeBalance := by
   obtain ⟨w', z, hz, hu, hga', hT⟩ := E6Heis.lang_step_single (L := L) (ℓ := ℓ) (f : ℕ) f.pos hpq
     (inv_mem hc₂) a ha3 hga hFix
   have hzC : z ∈ adjointGroup Tag.E6 L :=
-    sup_le torusGroup_le_adjointGroup' (rootSpan_le_adjointGroup L _) hz
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _) hz
   have hg0C : c₂⁻¹ * z ∈ adjointGroup Tag.E6 L := mul_mem (inv_mem hc₂) hzC
   obtain ⟨u, b', hu', hconj⟩ := E6Heis.exists_rootSpan_conj_form a b w (m := z) hz
   have hg₂' : (c₂⁻¹ * z)⁻¹ * baseChangeGL ι₀ (g₂ : ModGL Tag.E6 K) * (c₂⁻¹ * z) =
@@ -161,7 +161,7 @@ theorem twistedE6HeisenbergDiagThreeBalance_holds : TwistedE6HeisenbergDiagThree
   obtain ⟨w', z, hz, hu, hga', hT⟩ :=
     E6Heis.lang_step_single_tw (L := L) (ℓ := ℓ) f hf (inv_mem hc₂) a ha3 hga hFix
   have hzC : z ∈ adjointGroup TwistTag.E6.tag L :=
-    sup_le torusGroup_le_adjointGroup' (rootSpan_le_adjointGroup L _) hz
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _) hz
   have hg0C : c₂⁻¹ * z ∈ adjointGroup TwistTag.E6.tag L := mul_mem (inv_mem hc₂) hzC
   obtain ⟨u, b', hu', hconj⟩ := E6Heis.exists_rootSpan_conj_form a b w (m := z) hz
   have hg₂' : (c₂⁻¹ * z)⁻¹ * baseChangeGL ι₀ (g₂ : ModGL TwistTag.E6.tag K) * (c₂⁻¹ * z) =

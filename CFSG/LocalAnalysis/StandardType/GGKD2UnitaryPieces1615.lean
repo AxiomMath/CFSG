@@ -24,11 +24,8 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsReduction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SubnormalPSubgroupLeQCore
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -42,7 +39,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -56,6 +52,15 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -139,12 +144,6 @@ private lemma ltrcu3_frame {d n : ℕ} [NeZero d] {K : Type} [Field K] [Finite K
   have hτ3 : τ ^ 3 = 1 := CFSG.SectionRank.OddCover.diagHom_injective d hdτ
   intro i
   simpa using congrFun hτ3 i
-
-private lemma ltrcu3b_conj_apply {X : Type*} [Group X] (f g : MulAut X) (x : X) :
-    (f * g * f⁻¹) (f x) = f (g x) := by
-  calc (f * g * f⁻¹) (f x) = (f * g) (f⁻¹ (f x)) := by rw [MulAut.mul_apply]
-    _ = (f * g) x := by rw [MulAut.inv_apply_self]
-    _ = f (g x) := by rw [MulAut.mul_apply]
 
 private lemma ltrcu3_transport {d n : ℕ} [NeZero d] {K : Type} [Field K] [Finite K]
     (h : UnitaryFieldData 2 n K) (hd1 : 1 ≤ d)
@@ -240,7 +239,7 @@ private lemma ltrcu3_transport {d n : ℕ} [NeZero d] {K : Type} [Field K] [Fini
   · intro l
     calc (γ * β * γ⁻¹) ((γ.toMonoidHom.comp ψ₀) l)
         = (γ * β * γ⁻¹) (γ (ψ₀ l)) := by simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-      _ = γ (β (ψ₀ l)) := ltrcu3b_conj_apply γ β (ψ₀ l)
+      _ = γ (β (ψ₀ l)) := conj_apply_conj γ β (ψ₀ l)
       _ = γ (ψ₀ (a l)) := by rw [hβa l]
       _ = (γ.toMonoidHom.comp ψ₀) (a l) := by simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
 
@@ -269,7 +268,7 @@ private lemma ltrcu3_component {d n : ℕ} {K : Type} [Field K] [Finite K]
     apply Subtype.ext
     exact Subgroup.mem_center_iff.mp hxc (y : L')
   obtain ⟨φ⟩ := CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hperf (ψ₁.subgroupMap J) hf hkerf
-  exact ggHasLabel_of_mulEquiv φ hlab
+  exact ggTP_hasLabel_of_mulEquiv φ hlab
 
 private lemma ltrcu3_actor (h0 : UnitaryInndiagIsConj) {d n : ℕ} [NeZero d] {K : Type}
     [Field K] [Finite K] (h : UnitaryFieldData 2 n K) (hd3 : 3 ≤ d)

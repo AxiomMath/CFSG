@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55D4Ord3Tor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem map_conj_U_of_torus {h : 𝒞}
     ((graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf 𝒞).map
       (MulAut.conj h).toMonoidHom =
     (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf 𝒞 := by
-  refine CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer ?_
+  refine LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 ?_
   rw [Subgroup.mem_normalizer_iff]
   intro x
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
@@ -39,7 +40,7 @@ theorem d4_normalizesPSub_toral {ℓ : ℕ} [CharP K ℓ] {h : 𝒞}
     (hh : (h : ModGL TwistTag.D4.tag K) ∈ graphFixedTorus TwistTag.D4 K σ.toRingHom)
     (δ : K ≃+* K) : NormalizesPSub ℓ (MulAut.conj h * fieldActor (t := TwistTag.D4) σ δ) := by
   refine ⟨_, d4_U_ne_bot σ, isPGroup_graphFixedPosUnipotent_subgroupOf ℓ, ?_⟩
-  rw [map_mulAut_mul, d4_fieldActor_map_U σ δ, map_conj_U_of_torus σ hh]
+  rw [map_mul_toMonoidHom, d4_fieldActor_map_U σ δ, map_conj_U_of_torus σ hh]
 
 theorem d4_movesAbelianTwo {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hK : Nat.card K = (p ^ f) ^ 3) (hσ : ∀ c, σ c = c ^ (p ^ f)) (n : monoY σ)
@@ -66,7 +67,7 @@ theorem d4_movesAbelianTwo {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
       rw [← map_inv]
       exact conj_torus σ (inv_mem hnM) x hx)
   refine ⟨d4TorTwo σ, isPGroup_d4TorTwo σ, d4TorTwo_comm σ, ?_, ?_⟩
-  · rw [map_mulAut_mul, hEδ, hEn]
+  · rw [map_mul_toMonoidHom, hEδ, hEn]
   · have hsign : ∀ c : Fin TwistTag.D4.tag.rank → ℤ, (∃ j, ∀ k,
         (TwistTag.D4.tag.cartan j k - c k) % 2 = 0) → (∀ i, c (TwistTag.D4.perm.symm i) = c i) →
         weylTuple (weylY σ n) (d4Sign K c) ≠ d4Sign K c →

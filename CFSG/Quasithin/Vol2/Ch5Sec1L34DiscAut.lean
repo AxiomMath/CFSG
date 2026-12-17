@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
 public import CFSG.RankThree.PartTwo.KFacts.AutSz
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -26,28 +28,16 @@ theorem mem_inner_of_card_outer_odd {X : Type} [Group X] {n m : ℕ} (hn : Odd n
   rw [hcop, pow_one] at h4
   exact (QuotientGroup.eq_one_iff _).mp h4
 
-theorem card_outer_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Outer X) = Nat.card (Outer Y) := by
-  have hmap : (inner X).map (MulAut.congr e).toMonoidHom = inner Y := by
-    apply le_antisymm
-    · rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
-      exact ⟨e x, (CFSG.ComponentClassification.OuterAutomorphisms.congr_conj e x).symm⟩
-    · rintro _ ⟨y, rfl⟩
-      refine ⟨MulAut.conj (e.symm y), ⟨e.symm y, rfl⟩, ?_⟩
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, e.apply_symm_apply]
-  exact Nat.card_congr (QuotientGroup.congr (inner X) (inner Y) (MulAut.congr e) hmap).toEquiv
-
 theorem l2OddInnerFact : L2OddInnerFact := by
   intro X _ _ n hX hn φ ⟨m, hm⟩
   obtain ⟨k, _, _, hk, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hX
   have hn1 : 1 ≤ n := hn.pos
-  have : CharP k 2 := CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card hk
+  have : CharP k 2 := char_two_of_card hk
   have e' : X ≃* Matrix.SpecialLinearGroup (Fin 2) k :=
     e.trans (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSLTwoEquivSL k)
   have hcard : Nat.card (Outer X) = n := by
-    rw [card_outer_congr e']
+    rw [StandardType.ggCard_outer_congr e']
     exact (even_SL2_full_automorphism_semilinear_model hn1 hk).2.2.2.1
   obtain ⟨x, hx⟩ := mem_inner_of_card_outer_odd hn hcard φ hm
   exact ⟨x, hx.symm⟩

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148TEvenSmall
 import CFSG.GH74.GLS.LU.Local.FiveSL3
 import CFSG.RankThree.PartTwo.Sec16.KL3SubProofMain
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148TEvenRoots
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -195,57 +197,13 @@ theorem mem_range_frameSL {K₀ : Subfield F} {e f : Fin 3 → Fin 3 → F} (hfr
   rw [coe_frameSL, hMc, hmap, hNdef, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hBC, Matrix.one_mul,
     Matrix.mul_assoc, hBC, Matrix.mul_one]
 
-theorem normal_le_center_or_eq_top_of_quasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    (N : Subgroup Q) [N.Normal] : N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  set π := QuotientGroup.mk' (Subgroup.center Q) with hπ
-  have hNn : (N.map π).Normal :=
-    Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  have := hsimple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π) with h | h
-  · left
-    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-    exact h
-  · right
-    have hNZ : ∀ q : Q, ∃ n ∈ N, n⁻¹ * q ∈ Subgroup.center Q := by
-      intro q
-      have : π q ∈ N.map π := h ▸ Subgroup.mem_top _
-      obtain ⟨n, hn, hnq⟩ := this
-      refine ⟨n, hn, ?_⟩
-      rw [← QuotientGroup.ker_mk' (Subgroup.center Q), MonoidHom.mem_ker, map_mul, map_inv, ← hπ,
-        hnq, inv_mul_cancel]
-    have htop : (⊤ : Subgroup Q) = ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ := by
-      rw [← _root_.commutator_def]
-      exact (@Group.IsPerfect.commutator_eq_top Q _ hperf).symm
-    rw [eq_top_iff, htop, Subgroup.commutator_le]
-    intro x _ y _
-    obtain ⟨n₁, hn₁, hz₁⟩ := hNZ x
-    obtain ⟨n₂, hn₂, hz₂⟩ := hNZ y
-    have hx : x = n₁ * (n₁⁻¹ * x) := by group
-    have hy : y = n₂ * (n₂⁻¹ * y) := by group
-    set z₁ := n₁⁻¹ * x
-    set z₂ := n₂⁻¹ * y
-    have c₁ := Subgroup.mem_center_iff.mp hz₁
-    have c₂ := Subgroup.mem_center_iff.mp hz₂
-    rw [hx, hy, commutatorElement_def]
-    have e : n₁ * z₁ * (n₂ * z₂) * (n₁ * z₁)⁻¹ * (n₂ * z₂)⁻¹ = n₁ * n₂ * n₁⁻¹ * n₂⁻¹ := by
-      calc n₁ * z₁ * (n₂ * z₂) * (n₁ * z₁)⁻¹ * (n₂ * z₂)⁻¹
-          = n₁ * (z₁ * (n₂ * z₂) * z₁⁻¹) * n₁⁻¹ * (n₂ * z₂)⁻¹ := by group
-        _ = n₁ * (n₂ * z₂) * n₁⁻¹ * (n₂ * z₂)⁻¹ := by
-            rw [← c₁ (n₂ * z₂), mul_assoc _ z₁, mul_inv_cancel, mul_one]
-        _ = n₁ * n₂ * (z₂ * n₁⁻¹) * z₂⁻¹ * n₂⁻¹ := by group
-        _ = n₁ * n₂ * (n₁⁻¹ * z₂) * z₂⁻¹ * n₂⁻¹ := by rw [← c₂ n₁⁻¹]
-        _ = n₁ * n₂ * n₁⁻¹ * n₂⁻¹ := by group
-    rw [e]
-    exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
-
 theorem normalClosure_eq_top_of_elat [CharP F 2] {D : Subgroup (GL (Fin 3) F)}
     (hDq : IsQuasisimple D) (hZ3 : ∀ z ∈ Subgroup.center D, z ^ 3 = 1) {x : GL (Fin 3) F}
     (hx : x ∈ D) {a φ : Fin 3 → F} (hxE : IsElat x a φ) :
     Subgroup.normalClosure {(⟨x, hx⟩ : D)} = ⊤ := by
   have hxN : (⟨x, hx⟩ : D) ∈ Subgroup.normalClosure {(⟨x, hx⟩ : D)} :=
     Subgroup.subset_normalClosure (Set.mem_singleton _)
-  rcases normal_le_center_or_eq_top_of_quasisimple hDq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hDq
     (Subgroup.normalClosure {(⟨x, hx⟩ : D)}) with h | h
   · exfalso
     have h3 := hZ3 _ (h hxN)
@@ -390,7 +348,7 @@ theorem evenSL3IrredLarge : EvenSL3IrredLarge := by
     QuotientGroup.congr _ _ eD (Subgroup.map_center_eq eD)
   have : Fintype K₀ := Fintype.ofFinite K₀
   have : CharP K₀ 2 := charP_of_injective_algebraMap' K₀ 2
-  obtain ⟨m, hm1, hK₀⟩ := CFSG.RankThree.PartOne.CTP.exists_card_eq_two_pow K₀
+  obtain ⟨m, hm1, hK₀⟩ := spHomTriv_card K₀
   have hme : m ∣ e := by
     have h1 := Module.card_eq_pow_finrank (K := K₀) (V := F)
     rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card, hF, hK₀, ← pow_mul] at h1

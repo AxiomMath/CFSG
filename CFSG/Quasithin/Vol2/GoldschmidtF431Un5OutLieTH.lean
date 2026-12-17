@@ -30,7 +30,7 @@ theorem un5_Sylow_Tf (hf : 2 ≤ f) {T : Subgroup (MulAut (hypPSU hK 2 1))} (hU 
   have hTf : spTf T (fieldP hK (bar5 hK)) ≤ H := fun x hx => ⟨hx.2, hTN hx.1⟩
   have hTf2 : IsPGroup 2 (spTf T (fieldP hK (bar5 hK))) := hS.2.1.to_le inf_le_left
   refine isSylowTwoOf_iff.2 ⟨hTf, hTf2, le_antisymm (card_le_twoPart hTf hTf2) ?_⟩
-  obtain ⟨R, hR, hTfR⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge hTf hTf2
+  obtain ⟨R, hR, hTfR⟩ := Loc442Q.exists_sylowTwo_ge hTf hTf2
   obtain ⟨hRH, hR2, hRcard⟩ := isSylowTwoOf_iff.1 hR
   rw [← hRcard]
   have hRK : R ≤ K₁ := hRH.trans (inf_le_right.trans hNK)

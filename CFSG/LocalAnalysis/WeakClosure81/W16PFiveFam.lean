@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16Four
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveSix
 public import CFSG.LocalAnalysis.WeakClosure81.FiveTen
 import CFSG.Quasithin.Background.F9Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -15,13 +17,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {M V₀ V U S H : Subgroup G}
-
-omit [Finite G] in
-private theorem conjSub_eq_conjSubgroup (g : G) (A : Subgroup G) :
-    A1b.conjSub g A = conjSubgroup A g⁻¹ := by
-  ext x
-  rw [A1b.mem_conjSub_iff, mem_conjSubgroup_iff]
-  simp
 
 omit [Finite G] in
 theorem IsMinFam16.fam16 (hH : IsMinFam16 M U S H) : Fam16 M U S H :=
@@ -59,7 +54,7 @@ theorem IsMinFam16.sup_conjClosure_eq (h1 : W16One G) (hS : Std15 G) (h : Cex16 
     have hgC : g ∈ centralizer (U : Set G) := hHC hg
     have hconj : conjSubgroup V g⁻¹ ≤ centralizer (U : Set G) := by
       calc conjSubgroup V g⁻¹ ≤ conjSubgroup (centralizer (U : Set G)) g⁻¹ :=
-            conjSubgroup_mono hVC g⁻¹
+            nineThree_conj_mono hVC g⁻¹
         _ = centralizer (conjSubgroup U g⁻¹ : Set G) := E3.conjSubgroup_centralizer U g⁻¹
         _ = centralizer (U : Set G) := by
             rw [conjSubgroup_eq_iff_mem_normalizer.mpr]
@@ -80,7 +75,7 @@ theorem IsMinFam16.sup_conjClosure_eq (h1 : W16One G) (hS : Std15 G) (h : Cex16 
       have hconj : conjSubgroup V g⁻¹ ≤ centralizer (U : Set G) := by
         have hgC : g ∈ centralizer (U : Set G) := hHC hg
         calc conjSubgroup V g⁻¹ ≤ conjSubgroup (centralizer (U : Set G)) g⁻¹ :=
-              conjSubgroup_mono hVC g⁻¹
+              nineThree_conj_mono hVC g⁻¹
           _ = centralizer (conjSubgroup U g⁻¹ : Set G) := E3.conjSubgroup_centralizer U g⁻¹
           _ = centralizer (U : Set G) := by
               rw [conjSubgroup_eq_iff_mem_normalizer.mpr]
@@ -111,7 +106,7 @@ theorem IsMinFam16.sup_conjClosure_eq (h1 : W16One G) (hS : Std15 G) (h : Cex16 
             CFSG.Quasithin.HypF91.conjSub_le_conjClosure hk hx
           exact (Subgroup.mem_centralizer_iff.mp (hKleC hxK) v hv).symm)
     have hKp : IsPGroup 2 (conjClosure V H) :=
-      CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hKab
+      G92.isPGroup_two_of_elem hKab
     have hKNorm : ((conjClosure V H).subgroupOf H).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKH]
       exact le_normalizer_conjClosure V H
@@ -127,9 +122,9 @@ theorem IsMinFam16.exists_conj_le_S_not_le_kerMOf (h1 : W16One G) (hS : Std15 G)
   have hHfam : Fam16 M U S H := hH.1
   have hSylH : IsSylowIn 2 S H := h.isSylowIn_of_fam h1 hS hHfam
   have hA0e : IsElemAbelian 2 (conjSubgroup V x) :=
-    isElemAbelian_conjSubgroup' h.hyp.h6.elemAbelian x
+    Quasithin.conjSubgroup_isElemAbelian h.hyp.h6.elemAbelian x
   have hA0p : IsPGroup 2 (conjSubgroup V x) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hA0e
+    G92.isPGroup_two_of_elem hA0e
   let Ω : Set (Subgroup G) := {A | ∃ k ∈ H, A = conjSubgroup (conjSubgroup V x) k}
   have hΩ : E1.IsInvColl H Ω := by
     refine ⟨?_, ?_, ?_⟩
@@ -142,14 +137,14 @@ theorem IsMinFam16.exists_conj_le_S_not_le_kerMOf (h1 : W16One G) (hS : Std15 G)
       exact H.mul_mem (H.mul_mem (H.inv_mem hk) (hxH ha)) hk
     · intro A hA
       obtain ⟨k, hk, rfl⟩ := hA
-      exact isElemAbelian_conjSubgroup' hA0e k
+      exact Quasithin.conjSubgroup_isElemAbelian hA0e k
     · intro A hA g hg
       obtain ⟨k, hk, rfl⟩ := hA
       refine ⟨k * g⁻¹, H.mul_mem hk (H.inv_mem hg), ?_⟩
-      rw [conjSub_eq_conjSubgroup, conjSubgroup_conjSubgroup]
+      rw [UniquenessCase.PartTwo.conjSub_eq_conjSubgroup_inv, conjSubgroup_conjSubgroup]
   have hS_le_NW : S ≤ Subgroup.normalizer (E1.weakClosure S Ω : Set G) := by
     intro s hs
-    apply E1.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     have hle : E1.weakClosure S Ω ≤ (E1.weakClosure S Ω).comap (MulAut.conj s).toMonoidHom := by
       refine iSup₂_le fun A hA => iSup_le fun hAS => ?_
       intro a ha
@@ -186,7 +181,7 @@ theorem IsMinFam16.exists_conj_le_S_not_le_kerMOf (h1 : W16One G) (hS : Std15 G)
         (S := conjSubgroup V x) hSylH hHfam.1 hA0p hxH hxH
     have hmH : m ∈ H := hm.1
     have hmS' : conjSubgroup (conjSubgroup V x) m⁻¹ ≤ S := by
-      rw [conjSub_eq_conjSubgroup] at hmS
+      rw [UniquenessCase.PartTwo.conjSub_eq_conjSubgroup_inv] at hmS
       exact hmS
     have hgen : conjSubgroup (conjSubgroup V x) m⁻¹ ≤ E1.weakClosure S Ω :=
       E1.le_weakClosure ⟨m⁻¹, H.inv_mem hmH, rfl⟩ hmS'
@@ -195,7 +190,7 @@ theorem IsMinFam16.exists_conj_le_S_not_le_kerMOf (h1 : W16One G) (hS : Std15 G)
         conjSubgroup_eq_iff_mem_normalizer.mpr
           (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) H hmH)
       have hstep : conjSubgroup (conjSubgroup (conjSubgroup V x) m⁻¹) m ≤ pCoreOf 2 H :=
-        (conjSubgroup_mono (hgen.trans hWpCore) m).trans (le_of_eq hmNorm)
+        (nineThree_conj_mono (hgen.trans hWpCore) m).trans (le_of_eq hmNorm)
       have hEq : conjSubgroup (conjSubgroup (conjSubgroup V x) m⁻¹) m = conjSubgroup V x := by
         rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
       rwa [hEq] at hstep

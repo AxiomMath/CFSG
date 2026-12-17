@@ -2,6 +2,11 @@ module
 
 public import CFSG.CGT.Foote81L6.T0Sylow
 public import CFSG.CGT.Foote81L6.TStruct.TypeT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -10,19 +15,6 @@ namespace CFSG.CGT.Foote81L6.Normalizer
 open Subgroup TStruct
 
 variable {G : Type*} [Group G] {T : Subgroup G} {n : ℕ} (D : FooteCore G T 2 n)
-
-private theorem mem_zpowers_of_mul_self {z x : G} (hz : z * z = 1) :
-    x ∈ zpowers z ↔ x = 1 ∨ x = z := by
-  constructor
-  · intro hx
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hx
-    rw [zpow_eq_zpow_emod' j (show z ^ 2 = 1 by rw [sq]; exact hz)]
-    rcases Int.emod_two_eq_zero_or_one j with h0 | h1
-    · left; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h0, zpow_zero]
-    · right; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h1, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
 
 theorem conj_t_of_mem_A {u : G} (hu : u ∈ D.A) (hu1 : u ≠ 1) (hua : u ≠ D.a) :
     D.t * u * D.t⁻¹ = D.a * u := by
@@ -65,24 +57,24 @@ theorem mem_Z_iff {x : G} :
     sup_le (zpowers_le.2 D.b₀_mem_B) (zpowers_le.2 D.b₁_mem_B)
   constructor
   · intro hx
-    obtain ⟨u, hu, w, hw, rfl⟩ := (mem_sup_iff_of_le_normalizer
-      (le_normalizer_of_comm fun x hx y hy => D.A_comm_B x hx y (hBle hy))).1 hx
-    obtain ⟨w₀, hw₀, w₁, hw₁, rfl⟩ := (mem_sup_iff_of_le_normalizer
-      (le_normalizer_of_comm fun x hx y hy => D.B₀_comm_B₁ x (zpowers_le.2 D.b₀_mem hx) y
+    obtain ⟨u, hu, w, hw, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+      (le_normalizer_of_elementwise_commute fun x hx y hy => D.A_comm_B x hx y (hBle hy))).1 hx
+    obtain ⟨w₀, hw₀, w₁, hw₁, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+      (le_normalizer_of_elementwise_commute fun x hx y hy => D.B₀_comm_B₁ x (zpowers_le.2 D.b₀_mem hx) y
         (zpowers_le.2 D.b₁_mem hy))).1 hw
     refine ⟨u, hu, ?_⟩
-    rcases (mem_zpowers_of_mul_self D.b₀_mul_b₀).1 hw₀ with rfl | rfl <;>
-      rcases (mem_zpowers_of_mul_self D.b₁_mul_b₁).1 hw₁ with rfl | rfl
+    rcases (mem_zpowers_iff_of_mul_self D.b₀_mul_b₀).1 hw₀ with rfl | rfl <;>
+      rcases (mem_zpowers_iff_of_mul_self D.b₁_mul_b₁).1 hw₁ with rfl | rfl
     · left; group
     · right; right; left; group
     · right; left; group
     · right; right; right; rfl
   · rintro ⟨u, hu, rfl | rfl | rfl | rfl⟩
-    · exact mem_sup_left hu
-    · exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_sup_left (mem_zpowers _)))
-    · exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_sup_right (mem_zpowers _)))
-    · exact mul_mem (mem_sup_left hu) (mem_sup_right
-        (mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))))
+    · exact Subgroup.mem_sup_left hu
+    · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)))
+    · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _)))
+    · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right
+        (mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))))
 
 theorem eq_A_or_eq_Astar {A₀ : Subgroup G} (hle : A₀ ≤ D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁))
     (hcard : Nat.card A₀ = 4) (hb : A₀ ⊓ (zpowers D.b₀ ⊔ zpowers D.b₁) = ⊥)
@@ -91,7 +83,7 @@ theorem eq_A_or_eq_Astar {A₀ : Subgroup G} (hle : A₀ ≤ D.A ⊔ (zpowers D.
   classical
   have : Finite A₀ := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hbZ : D.b ∈ zpowers D.b₀ ⊔ zpowers D.b₁ :=
-    mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
   have hbA₀ : D.b ∉ A₀ := fun h => D.b_ne_one (by
     have : D.b ∈ A₀ ⊓ (zpowers D.b₀ ⊔ zpowers D.b₁) := mem_inf.2 ⟨h, hbZ⟩
     rwa [hb, mem_bot] at this)
@@ -163,7 +155,7 @@ theorem eq_A_or_eq_Astar {A₀ : Subgroup G} (hle : A₀ ≤ D.A ⊔ (zpowers D.
     have := D.finite_A
     exact eq_of_le_of_card_ge hA (by rw [D.card_A, hcard]; norm_num)
   · right
-    obtain ⟨x₁, hx₁, hx₁A⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+    obtain ⟨x₁, hx₁, hx₁A⟩ := not_le_iff_exists_mem_notMem.1 hA
     obtain ⟨u₁, hu₁, hx₁u⟩ := hform x₁ hx₁
     have hx₁eq : x₁ = u₁ * D.b := hx₁u.resolve_left (fun h => hx₁A (h ▸ hu₁))
     have hu₁1 : u₁ ≠ 1 := fun h => hbA₀ (by rw [hx₁eq, h, one_mul] at hx₁; exact hx₁)
@@ -231,21 +223,21 @@ theorem exists_E64_s {W : Subgroup G} (hW : IsFourIn D.B₀ W) :
   obtain ⟨hle, hsq, hcard⟩ := D.elem64_of_four (le_refl D.A) hW.1 hW₁.1
     (fun x hx => D.mul_self_of_two hx) hW.2.1 hW₁.2.1 (by rw [D.card_A]; norm_num) hW.2.2
     hW₁.2.2
-  refine ⟨D.A ⊔ (W ⊔ D.sConj W), ⟨hle.trans D.T₁_le_T, isElemAbelian_two_iff.2 hsq, hcard⟩,
+  refine ⟨D.A ⊔ (W ⊔ D.sConj W), ⟨hle.trans D.T₁_le_T, KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 hsq, hcard⟩,
     mem_normalizer_of_involution D.s_mul_s fun x hx => ?_⟩
   have hle' : D.A ⊔ (W ⊔ D.sConj W) ≤
       (D.A ⊔ (W ⊔ D.sConj W)).comap (MulAut.conj D.s).toMonoidHom := by
     refine sup_le (fun u hu => ?_) (sup_le (fun w hw => ?_) (fun w hw => ?_))
     · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← D.A_comm_B _ hu _ D.s_mem_B, mul_inv_cancel_right]
-      exact mem_sup_left hu
+      exact Subgroup.mem_sup_left hu
     · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_right (mem_sup_right ⟨w, hw, rfl⟩)
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_right ⟨w, hw, rfl⟩)
     · obtain ⟨v, hv, rfl⟩ := hw
       simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [show D.s * (D.s * v * D.s⁻¹) * D.s⁻¹ = (D.s * D.s) * v * (D.s * D.s)⁻¹ by group,
         D.s_mul_s, one_mul, inv_one, mul_one]
-      exact mem_sup_right (mem_sup_left hv)
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_left hv)
   exact hle' hx
 
 theorem exists_E64_t {W : Subgroup G} (hW : IsFourIn D.B₀ W) :
@@ -256,18 +248,18 @@ theorem exists_E64_t {W : Subgroup G} (hW : IsFourIn D.B₀ W) :
     D.A_comm_B x hx y (hPB hy)
   have hi : D.A ⊓ D.pairT W = ⊥ := eq_bot_iff.2 ((inf_le_inf_left _ hPB).trans D.A_inf_B.le)
   have hcard : Nat.card ↥(D.A ⊔ D.pairT W) = 2 ^ 6 := by
-    rw [card_sup_of_le_normalizer (le_normalizer_of_comm hcA) hi, D.card_A, D.card_pairT hW]
+    rw [inv_card_sup (le_normalizer_of_elementwise_commute hcA) hi, D.card_A, D.card_pairT hW]
     norm_num
   have hsq : ∀ x ∈ D.A ⊔ D.pairT W, x * x = 1 := fun x hx =>
     mul_self_of_mem_sup (fun y hy => D.mul_self_of_two hy) (D.mul_self_pairT hW) hcA hx
-  refine ⟨D.A ⊔ D.pairT W, ⟨sup_le D.A_le_T (hPB.trans D.B_le_T), isElemAbelian_two_iff.2 hsq,
+  refine ⟨D.A ⊔ D.pairT W, ⟨sup_le D.A_le_T (hPB.trans D.B_le_T), KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 hsq,
     hcard⟩, mem_normalizer_of_involution D.t_mul_t fun x hx => ?_⟩
   have hle' : D.A ⊔ D.pairT W ≤ (D.A ⊔ D.pairT W).comap (MulAut.conj D.t).toMonoidHom := by
     refine sup_le (fun u hu => ?_) (fun w hw => ?_)
     · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_left (D.conj_t_A u hu)
+      exact Subgroup.mem_sup_left (D.conj_t_A u hu)
     · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_right ((mem_normalizer_iff.1 (D.t_mem_normalizer_pairT W) w).1 hw)
+      exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 (D.t_mem_normalizer_pairT W) w).1 hw)
   exact hle' hx
 
 end CFSG.CGT.Foote81L6.Normalizer

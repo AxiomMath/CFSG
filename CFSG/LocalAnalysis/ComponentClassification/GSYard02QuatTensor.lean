@@ -5,6 +5,10 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigFourConn
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -23,11 +27,6 @@ structure QuatData (Q : Type) [Group Q] (z : Q) : Prop where
 section Quaternion
 
 open QuaternionGroup
-
-private theorem two_mul_natCast (m : ℕ) : (2 : ZMod (2 * m)) * (m : ZMod (2 * m)) = 0 := by
-  have h : ((2 * m : ℕ) : ZMod (2 * m)) = 0 := ZMod.natCast_self _
-  push_cast at h
-  exact h
 
 private theorem quat_common_aa {m : ℕ} (_half : ZMod (2 * m))
     (h2m : 2 * (m : ZMod (2 * m)) = 0)
@@ -131,7 +130,7 @@ private theorem quat_unique {m : ℕ} (hm0 : 0 < m) (g : QuaternionGroup m) (hg 
 
 theorem quatData_quaternion {m : ℕ} (hm : ∃ h, m = 2 * h) (hm0 : 0 < m) :
     QuatData (QuaternionGroup m) (a (m : ZMod (2 * m))) := by
-  have h2m := two_mul_natCast m
+  have h2m := burnsideF4k_pa_two_m m
   obtain ⟨h, hh⟩ := hm
   have hhalf : (m : ZMod (2 * m)) = 2 * ((h : ℕ) : ZMod (2 * m)) := by
     have : (m : ZMod (2 * m)) = ((2 * h : ℕ) : ZMod (2 * m)) := by rw [← hh]
@@ -197,29 +196,6 @@ structure Inv2 (z x : K) : Prop where
   ne_z : x ≠ z
   comm : x * z = z * x
 
-private theorem zpowers_le_centralizer_zpowers' {x y : K} (hxy : x * y = y * x) :
-    zpowers x ≤ centralizer (zpowers y : Set K) := by
-  rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-  rintro _ ⟨k, rfl⟩
-  exact ((Commute.zpow_left (Commute.symm hxy) k)).eq
-
-private theorem exists_mem_ne_ne [Finite K] {H : Subgroup K} (h : 2 < Nat.card H)
-    (x y : K) : ∃ z ∈ H, z ≠ x ∧ z ≠ y := by
-  by_contra hc
-  have hsub : (H : Set K) ⊆ {x, y} := fun z hz => by
-    by_cases hzx : z = x
-    · exact Or.inl hzx
-    · by_cases hzy : z = y
-      · exact Or.inr hzy
-      · exact (hc ⟨z, hz, hzx, hzy⟩).elim
-  have hle : Nat.card H ≤ 2 := by
-    have e : Nat.card H = (H : Set K).ncard := Nat.card_coe_set_eq (H : Set K)
-    rw [e]
-    calc (H : Set K).ncard ≤ ({x, y} : Set K).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ ≤ ({y} : Set K).ncard + 1 := Set.ncard_insert_le x {y}
-      _ = 2 := by rw [Set.ncard_singleton]
-  omega
-
 theorem isKleinFour_vz [Finite K] {z x : K} (hz2 : z * z = 1) (hz1 : z ≠ 1) (hx : Inv2 z x) :
     IsKleinFour (vz z x) :=
   FooteLit.isKleinFour_sup_zpowers (by rw [sq]; exact hx.sq) (by rw [sq]; exact hz2) hx.ne_one hz1
@@ -239,8 +215,8 @@ theorem commFourAdj_vz [Finite K] {z x y : K} (hz2 : z * z = 1) (hz1 : z ≠ 1)
 theorem commFourAdj_vz_of_le [Finite K] {z : K} {P F : Subgroup K} (hz2 : z * z = 1)
     (hz1 : z ≠ 1) (hzc : ∀ g ∈ P, g * z = z * g) (hF : IsKleinFour F) (hFP : F ≤ P) :
     ∃ f ∈ F, Inv2 z f ∧ Sig.CommFourAdj K F (vz z f) := by
-  have hF2 : ∀ x ∈ F, x ^ 2 = 1 := fun x hx => FooteLit.sq_eq_one_of_isKleinFour hF hx
-  obtain ⟨f, hfF, hf1, hfz⟩ := exists_mem_ne_ne (H := F) (by rw [hF.card_four]; norm_num) 1 z
+  have hF2 : ∀ x ∈ F, x ^ 2 = 1 := fun x hx => kleinFour_sq hF hx
+  obtain ⟨f, hfF, hf1, hfz⟩ := exists_mem_ne_ne_of_two_lt (A := F) (by rw [hF.card_four]; norm_num) 1 z
   have hf : Inv2 z f := ⟨by rw [← sq]; exact hF2 f hfF, hf1, hfz, hzc f (hFP hfF)⟩
   refine ⟨f, hfF, hf, hF, isKleinFour_vz hz2 hz1 hf, ?_⟩
   rw [le_centralizer_iff]
@@ -312,28 +288,6 @@ theorem QuatIn.map_mulEquiv {z : K} {Q : Subgroup K} (h : QuatIn z Q) (f : K ≃
     · rw [← map_mul, hcz, hfz]
     · rw [← map_mul, hc1, map_mul, map_mul, hfz]
     · rw [← map_mul, hc2, map_mul, map_mul, hfz]
-
-private theorem le_normalizer_of_comm {A B : Subgroup K}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : A ≤ normalizer (B : Set K) := fun x hx =>
-  mem_normalizer_iff.mpr fun y => by
-    constructor
-    · intro hy
-      rw [show x * y * x⁻¹ = y by rw [hc x hx y hy]; group]
-      exact hy
-    · intro hy
-      have h := hc x hx _ hy
-      have e : y = x * y * x⁻¹ := by
-        calc y = x⁻¹ * (x * y * x⁻¹ * x) := by group
-          _ = x⁻¹ * (x * (x * y * x⁻¹)) := by rw [h]
-          _ = x * y * x⁻¹ := by group
-      rw [e]
-      exact hy
-
-theorem mem_sup_of_commute {A B : Subgroup K} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : K}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right A B (le_normalizer_of_comm hc)] at hg
-  obtain ⟨a, ha, b, hb, rfl⟩ := hg
-  exact ⟨a, ha, b, hb, rfl⟩
 
 structure QuatPair (z : K) (P Q₁ Q₂ : Subgroup K) : Prop where
   zc : ∀ g ∈ P, g * z = z * g
@@ -415,8 +369,8 @@ theorem QuatPair.comm_of_anti (h : QuatPair z P Q₁ Q₂) {a₁ a₂ c₁ c₂ 
 theorem QuatPair.reflTransGen_vz [Finite K] (h : QuatPair z P Q₁ Q₂) {x y : K}
     (hx : x ∈ Q₁ ⊔ Q₂) (hy : y ∈ Q₁ ⊔ Q₂) (hxi : Inv2 z x) (hyi : Inv2 z y) :
     Relation.ReflTransGen (Sig.CommFourAdj K) (vz z x) (vz z y) := by
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute h.comm hx
-  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := mem_sup_of_commute h.comm hy
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup' h.comm hx
+  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup' h.comm hy
   obtain ⟨ha₁z, ha₂z⟩ := h.sq_of_decomp ha₁ ha₂ hxi
   obtain ⟨hb₁z, hb₂z⟩ := h.sq_of_decomp hb₁ hb₂ hyi
   obtain ⟨c₁, hc₁, hc₁z, hc₁a, hc₁b⟩ := h.q₁.common a₁ ha₁ ha₁z b₁ hb₁ hb₁z
@@ -432,7 +386,7 @@ theorem QuatPair.reflTransGen_vz [Finite K] (h : QuatPair z P Q₁ Q₂) {x y : 
 theorem QuatPair.exists_inv2_comm (h : QuatPair z P Q₁ Q₂) {t x e : K} (ht2 : t * t = 1)
     (hQt : ∀ a ∈ Q₁, t * a * t ∈ Q₂) (he : e ∈ Q₁ ⊔ Q₂) (hx : x = e * t) (hxi : Inv2 z x) :
     ∃ y ∈ Q₁ ⊔ Q₂, Inv2 z y ∧ x * y = y * x := by
-  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := mem_sup_of_commute h.comm he
+  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := exists_mul_of_mem_sup' h.comm he
   obtain ⟨a₁, ha₁, ha₁z⟩ := h.q₁.exists_sq
   have ht_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxi.sq

@@ -10,9 +10,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
 
-theorem m7Facts : Certificates.S3x3GL42.Facts :=
-  Certificates.certificate320040
-
 theorem leafM7 (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful)
     (hRankBounds : DSLeaf LeafRankBounds) :
     LeafM7 := by
@@ -31,11 +28,11 @@ theorem leafM7 (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful)
   refine ⟨h16, ?_⟩
   rcases hstd with ⟨hA, hB⟩ | ⟨hA, hB⟩
   · rw [hA, hB] at hrel
-    obtain ⟨hcent, hI⟩ := m7Facts.stdI _ hrel
+    obtain ⟨hcent, hI⟩ := Certificates.certificate320040.stdI _ hrel
     exact ⟨hC.relIndex_dvd_six F hker (by rw [hA, hB]; exact hcent),
       Or.inr (hC.type1_of_frame F hker hA hB hcent hI)⟩
   · rw [hA, hB] at hrel
-    obtain ⟨hcent, hII⟩ := m7Facts.stdII _ hrel
+    obtain ⟨hcent, hII⟩ := Certificates.certificate320040.stdII _ hrel
     exact ⟨hC.relIndex_dvd_six F hker (by rw [hA, hB]; exact hcent),
       Or.inl (hC.type2_of_frame F hA hB hII)⟩
 

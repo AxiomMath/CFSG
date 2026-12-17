@@ -83,7 +83,7 @@ theorem tab4_row3 : IsConj (wordP wordZ) ((wordP wordB * (tab4Row 3).rowP wordB)
 
 theorem tab4_row4 : orderOf (wordP wordB * (tab4Row 4).rowP wordB) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_P (orderOf_eq_prime (eq_of_beq (repC_powK (repC_xB 4) 3) repC_idK ch441693_p4e)
+  exact orderOf_P (orderOf_eq_prime (eq_of_beq (repC_powK (repC_xB 4) 3) Cent3.repC_idK ch441693_p4e)
     (ne_one_of_movesK (repC_xB 4) ch441693_p4m))
 
 theorem tab4_row5 : (wordP wordB * (tab4Row 5).rowP wordB) ^ 3 = wordP wordA := by

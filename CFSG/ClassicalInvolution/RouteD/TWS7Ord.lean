@@ -51,6 +51,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -118,7 +119,7 @@ theorem exists_ordinary_pair (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   obtain ⟨x', hxB, hx'1, hcx', j, hj, hθx'⟩ := exists_central_involution c hB
   have hk : Commutes (A.map (spinAction (quadPlus 4 (GaloisField p f))))
       (B.map (spinAction (quadPlus 4 (GaloisField p f)))) :=
-    commutes_map_of_commutes _ hc
+    commutes_map_hom _ hc
   have hsame : x * x'⁻¹ ∈ Subgroup.center (spinGroup (quadPlus 4 (GaloisField p f))) := by
     obtain ⟨μ, hμ⟩ := Asc77.T8ZZ.fund_prod_scalar c.hodd c.hV hi hj hk
     have hjinv : j⁻¹ = j := inv_eq_of_mul_eq_one_right hj.mul_self

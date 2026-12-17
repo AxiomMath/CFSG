@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Sylow
 
 import CFSG.Mathlib.GroupTheory.SylowConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -10,39 +12,13 @@ namespace CFSG
 
 variable {Q : Type*} [Group Q]
 
-private lemma map_conj_map_conj (H : Subgroup Q) (a b : Q) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  have hcomp : (MulAut.conj b).toMonoidHom.comp (MulAut.conj a).toMonoidHom =
-      (MulAut.conj (b * a)).toMonoidHom := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [hcomp]
-
-private lemma map_conj_one (H : Subgroup Q) :
-    H.map (MulAut.conj (1 : Q)).toMonoidHom = H := by
-  have hhom : (MulAut.conj (1 : Q)).toMonoidHom = MonoidHom.id Q := by
-    ext x
-    simp
-  rw [hhom, Subgroup.map_id]
-
-private lemma map_conj_eq_self_of_mem {H : Subgroup Q} {g : Q} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  refine le_antisymm ?_ ?_
-  · rintro x ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using H.mul_mem (H.mul_mem hg hy) (H.inv_mem hg)
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 private lemma le_iSup_map_conj (P U : Subgroup Q) :
     P ≤ ⨆ u : U, P.map (MulAut.conj (u : Q)).toMonoidHom := by
   have h0 : ((1 : U) : Q) = 1 := rfl
   have h2 : P.map (MulAut.conj ((1 : U) : Q)).toMonoidHom ≤
       ⨆ u : U, P.map (MulAut.conj (u : Q)).toMonoidHom :=
     le_iSup (fun u : U => P.map (MulAut.conj (u : Q)).toMonoidHom) ⟨1, U.one_mem⟩
-  rwa [h0, map_conj_one] at h2
+  rwa [h0, map_conj_one'] at h2
 
 theorem iSup_map_conj_eq_of_pair_joins {G P : Subgroup Q} {ι : Type*} {B : ι → Subgroup Q}
     (hPG : P ≤ G) (hjoin : ∀ i j, i ≠ j → B i ⊔ B j = G)
@@ -139,13 +115,13 @@ private theorem eq_of_le_of_pair_joins [Finite Q] {G P : Subgroup Q} {p : ℕ} [
     refine le_antisymm ?_ ?_
     · rw [hV, Subgroup.map_iSup]
       refine iSup_le fun w => ?_
-      rw [map_conj_map_conj P (w : Q) (u : Q)]
+      rw [Subgroup.map_conj_map_conj P (w : Q) (u : Q)]
       exact le_iSup (fun v : U => P.map (MulAut.conj (v : Q)).toMonoidHom) (u * w)
     · rw [hV]
       refine iSup_le fun w => ?_
       have h2 : (P.map (MulAut.conj (((u⁻¹ * w : U) : Q))).toMonoidHom).map
           (MulAut.conj (u : Q)).toMonoidHom = P.map (MulAut.conj (w : Q)).toMonoidHom := by
-        rw [map_conj_map_conj]
+        rw [Subgroup.map_conj_map_conj]
         congr 1
         simp
       rw [← h2]
@@ -263,9 +239,9 @@ theorem eq_of_sylow_pair_joins [Finite Q] {G P : Subgroup Q} {p : ℕ} [Fact p.P
   have hU'eq : U' = G :=
     eq_of_le_of_pair_joins hPG hP hjoin hpair hmP hmB hU'G hPU' hmU'
   have h1 : U'.map (MulAut.conj x⁻¹).toMonoidHom = U := by
-    rw [hU', map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [hU', Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
   have h2 : U'.map (MulAut.conj x⁻¹).toMonoidHom = G := by
-    rw [hU'eq, map_conj_eq_self_of_mem (G.inv_mem hxG)]
+    rw [hU'eq, map_conj_self_of_mem (G.inv_mem hxG)]
   rw [← h1]
   exact h2
 

@@ -4,6 +4,8 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
 public import CFSG.RankThree.PartTwo.Sec18.Claim184LcProof
 public import CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -92,20 +94,11 @@ theorem false_of_le_sup_pCoreOf {X K L : Subgroup G} (hK : K ∈ oTwoComponentsI
         simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at h1
         have h3 := congrArg ψ ((map_eq_one_iff eK eK.injective).mp h1)
         simpa using h3
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h2
+      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h2
       exact h2
     exact ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N).to_le himg).of_equiv
       (φ.ker.equivMapOfInjective _ L.subtype_injective).symm
   exact (KFacts.KS14.ks18SL34 L φ (CFSG.pCore 2 L) CFSG.pCore_isPGroup hker).false eL
-
-theorem isSimpleGroup_projSL_three_four : IsSimpleGroup (projSL 3 (GaloisField 2 2)) :=
-  CFSG.RankThree.PartTwo.Sec4.isSimpleGroup_projSL
-
-omit [Finite G] in
-theorem card_pCoreOf_eq (K : Subgroup G) :
-    Nat.card (CFSG.Open.pCoreOf 2 K) = Nat.card (CFSG.pCore 2 K) := by
-  rw [← inSubgroup_pCore_eq_pCoreOf]
-  exact Subgroup.card_map_of_injective K.subtype_injective
 
 omit [Finite G] in
 theorem commutator_mem_pCoreOf_of_mem_center {K : Subgroup G} (hKp : ⁅K, K⁆ = K) {y : G}
@@ -118,7 +111,7 @@ theorem commutator_mem_pCoreOf_of_mem_center {K : Subgroup G} (hKp : ⁅K, K⁆ 
     K.mul_mem ((Subgroup.mem_normalizer_iff.mp hyK k).mp k.2) (K.inv_mem k.2)
   set c : K → K := fun k => ⟨y * k * y⁻¹ * (k : G)⁻¹, hcK k⟩ with hc
   have hπ1 : ∀ x : K, π x = 1 ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 K := fun x => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   have hcent : ∀ k : K, ∀ m : K, π m * π (c k) = π (c k) * π m := by
     intro k m
     have h1 : π (c k * m * (c k)⁻¹ * m⁻¹) = 1 := (hπ1 _).mpr (by simpa [hc] using hz k k.2 m m.2)
@@ -169,7 +162,7 @@ theorem commutator_mem_pCoreOf_of_diag {K J L : Subgroup G}
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K
   set π : K →* K ⧸ CFSG.pCore 2 K := QuotientGroup.mk' (CFSG.pCore 2 K) with hπ
   have hπ1 : ∀ x : K, π x = 1 ↔ (x : G) ∈ Q := fun x => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   set Zc : Subgroup K := (Subgroup.center (K ⧸ CFSG.pCore 2 K)).comap π with hZc
   set Zh : Subgroup G := Zc.map K.subtype with hZh
   have hmemZ : ∀ x, x ∈ Zh ↔ x ∈ K ∧ ∀ k ∈ K, x * k * x⁻¹ * k⁻¹ ∈ Q := by
@@ -243,10 +236,10 @@ theorem commutator_mem_pCoreOf_of_diag {K J L : Subgroup G}
     · exact le_inf hZK le_sup_left
   have hKcard : Nat.card K = 60480 * Nat.card Q := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 K),
-      Nat.card_congr eK.toEquiv, KFacts.KS14.card_SL_three_four, card_pCoreOf_eq]
+      Nat.card_congr eK.toEquiv, Sec4.RonanK429F.card_SL3_gf4, card_pCoreOf_eq]
   have hZcard : Nat.card Zh = 3 * Nat.card Q := by
     have hcen : Nat.card (Subgroup.center (K ⧸ CFSG.pCore 2 K)) = 3 := by
-      rw [← KFacts.L34.card_center_specialLinearGroup KFacts.L34.card_galoisField_two_two]
+      rw [← KFacts.L34.card_center_specialLinearGroup card_galoisField_two_two]
       exact Nat.card_congr (Subgroup.centerCongr eK).toEquiv
     have h1 : Nat.card Zh = Nat.card Zc := Subgroup.card_map_of_injective K.subtype_injective
     have h2 := Zc.card_mul_index
@@ -267,7 +260,7 @@ theorem commutator_mem_pCoreOf_of_diag {K J L : Subgroup G}
   have hQpos : 0 < Nat.card Q := Nat.card_pos
   have hNpos : 0 < Nat.card N := Nat.card_pos
   have hKJcard : Nat.card (K ⊔ J : Subgroup G) = 20160 * Nat.card N := by
-    have h1 := Sec6.card_sup_mul_card_inf hKN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hKN
     have hKN' : K ⊔ N = K ⊔ J :=
       le_antisymm (sup_le le_sup_left hNKJ) (sup_le le_sup_left (le_sup_right.trans le_sup_right))
     rw [hKN', hKNZ, hKcard, hZcard] at h1
@@ -277,7 +270,7 @@ theorem commutator_mem_pCoreOf_of_diag {K J L : Subgroup G}
   have hLcard : Nat.card L = 20160 * Nat.card (CFSG.Open.pCoreOf 2 L) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 L),
       Nat.card_congr eL.toEquiv, KFacts.L34.card_projSL, card_pCoreOf_eq]
-  have hLN2 := Sec6.card_sup_mul_card_inf hLN
+  have hLN2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hLN
   have hLNle : Nat.card (L ⊔ N : Subgroup G) ≤ Nat.card (K ⊔ J : Subgroup G) :=
     Subgroup.card_le_of_le (sup_le hLKJ hNKJ)
   have hO2le : Nat.card (CFSG.Open.pCoreOf 2 L) ≤ Nat.card (L ⊓ N : Subgroup G) := by
@@ -295,11 +288,11 @@ theorem commutator_mem_pCoreOf_of_diag {K J L : Subgroup G}
         _ = Nat.card (L ⊓ N : Subgroup G) * (20160 * Nat.card N) := by ring
     exact Nat.le_of_mul_le_mul_right h2 (by omega)
   have : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) :=
-    haveI := isSimpleGroup_projSL_three_four
+    haveI := Sec20.isSimpleGroup_projSL_three_galois_four
     eL.isSimpleGroup
   set πL : L →* L ⧸ CFSG.pCore 2 L := QuotientGroup.mk' (CFSG.pCore 2 L) with hπL
   have hπL1 : ∀ x : L, πL x = 1 ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 L := fun x => by
-    rw [hπL, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπL, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   set M' : Subgroup L := (L ⊓ N).subgroupOf L with hM'
   have hLLN : L ≤ Subgroup.normalizer ((L ⊓ N : Subgroup G) : Set G) := fun l hl =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hl, hLN hl⟩
@@ -483,7 +476,7 @@ theorem le_perfectResidual_inf_centralizer_sup {K : Subgroup G} {c : G} (hKp : �
     obtain ⟨w, hw, hwk⟩ := exists_mem_inf_centralizer hcK hc3 hcc k.2
     refine ⟨⟨w, hw⟩, ?_⟩
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq, mem_pCore_iff_mem_pCoreOf]
+      QuotientGroup.eq, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
     simpa using hwk
   have : Group.IsPerfect K := (Subgroup.isPerfect_iff).mpr hKp
   obtain ⟨⟨n, hn, -⟩, -, -, -⟩ := CFSG.perfect_residual_characterization (G := P)
@@ -495,7 +488,7 @@ theorem le_perfectResidual_inf_centralizer_sup {K : Subgroup G} {c : G} (hKp : �
   obtain ⟨x, hx, hxk⟩ := hq
   have hxk' : (x : G)⁻¹ * k ∈ CFSG.Open.pCoreOf 2 K := by
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq, mem_pCore_iff_mem_pCoreOf] at hxk
+      QuotientGroup.eq, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hxk
     simpa using hxk
   have e : k = (x : G) * ((x : G)⁻¹ * k) := by group
   rw [e]

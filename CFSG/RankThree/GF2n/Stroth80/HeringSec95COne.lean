@@ -485,7 +485,7 @@ theorem sec95One_core (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {t 
       have hw : g⁻¹ * x * g ∈ Z0 := mem_conjSubgroup.mp hx
       have := hcon _ hw
       rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at this
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
   have hcard : ∀ C : Subgroup ↥(LB M Q B), C ≤ G₂ → (∀ x ∈ C, α x = 1) →
       Nat.card K < C.relIndex G₂ := by
     intro C hCG hC1

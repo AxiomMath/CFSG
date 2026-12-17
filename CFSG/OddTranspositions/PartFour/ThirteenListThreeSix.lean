@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Mult
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinOrthHigh
 import CFSG.Timmesfeld.Bridge.Asc72YCount
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,10 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 open CFSG.Fischer.Classification CFSG.ClassicalGroups.Orthogonal
-
-private theorem map_commutator_of_surjective {G H : Type*} [Group G] [Group H] {φ : G →* H}
-    (hφ : Function.Surjective φ) : (commutator G).map φ = commutator H := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective φ hφ]
 
 private theorem exists_ne_comm_of_isPerfect {K : Type*} [Group K] [IsSimpleGroup K]
     (hK : Group.IsPerfect K) : ∃ a b : K, a * b ≠ b * a := by
@@ -49,7 +46,7 @@ theorem commutator_reflGroup_six_split (hf : IsF3Form f)
         Subgroup.center ↥(commutator ↥(F3.reflGroup f))) .PSL 4 3 1 := by
   have h2 : (2 : ZMod 3) ≠ 0 := by decide
   have hQ : (LinearMap.BilinMap.toQuadraticMap f).polarBilin.Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => hf.nondeg v
+    nondegenerate_polarBilin fun v hv => hf.nondeg v
       fun w => by
         have := hv w
         rw [LinearMap.BilinMap.polar_toQuadraticMap, hf.symm w v, ← two_mul] at this
@@ -172,7 +169,7 @@ theorem center_eq_bot_or_anisotropic_of_reflSix {X : Type} [Group X] [Finite X] 
   left
   obtain ⟨hCq, hLie⟩ := commutator_reflGroup_six_split hf hT
   have hZ : Odd (Nat.card (Subgroup.center X)) :=
-    CFSG.Timmesfeld.Bridge.Asc72.CentralQuot.odd_card_center hO2
+    GroupTheory.odd_card_center_of_pCore hO2
   have hperf : Group.IsPerfect ↥(commutator (X ⧸ Subgroup.center X)) := by
     rw [Subgroup.isPerfect_iff, ← Subgroup.derivedSeries_one, ← Subgroup.derivedSeries_succ]
     exact hder.symm
@@ -196,7 +193,7 @@ theorem center_eq_bot_or_anisotropic_of_reflSix {X : Type} [Group X] [Finite X] 
     hS hnc
   have hLieY : CFSG.Blueprint.LieModel
       (↥(Subgroup.derivedSeries X 2) ⧸ Subgroup.center ↥(Subgroup.derivedSeries X 2)) .PSL 4 3 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (eR.trans (κ.symm.trans eY.symm)) hLie
+    Blueprint.LieModel.of_mulEquiv (eR.trans (κ.symm.trans eY.symm)) hLie
   have hP2 := CFSG.ComponentClassification.CatFactsL4U4.Cover82.multiplierL4U4
     ↥(Subgroup.derivedSeries X 2) hYq 3 1 Nat.prime_three (by decide) le_rfl (Or.inl hLieY)
   exact center_eq_bot_of_inf_derivedSeries_two hs hncl hZ hder

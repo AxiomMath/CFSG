@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenBN.U5.LinRadicalsCount
 public import CFSG.LocalAnalysis.EvenBN.Common.TwoElementary
 public import CFSG.LocalAnalysis.EvenBN.U5.LinRadicalsQuot
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3EThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -122,11 +124,11 @@ theorem lin_F_inf_E : d.F ⊓ d.E = d.W := by
   · intro w hw
     refine ⟨s313a_W_le_F k c.S_syl c.P_le_S hw, ?_⟩
     rw [hE6]
-    exact mem_sup_left (mem_sup_left hw)
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left hw)
 
 theorem lin_L₁_le_normalizer_Bt : d.L₁ ≤ normalizer (c.Bt : Set G) := by
   rw [lin_Bt_eq hl k c]
-  exact fun _ hg => Common.mem_normalizer_inf (lin_L₁_le_normalizer_FKt hl k c hg)
+  exact fun _ hg => mem_normalizer_inf_of_mem (lin_L₁_le_normalizer_FKt hl k c hg)
     (lin_L₁_le_normalizer_D hl k c hg)
 
 theorem lin_card_Bc_inf_E [(d.E.subgroupOf c.S).Normal] (h41 : c.Sec41)
@@ -181,7 +183,7 @@ theorem lin_card_Bc_inf_E [(d.E.subgroupOf c.S).Normal] (h41 : c.Sec41)
   have hcBt := lin_card_image_mul c.S d.E c.Bt hBtS
   have hcF := lin_card_image_mul c.S d.E d.F hFS
   have hEt : d.E.map (MulAut.conj d.t).toMonoidHom = d.E :=
-    map_conj_eq_of_mem_normalizer (hl.hyp.t_mem_normalizer_E_caseB hl.gms)
+    map_conj_eq_of_mem_normalizer' (hl.hyp.t_mem_normalizer_E_caseB hl.gms)
   have hEBt : Nat.card (d.E ⊓ c.Bt : Subgroup G) = Nat.card (d.E ⊓ c.Bc : Subgroup G) := by
     have : d.E ⊓ c.Bt = (d.E ⊓ c.Bc).map (MulAut.conj d.t).toMonoidHom := by
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj d.t).injective, hEt]

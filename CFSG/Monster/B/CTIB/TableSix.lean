@@ -5,33 +5,19 @@ public import Certificates.Certificate3123
 public import Certificates.Certificate3100
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 
 public section
@@ -54,13 +40,6 @@ local notation "βr" s => ((betaRow Dyadic.betaS s : MatBˣ) : MatB)
     (13, 10, 2048, 2048, 2158, 5)]
 
 @[expose] def qSizes : List ℕ := [128, 128, 64, 128, 64, 256, 512, 256, 2048, 2048]
-
-theorem orbitRecs_reps :
-    (43, 128) ∈ orbitRecs 6 ∧ (61, 128) ∈ orbitRecs 6 ∧ (10541, 64) ∈ orbitRecs 6 ∧
-      (26925, 128) ∈ orbitRecs 6 ∧ (46090, 64) ∈ orbitRecs 6 ∧ (0, 256) ∈ orbitRecs 8 ∧
-      (128, 512) ∈ orbitRecs 8 ∧ (35764, 256) ∈ orbitRecs 8 ∧ (107, 2048) ∈ orbitRecs 10 ∧
-      (66038, 2048) ∈ orbitRecs 10 :=
-  Certificates.certificate3123
 
 theorem ncard_qClass_conj {g : Sbp} (hg : g.unop ∈ Jbar) (t : Sbp) :
     (qClass (g⁻¹ * t * g)).ncard = (qClass t).ncard := by
@@ -89,7 +68,7 @@ theorem ncard_qClass_rs
     {i : ℕ}
     (hi : i ∈ Finset.Icc 4 13) :
     (qClass (rs i)).ncard = qSizes.getD (i - 4) 0 := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := orbitRecs_reps
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := Certificates.certificate3123
   have q6 : IsRank 6 := .inl rfl
   have q8 : IsRank 8 := .inr (.inl rfl)
   have q10 : IsRank 10 := .inr (.inr rfl)
@@ -295,7 +274,7 @@ theorem native_table_six_classes :
   refine ⟨fun t htJ ht hq => existsUnique_jClass_rs htJ ht hq,
     fun i hi j hj h => eq_of_mem_jClass_rs hi hj h, rfl, ?_⟩
   intro i k n m ρ b h
-  obtain ⟨o1, o2, o3, o4, o5, o6, o7, o8, o9, o10⟩ := orbitRecs_reps
+  obtain ⟨o1, o2, o3, o4, o5, o6, o7, o8, o9, o10⟩ := Certificates.certificate3123
   obtain ⟨h6, h8, h10⟩ := fusionRecs_eq
   have q6 : IsRank 6 := .inl rfl
   have q8 : IsRank 8 := .inr (.inl rfl)

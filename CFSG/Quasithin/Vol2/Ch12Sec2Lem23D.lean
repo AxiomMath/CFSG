@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem23C
 public import CFSG.Quasithin.Background.L3SplitNat
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22Q
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22R
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -42,7 +43,7 @@ theorem false_of_extra3
   obtain ⟨hHs, -⟩ := e.pre
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   obtain ⟨-, -, htop, ⟨hcommV, hnatV⟩, -⟩ := e.concl
   obtain ⟨DV⟩ := hnatV.toL3Coord
   obtain ⟨-, -, hall⟩ := ((h1222 G T e.hyp.simple e.hyp.nonabelian e.hyp.qtke
@@ -198,7 +199,7 @@ theorem false_of_extra3
   have hR₀Y : R₀ ≤ Y := fun r hr => Subgroup.subset_closure ⟨1, L.one_mem, r, hr, by group⟩
   set E : Subgroup (↥Y ⧸ N) := (R₀.subgroupOf Y).map (QuotientGroup.mk' N) with hEdef
   have hE4 : Nat.card E = 4 := by
-    have h1 := B1More.card_map_mul_card_inf_ker (R₀.subgroupOf Y) (QuotientGroup.mk' N)
+    have h1 := S143.card_map_mul_card_inf_ker_of_hom (R₀.subgroupOf Y) (QuotientGroup.mk' N)
     have h2 : R₀.subgroupOf Y ⊓ (QuotientGroup.mk' N).ker = (R₀ ⊓ V).subgroupOf Y := by
       rw [QuotientGroup.ker_mk']
       ext y
@@ -275,7 +276,7 @@ theorem false_of_extra3
     have h2 := e.card_rR h331 h1222
     rw [← hR₀def, h1, e.card_W h331 h1222] at h2
     norm_num at h2
-  obtain ⟨w₀, hw₀W, hw₀C⟩ := IsConcreteLE.not_le_iff_exists.mp hWnot
+  obtain ⟨w₀, hw₀W, hw₀C⟩ := not_le_iff_exists_mem_notMem.mp hWnot
   have hw₀L : w₀ ∈ L := hWL hw₀W
   set a₀ : L3.Γ := πL ⟨w₀, hw₀L⟩ with ha₀def
   have ha₀ : L3.IsInvol a₀ := by
@@ -401,7 +402,7 @@ theorem false_of_extra3
     have h1 : Nat.card ↥(R₀ ⊓ V) = Nat.card ↥R₀ := by rw [inf_eq_left.mpr h0]
     rw [hR₀def, e.rR_inf_V, e.card_inf, e.card_rR h331 h1222] at h1
     norm_num at h1
-  obtain ⟨r₀, hr₀R, hr₀V⟩ := IsConcreteLE.not_le_iff_exists.mp hR₀V
+  obtain ⟨r₀, hr₀R, hr₀V⟩ := not_le_iff_exists_mem_notMem.mp hR₀V
   have hr₀1 : ((⟨r₀, hR₀Y hr₀R⟩ : ↥Y) : ↥Y ⧸ N) ≠ 1 := by
     intro h0
     apply hr₀V
@@ -413,7 +414,7 @@ theorem false_of_extra3
     apply β.injective
     rw [map_one]
     exact congrArg Multiplicative.ofAdd h0
-  obtain ⟨γ', hγ'⟩ := L3_transitive _ _ hβr₀ hv₀0
+  obtain ⟨γ', hγ'⟩ := L3.act_trans _ _ hβr₀ hv₀0
   obtain ⟨l, hl⟩ := hπs (α.symm γ')
   have hlr : σ l ((⟨r₀, hR₀Y hr₀R⟩ : ↥Y) : ↥Y ⧸ N) = p := by
     rw [← hρA, hl]
@@ -578,7 +579,7 @@ theorem lem12223ExtraL32_proved
     obtain ⟨-, -, -, -, -, hPH, -⟩ := hpre
     intro f hf
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hΦV hf, CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hPH (Lem22.frattini_map_le P hf))⟩
+      ⟨hΦV hf, CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hPH (frattini_map_le P hf))⟩
   exact Lem22.Extra3.false_of_extra3 h331 h1222
     ⟨hyp, hNE, hC, hpre, hUO, hcard, hexp, hΦ3, hZ, hΦV, hVΦ, hcent,
       ⟨V ⊓ pCoreOf 2 H, hX1, le_inf inf_le_left hV₀Z, hΦX, hV₀C⟩⟩

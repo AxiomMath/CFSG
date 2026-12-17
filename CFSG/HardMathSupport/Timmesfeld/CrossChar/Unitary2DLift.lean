@@ -22,11 +22,6 @@ theorem mem_liftGroup {D : Subgroup (MulAut (primeFormP h (idGram K n)))}
     {A : primeFormUnitary h (idGram K n)} :
     A ∈ liftGroup h n D ↔ primeFormConjHom h (idGram K n) A ∈ D := Iff.rfl
 
-theorem card_units_eq_three (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2) : Nat.card Kˣ = 3 := by
-  have := h.finite
-  rw [Nat.card_units, h.card, pow_mul', hq]
-  norm_num
-
 section Hom
 
 variable (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
@@ -51,13 +46,13 @@ theorem exists_comm_hom {D : Subgroup (MulAut (primeFormP h (idGram K n)))}
       GeneralLinearGroup.scalar (Fin n) u * N = N * GeneralLinearGroup.scalar (Fin n) u :=
     fun u N => GeneralLinearGroup.scalar_commute u N
   refine ⟨{ toFun := κ, map_one' := ?_, map_mul' := ?_ }, hκ⟩
-  · apply glScalar_injective hn0
+  · apply scalar_injective_fin hn0
     have h1 := hκ 1
     simp only [Subgroup.coe_one, mul_one, one_mul] at h1
     rw [map_one]
     exact (mul_eq_left.mp h1.symm)
   · intro Y Y'
-    apply glScalar_injective hn0
+    apply scalar_injective_fin hn0
     have e1 := hκ Y
     have e2 := hκ Y'
     have e3 := hκ (Y * Y')
@@ -107,7 +102,7 @@ theorem comm_hom_ker_iff {D : Subgroup (MulAut (primeFormP h (idGram K n)))}
     have := hκ Y
     rw [h2] at this
     have h3 : GeneralLinearGroup.scalar (Fin n) (κ Y) = 1 := (mul_eq_left.mp this.symm)
-    exact glScalar_injective hn0 (by rw [h3, map_one])
+    exact scalar_injective_fin hn0 (by rw [h3, map_one])
 
 theorem index_ker_comm_hom_le (hq : ℓ ^ f = 2)
     {D : Subgroup (MulAut (primeFormP h (idGram K n)))}
@@ -115,7 +110,7 @@ theorem index_ker_comm_hom_le (hq : ℓ ^ f = 2)
   have := h.finite
   rw [Subgroup.index_ker]
   have := Subgroup.card_le_card_group κ.range
-  rw [card_units_eq_three h hq] at this
+  rw [Malle.E27Lie.card_units_eq_three_of_pow_eq_two h hq] at this
   exact this
 
 end Hom
@@ -169,7 +164,7 @@ theorem exists_commuting_lift {D : Subgroup (MulAut (primeFormP h (idGram K n)))
     intro hle
     have := Subgroup.card_le_of_le hle
     omega
-  obtain ⟨t, htT, htZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨t, htT, htZ⟩ := not_le_iff_exists_mem_notMem.mp hnle
   obtain ⟨Y, hYκ, rfl⟩ := Subgroup.mem_map.mp htT
   refine ⟨(Y : primeFormUnitary h (idGram K n)), Y.2, ?_,
     (comm_hom_ker_iff hn hκ Y).mp hYκ⟩
@@ -211,7 +206,7 @@ theorem exists_commuting_lift_two {D : Subgroup (MulAut (primeFormP h (idGram K 
     have := Subgroup.card_le_of_le hle
     rw [Subgroup.card_bot] at this
     omega
-  obtain ⟨t, htT, htZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨t, htT, htZ⟩ := not_le_iff_exists_mem_notMem.mp hnle
   obtain ⟨Y, hYκ, rfl⟩ := Subgroup.mem_map.mp htT
   have hYA : Y ∈ κA.ker := (Subgroup.mem_inf.mp hYκ).1
   have hYB : Y ∈ κB.ker := (Subgroup.mem_inf.mp hYκ).2

@@ -14,6 +14,10 @@ public import CFSG.ClassicalInvolution.Q3.Q3OFSplit
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Glue7ChevStar
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.GroupTheory.CardMapInfKer
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -116,11 +120,11 @@ theorem nineteen_glue_seven (V : LieAutVocab10) (D : Data G) {V₀ Vsub : Subgro
   have hPcore_subH : CFSG.Open.IsSubnormal (pCoreOf 2 K) H :=
     hPcore_subK.trans hKsubHopen
   have hPcoreH : pCoreOf 2 (pCoreOf 2 K) ≤ pCoreOf 2 H :=
-    CFSG.CGT.Foote82.pCoreOf_le_pCoreOf_of_isSubnormal hPcore_subH
+    PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hPcore_subH
   rw [h.hO2] at hPcoreH
   have hPself : pCoreOf 2 (pCoreOf 2 K) = pCoreOf 2 K := by
     refine le_antisymm (CFSG.LieType.BorelTits.pCoreOf_le 2 _) ?_
-    exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ le_rfl
+    exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ le_rfl
       (by rw [Subgroup.subgroupOf_self]; infer_instance)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
   have hPbot : pCoreOf 2 K = ⊥ := by rw [← hPself]; exact le_bot_iff.mp hPcoreH
@@ -129,7 +133,7 @@ theorem nineteen_glue_seven (V : LieAutVocab10) (D : Data G) {V₀ Vsub : Subgro
       (f := K.subtype) K.subtype_injective).mp
     simpa [CFSG.Open.pCoreOf] using hPbot
   have hZcenterOdd : Odd (Nat.card (Subgroup.center ↥K)) :=
-    CFSG.Timmesfeld.Bridge.Asc72.CentralQuot.odd_card_center hKcore
+    GroupTheory.odd_card_center_of_pCore hKcore
   have hZodd : Odd (Nat.card (Zsub K)) := by
     rw [Zsub, Subgroup.card_map_of_injective K.subtype_injective]
     exact hZcenterOdd
@@ -292,7 +296,7 @@ theorem nineteen_glue_seven (V : LieAutVocab10) (D : Data G) {V₀ Vsub : Subgro
       have hEP : Permutes E P :=
         CFSG.GroupTheory.permutes_inf_of_le hE_NK (permutes_ES_of_ctx D h h28 hS hE hEel hEcard)
       have hEPN : Permutes (E.subgroupOf N) (P.subgroupOf N) :=
-        CFSG.Quasithin.H.Tri.subgroupOf_mul_comm hEN hPN hEP
+        subgroupOf_mul_comm hEN hPN hEP
       change Permutes ((E.subgroupOf N).map (QuotientGroup.mk' CK))
         ((S.subgroupOf N).map (QuotientGroup.mk' CK))
       rw [hSN_eq]
@@ -545,7 +549,7 @@ theorem nineteen_glue_seven (V : LieAutVocab10) (D : Data G) {V₀ Vsub : Subgro
       have hHne_top : H ≠ ⊤ := by
         intro hHtop
         have hcenter : Subgroup.center G = ⊥ :=
-          CFSG.Walter.center_eq_bot_of_isSimpleGroup D.standing.nonab
+          HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot D.standing.nonab
         have hA0center : A₀ ≤ Subgroup.center G := by
           intro a ha
           rw [Subgroup.mem_center_iff]
@@ -572,7 +576,7 @@ theorem nineteen_glue_seven (V : LieAutVocab10) (D : Data G) {V₀ Vsub : Subgro
         apply Subtype.ext
         exact hxeq
       have hKbar_cat : CFSG.Open.IsCatalogGroup ↥Kbar :=
-        CFSG.KCore.KProperNonab.catalogue_of_surjective CFSG.Open.isCatalogGroup_isoInvariant
+        CFSG.KCore.KProperNonab.catalogue_of_surjective GLTheoremA.H248.isoInvariant_isCatalogGroup
           D.standing.kProper K hKne_top hKbar_nonab φ hφ_surj
       let imgV : ↥V₀ →* G₀ := (QuotientGroup.mk' CK).comp (Subgroup.inclusion hV0N)
       have himgV_mem : ∀ x : ↥V₀, imgV x ∈ Vbar := fun x =>

@@ -3,6 +3,9 @@ module
 public import CFSG.GF2Type.Smith1979.CaseIIASp
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.LinearAlgebra.Transvection.Generation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -19,19 +22,6 @@ section GL3Perfect
 variable {X : Type*} [AddCommGroup X] [Module (ZMod 2) X] [FiniteDimensional (ZMod 2) X]
 
 omit [FiniteDimensional (ZMod 2) X] in
-theorem transvection_mul_self {φ : Module.Dual (ZMod 2) X} {c : X} (h : φ c = 0) :
-    LinearEquiv.transvection h * LinearEquiv.transvection h = 1 := by
-  refine LinearEquiv.ext fun x => ?_
-  simp only [mul_apply_eq_comp, LinearEquiv.transvection.apply, map_add, map_smul, h,
-    zero_smul, add_zero, FunLike.coe_one_eq_id, id_eq]
-  rw [add_assoc, ← smul_add, vec_add_self, smul_zero, add_zero]
-
-omit [FiniteDimensional (ZMod 2) X] in
-theorem transvection_inv {φ : Module.Dual (ZMod 2) X} {c : X} (h : φ c = 0) :
-    (LinearEquiv.transvection h)⁻¹ = LinearEquiv.transvection h :=
-  inv_eq_of_mul_eq_one_right (transvection_mul_self h)
-
-omit [FiniteDimensional (ZMod 2) X] in
 theorem commutator_transvection {φ ψ : Module.Dual (ZMod 2) X} {u w : X} (hφu : φ u = 0)
     (hψw : ψ w = 0) (hψu : ψ u = 0) (hφw : φ w = 1) :
     ⁅LinearEquiv.transvection hφu, LinearEquiv.transvection hψw⁆ =
@@ -41,9 +31,9 @@ theorem commutator_transvection {φ ψ : Module.Dual (ZMod 2) X} {u w : X} (hφu
   simp only [mul_apply_eq_comp, LinearEquiv.transvection.apply, map_add, map_smul, hφu, hψw,
     hψu, hφw, zero_smul, add_zero]
   simp only [one_smul, smul_add]
-  have h1 := vec_add_self (φ x • u)
-  have h2 := vec_add_self (ψ x • w)
-  have h3 := vec_add_self (ψ x • u)
+  have h1 := f2_add_self (φ x • u)
+  have h2 := f2_add_self (ψ x • w)
+  have h3 := f2_add_self (ψ x • u)
   linear_combination (norm := module) h1 + h2 + h3
 
 theorem transvection_mem_commutator (hX : finrank (ZMod 2) X = 3) {ψ : Module.Dual (ZMod 2) X}
@@ -79,8 +69,8 @@ theorem dilatransvection_mem_transvections (d : X ≃ₗ[ZMod 2] X)
     · exfalso
       have h1 : d v = 0 := by
         have := congrArg (fun m : X →ₗ[ZMod 2] X => m v) hfv
-        simp only [LinearEquiv.coe_coe, LinearMap.transvection.apply, h, one_smul] at this
-        rw [this, vec_add_self]
+        simp only [LinearEquiv.coe_toLinearMap, LinearMap.transvection.apply, h, one_smul] at this
+        rw [this, f2_add_self]
       have h2 : v = 0 := d.injective (by rw [h1, map_zero])
       rw [h2, map_zero] at h
       exact zero_ne_one h
@@ -166,7 +156,7 @@ theorem xacMap_invol (a c : V) (u : W) : xacMap ω a c (xacMap ω a c u) = u := 
   have e2 : ω (u + ω u a • (c : W) + ω u c • (a : W)) c = ω u c := by
     rw [add_assoc, map_add, LinearMap.add_apply, hpc, add_zero]
   rw [e1, e2]
-  have h := vec_add_self (ω u a • (c : W) + ω u c • (a : W))
+  have h := f2_add_self (ω u a • (c : W) + ω u c • (a : W))
   linear_combination (norm := module) h
 
 @[expose] noncomputable def xac (a c : V) : W ≃ₗ[ZMod 2] W :=
@@ -310,7 +300,7 @@ theorem IsGamma.xac_mem_commutator (hΓ : IsGamma ω V Γ) (D : SpData ω V)
     obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp h
     apply hc
     refine Submodule.mem_span_pair.mpr ⟨r, 1, ?_⟩
-    rw [one_smul, hr, add_assoc, vec_add_self, add_zero]
+    rw [one_smul, hr, add_assoc, f2_add_self, add_zero]
   obtain ⟨h, hha, hhc⟩ := exists_fix_apply_eq D.finrank_V hca hcba
   obtain ⟨γ, hγ, hγh⟩ := hΓ.onto h
   have hγa : γ (a : W) = (a : W) := by rw [hγh a, hha]
@@ -373,7 +363,7 @@ theorem IsGamma.alt_le_commutator (hΓ : IsGamma ω V Γ) (D : SpData ω V)
   have hae : ∀ i j : Fin 3, ω (a i : W) (e j) = if i = j then 1 else 0 := by
     intro i j
     rw [he j (a i)]
-    simp [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    simp [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, eq_comm]
   have hind : ∀ i j : Fin 3, i ≠ j → a j ∉ Submodule.span (ZMod 2) {a i} := by
     intro i j hij hmem
     obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp hmem

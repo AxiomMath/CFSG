@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoBlockAsmPair
 import CFSG.LocalAnalysis.StandardType.GGQTwoBlockAsmGen
 import CFSG.LocalAnalysis.StandardType.GGQTwoSixGensWindows
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSixDefs
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -47,10 +48,6 @@ private lemma qTwoChartAsm_disjoint_of_ne {N : ℕ} {I J : Finset (Fin N)}
   rw [Finset.disjoint_left]
   intro x hx hxJ
   exact h x hx x hxJ rfl
-
-private lemma qTwoChartAsm_card_node (i : Fin n) :
-    ({i.castSucc, i.succ} : Finset (Fin (n + 1))).card = 2 :=
-  qTwoChartAsm_card_pair (by simp only [Fin.val_castSucc, Fin.val_succ]; omega)
 
 private lemma qTwoChartAsm_card_edge {i k : Fin n} (hk : (k : ℕ) = (i : ℕ) + 1) :
     ({i.castSucc, i.succ, k.succ} : Finset (Fin (n + 1))).card = 3 := by
@@ -164,7 +161,7 @@ private lemma qTwoChartAsm_four_blocks_le_iSup_edge (hK : Nat.card K = 4) (hmN :
     hI₀ h₀ hI
 
 theorem node_iso (i : Fin n) : Nonempty (Su K 2 1 2 ≃* B.node i) := by
-  have hcard := qTwoChartAsm_card_node i
+  have hcard := card_nodePair i
   obtain ⟨e⟩ := B.blk_iso ({i.castSucc, i.succ} : Finset (Fin (n + 1)))
     (by omega) (by omega)
   rw [hcard] at e
@@ -184,10 +181,10 @@ theorem node_comm (hm : 4 ≤ m) (hmN : m ≤ n + 1) {i j : Fin n} (hij : (i : �
     calc (({i.castSucc, i.succ} : Finset (Fin (n + 1))) ∪ {j.castSucc, j.succ}).card
         ≤ ({i.castSucc, i.succ} : Finset (Fin (n + 1))).card +
           ({j.castSucc, j.succ} : Finset (Fin (n + 1))).card := Finset.card_union_le _ _
-      _ = 4 := by rw [qTwoChartAsm_card_node i, qTwoChartAsm_card_node j]
+      _ = 4 := by rw [card_nodePair i, card_nodePair j]
       _ ≤ m := hm
-  have hi := qTwoChartAsm_card_node i
-  have hj := qTwoChartAsm_card_node j
+  have hi := card_nodePair i
+  have hj := card_nodePair j
   exact B.commute_of_disjoint hmN hdisj hcard (by omega) (by omega) (by omega) (by omega)
 
 theorem edge_pair (hm : 3 ≤ m) (hmN : m ≤ n + 1) {i j : Fin n} (hij : (j : ℕ) = (i : ℕ) + 1) :
@@ -405,7 +402,7 @@ theorem node_farEdge (hm : 5 ≤ m) (hmN : m ≤ n + 1) {i j k : Fin n} (hk : (k
   rw [B.edge_of_adj hk]
   have hjk : ({j.castSucc, j.succ, k.succ} : Finset (Fin (n + 1))).card = 3 :=
     qTwoChartAsm_card_edge hk
-  have hi := qTwoChartAsm_card_node i
+  have hi := card_nodePair i
   have hdisj : Disjoint ({i.castSucc, i.succ} : Finset (Fin (n + 1)))
       {j.castSucc, j.succ, k.succ} := by
     refine qTwoChartAsm_disjoint_of_ne ?_
@@ -505,9 +502,9 @@ theorem iSup_edge (hK : Nat.card K = 4) (hn : 5 ≤ n) (hm : 4 ≤ m) (hmN : m �
       exact B.blk_le _ (by omega) (by omega)
     · rw [B.edge_of_not_adj h]
       refine sup_le ?_ ?_
-      · have hc := qTwoChartAsm_card_node i
+      · have hc := card_nodePair i
         exact B.blk_le _ (by omega) (by omega)
-      · have hc := qTwoChartAsm_card_node j
+      · have hc := card_nodePair j
         exact B.blk_le _ (by omega) (by omega)
   · calc H = (⨆ (I : Finset (Fin (n + 1))) (_ : I.card = 4), B.blk I) := B.gen.symm
       _ ≤ ⨆ (i : Fin n) (j : Fin n) (_ : i < j), B.edge i j :=

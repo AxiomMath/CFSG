@@ -8,6 +8,13 @@ import CFSG.LocalAnalysis.GH72.Alignment
 import CFSG.LocalAnalysis.GH72.Sec2
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.LocalAnalysis.GH72.Sec4Residual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -15,7 +22,7 @@ namespace CFSG.GH72
 
 open Subgroup CFSG.ABGLocalTools
 open CFSG.GorensteinWalter (twoResidualOf)
-open CFSG.CGT.Foote81L6.TStruct (IsFourIn isElemAbelian_two_iff)
+open CFSG.CGT.Foote81L6.TStruct (IsFourIn)
 
 section Transfer
 
@@ -48,41 +55,6 @@ section Generic
 
 variable {Y : Type*} [Group Y] [Finite Y]
 
-theorem inf_centralizer_ne_bot_of_isPGroup {R N : Subgroup Y} (hR : IsPGroup 2 R) (hNR : N ≤ R)
-    (hRN : R ≤ normalizer (N : Set Y)) (hN : N ≠ ⊥) : N ⊓ centralizer (R : Set Y) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have : (N.subgroupOf R).Normal := (normal_subgroupOf_iff_le_normalizer hNR).2 hRN
-  have hne : N.subgroupOf R ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [eq_bot_iff]
-    intro x hx
-    have hx' : (⟨x, hNR hx⟩ : R) ∈ N.subgroupOf R := hx
-    rw [h, mem_bot] at hx'
-    exact (mem_bot).2 (congrArg Subtype.val hx')
-  intro hbot
-  apply Group.IsNilpotent.inf_center_ne_bot_of_normal hne
-  rw [eq_bot_iff]
-  rintro x hx
-  obtain ⟨hxN, hxZ⟩ := mem_inf.1 hx
-  have hx' : (x : Y) ∈ N ⊓ centralizer (R : Set Y) := by
-    refine mem_inf.2 ⟨hxN, mem_centralizer_iff.2 fun r hr => ?_⟩
-    exact congrArg Subtype.val (mem_center_iff.1 hxZ ⟨r, hr⟩)
-  rw [hbot, mem_bot] at hx'
-  exact (mem_bot).2 (Subtype.ext hx')
-
-theorem exists_orderOf_eq_two_of_isPGroup {N : Subgroup Y} (hN : IsPGroup 2 N) (hne : N ≠ ⊥) :
-    ∃ t ∈ N, orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hN
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [pow_zero, card_eq_one] at hk
-    exact hne hk
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := ↥N) 2 (by rw [hk]; exact dvd_pow_self 2 hk0)
-  exact ⟨t, t.2, by rwa [Subgroup.orderOf_coe]⟩
-
 theorem exists_mem_center_of_normal_le_centralizer {R N : Subgroup Y} (hR : IsSylowOf 2 R ⊤)
     (hNn : N.Normal) (hN : IsPGroup 2 N)
     (hNC : N ≤ centralizer (twoResidualOf (⊤ : Subgroup Y) : Set Y)) (hne : N ≠ ⊥) :
@@ -93,8 +65,8 @@ theorem exists_mem_center_of_normal_le_centralizer {R N : Subgroup Y} (hR : IsSy
     have h := hR.eq_of_le le_sup_left le_top (hR.isPGroup.to_sup_of_normal_right hN)
     rw [← h]
     exact le_sup_right
-  obtain ⟨t, ht, ht2⟩ := exists_orderOf_eq_two_of_isPGroup (hN.to_le inf_le_left)
-    (inf_centralizer_ne_bot_of_isPGroup hR.isPGroup hNR (le_normalizer_of_normal) hne)
+  obtain ⟨t, ht, ht2⟩ := ABGTheoremB.exists_orderOf_eq_two (hN.to_le inf_le_left)
+    (inf_centralizer_ne_bot_of_normalized hR.isPGroup hNR (le_normalizer_of_normal) hne)
   obtain ⟨htN, htR⟩ := mem_inf.1 ht
   refine ⟨t, hNR htN, ht2, mem_center_iff.2 fun g => ?_⟩
   obtain ⟨n, hn⟩ := exists_relIndex_twoResidualOf (⊤ : Subgroup Y)
@@ -204,8 +176,8 @@ theorem O_le_O_of_le_normalizer {K H : Subgroup G} (hKH : K ≤ H)
       show h * (h⁻¹ * (y : G) * h) * h⁻¹ = y
       group
     have hle : (CFSG.oddCore K).map φ ≤ CFSG.oddCore K :=
-      le_oddCore_of_normal ((CFSG.oddCore_normal K).map φ hφs)
-        (Odd.of_dvd_nat odd_card_oddCore (card_map_dvd _ _))
+      ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal ((CFSG.oddCore_normal K).map φ hφs)
+        (Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore (card_map_dvd _ _))
     obtain ⟨y, hy, rfl⟩ := hx
     exact ⟨φ y, hle ⟨y, hy, rfl⟩, rfl⟩
   have hnorm : H ≤ normalizer (O K : Set G) := fun h hh => mem_normalizer_iff.2 fun x =>
@@ -215,7 +187,7 @@ theorem O_le_O_of_le_normalizer {K H : Subgroup G} (hKH : K ≤ H)
       rwa [e] at h1⟩
   have hOKH : O K ≤ H := (map_subtype_le _).trans hKH
   have hsub : (O K).subgroupOf H ≤ CFSG.oddCore H :=
-    le_oddCore_of_normal ((normal_subgroupOf_iff_le_normalizer hOKH).2 hnorm) (by
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal ((normal_subgroupOf_iff_le_normalizer hOKH).2 hnorm) (by
       rw [show Nat.card ((O K).subgroupOf H) = Nat.card (O K) from
         Nat.card_congr (subgroupOfEquivOfLe hOKH).toEquiv]
       exact card_O_odd K)
@@ -268,7 +240,7 @@ theorem exists_isIsolatedIn_of_isIsolatedIn_twoResidualOf {H : Subgroup G} {z : 
   have hzbar1 : (QuotientGroup.mk ⟨z, hzH⟩ : Bar H) ≠ 1 := by
     intro h
     have hzO : z ∈ O H := ⟨_, (QuotientGroup.eq_one_iff _).1 h, rfl⟩
-    have h1 := eq_one_of_mul_self_of_odd (card_O_odd H) hzO hz2
+    have h1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (card_O_odd H) hzO hz2
     have h2 := hz.2.1
     rw [h1, orderOf_one] at h2
     exact absurd h2 (by norm_num)
@@ -312,7 +284,7 @@ theorem exists_isIsolatedIn_of_isCyclic_or_isDih
   have hTbar : IsSylowOf 2 (bar H T) (twoResidualOf (⊤ : Subgroup (Bar H))) := by
     rw [← bar_twoResidualOf]
     exact isSylowOf_bar hLH hT
-  have hO : CFSG.oddCore (Bar H) = ⊥ := oddCore_quotient_oddCore_eq_bot H
+  have hO : CFSG.oddCore (Bar H) = ⊥ := ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H
   have hEbar : IsE16 (bar H E) := hE.bar hEH
   have key : twoResidualOf ⊤ ⊓
       centralizer (twoResidualOf (⊤ : Subgroup (Bar H)) : Set (Bar H)) = ⊥ ∧
@@ -323,7 +295,7 @@ theorem exists_isIsolatedIn_of_isCyclic_or_isDih
       have hKodd := odd_card_of_isSylowOf_bot hTbar
       have hKbot : twoResidualOf (⊤ : Subgroup (Bar H)) = ⊥ := by
         rw [eq_bot_iff, ← hO]
-        exact le_oddCore_of_normal inferInstance hKodd
+        exact ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance hKodd
       refine ⟨by rw [hKbot, bot_inf_eq], fun h => ?_⟩
       have hle : bar H E ≤ centralizer (twoResidualOf (⊤ : Subgroup (Bar H)) : Set (Bar H)) := by
         rw [hKbot]
@@ -497,9 +469,9 @@ theorem exists_factors_of
             (fun x hx => congrArg Subtype.val (IsKleinFour.mul_self (⟨x, hx⟩ : T₁.subgroupOf K)))
             (fun x hx => congrArg Subtype.val (IsKleinFour.mul_self (⟨x, hx⟩ : T₂.subgroupOf K)))
             hc' hx
-        refine ⟨isElemAbelian_two_iff.2 hsq, ?_⟩
-        rw [← hsup', CFSG.CGT.Foote81L6.card_sup_of_le_normalizer
-          (CFSG.CGT.Foote81L6.le_normalizer_of_comm hc') hinf', hk₁'.card_four, hk₂'.card_four]
+        refine ⟨KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 hsq, ?_⟩
+        rw [← hsup', inv_card_sup
+          (le_normalizer_of_elementwise_commute hc') hinf', hk₁'.card_four, hk₂'.card_four]
       obtain ⟨F₁, F₂, hn₁, hn₂, hi, ho, hF₁, hF₂, hs₁, hs₂⟩ :=
         hWalter hOX h2X _ _ _ hT' hE hk₁' hk₂' hsup' hinf' hfus'
       have hA : ∀ F P : Subgroup K, IsKleinFour P → (IsL2OrA7 F 5 ∨ F = P) → IsAStarFactor F := by
@@ -645,7 +617,7 @@ theorem prop_4_3_core_of
       _ < Nat.card G := by
         have h := card_lt_of_lt (lt_top_iff_ne_top.2 hH)
         rwa [card_top] at h
-  exact exists_factors_of hWalter 𝔖.mc.ih (oddCore_quotient_oddCore_eq_bot H) hTbar hsupb
+  exact exists_factors_of hWalter 𝔖.mc.ih (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H) hTbar hsupb
     hinfb hcommb hd₁ hd₂ hfus hcard
 
 end Sec4Setting

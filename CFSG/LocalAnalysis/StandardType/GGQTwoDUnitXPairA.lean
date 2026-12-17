@@ -22,161 +22,9 @@ variable {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Fins
   {ε : Equiv.Perm (Fin m) ≃* ↥(ggAutomizer L Bs)} {βL : Additive ↥Bs ≃+ DVec m} {ω : F0ˣ}
   {a b c : Fin m} {α : MulAut ↥Bs} {g : G} {b' : ↥Bs}
 
-lemma qtwoDB21_dBasis_apply (m : ℕ) (i : Fin m) :
-    dBasis m i = Pi.single i (1 : ZMod 3) :=
-  Pi.basisFun_apply (ZMod 3) (Fin m) i
-
-lemma qtwoDB21_dTau_false (m : ℕ) (a b : Fin m) :
-    dTau m false a b = dPerm m (Equiv.swap a b) := by
-  simp [dTau]
-
 lemma qtwoDB21_neg_one_smul_zmod (x : ZMod 3) : (-1 : ZMod 3) • x = -x := by
   revert x
   decide
-
-lemma qtwoDB21_dSign_fixes_single {m : ℕ} {a b c : Fin m} (hca : c ≠ a)
-    (hcb : c ≠ b) :
-    dSign m a b (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3) := by
-  rw [← qtwoDB21_dBasis_apply, dSign_apply, ite_eq_right (by tauto), one_smul,
-    qtwoDB21_dBasis_apply]
-
-lemma qtwoDB21_dTau_fixes_single {m : ℕ} {i j c : Fin m} {sgn : Bool}
-    (hij : i ≠ j) (h : dTau m sgn i j (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3)) :
-    c ≠ i ∧ c ≠ j := by
-  constructor
-  · intro hci
-    subst hci
-    rw [← qtwoDB21_dBasis_apply, dTau_apply_left m sgn hij] at h
-    have h2 := congrFun h c
-    simp [Pi.single_eq_of_ne' (Ne.symm hij), Pi.single_eq_same] at h2
-  · intro hcj
-    subst hcj
-    rw [← qtwoDB21_dBasis_apply, dTau_apply_right m sgn hij] at h
-    have h2 := congrFun h c
-    simp [Pi.single_eq_of_ne' hij, Pi.single_eq_same] at h2
-
-lemma qtwoDB21_dSign_mem_dEven (m : ℕ) {a b : Fin m} (hab : a ≠ b) :
-    dSign m a b ∈ dEven m := by
-  have h : dSign m a b = (dPerm m (Equiv.swap a b))⁻¹ * dTau m true a b := by
-    rw [dTau, ite_eq_left rfl, ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [h]
-  exact (dEven m).mul_mem ((dEven m).inv_mem (dPerm_mem_dEven m _))
-    (dTau_mem_dEven m true hab)
-
-lemma qtwoDB21_dSign_comm_dPerm {m : ℕ} {c d : Fin m} {σ : Equiv.Perm (Fin m)}
-    (hσc : σ c = c) (hσd : σ d = d) :
-    dSign m c d * dPerm m σ = dPerm m σ * dSign m c d := by
-  refine (dBasis m).ext' fun i => ?_
-  simp only [mul_apply_eq_comp, dPerm_apply, dSign_apply, map_smul]
-  congr 1
-  have hiff : (σ i = c ∨ σ i = d) ↔ (i = c ∨ i = d) := by
-    constructor
-    · rintro (h | h)
-      · left
-        exact σ.injective (by rw [h, hσc])
-      · right
-        exact σ.injective (by rw [h, hσd])
-    · rintro (h | h)
-      · left; rw [h, hσc]
-      · right; rw [h, hσd]
-  by_cases h : i = c ∨ i = d
-  · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
-  · rw [ite_eq_right (fun hh => h (hiff.mp hh)), ite_eq_right h]
-
-theorem qtwoDB21_X_le_centralizer (_hbase : QTwoUnitBase p B Bs x L ψ ε)
-    (hcoords : QTwoUnitCoords Bs x L 𝒦 M e e' ψ ε βL ω)
-    (hdel : QTwoUnitDel Bs βL a b c α g b') :
-    qtwoDelX ψ c g ≤ Subgroup.centralizer ({(b' : G)} : Set G) := by
-  classical
-  have hcoord : βL (Additive.ofMul b') = Pi.single c 1 := hdel.coord
-  have hJ₁ : (coordBlockSU F0 2 1 (Finset.univ.erase c)).map ψ ≤
-      Subgroup.centralizer ({(b' : G)} : Set G) := by
-    rw [Subgroup.map_le_iff_le_comap]
-    intro u hu
-    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    let cfun : Fin m → F0ˣ := fun i => ω ^ (βL (Additive.ofMul b') i).val
-    have hcf : ∀ k ∈ Finset.univ.erase c, cfun k = 1 := by
-      intro k hk
-      rw [Finset.mem_erase] at hk
-      simp only [cfun, hcoord]
-      rw [Pi.single_eq_of_ne' (Ne.symm hk.1), ZMod.val_zero, pow_zero]
-    have hconst : ∀ i ∈ Finset.univ.erase c, ∀ j ∈ Finset.univ.erase c,
-        (cfun i : F0) = (cfun j : F0) := by
-      intro i hi j hj
-      rw [hcf i hi, hcf j hj]
-    obtain ⟨u', hu'mat, hu'ψ⟩ := hcoords.induces b' u
-    have hcomm : qTwoChartTwoThree_diag cfun * (u : GL (Fin m) F0) =
-        (u : GL (Fin m) F0) * qTwoChartTwoThree_diag cfun := by
-      apply Units.ext
-      change Matrix.diagonal (fun i => (cfun i : F0)) *
-          ((u : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) =
-        ((u : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) *
-          Matrix.diagonal (fun i => (cfun i : F0))
-      exact diagonal_mul_comm_of_mem_coordBlockSU hu hconst
-    have hu'u : u' = u := by
-      have h1 : (u' : GL (Fin m) F0) = (u : GL (Fin m) F0) := by
-        rw [hu'mat]
-        calc qTwoChartTwoThree_diag cfun * (u : GL (Fin m) F0) *
-              (qTwoChartTwoThree_diag cfun)⁻¹
-            = ((u : GL (Fin m) F0) * qTwoChartTwoThree_diag cfun) *
-                (qTwoChartTwoThree_diag cfun)⁻¹ := by rw [hcomm]
-          _ = (u : GL (Fin m) F0) := by group
-      exact Subtype.ext h1
-    have h1 : (ψ u : G) = (b' : G) * ψ u * (b' : G)⁻¹ := by
-      rw [← hu'ψ, hu'u]
-    have hcommb : (b' : G) * ψ u = ψ u * (b' : G) := by
-      conv_rhs => rw [h1]
-      group
-    exact hcommb
-  have hαb' : α b' = b' := by
-    have h2 : Additive.ofMul (α b') = Additive.ofMul b' := by
-      apply βL.injective
-      rw [hdel.sign b', hcoord]
-      exact qtwoDB21_dSign_fixes_single hdel.hca hdel.hcb
-    exact Additive.ofMul.injective h2
-  have hgb' : g * (b' : G) * g⁻¹ = (b' : G) := by
-    rw [← hdel.conj b', hαb']
-  have hginv : g⁻¹ * (b' : G) = (b' : G) * g⁻¹ := by
-    have h := congrArg (fun z => g⁻¹ * z) hgb'
-    rw [show g⁻¹ * (g * (b' : G) * g⁻¹) = (b' : G) * g⁻¹ by group] at h
-    exact h.symm
-  have hJ₂ : ((coordBlockSU F0 2 1 (Finset.univ.erase c)).map ψ).map
-      (MulAut.conj g).toMonoidHom ≤ Subgroup.centralizer ({(b' : G)} : Set G) := by
-    rintro z ⟨w, hw, rfl⟩
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hw
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    have hbu : (b' : G) * ψ u = ψ u * (b' : G) :=
-      Subgroup.mem_centralizer_iff.mp (hJ₁ ⟨u, hu, rfl⟩) (b' : G) (Set.mem_singleton _)
-    calc (b' : G) * ((MulAut.conj g) (ψ u))
-        = (b' : G) * (g * ψ u * g⁻¹) := by rw [MulAut.conj_apply]
-      _ = (g * (b' : G) * g⁻¹) * (g * ψ u * g⁻¹) := by conv_lhs => rw [← hgb']
-      _ = g * (b' : G) * ψ u * g⁻¹ := by group
-      _ = g * ((b' : G) * ψ u) * g⁻¹ := by group
-      _ = g * (ψ u * (b' : G)) * g⁻¹ := by rw [hbu]
-      _ = (g * ψ u * g⁻¹) * (g * (b' : G) * g⁻¹) := by group
-      _ = (g * ψ u * g⁻¹) * (b' : G) := by rw [hgb']
-      _ = ((MulAut.conj g) (ψ u)) * (b' : G) := by rw [MulAut.conj_apply]
-  rw [qtwoDelX]
-  exact sup_le hJ₁ hJ₂
-
-omit [Finite G] in
-lemma qtwoDB21_fixes_b'
-    (hXc : qtwoDelX ψ c g ≤ Subgroup.centralizer ({(b' : G)} : Set G))
-    {r : MulAut ↥Bs} (hr : r ∈ ggAutomizer (qtwoDelX ψ c g) Bs) :
-    r b' = b' := by
-  obtain ⟨n, hnX, hnN, hna⟩ := mem_ggAutomizer_iff.mp hr
-  have hcomm : n * (b' : G) = (b' : G) * n :=
-    (Subgroup.mem_centralizer_iff.mp (hXc hnX) (b' : G) (Set.mem_singleton _)).symm
-  apply Subtype.ext
-  rw [hna b']
-  rw [hcomm]
-  group
 
 lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
     (hcoords : QTwoUnitCoords Bs x L 𝒦 M e e' ψ ε βL ω)
@@ -192,21 +40,21 @@ lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
       a₀ * r * a₀⁻¹ = ((ε (Equiv.swap p₀ p₁) : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) ∧
       a₀ * r' * a₀⁻¹ = ((ε (Equiv.swap p₁ p₂) : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) := by
   classical
-  have hXc := qtwoDB21_X_le_centralizer hbase hcoords hdel
-  have hrb' : r b' = b' := qtwoDB21_fixes_b' hXc hrA
-  have hr'b' : r' b' = b' := qtwoDB21_fixes_b' hXc hr'A
+  have hXc := qtwoDB20_X_le_centralizer hbase hcoords hdel
+  have hrb' : r b' = b' := qtwoDB20_fixes_b' hXc hrA
+  have hr'b' : r' b' = b' := qtwoDB20_fixes_b' hXc hr'A
   obtain ⟨sgn, i, j, hij, hact⟩ := hcoords.coxRoot r hrC
   obtain ⟨sgn', i', j', hi'j', hact'⟩ := hcoords.coxRoot r' hr'C
   have hfix : dTau m sgn i j (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3) := by
     have h1 : βL (Additive.ofMul (r b')) = βL (Additive.ofMul b') := by rw [hrb']
     rw [hact b', hdel.coord] at h1
     exact h1
-  obtain ⟨hci, hcj⟩ := qtwoDB21_dTau_fixes_single hij hfix
+  obtain ⟨hci, hcj⟩ := CFSG.StandardType.QTwo.qtwoDB20_dTau_fixes_single hij hfix
   have hfix' : dTau m sgn' i' j' (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3) := by
     have h1 : βL (Additive.ofMul (r' b')) = βL (Additive.ofMul b') := by rw [hr'b']
     rw [hact' b', hdel.coord] at h1
     exact h1
-  obtain ⟨hci', hcj'⟩ := qtwoDB21_dTau_fixes_single hi'j' hfix'
+  obtain ⟨hci', hcj'⟩ := CFSG.StandardType.QTwo.qtwoDB20_dTau_fixes_single hi'j' hfix'
   have hnc' : dTau m sgn i j * dTau m sgn' i' j' ≠ dTau m sgn' i' j' * dTau m sgn i j := by
     intro h
     apply hnc
@@ -245,17 +93,17 @@ lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
   obtain ⟨hdc, hd0, hd1, hd2⟩ := hd
   have hcd : c ≠ d := fun h => hdc h.symm
   let D : DVec m ≃ₗ[ZMod 3] DVec m := dSign m c d
-  have hDmem : D ∈ dEven m := qtwoDB21_dSign_mem_dEven m hcd
+  have hDmem : D ∈ dEven m := CFSG.StandardType.QTwo.qtwoDB20_dSign_mem_dEven m hcd
   have hDcomm1 : D * dTau m false p₀ p₁ * D⁻¹ = dTau m false p₀ p₁ := by
     have h1 : D * dPerm m (Equiv.swap p₀ p₁) = dPerm m (Equiv.swap p₀ p₁) * D :=
-      qtwoDB21_dSign_comm_dPerm
+      CFSG.StandardType.QTwo.qtwoDB20_dSign_comm_dPerm
         (Equiv.swap_apply_of_ne_of_ne hc0 hc1) (Equiv.swap_apply_of_ne_of_ne hd0 hd1)
     have h2 : dTau m false p₀ p₁ = dPerm m (Equiv.swap p₀ p₁) := by simp [dTau]
     rw [h2, h1]
     group
   have hDcomm2 : D * dTau m false p₁ p₂ * D⁻¹ = dTau m false p₁ p₂ := by
     have h1 : D * dPerm m (Equiv.swap p₁ p₂) = dPerm m (Equiv.swap p₁ p₂) * D :=
-      qtwoDB21_dSign_comm_dPerm
+      CFSG.StandardType.QTwo.qtwoDB20_dSign_comm_dPerm
         (Equiv.swap_apply_of_ne_of_ne hc1 hc2) (Equiv.swap_apply_of_ne_of_ne hd1 hd2)
     have h2 : dTau m false p₁ p₂ = dPerm m (Equiv.swap p₁ p₂) := by simp [dTau]
     rw [h2, h1]
@@ -313,7 +161,7 @@ lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
         _ = D * dTau m false p₁ p₂ * D⁻¹ := by rw [hVconj2]
         _ = dTau m false p₁ p₂ := hDcomm2
   have hV'fix' : V' (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3) := by
-    rw [← qtwoDB21_dBasis_apply]; exact hV'fix
+    rw [← CFSG.StandardType.QTwo.qtwoDB20_dBasis_apply]; exact hV'fix
   obtain ⟨a₀, ha₀J, ha₀V'⟩ := hcoords.join_onto V' hV'mem
   obtain ⟨n, -, hnN, hnact⟩ := exists_lift_of_mem_ggAutomizerJoin ha₀J
   have hainv : ∀ s : ↥Bs, βL (Additive.ofMul (a₀⁻¹ s)) = V'⁻¹ (βL (Additive.ofMul s)) := by
@@ -337,7 +185,7 @@ lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
         dPerm m (Equiv.swap p₀ p₁) (βL (Additive.ofMul s)) :=
       hcoords.perm (Equiv.swap p₀ p₁) s
     rw [h1, h2]
-    simpa only [mul_apply_eq_comp, qtwoDB21_dTau_false] using hcomp
+    simpa only [mul_apply_eq_comp, plh_dTau_false] using hcomp
   · refine MulEquiv.ext fun s => ?_
     apply Additive.ofMul.injective
     apply βL.injective
@@ -351,7 +199,7 @@ lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
         dPerm m (Equiv.swap p₁ p₂) (βL (Additive.ofMul s)) :=
       hcoords.perm (Equiv.swap p₁ p₂) s
     rw [h1, h2]
-    simpa only [mul_apply_eq_comp, qtwoDB21_dTau_false] using hcomp
+    simpa only [mul_apply_eq_comp, plh_dTau_false] using hcomp
 
 end CFSG.StandardType.QTwo
 

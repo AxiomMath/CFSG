@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveOmeCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveOmeLevi
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveZetAut
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,11 +49,6 @@ theorem transvection_mem_leviQ {i k : Fin 4} (hik : i ≠ k) (hi : i ≠ Fin.las
         fun h => absurd h.1 hi, add_zero]
   · rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply_eq, single_apply,
       ite_eq_right_iff.2 fun h => absurd h.1 hi, add_zero]
-
-theorem eq_one_of_commutator_eq_self {G : Type*} [Group G] {H : Subgroup G} (hH : ⁅H, H⁆ = H)
-    {A : Type*} [CommGroup A] (f : H →* A) (x : H) : f x = 1 := by
-  have : Group.IsPerfect H := Subgroup.isPerfect_iff.2 hH
-  exact Group.Abelianization.commutator_le_ker f Group.IsPerfect.mem_commutator
 
 end Generic
 
@@ -141,7 +137,7 @@ theorem IsFieldModuleData.mem_sup_iff (h : IsFieldModuleData N W₁ S₀ p b) (h
       rw [← h.eq_one_iff _ (mul_mem hg (inv_mem hwN)), h.map_mul _ hg _ (inv_mem hwN),
         h.map_inv hwN, hpw, mul_inv_cancel]
     rw [show g = g * w⁻¹ * w by group]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right hw)
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right hw)
 
 @[expose] def IsFieldModuleData.leviPre (h : IsFieldModuleData N W₁ S₀ p b) : Subgroup G where
   carrier := {g | g ∈ N ∧ p g ∈ leviQ F}
@@ -154,22 +150,6 @@ theorem IsFieldModuleData.mem_sup_iff (h : IsFieldModuleData N W₁ S₀ p b) (h
   inv_mem' := fun {x} hx => ⟨inv_mem hx.1, by
     rw [h.map_inv hx.1]
     exact inv_mem hx.2⟩
-
-theorem exists_ne_zero_ne_one_of_card_four (hF : Nat.card F = 4) : ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 := by
-  classical
-  have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype F := Fintype.ofFinite F
-  by_contra hne
-  push Not at hne
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1} := by
-    intro x _
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [hne x hx]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hF] at h1
-  have h2 := Finset.card_le_two (a := (0 : F)) (b := 1)
-  omega
 
 omit [Finite G] in
 theorem IsFieldModuleData.commutator_leviPre (h : IsFieldModuleData N W₁ S₀ p b)

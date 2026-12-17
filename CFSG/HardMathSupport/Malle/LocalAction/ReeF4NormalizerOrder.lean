@@ -8,6 +8,10 @@ public import CFSG.RankThree.PartOne.SEITZ12.TConj
 public import CFSG.RankThree.PartOne.SEITZ7.SzPairK
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSz32Local
 public import CFSG.RankThree.PartOne.SEITZ12.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,36 +27,6 @@ lemma card_normalizer_subgroupOf (A T : Subgroup G) (h : T ≤ A) :
   rw [← Subgroup.subgroupOf_normalizer_eq h, ← inf_comm,
     ← Subgroup.inf_subgroupOf_right]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-
-lemma card_normalizer_map_conj (T : Subgroup G) (g : G) :
-    Nat.card (Subgroup.normalizer ((T.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) =
-      Nat.card (Subgroup.normalizer (T : Set G)) := by
-  rw [← Subgroup.map_equiv_normalizer_eq T (MulAut.conj g)]
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-lemma card_sup_of_commute {S₁ S₂ : Subgroup G} (hcomm : ∀ x ∈ S₁, ∀ y ∈ S₂, x * y = y * x)
-    (hinf : S₁ ⊓ S₂ = ⊥) : Nat.card ↥(S₁ ⊔ S₂) = Nat.card S₁ * Nat.card S₂ := by
-  let φ : S₁ × S₂ →* G :=
-    MonoidHom.noncommCoprod S₁.subtype S₂.subtype fun x y => hcomm x x.2 y y.2
-  have hφ : ∀ x : S₁, ∀ y : S₂, φ (x, y) = (x : G) * y := fun x y => rfl
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨x, y⟩ h
-    rw [hφ] at h
-    have hx : (x : G) = ((y : G))⁻¹ := eq_inv_of_mul_eq_one_left h
-    have hxy : (x : G) ∈ S₁ ⊓ S₂ := ⟨x.2, hx ▸ S₂.inv_mem y.2⟩
-    rw [hinf, Subgroup.mem_bot] at hxy
-    have hy : (y : G) = 1 := by rw [hxy, one_mul] at h; exact h
-    exact Prod.ext (Subtype.ext hxy) (Subtype.ext hy)
-  have hrange : φ.range = S₁ ⊔ S₂ := by
-    apply le_antisymm
-    · rintro _ ⟨⟨x, y⟩, rfl⟩
-      rw [hφ]
-      exact mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right y.2)
-    · refine sup_le (fun x hx => ⟨(⟨x, hx⟩, 1), ?_⟩) (fun y hy => ⟨(1, ⟨y, hy⟩), ?_⟩)
-      · rw [hφ]; simp
-      · rw [hφ]; simp
-  rw [← hrange, ← Nat.card_prod, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
 
 lemma two_mul_card_dvd [Finite G] {H N : Subgroup G} (hHN : H ≤ N) {t : G} (htN : t ∈ N)
     (htH : t ∈ Subgroup.normalizer (H : Set G)) (ht2 : t * t ∈ H) (ht : t ∉ H) :
@@ -88,36 +62,12 @@ section Suzuki
 
 variable {G : Type*} [Group G]
 
-lemma map_conj_conj_of_mul_self {t : G} (ht2 : t * t = 1) (S : Subgroup G) :
-    (S.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = S := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    convert hy using 1
-    simp only [hti, mul_assoc]
-    rw [← mul_assoc, ht2, one_mul, mul_one]
-  · intro hx
-    refine ⟨t * x * t⁻¹, ⟨x, hx, rfl⟩, ?_⟩
-    simp only [hti, mul_assoc]
-    rw [← mul_assoc, ht2, one_mul, mul_one]
-
-lemma mem_normalizer_of_commute {S : Subgroup G} {x : G} (h : ∀ y ∈ S, x * y = y * x) :
-    x ∈ Subgroup.normalizer (S : Set G) :=
-  Subgroup.centralizer_le_normalizer (S : Set G)
-    (Subgroup.mem_centralizer_iff.2 fun y hy => (h y hy).symm)
-
-lemma map_conj_eq_of_commute {S : Subgroup G} {x : G} (h : ∀ y ∈ S, x * y = y * x) :
-    S.map (MulAut.conj x).toMonoidHom = S :=
-  map_conj_eq_of_mem_normalizer (mem_normalizer_of_commute h)
-
 lemma card_sup_conj_of_swap {A B T : Subgroup G} {t : G} (hTA : T ≤ A)
     (hAB : A ⊓ B = ⊥) (hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x)
     (hBt : A.map (MulAut.conj t).toMonoidHom = B) :
     Nat.card ↥(T ⊔ T.map (MulAut.conj t).toMonoidHom) = Nat.card T * Nat.card T := by
   have hTB : T.map (MulAut.conj t).toMonoidHom ≤ B := hBt ▸ Subgroup.map_mono hTA
-  rw [card_sup_of_commute (fun x hx y hy => hcomm x (hTA hx) y (hTB hy)) ?_,
+  rw [card_sup_of_comm (fun x hx y hy => hcomm x (hTA hx) y (hTB hy)) ?_,
     Subgroup.card_map_of_injective (MulAut.conj t).injective]
   rw [eq_bot_iff, ← hAB]
   exact inf_le_inf hTA hTB
@@ -142,15 +92,15 @@ theorem twenty_thousand_dvd_card_normalizer [Finite G] (Γ A B T : Subgroup G) (
     intro x hx
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have h1 : T.map (MulAut.conj x).toMonoidHom = T :=
-      map_conj_eq_of_mem_normalizer hx.2
+      map_conj_eq_of_mem_normalizer' hx.2
     have h2 : TB.map (MulAut.conj x).toMonoidHom = TB :=
-      map_conj_eq_of_commute (hNAcomm x hx)
+      compT_map_conj_eq_self (hNAcomm x hx)
     show P.map (MulAut.conj x).toMonoidHom = P
     rw [hP, Subgroup.map_sup, h1, h2]
   have htP : t ∈ Subgroup.normalizer (P : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show P.map (MulAut.conj t).toMonoidHom = P
-    rw [hP, Subgroup.map_sup, map_conj_conj_of_mul_self ht2, sup_comm]
+    rw [hP, Subgroup.map_sup, map_conj_map_conj_of_mul_self ht2, sup_comm]
   have hNBP : NB ≤ Subgroup.normalizer (P : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     exact mul_mem (mul_mem htP (hNAP hx)) (inv_mem htP)
@@ -164,18 +114,18 @@ theorem twenty_thousand_dvd_card_normalizer [Finite G] (Γ A B T : Subgroup G) (
   have hNBc : Nat.card NB = 100 := by
     rw [hNBdef, Subgroup.card_map_of_injective (MulAut.conj t).injective]; exact hNA
   have hHc : Nat.card H = 100 * 100 := by
-    rw [hH, card_sup_of_commute (fun x hx y hy => hcomm x (hNAA hx) y (hNBB hy)), hNA, hNBc]
+    rw [hH, card_sup_of_comm (fun x hx y hy => hcomm x (hNAA hx) y (hNBB hy)), hNA, hNBc]
     rw [eq_bot_iff, ← hAB]
     exact inf_le_inf hNAA hNBB
   have htH : t ∈ Subgroup.normalizer (H : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show H.map (MulAut.conj t).toMonoidHom = H
-    rw [hH, Subgroup.map_sup, ← hNBdef, hNBdef, map_conj_conj_of_mul_self ht2, sup_comm]
+    rw [hH, Subgroup.map_sup, ← hNBdef, hNBdef, map_conj_map_conj_of_mul_self ht2, sup_comm]
   have htnH : t ∉ H := by
     intro htH'
     have hHA : H ≤ Subgroup.normalizer (A : Set G) := by
       refine sup_le (hNAA.trans Subgroup.le_normalizer) (fun y hy => ?_)
-      exact mem_normalizer_of_commute fun a ha => (hcomm a ha y (hNBB hy)).symm
+      exact mem_normalizer_of_commutes fun a ha => (hcomm a ha y (hNBB hy)).symm
     have := Subgroup.mem_normalizer_iff_map_conj_eq.1 (hHA htH')
     have hAB' : A = B := by rw [← hBt]; exact this.symm
     have hA1 : A = ⊥ := by rw [← inf_idem A]; nth_rewrite 2 [hAB']; exact hAB
@@ -357,7 +307,7 @@ theorem six_dvd_relIndex_normalizer (hsh : SylowShape 5 2 2 Γ)
     intro n hn
     rw [Subgroup.mem_subgroupOf, ← hCE] at hn
     rw [MulAction.mem_stabilizer_iff, hsmul]
-    exact map_conj_eq_of_commute fun y hy =>
+    exact compT_map_conj_eq_self fun y hy =>
       (Subgroup.mem_centralizer_iff.1 hn y (hFE hy)).symm
   rw [← hidx]
   exact Subgroup.index_dvd_of_le hle
@@ -450,12 +400,6 @@ theorem exists_sylow_twenty_thousand_dvd
   rw [Sylow.coe_ofCard, card_normalizer_subgroupOf _ _ hP''Γ]
   exact h20000
 
-theorem sylowShape_reeGamma (hK : Nat.card K = 2 ^ (2 * 2 + 1)) :
-    CFSG.RankThree.PartOne.K1214.SylowShape 5 2 2 (F4.reeGamma K 2) := by
-  have := CFSG.RankThree.PartOne.K128.sylowShape_ree_phi4 (K := K) (a := 2) hK Nat.prime_five
-    (by norm_num) (by norm_num)
-  rwa [factorization_five_phi4] at this
-
 theorem relIndex_sylow_normalizer
     (hK : Nat.card K = 2 ^ (2 * 2 + 1)) (P : Sylow 5 ↥(F4.reeGamma K 2)) :
     (P : Subgroup ↥(F4.reeGamma K 2)).relIndex (Subgroup.normalizer
@@ -463,7 +407,7 @@ theorem relIndex_sylow_normalizer
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have : Finite (ModGL F4.tag K) := finite_modGL
   have : Finite ↥(F4.reeGamma K 2) := Subtype.finite
-  have hsh := sylowShape_reeGamma hK
+  have hsh := sylowShape_five hK
   have hC : ∀ (P : Sylow 5 ↥(F4.reeGamma K 2)) (E : Subgroup ↥(F4.reeGamma K 2)),
       E ≤ (P : Subgroup _) → CFSG.Open.IsElemAbelian 5 E → Nat.card E = 5 ^ 2 →
       Subgroup.centralizer (E : Set ↥(F4.reeGamma K 2)) = (P : Subgroup _) :=
@@ -512,7 +456,7 @@ theorem card_normalizer_sylow_reeGamma
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have : Finite (ModGL F4.tag K) := finite_modGL
   have : Finite ↥(F4.reeGamma K 2) := Subtype.finite
-  have hsh := sylowShape_reeGamma hK
+  have hsh := sylowShape_five hK
   have hPc : Nat.card (P : Subgroup ↥(F4.reeGamma K 2)) = 5 ^ 4 := by
     rw [Sylow.card_eq_multiplicity, pow_factorization_eq hsh]
   have hmul := Subgroup.relIndex_mul_card (H := (P : Subgroup ↥(F4.reeGamma K 2)))

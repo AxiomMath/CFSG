@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Step
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Common
 public import CFSG.Sporadic.Fi23.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -31,7 +32,7 @@ theorem notExc_of_card_group {G : Type} [Group G] {N c : ℕ} (hG : Nat.card G =
   constructor
   · rintro ⟨e⟩
     have h := Nat.card_congr e.toEquiv
-    rw [hG, card_alternatingGroup_seven] at h
+    rw [hG, card_alt7] at h
     exact hA7 h
   · rintro ⟨p, f, hp, hp2, hm⟩
     have h := two_mul_card_of_lieModel_psl_two hp hp2 hm
@@ -48,7 +49,7 @@ theorem oddCore_eq_bot_of_card_center_two {X : Type} [Group X] [Finite X]
     [IsSimpleGroup (X ⧸ center X)] (hev : Even (Nat.card (X ⧸ center X)))
     (hZ : Nat.card (center X) = 2) : CFSG.oddCore X = ⊥ := by
   have hle : CFSG.oddCore X ≤ center X := oddCore_le_center_of_simple_quotient hev
-  have hodd : Odd (Nat.card (CFSG.oddCore X)) := odd_card_oddCore' X
+  have hodd : Odd (Nat.card (CFSG.oddCore X)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   have hdvd : Nat.card (CFSG.oddCore X) ∣ 2 := hZ ▸ Subgroup.card_dvd_of_le hle
   have h1 : Nat.card (CFSG.oddCore X) = 1 := by
     obtain ⟨j, hj⟩ := hodd

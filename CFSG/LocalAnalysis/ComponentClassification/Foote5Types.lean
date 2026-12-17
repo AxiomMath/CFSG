@@ -17,16 +17,11 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.PrimitiveBase
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import Certificates.Certificate3085
-public import Certificates.Certificate3085Base
-public import Certificates.Certificate3170
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -42,6 +37,10 @@ public import Certificates.Certificate7011
 public import Certificates.Certificate8052
 public import Certificates.Certificate9310
 public import Certificates.Certificate9314
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -62,14 +61,9 @@ theorem twoPart_eq_of_quotient_equiv {A B : Subgroup G}
     have hodd : ¬ 2 ∣ Nat.card (pPrimeCore 2 X) :=
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 X),
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   rw [twoPart, twoPart, hf A, hf B, Nat.card_congr e.toEquiv]
-
-omit [Finite G] in
-theorem mem_centralizer_bot (x : G) : x ∈ centralizer ((⊥ : Subgroup G) : Set G) :=
-  mem_centralizer_iff.mpr fun g hg => by
-    rw [show g = 1 from mem_bot.mp hg, one_mul, mul_one]
 
 namespace Sec5
 
@@ -90,7 +84,7 @@ theorem inf_footeF_eq {u : G} (huQ : u ∈ Q) (hu2 : orderOf u = 2)
     intro r hr
     rw [← hfix, footeFixed]
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp h.isPGroup_S) ⟨r, (mem_inf.mp hr).1⟩
-    refine subset_closure ⟨mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp hr).2, ?_⟩), k, ?_⟩
+    refine subset_closure ⟨Subgroup.mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp hr).2, ?_⟩), k, ?_⟩
     · exact mem_centralizer_singleton_iff.mpr (huS r (mem_inf.mp hr).1)
     · rwa [Subgroup.orderOf_mk] at hk
   have hLu' : IsTwoComponentAt u (footeFixed L u) := hfix ▸ hLu
@@ -109,7 +103,7 @@ theorem hasDihedralSylowTwo_quotient :
     (hasDihedralSylowTwo_of_footeFamilyType h.sec4.footeFamilyType)
 
 theorem quotient_nonabelian : ∃ a b : L ⧸ pPrimeCore 2 L, a * b ≠ b * a :=
-  exists_mul_ne_mul_of_isQuasisimple (isQuasisimple_quotient_of_isPComponent h.zL.2.1 h.zL.2.2)
+  HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (isQuasisimple_quotient_of_isPComponent h.zL.2.1 h.zL.2.2)
 
 theorem exists_dihedral_R : ∃ m : ℕ, 1 ≤ m ∧ Nonempty (↥(S ⊓ L) ≃* DihedralGroup (2 ^ m)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -125,7 +119,7 @@ theorem exists_dihedral_R : ∃ m : ℕ, 1 ≤ m ∧ Nonempty (↥(S ⊓ L) ≃*
     have hxR : ((x : L) : G) ∈ S ⊓ L := by
       have h1 : (x : L) ∈ (S ⊓ L).subgroupOf L := hP ▸ x.2
       exact mem_subgroupOf.mp h1
-    have h1 := eq_one_of_mem_of_odd h.R_sylow.isPGroup (odd_card_oddCoreIn L) hxR hx
+    have h1 := eq_one_of_pgroup_of_odd h.R_sylow.isPGroup (odd_card_oddCoreIn L) hxR hx
     rw [mem_bot]
     exact Subtype.ext (Subtype.ext h1)
   have hrange : (ψ.comp (P : Subgroup L).subtype).range =
@@ -178,7 +172,7 @@ theorem psi_mem_Rbar {r : G} (hr : r ∈ S ⊓ L) :
 include ε in
 theorem center_eq_bot : center 𝕊 = ⊥ := by
   have : IsSimpleGroup (L ⧸ pPrimeCore 2 L) := h.quotient_simple.1
-  have hZ : center (L ⧸ pPrimeCore 2 L) = ⊥ := center_eq_bot_of_isSimpleGroup h.quotient_nonabelian
+  have hZ : center (L ⧸ pPrimeCore 2 L) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.quotient_nonabelian
   rw [eq_bot_iff]
   intro c hc
   have h1 : ε.symm c ∈ center (L ⧸ pPrimeCore 2 L) := by
@@ -207,7 +201,7 @@ theorem actG_fix_iff {s : G} (hs : s ∈ S) :
     rw [actG_psi ε hsN, psi_eq_iff] at h1
     have hmem : (s * r * s⁻¹)⁻¹ * r ∈ S ⊓ L :=
       mul_mem (inv_mem (h.conj_mem_R hs hr)) hr
-    have h2 := eq_one_of_mem_of_odd h.R_sylow.isPGroup (odd_card_oddCoreIn L) hmem h1
+    have h2 := eq_one_of_pgroup_of_odd h.R_sylow.isPGroup (odd_card_oddCoreIn L) hmem h1
     rw [inv_mul_eq_one] at h2
     calc s * r = (s * r * s⁻¹) * s := by group
       _ = r * s := by rw [h2]

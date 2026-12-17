@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCkInv
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxTwoH
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxTwoIB0K
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -21,7 +27,7 @@ open scoped commutatorElement
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -40,7 +46,7 @@ open scoped commutatorElement
         Q ⊓ Q.map (MulAut.conj x).toMonoidHom = ⊥) →
       (∀ y ∈ Q, orderOf y = 2 → y = t) →
     ∀ f ∈ normalizer (Sol78.signalizerCompletion E E : Set X), f * f = 1 → f * t = t * f →
-      ∀ hfN : f ∈ normalizer (M : Set X), (ρ ⟨f, hfN⟩).support.card = 2 →
+      ∀ hfN : f ∈ normalizer (M : Set X), (ρ ⟨f, hfN⟩).supportFinset.card = 2 →
         centralizer ({f} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)
 
 theorem signalizerNineTwoPointCentralizerUniqueInput_holds
@@ -60,7 +66,7 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
       UnbalancedLayer.coreActionKernel M → IsPGroup 2 P → t ∈ P →
       ∀ y ∈ P, y ≠ 1 → y * y = 1 → y = t := by
     intro P hPK hP2 htP y hyP hy1 hy2
-    obtain ⟨k, -, hk⟩ := exists_conj_le_of_card_eq_of_le hQK hQcard hPK hP2
+    obtain ⟨k, -, hk⟩ := NineE32.exists_conj_le_of_card hQK hQcard hPK hP2
     have hyo : orderOf y = 2 := orderOf_eq_prime (by rw [sq]; exact hy2) hy1
     have h1 : k * t * k⁻¹ = t := hQu _ (hk t htP) (by rw [hconjo, hto])
     have h2 : k * y * k⁻¹ = t := hQu _ (hk y hyP) (by rw [hconjo, hyo])
@@ -90,7 +96,7 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
     have htt : t * t = 1 := by rw [← sq, ← ht2, pow_orderOf_eq_one]
     have haa : a * a = 1 := by rw [← sq]; exact hFsq a ha
     have hat : a * t = t * a := hJt a (hFJ ha)
-    have hatat : a * t * (a * t) = 1 := mul_mul_self_eq_one_of_commute haa htt hat
+    have hatat : a * t * (a * t) = 1 := mul_self_of_commute haa htt hat
     have hat1 : a * t ≠ 1 := fun h =>
       S₀.t_not_mem (by rw [eq_inv_of_mul_eq_one_right h]; exact J.inv_mem (hFJ ha))
     have hS : zpowers (a * t) ≠ ⊥ := fun h => hat1 (zpowers_eq_bot.mp h)
@@ -105,7 +111,7 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
         _ = a * (t * y) := by rw [hJt y (hFJ hy)]
         _ = a * t * y := (mul_assoc _ _ _).symm
     obtain ⟨-, hbc, hd⟩ := hbal X (zpowers (a * t)) F hS hFne hSel hFel hST
-    rw [centralizer_zpowers_eq' (a * t)] at hbc hd
+    rw [centralizer_zpowers' (a * t)] at hbc hd
     by_contra hX₀
     obtain ⟨L, ⟨hLC, hLpc⟩, hLX⟩ := hd hX₀
     obtain ⟨-, hc⟩ := hbc L ⟨hLC, hLpc⟩
@@ -113,7 +119,7 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
     have hatN : a * t ∈ normalizer (L : Set X) := by
       obtain ⟨⟨g, hg⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hSN
       obtain ⟨hgS, hgN⟩ := mem_inf.mp hg
-      rcases eq_one_or_eq_of_mem_zpowers hatat hgS with h | h
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hatat hgS with h | h
       · exact absurd (Subtype.ext h) hg1
       · exact h ▸ hgN
     have haN : a ∈ normalizer (L : Set X) :=
@@ -128,7 +134,7 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
     have hc1 : ⁅L, zpowers (a * t) ⊓ normalizer (L : Set X)⁆ ≤ ⁅L, zpowers t⁆ := by
       rw [commutator_le]
       intro l hl g hg
-      rcases eq_one_or_eq_of_mem_zpowers hatat (mem_inf.mp hg).1 with h | h
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hatat (mem_inf.mp hg).1 with h | h
       · rw [h, commutatorElement_one_right]
         exact one_mem _
       · rw [h, commutatorElement_mul_eq_of_commute_left (hLa l hl) hat]
@@ -154,7 +160,7 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
       S₀.t_mem_coreActionKernel_of_sup h33 h35 hT13 hML hSch hHN hsup
     set Kst := H ⊓ UnbalancedLayer.coreActionKernel M with hKstdef
     have hKN : H ≤ normalizer (Kst : Set X) := fun g hg =>
-      inf_mem_normalizer' (le_normalizer hg) (mem_normalizer_coreActionKernel (hHN hg))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg) (FooteLit.mem_normalizer_coreActionKernel (hHN hg))
     have hc3 : ⁅L, zpowers t⁆ ≤ Kst := by
       rw [commutator_le]
       intro l hl g hg
@@ -167,7 +173,7 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
       rw [hOFdef, Subgroup.card_map_of_injective (centralizer (F : Set X)).subtype_injective]
       exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
     have hOFK : OF ≤ normalizer (Kst : Set X) := (map_subtype_le _).trans (hCFH.trans hKN)
-    have hLperf : ⁅L, L⁆ = L := UnbalancedCorr.commutator_eq_of_isPComponent hLC hLpc
+    have hLperf : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLC hLpc
     have hLK : L ≤ Kst := le_of_perfect_of_le_odd_sup hLperf hOFodd hOFK hLOK
     exact (false_of_isPComponent_of_uniqueInvolution hLC hLpc hLK ⟨htH, htK⟩ htt
       (fun h => S₀.t_not_mem (h ▸ one_mem J)) htN huniq hLt).elim
@@ -186,7 +192,7 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
     have hyx : y ∈ centralizer ({x} : Set X) := hy.1.2
     have hyx' : y ∈ centralizer ({x' * t} : Set X) := hy.2
     have h1 : closure ({x, x' * t} : Set X) ≤ centralizer ((zpowers y : Subgroup X) : Set X) := by
-      rw [centralizer_zpowers_eq', closure_le]
+      rw [centralizer_zpowers', closure_le]
       rintro g (rfl | rfl)
       · exact mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp hyx).symm
       · exact mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp hyx').symm
@@ -198,14 +204,14 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
     have hfJ : f ∈ normalizer (J : Set X) :=
       S₀.centralizer_le_normalizer hT13 hML hSch (mem_centralizer_singleton_iff.mpr hft)
     obtain ⟨ρJ, hρJ⟩ := exists_isPermAction (M := J) (by norm_num) (by norm_num) e
-    have hf2J : (ρJ ⟨f, hfJ⟩).support.card = 2 := by
+    have hf2J : (ρJ ⟨f, hfJ⟩).supportFinset.card = 2 := by
       rw [← card_support_rho_eq_rhoJ (by norm_num) hJM hsup hρ hρJ hfJ hfN]
       exact hf2pt
     obtain ⟨L₀, F, -, -, -, hL₀C, -, hFL₀, hFJ, hF4, hFsq, ⟨DF, hDF, hFs⟩, -, -⟩ :=
       S₀.exists_fixed_layer_seven_of_two hρJ hfJ hf2 hf2J
     have hFk := klein_of_card_sq hF4 hFsq
     have hFC : F ≤ centralizer ({f} : Set X) := hFL₀.trans (hL₀C.trans inf_le_right)
-    have : IsKleinFour ↥F := isKleinFour_of_card hF4 fun g => Subtype.ext (hFsq g g.2)
+    have : IsKleinFour ↥F := isKleinFour_of_card_four' hF4 fun g => Subtype.ext (hFsq g g.2)
     have hFH : normalizer (F : Set X) ≤ H := by
       have h1 := normalizer_le_normalizer_signalizerCompletion_self F
       rwa [S₀.completion_eq_of_four h33 h35 hFJ hFk hDF hFs] at h1
@@ -220,7 +226,7 @@ theorem signalizerNineTwoPointCentralizerUniqueInput_holds
     set Of := (pPrimeCore 2 ↥(centralizer ({f} : Set X))).map (centralizer ({f} : Set X)).subtype
       with hOfdef
     have hCO : centralizer ({f} : Set X) ≤ normalizer (Of : Set X) :=
-      Sol78.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({f} : Set X)))
+      LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({f} : Set X)))
     have hFO : F ≤ normalizer (Of : Set X) := hFC.trans hCO
     have htO : t ∈ normalizer (Of : Set X) := hCO (mem_centralizer_singleton_iff.mpr hft.symm)
     have hodd : Odd (Nat.card Of) := by

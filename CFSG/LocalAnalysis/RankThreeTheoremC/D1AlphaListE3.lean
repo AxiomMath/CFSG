@@ -9,6 +9,7 @@ import CFSG.RankThree.PartOne.S11c.HigherLinearSmall
 import CFSG.RankThree.PartOne.S11c.HigherUnitarySmall
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.OddKernel.ThreeComplementQuotient
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -54,7 +55,7 @@ theorem noOddCentralCoverFor_lieHighOdd : NoOddCentralCoverFor IsLieHighOddIndex
         (Or.inl (by simpa [PrimePower.card_def] using hq3))
       have eM : (↥(⊤ : Subgroup Y) ⧸ center ↥(⊤ : Subgroup Y)) ≃*
           (CFSGIndex.lie ⟨.A r q, hv⟩).Group := ((topCenterEquiv Y).trans hcongr).trans e
-      have hmod := statedClassicalModel_of_isoLie_A hv eM
+      have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv eM
       have hrank : localRank q.p Y ≤ 3 :=
         (CFSG.RankThree.OddKernel.localRank_le_evenRank q.prime_p hq2).trans he
       have := CFSG.RankThree.PartOne.linear_small_parameters (X := Y) (Y := ⊤) (n := r + 1)

@@ -9,12 +9,11 @@ public import CFSG.GroupTheory.ABGDGroups.LinearOddSubgroups
 public import CFSG.LargeExtraspecial.OutSixBasic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25FW2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG
-
-private instance : Fact (Nat.Prime 2) := ⟨by decide⟩
 
 private lemma sylow_centralizer_data {X : Type} [Group X] [Finite X]
     (hcent : ∀ j : X, orderOf j = 2 →
@@ -82,7 +81,7 @@ theorem nat_card_centralizer_swap {n : ℕ} {x y : Fin n} (h : x ≠ y) :
     Nat.card (Subgroup.centralizer ({Equiv.swap x y} : Set (Equiv.Perm (Fin n)))) =
       2 * (n - 2).factorial := by
   have hcyc : (Equiv.swap x y).cycleType = {2} := by
-    rw [(Equiv.Perm.isCycle_swap h).cycleType, Equiv.Perm.card_support_swap h]
+    rw [(Equiv.Perm.isCycle_swap h).cycleType, Equiv.Perm.card_supportFinset_swap h]
   rw [Equiv.Perm.nat_card_centralizer, hcyc]
   simp [Nat.mul_comm]
 

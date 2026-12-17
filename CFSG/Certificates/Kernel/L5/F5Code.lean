@@ -112,7 +112,7 @@ theorem f5PairsF_eq (E : Nat → Idx n) (tC : List Nat) (fC : List (Nat × Nat))
   congr 1
   funext t
   rw [List.filterMap_map]
-  apply List.filterMap_congr
+  refine List.filterMap_congr rfl ?_
   intro g hg
   simp only [Function.comp_apply]
   rw [← codeP_mul, ← codeP_mul, ← T5b_conj hg (mem_T5_iff_b.1 t.2)]

@@ -103,12 +103,12 @@ theorem cocycle_conj_pinnedX_gen (p : ℕ) [Fact p.Prime] [CharP k p] (hk : ring
       _ = _ := by rw [h x, ha₀ γ' hγ' hr']
   refine ⟨(rootChar a₀ (-θ) : k) * μ₀, (rootChar a₀ θ : k) * μ₁,
     (rootChar a₀ (-δ) : k) * μ₂, (rootChar a₀ δ : k) * μ₃, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have := rootChar_neg' a₀ θ
+  · have := G2D4Models.rootChar_neg_inv a₀ θ
     calc (rootChar a₀ (-θ) : k) * μ₀ * ((rootChar a₀ θ : k) * μ₁) =
         ((rootChar a₀ (-θ) * rootChar a₀ θ : kˣ) : k) * (μ₀ * μ₁) := by
           push_cast; ring
       _ = 1 := by rw [this, inv_mul_cancel, Units.val_one, e1, one_mul]
-  · have := rootChar_neg' a₀ δ
+  · have := G2D4Models.rootChar_neg_inv a₀ δ
     calc (rootChar a₀ (-δ) : k) * μ₂ * ((rootChar a₀ δ : k) * μ₃) =
         ((rootChar a₀ (-δ) * rootChar a₀ δ : kˣ) : k) * (μ₂ * μ₃) := by
           push_cast; ring

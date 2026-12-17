@@ -6,6 +6,8 @@ public import Certificates.Kernel.Sporadic.ON3.Lv
 public import Certificates.Kernel.Sporadic.ON3.LvM1
 public import Certificates.Kernel.Sporadic.ON3.LvL1
 public import CFSG.Certificates.Kernel.Spor.ChainKProof
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -39,7 +41,7 @@ theorem pt_of {n m r NS : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB : N
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
   rw [e] at h
-  have hk' : Nat.blt k m = true := blt_of hk
+  have hk' : Nat.blt k m = true := CFSG.blt_t hk
   rw [hk'] at h
   exact h
 
@@ -48,7 +50,7 @@ theorem posS_eq (s v : Nat) (hs : s < 8) : posS (s + 8 * v) =
       bIf(Nat.beq (Nat.div v 3) 1, posC (mMr (Nat.mod v 3)) (mPTS (Nat.mod v 3)) (mPOS (Nat.mod v 3)) s,
         posC (lMr (Nat.mod v 3)) (lPTS (Nat.mod v 3)) (lPOS (Nat.mod v 3)) s)) := by
   unfold posS
-  simp only [strictB_eq'']
+  simp only [CFSG.KS.Raw.strictB_eq]
   have e1 : Nat.mod (s + 8 * v) 8 = s := by
     change (s + 8 * v) % 8 = s
     omega
@@ -171,7 +173,7 @@ theorem strong_facts {S : Array (Array Nat)} {s : Nat} {F FI : Nat → Nat → N
     (hp : InvPair 245520 s F FI) : ∀ j < s, ∀ x < 245520,
       (S[j]!)[x]! = F j x ∧ F j x < 245520 ∧ FI j x < 245520 ∧ FI j (F j x) = x := by
   intro j hj x hx
-  rw [hS.2 j hj, CFSG.KS.PW.ofFn_get' (f := F j) hx]
+  rw [hS.2 j hj, CFSG.ofFnGet (f := F j) hx]
   exact ⟨rfl, (hp j hj x hx).1, (hp j hj x hx).2.1, (hp j hj x hx).2.2.1⟩
 
 theorem memT {g : Array Nat} {G : Nat → Nat} (hg : ∀ k < 3, g[bB k]! = G (bB k))

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.ThreeLines
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4Q1Main
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.UBLines
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -119,7 +120,7 @@ theorem exists_singular_SL3_of_frame {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
   set ψ : graphFixedRootGroup TwistTag.D4 K σ.toRingHom ≃*
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom := MulAut.conj c with hψ
   have hψx : ψ x = c * x * c⁻¹ := rfl
-  have hCmap := CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.centralizer_singleton_map ψ x
+  have hCmap := centralizer_singleton_mulEquiv ψ x
   rw [hψx] at hCmap
   have hRmap : ⁅Subgroup.centralizer ({c * x * c⁻¹} : Set _),
       Subgroup.centralizer ({c * x * c⁻¹} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))⁆ =

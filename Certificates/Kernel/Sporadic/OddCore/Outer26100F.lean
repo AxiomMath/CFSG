@@ -12,6 +12,7 @@ public import CFSG.Sporadic.Schreier.PairJ2Cert
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaSq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddKernelInvolutionFusion
+import Certificates.Kernel.SporSch.Pair.J2Fib
 
 public section
 
@@ -112,7 +113,7 @@ theorem countOuter :
   have hcount := card_eq_countW (f := commSqxW 315 (natArr (j2BetaTbl 7)) (natArr (j2Tbl 0)))
     (Pr := fun g => g * tp 315 (j2BetaTbl 7) = tp 315 (j2BetaTbl 7) * g ∧
       g * tp 315 (j2Tbl 0) * (g * tp 315 (j2Tbl 0)) = 1)
-    j2ChainArrays (by norm_num) PairJ2.chain_check.1 j2_groups (fun w g hw _ => by
+    KernelSporSch.PJ2Fib.arrs (by norm_num) PairJ2.chain_check.1 j2_groups (fun w g hw _ => by
       rw [commSqxW, Bool.and_eq_true, commW_iff hgs hw, sqxW_iff hx hw]
       simp)
   rw [show blocksOf 315 (rawLevels 315 j2StrongArrs PairJ2.baseArr) PairJ2.groups =
@@ -146,7 +147,7 @@ theorem countOuter :
   have hy := canonK_pcomp hT hx0
   rw [compT_unpack hy hy] at hgx2
   have he := (tblEq_idT_iff (by norm_num) hgx2).2 hsq
-  rw [B24601.hid, tblEq_unpack (canonK_pcomp hy hy) B24601.hidc] at he
+  rw [CertificateChecks.KernelSpor.J2Loc.hid, tblEq_unpack (canonK_pcomp hy hy) CertificateChecks.KernelSpor.J2Loc.hidc] at he
   have hne := sq_ne hk
   change Nat.beq (pcomp 315 9 (mask 9) (pcomp 315 9 (mask 9) (B24601R.T k) (TC3HJ2T.F 0))
     (pcomp 315 9 (mask 9) (B24601R.T k) (TC3HJ2T.F 0))) (pidn 315 9) = false at hne

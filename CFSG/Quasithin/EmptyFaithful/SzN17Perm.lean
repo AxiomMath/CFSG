@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN17Fac
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,17 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.S153L
 open scoped commutatorElement
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
-
-omit [Finite Ω] in
-theorem commutator_conj_mem {G : Subgroup Ω} {h : Ω} (hGn : ∀ g ∈ G, h * g * h⁻¹ ∈ G) {n : Ω}
-    (hn : n ∈ ⁅G, G⁆) : h * n * h⁻¹ ∈ ⁅G, G⁆ := by
-  have hmap : G.map (MulAut.conj h).toMonoidHom ≤ G := by
-    rintro _ ⟨g, hg, rfl⟩
-    exact hGn g hg
-  have hle : ⁅G, G⁆.map (MulAut.conj h).toMonoidHom ≤ ⁅G, G⁆ := by
-    rw [Subgroup.map_commutator]
-    exact Subgroup.commutator_mono hmap hmap
-  exact hle ⟨n, hn, rfl⟩
 
 theorem goodFactor_of_perm5 {H P G : Subgroup Ω} (hP : IsSylowTwoOf P H) (hGH : G ≤ H)
     (hGn : ∀ h ∈ H, ∀ g ∈ G, h * g * h⁻¹ ∈ G) (e : ↥G ≃* Equiv.Perm (Fin 5)) :
@@ -46,7 +39,7 @@ theorem goodFactor_of_perm5 {H P G : Subgroup Ω} (hP : IsSylowTwoOf P H) (hGH :
     have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact eN.isSimpleGroup
   have hNcard : Nat.card ↥N = 60 := by
-    rw [Nat.card_congr eN.toEquiv, card_alternatingGroup1527d 5 (by norm_num)]
+    rw [Nat.card_congr eN.toEquiv, Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
     norm_num [Nat.factorial]
   have hGcard : Nat.card ↥G = 120 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
@@ -56,10 +49,10 @@ theorem goodFactor_of_perm5 {H P G : Subgroup Ω} (hP : IsSylowTwoOf P H) (hGH :
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNG).toEquiv, hNcard, hGcard] at h1
     omega
   have hq : CFSG.IsQuasisimple ↥N := comp_quasisimple_of_simple hs (by rw [hNcard]; norm_num)
-  have hperf : ⁅N, N⁆ = N := comp_perfect_of_isQuasisimple hq
+  have hperf : ⁅N, N⁆ = N := LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq
   have hNcore : N ≤ perfectCore G := le_perfectCore_of_perfect hNG hperf
   have hNn : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N := fun h hh n hn =>
-    commutator_conj_mem (fun g hg => hGn h hh g hg) hn
+    y7a_comm_conj_mem (fun g hg => hGn h hh g hg) hn
   set g₀ : ↥G := e.symm (Equiv.swap 0 1) with hg₀
   have hg₀N : (g₀ : Ω) ∉ N := by
     intro hmem

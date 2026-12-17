@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -142,7 +143,7 @@ theorem exists_member_of_D_sameE (H : OmegaHooks Ω W)
   obtain ⟨c, hc, p', hp', rfl⟩ := hxZ'
   have hV : V = conjSub c (R ⊔ W) := by
     rw [← hxV, conjSub_mul, conjSub_eq_self_of_mem hp']
-  have hcN : c ∈ Subgroup.normalizer (W : Set G) := OCW_le_normalizer W hc
+  have hcN : c ∈ Subgroup.normalizer (W : Set G) := Disconnected.AschTight.Sec7.OCW_le_normalizer W hc
   have hT' : conjSub c⁻¹ T ∈ DSet Ω W := H.conjD hT (Subgroup.inv_mem _ hcN)
   have hT'P : conjSub c⁻¹ T ≤ R ⊔ W := by
     have h1 : conjSub c⁻¹ T ≤ conjSub c⁻¹ (conjSub c (R ⊔ W)) := conjSub_mono (hV ▸ hTV)

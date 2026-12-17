@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.RootPairOrthTail
 public import CFSG.LieType.SeitzGeneration.RootPairOrthCenter
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
 
 public section
 
@@ -117,7 +118,7 @@ theorem HypCoord.isRootCenter_coord_T (hH : H ≤ TauCeti.QuadraticMap.orthogona
     (hb : CoordEichlerT H S) {p q : Fin d} (hp : p ∈ S.hyp) (hq : q ∈ S.hyp) (hqp : q ≠ p)
     (hqR : (Pi.single q 1 : Fin d → K) ∈ rootLine Q H p) :
     IsRootCenter Q H (Pi.single p 1 : Fin d → K) := by
-  refine ⟨single_ne_zero p, S.Q_single p hp, fun w hw => ?_⟩
+  refine ⟨single_one_ne_zero p, S.Q_single p hp, fun w hw => ?_⟩
   have hallR : ∀ c ∈ S.hyp, c ≠ S.star p → (Pi.single c 1 : Fin d → K) ∈ rootLine Q H p :=
     fun c hc hcs => S.rootLine_all_T H hH hb hp hq hqp hqR c hc hcs
   have hwR : w ∈ rootLine Q H p := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupMcLLem45Model
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.McLLem45Data
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLFiveLocal
+import CFSG.Shared.Certificates.Kernel.MaxD2.McLP.Glue
 
 public section
 
@@ -28,7 +29,7 @@ theorem forall_getElem!_push {P : Tab → Prop} {A : Array Tab} (hA : ∀ k < A.
 
 theorem treeOK_bounds {D : Data} {tr : List (ℕ × ℕ)} (h : McLLem45.treeOK D tr = true) :
     ∀ k < tr.length, (tr[k]!).1 < 1 + k ∧ (tr[k]!).2 < 2 * (nGens D).size := by
-  simp only [McLLem45.treeOK, allBelow_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+  simp only [McLLem45.treeOK, KS.BfsReplay.allBelow_iff, Bool.and_eq_true, decide_eq_true_eq] at h
   intro k hk
   obtain ⟨h1, h2⟩ := h k hk
   exact ⟨by omega, h2⟩
@@ -162,9 +163,9 @@ theorem check_conj_comm {w : List ℤ} {tr : List (ℕ × ℕ)} (h : check D w t
   have hu5 := check_u_pow hgs hgi h
   simp only [check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, h4⟩, -⟩, -⟩, -⟩ := h
-  rw [allBelow_eq_true] at h4
+  rw [KS.BfsReplay.allBelow_iff] at h4
   have h4' := h4 (i % 5) (Nat.mod_lt _ (by norm_num))
-  rw [allBelow_eq_true] at h4'
+  rw [KS.BfsReplay.allBelow_iff] at h4'
   have h4'' := h4' (j % 5) (Nat.mod_lt _ (by norm_num))
   have hu := wT_rep hgs hgi D.uW
   have hw := wT_rep hgs hgi w
@@ -203,7 +204,7 @@ theorem check_trans (hR : checkHR D = true) (hNorm : checkHNormal D = true) {w :
   have hE := enum_RH hgs hgi hR
   obtain ⟨t, ht, hrep⟩ := hE.complete x hx
   obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem ht
-  rw [allBelow_eq_true] at hG
+  rw [KS.BfsReplay.allBelow_iff] at hG
   have hGi := hG i hi
   rw [Bool.or_eq_true, Array.any_eq_true, Array.any_eq_true] at hGi
   rcases hGi with ⟨j, hj, hjt⟩ | ⟨j, hj, hjt⟩
@@ -307,7 +308,7 @@ theorem mclLem45Model_of_check
       McLLem45.tree = true) :
     McLLem45Model :=
   McLLem45.model_of_check (n := 275) (S := [mcl275A, mcl275B])
-    (D := Certificates.MaxD2Heis.mclFiveDataP) rfl mclFiveDataP_hS rfl mcl_five_check_P
+    (D := Certificates.MaxD2Heis.mclFiveDataP) rfl mclFiveDataP_hS rfl CertificateChecks.KernelMaxD2.McLP.mcl_heis
     mclP_closure_eq hchk
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor

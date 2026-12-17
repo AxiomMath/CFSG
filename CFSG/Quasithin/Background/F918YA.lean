@@ -33,7 +33,7 @@ private theorem ya_stab_eq_one {X A : Subgroup (MulAut Y)} {U U' : Subgroup Y}
   have hbU' : b ∈ stabSub U' := by
     rcases hP.perm b (hAX hb) with ⟨-, h⟩ | ⟨h1, -⟩
     · exact h
-    · exact absurd ((mem_stabSub_iff_map_eq.mp hbU).symm.trans h1) hUU'
+    · exact absurd ((StabLat.mem_stabSub_iff_map.mp hbU).symm.trans h1) hUU'
   have key : ∀ y : Y, b y * y⁻¹ = b (τ y) * (τ y)⁻¹ := by
     intro y
     have h := ya_quad_apply hAq hτA hb y

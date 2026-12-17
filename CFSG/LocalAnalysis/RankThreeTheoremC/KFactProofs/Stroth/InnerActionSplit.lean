@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActio
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Commutator.FocalSubgroup
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -149,8 +151,8 @@ theorem exists_outer_order_p_of_outer_centralizes
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx
-    have h1 := mem_center_of_conj_eq_one (MonoidHom.mem_ker.mp hx)
-    rwa [center_eq_bot_of_simple hs hnonab] at h1
+    have h1 := ii4_mem_center_of_conj_eq_one (MonoidHom.mem_ker.mp hx)
+    rwa [center_eq_bot_of_simple' hs hnonab] at h1
   have hperf : commutator K = ⊤ := by
     rcases hs.eq_bot_or_eq_top_of_normal (commutator K) with h | h
     · exfalso

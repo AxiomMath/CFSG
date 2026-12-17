@@ -62,31 +62,6 @@ theorem cleared_second_order_formula {G : Type} [Group G] [Finite G] {t s : G} {
   rw [hG]
   field_simp
 
-theorem extendedCentralizer_le_normalizer_zpowers {G : Type*} [Group G] (x : G) :
-    extendedCentralizer x ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  intro g hg
-  have hy : Subgroup.zpowers (g⁻¹ * x * g) = Subgroup.zpowers x := by
-    rcases (mem_extendedCentralizer x g).mp hg with h | h
-    · rw [h]
-    · rw [h, Subgroup.zpowers_inv]
-  have hconj : ∀ k : ℤ, (g⁻¹ * x * g) ^ k = g⁻¹ * x ^ k * g := by
-    intro k
-    have h := conj_zpow (i := k) (a := g⁻¹) (b := x)
-    rwa [inv_inv] at h
-  rw [Subgroup.mem_normalizer_iff'']
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [← hy]
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, hconj k⟩
-  · intro hh
-    rw [← hy] at hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [hconj k] at hk
-    refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-    simpa using hk
-
 theorem brauer_sum_of_five_normalizer_order_one_twenty {G : Type} [Group G] [Fintype G]
     (t : G) (hinvol : ∀ x : G, orderOf x = 2 ↔ IsConj x t)
     (V W : Subgroup G) [IsKleinFour V] (hW : Nat.card W = 5)
@@ -123,7 +98,7 @@ theorem brauer_sum_of_five_normalizer_order_one_twenty {G : Type} [Group G] [Fin
   have hVH : V ≤ H := hHdef ▸ hVK.trans (Subgroup.centralizer_le_normalizer _)
   have hEH : extendedCentralizer w ≤ H := by
     rw [hHdef, hWw]
-    exact extendedCentralizer_le_normalizer_zpowers w
+    exact LargePrimeTorus.extendedCentralizer_le_normalizer_zpowers w
   obtain ⟨localBasis⟩ := finiteIrreducibleCharacterBasis_exists (G := H)
   obtain ⟨localPrincipal, hlocalPrincipal⟩ := finiteIrreducibleCharacterBasis_contains_irreducible
     localBasis (principalFiniteComplexRepresentation H)

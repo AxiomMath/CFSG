@@ -13,18 +13,9 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
 omit [Finite G] in
-theorem fsuL0_eq_of_le_normalizer (h : T ≤ Subgroup.normalizer (L : Set G)) :
-    fsuL0 T L = L := by
-  apply le_antisymm
-  · rw [fsuL0, conjClosure, Subgroup.closure_le]
-    rintro _ ⟨t, ht, l, hl, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp (h ht) l).mp hl
-  · exact le_fsuL0 T L
-
-omit [Finite G] in
 theorem fsuM_le_normalizer_of_le_normalizer (h : T ≤ Subgroup.normalizer (L : Set G)) :
     fsuM T L ≤ Subgroup.normalizer (L : Set G) := by
-  rw [fsuM, fsuL0_eq_of_le_normalizer h]
+  rw [fsuM, Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer h]
 
 theorem le_of_fwci {r w β : ℕ∞} {m₂ k B c : ℕ} (hfw : r ≤ (m₂ : ℕ∞) + w) (hw : w ≤ k)
     (hr : β ≤ r) (hB : (B : ℕ∞) ≤ c * β) : B ≤ c * (m₂ + k) := by

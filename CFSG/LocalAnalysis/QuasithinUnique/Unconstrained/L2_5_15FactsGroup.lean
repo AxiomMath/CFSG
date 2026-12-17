@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -111,7 +113,7 @@ theorem isFourSubgroup_of_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1)
         exact hab.symm
       · rw [Set.mem_singleton_iff.mp hx, Set.mem_singleton_iff.mp hy])
   · have hab' : b * a = a * b := hab.symm
-    rcases mem_closure_pair_of_involutions ha hb hab hx with h | h | h | h <;> rw [h]
+    rcases closure_pair_subset ha hb hab hx with h | h | h | h <;> rw [h]
     · simp
     · rw [sq]
       exact ha
@@ -122,21 +124,6 @@ theorem isFourSubgroup_of_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1)
         _ = a * (a * b) * b := by rw [hab']
         _ = (a * a) * (b * b) := by group
         _ = 1 := by rw [ha, hb, one_mul]
-
-theorem mem_conjugate_iff (H : Subgroup G) (g x : G) :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  have hc : ∀ y, (MulAut.conj g⁻¹).toMonoidHom y = g⁻¹ * y * g := fun y => by
-    simp
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [hc]
-    have e : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
-    rw [e]
-    exact hy
-  · intro h
-    refine ⟨g * x * g⁻¹, h, ?_⟩
-    rw [hc]
-    group
 
 end Basic
 
@@ -334,14 +321,14 @@ theorem conjugate_centIn {a : G} (ha : a ∈ A) :
     CFSG.conjugate (A ⊓ Subgroup.centralizer (E : Set G)) a =
       A ⊓ Subgroup.centralizer ((CFSG.conjugate E a : Subgroup G) : Set G) := by
   ext x
-  rw [mem_conjugate_iff, mem_centIn, mem_centIn]
+  rw [OddStandard.SmallF3.Omega.mem_conjugate_iff, mem_centIn, mem_centIn]
   constructor
   · rintro ⟨hx, hc⟩
     refine ⟨?_, fun y hy => ?_⟩
     · have e : a⁻¹ * (a * x * a⁻¹) * a = x := by group
       rw [← e]
       exact A.mul_mem (A.mul_mem (A.inv_mem ha) hx) ha
-    · have hy' : a * y * a⁻¹ ∈ E := (mem_conjugate_iff E a y).1 hy
+    · have hy' : a * y * a⁻¹ ∈ E := (OddStandard.SmallF3.Omega.mem_conjugate_iff E a y).1 hy
       have h1 := hc _ hy'
       have e1 : a * x * a⁻¹ * (a * y * a⁻¹) = a * (x * y) * a⁻¹ := by group
       have e2 : a * y * a⁻¹ * (a * x * a⁻¹) = a * (y * x) * a⁻¹ := by group
@@ -350,7 +337,7 @@ theorem conjugate_centIn {a : G} (ha : a ∈ A) :
   · rintro ⟨hx, hc⟩
     refine ⟨A.mul_mem (A.mul_mem ha hx) (A.inv_mem ha), fun y hy => ?_⟩
     have hy' : a⁻¹ * y * a ∈ (CFSG.conjugate E a : Subgroup G) := by
-      rw [mem_conjugate_iff]
+      rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
       have e : a * (a⁻¹ * y * a) * a⁻¹ = y := by group
       rw [e]
       exact hy

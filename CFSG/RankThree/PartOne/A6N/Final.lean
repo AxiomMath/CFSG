@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.A6N.Reduce
 public import CFSG.RankThree.PartOne.A6N.Sylow3
 public import CFSG.RankThree.PartOne.N1322.Pure
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

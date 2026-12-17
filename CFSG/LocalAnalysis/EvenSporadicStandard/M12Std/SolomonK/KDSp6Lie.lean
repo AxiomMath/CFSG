@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.KDSp6Expo
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafLieOrder
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,7 +28,7 @@ theorem no_order_eight_PSL (hP : P12Facts) (hK : SolomonA12HypK K) {n f : ℕ}
   obtain ⟨-, F, hField, hFinite, hcard, ⟨e⟩⟩ := h
   let := hField
   let := hFinite
-  have : CharP F 2 := charP_two_of_card hf hcard
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two hf hcard
   exact no_order_eight hP hK hn e
 
 theorem no_order_eight_PSU (hP : P12Facts) (hK : SolomonA12HypK K) {n f : ℕ}
@@ -39,7 +40,7 @@ theorem no_order_eight_PSU (hP : P12Facts) (hK : SolomonA12HypK K) {n f : ℕ}
     rw [hcard, ← pow_mul]
     congr 1
     omega
-  have : CharP F 2 := charP_two_of_card (by omega : 1 ≤ 2 * f) hcard'
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two (by omega : 1 ≤ 2 * f) hcard'
   exact no_order_eight hP hK hn e
 
 theorem lieModel_psp_of_even (hO : LieOrderFormulasInput) (hP : P12Facts)

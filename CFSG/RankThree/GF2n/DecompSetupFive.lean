@@ -49,7 +49,7 @@ theorem exists_fpf_five {a : ℕ} (ha : 1 ≤ a)
   have hsq : ∀ (z : ↥(A ⊔ Ab)), (z : G) * z ∈ M →
       QuotientGroup.mk' (M.subgroupOf (A ⊔ Ab)) z *
         QuotientGroup.mk' (M.subgroupOf (A ⊔ Ab)) z = 1 := fun z hz => by
-    rw [← map_mul, mk_eq_one_iff]
+    rw [← map_mul, Tim77.Prop24Setup.mk_eq_one_iff]
     exact hz
   have hnot5 : ∀ y : ↥(A ⊔ Ab) ⧸ M.subgroupOf (A ⊔ Ab), y * y = 1 → orderOf y ≠ 5 := by
     intro y hy h5
@@ -59,9 +59,9 @@ theorem exists_fpf_five {a : ℕ} (ha : 1 ≤ a)
   have ha₁A : (a₁ : G) ∈ A := Subgroup.mem_subgroupOf.mp ha₁
   have hb₁A : (b₁ : G) ∈ Ab := Subgroup.mem_subgroupOf.mp hb₁
   have ha₁L : (a₁ : G) ∉ L := fun h => hnot5 _ (hsq b₁ (S.Lb_le_M (S.sq_Ab _ hb₁A)))
-    (by rwa [(mk_eq_one_iff a₁).mpr (S.L_le_M h), one_mul] at hts)
+    (by rwa [(Tim77.Prop24Setup.mk_eq_one_iff a₁).mpr (S.L_le_M h), one_mul] at hts)
   have hb₁L : (b₁ : G) ∉ Lb := fun h => hnot5 _ (hsq a₁ (S.L_le_M (S.sq_A _ ha₁A)))
-    (by rwa [(mk_eq_one_iff b₁).mpr (S.Lb_le_M h), mul_one] at hts)
+    (by rwa [(Tim77.Prop24Setup.mk_eq_one_iff b₁).mpr (S.Lb_le_M h), mul_one] at hts)
   refine ⟨a₁ * b₁, by rw [map_mul]; exact hts, fun m hm hmc => ?_⟩
   exact S.eq_one_of_commute_mul ha₁A ha₁L hb₁A hb₁L hm hmc
 

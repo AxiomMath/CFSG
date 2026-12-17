@@ -18,10 +18,6 @@ theorem piCore_eq_sSup (π : Set ℕ) (X : Type*) [Group X] [Finite X] :
   le_antisymm (piCore_le fun _ hN hπ => le_sSup ⟨hN, hπ⟩)
     (sSup_le fun _ hN => le_piCore hN.1 hN.2)
 
-theorem map_piCore (π : Set ℕ) (X : Type*) [Group X] [Finite X] (φ : X ≃* X) :
-    (piCore π X).map φ.toMonoidHom = piCore π X :=
-  Subgroup.characteristic_iff_map_eq.1 (piCore_characteristic π X) φ
-
 theorem map_pCore (p : ℕ) (X : Type*) [Group X] [Finite X] (φ : X ≃* X) :
     (pCore p X).map φ.toMonoidHom = pCore p X :=
   Subgroup.characteristic_iff_map_eq.1 (pCore_characteristic p X) φ

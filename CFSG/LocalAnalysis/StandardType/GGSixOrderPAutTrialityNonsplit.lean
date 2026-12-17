@@ -165,9 +165,9 @@ theorem ggD4NonsplitTwoLocalInput_holds : GGD4NonsplitTwoLocalInput := by
   rw [Subgroup.mem_bot]
   have h1 : ∀ v, omRep t v = v := fun v => (hmemW v).mp (hWtop v) t ht
   have hmat : ((t : Om8 K) : GL (Fin (2 * 4)) K).val = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.one_mulVec, ← omRep_apply, h1]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.one_mulVec, ← omRep_apply, h1]
   exact Subtype.ext (Units.ext hmat)
 
 omit [Finite K] [CharP K 2] in
@@ -207,7 +207,7 @@ theorem fieldAutP_sq_mem_inner {γ : Om8 K} {σ : K ≃+* K} {c : MulAut (Om8 K)
     · rw [sq, sq, mul_assoc, ← mul_assoc (AutOm.fieldAutP 4 σ),
         ← AutOm.plusRefl_mul_fieldAutP, mul_assoc, ← mul_assoc (AutOm.plusRefl one_le_four),
         AutOm.plusRefl_mul_self, one_mul]
-  rw [conj_mul_sq, hc2] at h
+  rw [LocalAnalysis.SymplecticFourStandard.FieldInvolution.conj_mul_sq, hc2] at h
   rw [eq_inv_of_mul_eq_one_right h, ← map_inv]
   exact ⟨_, rfl⟩
 
@@ -286,7 +286,7 @@ theorem ggD4NonsplitOuterInvolutionInput_holds : GGD4NonsplitOuterInvolutionInpu
   have hEmem : ∀ s, ι₁ (ofAdd s) ∈ E := fun s => hrange ▸ ⟨_, rfl⟩
   set b := ι₁ (ofAdd (uvec 0)) with hbdef
   have hb6 : omFixDim b = 6 := hF.finrank_ker_b 0
-  have hb3 : b ^ 3 = 1 := ofAdd_pow_three ι₁ _
+  have hb3 : b ^ 3 = 1 := frame_pow_three ι₁ _
   have htb := hfix b (hEmem _)
   obtain ⟨γ, c, ⟨σ, hcσ⟩, htd⟩ := exists_conj_mul_compl_of_fix_six t hb3 hb6 htb
   have hodd := not_two_dvd_card_aut h3

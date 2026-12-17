@@ -9,6 +9,9 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzCyc.ReeG2Outer
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.ExcFG
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.TrialityD4
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -28,7 +31,7 @@ theorem DeltaTowerAt.of_sporadic (s : TauCeti.SporadicName) {p : ℕ} (hp : p.Pr
     (hp5 : 5 ≤ p) : DeltaTowerAt p (TauCeti.CFSGIndex.sporadic s).Group :=
   DeltaTowerAt.of_not_dvd_card_outer hp
     (CFSG.AGLEmbedding.not_dvd_card_outer_sporadic
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s p hp (by omega))
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s p hp (by omega))
 
 end
 
@@ -91,7 +94,7 @@ theorem DeltaTowerAt.of_catF4 {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeInd
 
 theorem DeltaTowerAt.of_catG2 {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.G2 q).Valid)
     {p : ℕ} : DeltaTowerAt p (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_mulEquiv_adjoint_card
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := RankThree.PartOne.SLB4A.exists_equiv_adjointGroup
     (CFSG.TauCetiBridge.Even.chevalleyBridgesAll).g2 q hv
   have h3 : 3 ≤ Nat.card F := by
     rw [hF]
@@ -125,7 +128,7 @@ theorem DeltaTowerAt.of_twistedE6RootGroup {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf 
   have hinn : (twistedE6Inn K σ).Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hcomm : ∀ a b : RingAut K, a * b = b * a := fun a b =>
     (IsCyclic.commGroup (α := K ≃+* K)).mul_comm a b
   set D := Θ.ker with hD

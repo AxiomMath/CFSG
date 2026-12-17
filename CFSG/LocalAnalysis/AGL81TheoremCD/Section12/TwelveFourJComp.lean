@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFive
 public import CFSG.Adapters.StatedClassicalOrders
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -28,20 +29,6 @@ theorem statedClassicalModel_psl_three_of_mulEquiv {X : Type} [Group X] {n : ℕ
     simp only [Prod.mk.injEq] at h
     omega
 
-theorem gcd_three_two_pow_sub_one_of_odd {n : ℕ} (hn : Odd n) :
-    Nat.gcd 3 (2 ^ n - 1) = 1 := by
-  have hmod : 2 ^ n % 3 = 2 := CFSG.two_pow_mod_three_of_odd hn
-  have hnot : ¬ 3 ∣ 2 ^ n - 1 := by
-    intro h
-    obtain ⟨k, hk⟩ := h
-    have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    have h2n : 2 ^ n = 3 * k + 1 := (Nat.sub_eq_iff_eq_add hpos).mp hk
-    rw [h2n, Nat.mul_add_mod_self_left] at hmod
-    norm_num at hmod
-  have hcop : Nat.Coprime 3 (2 ^ n - 1) :=
-    (Nat.Prime.coprime_iff_not_dvd (by norm_num : Nat.Prime 3)).mpr hnot
-  rwa [Nat.coprime_iff_gcd_eq_one] at hcop
-
 theorem card_of_isL3TwoPow_of_odd {X : Type} [Group X] {n : ℕ} (hn : Odd n)
     (hX : IsL3TwoPow n X) :
     Nat.card X = (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by
@@ -51,7 +38,7 @@ theorem card_of_isL3TwoPow_of_odd {X : Type} [Group X] {n : ℕ} (hn : Odd n)
   have hcard := CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl (X := X)
     (k := 3) (p := 2) (e := n) (by norm_num)
     (statedClassicalModel_psl_three_of_mulEquiv hn0 e)
-  rw [gcd_three_two_pow_sub_one_of_odd hn, Nat.div_one] at hcard
+  rw [gcd_three_two_pow_sub_one hn, Nat.div_one] at hcard
   simpa [Finset.prod_Icc_succ_top (by norm_num : 1 + 1 ≤ 3), Nat.mul_assoc] using hcard
 
 end CFSG.LocalAnalysis.AGL81TheoremCD.Section12

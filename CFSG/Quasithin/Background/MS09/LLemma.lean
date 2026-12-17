@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.MS09.Minimal
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.C64Dihedral
 public import CFSG.Quasithin.Background.G64Linear
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,20 +16,8 @@ variable {G : Type} [Group G]
 
 namespace LLemma
 
-private theorem conjSub_conjSub_inv (x : G) (K : Subgroup G) :
-    B6.conjSub x (B6.conjSub x⁻¹ K) = K := by
-  rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
-
-private theorem conjSub_inv_conjSub (x : G) (K : Subgroup G) :
-    B6.conjSub x⁻¹ (B6.conjSub x K) = K := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
 private theorem conjSub_of_mem {x : G} {K : Subgroup G} (hx : x ∈ K) : B6.conjSub x K = K :=
   conjSub_eq_self (Subgroup.le_normalizer hx)
-
-private theorem mem_normalizer_of_conjSub_eq {x : G} {K : Subgroup G} (h : B6.conjSub x K = K) :
-    x ∈ Subgroup.normalizer (K : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
 
 private def star (H A U : Subgroup G) : Subgroup G :=
   ⨆ (g : G) (_ : g ∈ H ∧ B6.conjSub g A ≤ U), B6.conjSub g A
@@ -57,23 +46,23 @@ private theorem conjSub_star_le {x : G} (hx : x ∈ H) :
     B6.conjSub x (star H A U) ≤ star H A (B6.conjSub x U) := by
   have key : star H A U ≤ B6.conjSub x⁻¹ (star H A (B6.conjSub x U)) := by
     refine iSup₂_le fun g hg => ?_
-    rw [← (B6.conjSub x).le_iff_le, conjSub_conjSub_inv, ← conjSub_mul]
+    rw [← (B6.conjSub x).le_iff_le, H13.F431.U42Aut.conjSub_conjSub_inv, ← conjSub_mul]
     exact le_star (H.mul_mem hx hg.1) (by rw [conjSub_mul]; exact (B6.conjSub x).monotone hg.2)
   have := (B6.conjSub x).monotone key
-  rwa [conjSub_conjSub_inv] at this
+  rwa [H13.F431.U42Aut.conjSub_conjSub_inv] at this
 
 private theorem conjSub_star {x : G} (hx : x ∈ H) :
     B6.conjSub x (star H A U) = star H A (B6.conjSub x U) := by
   refine le_antisymm (conjSub_star_le hx) ?_
   have h := conjSub_star_le (A := A) (U := B6.conjSub x U) (H.inv_mem hx)
-  rw [conjSub_inv_conjSub] at h
+  rw [H13.F431.U42Aut.conjSub_inv_conjSub] at h
   have := (B6.conjSub x).monotone h
-  rwa [conjSub_conjSub_inv] at this
+  rwa [H13.F431.U42Aut.conjSub_conjSub_inv] at this
 
 private theorem mem_normalizer_star {x : G} (hx : x ∈ H)
     (hxU : x ∈ Subgroup.normalizer (U : Set G)) :
     x ∈ Subgroup.normalizer (star H A U : Set G) := by
-  refine mem_normalizer_of_conjSub_eq ?_
+  refine s151t_mem_normalizer_of_conjSub ?_
   rw [conjSub_star hx, conjSub_eq_self hxU]
 
 private theorem isPGroup_star (hU : IsPGroup 2 U) : IsPGroup 2 (star H A U) :=
@@ -87,7 +76,7 @@ private theorem exists_conjSub_le {S M T₀ : Subgroup G} (hSM : IsSylowTwoOf S 
   obtain ⟨g, hg, rfl⟩ := isSylowTwoOf_exists_conj hSM hS'
   refine ⟨g⁻¹, M.inv_mem hg, ?_⟩
   have := (B6.conjSub g⁻¹).monotone hT₀S'
-  rwa [conjSub_inv_conjSub] at this
+  rwa [H13.F431.U42Aut.conjSub_inv_conjSub] at this
 
 section Setting
 
@@ -98,7 +87,7 @@ include hS hM hAS hAO
 
 private theorem conjSub_ne {x : G} (hx : x ∈ H) (hxM : x ∉ M) : B6.conjSub x M ≠ M := by
   intro hxe
-  have hxn := mem_normalizer_of_conjSub_eq hxe
+  have hxn := s151t_mem_normalizer_of_conjSub hxe
   have hMH : M ≤ H := hM.lt.le
   have hK : H ⊓ Subgroup.normalizer (M : Set G) = H := by
     by_contra hne
@@ -146,7 +135,7 @@ private theorem mem_cand_of {x : G} (hx : x ∈ H) (hxM : B6.conjSub x M ≠ M) 
     apply hxM
     have hm' : B6.conjSub m⁻¹ M = M := conjSub_of_mem (M.inv_mem hm)
     have := congrArg (B6.conjSub m⁻¹) he
-    rwa [conjSub_inv_conjSub, hm'] at this
+    rwa [H13.F431.U42Aut.conjSub_inv_conjSub, hm'] at this
   · have h := isSylowTwoOf_conjSub hT₀ m
     rwa [(B6.conjSub m).map_inf, hmM, ← conjSub_mul] at h
   · rw [← conjSub_star (hMH hm), card_conjSub]
@@ -166,7 +155,7 @@ theorem lLemma : ∃ L L₀ : Subgroup G, L ≤ H ∧ A ≤ L ∧
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMH : M ≤ H := hM.lt.le
   have hSH : S ≤ H := hS.1
-  obtain ⟨x₀, hx₀, hx₀M⟩ := _root_.IsConcreteLE.exists_of_lt hM.lt
+  obtain ⟨x₀, hx₀, hx₀M⟩ := _root_.exists_mem_notMem_of_lt hM.lt
   have hne := cand_nonempty hS hM ⟨x₀, hx₀, conjSub_ne hS hM hAS hAO hx₀ hx₀M⟩
   obtain ⟨T, hTc, hTmax⟩ := Set.exists_max_image (cand H S M)
     (fun T => Nat.card (star H A T)) (Set.toFinite _) hne
@@ -211,7 +200,7 @@ theorem lLemma : ∃ L L₀ : Subgroup G, L ≤ H ∧ A ≤ L ∧
       Subgroup.eq_of_le_of_card_ge (hMh.le_of_lt hShY hYlt) (by rw [card_conjSub, card_conjSub])
     rw [h2, ← h1]
   have hSh2 : IsPGroup 2 (B6.conjSub (y * h₀) S) := hS.2.1.map (MulAut.conj (y * h₀)).toMonoidHom
-  obtain ⟨g, hgSh, hgT, hgnT⟩ := C64Dihedral.exists_mem_normalizer_not_mem hSh2 hTlt
+  obtain ⟨g, hgSh, hgT, hgnT⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hSh2 hTlt
   have hgH : g ∈ H := hShH hgSh
   have hgM : g ∉ M := by
     intro hgM
@@ -220,7 +209,7 @@ theorem lLemma : ∃ L L₀ : Subgroup G, L ≤ H ∧ A ≤ L ∧
         hTsyl.2.1 (Subgroup.zpowers_le.mpr hgT)
     have hQle : Subgroup.zpowers g ⊔ T ≤ B6.conjSub h₀ M ⊓ M :=
       sup_le (Subgroup.zpowers_le.mpr ⟨hShY hgSh, hgM⟩) hTsyl.1
-    have he := G64.IsSylowTwoOf.eq_of_le hTsyl le_sup_right hQle hQ
+    have he := SmithC27.sylow_eq_of_le_of_isPGroup hTsyl le_sup_right hQle hQ
     have hmem : g ∈ Subgroup.zpowers g ⊔ T := Subgroup.mem_sup_left (Subgroup.mem_zpowers g)
     rw [he] at hmem
     exact hgnT hmem
@@ -240,7 +229,7 @@ theorem lLemma : ∃ L L₀ : Subgroup G, L ≤ H ∧ A ≤ L ∧
     intro he
     by_cases hS₁S : S ⊓ (H ⊓ Subgroup.normalizer (star H A T : Set G)) = S
     · exact hTS' (he.trans (by rw [hS₁S]))
-    · obtain ⟨s, hsS, hsn, hsnS₁⟩ := C64Dihedral.exists_mem_normalizer_not_mem hS.2.1
+    · obtain ⟨s, hsS, hsn, hsnS₁⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hS.2.1
         (lt_of_le_of_ne inf_le_left hS₁S)
       apply hsnS₁
       refine ⟨hsS, hSH hsS, ?_⟩
@@ -296,7 +285,7 @@ theorem lLemma : ∃ L L₀ : Subgroup G, L ≤ H ∧ A ≤ L ∧
   have hkey : ∀ K : Subgroup G, B6.conjSub b A ⊔ star H A T ≤ K → K < L₁ → K ≤ M := by
     intro K hK hKL
     by_contra hKM
-    obtain ⟨z', hz'K, hz'M⟩ := IsConcreteLE.not_le_iff_exists.mp hKM
+    obtain ⟨z', hz'K, hz'M⟩ := not_le_iff_exists_mem_notMem.mp hKM
     have he := hgen z' (hKL.le hz'K) hz'M
     refine hKL.ne (le_antisymm hKL.le ?_)
     rw [← he]
@@ -329,12 +318,12 @@ theorem lLemma : ∃ L L₀ : Subgroup G, L ≤ H ∧ A ≤ L ∧
       intro hle
       apply conjSub_ne hS hM hAS hAO hxH hxM
       have h1 : B6.conjSub b A ⊔ star H A T ≤ B6.conjSub x⁻¹ M := by
-        rw [← (B6.conjSub x).le_iff_le, conjSub_conjSub_inv, (B6.conjSub x).map_sup, hxs]
+        rw [← (B6.conjSub x).le_iff_le, H13.F431.U42Aut.conjSub_conjSub_inv, (B6.conjSub x).map_sup, hxs]
         exact sup_le hle ((star_le H A T).trans hTM)
       have h2 := congrArg (B6.conjSub x) (huniq x⁻¹ (H.inv_mem hxH) h1)
-      rw [conjSub_conjSub_inv] at h2
+      rw [H13.F431.U42Aut.conjSub_conjSub_inv] at h2
       exact h2.symm
-    obtain ⟨w, hwB, hwM⟩ := IsConcreteLE.not_le_iff_exists.mp hxB
+    obtain ⟨w, hwB, hwM⟩ := not_le_iff_exists_mem_notMem.mp hxB
     have hxBL : B6.conjSub x (B6.conjSub b A) ≤ L₁ := by
       have := (B6.conjSub x).monotone hBL₁
       rwa [conjSub_of_mem hx] at this
@@ -349,23 +338,23 @@ theorem lLemma : ∃ L L₀ : Subgroup G, L ≤ H ∧ A ≤ L ∧
   · have := (B6.conjSub b⁻¹).monotone hL₁H
     rwa [conjSub_of_mem (H.inv_mem hb)] at this
   · have := (B6.conjSub b⁻¹).monotone hBL₁
-    rwa [conjSub_inv_conjSub] at this
+    rwa [H13.F431.U42Aut.conjSub_inv_conjSub] at this
   · have := hUM.conjSub b⁻¹
-    rwa [(B6.conjSub b⁻¹).map_sup, conjSub_inv_conjSub, ← pCoreOf_conjSub] at this
+    rwa [(B6.conjSub b⁻¹).map_sup, H13.F431.U42Aut.conjSub_inv_conjSub, ← pCoreOf_conjSub] at this
   · intro x hx hxL₀
     have hx' : b * x * b⁻¹ ∈ L₁ := by
       rw [mem_conjSub, inv_inv] at hx
       exact hx
     have hxL₀' : b * x * b⁻¹ ∉ L₁ ⊓ M := fun h => hxL₀ (by rw [mem_conjSub, inv_inv]; exact h)
     have h1 := congrArg (B6.conjSub b⁻¹) (hNM _ hx' hxL₀')
-    rw [(B6.conjSub b⁻¹).map_sup, (B6.conjSub b⁻¹).map_sup, conjSub_inv_conjSub,
+    rw [(B6.conjSub b⁻¹).map_sup, (B6.conjSub b⁻¹).map_sup, H13.F431.U42Aut.conjSub_inv_conjSub,
       ← pCoreOf_conjSub, ← conjSub_mul, ← conjSub_mul] at h1
     have e : b⁻¹ * (b * x * b⁻¹) * b = x := by group
     rwa [e] at h1
   · intro x hx hle
     apply hnotM (b * x) (H.mul_mem hb hx)
     have := (B6.conjSub b).monotone hle
-    rwa [conjSub_conjSub_inv, ← conjSub_mul] at this
+    rwa [H13.F431.U42Aut.conjSub_conjSub_inv, ← conjSub_mul] at this
 
 end Setting
 

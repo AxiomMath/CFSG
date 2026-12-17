@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Classical.SteinbergBJCharacterSpaces
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -9,32 +11,10 @@ namespace CFSG.RankThree.Classical
 
 open Module
 
-theorem finrank_biSup_eq_sum {F : Type*} [Field F] {M : Type*} [AddCommGroup M] [Module F M]
-    [FiniteDimensional F M] {ι : Type*} [DecidableEq ι] {p : ι → Submodule F M}
-    (hp : iSupIndep p) (S : Finset ι) :
-    finrank F ↥(⨆ i ∈ S, p i) = ∑ i ∈ S, finrank F (p i) := by
-  induction S using Finset.induction_on with
-  | empty => simp
-  | insert a S ha ih =>
-    rw [Finset.iSup_insert, Finset.sum_insert ha, ← ih]
-    have hdis : Disjoint (p a) (⨆ i ∈ S, p i) := by
-      have := hp.disjoint_biSup (y := (S : Set ι)) (by simpa using ha)
-      simpa using this
-    have h := Submodule.finrank_sup_add_finrank_inf_eq (p a) (⨆ i ∈ S, p i)
-    rw [hdis.eq_bot, finrank_bot, add_zero] at h
-    exact h
-
 section FixedSpace
 
 variable {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V]
 variable {Γ : Type*} [CommGroup Γ] [Fintype Γ]
-
-theorem isPrimitiveRoot_neg_one_two (h2 : (2 : F) ≠ 0) : IsPrimitiveRoot (-1 : F) 2 := by
-  refine ⟨by norm_num, fun l hl => ?_⟩
-  rcases Nat.even_or_odd l with hle | hlo
-  · exact even_iff_two_dvd.mp hle
-  · rw [hlo.neg_one_pow] at hl
-    exact absurd (by linear_combination -hl : (2 : F) = 0) h2
 
 theorem card_ne_zero_of_exp_two (h2 : (2 : F) ≠ 0) (hexp : ∀ g : Γ, g ^ 2 = 1) :
     (Fintype.card Γ : F) ≠ 0 := by
@@ -57,7 +37,7 @@ theorem finrank_ker_sub_one_eq_sum [Fintype (Additive Γ →+ ZMod 2)] [FiniteDi
       ∑ χ ∈ Finset.univ.filter (fun χ : Additive Γ →+ ZMod 2 => χ (Additive.ofMul g) = 0),
         finrank F (charSpace ρ (-1) χ) := by
   classical
-  have hζ := isPrimitiveRoot_neg_one_two h2
+  have hζ := isPrimitiveRoot_neg_one h2
   have hΓ := card_ne_zero_of_exp_two h2 hexp
   rw [← finrank_biSup_eq_sum (iSupIndep_charSpace hζ hΓ)]
   suffices hEq : LinearMap.ker (ρ g - 1) = ⨆ χ ∈ Finset.univ.filter
@@ -110,7 +90,7 @@ theorem card_div_two_sub_one_le_of_sum_char (hexp : ∀ g : Γ, g ^ 2 = 1)
   classical
   set N := Fintype.card Γ with hN
   set D := ∑ χ, n χ with hD
-  have hζ : IsPrimitiveRoot (-1 : ℚ) 2 := isPrimitiveRoot_neg_one_two (by norm_num)
+  have hζ : IsPrimitiveRoot (-1 : ℚ) 2 := isPrimitiveRoot_neg_one (by norm_num)
   set s : (Additive Γ →+ ZMod 2) → Γ → ℚ := fun χ h => (-1 : ℚ) ^ (χ (Additive.ofMul h)).val
     with hs
   have hval : ∀ a : ZMod 2, a.val = 0 ∨ a.val = 1 := fun a => by
@@ -244,7 +224,7 @@ theorem card_div_two_sub_one_le_finrank_ker {F : Type*} [Field F] (h2 : (2 : F) 
   have hexp : ∀ g : E, g ^ 2 = 1 := fun g => Subtype.ext (by
     rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hE.2 g g.2)
   set ρE : E →* Module.End F V := ρ.comp E.subtype with hρE
-  have hζ := isPrimitiveRoot_neg_one_two h2
+  have hζ := isPrimitiveRoot_neg_one h2
   have hΓ := card_ne_zero_of_exp_two h2 hexp
   have key := card_div_two_sub_one_le_of_sum_char (Γ := E) hexp
     (fun χ => finrank F (charSpace ρE (-1) χ)) (fun g => finrank F (LinearMap.ker (ρE g - 1)))

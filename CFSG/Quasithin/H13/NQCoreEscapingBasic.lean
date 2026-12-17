@@ -26,15 +26,6 @@ theorem isSylowIn_of_quasithin {T H : Subgroup G} (hT : quasithinIsSylowTwo T) (
     IsSylowIn 2 T H :=
   ⟨hTH, hT.1, fun hd => hT.2 (hd.trans (Subgroup.relIndex_dvd_index_of_le hTH))⟩
 
-theorem qtnqU_le_sylow {T L M : Subgroup G} (h : QTNQ T L M) : qtnqU L M ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, -, -, ⟨-, hUM, hUn, hUe⟩, -⟩ :=
-    NQTerm.nonquasisimple_normalizer_internal_module_properties h
-  have hUp : IsPGroup 2 ↥(qtnqU L M) := by
-    have := hUe
-    exact CFSG.IsElementaryAbelian.isPGroup 2 ↥(qtnqU L M)
-  exact (isSylowIn_of_quasithin h.sylow h.t_le).le_of_normal hUM hUn hUp
-
 theorem le_of_isSolvable_of_TI {T L M : Subgroup G}
     (h : QTNQ T L M)
     (hTI : ∀ g : G, qtnqU L M ⊓ CFSG.conjugate (qtnqU L M) g = ⊥ ∨
@@ -47,7 +38,7 @@ theorem le_of_isSolvable_of_TI {T L M : Subgroup G}
     NQTerm.nonquasisimple_normalizer_internal_module_properties h
   have hhyp := (nq_original_TI_hyperplane_conjugates_centralize_internal_module h hTI).2.2
   refine A7.A7_hyperplane_conjugates_confine_solvable_Sylow_overgroups
-    (h.sylow.1.toSylow h.sylow.2) hU1 (qtnqU_le_sylow h) hUe ?_
+    (h.sylow.1.toSylow h.sylow.2) hU1 (NQSetup.qtnqU_le_t h) hUe ?_
     (centralizer_qtnqU_le h) ?_ H hTH hH
   · rw [iSup_conjugate_eq_sSup]
     exact hW

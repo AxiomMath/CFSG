@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BSwSetup
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,17 +15,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 open scoped commutatorElement
-
-private lemma sec5b_mem_cent_coe {G : Type} [Group G] {L : Subgroup G} {z : G} (hz : z ∈ L)
-    {c : ↥L} (h : c ∈ centralizer ({(⟨z, hz⟩ : ↥L)} : Set ↥L)) :
-    (c : G) ∈ L ⊓ centralizer ({z} : Set G) := by
-  refine ⟨c.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-  intro y hy
-  rw [Set.mem_singleton_iff] at hy
-  rw [hy]
-  have h1 : c * (⟨z, hz⟩ : ↥L) = (⟨z, hz⟩ : ↥L) * c :=
-    Subgroup.mem_centralizer_singleton_iff.mp h
-  exact (congrArg Subtype.val h1).symm
 
 theorem swSetup_of_pockets {G : Type} [Group G] [Finite G] {L : Subgroup G} {z : G}
     {K₁ K₂ : Subgroup G} (h₁ : Sl23PocketIn L z K₁) (h₂ : Sl23PocketIn L z K₂)
@@ -72,7 +62,7 @@ theorem swSetup_of_pockets {G : Type} [Group G] [Finite G] {L : Subgroup G} {z :
     exact h2
   · intro o ho hodd
     have hoc : (o : G) ∈ L ⊓ centralizer ({z} : Set G) :=
-      sec5b_mem_cent_coe hz ho
+      sw_mem_cent_coe hz ho
     have horder : Odd (orderOf (o : G)) := by rwa [Subgroup.orderOf_coe]
     have htwo : (o : G) ∈ twoRes (L ⊓ centralizer ({z} : Set G)) :=
       Subgroup.subset_closure ⟨hoc, horder⟩
@@ -110,10 +100,5 @@ theorem sw_conj_coe {G : Type} [Group G] {L : Subgroup G} {K₁ K₂ : Subgroup 
     have hx''' : (c : G) * x * (c : G)⁻¹ ∈ K₁ := Subgroup.mem_subgroupOf.mp hx''
     show (c : G) * x * (c : G)⁻¹ ∈ K₁
     exact hx'''
-
-theorem sw_mem_cent_coe {G : Type} [Group G] {L : Subgroup G} {z : G} (hz : z ∈ L) {c : ↥L}
-    (h : c ∈ centralizer ({(⟨z, hz⟩ : ↥L)} : Set ↥L)) :
-    (c : G) ∈ L ⊓ centralizer ({z} : Set G) :=
-  sec5b_mem_cent_coe hz h
 
 end CFSG.OddStandard.SmallF3.Omega

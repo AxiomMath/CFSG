@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubRed
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartOne.KC.SymplecticNoninnerPlaneDescent
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_fixModel_psp {S : Type} [Group S] [Finite S] {r f : ℕ}
   set β' : MulAut (StatedProj (StatedSp r K)) := MulAut.congr θ β with hβ'def
   have hβ'ord : orderOf β' = 3 := by rw [hβ'def, MulEquiv.orderOf_eq]; exact hβ
   have hβ'out : β' ∉ (MulAut.conj : StatedProj (StatedSp r K) →* MulAut (StatedProj (StatedSp r K))).range :=
-    fun hin => hout ((congr_mem_range_conj_iff θ β).1 hin)
+    fun hin => hout ((congr_mem_range_iff θ β).1 hin)
   have hβ'p : β' ^ 3 = 1 := hβ'ord ▸ pow_orderOf_eq_one β'
   have hO := spOuter hp hf hr hK
   have hodd : Odd (orderOf β') := hβ'ord ▸ hp.odd_of_ne_two hp2

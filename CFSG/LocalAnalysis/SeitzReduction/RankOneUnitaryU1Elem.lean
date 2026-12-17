@@ -36,7 +36,7 @@ theorem exists_comm_not_mem_of_card_sylow (h : U3Start G L f t T)
   have hT₁ab : ∀ w ∈ szT₁ L T, ∀ w' ∈ szT₁ L T, w * w' = w' * w := by
     intro w hw w' hw'
     obtain ⟨z, hz, r, hr, hzt⟩ := hcov w hw
-    have hw'U₁ : w' ∈ U₁ := hHU₁ (mem_sup_left hw')
+    have hw'U₁ : w' ∈ U₁ := hHU₁ (Subgroup.mem_sup_left hw')
     obtain ⟨c, hcdef⟩ : ∃ c : G, c = z * w' * z⁻¹ * w'⁻¹ := ⟨_, rfl⟩
     have hcA : c ∈ szA₁ (szT₁ L T) := hcdef ▸ hall z hz w' hw'U₁
     have htw' : t * w' * t⁻¹ = w' := by rw [← hR.t_comm w' hw', mul_inv_cancel_right]

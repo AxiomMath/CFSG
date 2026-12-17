@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8KilledPlaneBlocksPred
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8KilledPlaneWords
+import CFSG.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem prod_reflection_eq_of_map_range {rt P : Array ℕ}
     {w : List ℕ} (hw : ∀ b ∈ w, b < 240) {v : WeylGroup Tag.E8} (hP : PermOf8 P v)
     (hlist : (List.range 8).map (e8PlanePermOf rt w) = (List.range 8).map fun j => P.getD j 0) :
     (w.map fun b => rootReflection (e8Certificate.root b)).prod = v := by
-  refine eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   have hj8 : (j : ℕ) < 8 := j.2
   have hj240 : (j : ℕ) < 240 := by omega
   have h1 : e8PlanePermOf rt w j = P.getD j 0 :=
@@ -31,21 +32,9 @@ theorem prod_reflection_eq_of_map_range {rt P : Array ℕ}
   have h4 := h2.symm.trans h3
   rwa [e8Certificate_root_single] at h4
 
-theorem testBit_foldl_or_shiftLeft (w : List ℕ) (acc n : ℕ) :
-    (w.foldl (fun acc b => acc ||| 1 <<< b) acc).testBit n =
-      (acc.testBit n || decide (n ∈ w)) := by
-  induction w generalizing acc with
-  | nil => simp
-  | cons x w ih =>
-    rw [List.foldl_cons, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    by_cases hn : n = x
-    · subst hn
-      simp
-    · simp [hn, Ne.symm hn]
-
 theorem testBit_e8PlaneWordMask (w : List ℕ) (n : ℕ) :
     (e8PlaneWordMask w).testBit n = decide (n ∈ w) := by
-  rw [e8PlaneWordMask, testBit_foldl_or_shiftLeft, Nat.zero_testBit, Bool.false_or]
+  rw [e8PlaneWordMask, testBit_foldl, Nat.zero_testBit, Bool.false_or]
 
 theorem root_mem_sigSet_of_mask {σ : ℕ} {w : List ℕ} (hw : ∀ b ∈ w, b < 240)
     (hm : σ &&& e8PlaneWordMask w = e8PlaneWordMask w) {b : ℕ} (hb : b ∈ w) :

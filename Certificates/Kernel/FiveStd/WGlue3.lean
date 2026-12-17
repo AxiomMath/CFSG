@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.FiveStd.WGlue2
 public import Certificates.Kernel.FiveStd.WChk3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -9,7 +11,7 @@ namespace CertificateChecks.FiveStd
 
 open CFSG.KC.FiveStdK CFSG.GH74.GLS.LU.Local.FiveStd CFSG.GH74.GLS.LU.Local.Five
 
-local instance instFact5'''' : Fact (Nat.Prime 5) := fact5
+local instance instFact5'''' : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
 
 local notation "ιF" => Mat.ιF (ZMod 5)
 
@@ -49,7 +51,7 @@ theorem nx_filter_of {t g a b : E} (ht : validE t = true) (hg : validE g = true)
   have hgd : g = conjE d (decE (RP.getD 2 0)) := by
     apply codeE_injective
     rw [conj_code, hdcode, hrc]
-    exact ((beq_iff_eq' _ _).1 hdg).symm
+    exact ((CFSG.nat_beq_iff _ _).1 hdg).symm
   unfold nxK at hnx
   rw [andB_eq, Bool.and_eq_true] at hnx
   obtain ⟨hW, hO⟩ := hnx
@@ -60,8 +62,8 @@ theorem nx_filter_of {t g a b : E} (ht : validE t = true) (hg : validE g = true)
     obtain ⟨hcC, hn⟩ := List.mem_filter.1 hc
     have hcv := (mem_Cs_iff c).1 hcC
     unfold normG at hn
-    rw [List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, conjI_inv,
-      conjI_inv] at hn
+    rw [List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq,
+      CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq] at hn
     obtain ⟨h1, h2⟩ := hn
     set y := conjE c g with hyd
     have hyv : validE y = true := hM5.valid_conjE hcv hg
@@ -78,10 +80,10 @@ theorem nx_filter_of {t g a b : E} (ht : validE t = true) (hg : validE g = true)
     · rw [hm1] at h
       exact absurd h (by decide)
     obtain ⟨e, he, hey⟩ := List.any_eq_true.1 h
-    rw [beq_iff_eq'] at hey
+    rw [CFSG.nat_beq_iff] at hey
     have hwe := List.all_eq_true.1 hW e he
     unfold nxW at hwe
-    rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq'] at hwe
+    rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, CFSG.nat_beq_iff] at hwe
     obtain ⟨hwv, hwg, hall⟩ := hwe
     set w := decE e.2
     have hw : validE w = true := valid_decE hwv
@@ -114,8 +116,8 @@ theorem nx_filter_of {t g a b : E} (ht : validE t = true) (hg : validE g = true)
     rw [inL, List.contains_iff_mem, List.mem_filter]
     refine ⟨(mem_Cs_iff y).2 hyv, ?_⟩
     unfold normG
-    rw [List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, conjI_inv,
-      conjI_inv, inL, inL, List.contains_iff_mem, List.contains_iff_mem]
+    rw [List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq,
+      CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq, inL, inL, List.contains_iff_mem, List.contains_iff_mem]
     exact ⟨conj_mem hXX hg1, conj_mem hXX hg2'⟩
 
 end CertificateChecks.FiveStd

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,9 +16,6 @@ open Subgroup CFSG.OddStandard.HigherRank.G2Three CFSG.OddStandard.HigherRank.G2
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ]
-
-private lemma conj_eq_commutator_mul (a b : Γ) : a * b * a⁻¹ = ⁅a, b⁆ * b := by
-  simpa using (conj_eq_commutatorElement_mul (g₁ := a) (g₂ := b))
 
 private lemma mem_normalizer_of_centralizes {Gh Zh : Subgroup Γ}
     (hZc : ∀ x ∈ Gh, ∀ z ∈ Zh, x * z = z * x) {x : Γ} (hx : x ∈ Gh) :

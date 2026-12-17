@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.Transport0
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 @[expose] public section
 
@@ -60,13 +61,6 @@ private lemma transportC_conj_iff {V V' : Type} [AddCommGroup V] [Module (ZMod 2
     ext v
     apply a.injective
     rw [hfl v, hgl v, hEq]
-
-private lemma transportC_polar {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    [AddCommGroup V'] [Module (ZMod 2) V'] {q : QuadraticForm (ZMod 2) V}
-    {q' : QuadraticForm (ZMod 2) V'} (a : V ≃ₗ[ZMod 2] V') (hq : ∀ u, q' (a u) = q u) :
-    ∀ x y : V, QuadraticMap.polar q' (a x) (a y) = QuadraticMap.polar q x y := by
-  intro x y
-  rw [QuadraticMap.polar, QuadraticMap.polar, ← map_add, hq, hq, hq]
 
 private lemma transportC_fixedNondeg {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup V'] [Module (ZMod 2) V'] {q : QuadraticForm (ZMod 2) V}

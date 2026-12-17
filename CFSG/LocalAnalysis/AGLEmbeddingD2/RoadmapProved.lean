@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.FusD2DatumB7
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SeitzLowCross
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCyclicFive
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycG2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightCoordinates
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightCentralSplitting
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree
 
 public section
 
@@ -247,7 +248,7 @@ theorem exceptional_eight_involution_coset_normalizer_produces_full_linear_exten
       rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, ← hcard]
       exact Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hψker).toEquiv
     have htop := Subgroup.eq_top_of_card_eq ψ.range
-      (by rw [hcardRange, card_mulAut_eq_168 hU8])
+      (by rw [hcardRange, BenderSuzuki.ii1Hering31_mulAut_card_eq_168 hU8])
     exact MonoidHom.range_eq_top.mp htop
   have hfullN : ∀ σ : MulAut U, ∃ n ∈ N, ∀ x : U, ((σ x : U) : G) = n * x * n⁻¹ := by
     intro σ
@@ -364,7 +365,7 @@ theorem exceptional_eight_involution_coset_normalizer_produces_full_linear_exten
     (QuotientGroup.quotientMulEquivOfEq hψbar_ker).symm.trans
       (QuotientGroup.quotientKerEquivOfSurjective ψbar hψbar_surj)
   have hcardJZ : Nat.card ((N ⧸ U') ⧸ Subgroup.zpowers c) = 168 := by
-    rw [Nat.card_congr Θ.toEquiv, card_mulAut_eq_168 hU8]
+    rw [Nat.card_congr Θ.toEquiv, BenderSuzuki.ii1Hering31_mulAut_card_eq_168 hU8]
   obtain ⟨P₀, ⟨e₀⟩⟩ := exists_dihedral_subgroup_mulAut (U := U) hU8
   let P : Subgroup ((N ⧸ U') ⧸ Subgroup.zpowers c) := P₀.map (Θ.symm : MulAut U →* _)
   let eP : P ≃* DihedralGroup 4 := (Θ.symm.subgroupMap P₀).symm.trans e₀
@@ -484,6 +485,6 @@ theorem exceptional_eight_involution_coset_normalizer_produces_full_linear_exten
       rw [hψY, MulAut.one_apply, hUc _ hyU _ x.2, mul_inv_cancel_right]
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψY.ker,
     Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψY hψYsurj).toEquiv,
-    card_mulAut_eq_168 hU8, hψYker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUY).toEquiv, hU8]
+    BenderSuzuki.ii1Hering31_mulAut_card_eq_168 hU8, hψYker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUY).toEquiv, hU8]
 
 end CFSG.ProperTwoGeneratedCore.ExceptionalEight

@@ -4,6 +4,10 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Quasithin.EmptyFaithful.S151S5A
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Quasithin.Background.A3ComponentsCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -13,37 +17,6 @@ open Subgroup CFSG.Open
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_iff_forall_mem {p : ℕ} {Y : Subgroup G} :
-    IsPGroup p ↥Y ↔ ∀ y ∈ Y, ∃ k : ℕ, y ^ p ^ k = 1 := by
-  constructor
-  · intro h y hy
-    obtain ⟨k, hk⟩ := h ⟨y, hy⟩
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-  · rintro h ⟨y, hy⟩
-    obtain ⟨k, hk⟩ := h y hy
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-
-theorem pCoreOf_le (H : Subgroup G) : pCoreOf 2 H ≤ H := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
-theorem mem_pCoreOf {H : Subgroup G} {x : G} :
-    x ∈ pCoreOf 2 H ↔ ∃ hx : x ∈ H, (⟨x, hx⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
-theorem pCoreOf_isPGroup (H : Subgroup G) : IsPGroup 2 ↥(pCoreOf 2 H) := by
-  rw [isPGroup_iff_forall_mem]
-  intro x hx
-  obtain ⟨hxH, hxp⟩ := mem_pCoreOf.mp hx
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥H)) ⟨_, hxp⟩
-  refine ⟨k, ?_⟩
-  have := congrArg (fun z : ↥(CFSG.pCore 2 ↥H) => ((z : ↥H) : G)) hk
-  simpa using this
 
 theorem le_normalizer_pCoreOf (H : Subgroup G) : H ≤ normalizer (pCoreOf 2 H : Set G) := by
   have key : ∀ g ∈ H, ∀ x ∈ pCoreOf 2 H, g * x * g⁻¹ ∈ pCoreOf 2 H := by
@@ -67,51 +40,6 @@ theorem isPGroup_subgroupOf {Y H : Subgroup G} (hY : IsPGroup 2 ↥Y) :
   obtain ⟨k, hk⟩ := hY y hy
   exact ⟨k, Subtype.ext (by simpa using hk)⟩
 
-theorem le_pCoreOf_of_le_normalizer {Y H : Subgroup G} (hYH : Y ≤ H)
-    (hN : H ≤ normalizer (Y : Set G)) (hY : IsPGroup 2 ↥Y) : Y ≤ pCoreOf 2 H := by
-  have hnorm : (Y.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hYH).mpr hN
-  have hle : Y.subgroupOf H ≤ CFSG.pCore 2 ↥H := le_sSup ⟨hnorm, isPGroup_subgroupOf hY⟩
-  intro y hy
-  exact mem_pCoreOf.mpr ⟨hYH hy, hle hy⟩
-
-theorem conj_mem_sup {A B : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ B) {x : G} (hx : x ∈ A ⊔ B) : g * x * g⁻¹ ∈ A ⊔ B := by
-  have h : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => Subgroup.mem_sup_left (hA a ha)) (fun b hb => Subgroup.mem_sup_right (hB b hb))
-  exact h hx
-
-theorem conj_mem_of_mem_sup {A B N : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ N)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ N) {x : G} (hx : x ∈ A ⊔ B) : g * x * g⁻¹ ∈ N := by
-  have h : A ⊔ B ≤ N.comap (MulAut.conj g).toMonoidHom := sup_le hA hB
-  exact h hx
-
-theorem le_normalizer_of_forall_conj_mem {S Y : Subgroup G} (h : ∀ s ∈ S, ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) :
-    S ≤ normalizer (Y : Set G) := by
-  intro s hs
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h s hs y hy, fun hy => ?_⟩
-  have h2 := h s⁻¹ (S.inv_mem hs) _ hy
-  have e : s⁻¹ * (s * y * s⁻¹) * s⁻¹⁻¹ = y := by group
-  rwa [e] at h2
-
-theorem mem_of_pow_mem_of_coprime {C : Subgroup G} {x : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : x ^ a ∈ C) (hb : x ^ b ∈ C) : x ∈ C := by
-  have hc : IsCoprime (a : ℤ) (b : ℤ) := Nat.isCoprime_iff_coprime.mpr hab
-  obtain ⟨u, v, huv⟩ := hc
-  have h1 : x = (x ^ a) ^ u * (x ^ b) ^ v := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add]
-    have e : (a : ℤ) * u + (b : ℤ) * v = 1 := by linarith
-    rw [e, zpow_one]
-  rw [h1]
-  exact C.mul_mem (C.zpow_mem ha u) (C.zpow_mem hb v)
-
-
-theorem frattini_sylow_normal (K : Type*) [Group K] [Finite K] (p : ℕ) [Fact p.Prime]
-    (P : Sylow p (frattini K)) : (P.map (frattini K).subtype).Normal := by
-  have frattini_argument := Sylow.normalizer_sup_eq_top P
-  have normalizer_P := frattini_nongenerating frattini_argument
-  exact normalizer_eq_top_iff.mp normalizer_P
 
 theorem odd_card_frattini_of_pCore_eq_bot {K : Type*} [Group K] [Finite K]
     (h : CFSG.pCore 2 K = ⊥) : Odd (Nat.card (frattini K)) := by
@@ -140,7 +68,7 @@ theorem odd_card_frattini_of_pCore_eq_bot {K : Type*} [Group K] [Finite K]
 
 theorem odd_card_frattini_quotient_core (K : Type*) [Group K] [Finite K] :
     Odd (Nat.card (frattini (K ⧸ CFSG.pCore 2 K))) :=
-  odd_card_frattini_of_pCore_eq_bot CFSG.Quasithin.S151S5.pCore_two_quotient_eq_bot
+  odd_card_frattini_of_pCore_eq_bot RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
 
 theorem center_le_frattini_of_perfect {K : Type*} [Group K] (h : Group.IsPerfect K) :
     Subgroup.center K ≤ frattini K := by
@@ -303,8 +231,8 @@ theorem pCoreOf_le_of_isSubnormal {H K : Subgroup G} (h : CFSG.Open.IsSubnormal 
   | @step H M K hle hN _ ih =>
     refine le_trans ?_ ih
     have hHM : M ≤ normalizer (H : Set G) := (normal_subgroupOf_iff_le_normalizer hle).mp hN
-    exact le_pCoreOf_of_le_normalizer ((pCoreOf_le H).trans hle)
-      (hHM.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H)) (pCoreOf_isPGroup H)
+    exact QuasithinUnique.C1.le_pCoreOf_of_normalized ((StandardType.RCKC1.rckGL1_pCoreOf_le H).trans hle)
+      (hHM.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H)) (ASVolI.burnsideI23x_pCoreOf_isPGroup H)
 
 theorem inf_pCoreOf_eq {L X : Subgroup G} (hLX : L ≤ X) (hsub : CFSG.Open.IsSubnormal L X) :
     L ⊓ pCoreOf 2 X = pCoreOf 2 L := by
@@ -312,17 +240,17 @@ theorem inf_pCoreOf_eq {L X : Subgroup G} (hLX : L ≤ X) (hsub : CFSG.Open.IsSu
   · have hQN : L ≤ normalizer (pCoreOf 2 X : Set G) := hLX.trans (le_normalizer_pCoreOf X)
     have hN : L ≤ normalizer ((L ⊓ pCoreOf 2 X : Subgroup G) : Set G) := fun x hx =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx, hQN hx⟩
-    exact le_pCoreOf_of_le_normalizer inf_le_left hN ((pCoreOf_isPGroup X).to_le inf_le_right)
-  · exact le_inf (pCoreOf_le L) (pCoreOf_le_of_isSubnormal hsub)
+    exact QuasithinUnique.C1.le_pCoreOf_of_normalized inf_le_left hN ((ASVolI.burnsideI23x_pCoreOf_isPGroup X).to_le inf_le_right)
+  · exact le_inf (StandardType.RCKC1.rckGL1_pCoreOf_le L) (pCoreOf_le_of_isSubnormal hsub)
 
 theorem pow_mem_of_sup_pCoreOf_eq {X K : Subgroup G} (hKn : ∀ g ∈ X, ∀ k ∈ K, g * k * g⁻¹ ∈ K)
     (h : K ⊔ pCoreOf 2 X = X) : ∀ x ∈ X, ∃ m : ℕ, x ^ 2 ^ m ∈ K := by
   intro x hx
   rw [← h] at hx
   have hNorm : pCoreOf 2 X ≤ normalizer (K : Set G) :=
-    le_normalizer_of_forall_conj_mem fun s hs k hk => hKn s (pCoreOf_le X hs) k hk
-  obtain ⟨k, hk, q, hq, rfl⟩ := CFSG.Quasithin.S151S5.mem_mul_of_le_normalizer hNorm hx
-  obtain ⟨m, hm⟩ := isPGroup_iff_forall_mem.mp (pCoreOf_isPGroup X) q hq
+    le_normalizer_of_forall_conj fun s hs k hk => hKn s (StandardType.RCKC1.rckGL1_pCoreOf_le X hs) k hk
+  obtain ⟨k, hk, q, hq, rfl⟩ := exists_mul_of_sup hNorm hx
+  obtain ⟨m, hm⟩ := isPGroup_iff_forall_mem.mp (ASVolI.burnsideI23x_pCoreOf_isPGroup X) q hq
   obtain ⟨q', hq', hqe⟩ :=
     CFSG.Quasithin.S151S5.mul_pow_mem_of_mem_normalizer (hNorm hq) hk (2 ^ m)
   exact ⟨m, by rw [hqe, hm, mul_one]; exact hq'⟩
@@ -352,7 +280,7 @@ theorem sup_pCoreOf_eq_of_sup_phiPre_eq [Finite G] {X K : Subgroup G} (hKX : K �
     have := Subgroup.comap_map_eq π (K.subgroupOf X)
     rw [h2, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
     exact this.symm
-  apply le_antisymm (sup_le hKX (pCoreOf_le X))
+  apply le_antisymm (sup_le hKX (StandardType.RCKC1.rckGL1_pCoreOf_le X))
   intro x hx
   have hx' : (⟨x, hx⟩ : ↥X) ∈ K.subgroupOf X ⊔ Q := h3 ▸ Subgroup.mem_top _
   have h4 := Subgroup.mem_map_of_mem X.subtype hx'
@@ -367,7 +295,7 @@ theorem kl_of_caseII [Finite G] {X T K : Subgroup G} [X.Normal]
     (hKX : K ≤ X) (hKn : ∀ g ∈ X, ∀ k ∈ K, g * k * g⁻¹ ∈ K)
     (hKT : ∀ t ∈ T, ∀ k ∈ K, t * k * t⁻¹ ∈ K) (hK : K ≠ X) : K ≤ phiPre X := by
   have hN : ∀ t ∈ T, ∀ x ∈ K ⊔ phiPre X, t * x * t⁻¹ ∈ K ⊔ phiPre X :=
-    fun t ht x hx => conj_mem_sup (fun a ha => hKT t ht a ha) (fun b hb => phiPre_conj_mem hb) hx
+    fun t ht x hx => conj_mem_sup_of_forall (fun a ha => hKT t ht a ha) (fun b hb => phiPre_conj_mem hb) hx
   rcases hirr (K ⊔ phiPre X) (sup_le hKX (phiPre_le X)) le_sup_right hN with h | h
   · exact le_sup_left.trans h.le
   · exfalso
@@ -471,7 +399,7 @@ theorem kl_of_caseI [Finite G] {X T L K : Subgroup G} [X.Normal]
       rintro _ ⟨h, hh, z, hz, rfl⟩
       exact ⟨⟨h * z * h⁻¹, hgen h hh z hz⟩, hall h hh z hz, rfl⟩
     have hsup : K ⊔ pCoreOf 2 X = X := by
-      apply le_antisymm (sup_le hKX (pCoreOf_le X))
+      apply le_antisymm (sup_le hKX (StandardType.RCKC1.rckGL1_pCoreOf_le X))
       intro x hx
       obtain ⟨y, hy, hyx⟩ := hXB hx
       obtain ⟨k, hk, hky⟩ := hy
@@ -569,10 +497,10 @@ theorem o2_core_mem {Γ G' : Type*} [Group Γ] [Finite Γ] [Group G'] {X T : Sub
     intro h hh d hd
     have := le_normalizer_pCoreOf (H.map ρ) (Subgroup.mem_map_of_mem ρ hh)
     exact (mem_normalizer_iff.mp this d).mp hd
-  have hD2 : ∀ d ∈ D, ∃ k : ℕ, d ^ 2 ^ k = 1 := isPGroup_iff_forall_mem.mp (pCoreOf_isPGroup _)
+  have hD2 : ∀ d ∈ D, ∃ k : ℕ, d ^ 2 ^ k = 1 := isPGroup_iff_forall_mem.mp (ASVolI.burnsideI23x_pCoreOf_isPGroup _)
   set C : Subgroup Γ := X ⊓ ρ.ker with hC
   have hCX : C ≤ X := inf_le_left
-  have hCQ : pCoreOf 2 X ≤ C := le_inf (pCoreOf_le X) hQ
+  have hCQ : pCoreOf 2 X ≤ C := le_inf (StandardType.RCKC1.rckGL1_pCoreOf_le X) hQ
   have hCn : ∀ g ∈ X, ∀ c ∈ C, g * c * g⁻¹ ∈ C := by
     intro g hg c hc
     refine ⟨X.mul_mem (X.mul_mem hg hc.1) (X.inv_mem hg), ?_⟩
@@ -620,7 +548,7 @@ theorem o2_core_mem {Γ G' : Type*} [Group Γ] [Finite Γ] [Group G'] {X T : Sub
     have hxm : x ^ Nat.card (frattini (↥X ⧸ CFSG.pCore 2 ↥X)) ∈ pCoreOf 2 X := by
       rw [← map_pow] at hm
       exact mem_pCoreOf.mpr ⟨X.pow_mem hxX _, (QuotientGroup.eq_one_iff _).mp hm⟩
-    exact mem_of_pow_mem_of_coprime (a := 2 ^ k) (b := Nat.card (frattini (↥X ⧸ CFSG.pCore 2 ↥X)))
+    exact mem_of_pow_mem_of_pow_mem (a := 2 ^ k) (b := Nat.card (frattini (↥X ⧸ CFSG.pCore 2 ↥X)))
       (Nat.Coprime.pow_left k (Odd.coprime_two_left hodd)) hk (hCQ hxm)
   have hcomm : ∀ t ∈ T, ρ t ∈ D → ∀ x ∈ X, x * t * x⁻¹ * t⁻¹ ∈ C := by
     intro t ht hρt x hx
@@ -689,24 +617,24 @@ theorem o2_core_mem {Γ G' : Type*} [Group Γ] [Finite Γ] [Group G'] {X T : Sub
     rw [map_mul, map_mul, map_inv]
     exact hDn s (hTH hs) _ he.2
   have hYT : IsPGroup 2 ↥Y := by
-    refine IsPGroup.to_sup_of_normal_left' (pCoreOf_isPGroup X) (hT.to_le inf_le_left) ?_
-    exact le_normalizer_of_forall_conj_mem fun s hs q hq => by
+    refine IsPGroup.to_sup_of_normal_left' (ASVolI.burnsideI23x_pCoreOf_isPGroup X) (hT.to_le inf_le_left) ?_
+    exact le_normalizer_of_forall_conj fun s hs q hq => by
       have := pCoreOf_conj_mem (X := X) (g := s) hq
       exact this
-  have hYH : Y ≤ H := sup_le ((pCoreOf_le X).trans hXH) (inf_le_left.trans hTH)
+  have hYH : Y ≤ H := sup_le ((StandardType.RCKC1.rckGL1_pCoreOf_le X).trans hXH) (inf_le_left.trans hTH)
   have hYn : H ≤ normalizer (Y : Set Γ) := by
     refine sup_le ?_ ?_
-    · refine le_normalizer_of_forall_conj_mem fun x hx y hy => ?_
-      refine conj_mem_of_mem_sup (fun a ha => Subgroup.mem_sup_left (pCoreOf_conj_mem ha))
+    · refine le_normalizer_of_forall_conj fun x hx y hy => ?_
+      refine LocalAnalysis.EvenBN.Sp4.BothTrivialSlice.conj_mem_of_sup (fun a ha => Subgroup.mem_sup_left (pCoreOf_conj_mem ha))
         (fun e he => ?_) hy
       have h1 := hQc e he.1 he.2 x hx
       have h2 : x * e * x⁻¹ = (x * e * x⁻¹ * e⁻¹) * e := by group
       rw [h2]
       exact Subgroup.mul_mem_sup h1 he
-    · refine le_normalizer_of_forall_conj_mem fun s hs y hy => ?_
-      exact conj_mem_of_mem_sup (fun a ha => Subgroup.mem_sup_left (pCoreOf_conj_mem ha))
+    · refine le_normalizer_of_forall_conj fun s hs y hy => ?_
+      exact LocalAnalysis.EvenBN.Sp4.BothTrivialSlice.conj_mem_of_sup (fun a ha => Subgroup.mem_sup_left (pCoreOf_conj_mem ha))
         (fun e he => Subgroup.mem_sup_right (hE₂n s hs e he)) hy
-  have hYo : Y ≤ pCoreOf 2 H := le_pCoreOf_of_le_normalizer hYH hYn hYT
+  have hYo : Y ≤ pCoreOf 2 H := QuasithinUnique.C1.le_pCoreOf_of_normalized hYH hYn hYT
   exact hYo (Subgroup.mem_sup_right ⟨ht₀, hρt₀⟩)
 
 theorem sylow_map {Γ G' : Type*} [Group Γ] [Group G'] (ρ : Γ →* G') {T H : Subgroup Γ}
@@ -770,30 +698,6 @@ theorem map_closure_conj {G' : Type*} [Group G'] (ρ : G →* G') (T L : Subgrou
     exact ⟨ρ h, ⟨h, hh, rfl⟩, ρ z, ⟨z, hz, rfl⟩, by simp⟩
   · rintro ⟨_, ⟨h, hh, rfl⟩, _, ⟨z, hz, rfl⟩, rfl⟩
     exact ⟨h * z * h⁻¹, ⟨h, hh, z, hz, rfl⟩, by simp⟩
-
-theorem mem_cComp_of_isQuasisimple_of_isSubnormal {K X : Subgroup G}
-    (hq : CFSG.IsQuasisimple ↥K) (hK : CFSG.Open.IsSubnormal K X) :
-    K ∈ CFSG.Quasithin.cComp X := by
-  have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hq.1
-  refine ⟨?_, hperf, hK, ?_⟩
-  · intro hb
-    have := CFSG.LocalCores.isQuasisimple_nontrivial hq
-    exact (Subgroup.nontrivial_iff_ne_bot K).mp this hb
-  · intro K' hlt hne hperf' hsub
-    have hKX : K ≤ X := CFSG.Quasithin.A3.subnormal_le hK
-    have hsubK : CFSG.Open.IsSubnormal K' K :=
-      CFSG.Quasithin.A3.subnormal_of_le_of_le hsub hlt.le hKX
-    obtain ⟨P, hPK, hPn, hK'P⟩ := CFSG.Quasithin.A3.subnormal_exists_normal_of_lt hsubK hlt
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hPn with h1 | h1
-    · exact absurd (Subgroup.subgroupOf_eq_top.mp h1) (not_le_of_gt hPK)
-    · apply hne
-      rw [← hperf', Subgroup.commutator_eq_bot_iff_le_centralizer.mpr]
-      intro x hx
-      have hxP : x ∈ P := hK'P hx
-      have hxc := Subgroup.mem_center_iff.mp
-        (h1 (show (⟨x, hPK.le hxP⟩ : ↥K) ∈ P.subgroupOf K from hxP))
-      refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-      exact congrArg Subtype.val (hxc ⟨y, hlt.le hy⟩)
 
 @[expose] noncomputable def quotMap {G' : Type*} [Group G'] (X : Subgroup G) (ρ : G →* G')
     (hker : pCoreOf 2 X ≤ ρ.ker) : (↥X ⧸ CFSG.pCore 2 ↥X) →* ↥(X.map ρ) :=

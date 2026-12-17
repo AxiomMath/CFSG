@@ -128,7 +128,7 @@ theorem four_le_pRank_projSU {m : ℕ} (hm : 2 ≤ m) [Finite (projSU 4 2 m)] :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let e : StatedProj (StatedSU 4 (2 ^ m) (GaloisField 2 (2 * m))) ≃* projSU 4 2 m :=
     (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU 4 2 m))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 2 m))
   have : Finite (StatedProj (StatedSU 4 (2 ^ m) (GaloisField 2 (2 * m)))) :=
     Finite.of_equiv _ e.symm.toEquiv
   have hK : Nat.card (GaloisField 2 (2 * m)) = (2 ^ m) ^ 2 := by

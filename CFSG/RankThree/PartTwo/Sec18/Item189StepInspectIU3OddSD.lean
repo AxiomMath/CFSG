@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIU3OddTools
 import CFSG.Open.StatedCenterThree
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryThreeSylow
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -152,7 +155,7 @@ theorem eq_one_of_mem_normalizer_sd_u3odd189 (hK : UnitaryFieldData p f K) (_hp2
       have := hzpow _ _ h
       obtain ⟨c, hc⟩ := (dvd_mul_right 2 (r : ℤ)).trans this
       omega
-    have hinj := injective_vec_three_u3odd189 (fun h => h01 (Units.ext h))
+    have hinj := vec3_injective (fun h => h01 (Units.ext h))
       (fun h => h02 (Units.ext h)) (fun h => h12 (Units.ext h))
     intro a b hab
     apply hinj
@@ -164,7 +167,7 @@ theorem eq_one_of_mem_normalizer_sd_u3odd189 (hK : UnitaryFieldData p f K) (_hp2
     have := congrArg (fun g : SUgram hK.bar (!![0, 1, 0; 1, 0, 0; 0, 0, 1] :
       Matrix (Fin 3) (Fin 3) K) => ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) h1
     simpa only [mat_mul, hU, ← hYdef] using this
-  have hYd := CFSG.Open.StatedCenterThree.eq_diagonal_of_commute hdz_inj hYU
+  have hYd := eq_diagonal_of_mul_diagonal_eq hdz_inj hYU
   have hY3 : Y * Y * Y = 1 := by
     have := congrArg (fun g : SUgram hK.bar (!![0, 1, 0; 1, 0, 0; 0, 0, 1] :
       Matrix (Fin 3) (Fin 3) K) => ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hy3

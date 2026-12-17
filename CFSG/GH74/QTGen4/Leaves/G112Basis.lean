@@ -4,6 +4,9 @@ public import CFSG.GH74.QTGen4.Leaves.G112Bits
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -111,21 +114,6 @@ open Module
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
-
-theorem V_add_self (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
-theorem V_neg_eq (v : V) : -v = v := neg_eq_of_add_eq_zero_right (V_add_self v)
-
-theorem V_sub_eq (a b : V) : a - b = a + b := by
-  rw [sub_eq_add_neg, V_neg_eq]
-
-theorem zmod2_eq_of_add_eq_zero : ∀ p q : ZMod 2, p + q = 0 → p = q := by decide
-
 theorem two_indep (a c : ZMod 2) (p q : V) (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ≠ q)
     (h : a • p + c • q = 0) : a = 0 ∧ c = 0 := by
   rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases c with rfl | rfl
@@ -133,11 +121,7 @@ theorem two_indep (a c : ZMod 2) (p q : V) (hp : p ≠ 0) (hq : q ≠ 0) (hpq : 
   · simp at h; exact absurd h hq
   · simp at h; exact absurd h hp
   · simp only [one_smul] at h
-    exact absurd (eq_neg_of_add_eq_zero_left h |>.trans (V_neg_eq q)) hpq
-
-theorem zmod2_two : (2 : ZMod 2) = 0 := by decide
-
-theorem zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
+    exact absurd (eq_neg_of_add_eq_zero_left h |>.trans (neg_V q)) hpq
 
 theorem exists_adapted_basis [Finite V] (B : LinearMap.BilinForm (ZMod 2) V)
     (hd : Module.finrank (ZMod 2) V = 4) (halt : ∀ v, B v v = 0)
@@ -162,7 +146,7 @@ theorem exists_adapted_basis [Finite V] (B : LinearMap.BilinForm (ZMod 2) V)
   have hNN : ∀ v, N (N v) = 0 := fun v => by
     calc N (N v) = (v - t v) - (t v - v) := by rw [hNapp (N v), hNapp v, map_sub, htt]
       _ = (v + v) - (t v + t v) := by abel
-      _ = 0 := by rw [V_add_self v, V_add_self (t v), sub_zero]
+      _ = 0 := by rw [add_self_V v, add_self_V (t v), sub_zero]
   have hU : LinearMap.range N = LinearMap.ker N := by
     have hle : LinearMap.range N ≤ LinearMap.ker N := by
       rintro u ⟨x, rfl⟩
@@ -219,19 +203,19 @@ theorem exists_adapted_basis [Finite V] (B : LinearMap.BilinForm (ZMod 2) V)
     have h := halt (a + b)
     simp only [map_add, LinearMap.add_apply, halt] at h
     have h' : B a b + B b a = 0 := by linear_combination h
-    exact zmod2_eq_of_add_eq_zero _ _ h'
+    exact zmod_two_eq_of_add _ _ h'
   have hUU : ∀ x y, B (N x) (N y) = 0 := fun x y => by
     have h1 : B (t x) (t y) = B x y := hiso x y
     have h2 : B x (t y) = B (t x) y := by
       have := hiso x (t y)
       rw [htt] at this
       exact this.symm
-    have hNapp' : ∀ v, N v = t v + v := fun v => by rw [hNapp, V_sub_eq]
+    have hNapp' : ∀ v, N v = t v + v := fun v => by rw [hNapp, sub_V]
     rw [hNapp' x, hNapp' y]
     simp only [map_add, LinearMap.add_apply, h1, h2]
-    linear_combination (B x y + B (t x) y) * zmod2_two
+    linear_combination (B x y + B (t x) y) * zmod_two_two
   have hxN : ∀ x, B x (N x) = 0 := fun x => by
-    have hNapp' : N x = t x + x := by rw [hNapp, V_sub_eq]
+    have hNapp' : N x = t x + x := by rw [hNapp, sub_V]
     rw [hNapp', map_add, hB, halt]
     exact add_zero _
   have hxx : ∀ x₁ x₂ : V, N x₁ = v₁ → N x₂ = u₂ → B x₁ u₂ = B x₂ v₁ := by
@@ -243,7 +227,7 @@ theorem exists_adapted_basis [Finite V] (B : LinearMap.BilinForm (ZMod 2) V)
     have e2 : B x₂ u₂ = 0 := by rw [← h2]; exact hxN x₂
     rw [e1, e2] at h
     have h' : B x₁ u₂ + B x₂ v₁ = 0 := by linear_combination h
-    exact zmod2_eq_of_add_eq_zero _ _ h'
+    exact zmod_two_eq_of_add _ _ h'
   have hBx2 : B v₁ x₂ = 1 := by
     obtain ⟨b0, hb0⟩ := hbasis x₁₀ x₂ hx₁₀ hx₂
     by_contra hne
@@ -274,7 +258,7 @@ theorem exists_adapted_basis [Finite V] (B : LinearMap.BilinForm (ZMod 2) V)
     simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, hBx2,
       mul_one]
     rw [← hc]
-    exact zmod2_add_self _
+    exact two_add_self _
   obtain ⟨b, hb⟩ := hbasis x₁ x₂ hNx₁ hx₂
   have hb0 : b 0 = v₁ := by rw [hb]; rfl
   have hb1 : b 1 = u₂ := by rw [hb]; rfl

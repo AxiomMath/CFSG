@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.BlockStructure
 public import CFSG.CGT.PushingUpLit.BHS7.OmegaMaxSwapPerm
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,28 +17,9 @@ namespace OMS
 
 variable {Γ : Type} [Group Γ]
 
-theorem card_conjSub_eq (g : Γ) (H : Subgroup Γ) : Nat.card (A1b.conjSub g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem isElemAbelian_conjSub {A : Subgroup Γ} (hA : IsElemAbelian 2 A) (g : Γ) :
-    IsElemAbelian 2 (A1b.conjSub g A) := by
-  rw [B6.isElemAbelian_iff] at hA ⊢
-  refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-  · rw [A1b.mem_conjSub_iff] at ha hb
-    have := hA.1 _ ha _ hb
-    calc a * b = g * ((g⁻¹ * a * g) * (g⁻¹ * b * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * b * g) * (g⁻¹ * a * g)) * g⁻¹ := by rw [this]
-      _ = b * a := by group
-  · rw [A1b.mem_conjSub_iff] at ha
-    have h2 := hA.2 _ ha
-    have h1 : a = g * (g⁻¹ * a * g) * g⁻¹ := by group
-    calc a ^ 2 = (g * (g⁻¹ * a * g) * g⁻¹) ^ 2 := by rw [← h1]
-      _ = g * (g⁻¹ * a * g) ^ 2 * g⁻¹ := conj_pow
-      _ = 1 := by rw [h2]; group
-
 theorem isMaxElemAbelian_conjSub_of_le {T A : Subgroup Γ} (hA : IsMaxElemAbelian T A) (g : Γ)
     (hg : A1b.conjSub g A ≤ T) : IsMaxElemAbelian T (A1b.conjSub g A) :=
-  ⟨hg, isElemAbelian_conjSub hA.2.1 g, fun B hB hBe =>
+  ⟨hg, Vol2.Ch11.SecU1.isElemAbelian_conjSub hA.2.1 g, fun B hB hBe =>
     (hA.2.2 B hB hBe).trans_eq (card_conjSub_eq g A).symm⟩
 
 theorem conjSub_thompsonJ_le {T : Subgroup Γ} {g : Γ} (h : A1b.conjSub g (thompsonJ T) ≤ T) :
@@ -97,7 +80,7 @@ theorem inf_centralizer_le_of_isSylowTwoOf {S E B : Subgroup Γ}
   set W : Subgroup Γ := pCoreOf 2 E
   set C : Subgroup Γ := H ⊓ Subgroup.centralizer (W : Set Γ)
   have hHW : H ≤ Subgroup.normalizer (W : Set Γ) :=
-    sup_le (le_normalizer_pCoreOf_self E)
+    sup_le (AGLEmbeddingD2.le_normalizer_twoCore E)
       (hBE.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E))
   have hC2 : IsPGroup 2 ↥C := fun c => by
     obtain ⟨k, hk⟩ := h2 c c.2.1 c.2.2
@@ -122,7 +105,7 @@ theorem inf_centralizer_le_of_isSylowTwoOf {S E B : Subgroup Γ}
     have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
     rwa [e] at this
   exact (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hHC hC2).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hS)
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf hS)
 
 end Finite
 
@@ -141,11 +124,11 @@ theorem card_autOn_baum_of_isSylowTwoOf (hG : CharTwo G) (hT : IsSylowOf 2 T G)
   classical
   have hT2 : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
   obtain ⟨_, ψ, -, -, hψbij, hsup, hJeq, k, hk1, -, hswap, hcard, -⟩ :=
     block_structure_alt hG hT hE hm2 hn hWdef hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hBE : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
   have hBW : baum T ≤ Subgroup.normalizer (W : Set Γ) :=
     hBE.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
@@ -153,14 +136,14 @@ theorem card_autOn_baum_of_isSylowTwoOf (hG : CharTwo G) (hT : IsSylowOf 2 T G)
   have hHW : H ≤ Subgroup.normalizer (W : Set Γ) := sup_le hEW hBW
   have hHE : H ≤ Subgroup.normalizer (E : Set Γ) := sup_le Subgroup.le_normalizer hBE
   have hBT : baum T ≤ T := inf_le_left
-  have hJB : thompsonJ T ≤ baum T := B6.thompsonJ_le_baum T
+  have hJB : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   have hBH : baum T ≤ H := le_sup_right
   have hJH : thompsonJ T ≤ H := hJB.trans hBH
   have hSH : IsSylowTwoOf (T ⊓ H) H := OMS.isSylowTwoOf_inf_sup hT2.2.1 hBT hBE hS
   have hker : H ⊓ Subgroup.centralizer (W : Set Γ) ≤ T ⊓ H :=
     OMS.inf_centralizer_le_of_isSylowTwoOf hBE hC hSH
   let N : Subgroup (MulAut ↥W) := Subgroup.normalizer (autOn E W : Set (MulAut ↥W))
-  have hautH : autOn H W ≤ N := autOn_le_normalizer_autOn hHW hHE
+  have hautH : autOn H W ≤ N := H13.Ch9.autOn_le_normalizer hHW hHE
   let act : ↥H →* ↥N := (actOn W H hHW).codRestrict N (fun x =>
     hautH (by rw [← range_actOn W H hHW]; exact ⟨x, rfl⟩))
   have hact : ∀ x, ((act x : ↥N) : MulAut ↥W) = actOn W H hHW x := fun x => rfl

@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec20.Step208MSPairProof
 import CFSG.RankThree.PartTwo.Late.Item2010
 import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -31,14 +33,14 @@ theorem mem_of_pow_eq_one_of_odd {Z T : Subgroup G} (hTZ : T ≤ Subgroup.normal
   have hZK : Subgroup.zpowers x ≤ Subgroup.normalizer (Z : Set G) :=
     (Subgroup.zpowers_le.mpr hx).trans hXZ
   have h1 : Z.relIndex (Subgroup.zpowers x ⊔ Z) ∣ n := by
-    rw [Sec20.relIndex_sup_eq_of_le_normalizer hZK]
+    rw [relIndex_sup_right_of_le_normalizer hZK]
     exact (Subgroup.relIndex_dvd_card _ _).trans
       (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one hxn)
   have h2 : Z.relIndex (Subgroup.zpowers x ⊔ Z) ∣ Z.relIndex (Z ⊔ T) := by
     have hle : Subgroup.zpowers x ⊔ Z ≤ Z ⊔ T := sup_le (Subgroup.zpowers_le.mpr hx) le_sup_left
     exact Dvd.intro _ (Subgroup.relIndex_mul_relIndex Z _ _ le_sup_right hle)
   have h3 : Z.relIndex (Z ⊔ T) ∣ Nat.card T := by
-    rw [sup_comm, Sec20.relIndex_sup_eq_of_le_normalizer hTZ]
+    rw [sup_comm, relIndex_sup_right_of_le_normalizer hTZ]
     exact Subgroup.relIndex_dvd_card _ _
   obtain ⟨k, hk⟩ := hT.exists_card_eq
   rw [hk] at h3
@@ -47,14 +49,6 @@ theorem mem_of_pow_eq_one_of_odd {Z T : Subgroup G} (hTZ : T ≤ Subgroup.normal
     Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) (h2.trans h3)
   rw [Subgroup.relIndex_eq_one] at h4
   exact h4 (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_inSubgroup_pPrimeCore (p : ℕ) (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer (inSubgroup (CFSG.pPrimeCore p) X : Set G) := by
-  have : (CFSG.pPrimeCore p X).Characteristic :=
-    Subgroup.characteristic_iff_map_eq.mpr fun φ => CFSG.pPrimeCore_map_iso p φ
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
 
 theorem mem_thetaQuotCentralizer_of_pow_eq_one {L B X : Subgroup G} {q : ℕ} [Fact q.Prime]
     (hq2 : q ≠ 2) (hq3 : q ≠ 3) (hLp : ⁅L, L⁆ = L)
@@ -77,7 +71,7 @@ theorem mem_thetaQuotCentralizer_of_pow_eq_one {L B X : Subgroup G} {q : ℕ} [F
       exact orderOf_dvd_of_pow_eq_one hyk
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Fact.out).mp h1
     exact ⟨j, hj⟩
-  obtain ⟨T', hT', hyT'⟩ := Sec20.exists_isSylowOf_le hzq (Subgroup.zpowers_le.mpr hy)
+  obtain ⟨T', hT', hyT'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hzq (Subgroup.zpowers_le.mpr hy)
   obtain ⟨g, hg, hgT⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hT hT'
   have h1 : g⁻¹ * y * g ∈ T := (hgT y).mp (hyT' (Subgroup.mem_zpowers y))
   have h2 := Sec12.conj_mem_thetaQuotCentralizer (hXN hg) (hTC h1)
@@ -150,7 +144,7 @@ theorem inSubgroup_pPrimeCore_normalClosureIn_eq_pCoreOf (h1812 : Item181_2) (h1
         hXN hyX hyk
     have hMZ : M ≤ Subgroup.normalizer (Z : Set G) := by
       intro m hm
-      refine Sec20.mem_normalizer_of_map_conj_le ?_
+      refine Sec21.Item2113Proof.mem_normalizer_of_map_le ?_
       rw [hZ, MonoidHom.map_closure, Subgroup.closure_le]
       rintro _ ⟨y, ⟨hyX, k, hyk⟩, rfl⟩
       refine Subgroup.subset_closure ⟨?_, k, ?_⟩
@@ -162,7 +156,7 @@ theorem inSubgroup_pPrimeCore_normalClosureIn_eq_pCoreOf (h1812 : Item181_2) (h1
     have hOZ : O ≤ Subgroup.normalizer (Z : Set G) := hOM.trans hMZ
     have hLZ : L ≤ Subgroup.normalizer (Z : Set G) := by
       intro l hl
-      refine Sec20.mem_normalizer_of_map_conj_le ?_
+      refine Sec21.Item2113Proof.mem_normalizer_of_map_le ?_
       rw [hZ, MonoidHom.map_closure, Subgroup.closure_le]
       rintro _ ⟨y, ⟨hyX, k, hyk⟩, rfl⟩
       show l * y * l⁻¹ ∈ Z

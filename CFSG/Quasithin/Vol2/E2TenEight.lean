@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.E2TenSevenPair
 public import CFSG.Quasithin.Vol2.E2TenSevenMult
 public import CFSG.LieType.Steinberg.CentralExt.GriessClassical
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -92,11 +93,11 @@ theorem e2_10_eight
   have hXs := isSimpleGroup_of_isPSp4 hY
   have hXp := commutator_eq_top_of_isPSp4 hY
   have := hXs.toNontrivial
-  have hXna := nonabelian_of_commutator_eq_top hXp
+  have hXna := simpleFactors_exists_noncomm hXp
   have := h.normal_P
   have := h.normal_Jbar
   set e := h.quotJbarEquiv
-  have hS : commutator (Xbar M V X g ⧸ Jbar M V X g) = ⊤ := commutator_eq_top_of_mulEquiv e hXp
+  have hS : commutator (Xbar M V X g ⧸ Jbar M V X g) = ⊤ := commutator_eq_top_of_mulEquiv' e hXp
   have hsimp : IsSimpleGroup (Xbar M V X g ⧸ Jbar M V X g) := MulEquiv.isSimpleGroup e
   have hna : ∃ a b : Xbar M V X g ⧸ Jbar M V X g, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hXna

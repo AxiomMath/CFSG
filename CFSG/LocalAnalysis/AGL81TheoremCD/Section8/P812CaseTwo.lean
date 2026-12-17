@@ -13,6 +13,7 @@ import CFSG.GroupTheory.CentralizerSup
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.Literature.GL52Group
 import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -87,18 +88,6 @@ private theorem normalizer_le_of_caseTwo_data
   exact CFSG.LocalAnalysis.RankThreeUC.S15.P812.caseII_normalizer_le (M := M) (A := A)
     (a := a) (t₁ := t₁) (t₂ := t₂) (x := y) (k := k) hk hk12 hAel h27 haA hgen
     ht₁N ht₂N hyN h₁ h₂ hyk hN1 hN2 hN12 hNM
-
-private theorem exists_generator_of_card_three {A : Subgroup G} (hA3 : Nat.card A = 3) :
-    ∃ b : G, Subgroup.zpowers b = A := by
-  have hne : A ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.card_bot] at hA3
-    omega
-  obtain ⟨b, hbne⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  have hbA : (b : G) ∈ A := b.2
-  have hb1 : (b : G) ≠ 1 := fun h => hbne (Subtype.ext h)
-  exact ⟨(b : G),
-    (CFSG.Literature.GL52.eq_zpowers_of_card_prime Nat.prime_three hA3 hbA hb1).symm⟩
 
 private theorem generator_data {A A₁ A₂ : Subgroup G} {a : Fin 3 → G} {a₀ b₁ b₂ : G}
     (ha0 : a 0 = a₀) (ha1 : a 1 = b₁) (ha2 : a 2 = b₂)
@@ -256,40 +245,6 @@ private theorem inverting_join
   · intro b hb
     exact (Subgroup.mem_centralizer_iff.mp htCB b hb).symm
 
-private theorem inverting_simple_left
-    (h : P812Hyp G M p L₁ L₂)
-    (hSch : CFSG.ComponentClassification.LBalance.SchreierSections ↥M)
-    (hK : CFSG.Open.IsKGroup ↥M) (hFI : KFactFieldAutInvert)
-    {S A B : Subgroup G} (hSM : S ≤ M) (hS3 : IsPGroup 3 S)
-    (hA : A ≤ L₁) (hAS : A ≤ S) (hA3 : Nat.card A = 3)
-    (hBS : B ≤ S) (hBL : ⁅B, L₁⁆ ≤ (CFSG.pPrimeCore p ↥L₁).map L₁.subtype)
-    (hAB : ∀ z ∈ A, ∀ b ∈ B, z * b = b * z)
-    {a₀ : G} (ha₀S : a₀ ∈ S) (ha₀3 : a₀ ^ 3 = 1)
-    (ha₀notL₁ : a₀ ∉ L₁ ⊔ CFSG.GH74.GLS.centralizerSection L₁
-      ((CFSG.pPrimeCore p ↥L₁).map L₁.subtype))
-    (haA : ∀ z ∈ A, a₀ * z = z * a₀) (haB : ∀ b ∈ B, a₀ * b = b * a₀) :
-    ∃ t ∈ L₁, t * a₀ = a₀ * t ∧ (∀ b ∈ B, t * b = b * t) ∧
-      ∀ z ∈ A, t * z * t⁻¹ = z⁻¹ :=
-  h.exists_inv_mem_centralizer₁ hSch hK hFI hSM hS3 hA hAS hA3 hBS hBL hAB
-    ha₀S ha₀3 ha₀notL₁ haA haB
-
-private theorem inverting_simple_right
-    (h : P812Hyp G M p L₁ L₂)
-    (hSch : CFSG.ComponentClassification.LBalance.SchreierSections ↥M)
-    (hK : CFSG.Open.IsKGroup ↥M) (hFI : KFactFieldAutInvert)
-    {S A B : Subgroup G} (hSM : S ≤ M) (hS3 : IsPGroup 3 S)
-    (hA : A ≤ L₂) (hAS : A ≤ S) (hA3 : Nat.card A = 3)
-    (hBS : B ≤ S) (hBL : ⁅B, L₂⁆ ≤ (CFSG.pPrimeCore p ↥L₂).map L₂.subtype)
-    (hAB : ∀ z ∈ A, ∀ b ∈ B, z * b = b * z)
-    {a₀ : G} (ha₀S : a₀ ∈ S) (ha₀3 : a₀ ^ 3 = 1)
-    (ha₀notL₂ : a₀ ∉ L₂ ⊔ CFSG.GH74.GLS.centralizerSection L₂
-      ((CFSG.pPrimeCore p ↥L₂).map L₂.subtype))
-    (haA : ∀ z ∈ A, a₀ * z = z * a₀) (haB : ∀ b ∈ B, a₀ * b = b * a₀) :
-    ∃ t ∈ L₂, t * a₀ = a₀ * t ∧ (∀ b ∈ B, t * b = b * t) ∧
-      ∀ z ∈ A, t * z * t⁻¹ = z⁻¹ :=
-  h.exists_inv_mem_centralizer₂ hSch hK hFI hSM hS3 hA hAS hA3 hBS hBL hAB
-    ha₀S ha₀3 ha₀notL₂ haA haB
-
 private theorem action_data {A : Subgroup G} {a : Fin 3 → G} {a₀ b₁ b₂ y t₁ t₂ : G} {k : Fin 3}
     (ha0 : a 0 = a₀) (ha1 : a 1 = b₁) (ha2 : a 2 = b₂)
     (haA : ∀ i, a i ∈ A) (hgen : Subgroup.closure {a 0, a 1, a 2} = A)
@@ -369,7 +324,7 @@ private theorem case_one_normalizer_le
   obtain ⟨y, c, -, hzc, hconv, hyA₁, hyA₂⟩ :=
     exists_y_right h hSch hK hFA hS hA₁ hA₁S hA₁3 hA₂ hA₂S hA₂3 hAel hA₂A
       ha₀A ha₀S ha₀3 ha₀notL₂
-  obtain ⟨b₁, hz₁⟩ := exists_generator_of_card_three hA₁3
+  obtain ⟨b₁, hz₁⟩ := UniquenessCase.PartOne.Section8.K328.k328dds_exists_zpow_eq hA₁3
   let a : Fin 3 → G := ![a₀, b₁, c]
   have ha0 : a 0 = a₀ := by simp [a]
   have ha1 : a 1 = b₁ := by simp [a]
@@ -403,7 +358,7 @@ private theorem case_one_normalizer_le
     commutator_le_of_le_centralizerSection hA₁C₂
   obtain ⟨hAB, haA₂, haA₁⟩ := elemAbelian_comm_data hAel ha₀A hA₂A hA₁A
   obtain ⟨t₂, -, ht₂a, ht₂B, ht₂inv⟩ :=
-    inverting_simple_right h hSch hK hFI hS.le hS.isPGroup hA₂ hA₂S hA₂3 hA₁S hBL hAB
+    P812Hyp.exists_inv_mem_centralizer₂ h hSch hK hFI hS.le hS.isPGroup hA₂ hA₂S hA₂3 hA₁S hBL hAB
       ha₀S ha₀3 ha₀notL₂ haA₂ haA₁
   obtain ⟨hyk, h₁, h₂, hyN, ht₁N, ht₂N⟩ :=
     action_data ha0 ha1 ha2 haA hgen hy0 (hyA₁ b₁ hb₁A₁) (hyA₂ c hcA₂)
@@ -440,7 +395,7 @@ private theorem case_two_normalizer_le
   obtain ⟨y, c, -, hzc, hconv, hyA₁, hyA₂⟩ :=
     exists_y_left h hSch hK hFA hS hA₁ hA₁S hA₁3 hA₂ hA₂S hA₂3 hAel hA₁A
       ha₀A ha₀S ha₀3 ha₀notL₁
-  obtain ⟨b₂, hz₂⟩ := exists_generator_of_card_three hA₂3
+  obtain ⟨b₂, hz₂⟩ := UniquenessCase.PartOne.Section8.K328.k328dds_exists_zpow_eq hA₂3
   let a : Fin 3 → G := ![a₀, c, b₂]
   have ha0 : a 0 = a₀ := by simp [a]
   have ha1 : a 1 = c := by simp [a]
@@ -458,7 +413,7 @@ private theorem case_two_normalizer_le
     commutator_le_of_le_centralizerSection hA₂C₁
   obtain ⟨hAB, haA₁, haA₂⟩ := elemAbelian_comm_data hAel ha₀A hA₁A hA₂A
   obtain ⟨t₁, -, ht₁a, ht₁B, ht₁inv⟩ :=
-    inverting_simple_left h hSch hK hFI hS.le hS.isPGroup hA₁ hA₁S hA₁3 hA₂S hBL₁ hAB
+    P812Hyp.exists_inv_mem_centralizer₁ h hSch hK hFI hS.le hS.isPGroup hA₁ hA₁S hA₁3 hA₂S hBL₁ hAB
       ha₀S ha₀3 ha₀notL₁ haA₁ haA₂
   have hA₁C₂ : A₁ ≤ CFSG.GH74.GLS.centralizerSection L₂
       ((CFSG.pPrimeCore p ↥L₂).map L₂.subtype) :=
@@ -508,7 +463,7 @@ private theorem case_three_normalizer_le
   obtain ⟨y, c, -, hzc, hconv, hyA₁, hyA₂⟩ :=
     exists_y_left h hSch hK hFA hS hA₁ hA₁S hA₁3 hA₂ hA₂S hA₂3 hAel hA₁A
       ha₀A ha₀S ha₀3 ha₀notL₁
-  obtain ⟨b₂, hz₂⟩ := exists_generator_of_card_three hA₂3
+  obtain ⟨b₂, hz₂⟩ := UniquenessCase.PartOne.Section8.K328.k328dds_exists_zpow_eq hA₂3
   let a : Fin 3 → G := ![a₀, c, b₂]
   have ha0 : a 0 = a₀ := by simp [a]
   have ha1 : a 1 = c := by simp [a]
@@ -526,7 +481,7 @@ private theorem case_three_normalizer_le
     commutator_le_of_le_centralizerSection hA₂C₁
   obtain ⟨hAB, haA₁, haA₂⟩ := elemAbelian_comm_data hAel ha₀A hA₁A hA₂A
   obtain ⟨t₁, -, ht₁a, ht₁B, ht₁inv⟩ :=
-    inverting_simple_left h hSch hK hFI hS.le hS.isPGroup hA₁ hA₁S hA₁3 hA₂S hBL₁ hAB
+    P812Hyp.exists_inv_mem_centralizer₁ h hSch hK hFI hS.le hS.isPGroup hA₁ hA₁S hA₁3 hA₂S hBL₁ hAB
       ha₀S ha₀3 ha₀notL₁ haA₁ haA₂
   have hA₁C₂ : A₁ ≤ CFSG.GH74.GLS.centralizerSection L₂
       ((CFSG.pPrimeCore p ↥L₂).map L₂.subtype) :=
@@ -535,7 +490,7 @@ private theorem case_three_normalizer_le
     commutator_le_of_le_centralizerSection hA₁C₂
   obtain ⟨hAB₂, haA₂, haA₁⟩ := elemAbelian_comm_data hAel ha₀A hA₂A hA₁A
   obtain ⟨t₂, -, ht₂a, ht₂B, ht₂inv⟩ :=
-    inverting_simple_right h hSch hK hFI hS.le hS.isPGroup hA₂ hA₂S hA₂3 hA₁S hBL₂ hAB₂
+    P812Hyp.exists_inv_mem_centralizer₂ h hSch hK hFI hS.le hS.isPGroup hA₂ hA₂S hA₂3 hA₁S hBL₂ hAB₂
       ha₀S ha₀3 ha₀notL₂ haA₂ haA₁
   obtain ⟨hyk, h₁, h₂, hyN, ht₁N, ht₂N⟩ :=
     action_data ha0 ha1 ha2 haA hgen hy0 (hyA₁ c hcA₁) (hyA₂ b₂ hb₂A₂)
@@ -665,7 +620,7 @@ theorem p812Gen_of_inputs
   intro G _ _ hC M hM hne hstrong
   have : IsSimpleGroup G := hC.simple
   have hMne : M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hC.nonab M hM.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top hC.nonab M hM.1
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper hC.kProper hMne
   have hSch : CFSG.ComponentClassification.LBalance.SchreierSections ↥M :=

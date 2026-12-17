@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Cyc
 public import CFSG.GH74.GLS.C3.Layer1.P34T0Card
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -181,7 +183,7 @@ theorem lemma38 (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hQ : QSha
       calc t * (a * x ^ k) * t⁻¹ = (t * a * t⁻¹) * (t * x ^ k * t⁻¹) := by group
         _ = (t * a * t⁻¹) * x ^ k := by rw [hxk]
     rw [this]
-    exact (P ⊔ zpowers x).mul_mem (mem_sup_left (c.P_norm t ht a ha)) (mem_sup_right (mem_zpowers_iff.2 ⟨k, rfl⟩))
+    exact (P ⊔ zpowers x).mul_mem (Subgroup.mem_sup_left (c.P_norm t ht a ha)) (Subgroup.mem_sup_right (mem_zpowers_iff.2 ⟨k, rfl⟩))
   have hPgle : Pg ≤ T := fun b hb => hPgT b hb
   have hPgp : IsPGroup 2 ↥Pg := c.T_pgroup.to_le hPgle
   have hPT0 : P ≤ T0 T := fun a ha => closure_mono
@@ -204,7 +206,7 @@ theorem lemma38 (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hQ : QSha
     exact hclos a (hPgen a ha)
   have hPgXP : Pg ⊓ (P ⊔ zpowers x) = ⊥ := by
     by_contra hne
-    obtain ⟨n, hn, hn1, hncent⟩ := exists_central_of_normal (W := Pg) hPgp
+    obtain ⟨n, hn, hn1, hncent⟩ := exists_mem_center_of_normal (W := Pg) hPgp
       (N := Pg ⊓ (P ⊔ zpowers x)) inf_le_left
       (fun w hw n hn => ⟨Pg.mul_mem (Pg.mul_mem hw hn.1) (Pg.inv_mem hw),
         hXPnorm w (hPgT w hw) n hn.2⟩) hne
@@ -223,7 +225,7 @@ theorem lemma38 (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hQ : QSha
     have hax' : a * x ^ k = g⁻¹ * z * g := hax
     have haP : ∀ b ∈ P, b * a = a * b := by
       intro b hb
-      have h1 := hzgcentR b (mem_sup_left hb)
+      have h1 := hzgcentR b (Subgroup.mem_sup_left hb)
       rw [← hax'] at h1
       have hxk : x ^ k * b = b * x ^ k :=
         (Commute.zpow_left (show Commute x b from (c.PQ_comm b hb x c.x_mem_Q).symm) k).eq
@@ -249,7 +251,7 @@ theorem lemma38 (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hQ : QSha
         _ = z * (x ^ k * s) := by rw [hsxk]
         _ = (z * x ^ k) * s := by group
   have hcardPgXP := card_mul_of_inf_bot hPgXP
-  have hPgcard : Nat.card ↥Pg = Nat.card ↥P := card_conjSubgroup P g
+  have hPgcard : Nat.card ↥Pg = Nat.card ↥P := H13.Sec1217.card_conj1217 P g
   rw [hPgcard, hcardXP] at hcardPgXP
   have hXPT0 : P ⊔ zpowers x ≤ T0 T :=
     sup_le hPT0 (zpowers_le.2 (mem_T0 c.x_mem c.x_sq))
@@ -268,7 +270,7 @@ theorem lemma38 (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hQ : QSha
     refine Set.eq_of_subset_of_ncard_le hsubT0 ?_ (Set.toFinite _)
     rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
     exact hcard_le
-  have hXPR : P ⊔ zpowers x ≤ P ⊔ Q := sup_le le_sup_left (zpowers_le.2 (mem_sup_right c.x_mem_Q))
+  have hXPR : P ⊔ zpowers x ≤ P ⊔ Q := sup_le le_sup_left (zpowers_le.2 (Subgroup.mem_sup_right c.x_mem_Q))
   apply hnotZ0
   refine ⟨hPgT0 hz_Pg, hzg2, fun s hs => ?_⟩
   have hs' : s ∈ ((Pg : Subgroup X) : Set X) * ((P ⊔ zpowers x : Subgroup X) : Set X) := by

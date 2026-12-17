@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.W67.Lemma26i
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,17 +14,6 @@ open scoped MatrixGroups
 namespace Lemma81
 
 variable {G : Type} [Group G]
-
-theorem index_ne_two_of_perfect (hperf : commutator G = ⊤) :
-    ∀ N : Subgroup G, N.Normal → N.index ≠ 2 := by
-  intro N hN h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (G ⧸ N) :=
-    isCyclic_of_prime_card (p := 2) (by rw [← Subgroup.index_eq_card, h2])
-  have h1 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
-  rw [QuotientGroup.ker_mk', hperf, top_le_iff] at h1
-  rw [h1, Subgroup.index_top] at h2
-  omega
 
 theorem mem_oddPart_of_dihedral {Y : Subgroup G} {n : ℕ} (hn : n % 4 = 2)
     (e : Y ≃* DihedralGroup n) {y : G} (hy : y ∈ Y) (hodd : Odd (orderOf y)) :
@@ -69,7 +61,7 @@ theorem mem_oddPart_of_dihedral {Y : Subgroup G} {n : ℕ} (hn : n % 4 = 2)
       rw [hN, ← Subgroup.card_map_of_injective (f := e.toMonoidHom) (by exact e.injective),
         Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) (by exact e.surjective)]
     rwa [this]
-  have hle : N ≤ CFSG.pPrimeCore 2 Y := CFSG.le_pPrimeCore_of_normal_coprime hNn hNcard
+  have hle : N ≤ CFSG.pPrimeCore 2 Y := LocalAnalysis.ComponentInitial.le_pPrimeCore hNn hNcard
   have hmem : (⟨y, hy⟩ : Y) ∈ N := by
     change e ⟨y, hy⟩ ∈ R
     have hodd' : Odd (orderOf (e ⟨y, hy⟩)) := by
@@ -176,16 +168,6 @@ end Lemma81
 namespace Lemma81
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem three_pow_mod_eight_of_odd {f : ℕ} (hf : Odd f) : 3 ^ f % 8 = 3 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem three_pow_mod_eight_of_even {f : ℕ} (hf : Even f) : 3 ^ f % 8 = 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
 
 theorem odd_f_of_std (s : Std G) (hp : s.p = 3) : Odd s.f ∧ 1 < s.f := by
   have h8 := s.toHyp.mod_eight

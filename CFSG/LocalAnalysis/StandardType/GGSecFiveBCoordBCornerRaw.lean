@@ -14,10 +14,6 @@ private lemma eq_one_or_eq_neg_one_of_ne_zero (a : F) (ha : a ≠ 0) : a = 1 ∨
   revert a
   decide
 
-private lemma sq_eq_one_of_ne_zero (a : F) (ha : a ≠ 0) : a * a = 1 := by
-  revert a
-  decide
-
 theorem occurs_zero_span_iff {r : ℕ} {S : Finset (Fin r)} {u : V r} :
     occurs (Submodule.span F ({u} : Set (V r))) (.zero S) ↔ ∀ i, (i ∈ S ↔ u i = 0) := by
   classical
@@ -66,7 +62,7 @@ private lemma eq_smul_of_occurs_span_extension {r : ℕ} {u e : V r}
       Subtype.ext (by rw [← hc]; simp)
     have h1 : c * u j = (u j * a) * (c * a) := by
       rw [show (u j * a) * (c * a) = c * u j * (a * a) by ring,
-        sq_eq_one_of_ne_zero a ha0, mul_one]
+        pls_sq_eq_one a ha0, mul_one]
     rw [hx, LinearMap.smul_apply, smul_eq_mul]
     simp only [evalRestr, LinearMap.comp_apply, Submodule.coe_subtype, coordProj_apply,
       map_smul, smul_eq_mul]
@@ -90,7 +86,7 @@ private lemma eq_smul_of_occurs_span_extension {r : ℕ} {u e : V r}
     rw [Pi.smul_apply, smul_eq_mul, h]
     rw [show a * (e i * a) = e i by
       rw [show a * (e i * a) = e i * (a * a) by ring,
-        sq_eq_one_of_ne_zero a ha0, mul_one]]
+        pls_sq_eq_one a ha0, mul_one]]
 
 private lemma eq_or_eq_neg_of_occurs_span_extension {r : ℕ} {u e : V r}
     (hocc : occurs (Submodule.span F ({u} : Set (V r))) (.extension e)) :
@@ -199,14 +195,14 @@ private lemma mem_cent_extension_self {r : ℕ} {e u : V r} (h : e = u ∨ e = -
   · rw [h, mem_cent_extension]
     intro i hi j hj
     rw [mem_extSupport] at hi hj
-    rw [sq_eq_one_of_ne_zero (u i) hi, sq_eq_one_of_ne_zero (u j) hj]
+    rw [pls_sq_eq_one (u i) hi, pls_sq_eq_one (u j) hj]
   · rw [h, mem_cent_extension]
     intro i hi j hj
     rw [mem_extSupport] at hi hj
     rw [Pi.neg_apply] at hi hj
     rw [neg_ne_zero] at hi hj
-    simp only [Pi.neg_apply, neg_mul, sq_eq_one_of_ne_zero (u i) hi,
-      sq_eq_one_of_ne_zero (u j) hj]
+    simp only [Pi.neg_apply, neg_mul, pls_sq_eq_one (u i) hi,
+      pls_sq_eq_one (u j) hj]
 
 private lemma single_mem_cent_extension_self {r : ℕ} {e u : V r} (h : e = u ∨ e = -u)
     {j : Fin r} (hj : u j = 0) :
@@ -267,7 +263,7 @@ private lemma support_subset_pair_of_card_three {r : ℕ} {W : Submodule F (V r)
   have hyW : y ∈ W := by
     rw [hWkl]
     simp [hydef, Pi.add_apply, Pi.smul_apply, Pi.single_eq_same, Pi.single_eq_of_ne hkl,
-      Pi.single_eq_of_ne (Ne.symm hkl), smul_eq_mul, sq_eq_one_of_ne_zero s hs]
+      Pi.single_eq_of_ne (Ne.symm hkl), smul_eq_mul, pls_sq_eq_one s hs]
   have hyCent : y ∈ cent .symplectic (Code.zero S) := by
     rw [mem_cent_zero]
     intro i hi
@@ -399,7 +395,7 @@ private lemma false_of_extension_W_eq_outside {r : ℕ} {W : Submodule F (V r)} 
   have hyW : y ∈ W := by
     rw [hWkl]
     simp [hydef, Pi.add_apply, Pi.smul_apply, Pi.single_eq_same, Pi.single_eq_of_ne hkl,
-      Pi.single_eq_of_ne (Ne.symm hkl), smul_eq_mul, sq_eq_one_of_ne_zero s hs]
+      Pi.single_eq_of_ne (Ne.symm hkl), smul_eq_mul, pls_sq_eq_one s hs]
   have hyCent : y ∈ cent .symplectic (Code.extension e) := by
     rw [mem_cent_extension]
     intro i hi i' hi'

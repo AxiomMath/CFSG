@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Sp8.WordRel
 public import CFSG.Monster.B.TwoA.Sp8.P0StructInputs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBTwoDFix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -149,7 +150,7 @@ private theorem wordX_flatMap {α : Type*} (l : List α) (f : α → List XLette
   | nil => rfl
   | cons a l ih => rw [List.flatMap_cons, wordX_append, ih, List.map_cons, List.prod_cons]
 
-private theorem wordX_flatMap_range (n : ℕ) (f : ℕ → List XLetter) :
+public theorem wordX_flatMap_range (n : ℕ) (f : ℕ → List XLetter) :
     wordX ((List.range n).flatMap f) = ((List.range n).map (fun j => wordX (f j))).prod := by
   induction n with
   | zero => rfl
@@ -177,7 +178,7 @@ private theorem uD_eq_wordD (k : ℕ) : uD k = wordD (uGenWords.getD k []) := by
 
 end
 
-private theorem Psi9_zero :
+public theorem Psi9_zero :
     Psi9 (0 : Fin 9 → ZMod 2) = 1 := by
   rw [Psi9]
   have h : initV (0 : Fin 9 → ZMod 2) = 0 := rfl
@@ -220,7 +221,7 @@ private theorem tD_two_pow_castSucc (j : Fin 8) :
     tD (2 ^ (j : ℕ)) = aT j := by
   rw [tD, tWord_two_pow (j : ℕ) (by omega), wordX_cons, wordX_nil, mul_one]
   by_cases hj : (j : ℕ) < 7
-  · rw [tLetters_getD_lt7 j hj, toD_pc, ← foldP_checks.2.1 j,
+  · rw [tLetters_getD_lt7 j hj, toD_pc, ← Certificates.certificate3057.2.1 j,
       ← PhiD_eq_pcD (Pi.single j 1), PhiD_single hj]
   · have h7 : j = 7 := Fin.ext (by omega)
     subst h7

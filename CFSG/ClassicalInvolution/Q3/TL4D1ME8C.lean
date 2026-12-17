@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1ME8B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -70,7 +72,7 @@ theorem e8Hom_eq_one_iff (hE : E8Struct X E) (he : E8Basis E e) (x : ↥X) :
   · intro hx
     refine Subtype.ext (matrix_ext_mulVec fun v => e8Coord_injective he ?_)
     rw [← conj_e8Coord_e8Hom, show (1 : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)).1 = 1 from rfl,
-      one_mulVec, comm_of_sq hE.sq hx (e8Coord_mem he v)]
+      one_mulVec, four_comm hE.sq hx (e8Coord_mem he v)]
     group
 
 theorem ker_e8Hom (hE : E8Struct X E) (he : E8Basis E e) :
@@ -79,15 +81,11 @@ theorem ker_e8Hom (hE : E8Struct X E) (he : E8Basis E e) :
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
   exact e8Hom_eq_one_iff hE he x
 
-theorem card_sl3Two : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field, ZMod.card]
-  decide
-
 theorem e8Hom_surjective (hE : E8Struct X E) (he : E8Basis E e) :
     Function.Surjective (e8Hom hE he) := by
   rw [← MonoidHom.range_eq_top]
   apply Subgroup.eq_top_of_card_eq
-  rw [← Subgroup.index_ker, ker_e8Hom, card_sl3Two]
+  rw [← Subgroup.index_ker, ker_e8Hom, Quasithin.E9P2.FinL3.card_sl3]
   exact hE.index
 
 end CFSG.ClassicalInvolution.Q3.TL4

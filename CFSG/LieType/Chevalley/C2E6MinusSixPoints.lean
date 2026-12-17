@@ -7,6 +7,11 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -20,64 +25,6 @@ section Span
 
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 
-theorem add_self_zmod_two (a : M) : a + a = 0 := by
-  rw [← two_smul (ZMod 2) a, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem zmod_two_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
-theorem mem_span_singleton_zmod_two {a x : M} : x ∈ (ZMod 2) ∙ a ↔ x = 0 ∨ x = a := by
-  rw [Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨c, rfl⟩
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl <;> simp
-  · rintro (rfl | rfl)
-    · exact ⟨0, zero_smul _ _⟩
-    · exact ⟨1, one_smul _ _⟩
-
-theorem mem_span_pair_zmod_two {a b x : M} :
-    x ∈ Submodule.span (ZMod 2) {a, b} ↔ x = 0 ∨ x = a ∨ x = b ∨ x = a + b := by
-  rw [Submodule.mem_span_pair]
-  constructor
-  · rintro ⟨c, d, rfl⟩
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl <;>
-      rcases zmod_two_eq_zero_or_one d with rfl | rfl <;> simp
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact ⟨0, 0, by simp⟩
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-    · exact ⟨1, 1, by simp⟩
-
-theorem linearIndependent_pair_zmod_two {a b : M} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
-    LinearIndependent (ZMod 2) ![a, b] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  rcases zmod_two_eq_zero_or_one s with rfl | rfl <;>
-    rcases zmod_two_eq_zero_or_one t with rfl | rfl
-  · exact ⟨rfl, rfl⟩
-  · simp only [zero_smul, one_smul, zero_add] at hst
-    exact absurd hst hb
-  · simp only [zero_smul, one_smul, add_zero] at hst
-    exact absurd hst ha
-  · simp only [one_smul] at hst
-    refine absurd ?_ hab
-    rw [← add_right_cancel_iff (a := b), hst, add_self_zmod_two]
-
-theorem finrank_span_pair_zmod_two {a b : M} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
-    finrank (ZMod 2) (Submodule.span (ZMod 2) {a, b}) = 2 := by
-  have h := finrank_span_eq_card (linearIndependent_pair_zmod_two ha hb hab)
-  rwa [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-    Set.singleton_union, Fintype.card_fin] at h
-
-theorem eq_span_pair_of_finrank_eq_two [FiniteDimensional (ZMod 2) M] {U : Submodule (ZMod 2) M}
-    (hU : finrank (ZMod 2) U = 2) {a b : M} (ha : a ∈ U) (hb : b ∈ U) (ha0 : a ≠ 0)
-    (hb0 : b ≠ 0) (hab : a ≠ b) : U = Submodule.span (ZMod 2) {a, b} := by
-  refine (Submodule.eq_of_le_of_finrank_eq ?_ ?_).symm
-  · rw [Submodule.span_le, Set.insert_subset_iff, Set.singleton_subset_iff]
-    exact ⟨ha, hb⟩
-  · rw [finrank_span_pair_zmod_two ha0 hb0 hab, hU]
-
 theorem exists_pair_of_finrank_eq_two {U : Submodule (ZMod 2) M}
     (hU : finrank (ZMod 2) U = 2) : ∃ a ∈ U, ∃ b ∈ U, a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b := by
   have hne : U ≠ ⊥ := by
@@ -89,7 +36,7 @@ theorem exists_pair_of_finrank_eq_two {U : Submodule (ZMod 2) M}
     have := finrank_span_singleton (K := ZMod 2) ha0
     rw [h, hU] at this
     exact absurd this (by norm_num)
-  obtain ⟨b, hb, hba⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hb, hba⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨a, ha, b, hb, ha0, fun h => hba (h ▸ Submodule.zero_mem _), fun h => hba ?_⟩
   rw [← h]
   exact Submodule.mem_span_singleton_self a
@@ -162,17 +109,17 @@ theorem eq_of_forall_ptOn_iff : ∀ j j' : Fin 45, (∀ i, PtOn i j ↔ PtOn i j
   Submodule.span (ZMod 2) {ptVec (lnA j), ptVec (lnB j)}
 
 theorem mem_ptSub {i : Fin 27} {x : X} : x ∈ ptSub i ↔ x = 0 ∨ x = ptVec i :=
-  mem_span_singleton_zmod_two
+  mem_span_singleton_iff
 
 theorem mem_lnSub {j : Fin 45} {x : X} :
     x ∈ lnSub j ↔ x = 0 ∨ x = ptVec (lnA j) ∨ x = ptVec (lnB j) ∨ x = ptVec (lnC j) := by
-  rw [lnSub, mem_span_pair_zmod_two, ptVec_lnC]
+  rw [lnSub, mem_span_pair_iff, ptVec_lnC]
 
 theorem finrank_ptSub (i : Fin 27) : finrank (ZMod 2) (ptSub i) = 1 :=
   finrank_span_singleton (ptVec_ne_zero i)
 
 theorem finrank_lnSub (j : Fin 45) : finrank (ZMod 2) (lnSub j) = 2 :=
-  finrank_span_pair_zmod_two (ptVec_ne_zero _) (ptVec_ne_zero _)
+  Sporadic.ThSchreier.finrank_span_pair_of_ne (ptVec_ne_zero _) (ptVec_ne_zero _)
     (fun h => lnA_ne_lnB j (ptVec_injective h))
 
 theorem isTotallySingular_ptSub (i : Fin 27) : IsTotallySingular (ptSub i) := by
@@ -217,7 +164,7 @@ theorem lnSub_injective : Function.Injective lnSub := by
 
 theorem span_ptVec_eq_lnSub {i i' : Fin 27} {j : Fin 45} (hi : PtOn i j) (hi' : PtOn i' j)
     (h : i ≠ i') : Submodule.span (ZMod 2) {ptVec i, ptVec i'} = lnSub j :=
-  (eq_span_pair_of_finrank_eq_two (finrank_lnSub j) (ptVec_mem_lnSub_iff.mpr hi)
+  (GF2Type.Smith1979.W4As.eq_span_pair_of_finrank_two (finrank_lnSub j) (ptVec_mem_lnSub_iff.mpr hi)
     (ptVec_mem_lnSub_iff.mpr hi') (ptVec_ne_zero i) (ptVec_ne_zero i')
     fun h' => h (ptVec_injective h')).symm
 
@@ -237,7 +184,7 @@ theorem exists_lnSub_eq {U : Submodule (ZMod 2) X} (hU : IsTotallySingular U)
   obtain ⟨i', rfl⟩ := exists_ptVec_eq hb0 (hU b hb)
   have hii' : i ≠ i' := fun h => hab (h ▸ rfl)
   obtain ⟨j, hj, hj'⟩ := exists_ptOn_aux i i' hii' (hU _ (U.add_mem ha hb))
-  exact ⟨j, (eq_span_pair_of_finrank_eq_two h2 ha hb ha0 hb0 hab).trans
+  exact ⟨j, (GF2Type.Smith1979.W4As.eq_span_pair_of_finrank_two h2 ha hb ha0 hb0 hab).trans
     (span_ptVec_eq_lnSub hj hj' hii')⟩
 
 end CFSG.LieType.Chevalley.C2E6Overlap

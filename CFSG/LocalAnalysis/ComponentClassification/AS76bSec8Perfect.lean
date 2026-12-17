@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalLift
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,12 +23,12 @@ theorem eq_one_of_mem_rightConjugate (hZ : Odd (Nat.card (center A))) {t : G}
     (ht2 : t ^ 2 = 1) : t = 1 := by
   rw [mem_rightConjugate_iff] at htA htK
   have hZ' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have h2 : (g * t * g⁻¹) ^ 2 ^ 1 = 1 := by
     rw [pow_one, sq, show g * t * g⁻¹ * (g * t * g⁻¹) = g * t ^ 2 * g⁻¹ by rw [sq]; group, ht2,
       mul_one, mul_inv_cancel]
-  have h1 := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZ' (mem_inf.2 ⟨htA, htK⟩)) h2
+  have h1 := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZ' (mem_inf.2 ⟨htA, htK⟩)) h2
   calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
     _ = 1 := by rw [h1, mul_one, inv_mul_cancel]
 
@@ -78,7 +81,7 @@ theorem eq_one_of_psi_mem_perfect (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : As
   have hTe := isElemAbelian_of_isSylowOf_rightConjugate h32 hA hT
   have ht2 : t ^ 2 = 1 := hTe.2 t ht
   have hZ' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have htS : t ∈ liftIn ψ P := mem_liftIn.2 ⟨htA, htP'⟩
   have htL : t ∈ leviLift ψ P :=
     mem_leviLift_of_pow hψ hPX hP hZ' htS (k := 1) (by rw [pow_one]; exact ht2)

@@ -130,13 +130,11 @@ theorem glCount_of (h : glCountK = true) : glCountCheck = true := by
     simp [glPlane_bit c hc]
   exact natEqB8_of_eq h2
 
-theorem modelCols8_lt' : ∀ i : Fin 6, ∀ j : Fin 4, (modelCols8 i).col j < 16 := by decide
-
 theorem evalM8_lt : ∀ (w : List (Fin 6)) (j : Fin 4), (evalM8 w).col j < 16
   | [], j => by fin_cases j <;> decide
   | i :: w, j => by
     change (compC (modelCols8 i) (evalM8 w)).col j < 16
-    fin_cases j <;> exact applyC_lt (modelCols8_lt' i) _
+    fin_cases j <;> exact applyC_lt (CGT.M24R.modelCols8_lt i) _
 
 theorem colsOfCode8_colsCode8 (C : Cols) (h : ∀ j, C.col j < 16) :
     colsOfCode8 (colsCode8 C) = C := by

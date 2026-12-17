@@ -81,7 +81,7 @@ theorem i301B_core (hOut : SporadicOuterLeTwo)
   have hy1 : L62.phiC p J ⟨y, hyN⟩ ≠ 1 := by
     intro hy1
     have hyJ : CentMod p J y := (L62.phiC_eq_one_iff hp hJ hyN).1 hy1
-    have haJ : CentMod p J a := CFSG.LocalAnalysis.GLTheoremA.centMod_of_mem_centralizer
+    have haJ : CentMod p J a := Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer
       (Subgroup.mem_centralizer_iff.2 fun l hl =>
         Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hl))
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (mem_zpowers_of_centMod ha haJ hrk1

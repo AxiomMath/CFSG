@@ -12,14 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 variable {Y : Type} [Group Y] [Finite Y]
 
 omit [Finite Y] in
-theorem isSylowTwoOf_of_le' {T M : Subgroup Y} (hT : IsSylowTwoOf T ⊤) (hTM : T ≤ M) :
-    IsSylowTwoOf T M := by
-  refine ⟨hTM, hT.2.1, fun h2 => hT.2.2 ?_⟩
-  change 2 ∣ T.relIndex ⊤
-  rw [Subgroup.relIndex_top_right]
-  exact h2.trans (Subgroup.relIndex_dvd_index_of_le hTM)
-
-omit [Finite Y] in
 theorem isSylowTwoOf_map_of_surjective {B : Type} [Group B] {f : Y →* B}
     (hf : Function.Surjective f) {S : Subgroup Y} (hS : IsSylowTwoOf S ⊤) :
     IsSylowTwoOf (S.map f) ⊤ := by
@@ -56,7 +48,7 @@ theorem normalizer_sylow_le {P : Subgroup Y} (hP : IsParabolic2 ⊤ P) {T : Subg
   obtain ⟨-, S, hS, hSP⟩ := hP
   have hSP' : S ≤ P := fun s hs => hSP ⟨Subgroup.mem_top s, Subgroup.le_normalizer hs⟩
   obtain ⟨h, hhP, rfl⟩ :=
-    (isSylowTwoOf_of_le' hS hSP').exists_conj (isSylowTwoOf_of_le' hT hTP)
+    (Fin257.isSylowTwoOf_of_le hS hSP').exists_conj (Fin257.isSylowTwoOf_of_le hT hTP)
   intro x hx
   have hmem : ∀ u : Y, u ∈ S.map (MulAut.conj h).toMonoidHom ↔ h⁻¹ * u * h ∈ S := by
     intro u

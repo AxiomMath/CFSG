@@ -100,7 +100,7 @@ theorem three_le_localRank_of_twistedE6Model_two {S : Type} [Group S] [Finite S]
       (weylTwist_wordProd_eq (t := .E6) (ω := W.sepWord i) (witnessE6_sepWord_fixed i))
     have hn := nrep_mem_twistFixed .E6 K σ hσ hs
     have hflip : s • W.root i = -W.root i := Subtype.ext (by
-      rw [coe_smul_root, RootWitness.root_val, wordProd_smul, coe_neg_root,
+      rw [coe_smul_root, RootWitness.root_val, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', coe_neg_root,
         RootWitness.root_val]
       exact (hO i).1)
     have hconj : (nrep TwistTag.E6.tag K s)⁻¹ * W.elemA K i * (nrep TwistTag.E6.tag K s)⁻¹⁻¹ =

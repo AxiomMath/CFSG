@@ -9,7 +9,8 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public meta import CFSG.GH74.KGroups.NativeChecks2
 public meta import CFSG.Fischer.Classification.PartIII.Beta.Data
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43ModelInputs
-public import Certificates.Certificate2012
+import Certificates.Kernel.Sporadic.PSp45.Direct
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -20,42 +21,20 @@ open CFSG.GH74.Exceptional CFSG.Fischer.Classification.Beta CFSG.Assembly.LowTwo
 
 local notation "P45" => Equiv.Perm (Fin 45)
 
-theorem psi_injective : Function.Injective psi :=
-  rho43_injective.comp psp43EquivU2.injective
-
-theorem psi_s43_eq (i : Fin 45) : psi (s43 i) = tauPerm i :=
-  Equiv.ext fun j => psi_s43 i j
-
 theorem QP45_valid : QP45.check = true ∧ QP45.orderCertificate = 25920 :=
-  Certificates.certificate2012.1
-
-theorem QA45_valid : QA45.check = true ∧ QA45.orderCertificate = 51840 :=
-  Certificates.certificate2012.2.1
+  CertificateChecks.KernelSpor.PSp45.facts.1
 
 theorem QP45_ok : ValidSchreier QP45 := QP45_valid.1
 
-theorem QA45_ok : ValidSchreier QA45 := QA45_valid.1
-
-theorem tau_sift : (List.finRange 45).all (fun j => QP45.sift (tauPerm j) 0) = true :=
-  Certificates.certificate2012.2.2.1
+theorem QA45_ok : ValidSchreier QA45 := CertificateChecks.KernelSpor.PSp45.validA.1
 
 theorem x45_facts : orderIs x45 2 = true ∧ orderIs y45 5 = true ∧
     pairInvB ws45 x45 y45 = true :=
-  Certificates.certificate2012.2.2.2.1
-
-theorem count_ok : NativeChecks.pairCountE QP45 2 5 ws45 = 51840 :=
-  Certificates.certificate2012.2.2.2.2.1
-
-theorem norm_ok : normCheck QP45 QA45.original.toList x45 y45 = true :=
-  Certificates.certificate2012.2.2.2.2.2.1
-
-theorem centA_ok : CFSG.KGroups.Native.centTrivA 45 (NativeChecks.enumA QA45)
-    (NativeChecks.toA x45) (NativeChecks.toA y45) = true :=
-  Certificates.certificate2012.2.2.2.2.2.2
+  CertificateChecks.KernelSpor.PSp45.facts.2.2.2.1
 
 theorem cent_ok : centTrivCheck (elemsT QA45) x45 y45 = true := by
   rw [NativeChecks.centTrivCheck_enumA]
-  exact centA_ok
+  exact CertificateChecks.KernelSpor.PSp45.centA
 
 theorem QP45_closure : QP45.originalSubgroup = closure {x45, y45} := by
   rw [QP45, certificate_originalSubgroup]
@@ -80,7 +59,7 @@ theorem range_psi : psi.range = QP45.originalSubgroup := by
   · rw [closure_le]
     rintro _ ⟨j, rfl⟩
     rw [SetLike.mem_coe, mem_iff_sift QP45 QP45_ok]
-    exact List.all_eq_true.1 tau_sift j (List.mem_finRange j)
+    exact List.all_eq_true.1 CertificateChecks.KernelSpor.PSp45.tauSift j (List.mem_finRange j)
   · rw [QP45_closure, closure_le]
     have hmem : ∀ i, tauPerm i ∈ closure (Set.range tauPerm) := fun i =>
       subset_closure ⟨i, rfl⟩
@@ -111,6 +90,91 @@ theorem exists_model {K : Type*} [Group K] (e : K ≃* QP45.originalSubgroup) :
   exact autModel_exists QP45 QA45 QP45_ok QA45_ok x45 y45 QP45_closure 2 5 (by norm_num)
     (by norm_num) ws45 (by simp [ws45]) ((orderIs_iff _ (by norm_num)).1 h1)
     ((orderIs_iff _ (by norm_num)).1 h2) ((pairInvB_iff ws45 (by simp [ws45]) _ _).1 h3)
-    (by rw [NativeChecks.pairCountB_eq_E, count_ok, QA45_valid.2]) norm_ok cent_ok e
+    (by rw [NativeChecks.pairCountB_eq_E, CertificateChecks.KernelSpor.PSp45.count, CertificateChecks.KernelSpor.PSp45.validA.2]) CertificateChecks.KernelSpor.PSp45.normOK cent_ok e
+
+end CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott.CentralizerJoinQA45Aux
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+public theorem _root_.CFSG.RankThree.GF2n.Parrott.spin_x45_mem : x45 ∈ QA45.originalSubgroup := by
+  rw [QA45_closure]
+  exact Subgroup.subset_closure (by simp)
+
+end CFSG.RankThree.GF2n.Parrott.CentralizerJoinQA45Aux
+
+namespace CFSG.RankThree.GF2n.Parrott.CentralizerJoinQA45Aux
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+public theorem _root_.CFSG.RankThree.GF2n.Parrott.spin_y45_mem : y45 ∈ QA45.originalSubgroup := by
+  rw [QA45_closure]
+  exact Subgroup.subset_closure (by simp)
+
+end CFSG.RankThree.GF2n.Parrott.CentralizerJoinQA45Aux
+
+namespace CFSG.RankThree.GF2n.Parrott.CentralizerJoinQA45Aux
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+public theorem f45_mem : f45 ∈ QA45.originalSubgroup := by
+  rw [QA45_closure]
+  exact Subgroup.subset_closure (by simp)
+
+end CFSG.RankThree.GF2n.Parrott.CentralizerJoinQA45Aux
+
+namespace CFSG.Quasithin.H13.F431.U42Aut
+open CFSG.ComponentClassification.CatFactsSmall.PSp43 (QA45 QP45 f45)
+
+public theorem _root_.CFSG.RankThree.GF2n.Parrott.card_QA45 : Nat.card QA45.originalSubgroup = 51840 := by
+  rw [← CFSG.Certificates.RawSchreierDatum.orderCertificate_eq_card _
+    CFSG.ComponentClassification.CatFactsSmall.PSp43.QA45_ok]
+  exact CertificateChecks.KernelSpor.PSp45.validA.2
+
+end CFSG.Quasithin.H13.F431.U42Aut
+
+namespace CFSG.ComponentClassification.CatFactsSmall.PSp43
+open CFSG.Certificates
+open Subgroup
+
+end CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+namespace CFSG.ComponentClassification.CatFactsSmall.PSp43
+open CFSG.GH74.KGroups
+open CFSG.Certificates
+open Subgroup
+
+public theorem _root_.CFSG.OddStandard.SmallF3.Omega.card_QP45 : Nat.card QP45.originalSubgroup = 25920 := by
+  rw [card_group QP45 QP45_ok, QP45_valid.2]
+
+end CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open CFSG.Sporadic.Schreier
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+public theorem QP45_eq_closure : QP45.originalSubgroup = Subgroup.closure {s | s ∈ [x45, y45]} := by
+  rw [QP45, certificate_originalSubgroup, tab_eq, tab_eq]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.ComponentClassification.CatFactsSmall.PSp43
+open CFSG.Certificates
+open Subgroup
+
+public theorem _root_.CertificateChecks.KernelA45.y45_mem_P : y45 ∈ QP45.originalSubgroup := by
+  rw [QP45_closure]
+  exact subset_closure (by simp)
+
+end CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+namespace CFSG.ComponentClassification.CatFactsSmall.PSp43
+open CFSG.Certificates
+open Subgroup
+
+public theorem _root_.Certificates.Kernel.QP45W.x45_mem : x45 ∈ QP45.originalSubgroup := by
+  rw [QP45_closure]
+  exact subset_closure (by simp)
 
 end CFSG.ComponentClassification.CatFactsSmall.PSp43

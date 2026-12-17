@@ -48,13 +48,13 @@ theorem nbar_sq : m.nbar * m.nbar = 1 := by
   rw [← map_mul]
   have : (⟨m.n, C.involution_mem_centralizer m.hN m.hn⟩ : ↥(Subgroup.centralizer ({z} : Set G))) *
       ⟨m.n, C.involution_mem_centralizer m.hN m.hn⟩ = 1 :=
-    Subtype.ext (isCentralInvolution_of_isClassicalMember m.hn).sq
+    Subtype.ext (IsClassicalMember.isCentralInvolution m.hn).sq
   rw [this, map_one]
 
 theorem nbar_ne_one : m.nbar ≠ 1 := fun h =>
-  (isCentralInvolution_of_isClassicalMember m.hn).ne_one
+  (IsClassicalMember.isCentralInvolution m.hn).ne_one
     (congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one
-      (Subtype.ext (isCentralInvolution_of_isClassicalMember m.hn).sq) h))
+      (Subtype.ext (IsClassicalMember.isCentralInvolution m.hn).sq) h))
 
 end CompMem
 
@@ -218,7 +218,7 @@ theorem exists_fuzzyFrame_of_pair (j : Fin C.D.card)
     apply hnc
     have hz : C.psi j (r * s) = zbar z := by rw [map_mul, hr, hs, h]
     have hrs : r * s ∈ Subgroup.center (compModel C.D j).K :=
-      ModelFacts.mem_center_of_commutators_mem_center hK fun y =>
+      RankTwoOddLie.mem_center_of_commutator_mem_center hK fun y =>
         C.psi_ker j (comm_mem_ker C j hz y)
     have e : r * s⁻¹ = (r * s) * (s * s)⁻¹ := by group
     rw [e]

@@ -33,7 +33,7 @@ theorem chain_twin_five3 (hfr : Module.finrank 𝔽₃ V = 11) {𝓕 : Set (Subg
     ∀ i j, IsFundamental Q (R1.map (spinAction Q)) i →
       IsFundamental Q (Rtw.map (spinAction Q)) j → i = j := by
   classical
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim : 9 ≤ Module.finrank 𝔽₃ V := by omega
   obtain ⟨i0, hi0⟩ := cq.map_mem _ hR0
   obtain ⟨i1, hi1⟩ := cq.map_mem _ hR1
@@ -51,9 +51,9 @@ theorem chain_twin_five3 (hfr : Module.finrank 𝔽₃ V = 11) {𝓕 : Set (Subg
   have cM0 : Commutes (RM.map (spinAction Q)) (R0.map (spinAction Q)) :=
     (cq.commutes_iff hRM).mpr hM0
   have cM1 : Commutes (R1.map (spinAction Q)) (RM.map (spinAction Q)) :=
-    (cq.commutes_iff hR1).mpr (commutes_symm hM1)
+    (cq.commutes_iff hR1).mpr (Generic.Commutes.symm hM1)
   have cM2 : Commutes (Rtw.map (spinAction Q)) (RM.map (spinAction Q)) :=
-    (cq.commutes_iff hRtw).mpr (commutes_symm hM2)
+    (cq.commutes_iff hRtw).mpr (Generic.Commutes.symm hM2)
   have o12 : ∀ x ∈ negSpace i1, ∀ y ∈ negSpace i2, polar Q x y = 0 := by
     rcases orth_or_twin hodd hi1 hi2 c12 with h | h
     · exact h

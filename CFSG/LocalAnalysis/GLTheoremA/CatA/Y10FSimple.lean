@@ -12,35 +12,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup
   glaPComponent_map_fixSubgroup)
 
-theorem center_centerQuot_eq_bot {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K) :
-    Subgroup.center (K ⧸ Subgroup.center K) = ⊥ := by
-  obtain ⟨hperf, hsimple⟩ := hK
-  have : IsSimpleGroup (K ⧸ Subgroup.center K) := hsimple
-  have : Group.IsPerfect K := ⟨hperf⟩
-  have : Group.IsPerfect (K ⧸ Subgroup.center K) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center K))
-      (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (K ⧸ Subgroup.center K))
-    with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : K ⧸ Subgroup.center K, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-    have hbot : commutator (K ⧸ Subgroup.center K) = ⊥ := by
-      rw [commutator_def, eq_bot_iff, Subgroup.commutator_le]
-      intro a _ b _
-      rw [Subgroup.mem_bot, commutatorElement_def]
-      have := hcomm a b
-      calc a * b * a⁻¹ * b⁻¹ = b * a * a⁻¹ * b⁻¹ := by rw [this]
-        _ = 1 := by group
-    have htop : commutator (K ⧸ Subgroup.center K) = ⊤ := Group.IsPerfect.commutator_eq_top
-    rw [hbot] at htop
-    obtain ⟨a, b, hab⟩ := exists_pair_ne (K ⧸ Subgroup.center K)
-    apply hab
-    have h1 : a ∈ (⊥ : Subgroup (K ⧸ Subgroup.center K)) := htop ▸ Subgroup.mem_top a
-    have h2 : b ∈ (⊥ : Subgroup (K ⧸ Subgroup.center K)) := htop ▸ Subgroup.mem_top b
-    rw [Subgroup.mem_bot.1 h1, Subgroup.mem_bot.1 h2]
-
 theorem hasLabel_centerQuot {K : Type} [Group K] {S : GLALabel → Prop} (h : HasLabel K S) :
     HasLabel (K ⧸ Subgroup.center K) S := by
   have hq := hasLabel_isQuasisimple h

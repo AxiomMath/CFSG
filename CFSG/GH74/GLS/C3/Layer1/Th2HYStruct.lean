@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYPump
 public import CFSG.GH74.GLS.C3.Layer1.Th2P812Frat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,15 +34,6 @@ structure HYSetup (x y : G) (K T S V : Subgroup G) : Prop where
   hVel : CFSG.IsElementaryAbelian 2 ↥V
   hVne : V ≠ ⊥
 
-theorem isSylowOf_of_le_of_le [Finite G] {P A B : Subgroup G} (hP : IsSylowOf 2 P B) (hPA : P ≤ A)
-    (hAB : A ≤ B) : IsSylowOf 2 P A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff] at hP ⊢
-  obtain ⟨-, hp, hdvd⟩ := hP
-  refine ⟨hPA, hp, fun h2 => hdvd ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex P A B hPA hAB]
-  exact h2.mul_right _
-
 theorem mem_CMbar_of_comm [Finite G] {M K : Subgroup G} (hKM : K ≤ M) {y : G} (hyM : y ∈ M)
     (hc : ∀ k ∈ K, ⁅k, y⁆ ∈ pPrimeCoreOf 2 M) : y ∈ CMbar M K := by
   set O : Subgroup G := pPrimeCoreOf 2 M with hO
@@ -52,7 +45,7 @@ theorem mem_CMbar_of_comm [Finite G] {M K : Subgroup G} (hKM : K ≤ M) {y : G} 
     TwoThin.pPrimeCoreOf_normalized M hg ho
   have hcomm : ∀ a ∈ K ⊔ O, ⁅a, y⁆ ∈ O := by
     intro a ha
-    obtain ⟨k, hk, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hKN).1 ha
+    obtain ⟨k, hk, o, ho, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hKN).1 ha
     have e : ⁅k * o, y⁆ = k * ⁅o, y⁆ * k⁻¹ * ⁅k, y⁆ := by
       simp only [commutatorElement_def]; group
     have h1 : ⁅o, y⁆ ∈ O := by
@@ -89,7 +82,7 @@ theorem exists_centralizing_mem_coset_of_primeAction [Finite G] {K V : Subgroup 
     (fun q hq k hk => (Subgroup.mem_normalizer_iff.1 (hVK hq) k).1 hk)
     (fun q hq o ho => (Subgroup.mem_normalizer_iff.1 (hVO hq) o).1 ho)
     (fun k hk o ho => TwoThin.pPrimeCoreOf_normalized K hk ho)
-    (TwoThin.pPrimeCoreOf_le K) (TwoThin.card_pPrimeCoreOf_odd K) hk
+    (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K) (Stage2.Signalizer.L52Two.odd_card_O K) hk
     (fun q hq => hVcomm q hq k hk)
   exact ⟨c, ⟨hcK, Subgroup.mem_centralizer_iff.2 (fun w hw => (hcV w hw).symm)⟩, hcO⟩
 
@@ -104,7 +97,7 @@ theorem lam_cover_of_primeResidual_eq_top [Finite G] {K V : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let O : Subgroup G := pPrimeCoreOf 2 K
   let C : Subgroup G := K ⊓ centralizer (V : Set G)
-  have hOodd : Odd (Nat.card ↥O) := TwoThin.card_pPrimeCoreOf_odd K
+  have hOodd : Odd (Nat.card ↥O) := Stage2.Signalizer.L52Two.odd_card_O K
   have hCO : C ≤ normalizer (O : Set G) := fun c hc =>
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hc.1)
   have hΛK : lamV K V ≤ K := (twoGen_le _).trans inf_le_left
@@ -127,13 +120,13 @@ theorem lam_cover_of_primeResidual_eq_top [Finite G] {K V : Subgroup G}
     obtain ⟨o, ho, hco'⟩ : ∃ o ∈ O, c = t * o := ⟨t⁻¹ * c, hco, by group⟩
     have ht : t = c * o⁻¹ := by rw [hco']; group
     have htCO : t ∈ C ⊔ O := by
-      rw [mem_sup_iff_mul_of_le_normalizer hCO]
+      rw [OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hCO]
       exact ⟨c, hcC, o⁻¹, O.inv_mem ho, ht⟩
     have htpow : t ^ (2 ^ n) = 1 := by rw [← htn]; exact pow_orderOf_eq_one t
     have hmem : t ∈ twoGen C ⊔ O := twoElt_mem_sup hCO hOodd htCO htpow
     simpa [C, O, lamV] using hmem
   intro k hk
-  obtain ⟨l, hl, o, ho, hko⟩ := (mem_sup_iff_mul_of_le_normalizer hΛO).1 (hKle hk)
+  obtain ⟨l, hl, o, ho, hko⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hΛO).1 (hKle hk)
   exact ⟨l, hl, o, ho, hko⟩
 
 theorem lam_cover_of_isPCompIn [Finite G] {x : G} {K V : Subgroup G}
@@ -184,12 +177,12 @@ theorem lamV_le_normalizer_OV [Finite G] (K V : Subgroup G) :
   TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer (lamV_le_N K V ha))
 
 theorem HV_le_N [Finite G] (K V : Subgroup G) : HV K V ≤ normalizer (V : Set G) :=
-  sup_le (lamV_le_N K V) (TwoThin.pPrimeCoreOf_le _)
+  sup_le (lamV_le_N K V) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _)
 
 theorem hnormH [Finite G] (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
     ∀ n ∈ normalizer (V : Set G), ∀ h ∈ HV K V, n * h * n⁻¹ ∈ HV K V := by
   intro n hn h hh
-  obtain ⟨l, hl, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer (lamV_le_normalizer_OV K V)).1 hh
+  obtain ⟨l, hl, o, ho, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (lamV_le_normalizer_OV K V)).1 hh
   have h1 : n * l * n⁻¹ ∈ HV K V := by
     have := lam_conj_le hG hS.std hS.hKq hS.cen hS.hVQ hS.hVel hS.hVne hn
     exact this ⟨l, hl, by simp [MulAut.conj_apply]⟩
@@ -219,9 +212,9 @@ theorem lam_inf_O_le [Finite G] (hS : HYSetup x y K T S V) :
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective b
     obtain ⟨l, hl, o, ho, hk⟩ := hS.lam_cover k k.2
     have hlK : l ∈ K := hLK hl
-    have hoK : o ∈ K := TwoThin.pPrimeCoreOf_le K ho
+    have hoK : o ∈ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho
     have hb : (QuotientGroup.mk k : kBar K) = π ⟨l, hlK⟩ := by
-      obtain ⟨hoK', ho'⟩ := C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1 ho
+      obtain ⟨hoK', ho'⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 ho
       have : k⁻¹ * ⟨l, hlK⟩ = (⟨o, hoK⟩ : ↥K)⁻¹ := by
         apply Subtype.ext
         simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -244,7 +237,7 @@ theorem lam_inf_O_le [Finite G] (hS : HYSetup x y K T S V) :
   · intro b hb
     have hbC : π ⟨b, hBK hb⟩ ∈ C := ⟨⟨b, hBK hb⟩, Subgroup.mem_subgroupOf.2 hb, rfl⟩
     rw [hbot, Subgroup.mem_bot] at hbC
-    exact C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hBK hb, (QuotientGroup.eq_one_iff _).1 hbC⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hBK hb, (QuotientGroup.eq_one_iff _).1 hbC⟩
   · exfalso
     obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 hS.kBar_even
     have htC : t ∈ C := htop ▸ Subgroup.mem_top _
@@ -256,7 +249,7 @@ theorem lam_inf_O_le [Finite G] (hS : HYSetup x y K T S V) :
       exact Subgroup.orderOf_dvd_natCard _ hβB.2
     rw [ht] at h1
     have h3 : 2 ∣ Nat.card (OV V) := h1.trans h2
-    exact (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd _)) (even_iff_two_dvd.2 h3)
+    exact (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O _)) (even_iff_two_dvd.2 h3)
 
 theorem mem_normalizer_HV [Finite G] (hG : C3Hyp G) (hS : HYSetup x y K T S V) {n : G}
     (hn : n ∈ normalizer (V : Set G)) : n ∈ normalizer ((HV K V : Subgroup G) : Set G) := by
@@ -290,16 +283,16 @@ theorem lam_inf_OK_le_OV [Finite G] (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
   set Z : Subgroup G := lamV K V ⊓ pPrimeCoreOf 2 K with hZ
   set R : Subgroup G := Z ⊔ OV V with hR
   have hRodd : Odd (Nat.card R) := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hZN
-    have hZodd : Odd (Nat.card Z) := (TwoThin.card_pPrimeCoreOf_odd K).of_dvd_nat
+    have h1 := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hZN
+    have hZodd : Odd (Nat.card Z) := (Stage2.Signalizer.L52Two.odd_card_O K).of_dvd_nat
       (Subgroup.card_dvd_of_le inf_le_right)
-    have : Odd (Nat.card Z * Nat.card (OV V)) := hZodd.mul (TwoThin.card_pPrimeCoreOf_odd _)
+    have : Odd (Nat.card Z * Nat.card (OV V)) := hZodd.mul (Stage2.Signalizer.L52Two.odd_card_O _)
     rw [← h1] at this
     exact (Nat.odd_mul.1 this).1
   have hRH : R ≤ HV K V := sup_le (inf_le_left.trans le_sup_left) le_sup_right
   have hl : ∀ l ∈ lamV K V, ∀ r ∈ R, l * r * l⁻¹ ∈ R := by
     intro l hl r hr
-    obtain ⟨z, hz, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hZN).1 hr
+    obtain ⟨z, hz, o, ho, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hZN).1 hr
     have h1 : l * z * l⁻¹ ∈ Z := ⟨(lamV K V).mul_mem ((lamV K V).mul_mem hl hz.1)
       ((lamV K V).inv_mem hl), TwoThin.pPrimeCoreOf_normalized K (hLK hl) hz.2⟩
     have h2 : l * o * l⁻¹ ∈ OV V := (Subgroup.mem_normalizer_iff.1 (hLN hl) o).1 ho
@@ -308,39 +301,27 @@ theorem lam_inf_OK_le_OV [Finite G] (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
     exact R.mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
   have hRnorm : ∀ h ∈ HV K V, ∀ r ∈ R, h * r * h⁻¹ ∈ R := by
     intro h hh r hr
-    obtain ⟨l, hl', o, ho', rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hLN).1 hh
+    obtain ⟨l, hl', o, ho', rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hLN).1 hh
     have hor : o * r * o⁻¹ ∈ R :=
       R.mul_mem (R.mul_mem (Subgroup.mem_sup_right ho') hr) (R.inv_mem (Subgroup.mem_sup_right ho'))
     have : l * o * r * (l * o)⁻¹ = l * (o * r * o⁻¹) * l⁻¹ := by group
     rw [this]
     exact hl l hl' _ hor
-  have h1 : R ≤ pPrimeCoreOf 2 (HV K V) := le_pPrimeCoreOf_of_norm hRH hRnorm hRodd
+  have h1 : R ≤ pPrimeCoreOf 2 (HV K V) := Stage1.Thm3.Sec4.le_pPrimeCoreOf' hRH hRnorm hRodd
   have h2 : pPrimeCoreOf 2 (HV K V) ≤ OV V :=
-    le_pPrimeCoreOf_of_norm ((TwoThin.pPrimeCoreOf_le _).trans (HV_le_N K V))
+    Stage1.Thm3.Sec4.le_pPrimeCoreOf' ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _).trans (HV_le_N K V))
       (fun n hn o ho => (Subgroup.mem_normalizer_iff.1
         (TwoThin.mem_normalizer_pPrimeCoreOf (hS.mem_normalizer_HV hG hn)) o).1 ho)
-      (TwoThin.card_pPrimeCoreOf_odd _)
+      (Stage2.Signalizer.L52Two.odd_card_O _)
   exact (le_sup_left.trans h1).trans h2
-
-theorem map_conj_of_mem_normalizer {A : Subgroup G} {q : G} (hq : q ∈ normalizer (A : Set G)) :
-    A.map (MulAut.conj q).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have := (Subgroup.mem_normalizer_iff.1 hq a).1 ha
-    simpa [MulAut.conj_apply] using this
-  · intro hx
-    refine ⟨q⁻¹ * x * q, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hq) x).1 hx
-    simpa using this
 
 theorem conj_mem_lamV [Finite G] {q : G} (hqK : q ∈ normalizer (K : Set G))
     (hqV : q ∈ normalizer (V : Set G)) {l : G} (hl : l ∈ lamV K V) : q * l * q⁻¹ ∈ lamV K V := by
   have hX : (K ⊓ centralizer (V : Set G)).map (MulAut.conj q).toMonoidHom =
       K ⊓ centralizer (V : Set G) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj q).injective,
-      map_conj_of_mem_normalizer hqK,
-      map_conj_of_mem_normalizer (normalizer_le_normalizer_centralizer V hqV)]
+      map_conj_eq_self hqK,
+      map_conj_eq_self (normalizer_le_normalizer_CE V hqV)]
   have h1 := map_conj_twoGen q (K ⊓ centralizer (V : Set G))
   rw [hX] at h1
   have : q * l * q⁻¹ ∈ (twoGen (K ⊓ centralizer (V : Set G))).map (MulAut.conj q).toMonoidHom :=
@@ -361,7 +342,7 @@ theorem Q₁_le_YV [Finite G] (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
   have hLK : lamV K V ≤ K := (twoGen_le _).trans inf_le_left
   refine ⟨hqN, hS.mem_normalizer_HV hG hqN,
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hqN), fun h hh => ?_⟩
-  obtain ⟨l, hl, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer (lamV_le_normalizer_OV K V)).1 hh
+  obtain ⟨l, hl, o, ho, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (lamV_le_normalizer_OV K V)).1 hh
   have e : ⁅l * o, q⁆ = l * ⁅o, q⁆ * l⁻¹ * ⁅l, q⁆ := by simp only [commutatorElement_def]; group
   have h1 : ⁅o, q⁆ ∈ OV V := by
     have : ⁅o, q⁆ = o * (q * o⁻¹ * q⁻¹) := by simp only [commutatorElement_def]; group
@@ -388,7 +369,7 @@ theorem P_sylow_HV [Finite G] (hS : HYSetup x y K T S V) : IsSylowOf 2 (T ⊓ K)
     rw [← Subgroup.relIndex_mul_relIndex (T ⊓ K) (lamV K V) K hS.P_le_lamV hLK]
     exact h2.mul_right _
   exact isSylowOf_sup_of_normalizes (lamV_le_normalizer_OV K V)
-    (TwoThin.card_pPrimeCoreOf_odd _) hPL
+    (Stage2.Signalizer.L52Two.odd_card_O _) hPL
 
 theorem YV_norm [Finite G] (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
     ∀ n ∈ normalizer (V : Set G), ∀ y ∈ YV K V, n * y * n⁻¹ ∈ YV K V := by
@@ -409,7 +390,7 @@ theorem HV_inf_YV_le_OV [Finite G] (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
     HV K V ⊓ YV K V ≤ OV V := by
   intro d hd
   obtain ⟨hdH, hdN, hdHn, hdO, hdc⟩ := hd
-  obtain ⟨l, hl, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer (lamV_le_normalizer_OV K V)).1 hdH
+  obtain ⟨l, hl, o, ho, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (lamV_le_normalizer_OV K V)).1 hdH
   have hlN : l ∈ normalizer (V : Set G) := lamV_le_N K V hl
   have hcomm : ∀ l' ∈ lamV K V, ⁅l', l⁆ ∈ pPrimeCoreOf 2 K := by
     intro l' hl'
@@ -445,7 +426,7 @@ theorem sylow_HY [Finite G] (hG : C3Hyp G) (hS : HYSetup x y K T S V)
       have := hS.YV_norm hG h⁻¹ ((normalizer (V : Set G)).inv_mem hhN) _ hy
       simpa [mul_assoc] using this⟩
   have hinf : Odd (Nat.card ↥(HV K V ⊓ YV K V)) :=
-    (TwoThin.card_pPrimeCoreOf_odd _).of_dvd_nat
+    (Stage2.Signalizer.L52Two.odd_card_O _).of_dvd_nat
       (Subgroup.card_dvd_of_le (hS.HV_inf_YV_le_OV hG))
   exact isSylowOf_sup_of_prod hHY hinf hS.P_sylow_HV ha
     (fun a ha b hb => (hS.std.commDisj hS.cen).comm a ha b hb.2)

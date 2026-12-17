@@ -108,7 +108,7 @@ omit [Finite G] in
 theorem mem_of_pow_three_of_mem_sup {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
     (hSY : S ≤ Subgroup.normalizer (Y : Set G)) {x : G} (hx : x ∈ Y ⊔ S) {j : ℕ}
     (hxj : x ^ 3 ^ j = 1) : x ∈ Y := by
-  obtain ⟨a, ha⟩ := Push153.exists_pow_two_mem_of_sup hS2 hSY hx
+  obtain ⟨a, ha⟩ := Sec3.Sims321.exists_pow_mem_of_sup hS2 hSY hx
   have hcop : Nat.Coprime (2 ^ a) (orderOf x) := by
     have hd : orderOf x ∣ 3 ^ j := orderOf_dvd_of_pow_eq_one hxj
     exact Nat.Coprime.coprime_dvd_right hd (Nat.Coprime.pow _ _ (by norm_num))

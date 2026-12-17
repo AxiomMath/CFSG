@@ -266,19 +266,6 @@ theorem twoCore_has_critical_with_conditional_symplectic_quotient
   exact critical_cyclic_center_has_faithful_quotient_embedding hcentralizer critical hselfcentralizing
     hcommutator hcyclic (critical.nontrivial_iff_ne_bot.mpr hnontrivial) hcommutatorLocal hsquares
 
-theorem charTwo_local_twoCore_selfcentralizing
-    {ambient : Type u} [Group ambient] [Finite ambient]
-    (hchar : IsCharTwoType ambient) (localGroup : Subgroup ambient) (hlocal : IsTwoLocal localGroup) :
-    Subgroup.centralizer (pCore 2 localGroup : Set localGroup) ≤ pCore 2 localGroup := by
-  intro member hmember
-  have hambient : (member : ambient) ∈ localGroup ⊓ Subgroup.centralizer (pCoreOf 2 localGroup : Set ambient) := by
-    refine ⟨member.property, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    intro other hother
-    obtain ⟨lift, hlift, rfl⟩ := hother
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hmember lift hlift)
-  have hcore := hchar localGroup hlocal hambient
-  exact (Subgroup.mem_map_iff_mem (f := localGroup.subtype) Subtype.val_injective).mp hcore
-
 theorem charTwo_local_twoCore_nontrivial
     {ambient : Type u} [Group ambient] [Finite ambient]
     (localGroup : Subgroup ambient) (hlocal : IsTwoLocal localGroup) :

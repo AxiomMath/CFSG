@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC38m
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC37d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC38h
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -40,7 +42,7 @@ theorem false_of_perm_seven_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (
   have hπ₀i : Function.Injective π₀ :=
     FFModel.RealizesVia.injective_of_faithful (G64.symDn_faithful (by norm_num)) hπ
   obtain ⟨φ, hφs, hφk, hφψ⟩ := C.exists_perm_hom hW hrK hπ₀i hπ.1
-  obtain ⟨E, hE⟩ := G64.RealizesVia.exists_secEquiv (C124.YZ.natKer_odd (by decide)) hπ
+  obtain ⟨E, hE⟩ := G64.RealizesVia.exists_secEquiv (Ch3z.zpowers_allOnes_inf_core_eq_bot (by decide)) hπ
   let β : ↥(conjClosure V H) →* ↥(G6.coreMod 7) := E.toMonoidHom.comp (C.tildeHom hW)
   refine not_isS7NaturalSection_F4 h1222 h1332 h1334 h2 h4 C.S hV2
     ⟨le_normalizer_conjClosure V H, φ, β, hφs, ?_, ?_, ?_, ?_⟩
@@ -97,8 +99,8 @@ theorem false_of_perm_eight_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (
     rw [map_pow, Subgroup.coe_pow]
   refine C.false_of_e9_fix_F4 h1222 h1332 h1334 h4 hV2 hW (hmemR γ₁) (hmemR γ₂) ?_ ?_ ?_ ?_
     ha haV hf₁ hf₂
-  · rw [hpow, S153EB6.cyc3_pow hpq hpr hqr, map_one, Subgroup.coe_one]
-  · rw [hpow, S153EB6.cyc3_pow hdf hdg hfg, map_one, Subgroup.coe_one]
+  · rw [hpow, swap_mul_swap_cube hpq hpr hqr, map_one, Subgroup.coe_one]
+  · rw [hpow, swap_mul_swap_cube hdf hdg hfg, map_one, Subgroup.coe_one]
   · have := (cyc3_commute hd hf hg).eq
     show _ * _ = _ * _
     rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, this]

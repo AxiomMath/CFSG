@@ -15,7 +15,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Open CFSG.KS.MaxD2 CFSG.KD.CoreD2K CF
 
 theorem hyps : KHyps 315 9 j2LinesData GP GPI GT GTI RE.G RE.GI RE.T RE.PL RE.POS RE.SRT RE.SRI
     RE.cnt 27 27 where
-  hn := k_sz
+  hn := KernelJ2Fix280.c111603W
   hgens := k_gens
   hh := k_eh
   hsl := by

@@ -30,22 +30,6 @@ theorem std_conj (x y : Perm (Fin 8))
     · exact ⟨swap 0 1 * W, by decide, by decide⟩
     · exact ⟨swap 0 1 * swap 4 5 * W, by decide, by decide⟩
 
-private theorem cd2_cube : (a8c8 * a8d8 ^ 2) ^ 3 = 1 := Subtype.ext (Equiv.ext (by decide))
-private theorem cd_cube : (a8c8 * a8d8) ^ 3 = 1 := Subtype.ext (Equiv.ext (by decide))
-private theorem c2d_eq : a8c8 ^ 2 * a8d8 = (a8c8 * a8d8 ^ 2) ^ 2 :=
-  Subtype.ext (Equiv.ext (by decide))
-private theorem c2d2_eq : a8c8 ^ 2 * a8d8 ^ 2 = (a8c8 * a8d8) ^ 2 :=
-  Subtype.ext (Equiv.ext (by decide))
-
-private theorem card_type3sq {z : A8}
-    (h : z = a8c8 * a8d8 ∨ z = a8c8 * a8d8 ^ 2 ∨ z = a8c8 ^ 2 * a8d8 ∨ z = a8c8 ^ 2 * a8d8 ^ 2) :
-    Nat.card (Subgroup.centralizer ({z} : Set A8)) = 18 := by
-  rcases h with rfl | rfl | rfl | rfl
-  · exact card_cent_cd
-  · exact card_cent_cd2
-  · rw [c2d_eq, centralizer_sq_eq cd2_cube]; exact card_cent_cd2
-  · rw [c2d2_eq, centralizer_sq_eq cd_cube]; exact card_cent_cd
-
 theorem P0_cycle_of_card {z : A8} (hz : z ∈ a8P0)
     (hz1 : z ≠ 1) (hc : Nat.card (Subgroup.centralizer ({z} : Set A8)) ≠ 18) :
     (z = a8c8 ∨ z = a8c8 ^ 2) ∨ (z = a8d8 ∨ z = a8d8 ^ 2) := by
@@ -55,10 +39,10 @@ theorem P0_cycle_of_card {z : A8} (hz : z ∈ a8P0)
   · exact Or.inl (Or.inr h)
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr h)
-  · have := card_type3sq (z := z) (Or.inl h); omega
-  · have := card_type3sq (z := z) (Or.inr (Or.inl h)); omega
-  · have := card_type3sq (z := z) (Or.inr (Or.inr (Or.inl h))); omega
-  · have := card_type3sq (z := z) (Or.inr (Or.inr (Or.inr h))); omega
+  · have := Mm_card (z := z) (Or.inl h); omega
+  · have := Mm_card (z := z) (Or.inr (Or.inl h)); omega
+  · have := Mm_card (z := z) (Or.inr (Or.inr (Or.inl h))); omega
+  · have := Mm_card (z := z) (Or.inr (Or.inr (Or.inr h))); omega
 
 theorem pair_conj {x y : A8} (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1) (hc : x * y = y * x)
     (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hyx : y ∉ Subgroup.zpowers x)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22SeedAct
 public import CFSG.LocalAnalysis.UniquenessCase.UC22SeedSF
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSeed
 public import CFSG.Quasithin.Background.E2Three
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -98,7 +99,7 @@ theorem autI_top_le_normalizer_autI_twoResidual :
       rw [map_mul, map_mul, map_inv]
   intro φ hφ
   obtain ⟨g, rfl⟩ := exists_actHom_eq hV hφ
-  refine B6.mem_normalizer_of_forall_mem (fun ψ hψ => key g ψ hψ) fun ψ hψ => ?_
+  refine r5e_mem_normalizer_of_conj (fun ψ hψ => key g ψ hψ) fun ψ hψ => ?_
   have h := key g⁻¹ ψ hψ
   rwa [map_inv, inv_inv] at h
 

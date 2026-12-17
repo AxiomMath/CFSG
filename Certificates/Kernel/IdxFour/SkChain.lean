@@ -5,6 +5,8 @@ public import Certificates.Kernel.IdxFour.SkLvl
 public import Certificates.Kernel.IdxFour.SkFuse
 public import Certificates.Kernel.IdxFour.Sift
 public import CFSG.Certificates.Kernel.IdxFourFuseSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -68,7 +70,7 @@ theorem lvlGrp_zero_eq_S : lvlGrp SP TL 0 = Viol.genGrp skGens := by
   refine lvlGrp_eq_genGrp (j0 := 4) (by decide +kernel) rfl fun j hj => ?_
   rw [hsk j hj]
   have hmem : skGens.getD j #[] ∈ skGens := by
-    rw [getD_of_lt _ (by simpa [skGens] using hj)]
+    rw [KC.Mtx.getD_of_lt _ (by simpa [skGens] using hj)]
     exact List.getElem_mem _
   exact CFSG.KD.IF4R.rowsP_packR _ (List.mem_append.2 (Or.inl (List.mem_append.2 (Or.inr hmem))))
 

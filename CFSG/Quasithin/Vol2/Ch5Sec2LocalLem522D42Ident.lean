@@ -36,7 +36,7 @@ theorem false_of_solvOver [Group.IsPerfect Y] [Nontrivial Y] {U : Subgroup Y}
     False := by
   obtain ⟨Q, hQ⟩ := hres
   obtain ⟨U', P, hU', hU'P, hP, hPs⟩ := hmax
-  obtain ⟨g, hg⟩ := NQCat.exists_conj_map_eq hU' hU
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hU' hU
   set M := P.map (MulAut.conj g).toMonoidHom with hMdef
   have hUM : U ≤ M := hg ▸ Subgroup.map_mono hU'P
   have hM : M ⋖ ⊤ := by
@@ -60,8 +60,8 @@ theorem false_of_solvOver [Group.IsPerfect Y] [Nontrivial Y] {U : Subgroup Y}
   have hQj : Q j ⋖ ⊤ := (hQ.2.2.1 (Q j) (hQ.2.1 j)).mpr ⟨j, rfl⟩
   have hNQ : Subgroup.normalizer (U : Set Y) ≤ Subgroup.normalizer (Q j : Set Y) := by
     intro n hn
-    rw [← A38.map_conj_eq_iff]
-    have hUn : U.map (MulAut.conj n).toMonoidHom = U := A38.map_conj_eq_iff.mpr hn
+    rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff]
+    have hUn : U.map (MulAut.conj n).toMonoidHom = U := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hn
     have hcov : (Q j).map (MulAut.conj n).toMonoidHom ⋖ ⊤ := by
       have h1 := (apply_covBy_apply_iff (MulEquiv.mapSubgroup (MulAut.conj n))).mpr hQj
       rwa [MulEquiv.mapSubgroup_apply, MulEquiv.mapSubgroup_apply,
@@ -74,7 +74,7 @@ theorem false_of_solvOver [Group.IsPerfect Y] [Nontrivial Y] {U : Subgroup Y}
       apply hji
       have hni : n⁻¹ ∈ Subgroup.normalizer (Q i : Set Y) :=
         Subgroup.le_normalizer (by rw [← hi, hMN]; exact inv_mem hn)
-      have h2 : (Q i).map (MulAut.conj n⁻¹).toMonoidHom = Q i := A38.map_conj_eq_iff.mpr hni
+      have h2 : (Q i).map (MulAut.conj n⁻¹).toMonoidHom = Q i := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hni
       rw [← h2, ← hli, ← hl, Subgroup.map_map]
       convert (Subgroup.map_id (Q j)).symm
       ext x
@@ -129,7 +129,7 @@ theorem solvOver_of_isPSL3 {f : ℕ} (hf : 2 ≤ f) (h : IsPSL 3 2 f Y) {U : Sub
   obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := h
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   obtain ⟨Q, hQ⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+  have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   exact NQCat.solvOver_of_sylow
     (NQCat.solvOver_projectiveSL (NQCat.exists_finset_card_four_of_card hf hcard)) hU₀
     ((e.trans (statedSLEquivProjectiveSL 3 K)).symm) hU
@@ -139,7 +139,7 @@ theorem solvOver_of_isSL3 {f : ℕ} (hf : 2 ≤ f) (h : IsSL3 (2 ^ f) Y) {U : Su
   obtain ⟨K, _, _, hcard, ⟨e⟩⟩ := h
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   obtain ⟨Q, hQ⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
-  have hU₀ : IsSylowTwoOf (unitriangular 3 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+  have hU₀ : IsSylowTwoOf (unitriangular 3 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   have hS : NQCat.SolvOver (SpecialLinearGroup (Fin 3) K) (unitriangular 3 K) := by
     intro X hUX hX
     rw [normalizer_unitriangular]
@@ -153,7 +153,7 @@ theorem solvOver_of_isPSp4 {f : ℕ} (hf : 2 ≤ f) (h : IsPSp4 2 f Y) {U : Subg
   obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := h
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   obtain ⟨Q, hQ⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+  have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   exact NQCat.solvOver_of_sylow
     (NQCat.solvOver_projSp (NQCat.exists_finset_card_four_of_card hf hcard)) hU₀ e.symm hU
 

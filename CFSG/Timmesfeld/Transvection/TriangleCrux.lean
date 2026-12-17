@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.TriangleLine
 public import CFSG.Timmesfeld.Transvection.LineGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem conjSub_partnerElt_ne [Finite G] {e₀ : G} (he₀ : e₀ ∈ E) (he₀1
   have hc : c ∈ C := partner_mem hEC he₀ he₀1
   have hc1 : c ≠ 1 := partner_ne_one hEC he₀ he₀1
   have hcs : Commute c s := by
-    have h := partner_conj_of_conjSub_eq hEC he₀ he₀1 (Aux.conjSub_eq_of_commute hsE) hCs
+    have h := partner_conj_of_conjSub_eq hEC he₀ he₀1 (ARS.conjSub_of_forall_commute hsE) hCs
     rw [(hsE e₀ he₀).eq, mul_inv_cancel_right] at h
     have h' : s * c = c * s := by
       calc s * c = s * c * s⁻¹ * s := by group
@@ -75,7 +76,7 @@ theorem conjSub_partnerElt_ne [Finite G] {e₀ : G} (he₀ : e₀ ∈ E) (he₀1
   have hy1 : e₀ * b * e₀ ≠ 1 := fun h => hb1 (by
     have := conj_eq_one_iff.1 (show e₀ * b * e₀⁻¹ = 1 by rw [heinv]; exact h)
     exact this)
-  have hAB' : conjSub A e₀ ≠ conjSub B e₀ := fun h => S.tri.ne (conjSub_injective e₀ h)
+  have hAB' : conjSub A e₀ ≠ conjSub B e₀ := fun h => S.tri.ne (CaseH.conjSub_injective e₀ h)
   have hcAB' : Commuting (conjSub A e₀) (conjSub B e₀) := S.tri.comm.conjSub e₀
   have hcx : Commute c (e₀ * a * e₀) :=
     ((commute_mul_iff S.cls S.iso hC hA' hB' hAB' hcAB' hc hc1 hxA hx1 hyB hy1).1
@@ -98,10 +99,6 @@ theorem conjSub_partnerElt_ne [Finite G] {e₀ : G} (he₀ : e₀ ∈ E) (he₀1
   exact hEC.ne (S.cls.eq_of_mem_of_mem S.iso hE hC he₀ (hceq ▸ hc) he₀1)
 
 end TriangleSetting
-
-theorem conjSub_sup_eq_sup (P Q : Subgroup G) (g : G) :
-    conjSub (P ⊔ Q) g = conjSub P g ⊔ conjSub Q g :=
-  Subgroup.map_sup P Q _
 
 theorem commute_of_mem_sup_of_commute {x : G} {P Q : Subgroup G} (hP : ∀ y ∈ P, Commute x y)
     (hQ : ∀ y ∈ Q, Commute x y) {y : G} (hy : y ∈ P ⊔ Q) : Commute x y := by
@@ -197,21 +194,21 @@ theorem card_members_corrL_modEq [Finite G] (hq : 4 ≤ Nat.card A) (hpts : Poin
   have hs'B' : conjSub (conjSub A n₀) (partnerElt B E' (conjSub A n₀) e') = B :=
     Aux.conjSub_eq_of_conjSub_eq_of_mul_self hs's' hs'B
   have hs'E' : conjSub E' (partnerElt B E' (conjSub A n₀) e') = E' :=
-    Aux.conjSub_eq_of_commute fun _ hy => S'.commute_partnerElt he' he'1 hy
+    ARS.conjSub_of_forall_commute fun _ hy => S'.commute_partnerElt he' he'1 hy
   have hAs' : conjSub A (partnerElt B E' (conjSub A n₀) e') = A := by
     have hlBB' := lineOf_eq_of_mem hΔ hpts S.tri.memA S.tri.memB S.tri.ne S.tri.comm
       (right_mem_lineOf S.tri.memB) hB'l (Ne.symm hn₀B)
     have hAl' : A ∈ lineOf Δ B (conjSub A n₀) := by
       rw [hlBB']
       exact left_mem_lineOf S.tri.memA
-    have h1 := conjSub_mem_lineOf_conjSub hΔ.root hAl' (partnerElt B E' (conjSub A n₀) e')
+    have h1 := conjSub_mem_lineOf hΔ.root hAl' (partnerElt B E' (conjSub A n₀) e')
     rw [hs'B, hs'B', lineOf_comm, hlBB'] at h1
     refine huniq' _ h1 ?_
     have h2 := hE'A.conjSub (partnerElt B E' (conjSub A n₀) e')
     rwa [hs'E'] at h2
   have hLeq := S.sup_conjSub_eq htY hq hpts hn₀ hn₀A hn₀B
   have hs'L : conjSub (corrL A E t) (partnerElt B E' (conjSub A n₀) e') = corrL A E t := by
-    rw [← hLeq, conjSub_sup_eq_sup, conjSub_sup_eq_sup, hAs', hs'B, hs'B', sup_right_comm]
+    rw [← hLeq, RankThree.PartOne.D4RC.rcc_conjSub_sup, RankThree.PartOne.D4RC.rcc_conjSub_sup, hAs', hs'B, hs'B', sup_right_comm]
   let σ' : {C : Subgroup G // C ∈ Δ ∧ C ≤ corrL A E t} →
       {C : Subgroup G // C ∈ Δ ∧ C ≤ corrL A E t} := fun C =>
     ⟨conjSub C.1 (partnerElt B E' (conjSub A n₀) e'), hΔ.root.conjSub_mem C.2.1 _,

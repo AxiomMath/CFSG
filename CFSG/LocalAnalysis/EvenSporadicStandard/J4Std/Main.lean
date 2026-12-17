@@ -40,7 +40,7 @@ theorem j4_not_standard
   obtain ⟨p, q, u0, hD11⟩ := localData11_J4 ι hι
   have hM : ModData ι.range ((Eg uJ 11).map ι) :=
     ⟨fixData_J4 ι hι, tripleData_J4 ι hι, invConj_J4 ι hι, liftData_J4 ι hι,
-      splitData_J4 ι hι, quotData_J4 ι hι⟩
+      DataSplit.splitData_J4' ι hι, quotData_J4 ι hι⟩
   rw [hrange] at hD hD11 hM
   exact false_of_localData h.nonabelian hA hE h.kLocalSections hS hD hD11 hM
 

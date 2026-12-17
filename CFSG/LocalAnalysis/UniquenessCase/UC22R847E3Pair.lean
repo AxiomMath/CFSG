@@ -45,7 +45,7 @@ theorem pRank_centE_add_two_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M Y K :
     CFSG.Open.pRank p (barPreimage M (centE M)) + 2 ≤ CFSG.Open.pRank p M := by
   have hC : ∀ {J : Subgroup G}, J ∈ calC M →
       centE M ≤ centralizer (barImage M J : Set (Bar2 M)) := fun hJ =>
-    centralizer_le (CFSG.LocalCores.component_le_layer (PartTwo.s13_barImage_isComponent hJ))
+    centralizer_le (CFSG.LocalCores.component_le_layer (uc22p22l_barImage_isComponent hJ))
   obtain ⟨x, hxK, hxp, hxc⟩ := exists_pow_eq_one_not_mem_centralizer hp hp2 hK hK1
   obtain ⟨y, hyY, hyp, hyc⟩ := exists_pow_eq_one_not_mem_centralizer hp hp2 hY hY1
   have hB : zpowers x ⊔ centE M ≤ centralizer (barImage M Y : Set (Bar2 M)) :=
@@ -53,12 +53,12 @@ theorem pRank_centE_add_two_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M Y K :
       uc22p22l_barImage_commute hY hK hYK a ha x hxK)) (hC hY)
   have h1 := pRank_add_one_le_of_commute (B := centE M) (C := zpowers x ⊔ centE M) hp hxp
     (fun h => hxc (hC hK h)) (fun b hb => mem_centralizer_iff.mp (hC hK hb) x hxK) le_sup_right
-    (mem_sup_left (mem_zpowers x))
+    (Subgroup.mem_sup_left (mem_zpowers x))
   have h2 := pRank_add_one_le_of_commute (B := zpowers x ⊔ centE M) (C := ⊤) hp hyp
     (fun h => hyc (hB h)) (fun b hb => mem_centralizer_iff.mp (hB hb) y hyY) le_top (mem_top y)
   have hCp : CFSG.Open.pRank p (barPreimage M (centE M)) = CFSG.Open.pRank p (centE M) := by
     rw [← PartTwo.s13_pRank_barImage (P := barPreimage M (centE M)) hp hp2 (map_subtype_le _),
-      barImage_barPreimage]
+      PartTwo.s13_barImage_barPreimage]
   rw [pRank_bar2_eq_of_odd hp hp2] at h2
   omega
 

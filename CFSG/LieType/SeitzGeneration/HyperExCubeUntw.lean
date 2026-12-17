@@ -46,7 +46,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -56,7 +55,6 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.ReeF4Bridge
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -68,12 +66,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -163,7 +158,7 @@ theorem excCubeFor_F4 : ExcCubeFor IsF4Index := by
     have hpK : ¬ p ∣ Nat.card K := by
       rw [hK]
       exact not_dvd_card_of_ne hp (by simpa using hpd)
-    exact false_of_rankLE2_of_card hp (RankLE2.of_injective e.toMonoidHom e.injective
+    exact false_of_rankLE2_of_card hp (HardMathSupport.Curtis.Coordinator.SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective
       (rankLE2_adjointGroup_F4 K hp hp2 hpK (by rwa [hK]))) hE₀ hc₀
 
 @[expose] def ExcCubeHigh (τ : Tag) (c : PrimePower → LieTypeIndex) : Prop :=

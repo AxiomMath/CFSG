@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDK2
 public import CFSG.Milestones.ASVolI.C61.PBasic245BaumannDouble
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -15,7 +16,6 @@ open CFSG.QuasithinUnique.DoubleA3 hiding A3A3 A3A3.V_isPGroup A3A3.blockU0_eq A
   A3A3.comm_elem A3A3.conjJoin_ne A3A3.conj_cases A3A3.inf_Ls A3A3.inf_S_L0 A3A3.isA4 A3A3.isA4s
   A3A3.isShort A3A3.isSylowTwoOf_V A3A3.le_normalizer_V A3A3.normalizer_conjR exists_A3A3
 open CFSG.QuasithinUnique.A5.Delta5 Equiv
-open CFSG.QuasithinUnique.AppC (t1_mem_Eset t2_mem_Eset)
 
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G} {s : G}
 
@@ -25,11 +25,9 @@ open CFSG.QuasithinUnique.AppD.A3x
 variable (h : A3A3 T M H S L s)
 include h
 
-theorem hU0 : blockU0 S L = pCoreOf 2 (conjJoin S L) := C56.blockU0_eq_pCoreOf h
+theorem hUeq : blockU0 S L = blockU L ⊔ blockU2 L s := h.blockU0_eq (C56.blockU0_eq_pCoreOf h)
 
-theorem hUeq : blockU0 S L = blockU L ⊔ blockU2 L s := h.blockU0_eq (hU0 h)
-
-theorem B_pgroup : IsPGroup 2 ↥(baum S) := h.cs.sylow.isPGroup.to_le (baum_le_S' S)
+theorem B_pgroup : IsPGroup 2 ↥(baum S) := h.cs.sylow.isPGroup.to_le (YG.AppD.baum_le_S' S)
 
 theorem U₁_le_B : blockU L ≤ baum S := (C56.baumann_double_A3 h.cs h.a3 h.conjJoin_ne).1
 
@@ -38,7 +36,7 @@ theorem B_le_N_L : baum S ≤ Subgroup.normalizer (L : Set G) :=
 
 theorem U₂_le_B : blockU2 L s ≤ baum S := by
   have := C5.conjSubgroup_mono (U₁_le_B h) s
-  rwa [conjSubgroup_baum h.s_mem] at this
+  rwa [YG.AppD.conjSubgroup_baum h.s_mem] at this
 
 theorem B_le_N_U₁ : baum S ≤ Subgroup.normalizer (blockU L : Set G) := fun _ hb =>
   C1.mem_normalizer_blockU (B_le_N_L h hb)
@@ -60,13 +58,13 @@ theorem not_B_le_C₂ : ¬ baum S ≤ Subgroup.centralizer (blockU2 L s : Set G)
   intro hle
   apply not_B_le_C₁ h
   have h1 := C5.conjSubgroup_mono hle s⁻¹
-  rw [conjSubgroup_baum (S.inv_mem h.s_mem)] at h1
+  rw [YG.AppD.conjSubgroup_baum (S.inv_mem h.s_mem)] at h1
   have e : conjSubgroup (Subgroup.centralizer (blockU2 L s : Set G)) s⁻¹ =
       Subgroup.centralizer (blockU L : Set G) := by
     rw [C5.conjSubgroup_centralizer]
     congr 2
     show conjSubgroup (conjSubgroup (blockU L) s) s⁻¹ = blockU L
-    exact C5.conjSubgroup_conjSubgroup_inv _ _
+    exact E3.conjSubgroup_conj_inv _ _
   rwa [e] at h1
 
 structure Spec (h : A3A3 T M H S L s) where
@@ -111,17 +109,17 @@ theorem conj_swap_cases {g : G} (hg : g ∈ S) :
       (conjR (blockU L) g⁻¹ = blockU2 L s ∧ conjR (blockU2 L s) g⁻¹ = blockU L) := by
   have hg' : g⁻¹ ∈ S := S.inv_mem hg
   have hsg : s * g⁻¹ ∈ S := S.mul_mem h.s_mem hg'
-  have c1 := h.conj_cases (hU0 h) hg'
-  have c2 := h.conj_cases (hU0 h) hsg
+  have c1 := h.conj_cases (C56.blockU0_eq_pCoreOf h) hg'
+  have c2 := h.conj_cases (C56.blockU0_eq_pCoreOf h) hsg
   have e : conjR (blockU2 L s) g⁻¹ = conjR (blockU L) (s * g⁻¹) :=
     conjSubgroup_conjSubgroup (blockU L) s g⁻¹
   have hinj : conjR (blockU L) g⁻¹ ≠ conjR (blockU2 L s) g⁻¹ := by
     intro heq
     apply U₁_ne_U₂ h
     have this : conjR (conjR (blockU L) g⁻¹) g = conjR (conjR (blockU2 L s) g⁻¹) g := by rw [heq]
-    have e1 : conjR (conjR (blockU L) g⁻¹) g = blockU L := C5.conjSubgroup_inv_conjSubgroup _ _
+    have e1 : conjR (conjR (blockU L) g⁻¹) g = blockU L := E3.conjSubgroup_inv_conj _ _
     have e2 : conjR (conjR (blockU2 L s) g⁻¹) g = blockU2 L s :=
-      C5.conjSubgroup_inv_conjSubgroup _ _
+      E3.conjSubgroup_inv_conj _ _
     rw [e1, e2] at this
     exact this
   rcases c1 with ⟨a1, -⟩ | ⟨a1, -⟩ <;> rcases c2 with ⟨a2, -⟩ | ⟨a2, -⟩
@@ -338,8 +336,8 @@ theorem piS_mem_Dset (y : ↥S) : (piS sp).π y ∈ Dset := by
     exact Or.inr ⟨p0, p1⟩
 
 theorem piS_B_mem {b : G} (hb : b ∈ baum S) :
-    (piS sp).π ⟨b, baum_le_S' S hb⟩ ∈ Eset := by
-  have hπ := piS_spec sp ⟨b, baum_le_S' S hb⟩
+    (piS sp).π ⟨b, YG.AppD.baum_le_S' S hb⟩ ∈ Eset := by
+  have hπ := piS_spec sp ⟨b, YG.AppD.baum_le_S' S hb⟩
   obtain ⟨p0, p1, p2, p3⟩ := pi_pres sp hπ
     (fun u hu => (Subgroup.mem_normalizer_iff.1 (B_le_N_U₁ h hb) u).1 hu)
     (fun u hu => (Subgroup.mem_normalizer_iff.1 (B_le_N_U₂ h hb) u).1 hu)
@@ -350,7 +348,7 @@ theorem piS_s_not_mem : (piS sp).π ⟨s, h.s_mem⟩ ∉ Eset := by
   have hπ := piS_spec sp ⟨s, h.s_mem⟩
   rcases conj_swap_cases h h.s_mem with ⟨a, -⟩ | ⟨a, b⟩
   · apply U₁_ne_U₂ h
-    have e : conjR (conjR (blockU L) s⁻¹) s = blockU L := C5.conjSubgroup_inv_conjSubgroup _ _
+    have e : conjR (conjR (blockU L) s⁻¹) s = blockU L := E3.conjSubgroup_inv_conj _ _
     rw [a] at e
     exact e.symm
   · obtain ⟨p0, -, -, -⟩ := pi_swap sp hπ (fun u hu => conj_mem_of_conjR a hu)
@@ -359,12 +357,12 @@ theorem piS_s_not_mem : (piS sp).π ⟨s, h.s_mem⟩ ∉ Eset := by
 
 theorem piS_swap01 {b : G} (hb : b ∈ baum S) (hb1 : b ∉ Subgroup.centralizer (blockU L : Set G))
     (hb2 : b ∈ Subgroup.centralizer (blockU2 L s : Set G)) :
-    (piS sp).π ⟨b, baum_le_S' S hb⟩ = Equiv.swap 0 1 := by
-  have hπ := piS_spec sp ⟨b, baum_le_S' S hb⟩
+    (piS sp).π ⟨b, YG.AppD.baum_le_S' S hb⟩ = Equiv.swap 0 1 := by
+  have hπ := piS_spec sp ⟨b, YG.AppD.baum_le_S' S hb⟩
   obtain ⟨p0, p1, p2, p3⟩ := pi_pres sp hπ
     (fun u hu => (Subgroup.mem_normalizer_iff.1 (B_le_N_U₁ h hb) u).1 hu)
     (fun u hu => (Subgroup.mem_normalizer_iff.1 (B_le_N_U₂ h hb) u).1 hu)
-  set π := (piS sp).π ⟨b, baum_le_S' S hb⟩ with hπdef
+  set π := (piS sp).π ⟨b, YG.AppD.baum_le_S' S hb⟩ with hπdef
   have hfix : ∀ u ∈ blockU2 L s, b * u * b⁻¹ = u := fun u hu => by
     have := Subgroup.mem_centralizer_iff.1 hb2 u hu
     calc b * u * b⁻¹ = (b * u) * b⁻¹ := rfl
@@ -403,12 +401,12 @@ theorem piS_swap01 {b : G} (hb : b ∈ baum S) (hb1 : b ∉ Subgroup.centralizer
 
 theorem piS_swap23 {b : G} (hb : b ∈ baum S) (hb1 : b ∈ Subgroup.centralizer (blockU L : Set G))
     (hb2 : b ∉ Subgroup.centralizer (blockU2 L s : Set G)) :
-    (piS sp).π ⟨b, baum_le_S' S hb⟩ = Equiv.swap 2 3 := by
-  have hπ := piS_spec sp ⟨b, baum_le_S' S hb⟩
+    (piS sp).π ⟨b, YG.AppD.baum_le_S' S hb⟩ = Equiv.swap 2 3 := by
+  have hπ := piS_spec sp ⟨b, YG.AppD.baum_le_S' S hb⟩
   obtain ⟨p0, p1, p2, p3⟩ := pi_pres sp hπ
     (fun u hu => (Subgroup.mem_normalizer_iff.1 (B_le_N_U₁ h hb) u).1 hu)
     (fun u hu => (Subgroup.mem_normalizer_iff.1 (B_le_N_U₂ h hb) u).1 hu)
-  set π := (piS sp).π ⟨b, baum_le_S' S hb⟩ with hπdef
+  set π := (piS sp).π ⟨b, YG.AppD.baum_le_S' S hb⟩ with hπdef
   have hfix : ∀ u ∈ blockU L, b * u * b⁻¹ = u := fun u hu => by
     have := Subgroup.mem_centralizer_iff.1 hb1 u hu
     calc b * u * b⁻¹ = (b * u) * b⁻¹ := rfl

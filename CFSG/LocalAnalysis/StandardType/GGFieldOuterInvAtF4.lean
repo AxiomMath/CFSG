@@ -30,7 +30,7 @@ theorem ggFieldOuterInvModelAt_F4
     exact (center_adjointGroup_eq_bot (τ := .F4) (K := GaloisField 2 f)).symm
   · by_cases h2 : f = 2
     · subst h2
-      exact ggFieldOuterInvModel_F4_four
+      exact ggPA44_assembly_F4_four
     · refine ggFieldOuterInvModel_adjointGroup (Or.inr (Or.inr rfl)) hf (GaloisField 2 f) hK
         fun _ => ⟨hfe, fun h4 => h2 ?_⟩
       rw [hK] at h4

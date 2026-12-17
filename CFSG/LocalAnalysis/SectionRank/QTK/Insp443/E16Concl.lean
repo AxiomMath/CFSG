@@ -53,7 +53,7 @@ theorem conclK_of_normalizer16 (hcardN : Nat.card (eNorm hv) = 322560)
     have h := Nat.card_le_card_of_injective
       (fun x : ↥α.range => ((x : α.range) : ↥(StatedSL 4 (ZMod 2))))
       Subtype.val_injective
-    rw [E16.card_statedSL4] at h
+    rw [StatedAPI.card_statedSL_four_zmod_two] at h
     exact h
   have hcard : Nat.card α.range * Nat.card α.ker = Nat.card ↥(eNorm hv) := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker
@@ -100,7 +100,7 @@ theorem conclK_of_normalizer16 (hcardN : Nat.card (eNorm hv) = 322560)
   have hsurj : Function.Surjective α := by
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _
-      (by rw [E16.card_statedSL4]; exact hsurj_card)
+      (by rw [StatedAPI.card_statedSL_four_zmod_two]; exact hsurj_card)
   have hC : (eNorm hv) ⊓ Subgroup.centralizer (eSub hv : Set G) = eSub hv := by
     rw [hcent_eq, inf_eq_right.mpr hRM]
   have hker₀ : α.ker = (eSub hv).subgroupOf (eNorm hv) := ker_eNHom hv (le_refl (eNorm hv)) hC
@@ -113,7 +113,7 @@ theorem conclK_of_normalizer16 (hcardN : Nat.card (eNorm hv) = 322560)
       (QuotientGroup.quotientKerEquivOfSurjective α hsurj)
   have hpsl : IsPSL 4 2 1 (↥(eNorm hv) ⧸ CFSG.pCore 2 ↥(eNorm hv)) := E16.isPSL_of_equiv4 eQ
   have hcardX : Nat.card (↥(eNorm hv) ⧸ CFSG.pCore 2 ↥(eNorm hv)) = 20160 := by
-    rw [Nat.card_congr eQ.toEquiv, E16.card_statedSL4]
+    rw [Nat.card_congr eQ.toEquiv, StatedAPI.card_statedSL_four_zmod_two]
   have hq : CFSG.IsQuasisimple (↥(eNorm hv) ⧸ CFSG.pCore 2 ↥(eNorm hv)) :=
     CFSG.Quasithin.H13.isQuasisimple_of_isPSL hpsl
       (by rw [hcardX]; norm_num) (by rw [hcardX]; norm_num)
@@ -140,7 +140,7 @@ theorem conclK_of_normalizer16 (hcardN : Nat.card (eNorm hv) = 322560)
     FFn.isFFModule_autOn_of_sum (n := 3) (k := 1) (by decide) le_rfl (by norm_num) hsum
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub hv : Set G))
       (eSub hv)) :=
-    isFFModule_of_le (autOn_mono' (le_refl (eNorm hv))) hFFM
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left (le_refl (eNorm hv))) hFFM
   have hbin : BinaryNaturalSL (V := ↥(eSub hv)) (autOn (eNorm hv) (eSub hv)) ⊤ ⊥ 4 1 := by
     refine ⟨ZMod 2, inferInstance, inferInstance, by norm_num, ?_⟩
     exact T4213N.realizes_of_equiv (le_refl (eNorm hv)) (FFModel.nat (StatedSL 4 (ZMod 2)))
@@ -213,7 +213,7 @@ theorem normalizer16_facts (hcardN : Nat.card (eNorm hv) = 322560)
     have h := Nat.card_le_card_of_injective
       (fun x : ↥α.range => ((x : α.range) : ↥(StatedSL 4 (ZMod 2))))
       Subtype.val_injective
-    rw [E16.card_statedSL4] at h
+    rw [StatedAPI.card_statedSL_four_zmod_two] at h
     exact h
   have hcard : Nat.card α.range * Nat.card α.ker = Nat.card ↥(eNorm hv) := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker
@@ -260,7 +260,7 @@ theorem normalizer16_facts (hcardN : Nat.card (eNorm hv) = 322560)
   have hsurj : Function.Surjective α := by
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _
-      (by rw [E16.card_statedSL4]; exact hsurj_card)
+      (by rw [StatedAPI.card_statedSL_four_zmod_two]; exact hsurj_card)
   have hC : (eNorm hv) ⊓ Subgroup.centralizer (eSub hv : Set G) = eSub hv := by
     rw [hcent_eq, inf_eq_right.mpr hRM]
   have hker₀ : α.ker = (eSub hv).subgroupOf (eNorm hv) := ker_eNHom hv (le_refl (eNorm hv)) hC

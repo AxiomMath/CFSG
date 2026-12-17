@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSo
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.Walter.Defs
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -135,10 +136,10 @@ theorem exists_conj_ne (h : AxisData F K n S J Y V U t hk) :
       refine ⟨x, hx, ?_⟩
       change 𝐚⁻¹ * x * 𝐚⁻¹⁻¹ = x
       rw [inv_inv]
-      exact hall x (hsup ▸ mem_sup_left hx)
+      exact hall x (hsup ▸ Subgroup.mem_sup_left hx)
     · rintro ⟨y, hy, rfl⟩
       change 𝐚⁻¹ * y * 𝐚⁻¹⁻¹ ∈ D₁
-      rw [inv_inv, hall y (hsup ▸ mem_sup_left hy)]
+      rw [inv_inv, hall y (hsup ▸ Subgroup.mem_sup_left hy)]
       exact hy
 
 omit [Finite F] in
@@ -344,7 +345,7 @@ theorem not_psl_two_of_nontrivial (h : AxisData F K n S J Y V U t hk) {W : Subgr
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h.two_le
     exact false_of_odd_psl_two hq η hA2 (h.map_comm hWY hWc) hw'A hw' hEA (map_sq h.U_sq) hE4
   · obtain ⟨-, k, _, _, hk, ⟨η⟩⟩ := hm
-    have : CharP k 2 := charP_two_of_card hk
+    have : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk
     have h1 := sl2_mul_self_eq_one (x := (η.trans (statedProjSLTwoEquiv k)) w') (k := 2)
       (by rw [← map_pow, hw'4, map_one])
     apply hw'

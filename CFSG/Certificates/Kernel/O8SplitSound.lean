@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.Kernel.O8.SplitK
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -25,9 +27,6 @@ private theorem fld_zero (w k : ℕ) : fld w 0 k = 0 := by simp [fld]
 
 private theorem blkN_xor (n a b k : ℕ) : blkN n (a ^^^ b) k = blkN n a k ^^^ blkN n b k :=
   fld_xor n a b k
-
-private theorem testBit_lt_pow {v w t : ℕ} (hv : v < 2 ^ w) (ht : w ≤ t) : v.testBit t = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hv (Nat.pow_le_pow_right (by norm_num) ht))
 
 private theorem packN_eq (w n : ℕ) (f : ℕ → ℕ) : packN w n f = foldOr n w f := by
   induction n with
@@ -59,7 +58,7 @@ private theorem fld_foldOr {w : ℕ} (hw : 0 < w) {n : ℕ} (f : ℕ → ℕ) (h
       rw [Nat.mul_add_mod, Nat.mod_eq_of_lt ht]
     simp [ht, lt_mul_of_lt hc ht, h2, h3]
   · simp only [ht, decide_false, Bool.false_and]
-    exact (testBit_lt_pow (hf c hc) (by omega)).symm
+    exact (bit_hi (hf c hc) (by omega)).symm
 
 private theorem foldOr_xor {k n : ℕ} (hn : 0 < n) {f f' : ℕ → ℕ} (hf : ∀ g < k, f g < 2 ^ n)
     (hf' : ∀ g < k, f' g < 2 ^ n) :
@@ -89,7 +88,7 @@ private theorem fld_shift {w N x : ℕ} (hx : x < 2 ^ (w * N)) (i i0 : ℕ) {c :
       · have : w * N * (i + 1) ≤ w * N * i0 := Nat.mul_le_mul_left _ h
         rw [Nat.mul_succ] at this
         have hge : w * N ≤ w * N * i0 + (w * c + t) - w * N * i := by omega
-        rw [testBit_lt_pow hx hge, Bool.and_false]
+        rw [bit_hi hx hge, Bool.and_false]
       · have : w * N * (i0 + 1) ≤ w * N * i := Nat.mul_le_mul_left _ h
         rw [Nat.mul_succ] at this
         have : ¬ (w * N * i0 + (w * c + t) ≥ w * N * i) := by omega
@@ -112,12 +111,6 @@ private theorem bz_add_self (q : Bool) : bz q + bz q = 0 := by cases q <;> decid
 private theorem bz_ite (c : Bool) (u k : ℕ) :
     bz ((if c = true then u else 0).testBit k) = bz c * bz (u.testBit k) := by
   cases c <;> simp
-
-private theorem divmod_aux {n j c : ℕ} (hc : c < n) : (j * n + c) / n = j ∧ (j * n + c) % n = c := by
-  have hn : 0 < n := by omega
-  refine ⟨?_, ?_⟩
-  · rw [Nat.add_comm, Nat.add_mul_div_right _ _ hn, Nat.div_eq_of_lt hc, Nat.zero_add]
-  · rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hc]
 
 private theorem lt_block {n j c N : ℕ} (hj : j < N) (hc : c < n) : j * n + c < N * n := by
   have : (j + 1) * n ≤ N * n := Nat.mul_le_mul_right n hj
@@ -187,7 +180,7 @@ private theorem xorN_bits {v : ℕ} (hv : v < 2 ^ 7) :
       simp [hb]
     · intro h
       exact absurd (mem_range.2 ht) h
-  · rw [sum_eq_zero, testBit_lt_pow hv (by omega)]
+  · rw [sum_eq_zero, bit_hi hv (by omega)]
     · rfl
     · intro b hb
       have : b ≠ t := by have := mem_range.1 hb; omega
@@ -274,7 +267,7 @@ private theorem dl_xor (g a b : ℕ) : dl g (a ^^^ b) = dl g a ^^^ dl g b :=
 private theorem dl_lt {m g v : ℕ} (hg : g < m) (hv : v < 2 ^ 7) : dl g v < 2 ^ (m * 7) := by
   apply Nat.lt_pow_two_of_testBit
   intro t ht
-  rw [testBit_dl, testBit_lt_pow hv (by omega), Bool.and_false]
+  rw [testBit_dl, bit_hi hv (by omega), Bool.and_false]
 
 private theorem dl_expand (g : ℕ) {v : ℕ} (hv : v < 2 ^ 7) :
     dl g v = xorN 7 fun b => if v.testBit b then dl g (2 ^ b) else 0 := by
@@ -298,12 +291,12 @@ private theorem blkN_dl {v : ℕ} (hv : v < 2 ^ 7) (g h : ℕ) :
     by_cases ht : t < 7
     · simp [ht]
     · simp only [ht, decide_false, Bool.false_and]
-      exact (testBit_lt_pow hv (by omega)).symm
+      exact (bit_hi hv (by omega)).symm
   · rw [Nat.zero_testBit]
     by_cases ht : t < 7
     · by_cases hge : 7 * h + t ≥ 7 * g
       · have : 7 ≤ 7 * h + t - 7 * g := by omega
-        simp [testBit_lt_pow hv this]
+        simp [bit_hi hv this]
       · simp [hge]
     · simp [ht]
 
@@ -322,14 +315,11 @@ private theorem foldOr_dl {m g v : ℕ} (hg : g < m) (hv : v < 2 ^ 7) :
     simp [hq, h1, h2, show t ≥ 7 * g by omega]
   · simp only [hq, ite_false, Nat.zero_testBit, Bool.and_false]
     by_cases hge : t ≥ 7 * g
-    · rw [testBit_lt_pow hv (by omega), Bool.and_false]
+    · rw [bit_hi hv (by omega), Bool.and_false]
     · simp [hge]
 
 private theorem pow_eq_dl (c : ℕ) : 2 ^ c = dl (c / 7) (2 ^ (c % 7)) := by
   rw [dl, Nat.shiftLeft_eq, ← Nat.pow_add, Nat.mod_add_div]
-
-private theorem actM_eq (ε : Eps) (i y : ℕ) :
-    actMCode ε i y = foldOr (mOf ε) 7 fun g => actECode ε i (blkN 7 y (permIdx ε i g)) := rfl
 
 private theorem actM_lt (ε : Eps) {i : ℕ} (hi : i < 7) (y : ℕ) : actMCode ε i y < 2 ^ nM ε := by
   rw [actM_eq]
@@ -381,7 +371,7 @@ private theorem pr_dl (ε : Eps) (y : ℕ → ZMod 2) {g v : ℕ} (hg : g < mOf 
     have hb' := mem_range.1 hb
     rw [testBit_dl]
     by_cases hge : h * 7 + b ≥ 7 * g
-    · rw [testBit_lt_pow hv (by omega)]
+    · rw [bit_hi hv (by omega)]
       simp
     · simp [hge]
   · intro h
@@ -565,7 +555,7 @@ private def Ymat (ε : Eps) (w ny : ℕ) (YB : ℕ → ℕ) : Array ℕ :=
 private theorem Ymat_bit (ε : Eps) {w ny k : ℕ} {YB : ℕ → ℕ} (hk : k < ny) {j c : ℕ}
     (hj : j < 29) (hc : c < nM ε) :
     ((Ymat ε w ny YB).getD k 0).testBit (j * nM ε + c) = (fld w (YB j) c).testBit k := by
-  rw [Ymat, getD_ofFn' _ hk, testBit_bitsOf, (divmod_aux hc).1, (divmod_aux hc).2]
+  rw [Ymat, getD_ofFn' _ hk, testBit_bitsOf, (CosetTable.div_mod_letter hc).1, (CosetTable.div_mod_letter hc).2]
   simp [lt_block hj hc]
 
 private theorem fmMat_bit (ε : Eps) {r col : ℕ} (hr : r < 29 * nM ε) :
@@ -588,7 +578,7 @@ private theorem foxMb_bit (ε : Eps) (v : ℕ) {j c : ℕ} (hj : j < 29) (hc : c
       (foxMCode ε (blkN (nM ε) v) (relWords.getD j [])).testBit c := by
   rw [foxMb, testBit_foldOr (nM_pos ε) _ 29
     (fun j _ => foxM_lt ε (fun _ => blkN_lt _ _ _) _ (relWords_lt j)),
-    (divmod_aux hc).1, (divmod_aux hc).2]
+    (CosetTable.div_mod_letter hc).1, (CosetTable.div_mod_letter hc).2]
   have := lt_block hj hc
   simp [show j * nM ε + c < nM ε * 29 by rw [Nat.mul_comm (nM ε)]; exact this]
 
@@ -606,7 +596,7 @@ private theorem constM_lt (ε : Eps) {x : ℕ} (hx : x < 2 ^ 7) : constM ε x < 
 private theorem iotaB_bit (ε : Eps) (v : ℕ) {j c : ℕ} (hj : j < 29) (hc : c < nM ε) :
     (iotaB ε v).testBit (j * nM ε + c) = (blkN 7 v j).testBit (c % 7) := by
   rw [iotaB, testBit_foldOr (nM_pos ε) _ 29 (fun j _ => constM_lt ε (blkN_lt 7 v j)),
-    (divmod_aux hc).1, (divmod_aux hc).2, constM_bit ε (blkN_lt 7 v j) hc]
+    (CosetTable.div_mod_letter hc).1, (CosetTable.div_mod_letter hc).2, constM_bit ε (blkN_lt 7 v j) hc]
   have := lt_block hj hc
   simp [show j * nM ε + c < nM ε * 29 by rw [Nat.mul_comm (nM ε)]; exact this]
 

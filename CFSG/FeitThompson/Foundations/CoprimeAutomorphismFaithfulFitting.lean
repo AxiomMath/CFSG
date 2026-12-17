@@ -27,14 +27,14 @@ instance instIsSolvableSemidirectProduct {φ : A →* MulAut G} [Group.IsSolvabl
     Group.isSolvable_of_isSolvable_injective
       (f := (QuotientGroup.quotientKerEquivOfSurjective (rightHom : G ⋊[φ] A →* A)
         rightHom_surjective).toMonoidHom) (MulEquiv.injective _)
-  exact isSolvable_of_normal_of_quotient (rightHom : G ⋊[φ] A →* A).ker
+  exact Group.isSolvable_of_subgroup_quotient (rightHom : G ⋊[φ] A →* A).ker
 
 theorem eq_one_of_fixes_fittingRaw [Finite G] [Finite A] [Group.IsSolvable G]
     (ρ : A →* MulAut G) (hρ : Function.Injective ρ)
     (hcop : (Nat.card A).Coprime (Nat.card G)) {a : A}
     (ha : ∀ x ∈ fittingRaw G, ρ a x = x) : a = 1 := by
   set B := Subgroup.zpowers a with hBdef
-  have : Group.IsSolvable B := isSolvable_of_isMulCommutative
+  have : Group.IsSolvable B := Group.instIsSolvableOfIsMulCommutative
   set φ : B →* MulAut G := ρ.comp B.subtype with hφdef
   have hφinj : Function.Injective φ := hρ.comp Subtype.val_injective
   have hcopB : (Nat.card G).Coprime (Nat.card B) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_6_10
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -61,22 +62,6 @@ theorem inf_centralizer_eq_zpowers_of_card_center_eq_three {K : Subgroup Y} {z :
   · rw [Nat.card_zpowers, hzo]
     exact (card_inf_centralizer_le_card_center K).trans hZ.le
 
-omit [Finite Y] in
-theorem ker_conjNormal_eq_centralizer (K : Subgroup Y) [K.Normal] :
-    (MulAut.conjNormal : Y →* MulAut ↥K).ker = centralizer (K : Set Y) := by
-  ext g
-  constructor
-  · intro hg
-    rw [mem_centralizer_iff]
-    intro k hk
-    have h1 := congrArg (fun f : MulAut ↥K => ((f ⟨k, hk⟩ : ↥K) : Y)) (MonoidHom.mem_ker.1 hg)
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-  · intro hg
-    refine MonoidHom.mem_ker.2 (MulEquiv.ext fun k => Subtype.ext ?_)
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    rw [← (mem_centralizer_iff.1 hg) k k.2, mul_inv_cancel_right]
-
 end CentralizerOfNormal
 
 section SylowMeet
@@ -113,7 +98,7 @@ theorem sylow_eq_mul_of_small_aut {Y : Type} [Group Y] [Finite Y] (R : Sylow 3 Y
       x * y * x⁻¹ * y⁻¹ ∈ Subgroup.zpowers z) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Φ, hker⟩ : ∃ Φ : Y →* MulAut ↥K, Φ.ker ≤ centralizer (K : Set Y) :=
-    ⟨MulAut.conjNormal, (ker_conjNormal_eq_centralizer K).le⟩
+    ⟨MulAut.conjNormal, (ker_conjNormal K).le⟩
   have hB : IsPGroup 3 ↥((R : Subgroup Y).map Φ) := R.isPGroup.map Φ
   have hBcard : Nat.card ↥((R : Subgroup Y).map Φ) ≤ 9 := hS _ hB
   have hBcomm : IsMulCommutative ↥((R : Subgroup Y).map Φ) :=

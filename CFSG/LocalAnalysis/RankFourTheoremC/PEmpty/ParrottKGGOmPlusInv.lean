@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightResidualStable
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongKGL34Types
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,26 +16,6 @@ section Bridge
 
 variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
-theorem matrixProjectiveConjugationHom_apply_eq_of_commute (g : similarityPairs Q)
-    (X : matrixDerived Q)
-    (h : ∀ v, coordinateSemilinearMap g.val (matrixLinearIso (X : GL (Fin d) K) v) =
-      matrixLinearIso (X : GL (Fin d) K) (coordinateSemilinearMap g.val v)) :
-    matrixProjectiveConjugationHom Q g (matrixProjectiveProjection Q X) =
-      matrixProjectiveProjection Q X := by
-  change matrixProjectiveConjugation Q g (matrixProjectiveProjection Q X) = _
-  rw [matrixProjectiveConjugation_mk]
-  congr 1
-  apply Subtype.ext
-  change matrixConjugation g.val (X : GL (Fin d) K) = X
-  apply matrixLinearIso.injective
-  apply LinearEquiv.ext
-  intro v
-  change matrixLinearEquiv (matrixConjugation g.val (X : GL (Fin d) K)) v = _
-  rw [matrixConjugation_vector]
-  have hv := h ((coordinateSemilinearMap g.val).symm v)
-  rw [AddEquiv.apply_symm_apply] at hv
-  exact hv
-
 end Bridge
 
 section Involutions
@@ -41,13 +23,6 @@ section Involutions
 namespace KGC
 
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-
-theorem mul_mul_mul_eq_one {G : Type*} [Group G] {s t : G} (hs : s * s = 1) (ht : t * t = 1)
-    (hst : s * t = t * s) : s * t * (s * t) = 1 := by
-  calc s * t * (s * t) = s * (t * s) * t := by group
-    _ = s * (s * t) * t := by rw [← hst]
-    _ = s * s * (t * t) := by group
-    _ = 1 := by rw [hs, ht, one_mul]
 
 variable {K : Type} [Field K] {d f : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
@@ -119,7 +94,7 @@ theorem exists_linear_rep (hR : EvenOrthogonalRealization Q f)
     intro h
     exact hgx ((eq_inv_of_mul_eq_one_right h).trans (inv_eq_of_mul_eq_one_right hgg)).symm
   · rw [map_mul]
-    exact mul_mul_mul_eq_one hgg hxx (hcomm _ hgS _ hxS)
+    exact mul_mul_self_eq_one hgg hxx (hcomm _ hgS _ hxS)
   · change g.val.right * x.val.right = 1
     rw [hxg]
     have h := congrArg (fun g : similarityPairs Q => g.val.right) hgg'

@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item162Res7ProofTwoInner
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS155.J2E4
 import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagK
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -254,7 +255,7 @@ theorem hj_branch (hKf : KS154J2PerfNorm) {A : Subgroup G} {c : G} {L : Subgroup
   set C := centralizerSection Y (CFSG.Open.pCoreOf 2 Y) with hCdef
   set κ := QuotientGroup.mk' (CFSG.pCore 2 ↥Y) with hκ
   have hZ : Subgroup.center Q = ⊥ := KFacts.KS14.Native.center_eq_bot_of_j2 ⟨φJ⟩
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   set Rs := (barR Y R).comap (MulAut.conj : Q →* MulAut Q) with hRsdef
   have hRsmap : Rs.map (MulAut.conj : Q →* MulAut Q) = barR Y R :=
     Subgroup.map_comap_eq_self hinn
@@ -376,7 +377,7 @@ theorem hj_branch (hKf : KS154J2PerfNorm) {A : Subgroup G} {c : G} {L : Subgroup
         have h1 : MulAut.conj e (κ x) = κ x := by
           rw [he, hκ, Sec17.Proof17Res6.actQ_mk]
           rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-            ← CFSG.mem_openPCoreOf_iff]
+            ← Sec17.PropU.pu_mem_pCoreOf_iff]
           have h2 := hO2le (hdX _ (X.inv_mem hxX))
           have e2 : (((Y.normalizerMonoidHom ⟨d, hdN⟩ x)⁻¹ * x : ↥Y) : G) =
               (⁅(x : G)⁻¹, d⁆)⁻¹ := by

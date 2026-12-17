@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -111,3 +112,41 @@ theorem rankThreeUC_of_parts (hS : Setting G) (hU0 : FullCoreLocal G)
   exact ⟨P, M, hM.1, hU0 p hp P M hM, hU1 p hp P M hM, hU2 p hp P M hM⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvThree
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem ne_top_of_isTwoLocal (hS : Setting G) {H : Subgroup G} (hH : IsTwoLocal H) : H ≠ ⊤ := by
+  obtain ⟨S, hS1, hS2, rfl⟩ := hH
+  intro htop
+  have : IsSimpleGroup G := hS.simple
+  have hSn : S.Normal := Subgroup.normalizer_eq_top_iff.mp htop
+  rcases hSn.eq_bot_or_eq_top with h | h
+  · exact hS1 h
+  · subst h
+    have hG2 : IsPGroup 2 G := hS2.of_equiv Subgroup.topEquiv
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have hZ := hG2.bot_lt_center
+    rcases (Subgroup.center G).normal_of_characteristic.eq_bot_or_eq_top with hZ' | hZ'
+    · exact hZ.ne' hZ'
+    · obtain ⟨x, y, hxy⟩ := hS.nonab
+      exact hxy (Subgroup.mem_center_iff.mp (hZ' ▸ Subgroup.mem_top y) x)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvThree
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pRank_le_three_of_twoLocal (hS : Setting G) {N : Subgroup G} (hN : IsTwoLocal N) :
+    Open.pRank 3 N ≤ 3 := by
+  have h2 := local_pRank_le_evenRank 3 Nat.prime_three (by norm_num) N hN
+  rw [hS.rank] at h2
+  exact h2
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111

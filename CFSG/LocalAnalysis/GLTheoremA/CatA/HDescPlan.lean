@@ -31,7 +31,7 @@ theorem kDescFam_of_klie {p : ℕ} (hL : KD264KLie p) {Q : CFSGIndex → Prop}
     (hQ : ∀ i, Q i → onLie (fun _ => True) i) (hres : KDescFamRes p Q) : KDescFam p Q := by
   intro hp hp2 Y _ _ K B h hc hcB
   by_cases hlev : fullCoverLevel p ↥K = 4
-  · have hK : CFSG.Open.IsKGroup ↥K := isKGroup_of_le h.kgroup K
+  · have hK : CFSG.Open.IsKGroup ↥K := openIsKGroup_subgroup_held h.kgroup K
     obtain ⟨i, hi, e⟩ := hc
     have hc' : catalogIs (↥K ⧸ Subgroup.center ↥K) (onLie fun _ => True) := ⟨i, hQ i hi, e⟩
     rcases hL Y K B h.normal h.qs hK hc' h.core hlev h.elem h.sup h.card h.maxrank h.cent with h1 | ⟨h3, h4, h5, h6, h7⟩

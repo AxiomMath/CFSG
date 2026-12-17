@@ -34,25 +34,6 @@ theorem isSolvable_specialLinear_two_of_card_le_three {K : Type} [Field K] [Fini
     rw [← Nat.card_eq_fintype_card, hcard, h3]
     decide
 
-theorem ker_comp_mulEquiv_le_center {X C G : Type*} [Group X] [Group C] [Group G] (e : X ≃* C)
-    (f : C →* G) (h : f.ker ≤ Subgroup.center C) :
-    (f.comp e.toMonoidHom).ker ≤ Subgroup.center X := by
-  intro x hx
-  have hx' : e x ∈ Subgroup.center C := h hx
-  rw [Subgroup.mem_center_iff] at hx' ⊢
-  intro y
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact hx' (e y)
-
-theorem not_isSolvable_of_isQuasisimple {G : Type*} [Group G] (hQ : CFSG.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  intro hsol
-  obtain ⟨hp, hs⟩ := LieSemisimple.open_isQuasisimple hQ
-  have := hs.toNontrivial
-  have : Nontrivial G := (QuotientGroup.mk'_surjective (Subgroup.center G)).nontrivial
-  exact absurd hp (ne_of_lt (Group.IsSolvable.commutator_lt_top_of_nontrivial G))
-
 section RankOne
 
 
@@ -117,7 +98,7 @@ theorem rationalLieType_of_rankOne (hT : rootDiagUnit τ ta ∈ S.D.torus)
   obtain ⟨r, e, hr, hchar, he, hq⟩ := exists_char_pow S
   have : Fact r.Prime := ⟨hr⟩
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
@@ -132,7 +113,7 @@ theorem rationalLieType_of_rankOne (hT : rootDiagUnit τ ta ∈ S.D.torus)
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom ta) i =
       (CFSG.LieType.Chevalley.rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom ta) i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -140,7 +121,7 @@ theorem rationalLieType_of_rankOne (hT : rootDiagUnit τ ta ∈ S.D.torus)
       ↥(componentRootSpan (fixSubfield σ) (rootCharHom ta) i) :=
     (MonoidHom.ofInjective (CFSG.RankThree.Chevalley.rootSL2_injective_of_field
       (K := ↥(fixSubfield σ)) β)).trans (MulEquiv.subgroupCongr hC.symm)
-  have hker' := ker_comp_mulEquiv_le_center eSL f hker
+  have hker' := central_kernel_comp eSL f hker
   by_cases hQ4 : 4 ≤ r ^ (e * s)
   ·
     obtain ⟨t, ht⟩ := exists_unit_sq_ne_one (L := L) σ hσ' (Nat.mul_pos he hs0) hQ4
@@ -178,7 +159,7 @@ theorem rationalLieType_of_rankOne (hT : rootDiagUnit τ ta ∈ S.D.torus)
       Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
     have : Group.IsSolvable ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-    exact not_isSolvable_of_isQuasisimple hQS inferInstance
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQS inferInstance
 
 end RankOne
 

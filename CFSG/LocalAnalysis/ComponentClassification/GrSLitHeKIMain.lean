@@ -5,28 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKPInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsInvCent
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedL34
-public import Certificates.Certificate2020
-public import Certificates.Certificate2022
-public import Certificates.Certificate2110
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
 public import Certificates.Certificate2114
-public import Certificates.Certificate2115
-public import Certificates.Certificate2116
 public import Certificates.Certificate2117
-public import Certificates.Certificate2118
-public import Certificates.Certificate2223
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
-public import Certificates.Certificate2275
-public import Certificates.Certificate2276
 public import Certificates.Certificate3007
-public import Certificates.Certificate3168
 public import Certificates.Certificate10005
 public import Certificates.Certificate22200
-public import Certificates.Certificate22201
-public import Certificates.Certificate22203
-public import Certificates.Certificate22205
 public import Certificates.Certificate22701
 public import Certificates.Certificate22703
 public import Certificates.Certificate22704
@@ -43,8 +26,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsStandard
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76LayerFix
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
 public import CFSG.Open.QuasithinDefs
-public import CFSG.Walter.J1
-public import Certificates.Certificate22705
+public import Certificates.Data.GrSLitHeF3
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -85,18 +68,18 @@ theorem heldKInvariantComponentStep
   have hZK : Open.fusionZStar ↥K = center ↥K :=
     GrS5.fusionZStar_eq_center_of_le hKq.1.commutator_eq_top hOK
   have hKt : IsL34Type (↥K ⧸ Open.fusionZStar ↥K) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZK).symm
+    Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZK).symm
       (heldTwoALayerFact X L ⟨e⟩ u hu).2
   obtain ⟨φ⟩ := nonempty_fusionZStar_equiv_of_mulEquiv' ψ.symm
-  have hJt : IsL34Type (↥J ⧸ Open.fusionZStar ↥J) := LieType.CurtisTits.lieModel_of_mulEquiv φ hKt
+  have hJt : IsL34Type (↥J ⧸ Open.fusionZStar ↥J) := Blueprint.LieModel.of_mulEquiv φ hKt
   have haN : a ∈ normalizer (J : Set X) := by
     rw [mem_normalizer_iff]
     intro x
     show x ∈ J ↔ a * x * a⁻¹ ∈ J
-    rw [← HeKP.mem_conjugate, hJa]
+    rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hJa]
   obtain ⟨w, hwJ, hww, hwa, hwZ, hwK⟩ :=
     L34Facts.l34InvolutionCentralizerFact X J a hJp hJt haa haN
-  have hJK' := HeKP.commute_of_components hJC hKC hJc hKc hJK
+  have hJK' := HeKN.commute_of_components hJC hKC hJc hKc hJK
   have hwKc : ∀ k ∈ K, w * k = k * w := fun k hk => hJK' w hwJ k hk
   obtain ⟨y, hyU, hyc⟩ := HeKM.exists_center_mul_of_involution hset ha hLa hu hww
     (mem_centralizer_singleton_iff.mpr hwa) hwKc

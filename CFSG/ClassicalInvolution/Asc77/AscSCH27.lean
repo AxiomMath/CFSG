@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSCH26
 public import CFSG.ClassicalInvolution.Asc77.AscSCH22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -17,7 +21,7 @@ theorem rhoV_le_normalizer [Finite K] :
       Subgroup.normalizer
         ((rhoR : Multiplicative (K × K × K × K) →* SL(4, K)).range : Set SL(4, K)) := by
   rintro _ ⟨y, rfl⟩
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨x', rfl⟩ := hx
   have := rhoV_conj_rhoR y.toAdd x'.toAdd
   rw [ofAdd_toAdd, ofAdd_toAdd] at this
@@ -58,7 +62,7 @@ theorem card_rhoR_sup_rhoV [Finite K] :
     Nat.card ((rhoR : Multiplicative (K × K × K × K) →* SL(4, K)).range ⊔
       (rhoV : Multiplicative (K × K) →* SL(4, K)).range : Subgroup SL(4, K)) =
       Nat.card K ^ 6 := by
-  rw [card_sup_eq_mul rhoV_le_normalizer rhoR_inf_rhoV, card_rhoR_range, card_rhoV_range]
+  rw [inv_card_sup rhoV_le_normalizer rhoR_inf_rhoV, card_rhoR_range, card_rhoV_range]
   ring
 
 theorem factorization_card_sl4_three [Finite K] {f : ℕ} (hK : Nat.card K = 3 ^ f) (hf : 1 ≤ f) :
@@ -96,7 +100,7 @@ theorem factorization_card_sl4_three [Finite K] {f : ℕ} (hK : Nat.card K = 3 ^
     omega
   have e6 : Nat.card K ^ 6 ≠ 0 := by positivity
   rw [hc4, fac_mul (by positivity) e4, fac_mul (by positivity) e3, fac_mul e6 e2, fac_zero hn2,
-    fac_zero hn3, fac_zero hn4, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, hK,
+    fac_zero hn3, fac_zero hn4, Nat.factorization_pow, smul_apply, smul_eq_mul, hK,
     Nat.Prime.factorization_pow Nat.prime_three]
   simp
 
@@ -172,7 +176,7 @@ theorem sl_four_perfect_ker_eq_bot_defining [Finite K] {f : ℕ} (hK : Nat.card 
       (rhoV_liftPair_eq_one hπ hC hCp τ hτ2) hx hy)
     a hacop ?_ ?_ ?_ ?_
   · rw [ha]
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨x', rfl⟩ := hx
     have := dSL_conj_rhoR τ hprod x'.toAdd
     rw [ofAdd_toAdd] at this

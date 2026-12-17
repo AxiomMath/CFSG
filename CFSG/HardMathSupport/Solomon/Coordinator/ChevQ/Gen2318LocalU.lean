@@ -82,15 +82,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -111,7 +108,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -142,7 +138,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -154,10 +149,10 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import Certificates.Certificate7014
 
 public section
 
@@ -194,7 +189,7 @@ theorem unitary_witness {F : Type} [Field F] [Finite F] {Q f d : ℕ} (hQ : Q = 
   refine ⟨E, U, hEab, ?_, ?_, hU0, hU2, hEU⟩
   · rw [hρk] at hEker'
     exact hEker'
-  · exact (i271_pRank_eq Nat.prime_three hEab hEcard).ge
+  · exact (LocalBalance.pRank_eq_of_card Nat.prime_three hEab hEcard).ge
 
 end Gen2318LocalUAux
 

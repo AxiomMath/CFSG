@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityFieldNormalForm
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddQuadraticWitt
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -299,7 +300,7 @@ variable {V V' : Type} [AddCommGroup V] [Module K V] [AddCommGroup V'] [Module K
 theorem nondegenerate_polarBilin_prod {Q : QuadraticForm K V} {Q' : QuadraticForm K V'}
     (hQ : (polarBilin Q).Nondegenerate) (hQ' : (polarBilin Q').Nondegenerate) :
     (polarBilin (Q.prod Q')).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx => ?_
+  refine nondegenerate_polarBilin fun x hx => ?_
   refine Prod.ext (hQ.1 x.1 fun y => ?_) (hQ'.1 x.2 fun y => ?_)
   · have := hx (y, 0)
     rw [polar_prod, polar_zero_right, add_zero] at this
@@ -311,7 +312,7 @@ theorem nondegenerate_polarBilin_prod {Q : QuadraticForm K V} {Q' : QuadraticFor
 theorem nondegenerate_polarBilin_of_isometryEquiv {Q : QuadraticForm K V}
     {Q' : QuadraticForm K V'} (e : Q.IsometryEquiv Q') (hQ : (polarBilin Q).Nondegenerate) :
     (polarBilin Q').Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx => ?_
+  refine nondegenerate_polarBilin fun x hx => ?_
   have key : ∀ a b, polar Q a b = polar Q' (e a) (e b) := fun a b => by
     simp only [polar, ← map_add, e.map_app]
   have h : e.symm x = 0 := hQ.1 _ fun y => by
@@ -406,12 +407,6 @@ theorem exists_binForm_isometryEquiv {U : Type} [AddCommGroup U] [Module K U]
       (by rw [hU, Module.finrank_prod, Module.finrank_self])).1 hinj⟩
   exact ⟨polar A u v, A v, hirr, ⟨⟨LinearEquiv.ofBijective φ hbij, fun p => hval' p⟩⟩⟩
 
-theorem odd_card_of_ringChar_ne_two (h2 : ringChar K ≠ 2) : Odd (Nat.card K) := by
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff]
-  have h := mt FiniteField.even_card_iff_char_two.2 h2
-  omega
-
 @[expose] def IsometryEquiv.smulForm {V V' : Type} [AddCommGroup V] [Module K V]
     [AddCommGroup V'] [Module K V'] {Q : QuadraticForm K V} {Q' : QuadraticForm K V'} (d : K)
     (e : Q.IsometryEquiv Q') : (d • Q).IsometryEquiv (d • Q') :=
@@ -433,7 +428,7 @@ theorem exists_isometry_quadPlus_or_quadMinus {V : Type} [AddCommGroup V] [Modul
         ⟨minusBasisIsometry b hb⟩⟩
   · obtain ⟨m, k, w, hk, hani, hrank, ⟨e⟩⟩ :=
       exists_hyperbolic_decomposition
-        (odd_card_of_ringChar_ne_two h2) Q hQ
+        (odd_natCard_of_ringChar_ne_two h2) Q hQ
     obtain rfl | rfl : k = 0 ∨ k = 2 := by omega
     · obtain rfl : n = m := by omega
       refine Or.inl ⟨e.trans ((QuadraticMap.IsometryEquiv.prodComm _ _).trans
@@ -450,7 +445,7 @@ theorem exists_smul_isometry_quadOdd {V : Type} [AddCommGroup V] [Module K V]
     ∃ d : K, d ≠ 0 ∧ Nonempty ((d • Q).IsometryEquiv (quadOdd n K)) := by
   obtain ⟨m, k, w, hk, -, hrank, ⟨e⟩⟩ :=
     exists_hyperbolic_decomposition
-      (odd_card_of_ringChar_ne_two h2) Q hQ
+      (odd_natCard_of_ringChar_ne_two h2) Q hQ
   obtain rfl : k = 1 := by omega
   obtain rfl : n = m := by omega
   set d : K := ((w 0 : Kˣ) : K)⁻¹ with hd

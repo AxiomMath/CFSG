@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.FischerOddCore.Fi24Free
 public import CFSG.Sporadic.FischerOddCore.Fi24TabFacts
 public import CFSG.Fischer.Polar.Facts
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
+import CFSG.Shared.Sporadic.Fi23.Simple
 
 public noncomputable section
 
@@ -84,13 +86,6 @@ abbrev fi24U2 :
 
 abbrev fi24U3 :
     R := fi23ToR fi23U3
-
-theorem card_fixed_D24_pts (r : R) :
-    Nat.card {x : D24 // r * x * r⁻¹ = x} = Nat.card {k : Fin 306936 // r • k = k} := by
-  symm
-  refine Nat.card_congr (Equiv.subtypeEquiv Fi24.clsEquiv fun k => ?_)
-  rw [Fi24.clsEquiv_apply, ← Fi24.cls_smul_R]
-  exact ⟨fun h => by rw [h], fun h => Fi24.cls_injective h⟩
 
 theorem rep_fi24TP :
     Rep 306936 fi24TP tR :=
@@ -354,7 +349,7 @@ theorem fi24_gcd_eight
 theorem fi24_oddCore_reps :
     ∀ r ∈ ({fi24D, fi24U2, fi24U3, tR, fi24D * tR, fi24U2 * tR, fi24U3 * tR} : Set R),
       CFSG.oddCore ↥(Subgroup.centralizer ({r} : Set R)) = ⊥ := by
-  obtain ⟨hcnt, hh2, hh5, hh6⟩ := fi24Wit_facts
+  obtain ⟨hcnt, hh2, hh5, hh6⟩ := Certificates.certificate2078
   have c : ∀ i < 7, Nat.card {x : D24 // rep7 i * x * (rep7 i)⁻¹ = x} =
       [3512, 3512, 504, 31672, 31672, 696, 696].getD i 0 := hcnt
   obtain ⟨e0, e1, e2, e3, e4, e5, e6⟩ := rep7_eq

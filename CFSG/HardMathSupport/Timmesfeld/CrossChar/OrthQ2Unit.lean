@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3Plane
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Fix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -28,12 +30,12 @@ theorem monic_cyc3 : (cyc3 K).Monic := by
 
 variable {K} in
 theorem irreducible_cyc3 (hK : Nat.card K = 2) : Irreducible (cyc3 K) := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   apply Polynomial.irreducible_of_degree_le_three_of_not_isRoot
   · rw [natDegree_cyc3]
     decide
   · intro a ha
-    rcases eq_zero_or_one_of_card hK a with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK a with rfl | rfl
     · simp [cyc3, IsRoot] at ha
     · have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
       have h3 : (1 : K) ^ 2 + 1 + 1 = 1 := by
@@ -259,7 +261,7 @@ theorem orth2_fixes_unitary (hK : Nat.card K = 2)
     {k : ℕ} (hk : Nat.Coprime 3 k) (hGk : G ^ k = 1) :
     ∀ v ∈ primaryComponent (x : V ≃ₗ[K] V).toLinearMap (cyc3 K), G v = v := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have hp : Nat.Prime 3 := Nat.prime_three
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hpl : (3 : ℕ) ≠ ringChar K := by rw [ringChar_eq_two_of_card hK]; norm_num
@@ -351,3 +353,29 @@ theorem orth2_fixes_unitary (hK : Nat.card K = 2)
   exact this
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Bal207.OrthEight
+open Polynomial
+open Module
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.KCPrimary
+open CFSG.RankThree.PartOne.KCOrthogonal
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {x : V ≃ₗ[K] V}
+
+omit [Finite K] in
+public theorem fixedSpace_le_othersSpace_cyc3 :
+    fixedSpace x ≤ othersSpace x.toLinearMap (cyc3 K) := by
+  by_cases hh : (X - 1 : K[X]) ∈ primaryFactors x.toLinearMap
+  · intro v hv
+    rw [fixedSpace_eq_primaryComponent] at hv
+    refine Submodule.mem_iSup_of_mem (X - 1) (Submodule.mem_iSup_of_mem
+      ⟨hh, (cyc3_ne_X_sub_one K).symm, ?_⟩ hv)
+    rw [reciprocal_cyc3]
+    exact (cyc3_ne_X_sub_one K).symm
+  · rw [fixedSpace_eq_bot_of_not_mem hh]
+    exact bot_le
+
+end CFSG.HardMathSupport.Dickson.Bal207.OrthEight

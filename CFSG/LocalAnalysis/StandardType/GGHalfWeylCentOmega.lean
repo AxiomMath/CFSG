@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfBlockPerm
 public import CFSG.LocalAnalysis.StandardType.GGHalfSlOnLevi
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,185 +14,13 @@ namespace GGHalf
 
 private abbrev MatN (m : ℕ) := Matrix (Fin (m + 1 + 1 + 1)) (Fin (m + 1 + 1 + 1)) F2
 
-private theorem f2_eq_zero_or_one (z : F2) : z = 0 ∨ z = 1 := by
-  have hcard : Nat.card F2 = 2 := by
-    have := GaloisField.card 2 1 (by omega)
-    simpa using this
-  by_cases hz : z = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq z hz).trans (huniq 1 one_ne_zero).symm)
-
-private theorem mul_inv_mul_mul_self {G : Type*} [Group G] {x y : G} (hx : x * x = 1) :
-    (x * y * x) * x = x * y := by
-  rw [mul_assoc (x * y) x x, hx, mul_one]
-
-private theorem omegaBlock_eq_mul (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      SpecialLinearGroup.transvection (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
-          (1 : F2) *
-        SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne.symm 1 := by
-  have hx2 : SpecialLinearGroup.transvection
-        (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2) *
-      SpecialLinearGroup.transvection
-        (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 = 1 := by
-    have hneg : (-1 : F2) = 1 := by
-      rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-    have ht := Matrix.SpecialLinearGroup.transvection_mul_neg
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2)
-    rwa [hneg] at ht
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  rw [omegaBlock, weylRep, hneg]
-  exact mul_inv_mul_mul_self hx2
-
-private theorem coe_omegaBlock_sum (n : ℕ) (k : Fin n) :
-    ((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
-        Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
-      1 + Matrix.single k.castSucc k.succ (1 : F2) +
-        Matrix.single k.succ k.castSucc 1 + Matrix.single k.castSucc k.castSucc 1 := by
-  rw [omegaBlock_eq_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe]
-  rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul]
-  rw [Matrix.single_mul_single_same, one_mul]
-  abel
-
-private theorem sq_formula {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
-    (1 + Matrix.single i j (1 : F2) + Matrix.single j i 1 + Matrix.single i i 1) *
-        (1 + Matrix.single i j 1 + Matrix.single j i 1 + Matrix.single i i 1) =
-      1 + Matrix.single i j 1 + Matrix.single j i 1 + Matrix.single j j 1 := by
-  have hAA : Matrix.single i j (1 : F2) * Matrix.single i j 1 = 0 := by
-    rw [Matrix.single_mul_single_of_ne]
-    exact hij.symm
-  have hAB : Matrix.single i j (1 : F2) * Matrix.single j i 1 = Matrix.single i i 1 := by
-    rw [Matrix.single_mul_single_same, mul_one]
-  have hAC : Matrix.single i j (1 : F2) * Matrix.single i i 1 = 0 := by
-    rw [Matrix.single_mul_single_of_ne]
-    exact hij.symm
-  have hBA : Matrix.single j i (1 : F2) * Matrix.single i j 1 = Matrix.single j j 1 := by
-    rw [Matrix.single_mul_single_same, mul_one]
-  have hBB : Matrix.single j i (1 : F2) * Matrix.single j i 1 = 0 := by
-    rw [Matrix.single_mul_single_of_ne]
-    exact hij
-  have hBC : Matrix.single j i (1 : F2) * Matrix.single i i 1 = Matrix.single j i 1 := by
-    rw [Matrix.single_mul_single_same, mul_one]
-  have hCA : Matrix.single i i (1 : F2) * Matrix.single i j 1 = Matrix.single i j 1 := by
-    rw [Matrix.single_mul_single_same, mul_one]
-  have hCB : Matrix.single i i (1 : F2) * Matrix.single j i 1 = 0 := by
-    rw [Matrix.single_mul_single_of_ne]
-    exact hij
-  have hCC : Matrix.single i i (1 : F2) * Matrix.single i i 1 = Matrix.single i i 1 := by
-    rw [Matrix.single_mul_single_same, mul_one]
-  simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one]
-  rw [hAA, hAB, hAC, hBA, hBB, hBC, hCA, hCB, hCC]
-  ext r c
-  simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
-  split_ifs <;> simp_all [gf2_two, one_add_one_eq_two]
-
-private theorem coe_omegaBlock_sq_sum (n : ℕ) (k : Fin n) :
+public theorem coe_omegaBlock_sq_sum (n : ℕ) (k : Fin n) :
     (((omegaBlock n k) ^ 2 : SpecialLinearGroup (Fin (n + 1)) F2) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
       1 + Matrix.single k.castSucc k.succ (1 : F2) +
         Matrix.single k.succ k.castSucc 1 + Matrix.single k.succ k.succ 1 := by
   rw [pow_two, Matrix.SpecialLinearGroup.coe_mul, coe_omegaBlock_sum]
   exact sq_formula (show k.castSucc ≠ k.succ from Fin.castSucc_lt_succ.ne)
-
-private theorem mul_single_apply' {N : ℕ} (M : Matrix (Fin N) (Fin N) F2) (i j : Fin N)
-    (c0 : F2) (r c : Fin N) :
-    (M * Matrix.single i j c0) r c = if c = j then M r i * c0 else 0 := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single i]
-  · by_cases hcj : c = j
-    · rw [hcj, Matrix.single_apply_same, ite_eq_left rfl]
-    · rw [ite_eq_right hcj, Matrix.single_apply,
-        ite_eq_right (by rintro ⟨-, h⟩; exact hcj h.symm), mul_zero]
-  · intro x _ hx
-    rw [Matrix.single_apply, ite_eq_right (by rintro ⟨h, -⟩; exact hx h.symm), mul_zero]
-  · intro h
-    exact absurd (Finset.mem_univ i) h
-
-private theorem single_mul_apply' {N : ℕ} (M : Matrix (Fin N) (Fin N) F2) (i j : Fin N)
-    (c0 : F2) (r c : Fin N) :
-    (Matrix.single i j c0 * M) r c = if r = i then c0 * M j c else 0 := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single j]
-  · by_cases hri : r = i
-    · rw [hri, Matrix.single_apply_same, ite_eq_left rfl]
-    · rw [ite_eq_right hri, Matrix.single_apply,
-        ite_eq_right (by rintro ⟨h, -⟩; exact hri h.symm), zero_mul]
-  · intro x _ hx
-    rw [Matrix.single_apply, ite_eq_right (by rintro ⟨-, h⟩; exact hx h.symm), zero_mul]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
-
-private theorem omega_comm_entries {N : ℕ} {X : Matrix (Fin N) (Fin N) F2} {i j : Fin N}
-    (hij : i ≠ j)
-    (h : X * (1 + Matrix.single i j 1 + Matrix.single j i 1 + Matrix.single i i 1) =
-         (1 + Matrix.single i j 1 + Matrix.single j i 1 + Matrix.single i i 1) * X) :
-    (∀ r, r ≠ i → r ≠ j → X r i = 0 ∧ X r j = 0) ∧
-    (∀ c, c ≠ i → c ≠ j → X i c = 0 ∧ X j c = 0) ∧
-    X j i = X i j ∧ X j j = X i i + X i j := by
-  have hrc : ∀ r c, (if c = j then X r i else 0) + (if c = i then X r j else 0) +
-        (if c = i then X r i else 0) =
-      (if r = i then X j c else 0) + (if r = j then X i c else 0) +
-        (if r = i then X i c else 0) := by
-    intro r c
-    have hX := h
-    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one] at hX
-    have h' := congrFun (congrFun hX r) c
-    simp only [Matrix.add_apply, mul_single_apply', single_mul_apply', mul_one, one_mul] at h'
-    simpa only [add_assoc] using add_left_cancel (by simpa only [add_assoc] using h')
-  have hri : ∀ r, r ≠ i → r ≠ j → X r i = 0 := by
-    intro r hr_i hr_j
-    have h := hrc r j
-    simp only [ite_eq_right hij.symm, ite_eq_right hr_i, ite_eq_right hr_j, ite_true, add_zero] at h
-    exact h
-  have hrj : ∀ r, r ≠ i → r ≠ j → X r j = 0 := by
-    intro r hr_i hr_j
-    have h := hrc r i
-    simp only [ite_eq_right hij, ite_eq_right hr_i, ite_eq_right hr_j, ite_true, add_zero, zero_add] at h
-    rw [hri r hr_i hr_j, add_zero] at h
-    exact h
-  have hic : ∀ c, c ≠ i → c ≠ j → X i c = 0 := by
-    intro c hc_i hc_j
-    have h := hrc j c
-    simp only [ite_eq_right hc_j, ite_eq_right hc_i, ite_eq_right hij.symm, ite_true, add_zero, zero_add] at h
-    exact h.symm
-  have hjc : ∀ c, c ≠ i → c ≠ j → X j c = 0 := by
-    intro c hc_i hc_j
-    have h := hrc i c
-    simp only [ite_eq_right hc_j, ite_eq_right hc_i, ite_eq_right hij, ite_true, add_zero] at h
-    rw [hic c hc_i hc_j, add_zero] at h
-    exact h.symm
-  have hji : X j i = X i j := by
-    have h := hrc j j
-    simp only [ite_eq_right hij.symm, ite_true, add_zero, zero_add] at h
-    exact h
-  have hjj : X j j = X i i + X i j := by
-    have h := hrc i j
-    simp only [ite_eq_right hij.symm, ite_eq_right hij, ite_true, add_zero] at h
-    have h2 : X i j + X i j = (0 : F2) := by
-      linear_combination (X i j) * gf2_two
-    calc X j j = X j j + (X i j + X i j) := by rw [h2, add_zero]
-      _ = (X j j + X i j) + X i j := (add_assoc _ _ _).symm
-      _ = X i i + X i j := by rw [← h]
-  exact ⟨fun r hr_i hr_j => ⟨hri r hr_i hr_j, hrj r hr_i hr_j⟩,
-    fun c hc_i hc_j => ⟨hic c hc_i hc_j, hjc c hc_i hc_j⟩, hji, hjj⟩
-
-private theorem mul_signedPerm_one_apply {ι F : Type*} [Fintype ι] [DecidableEq ι] [Field F]
-    (X : Matrix ι ι F) (π : Equiv.Perm ι) (i k : ι) :
-    (X * signedPerm π (1 : ι → F)) i k = X i (π k) := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single (π k)
-    (fun l _ hl => by rw [signedPerm_apply, ite_eq_right hl, mul_zero]) (by simp)]
-  simp [signedPerm_apply]
-
-private theorem signedPerm_one_mul_apply {ι F : Type*} [Fintype ι] [DecidableEq ι] [Field F]
-    (X : Matrix ι ι F) (π : Equiv.Perm ι) (i k : ι) :
-    (signedPerm π (1 : ι → F) * X) i k = X (π.symm i) k := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single (π.symm i)
-    (fun l _ hl => by
-      have : i ≠ π l := fun e => hl (by rw [e, Equiv.symm_apply_apply])
-      rw [signedPerm_apply, ite_eq_right this, zero_mul]) (by simp)]
-  simp [signedPerm_apply]
 
 private theorem slPerm_conj_apply {N : ℕ} (π : Equiv.Perm (Fin N))
     (X : Matrix (Fin N) (Fin N) F2) (i j : Fin N) :

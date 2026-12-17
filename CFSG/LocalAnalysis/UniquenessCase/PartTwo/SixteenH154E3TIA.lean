@@ -21,7 +21,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154UBar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154UThree
 public import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
 public import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -32,7 +31,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecFQ3
 public import CFSG.RankThree.PartOne.KC.LinearPrimeFieldActorSolvableCore
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
 public import CFSG.RankThree.PartTwo.Sec11.Item116R2NoHoles
@@ -44,6 +42,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item158Res2ProofInner
 public import CFSG.RankThree.PartTwo.Sec17.Item175Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -58,7 +57,7 @@ theorem s16h_e3_v1_inCalV (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V
     InCalV D.M (v1Sub D.M ⊥ V h.hyp151.isElemAbelian L) := by
   have hV := h.hyp151.isElemAbelian
   have h125 := h.hyp151.hyp125
-  have hZpre := s16h_wSub_inf_centralizer_eq_preTil D h
+  have hZpre := s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro hbot
     apply hZ
@@ -74,8 +73,8 @@ theorem s16h_e3_v1_inCalV (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V
     have h1 := congrArg (imgTil (⊥ : Subgroup G) V hV) (hZpre.symm.trans hZbot)
     rw [imgTil_preTil, hmapbot] at h1
     exact h1
-  · exact (s15_Infra_v1Sub_le h125 hV).trans h125.pairFacts.le_M
-  · exact s15_Infra_le_normalizer_v1Sub h125 hV
-  · exact hV.mono (s15_Infra_v1Sub_le h125 hV)
+  · exact (s15_LP_v1Sub_le h125 hV).trans h125.pairFacts.le_M
+  · exact s15_LP_le_normalizer_v1Sub h125 hV
+  · exact hV.mono (s15_LP_v1Sub_le h125 hV)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

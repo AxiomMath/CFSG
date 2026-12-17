@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.C
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableIIIProof.QzBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableIIIProof.SmallGroups
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.QzConj
 
 public section
 
@@ -17,19 +21,10 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
 
-private theorem t3_orderOf_eq_of_isConj {x y : G} (hxy : IsConj x y) : orderOf x = orderOf y := by
-  obtain ⟨g, hg⟩ := isConj_iff.mp hxy
-  rw [← hg]
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj g) x).symm
-
 private theorem t3_pow_two_eq_one_of_isConj {x y : G} (hy : orderOf y = 2)
     (hxy : IsConj y x) : x ^ 2 = 1 := by
-  have hx : orderOf x = 2 := (t3_orderOf_eq_of_isConj hxy).symm.trans hy
+  have hx : orderOf x = 2 := (orderOf_eq_of_isConj_class hxy).symm.trans hy
   simpa [hx] using pow_orderOf_eq_one x
-
-private theorem t3_isConj_congr_left {x y t : G} (hxy : IsConj x y) :
-    (IsConj y t ↔ IsConj x t) :=
-  ⟨fun h => hxy.trans h, fun h => hxy.symm.trans h⟩
 
 theorem tableIII_mem_pCore_derived [Finite G] {a z a' t : G} (hF2 : Vert Fusion2Facts a z)
     (hX : XStruct a z a') (ha' : IsConj a a') (htQ : t ∈ Qz z) (htX : t ∈ Gxy a' z)
@@ -38,7 +33,7 @@ theorem tableIII_mem_pCore_derived [Finite G] {a z a' t : G} (hF2 : Vert Fusion2
   have hF2' : Fusion2Facts a' z := hF2 a' z ha' (IsConj.refl z)
   have htGa' : t ∈ Gx a' := (mem_Gxy.mp htX).1
   have hRHS : IsConj a' t ↔ ¬ IsConj a' (a' * t) := by
-    simp only [t3_isConj_congr_left ha']
+    simp only [fourB_isConj_iff ha']
     exact hiff
   have htD : t ∈ derivedOf (Gx a') := (hF2'.mem_derived_iff t htGa' ht2).mpr hRHS
   set Y : Subgroup G := Gxy a' z ⊓ derivedOf (Gx a') with hY
@@ -51,9 +46,9 @@ theorem tableIII_mem_pCore_derived [Finite G] {a z a' t : G} (hF2 : Vert Fusion2
     intro q
     constructor
     · intro hq
-      exact tableIII_conj_mem_Qz (hYgz hy) hq
+      exact gzNo_conj_mem_Qz (hYgz hy) hq
     · intro hq
-      have h := tableIII_conj_mem_Qz ((Gx z).inv_mem (hYgz hy)) hq
+      have h := gzNo_conj_mem_Qz ((Gx z).inv_mem (hYgz hy)) hq
       convert h using 1
       group
   have hNnormal : ((Qz z).subgroupOf Y).Normal :=
@@ -87,9 +82,9 @@ theorem tableIII_mem_pCore_2B (hI : TwoHSInterface) [Finite G] {a z a' c : G}
   have ha'2 : a' ^ 2 = 1 := t3_pow_two_eq_one_of_isConj h.orderOf_a ha'
   have hzc2 : (a' * c) ^ 2 = 1 := t3_pow_two_eq_one_of_isConj h.orderOf_z hcz
   have hcomm : a' * c = c * a' := comm_of_sq_mul ha'2 hc2 hzc2
-  have hcX : c ∈ Gxy a' z := mem_Gxy.mpr ⟨mem_Gx.mpr hcomm, tableIII_Qz_le z hcQ⟩
+  have hcX : c ∈ Gxy a' z := mem_Gxy.mpr ⟨mem_Gx.mpr hcomm, gzNo_Qz_le z hcQ⟩
   have hnot : ¬ IsConj a (a' * c) := fun hcon =>
-    not_isConj_of_isF5Type hI h (hcon.trans hcz.symm)
+    not_isConj_of_isF5Type' hI h (hcon.trans hcz.symm)
   have hiff : IsConj a c ↔ ¬ IsConj a (a' * c) := ⟨fun _ => hnot, fun _ => hcA⟩
   exact tableIII_mem_pCore_derived hF2 hX ha' hcQ hcX hc2 hiff
 
@@ -103,7 +98,7 @@ theorem tableIII_not_mem_center_2B (hI : TwoHSInterface) [Finite G] {a z a' c : 
   simp only [tab3Base, Set.mem_ofPred_eq] at hcBase
   obtain ⟨_hcQ, hcA, hca', hcaz⟩ := hcBase
   have hc2 : c ^ 2 = 1 := t3_pow_two_eq_one_of_isConj h.orderOf_a hcA
-  have hnotAz : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hnotAz : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have ha'X : a' ∈ Gxy a' z := mem_Gxy.mpr ⟨self_mem_Gx a', mem_Gx.mpr ha'z_comm.symm⟩
   have hnotA1 : ¬ IsConj a (1 : G) := by
     intro hcon

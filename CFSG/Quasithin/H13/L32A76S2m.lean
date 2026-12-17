@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32A76S2k
 public import CFSG.Quasithin.H13.L32A76S2l
 public import CFSG.Quasithin.H13.L32A76S2GL
 public import CFSG.Quasithin.H13.L32ASk9
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 
@@ -50,7 +51,7 @@ theorem input1476S2_of
     (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h36 : A36ForSQTK)
     (hGL : Input1476S2GL) : Input1476S2 := by
   intro G _ _ T L V H S Y hY2 hYH hHY hexp hYM hHYL hHL hmin h25
-  have h98 := S.hypF98 (stmt13_3_2_two_of h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
+  have h98 := S.hypF98 (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
   exact Ctx.false_of_inputs ⟨S, h98, h1222, h1332, h1334, hY2, hYH, hHY, hexp, hYM, hHYL, hHL,
     hmin, h25⟩ h36 (a37ForSQTK_of_cat Vol2Native.a37ForSQTKCat_proved)
     (a39ForSQTK_of_cat Vol2Native.a39ForSQTKCat_proved) hGL

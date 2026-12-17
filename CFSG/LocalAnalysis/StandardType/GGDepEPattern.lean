@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGDepEDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepAPattern
 public import CFSG.LocalAnalysis.StandardType.GGResLeaf
 import CFSG.LocalAnalysis.StandardType.GGDepEPatternPack
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -190,25 +193,7 @@ private theorem lr7ep_cls_E6_b1 :
     (by decide +kernel) (by decide +kernel) (by unfold lr7ep_cond1; decide +kernel)
     (by decide +kernel) (lr7ep_g a0 a1 a2 a3 a4) h t ht
 
-private lemma lr7ep_cartanE6_off (i j : Fin 6) (hij : i ≠ j) :
-    CartanMatrix.E 6 i j = 0 ∨ CartanMatrix.E 6 i j = -1 := by
-  fin_cases i <;> fin_cases j <;> simp_all <;> decide
-
-private lemma lr7ep_cartanE6_symm (i j : Fin 6) : CartanMatrix.E 6 i j = CartanMatrix.E 6 j i := by
-  fin_cases i <;> fin_cases j <;> decide
-
-private lemma lr7ep_coxeterE6_off (i j : Fin 6) (hij : i ≠ j) :
-    CoxeterMatrix.E₆ i j = if CartanMatrix.E 6 i j = 0 then 2 else 3 := by
-  fin_cases i <;> fin_cases j <;> simp_all <;> decide
-
-private lemma lr7ep_mul_eq_three {a b : ℤ} (ha : a < 0) (hb : b < 0) (h : a * b = 3) :
-    a = -1 ∨ a = -3 := by
-  have hb1 : b ≤ -1 := by omega
-  have hge : -3 ≤ a := by nlinarith [h, ha, hb1]
-  have hle : a ≤ -1 := by omega
-  interval_cases a <;> omega
-
-private lemma lr7ep_mod3_zero_three {c c' e : ℤ} (hc : (c : ZMod 3) = (e : ZMod 3))
+public lemma lr7ep_mod3_zero_three {c c' e : ℤ} (hc : (c : ZMod 3) = (e : ZMod 3))
     (hc' : (c' : ZMod 3) = (e : ZMod 3)) (h : c * c' = 3) (hcn : c < 0) (hcn' : c' < 0)
     (he : e = 0 ∨ e = -1) : False := by
   have hcc : ((c * c' : ℤ) : ZMod 3) = ((3 : ℤ) : ZMod 3) := by rw [h]
@@ -221,18 +206,6 @@ private lemma lr7ep_mod3_zero_three {c c' e : ℤ} (hc : (c : ZMod 3) = (e : ZMo
       rw [hc'1] at hc'
       norm_num at hc'
   · exact absurd hcc (by decide)
-
-private lemma lr7ep_mod3_zero_two {c c' e : ℤ} (hc : (c : ZMod 3) = (e : ZMod 3))
-    (hc' : (c' : ZMod 3) = (e : ZMod 3)) (h : c * c' = 2) (he : e = 0) : False := by
-  have hcc : ((c * c' : ℤ) : ZMod 3) = ((2 : ℤ) : ZMod 3) := by rw [h]
-  rw [Int.cast_mul, hc, hc', he] at hcc
-  exact absurd hcc (by decide)
-
-private lemma lr7ep_mod3_neg_two_three {c c' : ℤ} {k : ℤ} (hc : (c : ZMod 3) = ((-1 : ℤ) : ZMod 3))
-    (hc' : (c' : ZMod 3) = ((-1 : ℤ) : ZMod 3)) (h : c * c' = k) (hk : k = 2 ∨ k = 3) : False := by
-  have hcc : ((c * c' : ℤ) : ZMod 3) = ((k : ℤ) : ZMod 3) := by rw [h]
-  rw [Int.cast_mul, hc, hc'] at hcc
-  rcases hk with rfl | rfl <;> exact absurd hcc (by decide)
 
 private lemma lr7ep_MJ_E6 {emb : Fin 5 → Fin 6} (hemb : Function.Injective emb)
     {M : CoxeterMatrix (Option (Fin 5))}
@@ -249,10 +222,10 @@ private lemma lr7ep_MJ_E6 {emb : Fin 5 → Fin 6} (hemb : Function.Injective emb
     have hJij := hJ i j
     have hJji : (C (some j) (some i) : ZMod 3) =
         ((CartanMatrix.E 6) (emb i) (emb j) : ZMod 3) := by
-      rw [hJ j i, lr7ep_cartanE6_symm (emb j) (emb i)]
+      rw [hJ j i, lr7dk_E6_symm (emb j) (emb i)]
     have hcase := hC.2 (some i) (some j) hne
-    rw [lr7ep_coxeterE6_off (emb i) (emb j) hkl]
-    rcases lr7ep_cartanE6_off (emb i) (emb j) hkl with he | he
+    rw [lr6p6_coxeterE6_off (emb i) (emb j) hkl]
+    rcases lr6p6_cartanE6_off (emb i) (emb j) hkl with he | he
     · rw [ite_eq_left he]
       rcases hcase with ⟨hm, -, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, h2, h3⟩ | ⟨hm, h1, h2, h3⟩
       · exact hm
@@ -311,7 +284,7 @@ private lemma lr7ep_row {tab : Fin 6 → Fin 6 → ℕ} {T : CoxeterMatrix (Fin 
   have h2 : tab t (f i) = tab t (g i) := by rw [hg i]
   exact h1.trans (h2.trans (hrow i))
 
-private lemma lr7ep_cartan_of_two {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
+public lemma lr7ep_cartan_of_two {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
     (hC : GGIntCartan M C) {u v : Γ} (huv : u ≠ v) (h2 : M u v = 2) :
     C u v = 0 ∧ C v u = 0 := by
   rcases hC.2 u v huv with ⟨-, h1, h2'⟩ | ⟨hm, -, -⟩ | ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩
@@ -320,7 +293,7 @@ private lemma lr7ep_cartan_of_two {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matri
   · rw [h2] at hm; omega
   · rw [h2] at hm; omega
 
-private lemma lr7ep_cartan_of_three {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
+public lemma lr7ep_cartan_of_three {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
     (hC : GGIntCartan M C) {u v : Γ} (huv : u ≠ v) (h3 : M u v = 3) :
     C u v = -1 ∧ C v u = -1 := by
   rcases hC.2 u v huv with ⟨hm, -, -⟩ | ⟨-, h1, h2'⟩ | ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩

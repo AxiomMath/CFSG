@@ -59,8 +59,8 @@ theorem toMatrix_E (k : ℕ) (hk : k < 72) :
   by_cases h : 2 ≤ dig (e6Data.op k) j ∧ dig (e6Data.op k) j / 2 - 1 < e6Data.d
   · rw [dite_eq_left h, h2, one_smul, Finsupp.single_apply]
     by_cases h3 : dig (e6Data.op k) j / 2 - 1 = i.val
-    · rw [ite_eq_left (Fin.ext h3), ite_eq_left (by omega), map_one]
-    · rw [ite_eq_right (fun h4 => h3 (congrArg Fin.val h4)), ite_eq_right (by omega), map_zero]
+    · rw [ite_eq_left (Fin.ext h3.symm), ite_eq_left (by omega), map_one]
+    · rw [ite_eq_right (fun h4 => h3 (congrArg Fin.val h4).symm), ite_eq_right (by omega), map_zero]
   · rw [dite_eq_right h, ite_eq_right, map_zero]
     · rfl
     · intro h4

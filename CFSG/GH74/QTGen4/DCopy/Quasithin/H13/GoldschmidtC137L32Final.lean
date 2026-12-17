@@ -8,6 +8,8 @@ public import CFSG.Quasithin.H13.GoldschmidtC137BaumMain
 public import CFSG.Quasithin.H13.GoldschmidtC137L32DE
 public import CFSG.Quasithin.H13.GoldschmidtC137L32Lie
 public import CFSG.Quasithin.H13.GoldschmidtC137MSd
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -29,8 +31,8 @@ theorem l32_core_final_F4 [CFSG.GH74.QTGen4.Finite4 G] {X T L P W : Subgroup G} 
   have hn1 : ∀ C : Subgroup G, C ≤ S → C ≠ ⊥ → (C.subgroupOf S).Characteristic →
       ¬ X ≤ normalizer (C : Set G) := fun C hCS hC0 hCc hCn => hCN ⟨C, hCS, hC0, hCc, hCn⟩
   have hM8 : Nat.card (IntMod W h.hWe) = 8 := h.hW8
-  obtain ⟨φ⟩ := S153E58.nonempty_mulEquiv_pi_of_sq_eq_one
-    (fun m : IntMod W h.hWe => IntMod.sq_eq_one m) (d := 3) (by rw [hM8]; norm_num)
+  obtain ⟨φ⟩ := nonempty_mulEquiv_vec
+    (fun m : IntMod W h.hWe => IntMod.sq_eq_one m) (n := 3) (by rw [hM8]; norm_num)
   have hW1 : W ≠ ⊥ := by
     intro hb
     have h8 := h.hW8
@@ -68,10 +70,10 @@ theorem l32_core_final_F4 [CFSG.GH74.QTGen4.Finite4 G] {X T L P W : Subgroup G} 
   have hJv := h.autI_eq_v4M_of_normal φ (thompsonJ_le_self R) hJnorm hJne
   have hRS : autI h.hWe R ≤ autI h.hWe S := by
     rw [hRv, ← hJv]
-    exact autI_mono h.hWe (B2F.thompsonJ_le_baum R)
+    exact autI_mono h.hWe (C5.thompsonJ_le_baum' R)
 
   have hRX : R ≤ X := (CFSG.LieType.BorelTits.pCoreOf_le 2 P).trans h.hPX.le
-  obtain ⟨hCV, -⟩ := b2_19_rel h.hWe h.hred.1 h.hXN h.hLeq.symm (isPGroup_pCoreOf_two_gc P) hRX
+  obtain ⟨hCV, -⟩ := b2_19_rel h.hWe h.hred.1 h.hXN h.hLeq.symm (LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup P) hRX
     h.hWR h.hA1 h.hA2 h.hA3 h.hB (h.hC φ) (h.hDE φ hA₀ hc)
 
   obtain ⟨hMS, hLcomp, hset⟩ := isMSPair_of_baumann hSQ h.hT h.hprod h.hL hL2 h.hn h.hTP h.hPX
@@ -105,7 +107,7 @@ theorem l32_core_final_F4 [CFSG.GH74.QTGen4.Finite4 G] {X T L P W : Subgroup G} 
     simpa [commutatorElement_def] using this
   have hWO : W ≤ pCoreOf 2 L :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hWL' (h.hLX.trans h.hXN)
-      (B2F.isPGroup_of_isElemAbelian h.hWe)
+      (G92.isPGroup_two_of_elem h.hWe)
   have hSnOL : S ≤ normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=
     (((inf_le_left : S ≤ R).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 P)).trans h.hPX.le).trans
       (h.hn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))

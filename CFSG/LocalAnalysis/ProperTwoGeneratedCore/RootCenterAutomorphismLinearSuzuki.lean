@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismLinearKernel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismSuzuki
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -40,10 +42,10 @@ theorem linear_rootCenterAutomorphisms_of_mulEquiv {G : Type*} [Group G] {K : Ty
         hUR.symm γ hγR hγU (fun x hx => by rw [hγU x hx, inv_mul_cancel]; exact one_mem _)
       exact ⟨b, hb, hγb.symm⟩
     · rintro ⟨r, hr, rfl⟩
-      exact ⟨map_conj_of_mem hr, fun u hu => by
+      exact ⟨map_conj_self_of_mem hr, fun u hu => by
         rw [MulAut.conj_apply, hcomm r hr u hu, mul_inv_cancel_right]⟩
   apply RootCenterAutomorphisms.of_core (fun x => ⟨fun hx => ⟨hx, fun y hy => hcomm x hx y hy⟩,
-      fun hx => hx.1⟩) (isElementaryAbelian_of_isElemAbelian h.isElemAbelian) h.card_U
+      fun hx => hx.1⟩) (LieType.SeitzGeneration.QuasiHigh.isElementaryAbelian_of_isElemAbelian h.isElemAbelian) h.card_U
     (fun x hx => by rw [h.isElemAbelian.2 x hx]; exact one_mem _)
     (injOn_conj_of_le_stabilizer h.le_stabilizer_left) haut
   intro R₀ hUR₀ hR₀R _

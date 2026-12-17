@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD5Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,11 +17,6 @@ private theorem s16e_d5_comp_inv_toMonoidHom (g : MulAut W) :
     g.toMonoidHom.comp (g⁻¹).toMonoidHom = MonoidHom.id W := by
   ext v
   simp [MulAut.inv_def]
-
-omit [Finite W] in
-private theorem s16e_d5_map_inv_map (U : Subgroup W) (g : MulAut W) :
-    (U.map (g⁻¹).toMonoidHom).map g.toMonoidHom = U := by
-  rw [Subgroup.map_map, s16e_d5_comp_inv_toMonoidHom, Subgroup.map_id]
 
 theorem s16e_d5_axis_conj (hfr : s16e_d5_Frame L K Z) {A : Subgroup (MulAut W)}
     (hLn : ∀ g ∈ A, g ∈ Subgroup.normalizer (L : Set (MulAut W))) {a : MulAut W} (haA : a ∈ A)
@@ -56,7 +52,7 @@ theorem s16e_d5_axis_conj (hfr : s16e_d5_Frame L K Z) {A : Subgroup (MulAut W)}
       apply hkj
       apply hfr.Z_inj
       calc Z k = ((Z k).map (g⁻¹).toMonoidHom).map g.toMonoidHom :=
-            (s16e_d5_map_inv_map (Z k) g).symm
+            (w16g_map_map_inv' (Z k) g).symm
         _ = (Z i).map g.toMonoidHom := by rw [hk', hk'i]
         _ = Z j := hgj
     have hafix : a (g⁻¹ z) = g⁻¹ z := hai k' hk'ne (g⁻¹ z) hz'

@@ -14,9 +14,9 @@ namespace CertificateChecks.Batch76
 
 open CFSG CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
 
-private theorem e6AdjData_checkPairs_0 : e6AdjData.checkPairsRange 0 24 = true := by decide +kernel
-private theorem e6AdjData_checkPairs_1 : e6AdjData.checkPairsRange 24 24 = true := by decide +kernel
-private theorem e6AdjData_checkPairs_2 : e6AdjData.checkPairsRange 48 24 = true := by decide +kernel
+public theorem e6AdjData_checkPairs_0 : e6AdjData.checkPairsRange 0 24 = true := by decide +kernel
+public theorem e6AdjData_checkPairs_1 : e6AdjData.checkPairsRange 24 24 = true := by decide +kernel
+public theorem e6AdjData_checkPairs_2 : e6AdjData.checkPairsRange 48 24 = true := by decide +kernel
 
 end CertificateChecks.Batch76
 

@@ -35,7 +35,7 @@ theorem seventeen_twenty
     R17_20At D V₀ V := by
   intro L c
   have hq : CFSG.Open.IsQuasisimple (Bar2 L) := c.mem_calC.2.2
-  have hLle : L ≤ UC22.conjClosure D.M L := TwelveTwentyThree.le_conjClosure D.M L
+  have hLle : L ≤ UC22.conjClosure D.M L := InS3.Campbell340.le_conjClosure_self D.M L
   have h18O : CFSG.Open.pRank 3 (UC22.conjClosure D.M L) ≤ 2 := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (UC22.conjClosure D.M L),
       ← CFSG.SectionRank.pRank_eq_open_pRank_top (p := 3) ↥(UC22.conjClosure D.M L)]
@@ -69,7 +69,7 @@ theorem seventeen_twenty
       ⟨eBI.symm.trans e⟩
     have hcen : Subgroup.center (Bar2 L) = ⊥ :=
       k_J1IsCenterless_holds (Bar2 L) hq hoddC hquot
-    obtain ⟨e2⟩ := UC22.uc22p21k_quotCenter_equiv (X := Bar2 L) hcen
+    obtain ⟨e2⟩ := nonempty_quotCenter_mulEquiv (G := Bar2 L) hcen
     exact ⟨e2.symm.trans (eBI.symm.trans e)⟩
   have : Nontrivial (BarInf L) := by
     have := hq.2.toNontrivial

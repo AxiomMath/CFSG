@@ -10,21 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec4
 
 open Polynomial Module Matrix
 
-theorem card_le_three_pow_of_injective {G α K : Type*} [Finite G] [Fintype α] [Field K]
-    (φ : G → α → K) (hφ : Function.Injective φ) (h3 : ∀ g a, φ g a ^ 3 = 1) :
-    Nat.card G ≤ 3 ^ Fintype.card α := by
-  classical
-  set S : Finset K := (nthRoots 3 (1 : K)).toFinset
-  have hS : S.card ≤ 3 := (Multiset.toFinset_card_le _).trans (card_nthRoots 3 1)
-  let ψ : G → (α → S) := fun g a =>
-    ⟨φ g a, by rw [Multiset.mem_toFinset, mem_nthRoots (by norm_num)]; exact h3 g a⟩
-  have hψ : Function.Injective ψ := fun g g' h =>
-    hφ (funext fun a => congrArg Subtype.val (congrFun h a))
-  calc Nat.card G ≤ Nat.card (α → S) := Nat.card_le_card_of_injective ψ hψ
-    _ = S.card ^ Fintype.card α := by
-        rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_coe]
-    _ ≤ 3 ^ Fintype.card α := Nat.pow_le_pow_left hS _
-
 theorem card_le_three_of_pow_three {K : Type*} [Field K] (U : Subgroup Kˣ) [Finite U]
     (hU : ∀ u ∈ U, u ^ 3 = 1) : Nat.card U ≤ 3 := by
   have h := card_le_three_pow_of_injective (α := Unit) (fun (u : U) _ => ((u : Kˣ) : K))
@@ -206,20 +191,21 @@ theorem eigen_ext (hb : ∀ x ∈ E, ∀ a, (x : Matrix ι ι K) *ᵥ b a = d x 
   apply Matrix.toLin'.injective
   apply b.ext
   intro a
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hb x hx a, hb y hy a, h a]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    hb x hx a, hb y hy a, h a]
 
 theorem eigen_det (hb : ∀ x ∈ E, ∀ a, (x : Matrix ι ι K) *ᵥ b a = d x a • b a) {x : GL ι K}
     (hx : x ∈ E) : (x : Matrix ι ι K).det = ∏ a, d x a := by
-  rw [← LinearMap.det_toLin', ← LinearMap.det_toMatrix b,
-    show LinearMap.toMatrix b b (Matrix.toLin' (x : Matrix ι ι K)) = Matrix.diagonal (d x) from ?_,
+  rw [← Matrix.det_mulVecLin, ← LinearMap.det_toMatrix b,
+    show LinearMap.toMatrix b b (Matrix.mulVecLin (x : Matrix ι ι K)) = Matrix.diagonal (d x) from ?_,
     Matrix.det_diagonal]
   ext i j
-  rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hb x hx j, map_smul, b.repr_self,
-    Finsupp.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
+  rw [LinearMap.toMatrix_apply, Matrix.mulVecLin_apply, hb x hx j, map_smul, b.repr_self,
+    _root_.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
   by_cases hij : i = j
   · subst hij
     simp
-  · simp [hij, Ne.symm hij]
+  · simp [hij]
 
 theorem exists_common_eigenbasis_pow_three [IsAlgClosed K] (h3 : (3 : K) ≠ 0)
     (E : Subgroup (GL ι K))

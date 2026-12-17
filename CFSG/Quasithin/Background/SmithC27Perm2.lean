@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Background.SmithC27Perm
 public import CFSG.Quasithin.Background.B4Statement
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,12 +21,6 @@ open scoped Pointwise
 section SwapGroup
 
 variable {α : Type*} [DecidableEq α]
-
-omit [DecidableEq α] in
-private theorem inv_app' (f : Perm α) (x : α) : f⁻¹ (f x) = x := f.symm_apply_apply x
-
-omit [DecidableEq α] in
-private theorem app_inv' (f : Perm α) (x : α) : f (f⁻¹ x) = x := f.apply_symm_apply x
 
 theorem normalizer_eq_centralizer_of_mem_iff {z : Perm α} (hz : ∀ x, z (z x) = x)
     {J : Subgroup (Perm α)} (hJ : ∀ g, g ∈ J ↔ ∀ x, g x = x ∨ g x = z x) :
@@ -57,10 +57,10 @@ theorem normalizer_eq_centralizer_of_mem_iff {z : Perm α} (hz : ∀ x, z (z x) 
       · rw [hy]
         by_contra hne
         have := key h⁻¹ (Subgroup.inv_mem _ hh) (h y) (Ne.symm hne)
-        rw [inv_app', hy] at this
+        rw [pinv_apply_self, hy] at this
         apply hne
         have h2 := congrArg h this
-        rw [app_inv'] at h2
+        rw [perm_apply_inv_self] at h2
         exact h2.symm
       · exact key h hh y hy
     ext y
@@ -77,33 +77,15 @@ theorem normalizer_eq_centralizer_of_mem_iff {z : Perm α} (hz : ∀ x, z (z x) 
       simp only [Perm.mul_apply]
       rcases hg (k⁻¹ x) with e | e <;> rw [e]
       · left
-        exact app_inv' k x
+        exact perm_apply_inv_self k x
       · right
-        rw [hk', app_inv']
+        rw [hk', perm_apply_inv_self]
     have hinv : h⁻¹ * z = z * h⁻¹ := (Commute.inv_left (show Commute h z from hh)).eq
     rw [Subgroup.mem_normalizer_iff]
     intro g
     refine ⟨hconj h hh g, fun hg => ?_⟩
     have := hconj h⁻¹ hinv _ hg
     simpa [mul_assoc] using this
-
-theorem mem_normalizer_closure_of' {G : Type*} [Group G] {S : Set G} {g : G}
-    (h₁ : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S)
-    (h₂ : ∀ s ∈ S, g⁻¹ * s * g ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure S : Subgroup G) : Set G) := by
-  have key : ∀ x : G, (∀ s ∈ S, x * s * x⁻¹ ∈ Subgroup.closure S) →
-      ∀ y ∈ Subgroup.closure S, x * y * x⁻¹ ∈ Subgroup.closure S := by
-    intro x hx y hy
-    have hle : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj x).toMonoidHom := by
-      rw [Subgroup.closure_le]
-      intro s hs
-      exact hx s hs
-    exact hle hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key g h₁ y, fun hy => ?_⟩
-  have := key g⁻¹ (by simpa using h₂) _ hy
-  simpa [mul_assoc] using this
 
 end SwapGroup
 
@@ -215,8 +197,8 @@ theorem quadStab_le_normalizer_V4 {n : ℕ} [NeZero n] (hn : n = 5 ∨ n = 7) :
   intro g hg
   rw [quadStab, mem_alt_inf_stabilizer_iff] at hg
   have hgi : ∀ x, g⁻¹ x ∈ quad n ↔ x ∈ quad n := fun x => by
-    rw [← hg.2 (g⁻¹ x), app_inv']
-  exact mem_normalizer_closure_of' (key g hg.2) (key g⁻¹ hgi)
+    rw [← hg.2 (g⁻¹ x), perm_apply_inv_self]
+  exact mem_normalizer_closure_of_conj (key g hg.2) (key g⁻¹ hgi)
 
 theorem V4_fix {n : ℕ} [NeZero n] (hn : n = 5 ∨ n = 7) {g : Perm (Fin n)} (hg : g ∈ V4 n)
     {i : Fin n} (hi : i ∉ quad n) : g i = i := by
@@ -250,7 +232,7 @@ theorem mem_quadStab_of_normalizer_V4 {n : ℕ} [NeZero n] (hn : n = 5 ∨ n = 7
     simp only [Perm.mul_apply] at h1
     have h2 : (swap 0 1 * swap 2 3 : Perm (Fin n)) (g⁻¹ i) = g⁻¹ i := by
       have := congrArg (fun y => g⁻¹ y) h1
-      simp only [inv_app'] at this
+      simp only [pinv_apply_self] at this
       exact this
     exact hfix _ h2
   have hst : g⁻¹ ∈ MulAction.stabilizer (Perm (Fin n))
@@ -262,7 +244,7 @@ theorem mem_quadStab_of_normalizer_V4 {n : ℕ} [NeZero n] (hn : n = 5 ∨ n = 7
   rw [mem_stabilizer_coe_finset_iff] at hst
   intro x
   have := hst (g x)
-  rw [inv_app', Finset.mem_compl, Finset.mem_compl] at this
+  rw [pinv_apply_self, Finset.mem_compl, Finset.mem_compl] at this
   exact (not_iff_not.mp this).symm
 
 theorem quadStab_eq_normalizer_V4 {n : ℕ} [NeZero n] (hn : n = 5 ∨ n = 7) :
@@ -330,8 +312,8 @@ theorem isSylowTwoOf_V4_five :
   have hle : V4 5 ≤ alternatingGroup (Fin 5) :=
     (V4_le_kJ_stdT2 (Or.inl rfl)).trans inf_le_left
   refine ⟨hle, IsPGroup.of_card (n := 2) (by rw [card_V4_five]; norm_num), ?_⟩
-  have h := relIndex_mul_card_of_le hle
-  rw [card_V4_five, card_alt_five] at h
+  have h := relIndex_mul_natCard hle
+  rw [card_V4_five, card_alternatingGroup_fin_five] at h
   change ¬ 2 ∣ (V4 5).relIndex (alternatingGroup (Fin 5))
   have h15 : (V4 5).relIndex (alternatingGroup (Fin 5)) = 15 := by omega
   rw [h15]
@@ -474,30 +456,15 @@ section Module
 
 open CFSG.Quasithin.G6
 
-theorem toAdd_coreAct {n : ℕ} (σ : Perm (Fin n)) (x : ↥(coreMod n)) (i : Fin n) :
-    Multiplicative.toAdd ((coreAct n σ x : ↥(coreMod n)) : PermMod n) i =
-      Multiplicative.toAdd (x : PermMod n) (σ⁻¹ i) := rfl
-
-theorem coreMod_ext {n : ℕ} {x y : ↥(coreMod n)}
-    (h : ∀ i, Multiplicative.toAdd (x : PermMod n) i = Multiplicative.toAdd (y : PermMod n) i) :
-    x = y :=
-  Subtype.ext (Multiplicative.toAdd.injective (funext h))
-
-theorem toAdd_coreMod_mul {n : ℕ} (x y : ↥(coreMod n)) (i : Fin n) :
-    Multiplicative.toAdd ((x * y : ↥(coreMod n)) : PermMod n) i =
-      Multiplicative.toAdd (x : PermMod n) i + Multiplicative.toAdd (y : PermMod n) i := rfl
-
-private theorem zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
-
 theorem toAdd_mul_coreAct_of_fix {n : ℕ} (v : ↥(coreMod n)) {w : Perm (Fin n)} {i : Fin n}
     (hw : w i = i) :
     Multiplicative.toAdd ((v * coreAct n w v : ↥(coreMod n)) : PermMod n) i = 0 := by
-  rw [toAdd_coreMod_mul, toAdd_coreAct]
+  rw [CGT.PushingUpLit.BHSSym.toAdd_mul_coreMod, CGT.PushingUpLit.BHSSym.toAdd_coreAct]
   have : w⁻¹ i = i := by
     rw [Perm.inv_eq_iff_eq]
     exact hw.symm
   rw [this]
-  exact zmod2_add_self _
+  exact two_add_self _
 
 theorem threeCycle01_facts {n : ℕ} [NeZero n] (h01 : (0 : Fin n) ≠ 1) {e : Fin n}
     (he0 : e ≠ 0) (he1 : e ≠ 1) :
@@ -542,17 +509,17 @@ theorem eq_one_of_coreFix_V4 {n : ℕ} [NeZero n] (hn : n = 5 ∨ n = 7) {x y : 
   have hx3 := hout 3 h30 h31 h32
   have hx2 : Multiplicative.toAdd (x : PermMod n) 2 = 0 := by
     have := congrArg (fun z : ↥(coreMod n) => Multiplicative.toAdd (z : PermMod n) 2) h1
-    simp only [toAdd_coreAct, l1] at this
+    simp only [CFSG.CGT.PushingUpLit.BHSSym.toAdd_coreAct, l1] at this
     rw [← this, hx3]
   have hx0 : Multiplicative.toAdd (x : PermMod n) 0 = 0 := by
     have := congrArg (fun z : ↥(coreMod n) => Multiplicative.toAdd (z : PermMod n) 0) h2
-    simp only [toAdd_coreAct, l2] at this
+    simp only [CFSG.CGT.PushingUpLit.BHSSym.toAdd_coreAct, l2] at this
     rw [← this, hx2]
   have hx1 : Multiplicative.toAdd (x : PermMod n) 1 = 0 := by
     have := congrArg (fun z : ↥(coreMod n) => Multiplicative.toAdd (z : PermMod n) 1) h2
-    simp only [toAdd_coreAct, l3] at this
+    simp only [CFSG.CGT.PushingUpLit.BHSSym.toAdd_coreAct, l3] at this
     rw [← this, hx3]
-  apply coreMod_ext
+  apply CGT.PushingUpLit.BHSSym.coreMod_ext
   intro i
   show Multiplicative.toAdd (x : PermMod n) i = 0
   by_cases hi0 : i = 0

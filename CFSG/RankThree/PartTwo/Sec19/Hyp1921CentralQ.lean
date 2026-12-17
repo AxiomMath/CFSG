@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.RankThree.PartTwo.Late.GammaZero
 import CFSG.RankThree.PartTwo.Sec8.Standing
 import CFSG.RankThree.CentralCover.FourGroupWitness
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -34,7 +35,7 @@ private theorem centralQ_mem_iff {U : Subgroup G} {x : G} :
       x ∈ U ∧ ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ CFSG.Open.pCoreOf 2 L :=
   Iff.rfl
 
-private theorem centralQ_mem_zpowers_of_isCyclic {K : Subgroup G} (hK : IsCyclic K) {c : G}
+public theorem centralQ_mem_zpowers_of_isCyclic {K : Subgroup G} (hK : IsCyclic K) {c : G}
     (hcK : c ∈ K) (hc3 : orderOf c = 3) {x : G} (hxK : x ∈ K) (hx3 : x ^ 3 = 1) :
     x ∈ Subgroup.zpowers c := by
   by_cases hx1 : x = 1
@@ -87,7 +88,7 @@ theorem Hyp1921.isCyclic_sectionCentralizer_of (h : Hyp1921 G A M N L)
     obtain ⟨F₀', hF₀'⟩ := Sylow.exists_subgroup_card_pow_prime (G := F) 3 (n := 2)
       (by rw [hj]; exact pow_dvd_pow 3 hj2)
     refine ⟨F₀'.map F.subtype, Subgroup.map_subtype_le F₀',
-      isElemAbelian_of_le hF (Subgroup.map_subtype_le F₀'), ?_⟩
+      Sec5.isElemAbelian_of_le hF (Subgroup.map_subtype_le F₀'), ?_⟩
     calc Nat.card (F₀'.map F.subtype : Subgroup G) = Nat.card F₀' :=
           Subgroup.card_map_of_injective F.subtype_injective
       _ = 3 ^ 2 := hF₀'
@@ -132,7 +133,7 @@ theorem Hyp1921.isCyclic_sectionCentralizer_of (h : Hyp1921 G A M N L)
   have hBnorm : B ≤ Subgroup.normalizer (F₀ : Set G) :=
     hBcent.trans (Subgroup.centralizer_le_normalizer _)
   have hEcard : Nat.card (F₀ ⊔ B : Subgroup G) = 81 := by
-    have hc := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hBnorm hdisj
+    have hc := inv_card_sup hBnorm hdisj
     rw [hF₀9, hB9] at hc
     omega
   have hEab : CFSG.Open.IsElemAbelian 3 (F₀ ⊔ B : Subgroup G) := by

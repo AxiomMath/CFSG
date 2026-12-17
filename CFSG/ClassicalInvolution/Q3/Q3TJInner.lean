@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TIModel
 public import CFSG.ClassicalInvolution.Q3.Q3TSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,31 +26,6 @@ theorem oddCore_eq_bot_of_quasisimple (hX : CFSG.Open.IsQuasisimple X)
       rwa [Subgroup.orderOf_mk] at this
     rw [hz] at h1
     exact (Nat.not_even_iff_odd.mpr (OddCore.odd_card X)) (even_iff_two_dvd.mpr h1)
-
-omit [Finite X] in
-theorem not_isSolvable_of_quasisimple (hX : CFSG.Open.IsQuasisimple X) :
-    ¬ Group.IsSolvable X := by
-  intro hs
-  have : Nontrivial (X ⧸ Subgroup.center X) := hX.2.toNontrivial
-  have : Nontrivial X := (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
-  have h := Group.IsSolvable.commutator_lt_top_of_nontrivial X
-  rw [hX.1] at h
-  exact lt_irrefl _ h
-
-omit [Finite X] in
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro a b hab
-  have hc : b⁻¹ * a ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 : a * x * a⁻¹ = b * x * b⁻¹ := congrArg (fun φ : MulAut X => φ x) hab
-    calc x * (b⁻¹ * a) = b⁻¹ * (b * x * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * x * a⁻¹) * a := by rw [h1]
-      _ = b⁻¹ * a * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  calc a = b * (b⁻¹ * a) := by group
-    _ = b := by rw [hc, mul_one]
 
 theorem modelOddAutRigid_inner (hX : CFSG.Open.IsQuasisimple X) (hZ : Subgroup.center X = ⊥)
     {Λ : Set (Subgroup X)} (hLie : LieSystemMod3 Λ) {z : X} (hz : orderOf z = 2) (g : X)
@@ -98,7 +74,7 @@ theorem modelOddAutRigid_inner (hX : CFSG.Open.IsQuasisimple X) (hZ : Subgroup.c
         rw [hw']
         exact Subgroup.zpow_mem_zpowers g k
     · rw [Nat.card_zpowers]
-      rwa [orderOf_injective _ (conj_injective_of_center_eq_bot hZ) g] at hodd
+      rwa [orderOf_injective _ (conj_inj_of_center_bot hZ) g] at hodd
   rw [hOC] at hle
   have hg : g = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers g))
   rw [hg, map_one]

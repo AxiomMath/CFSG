@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallClassAux
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1WeylE
 import CFSG.LocalAnalysis.StandardType.GGWAutCommon
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -124,10 +125,6 @@ private lemma hdRo7DSmE7Aux_L_range :
 
 private lemma hdRo7DSmE7Aux_L_inj : Function.Injective hdRo7DSmE7Aux_L :=
   hdRo7DSmE7Aux_F_inj
-
-private lemma hdRo7DSmE7Aux_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
 
 private noncomputable def hdRo7DSmE7Aux_K : Subgroup (DGL 6) :=
   Subgroup.closure (Set.range hdRo7DSmE7Aux_Phi)
@@ -339,7 +336,7 @@ private lemma hdRo7DSmE7Aux_linWeyl (hGen : DSmGenLeaf) (hT : DSmTransLeaf) :
     exact ⟨x, Subtype.ext hx⟩
   refine ⟨Fin 7, CoxeterMatrix.E₇, ?_, ?_⟩
   · exact GGIsWeylMatrixE.isWeylMatrix
-      (Or.inr (Or.inl ⟨Equiv.refl _, (hdRo7DSmE7Aux_reindex_refl CoxeterMatrix.E₇).symm⟩))
+      (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl CoxeterMatrix.E₇).symm⟩))
   · have hF_bij : Function.Bijective F := ⟨hF_inj, hF_surj⟩
     refine ⟨MulEquiv.ofBijective F hF_bij, ?_⟩
     intro i

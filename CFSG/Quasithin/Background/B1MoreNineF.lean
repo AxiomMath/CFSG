@@ -74,7 +74,7 @@ theorem A_trivial_fixV [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) :
 
 theorem eq_one_of_trivial_on_W [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A)
     {x : MulAut V} (hx : x ∈ FAsub G A ⊔ A) (hW : ∀ w ∈ commV (FAsub G A), x w = w) : x = 1 := by
-  obtain ⟨f, hf, a, ha, rfl⟩ := (mem_sup_iff_of_le_normalizer (A_normalizes_FA G A)).1 hx
+  obtain ⟨f, hf, a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (A_normalizes_FA G A)).1 hx
   refine P.trivial_of_trivial_W_fixV hV hW fun z hz => ?_
   rw [MulAut.mul_apply, P.A_trivial_fixV hV z hz a ha]
   exact hz f hf
@@ -93,7 +93,7 @@ theorem A'_le_FA_sup_A [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {A' : Subgroup (Mu
     mem_stabSub_of_invariant (hinv a' ha') (hinv a'⁻¹ (A'.inv_mem ha'))
   have hψ : resHom (Wsub G A) ⟨a', hstab⟩ ∈ Fbar G A ⊔ Abar G A := hHtop _
   obtain ⟨φf, hφf, φa, hφa, hψeq⟩ :=
-    (mem_sup_iff_of_le_normalizer (Abar_normalizes_Fbar G A)).1 hψ
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Abar_normalizes_Fbar G A)).1 hψ
   obtain ⟨gf, hgf, rfl⟩ := mem_autSub.1 hφf
   obtain ⟨ga, hga, rfl⟩ := mem_autSub.1 hφa
   have hact : ∀ w ∈ Wsub G A, a' w = (gf : MulAut V) ((ga : MulAut V) w) := by
@@ -141,7 +141,7 @@ theorem GY_equiv [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) :
   have hrange : ρ.range = Hbar G A := by
     apply le_antisymm
     · rintro _ ⟨x, rfl⟩
-      obtain ⟨f, hf, a, ha, hxeq⟩ := (mem_sup_iff_of_le_normalizer (A_normalizes_FA G A)).1 x.2
+      obtain ⟨f, hf, a, ha, hxeq⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (A_normalizes_FA G A)).1 x.2
       have hfs : f ∈ stabSub (Wsub G A) := FA_le_stab G A hf
       have has : a ∈ stabSub (Wsub G A) := P.A_le_stab ha
       have h1 : (⟨(x : MulAut V), hle x.2⟩ : ↥(stabSub (Wsub G A))) = ⟨f, hfs⟩ * ⟨a, has⟩ :=

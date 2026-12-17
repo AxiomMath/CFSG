@@ -9,6 +9,9 @@ import CFSG.Certificates.Kernel.Q47KOSound
 import CFSG.Certificates.Kernel.Q47KRunSound
 import CFSG.Certificates.Kernel.Q47KGlue
 import CFSG.Certificates.Kernel.FusYKSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -25,7 +28,7 @@ theorem ord3_eq {t : Nat} (ht : PP 64 7 t) :
     (eqA 64 (powN 64 (unpack 64 7 t) 3) (idA 64) && !(eqA 64 (unpack 64 7 t) (idA 64))) = ord3 t := by
   rw [HeAutK.powN_PP ht 3, eqA_id_PP (HeAutK.pw_PP ht 3), eqA_id_PP ht]
   unfold ord3
-  rw [andB_eq, notB_eq]
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq]
 
 theorem runK_facts {gs : List (Array Nat)} {G : Nat → Nat} {fuel m : Nat} (b : Bound 64 7 gs G)
     (hl : (runK 64 7 gs.length G fuel).length = m) (hm : m ≤ fuel) (hf : fuel ≤ 4000) :
@@ -80,7 +83,7 @@ theorem cls_sound {trans : List (List (Array Nat))} {OP : List Nat}
       simp only [Function.comp_apply]
       rw [conjA_PP pt pk, FusYK.inLN_memK (pt.conjK pk) pE]
     rw [eall]
-    simp only [orB_eq, notB_eq, Bool.or_eq_true] at h ⊢
+    simp only [HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.or_eq_true] at h ⊢
     rcases h with h | h | h | h
     · exact Or.inl (Or.inl (Or.inl h))
     · exact Or.inl (Or.inl (Or.inr h))
@@ -106,7 +109,7 @@ theorem rep_sound {form : Array Nat} {Qg reps : List (Array Nat)} {z : Array Nat
   have pR : ∀ v < 64, PP n w (REP v) := fun v hv => PP_bound hsz bR (by omega)
   have gR : ∀ v < 64, reps[v]! = unpack n w (REP v) := fun v hv => (bR v (by omega)).1
   unfold repK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨r1, r2, r3, r4, r5⟩ := h
   subst hz
   unfold repCheckG
@@ -127,7 +130,7 @@ theorem rep_sound {form : Array Nat} {Qg reps : List (Array Nat)} {z : Array Nat
     have hv' := List.mem_range.1 hv
     have huv : u ^^^ v < 64 := Nat.xor_lt_two_pow (n := 6) hu' hv'
     have hr := CFSG.KC.Pack.allN_spec (CFSG.KC.Pack.allN_spec r3 u hu') v hv'
-    rw [strictB_eq', orB_eq] at hr
+    rw [CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq] at hr
     rw [gR u hu', gR v hv', gR _ huv, mulN_PP (pR u hu') (pR v hv'),
       eqA_PP ((pR u hu').mul (pR v hv')) (pR _ huv), mulN_PP (pR _ huv) pz,
       eqA_PP ((pR u hu').mul (pR v hv')) ((pR _ huv).mul pz)]
@@ -137,18 +140,18 @@ theorem rep_sound {form : Array Nat} {Qg reps : List (Array Nat)} {z : Array Nat
     have hk' := List.mem_range.1 hk
     have pk := pQ k hk'
     have hr := CFSG.KC.Pack.allN_spec r4 k hk'
-    rw [strictB_eq', anyN_eq] at hr
+    rw [CFSG.KS.PF.strictB_eqP, anyN_eq] at hr
     simp only [Function.comp_apply]
     rw [← hr]
-    refine HexaK.any_congr_mem fun v hv => ?_
+    refine KTabPack.any_congr_mem fun v hv => ?_
     have hv' := List.mem_range.1 hv
-    rw [gR v hv', eqA_PP pk (pR v hv'), mulN_PP (pR v hv') pz, eqA_PP pk ((pR v hv').mul pz), orB_eq]
+    rw [gR v hv', eqA_PP pk (pR v hv'), mulN_PP (pR v hv') pz, eqA_PP pk ((pR v hv').mul pz), HeAutK.oB_eq]
     rfl
   · rw [List.all_eq_true]
     intro v hv
     have hv' := List.mem_range.1 hv
     have hr := CFSG.KC.Pack.allN_spec r5 v hv'
-    rw [strictB_eq', orB_eq] at hr
+    rw [CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq] at hr
     rw [gR v hv', mulN_PP (pR v hv') (pR v hv'), eqA_id_PP ((pR v hv').mul (pR v hv')),
       eqA_PP ((pR v hv').mul (pR v hv')) pz, beq_nat, beq_nat]
     exact hr
@@ -178,9 +181,9 @@ theorem imgs_sound {reps gs ds : List (Array Nat)} {z : Array Nat} {REP G Dm : N
   have hv' := List.mem_range.1 hv
   have pgk := (hg k hkg).2
   have hdv := pd.2.1 v hv'
-  rw [strictB_eq', strictB_eq', unpack_get64 hv', (bR _ hdv).1, (bR v hv').1,
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelLC.Q47.unpack_get47 hv', (bR _ hdv).1, (bR v hv').1,
     conjA_PP pgk (bR v hv').2, eqA_PP (pgk.conjK (bR v hv').2) (bR _ hdv).2,
-    mulN_PP (bR _ hdv).2 pz, eqA_PP (pgk.conjK (bR v hv').2) ((bR _ hdv).2.mul pz), orB_eq]
+    mulN_PP (bR _ hdv).2 pz, eqA_PP (pgk.conjK (bR v hv').2) ((bR _ hdv).2.mul pz), HeAutK.oB_eq]
   rfl
 
 theorem pin_get {gs : List (Array Nat)} {g : Nat} {G : Nat → Nat} {N : Nat} {T E S : Nat → Nat}
@@ -210,7 +213,7 @@ theorem model_sound {d : QD} {m : MD} {k : ModelK} {GY : Nat → Nat} {OP : List
   obtain ⟨⟨⟨⟨r1, r2⟩, r3⟩, r4⟩, r5⟩ := hr
   have hm := h.model
   unfold modelB modelYK at hm
-  simp only [andB_eq, Bool.and_eq_true] at hm
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hm
   obtain ⟨y1, y2, y3, y4, y5⟩ := hm
   have hi := h.img
   simp only [Bool.and_eq_true] at hi
@@ -262,10 +265,10 @@ theorem model_sound {d : QD} {m : MD} {k : ModelK} {GY : Nat → Nat} {OP : List
     · have b := CFSG.KC.Pack.allN_spec (CFSG.KC.Pack.allN_spec y4 (2 + i) (by omega)) j hj
       unfold kPts at b
       rwa [(kl i hi).2] at b
-  have k0 : m.ke[0]! = m.ke.getD 0 [] := by rw [FusYK.getElem!_getD, hd]
-  have k1 : m.ke[1]! = m.ke.getD 1 [] := by rw [FusYK.getElem!_getD, hd]
-  have k2 : m.kf[0]! = m.kf.getD 0 [] := by rw [FusYK.getElem!_getD, hd]
-  have k3 : m.kf[1]! = m.kf.getD 1 [] := by rw [FusYK.getElem!_getD, hd]
+  have k0 : m.ke[0]! = m.ke.getD 0 [] := by rw [getElem!_getD, hd]
+  have k1 : m.ke[1]! = m.ke.getD 1 [] := by rw [getElem!_getD, hd]
+  have k2 : m.kf[0]! = m.kf.getD 0 [] := by rw [getElem!_getD, hd]
+  have k3 : m.kf[1]! = m.kf.getD 1 [] := by rw [getElem!_getD, hd]
   unfold modelCheckG
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, by rw [hke]; rfl⟩, by rw [hkf]; rfl⟩,
@@ -328,7 +331,7 @@ theorem model_sound {d : QD} {m : MD} {k : ModelK} {GY : Nat → Nat} {OP : List
       (by rw [← hkef, hl2]; decide) (by decide)
     rw [← hkef] at pK eK cK
     rw [hl2] at cK
-    rw [FusYK.getElem!_getD m.ke, FusYK.getElem!_getD m.kf, hd, Bool.and_eq_true]
+    rw [getElem!_getD m.ke, getElem!_getD m.kf, hd, Bool.and_eq_true]
     refine ⟨cK, all_bound bY fun y hy => ?_⟩
     have pc : PP 64 7 (k.CP (2 * i + j)) := PP_bound hsz64 h.c (by omega)
     rw [eK, (h.c (2 * i + j) (by omega)).1, conjA_PP pc (pY y (by omega)),

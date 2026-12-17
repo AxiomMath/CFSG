@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Field
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Omega
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,11 +34,6 @@ theorem nonempty_eqLocus_mulEquiv {X Y M : Type*} [Group X] [Group Y] [Group M] 
       exact hy
   exact ⟨(Subgroup.equivMapOfInjective _ τ.toMonoidHom τ.injective).trans
     ((MulEquiv.subgroupCongr hmap).trans (MonoidHom.ofInjective hι).symm)⟩
-
-theorem pow_three_mod_three (a : ℕ) : a ^ 3 % 3 = a % 3 := by
-  have h : a % 3 = 0 ∨ a % 3 = 1 ∨ a % 3 = 2 := by omega
-  rw [Nat.pow_mod]
-  rcases h with h | h | h <;> rw [h]
 
 section Linear
 
@@ -88,8 +85,8 @@ theorem fixedPoints_facts_of_mulEquiv_projSL {X : Type} [Group X] [Finite K]
   obtain ⟨eC⟩ := nonempty_eqLocus_mulEquiv τ α _ hinj fun y => by
     rw [hτ]
     exact mem_range_proj_comp_map_iff hK σ y
-  refine ⟨center_eq_bot_of_mulEquiv_of_center_eq_bot eC ?_,
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv eC.symm
+  refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv eC ?_,
+    LocalCores.isQuasisimple_of_mulEquiv eC.symm
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 (fixedField σ) le_rfl)⟩
   rw [← scalars_eq_center, scalars_three_eq_bot_of_mod_three hK₀]
 
@@ -155,8 +152,8 @@ theorem fixedPoints_facts_of_mulEquiv_unitaryPSU {X : Type} [Group X]
     intro h3
     simp only [Prod.mk.injEq, true_and] at h3
     omega
-  refine ⟨center_eq_bot_of_mulEquiv_of_center_eq_bot eC ?_,
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv eC.symm
+  refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv eC ?_,
+    LocalCores.isQuasisimple_of_mulEquiv eC.symm
       (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card
         (by rw [hcard, ← pow_mul, mul_comm]) le_rfl hnq).1⟩
   rw [center_unitarySU_three (h := h₀) hq₀2, unitaryScalars_three_eq_bot_of_mod_three h₀ hq₀]

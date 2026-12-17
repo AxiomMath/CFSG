@@ -133,7 +133,7 @@ theorem sec414t_normalizes {A A0 TG : Subgroup G} {n k a₀ z : G} (S : Sec414Sy
   have hne : conjSubgroup k A ⊓ conjSubgroup n (conjSubgroup k A) ≠ ⊥ := by
     rw [← conjSubgroup_mul]
     exact sec414t_inf_ne_bot hfC hfCn hc hc' ((hfk _ hc).mp) ((hfnk _ hc').mp) hc0 hc0' hfcc' hCCn
-  exact conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI (S.conj k).ti hne)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI (S.conj k).ti hne)
 
 theorem sec414t_contra_of_le {A A0 V : Subgroup G} {k a₀ z : G} (S : Sec414Sys A A0)
     (hpartner : ∀ P : Subgroup G, IsPGroup 2 P → P ≤ centralizer (A : Set G) →

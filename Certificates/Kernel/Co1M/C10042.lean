@@ -17,6 +17,9 @@ public import Certificates.Kernel.Co1M.C10037
 public import CFSG.Certificates.Kernel.SortTreeSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.Co1M.GmsPathSound
 
 public section
 
@@ -29,8 +32,6 @@ open CFSG.KC.Co1M CFSG.KC.VecK CFSG.KC.M1F2 CFSG.KD.Co1M CFSG.KC.SortTree CFSG.K
   CFSG.Sporadic.Co1.Module.Pairs CFSG.Sporadic.Co1.S365Native CFSG.Sporadic.Co1.InvNative
   CFSG.Sporadic.Co1.S365CentNative
 
-theorem lt42 {a b c : ℕ} (h : a < b) (e : b = c) : a < c := e ▸ h
-
 theorem t42_slices : ∀ q < 488, t42S q = true := by
   intro q hq
   by_cases h0 : q < 122
@@ -39,14 +40,14 @@ theorem t42_slices : ∀ q < 488, t42S q = true := by
     change a + (q - a) = q
     omega
   by_cases h1 : q < 244
-  · have := T42x1.all (q - 122) (lt42 (b := 122) (by omega) rfl)
+  · have := T42x1.all (q - 122) (Nat.lt_of_lt_of_eq (m := 122) (by omega) rfl)
     unfold t42F1 at this
     rwa [e 122 (by omega)] at this
   by_cases h2 : q < 366
-  · have := T42x2.all (q - 244) (lt42 (b := 122) (by omega) rfl)
+  · have := T42x2.all (q - 244) (Nat.lt_of_lt_of_eq (m := 122) (by omega) rfl)
     unfold t42F2 at this
     rwa [e 244 (by omega)] at this
-  · have := T42x3.all (q - 366) (lt42 (b := 122) (by omega) rfl)
+  · have := T42x3.all (q - 366) (Nat.lt_of_lt_of_eq (m := 122) (by omega) rfl)
     unfold t42F3 at this
     rwa [e 366 (by omega)] at this
 
@@ -63,16 +64,12 @@ theorem t42_chunk : ∀ c < 7797, chunkOK act42 3 (fun _ => true) 40 C42tab 4989
 
 theorem t42_tree : treeOK act42 3 (fun _ => true) 40 C42tab 498960 24 5 19 64 7797 = true := by
   unfold treeOK
-  rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.ble_iff, CFSG.KC.SortTree.allN_iff]
+  rw [CFSG.KC.SortTree.andB_true_iff, CFSG.ble_gl, CFSG.KC.SortTree.allN_iff]
   exact ⟨by norm_num, t42_chunk⟩
-
-theorem nIf42 (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
 
 theorem canonK_eq (x y v : Nat) : canonK x y v = canon4 x y v := by
   unfold canonK canon4 minK
-  simp only [nIf42, Nat.ble_eq, Nat.min_def]
+  simp only [CFSG.KC.SlpM.chk_nIf, Nat.ble_eq, Nat.min_def]
   rfl
 
 theorem canon4_cases (v : ℕ) :
@@ -86,29 +83,6 @@ theorem canon4_cases (v : ℕ) :
     · exact ⟨4, by simp, by rw [h, h']⟩
     · exact ⟨6, by simp, by rw [h, h', Nat.xor_assoc]; rfl⟩
 
-theorem xor42_cancel (v k : ℕ) : v ^^^ k ^^^ k = v := by
-  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-
-theorem canon4_xor2 (v : ℕ) : canon4 2 4 (v ^^^ 2) = canon4 2 4 v := by
-  unfold canon4
-  rw [xor42_cancel]
-  omega
-
-theorem canon4_xor4 (v : ℕ) : canon4 2 4 (v ^^^ 4) = canon4 2 4 v := by
-  unfold canon4
-  have e1 : v ^^^ 4 ^^^ 2 = v ^^^ 2 ^^^ 4 := by
-    rw [Nat.xor_assoc, Nat.xor_comm 4 2, ← Nat.xor_assoc]
-  rw [xor42_cancel, e1, xor42_cancel]
-  omega
-
-theorem canon4_xorK {v k : ℕ} (hk : k = 0 ∨ k = 2 ∨ k = 4 ∨ k = 6) :
-    canon4 2 4 (v ^^^ k) = canon4 2 4 v := by
-  rcases hk with rfl | rfl | rfl | rfl
-  · rw [Nat.xor_zero]
-  · exact canon4_xor2 v
-  · exact canon4_xor4 v
-  · rw [show (6 : ℕ) = 2 ^^^ 4 by decide, ← Nat.xor_assoc, canon4_xor4, canon4_xor2]
-
 theorem fix42K {l k : ℕ} (hl : l < 3) (hk : k = 0 ∨ k = 2 ∨ k = 4 ∨ k = 6) :
     vmF 24 (CFSG.KC.Co1F2.getL 0 [CT0, CT1, CT2] l) k = k := by
   rcases (by omega : l = 0 ∨ l = 1 ∨ l = 2) with rfl | rfl | rfl <;>
@@ -118,7 +92,7 @@ theorem act42_canon {l : ℕ} (hl : l < 3) (v : ℕ) :
     act42 l (canon4 2 4 v) = canon4 2 4 (vmF 24 (CFSG.KC.Co1F2.getL 0 [CT0, CT1, CT2] l) v) := by
   obtain ⟨k, hk, e⟩ := canon4_cases v
   unfold act42
-  rw [canonK_eq, e, CFSG.KC.GmsPath.vmF_xor, fix42K hl hk, canon4_xorK hk]
+  rw [canonK_eq, e, CFSG.KC.GmsPath.vmF_xor, fix42K hl hk, CFSG.Monster.GMS.S365.canon4_xor hk]
 
 theorem reach42_word {x : ℕ} (h : Reach act42 3 40 x) : ∃ w : List ℕ, (∀ l ∈ w, l < 3) ∧
     canon4 2 4 (w.foldl (fun acc l => vmF 24 (CFSG.KC.Co1F2.getL 0 [CT0, CT1, CT2] l) acc) 40) =

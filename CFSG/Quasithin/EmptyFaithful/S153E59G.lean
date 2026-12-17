@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E59F
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -62,9 +63,9 @@ theorem U_le_oTwoUpper (cx : Ctx15350 T Mc M V₁ V₂ t) (hH : HStarFacts cx)
   have hUKnorm : Mc ≤ Subgroup.normalizer ((U ⊓ K : Subgroup G) : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hUnorm hg, hKnorm hg⟩
   have hZN₀ : Z ≤ (U ⊓ K) ⊔ Z := le_sup_right
-  have hN₀U : (U ⊓ K) ⊔ Z ≤ U := sup_le inf_le_left (Z_le_U cx)
+  have hN₀U : (U ⊓ K) ⊔ Z ≤ U := sup_le inf_le_left (S153E56a.Z_le_U cx)
   have hnorm : Mc ≤ Subgroup.normalizer (((U ⊓ K) ⊔ Z : Subgroup G) : Set G) :=
-    B2F.le_normalizer_sup hUKnorm hZnorm
+    A1a.le_normalizer_sup hUKnorm hZnorm
   rcases hirr _ hZN₀ hN₀U hnorm with hN | hN
   · exfalso
     refine not_oTwoUpper_le_pCoreOf cx hH fun k hk => ?_
@@ -90,8 +91,8 @@ theorem U_le_oTwoUpper (cx : Ctx15350 T Mc M V₁ V₂ t) (hH : HStarFacts cx)
     rw [hmul] at haN hbN
     obtain ⟨a₀, ha₀, z₁, hz₁, rfl⟩ := haN
     obtain ⟨b₀, hb₀, z₂, hz₂, rfl⟩ := hbN
-    have hz₁M : z₁ ∈ Mc := U_le_Mc cx (Z_le_U cx hz₁)
-    have hz₂M : z₂ ∈ Mc := U_le_Mc cx (Z_le_U cx hz₂)
+    have hz₁M : z₁ ∈ Mc := U_le_Mc cx (S153E56a.Z_le_U cx hz₁)
+    have hz₂M : z₂ ∈ Mc := U_le_Mc cx (S153E56a.Z_le_U cx hz₂)
     have ha₀M : a₀ ∈ Mc := U_le_Mc cx ha₀.1
     have hb₀M : b₀ ∈ Mc := U_le_Mc cx hb₀.1
     have h1 : z₁ * (b₀ * z₂) = (b₀ * z₂) * z₁ := by
@@ -104,7 +105,7 @@ theorem U_le_oTwoUpper (cx : Ctx15350 T Mc M V₁ V₂ t) (hH : HStarFacts cx)
         _ = (b₀ * z₂) * z₁ := by group
     have h2 : z₂ * a₀ = a₀ * z₂ := (Z_central cx ha₀M hz₂).symm
     have hcomm : ⁅a₀ * z₁, b₀ * z₂⁆ = ⁅a₀, b₀⁆ := by
-      rw [commutator_mul_central_left h1, commutator_mul_central_right h2]
+      rw [commutatorElement_mul_left_of_commute h1, commutator_mul_right_of_commute h2]
     have hcZ : ⁅a₀ * z₁, b₀ * z₂⁆ ∈ Z := by
       rw [commutatorElement_def]
       exact commutator_U (cx := cx) (hN₀U (by rw [hN]; exact ha)) (hN₀U (by rw [hN]; exact hb))
@@ -119,7 +120,7 @@ theorem U_le_oTwoUpper (cx : Ctx15350 T Mc M V₁ V₂ t) (hH : HStarFacts cx)
       exact (U ⊓ K).mul_mem ((U ⊓ K).mul_mem ((U ⊓ K).mul_mem ha₀ hb₀) ((U ⊓ K).inv_mem ha₀))
         ((U ⊓ K).inv_mem hb₀)
     have hZ0 : Z ≤ U ⊓ K := by
-      refine le_of_card_eq_two_of_inf_ne_bot (card_Z cx) ?_
+      refine le_of_card_eq_two_of_inf_ne_bot (S153E57.Z_card cx) ?_
       intro hbot
       have : ⁅a₀, b₀⁆ ∈ Z ⊓ (U ⊓ K) := ⟨hcZ, hc0⟩
       rw [hbot, Subgroup.mem_bot] at this

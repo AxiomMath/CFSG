@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {T M L D H K : Subgroup G} {q : ℕ}
 theorem A2Cfg.G2_le_centralizer_Z (h36 : A36ForSQTK) (c : A2Cfg G T M L D H K q) :
     a2G2 K T ≤ Subgroup.centralizer (a2Z T : Set G) :=
   sup_le (nf_conjClosure_le_centralizer_Z h36 c.nf.hyp c.nf.inH_H₀ c.nf.K_comp c.nf.nonfaithful)
-    (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T)
+    (A5.T_le_centralizer_omegaOneCenter T)
 
 theorem leaf_E6i (h36 : A36ForSQTK) :
     ∀ (G : Type) [Group G] [Finite G] (T M L D H K : Subgroup G) (q : ℕ),

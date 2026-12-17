@@ -44,17 +44,6 @@ section Cards
 
 variable {G Y : Type*} [Group G] [Group Y]
 
-theorem card_inf_centralizer_eq (K : Subgroup G) {z : G} (hz : z ∈ K) :
-    Nat.card ↥(K ⊓ centralizer ({z} : Set G)) =
-      Nat.card ↥(centralizer ({(⟨z, hz⟩ : ↥K)} : Set ↥K)) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨⟨x.1, x.2.1⟩, mem_centralizer_singleton_iff.2 (Subtype.ext
-        (mem_centralizer_singleton_iff.1 x.2.2))⟩
-      invFun := fun y => ⟨y.1.1, y.1.2, mem_centralizer_singleton_iff.2
-        (congrArg Subtype.val (mem_centralizer_singleton_iff.1 y.2))⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
 theorem card_centralizer_eq_of_mulEquiv {X : Type*} [Group X] (e : X ≃* Y) (a : X) :
     Nat.card ↥(centralizer ({a} : Set X)) = Nat.card ↥(centralizer ({e a} : Set Y)) :=
   Nat.card_congr
@@ -73,29 +62,6 @@ theorem card_inf_centralizer_eq_of_equiv {K : Subgroup G} {D : Subgroup Y} (e : 
       Nat.card ↥(D ⊓ centralizer ({(e ⟨z, hz⟩ : Y)} : Set Y)) := by
   rw [card_inf_centralizer_eq K hz, card_centralizer_eq_of_mulEquiv e ⟨z, hz⟩]
   exact (card_inf_centralizer_eq D (e ⟨z, hz⟩).2).symm
-
-theorem card_centralizer_mul_card_class {H : Type*} [Group H] [Finite H] (g : H) :
-    Nat.card ↥(centralizer ({g} : Set H)) * Nat.card (ConjClasses.mk g).carrier = Nat.card H := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (MulAction.stabilizer (ConjAct H) g)
-  have h2 : Nat.card (MulAction.orbit (ConjAct H) g) =
-      Nat.card (ConjAct H ⧸ MulAction.stabilizer (ConjAct H) g) :=
-    Nat.card_congr (MulAction.orbitEquivQuotientStabilizer (ConjAct H) g)
-  have h3 : Nat.card (ConjAct H) = Nat.card H := Nat.card_congr ConjAct.ofConjAct.toEquiv
-  have h4 : Nat.card ↥(centralizer ({g} : Set H)) =
-      Nat.card ↥(MulAction.stabilizer (ConjAct H) g) :=
-    Nat.card_congr
-      { toFun := fun x => ⟨ConjAct.toConjAct x.1, by
-          rw [MulAction.mem_stabilizer_iff, ConjAct.smul_def]
-          simp only [ConjAct.ofConjAct_toConjAct]
-          exact mul_inv_eq_iff_eq_mul.2 (mem_centralizer_singleton_iff.1 x.2)⟩
-        invFun := fun y => ⟨ConjAct.ofConjAct y.1, by
-          have := y.2
-          rw [MulAction.mem_stabilizer_iff, ConjAct.smul_def] at this
-          exact mem_centralizer_singleton_iff.2 (mul_inv_eq_iff_eq_mul.1 this)⟩
-        left_inv := fun x => Subtype.ext (by simp)
-        right_inv := fun y => Subtype.ext (by simp) }
-  rw [h4, ← ConjAct.orbit_eq_carrier_conjClasses, h2, mul_comm, ← h1, h3]
 
 end Cards
 
@@ -143,7 +109,7 @@ end Cards0
 
 theorem factorization_two_pow_mul {m : ℕ} (k : ℕ) (hm0 : m ≠ 0) (hm : ¬ 2 ∣ m) :
     (2 ^ k * m).factorization 2 = k := by
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 

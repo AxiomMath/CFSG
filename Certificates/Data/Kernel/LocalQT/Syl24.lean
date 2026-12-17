@@ -107,3 +107,10 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.W CFSG.KC.LQT.T2
 end CFSG.KC.LQT.Syl
 
 end
+
+namespace CFSG.KC.LQT.BS.Pf
+
+public theorem _root_.CFSG.KC.LQT.CM.letN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.LQT.Syl.letN y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.LQT.BS.Pf

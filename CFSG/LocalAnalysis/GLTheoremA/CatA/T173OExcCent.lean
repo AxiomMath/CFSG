@@ -147,7 +147,7 @@ private theorem isComponent_stdLayer_subgroupOf_toralCentralizer {p : ℕ} {a : 
       hstd.2.2.2.1.2.1 (adjointGroup τ F).subtype (adjointGroup τ F).subtype_injective
     rwa [map_centralizer_eq_toralCentralizer a hd] at h
   have hqLm : CFSG.Open.IsQuasisimple ↥((stdLayer d).map (adjointGroup τ F).subtype) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.equivMapOfInjective (stdLayer d) (adjointGroup τ F).subtype
         (adjointGroup τ F).subtype_injective) hstd.2.2.2.1.2.2
   exact (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hLmX).1
@@ -263,7 +263,7 @@ theorem rootDiagUnit_mem_adjointGroup_of_exc
   rcases hτ with rfl | rfl | rfl | rfl
   · exact CFSG.ComponentClassification.CatFC.DS81.Ex.rootDiagUnit_mem_adjointGroup_of_charTwo
       (by simp) (ringChar.eq F 2) b
-  · refine CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup (x := rootDiagUnit .E6 b) ?_
+  · refine RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (x := rootDiagUnit .E6 b) ?_
     exact TableBExc.fullp_E6 hp.one_lt
       ((Nat.coprime_primes Nat.prime_three hp).2 (Ne.symm (hp3 rfl))) b hb
   · exact CFSG.ComponentClassification.CatFC.DS81.Ex.rootDiagUnit_mem_adjointGroup_of_charTwo

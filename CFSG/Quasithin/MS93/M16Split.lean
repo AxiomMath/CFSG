@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.M16Spr
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.Quasithin.MS93.M16
 open CFSG.Quasithin Matrix
 
 variable {F : Type} [Field F] {V : Type*} [CommGroup V]
-
-omit [Field F] in
-theorem card_fin3_fun [Finite F] : Nat.card (Multiplicative (Fin 3 → F)) = Nat.card F ^ 3 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3),
-    Fintype.card_fin]
 
 theorem injective_of_natural_quotient [CharP F 2] [Finite F] [Finite V]
     {ρ : SL3 F →* MulAut V} {C : Subgroup V}

@@ -81,14 +81,14 @@ theorem exists_two_others (hS : Sit H M S) {l β : Geo H M} (hl : vtype l = true
 theorem Vn_le_Wb_self (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = false) :
     Vn β ≤ Wb β := by
   refine iSup₂_le fun l hl => ?_
-  have hlt := vtype_nbr_S5 hβ hl
+  have hlt := S34.cii_vtype_true hβ hl
   obtain ⟨δ, δ', hδ, hδ', hδβ, hδ'β, hne⟩ := exists_two_others hS hlt (mem_nbrs_symm.mp hl)
   have hsup := (Zv_ne hS hlt hδ hδ' hne).2.1
   rw [← hsup]
   refine sup_le ?_ ?_
-  · refine (Zv_le_Vn_S5 hS (vtype_nbr_S3 hlt hδ)).trans (Vn_le_Wb ?_)
+  · refine (Zv_le_Vn_S5 hS (Kleidman.F204.vtype_nbr_false hlt hδ)).trans (Vn_le_Wb ?_)
     exact dist_eq_two_iff.mpr ⟨l, hl, hδ, hδβ⟩
-  · refine (Zv_le_Vn_S5 hS (vtype_nbr_S3 hlt hδ')).trans (Vn_le_Wb ?_)
+  · refine (Zv_le_Vn_S5 hS (Kleidman.F204.vtype_nbr_false hlt hδ')).trans (Vn_le_Wb ?_)
     exact dist_eq_two_iff.mpr ⟨l, hl, hδ', hδ'β⟩
 
 theorem Wb_eq_iSup_Wl (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = false) :
@@ -180,7 +180,7 @@ theorem Wb_normal (β : Geo H M) : stab β ≤ Subgroup.normalizer (Wb β : Set 
     rw [hfix, hρ] at h
     exact h
   intro x hx
-  refine mem_normalizer_of_conjSub_eq (le_antisymm (key x hx) ?_)
+  refine SBc13.mem_normalizer_of_conjSub_eq_self (le_antisymm (key x hx) ?_)
   rw [le_conjSub_iff]
   exact key x⁻¹ (inv_mem hx)
 
@@ -189,3 +189,40 @@ end S35.Std
 end F53.Stellmacher
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.E10
+open CosetGeom
+open F53
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G}
+
+omit [Finite G] in
+public theorem Wl_smul (g : ↥(H ⊔ M)) (l : Geo H M) : Wl (g • l) = conjSub (g : G) (Wl l) := by
+  unfold Wl
+  apply le_antisymm
+  · refine iSup₂_le fun δ hδ => ?_
+    obtain ⟨δ', rfl⟩ : ∃ δ', δ = g • δ' := ⟨g⁻¹ • δ, by simp⟩
+    have hδ' : δ' ∈ nbrs l := (Std.smul_mem_nbrs_iff' g).mp hδ
+    rw [Vn_smul]
+    exact conjSub_mono _ (le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs l) => Vn δ)
+      δ' hδ' le_rfl)
+  · rw [conjSub_le_iff]
+    refine iSup₂_le fun δ hδ => ?_
+    rw [← conjSub_le_iff, ← Vn_smul]
+    exact le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs (g • l)) => Vn δ)
+      (g • δ) ((Std.smul_mem_nbrs_iff' g).mpr hδ) le_rfl
+
+end CFSG.Quasithin.F53.Stellmacher.S35.E10
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.E10
+open CosetGeom
+open F53
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem Wl_le_Wb (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false) (hl : l ∈ nbrs β) :
+    Wl l ≤ Wb β := by
+  rw [Std.Wb_eq_iSup_Wl hS hβ]
+  exact le_iSup₂_of_le (f := fun (l : Geo H M) (_ : l ∈ nbrs β) => Wl l) l hl le_rfl
+
+end CFSG.Quasithin.F53.Stellmacher.S35.E10

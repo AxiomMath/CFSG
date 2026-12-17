@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.Defs
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -89,17 +92,6 @@ theorem natCard_inf_mul_natCard_sup (Z A : Subgroup G)
 
 @[expose] def Zc (z : G) : Subgroup G := (Subgroup.center ↥(Fz z)).map (Fz z).subtype
 
-theorem eq_of_orderOf_eq_two_of_cyclic {P : Type} [Group P] [Finite P] [IsCyclic P] {a b : P}
-    (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  have : Fintype P := Fintype.ofFinite P
-  have hdvd : 2 ∣ Fintype.card P := by
-    rw [← ha]
-    exact orderOf_dvd_card
-  have hcard := IsCyclic.card_orderOf_eq_totient hdvd
-  rw [Nat.totient_two] at hcard
-  exact Finset.card_le_one.1 hcard.le a (Finset.mem_filter.2 ⟨Finset.mem_univ _, ha⟩) b
-    (Finset.mem_filter.2 ⟨Finset.mem_univ _, hb⟩)
-
 theorem involution_eq_one_or_eq {Z : Subgroup G} (hZc : IsCyclic Z) {z : G} (hz : orderOf z = 2)
     (hzZ : z ∈ Z) {x : G} (hx : x ∈ Z) (hx2 : x ^ 2 = 1) : x = 1 ∨ x = z := by
   by_cases h1 : x = 1
@@ -142,20 +134,6 @@ theorem mem_zpowers_of_central {A : Subgroup G} (hA : IsExtraspecialPGroup 2 A)
   refine Subgroup.mem_zpowers_iff.mpr ⟨n, ?_⟩
   have := congrArg Subtype.val hn
   simpa [hzAdef] using this
-
-omit [Finite G] in
-theorem comm_of_mem_cyclic {Z : Subgroup G} (hZc : IsCyclic Z) {x y : G} (hx : x ∈ Z)
-    (hy : y ∈ Z) : x * y = y * x := by
-  have : IsMulCommutative ↥Z := inferInstance
-  have h : (⟨x, hx⟩ : ↥Z) * ⟨y, hy⟩ = ⟨y, hy⟩ * ⟨x, hx⟩ :=
-    IsMulCommutative.is_comm.comm _ _
-  exact congrArg Subtype.val h
-
-omit [Finite G] in
-theorem mem_sup_iff' {Z A : Subgroup G} (hAc : ∀ c ∈ Z, ∀ a ∈ A, c * a = a * c) {x : G} :
-    x ∈ Z ⊔ A ↔ ∃ c ∈ Z, ∃ a ∈ A, x = c * a := by
-  rw [sup_eq_mulSubgroup Z A hAc]
-  rfl
 
 theorem sq_mem_zpowers_of_extraspecial {A : Subgroup G} (hA : IsExtraspecialPGroup 2 A)
     (hcardA : Nat.card A = 8) {z : G} (hzA : z ∈ A) (hz : orderOf z = 2)
@@ -227,7 +205,7 @@ theorem unpack {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) :
     obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hx
     have hwF : (w : G) ∈ Z ⊔ A := by rw [hsup]; exact w.2
     show (w : G) ∈ Z
-    obtain ⟨c, hc, a, ha, hwca⟩ := (mem_sup_iff' hAcomm).mp hwF
+    obtain ⟨c, hc, a, ha, hwca⟩ := (mem_sup_iff_mul_of_commute hAcomm).mp hwF
     have hac : ∀ b ∈ A, a * b = b * a := by
       intro b hb
       have hbF : b ∈ Fz z := by rw [← hsup]; exact Subgroup.mem_sup_right hb
@@ -251,13 +229,13 @@ theorem unpack {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) :
     intro g
     apply Subtype.ext
     have hgF : (g : G) ∈ Z ⊔ A := by rw [hsup]; exact g.2
-    obtain ⟨c, hc, a, ha, hga⟩ := (mem_sup_iff' hAcomm).mp hgF
+    obtain ⟨c, hc, a, ha, hga⟩ := (mem_sup_iff_mul_of_commute hAcomm).mp hgF
     simp only [Subgroup.coe_mul]
     rw [hga]
     calc c * a * x = c * (a * x) := by group
       _ = c * (x * a) := by rw [hAcomm x hx a ha]
       _ = (c * x) * a := by group
-      _ = (x * c) * a := by rw [comm_of_mem_cyclic hZc hc hx]
+      _ = (x * c) * a := by rw [mul_comm_of_isCyclic hZc hc hx]
       _ = x * (c * a) := by group
 
 end CFSG.GF2Type.Aschbacher1976Full.Z4Q8

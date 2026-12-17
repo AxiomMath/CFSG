@@ -48,7 +48,7 @@ theorem centralizer_eq_top_of_lemma44 (h : Tim79a.ParrottHyp z)
     have hz₁' : z₁ ∈ centerIn (H z) := hZ ▸ hz₁
     rw [mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.mp hz₁'.2 x hx
-  obtain ⟨h₀, hh₀H, hh₀⟩ := IsConcreteLE.not_le_iff_exists.mp hHG₀
+  obtain ⟨h₀, hh₀H, hh₀⟩ := not_le_iff_exists_mem_notMem.mp hHG₀
   have hrel : G₀.relIndex (H z) = 2 := by
     have h1 : G₀.relIndex (H z) ≤ G₀.relIndex ⊤ :=
       Subgroup.relIndex_le_of_le_right le_top (by rw [Subgroup.relIndex_top_right, hG₀i]; omega)
@@ -124,7 +124,7 @@ theorem centralizer_eq_top_of_lemma44 (h : Tim79a.ParrottHyp z)
       CFSG.Blueprint.LieModel.of_mulEquiv e.symm hX
     have hAut : Nat.card (MulAut ↥G₁) ∣ 6 * Nat.card ↥G₁ := by
       have h1 := CFSG.EvenSmallLie.UnitarySix.YamadaEnd.card_mulAut_dvd (X := ↥G₁)
-      rwa [CFSG.EvenSmallLie.UnitarySix.YamadaEnd.card_outer_of_lieModel_PSU hX'] at h1
+      rwa [EvenSmallLie.UnitarySix.card_outer_of_lieModel hX'] at h1
     obtain ⟨c, hcG₀, hcc, hcg⟩ :=
       exists_central_involution_not_mem_of_index_four hG₀i hG₁G₀ hG₁i hsimple hbig hC hAut
     have hcH : c ∈ centerIn (H z) := by

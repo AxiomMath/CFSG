@@ -4,28 +4,20 @@ public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialLocal
 public import CFSG.Walter.Transitivity.Coprime
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
 namespace CFSG.Semidihedral.FixedCoreNontrivial
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hg x, fun hx => ?_⟩
-  let φ : H → H := fun y => ⟨g * y * g⁻¹, hg y y.2⟩
-  have hφ : Function.Injective φ := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa [φ] using this)
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hφ) ⟨g * x * g⁻¹, hx⟩
-  have hyx : (y : G) = x := by
-    have := congrArg Subtype.val hy
-    simpa [φ] using this
-  exact hyx ▸ y.2
 
 theorem isPGroup_of_isPiSubgroup_singleton [Finite G] {ℓ : Nat.Primes} {S : Subgroup G}
     (hS : IsPiSubgroup {ℓ} S) : IsPGroup (ℓ : ℕ) S := by
@@ -42,25 +34,6 @@ theorem isPiSubgroup_zpowers {ℓ : Nat.Primes} {u : G} (hu : orderOf u = ℓ) :
   rw [Set.mem_singleton_iff]
   exact Subtype.ext ((Nat.prime_dvd_prime_iff_eq p.2 ℓ.2).mp hp)
 
-theorem exists_mem_normalizer_not_mem_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime]
-    {Q P : Subgroup G} (hP : IsPGroup p P) (hQP : Q ≤ P) (hne : Q ≠ P) :
-    ∃ y ∈ P, y ∈ Subgroup.normalizer (Q : Set G) ∧ y ∉ Q := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : Q.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hne ?_
-    exact le_antisymm hQP (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := P) _ hlt
-  obtain ⟨y, hyN, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQP, Subgroup.mem_subgroupOf] at hyN
-  exact ⟨y, y.2, hyN, fun h => hyQ (Subgroup.mem_subgroupOf.mpr h)⟩
-
-theorem ne_inv_of_odd {x : G} (hx : Odd (orderOf x)) (hx1 : x ≠ 1) : x⁻¹ ≠ x := by
-  intro hinv
-  apply hx1
-  apply eq_one_of_mul_self_eq_one_of_odd hx
-  calc x * x = x⁻¹ * x := by rw [hinv]
-    _ = 1 := inv_mul_cancel x
-
 variable {t s d : G} {J B W : Subgroup G}
 
 namespace LocalData
@@ -75,9 +48,9 @@ theorem mem_V_cases {v : G} (hv : v ∈ Subgroup.zpowers t ⊔ Subgroup.zpowers 
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_zpow h.ts i j)
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hv
-  rcases zpowers_cases_of_mul_self h.t_sq a ha with ha1 | ha1 <;>
-    rcases zpowers_cases_of_mul_self h.s_sq b hb with hb1 | hb1 <;> rw [ha1, hb1]
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hv
+  rcases zpowers_involution h.t_sq a ha with ha1 | ha1 <;>
+    rcases zpowers_involution h.s_sq b hb with hb1 | hb1 <;> rw [ha1, hb1]
   · left; exact one_mul 1
   · right; right; left; exact one_mul s
   · right; left; exact mul_one t
@@ -134,7 +107,7 @@ theorem oddCore_inf_B_eq_bot [Finite G] (F : Subgroup G)
       exact this
     exact hXodd.of_dvd_nat h1
   have hVX : V ≤ Subgroup.normalizer (X : Set G) := fun v hv =>
-    mem_normalizer_of_conj_mem fun x hx => hXn v (hVF hv) x hx
+    mem_normalizer_of_forall fun x hx => hXn v (hVF hv) x hx
   by_contra hXB
   obtain ⟨⟨u₀, hu₀⟩, hu₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hXB
   have hcardXB : 1 < Nat.card (X ⊓ B : Subgroup G) := by
@@ -170,7 +143,7 @@ theorem oddCore_inf_B_eq_bot [Finite G] (F : Subgroup G)
     · right; exact h.inv_of_ne hv hv1 hvt u huB
   have hVR₀N : V ≤ Subgroup.normalizer (R₀ : Set G) := by
     intro v hv
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
@@ -183,7 +156,7 @@ theorem oddCore_inf_B_eq_bot [Finite G] (F : Subgroup G)
     have hv' : g⁻¹ * v * g ∈ V := by
       have := (Subgroup.mem_normalizer_iff.mp hgVinv v).mp hv
       simpa using this
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
@@ -271,13 +244,13 @@ theorem oddCore_inf_B_eq_bot [Finite G] (F : Subgroup G)
     have : t * u₂ * t⁻¹ = u₂ := by rw [← hc2]; group
     rw [htu₂] at this
     exact ne_inv_of_odd hu₂odd hu₂1 this
-  obtain ⟨y, hyS, hyN, hyQ⟩ := exists_mem_normalizer_not_mem_of_isPGroup hSp hQS hQne
+  obtain ⟨y, hyS, hyN, hyQ⟩ := Walter.Huppert.exists_mem_normalizer_not_mem hSp hQS hQne
   set z : G := y⁻¹ * (t * y * t⁻¹) with hzdef
   have htS : t ∈ Subgroup.normalizer (S : Set G) := hVS htV
   have htyS : t * y * t⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp htS y).mp hyS
   have hzS : z ∈ S := S.mul_mem (S.inv_mem hyS) htyS
   have htQ : t ∈ Subgroup.normalizer (Q : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨hxS, hxt⟩ := Subgroup.mem_inf.mp hx
     have hxt' : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp hxt
@@ -321,7 +294,7 @@ theorem oddCore_inf_B_eq_bot [Finite G] (F : Subgroup G)
       calc z * z * x = z * (z * x * z⁻¹) * z := by group
         _ = z * (z⁻¹ * x * z) * z := by rw [h1]
         _ = x * (z * z) := by group
-    have hzz : z ∈ Subgroup.zpowers (z * z) := mem_zpowers_sq_of_odd hzodd
+    have hzz : z ∈ Subgroup.zpowers (z * z) := mem_zpowers_mul_self_of_odd hzodd
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hzz
     rw [← hk]
     exact ((Commute.zpow_left h2 k))
@@ -366,7 +339,7 @@ theorem oddCore_le [Finite G] (W₀ : Subgroup G) (hW₀ : W₀ ≤ W) (hne : W�
     have hxC : x ∈ Subgroup.centralizer ({t} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hxt
     have hxWB := h.mem_sup_of_odd_of_mem_normalizer W₀ hW₀ hne hxC (hFN (hXF hx)) (hXoddx x hx)
-    obtain ⟨w, hw, b, hb, rfl⟩ := exists_mul_of_mem_sup (fun w hw b hb =>
+    obtain ⟨w, hw, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun w hw b hb =>
       (h.B_comm_W b hb w hw).symm) hxWB
     have hsF : s ∈ F := hVF (Subgroup.mem_sup_right (Subgroup.mem_zpowers s))
     have hsx : s * (w * b) * s⁻¹ ∈ X := hXn s hsF _ hx
@@ -382,7 +355,7 @@ theorem oddCore_le [Finite G] (W₀ : Subgroup G) (hW₀ : W₀ ≤ W) (hne : W�
       exact X.mul_mem (X.inv_mem hx) hsx
     rw [hXB, Subgroup.mem_bot] at hb2
     have hb1 : b = 1 := by
-      have : b⁻¹ = 1 := eq_one_of_mul_self_eq_one_of_odd (by rw [orderOf_inv]; exact h.B_odd b hb)
+      have : b⁻¹ = 1 := eq_one_of_odd_of_mul_self (by rw [orderOf_inv]; exact h.B_odd b hb)
         hb2
       exact inv_eq_one.mp this
     rw [hb1, mul_one]
@@ -402,7 +375,7 @@ theorem oddCore_le [Finite G] (W₀ : Subgroup G) (hW₀ : W₀ ≤ W) (hne : W�
     rw [this]
     exact (Subgroup.mem_normalizer_iff.mp hkW _).mp hyW
   have hVX : V ≤ Subgroup.normalizer (X : Set G) := fun v hv =>
-    mem_normalizer_of_conj_mem fun x hx => hXn v (hVF hv) x hx
+    mem_normalizer_of_forall fun x hx => hXn v (hVF hv) x hx
   have hpow : ∀ v : V, v ^ 2 = 1 := by
     rintro ⟨v, hv⟩
     apply Subtype.ext

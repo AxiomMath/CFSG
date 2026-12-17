@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S111ABasic
 public import CFSG.LargeExtraspecial.S111CBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -73,7 +74,7 @@ theorem mem_normalizer_Lbar_of_fix {k j : G} {x : S.O} (hx : x ∈ S.Lbar k)
     (hjQ : j * S.z * j⁻¹ ∈ S.QG) (hjz : j * S.z * j⁻¹ ≠ S.z)
     (hfix : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (j * S.z * j⁻¹)) = S.cl (j * S.z * j⁻¹)) :
     x ∈ normalizer (S.Lbar j : Set S.O) := by
-  obtain ⟨y, hy, rfl⟩ := (mem_Lbar S).mp hx
+  obtain ⟨y, hy, rfl⟩ := (Setting.mem_Lbar_iff S).mp hx
   refine mem_normalizer_iff_map_conj_eq.mpr ?_
   change (S.Lbar j).map (MulAut.conj (S.ρ y)).toMonoidHom = S.Lbar j
   rw [← Lbar_mul]
@@ -83,7 +84,7 @@ theorem mem_normalizer_Lbar_of_fix {k j : G} {x : S.O} (hx : x ∈ S.Lbar k)
 theorem Kbar_le_normalizer (hA : IncClosed S A) {k j : G} (hj : j * S.z * j⁻¹ ∈ A)
     (hjz : j * S.z * j⁻¹ ≠ S.z) : Kbar S A k ≤ normalizer (Kbar S A j : Set S.O) := by
   intro x hx
-  refine mem_normalizer_inf ?_ (le_normalizer hx.2)
+  refine mem_normalizer_inf_of_mem ?_ (le_normalizer hx.2)
   exact mem_normalizer_Lbar_of_fix hx.1 (hA.le_QG hj) hjz
     (hx.2 _ (S.cl_mem_clSub hj (hA.le_QG hj)))
 

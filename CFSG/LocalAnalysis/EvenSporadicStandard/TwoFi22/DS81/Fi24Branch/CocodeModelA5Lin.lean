@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HMathieuBits
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -14,9 +15,6 @@ open CFSG.Quasithin.H.Mathieu
 
 @[expose] def evalU (u c : ℕ) : ℕ := actM (unpackL 6 u) c
 
-theorem xor_mod_16 (a b : ℕ) : (a ^^^ b) % 16 = a % 16 ^^^ b % 16 := by
-  simpa using Nat.xor_mod_two_pow (a := a) (b := b) (n := 4)
-
 theorem xor_div_16 (a b : ℕ) : (a ^^^ b) / 16 = a / 16 ^^^ b / 16 := by
   simpa using Nat.xor_div_two_pow (a := a) (b := b) (n := 4)
 
@@ -27,7 +25,7 @@ theorem actM_unpackL_xor : ∀ (n u v m : ℕ), actM (unpackL n (u ^^^ v)) m =
   | zero => intro u v m; simp [unpackL, actM]
   | succ n ih =>
     intro u v m
-    rw [unpackL, unpackL, unpackL, actM, actM, actM, xor_mod_16, xor_div_16, ih]
+    rw [unpackL, unpackL, unpackL, actM, actM, actM, xor_mod16, xor_div_16, ih]
     by_cases h : m % 2 = 1
     · simp only [h, ite_true]; ac_rfl
     · simp only [h, ite_false, Nat.zero_xor]

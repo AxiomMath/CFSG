@@ -19,12 +19,6 @@ set_option linter.unusedSectionVars false
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-private theorem not_three_dvd_card_primeCore (J : Subgroup Ω) :
-    ¬ 3 ∣ Nat.card (GLAPPrimeCore 3 ↥J) := by
-  have h := CFSG.LocalAnalysis.GLTheoremB.not_dvd_card_glaPPrimeCoreOf Nat.prime_three J
-  unfold GLAPPrimeCoreOf at h
-  rwa [Subgroup.card_map_of_injective J.subtype_injective] at h
-
 private theorem map_inf_eq_bot_of_center {J D : Subgroup Ω}
     (hDJ : D ≤ Subgroup.centralizer (J : Set Ω)) {E : Subgroup ↥J} (hE : IsPGroup 3 E)
     (hEZ : E.map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥J)) ⊓ Subgroup.center (PQuot 3 J) = ⊥) :
@@ -49,7 +43,7 @@ private theorem map_inf_eq_bot_of_center {J D : Subgroup Ω}
   have hcop : Nat.Coprime (Nat.card E) (Nat.card (GLAPPrimeCore 3 ↥J)) := by
     rw [hk]
     exact Nat.Coprime.pow_left k
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 (not_three_dvd_card_primeCore J))
+      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 (I113.not_dvd_card_glaPPrimeCore J))
   have hj : j ∈ E ⊓ GLAPPrimeCore 3 ↥J := ⟨hjE, hq⟩
   rw [(Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop)), Subgroup.mem_bot] at hj
   rw [Subgroup.mem_bot, hj, map_one]
@@ -70,7 +64,7 @@ theorem pow_mul_card_le_of_torusLift_pQuot {J D : Subgroup Ω} (hJ : commutator 
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   obtain ⟨U, E, hU, hU2, hEU, hE, hEcard, hEker⟩ := hT (PQuot 3 J) ψ hψs hψk.le hJ
   rw [hψk] at hEker
-  have hcore := not_three_dvd_card_primeCore J
+  have hcore := I113.not_dvd_card_glaPPrimeCore J
   obtain ⟨E', hE'el, hE'map, hE'card⟩ :=
     CFSG.LocalAnalysis.GLTheoremB.exists_elemAbelian_lift (GLAPPrimeCore 3 ↥J) hcore hE
   have hEN' : E'.map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥J)) ≤

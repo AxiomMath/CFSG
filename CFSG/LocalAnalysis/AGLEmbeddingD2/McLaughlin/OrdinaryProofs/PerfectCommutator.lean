@@ -1,18 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs
-
-theorem three_subgroups_mod_normal {H : Type*} [Group H] {A B C K : Subgroup H} [K.Normal]
-    (hAB : ⁅⁅A, B⁆, C⁆ ≤ K) (hBC : ⁅⁅B, C⁆, A⁆ ≤ K) : ⁅⁅C, A⁆, B⁆ ≤ K := by
-  have key : ∀ X : Subgroup H, X ≤ K ↔ X.map (QuotientGroup.mk' K) = ⊥ := fun X => by
-    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-  rw [key] at hAB hBC ⊢
-  simp only [Subgroup.map_commutator] at hAB hBC ⊢
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate hAB hBC
 
 theorem commutator_commutator_eq_of_perfect {G : Type*} [Group G] {N L : Subgroup G}
     (hL : ⁅L, L⁆ = L) (hNL : N ≤ L) (hN : L ≤ Subgroup.normalizer (N : Set G)) :

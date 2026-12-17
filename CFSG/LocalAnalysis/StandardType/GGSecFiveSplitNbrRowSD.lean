@@ -52,12 +52,12 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowSCore
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.LieType.Steinberg.CentralExt.SpinPlusCentrallyClosed
 import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 import CFSG.LieType.Universal.SpinOmega.Kernel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

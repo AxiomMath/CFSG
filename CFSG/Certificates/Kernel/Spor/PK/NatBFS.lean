@@ -2,6 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PK.BFS
 public import Certificates.Data.CFSGNative.Perm.Chain
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -16,13 +21,6 @@ open CFSG.Sporadic.Th.Native CFSG.Perm.Native
     Array.ofFn (n := n) fun x => if x.val ∈ s.pts then UInt32.ofNat (s.pts.idxOf x.val) else none32 (),
     (s.par.map UInt32.ofNat).toArray, (s.lab.map UInt32.ofNat).toArray⟩
 
-private theorem foldl_fixed {β : Type} (g : β → Nat → β) (b : β) :
-    ∀ l : List Nat, (∀ h ∈ l, g b h = b) → l.foldl g b = b
-  | [], _ => rfl
-  | h :: l, H => by
-    rw [List.foldl_cons, H h (List.mem_cons_self ..)]
-    exact foldl_fixed g b l fun h' hh' => H h' (List.mem_cons_of_mem _ hh')
-
 private theorem forIn_range'_break {β : Type} (f : Nat → β → β) (c : Nat → β → Prop)
     [∀ h b, Decidable (c h b)] (hmono : ∀ h h' b, h ≤ h' → ¬ c h b → ¬ c h' b) :
     ∀ (k s : Nat) (b : β),
@@ -36,14 +34,9 @@ private theorem forIn_range'_break {β : Type} (f : Nat → β → β) (c : Nat 
     · simp only [hc, ite_true, pure_bind]
       exact forIn_range'_break f c hmono k (s + 1) (f s b)
     · simp only [hc, ite_false, pure_bind]
-      refine (foldl_fixed _ b _ fun h hh => ?_).symm
+      refine (foldl_fixedT _ b _ fun h hh => ?_).symm
       rw [List.mem_range'_1] at hh
       exact ite_eq_right (hmono s h b (by omega) hc)
-
-private theorem ite_pure_yield {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
 
 private abbrev NS := Table × Table × Table × Table
 
@@ -74,10 +67,6 @@ private theorem treeBFS_eq_foldl (n root : Nat) (letters : Array Table) (lv : Ar
     (fun h b => lv.toList.foldl (letterN letters h (ap b.2.1 h)) b) (fun h b => h < b.2.1.size)
     (fun h h' b hh hc hc' => hc (by omega)) n 0 (initN n root))
 
-private theorem toNat_ofNat_lt {k : Nat} (hk : k < 2 ^ 32) : (UInt32.ofNat k).toNat = k := by
-  rw [UInt32.toNat_ofNat']
-  exact Nat.mod_eq_of_lt hk
-
 private theorem ofNat_ne_none32 {k : Nat} (hk : k + 1 < 2 ^ 32) : UInt32.ofNat k ≠ none32 () := by
   intro h
   have h1 := congrArg UInt32.toNat h
@@ -85,9 +74,6 @@ private theorem ofNat_ne_none32 {k : Nat} (hk : k + 1 < 2 ^ 32) : UInt32.ofNat k
   have h2 : (none32 ()).toNat = 4294967295 := rfl
   rw [h2] at h1
   omega
-
-private theorem getD_mem' {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
 
 private theorem getElem!_mapOfNat (l : List Nat) {h : Nat} (hh : h < l.length) :
     ((l.map UInt32.ofNat).toArray)[h]! = UInt32.ofNat (l.getD h 0) := by
@@ -97,12 +83,7 @@ private theorem getElem!_mapOfNat (l : List Nat) {h : Nat} (hh : h < l.length) :
 private theorem ap_mapOfNat {n : Nat} (hn : n < 2 ^ 32) {l : List Nat} (hl : ∀ p ∈ l, p < n)
     {h : Nat} (hh : h < l.length) : ap ((l.map UInt32.ofNat).toArray) h = l.getD h 0 := by
   unfold ap
-  rw [getElem!_mapOfNat l hh, toNat_ofNat_lt (Nat.lt_trans (hl _ (getD_mem' hh)) hn)]
-
-private theorem length_le_of_nodup' {n : Nat} {l : List Nat} (hl : l.Nodup) (h : ∀ p ∈ l, p < n) :
-    l.length ≤ n := by
-  have := hl.length_le_of_subset (l₂ := List.range n) fun p hp => List.mem_range.2 (h p hp)
-  simpa using this
+  rw [getElem!_mapOfNat l hh, toNat_ofNat_lt (Nat.lt_trans (hl _ (getD_mem hh)) hn)]
 
 private structure Rel (n : Nat) (s : BS) (b : NS) : Prop where
   size : b.1.size = n
@@ -118,7 +99,7 @@ private theorem letter_rel {n : Nat} (hn : n < 2 ^ 32) {letters : Array Table} {
     {h p : Nat} (hp : p < n) {l : Nat} (hl : l ∈ lv) :
     Rel n (BS.letter (tabF letters) h p s l) (letterN letters h p b l) := by
   have hq : tabF letters l p < n := hF l hl p hp
-  have hlen : s.pts.length ≤ n := length_le_of_nodup' hs.nodup hs.lt
+  have hlen : s.pts.length ≤ n := length_le_of_nodupT hs.nodup hs.lt
   have hv := hs.pos _ hq
   unfold BS.letter letterN
   by_cases hmem : tabF letters l p ∈ s.pts
@@ -185,7 +166,7 @@ private theorem step_rel {n : Nat} (hn : n < 2 ^ 32) {letters : Array Table} {lv
       rw [hs.pts]
       exact ap_mapOfNat hn hs.lt hh
     rw [hap]
-    exact foldl_letter_rel hn hF (hs.lt _ (getD_mem' hh)) lv.toList (fun l hl => hl) hs
+    exact foldl_letter_rel hn hF (hs.lt _ (getD_mem hh)) lv.toList (fun l hl => hl) hs
   · rw [ite_eq_right hh, ite_eq_right (by omega)]
     exact hs
 
@@ -233,3 +214,26 @@ theorem treeBFS_eq {n root : Nat} {letters : Array Table} {lv : Array Nat} (hn :
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.KC.Co2Eleven.Snd
+open CFSG.Perm.Native
+open CFSG.KS.PK
+
+public theorem _root_.CFSG.KS.PK.treeOf_pts_size {n : Nat} (s : BS) : (treeOf n s).pts.size = s.pts.length := by
+  simp [treeOf]
+
+end CFSG.KC.Co2Eleven.Snd
+
+namespace CFSG.KC.Co2Eleven.Snd
+open CFSG.Sporadic.Th.Native
+open CFSG.Perm.Native
+open CFSG.KS.PK
+
+public theorem treeOf_ap_pos_nmem {n : Nat} {s : BS} {p : Nat} (hp : p < n) (hm : p ∉ s.pts) :
+    ap (treeOf n s).pos p = 2 ^ 32 - 1 := by
+  unfold ap treeOf
+  rw [getElem!_pos _ p (by simpa using hp)]
+  simp only [Array.getElem_ofFn, hm, ite_false]
+  rfl
+
+end CFSG.KC.Co2Eleven.Snd

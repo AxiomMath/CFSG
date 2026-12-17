@@ -62,3 +62,39 @@ theorem sixAlpha_mem_alt {σ : Perm (Fin 6)} (h : σ ∈ alternatingGroup (Fin 6
   {u | ∀ x ∈ X, (x : MulAut (SixE6 × SixE6)) u * u⁻¹ ∈ K}
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s1611e3_sixDiagGen_mul_self : (sixZ, sixZ) * (sixZ, sixZ) = 1 := by
+  decide +kernel
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+open CFSG.Quasithin.G6
+
+public theorem s1611e3_sixZ_ne_one : sixZ ≠ (1 : SixE6) := by
+  intro h
+  have h1 : (allOnes 6 : PermMod 6) = 1 := by simpa [sixZ] using congrArg Subtype.val h
+  have h2 := congrFun (congrArg Multiplicative.toAdd h1) 0
+  have h3 : (1 : ZMod 2) = 0 := by simp [allOnes] at h2
+  exact one_ne_zero h3
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Quasithin.G6
+open Equiv
+
+public theorem s1611e3_coreAct_sixZ (τ : Perm (Fin 6)) : coreAct 6 τ sixZ = sixZ := by
+  apply Subtype.ext
+  apply Multiplicative.toAdd.injective
+  funext i
+  simp [sixZ, coreAct_coe, permAct_apply, allOnes]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

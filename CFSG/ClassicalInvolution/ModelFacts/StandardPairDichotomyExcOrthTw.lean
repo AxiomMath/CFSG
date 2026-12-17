@@ -63,13 +63,6 @@ section Sat
 
 variable {k : Type} [Field k]
 
-theorem nSL_eq_uSL_mul_vSL_mul_uSL (t : kˣ) :
-    (nSL t : SL(2, k)) = uSL (t : k) * vSL (-((t⁻¹ : kˣ) : k)) * uSL (t : k) := by
-  refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [nSL, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem mem_closure_fixed_of_mem_slFixed (θ : k →+* k) {M : SL(2, k)} (hM : M ∈ slFixed k θ) :
     M ∈ Subgroup.closure {g : SL(2, k) | ∃ c, θ c = c ∧ (g = uSL c ∨ g = vSL c)} := by
   set C := Subgroup.closure {g : SL(2, k) | ∃ c, θ c = c ∧ (g = uSL c ∨ g = vSL c)} with hC
@@ -84,7 +77,7 @@ theorem mem_closure_fixed_of_mem_slFixed (θ : k →+* k) {M : SL(2, k)} (hM : M
     have hti : θ ((t⁻¹ : kˣ) : k) = ((t⁻¹ : kˣ) : k) := by
       rw [Units.val_inv_eq_inv_val, map_inv₀, ht]
     have hn : (nSL t : SL(2, k)) ∈ C := by
-      rw [nSL_eq_uSL_mul_vSL_mul_uSL]
+      rw [HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.nSL_eq_uvu]
       exact mul_mem (mul_mem (hu _ ht) (hv _ (by rw [map_neg, hti]))) (hu _ ht)
     have : (HSL t : SL(2, k)) = nSL t * WSL⁻¹ := by
       rw [nSL_eq_HSL_mul]
@@ -252,7 +245,7 @@ theorem exists_sign_of_mem_twistedE6SignGroup {c : twistedE6Group p e}
   refine ⟨fun l => b' (orbitMap l), fun l => hb' _, ?_⟩
   apply baseChangeGL_injective (algebraMap (GaloisField p (2 * e))
     (AlgebraicClosure (GaloisField p (2 * e))))
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have hΦ : baseChangeGL (algebraMap (GaloisField p (2 * e))
       (AlgebraicClosure (GaloisField p (2 * e)))) (psiTw p e c) =
       twistedE6Phi p e (AlgebraicClosure (GaloisField p (2 * e))) c := by

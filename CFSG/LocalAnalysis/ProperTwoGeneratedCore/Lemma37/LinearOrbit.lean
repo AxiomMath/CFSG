@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseOne
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.LinearSetup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,7 +17,7 @@ theorem isCentralInvolution_conj (hz : IsCentralInvolution (S : Subgroup G) z) {
     (hn : n ∈ Subgroup.normalizer ((S : Subgroup G) : Set G)) :
     IsCentralInvolution (S : Subgroup G) (n⁻¹ * z * n) := by
   refine ⟨(Subgroup.mem_normalizer_iff''.mp hn z).mp hz.1,
-    (orderOf_inv_mul_mul_eq z n).trans hz.2.1, fun s hs => ?_⟩
+    (GF2Type.CenterFour.orderOf_conj_eq' z n).trans hz.2.1, fun s hs => ?_⟩
   have h := hz.2.2 _ ((Subgroup.mem_normalizer_iff.mp hn s).mp hs)
   calc s * (n⁻¹ * z * n) = n⁻¹ * (n * s * n⁻¹ * z) * n := by group
     _ = n⁻¹ * (z * (n * s * n⁻¹)) * n := by rw [h]
@@ -74,7 +75,7 @@ include hset hesc hJ hzJ in
 theorem centralInBarJ_eq_image :
     centralInBarJ hz J = (fun w => z * w) '' centralInJ hz J := by
   have hq := caseOne_quotientData hset hz hesc
-  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz.2.1
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hz.2.1
   ext x
   simp only [centralInBarJ, centralInJ, Set.mem_ofPred_eq, Set.mem_image]
   constructor

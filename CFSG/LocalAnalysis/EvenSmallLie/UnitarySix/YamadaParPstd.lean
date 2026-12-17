@@ -243,15 +243,6 @@ section Count
 
 variable [CharP F 2] [Finite F]
 
-theorem natCard_F4 : Nat.card CFSG.Fischer.F4 = 4 := by
-  rw [Nat.card_eq_fintype_card]; rfl
-
-omit [CharP F 2] in
-theorem exists_ringEquiv_F4 (hF : Nat.card F = 4) : Nonempty (F ≃+* CFSG.Fischer.F4) := by
-  have : Fintype F := Fintype.ofFinite F
-  exact ⟨FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, natCard_F4])⟩
-
 omit [CharP F 2] in
 theorem card_sigFix_congr (hF : Nat.card F = 4) (R : F → F → F → F → Prop)
     (R' : CFSG.Fischer.F4 → CFSG.Fischer.F4 → CFSG.Fischer.F4 → CFSG.Fischer.F4 → Prop)
@@ -265,9 +256,6 @@ theorem card_sigFix_congr (hF : Nat.card F = 4) (R : F → F → F → F → Pro
   simp only [Equiv.prodCongr_apply, Prod.map, RingEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
   rw [sigFix_map, hR]
 
-theorem f4_eq_iff (x y : CFSG.Fischer.F4) : x = y ↔ x.code = y.code :=
-  ⟨fun h => h ▸ rfl, fun h => by cases x; cases y; cases h; rfl⟩
-
 @[expose] def SigFixC (a b f c : CFSG.Fischer.F4) : Prop :=
   ((a ^ 2) ^ 2).code = a.code ∧
     ((b ^ 2 + a ^ 2 * f ^ 2) ^ 2 + (a ^ 2) ^ 2 * f ^ 2).code = b.code ∧
@@ -279,7 +267,7 @@ instance (a b f c : CFSG.Fischer.F4) : Decidable (SigFixC a b f c) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
 
 theorem sigFix_iff_C (a b f c : CFSG.Fischer.F4) : SigFix a b f c ↔ SigFixC a b f c := by
-  simp only [SigFix, SigFixC, f4_eq_iff]
+  simp only [SigFix, SigFixC, Sporadic.Co2Smith.F4.eq_iff_code]
 
 theorem card_sigFix_F4 (R R' : CFSG.Fischer.F4 → CFSG.Fischer.F4 → CFSG.Fischer.F4 →
       CFSG.Fischer.F4 → Prop) [∀ a b f c, Decidable (R' a b f c)]
@@ -308,7 +296,7 @@ theorem card_msigma_inf_u₀ (hF : Nat.card F = 4) :
       exact ⟨fun h => h.1, fun h => ⟨h, by rw [h]; ring⟩⟩))]
   refine (card_sigFix_congr hF (fun a _ _ _ => a = 0) (fun a _ _ _ => a = 0)
     (fun e a _ _ _ => by simp)).trans ((card_sigFix_F4 _
-    (fun a _ _ _ => a.code = (0 : CFSG.Fischer.F4).code) (fun a _ _ _ => f4_eq_iff a 0)).trans ?_)
+    (fun a _ _ _ => a.code = (0 : CFSG.Fischer.F4).code) (fun a _ _ _ => Sporadic.Co2Smith.F4.eq_iff_code a 0)).trans ?_)
   decide
 
 theorem card_msigma_inf_v₀ (hF : Nat.card F = 4) :
@@ -317,7 +305,7 @@ theorem card_msigma_inf_v₀ (hF : Nat.card F = 4) :
       lu_mem_conjR_v₀ _ _ _ _ _ _))]
   refine (card_sigFix_congr hF (fun _ _ f _ => f = 0) (fun _ _ f _ => f = 0)
     (fun e _ _ f _ => by simp)).trans ((card_sigFix_F4 _
-    (fun _ _ f _ => f.code = (0 : CFSG.Fischer.F4).code) (fun _ _ f _ => f4_eq_iff f 0)).trans ?_)
+    (fun _ _ f _ => f.code = (0 : CFSG.Fischer.F4).code) (fun _ _ f _ => Sporadic.Co2Smith.F4.eq_iff_code f 0)).trans ?_)
   decide
 
 end Count

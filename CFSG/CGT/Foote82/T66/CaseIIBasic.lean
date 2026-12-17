@@ -29,27 +29,6 @@ abbrev KK (G L : Subgroup (GLV V)) : Subgroup (GLV V) :=
 variable {G L : Subgroup (GLV V)} {z : GLV V} {v : V} {H₁ : Subgroup (GLV V)}
   {ψ : ↥H₁ ≃* ↥(orthogonalMinus 2 (ZMod 2) 1 1)}
 
-theorem omega_le_O : omegaMinusTwo 2 ≤ orthogonalMinus 2 (ZMod 2) 1 1 :=
-  Subgroup.commutator_le_self _
-
-theorem conj_mem_omega {o w : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
-    (ho : o ∈ orthogonalMinus 2 (ZMod 2) 1 1) (hw : w ∈ omegaMinusTwo 2) :
-    o * w * o⁻¹ ∈ omegaMinusTwo 2 := by
-  have hmap := Subgroup.map_subtype_commutator (orthogonalMinus 2 (ZMod 2) 1 1)
-  have hw2 : w ∈ (commutator ↥(orthogonalMinus 2 (ZMod 2) 1 1)).map
-      (orthogonalMinus 2 (ZMod 2) 1 1).subtype := hmap ▸ hw
-  obtain ⟨w', hw', hw'w⟩ := hw2
-  have hn : (commutator ↥(orthogonalMinus 2 (ZMod 2) 1 1)).Normal := inferInstance
-  have hc := hn.conj_mem w' hw' ⟨o, ho⟩
-  have : o * w * o⁻¹ =
-      (orthogonalMinus 2 (ZMod 2) 1 1).subtype (⟨o, ho⟩ * w' * ⟨o, ho⟩⁻¹) := by
-    rw [map_mul, map_mul, map_inv, ← hw'w]
-    rfl
-  rw [this]
-  have h2 := Subgroup.mem_map_of_mem (orthogonalMinus 2 (ZMod 2) 1 1).subtype hc
-  rw [hmap] at h2
-  exact h2
-
 namespace Ctx
 
 variable (c : Ctx G L z v H₁ ψ)
@@ -143,10 +122,10 @@ theorem phiHom_bijective : Function.Bijective c.phiHom := by
     have h2 := ψ.injective h1
     exact Subtype.ext (Subtype.mk.inj h2)
   · intro w
-    obtain ⟨h, hh⟩ := ψ.surjective ⟨w, omega_le_O w.2⟩
+    obtain ⟨h, hh⟩ := ψ.surjective ⟨w, OmegaSix.omegaMinusTwo_le_orthogonalMinus w.2⟩
     have hH : (h : GLV V) ∈ HH G L v := by
       rw [c.mem_H_iff h.2]
-      have : ψ ⟨h, h.2⟩ = ⟨w, omega_le_O w.2⟩ := hh
+      have : ψ ⟨h, h.2⟩ = ⟨w, OmegaSix.omegaMinusTwo_le_orthogonalMinus w.2⟩ := hh
       rw [this]
       exact w.2
     refine ⟨⟨h, hH⟩, Subtype.ext ?_⟩

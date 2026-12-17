@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec4.SzWeaklyClosed
 public import CFSG.Blueprint.SourceSuzukiTransport
 public import CFSG.Blueprint.SourceGeckCorrespondence
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -112,7 +113,7 @@ theorem exists_conjSubgroup_szZ_of_involution
   rw [hg']
   exact hyZ
 
-private theorem inf_conjSubgroup_szZ_eq_bot_of_ne
+public theorem inf_conjSubgroup_szZ_eq_bot_of_ne
     (hF : Fintype.card F = 2 ^ (2 * a + 1)) {x y : suzukiGroup a F}
     (hne : conjSubgroup x (szZ a F) ≠ conjSubgroup y (szZ a F)) :
     conjSubgroup x (szZ a F) ⊓ conjSubgroup y (szZ a F) = ⊥ := by

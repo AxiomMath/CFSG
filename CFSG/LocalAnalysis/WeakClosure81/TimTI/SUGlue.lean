@@ -3,26 +3,13 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKUnitary
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.Timmesfeld.LieEmbed.UnitaryForms
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.TimTI
 
 open CFSG.Open CFSG.LieType.Universal CFSG.LieType.BorelTits CFSG.Timmesfeld.LieEmbed
-
-private theorem timti_su_rank_vecMulVec_eq_one {ι κ K : Type} [Field K] [Fintype ι] [Fintype κ]
-    (w : ι → K) (v : κ → K) (i : ι) (j : κ) (hij : w i * v j ≠ 0) :
-    (Matrix.vecMulVec w v).rank = 1 := by
-  refine le_antisymm (Matrix.rank_vecMulVec_le w v) ?_
-  have hdet : ((Matrix.vecMulVec w v).submatrix (fun _ : Fin 1 => i)
-      (fun _ : Fin 1 => j)).det ≠ 0 := by
-    rw [Matrix.det_unique]
-    simpa [Matrix.vecMulVec_apply] using hij
-  have h := Matrix.rank_submatrix_le (Matrix.vecMulVec w v) (fun _ : Fin 1 => i)
-    (fun _ : Fin 1 => j)
-  rw [Matrix.rank_of_isUnit _ (Matrix.isUnit_iff_isUnit_det _ |>.mpr
-    (isUnit_iff_ne_zero.mpr hdet))] at h
-  simpa using h
 
 private theorem timti_su_rank_conj_sub_one {ι K : Type} [Field K] [Fintype ι] [DecidableEq ι]
     (g h : GL ι K) :
@@ -60,7 +47,7 @@ theorem rank_uTrans_sub_one {m : ℕ} {F : Type} [Field F] (σ : F ≃+* F) {a :
     exact uRow_ne_zero σ ha (funext fun j => by
       by_contra hc'
       exact h ⟨j, hc'⟩)
-  refine timti_su_rank_vecMulVec_eq_one _ _ i j ?_
+  refine rank_vecMulVec_eq_one_KF _ _ i j ?_
   rw [Pi.smul_apply, smul_eq_mul]
   exact mul_ne_zero (mul_ne_zero hc hi) hj
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.J4.QT2LocVLRep
 public import CFSG.Sporadic.J4.QT2LocVLClassCheck
+import Certificates.Kernel.J4Q.VcOk
 
 public section
 
@@ -57,9 +58,6 @@ theorem vlRepIdx_length : vlRepIdx.length = 10 := by
   unfold vlRepIdx vlPref
   simp [vlNamedGs]
 
-theorem vlNamedGs_length : vlNamedGs.length = 10 := by
-  simp [vlNamedGs]
-
 theorem chkNamed_k {k : ℕ} (hk : k < 10) :
     VrClosed (vlAll[vlRepIdx[k]!]!) ∧ (vlAll[vlRepIdx[k]!]!).size = 16 ∧
       (∀ i < 4, wfRows (vlNamedGs[k]!)[i]! = true ∧
@@ -73,7 +71,7 @@ theorem chkNamed_k {k : ℕ} (hk : k < 10) :
   have h2 := h.2
   rw [List.all_eq_true] at h2
   have hk1 : k < vlRepIdx.length := by rw [vlRepIdx_length]; exact hk
-  have hk2 : k < vlNamedGs.length := by rw [vlNamedGs_length]; exact hk
+  have hk2 : k < vlNamedGs.length := by rw [CertificateChecks.KernelJ4Q.vlNamedGs_len']; exact hk
   have hmem : (vlRepIdx[k]!, vlNamedGs[k]!) ∈ List.zip vlRepIdx vlNamedGs := by
     rw [getElem!_pos vlRepIdx k (by exact hk1), getElem!_pos vlNamedGs k (by exact hk2),
       List.mem_iff_getElem]

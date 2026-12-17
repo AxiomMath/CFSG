@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Swap
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5SwapF5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,7 +30,7 @@ theorem gmsV_ne_isR₂ (hS : SzR G L T R a y d) (hR₂ : IsR₂ L T R R₂ d) : 
   intro h
   obtain ⟨⟨s, hs⟩, hs1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hS.sec3.T₀_ne_bot
   have hs1' : s ≠ 1 := fun h' => hs1 (Subtype.ext h')
-  have hsR₂ : s ∈ R₂ := h ▸ (mem_sup_right hs : s ∈ gmsV L T)
+  have hsR₂ : s ∈ R₂ := h ▸ (Subgroup.mem_sup_right hs : s ∈ gmsV L T)
   have hsA : s ∈ gmsA L T := by rw [← hR₂.inf_eq]; exact mem_inf.mpr ⟨(mem_inf.mp hs).1, hsR₂⟩
   have hs' : s ∈ (T ⊓ centralizer (L : Set G)) ⊓ gmsA L T := mem_inf.mpr ⟨hs, hsA⟩
   rw [hS.lemma313.inf_gmsA_eq_bot mem_delta_T₀, mem_bot] at hs'
@@ -80,7 +83,7 @@ theorem exists_swapElt (hS : SzR G L T R a y d) (h34 : NoStronglyClosedAbelian G
     have hR := hS.isSylowOf_normalizer
     have heq := hR.eq_of_le le_sup_left (sup_le hR.le (zpowers_le.mpr hzV))
       (IsPGroup.to_sup_of_normal_left' hR.isPGroup hzp (zpowers_le.mpr hzR))
-    exact heq ▸ mem_sup_right (mem_zpowers _)
+    exact heq ▸ Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem mem_T₁_of_commute (hS : SzR G L T R a y d) (hR₂ : IsR₂ L T R R₂ d)
     (hcomm : ∀ x ∈ T ⊓ L, ∀ r ∈ R₂, x * r = r * x) {t : G} (ht : t ∈ R)
@@ -125,7 +128,7 @@ theorem SwapElt.mem_normalizer_T₁ {w : G} (hw : SwapElt L T R R₂ w) (hS : Sz
     (hcomm : ∀ x ∈ T ⊓ L, ∀ r ∈ R₂, x * r = r * x) :
     w ∈ normalizer ((T ⊓ L : Subgroup G) : Set G) := by
   have hR₂w := hw.conj_R₂ hS h34 hR₂ h4 hne
-  refine mem_normalizer_of_conj_mem_of_finite fun t ht => ?_
+  refine mem_normalizer_of_forall_conj_mem fun t ht => ?_
   have htR : t ∈ R := hS.T_le (mem_inf.mp ht).1
   refine hS.mem_T₁_of_commute hR₂ hcomm ((mem_normalizer_iff.mp hw.mem_normalizer t).mp htR)
     (fun v hv => ?_) (fun r hr => ?_)
@@ -176,7 +179,7 @@ theorem SwapElt.exists_phi_conj {w : G} (hw : SwapElt L T R R₂ w) (hS : SzR G 
   have hφ1 : φ 1 = 0 := (hC.ker 1 (one_mem _)).mpr (one_mem _)
   have hT₀R : ∀ s ∈ T ⊓ centralizer (L : Set G), s ∈ R := fun s hs => hS.T_le (mem_inf.mp hs).1
   have hsR₂ : ∀ s ∈ T ⊓ centralizer (L : Set G), w * s * w⁻¹ ∈ R₂ := fun s hs => by
-    have : s ∈ rightConjugate R₂ w := by rw [hR₂w]; exact mem_sup_right hs
+    have : s ∈ rightConjugate R₂ w := by rw [hR₂w]; exact Subgroup.mem_sup_right hs
     exact (mem_rightConjugate_iff _ _ _).mp this
   have hrV : ∀ r ∈ R₂, w * r * w⁻¹ ∈ gmsV L T := fun r hr => by
     have : r ∈ rightConjugate (gmsV L T) w := by rw [hw.conj_V]; exact hr
@@ -186,7 +189,7 @@ theorem SwapElt.exists_phi_conj {w : G} (hw : SwapElt L T R R₂ w) (hS : SzR G 
       (mem_centralizer_iff.mp (mem_inf.mp hs).2 b (mem_inf.mp (mem_inf.mp hb).1).2).symm)
   have hφV : ∀ x ∈ gmsV L T, (φ x).1 = 0 ∧ (φ x).2.1 = 0 := by
     intro x hx
-    obtain ⟨b, hb, s, hs, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N hx
+    obtain ⟨b, hb, s, hs, rfl⟩ := gmh_exists_mul_of_mem_sup hA₁N hx
     have hbR : b ∈ R := hS.T_le (Sec3.SzR.gmsA_le_T hb)
     rw [hC.mul _ hbR _ (hT₀R s hs), (hC.ker b hbR).mpr hb, zero_add]
     exact hC.of_T₀ s hs
@@ -256,7 +259,7 @@ theorem SwapElt.mem_sup_iff {w : G} (hw : SwapElt L T R R₂ w) {z : G} :
   · intro hz
     rw [sup_comm] at hz
     obtain ⟨x, hx, r, hr, rfl⟩ :=
-      CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer (zpowers_le.mpr hw.mem_normalizer) hz
+      gmh_exists_mul_of_mem_sup (zpowers_le.mpr hw.mem_normalizer) hz
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hx
     have hw2 : ∀ i : ℤ, w ^ (2 * i) ∈ R := fun i => by
       rw [zpow_mul, zpow_ofNat, sq]
@@ -271,10 +274,10 @@ theorem SwapElt.mem_sup_iff {w : G} (hw : SwapElt L T R R₂ w) {z : G} :
       rw [e]
       exact mul_mem (hw2 i) ((mem_normalizer_iff.mp hw.mem_normalizer r).mp hr)
   · rintro (hz | hz)
-    · exact mem_sup_left hz
+    · exact Subgroup.mem_sup_left hz
     · have e : z = z * w⁻¹ * w := by group
       rw [e]
-      exact mul_mem (mem_sup_left hz) (mem_sup_right (mem_zpowers w))
+      exact mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right (mem_zpowers w))
 
 theorem SwapElt.isPGroup_sup {w : G} (hw : SwapElt L T R R₂ w) (hS : SzR G L T R a y d) :
     IsPGroup 2 (R ⊔ zpowers w : Subgroup G) := by
@@ -312,12 +315,12 @@ theorem SwapElt.mem_gmsA_of_forall_commute {w : G} (hw : SwapElt L T R R₂ w)
     have hzV : rightConjugate (gmsV L T) z = gmsV L T := by
       rw [rightConjugate_eq_self_iff]
       refine Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun v hv => ?_)
-      exact hzc v (mem_sup_left (hS.gmsV_le_R hv))
+      exact hzc v (Subgroup.mem_sup_left (hS.gmsV_le_R hv))
     have e : z = z * w⁻¹ * w := by group
     rw [e, ← rightConjugate_mul, (rightConjugate_eq_self_iff _ _).mpr
       (hS.isR.le_normalizer_gmsV hz), hw.conj_V] at hzV
     exact hS.gmsV_ne_isR₂ hR₂ hzV.symm
-  exact hS.mem_gmsA_of_forall_commute hR₂ hzR fun r hr => hzc r (mem_sup_left hr)
+  exact hS.mem_gmsA_of_forall_commute hR₂ hzR fun r hr => hzc r (Subgroup.mem_sup_left hr)
 
 theorem SwapElt.mem_normalizer_R {w : G} (hw : SwapElt L T R R₂ w) (hS : SzR G L T R a y d)
     (h34 : NoStronglyClosedAbelian G) (hR₂ : IsR₂ L T R R₂ d)
@@ -333,16 +336,16 @@ theorem SwapElt.mem_normalizer_R {w : G} (hw : SwapElt L T R R₂ w) (hS : SzR G
     simpa using (mem_normalizer_iff.mp (inv_mem hn) z).mp hz
   have hnA : ∀ b ∈ gmsA L T, n * b * n⁻¹ ∈ gmsA L T := by
     intro b hb
-    have hbS : b ∈ S₁ := mem_sup_left (hS.T_le (Sec3.SzR.gmsA_le_T hb))
+    have hbS : b ∈ S₁ := Subgroup.mem_sup_left (hS.T_le (Sec3.SzR.gmsA_le_T hb))
     refine hw.mem_gmsA_of_forall_commute hS hR₂ (hnS b hbS) fun x hx => ?_
     have h1 := hw.commute_gmsA hS h34 hR₂ h4 hne hcomm (hnS' x hx) hb
     calc x * (n * b * n⁻¹) = n * (n⁻¹ * x * n * b) * n⁻¹ := by group
       _ = n * (b * (n⁻¹ * x * n)) * n⁻¹ := by rw [h1]
       _ = n * b * n⁻¹ * x := by group
-  refine mem_normalizer_of_conj_mem_of_finite fun r hr => ?_
+  refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
   by_contra hnr
   set x := n * r * n⁻¹ with hx
-  have hxS : x ∈ S₁ := hnS r (mem_sup_left hr)
+  have hxS : x ∈ S₁ := hnS r (Subgroup.mem_sup_left hr)
   have hxw : x * w⁻¹ ∈ R := (hw.mem_sup_iff.mp hxS).resolve_left hnr
   have hRn : ∀ z ∈ R, n * z * n⁻¹ * x * (n * z * n⁻¹)⁻¹ * x⁻¹ ∈ gmsA L T := by
     intro z hz
@@ -371,7 +374,7 @@ theorem SwapElt.mem_normalizer_R {w : G} (hw : SwapElt L T R R₂ w) (hS : SzR G
         exact hc
       have e : x⁻¹ * v * x = x⁻¹ * (v * x * v⁻¹ * x⁻¹) * x * v := by group
       rw [e]
-      exact mul_mem (mem_sup_left hxA) hv
+      exact mul_mem (Subgroup.mem_sup_left hxA) hv
     have hA : x⁻¹ * v * x ∈ gmsA L T := by
       rw [← hR₂.inf_eq]
       exact mem_inf.mpr ⟨hS.eq_gmsW ▸ hS.gmsV_le hxV, hxR₂⟩
@@ -396,11 +399,11 @@ theorem SwapElt.mem_normalizer_R {w : G} (hw : SwapElt L T R R₂ w) (hS : SzR G
       push Not at hvR
       refine hVA _ (mul_mem (inv_mem hv₀) hv) ⟨n⁻¹ * (v₀⁻¹ * v) * n, ?_, by group⟩
       have h1 : (n⁻¹ * v₀ * n) * w⁻¹ ∈ R := by
-        refine (hw.mem_sup_iff.mp (hnS' _ (mem_sup_left (hS.gmsV_le_R hv₀)))).resolve_left ?_
+        refine (hw.mem_sup_iff.mp (hnS' _ (Subgroup.mem_sup_left (hS.gmsV_le_R hv₀)))).resolve_left ?_
         intro h
         exact hv₀R _ h (by group)
       have h2 : (n⁻¹ * v * n) * w⁻¹ ∈ R := by
-        refine (hw.mem_sup_iff.mp (hnS' _ (mem_sup_left (hS.gmsV_le_R hv)))).resolve_left ?_
+        refine (hw.mem_sup_iff.mp (hnS' _ (Subgroup.mem_sup_left (hS.gmsV_le_R hv)))).resolve_left ?_
         intro h
         exact hvR _ h (by group)
       have h3 : w * (n⁻¹ * (v₀⁻¹ * v) * n) * w⁻¹ ∈ R := by
@@ -446,14 +449,14 @@ theorem SwapElt.isSylowOf_top {w : G} (hw : SwapElt L T R R₂ w) (hS : SzR G L 
     have hp : IsPGroup 2 (zpowers z') := S.isPGroup.to_le (zpowers_le.mpr hz'S)
     have heq := hR.eq_of_le le_sup_left (sup_le hR.le (zpowers_le.mpr hz'V))
       (IsPGroup.to_sup_of_normal_left' hR.isPGroup hp (zpowers_le.mpr hz'R))
-    exact heq ▸ mem_sup_right (mem_zpowers z')
+    exact heq ▸ Subgroup.mem_sup_right (mem_zpowers z')
   by_cases hzV : rightConjugate (gmsV L T) z = gmsV L T
-  · exact hzS₁ (mem_sup_left (key z hzS hzR ((rightConjugate_eq_self_iff _ _).mp hzV)))
+  · exact hzS₁ (Subgroup.mem_sup_left (key z hzS hzR ((rightConjugate_eq_self_iff _ _).mp hzV)))
   · have hzV' := (hS.swap_of_ne h34 hR₂ h4 hne hzR hzV).2.2.2
     have hw' : z * w⁻¹ ∈ normalizer (gmsV L T : Set G) := by
       rw [← rightConjugate_eq_self_iff, ← rightConjugate_mul, hzV', ← hw.conj_V,
         rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-    have hwS : w ∈ (S : Subgroup G) := hS₁S (mem_sup_right (mem_zpowers w))
+    have hwS : w ∈ (S : Subgroup G) := hS₁S (Subgroup.mem_sup_right (mem_zpowers w))
     have hmem := key (z * w⁻¹) (mul_mem hzS (inv_mem hwS))
       (mul_mem hzR (inv_mem hw.mem_normalizer)) hw'
     exact hzS₁ (hw.mem_sup_iff.mpr (Or.inr hmem))
@@ -521,7 +524,7 @@ theorem swapShape (hS : SzR G L T R a y d) (h34 : NoStronglyClosedAbelian G)
     rintro s - h rfl
     exact h (by rw [show g⁻¹ * 1 * g = 1 by group, hφ1])
   have htwo : ∃ z ∈ E, ∃ z' ∈ E, z ≠ 0 ∧ z' ≠ 0 ∧ z ≠ z' := by
-    obtain ⟨s₁, hs₁, s₂, hs₂, h1, h2, h12⟩ := exists_two_ne_one_of_four_le h4
+    obtain ⟨s₁, hs₁, s₂, hs₂, h1, h2, h12⟩ := exists_ne_one_ne_of_four_le h4
     refine ⟨_, (hE _).mpr ⟨s₁, hs₁, rfl⟩, _, (hE _).mpr ⟨s₂, hs₂, rfl⟩,
       fun h => h1 (hφs0 _ hs₁ h), fun h => h2 (hφs0 _ hs₂ h), fun h => h12 ?_⟩
     have h3 : φ (g⁻¹ * (s₁ * s₂) * g) = 0 := by
@@ -543,10 +546,10 @@ theorem swapShape (hS : SzR G L T R a y d) (h34 : NoStronglyClosedAbelian G)
     have hV : g⁻¹ * s * g ∈ gmsV L T := by
       have e : g⁻¹ * s * g = g⁻¹ * s * g * s'⁻¹ * s' := by group
       rw [e]
-      exact mul_mem (mem_sup_left hmem) (mem_sup_right hs')
+      exact mul_mem (Subgroup.mem_sup_left hmem) (Subgroup.mem_sup_right hs')
     have hVg : g⁻¹ * s * g ∈ rightConjugate (gmsV L T) g := by
       rw [mem_rightConjugate_iff]
-      simpa [mul_assoc] using (mem_sup_right hs : s ∈ gmsV L T)
+      simpa [mul_assoc] using (Subgroup.mem_sup_right hs : s ∈ gmsV L T)
     have hA : g⁻¹ * s * g ∈ gmsA L T := by rw [← hVgV]; exact mem_inf.mpr ⟨hVg, hV⟩
     exact (hC.ker _ hsR).mpr hA
   have hsq : ∀ z ∈ E, VLike.sqMap a c e z = 0 := by
@@ -591,7 +594,7 @@ theorem swapShape (hS : SzR G L T R a y d) (h34 : NoStronglyClosedAbelian G)
         _ = s * (g * w * g⁻¹) := by group
     have hT := hS.mem_T_of_commute_T₀ hR₂ hs (hs1 s hs hz0) (hgR' _ hw) hc1
     have hc2 : g * w * g⁻¹ * s' = s' * (g * w * g⁻¹) :=
-      mem_centralizer_iff.mp (hVC (mem_sup_right hs')) _ (by rw [hS.eq_gmsW] at hT; exact hT)
+      mem_centralizer_iff.mp (hVC (Subgroup.mem_sup_right hs')) _ (by rw [hS.eq_gmsW] at hT; exact hT)
     have e1 : g⁻¹ * s' * g * w * (g⁻¹ * s' * g)⁻¹ * w⁻¹ = 1 := by
       calc g⁻¹ * s' * g * w * (g⁻¹ * s' * g)⁻¹ * w⁻¹ =
           g⁻¹ * (s' * (g * w * g⁻¹) * s'⁻¹ * (g * w * g⁻¹)⁻¹) * g := by group

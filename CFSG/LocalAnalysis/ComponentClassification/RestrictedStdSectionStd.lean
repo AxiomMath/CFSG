@@ -13,43 +13,13 @@ open scoped commutatorElement
 
 variable {H : Type*} [Group H]
 
-theorem normalizer_le_normalizer_centralizer {G : Type*} [Group G] (S : Subgroup G) :
-    normalizer (S : Set G) ≤ normalizer (centralizer (S : Set G) : Set G) := by
-  intro y hy
-  rw [mem_normalizer_iff]
-  intro c
-  simp only [mem_centralizer_iff]
-  constructor
-  · intro hc s hs
-    have hs' : y⁻¹ * s * y ∈ S := by
-      have := (mem_normalizer_iff.mp (inv_mem hy) s).mp hs
-      simpa using this
-    have h := hc _ hs'
-    calc s * (y * c * y⁻¹) = y * ((y⁻¹ * s * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * s * y)) * y⁻¹ := by rw [h]
-      _ = y * c * y⁻¹ * s := by group
-  · intro hc s hs
-    have hs' : y * s * y⁻¹ ∈ S := (mem_normalizer_iff.mp hy s).mp hs
-    have h := hc _ hs'
-    have h2 : y * (s * c) * y⁻¹ = y * (c * s) * y⁻¹ := by
-      calc y * (s * c) * y⁻¹ = y * s * y⁻¹ * (y * c * y⁻¹) := by group
-        _ = y * c * y⁻¹ * (y * s * y⁻¹) := h
-        _ = y * (c * s) * y⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h2)
-
-theorem conjugate_eq_of_mem_normalizer {G : Type*} [Group G] {X : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (X : Set G)) : conjugate X g = X := by
-  ext y
-  rw [mem_conjugate_iff]
-  exact (mem_normalizer_iff.mp hg y).symm
-
 theorem eq_of_le_normalizer {J L : Subgroup H} (hJ : IsQuasisimple J) (hL : IsQuasisimple L)
     (hJL : J ≤ L) (hn : L ≤ normalizer (J : Set H)) : J = L := by
   have : (J.subgroupOf L).Normal :=
     (normal_subgroupOf_iff hJL).mpr fun j l hj hl => (mem_normalizer_iff.mp (hn hl) j).mp hj
-  rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hL (J.subgroupOf L) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hL (J.subgroupOf L) with h | h
   · exfalso
-    obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isQuasisimple hJ
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJ
     apply hab
     have ha : (⟨a, hJL a.2⟩ : L) ∈ center L := h (mem_subgroupOf.mpr a.2)
     have := congrArg Subtype.val ((mem_center_iff.mp ha) ⟨b, hJL b.2⟩)
@@ -100,7 +70,7 @@ theorem odd_card_inf_conjugate_secImg (hJ : IsStandardSubgroup J) (hJL : J ≤ L
     (hg : (g : H) ∉ normalizer (centralizer (J : Set H) : Set H)) :
     Odd (Nat.card ↥(centralizer (secImg L J : Set (secN L ⧸ secD L)) ⊓
       conjugate (centralizer (secImg L J : Set (secN L ⧸ secD L))) (secπ L g))) := by
-  have hJp := commutator_self_eq_of_isQuasisimple hJ.1
+  have hJp := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hJ.1
   set CJ := centralizer (J : Set H) with hCJ
   set P : Subgroup (secN L) := (CJ ⊓ conjugate CJ g).subgroupOf (secN L) with hP
   have hle : centralizer (secImg L J : Set (secN L ⧸ secD L)) ⊓
@@ -110,7 +80,7 @@ theorem odd_card_inf_conjugate_secImg (hJ : IsStandardSubgroup J) (hJL : J ≤ L
     obtain ⟨hy1, hy2⟩ := mem_inf.mp hy
     obtain ⟨c, hc, rfl⟩ := exists_of_mem_centralizer_secImg hJL hJp hy1
     refine ⟨c, mem_subgroupOf.mpr (mem_inf.mpr ⟨hc, ?_⟩), rfl⟩
-    rw [mem_conjugate_iff] at hy2 ⊢
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy2 ⊢
     have h1 : secπ L (g * c * g⁻¹) ∈ centralizer (secImg L J : Set (secN L ⧸ secD L)) := by
       rwa [map_mul, map_mul, map_inv]
     have h2 := mem_centralizer_of_secπ_mem hJL hJp h1
@@ -128,7 +98,7 @@ theorem odd_card_inf_conjugate_secImg (hJ : IsStandardSubgroup J) (hJL : J ≤ L
 theorem isStandardSubgroup_secImg (hJ : IsStandardSubgroup J) (hJL : J ≤ L) {t : H}
     (htN : t ∈ secN L) (htJ : t ∈ centralizer (J : Set H)) (ht2 : orderOf t = 2)
     (htL : t ∉ centralizer (L : Set H)) : IsStandardSubgroup (secImg L J) := by
-  have hJp := commutator_self_eq_of_isQuasisimple hJ.1
+  have hJp := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hJ.1
   have hJN : J ≤ secN L := hJL.trans (le_secN L)
   set CJb := centralizer (secImg L J : Set (secN L ⧸ secD L)) with hCJb
   have htb : secπ L ⟨t, htN⟩ ∈ CJb := secπ_mem_centralizer htJ
@@ -140,14 +110,14 @@ theorem isStandardSubgroup_secImg (hJ : IsStandardSubgroup J) (hJL : J ≤ L) {t
     intro g hg
     by_contra hg'
     have hodd := odd_card_inf_conjugate_secImg hJ hJL hg'
-    rw [← hCJb, conjugate_eq_of_mem_normalizer hg, inf_idem] at hodd
+    rw [← hCJb, Quasithin.SteinbergBS.conjugate_of_mem_normalizer hg, inf_idem] at hodd
     exact (Nat.not_even_iff_odd.mpr hodd) heven
   refine ⟨?_, heven, ?_, ?_, ?_⟩
   ·
     refine LieType.CurtisTits.isQuasisimple_of_surjective hJ.1 (secRes_surjective hJN) ?_
     by_contra hall
     push Not at hall
-    obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isQuasisimple hJ.1
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJ.1
     apply hab
     have ha := (secRes_eq_one_iff hJN a).mp (hall a)
     exact Subtype.ext ((mem_centralizer_iff.mp ha) b (hJL b.2)).symm
@@ -155,9 +125,9 @@ theorem isStandardSubgroup_secImg (hJ : IsStandardSubgroup J) (hJL : J ≤ L) {t
     intro gb hgb
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (secD L) gb
     refine odd_card_inf_conjugate_secImg hJ hJL fun hg => hgb ?_
-    exact normalizer_le_normalizer_centralizer _ (secπ_mem_normalizer (hJ.2.2.2.1 ▸ hg))
+    exact normalizer_le_centralizer_normalizer _ (secπ_mem_normalizer (hJ.2.2.2.1 ▸ hg))
   ·
-    refine le_antisymm (fun gb hgb => ?_) (normalizer_le_normalizer_centralizer _)
+    refine le_antisymm (fun gb hgb => ?_) (normalizer_le_centralizer_normalizer _)
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (secD L) gb
     exact secπ_mem_normalizer (hJ.2.2.2.1 ▸ hkey g hgb)
   ·
@@ -169,7 +139,7 @@ theorem isStandardSubgroup_secImg (hJ : IsStandardSubgroup J) (hJL : J ≤ L) {t
         (mem_centralizer_iff.mp (mem_inf.mp hm).2 j (hJL hj))) ?_
     rw [commutator_le]
     intro j hj x hx
-    rw [mem_conjugate_iff] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have hxL : x ∈ L := by
       have := (mem_normalizer_iff.mp (inv_mem g.2) _).mp (hJL hx)
       simpa [mul_assoc] using this
@@ -180,7 +150,7 @@ theorem isStandardSubgroup_secImg (hJ : IsStandardSubgroup J) (hJL : J ≤ L) {t
       exact L.mul_mem (L.mul_mem (L.mul_mem (hJL hj) hxL) (L.inv_mem (hJL hj))) (L.inv_mem hxL)
     · have h1 : secπ L ⟨j, hjN⟩ ∈ secImg L J := secπ_mem_secImg hj
       have h2 : secπ L ⟨x, hxN⟩ ∈ conjugate (secImg L J) (secπ L g) := by
-        rw [mem_conjugate_iff, ← map_inv, ← map_mul, ← map_mul]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, ← map_inv, ← map_mul, ← map_mul]
         exact secπ_mem_secImg (by simpa using hx)
       have h3 := commutator_mem_commutator h1 h2
       rw [hcomm, mem_bot, ← map_commutatorElement, secπ_eq_one_iff] at h3
@@ -241,8 +211,8 @@ theorem smallSource_secImg {H : Type} [Group H] {L J : Subgroup H} (hJ : IsQuasi
       (ker_secRes_le_center hJL)]
     exact Odd.of_dvd_nat h (Subgroup.card_map_dvd _ _)
   rcases hs with ⟨p, f, hp, hp2, hf, h5, hm, hodd⟩ | ⟨⟨e7⟩, hodd⟩ | h34
-  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv e hm, hZ hodd⟩
+  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv e hm, hZ hodd⟩
   · exact Or.inr (Or.inl ⟨⟨e.symm.trans e7⟩, hZ hodd⟩)
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv e h34))
+  · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv e h34))
 
 end CFSG.ComponentClassification.RestrictedStd

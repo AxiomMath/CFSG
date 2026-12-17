@@ -8,6 +8,7 @@ import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.LinearAlgebra.Quotient.Card
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -83,12 +84,6 @@ theorem exists_eq_reflection_of_card (T : V →ₗ[ZMod p] V) (hT : ∀ v, T (T 
     abel
 
 end Linear
-
-theorem zmod_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff (ZMod p) p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h')
 
 section Bridge
 
@@ -203,24 +198,6 @@ theorem ggIsReflection_iff_of_card {M M' : Type} [Group M] [Group M'] {p : ℕ}
 
 namespace F4AutRefl
 
-theorem ggIsReflection_congr_iff {M M' : Type} [Group M] [Group M'] {p : ℕ}
-    {Bs : Subgroup M} {Bs' : Subgroup M'} (e : ↥Bs ≃* ↥Bs') (φ : MulAut ↥Bs) :
-    GGIsReflection p (MulAut.congr e φ) ↔ GGIsReflection p φ := by
-  refine ggIsReflection_iff_of_card ?_ one_pos ?_ ?_
-  · rw [← map_pow, MulEquiv.map_eq_one_iff]
-  · rw [mul_one]
-    refine Nat.card_congr (Equiv.subtypeEquiv e.symm.toEquiv fun b => ?_)
-    simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.toEquiv_eq_coe,
-      MulEquiv.coe_toEquiv]
-    constructor
-    · intro h
-      have h' := congrArg e.symm h
-      rwa [MulEquiv.symm_apply_apply] at h'
-    · intro h
-      rw [h, MulEquiv.apply_symm_apply]
-  · rw [mul_one]
-    exact Nat.card_congr e.toEquiv.symm
-
 end F4AutRefl
 
 end ReflectionTransport
@@ -284,7 +261,7 @@ theorem ggIsTransvection_of_apply (ι : Additive ↥Bs ≃+ V) {φ : MulAut ↥B
 
 theorem ne_zero_of_apply_eq_two (hp2 : p ≠ 2) {x : V} {f : Module.Dual (ZMod p) V}
     (hfx : f x = 2) : x ≠ 0 ∧ f ≠ 0 := by
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   refine ⟨fun h => ?_, fun h => ?_⟩
   · rw [h, map_zero] at hfx
     exact h2 hfx.symm
@@ -314,7 +291,7 @@ theorem ggCross_eq_zero_of_noTransvection (hp2 : p ≠ 2) (hNT : GGNoTransvectio
     (hψ : ψ ∈ ggInduced ⊤ Bs) {x y : V} {f g : Module.Dual (ZMod p) V} (hfx : f x = 2)
     (hgy : g y = 2) (hLφ : ggLin (p := p) ι φ = reflection hfx)
     (hLψ : ggLin (p := p) ι ψ = reflection hgy) (hfy : f y = 0) : g x = 0 := by
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   obtain ⟨hy0, -⟩ := ne_zero_of_apply_eq_two hp2 hgy
   by_contra hgx
   refine hNT ((φ * ψ) ^ 2) (pow_mem_ggInduced (mul_mem_ggInduced hφ hψ) 2) ?_
@@ -335,7 +312,7 @@ theorem ggReflection_fixes_imp_of_noTransvection [Finite G] (hp2 : p ≠ 2)
     ∀ b : ↥Bs, φ b = b⁻¹ → ψ b = b := by
   obtain ⟨W, _, _, ⟨ι⟩⟩ := exists_ggLinData (p := p) hBs
   have : Finite W := Finite.of_equiv _ (Additive.ofMul.trans ι.toEquiv)
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   obtain ⟨x, f, hfx, hφx⟩ := exists_of_ggIsReflection ι hφr
   obtain ⟨y, g, hgy, hψy⟩ := exists_of_ggIsReflection ι hψr
   obtain ⟨hx0, hf0⟩ := ne_zero_of_apply_eq_two hp2 hfx
@@ -371,5 +348,148 @@ theorem ggReflection_fixes_iff_of_noTransvection [Finite G] (hp2 : p ≠ 2)
     ggReflection_fixes_imp_of_noTransvection hp2 hBs hNT hψ hφ hψr hφr⟩
 
 end GG
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggQ2x_mem_zpowers_of_smul {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
+    {Bs : Subgroup G} {x : G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
+    (model : Additive ↥Bs ≃+ V) (ψ : MulAut ↥Bs) (hx : x ∈ Bs) (c : ZMod p)
+    (h : ggLin (p := p) model ψ (model (Additive.ofMul ⟨x, hx⟩)) =
+      c • model (Additive.ofMul ⟨x, hx⟩)) :
+    ψ ⟨x, hx⟩ ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  refine Subgroup.mem_zpowers_iff.mpr ⟨(c.val : ℤ), ?_⟩
+  rw [zpow_natCast]
+  have h2 : Additive.ofMul (ψ ⟨x, hx⟩) = Additive.ofMul (⟨x, hx⟩ ^ c.val) := by
+    apply model.injective
+    rw [← ggLin_apply_ofMul (p := p) model ψ ⟨x, hx⟩, h]
+    conv_lhs => rw [← ZMod.natCast_zmod_val c]
+    rw [Nat.cast_smul_eq_nsmul, ofMul_pow, map_nsmul]
+  exact (Additive.ofMul.injective h2).symm
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l05nEU_exists_psi {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
+    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
+    (ι : Additive ↥Bs ≃+ V) {Λ Λa : Type} (φ : Λ ⊕ Λa → MulAut ↥Bs) :
+    ∀ g ∈ Subgroup.closure (Set.range fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)),
+      ∃ ψ ∈ Subgroup.closure (Set.range φ), ggLin (p := p) ι ψ = g := by
+  intro g hg
+  have himg : Set.range (fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)) =
+      (ggLin (p := p) ι) '' Set.range φ := by
+    ext z
+    constructor
+    · rintro ⟨o, rfl⟩
+      exact ⟨φ o, ⟨o, rfl⟩, rfl⟩
+    · rintro ⟨ψ, ⟨o, rfl⟩, rfl⟩
+      exact ⟨o, rfl⟩
+  rw [himg, ← MonoidHom.map_closure] at hg
+  exact Subgroup.mem_map.mp hg
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l05nTn_lin_conj {p : ℕ} [Fact p.Prime] {E : Type} [Group E] {V : Type}
+    [AddCommGroup V] [Module (ZMod p) V] (ι : Additive E ≃+ V) (u φ : MulAut E)
+    {g : Module.Dual (ZMod p) V} {z : V}
+    (hφ : ∀ v, ggLin (p := p) ι φ v = v - g v • z) (v : V) :
+    ggLin (p := p) ι (u * φ * u⁻¹) v =
+      v - g ((ggLin (p := p) ι u).symm v) • ggLin (p := p) ι u z := by
+  rw [map_mul, map_mul, map_inv]
+  show ggLin (p := p) ι u (ggLin (p := p) ι φ ((ggLin (p := p) ι u).symm v)) = _
+  rw [hφ, map_sub, map_smul, LinearEquiv.apply_symm_apply]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l05nTK3_moves {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
+    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
+    (ι : Additive ↥Bs ≃+ V) {Λ : Type} {φ : Option Λ → MulAut ↥Bs} {h : Option Λ → V}
+    {α : Option Λ → Module.Dual (ZMod p) V}
+    (hφ : ∀ o w, ggLin (p := p) ι (φ o) w = w - α o w • h o)
+    (U : Submodule (ZMod p) V) (hU : ∀ o, h o ∈ U)
+    (A' : Subgroup (MulAut ↥Bs)) (hA' : A' = Subgroup.closure (Set.range φ)) :
+    ∀ a ∈ A'.map (ggLin (p := p) ι), ∀ w, a w - w ∈ U := by
+  intro a ha
+  obtain ⟨ψ, hψ, rfl⟩ := Subgroup.mem_map.mp ha
+  rw [hA'] at hψ
+  let Q : MulAut ↥Bs → Prop := fun ψ => ∀ w, ggLin (p := p) ι ψ w - w ∈ U
+  have hgenQ : ∀ o : Option Λ, Q (φ o) := by
+    intro o w
+    have h1 := hφ o w
+    rw [h1]
+    have hsub : w - α o w • h o - w = -(α o w) • h o := by
+      rw [sub_sub_cancel_left, ← neg_smul]
+    rw [hsub]
+    exact U.smul_mem _ (hU o)
+  have honeQ : Q 1 := by
+    intro w
+    show ggLin (p := p) ι (1 : MulAut ↥Bs) w - w ∈ U
+    rw [map_one]
+    simp
+  have hmulQ : ∀ a b : MulAut ↥Bs, Q a → Q b → Q (a * b) := by
+    intro a b ha hb w
+    have h1 : ggLin (p := p) ι b w - w ∈ U := hb w
+    have h2 : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) -
+        (ggLin (p := p) ι b w - w) ∈ U := ha (ggLin (p := p) ι b w - w)
+    have h3 : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) ∈ U := by
+      have hsum : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) =
+          (ggLin (p := p) ι a (ggLin (p := p) ι b w - w) -
+            (ggLin (p := p) ι b w - w)) + (ggLin (p := p) ι b w - w) := by abel_nf
+      rw [hsum]
+      exact Submodule.add_mem _ h2 h1
+    have h4 : ggLin (p := p) ι a w - w ∈ U := ha w
+    have hmul : ggLin (p := p) ι a (ggLin (p := p) ι b w) - w =
+        ggLin (p := p) ι a (ggLin (p := p) ι b w - w) + (ggLin (p := p) ι a w - w) := by
+      rw [map_sub]
+      abel_nf
+    rw [map_mul, mul_apply_eq_comp, hmul]
+    exact Submodule.add_mem _ h3 h4
+  have hinvQ : ∀ a : MulAut ↥Bs, Q a → Q a⁻¹ := by
+    intro a ha w
+    have h := ha ((ggLin (p := p) ι a)⁻¹ w)
+    have hw : w - (ggLin (p := p) ι a)⁻¹ w ∈ U := by simpa using h
+    have hneg : (ggLin (p := p) ι a)⁻¹ w - w =
+        -(w - (ggLin (p := p) ι a)⁻¹ w) := by abel_nf
+    rw [map_inv, hneg]
+    exact Submodule.neg_mem _ hw
+  refine Subgroup.closure_induction (k := Set.range φ) (p := fun a _ => Q a) ?_ ?_ ?_ ?_ hψ
+  · rintro x ⟨o, rfl⟩
+    exact hgenQ o
+  · exact honeQ
+  · intro x y _ _ hx hy
+    exact hmulQ x y hx hy
+  · intro x _ hx
+    exact hinvQ x hx
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open Matrix
+open Module
+
+public lemma cross_eq_zero_of_commute {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+    {x y : V} {f g : Module.Dual K V} (hfx : f x = 2) (hgy : g y = 2)
+    (hxy : LinearIndependent K ![x, y]) (h2 : (2 : K) ≠ 0)
+    (hcomm : reflection hfx * reflection hgy = reflection hgy * reflection hfx) : f y = 0 := by
+  have hy := congrArg (fun T : V ≃ₗ[K] V => T y) hcomm
+  rw [reflection_mul_reflection_apply' hfx hgy,
+    reflection_mul_reflection_apply' hgy hfx, hgy] at hy
+  have key : (y - (2 : K) • y - (f y - f y * (2 : K)) • x) -
+      (y - f y • x - ((2 : K) - g x * f y) • y)
+      = (2 * f y) • x + (-(g x * f y)) • y := by module
+  have h0 : (2 * f y) • x + (-(g x * f y)) • y = 0 := by
+    rw [← key, sub_eq_zero]
+    exact hy
+  obtain ⟨h1, -⟩ := LinearIndependent.pair_iff.mp hxy (2 * f y) (-(g x * f y)) h0
+  exact (mul_eq_zero.mp h1).resolve_left h2
 
 end CFSG.StandardType

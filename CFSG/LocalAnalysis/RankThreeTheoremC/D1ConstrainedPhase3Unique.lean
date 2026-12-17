@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1ConstrainedPhase3Conj
 public import CFSG.LocalAnalysis.AGLEmbedding.PushingUpLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,23 +18,6 @@ open CFSG.AGLEmbedding (D1Extremal D1Escape D1PhaseThree glbPrimeCore_le glbPrim
   exists_mem_inv_mul_mem_normalizer_of_not_dvd_index)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_not_mem_of_lt {p : ℕ} [Fact p.Prime] {A T : Subgroup G}
-    (hT : IsPGroup p T) (hAT : A < T) :
-    ∃ x ∈ T, x ∈ Subgroup.normalizer (A : Set G) ∧ x ∉ A := by
-  have hne : A.subgroupOf T ≠ ⊤ := fun htop =>
-    absurd (fun x hxT => (Subgroup.mem_subgroupOf.mp (htop ▸ trivial : (⟨x, hxT⟩ : T) ∈
-      A.subgroupOf T))) (not_le_of_gt hAT)
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnc : NormalizerCondition T := Group.normalizerCondition_of_isNilpotent (G := T)
-  have hlt : A.subgroupOf T < Subgroup.normalizer ((A.subgroupOf T : Subgroup T) : Set T) :=
-    hnc _ (lt_top_iff_ne_top.mpr hne)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, ?_, fun hxA => hxnot (Subgroup.mem_subgroupOf.mpr hxA)⟩
-  have hxsub : x ∈ (Subgroup.normalizer (A : Set G)).subgroupOf T := by
-    rw [Subgroup.subgroupOf_normalizer_eq hAT.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
 
 theorem _root_.CFSG.AGLEmbedding.D1Extremal.of_maxTwoLocal_ge {p : ℕ} {P : Sylow p G}
     {M H R : Subgroup G} (h : D1Extremal p P M H R) {H' : Subgroup G} (hH' : GLBIsMaxTwoLocal H')
@@ -46,7 +33,7 @@ theorem _root_.CFSG.AGLEmbedding.D1Extremal.of_maxTwoLocal_ge {p : ℕ} {P : Syl
     by_contra hne
     have hlt : R < (T : Subgroup H').map H'.subtype := lt_of_le_of_ne hRT' (Ne.symm hne)
     obtain ⟨x, hxT, hxN, hxR⟩ :=
-      exists_mem_normalizer_not_mem_of_lt (T.isPGroup.map H'.subtype) hlt
+      kx_exists_mem_normalizer_not_mem_of_lt (T.isPGroup.map H'.subtype) hlt
     have hXT : R ⊔ Subgroup.zpowers x ≤ (T : Subgroup H').map H'.subtype :=
       sup_le hRT' (Subgroup.zpowers_le.mpr hxT)
     have hXM : R ⊔ Subgroup.zpowers x ≤ M :=
@@ -86,27 +73,6 @@ omit [Finite G] in
 theorem not_dvd_index_subgroupOf_of_le {p : ℕ} {R L H : Subgroup G} (hRL : R ≤ L) (hLH : L ≤ H)
     (h : ¬ p ∣ (R.subgroupOf H).index) : ¬ p ∣ (R.subgroupOf L).index := fun hd =>
   h (hd.trans (Dvd.intro (L.relIndex H) (Subgroup.relIndex_mul_relIndex R L H hRL hLH)))
-
-omit [Finite G] in
-theorem conj_eq_of_mem_centralizer_of_mem_zpowers {z c h : G}
-    (hc : c ∈ Subgroup.centralizer ({z} : Set G)) (hh : h ∈ Subgroup.zpowers z) :
-    c * h * c⁻¹ = h := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hc
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  have hz : c * z * c⁻¹ = z := by rw [hc]; group
-  simp only [← conj_zpow, hz]
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_mem_centralizer {z c : G}
-    (hc : c ∈ Subgroup.centralizer ({z} : Set G)) :
-    c ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ⟨fun hh => ?_, fun hh => ?_⟩
-  · rwa [conj_eq_of_mem_centralizer_of_mem_zpowers hc hh]
-  · have h1 := conj_eq_of_mem_centralizer_of_mem_zpowers (Subgroup.inv_mem _ hc) hh
-    have h2 : h = c * h * c⁻¹ := by
-      calc h = c⁻¹ * (c * h * c⁻¹) * c⁻¹⁻¹ := by group
-        _ = c * h * c⁻¹ := h1
-    rwa [← h2] at hh
 
 theorem exists_decomposition_primeCore {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
     (h : D1Extremal p P M H R) (hcon : HasPrimeConstraint (G := H) p) {z : G} (hzR : z ∈ R)
@@ -154,13 +120,6 @@ theorem exists_decomposition_primeCore {p : ℕ} {P : Sylow p G} {M H R : Subgro
   refine ⟨n, hn, w, hw, m₂ * m₁, H.mul_mem hm₂.1 hm₁.1, ?_, by group⟩
   exact (Subgroup.normalizer (R : Set G)).mul_mem hm₂N hm₁N
 
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_le [Finite G] {U : Subgroup G} {g : G}
-    (hg : U.map (MulAut.conj g).toMonoidHom ≤ U) : g ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge hg ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 @[expose] def twoLocalsOver (M R : Subgroup G) : Set (Subgroup G) :=
   {K | GLBIsMaxTwoLocal K ∧ R ≤ K ∧ ¬ K ≤ M}
 
@@ -184,7 +143,7 @@ theorem map_conj_mem_twoLocalsOver {M R K : Subgroup G} (hK : K ∈ twoLocalsOve
 theorem mem_normalizer_primeCoreJoin_of_mem_normalizer {p : ℕ} {M R : Subgroup G} {m : G}
     (hmM : m ∈ M) (hmR : m ∈ Subgroup.normalizer (R : Set G)) :
     m ∈ Subgroup.normalizer (primeCoreJoin p M R : Set G) := by
-  refine mem_normalizer_of_map_conj_le (Subgroup.map_le_iff_le_comap.mpr (sSup_le ?_))
+  refine mem_normalizer_of_map_le (Subgroup.map_le_iff_le_comap.mpr (sSup_le ?_))
   rintro _ ⟨K, hK, rfl⟩
   have h1 := glbPrimeCore_map_automorphism p K (MulAut.conj m)
   have h2 := primeCore_le_primeCoreJoin (p := p) (map_conj_mem_twoLocalsOver hK hmM hmR)
@@ -194,7 +153,7 @@ theorem mem_normalizer_primeCoreJoin_of_mem_normalizer {p : ℕ} {M R : Subgroup
 theorem mem_normalizer_primeCoreJoin_of_forall_mem {p : ℕ} {M R : Subgroup G} {w : G}
     (hw : ∀ K ∈ twoLocalsOver M R, w ∈ K) :
     w ∈ Subgroup.normalizer (primeCoreJoin p M R : Set G) := by
-  refine mem_normalizer_of_map_conj_le (Subgroup.map_le_iff_le_comap.mpr (sSup_le ?_))
+  refine mem_normalizer_of_map_le (Subgroup.map_le_iff_le_comap.mpr (sSup_le ?_))
   rintro _ ⟨K, hK, rfl⟩ y hy
   have hyU : w * y * w⁻¹ ∈ GLBPrimeCore p K :=
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_glbPrimeCore p K (hw K hK)) y).mp hy

@@ -19,8 +19,6 @@ theorem mix_invs (k : Nat) : WfA (mixInvs[k]?.getD (idRows ())) ∧
     encR (mixInvs[k]?.getD (idRows ())) = getN one ([Ai, Bi] ++ [L0i, L1i, L2i]) k :=
   gens_append (by simp [baseInvs, baseMats]) base_invs loc_invs k
 
-theorem rootV_wf : rootV.wf = true := by decide
-
 theorem commRoot_of (w : List Int)
     (h : (Nat.beq (mulJ c rm (wordJ c rm one ([A, B] ++ [L0, L1, L2]) ([Ai, Bi] ++ [L0i, L1i, L2i]) w)
           (etaK c rm one Us 1131))

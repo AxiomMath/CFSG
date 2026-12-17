@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.MovedComponents
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTheoremZ
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -106,7 +107,7 @@ theorem AGLPair.mem_centralizer_of_centralizes_weakSBlocks (h : AGLPair p M H R)
     (hc : ∀ L : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L →
       c ∈ Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M))) :
     c ∈ Subgroup.centralizer (barM M (pCoreOf 2 H) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
-  refine mem_centralizer_of_centralizes_moving_components (pCore_quotient_pCore_eq_bot' 2)
+  refine mem_centralizer_of_centralizes_moving_components (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2)
     ((pCoreOf_isPGroup 2 H).comap_subtype.map _)
     (fun Lbar hLbar => h86 G M (pCoreOf 2 H) h.isKGroup.1 h.asc81bHyp Lbar hLbar)
     (h.oddCore_le_centralizer h84 hD2) fun Lbar hLbar hnot => ?_

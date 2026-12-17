@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.MS93.S4A431F
 public import CFSG.Quasithin.MS93.S4AL1
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -16,23 +21,6 @@ section Group
 
 variable {G : Type} [Group G]
 
-theorem commutatorElement_mul_left_of_comm {a c y : G} (h : a * ⁅c, y⁆ = ⁅c, y⁆ * a) :
-    ⁅a * c, y⁆ = ⁅c, y⁆ * ⁅a, y⁆ := by
-  have h' : a * ⁅c, y⁆ * a⁻¹ = ⁅c, y⁆ := by rw [h, mul_inv_cancel_right]
-  calc ⁅a * c, y⁆ = (a * ⁅c, y⁆ * a⁻¹) * ⁅a, y⁆ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅c, y⁆ * ⁅a, y⁆ := by rw [h']
-
-theorem commutatorElement_mem_of_normalizer {V : Subgroup G} {v y : G} (hv : v ∈ V)
-    (hy : y ∈ Subgroup.normalizer (V : Set G)) : ⁅v, y⁆ ∈ V := by
-  have h1 : y * v⁻¹ * y⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hy v⁻¹).mp (V.inv_mem hv)
-  have e : ⁅v, y⁆ = v * (y * v⁻¹ * y⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact V.mul_mem hv h1
-
 theorem commutator_mem_of_forall_not_mem {V A B D : Subgroup G} {y : G}
     (hV : ⁅V, V⁆ = ⊥) (hy : y ∈ Subgroup.normalizer (V : Set G)) (hAV : A ≤ V)
     (hAB : ¬ A ≤ B) (h : ∀ a ∈ A, a ∉ B → ⁅a, y⁆ ∈ D) : ∀ a ∈ A, ⁅a, y⁆ ∈ D := by
@@ -44,11 +32,11 @@ theorem commutator_mem_of_forall_not_mem {V A B D : Subgroup G} {y : G}
       simpa using this)
     have hcomm : a * ⁅c, y⁆ = ⁅c, y⁆ * a := by
       have := Subgroup.commutator_mem_commutator (hAV ha)
-        (commutatorElement_mem_of_normalizer (hAV hc) hy)
+        (comm_mem_of_normalizer (hAV hc) hy)
       rw [hV, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
       exact this
     have h1 := h _ (A.mul_mem ha hc) hac
-    rw [commutatorElement_mul_left_of_comm hcomm] at h1
+    rw [tim77_commutator_mul_left hcomm] at h1
     have e : ⁅a, y⁆ = ⁅c, y⁆⁻¹ * (⁅c, y⁆ * ⁅a, y⁆) := by group
     rw [e]
     exact D.mul_mem (D.inv_mem (h c hc hcB)) h1
@@ -67,21 +55,6 @@ section Index
 
 variable {G : Type} [Group G] {K V Z : Subgroup G} {F : Type} [Field F]
   {φ : ↥K →* ↥(StatedSL 3 F)}
-
-theorem relIndex_eq_of_isSum (h : IsSumOfNaturalModulesVia K V Z φ false 1) :
-    Z.relIndex V = Nat.card F ^ 3 := by
-  have hker : (secHom h).ker = Z.subgroupOf V := by
-    ext v
-    rw [MonoidHom.mem_ker, secHom_apply, ofAdd_eq_one, secVec_eq_zero_iff,
-      Subgroup.mem_subgroupOf]
-  have hsurj : Function.Surjective (secHom h) := by
-    intro y
-    obtain ⟨v, hv⟩ := secVec_surjective h (Multiplicative.toAdd y)
-    exact ⟨v, by rw [secHom_apply, hv]; rfl⟩
-  rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj,
-    Subgroup.card_top]
-  change Nat.card (Fin 3 → F) = _
-  rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
 
 end Index
 
@@ -160,7 +133,7 @@ theorem kindAt_smul {F : Type} [Field F] {dual : Bool} {μ : Vtx (puAmalgam h.le
   set e : (puAmalgam h.le).Universal →* (puAmalgam h.le).Universal :=
     (MulAut.conj g).toMonoidHom with he
   have hei : Function.Injective e := (MulAut.conj g).injective
-  have hstab : stab (puAmalgam h.le) (g • μ) = (stab (puAmalgam h.le) μ).map e := stab_smul _ g μ
+  have hstab : stab (puAmalgam h.le) (g • μ) = (stab (puAmalgam h.le) μ).map e := PU.stab_smul _ g μ
   have hUeq : Uloc h.le L (g • μ) = (Uloc h.le L μ).map e := uloc_smul h g μ
   have hPeq : ⁅Vv (puAmalgam h.le) (g • μ), stab (puAmalgam h.le) (g • μ)⁆ ⊔
       ZM (puAmalgam h.le) (g • μ) =
@@ -179,11 +152,11 @@ theorem kindAt_smul {F : Type} [Field F] {dual : Bool} {μ : Vtx (puAmalgam h.le
     MulEquiv.subgroupCongr hstab
   have hnU : stab (puAmalgam h.le) (g • μ) ≤
       Subgroup.normalizer (Uloc h.le L (g • μ) : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) _
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) _
   have hnP : stab (puAmalgam h.le) (g • μ) ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) (g • μ), stab (puAmalgam h.le) (g • μ)⁆ ⊔
         ZM (puAmalgam h.le) (g • μ) : Subgroup _) : Set (puAmalgam h.le).Universal) :=
-    (le_inf (le_normalizer_commutator (stab_le_normalizer_vv h _) Subgroup.le_normalizer)
+    (le_inf (CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv h _) Subgroup.le_normalizer)
       (stab_le_normalizer_zm _ _)).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hKP : ⁅Vv (puAmalgam h.le) (g • μ), Qv (puAmalgam h.le) (g • μ)⁆ ⊔
       ZM (puAmalgam h.le) (g • μ) ≤ ⁅Vv (puAmalgam h.le) (g • μ),
@@ -257,7 +230,7 @@ theorem relIndex_bloc_vv (hb : 2 < critDist (puAmalgam h.le)) {μ : Vtx (puAmalg
         ZM (puAmalgam h.le) μ) ⊓ Bloc h.le L μ).relIndex (⁅Vv (puAmalgam h.le) μ,
           stab (puAmalgam h.le) μ⁆ ⊔ ZM (puAmalgam h.le) μ) := by
     rw [inf_comm, Subgroup.inf_relIndex_right]
-  rw [← hPB, relIndex_sup_of_le_normalizer ((hPV.trans hVs).trans hBn), h1, hPiB,
+  rw [← hPB, C5.relIndex_sup_eq_of_le_normalizer ((hPV.trans hVs).trans hBn), h1, hPiB,
     relIndex_eq_of_isSum hnat, Nat.card_eq_fintype_card, hcard']
 
 end Kind2

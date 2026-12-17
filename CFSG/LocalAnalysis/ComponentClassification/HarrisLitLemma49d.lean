@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma49c
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -8,15 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools
 open scoped Pointwise
-
-theorem inv_mul_mem_of_relIndex_two {G : Type*} [Group G] {T U : Subgroup G}
-    (hUidx : U.relIndex T = 2) {a b : G} (haT : a ∈ T) (hbT : b ∈ T) (haU : a ∉ U)
-    (hbU : b ∉ U) : a⁻¹ * b ∈ U := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := U.subgroupOf T) hUidx
-    (a := (⟨a, haT⟩ : T)⁻¹) (b := ⟨b, hbT⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haU hbU)
-  exact Subgroup.mem_subgroupOf.1 key
 
 variable {X : Type} [Group X] {t : X} {L : Subgroup X} {p f : ℕ}
 
@@ -57,7 +50,7 @@ theorem relIndex_le_four [Finite X] (hKF : AutPSL2FusionInput) (hσ : Setup42 h 
     (hV : IsSylowOf 2 V (normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X)))
     (hSV : S ≤ V) : S.relIndex V = 2 ∨ S.relIndex V = 4 := by
   have hk := hσ.relIndex_eq hKF hV hSV
-  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := mem_sup_left (mem_sup_left (mem_zpowers t))
+  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
   have htM : t ∈ normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) :=
     Subgroup.le_normalizer htT
   obtain ⟨hsub, h6⟩ := hσ.conj_t_subset
@@ -179,7 +172,7 @@ theorem sq_mem_centralizer_X_of_fix [Finite X] (hσ : Setup42 h hS w z) {m β : 
           _ = m⁻¹ * (m * (m * x * m⁻¹)) := by rw [hc]
           _ = m * x * m⁻¹ := by group]
       exact hmxK
-    have hcK := inv_mul_mem_of_relIndex_two hidx2 hx hmx hxK hmxK
+    have hcK := inv_mul_mem_of_not_mem hidx2 hx hmx hxK hmxK
     set c := x⁻¹ * (m * x * m⁻¹) with hc
     have hcm := mem_centralizer_singleton_iff.mp (hKm hcK)
     have hc2 : c * c = 1 := by

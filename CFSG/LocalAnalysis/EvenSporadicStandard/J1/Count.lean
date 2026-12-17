@@ -53,13 +53,4 @@ theorem card_eq_card_conjClass_mul (M : Subgroup G) (z : G) :
   exact h1
 
 
-theorem zpow_eq_one_or_self {y : G} (hy : y * y = 1) (n : ℤ) : y ^ n = 1 ∨ y ^ n = y := by
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv n 2, h, zpow_add, zpow_mul]
-    simp [pow_two, hy]
-  · right
-    rw [← Int.emod_add_mul_ediv n 2, h, zpow_add, zpow_mul]
-    simp [pow_two, hy]
-
 end CFSG.EvenSporadicStandard.J1Std

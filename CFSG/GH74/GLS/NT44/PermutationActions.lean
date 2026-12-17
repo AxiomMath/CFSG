@@ -328,6 +328,7 @@ private def ksWord (w : List ℤ) : Khat :=
   (FreeGroup.lift ksIn)
     (FreeGroup.mk (CFSG.Monster.B.Co2.toLetters 2 w))
 
+set_option maxRecDepth 100000 in
 private theorem ksWord_coe (w : List ℤ) :
     (ksWord w : Equiv.Perm (Fin 2688)) =
       Quiver.SchreierGraph.evalWord (fun j : Fin 2 => ksPerm j)
@@ -429,6 +430,7 @@ private def selN (hcheck : PermutationNative.bridgeCheck
     Fin 4 → N :=
   fun k => ⟨liftPerm (selectedLiftIndex k), selected_mem_normalizer hcheck k⟩
 
+set_option maxRecDepth 100000 in
 private theorem selN_coe
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map
@@ -629,6 +631,7 @@ private theorem alpha_parent_eq
   rw [alpha_apply_coe, Subgroup.normalizerMonoidHom_apply_apply_coe]
   simpa [MulAut.conj_apply] using conj_eq_on_Khat hcheck i x.2
 
+set_option maxRecDepth 100000 in
 private theorem alpha_eq_lift_parent
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map

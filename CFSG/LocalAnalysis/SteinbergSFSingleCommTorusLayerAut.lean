@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommTorusLayerCore
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -72,7 +73,7 @@ theorem exists_fixed_root_action [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n)
     rw [Nat.card_congr (outFieldEquiv K).toEquiv, natCard_out_sl2 hn hK]
   refine ⟨ρ, hρ, hker, hinner, ⟨(outFieldEquiv K).symm.toMonoidHom.comp
     ((QuotientGroup.kerLift ι').comp (QuotientGroup.quotientMulEquivOfEq hι').toMonoidHom), ?_⟩,
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K, hcard⟩
+    fieldAut_isCyclic K, hcard⟩
   exact (outFieldEquiv K).symm.injective.comp
     ((QuotientGroup.kerLift_injective ι').comp (QuotientGroup.quotientMulEquivOfEq hι').injective)
 

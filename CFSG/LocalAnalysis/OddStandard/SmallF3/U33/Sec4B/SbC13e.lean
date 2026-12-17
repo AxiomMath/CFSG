@@ -121,7 +121,7 @@ theorem c13_comm_w (hc : Ctx13B t L S x₁ x₂ lam rho tau om) {w : G}
       have hcommc : ∀ h ∈ Cw, ∀ k ∈ fourGrp x₁ x₂, h * k = k * h :=
         fun h hh k hk => hc.Q_comm h (ctxYq_le_ctxQ (hleY hh)) k
           (ctxYq_le_ctxQ (hc.V_le_Y hk))
-      have hcard' := card_sup_mul_card_inf (H := Cw) (K := fourGrp x₁ x₂) hcommc
+      have hcard' := RankThree.GF2n.Parrott.card_sup_mul_card_inf_of_commute' (A := Cw) (B := fourGrp x₁ x₂) hcommc
       rw [hsup, card_ctxYq hc.q_iso, hcard2, hc.wreath.fourGrp_eq_omega.2.2] at hcard'
       have h1 : Nat.card ↥(Cw ⊓ fourGrp x₁ x₂) = 1 := by omega
       exact Subgroup.card_eq_one.mp h1

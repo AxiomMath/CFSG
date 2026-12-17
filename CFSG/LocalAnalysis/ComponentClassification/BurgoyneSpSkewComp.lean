@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSkewCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryAllDimensions
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -16,14 +17,6 @@ open CFSG.ComponentClassification.Burgoyne.Proj
 open scoped commutatorElement MatrixGroups
 
 variable {r : ℕ} {K : Type} [Field K]
-
-theorem eq_one_of_pow_char {E : Type*} [Field E] {ℓ : ℕ} [Fact ℓ.Prime] [CharP E ℓ] {x : Eˣ}
-    (hx : x ^ ℓ = 1) : x = 1 := by
-  apply Units.ext
-  have h1 : ((x : E) - 1) ^ ℓ = 0 := by
-    rw [sub_pow_char, one_pow, ← Units.val_pow_eq_pow_val, hx, Units.val_one, sub_self]
-  rw [Units.val_one]
-  exact sub_eq_zero.1 (pow_eq_zero_iff (Fact.out : ℓ.Prime).ne_zero |>.1 h1)
 
 section Abstract
 
@@ -70,7 +63,7 @@ theorem exists_unitary_component_abstract {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ
   have hEodd : Odd (Nat.card (UnitaryHigher.scalarSquareField (A : Module.End K V))) := by
     rw [hcard]
     exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-  have := CatalogueBSymplecticB.finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (UnitaryHigher.scalarSquareField (A : Module.End K V)) V :=
     CatalogueBOrthogonalScalarSquareField.evaluationModule_finite _
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
@@ -162,7 +155,7 @@ theorem exists_unitary_component [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
       (((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
         Module.End K (Fin r ⊕ Fin r → K)) w) = (-d) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude hJ]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
   obtain ⟨L, hLn, hLq, hLp⟩ := exists_unitary_component_abstract hℓ hℓ2 hf hKc hr hrq
     finrank_standard pairedSympForm_isAlt SymplecticFlag.pairedSympForm_nondegenerate hAns' hd
     (linA_mul_self hAA) hAμ

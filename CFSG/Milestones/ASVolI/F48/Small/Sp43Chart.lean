@@ -43,7 +43,7 @@ theorem burnsideF48s_sp43c_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E
           M₂ = burnsideF48s_sp43P1.map θ.toMonoidHom)) := by
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨ε₀⟩ := burnsideF48s_sp43c_equiv_Y hyp.model
   subst hGp
   obtain ⟨ε, hεB, hε⟩ := burnsideF48_identify ε₀ burnsideF48s_sp43c_isLieParabolics hP

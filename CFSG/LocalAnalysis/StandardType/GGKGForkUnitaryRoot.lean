@@ -51,7 +51,7 @@ theorem ggTorusRootSL2_psu_coprime
   classical
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
   have h := TableBU.unitaryFieldData_of_card hK (by omega)
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one (by omega) hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one (by omega) hpq
   have hq4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn

@@ -106,12 +106,6 @@ theorem d4P_inv_mul_rootDiagUnit_mul (b : Fin Tag.D4.rank → Kˣ) :
           d4P K * rootDiagUnit Tag.D4 (fun i => b (d4Rho i)) from h.symm]
     _ = rootDiagUnit Tag.D4 fun i => b (d4Rho i) := by group
 
-theorem d4P_inv_conj_mem {j : ModGL Tag.D4 K} (hj : j ∈ adjointGroup Tag.D4 K) :
-    (d4P K)⁻¹ * j * d4P K ∈ adjointGroup Tag.D4 K := by
-  have h := (d4Graph K 2 ⟨j, hj⟩).2
-  rw [coe_d4Graph, d4P_sq, inv_inv] at h
-  exact h
-
 theorem d4P_conj_mem {j : ModGL Tag.D4 K} (hj : j ∈ adjointGroup Tag.D4 K) :
     d4P K * j * (d4P K)⁻¹ ∈ adjointGroup Tag.D4 K := by
   have h := (d4Graph K 1 ⟨j, hj⟩).2
@@ -121,7 +115,7 @@ theorem d4P_conj_mem {j : ModGL Tag.D4 K} (hj : j ∈ adjointGroup Tag.D4 K) :
 theorem inv_conj_d4P_mem_inndiag {w : ModGL Tag.D4 K} (hw : w ∈ inndiagGroup Tag.D4 K) :
     (d4P K)⁻¹ * w * d4P K ∈ inndiagGroup Tag.D4 K := by
   obtain ⟨b, j, hj, rfl⟩ := hw
-  refine ⟨fun i => b (d4Rho i), _, d4P_inv_conj_mem hj, ?_⟩
+  refine ⟨fun i => b (d4Rho i), _, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4P_inv_conj_mem hj, ?_⟩
   rw [← d4P_inv_mul_rootDiagUnit_mul]
   group
 

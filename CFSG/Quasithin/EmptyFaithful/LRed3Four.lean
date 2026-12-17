@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.LRed3FourB
 public import CFSG.Quasithin.Background.F918C12
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeList
 public import CFSG.RankThree.CentralLiftU.UnitaryThreeEven
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.QuasithinUnique.Bridge
 @[expose] def FactG2Cayley : Prop :=
   ∀ (K : Type) [Field K] [Finite K] (n : ℕ), 2 ≤ n → Nat.card K = 2 ^ n →
     IsG2 2 n (↥(CFSG.Open.quasithinG2 K) ⧸ Subgroup.center ↥(CFSG.Open.quasithinG2 K))
-
-private theorem lred3_one_le_of_card' {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  by_contra h
-  have h0 : n = 0 := by omega
-  have := Finite.one_lt_card (α := K)
-  rw [hK, h0] at this
-  norm_num at this
 
 section Types
 
@@ -153,15 +146,15 @@ theorem lred3_four_of_first (hq : CFSG.IsQuasisimple ↥L)
       A7Four L U C) : FourList (↥L ⧸ Subgroup.center ↥L) := by
   rcases h with ⟨n, hn⟩ | ⟨n, hn⟩ | ⟨π, hπ⟩ | h4 | h5 | ⟨α, π, hπ⟩
   · obtain ⟨K, _, _, hKc, π, hπ⟩ := hn
-    exact lred3_four_of_sl3 hq (lred3_one_le_of_card' hKc) hKc π hπ.1
+    exact lred3_four_of_sl3 hq (one_le_of_card_field hKc) hKc π hπ.1
   · obtain ⟨K, _, _, hKc, π, hπ⟩ := hn
     by_cases h2 : 2 ≤ n
     · exact lred3_four_of_sp4 hq h2 hKc π hπ.1
     · exfalso
-      have hn1 : n = 1 := by have := lred3_one_le_of_card' hKc; omega
+      have hn1 : n = 1 := by have := one_le_of_card_field hKc; omega
       subst hn1
       have hinj : Function.Injective π :=
-        realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+        FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
       let eπ : ↥(StatedSp 2 K) ≃* ↥L := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
       have hK2 : Nat.card K = 2 := by simpa using hKc
       have : Fintype K := Fintype.ofFinite K
@@ -191,7 +184,7 @@ theorem lred3_cq_autSec {L : Subgroup (MulAut W)} {V : Subgroup W} {C : Subgroup
     (hKC : autSub L V ≤ stabSub C) (hf : autSub L V ⊓ centSec ⊤ C = ⊥) :
     Nonempty (↥L ⧸ Subgroup.center ↥L ≃*
       ↥(autSec (autSub L V) ⊤ C) ⧸ Subgroup.center ↥(autSec (autSub L V) ⊤ C)) := by
-  have hKq := lred3_isQuasisimple_autSub hLs hq hne
+  have hKq := n7_isQuasisimple_autSub hLs hq hne
   let eK : ↥(resHomOn V hLs).range ≃* ↥(autSub L V) :=
     MulEquiv.subgroupCongr (autSub_eq_range_resHomOn hLs).symm
   let ρ : ↥L →* ↥(autSub L V) := eK.toMonoidHom.comp (resHomOn V hLs).rangeRestrict
@@ -217,11 +210,11 @@ theorem lred3_four_of_stab
   have hqhat := lred3_qhatOf_autSec hD rfl hT
   have hqs := lred3_qOf_autSec hD rfl hT hq
   have hsv : ∀ v : Sec (⊤ : Subgroup ↥V) ((V ⊓ fixV Mp).subgroupOf V), v ^ 2 = 1 :=
-    sec_sq_eq_one hexp ⊤ _
+    CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp ⊤ _
   have hLt : CFSG.IsQuasisimple ↥(autSec (autSub Mp V) ⊤ ((V ⊓ fixV Mp).subgroupOf V)) :=
     hb4.2.2.1
   obtain ⟨e⟩ := lred3_cq_autSec hLs hD.hyp.quasi (lred3_exists_ne hD.hyp rfl) hQ.stabKC hQ.faithful
-  refine lred3_fourList_congr e.symm ?_
+  refine fourList_congr e.symm ?_
   rcases h45 _ hsv _ _ hb4 hqhat with ⟨-, ⟨A, hA'⟩, -⟩ | ⟨-, ht⟩ | h3
   · exact lred3_four_of_b42Types hG2 hLt
       (asB42Types_of_asB42With (KP := CFSG.SectionRank.IsKGroupCat) h42 _ hsv _ _ hb4 ⟨A, hA'⟩)

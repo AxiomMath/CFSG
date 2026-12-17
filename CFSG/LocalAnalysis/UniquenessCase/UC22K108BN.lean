@@ -13,7 +13,6 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5Basic
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.InternalSecData

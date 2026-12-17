@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.Data.Nat.Choose.Dvd
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -63,18 +64,13 @@ private theorem mul_pow_of_comm {M : Type*} [Group M] {x y z : M} (hzx : Commute
       _ = x ^ (n + 1) * y ^ (n + 1) * z ^ (n + 1).choose 2 := by
           rw [hC]; simp only [mul_assoc]
 
-private theorem pow_eq_pow_mod_of_pow_eq_one {M : Type*} [Group M] {w : M} {p : ℕ}
-    (hw : w ^ p = 1) (n : ℕ) : w ^ n = w ^ (n % p) := by
-  conv_lhs => rw [← Nat.mod_add_div n p]
-  rw [pow_add, pow_mul, hw, one_pow, mul_one]
-
 private theorem eq_of_pow_eq_of_not_dvd {M : Type*} [Group M] {p k : ℕ} (hp : p.Prime)
     {x y : M} (hx : x ^ p = 1) (hy : y ^ p = 1) (hk : ¬ p ∣ k) (hxy : x ^ k = y ^ k) :
     x = y := by
   have hcop : Nat.Coprime k p := ((Nat.Prime.coprime_iff_not_dvd hp).2 hk).symm
   obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hp.one_lt
-  have hx1 : x = x ^ (k * m) := by rw [pow_eq_pow_mod_of_pow_eq_one hx, hm, pow_one]
-  have hy1 : y = y ^ (k * m) := by rw [pow_eq_pow_mod_of_pow_eq_one hy, hm, pow_one]
+  have hx1 : x = x ^ (k * m) := by rw [pow_mod_of hx, hm, pow_one]
+  have hy1 : y = y ^ (k * m) := by rw [pow_mod_of hy, hm, pow_one]
   rw [hx1, hy1, pow_mul, pow_mul, hxy]
 
 namespace IsM125
@@ -91,7 +87,7 @@ private theorem mem_Zs {S : Subgroup G} {z : G} :
 
 private theorem Zs_le {S : Subgroup G} : Zs S ≤ S := fun _ hz => (mem_Zs.1 hz).1
 
-private theorem finite_of_le (h : IsM125 p S) {H : Subgroup G} (hH : H ≤ S) : Finite H := by
+public theorem finite_of_le (h : IsM125 p S) {H : Subgroup G} (hH : H ≤ S) : Finite H := by
   apply Nat.finite_of_card_ne_zero
   intro h0
   have hd : Nat.card H ∣ Nat.card S := Subgroup.card_dvd_of_le hH
@@ -324,7 +320,7 @@ theorem card_E (h : IsM125 p S) : Nat.card h.E = p ^ 2 := by
   rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe (E_le h)).toEquiv, ← hker]
   exact hk2
 
-private theorem exists_mem_not_E (h : IsM125 p S) : ∃ a ∈ S, a ∉ h.E := by
+public theorem exists_mem_not_E (h : IsM125 p S) : ∃ a ∈ S, a ∉ h.E := by
   by_contra hcon
   push Not at hcon
   have hEq : h.E = S := le_antisymm (E_le h) (fun a ha => hcon a ha)
@@ -583,8 +579,8 @@ theorem conj_mul_inv_mem_Z (h : IsM125 p S) {n : G} (hn : n ∈ normalizer (S : 
       _ = n * (b * a * b⁻¹ * a⁻¹) * n⁻¹ := by rw [hβdef]; group
       _ = (b * a * b⁻¹ * a⁻¹) ^ lam := hθz0
   have hu_pow : (β * a * β⁻¹ * a⁻¹) ^ j = (β * a * β⁻¹ * a⁻¹) ^ lam := by
-    rw [pow_eq_pow_mod_of_pow_eq_one (pow_eq_one_of_mem_Zs h hu_Z) j,
-      pow_eq_pow_mod_of_pow_eq_one (pow_eq_one_of_mem_Zs h hu_Z) lam, hjlam]
+    rw [pow_mod_of (pow_eq_one_of_mem_Zs h hu_Z) j,
+      pow_mod_of (pow_eq_one_of_mem_Zs h hu_Z) lam, hjlam]
   have huz : β * a * β⁻¹ * a⁻¹ = b * a * b⁻¹ * a⁻¹ :=
     eq_of_pow_eq_of_not_dvd hp (pow_eq_one_of_mem_Zs h hu_Z) (pow_eq_one_of_mem_Zs h hz0Z)
       hlam_nd (hu_pow.symm.trans hkey)

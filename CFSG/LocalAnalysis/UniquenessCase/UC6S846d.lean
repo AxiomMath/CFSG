@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10
 public import CFSG.LocalAnalysis.UniquenessCase.UCKU3
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -13,16 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC6S846
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem three_dvd_two_pow_add_one {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h : 4 ^ k ≡ 1 [MOD 3] := by
-    simpa using (Nat.ModEq.pow k (show 4 ≡ 1 [MOD 3] by decide))
-  have h2 : 2 ^ (2 * k + 1) + 1 = 2 * 4 ^ k + 1 := by
-    rw [pow_succ, pow_mul]; norm_num; ring
-  rw [h2]
-  have h3 := Nat.ModEq.add_right 1 (Nat.ModEq.mul_left 2 h)
-  exact (Nat.modEq_zero_iff_dvd).1 (h3.trans (by decide))
 
 theorem lift_maximal {H K : Type*} [Group H] [Group K] [Finite H] (f : H →* K) {q : ℕ}
     (SL : Subgroup H) (S : Subgroup K) (hmap : SL.map f = S) (hdisj : Disjoint SL f.ker)
@@ -47,7 +39,7 @@ theorem lift_maximal {H K : Type*} [Group H] [Group K] [Finite H] (f : H →* K)
   have hST : S ≤ T.map f := hmap ▸ Subgroup.map_mono hSLT
   have hTS : T.map f = S := hmax _ hTq hST
   have hcard : Nat.card T = Nat.card SL := by
-    rw [← card_map_of_disjoint_ker f T hTdisj, ← card_map_of_disjoint_ker f SL hdisj, hTS, hmap]
+    rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint f T hTdisj, ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint f SL hdisj, hTS, hmap]
   exact (Subgroup.eq_of_le_of_card_ge hSLT (by rw [hcard])).symm
 
 theorem keyLemma (hOut : UCK.U3OutShape) (hKey : UCK.U3Key) {M L : Subgroup G} (hLM : L ≤ M)
@@ -70,7 +62,7 @@ theorem keyLemma (hOut : UCK.U3OutShape) (hKey : UCK.U3Key) {M L : Subgroup G} (
   have hker : IsPGroup 2 π.ker := by
     rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup
   have hπsurj : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hNO : N ≤ normalizer (O : Set G) := normalizer_le_normalizer_pCoreOf L
+  have hNO : N ≤ normalizer (O : Set G) := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
   have hLN : L ≤ N := Subgroup.le_normalizer
   have hMN : M ≤ N := hN
   have hOpg : IsPGroup 2 O := isPGroup_pCoreOf L
@@ -129,7 +121,7 @@ theorem keyLemma (hOut : UCK.U3OutShape) (hKey : UCK.U3Key) {M L : Subgroup G} (
       exact ⟨x, ⟨hxS, hy⟩, rfl⟩
   have hE'disj : Disjoint E' π.ker := hSLdisj.mono_left inf_le_left
   have hE'card : Nat.card E' = q ^ 2 := by
-    rw [← card_map_of_disjoint_ker π E' hE'disj, hE'map, hE₀card]
+    rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π E' hE'disj, hE'map, hE₀card]
   have hE'el : IsElemAbelian q E' :=
     isElemAbelian_of_disjoint_ker π E' hE'disj (by rw [hE'map]; exact hE₀el)
   let SG : Subgroup G := SL.map L.subtype
@@ -159,7 +151,7 @@ theorem keyLemma (hOut : UCK.U3OutShape) (hKey : UCK.U3Key) {M L : Subgroup G} (
       refine ⟨BL.map L.subtype, (Subgroup.map_subtype_le _).trans hLM, ?_, ?_, ?_⟩
       · exact (isElemAbelian_of_disjoint_ker π BL hBLdisj (by rw [hBLmap]; exact hBel)).map _
       · rw [Subgroup.card_map_of_injective L.subtype_injective,
-          ← card_map_of_disjoint_ker π BL hBLdisj, hBLmap, hBcard]
+          ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π BL hBLdisj, hBLmap, hBcard]
       · rintro e ⟨e', he', rfl⟩ a ⟨b', hb', rfl⟩
         have h1 : π e' ∈ E₀ := by rw [← hE'map]; exact ⟨e', he', rfl⟩
         have h2 : π b' ∈ B := by rw [← hBLmap]; exact ⟨b', hb', rfl⟩

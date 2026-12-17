@@ -8,6 +8,7 @@ public import CFSG.LieType.SeitzGeneration.HeisTorusU87Arith
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcTwE6Six8
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcTwE6Six9
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public noncomputable section
 
@@ -43,7 +44,7 @@ theorem exists_psi_of_kernelLayer_of_torusPoint {C : Type} [Group C] {L : Type} 
     obtain ⟨b, hb⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (mem_twistedTorusOf.1 hh).1
     intro α hα
     rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
-    exact ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    exact ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
   have hcS : c * x * c⁻¹ ∈ subtorusImage ι g0 (subtorusSigma n Φ (torusRootKernel h)) := by
     rw [mem_subtorusImage_iff, ← hψx]
     refine Subgroup.mem_inf.2 ⟨hh, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
@@ -120,7 +121,7 @@ theorem card_eq_pow_three_of_rk2Ord_six {k : Type} [Field k] {n p : ℕ}
     rw [hA]
     exact Nat.Coprime.pow_left _ ((hp.coprime_iff_not_dvd).2 hpker)
   have hmap : Nat.card (Ã.map π) = Nat.card Ã :=
-    CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker π hdisj
+    card_map_of_disjoint_ker π hdisj
   have hAle : Nat.card Ã ≤ p ^ 3 := by
     rw [← hmap]
     exact hSylow.rank_le hp (CFSG.SectionRank.isElemAbelian_map hÃ π)

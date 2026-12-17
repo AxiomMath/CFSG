@@ -17,14 +17,6 @@ open CFSG.Open (StatedLieAdmissible StatedSL StatedSU StatedProj StatedScalars)
 
 section Models
 
-theorem lieModel_centerQuotient_of_equiv_SL {G : Type} [Group G] {m : ℕ} {E : Type} [Field E]
-    [Finite E] {p f : ℕ} (hadm : StatedLieAdmissible .PSL m p f) (hE : Nat.card E = p ^ f)
-    (e : G ≃* Matrix.SpecialLinearGroup (Fin m) E) :
-    CFSG.Blueprint.LieModel (G ⧸ Subgroup.center G) .PSL m p f := by
-  refine (lieModel_classical_iff (by decide)).mpr ⟨hadm, E, inferInstance, inferInstance, hE, ?_⟩
-  exact ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans
-    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj m E)⟩
-
 theorem lieModel_centerQuotient_of_equiv_SU {G : Type} [Group G] {m : ℕ} {E : Type} [Field E]
     {ℓ f : ℕ} (hE : UnitaryFieldData ℓ f E) (hq : 5 ≤ ℓ ^ f) (hm : 3 ≤ m)
     (e : G ≃* ↥(StatedSU m (ℓ ^ f) E)) :

@@ -28,8 +28,8 @@ theorem InvE9.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : I
     InvE9 X := by
   obtain ⟨F, F', hFF', hF, hF9, hF', t, ht1, ht2, htF⟩ := h
   refine ⟨F.map e.symm.toMonoidHom, F'.map e.symm.toMonoidHom, Subgroup.map_mono hFF',
-    isElemAbelian_map _ hF, by rw [Subgroup.card_map_of_injective e.symm.injective, hF9],
-    ⟨isElemAbelian_map _ hF'.1, by rw [Subgroup.card_map_of_injective e.symm.injective, hF'.2]⟩,
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF, by rw [Subgroup.card_map_of_injective e.symm.injective, hF9],
+    ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF'.1, by rw [Subgroup.card_map_of_injective e.symm.injective, hF'.2]⟩,
     e.symm t, by rw [Ne, map_eq_one_iff _ e.symm.injective]; exact ht1,
     by rw [← map_pow, ht2, map_one], ?_⟩
   rintro _ ⟨f, hf, rfl⟩

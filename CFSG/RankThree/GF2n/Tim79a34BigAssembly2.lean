@@ -15,13 +15,9 @@ namespace CFSG.RankThree.GF2n.Tim79a
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Blueprint
 
-theorem sec34TorusStatement_of_centre (hZ : Sec34CentreTrivialStatement) :
-    Sec34TorusStatement :=
-  sec34TorusStatement_of_parts hZ
-
 theorem bigRegularStatement_of_natural_holds (hZ : Sec34CentreTrivialStatement)
     (hN : BigNaturalStatement) (hIW : BigIWStatement) : BigRegularStatement :=
-  bigRegularStatement_of_natural hZ (sec34TorusStatement_of_centre hZ) hN hIW
+  bigRegularStatement_of_natural hZ (sec34TorusStatement_of_parts hZ) hN hIW
     bigPLocalStatement_holds
 
 theorem bigRbarIsoStatement_of_natural (hZ : Sec34CentreTrivialStatement)

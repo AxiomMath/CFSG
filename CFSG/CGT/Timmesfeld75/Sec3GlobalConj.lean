@@ -14,12 +14,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem conjSubgroup_conjSubgroup_eq_conj (c g : G) (T : Subgroup G) :
-    conjSubgroup g (conjSubgroup c T) = conjSubgroup c (conjSubgroup (c⁻¹ * g * c) T) := by
-  rw [conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup]
-  congr 1
-  group
-
 theorem exists_normal_quotientEquiv_conj {X M : Subgroup G} (hN : (M.subgroupOf X).Normal)
     (c : G) {X' M' : Subgroup G} (hX : X' = conjSubgroup c X) (hM : M' = conjSubgroup c M) :
     ∃ _ : (M'.subgroupOf X').Normal,
@@ -62,7 +56,7 @@ variable {G : Type} [Group G]
 theorem Sec3Global.conj {T : Subgroup G} (h : Sec3Global T) (c : G) :
     Sec3Global (conjSubgroup c T) := by
   intro g hne hL
-  have e := conjSubgroup_conjSubgroup_eq_conj c g T
+  have e := conjSubgroup_conjSubgroup_eq c g T
   have hne' : conjSubgroup (c⁻¹ * g * c) T ≠ T := fun h' => hne (by rw [e, h'])
   have hL' : normIn T (conjSubgroup (c⁻¹ * g * c) T) ≠ ⊥ := fun h' =>
     hL (by rw [e, normIn_conj, h', conjSubgroup_bot])
@@ -80,7 +74,7 @@ theorem Sec3Iso.conj {A B : Subgroup G} (h : Sec3Iso A B) (c : G) :
 theorem Sec3IsoGlobal.conj {T : Subgroup G} (h : Sec3IsoGlobal T) (c : G) :
     Sec3IsoGlobal (conjSubgroup c T) := by
   intro g hne hL
-  have e := conjSubgroup_conjSubgroup_eq_conj c g T
+  have e := conjSubgroup_conjSubgroup_eq c g T
   have hne' : conjSubgroup (c⁻¹ * g * c) T ≠ T := fun h' => hne (by rw [e, h'])
   have hL' : normIn T (conjSubgroup (c⁻¹ * g * c) T) ≠ ⊥ := fun h' =>
     hL (by rw [e, normIn_conj, h', conjSubgroup_bot])

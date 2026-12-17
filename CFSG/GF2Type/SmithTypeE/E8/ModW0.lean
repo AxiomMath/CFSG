@@ -73,7 +73,7 @@ theorem rootOp_single_coord {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 
       simp [h1, hb]
     · have : ¬ (e7Data.wt c = e7Data.wt a + MinData.toWeight β) := fun h =>
         hcb (e7Data_valid.wt_injective (hb.trans h.symm))
-      simp [hcb, this]
+      simp [Ne.symm hcb, this]
 
 set_option maxRecDepth 20000 in
 theorem coord_pinned_sub {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
@@ -81,12 +81,12 @@ theorem coord_pinned_sub {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
     (hc : e7Data.wt c = e7Data.wt b + MinData.toWeight β) :
     (e7Rep56 (ZMod 2) (pinnedElt .E7 β 1) w - w) c = w b := by
   rw [e7Rep56_pinnedElt_apply hβ, one_smul, add_sub_cancel_left, rootOp_apply_eq_sum,
-    _root_.Finsupp.finsetSum_apply]
+    sum_apply]
   rw [Finset.sum_eq_single b]
-  · rw [Finsupp.smul_apply, rootOp_single_coord hβ, ite_eq_left ⟨hb, hc⟩]
+  · rw [smul_apply, rootOp_single_coord hβ, ite_eq_left ⟨hb, hc⟩]
     simp
   · intro a _ hab
-    rw [Finsupp.smul_apply, rootOp_single_coord hβ, ite_eq_right]
+    rw [smul_apply, rootOp_single_coord hβ, ite_eq_right]
     · simp
     · rintro ⟨_, h⟩
       exact hab (e7Data_valid.wt_injective (add_right_cancel (h.symm.trans hc)))
@@ -130,7 +130,7 @@ theorem coord_pinned_sub {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
 
 theorem wt0_dot (β : Fin (Tag.rank .E7) → ℤ) : e7Data.wt 0 ⬝ᵥ β = β e7n6 := by
-  simp [dotProduct, e7_wt_zero]
+  simp [dotProduct, CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.e7_wt_zero_aux]
 
 theorem mem_RA_wt {β : Fin (Tag.rank .E7) → ℤ}
     (hβ : β ∈ parabolicRadicalRoots .E7 {i | i ≠ e7n6}) :
@@ -205,8 +205,8 @@ theorem mem_W0_iff (u : Fin e7Data.d →₀ ZMod 2) :
     obtain ⟨s, hs⟩ := Submodule.mem_span_singleton.mp hh
     have hc0 : c ≠ ⟨0, by decide⟩ := fun h0 => hne (by rw [← hc, h0])
     have := congrArg (fun v : Fin e7Data.d →₀ ZMod 2 => v c) hs
-    simp only [Finsupp.smul_apply, e7Y56, Finsupp.single_apply, smul_eq_mul] at this
-    rw [ite_eq_right (fun h' => hc0 h'.symm), mul_zero] at this
+    simp only [smul_apply, e7Y56, Finsupp.single_apply, smul_eq_mul] at this
+    rw [ite_eq_right hc0, mul_zero] at this
     rw [← hcoord]
     exact this.symm
   · intro hu q hq

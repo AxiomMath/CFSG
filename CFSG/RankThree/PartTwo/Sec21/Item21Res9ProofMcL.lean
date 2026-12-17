@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21Res9ProofLift
 public import CFSG.Blueprint.NativeSporadic
 import CFSG.Sporadic.Recognition.McLASCert
 public import CFSG.Sporadic.Schreier.PairMcLCertBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.McLAS.ThreeF
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,7 +22,7 @@ theorem exists_real_of_mclP
       Nat.card (centralizer ({x} : Set T)) = 972 := by
   obtain ⟨m₁, m₂, o₁, o₂, c₁, c₂, -, -, hnc, hall⟩ :=
     CFSG.Sporadic.Recognition.McLAS.mclP_order_three_classes
-      CFSG.Sporadic.Recognition.McLAS.threeFacts_cert
+      CertificateChecks.KernelMcLAS.threeFacts
   obtain ⟨x₁, x₂, -, ho₂, hc₁, hc₂, -, hall'⟩ :=
     CFSG.Sporadic.Recognition.McLAS.exists_two_classes_of_equiv f m₁ m₂ o₁ o₂ c₁ c₂ hnc hall
   refine ⟨by rw [Nat.card_congr f.toEquiv, CFSG.Sporadic.Schreier.card_mclP], ?_⟩
@@ -25,7 +30,7 @@ theorem exists_real_of_mclP
   rcases hall' x₂⁻¹ (by rw [orderOf_inv, ho₂]) with h | h
   · exfalso
     obtain ⟨c, hc⟩ := isConj_iff.mp h
-    have h1 := card_centralizer_conj c x₂⁻¹
+    have h1 := natCard_centralizer_conj c x₂⁻¹
     rw [hc, hc₁, centralizer_inv_singleton, hc₂] at h1
     norm_num at h1
   · obtain ⟨c, hc⟩ := isConj_iff.mp h

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.Cov7
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.HS08Main5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.HS08KleinB
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

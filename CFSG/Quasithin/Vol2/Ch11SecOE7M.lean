@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecOE7L
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -63,7 +64,7 @@ theorem inEFor_top_of_quot_sl2_family {n : ℕ} {ι : Type*} {T : Subgroup G} (X
     have : (CFSG.Open.pCore 2 ↥(X i)).Characteristic :=
       CFSG.LieType.BorelTits.pCore_characteristic 2
     rw [hRc]
-    exact hHN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    exact hHN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   by_cases hc : ∃ A ∈ Ω, A ≤ T ∧ ¬ ∀ a ∈ A, ∀ x ∈ (X i), ⁅a, x⁆ ∈ R
   · obtain ⟨A, hA, hAT, hAC⟩ := hc
     have hmem := isE_sup_tauOf_of_quot_sl2 hT hAT (hΩ.isElemAbelian A hA) φ hφs hker hF hF4
@@ -71,7 +72,7 @@ theorem inEFor_top_of_quot_sl2_family {n : ℕ} {ι : Type*} {T : Subgroup G} (X
     exact le_sup_left.trans ((E1.le_eGen hA hAT hmem).trans le_sup_left)
   · push Not at hc
     set C := centQuot H (X i) R hHN hHR with hCdef
-    have hZ := SecE3.center_eq_bot_of_simple (SecE3.sl2_nonabelian (K := F))
+    have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (exists_noncommuting_sl2 (F := F))
     have hCX : ∀ y ∈ C, y ∈ (X i) → y ∈ R := by
       intro y hy hyX
       have hc : φ ⟨y, hyX⟩ ∈ Subgroup.center SL(2, F) := by

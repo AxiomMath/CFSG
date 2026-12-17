@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6HeisModel
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntLinB
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -26,10 +29,6 @@ structure PtRel (x y z : GLV V) : Prop where
   y3 : ∀ w, y (y (y w)) = w
   z3 : ∀ w, z (z (z w)) = w
 
-theorem apply_cube {e : GLV V} (he3 : e ^ 3 = 1) (w : V) : e (e (e w)) = w := by
-  have := congrArg (fun f : GLV V => f w) he3
-  simpa [pow_succ] using this
-
 theorem sq_add_add_eq_zero' {e : GLV V} (he3 : e ^ 3 = 1) (hfpf : ∀ v, e v = v → v = 0)
     (v : V) : e (e v) + e v + v = 0 := by
   apply hfpf
@@ -40,7 +39,7 @@ theorem sq_eq_of_add_add_eq_zero' {e : GLV V} (h : ∀ v, e (e v) + e v + v = 0)
     e (e v) = e v + v := by
   have := h v
   calc e (e v) = -(e v + v) := eq_neg_of_add_eq_zero_left (by rwa [add_assoc] at this)
-    _ = e v + v := zmod2_neg _
+    _ = e v + v := neg_V _
 
 theorem ptRel_of_group {Pb : Subgroup (GLV V)}
     (hirr : ∀ U : Submodule (ZMod 2) V, Invariant Pb U → U = ⊥ ∨ U = ⊤)
@@ -117,8 +116,8 @@ theorem PtRel.exists_fixed_vector [Nontrivial V] : ∃ v : V, v ≠ 0 ∧ x v = 
       have e' : (t + x t + x (x t)) + (t + z (x t) + (z (x (x t)) + x (x t))) +
           (t + (z (x t) + x t) + z (x (x t))) = (t + t + t) + (x t + x t) + (x (x t) + x (x t)) +
           (z (x t) + z (x t)) + (z (x (x t)) + z (x (x t))) := by abel
-      rw [e', zmod2_add_self (x t), zmod2_add_self (x (x t)), zmod2_add_self (z (x t)),
-        zmod2_add_self (z (x (x t))), zmod2_add_self t]
+      rw [e', add_self_V (x t), add_self_V (x (x t)), add_self_V (z (x t)),
+        add_self_V (z (x (x t))), add_self_V t]
       simp
     rw [e, E0 t, E1 t, E2 t]
     simp
@@ -269,7 +268,7 @@ theorem exists_basis [Finite V] (hd : Module.finrank (ZMod 2) V = 6) {Pb : Subgr
     intro g M hg
     ext i j
     have h1 : ∑ i', M i' j • vecs y z v i' = ∑ i', M i' j • B i' := by simp [hB]
-    rw [LinearMap.toMatrix_apply, hB, LinearEquiv.coe_coe, hg j, h1,
+    rw [LinearMap.toMatrix_apply, hB, LinearEquiv.coe_toLinearMap, hg j, h1,
       Module.Basis.repr_sum_self]
   exact ⟨B, key x mX (h.cols_x hv), key y mY h.cols_y, key z mZ h.cols_z⟩
 

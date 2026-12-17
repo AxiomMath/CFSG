@@ -79,20 +79,6 @@ theorem exists_levi_hom_final {p : ℕ} [Fact p.Prime] [Finite G] {C P N V M : S
   refine ⟨g', hg.comp (MulEquiv.subgroupCongr hpcC).surjective, ?_⟩
   exact isPGroup_ker_of_levi hV g' fun x hx => hk _ hx
 
-theorem perfect_of_isSimpleGroup_nonabelian {H : Subgroup G} [IsSimpleGroup ↥H]
-    (hnab : ∃ x y : ↥H, x * y ≠ y * x) : ⁅H, H⁆ = H := by
-  have hcomm : commutator ↥H = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥H) with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnab
-      apply hxy
-      have hmem : ⁅x, y⁆ ∈ commutator ↥H :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hmem
-    · exact h
-  exact Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hcomm)
-
 theorem perfectCore_eq_of_commutator_le [Finite G] {P N : Subgroup G} (hNP : N ≤ P)
     (hc : ⁅P, P⁆ ≤ N) : perfectCore P = perfectCore N :=
   le_antisymm

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res8ProofSLTwoMain
 import CFSG.Dihedral.Glauberman.DicksonMaxUp
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -84,21 +86,6 @@ theorem exists_odd_card_eq_add [Finite K] [CharP K 2] (S : AddSubgroup K) (hS1 :
   · exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (P.not_dvd_index))
   · rw [← Subgroup.card_mul_index (P : Subgroup G), hPR, hR'card]
 
-theorem mem_of_sq_eq_one_of_odd_index {H : Type*} [Group H] [Finite H] {E : Subgroup H}
-    [E.Normal] (hE : Odd E.index) {x : H} (hx : x ^ 2 = 1) : x ∈ E := by
-  have h1 : orderOf (x : H ⧸ E) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow,
-    hx, QuotientGroup.mk_one])
-  have h2 : orderOf (x : H ⧸ E) ∣ E.index := by
-    rw [Subgroup.index]
-    exact orderOf_dvd_natCard _
-  have h3 : orderOf (x : H ⧸ E) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-    · exact h
-    · rw [h] at h2
-      exact absurd (even_iff_two_dvd.mpr h2) (Nat.not_even_iff_odd.mpr hE)
-  rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
-  exact h3
-
 theorem sylow_exp_dvd_of_dickson [Finite K] [CharP K 2] {f : ℕ}
     (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (G : Subgroup (SpecialLinearGroup (Fin 2) K))
     {m r : ℕ} (hm : 3 ≤ m) (hr : Odd r) (hcard : Nat.card G = 2 ^ m * r)
@@ -125,7 +112,7 @@ theorem sylow_exp_dvd_of_dickson [Finite K] [CharP K 2] {f : ℕ}
     simp [hy', ← map_pow, hy2]
   have hHnc : ¬ IsMulCommutative H := fun hc => hx'y' (hc.is_comm.comm x' y')
   have hcardH : Nat.card H = 2 ^ m * r := hHG.trans hcard
-  have hodd1 : Odd (2 ^ f - 1) := odd_two_pow_sub_one hf
+  have hodd1 : Odd (2 ^ f - 1) := odd_two_pow_sub_one' hf
   have hg : Nat.gcd (2 ^ f - 1) 2 = 1 := Nat.Coprime.gcd_eq_one
     (Nat.coprime_two_right.mpr hodd1)
   rcases CFSG.Glauberman.Dickson.huppert_II_8_27_dickson_psl2_subgroup_classification hK H with
@@ -140,8 +127,8 @@ theorem sylow_exp_dvd_of_dickson [Finite K] [CharP K 2] {f : ℕ}
     have hzodd : Odd z := by
       rcases hz with hz | hz
       · exact Odd.of_dvd_nat hodd1 hz
-      · exact Odd.of_dvd_nat (odd_two_pow_add_one hf) hz
-    have := two_pow_mul_odd_inj hr hzodd (hcardH.symm.trans (by rw [hzc, pow_one]))
+      · exact Odd.of_dvd_nat (odd_two_pow_add_one_of_pos hf) hz
+    have := uc22pw_two_pow_mul_unique hr hzodd (hcardH.symm.trans (by rw [hzc, pow_one]))
     omega
   ·
     exfalso
@@ -149,12 +136,12 @@ theorem sylow_exp_dvd_of_dickson [Finite K] [CharP K 2] {f : ℕ}
       rw [Nat.card_congr e4.toEquiv, nat_card_alternatingGroup]
       simp
       decide
-    have := two_pow_mul_odd_inj hr (by decide : Odd 3)
+    have := uc22pw_two_pow_mul_unique hr (by decide : Odd 3)
       (hcardH.symm.trans (by rw [h12]; norm_num : Nat.card H = 2 ^ 2 * 3))
     omega
   ·
     exfalso
-    have hodd : Odd (2 ^ (2 * f) - 1) := odd_two_pow_sub_one (by omega)
+    have hodd : Odd (2 ^ (2 * f) - 1) := odd_two_pow_sub_one' (by omega)
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr ((by norm_num : 2 ∣ 16).trans h16))
   ·
     exfalso
@@ -162,7 +149,7 @@ theorem sylow_exp_dvd_of_dickson [Finite K] [CharP K 2] {f : ℕ}
       rw [Nat.card_congr e5.toEquiv, nat_card_alternatingGroup]
       simp
       decide
-    have := two_pow_mul_odd_inj hr (by decide : Odd 15)
+    have := uc22pw_two_pow_mul_unique hr (by decide : Odd 15)
       (hcardH.symm.trans (by rw [h60]; norm_num : Nat.card H = 2 ^ 2 * 15))
     omega
   ·
@@ -178,13 +165,13 @@ theorem sylow_exp_dvd_of_dickson [Finite K] [CharP K 2] {f : ℕ}
       have : IsCyclic H := isCyclic_of_surjective
         (Subgroup.topEquiv : (⊤ : Subgroup H) ≃* H).toMonoidHom (MulEquiv.surjective _)
       exact hHnc ⟨⟨fun a b => (IsCyclic.commGroup (α := H)).mul_comm a b⟩⟩
-    · have htodd : Odd t := Odd.of_dvd_nat (odd_two_pow_sub_one hkpos) htk
+    · have htodd : Odd t := Odd.of_dvd_nat (odd_two_pow_sub_one' hkpos) htk
       have hidx : N.index = t := by
         have h1 := Subgroup.card_mul_index N
         rw [hNc, hNC] at h1
         exact Nat.eq_of_mul_eq_mul_left (by positivity) h1
-      have hxN : x' ∈ N := mem_of_sq_eq_one_of_odd_index (hidx ▸ htodd) hx'2
-      have hyN : y' ∈ N := mem_of_sq_eq_one_of_odd_index (hidx ▸ htodd) hy'2
+      have hxN : x' ∈ N := mem_of_sq_eq_one (hidx ▸ htodd) hx'2
+      have hyN : y' ∈ N := mem_of_sq_eq_one (hidx ▸ htodd) hy'2
       apply hx'y'
       have := hNel.toIsMulCommutative.is_comm.comm ⟨x', hxN⟩ ⟨y', hyN⟩
       simpa using congrArg Subtype.val this
@@ -195,8 +182,8 @@ theorem sylow_exp_dvd_of_dickson [Finite K] [CharP K 2] {f : ℕ}
       rw [Nat.card_congr e.toEquiv, card_psl2_charTwo, GaloisField.card 2 k hk]
     have hodd : Odd ((2 ^ k) ^ 2 - 1) := by
       rw [← pow_mul]
-      exact odd_two_pow_sub_one (by omega)
-    obtain ⟨rfl, -⟩ := two_pow_mul_odd_inj hr hodd (hcardH.symm.trans hcard')
+      exact odd_two_pow_sub_one' (by omega)
+    obtain ⟨rfl, -⟩ := uc22pw_two_pow_mul_unique hr hodd (hcardH.symm.trans hcard')
     exact hkf
   ·
     right
@@ -206,8 +193,8 @@ theorem sylow_exp_dvd_of_dickson [Finite K] [CharP K 2] {f : ℕ}
         ← pow_mul, mul_comm k 2]
     have hodd : Odd ((2 ^ k) ^ 2 - 1) := by
       rw [← pow_mul]
-      exact odd_two_pow_sub_one (by omega)
-    obtain ⟨rfl, -⟩ := two_pow_mul_odd_inj hr hodd (hcardH.symm.trans hcard')
+      exact odd_two_pow_sub_one' (by omega)
+    obtain ⟨rfl, -⟩ := uc22pw_two_pow_mul_unique hr hodd (hcardH.symm.trans hcard')
     exact hkf
 
 end CFSG.RankThree.PartTwo.Sec14.Item148Res8

@@ -9,13 +9,10 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 
 open Subgroup
 
-private lemma natCard_elem2 (n : ℕ) : Nat.card (Elem2 n) = 2 ^ n := by
-  rw [Elem2, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
 theorem IsShapeTwoTwoTimesA8.card_eq {X : Type*} [Group X] (h : IsShapeTwoTwoTimesA8 X) :
     Nat.card X = 80640 := by
   obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, natCard_elem2, nat_card_alternatingGroup,
+  rw [Nat.card_congr e.toEquiv, Nat.card_prod, Section3.card_Elem2_eq, nat_card_alternatingGroup,
     Nat.card_fin]
   norm_num [Nat.factorial]
 

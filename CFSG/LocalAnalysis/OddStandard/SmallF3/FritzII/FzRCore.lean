@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzRM2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzRC2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzRC3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316P2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,11 +15,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S T₂ : Subgroup G}
   {x₁ x₂ lam rho tau : G}
-
-private lemma fzrAux_comm_of_conj {G : Type*} [Group G] {a b : G}
-    (h : a * b * a⁻¹ = b) : a * b = b * a := by
-  calc a * b = (a * b * a⁻¹) * a := by rw [mul_assoc, inv_mul_cancel, mul_one]
-    _ = b * a := by rw [h]
 
 theorem fzr_fusion_core
     [IsSimpleGroup G]
@@ -34,12 +30,12 @@ theorem fzr_fusion_core
   have ht2 : t * t = 1 := by simpa [pow_two] using h.t_sq
   have htau2 : tau * tau = 1 := by simpa [pow_two] using hP.tau_sq1
   have hl2 : lam * lam = 1 := by simpa [pow_two] using h.lam_sq
-  have httau : t * tau = tau * t := (fzrAux_comm_of_conj h.tau_t).symm
-  have htl : t * lam = lam * t := (fzrAux_comm_of_conj h.lam_t).symm
+  have httau : t * tau = tau * t := (commute_of_conj_eq h.tau_t).symm
+  have htl : t * lam = lam * t := (commute_of_conj_eq h.lam_t).symm
   have htaul : tau * lam = lam * tau := h.tau_lam
   have hst : s * t = t * s := by
     rcases hs with h' | h'
-    · rw [h']; exact fzrAux_comm_of_conj h.tau_t
+    · rw [h']; exact commute_of_conj_eq h.tau_t
     · rw [h']; exact ((Commute.refl t).mul_left httau.symm).eq
   have hsl : s * lam = lam * s := by
     rcases hs with h' | h'
@@ -50,7 +46,7 @@ theorem fzr_fusion_core
     rcases hs with h' | h'
     · rw [h']; exact h.tau_rho
     · rw [h']
-      exact ((show Commute t rho from (fzrAux_comm_of_conj h.rho_t).symm).mul_left
+      exact ((show Commute t rho from (commute_of_conj_eq h.rho_t).symm).mul_left
         (show Commute tau rho from h.tau_rho)).eq
   have hs2 : s * s = 1 := by
     rcases hs with h' | h'

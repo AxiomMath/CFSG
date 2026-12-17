@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotAutU
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionNotTransvection
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_conj_eq_mul_spRep (hset : SeitzSetting G L) {n : ℕ} [Finite K] 
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     ∃ (g : G) (κ : SpTwoCentral), g⁻¹ * t * g = t * (e.symm (spRep n κ) : G) :=
   exists_conj_eq_mul_spRep_of_hnot hset e ht hKt
-    (not_forall_commute_sylow_conj hset hK e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+    (not_forall_commute_sylow_conj hset hK e (mem_centralizer_of_inf_eq_zpowers hKt)
       ht)
 
 theorem exists_conj_eq_mul_twoCentral_twoSided_of_four_le (hset : SeitzSetting G L) {n : ℕ}
@@ -76,7 +77,7 @@ theorem exists_conj_eq_mul_twoCentral_twoSided_of_four_le (hset : SeitzSetting G
         ∀ u ∈ (U' : Subgroup (CFSG.conjugate L x)), (u : G) * z = z * u) ∧
       ∀ l ∈ CFSG.conjugate L x, t * l * t⁻¹ = z * l * z⁻¹ :=
   exists_conj_eq_mul_twoCentral_twoSided_of_hnot hset (by omega) e ht hKt
-    (not_forall_commute_sylow_conj hset hK e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+    (not_forall_commute_sylow_conj hset hK e (mem_centralizer_of_inf_eq_zpowers hKt)
       ht)
 
 theorem exists_conj_eq_mul_spRep_twoSided (hset : SeitzSetting G L) {n : ℕ} [Finite K]
@@ -88,7 +89,7 @@ theorem exists_conj_eq_mul_spRep_twoSided (hset : SeitzSetting G L) {n : ℕ} [F
         ((conjugateMulEquiv L x (e.symm (spRep n κ')) : CFSG.conjugate L x) : G)) ∧
       ∀ l ∈ CFSG.conjugate L x, t * l * t⁻¹ = z * l * z⁻¹ :=
   exists_conj_eq_mul_spRep_twoSided_of_hnot hset e ht hKt
-    (not_forall_commute_sylow_conj hset hK e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+    (not_forall_commute_sylow_conj hset hK e (mem_centralizer_of_inf_eq_zpowers hKt)
       ht)
 
 end CFSG.SeitzReduction.SymplecticPilot

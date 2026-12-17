@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1ComponentCases3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +60,7 @@ theorem D1ComponentAlphaData3.false_of_five_le {p : ℕ} [Fact p.Prime] {P : Syl
     exact hp.one_lt.ne hord
   have hC : Subgroup.centralizer ({z} : Set G) ≠ ⊤ := fun htop =>
     h.data.glob.normalizer_zpowers_ne_top hz1
-      (eq_top_iff.2 (htop ▸ centralizer_singleton_le_normalizer_zpowers z))
+      (eq_top_iff.2 (htop ▸ ggCentralizer_le_normalizer_zpowers z))
   have h4 := hKF1 p hp hp5 (Subgroup.centralizer ({z} : Set G)) hC (primeComplementCore p) K
     h.data.comp.2.2 (h.data.catalog.isCatalogGroup_center_quotient h.data.comp) hpg hcenter
   have h3 := h.data.pRank_normal_le

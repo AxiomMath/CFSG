@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -84,7 +86,7 @@ theorem map_conj_V₃_eq (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * 
         rw [mul_assoc, hc]
         group
   ext x
-  rw [mem_map_conj_iff, mem_map_conj_iff]
+  rw [ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
   constructor
   · intro hx
     have hxD : x ∈ d.D₂ := (conj_inv_mem_D₂_iff hvN).1 (h.V₃_le_D₂ hK hx)
@@ -131,14 +133,14 @@ theorem liftFixG_U_eq_V₃_lin (h : d.Hyp)
   have hxsup : x ∈ d.V₃.map (MulAut.conj w).toMonoidHom ⊔ d.V₃ := by
     rw [← hmap, sup_comm, ← h.D₂_eq_V₃_sup hK]
     exact hxD
-  obtain ⟨b, hb, a, ha, hxba⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer hN hxsup
+  obtain ⟨b, hb, a, ha, hxba⟩ := mem_sup_of_normalizer hN hxsup
   have hbL : b ∈ ModSplit.liftFixG d.D₂ d.Y S := by
     have : b = x * a⁻¹ := by rw [hxba]; group
     rw [this]
     exact (ModSplit.liftFixG d.D₂ d.Y S).mul_mem hx
       ((ModSplit.liftFixG d.D₂ d.Y S).inv_mem (hge ha))
   have hbfix := ((ModSplit.mem_liftFixG_iff _ _ hS).1 hbL).2
-  have hb₀ : w⁻¹ * b * w ∈ d.V₃ := (mem_map_conj_iff _ _ _).1 hb
+  have hb₀ : w⁻¹ * b * w ∈ d.V₃ := (ffTorus_mem_map_conj_iff _ _ _).1 hb
   obtain ⟨b₀, hb₀def⟩ : ∃ b₀ : G, b₀ = w⁻¹ * b * w := ⟨_, rfl⟩
   rw [← hb₀def] at hb₀
   have hCbS : S ≤ centModSub d.Y b₀ := fun g hg =>
@@ -175,13 +177,13 @@ theorem liftFixG_U_eq_V₃_lin (h : d.Hyp)
     rintro _ ⟨u, hu, rfl⟩
     show w₁ * u * w₁⁻¹ ∈ centModSub d.Y b₀
     rw [← hconj₁ u (hU₁Γ hu)]
-    exact hCbSv u (mem_sup_left hu)
+    exact hCbSv u (Subgroup.mem_sup_left hu)
   have hΛ₂ : Γ₂ ≤ centModSub d.Y b₀ := by
     refine hgen₂.trans (sup_le (le_sup_right.trans hCbS) ?_)
     rintro _ ⟨u, hu, rfl⟩
     show w₂ * u * w₂⁻¹ ∈ centModSub d.Y b₀
     rw [← hconj₂ u (hU₂Γ hu)]
-    exact hCbSv u (mem_sup_right hu)
+    exact hCbSv u (Subgroup.mem_sup_right hu)
   have hb₀Y : b₀ ∈ d.Y :=
     hfix b₀ (h.V₃_le_D₂ hK hb₀) (fun g hg => (hΛ₁ hg).2) (fun g hg => (hΛ₂ hg).2)
   have hbY : b ∈ d.Y := by

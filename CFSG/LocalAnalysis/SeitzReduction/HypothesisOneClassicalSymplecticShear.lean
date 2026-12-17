@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalBasic
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalShear
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -175,7 +178,7 @@ theorem exists_shear_of_commute_odd [CharP K 2] [FiniteDimensional K V]
     rw [hy, isometryGroup_mul_apply, binaryTransvection_apply, binaryTransvection_apply]
     simp only [map_add, LinearMap.add_apply, hxu, hB.self_eq_zero, add_zero, one_smul, zero_add,
       CharTwo.add_self_eq_zero, zero_smul]
-    rw [add_assoc, ShearRigidity.add_self_eq_zero K u, add_zero]
+    rw [add_assoc, omegaInv_add_self K u, add_zero]
   have hact : ∀ v, ((y * (X * y⁻¹ * X⁻¹) : isometryGroup B) : V ≃ₗ[K] V) v =
       shearMap B w x (shearMap B w (x + u) v) := by
     intro v
@@ -187,7 +190,7 @@ theorem exists_shear_of_commute_odd [CharP K 2] [FiniteDimensional K V]
     (shearMap_shear hB hL hw x).2 (shearMap_shear hB hL hw (x + u)).1
     (shearMap_shear hB hL hw (x + u)).2
   have hxxu : x + (x + u) = u := by
-    rw [← add_assoc, ShearRigidity.add_self_eq_zero K x, zero_add]
+    rw [← add_assoc, omegaInv_add_self K x, zero_add]
   refine ⟨((y * (X * y⁻¹ * X⁻¹) : isometryGroup B) : V ≃ₗ[K] V).toLinearMap.toAddMonoidHom,
     fun v => ?_, fun v hv => ?_, fun v => ?_⟩
   · change T (((y * (X * y⁻¹ * X⁻¹) : isometryGroup B) : V ≃ₗ[K] V) v) =
@@ -317,7 +320,7 @@ theorem sq_eq_one_of_mem_spSemilinearAutGroup_of_ne [Finite K] [CharP K 2] [NeZe
       refine hβc _ ?_ (Odd.of_dvd_nat hodd (orderOf_map_dvd _ c))
       rw [spInner_eq_conj, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul, ← hcs,
         mul_inv_cancel_right]
-    rw [spInner_eq_conj c, mul_conj_mul_inv_eq_conj, hfix]
+    rw [spInner_eq_conj c, Fischer.mul_conj_mul_inv, hfix]
   obtain ⟨hφ, hTT⟩ := statedSp_semilinear_shear_rigidity_of_commute_odd hs hs1 hW
     (semilinearCoordMap (g : GL (Fin r ⊕ Fin r) K) φ) (semilinearCoordMap_smul _ φ)
     (pairedSympForm_semilinearCoordMap g φ) (semilinearCoordMap_mulVec_of_mul_eq hgs)

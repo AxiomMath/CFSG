@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactsThreeFive
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeLie
 import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_perfect_lift_aux {M S : Subgroup G} (hQS : pCoreOf 2 M ≤ S)
     intro y hy
     obtain ⟨j, hj, rfl⟩ := hPle hy
     exact ⟨⟨j, hj⟩, rfl⟩
-  obtain ⟨R₁, hR₁, hR₁P⟩ := exists_perfect_of_perfect_image f₁ hP hPf₁
+  obtain ⟨R₁, hR₁, hR₁P⟩ := CFSG.exists_perfect_lift f₁ hP hPf₁
   have hd₁ : Nat.card P ∣ Nat.card R₁ := by
     rw [← hR₁P]
     exact Subgroup.card_dvd_of_surjective (f₁.subgroupMap_surjective R₁)
@@ -44,7 +46,7 @@ theorem exists_perfect_lift_aux {M S : Subgroup G} (hQS : pCoreOf 2 M ≤ S)
     rintro _ ⟨r, -, rfl⟩
     exact Subgroup.mem_subgroupOf.1 r.2
   set f₃ : ↥M →* ↥M ⧸ CFSG.pCore 2 ↥M := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hf₃
-  obtain ⟨R₃, hR₃, hR₃R₂⟩ := exists_perfect_of_perfect_image f₃ hR₂perf
+  obtain ⟨R₃, hR₃, hR₃R₂⟩ := CFSG.exists_perfect_lift f₃ hR₂perf
     (fun y _ => QuotientGroup.mk'_surjective _ y)
   have hd₃ : Nat.card R₂ ∣ Nat.card R₃ := by
     rw [← hR₃R₂]
@@ -92,9 +94,9 @@ theorem nineThreeTwo_parabolic {M S L : Subgroup G} (hA : Asc81bHyp M S) (hL : I
   have hN : ∀ z : ↥Lb,
       q z ∈ Subgroup.normalizer (((T.subgroupOf Lb).map q : Subgroup _) : Set _) →
         (z : ↥M ⧸ CFSG.pCore 2 ↥M) ∈ Subgroup.normalizer (T : Set _) := fun z hz =>
-    coe_mem_normalizer_of_subgroupOf hT.1 (mem_normalizer_of_mk_center_mem_normalizer hT₁ hz)
+    GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT.1 (mem_normalizer_of_mk_center_mem_normalizer hT₁ hz)
   have hSyl : IsSylowTwoOf ((T.subgroupOf Lb).map q) ⊤ :=
-    isSylowTwoOf_map_top_of_surjective hT₁ (QuotientGroup.mk'_surjective _)
+    H13.Ch4.L3M.isSylowTwoOf_map_top hT₁ (QuotientGroup.mk'_surjective _)
   have hle : Subgroup.normalizer (((T.subgroupOf Lb).map q : Subgroup _) : Set _) ≤
       (Jb.subgroupOf Lb).map q := by
     intro y hy

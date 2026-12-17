@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res2ProofFamily
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7ProofConj
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7ProofCent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,24 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Fou
   CFSG.GH74.GLS.Stage2.Bender.Thm1
 
 namespace Item1118Res2Proof
-
-theorem three_dvd_sq_sub_one' {q : ℕ} (h : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have h1 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod]
-    have : q % 3 = 1 ∨ q % 3 = 2 := by omega
-    rcases this with h | h <;> rw [h]
-  generalize q ^ 2 = Q at h1 ⊢
-  omega
-
-theorem not_three_dvd_card {K : Type} [Field K] [Finite K] (hK3 : ringChar K ≠ 3) :
-    ¬ 3 ∣ Nat.card K := by
-  intro h3
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (ringChar K).Prime := ⟨CharP.char_is_prime K (ringChar K)⟩
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card K (ringChar K)
-  rw [Nat.card_eq_fintype_card, hcard] at h3
-  exact hK3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)).symm
 
 section Model
 
@@ -113,7 +97,7 @@ theorem exists_sl3_model_g2 {Z : Type} [Group Z] [Finite Z]
     (hv1 : v ≠ 1) :
     ∃ (L : Type) (_ : Field L) (ψ : Subgroup.centralizer ({v} : Set Z) →*
       Matrix.SpecialLinearGroup (Fin 3) L), Function.Injective ψ ∧
-      ψ ⟨v, self_mem_centralizer v⟩ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) L) := by
+      ψ ⟨v, CFSG.RankThree.PartTwo.Sec11.Item1118Res2Proof.self_mem_centralizer v⟩ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) L) := by
   obtain ⟨K, _, _, hK3, -, e, -, h⟩ := KS11Lie4Proof.exists_g2_threeB
     (KS11Lie4Proof.g2ThreeConjSL2_of_minus KS11Lie7Proof.g2ThreeConjSL2Minus_holds)
     (KS11Lie4Proof.g2ThreeACent_of_minus KS11Lie7Proof.g2ThreeACentMinus_holds)
@@ -125,7 +109,7 @@ theorem exists_sl3_model_g2 {Z : Type} [Group Z] [Finite Z]
   obtain ⟨L, _, _, _, -, hdeg, -⟩ := KS11Lie4Proof.exists_quadratic_ext' K
   have h31 : 3 ∣ Nat.card L - 1 := by
     rw [KS11Lie4Proof.natCard_quadratic hdeg]
-    exact three_dvd_sq_sub_one' (not_three_dvd_card hK3)
+    exact rest_three_dvd_sq_sub_one (not_three_dvd_card hK3)
   set β := KS11Lie4Proof.bcG2 K L with hβdef
   have hβ : Function.Injective β := KS11Lie4Proof.bcG2_injective
   have hxS : β (e v) ∈ KS11Lie4Proof.g2ShortSL2 L := KS11Lie4Proof.bcG2_mem_g2ShortSL2 hevS

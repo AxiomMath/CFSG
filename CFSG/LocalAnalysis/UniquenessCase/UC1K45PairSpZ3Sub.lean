@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairSpOrd3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -103,7 +105,7 @@ theorem pairR_le_orth (h : PairHyp B a b) (hQ0 : commSp b ⊓ B.orthogonal (comm
         (projP_mem h.nondeg h.ha q)
     rw [map_sub, sub_eq_zero] at hperp
     exact hperp
-  rw [map_add, LinearMap.add_apply, hpq, h1, projP_bil_eq h hQ0 hq hq', add_self_eq_zero']
+  rw [map_add, LinearMap.add_apply, hpq, h1, projP_bil_eq h hQ0 hq hq', f2_add_self]
 
 @[expose] def zStab (B : LinearMap.BilinForm (ZMod 2) W) (a b : W ≃ₗ[ZMod 2] W) :
     Subgroup (W ≃ₗ[ZMod 2] W) where

@@ -18,10 +18,6 @@ section Sandwich
 
 variable {G : Type} [Group G] [Finite G] {T M V U L : Subgroup G}
 
-omit [Finite G] in
-theorem twoPrimeResidual_le_self (X : Subgroup G) : twoPrimeResidual X ≤ X :=
-  iInf₂_le X ⟨le_rfl, Subgroup.le_normalizer, by rw [Subgroup.relIndex_self]; norm_num⟩
-
 theorem sandwich (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
     (hL : IsComponentIn L (Subgroup.centralizer (U : Set G))) :
     L ⊓ Subgroup.centralizer (V : Set G) ≤ L ⊓ M ∧

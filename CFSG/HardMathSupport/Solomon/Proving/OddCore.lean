@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCentralizer
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -14,26 +16,11 @@ section Rank
 
 variable {M : Type*} [Group M] [Finite M] {p : ℕ}
 
-theorem pRank_le_card (hp : p.Prime) (H : Subgroup M) : CFSG.Open.pRank p H ≤ Nat.card M :=
-  CFSG.SectionRank.pRank_le_card_of_one_lt hp.one_lt H
-
-theorem le_pRank_of (hp : p.Prime) {H E : Subgroup M} {k : ℕ} (hEH : E ≤ H)
-    (hE : IsElemAbelian p E) (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H :=
-  CFSG.SectionRank.le_pRank hp.one_lt hEH hE hk
-
-theorem exists_isElemAbelian_card_pRank (hp : p.Prime) (H : Subgroup M) :
-    ∃ E : Subgroup M, E ≤ H ∧ IsElemAbelian p E ∧ Nat.card E = p ^ CFSG.Open.pRank p H :=
-  CFSG.SectionRank.exists_pRank hp.one_lt H
-
 end Rank
 
 section Frattini
 
 variable {M : Type*} [Group M] [Finite M] {p : ℕ}
-
-theorem isElemAbelian_map_hom {K N : Type*} [Group K] [Group N] {E : Subgroup K}
-    (f : K →* N) (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
 
 theorem exists_sylow_le_of_sup_eq_top (hp : p.Prime) {H N : Subgroup M} [N.Normal]
     (hHN : H ⊔ N = ⊤) (hcop : Nat.Coprime p (Nat.card N)) :
@@ -103,7 +90,7 @@ theorem odd_card_gLAPPrimeCore_of_lt {M : Type*} [Group M] [Finite M] {p : ℕ} 
   have hfrat : Subgroup.normalizer (T0 : Set M) ⊔ GLAPPrimeCore p M = ⊤ :=
     Sylow.normalizer_sup_eq_top T
   obtain ⟨P0, hP0⟩ := exists_sylow_le_of_sup_eq_top hp hfrat hcop
-  obtain ⟨E, -, hE, hEk⟩ := exists_isElemAbelian_card_pRank hp (⊤ : Subgroup M)
+  obtain ⟨E, -, hE, hEk⟩ := GH74.E2.assembly_pRank_attained hp (⊤ : Subgroup M)
   have hEp : IsPGroup p E := IsPGroup.of_card hEk
   obtain ⟨g, hg⟩ := exists_conj_mem_sylow hEp P0
   set E' : Subgroup M := E.map (MulAut.conj g⁻¹).toMonoidHom with hE'

@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDX1V2
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDOmega
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDSettingB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -31,7 +38,7 @@ include h
 
 theorem z_cent_C₀ [Finite G] : d.z ∈ centralizer (d.C₀ : Set G) := by
   rw [h.C₀_eq]
-  refine mem_centralizer_sup h.z_cent_A₁ (mem_centralizer_sup ?_ ?_)
+  refine FeitThompson.mem_centralizer_sup h.z_cent_A₁ (FeitThompson.mem_centralizer_sup ?_ ?_)
   · exact mem_centralizer_iff.mpr fun v hv => h.V₁_comm hv h.z_mem_V₁
   · rw [mem_centralizer_iff]
     intro g hg
@@ -41,7 +48,7 @@ theorem z_cent_C₀ [Finite G] : d.z ∈ centralizer (d.C₀ : Set G) := by
 theorem XV_cent_z [Finite G] {x : G} (hx : x ∈ d.XV) : x * d.z = d.z * x := by
   obtain ⟨hxC, hxV⟩ := mem_inf.mp hx
   have h1 : x * d.z * x⁻¹ ∈ d.V₁ := (mem_normalizer_iff.mp hxV d.z).mp h.z_mem_V₁
-  have h2 : x * d.z * x⁻¹ ∈ centralizer (d.C₀ : Set G) := conj_mem_centralizer hxC h.z_cent_C₀
+  have h2 : x * d.z * x⁻¹ ∈ centralizer (d.C₀ : Set G) := conj_mem_centralizer_of_mem_normalizer hxC h.z_cent_C₀
   have h3 : x * d.z * x⁻¹ ∈ d.H := by
     change x * d.z * x⁻¹ ∈ centralizer ({d.t} : Set G)
     rw [mem_centralizer_singleton_iff]
@@ -75,7 +82,7 @@ theorem mem_X_of_crossed [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {x : G} (
     exact h.z_ne_one (hc ▸ e)
   refine mem_X_of (h.XV_cent_z hx) ?_
   rw [hxt]
-  exact mul_mem (mem_sup_left hwz) (mem_sup_right (mem_zpowers _))
+  exact mul_mem (Subgroup.mem_sup_left hwz) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem crossed_XV [Finite G] {x : G} (hx : x ∈ d.XV) : d.theta x ∈ d.AV := by
   obtain ⟨hxC, hxV⟩ := mem_inf.mp hx
@@ -83,11 +90,11 @@ theorem crossed_XV [Finite G] {x : G} (hx : x ∈ d.XV) : d.theta x ∈ d.AV := 
   have h2 : x⁻¹ * d.t * x ∉ centralizer (d.V₁ : Set G) := by
     intro hc
     apply h.t_not_cent_V₁
-    have := conj_mem_centralizer hxV hc
+    have := conj_mem_centralizer_of_mem_normalizer hxV hc
     rwa [show x * (x⁻¹ * d.t * x) * x⁻¹ = d.t by group] at this
   obtain ⟨a, ha, w, hw, e⟩ := h.exists_of_mem_C₀ h1 h2
   rw [Data.theta, e, mul_assoc _ d.t d.t, h.t_sq, mul_one]
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hw)
 
 theorem C₀_inf_cent_V₁ [Finite G] : d.C₀ ⊓ centralizer (d.V₁ : Set G) = d.AV := by
   have hAC : d.A₁ ≤ d.C₀ := by rw [h.C₀_eq]; exact le_sup_left
@@ -103,16 +110,16 @@ theorem C₀_inf_cent_V₁ [Finite G] : d.C₀ ⊓ centralizer (d.V₁ : Set G) 
   obtain ⟨a, ha, w, hw, e⟩ := h.exists_of_mem_C₀ h1 h2
   have : y = a * w := mul_right_cancel e
   rw [this]
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hw)
 
 theorem XV_le_normalizer_AV [Finite G] : d.XV ≤ normalizer (d.AV : Set G) := by
   intro x hx
   obtain ⟨hxC, hxV⟩ := mem_inf.mp hx
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro g hg
   rw [← h.C₀_inf_cent_V₁] at hg ⊢
   obtain ⟨hgC, hgV⟩ := mem_inf.mp hg
-  exact mem_inf.mpr ⟨(mem_normalizer_iff.mp hxC g).mp hgC, conj_mem_centralizer hxV hgV⟩
+  exact mem_inf.mpr ⟨(mem_normalizer_iff.mp hxC g).mp hgC, conj_mem_centralizer_of_mem_normalizer hxV hgV⟩
 
 theorem mem_actTriv_of [Finite G] {y : G} (hyC : y ∈ normalizer (d.AV : Set G))
     (hyN : y ∈ normalizer (d.V₁ : Set G)) (hA : ∀ a ∈ d.A₁, y * a * y⁻¹ * a⁻¹ ∈ d.V₁) :
@@ -270,7 +277,7 @@ theorem mem_C₀_of_mem_U₁_X [Finite G] {x : G} (hx : x ∈ d.U₁)
   have hnA := h.CHz_le hxv
   have hmod : ∀ a ∈ d.A₁, (x * v⁻¹) * a * (x * v⁻¹)⁻¹ * a⁻¹ ∈ zpowers d.z := by
     intro a ha
-    have h1 := (mem_inf.mp hnU).2.2.2 a (mem_sup_left ha)
+    have h1 := (mem_inf.mp hnU).2.2.2 a (Subgroup.mem_sup_left ha)
     have h2 : (x * v⁻¹) * a * (x * v⁻¹)⁻¹ * a⁻¹ ∈ d.A₁ :=
       mul_mem ((mem_normalizer_iff.mp hnA a).mp ha) (inv_mem ha)
     exact h.V₁_inf_H_le (mem_inf.mpr ⟨h1, h.L_le_H (h.A₁_le_L h2)⟩)
@@ -341,7 +348,7 @@ theorem exists_U₁_theta [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {a : G} 
     have hkX := h.K₁_le_XV hk
     have hkA : k ∈ normalizer (d.A₁ : Set G) :=
       h.CHz_le (mem_inf.mpr ⟨h.K₁_cent_z hk, h.L_le_H (h.K₁_le_L hk)⟩)
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro b ⟨hb, x, hx, hbx⟩
     refine ⟨(mem_normalizer_iff.mp hkA b).mp hb, k * x * k⁻¹, h.conj_mem_U₁ hkX hx, ?_⟩
     have e : d.theta (k * x * k⁻¹) = k * d.theta x * k⁻¹ :=
@@ -349,7 +356,7 @@ theorem exists_U₁_theta [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {a : G} 
     rw [e, show (k * b * k⁻¹)⁻¹ * (k * d.theta x * k⁻¹) = k * (b⁻¹ * d.theta x) * k⁻¹ by group]
     exact (mem_normalizer_iff.mp (mem_inf.mp hkX).2 _).mp hbx
   obtain ⟨b₀, hb₀, -, hb₀z⟩ := h.exists_b₀
-  obtain ⟨y, hy, hyt⟩ := h.exists_V₂_conj (mem_sup_left hb₀ : b₀ ∈ d.Z₂S)
+  obtain ⟨y, hy, hyt⟩ := h.exists_V₂_conj (Subgroup.mem_sup_left hb₀ : b₀ ∈ d.Z₂S)
   have hb₀B : b₀ ∈ B := ⟨h.X₈_le_A₁ hb₀, y, h.V₂_le_U₁ hV hy, by
     rw [Data.theta, hyt, inv_mul_cancel]; exact one_mem _⟩
   rcases hB.A₁_irred B hzB hBA hKB with hb | hb
@@ -376,13 +383,13 @@ theorem card_AV [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) : Nat.card d.AV = 
     ⟨hv₀, h.L_le_H (h.A₁_le_L hA)⟩))
   have heq : d.AV = d.A₁ ⊔ zpowers v₀ := by
     refine le_antisymm (sup_le le_sup_left fun w hw => ?_)
-      (sup_le le_sup_left (zpowers_le.mpr (mem_sup_right hv₀)))
+      (sup_le le_sup_left (zpowers_le.mpr (Subgroup.mem_sup_right hv₀)))
     by_cases hwz : w ∈ zpowers d.z
-    · exact mem_sup_left ((zpowers_le.mpr h.z_mem_A₁) hwz)
+    · exact Subgroup.mem_sup_left ((zpowers_le.mpr h.z_mem_A₁) hwz)
     · have h1 := h.mul_inv_mem_zpowers_z hv₀ hw hv₀z hwz
       have e : w = (w * v₀⁻¹) * v₀ := by group
       rw [e]
-      exact mul_mem (mem_sup_left ((zpowers_le.mpr h.z_mem_A₁) h1)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left ((zpowers_le.mpr h.z_mem_A₁) h1)) (Subgroup.mem_sup_right (mem_zpowers _))
   rw [heq, card_sup_zpowers (hV v₀ hv₀) (fun a ha =>
     mem_centralizer_iff.mp (h.V₁_le_cent_A₁ hv₀) a ha) hv₀A, h.card_A₁]
   norm_num
@@ -414,7 +421,7 @@ theorem card_of_onto [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {Y : Subgroup
     rw [h.mem_ker_thetaHom hY, mem_subgroupOf, mem_inf]
     exact ⟨fun hθ => ⟨y.2, h.mem_C₀_of_theta hB hV (hY y.2) hθ⟩,
       fun hc => h.theta_mem_V₁_of_C₀ hc.2⟩
-  rw [card_eq_card_ker_mul_card_range (h.thetaHom Y hY), hrange, hker, card_top,
+  rw [orth_card_eq_ker_mul_range (h.thetaHom Y hY), hrange, hker, card_top,
     h.card_quot hV, Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv]
 
 theorem card_U₁ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) : Nat.card d.U₁ = 2 ^ 19 := by
@@ -427,14 +434,7 @@ theorem isPGroup_U₁ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) : IsPGroup 2
 
 omit hB in
 theorem XV_le_normalizer_U₁ [Finite G] : d.XV ≤ normalizer (d.U₁ : Set G) := fun _ hk =>
-  mem_normalizer_of_conj_mem fun _ hx => h.conj_mem_U₁ hk hx
-
-omit h hB in
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ normalizer (A : Set G))
-    (hB' : x ∈ normalizer (B : Set G)) : x ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB' ⊢
-  intro g
-  simp only [mem_inf, hA g, hB' g]
+  mem_normalizer_of_forall fun _ hx => h.conj_mem_U₁ hk hx
 
 theorem oTwo_XV [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) : oTwo d.XV = d.U₁ := by
   have hUle : d.U₁ ≤ oTwo d.XV := le_oTwo U₁_le_XV h.XV_le_normalizer_U₁ (h.isPGroup_U₁ hB hV)
@@ -469,7 +469,7 @@ theorem oTwo_XV [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) : oTwo d.XV = d.U�
     refine le_oTwo (P := oTwo d.XV ⊓ normalizer (d.ZR : Set G)) inf_le_right ?_
       ((isPGroup_oTwo _).to_le inf_le_left) (mem_inf.mpr ⟨hyO, hyN⟩)
     intro n hn
-    exact mem_normalizer_inf (le_normalizer_oTwo _ (h.X_le_XV hn))
+    exact mem_normalizer_inf_of_mem (le_normalizer_oTwo _ (h.X_le_XV hn))
       (le_normalizer hn)
   have e : x = y * u := by rw [hydef]; group
   rw [e]
@@ -572,7 +572,7 @@ theorem exists_D₁_theta [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {a : G} 
     have e : a⁻¹ * (d.t * d.theta x * d.t) =
         (a⁻¹ * (d.t * d.theta x * d.t * (d.theta x)⁻¹) * a) * (a⁻¹ * d.theta x) := by group
     rw [e]
-    exact mul_mem ((mem_normalizer_iff''.mp (h.AV_le_normalizer_V₁ (mem_sup_left ha)) _).mp hu)
+    exact mul_mem ((mem_normalizer_iff''.mp (h.AV_le_normalizer_V₁ (Subgroup.mem_sup_left ha)) _).mp hu)
       hax
 
 theorem card_D₁ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) : Nat.card d.D₁ = 2 ^ 18 := by
@@ -628,8 +628,8 @@ theorem crossed_D₁ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {x : G} (hx :
 omit h hB in
 theorem XV_le_normalizer_D₁ [Finite G] : d.XV ≤ normalizer (d.D₁ : Set G) := by
   intro x hx
-  exact mem_normalizer_inf (mem_normalizer_of_conj_mem fun _ hn =>
-    conj_mem_centralizer (mem_inf.mp hx).2 hn) (le_normalizer_oTwo _ hx)
+  exact mem_normalizer_inf_of_mem (mem_normalizer_of_forall fun _ hn =>
+    conj_mem_centralizer_of_mem_normalizer (mem_inf.mp hx).2 hn) (le_normalizer_oTwo _ hx)
 
 end Hyp
 

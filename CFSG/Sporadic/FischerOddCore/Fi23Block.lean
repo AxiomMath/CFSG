@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.FischerOddCore.Fi23NoComp
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
 public import CFSG.LocalAnalysis.ComponentInitial.GroupCentralQuotient
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem component_quotient_of_isConj {G : Type*} [Group G] {r x : G} (h : IsConj
       ↥(Subgroup.centralizer ({r} : Set G)) :=
     MulEquiv.subgroupCongr (by
       rw [MulAut.conj_apply, ← hc, show c⁻¹ * (c * r * c⁻¹) * c⁻¹⁻¹ = r by group])
-  obtain ⟨hB', hcard⟩ := component_quotient_mulEquiv (e1.trans e2) hB
+  obtain ⟨hB', hcard⟩ := ONOddCore.component_card_of_mulEquiv (e1.trans e2) hB
   rw [hcard]
   exact hr _ hB'
 
@@ -36,7 +37,7 @@ theorem component_quotient_of_mulEquiv {S H : Type*} [Group S] [Group H] (f : S 
       p (Nat.card (B ⧸ Subgroup.center B)))
     (B : Subgroup ↥(Subgroup.centralizer ({a} : Set S))) (hB : IsComponent B) :
     p (Nat.card (B ⧸ Subgroup.center B)) := by
-  obtain ⟨hB', hcard⟩ := component_quotient_mulEquiv (centralizerMulEquiv f a) hB
+  obtain ⟨hB', hcard⟩ := ONOddCore.component_card_of_mulEquiv (centralizerMulEquiv f a) hB
   rw [hcard]
   exact hH _ hB'
 

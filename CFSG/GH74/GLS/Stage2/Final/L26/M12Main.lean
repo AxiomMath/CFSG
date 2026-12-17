@@ -65,12 +65,6 @@ end M12
 
 section Final
 
-theorem m12_data {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
-    (hctx : Stage2Ctx G z Kind.m12 S) : Stage1M12 G z S := by
-  have hd := hctx.data
-  cases hd with
-  | m12 h => exact h
-
 theorem lemma26K_m12 : Lemma26K Kind.m12 := by
   intro G _ _ z S hctx
   have h := m12_data hctx

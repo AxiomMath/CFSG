@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixTwoTransvectionAutAll
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Lemma5_2
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
 public import TauCeti.GroupTheory.Sylow.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -304,7 +305,7 @@ theorem exists_mem_normalizer_torU [Finite G] [Finite K] (hG : IsCharTwoType G)
     have hnorm : Subgroup.centralizer ({t} : Set G) ⊓ Be ≤
         Subgroup.normalizer (Subgroup.zpowers e : Set G) := by
       intro y hy
-      rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff]
+      rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff]
       have hyM : y ∈ M := hy.2.2
       have hye : y * e = e * y :=
         Subgroup.mem_centralizer_iff.mp heC_M y hyM

@@ -10,22 +10,6 @@ namespace CFSG.Quasithin.St84
 
 open CFSG.Open
 
-theorem isPGroup_two_of_odd_eq_one {C : Type*} [Group C] [Finite C]
-    (h : ∀ c : C, Odd (orderOf c) → c = 1) : IsPGroup 2 C := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_orderOf]
-  intro c
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-  have hord : orderOf (c ^ 2 ^ k) = m := by
-    rw [orderOf_pow, hkm, Nat.gcd_eq_right (dvd_mul_right (2 ^ k) m),
-      Nat.mul_div_cancel_left m (pow_pos (by norm_num) k)]
-  have hpow : c ^ 2 ^ k = 1 := h (c ^ 2 ^ k) (by rw [hord]; exact hm)
-  have hm1 : m = 1 := by
-    have h2 : orderOf (c ^ 2 ^ k) = 1 := orderOf_eq_one_iff.mpr hpow
-    rw [hord] at h2
-    exact h2
-  exact ⟨k, by rw [hkm, hm1, mul_one]⟩
-
 end CFSG.Quasithin.St84
 
 namespace CFSG.Quasithin.F112R.St84
@@ -55,12 +39,6 @@ theorem f112saP2_oTwoRes_normal {L1 L2 S : Subgroup H}
     rw [conjSub_oTwoRes, hsL]
   rw [f112sa_P2_eq_sup hF h1]
   exact sup_le (le_normalizer_oTwoRes L2) hS
-
-omit [Finite H] in
-theorem f112saP2_pCoreOf_subgroupOf_eq (L : Subgroup H) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-  ext x
-  simp [CFSG.Open.pCoreOf, Subgroup.mem_subgroupOf]
 
 @[expose] noncomputable def f112saP2_V (L2 S : Subgroup H) : Subgroup H :=
   S ⊓ L2 ⊓ oTwoRes L2

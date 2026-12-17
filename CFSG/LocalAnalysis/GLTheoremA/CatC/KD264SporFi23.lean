@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi23FiveRow
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264RowTools
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporFi24Seven
-public import Certificates.Certificate10137
+import Certificates.Kernel.Fi23Five.MooreGlue
+public import Certificates.Data.Fi23Moore
 
 public section
 
@@ -25,7 +26,7 @@ theorem fi23_moore_A7 :
     ∃ m : ℕ → CFSG.Sporadic.Fi23.J, CFSG.Sporadic.SchreierLemmas.IsMooreFamily 5 m ∧ m 1 ≠ 1 ∧
       ∀ j, 1 ≤ j → j < 6 → m j * eFive = eFive * m j := by
   have hn : (31671 : ℕ) < 2 ^ 32 := by norm_num
-  have h := Certificates.certificate10137
+  have h := CertificateChecks.KernelFi23Five.moore_ok
   unfold fi23FiveMooreOK mooreAt23OK at h
   simp only [Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true, List.mem_range,
     Bool.or_eq_true, decide_eq_true_eq] at h

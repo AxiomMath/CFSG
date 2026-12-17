@@ -142,7 +142,7 @@ theorem cent_W {Y : Subgroup (MulAut V)} {W : Subgroup V} {π : Perm (Fin 5) →
     (hc : ∀ σ : Perm (Fin 5), sign σ = 1 →
       c * ((π σ : ↥Y) : MulAut V) = ((π σ : ↥Y) : MulAut V) * c) :
     ∀ w ∈ W, c w = w := by
-  obtain ⟨f, hfs, hfk, hfe⟩ := RealizesVia.secMap symDn_ker_five hπ
+  obtain ⟨f, hfs, hfk, hfe⟩ := RealizesVia.secMap B42L2.symDn_five_ker hπ
   have hfinj : Function.Injective f := by
     rw [injective_iff_map_eq_one]
     intro u hu
@@ -309,7 +309,7 @@ theorem commV_sup_eq {L A : Subgroup (MulAut V)} (hn : ∀ a ∈ A, ∀ l ∈ L,
         rw [map_mul, hc a ha]
         simp [mul_comm]
       rw [this]
-      exact (commV L).mul_mem (commV_invariant (fun x hx => hn a ha x hx) hu)
+      exact (commV L).mul_mem (CGT.PushingUpLit.CGT6.commV_invariant_norm (fun x hx => hn a ha x hx) hu)
         ((commV L).inv_mem hu)
   · rw [commV_eq_commSub, commV_eq_commSub]
     exact commSub_mono le_rfl le_sup_left
@@ -334,7 +334,7 @@ theorem offenders_of_sym5 (hP4 : AsB15Part4) {G A L : Subgroup (MulAut V)} (hc :
   have hLG : L ≤ G := hL.1
   have hYG : L ⊔ A ≤ G := sup_le hLG hAG
   have hGst : G ≤ stabSub (commV L) := le_stabSub_commV hn
-  have hπi : Function.Injective π := injective_of_faithful_sec (symDn_faithful (by norm_num)) hπ
+  have hπi : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful (by norm_num)) hπ
   have hπs : Function.Surjective π := hπ.1
   have hLo : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hLperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp ⟨hLo.1⟩

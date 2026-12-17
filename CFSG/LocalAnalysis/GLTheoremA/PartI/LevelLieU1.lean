@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.Q1327C.BU5Diag
 import CFSG.LocalAnalysis.GLTheoremA.S6.AltSetup
 import all CFSG.Fischer.F4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,19 +62,6 @@ theorem eq_one_of_conj_eq_one {z : M5} (h : MulAut.conj z = 1) : z = 1 := by
   rw [center_M5_eq_bot, Subgroup.mem_bot] at hz
   exact hz
 
-theorem fixSubgroup_conj_eq {G : Type} [Group G] (s : G) :
-    fixSubgroup (MulAut.conj s) = Subgroup.centralizer {s} := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    have : s * x = x * s := by
-      calc s * x = s * x * s⁻¹ * s := by group
-        _ = x * s := by rw [h]
-    exact this.symm
-  · intro h
-    rw [← h, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem exists_conj_of_pow_three (α : MulAut M5) (hα : α ^ 3 = 1) :
     ∃ s : M5, α = MulAut.conj s := by
   set β : MulAut SU52 := MulAut.congr equivM5.symm α with hβdef
@@ -97,11 +85,6 @@ theorem exists_conj_of_pow_three (α : MulAut M5) (hα : α ^ 3 = 1) :
   have := congrArg equivM5 hx
   rw [MulEquiv.apply_symm_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply] at this
   exact this
-
-theorem F4_omega_primitive : IsPrimitiveRoot F4.ω 3 := by
-  rw [IsPrimitiveRoot.iff_orderOf]
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime (by decide) (by decide)
 
 theorem mem_primeFormUnitary_of_M5 (s : M5) :
     (s : GL (Fin 5) F4) ∈ primeFormUnitary hF4 (idGram F4 5) := by
@@ -131,7 +114,7 @@ theorem exists_diag (s : M5) (hs : s ^ 3 = 1) :
     have h3 : sU ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact hsU3
     rw [← zpow_natCast, Nat.cast_ofNat, ← zpow_mul, mul_comm, zpow_mul, h3, one_zpow]
   obtain ⟨P, hP⟩ := CFSG.RankThree.PartOne.Q1327C.exists_unitary_conj_diag_m hF4
-    F4_omega_primitive (by norm_num) (Subgroup.zpowers sU) hcomm hpow
+    CatB.U42Cat.primRoot_omega (by norm_num) (Subgroup.zpowers sU) hcomm hpow
   refine ⟨P, fun i => ((((P : GL (Fin 5) F4))⁻¹ * (s : GL (Fin 5) F4) * (P : GL (Fin 5) F4) :
     GL (Fin 5) F4) : Matrix (Fin 5) (Fin 5) F4) i i, ?_⟩
   have hd := hP sU (Subgroup.mem_zpowers sU)
@@ -334,42 +317,10 @@ theorem catalog_ambiguous_of_u4two {S : Type} [Group S]
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isU4two h
   exact ⟨.lie ⟨.twistedA 3 q, hv⟩, ⟨hq, rfl⟩, ⟨e⟩⟩
 
-theorem pSimple_map_equiv {G G' : Type} [Group G] [Group G'] (p : ℕ) (e : G ≃* G')
-    (K : Subgroup G) : Nonempty (PSimple p (K.map e.toMonoidHom) ≃* PSimple p K) := by
-  let eK : ↥K ≃* ↥(K.map e.toMonoidHom) := K.equivMapOfInjective e.toMonoidHom e.injective
-  have hO : (GLAPPrimeCore p ↥K).map eK.toMonoidHom = GLAPPrimeCore p ↥(K.map e.toMonoidHom) :=
-    glaPPrimeCore_map_iso p eK
-  let pq : PQuot p (K.map e.toMonoidHom) ≃* PQuot p K :=
-    (QuotientGroup.congr (GLAPPrimeCore p ↥K) (GLAPPrimeCore p ↥(K.map e.toMonoidHom)) eK hO).symm
-  exact ⟨QuotientGroup.congr _ _ pq (Subgroup.map_center_eq pq)⟩
-
-theorem map_centralizer_equiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (s : G) :
-    (Subgroup.centralizer {s}).map e.toMonoidHom = Subgroup.centralizer {e s} := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    change e y * e s = e s * e y
-    rw [← map_mul, ← map_mul, hy]
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hx
-
 theorem glaPComponent_map_centralizer (τ : M5 ≃* M5) (s : M5) (I : Subgroup M5)
     (hI : GLAPComponent 3 (Subgroup.centralizer {s}) I) :
     GLAPComponent 3 (Subgroup.centralizer {τ s}) (I.map τ.toMonoidHom) := by
   have h := glaPComponent_map_mulEquiv Nat.prime_three τ hI
-  rwa [map_centralizer_equiv] at h
-
-theorem centralizer_inv_eq {G : Type} [Group G] (s : G) :
-    Subgroup.centralizer {s⁻¹} = Subgroup.centralizer {s} := by
-  ext x
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff (a := x) (b := s)
+  rwa [lmap_centralizer] at h
 
 end CFSG.LocalAnalysis.GLTheoremA.LevelLieU

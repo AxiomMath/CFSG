@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.Coprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,13 +16,6 @@ open scoped commutatorElement
 variable {K : Type} [Group K] [Finite K]
 
 section PartA
-
-omit [Finite K] in
-theorem elemMod_normal {Y M : Subgroup K} (hMn : ∀ x ∈ Y, ∀ m ∈ M, x * m * x⁻¹ ∈ M) :
-    (M.subgroupOf Y).Normal :=
-  ⟨fun n hn g => by
-    rw [mem_subgroupOf] at hn ⊢
-    exact hMn g g.2 n hn⟩
 
 abbrev elemMod_cg {Y M : Subgroup K} [(M.subgroupOf Y).Normal]
     [h : Fact (∀ x ∈ Y, ∀ y ∈ Y, x * y * x⁻¹ * y⁻¹ ∈ M)] : CommGroup (↥Y ⧸ M.subgroupOf Y) :=
@@ -112,7 +107,7 @@ theorem exists_elemSection {f : ℕ} [Fact f.Prime] {Y M G : Subgroup K} (_hMY :
       (π : K → W) (ρ : Representation (ZMod f) ↥G W),
       (∀ x ∈ Y, ∀ y ∈ Y, π (x * y) = π x + π y) ∧ (∀ x ∈ Y, π x = 0 ↔ x ∈ M) ∧
       (∀ w : W, ∃ x ∈ Y, π x = w) ∧ (∀ (g : ↥G), ∀ x ∈ Y, ρ g (π x) = π (g * x * g⁻¹)) := by
-  have hN : (M.subgroupOf Y).Normal := elemMod_normal hMn
+  have hN : (M.subgroupOf Y).Normal := normal_subgroupOf_of_conj hMn
   have : Fact (∀ x ∈ Y, ∀ y ∈ Y, x * y * x⁻¹ * y⁻¹ ∈ M) := ⟨hab⟩
   have : Fact (∀ x ∈ Y, x ^ f ∈ M) := ⟨hexp⟩
   have : NeZero f := ⟨(Fact.out : f.Prime).ne_zero⟩
@@ -218,12 +213,6 @@ theorem elemMod_pow_mem {f : ℕ} {X N : Subgroup K} {y : K} (hy : y ∈ X) : y 
     (subset_closure ⟨y, hy, rfl⟩)
 
 omit [Finite K] in
-theorem elemMod_normalizer_comm {X : Subgroup K} {g : K} (hgX : g ∈ normalizer (X : Set K)) :
-    g ∈ normalizer ((⁅X, X⁆ : Subgroup K) : Set K) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hgX ⊢
-  rw [map_commutator, hgX]
-
-omit [Finite K] in
 theorem elemMod_normalizer_pow {f : ℕ} {X : Subgroup K} {g : K} (hgX : g ∈ normalizer (X : Set K)) :
     g ∈ normalizer ((Subgroup.closure {x : K | ∃ y ∈ X, x = y ^ f} : Subgroup K) : Set K) := by
   apply normalizer_le_normalizer_closure
@@ -294,7 +283,7 @@ theorem exists_module {p f : ℕ} {S X N : Subgroup K} {z : K} (h : Setup628 p f
       Nontrivial W ∧
       (∀ S₀ : Subgroup K, S₀ ≤ S → S₀ ≠ ⊥ → zpowers z ≤ normalizer (S₀ : Set K) →
         ∀ w : W, (∀ g : ↥(S ⊔ zpowers z), (g : K) ∈ S₀ → ρ g w = w) → w = 0) ∧
-      (∀ w : W, ρ ⟨z, mem_sup_right (mem_zpowers z)⟩ w = w → w = 0) := by
+      (∀ w : W, ρ ⟨z, Subgroup.mem_sup_right (mem_zpowers z)⟩ w = w → w = 0) := by
   have : Fact f.Prime := ⟨h.hf⟩
   have hMX : elemMod_M f X N ≤ X := elemMod_M_le h.hNX
   have hXN' : X ≤ normalizer (N : Set K) := (normal_subgroupOf_iff_le_normalizer h.hNX).mp h.hNn
@@ -329,21 +318,21 @@ theorem exists_module {p f : ℕ} {S X N : Subgroup K} {z : K} (h : Setup628 p f
     obtain ⟨x, hx, rfl⟩ := hsurj w
     refine (h0 x hx).mpr ?_
     refine elemMod_mem_of_fixed (q := 2) (X := X) (T := S₀) hMX elemMod_N_le (h.hS.to_le hS₀S)
-      (fun s hs => hGM (mem_sup_left (hS₀S hs)))
+      (fun s hs => hGM (Subgroup.mem_sup_left (hS₀S hs)))
       (elemMod_not_dvd_card h.hf Nat.prime_two (Ne.symm h.hf2) h.hX hMX)
       (fun y hy hyc => h.hC S₀ hS₀S hS₀ne hzS₀ ⟨hy, mem_centralizer_iff.mpr hyc⟩) hx ?_
     intro t ht
-    exact hfix ⟨t, mem_sup_left (hS₀S ht)⟩ hx (hw ⟨t, mem_sup_left (hS₀S ht)⟩ ht)
+    exact hfix ⟨t, Subgroup.mem_sup_left (hS₀S ht)⟩ hx (hw ⟨t, Subgroup.mem_sup_left (hS₀S ht)⟩ ht)
   · intro w hw
     obtain ⟨x, hx, rfl⟩ := hsurj w
     refine (h0 x hx).mpr ?_
     have : Fact p.Prime := ⟨h.hp⟩
-    have hzG : z ∈ S ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+    have hzG : z ∈ S ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
     have hpz : IsPGroup p (zpowers z) :=
       IsPGroup.of_card_dvd_pow (n := 1)
         (by rw [Nat.card_zpowers, pow_one]; exact orderOf_dvd_of_pow_eq_one h.hzp)
     refine elemMod_mem_of_fixed (q := p) (X := X) (T := zpowers z) hMX elemMod_N_le hpz
-      (fun t ht => hGM (mem_sup_right ht))
+      (fun t ht => hGM (Subgroup.mem_sup_right ht))
       (elemMod_not_dvd_card h.hf h.hp h.hfp.symm h.hX hMX)
       (fun y hy hyc => h.hCz ⟨hy, mem_centralizer_iff.mpr (by
         intro u hu
@@ -351,7 +340,7 @@ theorem exists_module {p f : ℕ} {S X N : Subgroup K} {z : K} (h : Setup628 p f
         rw [hu]
         exact hyc z (mem_zpowers z))⟩) hx ?_
     intro t ht
-    refine hfix ⟨t, mem_sup_right ht⟩ hx ?_
+    refine hfix ⟨t, Subgroup.mem_sup_right ht⟩ hx ?_
     refine elemMod_fix_zpowers ρ ⟨z, hzG⟩ (π x) hw ?_
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp ht
     exact mem_zpowers_iff.mpr ⟨k, Subtype.ext (by simpa using hk)⟩

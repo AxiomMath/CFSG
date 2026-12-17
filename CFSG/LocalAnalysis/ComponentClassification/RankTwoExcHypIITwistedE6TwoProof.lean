@@ -10,21 +10,17 @@ import CFSG.LieType.Chevalley.C2E6D4NaturalOrthogonal
 import CFSG.LieType.Chevalley.C2E6ExactRootRestrictions
 import CFSG.LieType.Chevalley.C2E6FourthResidueMinusEight
 import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeData
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
 import CFSG.Monster.B.Geometry.CoxeterWords
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -80,7 +76,7 @@ theorem hypII_of_twistedE6Two
         (graphFixedRootGroup TwistTag.E6 C2E6Overlap.K C2E6Std.barEquiv.toRingHom)
     · have h0 := even_exceptional_inner_involution_full_centralizer_odd_core.2 TwistTag.E6 1
         C2E6Overlap.K C2E6Std.barEquiv le_rfl hK' hσ _ le_rfl x hxX hx
-      rwa [← CFSG.RankThree.Chevalley.oddCore_eq_pPrimeCore_two'] at h0
+      rwa [← BMCase.gmat_oddCore_eq_pPrimeCore_two] at h0
     · exact oddCore_inner_inf_eq_bot
         ((CFSG.RankThree.Chevalley.even_E6_twisted_E6_outer_involution_full_centralizer_odd_core
           le_rfl).2 C2E6Overlap.K hK' C2E6Std.barEquiv.toRingHom hσ' ⊤ le_top x (mem_top x) hxX hx)

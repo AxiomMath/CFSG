@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Core
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Groups
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SmallSylowCentralCover
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.Order.Basic
 
 public section
 
@@ -229,30 +234,13 @@ theorem pCore_eq_fittingSubgroup [Finite X] [Group.IsPerfect X] {p : ℕ} [hp : 
   rw [hbot, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at this
   exact this
 
-theorem mul_sq_sub_one_lt {n m : ℕ} (hn : 1 ≤ n) (hnm : n < m) :
-    n * (n ^ 2 - 1) < m * (m ^ 2 - 1) := by
-  have h1 : n ^ 2 < m ^ 2 := Nat.pow_lt_pow_left hnm two_ne_zero
-  have h2 : 1 ≤ n ^ 2 := Nat.one_le_pow _ _ hn
-  rcases Nat.eq_or_lt_of_le hn with rfl | hn2
-  · simp only [one_pow, Nat.sub_self, mul_zero]
-    have : 1 < m ^ 2 := by nlinarith
-    exact Nat.mul_pos (by omega) (by omega)
-  · exact Nat.mul_lt_mul'' hnm (by omega)
-
-theorem eq_of_mul_sq_sub_one_eq {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
-    (h : n * (n ^ 2 - 1) = m * (m ^ 2 - 1)) : n = m := by
-  rcases lt_trichotomy n m with hnm | hnm | hnm
-  · exact absurd h (mul_sq_sub_one_lt hn hnm).ne
-  · exact hnm
-  · exact absurd h (mul_sq_sub_one_lt hm hnm).ne'
-
 theorem mul_sq_sub_one_ne_11232 (n : ℕ) : n * (n ^ 2 - 1) ≠ 11232 := by
   intro h
   rcases Nat.lt_or_ge n 23 with hn | hn
   · rcases Nat.eq_zero_or_pos n with rfl | hn0
     · simp at h
     rcases Nat.lt_or_ge n 22 with hn' | hn'
-    · have := mul_sq_sub_one_lt hn0 hn'
+    · have := Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt hn0 hn'
       norm_num at this
       omega
     · have : n = 22 := by omega
@@ -260,7 +248,7 @@ theorem mul_sq_sub_one_ne_11232 (n : ℕ) : n * (n ^ 2 - 1) ≠ 11232 := by
       norm_num at h
   · rcases Nat.eq_or_lt_of_le hn with rfl | hn'
     · norm_num at h
-    · have := mul_sq_sub_one_lt (by norm_num : 1 ≤ 23) hn'
+    · have := Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt (by norm_num : 1 ≤ 23) hn'
       norm_num at this
       omega
 
@@ -419,12 +407,6 @@ end Perfect
     ((3 < p ∧ Nonempty (X ⧸ N ≃* SL(2, ZMod p))) ∨ Nonempty (X ⧸ N ≃* SL(2, ZMod 5)) ∨
       (p = 3 ∧ Nonempty (X ⧸ N ≃* SL(3, ZMod 3))))
 
-theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : 5 ≤ p := by
-  by_contra h
-  have h4 : p = 4 := by omega
-  subst h4
-  exact absurd hp (by norm_num)
-
 theorem eq_fittingSubgroup_of_forall [Finite X] (hO2 : pCore 2 X = ⊥)
     (hCF : Subgroup.centralizer (fittingSubgroup X : Set X) ≤ fittingSubgroup X)
     {N : Subgroup X} [N.Normal]
@@ -466,7 +448,7 @@ theorem card_quotient_of_SL3 (hK : Group.IsSolvable K) {N : Subgroup X} [N.Norma
     (QuotientGroup.mk'_surjective (Subgroup.center SL(3, ZMod 3))).nontrivial
   have hnt : Nontrivial (X ⧸ N) := e.toEquiv.nontrivial
   have := card_quotient_mul_card_center hK (le_of_nontrivial_quotient hK hnt) hJ e
-  rwa [center_SL3_three, Subgroup.card_bot, mul_one, card_SL3_three] at this
+  rwa [center_SL3_three, Subgroup.card_bot, mul_one, card_specialLinearGroup_fin_three_zmod_three] at this
 
 theorem linear_endgame (hK : Group.IsSolvable K) (hO2 : pCore 2 X = ⊥) {p₀ : ℕ}
     (hp₀ : p₀.Prime) (hS₀ : Subgroup.centralizer (pCore p₀ X : Set X) ≤ K)

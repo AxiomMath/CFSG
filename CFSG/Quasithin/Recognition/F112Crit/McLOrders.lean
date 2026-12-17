@@ -2,6 +2,9 @@ module
 
 public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K64Types
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -26,10 +29,6 @@ theorem primDiv_lt {p k : ℕ} (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) : 
   have h1 := Nat.le_of_dvd (by omega) ((h.dvd_sub_one_iff hk (p - 1)).mp hf)
   omega
 
-theorem le_of_two_pow_dvd {a b r : ℕ} (hr : Odd r) (h : 2 ^ a ∣ 2 ^ b * r) : a ≤ b := by
-  have hc : Nat.Coprime (2 ^ a) r := Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hr)
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp (hc.dvd_of_dvd_mul_right h)
-
 theorem two_pow_dvd_factorial {j n : ℕ} (hj : 4 ≤ j) (hn : 2 * j ≤ n) :
     2 ^ (j + 2) ∣ n.factorial := by
   refine dvd_trans ?_ (Nat.factorial_dvd_factorial hn)
@@ -38,12 +37,6 @@ theorem two_pow_dvd_factorial {j n : ℕ} (hj : 4 ≤ j) (hn : 2 * j ≤ n) :
     show 2 * i + 1 + 1 = 2 * (i + 1) by ring, Nat.doubleFactorial_two_mul, pow_add, mul_assoc]
   refine mul_dvd_mul_left _ (dvd_mul_of_dvd_left ?_ _)
   exact dvd_trans (by decide : 2 ^ 2 ∣ Nat.factorial 4) (Nat.factorial_dvd_factorial (by omega))
-
-theorem dvd_of_dvd_two_pow_mul {p a x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 2 ^ a * x) :
-    p ∣ x := by
-  rcases hp.dvd_mul.mp h with h | h
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h)) hp2
-  · exact h
 
 theorem two_pow_sub_one_pos {k : ℕ} (hk : 0 < k) : 0 < 2 ^ k - 1 :=
   Nat.sub_pos_of_lt (Nat.one_lt_two_pow (by omega))
@@ -60,7 +53,7 @@ theorem false_of_top {w s j r c p : ℕ} (hw : McLArith w) (hc : c = 1 ∨ c = 2
     · rw [one_mul]
       exact mul_dvd_mul_right (Nat.pow_dvd_pow 2 (by omega)) r
     · rw [← mul_assoc, ← pow_succ']
-  have := le_of_two_pow_dvd hr h2
+  have := StandardType.ggAKFG_le_of_two_pow_dvd hr h2
   omega
 
 theorem card_statedSL_zmod_two {n : ℕ} (hn : 1 ≤ n) :
@@ -77,7 +70,7 @@ theorem mcLArith_SL {n : ℕ} (hn : 2 ≤ n) :
   · intro j p hj hp hpw
     have hk : 0 < 2 * j := by omega
     obtain ⟨i, hi, hpi⟩ := (Prime.dvd_finsetProd_iff hp.prime.prime _).mp
-      (dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two hk) hpw)
+      (AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two hk) hpw)
     have hi' := Finset.mem_Icc.mp hi
     have h2j : 2 * j ≤ n :=
       (Nat.le_of_dvd (by omega) ((hp.dvd_sub_one_iff hk i).mp hpi)).trans hi'.2
@@ -101,10 +94,6 @@ theorem mcLArith_SL {n : ℕ} (hn : 2 ≤ n) :
         omega
       constructor <;> intro h <;> rw [h] at h32 <;> norm_num at h32
 
-theorem card_statedSp_zmod_two (n : ℕ) :
-    Nat.card (StatedSp n (ZMod 2)) = 2 ^ (n ^ 2) * ∏ j ∈ Finset.Icc 1 n, (2 ^ (2 * j) - 1) := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod]
-
 theorem mcLArith_Sp {n : ℕ} (hn : 2 ≤ n) :
     McLArith (2 ^ (n ^ 2) * ∏ j ∈ Finset.Icc 1 n, (2 ^ (2 * j) - 1)) := by
   have hmem : 1 ∈ Finset.Icc 1 n := Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩
@@ -114,7 +103,7 @@ theorem mcLArith_Sp {n : ℕ} (hn : 2 ≤ n) :
   · intro j p hj hp hpw
     have hk : 0 < 2 * j := by omega
     obtain ⟨i, hi, hpi⟩ := (Prime.dvd_finsetProd_iff hp.prime.prime _).mp
-      (dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two hk) hpw)
+      (AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two hk) hpw)
     have hi' := Finset.mem_Icc.mp hi
     have hji : j ≤ i := by
       have := Nat.le_of_dvd (by omega) ((hp.dvd_sub_one_iff hk (2 * i)).mp hpi)
@@ -132,11 +121,6 @@ theorem mcLArith_Sp {n : ℕ} (hn : 2 ≤ n) :
         omega
       constructor <;> intro h <;> rw [h] at h32 <;> norm_num at h32
 
-theorem cast_two_pow_sub_one (a : ℕ) : ((2 ^ a - 1 : ℕ) : ℤ) = 2 ^ a - 1 := by
-  rw [Nat.cast_sub Nat.one_le_two_pow]
-  push_cast
-  ring
-
 theorem card_glaPlus_zmod_two (m : ℕ) :
     Nat.card ↥(GLAOrthGroup (GLAQPlus (ZMod 2) (m + 1))) =
       2 * 2 ^ (m * (m + 1)) * (2 ^ (m + 1) - 1) * ∏ i ∈ Finset.Icc 1 m, (2 ^ (2 * i) - 1) := by
@@ -145,7 +129,7 @@ theorem card_glaPlus_zmod_two (m : ℕ) :
   rw [Nat.card_zmod] at h
   apply Nat.cast_injective (R := ℤ)
   rw [h, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_prod]
-  simp only [cast_two_pow_sub_one]
+  simp only [Int.natCast_two_pow_pred]
   push_cast
   congr 1
   refine Finset.prod_congr rfl fun i _ => ?_
@@ -157,11 +141,11 @@ theorem card_glaMinus_zmod_two (n : ℕ) :
       2 * 2 ^ (n * (n + 1)) * (2 ^ (n + 1) + 1) * ∏ i ∈ Finset.Icc 1 n, (2 ^ (2 * i) - 1) := by
   rw [card_glaMinus]
   have h := CFSG.GroupTheory.WeirSylow.natCard_orthogonalGroup_quadMinus (K := ZMod 2)
-    CFSG.HardMathSupport.Solomon.Coordinator.mcltf_irr n
+    omHirrZ n
   rw [Nat.card_zmod] at h
   apply Nat.cast_injective (R := ℤ)
   rw [h, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_prod]
-  simp only [cast_two_pow_sub_one]
+  simp only [Int.natCast_two_pow_pred]
   push_cast
   congr 1
   refine Finset.prod_congr rfl fun i _ => ?_
@@ -184,7 +168,7 @@ theorem mcLArith_OPlus {m : ℕ} (hm : 1 ≤ m) :
   · intro j p hj hp hpw
     have hk : 0 < 2 * j := by omega
     have hjm : j ≤ m := by
-      rcases hp.prime.dvd_mul.mp (dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two hk) hpw) with h | h
+      rcases hp.prime.dvd_mul.mp (AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two hk) hpw) with h | h
       · have := Nat.le_of_dvd (by omega) ((hp.dvd_sub_one_iff hk (m + 1)).mp h)
         omega
       · obtain ⟨i, hi, hpi⟩ := (Prime.dvd_finsetProd_iff hp.prime.prime _).mp h
@@ -221,7 +205,7 @@ theorem mcLArith_OMinus {n : ℕ} (hn : 1 ≤ n) :
   · intro j p hj hp hpw
     have hk : 0 < 2 * j := by omega
     have hjn : j ≤ n + 1 := by
-      rcases hp.prime.dvd_mul.mp (dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two hk) hpw) with h | h
+      rcases hp.prime.dvd_mul.mp (AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two hk) hpw) with h | h
       · have := Nat.le_of_dvd (by omega) ((hp.dvd_add_one_iff hk (n + 1)).mp h).1
         omega
       · obtain ⟨i, hi, hpi⟩ := (Prime.dvd_finsetProd_iff hp.prime.prime _).mp h
@@ -260,7 +244,7 @@ theorem mcLArith_of_isMcLaughlinGroup {W : Type} [Group W]
   rcases h with ⟨n, hn, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩
   · rw [Nat.card_congr e.toEquiv, card_statedSL_zmod_two (by omega)]
     exact mcLArith_SL hn
-  · rw [Nat.card_congr e.toEquiv, card_statedSp_zmod_two]
+  · rw [Nat.card_congr e.toEquiv, LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.card_statedSp_zmod_two]
     exact mcLArith_Sp hn
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     rw [Nat.card_congr e.toEquiv, card_glaPlus_zmod_two]

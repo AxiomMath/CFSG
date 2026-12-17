@@ -179,7 +179,7 @@ theorem false_of_centralizes_outer [Finite G] {P : Subgroup G}
   have hLM : L ≤ M := S.le_centralizer
   have hNM : N ≤ M := S.sup_le_centralizer
   have hLN : L ≤ N := le_sup_left
-  have htN : t ∈ N := mem_sup_right (mem_zpowers t)
+  have htN : t ∈ N := Subgroup.mem_sup_right (mem_zpowers t)
   have hNidx : N.relIndex M = 2 := by
     rcases (Nat.dvd_prime Nat.prime_two).1 S.idx with h1 | h2
     · exfalso

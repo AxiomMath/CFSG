@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d1a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13c0
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -46,7 +47,7 @@ private theorem q13d_two_le_ncard_conjIn_U_y (h : Q13Om t L S x₁ x₂ lam rho 
 
 private theorem q13d_card_inf_cent_y_le (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     Nat.card ↥(ctxU t tau x₁ x₂ lam ⊓ centralizer ({x₁ ^ 2} : Set G)) ≤ 2 ^ 9 := by
-  have horb := card_eq_ncard_conjIn_mul (ctxU t tau x₁ x₂ lam) (x₁ ^ 2)
+  have horb := L34Z.card_eq_ncard_conjIn_mul (ctxU t tau x₁ x₂ lam) (x₁ ^ 2)
   rw [q13b_card_U h] at horb
   have h2 := q13d_two_le_ncard_conjIn_U_y h
   have hmul : 2 * Nat.card ↥(ctxU t tau x₁ x₂ lam ⊓ centralizer ({x₁ ^ 2} : Set G))
@@ -76,7 +77,7 @@ private theorem q13d_four_le_ncard_conjIn_inf_cent_y_tau (h : Q13Om t L S x₁ x
 private theorem q13d_card_inf_cent_y_inf_cent_tau_le (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     Nat.card ↥((ctxU t tau x₁ x₂ lam ⊓ centralizer ({x₁ ^ 2} : Set G))
       ⊓ centralizer ({tau} : Set G)) ≤ 2 ^ 7 := by
-  have horb := card_eq_ncard_conjIn_mul
+  have horb := L34Z.card_eq_ncard_conjIn_mul
     (ctxU t tau x₁ x₂ lam ⊓ centralizer ({x₁ ^ 2} : Set G)) tau
   have h4 := q13d_four_le_ncard_conjIn_inf_cent_y_tau h
   have hDy := q13d_card_inf_cent_y_le h

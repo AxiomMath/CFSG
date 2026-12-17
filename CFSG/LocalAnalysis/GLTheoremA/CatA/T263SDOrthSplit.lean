@@ -49,27 +49,6 @@ section Transport
 
 variable {G : Type*} [Group G]
 
-theorem sdo_isSubnormal_subgroupOf (H : Subgroup G) {K X : Subgroup G} (h : IsSubnormal K X) :
-    IsSubnormal (K.subgroupOf H) (X.subgroupOf H) := by
-  induction h with
-  | refl H' => exact IsSubnormal.refl _
-  | step hKM hNorm hMX ih =>
-      refine IsSubnormal.step (Subgroup.subgroupOf_mono H hKM) ?_ ih
-      rw [Subgroup.normal_subgroupOf_iff hKM] at hNorm
-      rw [Subgroup.normal_subgroupOf_iff (Subgroup.subgroupOf_mono H hKM)]
-      intro a b ha hb
-      rw [Subgroup.mem_subgroupOf] at ha hb ⊢
-      exact hNorm a b ha hb
-
-theorem sdo_isQuasisimple_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  open_of_native_dx (CFSG.LocalCores.isQuasisimple_of_mulEquiv e (native_of_open_dx h))
-
-theorem sdo_card_quot_center_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ Subgroup.center A) = Nat.card (B ⧸ Subgroup.center B) :=
-  Nat.card_congr (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
-    (Subgroup.map_center_eq e)).toEquiv
-
 end Transport
 
 end CFSG.LocalAnalysis.GLTheoremA.T263.SD

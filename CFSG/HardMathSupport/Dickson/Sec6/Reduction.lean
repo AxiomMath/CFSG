@@ -82,7 +82,7 @@ theorem sec6Out_of_slots_and_residuals
   have h24 : Lemma24 :=
     lemma24_of_inputs lemma23_proved i1910 input19_3_1_holds
       (input11_2Full_of_tables hT112 hTL2 tables112Types_holds) (input19_5_2_of_simple
-          isLocallyBalancedAbs_L2OddPow isLocallyBalancedAbs_A6 isLocallyBalancedAbs_A7
+          isLocallyBalancedAbs_L2OddPow CFSG.HardMathSupport.Solomon.Coordinator.i1910a3_altSix isLocallyBalancedAbs_A7
           isLocallyBalancedAbs_M22)
   have i271 : Input27_1K :=
     input27_1K_of_familiesRest hT112 hTL2 tables112Types_holds

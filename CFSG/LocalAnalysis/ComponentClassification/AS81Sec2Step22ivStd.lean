@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivLbar
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivFus
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -69,7 +73,7 @@ theorem mem_normalizer_sec2P_of_mk {n : ↥(normalizer (sec2W A E y : Set G))}
       (sec2W A E y).subgroupOf (normalizer (sec2W A E y : Set G))))) :
     (n : G) ∈ normalizer (sec2P E : Set G) := by
   obtain ⟨-, -, -, -, -, hPW, -⟩ := sec2W_facts h11 hE16 hF hL hodd hyA hyE hyU hy3
-  refine AS76b.mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨p, hp, rfl⟩
   have hpN : p ∈ normalizer (sec2W A E y : Set G) := hPW hp
   have h1 : πW ⟨p, hpN⟩ ∈ nbar (sec2W A E y) R :=
@@ -125,10 +129,10 @@ theorem isSylowOf_nbar_R :
         (sec2W A E y).subgroupOf (normalizer (sec2W A E y : Set G))))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hUW, hWP, -, -, hPW, -⟩ := sec2W_facts h11 hE16 hF hL hodd hyA hyE hyU hy3
-  have hW2 : IsPGroup 2 (sec2W A E y) := isPGroup_two_of_isElemAbelian hW
+  have hW2 : IsPGroup 2 (sec2W A E y) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hW
   have hLN := sec2L_le_normalizer_sec2W h11 hE16 hF hL hodd hyA hyE hyU hy3 hW
   have hWA := sec2W_inf_eq h11 hE16 hF hL hodd hyA hyE hyU hy3
-  refine isSylowOf_of_forall_mem_normalizer
+  refine CGT.PushingUpLit.A78G0.isSylowOf_of_mem_normalizer
     (nbar_R_le_centralizer hF) (isPGroup_nbar hF.sylowR.isPGroup) fun q hqC hqN hq2 => ?_
   obtain ⟨s, rfl⟩ := QuotientGroup.mk'_surjective _ q
   obtain ⟨k, hk⟩ := hq2
@@ -196,7 +200,7 @@ theorem conj_not_mem_nbar
       show m ^ 2 = 1 from Subtype.ext (by simpa using hF.elemR.2 _ hmR), map_one]
     group
   obtain ⟨c, hcL, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hsyl
-    (isPGroup_zpowers_of_pow hm2) (zpowers_le.mpr hqr)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow hm2) (zpowers_le.mpr hqr)
   have hcm : c⁻¹ * (q * πW m * q⁻¹) * c ∈ nbar (sec2W A E y) (F ⊓ A) := by
     refine hc ?_
     rw [mem_rightConjugate_iff]

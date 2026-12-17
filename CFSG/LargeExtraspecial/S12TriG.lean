@@ -1,6 +1,9 @@
 module
+public meta import CFSG.LargeExtraspecial.S12TriGData
+public import Certificates.Certificate10002
+public import Mathlib
+public meta import Mathlib
 
-public import CFSG.LargeExtraspecial.S12TriGNative
 
 public section
 
@@ -22,13 +25,13 @@ theorem card_mulAut_le_of_closure {G : Type*} [Group G] {a b : G}
 
 theorem a6_parts
     : (bfs 16).length = 360 ∧ a6Pair a6a a6b = true ∧ a6Count ≤ 1440 := by
-  have h := a6Check_eq
+  have h := CertificateChecks.KernelS12Tri.a6Check_true
   simp only [a6Check, Bool.and_eq_true, beq_iff_eq, Nat.ble_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
 theorem a5_parts
     : (bfs5 12).length = 60 ∧ a5Pair a5a a5b = true ∧ a5Count ≤ 120 := by
-  have h := a5Check_eq
+  have h := CertificateChecks.KernelS12Tri.a5Check_true
   simp only [a5Check, Bool.and_eq_true, beq_iff_eq, Nat.ble_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -105,16 +108,5 @@ theorem closure_a5
         rw [nat_card_alternatingGroup, Nat.card_fin]; rfl
     _ = (bfs5 12).length := hlen.symm
     _ ≤ _ := le_card_closure_of_list hnd (mem_closure_of_mem_bfs5 12)
-
-theorem closure_subtype_eq_top {P : Type*} [Group P] {H : Subgroup P} {a b : H}
-    (h : closure ({(a : P), (b : P)} : Set P) = H) : closure ({a, b} : Set H) = ⊤ := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [MonoidHom.map_closure, ← MonoidHom.range_eq_map, Subgroup.range_subtype, Set.image_pair]
-  exact h
-
-theorem coe_mulAut_pow_eq_one_iff {P : Type*} [Group P] {H : Subgroup P} (σ : MulAut H) (g : H)
-    (n : ℕ) : ((σ g : H) : P) ^ n = 1 ↔ (g : P) ^ n = 1 := by
-  rw [← Subgroup.coe_pow, ← Subgroup.coe_pow, ← map_pow, OneMemClass.coe_eq_one,
-    OneMemClass.coe_eq_one, MulEquiv.map_eq_one_iff]
 
 end CFSG.LargeExtraspecial.S12Tri

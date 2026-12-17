@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.Statements.Sec9b
 public import CFSG.GH74.GLS.Stage4.RestCases
 public import CFSG.GH74.GLS.Stage4.T2CentSL
 public import CFSG.GH74.GLS.Stage4.T2Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -60,8 +61,8 @@ theorem t2F1_three_abelian {Gs : Type} [Group Gs] {n : ℕ} (hn : n ≠ 0) {z : 
     rw [h, ← pow_add, two_mul]
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm12 x).1 hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_of_comm hcomm12 y).1 hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hcomm12 x).1 hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_of_comm' hcomm12 y).1 hy
     have h1 : a * a' = a' * a := by
       have := hLoc.X₁_comm a ha a' ha'; exact this
     have h2 : b * b' = b' * b := by
@@ -106,8 +107,8 @@ theorem t2F1_three_abelian {Gs : Type} [Group Gs] {n : ℕ} (hn : n ≠ 0) {z : 
     have hK0 : Nat.card ↥(K₁ ⊔ K₂) ≠ 0 := Nat.card_pos.ne'
     have h1 : (Nat.card ↥(K₁ ⊔ K₂) * 2).factorization 3 =
         ((3 ^ n * ((3 ^ n) ^ 2 - 1)) ^ 2).factorization 3 := by rw [hprod]
-    rw [Nat.factorization_mul hK0 (by norm_num), Finsupp.add_apply, Nat.factorization_pow,
-      Finsupp.smul_apply, Nat.factorization_mul (by positivity) hm, Finsupp.add_apply,
+    rw [Nat.factorization_mul hK0 (by norm_num), add_apply, Nat.factorization_pow,
+      smul_apply, Nat.factorization_mul (by positivity) hm, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnd, Nat.Prime.factorization_pow Nat.prime_three] at h1
     have h2 : (2 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
     rw [h2] at h1

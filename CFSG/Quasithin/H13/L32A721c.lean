@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.L32A721b
 public import CFSG.Quasithin.H13.L32A720e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -17,25 +22,8 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_normalizer_pCoreOf_oTwoUpper (H₀ : Subgroup G) :
     H₀ ≤ Subgroup.normalizer (pCoreOf 2 (oTwoUpper H₀) : Set G) := by
   intro g hg
-  rw [pCoreOf_eq_inf_pCoreOf (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
-  exact mem_normalizer_inf_of_mem (le_normalizer_oTwoUpper _ hg) (le_normalizer_pCoreOf 2 _ hg)
-
-omit [Finite G] in
-theorem le_normalizer_inf_centralizer {P H₀ : Subgroup G}
-    (hP : H₀ ≤ Subgroup.normalizer (P : Set G)) :
-    H₀ ≤ Subgroup.normalizer ((P ⊓ Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  refine mem_normalizer_of_forall_conj (R := P ⊓ Subgroup.centralizer (P : Set G))
-    (fun x hx c hc => ?_) hg
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hP hx) c).mp
-    (Subgroup.mem_inf.mp hc).1, Subgroup.mem_centralizer_iff.mpr fun p hp => ?_⟩
-  have hp' : x⁻¹ * p * x ∈ P := by
-    have := (Subgroup.mem_normalizer_iff.mp (hP (inv_mem hx)) p).mp hp
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc).2 _ hp'
-  calc p * (x * c * x⁻¹) = x * ((x⁻¹ * p * x) * c) * x⁻¹ := by group
-    _ = x * (c * (x⁻¹ * p * x)) * x⁻¹ := by rw [h1]
-    _ = x * c * x⁻¹ * p := by group
+  rw [S152Y.pCoreOf_eq_inf_of_normalizer (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
+  exact mem_normalizer_inf_of (le_normalizer_oTwoUpper _ hg) (le_normalizer_pCoreOf 2 _ hg)
 
 end General
 
@@ -78,9 +66,9 @@ theorem exists_pow_mul {x : G} (hxL : x ∈ l1 T L V) (hxH : x ∈ hz T V) (hx3 
   refine ⟨j, ?_⟩
   rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hj
   have hq : (x ^ j)⁻¹ * l ∈ pCoreOf 2 (hz T V) := by
-    have := C2Six.mem_pCore_two_iff.mp hj
+    have := KGFFZ.mem_pCore_iff'.mp hj
     simpa using this
-  rw [pCoreOf_eq_inf_pCoreOf (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
+  rw [S152Y.pCoreOf_eq_inf_of_normalizer (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
   exact Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem (pow_mem (hL1K hxL) j)) (hL1K hl), hq⟩
 
 theorem false_of_cover (h13314 : A6.Stmt13_3_14) (hC137 : U3.C137Statement)
@@ -113,14 +101,14 @@ theorem false_of_cover (h13314 : A6.Stmt13_3_14) (hC137 : U3.C137Statement)
     (SecW.act_eq_one_iff hsec _).mp (act_eq_one_of_chief hsec hlt hW₁n hW₂n hchief hq)
   set Z₁ := (pCoreOf 2 (oTwoUpper (hz T V)) ⊓
     Subgroup.centralizer (pCoreOf 2 (oTwoUpper (hz T V)) : Set G)) ⊓ W₁ with hZ₁
-  have hZpn := le_normalizer_inf_centralizer (le_normalizer_pCoreOf_oTwoUpper (hz T V))
+  have hZpn := le_normalizer_center (le_normalizer_pCoreOf_oTwoUpper (hz T V))
   have hZ₁n : hz T V ≤ Subgroup.normalizer (Z₁ : Set G) := fun g hg =>
-    mem_normalizer_inf_of_mem (hZpn hg) (hW₁n hg)
+    mem_normalizer_inf_of (hZpn hg) (hW₁n hg)
   have hZ₁c : ∀ a ∈ Z₁, ∀ b ∈ Z₁, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hb).1).2 a
       (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp ha).1).1
   have hZ₁Q : Z₁ ≤ pCoreOf 2 (hz T V) := fun z hz =>
-    pCoreOf_oTwoUpper_le _ (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hz).1).1
+    FixR.pCoreOf_oTwoUpper_le _ (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hz).1).1
   have hZ₁2 : IsPGroup 2 ↥Z₁ := (pCoreOf_isPGroup 2 _).to_le hZ₁Q
   have hxZ₁ := hZ₁n hxH
   set V' := ⁅Z₁, l1 T L V⁆ with hV'
@@ -131,7 +119,7 @@ theorem false_of_cover (h13314 : A6.Stmt13_3_14) (hC137 : U3.C137Statement)
     exact mul_mem hz ((Subgroup.mem_normalizer_iff.mp (hZ₁n (hL1H hl)) _).mp (inv_mem hz))
   have hV'W₁ : V' ≤ W₁ := hV'Z.trans inf_le_right
   have hV'n : hz T V ≤ Subgroup.normalizer (V' : Set G) := fun g hg =>
-    mem_normalizer_commutator (hZ₁n hg) (E.hz_le_normalizer_l1 hg)
+    mem_normalizer_commutator_of_mem (hZ₁n hg) (E.hz_le_normalizer_l1 hg)
   set δ := commHom hZ₁c hxZ₁ with hδ
   have hrep : ∀ j : ℕ, ∀ w ∈ Z₁, x ^ j * w * (x ^ j)⁻¹ * w⁻¹ ∈ δ.range.map Z₁.subtype := by
     intro j
@@ -219,7 +207,7 @@ theorem false_of_cover (h13314 : A6.Stmt13_3_14) (hC137 : U3.C137Statement)
     exact hfpf v hv (by rw [hxv, ha1]; group)
   have hV'X : V' ⊔ W₂ = W₁ := by
     rcases hirr (V' ⊔ W₂) le_sup_right (sup_le hV'W₁ hW₂W₁) (fun c hc =>
-      mem_normalizer_sup_of (hV'n (oTwoUpper_le _ hc)) (hW₂n (oTwoUpper_le _ hc))) with he | he
+      mem_normalizer_sup_of_mem (hV'n (oTwoUpper_le _ hc)) (hW₂n (oTwoUpper_le _ hc))) with he | he
     · exfalso
       have hV'W₂' : V' ≤ W₂ := le_sup_left.trans he.le
       have hxW : ∀ w ∈ W₁, x * w * x⁻¹ * w⁻¹ ∈ W₂ :=
@@ -285,8 +273,8 @@ theorem center_p {γ γ' : F8.Geom T L (hz T V)} {g k : ↥((L ⊔ T) ⊔ hz T V
   set Zp := pCoreOf 2 (oTwoUpper (hz T V)) ⊓
     Subgroup.centralizer (pCoreOf 2 (oTwoUpper (hz T V)) : Set G) with hZp
   have hZpn : hz T V ≤ Subgroup.normalizer (Zp : Set G) :=
-    le_normalizer_inf_centralizer (le_normalizer_pCoreOf_oTwoUpper (hz T V))
-  have hZpQ : Zp ≤ pCoreOf 2 (hz T V) := inf_le_left.trans (pCoreOf_oTwoUpper_le _)
+    le_normalizer_center (le_normalizer_pCoreOf_oTwoUpper (hz T V))
+  have hZpQ : Zp ≤ pCoreOf 2 (hz T V) := inf_le_left.trans (FixR.pCoreOf_oTwoUpper_le _)
   have hZpC : Zp ≤ hz T V ⊓ Subgroup.centralizer (fsuU T V : Set G) :=
     le_inf (hZpQ.trans (pCoreOf_le 2 _)) fun z hz => Subgroup.mem_centralizer_iff.mpr
       fun u hu => Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hz).2 u (E.u_le_p hF hu)
@@ -310,7 +298,7 @@ theorem center_p {γ γ' : F8.Geom T L (hz T V)} {g k : ↥((L ⊔ T) ⊔ hz T V
       · exfalso
         refine E.false_of_cover hF h13314 hC137 hW₂W₁ hW₁n hW₂n h64 hsec' hirr hfaith hW₂K ?_
         rcases hirr (Zp ⊓ W₁ ⊔ W₂) le_sup_right (sup_le inf_le_right hW₂W₁) (fun c hc =>
-          mem_normalizer_sup_of (mem_normalizer_inf_of_mem (hZpn (oTwoUpper_le _ hc))
+          mem_normalizer_sup_of_mem (mem_normalizer_inf_of (hZpn (oTwoUpper_le _ hc))
             (hW₁n (oTwoUpper_le _ hc))) (hW₂n (oTwoUpper_le _ hc))) with he | he
         · exact absurd (le_sup_left.trans he.le) hcov
         · exact he

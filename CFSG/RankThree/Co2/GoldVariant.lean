@@ -4,6 +4,11 @@ public import CFSG.Monster.B.Recog.GenericGoldschmidtSection
 public import CFSG.Monster.B.Recog.GenericGoldschmidtArithOmega
 public import CFSG.Open.BenderStronglyEmbedded
 public import CFSG.Walter.J1Props.Elt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -69,7 +74,7 @@ theorem center_component_eq_bot {Y : Type*} [Group Y] [Finite Y]
   have hZn : (goldschmidtLayer Y ⊓
       Subgroup.centralizer ((goldschmidtLayer Y : Subgroup Y) : Set Y)).Normal :=
     ⟨fun x hx g => ⟨hEn.conj_mem x hx.1 g,
-      conj_mem_centralizer ((Subgroup.normalizer_eq_top (goldschmidtLayer Y)).symm ▸
+      conj_mem_centralizer_of_mem_normalizer ((Subgroup.normalizer_eq_top (goldschmidtLayer Y)).symm ▸
         Subgroup.mem_top g) hx.2⟩⟩
   have hZ := eq_bot_of_normal_of_comm h2 hodd (goldschmidtLayer Y ⊓
       Subgroup.centralizer ((goldschmidtLayer Y : Subgroup Y) : Set Y)) fun a ha b hb =>
@@ -110,7 +115,7 @@ theorem sylow_psl2_even {K : Type*} [Group K] [Finite K] {f : ℕ} (hf : 2 ≤ f
     (e : K ≃* PSL(2, GaloisField 2 f)) (Q : Sylow 2 K) :
     Nat.card (Q : Subgroup K) = 2 ^ f ∧ ∀ x ∈ (Q : Subgroup K), x * x = 1 := by
   have : Finite PSL(2, GaloisField 2 f) := Finite.of_equiv K e.toEquiv
-  have hB := (CFSG.Open.Thm.bender_psl2_borel f hf).map_mulEquiv e.symm
+  have hB := (Open.bender_psl2_borel_full f hf).map_mulEquiv e.symm
   obtain ⟨-, -, hZ2, hZcard, hQcard⟩ := hB Q
   rw [pow_one] at hQcard
   have htop : Subgroup.center (Q : Subgroup K) = ⊤ :=
@@ -331,7 +336,7 @@ theorem normal_of_goldschmidt_conclusion_of_psl2 {X : Type} [Group X] [Finite X]
       simp only [Subgroup.coe_mul] at h2
       exact h2
     rcases hQB1' (V ⊓ Subgroup.centralizer ((E.map ι : Subgroup X) : Set X)) inf_le_left
-        (fun n hn => mem_normalizer_inf hn
+        (fun n hn => LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hn
           (hnorm (Subgroup.centralizer ((E.map ι : Subgroup X) : Set X)) n)) with h | h
     · have hmem : (v : X) ∈ V ⊓ Subgroup.centralizer ((E.map ι : Subgroup X) : Set X) :=
         ⟨v.2, hvC⟩
@@ -521,11 +526,11 @@ theorem psl2_of_goldschmidtSimpleType {L : Type} [Group L] [Finite L]
     ⟨m, -, hm⟩ | ⟨⟨e⟩⟩
   ·
     have hcard : Nat.card L = 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
-      (Nat.card_congr e.toEquiv).trans (NearSolvable.card_psl2_even (by omega))
+      (Nat.card_congr e.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega))
     have hodd : Odd ((2 ^ f) ^ 2 - 1) := by
       rw [← pow_mul]
-      exact GoldschmidtArith.odd_two_pow_sub_one (by omega)
-    rw [hcard, GoldschmidtArith.factorization_two_pow_mul_odd f hodd] at h6
+      exact osg_odd_two_pow_sub_one (by omega)
+    rw [hcard, two_val_pow_mul_odd f hodd] at h6
     exact ⟨f, h6, ⟨e⟩⟩
   · exact absurd ((by norm_num : 3 ∣ 3 * 5 * 7).trans h105)
       (GoldschmidtArithOmega.sz_not_three_dvd e)
@@ -536,14 +541,14 @@ theorem psl2_of_goldschmidtSimpleType {L : Type} [Group L] [Finite L]
     have hg : Odd (Nat.gcd 3 (2 ^ f + 1)) := Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _)
     have hodd : Odd (((2 ^ f) ^ 2 - 1) * (2 ^ (f * 3) + 1)) := by
       rw [← pow_mul]
-      exact (GoldschmidtArith.odd_two_pow_sub_one (by omega)).mul
+      exact (osg_odd_two_pow_sub_one (by omega)).mul
         (GoldschmidtArith.odd_two_pow_add_one (by omega))
     have hfac : (Nat.card L * Nat.gcd 3 (2 ^ f + 1)).factorization 2 =
         ((2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1))).factorization 2 := by
       rw [h]
-    rw [Nat.factorization_mul Nat.card_pos.ne' hg.pos.ne', Finsupp.add_apply,
+    rw [Nat.factorization_mul Nat.card_pos.ne' hg.pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hg.not_two_dvd_nat, add_zero, ← pow_mul,
-      GoldschmidtArith.factorization_two_pow_mul_odd _ hodd] at hfac
+      two_val_pow_mul_odd _ hodd] at hfac
     rw [hfac] at h17
     have hdvd' : 3 * 5 * 7 ∣ (2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
       rw [← h]

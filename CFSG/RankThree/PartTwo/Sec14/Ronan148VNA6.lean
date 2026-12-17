@@ -137,7 +137,7 @@ theorem step148HJNormalInnerA6Cent_of_cent2
     have : Group.IsPerfect J := isPerfect_of_mem_thetaComponentsIn hJ
     exact isPerfect_img148 hJM
   have hJc : IsComponent (img148 A Y J) := isComponent_img148_of_three_dvd hY.2 hJ h3J
-  have hJcard : Nat.card (img148 A Y J) = 1080 := HJRes2.card_of_isTripleCover_six hJ6
+  have hJcard : Nat.card (img148 A Y J) = 1080 := Res7DescFix.card_eq_of_isTripleCover_a6 hJ6
   have h3Jα : 3 ∣ Nat.card (img148 A Y J) := by rw [hJcard]; norm_num
   have hAE := img148_isE27 (Y := Y) hA
   have hAab : ∀ x ∈ img148 A Y A, ∀ y ∈ img148 A Y A, x * y = y * x := fun x hx y hy =>

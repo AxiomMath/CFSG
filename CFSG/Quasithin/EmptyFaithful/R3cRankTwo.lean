@@ -47,11 +47,6 @@ private theorem cyc_conj_diagOmega {ω : Kˣ} (h3 : ω ^ 3 = 1) :
   · simp
   · simp [h2]
 
-private theorem scalar_mem_center (c : Kˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) c ∈ Subgroup.center (GL (Fin 3) K) := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-  exact ⟨c, rfl⟩
-
 theorem two_le_pRank_three_statedProj_statedSL_three [Finite K] {ω : Kˣ} (h3 : ω ^ 3 = 1)
     (h1 : ω ≠ 1) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (StatedProj (StatedSL 3 K))) := by

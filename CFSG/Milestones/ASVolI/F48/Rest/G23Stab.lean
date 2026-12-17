@@ -4,6 +4,8 @@ public import Certificates.Certificate7763
 public import Certificates.Certificate7764
 public import CFSG.Milestones.ASVolI.F48.Rest.G23FactsBase
 public import CFSG.Milestones.ASVolI.F48.Rest.Perm
+import Certificates.Kernel.G23F48.LetterGlue
+import Certificates.Kernel.G23F48.Restate
 
 public section
 
@@ -62,7 +64,7 @@ theorem burnsideF48t_max_of_stab {X P R : Subgroup (Equiv.Perm (Fin N))} {pt : F
     (hcov : ∀ g ∈ X, g pt ≠ pt → ∃ q ∈ P, ∃ h ∈ X, q (h pt) = g pt ∧
       ∀ Q : Subgroup (Equiv.Perm (Fin N)), P ≤ Q → h ∈ Q → Q ≤ X → Q = X)
     (hlt : P < R) (hRX : R ≤ X) : R = X := by
-  obtain ⟨g, hgR, hgP⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨g, hgR, hgP⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hgX := hRX hgR
   have hgpt : g pt ≠ pt := fun he => hgP (by
     rw [hP]
@@ -84,22 +86,6 @@ theorem burnsideF48t_max_of_stab {X P R : Subgroup (Equiv.Perm (Fin N))} {pt : F
     rw [e]
     exact R.mul_mem (R.mul_mem (R.inv_mem (hlt.le hqP)) hgR) (R.inv_mem (hlt.le hu))
   exact hgen R hlt.le hhR hRX
-
-theorem burnsideF48t_mem_normalizer_of_conj {G : Type*} [Group G] {H : Subgroup G} [Finite H]
-    {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : H → H := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.1 hf) ⟨_, hx⟩
-  have := congrArg Subtype.val hy
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact y.2
 
 end Generic
 
@@ -128,7 +114,7 @@ theorem burnsideF48t_g23_P1'_le_X : burnsideF48t_g23P1' ≤ burnsideF48t_g23X :=
   rw [burnsideF48t_g23_P1'_eq_closure, Subgroup.closure_le]
   rintro _ ⟨k, rfl⟩
   have hk : (k : ℕ) < 3 := burnsideF48t_g23_P1Arr.1 ▸ k.2
-  exact burnsideF48t_g23_σ_mem (by unfold burnsideF48t_g23P1Idx; omega)
+  exact KC.G23F48.sigma_mem_X (by unfold burnsideF48t_g23P1Idx; omega)
 
 theorem burnsideF48t_g23_σ_fix :
     burnsideF48t_g23σ 0 burnsideF48t_g23pA = burnsideF48t_g23pA ∧
@@ -140,7 +126,7 @@ theorem burnsideF48t_g23_σ_fix :
     burnsideF48t_g23σ 3 burnsideF48t_g23pA ≠ burnsideF48t_g23pA ∧
     burnsideF48t_g23σ 2 burnsideF48t_g23pB ≠ burnsideF48t_g23pB := by
   rw [burnsideF48t_g23_pA_eq, burnsideF48t_g23_pB_eq]
-  exact Certificates.certificate7762.2.2.2.2.2.2.2.2.2.2.2.1
+  exact KC.G23F48.facts7762.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem burnsideF48t_g23_P1Idx_cases (k : Fin burnsideF48t_g23P1Arr.size) :
     burnsideF48t_g23P1Idx k = 0 ∨ burnsideF48t_g23P1Idx k = 1 ∨ burnsideF48t_g23P1Idx k = 2 := by
@@ -186,18 +172,18 @@ end Model
 section Norm
 
 theorem burnsideF48t_g23_S0'_le_X : burnsideF48t_g23S0' ≤ burnsideF48t_g23X := by
-  refine Certificates.certificate7762.2.2.2.2.2.2.1.trans ?_
+  refine KC.G23F48.facts7762.2.2.2.2.2.2.1.trans ?_
   rw [burnsideF48t_g23_B'_eq]
   exact inf_le_left.trans burnsideF48t_g23_P1'_le_X
 
 theorem burnsideF48t_g23_S0'_fix {s : Equiv.Perm (Fin 728)} (hs : s ∈ burnsideF48t_g23S0') :
     s burnsideF48t_g23pA = burnsideF48t_g23pA ∧ s burnsideF48t_g23pB = burnsideF48t_g23pB := by
   rw [burnsideF48t_g23_pA_eq, burnsideF48t_g23_pB_eq]
-  exact Certificates.certificate7762.2.2.2.2.2.2.2.2.2.2.2.2.1 s hs
+  exact KC.G23F48.facts7762.2.2.2.2.2.2.2.2.2.2.2.2.1 s hs
 
 theorem burnsideF48t_g23_S0'_moves {p : Fin 728} (h0 : p ≠ burnsideF48t_g23pA)
     (h364 : p ≠ burnsideF48t_g23pB) : ∃ s ∈ burnsideF48t_g23S0', s p ≠ p :=
-  Certificates.certificate7762.2.2.2.2.2.2.2.2.2.2.2.2.2.1 p h0 h364
+  KC.G23F48.facts7762.2.2.2.2.2.2.2.2.2.2.2.2.2.1 p h0 h364
 
 theorem burnsideF48t_g23_fix_of_norm {g : Equiv.Perm (Fin 728)} (hg : g ∈ burnsideF48t_g23X)
     (hn : ∀ s ∈ burnsideF48t_g23S0', g⁻¹ * s * g ∈ burnsideF48t_g23S0') :
@@ -238,7 +224,7 @@ theorem burnsideF48t_g23_τ_conj_mem {g : Equiv.Perm (Fin 728)} (hg : g ∈ burn
   induction hg using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨⟨s, hs⟩, rfl⟩ := hx
-    exact Certificates.certificate7762.2.2.2.2.2.1 s hs
+    exact KC.G23F48.facts7762.2.2.2.2.2.1 s hs
   | one =>
     rw [mul_one, mul_inv_cancel]
     exact burnsideF48t_g23X.one_mem
@@ -256,11 +242,11 @@ theorem burnsideF48t_g23_τ_conj_mem {g : Equiv.Perm (Fin 728)} (hg : g ∈ burn
 
 theorem burnsideF48t_g23_τ_pA : 364 ≤ ((burnsideF48t_g23τ burnsideF48t_g23pA : Fin 728) : ℕ) := by
   rw [burnsideF48t_g23_pA_eq]
-  exact Certificates.certificate7762.2.2.2.2.2.2.2.2.2.2.1
+  exact KC.G23F48.facts7762.2.2.2.2.2.2.2.2.2.2.1
 
 theorem burnsideF48t_g23_P1'_nofix (q : Fin 728) (hq : 364 ≤ (q : ℕ)) :
     ∃ g ∈ burnsideF48t_g23P1', g q ≠ q :=
-  Certificates.certificate7762.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 q hq
+  KC.G23F48.facts7762.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 q hq
 
 end Tau
 
@@ -282,7 +268,7 @@ theorem burnsideF48t_g23_yred {y : Equiv.Perm (Fin 728)} (hy : y ∈ burnsideF48
   Certificates.certificate7764.2.2 y hy hy1 hyK
 
 theorem burnsideF48t_g23_K'_le_B' : burnsideF48t_g23K' ≤ burnsideF48t_g23B' :=
-  Certificates.certificate7762.2.2.2.2.2.2.2.1
+  KC.G23F48.facts7762.2.2.2.2.2.2.2.1
 
 end K
 

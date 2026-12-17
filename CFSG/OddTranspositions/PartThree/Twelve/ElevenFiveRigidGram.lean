@@ -13,22 +13,6 @@ open Matrix QuadraticMap
 
 set_option backward.isDefEq.respectTransparency false
 
-theorem exists_fiveReflOf_of_mem_fiveReflectionsIn {k : ℕ} {ε π : Bool}
-    {U : Submodule (ZMod 5) (Fin (k + 1) → ZMod 5)}
-    {r : GL (Fin (k + 1)) (ZMod 5)} (hr : r ∈ fiveReflectionsIn k ε π U) :
-    ∃ c ∈ U, fiveForm k ε c c ≠ 0 ∧ (IsSquare (fiveForm k ε c c) ↔ π = true) ∧
-      r = fiveReflOf k ε c := by
-  rcases hr with ⟨c, hcU, hcQ, hcπ, hform⟩
-  refine ⟨c, hcU, hcQ, hcπ, ?_⟩
-  apply Units.ext
-  apply Matrix.ext_of_mulVec_single
-  intro i
-  rw [hform (Pi.single i 1), fiveReflOf_mulVec]
-
-private theorem isSquare_mul_of_iff :
-    ∀ a b : ZMod 5, (IsSquare a ↔ IsSquare b) → IsSquare (a * b) := by
-  decide
-
 private theorem isSquare_mul_inv_of_iff {a b : ZMod 5} (h : IsSquare a ↔ IsSquare b) :
     IsSquare (a * b⁻¹) := by
   have hb' : IsSquare b ↔ IsSquare b⁻¹ :=
@@ -425,7 +409,7 @@ theorem exists_isometry_of_gram {k : ℕ} {ε : Bool}
         (fiveGLIso k M : (Fin (k + 1) → ZMod 5) ≃ₗ[ZMod 5] (Fin (k + 1) → ZMod 5)).toLinearMap := by
       apply LinearMap.ext
       intro x
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact (fiveGLIso_apply k M x).symm
     rw [htl, hM]
     apply le_antisymm

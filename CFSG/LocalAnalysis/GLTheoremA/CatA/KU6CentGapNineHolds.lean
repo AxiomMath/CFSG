@@ -39,7 +39,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 
 public section
@@ -428,7 +427,7 @@ private theorem cube_mul {E : Subgroup PGU6} (hE : IsElemAbelian 3 E) (e₁ e₂
   have h1 := (exists_cube hE e₁).choose_spec g₁ hg₁
   have h2 := (exists_cube hE e₂).choose_spec g₂ hg₂
   rw [Subgroup.coe_mul, Units.val_mul] at hA
-  have hcomm : (e₁ : PGU6) * e₂ = e₂ * e₁ := elemAbelian_comm hE e₁.2 e₂.2
+  have hcomm : (e₁ : PGU6) * e₂ = e₂ * e₁ := RankThreeUC.S15.tiPair_comm hE e₁.2 e₂.2
   rw [← hg₁, ← hg₂, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at hcomm
   obtain ⟨κ, hκ⟩ := lift_rel_mat hcomm
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul] at hκ
@@ -479,7 +478,7 @@ theorem kU6CentGapNine_holds : KU6CentGapNine := by
           apply Subtype.ext
           rw [← hg₀, OneMemClass.coe_one, QuotientGroup.eq_one_iff]
           exact mem_ZG_of_mat hs
-        have hcomm : (e₀ : PGU6) * e = e * e₀ := elemAbelian_comm hE e₀.2 e.2
+        have hcomm : (e₀ : PGU6) * e = e * e₀ := RankThreeUC.S15.tiPair_comm hE e₀.2 e.2
         rw [← hg₀, ← hg, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at hcomm
         obtain ⟨κ, hκ⟩ := lift_rel_mat hcomm
         rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul] at hκ

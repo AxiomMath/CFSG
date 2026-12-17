@@ -33,10 +33,10 @@ theorem isLocallyBalancedAbs_two_projOrth (hQ : (QuadraticMap.polarBilin Q).Nond
     · exfalso
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-  have hinj := conj_injective_of_center_eq_bot_orth hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   have : Finite P := Finite.of_equiv _ Ψ.toEquiv
   refine isLocallyBalancedAbs_two_of_planes_and_fields hp hinj ?_
-    ((hP (conj_injective_of_mulEquiv Ψ hinj)).of_mulEquiv Ψ)
+    ((hP (ComponentClassification.Burgoyne.D4.conj_injective_of_equiv Ψ hinj)).of_mulEquiv Ψ)
   intro E hEin hE hEc H hH
   set E₁ : Subgroup (ProjOrthDerived Q) :=
     E.comap (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) with hE₁

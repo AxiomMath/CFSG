@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergBTNoninnerLocalCore
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenF4AllOrders
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -76,13 +77,13 @@ theorem even_F4_noninner_odd_prime_field_descent_and_local_core_trivial {f p : �
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hf hK
   set T := fr ^ d with hTdef
-  have hT : ∀ c, T c = c ^ 2 ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hT : ∀ c, T c = c ^ 2 ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hTord : orderOf T = p := by
     rw [hTdef, orderOf_pow_of_dvd (by omega) (by rw [hord, ← hdp]; exact Dvd.intro p rfl), hord,
       ← hdp, Nat.mul_div_cancel_left p hd0]
   have hσT : ∀ σ : K ≃+* K, (∀ c, σ c = c ^ 2 ^ (a / 2)) → σ = T ^ j := fun σ hσ =>
     RingEquiv.ext fun c => by
-      rw [hσ, hTdef, ← pow_mul, ringAut_pow_apply_of_frobenius hfr, ha2]
+      rw [hσ, hTdef, ← pow_mul, pow_apply_eq_pow_of_frobenius hfr, ha2]
   obtain ⟨r, hr⟩ := exists_mul_mod_eq_one hp hj0 hjp
   obtain ⟨⟨y, k⟩, hyk, -⟩ := hNF (α' ^ r)
   dsimp only at hyk
@@ -123,7 +124,7 @@ theorem even_F4_noninner_odd_prime_field_descent_and_local_core_trivial {f p : �
   obtain ⟨-, hJC, hsimple, hnc, ⟨ι, -⟩, -, -, hNδ, hnormal, hcent, -⟩ :=
     even_F4_canonical_field_centralizer_all_orders hf hK (T ^ j)
   refine ⟨⟨d * j, by rw [hj]; ring⟩, ⟨d, hd⟩, ⟨T ^ j, fun c => by
-      rw [hTdef, ← pow_mul, ringAut_pow_apply_of_frobenius hfr, ha2]⟩,
+      rw [hTdef, ← pow_mul, pow_apply_eq_pow_of_frobenius hfr, ha2]⟩,
     fun σ hσ => ?_, aschbacherSolvableCore_centralizer_eq_bot_of_inner hp hJC hB α hαp ψ _ hψα
       hsimple hnc ι hNδ hnormal hcent⟩
   rw [hσT σ hσ]

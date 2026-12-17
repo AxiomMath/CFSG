@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.Quad
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Main8
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -19,26 +22,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem cube_of_braid {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hbr : a * b * a = b * a * b) : (a * b) ^ 3 = 1 := by
-  calc (a * b) ^ 3 = (a * b * a) * (b * a * b) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (b * a * b) * (b * a * b) := by rw [hbr]
-    _ = b * a * (b * b) * a * b := by simp only [mul_assoc]
-    _ = b * (a * a) * b := by rw [hb, mul_one]; simp only [mul_assoc]
-    _ = 1 := by rw [ha, mul_one, hb]
-
-theorem conj_of_braid {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hbr : a * b * a = b * a * b) : (a * b) * a * (a * b)⁻¹ = b := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb
-  rw [mul_inv_rev, ha', hb']
-  calc a * b * a * (b * a) = (a * b * a) * b * a := by simp only [mul_assoc]
-    _ = (b * a * b) * b * a := by rw [hbr]
-    _ = b * a * (b * b) * a := by simp only [mul_assoc]
-    _ = b * (a * a) := by rw [hb, mul_one]; simp only [mul_assoc]
-    _ = b := by rw [ha, mul_one]
-
 end Group
 
 section TwoReflections
@@ -48,7 +31,7 @@ variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V] {Q : Qu
 theorem reflection_apply_of_card_two (hK : Nat.card K = 2) {v : V} [Invertible (Q v)]
     (hv : Q v = 1) (u : V) :
     TauCeti.QuadraticMap.reflection Q v u = u + polar Q v u • v := by
-  have := card_two_charP hK
+  have := EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two hK
   rw [TauCeti.QuadraticMap.reflection_apply, invOf_eq_inv, hv, inv_one, one_mul,
     sub_eq_add_vec K]
 
@@ -58,7 +41,7 @@ theorem reflection_braid (hK : Nat.card K = 2) {c b : V} [Invertible (Q c)] [Inv
         TauCeti.QuadraticMap.reflection Q c =
       TauCeti.QuadraticMap.reflection Q b * TauCeti.QuadraticMap.reflection Q c *
         TauCeti.QuadraticMap.reflection Q b := by
-  have hchar := card_two_charP hK
+  have hchar := EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hbc : polar Q b c = 1 := by rw [polar_comm]; exact hcb
   have hcc : polar Q c c = 0 := polar_self_eq_zero Q c
@@ -110,7 +93,7 @@ theorem orth2_finrank_commSpace_ne_one (hK : Nat.card K = 2)
   classical
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have hchar := card_two_charP hK
+  have hchar := EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two hK
   have : Finite V := Module.finite_of_finite K
   have hpl : (3 : ℕ) ≠ ringChar K := by rw [ringChar_eq_two_of_card hK]; norm_num
   have hx := oddOrderIsometry_of_orthDerived hp hpl hQ x hxo
@@ -121,7 +104,7 @@ theorem orth2_finrank_commSpace_ne_one (hK : Nat.card K = 2)
     orthDerived_le_orthogonalGroup Q x.2
   obtain ⟨c, hcG, hQc, hGc⟩ := exists_reflection_of_finrank_commSpace_eq_one hK hQ hGO h1
   have hcx : c ∈ fixedSpace (x : V ≃ₗ[K] V) := hle hcG
-  have hQc1 : Q c = 1 := (card_two_cases hK (Q c)).resolve_left hQc
+  have hQc1 : Q c = 1 := (eq_zero_or_eq_one_of_card_eq_two hK (Q c)).resolve_left hQc
   have hc0 : c ≠ 0 := fun h => hQc (by rw [h, map_zero])
   obtain ⟨b, hbx, hQb, hcb⟩ :
       ∃ b ∈ fixedSpace (x : V ≃ₗ[K] V), Q b ≠ 0 ∧ polar Q c b ≠ 0 := by
@@ -133,8 +116,8 @@ theorem orth2_finrank_commSpace_ne_one (hK : Nat.card K = 2)
     rwa [polar_comp_subtype] at hb2
   have hbx' : (x : V ≃ₗ[K] V) b = b := mem_fixedSpace.1 hbx
   have hcx' : (x : V ≃ₗ[K] V) c = c := mem_fixedSpace.1 hcx
-  have hQb1 : Q b = 1 := (card_two_cases hK (Q b)).resolve_left hQb
-  have hcb1 : polar Q c b = 1 := (card_two_cases hK _).resolve_left hcb
+  have hQb1 : Q b = 1 := (eq_zero_or_eq_one_of_card_eq_two hK (Q b)).resolve_left hQb
+  have hcb1 : polar Q c b = 1 := (eq_zero_or_eq_one_of_card_eq_two hK _).resolve_left hcb
   have hbc1 : polar Q b c = 1 := by rw [polar_comm]; exact hcb1
   have : Invertible (Q c) := invertibleOfNonzero hQc
   have : Invertible (Q b) := invertibleOfNonzero hQb
@@ -151,7 +134,7 @@ theorem orth2_finrank_commSpace_ne_one (hK : Nat.card K = 2)
   have hbr : tc * tb * tc = tb * tc * tb := reflection_braid hK hQc1 hQb1 hcb1
   set h : V ≃ₗ[K] V := tc * tb with hh
   have hhO : h ∈ TauCeti.QuadraticMap.orthogonalGroup Q := mul_mem htcO htbO
-  have hh3 : h ^ 3 = 1 := cube_of_braid htc2 htb2 hbr
+  have hh3 : h ^ 3 = 1 := pow_three_of_braid htc2 htb2 hbr
   have hh1 : h ≠ 1 := by
     intro h1'
     have htbc : tb = tc := by

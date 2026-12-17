@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec5Arith
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCaseDSetup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -43,7 +44,7 @@ theorem of_le_centralizer {x : G} (hRx : rightConjugate R x ≤ centralizer (R :
     (hne : rightConjugate R x ≠ R) : Sec3 A R (rightConjugate R x) x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨hc.hyp, hc.sylowR, fun hxA => hne ?_,
-    AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR x, hRx⟩
+    RankTwoSporadic.J2End.isSylowOf_conj hc.sylowR x, hRx⟩
   have hK : rightConjugate (centralizer (A : Set G)) x = centralizer (A : Set G) := by
     rw [← centralizer_rightConjugate, (rightConjugate_eq_self_iff A x).mpr hxA]
   have hRxK : rightConjugate R x ≤ centralizer (A : Set G) := hK ▸ map_mono hc.sylowR.le

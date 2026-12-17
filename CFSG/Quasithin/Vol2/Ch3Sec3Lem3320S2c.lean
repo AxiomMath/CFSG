@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S2b
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,18 +17,6 @@ open scoped commutatorElement
 namespace S3320
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mul_triple {Q : Type*} [Group Q] {a b c : Q} (hab : Commute a b) (hac : Commute a c)
-    (hbc : Commute b c) (i j l i' j' l' : ℕ) :
-    a ^ i * b ^ j * c ^ l * (a ^ i' * b ^ j' * c ^ l') =
-      a ^ (i + i') * b ^ (j + j') * c ^ (l + l') := by
-  have h1 : Commute (c ^ l) (a ^ i') := (hac.pow_pow i' l).symm
-  have h2 : Commute (b ^ j) (a ^ i') := (hab.pow_pow i' j).symm
-  have h3 : Commute (c ^ l) (b ^ j') := (hbc.pow_pow j' l).symm
-  rw [pow_add, pow_add, pow_add]
-  simp only [mul_assoc]
-  rw [h1.left_comm, h2.left_comm, h3.left_comm]
 
 omit [Finite G] in
 theorem card_eq_of_three {Q : Type*} [Group Q] {Y : Subgroup Q} [Finite Y] {a b c t₁ t₂ : Q}
@@ -106,21 +98,6 @@ theorem commute_of_three {Q : Type*} [Group Q] {q a : Q} {j m : ℕ} (ha3 : a ^ 
     rw [← pow_two, ← pow_mul, show 2 * (k + 1) = 3 ^ m + 1 by omega, pow_succ, hqm, one_mul]
   rw [hqr]
   exact (hc.pow_left (k + 1)).eq
-
-omit [Finite G] in
-theorem exists_mem_not_mem_two {A B C : Subgroup G} (hAB : ¬ A ≤ B) (hAC : ¬ A ≤ C) :
-    ∃ a ∈ A, a ∉ B ∧ a ∉ C := by
-  obtain ⟨a, haA, haB⟩ := Set.not_subset.mp hAB
-  obtain ⟨b, hbA, hbC⟩ := Set.not_subset.mp hAC
-  by_cases haC : a ∈ C
-  · by_cases hbB : b ∈ B
-    · refine ⟨a * b, A.mul_mem haA hbA, fun h => haB ?_, fun h => hbC ?_⟩
-      · have := B.mul_mem h (B.inv_mem hbB)
-        rwa [mul_inv_cancel_right] at this
-      · have := C.mul_mem (C.inv_mem haC) h
-        rwa [inv_mul_cancel_left] at this
-    · exact ⟨b, hbA, hbB, hbC⟩
-  · exact ⟨a, haA, haB, haC⟩
 
 theorem perm3_invert : ∀ σ κ : Equiv.Perm (Fin 3), Equiv.Perm.sign σ ≠ 1 →
     Equiv.Perm.sign κ = 1 → σ * κ * σ⁻¹ * κ = 1 := by
@@ -237,7 +214,7 @@ theorem conj_mem_inf {x : G} (hx : x ∈ X) {t : G} (ht : t ∈ T) :
       exact (Lem3328.mem_pCore_iff _).mp h2
     have hσ : Equiv.Perm.sign (ψ ⟨t, htXT⟩) ≠ 1 := by
       intro hs
-      have h3 : ψ ⟨t, htXT⟩ ^ 3 = 1 := One3323.pow_three_of_sign _ hs
+      have h3 : ψ ⟨t, htXT⟩ ^ 3 = 1 := perm_three_alternating_cube _ hs
       obtain ⟨k, hk⟩ := H.h.sylow.1 ⟨t, ht⟩
       have hk' : ψ ⟨t, htXT⟩ ^ 2 ^ k = 1 := by
         rw [← map_pow]
@@ -761,7 +738,7 @@ theorem one_lt_pRank_two (hB : IsB₀ X T D B₀)
     · norm_num at h3'
     · norm_num at h3'
     · omega
-  have := le_pRank_of_elemAb (by norm_num : 1 < 2) hTEA hn
+  have := RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num : 1 < 2) hTEA hn
   omega
 
 theorem not_abel (hA : AS_A_1_31) (hB : IsB₀ X T D B₀) :
@@ -792,7 +769,7 @@ theorem not_abel (hA : AS_A_1_31) (hB : IsB₀ X T D B₀) :
   obtain ⟨K, hKn, hK1, hK2⟩ := hA3 (by rw [hP]; exact H.isElementaryAbelian_map hB habel)
     (by rw [hP]; exact hcard.trans (by norm_num)) hm2
   rw [hP] at hK2
-  obtain ⟨q, hqK, hq1⟩ := IsConcreteLE.exists_of_lt hK1
+  obtain ⟨q, hqK, hq1⟩ := exists_mem_notMem_of_lt hK1
   set K' : Subgroup G :=
     (K.comap (QuotientGroup.mk' (B₀.subgroupOf (X ⊔ T ⊔ D)))).map (X ⊔ T ⊔ D).subtype with hK'
   have hK'B : K' ≤ X ⊔ T ⊔ D := Subgroup.map_subtype_le _
@@ -806,7 +783,7 @@ theorem not_abel (hA : AS_A_1_31) (hB : IsB₀ X T D B₀) :
     rw [← heq] at hcK
     exact (Subgroup.mem_bot).mpr ((mk_eq_one_iff hc').mpr hcK)
   have hK'n : X ⊔ T ⊔ D ≤ Subgroup.normalizer (K' : Set G) := by
-    refine Main3324.le_normalizer_of_conj fun g' hg' k hk => ?_
+    refine CFSG.le_normalizer_of_conj fun g' hg' k hk => ?_
     obtain ⟨k', hk', rfl⟩ := hk
     refine ⟨⟨g', hg'⟩ * k' * (⟨g', hg'⟩)⁻¹, ?_, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap, map_mul, map_mul, map_inv]

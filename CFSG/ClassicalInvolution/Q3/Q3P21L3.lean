@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3WASNorm
 public import CFSG.ClassicalInvolution.RouteD.GapsFrIso
 public import CFSG.ClassicalInvolution.RouteD.GapsToralD
 public import CFSG.ClassicalInvolution.Q3.Q3TLKOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,29 +23,6 @@ open scoped MatrixGroups
 
 section Group
 
-theorem mem_sup_of_commuting {X : Type} [Group X] {P Q : Subgroup X}
-    (hcomm : ∀ p ∈ P, ∀ q ∈ Q, p * q = q * p) {g : X} (hg : g ∈ P ⊔ Q) :
-    ∃ a ∈ P, ∃ b ∈ Q, a * b = g := by
-  let S : Subgroup X :=
-    { carrier := {g | ∃ a ∈ P, ∃ b ∈ Q, a * b = g}
-      one_mem' := ⟨1, P.one_mem, 1, Q.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', P.mul_mem ha ha', b * b', Q.mul_mem hb hb', ?_⟩
-        have h := hcomm a' ha' b hb
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [h]
-          _ = a * b * (a' * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, P.inv_mem ha, b⁻¹, Q.inv_mem hb, ?_⟩
-        have h := hcomm a ha b hb
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [← h] }
-  have hle : P ⊔ Q ≤ S := sup_le (fun a ha => ⟨a, ha, 1, Q.one_mem, by simp⟩)
-    (fun b hb => ⟨1, P.one_mem, b, hb, by simp⟩)
-  exact hle hg
-
 theorem map_mem_of_fixed_generating {X : Type} [Group X] [Finite X] (P Q H : Subgroup X)
     (hPQ : P ⊔ Q = ⊤) (hcomm : ∀ p ∈ P, ∀ q ∈ Q, p * q = q * p) (hH : H ≤ P)
     (hgen : P ≤ ⨆ g ∈ P, H.map (MulAut.conj g).toMonoidHom) (τ : X ≃* X)
@@ -61,7 +39,7 @@ theorem map_mem_of_fixed_generating {X : Type} [Group X] [Finite X] (P Q H : Sub
   have hHP' : H ≤ P' := fun h hh => ⟨h, hH hh, hfix h hh⟩
   have hconj : ∀ g ∈ P, (H.map (MulAut.conj g).toMonoidHom) ≤ P' := by
     intro g hg
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commuting hcomm' (hsup ▸ Subgroup.mem_top g)
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hcomm' (hsup ▸ Subgroup.mem_top g)
     rintro _ ⟨h, hh, rfl⟩
     show g * h * g⁻¹ ∈ P'
     have hbh : b * h = h * b := (hcomm' h (hHP' hh) b hb).symm
@@ -209,7 +187,7 @@ theorem component_facts (cc : CompData) (hk : cc = CompData.model .POmegaPlus 4)
   refine ⟨?_, powCop3_model trivial hadm (by decide) (by decide), ?_,
     Q3TLK.fundNoncentral_model3 trivial hadm (by decide)⟩
   · exact ModelFacts.fundamentalSingleClass .POmegaPlus 4 3 1 Nat.prime_three
-      (modelFacts_isFundTag trivial) hadm (by decide) (by decide)
+      (Asc77.isFundTag_modelFacts trivial) hadm (by decide) (by decide)
   · intro X _ φ
     exact range_le_iSup_fund_plus (p := 3) (f := 1) (by norm_num) hadm φ
 

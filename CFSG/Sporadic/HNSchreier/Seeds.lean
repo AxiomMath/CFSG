@@ -1,9 +1,10 @@
 module
 
-public import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.He.FpSpec
 import all CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate2106
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.SporSch.HN.Seeds2106
+public import CFSG.Sporadic.HNSchreier.SeedsCheckInputs
 
 public section
 
@@ -29,12 +30,6 @@ theorem toMat_rowsB : toMat 5 133 rowsB = matB := by
   rw [rowsB, toMat_rowsOf, matB_eq]
   rfl
 
-theorem nat_all_true {n : ℕ} {f : (i : ℕ) → i < n → Bool} (h : ∀ i (hi : i < n), f i hi = true) :
-    Nat.all n f = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  rintro ⟨i, hi⟩ -
-  exact h i hi
-
 theorem toMat_ne_one_of_notIdM {X : Array (Array ℕ)} (h : notIdM 133 X = true) :
     toMat 5 133 X ≠ 1 := by
   intro e
@@ -51,7 +46,7 @@ theorem toMat_ne_one_of_notIdM {X : Array (Array ℕ)} (h : notIdM 133 X = true)
       simpa using this
   have key : (Nat.all 133 fun i _ => Nat.all 133 fun j _ =>
       (X[i]!)[j]! % 5 == if i = j then 1 else 0) = true :=
-    nat_all_true fun i hi => nat_all_true fun j hj => hent i hi j hj
+    nat_all_of fun i hi => nat_all_of fun j hj => hent i hi j hj
   unfold notIdM at h
   rw [key] at h
   exact Bool.noConfusion h
@@ -87,7 +82,7 @@ theorem seed_parts :
       (matA * matB) ^ 11 ≠ 1 ∧ (matA * matB) ^ 2 ≠ 1 ∧ G * G' = 1 ∧
       (matA * G' * matB * G) ^ 19 = 1 ∧ matA * G' * matB * G ≠ 1 := by
   intro G G'
-  have h := seed_orders_cert
+  have h := CertificateChecks.KernelSporSch.HNSeeds.facts
   unfold seedChecks at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Links
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Defs
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
 
 public section
 

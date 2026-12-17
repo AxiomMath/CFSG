@@ -56,12 +56,12 @@ theorem exists_outer_involution_nonfusion_of_sylow {E : Subgroup G} (hE : IsParr
     intro T hT hET m hm y hy
     have hle : CFSG.conjugate E m ≤ T := by
       intro w hw
-      have hw' : m * w * m⁻¹ ∈ E := mem_conjugate_iff.mp hw
+      have hw' : m * w * m⁻¹ ∈ E := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw
       have h1 := hm _ hw'
       have e : m⁻¹ * (m * w * m⁻¹) * m = w := by group
       rwa [e] at h1
     have heq := hweak T hT hET m hle
-    have h2 : y ∈ CFSG.conjugate E m := mem_conjugate_iff.mpr hy
+    have h2 : y ∈ CFSG.conjugate E m := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr hy
     rwa [heq] at h2
   refine ⟨x, hxH, hx2, hxN, fun g hg => ?_⟩
   have hy2 : orderOf (g⁻¹ * x * g) = 2 := by

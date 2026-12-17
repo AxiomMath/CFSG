@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFrob
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -142,7 +143,7 @@ theorem slFactor_of_slPi {X : Type} [Group X] {U : Subgroup X} {π : Bool} {p f 
       exact congrArg Subtype.val h1
   obtain ⟨ζ, hζ⟩ := hsc
   have hζ3' : (ζ : K) ^ 3 = 1 := by
-    rw [← Sec4.det_scalar, hζ]
+    rw [← det_scalar_val, hζ]
     exact hdet1 _ (e z').2
   have hζ3 : ζ ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hζ3', Units.val_one])
   have hz'1 : z' ≠ 1 := fun h => hz1 (by rw [h]; rfl)
@@ -177,7 +178,7 @@ theorem slFactor_of_slPi {X : Type} [Group X] {U : Subgroup X} {π : Bool} {p f 
     rw [Sec4.zPi_eq hπ hq' hτ hτ1] at hA
     obtain ⟨-, s, hs⟩ := Subgroup.mem_inf.mp hA
     have hs3' : (s : K) ^ 3 = 1 := by
-      rw [← Sec4.det_scalar, hs]
+      rw [← det_scalar_val, hs]
       exact hdet1 _ (e a').2
     obtain ⟨k, hk⟩ : ∃ k : ℕ, s = ζ ^ k := by
       rcases Sec4.cube_root_cases hζ3' hζ1' hs3' with h | h | h

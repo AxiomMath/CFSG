@@ -76,15 +76,15 @@ theorem kernelRootWitness_D4
   have hlen : d4SignReps.length = 5 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact WitCert.kernelRootWitness_of_check d4Certificate_check d4WitCert0_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.d4Certificate_check d4WitCert0_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check d4Certificate_check d4WitCert1_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.d4Certificate_check d4WitCert1_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check d4Certificate_check d4WitCert2_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.d4Certificate_check d4WitCert2_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check d4Certificate_check d4WitCert3_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.d4Certificate_check d4WitCert3_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check d4Certificate_check d4WitCert4_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.d4Certificate_check d4WitCert4_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
 
 end CFSG.LieType.Chevalley

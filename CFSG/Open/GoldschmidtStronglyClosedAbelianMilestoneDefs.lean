@@ -59,3 +59,100 @@ attribute [eqns goldschmidtLayer.eq_sSup] goldschmidtLayer
   Nonempty (L ≃* goldschmidtJ1)
 
 end CFSG.Open
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open CFSG.Open
+open Subgroup
+
+public theorem s888_goldschmidtSimpleType_of_mulEquiv {L M : Type} [Group L] [Group M]
+    (h : goldschmidtSimpleType L) (e : L ≃* M) : goldschmidtSimpleType M := by
+  classical
+  simp only [goldschmidtSimpleType] at h ⊢
+  rcases h with ⟨f, hf, hne⟩ | ⟨n, hn, hne⟩ | ⟨f, hf, hne⟩ |
+    ⟨p, f, hp, hpo, hf, hp5, h8, hne⟩ | ⟨m, hm, hcard⟩ | hne
+  · exact Or.inl ⟨f, hf, ⟨e.symm.trans hne.some⟩⟩
+  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans hne.some⟩⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans hne.some⟩⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨p, f, hp, hpo, hf, hp5, h8, ⟨e.symm.trans hne.some⟩⟩)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨m, hm, (Nat.card_congr e.toEquiv).symm.trans hcard⟩))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans hne.some⟩))))
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.Goldschmidt
+open CFSG.Open
+
+public theorem _root_.CFSG.ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
+    (h : goldschmidtSimpleType L') : goldschmidtSimpleType L := by
+  unfold goldschmidtSimpleType at h ⊢
+  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
+      ⟨p, f, hp, hodd, hf, h5, h8, ⟨e'⟩⟩ | ⟨k, hk, hcard⟩ | ⟨⟨e'⟩⟩
+  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
+  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf, h5, h8, ⟨e.trans e'⟩⟩)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨k, hk, (Nat.card_congr e.toEquiv).trans hcard⟩))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
+
+end CFSG.Goldschmidt
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Harada
+open Subgroup
+open CFSG.Open
+
+public theorem goldschmidtOddCore_eq_pPrimeCore_local (H : Type*) [Group H] :
+    goldschmidtOddCore H = CFSG.pPrimeCore 2 H := by
+  unfold goldschmidtOddCore CFSG.pPrimeCore
+  congr 1
+  ext N
+  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
+
+end CFSG.EvenSporadicStandard.HNRecog.Harada
+
+namespace CFSG.Goldschmidt
+open CFSG.Open
+open scoped commutatorElement
+
+public theorem goldschmidtSimpleType_congr {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
+    (h : goldschmidtSimpleType L) : goldschmidtSimpleType L' := by
+  unfold goldschmidtSimpleType at h ⊢
+  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
+      ⟨p, f, hp, hodd, hf, h5, h8, ⟨e'⟩⟩ | ⟨k, hk, hcard⟩ | ⟨⟨e'⟩⟩
+  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
+  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans e'⟩⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf, h5, h8, ⟨e.symm.trans e'⟩⟩)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨k, hk, (Nat.card_congr e.symm.toEquiv).trans hcard⟩))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans e'⟩))))
+
+end CFSG.Goldschmidt
+
+namespace CFSG.CGT.Timmesfeld75
+open CFSG
+open CFSG.Open
+
+public theorem odd_card_goldschmidtOddCore (H : Type*) [Group H] [Finite H] :
+    Odd (Nat.card (goldschmidtOddCore H)) := by
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
+  exact Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := H))
+
+end CFSG.CGT.Timmesfeld75
+
+namespace CFSG.Goldschmidt75
+open CFSG.Open
+open Subgroup
+
+public theorem oddCore_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
+    (h : goldschmidtOddCore B = ⊥) : goldschmidtOddCore A = ⊥ := by
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local] at h ⊢
+  have h1 := CFSG.pPrimeCore_map_iso 2 e
+  rw [h] at h1
+  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
+
+end CFSG.Goldschmidt75

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1.Cover.Elementary
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -114,8 +115,6 @@ section Adjust
 variable {n : ℕ} {P T : Type*} [Group P] [Group T] {E : CentralExt n T}
   {ρ : P →* ((Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2))} (Q : EquivSection E ρ)
 
-theorem zmod_two_add_self (y : ZMod 2) : y + y = 0 := CharTwo.add_self_eq_zero y
-
 theorem exists_equivariant_section (a b : P) (hgen : Subgroup.closure ({a, b} : Set P) = ⊤)
     (x₀ : Fin n → ZMod 2) (hx₀ : ρ a x₀ = x₀)
     (hfix : Q.γ a (Q.s₀ (Multiplicative.ofAdd x₀)) = Q.s₀ (Multiplicative.ofAdd x₀))
@@ -162,7 +161,7 @@ theorem exists_equivariant_section (a b : P) (hgen : Subgroup.closure ({a, b} : 
     simp only [toAdd_ofAdd]
     rw [mul_assoc, ← E.zz_add]
     congr 2
-    rw [Q.delta_eq_dot, hc x, add_assoc, zmod_two_add_self, add_zero]
+    rw [Q.delta_eq_dot, hc x, add_assoc, zmod2_add_self, add_zero]
   let H : Subgroup P :=
     { carrier := {p | ∀ v, Q.γ p (s' v) =
         s' (Multiplicative.ofAdd (ρ p (Multiplicative.toAdd v)))}

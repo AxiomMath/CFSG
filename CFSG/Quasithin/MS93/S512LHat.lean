@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S512LGrp
 public import CFSG.Quasithin.MS93.S512NMod
 public import CFSG.Quasithin.MS93.S38OffHatMod
 public import CFSG.Quasithin.MS93.S36SpESec
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 

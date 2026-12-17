@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Transport
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,24 +17,6 @@ open scoped commutatorElement
 noncomputable section
 
 section Quasi
-
-theorem isQuasisimple_of_simple_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
-    (hna : ¬ ∀ x y : G, x * y = y * x) : CFSG.Open.IsQuasisimple G ∧ Subgroup.center G = ⊥ := by
-  have hZ : Subgroup.center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact h
-    · exact (hna fun x y => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)).elim
-  have hperf : commutator G = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · refine (hna fun x y => ?_).elim
-      have h1 : ⁅x, y⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-      rwa [commutatorElement_eq_one_iff_mul_comm] at h1
-    · exact h
-  have e : G ⧸ Subgroup.center G ≃* G :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact ⟨⟨hperf, e.isSimpleGroup⟩, hZ⟩
 
 theorem card_quotient_center_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
     (hna : ¬ ∀ x y : G, x * y = y * x) : Nat.card (G ⧸ Subgroup.center G) = Nat.card G := by
@@ -95,8 +78,8 @@ theorem exists_component (hU : IsCompl U (perpOf Q U)) (hperp : ∃ w ∈ perpOf
       g * (extU hU (Subgroup.inclusion hNO n)).1 * g⁻¹
     rw [hconj]
     rfl
-  · exact CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv e hq
-  · rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv e,
+  · exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e hq
+  · rw [← card_quot_center_congr e,
       card_quotient_center_of_simple hna]
     exact h3N
   · obtain ⟨w, hw, hw0⟩ := hperp

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SLTwoInvolution
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Symplectic
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -30,7 +31,7 @@ theorem exists_quaternion_of_hom {S G : Type*} [Group S] [Group G] (φ : S →* 
 theorem exists_quaternion_of_sl2_hom {k G : Type*} [Field k] [Finite k] [Group G]
     (hk : ringChar k ≠ 2) (φ : SpecialLinearGroup (Fin 2) k →* G) (hφ : φ (-1) ≠ 1) :
     ∃ H : Subgroup G, Nonempty (H ≃* QuaternionGroup 2) := by
-  obtain ⟨a, b, hab⟩ := LocalAnalysis.ComponentInitial.finite_odd_field_two_squares hk (-1)
+  obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares hk (-1)
   obtain ⟨x, y, -, -, hx, hy, hxy⟩ :=
     LocalAnalysis.ComponentInitial.sl2_exists_anticommuting_pair hab
   exact exists_quaternion_of_hom φ (by rw [neg_one_sq]) hx hy hxy hφ

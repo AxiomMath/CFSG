@@ -40,7 +40,7 @@ theorem factK2_of (h56 : AsB56) (h312 : Vol2Native.A312ListFactsCat) (h36 : A36F
   · refine Or.inl ⟨n, hn, F, hF, hFin, hFc, he, fun hV₁V => ?_⟩
     obtain ⟨hJH, -, -, h2, -⟩ := s5_basic hc
     have hlist := b56List_autI h56 hV hc.1 hc.2.2.1 hc.2.2.2.2.2.2.2.1 hJH hc.2.2.2.2.1 h2
-      (isQuasisimple_of_open hc.2.2.2.2.2.2.2.2.2.1) hc.2.2.2.2.2.2.2.2.2.2.1
+      (B1Red.isQuasisimple_of_open hc.2.2.2.2.2.2.2.2.2.1) hc.2.2.2.2.2.2.2.2.2.2.1
     obtain ⟨y, hy, hyV, hyL, hyq⟩ := hT h56 h36 Γ H R J L V₁ V hV hc hV₁L hV₁e hLRN hcomm hO2L
       hNJ hmod hV₁V n hn ⟨F, hF, hFin, hFc, he⟩ hC2 hG hlist
     have hLN : L ≤ Subgroup.normalizer (V₁ : Set Γ) := le_sup_left.trans hLRN

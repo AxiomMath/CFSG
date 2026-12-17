@@ -14,7 +14,7 @@ open LinearMap (BilinForm)
 
 private noncomputable def isometryGroupEquivBilinIsometryGroup {K : Type*} [CommSemiring K]
     {W : Type*} [AddCommMonoid W] [Module K W] (B : BilinForm K W) :
-    ↥(LinearMap.BilinForm.isometryGroup B) ≃*
+    ↥(LinearMap.isometryGroup B) ≃*
       ↥(CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B) := by
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv K W
   have hcoe : ∀ (g : W ≃ₗ[K] W) (x : W), (↑(e.symm g) : W → W) x = g x := by
@@ -23,10 +23,10 @@ private noncomputable def isometryGroupEquivBilinIsometryGroup {K : Type*} [Comm
     rw [MulEquiv.apply_symm_apply] at h
     exact (congrFun h x).symm
   have he : (CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B).map e.toMonoidHom =
-      LinearMap.BilinForm.isometryGroup B := by
+      LinearMap.isometryGroup B := by
     ext g
     rw [Subgroup.mem_map_equiv, CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup,
-      LinearMap.BilinForm.mem_isometryGroup_iff]
+      LinearMap.mem_isometryGroup_iff]
     constructor
     · intro h x y
       have := h x y
@@ -42,7 +42,7 @@ theorem ggA6_sp_std_equiv {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
     [FiniteDimensional F U]
     (B' : BilinForm F U) (hB' : B'.IsAlt) (hnd' : B'.Nondegenerate) (r : ℕ)
     (hdim : Module.finrank F U = 2 * r) :
-    Nonempty (LinearMap.BilinForm.isometryGroup B' ≃* StatedSp r F) := by
+    Nonempty (LinearMap.isometryGroup B' ≃* StatedSp r F) := by
   classical
   obtain ⟨m, b, hb⟩ := LinearMap.BilinForm.IsAlt.exists_basis_toMatrix_eq_J hB' hnd'
   have hm : m = r := by

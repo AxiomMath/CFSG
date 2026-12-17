@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 
 public section
 
@@ -18,22 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LieType.Ree.ReeTag CFSG.LieType.BorelTits CFSG.Open
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
-
-theorem card_reeLocalParabolic (j : Fin F4.fixedOrbitCount) :
-    Nat.card (F4.reeLocalParabolic K a j) = Nat.card (F4.reeFixedBorel K a) *
-      (Nat.card (F4.reeFixedOrbitUnipotent K a j) + 1) := by
-  have hfin : Finite (ModGL F4.tag K) := finite_modGL
-  have hBP : F4.reeFixedBorel K a ≤ F4.reeLocalParabolic K a j :=
-    reeFixedBorel_le_reeGamma_inf_parabolicSubgroup _
-  have hidx : (F4.reeFixedBorel K a).relIndex (F4.reeLocalParabolic K a j) =
-      Nat.card (F4.reeFixedOrbitUnipotent K a j) + 1 := by
-    rw [← CFSG.QuasithinUnique.Setup.X6.ncard_image_coset_eq_relIndex]
-    change (F4.reeLocalCosets K a j).ncard = _
-    rw [ncard_reeLocalCosets]
-  have h := Subgroup.relIndex_mul_card (F4.reeFixedBorel K a) (F4.reeLocalParabolic K a j)
-  rw [inf_eq_left.2 hBP, hidx] at h
-  rw [mul_comm]
-  exact h.symm
 
 theorem card_reeLocalParabolic_zero (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Nat.card (F4.reeLocalParabolic K a ⟨0, by decide⟩) =

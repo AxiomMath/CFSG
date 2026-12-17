@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -74,10 +75,6 @@ theorem not_mem_aschbacherSolvableCore_of_pow_three {K : Type} [Group K] [Finite
   rw [orderOf_eq_prime hx3 hx1] at hdvd
   exact hK3 hdvd
 
-theorem two_pow_mul_two_pow_mod_three (n : ℕ) : (2 ^ n * 2 ^ n) % 3 = 1 := by
-  rw [← mul_pow]
-  norm_num [Nat.pow_mod]
-
 theorem commute_of_pow_relation {M : Type*} [Group M] {u v : M} {n : ℕ} (hv3 : v ^ 3 = 1)
     (huv : Commute u v) (ht : (u * v⁻¹) ^ (2 ^ n) = 1) {z : M} (hz : Commute u z) :
     Commute v z := by
@@ -91,7 +88,7 @@ theorem commute_of_pow_relation {M : Type*} [Group M] {u v : M} {n : ℕ} (hv3 :
     rw [← hN]
     exact hz.pow_left _
   have hv : v = (v ^ (2 ^ n)) ^ (2 ^ n) := by
-    rw [← pow_mul, pow_eq_pow_mod (2 ^ n * 2 ^ n) hv3, two_pow_mul_two_pow_mod_three, pow_one]
+    rw [← pow_mul, pow_eq_pow_mod (2 ^ n * 2 ^ n) hv3, two_pow_sq_mod_three, pow_one]
   have hzv' := hzv.pow_left (2 ^ n)
   rw [← hv] at hzv'
   exact hzv'
@@ -134,7 +131,7 @@ theorem normalizes_core {C : Subgroup G} {L₀ : Subgroup C} {b : G} {Q : Subgro
       rfl
     rw [← hEq]
     exact Subgroup.mem_map_of_mem C.subtype hc'
-  have hcomm := CFSG.RankThree.PartTwo.Sec14.Item148HJ.commutator_le_of_mem_thetaComponents_of_ne
+  have hcomm := Sec15.commutator_le_of_mem_thetaComponents
     hL₀ hL₁ hne
   have hcomm' : ∀ l ∈ L₀, ∀ m ∈ L₁, ⁅l, m⁆ ∈ aschbacherSolvableCore 3 C :=
     fun l hl m hm => hcomm (Subgroup.commutator_mem_commutator hl hm)

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Order
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Syl
 public import CFSG.Quasithin.Background.F1Amalgam
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 section
 
@@ -19,11 +23,6 @@ section Card
 
 variable {Mb : Type u} [Group Mb] {M : Type v} [Group M]
   {T M1 M2 : Subgroup Mb} {I : Finset Mb} {z : Mb} {b1 : M1 →* M} {b2 : M2 →* M}
-
-theorem orderOf_amalgamMap_of_mem₁ (C : F431Comp M1 M2 b1 b2) {i : Mb} (hi : i ∈ M1) :
-    orderOf (amalgamMap b1 b2 i) = orderOf i := by
-  rw [amalgamMap_of_mem₁ b1 b2 hi, orderOf_injective b1 C.inj₁]
-  exact (Subgroup.orderOf_coe (⟨i, hi⟩ : M1)).symm
 
 theorem exists_centralizer_hom {K : Subgroup Mb} (bK : K →* M) (hbK : Function.Injective bK)
     (hφK : ∀ (a : Mb) (h : a ∈ K), amalgamMap b1 b2 a = bK ⟨a, h⟩) {w : Mb}
@@ -95,7 +94,7 @@ theorem F431LieK.card_eq (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
     obtain ⟨w, -, huniq⟩ := D.rep z hzo
     exact hz'ne ((huniq z' ⟨hz'I, h.symm⟩).trans (huniq z ⟨D.z_mem, IsConj.refl z⟩).symm)
   have hφord : ∀ i ∈ I, orderOf (amalgamMap b1 b2 i) = 2 := fun i hi => by
-    rw [orderOf_amalgamMap_of_mem₁ C (D.T_le₁ (D.mem_T i hi))]
+    rw [Loc442Q.orderOf_phi_of_mem₁ C (D.T_le₁ (D.mem_T i hi))]
     exact D.order_two i hi
   have hnc : ¬ IsConj (amalgamMap b1 b2 z) (amalgamMap b1 b2 z') :=
     hnf z D.z_mem z' hz'I hz'ne.symm
@@ -254,7 +253,7 @@ theorem F431LieW.fusion_in (D : F431LieW T M1 M2 I) (C : F431Comp M1 M2 b1 b2)
   have hxi : IsConj x (m⁻¹ * x * m) := isConj_iff.mpr ⟨m⁻¹, by simp⟩
   have hio : orderOf (m⁻¹ * x * m) = 2 := by
     rw [← hxo]
-    exact (CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hxi).symm
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxi).symm
   have hone : amalgamMap b1 b2 1 = 1 := by
     have h11 : amalgamMap b1 b2 (1 * 1) = amalgamMap b1 b2 1 * amalgamMap b1 b2 1 :=
       hmul 1 K.one_mem 1 K.one_mem
@@ -283,7 +282,7 @@ theorem F431LieW.exists_conj_image [Finite M] (D : F431LieW T M1 M2 I) (C : F431
     rw [pow_one]
     exact hx ▸ pow_orderOf_eq_one x
   have hp : IsPGroup 2 (Subgroup.zpowers x) :=
-    BenderStart.isPGroup_zpowers_of_pow_eq_one (k := 1) h2
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) h2
   obtain ⟨g, -, hg⟩ := F7.isSylowTwoOf_exists_conj_le hSyl (le_top : Subgroup.zpowers x ≤ ⊤) hp
   obtain ⟨y, hyT, hyx⟩ := Subgroup.mem_map.mp (mem_conjSub.mp (hg (Subgroup.mem_zpowers x)))
   have hxy : IsConj x (b1 y) := by
@@ -291,7 +290,7 @@ theorem F431LieW.exists_conj_image [Finite M] (D : F431LieW T M1 M2 I) (C : F431
     exact isConj_iff.mpr ⟨g⁻¹, by simp⟩
   have hyo : orderOf (y : Mb) = 2 := by
     rw [Subgroup.orderOf_coe, ← orderOf_injective b1 C.inj₁ y,
-      ← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hxy]
+      ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy]
     exact hx
   have hyT' : (y : Mb) ∈ T := hyT
   have hφy : amalgamMap b1 b2 (y : Mb) = b1 y := amalgamMap_of_mem₁ b1 b2 y.2
@@ -322,7 +321,7 @@ theorem F431LieW.card_eq [Finite M] (D : F431LieW T M1 M2 I) (C : F431Comp M1 M2
     obtain ⟨w, -, huniq⟩ := D.rep z hzo
     exact hz'ne ((huniq z' ⟨hz'I, h.symm⟩).trans (huniq z ⟨hzI, IsConj.refl z⟩).symm)
   have hφord : ∀ i ∈ I, orderOf (amalgamMap b1 b2 i) = 2 := fun i hi => by
-    rw [orderOf_amalgamMap_of_mem₁ C (D.T_le₁ (D.mem_T i hi))]
+    rw [Loc442Q.orderOf_phi_of_mem₁ C (D.T_le₁ (D.mem_T i hi))]
     exact D.order_two i hi
   have hnc : ¬ IsConj (amalgamMap b1 b2 z) (amalgamMap b1 b2 z') :=
     hnf z hzI z' hz'I hz'ne.symm

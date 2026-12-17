@@ -5,6 +5,12 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnPermCountBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnPermFacts3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -38,47 +44,6 @@ theorem Sfun_mem (S : Subgroup (Perm (Fin (m + 1)))) (h1 : ub m ∈ S) (h2 : vb 
     (h4 : xb2 m ∈ S) (h5 : tb m ∈ S) (y : UT3 F4c) : Sfun m y ∈ S :=
   S.mul_mem (S.mul_mem (S.mul_mem (zpow2_mem' h3 _) (zpow2_mem' h4 _))
     (S.mul_mem (zpow2_mem' h1 _) (zpow2_mem' h2 _))) (zpow2_mem' h5 _)
-
-theorem sign_of_pow_three' {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α} (h : σ ^ 3 = 1) :
-    Perm.sign σ = 1 := by
-  have h' : Perm.sign σ ^ 3 = 1 := by rw [← map_pow, h]; simp
-  rcases Int.units_eq_one_or (Perm.sign σ) with h1 | h1
-  · exact h1
-  · rw [h1] at h'
-    exact absurd h' (by decide)
-
-theorem mem_zpowers_cube {G : Type*} [Group G] {o y : G} (h : o ^ 3 = 1) (hy : y ∈ zpowers o) :
-    y = 1 ∨ y = o ∨ y = o * o := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [zpow_eq_zpow_emod' k h]
-  have : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases this with h0 | h1 | h2
-  · left; rw [h0]; simp
-  · right; left; rw [h1]; simp
-  · right; right; rw [h2]; simp [pow_two]
-
-theorem mem_zpowers_involution {G : Type*} [Group G] {v y : G} (h : v * v = 1) (hy : y ∈ zpowers v) :
-    y = 1 ∨ y = v := by
-  have h2 : v ^ 2 = 1 := by rw [pow_two]; exact h
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [zpow_eq_zpow_emod' k h2]
-  have : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases this with h0 | h1
-  · left; rw [h0]; simp
-  · right; rw [h1]; simp
-
-theorem mem_normalizer_of_invol {G : Type*} [Group G] {S : Subgroup G} {v : G} (hv2 : v * v = 1)
-    (h : ∀ s ∈ S, v * s * v⁻¹ ∈ S) : v ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => h g hg, fun hg => ?_⟩
-  have := h _ hg
-  have e : v * (v * g * v⁻¹) * v⁻¹ = g := by
-    have hinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
-    rw [hinv]
-    calc v * (v * g * v) * v = (v * v) * g * (v * v) := by simp only [mul_assoc]
-      _ = g := by rw [hv2]; simp
-  rwa [e] at this
 
 end GenericC
 
@@ -366,11 +331,11 @@ theorem rho_J_fix {y : H} (hy : y ∈ Γ.J) (i : Fin (m + 1)) (hi : 8 ≤ i.val)
 
 theorem exists_vh (h9 : 9 ≤ m) : ∃ v : H, R.ρ v = vp m ∧ v * v = 1 := by
   obtain ⟨v, hv⟩ := R.lift_even
-    (PermRep.sign_eq_one_of_cycleType_two_two_two_two (ct_vp m Γ.h7 Γ.h10 h9))
+    (sign_eq_one_of_cycleType_two_four (ct_vp m Γ.h7 Γ.h10 h9))
   exact ⟨v, hv, PermRep.sq_four (R := R) (by omega) (by rw [hv]; exact ct_vp m Γ.h7 Γ.h10 h9)⟩
 
 theorem exists_oh (hm : m = 10) : ∃ o : H, R.ρ o = o3 m ∧ o ^ 3 = 1 :=
-  exists_lift_pow_three Γ.hz (o3_cube m Γ.h7 Γ.h10 hm) (sign_of_pow_three' (o3_cube m Γ.h7 Γ.h10 hm))
+  exists_lift_pow_three Γ.hz (o3_cube m Γ.h7 Γ.h10 hm) (sign_eq_one_of_pow_three_eq_one (o3_cube m Γ.h7 Γ.h10 hm))
 
 section VFacts
 
@@ -380,7 +345,7 @@ include hv h9
 
 theorem v_mem_K : v ∈ K :=
   R.mem_K_of_sign v (by
-    rw [hv]; exact PermRep.sign_eq_one_of_cycleType_two_two_two_two (ct_vp m Γ.h7 Γ.h10 h9))
+    rw [hv]; exact sign_eq_one_of_cycleType_two_four (ct_vp m Γ.h7 Γ.h10 h9))
 
 theorem v_ne_one : v ≠ 1 := by
   intro h
@@ -448,7 +413,7 @@ section OFacts
 variable {o : H}
 
 theorem o_mem_K (ho : R.ρ o = o3 m) (hm : m = 10) : o ∈ K :=
-  R.mem_K_of_sign o (by rw [ho]; exact sign_of_pow_three' (o3_cube m Γ.h7 Γ.h10 hm))
+  R.mem_K_of_sign o (by rw [ho]; exact sign_eq_one_of_pow_three_eq_one (o3_cube m Γ.h7 Γ.h10 hm))
 
 theorem o_ne_one (ho : R.ρ o = o3 m) (hm : m = 10) : o ≠ 1 := by
   intro h
@@ -513,7 +478,7 @@ theorem J_inf_zpowers_o (ho : R.ρ o = o3 m) (ho3 : o ^ 3 = 1) (hm : m = 10) :
   have hmov1 : o3 m (Fin.ofNat (m + 1) 8) ≠ Fin.ofNat (m + 1) 8 := o3_moves m Γ.h7 Γ.h10 hm
   have hmov2 : (o3 m * o3 m) (Fin.ofNat (m + 1) 8) ≠ Fin.ofNat (m + 1) 8 := by
     subst hm; decide
-  rcases mem_zpowers_cube ho3 hyO with h | h | h
+  rcases mem_zpowers_cases ho3 hyO with h | h | h
   · rw [h]; exact one_mem _
   · exfalso
     have := hfix y hyJ
@@ -594,7 +559,7 @@ theorem decomp_nine (hm : m = 9) [Finite H] : Nonempty (Decomp Γ) := by
   obtain ⟨v, hv, hv2⟩ := Γ.exists_vh h9
   have hnorm : zpowers v ≤ normalizer (Γ.J : Set H) := by
     rw [zpowers_le]
-    exact mem_normalizer_of_invol hv2 (Γ.v_norm_J hv h9)
+    exact mem_normalizer_of_involution hv2 (Γ.v_norm_J hv h9)
   have hdisj : Disjoint Γ.J (zpowers v) := by
     rw [disjoint_iff, eq_bot_iff]
     intro y hy
@@ -642,7 +607,7 @@ theorem decomp_ten (hm : m = 10) [Finite H] : Nonempty (Decomp Γ) := by
     exact Subgroup.zpow_mem _ (inv_mem (mem_zpowers o)) k
   have hnormJO : zpowers v ≤ normalizer ((Γ.J ⊔ zpowers o : Subgroup H) : Set H) := by
     rw [zpowers_le]
-    refine mem_normalizer_of_invol hv2 ?_
+    refine mem_normalizer_of_involution hv2 ?_
     let φ : H →* H := (MulAut.conj v).toMonoidHom
     have hJ : Γ.J.map φ ≤ Γ.J ⊔ zpowers o := by
       rintro _ ⟨j, hj, rfl⟩

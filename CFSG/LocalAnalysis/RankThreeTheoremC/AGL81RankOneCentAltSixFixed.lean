@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma55
 import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagK
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Three
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -24,7 +25,7 @@ theorem kFactAltSixFixed_holds : KFactAltSixFixed := by
   obtain ⟨x, hx⟩ := MonoidHom.mem_range.mp
     (CFSG.RankThree.PartTwo.Sec15.Proof15Res8Diag.mem_inner_of_pow_eq_one_six e hψn)
   have hcen : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ :=
-    CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating (by norm_num) e
+    center_eq_bot_of_mulEquiv_alt (by norm_num) e
   have hxn : x ^ (3 ^ n) = 1 := by
     have h1 : MulAut.conj (x ^ (3 ^ n)) = 1 := by rw [map_pow, hx, hψn]
     have hmem : x ^ (3 ^ n) ∈ Subgroup.center (Y ⧸ Subgroup.center Y) := by

@@ -1,31 +1,14 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155L143RowGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155L143
 
 variable {S : Type*} [Group S]
-
-theorem closure_mul_comm {T : Set S} (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) {e f : S}
-    (he : e ∈ Subgroup.closure T) (hf : f ∈ Subgroup.closure T) : e * f = f * e := by
-  have h1 : Subgroup.closure T ≤ Subgroup.centralizer T :=
-    (Subgroup.closure_le _).mpr fun a ha =>
-      Subgroup.mem_centralizer_iff.mpr fun b hb => hT b hb a ha
-  have h2 : Subgroup.closure T ≤ Subgroup.centralizer (Subgroup.closure T : Set S) :=
-    (Subgroup.closure_le _).mpr fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb =>
-      (Subgroup.mem_centralizer_iff.mp (h1 hb) a ha).symm
-  exact Subgroup.mem_centralizer_iff.mp (h2 hf) e he
-
-theorem closure_pow_three {T : Set S} (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a)
-    (hT3 : ∀ a ∈ T, a ^ 3 = 1) {e : S} (he : e ∈ Subgroup.closure T) : e ^ 3 = 1 := by
-  induction he using Subgroup.closure_induction with
-  | mem a ha => exact hT3 a ha
-  | one => exact one_pow 3
-  | mul a b ha hb iha ihb =>
-    rw [Commute.mul_pow (closure_mul_comm hT ha hb) 3, iha, ihb, one_mul]
-  | inv a _ iha => rw [inv_pow, iha, inv_one]
 
 theorem exists_abelian_sup [Finite S] (Z : Subgroup S)
     (hZc : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a) (hZ3 : ∀ a ∈ Z, a ^ 3 = 1) (hZ9 : 9 ≤ Nat.card Z)
@@ -52,7 +35,7 @@ theorem exists_abelian_sup [Finite S] (Z : Subgroup S)
   have hE3 : ∀ e ∈ Subgroup.closure (insert u (Z : Set S)), e ^ 3 = 1 := fun e he =>
     closure_pow_three hT hT3 he
   refine ⟨Subgroup.closure (insert u (Z : Set S)), huE, hZE,
-    fun e he f hf => closure_mul_comm hT he hf, hE3, ?_⟩
+    fun e he f hf => closure_comm hT he hf, hE3, ?_⟩
   have hpE : IsPGroup 3 (Subgroup.closure (insert u (Z : Set S))) := fun g =>
     ⟨1, Subtype.ext (by rw [Subgroup.coe_pow, pow_one, Subgroup.coe_one]; exact hE3 g g.2)⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hpE
@@ -90,33 +73,6 @@ theorem L143Rows.of_central [Finite S] (P : Sylow 3 S) (Z : Subgroup S)
   · obtain ⟨E, hxE, -, hEc, hE3, hE⟩ :=
       exists_abelian_sup Z hZab hZ3 hZ9 hx3 hxZ fun a ha => hZc a ha x hxP
     exact L143Row.of_mem E hxE hEc hE3 hE
-
-theorem card_le_card_ker_pow_three {A : Type*} [Group A] [Finite A] (φ : A →* A)
-    (hφ : ∀ a, φ (φ (φ a)) = 1) : Nat.card A ≤ Nat.card φ.ker ^ 3 := by
-  have step : ∀ H : Subgroup A, Nat.card H ≤ Nat.card φ.ker * Nat.card (H.map φ) := by
-    intro H
-    have hk : Nat.card (φ.ker.subgroupOf H) ≤ Nat.card φ.ker := by
-      rw [← Subgroup.card_map_of_injective (K := φ.ker.subgroupOf H) H.subtype_injective,
-        Subgroup.subgroupOf_map_subtype]
-      exact Subgroup.card_le_of_le inf_le_left
-    rw [← Subgroup.card_ker_mul_card_range (φ.domRestrict H), MonoidHom.domRestrict_range,
-      MonoidHom.ker_domRestrict]
-    exact Nat.mul_le_mul_right _ hk
-  have h1 := step ⊤
-  have h2 := step ((⊤ : Subgroup A).map φ)
-  have h3 := step (((⊤ : Subgroup A).map φ).map φ)
-  have h4 : (((⊤ : Subgroup A).map φ).map φ).map φ = ⊥ := by
-    rw [eq_bot_iff]
-    rintro _ ⟨_, ⟨_, ⟨a, -, rfl⟩, rfl⟩, rfl⟩
-    exact Subgroup.mem_bot.mpr (hφ a)
-  rw [h4, Subgroup.card_bot, mul_one] at h3
-  rw [Subgroup.card_top] at h1
-  calc Nat.card A ≤ Nat.card φ.ker * Nat.card ((⊤ : Subgroup A).map φ) := h1
-    _ ≤ Nat.card φ.ker * (Nat.card φ.ker * Nat.card (((⊤ : Subgroup A).map φ).map φ)) :=
-        Nat.mul_le_mul_left _ h2
-    _ ≤ Nat.card φ.ker * (Nat.card φ.ker * Nat.card φ.ker) :=
-        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h3)
-    _ = Nat.card φ.ker ^ 3 := by ring
 
 private theorem word_eq_one {A : Subgroup S} (hAc : ∀ u ∈ A, ∀ v ∈ A, u * v = v * u) {a b c : S}
     (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) (hb3 : b ^ 3 = 1) (hc3 : c ^ 3 = 1) :
@@ -177,7 +133,7 @@ theorem exists_centralizer_nine [Finite S] (A : Subgroup S)
         _ = a := by rw [← pow_three', hx3, one_mul, inv_one, mul_one]
     rw [hd]
     exact word_eq_one hAc a.2 hbA hcA (hA3 _ hbA) (hA3 _ hcA)
-  have hcard := card_le_card_ker_pow_three φ hφ3
+  have hcard := card_le_card_ker_cube φ hφ3
   have hpA : IsPGroup 3 A := fun g =>
     ⟨1, Subtype.ext (by rw [Subgroup.coe_pow, pow_one, Subgroup.coe_one]; exact hA3 g g.2)⟩
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (hpA.to_subgroup φ.ker)

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.ClsExcRank
 public import CFSG.RankThree.PartOne.KF.ClsRankOneLevi
 public import CFSG.RankThree.PartOne.KF.ParabolicNormalizes
 public import CFSG.Timmesfeld.Orders.ExceptionalTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +55,7 @@ open CFSG.Assembly.RankThreeEven (localRank)
 theorem kf123ExcG2NoRankTwo : KF123ExcG2NoRankTwo := by
   intro X _ _ f hch p hp hp5 hpq
   obtain ⟨K, _, _, hK, ⟨e₀⟩⟩ := hch.2
-  have : CharP K 2 := KFU.charP_two_of_card_eq_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hC : Subgroup.center (adjointGroup .G2 K) = ⊥ := center_adjointGroup_eq_bot
   let e : X ≃* adjointGroup .G2 K :=
     e₀.trans ((QuotientGroup.quotientMulEquivOfEq hC).trans QuotientGroup.quotientBot)

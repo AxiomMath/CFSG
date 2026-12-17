@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalSixCases
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Transitive
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -17,20 +18,6 @@ variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {r : ℕ}
   {Abar : Fin r → Subgroup (D ⧸ aschbacherThm5OddCore D)}
 
 namespace DeltaLocal.Six
-
-omit [Finite G] in
-theorem exists_third {r : ℕ} (hr : 3 ≤ r) (j k : Fin r) : ∃ l : Fin r, l ≠ j ∧ l ≠ k := by
-  by_contra h
-  push Not at h
-  have hv : ∀ a : ℕ, (ha : a < r) → a = j.val ∨ a = k.val := by
-    intro a ha
-    by_cases haj : (⟨a, ha⟩ : Fin r) = j
-    · exact Or.inl (congrArg Fin.val haj)
-    · exact Or.inr (congrArg Fin.val (h ⟨a, ha⟩ haj))
-  have h0 := hv 0 (by omega)
-  have h1 := hv 1 (by omega)
-  have h2 := hv 2 (by omega)
-  omega
 
 end DeltaLocal.Six
 
@@ -58,7 +45,7 @@ theorem lemma_6_6 (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixI
     · exact Six.caseTwo hC hin hg hU hrank hP' hz
   by_cases hsh : ∃ j k : Fin r, j ≠ k ∧ p j ^ 2 = p k ^ 2
   · obtain ⟨j, k, hjk, hz⟩ := hsh
-    obtain ⟨l, hlj, hlk⟩ := Six.exists_third hr j k
+    obtain ⟨l, hlj, hlk⟩ := exists_ne_ne hr j k
     exact Six.caseSharedRank hC hin hg hU hrank hP' hjk (Ne.symm hlj) (Ne.symm hlk) hz
   push Not at hsh
   set i0 : Fin r := ⟨0, by omega⟩ with hi0

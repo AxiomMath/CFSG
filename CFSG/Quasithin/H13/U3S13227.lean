@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.H13.U3S13227P
 public import CFSG.Quasithin.H13.U3C137Z
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -34,9 +41,9 @@ theorem s134_NLTV1_max (S : A6.Setting134 G T L V) (H : Subgroup G)
   by_cases hHM : H ≤ M
   · exact Or.inl (le_antisymm hHM hMH)
   right
-  obtain ⟨h, hhH, hhM⟩ := IsConcreteLE.not_le_iff_exists.1 hHM
+  obtain ⟨h, hhH, hhM⟩ := not_le_iff_exists_mem_notMem.1 hHM
   obtain ⟨l, hl, t, ht, rfl⟩ := s134_mul_decomp S (hHX hhH)
-  have htM : t ∈ M := ⟨mem_sup_right ht, T_le_normalizer_fsuV1 T V ht⟩
+  have htM : t ∈ M := ⟨Subgroup.mem_sup_right ht, T_le_normalizer_fsuV1 T V ht⟩
   have hlH : l ∈ H := by
     have := H.mul_mem hhH (H.inv_mem (hMH htM))
     rwa [mul_inv_cancel_right] at this
@@ -45,25 +52,25 @@ theorem s134_NLTV1_max (S : A6.Setting134 G T L V) (H : Subgroup G)
   have hs1 : Perm.sign (S.frame.ρ lN) = 1 :=
     Perm.mem_alternatingGroup.1 ((S.frame.image_L _).1 ⟨lN, hl, rfl⟩)
   have hsC : S.frame.ρ lN ∉ stab45 := fun hmem =>
-    hlM ⟨mem_sup_left hl, (s134_mem_NV1_iff S lN).2 (stab45_pres45 _ hmem)⟩
+    hlM ⟨Subgroup.mem_sup_left hl, (s134_mem_NV1_iff S lN).2 (stab45_pres45 _ hmem)⟩
   set Y : Subgroup (Perm (Fin 6)) :=
     ((H ⊓ L).subgroupOf (normalizer (V : Set G))).map S.frame.ρ with hY
   have hCY : stab45 ≤ Y := by
     intro σ hσ
     obtain ⟨g, hgL, hg⟩ := (S.frame.image_L σ).2 (stab45_le_alt hσ)
-    have hgM : (g : G) ∈ M := ⟨mem_sup_left hgL,
+    have hgM : (g : G) ∈ M := ⟨Subgroup.mem_sup_left hgL,
       (s134_mem_NV1_iff S g).2 (by rw [hg]; exact stab45_pres45 σ hσ)⟩
     exact ⟨g, mem_subgroupOf.2 ⟨hMH hgM, hgL⟩, hg⟩
   have hsY : S.frame.ρ lN ∈ Y := ⟨lN, mem_subgroupOf.2 ⟨hlH, hl⟩, rfl⟩
   have hA := alt6_le_of_overgroup24 card_stab45 stab45_le_alt hCY hsY hs1 hsC
   refine le_antisymm hHX (sup_le (fun l' hl' => ?_) fun t' ht' =>
-    hMH ⟨mem_sup_right ht', T_le_normalizer_fsuV1 T V ht'⟩)
+    hMH ⟨Subgroup.mem_sup_right ht', T_le_normalizer_fsuV1 T V ht'⟩)
   set l'N : ↥(normalizer (V : Set G)) := ⟨l', S.frame.L_le hl'⟩ with hl'N
   obtain ⟨g, hg, hgρ⟩ := hA ((S.frame.image_L _).1 ⟨l'N, hl', rfl⟩)
   have hgHL := mem_subgroupOf.1 hg
   have hk : S.frame.ρ (g⁻¹ * l'N) = 1 := by rw [map_mul, map_inv, hgρ, inv_mul_cancel]
   have hkM : ((g⁻¹ * l'N : ↥(normalizer (V : Set G))) : G) ∈ M := by
-    refine ⟨mem_sup_left ?_, (s134_mem_NV1_iff S _).2 (by rw [hk]; decide)⟩
+    refine ⟨Subgroup.mem_sup_left ?_, (s134_mem_NV1_iff S _).2 (by rw [hk]; decide)⟩
     simpa [hl'N] using L.mul_mem (L.inv_mem hgHL.2) hl'
   have := H.mul_mem hgHL.1 (hMH hkM)
   simpa [hl'N] using this
@@ -73,7 +80,7 @@ theorem s134_NLTV1_lt (S : A6.Setting134 G T L V) :
   refine lt_of_le_of_ne inf_le_left fun h => ?_
   obtain ⟨g, hgL, hg⟩ := (S.frame.image_L (swap 0 4 * swap 1 5)).2
     (Perm.mem_alternatingGroup.2 (by decide))
-  have hgN : (g : G) ∈ normalizer (fsuV1 T V : Set G) := (h.symm.le (mem_sup_left hgL)).2
+  have hgN : (g : G) ∈ normalizer (fsuV1 T V : Set G) := (h.symm.le (Subgroup.mem_sup_left hgL)).2
   have := (s134_mem_NV1_iff S g).1 hgN
   rw [hg] at this
   revert this
@@ -100,7 +107,7 @@ theorem s134_L1T_eq_NLTV1 (S : A6.Setting134 G T L V) :
       have := (normalizer (fsuV1 T V : Set G)).mul_mem hxN
         ((normalizer (fsuV1 T V : Set G)).inv_mem (T_le_normalizer_fsuV1 T V ht))
       rwa [mul_inv_cancel_right] at this
-    exact mul_mem (s134_NLV1_le_L1T S ⟨hl, hlN⟩) (mem_sup_right ht)
+    exact mul_mem (s134_NLV1_le_L1T S ⟨hl, hlN⟩) (Subgroup.mem_sup_right ht)
 
 theorem s134_reduced (S : A6.Setting134 G T L V) :
     IsTwoReducedIn (L ⊔ T) V := by
@@ -109,15 +116,15 @@ theorem s134_reduced (S : A6.Setting134 G T L V) :
     fun g hg hcomm => ?_
   refine (s134_rho_eq_one_iff S ⟨g, hLTV hg⟩).1 ?_
   by_contra hne
-  obtain ⟨τ, hτR, hτ4⟩ := redWit _ hne
+  obtain ⟨τ, hτR, hτ4⟩ := CertificateChecks.Batch17016.redWit_1 _ hne
   obtain ⟨l, hlL, rfl⟩ :=
-    (S.frame.image_L τ).2 (Perm.mem_alternatingGroup.2 (redList_sign τ hτR))
+    (S.frame.image_L τ).2 (Perm.mem_alternatingGroup.2 (CertificateChecks.Batch17016.redList_sign_2 τ hτR))
   obtain ⟨k, hk⟩ := hcomm l hlL
   apply hτ4
   have h1 : S.frame.ρ ((⟨g, hLTV hg⟩ * l * ⟨g, hLTV hg⟩⁻¹ * l⁻¹) ^ 2 ^ k) = 1 :=
     (s134_rho_eq_one_iff S _).2 (by simpa using hk)
   rw [map_pow, map_mul, map_mul, map_mul, map_inv, map_inv] at h1
-  exact pow_four_of_pow_two_pow h1
+  exact RankThree.Native.ONTriple.perm_six_pow_four_of h1
 
 theorem s134_card_autOn_ne (S : A6.Setting134 G T L V) :
     Nat.card ↥(autOn (L ⊔ T) V) ≠ 12096 := by
@@ -160,9 +167,9 @@ theorem s134_not_isHatBlock (S : A6.Setting134 G T L V)
   have hZW : QuasithinUnique.blockZ L ≤ W :=
     le_inf inf_le_left (inf_le_right.trans (centralizer_le o2Z_le_L))
   have hLW : L ≤ normalizer (W : Set G) := by
-    refine F7.le_normalizer_inf ?_ ?_
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ ?_
     · exact A5.le_normalizer_commutator (le_normalizer_pCoreOf 2 L) le_normalizer
-    · exact fun l hl => mem_normalizer_centralizer_of_mem
+    · exact fun l hl => mem_normalizer_centralizer_of_mem_normalizer
         (normalizer_L_le_o2Z (le_normalizer hl))
   have hVW : V ≤ W := le_inf hVU (le_centralizer_iff.mp (s134_o2Z_le_centralizer S))
   rcases hirr W hZW inf_le_left hLW with h | h
@@ -180,7 +187,7 @@ theorem s134_not_isHatBlock (S : A6.Setting134 G T L V)
 theorem mem_ker_altDn_iff {x : P6} :
     x ∈ (FFModel.altDn 6).ker ↔ x = 1 ∨ x = G6.allOnes 6 := by
   show x ∈ zpowers (G6.allOnes 6) ⊓ G6.coreMod 6 ↔ _
-  rw [mem_inf, B5FinPerm.mem_zpowers_allOnes_iff]
+  rw [mem_inf, L13825.mem_zpowers_allOnes]
   constructor
   · exact fun h => h.1
   · intro h
@@ -196,7 +203,7 @@ theorem permAct_mem_ker (γ : Perm (Fin 6)) {m : P6}
   refine mem_ker_altDn_iff.2 ?_
   rcases hm' with rfl | rfl
   · left; rw [map_one]
-  · right; rw [permAct_allOnes]
+  · right; rw [LocalAnalysis.UniquenessCase.PartTwo.s1611e3_permAct_allOnes]
 
 theorem coreAct_mk_eq (γ : Perm (Fin 6)) {a b : ↥(G6.coreMod 6)}
     (h : (QuotientGroup.mk a : ↥(G6.coreMod 6) ⧸
@@ -293,10 +300,10 @@ theorem s134_not_L32 (S : A6.Setting134 G T L V) :
     ¬ LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1 := by
   intro hl
   obtain ⟨e6⟩ := s134_isA6On S
-  have hdvd := card_autOn_dvd_quot S.frame.L_le (s134_pCoreOf_L_le S)
-  rw [Nat.card_congr e6.toEquiv, A6.card_alt6] at hdvd
-  obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel hl
-  rw [Nat.card_congr e3.toEquiv, HSType.card_SL_three_two] at hdvd
+  have hdvd := card_autOn_dvd S.frame.L_le (s134_pCoreOf_L_le S)
+  rw [Nat.card_congr e6.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hdvd
+  obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two hl
+  rw [Nat.card_congr e3.toEquiv, E9P2.FinL3.card_sl3] at hdvd
   norm_num at hdvd
 
 theorem s134_lemma13_2_2_seven (hC137 : C137StatementFiveZ)
@@ -307,8 +314,8 @@ theorem s134_lemma13_2_2_seven (hC137 : C137StatementFiveZ)
     left
     have hJ := s134_thompsonJ_r1Of_eq S hT6
     have hJB : thompsonJ (baum (r1Of T L V)) = thompsonJ (r1Of T L V) :=
-      B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum _) inf_le_left
-    refine ⟨thompsonJ (r1Of T L V), B6.thompsonJ_le_baum _, ?_, ?_, ?_⟩
+      GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' _) inf_le_left
+    refine ⟨thompsonJ (r1Of T L V), C5.thompsonJ_le_baum' _, ?_, ?_, ?_⟩
     · intro h
       have hV := (s134_lemma13_2_2_six S).2.2
       rw [h] at hV

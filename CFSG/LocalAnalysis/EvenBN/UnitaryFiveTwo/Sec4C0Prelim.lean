@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4FusionThree
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckC0
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -52,8 +53,8 @@ theorem ι_comm_withT_F (h : d.Hyp) {s : SU52} (hs : ∀ z ∈ Fsub, s * z = z *
 
 theorem mem_H_of_comm (_h : d.Hyp) {g : G} (hg : ∀ z ∈ d.withT d.F, g * z = z * g) :
     g ∈ d.H ∧ ∀ f ∈ d.F, g * f = f * g :=
-  ⟨mem_centralizer_singleton_iff.2 (hg _ (mem_sup_right (mem_zpowers _))),
-    fun f hf => hg f (mem_sup_left hf)⟩
+  ⟨mem_centralizer_singleton_iff.2 (hg _ (Subgroup.mem_sup_right (mem_zpowers _))),
+    fun f hf => hg f (Subgroup.mem_sup_left hf)⟩
 
 theorem mem_withT_A₂_of_comm
     (h : d.Hyp) {g : G}
@@ -67,7 +68,7 @@ theorem mem_withT_A₂_of_comm
     rw [pow_succ', pow_mul, h.sq_eq_one_of_mem_zpowers hc, one_pow]
   rw [hcomm.mul_pow, hc', mul_one, ← map_pow] at hk'
   have hs1 : s ^ 2 ^ (k + 1) = 1 := d.ι_injective (hk'.trans (map_one _).symm)
-  exact mul_mem (mem_sup_left ⟨s, mem_A₂sub_of_comm_Fsub_of_pow hs hs1, rfl⟩) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left ⟨s, mem_A₂sub_of_comm_Fsub_of_pow hs hs1, rfl⟩) (Subgroup.mem_sup_right hc)
 
 theorem card_withT_A₂_eq
     (h : d.Hyp) : Nat.card (d.withT d.A₂) = 2 ^ 9 := by
@@ -104,7 +105,7 @@ theorem commutator_centralizer_eq
     obtain ⟨hgH', hgF'⟩ := h.mem_H_of_comm (hcomm g' hg')
     obtain ⟨s, hs, c, hc, rfl⟩ := h.exists_eq_ι_mul_of_comm_F hgH hgF
     obtain ⟨s', hs', c', hc', rfl⟩ := h.exists_eq_ι_mul_of_comm_F hgH' hgF'
-    rw [commutatorElement_mul_mul_eq ((h.comm_zpowers_t hc).1 _ (d.ι_mem s')).symm
+    rw [commutator_mul_commuting ((h.comm_zpowers_t hc).1 _ (d.ι_mem s')).symm
       ((h.comm_zpowers_t hc).2 c' hc') ((h.comm_zpowers_t hc').1 _ (d.ι_mem s)).symm,
       ← map_commutatorElement]
     exact d.ι_mem_pull_iff.2 (commutator_mem_A₂sub_of_comm_Fsub hs hs')
@@ -158,18 +159,18 @@ theorem mem_withT_A₂_of_mem_X₀
     h.exists_eq_ι_mul_of_comm_F hxH fun f hf => h.comm_F_of_mem_X₀ hx hf
   obtain ⟨k, hk⟩ := exists_e₂_pow_mul_mem_A₂sub hs
   have hP : d.ι (e₂SU ^ k * s) * c ∈ d.withT d.A₂ :=
-    mul_mem (mem_sup_left ⟨_, hk, rfl⟩) (mem_sup_right hc)
+    mul_mem (Subgroup.mem_sup_left ⟨_, hk, rfl⟩) (Subgroup.mem_sup_right hc)
   have he : d.ι (e₂SU ^ k) = d.ι (e₂SU ^ k * s) * c * (d.ι s * c)⁻¹ := by
     rw [map_mul]
     group
   have h1 : d.ι (e₂SU ^ k) ∈ d.pull Esub ⊓ X₀ d :=
-    Subgroup.mem_inf.2 ⟨⟨_, pow_mem (mem_sup_right (mem_zpowers _)) k, rfl⟩, by
+    Subgroup.mem_inf.2 ⟨⟨_, pow_mem (Subgroup.mem_sup_right (mem_zpowers _)) k, rfl⟩, by
       rw [he]
       exact mul_mem (h.withT_A₂_le_X₀ hP) (inv_mem hx)⟩
   rw [h.torus_inf_X₀, mem_bot] at h1
   have hk1 : e₂SU ^ k = 1 := d.ι_injective (h1.trans (map_one _).symm)
   rw [hk1, one_mul] at hk
-  exact mul_mem (mem_sup_left ⟨s, hk, rfl⟩) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left ⟨s, hk, rfl⟩) (Subgroup.mem_sup_right hc)
 
 theorem X₀_inf_H_eq
     (h : d.Hyp) : X₀ d ⊓ d.H = d.withT d.A₂ :=
@@ -188,7 +189,7 @@ theorem ι_mem_normalizer
     exact (h.comm_zpowers_t hc).1 _ (d.ι_mem s)
   rw [show d.ι s * (d.ι α * c) * (d.ι s)⁻¹ = d.ι s * d.ι α * (d.ι s)⁻¹ * (d.ι s * c * (d.ι s)⁻¹) by
     group, hct, ι_conj]
-  exact mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 (hs α hα))) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 (hs α hα))) (Subgroup.mem_sup_right hc)
 
 theorem normalizer_inf_H_eq
     (h : d.Hyp) :
@@ -205,7 +206,7 @@ theorem normalizer_inf_H_eq
       rw [mul_inv_eq_iff_eq_mul]
       exact (Commute.zpow_right (mem_centralizer_singleton_iff.1 hxH) k).eq
     rw [show x * (a * c) * x⁻¹ = x * a * x⁻¹ * (x * c * x⁻¹) by group, hct]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 hxN a).1 ha)) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hxN a).1 ha)) (Subgroup.mem_sup_right hc)
 
 end Data.Hyp
 

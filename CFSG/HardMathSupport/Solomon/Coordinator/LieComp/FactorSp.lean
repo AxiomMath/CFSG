@@ -17,7 +17,7 @@ open CFSG.Open TauCeti CFSG.Assembly.LowTwoRank CFSG.Yardstones.Md0ec50421ce4
 open CFSG.ComponentClassification.PresentationLocal (sympFour isSimpleGroup_commutator_sympFour
   isPerfect_commutator_sympFour commutatorEquivAlternating)
 open CFSG.RankThree.PartOne.KCSpComm (statedProjEquivSympFour)
-open CFSG.Monster.Existence.Compat (statedScalars_eq_bot statedProjEquivOfBot)
+open CFSG.Monster.Existence.Compat (statedProjEquivOfBot)
 
 private theorem lt_order_sp (q m : ℕ) (hq : 2 ≤ q) (hm : 2 ≤ m) (h : (m, q) ≠ (2, 2)) :
     720 < q ^ (m ^ 2) * ∏ j ∈ Finset.Icc 1 m, (q ^ (2 * j) - 1) := by
@@ -79,7 +79,7 @@ private theorem isChevSimple_of_carrier {E : Type} [Field E] [Fintype E] (r : �
     (hK : Fintype.card E = d.fieldOrder)
     (eT : d.Group ≃* StatedProj (StatedSp r ↥d.fixedField)) :
     IsChevSimple (ringChar E) (StatedProj (StatedSp r E)) := by
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite d.fixedField := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   let _ : Fintype d.fixedField := Fintype.ofFinite _
   have hcard : Fintype.card E = Fintype.card d.fixedField := by
     rw [← Nat.card_eq_fintype_card (α := d.fixedField), ValidLieTypeIndex.card_fixedField]
@@ -157,14 +157,14 @@ theorem spFactorFacts_holds : SpFactorFacts := by
   refine ⟨?_, ?_, ?_⟩
   · obtain ⟨hperf, -, -⟩ := CFSG.LieType.Universal.Symplectic.isQuasisimple m E (by omega) hF
     exact hperf.commutator_eq_top
-  · exact isChevSimple_congr (CFSG.LieType.Universal.Symplectic.centerQuotientEquiv m E).symm
+  · exact LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (CFSG.LieType.Universal.Symplectic.centerQuotientEquiv m E).symm
       (isChevSimple_statedProj_sp m hm hne)
   · rintro ⟨e⟩
     exact (spAltSixFacts_holds E m hm hne).elim e
 
 private noncomputable def spFourEquiv {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
     StatedSp 2 k ≃* sympFour :=
-  (statedProjEquivOfBot (StatedSp 2 k) (statedScalars_eq_bot hk)).symm.trans
+  (statedProjEquivOfBot (StatedSp 2 k) (LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hk)).symm.trans
     (statedProjEquivSympFour hk)
 
 private theorem map_commutator_spFourEquiv {k : Type} [Field k] [Finite k]
@@ -199,5 +199,63 @@ theorem spFourTwoFacts_holds : SpFourTwoFacts := by
         (QuotientGroup.quotientBot.trans (e.trans commutatorEquivAlternating))⟩⟩
   · rw [hcen, Subgroup.card_bot]
     omega
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution.Models.SymplecticPairs (longBlockEquivOne)
+
+public theorem typeSp_four_le_card {K : Type} [Field K] [Finite K]
+    (hq : CFSG.IsQuasisimple ↥(commutator (StatedSp 1 K))) : 4 ≤ Nat.card K := by
+  by_contra hlt
+  have h2 : 2 ≤ Nat.card K := Nat.succ_le_of_lt Finite.one_lt_card
+  have hcard : Nat.card K = 2 ∨ Nat.card K = 3 := by omega
+  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) K) :=
+    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable K hcard
+  have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) :=
+    Group.isSolvable_of_isSolvable_injective
+      (f := (Matrix.SpecialLinearGroup.toGL :
+        Matrix.SpecialLinearGroup (Fin 2) K →* Matrix.GeneralLinearGroup (Fin 2) K))
+      Matrix.SpecialLinearGroup.toGL_injective
+  have : Group.IsSolvable (StatedSp 1 K) :=
+    Group.isSolvable_of_surjective (f := (longBlockEquivOne K).toMonoidHom)
+      (longBlockEquivOne K).surjective
+  have : Group.IsSolvable ↥(commutator (StatedSp 1 K)) :=
+    Group.isSolvable_of_isSolvable_injective
+      (f := (commutator (StatedSp 1 K)).subtype) Subtype.val_injective
+  have : Group.IsPerfect ↥(commutator (StatedSp 1 K)) := hq.1
+  have : Nontrivial ↥(commutator (StatedSp 1 K)) :=
+    CFSG.LocalCores.isQuasisimple_nontrivial hq
+  exact Group.IsPerfect.not_isSolvable ↥(commutator (StatedSp 1 K)) inferInstance
+
+end CFSG.StandardType
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem exists_statedClassicalModel_psp {S : Type} [Group S]
+    (idx : TauCeti.ValidLieTypeIndex)
+    (hsp : (∃ r q, idx.1 = .B r q ∧ (q.p = 2 ∨ r = 2)) ∨ ∃ r q, idx.1 = .C r q)
+    (e : S ≃* (TauCeti.CFSGIndex.lie idx).Group) :
+    ∃ r f : ℕ, StatedClassicalModel S .PSp r (lieIndexChar idx.1) f := by
+  obtain ⟨d, hv⟩ := idx
+  rcases hsp with ⟨r, q, hd, hq⟩ | ⟨r, q, hd⟩
+  · dsimp only at hd
+    subst hd
+    have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
+      ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
+    rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
+    · exact ⟨2, q.exponent, CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e⟩
+    · have hq2 : q.p = 2 := hq.resolve_right (by omega)
+      exact ⟨r, q.exponent,
+        CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hq2 hr3 e⟩
+  · dsimp only at hd
+    subst hd
+    exact ⟨r, q.exponent, CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv e⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

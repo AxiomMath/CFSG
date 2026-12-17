@@ -10,6 +10,7 @@ import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Ten
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.Shared
 import CFSG.RankThree.PartOne.KE.CTCasesCycloGlue
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -25,18 +26,10 @@ open CFSG.RankThree.Classical2 (twisted_E6_full_rational_fixed_group_order)
 open CFSG.RankThree.PartOne.KE.CTCyclo (key_data cycloIdx)
 
 
-theorem twE6_zmod7_phi10_ne : ∀ x : ZMod 7, x ^ 4 - x ^ 3 + x ^ 2 - x + 1 ≠ 0 := by
-  decide
-
-theorem twE6_p_eq_five_or_seven {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hp7 : ¬ 7 < p) :
-    p = 5 ∨ p = 7 := by
-  have : p ≤ 7 := by omega
-  interval_cases p <;> first | omega | (exfalso; revert hp; norm_num)
-
 theorem twE6_phi10_small {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hp7 : ¬ 7 < p)
     (hpq : ¬ p ∣ q) (h : (p : ℤ) ∣ (exhaustionPhi 10).eval (q : ℤ)) :
     (p : ℤ) ∣ (exhaustionPhi 2).eval (q : ℤ) := by
-  rcases twE6_p_eq_five_or_seven hp hp5 hp7 with rfl | rfl
+  rcases E7_p_eq_five_or_seven hp hp5 hp7 with rfl | rfl
   · have hsum_eq : ∑ j ∈ Finset.range 5, (-1 * (q : ℤ)) ^ j = (exhaustionPhi 10).eval (q : ℤ) := by
       simp only [exhaustionPhi, Finset.sum_range_succ, Finset.sum_range_zero,
         Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
@@ -55,7 +48,7 @@ theorem twE6_phi10_small {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hp7 : ¬ 7 
     simp only [exhaustionPhi, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow,
       Polynomial.eval_X, Polynomial.eval_one, Int.cast_add, Int.cast_sub, Int.cast_pow,
       Int.cast_one] at hz
-    exact twE6_zmod7_phi10_ne _ hz
+    exact E7_zmod7_phi10_ne _ hz
 
 theorem exists_mem_row_twE6 {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q)
     (h : p ∣ q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) *
@@ -122,7 +115,7 @@ theorem twE6CrossRankStep : TwE6CrossRankStep := by
   have : Finite (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) := Subtype.finite
   have : Finite (graphFixedRootGroup TwistTag.E6 k σ₀.toRingHom) := Subtype.finite
   have hf : 1 ≤ p * d := Nat.mul_le_mul hp.one_lt.le hd
-  have hpq : ¬ p ∣ ℓ ^ (p * d) := OFRC.not_dvd_pow_of_ne hp hℓ hne
+  have hpq : ¬ p ∣ ℓ ^ (p * d) := not_dvd_pow hp hℓ hne
   have hcong : ((ℓ ^ (p * d) : ℕ) : ZMod p) = ((ℓ ^ d : ℕ) : ZMod p) := by
     rw [pow_mul']
     exact OFRC.natCast_pow_prime _

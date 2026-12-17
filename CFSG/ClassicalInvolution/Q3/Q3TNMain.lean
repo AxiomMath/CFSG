@@ -45,19 +45,6 @@ theorem mem_centralizer_of_commutator_mem_center {T : Subgroup Y} (hT : IsCompon
   rw [hTg, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
   exact hmem
 
-omit [Finite Y] in
-theorem mem_normalizer_of_conjSub_eq {T : Subgroup Y} {g : Y} (h : conjSub g T = T) :
-    g ∈ Subgroup.normalizer (T : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have := conj_mem_conjSub (n := g) hy
-    rwa [h] at this
-  · intro hy
-    rw [← h, mem_conjSub_iff] at hy
-    simpa [mul_assoc] using hy
-
 theorem le_normalizer_of_tight (hO : classicalInvolutionOddCore Y = ⊥) {z : Y} {L : Subgroup Y}
     (hz : IsClassicalMember3 L z) {T : Subgroup Y} (hT : IsComponentOf T ⊤) (hTL : T ⊔ L = ⊤)
     (hTz : ¬ T ≤ Subgroup.centralizer ({z} : Set Y)) : L ≤ Subgroup.normalizer (T : Set Y) := by
@@ -108,7 +95,7 @@ theorem le_normalizer_of_tight (hO : classicalInvolutionOddCore Y = ⊥) {z : Y}
     omega
   refine le_of_forall_oddPrimePow_mem hz fun g hgL p k hp hp2 hg => ?_
   by_contra hgN
-  have hgT : conjSub g T ≠ T := fun h => hgN (mem_normalizer_of_conjSub_eq h)
+  have hgT : conjSub g T ≠ T := fun h => hgN (Asc77.ih8_mem_normalizer_of_conjSub_eq h)
   have hgodd : Odd (orderOf (π g)) := by
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp
       ((orderOf_map_dvd π g).trans (orderOf_dvd_of_pow_eq_one hg))

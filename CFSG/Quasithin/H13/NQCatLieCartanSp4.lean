@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQCatLieCartanTools
 public import CFSG.Quasithin.H13.NQCatCartanSp4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -71,17 +73,11 @@ theorem eq_xC_mul_xAB_of_commute [CharP K 2] {u : StatedSp 2 K} (hu : u ∈ unip
     mul_left_cancel ((xB_mul (0 : K) 0).trans (by rw [add_zero, mul_one]))
   exact ⟨c₀, c₁, by rw [hA0, hB0, one_mul, mul_one]⟩
 
-theorem eq_one_of_mul_self [CharP K 2] {t : K} (h : t * t = 1) : t = 1 := by
-  have h3 : (t - 1) ^ 2 = 0 := by
-    have h5 : (2 : K) = 0 := CharTwo.two_eq_zero
-    linear_combination h + (1 - t) * h5
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h3)
-
 theorem torusConcl_sp4 [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K) :
     TorusConcl (StatedSp 2 K) True := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_unipotent (K := K) 2 2
-  have hU : IsSylowTwoOf (unipotent 2 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+  have hU : IsSylowTwoOf (unipotent 2 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   have hHN : torus 2 K ≤ Subgroup.normalizer (unipotent 2 K : Set (StatedSp 2 K)) := by
     rw [normalizer_unipotent]
     exact torus_le_borelSubgroup
@@ -92,7 +88,7 @@ theorem torusConcl_sp4 [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K) :
     have h1 : (⟨b, hb⟩ * (⟨torusHom (diagHom 2 K ⟨b, hb⟩),
         torus_le_borelSubgroup ⟨_, rfl⟩⟩ : borelSubgroup 2 K)⁻¹ : borelSubgroup 2 K) ∈
         (diagHom 2 K).ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, CartanSp4.diagHom_torusHom, mul_inv_cancel]
+      rw [MonoidHom.mem_ker, map_mul, map_inv, LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom, mul_inv_cancel]
     rw [ker_diagHom, Subgroup.mem_subgroupOf] at h1
     have e : b = (b * (torusHom (diagHom 2 K ⟨b, hb⟩))⁻¹) * torusHom (diagHom 2 K ⟨b, hb⟩) := by
       group
@@ -169,7 +165,7 @@ theorem torusConcl_sp4 [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K) :
         nlinarith
       · have ha := (mul_left_eq_self₀.1 (hfix t x₀ ht).1).resolve_right hx₀
         have hb := (mul_left_eq_self₀.1 (hfix t x₁ ht).2).resolve_right hx₁
-        have h0' : t 0 = 1 := Units.ext (eq_one_of_mul_self ha)
+        have h0' : t 0 = 1 := Units.ext (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one ha)
         have h1' : t 1 = 1 := by
           rw [h0', Units.val_one, one_mul] at hb
           exact Units.ext hb
@@ -193,7 +189,7 @@ theorem torusConcl_sp4 [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K) :
         omega
       · have ha := (mul_left_eq_self₀.1 (hfix _ x₀ hs).1).resolve_right hx₀
         simp only [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_same] at ha
-        exact Units.ext (eq_one_of_mul_self ha)
+        exact Units.ext (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one ha)
   ·
     push Not at h0
     obtain ⟨x₁, hx₁⟩ : ∃ x : E, (β x).2 ≠ 0 := by

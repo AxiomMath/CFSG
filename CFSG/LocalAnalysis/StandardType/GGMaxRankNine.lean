@@ -57,7 +57,7 @@ private lemma l6m9_det_C : ¬ (3 : ℤ) ∣ (CartanMatrix.C 9).det :=
        2, 4, 6, 8, 10, 12, 14, 16, 9])
     (CartanMatrix.C 9) 2 (by decide +kernel) (by norm_num)
 
-private lemma l6m9_det_D : ¬ (3 : ℤ) ∣ (CartanMatrix.D 9).det :=
+private lemma l6m9_det_D : ¬ (3 : ℤ) ∣ ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev).det :=
   l6m9_det_of_mul
     (!![4, 4, 4, 4, 4, 4, 4, 2, 2;
        4, 8, 8, 8, 8, 8, 8, 4, 4;
@@ -68,7 +68,7 @@ private lemma l6m9_det_D : ¬ (3 : ℤ) ∣ (CartanMatrix.D 9).det :=
        4, 8, 12, 16, 20, 24, 28, 14, 14;
        2, 4, 6, 8, 10, 12, 14, 9, 7;
        2, 4, 6, 8, 10, 12, 14, 7, 9])
-    (CartanMatrix.D 9) 4 (by decide +kernel) (by norm_num)
+    ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev) 4 (by decide +kernel) (by norm_num)
 
 private lemma l6m9_A9_off :
     ∀ a b : Fin 9, a ≠ b →
@@ -104,8 +104,9 @@ private lemma l6m9_C9_off :
 
 private lemma l6m9_D9_off :
     ∀ a b : Fin 9, a ≠ b →
-      (((ggCoxeterMatrixD 9).M a b = 2 ∧ CartanMatrix.D 9 a b = 0) ∨
-       ((ggCoxeterMatrixD 9).M a b = 3 ∧ CartanMatrix.D 9 a b = -1)) := by
+      (((ggCoxeterMatrixD 9).M a b = 2 ∧ (CartanMatrix.D 9).submatrix Fin.rev Fin.rev a b = 0) ∨
+       ((ggCoxeterMatrixD 9).M a b = 3 ∧ (CartanMatrix.D 9).submatrix Fin.rev Fin.rev a b
+           = -1)) := by
   intro a b hab
   fin_cases a <;> fin_cases b <;>
     first
@@ -250,7 +251,7 @@ private lemma l6m9_not_dvd_det {Λ : Type} [Fintype Λ] [DecidableEq Λ]
       have hMe : ∀ a b : Fin 9, M (e a) (e b) = (ggCoxeterMatrixD 9).M a b := by
         intro a b
         rw [hD, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-      have hCsub : C.submatrix e e = CartanMatrix.D 9 := by
+      have hCsub : C.submatrix e e = (CartanMatrix.D 9).submatrix Fin.rev Fin.rev := by
         ext a b
         by_cases hab : a = b
         · subst hab

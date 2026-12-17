@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.Ree.Model.JTHyp
 public import CFSG.Walter.Ree.Model.FusionCheck
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 

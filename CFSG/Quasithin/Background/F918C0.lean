@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F918P6
 public import CFSG.Quasithin.Background.B1MoreElevenC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -107,7 +109,7 @@ theorem exists_isIrrPlusTildeU (h : HypF918 T V L V₁ Vp H K) :
       I' := by
     unfold subM tildeOf
     rw [secImg_secPre]
-    exact map_subtype_subgroupOf' I'
+    exact map_subtype_subgroupOf_eq I'
   refine ⟨secPre (Subgroup.normalizer (V₁ : Set G)) V₁ Y, le_secPre Subgroup.le_normalizer Y,
     secPre_le hV₁U hYU, ⨆ y ∈ autIH V₁ Vp H T, y • I₀,
     fun t ht w hw => smul_mem_biSup_smul ht hw, ?_⟩

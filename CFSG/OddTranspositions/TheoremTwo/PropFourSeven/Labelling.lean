@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.SixTenPetersen
 public import CFSG.GroupTheory.SymmetricFiveTranspositions
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -30,12 +31,6 @@ noncomputable abbrev labelOf {α : Set G}
     (QuotientGroup.mk' (CFSG.solvableRadical (Halpha D α))))
 
 omit [Finite G] in
-theorem conj_conj_inv (g x : G) : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-
-omit [Finite G] in
-theorem conj_inv_conj (g x : G) : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-
-omit [Finite G] in
 theorem mem_DalphaStar_conj_iff (hN : IsNormalSet D) (g : G) {θ : Set G} {x : G} :
     x ∈ DalphaStar D ((fun y => g * y * g⁻¹) '' θ) ↔ g⁻¹ * x * g ∈ DalphaStar D θ := by
   constructor
@@ -44,7 +39,7 @@ theorem mem_DalphaStar_conj_iff (hN : IsNormalSet D) (g : G) {θ : Set G} {x : G
     rwa [image_conj_inv_image_conj, inv_inv] at h
   · intro hx
     have h := DalphaStar.conj hN hx g
-    rwa [conj_inv_conj] at h
+    rwa [conj_cancel] at h
 
 omit [Finite G] in
 theorem mem_Dalpha_conj_iff (hN : IsNormalSet D) (g : G) {θ β : Set G} :
@@ -59,16 +54,6 @@ theorem mem_Dalpha_conj_iff (hN : IsNormalSet D) (g : G) {θ β : Set G} :
     rwa [image_conj_image_conj_inv] at h
 
 omit [Finite G] in
-theorem commute_conj_iff (g x y : G) : Commute (g * x * g⁻¹) (g * y * g⁻¹) ↔ Commute x y := by
-  constructor
-  · intro h
-    have := h.map (MulAut.conj g⁻¹).toMonoidHom
-    simpa [MulAut.conj_apply, mul_assoc] using this
-  · intro h
-    have := h.map (MulAut.conj g).toMonoidHom
-    simpa [MulAut.conj_apply, mul_assoc] using this
-
-omit [Finite G] in
 theorem S5Labelling.conj (hN : IsNormalSet D) {θ : Set G} {ψ : G → Perm (Fin 5)}
     (h : S5Labelling D θ ψ) (g : G) :
     S5Labelling D ((fun x => g * x * g⁻¹) '' θ) (fun x => ψ (g⁻¹ * x * g)) := by
@@ -77,18 +62,18 @@ theorem S5Labelling.conj (hN : IsNormalSet D) {θ : Set G} {ψ : G → Perm (Fin
     exact h.mem _ ((mem_DalphaStar_conj_iff hN g).mp hx)
   · intro σ hσ
     obtain ⟨x, hx, rfl⟩ := h.surj σ hσ
-    refine ⟨g * x * g⁻¹, (mem_DalphaStar_conj_iff hN g).mpr (by rwa [conj_conj_inv]), ?_⟩
-    simp only [conj_conj_inv]
+    refine ⟨g * x * g⁻¹, (mem_DalphaStar_conj_iff hN g).mpr (by rwa [conj_cancel_left]), ?_⟩
+    simp only [conj_cancel_left]
   · intro x hx y hy
     have hx' := (mem_DalphaStar_conj_iff hN g).mp hx
     have hy' := (mem_DalphaStar_conj_iff hN g).mp hy
     have key := h.comm _ hx' _ hy'
-    rw [← commute_conj_iff g⁻¹ x y, inv_inv, key]
+    rw [← commute_conj_iff_L6 g⁻¹ x y, inv_inv, key]
     constructor
     · rintro (he | he)
       · left
         have := congrArg (fun t => g * t * g⁻¹) he
-        simpa only [conj_inv_conj] using this
+        simpa only [conj_cancel] using this
       · exact Or.inr he
     · rintro (rfl | he)
       · exact Or.inl rfl
@@ -112,21 +97,21 @@ theorem mem_Phi_conj_iff (hN : IsNormalSet D) (g : G) {θ : Set G} {x y : G} :
   · rintro ⟨hy, hall⟩
     refine ⟨(mem_DalphaStar_conj_iff hN g).mp hy, fun t ht htx hty => ?_⟩
     have ht' : g * t * g⁻¹ ∈ DalphaStar D ((fun z => g * z * g⁻¹) '' θ) :=
-      (mem_DalphaStar_conj_iff hN g).mpr (by rwa [conj_conj_inv])
+      (mem_DalphaStar_conj_iff hN g).mpr (by rwa [conj_cancel_left])
     have key := hall _ ht'
-      (fun he => htx (by simpa [conj_conj_inv] using congrArg (fun s => g⁻¹ * s * g) he))
-      (fun he => hty (by rw [← he, conj_conj_inv]))
-    rw [← commute_conj_iff g t x, key, ← commute_conj_iff g t (g⁻¹ * y * g), conj_inv_conj]
+      (fun he => htx (by simpa [conj_cancel_left] using congrArg (fun s => g⁻¹ * s * g) he))
+      (fun he => hty (by rw [← he, conj_cancel_left]))
+    rw [← commute_conj_iff_L6 g t x, key, ← commute_conj_iff_L6 g t (g⁻¹ * y * g), conj_cancel]
   · rintro ⟨hy, hall⟩
     refine ⟨(mem_DalphaStar_conj_iff hN g).mpr hy, fun t ht htx hty => ?_⟩
     have ht' := (mem_DalphaStar_conj_iff hN g).mp ht
     have key := hall _ ht'
-      (fun he => htx (by rw [← conj_inv_conj g t, he]))
-      (fun he => hty (by rw [← conj_inv_conj g t, he, conj_inv_conj]))
+      (fun he => htx (by rw [← conj_cancel g t, he]))
+      (fun he => hty (by rw [← conj_cancel g t, he, conj_cancel]))
     have e1 : Commute t (g * x * g⁻¹) ↔ Commute (g⁻¹ * t * g) x := by
-      rw [← commute_conj_iff g (g⁻¹ * t * g) x, conj_inv_conj]
+      rw [← commute_conj_iff_L6 g (g⁻¹ * t * g) x, conj_cancel]
     have e2 : Commute t y ↔ Commute (g⁻¹ * t * g) (g⁻¹ * y * g) := by
-      rw [← commute_conj_iff g (g⁻¹ * t * g) (g⁻¹ * y * g), conj_inv_conj, conj_inv_conj]
+      rw [← commute_conj_iff_L6 g (g⁻¹ * t * g) (g⁻¹ * y * g), conj_cancel, conj_cancel]
     rw [e1, e2]
     exact key
 

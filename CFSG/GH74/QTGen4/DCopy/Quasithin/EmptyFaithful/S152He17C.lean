@@ -33,7 +33,7 @@ theorem input15204BranchBQuasi_of_rest2_F4
   have hRN : rOf T Mc M K₁ ≤ Subgroup.normalizer (Lc : Set G) := tail.hyp.radical.1.trans hNG
   obtain ⟨-, -, h3⟩ := hC27 G (g0Of T Mc M K₁) (rOf T Mc M K₁) (M ⊓ g0Of T Mc M K₁) Lc _
     tail.hyp tail.comp (isQuasisimple_quot tail.comp hq)
-    (CFSG.Quasithin.CT.CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
+    (CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
   have hrest := h G T Mc M H K₁ K₂ π c Lc tail hYL hnot hq
   rcases h3 with ⟨hblk, ha⟩ | hb | hc3 | hd | he | hf | hg | hh
   · rcases ha with ⟨hlin, -⟩ | ⟨hA5, -⟩ | ⟨hA7, -, e, P, hP, hmap⟩ | ⟨hA7, -, e, P, hP, hmap⟩

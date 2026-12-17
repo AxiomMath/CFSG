@@ -39,14 +39,9 @@ theorem conjugate_eq_map (X : Subgroup G) (g : G) :
     CFSG.conjugate X g = X.map (MulAut.conj g⁻¹).toMonoidHom :=
   rfl
 
-theorem mem_conjugate_iff {X : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate X g ↔ g * x * g⁻¹ ∈ X := by
-  rw [CFSG.conjugate, Subgroup.mem_map_equiv]
-  simp
-
 theorem conj_mem_conjugate {X : Subgroup G} {x : G} (g : G) (hx : x ∈ X) :
     g⁻¹ * x * g ∈ CFSG.conjugate X g := by
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   simpa [mul_assoc] using hx
 
 theorem conjugate_mem_conjSubgroupsBy {T L : Subgroup G} {s : G} (hs : s ∈ fsuM T L) :
@@ -139,3 +134,29 @@ theorem conjugate_mem_cComp_fsuM (hloc : quasithinIsLocal T L) {s : G} (hs : s �
 end Orbit
 
 end CFSG.Quasithin.Vol2.Ch10.SecA
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {I : Subgroup G}
+
+public theorem T1_normal (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
+    (hyp : Hyp10 G T L I) : T ≤ Subgroup.normalizer (T1 T L : Set G) := by
+  have h2 := SecA.index_T1 h37 h38 hyp
+  have hn : ((T1 T L).subgroupOf T).Normal := Subgroup.normal_of_index_eq_two h2
+  intro s hs
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  constructor
+  · intro hx
+    have := hn.conj_mem ⟨x, hx.1⟩ hx ⟨s, hs⟩
+    rw [Subgroup.mem_subgroupOf] at this
+    simpa using this
+  · intro hx
+    have := hn.conj_mem ⟨s * x * s⁻¹, hx.1⟩ hx ⟨s⁻¹, T.inv_mem hs⟩
+    rw [Subgroup.mem_subgroupOf] at this
+    simpa [mul_assoc] using this
+
+end CFSG.Quasithin.Vol2.Ch10.SecB

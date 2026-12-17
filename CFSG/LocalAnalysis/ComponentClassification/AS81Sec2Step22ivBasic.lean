@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Planes
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,14 +24,6 @@ variable {G : Type} [Group G] [Finite G]
 section Closure
 
 omit [Finite G] in
-theorem map_conj_rightConjugate (X : Subgroup G) (p y : G) :
-    (rightConjugate X p).map (MulAut.conj y).toMonoidHom = rightConjugate X (p * y⁻¹) := by
-  ext x
-  rw [mem_rightConjugate_iff, mem_map_equiv, mem_rightConjugate_iff]
-  simp only [MulAut.conj_symm_apply, mul_inv_rev, inv_inv]
-  group
-
-omit [Finite G] in
 theorem rightConjugate_le_conjClosure (X : Subgroup G) {P : Subgroup G} {p : G} (hp : p ∈ P) :
     rightConjugate X p ≤ conjClosure X P :=
   le_iSup (fun q : P => rightConjugate X q) ⟨p, hp⟩
@@ -37,40 +35,21 @@ theorem le_conjClosure_self (X P : Subgroup G) : X ≤ conjClosure X P := by
 
 theorem le_normalizer_conjClosure (X P : Subgroup G) :
     P ≤ normalizer (conjClosure X P : Set G) := fun q hq =>
-  AS76b.mem_normalizer_of_map_conj_le (by
+  mem_normalizer_of_map_le (by
     rw [conjClosure, Subgroup.map_iSup]
     refine iSup_le fun p => ?_
-    rw [map_conj_rightConjugate]
+    rw [GMS78.Sec3.map_conj_rightConjugate]
     exact rightConjugate_le_conjClosure X (P.mul_mem p.2 (P.inv_mem hq)))
 
 theorem mem_normalizer_conjClosure {X P : Subgroup G} {y : G}
     (hyX : y ∈ normalizer (X : Set G)) (hyP : y ∈ normalizer (P : Set G)) :
     y ∈ normalizer (conjClosure X P : Set G) :=
-  AS76b.mem_normalizer_of_map_conj_le (by
+  mem_normalizer_of_map_le (by
     rw [conjClosure, Subgroup.map_iSup]
     refine iSup_le fun p => ?_
-    rw [map_conj_rightConjugate, show (p : G) * y⁻¹ = y⁻¹ * (y * p * y⁻¹) by group,
+    rw [GMS78.Sec3.map_conj_rightConjugate, show (p : G) * y⁻¹ = y⁻¹ * (y * p * y⁻¹) by group,
       ← rightConjugate_mul, (rightConjugate_eq_self_iff X y⁻¹).mpr (inv_mem hyX)]
     exact rightConjugate_le_conjClosure X ((mem_normalizer_iff.mp hyP p).mp p.2))
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer_left {X N : Subgroup G}
-    (hX : X ≤ normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  set M := normalizer (N : Set G)
-  have hNM : N ≤ M := le_normalizer
-  have : (N.subgroupOf M).Normal := normal_in_normalizer
-  have hc : ∀ Y : Subgroup G, Y ≤ M → Nat.card (Y.subgroupOf M) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (subgroupOfEquivOfLe hY).toEquiv
-  have h1 := relIndex_mul_card (H := N.subgroupOf M) (K := X.subgroupOf M ⊔ N.subgroupOf M)
-  have h2 := relIndex_mul_card (H := N.subgroupOf M) (K := X.subgroupOf M)
-  rw [relIndex_sup_right, inf_of_le_left (le_sup_right : N.subgroupOf M ≤ _)] at h1
-  rw [← subgroupOf_sup hX hNM, hc _ (sup_le hX hNM), hc N hNM] at h1
-  have hinf : X.subgroupOf M ⊓ N.subgroupOf M = (X ⊓ N).subgroupOf M :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [inf_comm, hinf, hc _ (inf_le_left.trans hX), hc X hX] at h2
-  rw [← h1, ← h2]
-  ring
 
 omit [Finite G] in
 theorem eq_or_eq_of_index_four {K H X : Subgroup G} {y : G}
@@ -88,7 +67,7 @@ theorem eq_or_eq_of_index_four {K H X : Subgroup G} {y : G}
     have hdvd : K.relIndex X ∣ 4 := ⟨_, hm.symm⟩
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     interval_cases h : K.relIndex X <;> first | rfl | omega
-  obtain ⟨x, hxX, hxK⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hKX (Ne.symm hXK))
+  obtain ⟨x, hxX, hxK⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hKX (Ne.symm hXK))
   have hyx : y * x * y⁻¹ ∈ X := (mem_normalizer_iff.mp hyX x).mp hxX
   have hyxK : y * x * y⁻¹ ∉ K := fun h => hxK (by
     have := (mem_normalizer_iff.mp (inv_mem hyK) _).mp h
@@ -120,7 +99,7 @@ theorem conjClosure_le_sec2S : conjClosure (F ⊓ A) (sec2P E) ≤ sec2S A R E F
   rw [inv_inv] at hc
   have hx' : x = (p * x * p⁻¹) * ((p * x * p⁻¹)⁻¹ * p⁻¹ * (p * x * p⁻¹) * p) := by group
   rw [hx']
-  exact mul_mem (mem_sup_left hx.1) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left hx.1) (Subgroup.mem_sup_right hc)
 
 theorem mem_of_conj_mul_inv_mem {y : G} (hyA : y ∈ A)
     (hyfix : ∀ w ∈ E ⊓ F ⊓ A, y * w * y⁻¹ = w → w = 1) {c : G}
@@ -128,13 +107,13 @@ theorem mem_of_conj_mul_inv_mem {y : G} (hyA : y ∈ A)
     (hcy : c⁻¹ * (y * c * y⁻¹) ∈ E) : c ∈ E := by
   obtain ⟨hD, T, hT⟩ := exists_pointsData h11 hE16 hF hL hodd
   have hCE := mem_of_mem_centralizer_of_frame hF hL hodd
-  have hPR := sec2P_inf_normalizer_eq hD hT hCE (isPGroup_two_of_isElemAbelian hF.elemE)
+  have hPR := sec2P_inf_normalizer_eq hD hT hCE (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE)
   have hZE : sec2Z A E F ≤ E := by rw [hF.sec2Z_eq]; exact inf_le_left.trans inf_le_left
   rw [← hPR]
   refine ⟨(mem_centralizerMod.mp hc).1, centralizer_le_normalizer _
     (mem_centralizer_iff.mpr fun r hr => ?_)⟩
   set e := c⁻¹ * (y * c * y⁻¹) with he
-  have hk : r⁻¹ * c⁻¹ * r * c ∈ sec2Z A E F := (mem_centralizerMod.mp hc).2.2 r (mem_sup_left hr)
+  have hk : r⁻¹ * c⁻¹ * r * c ∈ sec2Z A E F := (mem_centralizerMod.mp hc).2.2 r (Subgroup.mem_sup_left hr)
   have hrE : r ∈ E := hF.R_le_E hr
   have hyr : y * r * y⁻¹ = r := by
     rw [mem_centralizer_iff.mp (hF.sylowR.le hr) y hyA, mul_inv_cancel_right]
@@ -175,7 +154,7 @@ theorem mem_centralizerMod_of_commutator_mem {f p : G} (hf : f ∈ F) (hfE : f �
     congrArg Subtype.val (hF.elemF.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hQ : rightConjugate R p ∈ pointsIn R E := rightConjugate_mem_pointsIn hD.self_mem hpN
   have hfQ : f ∈ normalizer (rightConjugate R p : Set G) := by
-    refine Sec2.mem_normalizer_of_forall_conj_mem fun q hq => ?_
+    refine mem_normalizer_of_forall_conj_mem fun q hq => ?_
     rw [mem_rightConjugate_iff] at hq ⊢
     obtain ⟨r, hr, rfl⟩ : ∃ r ∈ R, p⁻¹ * r * p = q := ⟨p * q * p⁻¹, hq, by group⟩
     have hfr : f * r * f⁻¹ = r := by rw [hFcomm f hf r (hF.R_le_F hr), mul_inv_cancel_right]
@@ -218,13 +197,13 @@ theorem exists_commutator_not_mem :
     have hpN := Sec2.sec2P_le E hp
     have hle : rightConjugate F p ≤ E ⊔ F := fun x hx => by
       rw [mem_rightConjugate_iff] at hx
-      obtain ⟨a, ha, s, hs, hx'⟩ := exists_eq_mul_of_le_sup hRA hF.R_le_F hF.F_le hx
+      obtain ⟨a, ha, s, hs, hx'⟩ := exists_mul_of_mem_E hRA hF.R_le_F hF.F_le hx
       have hxe : x = (a * (a⁻¹ * p⁻¹ * a * p)) * (p⁻¹ * s * p) := by
         rw [show a = p * x * p⁻¹ * s⁻¹ by rw [hx']; group]
         group
       rw [hxe]
-      refine mul_mem (mul_mem (mem_sup_right ha.1) (mem_sup_left (hno a ha p hp))) ?_
-      exact mem_sup_left ((mem_normalizer_iff.mp (inv_mem hpN) s).mp (hF.R_le_E hs) |>
+      refine mul_mem (mul_mem (Subgroup.mem_sup_right ha.1) (Subgroup.mem_sup_left (hno a ha p hp))) ?_
+      exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp (inv_mem hpN) s).mp (hF.R_le_E hs) |>
         fun h => by simpa using h)
     have hFp := AS76b.isElemAbelian_rightConjugate hF.elemF p
     have hD := isElemAbelian_sup_of_le_centralizer hFp hF.elemR
@@ -269,14 +248,14 @@ theorem sup_inf_sec2P_eq :
   have hyT : y ∈ normalizer (T : Set G) :=
     mem_normalizer_conjClosure (inf_normalizer_le_normalizer_inf ⟨hyF, le_normalizer hyA⟩) hyP
   have hyX : y ∈ normalizer (((T ⊓ sec2P E) ⊔ E : Subgroup G) : Set G) :=
-    mem_normalizer_sup (inf_normalizer_le_normalizer_inf ⟨hyT, hyP⟩) hyE
+    mem_normalizer_sup_of_mem (inf_normalizer_le_normalizer_inf ⟨hyT, hyP⟩) hyE
   rcases eq_or_eq_of_le_centralizerMod h11 hE16 hF hL hodd hyA hyE hyfix le_sup_right hXC hyX
     with h | h
   · exfalso
     obtain ⟨f, hf, p, hp, hfp⟩ := exists_commutator_not_mem h11 hE16 hF hL hodd
     apply hfp
     rw [← h]
-    refine mem_sup_left ⟨?_, ?_⟩
+    refine Subgroup.mem_sup_left ⟨?_, ?_⟩
     · have h1 : f⁻¹ ∈ T := le_conjClosure_self _ _ ((F ⊓ A).inv_mem hf)
       have h2 : p⁻¹ * f * p ∈ T := rightConjugate_le_conjClosure _ hp (by
         rw [mem_rightConjugate_iff]
@@ -293,9 +272,9 @@ theorem conjClosure_sup_eq_sec2S : conjClosure (F ⊓ A) (sec2P E) ⊔ E = sec2S
   obtain ⟨hES, -⟩ := le_sec2S_and_le_sec2S (A := A) (R := R) (g := g) hF
   have hRA : R ≤ centralizer (A : Set G) := hF.sylowR.le
   refine le_antisymm (sup_le hTS hES) (sup_le (fun f hf => ?_) ?_)
-  · obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hF.R_le_F hF.F_le hf
-    exact mul_mem (mem_sup_left (le_conjClosure_self _ _ ⟨ha.1, ha.2⟩))
-      (mem_sup_right (hF.R_le_E hr))
+  · obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hF.R_le_F hF.F_le hf
+    exact mul_mem (Subgroup.mem_sup_left (le_conjClosure_self _ _ ⟨ha.1, ha.2⟩))
+      (Subgroup.mem_sup_right (hF.R_le_E hr))
   · rw [← sup_inf_sec2P_eq h11 hE16 hF hL hodd]
     exact sup_le_sup_right inf_le_left E
 
@@ -303,7 +282,7 @@ theorem four_pow_four_le_card_conjClosure_of_le (h : E ⊓ A ≤ conjClosure (F 
     4 ^ 4 ≤ Nat.card (conjClosure (F ⊓ A) (sec2P E)) := by
   have hTS := conjClosure_le_sec2S h11 hE16 hF hL hodd
   have hSE := sec2S_le_normalizer_left hF hL hodd
-  have hprod := card_sup_mul_card_inf_of_le_normalizer_left (hTS.trans hSE)
+  have hprod := nfCard_sup_mul_card_inf (hTS.trans hSE)
   rw [conjClosure_sup_eq_sec2S h11 hE16 hF hL hodd, card_sec2S h11 hE16 hF hL hodd,
     hF.cardE] at hprod
   have hEA : Nat.card (E ⊓ A : Subgroup G) = 16 := card_inf_left hF hodd

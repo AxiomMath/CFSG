@@ -8,6 +8,7 @@ public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -193,10 +194,6 @@ theorem zpow_eq_cases {x : J} (hx : x ^ 3 = 1) (j : ℤ) :
   · left; rw [hj, h, zpow_zero]
   · right; left; rw [hj, h, zpow_one]
   · right; right; rw [hj, h]; exact_mod_cast rfl
-
-theorem commute_of_mem_ker {π : X →* J} (hker : π.ker ≤ Subgroup.center X) {c : X}
-    (hc : c ∈ π.ker) (b : X) : Commute c b :=
-  (Subgroup.mem_center_iff.1 (hker hc) b).symm
 
 theorem exists_cover_subgroups (π : X →* J) (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center X) {x d₁ d₂ g u : J} (hd : CoverData x d₁ d₂ g u) {z : X}

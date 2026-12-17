@@ -39,7 +39,7 @@ theorem twBlock_mul_self
     (i : Fin d4.rank) : twBlock i * twBlock i = 1 := by
   rw [twBlock, ← CoxeterSystem.wordProd_append]
   refine ext_single fun k => ?_
-  rw [wordProd_smul, one_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', one_smul]
   revert i k
   decide +kernel
 
@@ -51,7 +51,7 @@ theorem height_smul_rhoPerm_neg
     height (w • (Pi.single (rhoPerm i) 1 : Fin d4.rank → ℤ)) < 0 := by
   have h := weylTwist_smul_permLattice .D4 w (Pi.single i 1)
   rw [hw, permLattice_single] at h
-  rw [h, height_permLattice]
+  rw [h, ToralSign.height_permLattice]
   exact hi
 
 theorem length_mul_twBlock_add

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14325j
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,13 +28,6 @@ theorem not_surjective_of_perfect {X : Type*} [Group X] [Group.IsPerfect X]
   apply s3_commutator_ne_top
   rw [commutator_def, ← Subgroup.map_top_of_surjective f hf, ← Subgroup.map_commutator,
     ← commutator_def, Group.IsPerfect.commutator_eq_top]
-
-theorem s3_alt_comm : ∀ σ τ : Equiv.Perm (Fin 3), Equiv.Perm.sign σ = 1 →
-    Equiv.Perm.sign τ = 1 → σ * τ = τ * σ := by
-  decide +kernel
-
-theorem s3_exists_ne : ∀ τ : Equiv.Perm (Fin 3), ∃ π : Equiv.Perm (Fin 3), π ≠ 1 ∧ π ≠ τ := by
-  decide +kernel
 
 theorem perm_not_surjective {n : ℕ} (hn : 5 ≤ n) (f : Equiv.Perm (Fin n) →* Equiv.Perm (Fin 3)) :
     ¬ Function.Surjective f := by
@@ -68,25 +66,6 @@ theorem perm_not_surjective {n : ℕ} (hn : 5 ≤ n) (f : Equiv.Perm (Fin n) →
     have hτ2 : τ * τ = 1 := by rw [hτ, ← map_mul, Equiv.swap_mul_self, map_one]
     calc f σ = f σ * τ * τ := by rw [mul_assoc, hτ2, mul_one]
       _ = τ := by rw [this, one_mul]
-
-theorem card_mulAut_le_six {M : Type*} [Group M] [Finite M] (h4 : Nat.card M = 4) :
-    Nat.card (MulAut M) ≤ 6 := by
-  classical
-  have := Fintype.ofFinite M
-  let f : MulAut M → Equiv.Perm {m : M // m ≠ 1} := fun α =>
-    α.toEquiv.subtypeEquiv fun _ => (MulEquiv.map_ne_one_iff α).symm
-  have hf : Function.Injective f := by
-    intro α β hαβ
-    ext m
-    by_cases hm : m = 1
-    · rw [hm, map_one, map_one]
-    · exact congrArg Subtype.val (Equiv.congr_fun hαβ ⟨m, hm⟩)
-  have h3 : Nat.card {m : M // m ≠ 1} = 3 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl, Fintype.card_subtype_eq,
-      ← Nat.card_eq_fintype_card, h4]
-  calc Nat.card (MulAut M) ≤ Nat.card (Equiv.Perm {m : M // m ≠ 1}) :=
-        Nat.card_le_card_of_injective f hf
-    _ = 6 := by rw [Nat.card_perm, h3]; rfl
 
 variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} {g : G} {D : HatModelU (fsuU T V)}
 
@@ -132,7 +111,7 @@ theorem card_vP (h64 : G64.LemmaG64) : Nat.card ↥(vP T V c) = 4 := by
         norm_num
       · exfalso
         have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin n) F) :=
-          CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+          ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
         exact not_surjective_of_perfect ((ψ'.comp π).comp
           (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL n F).toMonoidHom)
           ((hψ's.comp hπs).comp
@@ -224,7 +203,7 @@ theorem card_vP (h64 : G64.LemmaG64) : Nat.card ↥(vP T V c) = 4 := by
     have hy'' : ψ y ∈ Subgroup.zpowers τ₁ := by rw [← this]; exact hy'
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy''
     have hτ₁2' : τ₁ ^ 2 = 1 := by rw [pow_two]; exact hτ₁2
-    rcases C10E4.zpow_eq_one_or_eq hτ₁2' k with h1 | h1
+    rcases zpow_sq_eq hτ₁2' k with h1 | h1
     · exact hπ1 (hk.symm.trans h1)
     · exact hπτ (hk.symm.trans h1)
 

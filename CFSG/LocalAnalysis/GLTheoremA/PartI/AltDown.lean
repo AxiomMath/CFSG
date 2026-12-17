@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1412Levels
 import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownPerm
 import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownComp
 import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -59,15 +60,11 @@ theorem mem_fixSubgroup_conj {G : Type*} [Group G] {x g : G} :
   rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
   exact ⟨fun h => h.symm, fun h => h.symm⟩
 
-theorem commute_coe {α : Type*} [Fintype α] [DecidableEq α] {g h : alternatingGroup α}
-    (hgh : Commute g h) : Commute (g : Perm α) (h : Perm α) :=
-  congrArg Subtype.val hgh.eq
-
 theorem le_range_ofSubtype_of_glaPComponent {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {x : alternatingGroup (Fin n)} (hxp : x ^ p = 1)
     {I : Subgroup (alternatingGroup (Fin n))}
     (hI : GLAPComponent p (fixSubgroup (MulAut.conj x)) I) :
-    I ≤ (alternatingGroup.ofSubtype ((x : Perm (Fin n)).support)ᶜ).range := by
+    I ≤ (alternatingGroup.ofSubtype ((x : Perm (Fin n)).supportFinset)ᶜ).range := by
   have hodd : Odd p := hp.odd_of_ne_two hp2
   have hσp : (x : Perm (Fin n)) ^ p = 1 := by simpa using congrArg Subtype.val hxp
   have hNC : cycleGroup (x : Perm (Fin n)) ≤ fixSubgroup (MulAut.conj x) := fun g hg =>
@@ -112,15 +109,15 @@ theorem kdAltDown_holds : KDAltDown := by
   have hσp : (x : Perm (Fin n)) ^ p = 1 := by simpa using congrArg Subtype.val hxp
   have hσ1 : (x : Perm (Fin n)) ≠ 1 := fun h => hx1 (Subtype.ext h)
   have hIF := le_range_ofSubtype_of_glaPComponent hp hp2 hxp hI
-  obtain ⟨m, hm⟩ : ∃ m, ((x : Perm (Fin n)).support)ᶜ.card = m := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m, ((x : Perm (Fin n)).supportFinset)ᶜ.card = m := ⟨_, rfl⟩
   have hmn : m + p ≤ n := by
-    have h := Finset.card_compl ((x : Perm (Fin n)).support)
+    have h := Finset.card_compl ((x : Perm (Fin n)).supportFinset)
     have h1 := le_card_support_of_pow_eq_one hp hσp hσ1
-    have h2 : ((x : Perm (Fin n)).support).card ≤ n := by
-      simpa using Finset.card_le_univ ((x : Perm (Fin n)).support)
+    have h2 : ((x : Perm (Fin n)).supportFinset).card ≤ n := by
+      simpa using Finset.card_le_univ ((x : Perm (Fin n)).supportFinset)
     rw [Fintype.card_fin, hm] at h
     omega
-  obtain ⟨e⟩ := nonempty_range_ofSubtype_equiv ((x : Perm (Fin n)).support)ᶜ m hm
+  obtain ⟨e⟩ := nonempty_range_ofSubtype_equiv ((x : Perm (Fin n)).supportFinset)ᶜ m hm
   have hIdvd : Nat.card I ∣ m.factorial := by
     have h1 := Subgroup.card_dvd_of_le hIF
     rw [Nat.card_congr e.toEquiv] at h1
@@ -138,9 +135,9 @@ theorem kdAltDown_holds : KDAltDown := by
     exact ((Nat.Prime.coprime_iff_not_dvd hp).2 hpm).coprime_dvd_right hIdvd
   have hm5' : 5 ≤ Nat.card (Fin m) := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hm5
   have : IsSimpleGroup (alternatingGroup (Fin m)) := alternatingGroup.isSimpleGroup hm5'
-  have : IsSimpleGroup ↥(alternatingGroup.ofSubtype ((x : Perm (Fin n)).support)ᶜ).range :=
+  have : IsSimpleGroup ↥(alternatingGroup.ofSubtype ((x : Perm (Fin n)).supportFinset)ᶜ).range :=
     e.isSimpleGroup
-  have hFC : (alternatingGroup.ofSubtype ((x : Perm (Fin n)).support)ᶜ).range ≤
+  have hFC : (alternatingGroup.ofSubtype ((x : Perm (Fin n)).supportFinset)ᶜ).range ≤
       fixSubgroup (MulAut.conj x) := fun k hk =>
     mem_fixSubgroup_conj.2 (Subtype.ext (commute_of_mem_range_ofSubtype_compl hk).eq)
   have hIeq := eq_of_isSubnormal_of_isSimpleGroup (glaPComponent_of_le hp hI hIF hFC).2.1

@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4S47Ext
-public import TauCeti.GroupTheory.Commutator
+public import TauCeti.GroupTheory.Commutator.Basic
 
 public section
 

@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.Adapters.TauCetiExceptional.EvenB1
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEvenNoComponent
 public import CFSG.LocalAnalysis.ComponentClassification.SteinbergBNEvenInnerInvolutionOddCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,7 +40,7 @@ theorem charTwoCent_trialityD4 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     CatLeaf.involutionCentralizersComponentFree_exceptional (t := .trialityD4)
       (by simp [chevalleyExceptionalTags]) hmodel
   have hZ : Subgroup.center (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
-    center_eq_bot_of_mulEquiv θ (center_eq_bot_of_simple_of_nonabelian hne)
+    center_eq_bot_congr θ (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne)
   have hcore := oddCore_centralizer_eq_bot_of_innerModel θ hZ
     (fun H hH α hα hα2 => (even_exceptional_inner_involution_full_centralizer_odd_core.2 TwistTag.D4
       f K σ hf1 hK hσ H hH α hα hα2)) hu2
@@ -47,7 +50,7 @@ theorem goodResV_trialityD4 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (hne : ∃ a b : X, a * b ≠ b * a) {q : PrimePower} (hq : q.p = 2)
     (hiso : IsoLie X (.trialityD4 q)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : GoodResV p X := by
   have hmodel := chevalleyExceptionalModel_trialityD4_of_isoLie hq hiso
-  exact goodResV_of_charTwoCent hp hp2 (center_eq_bot_of_simple_of_nonabelian hne)
+  exact goodResV_of_charTwoCent hp hp2 (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne)
     (outPNice_trialityD4 hp hmodel).toChain (charTwoCent_trialityD4 hne hmodel)
 
 theorem kf133ResMaxAt_leaf7_eight (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132Types r) :

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.Endgame
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSylowUnique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -11,47 +14,26 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_iff_map_conj_toMonoidHom {H : Subgroup G} {g : G} :
-    g ∈ normalizer (H : Set G) ↔ H.map (MulAut.conj g).toMonoidHom = H :=
-  mem_normalizer_iff_map_conj_eq
-
-theorem map_conj_map_conj_toMonoidHom (H : Subgroup G) (a b : G) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one_toMonoidHom (H : Subgroup G) :
-    H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext x
-  simp
-
-theorem map_conj_toMonoidHom_inj {H K : Subgroup G} {g : G} :
-    H.map (MulAut.conj g).toMonoidHom = K.map (MulAut.conj g).toMonoidHom ↔ H = K :=
-  (Subgroup.map_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective).eq_iff
-
 theorem map_conj_eq_of_map_conj_inv_eq {H K : Subgroup G} {g : G}
     (h : H.map (MulAut.conj g⁻¹).toMonoidHom = K) : K.map (MulAut.conj g).toMonoidHom = H := by
-  rw [← h, map_conj_map_conj_toMonoidHom, mul_inv_cancel, map_conj_one_toMonoidHom]
+  rw [← h, Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one']
 
 variable {G₁ G₂ : Subgroup G} {t : G}
 
 theorem map_conj_symm_of_involution (htt : t * t = 1)
     (hswap : G₁.map (MulAut.conj t).toMonoidHom = G₂) :
     G₂.map (MulAut.conj t).toMonoidHom = G₁ := by
-  rw [← hswap, map_conj_map_conj_toMonoidHom, htt, map_conj_one_toMonoidHom]
+  rw [← hswap, Subgroup.map_conj_map_conj, htt, map_conj_one']
 
 theorem mem_normalizer_sup_of_map_conj_eq (htt : t * t = 1)
     (hswap : G₁.map (MulAut.conj t).toMonoidHom = G₂) :
     t ∈ normalizer ((G₁ ⊔ G₂ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_toMonoidHom, Subgroup.map_sup, hswap,
+  rw [mem_normalizer_iff_map, Subgroup.map_sup, hswap,
     map_conj_symm_of_involution htt hswap, sup_comm]
 
 theorem notMem_normalizer_of_map_conj_eq_of_ne (hswap : G₁.map (MulAut.conj t).toMonoidHom = G₂)
     (hne : G₁ ≠ G₂) : t ∉ normalizer (G₁ : Set G) := fun h =>
-  hne ((mem_normalizer_iff_map_conj_toMonoidHom.1 h).symm.trans hswap)
+  hne ((mem_normalizer_iff_map.1 h).symm.trans hswap)
 
 section Perm
 
@@ -64,23 +46,23 @@ theorem mem_normalizer_or_mul_mem_normalizer_of_swap {g : G}
     (hg : g ∈ normalizer ((G₁ ⊔ G₂ : Subgroup G) : Set G)) :
     g ∈ normalizer (G₁ : Set G) ∨ g * t ∈ normalizer (G₁ : Set G) := by
   rcases hperm g hg with h | h
-  · exact Or.inl (mem_normalizer_iff_map_conj_toMonoidHom.2 h)
+  · exact Or.inl (mem_normalizer_iff_map.2 h)
   · right
-    rw [mem_normalizer_iff_map_conj_toMonoidHom]
+    rw [mem_normalizer_iff_map]
     have hgt := hperm (g * t) (mul_mem hg (mem_normalizer_sup_of_map_conj_eq htt hswap))
-    rw [← map_conj_map_conj_toMonoidHom, hswap] at hgt ⊢
+    rw [← Subgroup.map_conj_map_conj, hswap] at hgt ⊢
     rcases hgt with h' | h'
     · exact h'
-    · exact absurd (map_conj_toMonoidHom_inj.1 (h.trans h'.symm)) hne
+    · exact absurd (Timmesfeld.RankOne.map_conj_inj.1 (h.trans h'.symm)) hne
 
 theorem mem_normalizer_right_of_swap {g : G}
     (hg : g ∈ normalizer ((G₁ ⊔ G₂ : Subgroup G) : Set G)) (hg₁ : g ∈ normalizer (G₁ : Set G)) :
     g ∈ normalizer (G₂ : Set G) := by
-  rw [mem_normalizer_iff_map_conj_toMonoidHom] at hg₁ ⊢
+  rw [mem_normalizer_iff_map] at hg₁ ⊢
   have hgt := hperm (g * t) (mul_mem hg (mem_normalizer_sup_of_map_conj_eq htt hswap))
-  rw [← map_conj_map_conj_toMonoidHom, hswap] at hgt
+  rw [← Subgroup.map_conj_map_conj, hswap] at hgt
   rcases hgt with h' | h'
-  · exact absurd (map_conj_toMonoidHom_inj.1 (h'.trans hg₁.symm)).symm hne
+  · exact absurd (Timmesfeld.RankOne.map_conj_inj.1 (h'.trans hg₁.symm)).symm hne
   · exact h'
 
 theorem conj_mem_inf_normalizer_of_swap {m y : G}
@@ -89,11 +71,11 @@ theorem conj_mem_inf_normalizer_of_swap {m y : G}
     m * y * m⁻¹ ∈ normalizer ((G₁ ⊔ G₂ : Subgroup G) : Set G) ⊓ normalizer (G₁ : Set G) := by
   rw [mem_inf] at hy ⊢
   refine ⟨mul_mem (mul_mem hm hy.1) (inv_mem hm), ?_⟩
-  have hy₁ := mem_normalizer_iff_map_conj_toMonoidHom.1 hy.2
-  have hy₂ := mem_normalizer_iff_map_conj_toMonoidHom.1
+  have hy₁ := mem_normalizer_iff_map.1 hy.2
+  have hy₂ := mem_normalizer_iff_map.1
     (mem_normalizer_right_of_swap htt hswap hne hperm hy.1 hy.2)
-  rw [mem_normalizer_iff_map_conj_toMonoidHom, ← map_conj_map_conj_toMonoidHom,
-    ← map_conj_map_conj_toMonoidHom]
+  rw [mem_normalizer_iff_map, ← Subgroup.map_conj_map_conj,
+    ← Subgroup.map_conj_map_conj]
   rcases hperm m⁻¹ (inv_mem hm) with h | h
   · rw [h, hy₁]
     exact map_conj_eq_of_map_conj_inv_eq h
@@ -118,11 +100,11 @@ theorem normalizer_sup_le_sup_zpowers_of_swap :
       (normalizer ((G₁ ⊔ G₂ : Subgroup G) : Set G) ⊓ normalizer (G₁ : Set G)) ⊔ zpowers t := by
   intro g hg
   rcases mem_normalizer_or_mul_mem_normalizer_of_swap htt hswap hne hperm hg with h | h
-  · exact mem_sup_left ⟨hg, h⟩
+  · exact Subgroup.mem_sup_left ⟨hg, h⟩
   · have e : g = g * t * t⁻¹ := by group
     rw [e]
-    exact mul_mem (mem_sup_left ⟨mul_mem hg (mem_normalizer_sup_of_map_conj_eq htt hswap), h⟩)
-      (mem_sup_right (inv_mem (mem_zpowers t)))
+    exact mul_mem (Subgroup.mem_sup_left ⟨mul_mem hg (mem_normalizer_sup_of_map_conj_eq htt hswap), h⟩)
+      (Subgroup.mem_sup_right (inv_mem (mem_zpowers t)))
 
 theorem relIndex_inf_normalizer_eq_two_of_swap :
     (normalizer ((G₁ ⊔ G₂ : Subgroup G) : Set G) ⊓ normalizer (G₁ : Set G)).relIndex
@@ -145,8 +127,8 @@ theorem inf_normalizer_eq_of_swap :
     rw [mem_inf] at hg ⊢
     obtain ⟨hg₁, hg₂⟩ := hg
     refine ⟨?_, hg₁⟩
-    rw [mem_normalizer_iff_map_conj_toMonoidHom, Subgroup.map_sup,
-      mem_normalizer_iff_map_conj_toMonoidHom.1 hg₁, mem_normalizer_iff_map_conj_toMonoidHom.1 hg₂]
+    rw [mem_normalizer_iff_map, Subgroup.map_sup,
+      mem_normalizer_iff_map.1 hg₁, mem_normalizer_iff_map.1 hg₂]
 
 end Perm
 
@@ -251,17 +233,17 @@ theorem sup_le_normalizer_right_of_le_centralizer (h₁₂ : G₂ ≤ centralize
 theorem map_conj_le_sup_of_mem_normalizer {g : G}
     (hg : g ∈ normalizer ((G₁ ⊔ G₂ : Subgroup G) : Set G)) :
     G₁.map (MulAut.conj g).toMonoidHom ≤ G₁ ⊔ G₂ :=
-  (map_mono le_sup_left).trans (mem_normalizer_iff_map_conj_toMonoidHom.1 hg).le
+  (map_mono le_sup_left).trans (mem_normalizer_iff_map.1 hg).le
 
 theorem sup_le_normalizer_map_conj {g : G} (h : G₁ ⊔ G₂ ≤ normalizer (G₁ : Set G))
     (hg : g ∈ normalizer ((G₁ ⊔ G₂ : Subgroup G) : Set G)) :
     G₁ ⊔ G₂ ≤ normalizer ((G₁.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
   intro x hx
-  rw [mem_normalizer_iff_map_conj_toMonoidHom, map_conj_map_conj_toMonoidHom]
+  rw [mem_normalizer_iff_map, Subgroup.map_conj_map_conj]
   have hx' : g⁻¹ * x * g ∈ G₁ ⊔ G₂ := (mem_normalizer_iff''.1 hg x).1 hx
-  have h1 := mem_normalizer_iff_map_conj_toMonoidHom.1 (h hx')
+  have h1 := mem_normalizer_iff_map.1 (h hx')
   have e1 : x * g = g * (g⁻¹ * x * g) := by group
-  rw [e1, ← map_conj_map_conj_toMonoidHom, h1]
+  rw [e1, ← Subgroup.map_conj_map_conj, h1]
 
 theorem eq_or_eq_of_isSimpleGroup_of_le_sup {N : Subgroup G}
     (h₁₂ : G₂ ≤ centralizer (G₁ : Set G)) (hs₁ : IsSimpleGroup G₁) (hs₂ : IsSimpleGroup G₂)

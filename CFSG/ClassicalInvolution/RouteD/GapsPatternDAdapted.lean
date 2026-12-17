@@ -150,7 +150,7 @@ theorem PartnerPatternD.of_toral_normal_of_adapted (hm : 5 ≤ m) (hMFZ : FundNo
           (by simpa using h2)).conjSub y
       pair := fun a b h => by
         obtain ⟨W, hW⟩ := hjp (e.symm a) (e.symm b) (by simpa using h)
-        exact ⟨_, ModelFacts.linearBlockStandardPair_map_conj hW y⟩ }
+        exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩ }
   have hfix' : ∀ a, a ≠ e p₀ → Commutes β (nd.J a) := fun a ha => by
     have hne : e.symm a ≠ p₀ := fun h => ha (by rw [← h]; exact (e.apply_symm_apply a).symm)
     have h1 := (hfixed (e.symm a)).1.mpr hne

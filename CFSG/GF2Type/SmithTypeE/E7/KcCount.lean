@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.SmithTypeE.E7.KcGeom
 public import CFSG.GF2Type.SmithTypeE.E7.IdGramRel
 public import Certificates.Certificate38935
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -66,7 +68,7 @@ theorem tvP_mem_UFix_iff (Y : Submodule (ZMod 2) V12) (k : Fin 365211) :
       · rw [ha, hb, one_smul, one_smul] at h1
         have : u = w := by
           have h3 : u + w + w = 0 + w := by rw [h1]
-          rw [add_assoc, V12_add_self_eq_zero, add_zero, zero_add] at h3
+          rw [add_assoc, DMod.add_self_V12, add_zero, zero_add] at h3
           exact h3
         exact absurd this huw
     · rintro ⟨h1, h2⟩
@@ -367,12 +369,6 @@ theorem Lin01_le_planeSub_iff {i : Fin 75735} :
     · exact h1
     · exact h2
 
-theorem card_fin_filter (n : ℕ) (p : ℕ → Bool) :
-    Nat.card {i : Fin n // p i.val = true} = ((List.range n).filter p).length := by
-  rw [← ncard_filter_range p n, ← Nat.card_coe_set_eq]
-  exact Nat.card_congr ⟨fun i => ⟨i.1.val, i.1.2, i.2⟩, fun d => ⟨⟨d.1, d.2.1⟩, d.2.2⟩,
-    fun _ => rfl, fun _ => rfl⟩
-
 theorem card_planes_through :
     Nat.card {i : Fin 75735 // Lin01 ≤ planeSub i.val} = 135 := by
   have h := kcThroughCheck_holds
@@ -380,7 +376,7 @@ theorem card_planes_through :
   have h135 : ((List.range 75735).filter fun i =>
       memR pbArr[i]! ppArr[i]! 64 && memR pbArr[i]! ppArr[i]! 128).length = 135 :=
     beq_iff_eq.mp h
-  rw [← h135, ← card_fin_filter]
+  rw [← h135, ← Quasithin.B3.card_subtype_range]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun i => Lin01_le_planeSub_iff)
 
 theorem ncard_hyperplane_family :

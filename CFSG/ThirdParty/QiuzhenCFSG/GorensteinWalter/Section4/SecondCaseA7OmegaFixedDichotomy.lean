@@ -150,7 +150,7 @@ public theorem secondCase_a7_omega_fixed_dichotomy
       exact map_characteristic_isNormalIn_of_isNormalIn od.Q
         od.Q_characteristic (centralizerSetup_FU_isNormalIn_H c)
     have hsNQ : (od.s : G) ∈ Subgroup.normalizer (QG : Set G) :=
-      le_normalizer_of_isNormalIn hQGnormalH od.s_mem_H
+      le_normalizer_of_isNormalIn_local hQGnormalH od.s_mem_H
     let sN : Subgroup.normalizer (QG : Set G) := ⟨(od.s : G), hsNQ⟩
     let phi : MulAut QG := QG.normalizerMonoidHom sN
     have hphiInv : Function.Involutive phi := by

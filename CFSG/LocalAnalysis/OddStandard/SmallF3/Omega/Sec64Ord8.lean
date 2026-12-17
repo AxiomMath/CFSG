@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Outside
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63ArrowAux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63TwoGroup
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Suzuki
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,15 +19,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 variable {G : Type} [Group G]
-private lemma sec64_card_m2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-private lemma sec64_card_m4 : Nat.card (Multiplicative (ZMod 4)) = 4 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-private lemma sec64_E4_exp (z : Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) :
-    z ^ 2 = 1 := by
-  revert z; decide
-private lemma sec64_Z4_exp (z : Multiplicative (ZMod 4)) : z ^ 4 = 1 := by
-  revert z; decide
 private lemma sec64_sq_mem {G : Type} [Group G] {R K : Subgroup G} {F : Type} [Group F]
     (φ : ↥R →* F) (hker : φ.ker = K.subgroupOf R) (hexp : ∀ z : F, z ^ 2 = 1)
     {s : G} (hs : s ∈ R) : s ^ 2 ∈ K := by
@@ -94,7 +89,7 @@ theorem sec64_E8 [Finite G] {T H : Subgroup G} {x y : G} (c : Sec64Cfg T H x y)
     by_contra hcon
     push Not at hcon
     obtain ⟨r, hrR, hr2ne⟩ := hcon
-    have hr2U : r ^ 2 ∈ U := sec64_sq_mem φ hφker sec64_E4_exp hrR
+    have hr2U : r ^ 2 ∈ U := sec64_sq_mem φ hφker klein_pow_two hrR
     have hr2y : r ^ 2 = y := by
       rcases hUmem (r ^ 2) hr2U with h | h
       · exact absurd h hr2ne
@@ -105,7 +100,7 @@ theorem sec64_E8 [Finite G] {T H : Subgroup G} {x y : G} (c : Sec64Cfg T H x y)
       · subst hq1; simp
       · subst hqy
         have harR : a * r * a⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp ha r).mp hrR
-        have hsq : (a * r * a⁻¹) ^ 2 ∈ U := sec64_sq_mem φ hφker sec64_E4_exp harR
+        have hsq : (a * r * a⁻¹) ^ 2 ∈ U := sec64_sq_mem φ hφker klein_pow_two harR
         have heq : (a * r * a⁻¹) ^ 2 = a * r ^ 2 * a⁻¹ := by
           rw [pow_two, pow_two]; group
         rw [heq, hr2y] at hsq
@@ -124,7 +119,7 @@ theorem sec64_E8 [Finite G] {T H : Subgroup G} {x y : G} (c : Sec64Cfg T H x y)
             rw [inv_eq_of_mul_eq_one_right hb2, inv_eq_of_mul_eq_one_left ha2]
     · intro x hx; exact hR2 x hx
   · have hrel : H.relIndex R = 4 := by
-      rw [sec64_relIndex_eq_card hQ0, Nat.card_prod, sec64_card_m2]
+      rw [sec64_relIndex_eq_card hQ0, Nat.card_prod, card_multiplicative_zmod_two]
     have hU2' : Nat.card ↥(R ⊓ H) = 2 := hU2
     rw [sec64_card_eq R H, hU2', hrel]
 theorem sec64_Z2Z4 [Finite G] {T H : Subgroup G} {x y : G} (c : Sec64Cfg T H x y)
@@ -162,7 +157,7 @@ theorem sec64_Z2Z4 [Finite G] {T H : Subgroup G} {x y : G} (c : Sec64Cfg T H x y
   have hc04U : (c0 : G) ^ 4 ∈ U := by
     have hmem : c0 ^ 4 ∈ φ.ker := by
       rw [MonoidHom.mem_ker, map_pow, hc0]
-      exact sec64_Z4_exp _
+      exact z4_pow_four _
     rw [hφker] at hmem
     exact Subgroup.mem_subgroupOf.mp hmem
   have hc04 : (c0 : G) ^ 4 = 1 := by
@@ -291,10 +286,10 @@ theorem sec64_Z2Z4 [Finite G] {T H : Subgroup G} {x y : G} (c : Sec64Cfg T H x y
       rw [hv, pow_one]
   have hcardR : Nat.card ↥R = 8 := by
     have hrel : H.relIndex R = 4 := by
-      rw [sec64_relIndex_eq_card hQ0, sec64_card_m4]
+      rw [sec64_relIndex_eq_card hQ0, card_multiplicative_zmod_four]
     rw [sec64_card_eq R H, (show Nat.card ↥(R ⊓ H) = 2 from hU2), hrel]
   have hdom : Nat.card (Multiplicative (ZMod 2) × Multiplicative (ZMod 4)) = 8 := by
-    rw [Nat.card_prod, sec64_card_m2, sec64_card_m4]
+    rw [Nat.card_prod, card_multiplicative_zmod_two, card_multiplicative_zmod_four]
   have hbij : Function.Bijective e := by
     have : Fintype (Multiplicative (ZMod 2) × Multiplicative (ZMod 4)) := Fintype.ofFinite _
     have : Fintype ↥R := Fintype.ofFinite _
@@ -320,10 +315,10 @@ theorem sec64_case_two [Finite G] (hout : Asc82Outside) {T H : Subgroup G} {x y 
   · rcases hrest with ⟨hE8, hQ⟩ | hQ
     · right
       have hF4 : Nat.card (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) = 4 := by
-        rw [Nat.card_prod, sec64_card_m2]
+        rw [Nat.card_prod, card_multiplicative_zmod_two]
       have hres := sec64_E8 c hU2 hTR' hQ
       exact ⟨sec64_not_relIndex_le_two hQ hF4, hE8 hres.1 hres.2 hU2 hTR'⟩
     · right
-      exact ⟨sec64_not_relIndex_le_two hQ (by rw [sec64_card_m4]),
+      exact ⟨sec64_not_relIndex_le_two hQ (by rw [card_multiplicative_zmod_four]),
         hout.lemma12 G T c.isPGroup y c.hyT c.hy (sec64_Z2Z4 c hU2 hTR' hQ)⟩
 end CFSG.OddStandard.SmallF3.Omega

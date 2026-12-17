@@ -68,7 +68,7 @@ theorem PreservesWeights.apply_rootVec {h : Module.End K (RootModule τ K)}
   classical
   rw [rootVec_eq_single hα]
   ext a
-  rw [Finsupp.smul_apply, Finsupp.single_apply]
+  rw [smul_apply, Finsupp.single_apply]
   split_ifs with ha
   · subst ha
     simp
@@ -98,16 +98,16 @@ theorem exists_apply_hVec_eq_smul {h : Module.End K (RootModule τ K)} (hh : Pre
   refine ⟨h (rootVec τ K (-Pi.single i 1)) (Sum.inr ⟨_, isRoot_neg_single τ i⟩) * c, ?_⟩
   ext a
   have hk := congrArg (fun x : RootModule τ K => x a) key
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul] at hk
+  simp only [add_apply, smul_apply, smul_eq_mul] at hk
   rcases a with k | ⟨β, hβ⟩
   · have hr1 : rootVec τ K (-Pi.single i 1) (Sum.inl k) = 0 := by
       rw [rootVec_eq_single (isRoot_neg_single τ i)]; simp
     have hr2 : rootVec τ K (Pi.single i 1) (Sum.inl k) = 0 := by
       rw [rootVec_eq_single (isRoot_single τ i)]; simp
     simp only [hr0, hr1, hr2, mul_zero, add_zero, zero_add, mul_one] at hk
-    rw [Finsupp.smul_apply, smul_eq_mul, hk]
+    rw [smul_apply, smul_eq_mul, hk]
     ring
-  · rw [hh.apply_hVec_inr, Finsupp.smul_apply, hVec_eq_single]
+  · rw [hh.apply_hVec_inr, smul_apply, hVec_eq_single]
     simp
 
 theorem pow_card_sub_one_eq_one_of_diagonal [Finite K] {ι : Type*}

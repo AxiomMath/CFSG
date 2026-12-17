@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 import CFSG.RankThree.PartTwo.Sec21.FF81Step0
 import CFSG.RankThree.PartTwo.Sec21.FF81J
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec32A
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 @[expose] public section
 
@@ -16,21 +19,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF81
 open CFSG.RankThree.PartTwo.Sec21.FF79
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ t₀ s₀ : G}
-
-omit [Finite G] in
-theorem mem_cenS_pair_iff {u v y : G} :
-    y ∈ CenS (Subgroup.closure {u, v}) ↔ y * u = u * y ∧ y * v = v * y := by
-  constructor
-  · intro h
-    exact ⟨(Subgroup.mem_centralizer_iff.mp h u (Subgroup.subset_closure (by simp))).symm,
-      (Subgroup.mem_centralizer_iff.mp h v (Subgroup.subset_closure (by simp))).symm⟩
-  · rintro ⟨hu, hv⟩
-    refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-    have hle : Subgroup.closure ({u, v} : Set G) ≤ Cen y := (Subgroup.closure_le _).mpr (by
-      rintro _ (rfl | rfl)
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr hu.symm
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr hv.symm)
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hle hh)
 
 omit [Finite G] in
 theorem mem_OUp_of_coprime {M : Subgroup G} {g : G} (hg : g ∈ M) (hc : Nat.Coprime 3 (orderOf g)) :
@@ -77,10 +65,10 @@ theorem FF81Sec5.ff81_5_4 (hKF : KF_Sp6Levi) (h5 : FF81Sec5 b L B b₁ b₂ b₃
       tauto)
   obtain ⟨n, -, hn0, hn1, hn2, hn3⟩ := h5.mono4.1.2.2.2.2
   set α := n * n with hα
-  have hαb : α * b * α⁻¹ = b₂ := by rw [hα, conj_conj, hn0, hn1]
-  have hαb₁ : α * b₁ * α⁻¹ = b₃ := by rw [hα, conj_conj, hn1, hn2]
-  have hαb₂ : α * b₂ * α⁻¹ = b := by rw [hα, conj_conj, hn2, hn3]
-  have hαb₃ : α * b₃ * α⁻¹ = b₁ := by rw [hα, conj_conj, hn3, hn0]
+  have hαb : α * b * α⁻¹ = b₂ := by rw [hα, fzb_conj_mul, hn0, hn1]
+  have hαb₁ : α * b₁ * α⁻¹ = b₃ := by rw [hα, fzb_conj_mul, hn1, hn2]
+  have hαb₂ : α * b₂ * α⁻¹ = b := by rw [hα, fzb_conj_mul, hn2, hn3]
+  have hαb₃ : α * b₃ * α⁻¹ = b₁ := by rw [hα, fzb_conj_mul, hn3, hn0]
   set K := conjBy α J' with hK
   have hmemK : ∀ j ∈ J', α * j * α⁻¹ ∈ K := fun j hj => ⟨j, hj, rfl⟩
   let ψ : ↥J' ≃* ↥K := J'.equivMapOfInjective (MulAut.conj α).toMonoidHom

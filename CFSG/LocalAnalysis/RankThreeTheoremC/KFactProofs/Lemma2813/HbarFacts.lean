@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.Bridge
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.Offender
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -28,7 +29,7 @@ omit [Finite A] in
 theorem Hbar_ne_bot (X : Subgroup A) {ψ : ↥X →* GL32}
     (hψk : ψ.ker = (pCoreOf 2 X).subgroupOf X) {A₀ : Subgroup A} (hA₀X : A₀ ≤ X)
     (hA₀Q : ¬ A₀ ≤ pCoreOf 2 X) : Hbar X ψ A₀ ≠ ⊥ := by
-  obtain ⟨a, ha, haQ⟩ := IsConcreteLE.not_le_iff_exists.1 hA₀Q
+  obtain ⟨a, ha, haQ⟩ := not_le_iff_exists_mem_notMem.1 hA₀Q
   intro hbot
   have hmem : ψ ⟨a, hA₀X ha⟩ ∈ Hbar X ψ A₀ :=
     Subgroup.mem_map_of_mem ψ (Subgroup.mem_subgroupOf.2 ha)
@@ -50,7 +51,7 @@ theorem dbar_order (X : Subgroup A) {ψ : ↥X →* GL32} (hψk : ψ.ker = (pCor
     have hker : (⟨d₀, hd₀X⟩ : ↥X) ∈ ψ.ker := h1
     rw [hψk, Subgroup.mem_subgroupOf] at hker
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 (isPGroup_pCoreOf X)) ⟨d₀, hker⟩
+    obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 (Quasithin.H13.I1277.pcore_isPGroup X)) ⟨d₀, hker⟩
     rw [Subgroup.orderOf_mk, hd₀3] at hk
     have h3k : 3 ∣ 2 ^ k := by
       rw [← hk]
@@ -68,7 +69,7 @@ theorem dbar_mem_normalizer (X : Subgroup A) (ψ : ↥X →* GL32) {P : Subgroup
     obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 hy
     refine Subgroup.mem_map.2 ⟨⟨g, hPX hg⟩ * s * ⟨g, hPX hg⟩⁻¹, ?_, by simp [map_mul, map_inv]⟩
     rw [Subgroup.mem_subgroupOf]
-    have := (Subgroup.mem_normalizer_iff.1 (normalizer_pCoreOf P hg) (s : A)).1 hs
+    have := (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore P hg) (s : A)).1 hs
     simpa using this
   rw [Subgroup.mem_normalizer_iff]
   intro y
@@ -135,7 +136,7 @@ theorem Hyp2813.offender_N (h : Hyp2813 X K R P) (hS : pCoreOf 2 P ≠ ⊥) {ψ 
   have _ := hψs
   have hAS : A₀ ≤ pCoreOf 2 P := hA.1
   have hAc : IsMulCommutative A₀ := hA.2.1
-  have hA₀X : A₀ ≤ X := hAS.trans ((pCoreOf_le_self P).trans h.P_le)
+  have hA₀X : A₀ ≤ X := hAS.trans ((UniquenessCase.UC22.uc22p20b_pCoreOf_le P).trans h.P_le)
   have hineq := h.offender_ineq hS hA
   have h1 := hb_card_Hbar X hψk hA₀X
   have h2 := hb_card_inf_le hι hA₀X hAc

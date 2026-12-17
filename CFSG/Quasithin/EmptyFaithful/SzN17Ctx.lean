@@ -50,7 +50,7 @@ theorem isTwoReduced_UI' (hh : Hyp15310 G T Mc M V₁ V₂ Yp t) (hc : CharTwo I
     (hF : Facts153 T M V₁ Yp I) :
     IsElemAbelian 2 (UI153 T I) ∧ IsTwoReducedIn I (UI153 T I) := by
   have hsyl : IsSylowTwoOf (Sgp153 T V₁) I := hF.sylow
-  have hZ := SBc3.omegaOneCenter_le_Sgp153 hh
+  have hZ := SBc5.omegaOneCenter_le_Sgp hh
   exact ⟨(conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2 hc hZ).2,
     isTwoReducedIn_conjClosure_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2 hc hZ⟩
 
@@ -63,21 +63,6 @@ theorem card_autOn_dvd {U L : Subgroup G} (hLN : L ≤ Subgroup.normalizer (U : 
     exact Subgroup.card_dvd_of_surjective
       (MonoidHom.subgroupMap_surjective (conjAct U) (L.subgroupOf (Subgroup.normalizer (U : Set G))))
   rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLN).toEquiv] at h1
-
-theorem one_le_pRank_three_of_dvd {L : Subgroup G} (h3 : 3 ∣ Nat.card ↥L) :
-    1 ≤ CFSG.Open.pRank 3 L := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 3 h3
-  have hxo : orderOf (x : G) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
-  have hE : IsElemAbelian 3 (Subgroup.zpowers (x : G)) := by
-    refine ⟨inferInstance, fun e he => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
-    have : (x : G) ^ 3 = 1 := hxo ▸ pow_orderOf_eq_one _
-    rw [this, one_zpow]
-  have hEcard : Nat.card (Subgroup.zpowers (x : G)) = 3 ^ 1 := by
-    rw [Nat.card_zpowers, hxo]; norm_num
-  exact le_pRank Nat.prime_three (Subgroup.zpowers_le.2 x.2) hE hEcard
 
 theorem exists_cComp_not_le (h56 : AsB56) (h39 : A39ForSQTK)
     (hh : Hyp15310 G T Mc M V₁ V₂ Yp t) (hI : IsHPlus Yp (Sgp153 T V₁) M I) (hc : CharTwo I)
@@ -107,7 +92,7 @@ theorem exists_cComp_not_le (h56 : AsB56) (h39 : A39ForSQTK)
   have hYH : autOn Yp (UI153 T I) ≤ autOn I (UI153 T I) := InternalSec.autOn_le_autOn_of_le hYI
   have hYgen := autOn_closure_orderThree (W := UI153 T I) (S := M ⊓ I) hF.theta (hYI.trans hUN)
   have hSyl : IsSylowTwoOf (autOn (Sgp153 T V₁) (UI153 T I)) (autOn I (UI153 T I)) :=
-    Setup.isSylowTwoOf_autOn hF.sylow hUN
+    AutOn.isSylowTwoOf_autOn hF.sylow hUN
   have hSM : autOn (Sgp153 T V₁) (UI153 T I) ≤ autOn (M ⊓ I) (UI153 T I) :=
     InternalSec.autOn_le_autOn_of_le (le_inf (inf_le_left.trans hh.hyp.T_le) hF.sylow.1)
   have hKL : ∀ x ∈ autOn I (UI153 T I), (∀ y ∈ autOn Yp (UI153 T I), x * y = y * x) →
@@ -123,7 +108,7 @@ theorem exists_cComp_not_le (h56 : AsB56) (h39 : A39ForSQTK)
   have hperf := not_perfectCore_le_of_not_le h56 hV hJH hJn hB53 hYH hYgen hSyl hSM hKL hF.J_not_le
   have hJne : autOn (thompsonJ I) (UI153 T I) ≠ ⊥ := fun h =>
     hF.J_not_le (by rw [show Star153 T I (thompsonJ I) = ⊥ from h]; exact bot_le)
-  have hSQJ : SQTKGroup ↥(thompsonJ I) := B5.sqtk_of_le hSQ hJI
+  have hSQJ : SQTKGroup ↥(thompsonJ I) := InternalSec.sqtkGroup_mono hSQ hJI
   have hspan : cCompSpan (thompsonJ I) = perfectCore (thompsonJ I) :=
     cCompSpan_eq_perfectCore_of_subgroup _ (h39 _ (SQTKHyp.of_sqtkGroup ↥(thompsonJ I) hSQJ)).1
   have hex : ∃ L ∈ cComp (thompsonJ I), ¬ L ≤ M ⊓ I := by
@@ -147,7 +132,7 @@ theorem exists_cComp_not_le (h56 : AsB56) (h39 : A39ForSQTK)
       rw [Subgroup.map_subgroupOf_eq_of_le (hJI.trans hUN)] at h1
       rw [← h1]
       exact ⟨x, hx, rfl⟩
-    exact Setup.mem_autOn_iff.2 ⟨x, hspanle hxJ, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨x, hspanle hxJ, rfl⟩
   obtain ⟨L, hL, hLn⟩ := hex
   have hLI : L ≤ I := (le_of_mem_cComp hL).trans hJI
   have hLN : L ≤ Subgroup.normalizer (UI153 T I : Set G) := hLI.trans hUN
@@ -159,7 +144,7 @@ theorem exists_cComp_not_le (h56 : AsB56) (h39 : A39ForSQTK)
   obtain ⟨hq, hlist⟩ := quasisimple_of_mem_cComp h56 hV hJne hB53 hK
   have h3 : 3 ∣ Nat.card ↥(autOn L (UI153 T I)) := S153L.three_dvd_card_of_b56QL hlist hq
   have h3L : 3 ∣ Nat.card ↥L := h3.trans (card_autOn_dvd hLN)
-  exact ⟨L, hL, hLn, one_le_pRank_three_of_dvd h3L, hq, hlist⟩
+  exact ⟨L, hL, hLn, LocalAnalysis.UniquenessCase.PartTwo.S17.one_le_pRank_three_of_three_dvd_card h3L, hq, hlist⟩
 
 end Setting
 

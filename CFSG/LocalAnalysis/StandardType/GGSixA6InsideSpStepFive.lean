@@ -204,7 +204,7 @@ theorem exists_not_small (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3)
       (spFixedFactor (F.tor c) ⊓ Subgroup.centralizer (D₁ : Set (StatedSp n K))) ≤ K₁ := by
     refine sSup_le ?_
     intro Q hQ
-    have hperf : ⁅Q, Q⁆ = Q := LayerFacts.ggCommutator_eq_of_isQuasisimple
+    have hperf : ⁅Q, Q⁆ = Q := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥Q).1 hQ.2.2)
     have hQd : Q ≤ spFixedFactor (F.tor d') :=
       F.le_spFixedFactor hK hζo hL hsuppd' hperf (hQy hQ)

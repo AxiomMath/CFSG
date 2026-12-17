@@ -96,38 +96,6 @@ theorem isSimpleGroup_of_isL2Gp {S : Type} [Group S] {n : ℕ} (hn : 2 ≤ n) (h
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   exact (e.trans e2).isSimpleGroup
 
-theorem mul_self_eq_one_of_mulVec_eq {F : Type} [Field F] [CharP F 2]
-    {g : Matrix.SpecialLinearGroup (Fin 2) F} {v : Fin 2 → F} (hv : v ≠ 0)
-    (hg : (g : Matrix (Fin 2) (Fin 2) F).mulVec v = v) : g * g = 1 := by
-  have hdet : (g : Matrix (Fin 2) (Fin 2) F).det = 1 := Matrix.SpecialLinearGroup.det_coe g
-  have hker : ((g : Matrix (Fin 2) (Fin 2) F) - 1).mulVec v = 0 := by
-    rw [Matrix.sub_mulVec, Matrix.one_mulVec, hg, sub_self]
-  have hdet0 : ((g : Matrix (Fin 2) (Fin 2) F) - 1).det = 0 :=
-    Matrix.exists_mulVec_eq_zero_iff.mp ⟨v, hv, hker⟩
-  rw [Matrix.det_fin_two] at hdet hdet0
-  simp only [Matrix.sub_apply, Matrix.one_apply] at hdet0
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  simp at hdet0
-  have hsum : (g : Matrix (Fin 2) (Fin 2) F) 0 0 + (g : Matrix (Fin 2) (Fin 2) F) 1 1 = 0 := by
-    linear_combination hdet - hdet0 + h2
-  have hd : (g : Matrix (Fin 2) (Fin 2) F) 1 1 = (g : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-    have : (g : Matrix (Fin 2) (Fin 2) F) 1 1 = -(g : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-      linear_combination hsum
-    rw [this, CharTwo.neg_eq]
-  rw [hd] at hdet
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hd]
-  · linear_combination hdet +
-      ((g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0) * h2
-  · linear_combination
-      ((g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 0 1) * h2
-  · linear_combination
-      ((g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 0) * h2
-  · linear_combination hdet +
-      ((g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0) * h2
-
 theorem not_isPGroup_two_of_isL2Gp {S : Type} [Group S] {n : ℕ} (h : IsL2Gp S n) :
     ¬ IsPGroup 2 S := by
   have := finite_of_isL2Gp h

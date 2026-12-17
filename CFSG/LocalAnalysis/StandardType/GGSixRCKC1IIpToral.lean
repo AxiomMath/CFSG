@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.FixedComponentCorrespondence
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LocalAnalysis.StandardType.AlternatingEightNormalizerAction
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIIField
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -167,9 +168,9 @@ theorem rckIIpAt_excFive_toral_bridge
               Subgroup.centralizer (E : Set (ModGL (langTag .E6) GGL))
             simpa using hJalgComp.1.trans inf_le_right
           have hJperf : ⁅Jalg, Jalg⁆ = Jalg :=
-            CFSG.StandardType.LinSemisimple.commutator_eq_self_of_isQuasisimple hJalgComp.2.2
+            commutator_self_eq_of_isQuasisimple hJalgComp.2.2
           exact (ggLieE6NonToralNoA8_holds GGL
-            (CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite
+            (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure
               (ZMod 2) 2)
             E' hEadj' hEel3' hE9' hnt' Jalg hJadj hJcent hJperf) hLieJalg
         · have hnt : ¬ IsToralSubgroup Tag.E6 GGL E := by simpa [langTag] using hT
@@ -191,9 +192,9 @@ theorem rckIIpAt_excFive_toral_bridge
               Subgroup.centralizer (E : Set (ModGL (langTag .twistedE6) GGL))
             simpa using hJalgComp.1.trans inf_le_right
           have hJperf : ⁅Jalg, Jalg⁆ = Jalg :=
-            CFSG.StandardType.LinSemisimple.commutator_eq_self_of_isQuasisimple hJalgComp.2.2
+            commutator_self_eq_of_isQuasisimple hJalgComp.2.2
           exact (ggLieE6NonToralNoA8_holds GGL
-            (CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite
+            (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure
               (ZMod 2) 2)
             E' hEadj' hEel3' hE9' hnt' Jalg hJadj hJcent hJperf) hLieJalg
   refine ⟨θ, E, hθker, hθrange, hEfix, hEel, hEcard, hE1, hE2, hcomp, hJalgComp, hT, ?_⟩

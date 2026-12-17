@@ -27,7 +27,7 @@ theorem mem_normalizer_X (hs : Sit M Q Z X x) {m : G} (hmx : m * x * m⁻¹ = x)
   have h2 : x ∈ conjSubgroup g₀ Z := hg₀ ▸ hs.mem
   have h3 := conjSubgroup_eq_of_mem_ne_one hs.hyp hs.ne_one h1 h2
   rw [conjSubgroup_mul, ← hg₀] at h3
-  exact conjSubgroup_eq_self_iff.mp h3
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h3
 
 theorem conj_mem_D (hs : Sit M Q Z X x) {m : G} (hmM : m ∈ M) (hmx : m * x * m⁻¹ = x) {d : G}
     (hd : d ∈ Q ⊓ QB X) : m * d * m⁻¹ ∈ Q ⊓ QB X :=

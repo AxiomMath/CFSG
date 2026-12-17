@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltId
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporSmall
 public import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltSmall
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -26,7 +31,7 @@ theorem nonempty_centralQuot_of_surjective (h : Config G p w v L K) {B : Type} [
     have hn : ((pPrimeCore 2 ↥L).map f).Normal :=
       (inferInstance : (pPrimeCore 2 ↥L).Normal).map f hf
     have hle : (pPrimeCore 2 ↥L).map f ≤ pPrimeCore 2 B := by
-      refine le_pPrimeCore_of_normal_coprime hn ?_
+      refine LocalAnalysis.ComponentInitial.le_pPrimeCore hn ?_
       exact Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ _) pPrimeCore_coprime_card
     rw [hO, le_bot_iff, Subgroup.map_eq_bot_iff] at hle
     exact hle
@@ -39,7 +44,7 @@ theorem nonempty_centralQuot_of_surjective (h : Config G p w v L K) {B : Type} [
     (AssemblyBPredicates.isQuasisimple_iff_open _).mp
       ((AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQq)
   have hker : ψ.ker ≤ center (↥L ⧸ pPrimeCore 2 ↥L) := by
-    rcases Quasisimple.normal_le_center_or_eq_top hQo ψ.ker with hc | ht
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQo ψ.ker with hc | ht
     · exact hc
     · exfalso
       obtain ⟨a, b, hab⟩ := exists_pair_ne B
@@ -73,7 +78,7 @@ theorem isComponent_hat (h : Config G p w v L K)
   obtain ⟨e⟩ := h.nonempty_centralQuot_of_surjective f hf hOB
   obtain ⟨k, hk, hs5, hLsl⟩ := h.slTwo
   obtain ⟨-, -, hQm, -⟩ := Lemma47.sl2_facts h.prime h.ne_two hk hs5 hLsl
-  exact ⟨k, hk, hs5, GSThmB.OddQuot.lieModel_of_equiv e hQm⟩
+  exact ⟨k, hk, hs5, Blueprint.LieModel.of_mulEquiv e hQm⟩
 
 theorem quotAut_tau_ne_one (h : Config G p w v L K) : quotAut h.tau ≠ 1 := by
   intro hσ
@@ -115,7 +120,7 @@ theorem quotAut_tau_ne_one (h : Config G p w v L K) : quotAut h.tau ≠ 1 := by
     obtain ⟨x, hx⟩ := hatHom_surjective h.L_le ⟨y, htop ▸ mem_top y⟩
     exact ⟨x, congrArg Subtype.val hx⟩
   obtain ⟨e1⟩ := h.nonempty_centralQuot_of_surjective fS hfS hOS
-  have hZS := CatLeaf.center_eq_bot_of_simple hq.2.2
+  have hZS := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hq.2.2
   let e2 : ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) ⧸
       center ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) ≃*
       (↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K) :=
@@ -125,9 +130,9 @@ theorem quotAut_tau_ne_one (h : Config G p w v L K) : quotAut h.tau ≠ 1 := by
   let eKL : ↥K ⧸ Open.fusionZStar ↥K ≃* ↥L ⧸ Open.fusionZStar ↥L :=
     eZ.trans (e2.symm.trans (e1.symm.trans eL.symm))
   have hlieL : Blueprint.LieModel (↥L ⧸ Open.fusionZStar ↥L) .PSL 2 p k :=
-    GSThmB.OddQuot.lieModel_of_equiv eL.symm hQm
+    Blueprint.LieModel.of_mulEquiv eL.symm hQm
   have hlieK : Blueprint.LieModel (↥K ⧸ Open.fusionZStar ↥K) .PSL 2 p k :=
-    GSThmB.OddQuot.lieModel_of_equiv eKL.symm hlieL
+    Blueprint.LieModel.of_mulEquiv eKL.symm hlieL
   have hoK : Odd (Nat.card ↥(pPrimeCore 2 ↥K)) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp
     (Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card))
   have hoL : Odd (Nat.card ↥(pPrimeCore 2 ↥L)) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp
@@ -139,14 +144,14 @@ theorem quotAut_tau_ne_one (h : Config G p w v L K) : quotAut h.tau ≠ 1 := by
       exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
     rw [card_fusionZStar_of_surjective _ (QuotientGroup.mk'_surjective _) hker,
       QuotientGroup.ker_mk',
-      fusionZStar_eq_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)]
+      N36.fusionZStar_eq_center (pPrimeCore_quotient_pPrimeCore_eq_bot 2)]
   have hZL : Nat.card ↥(Open.fusionZStar ↥L) = Nat.card ↥(pPrimeCore 2 ↥L) * 2 := by
     have hker : ¬ 2 ∣ Nat.card (QuotientGroup.mk' (pPrimeCore 2 ↥L)).ker := by
       rw [QuotientGroup.ker_mk']
       exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
     rw [card_fusionZStar_of_surjective _ (QuotientGroup.mk'_surjective _) hker,
       QuotientGroup.ker_mk',
-      fusionZStar_eq_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2), hQZ]
+      N36.fusionZStar_eq_center (pPrimeCore_quotient_pPrimeCore_eq_bot 2), hQZ]
   have hML : ordProj[2] (Nat.card ↥(Open.fusionZStar ↥L)) =
       ordProj[2] (Nat.card (Open.griessHopfMultiplier (↥L ⧸ Open.fusionZStar ↥L))) := by
     rcases h.mTypeL with ⟨-, -, -, hcond⟩ | ⟨-, ⟨e3⟩⟩
@@ -154,16 +159,16 @@ theorem quotAut_tau_ne_one (h : Config G p w v L K) : quotAut h.tau ≠ 1 := by
     · exfalso
       have h24 : Nat.card (↥L ⧸ pPrimeCore 2 ↥L) = 24 := by
         rw [Nat.card_congr e3.toEquiv]
-        exact card_specialLinearGroup_two_zmod_three
+        exact sl23_card
       have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup
         (center (↥L ⧸ pPrimeCore 2 ↥L))
       rw [h24, hQZ] at hmul
-      have h2q := RestrictedStd.Spor.two_mul_ordA_one (q := p ^ k)
+      have h2q := CatFactsL4U4.two_mul_ordA_one (Q := p ^ k)
         (h.prime.eq_two_or_odd'.resolve_left h.ne_two).pow
       rw [← GSThmB.card_of_lieModel_psl_two h.ne_two hQm] at h2q
       have h120 : 120 ≤ p ^ k * ((p ^ k) ^ 2 - 1) :=
         calc (120 : ℕ) = 5 * (5 ^ 2 - 1) := by norm_num
-          _ ≤ p ^ k * ((p ^ k) ^ 2 - 1) := RestrictedStd.Spor.cubic_mono hs5
+          _ ≤ p ^ k * ((p ^ k) ^ 2 - 1) := mul_sq_sub_one_mono hs5
       generalize p ^ k * ((p ^ k) ^ 2 - 1) = N at h2q h120
       omega
   have hfL : (Nat.card ↥(Open.fusionZStar ↥L)).factorization 2 = 1 := by
@@ -179,13 +184,13 @@ theorem quotAut_tau_ne_one (h : Config G p w v L K) : quotAut h.tau ≠ 1 := by
     exact (Nat.pow_right_injective le_rfl h1).symm
   have hM0 : Nat.card (Open.griessHopfMultiplier (↥K ⧸ Open.fusionZStar ↥K)) ≠ 0 := by
     intro h0
-    rw [h0, Nat.factorization_zero, Finsupp.zero_apply] at hfM
+    rw [h0, Nat.factorization_zero, zero_apply] at hfM
     exact absurd hfM (by norm_num)
   have hz0 : Nat.card ↥(center (↥K ⧸ pPrimeCore 2 ↥K)) ≠ 0 := Nat.card_pos.ne'
   have hzdvd : Nat.card ↥(center (↥K ⧸ pPrimeCore 2 ↥K)) ∣
       Nat.card (Open.griessHopfMultiplier (↥K ⧸ Open.fusionZStar ↥K)) := by
     rw [Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr eZ).toEquiv]
-    exact Center47.card_center_dvd_card_griessHopfMultiplier hq
+    exact OddStandard.SmallF3.Omega.l34g_card_center_dvd_hopf hq
   have hle : (Nat.card ↥(center (↥K ⧸ pPrimeCore 2 ↥K))).factorization 2 ≤ 1 := by
     rw [← hfM]
     exact (Nat.factorization_le_iff_dvd hz0 hM0).mpr hzdvd 2

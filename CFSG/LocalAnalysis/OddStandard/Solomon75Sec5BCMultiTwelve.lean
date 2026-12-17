@@ -30,7 +30,7 @@ theorem frac53_multi_12 (hTC : Solomon75TwoComp) (h : Sec5Data X n z Z S) (hk : 
     rcases hσ with h4 | ⟨h3, hf⟩
     · exact h4
     · exfalso
-      have hadd := fixCount_add_support (M.perm s hsA)
+      have hadd := KC.Sol5Q.fix_add_supp (M.perm s hsA)
       unfold transCount at h3
       omega
   have hk' : ∃ A₁ A₂ : Subgroup X, Sec5Comp X n (normalizer (Z : Set X)) A₁ ∧
@@ -87,9 +87,9 @@ theorem frac53_multi_12 (hTC : Solomon75TwoComp) (h : Sec5Data X n z Z S) (hk : 
     have hτ : M'.perm w hwL ≠ 1 := perm_ne_one_of_mem_Z hS₁ hinv hwZs hw1 hwu hL hwL M'
     obtain ⟨W, hW8, hτW, hWτ, hWc, -, hWrange⟩ :=
       q8_perm_data_range hn8 M' hQ'L hQ'8 hwQ' hQ'pow hw2 hτ
-    have hsupp : (M'.perm w hwL).support.card = 8 := q8_support_card_eq hn16 hτ hW8 hWτ hWc
-    have hτ2 : M'.perm w hwL * M'.perm w hwL = 1 := perm_sq_eq_one hn8 M' hwL hw2
-    have hσ2 : M'.perm s htL * M'.perm s htL = 1 := perm_sq_eq_one hn8 M' htL hs2
+    have hsupp : (M'.perm w hwL).supportFinset.card = 8 := q8_support_card_eq hn16 hτ hW8 hWτ hWc
+    have hτ2 : M'.perm w hwL * M'.perm w hwL = 1 := AhatModel.perm_mul_self_eq_one hn8 M' hwL hw2
+    have hσ2 : M'.perm s htL * M'.perm s htL = 1 := AhatModel.perm_mul_self_eq_one hn8 M' htL hs2
     have hE'K : E' ≤ K0 X n (normalizer (Zs : Set X)) := le_sSup hE'
     have hσW : ∀ g' ∈ W, g' * M'.perm s htL = M'.perm s htL * g' := by
       intro g' hg'

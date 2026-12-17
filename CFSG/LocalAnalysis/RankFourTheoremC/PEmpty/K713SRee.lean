@@ -8,6 +8,8 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.SmallReeWard
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeNormalForm
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Sporadic.Schreier.TitsAutD
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Basic.Finite.Prod_2
 
 public section
 
@@ -22,7 +24,7 @@ theorem liftClause_suzuki {S : Type} [Group S] [Finite S]
   obtain ⟨-, a, ha, K, _, _, hf, hK, ⟨e⟩⟩ := h
   subst hf
   have : Finite (suzukiGroup a K) := Finite.of_equiv S e.toEquiv
-  have : Finite (RingAut K) := finite_ringAut K
+  have : Finite (RingAut K) := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   refine LiftClause.of_mulEquiv e fun q hq _ _ => ?_
   obtain ⟨-, ⟨e2, he2⟩, -⟩ := CFSG.RankThree.Automorphisms.Suzuki_full_field_automorphism_splitting
     a ha K hK
@@ -45,7 +47,7 @@ theorem liftClause_smallRee
   have ha : 1 ≤ a := by omega
   have hK' : Nat.card K = 3 ^ (2 * a + 1) := by rw [hK, hp3, hfa]
   have : Finite (CFSG.LieType.Ree.ReeTag.G2.reeGamma K a) := Finite.of_equiv S E.toEquiv
-  have : Finite (RingAut K) := finite_ringAut K
+  have : Finite (RingAut K) := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   refine LiftClause.of_mulEquiv E fun q hq _ _ => ?_
   obtain ⟨-, -, -, ⟨R, χ, -, hχ, -, -, -⟩, -, -⟩ :=
     CFSG.LieType.Ree.small_Ree_outer_three_kernel_field_complement a ha K hK'
@@ -74,7 +76,7 @@ theorem liftClause_largeRee
   obtain ⟨E⟩ := hiso a K hfa hK ⟨e⟩
   have ha : 1 ≤ a := by omega
   have : Finite (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a) := Finite.of_equiv S E.toEquiv
-  have : Finite (RingAut K) := finite_ringAut K
+  have : Finite (RingAut K) := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   refine LiftClause.of_mulEquiv E fun q hq _ _ => ?_
   obtain ⟨-, hnf, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha K hK'
   refine outLift_of_hom_surj hq (CFSG.LieType.Ree.ReeTag.F4.reeGammaFieldAutHom K a)

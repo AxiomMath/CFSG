@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL5Graph
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87BadSL3
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -12,15 +14,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem isSimpleGroup_projectiveSL3 (F : Type) [Field F] : IsSimpleGroup (projectiveSL 3 F) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3) (by omega) (Or.inl le_rfl)).2.1
-  exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F).symm.isSimpleGroup
-
-theorem isPerfect_projectiveSL3 (F : Type) [Field F] : Group.IsPerfect (projectiveSL 3 F) := by
-  have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
-  exact Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (scalars 3 F))
 
 theorem linear5_involution_cases {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hcard : Nat.card F = p ^ f) (hfodd : Odd f) (hK2 : ringChar F ≠ 2)
@@ -111,7 +104,7 @@ theorem cell87_FL5 : Cell87 FL5 := by
     ⟨ρ, hρ, hfix⟩ | ⟨hnotinn, E, hEc, hE2, hEcard, hEfix⟩
   ·
     have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     have : Group.IsPerfect ρ.range := Group.IsPerfect.range ρ
     let c : ↥ρ.range →* projectiveSL 3 F :=
       (QuotientGroup.mk' (scalars 3 F)).comp (MonoidHom.ofInjective hρ).symm.toMonoidHom
@@ -121,7 +114,7 @@ theorem cell87_FL5 : Cell87 FL5 := by
       rintro _ ⟨g, rfl⟩
       exact hfix g
     have hCS := centSection_of_fixed_perfect hπ hker.le hcomm ρ.range hQ c hc
-    have := isSimpleGroup_projectiveSL3 F
+    have := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F
     have := isPerfect_projectiveSL3 F
     have : Nontrivial (projectiveSL 3 F) := IsSimpleGroup.toNontrivial
     have hns : ¬ Group.IsSolvable (projectiveSL 3 F) := Group.IsPerfect.not_isSolvable _

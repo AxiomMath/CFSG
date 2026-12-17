@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Models.LinearFrames.BlockConj
 public import CFSG.ClassicalInvolution.Generic.Frame
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -106,7 +108,7 @@ theorem monomial_conj_negBlock {g : SL(n, K)} {τ : Equiv.Perm (Fin n)}
     (hg : IsMonomialFor (g : Matrix (Fin n) (Fin n) K) τ) {j : ℕ} (hj : j + 2 ≤ n) :
     (g : Matrix (Fin n) (Fin n) K) * negBlock K n j * ((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K)
       = zMat K n {τ ⟨j, by omega⟩, τ ⟨j + 1, by omega⟩} := by
-  rw [negBlock_eq_zMat hj, hg.mul_zMat_mul_inv (coe_mul_coe_inv g)]
+  rw [negBlock_eq_zMat hj, hg.mul_zMat_mul_inv (sl_coe_mul_inv g)]
   simp [Finset.map_insert]
 
 theorem Lc_eq_map_conj (h2 : (2 : K) ≠ 0) {g : SL(n, K)} {τ : Equiv.Perm (Fin n)}

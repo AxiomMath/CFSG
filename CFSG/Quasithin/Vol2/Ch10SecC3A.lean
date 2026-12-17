@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.StatementsL4
 public import CFSG.Quasithin.Background.A1bReduced
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.Quasithin.Background.OrderingMax
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +66,7 @@ theorem isTwoReducedIn_conjClosure {K H T V : Subgroup G} (hT : IsSylowIn 2 T K)
     Subgroup.mem_centralizer_iff.1 (hSO' y hy).2 x (hSO' x hx).1
   have hSel : IsElemAbelian 2 S := by
     refine ⟨⟨⟨fun a b => Subtype.ext (hScomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
-    refine A1b.pow_eq_one_of_mem_closure_of_comm
+    refine pow_eq_one_of_mem_closure
       (S := {x | ∃ h ∈ K, ∃ z ∈ V, h * z * h⁻¹ = x}) (n := 2) ?_ hScomm hx
     rintro _ ⟨h, hh, z, hz, rfl⟩
     calc (h * z * h⁻¹) ^ 2 = h * z ^ 2 * h⁻¹ := by rw [pow_two, pow_two]; group
@@ -74,7 +75,7 @@ theorem isTwoReducedIn_conjClosure {K H T V : Subgroup G} (hT : IsSylowIn 2 T K)
   intro D hDK hKD hD
   have hCnorm : ∀ g ∈ K, ∀ c ∈ Subgroup.centralizer (S : Set G),
       g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := fun g hg c hc =>
-    A1b.conj_mem_centralizer_of_mem_normalizer (le_normalizer_conjClosure V K hg) hc
+    conj_mem_centralizer_of_mem_normalizer (le_normalizer_conjClosure V K hg) hc
   have hNn : ((D ⊓ Subgroup.centralizer (S : Set G)).subgroupOf D).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢

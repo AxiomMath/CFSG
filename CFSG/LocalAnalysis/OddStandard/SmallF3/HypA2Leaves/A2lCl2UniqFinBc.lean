@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2UniqDiv
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -12,15 +13,9 @@ private theorem cl24_PSU_E_pos (n' : ℕ) (hn' : 3 ≤ n') : 0 < cl24E .PSU n' :
   simp only [cl24E]
   split_ifs <;> omega
 
-private theorem cl24_PSU_rel_odd {N E n' : ℕ} (hn' : 0 < n')
-    (h : N * (2 * n') = n' * (n' - 1) / 2 * E) : 4 * N = (n' - 1) * E := by
-  have ht := cl24_tri n'
-  have hc : (4 * N) * n' = ((n' - 1) * E) * n' := by nlinarith only [h, ht]
-  exact Nat.eq_of_mul_eq_mul_right hn' hc
-
 private theorem cl24_PSU_rel_even {N E n' : ℕ} (hn' : 1 < n')
     (h : N * (2 * (n' - 1)) = n' * (n' - 1) / 2 * E) : 4 * N = n' * E := by
-  have ht := cl24_tri n'
+  have ht := two_mul_choose n'
   have hm : 0 < n' - 1 := by omega
   have hc : (4 * N) * (n' - 1) = (n' * E) * (n' - 1) := by nlinarith only [h, ht]
   exact Nat.eq_of_mul_eq_mul_right hm hc
@@ -44,7 +39,7 @@ private theorem cl24_finPSU_PSL {n n' j d : ℕ}
   · rw [ite_eq_left hn'ev] at hcross
     have h4 := cl24_PSU_rel_even (by omega : 1 < n') hcross
     have hrel : 2 * (n - 1) = n' := by
-      have ht := cl24_tri n
+      have ht := two_mul_choose n
       have hc : (2 * (n - 1)) * n = n' * n := by nlinarith only [h4, ht]
       exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < n) hc
     rw [ite_eq_left hn'ev, ← hrel] at hEltn
@@ -52,7 +47,7 @@ private theorem cl24_finPSU_PSL {n n' j d : ℕ}
   · rw [ite_eq_right hn'ev] at hcross
     have h4 := cl24_PSU_rel_odd (by omega : 0 < n') hcross
     have hrel : 2 * (n - 1) = n' - 1 := by
-      have ht := cl24_tri n
+      have ht := two_mul_choose n
       have hc : (2 * (n - 1)) * n = (n' - 1) * n := by nlinarith only [h4, ht]
       exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < n) hc
     have hn'val : n' = 2 * (n - 1) + 1 := by omega
@@ -198,7 +193,7 @@ private theorem cl24_finPSU_PSU {n n' j d : ℕ}
     · rw [ite_eq_left hnev] at hcross
       have h4 := cl24_PSU_rel_even (by omega : 1 < n') hcross
       have hrel : n = n' := by
-        have ht := cl24_tri n
+        have ht := two_mul_choose n
         have hc : n * (2 * (n - 1)) = n' * (2 * (n - 1)) := by nlinarith only [h4, ht]
         exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < 2 * (n - 1)) hc
       rw [ite_eq_left hn'ev, ite_eq_left hnev, hrel] at hEltn
@@ -206,7 +201,7 @@ private theorem cl24_finPSU_PSU {n n' j d : ℕ}
     · rw [ite_eq_right hnev] at hcross
       have h4 := cl24_PSU_rel_even (by omega : 1 < n') hcross
       have hrel : n - 1 = n' := by
-        have ht := cl24_tri n
+        have ht := two_mul_choose n
         have hc : (n - 1) * (2 * n) = n' * (2 * n) := by nlinarith only [h4, ht]
         exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < 2 * n) hc
       have hnodd : Odd n := Nat.not_even_iff_odd.mp hnev
@@ -244,7 +239,7 @@ private theorem cl24_finPSU_PSU {n n' j d : ℕ}
     · rw [ite_eq_left hnev] at hcross
       have h4 := cl24_PSU_rel_odd (by omega : 0 < n') hcross
       have hrel : n + 1 = n' := by
-        have ht := cl24_tri n
+        have ht := two_mul_choose n
         have hc : n * (2 * (n - 1)) = (n' - 1) * (2 * (n - 1)) := by nlinarith only [h4, ht]
         have : n = n' - 1 := Nat.eq_of_mul_eq_mul_right (by omega : 0 < 2 * (n - 1)) hc
         omega
@@ -254,7 +249,7 @@ private theorem cl24_finPSU_PSU {n n' j d : ℕ}
     · rw [ite_eq_right hnev] at hcross
       have h4 := cl24_PSU_rel_odd (by omega : 0 < n') hcross
       have hrel : n = n' := by
-        have ht := cl24_tri n
+        have ht := two_mul_choose n
         have hc : (n - 1) * (2 * n) = (n' - 1) * (2 * n) := by nlinarith only [h4, ht]
         have : n - 1 = n' - 1 := Nat.eq_of_mul_eq_mul_right (by omega : 0 < 2 * n) hc
         omega

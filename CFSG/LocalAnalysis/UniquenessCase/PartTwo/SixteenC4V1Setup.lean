@@ -32,15 +32,6 @@ private theorem s16c4v1_set_rho_pi (S : s16c4v1_Sit D V L hV) (γ : ↥(SUid S.F
     _ = γ • S.F.vec (S.F.ofVec x) := S.F.vec_action γ (S.F.ofVec x)
     _ = γ • x := by rw [S.F.vec_ofVec]
 
-omit [Finite G] in
-private theorem s16c4v1_set_mkTil_bot_injective (V : Subgroup G) (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  intro x y hxy
-  have h : x.val * y.val⁻¹ = 1 := by
-    have h' := (mkTil_eq_iff (⊥ : Subgroup G) V hV x y).1 hxy
-    rwa [Subgroup.mem_bot] at h'
-  exact IntMod.val_injective (mul_inv_eq_one.1 h)
-
 private theorem s16c4v1_set_wSub_conj (S : s16c4v1_Sit D V L hV) {m : G} (hm : m ∈ D.M) :
     conjSubgroup (wSub (⊥ : Subgroup G) V hV L) m = wSub (⊥ : Subgroup G) V hV L := by
   have hpair := S.sect.setting.hyp16.hyp125.pairFacts
@@ -64,14 +55,14 @@ theorem s16c4v1_conj_mem (S : s16c4v1_Sit D V L hV) {m : G} (hm : m ∈ D.M) {v 
 theorem s16c4v1_conj_mem_v1 (S : s16c4v1_Sit D V L hV) {m : G} (hm : m ∈ D.M) {v : G}
     (hv : v ∈ v1Sub D.M ⊥ V hV L) : m * v * m⁻¹ ∈ v1Sub D.M ⊥ V hV L :=
   (Subgroup.mem_normalizer_iff.1
-    (s15_Infra_le_normalizer_v1Sub S.sect.setting.hyp16.hyp125 hV hm) v).1 hv
+    (s15_LP_le_normalizer_v1Sub S.sect.setting.hyp16.hyp125 hV hm) v).1 hv
 
 theorem s16c4v1_v1_le (S : s16c4v1_Sit D V L hV) : v1Sub D.M ⊥ V hV L ≤ V :=
-  s15_Infra_v1Sub_le S.sect.setting.hyp16.hyp125 hV
+  s15_LP_v1Sub_le S.sect.setting.hyp16.hyp125 hV
 
 theorem s16c4v1_mem_stabTil (S : s16c4v1_Sit D V L hV) {m : G} (hm : m ∈ D.M) :
     m ∈ stabTil (v1Sub D.M ⊥ V hV L) V :=
-  s15_T7_le_stabTil_v1Sub S.sect.setting.hyp151 hm
+  s15_Three_M_le_stabTil_star S.sect.setting.hyp151 hm
 
 theorem s16c4v1_card_V (S : s16c4v1_Sit D V L hV) :
     Nat.card V = 2 ^ 8 * Nat.card (v1Sub D.M ⊥ V hV L) :=
@@ -211,7 +202,7 @@ theorem s16c4v1_comm_eq (S : s16c4v1_Sit D V L hV) : ⁅V, L⁆ = V := by
       exact hgen
     obtain ⟨x, hx, hxeq⟩ := Subgroup.mem_map.1 (hcl hcomm)
     rw [mem_intSub] at hx
-    have hx' : x = IntMod.mk hV ⟨g, hgV⟩ := s16c4v1_set_mkTil_bot_injective V hV hxeq
+    have hx' : x = IntMod.mk hV ⟨g, hgV⟩ := c23a_bridgep_mkTil_bot_injective V hV hxeq
     rw [hx'] at hx
     exact hx
   exact le_antisymm hle ((le_of_eq hWV.symm).trans hWle)
@@ -388,5 +379,21 @@ theorem s16c4v1_odd_lin (S : s16c4v1_Sit D V L hV) (h1217 : R1217 D) {m : G} (hm
     s16c4v1_lin_normalizer S.F.σ S.F.card_K S.F.isUnitary A hAunit hN
   refine ⟨c, γ, hc, fun v hv => ?_⟩
   rw [s16c4v1_vec_conj S hm hv, ← hA (s16c4v1_vec S v), hγ (s16c4v1_vec S v)]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G] {D : Data G} {V : Subgroup G} {L : Subgroup G} {hV : IsElemAbelian 2 V}
+
+public theorem s16c4v1_cov_vec_inv (S : s16c4v1_Sit D V L hV) {v : G} (hv : v ∈ V) :
+    s16c4v1_vec S v⁻¹ = -s16c4v1_vec S v := by
+  have h := s16c4v1_vec_mul S hv (V.inv_mem hv)
+  rw [mul_inv_cancel, s16c4v1_vec_one] at h
+  exact eq_neg_of_add_eq_zero_right h.symm
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

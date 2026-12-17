@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S8CBF3D4A5
 public import CFSG.LargeExtraspecial.S8CBF3D4Red
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 

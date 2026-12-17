@@ -8,17 +8,6 @@ namespace CFSG.Sporadic.Co1Schreier
 
 open CFSG.ComponentClassification.OuterAutomorphisms CFSG.Sporadic.Co2Cert
 
-theorem subsingleton_outer_of_inner {G : Type*} [Group G]
-    (h : ∀ α : MulAut G, ∃ g : G, α = MulAut.conj g) : Subsingleton (Outer G) := by
-  refine ⟨fun a b => ?_⟩
-  induction a using QuotientGroup.induction_on with
-  | H α =>
-    induction b using QuotientGroup.induction_on with
-    | H β =>
-      rw [QuotientGroup.eq]
-      obtain ⟨g, hg⟩ := h (α⁻¹ * β)
-      exact ⟨g, hg.symm⟩
-
 theorem inner_of_subsingleton_outer {G : Type*} [Group G] (h : Subsingleton (Outer G)) :
     ∀ α : MulAut G, ∃ g : G, α = MulAut.conj g := by
   intro α
@@ -36,7 +25,7 @@ theorem full_automorphisms_inner_of_inputs
       α = MulAut.conj g) :
     ∀ α : MulAut Blueprint.NativeSporadic.Co1, ∃ g : Blueprint.NativeSporadic.Co1,
       α = MulAut.conj g := by
-  have hP : Subsingleton (Outer co2P) := subsingleton_outer_of_inner hCo2
+  have hP : Subsingleton (Outer co2P) := ComponentClassification.BMCase.subsingleton_outer_of_inner hCo2
   have hK : ∀ (K : Type) [Group K], K ≃* Blueprint.NativeSporadic.Co2 →
       Finite (Outer K) ∧ IsPGroup 2 (Outer K) ∧ Group.IsSolvable (Outer K) := by
     intro K _ e

@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.MaxD2.Sound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 import Init.Data.Range.Basic
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -21,10 +22,6 @@ open Certificates.FusD2Perm (powT wordT)
 local notation "DT" => titsE1Data ()
 
 theorem nB_eq (b : Bool) : nB b = !b := by cases b <;> rfl
-
-theorem bor_eq (a b : Bool) : bIf(a, true, b) = (a || b) := by cases a <;> rfl
-
-theorem bnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
 
 theorem exists_of_nB_allN {n : Nat} {f : Nat → Bool} (h : nB (allN n fun i => nB (f i)) = true) :
     ∃ i < n, f i = true := by
@@ -163,7 +160,7 @@ theorem tabs_all {f : Tab → Bool}
 
 theorem eqI {p : Nat} (hp : Cn 1755 11 p) :
     (unpack 1755 11 p == idTab 1755) = Nat.beq p IDN := by
-  rw [id_u hn, eq_u hp cId]
+  rw [PEnum.idTab_unpack hn, eq_u hp cId]
   rfl
 
 theorem pw_eq {p : Nat} (hp : Cn 1755 11 p) (e : Nat) :
@@ -217,7 +214,7 @@ theorem central_eq {p : Nat} (hp : Cn 1755 11 p) : central DT (unpack 1755 11 p)
   rw [pc_eq hp s0, pc_eq s0 hp, pc_eq hp s1, pc_eq s1 hp, pc_eq hp s2, pc_eq s2 hp,
     eq_u (cpc hp s0) (cpc s0 hp), eq_u (cpc hp s1) (cpc s1 hp), eq_u (cpc hp s2) (cpc s2 hp)]
   unfold cenP
-  rw [bnd_eq, bnd_eq]
+  rw [Orb.bAnd_eq, Orb.bAnd_eq]
 
 theorem inZ_eq {p : Nat} (hp : Cn 1755 11 p) : inZ DT (unpack 1755 11 p) = inZP p := by
   unfold inZ anyBelow
@@ -229,7 +226,7 @@ theorem inZ_eq {p : Nat} (hp : Cn 1755 11 p) : inZ DT (unpack 1755 11 p) = inZP 
     zpow_eq (by norm_num), zpow_eq (by norm_num), zpow_eq (by norm_num),
     eq_u hp (cZX (by norm_num)), eq_u hp (cZX (by norm_num)), eq_u hp (cZX (by norm_num))]
   unfold inZP
-  rw [bor_eq, bor_eq]
+  rw [CFSG.KC.B3M.mmBOr, CFSG.KC.B3M.mmBOr]
 
 theorem inE_of {i p : Nat} (hi : i < 4) (h : inEP i p = true) : inE DT i (unpack 1755 11 p) = true := by
   obtain ⟨k, hk, hpk⟩ := exists_of_nB_allN h
@@ -248,7 +245,7 @@ theorem inE_of {i p : Nat} (hi : i < 4) (h : inEP i p = true) : inE DT i (unpack
 
 theorem k_gens : gensOK DT = true := by
   unfold gensOK
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   have hp := PK.allN_iff.1 gperm j hj
   have hgi : (giT DT)[j]! = unpack 1755 11 (GI j) := by
@@ -278,7 +275,7 @@ theorem k_sOK : sOK DT = true := by
 
 theorem k_zOK : zOK DT = true := by
   have hz := ckZ
-  rw [bnd_eq, bnd_eq, bnd_eq] at hz
+  rw [Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq] at hz
   simp only [Bool.and_eq_true] at hz
   obtain ⟨h1, h2, h3, h4⟩ := hz
   unfold zOK
@@ -297,7 +294,7 @@ theorem k_zOK : zOK DT = true := by
     exact h3
   · refine tabs_all fun i hi => ?_
     have h := PK.allN_iff.1 ckZall i hi
-    rw [bor_eq, nB_eq] at h
+    rw [CFSG.KC.B3M.mmBOr, nB_eq] at h
     rw [central_eq (cT hi), inZ_eq (cT hi)]
     exact h
 
@@ -308,10 +305,10 @@ theorem k_xOK : xOK DT = true := by
   rw [hDn]
   simp only [Bool.and_eq_true]
   refine ⟨?_, ?_⟩
-  · rw [xWs_len, allBelow_iff']
+  · rw [xWs_len, BfsReplay.allBelow_iff]
     intro i hi
     have h := PK.allN_iff.1 ckX i hi
-    rw [bnd_eq, bnd_eq, bnd_eq] at h
+    rw [Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq] at h
     simp only [Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3, h4⟩ := h
     have e : Nat.add i 1 = i + 1 := rfl
@@ -395,7 +392,7 @@ theorem nrm_ok {i j : Nat} (hi : i < 4) (hj : j < 2) :
   rw [PK.strictB_eq, ← hf] at hJ
   have e1 : Nat.add (Nat.add (Nat.mul 9 i) (Nat.mul 3 f.a)) f.b = 9 * i + 3 * f.a + f.b := rfl
   have e2 : Nat.add (Nat.add 5 (Nat.mul 2 i)) j = 5 + 2 * i + j := rfl
-  rw [e1, e2, bnd_eq, nB_eq] at hJ
+  rw [e1, e2, Orb.bAnd_eq, nB_eq] at hJ
   have cu := cZX (k := 9 * i + 3 * f.a + f.b) (by omega)
   have cg := cW (k := 5 + 2 * i + j) (by omega)
   unfold nrmOK
@@ -443,7 +440,7 @@ theorem k_ent {i : Nat} (hi : i < 4) : entryOK DT i ((DT).es.getD i default) = t
   unfold entryOK
   rw [hDn, ite_eq_left hmv, move_ok hi, hl, hnl, gT_size hi]
   simp only [Bool.and_true, beq_self_eq_true]
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   rw [gTi_get hi hj, gT_get hi hj, size_u, inv_comp (gperm_i hi j hj), ← gT_get hi hj, nrm_ok hi hj]
   simp
@@ -452,7 +449,7 @@ theorem tits_e1 : check DT = true := by
   unfold check
   rw [k_gens, k_sOK, k_zOK, k_xOK, k_len]
   simp only [Bool.true_and]
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro i hi
   have e : (DT).es.length = 4 := rfl
   rw [e] at hi

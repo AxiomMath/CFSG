@@ -54,3 +54,18 @@ theorem mem_barSet {K : Subgroup G} {S : Set G} {X : Type} [Group X] {φ : ↥K 
   CFSG.Blueprint.SuzukiModel X 2 n
 
 end CFSG.LocalAnalysis.WeakClosure81.SevenK
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.WeakClosure81.SevenK
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {Q : Type} [Group Q] {φ : ↥H →* Q}
+
+omit [Finite G] in
+public theorem wc813pbd_barSub_mono {A B : Subgroup G} (hAB : A ≤ B) :
+    barSub H φ A ≤ barSub H φ B := by
+  change (A.subgroupOf H).map φ ≤ (B.subgroupOf H).map φ
+  exact Subgroup.map_mono (Subgroup.subgroupOf_mono H hAB)
+
+end CFSG.LocalAnalysis.WeakClosure81

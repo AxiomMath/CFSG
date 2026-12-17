@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.ParaB
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +44,7 @@ theorem conj [Finite G] {x : G} {V H : Subgroup G} {f : G} (hc : Lemma13_1Conc x
     (hmN : m ∈ normalizer (V : Set G)) (hmx : m * x * m⁻¹ = x) :
     Lemma13_1Conc x V (cj m H) (m * f * m⁻¹) := by
   have hmC : ∀ m' ∈ normalizer (V : Set G), ∀ n ∈ centralizer (V : Set G),
-      m' * n * m'⁻¹ ∈ centralizer (V : Set G) := fun _ hm _ hn => conj_mem_cent hm hn
+      m' * n * m'⁻¹ ∈ centralizer (V : Set G) := fun _ hm _ hn => conj_mem_centralizer_of_mem_normalizer hm hn
   have hmN' : m⁻¹ ∈ normalizer (V : Set G) := (normalizer (V : Set G)).inv_mem hmN
   have hf'N : m * f * m⁻¹ ∈ normalizer (V : Set G) :=
     (normalizer (V : Set G)).mul_mem ((normalizer (V : Set G)).mul_mem hmN hc.f_mem) hmN'
@@ -56,7 +57,7 @@ theorem conj [Finite G] {x : G} {V H : Subgroup G} {f : G} (hc : Lemma13_1Conc x
     group
   · intro hfc
     apply hc.f_not
-    have := conj_mem_cent hmN' hfc
+    have := conj_mem_centralizer_of_mem_normalizer hmN' hfc
     have e : m⁻¹ * (m * f * m⁻¹) * m⁻¹⁻¹ = f := by group
     rwa [e] at this
   · rw [mem_normalizer_iff]

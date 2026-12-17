@@ -12,11 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem isPGroup_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    IsPGroup 2 ↥(closure ({a, b} : Set G)) := by
-  have hEel := isElemAbelian_closure_pair ha hb hab
-  exact fun x => ⟨1, by apply Subtype.ext; simpa using hEel.2 x x.2⟩
-
 theorem isPGroup_zpowers_of_mem {T : Subgroup G} (hT : IsPGroup 2 ↥T) {a : G} (ha : a ∈ T) :
     IsPGroup 2 ↥(zpowers a) :=
   hT.to_le (zpowers_le.mpr ha)
@@ -47,7 +42,7 @@ theorem exists_conj_mem_of_isSylow2In [Finite G] {H S₀ : Subgroup G} (hS₀ : 
   let u' : ↥H := ⟨u, hu⟩
   obtain ⟨n, hn⟩ := hu2
   have hu'p : IsPGroup 2 ↥(zpowers u') :=
-    isPGroup_zpowers_of_pow_eq_one (G := ↥H) (a := u') (n := n) (Subtype.ext hn)
+    Quasithin.B2F.isPGroup_zpowers (G := ↥H) (a := u') (k := n) (Subtype.ext hn)
   obtain ⟨Q, hQ⟩ := hu'p.exists_le_sylow
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq (↥H) P₀ Q
   have hu'Q : u' ∈ (Q : Subgroup ↥H) := hQ (mem_zpowers u')
@@ -92,32 +87,6 @@ theorem isSylow2In_inf_normal [Finite G] {H P N : Subgroup G} (hP : IsSylow2In P
     exact (Subgroup.index_comap_of_surjective _ (Subgroup.subgroupOfEquivOfLe hNH).surjective).symm
   rw [Subgroup.relIndex, hidx2]
   exact hRidx
-
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hBA : B ≤ normalizer (A : Set G)) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let W : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        exact ⟨a₁ * (b₁ * a₂ * b₁⁻¹),
-          mul_mem ha₁ ((mem_normalizer_iff.mp (hBA hb₁) a₂).mp ha₂), b₁ * b₂, mul_mem hb₁ hb₂,
-          by group⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨b⁻¹ * a⁻¹ * b, ?_, b⁻¹, inv_mem hb, by group⟩
-        have := (mem_normalizer_iff.mp (hBA (inv_mem hb)) a⁻¹).mp (inv_mem ha)
-        simpa using this }
-  have hle : A ⊔ B ≤ W := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact hle hx
-
-theorem eq_of_mem_center_of_card_two {Q : Type*} [Group Q] (h : Nat.card (center Q) = 2) {p q : Q}
-    (hp : p ∈ center Q) (hq : q ∈ center Q) (hp1 : p ≠ 1) (hq1 : q ≠ 1) : p = q := by
-  obtain ⟨c, -, hc⟩ := (Nat.card_eq_two_iff' (1 : center Q)).mp h
-  have h1 : (⟨p, hp⟩ : center Q) = c := hc ⟨p, hp⟩ (fun h => hp1 (congrArg Subtype.val h))
-  have h2 : (⟨q, hq⟩ : center Q) = c := hc ⟨q, hq⟩ (fun h => hq1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (h1.trans h2.symm)
 
 theorem mem_conjugate_iff' {g z : G} {H : Subgroup G} : z ∈ conjugate H g ↔ g * z * g⁻¹ ∈ H := by
   constructor

@@ -369,7 +369,7 @@ theorem GGResE6DepShape.exists_coroot_fixed_component
       rw [hzero, map_zero] at hii
       have hdiag : CartanMatrix.E 6 i i = 2 := by fin_cases i <;> rfl
       rw [hdiag] at hii
-      exact (zmod_two_ne_zero (by norm_num : (3 : ℕ) ≠ 2)) hii.symm
+      exact (two_ne_zero_of_ne_two (by norm_num : (3 : ℕ) ≠ 2)) hii.symm
     exact (smul_eq_zero.mp (sub_eq_self.mp heq.symm)).resolve_right hhne
   exact ⟨c, hcL, F.corootPt_of_deleted_one ι hdim (fun i => hLin (e i)) hr
     (hRefl (e 1)) hhL hxnot hcL hc1 hcfix, hJcomp⟩

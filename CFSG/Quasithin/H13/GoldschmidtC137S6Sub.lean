@@ -56,9 +56,6 @@ theorem forall_le_subOf {L : List Tab} (hL : subOK 6 L = true) (P : Subgroup (Gp
   rw [subOf_eq hX hKX]
   exact h X hXL hX
 
-theorem card_V6 : Nat.card (Mod.V 6 Mod.ut0) = 16 := by
-  rw [← Nat.card_congr (S143.n6ModEquiv).toEquiv, S143.n6_card]
-
 theorem cN6 : cN 6 Mod.ut0 = 2 := by
   have h := cntF_id (n := 6) Mod.ut0
   rw [card_V6] at h

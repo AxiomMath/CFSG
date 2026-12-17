@@ -9,7 +9,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I2017
 open Equiv Equiv.Perm Finset
 
 theorem cycleType_eq_five {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α} (h5 : orderOf σ = 5)
-    (hsupp : #σ.support < 10) : σ.cycleType = {5} := by
+    (hsupp : #σ.supportFinset < 10) : σ.cycleType = {5} := by
   have hne : σ ≠ 1 := by
     intro h
     rw [h, orderOf_one] at h5
@@ -37,13 +37,13 @@ theorem orderOf_eq_five_of_cycleType {α : Type*} [Fintype α] [DecidableEq α] 
   simp
 
 theorem card_fixed_of_cycleType_five {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
-    {s : Finset α} (hs : σ.support ⊆ s) (h5 : σ.cycleType = {5}) (hcard : #s = 8) :
+    {s : Finset α} (hs : σ.supportFinset ⊆ s) (h5 : σ.cycleType = {5}) (hcard : #s = 8) :
     #(s.filter (fun j => σ j = j)) = 3 := by
   have hsum := sum_cycleType σ
   rw [h5, Multiset.sum_singleton] at hsum
-  have hfilt : s.filter (fun j => σ j = j) = s \ σ.support := by
+  have hfilt : s.filter (fun j => σ j = j) = s \ σ.supportFinset := by
     ext j
-    simp only [Finset.mem_filter, Finset.mem_sdiff, mem_support, not_not]
+    simp only [Finset.mem_filter, Finset.mem_sdiff, mem_supportFinset_iff, not_not]
   have hc := Finset.card_sdiff_add_card_eq_card hs
   rw [hfilt]
   omega

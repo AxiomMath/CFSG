@@ -49,7 +49,7 @@ theorem c23a_modPair_of_case (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup
     · exact le_sup_of_le_right (by rw [h1]; exact le_rfl)
   refine ⟨x, hx, ?_⟩
   exact
-  { exp2 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  { exp2 := s15_LP_vtil_sq_eq_one ⊥ V hV
     blk₁ := hblk₁
     blk₂ := by rw [← hblk₂.fix]; exact hblk₂
     sup := hsup

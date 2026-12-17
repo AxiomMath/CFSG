@@ -91,7 +91,7 @@ theorem conjSub_closure_pair_le {a u x : G} {B : Subgroup G}
   rw [conjSub, Subgroup.map_le_iff_le_comap, Subgroup.closure_le]
   rintro s (rfl | rfl)
   · show x * s * x⁻¹ ∈ B
-    rwa [conj_eq_of_mem_centralizer_singleton hx]
+    rwa [t_conj_of_mem_C hx]
   · exact hu
 
 theorem exists_fuzzyFrame_of_residuals_commute {𝒞 : Set (Subgroup G)} (hconj : ConjInvariant 𝒞)
@@ -138,7 +138,7 @@ theorem exists_vertex_ne_of_fuzzyFrameOn {𝒞 : Set (Subgroup G)} {A : Subgroup
     rintro _ ⟨i, rfl⟩
     rw [hall i]
     exact Subgroup.subset_closure rfl
-  have h2 := card_closure_singleton_le_two (a := a) (by rw [← hall 0]; exact sq_eq_one (hJ 0).2)
+  have h2 := card_closure_singleton_le_two (a := a) (by rw [← hall 0]; exact RouteD.mul_self_of_isClassicalMember (hJ 0).2)
   have h8 := Subgroup.card_le_of_le hle
   omega
 

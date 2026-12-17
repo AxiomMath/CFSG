@@ -43,7 +43,6 @@ public import CFSG.CGT.Timmesfeld75.Sec25
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.CGT.Timmesfeld75.Targets
 public import CFSG.CGT.Timmesfeld75.ZStarSmall
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourSubgroupExhaustion
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourSubgroupRanks
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
@@ -55,7 +54,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgrou
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_18_b
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
@@ -65,10 +63,10 @@ import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-import CFSG.Permutation.BurnsideSchur
 import CFSG.Timmesfeld.Moufang.Three
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Special.TwoCore
+public import CFSG.Foundations.Catalog
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -78,13 +76,6 @@ open CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.GH74.Uniqueness.Bender
 open scoped MatrixGroups
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_subgroupOf {A : Subgroup G} (hA : Assembly.IsElemAbelian 2 A)
-    (X : Subgroup G) : IsElemAbelian 2 (A.subgroupOf X) := CFSG.Open.IsElemAbelian.subgroupOf hA X
-
-theorem isElemAbelian_map' {H K : Type*} [Group H] [Group K] {T : Subgroup H}
-    (hT : IsElemAbelian 2 T) (f : H →* K) : IsElemAbelian 2 (T.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hT _
 
 variable [Finite G]
 
@@ -144,7 +135,7 @@ theorem mk_not_mem_image {b : G} (hb : b ∈ Ab) (hbL : b ∉ Lb) :
 
 theorem strongWC_image : StrongWC ((A.subgroupOf (A ⊔ Ab)).map πq) := by
   have hπs : Function.Surjective πq := QuotientGroup.mk'_surjective _
-  refine ⟨isElemAbelian_map' (isElemAbelian_subgroupOf S.elem _) _, ?_⟩
+  refine ⟨ComponentClassification.RankTwoSporadic.isElemAbelian_map (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf S.elem _) _, ?_⟩
   intro t' ht' ht'1 a' ha' g' hg'
   obtain ⟨t, ht, rfl⟩ := ht'
   obtain ⟨a, ha, rfl⟩ := ha'
@@ -172,7 +163,7 @@ theorem strongWC_image : StrongWC ((A.subgroupOf (A ⊔ Ab)).map πq) := by
     exact ⟨g⁻¹ * a * g, Subgroup.mem_subgroupOf.mpr (by simpa using hyA), rfl⟩
 
 theorem image_ne_bot : (A.subgroupOf (A ⊔ Ab)).map πq ≠ ⊥ := by
-  obtain ⟨a₀, ha₀, ha₀L⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨a₀, ha₀, ha₀L⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
   intro h
   have : πq ⟨a₀, le_sup_left (b := Ab) ha₀⟩ ∈ (A.subgroupOf (A ⊔ Ab)).map πq :=
     ⟨⟨a₀, le_sup_left (b := Ab) ha₀⟩, ha₀, rfl⟩
@@ -191,7 +182,7 @@ theorem not_normal_image :
     ¬ ∀ g, conjSubgroup g ((A.subgroupOf (A ⊔ Ab)).map πq) =
       (A.subgroupOf (A ⊔ Ab)).map πq := by
   obtain ⟨x, hx⟩ := S.exists_image_conj
-  obtain ⟨b₀, hb₀, hb₀L⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨b₀, hb₀, hb₀L⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   intro h
   apply S.mk_not_mem_image hb₀ hb₀L
   rw [← h (πq x), ← hx]
@@ -260,10 +251,10 @@ theorem exists_models (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput
   have hS := S.strongWC_image
   have hT0 := S.image_ne_bot
   have hK := S.normalClosure_image
-  obtain ⟨b₀, hb₀, hb₀L⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨b₀, hb₀, hb₀L⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   rcases lemma25_top aschbacherNoPolarInput_of_repo hS hK with hZ | hB
   · obtain ⟨n, hn, h3, ⟨e⟩⟩ := exists_dihedral_of_zStar hS.1
-      (isElemAbelian_map' (isElemAbelian_subgroupOf S.elem_Ab _) _) image_sup hZ hT0
+      (ComponentClassification.RankTwoSporadic.isElemAbelian_map (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf S.elem_Ab _) _) image_sup hZ hT0
       (fun hle => S.mk_not_mem_image hb₀ hb₀L (hle ⟨⟨b₀, _⟩, hb₀, rfl⟩))
       fun a ha ha1 b hb hb1 => S.odd_orderOf_image ha ha1 hb hb1
     exact ⟨fun K _ hK2 => eq_bot_of_dihedral hn h3 e K hK2, Or.inr (Or.inr ⟨n, hn, h3, ⟨e.symm⟩⟩)⟩

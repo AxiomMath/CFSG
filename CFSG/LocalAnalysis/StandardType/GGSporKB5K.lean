@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKB5Native
 public import CFSG.Sporadic.Bridge.BBound
 import CFSG.LocalAnalysis.StandardType.GGSporKBMBridgeZ
 import CFSG.LocalAnalysis.StandardType.GGSporKBMTransportA
+import CFSG.Shared.Certificates.Kernel.B433Alt.Bound
 
 public section
 

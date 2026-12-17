@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.MS93.S46I469B0
 public import CFSG.Quasithin.MS93.S46I468
 public import CFSG.Quasithin.MS93.S46Stmt9
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -50,7 +55,7 @@ theorem mem_normalizer_zh_of_mem_normalizer_qv {β : Vtx (puAmalgam h.le)} {n : 
   have key : ∀ m ∈ Subgroup.normalizer (Qv 𝔛 β : Set 𝔘),
       (ZH 𝔛 β).map (MulAut.conj m).toMonoidHom ≤ ZH 𝔛 β := fun m hm => by
     rw [← zh_smul _ m β, zh_smul_eq_of_mem_normalizer h hm]
-  exact mem_normalizer_of_map_conj_le (key n hn) (key n⁻¹ (Subgroup.inv_mem _ hn))
+  exact Ch1Sec3.mem_normalizer_of_map_conj_le (key n hn) (key n⁻¹ (Subgroup.inv_mem _ hn))
 
 include hφ hb4 h43 h463 h464 hsq h465 h466 h466b h467 h468 in
 theorem commutator_mem_zh_of_isOddL1 {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
@@ -76,7 +81,7 @@ theorem commutator_mem_zh_of_isOddL1 {α β : Vtx (puAmalgam h.le)} (hα : IsMVt
   refine commutator_mem_of_odd (fun a ha => vv_mul_self_eq_one h hb hβH ha) hZV hgV hgZ
     hg.2.2.2 fun x hx => ?_
   have hx₁ := hcV x hx
-  have hx₁α : ⁅x, g⁆ ∈ Vv 𝔛 α := vv_le_vv_of_adj h hα hαβ hx₁
+  have hx₁α : ⁅x, g⁆ ∈ Vv 𝔛 α := I467.vv_adj_le_vv h hα hαβ hx₁
   have hx₁c : ⁅x, g⁆ ∈ centerOf (Vv 𝔛 α) :=
     mem_centerOf_of_commutator_mem_zloc h hφ h464 hsq h466 h463 hb4 h43 h465 h466b h467 h468
       hα hx₁α fun w hw => mem_zloc_of_mem_stabCenter h hφ hα
@@ -126,7 +131,7 @@ theorem vv_sup_qv_eq_and_usup_eq {α β γ : Vtx (puAmalgam h.le)} (hα : IsMVtx
       have e : ⁅x, g⁆ = x * (g * x⁻¹ * g⁻¹) := by rw [commutatorElement_def]; group
       rw [e]
       exact Subgroup.mul_mem _ hxVβ h1
-    have hcV : ⁅x, g⁆ ∈ Vv 𝔛 α := vv_le_vv_of_adj h hα hαβ hcβ
+    have hcV : ⁅x, g⁆ ∈ Vv 𝔛 α := I467.vv_adj_le_vv h hα hαβ hcβ
     have hcc : ⁅x, g⁆ ∈ centerOf (Vv 𝔛 α) :=
       mem_centerOf_of_commutator_mem_zloc h hφ h464 hsq h466 h463 hb4 h43 h465 h466b h467 h468
         hα hcV fun v hv => mem_zloc_of_mem_stabCenter h hφ hα
@@ -145,7 +150,7 @@ theorem vv_sup_qv_eq_and_usup_eq {α β γ : Vtx (puAmalgam h.le)} (hα : IsMVtx
   obtain ⟨hReq₀, hHZ⟩ := range_eq_usup h hφ h464 hsq h466 hb hα hγ hαβ hβγ hx hc hnot
     fun g hg y hy => Subgroup.mem_sup_left (hinv' g hg y hy)
   have hReq : R = Usup 𝔛 γ β := hReq₀
-  have : Finite ↥(stab 𝔛 α) := finite_stab h hα
+  have : Finite ↥(stab 𝔛 α) := S310.finite_stab_of_isMVtx h hα
   have : Finite ↥(Vv 𝔛 α) := finite_of_le_stab h hα ((vv_le_qv h hb hα).trans (qv_le_stab _ α))
   refine ⟨?_, ?_⟩
   ·
@@ -156,7 +161,7 @@ theorem vv_sup_qv_eq_and_usup_eq {α β γ : Vtx (puAmalgam h.le)} (hα : IsMVtx
       hVβ.trans ((qv_le_stab_of_adj _ hβγ).trans (stab_le_normalizer_qv _ γ))
     have hcard := card_range_commHomOf_le (hc := hc) (K := Qv 𝔛 γ) fun w _ hwQ =>
       (Subgroup.mem_centralizer_iff.mp (zm_le_centralizer_qv _ h20 hγ hx) w hwQ).symm
-    rw [hReq₀, hsq γ β hγ hβγ.symm, ← relIndex_sup_of_le_normalizer hVn] at hcard
+    rw [hReq₀, hsq γ β hγ hβγ.symm, ← C5.relIndex_sup_eq_of_le_normalizer hVn] at hcard
     have h1 := Subgroup.relIndex_mul_relIndex (Qv 𝔛 γ) (Vv 𝔛 α ⊔ Qv 𝔛 γ) (Qv 𝔛 β) le_sup_right
       hle
     rw [h466 γ β hγ hβγ.symm] at h1
@@ -175,8 +180,8 @@ theorem vv_sup_qv_eq_and_usup_eq {α β γ : Vtx (puAmalgam h.le)} (hα : IsMVtx
       have e : (Usup 𝔛 α β).map (MulAut.conj g).toMonoidHom = Usup 𝔛 α β := by
         rw [show Usup 𝔛 α β = ⁅ZM 𝔛 α, Qv 𝔛 β⁆ by rw [Usup, zv_of_isMVtx _ hα],
           Subgroup.map_commutator,
-          map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ α hg.1),
-          map_conj_eq_of_mem_normalizer hg.2.1]
+          LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ α hg.1),
+          LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg.2.1]
       rw [← e]
       exact ⟨y, hy, rfl⟩
     have hYinv : ∀ g : 𝔘, IsOddL1 𝔛 α β g → ∀ y ∈ Usup 𝔛 γ β ⊓ Usup 𝔛 α β,
@@ -198,7 +203,7 @@ theorem vv_sup_qv_eq_and_usup_eq {α β γ : Vtx (puAmalgam h.le)} (hα : IsMVtx
       have hh₀Z : h₀ ∈ Usup 𝔛 α β ⊔ Zloc h.le L α := by
         rw [← zh_eq_usup_sup_zloc h hφ h464 hsq hα hαβ]
         exact h464 γ β hγ hβγ.symm hh₀
-      obtain ⟨a, ha, ζ, hζ, rfl⟩ := exists_mul_of_mem_sup_of_commute
+      obtain ⟨a, ha, ζ, hζ, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun a ha b hb' => commute_zh h (h464 α β hα hαβ ha) (zloc_le_zh h hfull hα hαβ hb'))
         hh₀Z
       have ha1 : a ≠ 1 := by
@@ -313,7 +318,7 @@ theorem commutator_qv_ltil_le_vv {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ 
       have e : ⁅v, z⁆ = v * (z * v⁻¹ * z⁻¹) := by rw [commutatorElement_def]; group
       rw [e]
       exact Subgroup.mul_mem _ hv h3
-    rw [commutatorElement_mul_left_eq]
+    rw [commutatorElement_mul_left_eq_conj_mul]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hv h1)
       (Subgroup.inv_mem _ hv)) h2
   have hKρ : ZM 𝔛 α' ≤ Qv 𝔛 β := by
@@ -327,9 +332,9 @@ theorem commutator_vv_eq_uloc {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) :
     ⁅Vv (puAmalgam h.le) α, Vv _ α⁆ = Uloc h.le L α := by
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, hφ⟩
   have hb : 2 < critDist 𝔛 := by omega
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
   have hle : ⁅Vv 𝔛 α, Vv 𝔛 α⁆ ≤ Uloc h.le L α := by
-    refine commutator_iSup₂_le_of (fun ρ hρ => ?_) (fun ρ hρ => ?_)
+    refine I467.commutator_biSup_le_of (fun ρ hρ => ?_) (fun ρ hρ => ?_)
     · have hρ' : (puAmalgam h.le).treeGraph.dist α ρ ≤ 2 := hρ
       by_cases h1 : (puAmalgam h.le).treeGraph.dist α ρ ≤ 1
       · rw [Subgroup.commutator_le]
@@ -361,14 +366,14 @@ theorem commutator_vv_eq_uloc {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) :
                 Subgroup.commutator_mono le_rfl hVT
             _ = Usup 𝔛 ρ (geo 𝔛 α ρ 1) := by rw [Usup, zv_of_isMVtx _ hρM]
             _ = Usup 𝔛 α (geo 𝔛 α ρ 1) := hUU
-            _ ≤ Uloc h.le L α := usup_le_uloc' h hfull hα ha1
+            _ ≤ Uloc h.le L α := usup_le_uloc h hfull hα ha1
     · have hρ' : (puAmalgam h.le).treeGraph.dist α ρ ≤ 2 := hρ
       have : Zv 𝔛 ρ ≤ Vv 𝔛 α := le_iSup₂_of_le (f := fun ρ (_ : ρ ∈ {ρ : Vtx 𝔛 |
         (puAmalgam h.le).treeGraph.dist α ρ ≤ 2}) => Zv 𝔛 ρ) ρ hρ' le_rfl
       exact this.trans ((vv_le_qv h hb hα).trans ((qv_le_stab _ α).trans hUn))
   have hn : stab 𝔛 α ≤ Subgroup.normalizer ((⁅Vv 𝔛 α, Vv 𝔛 α⁆ : Subgroup 𝔘) : Set 𝔘) :=
-    le_normalizer_of_map_conj_le fun g hg => by
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (stab_le_normalizer_vv h α hg)]
+    AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => by
+      rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_vv h α hg)]
   rcases eq_bot_or_eq_uloc_of_le h hφ hα hle hn with hbot | heq
   · exfalso
     apply h466b α hα

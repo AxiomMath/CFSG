@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3nCore
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -27,10 +29,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
       (⨆ y ∈ M₂ ⊓ Subgroup.normalizer ((T ⊓ twoResidual H : Subgroup G) : Set G),
         B6.conjSub y (baum T ⊓ twoResidual H)) ⊔ pCoreOf 2 (twoResidual H)
 
-private theorem ch3n_omegaOneCenter_le_center {G : Type} [Group G] (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1
-
 section Setup
 
 variable {G : Type} [Group G] [Finite G] {T M M₀ H V : Subgroup G}
@@ -55,7 +53,7 @@ private theorem ch3n_setup317 (hK : quasithinIsQTKECat G) (hT : quasithinIsSylow
     intro hHC
     apply hZ
     intro z hz
-    have hz' := ch3n_omegaOneCenter_le_center T hz
+    have hz' := SzF53B2.B2Base.zb_le_S T hz
     refine ⟨hTH hz'.1, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
     exact ((Subgroup.mem_centralizer_iff.mp (hHC hx) z (le_conjClosure _ _ hz))).symm
   have hcent : T ⊓ Subgroup.centralizer (VZ T H : Set G) = pCoreOf 2 H :=
@@ -65,7 +63,7 @@ private theorem ch3n_setup317 (hK : quasithinIsQTKECat G) (hT : quasithinIsSylow
     have h1 : thompsonJ T ≤ pCoreOf 2 H :=
       hcent ▸ le_inf (B6.thompsonJ_le T) hle
     have h2 : thompsonJ (pCoreOf 2 H) = thompsonJ T :=
-      B6.thompsonJ_eq_of_le h1 (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl)
+      GammaExtra.thompsonJ_eq_of_le h1 (pCoreOf_le_of_isSylowTwoOf hsyl)
     apply hJn
     rw [← h2]
     exact (le_normalizer_pCoreOf 2 H).trans (normalizer_le_normalizer_thompsonJ _)
@@ -88,7 +86,7 @@ theorem as317SylowNonsolvable_of_inputs (hKer : Ker317A5) (hGen : Gen317A5) :
   by_cases hS : IsSylowTwoOf (baum T) (twoResidual H ⊔ baum T)
   · have hfin := isSylowTwoOf_sup_of_le (K := twoResidual H) (S := baum T) (R := pCoreOf 2 M₀)
       (H := H) (le_normalizer_twoResidual H) hSR (hRT.trans hTH) (pCoreOf_isPGroup 2 M₀) hS
-    rwa [F6.twoResidual_eq_oTwoUpper] at hfin
+    rwa [H13.twoResidual_eq_oTwoUpper_bridge] at hfin
   · have hsq := isSQTKSub_of_inH hK hs hnab h.inH_H
     have hsqH : SQTKGroup ↥H := ⟨hsq.2, hsq.1⟩
     have hker := hKer G H T (H ⊓ M) (VZ T H) hmin hsqH hchar hU hJU hns hS

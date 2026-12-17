@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.HCharTableA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,14 +29,9 @@ theorem central (h : TabHyp X z rep) (c : X) : c * z * c⁻¹ = z := by
   exact congrArg Subtype.val (this.elim ⟨c * z * c⁻¹, hmem2⟩ ⟨z, hmem1⟩)
 
 omit [Fintype X] in
-theorem orderOf_conj_eq (c x : X) : orderOf (c * x * c⁻¹) = orderOf x := by
-  have := (MulAut.conj c).orderOf_eq x
-  simpa [MulAut.conj_apply] using this
-
-omit [Fintype X] in
 theorem orderOf_eq_ord (h : TabHyp X z rep) (y : X) : orderOf y = hcOrd (h.cls y) := by
   obtain ⟨c, hc⟩ := isConj_iff.1 (h.isConj_cls y)
-  have := orderOf_conj_eq c (rep (h.cls y))
+  have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq c (rep (h.cls y))
   rw [hc] at this
   rw [this, h.order_rep]
 
@@ -55,7 +52,7 @@ theorem inD_conj (h : TabHyp X z rep) (c x : X) : InD z (c * x * c⁻¹) ↔ InD
     · rintro rfl
       exact h.central c
   unfold InD
-  simp only [conj_pow, ne_eq, hone, hz, orderOf_conj_eq]
+  simp only [conj_pow, ne_eq, hone, hz, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
 
 omit [Fintype X] in
 theorem inD_iff (h : TabHyp X z rep) (y : X) : InD z y ↔ hcDfl (h.cls y) = true := by
@@ -91,7 +88,7 @@ theorem ct_val (h : TabHyp X z rep) (y : X) :
     show orderOf u = 2 ∧ u * y * u⁻¹ = y⁻¹ ↔
       orderOf (c⁻¹ * u * c⁻¹⁻¹) = 2 ∧ (c⁻¹ * u * c⁻¹⁻¹) * rep (h.cls y) * (c⁻¹ * u * c⁻¹⁻¹)⁻¹ =
         (rep (h.cls y))⁻¹
-    rw [orderOf_conj_eq]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     refine and_congr_right fun _ => ?_
     constructor
     · intro hh

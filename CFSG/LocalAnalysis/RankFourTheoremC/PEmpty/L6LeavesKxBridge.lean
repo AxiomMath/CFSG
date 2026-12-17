@@ -20,7 +20,6 @@ public import CFSG.Certificates.CentralKernel
 public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Basic
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -78,14 +77,8 @@ public import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -98,13 +91,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.YGroups.DCE.B433Check
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -113,12 +103,9 @@ public import Certificates.Certificate5
 public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9
 public import Certificates.Certificate9124
 import CFSG.LieType.Chevalley.EvenRootCommutatorF4
-import CFSG.LieType.Universal.Spin.Roots
-import CFSG.LieType.Universal.SpinOmega
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
@@ -127,6 +114,10 @@ import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -169,10 +160,6 @@ theorem elemAbelian_card_eight_of_sylow {A : Type} [Group A] [Finite A] {L T : S
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv.symm]
     exact h8
 
-theorem exists_reeG2_of_isReeIndex {d : TauCeti.LieTypeIndex} (h : IsReeIndex d) :
-    ∃ a, d = .reeG2 a := by
-  cases d <;> first | exact ⟨_, rfl⟩ | exact False.elim h
-
 section Ree
 
 
@@ -183,7 +170,7 @@ theorem kFactReeSylowTwo_holds : KFactReeSylowTwo := by
   cases i with
   | lie d =>
     obtain ⟨d', hv⟩ := d
-    obtain ⟨a, rfl⟩ := exists_reeG2_of_isReeIndex (show IsReeIndex d' from hi)
+    obtain ⟨a, rfl⟩ := ReeL28.exists_reeG2 (show IsReeIndex d' from hi)
     obtain ⟨-, a', ha', hfa, hcard⟩ := CFSG.ClassicalInvolution.card_of_reeTitsModel_twistedG2
       (CFSG.RankThree.PartOne.CTP.reeTitsModel_reeG2 a ⟨hv, ⟨e⟩⟩)
     have hS := CFSG.Goldschmidt.GoldType.sylow_of_ree_or_j1 (K := ↥L)

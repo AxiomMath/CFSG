@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss113Sec
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS5Off
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModSecBase
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,14 +13,6 @@ namespace CFSG.Quasithin.F53Mod
 open CFSG.Open CFSG.QuasithinUnique Equiv
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_map_subgroupOf_eq_relIndex {A N : Subgroup G} {n : ℕ} (ψ : ↥A →* Perm (Fin n))
-    (hker : ∀ x : ↥A, ψ x = 1 ↔ (x : G) ∈ N) {K : Subgroup G} (hK : K ≤ A) :
-    Nat.card ((K.subgroupOf A).map ψ) = N.relIndex K := by
-  have h1 : ψ.ker = N.comap A.subtype := by
-    ext x; exact (MonoidHom.mem_ker.trans (hker x))
-  rw [← Subgroup.relIndex_ker, h1, Subgroup.relIndex_comap, Subgroup.map_subgroupOf_eq_of_le hK]
 
 theorem hss113_core {X Z Y Q' : Subgroup G} (θ : ↥X →* Perm (Fin 5))
     (hθ : Function.Surjective θ) (hker : ∀ x : ↥X, θ x = 1 ↔ (x : G) ∈ pCoreOf 2 X)
@@ -30,7 +24,7 @@ theorem hss113_core {X Z Y Q' : Subgroup G} (θ : ↥X →* Perm (Fin 5))
     (Y ⊓ pCoreOf 2 X).relIndex Y ≤ (Z ⊓ Q').relIndex Z ∧
       (IsNatSec X (Z ⊓ Subgroup.centralizer (oTwoRes X : Set G)) Z ∨
         IsOrthSec X (Z ⊓ Subgroup.centralizer (oTwoRes X : Set G)) Z) := by
-  have hZcomm := isMulCommutative_subgroup_iff.mp hZ.1
+  have hZcomm := wsup_isMulCommutative_iff.mp hZ.1
   have hs0 : IsSec X ⊥ Z :=
     { le := bot_le
       normN := hXN
@@ -73,7 +67,7 @@ theorem hss113_core {X Z Y Q' : Subgroup G} (θ : ↥X →* Perm (Fin 5))
     rw [Subgroup.mem_bot] at this
     rw [this]; exact K.one_mem
   have hnt : ∃ w : (secModule hs θ hθ hk).W, w ≠ 1 := by
-    obtain ⟨z, hz, hzK⟩ := IsConcreteLE.not_le_iff_exists.mp (not_le_inf_centralizer_oTwoRes (X := X)
+    obtain ⟨z, hz, hzK⟩ := not_le_iff_exists_mem_notMem.mp (not_le_inf_centralizer_oTwoRes (X := X)
       (Z := Z) θ hθ hk0)
     refine ⟨hs.proj ⟨z, hz⟩, fun h => hzK ?_⟩
     have := (hs.proj_eq_one_iff ⟨z, hz⟩).mp h
@@ -89,7 +83,7 @@ theorem hss113_core {X Z Y Q' : Subgroup G} (θ : ↥X →* Perm (Fin 5))
     exact (hs.proj_eq_proj_iff _ _).mp h1.symm
   set B : Subgroup (Perm (Fin 5)) := (Y.subgroupOf X).map θ with hB
   have hBcard : Nat.card B = (Y ⊓ pCoreOf 2 X).relIndex Y := by
-    rw [hB, card_map_subgroupOf_eq_relIndex θ hker hYX, Subgroup.inf_relIndex_left]
+    rw [hB, card_map_subgroupOf_eq θ hker hYX, Subgroup.inf_relIndex_left]
   have hBne : B ≠ ⊥ := by
     intro h
     apply hYn

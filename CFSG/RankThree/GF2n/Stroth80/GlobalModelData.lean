@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Basic
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelLinear
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelFinal
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelSimilitude
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -100,7 +101,7 @@ theorem stroth_globalModelDataGF [Finite G] {M Q Z : Subgroup G}
     have hmV := hh.M_le_normalizer hm
     have hmQ := hh.M_le_normalizer_Q hm
     have hQF : ∀ x ∈ Tim79.classGroup Z Q D.γ, m * x * m⁻¹ ∈ Tim79.classGroup Z Q D.γ := by
-      rw [hcl]; exact fun x hx => (Tim79.mem_iff_conj_of_normalizer hmQ x).mp hx
+      rw [hcl]; exact fun x hx => (conclC_conj_mem hmQ x).mp hx
     have hQF' : ∀ x ∈ Tim79.classGroup Z Q D.γ, m⁻¹ * x * m ∈ Tim79.classGroup Z Q D.γ := by
       rw [hcl]; exact fun x hx => (Tim79.mem_iff_conj_inv_of_normalizer hmQ x).mp hx
     obtain ⟨T, hT1, hT2, hT3⟩ :=
@@ -136,7 +137,7 @@ theorem GlobalModelData.conj (h : GlobalModelData M Q Z γ M₀) (g : G) :
     GlobalModelData (conjSubgroup g M) (conjSubgroup g Q) (conjSubgroup g Z)
       (fun x => γ (g⁻¹ * x * g)) (M₀.conj g) where
   reg := h.reg.conj g
-  card := by rw [card_conjSubgroup]; exact h.card
+  card := by rw [natCard_conjSubgroup]; exact h.card
   hyperbolic := h.hyperbolic
   line := by
     intro g' hg'Z hg'Q

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanD33
 public import CFSG.Milestones.ASVolI.D2
 public import CFSG.Milestones.ASVolI.D3a
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -100,12 +101,12 @@ omit [Finite W] in
 private theorem d33_pcore_le_ker (h : HypD32 Tdot Mdp Qm Qp QV) (d : D33Data QV Qm ρ π) :
     pCoreOf 2 Mdp ≤ ρ.ker := by
   have hD : pCoreOf 2 Mdp ≤ secFix Qp Mdp Qm := by
-    refine h.o2red (pCoreOf 2 Mdp) (RonanD33.pCoreOf_le Mdp) ?_ ?_
+    refine h.o2red (pCoreOf 2 Mdp) (StandardType.RCKC1.rckGL1_pCoreOf_le Mdp) ?_ ?_
     · intro g hg d' hd'
       exact (Subgroup.mem_normalizer_iff.mp (RonanD33.le_normalizer_pCoreOf Mdp hg) d').mp hd'
     · intro d' hd'
       obtain ⟨k, hk⟩ :=
-        RonanD33.isPGroup_iff_forall_mem.mp (RonanD33.pCoreOf_isPGroup Mdp) d' hd'
+        RonanD33.isPGroup_iff_forall_mem.mp (burnsideI23x_pCoreOf_isPGroup Mdp) d' hd'
       exact ⟨k, by rw [hk]; exact Subgroup.one_mem _⟩
   intro g hg
   obtain ⟨_, _, hcomm⟩ := hD hg
@@ -123,7 +124,7 @@ omit [Finite W] in
 private theorem d33_not_le_ker (h : HypD32 Tdot Mdp Qm Qp QV) (d : D33Data QV Qm ρ π) :
     ¬ Mdp ≤ ρ.ker := by
   intro hle
-  obtain ⟨x, hxQV, hxn⟩ := _root_.IsConcreteLE.exists_of_lt h.v_irr.1
+  obtain ⟨x, hxQV, hxn⟩ := _root_.exists_mem_notMem_of_lt h.v_irr.1
   apply hxn
   refine ⟨hxQV, h.sec_normal.1 (Subgroup.mem_top x), fun a ha => ?_⟩
   have h1 : ρ a (π ⟨x, le_conjClosure QV ⊤ hxQV⟩) = π ⟨x, le_conjClosure QV ⊤ hxQV⟩ := by
@@ -137,7 +138,7 @@ private theorem d33_hres (h : HypD32 Tdot Mdp Qm Qp QV) :
       (∀ x ∈ Mdp, ∃ k : ℕ, x ^ 2 ^ k ∈ N) → N = Mdp := by
   intro N hN hNn hNk
   have h1 : twoResidual Mdp ≤ N :=
-    iInf₂_le N ⟨hN, RonanD33.le_normalizer_of_forall_conj_mem hNn, hNk⟩
+    iInf₂_le N ⟨hN, le_normalizer_of_forall_conj hNn, hNk⟩
   exact le_antisymm hN (h.perf.le.trans h1)
 
 private theorem d33_kl (h : HypD32 Tdot Mdp Qm Qp QV) :
@@ -155,7 +156,7 @@ omit [Finite W] in
 private theorem d33_two (h : HypD32 Tdot Mdp Qm Qp QV) (d : D33Data QV Qm ρ π) :
     pCoreOf 2 Mdp ≤ Mdp ⊓ ρ.ker ∧ Mdp ⊓ ρ.ker ≤ o2Phi Mdp := by
   have : Mdp.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h.normal)
-  refine ⟨le_inf (RonanD33.pCoreOf_le Mdp) (d33_pcore_le_ker h d), ?_⟩
+  refine ⟨le_inf (StandardType.RCKC1.rckGL1_pCoreOf_le Mdp) (d33_pcore_le_ker h d), ?_⟩
   refine d33_kl h _ inf_le_left (fun g hg k hk => ?_) (fun t _ k hk => ?_) ?_
   · refine ⟨Mdp.mul_mem (Mdp.mul_mem hg hk.1) (Mdp.inv_mem hg), ?_⟩
     have hk2 : ρ k = 1 := hk.2
@@ -214,7 +215,7 @@ omit [Finite W] in
 private theorem d33_Mp_normal (h : HypD32 Tdot Mdp Qm Qp QV) :
     (⊤ : Subgroup Mdot).map ρ ≤ Subgroup.normalizer ((Mdp.map ρ : Subgroup (MulAut W)) : Set (MulAut W)) := by
   have : Mdp.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h.normal)
-  refine RonanD33.le_normalizer_of_forall_conj_mem ?_
+  refine le_normalizer_of_forall_conj ?_
   rintro _ ⟨g, -, rfl⟩ _ ⟨x, hx, rfl⟩
   exact ⟨g * x * g⁻¹, Subgroup.Normal.conj_mem x hx g, by simp⟩
 
@@ -317,7 +318,7 @@ private theorem d33_irrSec (h : HypD32 Tdot Mdp Qm Qp QV) (d : D33Data QV Qm ρ 
   rw [d33_fixed_eq h d]
   refine ⟨?_, ?_⟩
   · refine lt_of_le_of_ne (Subgroup.map_mono fun x hx => d33_secFix_le h hx) ?_
-    obtain ⟨x, hxQV, hxn⟩ := _root_.IsConcreteLE.exists_of_lt h.v_irr.1
+    obtain ⟨x, hxQV, hxn⟩ := _root_.exists_mem_notMem_of_lt h.v_irr.1
     intro heq
     have hmem : π ⟨x, le_conjClosure QV ⊤ hxQV⟩ ∈
         (QV.subgroupOf (conjClosure QV ⊤)).map π := ⟨⟨x, le_conjClosure QV ⊤ hxQV⟩, hxQV, rfl⟩
@@ -442,7 +443,7 @@ private theorem d33_cases (h : HypD32 Tdot Mdp Qm Qp QV) (d : D33Data QV Qm ρ �
     have hqL : CFSG.IsQuasisimple ↥(L.map ρ) :=
       RonanD33.isQuasisimple_map_of_pCore_le_ker hq hLker hLnt
     refine ⟨L.map ρ, ?_, hqL, ?_⟩
-    · exact RonanD33.mem_cComp_of_isQuasisimple_of_isSubnormal hqL (hL.2.2.1.map ρ)
+    · exact H13.mem_cComp_of_isQuasisimple_of_isSubnormal hqL (hL.2.2.1.map ρ)
     · rw [hX]
       exact RonanD33.map_closure_conj ρ Tdot L
   · right

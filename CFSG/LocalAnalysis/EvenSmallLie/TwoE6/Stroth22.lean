@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Assembly
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.NativeFacts
 public import CFSG.Monster.B.GSide.HSylowBetaClasses
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -14,7 +21,7 @@ namespace CFSG.EvenSmallLie.TwoE6
 open Subgroup CFSG.Open CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Amalgam CFSG.Monster.B.GSide
 
 @[expose] noncomputable def cD
-    : commutator Eam := ⟨cE', cE'_mem_commutator⟩
+    : commutator Eam := ⟨cE', CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator⟩
 
 theorem coe_cD :
     (cD : Eam) = cE' := rfl
@@ -30,7 +37,7 @@ theorem lamW0H_mem_commutator :
 theorem xhatEam_mem_commutator :
     xhatEam ∈ commutator Eam := by
   rw [← vStabEam_cV0_mul_lamW0H, map_mul, vStabEam_cV0]
-  refine mul_mem cE'_mem_commutator ?_
+  refine mul_mem CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator ?_
   rw [← map_commutator_vStabEam]
   exact mem_map_of_mem _ lamW0H_mem_commutator
 
@@ -71,10 +78,6 @@ end Def
       (∀ t ∈ (T : Subgroup (commutator Eam)), b * (t : Eam) = (t : Eam) * b) ↔
         b = 1 ∨ b = cE' ∨ b = xhatEam ∨ b = cE' * xhatEam
 
-theorem orderOf_cE' :
-    orderOf cE' = 2 := by
-  rw [← Nat.card_zpowers, natCard_zpowers_cE'_eq_two]
-
 theorem orderOf_xhatEam :
     orderOf xhatEam = 2 := by
   rw [← Subgroup.orderOf_coe, coe_xhatEam, orderOf_xhat]
@@ -94,7 +97,7 @@ theorem natCard_center_commutator
 
 theorem cD_mul_self :
     cD * cD = 1 :=
-  Subtype.ext (by rw [coe_mul, coe_cD, coe_one, ← pow_two, ← orderOf_cE', pow_orderOf_eq_one])
+  Subtype.ext (by rw [coe_mul, coe_cD, coe_one, ← pow_two, ← Stroth21Aux.orderOf_cE'_eq_two, pow_orderOf_eq_one])
 
 theorem xD_mul_self :
     xD * xD = 1 :=
@@ -169,7 +172,7 @@ theorem natCard_center_of_mulEquiv
 theorem orderOf_dOf
     (ι : L ≃* commutator Eam) : orderOf (dOf ι) = 2 := by
   rw [← phiOf_cD, orderOf_injective _ (phiOf_injective ι), ← Subgroup.orderOf_coe, coe_cD,
-    orderOf_cE']
+    Stroth21Aux.orderOf_cE'_eq_two]
 
 theorem dOf_mul_self
     (ι : L ≃* commutator Eam) : dOf ι * dOf ι = 1 := by
@@ -203,11 +206,6 @@ theorem phiOf_mem_closure
   refine closure_mono ?_ h1
   rintro _ ⟨i, hi, rfl⟩
   exact ⟨phiOf_mem ι i, by rw [← map_mul, hi.1, map_one], by rw [← map_mul, ← map_mul, hi.2]⟩
-
-theorem mul_self_of_isConj {a b : G} (ha : a * a = 1) (h : IsConj a b) : b * b = 1 := by
-  obtain ⟨k, rfl⟩ := isConj_iff.1 h
-  calc k * a * k⁻¹ * (k * a * k⁻¹) = k * (a * a) * k⁻¹ := by group
-    _ = 1 := by rw [ha]; group
 
 end Transport
 
@@ -260,7 +258,7 @@ theorem exists_outer_of_not_mem
   obtain ⟨b₀, hb₀, -⟩ := exists_mul_self_eq_one_not_mem_commutator
   have hCD : centralizer ((commutator Eam : Subgroup Eam) : Set Eam) ≤ commutator Eam := by
     rw [centralizer_commutator_Eam]
-    exact zpowers_le.2 cE'_mem_commutator
+    exact zpowers_le.2 CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator
   have hσ₀ : (MulAut.conjNormal b₀ : MulAut (commutator Eam)) ∉
       (MulAut.conj : commutator Eam →* MulAut (commutator Eam)).range :=
     fun h => hb₀ (mem_of_conjNormal_mem_range hCD h)
@@ -456,34 +454,6 @@ section Burnside
 
 variable {G : Type*} [Group G]
 
-theorem natCard_centralizer_conj' (k d : G) :
-    Nat.card (centralizer {k * d * k⁻¹}) = Nat.card (centralizer {d}) := by
-  have e : centralizer {k * d * k⁻¹} = (centralizer {d}).map (MulAut.conj k).toMonoidHom := by
-    ext x
-    simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · intro hx
-      refine ⟨k⁻¹ * x * k, ?_, by group⟩
-      calc k⁻¹ * x * k * d = k⁻¹ * (x * (k * d * k⁻¹)) * k := by group
-        _ = k⁻¹ * ((k * d * k⁻¹) * x) * k := by rw [hx]
-        _ = d * (k⁻¹ * x * k) := by group
-    · rintro ⟨y, hy, rfl⟩
-      calc k * y * k⁻¹ * (k * d * k⁻¹) = k * (y * d) * k⁻¹ := by group
-        _ = k * (d * y) * k⁻¹ := by rw [hy]
-        _ = k * d * k⁻¹ * (k * y * k⁻¹) := by group
-  rw [e, card_map_of_injective (MulAut.conj k).injective]
-
-theorem relIndex_mul_card_of_le {T K : Subgroup G} (h : T ≤ K) :
-    T.relIndex K * Nat.card T = Nat.card K := by
-  have e := relIndex_mul_card T K
-  rwa [inf_eq_left.2 h] at e
-
-theorem isPGroup_zpowers_of_pow_two_pow {g : G} {a : ℕ} (h : g ^ 2 ^ a = 1) :
-    IsPGroup 2 (zpowers g) := by
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hi])
-
 variable [Finite G]
 
 theorem exists_two_element_swap {d z : G} {T : Subgroup G} (hT2 : IsPGroup 2 T)
@@ -505,10 +475,10 @@ theorem exists_two_element_swap {d z : G} {T : Subgroup G} (hT2 : IsPGroup 2 T)
       _ = d * z * t := by rw [h2, mul_assoc]
   have hcardC : Nat.card C = Nat.card (centralizer {d}) := by
     rw [hCdef, ← hk]
-    exact natCard_centralizer_conj' k d
+    exact natCard_centralizer_conj k d
   have hTCodd : ¬ 2 ∣ (T.subgroupOf C).index := by
-    have e1 := relIndex_mul_card_of_le hTd
-    have e2 := relIndex_mul_card_of_le hTC
+    have e1 := relIndex_mul_natCard hTd
+    have e2 := relIndex_mul_natCard hTC
     have hpos : 0 < Nat.card T := Nat.card_pos
     have e3 : T.relIndex C = T.relIndex (centralizer {d}) := by
       rw [← hcardC] at e1
@@ -581,7 +551,7 @@ theorem exists_two_element_swap {d z : G} {T : Subgroup G} (hT2 : IsPGroup 2 T)
         _ = z * (n * n) := by rw [hn2z]
   obtain ⟨a, m, hm, ham⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos n).ne'
   obtain ⟨j, rfl⟩ := hm
-  refine ⟨n ^ (2 * j + 1), isPGroup_zpowers_of_pow_two_pow (a := a) ?_, ?_, ?_⟩
+  refine ⟨n ^ (2 * j + 1), GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := a) ?_, ?_, ?_⟩
   · rw [← pow_mul, mul_comm, ← ham, pow_orderOf_eq_one]
   · have hj : (n * n) ^ j ∈ centralizer {d} ⊓ centralizer {z} := pow_mem hn2 j
     have hjd : (n * n) ^ j * d = d * (n * n) ^ j := mem_centralizer_singleton_iff.1 hj.1
@@ -731,9 +701,9 @@ theorem exists_sylow_centralizer_dOf
     intro b hb
     rcases (hcent b).1 hb with h | h | h | h <;> rw [h]
     · exact one_mem _
-    · exact cE'_mem_commutator
+    · exact CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator
     · exact xhatEam_mem_commutator
-    · exact mul_mem cE'_mem_commutator xhatEam_mem_commutator
+    · exact mul_mem CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator xhatEam_mem_commutator
   obtain ⟨T, hT2, hTN, hTodd, hTL⟩ := exists_sylow_inf_eq ι T₁s
   rw [hCN]
   have hT₁T : (T₁s : Subgroup (commutator Eam)).map (phiOf ι) ≤ T := by

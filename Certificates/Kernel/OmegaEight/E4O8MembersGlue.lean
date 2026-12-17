@@ -19,18 +19,9 @@ public import Certificates.Data.E189E4tO8
 public import CFSG.Certificates.Kernel.EvenSporSuz.Sound
 import Std.Data.String.ToNat
 import all Init.Data.List.SplitOn.Basic
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Census.SiftSound
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
@@ -45,14 +36,21 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridgeBase
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.String.Search
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.List.BasicAux
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -62,31 +60,15 @@ namespace CertificateChecks.KernelO8
 
 open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.EvenSmallLie.OmegaEight
   CFSG.Monster.B.Co2.Native CFSG.ClassicalInvolution.Q3.TL4
-open CFSG.KLC.E8 (strictB_eq')
-
-theorem e4_bAnd (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem e4_bIf_not (a : Bool) : bIf(a, false, true) = !a := by cases a <;> rfl
-
-theorem e4_of_bIf {c a : Bool} (h : bIf(c, a, true) = true) (hc : c = true) : a = true := by
-  subst hc
-  exact h
-
-theorem e4_semi : (";" : String) = String.singleton ';' := by rw [String.singleton_eq_ofList]
-
-theorem e4_toNat_nil : (String.ofList ([] : List Char)).toNat? = none := by
-  rw [Option.eq_none_iff_forall_ne_some]
-  intro n hn
-  exact (String.isNat_iff.1 (String.isNat_of_toNat?_eq_some hn)).1 rfl
 
 theorem e4_parseNats {p : List Char} (h : e4Piece p = true) :
     E4O8.parseNats (String.ofList p) = e4Nats p := by
   cases p with
   | nil =>
     unfold E4O8.parseNats
-    rw [CFSG.KC.EvenSporSuz.space_eq, CFSG.KC.Str.splitOn_ofList]
+    rw [CFSG.space_eq, CFSG.KC.Str.splitOn_ofList]
     have hs : ([] : List Char).splitOn ' ' = [[]] := rfl
-    rw [hs, List.map_cons, List.map_nil, List.filterMap_cons, e4_toNat_nil]
+    rw [hs, List.map_cons, List.map_nil, List.filterMap_cons, CFSG.toNat?_nil]
     rfl
   | cons c p =>
     have hd : ((c :: p).splitOn ' ').all CFSG.KC.EvenSporSuz.digitsK = true := by
@@ -99,14 +81,14 @@ theorem e4_parseNats {p : List Char} (h : e4Piece p = true) :
 theorem e4_pieces : (e4MS.chars.splitOn ';').map e4Nats = e4MR.map Prod.fst ∧
     ∀ p ∈ e4MS.chars.splitOn ';', e4Piece p = true := by
   have h := kE4Parse
-  rw [e4_bAnd, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   exact ⟨of_decide_eq_true h2, List.all_eq_true.1 h1⟩
 
 theorem wsW_eq : E4O8.wsW () = e4MR.map fun r => E4O8.toWord r.1 := by
   obtain ⟨hp, hn⟩ := e4_pieces
   unfold E4O8.wsW E4O8.parseRows
-  rw [e4MS.eq, e4_semi, CFSG.KC.Str.splitOn_ofList]
+  rw [e4MS.eq, CFSG.semi_eq, CFSG.KC.Str.splitOn_ofList]
   have hx : ((e4MS.chars.splitOn ';').map String.ofList).map E4O8.parseNats =
       e4MR.map Prod.fst := by
     rw [List.map_map, ← hp]
@@ -138,8 +120,8 @@ theorem e4L_eq : e4L = [pid, mainK 0, e4U, pc e4U (mainK 0), om0V, pc om0V (main
 
 theorem e4_chunk {s : Nat} (h : e4Chunk s = true) : e4RowsAt (mainK 0) e4U om0V e4L s = true := by
   unfold e4Chunk at h
-  rw [strictB_eq', strictB_eq', strictB_eq', strictB_eq', strictB_eq', strictB_eq', strictB_eq',
-    strictB_eq'] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB,
+    CFSG.KC.C690.gcSB] at h
   rw [e4L_eq]
   exact h
 
@@ -165,7 +147,7 @@ theorem e4_row_facts {wd : List Int} {l j : Nat} (h : e4RowK (mainK 0) e4U om0V 
       e4TAt (mainK 0) e4U om0V e4L (cj (wO wd) (mainK 0)) l = true ∧
       e4SAt (mainK 0) e4U om0V e4L (wO wd) (cj (wO wd) (mainK 0)) j = true := by
   unfold e4RowK at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at h
   simp only [bAnd_iff] at h
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩
 
@@ -177,7 +159,7 @@ theorem e4WP_length : e4WP.length = 6300 := by
 
 theorem e4WP_getD {k : Nat} (hk : k < 6300) : e4WP.getD k 0 = wO (e4WW k) := by
   unfold e4WP e4WW
-  exact getD_map_of_lt _ _ _ (by rw [e4_len]; exact hk)
+  exact CFSG.getD_map_of_lt _ _ _ (by rw [e4_len]; exact hk)
 
 theorem wsA_pk : E4O8.wsA () = e4WP.map (unpack 360 9) := by
   unfold E4O8.wsA e4WP
@@ -187,13 +169,13 @@ theorem wsA_pk : E4O8.wsA () = e4WP.map (unpack 360 9) := by
 
 theorem e4_ws_getD {k : Nat} (hk : k < 6300) :
     (e4WP.map (unpack 360 9)).getD k (idA 360) = unpack 360 9 (wO (e4WW k)) := by
-  rw [getD_map_of_lt (unpack 360 9) 0 (idA 360) (by rw [e4WP_length]; exact hk), e4WP_getD hk]
+  rw [CFSG.getD_map_of_lt (unpack 360 9) 0 (idA 360) (by rw [e4WP_length]; exact hk), e4WP_getD hk]
 
 theorem commGensA_pk {i j b : Nat} (hi : cn i = true) (hj : cn j = true) (hb : cn b = true) :
     E4A.commGensA 360 (unpack 360 9 i) (unpack 360 9 j) (unpack 360 9 b) = e4Comm i j b := by
   unfold E4A.commGensA e4Comm
   rw [compA_pc hb hi, compA_pc hi hb, compA_pc hb hj, compA_pc hj hb,
-    eqA_pc (cn_pc hb hi) (cn_pc hi hb), eqA_pc (cn_pc hb hj) (cn_pc hj hb), e4_bAnd]
+    eqA_pc (cn_pc hb hi) (cn_pc hi hb), eqA_pc (cn_pc hb hj) (cn_pc hj hb), Orb.bAnd_eq]
 
 theorem goodWitA_pk {t x : Nat} (ht : cn t = true) (hx : cn x = true)
     (h : e4GoodK e4U om0V (pc (mainK 0) t) x (pc x t) = true) :
@@ -217,12 +199,12 @@ theorem goodWitA_pk {t x : Nat} (ht : cn t = true) (hx : cn x = true)
 theorem e4TRel_eq (t : Nat) : e4TRel (mainK 0) e4U om0V e4L t =
     (Nat.beq (pc t (mainK 0)) (pc (mainK 0) t) && !e4Norms e4L e4U om0V t) := by
   unfold e4TRel
-  rw [e4_bIf_not, e4_bAnd]
+  rw [CFSG.KC.TitsDSound.bNotD, Orb.bAnd_eq]
 
 theorem e4SRel_eq (w t : Nat) : e4SRel (mainK 0) e4U om0V e4L w t =
     (Nat.beq t (mainK 0) && !e4Norms e4L e4U om0V w) := by
   unfold e4SRel
-  rw [e4_bIf_not, e4_bAnd]
+  rw [CFSG.KC.TitsDSound.bNotD, Orb.bAnd_eq]
 
 theorem tcheck_k : E4O8.tcheck () = true := by
   obtain ⟨-, cu, -, cv, cx0, ex⟩ := e4_facts
@@ -244,13 +226,13 @@ theorem tcheck_k : E4O8.tcheck () = true := by
   unfold e4TAt at hT
   cases hr : e4TRel (mainK 0) e4U om0V e4L (cj (wO (e4WW k)) (mainK 0))
   · rfl
-  · have ha := e4_of_bIf hT hr
+  · have ha := bImp hT hr
     simp only [bAnd_iff] at ha
     obtain ⟨hl, hlet, hg⟩ := ha
-    have hl' := of_blt hl
-    rw [strictB_eq'] at hg
+    have hl' := CFSG.lt_of_blt hl
+    rw [CFSG.KC.C690.gcSB] at hg
     unfold e4Good at hg
-    rw [strictB_eq', strictB_eq'] at hg
+    rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at hg
     obtain ⟨cx, hgk⟩ := (bAnd_iff _ _).1 hg
     rw [Bool.not_true, Bool.false_or]
     refine List.any_eq_true.2 ⟨(e4MR.getD k ([], (0, 0))).2.1,
@@ -266,12 +248,12 @@ theorem e4Cand_facts {c : Nat} (hc : c < 2) :
       e4Norms e4L e4U om0V (e4Cand c) = true ∧ e4Comm e4U om0V (e4Cand c) = false := by
   have h := allN_spec kE4Cand c hc
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
-  rw [strictB_eq', strictB_eq', strictB_eq', strictB_eq', strictB_eq', strictB_eq',
-    strictB_eq', ← e4L_eq] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB,
+    CFSG.KC.C690.gcSB, ← e4L_eq] at h
   unfold e4CandK at h
   simp only [bAnd_iff] at h
   obtain ⟨h2, h3, h4, h5, h6⟩ := h
-  rw [e4_bIf_not, Bool.not_eq_true'] at h6
+  rw [CFSG.KC.TitsDSound.bNotD, Bool.not_eq_true'] at h6
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
 theorem splitWitA_pk {w c : Nat} (cw : cn w = true) (cwi : cn (pinv w) = true) (pmw : pm w = true)
@@ -309,9 +291,9 @@ theorem scheck_k : E4O8.scheck () = true := by
   unfold e4SAt at hS
   cases hr : e4SRel (mainK 0) e4U om0V e4L (wO (e4WW k)) (cj (wO (e4WW k)) (mainK 0))
   · rfl
-  · have ha := e4_of_bIf hS hr
+  · have ha := bImp hS hr
     obtain ⟨hj, hcomm⟩ := (bAnd_iff _ _).1 ha
-    have hj' := of_blt hj
+    have hj' := CFSG.lt_of_blt hj
     rw [Bool.not_true, Bool.false_or]
     have hjl : (e4MR.getD k ([], (0, 0))).2.2 < (E4O8.splitW ()).length := by
       rw [e4_split_len]; exact hj'

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim79a34QEOutResidual
 import CFSG.RankThree.GF2n.Smith81.OrthRootInvol
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentLinUnitParabGroup
 import CFSG.Quasithin.Background.F6SQTK
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem omegaOf_subgroupOf_iff {V H K : Subgroup G} (hVK : V ≤ K) (hHK : H ≤
     refine ⟨(h : G), Subgroup.mem_subgroupOf.mp hh, ?_⟩
     calc (conjSubgroup h (V.subgroupOf K)).map K.subtype
         = conjSubgroup (h : G) ((V.subgroupOf K).map K.subtype) :=
-          (CFSG.GroupTheory.map_conjSubgroup K.subtype (V.subgroupOf K) h).symm
+          (LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 K.subtype (V.subgroupOf K) h).symm
       _ = conjSubgroup (h : G) V := by rw [Subgroup.map_subgroupOf_eq_of_le hVK]
 
 theorem le_of_mem_omegaOf {V H K : Subgroup G} (hVK : V ≤ K) (hHK : H ≤ K)
@@ -361,12 +362,12 @@ theorem mem_rootClassZ_subgroupOf_iff {V H K : Subgroup G} (hVK : V ≤ K) (hHK 
     apply Subgroup.map_injective (f := (xbarZEquivSubgroupOf hVK hHK hVH).toMonoidHom)
       (xbarZEquivSubgroupOf hVK hHK hVH).injective
     rw [hx, ← map_VZ_subgroupOf hVK hHK hVH]
-    exact ModelRank.conjSub_map (xbarZEquivSubgroupOf hVK hHK hVH).toMonoidHom
+    exact Timmesfeld.ARS.CaseH.conjSub_map (xbarZEquivSubgroupOf hVK hHK hVH).toMonoidHom
       (VZ (V.subgroupOf K) (H.subgroupOf K)) y
   · rintro ⟨y, hy⟩
     refine ⟨xbarZEquivSubgroupOf hVK hHK hVH y, ?_⟩
     rw [hy, ← map_VZ_subgroupOf hVK hHK hVH]
-    exact (ModelRank.conjSub_map (xbarZEquivSubgroupOf hVK hHK hVH).toMonoidHom
+    exact (Timmesfeld.ARS.CaseH.conjSub_map (xbarZEquivSubgroupOf hVK hHK hVH).toMonoidHom
       (VZ (V.subgroupOf K) (H.subgroupOf K)) y).symm
 
 theorem map_Rtilde_subgroupOf {V H P K : Subgroup G} (hVK : V ≤ K) (hHK : H ≤ K)

@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.K3SlpProved
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Child3Reps
 import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -16,25 +19,11 @@ namespace EP
 
 variable {K : K3C}
 
-theorem bI {c t e : Bool} : Bool.rec (motive := fun _ => Bool) e t c = true ↔
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
-
 theorem bIfz {k : Nat} {X Y : Bool} (h : Bool.rec (motive := fun _ => Bool) Y X (Nat.beq k 0) = true) :
     (k = 0 → X = true) ∧ (0 < k → Y = true) := by
   cases k with
   | zero => exact ⟨fun _ => h, fun h' => absurd h' (Nat.lt_irrefl 0)⟩
   | succ k => exact ⟨fun e => absurd e (Nat.succ_ne_zero k), fun _ => h⟩
-
-theorem bIfl {a b : Nat} {X : Bool} (h : Bool.rec (motive := fun _ => Bool) true X (Nat.blt a b) = true) :
-    a < b → X = true := fun hab => by
-  rw [Nat.blt_eq.mpr hab] at h
-  exact h
-
-theorem bNe {a b : Nat} (h : Bool.rec (motive := fun _ => Bool) true false (Nat.beq a b) = true) :
-    a ≠ b := fun e => by
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
 
 theorem bLex {q k l a b : Nat}
     (h : Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) true false
@@ -48,7 +37,7 @@ theorem bLex {q k l a b : Nat}
       · exact absurd (Nat.eq_of_beq_eq_true e') hq
     rw [e] at h
     intro hl
-    rw [lexLtK_iffH.2 hl] at h
+    rw [PEnum.lexLtK_iff'.2 hl] at h
     exact absurd h (by decide)
 
 structure HF (K : K3C) : Prop where
@@ -65,20 +54,20 @@ structure HF (K : K3C) : Prop where
 
 theorem hf_of (h : K.headK = true) : HF K := by
   unfold K3C.headK at h
-  obtain ⟨h1, h⟩ := bA.1 h
-  obtain ⟨h2, h⟩ := bA.1 h
-  obtain ⟨h3, h⟩ := bA.1 h
-  obtain ⟨h4, h⟩ := bA.1 h
-  obtain ⟨h5, h⟩ := bA.1 h
-  obtain ⟨h6, h⟩ := bA.1 h
-  obtain ⟨h7, h⟩ := bA.1 h
-  obtain ⟨h8, h9⟩ := bA.1 h
+  obtain ⟨h1, h⟩ := band_true.1 h
+  obtain ⟨h2, h⟩ := band_true.1 h
+  obtain ⟨h3, h⟩ := band_true.1 h
+  obtain ⟨h4, h⟩ := band_true.1 h
+  obtain ⟨h5, h⟩ := band_true.1 h
+  obtain ⟨h6, h⟩ := band_true.1 h
+  obtain ⟨h7, h⟩ := band_true.1 h
+  obtain ⟨h8, h9⟩ := band_true.1 h
   refine ⟨h1, Nat.le_of_ble_eq_true h2, Nat.blt_eq.mp h3, fun i hi => allN_spec h4 i hi,
     fun a ha => ?_, h6, Nat.eq_of_beq_eq_true h7, Nat.eq_of_beq_eq_true h8,
     fun r hr => Nat.blt_eq.mp (List.all_eq_true.1 h9 r hr)⟩
   have := allN_spec h5 a ha
-  obtain ⟨b1, b2⟩ := bA.1 this
-  obtain ⟨b3, b4⟩ := bA.1 b2
+  obtain ⟨b1, b2⟩ := band_true.1 this
+  obtain ⟨b3, b4⟩ := band_true.1 b2
   exact ⟨Nat.blt_eq.mp b1, b3, b4⟩
 
 theorem ek_facts {k : Nat} (h : K.eK k = true) :
@@ -94,32 +83,32 @@ theorem ek_facts {k : Nat} (h : K.eK k = true) :
     K.ES k < K.ord ∧ K.ESI k < K.ord ∧ K.ES (K.ESI k) = k ∧
     (k + 1 < K.ord → K.hk (K.E (K.ES k)) < K.hk (K.E (K.ES (k + 1)))) := by
   unfold K3C.eK at h
-  rw [CFSG.KC.K3.SP.sB] at h
-  obtain ⟨c1, h⟩ := bA.1 h
-  obtain ⟨c2, h⟩ := bA.1 h
-  obtain ⟨c3, h⟩ := bA.1 h
-  obtain ⟨c4, h⟩ := bA.1 h
-  obtain ⟨c5, h⟩ := bA.1 h
-  obtain ⟨c6, h⟩ := bA.1 h
-  obtain ⟨c7, h⟩ := bA.1 h
-  obtain ⟨c8, c9⟩ := bA.1 h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨c1, h⟩ := band_true.1 h
+  obtain ⟨c2, h⟩ := band_true.1 h
+  obtain ⟨c3, h⟩ := band_true.1 h
+  obtain ⟨c4, h⟩ := band_true.1 h
+  obtain ⟨c5, h⟩ := band_true.1 h
+  obtain ⟨c6, h⟩ := band_true.1 h
+  obtain ⟨c7, h⟩ := band_true.1 h
+  obtain ⟨c8, c9⟩ := band_true.1 h
   obtain ⟨z1, z2⟩ := bIfz c2
   obtain ⟨-, z3⟩ := bIfz c3
   refine ⟨c1, fun e => Nat.eq_of_beq_eq_true (z1 e), fun hk => ?_, fun hk hk' => ?_,
     fun l hl => ?_, fun l hl => ?_, Nat.blt_eq.mp c6, Nat.blt_eq.mp c7, Nat.eq_of_beq_eq_true c8,
-    fun hk' => Nat.blt_eq.mp (bIfl c9 hk')⟩
-  · obtain ⟨a1, a2⟩ := bA.1 (z2 hk)
-    obtain ⟨a3, a4⟩ := bA.1 a2
+    fun hk' => Nat.blt_eq.mp (bIf_lt c9 hk')⟩
+  · obtain ⟨a1, a2⟩ := band_true.1 (z2 hk)
+    obtain ⟨a3, a4⟩ := band_true.1 a2
     exact ⟨Nat.blt_eq.mp a1, Nat.blt_eq.mp a3, Nat.eq_of_beq_eq_true a4⟩
-  · exact lexLtK_iffH.1 (bIfl (z3 hk) hk')
+  · exact PEnum.lexLtK_iff'.1 (bIf_lt (z3 hk) hk')
   · have := allN_spec c4 l hl
-    rw [CFSG.KC.K3.SP.sB] at this
-    obtain ⟨a1, a2⟩ := bA.1 this
-    obtain ⟨a3, a4⟩ := bA.1 a2
+    rw [CFSG.KS.PF.strictB_eqP] at this
+    obtain ⟨a1, a2⟩ := band_true.1 this
+    obtain ⟨a3, a4⟩ := band_true.1 a2
     exact ⟨Nat.blt_eq.mp a1, Nat.eq_of_beq_eq_true a3, bLex a4⟩
   · have := allN_spec c5 l hl
-    rw [CFSG.KC.K3.SP.sB] at this
-    obtain ⟨a1, a2⟩ := bA.1 this
+    rw [CFSG.KS.PF.strictB_eqP] at this
+    obtain ⟨a1, a2⟩ := band_true.1 this
     exact ⟨Nat.blt_eq.mp a1, Nat.eq_of_beq_eq_true a2⟩
 
 @[expose] noncomputable def key2 (K : K3C) (q : Nat) : Nat :=
@@ -141,37 +130,37 @@ theorem ck_facts {p : Nat} (h : K.cK p = true) :
     K.CO p < K.NC ∧ K.COI p < K.NC ∧ K.CO (K.COI p) = p ∧
     (p + 1 < K.NC → key2 K (K.CO p) < key2 K (K.CO (p + 1))) := by
   unfold K3C.cK at h
-  simp only [CFSG.KC.K3.SP.sB] at h
-  obtain ⟨c1, h⟩ := bA.1 h
-  obtain ⟨c2, h⟩ := bA.1 h
-  obtain ⟨c3, h⟩ := bA.1 h
-  obtain ⟨c4, h⟩ := bA.1 h
-  obtain ⟨c5, h⟩ := bA.1 h
-  obtain ⟨c6, h⟩ := bA.1 h
-  obtain ⟨c7, h⟩ := bA.1 h
-  obtain ⟨c8, h⟩ := bA.1 h
-  obtain ⟨c9, h⟩ := bA.1 h
-  obtain ⟨c10, c11⟩ := bA.1 h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨c1, h⟩ := band_true.1 h
+  obtain ⟨c2, h⟩ := band_true.1 h
+  obtain ⟨c3, h⟩ := band_true.1 h
+  obtain ⟨c4, h⟩ := band_true.1 h
+  obtain ⟨c5, h⟩ := band_true.1 h
+  obtain ⟨c6, h⟩ := band_true.1 h
+  obtain ⟨c7, h⟩ := band_true.1 h
+  obtain ⟨c8, h⟩ := band_true.1 h
+  obtain ⟨c9, h⟩ := band_true.1 h
+  obtain ⟨c10, c11⟩ := band_true.1 h
   obtain ⟨z1, z2⟩ := bIfz c5
   obtain ⟨-, z3⟩ := bIfz c6
   refine ⟨Nat.blt_eq.mp c1, Nat.le_of_ble_eq_true c2, Nat.blt_eq.mp c3, c4,
     fun e => Nat.eq_of_beq_eq_true (z1 e), fun hk => ?_, fun hk hk' => ?_, fun l hl => ?_,
     Nat.blt_eq.mp c8, Nat.blt_eq.mp c9, Nat.eq_of_beq_eq_true c10,
-    fun hp => Nat.blt_eq.mp (bIfl c11 hp)⟩
-  · obtain ⟨a1, a2⟩ := bA.1 (z2 hk)
-    obtain ⟨a3, a4⟩ := bA.1 a2
+    fun hp => Nat.blt_eq.mp (bIf_lt c11 hp)⟩
+  · obtain ⟨a1, a2⟩ := band_true.1 (z2 hk)
+    obtain ⟨a3, a4⟩ := band_true.1 a2
     exact ⟨Nat.blt_eq.mp a1, Nat.blt_eq.mp a3, Nat.eq_of_beq_eq_true a4⟩
-  · exact lexLtK_iffH.1 (bIfl (z3 hk) hk')
+  · exact PEnum.lexLtK_iff'.1 (bIf_lt (z3 hk) hk')
   · have := allN_spec c7 l hl
-    obtain ⟨a1, a2⟩ := bA.1 this
-    obtain ⟨a3, a4⟩ := bA.1 a2
+    obtain ⟨a1, a2⟩ := band_true.1 this
+    obtain ⟨a3, a4⟩ := band_true.1 a2
     exact ⟨Nat.blt_eq.mp a1, Nat.eq_of_beq_eq_true a3, bLex a4⟩
 
 theorem mem_facts {k : Nat} (h : K.memK k = true) (h1 : K.E k ≠ K.one)
     (h3 : K.pc (K.E k) (K.pc (K.E k) (K.E k)) = K.one) :
     K.MW k / 2 < K.NC ∧ (K.CE (K.MW k / 2) = K.E k ∨ K.CE (K.MW k / 2) = K.pc (K.E k) (K.E k)) := by
   unfold K3C.memK at h
-  rw [CFSG.KC.K3.SP.sB] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have e1 : Bool.rec (motive := fun _ => Bool) true false (Nat.beq (K.E k) K.one) = true := by
     cases e : Nat.beq (K.E k) K.one
     · rfl
@@ -179,10 +168,10 @@ theorem mem_facts {k : Nat} (h : K.memK k = true) (h1 : K.E k ≠ K.one)
   have e2 : Nat.beq (K.pc (K.E k) (K.pc (K.E k) (K.E k))) K.one = true := by rw [h3, Nat.beq_refl]
   rw [e1, e2] at h
   change strictB _ _ = true at h
-  rw [CFSG.KC.K3.SP.sB] at h
-  obtain ⟨a1, a2⟩ := bA.1 h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨a1, a2⟩ := band_true.1 h
   refine ⟨Nat.blt_eq.mp a1, ?_⟩
-  rcases bI.1 a2 with ⟨-, b⟩ | ⟨-, b⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 a2 with ⟨-, b⟩ | ⟨-, b⟩
   · exact Or.inl (Nat.eq_of_beq_eq_true b)
   · exact Or.inr (Nat.eq_of_beq_eq_true b)
 
@@ -198,29 +187,29 @@ theorem wit_facts {j : Nat} (h : K.witK j = true) :
       K.pc (K.reg (K.WU j)) (K.E (lget K.RE j)) = K.pc (K.E (lget K.RE j)) (K.reg (K.WU j)) ∧
       K.pc (K.reg (K.WV j)) (K.E (lget K.RE j)) = K.pc (K.E (lget K.RE j)) (K.reg (K.WV j))) := by
   unfold K3C.witK at h
-  simp only [CFSG.KC.K3.SP.sB] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   refine ⟨fun e => ?_, fun e => ?_⟩
   · rw [e] at h
-    obtain ⟨a1, a2⟩ := bA.1 h
-    obtain ⟨a3, a4⟩ := bA.1 a2
-    obtain ⟨a5, a6⟩ := bA.1 a4
-    exact ⟨Nat.blt_eq.mp a1, Nat.eq_of_beq_eq_true a3, bNe a5, Nat.eq_of_beq_eq_true a6⟩
+    obtain ⟨a1, a2⟩ := band_true.1 h
+    obtain ⟨a3, a4⟩ := band_true.1 a2
+    obtain ⟨a5, a6⟩ := band_true.1 a4
+    exact ⟨Nat.blt_eq.mp a1, Nat.eq_of_beq_eq_true a3, ne_of_bIf a5, Nat.eq_of_beq_eq_true a6⟩
   · have e' : Nat.beq (K.WT j) 0 = false := by
       cases e'' : Nat.beq (K.WT j) 0
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true e'') e
     rw [e'] at h
-    obtain ⟨a1, h⟩ := bA.1 h
-    obtain ⟨a2, h⟩ := bA.1 h
-    obtain ⟨a3, h⟩ := bA.1 h
-    obtain ⟨a4, h⟩ := bA.1 h
-    obtain ⟨a5, h⟩ := bA.1 h
-    obtain ⟨a6, h⟩ := bA.1 h
-    obtain ⟨a7, h⟩ := bA.1 h
-    obtain ⟨a8, h⟩ := bA.1 h
-    obtain ⟨a9, a10⟩ := bA.1 h
-    exact ⟨Nat.blt_eq.mp a1, Nat.blt_eq.mp a2, Nat.eq_of_beq_eq_true a3, bNe a4,
-      Nat.eq_of_beq_eq_true a5, bNe a6, bNe a7, Nat.eq_of_beq_eq_true a8,
+    obtain ⟨a1, h⟩ := band_true.1 h
+    obtain ⟨a2, h⟩ := band_true.1 h
+    obtain ⟨a3, h⟩ := band_true.1 h
+    obtain ⟨a4, h⟩ := band_true.1 h
+    obtain ⟨a5, h⟩ := band_true.1 h
+    obtain ⟨a6, h⟩ := band_true.1 h
+    obtain ⟨a7, h⟩ := band_true.1 h
+    obtain ⟨a8, h⟩ := band_true.1 h
+    obtain ⟨a9, a10⟩ := band_true.1 h
+    exact ⟨Nat.blt_eq.mp a1, Nat.blt_eq.mp a2, Nat.eq_of_beq_eq_true a3, ne_of_bIf a4,
+      Nat.eq_of_beq_eq_true a5, ne_of_bIf a6, ne_of_bIf a7, Nat.eq_of_beq_eq_true a8,
       Nat.eq_of_beq_eq_true a9, Nat.eq_of_beq_eq_true a10⟩
 
 theorem hk_go (X : Nat) : ∀ r ≤ K.n, ∀ s : Nat,
@@ -327,16 +316,16 @@ theorem cls_mem (hF : HF K) (hc : ∀ p < K.NC, K.cK p = true) {c : Nat} (hcl : 
     {i : Nat} (hi : i < lget K.CS c) :
     lget K.OFF c + i < K.NC ∧ K.CI (lget K.OFF c + i) = c := by
   obtain ⟨ho, hsum⟩ := CFSG.KC.Child3.offOK_facts hF.off
-  rw [CFSG.KC.Child3.lget_eq K.CS] at hi
+  rw [E3.lget_eq3 K.CS] at hi
   have e2 := ho c hcl
   have hlt : lget K.OFF c + i < K.NC := by
     rw [e2, ← hsum]
     have h1 := CFSG.KC.Child3.sum_take_succ' K.CS hcl
-    have h2 := CFSG.KC.Child3.sum_take_le K.CS (c + 1)
+    have h2 := sum_take_le K.CS (c + 1)
     omega
   refine ⟨hlt, ?_⟩
   obtain ⟨a1, a2, a3, -⟩ := ck_facts (hc _ hlt)
-  rw [CFSG.KC.Child3.lget_eq K.CS] at a3
+  rw [E3.lget_eq3 K.CS] at a3
   have e1 := ho _ a1
   rw [e1] at a2 a3
   exact (CFSG.KC.Child3.class_unique hcl a1 (by omega) (by omega) a2 (by omega)).symm
@@ -345,10 +334,10 @@ abbrev PR (K : K3C) (P : Nat) (g : Equiv.Perm (Fin K.n)) : Prop := CFSG.KS.Raw.O
 
 theorem pr_eq {P Q : Nat} {g : Equiv.Perm (Fin K.n)} (hP : Cn K P) (hQ : Cn K Q) (h1 : PR K P g)
     (h2 : PR K Q g) : P = Q := by
-  refine unpack_injH hP hQ (Array.ext (by simp [unpack]) fun i a b => ?_)
+  refine L34KSnd.unpack_inj' hP hQ (Array.ext (by simp [unpack]) fun i a b => ?_)
   have hi : i < K.n := by simpa [unpack] using a
-  rw [← getElem!_pos _ i a, ← getElem!_pos _ i b, CFSG.KS.Raw.Orb.unpack_get hi,
-    CFSG.KS.Raw.Orb.unpack_get hi]
+  rw [← getElem!_pos _ i a, ← getElem!_pos _ i b, SporSch.unpack_getT hi,
+    SporSch.unpack_getT hi]
   exact (h1 ⟨i, hi⟩).trans (h2 ⟨i, hi⟩).symm
 
 theorem pr_uniq {P : Nat} {g h : Equiv.Perm (Fin K.n)} (h1 : PR K P g) (h2 : PR K P h) : g = h :=
@@ -415,7 +404,7 @@ theorem class_le (hF : HF K) (he : ∀ k < K.ord, K.eK k = true) (hc : ∀ p < K
         · obtain ⟨-, -, -, -, b, -⟩ := C
           rw [b h0]
           obtain ⟨g, hg, hgm⟩ := hE _ (hF.rel (lget K.RE c) (by
-            rw [CFSG.KC.Child3.lget_eq, List.getD_eq_getElem _ _ (by rw [hF.re]; exact hcl)]
+            rw [E3.lget_eq3, List.getD_eq_getElem _ _ (by rw [hF.re]; exact hcl)]
             exact List.getElem_mem _))
           exact ⟨g, hg, hgm⟩
         · obtain ⟨-, -, -, -, -, b, -⟩ := C

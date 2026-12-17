@@ -2,9 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.Harris.R1.J2VertTab
 public import CFSG.Quasithin.Background.Harris.R1.J2VertHom
-public import CFSG.Quasithin.Background.Harris.R1.J2VertPres
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAut
-public import Certificates.Certificate300202
+import Certificates.Kernel.J2Vert.Nonsplit300202Facts
+public import CFSG.Quasithin.Background.Harris.R1.J2VertTables
+public import Certificates.Certificate300201
 
 public section
 
@@ -55,11 +56,11 @@ theorem rGenArrs_size : (rGenArrs 315 rBase).size = 8 := by simp [rGenArrs]
 
 theorem rGen_relCheck :
     relCheck 315 (rGenArrs 315 #[autStrong[0]!, autStrong[1]!, outerArr]) (vRels true) = true :=
-  Certificates.certificate300202.1
+  CertificateChecks.KernelJ2Vert.Nonsplit.facts.1
 
 theorem rGen_tabLower :
     tabLower 315 (rGenArrs 315 #[autStrong[0]!, autStrong[1]!, outerArr]) tabR 3840 = true :=
-  Certificates.certificate300202.2
+  CertificateChecks.KernelJ2Vert.Nonsplit.facts.2
 
 theorem rGen_rels :
     ∀ r ∈ vRels true, (r.map fun p => if p.2 then rGen p.1 else (rGen p.1)⁻¹).prod = 1 :=
@@ -91,6 +92,6 @@ theorem le_card_closure_rGen :
 
 theorem rHom_injective :
     Function.Injective rHom :=
-  pgHom_injective rGen_rels (card_PG_le true).1 (card_PG_le true).2 le_card_closure_rGen
+  pgHom_injective rGen_rels (Certificates.certificate300201 true).1 (Certificates.certificate300201 true).2 le_card_closure_rGen
 
 end CFSG.Quasithin.Background.Harris.R1.J2Vert

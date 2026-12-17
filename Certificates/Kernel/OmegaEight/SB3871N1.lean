@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.OmegaEight.SB3871NK
 public import Certificates.Kernel.OmegaEight.SB3871MaskData
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -303,7 +304,7 @@ theorem nStepB_eq_nStepM {cb : ℕ → ℕ → ℕ} {vs : List ℕ} {i : ℕ}
     (st : List ℕ × List (List ℕ)) : nStepB MK cb vs i st = nStepM cb vs i st := by
   unfold nStepB nStepM
   simp only [strictL_eq, n1OrP_pack, n1Run_eq]
-  refine List.filterMap_congr fun v hv => ?_
+  refine List.filterMap_congr rfl fun v hv => ?_
   have hv' := hvs v hv
   have h7 : List.range 7 = [0, 1, 2, 3, 4, 5, 6] := rfl
   simp only [h7, List.map_cons, List.map_nil, List.getD_cons_zero, List.getD_cons_succ,
@@ -343,11 +344,6 @@ theorem bitV_cbL : ∀ i, 3 ≤ i → i < 6 → ∀ j < 7, ∀ v, bitV (cbL j i)
 @[expose] noncomputable def n1Lv (i : ℕ) : List (List (List (List ℕ × List (List ℕ)))) :=
   (nRaw i).map (·.map (·.map (n1DecSt i)))
 
-theorem n1_land_mod (x w : ℕ) : Nat.land x (2 ^ w - 1) = x % 2 ^ w :=
-  Nat.and_two_pow_sub_one_eq_mod x w
-
-theorem n1_shr_div (x w : ℕ) : Nat.shiftRight x w = x / 2 ^ w := Nat.shiftRight_eq_div_pow x w
-
 theorem n1DecF9_eq : ∀ n x, decF 9 x n = n1DecF9 x n := by
   intro n
   induction n with
@@ -355,7 +351,7 @@ theorem n1DecF9_eq : ∀ n x, decF 9 x n = n1DecF9 x n := by
   | succ n ih =>
     intro x
     have h : n1DecF9 x (n + 1) = Nat.land x (2 ^ 9 - 1) :: n1DecF9 (Nat.shiftRight x 9) n := rfl
-    rw [decF, ih, h, n1_land_mod, n1_shr_div]
+    rw [decF, ih, h, CFSG.ps_land, CFSG.sh_div]
 
 theorem n1DecF7_eq : ∀ n x, decF 7 x n = n1DecF7 x n := by
   intro n
@@ -364,7 +360,7 @@ theorem n1DecF7_eq : ∀ n x, decF 7 x n = n1DecF7 x n := by
   | succ n ih =>
     intro x
     have h : n1DecF7 x (n + 1) = Nat.land x (2 ^ 7 - 1) :: n1DecF7 (Nat.shiftRight x 7) n := rfl
-    rw [decF, ih, h, n1_land_mod, n1_shr_div]
+    rw [decF, ih, h, CFSG.ps_land, CFSG.sh_div]
 
 theorem n1DecC_eq : ∀ j x, decC x j = n1DecC x j := by
   intro j
@@ -375,14 +371,14 @@ theorem n1DecC_eq : ∀ j x, decC x j = n1DecC x j := by
     have h : n1DecC x (j + 1) = n1DecF7 (Nat.shiftRight x 8) (Nat.land x (2 ^ 8 - 1)) ::
         n1DecC (Nat.shiftRight x (8 + 7 * Nat.land x (2 ^ 8 - 1))) j := rfl
     have h8 : (2 : ℕ) ^ 8 = 256 := by norm_num
-    rw [decC, ih, n1DecF7_eq, h, n1_land_mod, n1_shr_div, n1_shr_div, Nat.pow_add,
+    rw [decC, ih, n1DecF7_eq, h, CFSG.ps_land, CFSG.sh_div, CFSG.sh_div, Nat.pow_add,
       ← Nat.div_div_eq_div_mul, h8]
 
 theorem n1Lv_eq (i : ℕ) : nLv i = n1Lv i := by
   have h : decSt i = n1DecSt i := by
     funext x
     have h' : n1DecSt i x = (n1DecF9 x i, n1DecC (Nat.shiftRight x (9 * i)) 7) := rfl
-    rw [decSt, h', n1DecF9_eq, n1DecC_eq, n1_shr_div]
+    rw [decSt, h', n1DecF9_eq, n1DecC_eq, CFSG.sh_div]
   rw [nLv, n1Lv, h]
 
 @[expose] noncomputable def n1BL {α : Type} (f : α → α → Bool) (a b : List α) : Bool :=

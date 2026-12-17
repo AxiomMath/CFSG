@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153EDefs2
 public import CFSG.Quasithin.EmptyFaithful.S153E56P1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,18 +28,9 @@ structure ExtraPair (P Z₀ : Subgroup G) : Prop where
 
 variable {P Z₀ : Subgroup G}
 
-theorem card_conjSubgroup' (A : Subgroup G) (g : G) : Nat.card (conjSubgroup A g) = Nat.card A := by
-  unfold conjSubgroup
-  exact Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)
-    (MulAut.conj g⁻¹).injective
-
-theorem conj_commutator (g u v : G) : g * ⁅u, v⁆ * g⁻¹ = ⁅g * u * g⁻¹, g * v * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem ExtraPair.conj (h : ExtraPair P Z₀) (g : G) :
     ExtraPair (conjSubgroup P g) (conjSubgroup Z₀ g) where
-  card_Z := by rw [card_conjSubgroup', h.card_Z]
+  card_Z := by rw [H13.Sec1217.card_conj1217, h.card_Z]
   Z_le := Subgroup.map_mono h.Z_le
   central := fun z hz u hu => by
     rw [mem_conjSubgroup_iff] at hz hu
@@ -48,7 +42,7 @@ theorem ExtraPair.conj (h : ExtraPair P Z₀) (g : G) :
     simpa using e
   comm_mem := fun u hu v hv => by
     rw [mem_conjSubgroup_iff] at hu hv ⊢
-    rw [conj_commutator]
+    rw [conj_comm_eq]
     exact h.comm_mem _ hu _ hv
   sq_mem := fun u hu => by
     rw [mem_conjSubgroup_iff] at hu ⊢
@@ -64,7 +58,7 @@ theorem ExtraPair.conj (h : ExtraPair P Z₀) (g : G) :
       rw [e]
       exact hv
     have h1 := hr _ hv'
-    have h2 := conj_commutator g u (g⁻¹ * v * g)
+    have h2 := conj_comm_eq g u (g⁻¹ * v * g)
     rw [h1] at h2
     have e : g * (g⁻¹ * v * g) * g⁻¹ = v := by group
     rw [e] at h2
@@ -107,10 +101,6 @@ theorem comm153_eq_zero_iff {u v : G} : comm153 u v = 0 ↔ ⁅u, v⁆ = 1 := by
 theorem comm153_eq_one_iff {u v : G} : comm153 u v = 1 ↔ ⁅u, v⁆ ≠ 1 := by
   unfold comm153
   split_ifs with h <;> simp [h]
-
-theorem comm153_symm (u v : G) : comm153 u v = comm153 v u := by
-  unfold comm153
-  rw [← commutatorElement_inv v u, inv_eq_one]
 
 theorem comm153_one_left (v : G) : comm153 1 v = 0 :=
   comm153_eq_zero_iff.2 (by simp [commutatorElement_def])
@@ -172,7 +162,7 @@ theorem prop_aux {C : Set G} (hC : ∀ w ∈ C, ∀ w' ∈ C, w * w' ∈ C) {f�
   · exact ⟨0, fun w hw => by rw [hker w hw (hz w hw), zero_mul]⟩
   · push Not at hz
     obtain ⟨w₀, hw₀, hne⟩ := hz
-    have h1 : f₁ w₀ = 1 := S153E56p.zmod_two_eq_one hne
+    have h1 : f₁ w₀ = 1 := zmod_two_eq_one hne
     refine ⟨f₂ w₀, fun w hw => ?_⟩
     rcases S153E56p.zmod_two_cases (f₁ w) with h0 | h0
     · rw [h0, mul_zero]
@@ -233,7 +223,7 @@ theorem ExtraPair.dc_aux (h : ExtraPair P Z₀) : ∀ S : Finset G, (↑S ⊆ (P
         intro w hw hb'
         refine comm153_eq_zero_iff.1 ?_
         rw [h.comm153_add_left hx hbP hw, hc w ⟨hw, hb'⟩, one_mul]
-        exact S153E56p.zmod_two_add_self _
+        exact zmod2_add_self _
       obtain ⟨b₁, hb₁, hz⟩ := ih hSP (x * b) hxb hxw'
       refine ⟨b₁ * b⁻¹, Subgroup.mul_mem _ (hsub hb₁)
         (Subgroup.inv_mem _ (Subgroup.subset_closure (by simp))), ?_⟩
@@ -277,7 +267,7 @@ theorem ExtraPair.rep (h : ExtraPair P Z₀) {A : Subgroup G} (hA : A ≤ P) {f 
     rw [hfa a ha, comm153_one_left]
   · push Not at hfa
     obtain ⟨a₁, ha₁, hne⟩ := hfa
-    have hf1' : f a₁ = 1 := S153E56p.zmod_two_eq_one hne
+    have hf1' : f a₁ = 1 := zmod_two_eq_one hne
     have hex : ∃ p ∈ P, (∀ b ∈ B, ⁅b, p⁆ = 1) ∧ ⁅a₁, p⁆ ≠ 1 := by
       by_contra hcon
       push Not at hcon

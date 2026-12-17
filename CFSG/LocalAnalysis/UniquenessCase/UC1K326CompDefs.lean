@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326Amb
 public import CFSG.Walter.J1Props.Transfer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_3
 
 public section
 

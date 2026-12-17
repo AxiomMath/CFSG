@@ -53,7 +53,7 @@ theorem not_degW_of_comm_le (h43 : S43) (h464 : I464) (h465 : I465) (h466a : I46
   intro h
   apply h
   rw [← usup_geo_two_eq_of_comm_le h43 h464 h465 h466a h467 c hN hbad hα₀ hα₀β₀ hc]
-  exact le_bot_iff.mp ((inf_le_inf_right _ (usup_le_uloc' c.pu hfull hγ hβγ.symm)).trans
+  exact le_bot_iff.mp ((inf_le_inf_right _ (S46.usup_le_uloc c.pu hfull hγ hβγ.symm)).trans
     (uloc_inf_zloc c.pu hfull _).le)
 
 theorem s468Deg_of_s468DegN (h43 : S43) (h464 : I464) (h465 : I465) (h466a : I466a)

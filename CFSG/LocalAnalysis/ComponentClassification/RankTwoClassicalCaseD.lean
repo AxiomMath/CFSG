@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCaseDSetup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCaseC
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec5G
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -97,7 +100,7 @@ theorem of_mem_normalizer (h32 : Lemma32) {x : G} (hx : x ∈ normalizer (sec3V 
   have hRxV : rightConjugate R x ≤ sec3V R T := Lemma36.rightConjugate_le hc.R_le_sec3V hx
   have hRxC := hRxV.trans (hc.sec3V_le_centralizer_R h32)
   refine ⟨hc.hyp, hc.sylowR, fun hxA => hne ?_,
-    AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR x, hRxC⟩
+    RankTwoSporadic.J2End.isSylowOf_conj hc.sylowR x, hRxC⟩
   have hK : rightConjugate (centralizer (A : Set G)) x = centralizer (A : Set G) := by
     rw [← centralizer_rightConjugate, (rightConjugate_eq_self_iff A x).mpr hxA]
   have hRxK : rightConjugate R x ≤ centralizer (A : Set G) := hK ▸ map_mono hc.sylowR.le
@@ -265,7 +268,7 @@ theorem Sec3.exists_not_le (hc : Sec3 A R T g) (I : Inputs74)
     have hN₁ : ∀ a ∈ A ⊓ normalizer (J₁ : Set G), a ∈ normalizer (sec3V R₁ T₁ : Set G) := by
       intro a ha
       rw [hVeq₁]
-      refine mem_normalizer_sup (centralizer_le_normalizer _ ?_) (mem_inf.mp ha).2
+      refine mem_normalizer_sup_of_mem (centralizer_le_normalizer _ ?_) (mem_inf.mp ha).2
       rw [mem_centralizer_iff]
       intro r hr
       exact (mem_centralizer_iff.mp (hsw.sylowR.le hr) a (mem_inf.mp ha).1).symm
@@ -305,9 +308,9 @@ theorem Sec3.exists_not_le (hc : Sec3 A R T g) (I : Inputs74)
     have h1 : rightConjugate J₁ g ≤ R ⊔ U := by
       have := map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hJQ
       change rightConjugate J₁ g ≤ rightConjugate Q₁ g at this
-      rwa [hQ₁, rightConjugate_inv_rightConjugate] at this
+      rwa [hQ₁, Asc76.L28.rightConjugate_inv_cancel'] at this
     have h2 : rightConjugate J₁ g = sec3V R T ⊓ rightConjugate A g := by
-      rw [← hVJ₁, hV₁, rightConjugate_inf, rightConjugate_inv_rightConjugate]
+      rw [← hVJ₁, hV₁, AschbacherTheorem3.rightConjugate_inf, Asc76.L28.rightConjugate_inv_cancel']
     rwa [h2] at h1
   have hRUT : (R ⊔ U) ⊓ T = ⊥ := by
     rw [eq_bot_iff]
@@ -347,7 +350,7 @@ theorem Sec3.exists_not_le (hc : Sec3 A R T g) (I : Inputs74)
   have hRA : rightConjugate R g⁻¹ ≤ A := by
     intro r hr
     rw [mem_rightConjugate_iff, inv_inv] at hr
-    have h1 := (mem_inf.mp (hRUle (mem_sup_left hr))).2
+    have h1 := (mem_inf.mp (hRUle (Subgroup.mem_sup_left hr))).2
     rw [mem_rightConjugate_iff] at h1
     simpa [mul_assoc] using h1
   exact hno _ _ (hc.sec3_of_le I.h32 hZ hRA) hRA

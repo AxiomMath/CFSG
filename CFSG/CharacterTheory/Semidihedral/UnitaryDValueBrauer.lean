@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueLocal
 public import CFSG.CharacterTheory.CyclicBlocks.AbelianInertialIndexTwo
 public import CFSG.CharacterTheory.Wreathed.BrauerWreathedOrderDegree
 public import CFSG.CharacterTheory.Wreathed.ConditionalGeneralBaseCharacters
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -204,7 +206,7 @@ theorem not_dvd_card_G_Q_add_one (h5 : 5 ∣ D.q + 1) : ¬ D.q ^ 2 - D.q + 2 ∣
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').mp hpow
   obtain ⟨k, hk⟩ := D.m_pow
   have hmk : D.m.factorization 2 = k := by
-    rw [hk, Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    rw [hk, Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       smul_eq_mul, mul_one]
   have hA2 : (Nat.card D.A).factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (by
@@ -230,7 +232,7 @@ theorem not_dvd_card_G_Q_add_one (h5 : 5 ∣ D.q + 1) : ¬ D.q ^ 2 - D.q + 2 ∣
       fact_mul (Nat.mul_ne_zero (Nat.mul_ne_zero D.m_pos.ne' D.card_A_pos.ne') hq3) (by omega),
       fact_mul (Nat.mul_ne_zero D.m_pos.ne' D.card_A_pos.ne') hq3,
       fact_mul D.m_pos.ne' D.card_A_pos.ne', fact_mul (by omega) (by omega),
-      Nat.factorization_pow, Finsupp.smul_apply, hmk, hA2, hq2, hQ2,
+      Nat.factorization_pow, smul_apply, hmk, hA2, hq2, hQ2,
       D.factorization_two_q_add_one, hmk]
     simp only [smul_eq_mul, mul_zero, add_zero]
     rfl
@@ -533,7 +535,7 @@ theorem prime_dvd_card_A {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3
   have hPW : (P : Subgroup G) ≤ D.W := hPeq ▸ D.primaryPart_le_W_of_not_dvd hr2 hrA
   have hτ : ∀ x ∈ (P : Subgroup G), D.y * x * D.y⁻¹ = x⁻¹ := fun x hx => D.y_W x (hPW hx)
   have hτN : D.y ∈ Subgroup.normalizer (P : Set G) := by
-    apply mem_normalizer_of_conj_mem_of_finite
+    apply mem_normalizer_of_forall
     intro u hu
     rw [hτ u hu]
     exact (P : Subgroup G).inv_mem hu

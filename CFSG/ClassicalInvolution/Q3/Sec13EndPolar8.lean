@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndPolar16
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.Fin.SuccPred
 
 public section
 
@@ -61,12 +66,6 @@ private theorem p8a_dot_pair : ∀ (v : Fin 6 → ZMod 2) (i : Fin 5),
 private theorem p8a_even_pair : ∀ i : Fin 5, ∑ j, ind6 {i.castSucc, 5} j = 0 := by
   decide +kernel
 
-private theorem p8a_castSucc_ne : ∀ i : Fin 5, i.castSucc ≠ 5 := by decide
-
-private theorem p8a_zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem p8a_zmod2_self : ∀ c : ZMod 2, c = c + c → c = 0 := by decide
-
 private theorem p8a_dot6_add (v w w' : Fin 6 → ZMod 2) :
     dot6 v (w + w') = dot6 v w + dot6 v w' := by
   simp only [dot6, Pi.add_apply, mul_add, Finset.sum_add_distrib]
@@ -114,7 +113,7 @@ private theorem p8a_ind_supp {A : Subgroup V} {e : A →* Multiplicative (Fin 6 
   funext i
   simp only [ind6, p8aSupp, Finset.mem_filter, Finset.mem_univ, true_and]
   generalize (e x).toAdd i = c
-  rcases p8a_zmod2_cases c with rfl | rfl <;> decide
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl <;> decide
 
 private theorem p8a_supp_of_ind {A : Subgroup V} {e : A →* Multiplicative (Fin 6 → ZMod 2)}
     {x : A} {α : Finset (Fin 6)} (hx : (e x).toAdd = ind6 α) : p8aSupp e x = α := by
@@ -126,7 +125,7 @@ private theorem p8a_supp_of_ind {A : Subgroup V} {e : A →* Multiplicative (Fin
 private theorem p8a_B_one {B : V → V → ZMod 2} (hB : SympForm B) (b : V) : B b 1 = 0 := by
   have h := hB.mul_right b 1 1
   rw [mul_one] at h
-  exact p8a_zmod2_self _ h
+  exact zmod2_self _ h
 
 private theorem p8a_B_prod {ι : Type*} [DecidableEq ι] {B : V → V → ZMod 2} (hB : SympForm B)
     (b : V) (f : ι → V) (T : Finset ι) : B b (∏ i ∈ T, f i) = ∑ i ∈ T, B b (f i) := by
@@ -209,7 +208,7 @@ private theorem p8a_vec (h : Cfg9 B S A e u a) (b : V) :
       (∀ i : Fin 5, v i.castSucc = B b (y i)) ∧ v 5 = 0 := by
     refine ⟨fun j => ∑ i : Fin 5, if i.castSucc = j then B b (y i) else 0, fun i => ?_, ?_⟩
     · simp [Fin.castSucc_inj]
-    · exact Finset.sum_eq_zero (fun i _ => ite_eq_right (p8a_castSucc_ne i))
+    · exact Finset.sum_eq_zero (fun i _ => ite_eq_right (Quasithin.SimsF5.mono_castSucc_ne_five i))
   refine ⟨v, fun x => ?_⟩
   have hgen : ∀ T : Finset (Fin 5), (e x).toAdd = ∑ i ∈ T, ind6 {i.castSucc, 5} →
       B b x = ∑ i ∈ T, B b (y i) := by
@@ -264,11 +263,11 @@ theorem exists_far (h : Cfg9 B S A e u a) : ∃ b, b ∈ far B S u := by
     by_contra hne
     push Not at hne
     exact hu1 (h.symp.nondeg u hne)
-  have hc1 : B u c = 1 := (p8a_zmod2_cases (B u c)).resolve_left hc
+  have hc1 : B u c = 1 := (LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B u c)).resolve_left hc
   by_contra hno
   push Not at hno
   have hS0 : ∀ s ∈ S, B u s = 0 := fun s hs =>
-    (p8a_zmod2_cases (B u s)).resolve_right (fun h1 => hno s (show s ∈ far B S u from ⟨hs, h1⟩))
+    (LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B u s)).resolve_right (fun h1 => hno s (show s ∈ far B S u from ⟨hs, h1⟩))
   have hall : ∀ g ∈ Subgroup.closure S, B u g = 0 := by
     intro g hg
     induction hg using Subgroup.closure_induction with
@@ -298,7 +297,7 @@ theorem card_nbr_far (h : Cfg9 B S A e u a) {b : V} (hb : b ∈ far B S u) :
     ext q
     constructor
     · rintro ⟨hqS, hqb, hbq⟩
-      rcases p8a_zmod2_cases (B u q) with h0 | h1
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B u q) with h0 | h1
       · obtain ⟨x, hxq, -⟩ := (h.perp_u q).mp ⟨hqS, h0⟩
         refine Or.inl ⟨x, ⟨?_, ?_⟩, hxq⟩
         · rw [hxq]
@@ -439,7 +438,7 @@ theorem card_far_eq (h : Cfg9 B S A e u a) : (far B S u).ncard = 20 := by
     simp only [far, Set.mem_union, Set.mem_sdiff, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨hpS, hpu⟩
-      rcases p8a_zmod2_cases (B x0 p) with h0 | h1
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B x0 p) with h0 | h1
       · left
         refine ⟨⟨hpS, h0⟩, ?_⟩
         rintro ⟨-, h2, -⟩
@@ -453,11 +452,11 @@ theorem card_far_eq (h : Cfg9 B S A e u a) : (far B S u).ncard = 20 := by
           rw [hpu] at h2
           exact absurd h2 (by decide)
     · rintro (⟨⟨hpS, h0⟩, hn⟩ | ⟨⟨hpS, h1⟩, hn⟩)
-      · rcases p8a_zmod2_cases (B u p) with h2 | h2
+      · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B u p) with h2 | h2
         · exact absurd ⟨hpS, h2, h0⟩ hn
         · exact ⟨hpS, h2⟩
       · rw [h.symp.mul_left] at h1
-        rcases p8a_zmod2_cases (B u p) with h2 | h2
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B u p) with h2 | h2
         · exfalso
           apply hn
           refine ⟨hpS, h2, ?_⟩
@@ -473,8 +472,6 @@ theorem card_far_eq (h : Cfg9 B S A e u a) : (far B S u).ncard = 20 := by
   rw [hdec, Set.ncard_union_eq hdisj, Set.ncard_sdiff hsub1, Set.ncard_sdiff hsub2, hZ, hG,
     hG0]
 
-private theorem p8b_z2 : ∀ c d : ZMod 2, c + d + d = c := by decide
-
 private theorem p8b_z2_pair : ∀ c d f g : ZMod 2, c = d + f → c = d + g → f + g = 0 := by
   decide
 
@@ -487,8 +484,6 @@ private theorem p8b_wt_ind : ∀ α : Finset (Fin 6), wt6 (ind6 α) = α.card :=
 
 private theorem p8b_four_sum : ∀ α : Finset (Fin 6), α.card = 4 → ∑ i, ind6 α i = 0 := by
   decide +kernel
-
-private theorem p8b_add_eq_self : ∀ d f : ZMod 2, d = d + f → f = 0 := by decide
 
 private theorem p8b_key : ∀ v : Fin 6 → ZMod 2, wt6 v = 3 → ∀ w : Fin 6 → ZMod 2, wt6 w = 3 →
     v ≠ w → v ≠ w + (fun _ => 1) →
@@ -569,7 +564,7 @@ private theorem p8b_mul_fibre (h : Cfg9 B S A e u a) {b : V} {x : A} (hxS : (x :
   refine ⟨h.pointSet.mul_mem_of_orth p hpS x hxS hpx hBpx, ?_, fun y => ?_⟩
   · rw [h.symp.mul_right, hpu, p8b_B_u h x, add_zero]
   · rw [h.symp.mul_left, hpy y, h.symp.mul_left]
-    exact p8b_z2 _ _
+    exact zmod2_add_self_self _ _
 
 omit [Finite V] in
 private theorem p8b_fibre_mul' (h : Cfg9 B S A e u a) {b : V} {x : A} (hxS : (x : V) ∈ S)
@@ -827,15 +822,6 @@ theorem exists_const_prod (h : Cfg9 B S A e u a) :
   obtain ⟨c, hc, hcb⟩ := p8b_partner h hb
   exact ⟨c, hc, hcb, key b hb c hc hcb⟩
 
-private theorem p8b_z2_one : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
-
-omit [CommGroup V] [Finite V] in
-private theorem p8b_mem_two {s : Set V} (hs : s.ncard = 2) {x y p : V} (hx : x ∈ s)
-    (hy : y ∈ s) (hxy : x ≠ y) (hp : p ∈ s) : p = x ∨ p = y := by
-  obtain ⟨q, r, hqr, rfl⟩ := Set.ncard_eq_two.mp hs
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy hp
-  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hp with rfl | rfl <;> simp_all
-
 omit [Finite V] in
 private theorem p8b_card_A (h : Cfg9 B S A e u a) : Nat.card A ≤ 32 := by
   have hmem : ∀ x : A, ∑ i, (e x).toAdd i = 0 := fun x =>
@@ -861,7 +847,7 @@ private theorem p8b_far_mem_sup (h : Cfg9 B S A e u a) {b₀ f c₀ : V} (hb₀ 
   have hc₀C : c₀ ∈ Subgroup.closure ({b₀, f} : Set V) := hc₀eq ▸ mul_mem hbC hfC
   by_cases hfun : ∀ y : A, B p y = B b₀ y
   · have hpfib : p ∈ fibre B S A u b₀ := ⟨hp.1, hp.2, hfun⟩
-    rcases p8b_mem_two (card_fibre_eq_two h hb₀) (p8b_self_mem hb₀) hc₀ (Ne.symm hc₀ne)
+    rcases eq_or_eq_of_ncard_two (card_fibre_eq_two h hb₀) (p8b_self_mem hb₀) hc₀ (Ne.symm hc₀ne)
       hpfib with h1 | h1
     · rw [h1]; exact Subgroup.mem_sup_right hbC
     · rw [h1]; exact Subgroup.mem_sup_right hc₀C
@@ -873,7 +859,7 @@ private theorem p8b_far_mem_sup (h : Cfg9 B S A e u a) {b₀ f c₀ : V} (hb₀ 
       p8b_self_mem (p8b_far_mul h hb₀ hzS hBz)
     have hc₀z : c₀ * z ∈ fibre B S A u (b₀ * z) := p8b_fibre_mul' h hzS hBz hc₀
     have hne : b₀ * z ≠ c₀ * z := fun h' => hc₀ne (mul_right_cancel h').symm
-    rcases p8b_mem_two hcard hb₀z hc₀z hne hpz with h1 | h1
+    rcases eq_or_eq_of_ncard_two hcard hb₀z hc₀z hne hpz with h1 | h1
     · rw [h1, mul_comm]; exact Subgroup.mul_mem_sup z.2 hbC
     · rw [h1, mul_comm]; exact Subgroup.mul_mem_sup z.2 hc₀C
 
@@ -888,12 +874,12 @@ theorem card_le_128 (h : Cfg9 B S A e u a) : Nat.card V ≤ 128 := by
     · obtain ⟨z, hz, _⟩ := (h.perp_u p).mp ⟨hp, hu⟩
       rw [← hz]
       exact Subgroup.mem_sup_left z.2
-    · exact p8b_far_mem_sup h hb₀ hc₀ hc₀ne hf₀ ⟨hp, p8b_z2_one _ hu⟩
+    · exact p8b_far_mem_sup h hb₀ hc₀ hc₀ne hf₀ ⟨hp, zmod2_eq_one _ hu⟩
   have htop : A ⊔ Subgroup.closure ({b₀, f} : Set V) = ⊤ := top_le_iff.mp (h.gen ▸ hK)
   have hA : Nat.card A ≤ 32 := p8b_card_A h
   have hCc : Nat.card (Subgroup.closure ({b₀, f} : Set V)) ≤ 4 := by
     classical
-    have h2 := natCard_closure_le h.symp.sq_eq_one ({b₀, f} : Finset V)
+    have h2 := p16_natCard_closure_le h.symp.sq_eq_one ({b₀, f} : Finset V)
     have h3 : ({b₀, f} : Finset V).card ≤ 2 := Finset.card_le_two
     rw [Finset.coe_insert, Finset.coe_singleton] at h2
     have h4 : 2 ^ ({b₀, f} : Finset V).card ≤ 2 ^ 2 := Nat.pow_le_pow_right two_pos h3
@@ -914,12 +900,6 @@ theorem card_le_128 (h : Cfg9 B S A e u a) : Nat.card V ≤ 128 := by
     _ ≤ Nat.card A * Nat.card (Subgroup.closure ({b₀, f} : Set V)) := hprod
     _ ≤ 32 * 4 := Nat.mul_le_mul hA hCc
     _ = 128 := rfl
-
-private theorem p8b_z2_eq : ∀ c d : ZMod 2, c + d = 0 → c = d := by decide
-
-private theorem p8b_z2_dup : ∀ c : ZMod 2, c + c = 0 := by decide
-
-private theorem p8b_z2_self : ∀ c : ZMod 2, c = c + c → c = 0 := by decide
 
 private theorem p8b_sum_rad : ∀ z : Fin 6 → ZMod 2, (z = 0 ∨ z = fun _ => 1) →
     ∑ i, z i = 0 := by
@@ -952,7 +932,7 @@ omit [Finite V] in
 private theorem p8b_B_one (h : Cfg9 B S A e u a) (y : A) : B 1 y = 0 := by
   have h1 := h.symp.mul_left 1 1 (y : V)
   rw [mul_one] at h1
-  exact p8b_z2_self _ h1
+  exact zmod2_self _ h1
 
 omit [Finite V] in
 private theorem p8b_rad_A (h : Cfg9 B S A e u a) {z : Fin 6 → ZMod 2}
@@ -978,7 +958,7 @@ private theorem p8b_parity (h : Cfg9 B S A e u a) {b₀ : V} (hb₀ : b₀ ∈ f
     rw [e1, e2, hr y, hr' y, add_zero, add_zero] at h1
     rw [p8b_dot_add_left, p8b_dot_add_left, ← hBb y, ← h.e_form x y, ← h.e_form x' y]
     rw [h1]
-    exact p8b_z2_dup _
+    exact zmod2_add_self _
   have hs := p8b_sum_rad _ (p8b_rad_A h hz)
   rw [p8b_sum3, p8b_wt3_sum v₀ hv₀, hsum x, hsum x'] at hs
   exact absurd hs (by decide)
@@ -994,7 +974,7 @@ private theorem p8b_cancel_A (h : Cfg9 B S A e u a) {x x' : A} {r r' : V}
     rw [h.symp.mul_left, h.symp.mul_left, hr y, hr' y, add_zero, add_zero] at k
     show B ((x : V) * (x' : V)) (y : V) = 0
     rw [h.symp.mul_left, k]
-    exact p8b_z2_dup _
+    exact zmod2_add_self _
   have hr0 := p8b_radical h hz
   rw [map_mul, toAdd_mul] at hr0
   rcases hr0 with h0 | h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S510Chain
 public import CFSG.Quasithin.MS93.S510Tv
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -33,13 +34,6 @@ end General
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] {a : ↥M →* ↥(StatedSp 2 F)}
-
-theorem stab_le_normalizer_uSub (h : PUHyp M T L) (δ : Vtx (puAmalgam h.le)) :
-    stab _ δ ≤ Subgroup.normalizer (S5.uSub h.le L δ : Set (puAmalgam h.le).Universal) := by
-  have hLn : (L.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  exact stab_le_normalizer_of_smul _ (F := fun ρ => S5.uSub h.le L ρ)
-    (fun g ρ => S5B.uSub_smul h.le hLn g ρ) δ
 
 namespace IsChain
 

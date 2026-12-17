@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FSmallRed
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS07I67
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

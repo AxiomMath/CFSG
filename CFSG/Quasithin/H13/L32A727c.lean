@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.H13.L32A727b
 public import CFSG.Quasithin.H13.L32A708a
 public import CFSG.Quasithin.H13.L32A728
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -11,11 +16,6 @@ namespace CFSG.Quasithin.H13.L32A.R727
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
-
-omit [Finite G] in
-theorem o2z_le (Y : Subgroup G) : o2z Y ≤ Y := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
 
 theorem l1_not_le_two (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) {X : Subgroup G} (hX : IsPGroup 2 ↥X) (hle : l1 T L V ≤ X) :
@@ -28,70 +28,10 @@ theorem l1_not_le_two (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : S
   norm_num at h3
 
 omit [Finite G] in
-theorem modO2Image_le_normalizer' {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    modO2Image H A ≤ Subgroup.normalizer (modO2Image H B : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-  rintro _ ⟨a, ha, rfl⟩
-  have haN := Subgroup.mem_normalizer_iff.mp (hAB (Subgroup.mem_subgroupOf.mp ha))
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥H) y
-  rw [← map_inv, ← map_mul, ← map_mul]
-  constructor
-  · intro hx
-    obtain ⟨b, hb, hbx⟩ := mem_modO2Image'.mp hx
-    refine mem_modO2Image'.mpr ⟨a * b * a⁻¹, (haN b).mp hb, ?_⟩
-    simp only [map_mul, map_inv, hbx]
-  · intro hx
-    obtain ⟨c, hc, hcx⟩ := mem_modO2Image'.mp hx
-    refine mem_modO2Image'.mpr ⟨a⁻¹ * c * a, (haN _).mpr ?_, ?_⟩
-    · have e : (a : G) * ((a⁻¹ * c * a : ↥H) : G) * (a : G)⁻¹ = c := by simp [mul_assoc]
-      rw [e]
-      exact hc
-    · simp only [map_mul, map_inv, hcx]
-      group
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {X : Type*} [Group X] {A : Subgroup X} {t : X}
-    (ht : t ∈ Subgroup.normalizer (A : Set X)) :
-    t ∈ Subgroup.normalizer (Subgroup.centralizer (A : Set X) : Set X) := by
-  have hA := Subgroup.mem_normalizer_iff.mp ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc a ha
-    have h1 := hc (t⁻¹ * a * t) ((hA _).mpr (by simpa [mul_assoc] using ha))
-    calc a * (t * c * t⁻¹) = t * ((t⁻¹ * a * t) * c) * t⁻¹ := by group
-      _ = t * (c * (t⁻¹ * a * t)) * t⁻¹ := by rw [h1]
-      _ = t * c * t⁻¹ * a := by group
-  · intro hc a ha
-    have h1 := hc (t * a * t⁻¹) ((hA a).mp ha)
-    calc a * c = t⁻¹ * ((t * a * t⁻¹) * (t * c * t⁻¹)) * t := by group
-      _ = t⁻¹ * ((t * c * t⁻¹) * (t * a * t⁻¹)) * t := by rw [h1]
-      _ = c * a := by group
-
-omit [Finite G] in
-theorem mem_normalizer_sup {X : Type*} [Group X] {A B : Subgroup X} {t : X}
-    (hA : t ∈ Subgroup.normalizer (A : Set X)) (hB : t ∈ Subgroup.normalizer (B : Set X)) :
-    t ∈ Subgroup.normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  have key : ∀ s : X, s ∈ Subgroup.normalizer (A : Set X) →
-      s ∈ Subgroup.normalizer (B : Set X) →
-      A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj s).toMonoidHom := fun s hsA hsB =>
-    sup_le (fun a ha => by
-        simpa using le_sup_left (a := A) ((Subgroup.mem_normalizer_iff.mp hsA a).mp ha))
-      (fun b hb => by
-        simpa using le_sup_right (a := A) ((Subgroup.mem_normalizer_iff.mp hsB b).mp hb))
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => by simpa using key t hA hB hx, fun hx => ?_⟩
-  simpa [mul_assoc] using key t⁻¹ (inv_mem hA) (inv_mem hB) hx
-
-omit [Finite G] in
 theorem modO2Image_pCoreOf_eq_bot : modO2Image H (pCoreOf 2 H) = ⊥ := by
   refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
   obtain ⟨a, ha, rfl⟩ := mem_modO2Image'.mp hx
-  rw [mem_pCoreOf_iff] at ha
+  rw [RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at ha
   exact (QuotientGroup.eq_one_iff a).mpr ha
 
 theorem false_of_B1a (S : Setting147 G T L V H) (h1332 : Stmt13_3_2) (h79 : Lemma14_7_9)
@@ -107,7 +47,7 @@ theorem false_of_B1a (S : Setting147 G T L V H) (h1332 : Stmt13_3_2) (h79 : Lemm
   · exact hKM (pre_le_M_of_le_l1 S h1332 (by rw [← hKY, hYl]))
   · have hLK : modO2Image H (l1 T L V) ≤ K := by
       rw [← hKY]
-      exact modO2Image_mono' ((le_sup_left.trans hz.le).trans (o2z_le _))
+      exact modO2Image_mono ((le_sup_left.trans hz.le).trans (o2z_le _))
     have hle := oTwoUpper_top_le S hKn hHe hLK
     have hge : K ≤ oTwoUpper (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) := by
       rw [← hKY]
@@ -142,7 +82,7 @@ theorem false_of_B1b (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : St
     have hx' : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, hl1H hx⟩ ∈ L1s :=
       ⟨⟨x, hl1H hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← mem_pCoreOf_iff] at hx'
+      ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hx'
     exact hx'
   have hL3card : Nat.card ↥L1s = 3 := by
     rcases (Nat.dvd_prime Nat.prime_three).mp
@@ -152,7 +92,7 @@ theorem false_of_B1b (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : St
   have hLK : ¬ L1s ≤ K := by
     intro h
     have h2 : l1 T L V ≤ Y :=
-      (A4.oTwoUpper_oTwoUpper (L ⊓ Subgroup.normalizer (fsuV1 T V : Set G))).symm.le.trans
+      (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' (L ⊓ Subgroup.normalizer (fsuV1 T V : Set G))).symm.le.trans
         (oTwoUpper_mono (le_pre_of_le hl1H h))
     exact l1_not_le_two S h1222 h1332 h1334 (pCoreOf_isPGroup 2 Y)
       ((le_inf h2 (le_sup_left.trans hLM)).trans hle)
@@ -203,7 +143,7 @@ theorem false_of_B1b (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : St
     have hyC := (show y ∈ P1 from h ▸ hy).2
     exact Subgroup.mem_centralizer_iff.mp hyC l hl
   have hTL1 : modO2Image H T ≤ Subgroup.normalizer (L1s : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-    modO2Image_le_normalizer' (Setting147.T_le_N_l1 S h1332)
+    L1293.modO2Image_le_normalizer (Setting147.T_le_N_l1 S h1332)
   have hKN : ∀ x : ↥H ⧸ CFSG.pCore 2 ↥H, x ∈ Subgroup.normalizer (K : Set _) := fun x =>
     Subgroup.mem_normalizer_iff.mpr fun k =>
       ⟨fun hk => hKn.conj_mem k hk x, fun hk => by
@@ -214,9 +154,9 @@ theorem false_of_B1b (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : St
     Subgroup.le_normalizer
   have hLT : L1s ⊔ modO2Image H T ≤ Subgroup.normalizer (P1 : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     sup_le (fun l hl => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hKN l, mem_normalizer_centralizer (hL1N hl)⟩)
+      ⟨hKN l, mem_normalizer_centralizer_of_mem (hL1N hl)⟩)
       fun t ht => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨hKN t, mem_normalizer_centralizer (hTL1 ht)⟩
+        ⟨hKN t, mem_normalizer_centralizer_of_mem (hTL1 ht)⟩
   set H1 := pre H P1 ⊔ (l1 T L V ⊔ T) with hH1
   have hH1H : H1 ≤ H := sup_le (pre_le P1) (sup_le hl1H hTH)
   have hP1n : H1 ≤ Subgroup.normalizer (pre H P1 : Set G) := by
@@ -254,10 +194,10 @@ theorem false_of_B1b (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : St
       rw [← e, sup_assoc]
     have hT2 : IsPGroup 2 ↥(modO2Image H T) := isPGroup_modO2Image S.hyp.fsu.sylow.1
     have hTA : modO2Image H T ≤ Subgroup.normalizer ((P1 ⊔ L1s : Subgroup _) : Set _) :=
-      fun t ht => mem_normalizer_sup (hLT (Subgroup.mem_sup_right ht)) (hTL1 ht)
+      fun t ht => mem_normalizer_sup' (hLT (Subgroup.mem_sup_right ht)) (hTL1 ht)
     have hKA : K ≤ P1 ⊔ L1s := by
       intro x hx
-      obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT2 hTA (hTop (Subgroup.mem_top x))
+      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 hTA (hTop (Subgroup.mem_top x))
       obtain ⟨i, hi⟩ := hK ⟨x, hx⟩
       have hi' : x ^ 3 ^ i = 1 := by simpa using congrArg Subtype.val hi
       have hcop : Nat.Coprime (2 ^ k) (orderOf x) := by
@@ -293,7 +233,7 @@ theorem false_of_B1b (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : St
       (hHY.trans (normalizer_le_normalizer_pCoreOf 2 Y)) (pCoreOf_isPGroup 2 Y)
   have hP1b : P1 ≤ ⊥ := by
     rw [← modO2Image_oTwoUpper_pre hP13, ← modO2Image_pCoreOf_eq_bot (H := H)]
-    refine modO2Image_mono' (le_trans ?_ (hle.trans hO2))
+    refine modO2Image_mono (le_trans ?_ (hle.trans hO2))
     exact le_inf (oTwoUpper_mono (pre_mono inf_le_left)) ((oTwoUpper_le _).trans hP1M)
   exact hP1ne (le_bot_iff.mp hP1b)
 

@@ -186,3 +186,16 @@ theorem weylMatrix_comm {a b c d : ι} (hac : a ≠ c) (had : a ≠ d) (hbc : b 
   grind
 
 end CFSG.LieType.Universal.SpecialLinear
+
+end
+
+namespace CFSG.RankThree.PartOne.K159
+open Module
+open QuadraticMap
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+
+omit [Finite K] [FiniteDimensional K V] in
+public theorem polar_self_zero (w : V) : polar Q w w = 0 := by
+  rw [QuadraticMap.polar_self, two_nsmul, CharTwo.add_self_eq_zero]
+
+end CFSG.RankThree.PartOne.K159

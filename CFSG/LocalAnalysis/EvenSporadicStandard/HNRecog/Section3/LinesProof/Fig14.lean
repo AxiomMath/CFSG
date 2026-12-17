@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.LinesProof.Coset
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableVProof.TableVBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,13 +23,6 @@ private theorem lines14_comm_sq {u v w : G} (hu : v * u = u * v) (hw : v * w = w
       _ = u * (w * v) := by rw [hw]
       _ = (u * w) * v := by group
   exact (hcomm.pow_right 2).eq
-
-private theorem lines14_comm_inv_left {u v : G} (h : u * v = v * u) : u⁻¹ * v = v * u⁻¹ := by
-  have h' : v * u⁻¹ = u⁻¹ * v := by
-    calc v * u⁻¹ = u⁻¹ * (u * v) * u⁻¹ := by group
-      _ = u⁻¹ * (v * u) * u⁻¹ := by rw [h]
-      _ = u⁻¹ * v := by group
-  exact h'.symm
 
 theorem lines_fig14_dihedral (h : IsF5Type a z) {x : G} (hx : x ∈ orb4A a z a) :
     IsConj z ((a * x) ^ 2) ∧ a * (a * x) ^ 2 = (a * x) ^ 2 * a ∧
@@ -81,10 +75,10 @@ theorem lines_fig14_a (h : IsF5Type a z) (hnc : ¬ IsConj a z) (hF3 : Vert Fusio
   have hzxc_eq : (a * x) ^ 2 * x * c = a * (x * c) * a⁻¹ := by
     rw [hzzx]
     calc (a * x * a⁻¹) * c = a * x * (a⁻¹ * c) := by group
-      _ = a * x * (c * a⁻¹) := by rw [lines14_comm_inv_left hac]
+      _ = a * x * (c * a⁻¹) := by rw [inv_comm_of_comm hac]
       _ = a * (x * c) * a⁻¹ := by group
   have hpbw_eq' : x * (a * c) * x⁻¹ = a * c * (a * x) ^ 2 := by
-    have hcxinv : c * x⁻¹ = x⁻¹ * c := (lines14_comm_inv_left hxc).symm
+    have hcxinv : c * x⁻¹ = x⁻¹ * c := (inv_comm_of_comm hxc).symm
     calc x * (a * c) * x⁻¹ = x * a * (c * x⁻¹) := by group
       _ = x * a * (x⁻¹ * c) := by rw [hcxinv]
       _ = (x * a * x⁻¹) * c := by group
@@ -146,7 +140,7 @@ theorem lines_fig14_b (h : IsF5Type a z) (hnc : ¬ IsConj a z) (hF3 : Vert Fusio
       _ = ((a * x) ^ 2 * x) * t := by rw [hxzz]
       _ = (a * x * a⁻¹) * t := by rw [hzzx]
       _ = a * x * (a⁻¹ * t) := by group
-      _ = a * x * (t * a⁻¹) := by rw [lines14_comm_inv_left hat]
+      _ = a * x * (t * a⁻¹) := by rw [inv_comm_of_comm hat]
       _ = a * (x * t) * a⁻¹ := by group
   have hpbw : IsConj a (x * t * (a * x) ^ 2) := by
     rw [hxtzz_eq]
@@ -173,7 +167,7 @@ theorem lines_fig14_b (h : IsF5Type a z) (hnc : ¬ IsConj a z) (hF3 : Vert Fusio
     exact htxA.trans (isConj_iff.mpr ⟨a, rfl⟩)
   have htaZ : IsConj z (t * a) := by rw [← hat]; exact htza
   have htazz_eq : t * a * (a * x) ^ 2 = x * (t * a) * x⁻¹ := by
-    have htxinv : x⁻¹ * t = t * x⁻¹ := lines14_comm_inv_left hxt
+    have htxinv : x⁻¹ * t = t * x⁻¹ := inv_comm_of_comm hxt
     calc t * a * (a * x) ^ 2 = (a * t) * (a * x) ^ 2 := by rw [← hat]
       _ = a * (t * (a * x) ^ 2) := by group
       _ = a * ((a * x) ^ 2 * t) := by rw [htzz]

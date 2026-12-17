@@ -135,7 +135,7 @@ theorem twCoverPhi_short_neg {x : twLevi F (σ : F →+* F) AmalgamNeighbour.Y.n
       eichler (quadPlus 4 F) (Pi.single p 1) ((-d) • Pi.single (Sum.inr 2) 1) =
         eichler (quadPlus 4 F) (Pi.single (Sum.inr 2) 1) (d • Pi.single p 1) := by
     intro p d hp
-    rw [eichler_eq_eichler_neg_of_isotropic (quadPlus_single _)
+    rw [OmegaPilot.eichler_eq_eichler_neg (quadPlus_single _)
       (by rw [QuadraticMap.map_smul, quadPlus_single, smul_zero])
       (by rw [polar_comm, polar_smul_left, polar_single_inr_quadPlus]; simp [Ne.symm hp]),
       eichler_smul_left, neg_smul_neg]

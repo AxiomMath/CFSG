@@ -2,6 +2,9 @@ module
 
 public import CFSG.FeitThompson.Definitions.SigmaPrimesAndSigmaCore
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -26,7 +29,7 @@ theorem normalizer_le_of_normalizer_le [Fact p.Prime] {S S' : Sylow p M}
       = ((S : Subgroup M).map M.subtype).map (MulAut.conj (m : G)) := by
     rw [← h1, map_subtype_map_conj]
   rw [h2, normalizer_map_conj]
-  exact (Subgroup.map_mono hS).trans (map_conj_eq_self m.2).le
+  exact (Subgroup.map_mono hS).trans (map_conj_eq_self_of_mem_k m.2).le
 
 theorem normalizer_map_subtype_le_iff (hp : p.Prime) (S S' : Sylow p M) :
     normalizer (((S : Subgroup M).map M.subtype : Subgroup G) : Set G) ≤ M ↔
@@ -78,5 +81,18 @@ theorem sigmaPrimes_eq_of_coe_eq_conj_image {N : Subgroup G} {g : G}
   rw [hN, sigmaPrimes_conj_smul]
 
 end
+
+end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem sigmaPrimes_map_conj [Finite G] (M : Subgroup G) (g : G) :
+    sigmaPrimes (M.map (MulAut.conj g : G →* G)) = sigmaPrimes M := by
+  have h := sigmaPrimes_conj_smul M g
+  rwa [Subgroup.pointwise_smul_def] at h
 
 end CFSG.FeitThompson

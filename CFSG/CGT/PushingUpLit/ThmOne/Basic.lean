@@ -17,11 +17,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem blockU_commutator_eq_self {X : Subgroup G} (hX : oResidualTwo ↥X = ⊤) :
     ⁅blockU X, X⁆ = blockU X :=
   SixThree.commutator_commutator_eq (SubTwo.noTwoQuotient_of_oResidualTwo hX)
-    (isPGroup_oTwoIn X) (SixThree.le_normalizer_oTwoIn X)
-
-theorem blockU_mul_comm {X : Subgroup G} (hX : IsShortGroup ↥X) {a b : G} (ha : a ∈ blockU X)
-    (hb : b ∈ blockU X) : a * b = b * a :=
-  blockU_comm_of_short hX a ha b (blockU_le_oTwoIn X hb)
+    (SixThree.isPGroup_oTwoIn X) (SixThree.le_normalizer_oTwoIn X)
 
 theorem sq_mem_blockZ_of_isShortGroup {X : Subgroup G} (hX : IsShortGroup ↥X) {u : G}
     (hu : u ∈ blockU X) : u ^ 2 ∈ blockZ X := by
@@ -30,7 +26,7 @@ theorem sq_mem_blockZ_of_isShortGroup {X : Subgroup G} (hX : IsShortGroup ↥X) 
       one_mem' := ⟨1, one_mem _, one_pow 2⟩
       mul_mem' := by
         rintro _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-        exact ⟨a * b, mul_mem ha hb, Commute.mul_pow (blockU_mul_comm hX ha hb) 2⟩
+        exact ⟨a * b, mul_mem ha hb, Commute.mul_pow (blockU_commute hX ha hb) 2⟩
       inv_mem' := by
         rintro _ ⟨a, ha, rfl⟩
         exact ⟨a⁻¹, inv_mem ha, inv_pow a 2⟩ }
@@ -56,7 +52,7 @@ theorem sq_mem_blockZ_of_isShortGroup {X : Subgroup G} (hX : IsShortGroup ↥X) 
   · exfalso
     have hZC : blockZ X ≤ Subgroup.centralizer (S : Set G) := fun z hz =>
       Subgroup.mem_centralizer_iff.mpr fun s hs =>
-        blockU_mul_comm hX (hSU hs) (blockZ_le_blockU X hz)
+        blockU_commute hX (hSU hs) (blockZ_le_blockU X hz)
     have hZS : blockZ X ≤ Subgroup.normalizer (S : Set G) :=
       hZC.trans (Subgroup.centralizer_le_normalizer _)
     have hZX : ⁅blockZ X, X⁆ = ⊥ :=
@@ -73,7 +69,7 @@ theorem sq_mem_blockZ_of_isShortGroup {X : Subgroup G} (hX : IsShortGroup ↥X) 
       exact ⟨⟨v, hv⟩, Subtype.ext (by simp [hvw])⟩
     have hinj := Finite.injective_iff_surjective.mpr hsurj
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hU2 : IsPGroup 2 ↥(blockU X) := (isPGroup_oTwoIn X).to_le (blockU_le_oTwoIn X)
+    have hU2 : IsPGroup 2 ↥(blockU X) := (SixThree.isPGroup_oTwoIn X).to_le (blockU_le_oTwoIn X)
     have hnt : Nontrivial ↥(blockU X) :=
       (Subgroup.nontrivial_iff_ne_bot _).mpr (blockU_ne_bot_of_short hX)
     obtain ⟨n, hn, hcard⟩ := hU2.nontrivial_iff_card.mp hnt
@@ -91,7 +87,7 @@ theorem pow_two_eq_one_of_mem_blockU {X : Subgroup G} (hX : IsShortGroup ↥X) {
       mul_mem' := by
         rintro a b ⟨ha, ha2⟩ ⟨hb, hb2⟩
         exact ⟨mul_mem ha hb, by
-          rw [Commute.mul_pow (blockU_mul_comm hX ha hb) 2, ha2, hb2, one_mul]⟩
+          rw [Commute.mul_pow (blockU_commute hX ha hb) 2, ha2, hb2, one_mul]⟩
       inv_mem' := by
         rintro a ⟨ha, ha2⟩
         exact ⟨inv_mem ha, by rw [inv_pow, ha2, inv_one]⟩ }
@@ -107,7 +103,7 @@ theorem pow_two_eq_one_of_mem_blockU {X : Subgroup G} (hX : IsShortGroup ↥X) {
     show ⁅u, l⁆ ^ 2 = 1
     have hi : l * (u ^ 2)⁻¹ * l⁻¹ = (u ^ 2)⁻¹ := by
       rw [show l * (u ^ 2)⁻¹ * l⁻¹ = (l * u ^ 2 * l⁻¹)⁻¹ by group, hz]
-    rw [hmem, Commute.mul_pow (blockU_mul_comm hX hu hb), conj_pow, inv_pow, hi, mul_inv_cancel]
+    rw [hmem, Commute.mul_pow (blockU_commute hX hu hb), conj_pow, inv_pow, hi, mul_inv_cancel]
   rw [← blockU_commutator_eq_self hX.residual_eq] at hv
   exact (hle hv).2
 
@@ -119,7 +115,7 @@ theorem commutator_mem_blockU_of_mem_centralizerModCore {X : Subgroup G}
   have hN : N.Normal := by
     refine ⟨fun n hn q => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using conj_mem_blockU (Subgroup.le_normalizer (oTwoIn_le X q.2)) hn
+    simpa using conj_mem_blockU (Subgroup.le_normalizer (SixThree.oTwoIn_le X q.2)) hn
   let f : ↥X → ↥(oTwoIn X) ⧸ N := fun y =>
     QuotientGroup.mk ⟨g * y * g⁻¹ * (y : G)⁻¹, hg.2 y y.2⟩
   have hf : ∀ a b : ↥X, f (a * b) = f a * f b := by
@@ -135,7 +131,7 @@ theorem commutator_mem_blockU_of_mem_centralizerModCore {X : Subgroup G}
     group
   let φ : ↥X →* ↥(oTwoIn X) ⧸ N := MonoidHom.mk' f hf
   have hker : φ.ker = ⊤ := by
-    have hp : IsPGroup 2 (↥(oTwoIn X) ⧸ N) := (isPGroup_oTwoIn X).to_quotient N
+    have hp : IsPGroup 2 (↥(oTwoIn X) ⧸ N) := (SixThree.isPGroup_oTwoIn X).to_quotient N
     have hp' : IsPGroup 2 (↥X ⧸ φ.ker) :=
       (hp.to_subgroup φ.range).of_equiv (QuotientGroup.quotientKerEquivRange φ).symm
     have hle : oResidualTwo ↥X ≤ φ.ker := sInf_le ⟨inferInstance, hp'⟩
@@ -164,7 +160,7 @@ theorem le_normalizer_of_isSubnormal_of_isPGroup {X M P : Subgroup G} (hX : oRes
 theorem oTwoIn_le_normalizer_of_isSubnormal {X M : Subgroup G} (hX : oResidualTwo ↥X = ⊤)
     (hXM : X ≤ M) (hsub : (X.subgroupOf M).IsSubnormal) :
     oTwoIn M ≤ Subgroup.normalizer (X : Set G) :=
-  le_normalizer_of_isSubnormal_of_isPGroup hX hXM hsub (isPGroup_oTwoIn M) (oTwoIn_le M)
+  le_normalizer_of_isSubnormal_of_isPGroup hX hXM hsub (SixThree.isPGroup_oTwoIn M) (SixThree.oTwoIn_le M)
     (hXM.trans (SixThree.le_normalizer_oTwoIn M))
 
 theorem le_centralizerModCore_of_isSubnormal {X M P : Subgroup G} (hX : oResidualTwo ↥X = ⊤)
@@ -184,7 +180,7 @@ theorem le_centralizerModCore_of_isSubnormal {X M P : Subgroup G} (hX : oResidua
 
 theorem oTwoIn_le_centralizerModCore_of_isSubnormal {X M : Subgroup G} (hX : oResidualTwo ↥X = ⊤)
     (hXM : X ≤ M) (hsub : (X.subgroupOf M).IsSubnormal) : oTwoIn M ≤ centralizerModCore X :=
-  le_centralizerModCore_of_isSubnormal hX hXM hsub (isPGroup_oTwoIn M) (oTwoIn_le M)
+  le_centralizerModCore_of_isSubnormal hX hXM hsub (SixThree.isPGroup_oTwoIn M) (SixThree.oTwoIn_le M)
     (SixThree.le_normalizer_oTwoIn M)
 
 theorem le_of_isSylowOf_centralizerModCore_inf {X M P R : Subgroup G} (hX : oResidualTwo ↥X = ⊤)
@@ -198,15 +194,15 @@ theorem le_of_isSylowOf_centralizerModCore_inf {X M P R : Subgroup G} (hX : oRes
 theorem oTwoIn_le_of_isSylowOf_centralizerModCore_inf {X M R : Subgroup G}
     (hX : oResidualTwo ↥X = ⊤) (hXM : X ≤ M) (hsub : (X.subgroupOf M).IsSubnormal)
     (hR : IsSylowOf 2 R (centralizerModCore X ⊓ M)) : oTwoIn M ≤ R :=
-  le_of_isSylowOf_centralizerModCore_inf hX hXM hsub (isPGroup_oTwoIn M) (oTwoIn_le M)
+  le_of_isSylowOf_centralizerModCore_inf hX hXM hsub (SixThree.isPGroup_oTwoIn M) (SixThree.oTwoIn_le M)
     (SixThree.le_normalizer_oTwoIn M) hR
 
 theorem oTwoIn_self_le_of_isSylowOf_centralizerModCore_inf {X M R : Subgroup G} (hXM : X ≤ M)
     (hR : IsSylowOf 2 R (centralizerModCore X ⊓ M)) : oTwoIn X ≤ R :=
-  Nine.le_of_isSylowOf_of_normal hR (isPGroup_oTwoIn X)
-    (le_inf (Glue.oTwoIn_le_centralizerModCore X) ((oTwoIn_le X).trans hXM))
-    ((inf_le_left.trans (Glue.centralizerModCore_le_normalizer X)).trans
-      (normalizer_le_normalizer_oTwoIn X))
+  Nine.le_of_isSylowOf_of_normal hR (SixThree.isPGroup_oTwoIn X)
+    (le_inf (Glue.oTwoIn_le_centralizerModCore X) ((SixThree.oTwoIn_le X).trans hXM))
+    ((inf_le_left.trans (EightOneWindow.centralizerModCore_le_normalizer X)).trans
+      (ThreeFromEight.normalizer_le_normalizer_oTwoIn X))
 
 omit [Finite G] in
 theorem le_normalizer_of_oTwoIn_le_of_le_centralizerModCore {X R : Subgroup G}
@@ -230,7 +226,7 @@ theorem normalizer_oTwoIn_eq_of_isMaximalTwoLocal {M : Subgroup G}
     ((Subgroup.map_eq_bot_iff_of_injective _ M.subtype_injective).mp h)
   by_contra hneq
   exact hM.2 _ (lt_of_le_of_ne hle (Ne.symm hneq))
-    (isPLocal_normalizer_of_isPGroup (isPGroup_oTwoIn M) hne)
+    (isPLocal_normalizer_of_isPGroup (SixThree.isPGroup_oTwoIn M) hne)
 
 omit [Finite G] in
 theorem blockU_conjugate (X : Subgroup G) (a : G) :
@@ -245,19 +241,19 @@ theorem inf_normalizer_blockU_le_normalizer {M X : Subgroup G} (hM : IsCharacter
     M ⊓ Subgroup.normalizer (blockU X : Set G) ≤ Subgroup.normalizer (X : Set G) := by
   rintro g ⟨hgM, hgU⟩
   have hY : IsBlockOfInX M (conjugate X g⁻¹) :=
-    ⟨CFSG.GroupTheory.conjugate_le_of_mem hX.1 (M.inv_mem hgM),
+    ⟨ASVolI.burnsideJ4_conjugate_le hX.1 (M.inv_mem hgM),
       isSubnormal_conjugate hX.2.1 (M.inv_mem hgM), inClassX_conjugate hX.2.2 g⁻¹⟩
   by_cases hYX : conjugate X g⁻¹ = X
   · refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-    · rw [← hYX, ThreeFromEight.mem_conjugate_iff]
+    · rw [← hYX, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hx
-    · rw [← hYX, ThreeFromEight.mem_conjugate_iff] at hx
+    · rw [← hYX, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
       simpa [mul_assoc] using hx
   · exfalso
     have hcomm := distinct_blocks_commute_of_isBlockOfInX hM hX hY (Ne.symm hYX)
     have hUY : blockU X ≤ conjugate X g⁻¹ := by
       have h1 : blockU (conjugate X g⁻¹) = blockU X := by
-        rw [blockU_conjugate, ThreeFromEight.conjugate_eq_self_of_mem_normalizer (inv_mem hgU)]
+        rw [blockU_conjugate, CGT6.Nine7.conjugate_eq_of_mem_normalizer (inv_mem hgU)]
       rw [← h1]
       exact blockU_le _
     have hbot : ⁅blockU X, X⁆ = ⊥ := by
@@ -271,7 +267,7 @@ theorem inf_normalizer_blockU_le_normalizer {M X : Subgroup G} (hM : IsCharacter
 theorem inOmega_conjugate {X : Subgroup G} (h : InOmega X) (g : G) : InOmega (conjugate X g) := by
   obtain ⟨hX, N, hN, hXN, hsub⟩ := h
   exact ⟨inClassX_conjugate hX g, conjugate N g, isMaximalTwoLocal_map_conj hN g⁻¹,
-    CFSG.GroupTheory.conjugate_mono g hXN, CFSG.GroupTheory.isSubnormal_subgroupOf_conjugate g hsub⟩
+    ComponentClassification.LiteratureLocal.conjugate_mono' g hXN, CFSG.GroupTheory.isSubnormal_subgroupOf_conjugate g hsub⟩
 
 theorem arrowMaximal_conjugate {X : Subgroup G}
     (hmax : ∀ Y : Subgroup G, InOmega Y → Arrow X Y → Y = X) (g : G) :
@@ -279,11 +275,11 @@ theorem arrowMaximal_conjugate {X : Subgroup G}
   intro Y hY hXY
   have h1 : Arrow X (conjugate Y g⁻¹) := by
     have := arrow_conj hXY g⁻¹
-    rwa [CFSG.GroupTheory.conjugate_conjugate, mul_inv_cancel, ThreeFromEight.conjugate_one]
+    rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
       at this
   have h2 := hmax _ (inOmega_conjugate hY g⁻¹) h1
   calc Y = conjugate (conjugate Y g⁻¹) g := by
-        rw [CFSG.GroupTheory.conjugate_conjugate, inv_mul_cancel, ThreeFromEight.conjugate_one]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
     _ = conjugate X g := by rw [h2]
 
 end CFSG.CGT.PushingUpLit.ThmOne

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.NonabelianSimpleOrderSixty
 public import CFSG.Foundations.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -52,21 +53,6 @@ theorem card_sup_mul_card_inf_of_commute [Finite H] (L R : Subgroup H)
   rw [hrange, hker, Nat.card_prod] at this
   exact ⟨by rw [mul_comm]; exact this, hset⟩
 
-theorem inf_centralizer_eq_map_center (L : Subgroup H) :
-    L ⊓ Subgroup.centralizer (L : Set H) = (Subgroup.center L).map L.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hxL, hxC⟩
-    refine ⟨⟨x, hxL⟩, ?_, rfl⟩
-    change (⟨x, hxL⟩ : L) ∈ Subgroup.center L
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hxC y y.2)
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, Subgroup.mem_centralizer_iff.2 fun z hz => ?_⟩
-    have := Subgroup.mem_center_iff.1 hy ⟨z, hz⟩
-    exact congrArg Subtype.val this
-
 theorem card_eq_index_mul_card_quotient_center_mul_card_centralizer [Finite H]
     (L : Subgroup H) :
     Nat.card H = (L ⊔ Subgroup.centralizer (L : Set H)).index *
@@ -76,7 +62,7 @@ theorem card_eq_index_mul_card_quotient_center_mul_card_centralizer [Finite H]
     Subgroup.mem_centralizer_iff.1 hy x hx
   obtain ⟨hcard, -⟩ := card_sup_mul_card_inf_of_commute L R hc
   have hZ : Nat.card (L ⊓ R : Subgroup H) = Nat.card (Subgroup.center L) := by
-    rw [inf_centralizer_eq_map_center]
+    rw [inf_centralizer_self_eq]
     exact Subgroup.card_map_of_injective L.subtype_injective
   rw [hZ, Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center L)] at hcard
   have hpos : 0 < Nat.card (Subgroup.center L) := Nat.card_pos
@@ -109,7 +95,7 @@ theorem quasisimple_commuting_product_centralizer_order_bound [Finite H] (L : Su
     nonabelian_simple_order_at_least_sixty hsimple hna
   have hR : 60 * Nat.card R ≤ Nat.card H :=
     (Nat.mul_le_mul_right _ h60).trans (Nat.le_of_dvd Nat.card_pos hdvd)
-  refine ⟨(card_sup_mul_card_inf_of_commute L R hc).2, inf_centralizer_eq_map_center L,
+  refine ⟨(card_sup_mul_card_inf_of_commute L R hc).2, inf_centralizer_self_eq L,
     hformula, hdvd, hR, fun A hA => ?_⟩
   exact (Nat.mul_le_mul_left 60 (Subgroup.card_le_of_le hA)).trans hR
 
@@ -122,7 +108,7 @@ theorem card_formula_of_le [Finite H] (L K : Subgroup H) (hLK : L ≤ K) :
     Subgroup.mem_centralizer_iff.1 hy.1 x hx
   obtain ⟨hcard, -⟩ := card_sup_mul_card_inf_of_commute L R hc
   have hinf : L ⊓ R = (Subgroup.center L).map L.subtype := by
-    rw [← inf_centralizer_eq_map_center]
+    rw [← inf_centralizer_self_eq]
     ext x
     exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, hLK h.1⟩⟩
   have hZ : Nat.card (L ⊓ R : Subgroup H) = Nat.card (Subgroup.center L) := by
@@ -171,3 +157,82 @@ theorem quasisimple_commuting_product_centralizer_order_bound_element {G : Type*
   exact ⟨hformula, hdvd, (Nat.mul_le_mul_right _ h60).trans (Nat.le_of_dvd Nat.card_pos hdvd)⟩
 
 end CFSG.GroupTheory
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item21LateProof
+open CFSG
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers [Finite G] {c d : G} (hcd : c * d = d * c) (hc3 : c ^ 3 = 1)
+    (hd3 : d ^ 3 = 1) (hc1 : c ≠ 1) (hdc : d ∉ Subgroup.zpowers c) :
+    Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) = 9 := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hd1 : d ≠ 1 := fun h => hdc (h ▸ Subgroup.one_mem _)
+  have hcomm : ∀ x ∈ Subgroup.zpowers c, ∀ y ∈ Subgroup.zpowers d, x * y = y * x := by
+    intro x hx y hy
+    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
+    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
+    exact ((Commute.zpow_zpow hcd i j)).eq
+  obtain ⟨hcd', -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm
+  have hZc : Nat.card (Subgroup.zpowers c) = 3 := by
+    rw [Nat.card_zpowers, orderOf_eq_prime hc3 hc1]
+  have hZd : Nat.card (Subgroup.zpowers d) = 3 := by
+    rw [Nat.card_zpowers, orderOf_eq_prime hd3 hd1]
+  have hinf : Nat.card (Subgroup.zpowers c ⊓ Subgroup.zpowers d : Subgroup G) = 1 := by
+    have hdvd : Nat.card (Subgroup.zpowers c ⊓ Subgroup.zpowers d : Subgroup G) ∣ 3 :=
+      hZd ▸ Subgroup.card_dvd_of_le inf_le_right
+    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
+    · exact h
+    · exfalso
+      have heq : Subgroup.zpowers c ⊓ Subgroup.zpowers d = Subgroup.zpowers d :=
+        Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [hZd, h])
+      have hmem : d ∈ Subgroup.zpowers c ⊓ Subgroup.zpowers d := by
+        rw [heq]
+        exact Subgroup.mem_zpowers d
+      exact hdc hmem.1
+  rw [hinf, mul_one, hZc, hZd] at hcd'
+  exact hcd'
+
+end CFSG.RankThree.PartTwo.Sec21.Item21LateProof
+
+namespace CFSG.RankThree.PartTwo.Sec19.SimsC198
+open CFSG
+variable {S : Type} [Group S] [Finite S]
+
+public theorem _root_.CFSG.OddStandard.HigherRank.YamadaG23.y7c_mem_sup_decomp {A B : Subgroup S} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
+    {x : S} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
+  have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hc).2
+  have hx' : x ∈ ((A ⊔ B : Subgroup S) : Set S) := hx
+  rw [hset] at hx'
+  exact Set.mem_mul.mp hx'
+
+end CFSG.RankThree.PartTwo.Sec19.SimsC198
+
+namespace CFSG.QuasithinUnique.Setup.Campbell
+open Subgroup
+open CFSG
+variable {G : Type*} [Group G]
+
+public theorem mem_sup_of_commute [Finite G] {P C : Subgroup G} (hc : ∀ x ∈ P, ∀ y ∈ C, x * y = y * x)
+    {u : G} (hu : u ∈ P ⊔ C) : ∃ p ∈ P, ∃ c ∈ C, p * c = u := by
+  have h1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute P C hc).2
+  have hu' : u ∈ ((P ⊔ C : Subgroup G) : Set G) := hu
+  rw [h1] at hu'
+  obtain ⟨p, hp, c, hc', hpc⟩ := hu'
+  exact ⟨p, hp, c, hc', hpc⟩
+
+end CFSG.QuasithinUnique.Setup.Campbell
+
+namespace CFSG.ComponentClassification.HarrisLit.L415
+
+public theorem mem_sup_of_commute {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
+    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
+    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
+  obtain ⟨-, hset⟩ := GroupTheory.card_sup_mul_card_inf_of_commute A B hc
+  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
+  rw [hset] at hx'
+  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
+  exact ⟨a, ha, b, hb, rfl⟩
+
+end CFSG.ComponentClassification.HarrisLit.L415

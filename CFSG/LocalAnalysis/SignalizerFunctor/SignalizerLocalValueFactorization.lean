@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerModelFactorization
 public import CFSG.LocalAnalysis.SignalizerFunctor.PrimeCoreConjugation
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -44,7 +45,7 @@ theorem signalizer_value_factorization_absorption
   have other_normalized := normalizer_inf_of_le actor completion source completion_compatible.1
     source_normalized
   have completion_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
-    ((pow_le_pow_right' prime_prime.one_le (Nat.le_succ rank)).trans large) values conditions.coprime
+    ((pow_le_pow_right prime_prime.one_le (Nat.le_succ rank)).trans large) values conditions.coprime
     completion completion_compatible.1 completion_compatible.2
   have intersection_formula := signalizer_normal_product_value_intersection prime rank prime_prime
     actor completion completionCore (completion ⊓ source) elementary values conditions.central
@@ -96,7 +97,7 @@ theorem signalizer_value_factorization_common_conjugate_cancel
   change conjugateSubgroup element.val⁻¹ value = value at value_preserved
   have core_preserved : conjugateSubgroup element.val⁻¹ core = core := by
     let _characteristic := prime_set_core_characteristic (GroupType := value) ({groupPrime}ᶜ)
-    have normalized := normalizer_le_normalizer_characteristic value
+    have normalized := normalizer_le_normalizer_map_characteristic value
       (primeSetCore (GroupType := value) ({groupPrime}ᶜ))
     have member_normalizer : element.val⁻¹ ∈ Subgroup.normalizer (value : Set GroupType) :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mpr value_preserved
@@ -130,7 +131,7 @@ theorem signalizer_local_value_factorization
   let valueCore := (primeSetCore (GroupType := value) ({groupPrime}ᶜ)).map value.subtype
   by_cases divides : groupPrime ∣ Nat.card value
   · obtain ⟨sylow, normalized, nontrivial⟩ := invariant_two_stage_sylow_nontrivial prime groupPrime
-      prime_prime groupPrime_prime actor value (elementary_abelian_isPGroup prime actor elementary)
+      prime_prime groupPrime_prime actor value (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary)
       (conditions.normalized selected member) (conditions.coprime selected member)
       (conditions.solvable selected member) divides
     let core := (twoStageCore (GroupType := value) groupPrime).map value.subtype

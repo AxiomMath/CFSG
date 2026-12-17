@@ -274,7 +274,7 @@ theorem exists_orth_conj_diag_le [Finite K] [CharP K 2] {QF : QuadraticForm K (�
     (hdb : ∀ u k, d u (b k) = (u k)⁻¹) (hdo : ∀ u i, (∀ k, i ≠ a k ∧ i ≠ b k) → d u i = 1)
     {A : Subgroup (GL ι K)} (hAO : A ≤ LargeEvenOrthGroup ⇑QF) (hA : IsElemAbelian p A) :
     ∃ g ∈ LargeEvenOrthGroup ⇑QF, ∃ χ : Fin r → A →* Kˣ,
-      ∀ x : A, g * (x : GL ι K) * g⁻¹ = TauCeti.diagGL (d fun k => χ k x) := by
+      ∀ x : A, g * (x : GL ι K) * g⁻¹ = Matrix.GeneralLinearGroup.diagonal (d fun k => χ k x) := by
   classical
   let _ : CommGroup A := { (inferInstance : Group ↥A) with mul_comm := hA.1.is_comm.comm }
   set ρ : A →* ((ι → K) ≃ₗ[K] (ι → K)) := (toLinEquiv ι K).toMonoidHom.comp A.subtype with hρ
@@ -290,8 +290,8 @@ theorem exists_orth_conj_diag_le [Finite K] [CharP K 2] {QF : QuadraticForm K (�
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
     apply LinearEquiv.toLinearMap_injective
     refine (Pi.basisFun K ι).ext fun i => ?_
-    rw [Pi.basisFun_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, toLinEquiv_apply,
-      TauCeti.diagGL_coe]
+    rw [Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, toLinEquiv_apply,
+      Matrix.GeneralLinearGroup.coe_diagonal_apply]
     have hdiag : (Matrix.diagonal fun j => ((d (fun k => χ k x) j : Kˣ) : K)) *ᵥ
         Pi.single i (1 : K) = ((d (fun k => χ k x) i : Kˣ) : K) • Pi.single i 1 := by
       funext j
@@ -353,7 +353,7 @@ theorem exists_orth_conj_plus_le (hp2 : p ≠ 2) (hζo : orderOf ζ = p)
     (hA : IsElemAbelian p A) :
     ∃ g ∈ LargeEvenOrthGroup (LargeEvenQPlus K m), ∃ χ : Fin m → A →* Kˣ,
       ∀ x : A, g * (x : GL (Fin m ⊕ Fin m) K) * g⁻¹ =
-        TauCeti.diagGL (TableBSymp.pairedUnits fun k => χ k x) := by
+        Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits fun k => χ k x) := by
   rw [← coe_qPlusForm] at hAO ⊢
   exact exists_orth_conj_diag_le (nondegenerate_qPlusForm m) hp2 hζo
     finrank_le_of_singular_qPlus isHypCoord_qPlusForm Sum.inr_injective
@@ -379,19 +379,13 @@ section Transfer
 
 variable {U G H : Type*} [Group U] [Group G] [Group H] {p : ℕ}
 
-theorem isElemAbelian_map (f : U →* G) {E : Subgroup U} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
-
-theorem isElemAbelian_comap (f : U →* G) (hf : Function.Injective f) {E : Subgroup G}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.comap f) := CFSG.Open.IsElemAbelian.comap hE hf
-
 theorem transfer_mat (ψ : U →* G) (hψ : Function.Injective ψ) (j : U →* H)
     (hj : Function.Injective j) {E : Subgroup H} (hE : IsElemAbelian p E) (hEj : E ≤ j.range)
     {u : U} (hu : ∀ x ∈ E, j u * x = x * j u) :
     IsElemAbelian p ((E.comap j).map ψ) ∧ (E.comap j).map ψ ≤ ψ.range ∧
       Nat.card ((E.comap j).map ψ) = Nat.card E ∧
       ∀ z ∈ (E.comap j).map ψ, ψ u * z = z * ψ u := by
-  refine ⟨isElemAbelian_map ψ (isElemAbelian_comap j hj hE), Subgroup.map_le_range ψ _, ?_, ?_⟩
+  refine ⟨ExcFrames.isElemAbelian_map_frame ψ (ExcFrames.isElemAbelian_comap_frame j hj hE), Subgroup.map_le_range ψ _, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective hψ, ← Subgroup.card_map_of_injective hj,
       Subgroup.map_comap_eq_self hEj]
   · rintro _ ⟨z, hz, rfl⟩
@@ -405,7 +399,7 @@ theorem transfer_range (ψ : U →* G) (hψ : Function.Injective ψ) (j : U →*
     (hj : Function.Injective j) {B : Subgroup G} (hB : IsElemAbelian p B) (hBψ : B ≤ ψ.range) :
     IsElemAbelian p ((B.comap ψ).map j) ∧ (B.comap ψ).map j ≤ j.range ∧
       Nat.card ((B.comap ψ).map j) = Nat.card B := by
-  refine ⟨isElemAbelian_map j (isElemAbelian_comap ψ hψ hB), Subgroup.map_le_range j _, ?_⟩
+  refine ⟨ExcFrames.isElemAbelian_map_frame j (ExcFrames.isElemAbelian_comap_frame ψ hψ hB), Subgroup.map_le_range j _, ?_⟩
   rw [Subgroup.card_map_of_injective hj, ← Subgroup.card_map_of_injective hψ,
     Subgroup.map_comap_eq_self hBψ]
 

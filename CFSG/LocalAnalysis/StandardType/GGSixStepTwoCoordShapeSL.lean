@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordShapeSLBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordContrary
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -216,7 +217,7 @@ theorem coordShape_of_jointAligned (hp2 : p ≠ 2) (hpK : ¬ p ∣ Nat.card K - 
         intro w hw x y hxy hx hy
         have ht := SLRep.transvection_mem_coordBlockSL hx hy hxy (1 : K)
         exact commute_of_map_commute_of_mul_self hkerφ
-          (LinSemisimple.transvection_one_mul_self hxy)
+          (transvection_one_mul_self hxy)
           (hcommN hZb _ hw _ (Subgroup.mem_map_of_mem φ ht))
       have hcw : ∀ w, φ w ∈ J → ∀ i j (hij : i ≠ j), (∀ t ∈ T, t i = t j) →
           (∃ t ∈ T, t i ≠ 0) → ∀ c' : AdjoinRoot g,
@@ -232,7 +233,7 @@ theorem coordShape_of_jointAligned (hp2 : p ≠ 2) (hpK : ¬ p ∣ Nat.card K - 
           ⟨_, hT', rfl⟩
         exact commute_of_map_commute_of_mul_self hkerφ (theta_transvection_mul_self ε hij c')
           (hcommN (hCb i hi) _ hw _ (Subgroup.mem_map_of_mem φ hθT))
-      refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
       obtain ⟨u, hu, rfl⟩ := hcomp.1 hx
       obtain ⟨v, hv, rfl⟩ := hcomp.1 hy
       rw [← map_mul, ← map_mul, commute_of_comm_blocks_joint hprim hT hal ((hmemC₀ u).mp hu)

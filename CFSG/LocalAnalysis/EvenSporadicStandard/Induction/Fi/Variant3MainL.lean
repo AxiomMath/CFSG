@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Eng
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3TwoL
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -65,7 +69,7 @@ theorem fiVariantThreeNM_of_rowInputs (I : FiV3RowInputs) : FiVariantThreeNM := 
   have hne : L₁ (n - 2) ≠ L₁ (n - 1) := fun h =>
     absurd (hch.inj (n - 2) (by omega) (n - 1) (by omega) h) (by omega)
   have hcent := I.basic.selfCent H (L₁ (n - 1)) (L₁ (n - 2)) hcov hle hKq hKcq
-  have hSol : SolStd (L₁ (n - 1)) := solStd_of_inL_stdBare hinLL hstdL
+  have hSol : SolStd (L₁ (n - 1)) := InL.solStd hinLL hstdL
   obtain ⟨huN0, hunot0, hKu0⟩ := link5b_outer hlink hKq hle hne hcent
   obtain ⟨u, t, hu2, ht2, htL, hut, huN, hunot, hKu⟩ := exists_outer_pair hlink hT1 huN0 hunot0 hKu0
     (I.outerInv lit H ih N hN hidx hkp hN22 hN23 hN24 hnb ⟨L₀, hL₀std, hL₀cov⟩ (L₁ (n - 2))

@@ -37,7 +37,7 @@ theorem Std139.lemmaE (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
   obtain ⟨⟨e, heD⟩, he1sub⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hDne
   have he1 : e ≠ 1 := fun h => he1sub (Subtype.ext h)
   have hK1K2 : ⁅K₁, K₂⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne h1 h2 hne
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne h1 h2 hne
   have hMR : ⁅K₁ ⊔ X, K₂⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     refine sup_le ?_ ?_

@@ -2,8 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item185OuterBase
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U38Model3
-public import Certificates.Certificate185001
 import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityQ2Generic
+import Certificates.Kernel.U38R.ElimGlue
+public import Certificates.Data.Sylow185.U38
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -21,17 +23,13 @@ section OmegaToolkit
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem oTwoP_normal (p : ℕ) (H : Type*) [Group H] : (Sec4.oTwoP p H).Normal := by
-  unfold Sec4.oTwoP
-  exact Subgroup.Normal.comap CFSG.pCore_normal _
-
 omit [Finite G] in
 theorem oTwoP_conj_mem (H : Subgroup G) {h x : G} (hh : h ∈ H)
     (hx : x ∈ (Sec4.oTwoP 3 H).map H.subtype) :
     h * x * h⁻¹ ∈ (Sec4.oTwoP 3 H).map H.subtype := by
   obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hx
   exact Subgroup.mem_map.mpr
-    ⟨⟨h, hh⟩ * m * ⟨h, hh⟩⁻¹, (oTwoP_normal 3 ↥H).conj_mem m hm ⟨h, hh⟩, rfl⟩
+    ⟨⟨h, hh⟩ * m * ⟨h, hh⟩⁻¹, (oTwoPAux_normal 3 ↥H).conj_mem m hm ⟨h, hh⟩, rfl⟩
 
 theorem exists_normal_sylow_two_of_le_oTwoP (H N : Subgroup G)
     (hN : N ≤ (Sec4.oTwoP 3 H).map H.subtype) : ∃ P : Sylow 2 N, (P : Subgroup N).Normal := by
@@ -141,95 +139,6 @@ section Transport0
 
 variable {G H : Type} [Group G] [Group H]
 
-private theorem commute_of_isElemAbelian {p : ℕ} {E : Subgroup H} (hE : IsElemAbelian p E)
-    {a b : H} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-private theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup H} (hE : IsElemAbelian p E)
-    (hF : F ≤ E) : IsElemAbelian p F :=
-  ⟨⟨⟨fun a b => Subtype.ext (commute_of_isElemAbelian hE (hF a.2) (hF b.2))⟩⟩,
-    fun x hx => hE.2 x (hF hx)⟩
-
-private theorem isElemAbelian_map_of_hom {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E)
-    (f : G →* H) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul, commute_of_isElemAbelian hE hx hy]
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp ha
-    rw [← hxa, ← map_pow, hE.2 x hx, map_one]
-
-private theorem isElemAbelian_comap_of_injective {f : G →* H} (hf : Function.Injective f)
-    {E : Subgroup H} (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.comap f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    simp only [Subgroup.coe_mul, map_mul]
-    exact commute_of_isElemAbelian hE (Subgroup.mem_comap.mp a.2) (Subgroup.mem_comap.mp b.2)
-  · apply hf
-    rw [map_pow, map_one]
-    exact hE.2 (f x) (Subgroup.mem_comap.mp hx)
-
-private theorem card_le_map_of_injective {f : G →* H} (hf : Function.Injective f) {P : Subgroup G}
-    {n : ℕ} (hP : ∀ E ≤ P, IsElemAbelian 3 E → Nat.card E ≤ n) :
-    ∀ E ≤ P.map f, IsElemAbelian 3 E → Nat.card E ≤ n := by
-  intro E hE hEa
-  have hEr : E ≤ f.range := fun y hy => by
-    obtain ⟨z, -, hz⟩ := Subgroup.mem_map.mp (hE hy)
-    exact MonoidHom.mem_range.mpr ⟨z, hz⟩
-  have hle : E.comap f ≤ P := fun x hx => by
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp (hE (Subgroup.mem_comap.mp hx))
-    rw [← hf hyx]
-    exact hy
-  have hcard : Nat.card E = Nat.card (E.comap f) := by
-    have h1 := Subgroup.card_map_of_injective (K := E.comap f) hf
-    rwa [Subgroup.map_comap_eq_self hEr] at h1
-  rw [hcard]
-  exact hP _ hle (isElemAbelian_comap_of_injective hf hEa)
-
-private theorem isSylowOf_map_of_hom {G' : Type} [Group G'] [Finite G] {p : ℕ} [Fact p.Prime]
-    (φ : G →* G') {P K : Subgroup G} (h : CFSG.ABGLocalTools.IsSylowOf p P K) :
-    CFSG.ABGLocalTools.IsSylowOf p (P.map φ) (K.map φ) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (φ.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
-private theorem dichotomy_map_of_injective {φ : G →* H} (hφ : Function.Injective φ)
-    {P A B : Subgroup G} {c : G}
-    (hd : (∀ x ∈ P, x * c = c * x) ∨
-      ((∀ x ∈ P, (∀ a ∈ A, x * a = a * x) → x ∈ A) ∧
-        ∀ b ∈ B, ∃ x ∈ P ⊓ Subgroup.centralizer (B : Set G), x * c * x⁻¹ = b * c)) :
-    (∀ x ∈ P.map φ, x * φ c = φ c * x) ∨
-      ((∀ x ∈ P.map φ, (∀ a ∈ A.map φ, x * a = a * x) → x ∈ A.map φ) ∧
-        ∀ b ∈ B.map φ, ∃ x ∈ P.map φ ⊓ Subgroup.centralizer ((B.map φ : Subgroup H) : Set H),
-          x * φ c * x⁻¹ = b * φ c) := by
-  rcases hd with h1 | ⟨h2, h3⟩
-  · left
-    rintro _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, h1 y hy]
-  · right
-    refine ⟨?_, ?_⟩
-    · rintro _ ⟨y, hy, rfl⟩ hcomm
-      have hyA : y ∈ A := h2 y hy (fun a ha => hφ (by
-        have := hcomm (φ a) (Subgroup.mem_map_of_mem φ ha)
-        simpa only [map_mul] using this))
-      exact Subgroup.mem_map_of_mem φ hyA
-    · intro b hb
-      obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.mp hb
-      obtain ⟨x, ⟨hxP, hxC⟩, hxc⟩ := h3 b' hb'
-      refine ⟨φ x, Subgroup.mem_inf.mpr ⟨Subgroup.mem_map_of_mem φ hxP, ?_⟩, ?_⟩
-      · rw [Subgroup.mem_centralizer_iff]
-        intro h hh
-        have hh' : h ∈ B.map φ := hh
-        obtain ⟨b'', hb'', rfl⟩ := Subgroup.mem_map.mp hh'
-        have hc := Subgroup.mem_centralizer_iff.mp hxC b'' hb''
-        rw [← map_mul, ← map_mul, hc]
-      · have := congrArg φ hxc
-        simpa only [map_mul, map_inv] using this
-
 end Transport0
 
 private theorem oTwoP_map_subtype_eq {K₁ K₂ : Type} [Group K₁] [Group K₂] [Finite K₁]
@@ -261,7 +170,7 @@ private theorem U38Data.of_map {G : Type} [Group G] [Finite G] (φ : G →* Equi
         rw [Subgroup.map_sup, hK] at h1
         exact h1
       card_le := card_le_map_of_injective hφ hle
-      isElemAbelian := isElemAbelian_map_of_hom hA φ
+      isElemAbelian := Sec21.Hering214Even.evenTheta_isElemAbelian_map hA φ
       card_A := by rw [Subgroup.card_map_of_injective hφ]; exact hA27
       le_P := Subgroup.map_mono hAP
       le_B := Subgroup.map_mono hBA
@@ -277,15 +186,6 @@ private theorem U38Data.of_map {G : Type} [Group G] [Finite G] (φ : G →* Equi
         rintro _ ⟨b, hb, rfl⟩
         exact hom b hb
       outer := fun hm => hout ((Subgroup.mem_map_iff_mem hφ).mp (by rw [hK]; exact hm)) }
-
-private theorem X'_le_U38G : X' ≤ U38G := by
-  unfold X' U38G arrClosure
-  rw [Subgroup.closure_le]
-  rintro _ ⟨k, hk, rfl⟩
-  have hk7 : k < 7 := by rw [Sec4.Item434U38.gensX_size] at hk; exact hk
-  apply Subgroup.subset_closure
-  refine ⟨k, by rw [Sec4.Item434U38.gensO_size]; omega, ?_⟩
-  rw [Sec4.Item434U38.gensX_getElem k hk7]
 
 section Transport
 
@@ -384,11 +284,6 @@ end Transport
 
 section Soundness
 
-private theorem ps_lt : ∀ p ∈ U38Elim.ps, p < 513 := by
-  intro p hp
-  simp only [U38Elim.ps, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl <;> norm_num
-
 private theorem checkWith_parts {gs : Array (Array ℕ)} {cR : ArrCert} {hs : Array (Array ℕ)}
     (h : U38Elim.checkWith gs cR hs = true) :
     enumOK 513 gs U38Elim.ps cR = true ∧ cR.pts.size = 729 ∧ U38Elim.genOK gs = true ∧
@@ -407,11 +302,11 @@ private theorem point_inj {gs : Array (Array ℕ)} {cR : ArrCert}
     (hE : enumOK 513 gs U38Elim.ps cR = true) {i j : ℕ} (hi : i < cR.pts.size)
     (hj : j < cR.pts.size)
     (h : permOfArr 513 cR.pts[i]! = permOfArr 513 cR.pts[j]!) : i = j := by
-  obtain ⟨-, -, hval⟩ := enumOK_spec ps_lt hE
+  obtain ⟨-, -, hval⟩ := enumOK_spec KC.U38R.hps hE
   have hc : arrCertOK (leftA 513 gs) gs.size (validA 513) (keyA 513 U38Elim.ps) (idA 513) cR = true := by
     simp only [enumOK, Bool.and_eq_true] at hE
     exact hE.2
-  exact arrCertOK_keys_inj hc hi hj (keyA_eq ps_lt (hval i hi) (hval j hj) h)
+  exact arrCertOK_keys_inj hc hi hj (keyA_eq KC.U38R.hps (hval i hi) (hval j hj) h)
 
 private theorem point_zero {gs : Array (Array ℕ)} {cR : ArrCert}
     (hE : enumOK 513 gs U38Elim.ps cR = true) : permOfArr 513 cR.pts[0]! = 1 := by
@@ -425,13 +320,7 @@ private theorem keyA_eq_of_rep {a b : Array ℕ} {g : Equiv.Perm (Fin 513)} (ha 
     (hb : Rep 513 b g) : keyA 513 U38Elim.ps a = keyA 513 U38Elim.ps b := by
   unfold keyA
   refine congrArg (Nat.ofDigits 513) (List.map_congr_left fun p hp => ?_)
-  rw [ha.apply (ps_lt p hp), hb.apply (ps_lt p hp)]
-
-private theorem keyProd_eq (E : Array (Array ℕ)) (i j : ℕ) :
-    U38Elim.keyProd E i j = keyA 513 U38Elim.ps (compA 513 E[i]! E[j]!) := by
-  unfold U38Elim.keyProd keyA
-  refine congrArg (Nat.ofDigits 513) (List.map_congr_left fun p hp => ?_)
-  rw [compA_get (ps_lt p hp)]
+  rw [ha.apply (KC.U38R.hps p hp), hb.apply (KC.U38R.hps p hp)]
 
 private theorem tab_spec {gs : Array (Array ℕ)} {cR : ArrCert}
     (hE : enumOK 513 gs U38Elim.ps cR = true)
@@ -440,7 +329,7 @@ private theorem tab_spec {gs : Array (Array ℕ)} {cR : ArrCert}
     U38Elim.mulI T i j < cR.pts.size ∧
       permOfArr 513 cR.pts[U38Elim.mulI T i j]! =
         permOfArr 513 cR.pts[i]! * permOfArr 513 cR.pts[j]! := by
-  obtain ⟨hmem, -, hval⟩ := enumOK_spec ps_lt hE
+  obtain ⟨hmem, -, hval⟩ := enumOK_spec KC.U38R.hps hE
   have h1 := allLt_spec (allLt_spec hT hi) hj
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h1
   obtain ⟨hlt, hkey⟩ := h1
@@ -453,7 +342,7 @@ private theorem tab_spec {gs : Array (Array ℕ)} {cR : ArrCert}
     simp only [enumOK, Bool.and_eq_true] at hE
     exact hE.2
   have hkk : keyA 513 U38Elim.ps cR.pts[k]! = keyA 513 U38Elim.ps cR.pts[U38Elim.mulI T i j]! := by
-    rw [hkey, keyProd_eq]
+    rw [hkey, KC.U38R.keyProd_eq]
     refine keyA_eq_of_rep (g := permOfArr 513 cR.pts[i]! * permOfArr 513 cR.pts[j]!) ?_ ?_
     · rw [← hkx]
       exact rep_of_validA (hval k hk)
@@ -495,7 +384,7 @@ private theorem inf_X'_facts {gs : Array (Array ℕ)} {cR : ArrCert}
     Nat.card (arrClosure 513 gs ⊓ X' : Subgroup (Equiv.Perm (Fin 513))) = 81 ∧
       ∀ i < cR.pts.size, permOfArr 513 cR.pts[i]! ∈ X' →
         (U38Elim.inXArr (rawLevels 513 strong3 base3) cR.pts)[i]! = true := by
-  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec ps_lt hE
+  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec KC.U38R.hps hE
   set ix := U38Elim.inXArr (rawLevels 513 strong3 base3) cR.pts with hix
   set S0 : Subgroup (Equiv.Perm (Fin 513)) := arrClosure 513 gs ⊓ X' with hS0def
   have hle : Nat.card S0 ≤ 81 := by
@@ -625,11 +514,6 @@ private theorem omegaOK_spec {E hs : Array (Array ℕ)} {bel : List ℕ} {j : �
   obtain ⟨⟨-, hl⟩, hw⟩ := hw
   exact ⟨fun l hl' => by simpa using hl l hl', w.2, hw⟩
 
-private theorem pow_four_of_mul {G : Type*} [Group G] {z : G} (h : z * z * (z * z) = 1) :
-    z ^ 4 = 1 := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
-  exact h
-
 private theorem pow_three_of_mul {G : Type*} [Group G] {p : G} (h : p * (p * p) = 1) :
     p ^ 3 = 1 := by
   rw [pow_three]
@@ -653,8 +537,8 @@ private theorem witOK_spec {E hs : Array (Array ℕ)} {hi j : ℕ}
   simp only [U38Elim.witOK, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at hw
   obtain ⟨⟨⟨⟨⟨-, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩ := hw
   refine ⟨(eqA_iff (rep_compA hh hc) (rep_compA hc hh)).1 h1,
-    pow_four_of_mul ((eqA_iff (rep_compA (rep_compA hz1 hz1) (rep_compA hz1 hz1)) rep_idA).1 h2),
-    pow_four_of_mul ((eqA_iff (rep_compA (rep_compA hz2 hz2) (rep_compA hz2 hz2)) rep_idA).1 h3),
+    pow_four_eq_one_of_sq ((eqA_iff (rep_compA (rep_compA hz1 hz1) (rep_compA hz1 hz1)) rep_idA).1 h2),
+    pow_four_eq_one_of_sq ((eqA_iff (rep_compA (rep_compA hz2 hz2) (rep_compA hz2 hz2)) rep_idA).1 h3),
     pow_three_of_mul ((eqA_iff (rep_compA hp (rep_compA hp hp)) rep_idA).1 h4), fun hp1 => ?_⟩
   have := (eqA_iff hp rep_idA).2 hp1
   rw [this] at h5
@@ -695,13 +579,13 @@ private theorem witOK_lt {E hs : Array (Array ℕ)} {hi j : ℕ}
 
 private theorem factorization_three_X' : (5515776 : ℕ).factorization 3 = 4 := by
   have h : (5515776 : ℕ) = 3 ^ 4 * 68096 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), Nat.add_zero]
 
 private theorem factorization_three_U38G : (99283968 : ℕ).factorization 3 = 6 := by
   have h : (99283968 : ℕ) = 3 ^ 6 * 136192 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), Nat.add_zero]
 
@@ -711,7 +595,7 @@ private theorem facts_of_check {gs : Array (Array ℕ)} {cR : ArrCert} {ws : Arr
       Nat.card (arrClosure 513 gs ⊓ X' : Subgroup (Equiv.Perm (Fin 513))) = 81 := by
   obtain ⟨hE, hsz, hgen, -, hfl, -⟩ := checkWith_parts hchk
   refine ⟨arrClosure_le_U38G hgen, ?_, (inf_X'_facts hE hsz hfl).1⟩
-  have h1 := (enumOK_spec ps_lt hE).2.1
+  have h1 := (enumOK_spec KC.U38R.hps hE).2.1
   rw [hsz] at h1
   exact h1
 
@@ -720,7 +604,7 @@ private theorem false_of_check {gs : Array (Array ℕ)} {cR : ArrCert} {ws : Arr
     {c : Equiv.Perm (Fin 513)} (hP : P ≤ arrClosure 513 gs) (h : U38Data P A B c) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hE, hsz, hgen, hT0, hfl, hhs, hd1, htr⟩ := checkWith_parts hchk
-  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec ps_lt hE
+  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec KC.U38R.hps hE
   obtain ⟨hS0card, hflag⟩ := inf_X'_facts hE hsz hfl
   set T := U38Elim.mulTab cR.pts with hTdef
   set ix := U38Elim.inXArr (rawLevels 513 strong3 base3) cR.pts with hixdef
@@ -765,7 +649,7 @@ private theorem false_of_check {gs : Array (Array ℕ)} {cR : ArrCert} {ws : Arr
     rw [hcs] at hsc
     exact absurd hsc (by decide)
   ·
-    have hBel : IsElemAbelian 3 B := isElemAbelian_of_le h.isElemAbelian h.le_B
+    have hBel : IsElemAbelian 3 B := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian h.le_B
     obtain ⟨b1, b2, hb1B, hb2B, hb11, hb13, hb23, hb12, hb2s, -⟩ :=
       Sec19.TrialityTwo.exists_gen_pair
         (CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hBel) (by rw [h.card_B]; norm_num)
@@ -776,7 +660,7 @@ private theorem false_of_check {gs : Array (Array ℕ)} {cR : ArrCert} {ws : Arr
     obtain ⟨i1, hi1, hi1b, hi1x⟩ := hpt b1 hb1B
     obtain ⟨i2, hi2, hi2b, hi2x⟩ := hpt b2 hb2B
     have hcommA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-      commute_of_isElemAbelian h.isElemAbelian hx hy
+      LocalAnalysis.RankThreeUC.S15.tiPair_comm h.isElemAbelian hx hy
     have hi10 : i1 ≠ 0 := by
       rintro rfl
       exact hb11 (by rw [← hi1b, point_zero hE])
@@ -859,7 +743,7 @@ noncomputable def u38R : Subgroup (Equiv.Perm (Fin 513)) := arrClosure 513 U38El
 
 theorem u38R_facts : u38R ≤ U38G ∧ Nat.card u38R = 729 ∧ Nat.card (u38R ⊓ X' : Subgroup _) = 81 :=
   facts_of_check (gs := U38Elim.rGens ()) (cR := U38Elim.rCert ()) (ws := U38Elim.hList ())
-    Certificates.certificate185001
+    CertificateChecks.KernelU38R.check_R
 
 theorem u38_sylow_reduction {P : Subgroup (Equiv.Perm (Fin 513))} (hP : P ≤ U38G)
     (h3 : IsPGroup 3 P) : ∃ g ∈ U38G, P.map (MulAut.conj g).toMonoidHom ≤ u38R := by
@@ -936,7 +820,7 @@ theorem U38Data.conj {P A B : Subgroup (Equiv.Perm (Fin 513))}
 theorem u38_enumeration {P A B : Subgroup (Equiv.Perm (Fin 513))} {c : Equiv.Perm (Fin 513)}
     (hP : P ≤ u38R) (h : U38Data P A B c) : False :=
   false_of_check (gs := U38Elim.rGens ()) (cR := U38Elim.rCert ()) (ws := U38Elim.hList ())
-    Certificates.certificate185001 hP h
+    CertificateChecks.KernelU38R.check_R hP h
 
 theorem no_u38Data {P A B : Subgroup (Equiv.Perm (Fin 513))} {c : Equiv.Perm (Fin 513)}
     (h : U38Data P A B c) : False := by

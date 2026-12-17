@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J4M2.C12680Checks
 public import Certificates.Kernel.J4M2.C12607
 public import CFSG.Certificates.Kernel.J4SlpSparseSound
+import CFSG.Shared.Certificates.Kernel.SporSch.J4S.RealK
 
 public section
 
@@ -33,7 +34,7 @@ theorem getD_ok (i : Nat) : PairOK (gs.getD i oneP) (getN one fs i) (getN one ss
     exact hg i hi
   · rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega), Option.getD_none,
       getN_eq, getN_eq, List.getD_eq_default _ _ (by omega), List.getD_eq_default _ _ (by omega)]
-    exact oneP_ok hK
+    exact oneP_ok CertificateChecks.KernelJ4Q.hK
 
 theorem letterPL_ok (l : Int) :
     PairOK (letterPL gs l) (letQ one fs ss l).1 (letQ one fs ss l).2 := by
@@ -46,10 +47,10 @@ theorem letterPL_ok (l : Int) :
 
 theorem wordPL_ok : ∀ w : List Int,
     PairOK (wordPL gs w) (wordQ c rm one fs ss w).1 (wordQ c rm one fs ss w).2
-  | [] => oneP_ok hK
+  | [] => oneP_ok CertificateChecks.KernelJ4Q.hK
   | l :: w => by
     change PairOK (mulP (letterPL gs l) (wordPL gs w)) _ _
-    exact mulP_ok hK (letterPL_ok hf hs hg l) (wordPL_ok w)
+    exact mulP_ok CertificateChecks.KernelJ4Q.hK (letterPL_ok hf hs hg l) (wordPL_ok w)
 
 end Words
 
@@ -60,7 +61,7 @@ theorem etaN_ok {us : Nat → Nat × Nat} (hu : ∀ j, PairOK (uJn j) (us j).1 (
       PairOK (l.foldl (fun acc j => if cc.testBit j then mulP acc (uJn j) else acc) acc)
         (l.foldl (fun acc j => if cc.testBit j then mulQ c rm acc (us j) else acc) a).1
         (l.foldl (fun acc j => if cc.testBit j then mulQ c rm acc (us j) else acc) a).2 from
-    h _ _ _ (oneP_ok hK)
+    h _ _ _ (oneP_ok CertificateChecks.KernelJ4Q.hK)
   intro l
   induction l with
   | nil => intro acc a h; exact h
@@ -70,7 +71,7 @@ theorem etaN_ok {us : Nat → Nat × Nat} (hu : ∀ j, PairOK (uJn j) (us j).1 (
     apply ih
     by_cases hb : cc.testBit j = true
     · rw [ite_eq_left hb, ite_eq_left hb]
-      exact mulP_ok hK h (hu j)
+      exact mulP_ok CertificateChecks.KernelJ4Q.hK h (hu j)
     · rw [ite_eq_right hb, ite_eq_right hb]
       exact h
 
@@ -117,8 +118,8 @@ theorem hgam : PairOK gamN (P 3).1 (P 3).2 := by
       · exact pBn) _
   have hz : PairOK z0n (etaQ c rm one UQ 11 1131).1 (etaQ c rm one UQ 11 1131).2 :=
     etaN_ok huJ 11 1131
-  exact pairOK_of (mulP_ok hK (powP_ok hK (mulP_ok hK hz (mulP_ok hK (mulP_ok hK hh
-    (powP_ok hK hH2 20)) (invP_ok hh))) 6) hh) c12680_gam
+  exact pairOK_of (mulP_ok CertificateChecks.KernelJ4Q.hK (powP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK hz (mulP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK hh
+    (powP_ok CertificateChecks.KernelJ4Q.hK hH2 20)) (invP_ok hh))) 6) hh) c12680_gam
 
 theorem hgen : ∀ i < gen5n.size, PairOK gen5n[i]! (getN one FS i) (getN one SS i) := fun i hi => by
   change i < 5 at hi
@@ -135,12 +136,12 @@ theorem hXF {i : Nat} (hi : i < 8) : PairOK (xN.getD i oneP) (XF i).1 (XF i).2 :
   interval_cases i
   · exact hGE 0
   · exact hGE 1
-  · exact mulP_ok hK (hGE 0) (hGE 2)
-  · exact mulP_ok hK (hGE 1) (hGE 2)
-  · exact mulP_ok hK (mulP_ok hK (hGE 0) (hGE 1)) (hGE 2)
-  · exact mulP_ok hK (hGE 1) (hGE 3)
-  · exact mulP_ok hK (hGE 2) (hGE 3)
-  · exact mulP_ok hK (mulP_ok hK (mulP_ok hK (mulP_ok hK (mulP_ok hK (hGE 15) (hGE 29)) (hGE 1))
+  · exact mulP_ok CertificateChecks.KernelJ4Q.hK (hGE 0) (hGE 2)
+  · exact mulP_ok CertificateChecks.KernelJ4Q.hK (hGE 1) (hGE 2)
+  · exact mulP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK (hGE 0) (hGE 1)) (hGE 2)
+  · exact mulP_ok CertificateChecks.KernelJ4Q.hK (hGE 1) (hGE 3)
+  · exact mulP_ok CertificateChecks.KernelJ4Q.hK (hGE 2) (hGE 3)
+  · exact mulP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK (hGE 15) (hGE 29)) (hGE 1))
       (hGE 7)) (hGE 9)) (hGE 11)
 
 theorem hx {i : Nat} (hi : i < 8) : PairOK (xN.getD i oneP) (P (Nat.add 4 i)).1 (P (Nat.add 4 i)).2 :=
@@ -148,13 +149,13 @@ theorem hx {i : Nat} (hi : i < 8) : PairOK (xN.getD i oneP) (P (Nat.add 4 i)).1 
 
 theorem hg2 {i : Nat} (hi : i < 8) :
     PairOK (g2N (xN.getD i oneP)) (P (Nat.add 12 i)).1 (P (Nat.add 12 i)).2 :=
-  pairOK_of (mulP_ok hK hH1 (mulP_ok hK (mulP_ok hK (invP_ok hgam) (hx hi)) hgam))
+  pairOK_of (mulP_ok CertificateChecks.KernelJ4Q.hK hH1 (mulP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK (invP_ok hgam) (hx hi)) hgam))
     (List.all_eq_true.1 c12680_g2 i (List.mem_range.2 hi))
 
 theorem slp_of {i : Nat} (hi : i < 8) {cs : List Char} (ht : slpText i = String.ofList cs)
     (h : runC i cs = true) : slpLt i = true ∧ slpEq i = true := by
   have hn : 3 ≤ slpN.getD i 0 := by interval_cases i <;> decide
-  have hs := slpT_sound hK hn hH2 (hg2 hi) pBn h
+  have hs := slpT_sound CertificateChecks.KernelJ4Q.hK hn hH2 (hg2 hi) pBn h
   have e : slpProg i = (parseSLP (String.ofList cs)).getD [] := by
     unfold slpProg
     rw [ht]
@@ -174,11 +175,11 @@ theorem slp7 : slpLt 7 = true ∧ slpEq 7 = true := slp_of (by omega) T7.eq c126
 theorem conj8 : O.conjOK An.1 QXn.1 (qWord 10 0 1).1 = true ∧
     O.conjOK An.1 QYn.1 (qWord 0 10 6).1 = true := by
   have h := c12680_conj
-  rw [andB_iff] at h
-  exact ⟨conj_of pAn.1 hQX.1 (mulP_ok hK (mulP_ok hK (powP_ok hK hQX 10) (powP_ok hK hQY 0))
-      (powP_ok hK hQZ 1)).1 h.1,
-    conj_of pAn.1 hQY.1 (mulP_ok hK (mulP_ok hK (powP_ok hK hQX 0) (powP_ok hK hQY 10))
-      (powP_ok hK hQZ 6)).1 h.2⟩
+  rw [CFSG.KC.J4NPV.vj_andB_iff] at h
+  exact ⟨conj_of pAn.1 hQX.1 (mulP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK (powP_ok CertificateChecks.KernelJ4Q.hK hQX 10) (powP_ok CertificateChecks.KernelJ4Q.hK hQY 0))
+      (powP_ok CertificateChecks.KernelJ4Q.hK hQZ 1)).1 h.1,
+    conj_of pAn.1 hQY.1 (mulP_ok CertificateChecks.KernelJ4Q.hK (mulP_ok CertificateChecks.KernelJ4Q.hK (powP_ok CertificateChecks.KernelJ4Q.hK hQX 0) (powP_ok CertificateChecks.KernelJ4Q.hK hQY 10))
+      (powP_ok CertificateChecks.KernelJ4Q.hK hQZ 6)).1 h.2⟩
 
 open CFSG CFSG.Sporadic.J4Schreier CFSG.Sporadic.GLQ CFSG.SectionRank.Native in
 open CFSG.AGLEmbeddingD2.Wilson.Coordinator in

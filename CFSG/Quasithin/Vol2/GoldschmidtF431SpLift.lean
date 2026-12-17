@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.Quasithin.Background.TwoReduced
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,44 +16,6 @@ open CFSG.QuasithinUnique CFSG.Open CFSG.Quasithin CFSG.LieType.BorelTits
 section Transport
 
 variable {D H : Type*} [Group D] [Group H] (Φ : D →* H)
-
-theorem pCoreOf_map_of_injective (hΦ : Function.Injective Φ) (X : Subgroup D) :
-    pCoreOf 2 (X.map Φ) = (pCoreOf 2 X).map Φ := by
-  let e : ↥X ≃* ↥(X.map Φ) := Subgroup.equivMapOfInjective X Φ hΦ
-  have h1 := map_pCore_mulEquiv 2 e
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem perfectCore_map_of_injective (hΦ : Function.Injective Φ) (X : Subgroup D) :
-    perfectCore (X.map Φ) = (perfectCore X).map Φ := by
-  unfold perfectCore
-  rw [Subgroup.map_iInf Φ hΦ]
-  congr 1
-  funext n
-  exact (map_derivedSeriesOf Φ X n).symm
-
-theorem centerOf_map_of_injective (hΦ : Function.Injective Φ) (X : Subgroup D) :
-    centerOf (X.map Φ) = (centerOf X).map Φ := by
-  ext g
-  constructor
-  · rintro ⟨hgX, hgc⟩
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hgX
-    refine Subgroup.mem_map.mpr ⟨x, ⟨hx, ?_⟩, rfl⟩
-    show x ∈ Subgroup.centralizer (X : Set D)
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have := Subgroup.mem_centralizer_iff.mp hgc (Φ y) (Subgroup.mem_map_of_mem Φ hy)
-    exact hΦ (by simpa [map_mul] using this)
-  · rintro hg
-    obtain ⟨x, ⟨hx, hxc⟩, rfl⟩ := Subgroup.mem_map.mp hg
-    refine ⟨Subgroup.mem_map_of_mem Φ hx, ?_⟩
-    show Φ x ∈ Subgroup.centralizer ((X.map Φ : Subgroup H) : Set H)
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨y, hy, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hxc y hy
-    simp only [← map_mul]
-    exact congrArg Φ this
 
 theorem isSylowTwoOf_map_of_odd (hΦ : Function.Injective Φ) (hodd : Odd Φ.range.index)
     {U : Subgroup D} (hU : IsSylowTwoOf U ⊤) : IsSylowTwoOf (U.map Φ) ⊤ := by
@@ -75,28 +38,12 @@ section OddIndex
 
 variable {H : Type*} [Group H] [Finite H] {Inn : Subgroup H} [Inn.Normal]
 
-omit [Finite H] in
-theorem mem_of_pow_two_pow_eq_one (hodd : Odd Inn.index) {x : H} {k : ℕ} (hx : x ^ (2 ^ k) = 1) :
-    x ∈ Inn := by
-  have h1 : orderOf (QuotientGroup.mk x : H ⧸ Inn) ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← QuotientGroup.mk_pow, hx]
-    rfl
-  have h2 : orderOf (QuotientGroup.mk x : H ⧸ Inn) ∣ Inn.index := by
-    rw [Subgroup.index_eq_card]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) Inn.index :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-  have h3 : orderOf (QuotientGroup.mk x : H ⧸ Inn) = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  exact (QuotientGroup.eq_one_iff x).mp (orderOf_eq_one_iff.mp h3)
-
 theorem pCoreOf_le_of_odd (N : Subgroup H) (hodd : Odd Inn.index) : pCoreOf 2 N ≤ Inn := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro x hx
   have hp := pCoreOf_isPGroup 2 N
   obtain ⟨k, hk⟩ := hp ⟨x, hx⟩
-  exact mem_of_pow_two_pow_eq_one hodd (k := k) (congrArg Subtype.val hk)
+  exact CFSG.mem_of_pow_two_pow_eq_one hodd (k := k) (congrArg Subtype.val hk)
 
 omit [Finite H] in
 theorem le_normalizer_inf_normal (N : Subgroup H) :

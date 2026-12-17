@@ -54,7 +54,7 @@ theorem rawF3_su (hK : Nat.card K = (3 ^ 1) ^ 2) {n : ℕ} (hn4 : 4 ≤ n) {a : 
     rw [ite_eq_left (by simp)] at e0
     rw [ite_eq_right (by simp)] at e2
     exact h2 (by linear_combination e2 - e0)
-  obtain ⟨eK⟩ := nonempty_sl2_equiv_zmod_three hF3
+  obtain ⟨eK⟩ := ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three hF3
   obtain ⟨eL⟩ := hcl.nonempty_mulEquiv
   have hJ₁Z := inf_center_eq_bot_of_equiv_sl2 hodd eL hcl.mem hcl.orderOf_eq_two huZ
   have hJ₁n := (isLongRootSU2_standard hn).normal_subgroupOf_centralizer hK
@@ -171,7 +171,7 @@ theorem rowSUThree (hG : GriessNativeTable) : RowSUThree := by
   have hcZ := hc (n / 2) 1 (by omega) (by omega)
     (.inr (by rw [Nat.two_mul_div_two_of_even hn2]; exact hlie))
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : CharP K 3 := LieType.BorelTits.charP_of_natCard_eq (f := 2 * 1)
+  have : CharP K 3 := SectionRank.charP_of_natCard_eq_pow (f := 2 * 1)
     (by rw [hK, ← pow_mul, mul_comm])
   set U := StatedSU n (3 ^ 1) K
   set Z := (StatedScalars (Fin n) K).subgroupOf U
@@ -184,7 +184,7 @@ theorem rowSUThree (hG : GriessNativeTable) : RowSUThree := by
   have hZY : Nat.card (center Y) = ordProj[2] (Nat.gcd n (3 ^ 1 + 1)) := by
     rw [hcZ]
     obtain ⟨-, ⟨eM⟩⟩ := hG _ .PSU n 3 1 hlie
-    rw [Nat.card_congr eM.toEquiv, card_generic_prod_exceptional]
+    rw [Nat.card_congr eM.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     simp only [genericOrders, mul_one]
     have hex : ¬ 2 ∣ (exceptionalOrders .PSU n 3 1).1 * (exceptionalOrders .PSU n 3 1).2 := by
       unfold exceptionalOrders
@@ -192,7 +192,7 @@ theorem rowSUThree (hG : GriessNativeTable) : RowSUThree := by
     have hpos : (exceptionalOrders .PSU n 3 1).1 * (exceptionalOrders .PSU n 3 1).2 ≠ 0 := by
       unfold exceptionalOrders
       split <;> simp_all
-    rw [Nat.factorization_mul hg0 hpos, Finsupp.add_apply,
+    rw [Nat.factorization_mul hg0 hpos, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hex, add_zero]
   have hψmem : ∀ x : Z, (α.comp Z.subtype) x ∈ center Y := fun x => hαZ ▸ mem_map_of_mem α x.2
   let ψ := (α.comp Z.subtype).codRestrict (center Y) hψmem

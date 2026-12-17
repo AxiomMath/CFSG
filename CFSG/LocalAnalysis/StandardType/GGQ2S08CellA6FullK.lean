@@ -27,7 +27,7 @@ theorem ggQ2_barCentralizer_le_centralizer_J (hLB : GGLBalanceInput) (hP : GGStd
   have hBstar : GGBstar 3 B Bs := hS.1.1.2.1
   have hIDAll : GGInnerDiagAll 3 B Bs x L D J := hS.1.2.2.1
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hIDAll.1
+    ggInnerDiagOn_le_normalizer hIDAll.1
   have hBsabel : IsElemAbelian 3 Bs := hBstar.2.1
   have hcomm : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBsabel.1.is_comm.comm (⟨a, ha⟩ : ↥Bs) ⟨b, hb⟩)

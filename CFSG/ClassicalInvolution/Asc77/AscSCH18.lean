@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSCH17
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -67,13 +68,6 @@ theorem card_statedSL_four [Finite K] :
 
 section Arith
 
-theorem fac_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (a * b).factorization 3 = a.factorization 3 + b.factorization 3 := by
-  simp [Nat.factorization_mul ha hb]
-
-theorem fac_zero {n : ℕ} (h : ¬ 3 ∣ n) : n.factorization 3 = 0 :=
-  Nat.factorization_eq_zero_of_not_dvd h
-
 theorem factorization_sl4_one {q : ℕ} (h3 : 3 ∣ q - 1) (hq : 2 ≤ q) :
     (q ^ 6 * (q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1)).factorization 3 =
       3 * (q - 1).factorization 3 + 1 := by
@@ -100,7 +94,7 @@ theorem factorization_sl4_one {q : ℕ} (h3 : 3 ∣ q - 1) (hq : 2 ≤ q) :
   have n5 : q ≠ 0 := by omega
   rw [d2, d3, d4, fac_mul (by positivity) (by positivity), fac_mul (by positivity) (by positivity),
     fac_mul (by positivity) (by positivity), fac_mul n1 n2, fac_mul n1 n3,
-    fac_mul n1 (by positivity), fac_mul n2 n4, Nat.factorization_pow, Finsupp.smul_apply,
+    fac_mul n1 (by positivity), fac_mul n2 n4, Nat.factorization_pow, smul_apply,
     smul_eq_mul, fac_zero hqn, fac_zero hq1, fac_zero hq2,
     factorization_sq_add_add_one Nat.prime_three hq1' h3, Nat.Prime.factorization_self
       Nat.prime_three]
@@ -133,7 +127,7 @@ theorem factorization_su4_two {q : ℕ} (h3 : 3 ∣ q + 1) (hq : 2 ≤ q) :
   have n5 : q ≠ 0 := by omega
   rw [d2, d3, d4, fac_mul (by positivity) (by positivity), fac_mul (by positivity) (by positivity),
     fac_mul (by positivity) (by positivity), fac_mul n1 n2, fac_mul n2 n3,
-    fac_mul n1 (by positivity), fac_mul n2 n4, Nat.factorization_pow, Finsupp.smul_apply,
+    fac_mul n1 (by positivity), fac_mul n2 n4, Nat.factorization_pow, smul_apply,
     smul_eq_mul, fac_zero hqn, fac_zero hq1, fac_zero hq2,
     factorization_sq_sub_add_one Nat.prime_three h3, Nat.Prime.factorization_self
       Nat.prime_three]

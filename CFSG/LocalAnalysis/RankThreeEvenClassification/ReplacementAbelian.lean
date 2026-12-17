@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CubicActions
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ReplacementProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,20 +12,6 @@ namespace CFSG.RankThreeEvenClassification.Helpers
 universe u
 
 open scoped commutatorElement
-
-theorem subgroup_classTwo_of_commutator_centralized {G : Type u} [Group G]
-    (subgroup : Subgroup G) (hclass : ⁅subgroup, subgroup⁆ ≤ Subgroup.centralizer (subgroup : Set G)) :
-    commutator subgroup ≤ Subgroup.center subgroup := by
-  have hmapped : (commutator subgroup).map subgroup.subtype = ⁅subgroup, subgroup⁆ := by
-    rw [map_commutator_eq, Subgroup.range_subtype]
-  intro element helement
-  have hambient : (element : G) ∈ ⁅subgroup, subgroup⁆ := by
-    rw [← hmapped]
-    exact Subgroup.mem_map.mpr ⟨element, helement, rfl⟩
-  apply Subgroup.mem_center_iff.mpr
-  intro member
-  apply Subtype.ext
-  exact Subgroup.mem_centralizer_iff.mp (hclass hambient) member member.property
 
 theorem ReplacementDatum.join_derived_le_intersection {G : Type u} [Group G]
     {prime : ℕ} {normal abelian : Subgroup G} {element : G}
@@ -91,7 +79,7 @@ theorem ReplacementDatum.commutators_abelian {G : Type u} [Group G] [Finite G]
   let action : abelian →* MulAut normal := (MulAut.conjNormal : G →* MulAut normal).comp abelian.subtype
   let internal : normal := ⟨element, datum.element_mem⟩
   have hclass : commutator normal ≤ Subgroup.center normal :=
-    subgroup_classTwo_of_commutator_centralized normal datum.class_two
+    internal_commutator_central_of_ambient normal datum.class_two
   have hderivedMap : (commutator normal).map normal.subtype = ⁅normal, normal⁆ := by
     rw [map_commutator_eq, Subgroup.range_subtype]
   have hfixed : ∀ member : abelian, ∀ value ∈ commutator normal, action member value = value := by

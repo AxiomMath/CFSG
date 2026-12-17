@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,9 +39,9 @@ theorem l28iv_le_centralizer {P : Subgroup G} (hP : IsPGroup 3 P) {x u : G} (hxP
   by_contra hnot
   set Q : Subgroup G := P ⊓ centralizer ({x} : Set G) with hQ
   have hlt : Q < P := inf_lt_left.mpr hnot
-  have hgrow := CFSG.RankThreeCoreUniqueness.Helpers.pGroup_proper_subgroup_lt_internal_normalizer 3
+  have hgrow := pgroup_normalizer_strict_growth 3
     Nat.prime_three P Q hP hlt
-  obtain ⟨y, hy, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨y, hy, hyQ⟩ := exists_mem_notMem_of_lt hgrow
   have hyP : y ∈ P := hy.1
   have hyN : y ∈ normalizer (Q : Set G) := hy.2
   have hxQ : x ∈ Q := ⟨hxP, mem_centralizer_singleton_iff.mpr rfl⟩
@@ -73,7 +75,7 @@ theorem l28iv_le_centralizer {P : Subgroup G} (hP : IsPGroup 3 P) {x u : G} (hxP
     exact hyx1 h1
   have huo : orderOf u = 3 := orderOf_eq_prime hu3 hu1
   have hzu : zpowers (y * x * y⁻¹) = zpowers u :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.p34_zpowers_eq_of_mem huo h1 hyx1
+    zpowers_eq_of_mem huo h1 hyx1
   rcases hD (y ^ 2) (hle _ hx2Q) with h2 | h2
   ·
     have h3 := CFSG.LocalAnalysis.RankThreeTheoremC.p34_conj_eq_of_pow hx1 hx3 hy2m h2

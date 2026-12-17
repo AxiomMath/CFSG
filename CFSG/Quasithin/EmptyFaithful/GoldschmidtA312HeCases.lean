@@ -5,11 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312WordsExtra
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312WordsO2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
-public import Certificates.Certificate3168
 public import Certificates.Certificate4033
 public import Certificates.Certificate4141
-public import Certificates.Certificate4167
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListBender
+public import Certificates.Kernel.A312He.Final
 
 public section
 
@@ -21,15 +20,15 @@ open CFSG.QuasithinUnique.Vol2Native.A312L CFSG.Quasithin
 
 theorem he_hat3_cert :
     HeHatFacts ((heCtx (inferInstance : HeOverFacts)).Y 3) :=
-  Certificates.certificate4167.1
+  CFSG.KD.A312He.he4167.1
 
 theorem he_hat4_cert :
     HeHatFacts ((heCtx (inferInstance : HeOverFacts)).Y 4) :=
-  Certificates.certificate4167.2.1
+  CFSG.KD.A312He.he4167.2.1
 
 theorem he_ext7_cert :
     HeExtFacts ((heCtx (inferInstance : HeOverFacts)).Y 7) :=
-  Certificates.certificate4167.2.2
+  CFSG.KD.A312He.he4167.2.2
 
 theorem he_shape_hat3
     {S B : Subgroup CFSG.Sporadic.He.J} (hS : IsPGroup 2 S) (hB : B ∈ lFamily S)
@@ -53,11 +52,6 @@ theorem he_shape_hat4
   exact isExt_hat_of_data hS hB hY hid hc pt hpt hperm y1 y2 hy1 hy2 h1 h2 vl hvol hVnorm hvc hvsq
     hvfix hVcard
 
-theorem card_pCore_of_pCoreOf' {Γ : Type} [Group Γ] {Y : Subgroup Γ} {k : ℕ}
-    (h : Nat.card (CFSG.Open.pCoreOf 2 Y) = k) : Nat.card (CFSG.pCore 2 ↥Y) = k := by
-  have h1 : CFSG.Open.pCoreOf 2 Y = (CFSG.pCore 2 ↥Y).map Y.subtype := rfl
-  rwa [h1, Subgroup.card_map_of_injective Y.subtype_injective] at h
-
 theorem he_o2_seven :
     Nat.card (CFSG.pCore 2 ↥((heCtx (inferInstance : HeOverFacts)).Y 7)) = 2 ^ 7 := by
   obtain ⟨m, hm, h1, h2, -⟩ := he_row (inferInstance : HeOverFacts) 7 (by norm_num)
@@ -67,7 +61,7 @@ theorem he_o2_seven :
   rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals first
     | (exfalso; simp only at h1; omega)
-    | exact card_pCore_of_pCoreOf' (by simpa using h2)
+    | exact A312Ru.card_pCore_of_pCoreOf (by simpa using h2)
 
 theorem isExt_extra_of_facts {Γ : Type} [Group Γ] [Finite Γ] {S B Y Y₃ W : Subgroup Γ}
     {ol : List Γ} (hB : B ∈ lFamily S) (hY : B ⊔ S = Y) (hle : Y₃ ≤ Y)

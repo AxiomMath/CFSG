@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2V2Lift
 public import CFSG.Quasithin.Vol2.Ch1Comm
 public import CFSG.Quasithin.Background.C2Eleven
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Ord3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,7 +24,7 @@ theorem conj_mem_oPrimeResidualOf_of_le {Y Y' : Subgroup G} {g : G}
   | mem x hx =>
     obtain ⟨hxY, k, hk⟩ := hx
     refine Subgroup.subset_closure ⟨hg x hxY, k, ?_⟩
-    rw [C2Eleven.orderOf_conj_eq]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hk
   | one => simp
   | mul a b _ _ ha hb => simpa [mul_assoc] using mul_mem ha hb

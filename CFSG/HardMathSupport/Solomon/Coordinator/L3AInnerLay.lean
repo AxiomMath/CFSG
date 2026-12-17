@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap510
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 public import CFSG.Quasithin.Background.C126NatSL2
 public import CFSG.Quasithin.H13.A5Y1367d
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -266,7 +268,7 @@ theorem inner_lay (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 < 
         ⟨A, fun h => hΦA (by simpa using congrArg Subtype.val h)⟩
     have hqS : CFSG.Open.IsQuasisimple ↥(⁅fixSub β, fixSub β⁆) := by
       rw [hS0]
-      exact isQuasisimple_open hq0
+      exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq0
     refine ⟨⁅fixSub β, fixSub β⁆, hqS, fun J hJ => ?_⟩
     have hperf := glaPComponent_perfect hJ
     have hJF : J ≤ fixSub β := hJ.1
@@ -276,8 +278,8 @@ theorem inner_lay (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 < 
     have hSF : ⁅fixSub β, fixSub β⁆ ≤ fixSub β := by
       rw [hS0]
       exact hΦ2le
-    have hsn := isSubnormal_of_le_of_le hJ.2.1 hJS hSF
-    exact eq_of_isSubnormal_of_quasisimple hqS hsn hperf (glaPComponent_ne_bot hJ)
+    have hsn := Quasithin.A3.subnormal_of_le_of_le hJ.2.1 hJS hSF
+    exact eq_of_isSubnormal_of_quasisimple hqS hsn hperf (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hJ)
   · exact Or.inl (hnone (isSolvable_centMod _ _ (by have := hcyc; exact inferInstance)))
 
 end Lay
@@ -368,7 +370,7 @@ theorem input14_5L3_holds : LocalBalance.Lemma510Ns.Input14_5L3 := by
           rw [hS0 A₁ hA₁, ← hJ₁S]
         · exact le_sSup hJ
       rw [hlayer]
-      exact isQuasisimple_open_of_mulEquiv (J₁.equivMapOfInjective K.subtype K.subtype_injective).symm
+      exact Open.IsQuasisimple.of_mulEquiv (J₁.equivMapOfInjective K.subtype K.subtype_injective).symm
         (hJ₁S ▸ hS0q)
   · left
     push Not at hex

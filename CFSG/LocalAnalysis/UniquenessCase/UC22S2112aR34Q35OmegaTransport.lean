@@ -11,16 +11,8 @@ public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LieType.Universal.SpinOmega.Range
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesInvol
 public import TauCeti.LinearAlgebra.QuadraticForm.Witt.Decomposition
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Exceptional.E6E7
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -34,6 +26,11 @@ import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailPolar
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 

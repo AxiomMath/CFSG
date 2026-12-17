@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107F1
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -44,18 +46,6 @@ theorem one_le_of_two_pow {x f : ℕ} (hx : x = 2 ^ f) : 1 ≤ x := by
   subst hx
   exact Nat.one_le_two_pow
 
-theorem sub_one_dvd_sq_sub_one' (x : ℕ) : x - 1 ∣ x ^ 2 - 1 :=
-  Nat.sub_one_dvd_pow_sub_one x 2
-
-theorem add_one_dvd_sq_sub_one' {x : ℕ} (hx : 1 ≤ x) : x + 1 ∣ x ^ 2 - 1 := by
-  obtain ⟨r, rfl⟩ : ∃ r, x = r + 1 := ⟨x - 1, by omega⟩
-  refine ⟨r, ?_⟩
-  have : (r + 1) ^ 2 = (r + 1 + 1) * r + 1 := by ring
-  omega
-
-theorem card_eq_two_pow {q : TauCeti.PrimePower} (hq : q.p = 2) : q.card = 2 ^ q.exponent := by
-  rw [TauCeti.PrimePower.card_def, hq]
-
 theorem four_dvd_orderA {n x f : ℕ} (hn : 1 ≤ n) (hx : x = 2 ^ f) (hf : 1 ≤ f)
     (h1 : n = 1 → 4 ≤ x) : 4 ∣ orderA n x := by
   have hx2 := two_dvd_of_two_pow hx hf
@@ -63,7 +53,7 @@ theorem four_dvd_orderA {n x f : ℕ} (hn : 1 ≤ n) (hx : x = 2 ^ f) (hf : 1 �
   have hmem : 2 ∈ Finset.Icc 2 (n + 1) := by simp only [Finset.mem_Icc]; omega
   have hg : Nat.gcd (n + 1) (x - 1) ∣
       x ^ (n * (n + 1) / 2) * ∏ i ∈ Finset.Icc 2 (n + 1), (x ^ i - 1) :=
-    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one' x)).trans
+    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one x)).trans
       (Finset.dvd_prod_of_mem (fun i => x ^ i - 1) hmem)) _
   have hmul : Nat.gcd (n + 1) (x - 1) * orderA n x =
       x ^ (n * (n + 1) / 2) * ∏ i ∈ Finset.Icc 2 (n + 1), (x ^ i - 1) := Nat.mul_div_cancel' hg
@@ -92,7 +82,7 @@ theorem four_dvd_orderTwistedA {n x f : ℕ} (hn : 2 ≤ n) (hx : x = 2 ^ f) (hf
   have hx1 := one_le_of_two_pow hx
   have hmem : 2 ∈ Finset.Icc 2 (n + 1) := by simp only [Finset.mem_Icc]; omega
   have hterm : x + 1 ∣ (if Even 2 then x ^ 2 - 1 else x ^ 2 + 1) := by
-    simpa using add_one_dvd_sq_sub_one' hx1
+    simpa using succ_dvd_sq_sub_one hx1
   have hg : Nat.gcd (n + 1) (x + 1) ∣ x ^ (n * (n + 1) / 2) *
       ∏ i ∈ Finset.Icc 2 (n + 1), (if Even i then x ^ i - 1 else x ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hterm).trans
@@ -166,7 +156,7 @@ theorem four_dvd_orderE6 {x f : ℕ} (hx : x = 2 ^ f) (hf : 1 ≤ f) : 4 ∣ ord
   have hx1 := one_le_of_two_pow hx
   have hg : Nat.gcd 3 (x - 1) ∣
       x ^ 36 * (x ^ 12 - 1) * (x ^ 9 - 1) * (x ^ 8 - 1) * (x ^ 6 - 1) * (x ^ 5 - 1) * (x ^ 2 - 1) :=
-    ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one' x)).trans (dvd_mul_left _ _)
+    ((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one x)).trans (dvd_mul_left _ _)
   have hmul : Nat.gcd 3 (x - 1) * orderE6 x =
       x ^ 36 * (x ^ 12 - 1) * (x ^ 9 - 1) * (x ^ 8 - 1) * (x ^ 6 - 1) * (x ^ 5 - 1) * (x ^ 2 - 1) :=
     Nat.mul_div_cancel' hg
@@ -182,7 +172,7 @@ theorem four_dvd_orderTwistedE6 {x f : ℕ} (hx : x = 2 ^ f) (hf : 1 ≤ f) : 4 
   have hx1 := one_le_of_two_pow hx
   have hg : Nat.gcd 3 (x + 1) ∣
       x ^ 36 * (x ^ 12 - 1) * (x ^ 9 + 1) * (x ^ 8 - 1) * (x ^ 6 - 1) * (x ^ 5 + 1) * (x ^ 2 - 1) :=
-    ((Nat.gcd_dvd_right _ _).trans (add_one_dvd_sq_sub_one' hx1)).trans (dvd_mul_left _ _)
+    ((Nat.gcd_dvd_right _ _).trans (succ_dvd_sq_sub_one hx1)).trans (dvd_mul_left _ _)
   have hmul : Nat.gcd 3 (x + 1) * orderTwistedE6 x =
       x ^ 36 * (x ^ 12 - 1) * (x ^ 9 + 1) * (x ^ 8 - 1) * (x ^ 6 - 1) * (x ^ 5 + 1) * (x ^ 2 - 1) :=
     Nat.mul_div_cancel' hg
@@ -242,43 +232,43 @@ theorem four_dvd_lieOrderFormula {d : TauCeti.LieTypeIndex} (hv : d.Valid)
   rw [TauCeti.LieTypeIndex.inStandardRange_iff] at hs
   cases d with
   | A n q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderA hs.1 hx q.exponent_pos hs.2
   | twistedA n q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderTwistedA hs.1 hx q.exponent_pos
   | B n q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderBC hs.1 hx q.exponent_pos
   | C n q =>
     have hq : q.p = 2 := by simpa using hc
     exact absurd hq hs.2
   | D n q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderD hs hx q.exponent_pos
   | twistedD n q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderTwistedD hs hx q.exponent_pos
   | E6 q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderE6 hx q.exponent_pos
   | E7 q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderE7 hx q.exponent_pos
   | E8 q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderE8 hx q.exponent_pos
   | F4 q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderF4 hx q.exponent_pos
   | G2 q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderG2 hx q.exponent_pos
   | twistedE6 q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderTwistedE6 hx q.exponent_pos
   | trialityD4 q =>
-    have hx : q.card = 2 ^ q.exponent := card_eq_two_pow (by simpa using hc)
+    have hx : q.card = 2 ^ q.exponent := card_two_pow (by simpa using hc)
     exact four_dvd_orderTrialityD4 hx q.exponent_pos
   | suzuki m => exact four_dvd_orderSuzuki hs
   | reeG2 m => simp at hc

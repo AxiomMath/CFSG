@@ -3,7 +3,7 @@ module
 public import CFSG.Monster.B.Max2.Pinned
 public import CFSG.Monster.B.Dyadic.Max2K
 public import CFSG.Monster.B.Intertwiner.RankSpec
-public import Certificates.Certificate3045
+import Certificates.Kernel.BabyMonster.Pair.Facts
 
 public section
 
@@ -29,14 +29,6 @@ theorem Tmat_eq : Tmat = Dyadic.TK := rfl
 @[expose] noncomputable def probeProd {M : Type*} [Monoid M] (a b : M) : M :=
   (probeWord.map fun l => if l then a else b).prod
 
-theorem sub_one_eq_add_one {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 2)) : M - 1 = M + 1 := by
-  ext i j
-  simp only [Matrix.sub_apply, Matrix.add_apply]
-  generalize M i j = a
-  generalize (1 : Matrix (Fin n) (Fin n) (ZMod 2)) i j = b
-  revert a b
-  decide
-
 theorem pair_matrix_facts :
     BWmat * Fmat = F0mat * BWmat ∧
     F0mat * F0mat = 1 ∧ F0mat ≠ 1 ∧ (F0mat - 1).rank = 2158 ∧
@@ -45,11 +37,11 @@ theorem pair_matrix_facts :
     (Fmat * Dyadic.Qmat 25) ^ 55 = 1 ∧ (Fmat * Dyadic.Qmat 25) ^ 5 ≠ 1 ∧
     (Fmat * Dyadic.Qmat 25) ^ 11 ≠ 1 ∧
     probeProd Fmat (Dyadic.Qmat 25) ≠ 1 ∧ probeProd Fmat (Dyadic.Qmat 25) ^ 23 = 1 :=
-  Certificates.certificate3045.1
+  CertificateChecks.KernelBM.Pair.factPair_of.1
 
 theorem pair_file_facts :
     Fmat = Dyadic.rowsK KC.BM.NativePair24.F.rows ∧ Tmat = Dyadic.rowsK KC.BM.NativePair24.T.rows :=
-  Certificates.certificate3045.2
+  CertificateChecks.KernelBM.Pair.factPair_of.2
 
 end CFSG.Monster.B
 

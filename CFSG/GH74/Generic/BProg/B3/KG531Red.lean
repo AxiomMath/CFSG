@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.B3.KG531Defs
 public import CFSG.GH74.Generic.BProg.B3.KG531RedAux
 public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.LieType.Universal.SpecialLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -127,7 +129,7 @@ theorem kg_531a_of_table (hT : KG531Table) {X : Type} [Group X] [Finite X] {M : 
   have hker' : ψ'.ker ≤ center SL(2, F) := by
     intro s hs
     have h1 : e₁.symm s ∈ center ↥L₁ := hker₁ (MonoidHom.mem_ker.mpr (MonoidHom.mem_ker.mp hs))
-    have := center_of_equiv e₁ h1
+    have := mem_center_map e₁ h1
     simpa using this
   have eqv := CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hSLq hsurj' hker'
   have hadm : StatedLieAdmissible .PSL (1 + 1) p f :=
@@ -151,8 +153,8 @@ theorem kg_531a_of_table (hT : KG531Table) {X : Type} [Group X] [Finite X] {M : 
     rw [injective_iff_map_eq_one]
     intro x hx
     have hxc : x ∈ center ↥L₂ := hker_i L₂ hL₂M x hx
-    have h1 := center_of_equiv e₂ hxc
-    have h2 := center_of_equiv e₂ hz₀
+    have h1 := mem_center_map e₂ hxc
+    have h2 := mem_center_map e₂ hz₀
     rcases sl2_center_cases h1 h2 (fun h => hz₀1 (e₂.injective (by simpa using h))) with h | h
     · exact e₂.injective (by simpa using h)
     · exfalso

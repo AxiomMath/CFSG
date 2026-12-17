@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseMSU
 public import CFSG.Timmesfeld.ARS.CaseOADegSpAlign
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -166,10 +168,10 @@ theorem exists_su4_mulVec (hF : Nat.card F = (p ^ f) ^ 2) {P Q : Fin 2 → Fin 4
     omega
   refine ⟨⟨g0, hg0⟩, l, hl0, fun i => ⟨?_, ?_⟩⟩
   · change C' *ᵥ Pi.single (c4 i) 1 = _
-    rw [hC', ← mulVec_mulVec, LieEmbed.diagonal_mulVec_single, mulVec_smul, hC,
+    rw [hC', ← mulVec_mulVec, singerU_diagonal_mulVec_single, mulVec_smul, hC,
       hypMat₄_mulVec_single, hd4, hcol]
   · change C' *ᵥ Pi.single (c4' i) 1 = _
-    rw [hC', ← mulVec_mulVec, LieEmbed.diagonal_mulVec_single, mulVec_smul, hC,
+    rw [hC', ← mulVec_mulVec, singerU_diagonal_mulVec_single, mulVec_smul, hC,
       hypMat₄_mulVec_single, hd4', hcol']
 
 end Witt
@@ -203,7 +205,7 @@ theorem exists_isUTransGroup_of_mem₄ (g : SU (unitaryInvolution F p f) 4) :
       IsUTransGroup (unitaryInvolution F p f) v (conjSub (Unitary.rootGroup
         (unitaryInvolution F p f) (unitaryInvolution_involutive hF) 4 (Pi.single (1 : Fin 2) 1))
           g) :=
-  ⟨_, suMat_mulVec_ne_zero _ g (single_one_ne_zero (c4 1)),
+  ⟨_, suMat_mulVec_ne_zero _ g (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero (c4 1)),
     (uForm_mulVec _ g _ _).trans (uForm_single_self (c4_ne_rev 1)),
     (isUTransGroup_alpha₄ hF).conjSub g⟩
 
@@ -240,9 +242,9 @@ theorem exists_aligned_su₂ {G : Type*} [Group G] (Φ : SU (unitaryInvolution F
   have hwT : ∀ i, IsUTransGroup (unitaryInvolution F p f) (w i) (conjSub X₀ (k i)) := fun i => by
     rw [hwdef]; exact hX₀.conjSub (k i)
   have hu0 : ∀ i, u i ≠ 0 := fun i => by
-    rw [hudef]; exact suMat_mulVec_ne_zero _ (h i) (single_one_ne_zero _)
+    rw [hudef]; exact suMat_mulVec_ne_zero _ (h i) (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _)
   have hw0 : ∀ i, w i ≠ 0 := fun i => by
-    rw [hwdef]; exact suMat_mulVec_ne_zero _ (k i) (single_one_ne_zero _)
+    rw [hwdef]; exact suMat_mulVec_ne_zero _ (k i) (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _)
   have huu : ∀ i, uForm (unitaryInvolution F p f) (u i) (u i) = 0 := fun i => by
     rw [hudef]; exact (uForm_mulVec _ _ _ _).trans (uForm_single_self (c4_ne_rev 1))
   have hww : ∀ i, uForm (unitaryInvolution F p f) (w i) (w i) = 0 := fun i => by
@@ -258,7 +260,7 @@ theorem exists_aligned_su₂ {G : Type*} [Group G] (Φ : SU (unitaryInvolution F
     have hl : l ≠ 0 := fun hl => hv' (by rw [hl, zero_smul])
     exact (hY.of_smul hσ hl).eq hX
   have hBuw : ∀ i, uForm (unitaryInvolution F p f) (u i) (w i) ≠ 0 := fun i hB =>
-    hopp i (by rw [hh i, hk i]; exact CaseMSU.commuting_map Φ ((huT i).commuting hσ (hwT i) hB))
+    hopp i (by rw [hh i, hk i]; exact RankThree.PartOne.D4RC.rcm_commuting_map Φ ((huT i).commuting hσ (hwT i) hB))
   have hBuu : ∀ i j, uForm (unitaryInvolution F p f) (u i) (u j) = 0 := by
     intro i j
     by_cases hij : i = j

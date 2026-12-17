@@ -3,17 +3,14 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Kl
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsParabolic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
 namespace CFSG.Quasithin.H13.S126P31
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
-
-private theorem psl34e_finite_sylow (p : ℕ) (G : Type*) [Group G] [Finite G] :
-    Finite (Sylow p G) :=
-  Finite.of_injective (fun P : Sylow p G => ((P : Subgroup G) : Set G))
-    (fun _ _ h => Sylow.ext (SetLike.coe_injective h))
 
 private theorem psl34e_dvd_card_of_sup_eq_top {G : Type*} [Group G] [Finite G]
     (M H : Subgroup G) [M.Normal] (hH : H ⊔ M = ⊤) {p : ℕ} [Fact p.Prime]
@@ -143,7 +140,7 @@ private theorem psl34e_no_odd_prime_dvd {K : Type} [Group K] [Finite K] {k : Typ
   have h3M : 3 ∣ Nat.card (W.subgroupOf N) := by rw [hMcard]; exact h3
   have hMN : Nat.card (W.subgroupOf N) ∣ Nat.card N := Subgroup.card_subgroup_dvd_card _
   have h9M : ¬ 9 ∣ Nat.card (W.subgroupOf N) := fun h => h9 (h.trans hMN)
-  have : Finite (Sylow 3 (W.subgroupOf N)) := psl34e_finite_sylow 3 _
+  have : Finite (Sylow 3 (W.subgroupOf N)) := finite_sylow_of_finite 3 _
   obtain ⟨Q⟩ : Nonempty (Sylow 3 (W.subgroupOf N)) := inferInstance
   have hfac : (Nat.card (W.subgroupOf N)).factorization 3 = 1 := by
     have hM0 : Nat.card (W.subgroupOf N) ≠ 0 := Nat.card_pos.ne'

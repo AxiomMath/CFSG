@@ -188,11 +188,11 @@ private theorem card_lt_two_wP (c : SevenCtx0 T L) {R H M : Subgroup X}
     exact le_sup_left
   have hA7 : A ≤ alternatingGroup (Fin 7) := hAP.trans hPA7
   have hA5q : CFSG.Open.IsQuasisimple (alternatingGroup (Fin 5)) :=
-    CFSG.CGT.PushingUpLit.BHS.isQuasisimple_alternatingGroup (n := 5) (by norm_num)
+    LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup (n := 5) (by norm_num)
   let eA : ↥(c.wP A) ≃* alternatingGroup (Fin 5) :=
     (c.wP_mulEquiv_of_le_alternating hA7).trans hA5.some
   have hQA : CFSG.Open.IsQuasisimple ↥(c.wP A) :=
-    CFSG.CGT.PushingUpLit.BHS.isQuasisimple_of_mulEquiv' eA.symm hA5q
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eA.symm hA5q
   have hmapA : H.map (QuotientGroup.mk' (gnC T)) =
       c.wP A ⊔ R.map (QuotientGroup.mk' (gnC T)) := by
     rw [hmap, c.wP_sup_eq hRL hPA7 hPAR hRA hQL]

@@ -3,11 +3,9 @@ module
 public import CFSG.RankThree.SubgroupLists.SymplecticQuaternion
 public import Certificates.Certificate110
 public import Certificates.Certificate43
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42

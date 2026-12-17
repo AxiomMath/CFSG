@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.D42.UGlue
 public import CFSG.Sporadic.SmallOddCore.LocalSpec
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,7 +20,7 @@ open CFSG.Sporadic.Schreier (tablePerm tablePerm_eq)
 
 theorem ap_lt {r : Nat} (hr : cn r = true) {i : Nat} (hi : i < 360) :
     ap (tabT (unpack 360 9 r)) i < 360 := by
-  rw [ap_tabT _ (unpack_lt hr), CFSG.KS.Raw.Orb.unpack_get hi]
+  rw [ap_tabT _ (unpack_lt hr), SporSch.unpack_getT hi]
   have h := hr
   unfold cn canonK at h
   simp only [bAnd_iff] at h
@@ -98,7 +99,7 @@ theorem nine_le_of_row {U : Subgroup (Perm (Fin 360))} {cntU : Nat} {UT : Nat �
     obtain ⟨u, -, hu, hcu⟩ := hrow r hr
     obtain ⟨v, -, hv, hcv⟩ := hrow s hs
     rw [tablePerm_eq hu, tablePerm_eq hv] at e
-    have hb := (CFSG.Sporadic.SmallOddCore.tblEq_iff_eq hu hv).2 e
+    have hb := (Tbl.tblEq_iff_eq hu hv).2 e
     rw [tblEq_unpack hcu hcv] at hb
     have hcs := Nat.eq_of_beq_eq_true hb
     by_contra hne
@@ -115,7 +116,7 @@ theorem nine_le_of_row {U : Subgroup (Perm (Fin 360))} {cntU : Nat} {UT : Nat �
     rw [tablePerm_eq hur]
     have := Subgroup.commutator_mem_commutator hu (Subgroup.mem_zpowers y)
     rwa [commutatorElement_def] at this
-  have := CFSG.Sporadic.SmallOddCore.length_le_card_of_nodup hnd hmem
+  have := card_ge_of_nodup hnd hmem
   rwa [List.length_map, List.length_range] at this
 
 theorem rec_spec {k cnt cap m : Nat} {G GI GJ T PL POS SRT SRI HS HSI : Nat → Nat}
@@ -186,7 +187,7 @@ theorem comm_of {j : Nat} (hj : j < 2) (hS : sylowCheck j = true) (hU : uCheck j
     unfold penumHdK at hh
     simp only [bAnd_iff] at hh
     rw [Nat.eq_of_beq_eq_true hh.2.2.1, ← hid360] at hyk
-    exact CFSG.Sporadic.Schreier.rep_unique hyk (CFSG.Sporadic.Th.Rep.idT (by norm_num))
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hyk (CFSG.Sporadic.Th.Rep.idT (by norm_num))
   exact nine_le_of_row (fun l hl => penumPt_canon (hpu l hl)) hmemU (penumPt_canon (hpp k hk)) hyk
     (hrow k hk hk0)
 

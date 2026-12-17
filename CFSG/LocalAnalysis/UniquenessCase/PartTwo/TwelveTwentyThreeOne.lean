@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTen
 import CFSG.Quasithin.Background.HTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -22,7 +24,7 @@ theorem autI_mem_aSet_of_mem_gammaSet {V S A : Subgroup G} (hV : IsElemAbelian 2
     autI hV A ∈ E3.aSet (n + 1) (autI hV ⊤) := by
   obtain ⟨hAS, g, hAg, hm⟩ := hA
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := E3.isElemAbelian_conjSubgroup hV g
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
   have hAN : A ≤ normalizer (V : Set G) := hAS.trans hSN
   refine ⟨autI_mono hV le_top, hA1, isElemAbelian2_autI hV hAel hAN, ?_⟩
   intro B' hB' hlt
@@ -34,7 +36,7 @@ theorem autI_mem_aSet_of_mem_gammaSet {V S A : Subgroup G} (hV : IsElemAbelian 2
   have hlt2 : E3.mQuot (conjSubgroup V g) (preI hV A hAN B') < E3.sParam hVg := by
     rw [E3.sParam_conj hV g hVg]
     omega
-  have hCB := (E3.e3_6 hVg hBA hAg hlt2 (B2F.isPGroup_of_isElemAbelian hV)).1
+  have hCB := (E3.e3_6 hVg hBA hAg hlt2 (G92.isPGroup_two_of_elem hV)).1
   have hpre : autI hV (preI hV A hAN B') = B' := autI_preI hV hB'
   have hBN : preI hV A hAN B' ≤ normalizer (V : Set G) := hBA.trans hAN
   ext v
@@ -71,14 +73,6 @@ theorem barSub_bot_eq_map_autI (V : Subgroup G) (hV : IsElemAbelian 2 V) (K : Su
       rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top _
     let g' : stabTil (⊥ : Subgroup G) V := ⟨(g : G), ⟨g.2, hg0⟩⟩
     exact ⟨g', hgK, TwelveShort.actTil_bot_eq_congr V hV g'⟩
-
-omit [Finite G] in
-theorem actTil_bot_eq_one_iff (V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (g : stabTil (⊥ : Subgroup G) V) :
-    actTil ⊥ V hV g = 1 ↔ (g : G) ∈ centralizer (V : Set G) := by
-  rw [actTil_eq_one_iff, Subgroup.mem_centralizer_iff]
-  refine forall₂_congr fun v _ => ?_
-  rw [Subgroup.mem_bot, mul_inv_eq_one, mul_inv_eq_iff_eq_mul, eq_comm]
 
 theorem pCoreOf_le_centralizer_of_twoReduced {M V : Subgroup G}
     (hV : M ≤ normalizer (V : Set G)) (hred : TwoReduced M V) :
@@ -322,7 +316,7 @@ theorem twelve_twentyThree_one (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
     exact D.M.mul_mem (D.M.mul_mem (D.M.mul_mem (hXM hxX) (hAM ha)) (D.M.inv_mem (hXM hxX)))
       (D.M.inv_mem (hAM ha))
   have hKn : D.M ≤ normalizer ((D.M ⊓ centralizer (V : Set G) : Subgroup G) : Set G) :=
-    A1a.le_normalizer_inf Subgroup.le_normalizer (A1a.le_normalizer_centralizer hMN)
+    A1a.le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer_of hMN)
   have hPK : pCoreOf 2 D.M ≤ D.M ⊓ centralizer (V : Set G) :=
     le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 D.M)
       (TwelveTwentyThree.pCoreOf_le_centralizer_of_twoReduced hMN hred)

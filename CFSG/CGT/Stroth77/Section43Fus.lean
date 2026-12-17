@@ -39,13 +39,6 @@ theorem t100_one_xy : ∀ δ : Torus (StrothTypeIndex.t100 1).k,
 
 variable {D : Subgroup G} {m : ℕ} (dD : StrothWeakTypeData D (.t100 m))
 
-theorem om100_add (ε ε' : Fin 3 → ℤ) : om100 m ε + om100 m ε' = om100 m (ε + ε') := by
-  rw [om100, om100, om100, ← Torus.ofInt_add]
-  congr 1
-  funext i
-  simp only [Pi.add_apply]
-  ring
-
 omit [Finite G] in
 theorem t100_rho_c₁ (hm : 1 ≤ m) :
     dD.ρ⁻¹ * (dD.c : G) ^ 2 ^ (m - 1) * dD.ρ = (dD.c : G) ^ 2 ^ (m - 1) := by
@@ -93,10 +86,6 @@ theorem t100_a₁_ne_one (hm : 1 ≤ m) : (dD.a : G) ^ 2 ^ m ≠ 1 := by
 omit [Finite G] in
 theorem t100_b₁_mul_self (hm : 1 ≤ m) : (dD.b : G) ^ 2 ^ m * (dD.b : G) ^ 2 ^ m = 1 := by
   rw [dD.t100_b_pow, ← dD.ofTorus_add, om100_add_self hm, dD.ofTorus_zero]
-
-omit [Finite G] in
-private theorem conj_pow_eq (g x : G) (k : ℕ) : (g⁻¹ * x * g) ^ k = g⁻¹ * x ^ k * g := by
-  simpa using conj_pow (a := g⁻¹) (b := x) (i := k)
 
 omit [Finite G] in
 theorem t100_u_conj_a : dD.u⁻¹ * (dD.a : G) * dD.u = dD.b := by
@@ -285,9 +274,9 @@ theorem t100_d₂_eq_xy (h : F.IsD D dD) (hm : 1 ≤ m) :
     apply F.dA.ofTorus_inj
     rw [← F.dA.conj_ofTorus F.dA.u_mem F.dA.u_conj, ← hδ, ← h.u_eq]
     have hua : dD.u⁻¹ * a' * dD.u = b' := by
-      rw [ha', ← Stroth43Fus.conj_pow_eq, Stroth43Fus.t100_u_conj_a]
+      rw [ha', ← conj_pow_inv, Stroth43Fus.t100_u_conj_a]
     have hub : dD.u⁻¹ * b' * dD.u = a' := by
-      rw [hb', ← Stroth43Fus.conj_pow_eq, Stroth43Fus.t100_u_conj_b]
+      rw [hb', ← conj_pow_inv, Stroth43Fus.t100_u_conj_b]
     calc dD.u⁻¹ * (a' * b') * dD.u = (dD.u⁻¹ * a' * dD.u) * (dD.u⁻¹ * b' * dD.u) := by group
       _ = a' * b' := by
         rw [hua, hub]; exact setLike_mul_comm (s := D) hb'D ha'D

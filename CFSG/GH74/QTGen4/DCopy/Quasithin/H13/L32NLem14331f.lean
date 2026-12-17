@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14331f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14331d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -117,7 +118,7 @@ theorem caseI_img_kA_F4 (X : CaseI_F4 T L V g D e) :
     have hZ2 : ∀ x ∈ CFSG.conjugate (centerOf (fsuU T V)) g,
         ∀ hxN : x ∈ Subgroup.normalizer (fsuU T V : Set G),
         D.ρ ⟨x, hxN⟩ = 1 ∨ D.ρ ⟨x, hxN⟩ = D.ρ ⟨l⁻¹ * e * l, haN⟩ := fun x hx hxN =>
-      eq_one_or_eq_of_card_two h2 (L128A.HatU.rho_mem_img D ha.1 haN) (C.caseI_rho_ne_F4 D X)
+      eq_one_or_eq_of_mem_of_card_eq_two h2 (L128A.HatU.rho_mem_img D ha.1 haN) (C.caseI_rho_ne_F4 D X)
         (L128A.HatU.rho_mem_img D hx hxN)
     have hK'S : conjClosure (CFSG.conjugate (centerOf (fsuU T V)) g) (l32nH T V) ≤ S := by
       refine conjClosure_le fun h hh x hx => ?_

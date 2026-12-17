@@ -12,21 +12,13 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Group G] [Finite G] in
-private theorem comap_pCore_congr' (p : ℕ) {X : Type} [Group X] (N N' : Subgroup X) [N.Normal]
-    [N'.Normal] (h : N = N') :
-    (CFSG.pCore p (X ⧸ N)).comap (QuotientGroup.mk' N) =
-      (CFSG.pCore p (X ⧸ N')).comap (QuotientGroup.mk' N') := by
-  subst h
-  rfl
-
 omit [Finite G] in
 theorem mem_pCore_of_mem_oTwoPIn {q : ℕ} {H : Subgroup G} {x : G} (hx : x ∈ H)
     (h : x ∈ oTwoPIn q H) :
     (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H) ⟨x, hx⟩ : OTwoQuot H) ∈
       CFSG.pCore q (OTwoQuot H) := by
   unfold oTwoPIn preimageModTwoCore at h
-  rw [comap_pCore_congr' q (X := ↥H) (CFSG.pCore 2 ↥H) (CFSG.Open.pCore 2 ↥H)
+  rw [comap_pCore_congr q (X := ↥H) (CFSG.pCore 2 ↥H) (CFSG.Open.pCore 2 ↥H)
     (CFSG.pCore_eq_open ↥H 2)] at h
   obtain ⟨y, hy, hyx⟩ := h
   have : y = ⟨x, hx⟩ := Subtype.ext hyx
@@ -90,7 +82,7 @@ theorem solvRad_eq_pCoreOf_of_mem_cComp {H K : Subgroup G} (h : OddCoreModTwoTri
       refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
         ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
       intro k hk
-      exact F7.mem_normalizer_inf (Subgroup.le_normalizer hk)
+      exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hk)
         (le_normalizer_pCoreOf 2 H (le_of_mem_cComp hK hk))
     exact (le_inf (solvRad_le K) h2).trans h3
   · have : Group.IsSolvable ↥(pCoreOf 2 K) := by

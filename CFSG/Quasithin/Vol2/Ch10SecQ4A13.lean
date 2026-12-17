@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A12
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A4
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -80,7 +82,7 @@ variable {Y : Type} [Group Y]
 theorem imgL_center_of_injective (f : ↥K →* Y) (hf : Function.Injective f) :
     imgL f (K ⊓ Subgroup.centralizer (K : Set G)) =
       (Subgroup.center ↥f.range).map f.range.subtype := by
-  rw [map_center_eq_inf]
+  rw [map_center]
   apply le_antisymm
   · intro y hy
     obtain ⟨x, hx, rfl⟩ := (mem_imgL f).mp hy

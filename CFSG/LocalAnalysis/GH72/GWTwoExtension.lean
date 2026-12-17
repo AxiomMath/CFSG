@@ -100,7 +100,7 @@ theorem gw_isL2OrA7_or_pgl2_of_isPGroup_quotient
     exact Group.IsPerfect.not_isSolvable F hs
   have hO : CFSG.oddCore L = ⊥ := by
     set O := CFSG.oddCore L
-    have hOodd : Odd (Nat.card O) := CFSG.ABGDGroups.odd_card_oddCore L
+    have hOodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
     have hOF : Disjoint O F := by
       rw [← subgroupOf_eq_bot]
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (O.subgroupOf F) with h | h

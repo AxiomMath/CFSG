@@ -28,27 +28,6 @@ theorem not_dEdgeless_of_quot (c : PhilipHall.QuaternionBridge.CentQuotGen Ω N)
     ¬ Disconnected.DEdgeless Ω :=
   fun hE => hE K hK J hJ (Or.inl (c.omegaNbr_of_map hK hJ h))
 
-theorem dStarConnected_of_quot (c : PhilipHall.QuaternionBridge.CentQuotGen Ω N)
-    (h : T3.DStarConnected (quotFamily Ω N)) : T3.DStarConnected Ω := by
-  intro K hK J hJ
-  have key : ∀ Jb, Relation.ReflTransGen (dstarAdj (quotFamily Ω N))
-      (K.map (QuotientGroup.mk' N)) Jb → Jb ∈ quotFamily Ω N ∧
-        ∀ J ∈ Ω, J.map (QuotientGroup.mk' N) = Jb → Relation.ReflTransGen (dstarAdj Ω) K J := by
-    intro Jb hJb
-    induction hJb with
-    | refl =>
-      exact ⟨map_mem_quotFamily hK, fun J hJ e => by rw [c.eq_of_map J hJ K hK e]⟩
-    | tail _ hstep ih =>
-      obtain ⟨hmem, ih⟩ := ih
-      obtain ⟨B, hB, rfl⟩ := hmem
-      refine ⟨hstep.1, fun J hJ e => (ih B hB rfl).tail ⟨hJ, ?_⟩⟩
-      have h2 := hstep.2
-      rw [← e] at h2
-      rcases h2 with h1 | h1
-      · exact Or.inl (c.omegaStarNbr_of_map hB hJ h1)
-      · exact Or.inr (c.omegaStarNbr_of_map hJ hB h1)
-  exact (key _ (h _ (map_mem_quotFamily hK) _ (map_mem_quotFamily hJ))).2 J hJ rfl
-
 theorem noClique5_of_quot (c : PhilipHall.QuaternionBridge.CentQuotGen Ω N)
     (h : ∀ B : Fin 5 → Subgroup (G ⧸ N), (∀ i, B i ∈ quotFamily Ω N) → Function.Injective B →
       ¬ ∀ i j, i ≠ j → B j ∈ omegaNbr (quotFamily Ω N) (B i)) :
@@ -68,7 +47,7 @@ theorem centQuotGen_e4 (hd : TightDatum R S t) (hc : TightCls Y R S t) (hO2 : ¬
     PhilipHall.QuaternionBridge.CentQuotGen (CoreAssembly.conjClass (tightCore R))
       (Subgroup.center Y) :=
   PhilipHall.QuaternionBridge.centQuotGen_of_tight hd hc.1 le_rfl
-    (isPGroup_center_of_oddFree hc.2.2) (not_mem_center_of_not_tightInO2 hd.order hO2)
+    (Generic.isPGroup_center_of_corefree hc.2.2) (not_mem_center_of_not_tightInO2 hd.order hO2)
 
 omit [Finite Y] in
 theorem quotFamily_e4 :
@@ -94,7 +73,7 @@ theorem secIdE4DStar_of_graphFacts
   intro Y _ _ R S t hd hc hO2 hZ hM
   obtain ⟨-, hD, -⟩ := h _ hM _ _ (Vtx.quatTwinDatum_quot hd hc hO2 hZ hM)
   rw [← Vtx.quotFamily_e4] at hD
-  exact Vtx.dStarConnected_of_quot (Vtx.centQuotGen_e4 hd hc hO2) hD
+  exact PhilipHall.Frame.TwinDisc.ExitE4.dStarConnected_of_quot (Vtx.centQuotGen_e4 hd hc hO2) hD
 
 theorem secIdE4NoClique5_of_graphFacts
     (h : ∀ (M : Type) [Group M] [Finite M], PhilipHall.QuaternionBridge.ExLie M →

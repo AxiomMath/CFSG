@@ -2,6 +2,9 @@ module
 
 public import CFSG.Open.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.LieOrderTwoAdic
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -13,10 +16,6 @@ namespace OrderTwoPart
 
 variable {q : ℕ}
 
-theorem fac_two_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (a * b).factorization 2 = a.factorization 2 + b.factorization 2 := by
-  rw [Nat.factorization_mul ha hb, Finsupp.add_apply]
-
 theorem fac_two_of_mul_eq (hq : Odd q) {N g e x : ℕ} (hg : g ≠ 0) (hx : x ≠ 0)
     (h : N * g = q ^ e * x) : N.factorization 2 + g.factorization 2 = x.factorization 2 := by
   have hq0 : q ^ e ≠ 0 := pow_ne_zero _ hq.pos.ne'
@@ -24,7 +23,7 @@ theorem fac_two_of_mul_eq (hq : Odd q) {N g e x : ℕ} (hg : g ≠ 0) (hx : x �
     rintro rfl
     rw [zero_mul] at h
     exact mul_ne_zero hq0 hx h.symm
-  rw [← fac_two_mul hN hg, h, fac_two_mul hq0 hx, Nat.factorization_pow, Finsupp.smul_apply,
+  rw [← fac_two_mul hN hg, h, fac_two_mul hq0 hx, Nat.factorization_pow, smul_apply,
     Nat.factorization_eq_zero_of_not_dvd hq.not_two_dvd_nat, smul_zero, zero_add]
 
 theorem fac_two_gcd {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
@@ -34,10 +33,6 @@ theorem fac_two_gcd {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
 
 theorem fac_two_gcd_of_odd {k : ℕ} (hk : Odd k) (x : ℕ) : (Nat.gcd k x).factorization 2 = 0 :=
   Nat.factorization_eq_zero_of_not_dvd fun h => hk.not_two_dvd_nat (h.trans (Nat.gcd_dvd_left k x))
-
-theorem fac_two_six : (6 : ℕ).factorization 2 = 1 := by
-  rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def]
-  exact padicValNat_eq_one_of_mod_four (by norm_num)
 
 theorem fac_two_sq_sub_one (hq : Odd q) (hq1 : 1 < q) :
     (q ^ 2 - 1).factorization 2 = (q - 1).factorization 2 + (q + 1).factorization 2 := by
@@ -76,25 +71,12 @@ theorem pow_sub_one_ne_zero_of_two_le (hq1 : 1 < q) {i : ℕ} (hi : 2 ≤ i) : q
   have : 1 < q ^ i := Nat.one_lt_pow (by omega) hq1
   omega
 
-theorem twisted_factor_of_even (hq : 1 ≤ q) {i : ℕ} (hi : Even i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i - 1 := by
-  rw [hi.neg_one_pow]
-  have : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have h : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by push_cast [this]; ring
-  rw [h, Int.toNat_natCast]
-
-theorem twisted_factor_of_odd {i : ℕ} (hi : Odd i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i + 1 := by
-  rw [hi.neg_one_pow, sub_neg_eq_add]
-  have h : ((q : ℤ) ^ i + 1) = ((q ^ i + 1 : ℕ) : ℤ) := by push_cast; ring
-  rw [h, Int.toNat_natCast]
-
 theorem twisted_factor_ne_zero (hq1 : 1 < q) {i : ℕ} (hi : 2 ≤ i) :
     ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat ≠ 0 := by
   rcases Nat.even_or_odd i with he | ho
   · rw [twisted_factor_of_even hq1.le he]
     exact pow_sub_one_ne_zero_of_two_le hq1 hi
-  · rw [twisted_factor_of_odd ho]
+  · rw [toNat_odd ho]
     omega
 
 theorem ordA_mul_gcd {n : ℕ} (hn : 1 ≤ n) :
@@ -191,7 +173,7 @@ theorem factorization_two_ordTwistedA_three_of_one (hq4 : q % 4 = 1) (hq1 : 1 < 
   rw [hg, Nat.prime_two.factorization_self, show (3 : ℕ) + 1 = 4 from rfl,
     show Finset.Icc 2 4 = {2, 3, 4} from rfl, Finset.sum_insert (by decide),
     Finset.sum_pair (by norm_num), twisted_factor_of_even hq1.le even_two,
-    twisted_factor_of_odd (by decide : Odd 3), twisted_factor_of_even hq1.le (by decide : Even 4),
+    toNat_odd (by decide : Odd 3), twisted_factor_of_even hq1.le (by decide : Even 4),
     fac_two_pow_add_one_of_odd hq (by decide : Odd 3), fac_two_pow_four_sub_one hq hq1,
     fac_two_add_one_of_one hq4] at h
   omega
@@ -216,8 +198,8 @@ theorem factorization_two_ordTwistedA_four_of_one (hq4 : q % 4 = 1) (hq1 : 1 < q
   rw [show (4 : ℕ) + 1 = 5 from rfl, fac_two_gcd_of_odd (by decide : Odd 5),
     show Finset.Icc 2 5 = {2, 3, 4, 5} from rfl, Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_pair (by norm_num),
-    twisted_factor_of_even hq1.le even_two, twisted_factor_of_odd (by decide : Odd 3),
-    twisted_factor_of_even hq1.le (by decide : Even 4), twisted_factor_of_odd (by decide : Odd 5),
+    twisted_factor_of_even hq1.le even_two, toNat_odd (by decide : Odd 3),
+    twisted_factor_of_even hq1.le (by decide : Even 4), toNat_odd (by decide : Odd 5),
     fac_two_pow_add_one_of_odd hq (by decide : Odd 3),
     fac_two_pow_add_one_of_odd hq (by decide : Odd 5), fac_two_pow_four_sub_one hq hq1,
     fac_two_add_one_of_one hq4] at h
@@ -250,8 +232,8 @@ theorem factorization_two_ordTwistedA_five_of_one (hq4 : q % 4 = 1) (hq1 : 1 < q
   rw [hg, show (5 : ℕ) + 1 = 6 from rfl,
     show Finset.Icc 2 6 = {2, 3, 4, 5, 6} from rfl, Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_pair (by norm_num),
-    twisted_factor_of_even hq1.le even_two, twisted_factor_of_odd (by decide : Odd 3),
-    twisted_factor_of_even hq1.le (by decide : Even 4), twisted_factor_of_odd (by decide : Odd 5),
+    twisted_factor_of_even hq1.le even_two, toNat_odd (by decide : Odd 3),
+    twisted_factor_of_even hq1.le (by decide : Even 4), toNat_odd (by decide : Odd 5),
     twisted_factor_of_even hq1.le (by decide : Even 6),
     fac_two_pow_add_one_of_odd hq (by decide : Odd 3),
     fac_two_pow_add_one_of_odd hq (by decide : Odd 5), fac_two_pow_four_sub_one hq hq1,
@@ -285,7 +267,7 @@ theorem factorization_two_ordRee {f : ℕ} (hf : Odd f) :
   have h1 : 3 ^ f - 1 ≠ 0 := by omega
   have h := fac_two_of_mul_eq hq (N := Open.ordRee (3 ^ f)) (g := 1) (e := 3) one_ne_zero
     (mul_ne_zero h3 h1) (by rw [Open.ordRee, mul_one, mul_assoc])
-  rw [Nat.factorization_one, Finsupp.zero_apply, add_zero, fac_two_mul h3 h1,
+  rw [Nat.factorization_one, zero_apply, add_zero, fac_two_mul h3 h1,
     fac_two_pow_add_one_of_odd hq (by decide : Odd 3)] at h
   rw [Nat.factorization_def (3 ^ f + 1) Nat.prime_two,
     Nat.factorization_def (3 ^ f - 1) Nat.prime_two, ← Nat.padicValNat_def,

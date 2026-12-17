@@ -263,3 +263,13 @@ def inside {t : ℕ} (_k : PlaneKind) : Code t → Submodule F (V t)
 end
 
 end CFSG.StandardType.GGQ2Frame.PlaneRaw
+
+end
+
+namespace CFSG.StandardType.GGQ2Frame.PlaneRaw
+
+public lemma pls_sq_eq_one (a : F) (ha : a ≠ 0) : a * a = 1 := by
+  revert a
+  decide
+
+end CFSG.StandardType.GGQ2Frame.PlaneRaw

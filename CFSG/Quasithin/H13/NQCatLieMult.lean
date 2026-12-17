@@ -22,19 +22,19 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3StructureFacts
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -124,12 +124,6 @@ theorem eq_bot_of_cover {X J : Type} [Group X] [Group J] {Z : Subgroup X} [Z.Nor
     (by rw [hker]; exact h2)
   rwa [hker] at h1
 
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {k : ℕ} (hK : Nat.card K = 2 ^ k) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := k) (by rw [← Nat.card_eq_fintype_card, hK])
-
 variable {X : Type} [Group X] [Finite X] [Group.IsPerfect X] {Z : Subgroup X} [Z.Normal]
 
 theorem eq_bot_psl2 (hZ : Z ≤ Subgroup.center X) (h2 : IsPGroup 2 Z) {k : ℕ} (hk : 2 ≤ k)
@@ -145,7 +139,7 @@ theorem eq_bot_psl2 (hZ : Z ≤ Subgroup.center X) (h2 : IsPGroup 2 Z) {k : ℕ}
     have h1 := Subgroup.card_subgroup_dvd_card E
     rw [hE, hcard] at h1
     norm_num at h1
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact eq_bot_of_cover hZ h2
       (e.trans ((projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans
         CFSG.ShultStronglyClosedTI.glaSLQuotientEquivPSL.symm)) fun η hη hC hp =>
@@ -162,7 +156,7 @@ theorem eq_bot_psu3 (hZ : Z ≤ Subgroup.center X) (h2 : IsPGroup 2 Z) {k : ℕ}
     (hL : IsPSU 3 2 k (X ⧸ Z)) : Z = ⊥ := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hL
   have hK' : Nat.card K = 2 ^ (2 * k) := by rw [hK, ← pow_mul, mul_comm]
-  have := charP_two_of_card hK'
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   exact eq_bot_of_cover hZ h2 e fun η hη hC hp =>
     (CFSG.ShultStronglyClosedTI.even_unitary_three_perfect_central_two_cover_trivial k hk hK' η hη
       hC hp).1

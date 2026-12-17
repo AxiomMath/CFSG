@@ -92,20 +92,6 @@ theorem coset_decomp {I₂ T₀ : Subgroup G} (hidx : T₀.relIndex I₂ ∣ 3) 
     rw [e] at h2
     exact h2
 
-omit [Finite G] in
-theorem mem_normalizer_of_conj_le {V : Subgroup G} {g : G} (hg3 : g ^ 3 = 1)
-    (h : ∀ a ∈ V, g * a * g⁻¹ ∈ V) : g ∈ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨h a, fun ha => ?_⟩
-  have h1 := h _ (h _ ha)
-  have e : g * (g * (g * a * g⁻¹) * g⁻¹) * g⁻¹ = a := by
-    have : g * g * g = 1 := by simpa [pow_succ] using hg3
-    calc g * (g * (g * a * g⁻¹) * g⁻¹) * g⁻¹ = (g * g * g) * a * (g * g * g)⁻¹ := by group
-      _ = a := by rw [this]; group
-  rw [e] at h1
-  exact h1
-
 variable {V W I I₂ T₀ : Subgroup G}
 
 omit [Finite G] in

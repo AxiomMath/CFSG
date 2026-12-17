@@ -155,3 +155,15 @@ theorem eq_top_of_elementary (S : Subgroup SL(6, ZMod 2))
     exact S.mul_mem hA hB
 
 end CFSG.GF2Type.SmithTypeE.LMod
+
+end
+
+namespace CFSG.SmithL6.K
+open CFSG.GF2Type.SmithTypeE.LMod (dec6 dec6_apply dec6_xor dec6_zero dec6_inj bit_form)
+open CFSG.LargeExtraspecial.SMod20 (bit bit_xor bit_and)
+
+public theorem dec6_ite (b : Bool) (x w : Nat) :
+    dec6 (if b = true then x ^^^ w else x) = dec6 x + bit b • dec6 w := by
+  cases b <;> simp [dec6_xor, bit]
+
+end CFSG.SmithL6.K

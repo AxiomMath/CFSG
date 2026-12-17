@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.FrameDef
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.FrameFacts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,12 +12,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33
 open Subgroup CFSG.Blueprint CFSG.OddStandard.SmallF3.HarrisU33.K28
 
 open scoped Pointwise
-
-private theorem mulAut_conj_conj {G : Type*} [Group G] (α : MulAut G) (x : G) :
-    MulAut.conj α (MulAut.conj x) = MulAut.conj (α x) := by
-  ext z
-  simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 private theorem WreathRel.exists_zpow_mul_of_mem_baseGrp {G : Type*} [Group G]
     {x₁ x₂ lam : G} (h : WreathRel x₁ x₂ lam) {w : G} (hw : w ∈ baseGrp x₁ x₂) :
@@ -43,21 +39,12 @@ private theorem WreathRel.exists_zpow_mul_of_mem_baseGrp {G : Type*} [Group G]
       _ = x₂ ^ (-b) * x₁ ^ (-a) := by rw [zpow_neg, zpow_neg]
       _ = x₁ ^ (-a) * x₂ ^ (-b) := (hcomm.zpow_zpow (-a) (-b)).eq.symm
 
-private theorem exists_fin_four_of_zpow {G : Type*} [Group G] {x : G} (hx : orderOf x = 4)
-    (a : ℤ) : ∃ a' : Fin 4, x ^ a = x ^ a'.val := by
-  have h1 : 0 ≤ a % 4 := Int.emod_nonneg a (by norm_num)
-  have h2 : a % 4 < 4 := Int.emod_lt_of_pos a (by norm_num)
-  refine ⟨⟨(a % 4).toNat, (Int.toNat_lt h1).2 h2⟩, ?_⟩
-  rw [← zpow_mod_orderOf x a, hx]
-  rw [← zpow_natCast x ((a % 4).toNat), Int.toNat_of_nonneg h1]
-  rfl
-
 private theorem WreathRel.exists_pow_pow_of_mem_baseGrp {G : Type*} [Group G]
     {x₁ x₂ lam : G} (h : WreathRel x₁ x₂ lam) {w : G} (hw : w ∈ baseGrp x₁ x₂) :
     ∃ a b : Fin 4, w = x₁ ^ a.val * x₂ ^ b.val := by
   obtain ⟨i, j, hij⟩ := h.exists_zpow_mul_of_mem_baseGrp hw
-  obtain ⟨a, ha⟩ := exists_fin_four_of_zpow h.ord_x₁ i
-  obtain ⟨b, hb⟩ := exists_fin_four_of_zpow h.ord_x₂ j
+  obtain ⟨a, ha⟩ := exists_fin4_zpow h.ord_x₁ i
+  obtain ⟨b, hb⟩ := exists_fin4_zpow h.ord_x₂ j
   exact ⟨a, b, by rw [hij, ha, hb]⟩
 
 section KLevel
@@ -155,14 +142,14 @@ theorem U33Frame.m12 (h : LieModel K .PSU 3 3 1) (hf : U33Frame x₁ x₂ lam rh
       tau_x₂ := ?_ }
   · have h2 : α * MulAut.conj lam * α⁻¹ = MulAut.conj lam := by
       rw [show α * MulAut.conj lam * α⁻¹ = MulAut.conj (α lam) from
-          mulAut_conj_conj α lam, hf.alpha_lam]
+          mulAutConj_conjAut α lam, hf.alpha_lam]
     calc MulAut.conj lam * α = (α * MulAut.conj lam * α⁻¹) * α := by
           conv_lhs => rw [← h2]
       _ = α * MulAut.conj lam := by group
-  · calc α * MulAut.conj x₁ * α⁻¹ = MulAut.conj (α x₁) := mulAut_conj_conj α x₁
+  · calc α * MulAut.conj x₁ * α⁻¹ = MulAut.conj (α x₁) := mulAutConj_conjAut α x₁
       _ = MulAut.conj x₁⁻¹ := by rw [hf.alpha_x₁]
       _ = (MulAut.conj x₁)⁻¹ := map_inv (MulAut.conj : K →* MulAut K) x₁
-  · calc α * MulAut.conj x₂ * α⁻¹ = MulAut.conj (α x₂) := mulAut_conj_conj α x₂
+  · calc α * MulAut.conj x₂ * α⁻¹ = MulAut.conj (α x₂) := mulAutConj_conjAut α x₂
       _ = MulAut.conj x₂⁻¹ := by rw [hf.alpha_x₂]
       _ = (MulAut.conj x₂)⁻¹ := map_inv (MulAut.conj : K →* MulAut K) x₂
 

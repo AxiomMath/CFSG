@@ -7,6 +7,12 @@ public import CFSG.RankThree.GF2n.Tim81.Sec4.W0Factor
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveGeneral
 public import CFSG.GroupActions.ThreeTranspositionFixedPoint
 public import CFSG.RankThree.GF2n.Tim81.Sec4.ConjRepLattice
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -95,9 +101,9 @@ private theorem exists_split_fixed_mem_W0
     exact congrArg Subtype.val (hW.1.is_comm.comm
       ⟨a, le_xOf_self V H ha⟩ ⟨b, hW₀ hb.2⟩)
   have ht_split : t ∈ V ⊔ (Pc M V ⊓ W₀) := hstar ⟨htP, htW⟩
-  obtain ⟨v, hvV, w0, hw0, rfl⟩ := exists_mul_of_mem_sup
-    (V := V) (U := Pc M V ⊓ W₀)
-    (le_normalizer_of_comm fun b hb a ha => (hcommV a ha b hb).symm) ht_split
+  obtain ⟨v, hvV, w0, hw0, rfl⟩ := exists_mul_of_sup
+    (N := V) (H := Pc M V ⊓ W₀)
+    (shift_le_normalizer_of_comm fun b hb a ha => (hcommV a ha b hb).symm) ht_split
   have hpv : ∀ p ∈ Pc M V, ⁅p, v⁆ = 1 := by
     intro p hp
     have hc : p ∈ Subgroup.centralizer (V : Set G) := (Subgroup.mem_inf.mp hp).2
@@ -133,7 +139,7 @@ private theorem fixed_mem_W0
       have hwP : w0 ∈ Pc M V := hw0.1
       have hwW : w0 ∈ W₀ := hw0.2
       have heq : conjSubgroup p W₀ = W₀ :=
-        conjSubgroup_eq_self_iff.mpr (hN (hPH hp))
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN (hPH hp))
       have h1 : p * w0 * p⁻¹ ∈ W₀ := by
         rw [← heq]
         exact Subgroup.mem_map.mpr ⟨w0, hwW, by simp [MulAut.conj_apply]⟩
@@ -444,9 +450,9 @@ private theorem sec_data
     obtain ⟨c, rfl⟩ := mem_utri_iff.mp hu
     rw [← map_mul, utriElt_mul_self, map_one]
   have hScard : Nat.card S = 2 ^ (2 * l) := by
-    rw [hS_eq, card_conjSubgroup, card_utri, Nat.card_eq_fintype_card, hl]
+    rw [hS_eq, Stroth80.natCard_conjSubgroup, card_utri, Nat.card_eq_fintype_card, hl]
   have hS'card : Nat.card S' = 2 ^ (2 * l) := by
-    rw [hS'_eq, card_conjSubgroup, card_utri, Nat.card_eq_fintype_card, hl]
+    rw [hS'_eq, Stroth80.natCard_conjSubgroup, card_utri, Nat.card_eq_fintype_card, hl]
   have hSne : S ≠ S' := by
     intro hSS
     exact hne₀ (hS_eq.symm.trans (hSS.trans hS'_eq))
@@ -553,7 +559,7 @@ private theorem tau_mem_fixedSup_of_braid
   have hord' : orderOf (a * b) = 3 := by rw [hadef, hbdef]; exact hord
   have h3 : (a * b) ^ 3 = 1 := by rw [← hord']; exact pow_orderOf_eq_one _
   have hbraid : a * b * a = b * a * b :=
-    CFSG.GroupActions.braid_of_involutions ha2' hb2' h3
+    braid_of_pow_three ha2' hb2' h3
   have hdata := tau_sub_mem_fixedSub_and_commSub h hPH hVH ψ hW₀ hN hPW hx hs
     hSdef hadef hbdef ha2' hb2' hbraid hτW0
   let : Algebra (ZMod 2) F := ZMod.algebra F 2
@@ -680,7 +686,7 @@ private theorem exists_decomp_of_mem_fixedSup
   have hord' : orderOf (a * b) = 3 := by rw [hadef, hbdef]; exact hord
   have h3 : (a * b) ^ 3 = 1 := by rw [← hord']; exact pow_orderOf_eq_one _
   have hbraid : a * b * a = b * a * b :=
-    CFSG.GroupActions.braid_of_involutions ha2' hb2' h3
+    braid_of_pow_three ha2' hb2' h3
   have hconj : conjSubgroup (a * b) S = S' :=
     conjSubgroup_mul_of_braid ha2' hb2' hbraid haS hbS' ha1'
       ⟨a₀, hS_eq⟩ ⟨b₀, hS'_eq⟩
@@ -780,7 +786,7 @@ private theorem exists_tau_decomp
   let τ : Additive (IntMod (Tim79a.xOf V H) hW) := tau ψ x y sW
   have hbraid : ψ (piK V H x) * ψ (piK V H y) * ψ (piK V H x) =
       ψ (piK V H y) * ψ (piK V H x) * ψ (piK V H y) :=
-    CFSG.GroupActions.braid_of_involutions ha2 hb2
+    braid_of_pow_three ha2 hb2
       (by rw [← hord]; exact pow_orderOf_eq_one _)
   have hτW0 : τ ∈ subW hW W₀ := by
     change ((toW hW τ : ↥(Tim79a.xOf V H)) : G) ∈ W₀
@@ -981,7 +987,7 @@ private theorem commutator_commutator_u_Pc_x_eq_one
     rw [Subgroup.commutator_le]
     intro a ha b hb
     have hb' : b = 1 ∨ b = u' :=
-      CFSG.OddStandard.eq_one_or_eq_of_mem_zpowers_of_mul_self hu'2 hb
+      mem_zpowers_involution hu'2 hb
     rcases hb' with rfl | rfl
     · simp
     · exact (hLC ha).2
@@ -1018,9 +1024,9 @@ private theorem exists_decomp_commutator_u_z
     intro a ha b hb
     exact congrArg Subtype.val (hW.1.is_comm.comm
       ⟨a, le_xOf_self V H ha⟩ ⟨b, hW₀ hb.2⟩)
-  obtain ⟨v', hv'V, w₀, hw₀, hv'w⟩ := exists_mul_of_mem_sup
-    (V := V) (U := Pc M V ⊓ W₀)
-    (le_normalizer_of_comm fun b hb a ha => (hcommVW0 a ha b hb).symm)
+  obtain ⟨v', hv'V, w₀, hw₀, hv'w⟩ := exists_mul_of_sup
+    (N := V) (H := Pc M V ⊓ W₀)
+    (shift_le_normalizer_of_comm fun b hb a ha => (hcommVW0 a ha b hb).symm)
     (hstar hc_mem)
   have hw₀W : w₀ ∈ Tim79a.xOf V H := hW₀ hw₀.2
   have hPcentV : Pc M V ≤ Subgroup.centralizer (V : Set G) := by
@@ -1347,8 +1353,8 @@ private theorem commutator_zpowers_le_of_imgK_le
       rw [hsup]
       exact Subgroup.mem_sup_left hp
     rw [sup_comm] at hmem
-    obtain ⟨k, hkK, a, haP₁, hka⟩ := exists_mul_of_mem_sup
-      (V := kOf V H) (U := P₁) (hP₁H.trans (le_normalizer_kOf V H)) hmem
+    obtain ⟨k, hkK, a, haP₁, hka⟩ := exists_mul_of_sup
+      (N := kOf V H) (H := P₁) (hP₁H.trans (le_normalizer_kOf V H)) hmem
     have hkP : k ∈ Pc M V := by
       have hk_eq : k = p * a⁻¹ := by rw [hka]; group
       rw [hk_eq]
@@ -1363,7 +1369,7 @@ private theorem commutator_zpowers_le_of_imgK_le
   rw [Subgroup.commutator_le]
   intro a ha p hp
   have ha' : a = 1 ∨ a = u' :=
-    CFSG.OddStandard.eq_one_or_eq_of_mem_zpowers_of_mul_self hu'2 ha
+    mem_zpowers_involution hu'2 ha
   rcases ha' with rfl | rfl
   · simp
   · exact hP₁V p (hP₁_eq ▸ hp)
@@ -1455,14 +1461,14 @@ private theorem piK_eq_one_of_conjSubgroup_eq
     (hconj : conjSubgroup y V = V) : piK V H ⟨y, hyH⟩ = 1 := by
   have hyM : y ∈ M := by
     rw [← h.toHyp.normalizer_eq]
-    exact conjSubgroup_eq_self_iff.mp hconj
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hconj
   have hyNP : y ∈ Subgroup.normalizer (Pc M V : Set G) :=
     h.toHyp.le_normalizer_Pc hyM
   have hconjP : conjSubgroup y (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr hyNP
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hyNP
   have hpiN : piK V H ⟨y, hyH⟩ ∈
       Subgroup.normalizer (imgK V H (Pc M V) : Set (HBar V H)) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     have h1 := imgK_conjSubgroup (V := V) (H := H) (S := Pc M V) hyH hPH
     rw [hconjP] at h1
     exact h1.symm

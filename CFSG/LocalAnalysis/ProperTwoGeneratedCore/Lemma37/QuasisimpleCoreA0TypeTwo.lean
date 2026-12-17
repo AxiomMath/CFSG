@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0TypeOne
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0TypeTwoBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0TypeTwoTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -251,7 +252,7 @@ theorem false_of_typeTwo (hc : A0Config Q B z u N) (h16 : 16 ≤ Nat.card (a0Ker
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hj'
     refine ⟨k⁻¹ * (s ^ j * ((s ^ j)⁻¹ * (k * x)) * (s ^ j)⁻¹), (a0Kernel Q B N).mul_mem
       ((a0Kernel Q B N).inv_mem hk) ?_, j, by group⟩
-    rw [Setting.conj_eq_of_mem_center hj']
+    rw [conj_of_central hj']
     rcases h.mem_center_iff.mp hj' with h1 | h1 <;> rw [h1]
     · exact (a0Kernel Q B N).one_mem
     · exact hc.centralElt_mem_a0Kernel

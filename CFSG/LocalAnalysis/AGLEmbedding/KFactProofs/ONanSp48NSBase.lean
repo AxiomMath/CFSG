@@ -87,22 +87,6 @@ theorem conj_map_fpsi (e : K ≃* Sp8) (ψ : Sp8 ≃* Sp8) (g : Y) (A : Subgroup
       show g * fpsi e ψ a * g⁻¹ = fpsi e ψ (omg e ψ g a)
       exact (fpsi_omg e ψ g a).symm⟩
 
-theorem mem_normalizer_of_map_conj {H : Subgroup Y} {g : Y}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  constructor
-  · intro ht
-    rw [← h]
-    exact ⟨t, ht, rfl⟩
-  · intro ht
-    rw [← h] at ht
-    obtain ⟨t', ht', hc⟩ := ht
-    have : t' = t := by
-      have h' : g * t' * g⁻¹ = g * t * g⁻¹ := hc
-      simpa using h'
-    rwa [← this]
-
 variable {ψ : Sp8 ≃* Sp8} {Y₀ : Subgroup Y}
 
 theorem omg_wrp_top (hcl : Y₀.comap (emb e) = (wrp (⊤ : Subgroup Sl28)).map ψ.toMonoidHom)

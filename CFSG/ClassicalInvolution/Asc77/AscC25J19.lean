@@ -26,9 +26,7 @@ public import CFSG.ClassicalInvolution.Uniform.UThm2
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001

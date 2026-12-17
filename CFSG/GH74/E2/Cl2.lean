@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.E2.Cl2Main
 public import Mathlib.GroupTheory.Rank
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -111,18 +112,6 @@ omit [Finite X] in
 theorem actV_mk (φ : B →* MulAut X) (hpow : ∀ a : B, a ^ 3 = 1) (g : B) (x : X) :
     actV φ hpow g (x : X ⧸ frattini X) = ((φ g x : X) : X ⧸ frattini X) := by
   simp [actV, aV, quotAut_mk]
-
-theorem V_sq (hX : IsPGroup 2 X) (v : X ⧸ frattini X) : v * v = 1 := by
-  induction v using QuotientGroup.induction_on with
-  | H g =>
-    rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
-    exact mul_self_mem_frattini hX g
-
-theorem V_comm (hX : IsPGroup 2 X) (v w : X ⧸ frattini X) : v * w = w * v := by
-  have hi : ∀ z : X ⧸ frattini X, z⁻¹ = z := fun z => inv_eq_of_mul_eq_one_right (V_sq hX z)
-  calc v * w = (v * w)⁻¹ := (hi (v * w)).symm
-    _ = w⁻¹ * v⁻¹ := mul_inv_rev v w
-    _ = w * v := by rw [hi v, hi w]
 
 theorem card_V_le (hX : IsPGroup 2 X) (h4 : FourGen X) : Nat.card (X ⧸ frattini X) ≤ 16 := by
   have h := FourGen.relIndex_le h4 (H := ⊤) (R := frattini X)
@@ -511,7 +500,7 @@ variable {X B : Type*} [Group X] [Finite X] [Group B]
 
 theorem abInv2_top (hX : IsPGroup 2 X) (α β : MulAut (X ⧸ frattini X)) :
     AbInv2 α β (⊤ : Subgroup (X ⧸ frattini X)) :=
-  ⟨fun x _ y _ => V_comm hX x y, fun _ _ => Subgroup.mem_top _, fun _ _ => Subgroup.mem_top _⟩
+  ⟨fun x _ y _ => Q8.V_comm hX x y, fun _ _ => Subgroup.mem_top _, fun _ _ => Subgroup.mem_top _⟩
 
 omit [Finite X] in
 theorem actV_pow3 (φ : B →* MulAut X) (hpow : ∀ a : B, a ^ 3 = 1) (g : B) :
@@ -530,12 +519,6 @@ theorem actV_gW (φ : B →* MulAut X) (hpow : ∀ a : B, a ^ 3 = 1) (a₀ b₀ 
     actV φ hpow (gW a₀ b₀ w) = gAut (actV φ hpow a₀) (actV φ hpow b₀) w := by
   cases w <;> simp [gW, gAut, map_mul, map_inv]
 
-theorem fix_pow {P : Type*} [Group P] (f : MulAut P) {v : P} (h : f v = v) (n : ℕ) :
-    (f ^ n) v = v := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
 theorem wsub_w0_eq_bot (hX : IsPGroup 2 X) {φ : B →* MulAut X} (hpow : ∀ a : B, a ^ 3 = 1)
     (hfix : ∀ x : X, (∀ b : B, (φ b x) * x⁻¹ ∈ frattini X) → x ∈ frattini X) (a₀ b₀ : B)
     (hgen : ∀ g : B, ∃ i j : ℕ, g = a₀ ^ i * b₀ ^ j) :
@@ -547,7 +530,7 @@ theorem wsub_w0_eq_bot (hX : IsPGroup 2 X) {φ : B →* MulAut X} (hpow : ∀ a 
   have hall : ∀ g : B, actV φ hpow g (x : X ⧸ frattini X) = x := by
     intro g
     obtain ⟨i, j, rfl⟩ := hgen g
-    rw [map_mul, MulAut.mul_apply, map_pow, map_pow, fix_pow _ hvb j, fix_pow _ hva i]
+    rw [map_mul, MulAut.mul_apply, map_pow, map_pow, szh2_pow_apply_eq _ hvb j, szh2_pow_apply_eq _ hva i]
   have hx : x ∈ frattini X := by
     refine hfix x fun g => ?_
     have h := hall g

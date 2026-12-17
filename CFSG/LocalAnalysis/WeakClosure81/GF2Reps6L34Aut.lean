@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.GH74.Uniqueness.Bender.AutFixed
 import CFSG.GroupTheory.CommuteOfSqEqOne
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem commute_of_mem {B : Subgroup (MulAut S)}
     rw [pow_two]
     exact hB2 _ (B.mul_mem h h')
   have hc : conjAutS r * conjAutS r' = conjAutS r' * conjAutS r :=
-    CFSG.commute_of_sq_eq_one h1 h2 h3
+    mul_comm_of_sq h1 h2 h3
   have hmap : conjAutS (r * r') = conjAutS (r' * r) := by rw [map_mul, map_mul, hc]
   have heq : r * r' = r' * r := conjAutS_injective hmap
   simpa using congrArg (fun t : R => (t : Equiv.Perm (Fin 42))) heq

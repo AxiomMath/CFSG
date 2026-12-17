@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_12
 
 public section
 
@@ -12,26 +13,6 @@ namespace CFSG.Quasithin.H13.Case4Fix
 open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
-
-theorem prime_dvd_card_of_isPSL_two {X : Type} [Group X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : IsPSL 2 p 1 X) : p ∣ Nat.card X := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hcard : Nat.card X = ((p ^ 1) ^ (2 * (2 - 1) / 2) *
-      ∏ i ∈ Finset.Icc 2 2, ((p ^ 1) ^ i - 1)) / Nat.gcd 2 (p ^ 1 - 1) := by
-    rw [Nat.card_congr e.toEquiv,
-      ← Nat.card_congr (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2
-        K).toEquiv,
-      CFSG.OrderReductions.LinearOrders.card_projectiveSpecialLinear K 2 (by norm_num), hK]
-  have hodd : Odd p := hp.odd_of_ne_two hp2
-  have hg : Nat.gcd 2 (p ^ 1 - 1) = 2 := by
-    rw [pow_one]
-    exact Nat.gcd_eq_left (even_iff_two_dvd.mp (Nat.Odd.sub_odd hodd odd_one))
-  rw [hg] at hcard
-  simp only [pow_one, show 2 * (2 - 1) / 2 = 1 by norm_num, Finset.Icc_self,
-    Finset.prod_singleton] at hcard
-  have h2 : 2 ∣ p ^ 2 - 1 := even_iff_two_dvd.mp (Nat.Odd.sub_odd hodd.pow odd_one)
-  rw [hcard, Nat.mul_div_assoc _ h2]
-  exact Dvd.intro _ rfl
 
 theorem card_quot_dvd_card {H L X : Subgroup G} [Finite G]
     (hHL : H ≤ Subgroup.normalizer (L : Set G)) (hs : IsSimpleGroup (↥H ⧸ CFSG.pCore 2 ↥H))

@@ -8,33 +8,6 @@ namespace CFSG.EvenSporadicStandard.M12Std.SolomonK
 
 open CFSG.Open
 
-theorem charP_two_of_card {F : Type} [Field F] [Finite F] {f : ℕ} (_hf : 1 ≤ f)
-    (h : Nat.card F = 2 ^ f) : CharP F 2 := by
-  let := Fintype.ofFinite F
-  have hp : (ringChar F).Prime := CharP.char_is_prime F (ringChar F)
-  rcases FiniteField.card F (ringChar F) with ⟨n, _hn, hcard⟩
-  have hcard' : Nat.card F = (ringChar F) ^ (n : ℕ) := by
-    rw [Nat.card_eq_fintype_card]
-    exact hcard
-  have hdvd : ringChar F ∣ 2 ^ f := by
-    rw [← h, hcard']
-    exact dvd_pow_self _ n.ne_zero
-  have hp2 : ringChar F = 2 := by
-    have h2 : ringChar F ∣ 2 := hp.dvd_of_dvd_pow hdvd
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2
-  exact ringChar.of_eq hp2
-
-private lemma nilpotent_pow_card_eq_zero {ι : Type} [Fintype ι] [DecidableEq ι]
-    {F : Type} [Field F] {N : Matrix ι ι F} (hN : IsNilpotent N) :
-    N ^ Fintype.card ι = 0 := by
-  have hchar : N.charpoly = Polynomial.X ^ Fintype.card ι := by
-    have hnil : IsNilpotent (N.charpoly - Polynomial.X ^ Fintype.card ι) :=
-      Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hN
-    exact sub_eq_zero.mp hnil.eq_zero
-  have h := Matrix.aeval_self_charpoly N
-  rw [hchar] at h
-  simpa using h
-
 theorem pow_four_eq_one_proj {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
     [Finite F] [CharP F 2] (hι : Fintype.card ι ≤ 4) (H : Subgroup (GL ι F))
     (y : StatedProj H) (hy : ∃ k : ℕ, y ^ 2 ^ k = 1) : y ^ 4 = 1 := by

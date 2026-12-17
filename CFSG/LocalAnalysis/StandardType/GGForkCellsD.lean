@@ -9,19 +9,20 @@ namespace CFSG.StandardType
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 private theorem ggD4_swap (j : Fin 4) (hj : j = 0 ∨ j = 2 ∨ j = 3) :
-    ∀ i j' : Fin 4, CartanMatrix.D 4 (Equiv.swap (0 : Fin 4) j i)
-      (Equiv.swap (0 : Fin 4) j j') = CartanMatrix.D 4 i j' := by
+    ∀ i j' : Fin 4, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (Equiv.swap (0 : Fin 4) j i)
+      (Equiv.swap (0 : Fin 4) j j') = (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j' := by
   rcases hj with h | h | h <;> subst h <;> intro i j' <;>
     fin_cases i <;> fin_cases j' <;> decide +kernel
 
 private theorem ggD8_swap :
-    ∀ i j' : Fin 8, CartanMatrix.D 8 (Equiv.swap (6 : Fin 8) 7 i)
-      (Equiv.swap (6 : Fin 8) 7 j') = CartanMatrix.D 8 i j' := by
+    ∀ i j' : Fin 8, (CartanMatrix.D 8).submatrix Fin.rev Fin.rev (Equiv.swap (6 : Fin 8) 7 i)
+      (Equiv.swap (6 : Fin 8) 7 j') = (CartanMatrix.D 8).submatrix Fin.rev Fin.rev i j' := by
   intro i j'
   fin_cases i <;> fin_cases j' <;> decide +kernel
 
 theorem ggForkShapeBCD_D4 {Λ : Type} {C : Matrix Λ Λ ℤ} {b : Λ} (e : Fin 4 ≃ Λ)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D 4 i j) (hb : b = e 0 ∨ b = e 2 ∨ b = e 3) :
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j)
+    (hb : b = e 0 ∨ b = e 2 ∨ b = e 3) :
     GGForkShapeBCD C b := by
   rcases hb with hb | hb | hb
   · exact ⟨1, e, hb.symm, Or.inr (Or.inr ⟨le_rfl, hC⟩)⟩
@@ -41,7 +42,8 @@ theorem ggForkShapeBCD_D4 {Λ : Type} {C : Matrix Λ Λ ℤ} {b : Λ} (e : Fin 4
       exact ggD4_swap 3 (Or.inr (Or.inr rfl)) i j'
 
 theorem ggForkAffineCell_D8 {Λ : Type} {C : Matrix Λ Λ ℤ} {b : Λ} (e : Fin 8 ≃ Λ)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D 8 i j) (hb : b = e 6 ∨ b = e 7) :
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D 8).submatrix Fin.rev Fin.rev i j)
+    (hb : b = e 6 ∨ b = e 7) :
     GGForkAffineCell C b := by
   rcases hb with hb | hb
   · refine Or.inr (Or.inr (Or.inr (Or.inl
@@ -56,10 +58,12 @@ theorem ggForkAffineCell_D8 {Λ : Type} {C : Matrix Λ Λ ℤ} {b : Λ} (e : Fin
 
 theorem ggForkCell_D {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ} {b c : Λ} (n : ℕ)
     (hn : 1 ≤ n) (e : Fin (n + 3) ≃ Λ)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D (n + 3) i j) (hF : GGForkMatrix C b c) :
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D (n + 3)).submatrix Fin.rev Fin.rev i j)
+    (hF : GGForkMatrix C b c) :
     GGForkShapeBCD C b ∨
       (¬ GGAttachNullPos C c ∧ (¬ GGAttachNullPos C b ∨ GGForkAffineCell C b)) := by
-  have hleaf : GGLeafPos (CartanMatrix.D (n + 3)) (e.symm b) (e.symm c) := hF.leafPos e hC
+  have hleaf : GGLeafPos ((CartanMatrix.D (n + 3)).submatrix Fin.rev Fin.rev) (e.symm b)
+      (e.symm c) := hF.leafPos e hC
   rcases eq_or_lt_of_le hn with h1 | h2
   · have hn1 : n = 1 := h1.symm
     subst hn1

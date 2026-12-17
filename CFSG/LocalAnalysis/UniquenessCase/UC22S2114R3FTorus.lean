@@ -12,10 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial Matrix
 
-private theorem uc22s2114r3f_card_sub_one {f : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData 2 f K) : Nat.card K - 1 = (2 ^ f - 1) * (2 ^ f + 1) := by
-  rw [h.card, show 2 * f = f * 2 by ring, pow_mul, mul_comm, ← Nat.sq_sub_sq (2 ^ f) 1, one_pow]
-
 private theorem uc22s2114r3f_modEq {f r : ℕ} (hrq : r ∣ 2 ^ f - 1) : 2 ^ f ≡ 1 [MOD r] :=
   ((Nat.modEq_iff_dvd' Nat.one_le_two_pow).mpr hrq).symm
 
@@ -64,12 +60,12 @@ private theorem uc22s2114r3f_factorization_aux {f r N O : ℕ} (hf : 1 ≤ f) (h
       3 * (2 ^ f - 1).factorization r := by
     calc (∏ j ∈ Finset.range 3, ((2 ^ f) ^ (2 * (j + 1)) - 1)).factorization r
         = ∑ j ∈ Finset.range 3, ((2 ^ f) ^ (2 * (j + 1)) - 1).factorization r := by
-          rw [Nat.factorization_prod hsub, Finsupp.finsetSum_apply]
+          rw [Nat.factorization_prod hsub, sum_apply]
       _ = ∑ _j ∈ Finset.range 3, (2 ^ f - 1).factorization r := Finset.sum_congr rfl hterm
       _ = 3 * (2 ^ f - 1).factorization r := by simp
   rw [Nat.factorization_mul (mul_ne_zero hqN hprod0) hO0, Nat.factorization_mul hqN hprod0,
-    Finsupp.add_apply, Finsupp.add_apply, hprodfac, Nat.factorization_eq_zero_of_not_dvd hO,
-    Nat.factorization_pow, Finsupp.smul_apply, hqfac, smul_zero]
+    add_apply, add_apply, hprodfac, Nat.factorization_eq_zero_of_not_dvd hO,
+    Nat.factorization_pow, smul_apply, hqfac, smul_zero]
   ring
 
 private theorem uc22s2114r3f_factorization_card_hypSU {f : ℕ} {K : Type} [Field K] [Finite K]
@@ -94,7 +90,7 @@ private theorem uc22s2114r3f_factorization_card_hypPSU {f : ℕ} {K : Type} [Fie
     exact absurd (Nat.le_of_dvd (by norm_num) h2) (by omega)
   have hS := uc22s2114r3f_factorization_card_hypSU h hε hr hr5 hrq
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (hypScalars h 3 ε),
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hrZ, add_zero] at hS
   exact hS
 

@@ -19,18 +19,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB CFSG.SeitzReduction.SymplecticPilot
 open CFSG.Open (StatedSp)
 
-private theorem isComponentOf_comap_of_le_range {X Y : Type*} [Group X] [Group Y]
-    (f : X →* Y) (hf : Function.Injective f) {L K : Subgroup Y}
-    (h : CFSG.Assembly.IsComponentOf L K) (hK : K ≤ f.range) :
-    CFSG.Assembly.IsComponentOf (L.comap f) (K.comap f) := by
-  have hL : L ≤ f.range := h.1.trans hK
-  have hmap : (L.comap f).map f = L := Subgroup.map_comap_eq_self hL
-  have hq : CFSG.Assembly.IsQuasisimple ((L.comap f).map f) := by
-    rw [hmap]
-    exact h.2.2
-  exact ⟨Subgroup.comap_mono h.1, CFSG.Assembly.IsSubnormal.comap f h.2.1,
-    CFSG.Assembly.IsQuasisimple.of_mulEquiv ((L.comap f).equivMapOfInjective f hf) hq⟩
-
 private theorem mem_centralizer_mul_iff {M : Type*} [Group M] {L' : Subgroup M} {z x y : M}
     (hz : z ∈ Subgroup.centralizer (L' : Set M)) (hy : y ∈ L') :
     y ∈ Subgroup.centralizer ({z * x} : Set M) ↔
@@ -131,7 +119,7 @@ private theorem mem_centralizer_of_mem_center {K : Type} [Field K] {m : ℕ} [Ch
     exact Subgroup.mem_centralizer_iff.mp hz.2 (φ l) (hmemφ l)
   have hg1 : g = 1 := by
     have hbot : Subgroup.center (StatedSp m K) = ⊥ :=
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := m) (F := K)
+      Timmesfeld.Transvection.center_statedSp_eq_bot (n := m) (K := K)
         (by omega)
     rw [hbot] at hgZ
     exact Subgroup.mem_bot.mp hgZ
@@ -208,7 +196,7 @@ private theorem exists_component_of_centralizer {K : Type} [Field K] {m : ℕ} {
   have hKeq : L' ⊓ Subgroup.centralizer (D' : Set M) =
       (Subgroup.centralizer ({diagSp K m t₀} : Set (StatedSp m K))).map φ :=
     inf_centralizer_sup_eq_map φ hφi hφL ht₀ (by group) inf_le_right hD'
-  have h := isComponentOf_comap_of_le_range φ hφi hJ (by rw [hφL]; exact inf_le_left)
+  have h := ComponentClassification.OddClassSelector.isComponentOf_comap_of_le_range φ hφi hJ (by rw [hφL]; exact inf_le_left)
   rwa [hKeq, Subgroup.comap_map_eq_self_of_injective hφi] at h
 
 private theorem zpowers_diagSp_isPGroup {K : Type} [Field K] {m : ℕ} {p : ℕ} {M : Type}
@@ -294,7 +282,7 @@ theorem ggTorusGenTableBRk_Sp {K : Type} [Field K] {m : ℕ}
   obtain ⟨t₀, -, hJ0⟩ := exists_component_of_centralizer hφi hφL hEφ hD'E
     (eq_sup_zpowers_of_le hdec hD'E hCD' hD'E₁) hJ
   obtain ⟨x, j, ⟨k', hxk'⟩, hxj, hdxJ⟩ :=
-    exists_diagSp_mem_of_isComponentOf_centralizer_Sp p t₀ hJ0
+    exists_diagSp_mem_aux p t₀ hJ0
   obtain ⟨hSpg, hScent, hSJ⟩ :=
     zpowers_diagSp_isPGroup hp hφL hE₁E hEφ hxk' (Subgroup.mem_comap.mp hdxJ)
   refine ⟨Subgroup.zpowers (φ (diagSp K m x)),

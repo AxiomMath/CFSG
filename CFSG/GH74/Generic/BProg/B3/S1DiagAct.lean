@@ -21,8 +21,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
@@ -71,6 +69,9 @@ public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.Algebra.CharP.Invertible
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
 
 public section
 
@@ -122,7 +123,7 @@ theorem exists_quaternion_pair {X : Type} [Group X] {F : Type} [Field F] [Finite
     rw [hrm]
     linear_combination -h
   refine ⟨h2, ?_⟩
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  have hF2 : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   obtain ⟨⟨a, b, hab⟩, H⟩ := odd_field_two_dimensional_quaternion_matrices hF2
   obtain ⟨hdI, hdJ, hII, hJJ, hIJ, -⟩ := H a b hab
   let I' : SL(2, F) := ⟨quatI F, hdI⟩

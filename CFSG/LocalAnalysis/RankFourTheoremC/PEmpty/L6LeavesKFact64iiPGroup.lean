@@ -37,7 +37,7 @@ theorem isMetacyclic_of_omega_not_mem_frattini {A : Type} [Group A] [Finite A] {
     have hE'C : E' ≤ C := by
       rintro _ ⟨e, he, rfl⟩
       refine ⟨hΩ _ e.2 ?_, ⟨e, hEQ₁ he, rfl⟩⟩
-      have := (SU1.isElemAbelian_iff.mp hE).2 e he
+      have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 e he
       have h2 := congrArg Subtype.val this
       simpa using h2
     have hE'card : Nat.card E' = p ^ k := by

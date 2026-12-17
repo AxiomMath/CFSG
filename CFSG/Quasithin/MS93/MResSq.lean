@@ -9,6 +9,7 @@ public import CFSG.Quasithin.MS93.ASC134C5
 public import CFSG.Quasithin.MS93.ASC134NC5
 public import CFSG.Quasithin.MS93.MRes46
 public import CFSG.Quasithin.MS93.MResC13
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -44,7 +45,7 @@ theorem card_zq_le_of_sq {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {F
     intro u hu
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact isMulCommutative_subgroup_iff.mp h.isElemAbelian_Xq.1 z hz.1 u (hUX hu)
+    exact wsup_isMulCommutative_iff.mp h.isElemAbelian_Xq.1 z hz.1 u (hUX hu)
   have hcardU : Nat.card ↥(Uq M T L) = Fintype.card F ^ 3 := by
     rw [card_eq_of_natural c.via.2.2.2.2, Nat.card_eq_fintype_card]
   have hcardX : Nat.card ↥(Xq M) = Nat.card ↥(Zq M L) * Fintype.card F ^ 3 := by
@@ -52,18 +53,18 @@ theorem card_zq_le_of_sq {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {F
   have hcardZ0 : Nat.card ↥(Z0q M T) = Nat.card ↥(Zq M L) * Fintype.card F ^ 3 := by
     rw [← hXZ, hcardX]
   have hab := adj_baseA_baseB (puAmalgam h.le)
-  have hbase := isMVtx_baseA (puAmalgam h.le)
+  have hbase := PU.isMVtx_baseA (puAmalgam h.le)
   have hU : (Uq M T L ⊓ Subgroup.centralizer (T : Set G)).relIndex (Uq M T L) =
       Fintype.card F := by
     have := c.relIndex_zh hbase hab
-    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, S46.relIndex_imM h.le (normalClosureIn_le _ _),
+    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, S33.relIndex_imM h.le (normalClosureIn_le _ _),
       ← S46.relIndex_Uq_inf_centralizer h c.via] at this
   have hrelA : (omegaOneCenterOf T).relIndex (Z0q M T) = Fintype.card F := by
     rw [← S46.relIndex_Uq_inf_centralizer h c.via]
     exact hU
   have hcardA : Nat.card ↥(Z0q M T) = Fintype.card F * Nat.card ↥(omegaOneCenterOf T) := by
     have := Subgroup.relIndex_mul_card (omegaOneCenterOf T) (Z0q M T)
-    rw [hrelA, inf_of_le_left (le_normalClosureIn ((PU.omegaOneCenterOf_le T).trans h.le))] at this
+    rw [hrelA, inf_of_le_left (le_normalClosureIn ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T).trans h.le))] at this
     exact this.symm
   have hAeq : Nat.card ↥(omegaOneCenterOf T) =
       Fintype.card F ^ 2 * Nat.card ↥(Zq M L) := by
@@ -79,15 +80,6 @@ theorem card_zq_le_of_sq {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {F
     simpa [pow_two] using hsq'
   exact Nat.le_of_mul_le_mul_right hmain Nat.card_pos
 
-private theorem card_zloc {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
-    (h : PUHyp M T L) {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ) :
-    Nat.card ↥(Zloc h.le L δ) = Nat.card ↥(Zq M L) := by
-  obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hδ
-  rw [zloc_smul h, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have hbase : Zloc h.le L (baseA (puAmalgam h.le)) = imM h.le (Zq M L) :=
-    puTrans_baseA h.le (S4A.Zq_normal h)
-  rw [hbase, S45.card_imM h.le Zq_le]
-
 theorem zloc_le_hloc_of_card_zq {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
     {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(StatedSL 3 F)} (c : Ctx M T L φ)
     (hZq : Nat.card ↥(Zq M L) ≤ Fintype.card F ^ 2)
@@ -100,7 +92,7 @@ theorem zloc_le_hloc_of_card_zq {G : Type} [Group G] [Finite G] {M T L : Subgrou
   have ha6 : Even (a - 6) := (Nat.even_sub (by omega)).mpr (iff_of_true ha (by decide))
   have hHc := c.card_hloc hp (x := a - 6) ha6 (by omega) (by omega)
   rw [show a - 6 + 6 = a by omega] at hHc
-  have hZc : Nat.card ↥(Zloc h.le L (p a)) = Nat.card ↥(Zq M L) := card_zloc h hM
+  have hZc : Nat.card ↥(Zloc h.le L (p a)) = Nat.card ↥(Zq M L) := GH74.QTGen4.ThmE.card_zloc h hM
   have hHZ : Hloc h.le L (p a) ≤ Zloc h.le L (p a) :=
     (Subgroup.commutator_mono (c.vcirc_le_vv _) le_rfl).trans (c.commutator_vv_qv_le_zloc hM)
   have hcard : Nat.card ↥(Zloc h.le L (p a)) ≤ Nat.card ↥(Hloc h.le L (p a)) := by
@@ -141,21 +133,21 @@ theorem case13_of_sq {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   have hZV : c.HZV := hQ2a G M T L F φ c hq
   obtain ⟨p, hp⟩ := c.exists_isGoodPath_of_ctx 28
   have hα := c.isMVtx_of_isGoodPath hp (k := 34) (by omega) (by decide)
-  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (isMVtx_baseA _)
+  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (PU.isMVtx_baseA _)
   have hZq : Nat.card ↥(Zq M L) ≤ Fintype.card F ^ 2 := card_zq_le_of_sq c hsq
   obtain ⟨ψ₀, hψ₀, hU₀, hHc, hF4, hF3, hZL, h₁, h₂, h₃⟩ :=
     c.exists_case13_of_isGoodPath h14 hSQ hZV (hQ2b_of_card_zq h14 hSQ c hZV hZq)
       (hp.smul g) (by omega) hg
   have hab := adj_baseA_baseB (puAmalgam h.le)
-  have hA := isMVtx_baseA (puAmalgam h.le)
+  have hA := PU.isMVtx_baseA (puAmalgam h.le)
   have hT : (pCoreOf 2 M).relIndex T = Fintype.card F ^ 2 := by
     have := c.relIndex_qv hA hab
     rwa [puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le, puAmalgam.qv_baseB,
-      S46.relIndex_imM h.le h.le] at this
+      S33.relIndex_imM h.le h.le] at this
   have hU : (Uq M T L ⊓ Subgroup.centralizer (T : Set G)).relIndex (Uq M T L) =
       Fintype.card F := by
     have := c.relIndex_zh hA hab
-    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, S46.relIndex_imM h.le (normalClosureIn_le _ _),
+    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, S33.relIndex_imM h.le (normalClosureIn_le _ _),
       ← S46.relIndex_Uq_inf_centralizer h hφ] at this
   have hHZ : Hloc h.le L (baseA _) ≤ Zloc h.le L (baseA _) :=
     (Subgroup.commutator_mono (c.vcirc_le_vv _) le_rfl).trans (c.commutator_vv_qv_le_zloc hA)

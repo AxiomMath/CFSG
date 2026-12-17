@@ -94,7 +94,7 @@ theorem sylow_cent_xv :
       (Subgroup.centralizer ({xv 1} : Set (C K))) := by
   have hSp : IsPGroup 2 ↥(U K ⊓ Subgroup.centralizer ({xv 1} : Set (C K))) :=
     isSylowTwoOf_U_top.2.1.to_le inf_le_left
-  obtain ⟨S₂, hS₂, hSS₂⟩ := EscapingLocal.exists_isSylowTwoOf_ge inf_le_right hSp
+  obtain ⟨S₂, hS₂, hSS₂⟩ := Loc442Q.exists_sylowTwo_ge inf_le_right hSp
   have hcard : Nat.card S₂ ≤ Nat.card ↥(U K ⊓ Subgroup.centralizer ({xv 1} : Set (C K))) := by
     rw [card_U_inf_cent_xv]
     exact card_le_of_le_cent_xv hS₂.1 hS₂.2.1

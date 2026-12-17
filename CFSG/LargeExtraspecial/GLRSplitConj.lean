@@ -203,11 +203,11 @@ theorem exists_conj_mem {L₁ : Subgroup G} (hL₁X : L₁ ≤ C.X)
     calc v + (u + v) + u = (v + v) + (u + u) := by abel
       _ = 0 := by rw [ZModModule.add_self, ZModModule.add_self, add_zero]
   have hzc : ∀ g : Λ.L, q₀ * l₁ g * q₀⁻¹ * (g : G)⁻¹ ∈ zpowers S.z := fun g => by
-    rw [Setting.mem_zpowers_iff_of_mul_self S.z_mul_z]
+    rw [SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z]
     exact hz g
   have hcen : ∀ (g : Λ.L) (y : G), y ∈ zpowers S.z → (g : G) * y = y * g := by
     intro g y hy
-    rcases (Setting.mem_zpowers_iff_of_mul_self S.z_mul_z).mp hy with rfl | rfl
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z).mp hy with rfl | rfl
     · rw [mul_one, one_mul]
     · exact S.z_comm (Λ.L_le_M g.2)
   have hl₁1 : l₁ 1 = 1 := by

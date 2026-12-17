@@ -143,7 +143,7 @@ theorem exists_commutator_not_mem (hσ : Function.Surjective σ) (hker : IsPGrou
   have hnot : ¬ imgOf σ D ≤ V := fun hle => by
     have := Subgroup.card_le_of_le hle
     omega
-  obtain ⟨p, hp, hpV⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨p, hp, hpV⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨dc, hdc, hdp⟩ := hp
   have hdD : (dc : G) ∈ D := Subgroup.mem_subgroupOf.mp hdc
   refine ⟨dc, hdD, fun y hy hyN hcomm => ?_⟩

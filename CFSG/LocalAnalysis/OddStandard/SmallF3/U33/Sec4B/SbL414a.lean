@@ -13,17 +13,11 @@ variable {G : Type} [Group G] {t τ ω : G}
 private def D8mem (t τ ω x : G) : Prop :=
   x = 1 ∨ x = τ ∨ x = t ∨ x = t * τ ∨ x = ω ∨ x = ω * τ ∨ x = t * ω ∨ x = t * ω * τ
 
-private lemma mul_self_eq_one_of_sq {a : G} (h : a ^ 2 = 1) : a * a = 1 := by
-  rwa [pow_two] at h
-
-private lemma inv_eq_self_of_sq {a : G} (h : a ^ 2 = 1) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_left (mul_self_eq_one_of_sq h)
-
 theorem om_tau_comm (ht2 : t ^ 2 = 1) (hω2 : ω ^ 2 = 1) (_hτ2 : τ ^ 2 = 1) (htτ : t * τ = τ * t)
     (hω : ω * t * ω⁻¹ = t * τ) : ω * τ = τ * ω := by
   have ht2' : t * t = 1 := mul_self_eq_one_of_sq ht2
   have hω2' : ω * ω = 1 := mul_self_eq_one_of_sq hω2
-  have hω_inv : ω⁻¹ = ω := inv_eq_self_of_sq hω2
+  have hω_inv : ω⁻¹ = ω := sq_eq_one_inv hω2
   have hω' : ω * t * ω = t * τ := by simpa only [hω_inv] using hω
   have hτeq : τ = t * ω * t * ω := by
     calc τ = t * (t * τ) := by rw [← mul_assoc, ht2', one_mul]
@@ -38,7 +32,7 @@ theorem om_tau_comm (ht2 : t ^ 2 = 1) (hω2 : ω ^ 2 = 1) (_hτ2 : τ ^ 2 = 1) (
 theorem tau_mem_closure (ht2 : t ^ 2 = 1) (hω2 : ω ^ 2 = 1) (_hτ2 : τ ^ 2 = 1)
     (_htτ : t * τ = τ * t) (hω : ω * t * ω⁻¹ = t * τ) : τ ∈ closure ({t, ω} : Set G) := by
   have ht2' : t * t = 1 := mul_self_eq_one_of_sq ht2
-  have hω_inv : ω⁻¹ = ω := inv_eq_self_of_sq hω2
+  have hω_inv : ω⁻¹ = ω := sq_eq_one_inv hω2
   have hω' : ω * t * ω = t * τ := by simpa only [hω_inv] using hω
   have hτeq : τ = t * ω * t * ω := by
     calc τ = t * (t * τ) := by rw [← mul_assoc, ht2', one_mul]
@@ -59,8 +53,8 @@ theorem mem_closure_t_om_iff (ht2 : t ^ 2 = 1) (hω2 : ω ^ 2 = 1) (hτ2 : τ ^ 
   have ht2' : t * t = 1 := mul_self_eq_one_of_sq ht2
   have hω2' : ω * ω = 1 := mul_self_eq_one_of_sq hω2
   have hτ2' : τ * τ = 1 := mul_self_eq_one_of_sq hτ2
-  have hω_inv : ω⁻¹ = ω := inv_eq_self_of_sq hω2
-  have ht_inv : t⁻¹ = t := inv_eq_self_of_sq ht2
+  have hω_inv : ω⁻¹ = ω := sq_eq_one_inv hω2
+  have ht_inv : t⁻¹ = t := sq_eq_one_inv ht2
   have hω' : ω * t * ω = t * τ := by simpa only [hω_inv] using hω
   have hωτ : ω * τ = τ * ω := om_tau_comm ht2 hω2 hτ2 htτ hω
   have hωt : ω * t = t * ω * τ := by
@@ -141,7 +135,7 @@ theorem invol_closure_t_om (ht2 : t ^ 2 = 1) (hω2 : ω ^ 2 = 1) (hτ2 : τ ^ 2 
     c = τ ∨ c = t ∨ c = t * τ ∨ c = ω ∨ c = ω * τ := by
   have ht2' : t * t = 1 := mul_self_eq_one_of_sq ht2
   have hτ2' : τ * τ = 1 := mul_self_eq_one_of_sq hτ2
-  have hω_inv : ω⁻¹ = ω := inv_eq_self_of_sq hω2
+  have hω_inv : ω⁻¹ = ω := sq_eq_one_inv hω2
   have hω' : ω * t * ω = t * τ := by simpa only [hω_inv] using hω
   have hωτ : ω * τ = τ * ω := om_tau_comm ht2 hω2 hτ2 htτ hω
   have hτeq : τ = t * ω * t * ω := by

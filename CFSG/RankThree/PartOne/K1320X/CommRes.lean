@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K156.Full
 public import CFSG.RankThree.PartOne.S13K.Assembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,14 +36,6 @@ theorem le_centralizer_theta_of_quasisimple {p : ℕ} (hp : p.Prime) {e : G} {I 
   have hθle : θC ⊓ C = θC := inf_of_le_left (Subgroup.map_subtype_le _)
   rw [hθle] at h2
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h2
-
-omit [Finite G] in
-theorem le_centralizer_symm {H K : Subgroup G}
-    (h : H ≤ Subgroup.centralizer (K : Set G)) : K ≤ Subgroup.centralizer (H : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  exact ((Subgroup.mem_centralizer_iff.1 (h hx)) k hk).symm
 
 theorem commute_of_hasTwoSub (hS : SchreierFor InCatalog) (hTwo : TwoActionInputs)
     (h106 : K156.Full106Stmt) {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}

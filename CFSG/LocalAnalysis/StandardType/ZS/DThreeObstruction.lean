@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.DThreeConfig
 public import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 import CFSG.LocalAnalysis.StandardType.ZS.ReflHyp
 import CFSG.LocalAnalysis.StandardType.ZS.UnitaryObstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -34,15 +35,6 @@ private theorem list_prod_mul_self_of_involutions {M : Type*} [Group M] :
         _ = a * (a * l.prod) * l.prod := by rw [← hacomm.eq]
         _ = (a * a) * (l.prod * l.prod) := by group
         _ = 1 := by rw [ha, hl, one_mul]
-
-private theorem commute_subtype_coe_iff {M : Type*} [Group M] {N : Subgroup M} {a b : N} :
-    Commute (a : M) (b : M) ↔ Commute a b := by
-  rw [commute_iff_eq, commute_iff_eq]
-  constructor
-  · intro h
-    exact Subtype.ext (by simpa using h)
-  · intro h
-    simpa using congrArg (Subtype.val) h
 
 omit [Module.Finite (ZMod p) U] in
 private theorem prod_reflection_apply (hp : p ≠ 2) (k : ℕ) :
@@ -575,7 +567,7 @@ private theorem frame_commute_data (hirr : AbsIrred p A)
   have hcommR : ∀ i j, i ≠ j →
       Commute (Module.reflection (hφ i)) (Module.reflection (hφ j)) := by
     intro i j hij
-    have h := (commute_subtype_coe_iff (N := A) (a := r i) (b := r j)).mpr (hcommA i j hij)
+    have h := (commute_subtype_coe_iff (H := A) (a := r i) (b := r j)).mpr (hcommA i j hij)
     rwa [hrR i, hrR j] at h
   have hneR : ∀ i j, i ≠ j →
       Module.reflection (hφ i) ≠ Module.reflection (hφ j) := by
@@ -627,7 +619,7 @@ theorem natCard_not_commute_eq_four_of_scalarFrame (hp : p ≠ 2) (hirr : AbsIrr
     exact hprod
   have htz : Commute t z := commute_of_commute_mk_center hirr hn ht hcommquot
   have hzt_amb : Commute (z : U ≃ₗ[ZMod p] U) (t : U ≃ₗ[ZMod p] U) :=
-    ((commute_subtype_coe_iff (N := A) (a := t) (b := z)).mpr htz).symm
+    ((commute_subtype_coe_iff (H := A) (a := t) (b := z)).mpr htz).symm
   obtain ⟨c, hc, hc2⟩ := scalar_mul_self_eq_one hp hφ₀ htR hzt_amb hzsq_amb
   have hle : ∀ i, orderOf ((r i : U ≃ₗ[ZMod p] U) * (t : U ≃ₗ[ZMod p] U)) ≤ 3 :=
     fun i => h3 (r i) (r i).2 t t.2 (hr i).1 ht

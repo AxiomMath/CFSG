@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR1Dim
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR1Tr
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR1UC
+import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem r1u_holds : R1U := by
   intro G _ _ A c L p C c1 z hz2 hz1 hzc
   have : (omegaOneCore p C).Characteristic := c1.crit.characteristic
   obtain ⟨e⟩ := c1.odd_alt7.quotient_center
-  obtain ⟨u, hu2, hu1, huz, huc, huN⟩ := u1c_core (L_le_centralizer c1.data) (orderOf_c c1.data)
+  obtain ⟨u, hu2, hu1, huz, huc, huN⟩ := u1c_core (Sec13Data.le_centralizer c1.data) (Sec13Data.orderOf_eq c1.data)
     c1.c_not_mem c1.t_norm_L c1.t_inv c1.odd_alt7.isQuasisimple.1 c1.center_two e z hz2 hz1 hzc
   exact ⟨u, hu2, hu1, huz, huc, CritProof.mem_normalizer_map_of_characteristic huN⟩
 

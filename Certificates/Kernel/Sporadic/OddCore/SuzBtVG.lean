@@ -11,6 +11,7 @@ import CFSG.Certificates.Kernel.Spor.BTupOSound
 import CFSG.Certificates.Kernel.HeFixKFix
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
 
 public section
 
@@ -43,7 +44,7 @@ theorem VV_le : VV ≤ invE 1 := fun _ h => (mem_V0_iff.1 (VV_eq ▸ h)).2
 theorem hgV : ∀ j < 7, ∀ x : Fin 1782, pg 11 (mask 11) (SuzBtV0.G j) x = v0Gen j x :=
   fun j hj x => by
     rw [Nat.eq_of_beq_eq_true (allN_spec kBV0 j hj), ← CFSG.KC.HeFixK.unpack_getElem! x.2,
-      ← (pV0 hj).1, show v0Tabs[j]! = v0Tab j from ofFn_get _ hj]
+      ← (pV0 hj).1, show v0Tabs[j]! = v0Tab j from CFSG.KC.Co3Bfs.ofFn_get _ hj]
     exact (tabRep_v0Tab j).2 x
 
 theorem hbV : ∀ t : Fin 3, pg 11 (mask 11) SuzBtV0.B t = c1Base t := by
@@ -238,7 +239,7 @@ theorem nt_facts {d : Nat} (hd : d < 8) : decPerm (ntl1Decs.getD d ([], 0)) ∈ 
     pg_decK (ntl1Decs_ok hd).1 (ntl1Decs_ok hd).2
   have hνm : ν ∈ invE 1 := decPerm_mem (ntl1Decs_ok hd).1
   have h := CFSG.KS.Raw.Orb.allN_iff.1 kNt d hd
-  rw [CFSG.KS.Raw.Orb.strictB_eq, SuzBtFG.bAnd_iff] at h
+  rw [CFSG.KS.Raw.Orb.strictB_eq, CFSG.band_true] at h
   obtain ⟨hw, hn⟩ := h
   refine ⟨mem_V0_iff.2 ⟨invE1_ext (Subgroup.mul_mem _ hνm w_mem)
     (Subgroup.mul_mem _ w_mem hνm) fun t => Fin.ext ?_, hνm⟩, conj_l1_iff.2 fun j hj => ?_⟩

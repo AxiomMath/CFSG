@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.FFC8A
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -94,7 +97,7 @@ variable {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {U Z : Subgroup V}
 theorem not_sl2_168 (hc : Nat.card ↥L = 168) {n : ℕ} (h : BinaryNaturalSL L U Z 2 n) : False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
   have h1 := card_eq_of_nat_realizes1527d hπ
-  rw [card_statedSL_two1527d, hc] at h1
+  rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hc] at h1
   exact sl2_card_ne h1.symm
 
 theorem not_sp4_168 (hc : Nat.card ↥L = 168) {n : ℕ} (h : BinaryNaturalSp4 L U Z n) : False := by
@@ -108,16 +111,16 @@ theorem not_sp4_168 (hc : Nat.card ↥L = 168) {n : ℕ} (h : BinaryNaturalSp4 L
 theorem not_g2_168 (hc : Nat.card ↥L = 168) {n : ℕ} (h : G2Natural L U Z n) : False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
   have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-    have := FFC.charP_two_of_card_pow hF
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact (Nat.card_congr (Equiv.ofBijective π
-      ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
   rw [card_quasithinG2_1527d hF, hc] at hcard
   exact g2_card_ne hcard.symm
 
 theorem not_g2d_168
     (hc : Nat.card ↥L = 168) (h : G2NaturalDerived L U Z 1) : False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
-  have hcP := FFC.charP_two_of_card_pow hF
+  have hcP := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hΓ : ⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ ≤ CFSG.Open.quasithinG2 F := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
@@ -126,7 +129,7 @@ theorem not_g2d_168
         ((CFSG.Open.quasithinG2 F).inv_mem ha)) ((CFSG.Open.quasithinG2 F).inv_mem hb)
   have hcard : Nat.card ↥L = Nat.card ↥⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ :=
     (Nat.card_congr (Equiv.ofBijective π
-      ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ hΓ) hπ, hπ.1⟩)).symm
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ hΓ) hπ, hπ.1⟩)).symm
   rw [card_commutator_quasithinG2_two (by simpa using hF), hc] at hcard
   omega
 
@@ -135,14 +138,14 @@ theorem not_alt_168 {m : ℕ} (hm : 5 ≤ m) (hne : m.factorial / 2 ≠ 168) (hc
   obtain ⟨π, hπ⟩ := h
   have hcard : Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin m)) :=
     (Nat.card_congr (FFC.equivOfRealizes (FFC.altDn_faithful hm) hπ).toEquiv).symm
-  rw [card_alternatingGroup1527d m (by omega), hc] at hcard
+  rw [Vol2.Ch10.SecA.card_alt m (by omega), hc] at hcard
   exact hne hcard.symm
 
 theorem not_a7Four_168 (hc : Nat.card ↥L = 168) (h : A7Four L U Z) : False := by
   obtain ⟨α, π, hπ⟩ := h
   have hcard : Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 7)) :=
     (Nat.card_congr (FFC.equivOfRealizes (FFC.a7Four_faithful α) hπ).toEquiv).symm
-  rw [card_alternatingGroup1527d 7 (by norm_num), hc] at hcard
+  rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num), hc] at hcard
   norm_num [Nat.factorial] at hcard
 
 theorem not_tripleA6_168 (hc : Nat.card ↥L = 168) (h : TripleA6Six L U Z) : False := by
@@ -151,7 +154,7 @@ theorem not_tripleA6_168 (hc : Nat.card ↥L = 168) (h : TripleA6Six L U Z) : Fa
     (Nat.card_congr (FFC.equivOfRealizes (FFModel.nat_faithful Γ₀) hπ).toEquiv).symm
   have h2 : Nat.card ↥Γ₀ = 1080 :=
     card_of_isHat1527d hhat (by
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       norm_num [Nat.factorial])
   omega
 
@@ -159,7 +162,7 @@ theorem not_sl_two_168 (hc : Nat.card ↥L = 168) {d : ℕ} (hd : d = 4 ∨ d = 
     {π : ↥(StatedSL d (ZMod 2)) →* ↥L}
     (hπ : (FFModel.nat (StatedSL d (ZMod 2))).RealizesVia L U Z π) : False := by
   have h1 := card_eq_of_nat_realizes1527d hπ
-  rw [hc, card_statedSL1527d (by omega), Nat.card_zmod] at h1
+  rw [hc, Open.StatedAPI.card_statedSL_eq_prod (by omega), Nat.card_zmod] at h1
   rcases hd with rfl | rfl <;> revert h1 <;> decide
 
 theorem not_extSq_168 (hc : Nat.card ↥L = 168) {d : ℕ} (hd : d = 4 ∨ d = 5)
@@ -167,7 +170,7 @@ theorem not_extSq_168 (hc : Nat.card ↥L = 168) {d : ℕ} (hd : d = 4 ∨ d = 5
   obtain ⟨π, hπ⟩ := h
   have hcard : Nat.card ↥L = Nat.card ↥(StatedSL d (ZMod 2)) :=
     (Nat.card_congr (FFC.equivOfRealizes (FFC.extSq_faithful (by omega)) hπ).toEquiv).symm
-  rw [hc, card_statedSL1527d (by omega), Nat.card_zmod] at hcard
+  rw [hc, Open.StatedAPI.card_statedSL_eq_prod (by omega), Nat.card_zmod] at hcard
   rcases hd with rfl | rfl <;> revert hcard <;> decide
 
 theorem binaryNaturalSL_three_one (hc : Nat.card ↥L = 168) {n : ℕ} (h : BinaryNaturalSL L U Z 3 n) :

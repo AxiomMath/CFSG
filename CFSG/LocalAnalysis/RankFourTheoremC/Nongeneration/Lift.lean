@@ -150,16 +150,4 @@ theorem exists_fixed_lift {K : Subgroup X} [K.Normal] [Finite K] {p : ℕ} [Fact
   obtain ⟨s, hs⟩ := Equiv.Perm.exists_fixed_point_of_prime hnd hσp
   exact ⟨s.1, s.2, congrArg Subtype.val hs⟩
 
-theorem eq_top_of_sup_center {Q : Type*} [Group Q] (hperf : commutator Q = ⊤) {W : Subgroup Q}
-    (h : W ⊔ center Q = ⊤) : W = ⊤ := by
-  rw [eq_top_iff, ← hperf, _root_.commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  have h1 : g₁ ∈ W ⊔ center Q := h ▸ Subgroup.mem_top g₁
-  have h2 : g₂ ∈ W ⊔ center Q := h ▸ Subgroup.mem_top g₂
-  obtain ⟨w₁, hw₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 h1
-  obtain ⟨w₂, hw₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 h2
-  rw [commutator_mul_central _ _ _ _ (Subgroup.mem_center_iff.mp hz₁)
-    (Subgroup.mem_center_iff.mp hz₂), commutatorElement_def]
-  exact W.mul_mem (W.mul_mem (W.mul_mem hw₁ hw₂) (W.inv_mem hw₁)) (W.inv_mem hw₂)
-
 end CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration

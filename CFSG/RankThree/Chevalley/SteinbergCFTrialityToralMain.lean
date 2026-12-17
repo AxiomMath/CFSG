@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityToralSylow
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityToralQuasisimple
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -163,7 +164,7 @@ theorem triality_split_prime_toral_Sylow_and_centralizers {ℓ f : ℕ} (hℓ : 
     rw [hdiag, TwistTag.D4.card_image_smul_single]
   have hq6 : 6 ≤ ℓ ^ f := by
     have hq2 : 2 ≤ ℓ ^ f := le_trans hℓ.two_le (Nat.le_self_pow (by omega) ℓ)
-    have hp5 := five_le_of_prime_of_three_lt hp hp3
+    have hp5 := five_le_of_prime hp hp3
     have := Nat.le_of_dvd (by omega) hpq
     omega
   have h4 : ∃ s : Finset (orbitField TwistTag.D4 K σ.toRingHom b), s.card = 4 := by

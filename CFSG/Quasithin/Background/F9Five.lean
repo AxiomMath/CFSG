@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F9Section
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -104,7 +106,7 @@ theorem F95_2_aux (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
     h.L₁T_le_H.trans h.H_normalizes_V₁
   have hMn : L₁Of L V₁ ⊔ T ≤ Subgroup.normalizer
       ((⁅conjClosure Vp H, V⁆ ⊔ V₁ : Subgroup G) : Set G) :=
-    (le_inf (F9.le_normalizer_commutator_of_le hXU h.L₁T_normalizes_V) hXV₁).trans
+    (le_inf (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hXU h.L₁T_normalizes_V) hXV₁).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hirr := h.irred _ le_sup_right hMle hMn
   refine ⟨hirr.resolve_left fun hM => hV ?_, hUV, hQV⟩
@@ -143,11 +145,11 @@ theorem F95_3 (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2) (hV : ¬ V
   have hi : centralizerMod (pCoreOf 2 H) H V ≤ H ⊓ Subgroup.normalizer (Vp : Set G) := by
     intro x hx
     refine ⟨hx.1, ?_⟩
-    apply mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     have hle : conjSub x Vp ≤ Vp := by
       rw [← hM, conjSub_sup, ← conjSub_commutator,
-        F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H hx.1),
-        F7.conjSub_eq_of_mem_normalizer (h.H_normalizes_V₁ hx.1)]
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H hx.1),
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_normalizes_V₁ hx.1)]
       refine sup_le ?_ le_sup_right
       refine Subgroup.commutator_le.mpr fun u hu y hy => ?_
       rw [mem_conjSub] at hy
@@ -158,7 +160,7 @@ theorem F95_3 (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2) (hV : ¬ V
       rw [← e] at this
       rw [← hM] at this
       exact this
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
   have hiii : H ⊓ Subgroup.normalizer (V : Set G) ≤ centralizerMod (pCoreOf 2 H) H V := by
     rintro x ⟨hxH, hxV⟩
     refine ⟨hxH, hQn hxH, fun v hv => ?_⟩
@@ -192,8 +194,8 @@ theorem F95_4 (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2) (hV : ¬ V
     (h.V_le_H.trans hQn)
   have hle : conjSub k⁻¹ Vp ≤ Vp := by
     rw [← hM, conjSub_sup, ← conjSub_commutator,
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H (H.inv_mem hk)),
-      F7.conjSub_eq_of_mem_normalizer (h.H_normalizes_V₁ (H.inv_mem hk))]
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H (H.inv_mem hk)),
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_normalizes_V₁ (H.inv_mem hk))]
     refine sup_le ?_ le_sup_right
     refine Subgroup.commutator_le.mpr fun u hu y hy => ?_
     have hy' : y ∈ ((pCoreOf 2 H : Subgroup G) : Set G) * (V : Set G) := by
@@ -203,10 +205,10 @@ theorem F95_4 (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2) (hV : ¬ V
     rw [← hM] at this
     exact this
   have heq : conjSub k⁻¹ Vp = Vp :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
   have hkN : k⁻¹ ∈ H ⊓ Subgroup.normalizer (Vp : Set G) :=
-    ⟨H.inv_mem hk, mem_normalizer_of_conjSub_eq heq⟩
-  exact F7.conjSub_eq_of_mem_normalizer (h.normalizer_le hkN)
+    ⟨H.inv_mem hk, SBc13.mem_normalizer_of_conjSub_eq_self heq⟩
+  exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.normalizer_le hkN)
 
 end HypF91
 

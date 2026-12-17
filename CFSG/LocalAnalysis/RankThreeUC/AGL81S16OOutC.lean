@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OOutA
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ONorm
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -84,7 +85,7 @@ theorem exists_plane_iso (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {u' : OW F}
     have hy : u' (Sum.inr (Sum.inl idx1)) ≠ 0 := hne.resolve_left (not_not.mpr hx)
     have hn : u' (Sum.inr (Sum.inr 0)) = 0 ∧ u' (Sum.inr (Sum.inr 1)) = 0 := by
       have hQ' := hQ
-      rw [Q_coords, hy0, hx] at hQ'
+      rw [quadMinus_three_apply, hy0, hx] at hQ'
       exact binary_eq_zero_of_irreducible hirr (by linear_combination hQ')
     obtain ⟨hn0, hn1⟩ := hn
     set u : OW F := eV F idx1 + fV F idx1 + nVec F 0 with hu
@@ -101,9 +102,9 @@ theorem exists_plane_iso (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {u' : OW F}
     have hu6 : u (Sum.inr (Sum.inr 1)) = 0 := by simp [hu]
     set y : OW F := (u' (Sum.inr (Sum.inl idx1)))⁻¹ • u' with hyd
     have hQu : quadMinus 3 F b c u = 0 := by
-      rw [Q_coords, hu1, hu2, hu3, hu4, hu5, hu6]
+      rw [quadMinus_three_apply, hu1, hu2, hu3, hu4, hu5, hu6]
       linear_combination h2
-    have hQy : quadMinus 3 F b c y = 0 := by rw [hyd, map_smul_eq_sq, hQ, mul_zero]
+    have hQy : quadMinus 3 F b c y = 0 := by rw [hyd, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQ, mul_zero]
     have hy0' : y (Sum.inr (Sum.inl idx0)) = 0 := by
       rw [hyd, Pi.smul_apply, smul_eq_mul, hy0, mul_zero]
     have hux : polar (quadMinus 3 F b c) u (eV F idx1) = 1 := by rw [polar_e_right, hu4]
@@ -115,7 +116,7 @@ theorem exists_plane_iso (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {u' : OW F}
     obtain ⟨G₂, hG₂, hG₂0, hG₂1⟩ := exists_eichler_move hirr hQu hQy hux huy hu3 hy0'
     exact ⟨G₂, (u' (Sum.inr (Sum.inl idx1)))⁻¹, inv_ne_zero hy, hG₂, hG₂0, hG₂1⟩
   · set y : OW F := (u' (Sum.inl idx1))⁻¹ • u' with hyd
-    have hQy : quadMinus 3 F b c y = 0 := by rw [hyd, map_smul_eq_sq, hQ, mul_zero]
+    have hQy : quadMinus 3 F b c y = 0 := by rw [hyd, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQ, mul_zero]
     have hy0' : y (Sum.inr (Sum.inl idx0)) = 0 := by
       rw [hyd, Pi.smul_apply, smul_eq_mul, hy0, mul_zero]
     have hQu : quadMinus 3 F b c (fV F idx1) = 0 := quadMinus_single_inr idx1
@@ -154,7 +155,7 @@ theorem exists_std_conj (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {n : ℕ} (h
     obtain ⟨hx, hy⟩ := hcon
     have hn : u' (Sum.inr (Sum.inr 0)) = 0 ∧ u' (Sum.inr (Sum.inr 1)) = 0 := by
       have hQ' := hQu'
-      rw [Q_coords, hy0, hx, hy] at hQ'
+      rw [quadMinus_three_apply, hy0, hx, hy] at hQ'
       have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
       exact binary_eq_zero_of_irreducible hirr (by linear_combination hQ')
     obtain ⟨hn0, hn1⟩ := hn

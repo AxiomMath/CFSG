@@ -1,46 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanFixedThreeGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.HardMathSupport.Lang.E6Descent
 
 open CFSG.AGLEmbedding.FixedThree
-
-theorem card_le_card_ker_cube {A : Type*} [Group A] [Finite A] (φ : A →* A)
-    (h3 : ∀ a, φ (φ (φ a)) = 1) : Nat.card A ≤ Nat.card φ.ker ^ 3 := by
-  have hA := Subgroup.card_ker_mul_card_range φ
-  let ψ : φ.range →* φ.range :=
-    (φ.comp φ.range.subtype).codRestrict φ.range fun x => ⟨x.1, rfl⟩
-  have hψ : ∀ x : φ.range, ((ψ x : φ.range) : A) = φ x := fun x => rfl
-  have hR := Subgroup.card_ker_mul_card_range ψ
-  have hker : Nat.card ψ.ker ≤ Nat.card φ.ker := by
-    refine Nat.card_le_card_of_injective (fun x => ⟨((x : φ.range) : A), ?_⟩) ?_
-    · have hx := x.2
-      rw [MonoidHom.mem_ker] at hx ⊢
-      have := congrArg (fun y : φ.range => (y : A)) hx
-      simpa [hψ] using this
-    · intro a b hab
-      have := congrArg (fun y : φ.ker => (y : A)) hab
-      exact Subtype.ext (Subtype.ext this)
-  have hrange : Nat.card ψ.range ≤ Nat.card φ.ker := by
-    refine Nat.card_le_card_of_injective (fun y => ⟨(((y : ψ.range) : φ.range) : A), ?_⟩) ?_
-    · obtain ⟨y', w, rfl⟩ := y
-      obtain ⟨z, a, rfl⟩ := w
-      show φ (φ (φ a)) = 1
-      exact h3 a
-    · intro a b hab
-      have := congrArg (fun y : φ.ker => (y : A)) hab
-      exact Subtype.ext (Subtype.ext this)
-  have hRle : Nat.card φ.range ≤ Nat.card φ.ker ^ 2 := by
-    rw [← hR, pow_two]
-    exact Nat.mul_le_mul hker hrange
-  rw [← hA, pow_succ, pow_two]
-  have := Nat.mul_le_mul_left (Nat.card φ.ker) hRle
-  calc Nat.card φ.ker * Nat.card φ.range
-      ≤ Nat.card φ.ker * Nat.card φ.ker ^ 2 := this
-    _ = Nat.card φ.ker * Nat.card φ.ker * Nat.card φ.ker := by ring
 
 end CFSG.HardMathSupport.Lang.E6Descent
 

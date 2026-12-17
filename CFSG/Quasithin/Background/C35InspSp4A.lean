@@ -21,7 +21,6 @@ public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -38,7 +37,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C124B51Hyp
 public import CFSG.Quasithin.Background.C1GNC124
@@ -54,7 +52,6 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.J4.QTOutChar
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
 
 public section
 

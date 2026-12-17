@@ -8,18 +8,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Ord
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.ShapeCongr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.StructGz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma orderOf_eq_of_isConj {G : Type} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf y = orderOf x := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  rw [← hc]
-  simpa [MulAut.conj_apply] using MulEquiv.orderOf_eq (MulAut.conj c) x
 
 private theorem tableVI_at (hI : TwoHSInterface) (hS : SuborbitFacts) {G : Type} [Group G] [Finite G]
     {a z b : G} (h : IsF5Type a z) (hb : b ∈ orb2B a z a)
@@ -37,9 +32,9 @@ private theorem tableVI_at (hI : TwoHSInterface) (hS : SuborbitFacts) {G : Type}
   have hbF : IsF5Type b z := isF5Type_of_isConj h hb.1 (IsConj.refl z)
   obtain ⟨E, z₀, b₀, u₀, hE, L, hD⟩ := exists_hSideData hI hbF hF1b hF2b hPicb
   have ha2 : a ^ 2 = 1 := by rw [← h.orderOf_a]; exact pow_orderOf_eq_one a
-  have hb_ord : orderOf b = 2 := (orderOf_eq_of_isConj hb.1).trans h.orderOf_a
+  have hb_ord : orderOf b = 2 := (orderOf_isConj hb.1).trans h.orderOf_a
   have hb2 : b ^ 2 = 1 := by rw [← hb_ord]; exact pow_orderOf_eq_one b
-  have hab_ord : orderOf (a * b) = 2 := (orderOf_eq_of_isConj hb.2).trans h.orderOf_z
+  have hab_ord : orderOf (a * b) = 2 := (orderOf_isConj hb.2).trans h.orderOf_z
   have hab2 : (a * b) ^ 2 = 1 := by rw [← hab_ord]; exact pow_orderOf_eq_one (a * b)
   have hab : a * b = b * a := comm_of_sq_mul ha2 hb2 hab2
   have ha : a ∈ Gx b := mem_Gx.mpr hab.symm

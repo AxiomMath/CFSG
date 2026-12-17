@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeSU
 public import CFSG.LieType.Universal.Unitary.Extras.RankOneLast
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,14 +29,6 @@ theorem toStd_twoEpsVec (n : ℕ) (a : Fin (n / 2)) :
       Pi.single_apply, Fin.ext_iff, nsmul_eq_mul, Nat.cast_ofNat]
     split_ifs <;> omega
 
-theorem toStd_neg' (n : ℕ) (v : Fin (n / 2) → ℤ) : toStd n (-v) = -toStd n v := by
-  funext b
-  by_cases he : Even n
-  · simp only [toStd, he, ite_true, Symplectic.toStd, Pi.neg_apply]
-    split_ifs <;> ring
-  · simp only [toStd, he, ite_false, Pi.neg_apply]
-    split_ifs <;> ring
-
 @[expose] def twoWtRoot (n : ℕ) (i : Fin n) : Fin (n / 2) → ℤ :=
   if h : i.val < n / 2 then twoEpsVec n ⟨i.val, h⟩
   else if h' : n - 1 - i.val < n / 2 then -twoEpsVec n ⟨n - 1 - i.val, h'⟩ else 0
@@ -44,7 +37,7 @@ theorem toStd_twoWtRoot {n : ℕ} (i : Fin n) : toStd n (twoWtRoot n i) = 2 • 
   unfold twoWtRoot weight
   split_ifs with h h'
   · exact toStd_twoEpsVec n _
-  · rw [toStd_neg', toStd_twoEpsVec, smul_neg]
+  · rw [ClassicalPosition.gPSUr_toStd_neg, toStd_twoEpsVec, smul_neg]
   · funext b
     by_cases he : Even n
     · simp [toStd, he, Symplectic.toStd]
@@ -162,7 +155,7 @@ theorem exists_scalar_of_mem_center {n : ℕ} (hn : 3 ≤ n) (hnq : (n, 2 ^ f) �
   let E : SU (unitaryInvolution F 2 f) n ≃* ↥(StatedSU n (2 ^ f) F) :=
     (conjEquiv P hP).trans (MulEquiv.subgroupCongr (SUid_eq_statedSU hF n))
   have hEz : ((E z : ↥(StatedSU n (2 ^ f) F)) : GL (Fin n) F) = P * z * P⁻¹ := rfl
-  have h1 : E z ∈ Subgroup.center _ := (mem_center_iff_of_mulEquiv E).mpr hz
+  have h1 : E z ∈ Subgroup.center _ := (GH74.GLS.LU.Local.mem_center_equiv_iff E).mpr hz
   rw [hZ, Subgroup.mem_subgroupOf] at h1
   obtain ⟨c, hc⟩ := h1
   refine ⟨(c : F), ?_⟩

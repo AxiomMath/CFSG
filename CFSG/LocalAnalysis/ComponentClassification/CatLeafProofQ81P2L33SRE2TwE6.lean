@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33E2O
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE2Tools
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6CascadeFinal
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRCommon
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.ComponentClassification.HarrisLit.L33.SR.E2
 open CFSG Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzReduction
 
 variable {K : Type} [Field K]
-
-theorem twE6_highRoot_ne_one :
-    pinnedX TwistTag.E6.tag K e6HighestRoot 1 ≠ 1 := fun h => by
-  rw [← pinnedX_zero TwistTag.E6.tag K e6HighestRoot] at h
-  exact one_ne_zero (pinnedX_injective (τ := TwistTag.E6.tag) (R := K) e6HighestRoot h)
 
 theorem twE6_highRoot_mem_heightSeries
     {h : ℤ} (hh : h ≤ 11) :
@@ -41,7 +37,7 @@ theorem twE6_classT_not_isPGroup
       (by rw [height_e6HighestRoot]; norm_num) permLattice_e6HighestRoot (map_one _)
   have h1 : t ≠ 1 := by
     rintro rfl
-    exact twE6_highRoot_ne_one (K := K) ht.symm
+    exact E6SecondGraphFixed.pinnedX_e6HighestRoot_one_ne_one (E := K) ht.symm
   rcases Nat.lt_or_ge f 2 with h2 | h2
   · obtain rfl : f = 1 := by omega
     exact not_isPGroup_of_mem_closure_odd (graphFixedPosUnipotent_le_closure_odd_two
@@ -78,7 +74,7 @@ theorem twE6_classCheck_not_isPGroup
     (fixedHeightSeries_le_closure_odd_of_classCheck σ.surjective hσσ ht₀ hchk ht
       ⟨_, pinnedX_e6HighestRoot_mem_graphFixedRootGroup σ.toRingHom 1 (map_one _)⟩
       (twE6_highRoot_mem_heightSeries hh))
-    (mk_ne_one_of_ne_one _ (twE6_highRoot_ne_one (K := K)))
+    (mk_ne_one_of_ne_one _ (E6SecondGraphFixed.pinnedX_e6HighestRoot_one_ne_one (E := K)))
 
 theorem twE6_centralizer_not_isPGroup
     [Finite K] [CharP K 2] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2)

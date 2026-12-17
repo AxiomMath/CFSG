@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.InternalSecReal
 public import CFSG.Quasithin.Background.G64NatTop
 public import CFSG.Quasithin.Vol2.Ch10SecD31D
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -20,10 +22,6 @@ theorem sq_eq_one_sec (hW : ∀ w : W, w ^ 2 = 1) (C : Subgroup W)
   | H w =>
     rw [← QuotientGroup.mk_pow, show w ^ 2 = 1 from Subtype.ext (by simpa using hW w),
       QuotientGroup.mk_one]
-
-omit [Finite W] in
-theorem commV_le_of_le {A B : Subgroup (MulAut W)} (h : A ≤ B) : commV A ≤ commV B :=
-  Subgroup.closure_mono fun _ ⟨x, hx, v, hv⟩ => ⟨x, h hx, v, hv⟩
 
 theorem binaryNaturalSL_of_card_sixteen (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 2 ^ 4)
     {X : Subgroup (MulAut W)} (hs : IsSimpleGroup X) (hX : Nat.card X = 168)
@@ -73,7 +71,7 @@ theorem binaryNaturalSL_of_card_sixteen (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat
     have h2 : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) = 168 := by
       rw [← Nat.card_congr
         (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 (ZMod 2)).toEquiv]
-      exact card_sl_three_zmod_two
+      exact E9P2.FinL3.card_sl3
     rw [Subgroup.card_top] at h1
     omega
   have hAut : Nat.card (autSec X ⊤ C) = 168 := by
@@ -118,6 +116,6 @@ theorem fixV_le_commV_of_g2 (hB46 : B46OffenderCommEqFix) (hW : ∀ w : W, w ^ 2
   intro w hw
   have hwB : w ∈ fixV B := fun b hb => hw b (hB.1 hb)
   rw [← h1] at hwB
-  exact commV_le_of_le hBA hwB
+  exact GroupTheory.commV_mono_g7m hBA hwB
 
 end CFSG.Quasithin.H13

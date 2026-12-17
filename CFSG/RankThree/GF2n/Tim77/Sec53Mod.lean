@@ -5,31 +5,14 @@ public import CFSG.RankThree.GF2n.Tim77Prop24
 public import CFSG.RankThree.GF2n.Tim77Prop24TwoD
 public import CFSG.CGT.T75N.BenderCenter
 public import CFSG.CGT.T75N.UnitaryTwoGen
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.RankThree.GF2n.Tim77
 
 open CFSG.CGT.Timmesfeld75
-
-theorem sec53_mem_or_of_index_two {G : Type} [Group G] {A L : Subgroup G}
-    (hq : L.relIndex A = 2) {a x : G} (ha : a ∈ A) (haL : a ∉ L) (hx : x ∈ A) :
-    x ∈ L ∨ a⁻¹ * x ∈ L := by
-  by_cases hxL : x ∈ L
-  · exact Or.inl hxL
-  · refine Or.inr ?_
-    have h := (Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf A) hq
-      (a := (⟨a, ha⟩ : ↥A)⁻¹) (b := ⟨x, hx⟩)).mpr (by
-        simp [Subgroup.mem_subgroupOf, haL, hxL])
-    simpa [Subgroup.mem_subgroupOf] using h
-
-theorem sec53_ncard_le_four {α : Type*} (x₁ x₂ x₃ x₄ : α) :
-    ({x₁, x₂, x₃, x₄} : Set α).ncard ≤ 4 := by
-  have h1 := Set.ncard_insert_le x₁ ({x₂, x₃, x₄} : Set α)
-  have h2 := Set.ncard_insert_le x₂ ({x₃, x₄} : Set α)
-  have h3 := Set.ncard_insert_le x₃ ({x₄} : Set α)
-  rw [Set.ncard_singleton] at h3
-  omega
 
 theorem sec53_ncard_le_six {α : Type*} (x₁ x₂ x₃ x₄ x₅ x₆ : α) :
     ({x₁, x₂, x₃, x₄, x₅, x₆} : Set α).ncard ≤ 6 := by
@@ -264,7 +247,7 @@ theorem sec53_cube_of_inner {G : Type} [Group G] [Finite G] {A Ab L Lb M : Subgr
   have hcardN : Nat.card N ≤ 4 := by
     have h1 : Nat.card N = (N : Set G).ncard := Nat.card_coe_set_eq (N : Set G)
     rw [h1]
-    exact (Set.ncard_le_ncard hsub).trans (sec53_ncard_le_four _ _ _ _)
+    exact (Set.ncard_le_ncard hsub).trans (ncard_four_le _ _ _ _)
   have hN1 : N ≠ ⊥ := by
     intro h
     apply hu1
@@ -300,7 +283,7 @@ theorem sec53_card_quot_le_six {G : Type} [Group G] [Finite G] {A Ab L Lb M : Su
     intro y hy
     rw [Subgroup.mem_comap]
     have hyA : (y : G) ∈ A := Subgroup.mem_subgroupOf.mp hy
-    rcases sec53_mem_or_of_index_two hq ha haL hyA with hyL | hyL
+    rcases invAutD_mem_or_mem hq ha haL hyA with hyL | hyL
     · have h1 : πq y = 1 := (Prop24Setup.mk_eq_one_iff y).mpr (S.L_le_M hyL)
       rw [h1]
       exact Subgroup.one_mem _
@@ -317,7 +300,7 @@ theorem sec53_card_quot_le_six {G : Type} [Group G] [Finite G] {A Ab L Lb M : Su
     intro y hy
     rw [Subgroup.mem_comap]
     have hyAb : (y : G) ∈ Ab := Subgroup.mem_subgroupOf.mp hy
-    rcases sec53_mem_or_of_index_two hqb hb hbL hyAb with hyL | hyL
+    rcases invAutD_mem_or_mem hqb hb hbL hyAb with hyL | hyL
     · have h1 : πq y = 1 := (Prop24Setup.mk_eq_one_iff y).mpr (S.Lb_le_M hyL)
       rw [h1]
       exact Subgroup.one_mem _

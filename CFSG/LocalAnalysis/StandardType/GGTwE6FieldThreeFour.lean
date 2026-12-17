@@ -46,7 +46,7 @@ theorem map_baseChangeGL_twistedE6InndiagGL_le {K₀ K : Type} [Field K₀] [Fie
   obtain ⟨w, hw⟩ := exists_compatDiag_eq (t := TwistTag.E6) (σ := σ.toRingHom)
     (b := fun i => Units.map ι.toMonoidHom (compatDiag TwistTag.E6 σ₀.toRingHom u i)) fun i =>
       Units.ext (by simp only [compatDiag_perm, Units.coe_map]; exact (hι _).symm)
-  rw [baseChangeGL_rootDiagUnit, ← hw]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← hw]
   exact MonoidHom.mem_range.2 ⟨w, rfl⟩
 
 

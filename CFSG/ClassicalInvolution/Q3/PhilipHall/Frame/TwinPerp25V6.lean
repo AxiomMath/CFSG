@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V5
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

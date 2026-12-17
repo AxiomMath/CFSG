@@ -2,6 +2,7 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Minimal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,41 +32,11 @@ theorem isPGroup_zpowers_conj (h : Hyp S A₁ A₂) {a : G} (ha : a ∈ (A₁ : 
     rcases ha with ha | ha
     · exact h.le_one ha
     · exact h.le_two ha
-  obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one S.isPGroup haS
+  obtain ⟨n, hn⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem S.isPGroup haS
   have hord : orderOf (g⁻¹ * a * g) = orderOf a := by
     rw [← MulAut.conj_inv_apply, MulEquiv.orderOf_eq]
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hn)
   exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hord, hk])
-
-omit [Finite G] in
-theorem inf_eq_bot_of_odd {P N : Subgroup G} (hP : IsPGroup 2 P) (hN : Odd (Nat.card N)) :
-    P ⊓ N = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one hP hx.1
-  have hdvd₁ : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have hdvd₂ : orderOf x ∣ Nat.card N := by
-    rw [← Subgroup.orderOf_mk x hx.2]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card N) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hN)
-  have := Nat.eq_one_of_dvd_coprimes hcop hdvd₁ hdvd₂
-  exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp this)
-
-omit [Finite G] in
-theorem oddCore_eq_bot_of_normal'
-    {X : Type*} [Group X] [Finite X] (hO : CFSG.oddCore X = ⊥) (K : Subgroup X) [K.Normal] :
-    CFSG.oddCore K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [(CFSG.oddCore_eq_piCore X).trans (CFSG.pPrimeCore_eq_piCore X 2).symm] at hO
-  rw [(CFSG.oddCore_eq_piCore K).trans (CFSG.pPrimeCore_eq_piCore K 2).symm]
-  have hN : ((CFSG.pPrimeCore 2 K).map K.subtype).Normal :=
-    ConjAct.normal_of_characteristic_of_normal
-  have hle : (CFSG.pPrimeCore 2 K).map K.subtype ≤ CFSG.pPrimeCore 2 X := by
-    refine le_sSup ⟨hN, ?_⟩
-    rw [Subgroup.card_map_of_injective K.subtype_injective]
-    exact CFSG.pPrimeCore_coprime_card
-  rwa [hO, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective] at hle
 
 namespace Minimal
 
@@ -82,7 +53,7 @@ theorem eq_bot_of_normal_of_odd {N : Subgroup G} [N.Normal] (hNH : N ≤ overlap
   have hker : π.ker = N := QuotientGroup.ker_mk' N
   have hπconj : ∀ g a : G, π (g⁻¹ * a * g) = (π g)⁻¹ * π a * π g := fun g a => by
     rw [map_mul, map_mul, map_inv]
-  have hSN : (S : Subgroup G) ⊓ N = ⊥ := inf_eq_bot_of_odd S.isPGroup hN
+  have hSN : (S : Subgroup G) ⊓ N = ⊥ := inf_eq_bot_of_isPGroup_two S.isPGroup hN
   have hinf : ∀ {A : Subgroup G}, A ≤ (S : Subgroup G) → A ⊓ π.ker = ⊥ := fun hA => by
     rw [hker]
     exact le_bot_iff.mp (hSN ▸ inf_le_inf_right N hA)

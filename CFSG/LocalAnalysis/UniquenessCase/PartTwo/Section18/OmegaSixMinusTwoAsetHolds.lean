@@ -10,6 +10,7 @@ public import CFSG.Quasithin.Background.HMultFix
 public import CFSG.Quasithin.Background.HModelTransp
 public import CFSG.Quasithin.Background.SmithD321Ext
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -312,7 +313,7 @@ theorem k_Omega6Minus_sumOfTwo_aParam_holds : K_Omega6Minus_sumOfTwo_aParam := b
           exact ⟨A_a, σ, B, hsemiA, hformula⟩
         have hA'p : IsPGroup 2 ↥A' :=
           IsPGroup.map (G := MulAut W) (H := A)
-            (E3.isPGroup_of_isElemAbelian2 hA.2.2.1) (congrHom e)
+            (IsElemAbelian2.isPGroup hA.2.2.1) (congrHom e)
         obtain ⟨u, hu0, hufix⟩ := exists_fixed_lineSub hA'p hform
         have hJ : ∀ a ∈ A', ∀ w ∈ (lineSub (ι := OIdx6) u), a w ∈ (lineSub (ι := OIdx6) u) := by
           intro a ha w hw
@@ -740,8 +741,8 @@ theorem k_Omega6Minus_sumOfTwo_aParam_holds : K_Omega6Minus_sumOfTwo_aParam := b
             have hx2 : x ∈ Subgroup.zpowers a₀ := (Subgroup.mem_inf.mp hx).2
             have ha₀2 : a₀ * a₀ = 1 := by
               simpa [pow_two] using hA.2.2.1.2 a₀ ha₀A
-            rcases CFSG.Quasithin.G64.eq_one_or_eq_of_mem_zpowers'
-              (w := a₀) (x := x) (by simpa [pow_two] using ha₀2) hx2 with h | h
+            rcases mem_zpowers_of_sq
+              (b := a₀) (x := x) (by simpa [pow_two] using ha₀2) hx2 with h | h
             · rw [h]
               exact Subgroup.one_mem _
             · exact absurd (Subgroup.mem_inf.mp (h ▸ hx1)).2 ha₀not
@@ -769,7 +770,7 @@ theorem k_Omega6Minus_sumOfTwo_aParam_holds : K_Omega6Minus_sumOfTwo_aParam := b
               exact Nat.mul_right_cancel hpos hmul'
             omega
           have hlt : E3.mQuot A A₁ < k := by
-            have hAp : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+            have hAp : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA.2.2.1
             have hmq : E3.mQuot A A₁ ≤ 1 := by
               have h := E3.relIndex_eq_two_pow hAp A₁
               have hle2 : 2 ^ E3.mQuot A A₁ ≤ 2 := by rwa [← h]
@@ -781,7 +782,7 @@ theorem k_Omega6Minus_sumOfTwo_aParam_holds : K_Omega6Minus_sumOfTwo_aParam := b
           have hA₁el : IsElemAbelian2 A₁ :=
             ⟨fun x hx y hy => hA.2.2.1.1 x (hA₁le hx) y (hA₁le hy),
               fun x hx => hA.2.2.1.2 x (hA₁le hx)⟩
-          have hA₁p : IsPGroup 2 ↥A₁ := E3.isPGroup_of_isElemAbelian2 hA₁el
+          have hA₁p : IsPGroup 2 ↥A₁ := IsElemAbelian2.isPGroup hA₁el
           have hAJ0₁ : ∀ a ∈ A₁, ∀ u ∈ I 0, a u ∈ I 0 := by
             intro a ha u hu
             have hstab : a ∈ stabSub (I 0) := (Subgroup.mem_inf.mp ha).2
@@ -844,7 +845,7 @@ theorem k_Omega6Minus_sumOfTwo_aParam_holds : K_Omega6Minus_sumOfTwo_aParam := b
                 rw [inf_comm]
                 exact hfixa₀
           exact hfixbot (le_bot_iff.1 hle)
-    · rw [Set.not_nonempty_iff_eq_empty.1 hne, csSup_empty]
+    · rw [Set.not_nonempty_iff_eq_empty.1 hne, sSup_empty]
       exact Nat.zero_le _
   · unfold E3.aParam
     rw [ite_eq_right hev]

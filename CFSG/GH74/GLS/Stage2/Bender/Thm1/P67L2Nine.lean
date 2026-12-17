@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67L2Char
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Char
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Cent
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoUnipotentCentralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -57,7 +59,7 @@ theorem aut_eq_one_of_fix_unipotent (hF : L2Field F) {r n : ℕ} (hn : Nat.card 
     (ψ : K ≃* PSL(2, F)) {z : MulAut K} (hcop : Nat.Coprime (orderOf z) r)
     (hzfix : ∀ g : K, ψ g ∈ unipotent F → z g = g) : z = 1 := by
   classical
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd hF.1
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hF.1
   have h2' : (2 : F) ≠ 0 := Ring.two_ne_zero hF2
   have : Fintype F := Fintype.ofFinite F
   have hcardU : Nat.card (unipotent F) = r ^ n := by
@@ -131,7 +133,7 @@ theorem cf67_L2_nine (hF : L2Field F) (e : K ≃* L2 F) (hq : Nat.card F = 9)
     apply conj_injective_of_L2 e
     rw [map_pow, hu, hvpow v hvV, map_one]
   obtain ⟨n, ψ, hn, hψ⟩ := exists_std_centralizer hF e hrp hch hu1 hur
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd hF.1
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hF.1
   have h2' : (2 : F) ≠ 0 := Ring.two_ne_zero hF2
   have : Fintype F := Fintype.ofFinite F
   have huE : u ∈ E := by
@@ -165,7 +167,7 @@ theorem cf67_L2_nine (hF : L2Field F) (e : K ≃* L2 F) (hq : Nat.card F = 9)
     have hgV : MulAut.conj g ∈ V := hgE
     have hcomm := hVZ _ hgV z hz
     have key : MulAut.conj (z g) = MulAut.conj g := by
-      rw [← mulAut_conj_conj z g, ← hcomm]
+      rw [← mul_conj_mul_inv z g, ← hcomm]
       group
     exact conj_injective_of_L2 e key
   exact hZbot ((Subgroup.eq_bot_iff_forall Z).mpr hz1)

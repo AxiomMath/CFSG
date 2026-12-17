@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.Asc81cPfTrans1
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,28 +17,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem w16g_le_stabSub_commSub (H : Subgroup (MulAut W)) :
-    H ≤ stabSub (commSub ⊤ H) := by
-  refine CFSG.RankThree.S4Free.Stell.le_stabSub_of_forall_apply_mem ?_
-  intro x hx u hu
-  rw [commSub] at hu ⊢
-  refine Subgroup.closure_induction (p := fun c _ => x c ∈ commSub ⊤ H) ?_ ?_ ?_ ?_ hu
-  · rintro c ⟨y, hy, w, -, rfl⟩
-    have h1 : x (y w * w⁻¹) = (x * y * x⁻¹) (x w) * (x w)⁻¹ := by
-      rw [map_mul, map_inv, MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self]
-    rw [h1]
-    exact Subgroup.subset_closure
-      ⟨x * y * x⁻¹, H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx), x w, Subgroup.mem_top _, rfl⟩
-  · rw [map_one]
-    exact (commSub ⊤ H).one_mem
-  · intro a b _ _ iha ihb
-    rw [map_mul]
-    exact (commSub ⊤ H).mul_mem iha ihb
-  · intro a _ iha
-    rw [map_inv]
-    exact (commSub ⊤ H).inv_mem iha
 
 omit [Finite W] in
 theorem w16g_inf_centSub_commSub_eq_bot (hW : ∀ w : W, w * w = 1) {H : Subgroup (MulAut W)}
@@ -84,13 +63,13 @@ theorem w16g_rank_two_commute (hW : ∀ w : W, w * w = 1) {O R S : Subgroup (Mul
     rw [hM]
     have h := rk_sup_add_rk_inf (commSub ⊤ R) (commSub ⊤ S)
     omega
-  have hHstab : H ≤ stabSub (commSub ⊤ H) := w16g_le_stabSub_commSub H
+  have hHstab : H ≤ stabSub (commSub ⊤ H) := UniquenessCase.PartTwo.s16t_elev_le_stabSub_commSub H
   have hcent : H ⊓ centSub (commSub ⊤ H) = ⊥ := w16g_inf_centSub_commSub_eq_bot hW hH3
   let M : Subgroup W := commSub ⊤ H
   have hrkM' : rk ↥M ≤ 4 := hrkM
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hW2 : ∀ w : W, w ^ 2 = 1 := fun w => by rw [pow_two]; exact hW w
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := ↥M) (fun a b => mul_comm a b)
     (fun a => Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one, pow_two]; exact hW a))
     (n := rk ↥M) (card_eq_two_pow hW2 M)

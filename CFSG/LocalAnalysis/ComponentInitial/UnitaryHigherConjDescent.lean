@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherConjDescentForm
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryBasis
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -26,14 +27,14 @@ theorem odd_unitary_conjugate_semilinear_involution_descent (h : UnitaryFieldDat
       Function.Bijective (LinearMap.liftBaseChange E (conjFixed h ((b : E) • τ₀)).subtype) ∧
       (μ = 1 → ∃ B : BilinForm h.fixedField (conjFixed h ((b : E) • τ₀)),
         (∀ v w, (B v w : E) = Hf v w) ∧ B.IsSymm ∧ B.Nondegenerate ∧
-        ∃ Φ : commutingUnitary Hf τ₀ ≃* LinearMap.BilinForm.isometryGroup B,
+        ∃ Φ : commutingUnitary Hf τ₀ ≃* LinearMap.isometryGroup B,
           ∀ g w, (((Φ g : conjFixed h ((b : E) • τ₀) ≃ₗ[h.fixedField]
             conjFixed h ((b : E) • τ₀)) w : conjFixed h ((b : E) • τ₀)) : V) =
               ((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) w) ∧
       (μ = -1 → ∃ B : BilinForm h.fixedField (conjFixed h ((b : E) • τ₀)),
         (∀ v w, (B v w : E) = (t : E)⁻¹ * Hf v w) ∧ B.IsAlt ∧ B.Nondegenerate ∧
         Even (finrank E V) ∧
-        ∃ Φ : commutingUnitary Hf τ₀ ≃* LinearMap.BilinForm.isometryGroup B,
+        ∃ Φ : commutingUnitary Hf τ₀ ≃* LinearMap.isometryGroup B,
           ∀ g w, (((Φ g : conjFixed h ((b : E) • τ₀) ≃ₗ[h.fixedField]
             conjFixed h ((b : E) • τ₀)) w : conjFixed h ((b : E) • τ₀)) : V) =
               ((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) w) := by
@@ -133,6 +134,6 @@ theorem odd_unitary_conjugate_semilinear_involution_descent (h : UnitaryFieldDat
     refine ⟨conjDescentForm Hf ((b : E) • τ₀) (t : E)⁻¹ hc, fun v w => conjDescentForm_apply _ _ _
       hc v w, hBalt, hBnd, ?_, Φ, hΦ⟩
     rw [← finrank_conjFixed hττ ht ht0 h2]
-    exact CFSG.ComponentClassification.CatalogueBAlternatingIsometry.even_finrank _ hBalt hBnd
+    exact even_finrank_of_alt_nondegenerate _ hBalt hBnd
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher

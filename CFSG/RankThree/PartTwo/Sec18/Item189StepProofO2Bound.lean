@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item189Glue
 import CFSG.RankThree.PartTwo.Late.Item2010
 import CFSG.RankThree.PartTwo.Sec19.O2Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -78,7 +79,7 @@ theorem step189O2Bound_of (h181 : Item181_1) (h184 : Item184_1)
       rw [hmem, orderOf_one] at hc'3
       exact absurd hc'3 (by norm_num)
     have hXtop : Subgroup.centralizer ({c} : Set G) ≠ ⊤ :=
-      Sec19.centralizer_ne_top h.nonabelian hc1
+      centralizer_ne_top h.nonabelian hc1
     obtain ⟨L₁, hL₁, S₁, hS₁, hH₁⟩ := h181 G A M h.toSec18Std _ hAX hXtop heq
     exact hsplit G A M H c h h7 hbot heq L₁ hL₁ S₁ hS₁ hH₁
 

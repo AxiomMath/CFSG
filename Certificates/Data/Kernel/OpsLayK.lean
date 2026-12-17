@@ -147,3 +147,27 @@ open CFSG.KC.LQT CFSG.SectionRank.Native
 end CFSG.KC.OpsLayK
 
 end
+
+namespace CFSG.KC.NC2L
+open CFSG.KC.LQT
+open CFSG.KC.OpsLayK
+variable {c : Lay} {P : Nat → Prop}
+
+public theorem powN_mem (hone : P c.ONE) (hmul : ∀ x y, P x → P y → P (c.mul x y)) :
+    ∀ (f X e : Nat), P X → P (powN c f X e) := by
+  intro f
+  induction f with
+  | zero => intro X e _; exact hone
+  | succ f ih =>
+    intro X e hX
+    have hY := ih (c.mul X X) (Nat.div e 2) (hmul _ _ hX hX)
+    change P (Bool.rec (motive := fun _ => Nat) (Bool.rec (motive := fun _ => Nat)
+      (CFSG.KC.Loop.strictN (c.mul X X) fun X2 =>
+        CFSG.KC.Loop.strictN (powN c f X2 (Nat.div e 2)) fun Y =>
+          Bool.rec (motive := fun _ => Nat) Y (c.mul X Y) (Nat.beq (Nat.mod e 2) 1))
+      X (Nat.beq e 1)) c.ONE (Nat.beq e 0))
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
+    cases Nat.beq e 0 <;> cases Nat.beq e 1 <;> cases Nat.beq (Nat.mod e 2) 1 <;>
+      first | exact hone | exact hX | exact hY | exact hmul _ _ hX hY
+
+end CFSG.KC.NC2L

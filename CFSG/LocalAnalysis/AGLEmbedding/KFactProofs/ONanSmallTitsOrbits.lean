@@ -3,7 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallOrbitTrans
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallTits
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TitsFiveLocal
-public import Certificates.Certificate9516
+import Certificates.Kernel.MaxD2.TitsD.Glue
+import Certificates.Kernel.MaxD2.TitsD.TransGlue
+public import Certificates.Data.MaxD2PermTrans
 
 public section
 
@@ -38,7 +40,7 @@ theorem trans_of_check {n : ℕ} {S : List (Equiv.Perm (Fin n))} {D : Data} (hn 
     intro z hz hz1
     obtain ⟨tz, htz, hrz⟩ := hR'.complete z hz
     obtain ⟨k, hk, hkz⟩ := exists_getElem!_of_mem htz
-    simp only [checkTrans, Bool.and_eq_true, allBelow_eq_true] at hT
+    simp only [checkTrans, Bool.and_eq_true, KS.BfsReplay.allBelow_iff] at hT
     obtain ⟨hinvs, hall⟩ := hT
     have hne : (tz == idTab D.n) = false := by
       rw [Bool.eq_false_iff]
@@ -90,8 +92,8 @@ theorem tits_five_trans_d :
       have h1 : [titsDGen 0, titsDGen 1].length = 2 := rfl
       have h2 : titsDData.gT.size = 2 := rfl
       rw [h1, h2])
-    (by rw [← titsD_eq_closure_list]; exact card_titsD) tits_five_local_check_d
-    Certificates.certificate9516
+    (by rw [← titsD_eq_closure_list]; exact card_titsD) CertificateChecks.KernelMaxD2.TitsD.titsD_check
+    CertificateChecks.KernelMaxD2.TitsD.titsD_trans
   rwa [← titsD_eq_closure_list] at h
 
 theorem orbitTrans_titsD : ∃ R : Sylow 5 titsD, OrbitTrans 5 titsD R := by

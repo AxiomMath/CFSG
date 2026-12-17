@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ4H3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.Background.G64Statement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,7 +25,7 @@ theorem commV_zpowers_transvI (hR : IsTwoReducedIn H V) (htH : t ∈ H) (hv : v 
   · rw [commV, Subgroup.closure_le]
     rintro w ⟨x, hx, u, rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases zpow_eq_one_or_eq ha2 k with h | h
+    rcases zpow_sq_eq ha2 k with h | h
     · rw [h, MulAut.one_apply, mul_inv_cancel]
       exact Subgroup.one_mem _
     · rw [h]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -9,30 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] [Finite G] {a z : G}
-
-omit [Finite G] in
-private theorem gamma_fourA_setup (H : GammaHyps a z) {y zz b : G}
-    (hy : y ∈ orb4A a z a) (hzz : zz = (a * y) ^ 2) (hb : b = zz * y) :
-    IsConj a b ∧ b * y = zz ∧ y * b = zz ∧ IsConj a (y * zz) ∧ y * zz = zz * y ∧
-      y * zz = b ∧ orderOf (a * y) = 4 := by
-  have hyA : IsConj a y := hy.1
-  have ha2 : a ^ 2 = 1 := H.sq_a (IsConj.refl a)
-  have hy2 : y ^ 2 = 1 := H.sq_a hyA
-  have hy2' : y * y = 1 := H.mul_self_a hyA
-  have hord : orderOf (a * y) = 4 := tableV_orderOf_orb4A H.h hy
-  obtain ⟨-, hyy, -, hcc⟩ :=
-    tableV_dihedral ha2 hy2 hyA (m := 2) (by rw [hord])
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hord⟩
-  · rw [hb, hzz, ← hyy]
-    exact hcc
-  · rw [hb, hzz, mul_assoc, hy2', mul_one]
-  · rw [hb, hzz, ← mul_assoc, hyy, mul_assoc, hy2', mul_one]
-  · rw [hzz]
-    exact hcc
-  · rw [hzz]
-    exact hyy
-  · rw [hb, hzz]
-    exact hyy
 
 omit [Finite G] in
 theorem gamma_fourA_row4A (H : GammaHyps a z) {y t : G} (hy : y ∈ orb4A a z a)
@@ -70,7 +47,7 @@ theorem gamma_fourA_row4A (H : GammaHyps a z) {y t : G} (hy : y ∈ orb4A a z a)
     rw [gamma_orb2B_eq hbA z b]
     exact ⟨hyA, by rw [hb_mul_y]; exact hzzZ⟩
   have hy_2At : y ∈ orb2A b t := by
-    rw [gamma_orb2A_eq hbA t]
+    rw [AutGamma.orb2A_rep hbA t]
     exact ⟨hyA, by rw [← hyt]; exact ht.2⟩
   have hfig :=
     (H.hLines b z hbA (IsConj.refl z)).fig14_b t htb' y ⟨hy_2Bb, hy_2At⟩

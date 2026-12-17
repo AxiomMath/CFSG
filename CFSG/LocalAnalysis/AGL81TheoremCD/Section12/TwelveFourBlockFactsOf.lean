@@ -30,7 +30,7 @@ theorem twelveFourBlockFacts_of_twelveCtx
   three_dvd := three_dvd_card_inf_of_mem_weakBlockSet h1 h2 h25 h hL
   cZero_nonempty := cZero_inf_nonempty_of_twelveCtx h1 h2 h25 h93
     (RankThreeTheoremC.ParabCensus.kFactParabolicLeviMember_of_griess
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement) h hL
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement) h hL
   three_dvd_oUpperTwo _ hI := three_dvd_card_oUpperTwo_of_twelveCtx h1 h2 h25 h93
     RankThreeTheoremC.kFactParabolicPerfectThree_holds
     RankThreeTheoremC.kFactSpTwoPerfectThree_holds h hL hI

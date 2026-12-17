@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20b
 public import CFSG.Timmesfeld.RankOne.SL2
+import CFSG.RankThree.PartTwo.Census.Criteria
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -16,7 +19,7 @@ theorem center_eq_bot_of_mulEquiv_statedSL {X : Type} [Group X] {F : Type} [Fiel
     (e : X ≃* StatedSL 2 F) : Subgroup.center X = ⊥ := by
   have h : Subgroup.center ↥(StatedSL 2 F) = ⊥ := by
     rw [← Subgroup.map_center_eq (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F),
-      CFSG.Timmesfeld.RankOne.center_SL2_eq_bot, Subgroup.map_bot]
+      center_sl_eq_bot, Subgroup.map_bot]
   rw [← Subgroup.map_center_eq e] at h
   exact (Subgroup.map_eq_bot_iff_of_injective (f := (e : X →* StatedSL 2 F)) _ e.injective).1 h
 
@@ -37,10 +40,10 @@ theorem mem_pCoreOf_of_central {R Y : Subgroup G} (hYR : Y ≤ R) (hZ : center (
       refine ⟨_, hRc, ?_⟩
       simp
     have hle : Y ⊓ pCoreOf 2 R ≤ pCoreOf 2 Y :=
-      uc22p20b_le_pCoreOf inf_le_left
-        (IsPGroup.to_le (uc22p20b_isPGroup_pCoreOf R) inf_le_right) fun k hk x hx =>
+      uc22main1_le_pCoreOf inf_le_left
+        (IsPGroup.to_le (Quasithin.H13.I1277.pcore_isPGroup R) inf_le_right) fun k hk x hx =>
           ⟨Y.mul_mem (Y.mul_mem hk hx.1) (Y.inv_mem hk),
-            uc22p20b_conj_mem_pCoreOf_self (hYR hk) hx.2⟩
+            Quasithin.H13.kzPCoreOfConj_kz3 (hYR hk) hx.2⟩
     obtain ⟨z, hz, hzeq⟩ := hle ⟨(((y' * ⟨y, hyY⟩)⁻¹ * (⟨y, hyY⟩ * y') : ↥Y)).2, hinR⟩
     have : z = (y' * ⟨y, hyY⟩)⁻¹ * (⟨y, hyY⟩ * y') := Subtype.ext hzeq
     rwa [this] at hz

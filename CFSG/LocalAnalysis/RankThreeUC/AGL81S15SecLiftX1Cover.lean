@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecLiftX1Lift
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecLiftX1Setting
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -52,7 +53,7 @@ theorem gnCoverP_sup_of_normal {T T₁ T₂ L : Subgroup X} {Ls : Subgroup (X �
     le_sup_left hLn hgn₁ hlift.1 (not_le_gnC_of_liftOf hcomp.1 hlift))
   have := hLn
   obtain ⟨k, hk⟩ := relIndex_two_pow_of_sup_eq_top hgn₁.sylow.2.1
-    (Subgroup.normal_subgroupOf : (L.subgroupOf (L ⊔ T)).Normal) (sup_subgroupOf_sup_eq_top L T) A
+    (Subgroup.normal_subgroupOf : (L.subgroupOf (L ⊔ T)).Normal) (subgroupOf_sup_eq_top L T) A
   have h1 : B.relIndex A ∣ (L.subgroupOf (L ⊔ T) ⊓ A).relIndex A :=
     Subgroup.relIndex_dvd_of_le_left A fun x hx => hAB ⟨hx.2, hle hx.1⟩
   rw [hk] at h1

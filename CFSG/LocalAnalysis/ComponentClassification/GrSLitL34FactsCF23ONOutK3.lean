@@ -3,38 +3,17 @@ module
 public import Certificates.Certificate22233
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutK1Sigma
 public import CFSG.Sporadic.ONOddCore.OuterLocal
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.ONOutK3.Strong
+import Certificates.Kernel.Sporadic.OddCore.ON2119B
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.SolMax.ONOut
 
 open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.Sporadic.ON.Native
-
-theorem sig_strong_check :
-    strongOK nPts (wordArr wA) (wordArr wB) sigStrong Data.strongWords = true :=
-  Certificates.certificate22233.1
-
-theorem m_tree_check :
-    treeOK 161280 3 (arrStep hArrs) base3 mPar mLab mIm = true :=
-  Certificates.certificate22233.2.1
-
-theorem m_sim_check :
-    treeOK 161280 3 (arrStep vArrs) base3 mPar mLab mSim = true :=
-  Certificates.certificate22233.2.2.1
-
-theorem m_distinct_check : distinctOK 161280 mIm = true :=
-  Certificates.certificate22233.2.2.2.1
-
-theorem t_count_check : tList.length ≤ 1344 :=
-  Certificates.certificate22233.2.2.2.2.1
-
-theorem cover_check : allBelowN 161280 cTest = true :=
-  Certificates.certificate22233.2.2.2.2.2.1
-
-theorem f_check :
-    (treeOK 60 2 fStep base3 fPar fLab fIm && fIm.size == 60 && distinctOK 60 fIm &&
-      fClosedOK && fNoZOK && fFixOK && fCommOK) = true :=
-  Certificates.certificate22233.2.2.2.2.2.2
 
 section Act
 
@@ -251,7 +230,7 @@ theorem sigStrong_parts :
       ∀ j < 7, 2 ≤ j → plettersOK j Data.strongWords[j]! = true ∧
         peq nPts sigStrong[j]! (pword nPts sigStrong sigStrongInv Data.strongWords[j]!) =
           true := by
-  have h := sig_strong_check
+  have h := CertificateChecks.KernelSpor.ONK3.sig_strong
   unfold strongOK at h
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨-, hsz⟩, h0⟩, h1⟩, hinv⟩, hw⟩ := h
@@ -302,23 +281,21 @@ theorem evalS_word (w : List ℤ) :
   rw [coe_evalWord_P]
   rfl
 
-theorem mwords_size : Data.MWords.size = 3 := by decide
-
 theorem mwords_ok : ∀ l < 3, plettersOK 7 Data.MWords[l]! = true := by
   intro l hl
   apply words_ok.2.1
-  rw [getElem!_pos Data.MWords l (by rw [mwords_size]; exact hl)]
+  rw [getElem!_pos Data.MWords l (by rw [CertificateChecks.KernelSpor.ON2119.mw_size]; exact hl)]
   exact Array.getElem_mem_toList _
 
 theorem prep_hArrs : ∀ l < 3, PRep N hArrs[l]! (hP l : Equiv.Perm (Fin N)) := by
   intro l hl
-  rw [hArrs, wordArrs, pwords_eq, getElem!_map' _ _ (by rw [mwords_size]; exact hl)]
+  rw [hArrs, wordArrs, KS.PW.pwords_eq, getElem!_map_of_lt _ _ (by rw [CertificateChecks.KernelSpor.ON2119.mw_size]; exact hl)]
   exact prep_wordArr (mwords_ok l hl)
 
 theorem prep_vArrs :
     ∀ l < 3, PRep N vArrs[l]! (sigmaPv (hP l) : Equiv.Perm (Fin N)) := by
   intro l hl
-  rw [vArrs, pwords_eq, getElem!_map' _ _ (by rw [mwords_size]; exact hl), hP, evalS_word,
+  rw [vArrs, KS.PW.pwords_eq, getElem!_map_of_lt _ _ (by rw [CertificateChecks.KernelSpor.ON2119.mw_size]; exact hl), hP, evalS_word,
     sigma_evalWord]
   exact prep_pword (gs := fun h => (sigmaPv (sgenP h) : Equiv.Perm (Fin N)))
     (fun h hh => (prep_sigStrong h hh).1) (fun h hh => (prep_sigStrong h hh).2) _ (mwords_ok l hl)
@@ -333,7 +310,7 @@ theorem hP_mem :
   apply Subgroup.subset_closure
   show evalS Data.MWords[l]! ∈ evalList Data.MWords
   refine List.mem_map.2 ⟨Data.MWords[l]!, ?_, rfl⟩
-  rw [getElem!_pos Data.MWords l (by rw [mwords_size]; exact hl)]
+  rw [getElem!_pos Data.MWords l (by rw [CertificateChecks.KernelSpor.ON2119.mw_size]; exact hl)]
   exact Array.getElem_mem_toList _
 
 end Sigma

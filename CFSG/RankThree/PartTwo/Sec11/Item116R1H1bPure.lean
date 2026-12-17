@@ -9,6 +9,14 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116TwoStarKF
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.RankThree.PartTwo.Sec3.MinimalCommutatorTwoGroup
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -165,11 +173,6 @@ namespace CFSG.RankThree.PartTwo.Sec11
 
 open scoped commutatorElement
 
-theorem h1b_s4_comm_mul {G : Type*} [Group G] (a b c : G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 theorem h1b_s4_conj_comm {G : Type*} [Group G] (a b c : G) (hb : b * c * b⁻¹ = c) :
     b * ⁅a, c⁆ * b⁻¹ = ⁅b * a * b⁻¹, c⁆ := by
   have hb' : b * c⁻¹ * b⁻¹ = c⁻¹ := by
@@ -208,7 +211,7 @@ theorem h1b_s4_comm_pow {G : Type*} [Group G] {c : G} (A T : Subgroup G)
     have hcomm : c ^ n * c * (c ^ n)⁻¹ = c := by
       rw [((Commute.refl c).pow_left n).eq]
       exact mul_inv_cancel_right _ _
-    rw [pow_succ, h1b_s4_comm_mul, h1b_s4_conj_comm a (c ^ n) c hcomm]
+    rw [pow_succ, commutatorElement_mul_right', h1b_s4_conj_comm a (c ^ n) c hcomm]
     exact T.mul_mem (ih a ha) (hT _ (hinv n a ha))
 
 theorem h1b_s4_zpowers_nat {G : Type*} [Group G] {c : G} (hc3 : c ^ 3 = 1) :
@@ -431,7 +434,7 @@ theorem exists_critical_subgroup_fix_coprime {G : Type*} [Group G] [Finite G] {p
     CFSG.SectionRank.Ccomm.odd_critical_exponent_subgroup hp2 hP
   refine ⟨D'.map P.subtype, map_subtype_le D', ?_, ?_, ?_, ?_⟩
   · intro g hg
-    apply CFSG.RankThree.PartTwo.Sec3.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨d, hd, rfl⟩
     have h := Subgroup.characteristic_iff_map_eq.mp hD'char (P.normalizerMonoidHom ⟨g, hg⟩)
     have hσd : P.normalizerMonoidHom ⟨g, hg⟩ d ∈ D' := by
@@ -526,7 +529,7 @@ theorem exists_fixed_lift_prime {q : ℕ} [hq : Fact q.Prime] {P : Type*} [Group
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have hb' : (⟨ρ l ^ k, hb⟩ : Z) = ⟨ρ l, Subgroup.mem_zpowers _⟩ ^ k := Subtype.ext (by simp)
     rw [hb', map_zpow]
-    exact CFSG.RankThree.PartOne.FixedRank36.zpow_apply_eq_self_of_apply_eq_self' hfixa k
+    exact zpow_apply_eq_self hfixa k
   rw [hset] at hmem
   obtain ⟨c, hc, hcx⟩ := hmem
   refine ⟨c, hc ⟨ρ l, Subgroup.mem_zpowers _⟩, ?_⟩
@@ -805,12 +808,12 @@ theorem exists_invariant_sylow_complement' (hB1 : ∀ {G : Type} [Group G] [Fini
     exact one_mem _
   have hΘU : Θ ≤ normalizer ((inSubgroup (CFSG.pCore 2) Θ : Subgroup G) : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 ↥Θ))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 ↥Θ))
   have hMn : ∀ m ∈ inSubgroup (twoQ q) Θ, ∀ u ∈ inSubgroup (CFSG.pCore 2) Θ,
       m * u * m⁻¹ ∈ inSubgroup (CFSG.pCore 2) Θ := fun m hm u hu =>
     (Subgroup.mem_normalizer_iff.mp (hΘU (hMΘ hm)) u).mp hu
   have hTM : T ≤ normalizer ((inSubgroup (twoQ q) Θ : Subgroup G) : Set G) :=
-    hTΘ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (twoQ q ↥Θ))
+    hTΘ.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (twoQ q ↥Θ))
   have hM3 : ¬ 3 ∣ Nat.card (inSubgroup (twoQ q) Θ) := fun h =>
     h3 (dvd_trans h (Subgroup.card_dvd_of_le hMΘ))
   have hbot : T ≤ normalizer ((⊥ : Subgroup G) : Set G) := by
@@ -865,37 +868,6 @@ open scoped commutatorElement IsMulCommutative
 namespace CFSG.RankThree.PartTwo.Sec11
 
 
-private theorem h1b_pCore_two_quotient_eq_bot {H : Type*} [Group H] :
-    CFSG.pCore 2 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
-  set N : Subgroup H := CFSG.pCore 2 H with hN
-  set K : Subgroup H := (CFSG.pCore 2 (H ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKp : IsPGroup 2 K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := H ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := H) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hKN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
-
-private theorem h1b_pCore_eq_bot_of_not_dvd (Q : Type*) [Group Q] [Finite Q] {p : ℕ}
-    [Fact p.Prime] (h : ¬ p ∣ Nat.card Q) : CFSG.pCore p Q = ⊥ := by
-  rcases (CFSG.pCore_isPGroup (p := p) (G := Q)).card_eq_or_dvd with h1 | h1
-  · exact Subgroup.eq_bot_of_card_eq _ h1
-  · exact absurd (h1.trans (Subgroup.card_subgroup_dvd_card _)) h
-
 private theorem h1b_fitting_le_map {H : Type*} [Group H] [Finite H] (hH3 : ¬ 3 ∣ Nat.card H)
     (S : Subgroup H) (_hN : CFSG.pCore 2 H ≤ S)
     (hprime : ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 3 → ∀ t ∈ twoQ p H, t ∈ S) :
@@ -904,7 +876,7 @@ private theorem h1b_fitting_le_map {H : Type*} [Group H] [Finite H] (hH3 : ¬ 3 
   refine iSup_le fun p => ?_
   have hp : p.1.1.Prime := Nat.prime_of_mem_primeFactors p.1.2
   by_cases h2 : p.1.1 = 2
-  · rw [h2, h1b_pCore_two_quotient_eq_bot]
+  · rw [h2, Sec15.SimsBaumann.sbl2cyc_pCore_quotient]
     exact bot_le
   by_cases h3 : p.1.1 = 3
   · have h0 : CFSG.pCore p.1.1 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
@@ -927,7 +899,7 @@ theorem h1b_fitting_of_primes {G : Type} [Group G] [Finite G] (Θ : Subgroup G) 
   have hΘU : ∀ t ∈ Θ, ∀ u ∈ inSubgroup (CFSG.pCore 2) Θ,
       t * u * t⁻¹ ∈ inSubgroup (CFSG.pCore 2) Θ := fun t ht u hu =>
     (Subgroup.mem_normalizer_iff.mp
-      (CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 Θ ht) u).mp hu
+      (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 Θ ht) u).mp hu
   have hcU : ∀ u ∈ inSubgroup (CFSG.pCore 2) Θ, c * u * c⁻¹ ∈ inSubgroup (CFSG.pCore 2) Θ :=
     fun u hu => (Subgroup.mem_normalizer_iff.mp hcNorm u).mp hu
   have hcomm : ∀ u ∈ inSubgroup (CFSG.pCore 2) Θ,
@@ -990,24 +962,6 @@ namespace CFSG.RankThree.PartTwo.Sec11
 lemma zElement_isPGroup_zpowers_of_orderOf {G : Type*} [Group G] {g : G} {n : ℕ}
     (h : orderOf g = 3 ^ n) : IsPGroup 3 (Subgroup.zpowers g) :=
   IsPGroup.of_card (n := n) (by rw [Nat.card_zpowers, h])
-
-lemma zElement_isPGroup_zpowers_of_pow_three {G : Type*} [Group G] {g : G}
-    (hg : g ^ 3 = 1) : IsPGroup 3 (Subgroup.zpowers g) := by
-  have hd : orderOf g ∣ 3 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one hg
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hd
-  exact zElement_isPGroup_zpowers_of_orderOf hi
-
-lemma zElement_mem_normalizer_zpowers_of_commute {G : Type*} [Group G] {g a : G}
-    (hga : Commute g a) : g ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-  have hc : g ∈ Subgroup.centralizer (Subgroup.zpowers a : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have hh' : h ∈ Subgroup.zpowers a := hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh'
-    exact (hga.zpow_right k).eq.symm
-  exact Subgroup.centralizer_le_normalizer (Subgroup.zpowers a : Set G) hc
 
 lemma zElement_mem_normalizer_zpowers_of_conj {G : Type*} [Group G] {a z : G} {k : ℕ}
     (ha3 : a ^ 3 = 1) (haz : a * z * a⁻¹ = z ^ k) :
@@ -1088,9 +1042,9 @@ theorem zElement_isPGroup {G : Type} [Group G] [Finite G] {c a z : G} {v k : ℕ
   have hN : IsPGroup 3 (Subgroup.zpowers z) :=
     zElement_isPGroup_zpowers_of_orderOf hzo
   have ha' : IsPGroup 3 (Subgroup.zpowers a) :=
-    zElement_isPGroup_zpowers_of_pow_three ha3
+    LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ha3
   have hc' : IsPGroup 3 (Subgroup.zpowers c) :=
-    zElement_isPGroup_zpowers_of_pow_three hc3
+    LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc3
   have hac : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) :=
     Subgroup.zpowers_le.mpr
       (zElement_mem_normalizer_zpowers_of_commute (show Commute c a from hca.symm))

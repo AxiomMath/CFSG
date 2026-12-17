@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.LemmaTV
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss26D12Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -64,7 +69,7 @@ theorem pCoreOf_le_of_map_eq_top (hθk : θ.ker = Q.subgroupOf F) {X : Subgroup 
     by_contra hne
     have hA := normal_ge_alt5 P hne
     have h60 : Nat.card (alternatingGroup (Fin 5)) ∣ Nat.card P := Subgroup.card_dvd_of_le hA
-    rw [card_alt5] at h60
+    rw [card_alternatingGroup_fin_five] at h60
     obtain ⟨k, hk⟩ := h2.exists_card_eq
     rw [hk] at h60
     have h3 : 3 ∣ 2 ^ k := (by norm_num : 3 ∣ 60).trans h60
@@ -86,8 +91,8 @@ include C
 
 theorem relIndex_Qv_Qv_eq_two {δ μ : Geo H M} (hδ : vtype δ = false) (hμ : μ ∈ nbrs δ) :
     (Qv μ).relIndex (Qv δ) = 2 := by
-  have hvμ : vtype μ = true := vtype_true_of_mem_nbrs_false hμ hδ
-  have hδμ : δ ∈ nbrs μ := mem_nbrs_comm hμ
+  have hvμ : vtype μ = true := Stellmacher.tabE_vtype_of_adj_false hμ hδ
+  have hδμ : δ ∈ nbrs μ := S42B1.nbrs_symm hμ
   have h28 : Qv μ ⊔ Qv δ = stab μ ⊓ stab δ :=
     C.h28 C.hb1 μ δ hδμ (C.bAt_eq_of_true hvμ)
   have h2 := relIndex_Qv_inf_true C.hA hδμ hvμ
@@ -99,8 +104,8 @@ theorem relIndex_Qv_Qv_eq_two {δ μ : Geo H M} (hδ : vtype δ = false) (hμ : 
 theorem eq_stab_of_cover {δ μ : Geo H M} (hδ : vtype δ = false) (hμ : μ ∈ nbrs δ)
     {X : Subgroup G} (hXs : X ≤ stab δ) (hQX : Qv μ ≤ X) (hcov : X ⊔ Qv δ = stab δ) :
     X = stab δ := by
-  have hvμ : vtype μ = true := vtype_true_of_mem_nbrs_false hμ hδ
-  have hδμ : δ ∈ nbrs μ := mem_nbrs_comm hμ
+  have hvμ : vtype μ = true := Stellmacher.tabE_vtype_of_adj_false hμ hδ
+  have hδμ : δ ∈ nbrs μ := S42B1.nbrs_symm hμ
   have hQδn : stab δ ≤ Subgroup.normalizer (Qv δ : Set G) := le_normalizer_pCoreOf 2 (stab δ)
   suffices hQ : Qv δ ≤ X by
     rw [← hcov, sup_eq_left.mpr hQ]
@@ -115,9 +120,9 @@ theorem eq_stab_of_cover {δ μ : Geo H M} (hδ : vtype δ = false) (hμ : μ �
     have hne1 : (X ⊓ Qv δ).relIndex (Qv δ) ≠ 1 := by
       intro h1
       exact hQ ((Subgroup.relIndex_eq_one.mp h1).trans inf_le_left)
-    have hne0 : (X ⊓ Qv δ).relIndex (Qv δ) ≠ 0 := relIndex_ne_zero_of_finite _ _
+    have hne0 : (X ⊓ Qv δ).relIndex (Qv δ) ≠ 0 := relIndex_ne_zero_of_finite' _ _
     have hlow : (Qv μ ⊓ Qv δ).relIndex (X ⊓ Qv δ) = 1 := by
-      have h0 : (Qv μ ⊓ Qv δ).relIndex (X ⊓ Qv δ) ≠ 0 := relIndex_ne_zero_of_finite _ _
+      have h0 : (Qv μ ⊓ Qv δ).relIndex (X ⊓ Qv δ) ≠ 0 := relIndex_ne_zero_of_finite' _ _
       rcases Nat.lt_or_ge ((Qv μ ⊓ Qv δ).relIndex (X ⊓ Qv δ)) 2 with h | h
       · omega
       · have : 2 ≤ (X ⊓ Qv δ).relIndex (Qv δ) := by omega
@@ -126,7 +131,7 @@ theorem eq_stab_of_cover {δ μ : Geo H M} (hδ : vtype δ = false) (hμ : μ �
   have htop := map_eq_top_of_sup_eq hθs hθk hQδn hXs hcov
   have hO2 := pCoreOf_le_of_map_eq_top hθk hXs htop
   have hcardX : (X ⊓ Qv δ).relIndex X = 120 := by
-    rw [relIndex_inf_eq_card_map hθk hXs, htop, Subgroup.card_top, card_perm5]
+    rw [relIndex_inf_eq_card_map hθk hXs, htop, Subgroup.card_top, card_perm_five]
   have hQμs : Qv μ ≤ stab δ := Qv_le_stab_of_mem_nbrs C.hA hδμ
   have hcardQ : (Qv μ ⊓ Qv δ).relIndex (Qv μ) = 8 := by
     rw [relIndex_inf_eq_card_map hθk hQμs]
@@ -168,7 +173,7 @@ theorem eq_stab_of_cover {δ μ : Geo H M} (hδ : vtype δ = false) (hμ : μ �
         rw [dist_eq_one_iff_adj.mpr hδμ]; have := C.hb5; omega)
       have hZX : Zv μ ≤ X ⊓ Qv δ := le_inf ((Zv_le_Qv C.hA μ).trans hQX) hZQ
       refine hZX.trans (le_pCoreOf_of_le_normalizer inf_le_left ?_ ?_)
-      · refine X1512.le_normalizer_of_forall fun f hf x hx => ⟨X.mul_mem (X.mul_mem hf hx.1)
+      · refine CFSG.le_normalizer_of_conj fun f hf x hx => ⟨X.mul_mem (X.mul_mem hf hx.1)
           (X.inv_mem hf), (Subgroup.mem_normalizer_iff.mp (hQδn (hXs hf)) x).mp hx.2⟩
       · exact (pCoreOf_isPGroup 2 (stab δ)).to_le inf_le_right
     · apply le_antisymm (sup_le hXs inf_le_left)

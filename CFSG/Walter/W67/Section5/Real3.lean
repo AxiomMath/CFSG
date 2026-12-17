@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.W67.Section5.Frame5
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,40 +17,6 @@ namespace Borel5
 section PSL2
 
 variable {F : Type} [Field F]
-
-theorem unip_fixed_iff {y : F} (hy : y ≠ 0) (pt : PSL2ProjectiveLine F) :
-    psl2QuotientMap F (sl2UpperUnipotent y) • pt = pt ↔ pt = psl2ProjectiveInfinity F := by
-  constructor
-  · induction pt using Projectivization.ind with
-    | h v hv =>
-        intro hfix
-        rw [psl2QuotientMap_smul, Projectivization.smul_mk,
-          Projectivization.mk_eq_mk_iff] at hfix
-        obtain ⟨a, ha⟩ := hfix
-        have hUv : sl2UpperUnipotent y • v = ![v 0 + y * v 1, v 1] := by
-          change Matrix.mulVec (sl2UpperUnipotent y).val v = _
-          ext i
-          fin_cases i <;>
-            simp [sl2UpperUnipotent, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail]
-        rw [hUv] at ha
-        by_cases hv1 : v 1 = 0
-        · rw [psl2ProjectiveInfinity, Projectivization.mk_eq_mk_iff']
-          refine ⟨v 0, ?_⟩
-          ext i
-          fin_cases i <;> simp [hv1]
-        · have ha1 : (a : F) = 1 := by
-            apply mul_right_cancel₀ hv1
-            simpa [Units.smul_def] using congrFun ha 1
-          have h0 : v 0 = v 0 + y * v 1 := by
-            simpa [Units.smul_def, ha1] using congrFun ha 0
-          have : y * v 1 = 0 := by
-            have := congrArg (fun z => z - v 0) h0
-            simpa using this.symm
-          exact absurd this (mul_ne_zero hy hv1)
-  · rintro rfl
-    have hu : psl2QuotientMap F (sl2UpperUnipotent y) ∈ psl2UpperUnipotentSubgroup F :=
-      (mem_psl2UpperUnipotentSubgroup_iff _).2 ⟨y, rfl⟩
-    exact MulAction.mem_stabilizer_iff.mp (psl2UpperUnipotent_le_borel hu)
 
 theorem mem_borel_of_inverts {y : F} (hy : y ≠ 0) {t : PSL(2, F)}
     (ht : t * psl2QuotientMap F (sl2UpperUnipotent y) * t⁻¹ =
@@ -127,18 +96,6 @@ end Borel5
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem index_ne_two_of_perfect_std (hperf : commutator G = ⊤) (N : Subgroup G) (hN : N.Normal) :
-    N.index ≠ 2 := by
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (G ⧸ N) = 2 := by rw [← Subgroup.index_eq_card, h2]
-  have := isCyclic_of_prime_card hcard
-  have hle : commutator G ≤ (QuotientGroup.mk' N).ker := Group.Abelianization.commutator_le_ker _
-  rw [hperf, QuotientGroup.ker_mk', top_le_iff] at hle
-  rw [hle, Subgroup.index_top] at h2
-  exact absurd h2 (by norm_num)
-
 namespace Frame
 
 variable {h : Hyp G} (fr : Frame h)
@@ -183,7 +140,7 @@ theorem mem_K_of_mem_KE_of_mul_self
 theorem mem_KE_of_odd
     {x : G} (hx : x ∈ h.H) (hodd : Odd (orderOf x)) : x ∈ h.K ⊔ fr.E := by
   obtain ⟨j, hj, m, hm, rfl⟩ := fr.exists_decomp_H_JM hx
-  rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
   · rwa [one_mul]
   exfalso
   obtain ⟨n, hn⟩ := hodd
@@ -259,7 +216,7 @@ theorem no_real_three_H
   obtain ⟨j, hj, m, hm, rfl⟩ := s.fr.exists_decomp_H_JM ht
   have hjc : ∀ y ∈ s.K ⊔ s.fr.E, j * y = y * j := fun y hy => s.fr.commute_of_mem_KE hj hy
   have hjj : j * j = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hj with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hj with rfl | rfl
     · exact mul_one 1
     · exact s.J_mul_J
   have hmm : m * m = 1 := by
@@ -291,7 +248,7 @@ theorem no_real_three
     (hx1 : x ≠ 1) {k : ℕ} (hx3 : x ^ (3 ^ k) = 1) (ht2 : t * t = 1)
     (hinv : t * x * t⁻¹ = x⁻¹) : False := by
   have hidx : ∀ N : Subgroup G, N.Normal → N.index ≠ 2 :=
-    fun N hN => index_ne_two_of_perfect_std s.perfect N hN
+    fun N hN => index_ne_two_of_perfect s.perfect N hN
   obtain ⟨g, hg⟩ := isConj_iff.mp ((h22 G s.toHyp s.fr hidx).2.2 u s.J hu s.orderOf_J)
   have hmem : ∀ y ∈ Subgroup.centralizer ({u} : Set G), g * y * g⁻¹ ∈ s.H := by
     intro y hy

@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.Parrott946.Glue17
 public import CFSG.Certificates.Kernel.Parrott946.CliqueSound
 public import CFSG.RankThree.GF2n.Parrott.QA45ListGroupsBase
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -53,19 +54,17 @@ theorem prodSpan_mem (H : Subgroup P45) : ∀ {gs : List P45}, (∀ g ∈ gs, g 
     · exact ih x hx
     · exact H.mul_mem (hg g List.mem_cons_self) (ih y hy)
 
-theorem prep_pid : PRep 45 6 (pidn 45 6) 1 := prep_pidn (by norm_num) (by norm_num)
-
 theorem spanK_prep {Ls : List ℕ} {gs : List P45} (h : List.Forall₂ (PRep 45 6) Ls gs) :
     List.Forall₂ (PRep 45 6) (spanK 45 6 (pidn 45 6) Ls) (prodSpan gs) := by
   induction h with
-  | nil => exact List.Forall₂.cons prep_pid List.Forall₂.nil
+  | nil => exact List.Forall₂.cons KernelA45.prep_pid List.Forall₂.nil
   | @cons P g Ls gs hP _ ih =>
     have e : spanK 45 6 (pidn 45 6) (P :: Ls) = appK (spanK 45 6 (pidn 45 6) Ls)
         (mapK (pcomp 45 6 (mask 6) P) (spanK 45 6 (pidn 45 6) Ls)) := rfl
     rw [e, appK_eq, mapK_eq, prodSpan_cons]
     refine List.rel_append ih ?_
     rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    exact ih.imp fun _ _ hab => prep_pcomp hn45 hP hab
+    exact ih.imp fun _ _ hab => prep_pcomp CFSG.KC.Pk442010.hn45' hP hab
 
 theorem f2_mem_left {R : ℕ → P45 → Prop} {l1 : List ℕ} {l2 : List P45}
     (h : List.Forall₂ R l1 l2) {a : ℕ} (ha : a ∈ l1) : ∃ b ∈ l2, R a b := by
@@ -126,9 +125,9 @@ theorem t0_enum : ∃ c : ℕ → P45, (∀ i < 128, PRep 45 6 (T0Z.T i) (c i) �
     (∀ y ∈ T0g, ∃ i < 128, c i = y) ∧ Nat.card T0g = 128 := by
   have hid : PRep 45 6 (T0Z.T 0) 1 := by
     rw [c17_ids.1]
-    exact prep_pid
+    exact KernelA45.prep_pid
   obtain ⟨c, hc0, hc, hmem, hcl', hinj⟩ :=
-    leftOrb_reps (g := g0) hn45 prep_g0 T0Z.cl T0Z.tr (by decide) hid ps_lt T0Z.k
+    leftOrb_reps (g := g0) CFSG.KC.Pk442010.hn45' prep_g0 T0Z.cl T0Z.tr (by decide) hid ps_lt T0Z.k
   obtain ⟨hcard, hall⟩ := group_of_reps (MonoidHom.id _) (fun _ _ h => h) g0 c
     ⟨0, by decide, hc0⟩ hmem hcl' hinj
   exact ⟨c, fun i hi => ⟨hc i hi, hmem i hi⟩, fun y hy => hall y hy, hcard⟩
@@ -171,7 +170,7 @@ theorem prep_iE {j : ℕ} (hj : j < 43) :
 theorem t_mem_T0g : t ∈ T0g := by
   obtain ⟨x, hx, hxT, -⟩ := prep_iE (j := 41) (by norm_num)
   rw [c17_gens.2.2.2.1] at hx
-  rw [prep_eq prep_t hx]
+  rw [Suz27216.suzPrep_eq prep_t hx]
   exact hxT
 
 theorem T0list_eq : T0list () = prodSpan [u, v, t, alpha1, beta1, alpha2, beta2] := by
@@ -203,7 +202,7 @@ theorem t0_set : ∀ x, x ∈ T0list () ↔ x ∈ T0g := by
     obtain ⟨P, hP, e⟩ := idxCoverK_spec c17_t0span hi
     obtain ⟨y, hy, hPy⟩ := f2_mem_left hs hP
     rw [← e] at hPy
-    rw [prep_eq (hc i hi).1 hPy]
+    rw [Suz27216.suzPrep_eq (hc i hi).1 hPy]
     exact hy
 
 theorem t0_group : ListGroupFacts (T0list ()) T0gens := by

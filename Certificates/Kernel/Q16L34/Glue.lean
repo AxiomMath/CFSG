@@ -4,6 +4,7 @@ public import Certificates.Kernel.Q16L34.Checks
 public import Certificates.Kernel.Census.L34
 public import CFSG.Certificates.Kernel.Q16Q16KSound
 public import CFSG.Certificates.Kernel.Census.E16Sound
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -16,12 +17,6 @@ open CertificateChecks.KernelCensus.L34K
 
 @[expose] noncomputable def l34S : Subgroup (Equiv.Perm (Fin 42)) :=
   Subgroup.closure (permsA 42 (l34SG.map (unpackP 42 6)))
-
-theorem q16L34_canon : l34SG.toList.all (canon1 42 6) = true ∧
-    l34CS.pts.toList.all (canon1 42 6) = true := by
-  have h := kCanon
-  simp only [canonP, Bool.and_eq_true] at h
-  exact ⟨h.1.1.1, h.1.2⟩
 
 theorem q16L34_free : q16L34R.all (chkX 42 6 q16L34R) = true := by
   have h := all_drop_chunk (a := 0) (B := 32) (allL_eq_all _ _ ▸ q16L34F0)
@@ -36,7 +31,7 @@ theorem q16L34_free : q16L34R.all (chkX 42 6 q16L34R) = true := by
   exact h
 
 theorem q16L34_card_noQ16Q16 : Nat.card ↥l34S = 2 ^ 8 ∧ NoQ16Q16 ↥l34S := by
-  obtain ⟨hg, hc⟩ := q16L34_canon
+  obtain ⟨hg, hc⟩ := KernelCensus.L34K.canon_parts
   have hpts : l34CS.pts.toList = q16L34R.map Prod.fst := by
     rw [q16L34R, List.map_map]
     exact ((List.map_congr_left fun _ _ => rfl).trans (List.map_id _)).symm
@@ -67,8 +62,8 @@ theorem q16L34_le_R : l34S ≤ CFSG.ComponentClassification.PSL3Four.R := by
   rintro _ ⟨k, hk, rfl⟩
   have hk' : k < l34SG.size := by simpa using hk
   have hv : validA 42 (l34SG.map (unpackP 42 6))[k]! = true := by
-    rw [SP.map_get _ _ hk', SP.validA_unpack (by norm_num)
-      (List.all_eq_true.1 q16L34_canon.1 _ (by
+    rw [CFSG.arr_map_get! _ _ hk', SP.validA_unpack (by norm_num)
+      (List.all_eq_true.1 KernelCensus.L34K.canon_parts.1 _ (by
         rw [getElem!_pos l34SG k hk']
         exact Array.getElem_mem_toList hk'))]
     have hS := kS

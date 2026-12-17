@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.SubgroupLists.CentralizerPerfect
 public import CFSG.RankThree.SubgroupLists.RationalFiveExclusions
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -106,7 +108,7 @@ theorem leviPSL3_injective :
 theorem card_leviPSL3 [Finite F] :
     Nat.card (leviPSL3 F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
   rw [leviPSL3, ← Nat.card_congr (MonoidHom.ofInjective leviPSL3_injective).toEquiv,
-    card_sl2_field]
+    BenderSuzuki.External.huppert614_card_specialLinearGroup]
 
 theorem isPerfect_leviPSL3 [Finite F] (hF : 4 ≤ Nat.card F) :
     Group.IsPerfect (leviPSL3 F) := by
@@ -138,22 +140,6 @@ theorem leviPSL3_commute (x : ProjectiveSpecialLinearGroup (Fin 3) F) (hx : x �
     levi3_commute_negDiagSL3]
 
 end PSL3
-
-theorem eq_of_mul_sq_sub_one_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  have key : ∀ m n : ℕ, 1 ≤ m → m < n → m * (m ^ 2 - 1) < n * (n ^ 2 - 1) := by
-    intro m n hm hmn
-    have h1 : m ^ 2 - 1 ≤ n ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hmn.le 2) 1
-    have h2 : 0 < n ^ 2 - 1 := by
-      have : 2 ≤ n := by omega
-      have : 4 ≤ n ^ 2 := by nlinarith
-      omega
-    calc m * (m ^ 2 - 1) ≤ m * (n ^ 2 - 1) := Nat.mul_le_mul_left m h1
-      _ < n * (n ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right hmn h2
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (key a b ha hab).ne
-  · exact hab
-  · exact absurd h.symm (key b a hb hab).ne
 
 theorem eq_five_or_eq_of_card_sl2 {q p : ℕ} (hq : 1 ≤ q) (hp : 1 ≤ p)
     (h : q * (q ^ 2 - 1) = 120 ∨ q * (q ^ 2 - 1) = 40 ∨ q * (q ^ 2 - 1) = p * (p ^ 2 - 1)) :
@@ -214,7 +200,7 @@ theorem exists_rational_five_psl3 [Finite F] (hF : Nat.card F = 5) :
     ∃ s g : ProjectiveSpecialLinearGroup (Fin 3) F, s ^ 5 = 1 ∧ s ≠ 1 ∧ g * s * g⁻¹ = s ^ 2 := by
   have h5 : (5 : F) = 0 := by
     have : Fintype F := Fintype.ofFinite F
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [← Nat.card_eq_fintype_card, hF] at h
     exact_mod_cast h
   have h6 : (6 : F) = 1 := by linear_combination h5
@@ -242,19 +228,6 @@ theorem mem_range_toGL_iff {n : ℕ} {K : Type*} [Field K] (g : GL (Fin n) K) :
     refine ⟨⟨(g : Matrix (Fin n) (Fin n) K), h⟩, ?_⟩
     apply Units.ext
     rfl
-
-theorem commutatorElement_mul_mul_of_central {G : Type*} [Group G] {x₁ x₂ w₁ w₂ : G}
-    (c1 : ∀ g : G, g * w₁ = w₁ * g) (c2 : ∀ g : G, g * w₂ = w₂ * g) :
-    ⁅x₁ * w₁, x₂ * w₂⁆ = ⁅x₁, x₂⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x₁ * w₁ * (x₂ * w₂) * (x₁ * w₁)⁻¹ * (x₂ * w₂)⁻¹
-      = x₁ * (w₁ * x₂) * w₂ * w₁⁻¹ * x₁⁻¹ * w₂⁻¹ * x₂⁻¹ := by group
-    _ = x₁ * (x₂ * w₁) * w₂ * w₁⁻¹ * x₁⁻¹ * w₂⁻¹ * x₂⁻¹ := by rw [c1 x₂]
-    _ = x₁ * x₂ * (w₁ * w₂ * w₁⁻¹) * x₁⁻¹ * w₂⁻¹ * x₂⁻¹ := by group
-    _ = x₁ * x₂ * (w₂ * w₁ * w₁⁻¹) * x₁⁻¹ * w₂⁻¹ * x₂⁻¹ := by rw [c1 w₂]
-    _ = x₁ * x₂ * (w₂ * x₁⁻¹) * w₂⁻¹ * x₂⁻¹ := by group
-    _ = x₁ * x₂ * (x₁⁻¹ * w₂) * w₂⁻¹ * x₂⁻¹ := by rw [c2 x₁⁻¹]
-    _ = x₁ * x₂ * x₁⁻¹ * x₂⁻¹ := by group
 
 theorem card_center_sl3 {K : Type*} [Field K] [Finite K] :
     Nat.card (Subgroup.center SL(3, K)) = Nat.gcd (Nat.card K - 1) 3 := by
@@ -361,11 +334,11 @@ theorem forall_mem_iff_det_of_psl3_card_eq {H : Subgroup (GL (Fin 3) (ZMod p))}
       have hb' : b = h₂ * w₂ := (congrArg Subtype.val hμ2).symm
       have hcomm : ⁅a, b⁆ = ⁅(h₁ : GL (Fin 3) (ZMod p)), (h₂ : GL (Fin 3) (ZMod p))⁆ := by
         rw [ha', hb']
-        exact commutatorElement_mul_mul_of_central (hWc w₁ w₁.2) (hWc w₂ w₂.2)
+        exact commutator_mul_central (hWc w₁ w₁.2) (hWc w₂ w₂.2)
       rw [hcomm, commutatorElement_def]
       exact H.mul_mem (H.mul_mem (H.mul_mem h₁.2 h₂.2) (H.inv_mem h₁.2)) (H.inv_mem h₂.2)
     have hperf : Group.IsPerfect SL(3, ZMod p) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     have hSLperf : ⁅SLp, SLp⁆ = SLp := by
       rw [hSLp, MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
         hperf.commutator_eq_top]

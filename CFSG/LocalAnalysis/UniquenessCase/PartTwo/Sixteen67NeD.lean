@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67NeA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen68Close
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenTwentyTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsBridge
 
 public section
 
@@ -69,7 +70,7 @@ theorem s1667ne_cfg (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.s
     (s1667ne_normalizer₀ D hS.setting.hyp16.hyp125 h0).2,
     fun m hm => s1667_conj_cases D hS hs.1 hxM hxn hm,
     fun w hw hw1 => s1667ne_centralizer_le D hS hs hxM hw hw1, ?_, ?_⟩
-  · rw [E3.card_conjSubgroup (wSub V₀ V hV L) x, s1667_card_wSub D hS hs.1]
+  · rw [S153E.card_conjSubgroup153 (wSub V₀ V hV L) x, s1667_card_wSub D hS hs.1]
   · intro y hy
     exact ⟨c23_inf_conjSubgroup_eq_bot D (R1622_of_R1621 D hSg h1219 h21)
         hS.setting.hyp16 hWV
@@ -78,6 +79,6 @@ theorem s1667ne_cfg (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.s
         hS.setting.hyp16 hWxV
         (fun w hw hw1 => s1667ne_uniqueMax D hs hxM (Or.inr hw) hw1) hy⟩
   · intro y hy
-    exact s1668_comm_eq_bot_of_conj_le D hS.setting.hyp16.hyp125 hW0 hy
+    exact s16b_comm_eq_bot_of_le_M D hS.setting.hyp16.hyp125 hW0 hy
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

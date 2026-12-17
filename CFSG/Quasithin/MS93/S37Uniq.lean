@@ -49,7 +49,7 @@ theorem sq_mem_Dq_of_Qt (hE : C.rhoIm (Ut M T L θ) = X₂ F) {y : G} (hy : y �
   have hu' : u' ∈ Ut M T L θ := mem_tImage.2 ⟨u, huT, hu, rfl⟩
   have hd'Dt : d' ∈ Dt M L θ := mem_tImage.2 ⟨_, hdT, hd, rfl⟩
   have hd'Q : d' ∈ pCoreOf 2 M := hDtQ hd'Dt
-  have hd'Qt : d' ∈ Qt M θ := tImage_mono' θ (inf_le_left : Dq M L ≤ pCoreOf 2 M) hd'Dt
+  have hd'Qt : d' ∈ Qt M θ := S36.tImage_mono θ (inf_le_left : Dq M L ≤ pCoreOf 2 M) hd'Dt
   have hxy : ((θ ⟨x, hxT⟩ : ↥(T1 M T L)) : G) = u' * d' := by
     have e : (⟨x, hxT⟩ : ↥(T1 M T L)) = ⟨u, huT⟩ * ⟨u⁻¹ * x, hdT⟩ :=
       Subtype.ext (by simp)

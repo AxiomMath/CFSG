@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBCtx
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -30,15 +34,6 @@ structure FiveUse (L1b L2b Tb A H R : Subgroup X) : Prop where
     ∃ a ∈ A, ∃ b ∈ A, a * (n * b * n⁻¹) ≠ n * b * n⁻¹ * a
 
 namespace NGW
-
-theorem orderOf_ne_three_of_isPGroup {P : Subgroup X} (hP : IsPGroup 2 P) {y : X} (hy : y ∈ P) :
-    orderOf y ≠ 3 := by
-  intro h3
-  obtain ⟨k, hk⟩ := hP ⟨y, hy⟩
-  have hdvd : orderOf (⟨y, hy⟩ : P) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  rw [Subgroup.orderOf_mk, h3] at hdvd
-  have := Nat.prime_three.dvd_of_dvd_pow hdvd
-  norm_num at this
 
 theorem not_le_of_relIndex_eq_two {R A : Subgroup X} (h : R.relIndex A = 2) : ¬ A ≤ R := by
   intro hle
@@ -123,7 +118,7 @@ theorem toFiveUse [Finite X] : FiveUse L1b L2b Tb A H R where
     intro P hPH hP h2
     by_contra hPR
     obtain ⟨y, hyL, hy3, -⟩ := w.good
-    exact NGW.orderOf_ne_three_of_isPGroup h2 (w.minimal hPH hP hPR hyL) hy3
+    exact orderOf_ne_three_of_isPGroup h2 (w.minimal hPH hP hPR hyL) hy3
   cD := by
     intro D hDH hD hAD
     obtain ⟨y, hyL, hy⟩ := w.good
@@ -174,10 +169,10 @@ theorem fiveUse_top {A : Subgroup X} (hA2 : Nat.card A = 2) :
   · intro P _ hP h2
     by_contra hPb
     have hPne : P ≠ ⊥ := fun h => hPb (le_of_eq h)
-    obtain ⟨x, hxP, hx2⟩ := exists_orderOf_eq_of_isPGroup h2 hPne
+    obtain ⟨x, hxP, hx2⟩ := rcn_exists_orderOf_eq h2 hPne
     have hL := F.le_of_normal P (hnorm P hP) ⟨x, hxP, hx2⟩
     obtain ⟨y, hy, hy3⟩ := F.three
-    exact NGW.orderOf_ne_three_of_isPGroup h2 (hL (Subgroup.mem_sup_left hy)) hy3
+    exact orderOf_ne_three_of_isPGroup h2 (hL (Subgroup.mem_sup_left hy)) hy3
   · intro D _ hD hAD
     have hL := F.le_of_normal D (hnorm D hD) ⟨a, hAD haA, ha2⟩
     obtain ⟨y, hy, hy3⟩ := F.three
@@ -264,7 +259,7 @@ theorem false_of_fiveUse {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G}
     intro x hx
     obtain ⟨hxN, hxH⟩ := mem_liftSub.1 hx
     exact mem_normalizer_liftSub hxN (hF.R_norm hxH)
-  have hAel : IsElemAbelian 2 A := isElemAbelian_conjSubgroup' c.elem g
+  have hAel : IsElemAbelian 2 A := Quasithin.conjSubgroup_isElemAbelian c.elem g
   have hUM : conjSubgroup V h ≤ normalizer (V : Set G) := w.le_T.trans c.T_le_M
   have hrel : R.relIndex A = 2 := by rw [relIndex_liftSub_left hAN]; exact hF.idx
   have hcardA0 : 4 ≤ Nat.card ↥(R ⊓ A) := by
@@ -286,7 +281,7 @@ theorem false_of_fiveUse {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G}
   have hHW1R : H ≤ normalizer (W1R : Set G) := hHR.trans (E3.normalizer_le_normalizer_wClos R)
   set Y := H ⊓ centralizer (W1R : Set G) with hY
   have hHY : H ≤ normalizer (Y : Set G) := fun n hn =>
-    mem_normalizer_inf (Subgroup.le_normalizer hn) (mem_normalizer_centralizer (hHW1R hn))
+    seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn) (CFSG.mem_normalizer_centralizer_of_mem (hHW1R hn))
   have hYA : Y ≤ normalizer (A : Set G) := by
     intro y hy
     refine centralizer_le_normalizer_conj c.ti g ha₀RA.2 ha₀1' ?_
@@ -303,7 +298,7 @@ theorem false_of_fiveUse {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G}
   have hYAR : Y ⊓ A ≤ R := by
     have h1 : Y ⊓ A ≤ pCoreOf 2 Y :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (E1.le_normalizer_inf_of_le_normalizer hYA) (hAel.isPGroup.to_le inf_le_right)
+        (le_normalizer_inf_self hYA) (hAel.isPGroup.to_le inf_le_right)
     have h2 : pCoreOf 2 Y ≤ pCoreOf 2 H :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y).trans inf_le_left)
@@ -346,7 +341,7 @@ theorem false_of_fiveUse {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G}
     intro hle
     set D := H ⊓ centralizer (C1R : Set G) with hD
     have hHD : H ≤ normalizer (D : Set G) := fun n hn =>
-      mem_normalizer_inf (Subgroup.le_normalizer hn) (mem_normalizer_centralizer (hHC1R hn))
+      seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn) (CFSG.mem_normalizer_centralizer_of_mem (hHC1R hn))
     obtain ⟨y, hy, hgood⟩ := hF.cD (barSub π D)
       (by rw [← hHb]; exact barSub_mono inf_le_left)
       (by rw [← hHb]; exact barSub_le_normalizer hHD)
@@ -440,7 +435,7 @@ theorem four_le_card_barSub {U : Subgroup G} {u : G} (w : Witness V T U u) {g : 
     rw [Ne, Subgroup.card_eq_one, barSub_eq_bot_iff c.ker (hAT.trans c.TN)]
     exact hAQ
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1
-    (isPGroup_barSub (π := π) (isElemAbelian_conjSubgroup' c.elem g).isPGroup)
+    (isPGroup_barSub (π := π) (Quasithin.conjSubgroup_isElemAbelian c.elem g).isPGroup)
   rw [hk] at h1 h2 ⊢
   rcases k with _ | _ | k
   · simp at h1

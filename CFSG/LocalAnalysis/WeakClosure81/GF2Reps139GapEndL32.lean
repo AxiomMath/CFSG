@@ -5,6 +5,7 @@ import CFSG.Quasithin.Background.ASVolIRu.StUnique
 import CFSG.Quasithin.Recognition.RuTypeSL3
 import CFSG.Quasithin.Background.F918E1
 import CFSG.LargeExtraspecial.D73IdentPSL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,7 +41,7 @@ private theorem gapL32_commuting_eq_id {M : Type} [AddCommGroup M] [Module (ZMod
     · exact h
   have hsmul : ∀ (a : ZMod 2) (x : M), χ (a • x) = a • χ x := by
     intro a x
-    rcases zmod_two_cases a with rfl | rfl <;> simp
+    rcases zmod2_cases a with rfl | rfl <;> simp
   obtain ⟨c, hc⟩ := exists_stComb (htr m)
   have hsum : m = ∑ i, c i • ρ (stGens i) m0 := by
     apply hinj

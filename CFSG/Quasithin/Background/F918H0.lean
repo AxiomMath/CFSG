@@ -56,3 +56,30 @@ structure D36Norm {W : Type} [CommGroup W] [Finite W] (M Mp T L : Subgroup (MulA
         ∀ s ∈ T, conjAutSub s L = L ∨ conjAutSub s L = conjAutSub t L
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W}
+
+public theorem nontrivM6 (n : D36Norm M Mp T L V t) : ∃ l ∈ L, ∃ v ∈ V, l v ≠ v := by
+  by_contra hcon
+  push Not at hcon
+  have hMp : Mp ≤ centSub V := by
+    rw [n.Mp_eq]
+    exact sup_le (fun l hl v hv => hcon l hl v hv) (fun g hg v hv => n.triv v hv g hg)
+  have hfix : V ≤ XMod.fixed ↥Mp V := fun v hv => ⟨hv, fun a => hMp a.2 v hv⟩
+  exact absurd hfix (not_le_of_gt n.std.hyp.irr.2.2.2.1)
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W}
+
+public theorem Mp_le_MM6 (n : D36Norm M Mp T L V t) : Mp ≤ M := by
+  have hD := n.std.hyp
+  rw [hD.Mp_eq]
+  exact conjClosure_le fun s hs z hz =>
+    M.mul_mem (M.mul_mem (hD.sylow.1 hs) (le_of_mem_cComp hD.comp hz)) (M.inv_mem (hD.sylow.1 hs))
+
+end CFSG.Quasithin

@@ -33,13 +33,13 @@ variable (F : Type) [Field F] (m : ℕ)
       exact mul_comm _ _
 
 @[expose] noncomputable def diagOmega : (Fin m → Fˣ) →* GL (Fin m ⊕ Fin m) F :=
-  TauCeti.diagGL.comp (omegaDiagUnits F m)
+  Matrix.GeneralLinearGroup.diagonal.comp (omegaDiagUnits F m)
 
 variable {F m}
 
 theorem diagOmega_coe (t : Fin m → Fˣ) :
     (diagOmega F m t : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) F) = diagonal (diagSpEntry t) := by
-  rw [diagOmega, MonoidHom.comp_apply, TauCeti.diagGL_coe]
+  rw [diagOmega, MonoidHom.comp_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext a
   rcases a with i | i <;> rfl

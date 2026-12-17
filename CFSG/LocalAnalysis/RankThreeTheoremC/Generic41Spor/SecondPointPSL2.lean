@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.SecondPointDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneLinTwo
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoAutCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,22 +24,6 @@ theorem psl2_isElemAbelian_of_map {p : ℕ} {Q K : Type} [Group Q] [Group K] (e 
     apply e.injective
     simpa using this
 
-theorem psl2_mem_normalizer_map {Q K : Type} [Group Q] [Group K] (e : Q ≃* K) (H : Subgroup Q)
-    (n : Q) :
-    e n ∈ normalizer ((H.map e.toMonoidHom : Subgroup K) : Set K) ↔ n ∈ normalizer (H : Set Q) := by
-  have key : ∀ x : Q, e x ∈ H.map e.toMonoidHom ↔ x ∈ H := fun x =>
-    Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective
-  have hc : ∀ x : Q, e (n * x * n⁻¹) = e n * e x * (e n)⁻¹ := fun x => by simp
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    have h1 := h (e x)
-    rwa [← hc x, key, key] at h1
-  · intro h y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← hc x, key, key]
-    exact h x
-
 theorem psl2_sylowIsPlane_of_equiv {p : ℕ} [Fact p.Prime] {Q K : Type} [Group Q] [Finite Q]
     [Group K] [Finite K] (e : Q ≃* K) (h : SylowIsPlane p K) : SylowIsPlane p Q := by
   intro S
@@ -57,7 +42,7 @@ theorem psl2_planeMoves_of_equiv {p : ℕ} [Fact p.Prime] {Q K : Type} [Group Q]
   obtain ⟨n', hn', hnt⟩ := h (Sylow.mapSurjective (f := e.toMonoidHom) e.surjective S) (e t)
     (by rw [hS]; exact ⟨t, ht, rfl⟩) (by simpa using ht1)
   refine ⟨e.symm n', ?_, fun hmem => hnt ?_⟩
-  · rw [← psl2_mem_normalizer_map e, MulEquiv.apply_symm_apply]
+  · rw [← mem_normalizer_map_mulEquiv e, MulEquiv.apply_symm_apply]
     rwa [hS] at hn'
   · have h2 : e (e.symm n' * t * (e.symm n')⁻¹) ∈ (zpowers t).map e.toMonoidHom :=
       ⟨_, hmem, rfl⟩

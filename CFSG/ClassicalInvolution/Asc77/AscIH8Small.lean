@@ -21,7 +21,7 @@ theorem ih8_exists_commuting_of_orthogonal_longest (hp2 : p ≠ 2) (hq : 5 ≤ p
     (hδ : ModelFacts.IsLongestRoot (modelUniv t k p e Fact.out).D δ)
     (horth : form (modelUniv t k p e Fact.out).D.isFiniteType (toRat γ) (toRat δ) = 0) :
     ∃ R ∈ ModelFund p t k e, ∃ S ∈ ModelFund p t k e, R ≠ S ∧ Commutes R S := by
-  obtain ⟨_, _, _, hext⟩ := ModelFacts.hasBruhatDatum t k p e Fact.out (ih8_isFundTag_mf hfund) hadm
+  obtain ⟨_, _, _, hext⟩ := ModelFacts.hasBruhatDatum t k p e Fact.out (isFundTag_modelFacts hfund) hadm
   have hc := commutes_fund_of_orthogonal_of_longest (modelUniv t k p e Fact.out).D hext hγ.1 hδ.1
     hγ.2 horth
   have hR : ((modelUniv t k p e Fact.out).D.rootGroup γ ⊔
@@ -42,8 +42,8 @@ theorem ih8_exists_commuting_of_orth_nodes (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     ∃ R ∈ ModelFund p t k e, ∃ S ∈ ModelFund p t k e, R ≠ S ∧ Commutes R S := by
   refine ih8_exists_commuting_of_orthogonal_longest hp2 hq hfund hadm (γ := Pi.single i 1)
     (δ := Pi.single j 1)
-    (ModelFacts.isLongestRoot_single t k p e Fact.out (ih8_isFundTag_mf hfund) hadm i hi)
-    (ModelFacts.isLongestRoot_single t k p e Fact.out (ih8_isFundTag_mf hfund) hadm j hj) ?_
+    (ModelFacts.isLongestRoot_single t k p e Fact.out (isFundTag_modelFacts hfund) hadm i hi)
+    (ModelFacts.isLongestRoot_single t k p e Fact.out (isFundTag_modelFacts hfund) hadm j hj) ?_
   have := form_toRat_single_eq_zero (modelUniv t k p e Fact.out).D j (Pi.single i 1)
     (by rw [coroot_single, hji])
   exact this
@@ -55,7 +55,7 @@ theorem ih8_exists_commuting_of_double_bond (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     (hAji : (modelUniv t k p e Fact.out).D.cartan j i = -1)
     (hj : ModelFacts.IsLongNode t k j.val) :
     ∃ R ∈ ModelFund p t k e, ∃ S ∈ ModelFund p t k e, R ≠ S ∧ Commutes R S := by
-  have hjl := ModelFacts.isLongestRoot_single t k p e Fact.out (ih8_isFundTag_mf hfund) hadm j hj
+  have hjl := ModelFacts.isLongestRoot_single t k p e Fact.out (isFundTag_modelFacts hfund) hadm j hj
   have hA := (modelUniv t k p e Fact.out).D.isFiniteType
   set w := ((coxeterMatrix hA).toCoxeterSystem.simple i) with hw
   have hδ : ModelFacts.IsLongestRoot (modelUniv t k p e Fact.out).D
@@ -66,7 +66,7 @@ theorem ih8_exists_commuting_of_double_bond (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
   refine ih8_exists_commuting_of_orthogonal_longest hp2 hq hfund hadm hjl hδ ?_
   have hc0 : coroot (modelUniv t k p e Fact.out).D.cartan j
       (weylAction hA w (Pi.single j 1)) = 0 := by
-    rw [hδeq, map_add, map_nsmul, coroot_single, coroot_single, hAji, hA.apply_self]
+    rw [hδeq, map_add, map_nsmul, coroot_single, coroot_single, hAji, hA.isGeneralizedCartan.diag]
     norm_num
   have := form_toRat_single_eq_zero (modelUniv t k p e Fact.out).D j _ hc0
   rw [form_comm]
@@ -106,12 +106,6 @@ theorem ih8_smallEdge_b3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     (by show Spin.cartanB 3 2 1 = -2; decide) (by show Spin.cartanB 3 1 2 = -1; decide)
     (by show 1 + 1 < 3; decide)
 
-theorem ih8_cartan_congr {Y X : LieUniversal} (h : Y = X) (i j : Fin Y.D.rank)
-    (i' j' : Fin X.D.rank) (hi : i.val = i'.val) (hj : j.val = j'.val) :
-    Y.D.cartan i j = X.D.cartan i' j' := by
-  subst h
-  rw [Fin.ext hi, Fin.ext hj]
-
 theorem ih8_smallEdge_su4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) (hadm : StatedLieAdmissible .PSU 4 p e) :
     ∃ R ∈ ModelFund p .PSU 4 e, ∃ S ∈ ModelFund p .PSU 4 e, R ≠ S ∧ Commutes R S := by
   have hf : 1 ≤ e := hadm.2.1
@@ -123,12 +117,12 @@ theorem ih8_smallEdge_su4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) (hadm : StatedLieAd
     (j := ⟨1, by omega⟩) ?_ ?_ ?_
   · have h0 : 0 < 4 / 2 := by decide
     have h1 : 1 < 4 / 2 := by decide
-    rw [ih8_cartan_congr hM _ _ (⟨0, h0⟩ : Fin (4 / 2)) ⟨1, h1⟩ rfl rfl]
+    rw [Uniform.cartan_congr hM _ _ (⟨0, h0⟩ : Fin (4 / 2)) ⟨1, h1⟩ rfl rfl]
     show Unitary.cartan 4 0 1 = -2
     decide
   · have h0 : 0 < 4 / 2 := by decide
     have h1 : 1 < 4 / 2 := by decide
-    rw [ih8_cartan_congr hM _ _ (⟨1, h1⟩ : Fin (4 / 2)) ⟨0, h0⟩ rfl rfl]
+    rw [Uniform.cartan_congr hM _ _ (⟨1, h1⟩ : Fin (4 / 2)) ⟨0, h0⟩ rfl rfl]
     show Unitary.cartan 4 1 0 = -1
     decide
   · show Even 4 ∧ 1 + 1 = 4 / 2

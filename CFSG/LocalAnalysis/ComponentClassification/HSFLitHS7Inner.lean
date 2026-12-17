@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBasic
 public import CFSG.ClassicalInvolution.LocalComponent.Layer
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -16,22 +18,12 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_isSolvable_alternating_seven : ¬ Group.IsSolvable (alternatingGroup (Fin 7)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-    alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 7))
-  refine AS76b.not_isSolvable_of_isSimpleGroup fun h => ?_
-  have h1 := h ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-    ⟨Equiv.swap 0 1 * Equiv.swap 1 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  have h2 := congrArg (fun x : alternatingGroup (Fin 7) => (x : Equiv.Perm (Fin 7)) 0) h1
-  revert h2
-  decide
-
 omit [Finite G] in
 theorem not_isSolvable_of_oddBar {L : Subgroup G}
     (h7 : Nonempty (GSThmB.OddBar L ≃* alternatingGroup (Fin 7))) : ¬ Group.IsSolvable L := by
   obtain ⟨e⟩ := h7
   intro hs
-  exact not_isSolvable_alternating_seven (Group.isSolvable_of_surjective (f := e.toMonoidHom.comp
+  exact RankThree.PartTwo.Sec14.Ronan148K.not_isSolvable_alt_seven (Group.isSolvable_of_surjective (f := e.toMonoidHom.comp
     (QuotientGroup.mk' (pPrimeCore 2 ↥L))) (e.surjective.comp (QuotientGroup.mk'_surjective _)))
 
 theorem generalizedFitting_nonabelian (hF : IsSimpleGroup ↥(generalizedFitting G))
@@ -124,30 +116,11 @@ theorem map_pPrimeCore_restrict {L : Subgroup G} (hLN : L ≤ N) :
   rw [map_map, hcomp, ← map_map, pPrimeCore_map_iso 2 e₀]
 
 omit [Finite G] in
-theorem mem_normalizer_of_restrict {L : Subgroup G} (hLN : L ≤ N) {g : N}
-    (hg : g ∈ normalizer ((L.subgroupOf N : Subgroup ↥N) : Set ↥N)) :
-    (g : G) ∈ normalizer (L : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 := (mem_normalizer_iff.mp hg ⟨x, hLN hx⟩).mp (mem_subgroupOf.mpr hx)
-    exact mem_subgroupOf.mp h1
-  · intro hx
-    have hxN : x ∈ N := by
-      have h2 : (g : G) * x * (g : G)⁻¹ ∈ N := hLN hx
-      have h3 : (g : G)⁻¹ * ((g : G) * x * (g : G)⁻¹) * (g : G) ∈ N :=
-        mul_mem (mul_mem (inv_mem g.2) h2) g.2
-      simpa [mul_assoc] using h3
-    have h1 := (mem_normalizer_iff.mp hg ⟨x, hxN⟩).mpr (mem_subgroupOf.mpr hx)
-    exact mem_subgroupOf.mp h1
-
-omit [Finite G] in
 theorem map_coreActionKernel_restrict_le {L : Subgroup G} (hLN : L ≤ N) :
     (coreActionKernel (L.subgroupOf N)).map N.subtype ≤ coreActionKernel L := by
   rintro _ ⟨g, hg, rfl⟩
   obtain ⟨hgN, hgc⟩ := mem_coreActionKernel.mp hg
-  refine mem_coreActionKernel.mpr ⟨mem_normalizer_of_restrict hLN hgN, fun j hj => ?_⟩
+  refine mem_coreActionKernel.mpr ⟨OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hLN hgN, fun j hj => ?_⟩
   have h1 := hgc ⟨j, hLN hj⟩ (mem_subgroupOf.mpr hj)
   have h2 : N.subtype (⟨j, hLN hj⟩⁻¹ * g⁻¹ * ⟨j, hLN hj⟩ * g) ∈
       ((pPrimeCore 2 ↥(L.subgroupOf N)).map (L.subgroupOf N).subtype).map N.subtype :=

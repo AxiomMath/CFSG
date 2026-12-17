@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf14Aut
 public import CFSG.ClassicalInvolution.Q3.TL3T51A
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -21,8 +22,8 @@ theorem aeAut_eight : AEAut 8 := by
       rintro _ ⟨y, hy, rfl⟩
       exact Subgroup.mem_subgroupOf.mpr (hm y (Subgroup.mem_subgroupOf.mp hy))
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    have e1 := natCard_subgroupOf_memBar' (by norm_num) β' hβ' c'
-    have e2 := natCard_map_subgroupOf' (by norm_num) σ hσ.1 α h b
+    have e1 := natCard_subgroupOf_memBar (by norm_num) β' hβ' c'
+    have e2 := natCard_map_subgroupOf (by norm_num) σ hσ.1 α h b
     exact (e1.trans e2.symm).le)
   obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (piSub 8) x
   exact ⟨w, hx⟩
@@ -30,8 +31,6 @@ theorem aeAut_eight : AEAut 8 := by
 private theorem n8_klein_regular : ∀ i j : Fin 4,
     ∃ d ∈ ([1, d₁, d₂, d₃] : List (Equiv.Perm (Fin 4))), d i = j ∧ d (d i) = i := by
   decide +kernel
-
-private theorem n8_d₁_ne : ∀ i : Fin 4, d₁ i ≠ i := by decide +kernel
 
 private theorem n8_sq_apply {n : ℕ} (ι : Fin 4 ↪ Fin n) (σ : Equiv.Perm (Fin n))
     (hc : ∀ d ∈ ([1, d₁, d₂, d₃] : List (Equiv.Perm (Fin 4))),
@@ -42,7 +41,7 @@ private theorem n8_sq_apply {n : ℕ} (ι : Fin 4 ↪ Fin n) (σ : Equiv.Perm (F
     have h1 := congrArg (fun f : Equiv.Perm (Fin n) => f (ι i)) (hc d₁ (by simp))
     simp only [Equiv.Perm.mul_apply] at h1
     rw [embedPerm_of_not_mem ι d₁ hnot, embedPerm_apply] at h1
-    exact n8_d₁_ne i (ι.injective (σ.injective h1))
+    exact TwinThinPf.d₁_ne i (ι.injective (σ.injective h1))
   obtain ⟨j, hj⟩ := hmem
   obtain ⟨d, hd, hdi, hdd⟩ := n8_klein_regular i j
   have hcd := congrArg (fun f : Equiv.Perm (Fin n) => f (ι i)) (hc d hd)
@@ -101,7 +100,7 @@ theorem aePerm_eight : AEPerm 8 := by
     refine Wr.ext (funext fun t => ?_) (by rw [mul_perm, h2, mul_one]; rfl)
     show (w ^ 2).vec t + (w ^ 2).vec ((w ^ 2).perm.symm t) = 0
     rw [h2]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   have hpow : ∃ k : ℕ, (w ^ 3 ^ a) ^ k = w := by
     have h4 : 3 ^ a % 4 = 1 ∨ 3 ^ a % 4 = 3 := by
       have : 3 ^ a % 4 < 4 := Nat.mod_lt _ (by norm_num)

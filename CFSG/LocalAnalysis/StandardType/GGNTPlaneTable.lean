@@ -11,12 +11,6 @@ namespace CFSG.StandardType.NTPlane
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem n1d1_prod_zpow_eq {G : Type*} [CommGroup G] (y : G)
-    (e : Fin Tag.E6.rank → ℤ) :
-    ∏ k, y ^ e k = y ^ ∑ k, e k := by
-  have h : ∀ n : ℤ, y ^ n = zpowersHom G y (Multiplicative.ofAdd n) := fun _ => rfl
-  simp only [h, ofAdd_sum, map_prod]
-
 theorem kerRoots_smul (w : WeylGroup Tag.E6) (x : X3) :
     kerRoots (w • x) = (fun α : Fin Tag.E6.rank → ℤ => w • α) '' kerRoots x := by
   ext α

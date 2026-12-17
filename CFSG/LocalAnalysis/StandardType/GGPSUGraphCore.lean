@@ -16,19 +16,6 @@ open CFSG.StandardType.ClassicalPosition
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ClassicalGroups.UnitaryFlag
 
-private theorem psuKind_le {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) : psuKind h X B e ≤ 5 := by
-  unfold psuKind
-  split_ifs <;> omega
-
-private theorem psuKind_dag_ne {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) (hk : 2 ≤ psuKind h X B e) :
-    psuDag h e ≠ e := by
-  intro hd
-  unfold psuKind at hk
-  simp only [hd, ite_true] at hk
-  split_ifs at hk <;> omega
-
 theorem psuGraph_core {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B) :
     Group.IsSolvable ↥(psuChat h B) := by
@@ -37,12 +24,12 @@ theorem psuGraph_core {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
   obtain ⟨P, hP, hstar⟩ := psuGraph_primFamily S
   obtain ⟨e0, he0P, he0ns⟩ := psuGraph_exists_nonsolvable_block S P hP hns
   have hf : 1 ≤ f := h.one_le
-  have hkle := psuKind_le h X B
+  have hkle := psuC3b_kind_le h X B
   have hsurv : (psuKind h X B e0 = 0 ∨ psuKind h X B e0 = 2) ∧
       Matrix.rank e0 = 2 * blockDegree (psuAlg B) e0 ∧
       (psuKind h X B e0 = 0 → 4 ≤ (2 ^ f) ^ blockDegree (psuAlg B) e0) := by
     by_cases h15 : psuKind h X B e0 = 1 ∨ psuKind h X B e0 = 5
-    · exact absurd (psuGraph_kind_unstable S P hP e0 he0P h15) he0ns
+    · exact absurd (psuCK_kind_unstable_core S P hP e0 he0P h15) he0ns
     by_cases h4 : psuKind h X B e0 = 4
     · exact absurd (psuGraph_kind_D S P hP e0 he0P h4) he0ns
     by_cases h3 : psuKind h X B e0 = 3
@@ -104,15 +91,15 @@ theorem psuGraph_core {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
       rcases hk345 with h3 | h4 | h5
       · exact psuGraph_kind_C2 S P hP r hrP h3
       · exact psuGraph_kind_D S P hP r hrP h4
-      · exact psuGraph_kind_unstable S P hP r hrP (Or.inr h5)
-    have hne : psuDag h r ≠ r := psuKind_dag_ne h X B r (by omega)
+      · exact psuCK_kind_unstable_core S P hP r hrP (Or.inr h5)
+    have hne : psuDag h r ≠ r := psuC3g2g2_kind_ge_two_dag_ne h X B r (by omega)
     rcases psuGraph_block_solvable_cases S P hP r hrP hsolv with h1 | ⟨h2, -⟩
     · exact h1
     · exact absurd h2 hne
   ·
     intro r hr hk1 h4
     have hrP := hRP hr
-    have hsolv := psuGraph_kind_unstable S P hP r hrP (Or.inl hk1)
+    have hsolv := psuCK_kind_unstable_core S P hP r hrP (Or.inl hk1)
     rcases psuGraph_block_solvable_cases S P hP r hrP hsolv with h1 | ⟨-, h2, -⟩
     · exact h1
     · exfalso

@@ -87,13 +87,6 @@ section Rank4
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_of_isKleinFour {V : Subgroup G} (h : IsKleinFour ↥V) :
-    CFSG.Open.IsElemAbelian 2 V := by
-  refine ⟨h.isMulCommutative, fun x hx => ?_⟩
-  have h1 := Monoid.pow_exponent_eq_one (⟨x, hx⟩ : ↥V)
-  rw [h.exponent_two] at h1
-  exact congrArg Subtype.val h1
-
 theorem elemAbelian_sup_card [Finite G] {W V D : Subgroup G} (hW : CFSG.Open.IsElemAbelian 2 W)
     (hV : CFSG.Open.IsElemAbelian 2 V) (hVD : V ≤ D) (hcomm : ∀ w ∈ W, ∀ d ∈ D, w * d = d * w)
     (hdisj : W ⊓ D = ⊥) :

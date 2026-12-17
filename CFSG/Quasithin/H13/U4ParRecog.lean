@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.F1Lemma10
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherMaximalParabolics
 import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherBorelOvergroups
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,28 +20,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 section Transport
 
 variable {G Y : Type} [Group G] [Group Y] {ψ : G →* Y}
-
-theorem pCoreOf_map_of_inj (hψ : Function.Injective ψ) (p : ℕ) (X : Subgroup G) :
-    pCoreOf p (X.map ψ) = (pCoreOf p X).map ψ := by
-  let e : ↥X ≃* ↥(X.map ψ) := X.equivMapOfInjective ψ hψ
-  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv p e
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem centerOf_map_of_inj (hψ : Function.Injective ψ) (X : Subgroup G) :
-    centerOf (X.map ψ) = (centerOf X).map ψ := by
-  ext y
-  constructor
-  · rintro ⟨⟨x, hx, rfl⟩, hc⟩
-    refine ⟨x, ⟨hx, Subgroup.mem_centralizer_iff.mpr fun x' hx' => hψ ?_⟩, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hc (ψ x') (Subgroup.mem_map_of_mem ψ hx')
-    rw [← map_mul, ← map_mul] at this
-    exact this
-  · rintro ⟨x, ⟨hx, hc⟩, rfl⟩
-    refine ⟨Subgroup.mem_map_of_mem ψ hx, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨x', hx', rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hc x' hx']
 
 theorem comm_map_iff (hψ : Function.Injective ψ) (X : Subgroup G) :
     (∀ a ∈ X.map ψ, ∀ b ∈ X.map ψ, a * b = b * a) ↔ (∀ a ∈ X, ∀ b ∈ X, a * b = b * a) := by
@@ -103,14 +82,6 @@ theorem inf_normalizer_map (hψ : Function.Injective ψ) (U : Subgroup G) :
         group
 
 end Transport
-
-theorem normal_of_index_le_two {Y : Type} [Group Y] [Finite Y] {H : Subgroup Y}
-    (hidx : H.index ≤ 2) : H.Normal := by
-  have hpos : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rcases (by omega : H.index = 1 ∨ H.index = 2) with h1 | h2
-  · rw [Subgroup.index_eq_one.mp h1]
-    infer_instance
-  · exact Subgroup.normal_of_index_eq_two h2
 
 theorem false_of_isSpecialPow_of_comm {Y : Type} [Group Y] {Q : Subgroup Y} {q : ℕ} (hq : 2 ≤ q)
     (hc : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a) (hs : IsSpecialPow 2 q 2 ↥Q) : False := by
@@ -485,5 +456,24 @@ theorem recog_of {Y : Type} [Group Y] {m : ℕ} (hm : 2 ≤ m) {T M₁ M : Subgr
   obtain ⟨ψ', hψ', hrange, hrest⟩ := recog h hm ψ hψ hidx hpair hsp
   rw [← hrange] at hrest hidx
   exact ⟨ψ', hψ', hidx, hrest⟩
+
+end CFSG.Quasithin.H13.U4Par
+
+end
+
+namespace CFSG.Quasithin.H13.U4Par
+open Matrix
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
+
+public theorem isSylowTwoOf_hypUnitriangular : IsSylowTwoOf (hypUnitriangular h 2 0) ⊤ := by
+  have := U4Par.finite_hypSU h
+  obtain ⟨P, hP⟩ :=
+    (unitary_order_and_Sylow (r := 2) (ε := 0) h (by norm_num) (by norm_num)).2.1
+  rw [← hP]
+  exact L32A.C.SkPf.isSylowTwoOf_sylow P
 
 end CFSG.Quasithin.H13.U4Par

@@ -3,32 +3,20 @@ module
 public import CFSG.RankThree.Co2.Three
 public import CFSG.RankThree.Co2.WData
 public import Certificates.Certificate3054
-public import Certificates.Certificate8101
-public import Certificates.Certificate8102
-public import Certificates.Certificate8103
 public import Certificates.Certificate8104
 public import Certificates.Certificate8105
 public import Certificates.Certificate8106
 public import Certificates.Certificate8108
 public import Certificates.Certificate8110
 public import Certificates.Certificate8111
-public import Certificates.Certificate8112
-public import Certificates.Certificate8113
 public import Certificates.Certificate16022
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate16000
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
-public import Certificates.Certificate3138
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
@@ -47,6 +35,11 @@ public import CFSG.Monster.B.TwoA.Sp8.SubgeomStdBase
 public import CFSG.Monster.B.TwoA.Unitary.Twenty
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -107,9 +100,9 @@ theorem exists_normalizer_conj_of_weakly_closed {X : Type*} [Group X] [Finite X]
     rw [← hr, Sylow.coe_subgroup_smul]
     exact Subgroup.smul_mem_pointwise_smul x (MulAut.conj r) _ hx
   have hrN : r ∈ Subgroup.normalizer (W : Set X) :=
-    mem_normalizer_of_conj_mem (hweak r fun a ha => hS a (hWR a ha))
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (hweak r fun a ha => hS a (hWR a ha))
   have hrcgN : r * ((c : X) * g) ∈ Subgroup.normalizer (W : Set X) := by
-    apply mem_normalizer_of_conj_mem
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     apply hweak
     intro a ha
     have := hS _ (hcgR a ha)
@@ -200,15 +193,6 @@ theorem exists_class {t : h.H} (ht2 : (t : G) * t = 1) (ht1 : (t : G) ≠ 1) :
   obtain ⟨c, hc, hct⟩ := exists_isConj_rep (h.φ t) h2 h1
   exact ⟨c, hc, hct.symm⟩
 
-theorem sq_of_isConj {x y : G} (hx : x * x = 1) (hxy : IsConj x y) : y * y = 1 := by
-  obtain ⟨g, rfl⟩ := isConj_iff.1 hxy
-  calc g * x * g⁻¹ * (g * x * g⁻¹) = g * (x * x) * g⁻¹ := by group
-    _ = 1 := by rw [hx]; group
-
-theorem ne_one_of_isConj {x y : G} (hx : x ≠ 1) (hxy : IsConj x y) : y ≠ 1 := by
-  rintro rfl
-  exact hx (isConj_one_left.1 hxy)
-
 theorem mul_aG_mem_H {x : G} (hx : x ∈ h.X0G) : x * h.aG ∈ h.H :=
   h.H.mul_mem (Subgroup.mem_inf.1 hx).1 h.aG_mem_H
 
@@ -239,9 +223,9 @@ theorem typeABG_iff {x : G} (hx : x ∈ h.X0G) :
   constructor
   · rintro ⟨h1, h2⟩
     obtain ⟨c, hc, hcu⟩ := h.exists_class (t := ⟨x, (Subgroup.mem_inf.1 hx).1⟩)
-      (sq_of_isConj hz2 h1) (ne_one_of_isConj hz1 h1)
+      (mul_self_eq_one_of_isConj hz2 h1) (conj_ne_one hz1 h1)
     obtain ⟨c', hc', hcv⟩ := h.exists_class (t := ⟨x * h.aG, h.mul_aG_mem_H hx⟩)
-      (sq_of_isConj haG2 h2) (ne_one_of_isConj haG1 h2)
+      (mul_self_eq_one_of_isConj haG2 h2) (conj_ne_one haG1 h2)
     refine ⟨c, hc, c', hc', (h.isConj_iff_of_class hc hcu).1.1 h1,
       (h.isConj_aG_iff hc' hcv).1 h2, hcu, ?_⟩
     rw [← hv]
@@ -261,9 +245,9 @@ theorem typeBAG_iff {x : G} (hx : x ∈ h.X0G) :
   constructor
   · rintro ⟨h1, h2⟩
     obtain ⟨c, hc, hcu⟩ := h.exists_class (t := ⟨x, (Subgroup.mem_inf.1 hx).1⟩)
-      (sq_of_isConj haG2 h1) (ne_one_of_isConj haG1 h1)
+      (mul_self_eq_one_of_isConj haG2 h1) (conj_ne_one haG1 h1)
     obtain ⟨c', hc', hcv⟩ := h.exists_class (t := ⟨x * h.aG, h.mul_aG_mem_H hx⟩)
-      (sq_of_isConj hz2 h2) (ne_one_of_isConj hz1 h2)
+      (mul_self_eq_one_of_isConj hz2 h2) (conj_ne_one hz1 h2)
     refine ⟨c, hc, c', hc', (h.isConj_aG_iff hc hcu).1 h1,
       (h.isConj_iff_of_class hc' hcv).1.1 h2, hcu, ?_⟩
     rw [← hv]
@@ -307,7 +291,7 @@ theorem mixedG_conj {i : G} (hi : i ∈ h.IG) {x : G} (hx : h.MixedG x) :
     calc i * x * i⁻¹ * h.aG = i * x * i⁻¹ * (i * h.aG * i⁻¹) := by rw [hia]
       _ = i * (x * h.aG) * i⁻¹ := by group
   unfold MixedG at hx ⊢
-  rw [e, isConj_conj_right, isConj_conj_right, isConj_conj_right, isConj_conj_right]
+  rw [e, isConj_conj_iff, isConj_conj_iff, isConj_conj_iff, isConj_conj_iff]
   exact hx
 
 theorem conj_mem_WG {i : G} (hi : i ∈ h.IG) {w : G} (hw : w ∈ h.WG)
@@ -325,7 +309,7 @@ theorem S0G_le_X0G : h.S0G ≤ h.X0G := by
   rw [h.X0G_eq]
   intro x hx
   obtain ⟨hxH, hxS⟩ := h.mem_liftG.1 hx
-  exact h.mem_liftG.2 ⟨hxH, P1_le_C1 hxS⟩
+  exact h.mem_liftG.2 ⟨hxH, CFSG.RankThree.Co2.sylLe1 hxS⟩
 
 theorem WG_le_S0G : h.WG ≤ h.S0G := by
   intro x hx
@@ -377,8 +361,8 @@ theorem card_sylow_I : Nat.card (h.S0G.subgroupOf h.IG) = 2 ^ (Nat.card h.IG).fa
     exact Subgroup.mem_centralizer_singleton_iff.1
       (Subgroup.mem_inf.1 (h.S0G_le_X0G (Subgroup.mem_subgroupOf.1 hx))).1
   · exact Subgroup.mem_subgroupOf.2 (h.WG_le_S0G h.z_mem_WG)
-  · rw [card_subgroupOf_eq hS0I, h.card_S0G, hcardC,
-      factorization_two_eq (by norm_num : 2752512 = 2 ^ 17 * 21) (by decide)]
+  · rw [natCard_subgroupOf hS0I, h.card_S0G, hcardC,
+      OddStandard.AltStdSmall4.factorization_two_of_eq (by norm_num : 2752512 = 2 ^ 17 * 21) (by decide)]
     norm_num
   · intro y hy hyc hzy
     have hyS := Subgroup.mem_subgroupOf.1 hy
@@ -440,8 +424,8 @@ theorem exists_conj_of_typeAB {w : G} (hw : w ∈ h.X0G) (hz : IsConj h.z w)
   set u : h.H := ⟨b, hbH⟩
   have haG2 : h.aG * h.aG = 1 := h.aG_mul_self
   have haG1 : h.aG ≠ 1 := h.rG_ne_one (by norm_num)
-  obtain ⟨c, hc, hcu⟩ := h.exists_class (t := u) (sq_of_isConj haG2 hab)
-    (ne_one_of_isConj haG1 hab)
+  obtain ⟨c, hc, hcu⟩ := h.exists_class (t := u) (mul_self_eq_one_of_isConj haG2 hab)
+    (conj_ne_one haG1 hab)
   have hB := (h.isConj_aG_iff hc hcu).1 hab
   set v : h.H := u * h.zG
   have hv : h.φ v = h.φ u * rCr := (map_mul h.φ u h.zG).trans (congrArg (h.φ u * ·) h.φ_zG)
@@ -602,7 +586,7 @@ theorem card_normalizer_WG : Nat.card h.NWG = 41287680 := by
               (n : G) * h.z * (n : G)⁻¹ * ((n : G) * h.aG * (n : G)⁻¹) := by rw [hia]
             _ = (n : G) * (h.z * h.aG) * (n : G)⁻¹ := by group
         show IsConj h.aG ((n : G) * h.z * (n : G)⁻¹ * h.aG)
-        rw [e, isConj_conj_right]
+        rw [e, isConj_conj_iff]
         exact hzAB.2
     · rintro ⟨hwW, hz, ha⟩
       obtain ⟨n, hn, hnz⟩ := h.exists_normalizer_conj_z hwW (h.WG_le_X0G hwW) hz ha
@@ -628,7 +612,7 @@ theorem card_normalizer_WG : Nat.card h.NWG = 41287680 := by
         left_inv := fun w => rfl
         right_inv := fun w => rfl }
   have hcardstab : Nat.card (MulAction.stabilizer h.NWG h.z) = 2752512 := by
-    rw [hstab, card_subgroupOf_eq hX0N, h.card_X0G]
+    rw [hstab, natCard_subgroupOf hX0N, h.card_X0G]
   have hidx : (MulAction.stabilizer h.NWG h.z).index = 15 := by
     rw [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, hcardorb]
   have := (MulAction.stabilizer h.NWG h.z).index_mul_card

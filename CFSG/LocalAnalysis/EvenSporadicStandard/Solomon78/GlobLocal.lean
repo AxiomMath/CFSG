@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Lemma39
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,35 +14,6 @@ open Subgroup CFSG.Open CFSG.ComponentClassification.PerfectAutomorphisms
 
 variable {G : Type} [Group G]
 
-theorem exists_mul_zpow_of_mem_sup {K : Subgroup G} {u : G} (hu : ∀ k ∈ K, k * u = u * k)
-    {x : G} (hx : x ∈ K ⊔ zpowers u) : ∃ k ∈ K, ∃ n : ℤ, x = k * u ^ n := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 0, by simp⟩
-    · obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hx
-      exact ⟨1, one_mem _, n, by simp⟩
-  | one => exact ⟨1, one_mem _, 0, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨k₁, hk₁, n₁, rfl⟩ := hx
-    obtain ⟨k₂, hk₂, n₂, rfl⟩ := hy
-    refine ⟨k₁ * k₂, mul_mem hk₁ hk₂, n₁ + n₂, ?_⟩
-    have hcom : Commute u k₂ := (hu k₂ hk₂).symm
-    have hc : u ^ n₁ * k₂ = k₂ * u ^ n₁ := (hcom.zpow_left n₁).eq
-    rw [zpow_add]
-    calc k₁ * u ^ n₁ * (k₂ * u ^ n₂) = k₁ * (u ^ n₁ * k₂) * u ^ n₂ := by simp only [mul_assoc]
-      _ = k₁ * (k₂ * u ^ n₁) * u ^ n₂ := by rw [hc]
-      _ = k₁ * k₂ * (u ^ n₁ * u ^ n₂) := by simp only [mul_assoc]
-  | inv x _ hx =>
-    obtain ⟨k, hk, n, rfl⟩ := hx
-    refine ⟨k⁻¹, inv_mem hk, -n, ?_⟩
-    have hcom : Commute u k⁻¹ := (hu k⁻¹ (inv_mem hk)).symm
-    have hc : (u ^ n)⁻¹ * k⁻¹ = k⁻¹ * (u ^ n)⁻¹ :=
-      ((hcom.zpow_left n).inv_left).eq
-    rw [mul_inv_rev, zpow_neg]
-    exact hc
-
 @[expose] def InducedByCentralizer (L K : Subgroup G) (u : G) : Prop :=
   ∀ g ∈ centralizer ({u} : Set G), g ∈ normalizer (K : Set G) →
     ∃ c ∈ L ⊓ centralizer ({u} : Set G), ∀ k ∈ K, g * k * g⁻¹ = c * k * c⁻¹
@@ -48,7 +22,7 @@ theorem sol78Fusion39_of_induced {L K : Subgroup G} {u : G} (hu : ∀ k ∈ K, k
     (hN : ∀ g ∈ centralizer ({u} : Set G), g ∈ normalizer (K : Set G))
     (h : InducedByCentralizer L K u) : Sol78Fusion39 L K u := by
   intro v hv g hg
-  obtain ⟨k, hk, n, rfl⟩ := exists_mul_zpow_of_mem_sup hu hv.1.1
+  obtain ⟨k, hk, n, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hu hv.1.1
   obtain ⟨c, hc, hck⟩ := h g hg (hN g hg)
   refine ⟨c, hc, ?_⟩
   have hgu : g * u ^ n * g⁻¹ = u ^ n := by
@@ -109,7 +83,7 @@ theorem sol78Generate_of_maximal {L K : Subgroup G} {u : G} (hKL : K ≤ L)
       have h2 : v = u * (l * u * l⁻¹) := by
         rw [hwv, ← mul_assoc, huu, one_mul]
       rw [h2, ← mul_assoc, hu' k hk, mul_assoc, hwK k hk, ← mul_assoc]
-    obtain ⟨k₀, hk₀, n, hvn⟩ := exists_mul_zpow_of_mem_sup hu' hv.1.1
+    obtain ⟨k₀, hk₀, n, hvn⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hu' hv.1.1
     have hk₀c : ∀ k ∈ K, k₀ * k = k * k₀ := by
       intro k hk
       have hcu : Commute u k := (hu' k hk).symm
@@ -117,7 +91,7 @@ theorem sol78Generate_of_maximal {L K : Subgroup G} {u : G} (hKL : K ≤ L)
       have hk0 : k₀ = v * u ^ (-n) := by rw [hvn, mul_assoc, ← zpow_add]; simp
       rw [hk0]
       exact (hcv.mul_left (hcu.zpow_left (-n))).eq
-    have hkz : k₀ ∈ (center K).map K.subtype := mem_center_map_iff.2 ⟨hk₀, hk₀c⟩
+    have hkz : k₀ ∈ (center K).map K.subtype := mem_map_center_iff_ch615.2 ⟨hk₀, hk₀c⟩
     have hun : u ^ n = 1 ∨ u ^ n = u := by
       have h : u ^ (n % 2) = u ^ n := by simpa [hu2] using zpow_mod_orderOf u n
       rcases Int.emod_two_eq_zero_or_one n with h0 | h1
@@ -175,22 +149,6 @@ theorem twoAdic_mono {A B : Subgroup G} (h : A ≤ B) : twoAdic A ≤ twoAdic B 
   exact (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2
     (Subgroup.card_dvd_of_le h) 2
 
-theorem exists_mem_normalizer_not_mem_of_lt {S T : Subgroup G} (hT : IsPGroup 2 T) (hST : S < T) :
-    ∃ w ∈ T, w ∈ normalizer (S : Set G) ∧ w ∉ S := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnc : NormalizerCondition T := Group.normalizerCondition_of_isNilpotent (G := T)
-  have hS' : S.subgroupOf T < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun htop => ?_
-    rw [Subgroup.subgroupOf_eq_top] at htop
-    exact absurd htop (not_le_of_gt hST)
-  have hlt := hnc _ hS'
-  obtain ⟨x, hxN, hxS⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, ?_, fun hx => hxS (Subgroup.mem_subgroupOf.2 hx)⟩
-  have hxsub : x ∈ (normalizer (S : Set G)).subgroupOf T := by
-    rw [Subgroup.subgroupOf_normalizer_eq hST.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.1 hxsub
-
 
 theorem vPairs_nonempty_of_sylow {L K S T : Subgroup G} {u : G}
     (hu2 : orderOf u = 2) (huS : u ∈ S)
@@ -209,7 +167,7 @@ theorem vPairs_nonempty_of_sylow {L K S T : Subgroup G} {u : G}
     exact absurd hu2 (by decide)
   have hSu : ∀ s ∈ S, s * u = u * s := fun s hs =>
     mem_centralizer_singleton_iff.1 (hSL hs).2
-  obtain ⟨w, hwT, hwN, hwS⟩ := exists_mem_normalizer_not_mem_of_lt hT hST
+  obtain ⟨w, hwT, hwN, hwS⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hT hST
   have hwL : w ∈ L := hTL hwT
   have hwS' : ∀ s ∈ S, w⁻¹ * s * w ∈ S := by
     intro s hs

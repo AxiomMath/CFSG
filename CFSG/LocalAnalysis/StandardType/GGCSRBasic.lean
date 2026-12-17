@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.ThreeRank
 import CFSG.RankThree.PartTwo.Sec21.Item223Rank2ProofD4
 import CFSG.Adapters.TauCetiExceptional.BridgeTransport
 import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,7 +28,7 @@ theorem ggCSR_of_lib {lab : LargeEvenLabel}
   by_cases hfin : Finite A
   · have : Finite A := hfin
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 3) (G := A)).mp
-      (TableB.isPGroup_of_isElemAbelian hA)
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
     rw [hk] at hlt ⊢
     have hk3 : k < 3 := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 3)).mp hlt
     exact Nat.pow_le_pow_right (by norm_num : 0 < 3) (by omega)
@@ -91,7 +92,7 @@ theorem ggCSR_triD4
     have h9 := CFSG.RankThree.PartTwo.Sec21.Item223Rank2Proof.card_le_nine_of_graphFixedRootGroup
       (f := n) (K := K) (σ := σ.toRingHom) hn hK hσ E hE
     exact lt_of_le_of_lt h9 (by norm_num)
-  refine card_lt_of_subset_inn (center_eq_bot_of_mulEquiv e hZC)
+  refine card_lt_of_subset_inn (GorensteinWalter.center_eq_bot_of_mulEquiv e hZC)
     (fun A hA => card_lt_of_mulEquiv e hbound hA) (fun φ hφ => ?_) hX
   obtain ⟨r, hr⟩ := hI (hXI hφ)
   exact ⟨r, hr⟩

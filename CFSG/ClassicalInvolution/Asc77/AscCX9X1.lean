@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX4L2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,14 +18,6 @@ variable {F : Type} [Field F]
 
 @[expose] def IsSim (M : Matrix (Fin 4) (Fin 4) F) (g : SL(4, F)) (c : F) : Prop :=
   (g : Matrix (Fin 4) (Fin 4) F) * M * (g : Matrix (Fin 4) (Fin 4) F)ᵀ = c • M
-
-theorem coe_inv_mul_self (g : SL(4, F)) :
-    ((g⁻¹ : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) * (g : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-theorem coe_mul_inv_self (g : SL(4, F)) :
-    (g : Matrix (Fin 4) (Fin 4) F) * ((g⁻¹ : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
 
 theorem IsSim.one (M : Matrix (Fin 4) (Fin 4) F) : IsSim M 1 1 := by
   simp [IsSim]
@@ -134,7 +127,7 @@ theorem slConj_eq_of_mem_spM (A : GL (Fin 4) F) {g : SL(4, F)}
 theorem block0_le_spM (m n : F) :
     (blockSL F 4 2 0 (by norm_num)).range ≤ spM (spForm m n) := by
   rintro _ ⟨b, rfl⟩
-  rw [mem_spM, coe_blockSL, blockMat_four_zero]
+  rw [mem_spM, coe_blockSL, ModelFacts.L6C.blockMat_four_zero]
   have hb := b.2
   rw [Matrix.det_fin_two] at hb
   ext i j
@@ -154,3 +147,19 @@ theorem block2_le_spM (m n : F) :
     first | ring1 | linear_combination n * hb | linear_combination (-n) * hb
 
 end CFSG.ClassicalInvolution.Asc77.CX.MF2L
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.CX.MF2U
+open Matrix
+open CFSG.ClassicalInvolution.Asc77.CX.MF2L (spForm)
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
+
+omit [Finite K] [Fact p.Prime] [CharP K p] in
+public theorem spForm_z (m n : K) : spForm m n * diagonal ![-1, -1, 1, 1] = spForm (-m) n := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [MF2L.spForm, Matrix.mul_diagonal]
+
+end CFSG.ClassicalInvolution.Asc77.CX.MF2U

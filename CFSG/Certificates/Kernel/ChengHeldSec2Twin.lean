@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.ChengHeldSec2K
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.KC.ChengHeldS2
 open CFSG.OddStandard.ChengHeldData CFSG.OddStandard.ChengHeldData.RegModel
 
 variable {M : RegModel} {N : ℕ} {m : ℕ → ℕ → ℕ} {inv : ℕ → ℕ}
-
-theorem all_congr' {l : List ℕ} {p q : ℕ → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
-theorem all_congr'' {α : Type} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
 
 theorem elems_eq {B : Array Bool} {f : ℕ → Bool} (hs : B.size = N) (hf : ∀ i, B[i]! = f i) :
     elems B = elemsK N f := by
@@ -43,9 +28,6 @@ theorem cj_eq (hm : ∀ a b, M.m a b = m a b) (hinv : ∀ a, M.inv[a]! = inv a) 
   unfold RegModel.cj cjK
   rw [hm, hm, hinv]
 
-theorem cent_size' (B : Array Bool) : (M.cent B).size = M.N := by
-  simp [RegModel.cent]
-
 theorem cent_get (hN : M.N = N) (hm : ∀ a b, M.m a b = m a b) {B : Array Bool} {f : ℕ → Bool}
     (hs : B.size = N) (hf : ∀ i, B[i]! = f i) (a : ℕ) :
     (M.cent B)[a]! = (decide (a < N) && centK N m f a) := by
@@ -59,7 +41,7 @@ theorem cent_get (hN : M.N = N) (hm : ∀ a b, M.m a b = m a b) {B : Array Bool}
 theorem elems_cent (hN : M.N = N) (hm : ∀ a b, M.m a b = m a b) {B : Array Bool} {f : ℕ → Bool}
     (hs : B.size = N) (hf : ∀ i, B[i]! = f i) : elems (M.cent B) = elemsK N (centK N m f) := by
   unfold elems elemsK
-  rw [cent_size', hN]
+  rw [OddStandard.ChengHeld.Model.Rep.cent_size, hN]
   refine List.filter_congr fun i hi => ?_
   rw [cent_get hN hm hs hf, decide_eq_true (List.mem_range.1 hi), Bool.true_and]
 
@@ -133,7 +115,7 @@ theorem unitFixM_eq (hN : M.N = N) (_hm : ∀ a b, M.m a b = m a b) {α : ℕ} {
   unfold unitFixM unitFixK
   simp only []
   rw [beq_bitmap (hfs _) h1s (fixedPts_get hN _) h1, beq_bitmap (hfs _) h2s (fixedPts_get hN _) h2]
-  congr 1 <;> refine all_congr' fun x hx => ?_ <;>
+  congr 1 <;> refine all_congr_mem fun x hx => ?_ <;>
     rw [decide_eq_true (List.mem_range.1 hx), Bool.true_and, hA]
 
 @[expose] def eaStepH (M : RegModel) (E : Array ℕ) (s : Std.HashSet ℕ × Array (Array ℕ)) (a : ℕ) :
@@ -236,7 +218,7 @@ theorem eaCentM_eq (hN : M.N = N) (hm : ∀ a b, M.m a b = m a b) {V : ℕ → B
       simp [hi]
   unfold eaCentM eaCentK
   rw [← h3, List.all_map, ← Array.all_toList]
-  refine all_congr'' fun E _ => ?_
+  refine all_eq_of fun E _ => ?_
   simp only [Function.comp, card]
   rw [beq_bitmap (hbs E) hVs (hbg E) hV]
   simp only [elems_cent hN hm (hbs E) (hbg E), pw_eq hm]

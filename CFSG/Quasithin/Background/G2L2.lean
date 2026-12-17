@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Background.G2SL2
 public import CFSG.Assembly.QuasithinDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,11 +18,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.SL2Mod
 open scoped MatrixGroups Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem conjAct_coe_apply (V : Subgroup G) (x : Subgroup.normalizer (V : Set G)) (v : V) :
-    ((conjAct V x v : V) : G) = (x : G) * v * (x : G)⁻¹ := by
-  unfold conjAct
-  simp [Subgroup.normalizerMonoidHom_apply_apply_coe]
 
 @[expose] def IsNaturalSL2Module (n : ℕ) (A K V V₁ : Subgroup G) : Prop :=
   ∃ (hnorm : A ≤ Subgroup.normalizer (V : Set G))
@@ -99,12 +100,12 @@ theorem alpha_eq_one_iff (x : Subgroup.normalizer (V : Set G)) :
     rw [h, MulAut.one_apply] at h1
     have h2 := D.ψ.injective h1
     have h3 := congrArg (fun v : V => (v : G)) h2
-    simpa [conjAct_coe_apply] using h3.symm
+    simpa [AutOn.coe_conjAct_apply] using h3.symm
   · intro h
     refine MulEquiv.ext fun w => ?_
     obtain ⟨v, rfl⟩ := D.ψ.surjective w
     rw [alpha_psi, MulAut.one_apply]
-    have : conjAct V x v = v := Subtype.ext (by rw [conjAct_coe_apply]; exact h v)
+    have : conjAct V x v = v := Subtype.ext (by rw [AutOn.coe_conjAct_apply]; exact h v)
     rw [this]
 
 end NatData
@@ -120,45 +121,6 @@ structure L2Setting (n : ℕ) (V V₁ L T H : Subgroup G) where
   hyp : AlmostSpecialL2Hyp n V V₁ L T H
   D : NatData n L (pCoreOf 2 (L ⊔ T)) V V₁
 
-theorem normalizer_le_normalizer_centralizer'' (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ Subgroup.centralizer (S : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.1 hg s).1 hs
-    have h1 := hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * s := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  exact ⟨fun hc => key g hg c hc, fun hc => by simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hc⟩
-
-theorem exists_ne_one_mem_centralizer [Finite G] {T V : Subgroup G} (hT : IsPGroup 2 T)
-    (hVT : V ≤ T) (hnorm : T ≤ Subgroup.normalizer (V : Set G)) (hV : V ≠ ⊥) :
-    ∃ z ∈ V, z ≠ 1 ∧ ∀ t ∈ T, t * z = z * t := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have : (V.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hnorm
-  have hne : V.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hV
-    rw [eq_bot_iff]
-    intro v hv
-    have : (⟨v, hVT hv⟩ : T) ∈ V.subgroupOf T := hv
-    rw [h, Subgroup.mem_bot] at this
-    have := congrArg Subtype.val this
-    simpa using this
-  obtain ⟨w, hw⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨(w.1 : T), w.2.1, fun h => hw ?_, fun t ht => ?_⟩
-  · exact Subtype.ext (Subtype.ext h)
-  · have := Subgroup.mem_center_iff.1 w.2.2 ⟨t, ht⟩
-    exact congrArg Subtype.val this
-
 theorem exists_pow_two_pow_mem_of_le_normalizer [Finite G] {L T : Subgroup G}
     (hT : T ≤ Subgroup.normalizer (L : Set G)) (hT2 : IsPGroup 2 T) {c : G} (hc : c ∈ L ⊔ T) :
     ∃ k : ℕ, c ^ 2 ^ k ∈ L := by
@@ -166,7 +128,7 @@ theorem exists_pow_two_pow_mem_of_le_normalizer [Finite G] {L T : Subgroup G}
     Subgroup.coe_mul_of_right_le_normalizer_left L T hT
   rw [SetLike.mem_coe.symm, hmul] at hc
   obtain ⟨l, hl, t, ht, rfl⟩ := hc
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem hT2 ht
+  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hT2 ht
   refine ⟨k, ?_⟩
   have key : ∀ m : ℕ, ∃ l' ∈ L, (l * t) ^ m = l' * t ^ m := by
     intro m
@@ -211,7 +173,7 @@ variable [Finite G] {n : ℕ} {V V₁ L T H : Subgroup G} (S : L2Setting n V V�
 
 include S
 
-theorem O_le_T : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf S.hyp.base.sylow_LT
+theorem O_le_T : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow S.hyp.base.sylow_LT
 
 omit [Finite G] in
 theorem irreducible_L {Y : Subgroup G} (hYV : Y ≤ V)
@@ -225,7 +187,7 @@ theorem irreducible_L {Y : Subgroup G} (hYV : Y ≤ V)
     obtain ⟨y, hy, rfl⟩ := hx
     refine ⟨conjAct V ⟨a, D.hnorm a.2⟩ y, ?_, D.equiv a y⟩
     show (conjAct V ⟨a, D.hnorm a.2⟩ y : V) ∈ Y.subgroupOf V
-    rw [Subgroup.mem_subgroupOf, conjAct_coe_apply]
+    rw [Subgroup.mem_subgroupOf, AutOn.coe_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.1 (hY a.2) y).1 hy
   rcases natAct_irreducible_comm Yw hinv with h | h
   · left
@@ -249,7 +211,7 @@ theorem irreducible_L {Y : Subgroup G} (hYV : Y ≤ V)
 theorem O_centralizes_V : ∀ x ∈ pCoreOf 2 (L ⊔ T), ∀ v ∈ V, x * v * x⁻¹ = v := by
   let Z : Subgroup G := V ⊓ Subgroup.centralizer (pCoreOf 2 (L ⊔ T) : Set G)
   have hZne : Z ≠ ⊥ := by
-    obtain ⟨z, hzV, hz1, hz⟩ := exists_ne_one_mem_centralizer S.hyp.base.isPGroup_T
+    obtain ⟨z, hzV, hz1, hz⟩ := harE16_exists_mem_center S.hyp.base.isPGroup_T
       S.hyp.base.V_le_T S.hyp.base.T_le_normV S.V_ne_bot
     intro h
     have : z ∈ Z := ⟨hzV, Subgroup.mem_centralizer_iff.2 fun o ho => hz o (S.O_le_T ho)⟩
@@ -260,7 +222,7 @@ theorem O_centralizes_V : ∀ x ∈ pCoreOf 2 (L ⊔ T), ∀ v ∈ V, x * v * x�
     intro l hl
     have h1 : l ∈ Subgroup.normalizer (V : Set G) := S.D.hnorm hl
     have h2 : l ∈ Subgroup.normalizer (Subgroup.centralizer (pCoreOf 2 (L ⊔ T) : Set G) : Set G) :=
-      normalizer_le_normalizer_centralizer'' _
+      normalizer_le_centralizer_normalizer _
         (le_normalizer_pCoreOf 2 (L ⊔ T) ((le_sup_left : L ≤ L ⊔ T) hl))
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
   rcases S.irreducible_L hZV hZL with h | h
@@ -286,7 +248,7 @@ theorem alpha_eq_one_iff_mem_O {x : G} (hx : x ∈ L ⊔ T) :
     have hCnorm : L ⊔ T ≤ Subgroup.normalizer (C : Set G) :=
       fun y hy => Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hy,
-          normalizer_le_normalizer_centralizer'' _ (S.LT_le_normV hy)⟩
+          normalizer_le_centralizer_normalizer _ (S.LT_le_normV hy)⟩
     have hCle : C ≤ L ⊔ T := inf_le_left
     have hLC : ∀ l ∈ L, l ∈ C → l ∈ pCoreOf 2 (L ⊔ T) := by
       intro l hl hlC
@@ -303,12 +265,12 @@ theorem alpha_eq_one_iff_mem_O {x : G} (hx : x ∈ L ⊔ T) :
       rw [S.D.ker_eq] at h5
       exact h5
     have hpg : IsPGroup 2 C := by
-      refine isPGroup_two_of_forall fun c hc => ?_
+      refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun c hc => ?_
       obtain ⟨k, hk⟩ := exists_pow_two_pow_mem_of_le_normalizer S.hyp.base.T_le_normL
         S.hyp.base.isPGroup_T (hCle hc)
       have hkC : c ^ 2 ^ k ∈ C := C.pow_mem hc _
       have hkO := hLC _ hk hkC
-      obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one_of_mem (pCoreOf_isPGroup 2 (L ⊔ T)) hkO
+      obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one (pCoreOf_isPGroup 2 (L ⊔ T)) hkO
       exact ⟨j + k, by rw [pow_add, mul_comm, pow_mul, hj]⟩
     exact le_pCoreOf_of_le_normalizer 2 hCle hCnorm hpg hxC
   · intro hxO v
@@ -332,7 +294,7 @@ theorem G22_commutator_mem {x y : G} (hx : x ∈ conjClosure V H) (hy : y ∈ co
       tmk V₁ ⟨u, hcc hu⟩ ∈ omegaOneCenterOf (tildeOf V₁ (pCoreOf 2 H)) :=
     fun u hu => (secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu
   have hyQ : tmk V₁ ⟨y, hcc hy⟩ ∈ tildeOf V₁ (pCoreOf 2 H) :=
-    omegaOneCenterOf_le _ (hmemY y hy)
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hmemY y hy)
   have hxy : tmk V₁ ⟨x, hcc hx⟩ * tmk V₁ ⟨y, hcc hy⟩ =
       tmk V₁ ⟨y, hcc hy⟩ * tmk V₁ ⟨x, hcc hx⟩ :=
     (mem_centralizer_of_mem_omegaOneCenterOf (hmemY x hx) hyQ).symm
@@ -341,7 +303,7 @@ theorem G22_commutator_mem {x y : G} (hx : x ∈ conjClosure V H) (hy : y ∈ co
 theorem G22_sq_mem {x : G} (hx : x ∈ conjClosure V H) : x ^ 2 ∈ V₁ := by
   have hU := h.G22_one.2
   have hcc := h.conjClosure_le_N
-  have h1 := sq_eq_one_of_mem_omegaOneCenterOf ((secImg_le_iff.1 hU) ⟨x, hcc hx⟩ hx)
+  have h1 := A4.sq_eq_one_of_mem_omegaOneCenterOf ((secImg_le_iff.1 hU) ⟨x, hcc hx⟩ hx)
   rw [← map_pow] at h1
   simpa using secMk_eq_one_iff.1 h1
 
@@ -375,14 +337,14 @@ theorem alpha_U_eq_e12 {u : G} (hu : u ∈ conjClosure V H) :
     have hcV : u * v * u⁻¹ * (v : G)⁻¹ ∈ V := S.hyp.base.le_V hc
     have hconj : conjAct V ⟨u, S.U_le_normV hu⟩ v = ⟨u * v * u⁻¹ * (v : G)⁻¹, hcV⟩ * v := by
       apply Subtype.ext
-      rw [conjAct_coe_apply]
+      rw [AutOn.coe_conjAct_apply]
       simp
     rw [hconj, map_mul, toAdd_mul]
     have hline := (D.line ⟨u * v * u⁻¹ * (v : G)⁻¹, hcV⟩).1 hc
     obtain ⟨c', hc'⟩ := hline
     simp [hc']
   have hc2 : ∃ k : ℕ, D.alpha ⟨u, S.U_le_normV hu⟩ ^ 2 ^ k = 1 := by
-    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem S.hyp.base.isPGroup_T (S.U_le_T hu)
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one S.hyp.base.isPGroup_T (S.U_le_T hu)
     refine ⟨k, ?_⟩
     rw [← map_pow]
     have : (⟨u, S.U_le_normV hu⟩ : Subgroup.normalizer (V : Set G)) ^ 2 ^ k = 1 :=
@@ -513,7 +475,7 @@ theorem conj_mem_V₁_of_stab (a : L) (ha : (S.D.θ a).1 1 0 = 0) (v : V) (hv : 
     (a : G) * v * (a : G)⁻¹ ∈ V₁ := by
   obtain ⟨c, hc⟩ := (S.D.line v).1 hv
   have h1 := (S.D.line (conjAct V ⟨a, S.D.hnorm a.2⟩ v)).2 ⟨c * (S.D.θ a).1 0 0, ?_⟩
-  · simpa [conjAct_coe_apply] using h1
+  · simpa [AutOn.coe_conjAct_apply] using h1
   · rw [S.D.equiv, natAct_apply, toAdd_ofAdd, hc, smul_comm, smul_e0, ha]
     ext i
     fin_cases i <;> simp
@@ -539,7 +501,7 @@ theorem exists_l1 (d : (GaloisField 2 n)ˣ) :
   · refine ⟨1, one_mem _, ?_⟩
     have hd : d = 1 := by
       ext
-      rcases eq_zero_or_one_of_card_two h2 (d : GaloisField 2 n) with h | h
+      rcases eq_zero_or_eq_one_of_natCard_two h2 (d : GaloisField 2 n) with h | h
       · exact absurd h d.ne_zero
       · simpa using h
     rw [hd, dgm_one, map_one]
@@ -891,7 +853,7 @@ theorem V₁_inf_rconj {g : G} (hg : g ∈ L) (hgN : g ∉ Subgroup.normalizer (
   obtain ⟨c, hc⟩ := (S.D.line ⟨y, hyV⟩).1 hy1
   have hgyV : g * y * g⁻¹ ∈ V := S.hyp.base.le_V hy2
   have h1 : conjAct V ⟨g, S.D.hnorm hg⟩ ⟨y, hyV⟩ = ⟨g * y * g⁻¹, hgyV⟩ :=
-    Subtype.ext (by rw [conjAct_coe_apply])
+    Subtype.ext (by rw [AutOn.coe_conjAct_apply])
   obtain ⟨c', hc'⟩ := (S.D.line ⟨g * y * g⁻¹, hgyV⟩).1 hy2
   have h2 := S.D.equiv ⟨g, hg⟩ ⟨y, hyV⟩
   rw [h1, natAct_apply] at h2

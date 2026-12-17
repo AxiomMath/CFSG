@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4Defs
 public import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
 public import CFSG.Goldschmidt.Steps.G37Transport
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXS2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -15,14 +17,6 @@ namespace CFSG.Quasithin.H13.Ch4.J4KX
 
 open CFSG.Open
 open scoped CFSG.ASVolI.ChIJK
-
-theorem exists_noncomm_of_quasisimple {K : Type} [Group K] (hK : CFSG.IsQuasisimple K) :
-    ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hK.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a', b', fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
 
 theorem inspBM_le_centralizer {Γ : Type} [Group Γ] [Finite Γ]
     (hBM : CFSG.Quasithin.H13.Ch4.InspBM22Cover)
@@ -147,7 +141,7 @@ theorem step3_component {Γ : Type} [Group Γ] [Finite Γ] {KΓ : Subgroup Γ} {
     have hsnJ : Jc.IsSubnormal := (isCComponent_of_twoComp_top hJT).2.2.1
     have hr2' : r⁻¹ = r := inv_eq_of_mul_eq_one_right hr2
     have hrN : r ∈ Subgroup.normalizer (Jc : Set Γ) := by
-      apply normalizer_of_map_eq
+      apply mem_normalizer_of_map_conj_eq_self
       have h := hJr
       unfold CFSG.conjugate at h
       rw [hr2'] at h
@@ -157,9 +151,9 @@ theorem step3_component {Γ : Type} [Group Γ] [Finite Γ] {KΓ : Subgroup Γ} {
     have hKJ : KΓ = Jc := by
       have hnorm : (KΓ.subgroupOf Jc).Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hKJc).mpr (hJrC.trans hNr)
-      rcases normal_le_center_or_top hJq (KΓ.subgroupOf Jc) with hc | htop
+      rcases LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hJq (KΓ.subgroupOf Jc) with hc | htop
       · exfalso
-        obtain ⟨a, b, hab⟩ := exists_noncomm_of_quasisimple hKq
+        obtain ⟨a, b, hab⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hKq
         have hua : (⟨(a : Γ), hKJc a.2⟩ : ↥Jc) ∈ KΓ.subgroupOf Jc :=
           Subgroup.mem_subgroupOf.mpr a.2
         have h1 := Subgroup.mem_center_iff.mp (hc hua) ⟨(b : Γ), hKJc b.2⟩
@@ -218,7 +212,7 @@ theorem step3_component {Γ : Type} [Group Γ] [Finite Γ] {KΓ : Subgroup Γ} {
       oddTwoCore_eq_center hKq hKz E0 hE0 hE0c
     have hZne : Subgroup.center ↥KΓ ≠ ⊤ := by
       intro htop'
-      obtain ⟨a, b, hab⟩ := exists_noncomm_of_quasisimple hKq
+      obtain ⟨a, b, hab⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hKq
       apply hab
       have ha : a ∈ Subgroup.center ↥KΓ := by
         rw [htop']

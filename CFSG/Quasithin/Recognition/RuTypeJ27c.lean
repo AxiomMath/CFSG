@@ -16,14 +16,6 @@ open scoped MatrixGroups commutatorElement
 
 namespace Sigma
 
-theorem fix_order_five : ∀ g : SigmaL2F4, (g ^ 5 = 1 ∧ g ≠ 1) →
-    ∀ v : Fin 2 → F4, sigmaAct g v = v → v = 0 :=
-  Certificates.certificate17033.1
-
-theorem card_centralizer_five : ∀ t : SigmaL2F4, (t ^ 5 = 1 ∧ t ≠ 1) →
-    Fintype.card {g : SigmaL2F4 // g * t = t * g} = 5 :=
-  Certificates.certificate17033.2
-
 end Sigma
 
 theorem le_eight_of_dvd_forty {k : ℕ} (h : 2 ^ k ∣ 40) : 2 ^ k ≤ 8 := by
@@ -99,7 +91,7 @@ theorem T5_le_HC : M.T5 b ≤ M.HC := by
       show b * q * b⁻¹ = q
       rw [← hqb, mul_inv_cancel_right])
   rw [hbq] at e
-  have h0 := Sigma.fix_order_five _ (φ_b_props hbH hb5) _ e.symm
+  have h0 := CertificateChecks.Batch17033.fix_order_five_0 _ (φ_b_props hbH hb5) _ e.symm
   have h1 : M.ψQ ⟨q, hq⟩ = 1 := Multiplicative.toAdd.injective h0
   have hk : (⟨q, hq⟩ : ruQ M.T) ∈ M.ψQ.ker := h1
   rw [M.ψQ_ker, Subgroup.mem_subgroupOf] at hk
@@ -114,7 +106,7 @@ theorem mem_Z_of_T5_U
       show b * x * b⁻¹ = x
       rw [← hxb, mul_inv_cancel_right])
   rw [hbx] at e
-  have h0 := Sigma.fix_order_five _ (φ_b_props hbH hb5) _ e.symm
+  have h0 := CertificateChecks.Batch17033.fix_order_five_0 _ (φ_b_props hbH hb5) _ e.symm
   have h1 : M.ψU ⟨x, hU⟩ = 1 := Multiplicative.toAdd.injective h0
   exact (M.ψU_eq_one_iff _).mp h1
 
@@ -175,7 +167,7 @@ theorem card_T5 : Nat.card (M.T5 b) = 8 := by
       exact inv_mem hn
     rw [MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top]
     have hq := Subgroup.card_eq_card_quotient_mul_card_subgroup ((ruU M.L M.T).subgroupOf M.HC)
-    rw [M.card_HC, card_subgroupOf_of_le hUC, M.toRuData.card_U] at hq
+    rw [M.card_HC, GH74.GLS.TwoThin.card_subgroupOf_eq hUC, M.toRuData.card_U] at hq
     omega
   rw [hker, hrange] at h
   omega
@@ -249,7 +241,7 @@ theorem card_CH5 : Nat.card (M.CH5 b) = 40 := by
   let f : (M.CH5 b).subgroupOf (ruH M.T) →* SigmaL2F4 :=
     M.φ.comp ((M.CH5 b).subgroupOf (ruH M.T)).subtype
   have h := Subgroup.card_ker_mul_card_range f
-  rw [card_subgroupOf_of_le hCH] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq hCH] at h
   have hker : Nat.card f.ker = 8 := by
     refine Eq.trans ?_ (card_T5 hbH hb5)
     refine Nat.card_congr
@@ -271,7 +263,7 @@ theorem card_CH5 : Nat.card (M.CH5 b) = 40 := by
       exact this
   have hrange : Nat.card f.range = 5 := by
     refine Eq.trans ?_ ((Nat.card_eq_fintype_card).trans
-      (Sigma.card_centralizer_five _ (φ_b_props hbH hb5)))
+      (CertificateChecks.Batch17033.card_centralizer_five_1 _ (φ_b_props hbH hb5)))
     refine Nat.card_congr
       { toFun := fun y => ⟨y.1, ?_⟩
         invFun := fun g => ⟨g.1, ?_⟩
@@ -369,7 +361,7 @@ theorem eq_T5_of_le
     have : (⟨x, hx⟩ : P) ∈ (M.T5 b).subgroupOf P := htop ▸ Subgroup.mem_top _
     exact this
   have hnil : Group.IsNilpotent P := hP.isNilpotent
-  obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxT⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hxP : (x : G) ∈ P := x.2
   have hxT' : (x : G) ∉ M.T5 b := fun h => hxT h
@@ -404,7 +396,7 @@ theorem eq_T5_of_le
   toSubgroup := (M.T5 b).subgroupOf (G5 b)
   maximal_isPGroup.left := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact IsPGroup.iff_card.mpr ⟨3, (card_subgroupOf_of_le (M.T5_le_G5)).trans
+    exact IsPGroup.iff_card.mpr ⟨3, (GH74.GLS.TwoThin.card_subgroupOf_eq (M.T5_le_G5)).trans
       (card_T5 hbH hb5)⟩
   maximal_isPGroup.right := by
     intro Q' hQ hTQ

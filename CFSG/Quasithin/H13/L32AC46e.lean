@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421Elim
 public import CFSG.Quasithin.EmptyFaithful.S1421L2Two
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -63,13 +64,13 @@ theorem false_of_F112List_unswapped {K I S : Subgroup G}
     obtain ⟨f, hf, -, h⟩ := h1
     rcases h with ⟨-, -, -, hb, -⟩ | ⟨-, ⟨e⟩, -⟩
     · exact hblk hb
-    · exact hKns (S1421Elim.isSolvable_of_le_of_isSolvable le_sup_left
+    · exact hKns (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left
         (CFSG.Quasithin.isSolvable_of_equiv_perm_four e))
   ·
     obtain ⟨f, hf, -, h⟩ := h2
     rcases h with ⟨-, -, -, hb, -⟩ | ⟨-, ⟨e⟩, -⟩
     · exact hblk hb
-    · exact hKns (S1421Elim.isSolvable_of_le_of_isSolvable le_sup_left
+    · exact hKns (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left
         (CFSG.Quasithin.isSolvable_of_equiv_z2_perm_four e))
   ·
     obtain ⟨f, hf, -, hq1, hq2, -, -⟩ := h3
@@ -141,13 +142,13 @@ theorem false_of_F112List_swapped {I K S : Subgroup G}
     obtain ⟨f, hf, -, h⟩ := h1
     rcases h with ⟨-, hb, -, -, -⟩ | ⟨-, -, ⟨e⟩⟩
     · exact hblk hb
-    · exact hKns (S1421Elim.isSolvable_of_le_of_isSolvable le_sup_left
+    · exact hKns (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left
         (CFSG.Quasithin.isSolvable_of_equiv_perm_four e))
   ·
     obtain ⟨f, hf, -, h⟩ := h2
     rcases h with ⟨-, hb, -, -, -⟩ | ⟨-, -, ⟨e⟩⟩
     · exact hblk hb
-    · exact hKns (S1421Elim.isSolvable_of_le_of_isSolvable le_sup_left
+    · exact hKns (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left
         (CFSG.Quasithin.isSolvable_of_equiv_z2_perm_four e))
   ·
     obtain ⟨f, hf, -, hq1, hq2, -, -⟩ := h3

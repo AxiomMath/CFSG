@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.G8Basic
 public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,21 +59,6 @@ theorem le_pCore_of_le_fitting {p : ℕ} [Fact p.Prime] {T : Subgroup H}
     Sylow.map_le_pCore inferInstance inferInstance p Q
   intro x hx
   exact h1 ⟨⟨x, hTF hx⟩, hQ hx, rfl⟩
-
-theorem fitting_odd (h : CFSG.pCore 2 H = ⊥) : Odd (Nat.card (CFSG.fittingSubgroup H)) := by
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card (CFSG.fittingSubgroup H) :=
-    even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := CFSG.fittingSubgroup H) 2 h2
-  have hord : orderOf (x : H) = 2 := by rw [Subgroup.orderOf_coe]; exact hx
-  have hT : IsPGroup 2 (Subgroup.zpowers (x : H)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; norm_num)
-  have hle : Subgroup.zpowers (x : H) ≤ CFSG.fittingSubgroup H :=
-    Subgroup.zpowers_le.mpr x.2
-  have := le_pCore_of_le_fitting hle hT (Subgroup.mem_zpowers (x : H))
-  rw [h, Subgroup.mem_bot] at this
-  rw [this, orderOf_one] at hord
-  omega
 
 theorem centralizes_of_centralizes_orderP {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Q : Subgroup H}
     (hQ : IsPGroup p Q) {g : H} (hg : g ∈ Subgroup.normalizer (Q : Set H))
@@ -151,12 +139,6 @@ theorem centralizes_of_centralizes_lambda {N C : Subgroup H} (hN : Group.IsNilpo
   rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff] at this
   exact this
 
-theorem centralizer_generalizedFitting_le_fitting (H : Type*) [Group H] [Finite H] :
-    Subgroup.centralizer (CFSG.generalizedFitting H : Set H) ≤ CFSG.fittingSubgroup H := by
-  have := CFSG.ComponentClassification.GeneralizedFitting.centralizer_le_fitting H
-  rw [← CFSG.generalizedFitting_eq_componentClassification] at this
-  exact this
-
 theorem fitting_layer_commute (H : Type*) [Group H] [Finite H] :
     ∀ f ∈ CFSG.fittingSubgroup H, ∀ e ∈ CFSG.layer H, Commute f e := by
   have h := CFSG.ComponentClassification.GeneralizedFitting.fitting_layer_commute H
@@ -172,7 +154,7 @@ theorem g8_9_core (hO2 : CFSG.pCore 2 H = ⊥) {X U : Subgroup H}
     U ⊓ Subgroup.centralizer (X : Set H) = ⊥ := by
   set F := CFSG.fittingSubgroup H with hF
   set E := CFSG.layer H with hE
-  have hFodd : Odd (Nat.card F) := fitting_odd hO2
+  have hFodd : Odd (Nat.card F) := CGT.PushingUpLit.ThmOne.odd_card_fittingSubgroup_of_pCore_two_eq_bot hO2
   have hFn : Group.IsNilpotent F := inferInstance
   have hFnorm : F.Normal := inferInstance
   have hcomm : ∀ f ∈ F, ∀ e ∈ E, Commute f e := fitting_layer_commute H
@@ -206,9 +188,9 @@ theorem g8_9_core (hO2 : CFSG.pCore 2 H = ⊥) {X U : Subgroup H}
     have hv1 : v ∈ F := by
       apply centralizer_generalizedFitting_le_fitting H
       show v ∈ Subgroup.centralizer ((F ⊔ E : Subgroup H) : Set H)
-      rw [centralizer_sup]
+      rw [centralizer_sup_eq_inf]
       exact ⟨hv.2, hv.1.2⟩
-    exact Subgroup.mem_bot.mpr (eq_one_of_mem_of_odd hU hFodd hv.1.1 hv1)
+    exact Subgroup.mem_bot.mpr (eq_one_of_mem_of_isPGroup_of_odd hU hFodd hv.1.1 hv1)
   set C := V ⊓ Subgroup.centralizer (Y : Set H) with hC
   have hC2 : IsPGroup 2 C := hU.to_le (inf_le_left.trans inf_le_left)
   have hCF : C ≤ Subgroup.normalizer (F : Set H) := Subgroup.le_normalizer_of_normal
@@ -229,9 +211,9 @@ theorem g8_9_core (hO2 : CFSG.pCore 2 H = ⊥) {X U : Subgroup H}
     have key : ∀ g ∈ Subgroup.normalizer (X : Set H), ∀ n ∈ N, g * n * g⁻¹ ∈ N := by
       intro g hg n hn
       exact ⟨hFnorm.conj_mem n hn.1 g,
-        (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer X hg) n).mp hn.2⟩
+        (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer X hg) n).mp hn.2⟩
     intro g hg
-    exact mem_normalizer_of_conj_mem (key g hg) (fun n hn => by
+    exact mem_normalizer_of_both (key g hg) (fun n hn => by
       simpa using key g⁻¹ (Subgroup.inv_mem _ hg) n hn)
   have hCN : C ≤ Subgroup.normalizer (N : Set H) := fun c hc => hNnorm c (hUX hc.1.1)
   have hΛY : lambdaSubgroup N ≤ Y := le_inf hΛ ((lambdaSubgroup_le N).trans inf_le_left)
@@ -279,7 +261,7 @@ theorem IsTheta.normal {θ : Subgroup H} (h : IsTheta H θ) : θ.Normal := by
     intro d hd
     obtain ⟨hle, hsc⟩ := hθd d hd
     have hchar := hsc.characteristic
-    have h1 := normalizer_le_normalizer_map_of_characteristic (H := CFSG.pCore d H)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := CFSG.pCore d H)
       ((θd d).subgroupOf (CFSG.pCore d H))
     rw [Subgroup.map_subgroupOf_eq_of_le hle] at h1
     have h2 : Subgroup.normalizer ((CFSG.pCore d H : Subgroup H) : Set H) = ⊤ :=

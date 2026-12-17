@@ -6,6 +6,8 @@ public import CFSG.Adapters.LieModelSimple
 public import CFSG.RankThree.ThinCatalog.OuterThreeFree
 public import CFSG.Quasithin.Background.F918V3T3A
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOneLieSylowLin
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 
 public section
 
@@ -25,7 +27,7 @@ theorem threeNineOut_psl_two {G : Type} [Group G] [Finite G] {p f : ℕ} (hp : p
     omega
   let : Fact p.Prime := ⟨hp⟩
   have hsimple : IsSimpleGroup G :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hG
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hG
   have hnc : ¬ ∀ a b : G, a * b = b * a := by
     rintro hall
     let F := GaloisField p f
@@ -42,10 +44,10 @@ theorem threeNineOut_psl_two {G : Type} [Group G] [Finite G] {p f : ℕ} (hp : p
       have h := hall (e.symm a) (e.symm b)
       simpa using congrArg e h)
   have hdiv : Nat.card (Outer G) ∣ f * Nat.gcd 2 (p ^ f - 1) :=
-    CFSG.RankThree.ThinCatalog.outer_card_dvd_of_psl_two hG
+    Quasithin.A318P.outer_card_dvd_of_psl_two hG
   have hgcd : Nat.gcd 2 (p ^ f - 1) ∣ 2 := Nat.gcd_dvd_left 2 _
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact CFSG.BenderSuzuki.center_eq_bot_of_isSimpleGroup_of_not_commutative hsimple hnc
+  · exact center_eq_bot_of_isSimpleGroup' hsimple hnc
   · intro hpO
     have hpdvd : p ∣ f * 2 :=
       hpO.trans (hdiv.trans (Nat.mul_dvd_mul_left f hgcd))

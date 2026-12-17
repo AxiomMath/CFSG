@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.E6.RootLatticeTools
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjDim
+import CFSG.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -13,77 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
 open CFSG.RankThree.E6 (weylMatrix)
 
 section Orbits
-
-private theorem fd_exists_reps {ι : Type*} [Fintype ι] (σ : ι → ι) (h3 : ∀ x, σ (σ (σ x)) = x)
-    (h1 : ∀ x, σ x ≠ x) :
-    ∃ R : Finset ι, 3 * R.card = Fintype.card ι ∧
-      (∀ x, ∃ r ∈ R, x = r ∨ x = σ r ∨ x = σ (σ r)) ∧
-      ∀ r ∈ R, ∀ r' ∈ R, r' ≠ σ r ∧ r' ≠ σ (σ r) := by
-  classical
-  obtain ⟨rep, hrep, hrepσ⟩ : ∃ rep : ι → ι, (∀ x, rep x = x ∨ rep x = σ x ∨ rep x = σ (σ x)) ∧
-      ∀ x, rep (σ x) = rep x := by
-    set e := Fintype.equivFin ι
-    refine ⟨fun x => e.symm (min (e x) (min (e (σ x)) (e (σ (σ x))))), fun x => ?_, fun x => ?_⟩
-    · dsimp only
-      rcases min_choice (e x) (min (e (σ x)) (e (σ (σ x)))) with h | h <;> rw [h]
-      · exact Or.inl (e.symm_apply_apply x)
-      · rcases min_choice (e (σ x)) (e (σ (σ x))) with h' | h' <;> rw [h']
-        · exact Or.inr (Or.inl (e.symm_apply_apply _))
-        · exact Or.inr (Or.inr (e.symm_apply_apply _))
-    · dsimp only
-      rw [h3, min_comm (e (σ (σ x))) (e x), min_left_comm]
-  have hrr : ∀ x, rep (rep x) = rep x := by
-    intro x
-    rcases hrep x with h | h | h <;> rw [h]
-    · exact h
-    · rw [hrepσ, h]
-    · rw [hrepσ, hrepσ, h]
-  have hσσ : ∀ x, σ (σ x) ≠ x := fun x h => h1 x (by
-    have h' := congrArg σ h
-    rwa [h3, eq_comm] at h')
-  have hfib : ∀ r, rep r = r → Finset.univ.filter (fun x => rep x = r) = {r, σ r, σ (σ r)} := by
-    intro r hr
-    ext x
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton]
-    constructor
-    · intro hx
-      rcases hrep x with h | h | h
-      · exact Or.inl (h.symm.trans hx)
-      · refine Or.inr (Or.inr ?_)
-        rw [← hx, h, h3]
-      · refine Or.inr (Or.inl ?_)
-        rw [← hx, h, h3]
-    · rintro (rfl | rfl | rfl)
-      · exact hr
-      · rw [hrepσ, hr]
-      · rw [hrepσ, hrepσ, hr]
-  refine ⟨Finset.univ.filter (fun x => rep x = x), ?_, fun x => ?_, fun r hr r' hr' => ?_⟩
-  · have hcard : Fintype.card ι = ∑ r ∈ Finset.univ.filter (fun x => rep x = x),
-        (Finset.univ.filter (fun x => rep x = r)).card := by
-      rw [← Finset.card_univ]
-      exact Finset.card_eq_sum_card_fiberwise (fun x _ => by simp [hrr])
-    have h3c : ∀ r ∈ Finset.univ.filter (fun x => rep x = x),
-        (Finset.univ.filter (fun x => rep x = r)).card = 3 := by
-      intro r hr
-      rw [hfib r (Finset.mem_filter.1 hr).2, Finset.card_insert_of_notMem,
-        Finset.card_insert_of_notMem, Finset.card_singleton]
-      · simpa using (h1 (σ r)).symm
-      · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨(h1 r).symm, (hσσ r).symm⟩
-    rw [hcard, Finset.sum_congr rfl h3c, Finset.sum_const, smul_eq_mul, mul_comm]
-  · refine ⟨rep x, by simp [hrr], ?_⟩
-    rcases hrep x with h | h | h
-    · exact Or.inl h.symm
-    · refine Or.inr (Or.inr ?_)
-      rw [h, h3]
-    · refine Or.inr (Or.inl ?_)
-      rw [h, h3]
-  · have hr0 : rep r = r := (Finset.mem_filter.1 hr).2
-    have hr0' : rep r' = r' := (Finset.mem_filter.1 hr').2
-    refine ⟨fun h => h1 r ?_, fun h => hσσ r ?_⟩
-    · rw [← h, ← hr0', h, hrepσ, hr0]
-    · rw [← h, ← hr0', h, hrepσ, hrepσ, hr0]
 
 private theorem fd_exists_reps_on {ι : Type*} [Fintype ι] (π : ι → ι)
     (hπ3 : ∀ x, π (π (π x)) = x) (P : ι → Prop)
@@ -216,20 +146,20 @@ private theorem fd_finrank_inr (S : Module.End L (κ ⊕ ι →₀ L)) (π : ι 
     intro x i
     induction x using Finsupp.induction_linear with
     | zero => simp
-    | add f g hf hg => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hf, hg, mul_add]
+    | add f g hf hg => rw [map_add, add_apply, add_apply, hf, hg, mul_add]
     | single b a =>
-      rw [hsingle b a, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul,
+      rw [hsingle b a, map_smul, smul_apply, smul_apply, smul_eq_mul,
         smul_eq_mul]
       rcases b with j | i'
-      · rw [hSh, Finsupp.single_apply, ite_eq_right Sum.inl_ne_inr]
+      · rw [hSh, Finsupp.single_apply, ite_eq_right Sum.inr_ne_inl]
         ring
-      · rw [hSr, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply, Finsupp.single_apply]
+      · rw [hSr, smul_apply, smul_eq_mul, Finsupp.single_apply, Finsupp.single_apply]
         by_cases hi : i' = i
         · subst hi
           simp only [ite_true]
           ring
-        · rw [ite_eq_right (fun h => hi (hπinj (Sum.inr_injective h))),
-            ite_eq_right (fun h => hi (Sum.inr_injective h))]
+        · rw [ite_eq_right (fun h => hi (hπinj (Sum.inr_injective h)).symm),
+            ite_eq_right (fun h => hi (Sum.inr_injective h).symm)]
           ring
   set hol : ι → L := fun i => c i * c (π i) * c (π (π i)) with hhol
   have hholπ : ∀ i, hol (π i) = hol i := fun i => by
@@ -276,7 +206,7 @@ private theorem fd_finrank_inr (S : Module.End L (κ ⊕ ι →₀ L)) (π : ι 
     refine key.2 fun x hx => ?_
     have h0 : ∀ s, (x : κ ⊕ ι →₀ L) (Sum.inr (idx s)) = 0 := fun s => congrFun hx s
     refine Subtype.ext (Finsupp.ext fun b => ?_)
-    rw [Submodule.coe_zero, Finsupp.zero_apply]
+    rw [Submodule.coe_zero, zero_apply]
     rcases b with j | i
     · exact hFl x x.2 j
     · by_cases hfix : π i = i
@@ -303,8 +233,8 @@ private theorem fd_finrank_inr (S : Module.End L (κ ⊕ ι →₀ L)) (π : ι 
         c r * c (π r) * (if π (π r) = i then 1 else 0) := by
     intro r i
     rw [hSe, map_smul, hSe, smul_smul]
-    simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, e, Finsupp.single_apply,
-      Sum.inr.injEq, mul_ite, mul_one, mul_zero]
+    simp only [add_apply, smul_apply, smul_eq_mul, e, Finsupp.single_apply,
+      Sum.inr.injEq, mul_ite, mul_one, mul_zero, eq_comm]
   have hvalinl : ∀ r j, (e r + S (e r) + S (S (e r))) (Sum.inl j) = 0 := by
     intro r j
     rw [hSe, map_smul, hSe, smul_smul]
@@ -325,10 +255,10 @@ private theorem fd_finrank_inr (S : Module.End L (κ ⊕ ι →₀ L)) (π : ι 
       by_cases h : t = t'
       · subst h
         simp
-      · rw [ite_eq_right (fun h' => h (Subtype.ext h')), ite_eq_right (Ne.symm h)]
+      · rw [ite_eq_right (fun h' => h (Subtype.ext h').symm), ite_eq_right (Ne.symm h)]
     · change e t.1 (Sum.inr r'.1) = _
       simp only [e, Finsupp.single_apply, Sum.inr.injEq, Pi.single_apply]
-      rw [ite_eq_right (fun h => hmov r'.1 r'.2 (by rw [← h]; exact (hTm t.1 t.2).1)),
+      rw [ite_eq_right (fun h => hmov r'.1 r'.2 (by rw [h]; exact (hTm t.1 t.2).1)),
         ite_eq_right Sum.inr_ne_inl]
     · change (e r.1 + S (e r.1) + S (S (e r.1))) (Sum.inr t'.1) = _
       rw [hval, Pi.single_apply, ite_eq_right Sum.inl_ne_inr]
@@ -493,7 +423,7 @@ private theorem fd_monomial_fdPhi (a : Fin Tag.E6.rank → Lˣ) (w : WeylGroup T
   simp only [map_sum, map_smul, hy, Finset.smul_sum, smul_smul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [← Finset.sum_smul, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Finset.mul_sum]
+  rw [← Finset.sum_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Finset.mul_sum]
   congr 1
   refine Finset.sum_congr rfl fun j _ => ?_
   have hε := fdEps_cast_mul_self (L := L) j
@@ -538,8 +468,8 @@ private theorem fd_single_inl_eq (j : Fin Tag.E6.rank) :
     by_cases hk : k = j
     · subst hk
       rw [ite_eq_left rfl, ite_eq_left rfl, fdEps_cast_mul_self]
-    · rw [ite_eq_right (fun h => hk (Sum.inl_injective h).symm), ite_eq_right hk, mul_zero]
-  · rw [fdPhi_inr, Finsupp.single_apply, ite_eq_right Sum.inl_ne_inr]
+    · rw [ite_eq_right (fun h => hk (Sum.inl_injective h)), ite_eq_right hk, mul_zero]
+  · rw [fdPhi_inr, Finsupp.single_apply, ite_eq_right Sum.inr_ne_inl]
 
 end Cartan
 
@@ -684,7 +614,7 @@ theorem finrank_ker_weylMatrix_sub_one_eq_zero (h3 : (3 : L) ≠ 0) {τ : Tag} {
   rw [Submodule.finrank_eq_zero, eq_bot_iff]
   intro d hd
   rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
-    Matrix.toLin'_apply] at hd
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hd
   have h0 : Matrix.mulVec (1 + M + M * M) d = 0 := by rw [hsum, Matrix.zero_mulVec]
   rw [Matrix.add_mulVec, Matrix.add_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec, hd,
     hd] at h0

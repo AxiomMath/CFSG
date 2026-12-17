@@ -3,6 +3,8 @@ module
 public import CFSG.OddTranspositions.SevenLocalSecond
 public import CFSG.OddTranspositions.SixNineUnconditional
 public import CFSG.OddTranspositions.SixSeven
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,7 +67,7 @@ theorem localSecond_of_DalphaStar_triangles (hC : HypothesisC D)
     have e : x' * t' * y' = g * (x * t * y) * g⁻¹ := by
       simp only [x', y', t']
       group
-    rw [e, orderOf_conj_eq]
+    rw [e, Monster.GMS.orderOf_conj_aux]
   by_cases hx'α : x' ∈ hC.alpha
   ·
     by_cases hy'α : y' ∈ hC.alpha
@@ -132,7 +134,7 @@ theorem localSecond_of_DalphaStar_triangles (hC : HypothesisC D)
           g₁⁻¹ * (x' * t' * y') * g₁ := by group
       rw [e] at h4
       have h4' : orderOf (x' * t' * y') = 4 := by
-        have hconj := orderOf_conj_eq (g₁⁻¹) (x' * t' * y')
+        have hconj := Monster.GMS.orderOf_conj_aux (g₁⁻¹) (x' * t' * y')
         rw [show (g₁⁻¹)⁻¹ = g₁ by group] at hconj
         rw [← hconj]
         exact h4

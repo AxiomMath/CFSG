@@ -149,7 +149,7 @@ theorem phi_inj_pbar_YS (hS : S.SixHyp) (θ : S.LbarAsc ≃* Sp62) {g : G}
     Function.Injective (Φ.comp ((S.PbarAsc g).subgroupOf S.Mbar).subtype) := by
   have htD : S.ρ ⟨_, htM⟩ ∈ S.DbarAsc := ⟨_, ht, htM, rfl⟩
   have hτL : S.ρ ⟨_, htM⟩ ∈ S.LbarAsc := subset_closure htD
-  have hτA := AS35QCo.isTypeA_of_mem_dbar S hS htD
+  have hτA := typeA_of_mem_DbarAsc_ZM S hS htD
   obtain ⟨-, hext, -, hcent, -, -, -⟩ := S14.asc512PbarStmt G S hS g ht htM
   have hPM : S.PbarAsc g ≤ S.Mbar := map_le_range _ _
   have hP2 : IsPGroup 2 ((S.PbarAsc g).subgroupOf S.Mbar) :=
@@ -232,7 +232,7 @@ theorem false_of_sylow_YS (hS : S.SixHyp)
   have hinj := phi_inj_pbar_YS hS θ ht htM Φ hΦ
   have htD : S.ρ ⟨_, htM⟩ ∈ S.DbarAsc := ⟨_, ht, htM, rfl⟩
   have hτL : S.ρ ⟨_, htM⟩ ∈ S.LbarAsc := subset_closure htD
-  have hτA := AS35QCo.isTypeA_of_mem_dbar S hS htD
+  have hτA := typeA_of_mem_DbarAsc_ZM S hS htD
   have hPM : S.PbarAsc g ≤ S.Mbar := map_le_range _ _
   have hprod := AS35QCo.orderOf_mem_of_typeA S θ hτL hτA
   have hττ : θ ⟨_, hτL⟩ * θ ⟨_, hτL⟩ = 1 := by

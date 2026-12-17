@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E1Solv
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -38,7 +39,7 @@ theorem eGen_map_le_eGen_sup_map {N T : Subgroup Q} [N.Normal] (hQ : Group.IsSol
   refine iSup₂_le fun B hB => iSup_le fun hBT => iSup₂_le fun K hK => ?_
   obtain ⟨A₀, hA₀, rfl⟩ := hB
   obtain ⟨n, hn, hnA⟩ := exists_mem_conj_le_of_map_le hT
-    (isPGroup_of_isElemAbelian (hΩ.isElemAbelian A₀ hA₀)) hBT
+    (IsElemAbelian.isPGroup (hΩ.isElemAbelian A₀ hA₀)) hBT
   have hAΩ : conjSub n A₀ ∈ Ω := hΩ.conj A₀ hA₀ n (Subgroup.mem_top n)
   have hAT : conjSub n A₀ ≤ T := by
     intro y hy
@@ -209,16 +210,6 @@ theorem eGen_mul_normalizer_of_isSolvable (hQ : Group.IsSolvable Q) {T : Subgrou
       ∃ n ∈ Subgroup.normalizer (weakClosure T Ω : Set Q), g = e * n :=
   eGen_mul_normalizer_of_solvable_aux (Nat.card Q) Q le_rfl hQ T hT Ω hΩ g
 
-omit [Finite Q] in
-private theorem isElemAbelian_of_map_injective' {G' : Type*} [Group G'] {p : ℕ} {f : Q →* G'}
-    (hf : Function.Injective f) {A : Subgroup Q} (h : IsElemAbelian p (A.map f)) :
-    IsElemAbelian p A := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have := commute_of_isElemAbelian h (Subgroup.mem_map_of_mem f x.2)
-      (Subgroup.mem_map_of_mem f y.2)
-    exact hf (by simpa [map_mul] using this)
-  · exact hf (by simpa [map_pow] using h.2 (f x) (Subgroup.mem_map_of_mem f hx))
-
 theorem eGen_mul_normalizer_of_isSolvable_subgroup {K T : Subgroup Q} (hTK : T ≤ K)
     (hQ : Group.IsSolvable ↥K) (hT : IsSylowIn 2 T K) {Ω : Set (Subgroup Q)}
     (hΩ : IsInvColl K Ω) (g : ↥K) :
@@ -230,7 +221,7 @@ theorem eGen_mul_normalizer_of_isSolvable_subgroup {K T : Subgroup Q} (hTK : T �
     rwa [Subgroup.subgroupOf_self] at h
   have hΩ' : IsInvColl (⊤ : Subgroup ↥K) Ω' := by
     refine ⟨fun _ _ => le_top, fun A' hA' => ?_, fun A' hA' x _ => ?_⟩
-    · exact isElemAbelian_of_map_injective' K.subtype_injective (hΩ.isElemAbelian _ hA')
+    · exact isElemAbelian_of_map_injective K.subtype_injective (hΩ.isElemAbelian _ hA')
     · show (conjSub x A').map K.subtype ∈ Ω
       rw [map_conjSub]
       exact hΩ.conj _ hA' _ x.2

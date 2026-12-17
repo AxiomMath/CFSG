@@ -143,7 +143,7 @@ include hF
 
 omit [Finite V] hF in
 theorem hstab : ∀ H ∈ I, ∀ y ∈ H, ∀ u ∈ commV H, y u ∈ commV H :=
-  fun _H _hH _ hy _ hu => CFSG.Quasithin.GE23.SymSpec.stab hy hu
+  fun _H _hH _ hy _ hu => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hy hu
 
 omit [Finite V] in
 theorem d8_le {H : Subgroup (MulAut V)} (hH : H ∈ I) : d8.map (ψ H) ≤ H :=

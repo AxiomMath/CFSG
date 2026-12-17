@@ -127,7 +127,7 @@ theorem hyp51_triFrame_four_le {r n : ℕ} (hr : 4 ≤ r) (hNo : NoQ16E4) (h4 : 
     · rw [hij]
     · exact Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ (hF.inv i) (hF.nbr i j hij) (hF.inv j)
   have hBe : IsElemAbelian 2 (Subgroup.closure ({x 0, x 1, x 2} : Set Y)) :=
-    T8T.isElemAbelian_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) (hcomm 0 1) (hcomm 0 2)
+    ConnectedA2.isElemAbelian_closure_triple (hF.sq 0) (hF.sq 1) (hF.sq 2) (hcomm 0 1) (hcomm 0 2)
       (hcomm 1 2)
   have hB8 : Nat.card ↥(Subgroup.closure ({x 0, x 1, x 2} : Set Y)) = 8 :=
     T8T.natCard_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) (hcomm 0 1) (hcomm 0 2)

@@ -8,6 +8,9 @@ import CFSG.FeitThompson.OddOrder.AffineFieldCentralizers
 import CFSG.FeitThompson.Local.PSubgroupNormalizingFullPSubgroup
 import CFSG.FeitThompson.Local.PrimeOrderFixedFreeKernelCoprime
 import CFSG.FeitThompson.Local.PSubgroupCentralizersLiftQuotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 namespace CFSG.FeitThompson
 
@@ -53,13 +56,6 @@ theorem map_conj_inv_le_of_mem {A L : Subgroup G} {g : G} (hg : g ∈ L) (hAL : 
   rw [hxe]
   exact mul_mem (mul_mem (inv_mem hg) (hAL (mem_map_conj_inv.mp hx))) hg
 
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (ha : g ∈ normalizer (A : Set G))
-    (hb : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, mem_normalizer_iff.mp ha h,
-    mem_normalizer_iff.mp hb h]
-
 theorem le_of_isPGroup_of_le_normalizer_of_natCard_eq' [Finite G] (hp : p.Prime)
     {L A T : Subgroup G} (hAL : A ≤ L) (hTL : T ≤ L)
     (hA : Nat.card A = p ^ (Nat.card L).factorization p) (hT : IsPGroup p T)
@@ -95,7 +91,7 @@ theorem natCard_sup_eq_mul_of_coprime_of_le_normalizer [Finite G] (hp : p.Prime)
     Nat.card (Q ⊔ A : Subgroup G) = Nat.card Q * Nat.card A := by
   have : Fact p.Prime := ⟨hp⟩
   have hbot : A ⊓ Q = ⊥ := inf_eq_bot_of_coprime_natCard hQ hA
-  have h := natCard_sup_mul_natCard_inf_of_le_normalizer hAQ
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAQ
   rw [show Q ⊓ A = ⊥ by rw [inf_comm]; exact hbot] at h
   simpa using h
 
@@ -236,7 +232,7 @@ theorem coe_H : (S.H : Set G) = (S.P : Set G) * (S.U : Set G) := by
   exact Subgroup.coe_mul_of_right_le_normalizer_left _ _ S.U_le_normalizer_P
 
 theorem natCard_H : Nat.card S.H = p ^ q * normExponent p q := by
-  have h := natCard_sup_mul_natCard_inf_of_le_normalizer S.U_le_normalizer_P
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf S.U_le_normalizer_P
   rw [S.P_inf_U, ← S.H_def, S.natCard_P, S.natCard_U] at h
   simpa using h
 
@@ -378,7 +374,7 @@ theorem H_inf_map_conj_inv_eq_U [Finite G] {Q : Subgroup G} (hQp : Nat.Coprime (
     S.normalizer_H_le_normalizer_P (mem_normalizer_of_le_map_conj_inv hHle)
   have hP₁card : Nat.card P₁ = p := by rw [hP₁, natCard_map_conj_inv, S.natCard_P₀]
   have hP₁P : P₁ ≤ normalizer (S.P : Set G) := by
-    rw [← zpowers_eq_of_natCard_eq_prime hp hP₁card hz hz1]
+    rw [← CFSG.eq_zpowers_of_card_eq_prime hp hP₁card hz hz1]
     exact zpowers_le.mpr hznP
   have hP₀L : S.P₀ ≤ Q ⊔ S.P₀ := le_sup_right
   have hP₁L : P₁ ≤ Q ⊔ S.P₀ := map_conj_inv_le_of_mem (le_sup_left (a := Q) hy) hP₀L
@@ -386,7 +382,7 @@ theorem H_inf_map_conj_inv_eq_U [Finite G] {Q : Subgroup G} (hQp : Nat.Coprime (
     inf_sup_eq_of_coprime hp hQp S.isPGroup_P S.P₀_le_P hQnorm
   have hP₁P₀ : P₁ ≤ normalizer (S.P₀ : Set G) := by
     rw [← hPL]
-    exact fun x hx => mem_normalizer_inf (hP₁P hx) (le_normalizer (hP₁L hx))
+    exact fun x hx => mem_normalizer_inf_of_mem (hP₁P hx) (le_normalizer (hP₁L hx))
   have hfull : Nat.card S.P₀ = p ^ ((Nat.card (Q ⊔ S.P₀ : Subgroup G)).factorization p) :=
     natCard_eq_pow_factorization_natCard_sup_of_coprime hp hQp S.natCard_P₀ hQnorm
   have hP₁eq : P₁ = S.P₀ :=

@@ -39,11 +39,11 @@ theorem s136a_false_of_one_member
   have hSp1 : 1 ≤ CFSG.Open.pRank p (F13.Sp D.M p) := by omega
   have hSp : F13.Sp D.M p ≠ ⊥ := by
     intro hbot
-    have h0 : CFSG.Open.pRank p (⊥ : Subgroup G) = 0 := s13_Rank13_pRank_bot hpp
+    have h0 : CFSG.Open.pRank p (⊥ : Subgroup G) = 0 := RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq hpp
     rw [hbot] at hSp1
     omega
   have hdiv : p ∣ 2 ^ (2 * n) - 1 := by
-    rw [uc22p20o_two_pow_two_mul_sub_one n]
+    rw [two_pow_double_sub_one n]
     exact dvd_mul_of_dvd_right hpn (2 ^ n - 1)
   have hEL := s136a_exists_permutes_of_isSU3 (s13_le_of_mem_calC hL)
     (c.s13.hyp131.normal L hL) (uc22p22d_isSU3_of_isU3 hL.2.2 hU) hpp hp2 hp3 hdiv
@@ -154,7 +154,7 @@ private theorem s136a_case_i
     exact s136a_false_of_inP11_of_isU3 c.r1 c.r333 hL hU hX
   have hs : CFSG.Open.pRank p (F13.Sp D.M p) = 0 := by
     rw [hSp]
-    exact s13_Rank13_pRank_bot hpp
+    exact RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq hpp
   have ha : CFSG.Open.pRank p L ≤ 2 := by
     rcases uc22s2121e3_pRank_le_of_mem_calC c.s13.hyp131 hpp hp2 hL with
       h | ⟨-, h⟩ <;> omega
@@ -231,7 +231,7 @@ theorem s136a_case_l2l2
     omega
   have hSp : F13.Sp D.M p ≠ ⊥ := by
     intro hbot
-    have h0 : CFSG.Open.pRank p (⊥ : Subgroup G) = 0 := s13_Rank13_pRank_bot hpp
+    have h0 : CFSG.Open.pRank p (⊥ : Subgroup G) = 0 := RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq hpp
     rw [hbot] at hSp1
     omega
   have hcardL : p ∣ Nat.card (Bar2 L) := by
@@ -240,8 +240,8 @@ theorem s136a_case_l2l2
   have hcardK : p ∣ Nat.card (Bar2 K) := by
     obtain ⟨e⟩ := s13_bar_equiv hK
     exact (Nat.card_congr e.toEquiv).symm ▸ hpK
-  have hEvL : Even n := s136a_even_of_isPowTwo hn (s13_two_le_of_isL2 hLs)
-  have hEvK : Even m := s136a_even_of_isPowTwo hm (s13_two_le_of_isL2 hKs)
+  have hEvL : Even n := s136a_even_of_isPowTwo hn (UC22.two_le_of_isL2 hLs)
+  have hEvK : Even m := s136a_even_of_isPowTwo hm (UC22.two_le_of_isL2 hKs)
   by_cases hpn : p ∣ 2 ^ n - 1
   · have hstr := s136a_stronglyEmbedded_three c.thin c.s13 c.sg c.r76 c.r614 hp h3 hL hK
       hne hpK hLs hKs hEvL hpn hSp

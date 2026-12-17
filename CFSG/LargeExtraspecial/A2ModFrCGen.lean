@@ -4,9 +4,9 @@ public import CFSG.LargeExtraspecial.A2ModFrCRel
 public import CFSG.ClassicalInvolution.WeakCT.TwistedRankOne
 public import CFSG.LieType.Universal.SymplecticExtras
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.LieType.TitsSimplicity
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,15 +16,6 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.Symplectic
 open TauCeti.GLSymplecticFin (RootSubgroupIndex)
 
 variable {k : ℕ} {F : Type} [Field F]
-
-theorem eq_zero_or_eq_one_of_card (hF : Nat.card F = 2) (c : F) : c = 0 ∨ c = 1 := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F
-  rcases eq_or_ne c 0 with h | h
-  · exact .inl h
-  · right
-    have h1 := FiniteField.pow_card_sub_one_eq_one c h
-    rwa [← Nat.card_eq_fintype_card, hF, show 2 - 1 = 1 from rfl, pow_one] at h1
 
 theorem eq_one_or_eq_elt (hF : Nat.card F = 2) {γ : Fin k → ℤ} {r : RootSubgroupIndex k}
     (hr : stdVec r = toStd k γ) {x : StatedSp k F} (hx : x ∈ rootGroup k F γ) :
@@ -56,7 +47,7 @@ theorem single_inr_inr (i j : Fin k) (c : F) :
 
 theorem elt_positiveLong (i : Fin k) :
     SpExtras.elt (.positiveLong i) (1 : F) = longPos i := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [SpExtras.mat_elt, one_smul, mat_longPos]
   simp only [SpExtras.E, single_inl_inr]
   rw [← fromBlocks_one, fromBlocks_add]
@@ -64,7 +55,7 @@ theorem elt_positiveLong (i : Fin k) :
 
 theorem elt_negativeLong (i : Fin k) :
     SpExtras.elt (.negativeLong i) (1 : F) = longNeg i := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [SpExtras.mat_elt, one_smul, mat_longNeg]
   simp only [SpExtras.E, single_inr_inl]
   rw [← fromBlocks_one, fromBlocks_add]
@@ -72,7 +63,7 @@ theorem elt_negativeLong (i : Fin k) :
 
 theorem elt_difference [CharP F 2] {i j : Fin k} (hij : i ≠ j) :
     SpExtras.elt (.difference i j hij) (1 : F) = levZ (elemTv i j) := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [SpExtras.mat_elt, one_smul, mat_levZ_elemTv hij]
   simp only [SpExtras.E, single_inl_inl, single_inr_inr, sub_eq_add_neg, fromBlocks_neg,
     fromBlocks_add, neg_zero, add_zero, single_neg, CharTwo.neg_eq]

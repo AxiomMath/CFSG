@@ -30,7 +30,7 @@ theorem isClassicalMember_map_central {K C : Type} [Group K] [Finite K] [Group C
     have := h.perfect
     exact Group.IsPerfect.map θ
   subnormal := by
-    have hA := isSubnormal_map θ h.subnormal
+    have hA := IsSubnormal.map θ h.subnormal
     set B := Subgroup.centralizer ({θ z} : Set C) with hB
     set A := (Subgroup.centralizer ({z} : Set K)).map θ with hA'
     have hle : A ≤ B := by
@@ -49,7 +49,7 @@ theorem isClassicalMember_map_central {K C : Type} [Group K] [Finite K] [Group C
         group
       rw [e]
       exact A.mul_mem hc ha
-    exact isSubnormal_trans hA (IsSubnormal.step hle hnorm (IsSubnormal.refl B))
+    exact IsSubnormal.trans hA (IsSubnormal.step hle hnorm (IsSubnormal.refl B))
   nonempty_equiv := by
     obtain ⟨e⟩ := h.nonempty_equiv
     set φ := θ.subgroupMap L with hφdef

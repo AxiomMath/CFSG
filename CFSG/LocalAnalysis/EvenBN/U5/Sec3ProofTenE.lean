@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public noncomputable section
 
@@ -18,62 +22,18 @@ namespace Data
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
-theorem s4b1_card_sup_mul_card_inf_normal {α : Type*} [Group α] (A L : Subgroup α) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup α) * Nat.card (A ⊓ L : Subgroup α) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem s4b1_card_sup_mul_card_inf {α : Type*} [Group α] {A B : Subgroup α}
-    (hB : B ≤ Subgroup.normalizer (A : Set α)) :
-    Nat.card (A ⊔ B : Subgroup α) * Nat.card (A ⊓ B : Subgroup α) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set α)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := s4b1_card_sup_mul_card_inf_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup α, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
-theorem s4b1_card_sup_eq_mul {α : Type*} [Group α] {A B : Subgroup α}
-    (hB : B ≤ Subgroup.normalizer (A : Set α)) (hAB : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup α) = Nat.card A * Nat.card B := by
-  have h := s4b1_card_sup_mul_card_inf hB
-  rw [hAB, Subgroup.card_bot, mul_one] at h
-  exact h
-
 theorem s4b1_eq_sup_of_card {α : Type*} [Group α] [Finite α] {S A B : Subgroup α}
     (hA : A ≤ S) (hB : B ≤ S) (hBn : B ≤ Subgroup.normalizer (A : Set α)) (hAB : A ⊓ B = ⊥)
     (hcard : Nat.card S ≤ Nat.card A * Nat.card B) : S = A ⊔ B := by
-  have hc := s4b1_card_sup_eq_mul hBn hAB
+  have hc := inv_card_sup hBn hAB
   exact (Subgroup.eq_of_le_of_card_ge (sup_le hA hB) (by rw [hc]; exact hcard)).symm
-
-theorem s4b1_le_normalizer_inf {α : Type*} [Group α] {S E D : Subgroup α}
-    (hE : S ≤ Subgroup.normalizer (E : Set α)) (hD : S ≤ Subgroup.normalizer (D : Set α)) :
-    S ≤ Subgroup.normalizer ((E ⊓ D : Subgroup α) : Set α) := by
-  intro x hx
-  have hxE := Subgroup.mem_normalizer_iff.1 (hE hx)
-  have hxD := Subgroup.mem_normalizer_iff.1 (hD hx)
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  exact and_congr (hxE n) (hxD n)
 
 theorem s4b1_card_inf_ED {α : Type*} [Group α] {q : ℕ} (hq : 0 < q)
     {S E D : Subgroup α} (hSED : S = E ⊔ D)
     (hS : Nat.card S = q ^ 20) (hE : Nat.card E = q ^ 14) (hD : Nat.card D = q ^ 16)
     (hDn : D ≤ Subgroup.normalizer (E : Set α)) :
     Nat.card (E ⊓ D : Subgroup α) = q ^ 10 := by
-  have h := s4b1_card_sup_mul_card_inf hDn
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDn
   rw [← hSED, hS, hE, hD] at h
   have h2 : q ^ 20 * Nat.card (E ⊓ D : Subgroup α) = q ^ 20 * q ^ 10 := by
     rw [h]
@@ -85,7 +45,7 @@ theorem s4b1_eq_sup_of_inf_card_le {α : Type*} [Group α] [Finite α] {q : ℕ}
     (hBn : B ≤ Subgroup.normalizer (A : Set α))
     (hXc : Nat.card X = q ^ 10) (hAc : Nat.card A = q ^ 6) (hBc : Nat.card B = q ^ 6)
     (hi : Nat.card (A ⊓ B : Subgroup α) ≤ q ^ 2) : X = A ⊔ B := by
-  have hj := s4b1_card_sup_mul_card_inf hBn
+  have hj := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBn
   rw [hAc, hBc] at hj
   have hle : A ⊔ B ≤ X := sup_le hAX hBX
   have hcardX : Nat.card X ≤ Nat.card (A ⊔ B : Subgroup α) := by
@@ -191,7 +151,7 @@ theorem sec3101E_of_hyp (hp : d.CaseHyp) (k : d.Know93) (_h2 : d.Sec3_10_two)
     exact eq_bot_iff.2 h1
   have hEsup : d.E = (d.E ⊓ d.D) ⊔ (S ⊓ centralizer (d.I₁ : Set G)) :=
     s4b1_eq_sup_of_card (S := d.E) (A := d.E ⊓ d.D) (B := S ⊓ centralizer (d.I₁ : Set G))
-      inf_le_left hC₁E (inf_le_left.trans (s4b1_le_normalizer_inf hSNE hSND)) hEI₁
+      inf_le_left hC₁E (inf_le_left.trans (le_normalizer_inf_of_le hSNE hSND)) hEI₁
       (le_of_eq (by rw [hEc, hEDc, hC₁c]; ring))
   have hC₅c : Nat.card (S ⊓ centralizer (d.I₅ : Set G) : Subgroup G) = (2 ^ f) ^ 6 := hO.c₅
   have h39₅ : (2 ^ f) ^ 6 ≤ Nat.card (d.E ⊓ centralizer (d.I₅ : Set G) : Subgroup G) :=

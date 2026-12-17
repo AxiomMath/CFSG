@@ -19,7 +19,7 @@ theorem isSylowTwoOf_M (st : Setting1427 T M H K1) : IsSylowTwoOf T M :=
   isSylowTwoOf_of_isSylowTwo st.hyp.sylow st.hyp.m_max.1.2
 
 theorem pCoreOf_M_le_T (st : Setting1427 T M H K1) : pCoreOf 2 M ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_M st)
+  F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_M st)
 
 theorem T_le_normalizer_K (st : Setting1427 T M H K1) :
     T ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=

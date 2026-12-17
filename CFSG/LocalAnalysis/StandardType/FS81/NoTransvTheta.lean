@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.NoTransvPow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +32,7 @@ theorem three_elem_C (h : TransvSetup b₀ K E) (hKC : K ≤ Subgroup.centralize
       one_zpow, Subgroup.coe_one]
   obtain ⟨P, hPle⟩ := IsPGroup.exists_le_sylow (p := 3) (G := C) hP
   have hxKD : x ∈ K ⊔ D := fs81Sp_sylow_le_normal hidx P (hPle (Subgroup.mem_zpowers _))
-  obtain ⟨a, ha, d, hd, hxad⟩ := fs81Sp_mem_sup_of_commute fs81Sp_comm hxKD
+  obtain ⟨a, ha, d, hd, hxad⟩ := exists_mul_of_mem_sup_of_comm fs81Sp_comm hxKD
   have hcomm : Commute a d := fs81Sp_comm a ha d hd
   have hd3 : d ^ 3 ^ k = 1 := by
     have h1 : a ^ 3 ^ k * d ^ 3 ^ k = 1 := by rw [← hcomm.mul_pow, ← hxad, hx]
@@ -46,7 +47,7 @@ theorem three_elem_C (h : TransvSetup b₀ K E) (hKC : K ≤ Subgroup.centralize
       fun a' ha' => (Subgroup.mem_centralizer_iff.mp hd.2 a' ha'.2).symm
   have hdE' : d ∈ E := h.syl d hdE k hd3
   rw [← h.sup] at hdE'
-  obtain ⟨u, hu, a', ha', hdu⟩ := fs81Sp_mem_sup_of_commute (A := Subgroup.zpowers b₀)
+  obtain ⟨u, hu, a', ha', hdu⟩ := exists_mul_of_mem_sup_of_comm (A := Subgroup.zpowers b₀)
     (B := E ⊓ K) (fun u hu v hv => h.comm (Subgroup.zpowers_le.mpr h.b0_mem hu) hv.1) hdE'
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
   refine ⟨a * a', K.mul_mem ha ha'.2, i, ?_⟩
@@ -159,7 +160,7 @@ theorem conj_b0_mem (h : TransvSetup b₀ K E) (hP : TransvP1 b₀ K E P₁)
   set m := c * g with hm
   have hmb : m * b₀ * m⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp hcgN b₀).mp h.b0_mem
   rw [← h.sup] at hmb
-  obtain ⟨u, hu, a, ha, hua⟩ := fs81Sp_mem_sup_of_commute hcommE hmb
+  obtain ⟨u, hu, a, ha, hua⟩ := exists_mul_of_mem_sup_of_comm hcommE hmb
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
   have hb3 : b₀ ^ 3 = 1 := by rw [← h.ord]; exact pow_orderOf_eq_one b₀
   have hi : b₀ ^ i = b₀ ^ (i % 3) := by
@@ -254,7 +255,7 @@ theorem not_mem_commutator_of_psi (h : TransvSetup b₀ K E) (hP : TransvP1 b₀
     intro g hg e he
     have he' := he
     rw [← h.sup] at he'
-    obtain ⟨u, hu, a, ha, rfl⟩ := fs81Sp_mem_sup_of_commute hcommE he'
+    obtain ⟨u, hu, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_comm hcommE he'
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     have hga : g * a * g⁻¹ ∈ E ⊓ K := h.inv g hg a ha
     have hgb := hT2 g hg

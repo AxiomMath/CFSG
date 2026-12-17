@@ -16,6 +16,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.CentralCover.FourGroupWitness
 import CFSG.RankThree.PartTwo.Sec13.Item136Lift
 public import CFSG.RankThree.PartTwo.Toolkit.Statements
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -108,7 +110,7 @@ theorem exists_config137_of_sylow
     rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, hΦB,
       hΦBt, hncard] at this
     exact this
-  obtain ⟨hEF, hEA, hEAt, hFA, hFAt, hAAt⟩ := ne_of_ncard_eq_four hncardG
+  obtain ⟨hEF, hEA, hEAt, hFA, hFAt, hAAt⟩ := ne_of_ncard_four hncardG
   have hP81 := card_zpowers_sup_map hc3 hcL hLc hS27
   have hAP : A ≤ Subgroup.zpowers c ⊔ (S : Subgroup L).map L.subtype :=
     hAB ▸ sup_le_sup_left (hB'map ▸ Subgroup.map_mono hBS) _
@@ -142,7 +144,7 @@ theorem card_inf_eq_nine {L F : Subgroup G} {c : G} (hc3 : c ^ 3 = 1) (hc1 : c �
       (Subgroup.mem_centralizer_singleton_iff.mpr (hLc x hx.2))
   have hdisj : Subgroup.zpowers c ⊓ (F ⊓ L) = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_left _ inf_le_right).trans (zpowers_inf_eq_bot hc3 hcL).le)
-  have h1 := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hle hdisj
+  have h1 := inv_card_sup hle hdisj
   rw [← hFdec, hF27, card_zpowers_of_pow_three hc3 hc1] at h1
   omega
 
@@ -229,7 +231,7 @@ theorem step1914MoreSM12_of_gen
   have hFNE : F ≤ Subgroup.normalizer (E : Set G) :=
     hFP.trans (le_normalizer_of_card hEP hE.2 hP81)
   have h9 : 9 ≤ Nat.card (F ⊓ E : Subgroup G) := by
-    have hcard := Sec6.card_sup_mul_card_inf hFNE
+    have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFNE
     have hle : Nat.card (F ⊔ E : Subgroup G) ≤ 81 :=
       hP81 ▸ Subgroup.card_le_of_le (sup_le hFP hEP)
     rw [hF27, hE.2] at hcard
@@ -267,10 +269,10 @@ theorem step1914MoreSM12_of_gen
     rw [hM'M] at hM'
     apply hLM
     have h2E : 2 ≤ CFSG.Open.pRank 3 (E ⊓ L : Subgroup G) :=
-      Late.two_le_pRank_of_elemAbelian (Late.isElemAbelian_of_le hE.1 inf_le_left)
+      Late.two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 inf_le_left)
         (by rw [hE9])
     have h2F : 2 ≤ CFSG.Open.pRank 3 (F ⊓ L : Subgroup G) :=
-      Late.two_le_pRank_of_elemAbelian (Late.isElemAbelian_of_le hF3 inf_le_left)
+      Late.two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hF3 inf_le_left)
         (by rw [hF9])
     refine le_of_normalizer_sup_eq_top inf_le_right inf_le_right hEp hFp ?_
       ((theta_le_gamma hE hEN).trans hctx.mem_scriptM.2)

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Misc.YamakiAut
 public import CFSG.Certificates.Kernel.Misc.YamakiS0Sound
 public import CFSG.Certificates.Kernel.Misc.YamakiRepFSound
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -45,7 +46,7 @@ theorem buildF_foldl (E : Enum) (hs : Array (Array ℕ)) :
       have e : (G.push (compA G[E.parent[m + 1]!]! hs[E.gen[m + 1]!]!))[m + 1]! =
           compA G[E.parent[m + 1]!]! hs[E.gen[m + 1]!]! := by
         rw [← s]
-        exact push_eq
+        exact KS.BfsReplay.push_eq
       rw [e, push_lt hi2]
 
 theorem buildF_spec (E : Enum) (hs : Array (Array ℕ)) {n : ℕ} (hn : E.elems.size = n + 1)

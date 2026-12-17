@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28Generic
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympHas
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28Arith
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympCover
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 

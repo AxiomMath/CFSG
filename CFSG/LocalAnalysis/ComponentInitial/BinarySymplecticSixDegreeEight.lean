@@ -546,7 +546,7 @@ theorem degree_eight_structure (M : Subgroup G) (hSM : 𝒮 ≤ M) (hMN : M ≤ 
       rw [hℓ, altLabel_zero, ofAdd_zero, map_one, mul_one]
     let tr : GL (Fin 3) (ZMod 2) → GL (Fin 3) (ZMod 2) := fun D =>
       nonsingInvUnit ((D : Matrix (Fin 3) (Fin 3) (ZMod 2))ᵀ)
-        (by rw [det_transpose, det_GL_three_eq_one]; exact isUnit_one)
+        (by rw [det_transpose, Quasithin.H13.U3.L32Mod.det_eq_one_of_zmod_two]; exact isUnit_one)
     have htr : ∀ D, (tr D : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
         (D : Matrix (Fin 3) (Fin 3) (ZMod 2))ᵀ := fun D => rfl
     have hact : ∀ (n : 𝒮) (v : Fin 3 → ZMod 2), (n : G) * ℓ v * (n : G)⁻¹ =

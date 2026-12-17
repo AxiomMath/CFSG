@@ -64,32 +64,6 @@ section Commutators
 
 variable {Y : Type*} [Group Y]
 
-theorem le_normalizer_commutator {H₁ H₂ K : Subgroup Y} (h₁ : K ≤ normalizer (H₁ : Set Y))
-    (h₂ : K ≤ normalizer (H₂ : Set Y)) : K ≤ normalizer ((⁅H₁, H₂⁆ : Subgroup Y) : Set Y) := by
-  have key : ∀ g ∈ K, ∀ x ∈ ⁅H₁, H₂⁆, g * x * g⁻¹ ∈ ⁅H₁, H₂⁆ := by
-    intro g hg x hx
-    have : (⁅H₁, H₂⁆).map (MulAut.conj g).toMonoidHom ≤ ⁅H₁, H₂⁆ := by
-      rw [map_commutator]
-      apply commutator_mono
-      · rintro _ ⟨y, hy, rfl⟩
-        exact (mem_normalizer_iff.1 (h₁ hg) y).1 hy
-      · rintro _ ⟨y, hy, rfl⟩
-        exact (mem_normalizer_iff.1 (h₂ hg) y).1 hy
-    exact this ⟨x, hx, rfl⟩
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem commutator_le_of_le_normalizer {V A : Subgroup Y} (h : A ≤ normalizer (V : Set Y)) :
-    ⁅V, A⁆ ≤ V := by
-  rw [commutator_le]
-  intro v hv a ha
-  have := (mem_normalizer_iff.1 (h ha) v⁻¹).1 (inv_mem hv)
-  simpa [commutatorElement_def, mul_assoc] using mul_mem hv this
-
 theorem eq_bot_of_commutator_eq [Finite Y] {V A : Subgroup Y} (hV : IsPGroup p V)
     (hA : IsPGroup p A) (hAV : A ≤ normalizer (V : Set Y)) (h : ⁅V, A⁆ = V) : V = ⊥ := by
   have hT : IsPGroup p ↥(V ⊔ A) := hV.to_sup_of_normal_left' hA hAV
@@ -104,11 +78,26 @@ theorem eq_bot_of_commutator_eq [Finite Y] {V A : Subgroup Y} (hV : IsPGroup p V
         _ ≤ ⁅(V ⊔ A).lowerCentralSeries k, V ⊔ A⁆ := commutator_mono ih le_sup_right
   exact le_bot_iff.1 (hn ▸ hle n)
 
-theorem le_normalizer_inf_of_le {H₁ H₂ K : Subgroup Y}
-    (h₁ : K ≤ normalizer (H₁ : Set Y)) (h₂ : K ≤ normalizer (H₂ : Set Y)) :
-    K ≤ normalizer ((H₁ ⊓ H₂ : Subgroup Y) : Set Y) := fun g hg => mem_normalizer_iff.2 fun x => by
-  rw [mem_inf, mem_inf, mem_normalizer_iff.1 (h₁ hg) x, mem_normalizer_iff.1 (h₂ hg) x]
-
 end Commutators
 
 end CFSG.GroupTheory.FT63ChII
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+open CFSG
+open CFSG.HallHigman
+
+public theorem pSolv3_of_pGroup {X : Type} [Group X] [Finite X] (h : IsPGroup 3 X) :
+    IsPSolvable 3 X := by
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 h
+  refine CFSG.GroupTheory.FT63ChII.isPSolvable_of_isPiSeparable ?_
+  intro H _ T _ _
+  left
+  intro q hq
+  have h1 : q.val ∣ 3 ^ n := hn ▸ hq.trans ((T.index_dvd_card).trans
+    (Subgroup.card_subgroup_dvd_card H))
+  have := (Nat.prime_dvd_prime_iff_eq q.2 Nat.prime_three).1 (q.2.dvd_of_dvd_pow h1)
+  exact this
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4

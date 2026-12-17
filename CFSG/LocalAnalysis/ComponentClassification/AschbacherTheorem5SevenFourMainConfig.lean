@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainFactors
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

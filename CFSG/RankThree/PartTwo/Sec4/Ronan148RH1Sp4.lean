@@ -7,6 +7,14 @@ public import CFSG.RankThree.PartTwo.KFacts.K71Sp48Graph
 public import CFSG.HardMathSupport.Dickson.Bal207.SpShape
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1LieOrd
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Shape
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Models.PGLOrders
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -69,21 +77,6 @@ theorem QSList.map (e : X ≃* Y) {C T : Subgroup X} (h : QSList C T) :
   convert (Subgroup.map_id K).symm
   ext x
   simp
-
-theorem centralizer_map_mulEquiv (e : X ≃* Y) (x : X) :
-    (Subgroup.centralizer ({x} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set Y) := by
-  ext z
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg e h
-    rwa [map_mul, map_mul, e.apply_symm_apply] at this
-  · intro h
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact h
 
 variable [Finite X]
 
@@ -206,7 +199,7 @@ theorem row427_of_noCfg_qs
     exact (h (L ⧸ Subgroup.center L) ⟨e⟩) _ hσ3 hσ1 _ hle
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv eB hK'q) hsn (isA5Type_quot_congr eB.symm hT)
   ·
-    have hZ : Subgroup.center L = ⊥ := hZS L (sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩
+    have hZ : Subgroup.center L = ⊥ := hZS L (Census.sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩
     have hinf : K'.subgroupOf L ⊓ Subgroup.center L = ⊥ := by rw [hZ, inf_bot_eq]
     have eB := equivBar hK'L hinf
     have hdK' : d ∈ K' := hK' ▸ hdK
@@ -221,7 +214,7 @@ theorem row427_of_noCfg_qs
       rw [hy, ← QuotientGroup.mk_pow]
       have : (⟨d, hdL⟩ : L) ^ 3 = 1 := Subtype.ext (by simpa using hd3)
       rw [this, QuotientGroup.mk_one]
-    rw [hσ, autFix_conj] at hle hsn
+    rw [hσ, RonanK429H.autFix_conj] at hle hsn
     refine hc (L ⧸ Subgroup.center L) ⟨e⟩ y hy1 hy3 _ hle
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv eB hK'q) hsn ?_
     exact ⟨⟨d, hdL⟩, hdK', rfl⟩
@@ -230,8 +223,7 @@ end Transfer
 
 namespace Sp4
 
-open CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo.SpFour (isQuasisimple_sl2 projEquiv
-  center_statedProj_eq_bot three_ne_zero_of_charTwo)
+open CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo.SpFour (projEquiv)
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
@@ -255,7 +247,7 @@ omit [Finite F] in
 theorem T_normal (r : StatedSp 2 F) (hr : r ∈ Subgroup.centralizer {KFacts.sp4T F})
     (s : StatedSp 2 F) (hs : s ∈ (KFacts.planeSp (F := F) 1).range) :
     r * s * r⁻¹ ∈ (KFacts.planeSp (F := F) 1).range := by
-  have h3 : (3 : F) ≠ 0 := three_ne_zero_of_charTwo
+  have h3 : (3 : F) ≠ 0 := three_ne_zero_char_two
   have hsC := T_le_C hs
   have hm : r * s * r⁻¹ ∈ Subgroup.centralizer {KFacts.sp4T F} :=
     mul_mem (mul_mem hr hsC) (inv_mem hr)
@@ -278,7 +270,7 @@ theorem eq_one_of_central_T {s : StatedSp 2 F} (hs : s ∈ (KFacts.planeSp (F :=
     apply KFacts.planeSp_injective (F := F) 1
     rw [map_mul, map_mul]
     exact (hc _ ⟨B', rfl⟩).symm
-  rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.mem_bot] at hB
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at hB
   rw [hB, map_one]
 
 omit [Finite F] in
@@ -286,7 +278,7 @@ theorem comm_of_centralize_T (u : StatedSp 2 F) (hu : u ∈ Subgroup.centralizer
     (v : StatedSp 2 F) (hv : v ∈ Subgroup.centralizer {KFacts.sp4T F})
     (huT : ∀ s ∈ (KFacts.planeSp (F := F) 1).range, u * s = s * u)
     (hvT : ∀ s ∈ (KFacts.planeSp (F := F) 1).range, v * s = s * v) : u * v = v * u := by
-  have h3 : (3 : F) ≠ 0 := three_ne_zero_of_charTwo
+  have h3 : (3 : F) ≠ 0 := three_ne_zero_char_two
   set ψ := KFacts.block0Hom F h3
   have hbc : ψ ⟨u, hu⟩ * ψ ⟨v, hv⟩ = ψ ⟨v, hv⟩ * ψ ⟨u, hu⟩ :=
     KFacts.commute_of_commute_ordThreeMat
@@ -317,7 +309,7 @@ theorem comm_of_centralize_T (u : StatedSp 2 F) (hu : u ∈ Subgroup.centralizer
 
 omit [CharP F 2] in
 theorem T_quasisimple (hF : 4 ≤ Nat.card F) : IsQuasisimple (KFacts.planeSp (F := F) 1).range :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv TEquiv (isQuasisimple_sl2 hF)
+  CFSG.LocalCores.isQuasisimple_of_mulEquiv TEquiv (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 hF)
 
 theorem qsList_C (hF : 4 ≤ Nat.card F) :
     QSList (Subgroup.centralizer {KFacts.sp4T F}) (KFacts.planeSp (F := F) 1).range :=
@@ -327,7 +319,7 @@ theorem qsList_C (hF : 4 ≤ Nat.card F) :
 omit [Finite F] in
 theorem sp4T_not_mem_T : KFacts.sp4T F ∉ (KFacts.planeSp (F := F) 1).range := by
   intro h
-  have h3 : (3 : F) ≠ 0 := three_ne_zero_of_charTwo
+  have h3 : (3 : F) ≠ 0 := three_ne_zero_char_two
   have h1 := block0Hom_T h3 h
   rw [KFacts.block0Hom_apply, KFacts.coe_sp4T] at h1
   have h00 := congrFun (congrFun h1 0) 0
@@ -374,7 +366,7 @@ theorem good427_inner (hF : 8 ≤ Nat.card F) {y : StatedProj (StatedSp 2 F)} (h
   set ψ : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) := φ.trans projEquiv with hψ
   have hψt : ψ (KFacts.sp4T F) = y := by
     rw [hψ, MulEquiv.trans_apply, hφ, hx, MulEquiv.apply_symm_apply]
-  rw [← hψt, ← centralizer_map_mulEquiv]
+  rw [← hψt, ← lmap_centralizer]
   exact Good427.map_mulEquiv ψ (good427_C hF)
 
 theorem good427_field {σ : F ≃+* F} (hk : 4 ≤ Nat.card (CFSG.GH74.GLS.IVK.fixedField σ)) :
@@ -388,8 +380,8 @@ theorem good427_field {σ : F ≃+* F} (hk : 4 ≤ Nat.card (CFSG.GH74.GLS.IVK.f
     MonoidHom.ofInjective (KFacts.proj_spIncl_injective σ)
   have hq : IsQuasisimple (StatedSp 2 k) :=
     CFSG.LieType.Universal.Symplectic.isQuasisimple 2 k (by norm_num) (Or.inl (Or.inr hk))
-  obtain ⟨hs, hna⟩ := CFSG.RankThree.OddKernel.isSimpleGroup_of_isQuasisimple hq
-    KFacts.center_statedSp_eq_bot
+  obtain ⟨hs, hna⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hq
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2
   rw [hC]
   have : IsSimpleGroup ((proj 2 F).comp (KFacts.spIncl σ)).range :=
     (MulEquiv.isSimpleGroup_congr e).mp hs
@@ -428,8 +420,8 @@ theorem noCfgS427_sp4 {n : ℕ} (hn : 4 ≤ n) (hF : Nat.card F = 2 ^ n) :
       rw [← hA]
       exact KFacts.conjAut_mem_inner_of_charTwo A
     obtain ⟨y, rfl, hy3, hy1⟩ := RonanKChevTwo.exists_conj_of_isInnerAut
-      (RonanKChevTwo.conj_injective_of_center_eq_bot center_statedProj_eq_bot) hord hin
-    rw [autFix_conj]
+      (conj_injective_of_center_bot Sec6.BThreeCensus.center_statedProj_sp4_eq_bot) hord hin
+    rw [RonanK429H.autFix_conj]
     exact good427_inner hF8 hy3 hy1
   · obtain ⟨σ, hσ, H, rfl⟩ := KFacts.sp4_even_order_three_field_descent α h3 hD
     have hpow := CFSG.GH74.GLS.IVK.fixedField_card_pow σ
@@ -458,7 +450,7 @@ theorem not_mem_of_qs (hF : 4 ≤ Nat.card F) {S' : Type} [Group S'] (e : S' ≃
   have hθt : θ (KFacts.sp4T F) = y := by
     rw [hθ, MulEquiv.trans_apply, hφ, MulEquiv.symm_apply_apply]
   have hqs := (qsList_C hF).map θ
-  rw [centralizer_map_mulEquiv, hθt] at hqs
+  rw [lmap_centralizer, hθt] at hqs
   have hKT := hqs K hKC hKq hKs
   intro hyK
   rw [hKT] at hyK
@@ -476,30 +468,6 @@ open Sp4
 
 section Rows
 
-
-theorem isQuasisimple_of_simple_nonab_r
-    {S : Type} [Group S] (hs : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : CFSG.IsQuasisimple S := by
-  have hZ : Subgroup.center S = ⊥ := RonanK429.center_eq_bot_of_isSimpleGroup hs hna
-  have e : (S ⧸ Subgroup.center S) ≃* S :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨⟨?_⟩, ?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      have hmem : ⁅a, b⁆ ∈ commutator S :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_def] at hmem
-      apply hab
-      calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-        _ = b * a := by rw [hmem, one_mul]
-    · exact h
-  · have := hs
-    exact e.isSimpleGroup
-  · obtain ⟨a, b, hab⟩ := hna
-    refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-    have := congrArg e h
-    simpa using this
 
 theorem rowOf427_sp48
     : RowOf427 (projSp 2 (GaloisField 2 3)) := by
@@ -520,7 +488,7 @@ theorem rowOf427_sp4
   rcases (by omega : n = 1 ∨ n = 2 ∨ n = 3 ∨ 4 ≤ n) with rfl | rfl | rfl | hn4
   · intro S _ _ hs hna ⟨e⟩
     exact (RonanKChevTwo.SpFour.false_of_isQuasisimple_projSp_two_one
-      (isQuasisimple_of_simple_nonab_r hs hna) e).elim
+      (OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hs hna) e).elim
   · exact rowOf427_sp44
   · exact rowOf427_sp48
   · intro S _ _ hs hna ⟨eSX⟩

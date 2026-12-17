@@ -237,3 +237,29 @@ theorem opp_smul (g : T6) (i j : Fin 1395) : Opp (g • i).val (g • j).val ↔
 end Planes
 
 end CFSG.GF2Type.SmithTypeE.LMod
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.L6Ident
+open CFSG.SmithL6
+open CFSG.GF2Type.SmithTypeE.LMod
+
+public theorem commute_tvP {a b : Fin 1953} (h : tvImg a b = b) : Commute (tvP a) (tvP b) := by
+  have h1 := mul_tvP_mul_inv (tvP_mem a) b
+  rw [show tvP a b = b from Fin.ext (by rw [tvP_apply]; exact h)] at h1
+  exact mul_inv_eq_iff_eq_mul.mp h1
+
+end CFSG.GF2Type.SmithTypeE.L6Ident
+
+namespace CFSG.GF2Type.SmithTypeE.L6Ident
+open CFSG.SmithL6
+open CFSG.GF2Type.SmithTypeE.LMod
+
+public theorem tvImg_eq_of_commute {a b : Fin 1953} (h : Commute (tvP a) (tvP b)) :
+    tvImg a b = b := by
+  have h1 := mul_tvP_mul_inv (tvP_mem a) b
+  rw [h.eq, mul_inv_cancel_right] at h1
+  have h2 := tvP_injective h1
+  rw [← tvP_apply, ← h2]
+
+end CFSG.GF2Type.SmithTypeE.L6Ident

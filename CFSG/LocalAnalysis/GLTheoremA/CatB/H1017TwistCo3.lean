@@ -12,24 +12,15 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
   CFSG.Sporadic.Schreier.Co3 CFSG.RankThree.Native
 
 
-theorem co3Twist_spec :
-    ∃ P : Subgroup (Equiv.Perm (Fin 276)), P ≤ co3P ∧ Nat.card P = 2187 ∧
-      ∀ E : Subgroup (Equiv.Perm (Fin 276)), E ≤ P → (∀ x ∈ E, x ^ 3 = 1) →
-        (∀ x ∈ E, ∀ y ∈ E, x * y = y * x) → Nat.card E = 9 →
-        ∀ a ∈ co3P, ∀ b ∈ co3P, a ∈ Subgroup.centralizer (E : Set (Equiv.Perm (Fin 276))) →
-          b ∈ Subgroup.centralizer (E : Set (Equiv.Perm (Fin 276))) →
-          (∃ m, a ^ 3 ^ m = 1) → (∃ m, b ^ 3 ^ m = 1) → ∃ m, (a * b) ^ 3 ^ m = 1 :=
-  Certificates.certificate431008
+@[expose] noncomputable def P3 : Subgroup (Equiv.Perm (Fin 276)) := Classical.choose Certificates.certificate431008
 
-@[expose] noncomputable def P3 : Subgroup (Equiv.Perm (Fin 276)) := Classical.choose co3Twist_spec
+theorem P3_le : P3 ≤ co3P := (Classical.choose_spec Certificates.certificate431008).1
 
-theorem P3_le : P3 ≤ co3P := (Classical.choose_spec co3Twist_spec).1
-
-theorem card_P3 : Nat.card P3 = 2187 := (Classical.choose_spec co3Twist_spec).2.1
+theorem card_P3 : Nat.card P3 = 2187 := (Classical.choose_spec Certificates.certificate431008).2.1
 
 theorem factorization_card_co3P_three : (Nat.card co3P).factorization 3 = 7 := by
   rw [card_co3P, show (495766656000 : ℕ) = 3 ^ 7 * 226688000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -56,7 +47,7 @@ theorem closed_of_le_P3 (D : Subgroup co3P) (hDP : D ≤ (P3syl : Subgroup co3P)
     simpa using this
   have hab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
     rintro _ ⟨z, hz, rfl⟩ _ ⟨z', hz', rfl⟩
-    have := congrArg Subtype.val (comm_of_isElemAbelian' hD hz hz')
+    have := congrArg Subtype.val (IsElemAbelian.comm hD hz hz')
     simpa using this
   have hcE : Nat.card E = 9 := by
     rw [hE, Subgroup.card_map_of_injective co3P.subtype_injective, hc]
@@ -68,7 +59,7 @@ theorem closed_of_le_P3 (D : Subgroup co3P) (hDP : D ≤ (P3syl : Subgroup co3P)
     have := congrArg Subtype.val (Subgroup.mem_centralizer_iff.1 ha z hz)
     simpa using this
   intro a ha b hb ⟨m, hm⟩ ⟨m', hm'⟩
-  obtain ⟨n, hn⟩ := (Classical.choose_spec co3Twist_spec).2.2 E hEP h3 hab hcE a a.2 b b.2
+  obtain ⟨n, hn⟩ := (Classical.choose_spec Certificates.certificate431008).2.2 E hEP h3 hab hcE a a.2 b b.2
     (hcen a ha) (hcen b hb) ⟨m, by simpa using congrArg Subtype.val hm⟩
     ⟨m', by simpa using congrArg Subtype.val hm'⟩
   exact ⟨n, Subtype.ext (by simpa using hn)⟩

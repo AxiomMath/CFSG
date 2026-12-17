@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Arith
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
 
 public section
 
@@ -10,20 +13,10 @@ open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
 
 section Valuations
 
-/-- `padicValNat` form of `Nat.multiplicity_mul` (the old `padicValNat.mul`). -/
-theorem padicValNat_mul {p a b : ℕ} [Fact p.Prime] (ha : a ≠ 0) (hb : b ≠ 0) :
-    padicValNat p (a * b) = padicValNat p a + padicValNat p b := by
-  simpa only [Nat.padicValNat_def] using Nat.multiplicity_mul (p := p) ha hb
-
 /-- `padicValNat` form of `Nat.multiplicity_div'` (the old `padicValNat.div'`). -/
 theorem padicValNat_div' {p m b : ℕ} [Fact p.Prime] (cpm : Nat.Coprime p m) (dvd : m ∣ b) :
     padicValNat p (b / m) = padicValNat p b := by
   simpa only [Nat.padicValNat_def] using Nat.multiplicity_div' (p := p) cpm dvd
-
-/-- `padicValNat` form of `multiplicity_eq_zero_of_not_dvd`
-(the old `padicValNat.eq_zero_of_not_dvd`). -/
-theorem padicValNat_eq_zero_of_not_dvd {p n : ℕ} (h : ¬ p ∣ n) : padicValNat p n = 0 := by
-  simpa only [Nat.padicValNat_def] using multiplicity_eq_zero_of_not_dvd (a := p) (b := n) h
 
 variable {p q e : ℕ}
 
@@ -299,26 +292,6 @@ end Groups
 
 section SL
 
-theorem card_SL_three_field {F : Type} [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) =
-      Nat.card F ^ 3 * (Nat.card F ^ 3 - 1) * (Nat.card F ^ 2 - 1) := by
-  let : Fintype F := Fintype.ofFinite F
-  have h := Matrix.card_SL_mul_card_units (n := Fin 3) (R := F)
-  rw [Matrix.card_GL_field, Nat.card_units, Fin.prod_univ_three, ← Nat.card_eq_fintype_card] at h
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one] at h
-  have hq : 2 ≤ Nat.card F := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  apply Nat.eq_of_mul_eq_mul_right (by omega : 0 < Nat.card F - 1)
-  rw [h]
-  have h1 : 1 ≤ Nat.card F := by omega
-  have h2' : Nat.card F ≤ Nat.card F ^ 3 := Nat.le_self_pow (by norm_num) _
-  have h3 : Nat.card F ^ 2 ≤ Nat.card F ^ 3 := Nat.pow_le_pow_right h1 (by norm_num)
-  have h4 : 1 ≤ Nat.card F ^ 3 := Nat.one_le_pow _ _ h1
-  have h5 : 1 ≤ Nat.card F ^ 2 := Nat.one_le_pow _ _ h1
-  zify [h1, h2', h3, h4, h5]
-  ring
-
 theorem card_SL_three_sq {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.card F = q ^ 2) :
     Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) = q ^ 6 * ((q ^ 4 - 1) * (q ^ 6 - 1)) := by
   rw [card_SL_three_field, hF]
@@ -386,7 +359,7 @@ theorem factorization_add_le_of_commute {A B C : Subgroup G} [Finite C] (hA : A 
   have hI0 : Nat.card ↥(A ⊓ B) ≠ 0 := Nat.card_pos.ne'
   have h := (Nat.factorization_le_iff_dvd (mul_ne_zero hA0 hB0) (mul_ne_zero hC0 hI0)).2 hdvd p
   rw [Nat.factorization_mul hA0 hB0, Nat.factorization_mul hC0 hI0] at h
-  simp only [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hAB, add_zero] at h
+  simp only [add_apply, Nat.factorization_eq_zero_of_not_dvd hAB, add_zero] at h
   exact h
 
 theorem card_inf_dvd_card_center {A B : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :

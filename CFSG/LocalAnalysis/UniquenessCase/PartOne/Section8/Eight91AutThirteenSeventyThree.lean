@@ -7,6 +7,7 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Sporadic.Schreier.SteinbergBIONOuterFour
 import CFSG.Sporadic.ON
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarTargetTwoData
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -35,15 +36,15 @@ private theorem card_mulAut_dvd_bound_of_three_rows
         CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four
           (hL.statedClassicalModel (by decide))
       simpa only [card_outer_psl_three_four hL, hc] using
-        CFSG.AGLEmbedding.KFactProofs.TargetTwo.card_mulAut_dvd (L := Y)
+        EvenSmallLie.UnitarySix.YamadaEnd.card_mulAut_dvd (X := Y)
     · right; right
       obtain ⟨e⟩ := hON
       have he : Y ≃* NativeSporadic.ON := e
       have hOut : Nat.card (Outer Y) ∣ 4 :=
         CFSG.Sporadic.SteinbergBI.cti_on_outer_order_divides_four ⟨he⟩
       have hc : Nat.card Y = 460815505920 := by
-        rw [Nat.card_congr he.toEquiv, CFSG.Sporadic.ON.card_ON]
-      exact (CFSG.AGLEmbedding.KFactProofs.TargetTwo.card_mulAut_dvd (L := Y)).trans
+        rw [Nat.card_congr he.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
+      exact (EvenSmallLie.UnitarySix.YamadaEnd.card_mulAut_dvd (X := Y)).trans
         (by simpa only [hc] using Nat.mul_dvd_mul hOut (dvd_refl (Nat.card Y)))
   rcases hbound with h | h | h
   · exact h.trans (by norm_num)

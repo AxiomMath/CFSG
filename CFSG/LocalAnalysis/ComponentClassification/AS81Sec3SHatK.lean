@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3ULemma
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -57,13 +59,13 @@ theorem oddCoreIn_le_centralizer_sec3F
   set Fs := sec3F (Q₀ ⊔ Q) with hFs
   set C := centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) with hC
   set W₁ := AS76b.oddCoreIn C with hW₁
-  have hW₁C : W₁ ≤ C := AS76b.oddCoreIn_le C
+  have hW₁C : W₁ ≤ C := Asc76X.oddCoreIn_le C
   have hW₁N : W₁ ≤ H.xsub.N := hW₁C.trans (centralizer_le_normalizer _)
   have hNW : H.xsub.N ≤ normalizer (W₁ : Set G) := fun n hn =>
-    AS76b.normalizer_le_normalizer_oddCoreIn C (AS81.mem_normalizer_centralizer hn)
+    AS76b.normalizer_le_normalizer_oddCoreIn C (mem_normalizer_centralizer_of_mem_normalizer hn)
   have hle : Fs ⊓ W₁ ≤ AS76b.oddCoreIn (Fs ⊓ C) :=
     Sec3SHat.le_oddCoreIn_of_odd (inf_le_inf_left _ hW₁C)
-      (fun c hc => mem_normalizer_inf (H.N_le_normalizer_F (centralizer_le_normalizer _ hc.2))
+      (fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (H.N_le_normalizer_F (centralizer_le_normalizer _ hc.2))
         (hNW (centralizer_le_normalizer _ hc.2)))
       ((AS76b.odd_card_oddCoreIn C).of_dvd_nat (card_dvd_of_le inf_le_right))
   have hFW : ⁅Fs, W₁⁆ ≤ Fs ⊓ W₁ := by
@@ -137,7 +139,7 @@ theorem exists_mul_of_comm_SHat (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerat
   have hdC : d ∈ C := hcd
   have hQW : Q₀ ⊔ Q ≤ normalizer (W₁ : Set G) := fun q hq =>
     AS76b.normalizer_le_normalizer_oddCoreIn C
-      (AS81.mem_normalizer_centralizer (le_normalizer hq))
+      (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer hq))
   have hdmem : d ∈ (((Q₀ ⊔ Q) ⊔ W₁ : Subgroup G) : Set G) :=
     H.le_sup_oddCoreIn_of_le_centralizer le_rfl hdC
   rw [coe_mul_of_left_le_normalizer_right _ _ hQW] at hdmem
@@ -145,7 +147,7 @@ theorem exists_mul_of_comm_SHat (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerat
   have hc'C : c' ∈ C := by
     have e : c' = d * w⁻¹ := by rw [← hdcw]; group
     rw [e]
-    exact mul_mem hdC (inv_mem (AS76b.oddCoreIn_le C hwW))
+    exact mul_mem hdC (inv_mem (Asc76X.oddCoreIn_le C hwW))
   have hc'z : c' ∈ zpowers z := by
     rw [← H.center_sup]
     exact ⟨hc'Q, hc'C⟩

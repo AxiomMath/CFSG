@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abT2c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -24,7 +25,7 @@ theorem act₁ : G.D₁.act = .one := act_one_of_abelian (F := frame₁ S) G.D�
 theorem act₂ : G.D₂.act = .one := act_one_of_abelian (F := frame₂ S) G.D₂ G.hq₂
 
 include G in
-theorem d_mem_T₁ : C.d ∈ T₁ := G.D₁.T₁_eq.symm.le (mem_sup_left (mem_sup_left C.d_mem))
+theorem d_mem_T₁ : C.d ∈ T₁ := G.D₁.T₁_eq.symm.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left C.d_mem))
 
 include G in
 theorem d_conj_k : C.d * S.k * C.d⁻¹ = S.z * S.k := by
@@ -151,7 +152,7 @@ theorem d_conj_w₁c : ∃ c ∈ (zpowers S.z ⊔ zpowers S.k : Subgroup X),
     have hwc : w * c * w⁻¹ = c := G.V₁.conj_zk_of_fix hwz hwk h
     have hsq1 : C.d * w * C.d⁻¹ * (C.d * w * C.d⁻¹) = w * w := by
       rw [show C.d * w * C.d⁻¹ * (C.d * w * C.d⁻¹) = C.d * (w * w) * C.d⁻¹ by group]
-      rcases eq_one_or_eq_of_mem_zpowers (z_sq S) hw2 with h1 | h1 <;> rw [h1]
+      rcases mem_zpowers_of_sq (z_sq S) hw2 with h1 | h1 <;> rw [h1]
       · group
       · exact d_conj_z S
     rw [hd, hgc] at hsq1

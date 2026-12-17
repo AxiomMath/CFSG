@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93e
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93d
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.ASimple.ThreeCentralizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +44,7 @@ theorem le_inf_sup_of_not_commutator_le (hSch : CFSG.AGLEmbedding.KFactCatalogSc
     push Not at h
     rw [(Subgroup.eq_bot_iff_forall Z).mpr h, Subgroup.card_bot] at hZ3
     omega
-  have hzord : orderOf z = 3 := (eq_zpowers_of_card_eq_three hZ3 hzZ hz1).2
+  have hzord : orderOf z = 3 := (Quasithin.Vol2.Ch11.SecS.C11AmS.S12.eq_zpowers_of_card_three hZ3 hzZ hz1).2
   have hzS : z ∈ S := hKS (hZK hzZ)
   have hFW : ¬ 3 ∣ Nat.card W := fun h => hU3 (h.trans (Subgroup.card_dvd_of_le hWle))
   have hzbar_ne : πS ⟨z, hzS⟩ ≠ 1 := by

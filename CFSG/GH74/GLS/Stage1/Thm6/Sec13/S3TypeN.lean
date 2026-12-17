@@ -136,7 +136,7 @@ theorem cover [Finite G] : ∀ u ∈ P, u * u = 1 → ∃ A : Subgroup G, A ≤ 
         have := Subgroup.card_le_of_le h
         rw [hF.card, hV4] at this
         omega
-      obtain ⟨w, hwP, hwV⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+      obtain ⟨w, hwP, hwV⟩ := not_le_iff_exists_mem_notMem.1 hnle
       exact ⟨w, hwP, hwV, Or.inl huV⟩
     · exact ⟨u, hu, huV, Or.inr rfl⟩
   have hcls : cls P w ⊆ (fun v => v * w) '' (V : Set G) := by

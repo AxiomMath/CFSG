@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22SigmaThreeStrong
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22uc
 
 public section
 
@@ -37,7 +38,7 @@ theorem solvable_or_of_stronglyEmbeddedSolvable_of_kIDExcluded (k : Sec7Core4 G)
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top
   exact hS k.p hp h5 _
-    (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH (CFSG.pPrimeCore k.p ↥H))
+    (Open.IsKGroup.quotient hKH (CFSG.pPrimeCore k.p ↥H))
     (CFSG.pPrimeCore_quotient_eq_bot hp) (k.two_le_pRank_quotient_pPrimeCore hH) _
     (k.isStronglyPEmbedded_map_quotient_pPrimeCore hH) (hno H hH h75)
 

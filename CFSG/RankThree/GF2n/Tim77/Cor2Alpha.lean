@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Tim77.Defs
 public import CFSG.RankThree.GF2n.Tim77.Cor2One
 public import CFSG.Timmesfeld.CorollaryB
 public import CFSG.LargeExtraspecial.S8CorBUniv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,18 +29,10 @@ theorem alpha_conj_le_normalClosure (A : Subgroup G) (g : G) :
   rwa [e] at h
 
 omit [Finite G] in
-theorem alpha_le_centralizer_of_comm {S T : Subgroup G}
-    (h : ∀ a ∈ S, ∀ b ∈ T, a * b = b * a) : S ≤ centralizer (T : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact (h a ha b hb).symm
-
-omit [Finite G] in
 theorem alpha_le_centralizer_conj {A : Subgroup G} {g : G}
     (hg : conjSubgroup g A ≤ centralizer (A : Set G)) :
     A ≤ centralizer (conjSubgroup g A : Set G) :=
-  alpha_le_centralizer_of_comm fun a ha _b hb => Subgroup.mem_centralizer_iff.mp (hg hb) a ha
+  le_centralizer_of_comm fun a ha _b hb => Subgroup.mem_centralizer_iff.mp (hg hb) a ha
 
 theorem alpha_mem_of_mul_mem {A : Subgroup G} (hTI : IsTI A) {k a b : G}
     (ha : a ∈ conjSubgroup k A) (hb : b ∈ conjSubgroup k A) (hab : a * b ∈ A)
@@ -84,7 +77,7 @@ theorem alpha_exists_conj_le_centralizer {A : Subgroup G} (hA : IsElemAbelian 2 
   by_contra! h
   apply hne
   rw [wac_eq_self hA h, Subgroup.commutator_eq_bot_iff_le_centralizer]
-  exact alpha_le_centralizer_of_comm fun a ha b hb =>
+  exact le_centralizer_of_comm fun a ha b hb =>
     congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 theorem alpha_conj_le_centralizer_of_comm {A : Subgroup G} (hroot : IsRootType 2 A) {c t τ : G}
@@ -95,7 +88,7 @@ theorem alpha_conj_le_centralizer_of_comm {A : Subgroup G} (hroot : IsRootType 2
     exact ht
   have h := commute_of_mem_conj hroot hτ hτ1 ht' ht1 hc
   simp only [CFSG.RankThree.GF2n.conjSubgroup_one] at h
-  exact alpha_le_centralizer_of_comm h
+  exact le_centralizer_of_comm h
 
 omit [Finite G] in
 theorem alpha_false_of_involution {K : Subgroup G} (hodd : Odd (Nat.card K)) {y : G}
@@ -210,9 +203,9 @@ theorem isConj_of_mem {A : Subgroup G} (hA : IsElemAbelian 2 A) (hTI : IsTI A)
   have hcc : ∀ a ∈ conjSubgroup c A, ∀ b ∈ conjSubgroup c' A, a * b = b * a :=
     commute_of_mem_conj hroot hPc hPx1 hQc hQx1 (by rw [hPQ, hQP, hcomm_tτ])
   have hk1 : conjSubgroup c A ≤ centralizer (conjSubgroup c' A : Set G) :=
-    alpha_le_centralizer_of_comm hcc
+    le_centralizer_of_comm hcc
   have hk2 : conjSubgroup c' A ≤ centralizer (conjSubgroup c A : Set G) :=
-    alpha_le_centralizer_of_comm fun a ha b hb => (hcc b hb a ha).symm
+    le_centralizer_of_comm fun a ha b hb => (hcc b hb a ha).symm
   have hPnot : t * x ∉ conjSubgroup c' A := by
     intro h
     apply hxA

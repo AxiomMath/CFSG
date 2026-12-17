@@ -41,7 +41,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Statements
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -58,7 +57,6 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem20Pick
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22D
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22E
 public import CFSG.RankThree.PartOne.K128.D4Arith
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.A2Family
@@ -67,8 +65,11 @@ public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -124,7 +125,7 @@ theorem isElemAbelian_or_card_le_of_r72_five {X : Type} [Group X] [Finite X]
     obtain ⟨S, hS⟩ :=
       CFSG.AGLEmbedding.UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf1
     obtain ⟨U, hQU⟩ := hQ.exists_le_sylow
-    obtain ⟨e', he'⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_equiv_map_eq e U S
+    obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
     right
     have hcardU : Nat.card ↥(U : Subgroup X) = 5 ^ 3 := by
       rw [← Subgroup.card_map_of_injective (K := (U : Subgroup X))
@@ -170,7 +171,7 @@ theorem isElemAbelian_or_card_le_of_r72_five {X : Type} [Group X] [Finite X]
       rw [hcard, CFSG.RankThree.PartOne.K128.factorization_ordTits_five]
       norm_num
     have hle : Nat.card ↥Q ≤ 5 ^ (Nat.card X).factorization 5 := by
-      simpa using CFSG.LocalAnalysis.GLTheoremA.H248.card_le_pow_factorization
+      simpa using card_pSub_le_vp
         Nat.prime_five (le_top : Q ≤ ⊤) hQ
     exact hle.trans (Nat.pow_le_pow_right (by norm_num) hfac)
   ·
@@ -182,11 +183,11 @@ theorem isElemAbelian_or_card_le_of_r72_five {X : Type} [Group X] [Finite X]
       exact CFSG.Sporadic.McL.card_McL
     have hfac : (Nat.card X).factorization 5 ≤ 3 := by
       rw [hcard, show (898128000 : ℕ) = 5 ^ 3 * 7185024 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     have hle : Nat.card ↥Q ≤ 5 ^ (Nat.card X).factorization 5 := by
-      simpa using CFSG.LocalAnalysis.GLTheoremA.H248.card_le_pow_factorization
+      simpa using card_pSub_le_vp
         Nat.prime_five (le_top : Q ≤ ⊤) hQ
     exact hle.trans (Nat.pow_le_pow_right (by norm_num) hfac)
   ·
@@ -197,12 +198,12 @@ theorem isElemAbelian_or_card_le_of_r72_five {X : Type} [Group X] [Finite X]
       norm_num
     have hfac : (Nat.card X).factorization 5 ≤ 3 := by
       rw [hcard, show (1814400 : ℕ) = 5 ^ 2 * 72576 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       norm_num
     have hle : Nat.card ↥Q ≤ 5 ^ (Nat.card X).factorization 5 := by
-      simpa using CFSG.LocalAnalysis.GLTheoremA.H248.card_le_pow_factorization
+      simpa using card_pSub_le_vp
         Nat.prime_five (le_top : Q ≤ ⊤) hQ
     exact hle.trans (Nat.pow_le_pow_right (by norm_num) hfac)
 
@@ -241,14 +242,14 @@ theorem eq_of_r7_8_one (D : Data G) (h72 : F07.R72 D) (h72u : R72UnitaryFiveOne 
       CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer O D' hD'O hdisj,
       mul_comm]
   have hVfac : (Nat.card ↥V).factorization 5 = (Nat.card ↥D').factorization 5 := by
-    rw [hVcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+    rw [hVcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hO5, add_zero]
   have hD'fac : Nat.card ↥D' = 5 ^ (Nat.card ↥D').factorization 5 := by
     obtain ⟨k, hk⟩ := hD'5.exists_card_eq
     rw [hk, Nat.factorization_pow_self Nat.prime_five]
   have hPV5 : IsPGroup 5 ↥(P ⊓ V) := hP5.to_le inf_le_left
   have hcardPV : Nat.card ↥(P ⊓ V) ≤ 5 ^ (Nat.card ↥V).factorization 5 :=
-    CFSG.LocalAnalysis.GLTheoremA.H248.card_le_pow_factorization Nat.prime_five
+    card_pSub_le_vp Nat.prime_five
       inf_le_right hPV5
   have hcardle : Nat.card ↥(P ⊓ V) ≤ Nat.card ↥D' := by
     calc Nat.card ↥(P ⊓ V) ≤ 5 ^ (Nat.card ↥V).factorization 5 := hcardPV
@@ -271,7 +272,7 @@ theorem eq_of_r7_8_one (D : Data G) (h72 : F07.R72 D) (h72u : R72UnitaryFiveOne 
   have hN_V : N ≤ Subgroup.normalizer (V : Set G) := hN_M.trans hM_V
   have hN_D' : N ≤ Subgroup.normalizer (D' : Set G) := by
     have h : N ≤ Subgroup.normalizer ((P ⊓ V : Subgroup G) : Set G) :=
-      fun n hn => CFSG.RankThree.GF2n.mem_normalizer_inf (hN_P hn) (hN_V hn)
+      fun n hn => ABGLocalTools.mem_normalizer_inf (hN_P hn) (hN_V hn)
     rwa [hPVD'] at h
   let W : Subgroup G := D' ⊔ inSubgroup frattini P
   have hPhiW : inSubgroup frattini P ≤ W := le_sup_right
@@ -282,7 +283,7 @@ theorem eq_of_r7_8_one (D : Data G) (h72 : F07.R72 D) (h72u : R72UnitaryFiveOne 
   have hN_Phi : N ≤ Subgroup.normalizer ((inSubgroup frattini P : Subgroup G) : Set G) :=
     fun n hn => CFSG.RankThree.GF2n.mem_normalizer_inSubgroup_frattini (hN_P hn)
   have hN_W : N ≤ Subgroup.normalizer (W : Set G) :=
-    fun n hn => CFSG.RankThree.GF2n.mem_normalizer_sup (hN_D' hn) (hN_Phi hn)
+    fun n hn => mem_normalizer_sup' (hN_D' hn) (hN_Phi hn)
   have hWcases := hirr W hPhiW hWP hN_W
   rcases hWcases with hWPhi | hWP'
   ·

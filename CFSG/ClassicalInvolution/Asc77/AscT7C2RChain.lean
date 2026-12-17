@@ -15,10 +15,6 @@ namespace T7C2
 
 variable {X : Type} [Group X]
 
-theorem conjSub_sup (x : X) (A B : Subgroup X) :
-    conjSub x (A ⊔ B) = conjSub x A ⊔ conjSub x B :=
-  Subgroup.map_sup _ _ _
-
 theorem unitary_conjSub {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
     {W U V : Subgroup X} (h : UnitaryBlockStandardPair K p f W U V) (x : X) :
     UnitaryBlockStandardPair K p f (conjSub x W) (conjSub x U) (conjSub x V) := by
@@ -82,12 +78,12 @@ theorem c24_chain_of_pair (h : C24_pair p f) : C24_chain p f := by
   · have h₁ := hlin hπ
     have h₂ : LinearBlockStandardPair (GaloisField p f) (conjSub h₀ (K ⊔ conjSub g⁻¹ K))
       (conjSub h₀ K) (conjSub h₀ (conjSub g⁻¹ K)) :=
-      ModelFacts.linearBlockStandardPair_map_conj h₁ h₀
-    rw [T7C2.conjSub_sup, h1, h2] at h₂
+      StandardType.ggLinearBlockPair_map_conj h₁ h₀
+    rw [AschTight.Sec7.conjSub_sup_eq, h1, h2] at h₂
     exact ⟨![K, conjSub g⁻¹ K, K'], hcomm, ⟨_, h₁⟩, ⟨_, h₂⟩, hgen'⟩
   · have h₁ := hphan hπ
     have h₂ := T7C2.unitary_conjSub h₁ h₀
-    rw [T7C2.conjSub_sup, h1, h2] at h₂
+    rw [AschTight.Sec7.conjSub_sup_eq, h1, h2] at h₂
     refine ⟨![K, conjSub g⁻¹ K, K'], fun i j => (![K, conjSub g⁻¹ K, K'] : Fin 3 → Subgroup G) i ⊔
       (![K, conjSub g⁻¹ K, K'] : Fin 3 → Subgroup G) j, ?_, ?_, ?_, ?_, hgen'⟩
     · intro i

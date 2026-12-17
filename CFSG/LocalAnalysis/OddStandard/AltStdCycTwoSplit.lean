@@ -41,53 +41,6 @@ theorem le_cent_single (hS : StandardSetting G L) (d : Cyc L Q z) :
     L ≤ centralizer ({z} : Set G) :=
   (standard_involution_centralizer_normality hS.standard (d.le d.mem) d.order).2.1
 
-theorem mem_zpowers_of_two_pow (d : Cyc L Q z) (hQ2 : Nat.card Q = 2) {c : G}
-    (hc : c ∈ centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) {k : ℕ}
-    (hck : c ^ 2 ^ k = 1) : c ∈ zpowers z := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set M := centralizer (L : Set G) ⊓ centralizer ({z} : Set G) with hM
-  have hQz : zpowers z = Q := Subgroup.eq_of_le_of_card_ge (zpowers_le.2 d.mem)
-    (by rw [hQ2, Nat.card_zpowers, d.order])
-  have hQM : Q ≤ M := by
-    rw [← hQz, zpowers_le]
-    exact ⟨d.le d.mem, mem_centralizer_singleton_iff.2 rfl⟩
-  have hMK : M ≤ centralizer (L : Set G) := inf_le_left
-  have hi : ¬ 2 ∣ (Q.subgroupOf M).index := by
-    intro h2
-    apply d.odd_index
-    exact h2.trans (Dvd.intro _ (relIndex_mul_relIndex Q M (centralizer (L : Set G)) hQM hMK))
-  have hQp : IsPGroup 2 (Q.subgroupOf M) := d.pgroup.of_equiv (subgroupOfEquivOfLe hQM).symm
-  have hQn : (Q.subgroupOf M).Normal := by
-    refine ⟨fun q hq m => ?_⟩
-    have hq' : (q : G) ∈ zpowers z := by rw [hQz]; exact hq
-    obtain ⟨j, hj⟩ := mem_zpowers_iff.1 hq'
-    have hmz : (m : G) * z = z * m := (mem_centralizer_singleton_iff.1 m.2.2)
-    have hcomm : (m : G) * q = q * m := by
-      rw [← hj]
-      exact ((Commute.zpow_right (show Commute (m : G) z from hmz) j)).eq
-    show (m : G) * q * (m : G)⁻¹ ∈ Q
-    rw [hcomm, mul_inv_cancel_right]
-    exact hq
-  let S : Sylow 2 M := hQp.toSylow hi
-  have hSeq : (S : Subgroup M) = Q.subgroupOf M := IsPGroup.toSylow_coe hQp hi
-  have hSn : (S : Subgroup M).Normal := by rw [hSeq]; exact hQn
-  let c' : M := ⟨c, hc⟩
-  have hc'k : c' ^ 2 ^ k = 1 := Subtype.ext (by simpa using hck)
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hc'k)
-  have hcp : IsPGroup 2 (zpowers c') := IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
-  have := hSn
-  have hsup : IsPGroup 2 ((S : Subgroup M) ⊔ zpowers c' : Subgroup M) :=
-    S.isPGroup.to_sup_of_normal_left hcp
-  have heq : (S : Subgroup M) ⊔ zpowers c' ≤ (S : Subgroup M) :=
-    S.maximal_isPGroup.2 hsup le_sup_left
-  have hcS : c' ∈ (S : Subgroup M) :=
-    heq ((le_sup_right : zpowers c' ≤ (S : Subgroup M) ⊔ zpowers c') (mem_zpowers c'))
-  rw [hSeq] at hcS
-  have : c ∈ Q := hcS
-  rw [← hQz] at this
-  exact this
-
 @[expose] noncomputable def evenAct (θ : L ≃* alternatingGroup (Fin n)) (hn : 8 ≤ n) :
     Subgroup G :=
   ((alternatingGroup (Fin n)).comap (rho θ hn)).map (normalizer (L : Set G)).subtype
@@ -128,7 +81,7 @@ theorem mem_sup_of_rho_mem (θ : L ≃* alternatingGroup (Fin n)) (hn : 8 ≤ n)
   have h2 : (l : G)⁻¹ * c ∈ centralizer (L : Set G) := (rho_eq_one_iff θ hn _).1 h1
   have : c = (l : G) * ((l : G)⁻¹ * c) := by group
   rw [this]
-  exact mul_mem (mem_sup_left l.2) (mem_sup_right h2)
+  exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right h2)
 
 theorem exists_outer_sq (hS : StandardSetting G L) (θ : L ≃* alternatingGroup (Fin n))
     (hn : 8 ≤ n) (d : Cyc L Q z) (hQ2 : Nat.card Q = 2)

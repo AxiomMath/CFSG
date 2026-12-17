@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81NTk
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -71,15 +74,6 @@ private theorem diag_transvection_aux (d : Fin 6 → K) (hd : ∀ m, d m ≠ 0) 
   rw [key]
   abel
 
-private theorem comm_eq_of_mul_eq {G : Type*} [Group G] {g x y : G} (h : g * x = y * x * g) :
-    ⁅g, x⁆ = y := by
-  rw [commutatorElement_def, h]
-  group
-
-private theorem comm_mul_of_comm {G : Type*} [Group G] {x y z : G} (hy : x * y = y * x)
-    (hz : x * z = z * x) : x * (y * z) = y * z * x := by
-  rw [← mul_assoc, hy, mul_assoc, hz, ← mul_assoc]
-
 private theorem mul_div_cancel_aux' {a : K} (ha : a ≠ 0) (c : K) : a * (c / a) = c := by
   rw [mul_div_assoc', mul_div_cancel_left₀ c ha]
 
@@ -98,7 +92,7 @@ theorem transvGL_commute (i j k l : Fin 6) (hij : i ≠ j) (hkl : k ≠ l) (hjk 
 
 theorem steinberg (i j k : Fin 6) (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (a b : K) :
     ⁅transvGL K i j hij a, transvGL K j k hjk b⁆ = transvGL K i k hik (a * b) := by
-  apply comm_eq_of_mul_eq
+  apply comm_of_mul_eq
   apply Units.ext
   simp only [Units.val_mul, transvGL_val]
   exact steinberg_aux hjk hik a b
@@ -106,7 +100,7 @@ theorem steinberg (i j k : Fin 6) (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k
 theorem diagGL_comm_transvGL (d : Fin 6 → K) (hd : ∀ i, d i ≠ 0) (i j : Fin 6) (hij : i ≠ j)
     (c : K) :
     ⁅diagGL d hd, transvGL K i j hij c⁆ = transvGL K i j hij ((d i / d j - 1) * c) := by
-  apply comm_eq_of_mul_eq
+  apply comm_of_mul_eq
   apply Units.ext
   simp only [Units.val_mul, diagGL_val, transvGL_val]
   exact diag_transvection_aux d hd i j hij c
@@ -156,7 +150,7 @@ private theorem lev2_comm_tInv2 {i j : Fin 6} (hij : i ≠ j) (c : K) (h : lev2 
     transvGL K i j hij c * tInv2 K = tInv2 K * transvGL K i j hij c := by
   obtain ⟨h1, h2, h3, h4⟩ := idx_Uset2 i j h
   unfold tInv2 tInv1
-  exact comm_mul_of_comm (transvGL_commute i j 0 1 hij (by decide) h1 h2 c 1)
+  exact comm_mul_mul (transvGL_commute i j 0 1 hij (by decide) h1 h2 c 1)
     (transvGL_commute i j 2 3 hij (by decide) h3 h4 c 1)
 
 theorem Uset1_det_commute {u : GL (Fin 6) K} (hu : u ∈ Uset1 K) :
@@ -169,20 +163,6 @@ theorem Uset2_det_commute {u : GL (Fin 6) K} (hu : u ∈ Uset2 K) :
     (u : Matrix (Fin 6) (Fin 6) K).det = 1 ∧ u * tInv2 K = tInv2 K * u := by
   obtain ⟨i, j, hij, c, hlev, rfl⟩ := hu
   exact ⟨det_transvGL i j hij c, lev2_comm_tInv2 hij c hlev⟩
-
-private theorem exists_ne_zero_ne_one (h3 : 3 ≤ Nat.card K) : ∃ l : K, l ≠ 0 ∧ l ≠ 1 := by
-  by_contra hcon
-  have hcon' : ∀ l : K, l ≠ 0 → l = 1 := fun l hl => by
-    by_contra h
-    exact hcon ⟨l, hl, h⟩
-  have hsurj : Function.Surjective (fun x : Fin 2 => if x = 0 then (0 : K) else 1) := by
-    intro l
-    by_cases hl : l = 0
-    · exact ⟨0, by simp [hl]⟩
-    · exact ⟨1, by simp [hcon' l hl]⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  rw [Nat.card_fin] at hle
-  omega
 
 private theorem sq_sub_one_ne_zero [CharP K 2] {l : K} (hl : l ≠ 1) : l * l - 1 ≠ 0 := by
   intro h
@@ -263,7 +243,7 @@ theorem Uset2_comm [CharP K 2] (h3 : 3 ≤ Nat.card K) {u : GL (Fin 6) K} (hu : 
     refine ⟨diagGL (dU l) hd, transvGL K i j hij (c / (dU l i / dU l j - 1)), hdet,
       det_transvGL i j hij _, ?_, lev2_comm_tInv2 hij _ hlev, ?_⟩
     · unfold tInv2
-      exact comm_mul_of_comm hc01 hc23
+      exact comm_mul_mul hc01 hc23
     · rw [diagGL_comm_transvGL, mul_div_cancel_aux' hdiv c]
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube

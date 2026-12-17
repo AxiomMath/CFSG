@@ -3,22 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecFObl
 public import CFSG.Quasithin.Vol2.Ch10SecQ4C3
 public import CFSG.Quasithin.Vol2.Ch10SecFH
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecF
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
-
-theorem perm_seven_pow_three : ∀ σ : Equiv.Perm (Fin 7), σ ^ 9 = 1 → σ ^ 3 = 1 := by
-  intro σ h9
-  rw [← orderOf_dvd_iff_pow_eq_one, ← Equiv.Perm.lcm_cycleType, Multiset.lcm_dvd] at h9 ⊢
-  intro n hn
-  have h1 := Equiv.Perm.two_le_of_mem_cycleType hn
-  have h2 : n ≤ 7 := (Equiv.Perm.le_card_support_of_mem_cycleType hn).trans
-    ((Finset.card_le_univ _).trans_eq (Fintype.card_fin 7))
-  have h3 := h9 n hn
-  interval_cases n <;> omega
 
 variable {G : Type} [Group G] [Finite G]
 

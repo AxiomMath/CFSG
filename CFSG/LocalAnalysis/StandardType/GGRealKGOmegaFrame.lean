@@ -78,12 +78,6 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p k : ℕ} {U : Fin k → Submodule F V}
   {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)}
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-theorem frame_coe_pow_eq_one (hF : IsPlaneFrame Q p U e E) (j : Fin k) :
-    ((e j : ↥(orthDerived Q)) : V ≃ₗ[F] V) ^ p = 1 := by
-  have h := congrArg Subtype.val (hF.orderOf_eq j ▸ pow_orderOf_eq_one (e j))
-  simpa using h
-
 omit [CharP F 2] [FiniteDimensional F V] in
 theorem not_eigen (hF : IsPlaneFrame Q p U e E) (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1)
     {j : Fin k} {y : V} (hy : y ∈ U j) (hy0 : y ≠ 0) (μ : F)
@@ -95,7 +89,7 @@ theorem not_eigen (hF : IsPlaneFrame Q p U e E) (hp : p.Prime) (hpq : ¬ p ∣ N
     | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hμ, smul_smul, pow_succ]
   have hp1 : μ ^ p = 1 := by
     have h := hpow p
-    rw [frame_coe_pow_eq_one hF j] at h
+    rw [IsPlaneFrame.mem_zpowers_of_apply_eq_aux2 hF j] at h
     change y = μ ^ p • y at h
     have h2 : (μ ^ p - 1) • y = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hy0)

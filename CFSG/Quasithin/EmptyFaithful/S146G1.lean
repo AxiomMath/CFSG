@@ -14,7 +14,7 @@ section Bridge
 variable {G : Type} [Group G]
 
 omit [Group G] in
-private theorem comap_pCore_congr (p : ℕ) {X : Type} [Group X] (N N' : Subgroup X) [N.Normal]
+public theorem comap_pCore_congr (p : ℕ) {X : Type} [Group X] (N N' : Subgroup X) [N.Normal]
     [N'.Normal] (h : N = N') :
     (CFSG.pCore p (X ⧸ N)).comap (QuotientGroup.mk' N) =
       (CFSG.pCore p (X ⧸ N')).comap (QuotientGroup.mk' N') := by
@@ -75,11 +75,11 @@ theorem exists_mem_oTwoPIn_of_solvable {H X : Subgroup G} (hXH : X ≤ H)
   have hq2 : q ≠ 2 := by
     rintro rfl
     have hle : N ≤ CFSG.pCore 2 (OTwoQuot H) :=
-      CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hNn hqg
+      SteinbergCC.le_pCore_of_normal_of_isPGroup hNn hqg
     rw [pCore_two_quot_eq_bot H, le_bot_iff] at hle
     exact hNbot hle
   have hNp : N ≤ CFSG.pCore q (OTwoQuot H) :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hNn hqg
+    SteinbergCC.le_pCore_of_normal_of_isPGroup hNn hqg
   obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hNbot
   obtain ⟨y, hy, hya⟩ := hNle a.2
   have hyX : (y : G) ∈ X := Subgroup.mem_subgroupOf.mp hy
@@ -126,7 +126,7 @@ theorem stage1461Four_of (h2 : Stage1461Two) (h3 : Stage1461Three) : Stage1461Fo
   have hTH : T ≤ H := hH.1.1
   have hHm : H ≤ mcOf T := S.le_mcOf hH
   have hXTH : X ⊔ T ≤ H := sup_le hXH hTH
-  have hZT : quasithinOmegaOneCenter T ≤ T := (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+  have hZT : quasithinOmegaOneCenter T ≤ T := (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
   have hZ2 : IsPGroup 2 (quasithinOmegaOneCenter T) := S.hyp.sylow.1.to_le hZT
   refine ⟨⟨le_sup_right, fun hbot => ?_⟩, fun hXTM => ?_⟩
   ·

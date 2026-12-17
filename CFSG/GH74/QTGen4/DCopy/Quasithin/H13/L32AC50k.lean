@@ -12,6 +12,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,8 +41,8 @@ theorem lemma14_7_50_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h133
   · have hPT : (T.subgroupOf H).map π' = Alt7.taSub := by
       rcases hT with ⟨htop, -⟩ | ⟨-, hPT⟩
       · exfalso
-        have h1 := Alt7.card_alt7
-        rw [← hr, htop, Subgroup.card_top, Alt7.card_perm7] at h1
+        have h1 := card_alt7
+        rw [← hr, htop, Subgroup.card_top, card_perm_seven] at h1
         omega
       · exact hPT
     exact false_of_four_F4 h1222 h1332 h1334 h29 S hker' hr hPT hIn hΔ hst

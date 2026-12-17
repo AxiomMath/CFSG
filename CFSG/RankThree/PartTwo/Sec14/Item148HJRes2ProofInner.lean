@@ -92,12 +92,6 @@ theorem forall_mem_theta_of_card_le {K H : Subgroup G} {b : G}
   intro y hy
   exact (GroupTheory.thetaQuotientConj_eq_one_iff 3 K ⟨b, hbK⟩).mp hσ1 y hy
 
-theorem card_of_isTripleCover_six {X : Type*} [Group X]
-    (h : Sec4.IsTripleCover X (alternatingGroup (Fin 6))) : Nat.card X = 1080 := by
-  obtain ⟨hc, ⟨e⟩⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X),
-    Nat.card_congr e.toEquiv, hc, KFacts.KS14.card_alternatingGroup_six]
-
 theorem card_of_isTripleCover_ON {X : Type*} [Group X]
     (h : Sec4.IsTripleCover X CFSG.Blueprint.NativeSporadic.ON) :
     Nat.card X = 3 * 460815505920 := by
@@ -118,7 +112,7 @@ theorem a5_facts {Y B YB Yd : Subgroup G} {b : G} (hbB : b ∈ B)
     · exact three_dvd_card_of_ydType148 (d := b) (Or.inr (Or.inl hA6'))
     · exact three_dvd_card_of_ydType148 (d := b) (Or.inl hA5')
   have hYBp : Group.IsPerfect YB := isPerfect_of_mem_thetaComponentsIn hYB
-  have hYBq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB
+  have hYBq := Sec18.quasisimple_of_mem_thetaComponentsIn hYB
   have hYBC : YB ≤ Y ⊓ Subgroup.centralizer (B : Set G) := le_of_mem_thetaComponentsIn hYB
   have hbH : ∀ y ∈ YB, b * y = y * b := fun y hy =>
     Subgroup.mem_centralizer_iff.mp (hYBC hy).2 b hbB
@@ -133,7 +127,7 @@ theorem a5_facts {Y B YB Yd : Subgroup G} {b : G} (hbB : b ∈ B)
   have hYB5 : Nonempty (↥YB ⧸ aschbacherSolvableCore 3 ↥YB ≃* alternatingGroup (Fin 5)) := by
     rcases htype with hA6' | hA5'
     · exfalso
-      have := card_of_isTripleCover_six hA6'
+      have := Res7DescFix.card_eq_of_isTripleCover_a6 hA6'
       omega
     · exact hA5'
   refine ⟨hYB5, forall_mem_theta_of_card_le hbYd hYBYd hYBp hYBq h3YB ?_ hbH⟩
@@ -249,7 +243,7 @@ theorem step148HJNormalInner_of_res2
         rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.1] at hcard
         omega
       · exfalso
-        rw [card_of_isTripleCover_six hA6'] at hcard
+        rw [Res7DescFix.card_eq_of_isTripleCover_a6 hA6'] at hcard
         omega
       · exact hdYd
     by_cases hXJ : img148 A Y (deltaZero A (lB A) Y) = img148 A Y J

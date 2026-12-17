@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearMap
 
 public section
 
@@ -22,7 +24,7 @@ private theorem idem_apply (τ : E →ₗ[K] E) (μ : K) (x : E) :
 
 private theorem card_sub_one_cast : ((Nat.card K - 1 : ℕ) : K) = 1 := by
   have h1 : 1 ≤ Nat.card K := Nat.card_pos
-  rw [Nat.cast_sub h1, Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero, zero_sub,
+  rw [Nat.cast_sub h1, Nat.card_eq_fintype_card, Nat.cast_card_eq_zero, zero_sub,
     Nat.cast_one, CharTwo.neg_eq]
 
 omit [CharP K 2] in
@@ -145,11 +147,6 @@ section QuadFacts
 variable {K : Type*} [Field K] [CharP K 2] {E : Type*} [AddCommGroup E] [Module K E]
   (B : LinearMap.BilinForm K E) (Qf : E → K)
 
-private theorem bilin_symm (hBalt : ∀ x, B x x = 0) (x y : E) : B x y = B y x := by
-  have h := hBalt (x + y)
-  simp only [map_add, LinearMap.add_apply, hBalt, zero_add, add_zero] at h
-  exact (CharTwo.add_eq_zero.mp h).symm
-
 omit [CharP K 2] in
 private theorem eig_orth (τ : E →ₗ[K] E) (c : K) (hτB : ∀ x y, B (τ x) (τ y) = c * B x y)
     {x y : E} {μ ν : K} (hx : τ x = μ • x) (hy : τ y = ν • y) (h : μ * ν ≠ c) : B x y = 0 := by
@@ -171,10 +168,6 @@ private theorem eig_sing (τ : E →ₗ[K] E) (c : K) (hQ : ∀ (a : K) x, Qf (a
   rcases mul_eq_zero.mp h2 with h3 | h3
   · exact absurd (sub_eq_zero.mp h3) h
   · exact h3
-
-private theorem eq_of_sq_eq {μ ν : K} (h : μ ^ 2 = ν ^ 2) : μ = ν := by
-  have h1 : (μ + ν) ^ 2 = 0 := by rw [CharTwo.add_sq, h, CharTwo.add_self_eq_zero]
-  exact CharTwo.add_eq_zero.mp (pow_eq_zero_iff (two_ne_zero)|>.mp h1)
 
 omit [CharP K 2] in
 private theorem qf_sum_eq_zero (hQB : ∀ x y, Qf (x + y) = Qf x + Qf y + B x y)
@@ -253,7 +246,7 @@ theorem exists_isCompl_totallySingular_of_stable
     have h3 : (ν : K) = c / ν := he (le_antisymm (not_lt.mp h2) (not_lt.mp h1))
     have h4 : c = (ν : K) * ν := (div_eq_iff ν.ne_zero).mp h3.symm
     have h5 : (ν : K) ^ 2 = μ₀ ^ 2 := by rw [hμ₀sq, h4, sq]
-    exact Units.ext (by rw [hu₀]; exact eq_of_sq_eq h5)
+    exact Units.ext (by rw [hu₀]; exact sq_eq_sq_char_two h5)
   let S : (Kˣ → Prop) → Submodule K E := fun A =>
     P ⊓ ⨅ ν : Kˣ, ⨅ (_ : ¬ A ν), LinearMap.ker (idem τ (ν : K))
   have memS : ∀ (A : Kˣ → Prop) (x : E),

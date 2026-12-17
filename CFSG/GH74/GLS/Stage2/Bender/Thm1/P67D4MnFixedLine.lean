@@ -13,19 +13,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevalley
   CFSG.RankThree.Chevalley.TrialityFold CFSG.RankThree.PartOne.KE CFSG.RankThree.PartOne.KGD
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.GH74.GLS.Stage2.OddAut
 
-theorem d4MnFL_diagramMap_inv_rootVec_perm {L : Type} [Field L]
-    {γ : Fin TwistTag.D4.tag.rank → ℤ} (hγ : IsRoot TwistTag.D4.tag γ) :
-    ((diagramMap TwistTag.D4 L)⁻¹ : ModGL TwistTag.D4.tag L).val
-        (rootVec TwistTag.D4.tag L (permLattice TwistTag.D4.perm γ)) =
-      rootVec TwistTag.D4.tag L γ := by
-  rw [← diagramMap_rootVec TwistTag.D4 L γ hγ]
-  have h2 : (((diagramMap TwistTag.D4 L)⁻¹ * diagramMap TwistTag.D4 L : ModGL TwistTag.D4.tag L) :
-      Module.End L (RootModule TwistTag.D4.tag L)) (rootVec TwistTag.D4.tag L γ) =
-      rootVec TwistTag.D4.tag L γ := by
-    rw [inv_mul_cancel]
-    rfl
-  exact h2
-
 section Torus
 
 theorem d4MnFL_conj_Q_rootDiagUnit {L : Type} [Field L] {Q : ModGL TwistTag.D4.tag L}
@@ -33,7 +20,7 @@ theorem d4MnFL_conj_Q_rootDiagUnit {L : Type} [Field L] {Q : ModGL TwistTag.D4.t
     {b : Fin TwistTag.D4.tag.rank → Lˣ} (hb : ∀ i, b (TwistTag.D4.perm i) = b i) :
     Q⁻¹ * rootDiagUnit TwistTag.D4.tag b * Q = rootDiagUnit TwistTag.D4.tag b := by
   rcases hQ with rfl | rfl
-  · rw [d4Minus_h90_conj]
+  · rw [LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t]
     exact congrArg _ (funext hb)
   · rw [inv_inv, mul_inv_eq_iff_eq_mul, diagramMap_mul_rootDiagUnit]
     refine congrArg (· * diagramMap TwistTag.D4 L) (congrArg _ (funext fun i => ?_))
@@ -98,7 +85,7 @@ theorem d4MnFL_relWeylTwist_of_fixed {L : Type} [Field L] (Fr : L →+* L)
     exact mapsRootLines_mul_canonicalRep (twistHom_mem_torusGroup TwistTag.D4 L Fr hk) _
   have hzx := ((mapsRootLines_trialityOpposition (K := L)).mul hFx).mul
     (mapsRootLines_trialityOpposition (K := L)).inv
-  rw [d4Minus_oppositionWeyl_comm, mul_inv_cancel_right, hxF] at hzx
+  rw [unz_oppositionWeyl_comm, mul_inv_cancel_right, hxF] at hzx
   have hxw : MapsRootLines x w := hx ▸ mapsRootLines_mul_canonicalRep hk w
   exact (mem_relWeylTwist TwistTag.D4).2 (hzx.unique hxw)
 

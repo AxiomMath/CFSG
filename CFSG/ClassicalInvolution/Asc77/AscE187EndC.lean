@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscE187EndB
 public import CFSG.ClassicalInvolution.Asc77.AscE187Img
 public import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

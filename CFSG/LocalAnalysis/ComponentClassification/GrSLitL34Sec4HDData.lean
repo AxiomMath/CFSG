@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HDSwap
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,16 +28,11 @@ structure SwapData (M K T : Subgroup X) (a : X) : Prop where
   card_left : Nat.card ↥(T ⊓ K) = 1024
   card_right : Nat.card ↥(T ⊓ conjugate K a) = 1024
 
-omit [Finite X] in
-theorem conjugate_injective {H H' : Subgroup X} {g : X} (h : conjugate H g = conjugate H' g) :
-    H = H' := by
-  rw [← conjugate_conjugate_inv H g, h, conjugate_conjugate_inv]
-
 theorem eq_one_of_mem_oddIn {S J : Subgroup X} (hS2 : IsPGroup 2 S) {x : X} (hxS : x ∈ S)
     (hxO : x ∈ oddIn J) : x = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : Odd (orderOf x) :=
-    (UnbalancedCorr.odd_card_map_pPrimeCore J).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hxO)
+    (UnbalancedGS.odd_card_map_pPrimeCore_two J).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hxO)
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hS2) ⟨x, hxS⟩
   rw [Subgroup.orderOf_mk] at hk
   rcases k with _ | k
@@ -73,18 +69,18 @@ theorem conj_cases {t : X} (ht : t ∈ T) :
 omit [Finite X] in
 theorem mem_normalizer_right {t : X} (ht : t ∈ T) (htK : t ∈ normalizer (K : Set X)) :
     t ∈ normalizer (conjugate K a : Set X) := by
-  rw [mem_normalizer_iff_conjugate_eq] at htK ⊢
+  rw [GH74.GLS.Stage2.Final.Thm6.SL2Bound.bar_mem_normalizer_iff_conjugate_eq] at htK ⊢
   rcases (h.conj_cases ht).2 with h1 | h1
-  · exact absurd (conjugate_injective (h1.trans htK.symm)) h.conjugate_ne
+  · exact absurd (ASVolI.burnsideI25b_conjugate_inj (h1.trans htK.symm)) h.conjugate_ne
   · exact h1
 
 omit [Finite X] in
 theorem swap {t : X} (ht : t ∈ T) (htK : t ∉ normalizer (K : Set X)) :
     conjugate K t = conjugate K a ∧ conjugate (conjugate K a) t = K := by
-  rw [mem_normalizer_iff_conjugate_eq] at htK
+  rw [GH74.GLS.Stage2.Final.Thm6.SL2Bound.bar_mem_normalizer_iff_conjugate_eq] at htK
   have h1 := (h.conj_cases ht).1.resolve_left htK
   refine ⟨h1, (h.conj_cases ht).2.resolve_right fun h2 => h.conjugate_ne ?_⟩
-  exact (conjugate_injective (h1.trans h2.symm)).symm
+  exact (ASVolI.burnsideI25b_conjugate_inj (h1.trans h2.symm)).symm
 
 omit [Finite X] in
 theorem conj_mem_sup {t x : X} (ht : t ∈ T)
@@ -93,14 +89,14 @@ theorem conj_mem_sup {t x : X} (ht : t ∈ T)
   have hxT : x ∈ T := by rcases hx with hx | hx <;> exact (mem_inf.mp hx).1
   have hT : t * x * t⁻¹ ∈ T := mul_mem (mul_mem ht hxT) (inv_mem ht)
   have hmem : ∀ {H : Subgroup X}, x ∈ H → t * x * t⁻¹ ∈ conjugate H t⁻¹ := fun {H} hxH => by
-    rw [mem_conjugate_iff, show t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x by group]
     exact hxH
   have hcases := h.conj_cases (inv_mem ht)
   have fin : ∀ {H : Subgroup X}, (H = K ∨ H = conjugate K a) → t * x * t⁻¹ ∈ H →
       t * x * t⁻¹ ∈ T ⊓ K ⊔ T ⊓ conjugate K a := by
     rintro H (rfl | rfl) h1
-    · exact mem_sup_left (mem_inf.mpr ⟨hT, h1⟩)
-    · exact mem_sup_right (mem_inf.mpr ⟨hT, h1⟩)
+    · exact Subgroup.mem_sup_left (mem_inf.mpr ⟨hT, h1⟩)
+    · exact Subgroup.mem_sup_right (mem_inf.mpr ⟨hT, h1⟩)
   rcases hx with hx | hx
   · exact fin hcases.1 (hmem (mem_inf.mp hx).2)
   · exact fin hcases.2 (hmem (mem_inf.mp hx).2)
@@ -138,7 +134,7 @@ theorem commute_left_right {x y : X} (hx : x ∈ T ⊓ K) (hy : y ∈ T ⊓ conj
 
 theorem exists_central : ∃ ζ ∈ T ⊓ K ⊔ T ⊓ conjugate K a, orderOf ζ = 2 ∧
     ∀ s ∈ T, s * ζ = ζ * s := by
-  refine exists_central_involution h.isPGroup (sup_le inf_le_left inf_le_left)
+  refine exists_involution_center h.isPGroup (sup_le inf_le_left inf_le_left)
     h.le_normalizer_sup fun hbot => ?_
   have h1 : T ⊓ K ≤ ⊥ := hbot ▸ le_sup_left
   have h2 := card_le_of_le h1

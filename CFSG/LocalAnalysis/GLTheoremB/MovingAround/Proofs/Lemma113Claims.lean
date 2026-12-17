@@ -21,7 +21,7 @@ namespace Lemma113Claims
 variable {G : Type} [Group G] [Finite G]
 
 theorem pieceA_holds : Lemma113_ii_pieceAStatement :=
-  lemma113_ii_pieceA_of_inputs' hC113
+  lemma113_ii_pieceA_of_inputs' CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma113Claims.L2.input113dCentralizer27_holds
 
 theorem normalizer_le_M {m : ℕ} {B M E A : Subgroup G} {a e : G} {K Q : Subgroup G}
     (h : Cfg113 G m B M E A a e K Q) : Subgroup.normalizer (E : Set G) ≤ M := by
@@ -45,8 +45,6 @@ theorem pieceC_claims_holds : Lemma113_ii_pieceC_Claims := by
   exact (r.thompsonJ_eq hΩ).symm
 
 end Lemma113Claims
-
-theorem lemma113_ii_pieceA_holds' : Lemma113_ii_pieceAStatement := Lemma113Claims.pieceA_holds
 
 theorem lemma113_ii_pieceC_of_inputs' : Lemma113_ii_pieceCStatement :=
   lemma113_ii_pieceC_of Lemma113Claims.pieceC_claims_holds

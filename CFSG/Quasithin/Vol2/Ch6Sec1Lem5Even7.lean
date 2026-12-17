@@ -4,6 +4,7 @@ public import Certificates.Certificate7250
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenCertDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -145,10 +146,6 @@ theorem perf11_ch615 :
       pg11.getD 0 1 ≠ 1 := by
   decide +kernel
 
-theorem card_alt : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem closure_mGens :
     Subgroup.closure {g | g ∈ mGens} = alternatingGroup (Fin 7) := by
   have hle : Subgroup.closure {g | g ∈ mGens} ≤ alternatingGroup (Fin 7) := by
@@ -156,7 +153,7 @@ theorem closure_mGens :
     intro g hg
     exact Perm.mem_alternatingGroup.2 (mGens_even g hg)
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Certificates.certificate7250.1, card_alt]
+  rw [Certificates.certificate7250.1, card_alt7]
 
 abbrev D : Subgroup (Perm (Fin 7)) := Subgroup.closure {g | g ∈ tGens}
 
@@ -176,7 +173,7 @@ theorem isSylow_D :
       (D.subgroupOf (alternatingGroup (Fin 7))).index :=
     Subgroup.relIndex_top_right _
   have h := Subgroup.card_mul_index (D.subgroupOf (alternatingGroup (Fin 7)))
-  rw [hD, card_alt] at h
+  rw [hD, card_alt7] at h
   have hidx : (D.subgroupOf (alternatingGroup (Fin 7))).index = 315 := by omega
   rw [hrel, hidx]
   decide
@@ -248,7 +245,7 @@ theorem eq_five_of_gen_ch615 {Y₁ Y₂ : Subgroup (Perm (Fin 7))}
   have hb5 : b ≠ 5 := fun h => hcon.2 (by rw [h])
   have hle := hgen.trans (sup_le (le_six_ch615 ha1 ha6 ha5) (le_six_ch615 hb1 hb6 hb5))
   have hcard := Subgroup.card_le_of_le hle
-  rw [card_alt, card_Lm_ch615 (by norm_num)] at hcard
+  rw [card_alt7, card_Lm_ch615 (by norm_num)] at hcard
   exact absurd hcard (by decide)
 
 theorem five_le_of_card_ch615 {Y : Subgroup (Perm (Fin 7))}

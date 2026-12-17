@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofU4Three
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofUFinal
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofNine
 import CFSG.RankThree.SteinbergR3EUnitaryFieldDescent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -176,12 +176,6 @@ theorem fundPerm_mem_spinRoots_iff (π : d4DiagramGroup) {γ : Fin 4 → ℤ} :
 
 variable [CharP F 2]
 
-theorem intCast_commC_eq_one (α β : Fin 4 → ℤ) (p : ℕ × ℕ) :
-    ((SpinPlus.commC α β p : ℤ) : F) = 1 := by
-  rcases Int.natAbs_eq_iff.1 (SpinPlus.commC_natAbs α β p) with h | h <;> rw [h]
-  · simp
-  · simp [CharTwo.neg_eq]
-
 theorem commutatorFormula_fundPerm (π : d4DiagramGroup)
     (O : CommOrder (SpinPlus.Φ 4 F d4_three_le)) :
     CommutatorFormula

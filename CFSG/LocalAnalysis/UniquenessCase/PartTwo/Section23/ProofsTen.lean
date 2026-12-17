@@ -136,7 +136,7 @@ theorem s23_10_of_parts (D : Data G) (Ch : Choice2011 G)
     exact hcon ⟨p, hp, P, hP, hle⟩
   have hoddB : ∀ b ∈ c.B, Odd (orderOf b) := fun b hb =>
     uc22p21d_odd_orderOf_of_mem_calB1 c.hB hb
-  obtain ⟨b, hb, hbZ⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨b, hb, hbZ⟩ := not_le_iff_exists_mem_notMem.mp
     (mt Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hBZ)
   obtain ⟨b', hb', hb'Z, r, e, hr, hr2, hord⟩ :=
     CFSG.GroupTheory.exists_prime_pow_orderOf_not_mem hoddB hb hbZ
@@ -194,8 +194,8 @@ theorem s23_10_of_parts (D : Data G) (Ch : Choice2011 G)
         hPp hBcent
     have hPleO : P ≤ pCoreOf 2 D.M :=
       le_pCoreOf_of_barImage_eq_bot
-        (hP.le.trans (uc22p21c_barPreimage_le D.M (centE D.M))) hbar_bot
-    have hP2 : IsPGroup 2 P := (uc22p21c_isPGroup_pCoreOf D.M).to_le hPleO
+        (hP.le.trans (PartTwo.s13_barPreimage_le D.M (centE D.M))) hbar_bot
+    have hP2 : IsPGroup 2 P := (Quasithin.H13.I1277.pcore_isPGroup D.M).to_le hPleO
     have hPbot : P = ⊥ := by
       have hdisj : Disjoint P P :=
         IsPGroup.disjoint_of_ne p 2 (D.sig_prime p hp).2 P P hP.isPGroup hP2

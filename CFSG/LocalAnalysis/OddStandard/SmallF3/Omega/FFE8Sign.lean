@@ -92,9 +92,9 @@ private lemma ffE8Sign_sq_pow_eq_one_iff (m : ℕ) :
     Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ)) with hs_def
   have hs1 : s ≠ 1 := by
     rw [hs_def]
-    exact fun h => aux_squareClass_neg_one_ne_zero (Multiplicative.ofAdd.injective h)
+    exact fun h => sqNegOne_ne_zero (Multiplicative.ofAdd.injective h)
   have hsq : s * s = 1 :=
-    (Prod.ext_iff.mp (ffOutFF6POmega_prod_mul_self ((1 : (ZMod 3)ˣ), s))).2
+    (Prod.ext_iff.mp (mul_self_eq_one_prod ((1 : (ZMod 3)ˣ), s))).2
   have horder : orderOf s = 2 := orderOf_eq_prime (by rw [pow_two]; exact hsq) hs1
   rw [← orderOf_dvd_iff_pow_eq_one, horder, even_iff_two_dvd]
 

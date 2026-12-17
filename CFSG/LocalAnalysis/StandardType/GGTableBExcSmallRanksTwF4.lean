@@ -90,7 +90,7 @@ theorem factorization_twF4_eq {q p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 2
     exact mul_ne_zero (by omega) (by omega)
   have hR0 : R ≠ 0 := fun h => hR (h ▸ dvd_zero p)
   rw [e, Nat.factorization_mul (mul_ne_zero hA hA) hR0, Nat.factorization_mul hA hA,
-    Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hR, add_zero]
+    add_apply, add_apply, Nat.factorization_eq_zero_of_not_dvd hR, add_zero]
 
 section TwF4
 

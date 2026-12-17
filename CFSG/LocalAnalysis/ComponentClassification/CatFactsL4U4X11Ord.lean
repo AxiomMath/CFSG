@@ -8,6 +8,8 @@ public import CFSG.Sporadic.J2
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.HS
 public import CFSG.Sporadic.He.Simple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -17,15 +19,10 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] {N : Subgroup G}
 
-theorem card_of_lieModel_psp_four_three {X : Type} [Group X]
-    (h : Blueprint.LieModel X .PSp 2 3 1) : Nat.card X = 25920 := by
-  rw [GH74.card_of_lieModel_PSp (by norm_num) (by norm_num) h]
-  decide
-
 theorem KConf.dvd_lt [Finite G] (h : KConf G N) : 25920 ∣ Nat.card N ∧ 25920 < Nat.card N := by
   obtain ⟨-, hC, -, b, K, hb, hKN, hKb, -, hKm⟩ := h
   have h1 : 25920 ∣ Nat.card K := by
-    rw [← card_of_lieModel_psp_four_three hKm]
+    rw [← OddStandard.SmallF3.card_lieModel_PSp_2_3 hKm]
     exact Subgroup.card_quotient_dvd_card _
   have hne : K ≠ N := by
     intro hKN'
@@ -45,7 +42,7 @@ theorem KConf.exists_dvd [Finite G] (h : KConf G N) :
   obtain ⟨-, -, -, b, K, hb, hKN, hKb, -, hKm⟩ := h
   refine ⟨b, hb, ?_⟩
   have h1 : 25920 ∣ Nat.card K := by
-    rw [← card_of_lieModel_psp_four_three hKm]
+    rw [← OddStandard.SmallF3.card_lieModel_PSp_2_3 hKm]
     exact Subgroup.card_quotient_dvd_card _
   exact h1.trans (Subgroup.card_dvd_of_le (le_inf hKN hKb))
 
@@ -65,12 +62,8 @@ theorem KConf.eightyOne_dvd [Finite G] (h : KConf G N) : 81 ∣ Nat.card N :=
 theorem KConf.not_psp_four_three [Finite G] (h : KConf G N) :
     ¬ Blueprint.LieModel ↥N .PSp 2 3 1 := fun hN => by
   have := h.dvd_lt.2
-  rw [card_of_lieModel_psp_four_three hN] at this
+  rw [OddStandard.SmallF3.card_lieModel_PSp_2_3 hN] at this
   exact lt_irrefl _ this
-
-theorem three_pow_odd_mod_eight (k : ℕ) : 3 ^ (2 * k + 1) % 8 = 3 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem ordRee_mod_sixteen {q : ℕ} (hq : q % 8 = 3) : Open.ordRee q % 16 = 8 := by
   have hr : q % 16 = 3 ∨ q % 16 = 11 := by omega

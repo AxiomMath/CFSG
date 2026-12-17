@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreMatUni
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,16 +29,12 @@ theorem uc22p20r_rankWit_of_le_pRank {K : Type} [Group K] [Finite K] {p k : ℕ}
   refine ⟨F.map E.subtype, CFSG.Open.IsElemAbelian.mono hE (Subgroup.map_subtype_le F), ?_⟩
   rw [Subgroup.card_map_of_injective E.subtype_injective, hF]
 
-theorem uc22p20r_ker_comp {K X : Type} [Group K] [Group X] (e : K ⧸ center K ≃* X) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (center K))).ker = center K := by
-  rw [MonoidHom.ker_comp_of_injective _ _ e.injective, QuotientGroup.ker_mk']
-
 theorem uc22p20r_a9 : uc22p20oA9Witness := by
   intro K _ _ hq hodd ⟨e⟩
   have : Group.IsPerfect K := Group.isPerfect_def.mpr hq.1
   set η : K →* alternatingGroup (Fin (7 + 2)) := e.toMonoidHom.comp (QuotientGroup.mk' (center K))
   have hηs : Function.Surjective η := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : η.ker = center K := uc22p20r_ker_comp e
+  have hker : η.ker = center K := SectionRank.center_eq_ker_of_mulEquiv e
   have hodd' : Odd (Nat.card η.ker) := by rw [hker]; exact hodd
   have h1 := CFSG.Alternating.Multipliers.card_ker_eq_one_of_odd (m := 7) (by norm_num) η hηs
     hker.le hodd'
@@ -53,14 +50,6 @@ theorem uc22p20r_a9 : uc22p20oA9Witness := by
     commutator X = ⊤ ∧
       Nonempty (griessHopfMultiplier X ≃*
         CFSG.Blueprint.Multiplier.generic t n p f × CFSG.Blueprint.Multiplier.exceptional t n p f)
-
-theorem uc22p20r_card_center_dvd_hopf {K X : Type} [Group K] [Group X] [Group.IsPerfect K]
-    (e : K ⧸ center K ≃* X) : Nat.card (center K) ∣ Nat.card (hopfMultiplier X) := by
-  set q : K →* X := e.toMonoidHom.comp (QuotientGroup.mk' (center K))
-  have hqs : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : q.ker = center K := uc22p20r_ker_comp e
-  rw [← hker, ← map_hopfMultiplier_hopfLift q hqs hker.le]
-  exact Subgroup.card_map_dvd (H := hopfMultiplier X) (hopfLift q hqs hker.le)
 
 theorem uc22p20r_genericOrders_eq {t : StatedLieTag} {m n : ℕ} (h : uc22p20oNoOddMult t m n) :
     CFSG.Blueprint.Multiplier.genericOrders t m 2 n = (1, 1) := by
@@ -118,7 +107,7 @@ theorem uc22p20r_center_of_native (hN : uc22p20rNativeGriess) : uc22p20oTrivialC
   have hM' : Nat.card (hopfMultiplier (K ⧸ center K)) = 2 ^ k := by
     rw [← hk, ← Nat.card_congr (hopfMultiplierEquivGriess (K ⧸ center K)).toEquiv]
     exact Nat.card_congr eM.toEquiv
-  have hdvd := uc22p20r_card_center_dvd_hopf (MulEquiv.refl (K ⧸ center K))
+  have hdvd := StandardType.l05nL4s_card_center_dvd_hopfMultiplier (MulEquiv.refl (K ⧸ center K))
   rw [hM'] at hdvd
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have hj0 : j = 0 := by
@@ -146,7 +135,7 @@ theorem uc22p20r_u38_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : uc22p
   set ρ : K →* StatedProj (StatedSU (2 + 1) (2 ^ 3) F) :=
     φ.toMonoidHom.comp (QuotientGroup.mk' (center K))
   have hρs : Function.Surjective ρ := φ.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hρk : ρ.ker = center K := uc22p20r_ker_comp φ
+  have hρk : ρ.ker = center K := SectionRank.center_eq_ker_of_mulEquiv φ
   obtain ⟨Z₀, hZn, j, hZD, hZK, hrank⟩ :=
     CFSG.LocalAnalysis.RankThreeUC.S15.ACore.coverId_of_two_index hS₀ inferInstance
       ((StatedScalars (Fin (2 + 1)) F).subgroupOf (StatedSU (2 + 1) (2 ^ 3) F))

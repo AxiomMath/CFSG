@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSp44EndgameTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -24,12 +29,6 @@ theorem mem_centralizer_zpowers_iff {z g : G} :
     rintro _ ⟨k, rfl⟩
     show z ^ k * g = g * z ^ k
     exact (Commute.zpow_right (show Commute g z from h) k).eq.symm
-
-theorem commutator_eq_self_of_perfect {M : Subgroup G} (h : commutator ↥M = ⊤) : ⁅M, M⁆ = M := by
-  have h1 := congrArg (Subgroup.map M.subtype) h
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h1
-  exact h1
 
 theorem conjAut_pow {A : Subgroup G} {s : G} (hs : s ∈ normalizer (A : Set G)) (n : ℕ) :
     conjAut hs ^ n = conjAut (Subgroup.pow_mem _ hs n) := by
@@ -83,7 +82,7 @@ theorem Cfg76.facts_at {A R Y L Z : Subgroup G} (hc : Cfg76 A R Y L)
   have hH : RankTwoHyp ↥C (L.subgroupOf C) :=
     ⟨LocalAnalysis.ComponentInitial.kProper_subgroup
         (fun e h => SectionRank.catalog_of_mulEquiv e h) hc.kProper _, hstd, hnn,
-      two_le_pRank_centralizer_subgroupOf' hZA hc.L_le_A hc.rank⟩
+      RankTwoL3Even.two_le_pRank_centralizer_subgroupOf hZA hc.L_le_A hc.rank⟩
   have hRL : IsSylowOf 2 R (C ⊓ centralizer (L : Set G)) := by
     refine Lemma37.isSylowOf_of_isSylowOf_inf_normalizer ?_
     refine isSylowOf_of_noInvolutory hc.hyp hc.sylowR hnoZ
@@ -91,7 +90,7 @@ theorem Cfg76.facts_at {A R Y L Z : Subgroup G} (hc : Cfg76 A R Y L)
     intro x hx
     obtain ⟨⟨hxZ, hxL⟩, -⟩ := mem_inf.mp hx
     exact mem_centralizer_sup hxZ hxL
-  refine ⟨hH, hZ, h60, commutator_eq_self_of_perfect hstd.1.1,
+  refine ⟨hH, hZ, h60, commutator_self_eq_of_perfect hstd.1.1,
     ?_, ?_, ?_, ?_, ?_, ha5, hodd⟩
   · have hV := h32 G A hc.hyp R hc.sylowR
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
@@ -102,10 +101,10 @@ theorem Cfg76.facts_at {A R Y L Z : Subgroup G} (hc : Cfg76 A R Y L)
       exact Subtype.ext (by simpa using hV.2 _ ha)
   · rw [Nat.card_congr (subgroupOfEquivOfLe hRC).toEquiv]
     exact Lemma36.four_le_card hc.hyp hc.sylowR
-  · rw [Lemma37.centralizer_subgroupOf hLZ]
+  · rw [StandardSubgroupAPI.centralizer_subgroupOf hLZ]
     intro r hr
     exact mem_subgroupOf.mpr (hc.R_le_centralizer_L (mem_subgroupOf.mp hr))
-  · rw [Lemma37.centralizer_subgroupOf hLZ,
+  · rw [StandardSubgroupAPI.centralizer_subgroupOf hLZ,
       ← Subgroup.inf_subgroupOf_left (centralizer (L : Set G)) C,
       Lemma37.isSylowOf_subgroupOf_iff hRC inf_le_left]
     exact hRL
@@ -158,7 +157,7 @@ theorem sp44Endgame_of
     obtain ⟨f, hfM, hfN, ⟨k, hk⟩, hfR⟩ := exists_three_of_j2A4 hJ hHy
       (hc.isSporadic_j2 h5) hRe hR4 hRM hZ hp h60 hxM (by rw [Subgroup.orderOf_mk, hx5])
     have hfL : (f : G) ∈ centralizer (L : Set G) := by
-      rw [Lemma37.centralizer_subgroupOf hLCy, mem_subgroupOf] at hfM
+      rw [StandardSubgroupAPI.centralizer_subgroupOf hLCy, mem_subgroupOf] at hfM
       exact hfM
     have hfRN : (f : G) ∈ normalizer (R : Set G) := by
       rw [← subgroupOf_normalizer_eq hc.R_le_centralizer_Y] at hfN
@@ -221,7 +220,7 @@ theorem sp44Endgame_of
     set N := S ⊓ Ox.comap (centralizer (zpowers y₃ : Set G)).subtype with hN
     have hSN : S ≤ normalizer (N : Set ↥(centralizer (zpowers y₃ : Set G))) := by
       intro c hc'
-      refine mem_normalizer_inf (le_normalizer hc') ?_
+      refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hc') ?_
       rw [mem_normalizer_iff]
       intro z
       simp only [mem_comap, Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
@@ -237,7 +236,7 @@ theorem sp44Endgame_of
       have h1 := Subgroup.card_dvd_of_le hle
       rw [card_map_of_injective (centralizer (zpowers y₃ : Set G)).subtype_injective,
         hOx, card_map_of_injective Cx.subtype_injective] at h1
-      exact (odd_card_standardComponentOddCore (G := ↥Cx)).of_dvd_nat h1
+      exact (GMS78.odd_card_standardComponentOddCore' (H := ↥Cx)).of_dvd_nat h1
     obtain ⟨h, hhS, ⟨j, hj⟩, hhN⟩ := hS N inf_le_left hSN hNodd
     have hhOx : (h : G) ∉ Ox := fun hmem => hhN (mem_inf.mpr ⟨hhS, mem_comap.mpr hmem⟩)
     have hWCx : W ≤ Cx := hcx.L_le_centralizer
@@ -264,7 +263,7 @@ theorem sp44Endgame_of
             Set ↥(centralizer (zpowers y₃ : Set G))) := by
       rw [← subgroupOf_normalizer_eq hRC₃]
       exact hfRN
-    have hc' := mem_centralizer_of_mem_oddCore (isPGroup_of_isElemAbelian hRe₃) ht hfN₃
+    have hc' := mem_centralizer_of_mem_oddCore (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hRe₃) ht hfN₃
     rw [mem_centralizer_iff]
     intro r hr
     exact congrArg Subtype.val (mem_centralizer_iff.mp hc' ⟨r, hRC₃ hr⟩ (mem_subgroupOf.mpr hr))

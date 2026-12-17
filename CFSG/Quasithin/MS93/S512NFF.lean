@@ -6,6 +6,8 @@ public import CFSG.Quasithin.MS93.S512NA6
 public import CFSG.Quasithin.MS93.S38OffHatMod
 public import CFSG.Quasithin.MS93.S5Q2Par
 public import CFSG.Quasithin.MS93.S310MQ
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem card_lstar_of_data (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) :
   have hO : ∀ o ∈ CFSG.pCore 2 ↥L, a (Subgroup.inclusion h.L_le o) = 1 := fun o ho =>
     S310.map_eq_one_of_mem_pCoreOf hd.2.2.1
       (pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer
-        (mem_pCoreOf_of_mem_pCore_two ho))
+        (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ho))
   rcases Nat.lt_or_ge k 2 with hk | hk
   · obtain rfl : k = 1 := by have := hd.1; omega
     refine Or.inl ⟨rfl, ?_⟩
@@ -80,9 +82,6 @@ end Lstar
 section Hat
 
 variable {S : Type} [CommGroup S]
-
-theorem mem_fixV_zpowers {x : MulAut S} {s : S} : s ∈ fixV (Subgroup.zpowers x) ↔ x s = s :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 theorem eq_one_of_hat (hS2 : ∀ s : S, s ^ 2 = 1) {K : Subgroup (MulAut S)} (hK : FFCaseHatA6 K)
     {x : MulAut S} (hxN : x ∈ Subgroup.normalizer (K : Set (MulAut S)))
@@ -151,7 +150,7 @@ theorem eq_one_of_hat (hS2 : ∀ s : S, s ^ 2 = 1) {K : Subgroup (MulAut S)} (hK
           simp only [mul_assoc, mul_left_comm (x t), mul_comm (x t)] }
     have hker : d.ker = fixV (Subgroup.zpowers x) := by
       ext s
-      rw [MonoidHom.mem_ker, mem_fixV_zpowers]
+      rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       exact mul_inv_eq_one
     have hcardR : Nat.card d.range ≤ 2 := by
       rw [← Subgroup.index_ker, hker]
@@ -208,8 +207,8 @@ theorem eq_one_of_hat (hS2 : ∀ s : S, s ^ 2 = 1) {K : Subgroup (MulAut S)} (hK
       rw [eq_bot_iff]
       rintro v ⟨hv, hv'⟩
       rw [Subgroup.mem_bot]
-      have h2 : x v = v := mem_fixV_zpowers.1 hv
-      have h3 : x (zz v) = zz v := mem_fixV_zpowers.1 hv'
+      have h2 : x v = v := Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hv
+      have h3 : x (zz v) = zz v := Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hv'
       rw [hxz, h2] at h3
       have h4 : zz (zz v) = v := by
         have := congrArg zz h3
@@ -294,7 +293,7 @@ theorem exists_coord (h14 : MS14AS) (hSQ : SQTKQuot)
     exfalso
     obtain ⟨n, hn, hc⟩ := S38E.card_lstar_of_ffCaseSL3 hρ h hSL
     rcases htype with ⟨-, h360⟩ | ⟨hk2', hBC⟩
-    · exact S32.ordA_two_ne_360 hn (hc.symm.trans h360)
+    · exact ordA_two_ne_360 hn (hc.symm.trans h360)
     · exact S36E.ordA_two_ne_ordBC_two hk2' (hc.symm.trans hBC)
   ·
     exfalso
@@ -308,7 +307,7 @@ theorem exists_coord (h14 : MS14AS) (hSQ : SQTKQuot)
       have hc := S38E.card_lstar_of_sp4Nat hρ h hn2 ⟨F', iF, fF, hcard, π, hπ⟩
       rcases htype with ⟨rfl, h360⟩ | ⟨hk2', hBC⟩
       · exact absurd (hc.symm.trans h360) (S32.ordBC_two_ne (by omega)).2.1
-      have hnk : n = k := S36E.eq_of_ordBC_two_eq (by omega) (by omega) (hc.symm.trans hBC)
+      have hnk : n = k := RankThree.PartOne.S12K.ordBC_two_inj (by omega) (by omega) (hc.symm.trans hBC)
       subst hnk
       have : Fintype F' := Fintype.ofFinite F'
       obtain ⟨φK, θ, hθ⟩ := S36E.coord_of_natSp4 hπ
@@ -348,7 +347,7 @@ theorem exists_coord (h14 : MS14AS) (hSQ : SQTKQuot)
       have hcK : Nat.card K = 360 := by
         rw [← Nat.card_congr (FFC.equivOfRealizes (FFC.altDn_faithful (by norm_num)) hπ).toEquiv]
         show Nat.card ↥(alternatingGroup (Fin 6)) = 360
-        rw [H13.card_alternatingGroup_fin 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         decide
       have hKne : K.subgroupOf ρ.range ≠ ⊤ := by
         intro htop

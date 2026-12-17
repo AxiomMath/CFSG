@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.FixedReduction
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,26 +12,6 @@ open Subgroup CFSG
 open CFSG.ComponentClassification.CatFC
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem nonabelian_of_centralizer_eq_bot {K : Type} [Group K] (S : Subgroup K)
-    [IsSimpleGroup ↥S] (hcent : centralizer (S : Set K) = ⊥) :
-    ∃ a b : ↥S, a * b ≠ b * a := by
-  by_contra hcon
-  have hcom : ∀ a b : ↥S, a * b = b * a := by
-    intro a b
-    by_contra h
-    exact hcon ⟨a, b, h⟩
-  have hsub : ∀ s : ↥S, s = 1 := by
-    intro s
-    apply Subtype.ext
-    have hs : (s : K) ∈ Subgroup.centralizer (S : Set K) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro k hk
-      simpa using congrArg Subtype.val (hcom ⟨k, hk⟩ s)
-    rw [hcent, Subgroup.mem_bot] at hs
-    simpa using hs
-  obtain ⟨s, t, hst⟩ := exists_pair_ne ↥S
-  exact hst ((hsub s).trans (hsub t).symm)
-
 theorem z2_reduction {A : Type} [Group A] [IsSimpleGroup A] (hA : ∃ a b : A, a * b ≠ b * a)
     {K : Type} [Group K] [Finite K] (S : Subgroup K) [S.Normal] [IsSimpleGroup ↥S]
     (hcent : centralizer (S : Set K) = ⊥) {z : K} (hz : orderOf z = 2)
@@ -38,7 +20,7 @@ theorem z2_reduction {A : Type} [Group A] [IsSimpleGroup A] (hA : ∃ a b : A, a
         Nonempty (↥(centralizer ({w} : Set ↥S)) ≃* Multiplicative (ZMod 2) × A)) ∨
       (∃ σ : MulAut ↥S, orderOf σ = 2 ∧ σ ∉ (MulAut.conj : ↥S →* MulAut ↥S).range ∧
         Nonempty (↥(fixedSubgroup σ) ≃* A)) := by
-  have hSna : ∃ a b : ↥S, a * b ≠ b * a := nonabelian_of_centralizer_eq_bot S hcent
+  have hSna : ∃ a b : ↥S, a * b ≠ b * a := CFSG.nonabelian_of_centralizer_eq_bot S hcent
   have hzC : z ∈ Subgroup.centralizer ({z} : Set K) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
   let zC : Subgroup.centralizer ({z} : Set K) := ⟨z, hzC⟩
@@ -58,7 +40,7 @@ theorem z2_reduction {A : Type} [Group A] [IsSimpleGroup A] (hA : ∃ a b : A, a
       exact Subgroup.mem_centralizer_singleton_iff.mp (φ.symm g).2
     simpa using congrArg φ h1
   have he2 : (φ zC).2 = 1 := by
-    apply eq_one_of_central_of_simple hA
+    apply eq_one_of_forall_commute_of_simple hA
     intro b
     simpa using (congrArg Prod.snd (hcen ((1 : Multiplicative (ZMod 2)), b))).symm
   have he1 : φ zC ≠ 1 := fun h => hzC1 (φ.injective (h.trans φ.map_one.symm))
@@ -118,7 +100,7 @@ theorem z2_reduction {A : Type} [Group A] [IsSimpleGroup A] (hA : ∃ a b : A, a
       have hCS' : Subgroup.centralizer ({z} : Set K) ≤ S := fun k hk => hCS ⟨k, hk⟩
       have hTC : (Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S)).map S.subtype =
           Subgroup.centralizer ({z} : Set K) := by
-        rw [map_subtype_centralizer_singleton S hzS, inf_eq_right.mpr hCS']
+        rw [RuStd.S2.map_centralizer_subtype S hzS, inf_eq_right.mpr hCS']
       exact ⟨(Subgroup.equivMapOfInjective (Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S))
         S.subtype Subtype.val_injective).trans ((MulEquiv.subgroupCongr hTC).trans φ)⟩
     ·
@@ -141,7 +123,7 @@ theorem z2_reduction {A : Type} [Group A] [IsSimpleGroup A] (hA : ∃ a b : A, a
         rw [hMz, Nat.card_zpowers, horder]
       have hTN : (Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S)).map S.subtype =
           N.map (Subgroup.centralizer ({z} : Set K)).subtype := by
-        rw [hNdef, map_subtype_centralizer_singleton S hzS, Subgroup.subgroupOf_map_subtype]
+        rw [hNdef, RuStd.S2.map_centralizer_subtype S hzS, Subgroup.subgroupOf_map_subtype]
       have eT : Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S) ≃* M :=
         (Subgroup.equivMapOfInjective (Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S)) S.subtype
           Subtype.val_injective).trans

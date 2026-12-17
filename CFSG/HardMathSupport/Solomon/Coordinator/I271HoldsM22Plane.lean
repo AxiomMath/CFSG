@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -156,7 +159,7 @@ theorem ref_closure :
     have : m22a = eG w0 := Subtype.ext wp_w0.symm
     rw [this]
     exact Subgroup.subset_closure h0
-  have hgen := closure_pair_eq_top m22_eq m22a.2 m22b.2
+  have hgen := closure_pair_top m22_eq m22a.2 m22b.2
   rw [eq_top_iff, ← hgen]
   rw [Subgroup.closure_le]
   intro z hz
@@ -213,42 +216,12 @@ theorem card_sup_zpowers_three {Ω : Type*} [Group Ω] [Finite Ω] {x y : Ω} (h
     apply hyP
     rw [← hzPe, hzQe]
     exact Subgroup.mem_zpowers y
-  rw [i224_card_sup hcQ hPQ, hPcard, hQcard]
-
-theorem isPGroup_sup_zpowers_three {Ω : Type*} [Group Ω] {x y : Ω} (hx3 : x ^ 3 = 1)
-    (hy3 : y ^ 3 = 1) (hxy : x * y = y * x) :
-    IsPGroup 3 ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y) := by
-  have hcQ : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ Subgroup.zpowers y, a * b = b * a := by
-    intro a ha b hb
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    exact (Commute.zpow_zpow (hxy : Commute x y) m n).eq
-  intro z
-  obtain ⟨a, ha, b, hb, hz⟩ := i224_mem_sup_of_comm hcQ z.2
-  refine ⟨1, ?_⟩
-  rw [pow_one]
-  apply Subtype.ext
-  show (z : Ω) ^ 3 = 1
-  have hxa : a ^ 3 = 1 := by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx3, one_zpow]
-  have hyb : b ^ 3 = 1 := by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy3, one_zpow]
-  have hab : Commute a b := hcQ a ha b hb
-  rw [hz, hab.mul_pow, hxa, hyb, one_mul]
+  rw [card_sup_of_comm hcQ hPQ, hPcard, hQcard]
 
 theorem P0_card : Nat.card P0 = 9 :=
   card_sup_zpowers_three eG_x3 eG_y3 eG_x_ne_one eG_y_ne_one eG_xy eG_y_ne_x eG_y_ne_xx
 
-theorem P0_isPGroup : IsPGroup 3 P0 := isPGroup_sup_zpowers_three eG_x3 eG_y3 eG_xy
-
-theorem factorization_three_card : Nat.factorization 443520 3 = 2 := by
-  have h1 : (443520 : ℕ) = 3 ^ 2 * 49280 := by norm_num
-  have h2 : ¬ 3 ∣ 49280 := by norm_num
-  rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd h2]
+theorem P0_isPGroup : IsPGroup 3 P0 := RankThree.PartTwo.Sec12.Hering129L.OTwoL3.lift_isPGroup_three eG_x3 eG_y3 eG_xy
 
 section Plane
 
@@ -265,7 +238,7 @@ theorem conj_injective_G :
     calc z * (x⁻¹ * y) = x⁻¹ * (x * z * x⁻¹) * y := by group
       _ = x⁻¹ * (y * z * y⁻¹) * y := by rw [h2]
       _ = x⁻¹ * y * z := by group
-  rw [CFSG.Sporadic.Schreier.m22_center_eq_bot', Subgroup.mem_bot] at h1
+  rw [Quasithin.H13.J4.center_M22, Subgroup.mem_bot] at h1
   exact inv_mul_eq_one.mp h1
 
 theorem m22_plane
@@ -276,8 +249,8 @@ theorem m22_plane
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hinj := conj_injective_G
   have hout : Nat.card (Outer G) ≤ 2 :=
-    CFSG.RankThree.PartTwo.Sec4.card_outer_le_two_of_card_mulAut_le
-      CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card
+    Dickson.Sec6.I923.card_outer_le_two_of_center_bot
+      Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card
   have hEinn : E ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner G := by
     let f : ↥E →* Outer G :=
       (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner G)).comp E.subtype
@@ -316,7 +289,7 @@ theorem m22_plane
   obtain ⟨Q₀, hQ₀⟩ := P0_isPGroup.exists_le_sylow
   obtain ⟨Q, hQ⟩ := hPp.exists_le_sylow
   have hGcard : Nat.factorization (Nat.card G) 3 = 2 := by
-    rw [CFSG.Sporadic.Schreier.m22_card]
+    rw [CFSG.Sporadic.Mathieu.card_M22]
     exact factorization_three_card
   have hQ₀card : Nat.card (↑Q₀ : Subgroup G) = 9 := by
     have := Sylow.card_eq_multiplicity Q₀

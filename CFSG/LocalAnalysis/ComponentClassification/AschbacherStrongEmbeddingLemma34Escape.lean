@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Conj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Map
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Swap
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,11 +33,6 @@ theorem overlapClosure_conj (A₁ A₂ : Subgroup G) (g : G) :
     overlapClosure (rightConjugate A₁ g) (rightConjugate A₂ g) =
       rightConjugate (overlapClosure A₁ A₂) g :=
   overlapClosure_map (MulAut.conj g⁻¹) A₁ A₂
-
-omit [Finite G] in
-theorem rightConjugate_le_rightConjugate_iff {X Y : Subgroup G} (g : G) :
-    rightConjugate X g ≤ rightConjugate Y g ↔ X ≤ Y :=
-  Subgroup.map_le_map_iff_of_injective (MulAut.conj g⁻¹).injective
 
 omit [Finite G] in
 theorem mem_rightConjugate_conj {X : Subgroup G} {g x : G} (hx : x ∈ X) :
@@ -100,9 +96,9 @@ theorem Hyp.false_of_inf_eq_bot (h : Hyp S A₁ A₂) (h12 : ¬ A₁ ≤ A₂) (
   obtain ⟨hswap, -⟩ := h.swap_of_conj h12 h21 (Or.inl ha) ha1 hg hS
   have hB := h.conj g
   have hB12 : ¬ rightConjugate A₁ g ≤ rightConjugate A₂ g := by
-    rwa [rightConjugate_le_rightConjugate_iff]
+    rwa [AS81.rightConjugate_le_iff]
   have hB21 : ¬ rightConjugate A₂ g ≤ rightConjugate A₁ g := by
-    rwa [rightConjugate_le_rightConjugate_iff]
+    rwa [AS81.rightConjugate_le_iff]
   have hHB := overlapClosure_conj A₁ A₂ g
   have htB : t ∈ rightConjugate A₁ g := mem_rightConjugate_conj ha
   have hBI : rightConjugate A₁ g ⊓ rightConjugate A₂ g = ⊥ := by

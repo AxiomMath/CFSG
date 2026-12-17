@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Orders.ExceptionalTorus
 public import CFSG.LieType.Chevalley.GraphFixedCompatibleDiagonal
 public import CFSG.LieType.Chevalley.GraphFixedRankOneBruhat
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -23,13 +24,6 @@ theorem list_prod_map_torusElt (i : Fin τ.rank) (l : List Kˣ) :
   | nil => rw [List.map_nil, List.prod_nil, List.prod_nil, torusElt_one]
   | cons x l ih => rw [List.map_cons, List.prod_cons, List.prod_cons, ih, torusElt_mul]
 
-theorem list_prod_conj {G : Type*} [Group G] (n : G) :
-    ∀ l : List G, n * l.prod * n⁻¹ = (l.map fun x => n * x * n⁻¹).prod
-  | [] => by simp
-  | x :: l => by
-    rw [List.prod_cons, List.map_cons, List.prod_cons, ← list_prod_conj n l]
-    group
-
 theorem weylElt_conj_torusCoordHom (i : Fin τ.rank) (c : Fin τ.rank → Kˣ) :
     weylElt τ K i 1 * ((torusCoordHom τ K c : torusGroup τ K) :
         (Module.End K (RootModule τ K))ˣ) * (weylElt τ K i 1)⁻¹ =
@@ -44,7 +38,7 @@ theorem weylElt_conj_torusCoordHom (i : Fin τ.rank) (c : Fin τ.rank → Kˣ) :
       (List.ofFn fun j => torusElt τ K i (c j ^ (-τ.cartan j i))).prod := by
     rw [← List.prod_ofFn, ← list_prod_map_torusElt, List.map_ofFn]
     rfl
-  rw [h1, h3, coe_torusCoordHom, list_prod_conj, List.map_ofFn,
+  rw [h1, h3, coe_torusCoordHom, conj_list_prod, List.map_ofFn,
     ← list_prod_ofFn_mul _ _ fun j j' => torusElt_mul_comm _ _ _ _]
   refine congrArg List.prod (List.ofFn_inj.2 (funext fun j => ?_))
   exact weylElt_one_mul_torusElt_mul_inv τ K i j (c j)
@@ -242,3 +236,72 @@ theorem card_compatTorus_mul [Finite K] :
     ← Subgroup.card_eq_card_quotient_mul_card_subgroup]
 
 end CFSG.Timmesfeld.ExceptionalOrders
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.DefChar
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.Timmesfeld.ExceptionalOrders
+variable {K : Type} [Field K]
+
+public theorem lot_zpowMatrix_cartan_mem_compat' (σ : K ≃+* K)
+    {c : Fin TwistTag.E6.tag.rank → Kˣ} (hc : c ∈ compatSubgroup (t := TwistTag.E6) σ.toRingHom) :
+    zpowMatrix (G := Kˣ) TwistTag.E6.tag.cartan c ∈
+      compatSubgroup (t := TwistTag.E6) σ.toRingHom := by
+  intro j
+  simp only [zpowMatrix_apply, map_prod, map_zpow]
+  rw [← Equiv.prod_comp TwistTag.E6.perm]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [hc i, TwistTag.cartan_perm]
+
+end CFSG.HardMathSupport.Timmesfeld.DefChar
+
+namespace CFSG.HardMathSupport.Lang.E6Descent.TwistedDiag
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+set_option linter.unusedSectionVars false
+variable {Ω : Type} [Field Ω]
+
+public theorem mapsRootLines_rootDiagUnit' (a : Fin Tag.E6.rank → Ωˣ) :
+    MapsRootLines (rootDiagUnit Tag.E6 a : (Module.End Ω (RootModule Tag.E6 Ω))ˣ) 1 := by
+  intro α hα
+  refine ⟨rootChar a α, ?_⟩
+  rw [one_smul]
+  exact rootDiag_rootVec a hα
+
+end CFSG.HardMathSupport.Lang.E6Descent.TwistedDiag
+
+namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Timmesfeld.ExceptionalOrders
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem torusCoordHom_eq_rootDiagUnit' {τ : Tag} {K : Type} [Field K]
+    (c : Fin τ.rank → Kˣ) :
+    ((torusCoordHom τ K c : torusGroup τ K) : ModGL τ K) =
+      rootDiagUnit τ (zpowMatrix (G := Kˣ) τ.cartan c) := by
+  refine Units.ext (Chevalley.end_ext (fun j => ?_) fun α hα => ?_)
+  · change _ = rootDiag (zpowMatrix (G := Kˣ) τ.cartan c) (hVec τ K j)
+    rw [rootDiag_hVec, coe_torusCoordHom, list_ofFn_torusElt, list_prod_torusElt_hVec]
+  · change _ = rootDiag (zpowMatrix (G := Kˣ) τ.cartan c) (rootVec τ K α)
+    rw [rootDiag_rootVec _ hα, coe_torusCoordHom, list_ofFn_torusElt,
+      list_prod_torusElt_rootVec hα, List.map_ofFn, List.prod_ofFn]
+    congr 2
+    simp only [Function.comp]
+    unfold rootChar
+    have hz : ∀ i, (zpowMatrix τ.cartan) c i ^ α i = ∏ j, c j ^ (τ.cartan j i * α i) := by
+      intro i
+      rw [zpowMatrix_apply, ← Finset.prod_zpow]
+      exact Finset.prod_congr rfl fun j _ => (zpow_mul _ _ _).symm
+    simp only [hz]
+    rw [Finset.prod_comm]
+    exact Finset.prod_congr rfl fun j _ => by rw [Finset.prod_zpow_eq_zpow_sum]
+
+end CFSG.HardMathSupport.Timmesfeld.Tables.T1b

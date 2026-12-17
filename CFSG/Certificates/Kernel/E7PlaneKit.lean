@@ -76,25 +76,12 @@ theorem f7_lt (X i : ℕ) : f7 X i < 2 ^ 7 := by
   rw [f7_eq]
   exact Nat.mod_lt _ (by positivity)
 
-theorem land_mask (X w : ℕ) : Nat.land X (Nat.sub (Nat.shiftLeft 1 w) 1) = X % 2 ^ w := by
-  change X &&& (1 <<< w - 1) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod]
-
 theorem div_mod_add_mul {A B k M : ℕ} (hA : A < k) : (A + B * k) / k % M = B % M := by
   rw [Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hA, zero_add]
 
 theorem div_mod_add_mul_high {A B k M : ℕ} (hk : 0 < k) :
     (A + B * (M * k)) / k % M = A / k % M := by
   rw [← mul_assoc, Nat.add_mul_div_right _ _ hk, Nat.add_mul_mod_self_right]
-
-theorem mod_pow_div_mod {X m k w : ℕ} (h : k + w ≤ m) :
-    X % 2 ^ m / 2 ^ k % 2 ^ w = X / 2 ^ k % 2 ^ w := by
-  conv_rhs => rw [← Nat.mod_add_div X (2 ^ m)]
-  have e : 2 ^ m * (X / 2 ^ m) = X / 2 ^ m * 2 ^ (m - k - w) * (2 ^ w * 2 ^ k) := by
-    rw [mul_comm (2 ^ m), mul_assoc, ← pow_add, ← pow_add]
-    congr 2
-    omega
-  rw [e, div_mod_add_mul_high (by positivity)]
 
 theorem orN_succ (n w : ℕ) (f : ℕ → ℕ) :
     orN (n + 1) w f = Nat.lor (orN n w f) (Nat.shiftLeft (f n) (Nat.mul w n)) := rfl

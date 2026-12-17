@@ -71,16 +71,6 @@ theorem le_normalizer₂ : E ≤ normalizer (K₂ : Set G) := by
 variable {P : Subgroup G} (hE : E.Normal) (hP : IsSylowOf 2 P ⊤)
 include hE hP
 
-omit h in
-theorem isSylowOf_inf_E : IsSylowOf 2 (P ⊓ E) E := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine hP.inf_of_le_normalizer le_top fun g _ => ?_
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hE.conj_mem x hx g, fun hx => ?_⟩
-  have := hE.conj_mem _ hx g⁻¹
-  simpa [mul_assoc] using this
-
 theorem isSylowOf_inf_K₁ : IsSylowOf 2 (P ⊓ K₁) K₁ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := (isSylowOf_inf_E hE hP).inf_of_le_normalizer h.K₁_le h.le_normalizer₁
@@ -107,7 +97,7 @@ theorem inf_E_eq : P ⊓ E = (P ⊓ K₁) ⊔ (P ⊓ K₂) := by
   refine (eq_of_le_of_card_ge hle ?_).symm
   rw [hcard, (isSylowOf_inf_E hE hP).card_eq, (h.isSylowOf_inf_K₁ hE hP).card_eq,
     (h.isSylowOf_inf_K₂ hE hP).card_eq, hE', Nat.factorization_mul Nat.card_pos.ne'
-      Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+      Nat.card_pos.ne', add_apply, pow_add]
 
 theorem exists_mul_inf {x : G} (hx : x ∈ P ⊓ E) :
     ∃ a ∈ P ⊓ K₁, ∃ b ∈ P ⊓ K₂, x = a * b := by

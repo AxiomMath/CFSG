@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSylow
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Four
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Three
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,7 +41,7 @@ theorem ggOrdPToralE7Rest_of_hard (h : GGOrdPToralE7RestHard) : GGOrdPToralE7Res
   · by_cases hp11 : 11 ≤ p
     · have he : orderOf ((Nat.card (GaloisField 2 f) : ℕ) : ZMod p) = 2 := by
         rw [hK]
-        exact OrdPInnerExc.orderOf_natCast_eq_two_of_dvd_add_one hp hp2 h2
+        exact orderOf_natCast_eq_two_of_dvd_add_one hp hp2 h2
       obtain ⟨m, hm⟩ := CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_sylowTorus_E7 (GaloisField 2 f) hp (by omega) hpq
         (by rw [he]; decide) (Or.inl hp11)
       exact OrdPInnerExc.ggOrdPToralMax_of_sylowTorus hm

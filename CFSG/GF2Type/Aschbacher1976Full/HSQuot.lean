@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.WidthCore
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -13,7 +14,7 @@ variable {G : Type} [Group G] [Finite G]
 instance Fz_subgroupOf_normal (z : G) : ((Fz z).subgroupOf (Hz z)).Normal := by
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
-  simpa using Aschbacher1976Full.Width.Fz_conj_mem g.2 hn
+  simpa using LeafQ8.Fz_conj_mem g.2 hn
 
 abbrev Qbar (z : G) : Type := ↥(Hz z) ⧸ (Fz z).subgroupOf (Hz z)
 

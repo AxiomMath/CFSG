@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating10
 public import CFSG.RankThree.PartTwo.Sec17.Item171GenProofA10
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -35,7 +36,7 @@ theorem mem_range_projTen (Y : Subgroup G)
 theorem mem_pCoreOf_of_projTen_eq_one {Y : Subgroup G}
     {φ : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* alternatingGroup (Fin 10)} {y : ↥Y} (h : projTen Y φ y = 1) :
     (y : G) ∈ CFSG.Open.pCoreOf 2 Y :=
-  (Step163Alt.mem_pCore_two_iff y).mp ((projTen_eq_one_iff Y φ y).mp h)
+  (Quasithin.szN4_mem_pCore_iff y).mp ((projTen_eq_one_iff Y φ y).mp h)
 
 variable [Finite G]
 
@@ -69,10 +70,10 @@ theorem exists_conj_lift {A Y : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 
     have h2 : b ^ 2 ^ m = 1 := by
       have := congrArg Subtype.val hm
       simpa using this
-    exact Step163Alt.eq_one_of_two_three h2 (by rw [pow_one]; exact hA'el.2 b hb)
+    exact Quasithin.He9.WrH.eq_one_of_pow_two_three h2 (by rw [pow_one]; exact hA'el.2 b hb)
   refine ⟨fun a ha h1 => hinj a ha h1, ?_⟩
   set E := A'.map π with hE
-  have hEel : CFSG.Assembly.IsElemAbelian 3 E := Step163Alt.isElemAbelian_map_hom π hA'el
+  have hEel : CFSG.Assembly.IsElemAbelian 3 E := StandardType.ltqSl_isElemAbelian_map π hA'el
   have hEcomm : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x := fun x hx z hz =>
     congrArg Subtype.val (hEel.1.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
   have hE27 : Nat.card E = 27 := by

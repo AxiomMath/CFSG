@@ -4,21 +4,14 @@ public import CFSG.RankThree.PartTwo.Toolkit.Bloom
 public import Mathlib.GroupTheory.IsPerfect
 import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 public import Certificates.Certificate8171
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Census
 
 open Subgroup
-
-theorem isSolvable_of_card_dvd_two_pow_mul_three_pow {H : Type*} [Group H] [Finite H]
-    {a b : ℕ} (h : Nat.card H ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable H := by
-  obtain ⟨k₁, k₂, hk₁, hk₂, hk⟩ := Nat.dvd_mul.1 h
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hk₁
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hk₂
-  have : Fintype H := Fintype.ofFinite H
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, ← hk])
 
 theorem le_statedSL_of_isPerfect {G : Subgroup (GL (Fin 3) (ZMod 3))} (hG : Group.IsPerfect G) :
     G ≤ CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 3) :=
@@ -49,7 +42,7 @@ theorem isSolvable_of_normal_card_13 {G F : Subgroup (GL (Fin 3) (ZMod 3))} (hFG
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   have : IsCyclic (F.subgroupOf G) := isCyclic_of_prime_card hN
   have : Group.IsSolvable (G ⧸ F.subgroupOf G) := by
-    apply isSolvable_of_card_dvd_two_pow_mul_three_pow (a := 1) (b := 1)
+    apply HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 1) (b := 1)
     rw [card_eq_card_quotient_mul_card_subgroup (F.subgroupOf G), hN] at h78
     exact Nat.dvd_of_mul_dvd_mul_right (by norm_num) h78
   exact Group.isSolvable_of_subgroup_quotient (F.subgroupOf G)
@@ -68,7 +61,7 @@ theorem eq_statedSL_of_isPerfect {G : Subgroup (GL (Fin 3) (ZMod 3))} (hG : Grou
   obtain ⟨g, hg, x, hx, hgx⟩ := hnorm
   obtain ⟨F', hF'⟩ : ∃ F', F' = F.map (MulAut.conj g).toMonoidHom := ⟨_, rfl⟩
   have hcard : Nat.card F' = 13 := by
-    rw [hF', CFSG.RankThree.Asc83Table.card_map_conj, hF]
+    rw [hF', LocalAnalysis.GLTheoremA.H1017.card_map_conj, hF]
   have hmem : g * x * g⁻¹ ∈ F' := by
     rw [hF']
     exact ⟨x, hx, by simp⟩
@@ -82,7 +75,7 @@ theorem eq_statedSL_of_isPerfect {G : Subgroup (GL (Fin 3) (ZMod 3))} (hG : Grou
     ((Toolkit.statedSL_le_sup hF hcard hFF').trans (sup_le hFG hF'G))
 
 theorem isSolvable_GL_zmod_three {d : ℕ} (hd : d ≤ 2) : Group.IsSolvable (GL (Fin d) (ZMod 3)) := by
-  apply isSolvable_of_card_dvd_two_pow_mul_three_pow (a := 4) (b := 1)
+  apply HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 4) (b := 1)
   rw [Matrix.card_GL_field, ZMod.card]
   interval_cases d <;> decide
 

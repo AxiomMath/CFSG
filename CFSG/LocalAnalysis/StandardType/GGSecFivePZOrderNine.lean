@@ -11,6 +11,7 @@ import CFSG.RankThree.PartOne.KF.UnitaryDiag
 import Mathlib.Tactic.Group
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -116,19 +117,16 @@ variable {F : Type} [Field F] (σ : F ≃+* F)
 
 variable {σ}
 
-theorem ne_zero_of_norm_eq_one {c : F} (hc : σ c * c = 1) : c ≠ 0 := fun h => by
-  simp [h] at hc
-
 variable (σ) in
 @[expose] def diagSU {m : ℕ} (d : Fin m → F) (hd : ∀ i, σ (d i) * d i = 1)
     (hdet : ∏ i, d i = 1) : SUid σ m :=
   ⟨⟨diagonal d, diagonal fun i => (d i)⁻¹,
       by
         rw [diagonal_mul_diagonal, show (fun i => d i * (d i)⁻¹) = fun _ => (1 : F) from
-          funext fun i => mul_inv_cancel₀ (ne_zero_of_norm_eq_one (hd i)), diagonal_one],
+          funext fun i => mul_inv_cancel₀ (h89_ne_zero (hd i)), diagonal_one],
       by
         rw [diagonal_mul_diagonal, show (fun i => (d i)⁻¹ * d i) = fun _ => (1 : F) from
-          funext fun i => inv_mul_cancel₀ (ne_zero_of_norm_eq_one (hd i)), diagonal_one]⟩,
+          funext fun i => inv_mul_cancel₀ (h89_ne_zero (hd i)), diagonal_one]⟩,
     mem_SUid.2 ⟨det_diagonal.trans hdet, by
       show conjTr σ (diagonal d) * diagonal d = 1
       rw [conjTr, diagonal_map (map_zero σ), diagonal_transpose, diagonal_mul_diagonal,
@@ -204,9 +202,9 @@ theorem exists_diag_witness (hσ : CFSG.ClassicalGroups.Unitary.IsUnitaryInvolut
   have hea : e ≠ a := fun h => by simp [a, e, Fin.ext_iff] at h
   have heb : e ≠ b := fun h => by simp [b, e, Fin.ext_iff] at h
   let k := diagSU σ (pairDiag a b lam) (pairDiag_norm hab hlam)
-    (prod_pairDiag hab (ne_zero_of_norm_eq_one hlam))
+    (prod_pairDiag hab (h89_ne_zero hlam))
   let k' := diagSU σ (pairDiag a b (φ lam)) (pairDiag_norm hab hlamφ)
-    (prod_pairDiag hab (ne_zero_of_norm_eq_one hlamφ))
+    (prod_pairDiag hab (h89_ne_zero hlamφ))
   have hkk : (((k * k'⁻¹ : SUid σ m) : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) =
       diagonal (pairDiag a b (lam * (φ lam)⁻¹)) := by
     show diagonal (pairDiag a b lam) * diagonal (fun i => (pairDiag a b (φ lam) i)⁻¹) = _
@@ -235,24 +233,6 @@ end Native
 
 section Frobenius
 
-private theorem exists_pow_nine_eq_one_pow_three_ne {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 64) : ∃ t : K, t ^ 9 = 1 ∧ t ^ 3 ≠ 1 := by
-  have hcard : Nat.card Kˣ = 63 := by simp only [Nat.card_units, hK]
-  by_contra hne
-  have hall : ∀ x : Kˣ, x ^ 21 = 1 := fun x => by
-    have h63 : (x : K) ^ 63 = 1 := by
-      rw [← Units.val_pow_eq_pow_val, ← hcard, pow_card_eq_one', Units.val_one]
-    have h9 : ((x : K) ^ 7) ^ 9 = 1 := by rw [← pow_mul]; exact h63
-    have h3 : ((x : K) ^ 7) ^ 3 = 1 := by
-      by_contra h3
-      exact hne ⟨(x : K) ^ 7, h9, h3⟩
-    apply Units.ext
-    rw [Units.val_pow_eq_pow_val, Units.val_one, show (21 : ℕ) = 7 * 3 from rfl, pow_mul]
-    exact h3
-  have hexp : Monoid.exponent Kˣ ∣ 21 := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 hall
-  rw [IsCyclic.exponent_eq_card, hcard] at hexp
-  norm_num at hexp
-
 variable {G : Type} [Group G]
 
 theorem false_of_frobenius_orderNine {F : Type} [Field F] [Finite F] (hF : Nat.card F = 64)
@@ -274,7 +254,7 @@ theorem false_of_frobenius_orderNine {F : Type} [Field F] [Finite F] (hF : Nat.c
     rw [hσu]
     exact CFSG.ClassicalGroups.Unitary.isUnitaryInvolution_unitaryInvolution
       (by rw [hF]; norm_num)
-  obtain ⟨lam, h9, h3⟩ := exists_pow_nine_eq_one_pow_three_ne hF
+  obtain ⟨lam, h9, h3⟩ := uc22s217u38_exists_root hF
   have hlam0 : lam ≠ 0 := fun h => by simp [h] at h9
   have hlam : σ lam * lam = 1 := by
     rw [hσ8, ← pow_succ]
@@ -424,7 +404,7 @@ theorem exists_conj_eq_diagCubeTorus [Finite F] (hF : Nat.card F = 64) {σ : F �
       have h1 : c ^ 16 = c := (h16 c).symm.trans hc
       calc c ^ 4 = (c ^ 16) ^ 4 := by rw [h1]
         _ = c := by rw [← pow_mul]; exact hpow64 c
-  obtain ⟨lam, h9, h3⟩ := exists_pow_nine_eq_one_pow_three_ne hF
+  obtain ⟨lam, h9, h3⟩ := uc22s217u38_exists_root hF
   have hlam0 : lam ≠ 0 := fun h => by simp [h] at h9
   have hφ3 : φ ^ 3 = 1 := by
     ext c
@@ -512,7 +492,7 @@ theorem exists_conj_eq_diagCubeTorus [Finite F] (hF : Nat.card F = 64) {σ : F �
     have h := mem_glFix.1 hPφ
     rw [Units.ext_iff, coe_glMap] at h
     rw [h]
-  have hδ0 : δ ≠ 0 := ne_zero_of_norm_eq_one hδσ
+  have hδ0 : δ ≠ 0 := h89_ne_zero hδσ
   let a : Fin m := ⟨0, by omega⟩
   let dfun : Fin m → F := fun i => if i = a then δ⁻¹ else 1
   have hdfun0 : ∀ i, dfun i ≠ 0 := fun i => by
@@ -615,10 +595,6 @@ open CFSG.LieType.SemisimpleCentralizers.HeldLang
 
 variable {G : Type} [Group G] {F : Type} [Field F]
 
-private theorem map_mul_ringEquiv {n : ℕ} (φ : F ≃+* F) (A B : Matrix (Fin n) (Fin n) F) :
-    (A * B).map φ = A.map φ * B.map φ :=
-  Matrix.map_mul (f := (φ : F →+* F))
-
 theorem false_of_frobenius_orderNine_chart_of_card [Finite F] (hF : Nat.card F = 64)
     {σ : F ≃+* F} (hσ8 : ∀ c, σ c = c ^ 8) {m : ℕ} (hm : 3 ≤ m) {G0 : Subgroup G}
     (Θ : ↥G0 ≃* ↥(SUid σ m)) {φ : F ≃+* F} (hφ : (∀ c, φ c = c ^ 4) ∨ ∀ c, φ c = c ^ 16)
@@ -662,7 +638,7 @@ theorem false_of_frobenius_orderNine_chart_of_card [Finite F] (hF : Nat.card F =
         Matrix (Fin m) (Fin m) F) =
       ((((k * Θ g * k⁻¹ : SUid σ m) : GL (Fin m) F)) : Matrix (Fin m) (Fin m) F).map φ
     simp only [Subgroup.coe_mul, Units.val_mul]
-    rw [hΘx g hg, map_mul_ringEquiv, map_mul_ringEquiv, hkφ, hkφ']
+    rw [hΘx g hg, GH74.GLS.Stage2.Bender.Thm1.Ln.map_mul_ringEquiv, GH74.GLS.Stage2.Bender.Thm1.Ln.map_mul_ringEquiv, hkφ, hkφ']
   · intro g
     rw [← hkE]
     constructor

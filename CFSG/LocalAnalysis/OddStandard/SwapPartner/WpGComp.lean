@@ -89,7 +89,7 @@ private theorem wp_isSubnormal_map_subgroupOf_centralizer
       mul_inv_eq_iff_eq_mul.mp hpu
     exact ⟨f' * p * f'⁻¹, Subgroup.mem_centralizer_singleton_iff.mpr hq,
       by simp only [map_mul, map_inv]⟩
-  exact isSubnormal_subgroupOf_of_chain hNM hMF hNc hMc
+  exact subnormal_of_chain hNM hMF hNc hMc
 
 theorem card_le_altCentCard8_of_simpleNormalIn {G : Type} [Group G] [Finite G] {x : G}
     (hx : x * x = 1) {t : TwoSec x} {Sg V K : Subgroup (TwoSec x)}

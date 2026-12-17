@@ -45,7 +45,7 @@ theorem outerFixedRankCrossAt_twistedF4 : OuterFixedRankCrossAt .twistedF4 := by
   set α' : MulAut (ReeTag.F4.reeGamma F a) := MulAut.congr e α with hα'
   have hα'p : α' ^ p = 1 := by rw [hα', ← map_pow, hαp, map_one]
   have hα'inn : α' ∉ inner (ReeTag.F4.reeGamma F a) := fun h =>
-    hαin ((congr_mem_inner_iff e α).mp h)
+    hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp h)
   obtain ⟨-, hNF, ⟨Ψ, hΨ⟩, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha F hK
   obtain ⟨⟨x, β⟩, hxβ, -⟩ := hNF α'
   have hΨα : Ψ ⟨x, β⟩ = α' := by rw [hΨ x β]; exact hxβ.symm

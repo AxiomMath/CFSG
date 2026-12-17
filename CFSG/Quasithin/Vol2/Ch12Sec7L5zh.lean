@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zg
 public import CFSG.Quasithin.Vol2.Ch1Rank
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zd
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -23,33 +27,6 @@ theorem card_map_eq_of_ker_eq {X Y Z : Type*} [Group X] [Group Y] [Group Z] [Fin
   rw [hk] at hf
   have hpos : 0 < Nat.card ↥(g.comp E.subtype).ker := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hpos (hf.symm.trans hg)
-
-theorem ker_conj (X : Type*) [Group X] :
-    (MulAut.conj : X →* MulAut X).ker = Subgroup.center X := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    have := congrArg (fun φ : MulAut X => φ y) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc y * g = g * y * g⁻¹ * g := by rw [this]
-      _ = g * y := by group
-  · intro h
-    refine MulEquiv.ext fun y => ?_
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h y, mul_inv_cancel_right]
-
-theorem pow_three_of_mem_closure {Y : Type*} [Group Y] {S : Set Y}
-    (hS : S.Pairwise Commute) (h3 : ∀ s ∈ S, s ^ 3 = 1) :
-    ∀ a ∈ Subgroup.closure S, a ^ 3 = 1 := by
-  have : IsMulCommutative ↥(Subgroup.closure S) := Subgroup.isMulCommutative_closure hS
-  intro a ha
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact h3 x hx
-  | one => exact one_pow 3
-  | mul a b ha hb iha ihb =>
-    have hcomm : a * b = b * a := congrArg Subtype.val (this.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-    rw [Commute.mul_pow hcomm 3, iha, ihb, one_mul]
-  | inv a _ iha => rw [inv_pow, iha, inv_one]
 
 theorem ker_eq_center {J M : Type*} [Group J] [Group M] [IsSimpleGroup M]
     (hq : CFSG.IsQuasisimple J) (ρ : J →* M) (hρ : Function.Surjective ρ)
@@ -131,7 +108,7 @@ theorem three_le_pRank {Q : Type*} [Group Q] [Finite Q] {J : Subgroup Q} [J.Norm
       rw [MulAut.conjNormal_apply, MulAut.one_apply, hcJ j j.2, mul_inv_cancel_right])
     rw [hπ, MonoidHom.prod_apply, h1]
   have hconj : ∀ y : ↥J, y ^ 3 ∈ Subgroup.center ↥J → MulAut.conj (y ^ 3) = 1 := fun y hy => by
-    rw [← MonoidHom.mem_ker, ker_conj]
+    rw [← MonoidHom.mem_ker, conj_ker_eq_center]
     exact hy
   obtain ⟨S, hS⟩ : ∃ S : Set Q, S = {(y₀ : Q), (y₁ : Q), c} := ⟨_, rfl⟩
   have hcomm : ∀ u ∈ S, ∀ v ∈ S, Commute u v := by
@@ -152,7 +129,7 @@ theorem three_le_pRank {Q : Type*} [Group Q] [Finite Q] {J : Subgroup Q} [J.Norm
   have h3 : ∀ a ∈ Subgroup.closure S, π a ^ 3 = 1 := by
     intro a ha
     have hmem : π a ∈ Subgroup.closure (π '' S) := hmap ▸ Subgroup.mem_map_of_mem π ha
-    refine pow_three_of_mem_closure ?_ ?_ _ hmem
+    refine pow_three_eq_one_of_mem_closure ?_ ?_ _ hmem
     · rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩ _
       exact (hcomm u hu v hv).map π
     · rintro _ ⟨u, hu, rfl⟩
@@ -230,7 +207,7 @@ theorem three_le_pRank_of_quasisimple {Q : Type*} [Group Q] [Finite Q] {J : Subg
     fun y i hy => by rw [← hker, MonoidHom.mem_ker, map_pow, hy, hY3 i]
   have hcard9 : 9 ≤ Nat.card ↥(Subgroup.closure
       ({MulAut.conj a, MulAut.conj b} : Set (MulAut ↥J))) := by
-    have h := card_map_eq_of_ker_eq MulAut.conj ρ (by rw [ker_conj, hker])
+    have h := card_map_eq_of_ker_eq MulAut.conj ρ (by rw [conj_ker_eq_center, hker])
       (Subgroup.closure {a, b})
     rw [MonoidHom.map_closure, MonoidHom.map_closure, Set.image_pair, Set.image_pair, ha,
       hb] at h
@@ -299,7 +276,7 @@ theorem mulAut_quot_equiv
     Nonempty (MulAut (↥(Ut T L V z) ⧸ X1 T L V z) ≃* alternatingGroup (Fin 8)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hq2, hq4⟩ := s.quot_facts h1222 hd
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b : ↥(Ut T L V z) ⧸ X1 T L V z => mul_comm a b) hq2 hq4
   exact ⟨(CFSG.SectionRank.Ccomm.elemAutEquivGL e).trans
     CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo.symm⟩

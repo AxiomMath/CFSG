@@ -303,19 +303,6 @@ noncomputable abbrev T3Q (K : Type) [Field K] (b c : K) : QuadraticForm K (T3V K
 noncomputable abbrev T3G (K : Type) [Field K] (b c : K) : Subgroup (T3V K ≃ₗ[K] T3V K) :=
   orthElementaryGroup (T3Q K b c)
 
-omit [Finite K] [CharP K 2] in
-theorem t3q_anisotropic (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    (minusTailForm K b c).Anisotropic :=
-  anisotropic_minusTailForm hirr
-
-omit [CharP K 2] in
-theorem t3q_regular (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    (polarBilin (minusTailForm K b c)).Nondegenerate :=
-  nondegenerate_minusTailForm hirr
-
-omit [Finite K] [CharP K 2] in
-theorem t3q_finrank : Module.finrank K (Fin 2 → K) = 2 := finrank_fin_two_fun
-
 instance t3G_finite (K : Type) [Field K] [Finite K] (b c : K) : Finite ↥(T3G K b c) := by
   have : Fintype K := Fintype.ofFinite K
   have : Finite (T3V K) := by infer_instance
@@ -328,9 +315,9 @@ instance t3G_finite (K : Type) [Field K] [Finite K] (b c : K) : Finite ↥(T3G K
 noncomputable def t3Sylow (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Sylow 2 ↥(T3G K b c) :=
   (isPGroup_tailUnipotent (p := 2) (qA := minusTailForm K b c) (r := 3)
-    (t3q_anisotropic hirr)).toSylow
+    (OmegaMinus6Tail.t2q_anisotropic hirr)).toSylow
     (not_dvd_index_tailUnipotent (p := 2) (qA := minusTailForm K b c) (r := 3)
-      (by norm_num) (t3q_anisotropic hirr) (t3q_regular hirr) (Or.inr t3q_finrank))
+      (by norm_num) (OmegaMinus6Tail.t2q_anisotropic hirr) (OmegaMinus6Tail.t2q_regular hirr) (Or.inr OmegaMinus6Tail.t2q_finrank))
 
 @[simp]
 theorem t3Sylow_coe (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -374,7 +361,7 @@ theorem tailRankOneParabolic_le_of_borel_le_of_not_le_point
     (hnot : ¬ M ≤ MulAction.stabilizer (T3V K ≃ₗ[K] T3V K) (t3F1 K)) :
     tailRankOneParabolic (minusTailForm K b c) (t3a0 K) 0 ≤ M := by
   classical
-  have hani := t3q_anisotropic (K := K) (b := b) (c := c) hirr
+  have hani := OmegaMinus6Tail.t2q_anisotropic (K := K) (b := b) (c := c) hirr
   have ha0 := t3a0_ne_zero K
   have hgen := tail_eq_closure_of_borel_le (qA := minusTailForm K b c) (r := 3)
     (a₀ := t3a0 K) hani ha0 hMG hBM
@@ -402,7 +389,7 @@ theorem t3B_eq_normalizer (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
       (orthElementaryGroup (quadTail 3 (minusTailForm K b c)))) :
         Set ↥(orthElementaryGroup (quadTail 3 (minusTailForm K b c))))
   exact (normalizer_tailUnipotent (qA := minusTailForm K b c) (r := 3)
-    (t3q_anisotropic hirr) ⟨t3a0 K, t3a0_ne_zero K⟩).symm
+    (OmegaMinus6Tail.t2q_anisotropic hirr) ⟨t3a0 K, t3a0_ne_zero K⟩).symm
 
 omit [Finite K] [CharP K 2] in
 theorem t3B_le_t3P0 (_hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -413,7 +400,7 @@ theorem t3B_le_t3P0 (_hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
 omit [Finite K] [CharP K 2] in
 theorem t3U_le_t3P0 (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     t3U K b c ≤ t3P0 K b c :=
-  fun _x hx => t3B_le_t3P0 hirr (tailUnipotent_le_tailBorel (t3q_anisotropic hirr)
+  fun _x hx => t3B_le_t3P0 hirr (tailUnipotent_le_tailBorel (OmegaMinus6Tail.t2q_anisotropic hirr)
     (Subgroup.mem_subgroupOf.mp hx))
 
 theorem t3P0_isParabolic (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -529,7 +516,7 @@ theorem t3F1_fixed_eq (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
       (t3F1 K : Set (T3V K)) := by
   rw [t3F1_eq_span]
   exact fixed_tailUnipotent_eq (r := 3) (qA := minusTailForm K b c) (by norm_num)
-    (t3q_regular hirr) ⟨t3a0 K, t3a0_ne_zero K⟩
+    (OmegaMinus6Tail.t2q_regular hirr) ⟨t3a0 K, t3a0_ne_zero K⟩
 
 omit [CharP K 2] in
 theorem linFixV_tailUnipotent_eq (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -751,7 +738,7 @@ omit [Finite K] [CharP K 2] in
 theorem t3P0_ne_top (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     t3P0 K b c ≠ ⊤ := by
   intro htop
-  have hani := t3q_anisotropic (K := K) (b := b) (c := c) hirr
+  have hani := OmegaMinus6Tail.t2q_anisotropic (K := K) (b := b) (c := c) hirr
   have ha0 := t3a0_ne_zero K
   have hn2G : tailWeylElt 3 (minusTailForm K b c) (t3a0 K) 2 ∈ T3G K b c :=
     tailWeylElt_mem (qA := minusTailForm K b c) (a₀ := t3a0 K) 2
@@ -782,7 +769,7 @@ omit [Finite K] [CharP K 2] in
 theorem t3P0_not_le_t3Pℓ0 (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     ¬ t3P0 K b c ≤ t3Pℓ0 K b c := by
   intro hle
-  have hani := t3q_anisotropic (K := K) (b := b) (c := c) hirr
+  have hani := OmegaMinus6Tail.t2q_anisotropic (K := K) (b := b) (c := c) hirr
   have ha0 := t3a0_ne_zero K
   have hn0P : (⟨tailWeylElt 3 (minusTailForm K b c) (t3a0 K) 0,
       tailWeylElt_mem (qA := minusTailForm K b c) (a₀ := t3a0 K) 0⟩ :

@@ -16,17 +16,6 @@ section Linear
 
 variable {d : ℕ} {K : Type} [Field K]
 
-theorem congr_symm_conjAut_mem (A : GL (Fin d) K) :
-    (MulAut.congr (TypeA.recipeEquiv d K)).symm (conjAut d K A) ∈
-      LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ := by
-  refine ⟨A, Set.mem_univ _, fun h h' hrel => ?_⟩
-  rw [MulAut.congr_symm_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_eq, TypeA.recipeEquiv_mk, TypeA.recipeEquiv_mk, conjAut_proj]
-  apply congrArg (proj d K)
-  ext i j
-  rw [TypeA.coe_slConjugation', TypeA.coe_slKerEquiv, TypeA.coe_slKerEquiv, hrel]
-  rfl
-
 theorem ggInndiagNormal_linear [Finite K] (hd : 3 ≤ d) :
     GGInndiagNormal (LargeEvenProj (LargeEvenSLGroup (Fin d) K))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ) := by
@@ -48,7 +37,7 @@ theorem ggInndiagNormal_linear [Finite K] (hd : 3 ≤ d) :
           c.toMonoidHom := by
     rw [linearAutGroup, Subgroup.closure_le]
     rintro _ ⟨A, rfl⟩
-    exact ⟨c.symm (conjAut d K A), subset_ggInndiag (congr_symm_conjAut_mem A),
+    exact ⟨c.symm (conjAut d K A), subset_ggInndiag (NbrGraphLinear.symm_congr_conjAut_mem A),
       c.apply_symm_apply _⟩
   have hmem : c (α * φ * α⁻¹) ∈ linearAutGroup d K := by
     rw [map_mul, map_mul, map_inv]

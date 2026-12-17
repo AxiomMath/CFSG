@@ -41,7 +41,7 @@ theorem zf_line_of_U {X L V P : Subgroup G} (hV : IsElemAbelian 2 V)
     · intro a ha
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
-      exact (B2F.isElemAbelian_comm hV (hUV (hlU ha)) hd.1).symm
+      exact (LocalAnalysis.RankThreeTheoremC.parity_comm hV (hUV (hlU ha)) hd.1).symm
     · refine le_antisymm (fun x hx => ⟨hlU hx.1, hx.2.2⟩) ?_
       intro x hx
       exact ⟨hZl hx, ⟨hUV hx.1, hx.2⟩⟩

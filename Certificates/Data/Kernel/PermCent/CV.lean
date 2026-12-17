@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PinvSSound
 public import Certificates.Data.Kernel.Census.CatFacts.PkDefs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_16
 
 public section
 
@@ -24,29 +25,14 @@ variable {n : Nat}
 
 noncomputable abbrev img (n p i : Nat) : Nat := pg (wC n) (mask (wC n)) p i
 
-theorem fld_pmk {w : Nat} {f : Nat → Nat} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w) :
-    Fld w (pmk n w f) (fun i => if i < n then f i else 0) := by
-  have hc := clog_spec hn
-  have h := fld_pmkT n w f hf (clog n) 0
-  have e : pmk n w f = pmkT n w f (clog n) 0 := by
-    unfold pmk
-    rw [strictN_eqP]
-  rw [e]
-  refine fld_congr h ?_
-  intro i
-  by_cases hi : i < n
-  · have h2 : i < 2 ^ clog n := by omega
-    simp [hi, h2]
-  · simp [hi]
-
 theorem pg_pmk {w i : Nat} {f : Nat → Nat} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w)
     (hi : i < n) : pg w (mask w) (pmk n w f) i = f i := by
-  rw [pg_of_fld (fld_pmk hn hf) (by simp only [hi, ↓reduceIte]; exact hf i hi)]
+  rw [pg_of_fld (KLC.E8.fld_pmk hn hf) (by simp only [hi, ↓reduceIte]; exact hf i hi)]
   simp [hi]
 
 theorem pmk_shr {w : Nat} {f : Nat → Nat} (hn : n < 16777216) (hw : 0 < w)
     (hf : ∀ x < n, f x < 2 ^ w) : pmk n w f >>> (n * w) = 0 :=
-  shr_zero_of_fld hw (fld_pmk hn hf) (fun i hi => by
+  shr_zero_of_fld hw (KLC.E8.fld_pmk hn hf) (fun i hi => by
     have : ¬ i < n := by omega
     simp [this])
 
@@ -283,3 +269,13 @@ theorem powOneC_eq (a : CV n) (k : Nat) : powOneC a k = decide (a ^ k = 1) := by
 end CFSG.Certificates.Kernel.PkCV
 
 end
+
+namespace CFSG.Certificates.Kernel.PkCV
+variable {n : Nat} [Small n]
+
+public theorem inv_step (p t : CV n) (y : Fin n) :
+    img n (t⁻¹).1 ((ev p)⁻¹ y) = ((ev (p * t))⁻¹ y : Nat) := by
+  rw [ev_mul, mul_inv_rev, Equiv.Perm.mul_apply, ← ev_inv]
+  rfl
+
+end CFSG.Certificates.Kernel.PkCV

@@ -99,11 +99,11 @@ theorem str83G4_commutator_q1_not_le
     ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right).trans
       (le_normalizer_pCoreOf 2 (P1 L1 L2 S))
   have hQ1ww : CFSG.conjugate (CFSG.conjugate (Q1 L1 L2 S) d.w) d.w = Q1 L1 L2 S := by
-    rw [CFSG.conjugate_conjugate]
-    exact CFSG.conjugate_eq_self_of_mem_normalizer (hSNQ1 hw2)
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul]
+    exact SteinbergBS.conjugate_of_mem_normalizer (hSNQ1 hw2)
   have hSww : CFSG.conjugate (CFSG.conjugate S d.w) d.w = S := by
-    rw [CFSG.conjugate_conjugate]
-    exact CFSG.conjugate_eq_self_of_mem_normalizer (Subgroup.le_normalizer hw2)
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul]
+    exact SteinbergBS.conjugate_of_mem_normalizer (Subgroup.le_normalizer hw2)
   have hsup : CFSG.conjugate (Q1 L1 L2 S ⊓ Q2 L1 L2 S) d.w ⊔ Q1 L1 L2 S = S := by
     have h : CFSG.conjugate (Q1 L1 L2 S ⊓ Q2 L1 L2 S ⊔ CFSG.conjugate (Q1 L1 L2 S) d.w) d.w =
         CFSG.conjugate (CFSG.conjugate S d.w) d.w := congrArg (fun H => CFSG.conjugate H d.w) hA

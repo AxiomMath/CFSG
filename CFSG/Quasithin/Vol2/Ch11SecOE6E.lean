@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch1Sec3Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.OE6
 open CFSG.Open CFSG.Quasithin
 
 variable {Γ : Type} [Group Γ]
-
-theorem map_normal_of_characteristic {N : Subgroup Γ} [N.Normal] (C : Subgroup ↥N)
-    [C.Characteristic] : (C.map N.subtype).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨c, hc, rfl⟩ := hx
-  have hchar : C.Characteristic := inferInstance
-  have hmap := Subgroup.characteristic_iff_map_eq.mp hchar (MulAut.conjNormal g : MulAut ↥N)
-  have hc' : (MulAut.conjNormal g : MulAut ↥N) c ∈ C := by
-    rw [← hmap]
-    exact ⟨c, hc, rfl⟩
-  refine ⟨_, hc', ?_⟩
-  rw [Subgroup.coe_subtype, MulAut.conjNormal_apply]
 
 variable [Finite Γ]
 
@@ -39,7 +28,7 @@ omit [Finite Γ] in
 theorem map_pCore_le {N : Subgroup Γ} [N.Normal] (p : ℕ) :
     (CFSG.pCore p ↥N).map N.subtype ≤ CFSG.pCore p Γ := by
   have : (CFSG.pCore p ↥N).Characteristic := CFSG.BaerSuzuki.Helpers.pCore_characteristic p
-  exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup
+  exact SteinbergCC.le_pCore_of_normal_of_isPGroup
     (map_normal_of_characteristic (CFSG.pCore p ↥N))
     ((CFSG.BaerSuzuki.Helpers.pCore_isPGroup p).map _)
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.Symplectic
 public import CFSG.ClassicalInvolution.WeakCT.Standard
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCPairs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -58,15 +59,6 @@ end Generation
 
 section Chain
 
-theorem iSup_subgroupOf_eq_top {G : Type*} [Group G] {ι : Type*} (U : ι → Subgroup G) :
-    ⨆ i, (U i).subgroupOf (⨆ i, U i) = ⊤ := by
-  rw [eq_top_iff]
-  rintro ⟨x, hx⟩ -
-  induction hx using Subgroup.iSup_induction' with
-  | hp i x hx => exact Subgroup.mem_iSup_of_mem i ((Subgroup.mem_subgroupOf).mpr hx)
-  | h1 => exact one_mem _
-  | hmul x y hx hy hx' hy' => exact mul_mem hx' hy'
-
 theorem weakCT_symplectic_subgroup {n p f : ℕ} (hadm : StatedLieAdmissible .PSp n p f)
     (hn : 3 ≤ n) (hp2 : p ≠ 2) {F : Type} [Field F] [Finite F] (hF : Nat.card F = p ^ f)
     (hq : 4 ≤ Nat.card F) {G : Type} [Group G] (U : Fin n → Subgroup G)
@@ -82,7 +74,7 @@ theorem weakCT_symplectic_subgroup {n p f : ℕ} (hadm : StatedLieAdmissible .PS
   set Gs : Subgroup G := ⨆ k, U k with hGs
   have hUle : ∀ k, U k ≤ Gs := fun k => le_iSup U k
   obtain ⟨Ψ', hsurj, hker, hqs, -, hlie, hblk⟩ := WeakCT.weakCT_symplectic hadm hn hp2 hF hq
-    (U := fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_eq_top U)
+    (U := fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_self U)
     (fun i j hij x hx y hy => Subtype.ext (hcomm i j hij x.1 hx y.1 hy))
     (fun i j hij hj => by
       obtain ⟨W, hW⟩ := hpair i j hij hj

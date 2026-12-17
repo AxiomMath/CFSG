@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74L38
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74ThreeL38Bal
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74ThreeL38Conn
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -42,12 +43,12 @@ theorem pPrimeCore_eq_bot_of_hyp31iOdd {G : Type} [Group G] [Finite G] {z : G} {
       eS]
     exact hrankP
   obtain ⟨E, hES, hEab, hEcard⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained 2 Nat.prime_two (S : Subgroup G)
+    PreuniquenessRankFour.Helpers.pRank_attained 2 Nat.prime_two (S : Subgroup G)
   have hE8 : 8 ≤ Nat.card E := by
     rw [hEcard]
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ Open.pRank 2 (S : Subgroup G) := Nat.pow_le_pow_right (by norm_num) h3
-  have hE2 : 2 ≤ Open.pRank 2 E := le_trans (by omega) (L38.le_pRank_of_le le_rfl hEab hEcard)
+  have hE2 : 2 ≤ Open.pRank 2 E := le_trans (by omega) (OddStandard.SmallF3.Omega.ffOutFFRankAutRed_le_pRank le_rfl hEab hEcard)
   obtain ⟨U₀, hU₀E, hU₀ab, hU₀4⟩ := exists_fourSub_of_two_le_pRank hE2
   have hWE : Wsub U₀ = Wsub E := Wsub_eq_of_le hbal hEab hE8 hU₀E hU₀4
   obtain ⟨hWodd, -, -⟩ := Wsub_complete hbal hEab hE8
@@ -65,7 +66,7 @@ theorem pPrimeCore_eq_bot_of_hyp31iOdd {G : Type} [Group G] [Finite G] {z : G} {
     have hgamma := gamma_le_normalizer_W hbal hconn ⟨U₀, hU₀E.trans hES, hU₀ab, hU₀4⟩
     have hne : Open.properTwoGenCoreGamma (S : Subgroup G) 2 ≠ ⊤ := fun htop =>
       hnormW (top_le_iff.mp (htop ▸ hgamma))
-    rcases CFSG.Milestones.cl_lit_aschbacher_proper_two_generated_core G h.nonab S h3 hne with
+    rcases ProperTwoGeneratedCore.Lemma37.aschbacher_proper_two_generated_core G h.nonab S h3 hne with
       h1 | ⟨⟨eJ⟩⟩
     · exact ClassicalInvolution.false_of_gamma_one_ne_top S h3 h1 h.hz le_rfl
         (L38.not_isSolvable_cen hL)
@@ -96,7 +97,7 @@ theorem pPrimeCore_eq_bot_of_hyp31iOdd {G : Type} [Group G] [Finite G] {z : G} {
     have : Nontrivial E := Finite.one_lt_card_iff_nontrivial.mp (by omega)
     obtain ⟨⟨a, haE⟩, ha⟩ := exists_ne (1 : E)
     exact ⟨a, haE, fun h => ha (Subtype.ext h)⟩
-  have ha2 : orderOf a = 2 := orderOf_eq_two_of_isElemAbelian hEab haE ha1
+  have ha2 : orderOf a = 2 := Sec6SigOdd.orderOf_eq_two_of_mem hEab haE ha1
   have hbot : OddStandard.Solomon75.oddCoreOf (cen a) = ⊥ := by
     refine eq_bot_iff.mpr ?_
     calc OddStandard.Solomon75.oddCoreOf (cen a) ≤ Wsub E := oddCoreOf_cen_le_Wsub haE ha1

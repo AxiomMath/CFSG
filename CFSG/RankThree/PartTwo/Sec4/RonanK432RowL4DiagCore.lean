@@ -12,7 +12,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ProofSwap
 public import CFSG.RankThree.PartTwo.Sec11.Item1117StepsProofCube
@@ -25,6 +24,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423ResProof432
 public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Cover
 public import Certificates.Certificate8166
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -217,7 +217,7 @@ theorem exists_cube_root_galoisField {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) (hmo
 theorem listRow_projSL_four_galoisField_of_mod_one {p : ℕ} [Fact p.Prime] (hp3 : 3 < p)
     (hmod : p % 3 = 1) : ListRow (projSL 4 (GaloisField p 1)) := by
   obtain ⟨ω, hω⟩ := exists_cube_root_galoisField hp3 hmod
-  exact listRow_projSL_four_of_cube_root hω (three_ne_zero_galoisField_sl4w p hp3)
+  exact listRow_projSL_four_of_cube_root hω (three_ne_zero_galoisField_of_three_lt p hp3)
 
 theorem rowOf_four_SL_of_mod_one : ∀ (p : ℕ) [Fact p.Prime], 3 < p → p % 3 = 1 →
     RowOf (projSL 4 (GaloisField p 1)) := by

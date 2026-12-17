@@ -69,6 +69,6 @@ theorem card_eq_mul_two_pow [Finite X] {H N P Q : Subgroup X} (hHN : H ≤ N)
     have := relIndex_mul_card (H := H) (K := N)
     rw [h0, zero_mul] at this
     exact Nat.card_pos.ne' this.symm
-  rw [hP, hQ, h1, Nat.factorization_mul h2 h3, Finsupp.add_apply, pow_add]
+  rw [hP, hQ, h1, Nat.factorization_mul h2 h3, add_apply, pow_add]
 
 end CFSG.ComponentClassification.HSFLit

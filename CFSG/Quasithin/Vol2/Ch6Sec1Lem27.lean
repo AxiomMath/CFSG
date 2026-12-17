@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem24
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem20Stmt
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -129,10 +130,6 @@ theorem exists_orderOf_eq_of_lieModel_psl_two {X : Type} [Group X] {p : ℕ} (hp
     exact ⟨e.symm y, by rw [MulEquiv.orderOf_eq]; exact hy⟩
   all_goals omega
 
-theorem le_of_isSubnormal' {G : Type*} [Group G] {A B : Subgroup G}
-    (h : CFSG.Open.IsSubnormal A B) : A ≤ B :=
-  h.le
-
 @[expose] def ExistsComponent6_1_25 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (T M L V : Subgroup G) (n : ℕ), Hyp6116 G T M L V n →
     ∀ l ∈ L, l ∉ Subgroup.normalizer (ch6ZS T L V : Set G) →
@@ -200,9 +197,9 @@ theorem card_conjClosure_le (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h6111 : Stm
     · obtain ⟨e, heE, heV⟩ := Set.not_subset.mp hEV
       exact (h6126 G T M L V n h l hl hlN e heE heV).2
   have hcV : Nat.card V = 2 ^ n * 2 ^ n := h.toHyp611Nat.natural.card_eq
-  have hcE := card_mul_relIndex_of_le hVE
-  have hcA := card_mul_relIndex_of_le hEA
-  have hcU := card_mul_relIndex_of_le (inf_le_left : A ≤ U)
+  have hcE := card_mul_relIndex' hVE
+  have hcA := card_mul_relIndex' hEA
+  have hcU := card_mul_relIndex' (inf_le_left : A ≤ U)
   rw [hUA] at hcU
   rw [hAE] at hcA
   rw [hcV] at hcE
@@ -227,7 +224,7 @@ theorem false_of_lemma_6_1_25 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h6111 : S
   set I := Subgroup.centralizer (ch6ZS T L V : Set G) with hI
   set U := conjClosure V I with hU
   set C := centralizerMod (ch6ZS T L V) K U with hC
-  have hKI : K ≤ I := le_of_isSubnormal' hKC.2.2.1
+  have hKI : K ≤ I := IsSubnormal.le hKC.2.2.1
   have hKN : K ≤ Subgroup.normalizer (ch6ZS T L V : Set G) :=
     hKI.trans (Subgroup.centralizer_le_normalizer _)
   have hKU : K ≤ Subgroup.normalizer (U : Set G) := hKI.trans (le_normalizer_conjClosure V I)

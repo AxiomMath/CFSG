@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3ZAdjSp
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
 public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.LieType.Universal.Symplectic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,14 +30,6 @@ theorem slMap_injective (e : K ≃+* K') (m : ℕ) :
   simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h'
   exact Matrix.map_injective e.injective h'
 
-theorem slMap_surjective (e : K ≃+* K') (m : ℕ) :
-    Function.Surjective (Matrix.SpecialLinearGroup.map e.toRingHom : SL(m, K) →* SL(m, K')) := by
-  intro b
-  refine ⟨Matrix.SpecialLinearGroup.map e.symm.toRingHom b, ?_⟩
-  apply Subtype.ext
-  ext i j
-  simp
-
 theorem slMap_blockSL_zero (φ : K →+* K') (A : SL(2, K)) :
     Matrix.SpecialLinearGroup.map φ (blockSL K 3 2 0 (by omega) A) =
       blockSL K' 3 2 0 (by omega) (Matrix.SpecialLinearGroup.map φ A) := by
@@ -52,10 +47,6 @@ theorem slMap_blockSL_one (φ : K →+* K') (A : SL(2, K)) :
   rw [coe_blockSL_three_one, coe_blockSL_three_one]
   ext a b
   fin_cases a <;> fin_cases b <;> simp
-
-theorem range_comp_of_surjective {A B C : Type*} [Group A] [Group B] [Group C] (g : B →* C)
-    {f : A →* B} (hf : Function.Surjective f) : (g.comp f).range = g.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hf, Subgroup.map_top]
 
 end Transport
 
@@ -89,7 +80,7 @@ theorem exists_pairA_zmod (e : ZMod 3 ≃+* F) {W U V : Subgroup G}
           (MonoidHom.range_comp _ _).symm
       _ = (θ.comp (blockSL F 3 2 0 (by omega))).range := by
           rw [c0]
-          exact range_comp_of_surjective _ (slMap_surjective e 2)
+          exact ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e 2)
       _ = (B12 F).map θ := MonoidHom.range_comp _ _
       _ = U := h0
   · calc (blockSL (ZMod 3) 3 2 1 (by omega)).range.map (θ.comp Φ3)
@@ -97,7 +88,7 @@ theorem exists_pairA_zmod (e : ZMod 3 ≃+* F) {W U V : Subgroup G}
           (MonoidHom.range_comp _ _).symm
       _ = (θ.comp (blockSL F 3 2 1 (by omega))).range := by
           rw [c1]
-          exact range_comp_of_surjective _ (slMap_surjective e 2)
+          exact ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e 2)
       _ = (B23 F).map θ := MonoidHom.range_comp _ _
       _ = V := h1
 
@@ -129,7 +120,7 @@ theorem exists_pairB_zmod (e : ZMod 3 ≃+* F) {W U V : Subgroup G}
         = ((θ0.comp Sp2).comp (longBlock (ZMod 3) 2 1)).range := (MonoidHom.range_comp _ _).symm
       _ = (θ0.comp (longBlock F 2 1)).range := by
           rw [cL]
-          exact range_comp_of_surjective _ (slMap_surjective e 2)
+          exact ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e 2)
       _ = ((longBlock F 2 1).range.map (MulAut.conj c⁻¹).toMonoidHom).map θ := by
           rw [MonoidHom.range_comp, Subgroup.map_map]
       _ = U := hU
@@ -138,21 +129,13 @@ theorem exists_pairB_zmod (e : ZMod 3 ≃+* F) {W U V : Subgroup G}
           (MonoidHom.range_comp _ _).symm
       _ = (θ0.comp (shortBlock F (zero_ne_one : (0 : Fin 2) ≠ 1))).range := by
           rw [cS]
-          exact range_comp_of_surjective _ (slMap_surjective e 2)
+          exact ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e 2)
       _ = ((shortBlock F (zero_ne_one : (0 : Fin 2) ≠ 1)).range.map
             (MulAut.conj c⁻¹).toMonoidHom).map θ := by
           rw [MonoidHom.range_comp, Subgroup.map_map]
       _ = V := hV
 
 end Pairs
-
-theorem natCard_galoisField_three : Nat.card (GaloisField 3 1) = 3 := by
-  simpa using GaloisField.card 3 1 one_ne_zero
-
-theorem nonempty_ringEquiv_galoisField_three : Nonempty (ZMod 3 ≃+* GaloisField 3 1) := by
-  have := Fintype.ofFinite (GaloisField 3 1)
-  exact ⟨FiniteField.ringEquivOfCardEq (by
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, natCard_galoisField_three])⟩
 
 theorem weakCT3_symplectic_chain_of {G : Type} [Group G]
     (hU : ∀ g : Fin 12 → G, RelsHold g v6Words →
@@ -188,7 +171,7 @@ theorem weakCT3_symplectic_chain_of {G : Type} [Group G]
           (MonoidHom.range_comp _ _).symm
       _ = (ψ.comp (longBlock (ZMod 3) 3 2)).range := by
           rw [c]
-          exact range_comp_of_surjective _ (slMap_surjective e.symm 2)
+          exact ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e.symm 2)
       _ = (longBlock (ZMod 3) 3 2).range.map ψ := MonoidHom.range_comp _ _
       _ = U 2 := hψ
 

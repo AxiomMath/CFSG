@@ -101,7 +101,7 @@ theorem nondegenerate_of_map (hq : ∀ v, q' (f v) = q v)
 theorem totallySingular_map (hq : ∀ v, q' (f v) = q v) {U : Submodule (ZMod 2) V}
     (hU : ∀ v ∈ U, q v = 0) : ∀ w ∈ U.map (f : V →ₗ[ZMod 2] W), q' w = 0 := by
   rintro _ ⟨v, hv, rfl⟩
-  rw [LinearEquiv.coe_coe, hq]
+  rw [LinearEquiv.coe_toLinearMap, hq]
   exact hU v hv
 
 theorem polarBilin_nondegenerate_iff (q : QuadraticForm (ZMod 2) V) :

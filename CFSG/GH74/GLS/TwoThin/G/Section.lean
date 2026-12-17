@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.AssemblyComponents
 public import CFSG.GroupTheory.NonabelianSimpleOrderSixty
 public import CFSG.Timmesfeld.Final.Simple
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -72,7 +73,7 @@ theorem inB2_cases
       have h2 := Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top a') b'
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h2]
   rcases hc with ⟨p, f, hp, hf, hP, hL⟩ | hSL | hA7 | hA | hL34
-  · exact absurd (CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL) hsimple
+  · exact absurd (Evidence.isSimpleGroup_of_lieModel hL) hsimple
   · exact Or.inl hSL
   · obtain ⟨e⟩ := hA7
     have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)

@@ -74,7 +74,7 @@ theorem short_decomp (_hσ : ∀ c, σ (σ c) = c) {t : GL (Fin 4) F} {α β : F
     have hνQ : (m 0 0 * m 1 1 - m 0 1 * m 1 0) * (m 2 2 * m 3 3 - m 2 3 * m 3 2) = 1 := by
       rw [← hdetexp]
       exact hdet
-    rw [antidiag_four] at hiso
+    rw [CGT.PushingUpLit.A78.antidiag_four] at hiso
     have E02 : σ (m 0 0) * m 3 2 + σ (m 1 0) * m 2 2 = 0 := by
       have e := congrFun (congrFun hiso 0) 2
       simp [conjTr, Matrix.mul_apply, Fin.sum_univ_four, h02, h12, h20, h30] at e
@@ -128,7 +128,7 @@ theorem short_decomp (_hσ : ∀ c, σ (σ c) = c) {t : GL (Fin 4) F} {α β : F
       refine ⟨?_, ?_⟩
       · rw [coe_shortTorus, Matrix.det_diagonal, Fin.prod_univ_four]
         simp [hx, hl0]
-      · rw [coe_shortTorus, antidiag_four]
+      · rw [coe_shortTorus, CGT.PushingUpLit.A78.antidiag_four]
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [conjTr, Matrix.mul_apply, Fin.sum_univ_four, diagonal, hx, hσl, hl0]

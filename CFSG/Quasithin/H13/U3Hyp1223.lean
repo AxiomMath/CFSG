@@ -20,7 +20,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Vol2.Ch1Unique
 public import CFSG.Sporadic.Schreier.J4SProfileNode
@@ -267,7 +266,7 @@ theorem u3_hyp1223
   nonabelian := hH.nonabelian
   qtke := hH.qtke
   sylow := hH.sylow
-  notAlt := fun h' => hH.not_excluded (qt13Excluded_of_alt12_2_2 h')
+  notAlt := fun h' => hH.not_excluded (Hyp14310One.qt13Excluded_of_alt h')
   maximal := (u3_original_local_maximality_and_unique_normalizer_of_1332 h1332 hH).1.1
   faithful := hH.faithful
   quasisimple := by
@@ -275,7 +274,7 @@ theorem u3_hyp1223
     obtain ⟨e2⟩ := u33Pres_mulEquiv_PSU3
     have : IsSimpleGroup U33G := isSimpleGroup_u33Pres
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (e1.trans e2.symm).symm
-      (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup u33Pres_nonabelian)
+      (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple u33Pres_nonabelian)
   normalizes := hF.1
   irrPlus := u3_isIrrPlusIn h1332 hH hU3 hF
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenS4A
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenS4C
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenThreeD
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -50,7 +51,7 @@ theorem card_iHull15_eq_four (c : Cfg1511 M V₀ V U S H P Q₀ p)
 
 theorem isElemAbelian_iHull15 (c : Cfg1511 M V₀ V U S H P Q₀ p) :
     IsElemAbelian 2 (iHull15 V₀ U H) :=
-  B2F.isElemAbelian_mono (Hyp1510.iHull15_le_zSub15 V₀ U H)
+  Fan86.Sigma3.elem_mono (Hyp1510.iHull15_le_zSub15 V₀ U H)
     (c.hyp.fam.isElemAbelian_zSub15 c.cex)
 
 theorem not_isMulCommutative_tSub15_inf_kHull15
@@ -132,11 +133,11 @@ theorem elemFamilyIn_s4
   have hD : IsElemAbelian 2 (T ⊓ centralizer (V : Set G)) :=
     c.isElemAbelian_tSub15_inf_centralizer hX hTKC hEV
   have hCD : C ≤ T ⊓ centralizer (V : Set G) := le_inf hCT (c.cSub15_le_centralizer_V hX)
-  have hC : IsElemAbelian 2 C := B2F.isElemAbelian_mono hCD hD
+  have hC : IsElemAbelian 2 C := Fan86.Sigma3.elem_mono hCD hD
   have hfam := elemFamilyIn_two_eq_of_order_eight hT hEC hdisj hC hE hnc hIE hI hI4 hWE hW hW4 hIW
   have hV₀V : V₀ ≤ centralizer (V : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun y hy =>
-      (B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le hx) hy).symm
+      (RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le hx) hy).symm
   have hDeq : T ⊓ centralizer (V : Set G) = V₀ ⊔ C := by
     refine le_antisymm (fun d hd => ?_) (sup_le (le_inf (hWE.trans inf_le_left) hV₀V) hCD)
     have hdEC : d ∈ ((E ⊔ C : Subgroup G) : Set G) := by

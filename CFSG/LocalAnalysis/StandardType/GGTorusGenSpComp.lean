@@ -33,7 +33,7 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Sp
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
 open scoped commutatorElement
 
-private lemma orderOf_diagSp_dvd {K : Type} [Field K] [Finite K] {m : ℕ} (t : Fin m → Kˣ) :
+public lemma orderOf_diagSp_dvd {K : Type} [Field K] [Finite K] {m : ℕ} (t : Fin m → Kˣ) :
     orderOf (((diagSp K m t : StatedSp m K) : GL (Fin m ⊕ Fin m) K)) ∣ Nat.card K - 1 := by
   classical
   have hmat : (((diagSp K m t : StatedSp m K) : GL (Fin m ⊕ Fin m) K) :
@@ -50,7 +50,7 @@ private lemma orderOf_diagSp_dvd {K : Type} [Field K] [Finite K] {m : ℕ} (t : 
       rcases a with i | i <;> simp)
   · simp [hab]
 
-private lemma odd_orderOf_diagSp {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
+public lemma odd_orderOf_diagSp {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
     (t : Fin m → Kˣ) : Odd (orderOf (((diagSp K m t : StatedSp m K) :
       GL (Fin m ⊕ Fin m) K))) := by
   let F : Fintype K := Fintype.ofFinite K
@@ -112,7 +112,7 @@ private theorem exists_ne_inl_eq_one_of_four_le_card {K : Type} [Field K] [Decid
   obtain ⟨i, k, hik⟩ := Fintype.exists_pair_of_one_lt_card (by omega : 1 < Fintype.card I)
   exact ⟨i.1, k.1, fun h => hik (Subtype.ext h), i.2, k.2⟩
 
-private theorem exists_diagSp_mem_aux {K : Type} [Field K] {m : ℕ}
+public theorem exists_diagSp_mem_aux {K : Type} [Field K] {m : ℕ}
     [Finite K] [CharP K 2] (p : ℕ) (t : Fin m → Kˣ) {J : Subgroup (StatedSp m K)}
     (hJ : CFSG.Assembly.IsComponentOf J
       (Subgroup.centralizer ({diagSp K m t} : Set (StatedSp m K)))) :
@@ -125,7 +125,7 @@ private theorem exists_diagSp_mem_aux {K : Type} [Field K] {m : ℕ}
     rcases Nat.eq_zero_or_pos m with hm | hm
     · exfalso
       subst hm
-      have hsub : Subsingleton (StatedSp 0 K) := subsingleton_statedSp_zero
+      have hsub : Subsingleton (StatedSp 0 K) := LocalAnalysis.WeakClosure81.wc85s0_subsingleton_statedSp_zero
       have hbot : J = ⊥ := by
         refine le_antisymm (fun x hx => ?_) bot_le; rw [Subgroup.mem_bot]
         exact @Subsingleton.elim _ hsub x 1
@@ -227,7 +227,7 @@ private theorem exists_diagSp_mem_aux {K : Type} [Field K] {m : ℕ}
         · exact absurd h1 (fun h1 => h ⟨a, h1⟩)
       simp [Matrix.diagonal_apply, h0]
     obtain ⟨a0, ha0⟩ := hne0; have hbasis : Matrix.toLin' ε (Pi.single a0 1) = Pi.single a0 1 := by
-      rw [hεv, Matrix.toLin'_apply, Matrix.diagonal_mulVec_single, ha0, one_mul]
+      rw [hεv, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.diagonal_mulVec_single, ha0, one_mul]
     have hrange : LinearMap.range (Matrix.toLin' ε) ≠ ⊥ := by
       intro hbot; have h1 : Matrix.toLin' ε (Pi.single a0 1) = 0 := by
         have hzero : Matrix.toLin' ε = 0 := (LinearMap.range_eq_bot).mp hbot; rw [hzero]; simp
@@ -271,7 +271,7 @@ private theorem exists_diagSp_mem_aux {K : Type} [Field K] {m : ℕ}
           exfalso; rw [hii] at ha; exact one_ne_zero ha
         · simp [x, Pi.mulSingle_eq_of_ne (by simpa using hji)]
   · obtain ⟨d, mm, E, hEfield, hEfin, hd, -, hrank, -, ⟨eiso⟩⟩ :=
-      @blockGroup_iso_Sp_linear K _ F _ m b hb hodd ε e1 (formAdj (RingHom.id K) Gr e1)
+      @ClassicalBlocks.ggJS1_linear_strong K _ F _ m b hb hodd ε e1 (formAdj (RingHom.id K) Gr e1)
         hε he1 hstar (fun h => hfixne h.symm) hεsum
     let S : Subgroup (GL (Fin mm) E) := StatedSL mm E
     let Gε : Subgroup (StatedSp m K) :=
@@ -294,7 +294,7 @@ private theorem exists_diagSp_mem_aux {K : Type} [Field K] {m : ℕ}
       by_contra h
       have hle : mm ≤ 1 := by omega
       have hsub : Subsingleton ↥S :=
-        CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one hle
+        LocalAnalysis.UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one hle
       have hSLbot : S = ⊥ := Subgroup.eq_bot_of_subsingleton S
       have hmapbot : (J.subgroupOf Gε).map eiso.toMonoidHom = ⊥ := by rw [hSL, hSLbot]
       have hJsub : J.subgroupOf Gε = ⊥ :=
@@ -426,14 +426,5 @@ private theorem exists_diagSp_mem_aux {K : Type} [Field K] {m : ℕ}
         have hje' : j = ⟨diagSp K m x, hxG⟩ := eiso.injective hje
         have hxJ : (j : StatedSp m K) ∈ J := hj
         rwa [hje'] at hxJ
-
-theorem exists_diagSp_mem_of_isComponentOf_centralizer_Sp {K : Type} [Field K] {m : ℕ}
-    [Finite K] [CharP K 2] (p : ℕ) (t : Fin m → Kˣ) {J : Subgroup (StatedSp m K)}
-    (hJ : CFSG.Assembly.IsComponentOf J
-      (Subgroup.centralizer ({diagSp K m t} : Set (StatedSp m K)))) :
-    ∃ (x : Fin m → Kˣ) (j : Fin m), (∃ k : ℕ, x ^ p ^ k = 1) ∧
-      (∀ u : Kˣ, (∃ k : ℕ, u ^ p ^ k = 1) → u ∈ Subgroup.zpowers (x j)) ∧
-      diagSp K m x ∈ J :=
-  exists_diagSp_mem_aux p t hJ
 
 end CFSG.StandardType

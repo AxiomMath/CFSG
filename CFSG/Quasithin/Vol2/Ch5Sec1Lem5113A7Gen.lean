@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113BlockSteps
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -25,11 +26,11 @@ theorem sup_eq_top_of_T7
   have hcM : Nat.card ↥(R ⊔ T7) =
       [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD i 0 := by
     rw [← card_map_subtype, hMi]
-    exact card_Z hi
+    exact H23P4.card_lat_a7 hi
   have hcY : Nat.card ↥(R ⊔ T7 ⊔ E) =
       [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD j 0 := by
     rw [← card_map_subtype, hYj]
-    exact card_Z hj
+    exact H23P4.card_lat_a7 hj
   have hYtop : Nat.card ↥(R ⊔ T7 ⊔ E) ≠ 2520 := fun h =>
     hY (Subgroup.eq_top_of_card_eq _ (h.trans card_A7s.symm))
   have hYM : Nat.card ↥(R ⊔ T7 ⊔ E) ≠ Nat.card ↥(R ⊔ T7) := fun h =>
@@ -62,8 +63,8 @@ theorem sup_eq_top_of_T7
       rfl
     have hxM : (⟨Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 6,
         Equiv.Perm.mem_alternatingGroup.mpr hs⟩ : ↥A7s) ∈ R ⊔ T7 :=
-      (mem_of_map_eq hMi _).mpr ((mem_Z7 hs).mpr ⟨Or.inl (by decide), Or.inr (by decide)⟩)
-    have h6 := (mem_Z10 hs).mp ((mem_of_map_eq hYj _).mp (hMY hxM))
+      (CFSG.QuasithinUnique.Vol2Native.A312L.Seven.mem_of_map_eq hMi _).mpr ((mem_Z7 hs).mpr ⟨Or.inl (by decide), Or.inr (by decide)⟩)
+    have h6 := (mem_Z10 hs).mp ((CFSG.QuasithinUnique.Vol2Native.A312L.Seven.mem_of_map_eq hYj _).mp (hMY hxM))
     exact absurd h6 (by decide)
 
 end A7Gen
@@ -72,7 +73,7 @@ theorem factA7Gen_holds :
     FactA7Gen := by
   intro X _ _ he R S E hS hSN hR hE
   obtain ⟨e⟩ := he
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq
     (isSylowTwoOf_top_map_of_surjective hS e.toMonoidHom e.surjective) isSylowTwoOf_T7
   set f : X ≃* ↥A7s := e.trans (MulAut.conj g) with hf
   have hfS : S.map f.toMonoidHom = T7 := by

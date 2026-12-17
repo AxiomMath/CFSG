@@ -65,3 +65,41 @@ deriving Inhabited
   Array.ofFn (n := d) fun i => V.ofFn d fun j => e[i.val * d + j]?.getD 0
 
 end CFSG.F3.Native
+
+end
+
+namespace CFSG.F3.Planes
+open CFSG.F3.Native
+
+public theorem fp3Add_zero (a : V) : a.add V.zero = a := by
+  simp [V.add, V.zero]
+
+end CFSG.F3.Planes
+
+namespace CertificateChecks.KernelONOut
+open CFSG.F3.Native
+set_option maxRecDepth 400000
+
+public theorem beq_self (a : V) : a.beq a = true := by simp [V.beq]
+
+end CertificateChecks.KernelONOut
+
+namespace CFSG.KS.ON
+open CFSG.F3.Native
+
+public theorem size_transpose' (d : Nat) (X : Array V) : (transpose d X).size = d := by
+  unfold transpose
+  exact Array.size_ofFn
+
+end CFSG.KS.ON
+
+namespace CFSG.KS.Fi22LH
+
+public theorem bne_toNat (a : UInt64) : (a != 0) = (a.toNat != 0) := by
+  rcases Decidable.em (a = 0) with h | h
+  · subst h
+    rfl
+  · have h' : a.toNat ≠ 0 := fun e => h (UInt64.toNat_inj.1 (by rw [e]; rfl))
+    rw [bne_iff_ne.2 h, bne_iff_ne.2 h']
+
+end CFSG.KS.Fi22LH

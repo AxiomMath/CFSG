@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -36,10 +37,6 @@ theorem exists_conj_of_inv_odd {G : Type*} [Group G] {a b o : G} (hb2 : b * b = 
     _ = b * o⁻¹ ^ k * o⁻¹ ^ k := by rw [mul_assoc, ← pow_add]
     _ = o ^ k * b * (o ^ k)⁻¹ := by rw [hconj k, inv_pow]
 
-theorem pow_conj_of_order8 {G : Type*} [Group G] {z s₀ : G} (hzs : z * s₀ * z⁻¹ = s₀⁻¹)
-    (k : ℕ) : z * s₀ ^ k * z⁻¹ = (s₀ ^ k)⁻¹ := by
-  rw [← conj_pow, hzs, inv_pow]
-
 theorem conj_pow_of_conj {G : Type*} [Group G] {σ s₀ : G} {j : ℕ} (h : σ * s₀ * σ⁻¹ = s₀ ^ j)
     (k : ℕ) : σ * s₀ ^ k * σ⁻¹ = (s₀ ^ k) ^ j := by
   rw [← conj_pow, h, pow_right_comm]
@@ -55,7 +52,7 @@ theorem order8_in_dihedral {G : Type*} [Group G] {S : Subgroup G} {z s₀ s : G}
     intro m
     rw [pow_mul, pow_two, hz2, one_pow]
   have hconjs : z * s₀ ^ i * z = (s₀ ^ i)⁻¹ := by
-    have h := pow_conj_of_order8 hzs i
+    have h := w16g_conj_pow_inv hzs i
     rwa [hzinv] at h
   rcases Nat.even_or_odd' j with ⟨m, hm | hm⟩
   ·

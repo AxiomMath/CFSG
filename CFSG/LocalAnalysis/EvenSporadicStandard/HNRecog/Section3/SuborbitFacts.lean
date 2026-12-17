@@ -159,3 +159,38 @@ structure U35Facts : Prop where
     s ≠ 1 → t ≠ 1 → IsConj s t
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
+open CFSG.EvenSporadicStandard.HNRecog
+open CFSG.EvenSporadicStandard.HNRecog.Section3
+
+public theorem not_HIsA_HIsB {G : Type} [Group G] {a z b z₁ x : G}
+    (hnc : ∀ i j : Fin 5, i ≠ j →
+      ¬ IsConj (![a, z, a * z, b, z₁] i) (![a, z, a * z, b, z₁] j))
+    (hA : HIsA a z b x) (hB : HIsB z z₁ x) : False := by
+  unfold HIsA at hA
+  unfold HIsB at hB
+  rcases hA with h | h | h <;> rcases hB with h' | h'
+  · exact (hnc 0 1 (by decide)) (by simpa using h.trans h'.symm)
+  · exact (hnc 0 4 (by decide)) (by simpa using h.trans h'.symm)
+  · exact (hnc 2 1 (by decide)) (by simpa using h.trans h'.symm)
+  · exact (hnc 2 4 (by decide)) (by simpa using h.trans h'.symm)
+  · exact (hnc 3 1 (by decide)) (by simpa using h.trans h'.symm)
+  · exact (hnc 3 4 (by decide)) (by simpa using h.trans h'.symm)
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3Model
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
+open CFSG.EvenSporadicStandard.HNRecog
+open CFSG.EvenSporadicStandard.HNRecog.Section3
+
+public theorem orderOf_eq_two_of_HIsB {G : Type} [Group G] {z z₁ x : G}
+    (hz2 : orderOf z = 2) (hz₁2 : orderOf z₁ = 2) (h : HIsB z z₁ x) : orderOf x = 2 := by
+  unfold HIsB at h
+  rcases h with h | h
+  · exact (Section3.orderOf_eq_of_isConj_class h).symm.trans hz2
+  · exact (Section3.orderOf_eq_of_isConj_class h).symm.trans hz₁2
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3Model

@@ -75,11 +75,11 @@ theorem rootTorusSL2_eq_thetaDiag {β : Fin Tag.E8.rank → ℤ} (hβ : IsRoot T
     rw [rootDiag_rootVec _ (isRoot_single Tag.E8 i), hs]
   rw [h2] at h1
   have hne : rootVec Tag.E8 L (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single Tag.E8 i)]
+    rw [Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single Tag.E8 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective L hne h1
   have h4 : 2 * iform β (Pi.single i 1) / iform β β = iform β (Pi.single i 1) := by
-    rw [iform_self_isRoot_E8 hβ]
+    rw [Timmesfeld.CrossChar.iform_self_E8 hβ]
     omega
   rw [h4] at h3
   exact Units.ext h3
@@ -113,7 +113,7 @@ theorem Qθ_le_scalSub {g : ModGL Tag.E8 L} {c : L}
     (h₂ : ∀ z : L, g * pinnedX Tag.E8 L (highRoot Tag.E8) z * g⁻¹ =
       pinnedX Tag.E8 L (highRoot Tag.E8) (c ^ 2 * z)) : Qθ Tag.E8 L ≤ scalSub g c := by
   have hQ : ∀ α ∈ Deg1 Tag.E8, ∀ w : L, pinnedX Tag.E8 L α w ∈ Qθ Tag.E8 L :=
-    fun α hα w => pinnedX_mem_Qθ_of_mem_Deg1 hα w
+    fun α hα w => IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hα w
   refine Qθ_le_of_gen (fun α hα z => ?_) (fun z => ?_)
   · refine ⟨hQ α hα z, ?_, ?_⟩
     · rw [h₁ α hα z]
@@ -151,7 +151,7 @@ theorem dθ_eq (a : Lˣ) :
 theorem iform_highRoot_deg1 {α : Fin Tag.E8.rank → ℤ} (hα : α ∈ Deg1 Tag.E8) :
     iform (highRoot Tag.E8) α = 1 := by
   have h := ScalarTorusAux.exponent_of_Deg1 hα
-  rwa [iform_self_isRoot_E8 (isRoot_highRoot Tag.E8), show 2 * iform (highRoot Tag.E8) α / 2 =
+  rwa [Timmesfeld.CrossChar.iform_self_E8 (isRoot_highRoot Tag.E8), show 2 * iform (highRoot Tag.E8) α / 2 =
     iform (highRoot Tag.E8) α by omega] at h
 
 theorem dθ_scal (a : Lˣ) {q : ModGL Tag.E8 L} (hq : q ∈ Qθ Tag.E8 L) :
@@ -162,7 +162,7 @@ theorem dθ_scal (a : Lˣ) {q : ModGL Tag.E8 L} (hq : q ∈ Qθ Tag.E8 L) :
     · rw [dθ_eq, rootDiagUnit_conj_pinnedX _ (CoordAux.mem_Deg1.1 hα).1, rootChar_thetaDiag,
         iform_highRoot_deg1 hα, zpow_one]
     · rw [dθ_eq, rootDiagUnit_conj_pinnedX _ (isRoot_highRoot Tag.E8), rootChar_thetaDiag,
-        iform_self_isRoot_E8 (isRoot_highRoot Tag.E8)]
+        Timmesfeld.CrossChar.iform_self_E8 (isRoot_highRoot Tag.E8)]
       simp [sq]
   exact (hle hq).2
 

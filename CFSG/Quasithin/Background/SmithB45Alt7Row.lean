@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.SmithB45Alt7Sym
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A7FourTypes
 public import CFSG.Quasithin.Background.SmithB45HatA6Six
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Background.Module
 
 public section
 
@@ -57,17 +59,13 @@ section Pair
 
 variable {V : Type} [CommGroup V]
 
-theorem mem_fixV_pair {a b : MulAut V} {x : V} :
-    x ∈ fixV (Subgroup.closure ({a, b} : Set (MulAut V))) ↔ a x = x ∧ b x = x :=
-  CFSG.Quasithin.B45HatA6.mem_fixV_closure_pair
-
 theorem mem_closure_pair_cases [Finite V] {a b : MulAut V} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) {g : MulAut V}
     (hg : g ∈ Subgroup.closure ({a, b} : Set (MulAut V))) :
     g = 1 ∨ g = a ∨ g = b ∨ g = a * b := by
   classical
   set E := Subgroup.closure ({a, b} : Set (MulAut V)) with hE
-  have h4 := B45HatA6.card_closure_pair_eq_four ha hb hab ha1 hb1 hne
+  have h4 := w183k3_card_closure_pair ha hb hab ha1 hb1 hne
   have haE : a ∈ E := Subgroup.subset_closure (by simp)
   have hbE : b ∈ E := Subgroup.subset_closure (by simp)
   have hab1 : a * b ≠ 1 := by
@@ -215,7 +213,7 @@ theorem le_rAV (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)} (hA : IsA2 
       exact Nat.pow_right_injective le_rfl (h.trans (pow_one 2).symm)
     · right
       exact Nat.pow_right_injective le_rfl (h.trans (by norm_num : (4 : ℕ) = 2 ^ 2))
-  have i1 : CFSG.IsElementaryAbelian 2 ↥A := B1.isElementaryAbelian_of_isElemAbelian2 hAe
+  have i1 : CFSG.IsElementaryAbelian 2 ↥A := CGT.PushingUpLit.CGT6.isElementaryAbelian_two_of hAe
   have i2 : CFSG.IsElementaryAbelian 2 ↥(A.subgroupOf L) := CFSG.IsElementaryAbelian.subgroupOf hAL
   have i3 : CFSG.IsElementaryAbelian 2 ↥((A.subgroupOf L).map ι.toMonoidHom) :=
     CFSG.IsElementaryAbelian.map ι.toMonoidHom
@@ -313,7 +311,7 @@ theorem exists_A0 :
     · exact (ι.symm _).2
     · exact (ι.symm _).2
   have hAe : IsElemAbelian2 A := B45HatA6.isElemAbelian2_closure_pair hu11 hu22 hu12
-  have hA4 : Nat.card A = 4 := B45HatA6.card_closure_pair_eq_four hu11 hu22 hu12 hu1n hu2n hu12n
+  have hA4 : Nat.card A = 4 := w183k3_card_closure_pair hu11 hu22 hu12 hu1n hu2n hu12n
   have hA1 : A ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hA4
@@ -322,7 +320,7 @@ theorem exists_A0 :
       G6.permAct 7 (swap 0 1 * swap 2 3) (β v) = β v ∧
         G6.permAct 7 (swap 0 1 * swap 4 5) (β v) = β v := by
     intro v
-    rw [hA, mem_fixV_pair]
+    rw [hA, B45HatA6.mem_fixV_closure_pair]
     constructor
     · rintro ⟨ha, hb⟩
       refine ⟨(β v).2, ?_, ?_⟩

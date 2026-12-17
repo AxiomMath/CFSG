@@ -113,7 +113,7 @@ theorem compRank_eq_six_of_exc_of_member {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7
   obtain ⟨e₁⟩ := CFSG.LocalAnalysis.GLTheoremA.I141F.nonempty_centerQuot_map ψ hψ (J := M) this
   obtain ⟨e₂⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.I141F.nonempty_centerQuot_map (ι.comp π) hιπ (J := M) this
-  have hhas := ggHasLabel_of_mulEquiv (e₁.symm.trans e₂) hlab
+  have hhas := ggTP_hasLabel_of_mulEquiv (e₁.symm.trans e₂) hlab
   rw [← Subgroup.map_map, hposition] at hhas
   exact compRank_eq_six_of_exc_of_ggHasLabel hτ S hp hp2 hT hap i hq hl htri hhas
 

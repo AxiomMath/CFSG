@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviResidual
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParC4
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,7 +55,7 @@ theorem leviAlt_sup_of_normalizes_of_or {K : Type} [Group K] [Finite K] {Lr U' :
   have hnorm : ((Lr ⊓ U').subgroupOf Lr).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hinf).2 fun x hx =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx, hLN hx⟩
-  rcases normal_le_center_or_eq_top hq ((Lr ⊓ U').subgroupOf Lr) with hc | ht
+  rcases AGLEmbedding.le_center_or_eq_top_of_normal_quasisimple hq ((Lr ⊓ U').subgroupOf Lr) with hc | ht
   · have hker : ∀ x ∈ ι.ker, x ∈ Subgroup.center ↥Lr := by
       intro x hx
       have h1 : (Subgroup.inclusion hLΛ x : ↥Λ) ∈ U'.subgroupOf Λ :=
@@ -83,7 +84,7 @@ theorem le_pElementSubgroup_of_simple {G : Type} [Group G] [Finite G] {N V : Sub
     rw [eq_bot_iff]
     intro x hx
     have h1 : (⟨x, hVN hx⟩ : ↥N) ∈ pElementSubgroup 2 (⊤ : Subgroup ↥N) :=
-      le_pElementSubgroup_of_isPGroup (le_top : V.subgroupOf N ≤ ⊤)
+      Indep.le_pElementSubgroup_two_of_isPGroup (le_top : V.subgroupOf N ≤ ⊤)
         (hV2.comap_subtype) (Subgroup.mem_subgroupOf.2 hx)
     rw [hbot, Subgroup.mem_bot] at h1
     exact Subgroup.mem_bot.2 (congrArg Subtype.val h1)
@@ -110,7 +111,7 @@ theorem leviAlt_pElement_of_levi_decomp {G : Type} [Group G] [Finite G] {P V N H
   have hPM : P ≤ Subgroup.normalizer (M : Set G) := by
     rw [hP]
     exact sup_le Subgroup.le_normalizer
-      (fun x hx => mem_normalizer_sup (hVn (hHP hx)) (hHN hx))
+      (fun x hx => mem_normalizer_sup' (hVn (hHP hx)) (hHN hx))
   have hMpn : (M.subgroupOf P).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hMP).2 hPM
   let q : ↥P →* ↥P ⧸ M.subgroupOf P := QuotientGroup.mk' (M.subgroupOf P)
   have hsup : M.subgroupOf P ⊔ H.subgroupOf P = ⊤ := by
@@ -170,7 +171,7 @@ theorem leviAlt_pElement_of_levi_decomp {G : Type} [Group G] [Finite G] {P V N H
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hVn (hNP hx),
       (Subgroup.le_normalizer.trans (CFSG.AGLEmbeddingD2.GN.normalizer_le_normalizer_pElementSubgroup 2 P))
         |>.trans le_rfl (hNP hx)⟩
-  have h1 := leviAlt_sup_of_normalizes hNn (hV2.to_le inf_le_left) (isQuasisimple_of_simple hNs hna)
+  have h1 := leviAlt_sup_of_normalizes hNn (hV2.to_le inf_le_left) (LocalAnalysis.GLTheoremA.K144I.openQuasisimple_of_simple hNs hna)
   rw [hWeq] at h1
   exact h1
 

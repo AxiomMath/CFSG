@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -57,18 +59,6 @@ theorem conj_mem_thetaQuotCentralizer {L : Subgroup G} {g x : G}
         l⁻¹ * (g * x * g⁻¹ * l * (g * x * g⁻¹)⁻¹) := by group
     rwa [e] at h1
 
-theorem inf_inSubgroup_theta_eq_bot {L A : Subgroup G} (hA : IsPGroup 3 A) :
-    A ⊓ inSubgroup (aschbacherSolvableCore 3) L = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hA
-  have hcard : Nat.card (inSubgroup (aschbacherSolvableCore 3) L) =
-      Nat.card (aschbacherSolvableCore 3 L) :=
-    Subgroup.card_map_of_injective L.subtype_injective
-  refine (Subgroup.disjoint_of_coprime_natCard ?_).eq_bot
-  rw [hk, hcard]
-  exact Nat.Coprime.pow_left k
-    ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr three_not_dvd_card_aschbacherSolvableCore)
-
 theorem commute_of_mem_thetaQuotCentralizer {L A : Subgroup G} (hA : IsPGroup 3 A)
     {g b : G} (hgL : g ∈ L) (hgA : g ∈ Subgroup.normalizer (A : Set G)) (hbA : b ∈ A)
     (hb : b ∈ Sec4.thetaQuotCentralizer L) : g * b = b * g := by
@@ -78,7 +68,7 @@ theorem commute_of_mem_thetaQuotCentralizer {L A : Subgroup G} (hA : IsPGroup 3 
     rw [inv_inv, ← mul_assoc, ← mul_assoc]
     exact A.mul_mem ((Subgroup.mem_normalizer_iff.mp hgA b).mp hbA) (A.inv_mem hbA)
   have h3 : (g⁻¹)⁻¹ * (b * g⁻¹ * b⁻¹) ∈ (⊥ : Subgroup G) := by
-    rw [← inf_inSubgroup_theta_eq_bot hA (L := L)]
+    rw [← Sec6.Res611E81.inf_theta_eq_bot hA (L := L)]
     exact ⟨h2, h1⟩
   rw [Subgroup.mem_bot, inv_inv] at h3
   calc g * b = (g * (b * g⁻¹ * b⁻¹)) * (b * g) := by group
@@ -139,10 +129,10 @@ theorem autIn_le_transvectionGroup_bar {A L P : Subgroup G} {c : G} (hA : Late.I
   have hAL' := conj_mul_inv_mem_zpowers (D := A ⊓ L) (fun x hx y hy => hcommA x hx.1 y hy.1)
     (fun x hx => hexpA x hx.1) hAL hcAL hc1 hgAL hgc' hg
   refine ⟨Subtype.ext ?_, fun x => ?_⟩
-  · rw [Sec4.normalizerMonoidHom_apply_coe]
+  · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     change g * c * g⁻¹ = c
     rw [hgc', mul_inv_cancel_right]
-  · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe,
+  · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom,
       Subgroup.coe_inv]
     have hBN : A ⊓ Sec4.thetaQuotCentralizer L ≤
         Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) := fun b hb => by
@@ -189,7 +179,7 @@ theorem nine_le_card_autIn_bar {A L : Subgroup G} {c : G} (hA : Late.IsE27 A) (h
   have hAWH : A ≤ Subgroup.normalizer (A : Set G) ⊓
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     refine fun x hx => Subgroup.mem_inf.mpr ⟨Subgroup.le_normalizer hx, ?_⟩
-    exact mem_normalizer_zpowers_of_commute (hcommA x hx c hcA)
+    exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcommA x hx c hcA)
   have hPA : P ⊔ A = P := hP.eq_of_le le_sup_left (sup_le hP.le hAWH)
     (hP.isPGroup.to_sup_of_normal_right' hA3 hPW)
   have hAP : A ≤ P := hPA ▸ le_sup_right
@@ -216,11 +206,11 @@ theorem nine_le_card_autIn_bar {A L : Subgroup G} {c : G} (hA : Late.IsE27 A) (h
     intro h1
     apply hg₁y
     have := congrArg (fun σ : MulAut A => ((σ ⟨y, hy.1⟩ : A) : G)) h1
-    simpa [hτ₁, Sec4.normalizerMonoidHom_apply_coe] using this
+    simpa [hτ₁, StandardType.GGRootNorm.coe_normalizerMonoidHom] using this
   have hτ₁B : ∀ n : ℤ, (τ₁ ^ n) ⟨b, hb.1⟩ = ⟨b, hb.1⟩ := by
     have hfix : τ₁ ⟨b, hb.1⟩ = ⟨b, hb.1⟩ := by
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hcomm : g₁ * b = b * g₁ :=
         commute_of_mem_thetaQuotCentralizer hA3 hg₁L (hPW hg₁P) hb.1 hb.2
       rw [hcomm, mul_inv_cancel_right]
@@ -238,7 +228,7 @@ theorem nine_le_card_autIn_bar {A L : Subgroup G} {c : G} (hA : Late.IsE27 A) (h
     intro he
     apply hg₂b
     have := congrArg Subtype.val he
-    simpa [hτ₂, Sec4.normalizerMonoidHom_apply_coe] using this
+    simpa [hτ₂, StandardType.GGRootNorm.coe_normalizerMonoidHom] using this
   have hS3 : IsPGroup 3 (Sec4.autIn P A) := by
     have h1 : IsPGroup 3 ((P ⊓ Subgroup.normalizer (A : Set G)).subgroupOf
         (Subgroup.normalizer (A : Set G))) :=
@@ -391,7 +381,7 @@ theorem exists_moves_centralizing {A L : Subgroup G} (hA3 : IsPGroup 3 A)
       rw [e]
       exact Subgroup.mul_mem _ hn₀'.2 h3
     have h4 : n₀ * a * n₀⁻¹ * a⁻¹ ∈ (⊥ : Subgroup G) := by
-      rw [← inf_inSubgroup_theta_eq_bot (hA3.to_le inf_le_left) (L := L)]
+      rw [← Sec6.Res611E81.inf_theta_eq_bot (hA3.to_le inf_le_left) (L := L)]
       exact ⟨h1, h2⟩
     rw [Subgroup.mem_bot] at h4
     calc n₀ * a * n₀⁻¹ = (n₀ * a * n₀⁻¹ * a⁻¹) * a := by group
@@ -627,7 +617,7 @@ theorem exists_mem_inf_moves_bar {A L : Subgroup G} {c : G} (hA : Late.IsE27 A) 
   set W := Subgroup.normalizer (A : Set G) with hW
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hH
   set Y := P ⊔ (L ⊓ W) with hY
-  have hLC : L ⊓ W ≤ W ⊓ H := fun y hy => ⟨hy.2, mem_normalizer_zpowers_of_commute
+  have hLC : L ⊓ W ≤ W ⊓ H := fun y hy => ⟨hy.2, LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
     (Subgroup.mem_centralizer_singleton_iff.mp (hLc hy.1))⟩
   have hYWH : Y ≤ W ⊓ H := sup_le hP.le hLC
   have hYL : Y ≤ Subgroup.normalizer (L : Set G) :=
@@ -731,7 +721,7 @@ theorem normalizer_le_of_sec12StdBar_of_list (h45 : Sec4.Item4_5)
     Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
   have hZ : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
     rcases hL with hSL | hA6 | hA7 | hM22
-    · exact card_center_eq_three_of_isSLThreePi hSL
+    · exact Sec13.card_center_of_isSLThreePi hSL
     · exact hA6.1
     · exact hA7.1
     · exact hM22.1

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419Gen
 public import CFSG.LieType.Ree.FixedSubgroupData
 import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,20 +25,6 @@ theorem hasTwoWitness_subtype_of_selfCentralizing {M : Type*} [Group M] {Γ C Q 
     rw [Subgroup.mem_subgroupOf] at hg ⊢
     refine hcen _ hg fun n hn => ?_
     exact congrArg Subtype.val (hgn ⟨n, hQΓ hn⟩ (by rwa [Subgroup.mem_subgroupOf]))
-
-theorem kernel_data_of_subgroupOf {G : Type*} [Group G] {C N : Subgroup G} (hNC : N ≤ C)
-    (hN : (N.subgroupOf C).Normal)
-    (hcen : Subgroup.centralizer ((N.subgroupOf C : Subgroup C) : Set C) ≤ N.subgroupOf C) :
-    (∀ g ∈ C, ∀ n ∈ N, g * n * g⁻¹ ∈ N) ∧ (∀ g ∈ C, (∀ n ∈ N, g * n = n * g) → g ∈ N) := by
-  refine ⟨fun g hg n hn => ?_, fun g hg hgn => ?_⟩
-  · have h := hN.conj_mem ⟨n, hNC hn⟩ (by rw [Subgroup.mem_subgroupOf]; exact hn) ⟨g, hg⟩
-    rw [Subgroup.mem_subgroupOf] at h
-    exact h
-  · have h : (⟨g, hg⟩ : C) ∈ N.subgroupOf C := hcen (Subgroup.mem_centralizer_iff.2 fun n hn =>
-      Subtype.ext (by
-        rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hn
-        exact (hgn n hn).symm))
-    rwa [Subgroup.mem_subgroupOf] at h
 
 theorem three_dvd_sq_sub_one (a : ℕ) : 3 ∣ (2 ^ (2 * a + 1)) ^ 2 - 1 := by
   have h : (2 ^ (2 * a + 1)) ^ 2 = 4 ^ (2 * a + 1) := by

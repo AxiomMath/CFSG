@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22sh
 import CFSG.Milestones.ASVolI.B6Baumann
 import CFSG.Quasithin.EmptyFaithful.SBd5Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.FeitThompson.OddOrderTheorem_12
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -15,26 +20,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 namespace P22s
-
-theorem Jj_zero (H : Subgroup G) : CFSG.ASVolI.ChB.Jj H 0 = thompsonJ H := by
-  unfold CFSG.ASVolI.ChB.Jj
-  rw [ite_eq_left (Nat.zero_le _), CFSG.higherElemThompson_zero, CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ]
-
-theorem baumOf_eq (H : Subgroup G) : CFSG.ASVolI.ChB.baumOf H = baum H := by
-  unfold CFSG.ASVolI.ChB.baumOf CFSG.Quasithin.baum
-  rw [Jj_zero]
-
-omit [Finite G] in
-theorem conjAct_coe {V : Subgroup G} (x : ↥(normalizer (V : Set G))) (v : ↥V) :
-    ((CFSG.Quasithin.conjAct V x v : ↥V) : G) = (x : G) * v * (x : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe _ _ _
-
-theorem isSolvable_kerIn {H T M : Subgroup G} (h : MinParabolic H T M) : Group.IsSolvable ↥(kerIn M H) := by
-  have hsol := h.subgroupOf.isSolvable_kerIn
-  rw [CFSG.Quasithin.B6.kerIn_subgroupOf_top] at hsol
-  exact Group.isSolvable_of_surjective
-    (f := (Subgroup.subgroupOfEquivOfLe h.kerIn_le_H).toMonoidHom)
-    (Subgroup.subgroupOfEquivOfLe h.kerIn_le_H).surjective
 
 omit [Finite G] in
 theorem le_of_perfect_of_solvable {L Y P : Subgroup G} (hY : Group.IsSolvable ↥Y)
@@ -75,7 +60,7 @@ theorem le_normalizer_of_autOn {L L₀ V S : Subgroup G} (hB : Group.IsSolvable 
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     have hv' := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) hy'
-    simp only [conjAct_coe, Subgroup.coe_mul, Subgroup.coe_inv] at hv'
+    simp only [Quasithin.H13.Ch4.G2Ru.conjAct_apply_coe, Subgroup.coe_mul, Subgroup.coe_inv] at hv'
     calc v * ((y : G)⁻¹ * (s * l * s⁻¹)) = (y : G)⁻¹ * ((y : G) * v * (y : G)⁻¹) * (s * l * s⁻¹) := by group
       _ = (y : G)⁻¹ * (s * l * s⁻¹ * v * (s * l * s⁻¹)⁻¹) * (s * l * s⁻¹) := by rw [hv']
       _ = (y : G)⁻¹ * (s * l * s⁻¹) * v := by group
@@ -138,9 +123,9 @@ theorem alpha_conj_eq (α : ↥L →* ↥(StatedSL 2 F)) (β : ↥⁅V, L⁆ →
     (hLV : L ≤ normalizer (V : Set G)) {g : G} (hgL : g ∈ normalizer (L : Set G))
     (hgV : g ∈ normalizer (V : Set G)) (hg : ∀ u v : ↥⁅V, L⁆, (v : G) = g * u * g⁻¹ → β v = β u)
     (l : ↥L) : α ⟨g * l * g⁻¹, (Subgroup.mem_normalizer_iff.1 hgL l).1 l.2⟩ = α l := by
-  have hgW : g ∈ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := CFSG.Quasithin.SBd5.mem_normalizer_commutator_of hgV hgL
+  have hgW : g ∈ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := mem_normalizer_commutator_of_mem hgV hgL
   have hlW : (l : G) ∈ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) :=
-    CFSG.Quasithin.SBd5.mem_normalizer_commutator_of (hLV l.2) (Subgroup.le_normalizer l.2)
+    mem_normalizer_commutator_of_mem (hLV l.2) (Subgroup.le_normalizer l.2)
   apply Subtype.ext
   apply Units.ext
   rw [Matrix.ext_iff_mulVec]
@@ -175,7 +160,7 @@ theorem mem_centralizer_of_trivial (α : ↥L →* ↥(StatedSL 2 F))
     {g : G} (hgL : g ∈ normalizer (L : Set G)) (hgV : g ∈ normalizer (V : Set G))
     (hg : ∀ u v : ↥⁅V, L⁆, (v : G) = g * u * g⁻¹ → β v = β u) : g ∈ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) := by
   have hWV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
-  have hgW : g ∈ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := CFSG.Quasithin.SBd5.mem_normalizer_commutator_of hgV hgL
+  have hgW : g ∈ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := mem_normalizer_commutator_of_mem hgV hgL
   have key : ∀ w ∈ ⁅V, L⁆, ∀ l ∈ L, g * ⁅w, l⁆ * g⁻¹ = ⁅w, l⁆ := by
     intro w hw l hl
     have hgw : g * w * g⁻¹ ∈ ⁅V, L⁆ := (Subgroup.mem_normalizer_iff.1 hgW w).1 hw
@@ -273,7 +258,7 @@ theorem le_commutator_of_inner {S : Subgroup G} {e : ℕ} (hF : Fintype.card F =
       (N := ((⁅S, L⁆ : Subgroup G).subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)))
       (hNn.map _ (QuotientGroup.mk'_surjective _)) with htop | hcen
   ·
-    refine le_of_commutator_eq_self (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
+    refine le_of_le_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLN) (fun l hl => ?_) hLp
     have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨l, hl⟩ ∈
         ((⁅S, L⁆ : Subgroup G).subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) :=
@@ -322,7 +307,7 @@ theorem le_commutator_of_inner {S : Subgroup G} {e : ℕ} (hF : Fintype.card F =
         _ = α l * α ⟨lb, hlb⟩ := by rw [h1]
     refine mem_centralizer_of_trivial α hαk β hβ hβk hβα hV hLV hLp (hSL hb) (hSV hb) fun u v huv => ?_
     have hgu : (lb⁻¹ * b) * u * (lb⁻¹ * b)⁻¹ ∈ ⁅V, L⁆ := by
-      have hgW := CFSG.Quasithin.SBd5.mem_normalizer_commutator_of hgV hgL
+      have hgW := mem_normalizer_commutator_of_mem hgV hgL
       exact (Subgroup.mem_normalizer_iff.1 hgW u).1 u.2
     have hv : (v : G) = (lb⁻¹ * b) * u * (lb⁻¹ * b)⁻¹ := by
       have hcomm := Subgroup.mem_centralizer_iff.1 hlbC _ (hWV hgu)
@@ -356,20 +341,20 @@ theorem uc22p22sl_b610 {D : Data G} {Ch : Choice2011 G} (h204 : S20_4 D) (hH : H
   have hHN : H ≤ normalizer (V₀ : Set G) := hred.2.1
   have hLN : L ≤ normalizer (V₀ : Set G) := hLL0.trans (le_sup_left.trans hHN)
   have hJ' : ⁅V₀, CFSG.ASVolI.ChB.Jj D.T 0⁆ ≠ ⊥ := by
-    rw [Jj_zero]
+    rw [ASVolI.burnsideB2a_Jj_zero]
     intro hbot
     apply hJV
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact hbot
   obtain ⟨h1, h2, h3⟩ := CFSG.ASVolI.as_B_6_10 G H D.T (H ⊓ D.M) V₀ L e hMP hFq hred hLsub
     (isNaturalL2Prime_of_natSL2 (by omega) hLN hnat) hJ'
-  rw [baumOf_eq, ← uc22p22se_proofS_eq] at h1 h2
-  rw [Jj_zero] at h3
+  rw [ASVolI.burnsideB2a_baumOf_eq_baum, ← uc22p22se_proofS_eq] at h1 h2
+  rw [ASVolI.burnsideB2a_Jj_zero] at h3
   refine ⟨?_, h2, ?_⟩
   · have hle : c.L0 ⊓ centralizer (V₀ : Set G) ≤ kerIn (H ⊓ D.M) H :=
       (inf_le_inf_right _ le_sup_left).trans
         (hMP.inf_centralizer_le_kerIn hred (uc22p22se_not_le_centralizer_V0 c))
-    have := isSolvable_kerIn hMP
+    have := AGLEmbeddingD2.Tits.GN516.isSolvable_kerIn hMP
     have hB : Group.IsSolvable ↥(c.L0 ⊓ centralizer (V₀ : Set G)) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
     exact le_normalizer_of_autOn hB hL0L hLL0 hLp hLN
@@ -387,13 +372,13 @@ theorem uc22p22sl_le_M_of_commutator_eq_bot {D : Data G} {Ch : Choice2011 G} (c 
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact hJW
   have hLW : L ≤ normalizer ((⁅VZ D.T (c.L0 ⊔ D.T), L⁆ : Subgroup G) : Set G) := fun l hl =>
-    CFSG.Quasithin.SBd5.mem_normalizer_commutator_of (hLN hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator_of_mem (hLN hl) (Subgroup.le_normalizer hl)
   have hLC : L ≤ normalizer ((proofE D ⊓ centralizer (L : Set G) : Subgroup G) : Set G) := fun l hl =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun h hh =>
       (Subgroup.mem_centralizer_iff.1 hh.2 l hl).symm)
   have hLE : L ≤ normalizer (proofE D : Set G) := by
     rw [hE, inf_eq_left.2 hW]
-    exact CFSG.Quasithin.B2F.le_normalizer_sup hLW hLC
+    exact Quasithin.A1a.le_normalizer_sup hLW hLC
   exact hLE.trans (uc22p22se_normalizer_proofE_le D hS7 c.hCle)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

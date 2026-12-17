@@ -33,7 +33,7 @@ theorem bnFamily_trialityD4_of_exclusion (h : TrialityD4CenterlessExclusion) :
   let e : L ≃* L ⧸ center L :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   have hmL : LieModel L .trialityD4 0 2 f :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+    LieModel.of_mulEquiv e.symm hm
   exact h G hnonab hK L hL hZ hcore (LinearThree.isCyclic_of_isCyclic_sylow S hS) f hf hmL
 
 end CFSG.LocalAnalysis.EvenBN.TrialityD4

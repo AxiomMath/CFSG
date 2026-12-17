@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormUniform
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddRational
 public import CFSG.LocalAnalysis.SteinbergBMOddResidualE7Lift
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -44,7 +47,7 @@ theorem exists_quaternion_orbitGroup
   have : Finite ((D.withOrbit J').orbitField O) :=
     ExcSelector.finite_orbitField' (D.withOrbit J') hO
   refine UnbalancedGS.SymplecticExclusion.exists_quaternion_of_sl2_hom
-    (ExcSelector.ringChar_subfield_ne_two D.ringChar_ne_two _)
+    (ringChar_subfield_ne_two D.ringChar_ne_two _)
     ((D.withOrbit J').orbitGroupHom hO) fun h => hne ?_
   exact congrArg Subtype.val h
 
@@ -76,7 +79,7 @@ theorem quatComponentForm_of_twistReduction
       fixedPointsIn (adjointGroup τ k) (frobTwistGL τ k p e D)⁆ ⊓ Subgroup.centralizer {x}
     with hN
   intro L hL
-  have hL2 : IsPComponent 2 L := isPComponent_two_of_isComponent hL
+  have hL2 : IsPComponent 2 L := GH74.E2.isPComponent_two_of_component hL
   have hsub : (L.map N.subtype).subgroupOf N = L :=
     Subgroup.comap_map_eq_self_of_injective N.subtype_injective L
   have hL2' : IsPComponent 2 ((L.map N.subtype).subgroupOf N) := by rw [hsub]; exact hL2
@@ -113,7 +116,7 @@ theorem oddExcInnerDiagQuatForm_E7
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     LocalAnalysis.SteinbergBM.exists_mulEquiv_E7_inner_diagonal_fixed hp2 hf hK hαg hα2
   obtain ⟨h7, -, -⟩ := rational_toral_sign_diagram_arithmetic

@@ -123,9 +123,9 @@ theorem srchPC_card {b0 b1 b2 : Nat} {bs : List Nat} (hA : ChainArrays Q O S bas
             then 1 else 0 := by
       intro b hb' s
       have hb'' : b < rcnt (LR (nat_lit 1)) := e1 ▸ hb'
-      rw [strictN_eq, hpt (by norm_num) hb', hT0 ha' _ (levPts Q S base 1 b).2, strictN_eq,
+      rw [QMdlK.strictN_q, hpt (by norm_num) hb', hT0 ha' _ (levPts Q S base 1 b).2, QMdlK.strictN_q,
         hY _ (levT n S base 0 a _).2, hI0 ha' _ (y _).2, hI1 hb'' _ ((levT n S base 0 a)⁻¹ _).2,
-        strictN_eq, lvT_QT htab (by norm_num) ((levT n S base 1 b)⁻¹ _).2, e2, nIf_succ]
+        QMdlK.strictN_q, lvT_QT htab (by norm_num) ((levT n S base 1 b)⁻¹ _).2, e2, nIf_succ]
       simp only [Fin.eta]
       exact congrArg (s + ·) (if_congr Nat.blt_eq.to_iff rfl rfl)
     unfold srchPC

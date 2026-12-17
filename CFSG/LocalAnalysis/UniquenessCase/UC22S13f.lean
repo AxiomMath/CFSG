@@ -80,7 +80,7 @@ theorem uc22s13f_two {M : Subgroup G} {c : G} (hc : c ∈ M) {k : ℕ}
     rw [uc22s13b_mem_pCoreOf_iff hmem]
     have he : (⟨c ^ (2 ^ k), hmem⟩ : ↥M) = ⟨c, hc⟩ ^ (2 ^ k) := Subtype.ext (by simp)
     rw [he, map_pow, h]
-  obtain ⟨i, hi⟩ := uc22s13b_isPGroup_pCoreOf M ⟨_, h1⟩
+  obtain ⟨i, hi⟩ := Quasithin.H13.I1277.pcore_isPGroup M ⟨_, h1⟩
   refine ⟨k + i, ?_⟩
   have h2 : (c ^ (2 ^ k)) ^ (2 ^ i) = 1 := by
     have h3 := congrArg Subtype.val hi

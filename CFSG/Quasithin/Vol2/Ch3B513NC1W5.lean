@@ -4,7 +4,6 @@ public import CFSG.Quasithin.Vol2.Ch3B513NC1ii
 public import CFSG.Quasithin.Background.SmithB42LnL5Off
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
@@ -16,9 +15,7 @@ public import CFSG.Quasithin.Background.A3Structure36BCommon
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36BStar
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -31,6 +28,10 @@ public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Quasithin.Background.JonesParshallWedge
 
 public section
 
@@ -42,10 +43,6 @@ open CFSG.Open (quasithinGenFitting)
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
-theorem card_wedge5 : Nat.card (Multiplicative (⋀[ZMod 2]^2 (Fin 5 → ZMod 2))) = 2 ^ 10 := by
-  rw [Nat.card_congr (Multiplicative.toAdd.trans (Equiv.ofBijective _
-    (wedgeCoord_bijective (K := ZMod 2)))), Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-
 theorem c1wedge5_holds : C1Wedge5 := by
   intro W _ _ hW G hne hB53 h1 hGL hU hC hE5
   obtain ⟨π, hr⟩ := hE5
@@ -56,12 +53,12 @@ theorem c1wedge5_holds : C1Wedge5 := by
     have := (hβk x).1 hx
     rw [hC, Subgroup.mem_bot] at this
     exact Subtype.ext this
-  obtain ⟨D, hD⟩ := exists_isFFStarMin hne hB53.2.1
+  obtain ⟨D, hD⟩ := B56.exists_isFFStarMin hne hB53.2.1
   have hDG : D ≤ G := hD.1.1
   let e := specialLinearGroupEquivStatedSL 5 (ZMod 2)
   let φ : G5 →* MulAut W := G.subtype.comp (π.comp e.toMonoidHom)
   have hπ : Function.Injective π :=
-    FFC.injective_of_faithful_sec (G64.extSq_faithful (by norm_num)) hr
+    FFModel.RealizesVia.injective_of_faithful_on (G64.extSq_faithful (by norm_num)) hr
   have hφ : Function.Injective φ := G.subtype_injective.comp (hπ.comp e.injective)
   have hφr : ∀ g ∈ G, ∃ y, φ y = g := by
     intro g hg
@@ -112,7 +109,7 @@ theorem c1wedge5_holds : C1Wedge5 := by
     rw [Subgroup.card_top, card_wedge5]
   have hoff : 2 ^ 10 ≤ Nat.card D * Nat.card ↥(fixV D ⊓ commV G) := by
     have h1 := Subgroup.relIndex_mul_card (fixV D) (commV G)
-    have h2 := (relIndex_fixV_le_index D (commV G)).trans (index_fixV_le_card hD.1)
+    have h2 := (relIndex_fixV_le_index D (commV G)).trans (QuasithinUnique.B42A57.index_fixV_le hD.1)
     rw [← hUcard, ← h1]
     exact Nat.mul_le_mul_right _ h2
   obtain ⟨hle, heq⟩ := B42Ln.card_mul_fixW_le' hYc hY2
@@ -128,7 +125,7 @@ theorem c1wedge5_holds : C1Wedge5 := by
     rw [← hYcard, hRh,
       Subgroup.card_map_of_injective (f := (MulAut.conj h).toMonoidHom) (MulAut.conj h).injective,
       B42Ln.card_R4]
-  refine hasGood_of_offender_le hW hD (commV_mono hDG) ?_
+  refine hasGood_of_offender_le hW hD (GroupTheory.commV_mono_g7m hDG) ?_
   rw [hD16]
   have h64 : Nat.card ↥(fixV D ⊓ commV G) * 16 ≤ 2 ^ 10 := by
     rw [mul_comm, ← hD16, ← hYcard]

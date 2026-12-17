@@ -80,36 +80,6 @@ theorem minNormal_isElemAbelian {M N : Subgroup X} {p : ℕ} (hp : p.Prime) (hNp
   · intro a ha b hb
     exact congrArg Subtype.val ((isMulCommutative_iff.mp hEA'.toIsMulCommutative) ⟨a, ha⟩ ⟨b, hb⟩)
 
-private theorem exists_prime_ge_five_dvd_card_of_not_isSolvable' {Y : Type*} [Group Y] [Finite Y]
-    (h : ¬ Group.IsSolvable Y) : ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ r ∣ Nat.card Y := by
-  by_contra hcon
-  push Not at hcon
-  apply h
-  have hn : Nat.card Y ≠ 0 := Nat.card_pos.ne'
-  have hpf : ∀ r : ℕ, r.Prime → r ∣ Nat.card Y → r = 2 ∨ r = 3 := by
-    intro r hr hrd
-    by_contra hne
-    push Not at hne
-    have h5 : 5 ≤ r := by
-      have h2 := hr.two_le
-      have h4 : r ≠ 4 := by
-        rintro rfl
-        norm_num at hr
-      omega
-    exact hcon r hr h5 hrd
-  have hcard : Nat.card Y =
-      2 ^ (Nat.card Y).factorization 2 * 3 ^ (Nat.card Y).factorization 3 := by
-    conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
-    rw [Finsupp.prod_of_support_subset _ (s := {2, 3}) ?_ _ (fun _ _ => pow_zero _),
-      Finset.prod_pair (by norm_num)]
-    intro r hr
-    rw [Nat.support_factorization] at hr
-    have := hpf r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
-    simpa using this
-  let := Fintype.ofFinite Y
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, hcard])
-
 private theorem exists_simple_factors {M N : Subgroup X} (hN1 : N ≠ ⊥) (hNM : N ≤ M)
     (hMN : M ≤ normalizer (N : Set X))
     (hmin : ∀ L : Subgroup X, L ≠ ⊥ → L ≤ N → M ≤ normalizer (L : Set X) → L = N) :

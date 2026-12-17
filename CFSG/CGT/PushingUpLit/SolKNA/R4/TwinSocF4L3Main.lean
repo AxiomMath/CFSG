@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4L3Perf
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocL3U3
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4Gen
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

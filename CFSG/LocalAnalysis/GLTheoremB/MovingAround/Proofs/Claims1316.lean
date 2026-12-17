@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1316
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1315b
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Embed
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOuterCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -71,27 +74,12 @@ theorem le_kLowInfty {P N : Subgroup G} (h : N ∈ Kfam P 1) : N ≤ kLowInfty P
   intro x hx
   exact Subgroup.subset_closure (Set.mem_iUnion₂.2 ⟨N, Set.mem_iUnion.2 ⟨0, h⟩, hx⟩)
 
-theorem map_conj_eq_of_mem_normalizer {P : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (P : Set G)) : P.map (MulAut.conj x).toMonoidHom = P := by
-  ext y
-  constructor
-  · rintro ⟨y', hy', rfl⟩
-    exact (Subgroup.mem_set_normalizer_iff.1 hx y').1 hy'
-  · intro hy
-    refine ⟨x⁻¹ * y * x, ?_, ?_⟩
-    · apply (Subgroup.mem_set_normalizer_iff.1 hx (x⁻¹ * y * x)).2
-      have e : x * (x⁻¹ * y * x) * x⁻¹ = y := by group
-      rw [e]
-      exact hy
-    · show x * (x⁻¹ * y * x) * x⁻¹ = y
-      group
-
 theorem mem_normalizer_kLowInfty {P : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (P : Set G)) :
     x ∈ Subgroup.normalizer ((kLowInfty P : Subgroup G) : Set G) := by
   have hmap := CFSG.GH74.GLS.Stage2.Signalizer.L53.kLowInfty_map' (MulAut.conj x).toMonoidHom
     (MulAut.conj x).injective P
-  rw [map_conj_eq_of_mem_normalizer hx] at hmap
+  rw [map_conj_eq_self hx] at hmap
   rw [Subgroup.mem_set_normalizer_iff]
   intro y
   constructor
@@ -111,18 +99,6 @@ end KInfty
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_inf {X Y : Subgroup G} {g : G} (hX : g ∈ Subgroup.normalizer (X : Set G))
-    (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff] at hX hY ⊢
-  intro n
-  exact ⟨fun hn => ⟨(hX n).1 hn.1, (hY n).1 hn.2⟩, fun hn => ⟨(hX n).2 hn.1, (hY n).2 hn.2⟩⟩
-
-theorem omegaOne_le (p : ℕ) (Y : Subgroup G) : omegaOne p Y ≤ Y :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
-theorem centerOf_le (R : Subgroup G) : centerOf R ≤ R := Subgroup.map_subtype_le _
 
 theorem comm_of_mem_centerOf {R : Subgroup G} {c r : G} (hc : c ∈ centerOf R) (hr : r ∈ R) :
     r * c = c * r := by
@@ -254,7 +230,7 @@ theorem isPGroup_quotient_oResidual {Y : Type} [Group Y] [Finite Y] {p : ℕ} (h
 theorem oResidual_eq_top_of_sylow_le_commutator {Y : Type} [Group Y] [Finite Y] {p : ℕ}
     [hp : Fact p.Prime] (T : Sylow p Y) (hT : (T : Subgroup Y) ≤ commutator Y) :
     CFSG.GH74.GLS.oResidual p Y = ⊤ := by
-  have : (CFSG.GH74.GLS.oResidual p Y).Normal := Lemma1316.oResidual_normal p Y
+  have : (CFSG.GH74.GLS.oResidual p Y).Normal := GH74.GLS.Stage2.Final.Thm4.oResidual_normal_aux p Y
   have hQ : IsPGroup p (Y ⧸ CFSG.GH74.GLS.oResidual p Y) := isPGroup_quotient_oResidual hp.out
   have hf : Function.Surjective (QuotientGroup.mk' (CFSG.GH74.GLS.oResidual p Y)) :=
     QuotientGroup.mk'_surjective _
@@ -326,7 +302,7 @@ section OutL2
 
 open CFSG.GorensteinWalter (IsOddPrimePower PSL2 mem_pGammaL2PSLRange_iff)
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (SemilinearQuotient diagonalHom
-  quotientFieldProjection quotientFieldProjection_ker fieldAut_isCyclic outerEquivSemilinearQuotient)
+  quotientFieldProjection quotientFieldProjection_ker outerEquivSemilinearQuotient)
 
 theorem le_center_of_card_le_two {Q : Type*} [Group Q] {D : Subgroup Q} (hDn : D.Normal)
     (hD : Nat.card D = 1 ∨ Nat.card D = 2) : D ≤ Subgroup.center Q := by
@@ -365,7 +341,7 @@ theorem semilinearQuotient_comm (F : Type) [Field F] [Finite F] (hodd : IsOddPri
   have hcard : Nat.card (diagonalHom F).range ∣ 2 := by
     rw [← Subgroup.index_ker (diagonalHom F)]
     exact (Subgroup.index_dvd_of_le hle).trans
-      (dvd_of_eq (CFSG.ComponentClassification.AutL2Facts.index_psl2Range hodd))
+      (dvd_of_eq (GH72.pgl2_index_range_toPGL hodd))
   have hDn : ((diagonalHom F).range).Normal := by
     rw [← hker]
     infer_instance
@@ -433,12 +409,12 @@ theorem oResidual_normalizer_ne_top {m p : ℕ} {B M E A D T R L0 : Subgroup G} 
   have hBSC : IsSCp p ⊤ B := lemma23_proved G m p h.standing B h.bOne
   have hBR : B ≤ R := le_trans le_sup_right h.hR.2
   have hBK : B ≤ kLowInfty R :=
-    le_kLowInfty (mem_Kfam_one hBR (fun a ha b hb => Lemma1315b.comm_of_mem hBSC.2.1 ha hb) hRB)
+    le_kLowInfty (mem_Kfam_one hBR (fun a ha b hb => RankThreeUC.S15.tiPair_comm hBSC.2.1 ha hb) hRB)
   have hZK : centerOf R ≤ kLowInfty R := centerOf_le_kLowInfty R
   have hKR : kLowInfty R ≤ R := kLowInfty_le R
   have hXB : omegaOne p (centerOf (kLowInfty R)) ≤ B := l1110_omegaOne_centerOf_le hBSC hBK
   have hUX : U ≤ omegaOne p (centerOf (kLowInfty R)) := fun u hu =>
-    Subgroup.subset_closure ⟨Lemma1315.mem_centerOf_iff'.2 ⟨hZK (hUR hu),
+    Subgroup.subset_closure ⟨Claims135.mem_centerOf_iff.2 ⟨hZK (hUR hu),
       fun k hk => comm_of_mem_centerOf (hUR hu) (hKR hk)⟩, hU.2.1.2 u hu⟩
   have h2 : 2 ≤ CFSG.Open.pRank p (omegaOne p (centerOf (kLowInfty R))) :=
     CFSG.SectionRank.le_pRank hp.one_lt hUX hU.2.1 hU.2.2
@@ -473,7 +449,7 @@ theorem oResidual_normalizer_ne_top {m p : ℕ} {B M E A D T R L0 : Subgroup G} 
     have hgI : g ∈ Subgroup.normalizer ((Iof p M D : Subgroup G) : Set G) :=
       Lemma1315b.mem_normalizer_Iof h139a g (hNXM hgX)
     rw [← hXI]
-    exact mem_normalizer_inf hgX hgI
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf hgX hgI
   have hdR : d ∈ R := le_trans le_sup_left h.hR.2 (h.hD.1 h.hd.1)
   have hdK : d ∈ Subgroup.normalizer ((kLowInfty R : Subgroup G) : Set G) :=
     mem_normalizer_kLowInfty (Subgroup.le_normalizer hdR)
@@ -529,7 +505,7 @@ theorem lemma1316_of_transfer (h1312 : Lemma1312Statement) (hGT : GlaubermanTran
     omega
   have : IsSimpleGroup G := h.standing.simple
   have hG : CFSG.GH74.GLS.oResidual p G ≠ ⊤ := hGT G p hp hp5 R hRG (hloc h h139a)
-  have : (CFSG.GH74.GLS.oResidual p G).Normal := Lemma1316.oResidual_normal p G
+  have : (CFSG.GH74.GLS.oResidual p G).Normal := GH74.GLS.Stage2.Final.Thm4.oResidual_normal_aux p G
   have hbot : CFSG.GH74.GLS.oResidual p G = ⊥ :=
     (IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.GH74.GLS.oResidual p G)).resolve_right hG
   have hPG : IsPGroup p G := Lemma1316.isPGroup_of_oResidual_eq_bot hp hbot

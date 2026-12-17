@@ -16,6 +16,8 @@ import CFSG.LocalAnalysis.ComponentClassification.HarrisLitPSL
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rr
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -35,11 +37,11 @@ theorem uc22p2213t_two_le_pRank {X K K' L : Subgroup G} (hK : K ∈ calC X) (hK'
   obtain ⟨SA⟩ := (inferInstance : Nonempty (Sylow r ↥(barImage X K)))
   obtain ⟨SB⟩ := (inferInstance : Nonempty (Sylow r ↥(barImage X K')))
   obtain ⟨hpg, hnc⟩ := uc22p22u_noncyclic_of_commuting (uc22p22l_barImage_commute hK hK' hne)
-    SA SB (uc22p22u_sylow_not_le_center SA (by rwa [← uc22p22u_index_center_eq eA]))
-    (uc22p22u_sylow_not_le_center SB (by rwa [← uc22p22u_index_center_eq eB]))
+    SA SB (uc22p22u_sylow_not_le_center SA (by rwa [← ComponentInitial.index_center_eq_of_mulEquiv eA]))
+    (uc22p22u_sylow_not_le_center SB (by rwa [← ComponentInitial.index_center_eq_of_mulEquiv eB]))
   exact uc22p22u_two_le_pRank_of_bar hLX hr hr2 hpg hnc
-    (sup_le ((map_subtype_le _).trans (uc22p22u_barImage_mono hKL))
-      ((map_subtype_le _).trans (uc22p22u_barImage_mono hK'L)))
+    (sup_le ((map_subtype_le _).trans (barImage_mono hKL))
+      ((map_subtype_le _).trans (barImage_mono hK'L)))
 
 theorem uc22p2213t_exists_not_le_centralizer (D : Data G) (Ch : Choice2011 G) (hV : S22_V D Ch)
     (h1930 : H1930 D) (c : Ctx22b D Ch) {p : ℕ} (hp : p ∈ D.sig) {n : ℕ} (hpn : p ∣ 2 ^ n + 1)
@@ -85,10 +87,10 @@ theorem uc22p2213t_exists_not_le_centralizer (D : Data G) (Ch : Choice2011 G) (h
   have : IsSimpleGroup (Bar2 KA) := eA.isSimpleGroup
   have : IsSimpleGroup (Bar2 KB) := eB.isSimpleGroup
   have hiA : p ∣ (center (Bar2 KA)).index := by
-    rw [P22w.center_eq_bot_of_isSimpleGroup hKA.2.2, index_bot, Nat.card_congr eA.toEquiv]
+    rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hKA.2.2, index_bot, Nat.card_congr eA.toEquiv]
     exact hpA
   have hiB : p ∣ (center (Bar2 KB)).index := by
-    rw [P22w.center_eq_bot_of_isSimpleGroup hKB.2.2, index_bot, Nat.card_congr eB.toEquiv]
+    rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hKB.2.2, index_bot, Nat.card_congr eB.toEquiv]
     exact hL2 hB
   by_cases hAV : KA ≤ centralizer (c.V : Set G)
   · by_cases hBV : KB ≤ centralizer (c.V : Set G)

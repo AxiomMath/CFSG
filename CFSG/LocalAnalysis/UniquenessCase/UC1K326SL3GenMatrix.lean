@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProofDiag
 public import CFSG.LieType.SeitzGeneration.HeisTorusUDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -389,7 +390,7 @@ theorem diagSub_comm {ι : G →* GL (Fin 3) K} (hι : Function.Injective ι) {x
   apply hι
   apply Units.ext
   rw [map_mul, map_mul, Units.val_mul, Units.val_mul]
-  exact CFSG.RankThree.PartTwo.Sec15.KSL3Two.commute_of_isDiag (mem_diagSub.mp hx)
+  exact commute_of_isDiag (mem_diagSub.mp hx)
     (mem_diagSub.mp hy)
 
 theorem isDiag_conj_of_monomial {s : GL (Fin 3) K} {τ : Fin 3 → Fin 3}

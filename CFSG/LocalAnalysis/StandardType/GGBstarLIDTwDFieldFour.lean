@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarLIDTwDFieldSemi
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -12,13 +16,6 @@ open Module QuadraticMap OrthBstarOdd OrthRestOdd
 open scoped Polynomial
 
 variable {K : Type} [Field K]
-
-theorem polar_zero_of_sing {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-    {Y : Submodule K V} (hY : ∀ y ∈ Y, Q y = 0) : ∀ y ∈ Y, ∀ y' ∈ Y, polar Q y y' = 0 :=
-  fun y hy y' hy' => by
-    have h := hY (y + y') (Y.add_mem hy hy')
-    rw [QuadraticMap.map_add (⇑Q), hY y hy, hY y' hy', zero_add, zero_add] at h
-    exact h
 
 section Alpha
 
@@ -137,7 +134,7 @@ theorem exists_inv_singular_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [← hYeq, mem_perp]
     intro y₁ hy₁
     have hsinv : ∀ v, s (s⁻¹ v) = v := fun v => by
-      rw [← mul_apply_eq_comp s s⁻¹, mul_inv_cancel, leq_one_apply]
+      rw [← mul_apply_eq_comp s s⁻¹, mul_inv_cancel, aut_one_apply]
     obtain ⟨z₁, hz₁, rfl⟩ : ∃ z₁ ∈ Y, s z₁ = y₁ :=
       ⟨s⁻¹ y₁, hYinv s⁻¹ (E.inv_mem hsE) y₁ hy₁, hsinv y₁⟩
     obtain ⟨z₂, hz₂, rfl⟩ : ∃ z₂ ∈ Y, s z₂ = z₁ :=

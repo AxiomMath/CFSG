@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAU3OutData
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3OrthF
 public import CFSG.GH74.KGroups.L3EpsUniGraph
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,11 +18,6 @@ open Matrix Subgroup CFSG CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Co
 open scoped MatrixGroups commutatorElement
 
 section Real
-
-theorem adMat_neg_one {k : Type} [Field k] : adMat (-1 : SL(2, k)) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [adMat, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
 
 theorem sl2_perfect_of_five_le {k : Type} [Field k] [Finite k] (_hodd : Odd (Nat.card k))
     (h5 : 5 ≤ Nat.card k) : Group.IsPerfect SL(2, k) := by
@@ -43,7 +39,7 @@ theorem outerData_of_typeII {ℓ f : ℕ} {F : Type} [Field F] [Finite F] (h : U
   obtain ⟨D⟩ := exists_realData h h2 hAu hAA
   have hkc : Nat.card ↥h.fixedField = ℓ ^ f := h.card_fixedField
   have hodd : Odd (Nat.card ↥h.fixedField) := hkc ▸ hq
-  have h2k : (2 : ↥h.fixedField) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2k : (2 : ↥h.fixedField) ≠ 0 := two_ne_zero_of_odd_card' hodd
   obtain ⟨ι, P, P', hPP', hP'P, hiso, hι, -⟩ := ad_param hodd D.G D.hGs
   have hmem : ∀ S, Matrix.SpecialLinearGroup.toGL (ι S) ∈ D.Iso1 := by
     intro S

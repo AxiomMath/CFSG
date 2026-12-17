@@ -21,7 +21,7 @@ theorem exists_nor_of_ne {P Q : Subgroup G} (hQ : IsPGroup 3 Q) (hPQ : P ≤ Q) 
       trivial
     exact Subgroup.mem_subgroupOf.mp hx'
   obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
   refine ⟨y, y.2, fun h => hyP (Subgroup.mem_subgroupOf.mpr h), ?_⟩
   have hy : y ∈ (Subgroup.normalizer (P : Set G)).subgroupOf Q := by
     rw [Subgroup.subgroupOf_normalizer_eq hPQ]

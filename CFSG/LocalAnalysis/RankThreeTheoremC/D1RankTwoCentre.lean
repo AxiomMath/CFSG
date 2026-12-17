@@ -3,6 +3,10 @@ module
 public import CFSG.Open.GLBDefs
 public import CFSG.Open.RankThreeDefs
 import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,7 +26,7 @@ theorem normalizer_le_normalizer_of_unique_isElemAbelian {p : ℕ} {Q E : Subgro
     have hcard : Nat.card (E.map (MulAut.conj n).toMonoidHom) = p ^ 2 := by
       rw [Subgroup.card_map_of_injective (MulAut.conj n).injective, hEcard]
     have hel : IsElemAbelian p (E.map (MulAut.conj n).toMonoidHom) := by
-      rw [SU1.isElemAbelian_iff] at hE ⊢
+      rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hE ⊢
       refine ⟨?_, ?_⟩
       · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         rw [← map_mul, ← map_mul, hE.1 a ha b hb]
@@ -52,13 +56,13 @@ theorem eq_of_isElemAbelian_of_pRank_lt_three [Finite G] {p : ℕ} (hp : p.Prime
   intro D hDQ hD hDcard
   by_contra hDE
   have hsup : IsElemAbelian p (D ⊔ E) :=
-    SU1.IsElemAbelian.sup hD hE fun d hd e he => (hEcent e he d (hQP (hDQ hd))).symm
+    IsElemAbelian.sup_of_commute hD hE fun d hd e he => (hEcent e he d (hQP (hDQ hd))).symm
   have hlt : D < D ⊔ E := by
     refine lt_of_le_of_ne le_sup_left fun h => hDE ?_
     have hED : E ≤ D := le_sup_right.trans h.ge
     exact (Subgroup.eq_of_le_of_card_ge hED (hDcard.trans hEcard.symm).le).symm
-  obtain ⟨m, hm⟩ := SU1.IsElemAbelian.exists_card hp hsup
-  have hcard := SU1.card_lt_of_lt hlt
+  obtain ⟨m, hm⟩ := KFactProofs.Campbell.sqtkRank_card_pow hp hsup
+  have hcard := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [hDcard, hm] at hcard
   have h3m : 3 ≤ m := by
     by_contra hm3

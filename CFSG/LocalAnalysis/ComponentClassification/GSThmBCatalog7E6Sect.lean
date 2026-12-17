@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6Syl
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6L0
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCat81E6PSp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -16,21 +18,9 @@ namespace Cat7E6
 open CatFactsSp4 CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open SymplecticHigher SymplecticFlag
 
-theorem factorization_two_pow_mul_odd {k c : ℕ} (hc : Odd c) : (2 ^ k * c).factorization 2 = k := by
-  rw [Nat.factorization_mul (by positivity) hc.pos.ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by rwa [← even_iff_two_dvd, Nat.not_even_iff_odd]),
-    add_zero]
-
 theorem sq_add_one_eq {q : ℕ} (hq : Odd q) : ∃ d, Odd d ∧ q ^ 2 + 1 = 2 * d := by
   obtain ⟨k, rfl⟩ := hq
   refine ⟨2 * k ^ 2 + 2 * k + 1, ⟨k ^ 2 + k, by ring⟩, by ring⟩
-
-theorem pow_four_sub_one {q : ℕ} (hq : 1 ≤ q) : q ^ 4 - 1 = (q ^ 2 - 1) * (q ^ 2 + 1) := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have h2 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ hq
-  zify [h1, h2]
-  ring
 
 variable {K : Type} [Field K]
 
@@ -40,7 +30,7 @@ theorem card_innA_P [Finite K] (hodd : Odd (Nat.card K)) {α : MulAut (StatedPro
       Nat.card K ^ 4 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1)) := by
   have hc : ∀ z : StatedProj (StatedSp 2 K), z ∈ center _ → z = 1 :=
     fun z hz => center_P_eq_one hodd hz
-  have : (Cat8.Inn (StatedProj (StatedSp 2 K))).Normal := inn_normal
+  have : (Cat8.Inn (StatedProj (StatedSp 2 K))).Normal := mulAut_conj_range_normal
   have hrel := relIndex_sup_zpowers hα2 hout
   have h1 := Subgroup.relIndex_mul_card (H := Cat8.Inn (StatedProj (StatedSp 2 K)))
     (K := Cat8.innA (StatedProj (StatedSp 2 K)) α)
@@ -49,7 +39,7 @@ theorem card_innA_P [Finite K] (hodd : Odd (Nat.card K)) {α : MulAut (StatedPro
       Nat.card (StatedProj (StatedSp 2 K)) :=
     (Nat.card_congr (MonoidHom.ofInjective (f := (MulAut.conj : _ →* MulAut _))
       fun g h hgh => conj_injective_of_center hc hgh).toEquiv).symm
-  rw [← h1, hI, mul_comm, two_mul_card_P (two_ne_zero_of_odd_card hodd)]
+  rw [← h1, hI, mul_comm, two_mul_card_P (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd)]
 
 theorem sect_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hK : Nat.card K = p ^ f) (c : Cat8.QConf (StatedProj (StatedSp 2 K)) (p ^ f))
@@ -64,14 +54,14 @@ theorem sect_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1
     Finite.of_injective (fun φ : MulAut (StatedProj (StatedSp 2 K)) => (φ : _ → _))
       (fun φ ψ h => MulEquiv.ext (congrFun h))
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   set q := Nat.card K with hqdef
   have hq1 : 1 ≤ q := Nat.one_le_iff_ne_zero.mpr (Nat.card_pos.ne')
   obtain ⟨m, c', u, v, hm3, hc', hqm, horho, hv, hv2⟩ := exists_uv hodd
   obtain ⟨d, hd, hqd⟩ := sq_add_one_eq hodd
   set N := Cat8.innA (StatedProj (StatedSp 2 K)) c.a with hNdef
   have hNcard : Nat.card N = 2 ^ (2 * m + 1) * (q ^ 4 * (c' * c' * d)) := by
-    rw [hNdef, card_innA_P hodd c.adm.sq c.adm.out, pow_four_sub_one hq1, hqm, hqd]
+    rw [hNdef, card_innA_P hodd c.adm.sq c.adm.out, four_sub_one_eq hq1, hqm, hqd]
     ring
   have hNodd : Odd (q ^ 4 * (c' * c' * d)) := (hodd.pow).mul ((hc'.mul hc').mul hd)
   have hNeq : N = (conjAut 2 K).range := innA_eq_range hp hp2 hf (hqdef ▸ hK) c.adm
@@ -103,7 +93,7 @@ theorem sect_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1
     exact hNodd
   refine ⟨?_, ?_⟩
   ·
-    obtain ⟨k, -, hk⟩ := FooteLit.exists_conj_le_of_isSylowOf hWsyl hRN hR2
+    obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hWsyl hRN hR2
     set R' := R.map (MulAut.conj k⁻¹).toMonoidHom with hR'
     have hR'W : R' ≤ zpowers (a1 u) ⊔ zpowers (a2 u) ⊔ zpowers (a3 v hv) ⊔ zpowers (a4 v hv) := by
       rintro _ ⟨x, hx, rfl⟩
@@ -136,7 +126,7 @@ theorem sect_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1
     rw [hcardC, ← hA] at hL0
     have hL0' : Nat.card (Cat8.L0 (StatedProj (StatedSp 2 K)) c.a) = 2 ^ m * (q ^ 2 * c' * d) := by
       have e : (p ^ f) ^ 2 * (((p ^ f) ^ 2) ^ 2 - 1) = (2 ^ m * (q ^ 2 * c' * d)) * 2 := by
-        rw [← hK, show (q ^ 2) ^ 2 = q ^ 4 by ring, pow_four_sub_one hq1, hqm, hqd]
+        rw [← hK, show (q ^ 2) ^ 2 = q ^ 4 by ring, four_sub_one_eq hq1, hqm, hqd]
         ring
       rw [e] at hL0
       exact Nat.eq_of_mul_eq_mul_right two_pos hL0

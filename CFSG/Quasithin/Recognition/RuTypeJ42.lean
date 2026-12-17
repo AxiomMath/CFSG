@@ -272,7 +272,7 @@ theorem Q5_inf_S_le_W : M.Q5 M.b5el_mem_H ⊓ ruS M.L ≤ M.W := by
         ((M.dQ ⟨M.vel, M.vel_mem_H⟩).range : Set M.Qbar) =
         ((((M.dQ ⟨M.vel, M.vel_mem_H⟩).range).comap (QuotientGroup.mk' M.UQ)) :
           Set (ruQ M.T)) := rfl
-    rw [hpre, card_subgroupOf_of_le M.U_le_Q, M.toRuData.card_U] at h
+    rw [hpre, GH74.GLS.TwoThin.card_subgroupOf_eq M.U_le_Q, M.toRuData.card_U] at h
     have h4 := M.four_le_card_dQ_range M.vel_mem_H M.vel_not_mem_Q
     have h1 : Nat.card (((M.dQ ⟨M.vel, M.vel_mem_H⟩).range : Set M.Qbar)) =
         Nat.card (M.dQ ⟨M.vel, M.vel_mem_H⟩).range := rfl

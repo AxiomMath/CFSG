@@ -14,7 +14,7 @@ open CFSG.Open CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 theorem factK1_of (hAC : A312AutCent) : FactK1 := by
   intro Γ _ _ H R J L V₁ hH _ hR hJ hJq hL hLJ hne hRL _ hVL hVel hVn hVc hVcent hVJ hM
-  have h : KRK.K1Hyp H R J L V₁ := ⟨hH, hR, hJ, Insp9.isQuasisimple_of_open hJq, hL, hLJ, hne,
+  have h : KRK.K1Hyp H R J L V₁ := ⟨hH, hR, hJ, ClassicalInvolution.ModelFacts.native_isQuasisimple hJq, hL, hLJ, hne,
     hRL, hVL, hVel, hVn, hVc, hVcent, hVJ⟩
   have hX := h.sqtkHyp_QJ
   rcases hAC (KRK.QJ J) h.quasi_QJ hX.isSQTKCat hX.o2 _ h.sylow_T _ h.lfam_B h.B_ne_top

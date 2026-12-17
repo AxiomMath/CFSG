@@ -50,7 +50,7 @@ theorem irreducible_or_card_three_of_irrSpanTrans_index_two
   have hIinv : XMod.IsInv ↥J I := hIx.1
   have hIstable : StableUnder J I := by
     intro j hj i hi
-    exact ((Z3A1.isInv_iff).1 hIinv) j hj i hi
+    exact ((SzTorus.isInv_iff).1 hIinv) j hj i hi
   obtain ⟨tA, htAJ, -⟩ :=
     (Subgroup.index_eq_two_iff_exists_notMem_and' (H := J.subgroupOf A)).1 hindex
   have htA : (tA : MulAut W) ∈ A := tA.2
@@ -219,7 +219,7 @@ theorem irreducible_or_card_three_of_irrSpanTrans_index_two
     simpa [pow_succ, MulAut.mul_apply] using this
   have hzInv : ∀ {H : Subgroup W}, XMod.IsInv ↥J H → ∀ h ∈ H, z h ∈ H := by
     intro H hH h hh
-    exact ((Z3A1.isInv_iff).1 hH) z hzJ h hh
+    exact ((SzTorus.isInv_iff).1 hH) z hzJ h hh
   have hEven : ∀ {H : Subgroup W}, XMod.IsInv ↥J H → 2 ∣ rk H := by
     intro H hH
     obtain ⟨k, hk⟩ := CFSG.Quasithin.H.Mathieu.M22Row.exists_card_eq_four_pow
@@ -298,7 +298,7 @@ theorem irreducible_or_card_three_of_irrSpanTrans_index_two
         obtain ⟨φ, hφ⟩ := hHomI H hH
         have hHx := hIrrOfMem H hH
         have hyh_mem : (j : MulAut W) (h : W) ∈ H :=
-          ((Z3A1.isInv_iff).1 hHx.1) j j.2 h h.2
+          ((SzTorus.isInv_iff).1 hHx.1) j j.2 h h.2
         let h' : ↥H := ⟨(j : MulAut W) (h : W), hyh_mem⟩
         have hconj : (h' : W) = (j : MulAut W) (h : W) := rfl
         have h1 := hφ j h h' hconj

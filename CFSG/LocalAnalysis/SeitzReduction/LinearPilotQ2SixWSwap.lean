@@ -167,7 +167,7 @@ theorem linearTwoSwapRowAtInput_six_of (hW : LinearTwoWOneAtInput 6)
     rw [Subgroup.card_bot] at hW₁c
     norm_num at hW₁c
   have hWc : ∀ v ∈ W₁, ∀ w ∈ W₁, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₁2 hv hw
+    comm_of_sq hW₁2 hv hw
   obtain ⟨hcomp, hsyl, hstd', hnn⟩ :=
     hstd G L hset K hK e' t ht hKt hall' c W₁ hW₁c hW₁2 hW₁t htN hLN
   obtain ⟨hLq, hLm⟩ := isQuasisimple_and_lieModel_levi_six hK e' c

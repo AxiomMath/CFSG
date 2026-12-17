@@ -58,7 +58,7 @@ theorem conj_mem_sup_of {K K' : Subgroup G} {z : G} (hΩ : HypOmegaMod Ω) (hK :
     have := congrArg (conjSub c⁻¹) h
     simpa [conjSub_inv_conjSub] using this)
   have hsup : conjSub c (K ⊔ K') = K ⊔ K' := by
-    rw [T7A.conjSub_sup_eq]
+    rw [AschTight.Sec7.conjSub_sup_eq]
     rcases hKK with h | h <;> rcases hK'K with h' | h'
     · exact absurd (h.trans h'.symm) hne
     · rw [h, h']

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Data.Rat.Floor
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,25 +31,6 @@ theorem sq_eq_one_of_surjective_of_sq_mem_ker {Y H : Type*} [Group Y] [Finite Y]
   have hc2 : 2 ^ c ∣ 2 := hcop.dvd_of_dvd_mul_right hdvd2u
   rw [← hc, orderOf_dvd_iff_pow_eq_one] at hc2
   exact hc2
-
-theorem eq_bot_of_normal_isPGroup_of_isSimpleGroup {H : Type*} [Group H] [Finite H]
-    [IsSimpleGroup H] (hnonab : ∃ a b : H, a * b ≠ b * a) {N : Subgroup H} [N.Normal]
-    (hN : IsPGroup 2 N) : N = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    subst h
-    have hH2 : IsPGroup 2 H := hN.of_equiv Subgroup.topEquiv
-    have : Nontrivial (Subgroup.center H) := hH2.center_nontrivial
-    have hZ : Subgroup.center H ≠ ⊥ := by
-      intro hbot
-      obtain ⟨z, hz⟩ := exists_ne (1 : Subgroup.center H)
-      have hzbot : (z : H) ∈ (⊥ : Subgroup H) := hbot ▸ z.2
-      exact hz (Subtype.ext (Subgroup.mem_bot.mp hzbot))
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center H) with hc | hc
-    · exact hZ hc
-    · obtain ⟨a, b, hab⟩ := hnonab
-      exact hab ((Subgroup.center_eq_top_iff.mp hc).is_comm.comm a b)
 
 theorem sq_eq_one_of_surjective_of_sq_mem {X H : Type*} [Group X] [Group H] [IsSimpleGroup H]
     (hH : ∃ a b : H, a * b ≠ b * a) {Y Q : Subgroup X} [Finite Y]

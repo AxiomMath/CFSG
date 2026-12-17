@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35LieHalf
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36EvenOddCore
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsECBridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -30,7 +32,7 @@ theorem even_hat_lieModel (h : Config G p w v L K) :
   obtain ⟨e₁⟩ := h.nonempty_centralQuot_of_surjective f hf
     (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   obtain ⟨e₂⟩ := nonempty_fusionZStar_quotient_equiv ↥(hatOf K L)
-  exact ⟨k, hk, hs5, hLsl, GSThmB.OddQuot.lieModel_of_equiv (e₁.trans e₂.symm) hQm⟩
+  exact ⟨k, hk, hs5, hLsl, Blueprint.LieModel.of_mulEquiv (e₁.trans e₂.symm) hQm⟩
 
 theorem orderOf_quotAut_tau (h : Config G p w v L K) : orderOf (quotAut h.tau) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -46,7 +48,7 @@ theorem even_not_inner
   rintro ⟨y, hy⟩
   have hq := h.quasisimple_quot
   have : IsSimpleGroup ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) := hq.2.1
-  have hZ := CatLeaf.center_eq_bot_of_simple hq.2.2
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hq.2.2
   have hfix : fixedPoints (quotAut h.tau) = centralizer {y} := by
     ext z
     rw [mem_fixedPoints, ← hy, MulAut.conj_apply, mem_centralizer_singleton_iff]
@@ -76,8 +78,8 @@ theorem even_not_inner
     exact N36.EvenOddCore.evenLieInvolutionOddCoreFact_holds _ t n f hm y hy2
   obtain ⟨hcomp, -⟩ := h.isComponent_hat hO
   exact CatLeaf.involutionCentralizersComponentFree_of_evenLieType
-    ⟨t, n, f, N36.admissible_of_lieModel' hm, hm⟩ y hy2 _
-    (CatLeaf.isComponent_map_mulEquiv (MulEquiv.subgroupCongr hfix) hcomp)
+    ⟨t, n, f, Blueprint.LieModel.admissible hm, hm⟩ y hy2 _
+    (Quasithin.E6.Spor.isComponent_map_mulEquiv' (MulEquiv.subgroupCongr hfix) hcomp)
 
 theorem even_false_of_noOddPSL2 (h : Config G p w v L K)
     (hY : EvenCover.NoOddPSL2 ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)))
@@ -88,7 +90,7 @@ theorem even_false_of_noOddPSL2 (h : Config G p w v L K)
   have hP := (isTwoComponentIn_iff hc.1).mp hc
   obtain ⟨e⟩ := GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe hc.1)
   exact hY (quotAut h.tau) h.orderOf_quotAut_tau hout _ hP p k h.ne_two
-    (GSThmB.OddQuot.lieModel_of_equiv e.symm hLm)
+    (Blueprint.LieModel.of_mulEquiv e.symm hLm)
 
 theorem even_false_of_oddModel
     (hGLS : CatLeaf.GLS3OddLieAutComponentsInput)

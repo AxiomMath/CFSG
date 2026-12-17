@@ -5,6 +5,11 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A702
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC38a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ACSk9
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AM51d
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -46,7 +51,7 @@ theorem lemma14751Levi_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     hKn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)
   have hpi1 : ∀ h : ↥H, π h = 1 ↔ (h : G) ∈ pCoreOf 2 H := fun h => by
-    rw [← MonoidHom.mem_ker, hker, ← CFSG.Quasithin.A3.pCore_eq_openCore, ← pCoreOf_subgroupOf',
+    rw [← MonoidHom.mem_ker, hker, ← Open.pCore_eq_pCore, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf]
   have hOK : pCoreOf 2 K ≤ pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2)
@@ -58,7 +63,7 @@ theorem lemma14751Levi_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1
     set φ := π.comp (Subgroup.inclusion hKH) with hφ
     have hkerφ : φ.ker = CFSG.pCore 2 ↥K := by
       ext k
-      rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, hpi1, ← pCoreOf_subgroupOf' K,
+      rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, hpi1, ← subgroupOf_pCoreOf_eq K,
         Subgroup.mem_subgroupOf]
       exact mem_pCoreOf_iff_of_mem_cComp hK k.2
     have hcard : Nat.card φ.range = 20160 := by
@@ -66,7 +71,7 @@ theorem lemma14751Levi_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1
       rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv,
         Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hkerφ).toEquiv,
         ← Nat.card_congr (cStarEquiv K).toEquiv,
-        Nat.card_congr (ε.trans Lin.slFourEquivAlt8).toEquiv, Alt8.card_alt8]
+        Nat.card_congr (ε.trans Lin.slFourEquivAlt8).toEquiv, card_alt8]
     have hnorm : ∀ g ∈ alternatingGroup (Fin 8), ∀ y ∈ φ.range, g * y * g⁻¹ ∈ φ.range := by
       rintro g - _ ⟨k, rfl⟩
       obtain ⟨h, rfl⟩ := hsurj g
@@ -79,7 +84,7 @@ theorem lemma14751Levi_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1
     rcases Alt8.eq_bot_or_le hnorm with h | h
     · rw [h, Subgroup.card_bot] at hcard
       omega
-    · exact (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, Alt8.card_alt8])).symm
+    · exact (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, card_alt8])).symm
   have hπKmem : ∀ k (hk : k ∈ K), π ⟨k, hKH hk⟩ ∈ alternatingGroup (Fin 8) := fun k hk => by
     rw [← hπK]
     exact ⟨⟨k, hk⟩, rfl⟩
@@ -156,7 +161,7 @@ theorem lemma14751Levi_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1
     { hKH := hKH, hTH := hTH, hKn := hKn, hHN := hHN, hπs := hπs, hkerK := hkerK, hD := hD,
       hPar := hPar, hl1K := hl1, hdec := fun h hh => by
         rw [hHKT] at hh
-        exact Levi.exists_mul_of_mem_sup (fun t ht => hKn (hTH ht)) hh
+        exact SBd8.mem_sup_of_le_normalizer (fun t ht => hKn (hTH ht)) hh
       hcent := hcent, hodd := hodd, hOK := hOK, hOT := hOT, hU := hUab,
       hV₁U := hV₁V.trans hVU, hHV₁ := hHV₁, hO := hO, ha := hVU (hV2.2.1 ha), haV₁ := haV,
       hTa := hTa, hx := hxl, hc := hVU hc, hxa := hxa, hxc := hxc, hca := hca }
@@ -177,7 +182,7 @@ theorem lemma14751Levi_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1
         exact V₂.mul_mem (V₂.inv_mem hya)
           (hV₁V₂ ((Subgroup.mem_normalizer_iff.mp (hHV₁ hyH) _).mp h))
     rw [hYV₂]
-    have h := relIndex_card_mul hV₁V₂
+    have h := relIndex_mul_card_of_le hV₁V₂
     rw [S14.card_V1_F4, hV2.2.2.2] at h
     omega
   push Not at hfix

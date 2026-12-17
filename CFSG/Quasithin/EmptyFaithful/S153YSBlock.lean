@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.C118NoOuter
 public import CFSG.Quasithin.Background.C1PackC126Solv
 public import CFSG.Quasithin.Background.C1PackC19
 public import CFSG.Quasithin.Background.C2Eleven
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -15,12 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conjClosure_eq_of_normalizes' {S L : Subgroup G} (hS : S ≤ Subgroup.normalizer (L : Set G)) :
-    conjClosure L S = L :=
-  le_antisymm (conjClosure_le fun _ hg _ hl => (Subgroup.mem_normalizer_iff.mp (hS hg) _).mp hl)
-    (le_conjClosure _ _)
 
 namespace S3Hyp
 
@@ -106,7 +102,7 @@ theorem exists_reduction :
   have hVU : V ≤ U := h.V_le.trans hT₀U.le
   have hVO : V ≤ pCoreOf 2 U :=
     le_pCoreOf_of_le_normalizer 2 hVU (hUI.trans hVn) hV2
-  have hOT : pCoreOf 2 U ≤ T₀ := B6.pCoreOf_two_le_of_isSylowTwoOf hsylU
+  have hOT : pCoreOf 2 U ≤ T₀ := pCoreOf_le_of_isSylowTwoOf hsylU
   have hOV : pCoreOf 2 U = V := by
     rcases h.eq_V_or_eq hVO hOT with e | e
     · exact e
@@ -121,7 +117,7 @@ theorem exists_reduction :
   have hKU : K ≤ U := hBlk.2.1
   have hKchar : CharTwo K := hKshort.2.1
   obtain ⟨b, hbK, hb3⟩ : ∃ b ∈ K, orderOf b = 3 := by
-    have hcard := C2Six.natCard_pCore_quotient_of_isAltType_three hK3
+    have hcard := H13.Sec77.card_quot_of_isAltType_three hK3
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hdvd : 3 ∣ Nat.card ↥K := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K), hcard]
@@ -141,7 +137,7 @@ theorem exists_reduction :
     intro x hx
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hx, (hUI.trans hVn) (hKU hx)⟩
-  have hJN : thompsonJ T₀ ≤ Subgroup.normalizer (K : Set G) := C56.le_normalizer_of_commutator_eq hth
+  have hJN : thompsonJ T₀ ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_commutator_eq1521 hth
   obtain ⟨j₀, hj₀J, hj₀V⟩ : ∃ j ∈ thompsonJ T₀, j ∉ V := by
     by_contra hcon
     push Not at hcon
@@ -216,7 +212,7 @@ theorem exists_reduction :
   have hUeq' : U = K ⊔ T₀ := by
     rw [hUeq, sup_comm]
     congr 1
-    exact conjClosure_eq_of_normalizes' hT₀N
+    exact SBc2.conjClosure_eq_of_normalizes hT₀N
   refine ⟨U, K, hUI, hT₀U, ⟨hsylU, hnotN, T₀, le_rfl, hT₀U, fun X hTX hXU => ?_⟩, hcharU, hKblk, hK3, hth,
     hUeq', hT₀N, hOV, ?_⟩
   · by_contra hXT

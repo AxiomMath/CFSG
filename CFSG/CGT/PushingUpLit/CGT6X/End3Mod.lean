@@ -35,22 +35,9 @@ section Basic
 
 variable {Y : Subgroup (MulAut V)}
 
-theorem apply_comm {g y : MulAut V} (h : g * y = y * g) (v : V) : g (y v) = y (g v) := by
-  have := congrArg (fun z : MulAut V => z v) h
-  simpa [MulAut.mul_apply] using this
-
-theorem apply_mem_commV_of_comm {g : MulAut V} (hg : ∀ y ∈ Y, g * y = y * g) {u : V}
-    (hu : u ∈ commV Y) : g u ∈ commV Y :=
-  CFSG.Quasithin.apply_mem_commV_of_forall_commute hg hu
-
-theorem apply_mem_fixV_of_comm {g : MulAut V} (hg : ∀ y ∈ Y, g * y = y * g) {w : V}
-    (hw : w ∈ fixV Y) : g w ∈ fixV Y := by
-  intro y hy
-  rw [← apply_comm (hg y hy), hw y hy]
-
 theorem apply_mem_fixV_of_comm' {g : MulAut V} (hg : ∀ y ∈ Y, g * y = y * g) {w : V}
     (hw : w ∈ fixV Y) : g⁻¹ w ∈ fixV Y := by
-  refine apply_mem_fixV_of_comm (g := g⁻¹) (fun y hy => ?_) hw
+  refine H13.A6.SzMod.map_mem_fixV (σ := g⁻¹) (fun y hy => ?_) hw
   have := hg y hy
   calc g⁻¹ * y = g⁻¹ * y * (g * g⁻¹) := by simp
     _ = g⁻¹ * (y * g) * g⁻¹ := by group
@@ -80,7 +67,7 @@ theorem ms_two (hV : ∀ v : V, v ^ 2 = 1) (hY : SimpleQuot Y) {g : MulAut V}
     intro y hy n hn
     refine ⟨commV_invariant hy hn.1, ?_⟩
     have h1 : dlt g (y n) = y (dlt g n) := by
-      simp only [dlt_apply, map_mul, map_inv, apply_comm (hg y hy)]
+      simp only [dlt_apply, map_mul, map_inv, Diag.Cons.apply_comm (hg y hy)]
     have h2 : dlt g n ∈ fixV Y := hn.2
     show dlt g (y n) ∈ fixV Y
     rw [h1, h2 y hy]
@@ -90,14 +77,14 @@ theorem ms_two (hV : ∀ v : V, v ^ 2 = 1) (hY : SimpleQuot Y) {g : MulAut V}
     refine ⟨hw.1, ?_⟩
     show dlt g w ∈ fixV Y
     rw [dlt_apply]
-    exact mul_mem (apply_mem_fixV_of_comm hg hw.2) (inv_mem hw.2)
+    exact mul_mem (H13.A6.SzMod.map_mem_fixV hg hw.2) (inv_mem hw.2)
   have hKU : K ≤ commV Y := inf_le_left
   rcases hY.2 K hKinv hWK hKU with hKW | hKU'
   · exfalso
     apply hY.1
     refine le_antisymm ?_ inf_le_left
     intro u hu
-    have hgu : g u ∈ commV Y := apply_mem_commV_of_comm hg hu
+    have hgu : g u ∈ commV Y := B513N.mem_commV_of_commute hg hu
     have hw1 : dlt g u ∈ commV Y := mul_mem hgu (inv_mem hu)
     have hg2' : g (g u) = u := by
       have := congrArg (fun z : MulAut V => z u) hg2
@@ -136,11 +123,11 @@ theorem ms_two (hV : ∀ v : V, v ^ 2 = 1) (hY : SimpleQuot Y) {g : MulAut V}
         simp only [dlt_apply, MulAut.mul_apply, map_mul, map_inv]
         group
       rw [e]
-      exact mul_mem (apply_mem_fixV_of_comm hc₁ (ht₂ u hu)) (ht₁ u hu)
+      exact mul_mem (H13.A6.SzMod.map_mem_fixV hc₁ (ht₂ u hu)) (ht₁ u hu)
   inv_mem' := by
     rintro g ⟨hc, ht⟩
     refine ⟨comm_inv hc, fun u hu => ?_⟩
-    have hu' : g⁻¹ u ∈ commV Y := apply_mem_commV_of_comm (comm_inv hc) hu
+    have hu' : g⁻¹ u ∈ commV Y := B513N.mem_commV_of_commute (comm_inv hc) hu
     have e : dlt g⁻¹ u = (dlt g (g⁻¹ u))⁻¹ := by
       simp only [dlt_apply, MulAut.apply_inv_self]
       rw [mul_inv, inv_inv, mul_comm]
@@ -159,11 +146,11 @@ theorem conj_mem_trivQSubgroup {c h : MulAut V} (hc : ∀ y ∈ Y, c * y = y * c
       _ = (c * y) * h * c⁻¹ := by group
       _ = (y * c) * h * c⁻¹ := by rw [hc y hy]
       _ = y * (c * h * c⁻¹) := by group
-  · have hu' : c⁻¹ u ∈ commV Y := apply_mem_commV_of_comm hcc hu
+  · have hu' : c⁻¹ u ∈ commV Y := B513N.mem_commV_of_commute hcc hu
     have e : dlt (c * h * c⁻¹) u = c (dlt h (c⁻¹ u)) := by
       simp only [dlt_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
     rw [e]
-    exact apply_mem_fixV_of_comm hc (hth _ hu')
+    exact H13.A6.SzMod.map_mem_fixV hc (hth _ hu')
 
 theorem ms_odd (hV : ∀ v : V, v ^ 2 = 1) (hY : SimpleQuot Y) {t d : MulAut V}
     (ht : ∀ y ∈ Y, t * y = y * t) (ht2 : t ^ 2 = 1) (hd : ∀ y ∈ Y, d * y = y * d) {r : ℕ}
@@ -212,7 +199,7 @@ theorem ms_three (hgen : CommGen Y) {d : MulAut V} (hd : ∀ y ∈ Y, d * y = y 
     have hw : w ∈ fixV Y := hwdef ▸ h u hu
     have hdu : d u = w * u := by rw [hwdef]; group
     show d (g u * u⁻¹) = g u * u⁻¹
-    rw [map_mul, map_inv, apply_comm (hd g hg) u, hdu, map_mul, hw g hg, mul_inv,
+    rw [map_mul, map_inv, Diag.Cons.apply_comm (hd g hg) u, hdu, map_mul, hw g hg, mul_inv,
       mul_mul_mul_comm, mul_inv_cancel, one_mul]
   intro u hu
   exact key hu
@@ -317,8 +304,8 @@ theorem weyl_alt1 (hV : ∀ v : V, v ^ 2 = 1) {A B D : Subgroup (MulAut V)} {U :
     exact Subgroup.subset_closure ⟨b, hb, m, rfl⟩
   have heq : commV A = commV B := Subgroup.eq_of_le_of_card_ge hle hcard
   have hDle : commV D ≤ U := by
-    refine (commV_mono (le_sup_right.trans hAB)).trans ?_
-    refine (commV_sup_le A B).trans ?_
+    refine (GroupTheory.commV_mono_g7m (le_sup_right.trans hAB)).trans ?_
+    refine (Quasithin.commV_sup_le151c A B).trans ?_
     rw [← heq, sup_idem]
     exact hU
   rw [eq_bot_iff]

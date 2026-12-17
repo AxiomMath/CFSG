@@ -4,6 +4,10 @@ public import CFSG.CGT.PushingUpLit.BHS.ThreeEightAux
 public import CFSG.CGT.PushingUpLit.BHS.Prelim
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceCommon
 public import CFSG.CGT.PushingUpLit.BHS.ThreeSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -12,14 +16,6 @@ namespace CFSG.CGT.PushingUpLit.BHS
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup
   CFSG.QuasithinUnique.Setup.Campbell CFSG.QuasithinUnique.Setup.Lift.Piece
 open scoped LinearAlgebra.Projectivization Pointwise commutatorElement
-
-theorem charTwo_top_of_charTwo' {Γ : Type*} [Group Γ] {X : Subgroup Γ} (h : CharTwo X) :
-    CharTwo (⊤ : Subgroup ↥X) := by
-  have h' : CharTwo (X.subgroupOf X) := by
-    rw [CT.charTwo_iff_internal] at h ⊢
-    exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
-      (Subgroup.subgroupOfEquivOfLe (le_refl X)).symm h
-  rwa [Subgroup.subgroupOf_self] at h'
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {F : Type} [Field F] [Finite F] [CharP F 2]
 
@@ -56,12 +52,12 @@ theorem exists_pushUp_parabolics {G T V : Subgroup Γ}
     (inf_le_inf_left G (Subgroup.centralizer_le fun x hx => hVT hx)).trans
       (centralizer_le_cStarIn G T)
   have hOT : pCoreOf 2 G ≤ T := hT.pCoreOf_le
-  have hVQ' : V ≤ pCoreOf 2 G := hVQ.trans (C1GN.omegaOneCenterOf_le_self _)
+  have hVQ' : V ≤ pCoreOf 2 G := hVQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hVT' : V ≤ T := hVQ'.trans hOT
-  have hVe : IsElemAbelian 2 V := isElemAbelian_of_le' hVQ (isElemAbelian_omegaOneCenterOf' _)
+  have hVe : IsElemAbelian 2 V := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hVQ (isElemAbelian_omegaOneCenterOf' _)
   have hb0 : baum T ≠ ⊥ := C1GN.baum_ne_bot hT2 hT0
   have hTC : T ≤ cStarIn G T := le_cStarIn_self hT.1 hT2 hT0
-  obtain ⟨P, hTP, hPG, hPC, hmin⟩ := exists_minimal_not_le (S := T) (Y := G) (M := cStarIn G T)
+  obtain ⟨P, hTP, hPG, hPC, hmin⟩ := C1Pack.exists_minimal_not_le (S := T) (Y := G) (M := cStarIn G T)
     hT.1 (fun h => hne (le_antisymm (cStarIn_le G T) h))
   have hminP : IsMinParabolic2 T P := isMinParabolic2_of_minimal hT hT0 hTP hPG hPC hmin
   have hVP : V ≤ P := hVT'.trans hTP
@@ -85,11 +81,11 @@ theorem exists_pushUp_parabolics {G T V : Subgroup Γ}
     refine top_unique fun A _ => ?_
     obtain ⟨x, hxH, hxA⟩ := hαH₀ A
     exact ⟨⟨x, hPG x.2⟩, Subgroup.mem_subgroupOf.mpr (h hxH), hxA⟩
-  obtain ⟨P', hSP', hP'H₀, hP'C, hminP'⟩ := exists_minimal_not_le (S := baum T)
+  obtain ⟨P', hSP', hP'H₀, hP'C, hminP'⟩ := C1Pack.exists_minimal_not_le (S := baum T)
     (Y := twoResidual P ⊔ baum T) (M := cStarIn G T) hSP hH₀C
   have hP'P : P' ≤ P := hP'H₀.trans hH₀P
   have hP'G : P' ≤ G := hP'P.trans hPG
-  have hSylP' : IsSylowTwoOf (baum T) P' := isSylowTwoOf_of_le hSylH₀ hSP' hP'H₀
+  have hSylP' : IsSylowTwoOf (baum T) P' := Quasithin.ya7_isSylowTwoOf_restrict hSylH₀ hSP' hP'H₀
   have hP'T : P' ⊔ T = P := by
     by_contra hne'
     have hlt : P' ⊔ T < P := lt_of_le_of_ne (sup_le hP'P hTP) hne'
@@ -115,15 +111,15 @@ theorem exists_pushUp_parabolics {G T V : Subgroup Γ}
     exact Subgroup.mul_mem_sup (hSP' hb) ⟨G.mul_mem (G.inv_mem hbG) htG, hbt⟩
   have hVH₀n : twoResidual P ⊔ baum T ≤ Subgroup.normalizer (V : Set Γ) := hH₀P.trans hVnP
   have hVS : V ≤ baum T :=
-    (le_pCoreOf_of_normalizes (p := 2) hVH₀ hVH₀n (hT2.to_le hVT')).trans hSylH₀.pCoreOf_le
+    (GroupTheory.le_pCoreOf_of_le_normalizer' (p := 2) hVH₀ hVH₀n (hT2.to_le hVT')).trans hSylH₀.pCoreOf_le
   have hVP' : V ≤ P' := hVS.trans hSP'
   have hcharP : CharTwo P := two_two_core hG (hOT.trans hTP) hPG
   have hTnH₀ : T ≤ Subgroup.normalizer ((twoResidual P ⊔ baum T : Subgroup Γ) : Set Γ) := by
     intro t ht
     have h1 : t ∈ Subgroup.normalizer (twoResidual P : Set Γ) :=
       le_normalizer_twoResidual P (hTP ht)
-    exact C1.mem_normalizer_sup h1 (hTn ht)
-  have hTsylP : IsSylowTwoOf T P := isSylowTwoOf_of_le hT hTP hPG
+    exact mem_normalizer_sup' h1 (hTn ht)
+  have hTsylP : IsSylowTwoOf T P := Quasithin.ya7_isSylowTwoOf_restrict hT hTP hPG
   have hcharH₀ : CharTwo (twoResidual P ⊔ baum T) :=
     two_two_normalizes hcharP hH₀P (hTsylP.pCoreOf_le.trans hTnH₀)
   have hcharP' : CharTwo P' := two_two_core hcharH₀ (hSylH₀.pCoreOf_le.trans hSP') hP'H₀
@@ -131,13 +127,13 @@ theorem exists_pushUp_parabolics {G T V : Subgroup Γ}
   · intro C hCS hC0 hCchar hn
     apply hPC
     have hTC' : T ≤ Subgroup.normalizer (C : Set Γ) :=
-      hTn.trans (normalizer_le_normalizer_of_char' hCS hCchar)
+      hTn.trans (normalizer_le_normalizer_of_characteristic hCS hCchar)
     have hPn : P ≤ Subgroup.normalizer (C : Set Γ) := hP'T ▸ sup_le hn hTC'
     have hle : G ⊓ Subgroup.normalizer (C : Set Γ) ≤ cgsIn G (baum T) :=
       le_iSup_of_le C (le_iSup_of_le hCS (le_iSup_of_le hC0 (le_iSup_of_le hCchar le_rfl)))
     intro x hx
     exact Subgroup.mem_sup_right (hle ⟨hPG hx, hPn hx⟩)
-  · rw [B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum T) inf_le_left]
+  · rw [GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' T) inf_le_left]
     exact hJ
 
 end CFSG.CGT.PushingUpLit.BHS

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieG2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -143,28 +144,26 @@ theorem reflect_a_v : reflect Tag.G2 i0 rV = rV := List.ofFn_injective (by decid
 
 theorem reflect_a_b' : reflect Tag.G2 i0 rB = rC := List.ofFn_injective (by decide +kernel)
 
-theorem reflect_a_c' : reflect Tag.G2 i0 rC = rB := List.ofFn_injective (by decide +kernel)
-
 theorem reflect_image_TBC : reflect Tag.G2 i0 '' TBC = TBC := by
   ext α
   simp only [TBC, Set.image_insert_eq, Set.image_singleton, Set.mem_insert_iff,
-    Set.mem_singleton_iff, reflect_a_b', reflect_a_c']
+    Set.mem_singleton_iff, reflect_a_b', RootData.G2.reflect_i0_rC]
   tauto
 
 theorem reflect_image_TVBC : reflect Tag.G2 i0 '' TVBC = TVBC := by
   ext α
   simp only [TVBC, Set.image_insert_eq, Set.image_singleton, Set.mem_insert_iff,
-    Set.mem_singleton_iff, reflect_a_v, reflect_a_b', reflect_a_c']
+    Set.mem_singleton_iff, reflect_a_v, reflect_a_b', RootData.G2.reflect_i0_rC]
   tauto
 
 theorem weylElt_a_mem_normalizer_TBC : weylElt Tag.G2 K i0 1 ∈
     Subgroup.normalizer (rootSpan Tag.G2 K TBC : Set (ModGL Tag.G2 K)) := by
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [map_conj_weylElt_rootSpan K i0 1 (fun α hα => (pos_TBC α hα).1), reflect_image_TBC]
 
 theorem weylElt_a_mem_normalizer_TVBC : weylElt Tag.G2 K i0 1 ∈
     Subgroup.normalizer (rootSpan Tag.G2 K TVBC : Set (ModGL Tag.G2 K)) := by
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [map_conj_weylElt_rootSpan K i0 1 (fun α hα => (pos_TVBC α hα).1), reflect_image_TVBC]
 
 theorem parabolic_a_le_normalizer_TBC :

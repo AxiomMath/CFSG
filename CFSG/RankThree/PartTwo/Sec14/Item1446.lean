@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.Theta.SignalizerCompleteness
 public import CFSG.RankThree.PartTwo.Sec13.Notation
 public import CFSG.RankThree.PartTwo.Sec14.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -44,43 +46,13 @@ variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {LB : Subgroup G → S
         collectionIn (scriptQ A LB) (Subgroup.centralizer {a})
 
 omit [Finite G] in
-theorem centralizer_singleton_le_normalizer_zpowers (a : G) :
-    Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure]
-  exact Subgroup.centralizer_le_normalizer _
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {w : G}
-    (h : H.map (MulAut.conj w).toMonoidHom = H) : w ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have h1 : w * y * w⁻¹ = w * x * w⁻¹ := hyx
-    rwa [← mul_left_cancel (mul_right_cancel h1)]
-
-omit [Finite G] in
 theorem le_normalizer_sSup {S : Set (Subgroup G)}
     (h : ∀ Q ∈ S, A ≤ Subgroup.normalizer (Q : Set G)) :
     A ≤ Subgroup.normalizer ((sSup S : Subgroup G) : Set G) := by
   intro x hx
-  refine mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq_self ?_
   rw [sSup_eq_iSup', Subgroup.map_iSup]
-  exact iSup_congr fun Q => map_conj_eq_of_mem_normalizer (h Q.1 Q.2 hx)
-
-omit [Finite G] in
-theorem le_normalizer_commutator {Q S : Subgroup G} (hQ : A ≤ Subgroup.normalizer (Q : Set G))
-    (hS : A ≤ Subgroup.normalizer (S : Set G)) :
-    A ≤ Subgroup.normalizer ((⁅Q, S⁆ : Subgroup G) : Set G) := by
-  intro x hx
-  refine mem_normalizer_of_map_conj_eq ?_
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hQ hx),
-    map_conj_eq_of_mem_normalizer (hS hx)]
+  exact iSup_congr fun Q => LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (h Q.1 Q.2 hx)
 
 omit [Finite G] in
 theorem isPiSubgroup_piCompl_of_le {X Y : Subgroup G} (hY : IsPiSubgroup (piCompl 3) Y)
@@ -94,7 +66,7 @@ theorem rank3II_14_4_3_reduction (h142 : Concl142 A LB) (h143 : Concl143 A LB) :
   have hAY : A ≤ Subgroup.normalizer ((sSup S : Subgroup G) : Set G) := hY.2.2
   by_cases hΩ : Subgroup.zpowers a ∈ omegaA A
   · have hYN : sSup S ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers a : Set G))
-        A (piCompl 3) := ⟨hYC.trans (centralizer_singleton_le_normalizer_zpowers a), hY.2.1, hAY⟩
+        A (piCompl 3) := ⟨hYC.trans (ggCentralizer_le_normalizer_zpowers a), hY.2.1, hAY⟩
     obtain ⟨Q, hQ, hYQ⟩ := exists_le_mem_maxInvariantPiSubgroups hYN
     exact ⟨mem_scriptQ_of_le (h142 a hΩ Q hQ).1 hYQ hAY, hYC⟩
   · have hYΔ : sSup S ≤ delta A LB (Subgroup.centralizer {a}) :=
@@ -114,7 +86,7 @@ theorem commutator_mem_invariantPiSubgroups {a : G} {Q S : Subgroup G}
     rw [Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp hQS
   exact ⟨hle, hle.trans hS.1, isPiSubgroup_piCompl_of_le hS.2.1 hle,
-    le_normalizer_commutator hQ.1.1.2.2 (le_sup_left.trans hS.2.2)⟩
+    le_normalizer_commutator_of hQ.1.1.2.2 (le_sup_left.trans hS.2.2)⟩
 
 theorem rank3II_14_4_4_of_mem_omegaA (h142 : Concl142 A LB) {a : G}
     (hΩ : Subgroup.zpowers a ∈ omegaA A) {Q S : Subgroup G}
@@ -123,7 +95,7 @@ theorem rank3II_14_4_4_of_mem_omegaA (h142 : Concl142 A LB) {a : G}
     ⁅Q, S⁆ ∈ collectionIn (scriptQ A LB) (Subgroup.centralizer {a}) := by
   obtain ⟨-, hQS⟩ := commutator_mem_invariantPiSubgroups ⟨hQ.1.1, hQ.2⟩ hS
   obtain ⟨Q', hQ', hle⟩ := exists_le_mem_maxInvariantPiSubgroups
-    (⟨hQS.1.trans (centralizer_singleton_le_normalizer_zpowers a), hQS.2.1, hQS.2.2⟩ :
+    (⟨hQS.1.trans (ggCentralizer_le_normalizer_zpowers a), hQS.2.1, hQS.2.2⟩ :
       ⁅Q, S⁆ ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers a : Set G)) A
         (piCompl 3))
   exact ⟨mem_scriptQ_of_le (h142 a hΩ Q' hQ').1 hle hQS.2.2, hQS.1⟩
@@ -207,12 +179,12 @@ theorem rank3II_14_6_of_solvable (hA : IsE27 A) (h443 : Item1443 A LB) {Y : Subg
     · exact le_normalizer_sSup fun Q hQ => hQ.1.1.2.2
   have hθ : CFSG.Open.IsSolvableSignalizerFunctor 3 A θ := by
     refine ⟨fun b _ _ => (delta_le _).trans inf_le_right, fun b _ _ => ?_,
-      fun b hb hb1 x hx => map_conj_eq_of_mem_normalizer ((hθQ b hb hb1).1.1.2.2 hx),
+      fun b hb hb1 x hx => LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 ((hθQ b hb hb1).1.1.2.2 hx),
       fun b hb hb1 b' hb' _ => ?_, fun b _ _ => ?_⟩
     · refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 => hY3 ?_
       exact h3.trans (Subgroup.card_dvd_of_le (hθY b))
     · refine le_delta (mem_scriptQ_of_le (hθQ b hb hb1).1 inf_le_left
-        (le_normalizer_inf (hθQ b hb hb1).1.1.2.2 (hAC b' hb'))) (le_inf ?_ inf_le_right)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hθQ b hb hb1).1.1.2.2 (hAC b' hb'))) (le_inf ?_ inf_le_right)
       exact inf_le_left.trans (hθY b)
     · exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective (hθY b))
   have hrank : 3 ^ 3 ∣ Nat.card A := by rw [hA.2]; norm_num
@@ -227,7 +199,7 @@ theorem rank3II_14_6_of_solvable (hA : IsE27 A) (h443 : Item1443 A LB) {Y : Subg
     refine Sec5.le_of_forall_inf_centralizer_le Nat.prime_three hA.1 (by rw [hA.2]; norm_num)
       hQ.1.1.2.2 hQ3 fun h hhA hh1 => ?_
     refine le_trans ?_ (le_iSup_of_le h (le_iSup_of_le hhA (le_iSup_of_le hh1 le_rfl)))
-    exact le_delta (mem_scriptQ_of_le hQ.1 inf_le_left (le_normalizer_inf hQ.1.1.2.2 (hAC h hhA)))
+    exact le_delta (mem_scriptQ_of_le hQ.1 inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.1.2.2 (hAC h hhA)))
       (inf_le_inf_right _ hQ.2)
   refine ⟨?_, hθQ a ha ha1⟩
   conv_lhs => rw [hYW]

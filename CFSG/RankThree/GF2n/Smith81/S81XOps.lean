@@ -44,9 +44,9 @@ theorem Raises.map_Fil {lev : ι → ℤ} {d : ℤ} {E : Module.End K (ι →₀
     rw [Finsupp.sum]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [Finsupp.smul_single_one]
-  rw [hsum, map_sum, _root_.Finsupp.finsetSum_apply]
+  rw [hsum, map_sum, sum_apply]
   refine Finset.sum_eq_zero fun b hb => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+  rw [map_smul, smul_apply, smul_eq_mul]
   by_cases hE : E (Finsupp.single b 1) b' = 0
   · rw [hE, mul_zero]
   · have hlev := h b b' hE
@@ -123,7 +123,7 @@ theorem prod_coord {ρ : Type*} (lev : ι → ℤ) {d : ℤ} (hd : 0 < d) (L : L
     intro h
     subst h
     omega
-  simp only [Finsupp.sub_apply, hbb, sub_zero, xops_list_sum_apply, Finsupp.smul_apply,
+  simp only [sub_apply, hbb, sub_zero, xops_list_sum_apply, smul_apply,
     smul_eq_mul] at hexp
   exact sub_eq_zero.mp hexp
 
@@ -134,11 +134,11 @@ theorem prod_coord_low {ρ : Type*} (lev : ι → ℤ) {d : ℤ} (hd : 0 < d) (L
   have hexp := (mem_Fil.mp (prod_expansion lev hd L E c hL b)) b' (by omega)
   have hbb : Finsupp.single b (1 : K) b' = 0 := by
     rw [Finsupp.single_apply, ite_eq_right]
-    exact fun h => hne h.symm
+    exact hne
   have ht : (L.map fun γ => c γ • E γ (Finsupp.single b 1)).sum ∈ Fil lev (lev b + d) :=
     xops_list_sum_mem lev _ _ L fun γ hγ => Submodule.smul_mem _ _ ((hL γ hγ).single_mem_Fil b)
   have htb := (mem_Fil.mp ht) b' hlt
-  simp only [Finsupp.sub_apply, hbb, htb, sub_zero] at hexp
+  simp only [sub_apply, hbb, htb, sub_zero] at hexp
   exact hexp
 
 end CFSG.RankThree.GF2n.Smith81.XOps

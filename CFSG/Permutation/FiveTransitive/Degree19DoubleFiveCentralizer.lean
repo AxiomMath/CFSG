@@ -32,11 +32,11 @@ open MulAction SubMulAction Subgroup
     {X : Type} [Fintype X] [DecidableEq X]
     (g : Equiv.Perm X) :
     Subgroup.centralizer ({g} : Set (Equiv.Perm X)) →*
-      Equiv.Perm g.support where
+      Equiv.Perm g.supportFinset where
   toFun p :=
     p.1.subtypePerm
       (fun x =>
-        Equiv.Perm.mem_support_iff_of_commute
+        Equiv.Perm.mem_supportFinset_iff_of_commute
           (Subgroup.mem_centralizer_singleton_iff.mp p.2) x)
   map_one' := by
     ext x
@@ -84,7 +84,7 @@ theorem double_five_centralizer_card_le_four_thousand_fifty
       ∃ g : P, ∀ i, g • a i = b i)
     (hnotAlt : ¬alternatingGroup X ≤ P)
     (u : P) (huorder : orderOf u = 5)
-    (husupport : (u : Equiv.Perm X).support.card = 10) :
+    (husupport : (u : Equiv.Perm X).supportFinset.card = 10) :
     Nat.card
         (Subgroup.centralizer ({u} : Set P)) ≤ 4050 := by
   classical
@@ -274,45 +274,45 @@ theorem double_five_centralizer_card_le_four_thousand_fifty
     · exact congrArg Subtype.val hzfix
   have hsupportCardLeSeven :
       ∀ w : Equiv.Perm X,
-        w.support ⊆ g.supportᶜ →
+        w.supportFinset ⊆ g.supportFinsetᶜ →
         w y = y → w z = z →
-        w.support.card ≤ 7 := by
+        w.supportFinset.card ≤ 7 := by
     intro w houtside hyfix hzfix
-    have hyMem : y.1 ∈ g.supportᶜ := by
+    have hyMem : y.1 ∈ g.supportFinsetᶜ := by
       rw [Finset.mem_compl]
-      exact Equiv.Perm.notMem_support.mpr y.2
-    have hzMem : z.1 ∈ g.supportᶜ := by
+      exact Equiv.Perm.notMem_supportFinset_iff.mpr y.2
+    have hzMem : z.1 ∈ g.supportFinsetᶜ := by
       rw [Finset.mem_compl]
-      exact Equiv.Perm.notMem_support.mpr z.2
+      exact Equiv.Perm.notMem_supportFinset_iff.mpr z.2
     have hyzVal : y.1 ≠ z.1 := by
       intro h
       exact hyz (Subtype.ext h)
     have hsubset :
-        w.support ⊆
-          (g.supportᶜ.erase y.1).erase z.1 := by
+        w.supportFinset ⊆
+          (g.supportFinsetᶜ.erase y.1).erase z.1 := by
       intro x hx
       simp only [Finset.mem_erase]
       refine ⟨?_, ?_, houtside hx⟩
       · intro hxz
-        apply Equiv.Perm.mem_support.mp hx
+        apply Equiv.Perm.mem_supportFinset_iff.mp hx
         simpa [hxz] using hzfix
       · intro hxy
-        apply Equiv.Perm.mem_support.mp hx
+        apply Equiv.Perm.mem_supportFinset_iff.mp hx
         simpa [hxy] using hyfix
     calc
-      w.support.card ≤
-          ((g.supportᶜ.erase y.1).erase z.1).card :=
+      w.supportFinset.card ≤
+          ((g.supportFinsetᶜ.erase y.1).erase z.1).card :=
         Finset.card_le_card hsubset
       _ = 7 := by
         have hzErase :
-            z.1 ∈ g.supportᶜ.erase y.1 :=
+            z.1 ∈ g.supportFinsetᶜ.erase y.1 :=
           Finset.mem_erase.mpr
             ⟨hyzVal.symm, hzMem⟩
         calc
-          ((g.supportᶜ.erase y.1).erase z.1).card =
-              (g.supportᶜ.erase y.1).card - 1 :=
+          ((g.supportFinsetᶜ.erase y.1).erase z.1).card =
+              (g.supportFinsetᶜ.erase y.1).card - 1 :=
             Finset.card_erase_of_mem hzErase
-          _ = (g.supportᶜ.card - 1) - 1 := by
+          _ = (g.supportFinsetᶜ.card - 1) - 1 := by
             rw [Finset.card_erase_of_mem hyMem]
           _ = 7 := by
             rw [Finset.card_compl, hcard, husupport]
@@ -352,20 +352,20 @@ theorem double_five_centralizer_card_le_four_thousand_fifty
       change Commute (mBaseMap v) c at hcomm
       exact hcomm
     have hvSupport :
-        vPerm.support ⊆ g.supportᶜ := by
+        vPerm.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
       intro hxg
       obtain ⟨c, hc, hxc⟩ :=
-        Equiv.Perm.mem_support_iff_mem_support_of_mem_cycleFactorsFinset.mp
+        Equiv.Perm.mem_supportFinset_iff_mem_supportFinset_of_mem_cycleFactorsFinset.mp
           hxg
       have hcCycle : c.IsCycle :=
         (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
       have hcTypeLe :=
         Equiv.Perm.cycleType_le_of_mem_cycleFactorsFinset hc
       rw [hcCycle.cycleType, hcycleType] at hcTypeLe
-      have hcSupport : c.support.card = 5 := by
-        have hmem : c.support.card ∈ ({5, 5} : Multiset ℕ) :=
+      have hcSupport : c.supportFinset.card = 5 := by
+        have hmem : c.supportFinset.card ∈ ({5, 5} : Multiset ℕ) :=
           Multiset.mem_of_le hcTypeLe (by simp)
         simpa using hmem
       have hcOrder : orderOf c = 5 := by
@@ -379,7 +379,7 @@ theorem double_five_centralizer_card_le_four_thousand_fifty
         PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
           hcCycle (hvCommutes c hc) hcoprime hx
       exact (Finset.mem_compl.mp houtside) hxc
-    have hvSupportCard : vPerm.support.card ≤ 7 :=
+    have hvSupportCard : vPerm.supportFinset.card ≤ 7 :=
       hsupportCardLeSeven vPerm hvSupport
         (hMfixes v).1 (hMfixes v).2
     have hvNe : vPerm ≠ 1 := by
@@ -404,14 +404,14 @@ theorem double_five_centralizer_card_le_four_thousand_fifty
   have hMne125 : Nat.card M ≠ 125 := by
     intro hMcard
     let supportMap :
-        M →* Equiv.Perm g.support :=
+        M →* Equiv.Perm g.supportFinset :=
       (centralizerToSupport g).comp mCentMap
-    let gSupport : Equiv.Perm g.support :=
-      g.subtypePerm (fun _ => g.apply_mem_support)
+    let gSupport : Equiv.Perm g.supportFinset :=
+      g.subtypePerm (fun _ => g.apply_mem_supportFinset)
     have hsupportMapMem :
         ∀ v : M, supportMap v ∈
           Subgroup.centralizer
-            ({gSupport} : Set (Equiv.Perm g.support)) := by
+            ({gSupport} : Set (Equiv.Perm g.supportFinset)) := by
       intro v
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply Equiv.ext
@@ -426,16 +426,16 @@ theorem double_five_centralizer_card_le_four_thousand_fifty
         (congrArg DFunLike.coe hcomm.eq) x.1
     let supportCentMap :
         M →* Subgroup.centralizer
-          ({gSupport} : Set (Equiv.Perm g.support)) :=
+          ({gSupport} : Set (Equiv.Perm g.supportFinset)) :=
       supportMap.codRestrict
         (Subgroup.centralizer
-          ({gSupport} : Set (Equiv.Perm g.support)))
+          ({gSupport} : Set (Equiv.Perm g.supportFinset)))
         hsupportMapMem
     have hgSupportExtend :
         Equiv.Perm.ofSubtype gSupport = g := by
       exact Equiv.Perm.ofSubtype_subtypePerm
-        (fun _ => g.apply_mem_support)
-        (fun x hx => Equiv.Perm.mem_support.mpr hx)
+        (fun _ => g.apply_mem_supportFinset)
+        (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
     have hgSupportCycleType :
         gSupport.cycleType = g.cycleType := by
       rw [← Equiv.Perm.cycleType_ofSubtype,
@@ -444,11 +444,11 @@ theorem double_five_centralizer_card_le_four_thousand_fifty
         Nat.card
             (Subgroup.centralizer
               ({gSupport} :
-                Set (Equiv.Perm g.support))) = 50 := by
+                Set (Equiv.Perm g.supportFinset))) = 50 := by
       have hsupportSubtypeCard :
-          Fintype.card g.support = 10 := by
+          Fintype.card g.supportFinset = 10 := by
         calc
-          Fintype.card g.support = g.support.card :=
+          Fintype.card g.supportFinset = g.supportFinset.card :=
             Fintype.card_coe _
           _ = 10 := husupport
       rw [Equiv.Perm.nat_card_centralizer,
@@ -507,17 +507,17 @@ theorem double_five_centralizer_card_le_four_thousand_fifty
         supportMap vM = 1 := by
       exact congrArg Subtype.val w.prop
     have hvOutside :
-        vPerm.support ⊆ g.supportᶜ := by
+        vPerm.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
       intro hxg
       have happly :=
         congrFun (congrArg DFunLike.coe hsupportMapOne)
-          (⟨x, hxg⟩ : g.support)
+          (⟨x, hxg⟩ : g.supportFinset)
       have happlyVal := congrArg Subtype.val happly
-      apply Equiv.Perm.mem_support.mp hx
+      apply Equiv.Perm.mem_supportFinset_iff.mp hx
       exact happlyVal
-    have hvSupportCard : vPerm.support.card ≤ 7 :=
+    have hvSupportCard : vPerm.supportFinset.card ≤ 7 :=
       hsupportCardLeSeven vPerm hvOutside
         (hMfixes vM).1 (hMfixes vM).2
     exact hnotAlt

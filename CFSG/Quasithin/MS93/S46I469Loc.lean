@@ -46,7 +46,7 @@ include h464 in
 theorem commutator_vv_qv_le_zh {β : Vtx (puAmalgam h.le)} (hβ : ¬ IsMVtx (puAmalgam h.le) β) :
     ⁅Vv (puAmalgam h.le) β, Qv _ β⁆ ≤ ZH _ β := by
   rw [vv_eq_iSup_of_not_isMVtx hβ]
-  refine commutator_iSup₂_le_of (fun δ hδ => ?_) (fun δ hδ => ?_)
+  refine I467.commutator_biSup_le_of (fun δ hδ => ?_) (fun δ hδ => ?_)
   · have hδM : IsMVtx 𝔛 δ := by have := isMVtx_iff_of_adj _ hδ; tauto
     have := h464 δ β hδM hδ.symm
     rwa [Usup, zv_of_isMVtx _ hδM] at this
@@ -104,19 +104,11 @@ theorem mem_usup_of_commute {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
   exact (commute_iff_natVec hψ t ⟨u, hu⟩).mp (hc _ ht)
 
 omit [Fintype F] in
-theorem usup_le_uloc' (hfull : IsSL3Full M T L) {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
-    (hαβ : (puAmalgam h.le).treeGraph.Adj α β) :
-    Usup (puAmalgam h.le) α β ≤ Uloc h.le L α := by
-  rw [S4A.usup_eq_commutator_uloc h hfull hα hαβ]
-  exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-    ((qv_le_stab_of_adj _ hαβ.symm).trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α))
-
-omit [Fintype F] in
 theorem usup_inf_zloc (hfull : IsSL3Full M T L) {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
     (hαβ : (puAmalgam h.le).treeGraph.Adj α β) :
     Usup (puAmalgam h.le) α β ⊓ Zloc h.le L α = ⊥ := by
   rw [eq_bot_iff, ← uloc_inf_zloc h hfull α]
-  exact inf_le_inf_right _ (usup_le_uloc' h hfull hα hαβ)
+  exact inf_le_inf_right _ (usup_le_uloc h hfull hα hαβ)
 
 include hφ h464 hsq in
 theorem zh_eq_usup_sup_zloc {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
@@ -217,7 +209,7 @@ theorem exists_isOddL1_conj {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
           = w * (ζ * (g₁ : 𝔘)) * ζ⁻¹ * w⁻¹ * (g₁ : 𝔘)⁻¹ := by group
         _ = w * (g₁ : 𝔘) * w⁻¹ * (g₁ : 𝔘)⁻¹ := by rw [hζc]; group
     rw [e1]
-    have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+    have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
     have hcU : ⁅w, (g₁ : 𝔘)⁆ ∈ Uloc h.le L α :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp (le_trans (fun x hx => hx)
         (show Subgroup.zpowers (g₁ : 𝔘) ≤ Subgroup.normalizer (Uloc h.le L α : Set 𝔘) from
@@ -235,7 +227,7 @@ theorem exists_isOddL1_conj {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
       rw [← Subgroup.coe_pow, hg₁3, Subgroup.coe_one]
     rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h1 <;> rw [h1] <;> decide
   ·
-    have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+    have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
     have hm : (g₁ : 𝔘) * u * (g₁ : 𝔘)⁻¹ ∈ Uloc h.le L α :=
       (Subgroup.mem_normalizer_iff.mp (hUn g₁.2) _).mp u.2
     have hnat := natVec_conj hψ g₁ u ⟨_, hm⟩ rfl
@@ -253,7 +245,7 @@ theorem eq_bot_or_eq_usup {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h hφ hα
   obtain ⟨h2, -⟩ := fixN_natImage_qv h hφ h464 hsq hα hαβ hψ
   set P := fixN (natImage ψ (Qv 𝔛 β)) with hPdef
-  have hUU := usup_le_uloc' h hfull hα hαβ
+  have hUU := usup_le_uloc h hfull hα hαβ
   rcases Subgroup.bot_or_exists_ne_one X with hb | ⟨a, haX, ha1⟩
   · exact Or.inl hb
   right
@@ -312,7 +304,7 @@ theorem exists_isOddL1_conj_ne {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, hφ⟩
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h hφ hα
   obtain ⟨h2, -⟩ := fixN_natImage_qv h hφ h464 hsq hα hαβ hψ
-  have haU : a ∈ Uloc h.le L α := usup_le_uloc' h hfull hα hαβ ha
+  have haU : a ∈ Uloc h.le L α := usup_le_uloc h hfull hα hαβ ha
   set u : ↥(Uloc h.le L α) := ⟨a, haU⟩ with hudef
   have huP := (mem_usup_iff h hφ h464 hsq hα hαβ hψ u).mp ha
   have hu0 : natVec hψ u ≠ 0 := by

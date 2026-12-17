@@ -73,17 +73,6 @@ theorem exists_zc (hS : Sit H M S) (hneg : ¬ ClaimLP H M) (hp : S34.PD β α')
   · exact absurd ((c.ker_iff hS hp.vδ' ⟨v, hvs⟩).mp h) hvQ
   · exact h
 
-theorem card_sup_le_of_comm {Y C : Subgroup G} (hC : ∀ c ∈ C, ∀ y ∈ Y, y * c = c * y) :
-    Nat.card ↥(Y ⊔ C) ≤ Nat.card ↥Y * Nat.card ↥C := by
-  have h := EmptyFaithful.Stellmacher.OrdinaryProofs.card_sup_mul_card_inf_of_centralizes hC
-  have hpos : 0 < Nat.card ↥(Y ⊓ C) := Nat.card_pos
-  nlinarith
-
-theorem central_comm (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) {z y : G}
-    (hz : z ∈ Zv δ) (hy : y ∈ stab δ) : y * z = z * y := by
-  have := (Subgroup.mem_inf.mp (S34.Glob.central hS.glob δ hδ hz)).2
-  exact Subgroup.mem_centralizer_iff.mp this y hy
-
 theorem card_Zv_sup_le (hS : Sit H M S) (hp : S34.PD β α') :
     Nat.card ↥(Zv β ⊔ Zv α') ≤ 4 := by
   have hc : ∀ c ∈ Zv α', ∀ y ∈ Zv β, y * c = c * y := fun c hc y hy =>

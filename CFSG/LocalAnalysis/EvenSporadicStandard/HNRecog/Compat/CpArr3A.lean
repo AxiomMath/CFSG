@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.Compat3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpArrCls
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpCfgS7
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpTwist
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Orbits
 
 public section
 
@@ -48,7 +49,7 @@ theorem cp_arrange_3A (h : F5Std a z) (h' : F5Std a' z') (hα : IsIsoOn (Gx a) (
     mem_Gxy.2 ⟨(mem_Gxy.1 hxt).1, mem_Gx.2 (cx₁.mul_left cx₂)⟩
   have ht₁nB : t₁ ∉ orb2B a z a := fun hh => h.not_isConj (ht₁.2.trans hh.2.symm)
   obtain ⟨F₁, hF₁x, hF₁off⟩ := cp_twist_class F₀ (C := orb2B a z a)
-    (fun g hg t ht => cp_orb2B_conj hg ht) ht₁nB ht₂
+    (fun g hg t ht => Section3.tab5_conj_mem_orb2B hg ht) ht₁nB ht₂
     (cp_compat_pt h h' hα F₀ ht₁ ht₂Inv (Or.inr ⟨ht₂.1, ht₂.2⟩) hx₂)
   have ht₁nBB : t₁ ∉ orb2BB a z a := fun hh => h.not_isConj (ht₁.1.trans hh.1.symm)
   have ht₂nBB : t₂ ∉ orb2BB a z a := fun hh => h.not_isConj (ht₂.1.trans hh.1.symm)

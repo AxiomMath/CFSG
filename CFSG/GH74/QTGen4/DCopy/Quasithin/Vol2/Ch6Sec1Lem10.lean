@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem10
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,7 +22,7 @@ theorem two_le_rParam_F4 (h311 : Theorem311Stmt) (h432 : Stmt4_3_2_F4) (h : Hyp6
   obtain ⟨U₀, hU₀V, hU₀, hTU₀⟩ := h.exists_hyperplane_normalized
   have hVcard : Nat.card V = 2 ^ n * 2 ^ n := h.natural.card_eq
   have hU₀card : Nat.card U₀ * 2 = 2 ^ n * 2 ^ n := by
-    have := card_mul_relIndex_of_le hU₀V
+    have := card_mul_relIndex' hU₀V
     rw [hU₀, hVcard] at this
     exact this
   have h4 : 4 ≤ 2 ^ n :=
@@ -46,7 +47,7 @@ theorem two_le_rParam_F4 (h311 : Theorem311Stmt) (h432 : Stmt4_3_2_F4) (h : Hyp6
     have := (Subgroup.card_le_of_le hsub).trans hle
     nlinarith
   have hres : twoPrimeResidual (M ⊓ Subgroup.centralizer (U₀ : Set G)) ≤
-      M ⊓ Subgroup.centralizer (V : Set G) := (twoPrimeResidual_le_self _).trans hCM
+      M ⊓ Subgroup.centralizer (V : Set G) := (E6.E68Proof.twoPrimeResidual_le_self _).trans hCM
   have hCU₀M := E6.e6_13 h311 hE hU₀V hU₀1 hres hTU₀
   have hCU₀N : Subgroup.centralizer (U₀ : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     fun c hc => (h.normalizer_le hU₀1 hU₀V ⟨hCU₀M hc, Subgroup.centralizer_le_normalizer _ hc⟩).2

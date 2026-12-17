@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Theorem76
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.SignalizerFunctorTheorem.Inheritance.Diagonal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -73,7 +75,7 @@ theorem centralizer_y_le_of_two_le_pRank {p : ℕ}
       have hg : g ∈ H := by rw [htop]; exact Subgroup.mem_top g
       exact Subgroup.mem_centralizer_singleton_iff.mp hg
     have hcenter : Subgroup.center G = ⊥ :=
-      CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot c.standing.nonab
+      GorensteinWalter.Helpers.center_eq_bot_of_noncommutative c.standing.nonab
     have hy1 : t.y = 1 := by
       have hybot : t.y ∈ (⊥ : Subgroup G) := by rwa [hcenter] at hycenter
       exact Subgroup.mem_bot.mp hybot

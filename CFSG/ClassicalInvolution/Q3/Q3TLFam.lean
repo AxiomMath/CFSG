@@ -101,7 +101,7 @@ theorem exists_of_fixFam_solid {H : Subgroup (StatedProj (StatedOmega (StatedQua
   refine ⟨_, ?_, hHM⟩
   obtain ⟨U, rfl⟩ := QuotientGroup.mk'_surjective _ u
   rw [statedProjectiveSubspaceAction_mk_apply]
-  exact map_mem_singularSubspaces (toLinEquiv_mem_orthogonalGroup U.2)
+  exact ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces (toLinEquiv_mem_orthogonalGroup U.2)
     (flag_mem_singularSubspaces le_rfl)
 
 theorem fixFam_solid_of_le [Finite K] {S : Submodule K (Fin 4 ⊕ Fin 4 → K)}

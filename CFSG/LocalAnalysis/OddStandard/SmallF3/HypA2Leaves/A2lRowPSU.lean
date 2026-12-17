@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowUBlock
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCoverU4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRows
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -39,7 +40,7 @@ theorem a2l_rowPSU_two {X : Type} [Group X] [Finite X] {n f : ℕ} (hn : 3 ≤ n
   have h9 : 9 ≤ 3 ^ f :=
     calc 9 = 3 ^ 2 := by norm_num
       _ ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_unitaryFieldData hd (by norm_num)
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hd (by norm_num)
   obtain ⟨F, _, _, hF, ⟨ψ⟩⟩ := nonempty_sl2_mulEquiv_unitarySU_two hd
   have := Fintype.ofFinite F
   have hFc : Fintype.card F = 3 ^ f := by rw [← Nat.card_eq_fintype_card, hF]

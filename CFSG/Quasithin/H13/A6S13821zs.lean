@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F9Eighteen
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.Quasithin.H13.A6.A6S20
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem relIndex_ne_zero' (A B : Subgroup G) : A.relIndex B ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
 
 theorem f918_6_core {T V L V₁ Vp H K : Subgroup G} (h : HypF918 T V L V₁ Vp H K)
     {W : Subgroup G} (hV₁W : V₁ ≤ W) (hWU : W ≤ conjClosure Vp H)
@@ -54,7 +51,7 @@ theorem f918_6_core {T V L V₁ Vp H K : Subgroup G} (h : HypF918 T V L V₁ Vp 
       rw [e']
       exact W.inv_mem h2
     have hne0 : (centralizerMod W (conjClosure Vp H) B).relIndex (conjClosure Vp H) ≠ 0 :=
-      (relIndex_ne_zero' _ _)
+      (Stroth.s1_relIndex_ne_zero _ _)
     omega
   refine ⟨B, ⟨hBL, hq, hfaith⟩, ?_⟩
   calc 2 * (centralizerMod V₁ W B).relIndex W
@@ -73,7 +70,7 @@ theorem relIndex_mul_le_sup {V₁ I I' J C C' B : Subgroup G} (hV₁I : V₁ ≤
       (centralizerMod V₁ J B).relIndex J := by
   have h1 := relIndex_mul_le_relIndex hV₁I hIJ hJI hBI (B := B)
   have h2 : (centralizerMod C I B).relIndex I ≤ (centralizerMod V₁ I B).relIndex I := by
-    refine Subgroup.relIndex_le_of_le_left (fun x hx => ?_) (relIndex_ne_zero' _ _)
+    refine Subgroup.relIndex_le_of_le_left (fun x hx => ?_) (Stroth.s1_relIndex_ne_zero _ _)
     exact ⟨hx.1, hIC hx.1, fun b hb => hV₁C (hx.2.2 b hb)⟩
   have h3 : (centralizerMod C' I' B).relIndex I' ≤ (centralizerMod I J B).relIndex J := by
     have hle : centralizerMod I J B ⊓ I' ≤ centralizerMod C' I' B := by
@@ -86,10 +83,10 @@ theorem relIndex_mul_le_sup {V₁ I I' J C C' B : Subgroup G} (hV₁I : V₁ ≤
       exact I'.mul_mem hxI' h4
     calc (centralizerMod C' I' B).relIndex I'
         ≤ (centralizerMod I J B ⊓ I').relIndex I' :=
-          Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero' _ _)
+          Subgroup.relIndex_le_of_le_left hle (Stroth.s1_relIndex_ne_zero _ _)
       _ = (centralizerMod I J B).relIndex I' := Subgroup.inf_relIndex_right _ _
       _ ≤ (centralizerMod I J B).relIndex J :=
-          Subgroup.relIndex_le_of_le_right hI'J (relIndex_ne_zero' _ _)
+          Subgroup.relIndex_le_of_le_right hI'J (Stroth.s1_relIndex_ne_zero _ _)
   exact (Nat.mul_le_mul h2 h3).trans h1
 
 omit [Finite G] in

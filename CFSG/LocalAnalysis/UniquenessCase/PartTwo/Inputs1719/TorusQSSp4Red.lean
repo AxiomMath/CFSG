@@ -12,6 +12,7 @@ public import CFSG.RankThree.GF2n.Stroth80.CarterSec93TorusLift
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec93AC1
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec93TMain
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec97F3D
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -127,8 +128,8 @@ theorem not_isQuasisimple_bar2_lam_sup (hK : 8 ≤ Nat.card K) :
     e.toMonoidHom e.surjective
     (by rw [(MonoidHom.ker_eq_bot_iff _).mpr e.injective]; exact IsPGroup.of_bot)
   have e2 := f.trans ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot)
-  exact not_isQuasisimple_prod CFSG.CGT.Timmesfeld75.center_sl2_eq_bot
-    CFSG.CGT.Timmesfeld75.center_sl2_eq_bot
+  exact not_isQuasisimple_prod RankThree.PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot
+    RankThree.PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mp
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
         (hq.of_mulEquiv e2.symm)))
@@ -174,9 +175,6 @@ theorem nonempty_bar2_sl2_of_stab_nondeg (hK : 8 ≤ Nat.card K) {H : Subgroup (
   · exact nonempty_bar2_sl2_of_equiv hK hq (Burgoyne.Sp.longRootEquiv K 0)
   · exact nonempty_bar2_sl2_of_equiv hK hq (Burgoyne.Sp.longRootEquiv K 1)
   · exact absurd hq (not_isQuasisimple_bar2_lam_sup hK)
-
-theorem fin_two_cases (i : Fin 2) : i = 0 ∨ i = 1 := by
-  fin_cases i <;> simp
 
 theorem sum_fin_two_cases (x : Fin 2 ⊕ Fin 2) :
     x = Sum.inl 0 ∨ x = Sum.inl 1 ∨ x = Sum.inr 0 ∨ x = Sum.inr 1 := by

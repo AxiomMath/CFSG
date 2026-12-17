@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5TorusAlg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5TorusCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -55,7 +57,7 @@ theorem s16c11_case5_V_ann (hK : Nat.card K = 4) {A : Subgroup (MulAut (VM K))}
       (∀ a b : K, s16c11_case5_rhoU a b ∈ A ↔ (a, b) ∈ P) ∧
       ∀ P' : AddSubgroup (K × K), P' ≤ P → Nat.card ↥P ≤ 2 * Nat.card ↥P' →
         s16c11_case5_ann P' = s16c11_case5_ann P := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   obtain ⟨hAS, hA1, hAe, hAc⟩ := hA
   let P : AddSubgroup (K × K) :=
     { carrier := {p | s16c11_case5_rhoU p.1 p.2 ∈ A}

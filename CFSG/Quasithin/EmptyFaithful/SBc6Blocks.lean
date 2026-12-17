@@ -14,21 +14,6 @@ namespace SBc6
 
 section Generic
 
-theorem not_isQuasisimple_of_comm {Q : Type*} [Group Q] (h : ∀ a b : Q, a * b = b * a) :
-    ¬ CFSG.IsQuasisimple Q := by
-  rintro ⟨-, -, a, b, hab⟩
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h a b])
-
-theorem comm_of_card_three {Q : Type*} [Group Q] (h : Nat.card Q = 3) :
-    ∀ a b : Q, a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
-  have : IsCyclic Q := isCyclic_of_prime_card h
-  intro a b
-  exact (IsCyclic.commGroup (α := Q)).mul_comm a b
-
 end Generic
 
 section Main

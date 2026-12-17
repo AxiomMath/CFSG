@@ -239,7 +239,7 @@ theorem finite_Fi23 : Finite NativeSporadic.Fi23 :=
 
 theorem factorization_card_Fi23 : (Nat.card NativeSporadic.Fi23).factorization 3 = 13 := by
   rw [CFSG.Sporadic.Fi23.card_Fi23, show (4089470473293004800 : ℕ) = 3 ^ 13 * 2565020057600 by
-      norm_num, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+      norm_num, Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

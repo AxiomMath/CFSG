@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC51d
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +36,7 @@ theorem p_sign : sign p0 = 1 ∧ sign p1 = 1 ∧ sign p2 = 1 := by
   map_mul' x y := by
     obtain ⟨h0, h1, h2, h01, h02, h12⟩ := p_facts
     simp only [toAdd_mul, Prod.fst_add, Prod.snd_add]
-    rw [Lin.pow_val_add3 h0, Lin.pow_val_add3 h1, Lin.pow_val_add3 h2]
+    rw [pow_val_add3 h0, pow_val_add3 h1, pow_val_add3 h2]
     exact Lin.mul_mul_three h01 h02 h12 _ _ _ _ _ _
 
 theorem e27_injective : Function.Injective e27 := by
@@ -68,7 +69,7 @@ theorem e27A_injective {n : ℕ} (hn : 9 ≤ n) : Function.Injective (e27A hn) :
 theorem three_le_pRank {X : Type*} [Group X] [Finite X] {n : ℕ} (hn : 9 ≤ n)
     (f : ↥(alternatingGroup (Fin n)) →* X) (hf : Function.Injective f) :
     3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
-  CFSG.SectionRank.le_pRank_of_injective (by norm_num) (fun a b => mul_comm a b) Lin.e27_cube
+  CFSG.SectionRank.le_pRank_of_injective (by norm_num) (fun a b => mul_comm a b) chTrip_cube
     Lin.card_e27 (f.comp (e27A hn)) (hf.comp (e27A_injective hn)) le_top
 
 end Alt9

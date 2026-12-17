@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.CaseTwoBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.Statement
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -84,7 +85,7 @@ theorem highRank_dichotomy {J : Subgroup X} (hJ : CFSG.IsComponent J) (huJ : u �
       (Subgroup.mem_centralizer_iff.mpr fun j hj => (h j hj).eq.symm) hy) hyne
   · obtain ⟨k, hk, t, htQ, htC, htt, hkt⟩ := h
     have ht2 : orderOf t = 2 :=
-      orderOf_eq_two_of_mul_self htt fun h1 => htC (h1 ▸ Subgroup.one_mem _)
+      orderOf_eq_two' htt fun h1 => htC (h1 ▸ Subgroup.one_mem _)
     have hkY : k ∈ Y := hc.mem_of_conj_mem (hPY hyP) hy hyne
       (by rw [hkt]; exact Y.mul_mem (hPY hyP) (hPY htQ.1))
     exact ⟨k, ⟨hk, hkY⟩, t, htQ, htC, ht2,

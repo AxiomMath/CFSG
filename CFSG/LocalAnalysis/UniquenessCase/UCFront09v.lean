@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS166J2A5Alt5
 import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientBridge
 import CFSG.GroupTheory.PGroup.LtInfNormalizer
 import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.Section8.NormalizerEscapeRankReduction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -34,7 +35,7 @@ theorem mem_calH9_of_pRank_le_three (hK : UCK.K332Cyc) (D : Data G)
   have hEH : E ≤ H := hEX.trans hXH
   have hEL : E ≤ L := hEX.trans hXL
   have hEp : IsPGroup 3 ↥E := IsPGroup.of_card (n := 1) (hE.trans (pow_one 3).symm)
-  obtain ⟨P, hP, hEP⟩ := UC6.exists_isSylowOf_ge hEH hEp
+  obtain ⟨P, hP, hEP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEH hEp
   have hPM : P ≤ D.M := by
     by_contra hnot
     have hlt : P ⊓ D.M < P := lt_of_le_of_ne inf_le_left fun h => hnot (h ▸ inf_le_right)
@@ -108,7 +109,7 @@ theorem mem_calH9_of_pRank_le_three (hK : UCK.K332Cyc) (D : Data G)
     have hf : f x = UC6S846.rhoL L ⟨x, hPN x.2⟩ := rfl
     rw [hf, UC6S846.rhoL_inner L x hxL] at hx1'
     have hq1 : (QuotientGroup.mk (⟨x, hxL⟩ : ↥L) : Bar2 L) = 1 := by
-      refine CFSG.RankThree.PartTwo.KFacts.KS166.eq_one_of_commute_alt5 ι fun y => ?_
+      refine alt5_center_trivial ι fun y => ?_
       have h := DFunLike.congr_fun hx1' y
       simp only [MulAut.conj_apply, MulAut.one_apply] at h
       calc (QuotientGroup.mk (⟨x, hxL⟩ : ↥L) : Bar2 L) * y

@@ -64,7 +64,7 @@ theorem factorization_three_ordTwistedE6 {q : ℕ} (hq : q % 3 = 1) (hq2 : 2 ≤
     have h12 := hpos 12 (by norm_num)
     apply Nat.mul_ne_zero (Nat.mul_ne_zero (Nat.mul_ne_zero (Nat.mul_ne_zero _ _) _) _) _ <;> try omega
     exact Nat.pos_iff_ne_zero.1 (by positivity)
-  rw [ordTwistedE6_eq_mul_ordF4 hq, Nat.factorization_mul hA hB, Finsupp.add_apply,
+  rw [ordTwistedE6_eq_mul_ordF4 hq, Nat.factorization_mul hA hB, add_apply,
     Nat.factorization_eq_zero_of_not_dvd (not_three_dvd_mul hq), zero_add]
 
 end CFSG.LieType.SeitzGeneration.ExcHighThree

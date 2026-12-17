@@ -38,17 +38,13 @@ theorem le_iSup_centralizer_of_coprime {p : ℕ} [Fact p.Prime] {A U : Subgroup 
   exact hle hmem
 
 
-theorem isElementaryAbelian_of_isElemAbelian {p : ℕ} {E : Subgroup X}
-    (h : CFSG.Open.IsElemAbelian p E) : IsElementaryAbelian p ↥E :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp h
-
 variable [Finite X]
 
 theorem normal_eq_bot_of_not_dvd {M E U : Subgroup X} (hM : GLBStronglyEmbedded 3 M)
     (hcore : M.normalCore = ⊥) (hEM : E ≤ M) (hE : IsElemAbelian 3 E) (hcard : 9 ≤ Nat.card E)
     [U.Normal] (hU : ¬ 3 ∣ Nat.card U) : U = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : IsElementaryAbelian 3 ↥E := isElementaryAbelian_of_isElemAbelian hE
+  have : IsElementaryAbelian 3 ↥E := IsElemAbelian.isElementaryAbelian hE
   have hgen := le_iSup_centralizer_of_coprime (p := 3) (A := E) (U := U) (by simpa using hcard)
     hU (by rw [Subgroup.normalizer_eq_top]; exact le_top)
   have hUM : U ≤ M := by

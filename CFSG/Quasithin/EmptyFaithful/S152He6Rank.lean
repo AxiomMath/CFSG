@@ -5,6 +5,7 @@ public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Fix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -107,37 +108,6 @@ theorem exists_prime_ge_five_dvd_of_mod_four {p : ℕ} (hp3 : p % 4 = 3) (hp11 :
   apply three_pow_add_one_ne_two_pow hb2 (c := (2 * j + 2).primeFactorsList.length)
   rw [← hApow, ← hBpow]
 
-theorem three_le_orderOf_two {r : ℕ} [Fact r.Prime] (hr5 : 5 ≤ r) : 3 ≤ orderOf (2 : ZMod r) := by
-  have hr : r.Prime := Fact.out
-  have h20 : (2 : ZMod r) ≠ 0 := by
-    intro h
-    have h' : ((2 : ℕ) : ZMod r) = 0 := by exact_mod_cast h
-    rw [ZMod.natCast_eq_zero_iff] at h'
-    have := Nat.le_of_dvd (by norm_num) h'
-    omega
-  have hfin : IsOfFinOrder (2 : ZMod r) :=
-    isOfFinOrder_iff_pow_eq_one.2
-      ⟨r - 1, by have := hr.one_lt; omega, ZMod.pow_card_sub_one_eq_one h20⟩
-  have hpos : 0 < orderOf (2 : ZMod r) := hfin.orderOf_pos
-  by_contra hlt
-  push Not at hlt
-  have hone := pow_orderOf_eq_one (2 : ZMod r)
-  interval_cases hk : orderOf (2 : ZMod r)
-  · rw [pow_one] at hone
-    have h' : ((1 : ℕ) : ZMod r) = 0 := by
-      have : (2 : ZMod r) - 1 = 0 := by rw [hone]; ring
-      simpa using (by linear_combination this : (1 : ZMod r) = 0)
-    rw [ZMod.natCast_eq_zero_iff] at h'
-    have := Nat.le_of_dvd (by norm_num) h'
-    omega
-  · have h' : ((3 : ℕ) : ZMod r) = 0 := by
-      have : (2 : ZMod r) ^ 2 - 1 = 0 := by rw [hone]; ring
-      push_cast
-      linear_combination this
-    rw [ZMod.natCast_eq_zero_iff] at h'
-    have := Nat.le_of_dvd (by norm_num) h'
-    omega
-
 theorem not_transvection {P : Type*} [Group P] {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w * w = 1) (ρ : P →* MulAut W) (hρ : Function.Injective ρ)
     (hconj : ∀ x y : P, orderOf x = 2 → orderOf y = 2 → IsConj x y)
@@ -164,7 +134,7 @@ theorem not_transvection {P : Type*} [Group P] {W : Type} [CommGroup W] [Finite 
     intro y hy
     obtain ⟨g, hg⟩ := isConj_iff.1 (hconj x y hx hy)
     rw [← hg, map_mul, map_mul, map_inv]
-    exact (index_fixV_conj (ρ g) (ρ x)).trans h2
+    exact (HatM22.index_fixV_conj (ρ g) (ρ x)).trans h2
   have hDb := hDconj b (hsq b hb hb1)
   have hDc := hDconj c (hsq c hc hc1)
   have hprod := index_fixV_mul_le (ρ b) (ρ c)

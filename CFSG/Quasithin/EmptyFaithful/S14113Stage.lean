@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C2Defs
 public import CFSG.Quasithin.Background.A4Four
 public import CFSG.Quasithin.QTFE14Cat
 public import CFSG.Quasithin.EmptyFaithful.S1412
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -22,14 +23,9 @@ section MaxTwoLocal
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_normalizer_pCoreOf_of_isMaxTwoLocal {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M) :
-    Subgroup.normalizer (pCoreOf 2 M : Set G) = M :=
-  hM.2 _ ⟨pCoreOf 2 M, pCoreOf_ne_bot_of_isTwoLocal hM.1, pCoreOf_isPGroup 2 M, rfl⟩
-    (le_normalizer_pCoreOf 2 M)
-
 theorem eq_of_pCoreOf_eq_of_isMaxTwoLocal {M₁ M₂ : Subgroup G} (h₁ : quasithinIsMaxTwoLocal M₁)
     (h₂ : quasithinIsMaxTwoLocal M₂) (h : pCoreOf 2 M₁ = pCoreOf 2 M₂) : M₁ = M₂ := by
-  rw [← eq_normalizer_pCoreOf_of_isMaxTwoLocal h₁, ← eq_normalizer_pCoreOf_of_isMaxTwoLocal h₂, h]
+  rw [← H13.Ch4.normalizer_pCoreOf_eq_of_isMaxTwoLocal h₁, ← H13.Ch4.normalizer_pCoreOf_eq_of_isMaxTwoLocal h₂, h]
 
 theorem normalizer_eq_of_char_pCoreOf {M₂ C : Subgroup G} (hM₂ : quasithinIsMaxTwoLocal M₂)
     (hC : C ≠ ⊥) (hCle : C ≤ pCoreOf 2 M₂) (hchar : (C.subgroupOf (pCoreOf 2 M₂)).Characteristic) :
@@ -57,21 +53,11 @@ section FStar
 
 variable {G : Type} [Group G]
 
-omit [Group G] in
-private theorem comap_congr_of_eq {X : Type} [Group X] (N N' : Subgroup X) [N.Normal] [N'.Normal]
-    (h : N = N') (F : ∀ (Y : Type) [Group Y], Subgroup Y) :
-    (F (X ⧸ N)).comap (QuotientGroup.mk' N) = (F (X ⧸ N')).comap (QuotientGroup.mk' N') := by
-  subst h
-  rfl
-
 theorem map_O2Fstar_eq_oTwoFstarIn (H : Subgroup G) :
     (O2Fstar ↥H).map H.subtype = oTwoFstarIn H := by
   unfold oTwoFstarIn preimageModTwoCore O2Fstar
-  rw [comap_congr_of_eq (X := ↥H) (CFSG.pCore 2 ↥H) (CFSG.Open.pCore 2 ↥H)
+  rw [preimage_congr_of_eq (X := ↥H) (CFSG.pCore 2 ↥H) (CFSG.Open.pCore 2 ↥H)
     (CFSG.pCore_eq_open ↥H 2) (fun Y _ => CFSG.generalizedFitting Y)]
-
-theorem oTwoFstarIn_le (H : Subgroup G) : oTwoFstarIn H ≤ H :=
-  Subgroup.map_subtype_le _
 
 theorem pCoreOf_le_oTwoFstarIn (H : Subgroup G) : pCoreOf 2 H ≤ oTwoFstarIn H := by
   rw [← map_O2Fstar_eq_oTwoFstarIn]

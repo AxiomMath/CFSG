@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4T2SpinPerfect
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.AlgebraicZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -71,7 +72,7 @@ theorem d4t2_rElem_mem_layer {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     have h : y ∈ toralCentralizer .E6 L a :=
       rootSpan_rootCharKernel_le_toralCentralizer a (by rw [hUker]; exact hy.1)
     exact (Subgroup.mem_inf.1 h).2
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3 (fun h => absurd h (by decide))
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3 (fun h => absurd h (by decide))
     hT hap hd1
   have hPcomp : U ⊓ S.D.model ≤
       sSup {J | CFSG.Open.IsComponentOf J (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit .E6 a})} := by
@@ -96,7 +97,7 @@ theorem d4t2_rElem_mem_layer {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     have h2 : (n ^ j) ^ 3 ∈ toralRootGroup .E6 L a := by
       rw [← pow_mul, mul_comm, pow_mul]
       exact pow_mem hn3 j
-    exact mem_of_pow_mem_of_coprime
+    exact mem_of_pow_mem_of_pow_mem
       (Nat.Coprime.pow_right k ((Nat.coprime_primes Nat.prime_three hl).2 (Ne.symm hl3))) h2 h1
   have hxM : x ∈ toralRootGroup .E6 L a := by
     rw [hxmj]

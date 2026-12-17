@@ -7,6 +7,10 @@ import CFSG.FeitThompson.Local.OddNoncyclicNormalPlane
 import CFSG.FeitThompson.Local.NoncentralTorsionCubeCommutatorPlane
 import CFSG.FeitThompson.Local.InvariantCyclicComplementPrimeLine
 import CFSG.FeitThompson.Local.PrimeCubeTorsionCentralizerCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -24,13 +28,6 @@ theorem apply_mem_of_characteristic (ρ : A →* MulAut R) (N : Subgroup R) [N.C
     (a : A) {x : R} (hx : x ∈ N) : ρ a x ∈ N :=
   (Subgroup.characteristic_iff_map_eq.1 ‹N.Characteristic› (ρ a)) ▸
     (⟨x, hx, rfl⟩ : ρ a x ∈ N.map ((ρ a : R ≃* R) : R →* R))
-
-theorem mem_map_subtype_iff {D : Subgroup R} {X : Subgroup ↥D} {x : R} (hx : x ∈ D) :
-    x ∈ X.map D.subtype ↔ (⟨x, hx⟩ : ↥D) ∈ X := by
-  refine ⟨?_, fun h => ⟨⟨x, hx⟩, h, rfl⟩⟩
-  rintro ⟨y, hy, hyx⟩
-  have hy2 : y = (⟨x, hx⟩ : ↥D) := Subtype.ext hyx
-  exact hy2 ▸ hy
 
 private theorem isInvariantSubgroup_of_forall {ρ : A →* MulAut R} {N : Subgroup R}
     (h : ∀ a : A, ∀ x ∈ N, ρ a x ∈ N) : IsInvariantSubgroup ρ N :=
@@ -230,7 +227,7 @@ theorem isCyclic_of_pow_eq_one_mem [Finite R] (hp : p.Prime) (hodd : Odd p) (hR 
   have hdvd : p ^ 2 ∣ p := by
     have h := Subgroup.card_dvd_of_le hle
     rwa [← Nat.card_congr (equivMapOfInjective E X.subtype X.subtype_injective).toEquiv,
-      Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod, hZ] at h
+      Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame, hZ] at h
   have hle2 : p ^ 2 ≤ p := Nat.le_of_dvd hp.pos hdvd
   have h2 := hp.two_le
   nlinarith
@@ -269,7 +266,7 @@ theorem exists_invariant_isCyclic_complement_commutator_plane [Finite R] [Finite
   have hBDtop : B ⊔ D = ⊤ := sup_centralizer_commutator_top_omega1 hp hR hB hnab hZ
   have hTCZ : T ⊓ C = Z := by
     rw [← inf_eq_left.mpr hTB, inf_assoc, hBinfC, inf_eq_right.mpr hZT]
-  have hTsubcard : Nat.card ↥(T.subgroupOf B) = p ^ 2 := by rw [card_subgroupOf hTB, hTcard]
+  have hTsubcard : Nat.card ↥(T.subgroupOf B) = p ^ 2 := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hTB, hTcard]
   have hexpB : ∀ b : ↥B, b ^ p = 1 := fun b => Subtype.ext (by push_cast; exact hexp _ b.2)
   obtain ⟨hDcomm, hDpow⟩ := commutatorElement_mem_and_pow_mem_centralizer (B := B) (T := T)
     (D := D) hp hB hexpB hTsubcard le_rfl le_rfl

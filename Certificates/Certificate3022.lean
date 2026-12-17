@@ -32,7 +32,7 @@ theorem sq_ok (i : Nat) {A P BT K : Nat} {s : Bool} {a d : Nat} (hA : cosetA i =
   dsimp only at hrq
   have e2 : Nat.mul 2 (Model.pi0N c / 2) = Model.pi0N c := pi0_two_mul c
   rw [e2] at hrq
-  obtain ⟨h0, h1⟩ := bAnd_true hrq
+  obtain ⟨h0, h1⟩ := CFSG.KC.Benes.andB_true hrq
   have key : ∀ η : Bool, Nat.beq (sqT A P BT K η.toNat (Model.pi0N c))
       (ePauliT s.toNat a d η.toNat (Model.pi0N c)) = true →
       (eSigmaSq Model.eYN Model.ePermN i η c == Model.ePauliN (s, a, d) η c) = true := by

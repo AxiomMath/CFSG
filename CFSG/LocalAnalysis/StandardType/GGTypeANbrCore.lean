@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeANbrGate
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrRowFilter
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBLift
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKnownDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,14 +15,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open TableB
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem two_le_of_dvd_two_pow_sub_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
-    (h : p ∣ 2 ^ f - 1) : 2 ≤ f := by
-  by_contra hf2
-  have : f = 1 := by omega
-  subst this
-  norm_num at h
-  exact hp.ne_one h
 
 theorem ggTypeANbr_core (hCD : GGTypeACompatDiagBInput) (hRig : GGLabelRigidInput)
     (hTB : GGNbrTableBWeylInput) (hC : GGNbrTableBCardInput) (hO : GGNbrTableBOrderRestInput)

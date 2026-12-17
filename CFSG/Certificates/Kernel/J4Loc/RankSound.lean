@@ -1,26 +1,13 @@
 module
 
 public import CFSG.Sporadic.J4.QTRankProof
+import Certificates.Kernel.J4Q.MaskU
 
 public section
 
 namespace CFSG.KS.J4Loc
 
 open CFSG.Sporadic.J4.QT
-
-theorem compT_assoc' (a b c : List ℕ) : compT a (compT b c) = compT (compT a b) c := by
-  unfold compT
-  rw [List.map_map]
-  exact List.map_congr_left fun x _ => (actT_comp a b x).symm
-
-theorem compT_idT_right' {t : List ℕ} (ht : lenOK t = true) : compT t idT = t := by
-  obtain ⟨hl, -⟩ := lenOK_iff ht
-  unfold compT idT
-  rw [List.map_map]
-  refine List.ext_getElem (by simp [hl]) fun j hj _ => ?_
-  have hj11 : j < 11 := by simpa using hj
-  simp only [List.getElem_map, List.getElem_range, Function.comp_apply]
-  rw [actT_two_pow t hj11, List.getD_eq_getElem _ _ (by omega)]
 
 theorem seqT_cons (i : ℕ) (l : List ℕ) : seqT (i :: l) = compT (kTab i) (seqT l) := rfl
 
@@ -37,13 +24,13 @@ theorem compT_seqT_mem : ∀ l : List ℕ, (∀ i ∈ l, i < 4) → ∀ t ∈ ta
     rw [compT_idT_right' (tabL_ok t ht)]
     exact ht
   | i :: l, hl, t, ht => by
-    rw [seqT_cons, compT_assoc']
+    rw [seqT_cons, QuasithinUnique.A5.compT_assoc]
     exact compT_seqT_mem l (fun j hj => hl j (List.mem_cons_of_mem _ hj)) _
       (tabL_closed t ht i (hl i List.mem_cons_self)).1
 
 theorem tabL_comp {t s : List ℕ} (ht : t ∈ tabL) (hs : s ∈ tabL) : compT t s ∈ tabL := by
   obtain ⟨e, he, rfl⟩ := mem_tabL hs
-  exact compT_seqT_mem _ (pcSeq_lt e he) t ht
+  exact compT_seqT_mem _ (CertificateChecks.KernelJ4Q.pcSeq_lt e he) t ht
 
 variable (hinv : ∀ i < 4, compT (kInvTab i) (kTab i) = idT)
 include hinv
@@ -67,7 +54,7 @@ theorem seqT_inj : ∀ l : List ℕ, (∀ i ∈ l, i < 4) → lenOK (seqT l) = t
 theorem tabL_inj {t : List ℕ} (ht : t ∈ tabL) {c d : ℕ} (hc : c < 2 ^ 11) (hd : d < 2 ^ 11)
     (h : actT t c = actT t d) : c = d := by
   obtain ⟨e, he, rfl⟩ := mem_tabL ht
-  exact (seqT_inj hinv _ (pcSeq_lt e he)).2 c hc d hd h
+  exact (seqT_inj hinv _ (CertificateChecks.KernelJ4Q.pcSeq_lt e he)).2 c hc d hd h
 
 end Cert
 

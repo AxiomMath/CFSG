@@ -43,7 +43,7 @@ theorem inner_type (hp : p ≠ 2) {A : GL (Fin 4) K}
   have := h.finite
   have hAv : ∀ v, unitaryOp (Catalog7U4.toSesqU h A hAu) v =
       (A : Matrix (Fin 4) (Fin 4) K) *ᵥ v := fun v => by
-    rw [Catalog7U4.unitaryOp_toSesqU, Matrix.toLin'_apply]
+    rw [Catalog7U4.unitaryOp_toSesqU, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   generalize Catalog7U4.toSesqU h A hAu = T at hT hY hAv
   have hB : (stdHermForm h 4).IsSymm := stdHermForm_isSymm h 4
   have hBl : (stdHermForm h 4).SeparatingLeft := stdHermForm_separatingLeft h 4
@@ -60,7 +60,7 @@ theorem inner_type (hp : p ≠ 2) {A : GL (Fin 4) K}
     have hsymm : ∀ P : Submodule K (Fin 4 → K), ((stdHermForm h 4).domRestrict₁₂ P P).IsSymm :=
       fun P =>
       ⟨fun x y => hB.eq (x : Fin 4 → K) (y : Fin 4 → K)⟩
-    rcases fst_eq_or_snd_eq_of_isComponent_prod (isComponent_map_of_isComponent e hY₁) with
+    rcases fst_eq_or_snd_eq_of_isComponent_prod (LocalCores.isComponent_map_mulEquiv e hY₁) with
       h2 | h1
     · have h2' : ∀ x ∈ Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup (stdHermForm h 4)))),
           (e x).2 = 1 := fun x hx => h2 _ (mem_map_of_mem _ hx)
@@ -100,7 +100,7 @@ theorem inner_type (hp : p ≠ 2) {A : GL (Fin 4) K}
     let bP : Module.Basis (Fin 2) K (eigenPlus l (unitaryOp T)) :=
       Module.finBasisOfFinrankEq K _ hm2
     let e' := e.trans (Units.mapEquiv (LinearMap.toMatrixAlgEquiv bP).toMulEquiv)
-    have hL' := isComponent_map_of_isComponent e' hY₁
+    have hL' := LocalCores.isComponent_map_mulEquiv e' hY₁
     have : Group.IsPerfect ((Y.subgroupOf
         (centralizer ({T} : Set (sesqUnitaryGroup (stdHermForm h 4))))).map e'.toMonoidHom) :=
       hL'.1.1

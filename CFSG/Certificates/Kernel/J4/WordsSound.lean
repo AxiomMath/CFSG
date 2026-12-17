@@ -27,9 +27,6 @@ theorem wCat_eq : CFSG.KJ4.wCat = CFSG.KC.Th.wCat := rfl
 theorem chkPsiRel_eq (inv T sw ns pw np r m : ℕ) :
     CFSG.KJ4.chkPsiRel inv T sw ns pw np r m = CFSG.KC.Th.chkPsiRel inv T T sw ns pw np r m := rfl
 
-theorem andB_iff {a b : Bool} : CFSG.KJ4.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem wLet_byteG (w i : ℕ) : CFSG.KJ4.wLet w i = byteG w i := rfl
 
 theorem wLet_lt (w i : ℕ) : CFSG.KJ4.wLet w i < 256 := by
@@ -103,7 +100,7 @@ theorem isRelRot_val (f : ℕ → G) {r m w n : ℕ} (hr : r < 256 ^ m) (hr1 : w
   unfold CFSG.KC.Th.isRelRot at h
   rw [DceWord.strip_spec] at h
   change CFSG.KC.Th.andB _ _ = true at h
-  obtain ⟨h1, h2⟩ := thAnd_iff.1 h
+  obtain ⟨h1, h2⟩ := KC.Th.Spec.stAndB.1 h
   obtain ⟨s, -, hs⟩ := isRot_spec h2
   set l := (bytes w n).filter (· ≠ 255)
   have hm : l.length = m := Nat.eq_of_beq_eq_true h1
@@ -236,7 +233,7 @@ theorem chkSubst_val (f : ℕ → G) {w n zw zwi m u k : ℕ} (hzw : zw < 256 ^ 
   rcases hp : CFSG.KJ4.substZ w n zw zwi m with ⟨v, l⟩
   rw [hp] at h h2
   change CFSG.KJ4.andB _ _ = true at h
-  obtain ⟨e1, e2⟩ := andB_iff.1 h
+  obtain ⟨e1, e2⟩ := J4Chain.andB_iff.1 h
   rw [← h2, Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2]
 
 theorem chkSubstRed_val (f : ℕ → G) {inv w n zw zwi m u k : ℕ}
@@ -256,7 +253,7 @@ theorem chkPsiRel_val (v : ℕ → G) {inv T sw ns pw np r m : ℕ} (hr : r < 25
     (h : CFSG.KJ4.chkPsiRel inv T sw ns pw np r m = true) :
     v T * wv v sw ns * v T = wv v pw np := by
   unfold CFSG.KJ4.chkPsiRel at h
-  obtain ⟨h1, h2⟩ := andB_iff.1 h
+  obtain ⟨h1, h2⟩ := J4Chain.andB_iff.1 h
   have hm : ns + np + 2 = m := Nat.eq_of_beq_eq_true h1
   change CFSG.KJ4.isRot r m (CFSG.KJ4.wCat (CFSG.KJ4.wCat (CFSG.KJ4.wCat T 1 sw) (ns + 1) T)
     (ns + 2) (CFSG.KJ4.wInv inv pw np)) = true at h2

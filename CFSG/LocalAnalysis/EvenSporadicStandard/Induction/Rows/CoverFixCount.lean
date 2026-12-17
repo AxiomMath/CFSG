@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverFixInduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,31 +10,6 @@ namespace CFSG.EvenSporadicStandard.Induction.CoverFix
 open Subgroup
 
 variable {K G : Type*} [Group K] [Group G]
-
-theorem card_comap_of_surjective (π : K →* G) (hπ : Function.Surjective π) (V : Subgroup G) :
-    Nat.card (V.comap π) = Nat.card V * Nat.card π.ker := by
-  let ψ : ↥(V.comap π) →* ↥V :=
-    { toFun := fun d => ⟨π d, d.2⟩
-      map_one' := Subtype.ext (map_one π)
-      map_mul' := fun a b => Subtype.ext (map_mul π (a : K) (b : K)) }
-  have hker : ψ.ker = π.ker.subgroupOf (V.comap π) := by
-    ext d
-    simp [ψ, MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subtype.ext_iff]
-  have hrange : ψ.range = ⊤ := by
-    rw [eq_top_iff]
-    rintro ⟨v, hv⟩ -
-    obtain ⟨x, rfl⟩ := hπ v
-    exact ⟨⟨x, hv⟩, rfl⟩
-  have hle : π.ker ≤ V.comap π := fun z hz => by
-    show π z ∈ V
-    rw [MonoidHom.mem_ker.1 hz]
-    exact V.one_mem
-  have h1 := Subgroup.card_mul_index ψ.ker
-  rw [Subgroup.index_ker, hrange, hker] at h1
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
-    Nat.card_congr (Subgroup.topEquiv).toEquiv] at h1
-  rw [mul_comm]
-  exact h1.symm
 
 theorem card_dvd_card_fixed_inf [Finite K] (π : K →* G) (hπ : Function.Surjective π)
     (hZ : π.ker ≤ center K) {α : MulAut K} {β : MulAut G} (h : ∀ x, π (α x) = β (π x))
@@ -55,7 +31,7 @@ theorem card_dvd_card_fixed_inf [Finite K] (π : K →* G) (hπ : Function.Surje
   have hker : Nat.card ↥(fixed α ⊓ C) = Nat.card δ.ker := by
     rw [← hmap, Subgroup.card_map_of_injective C.subtype_injective]
   have h1 := Subgroup.card_ker_mul_card_range δ
-  have h2 := card_comap_of_surjective π hπ B
+  have h2 := card_comap_surj π hπ B
   have h3 : Nat.card δ.range ∣ Nat.card π.ker := Subgroup.card_subgroup_dvd_card _
   obtain ⟨s, hs⟩ := h3
   have hr : 0 < Nat.card δ.range := Nat.card_pos

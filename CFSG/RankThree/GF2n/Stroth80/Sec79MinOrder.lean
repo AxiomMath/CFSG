@@ -37,8 +37,8 @@ theorem sec79MinOrder_of (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
   have hNnorm : ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ hc.CN t, g * y * g⁻¹ ∈ hc.CN t := by
     intro g hg y hy
     refine mem_CN_conj_of_normalizes hc (hRM hg) ?_ ?_ hy
-    · exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
-    · exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
   have hZ0n : ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ Z0, g * y * g⁻¹ ∈ Z0 := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp
       (hZ0.mem_normalizer (fun ρ hρ y hy => hnormQ ρ (hRM hρ) y hy) hg) y).mp hy
@@ -56,7 +56,7 @@ theorem sec79MinOrder_of (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
   refine ⟨fun hMinus => ?_, fun hPlus hm3 => ?_⟩
   · have hMinus' := hMinus
     obtain ⟨K₀, _, _, hK₀, b₀, c₀, hirr₀, hrep₀⟩ := hMinus
-    have hcard₀ := card_of_naturalRep hrep₀ sec39_Z_le_Vt hK₀
+    have hcard₀ := card_of_naturalRep hrep₀ aux_Z_le_Vt hK₀
     have hι₀ : Fintype.card (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) = 2 * m := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -67,7 +67,7 @@ theorem sec79MinOrder_of (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
     · exfalso
       have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
           (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega
@@ -77,7 +77,7 @@ theorem sec79MinOrder_of (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
     · have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
           (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
           (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega
@@ -102,7 +102,7 @@ theorem sec79MinOrder_of (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
       exact sec7_secOrder_ge hVP hq (Nat.one_le_two_pow) hk
   · have hPlus' := hPlus
     obtain ⟨K₀, _, _, hK₀, hrep₀⟩ := hPlus
-    have hcard₀ := card_of_naturalRep hrep₀ sec39_Z_le_Vt hK₀
+    have hcard₀ := card_of_naturalRep hrep₀ aux_Z_le_Vt hK₀
     have hι₀ : Fintype.card (Fin m ⊕ Fin m) = 2 * m := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -112,7 +112,7 @@ theorem sec79MinOrder_of (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
       ⟨m', b, c, hm', hirr, φ, u, u', hu, hu', hu0, hu0', huu', hrange, hker, hsec, hLu, hLu'⟩
     · have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
           (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega
@@ -138,7 +138,7 @@ theorem sec79MinOrder_of (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
       have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
           (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
           (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega

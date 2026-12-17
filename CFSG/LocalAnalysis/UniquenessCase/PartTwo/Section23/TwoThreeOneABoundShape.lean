@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ShapeDisjoint
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightLayer
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20za
 import CFSG.Fischer.Classification.Recognition.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,7 +19,7 @@ variable {G : Type} [Group G] [Finite G]
 
 private theorem card_quot_center_of_isSimpleGroup {X : Type} [Group X] [IsSimpleGroup X]
     (hq : CFSG.Open.IsQuasisimple X) : Nat.card (X ⧸ Subgroup.center X) = Nat.card X :=
-  uc22p21k_card_quot_center (uc22p21k_center_eq_bot hq)
+  card_quotient_center_of_eq_bot (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq)
 
 private theorem ordA_one_ne_ordA_two_pow {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     ordA 1 (2 ^ a) ≠ ordA 2 (2 ^ b) := by
@@ -24,7 +27,7 @@ private theorem ordA_one_ne_ordA_two_pow {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ 
   obtain ⟨r, hr, h1⟩ := (CFSG.Timmesfeld.Orders.profile_ordA (n := 1) (f := a) le_rfl ha).two
   obtain ⟨s, hs, h2⟩ :=
     (CFSG.Timmesfeld.Orders.profile_ordA (n := 2) (f := b) (by norm_num) hb).two
-  have hab := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hs (h1.symm.trans (h.trans h2))
+  have hab := eq_of_pow_mul_odd hr hs (h1.symm.trans (h.trans h2))
   have ha3 : a = 3 * b := by norm_num at hab; omega
   have hq2 : 2 ≤ 2 ^ b := by
     calc 2 = 2 ^ 1 := by norm_num
@@ -33,7 +36,7 @@ private theorem ordA_one_ne_ordA_two_pow {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ 
   have hgcd : Nat.gcd 2 (2 ^ a - 1) = 1 :=
     Nat.coprime_two_left.mpr (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one ha)
   have hL2 : ordA 1 (2 ^ a) = (2 ^ b) ^ 3 * (((2 ^ b) ^ 3) ^ 2 - 1) := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_one_eq, hgcd, Nat.div_one, h2a]
+    rw [ComponentClassification.GSThmB.Cov.ordA_one_formula, hgcd, Nat.div_one, h2a]
   have hL3 : ordA 2 (2 ^ b) ≤ (2 ^ b) ^ 3 * (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 - 1)) := by
     unfold ordA
     rw [show 2 * (2 + 1) / 2 = 3 by rfl, show Finset.Icc 2 (2 + 1) = {2, 3} by rfl,
@@ -57,12 +60,6 @@ private theorem ordA_one_ne_ordA_two_pow {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ 
     Nat.mul_lt_mul_of_pos_right hxy hy
   rw [hsq, mul_comm (q ^ 3 - 1) (q ^ 3 + 1)] at hle'
   exact absurd hle' (not_le.mpr hlt)
-
-private theorem ordBC_two_ne_ordTwistedA_two_pow {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g) :
-    ordBC 2 (2 ^ f) ≠ ordTwistedA 2 (2 ^ g) :=
-  CFSG.Timmesfeld.Orders.ne_ordTwistedA_of_dvd_closed (CFSG.Timmesfeld.Orders.profile_ordBC hf)
-    CFSG.Timmesfeld.Orders.zBC_dvd_closed
-    ((CFSG.Timmesfeld.Orders.profile_ordBC hf).ne_small (by omega) (by omega)) le_rfl hg
 
 theorem not_isSL3_of_isSz {X : Type} [Group X] {a b : ℕ} (h : IsSz X a) : ¬ IsSL3 X b := by
   rintro ⟨-, hL3⟩
@@ -111,7 +108,7 @@ theorem eq_of_mem_calC_of_isQuasisimple_bar2 {L K₁ K₂ : Subgroup G}
     CFSG.Fischer.Classification.Recognition.IsComponentOf.eq_of_isQuasisimple
       (CFSG.Quasithin.A3.isComponentOf_top_iff.mpr (uc22p22l_barImage_isComponent hK))
       (CFSG.Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hq)
-  exact barImage_injOn_calC h₁ h₂ ((htop K₁ h₁).trans (htop K₂ h₂).symm)
+  exact uc22p22u_calC_ext h₁ h₂ ((htop K₁ h₁).trans (htop K₂ h₂).symm)
 
 theorem not_exists_calC_sup_eq_of_isQuasisimple_bar2 {L : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple (Bar2 L)) :
@@ -139,7 +136,7 @@ theorem eq_or_eq_of_mem_calC_of_sup_eq {L L₁ L₂ K : Subgroup G} (h₁ : L₁
   have hcen : barImage L K ≤ Subgroup.center (Bar2 L) := fun a ha =>
     Subgroup.mem_center_iff.mpr fun g =>
       (Subgroup.mem_centralizer_iff.mp (hle (hgen ▸ Subgroup.mem_top g)) a ha).symm
-  exact CFSG.Fischer.Classification.Recognition.IsQuasisimple.not_le_of_comm
+  exact HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm
     (CFSG.Quasithin.A3.isQuasisimple_iff_open.mp (uc22p22l_barImage_isComponent hK).1)
     (A := Subgroup.center (Bar2 L))
     (fun a _ b hb => Subgroup.mem_center_iff.mp hb a) hcen

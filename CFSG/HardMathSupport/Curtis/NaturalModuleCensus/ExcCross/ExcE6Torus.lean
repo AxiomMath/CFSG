@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcCentTwNFix
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNGenTorus
 public import CFSG.LieType.SeitzGeneration.ExcTorusE6Two
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public noncomputable section
 
@@ -135,12 +137,6 @@ theorem Atw_wE6 : Atw wE6W = E6A := by
   show Atw (wordW Tag.E6 e6TwoWord) = E6A
   rw [Atw_wordW]
   decide +kernel
-
-theorem weylTuple_eq_mactC {τ : Tag} (w : WeylGroup τ) {L : Type} [Field L]
-    (a : Fin τ.rank → Lˣ) : weylTuple w a = mactC (Atw w) a := by
-  funext i
-  rw [weylTuple_eq_zpowMatrix, zpowMatrix_apply]
-  simp [mactC, Atw]
 
 abbrev TE6 (Fr : L →+* L) : Subgroup (ModGL Tag.E6 L) :=
   twistedTorusOf (canonicalRep (coxeterSystem Tag.E6) L wE6W) (Units.map (entrywiseHom Fr))
@@ -378,11 +374,6 @@ theorem T'E6_le : T'E6 F Fr ≤ TE6 Fr := TpowE6_le _
 
 theorem T'E6_comm : ∀ t ∈ T'E6 F Fr, ∀ u ∈ T'E6 F Fr, t * u = u * t :=
   fun _ ht _ hu => torusGroup_mul_comm ht.1.1 hu.1.1
-
-theorem sq_sub_one_eq' {q : ℕ} (hq : 1 < q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  zify [h1, hq.le]
-  ring
 
 theorem padicValNat_sq_sub_one' {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) :
     padicValNat 3 (q ^ 2 - 1) = padicValNat 3 (q + 1) := by

@@ -16,12 +16,6 @@ namespace O8H
 
 variable {G : Type} [Group G] [Finite G] {T L I V₁ X : Subgroup G} {n : ℕ}
 
-theorem pRank_le_of_le {q : ℕ} (hq : 1 < q) {Y Z : Subgroup G} (h : Y ≤ Z) :
-    CFSG.pRank q ↥Y ≤ CFSG.pRank q ↥Z := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact CFSG.SectionRank.pRank_top_le_of_injective hq (Subgroup.inclusion h)
-    (Subgroup.inclusion_injective h)
-
 theorem commutator_le_of_quasisimple (hT : FactCCompTorus)
     (h121 : QuasithinUnique.Id2519.Prop121Three) (hT44 : SecE.Facts44) (hCart : CartanFact)
     (hC : SecS.CartanFacts) (hF : SecA.NatFacts) (hTI : PointsTIFact) (h331 : Stmt3_3_1)
@@ -67,7 +61,7 @@ theorem commutator_le_of_quasisimple (hT : FactCCompTorus)
     hYq.coprime_dvd_left (Subgroup.card_dvd_of_le ((hD.1.trans inf_le_left).trans hJ₀Y))
   have hDX := exists_conj_centralized_torus hT44 h331 h1102 h1103 h
     (h1141 G T L I n V₁ X h hV₁ hX).1.1 hV₁ hX hJ₀Y hXJ₀ hD hDq
-  have hsub : IsSubnormal Y (Y ⊔ T) := isSubnormal_sup hTY
+  have hsub : IsSubnormal Y (Y ⊔ T) := Ch10.HeL.isSubnormal_sup hTY
   have hYT2 : pCoreOf 2 (Y ⊔ T) ≠ ⊥ := fun hb =>
     hY2 (le_bot_iff.mp ((A4.pCoreOf_le_of_subnormal 2 hsub).trans hb.le))
   have hSyl : QuasithinUnique.IsSylowTwoOf T (Y ⊔ T) := ⟨le_sup_right, h.fsu.sylow.1,
@@ -76,7 +70,7 @@ theorem commutator_le_of_quasisimple (hT : FactCCompTorus)
     Nat.Coprime.mul_right (Nat.coprime_two_right.mpr hX.2.1)
       (hXYc.coprime_dvd_right (Subgroup.card_dvd_of_le hI'Y))
   have h3r : CFSG.pRank 3 ↥I' ≤ 1 :=
-    (pRank_le_of_le (by norm_num) hI'Y).trans (stmt11_5_6_two h1110 h hV₁)
+    (LocalAnalysis.WeakClosure81.pRank_coe_mono (by norm_num) hI'Y).trans (stmt11_5_6_two h1110 h hV₁)
   have h3 := hT G (Y ⊔ T) T I' X D (hq'.1 (Y ⊔ T) hYT2) hSyl (cComp_mem_of_subnormal hsub hI') hq
     h3r hcop (fun s hs => hXc s⁻¹ (T.inv_mem hs)) hD hDX
   exact h3.trans (A4.pCoreOf_le_of_subnormal 2 hI'.2.2.1)

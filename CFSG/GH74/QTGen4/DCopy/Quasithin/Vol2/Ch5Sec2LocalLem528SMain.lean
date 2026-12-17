@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528SMain
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem528
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -175,7 +176,7 @@ theorem stmt5_2_8_special_of_F4
               (Subgroup.mem_zpowers t))
           exact (sup_le (le_normalizer_pCoreOf 2 K)
             ((hST.trans hTN).trans (normalizer_le_normalizer_pCoreOf 2 K))) htKS
-        refine (card_sup_le_mul_of_normalizes htN).trans ?_
+        refine (v_card_sup_le htN).trans ?_
         rw [Nat.card_zpowers, ht2, hQcard]
         norm_num
     exact hq4 hsp (Or.inr hαU) hQR hKhQ hR11 eK hL

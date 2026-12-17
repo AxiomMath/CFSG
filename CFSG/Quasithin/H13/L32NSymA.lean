@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,32 +14,11 @@ namespace L32NSym
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff' {X : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate X g ↔ g * x * g⁻¹ ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-theorem conjAct_coe (W : Subgroup G) (g : Subgroup.normalizer (W : Set G)) (w : W) :
-    ((conjAct W g w : W) : G) = g * w * g⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe W (Subgroup.inclusion le_rfl g) w
-
-theorem mem_zpowers_of_sq {w x : G} (hw2 : w * w = 1) (hx : x ∈ Subgroup.zpowers w) :
-    x = 1 ∨ x = w := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hw2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hw2, one_zpow, one_mul, zpow_one]
-
 theorem conjugate_mul_of_mem_normalizer {X : Subgroup G} {x g : G}
     (hx : x ∈ Subgroup.normalizer (X : Set G)) :
     CFSG.conjugate X (x * g) = CFSG.conjugate X g := by
   ext y
-  rw [mem_conjugate_iff', mem_conjugate_iff', show x * g * y * (x * g)⁻¹ =
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show x * g * y * (x * g)⁻¹ =
     x * (g * y * g⁻¹) * x⁻¹ by group]
   exact (Subgroup.mem_normalizer_iff.mp hx _).symm
 
@@ -62,10 +42,6 @@ theorem sq_of_natural {X W : Subgroup G} [IsMulCommutative ↥W]
   have := congrArg Subtype.val (hsq ⟨w, hw⟩)
   simpa using this
 
-theorem card_of_natural {X W : Subgroup G} [IsMulCommutative ↥W]
-    (hnat : BinaryNaturalSL (V := ↥W) (autOn X W) ⊤ ⊥ 3 1) : Nat.card W = 8 :=
-  (card_and_sq_of_binaryNaturalSL hnat).1
-
 theorem exists_conjugate_eq {X W : Subgroup G} [IsMulCommutative ↥W]
     (hsq : ∀ w ∈ W, w ^ 2 = 1) (htop : autOn X W = ⊤) {i : ℕ} {W₁ W₂ : Subgroup G}
     (hW₁ : W₁ ≤ W) (hW₂ : W₂ ≤ W) (h1 : Nat.card W₁ = 2 ^ i) (h2 : Nat.card W₂ = 2 ^ i) :
@@ -83,7 +59,7 @@ theorem exists_conjugate_eq {X W : Subgroup G} [IsMulCommutative ↥W]
   refine ⟨l, Subgroup.mem_subgroupOf.1 hlL, ?_⟩
   have hle : W₂ ≤ CFSG.conjugate W₁ l := by
     intro w hw
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have hwV := hW₂ hw
     have e : l * w * l⁻¹ = ((mulAutOfLin g ⟨w, hwV⟩ : ↥W) : G) := by
       rw [← hlα]
@@ -93,7 +69,7 @@ theorem exists_conjugate_eq {X W : Subgroup G} [IsMulCommutative ↥W]
       rw [← hg]
       exact ⟨Additive.ofMul ⟨w, hwV⟩, mem_subOf.2 hw, rfl⟩
     exact mem_subOf.1 hmem
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [LinearS3.card_conjugate, h1, h2])).symm
+  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, h1, h2])).symm
 
 theorem exists_conj_eq {X W : Subgroup G} [IsMulCommutative ↥W]
     (hsq : ∀ w ∈ W, w ^ 2 = 1) (htop : autOn X W = ⊤) {v w : G} (hv : v ∈ W) (hw : w ∈ W)
@@ -105,9 +81,9 @@ theorem exists_conj_eq {X W : Subgroup G} [IsMulCommutative ↥W]
     (Subgroup.zpowers_le.mpr hw) (hord v hv hv1) (hord w hw hw1)
   have hxw : x * w * x⁻¹ ∈ Subgroup.zpowers v := by
     have hw' : w ∈ CFSG.conjugate (Subgroup.zpowers v) x := hxe ▸ Subgroup.mem_zpowers w
-    exact mem_conjugate_iff'.mp hw'
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw'
   have hv2 : v * v = 1 := by rw [← pow_two]; exact hsq v hv
-  rcases mem_zpowers_of_sq hv2 hxw with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hv2 hxw with h | h
   · exfalso
     apply hw1
     calc w = x⁻¹ * (x * w * x⁻¹) * x := by group
@@ -129,7 +105,7 @@ theorem isTwoReducedIn_of_trans {X Y W : Subgroup G} (hWY : W ≤ Y)
     refine ⟨k, Subtype.ext ?_⟩
     rw [Subgroup.coe_pow, Subgroup.coe_one, ← map_pow]
     refine MulEquiv.ext fun w => Subtype.ext ?_
-    rw [MulAut.one_apply, conjAct_coe]
+    rw [MulAut.one_apply, conjAct_coe15129]
     show d ^ 2 ^ k * w * (d ^ 2 ^ k)⁻¹ = w
     rw [(Subgroup.mem_centralizer_iff.mp hk w w.2).symm]
     group
@@ -140,7 +116,7 @@ theorem isTwoReducedIn_of_trans {X Y W : Subgroup G} (hWY : W ≤ Y)
     have hdN : d ∈ Subgroup.normalizer (W : Set G) := hYW (hDY hd)
     have h := hw₀ ⟨conjAct W ⟨d, hdN⟩, ⟨⟨d, hdN⟩, Subgroup.mem_subgroupOf.mpr hd, rfl⟩⟩
     have h' := congrArg Subtype.val h
-    exact (conjAct_coe W ⟨d, hdN⟩ w₀).symm.trans h'
+    exact (conjAct_coe15129 W ⟨d, hdN⟩ w₀).symm.trans h'
   have hw₀1' : (w₀ : G) ≠ 1 := fun h => hw₀1 (Subtype.ext (by rw [h]; rfl)).symm
   refine fun d hd => Subgroup.mem_centralizer_iff.mpr fun v hv => ?_
   by_cases hv1 : v = 1
@@ -168,8 +144,8 @@ theorem comm_of_inf_ne_bot {U G₁ A B X Y : Subgroup G} {z : G}
     (htB : ∀ v ∈ B, v ≠ 1 → ∃ y ∈ Y, y * v * y⁻¹ = z) {g g' u : G}
     (huA : u ∈ CFSG.conjugate A g) (huB : u ∈ CFSG.conjugate B g') (hu1 : u ≠ 1) :
     ∀ a ∈ CFSG.conjugate A g, ∀ b ∈ CFSG.conjugate B g', a * b = b * a := by
-  have hgu : g * u * g⁻¹ ∈ A := mem_conjugate_iff'.mp huA
-  have hg'u : g' * u * g'⁻¹ ∈ B := mem_conjugate_iff'.mp huB
+  have hgu : g * u * g⁻¹ ∈ A := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp huA
+  have hg'u : g' * u * g'⁻¹ ∈ B := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp huB
   have hne : ∀ c : G, c * u * c⁻¹ ≠ 1 := fun c h => hu1 (by
     calc u = c⁻¹ * (c * u * c⁻¹) * c := by group
       _ = 1 := by rw [h]; group)
@@ -190,9 +166,9 @@ theorem comm_of_inf_ne_bot {U G₁ A B X Y : Subgroup G} {z : G}
   intro a ha b hb
   rw [← hhA] at ha
   rw [← hhB] at hb
-  have haU : h * a * h⁻¹ ∈ U := hAU (mem_conjugate_iff'.mp ha)
+  have haU : h * a * h⁻¹ ∈ U := hAU (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha)
   have hbU : h * b * h⁻¹ ∈ U := by
-    have h1 : h' * b * h'⁻¹ ∈ U := hBU (mem_conjugate_iff'.mp hb)
+    have h1 : h' * b * h'⁻¹ ∈ U := hBU (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb)
     have h2 := (Subgroup.mem_normalizer_iff.mp (hUG₁ hcG₁) _).mp h1
     rwa [show h * h'⁻¹ * (h' * b * h'⁻¹) * (h * h'⁻¹)⁻¹ = h * b * h⁻¹ by group] at h2
   have hcomm := hU _ haU _ hbU

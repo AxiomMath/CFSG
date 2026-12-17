@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenDefs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFifteenSetup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -35,7 +36,7 @@ private theorem b15_mul_self_eq_one (c : Cfg1511 M V₀ V U S H P Q₀ p) {x : G
 
 private theorem b15_comm (c : Cfg1511 M V₀ V U S H P Q₀ p) {x y : G} (hx : x ∈ V₀)
     (hy : y ∈ V₀) : x * y = y * x :=
-  B2F.isElemAbelian_comm c.cex.hyp.elemAbelian₀ hx hy
+  RankThreeTheoremC.parity_comm c.cex.hyp.elemAbelian₀ hx hy
 
 private theorem b15_exists_not_mem_v1Sub15 (c : Cfg1511 M V₀ V U S H P Q₀ p) :
     ∃ v ∈ V₀, v ∉ v1Sub15 V₀ U := by
@@ -44,27 +45,16 @@ private theorem b15_exists_not_mem_v1Sub15 (c : Cfg1511 M V₀ V U S H P Q₀ p)
     intro hle
     have h1 : (v1Sub15 V₀ U).relIndex V₀ = 1 := Subgroup.relIndex_eq_one.2 hle
     omega
-  exact IsConcreteLE.not_le_iff_exists.1 hnot
+  exact not_le_iff_exists_mem_notMem.1 hnot
 
 private theorem b15_mul_mem_v1Sub15 (c : Cfg1511 M V₀ V U S H P Q₀ p) {v w : G}
     (hv : v ∈ V₀) (hw : w ∈ V₀) (hv1 : v ∉ v1Sub15 V₀ U) (hw1 : w ∉ v1Sub15 V₀ U) :
     w * v ∈ v1Sub15 V₀ U := by
   have h : v⁻¹ * w ∈ v1Sub15 V₀ U :=
-    inv_mul_mem_of_relIndex_eq_two (c.w81.relIndex_eq_two c.std c.cex) hv hw hv1 hw1
+    inv_mul_mem_of_relIndex_two (c.w81.relIndex_eq_two c.std c.cex) hv hw hv1 hw1
   have hinv : v⁻¹ = v := inv_eq_of_mul_eq_one_left (b15_mul_self_eq_one c hv)
   rw [hinv, b15_comm c hv hw] at h
   exact h
-
-private theorem b15_exists_mul_of_mem_kHull15 (c : Cfg1511 M V₀ V U S H P Q₀ p) {a : G}
-    (ha : a ∈ kHull15 V₀ H) : ∃ q ∈ Q₀, ∃ w ∈ V₀, a = q * w := by
-  have hnorm : V₀ ≤ normalizer (Q₀ : Set G) := c.hyp.V₀_le_H.trans c.odd.normal
-  rw [← c.odd.sup_eq, sup_comm] at ha
-  change a ∈ (↑(V₀ ⊔ Q₀) : Set G) at ha
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right V₀ Q₀ hnorm] at ha
-  obtain ⟨w, hw, q, hq, hwq⟩ := ha
-  refine ⟨w * q * w⁻¹, (Subgroup.mem_normalizer_iff.1 (hnorm hw) q).1 hq, w, hw, ?_⟩
-  rw [← hwq]
-  group
 
 theorem relIndex_eq (c : Cfg1511 M V₀ V U S H P Q₀ p) :
     (iHull15 V₀ U H).relIndex Q₀ = p ∨ (iHull15 V₀ U H).relIndex Q₀ = p ^ 3 := by
@@ -101,7 +91,7 @@ theorem relIndex_Q₀_kHull15 (c : Cfg1511 M V₀ V U S H P Q₀ p) :
     rw [Subgroup.relIndex_dvd_two_iff]
     obtain ⟨v₀, hv₀V, hv₀V1⟩ := b15_exists_not_mem_v1Sub15 c
     refine ⟨v₀, Hyp1510.V₀_le_kHull15 V₀ H hv₀V, fun b hb => ?_⟩
-    obtain ⟨q, hq, w, hw, rfl⟩ := b15_exists_mul_of_mem_kHull15 c hb
+    obtain ⟨q, hq, w, hw, rfl⟩ := exists_mul_of_mem_kHull15 c hb
     by_cases hw1 : w ∈ v1Sub15 V₀ U
     · right
       exact Q₀.mul_mem hq (c.odd.iHull_le (Hyp1510.v1Sub15_le_iHull15 V₀ U H hw1))
@@ -124,14 +114,10 @@ theorem relIndex_Q₀_kHull15 (c : Cfg1511 M V₀ V U S H P Q₀ p) :
   · exact absurd h hne
   · exact h
 
-theorem exists_mul_of_mem_kHull15 (c : Cfg1511 M V₀ V U S H P Q₀ p) {a : G}
-    (ha : a ∈ kHull15 V₀ H) : ∃ q ∈ Q₀, ∃ w ∈ V₀, a = q * w :=
-  b15_exists_mul_of_mem_kHull15 c ha
-
 theorem sylow_le (c : Cfg1511 M V₀ V U S H P Q₀ p) {X : Subgroup G}
     (hX : IsSylowIn p X (kHull15 V₀ H)) : X ≤ Q₀ := by
   intro x hx
-  obtain ⟨q, hq, w, hw, rfl⟩ := b15_exists_mul_of_mem_kHull15 c (hX.le hx)
+  obtain ⟨q, hq, w, hw, rfl⟩ := exists_mul_of_mem_kHull15 c (hX.le hx)
   have hnorm : V₀ ≤ normalizer (Q₀ : Set G) := c.hyp.V₀_le_H.trans c.odd.normal
   have hwqw : w * q * w⁻¹ ∈ Q₀ := (Subgroup.mem_normalizer_iff.1 (hnorm hw) q).1 hq
   have hx2 : (q * w) ^ 2 ∈ Q₀ := by
@@ -187,7 +173,7 @@ theorem sylow_sup (c : Cfg1511 M V₀ V U S H P Q₀ p) {X : Subgroup G}
 theorem exists_mul_mul_of_mem_kHull15 (c : Cfg1511 M V₀ V U S H P Q₀ p) {X : Subgroup G}
     (hX : IsSylowIn p X (kHull15 V₀ H)) {a : G} (ha : a ∈ kHull15 V₀ H) :
     ∃ x ∈ X, ∃ i ∈ iHull15 V₀ U H, ∃ w ∈ V₀, a = x * i * w := by
-  obtain ⟨q, hq, w, hw, rfl⟩ := b15_exists_mul_of_mem_kHull15 c ha
+  obtain ⟨q, hq, w, hw, rfl⟩ := exists_mul_of_mem_kHull15 c ha
   have hqA : q ∈ X ⊔ iHull15 V₀ U H := by
     rw [sylow_sup c hX]
     exact hq

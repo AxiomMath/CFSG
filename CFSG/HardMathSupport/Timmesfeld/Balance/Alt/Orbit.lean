@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -79,14 +80,6 @@ private theorem exists_exp {p : ℕ} (hp : p.Prime) [Finite Ω] (A : Subgroup (P
   simp only [he] at h2
   rw [Finset.prod_pow_eq_pow_sum] at h2
   exact (Nat.pow_le_pow_iff_right hp.one_lt).1 h2
-
-private theorem mul_le_pow {p : ℕ} (hp : 2 ≤ p) (e : ℕ) : p * e ≤ p ^ e := by
-  rcases e with _ | k
-  · simp
-  · have h1 : k < 2 ^ k := Nat.lt_two_pow_self
-    have h2 : 2 ^ k ≤ p ^ k := Nat.pow_le_pow_left hp k
-    rw [pow_succ, mul_comm (p ^ k) p]
-    exact Nat.mul_le_mul_left p (by omega)
 
 private theorem sq_mul_le_pow {p : ℕ} (hp : 3 ≤ p) {e : ℕ} (he : 3 ≤ e) : p ^ 2 * e ≤ p ^ e := by
   obtain ⟨k, rfl⟩ : ∃ k, e = k + 2 := ⟨e - 2, by omega⟩
@@ -181,7 +174,7 @@ theorem card_le_of_fixedSet
     rw [hcardfib]
   have hTe : ∑ q ∈ T, e q ≤ 1 := by
     have h1 : ∑ q ∈ T, p * e q ≤ ∑ q ∈ T, Nat.card {x // omk A x = q} :=
-      Finset.sum_le_sum fun q _ => by rw [he q]; exact mul_le_pow (by omega) _
+      Finset.sum_le_sum fun q _ => by rw [he q]; exact mul_le_pow_of_two_le (by omega) _
     rw [hsumT, ← Finset.mul_sum] at h1
     by_contra hcon
     push Not at hcon

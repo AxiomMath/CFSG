@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3Nine10
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3ProdAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3A6Aut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,10 +15,10 @@ open Subgroup CFSG.EvenSporadicStandard.M24Std
 
 theorem ordFacts_alt6 : OrdFacts (alternatingGroup (Fin 6)) where
   simple N hN := DRes.alt6_hsimple N hN
-  central _ h := DRes.alt6_central h
+  central _ h := eq_one_of_forall_commute_alternatingGroup_six h
   nontrivial := by
     have : Nontrivial (alternatingGroup (Fin 6)) :=
-      Finite.one_lt_card_iff_nontrivial.1 (by rw [DRes.card_alt6]; norm_num)
+      Finite.one_lt_card_iff_nontrivial.1 (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
     exact exists_ne 1
   pow_eight := mulAut_alt6_pow_eight
   eq_pow := mulAut_alt6_eq_pow

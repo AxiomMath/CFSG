@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelI4FamilyDichotomy
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem IsSiegelGroup.polar_eq_zero_of_mem_axes {A A' : Submodule K V} (hA : A �
     (hA' : A' ∈ axes E) {u w : V} (hu : u ∈ A) (hw : w ∈ A') : polar Qf u w = 0 := by
   by_cases h : A = A'
   · subst h
-    exact polar_eq_zero_of_totallySingular (hE.qf_eq_zero_of_mem_axes hA) hu hw
+    exact polar_eq_zero_of_totally_singular (hE.qf_eq_zero_of_mem_axes hA) hu hw
   · rw [polar_comm]
     exact mem_orthogonal_iff_polar.mp ((hE.pair hnd hA hA' h).2.1 hu) w hw
 

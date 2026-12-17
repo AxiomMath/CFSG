@@ -40,10 +40,6 @@ private theorem permGL_swap_mem_statedSU {n q : ℕ} (hq : q ≠ 0) (h2 : (2 : K
   rw [hmap]
   exact permGL_swap_transpose_mul a b
 
-private theorem scalar_eq_diagHom {n : ℕ} (c : Kˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin n) c = diagHom n (fun _ => c) :=
-  Units.ext (by rw [Matrix.GeneralLinearGroup.coe_scalar, coe_diagHom, Matrix.scalar_apply])
-
 private def uA (ζ : Kˣ) : Fin 5 → Kˣ := ![1, 1, ζ, ζ⁻¹, 1]
 
 private def uB (ζ : Kˣ) : Fin 5 → Kˣ := ![1, 1, 1, ζ, ζ⁻¹]
@@ -146,7 +142,7 @@ theorem exists_pair_statedProj_su_five {q : ℕ} (hq : q ≠ 0) (h5 : 5 ∣ q + 
     have hcoe : ((A ^ i * B ^ j : H) : GL (Fin 5) K) = diagHom 5 (uA ζ ^ i * uB ζ ^ j) := by
       rw [Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_pow, hAc, hBc, map_mul, map_pow,
         map_pow]
-    rw [hcoe, scalar_eq_diagHom] at hc
+    rw [hcoe, StandardType.ggQTUo_scalar_eq_diagHom] at hc
     have hv := diagHom_injective 5 hc
     have e0 := congrFun hv 0
     have e2 := congrFun hv 2

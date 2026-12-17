@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Conj
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Ord2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 
 public section
 
@@ -14,14 +15,7 @@ section Generic
 variable {G : Type*} [Group G]
 
 theorem blockU_conjR (X : Subgroup G) (g : G) : blockU (conjR X g) = conjR (blockU X) g :=
-  blockU_map_equiv (MulAut.conj g⁻¹) X
-
-theorem twoPart_eq_of_card {X : Subgroup G} {k m : ℕ} (hm : ¬ 2 ∣ m)
-    (h : Nat.card X = 2 ^ k * m) : twoPart X = 2 ^ k := by
-  unfold twoPart
-  rw [h, Nat.factorization_mul (by positivity) (fun h0 => hm (by rw [h0]; exact dvd_zero 2)), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
+  A5.blockU_map_equiv (MulAut.conj g⁻¹) X
 
 theorem nonempty_mulEquiv_conjR {Y : Type*} [Group Y] {X : Subgroup G} (g : G)
     (h : Nonempty (↥X ≃* Y)) : Nonempty (↥(conjR X g) ≃* Y) := by
@@ -90,12 +84,12 @@ theorem block_s {s : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 = 
       · rw [(hU.1 hc0).1] at hcardL
         have : Nat.card Lf = 2 ^ (n + m) * ((2 ^ m) ^ 2 - 1) := by
           rw [hcardL, pow_add]; ring
-        rw [twoPart_eq_of_card hodd this, hR1 hc0]
+        rw [H13.F431.Un.OL.tfc_twoPart_eq_of_card hodd this, hR1 hc0]
         congr 1; omega
       · rw [(hU.2 hc0).1] at hcardL
         have : Nat.card Lf = 2 ^ (3 * n / 2 + m) * ((2 ^ m) ^ 2 - 1) := by
           rw [hcardL, pow_add]; ring
-        rw [twoPart_eq_of_card hodd this, hR2 hc0]
+        rw [H13.F431.Un.OL.tfc_twoPart_eq_of_card hodd this, hR2 hc0]
         congr 1; omega
   · have hcard : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
       simp [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial]
@@ -104,7 +98,7 @@ theorem block_s {s : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 = 
     · obtain ⟨e⟩ := hperm
       have hL24 : Nat.card Lf = 2 ^ 3 * 3 := by
         rw [Nat.card_congr e.toEquiv, hcard]; norm_num
-      rw [twoPart_eq_of_card (by norm_num) hL24, hR1 hc0]
+      rw [H13.F431.Un.OL.tfc_twoPart_eq_of_card (by norm_num) hL24, hR1 hc0]
       subst hn2
       norm_num
   · have hcard : Nat.card (Equiv.Perm (Fin 4) × Multiplicative (ZMod 2)) = 48 := by
@@ -115,7 +109,7 @@ theorem block_s {s : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 = 
     · obtain ⟨e⟩ := hperm
       have hL48 : Nat.card Lf = 2 ^ 4 * 3 := by
         rw [Nat.card_congr e.toEquiv, hcard]; norm_num
-      rw [twoPart_eq_of_card (by norm_num) hL48, hR2 hc0]
+      rw [H13.F431.Un.OL.tfc_twoPart_eq_of_card (by norm_num) hL48, hR2 hc0]
       subst hn2
       norm_num
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211AuxC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 
 public section
 
@@ -50,10 +53,10 @@ theorem isSolvable_scalJoin
       · by_cases hs : sol X = ⊥
         · exfalso
           set K := kOf X with hK
-          have hKne : K ≠ ⊥ := kOf_ne_bot hs hX
+          have hKne : K ≠ ⊥ := Lemma213.kOf_ne_bot hs hX
           have hKss : IsSemisimple K := isSemisimple_kOf hs
           have hXAK : X ⊔ A ≤ Subgroup.normalizer (K : Set Γ) :=
-            (sup_le Subgroup.le_normalizer h.admits).trans (normalizer_le_normalizer_kOf X)
+            (sup_le Subgroup.le_normalizer h.admits).trans (Thm52Aux.normalizer_le_normalizer_kOf X)
           have hKX : K ≤ X := kOf_le X
           have hAK : Admits A K := le_sup_right.trans hXAK
           have hnearK : NearAsolvAction p A K := nearAsolvAction_of_le h hKX hAK
@@ -204,9 +207,9 @@ theorem norIn_scalJoin_eq
     set G' := AChief.qimg T N with hG'
     set A' := AChief.qimg T A with hA'
     set K := kOf G' with hK
-    have hKne : K ≠ ⊥ := kOf_ne_bot hsolG hne
+    have hKne : K ≠ ⊥ := Lemma213.kOf_ne_bot hsolG hne
     have hKss : IsSemisimple K := isSemisimple_kOf hsolG
-    have hA'K : Admits A' K := hnearG.admits.trans (normalizer_le_normalizer_kOf G')
+    have hA'K : Admits A' K := hnearG.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf G')
     have hnearK : NearAsolvAction p A' K := nearAsolvAction_of_le hnearG (kOf_le G') hA'K
     have hcen : cenIn K A' = ⊥ :=
       le_bot_iff.mp ((inf_le_inf_right _ (kOf_le G') : cenIn K A' ≤ cenIn G' A').trans hcenG.le)
@@ -216,7 +219,7 @@ theorem norIn_scalJoin_eq
       rw [← ha.1]
       exact ha.2
     have hG'K : G' ≤ Subgroup.normalizer (K : Set (AChief.QG T)) :=
-      Subgroup.le_normalizer.trans (normalizer_le_normalizer_kOf G')
+      Subgroup.le_normalizer.trans (Thm52Aux.normalizer_le_normalizer_kOf G')
     have h1 : G' ⊓ K ≤ sol G' := SolQuot.inf_le_sol hKs hG'K
     rw [hsolG] at h1
     exact hKne (le_bot_iff.mp ((le_inf (kOf_le G') le_rfl : K ≤ G' ⊓ K).trans h1))

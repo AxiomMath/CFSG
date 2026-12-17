@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.EmptyFaithful.S151cDich
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_pow_mem (h : PStr14612 X Tb P p) {x : MulAut V} (hx : x ∈ X) :
   obtain ⟨y, hy, b, hb, rfl⟩ := Set.mem_mul.mp hx'
   obtain ⟨j, hj⟩ := h.tb_two ⟨b, hb⟩
   have hj' : b ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (h.tb_le_normalizer hb) (2 ^ j)
+  obtain ⟨y', hy', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (h.tb_le_normalizer hb) (2 ^ j)
   exact ⟨j, by rw [hpow, hj', mul_one]; exact hy'⟩
 
 theorem odd_mem (h : PStr14612 X Tb P p) {x : MulAut V} (hx : x ∈ X) (ho : Odd (orderOf x)) :
@@ -270,7 +271,7 @@ theorem P_le_Jhat (h : PStr14612 X Tb P p) : P ≤ Jhat X := by
       rw [h0, Subgroup.mem_bot] at this
       exact this
     have h2 : IsPGroup 2 (Jhat X) := by
-      refine isPGroup_two_of_forall fun x hx => ?_
+      refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun x hx => ?_
       obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
       have hyx : x ^ 2 ^ k ∈ Jhat X := (Jhat X).pow_mem hx _
       have hyo : Odd (orderOf (x ^ 2 ^ k)) := by

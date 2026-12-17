@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8RowBase
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4V1Model
 import CFSG.Quasithin.Vol2.GoldschmidtF431UnModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.LieType.Bo
 
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
-
-private theorem s16k_center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y]
-    (φ : X ≃* Y) (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ :=
-  (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center X) φ.injective).1 <| by
-    rw [Subgroup.map_center_eq φ, h]
-
-private theorem s16k_card_psu_four_two_one :
-    Nat.card (CFSG.Blueprint.Multiplier.generic .PSU 4 2 1 ×
-      CFSG.Blueprint.Multiplier.exceptional .PSU 4 2 1) = 2 := by
-  simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional,
-    CFSG.Blueprint.Multiplier.genericOrders, CFSG.Blueprint.Multiplier.exceptionalOrders,
-    Nat.card_prod]
-  norm_num [ZMod.card, Nat.card_eq_fintype_card]
 
 private theorem s16k_su4_center_mult (hGA : CFSG.Open.GriessAllModelsStatement)
     {X : Type} [Group X] (h : IsSUn X 4 1) :
@@ -46,15 +34,15 @@ private theorem s16k_su4_center_mult (hGA : CFSG.Open.GriessAllModelsStatement)
     (QuotientGroup.quotientMulEquivOfEq hSUbot).trans QuotientGroup.quotientBot
   have hmodeliso : X ≃* StatedProj (StatedSU 4 (2 ^ 1) E) := e.trans hprojSU.symm
   have hZproj : Subgroup.center (StatedProj (StatedSU 4 (2 ^ 1) E)) = ⊥ :=
-    s16k_center_eq_bot_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hSU.2.symm)
+    GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hSU.2.symm)
       (Group.IsPerfect.center_quotient_center_eq_bot (G := ↥(StatedSU 4 (2 ^ 1) E)))
-  have hZX : Subgroup.center X = ⊥ := s16k_center_eq_bot_of_mulEquiv hmodeliso hZproj
+  have hZX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv hmodeliso hZproj
   have hclass : StatedClassicalModel X .PSU 4 2 1 :=
     ⟨⟨Nat.prime_two, le_refl 1, by norm_num, hnq⟩, E, inferInstance, inferInstance, hE,
       ⟨hmodeliso⟩⟩
   have hmodel : CFSG.Models.LieModel X .PSU 4 2 1 := ⟨hclass.1, Or.inl hclass⟩
   obtain ⟨-, ⟨m⟩⟩ := hGA X .PSU 4 2 1 hmodel
-  exact ⟨hZX, by rw [Nat.card_congr m.toEquiv]; exact s16k_card_psu_four_two_one⟩
+  exact ⟨hZX, by rw [Nat.card_congr m.toEquiv]; exact EvenBN.UnitaryFiveTwo.card_multiplier_psu_four_two⟩
 
 private theorem s16k_fixOrd_statedSU_four {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ 1) ^ 2) : FixOrd (StatedSU 4 (2 ^ 1) K) 3 := by

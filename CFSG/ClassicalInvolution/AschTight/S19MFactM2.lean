@@ -41,7 +41,7 @@ theorem factM2 : S1911.FactM2 := by
   obtain ⟨M⟩ := hM
   have hadm := M.admissible
   have : Finite (modelUniv t k p e' Fact.out).K :=
-    ModelFacts.finite_modelUniv hp2 Fact.out (ih8_isFundTag_mf M.isFundTag) hadm
+    ModelFacts.finite_modelUniv hp2 Fact.out (Asc77.isFundTag_modelFacts M.isFundTag) hadm
   have hker : Odd (Nat.card M.ψ.ker) :=
     odd_natCard_ker M.ker_le_center (factM3 p e' Fact.out hp2 t k ht hadm)
   obtain ⟨y, hy, hy1, rfl⟩ := exists_involution_lift M.surj hker hx hx1

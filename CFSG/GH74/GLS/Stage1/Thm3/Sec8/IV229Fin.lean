@@ -45,15 +45,7 @@ theorem eq_ev (f : GF16 → GF16) (hf : ∀ a b, f (a + b) = f a + f b) (a : GF1
     by_cases h : c <;> simp [h, h0]
   rw [key, key, key, key]
 
-theorem toNat_lt (a : GF16) : a.toNat < 16 := a.val.isLt
-
 theorem toNat_ofNat' (k : Nat) (h : k < 16) : (GF16.ofNat' k).toNat = k := Nat.mod_eq_of_lt h
-
-theorem toNat_inj {a b : GF16} (h : a.toNat = b.toNat) : a = b := by
-  cases a with
-  | mk a =>
-    cases b with
-    | mk b => exact congrArg GF16.mk (Fin.ext h)
 
 theorem toNat_add (a b : GF16) : (a + b).toNat = a.toNat ^^^ b.toNat := by
   revert a b

@@ -33,7 +33,7 @@ theorem UCtx3.conj_perm {m : ℕ} (c : UCtx3 m Ω K z) {t : G} (htz : t * z * t�
     have := c.hz.conj t
     rwa [htz] at this
   have hmem : conjSub t K ∈ centralizingMembers Ω {z} :=
-    ⟨hconj t K c.hK, isSubnormal_le hcK.subnormal⟩
+    ⟨hconj t K c.hK, Open.IsSubnormal.le hcK.subnormal⟩
   exact eq_of_locImg_le_Q₀U3 c.hm c.hΩ c.hex c.hK c.hz c.hP1 c.hO3 c.d hmem
     (locImg_self_le_Q₀U3 c.hm (hconj t K c.hK) hcK c.d)
 

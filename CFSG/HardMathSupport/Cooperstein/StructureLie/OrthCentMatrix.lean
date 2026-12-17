@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthCentEntries
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -130,11 +132,6 @@ theorem orth_cols (hQ : ∀ v, Qf n (G.mulVec v) = Qf n v) (q q' : Fin n ⊕ Fin
   rw [← this]
   linear_combination h1
 
-theorem sq_eq_one [CharP F 2] {a : F} (h : a * a = 1) : a = 1 := by
-  have h2 : (2 : F) = 0 := by simpa using CharP.cast_eq_zero F 2
-  have : (a - 1) * (a - 1) = 0 := by linear_combination h + (1 - a) * h2
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp this)
-
 namespace Cfg
 
 variable {P : Set (Fin n ⊕ Fin n)} (C : Cfg G P)
@@ -154,7 +151,7 @@ theorem lam_one_free [CharP F 2] (hQ : ∀ v, Qf n (G.mulVec v) = Qf n v) (hp : 
   have e2 := C.diag_r hp (r := bar r) (by rwa [bar_bar]) h4
   have := C.lam_mu hQ hp
   rw [← e2, ← e1] at this
-  exact sq_eq_one this
+  exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one this
 
 theorem lam_one_three [CharP F 2] (hQ : ∀ v, Qf n (G.mulVec v) = Qf n v) {p p' p'' : Fin n ⊕ Fin n}
     (hp : p ∈ P) (hp' : p' ∈ P) (hp'' : p'' ∈ P) (h1 : p ≠ p') (h2 : p ≠ p'') (h3 : p' ≠ p'') :
@@ -169,7 +166,7 @@ theorem lam_one_three [CharP F 2] (hQ : ∀ v, Qf n (G.mulVec v) = Qf n v) {p p'
   have hne : G p p ≠ 0 := fun h => by simp [h] at k1
   have heq : G p' p' = G p'' p'' := mul_left_cancel₀ hne (by rw [k1, k2])
   rw [← heq] at k3
-  have h1' := sq_eq_one k3
+  have h1' := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one k3
   rw [h1', mul_one] at k1
   exact k1
 

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import CFSG.GF2Type.Aschbacher1976Full.HSFiniteDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -99,27 +100,6 @@ theorem IsoOk.idx_conj_mul (hok : IsoOk C R) {σ τ : Perm (Fin 6)}
 
 end IsoOk
 
-theorem range_eq_or_top {H : Subgroup (Perm (Fin 5))} (h : alternatingGroup (Fin 5) ≤ H) :
-    H = alternatingGroup (Fin 5) ∨ H = ⊤ := by
-  by_cases hle : H ≤ alternatingGroup (Fin 5)
-  · exact Or.inl (le_antisymm hle h)
-  · right
-    obtain ⟨x, hxH, hxA⟩ := IsConcreteLE.not_le_iff_exists.1 hle
-    rw [Equiv.Perm.mem_alternatingGroup] at hxA
-    have hx : Equiv.Perm.sign x = -1 := by
-      rcases Int.units_eq_one_or (Equiv.Perm.sign x) with h1 | h1
-      · exact absurd h1 hxA
-      · exact h1
-    refine eq_top_iff.2 fun g _ => ?_
-    by_cases hg : Equiv.Perm.sign g = 1
-    · exact h (Equiv.Perm.mem_alternatingGroup.2 hg)
-    · have hg' : Equiv.Perm.sign g = -1 := by
-        rcases Int.units_eq_one_or (Equiv.Perm.sign g) with h1 | h1
-        · exact absurd h1 hg
-        · exact h1
-      have : g * x⁻¹ ∈ H := h (Equiv.Perm.mem_alternatingGroup.2 (by simp [hg', hx]))
-      simpa using H.mul_mem this hxH
-
 theorem iso_of_blocks {Q : Type*} [Group Q] (ι : Q →* Perm (Fin 6))
     (hι : Function.Injective ι) {C R : List (Perm (Fin 6))} (hok : IsoOk C R)
     (hnorm : ∀ q : Q, ∀ c ∈ C, ι q * c * (ι q)⁻¹ ∈ C) (hgen : ∀ c ∈ C, ∃ q : Q, ι q = c) :
@@ -176,7 +156,7 @@ theorem iso_of_blocks {Q : Type*} [Group Q] (ι : Q →* Perm (Fin 6))
     intro g hg
     have hs : suppT 5 (tab g) = 3 := by
       rw [suppT_tab]
-      exact card_support_eq_three_iff.2 hg
+      exact card_supportFinset_eq_three_iff.2 hg
     obtain ⟨t₁, ht₁, t₂, ht₂, hgt⟩ := hok.2.2.2.2.2.2 (tab g) (mem_allT g) hs
     obtain ⟨a₁, ha₁, rfl⟩ := List.mem_map.1 ht₁
     obtain ⟨a₂, ha₂, rfl⟩ := List.mem_map.1 ht₂

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2HighestRootLong
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionExceptional
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.LieType.CurtisTits.ExceptionalQuasisimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -62,7 +64,7 @@ private theorem l10se7c_C2
       highestRootRadical (e7Datum K) (highRoot .E7) := by
   apply Subgroup.map_injective (f := (E8Pilot.e7MinEquivAdjoint K).toMonoidHom)
     (E8Pilot.e7MinEquivAdjoint K).injective
-  rw [← GGRootNorm.pCoreOf_map_mulEquiv, ← GGRootNorm.normalizer_map_mulEquiv,
+  rw [← SporadicShape.l937z_rd_pCoreOf_map_mulEquiv, ← normalizer_map_equiv,
     map_e7MinEquivAdjoint_rootGroup (isRoot_highRoot .E7),
     Exc.pCoreOf_normalizer_rootGroup_highRoot_adj .E7 (Or.inr (Or.inl rfl)) K,
     l10se7c_map_highestRootRadical]

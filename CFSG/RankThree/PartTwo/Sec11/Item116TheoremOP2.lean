@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item116TheoremOCor
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,28 +17,6 @@ namespace TheoremO
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_conj_eq {w c : G} (hwc : w * c * w⁻¹ = c) :
-    w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  have hwC : w ∈ Subgroup.centralizer ({c} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc w * c = w * c * w⁻¹ * w := by group
-      _ = c * w := by rw [hwc]
-  rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at hwC
-  exact Subgroup.centralizer_le_normalizer _ hwC
-
-theorem mem_normalizer_zpowers_of_conj_mem {w c : G} (hwc : w * c * w⁻¹ ∈ Subgroup.zpowers c) :
-    w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  have hw : w⁻¹ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    apply mem_normalizer_of_forall_conj_mem
-    intro u hu
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hwc
-    rw [inv_inv, ← conj_zpow, ← hj, ← zpow_mul]
-    exact Subgroup.zpow_mem_zpowers c _
-  have := Subgroup.inv_mem _ hw
-  rwa [inv_inv] at this
 
 omit [Finite G] in
 theorem conj_mem_zpowers_of_mem {c d n x : G} (hnc : n * c * n⁻¹ ∈ Subgroup.zpowers d)
@@ -59,7 +40,7 @@ theorem eq_bot_of_invariant {c d m n : G} (hcd : c * d = d * c) (hd3 : d ^ 3 = 1
     (hnc : n * c * n⁻¹ ∈ Subgroup.zpowers d) (hnX : ∀ x ∈ X, n * x * n⁻¹ ∈ X) : X = ⊥ := by
   have hXc : ∀ x ∈ X, x ∈ Subgroup.zpowers c := by
     intro x hx
-    obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hcd (hXB hx)
+    obtain ⟨i, j, rfl⟩ := mem_closure_pair_of_commute hcd (hXB hx)
     have hm : m * (c ^ i * d ^ j) * m⁻¹ = c ^ i * d ^ (-j) := by
       calc m * (c ^ i * d ^ j) * m⁻¹ = (m * c * m⁻¹) ^ i * (m * d * m⁻¹) ^ j := by
             rw [conj_zpow, conj_zpow]; group
@@ -132,7 +113,7 @@ theorem conj_mem_zpowers_of_conj_eq (h : Sec11Std G A c L a R Y) {d : G}
   have hexp : ∀ u ∈ A, u ^ 3 = 1 := hAe.2
   have hdA : d ∈ A := (show d ∈ A ⊓ L by rw [hdL]; exact Subgroup.mem_zpowers d).1
   have haB : a ∉ Subgroup.closure ({c, d} : Set G) := fun ha =>
-    Item116Fusion.not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
+    Sec11Std.a_not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
   have hnc1 : n * c * n⁻¹ ≠ 1 := fun h1 => h.ne_one (by
     calc c = n⁻¹ * (n * c * n⁻¹) * n := by group
       _ = 1 := by rw [h1]; group)
@@ -148,7 +129,7 @@ theorem conj_mem_zpowers_of_conj_eq (h : Sec11Std G A c L a R Y) {d : G}
   have huW : n⁻¹ * w ∈ Subgroup.normalizer (A : Set G) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ hnW) hwW
   have hu := Item116Fusion.conj_mem_of_mem_normalizer_zpowers h hdL hdc huW
-    (mem_normalizer_zpowers_of_conj_mem huc) a h.a_mem
+    (mem_normalizer_zpowers huc) a h.a_mem
   have hwa' : w⁻¹ * a * w = a := by
     calc w⁻¹ * a * w = w⁻¹ * (w * a * w⁻¹) * w := by rw [hwa]
       _ = a := by group
@@ -174,10 +155,10 @@ theorem map_conj_eq_of_mem_normalizer (h45 : Sec4.Item4_5) (h : Sec11Std G A c L
   have hgL : L.map (MulAut.conj g).toMonoidHom = L :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (h.normalizer_le_normalizer_L h45 hgH)
   have hK : (sec11K L a).map (MulAut.conj g).toMonoidHom = sec11K L a := by
-    rw [map_conj_sec11K, hgL, sec11K, sec11K, centralizer_eq_of_zpowers_eq hza]
+    rw [map_conj_sec11K, hgL, sec11K, sec11K, centralizer_singleton_eq_of_zpowers_eq hza]
   have hYg : Y.map (MulAut.conj g).toMonoidHom ∈ thetaComponentsAt 3 a := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj g) h.mem_thetaComponentsAt_Y
-    rwa [MulAut.conj_apply, thetaComponentsAt_eq_of_zpowers_eq hza] at h1
+    rwa [MulAut.conj_apply, Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq hza] at h1
   have hdK := mem_sec11K_d h45 h hdL hdc
   have hd1 : d ≠ 1 := fun h1 => hdc (by rw [h1]; exact Subgroup.one_mem _)
   have hK1 : sec11K L a ≠ ⊥ := fun hK0 => hd1 (by rwa [hK0, Subgroup.mem_bot] at hdK)
@@ -237,7 +218,7 @@ theorem not_mem_sectionCentralizer (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a 
   have hA : A = Subgroup.closure {c, a, d} := by
     rw [← Item116Fusion.closure_cda_eq h hdL hdc, Set.pair_comm d a]
   have haB : a ∉ Subgroup.closure ({c, d} : Set G) := fun ha =>
-    Item116Fusion.not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
+    Sec11Std.a_not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
   obtain ⟨hxN, hx3, hZ, hQ, hdK⟩ := basic_facts_of_conj h45 h hdL hA h.a_mem haB
   have hd1 : d ≠ 1 := fun h1 => hdc (by rw [h1]; exact Subgroup.one_mem _)
   have hdA : d ∈ A := (show d ∈ A ⊓ L by rw [hdL]; exact Subgroup.mem_zpowers d).1
@@ -276,7 +257,7 @@ theorem not_mem_sectionCentralizer (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a 
     have h3 : QuotientGroup.mk' (aschbacherSolvableCore 3 L)
         (Subgroup.inclusion (sec11K_le L a) d') = 1 := h1
     rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h3
-  have h4 := eq_one_of_mem_theta_of_pow_eq_one h2 (k := 1)
+  have h4 := eq_one_of_mem_theta_of_pow_eq_one h2 (e := 1)
     (Subtype.ext (by simpa using hd3))
   exact hd1 (congrArg Subtype.val h4)
 

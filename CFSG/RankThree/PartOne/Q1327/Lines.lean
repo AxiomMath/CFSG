@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec1322Reflect
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.S12.ReflectionFacts
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,7 +17,7 @@ variable {G : Type} [Group G] {p : ℕ} {E : Subgroup G}
 theorem mem_autMoved_iff' (hcomm : ∀ a b : E, a * b = b * a) (t : MulAut E) {x : E} :
     x ∈ autMoved E t ↔ ∃ e : E, t e * e⁻¹ = x := by
   rw [← Sec13Base.range_moveHom hcomm t]
-  simp [MonoidHom.mem_range, Sec13Base.moveHom_apply]
+  simp [Sec13Base.moveHom_apply]
 
 theorem autMoved_mul_le (hcomm : ∀ x y : E, x * y = y * x) {a a' : MulAut E} (hc : a * a' = a' * a) :
     autMoved E (a * a') ≤ autMoved E a ⊔ autMoved E a' := by
@@ -49,7 +50,7 @@ theorem autMoved_le_of_commute [Finite G] (hd : RefFacts.ElemData p E) {u b : Mu
   rintro _ ⟨e, rfl⟩
   rw [Sec13Base.moveHom_apply]
   have he : e ∈ autFixed E u ⊔ autMoved E u := by rw [hsup]; trivial
-  obtain ⟨f, hf, m, hm, hfm⟩ := exists_mul_of_mem_sup_of_commute (fun k _ l _ => hd.comm k l) he
+  obtain ⟨f, hf, m, hm, hfm⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k _ l _ => hd.comm k l) he
   rw [hfm]
   have h1 : b (f * m) * (f * m)⁻¹ = b m * m⁻¹ := by
     rw [map_mul, hfix f hf, mul_inv_rev]
@@ -112,7 +113,7 @@ theorem E_le_of_lines [Finite G] (hd : RefFacts.ElemData p E) {c : G} (hcE : c �
   intro e he
   have hsup := Sec13Base.fixed_sup_moved hd.comm (a * a') hd.prime hd.ne_two hd.pow huu
   have he' : (⟨e, he⟩ : ↥E) ∈ autFixed E (a * a') ⊔ autMoved E (a * a') := by rw [hsup]; trivial
-  obtain ⟨f, hf, m, hm, hfm⟩ := exists_mul_of_mem_sup_of_commute (fun k _ l _ => hd.comm k l) he'
+  obtain ⟨f, hf, m, hm, hfm⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k _ l _ => hd.comm k l) he'
   have hfJ : (f : G) ∈ J := by
     have : (f : G) ∈ autFixedInG E (a * a') := ⟨f, hf, rfl⟩
     rw [hfixG] at this

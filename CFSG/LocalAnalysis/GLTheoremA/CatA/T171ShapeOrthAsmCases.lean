@@ -207,7 +207,7 @@ theorem fixSubgroup_conj_eq_centralizerImage {K V : Type} [Field K] [Finite K] [
   have h2 : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)).map
         sigma.toMonoidHom =
       Subgroup.centralizer ({sigma.toMonoidHom x} : Set ↥(orthDerived Q)) := by
-    rw [CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks.fixSubgroup_conj_eq_centralizer' x]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj x]
     rw [show Subgroup.centralizer ({x} : Set (ProjOrthDerived Q)) =
         Subgroup.centralizer ((Subgroup.zpowers x : Subgroup (ProjOrthDerived Q)) :
           Set (ProjOrthDerived Q)) from by

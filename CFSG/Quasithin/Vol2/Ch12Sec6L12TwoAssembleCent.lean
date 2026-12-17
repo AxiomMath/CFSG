@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoLeavesCent
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ4CoverCert
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12R1Defs
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoFam
+import Certificates.Kernel.CosetJ.J4
 
 public section
 
@@ -104,7 +105,7 @@ theorem Setup.exists_A6TypeCent (S : Setup K L E)
   obtain ⟨x, hx1⟩ := exists_ne (1 : ↥(E ⊓ Subgroup.centralizer (L : Set G)))
   have hxE : (x : G) ∈ E := (Subgroup.mem_inf.mp x.2).1
   have hxC : (x : G) ∈ Subgroup.centralizer (L : Set G) := (Subgroup.mem_inf.mp x.2).2
-  have hxL : (x : G) ∈ L := pCoreOf_le_self L (S.hE hxE)
+  have hxL : (x : G) ∈ L := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le L (S.hE hxE)
   have hx2 : (x : G) ^ 2 = 1 := by
     have := pow_card_eq_one' (G := ↥(E ⊓ Subgroup.centralizer (L : Set G))) (x := x)
     rw [hC2] at this
@@ -177,8 +178,8 @@ theorem false_of_J4Cent
   have hodd : Odd (Nat.card ↥(Subgroup.center ↥K)) :=
     CFSG.ComponentClassification.RankTwoSporadic.oddMultiplier_of_noPerfectDoubleCover
       (CFSG.Sporadic.Recognition.J4Multiplier.noPerfectDoubleCover_J4
-        CFSG.ComponentClassification.RankTwoSporadic.J4.j4_foxCert
-        CFSG.ComponentClassification.RankTwoSporadic.J4.j4_formCert)
+        CertificateChecks.KernelCosetJ.J4.foxCert
+        CertificateChecks.KernelCosetJ.J4.formCert)
       ↥K (Group.isPerfect_def.mp hK.1) ⟨e⟩
   obtain ⟨u, hu⟩ := S.exists_A6TypeCent hodd
   exact (not_le.mpr (hJ4 _ ⟨e⟩ _ _ u hu hPp hPN)) hPa

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR8RootTorus
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR8Field
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,7 +51,7 @@ theorem siegel_normal_or_overgroup {n f : ℕ} (hcat : SLmCatalogueClausesAt n)
         NeighbourOvergroupSLm (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) n f := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   obtain ⟨-, htX, -, -, hDXt, -, ⟨ψ⟩, -, -⟩ := neighbour_data_siegelTorus hq hn e htC hX hD
@@ -63,7 +66,7 @@ theorem siegel_normal_or_overgroup {n f : ℕ} (hcat : SLmCatalogueClausesAt n)
     have hDm : LieModel (D ⧸ center D) .PSL n 2 f :=
       LinearPilot.lieModel_quotient_center_of_mulEquiv_specialLinear hKc hn ψ
     have hXG : centralizer (X : Set G) ≠ ⊤ :=
-      centralizer_ne_top_of_ne_bot_of_simple hset.standardSetting.simple
+      centralizer_ne_top_of_ne_bot hset.standardSetting.simple
         hset.standardSetting.nonab (hX ▸ map_siegelTorus_ne_bot hq (by omega) e)
     exact LinearPilot.neighbour_overgroup_slm_center hn (Or.inr hf) hcat
       hset.standardSetting.kProper hXG htX ht (hDXt.trans inf_le_left) hDq hDm hcomp hsyl hstd hnn
@@ -83,7 +86,7 @@ theorem siegel_normal_or_overgroup_field {n f : ℕ} (hcat : SLmCatalogueClauses
               (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) n f ∧
           center ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) = ⊥) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   obtain ⟨-, -, -, -, hDXt, -, ⟨ψ⟩, -, -⟩ := neighbour_data_siegelTorus hq hn e htC hX hD

@@ -89,8 +89,8 @@ theorem F914_3 (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g)
     calc x * z * x⁻¹ = k * (l * (k⁻¹ * z * k⁻¹⁻¹) * l⁻¹) * k⁻¹ := by rw [hx]; group
       _ = k * (k⁻¹ * ((g : G) * z * (g : G)⁻¹) * k⁻¹⁻¹) * k⁻¹ := by rw [hlvw]
       _ = (g : G) * z * (g : G)⁻¹ := by group
-  have hcardx : Nat.card (conjSub x V₁) = 2 := (card_conjSub _ _).trans h.card_V₁
-  have hcardA : Nat.card (F8.A₁ V₁ (g : G)) = 2 := (card_conjSub _ _).trans h.card_V₁
+  have hcardx : Nat.card (conjSub x V₁) = 2 := (Loc442Q.card_conjSub_eq _ _).trans h.card_V₁
+  have hcardA : Nat.card (F8.A₁ V₁ (g : G)) = 2 := (Loc442Q.card_conjSub_eq _ _).trans h.card_V₁
   have hne : conjSub x V₁ ⊓ F8.A₁ V₁ (g : G) ≠ ⊥ := by
     intro hbot
     have hmem : x * z * x⁻¹ ∈ conjSub x V₁ ⊓ F8.A₁ V₁ (g : G) := by
@@ -107,7 +107,7 @@ theorem F914_3 (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g)
   have hcH : (g : G)⁻¹ * x ∈ H := by
     refine hH.ge ?_
     rw [← normalizer_eq_centralizer_of_card_eq_two h.card_V₁]
-    exact mem_normalizer_of_conjSub_eq hc
+    exact SBc13.mem_normalizer_of_conjSub_eq_self hc
   have hlG : l ∈ (L ⊔ T) ⊔ H := Subgroup.mem_sup_left (Subgroup.mem_sup_left hl)
   have hkG : k ∈ (L ⊔ T) ⊔ H := Subgroup.mem_sup_right hk
   set l' : ↥((L ⊔ T) ⊔ H) := ⟨l, hlG⟩ with hl'
@@ -156,7 +156,7 @@ theorem F914_3 (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g)
   have e : k⁻¹ * (g : G) = l * (k⁻¹ * ((g : G)⁻¹ * x)⁻¹) := by
     rw [hx]; group
   unfold F8.Uγ
-  rw [← conjSub_mul, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer hkc]
+  rw [← conjSub_mul, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hkc]
 
 theorem exists_noncomm_of_b_eq_three (h : HypF98 T V L V₁ Vp H) (hb : F8.b T V L H = 3) :
     ∃ l ∈ L, ∃ v ∈ conjClosure V H, ∃ u ∈ conjSub l (conjClosure Vp H), v * u ≠ u * v := by
@@ -200,7 +200,7 @@ theorem exists_noncomm_of_b_eq_three (h : HypF98 T V L V₁ Vp H) (hb : F8.b T V
       (conjSub l (conjClosure Vp H)) := by
     rw [hstabε, pCoreOf_conjSub, h.pCoreOf_eq_centralizerMod, conjSub_centralizerMod]
   rw [hP] at hnot
-  obtain ⟨v, hvV, hvn⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨v, hvV, hvn⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hvH : v ∈ conjSub l H := by
     have := hVε hvV
     rwa [hstabε] at this
@@ -254,7 +254,7 @@ theorem F914_1_V_of_eq (h : HypF98 T V L V₁ Vp H) (hb : F8.b T V L H = 3) :
 
 theorem F914_1_of_lt (h : HypF98 T V L V₁ Vp H) (hb : 3 < F8.b T V L H) :
     IsElemAbelian 2 (conjClosure (conjClosure Vp H) L) :=
-  isElemAbelian_mono (h.F914_1_V_of_lt hb)
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le (h.F914_1_V_of_lt hb)
     (conjClosure_mono (conjClosure_mono h.Vp_le_V le_rfl) le_rfl)
 
 theorem F914_1_of_eq (h : HypF98 T V L V₁ Vp H) (hb : F8.b T V L H = 3)
@@ -277,7 +277,7 @@ theorem F914_1 (h : HypF98 T V L V₁ Vp H) (hVU : V ≤ conjClosure Vp H) :
     have hb3 := h.three_le_b_and_odd.1
     exact h.F914_1_of_eq (by omega) hVU hab
   · intro hb x hx y hy
-    exact isElemAbelian_comm (h.F914_1_of_lt hb) hx hy
+    exact StandardType.a8nr_comm_of_mem (h.F914_1_of_lt hb) hx hy
 
 end HypF98
 

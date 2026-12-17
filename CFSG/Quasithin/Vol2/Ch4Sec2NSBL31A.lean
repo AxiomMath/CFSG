@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBDefs
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBTwist
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213C2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,19 +18,6 @@ private def ActCoord {G : Type} [Group G] {k m : ℕ} (V : Subgroup G)
     (M : Matrix (Fin m) (Fin m) (ZMod 2)) : Prop :=
   ∀ u v : ↥V, (v : G) = l * u * l⁻¹ → ∀ i : Fin k,
     Multiplicative.toAdd (β v) i = M.mulVec (Multiplicative.toAdd (β u) i)
-
-private theorem le_normalizer_commutator_nsb31 {G : Type} [Group G] {N A B : Subgroup G}
-    (hA : N ≤ Subgroup.normalizer (A : Set G)) (hB : N ≤ Subgroup.normalizer (B : Set G)) :
-    N ≤ Subgroup.normalizer (⁅A, B⁆ : Subgroup G) := by
-  apply Subgroup.le_normalizer_closure_iff.mpr
-  rintro h hh _ ⟨g₁, hg₁, g₂, hg₂, rfl⟩
-  have key : h * ⁅g₁, g₂⁆ * h⁻¹ = ⁅h * g₁ * h⁻¹, h * g₂ * h⁻¹⁆ := by
-    simp only [commutatorElement_def]
-    group
-  rw [key]
-  exact Subgroup.commutator_mem_commutator
-    ((Subgroup.mem_normalizer_iff.mp (hA hh) g₁).mp hg₁)
-    ((Subgroup.mem_normalizer_iff.mp (hB hh) g₂).mp hg₂)
 
 private theorem actCoord_unique_nsb31 {G : Type} [Group G] {k m : ℕ} {V : Subgroup G}
     {β : ↥V →* Multiplicative (Fin k → Fin m → ZMod 2)} (hβs : Function.Surjective β)
@@ -50,7 +38,7 @@ private theorem actCoord_unique_nsb31 {G : Type} [Group G] {k m : ℕ} {V : Subg
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro w
-  simpa [Matrix.toLin'_apply] using key w
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using key w
 
 private theorem actCoord_mul_nsb31 {G : Type} [Group G] {k m : ℕ} {V : Subgroup G}
     {β : ↥V →* Multiplicative (Fin k → Fin m → ZMod 2)} {l l' : G}
@@ -219,7 +207,7 @@ theorem T_acts_inner {G : Type} [Group G] [Finite G] {T M L Mm I H K : Subgroup 
   have hLN : L ≤ Subgroup.normalizer (vV T L : Set G) :=
     Subgroup.normalizer_commutator_ge_right _ _
   have hTN' : T ≤ Subgroup.normalizer (vV T L : Set G) :=
-    le_normalizer_commutator_nsb31 (le_sup_right.trans hRN) hTN
+    le_normalizer_commutator_of (le_sup_right.trans hRN) hTN
   have hLV : ∀ l ∈ L, ∀ x ∈ vV T L, l * x * l⁻¹ ∈ vV T L := fun l hl x hx =>
     (Subgroup.mem_normalizer_iff.mp (hLN hl) x).mp hx
   have hTV : ∀ t ∈ T, ∀ x ∈ vV T L, t * x * t⁻¹ ∈ vV T L := fun t ht x hx =>
@@ -240,7 +228,7 @@ theorem T_acts_inner {G : Type} [Group G] [Finite G] {T M L Mm I H K : Subgroup 
       ActCoord (vV T L) β l (g : Matrix (Fin m) (Fin m) (ZMod 2)) := by
     intro g
     have hg : g ∈ CFSG.Open.StatedSL m (ZMod 2) := by
-      rw [statedSL_zmod_two_eq_top]
+      rw [LocalAnalysis.GLTheoremA.CatB.statedSL_two_eq_top]
       exact Subgroup.mem_top g
     obtain ⟨a, ha⟩ := hα ⟨g, hg⟩
     obtain ⟨a', ha', hact⟩ := c.exists_act_sup a.2

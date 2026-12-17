@@ -25,7 +25,7 @@ private theorem ggStdPosRefl_exists_char {K : Type*} [Group K] {D : UniversalRoo
     (hBs : GGKGPosStdPos D ψ Bs) (i : Fin D.rank) :
     ∃ χ : ↥Bs →* F, ∀ (b : ↥Bs) (c : F),
       (b : G) * ψ (x (Pi.single i 1) c) * (b : G)⁻¹ = ψ (x (Pi.single i 1) (χ b * c)) := by
-  have hα := single_mem_roots (D := D) i
+  have hα := AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) i
   have hpos := hE.param _ hα
   obtain ⟨φ, hφinj, hφu, -⟩ := hE.rankOne i
   have hΦ := PsiDiag.injective_comp_of_ker_le_center φ hφinj ψ hker
@@ -34,7 +34,7 @@ private theorem ggStdPosRefl_exists_char {K : Type*} [Group K] {D : UniversalRoo
     have h1 := hΦ (show (ψ.comp φ) (sl2Upper a) = (ψ.comp φ) (sl2Upper a') by
       rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hφu, hφu]
       exact h)
-    simpa [PsiDiag.coe_sl2Upper] using congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F =>
+    simpa [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] using congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F =>
       (M : Matrix (Fin 2) (Fin 2) F) 0 1) h1
   have hex : ∀ b : ↥Bs, ∃ a : F, ∀ c : F,
       (b : G) * ψ (x (Pi.single i 1) c) * (b : G)⁻¹ = ψ (x (Pi.single i 1) (a * c)) := by
@@ -67,11 +67,11 @@ private theorem ggStdPosRefl_commute_of_char_eq_one {K : Type*} [Group K] {D : U
       ψ (ν ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i)) * b := by
   obtain ⟨φ, hφinj, hφu, hφl⟩ := hE.rankOne i
   have hΦ := PsiDiag.injective_comp_of_ker_le_center φ hφinj ψ hker
-  have hpos := hE.param _ (single_mem_roots (D := D) i)
-  have hneg := hE.param _ (neg_single_mem_roots (D := D) i)
-  obtain ⟨hm, hhm, hmz⟩ := hBs b hb _ (neg_single_mem_roots i)
+  have hpos := hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) i)
+  have hneg := hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) i)
+  obtain ⟨hm, hhm, hmz⟩ := hBs b hb _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)
   have hN : hm ∈ Subgroup.normalizer (D.rootGroup (-Pi.single i 1) : Set K) :=
-    Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hhm _) (neg_single_mem_roots i)
+    Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hhm _) (SeitzReduction.F4Pilot.neg_single_mem_roots i)
   have hmem : ∀ c, ∃ c', x (-Pi.single i 1) c' = hm * x (-Pi.single i 1) c * hm⁻¹ := fun c =>
     (hneg.1 _).mp ((Subgroup.mem_normalizer_iff.mp hN _).mp ((hneg.1 _).mpr ⟨c, rfl⟩))
   choose φ' hφ' using hmem

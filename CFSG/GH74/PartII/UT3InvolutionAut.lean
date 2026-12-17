@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.PartII.SylowAhat8Model
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 public section
 
@@ -15,7 +16,7 @@ theorem elemAbelian_U4 (E : Subgroup U4) (hE : ∀ x ∈ E, x * x = 1) :
     intro g hg
     rw [L26.sq_UT3, UT3.one_def] at hg
     have hc : g.c + g.c + g.a * g.b = 0 := congrArg UT3.c hg
-    rw [L26.two_add_F4c, zero_add] at hc
+    rw [GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self, zero_add] at hc
     exact hc
   by_cases hb : ∀ x ∈ E, x.b = 0
   · exact Or.inl hb
@@ -51,7 +52,7 @@ private def A1 : Subgroup U4 where
 
 private lemma invol_of_b_zero (x : U4) (hx : x.b = 0) : x * x = 1 := by
   rw [L26.sq_UT3, hx, mul_zero, add_zero]
-  ext <;> simp [UT3.one_def, L26.two_add_F4c]
+  ext <;> simp [UT3.one_def, GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self]
 
 theorem b_eq_zero_of_a_preserving (α : MulAut U4) (h : ∀ x : U4, x.a = 0 → (α x).a = 0) :
     ∀ x : U4, x.b = 0 → (α x).b = 0 := by
@@ -69,7 +70,7 @@ theorem b_eq_zero_of_a_preserving (α : MulAut U4) (h : ∀ x : U4, x.a = 0 → 
         · simp only [UT3.mul_def, add_zero, zero_add]
         · simp only [UT3.mul_def, add_zero, zero_add]
         · simp only [UT3.mul_def, add_zero, zero_add]
-          rw [add_assoc, L26.two_add_F4c, add_zero]
+          rw [add_assoc, GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self, add_zero]
       rw [hw, map_mul, UT3.mul_def]
       have h1 : (α ⟨w.a, 0, 0⟩).a = 0 :=
         ha (α ⟨w.a, 0, 0⟩) ⟨⟨w.a, 0, 0⟩, rfl, rfl⟩
@@ -78,13 +79,6 @@ theorem b_eq_zero_of_a_preserving (α : MulAut U4) (h : ∀ x : U4, x.a = 0 → 
     have hcontra := hall (α.symm ⟨1, 0, 0⟩)
     rw [MulEquiv.apply_symm_apply] at hcontra
     exact one_ne_zero hcontra
-
-private lemma mapsTo_center (α : MulAut U4) {z : U4} (hz : z ∈ center U4) :
-    α z ∈ center U4 := by
-  obtain ⟨ha, hb⟩ := (mem_center_U4 z).1 hz
-  have hz' : z = ⟨0, 0, z.c⟩ := UT3.ext ha hb rfl
-  rw [hz', aut_center_eq, mem_center_U4]
-  exact ⟨rfl, rfl⟩
 
 theorem exists_center_ne_of_inverts (α δ : MulAut U4) (hδ3 : δ ^ 3 = 1)
     (hδ : ∀ x : U4, δ x = x → x = 1) (hαδ : α * δ * α⁻¹ = δ⁻¹) :
@@ -100,7 +94,7 @@ theorem exists_center_ne_of_inverts (α δ : MulAut U4) (hδ3 : δ ^ 3 = 1)
   have hfix : ∀ z : U4, z ∈ center U4 → z = 1 := by
     intro z hz
     have hαz : α z = z := h z hz
-    have hαz_c : α⁻¹ z ∈ center U4 := mapsTo_center α⁻¹ hz
+    have hαz_c : α⁻¹ z ∈ center U4 := OddStandard.SmallF3.HarrisU33.Outside.aut_mem_center α⁻¹ hz
     have hinv : α⁻¹ z = z := by
       have h1 : α (α⁻¹ z) = z := α.apply_symm_apply z
       have h2 : α (α⁻¹ z) = α⁻¹ z := h (α⁻¹ z) hαz_c
@@ -110,7 +104,7 @@ theorem exists_center_ne_of_inverts (α δ : MulAut U4) (hδ3 : δ ^ 3 = 1)
       have := congrArg (fun γ : MulAut U4 => γ z) hαδ
       simpa only [MulAut.mul_apply] using this
     rw [hinv] at hconj
-    have hδz : δ z ∈ center U4 := mapsTo_center δ hz
+    have hδz : δ z ∈ center U4 := OddStandard.SmallF3.HarrisU33.Outside.aut_mem_center δ hz
     have hαδz : α (δ z) = δ z := h (δ z) hδz
     have hδinv : δ z = δ⁻¹ z := by rw [← hconj, hαδz]
     have hδδ : δ (δ z) = z := by
@@ -143,24 +137,6 @@ private lemma invAct_z2 (α : MulAut U4) (hα : α * α = 1) : invAct α hα z2 
 
 private abbrev semi (α : MulAut U4) (hα : α * α = 1) : Type :=
   U4 ⋊[invAct α hα] Multiplicative (ZMod 2)
-
-private lemma inr_mul_inl {N G : Type*} [Group N] [Group G] {φ : G →* MulAut N}
-    (g : G) (n : N) :
-    (SemidirectProduct.inr g : N ⋊[φ] G) * SemidirectProduct.inl n =
-      SemidirectProduct.inl (φ g n) * SemidirectProduct.inr g := by
-  have h := SemidirectProduct.inl_aut (φ := φ) g n
-  have h' : SemidirectProduct.inl (φ g n) =
-      (SemidirectProduct.inr g : N ⋊[φ] G) * SemidirectProduct.inl n *
-        (SemidirectProduct.inr g)⁻¹ := by
-    simpa only [map_inv] using h
-  have h1 : (SemidirectProduct.inr g * SemidirectProduct.inl n *
-      (SemidirectProduct.inr g)⁻¹) * SemidirectProduct.inr g =
-      (SemidirectProduct.inr g : N ⋊[φ] G) * SemidirectProduct.inl n := by
-    rw [mul_assoc, inv_mul_cancel, mul_one]
-  calc (SemidirectProduct.inr g : N ⋊[φ] G) * SemidirectProduct.inl n
-      = (SemidirectProduct.inr g * SemidirectProduct.inl n * (SemidirectProduct.inr g)⁻¹) *
-          SemidirectProduct.inr g := h1.symm
-    _ = SemidirectProduct.inl (φ g n) * SemidirectProduct.inr g := by rw [← h']
 
 theorem nonempty_mulEquiv_invAct_of_twist {α φ : MulAut U4} (hα : α * α = 1) (hφ : φ * φ = 1)
     (β : MulAut U4) (t : U4) (ht : t * α t = 1) (h : MulAut.conj t * α = β * φ * β⁻¹) :
@@ -206,7 +182,7 @@ theorem nonempty_mulEquiv_invAct_of_twist {α φ : MulAut U4} (hα : α * α = 1
           simp [w, mul_assoc]
       _ = SemidirectProduct.inl u * (SemidirectProduct.inl ((invAct φ hφ) z2 u) *
             SemidirectProduct.inr z2) * SemidirectProduct.inr z2 := by
-          rw [inr_mul_inl]
+          rw [uni_inr_mul_inl]
       _ = (SemidirectProduct.inl u * SemidirectProduct.inl ((invAct φ hφ) z2 u)) *
             (SemidirectProduct.inr z2 * SemidirectProduct.inr z2) := by
           simp [mul_assoc]
@@ -308,7 +284,7 @@ theorem nonempty_mulEquiv_invAct_of_twist {α φ : MulAut U4} (hα : α * α = 1
 private lemma swapAut_swapAut (x : U4) : swapAut (swapAut x) = x := by
   refine UT3.ext rfl rfl ?_
   change (x.c + x.a * x.b) + x.b * x.a = x.c
-  rw [add_assoc, mul_comm x.b x.a, L26.two_add_F4c, add_zero]
+  rw [add_assoc, mul_comm x.b x.a, GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self, add_zero]
 
 private lemma a_eq_zero_of_b_preserving (α : MulAut U4)
     (h : ∀ x : U4, x.b = 0 → (α x).b = 0) :
@@ -473,12 +449,8 @@ private lemma f4_sq_mul_sq_inv (x y : F4c) (hx : x ≠ 0) (hy : y ≠ 0) :
     (x * x * (y * y))⁻¹ = x * y :=
   inv_eq_of_mul_eq_one_right (f4_sq_mul_sq_mul x y hx hy)
 
-private lemma torus_a_coord : ∀ l a : F4c, l ≠ 0 →
+public lemma torus_a_coord : ∀ l a : F4c, l ≠ 0 →
     (l * l)⁻¹ * (l * ((l * l * a) * (l * l * a))) = a * a := by
-  decide +kernel
-
-private lemma torus_b_coord : ∀ m b : F4c, m ≠ 0 →
-    (m * m)⁻¹ * (m * ((m * m * b) * (m * m * b))) = b * b := by
   decide +kernel
 
 private lemma torus_c_coord : ∀ l m c : F4c, l ≠ 0 → m ≠ 0 →
@@ -496,7 +468,7 @@ private lemma torus_conj_action (α : MulAut U4) (l m : F4c) (hl : l ≠ 0) (hm 
   rw [MulAut.mul_apply, MulAut.mul_apply, torusAut_apply, hform, torusAut_inv_apply]
   refine UT3.ext ?_ ?_ ?_
   · rw [torus_a_coord l x.a hl]
-  · rw [torus_b_coord m x.b hm]
+  · rw [torus_a_coord m x.b hm]
   · rw [mul_add, torus_c_coord l m x.c hl hm]
     have hcoef : (l * l)⁻¹ * (m * m)⁻¹ = l * m := by
       have h1 : (l * l * (m * m))⁻¹ = l * m := f4_sq_mul_sq_inv l m hl hm
@@ -525,7 +497,7 @@ private lemma additive_sq_form (f : F4c → F4c) (h0 : f 0 = 0)
     have h := hsq omg
     rw [homg, hadd] at h
     have h' : f omg + (f omg + f 1) = f omg + f omg * f omg := by rw [h]
-    rwa [← add_assoc, L26.two_add_F4c, zero_add] at h'
+    rwa [← add_assoc, GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self, zero_add] at h'
   have hpt := f4_decomp a
   calc f a = f ((if a.a = 0 then 0 else (1 : F4c)) +
         (if a.b = 0 then 0 else omg)) := by rw [hpt]
@@ -569,16 +541,13 @@ private lemma f4_bit_pair_cases (a b : ZMod 2) :
   revert a b
   decide +kernel
 
-private lemma add_sq_F4c : ∀ x y : F4c, (x + y) * (x + y) = x * x + y * y := by
-  decide +kernel
-
 private def cAut (p q : F4c) : MulAut U4 where
   toFun x := ⟨x.a, x.b, x.c + p * (x.a * x.a) + q * (x.b * x.b)⟩
   invFun x := ⟨x.a, x.b, x.c + p * (x.a * x.a) + q * (x.b * x.b)⟩
   left_inv x := by
     refine UT3.ext rfl rfl ?_
-    have hA : p * (x.a * x.a) + p * (x.a * x.a) = 0 := L26.two_add_F4c _
-    have hB : q * (x.b * x.b) + q * (x.b * x.b) = 0 := L26.two_add_F4c _
+    have hA : p * (x.a * x.a) + p * (x.a * x.a) = 0 := GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self _
+    have hB : q * (x.b * x.b) + q * (x.b * x.b) = 0 := GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self _
     calc x.c + p * (x.a * x.a) + q * (x.b * x.b) + p * (x.a * x.a) +
           q * (x.b * x.b)
         = x.c + (p * (x.a * x.a) + p * (x.a * x.a)) +
@@ -586,8 +555,8 @@ private def cAut (p q : F4c) : MulAut U4 where
       _ = x.c := by rw [hA, hB]; simp
   right_inv x := by
     refine UT3.ext rfl rfl ?_
-    have hA : p * (x.a * x.a) + p * (x.a * x.a) = 0 := L26.two_add_F4c _
-    have hB : q * (x.b * x.b) + q * (x.b * x.b) = 0 := L26.two_add_F4c _
+    have hA : p * (x.a * x.a) + p * (x.a * x.a) = 0 := GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self _
+    have hB : q * (x.b * x.b) + q * (x.b * x.b) = 0 := GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self _
     calc x.c + p * (x.a * x.a) + q * (x.b * x.b) + p * (x.a * x.a) +
           q * (x.b * x.b)
         = x.c + (p * (x.a * x.a) + p * (x.a * x.a)) +
@@ -596,7 +565,7 @@ private def cAut (p q : F4c) : MulAut U4 where
   map_mul' x y := by
     refine UT3.ext rfl rfl ?_
     simp only [UT3.mul_def]
-    rw [add_sq_F4c, add_sq_F4c]
+    rw [OddStandard.SmallF3.HarrisU33.Outside.add_sq_F4c', OddStandard.SmallF3.HarrisU33.Outside.add_sq_F4c']
     ring
 
 private def Hw (r1 s1 r2 s2 : F4c) (a b : F4c) : F4c :=
@@ -642,7 +611,7 @@ private lemma H_sq_of_form (α₁ : MulAut U4) (H : F4c → F4c → F4c)
   calc H (a * a) (b * b) = H (a * a) (b * b) + 0 := (add_zero _).symm
     _ = H (a * a) (b * b) + ((H a b) * (H a b) + H (a * a) (b * b)) := by rw [hc]
     _ = (H (a * a) (b * b) + H (a * a) (b * b)) + (H a b) * (H a b) := by abel
-    _ = 0 + (H a b) * (H a b) := by rw [L26.two_add_F4c]
+    _ = 0 + (H a b) * (H a b) := by rw [GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self]
     _ = H a b * H a b := zero_add _
 
 theorem nonempty_mulEquiv_sylAhat8_of_aut (α : MulAut U4) (hα : α * α = 1)

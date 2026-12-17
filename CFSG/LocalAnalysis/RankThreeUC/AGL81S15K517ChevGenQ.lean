@@ -13,8 +13,6 @@ public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -50,10 +48,6 @@ theorem kFactChevGenQ_of_cases {R₁ R₂ : TauCeti.LieTypeIndex → Prop}
   rcases hR d.1 hd with h | h
   · exact h₁ Y L S₀ hL hS d hd h e
   · exact h₂ Y L S₀ hL hS d hd h e
-
-theorem classical_of_rankTwoPlus {d : TauCeti.LieTypeIndex} (h : IsRankTwoPlus d) :
-    IsClassicalOrG2Index d := by
-  cases d <;> first | exact h.1 | exact h
 
 end K517ChevGenQ
 

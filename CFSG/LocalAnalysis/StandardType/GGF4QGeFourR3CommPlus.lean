@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.StandardType.GGF4ReflGroup
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRootRefl
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRankOneConj
 import Mathlib.Tactic.Group
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -107,11 +109,6 @@ end OmPlusFrame
 
 section Model
 
-private theorem rk1c_pow_p {p : ℕ} (g : Fin 3 → Multiplicative (ZMod p)) : g ^ p = 1 := by
-  funext m
-  rw [Pi.pow_apply, Pi.one_apply, ← ofAdd_toAdd (g m), ← ofAdd_nsmul, nsmul_eq_mul,
-    ZMod.natCast_self, zero_mul, ofAdd_zero]
-
 private theorem rk1c_mulSingle_eq_pow {p : ℕ} [NeZero p] (k : Fin 3) (η : ZMod p) :
     (Pi.mulSingle k (ofAdd η) : Fin 3 → Multiplicative (ZMod p)) =
       (Pi.mulSingle k (ofAdd 1)) ^ η.val := by
@@ -173,9 +170,9 @@ private theorem rankOne_commute_sign_transp {G : Type} [Group G] {p : ℕ} [Fact
       OmPlusFrame.spAct_one_apply, Pi.single_eq_same, hi₀, hε₁ m' (Ne.symm hmm')] at e
     have h2 : 2 * ε₂ i₀ = 0 := by linear_combination e
     exact OmPlusFrame.sign_ne_zero (hε₂ i₀)
-      ((mul_eq_zero.mp h2).resolve_left (OmPlusFrame.two_ne_zero_zmod hp2))
+      ((mul_eq_zero.mp h2).resolve_left (two_ne_zero_of_ne_two hp2))
   have hi₀i : i₀ = i := by
-    rcases OmPlusFrame.fin_three_cases hij hik hjk i₀ with h0 | h0 | h0
+    rcases cases_three hij hik hjk i₀ with h0 | h0 | h0
     · exact h0
     · exact absurd h0 (hnot j k hjπ hjk)
     · exact absurd h0 (hnot k j hkπ (Ne.symm hjk))
@@ -202,7 +199,7 @@ private theorem rankOne_commute_sign_transp {G : Type} [Group G] {p : ℕ} [Fact
     exact ⟨z₂, hz₂, rfl⟩
   have hpow : ∀ g : Fin 3 → Multiplicative (ZMod p),
       ((τ g : ↥(orthDerived Q)) : V ≃ₗ[K] V) ^ p = 1 := fun g => by
-    rw [← Subgroup.coe_pow, ← map_pow, rk1c_pow_p, map_one, Subgroup.coe_one]
+    rw [← Subgroup.coe_pow, ← map_pow, pow_prime_eq_one, map_one, Subgroup.coe_one]
   rw [Subgroup.coe_mul, Subgroup.coe_mul]
   exact OmPlusFrame.commute_of_sign_transp hQ hp hp2 hK1 (τ _).2 (τ _).2 (τ _).2 (hpow _)
     (hpow _) (hpow _) (hU2 j) (hU2 k)

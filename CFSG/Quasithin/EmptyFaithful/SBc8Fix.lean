@@ -111,9 +111,9 @@ theorem exists_hom_SL3 {F : Type} [Field F] (α : ↥L →* ↥(CFSG.Assembly.Lo
         simpa [α'] using this
       have h2 : l ∈ α.ker := h1
       rw [hαk] at h2
-      exact (AppC.mem_pCore_iff_mem_blockQ l).1 h2
+      exact (ModA5.mem_pCore_iff_mem_blockQ' l).1 h2
     · intro h
-      have h2 : l ∈ CFSG.pCore 2 ↥L := (AppC.mem_pCore_iff_mem_blockQ l).2 h
+      have h2 : l ∈ CFSG.pCore 2 ↥L := (ModA5.mem_pCore_iff_mem_blockQ' l).2 h
       rw [← hαk] at h2
       have h1 : α l = 1 := h2
       simp [α', h1]
@@ -143,7 +143,7 @@ theorem centerOf_inf_centralizer_eq_bot (h113 : StageLemma14113)
   have hSM : Sgp153 T V₁ ≤ M ⊓ I := le_inf (inf_le_right.trans c.c29.norm_le) hsyl.1
   have hYM : Yp ≤ M ⊓ I := by
     rw [hF.yp_eq]
-    exact SBc5.oPrimeResidualOf_le 3 _
+    exact oPrimeResidualOf_le1516 3 _
   have hQeq : blockU L = c134Q I L := blockU_eq_c134Q c
   have hQP : c134Q I L ≤ pCoreOf 2 I := by
     rw [← hQeq]
@@ -161,7 +161,7 @@ theorem centerOf_inf_centralizer_eq_bot (h113 : StageLemma14113)
   let Tbar : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F) :=
     ((Sgp153 T V₁ ⊓ L).subgroupOf L).map α'
   have hTbar : IsSylowTwoOf Tbar ⊤ :=
-    SBc5.isSylowTwoOf_map_surjective α' hα's (SBc5.isSylowTwoOf_subgroupOf_top hQsyl)
+    SBc5.isSylowTwoOf_map_surjective α' hα's (isSylowTwoOf_top_subgroupOf hQsyl)
   have hSN : Sgp153 T V₁ ≤ Subgroup.normalizer (Yp : Set G) := SBc7.Sgp_le_normalizer_Yp c.toCtx15330
   have hN : ∀ τ ∈ Tbar, ∀ y ∈ Ybar, τ * y * τ⁻¹ ∈ Ybar := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨y, hy, rfl⟩

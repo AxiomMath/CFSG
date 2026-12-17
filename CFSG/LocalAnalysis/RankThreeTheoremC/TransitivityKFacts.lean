@@ -102,7 +102,7 @@ theorem ExtremalObstruction.exists_plane_map {p : ℕ} (hp : p.Prime) (hodd : p 
       obtain ⟨hDe, hDc⟩ := hext.isElemAbelian_of_isMulCommutative hp hDab
       refine isIsolatedPlane_of_pRank_le_two hp (Subgroup.map_mono hDHP)
         (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p
-          (CFSG.AGLEmbedding.isElemAbelian_subgroupOf hDe H) _) ?_ hrank
+          (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hDe H) _) ?_ hrank
       rw [CFSG.AGLEmbedding.card_map_mk_of_isPGroup hp O hO hDHp,
         Nat.card_congr (subgroupOfEquivOfLe hDH).toEquiv, hDc]
     · right
@@ -207,7 +207,7 @@ theorem ExtremalObstruction.not_isPConstrained_cases (hS : Setting G)
       rw [card_map_of_injective H.subtype_injective]
       exact (Nat.Prime.coprime_iff_not_dvd hprime).1 CFSG.pPrimeCore_coprime_card
     exact le_of_elemAbelian_normalizes hS hp hM hAP hA hAc hcop
-      ((hAP.trans hPH).trans (CFSG.ABGTheoremB.le_normalizer_map_subtype H _))
+      ((hAP.trans hPH).trans (le_normalizer_map_subtype' H _))
   have hO : p.Coprime (Nat.card (primeComplementCore (G := H) p)) := primeComplementCore_coprime p
   have hOM : primeComplementCore (G := H) p ≤ (H ⊓ M).subgroupOf H := fun o ho =>
     mem_subgroupOf.2 ⟨o.2, hKM ⟨o, ho, rfl⟩⟩
@@ -225,7 +225,7 @@ theorem ExtremalObstruction.not_isPConstrained_cases (hS : Setting G)
   have hinf := inf_comap_ne_bot_of_dvd_card O (P.subtype hPH) hdvd
   set E : Subgroup G := ((rankThreeLayer (⊤ : Subgroup (H ⧸ O))).comap π).map H.subtype with hE
   have hEH : E ≤ H := map_subtype_le _
-  have hHE : H ≤ normalizer (E : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype H _
+  have hHE : H ≤ normalizer (E : Set G) := le_normalizer_map_subtype' H _
   have hSE : (P : Subgroup G) ⊓ E ≠ ⊥ := by
     intro hbot
     apply hinf

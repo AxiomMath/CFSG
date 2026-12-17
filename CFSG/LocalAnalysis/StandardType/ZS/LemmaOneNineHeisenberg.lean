@@ -179,7 +179,7 @@ private theorem zs19c_heisenberg_hAB
 private theorem zs19c_heisenberg_f
     (hk : ¬ LinearMap.ker φ₁ ≤ LinearMap.ker φ₂) :
     ∃ f' : U, φ₁ f' = 0 ∧ φ₂ f' = 1 := by
-  obtain ⟨f, hf₁, hf₂⟩ := IsConcreteLE.not_le_iff_exists.mp hk
+  obtain ⟨f, hf₁, hf₂⟩ := not_le_iff_exists_mem_notMem.mp hk
   have hf₁' : φ₁ f = 0 := by simpa using hf₁
   have hf₂' : φ₂ f ≠ 0 := by simpa using hf₂
   refine ⟨(φ₂ f)⁻¹ • f, ?_, ?_⟩
@@ -410,7 +410,7 @@ private theorem zs19c_exists_transvection_general
   exact zs19c_heisenberg_w (η₂ * η₁⁻¹) (η₁⁻¹ * η₂) rfl rfl (φ₁ c₂) (φ₂ c₁)
     f' hnW.1 hnW.2 hnS.1 hnS.2 hv_prop.1 hv_prop.2 hD_prop.1 hD_prop.2 hc
 
-private theorem zs19c_exists_transvection_of_mem_span_ker
+public theorem zs19c_exists_transvection_of_mem_span_ker
     (h₁ : IsHomologyWith τ η₁ c₁ φ₁) (h₂ : IsHomologyWith τ η₂ c₂ φ₂)
     (hτ : τ ^ 2 ≠ 1) (hne : η₁ ≠ η₂) {v : U} (hv0 : v ≠ 0)
     (hv : v ∈ Submodule.span K {c₁, c₂}) (hv₁ : φ₁ v = 0) (hv₂ : φ₂ v = 0) :
@@ -456,7 +456,7 @@ private theorem zs19c_linked_hq {H : Subgroup (U ≃ₗ[K] U)}
       rcases hx with rfl | rfl <;> assumption)
   exact htv g (hle hgH) hgt
 
-private theorem zs19c_linked_of_not_commute {H : Subgroup (U ≃ₗ[K] U)}
+public theorem zs19c_linked_of_not_commute {H : Subgroup (U ≃ₗ[K] U)}
     (htv : QTwoLin.TransvectionFree H)
     (hη₁ : η₁ ∈ H) (hη₂ : η₂ ∈ H) (h₁ : IsHomologyWith τ η₁ c₁ φ₁)
     (h₂ : IsHomologyWith τ η₂ c₂ φ₂) (hτ : τ ^ 2 ≠ 1) (hcomm : η₁ * η₂ ≠ η₂ * η₁) :
@@ -488,18 +488,6 @@ private theorem zs19c_linked_of_not_commute {H : Subgroup (U ≃ₗ[K] U)}
         (H.mul_mem (H.mul_mem (H.mul_mem hη₂ hη₁) (H.inv_mem hη₂)) (H.inv_mem hη₁))
         (isTransvectionLin_commutator_of_apply_eq_zero h₂ h₁ hτ1 hb' hb)
   exact ⟨hc, hb, hb', zs19c_linked_hq htv hη₁ hη₂ h₁ h₂ hτ hτ1 hne hc⟩
-
-theorem exists_transvection_of_mem_span_ker (h₁ : IsHomologyWith τ η₁ c₁ φ₁)
-    (h₂ : IsHomologyWith τ η₂ c₂ φ₂) (hτ : τ ^ 2 ≠ 1) (hne : η₁ ≠ η₂) {v : U} (hv0 : v ≠ 0)
-    (hv : v ∈ Submodule.span K {c₁, c₂}) (hv₁ : φ₁ v = 0) (hv₂ : φ₂ v = 0) :
-    ∃ g ∈ Subgroup.closure ({η₁, η₂} : Set (U ≃ₗ[K] U)), QTwoLin.IsTransvectionLin g :=
-  zs19c_exists_transvection_of_mem_span_ker h₁ h₂ hτ hne hv0 hv hv₁ hv₂
-
-theorem linked_of_not_commute {H : Subgroup (U ≃ₗ[K] U)} (htv : QTwoLin.TransvectionFree H)
-    (hη₁ : η₁ ∈ H) (hη₂ : η₂ ∈ H) (h₁ : IsHomologyWith τ η₁ c₁ φ₁)
-    (h₂ : IsHomologyWith τ η₂ c₂ φ₂) (hτ : τ ^ 2 ≠ 1) (hcomm : η₁ * η₂ ≠ η₂ * η₁) :
-    c₂ ∉ Submodule.span K {c₁} ∧ φ₁ c₂ ≠ 0 ∧ φ₂ c₁ ≠ 0 ∧ φ₁ c₂ * φ₂ c₁ ≠ (τ - 1) ^ 2 :=
-  zs19c_linked_of_not_commute htv hη₁ hη₂ h₁ h₂ hτ hcomm
 
 end Field
 

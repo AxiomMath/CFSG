@@ -1,16 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15FactsSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
 namespace CFSG.Quasithin.S152V
 
 open CFSG.QuasithinUnique.Unc25K1
-
-theorem conj_pow_eq {Ĝ : Type*} [Group Ĝ] (g h : Ĝ) (n : ℕ) : (g⁻¹ * h * g) ^ n = g⁻¹ * h ^ n * g := by
-  have := map_pow (MulAut.conj g⁻¹) h n
-  simpa [MulAut.conj_apply] using this.symm
 
 theorem no_commuting_involution_S3 (H : Subgroup S3)
     (hH : Nat.card H = 9) (hexp : ∀ x ∈ H, x ^ 3 = 1) (t : S3) (ht1 : t ≠ 1) (ht2 : t ^ 2 = 1)
@@ -33,12 +31,12 @@ theorem no_commuting_involution_S3 (H : Subgroup S3)
       calc g⁻¹ * h * g * u0S = g⁻¹ * (h * (g * u0S * g⁻¹)) * g := by group
         _ = g⁻¹ * ((g * u0S * g⁻¹) * h) * g := by rw [h1]
         _ = u0S * (g⁻¹ * h * g) := by group
-    · rw [conj_pow_eq, hexp h hh]
+    · rw [Wreathed.BrauerWong.inv_conj_pow, hexp h hh]
       group
   have hH'3 : ∀ x ∈ H', x ^ 3 = 1 := by
     intro x hx
     obtain ⟨h, hh, rfl⟩ := hH'mem x hx
-    rw [conj_pow_eq, hexp h hh]
+    rw [Wreathed.BrauerWong.inv_conj_pow, hexp h hh]
     group
   classical
   let Hs : Finset S3 := (H' : Set S3).toFinset

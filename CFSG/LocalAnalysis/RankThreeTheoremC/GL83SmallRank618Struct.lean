@@ -29,6 +29,8 @@ import Mathlib.Algebra.Group.Action.Defs
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -51,20 +53,6 @@ private theorem s618_ne_bot_of_card_three {G : Type*} [Group G] {H : Subgroup G}
   rw [h, Subgroup.card_bot] at hH
   omega
 
-private theorem s618_mul_comm (d : Data618 B Z Y₀) {x y : Y} (hx : x ∈ B) (hy : y ∈ B) :
-    x * y = y * x := by
-  have := d.elem.1
-  exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : B) ⟨y, hy⟩)
-
-private theorem s618_commutator_eq {G : Type*} [Group G] {L : Subgroup G}
-    (hL : CFSG.Open.IsComponentOf L ⊤) : ⁅L, L⁆ = L :=
-  Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hL.2.2.1)
-
-private theorem s618_ne_bot {G : Type*} [Group G] {L : Subgroup G}
-    (hL : CFSG.Open.IsComponentOf L ⊤) : L ≠ ⊥ :=
-  haveI := ((CFSG.Adapters.isComponentOf_top_iff L).mp hL).2.2.1
-  (Subgroup.nontrivial_iff_ne_bot L).mp this
-
 private theorem s618_eq_one_of_mem_centralizer {G : Type*} [Group G] {L : Subgroup G}
     (hL : CFSG.Open.IsComponentOf L ⊤) (hs : IsSimpleGroup ↥L) {l : G} (hl : l ∈ L)
     (hlc : l ∈ centralizer (L : Set G)) : l = 1 := by
@@ -78,27 +66,16 @@ private theorem s618_eq_one_of_mem_centralizer {G : Type*} [Group G] {L : Subgro
   · have := hL.2.2.2
     exact absurd (QuotientGroup.subsingleton_iff.mpr h) (not_subsingleton _)
 
-private theorem s618_le_centralizer_of_ne {L L' : Subgroup Y}
-    (hL : CFSG.Open.IsComponentOf L ⊤) (hL' : CFSG.Open.IsComponentOf L' ⊤) (hne : L' ≠ L) :
-    L' ≤ centralizer (L : Set Y) :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    (CFSG.GorensteinWalter.component_commute_of_ne
-      ((CFSG.Adapters.isComponentOf_top_iff L').mp hL')
-      ((CFSG.Adapters.isComponentOf_top_iff L).mp hL) hne)
-
 private theorem s618_component_eq (hKF1 : KFactSylowNormalizerIrreducible)
     (d : Data618 B Z Y₀) {L L' : Subgroup Y} (hL : CFSG.Open.IsComponentOf L ⊤)
     (hL' : CFSG.Open.IsComponentOf L' ⊤) (hZL : Z ≤ L) (hZL' : Z ≤ L') : L' = L := by
   by_contra hne
-  have hc := s618_le_centralizer_of_ne hL hL' hne
+  have hc := GLTheoremB.MovingAround.Inputs245.le_centralizer_of_ne_component hL hL' hne
   have hs := (component_simple_card hKF1 d hL).1
   apply s618_ne_bot_of_card_three d.card_Z
   rw [eq_bot_iff]
   intro z hz
   exact (Subgroup.mem_bot).mpr (s618_eq_one_of_mem_centralizer hL hs (hZL hz) (hc (hZL' hz)))
-
-private theorem s618_isPGroup_B (d : Data618 B Z Y₀) : IsPGroup 3 B :=
-  IsPGroup.of_card (n := 2) (by rw [d.card_B]; norm_num)
 
 theorem eq_component_inf_or_centralizer (hKF1 : KFactSylowNormalizerIrreducible)
     (hKF2 : KFactOutThreePrimeSimple) (d : Data618 B Z Y₀) {L : Subgroup Y}
@@ -110,7 +87,7 @@ theorem eq_component_inf_or_centralizer (hKF1 : KFactSylowNormalizerIrreducible)
   have hℓp : IsPGroup 3 ↥(L ⊓ B) := IsPGroup.of_card (n := 1) (by rw [hcard, pow_one])
   have hℓc : IsCyclic ↥(L ⊓ B) := isCyclic_of_prime_card hcard
   obtain ⟨t, htL, htℓ, a, haℓ, -, hta⟩ := CFSG.RankThree.PartOne.D4RC.rcb_exists_normalizer_elt
-    (p := 3) (by norm_num) (s618_commutator_eq hL) inf_le_left hℓp hidx hℓc
+    (p := 3) (by norm_num) (AGLEmbedding.commutator_eq_self_of_component hL) inf_le_left hℓp hidx hℓc
     (s618_ne_bot_of_card_three hcard)
   have hCL : C ≤ centralizer (L : Set Y) := hCdef ▸ inf_le_right
   have htC : t ∈ centralizer (C : Set Y) :=
@@ -128,7 +105,7 @@ theorem eq_component_inf_or_centralizer (hKF1 : KFactSylowNormalizerIrreducible)
     have hzB : z ∈ (L ⊓ B) ⊔ C := hsup.symm ▸ d.le_B hz
     have hCℓ : C ≤ centralizer ((L ⊓ B : Subgroup Y) : Set Y) :=
       hCL.trans (Subgroup.centralizer_le fun x hx => (Subgroup.mem_inf.mp hx).1)
-    obtain ⟨u, hu, v, hv, rfl⟩ := CFSG.GorensteinWalter.mem_sup_decompose_of_centralizes hzB hCℓ
+    obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_decompose_of_centralizes hzB hCℓ
     have hvt : Commute v t := ((Subgroup.mem_centralizer_iff.mp (hCL hv)) t htL).symm
     have hcomm : t * (u * v) * t⁻¹ * (u * v)⁻¹ = t * u * t⁻¹ * u⁻¹ := by
       calc t * (u * v) * t⁻¹ * (u * v)⁻¹ = t * u * (v * t⁻¹) * v⁻¹ * u⁻¹ := by group
@@ -169,7 +146,7 @@ theorem exists_component_ge_of_eq_centralizer (hKF1 : KFactSylowNormalizerIrredu
     by_contra hne
     apply hno
     refine ⟨L', hL', ?_⟩
-    have hc := s618_le_centralizer_of_ne hL hL' hne
+    have hc := GLTheoremB.MovingAround.Inputs245.le_centralizer_of_ne_component hL hL' hne
     have hle : L' ⊓ B ≤ Z := by
       rw [hZ]
       exact le_inf inf_le_right (inf_le_left.trans hc)
@@ -179,7 +156,7 @@ theorem exists_component_ge_of_eq_centralizer (hKF1 : KFactSylowNormalizerIrredu
   have hE : genFittingLayer Y ≤ L := sSup_le fun L' hL' => (hall L' hL').le
   have hcore : CFSG.pPrimeCore 3 Y = ⊥ := sSup_eq_bot.mpr fun N hN => d.core N hN.1 hN.2
   have hFB : genFittingFitting Y ≤ B := by
-    have h := CFSG.fitting_pCore_le_sylow ((s618_isPGroup_B d).toSylow d.sylow)
+    have h := BenderSuzuki.External.hkt_pCore_le_sylow ((comp618_isPGroup_B d).toSylow d.sylow)
     rw [← CFSG.Fitting_eq_pcore Y 3 hcore] at h
     exact h
   have hLF : L ≤ centralizer (genFittingFitting Y : Set Y) := by
@@ -187,11 +164,11 @@ theorem exists_component_ge_of_eq_centralizer (hKF1 : KFactSylowNormalizerIrredu
       ((CFSG.Adapters.isComponentOf_top_iff L).mp hL)
       (CFSG.fittingSubgroup_normal : (CFSG.fittingSubgroup Y).Normal) with h | h
     · exfalso
-      apply s618_ne_bot hL
+      apply AGLEmbedding.ne_bot_of_component hL
       have hLB : L ≤ B := h.trans hFB
-      rw [eq_bot_iff, ← s618_commutator_eq hL, Subgroup.commutator_eq_bot_iff_le_centralizer.mpr]
+      rw [eq_bot_iff, ← AGLEmbedding.commutator_eq_self_of_component hL, Subgroup.commutator_eq_bot_iff_le_centralizer.mpr]
       intro x hx
-      exact Subgroup.mem_centralizer_iff.mpr fun y hy => s618_mul_comm d (hLB hy) (hLB hx)
+      exact Subgroup.mem_centralizer_iff.mpr fun y hy => comp618_comm d (hLB hy) (hLB hx)
     · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
   have hFL : genFittingFitting Y ≤ centralizer (L : Set Y) := Subgroup.le_centralizer_iff.mp hLF
   have hZF : Z ≤ genFittingFitting Y := by
@@ -200,14 +177,14 @@ theorem exists_component_ge_of_eq_centralizer (hKF1 : KFactSylowNormalizerIrredu
       rw [hZ] at hz
       exact hz.2
     have hzF : z ∈ centralizer (genFittingFitting Y : Set Y) :=
-      Subgroup.mem_centralizer_iff.mpr fun f hf => s618_mul_comm d (hFB hf) (d.le_B hz)
+      Subgroup.mem_centralizer_iff.mpr fun f hf => comp618_comm d (hFB hf) (d.le_B hz)
     have hzE : z ∈ centralizer (genFittingLayer Y : Set Y) :=
       Subgroup.centralizer_le (fun x hx => hE hx) hzL
     have hzstar : z ∈ genFittingFStar Y :=
       CFSG.Adapters.generalized_fitting_self_centralizing Y
-        (CFSG.GorensteinWalter.fstar_centralizer_of_centralizes_join hzF hzE)
+        (FeitThompson.mem_centralizer_sup hzF hzE)
     have hzFL : z ∈ genFittingFitting Y ⊔ L := (sup_le_sup_left hE _) hzstar
-    obtain ⟨f, hf, l, hl, rfl⟩ := CFSG.GorensteinWalter.mem_sup_decompose_of_centralizes hzFL hLF
+    obtain ⟨f, hf, l, hl, rfl⟩ := mem_sup_decompose_of_centralizes hzFL hLF
     have hlc : l ∈ centralizer (L : Set Y) := by
       have hmem : f⁻¹ * (f * l) ∈ centralizer (L : Set Y) :=
         Subgroup.mul_mem _ (Subgroup.inv_mem _ (hFL hf)) hzL
@@ -244,13 +221,13 @@ theorem component_ge_normal (hKF1 : KFactSylowNormalizerIrreducible)
     by_cases hne : L' = L
     · rw [hne]
       exact le_normalizer
-    · exact (s618_le_centralizer_of_ne hL hL'o hne).trans (Subgroup.centralizer_le_normalizer _)
+    · exact (GLTheoremB.MovingAround.Inputs245.le_centralizer_of_ne_component hL hL'o hne).trans (Subgroup.centralizer_le_normalizer _)
   have hZN : normalizer (Z : Set Y) ≤ normalizer (L : Set Y) := by
     intro n hn
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hc : CFSG.Open.IsComponentOf (Subgroup.conjBy L n) ⊤ :=
       (CFSG.Adapters.isComponentOf_top_iff _).mpr
-        (CFSG.GorensteinWalter.fstar_isComponentOf_conjugateSubgroup_of_mem
+        (GorensteinWalter.isComponentOf_conjugateSubgroup_of_mem
           ((CFSG.Adapters.isComponentOf_top_iff L).mp hL) n trivial)
     have hZc : Z ≤ Subgroup.conjBy L n := by
       have hZn := Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
@@ -259,7 +236,7 @@ theorem component_ge_normal (hKF1 : KFactSylowNormalizerIrreducible)
     exact s618_component_eq hKF1 d hL hc hZL hZc
   have hSylB : CFSG.ABGLocalTools.IsSylowOf 3 B ⊤ :=
     CFSG.ABGLocalTools.isSylowOf_iff.mpr
-      ⟨le_top, s618_isPGroup_B d, by rw [Subgroup.relIndex_top_right]; exact d.sylow⟩
+      ⟨le_top, comp618_isPGroup_B d, by rw [Subgroup.relIndex_top_right]; exact d.sylow⟩
   obtain ⟨P, hP⟩ := hSylB.inf_of_le_normalizer le_top (normalizer_eq_top_iff.mpr hEn).ge
   have hfr := Sylow.normalizer_sup_eq_top P
   rw [hP] at hfr

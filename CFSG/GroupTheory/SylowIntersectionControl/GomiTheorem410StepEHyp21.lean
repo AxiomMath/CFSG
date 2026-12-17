@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiTheorem410Type
 import CFSG.Walter.AStar.Basic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellShort
 import CFSG.GroupTheory.SylowIntersectionControl.GomiTheorem410StepA
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 

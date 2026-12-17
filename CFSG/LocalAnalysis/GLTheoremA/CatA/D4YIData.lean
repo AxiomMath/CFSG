@@ -68,7 +68,7 @@ theorem rest2_data (hK : catalogIs ↥K isD4any) (hn : ¬ catalogIs ↥K S9.isD4
   classical
   obtain ⟨n, hn2, hKn⟩ := exists_isD4pow2 hK hn
   obtain ⟨K₀, _, _, _, hK₀, ⟨Φ⟩⟩ := exists_om8_of_isD4pow2 hn2 hKn
-  have : IsCyclic (K₀ ≃+* K₀) := CFSG.RankThree.PartOne.KFOUT3.isCyclic_aut (by omega) hK₀
+  have : IsCyclic (K₀ ≃+* K₀) := RankThree.PartOne.Sec66T.isCyclic_ringAut (by omega) hK₀
   have hcomm : ∀ σ τ : K₀ ≃+* K₀, σ * τ = τ * σ := fun σ τ =>
     (IsCyclic.commGroup (α := K₀ ≃+* K₀)).mul_comm σ τ
   set N : Subgroup H := Subgroup.normalizer (K : Set H) with hN
@@ -158,7 +158,7 @@ theorem rest2_data (hK : catalogIs ↥K isD4any) (hn : ¬ catalogIs ↥K S9.isD4
       fun b k => rfl
     have hThne : Th ≠ ⊥ := by
       intro hbot
-      obtain ⟨t, ht, htk⟩ := (IsConcreteLE.not_le_iff_exists.1 hTnc)
+      obtain ⟨t, ht, htk⟩ := (not_le_iff_exists_mem_notMem.1 hTnc)
       obtain ⟨k, hk, hkt⟩ : ∃ k ∈ K, k * t ≠ t * k := by
         by_contra hh
         push Not at hh

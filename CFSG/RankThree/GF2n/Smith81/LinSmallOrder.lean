@@ -41,7 +41,7 @@ theorem factorization_card_le_lin_three (hc : Ctx M Q Z B) (hE6 : TypeE6 M Q Z B
     hE6.centDvdN_one (by norm_num)
   have h := factorization_card_le_lin_of_centDvdN hc hS (by norm_num) (by norm_num) hcent hf
   have h1 : (1 : ℕ).factorization 2 = 0 := by
-    rw [Nat.factorization_one, Finsupp.zero_apply]
+    rw [Nat.factorization_one, zero_apply]
   rw [h1] at h
   have e1 : 2 * 3 + 1 = 7 := by norm_num
   have e2 : 3 * (3 - 1) / 2 = 3 := by norm_num

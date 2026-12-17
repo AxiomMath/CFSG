@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.LaterSteps
 import CFSG.RankThree.PartTwo.KFacts.K71bCentList
 import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,15 +16,6 @@ namespace Item1119StepsProof
 section Generic
 
 variable {G : Type} [Group G] [Finite G] {A Y : Subgroup G}
-
-theorem mem_sectionCentralizer_of_mem_thetaQuotCentralizer {e : G} (heA : e ∈ A)
-    (heY : e ∈ Sec4.thetaQuotCentralizer Y) :
-    e ∈ Late.sectionCentralizer A Y ((aschbacherSolvableCore 3 Y).map Y.subtype) := by
-  refine ⟨heA, fun y hy => ?_⟩
-  have h3 := (Sec6.mem_thetaQuotCentralizer_iff.mp heY).2 y hy
-  have e1 : e * y * e⁻¹ * y⁻¹ = y * (y⁻¹ * (e * y * e⁻¹)) * y⁻¹ := by group
-  rw [e1]
-  exact (Subgroup.mem_normalizer_iff.mp (Sec6.le_normalizer_theta Y hy) _).mp h3
 
 end Generic
 
@@ -41,7 +33,7 @@ theorem commutator_mem_theta_sec11K_of_mem_thetaQuotCentralizer_Y
   have hkY : k ∈ Y := h.sec11K_le hk
   have htKN : t ∈ Subgroup.normalizer (sec11K L a : Set G) :=
     GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
-      (GroupTheory.SteinbergBY.mem_normalizer_inf htN
+      (mem_normalizer_inf_of_mem htN
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hta)))
   have h1 : t * k * t⁻¹ * k⁻¹ ∈ sec11K L a :=
     (sec11K L a).mul_mem ((Subgroup.mem_normalizer_iff.mp htKN k).mp hk)
@@ -116,7 +108,7 @@ theorem mem_zpowers_a_of_mem_thetaQuotCentralizer_Y (h45 : Sec4.Item4_5) (h118 :
     · exact KFacts.InducesStdKind.inducesOuterTheta L hf (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta L hf (by decide)
   have ha3 : a ^ 3 = 1 := h.mem_partTwoF.1.2 a h.a_mem
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   have htK := commutator_mem_theta_sec11K_of_mem_thetaQuotCentralizer_Y h.toSec11Std (hRL hwR)
     hwa hwY
   obtain ⟨i, hi⟩ := KFacts.exists_mul_pow_mem_thetaQuotCentralizer_of_list h.isList1016 hout ha3

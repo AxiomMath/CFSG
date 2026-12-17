@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3FourteenDefs
 public import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,7 +30,7 @@ theorem s16c1614_false_of_index {p : ℕ} (hp : p.Prime) {M K : Subgroup G}
     exact hp.one_lt.ne hx
   set x' : K := ⟨(x : G), x.2.1⟩ with hx'
   have hQp : IsPGroup p (Subgroup.zpowers x') := by
-    refine CFSG.RankThree.PartOne.StrongP.isPGroup_zpowers_of_pow_eq_one ?_
+    refine isPGroup_zpowers_four ?_
     exact Subtype.ext hxp
   have hx'Y : x' ∈ (K ⊓ M).subgroupOf K := Subgroup.mem_subgroupOf.2 x.2
   have hmod := hK.index_modEq (Q := Subgroup.zpowers x')

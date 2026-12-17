@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate715001
 public import Certificates.Data.E6WeylDivisors
 public import CFSG.RankThree.E6.RootLatticeTools
 public import CFSG.LieType.SeitzGeneration.ExcTorusCount
@@ -8,6 +7,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeChar
 public import CFSG.LieType.Chevalley.SimplyLacedCommutation
 public import CFSG.LieType.Chevalley.LangRootArithmeticDet
 public import CFSG.Blueprint.ChevalleyRootArtifact
+import Certificates.Kernel.E6Div.Assembly
+public import Certificates.Data.E6WeylMinors
 
 public section
 
@@ -38,7 +39,8 @@ theorem rckE6_natCard_ker {K : Type*} [Field K] [Fintype K] {n : ℕ} (N : Matri
   rw [Nat.card_congr e, Module.natCard_eq_pow_finrank (K := K)]
   have h := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
   rw [Module.finrank_fin_fun] at h
-  have hr : N.rank = Module.finrank K (LinearMap.range N.mulVecLin) := rfl
+  have hr : N.rank = Module.finrank K (LinearMap.range N.mulVecLin) := by
+    rw [← Matrix.cRank_toNat_eq_rank, Matrix.cRank_toNat_eq_finrank, Matrix.range_mulVecLin]
   congr 1
   omega
 
@@ -160,7 +162,7 @@ theorem rckE6_gcdSearch2_of_smallMinor {A : Matrix (Fin Tag.E6.rank) (Fin Tag.E6
 theorem rckE6_weyl_matrixCheck
     (w : WeylGroup Tag.E6) :
     matrixCheck (weylMatrix w) 1 = true ∧ matrixCheck (weylMatrix w * rhoMatrix) (-1) = true := by
-  obtain ⟨h1, h2⟩ := Certificates.certificate715001 w
+  obtain ⟨h1, h2⟩ := CertificateChecks.KernelE6Div.e6div_holds w
   have hone : ((1 : ℤ) • 1 : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) = 1 := one_smul ℤ 1
   have hneg : ((-1 : ℤ) • 1 : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) = -1 := neg_one_smul ℤ 1
   simp only [matrixCheck, hone, hneg, sub_neg_eq_add, ← sub_eq_add_neg, Bool.or_eq_true,
@@ -273,7 +275,8 @@ theorem rckE6_rank_ge_three_of_isometry {K : Type*} [Field K] (B M : Matrix (Fin
   have hfr := rckE6_isotropic_finrank_le B hB W hW
   have h := LinearMap.finrank_range_add_finrank_ker (M - c • 1).mulVecLin
   rw [Module.finrank_fin_fun, ← hWdef] at h
-  have hr : (M - c • 1).rank = Module.finrank K (LinearMap.range (M - c • 1).mulVecLin) := rfl
+  have hr : (M - c • 1).rank = Module.finrank K (LinearMap.range (M - c • 1).mulVecLin) := by
+    rw [← Matrix.cRank_toNat_eq_rank, Matrix.cRank_toNat_eq_finrank, Matrix.range_mulVecLin]
   omega
 
 theorem rckE6_weylMatrix_pres_form

@@ -21,7 +21,7 @@ theorem suzh_hI (hd : dP ∈ suzM) (E : Type) [Group E] [Finite E] (π : E →* 
   obtain ⟨hq, hz, ⟨eT⟩, hcard⟩ := centD_facts ⟨dP, hd⟩ rfl
   have hidx : ¬ 3 ∣ (Subgroup.centralizer ({(⟨dP, hd⟩ : ↥suzM)} : Set ↥suzM)).index := by
     have h := (Subgroup.centralizer ({(⟨dP, hd⟩ : ↥suzM)} : Set ↥suzM)).card_mul_index
-    rw [hcard, suzM_card_chain] at h
+    rw [hcard, CFSG.Sporadic.SuzOddCore.suzM_card] at h
     have h45 : (Subgroup.centralizer ({(⟨dP, hd⟩ : ↥suzM)} : Set ↥suzM)).index = 45760 := by
       omega
     rw [h45]

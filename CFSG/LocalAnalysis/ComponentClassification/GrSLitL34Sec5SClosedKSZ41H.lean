@@ -50,91 +50,29 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSingleSFL
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25
 public import CFSG.Sporadic.Recognition.HeMultiplierCert
 public import Certificates.Certificate43
-public import Certificates.Certificate2022
-public import Certificates.Certificate2110
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
 public import Certificates.Certificate2114
-public import Certificates.Certificate2115
-public import Certificates.Certificate2116
 public import Certificates.Certificate2117
-public import Certificates.Certificate2118
 public import Certificates.Certificate2119
-public import Certificates.Certificate2120
-public import Certificates.Certificate2121
-public import Certificates.Certificate2122
-public import Certificates.Certificate2123
-public import Certificates.Certificate2125
-public import Certificates.Certificate2127
-public import Certificates.Certificate2129
 public import Certificates.Certificate2211
-public import Certificates.Certificate2212
-public import Certificates.Certificate2213
-public import Certificates.Certificate2214
 public import Certificates.Certificate2215
 public import Certificates.Certificate2216
 public import Certificates.Certificate2217
-public import Certificates.Certificate2218
-public import Certificates.Certificate2219
-public import Certificates.Certificate2220
-public import Certificates.Certificate2221
-public import Certificates.Certificate2223
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
 public import Certificates.Certificate2272
-public import Certificates.Certificate2274
-public import Certificates.Certificate2284
-public import Certificates.Certificate2285
-public import Certificates.Certificate2288
 public import Certificates.Certificate2329
 public import Certificates.Certificate2332
 public import Certificates.Certificate3007
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3170
-public import Certificates.Certificate3171
 public import Certificates.Certificate8129
 public import Certificates.Certificate10005
-public import Certificates.Certificate10051
 public import Certificates.Certificate22200
-public import Certificates.Certificate22201
-public import Certificates.Certificate22202
-public import Certificates.Certificate22203
-public import Certificates.Certificate22204
-public import Certificates.Certificate22205
-public import Certificates.Certificate22206
-public import Certificates.Certificate22207
-public import Certificates.Certificate22209
-public import Certificates.Certificate22210
-public import Certificates.Certificate22211
-public import Certificates.Certificate22214
 public import Certificates.Certificate22216
 public import Certificates.Certificate22217
-public import Certificates.Certificate22218
-public import Certificates.Certificate22219
-public import Certificates.Certificate22220
-public import Certificates.Certificate22221
-public import Certificates.Certificate22600
-public import Certificates.Certificate22601
 public import Certificates.Certificate22602
 public import Certificates.Certificate22603
-public import Certificates.Certificate22604
 public import Certificates.Certificate22605
-public import Certificates.Certificate22606
-public import Certificates.Certificate22607
 public import Certificates.Certificate22608
 public import Certificates.Certificate22609
-public import Certificates.Certificate22610
-public import Certificates.Certificate22611
-public import Certificates.Certificate22900
-public import Certificates.Certificate22970
-public import Certificates.Certificate22971
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SHoltX
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
@@ -175,10 +113,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.Open.MonsterDefs
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -194,7 +130,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -205,28 +140,20 @@ public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.KS.PlaneWitness
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.ThSchreier.Max3Aut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -243,11 +170,16 @@ public import Certificates.Certificate8052
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix5
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.Th.Key2311
 public import Certificates.Kernel.SporSch.Th.Orb2315
 public import Certificates.Kernel.SporSch.Th.Plane2320
+public import CFSG.Sporadic.Presentation.LyInputs
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -263,7 +195,7 @@ theorem l34Prop41_closedHZKS
     (hHeOut : L34Lemma43HeldFactorOuterStep) (hBad : GrS5S.L34Lemma43BadFusionStepKS) :
     L34Prop41 := by
   have hKG : L34UnbalancedKGroupInput := CatLeaf.l34UnbalancedKGroupInput_of_catalogU hU
-    gls3OddLieAutComponentsInput_holds CatLeafProof.lieOrderFormulasInput
+    SeitzReduction.gls3OddLieAutComponentsInput CatLeafProof.lieOrderFormulasInput
     Sporadic.Recognition.HeMultiplier.heldTrivialMultiplier_of_certificate
   have hC : GHarris.GorensteinHaradaThmCInput := GHarris.gorensteinHaradaThmCInput_holds
   have hGold : GoldschmidtStronglyClosedInput := goldschmidtStronglyClosedInput_holds
@@ -308,9 +240,9 @@ theorem l34Prop41_closedHZKS
   have hCyclicCenterSylowFact' := L34Facts.l34CyclicCenterSylowFact
   have hLemma47ConnectStep' := l34Lemma47ConnectStep_of_inputs hNoSquareRootFact'
     hCyclicCenterSylowFact'
-  have hFourCubeSylowFact' := fourCubeSylowFact
-  have hBFixExponentFact' := l34BFixExponentFact
-  have hBFixOuterSquareFact' := l34BFixOuterSquareFact
+  have hFourCubeSylowFact' := CFSG.ComponentClassification.GrSLit.L34Facts.FourCube.fourCubeSylow
+  have hBFixExponentFact' := CFSG.ComponentClassification.GrSLit.L34Facts.Real.bFixExponent
+  have hBFixOuterSquareFact' := CFSG.ComponentClassification.GrSLit.L34Facts.Real.bFixOuterSquare
   have hOuterCentralizerCosetFact' := l34OuterCentralizerCosetFact
   have hOuterFixedInvolutionFact' := l34OuterFixedInvolutionFact
   have hOuterCommutatorFact' := l34OuterCommutatorFact

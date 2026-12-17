@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeE8
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Three
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

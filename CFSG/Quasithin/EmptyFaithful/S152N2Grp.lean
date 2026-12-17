@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152N2Lin
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +20,7 @@ theorem oddCoreIn_eq_of_normal [Finite Γ] {X N : Subgroup Γ} (hNX : N ≤ X)
     (hpow : ∀ x ∈ X, ∃ k : ℕ, x ^ (2 ^ k) ∈ N) : oddCoreIn X = N := by
   apply le_antisymm
   · intro z hz
-    have hzX : z ∈ X := oddCoreIn_le X hz
+    have hzX : z ∈ X := E3.oddCoreIn_le X hz
     obtain ⟨k, hk⟩ := hpow z hzX
     have hodd' : Odd (orderOf z) := by
       have h1 : orderOf z ∣ Nat.card (oddCoreIn X) := by
@@ -137,16 +139,6 @@ theorem exists_normal_prime_of_card_two_mul [Finite Γ] {X : Subgroup Γ}
     rw [hidx] at this
     exact this
 
-theorem zpow_eq_one_or_self' {b : Γ} (hb2 : b * b = 1) (k : ℤ) : b ^ k = 1 ∨ b ^ k = b := by
-  have h2 : b ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hb2
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    have : k = 2 * (k / 2) := by omega
-    rw [this, zpow_mul, h2, one_zpow]
-  · right
-    have : k = 2 * (k / 2) + 1 := by omega
-    rw [this, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
 theorem inverts_of_comm_eq {O : Subgroup Γ} {b : Γ} (hb2 : b * b = 1)
     (hO : ∀ a ∈ O, ∀ c ∈ O, a * c = c * a) (hN : b ∈ Subgroup.normalizer (O : Set Γ))
     (h : O ≤ ⁅O, Subgroup.zpowers b⁆) : ∀ x ∈ O, b * x * b⁻¹ = x⁻¹ := by
@@ -159,7 +151,7 @@ theorem inverts_of_comm_eq {O : Subgroup Γ} {b : Γ} (hb2 : b * b = 1)
     | mem x hx =>
       obtain ⟨o, ho, g, hg, rfl⟩ := hx
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-      rcases zpow_eq_one_or_self' hb2 k with hk | hk
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hb2 k with hk | hk
       · rw [hk, commutatorElement_def]
         refine ⟨by simp, by simp⟩
       · rw [hk, commutatorElement_def]
@@ -274,7 +266,7 @@ theorem shapeConcl_of_oddCore [Finite Γ] {X Tb : Subgroup Γ} (hTb : IsSylowTwo
       ∀ b ∈ B, b ≠ 1 → ∀ n ∈ N, b * n * b⁻¹ = n⁻¹) : ShapeConcl X Tb Bs := by
   have hodd : Odd (Nat.card N) := hN ▸ odd_card_oddCoreIn X
   have hnorm : ∀ b ∈ X, b ∈ Subgroup.normalizer (N : Set Γ) := fun b hb => by
-    have := le_normalizer_oddCoreIn X hb
+    have := E3.le_normalizer_oddCoreIn X hb
     rwa [hN] at this
   refine ⟨fun B hB => ?_, fun B₁ B₂ hB₁ hB₂ c₁ c₂ h₁ h₂ => ?_⟩
   · obtain ⟨hBT, hBc, hBinv⟩ := hBs B hB

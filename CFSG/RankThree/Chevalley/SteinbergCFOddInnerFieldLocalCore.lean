@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBTNoninnerLocalCore
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
 public import CFSG.LieType.Chevalley.OddPinnedComponents
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -69,7 +72,7 @@ theorem exists_conj_eq_entrywiseAdjointAut_of_orderOf (τ : Tag) {ℓ f p : ℕ}
   have he1 : 1 ≤ e := Nat.div_pos (Nat.le_of_dvd (by omega) hpf) hp.pos
   have hT : ∀ c, (φ ^ e) c = c ^ (ℓ ^ e) := by
     intro c
-    rw [ringEquiv_pow_apply]
+    rw [ringAut_pow_apply]
     have hit : ∀ n : ℕ, (⇑φ)^[n] c = c ^ (ℓ ^ n) := by
       intro n
       induction n with
@@ -105,7 +108,7 @@ theorem exists_conj_eq_entrywiseAdjointAut_of_orderOf (τ : Tag) {ℓ f p : ℕ}
     rwa [pow_one] at h2
   have hβ : α ^ j' = MulAut.conj (((List.range j').map fun i =>
       (entrywiseAdjointAut τ σ ^ i) x).prod) * entrywiseAdjointAut τ (φ ^ e) := by
-    rw [hασ, conj_mul_pow, ← entrywiseAdjointAut_pow, hj']
+    rw [hασ, conj_mul_pow_aut, ← entrywiseAdjointAut_pow, hj']
   have hβp : (MulAut.conj (((List.range j').map fun i =>
       (entrywiseAdjointAut τ σ ^ i) x).prod) * entrywiseAdjointAut τ (φ ^ e)) ^ p = 1 := by
     rw [← hβ, ← pow_mul, mul_comm, pow_mul, hαpow, one_pow]
@@ -164,7 +167,7 @@ theorem odd_entrywise_canonical_core_data {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : 
   have hNδ : N ≤ Subgroup.centralizer {δ} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj, hδJ j (Subgroup.mem_subgroupOf.1 hj)]
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj, hδJ j (Subgroup.mem_subgroupOf.1 hj)]
   have hΓC : Γ ≤ C := fun g hg => (mem_entrywiseFixedGroup.1 hg).1
   have hmemΓ : ∀ g : C, g ∈ Γ.subgroupOf C ↔ δ g = g := fun g => by
     rw [Subgroup.mem_subgroupOf, mem_entrywiseFixedGroup]
@@ -197,7 +200,7 @@ theorem odd_entrywise_canonical_core_data {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : 
     obtain ⟨j, hj, hjn⟩ := Subgroup.mem_subgroupOf.1 hn
     refine Subgroup.mem_subgroupOf.2 ⟨(g : MulAut C) j, hpres g g.2 j hj, ?_⟩
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-    exact (mulAut_mul_conj_mul_inv _ _).symm
+    exact (Fischer.mul_conj_mul_inv _ _).symm
   set ι : ZMod ℓ →+* K := ZMod.castHom (dvd_refl ℓ) K
   set ιk : ZMod ℓ →+* fixSubfield σ := ZMod.castHom (dvd_refl ℓ) (fixSubfield σ)
   have hιk : ι = (fixSubfield σ).subtype.comp ιk := RingHom.ext_zmod _ _
@@ -218,7 +221,7 @@ theorem odd_entrywise_canonical_core_data {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : 
         have h1 : MulAut.conj j * β = β * MulAut.conj j :=
           Subgroup.mem_centralizer_iff.1 hβN _ hn
         have h2 : MulAut.conj (β j) = MulAut.conj j := by
-          rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+          rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
         exact hinj h2
       obtain ⟨⟨g, η⟩, hgη⟩ := hNF β
       simp only at hgη
@@ -231,7 +234,7 @@ theorem odd_entrywise_canonical_core_data {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : 
           coe_entrywiseAdjointAut, Subgroup.coe_inv] at h1
         change (g : ModGL τ K) * Units.map (entrywiseHom η.toRingHom) (baseChangeGL ι g0) *
           (g : ModGL τ K)⁻¹ = baseChangeGL ι g0 at h1
-        rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+        rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
           RingHom.ext_zmod (η.toRingHom.comp ι) ι] at h1
         exact mul_inv_eq_iff_eq_mul.1 h1
       subst hg1
@@ -275,7 +278,7 @@ theorem odd_Chevalley_inner_field_noninner_prime_local_core_trivial (τ : Tag) {
     have hpow : (α : MulAut (adjointGroup τ K)) ^ p = 1 := by
       rw [← hα'p]
       exact pow_orderOf_eq_one _
-    rw [hxσ, conj_mul_pow, ← entrywiseAdjointAut_pow] at hpow
+    rw [hxσ, conj_mul_pow_aut, ← entrywiseAdjointAut_pow] at hpow
     have h1 : MulAut.conj (((List.range p).map fun i => (entrywiseAdjointAut τ σ ^ i) x).prod) *
         entrywiseAdjointAut τ (σ ^ p) = MulAut.conj 1 * entrywiseAdjointAut τ 1 := by
       rw [hpow, map_one, entrywiseAdjointAut_one, one_mul]

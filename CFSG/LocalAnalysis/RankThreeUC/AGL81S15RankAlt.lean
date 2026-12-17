@@ -23,7 +23,7 @@ theorem lieOddRankAlt_holds : LieOddRankAlt := by
     have hπ := centralQuotientMap_surjective e
     have hk := centralQuotientMap_ker e
     have h2 : CFSG.pRank 3 K = 2 :=
-      CFSG.ASVolI.burnsideI2a_pRank_three_cover_alternating (by omega) (by omega)
+      ASVolI.burnsideTA12_pRank_three_cover_alternating (by omega) (by omega)
         (centralQuotientMap e) hπ hk.le
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h2
     rw [h2]

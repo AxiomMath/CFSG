@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDJ
 public import CFSG.Milestones.ASVolI.C61.PAppDCls3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -49,7 +54,7 @@ theorem C_Q_a_decomp {q : G} (hq : q ∈ pCoreOf 2 H) (h : a * q * a⁻¹ = q) :
     show q ∈ conjSubgroup (pCoreOf 2 H) a
     rw [mem_conjSubgroup_iff, h]; exact hq
   rw [GMate.Qx_eq (m := m) C] at hqQ'
-  obtain ⟨v, hv, δ', hδ', hqvd⟩ := C5.mem_sup_of_commute
+  obtain ⟨v, hv, δ', hδ', hqvd⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun v hv d hd => (GMate.D_comm_V (m := m) C hd hv).symm) hqQ'
   have hvS : v ∈ S := GMate.V_le_S (m := m) C hv
   have heq : u * δ = v * δ' := by rw [← hqud, ← hqvd]
@@ -234,8 +239,8 @@ theorem no_t_commuting (hD1 : blockD S L = ⊥) (ha2 : a * a = 1) {s : G} (hsS :
   have hsN : s ∈ S := hsS
   have hsE : C.P.pf s ∈ Eset := by
     rcases ht with h | h
-    · rw [h]; exact t1_mem_Eset
-    · rw [h]; exact t2_mem_Eset
+    · rw [h]; exact A5.StdCfg.cert14951_swap_zero_one_mem_Eset
+    · rw [h]; exact A5.StdCfg.cert14951_swap_two_three_mem_Eset
   obtain ⟨v, hv, u, hu, δ, hδ, hsvud, hpv⟩ := GMate.exists_vud (m := m) C hsS hsE
   have hδ1 : δ = 1 := by
     rw [hD1] at hδ
@@ -250,8 +255,8 @@ theorem no_t_commuting (hD1 : blockD S L = ⊥) (ha2 : a * a = 1) {s : G} (hsS :
   obtain ⟨w, hwU, hbw⟩ := C.P.bf_surj ⟨![1, 0, 1, 0, 0], (mem_evenWeight_iff _).2 even_e0e2⟩
   have hwS : w ∈ S := C.hUS hwU
   have hwN : w ∈ S := hwS
-  have hwinv : w⁻¹ = w := inv_eq_self_of_sq (C.hU.2 w hwU)
-  have huinv : u⁻¹ = u := inv_eq_self_of_sq (C.hU.2 u hu)
+  have hwinv : w⁻¹ = w := sq_eq_one_inv (C.hU.2 w hwU)
+  have huinv : u⁻¹ = u := sq_eq_one_inv (C.hU.2 u hu)
   have huw : u * w = w * u := (C5.isElemAbelian_two_iff.1 C.hU).1 _ hu _ hwU
   set f : G := s * w * s⁻¹ * w with hf
   have hsw : s * w * s⁻¹ = v * w * v⁻¹ := by
@@ -279,7 +284,7 @@ theorem no_t_commuting (hD1 : blockD S L = ⊥) (ha2 : a * a = 1) {s : G} (hsS :
   set w' : G := a * w * a⁻¹ with hw'def
   have hw'S : w' ∈ S := GMate.V_le_S (m := m) C hw'
   have hw'N : w' ∈ S := hw'S
-  have hw'inv : w'⁻¹ = w' := inv_eq_self_of_sq (V_sq (x := a) C hw')
+  have hw'inv : w'⁻¹ = w' := sq_eq_one_inv (V_sq (x := a) C hw')
   have hfa : a * f * a⁻¹ = f := hF f ⟨hfU, hfV⟩
   have hfa' : a * f * a⁻¹ = s * w' * s⁻¹ * w' := by
     have e : a * f * a⁻¹ = (a * s * a⁻¹) * (a * w * a⁻¹) * (a * s * a⁻¹)⁻¹ * (a * w * a⁻¹) := by
@@ -319,9 +324,9 @@ theorem card_lt_Q {A' : Subgroup G} (hA' : IsElemAbelian 2 A') (hA'M : A' ≤ M�
   have hK₀S : K₀ ≤ S := inf_le_right
   have hK₀N : K₀ ≤ S := hK₀S
   have hK₀ab : ∀ k ∈ K₀, ∀ k' ∈ K₀, k * k' = k' * k := fun k hk k' hk' =>
-    B2F.isElemAbelian_comm hA' hk.1 hk'.1
+    LocalAnalysis.RankThreeTheoremC.parity_comm hA' hk.1 hk'.1
   have hK₀a : ∀ k ∈ K₀, a * k * a⁻¹ = k := fun k hk => by
-    have := B2F.isElemAbelian_comm hA' haA hk.1
+    have := LocalAnalysis.RankThreeTheoremC.parity_comm hA' haA hk.1
     calc a * k * a⁻¹ = (k * a) * a⁻¹ := by rw [this]
       _ = k := by group
   have hK₀2 : ∀ k ∈ K₀, k * k = 1 := fun k hk => by
@@ -354,7 +359,7 @@ theorem card_lt_Q {A' : Subgroup G} (hA' : IsElemAbelian 2 A') (hA'M : A' ≤ M�
     omega
   have hPD : C.P.im K₀ ≤ Dstd := by
     rw [← C.hS]; exact C.P.im_mono hK₀S
-  have hKel : IsElemAbelian 2 K₀ := B2F.isElemAbelian_mono inf_le_left hA'
+  have hKel : IsElemAbelian 2 K₀ := Fan86.Sigma3.elem_mono inf_le_left hA'
   have hPe := C.P.im_elemAbelian hKel
   have hzP : zA ∉ C.P.im K₀ := by
     intro hz

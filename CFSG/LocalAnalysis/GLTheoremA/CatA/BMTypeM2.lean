@@ -44,7 +44,7 @@ theorem false_of_type2_gmat {P : TauCeti.CFSGIndex → Prop} {n : ℕ} (hP : Typ
     {s : Gmat} (hs : orderOf s = 3) {J : Subgroup Gmat}
     (hJ : GLAPComponent 3 (Subgroup.centralizer ({s} : Set Gmat)) J)
     (hT : catalogIs (PSimple 3 J) P) : False := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   by_cases hinv : InvertedByTwoA s
   · have hE := CFSG.Milestones.cl_lit_monster_existence_griess_conway
     have : Finite MGriess := hE.1.1

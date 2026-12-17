@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import Certificates.Data.ExceptionalSL3
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
@@ -26,8 +28,8 @@ variable {X : Type} [Group X] [Finite X]
 theorem pRank_sub_one_le_of_card {A C E : Subgroup X} (hAel : IsElemAbelian 3 A)
     (hCE : C ≤ E) (hEA : E ≤ A) (hCE' : E ≠ C) (hAC : Nat.card A = 9 * Nat.card C) :
     CFSG.Open.pRank 3 A - 1 ≤ CFSG.Open.pRank 3 E := by
-  have hCel : IsElemAbelian 3 C := elem_mono hAel (hCE.trans hEA)
-  have hEel : IsElemAbelian 3 E := elem_mono hAel hEA
+  have hCel : IsElemAbelian 3 C := IsElemAbelian.mono hAel (hCE.trans hEA)
+  have hEel : IsElemAbelian 3 E := IsElemAbelian.mono hAel hEA
   obtain ⟨c, hc⟩ := exists_card_eq_pow hCel
   obtain ⟨j, hj⟩ := exists_card_eq_pow hEel
   have hA : Nat.card A = 3 ^ (c + 2) := by rw [hAC, hc]; ring
@@ -37,7 +39,7 @@ theorem pRank_sub_one_le_of_card {A C E : Subgroup X} (hAel : IsElemAbelian 3 A)
   have hcj : c < j := by
     rw [hc, hj] at hlt
     exact (Nat.pow_lt_pow_iff_right (by norm_num)).1 hlt
-  rw [i271_pRank_eq Nat.prime_three hAel hA, i271_pRank_eq Nat.prime_three hEel hj]
+  rw [LocalBalance.pRank_eq_of_card Nat.prime_three hAel hA, LocalBalance.pRank_eq_of_card Nat.prime_three hEel hj]
   omega
 
 theorem apply_eq_of_mem_fixSub {S : Type*} [Group S] {a : MulAut S} {s : S}
@@ -59,11 +61,11 @@ theorem hyperplane_gen_of_plane (hP : L2FieldPlane) {K B : Subgroup X} (hBel : I
   have hAN : A ≤ N := inf_le_right
   have hCN : Subgroup.centralizer (K : Set X) ≤ N := Subgroup.centralizer_le_normalizer _
   have hCA : C ≤ A := inf_le_inf_left _ hCN
-  have hAel : IsElemAbelian 3 A := elem_mono hBel hAB
+  have hAel : IsElemAbelian 3 A := IsElemAbelian.mono hBel hAB
   let θ : ↥N →* MulAut ↥K := K.normalizerMonoidHom
   let Ā : Subgroup (MulAut ↥K) := (A.subgroupOf N).map θ
   have hĀel : IsElemAbelian 3 Ā :=
-    CFSG.SectionRank.isElemAbelian_map (i271_isElemAbelian_subgroupOf N hAel) θ
+    CFSG.SectionRank.isElemAbelian_map (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf N hAel) θ
   have hker : θ.ker = (Subgroup.centralizer (K : Set X)).subgroupOf N :=
     Subgroup.normalizerMonoidHom_ker (H := K)
   have hcardĀ : Nat.card Ā = autOrderIn B K := by
@@ -164,7 +166,7 @@ theorem one_le_pRank_inf_normalizer {K B : Subgroup X} (hH : I271Hyp 3 K B) :
   have hC : B ⊓ Subgroup.centralizer (K : Set X) ≠ ⊥ := hH.centralized
   have hCA : B ⊓ Subgroup.centralizer (K : Set X) ≤ B ⊓ Subgroup.normalizer (K : Set X) :=
     inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _)
-  have hCel : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set X)) := elem_mono hBel inf_le_left
+  have hCel : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set X)) := IsElemAbelian.mono hBel inf_le_left
   obtain ⟨j, hj⟩ := exists_card_eq_pow hCel
   have hj1 : 1 ≤ j := by
     by_contra h0

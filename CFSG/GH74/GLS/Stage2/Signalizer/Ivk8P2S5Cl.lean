@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5ClAux
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Xd
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Stmt17
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27Infra
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem claim18Xd_of (hB12 : Bender12) (h171 : Prop17_1) (hAB : IG_11_7) (h178 :
   obtain ⟨hzC, hVC, hF1, hF2⟩ := centralizer_facts hB12 h171 hctx hdE
   set C : Subgroup G := centralizer ({d} : Set G) with hCdef
   set N : Subgroup G := normalizer ((zpowers d : Subgroup G) : Set G) with hNdef
-  have hCN : C ≤ N := centralizer_le_normalizer_zpowers d
+  have hCN : C ≤ N := ggCentralizer_le_normalizer_zpowers d
   have hNC : N ≤ normalizer (C : Set G) := normalizer_zpowers_le_normalizer_centralizer d
   have hdP : d ∈ Op p M := hctx.E_le hdE
   have hdFm : d ∈ Fm M := (Op_le_Fm p hp M) hdP
@@ -46,7 +47,7 @@ theorem claim18Xd_of (hB12 : Bender12) (h171 : Prop17_1) (hAB : IG_11_7) (h178 :
   have hFsz : Fs C ≤ centralizer ({z} : Set G) := by
     rw [← hF.hMz]
     exact hFsC
-  have hzOp : z ∈ Op 2 C := z_mem_Op_two_of_cent hzC hF.hz2 hFsz
+  have hzOp : z ∈ Op 2 C := P2S3.z_mem_Op_two hzC hF.hz2 hFsz
   have h2prime : ∀ q ∈ ({2} : Set ℕ), q.Prime := fun q hq => by
     rw [Set.mem_singleton_iff.1 hq]
     exact Nat.prime_two
@@ -70,7 +71,7 @@ theorem claim18Xd_of (hB12 : Bender12) (h171 : Prop17_1) (hAB : IG_11_7) (h178 :
   have hK : ∀ x ∈ Fs M, x * d = d * x → Odd (orderOf x) → ∀ r ∈ Op 2 N, x * r = r * x := by
     intro x hx hxd hodd r hr
     have hxN : x ∈ normalizer ((zpowers d : Subgroup G) : Set G) :=
-      centralizer_le_normalizer_zpowers d (Subgroup.mem_centralizer_singleton_iff.2 hxd)
+      ggCentralizer_le_normalizer_zpowers d (Subgroup.mem_centralizer_singleton_iff.2 hxd)
     exact commute_of_oResidual_cl hcomm2 ⟨hx, hxN⟩ hodd r hr
   have hOq : ∀ q, q.Prime → q ≠ 2 → q ≠ p →
       Op q M ≤ centralizer ((Op 2 N : Subgroup G) : Set G) := by
@@ -95,7 +96,7 @@ theorem claim18Xd_of (hB12 : Bender12) (h171 : Prop17_1) (hAB : IG_11_7) (h178 :
     odd_orderOf_of_mem_Op_cl hp hp2 (hctx.E_le hb)
   have hRP : Op 2 N ≤ centralizer ((Op p M : Subgroup G) : Set G) := by
     refine hAB G p hp (Op 2 N) E (Op p M) (isPGroup_Op p hp M) hEp hcop2
-      (hRM.trans (le_normalizer_Op p M)) (hctx.E_le.trans Subgroup.le_normalizer) ?_ ?_
+      (hRM.trans (Bender.Thm2.le_normalizer_Op' p M)) (hctx.E_le.trans Subgroup.le_normalizer) ?_ ?_
     · intro a ha b hb
       exact (hK b (hFmFs M ((Op_le_Fm p hp M) (hctx.E_le hb))) (hEcomm b hb) (hEodd b hb) a ha).symm
     · intro a ha y hy
@@ -111,10 +112,10 @@ theorem claim18Xd_of (hB12 : Bender12) (h171 : Prop17_1) (hAB : IG_11_7) (h178 :
       exact Subgroup.le_centralizer_iff.1 hRP
     · exact hOq q hq hq2 hqp
   set D : Subgroup G := pPrimeCoreOf 2 M with hDdef
-  have hDodd : Odd (Nat.card ↥D) := odd_card_pPrimeCoreOf_cl M
+  have hDodd : Odd (Nat.card ↥D) := L52Two.odd_card_O M
   have hDsolv : Group.IsSolvable ↥D := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hDodd
   have hDM : D ≤ M := Subgroup.map_subtype_le _
-  have hMD : M ≤ normalizer (D : Set G) := le_normalizer_pPrimeCoreOf_cl M
+  have hMD : M ≤ normalizer (D : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' M
   have hprimes : ∀ q ∈ {q : ℕ | q.Prime ∧ q ≠ 2}, q.Prime := fun q hq => hq.1
   have hFmD : Fm D ≤ centralizer ((Op 2 N : Subgroup G) : Set G) := by
     have h1 : Fm D ≤ Fpi {q | q.Prime ∧ q ≠ 2} D ⊔ Fpi {q | q.Prime ∧ ¬ q ≠ 2} D :=
@@ -149,10 +150,10 @@ theorem claim18Xd_of (hB12 : Bender12) (h171 : Prop17_1) (hAB : IG_11_7) (h178 :
   have hRD : Op 2 N ≤ centralizer (D : Set G) :=
     GorensteinWalter.centralizes_of_subnormal_selfCentralizing_coprime (Op 2 N) D (Fm D)
       (hRM.trans hMD) (Fm_le D) hFmDsub (Subgroup.le_centralizer_iff.1 hFmD) hselfC hcopD hDsolv
-  obtain ⟨c, hcC, hcM⟩ := IsConcreteLE.not_le_iff_exists.1 hdM
+  obtain ⟨c, hcC, hcM⟩ := not_le_iff_exists_mem_notMem.1 hdM
   have hcN : c ∈ N := hCN hcC
   have huR : c * z * c⁻¹ ∈ Op 2 N :=
-    (mem_normalizer_iff.1 (le_normalizer_Op 2 N hcN) z).1 hz_N
+    (mem_normalizer_iff.1 (Bender.Thm2.le_normalizer_Op' 2 N hcN) z).1 hz_N
   have huD : c * z * c⁻¹ ∈ centralizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) := hRD huR
   have huz : c * z * c⁻¹ = z :=
     h178 G z k S M hctx.base (c * z * c⁻¹) (isConj_iff.2 ⟨c, rfl⟩) huD

@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4MF163U3Q5
 public import CFSG.ClassicalInvolution.Q3.TL4MF163U3Q3
 public import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2Cl
+import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -26,7 +29,7 @@ theorem model163U3_proved : Model163U3 := by
     have h1 : Nat.card (FStarQuot X) = 1 := by
       rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv]
       exact Subgroup.index_top
-    have h2 := MFMuZ2.card_psu3_mul hp hf hK
+    have h2 := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hf hK
     rw [← Nat.card_congr e₀.toEquiv, h1, one_mul] at h2
     have h4 : 4 ≤ (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) := by
       have h5 : 27 ≤ (p ^ f) ^ 3 := by
@@ -42,8 +45,8 @@ theorem model163U3_proved : Model163U3 := by
     have h7 : Nat.gcd 3 (p ^ f + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
     omega
   have hC := centralizer_genFittingFStar_eq_bot hnab
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
-  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (MFMuZ2.center_fstar_eq_bot hnab)
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
+  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (PhilipHall.Frame.TwinPerp.Small.SP1.center_genFittingFStar_eq_bot hnab)
   by_cases h3q : p ^ f = 3
   · obtain ⟨rfl, rfl⟩ := TA3.eq_three_of_pow_eq_three h3q
     exact MF163.U3.concl163_u3_three hm.datum hm.cls.1 hm.cls.2.1 h3 hC

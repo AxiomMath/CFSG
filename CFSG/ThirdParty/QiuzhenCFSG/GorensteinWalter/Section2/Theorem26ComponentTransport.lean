@@ -14,6 +14,11 @@ import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.GroupTheory.Index
 import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -101,281 +106,6 @@ public theorem pgl2_reflected_torus_R_card_eq_half
       rw [hUJ]
     _ = Nat.card RU := hcardUJ
     _ = Nat.card T.U / 2 := hRUcard
-
-/-- Powers of an involution are trivial or the involution itself. -/
-private lemma zpow_eq_one_or_self_of_sq_eq_one {G : Type u} [Group G] {t : G}
-    (ht : t * t = 1) (k : ℤ) : t ^ k = 1 ∨ t ^ k = t := by
-  by_cases ht1 : t = 1
-  · left
-    simp [ht1]
-  · have hord : orderOf t = 2 :=
-      (orderOf_eq_prime_iff (x := t)).2 ⟨by simpa [pow_two] using ht, ht1⟩
-    rw [← zpow_mod_orderOf, hord]
-    rcases Int.emod_two_eq_zero_or_one k with hk | hk
-    · left
-      change k % (2 : ℤ) = 0 at hk
-      simp [hk]
-    · right
-      change k % (2 : ℤ) = 1 at hk
-      simp [hk]
-
-/-- Lift a centralizer element from `E/Z(E)` to an element of `E` fixed by
-the normalizing involution `s`: if `[s,x] ∈ Z(E)`, then `s` fixes some
-`z*x` with `z ∈ Z(E)`. -/
-private lemma centralizer_lift_of_odd_center
-    {G : Type u} [Group G] [Finite G]
-    (E : Subgroup G) (s : G)
-    (hsE : Subgroup.zpowers s ≤ Subgroup.normalizer (E : Set G))
-    (hs2 : s * s = 1)
-    (hZodd : Odd (Nat.card ((Subgroup.center E).map E.subtype)))
-    {x : E}
-    (hxfix : s * (x : G) * s⁻¹ * (x : G)⁻¹ ∈
-      (Subgroup.center E).map E.subtype) :
-    ∃ z : (Subgroup.center E).map E.subtype,
-      s * ((z : G) * (x : G)) * s⁻¹ = (z : G) * (x : G) := by
-  classical
-  by_cases hs1 : s = 1
-  · refine ⟨1, ?_⟩
-    simp [hs1]
-  let A : Subgroup G := Subgroup.zpowers s
-  let Z : Subgroup G := (Subgroup.center E).map E.subtype
-  have hmap (a : G) (ha : a ∈ A) : ∀ y : G, y ∈ Z → a * y * a⁻¹ ∈ Z := by
-    intro y hy
-    rcases Subgroup.mem_map.mp hy with ⟨c, hc, rfl⟩
-    have haE : a ∈ Subgroup.normalizer (E : Set G) := hsE ha
-    have hconj_mem : a * (c : G) * a⁻¹ ∈ E :=
-      ((Subgroup.mem_normalizer_iff.mp haE) (c : G)).mp (c : E).2
-    have hconj_center : (⟨a * (c : G) * a⁻¹, hconj_mem⟩ : E) ∈
-        Subgroup.center E := by
-      rw [Subgroup.mem_center_iff]
-      intro e
-      have hainv : a⁻¹ ∈ Subgroup.normalizer (E : Set G) :=
-        (Subgroup.normalizer (E : Set G)).inv_mem haE
-      have hback : a⁻¹ * (e : G) * a ∈ E :=
-        by
-          have h := ((Subgroup.mem_normalizer_iff.mp hainv) (e : G)).mp e.property
-          simpa using h
-      have hc_comm : (c : G) * (a⁻¹ * (e : G) * a) =
-          (a⁻¹ * (e : G) * a) * (c : G) := by
-        have h := Subgroup.mem_center_iff.mp hc
-          (⟨a⁻¹ * (e : G) * a, hback⟩ : E)
-        exact (congrArg Subtype.val h).symm
-      apply Subtype.ext
-      change (e : G) * (a * (c : G) * a⁻¹) =
-        (a * (c : G) * a⁻¹) * (e : G)
-      calc
-        (e : G) * (a * (c : G) * a⁻¹) =
-            a * ((a⁻¹ * (e : G) * a) * (c : G)) * a⁻¹ := by group
-        _ = a * ((c : G) * (a⁻¹ * (e : G) * a)) * a⁻¹ := by
-          rw [← hc_comm]
-        _ = (a * (c : G) * a⁻¹) * (e : G) := by group
-    exact Subgroup.mem_map.mpr
-      ⟨⟨a * (c : G) * a⁻¹, hconj_mem⟩, hconj_center, rfl⟩
-  have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      exact hmap a ha y hy
-    · intro hy
-      have hainvA : a⁻¹ ∈ A := A.inv_mem ha
-      have hback := hmap a⁻¹ hainvA (a * y * a⁻¹) hy
-      change a⁻¹ * (a * y * a⁻¹) * (a⁻¹)⁻¹ ∈ Z at hback
-      simpa [mul_assoc] using hback
-  let : MulDistribMulAction A Z :=
-    Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
-  let : MulDistribMulAction (↥A) (↥Z) :=
-    Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
-  let : CommGroup Z := by
-    dsimp [Z]
-    infer_instance
-  have hAcard : Nat.card A = 2 := by
-    dsimp [A]
-    have hord : orderOf s = 2 :=
-      orderOf_eq_prime (by simpa [pow_two] using hs2) hs1
-    rw [Nat.card_zpowers, hord]
-  have hcop : Nat.Coprime (Nat.card A) (Nat.card Z) := by
-    rw [hAcard]
-    exact hZodd.coprime_two_right.symm
-  have hdefect (a : A) : (x : G)⁻¹ * (a : G) * (x : G) * (a : G)⁻¹ ∈ Z := by
-    rcases Subgroup.mem_zpowers_iff.mp a.2 with ⟨k, hk⟩
-    rcases zpow_eq_one_or_self_of_sq_eq_one hs2 k with h1 | hs
-    · have ha : (a : G) = 1 := by
-        simpa [hk] using h1
-      rw [ha]
-      simp
-    · have ha : (a : G) = s := by
-        simpa [hk] using hs
-      rw [ha]
-      have hrewrite : (x : G)⁻¹ * s * (x : G) * s⁻¹ =
-          (x : G)⁻¹ * (s * (x : G) * s⁻¹ * (x : G)⁻¹) * (x : G) := by group
-      rw [hrewrite]
-      obtain ⟨d0, hd0, hd0val⟩ := hxfix
-      have hd0center : (d0 : E) ∈ Subgroup.center E := hd0
-      have hfix : (x : G)⁻¹ * (d0 : G) * x = (d0 : G) := by
-        have h := Subgroup.mem_center_iff.mp hd0center x
-        have hd : (d0 : G) * (x : G) = (x : G) * (d0 : G) :=
-          by simpa using (congrArg Subtype.val h).symm
-        calc
-          (x : G)⁻¹ * (d0 : G) * x = (x : G)⁻¹ * ((d0 : G) * (x : G)) := by group
-          _ = (x : G)⁻¹ * ((x : G) * (d0 : G)) := by rw [hd]
-          _ = d0 := by group
-      rw [← hd0val]
-      rw [Subgroup.mem_map]
-      refine ⟨d0, hd0, ?_⟩
-      simp [hfix]
-  let c : A → Z := fun a =>
-    ⟨(x : G)⁻¹ * (a : G) * (x : G) * (a : G)⁻¹, hdefect a⟩
-  have hcocycle : @IsCocycle₁ (↥A) (↥Z) _ _
-      (Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ) c := by
-    intro a b
-    apply Subtype.ext
-    let : MulDistribMulAction (↥A) (↥Z) :=
-      Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
-    change (x : G)⁻¹ * (a * b : G) * (x : G) * (a * b : G)⁻¹ =
-      ((x : G)⁻¹ * (a : G) * (x : G) * (a : G)⁻¹) *
-        (a * ((x : G)⁻¹ * (b : G) * (x : G) * (b : G)⁻¹) * a⁻¹)
-    simp only [Subgroup.coe_inv]
-    group
-  obtain ⟨z, hz⟩ :=
-    @exists_coboundary_of_cocycle_of_coprime_card (↥A) (↥Z) _ _ _ _
-      (Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ) c hcocycle hcop
-  let sA : A := ⟨s, Subgroup.mem_zpowers s⟩
-  let a : G := (x : G)⁻¹ * s * (x : G) * s⁻¹
-  have hcs : a = ((sA • z : Z) : G)⁻¹ * (z : G) := by
-    let : MulDistribMulAction (↥A) (↥Z) :=
-      Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
-    have h := congrArg Subtype.val (hz sA)
-    change (x : G)⁻¹ * s * (x : G) * s⁻¹ = ((sA • z : Z) : G)⁻¹ * (z : G) at h
-    simpa [a, c, sA] using h
-  have hzsmul : ((sA • z : Z) : G) = s * (z : G) * s⁻¹ := by
-    let : MulDistribMulAction (↥A) (↥Z) :=
-      Subgroup.conjMulDistribMulActionOfLeNormalizer A Z hAZ
-    change s * (z : G) * s⁻¹ = s * (z : G) * s⁻¹
-    rfl
-  obtain ⟨d0, hd0, hd0val⟩ := hxfix
-  have hd0center : (d0 : E) ∈ Subgroup.center E := hd0
-  have hfix : (x : G)⁻¹ * (d0 : G) * x = (d0 : G) := by
-    have h := Subgroup.mem_center_iff.mp hd0center x
-    have hd : (d0 : G) * (x : G) = (x : G) * (d0 : G) :=
-      by simpa using (congrArg Subtype.val h).symm
-    calc
-      (x : G)⁻¹ * (d0 : G) * x = (x : G)⁻¹ * ((d0 : G) * (x : G)) := by group
-      _ = (x : G)⁻¹ * ((x : G) * (d0 : G)) := by rw [hd]
-      _ = d0 := by group
-  have ha_eq : a = (d0 : G) := by
-    dsimp [a]
-    calc
-      (x : G)⁻¹ * s * (x : G) * s⁻¹ =
-          (x : G)⁻¹ * (s * (x : G) * s⁻¹) := by group
-      _ = (x : G)⁻¹ * ((d0 : G) * (x : G)) := by
-        congr 1
-        calc
-          s * (x : G) * s⁻¹ = s * (x : G) * s⁻¹ * (x : G)⁻¹ * (x : G) := by group
-          _ = (d0 : G) * (x : G) := by
-            exact congrArg (fun y : G => y * (x : G)) hd0val.symm
-      _ = (d0 : G) := by
-        calc
-          (x : G)⁻¹ * ((d0 : G) * (x : G)) =
-              (x : G)⁻¹ * (d0 : G) * (x : G) := by group
-          _ = (d0 : G) := hfix
-  have hzs : s * (z : G) * s⁻¹ = (z : G) * a⁻¹ := by
-    have h1 : (s * (z : G) * s⁻¹) * a = (z : G) := by
-      rw [hcs, hzsmul]
-      group
-    calc
-      s * (z : G) * s⁻¹ = (s * (z : G) * s⁻¹) * 1 := by simp
-      _ = (s * (z : G) * s⁻¹) * (a * a⁻¹) := by group
-      _ = ((s * (z : G) * s⁻¹) * a) * a⁻¹ := by group
-      _ = (z : G) * a⁻¹ := by rw [h1]
-  have hxs : s * (x : G) * s⁻¹ = a * (x : G) := by
-    calc
-      s * (x : G) * s⁻¹ = s * (x : G) * s⁻¹ * (x : G)⁻¹ * (x : G) := by group
-      _ = (d0 : G) * (x : G) := by
-        exact congrArg (fun y : G => y * (x : G)) hd0val.symm
-      _ = a * (x : G) := by
-        exact congrArg (fun y : G => y * (x : G)) ha_eq.symm
-  refine ⟨z, ?_⟩
-  calc
-    s * ((z : G) * (x : G)) * s⁻¹ =
-        (s * (z : G) * s⁻¹) * (s * (x : G) * s⁻¹) := by group
-    _ = ((z : G) * a⁻¹) * (a * (x : G)) := by rw [hzs, hxs]
-    _ = (z : G) * (x : G) := by group
-
-/-- In a join with the subgroup generated by an involution that inverts the
-first subgroup, every element is either in the subgroup or the subgroup
-times the involution. -/
-private lemma mem_sup_zpowers_of_involution_inverts
-    {G : Type u} [Group G] {U : Subgroup G} {w : G}
-    (_hwU : w ∉ U) (hwsq : w * w = 1)
-    (hwinv : ∀ x : G, x ∈ U → w * x * w⁻¹ = x⁻¹) {x : G} :
-    x ∈ U ⊔ Subgroup.zpowers w ↔ ∃ u : G, u ∈ U ∧ (x = u ∨ x = u * w) := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ u : G, u ∈ U ∧ (x = u ∨ x = u * w)}
-        one_mem' := ⟨1, U.one_mem, Or.inl rfl⟩
-        mul_mem' := by
-          intro a b ha hb
-          rcases ha with ⟨u, hu, hu_or⟩
-          rcases hb with ⟨v, hv, hv_or⟩
-          rcases hu_or with heq | heq
-          · rw [heq]
-            rcases hv_or with heqv | heqv
-            · rw [heqv]
-              exact ⟨u * v, U.mul_mem hu hv, Or.inl rfl⟩
-            · rw [heqv]
-              exact ⟨u * v, U.mul_mem hu hv, Or.inr (by group)⟩
-          · rw [heq]
-            rcases hv_or with heqv | heqv
-            · rw [heqv]
-              have hwv : w * v * w⁻¹ = v⁻¹ := hwinv v hv
-              have hstep : (u * w) * v = (u * v⁻¹) * w := by
-                calc
-                  (u * w) * v = u * (w * v) := by group
-                  _ = u * ((w * v * w⁻¹) * w) := by group
-                  _ = u * (v⁻¹ * w) := by rw [hwv]
-                  _ = (u * v⁻¹) * w := by group
-              exact ⟨u * v⁻¹, U.mul_mem hu (U.inv_mem hv), Or.inr (by rw [hstep])⟩
-            · rw [heqv]
-              have hwv : w * v * w⁻¹ = v⁻¹ := hwinv v hv
-              have hstep : (u * w) * (v * w) = u * v⁻¹ := by
-                calc
-                  (u * w) * (v * w) = u * (w * v) * w := by group
-                  _ = u * ((w * v * w⁻¹) * w) * w := by group
-                  _ = u * (v⁻¹ * w) * w := by rw [hwv]
-                  _ = u * v⁻¹ := by
-                    calc
-                      u * (v⁻¹ * w) * w = u * v⁻¹ * (w * w) := by group
-                      _ = u * v⁻¹ := by simp [hwsq]
-              exact ⟨u * v⁻¹, U.mul_mem hu (U.inv_mem hv), Or.inl (by rw [hstep])⟩
-        inv_mem' := by
-          intro a ha
-          rcases ha with ⟨u, hu, hu_or⟩
-          rcases hu_or with heq | heq
-          · rw [heq]
-            exact ⟨u⁻¹, U.inv_mem hu, Or.inl (by simp)⟩
-          · rw [heq]
-            have hwinvu : w * u⁻¹ * w⁻¹ = u := by
-              simpa using hwinv (u⁻¹) (U.inv_mem hu)
-            have hstep : (u * w)⁻¹ = u * w := by
-              calc
-                (u * w)⁻¹ = w⁻¹ * u⁻¹ := by simp
-                _ = w * u⁻¹ := by rw [inv_eq_of_mul_eq_one_right hwsq]
-                _ = (w * u⁻¹ * w⁻¹) * w := by group
-                _ = u * w := by rw [hwinvu]
-            exact ⟨u, hu, Or.inr (by rw [hstep])⟩ }
-    have hUS : U ≤ S := by
-      intro x hx
-      exact ⟨x, hx, Or.inl rfl⟩
-    have hwS : Subgroup.zpowers w ≤ S := by
-      rw [Subgroup.zpowers_le]
-      exact ⟨1, U.one_mem, Or.inr (by simp)⟩
-    exact (sup_le hUS hwS) hx
-  · rintro ⟨u, hu, rfl | rfl⟩
-    · exact Subgroup.mem_sup_left hu
-    · exact Subgroup.mul_mem_sup hu (Subgroup.mem_zpowers w)
 
 /-- In the `PGL₂` model, the intersection of the derived subgroup with the
 centralizer of the outer torus involution is the reflected torus extended by
@@ -505,7 +235,7 @@ private lemma commutator_zpowers_sup_eq_R
   · rw [Subgroup.commutator_le]
     intro a ha b hb
     rcases (Subgroup.mem_zpowers_iff.mp ha) with ⟨k, rfl⟩
-    rcases (zpow_eq_one_or_self_of_sq_eq_one htt k) with hk | hk
+    rcases (ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt k) with hk | hk
     · rw [hk]
       simp
     · rw [hk]
@@ -1001,54 +731,6 @@ private lemma centralizer_card_conj_eq_normal
       Subgroup.centralizer ({y} : Set G) ⊓ J := by
     rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective, hmap_c, hmap_J]
   rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hmap]
-
-private lemma inner_involutions_conjugate_in_derived
-    {K : Type u} [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K)
-    {x y : PGL2 K}
-    (hxJ : x ∈ commutator (PGL2 K)) (hxI : IsInvolution x)
-    (hyJ : y ∈ commutator (PGL2 K)) (hyI : IsInvolution y) :
-    ∃ g : PGL2 K, g ∈ commutator (PGL2 K) ∧ g * x * g⁻¹ = y := by
-  classical
-  let : Finite (PGL2 K) :=
-    Finite.of_surjective Matrix.ProjGenLinGroup.mk
-      Matrix.ProjGenLinGroup.mk_surjective
-  let J : Subgroup (PGL2 K) := commutator (PGL2 K)
-  let eJ : J ≃* PSL2 K :=
-    (commutator_mulEquiv_psl2_of_mulEquiv_pgl2_card_gt_three
-      K hK hcard (MulEquiv.refl (PGL2 K))).some
-  let xJ : J := ⟨x, hxJ⟩
-  let yJ : J := ⟨y, hyJ⟩
-  have hxI' : IsInvolution (eJ xJ) := by
-    constructor
-    · intro h
-      apply hxI.1
-      have hxJ1 : xJ = 1 := eJ.injective (by simpa using h)
-      exact congrArg Subtype.val hxJ1
-    · have hxJpow : xJ ^ 2 = 1 := by
-        apply Subtype.ext
-        simpa [pow_two] using hxI.2
-      change (eJ xJ) ^ 2 = 1
-      simpa using congrArg eJ hxJpow
-  have hyI' : IsInvolution (eJ yJ) := by
-    constructor
-    · intro h
-      apply hyI.1
-      have hyJ1 : yJ = 1 := eJ.injective (by simpa using h)
-      exact congrArg Subtype.val hyJ1
-    · have hyJpow : yJ ^ 2 = 1 := by
-        apply Subtype.ext
-        simpa [pow_two] using hyI.2
-      change (eJ yJ) ^ 2 = 1
-      simpa using congrArg eJ hyJpow
-  obtain ⟨h, hh⟩ := GorensteinWalter.psl2_involutions_conjugate_of_odd_prime_power K hK
-    (eJ xJ) (eJ yJ) hxI' hyI'
-  refine ⟨(eJ.symm h : PGL2 K), ?_, ?_⟩
-  · exact (eJ.symm h : J).2
-  · have hh' : (eJ.symm h : J) * xJ * (eJ.symm h : J)⁻¹ = yJ := by
-      apply eJ.injective
-      simpa using hh
-    exact congrArg Subtype.val hh'
 
 private lemma centralizer_derived_card_of_torus_data
     {K : Type u} [Field K] [Finite K]
@@ -2650,7 +2332,7 @@ public theorem reflected_R_image_outer_torus_t26
         c.t * ⁅a, b⁆ * c.t⁻¹ = (⁅a, b⁆)⁻¹ := by
       intro a ha b hb
       rcases (Subgroup.mem_zpowers_iff.mp ha) with ⟨k, rfl⟩
-      rcases zpow_eq_one_or_self_of_sq_eq_one htt k with hk | hk
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt k with hk | hk
       · simp [hk]
       · rw [hk]
         rw [htin]
@@ -3332,7 +3014,7 @@ public theorem E_commutator_oddCore_eq_bot_t26
   have hOamb_solv : Group.IsSolvable Oamb := by
     let eO : O ≃* Oamb :=
       Subgroup.equivMapOfInjective O c.Hhat.subtype c.Hhat.subtype_injective
-    exact isSolvable_of_mulEquiv eO
+    exact BenderSuzuki.External.hkt_isSolvable_of_mulEquiv eO
   have hOamb_normal_in : IsNormalIn Oamb c.Hhat := by
     refine ⟨hOamb_le, ?_⟩
     intro h hh x hx
@@ -3346,7 +3028,7 @@ public theorem E_commutator_oddCore_eq_bot_t26
   have hEN : componentLayerOf c.Hhat ≤
       Subgroup.normalizer (Oamb : Set G) :=
     (fstar_componentLayerOf_isNormalIn c.Hhat).1.trans
-      (le_normalizer_of_isNormalIn hOamb_normal_in)
+      (le_normalizer_of_isNormalIn_local hOamb_normal_in)
   have hcom : ⁅componentLayerOf c.Hhat, Oamb⁆ = ⊥ :=
     componentLayerOf_centralizes_solvable_of_le_normalizer
       c.Hhat Oamb hOamb_le hOamb_solv hEN

@@ -3,67 +3,19 @@ module
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.Quasithin.Ch1Four
 
-theorem two_pow_mul_odd_inj {a b r s : ℕ} (hr : Odd r) (hs : Odd s)
-    (h : 2 ^ a * r = 2 ^ b * s) : a = b ∧ r = s := by
-  have h2 := congrArg (padicValNat 2) h
-  have hr2 : ¬ 2 ∣ r := by have := Nat.odd_iff.mp hr; omega
-  have hs2 : ¬ 2 ∣ s := by have := Nat.odd_iff.mp hs; omega
-  simp only [Nat.padicValNat_def] at h2
-  rw [Nat.multiplicity_mul (by positivity) hr.pos.ne',
-    Nat.multiplicity_mul (by positivity) hs.pos.ne',
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hr2,
-    multiplicity_eq_zero_of_not_dvd hs2, add_zero, add_zero] at h2
-  subst h2
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
-
-theorem coprime_two_pow_of_odd {n : ℕ} (k : ℕ) (hn : Odd n) : Nat.Coprime (2 ^ k) n :=
-  Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hn)
-
-theorem prime_not_dvd_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) : ¬ p ∣ 2 ^ k :=
-  fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-
 theorem prime_dvd_of_dvd_mul_two_pow {p m k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : p ∣ m * 2 ^ k) : p ∣ m := by
   rcases (Nat.Prime.dvd_mul hp).mp h with h | h
   · exact h
-  · exact absurd h (prime_not_dvd_two_pow hp hp2 k)
-
-theorem mem_of_prime_dvd_prod {p : ℕ} (hp : p.Prime) :
-    ∀ L : List ℕ, (∀ q ∈ L, q.Prime) → p ∣ L.prod → p ∈ L
-  | [], _, h => by
-    simp only [List.prod_nil, Nat.dvd_one] at h
-    exact absurd h hp.one_lt.ne'
-  | q :: L, hL, h => by
-    rw [List.prod_cons] at h
-    rcases (Nat.Prime.dvd_mul hp).mp h with h1 | h1
-    · rw [(Nat.prime_dvd_prime_iff_eq hp (hL q List.mem_cons_self)).mp h1]
-      exact List.mem_cons_self
-    · exact List.mem_cons_of_mem _ (mem_of_prime_dvd_prod hp L
-        (fun x hx => hL x (List.mem_cons_of_mem _ hx)) h1)
-
-theorem sq_sub_one_eq (p : ℕ) : p ^ 2 - 1 = (p + 1) * (p - 1) := by
-  rw [← one_pow 2, Nat.sq_sub_sq, one_pow]
-
-theorem cube_sub_one_eq {q : ℕ} (hq : 1 ≤ q) : q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
-  have h3 : 1 ≤ q ^ 3 := Nat.one_le_pow _ _ hq
-  zify [hq, h3]
-  ring
-
-theorem cube_add_one_eq {q : ℕ} (hq : 1 ≤ q) : q ^ 3 + 1 = (q + 1) * (q ^ 2 - q + 1) := by
-  have h2 : q ≤ q ^ 2 := by nlinarith
-  zify [h2]
-  ring
-
-theorem four_sub_one_eq {q : ℕ} (hq : 1 ≤ q) : q ^ 4 - 1 = (q ^ 2 - 1) * (q ^ 2 + 1) := by
-  have h4 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ hq
-  have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  zify [h4, h2]
-  ring
+  · exact absurd h (not_dvd_two_pow hp hp2 k)
 
 theorem six_sub_one_eq {q : ℕ} (hq : 1 ≤ q) : q ^ 6 - 1 = (q ^ 3 - 1) * (q ^ 3 + 1) := by
   have h6 : 1 ≤ q ^ 6 := Nat.one_le_pow _ _ hq
@@ -85,22 +37,6 @@ theorem two_le_pow_of_two_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) : 2 ≤ q
   calc 2 ≤ q := hq
     _ = q ^ 1 := (pow_one q).symm
     _ ≤ q ^ k := Nat.pow_le_pow_right (by omega) hk
-
-theorem four_pow_eq (f N : ℕ) : 4 ^ (f * N) = (2 ^ f) ^ (2 * N) := by
-  rw [← pow_mul, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]
-  ring_nf
-
-theorem odd_pow_sub_one_of_even {q n : ℕ} (hq : Even q) (hq1 : 1 ≤ q) (hn : 1 ≤ n) :
-    Odd (q ^ n - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_pow _ _ hq1) ((Nat.even_pow' (by omega)).mpr hq) odd_one
-
-theorem odd_pow_add_one_of_even {q n : ℕ} (hq : Even q) (hn : 1 ≤ n) : Odd (q ^ n + 1) :=
-  ((Nat.even_pow' (by omega)).mpr hq).add_one
-
-theorem three_dvd_sq_sub_one (f : ℕ) : 3 ∣ (2 ^ f) ^ 2 - 1 := by
-  have h : 4 - 1 ∣ 4 ^ f - 1 ^ f := Nat.sub_dvd_pow_sub_pow 4 1 f
-  rw [one_pow] at h
-  rwa [← pow_mul, mul_comm, pow_mul, show (2 : ℕ) ^ 2 = 4 by norm_num]
 
 theorem two_pow_le_of_dvd_sq_sub_one {p k : ℕ} (hp : Odd p) (hp3 : 3 ≤ p)
     (h : 2 ^ k ∣ p ^ 2 - 1) : 2 ^ k ≤ 2 * (p + 1) := by
@@ -129,7 +65,7 @@ theorem two_pow_le_of_dvd_sq_sub_one {p k : ℕ} (hp : Odd p) (hp3 : 3 ≤ p)
 
 theorem prime_pow_dvd_of_dvd_sq_sub_one {r p j : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hp : 1 ≤ p)
     (h : r ^ j ∣ p ^ 2 - 1) : r ^ j ∣ p - 1 ∨ r ^ j ∣ p + 1 := by
-  rw [sq_sub_one_eq] at h
+  rw [lv_sq_sub_one] at h
   by_cases h1 : r ∣ p + 1
   · have h2 : ¬ r ∣ p - 1 := by
       intro h2
@@ -191,7 +127,7 @@ theorem not_fin_of_odd {m a o : ℕ} (hm : m = 2 ^ a * o) (ho : Odd o) (hno : o 
   intro c hc k h
   obtain ⟨⟨b, o', ho', rfl⟩, -⟩ := finOrders_spec hc
   have e : 2 ^ (a + k) * o = 2 ^ b * o' := by rw [← h, hm]; ring
-  rw [(two_pow_mul_odd_inj ho (oddParts_odd ho') e).2] at hno
+  rw [(two_pow_mul_odd_eq ho (oddParts_odd ho') e).2] at hno
   exact hno ho'
 
 theorem le_of_mul_two_pow_eq {m k c : ℕ} (h : m * 2 ^ k = c) : m ≤ c :=
@@ -221,7 +157,7 @@ theorem false_of_two (h : C2Shape m) {n : ℕ} (hn : 1 ≤ n) (hm : m = 2 ^ n * 
     exact Nat.Even.sub_odd (Nat.one_le_pow _ _ (by norm_num)) this odd_one
   have hdodd : Odd d := by rcases hd with rfl | rfl <;> decide
   have e : 2 ^ n * ((4 ^ n - 1) * d) = 2 ^ (f * N) * B := by rw [← hmd, hm]; ring
-  obtain ⟨h1, h2⟩ := two_pow_mul_odd_inj (hodd4.mul hdodd) hB e
+  obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq (hodd4.mul hdodd) hB e
   have hd1 : 1 ≤ d := by rcases hd with rfl | rfl <;> norm_num
   have : 4 ^ n - 1 ≤ (4 ^ n - 1) * d := Nat.le_mul_of_pos_right _ hd1
   rw [h1] at this h2
@@ -243,7 +179,7 @@ theorem false_of_odd (h : C2Shape m) {p A k : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p
   have h5 : p ∣ B := by
     have : p ∣ 2 ^ (f * N) * B := hmd ▸ h4.mul_right _
     rcases (Nat.Prime.dvd_mul hp).mp this with h | h
-    · exact absurd h (prime_not_dvd_two_pow hp hp2 _)
+    · exact absurd h (not_dvd_two_pow hp hp2 _)
     · exact h
   have h6 := hM p hp h5
   omega

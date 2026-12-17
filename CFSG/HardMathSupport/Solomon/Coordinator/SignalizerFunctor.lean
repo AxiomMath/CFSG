@@ -71,7 +71,7 @@ theorem le_normalizer_glaDelta {p : ℕ} {A D : Subgroup G} (hA : IsElemAbelian 
   intro a ha
   rw [Subgroup.mem_centralizer_iff]
   intro d hd
-  exact elemAbelian_comm hA (hDA hd) ha
+  exact StandardType.a8nr_comm_of_mem hA (hDA hd) ha
 
 theorem glaDelta_inf_centralizer_le {p k : ℕ} {A D D' : Subgroup G} (hbal : IsBalancedWrt p k A)
     (hD : IsEkIn p k A D) (hD' : IsEkIn p k A D') :
@@ -85,7 +85,7 @@ theorem glaDelta_inf_centralizer_le {p k : ℕ} {A D D' : Subgroup G} (hbal : Is
 
 theorem isEkIn_iff_mem_signalizerFunctorEk {p k : ℕ} {A D : Subgroup G}
     (hA : IsElemAbelian p A) : IsEkIn p k A D ↔ D ∈ signalizerFunctorEk p k A :=
-  ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, isElemAbelian_mono hA h.1, h.2⟩⟩
+  ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hA h.1, h.2⟩⟩
 
 theorem IsEkIn.ne_bot {p k : ℕ} {A D : Subgroup G} (hp : p.Prime) (hk : 1 ≤ k)
     (hD : IsEkIn p k A D) : D ≠ ⊥ := by
@@ -107,7 +107,7 @@ theorem le_iSup_inf_centralizer_isEkIn [Finite G] {p k n : ℕ} (hp : p.Prime) {
   have hKcard : Nat.card K = p ^ n' := card_eq_of_index_eq hp hK.1 hK.2 hcard
   obtain ⟨F, hFK, hFel, hFcard⟩ :=
     CFSG.HardMathSupport.Timmesfeld.Proving.exists_elemAbelian_subgroup_card_pow hp
-      (isElemAbelian_mono hE hK.1) (by omega : k ≤ n') hKcard
+      (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hE hK.1) (by omega : k ≤ n') hKcard
   refine le_iSup_of_le F (le_iSup_of_le ⟨hFK.trans hK.1, hFel, hFcard⟩ ?_)
   exact inf_le_inf_left Y (Subgroup.centralizer_le hFK)
 
@@ -140,7 +140,7 @@ theorem thetaClosure_eq_of_le [Finite G] {p k n : ℕ} (hp : p.Prime) (hk : 1 �
     (hA : IsElemAbelian p A) (hbal : IsBalancedWrt p k A) (hEA : E ≤ A)
     (hEcard : Nat.card E = p ^ n) (hkn : k < n) :
     thetaClosure p k E = thetaClosure p k A := by
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hA hEA
+  have hEel : IsElemAbelian p E := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hA hEA
   refine le_antisymm (iSup₂_le fun F hF => le_iSup₂_of_le F ⟨hF.1.trans hEA, hF.2⟩ le_rfl)
     (iSup₂_le fun D hD => ?_)
   have hgen := le_iSup_inf_centralizer_isEkIn (k := k) hp hEel hEcard hkn
@@ -230,7 +230,7 @@ theorem glbCore_le_normalizer_thetaClosure [Finite G] {p k : ℕ} (hp : p.Prime)
     GLBCore p (k + 1) A ≤ Subgroup.normalizer (thetaClosure p k A : Set G) := by
   refine sSup_le ?_
   rintro N ⟨Q, hQA, hQrank, rfl⟩
-  have hQel : IsElemAbelian p Q := isElemAbelian_mono hA hQA
+  have hQel : IsElemAbelian p Q := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hA hQA
   have : Fact p.Prime := ⟨hp⟩
   have hQp : IsPGroup p Q := fun x => ⟨1, Subtype.ext (by simpa using hQel.2 x x.2)⟩
   obtain ⟨n, hn⟩ := hQp.exists_card_eq

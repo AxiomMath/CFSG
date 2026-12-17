@@ -152,7 +152,7 @@ theorem layerData_structure_gen (ι : C →* ModGL τ L) (hι : Function.Injecti
       (hmemJQ _).1 (by simpa using hg)
     rw [map_pow] at hg2
     obtain ⟨hHQ, hR⟩ := hψt_mem (g : C) g.2
-    obtain ⟨t, ht, q, hq, hu⟩ := exists_mul_of_mem_torus_sup_rootSpan hS hHQ
+    obtain ⟨t, ht, q, hq, hu⟩ := HardMathSupport.C14Idx.exists_mul_of_mem_torus_sup_rootSpan hS hHQ
     have hq2 : (psiG ι g₀ c (g : C)) ^ 2 ∈ rootSpan τ L S :=
       (iSup_le hPQ : (⨆ i, P i) ≤ rootSpan τ L S) hg2
     rw [hu, pow_two] at hq2

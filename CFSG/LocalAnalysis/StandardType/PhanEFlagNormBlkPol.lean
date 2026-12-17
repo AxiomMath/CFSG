@@ -13,67 +13,6 @@ open Module CFSG.Monster.B.Geometry CFSG.ClassicalInvolution.Phan.PhanE
 
 variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2] {n : ℕ} {d : List ℕ}
 
-private theorem q2cFNP_sg_pow_two (hK : Nat.card K = (2 ^ f) ^ 2) :
-    (sg K f) ^ 2 = 1 := by
-  ext a
-  exact sg_sg hK a
-
-private theorem q2cFNP_sg_ne_one (hK : Nat.card K = (2 ^ f) ^ 2) : sg K f ≠ 1 := by
-  intro h
-  classical
-  have := Fintype.ofFinite K
-  have hf : 1 ≤ f := by
-    by_contra h'
-    have h0 : f = 0 := by omega
-    subst h0
-    have h1 : Nat.card K = 1 := by simpa using hK
-    have := Finite.one_lt_card (α := K)
-    omega
-  have hlt : 2 ^ f < Nat.card K := by
-    rw [hK, pow_two]
-    calc 2 ^ f = 2 ^ f * 1 := (Nat.mul_one _).symm
-      _ < 2 ^ f * 2 ^ f :=
-        Nat.mul_lt_mul_of_pos_left
-          (one_lt_pow' (by norm_num : 1 < (2 : ℕ)) (by omega : f ≠ 0))
-          (pow_pos (by norm_num) f)
-  have hpos : 0 < Nat.card {a : K // sg K f a ≠ a} :=
-    lt_of_lt_of_le (by omega) (card_sg_moved_ge (K := K) (f := f) hK)
-  set s : Finset K := Finset.univ.filter (fun a => sg K f a ≠ a) with hs
-  have hscard : s.card = Nat.card {a : K // sg K f a ≠ a} := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have hspos : 0 < s.card := by rw [hscard]; exact hpos
-  obtain ⟨a, ha⟩ := Finset.card_pos.mp hspos
-  rw [hs, Finset.mem_filter] at ha
-  exact ha.2 (by rw [h]; rfl)
-
-omit [Finite K] [CharP K 2] in
-private theorem q2cFNP_glLin_one {n : ℕ} :
-    glLin (1 : GL (Fin n) K) = LinearEquiv.refl K (Fin n → K) := by
-  ext v
-  rw [glLin_apply]
-  simp
-
-omit [Finite K] [CharP K 2] in
-private theorem q2cFNP_glLin_mul {n : ℕ} (g h : GL (Fin n) K) :
-    glLin (g * h) = (glLin h).trans (glLin g) := by
-  ext v
-  rw [glLin_apply, LinearEquiv.trans_apply, glLin_apply, glLin_apply,
-    Matrix.GeneralLinearGroup.coe_mul, Matrix.mulVec_mulVec]
-
-omit [Finite K] [CharP K 2] in
-private theorem q2cFNP_glLin_inv {n : ℕ} (g : GL (Fin n) K) :
-    glLin g⁻¹ = (glLin g).symm := by
-  apply LinearEquiv.ext
-  intro v
-  apply (glLin g).injective
-  rw [LinearEquiv.apply_symm_apply]
-  have h2 : glLin g (glLin g⁻¹ v) = v := by
-    have h3 : glLin (g * g⁻¹) v = glLin g (glLin g⁻¹ v) := by
-      rw [q2cFNP_glLin_mul, LinearEquiv.trans_apply]
-    rw [← h3, mul_inv_cancel, q2cFNP_glLin_one]
-    rfl
-  exact h2
-
 private theorem q2cFNP_hermLin_eq_herm {m : ℕ} (u v : Fin m → K) :
     hermLin K f m 0 m u v = herm (sg K f) u v := by
   rw [hermLin, LinearMap.sum_apply, herm]
@@ -265,8 +204,8 @@ theorem exists_blockEquiv_pol (hK : Nat.card K = (2 ^ f) ^ 2) (hd : IsCut n d) (
           ((perpB K f n (d.getD b 0) (d.getD (b + 1) 0) (X.map (glLin e⁻¹).toLinearMap) ⊓
             Vsub n (d.getD (b + 1) 0)).map (glLin M).toLinearMap).map (glLin e).toLinearMap =
               perpB K f n (d.getD b 0) (d.getD (b + 1) 0) X ⊓ Vsub n (d.getD (b + 1) 0) := by
-  obtain ⟨E, hE⟩ := Norm.exists_coord_perp (sg K f) (q2cFNP_sg_pow_two hK)
-    (q2cFNP_sg_ne_one hK)
+  obtain ⟨E, hE⟩ := Norm.exists_coord_perp (sg K f) (q2cFNC_sg_sq hK)
+    (q2cFNC_sg_ne_one hK)
     (by simp only [blockSize]; exact Nat.sub_pos_of_lt (hd.strict b hb))
     (q2cFNP_form_nondegenerate (f := f) hd hb M hM)
     (q2cFNP_form_perp_perp (f := f) hK hd pol hb hpol hM hinv)
@@ -307,7 +246,7 @@ theorem exists_blockEquiv_pol (hK : Nat.card K = (2 ^ f) ^ 2) (hd : IsCut n d) (
     intro w
     show blkOut n d b (glLin e⁻¹ (blkIn n d b w)) = E.symm w
     have hinv' : glLin e⁻¹ (blkIn n d b w) = blkIn n d b (E.symm w) := by
-      rw [q2cFNP_glLin_inv]
+      rw [Res.hmbSM_glLin_inv]
       apply (glLin e).injective
       rw [LinearEquiv.apply_symm_apply, he (E.symm w), E.apply_symm_apply]
     rw [hinv', blkOut_blkIn hd hb]

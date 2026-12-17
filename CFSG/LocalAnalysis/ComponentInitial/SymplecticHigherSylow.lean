@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherProjective
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public noncomputable section
 

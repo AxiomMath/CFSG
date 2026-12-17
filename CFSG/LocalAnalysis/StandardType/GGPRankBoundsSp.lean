@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.CGT.Timmesfeld75.Derivations
 import CFSG.CGT.Timmesfeld75.SimpleCase
 import CFSG.CGT.Timmesfeld75.Targets
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -27,12 +28,9 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 
 section Aut
 
-theorem eq_zero_or_eq_one_galoisField_two (x : GaloisField 2 1) : x = 0 ∨ x = 1 :=
-  CFSG.HardMathSupport.RichardWeiss.Proving.galoisField_two_one_eq_zero_or_one x
-
 theorem ringEquiv_galoisField_two_eq_one (σ : GaloisField 2 1 ≃+* GaloisField 2 1) : σ = 1 := by
   ext x
-  rcases eq_zero_or_eq_one_galoisField_two x with rfl | rfl
+  rcases gf2_eq_zero_or_one x with rfl | rfl
   · rw [map_zero]
     rfl
   · rw [map_one]

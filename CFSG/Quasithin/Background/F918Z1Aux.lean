@@ -44,20 +44,6 @@ open scoped Matrix
 
 namespace D37Lift
 
-theorem exists_addSection {A B : Type*} [AddCommGroup A] [AddCommGroup B]
-    (hA : ∀ a : A, a + a = 0) (p : A →+ B) (hp : Function.Surjective p) :
-    ∃ s : B →+ A, ∀ b, p (s b) = b := by
-  have hA2 : ∀ a : A, (2 : ℕ) • a = 0 := fun a => by rw [two_nsmul]; exact hA a
-  have hB2 : ∀ b : B, (2 : ℕ) • b = 0 := by
-    intro b
-    obtain ⟨a, rfl⟩ := hp b
-    rw [← map_nsmul, hA2, map_zero]
-  let : Module (ZMod 2) A := AddCommGroup.zmodModule hA2
-  let : Module (ZMod 2) B := AddCommGroup.zmodModule hB2
-  obtain ⟨s, hs⟩ := LinearMap.exists_rightInverse_of_surjective (p.toZModLinearMap 2)
-    (LinearMap.range_eq_top.2 hp)
-  exact ⟨s.toAddMonoidHom, fun b => LinearMap.congr_fun hs b⟩
-
 variable {GD GX A R : Type*} {d r : ℕ} [Group GD] [Group GX] [AddCommGroup A] [CommRing R]
 
 structure LiftData (GD GX A R : Type*) (d r : ℕ) [Group GD] [Group GX] [AddCommGroup A]

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Seitz.G2Noninner.Interface
 public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.PairOdd
 public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.EntryAll
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem subfieldPairG2_odd_all {K : Type} [Field K] [Finite K] {r : ℕ} [CharP 
     have := card_eq_card_fixSubfield_pow σ
     rwa [hσ] at this
   have hR : ∀ q < 12, ∀ c ∈ k, xp q c ∈ R := fun q hq c hc => rat_root_mem σ hq hc
-  have hg : g ∉ R := fun hg => hne (map_conj_eq_self hg)
+  have hg : g ∉ R := fun hg => hne (map_conj_self_of_mem hg)
   obtain ⟨r₁, hr₁, r', hr', hbad⟩ := exists_bad_entryA σ h2 g hg
   set H : Subgroup (adjointGroup .G2 K) :=
     Subgroup.closure ((R : Set (adjointGroup .G2 K)) ∪

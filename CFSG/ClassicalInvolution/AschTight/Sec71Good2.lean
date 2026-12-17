@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec71Good
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +74,7 @@ theorem conj_eq_of_four_dvd (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r 
     apply hzj
     rw [eq_inv_of_mul_eq_one_left h, inv_eq_of_mul_eq_one_right hd.uinv.sq]
   have hx4 : x ^ 4 = 1 := by
-    have hob : orderOf (v * u ^ i) = orderOf u := by rw [← hi, orderOf_conj', hNv]
+    have hob : orderOf (v * u ^ i) = orderOf u := by rw [← hi, Asc77.orderOf_conj_mul_inv_eq, hNv]
     rw [hx, ← pow_mul, show m * 4 = orderOf u by omega, ← hob, pow_orderOf_eq_one]
   have hord : orderOf x = 4 := by
     have hdvd : orderOf x ∣ 4 := orderOf_dvd_of_pow_eq_one hx4
@@ -93,7 +97,7 @@ omit [Finite G] in
 theorem DData.conj_inf_eq (hd : DData Ω W R K u r z) {g : G}
     (hg : g ∈ Subgroup.normalizer (W : Set G)) :
     conjSub g K ⊓ W = Subgroup.zpowers (g * u * g⁻¹) := by
-  rw [← AscL62.conjSub_zpowers_eq, ← hd.inf_eq, conjSub_inf,
+  rw [← ExactLayer.conjSub_zpowers, ← hd.inf_eq, conjSub_inf,
     mem_normalizer_iff_conjSub_eq.mp hg]
 
 theorem rel_of_conj_eq (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r z)
@@ -135,7 +139,7 @@ theorem Y₀_comm_v {u v : G} (hWc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) (h
     · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
       exact hWc u huW v hvW
     · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
-    · exact (OCW_le_centralizer W).trans
+    · exact (Thompson.OCW_le_centralizer W).trans
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hvW))
   exact Subgroup.mem_centralizer_singleton_iff.mp (hle hy)
 
@@ -157,15 +161,15 @@ theorem braid_of_conj_eq (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r z)
         (Subgroup.inv_mem _ hd.r_normW)
   have hLE : conjSub t R ≤ Subgroup.normalizer ((OCW W : Subgroup G) : Set G) :=
     fun x hx => Sec7.normalizer_le_normalizer_OCW W (hdL.memD.2 hx)
-  obtain ⟨ρ', hρ', x, hx, he⟩ := exists_mul_of_mem_sup hLE (hkey hmem)
+  obtain ⟨ρ', hρ', x, hx, he⟩ := mem_sup_decomp hLE (hkey hmem)
   rw [mem_conjSub_iff] at hρ'
   rcases hd.cover _ hρ' with hU | ⟨c, hc, hce⟩
   · exfalso
     have hρY : ρ' ∈ Y₀ := by
-      have := conj_mem_of_mem_normalizer htN (U_le_Y₀ u v W hU)
+      have := conj_mem_of_mem_normalizer' htN (U_le_Y₀ u v W hU)
       rwa [show t * (t⁻¹ * ρ' * t) * t⁻¹ = ρ' by group] at this
     have htY : t ∈ Y₀ := by
-      have := conj_mem_of_mem_normalizer (Subgroup.inv_mem _ hrN)
+      have := conj_mem_of_mem_normalizer' (Subgroup.inv_mem _ hrN)
         (Y₀.mul_mem hρY (Subgroup.mem_sup_right hx))
       rwa [← he, show r⁻¹ * (r * t * r⁻¹) * r⁻¹⁻¹ = t by group] at this
     have h1 := Y₀_comm_v hWc hd.u_memW hd'.u_memW htY
@@ -176,8 +180,8 @@ theorem braid_of_conj_eq (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r z)
       rw [he']
       group
     refine ⟨(t * c * t⁻¹)⁻¹ * ((r * t * r) * ((x * z)⁻¹ * j) * (r * t * r)⁻¹), ?_, ?_⟩
-    · refine Y₀.mul_mem (Y₀.inv_mem (conj_mem_of_mem_normalizer htN (U_le_Y₀ u v W hc)))
-        (conj_mem_of_mem_normalizer (Subgroup.mul_mem _ (Subgroup.mul_mem _ hrN htN) hrN)
+    · refine Y₀.mul_mem (Y₀.inv_mem (conj_mem_of_mem_normalizer' htN (U_le_Y₀ u v W hc)))
+        (conj_mem_of_mem_normalizer' (Subgroup.mul_mem _ (Subgroup.mul_mem _ hrN htN) hrN)
           (Y₀.mul_mem (Y₀.inv_mem (Y₀.mul_mem (Subgroup.mem_sup_right hx) (U_le_Y₀ u v W hd.z_mem)))
             (V_le_Y₀ u v W hd'.z_mem)))
     · rw [h1, ← hd.sq_r, ← hd'.sq_r]

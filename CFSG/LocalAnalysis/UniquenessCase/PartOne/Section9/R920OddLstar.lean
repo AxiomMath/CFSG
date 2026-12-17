@@ -30,7 +30,7 @@ theorem comm_I9_L9_le (S : Slice D L D₃ Y H q) (hI : F09.I9 H ≤ D.M) :
   have hHI : H ≤ normalizer (F09.I9 H : Set G) :=
     CFSG.RankThree.GroupTheory.SteinbergBM.le_normalizer_inSubgroup_pPrimeCore 3 H
   have hO : pCoreOf 2 (F09.I9 H) ≤ pCoreOf 2 H := by
-    refine UCK.le_pCoreOf_of_normal ?_ ⟨fun o ho h => ?_⟩ ?_
+    refine Quasithin.H13.NQBlock.le_pCoreOf_of_subgroupOf_normal ?_ ⟨fun o ho h => ?_⟩ ?_
     · rw [CFSG.openPCoreOf_eq_map_pCore]
       exact (map_subtype_le _).trans (map_subtype_le _)
     · rw [Subgroup.mem_subgroupOf] at ho ⊢

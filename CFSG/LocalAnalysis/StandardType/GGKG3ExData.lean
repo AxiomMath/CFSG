@@ -135,3 +135,14 @@ theorem k3_Ex_ne {γ : Fin 6 → ℤ} (hγ : γ ∈ k3Roots) (h : ∀ y ∈ k3Ex
   exact key γ hγ himg
 
 end CFSG.StandardType.GGKG3
+
+end
+
+namespace CFSG.StandardType.GGKG3
+
+public theorem k3Pair_single (y : Fin 6 → ZMod 7) (i : Fin 6) :
+    k3Pair y (Pi.single i 1 : Fin 6 → ℤ) = y i := by
+  unfold k3Pair
+  simp [Pi.single_apply]
+
+end CFSG.StandardType.GGKG3

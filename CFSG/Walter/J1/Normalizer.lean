@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.J1.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -110,7 +112,7 @@ theorem exists_three_normalizer {V : Subgroup G} (hVF : V ≤ h.F) (hV : Nat.car
     rw [pow_two] at hb2
     rw [hcomm, ← mul_assoc, hb2, one_mul]
   have hcN : c ∈ Subgroup.normalizer (V : Set G) := by
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     rcases h.mem_of_card_four hVF hV ha hb ha1 hb1 hab hx with rfl | rfl | rfl | rfl
     · simp
     · rw [hca]; exact hb
@@ -147,7 +149,7 @@ theorem card_normalizer_F {V : Subgroup G} (hVF : V ≤ h.F) (hV : Nat.card V = 
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hVF]
       rw [← hN₀F]
       exact inf_le_right
-    have hs := A5Sub.isSimpleGroup h.iso
+    have hs := a5_simple h.iso
     rcases this.eq_bot_or_eq_top with hb | ht
     · have : Nat.card (V.subgroupOf h.F) = 1 := by rw [hb, Subgroup.card_bot]
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVF).toEquiv, hV] at this
@@ -169,7 +171,7 @@ theorem card_normalizer_F {V : Subgroup G} (hVF : V ≤ h.F) (hV : Nat.card V = 
 theorem mem_normalizer_sylow_of_mem_F (S : Sylow 2 G) (htS : h.t ∈ S) {y : G} (hyF : y ∈ h.F)
     (hyN : y ∈ Subgroup.normalizer (((S : Subgroup G) ⊓ h.F : Subgroup G) : Set G)) :
     y ∈ Subgroup.normalizer ((S : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun s hs => ?_
+  refine mem_normalizer_of_forall fun s hs => ?_
   have hc := h.commute_of_mem_F hyF
   rcases h.mem_centralizer_t.mp (h.sylow_le_centralizer S htS hs) with hsF | hsF
   · exact ((Subgroup.mem_normalizer_iff.mp hyN s).mp ⟨hs, hsF⟩).1
@@ -186,7 +188,7 @@ theorem mem_normalizer_sylow_of_mem_F (S : Sylow 2 G) (htS : h.t ∈ S) {y : G} 
 theorem mem_normalizer_inf_F_of_mem_F (S : Sylow 2 G) {y : G} (hyF : y ∈ h.F)
     (hyN : y ∈ Subgroup.normalizer ((S : Subgroup G) : Set G)) :
     y ∈ Subgroup.normalizer (((S : Subgroup G) ⊓ h.F : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun x hx =>
+  mem_normalizer_of_forall fun x hx =>
     ⟨(Subgroup.mem_normalizer_iff.mp hyN x).mp hx.1,
       h.F.mul_mem (h.F.mul_mem hyF hx.2) (h.F.inv_mem hyF)⟩
 

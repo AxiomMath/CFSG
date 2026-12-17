@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FusionTypes
 public import CFSG.Dihedral.DihedralFusionStepReplacement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,15 +13,13 @@ open CFSG.Open CFSG.Semidihedral
 
 variable {n : ℕ}
 
-theorem modulus_neZero (n : ℕ) : NeZero (modulus n) := ⟨pow_ne_zero _ two_ne_zero⟩
-
 theorem aut_r_coords (hn : 4 ≤ n) (ψ : MulAut (SemidihedralGroup n)) :
     ∃ a : ZMod (modulus n), a.val % 2 = 1 ∧ ψ (r n) = element n (by omega) a 0 := by
   obtain ⟨⟨a, e⟩, he⟩ := (coordinateEquiv n (by omega)).symm.surjective (ψ (r n))
   change element n (by omega) a e = ψ (r n) at he
   have hord : orderOf (ψ (r n)) = modulus n := by
     rw [MulEquiv.orderOf_eq, orderOf_r n (by omega)]
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · refine ⟨a, ?_, he.symm⟩
     rw [← he] at hord
     exact (rotation_full_order_iff n hn a).mp hord
@@ -31,13 +31,13 @@ theorem aut_r_coords (hn : 4 ≤ n) (ψ : MulAut (SemidihedralGroup n)) :
 theorem aut_rotation (hn : 4 ≤ n) (ψ : MulAut (SemidihedralGroup n)) {a : ZMod (modulus n)}
     (ha : ψ (r n) = element n (by omega) a 0) (i : ZMod (modulus n)) :
     ψ (element n (by omega) i 0) = element n (by omega) (a * i) 0 := by
-  have := modulus_neZero n
+  have := CFSG.Semidihedral.modulus_neZero n
   have h : element n (by omega) i 0 = r n ^ i.val := by
     rw [r_pow_eq_element n (by omega), ZMod.natCast_zmod_val]
   rw [h, map_pow, ha, element_rotation_pow, nsmul_eq_mul, ZMod.natCast_zmod_val, mul_comm]
 
 theorem isUnit_of_odd (a : ZMod (modulus n)) (ha : a.val % 2 = 1) : IsUnit a := by
-  have := modulus_neZero n
+  have := CFSG.Semidihedral.modulus_neZero n
   have hcop : Nat.Coprime a.val (modulus n) := by
     apply Nat.Coprime.pow_right
     exact Nat.coprime_two_right.mpr (Nat.odd_iff.mpr ha)
@@ -49,7 +49,7 @@ theorem aut_s_coords (hn : 4 ≤ n) (ψ : MulAut (SemidihedralGroup n)) {a : ZMo
     ∃ b : ZMod (modulus n), ψ (s n) = element n (by omega) b 1 := by
   obtain ⟨⟨b, e⟩, he⟩ := (coordinateEquiv n (by omega)).symm.surjective (ψ (s n))
   change element n (by omega) b e = ψ (s n) at he
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · exfalso
     obtain ⟨u, hu⟩ := isUnit_of_odd a ha
     have hrot := aut_rotation hn ψ har (↑u⁻¹ * b)
@@ -96,7 +96,7 @@ theorem aut_pow_coords (hn : 4 ≤ n) (ψ : MulAut (SemidihedralGroup n)) {a b :
 
 theorem unit_eq_one_of_pow_odd (u : (ZMod (modulus n))ˣ) {m : ℕ} (hm : Odd m) (hu : u ^ m = 1) :
     u = 1 := by
-  have := modulus_neZero n
+  have := CFSG.Semidihedral.modulus_neZero n
   have h1 : orderOf u ∣ m := orderOf_dvd_of_pow_eq_one hu
   have htot : (modulus n).totient ∣ 2 ^ (n - 1 - 1) * (2 - 1) := by
     rw [modulus]
@@ -117,7 +117,7 @@ theorem unit_eq_one_of_pow_odd (u : (ZMod (modulus n))ˣ) {m : ℕ} (hm : Odd m)
 
 theorem aut_eq_one_of_pow_odd (hn : 4 ≤ n) (ψ : MulAut (SemidihedralGroup n)) {m : ℕ}
     (hm : Odd m) (hψ : ψ ^ m = 1) : ψ = 1 := by
-  have := modulus_neZero n
+  have := CFSG.Semidihedral.modulus_neZero n
   obtain ⟨a, ha, har⟩ := aut_r_coords hn ψ
   obtain ⟨b, hbs⟩ := aut_s_coords hn ψ ha har
   obtain ⟨hr, hs⟩ := aut_pow_coords hn ψ har hbs m
@@ -178,7 +178,7 @@ theorem sylow_normalizer_eq_mul_centralizer {G : Type*} [Group G] [Finite G] (hn
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have haut : IsPGroup 2 (MulAut (S : Subgroup G)) :=
     (semidihedral_automorphism_isPGroup hn).of_equiv (MulAut.congr fS)
-  obtain ⟨q, hq, hqg⟩ := CFSG.GorensteinWalter.hom_to_pGroup_image_on_sylow haut
+  obtain ⟨q, hq, hqg⟩ := image_on_sylow_of_pGroup haut
     (S : Subgroup G).normalizerMonoidHom (S.subtype (Subgroup.le_normalizer)) ⟨g, hg⟩
   rw [Sylow.coe_subtype] at hq
   refine ⟨q, hq, (q : G)⁻¹ * g, ?_, by group⟩

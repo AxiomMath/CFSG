@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSimpleQ
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerSemidihedralTwoComponents
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,7 +27,7 @@ instance pLayerCoreActionKernel_normal (Y : Type*) [Group Y] [Finite Y] :
   have hON : ∀ y : Y, y ∈ normalizer
       (((pPrimeCore 2 ↥(pLayer Y 2)).map (pLayer Y 2).subtype : Subgroup Y) : Set Y) := by
     intro y
-    apply UnbalancedGS.normalizer_le_normalizer_map_of_characteristic (pLayer Y 2)
+    apply normalizer_le_normalizer_map_characteristic (pLayer Y 2)
       (pPrimeCore 2 ↥(pLayer Y 2))
     rw [normalizer_eq_top_iff.mpr hEn]
     exact mem_top y
@@ -87,7 +88,7 @@ theorem mem_coreActionKernel_of_zstar {V : Subgroup G} (hV : ⁅V, V⁆ = V) {g 
   have hφ : ∀ u : V, ((φ u : V) : G) = g⁻¹ * u * g := fun u => by
     rw [Subgroup.normalizerMonoidHom_apply_apply_coe, inv_inv]
   set O := CFSG.Open.fusionOddCore ↥V with hOdef
-  have hOeq : O = pPrimeCore 2 ↥V := UnbalancingLocal.fusionOddCore_eq_pPrimeCore ↥V
+  have hOeq : O = pPrimeCore 2 ↥V := EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥V
   have hOφ : O.map φ.toMonoidHom = O := by
     rw [hOeq]
     exact pPrimeCore_map_iso 2 φ

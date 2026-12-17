@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P34OneAut
 public import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.GH74.GLS.Stage2.Final.ModelSPMain
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -77,7 +78,7 @@ theorem exists_outer_involution
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : Odd (Nat.card F) := by rcases hq8 with h | h <;> exact Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.GLS.Stage2.Final.ModelBlock.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h4 : 4 ≤ Nat.card F := by omega
   have hG := CFSG.GH74.GLS.Stage2.Final.ModelBlock.goodModel_sp h2 h5
   obtain ⟨S₀, hS₀⟩ := spSyl_PG h2 h5

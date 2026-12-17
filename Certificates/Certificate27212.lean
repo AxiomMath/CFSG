@@ -10,12 +10,6 @@ namespace CertificateChecks.Batch27212
 
 open CFSG.EvenSporadicStandard.G24Model CFSG.Fischer CertificateChecks.EvenSporG24
 
-theorem f4_eq {x y : F4} (h : x.code.val = y.code.val) : x = y := by
-  cases x
-  cases y
-  simp only [F4.mk.injEq]
-  exact Fin.ext h
-
 theorem genEntry_eq (j a b : Nat) :
     genEntry j a b = entL.getD (196 * j + 14 * a + b) 0 := by
   have hn : nLines = 1365 := rfl
@@ -35,12 +29,12 @@ theorem genOK_0 : genOK = true := by
   refine decide_eq_true ⟨fun i c a b => ?_, fun i c a b => ?_⟩
   · have hx := (h i i.2 c.code c.code.2 a a.2 b b.2).1
     rw [xCodeN, dite_eq_left ⟨i.2, c.code.2, a.2, b.2⟩] at hx
-    refine f4_eq (hx.trans ?_)
+    refine CFSG.Quasithin.H.L34Z.f4_eq_of_code (hx.trans ?_)
     rw [gEnt_code, genEntry_eq]
     rfl
   · have hy := (h i i.2 c.code c.code.2 a a.2 b b.2).2
     rw [yCodeN, dite_eq_left ⟨i.2, c.code.2, a.2, b.2⟩] at hy
-    refine f4_eq (hy.trans ?_)
+    refine CFSG.Quasithin.H.L34Z.f4_eq_of_code (hy.trans ?_)
     rw [gEnt_code, genEntry_eq]
     rfl
 
@@ -49,8 +43,5 @@ end CertificateChecks.Batch27212
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.EvenSporadicStandard.G24Model in
-theorem certificate27212 : genOK = true := CertificateChecks.Batch27212.genOK_0
 
 end Certificates

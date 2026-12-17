@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryExcludedTorus
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryExcludedGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -111,7 +113,7 @@ theorem mem_normalizer_root {v : G}
   have hvC := mem_normalizer_centralizer hvΔ
   have hvA' : v ∈ Subgroup.normalizer (A : Set G) := Subgroup.centralizer_le_normalizer _ hvA
   have hvR : R.map (MulAut.conj v).toMonoidHom = R :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (mem_normalizer_commutator hvC hvA')
+    Subgroup.mem_normalizer_iff_map_conj_eq.mp (mem_normalizer_commutator' hvC hvA')
   have hle : d.Fu.root.map (MulAut.conj v).toMonoidHom ≤ d.Fu.root := by
     refine le_of_isPGroup_of_le_sup (M := hullTorus d.Fu) (root_isPGroup d.Fu)
       (hullTorus_le_normalizer d.Fu) (hullTorus_isCyclic_odd d.Fu).2

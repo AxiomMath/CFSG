@@ -69,3 +69,14 @@ theorem eq_top_of_fifteen_le_card {K : Subgroup A5} (hK : 15 ≤ Nat.card K) : K
   omega
 
 end CFSG.EvenSporadicStandard.HNRecog.Fpf
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.ML1
+open CFSG.EvenSporadicStandard.HNRecog.Fpf
+
+public theorem card_A5 : Nat.card A5 = 60 := by
+  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]
+  decide
+
+end CFSG.EvenSporadicStandard.HNRecog.ML1

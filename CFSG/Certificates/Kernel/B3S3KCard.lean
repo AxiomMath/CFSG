@@ -20,8 +20,8 @@ include hw
 
 theorem perm_of_bfsK {ng N : ℕ} {G T E S : ℕ → ℕ} (hp : ∀ k < ng, permB n w (G k) = true)
     (hk : bfsK n w ng G N T E S = true) : allN N (fun i => permB n w (T i)) = true :=
-  Orb.allN_iff.2 (bfsK_points (fun y => permB n w y = true) (permB_id hw)
-    (fun _ hy k hk' => permB_pcomp hw (hp k hk') hy) hk).2.2.1
+  Orb.allN_iff.2 (bfsK_points (fun y => permB n w y = true) (Wit3.permB_one hw)
+    (fun _ hy k hk' => Wit3.permB_mul hw (hp k hk') hy) hk).2.2.1
 
 theorem caseOK_of_card {D : Data} {k : Case} {x : Array ℕ} (hD : D.n = n) {PA PB X : ℕ}
     (hA : D.A = unpack n w PA) (hB : D.B = unpack n w PB) (hPA : permB n w PA = true)

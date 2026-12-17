@@ -85,26 +85,6 @@ private theorem ggK1CLb_sp_label {nf r s : ℕ} {K : Type} [Field K] [Finite K]
   exact (tpbc_hasLabel_B_iff_C s nf _).mp
     (CFSG.LocalAnalysis.GLTheoremA.Y10GSympLabel.ggHasLabel_typeB hK e)
 
-private theorem ggK1CLb_qs_hasOrbit (nf : ℕ) (k : ggK1CCo_Kind) :
-    (ggK1CCo_kindOrbit nf k).qs = true → ggK1CCo_Kind.hasOrbit k = true := by
-  intro h
-  cases k with
-  | sp s => rfl
-  | sl m =>
-      cases m with
-      | zero => rfl
-      | succ m =>
-          cases m with
-          | zero => simp [ggK1CCo_kindOrbit] at h
-          | succ m => rfl
-  | su m =>
-      cases m with
-      | zero => rfl
-      | succ m =>
-          cases m with
-          | zero => simp [ggK1CCo_kindOrbit] at h
-          | succ m => rfl
-
 theorem ggK1CCo_kind_label {nf r : ℕ} {K : Type} [Field K] [Finite K]
     (kind : ggK1CCo_Kind) (H : Subgroup (StatedSp r K))
     (hq : CFSG.IsQuasisimple ↥H) (hm : ggK1CCo_Kind.Model nf kind H)
@@ -362,7 +342,7 @@ theorem ggK1CCo_family_of_blocks {p nf d r : ℕ} {K : Type} [Field K] [Finite K
     have hqs : (ggK1CCo_kindOrbit nf (B.kind i)).qs = true := (B.hqsKind i).mp hq
     have hk : B.kind i ∈ L.filter (fun k => ggK1CCo_Kind.hasOrbit k) := by
       rw [List.mem_filter]
-      exact ⟨hkindL i, ggK1CLb_qs_hasOrbit nf (B.kind i) hqs⟩
+      exact ⟨hkindL i, ggK1CPo_qs_hasOrbit nf (B.kind i) hqs⟩
     have hmem : ggK1CCo_kindOrbit nf (B.kind i) ∈
         (L.filter (fun k => ggK1CCo_Kind.hasOrbit k)).map (ggK1CCo_kindOrbit nf) :=
       List.mem_map.mpr ⟨B.kind i, hk, rfl⟩

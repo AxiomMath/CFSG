@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.J3.Chain
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -55,12 +56,6 @@ theorem eq_true_of_set!_eq_true {A : Array Bool} {i j : ℕ} {v : Bool}
   · rw [getElem!_neg _ j (by simpa using hj)] at h
     exact absurd h (by decide)
 
-theorem replicate_false_getElem! {k j : ℕ} : (Array.replicate k false)[j]! = false := by
-  by_cases hj : j < k
-  · rw [getElem!_pos _ j (by simpa using hj), Array.getElem_replicate]
-  · rw [getElem!_neg _ j (by simpa using hj)]
-    rfl
-
 section Deriv
 
 variable {n : ℕ} {T : Tree} {L : Array Table} {reps labs : Array ℕ} {S : Set ℕ}
@@ -93,7 +88,7 @@ theorem derivOK_sound {k c : ℕ} {steps : List (ℕ × ℕ)}
     · exact hc
     · rcases eq_true_of_set!_eq_true hj' with ⟨rfl, -⟩ | hj''
       · exact h0
-      · rw [replicate_false_getElem!] at hj''
+      · rw [replicate_getElem!_false] at hj''
         exact absurd hj'' (by decide)
   have hfold : ∀ (l : List (ℕ × ℕ)) (A : Array Bool), (∀ j, A[j]! = true → j ∈ S) →
       ∀ j, (l.foldl (derivStep n T L reps labs) A)[j]! = true → j ∈ S := by
@@ -102,7 +97,7 @@ theorem derivOK_sound {k c : ℕ} {steps : List (ℕ × ℕ)}
     | nil => intro A hA; exact hA
     | cons st l ih => intro A hA; exact ih _ (derivStep_inv hstep hA st)
   intro j hj
-  exact hfold steps _ hinit j ((allIn_eq_true.1 h) j (Nat.zero_le _) hj)
+  exact hfold steps _ hinit j ((KS.PK.mth_allIn_iff.1 h) j (Nat.zero_le _) hj)
 
 end Deriv
 

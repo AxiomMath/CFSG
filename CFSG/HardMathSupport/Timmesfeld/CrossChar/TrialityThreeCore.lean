@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldReduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -124,7 +126,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_coreFree (hp : p.Prime)
   intro f hf
   have hmf : m f * f⁻¹ ∈ N := by
     change MulAut.conj (m f * f⁻¹) ∈ M
-    rw [map_mul, map_inv, ← mul_conj_mul_inv]
+    rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
     have h1 : MulAut.conj f * m⁻¹ * (MulAut.conj f)⁻¹ ∈ M :=
       hMn _ (hconjC f hf) _ (inv_mem hm)
     have h2 := mul_mem hm h1
@@ -150,7 +152,7 @@ theorem isLocallyBalancedAbs_of_coreFree (hp : p.Prime)
   intro D hD hcard H hH _
   by_cases hDin : D ≤ innerAut K
   · exact (hin D hD hcard hDin).elim
-  · obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  · obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     have hx1 : x ≠ 1 := fun h => hxin (by rw [h]; exact one_mem _)
     exact localDeltaIn_eq_bot_of_coreFree hp hinj hH hxD hx1 (hcf x (hD.2 x hxD) hxin)
 

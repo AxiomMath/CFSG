@@ -2,6 +2,10 @@ module
 
 public import CFSG.Sporadic.Schreier.RuCentersMain
 public import Certificates.Certificate7152
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import Batteries.Data.Nat.Bitwise.Lemmas
+import Certificates.Kernel.SporSch.Ru.C2248P
 
 public noncomputable section
 
@@ -22,9 +26,9 @@ theorem ruU1Words_letters : ∀ k < 4, lettersOK 2 (ruU1Words.getD k []) = true 
 theorem rep_ruCW {w : List ℤ} (hw : lettersOK 2 w = true) :
     Rep 4060 (ruCW w) (evalSigned [ruC0, ruC1] w) := by
   have hinv : ∀ h < 2, Rep 4060 #[ruInv ruC0A, ruInv ruC1A][h]! ([ruC0, ruC1].getD h 1)⁻¹ :=
-    rep_pair_getD_inv (rep_ruInv rep_ruC0 ruBasic_check.2.2.2.2.2.2.1)
+    EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two_inv (rep_ruInv rep_ruC0 ruBasic_check.2.2.2.2.2.2.1)
       (rep_ruInv rep_ruC1 ruBasic_check.2.2.2.2.2.2.2.1)
-  exact rep_wordA_evalSigned (k := 2) (rep_pair_getD rep_ruC0 rep_ruC1) hinv w hw
+  exact rep_wordA_evalSigned (k := 2) (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruC0 rep_ruC1) hinv w hw
 
 theorem rep_ruU1Basis {k : ℕ} (hk : k < 4) :
     Rep 4060 (ruU1BasisA k) (ruU1Basis k) :=
@@ -66,16 +70,9 @@ theorem ruU1Elt_zero : ruU1Elt 0 = 1 := by simp [ruU1Elt]
 
 theorem ruU1Elt_one : ruU1Elt 1 = ruZ := by simp [ruU1Elt]
 
-theorem xor_lt_32 {i j : ℕ} (hi : i < 32) (hj : j < 32) : i ^^^ j < 32 :=
-  Nat.xor_lt_two_pow (n := 5) hi hj
-
-theorem eq_of_xor_eq_zero {i j : ℕ} (h : i ^^^ j = 0) : i = j := by
-  calc i = i ^^^ (i ^^^ j) := by rw [h, Nat.xor_zero]
-    _ = j := by rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-
 theorem ruU1Elt_mul {i j : ℕ}
     (hi : i < 32) (hj : j < 32) : ruU1Elt i * ruU1Elt j = ruU1Elt (i ^^^ j) :=
-  eq_of_eqA (rep_compA (rep_ruU1Arr hi) (rep_ruU1Arr hj)) (rep_ruU1Arr (xor_lt_32 hi hj))
+  eq_of_eqA (rep_compA (rep_ruU1Arr hi) (rep_ruU1Arr hj)) (rep_ruU1Arr (xor_lt32 hi hj))
     (Certificates.certificate7152.2.1 i hi j hj)
 
 theorem ruU1Elt_ne_one {i : ℕ}
@@ -87,19 +84,13 @@ theorem ruU1Elt_ne_one {i : ℕ}
 theorem ruU1Elt_inj {i j : ℕ}
     (hi : i < 32) (hj : j < 32) (h : ruU1Elt i = ruU1Elt j) : i = j := by
   by_contra hne
-  have h0 : 0 < i ^^^ j := Nat.pos_of_ne_zero fun h' => hne (eq_of_xor_eq_zero h')
-  apply ruU1Elt_ne_one (xor_lt_32 hi hj) h0
+  have h0 : 0 < i ^^^ j := Nat.pos_of_ne_zero fun h' => hne (Nat.eq_of_xor_eq_zero h')
+  apply ruU1Elt_ne_one (xor_lt32 hi hj) h0
   rw [← ruU1Elt_mul hi hj, h, ruU1Elt_mul hj hj, Nat.xor_self, ruU1Elt_zero]
 
 theorem ruU1Sig_lt : ∀ k < 4, ∀ i < 32, (ruU1Sig.getD k []).getD i 0 < 32 := by decide
 
 theorem ruU1Tau_lt : ∀ m < 7, ruU1Tau.getD m 0 < 32 := by decide
-
-theorem ruSGens_getD_mem' (k : ℕ) : ruSGens.getD k 1 ∈ ruS := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : ruSGens[k]? with
-  | none => exact ruS.one_mem
-  | some g => exact Subgroup.subset_closure (List.mem_of_getElem? h)
 
 theorem ruSGens_conj_ruU1Elt
     {k i : ℕ} (hk : k < 4) (hi : i < 32) :
@@ -129,7 +120,7 @@ theorem ruCommS_eq :
   have hs := rep_ruSGens 0 (by norm_num)
   have hsi := rep_ruInv hs (ruBasic_check.2.2.2.2.2.2.2.2.2.2.2.2.1 0 (by norm_num))
   have he := rep_ruEElt (i := 2) (by norm_num)
-  have hei := rep_ruInv he (ruE_check.2.2.2.2.1 2 (by norm_num))
+  have hei := rep_ruInv he (CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.1 2 (by norm_num))
   exact eq_of_eqA (rep_compA (rep_compA (rep_compA hs he) hsi) hei) rep_ruZ
     (Certificates.certificate7152.2.2.2.2.2.2.2.1)
 
@@ -162,16 +153,6 @@ theorem ruOdd_pow {k : ℕ}
   have e3 := eq_of_eqA hpb rep_idA hb
   exact ⟨h9.1, h9.2.1, h9.2.2.1, e1, e2, e3⟩
 
-theorem mem_zpowers_ruZ
-    {w : Equiv.Perm (Fin 4060)} (hw : w ∈ Subgroup.zpowers ruZ) : w = 1 ∨ w = ruZ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have hz2 : ruZ ^ 2 = 1 := by rw [← orderOf_ruZ]; exact pow_orderOf_eq_one ruZ
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [show (m + m : ℤ) = 2 * m by ring, zpow_mul, zpow_two, ← pow_two, hz2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, ← pow_two, hz2, one_zpow, one_mul]
-
 theorem u1_eq_of_comm
     {x : Equiv.Perm (Fin 4060)} (hx : x ∈ ruS)
     (hc : ∀ j ∈ ruJ, x * j * x⁻¹ * j⁻¹ ∈ Subgroup.zpowers ruZ) : ∃ i < 32, x = ruU1Elt i := by
@@ -187,7 +168,7 @@ theorem u1_eq_of_comm
     have hjC := ruJ_leC hjJ
     rw [← ruResFPerm_mul hxC hjC, ← ruResFPerm_mul hjC hxC,
       ← ruResFPerm_mul ruZ_memC (mul_mem hjC hxC)]
-    rcases mem_zpowers_ruZ (hc _ hjJ) with h | h
+    rcases QuasithinUnique.Vol2Native.L239.RuPairs.eq_one_or_of_mem_zpowers_ruZ (hc _ hjJ) with h | h
     · left
       congr 1
       calc x * ruJGens.getD j 1 = x * ruJGens.getD j 1 * x⁻¹ * (ruJGens.getD j 1)⁻¹ *
@@ -235,11 +216,11 @@ theorem ruU1Span_lt {a b : ℕ} (ha : a < 32) (hb : b < 32) : ∀ w ∈ ruU1Span
   · norm_num
   · norm_num
   · exact ha
-  · exact xor_lt_32 ha h1
+  · exact xor_lt32 ha h1
   · exact hb
-  · exact xor_lt_32 hb h1
-  · exact xor_lt_32 ha hb
-  · exact xor_lt_32 (xor_lt_32 ha hb) h1
+  · exact xor_lt32 hb h1
+  · exact xor_lt32 ha hb
+  · exact xor_lt32 (xor_lt32 ha hb) h1
 
 theorem ruZ_mem_ruESub :
     ruZ ∈ ruESub :=
@@ -326,7 +307,7 @@ theorem eq_ruESub_of_le
       · exact hbE
       · exact hxor _ _ hb32 h1 hbE hz'
       · exact hxor _ _ hc32 hb32 hcE hbE
-      · exact hxor _ _ (xor_lt_32 hc32 hb32) h1 (hxor _ _ hc32 hb32 hcE hbE) hz'
+      · exact hxor _ _ (xor_lt32 hc32 hb32) h1 (hxor _ _ hc32 hb32 hcE hbE) hz'
     set F : Finset (Equiv.Perm (Fin 4060)) := (ruU1Span c b).toFinset.image ruU1Elt with hF
     have hFcard : F.card = 8 := by
       rw [hF, Finset.card_image_of_injOn, List.toFinset_card_of_nodup hnd]
@@ -347,7 +328,7 @@ theorem eq_ruESub_of_le
       exact ⟨w, List.mem_toFinset.mp hw, rfl⟩
     have hσ : ∀ k < 4, ∀ w ∈ ruU1Span c b, (ruU1Sig.getD k []).getD w 0 ∈ ruU1Span c b := by
       intro k hk w hw
-      have h2 := (Subgroup.mem_normalizer_iff.mp (hS (ruSGens_getD_mem' k)) _).mp (hWmem w hw)
+      have h2 := (Subgroup.mem_normalizer_iff.mp (hS (Sporadic.RuSchreier.ruSGens_getD_mem k)) _).mp (hWmem w hw)
       rw [ruSGens_conj_ruU1Elt hk (hWlt w hw)] at h2
       obtain ⟨w', hw', he⟩ := hEq _ h2
       rwa [ruU1Elt_inj (ruU1Sig_lt k hk w (hWlt w hw)) (hWlt w' hw') he]

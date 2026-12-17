@@ -12,11 +12,6 @@ open Subgroup CFSG.Blueprint Certificates.OmegaInv Certificates.OmegaT11
 
 variable {G : Type} [Group G]
 
-private theorem t11x_conjugate_inv (L : Subgroup G) (h : G) :
-    CFSG.conjugate (CFSG.conjugate L h) h⁻¹ = L := by
-  ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff, show h * (h⁻¹ * x * h⁻¹⁻¹) * h⁻¹ = x by group]
-
 theorem asc82Step1110Type_of
     (hp : Asc82Pre11) : Asc82Step1110Type := by
   intro G _ _ t L S z K1 K2 T R hctx h hh hsS hty
@@ -36,7 +31,7 @@ theorem asc82Step1110Type_of
   have hvty := t11_type_v D F' hF' h₁s h₂s h₁t h₂t h₁3 h₂3 hsq hne hprod
   have huL : h * (y₁ * y₂ * z') * h⁻¹ ∈ L := (mem_conjugate_iff L h _).1 hv
   have hu := inducesTypeSome_conjugate hvty h⁻¹
-  rw [t11x_conjugate_inv, inv_inv] at hu
+  rw [Quasithin.H13.conjugate_conjugate_inv', inv_inv] at hu
   refine t11_no_conj_i2m hp hctx.toSec10Ctx hctx.hyp huL hu ⟨h * l * h⁻¹, ?_⟩
   calc (h * l * h⁻¹)⁻¹ * t * (h * l * h⁻¹)
       = h * (h⁻¹ * t * h) * ((h⁻¹ * t * h)⁻¹ * l⁻¹ * (h⁻¹ * t * h) * l) * h⁻¹ := by group

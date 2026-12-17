@@ -5,6 +5,7 @@ public import CFSG.CGT.T75O.Fix
 public import CFSG.CGT.T75O.Orders
 public import CFSG.CGT.T75E.UtiInd
 public import CFSG.CGT.T75G.Sec68Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,18 +13,6 @@ namespace CFSG.CGT.T75O
 
 open CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.ARS CFSG.Blueprint
   CFSG.Assembly.LowTwoRank CFSG.CGT.T75G CFSG.CGT.T75E
-
-theorem exists_ne_zero_one {E : Type} [Field E] [Finite E] (h : 3 ≤ Nat.card E) :
-    ∃ l : E, l ≠ 0 ∧ l ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hsurj : Function.Surjective fun b : Bool => if b then (1 : E) else 0 := fun l => by
-    by_cases hl : l = 0
-    · exact ⟨false, by simp [hl]⟩
-    · exact ⟨true, by simp [hcon l hl]⟩
-  have h1 := Nat.card_le_card_of_surjective _ hsurj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at h1
-  omega
 
 
 namespace Cfg56
@@ -47,7 +36,7 @@ theorem false_of_setup {R : Set (Subgroup G)} {A₀ P P' : Subgroup G}
       subst hm1
       exact h23 ⟨by rw [hq]; norm_num, by rw [hL]; norm_num⟩
     have hω : ∃ ω : GaloisField 2 m, ω ≠ 0 ∧ ω ≠ 1 :=
-      exists_ne_zero_one (by
+      exists_ne_zero_ne_one_of_three_le_card (by
         rw [hE]
         calc 3 ≤ 2 ^ 2 := by norm_num
           _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) h2)

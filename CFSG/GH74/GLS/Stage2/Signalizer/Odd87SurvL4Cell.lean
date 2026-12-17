@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SurvL4Out
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SympL4Surv
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL4
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -13,10 +14,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 
   CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification.PerfectAutomorphisms (onCenterQuotient onCenterQuotient_apply_mk)
 open scoped commutatorElement
-
-theorem FL4.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : FL4 Y) : FL4 Y' := by
-  obtain ⟨p, f, hp, hf, hp2, hq, hm⟩ := h
-  exact ⟨p, f, hp, hf, hp2, hq, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
 
 theorem transport_core_hyp {K K' : Type} [Group K] [Group K'] (e : K ≃* K') {α : MulAut K}
     {α' : MulAut K'} (hαα' : ∀ x, e (α x) = α' (e x)) {XT : Subgroup K}
@@ -61,10 +58,10 @@ theorem cell87Surv_FL4 (hCore : L4SurvCore) : Cell87Surv FL4 := by
   have hzb2 := hd.z2
   set zb : Sec H₀ H₁ := zSec z H₀ hz H₁ with hzb
   set K : Subgroup (Sec H₀ H₁) := layer (Sec H₀ H₁) with hK
-  have hKn : K.Normal := layer_normal
+  have hKn : K.Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   let eq0 : (↥K ⧸ center ↥K) ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have hFK : FL4 ↥K := FL4.of_mulEquiv eq0 hF
+  have hFK : FL4 ↥K := Ivk8.BT.FL4.of_mulEquiv' eq0 hF
   let α : MulAut ↥K := layerAut zb
   have hα2 : α * α = 1 := by
     refine MulEquiv.ext fun s => ?_

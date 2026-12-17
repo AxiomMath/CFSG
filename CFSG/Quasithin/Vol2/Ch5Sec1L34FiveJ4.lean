@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M3
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenMain
 public import CFSG.Quasithin.Vol2.KGFactHeInspJ4
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -59,10 +61,6 @@ theorem card_eq_card_ker_mul_card_map {G G' : Type*} [Group G] [Group G'] [Finit
     rw [h1, h4, ← h2, mul_assoc]
   exact Nat.eq_of_mul_eq_mul_right hpos h5
 
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem alt5_le_of_sixty_dvd {K : Subgroup (Equiv.Perm (Fin 5))} (hK : 60 ∣ Nat.card K) :
     alternatingGroup (Fin 5) ≤ K := by
   have h120 : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
@@ -89,7 +87,7 @@ theorem noFiveOver_of_sylow {W : Type} [Group W] [Finite W] {P₀ : Subgroup W}
     (hP₀ : IsSylowTwoOf P₀ ⊤)
     (h : ∀ H : Subgroup W, P₀ ≤ H → Nat.card H ≠ 5 * Nat.card P₀) : NoFiveOver W := by
   intro S H hS hSH hcard
-  obtain ⟨c, hc⟩ := CFSG.QuasithinUnique.L246C127.exists_conj_of_isSylowTwoOf' hS hP₀
+  obtain ⟨c, hc⟩ := L32A.C.SkPf.exists_map_conj_eq hS hP₀
   have hPH : P₀ ≤ H.map (MulAut.conj c).toMonoidHom := by
     rw [← hc]
     exact Subgroup.map_mono hSH
@@ -100,7 +98,7 @@ theorem noFiveOver_of_sylow {W : Type} [Group W] [Finite W] {P₀ : Subgroup W}
 theorem noFiveOver_of_mulEquiv {W W' : Type} [Group W] [Group W'] (e : W ≃* W')
     (h : NoFiveOver W) : NoFiveOver W' := by
   intro S H hS hSH hcard
-  refine h _ _ (isSylowTwoOf_map_mulEquiv e.symm hS) (Subgroup.map_mono hSH) ?_
+  refine h _ _ (F431.U42.isSylowTwoOf_top_map' e.symm hS) (Subgroup.map_mono hSH) ?_
   rw [Subgroup.card_map_of_injective e.symm.injective,
     Subgroup.card_map_of_injective e.symm.injective]
   exact hcard
@@ -229,7 +227,7 @@ theorem false_of_le_M3
   have hPbA : Nat.card ↥((P0.subgroupOf M3).map (rho3 hF) ⊓ alternatingGroup (Fin 5)) = 4 := by
     have h1 := A4.isSylowTwoOf_inf_normal hPbI hA5I hA5n
     have h2 := card_eq_of_isSylowTwoOf_top (CFSG.Quasithin.isSylowTwoOf_top_subgroupOf h1)
-      (k := 2) (m := 15) (by rw [card_alt5]; norm_num) (by decide)
+      (k := 2) (m := 15) (by rw [card_alternatingGroup_fin_five]; norm_num) (by decide)
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv] at h2
   have hPbR : (P0.subgroupOf M3).map (rho3 hF) ⊓ alternatingGroup (Fin 5) ≤
       (Y.subgroupOf M3).map (rho3 hF) ⊓ alternatingGroup (Fin 5) :=
@@ -247,7 +245,7 @@ theorem false_of_le_M3
   have h60 : n ∣ 60 := by
     have := Subgroup.card_dvd_of_le
       (inf_le_right : (Y.subgroupOf M3).map (rho3 hF) ⊓ alternatingGroup (Fin 5) ≤ _)
-    rwa [card_alt5] at this
+    rwa [card_alternatingGroup_fin_five] at this
   have hY' : n ∣ 5 * 2 ^ 21 := by
     have h1 : Nat.card ((Y.subgroupOf M3).map (rho3 hF)) ∣ Nat.card ↥(Y.subgroupOf M3) :=
       Subgroup.card_map_dvd _ _
@@ -267,10 +265,10 @@ theorem false_of_le_M3
     have h1 := Subgroup.card_mul_index (((Y.subgroupOf M3).map (rho3 hF) ⊓
       alternatingGroup (Fin 5)).subgroupOf (alternatingGroup (Fin 5)))
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv, ← hn, h20,
-      card_alt5] at h1
+      card_alternatingGroup_fin_five] at h1
     omega
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  exact index_ne_three_of_isSimpleGroup (by rw [card_alt5]; norm_num) _ hidx
+  exact index_ne_three_of_isSimpleGroup (by rw [card_alternatingGroup_fin_five]; norm_num) _ hidx
 
 theorem false_of_P0_le
     {Y : Subgroup J} (hPY : P0 ≤ Y) (hY : Nat.card Y = 5 * 2 ^ 21) : False := by
@@ -312,8 +310,8 @@ theorem fiveRigid_J4
   have hcne : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .J4) ≠ 2 := by
     rw [hcard]
     norm_num
-  have hZ := center_eq_bot_of_card_not_prime
-    (W := CFSG.Blueprint.NativeSporadic.Carrier .J4) fun hp =>
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
+    (Y := CFSG.Blueprint.NativeSporadic.Carrier .J4) fun hp =>
       hcne ((hp.eq_one_or_self_of_dvd 2 hc2).resolve_left (by norm_num)).symm
   have hno : NoFiveOver J := noFiveOver_J
   have h1 : NoFiveOver (CFSG.Blueprint.NativeSporadic.Carrier .J4) :=

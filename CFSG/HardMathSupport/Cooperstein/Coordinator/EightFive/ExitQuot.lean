@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ExitCent
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Base7Sec
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ModuleSec
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.NineCore
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -66,14 +67,14 @@ theorem sixteen_le_card (hV : ∀ v : V, v ^ 2 = 1) (hn : 8 ≤ n) (hψ : Functi
     calc ρ' d * (ρ' c₁ * ρ' c₂) * (ρ' d)⁻¹ =
           (ρ' d * ρ' c₁ * (ρ' d)⁻¹) * (ρ' d * ρ' c₂ * (ρ' d)⁻¹) := by group
       _ = ρ' c₁ * ρ' c₂ ^ 2 := by rw [g₁, g₂, hinv]
-  rw [f₁, Subgroup.card_bot, one_mul, ← hconj, card_fixV_zpowers_conj] at hcard
+  rw [f₁, Subgroup.card_bot, one_mul, ← hconj, LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj] at hcard
   set c := Nat.card (fixV (Subgroup.zpowers (ρ' c₁ * ρ' c₂)))
   have hP3 : IsPGroup 3 (Subgroup.zpowers (ρ' c₁)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime h₁ hx₁, pow_one])
   have hst : Subgroup.zpowers (ρ' c₁) ≤ stabSub (fixV (Subgroup.zpowers (ρ' c₁ * ρ' c₂))) := by
-    refine B1.le_stabSub_of_invariant fun k hk w hw => ?_
+    refine Quasithin.le_stabSub_of_forall fun k hk w hw => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-    rw [mem_fixV_zpowers_iff] at hw ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hw ⊢
     have hcomm : Commute (ρ' c₁ ^ j) (ρ' c₁ * ρ' c₂) :=
       ((Commute.refl (ρ' c₁)).mul_right c₁₂).zpow_left j
     have h1 : (ρ' c₁ ^ j) ((ρ' c₁ * ρ' c₂) w) = (ρ' c₁ * ρ' c₂) ((ρ' c₁ ^ j) w) :=
@@ -86,7 +87,7 @@ theorem sixteen_le_card (hV : ∀ v : V, v ^ 2 = 1) (hn : 8 ≤ n) (hψ : Functi
     rw [← card_eq_two_pow_rk hV]
     exact Subgroup.card_subgroup_dvd_card _
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hev : Even i := Proving.two_pow_mod_three_even i (by rw [← hi]; exact hmod)
+  have hev : Even i := even_of_two_pow_mod_three i (by rw [← hi]; exact hmod)
   obtain ⟨k, rfl⟩ := hev
   have hk : 1 ≤ k := by
     by_contra hk0
@@ -98,10 +99,6 @@ theorem sixteen_le_card (hV : ∀ v : V, v ^ 2 = 1) (hn : 8 ≤ n) (hψ : Functi
     _ ≤ 2 ^ (k + k) * 2 ^ (k + k) :=
         Nat.mul_le_mul (Nat.pow_le_pow_right (by norm_num) (by omega))
           (Nat.pow_le_pow_right (by norm_num) (by omega))
-
-omit [Finite V] in
-theorem le_stabSub_top' (K : Subgroup (MulAut V)) : K ≤ stabSub (⊤ : Subgroup V) :=
-  fun _ _ _ => by simp only [Subgroup.mem_top]
 
 theorem exists_quot (hV : ∀ v : V, v ^ 2 = 1) (h5 : 5 ≤ n) (hψ : Function.Injective ψ)
     (hA : alternatingGroup (Fin n) ≤ ψ.range)
@@ -119,7 +116,7 @@ theorem exists_quot (hV : ∀ v : V, v ^ 2 = 1) (h5 : 5 ≤ n) (hψ : Function.I
           Nat.card W ≤ Nat.card B' * Nat.card (fixV B') ∧
           ∀ b : ↥G, (b : MulAut W) ∈ B' ↔ ∃ a : ↥H, (a : MulAut V) ∈ B ∧ e a = b := by
   set C₀ := fixV (altPre ψ) with hC₀
-  have hH₀ : H ≤ stabSub C₀ := le_stabSub_fixV le_normalizer_altPre
+  have hH₀ : H ≤ stabSub C₀ := FixVLat.le_stabSub_fixV_of_le_normalizer le_normalizer_altPre
   have hH₁ : H ≤ stabSub (⊤ : Subgroup V) := le_stabSub_top' H
   have hpow3 : ∀ y : ↥H, (ψ y).IsThreeCycle → (y : MulAut V) ^ 3 = 1 := fun y hy => by
     have h1 : y ^ 3 = 1 := hψ (by rw [map_pow, map_one, ← hy.orderOf, pow_orderOf_eq_one])
@@ -177,7 +174,7 @@ theorem exists_quot (hV : ∀ v : V, v ^ 2 = 1) (h5 : 5 ≤ n) (hψ : Function.I
     rw [eq_bot_iff]
     intro w hw
     obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective w
-    rw [mem_fixV_zpowers_iff, he, secHom_mk, mk_eq_mk_sec_iff] at hw
+    rw [Quasithin.mem_fixV_zpowers_iff_apply, he, secHom_mk, mk_eq_mk_sec_iff] at hw
     rw [Subgroup.mem_bot, mk_eq_one_sec_iff]
     exact mem_of_mul_inv_mem hV (hpow3 h hx3) (hC h hx3) hw
   ·

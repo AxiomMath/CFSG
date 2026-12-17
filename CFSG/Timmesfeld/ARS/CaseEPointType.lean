@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.ARS.CaseEPointCount
 public import CFSG.Timmesfeld.ARS.ExclNSClassical
 public import CFSG.Timmesfeld.ARS.ExclNSPointDefs
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 

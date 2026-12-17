@@ -1287,7 +1287,7 @@ public theorem remark_1_5 {G : Type u} [Group G] [Fintype G] {δ ε : ClassFunct
     rcases hb_mem with h | h <;> simp [h]
   have hδδ : scalarProduct G δ δ = (2 : ℂ) := by simpa [normSq] using hδ2
   have hεε : scalarProduct G ε ε = (2 : ℂ) := by simpa [normSq] using hε2
-  have hχχ : scalarProduct G χ χ = 1 := irreducible_scalarProduct_self hχ
+  have hχχ : scalarProduct G χ χ = 1 := scalarProduct_irreducible_self hχ
   have hδχ : scalarProduct G δ χ = (a : ℂ) := by
     calc
       scalarProduct G δ χ = star (scalarProduct G χ δ) := by
@@ -1347,7 +1347,7 @@ public theorem remark_1_5 {G : Type u} [Group G] [Fintype G] {δ ε : ClassFunct
     all_goals simp [scalarProduct_neg_left, scalarProduct_neg_right, hz] at hδ₁ε₁_ne
   have hξη_eq : ξ = η := by
     by_contra hne
-    exact hξη_ne (irreducible_scalarProduct_of_ne hξ hη hne)
+    exact hξη_ne (scalarProduct_irreducible_orthogonal hξ hη hne)
   have hηcase' : ε₁ = ξ ∨ ε₁ = -ξ := by
     rw [← hξη_eq] at hηcase
     exact hηcase
@@ -1361,7 +1361,7 @@ public theorem remark_1_5 {G : Type u} [Group G] [Fintype G] {δ ε : ClassFunct
   have habcd : (a : ℂ) * (b : ℂ) + (c : ℂ) * (d : ℂ) = 0 := by
     rw [hδc, hεd] at hδ₁ε₁
     simp [scalarProduct_smul_left, scalarProduct_smul_right,
-      irreducible_scalarProduct_self hξ] at hδ₁ε₁
+      scalarProduct_irreducible_self hξ] at hδ₁ε₁
     linear_combination hδ₁ε₁
   have hdegree : (c : ℂ) * ξ 1 + (a : ℂ) * χ 1 =
       (d : ℂ) * ξ 1 + (b : ℂ) * χ 1 := by

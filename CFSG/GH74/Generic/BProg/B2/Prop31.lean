@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.BProg.B2.GHTrichotomy
 public import CFSG.GH74.Generic.BProg.BpGeneral
 import CFSG.GH74.Generic.BProg.Stage1Split
 public import CFSG.GH74.Generic.BProg.Stage2Frozen
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -43,7 +45,7 @@ theorem faithful_of_simple {G : Type} [Group G] [Finite G] {x : G} {K A M P Q H 
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (hn g g.2).symm
-  rw [GHTrichotomy.center_eq_bot_of_simple_nonab hsimple (barIn_nonabelian hs h3),
+  rw [center_eq_bot_of_simple' hsimple (barIn_nonabelian hs h3),
     Subgroup.mem_bot] at hcen
   exact congrArg Subtype.val hcen
 
@@ -94,60 +96,6 @@ theorem isQuasisimple_of_isCompIn {Y : Type*} [Group Y] {C K : Subgroup Y} (h : 
     IsQuasisimple ↥K :=
   CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1) h.2.1
 
-theorem normal_le_center_of_odd {Q : Type*} [Group Q] [Finite Q] (hQ : IsQuasisimple Q)
-    {Z : Subgroup Q} (hZ : Z.Normal) (hodd : Odd (Nat.card Z)) : Z ≤ center Q := by
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ hZ with h | h
-  · exfalso
-    have hsolvZ : Group.IsSolvable ↥Z := CFSG.Milestones.odd_order_solvable hodd
-    rw [h] at hsolvZ
-    have hsolQ : Group.IsSolvable Q := Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.topEquiv (G := Q)).symm.toMonoidHom) (Subgroup.topEquiv (G := Q)).symm.injective
-    have := hQ.1
-    have := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-    exact Group.IsPerfect.not_isSolvable _ hsolQ
-  · exact h
-
-theorem exists_odd_quotient_equiv {K L : Type*} [Group K] [Group L] [Finite K] (φ : K →* L)
-    (hφ : Function.Surjective φ) (hker : φ.ker ≤ pPrimeCore 2 K) :
-    ∃ (Z : Subgroup L) (_ : Z.Normal), Odd (Nat.card Z) ∧
-      Nonempty ((K ⧸ pPrimeCore 2 K) ≃* (L ⧸ Z)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N := pPrimeCore 2 K
-  have hNn : N.Normal := pPrimeCore_normal
-  have hZn : (N.map φ).Normal := hNn.map φ hφ
-  refine ⟨N.map φ, hZn, ?_, ?_⟩
-  · exact Odd.of_dvd_nat (Nat.coprime_two_left.1 pPrimeCore_coprime_card) (Subgroup.card_map_dvd _ _)
-  · let ψ : K →* L ⧸ N.map φ := (QuotientGroup.mk' (N.map φ)).comp φ
-    have hψ : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp hφ
-    have hψker : ψ.ker = N := by
-      ext k
-      constructor
-      · intro hk
-        have hk' : φ k ∈ N.map φ := (QuotientGroup.eq_one_iff _).1 hk
-        obtain ⟨n, hn, hnk⟩ := hk'
-        have hmem : n⁻¹ * k ∈ φ.ker := by
-          rw [MonoidHom.mem_ker, map_mul, map_inv, hnk, inv_mul_cancel]
-        have h2 := hker hmem
-        have h3 := N.mul_mem hn h2
-        simpa using h3
-      · intro hk
-        exact (QuotientGroup.eq_one_iff _).2 ⟨k, hk, rfl⟩
-    exact ⟨(QuotientGroup.quotientMulEquivOfEq hψker.symm).trans
-      (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
-
-theorem ker_le_pPrimeCore {G : Type} [Group G] [Finite G] {K M : Subgroup G} (hKM : K ≤ M) :
-    ((QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (Subgroup.inclusion hKM)).ker ≤
-      pPrimeCore 2 ↥K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set f := (QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (Subgroup.inclusion hKM) with hf
-  have hker : f.ker = (pPrimeCore 2 ↥M).comap (Subgroup.inclusion hKM) := by
-    rw [hf, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-  have hcop : Nat.Coprime 2 (Nat.card f.ker) := by
-    rw [hker]
-    exact (pPrimeCore_coprime_card (p := 2) (G := ↥M)).coprime_dvd_right
-      (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective hKM))
-  exact le_sSup ⟨MonoidHom.normal_ker f, hcop⟩
-
 theorem exists_shape {G : Type} [Group G] [Finite G] {x : G} {K A M P Q : Subgroup G}
     (hs : Stage2Setup G x K A M P Q) (hKM : K ≤ M) (hq : IsQuasisimple ↥(barIn M K)) :
     ∃ Z : Subgroup ↥(barIn M K), Z ≤ center ↥(barIn M K) ∧ Odd (Nat.card ↥Z) ∧
@@ -159,9 +107,9 @@ theorem exists_shape {G : Type} [Group G] [Finite G] {x : G} {K A M P Q : Subgro
     rintro ⟨y, m, hm, rfl⟩
     exact ⟨⟨m, hm⟩, rfl⟩
   have hker : φ.ker ≤ pPrimeCore 2 ↥K :=
-    (MonoidHom.ker_codRestrict _ _ _).le.trans (ker_le_pPrimeCore hKM)
+    (MonoidHom.ker_codRestrict _ _ _).le.trans (ComponentClassification.FooteLit.ker_le_pPrimeCore hKM)
   obtain ⟨Z, hZ, hodd, ⟨e⟩⟩ := exists_odd_quotient_equiv φ hφs hker
-  exact ⟨Z, normal_le_center_of_odd hq hZ hodd, hodd, hZ,
+  exact ⟨Z, Quasithin.Gold14610.normal_le_center_of_odd hq hZ hodd, hodd, hZ,
     QShapeNS.of_mulEquiv e (qShapeNS_of_isSource2 hs.src)⟩
 
 end Prop31

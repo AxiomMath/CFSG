@@ -1,10 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H2017LFacts
-public import CFSG.Open.GriessSchurMultipliers
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.GH74.Generic.BProg.B2.L2Cover
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
+import CFSG.LieType.Steinberg.CentralExt.PSLAlternating
 
 public section
 
@@ -31,7 +31,7 @@ theorem I2017LieCenterL62_holds :
       (CFSG.RankThree.PartTwo.Census.typeAGroupEquivProjSL 5 gfTwoPP hv).trans
         ((CFSG.PGLModel.projSLEquivStatedProj 6 (GaloisField 2 1)).trans
           (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 6 (GaloisField 2 1)).symm)
-    obtain ⟨-, ⟨hm⟩⟩ := CFSG.Open.Thm.griess_schur_multipliers_psl 2 1 6 (by norm_num) (by norm_num)
+    obtain ⟨-, ⟨hm⟩⟩ := LieType.Steinberg.CentralExt.SLClosed.griess_psl 2 1 6 (by norm_num) (by norm_num)
       (fun h => absurd h (by norm_num))
     have : Subsingleton (ZMod (Nat.gcd 6 (2 ^ 1 - 1))) := ZMod.subsingleton_iff.mpr (by norm_num)
     have : Subsingleton (ZMod (CFSG.Open.griessPSLExceptional 6 (2 ^ 1)).1) :=
@@ -54,7 +54,7 @@ theorem I2017LieCenterL62_holds :
         (hopfMultiplierEquivGriess Y).symm.toEquiv.subsingleton
       exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
     have hqs : CFSG.IsQuasisimple Q :=
-      CFSG.GH74.GLS.Stage2.Local.isQuasisimple_of_perfect_simple' hQ.1 hQ.2
+      QuasithinUnique.Ch1.isQuasisimple_of_perfect_simple hQ.1 hQ.2
     have hdvd := CFSG.GH74.Generic.BProg.B2.L2Cover.card_center_dvd_card_hopfMultiplier_qs
       (K := Q) hqs e
     have h1 := hY _ ψ

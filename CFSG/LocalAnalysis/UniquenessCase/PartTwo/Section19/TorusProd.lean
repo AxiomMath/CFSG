@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusThree
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 import CFSG.LieType.Ree.SuzukiSplitTorusCentralizers
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,7 +18,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
-private theorem tcpr_exists_sl2 {Y : Type} [Group Y] {n : ℕ} (h : IsL2 Y n) :
+public theorem tcpr_exists_sl2 {Y : Type} [Group Y] {n : ℕ} (h : IsL2 Y n) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ n ∧
       Nonempty (Y ≃* Matrix.SpecialLinearGroup (Fin 2) F) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
@@ -34,9 +38,6 @@ theorem centralizer_of_pow_eq_one_of_isL2 {Y : Type} [Group Y] {n : ℕ} (hY : I
   rw [← CFSG.LocalAnalysis.EvenBN.Common.centralizer_zpowers]
   exact ⟨CFSG.LocalAnalysis.EvenBN.Common.isMulCommutative_centralizer_zpowers e ha1 ha',
     by rw [CFSG.LocalAnalysis.EvenBN.Common.card_centralizer_zpowers e ha1 ha', hF]⟩
-
-private theorem tcpr_odd (n : ℕ) (hn : n ≠ 0) : Odd (2 ^ n - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow ((Nat.even_pow' hn).2 even_two) odd_one
 
 private theorem tcpr_exists_prime_pow {Y : Type} [Group Y] {m : ℕ} (hm : Odd m) {a : Y}
     (ha1 : a ≠ 1) (ha : a ^ m = 1) :
@@ -77,7 +78,7 @@ private theorem tcpr_sz_prime {Y : Type} [Group Y] {n : ℕ}
   obtain ⟨⟨g, hg⟩, hcomm⟩ :=
     (CFSG.LieType.Ree.suzuki_split_torus_odd_prime_centralizers hK).2 r hr hr2 hrn (e b) hbo
   have hmap : (centralizer ({b} : Set Y)).map e.toMonoidHom = centralizer {e b} := by
-    rw [CFSG.LocalAnalysis.EvenBN.Common.map_equiv_centralizer, Set.image_singleton]
+    rw [map_centralizer_set, Set.image_singleton]
   have hmem : ∀ y ∈ centralizer ({b} : Set Y), e y ∈ centralizer ({e b} : Set _) :=
     fun y hy => hmap ▸ mem_map_of_mem e.toMonoidHom hy
   refine ⟨fun y hy z hz => e.injective ?_, ?_⟩
@@ -93,7 +94,7 @@ theorem centralizer_of_pow_eq_one_of_isSz {Y : Type} [Group Y]
       Nat.card (centralizer ({a} : Set Y)) = 2 ^ n - 1 := by
   obtain ⟨-, -, k, -, K, _, _, hn, -⟩ := CFSG.Blueprint.LieModel.suzukiModel hY
   obtain ⟨r, hr, hr2, hrn, b, hb, hbo⟩ :=
-    tcpr_exists_prime_pow (tcpr_odd n (by omega)) ha1 ha
+    tcpr_exists_prime_pow (binary_parameter_predecessor_odd n (by omega)) ha1 ha
   obtain ⟨hcomm, hcard⟩ := tcpr_sz_prime hY hr hr2 hrn hbo
   rw [tcpr_centralizer_eq hb hcomm]
   exact ⟨isMulCommutative_iff.2 fun y z => Subtype.ext (hcomm _ y.2 _ z.2), hcard⟩
@@ -110,7 +111,7 @@ section Product
 
 variable {X : Type} [Group X]
 
-private theorem tcpr_pow_eq_one {T : Subgroup X} {n : ℕ} (hT : IsZModSq T n) {t : X}
+public theorem tcpr_pow_eq_one {T : Subgroup X} {n : ℕ} (hT : IsZModSq T n) {t : X}
     (ht : t ∈ T) : t ^ (2 ^ n - 1) = 1 := by
   obtain ⟨e⟩ := hT
   have hx : ∀ {m : ℕ} (z : Multiplicative (ZMod m × ZMod m)), z ^ m = 1 := fun z => by
@@ -120,16 +121,6 @@ private theorem tcpr_pow_eq_one {T : Subgroup X} {n : ℕ} (hT : IsZModSq T n) {
     e.injective (by rw [map_pow, hx (e ⟨t, ht⟩), map_one])
   simpa using congrArg Subtype.val h1
 
-private theorem tcpr_map_centralizer {S : Subgroup X} {a : X} (ha : a ∈ S) :
-    (centralizer ({(⟨a, ha⟩ : S)} : Set S)).map S.subtype = centralizer ({a} : Set X) ⊓ S := by
-  ext z
-  simp only [mem_map, mem_centralizer_singleton_iff, mem_inf, Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨congrArg Subtype.val hw, w.2⟩
-  · rintro ⟨hz, hzS⟩
-    exact ⟨⟨z, hzS⟩, Subtype.ext hz, rfl⟩
-
 private theorem tcpr_factor {S : Subgroup X} {n : ℕ}
     (hS : IsL2 S n ∨ IsSz S n) {a : X} (haS : a ∈ S) (ha1 : a ≠ 1) (ha : a ^ (2 ^ n - 1) = 1) :
     (∀ y ∈ centralizer ({a} : Set X) ⊓ S, ∀ z ∈ centralizer ({a} : Set X) ⊓ S, y * z = z * y) ∧
@@ -137,7 +128,7 @@ private theorem tcpr_factor {S : Subgroup X} {n : ℕ}
   have ha1' : (⟨a, haS⟩ : S) ≠ 1 := fun h => ha1 (congrArg Subtype.val h)
   have ha' : (⟨a, haS⟩ : S) ^ (2 ^ n - 1) = 1 := Subtype.ext (by simpa using ha)
   obtain ⟨hcomm, hcard⟩ := centralizer_of_pow_eq_one_of_isL2_or_isSz hS ha1' ha'
-  rw [← tcpr_map_centralizer haS]
+  rw [← map_subtype_centralizer_mk haS]
   refine ⟨?_, by rw [card_map_of_injective S.subtype_injective, hcard]⟩
   rintro _ ⟨y, hy, rfl⟩ _ ⟨z, hz, rfl⟩
   exact congrArg (fun w : centralizer ({(⟨a, haS⟩ : S)} : Set S) => ((w : S) : X))
@@ -148,27 +139,6 @@ variable {S₁ S₂ : Subgroup X}
 private theorem tcpr_comm (h₁ : S₁.Normal) (h₂ : S₂.Normal) (hinf : S₁ ⊓ S₂ = ⊥) {a b : X}
     (ha : a ∈ S₁) (hb : b ∈ S₂) : a * b = b * a :=
   Subgroup.commute_of_normal_of_disjoint S₁ S₂ h₁ h₂ (disjoint_iff.2 hinf) a b ha hb
-
-private theorem tcpr_decomp (h₁ : S₁.Normal) (hsup : S₁ ⊔ S₂ = ⊤) (x : X) :
-    ∃ x₁ ∈ S₁, ∃ x₂ ∈ S₂, x = x₁ * x₂ := by
-  have hx : x ∈ ((S₁ ⊔ S₂ : Subgroup X) : Set X) := by
-    rw [hsup]
-    exact mem_top x
-  rw [Subgroup.normal_mul] at hx
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := Set.mem_mul.1 hx
-  exact ⟨x₁, hx₁, x₂, hx₂, rfl⟩
-
-private theorem tcpr_unique (hinf : S₁ ⊓ S₂ = ⊥) {a b c d : X} (ha : a ∈ S₁) (hb : b ∈ S₂)
-    (hc : c ∈ S₁) (hd : d ∈ S₂) (h : a * b = c * d) : a = c ∧ b = d := by
-  have h1 : c⁻¹ * a = d * b⁻¹ := by
-    calc c⁻¹ * a = c⁻¹ * (a * b) * b⁻¹ := by group
-      _ = c⁻¹ * (c * d) * b⁻¹ := by rw [h]
-      _ = d * b⁻¹ := by group
-  have h2 : c⁻¹ * a ∈ S₁ ⊓ S₂ :=
-    ⟨S₁.mul_mem (S₁.inv_mem hc) ha, h1 ▸ S₂.mul_mem hd (S₂.inv_mem hb)⟩
-  rw [hinf, mem_bot, inv_mul_eq_one] at h2
-  subst h2
-  exact ⟨rfl, mul_left_cancel h⟩
 
 private theorem tcpr_split (h₁ : S₁.Normal) (h₂ : S₂.Normal) (hinf : S₁ ⊓ S₂ = ⊥)
     {x₁ x₂ y₁ y₂ : X} (hx₁ : x₁ ∈ S₁) (hx₂ : x₂ ∈ S₂) (hy₁ : y₁ ∈ S₁) (hy₂ : y₂ ∈ S₂)
@@ -266,7 +236,7 @@ private theorem tcpr_card_inf_le [Finite X] {T S : Subgroup X}
     Nat.card (T ⊓ S : Subgroup X) ≤ 2 ^ n - 1 := by
   rcases (T ⊓ S).bot_or_exists_ne_one with h | ⟨a, ha, ha1⟩
   · rw [h, card_bot]
-    exact (tcpr_odd n hn).pos
+    exact (binary_parameter_predecessor_odd n hn).pos
   · have hle : T ⊓ S ≤ centralizer ({a} : Set X) ⊓ S := fun y hy =>
       ⟨mem_centralizer_singleton_iff.2 (tcpr_T_comm hT hy.1 ha.1), hy.2⟩
     exact (card_le_of_le hle).trans (tcpr_factor hS ha.2 ha1 (tcpr_pow_eq_one hT ha.1)).2.le
@@ -282,8 +252,8 @@ private theorem tcpr_not_le [Finite X] {T S : Subgroup X} {n : ℕ}
 
 private theorem tcpr_exists_not_mem {T : Subgroup X} (h1 : ¬ T ≤ S₁) (h2 : ¬ T ≤ S₂) :
     ∃ x ∈ T, x ∉ S₁ ∧ x ∉ S₂ := by
-  obtain ⟨a, haT, ha1⟩ := IsConcreteLE.not_le_iff_exists.1 h1
-  obtain ⟨b, hbT, hb2⟩ := IsConcreteLE.not_le_iff_exists.1 h2
+  obtain ⟨a, haT, ha1⟩ := not_le_iff_exists_mem_notMem.1 h1
+  obtain ⟨b, hbT, hb2⟩ := not_le_iff_exists_mem_notMem.1 h2
   by_cases ha2 : a ∈ S₂
   · by_cases hb1 : b ∈ S₁
     · refine ⟨a * b, T.mul_mem haT hbT, fun h => ha1 ?_, fun h => hb2 ?_⟩

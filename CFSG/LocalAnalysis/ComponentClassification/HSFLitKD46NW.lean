@@ -66,7 +66,7 @@ theorem exists_w (H : Hyp S R) : ∃ w ∈ R, w * t * w⁻¹ = t * S.z ∧
                 rw [show ((1, 1, 0, q) : V4) = addV (1, 0, 0, 0) (0, 1, 0, q) by
                   simp [addV], I.wV_add]
                 simp [wV]
-              rw [e, ← mul_assoc, ← pow_two, z_sq S, one_mul]
+              rw [e, ← mul_assoc, ← pow_two, KD7.z_sq S, one_mul]
   have hwN := I.R_le H hwT
   refine ⟨w, hwT, hwt, hwz, hwk, ?_⟩
   rcases Fin.exists_fin_two.mp ⟨q, rfl⟩ with rfl | rfl

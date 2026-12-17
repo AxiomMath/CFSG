@@ -2,6 +2,7 @@ module
 
 import CFSG.ClassicalInvolution.Asc77.AscT8T1Eng
 public import CFSG.ClassicalInvolution.Asc77.AscT8Y3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -73,31 +74,6 @@ theorem closure_three_eq_sup {a b c : G} :
     · exact Subgroup.subset_closure (by simp)
     · exact Subgroup.subset_closure (by simp)
 
-theorem isElemAbelian_closure_three {a b c : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hc : c * c = 1) (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
-    IsElemAbelian 2 (Subgroup.closure ({a, b, c} : Set G)) := by
-  have hcomm : ∀ u ∈ ({a, b, c} : Set G), ∀ v ∈ ({a, b, c} : Set G), u * v = v * u := by
-    intro u hu v hv
-    rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl
-    · rfl
-    · exact hab
-    · exact hac
-    · exact hab.symm
-    · rfl
-    · exact hbc
-    · exact hac.symm
-    · exact hbc.symm
-    · rfl
-  have hsq : ∀ u ∈ ({a, b, c} : Set G), u * u = 1 := by
-    intro u hu
-    rcases hu with rfl | rfl | rfl
-    · exact ha
-    · exact hb
-    · exact hc
-  refine ⟨⟨⟨fun u v => Subtype.ext (T7A.commutes_closure hcomm _ u.2 _ v.2)⟩⟩, fun y hy => ?_⟩
-  rw [pow_two]
-  exact T7A.sq_closure hsq hcomm y hy
-
 variable [Finite G]
 
 theorem natCard_closure_three {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
@@ -120,11 +96,11 @@ theorem natCard_closure_three {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc 
   have hinf : Subgroup.closure ({a, b} : Set G) ⊓ Subgroup.zpowers c = ⊥ := by
     rw [eq_bot_iff]
     intro v hv
-    rcases T7A.eq_one_or_eq_of_mem_zpowers hc2 hv.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hc2 hv.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exact absurd (h1 ▸ hv.1) hcn
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, hc2, hD.1, mul_one] at hN
   rw [closure_three_eq_sup, sup_comm, hN]
   norm_num

@@ -16,11 +16,6 @@ open Subgroup
 
 variable {p n : ℕ} {X : Type*} [Group X]
 
-private theorem card_lt_card_of_lt {H K : Subgroup X} [Finite K] (h : H < K) :
-    Nat.card H < Nat.card K :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le h.le) fun he =>
-    absurd (Subgroup.eq_of_le_of_card_ge h.le he.ge) h.ne
-
 theorem mul_pow_eq_one_of_mem_center_of_odd (hp : Odd p) {a b : X} (ha : a ^ p = 1)
     (hb : b ^ p = 1) (hcen : b⁻¹ * a⁻¹ * b * a ∈ Subgroup.center X) : (a * b) ^ p = 1 := by
   have hcp : (b⁻¹ * a⁻¹ * b * a) ^ p = 1 := by
@@ -71,7 +66,7 @@ private theorem pow_eq_one_aux (hpp : p.Prime) (hp : Odd p) [Finite X] (hX : IsP
           lt_of_le_of_ne (hVMx.trans hMxle) fun h =>
             hMxne (le_antisymm hMxle (h.ge.trans hVMx))
         have hcardV : Nat.card (Subgroup.closure ((fun u : X => u⁻¹ * a * u) '' (U : Set X)))
-            ≤ m := by have := card_lt_card_of_lt hVU; omega
+            ≤ m := by have := Subgroup.card_lt_of_lt hVU; omega
         have hVtor : ∀ g ∈ Subgroup.closure ((fun u : X => u⁻¹ * a * u) '' (U : Set X)),
             g ^ p = 1 := by
           refine ih _ hcardV ((Subgroup.closure_le _).mpr ?_)

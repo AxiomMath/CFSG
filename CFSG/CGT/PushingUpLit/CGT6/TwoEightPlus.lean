@@ -6,6 +6,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.TwoEightAct
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightCard
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightNat
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoOmega
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -32,7 +34,7 @@ theorem plusB_apply (x y : Fq n × Fq n) : plusB n x y = x.1 * y.2 + x.2 * y.1 :
   Q x := x.1 * x.2
   alt x := by
     rw [plusB_apply, mul_comm x.2 x.1]
-    exact F_add_self _
+    exact add_self_K _
   nondeg := ⟨fun x hx => by
     have h1 := hx (0, 1)
     have h2 := hx (1, 0)
@@ -316,7 +318,7 @@ theorem twoEight_plus {V : Type} [CommGroup V] [Finite V] (hV2 : ∀ v : V, v ^ 
   have hAE : ∀ a ∈ A, ∀ e ∈ E, a * e * a⁻¹ ∈ E := fun a ha e he =>
     (Subgroup.mem_normalizer_iff.mp (hAN ha) e).mp he
   have hPA : ∀ a ∈ A, ∀ p ∈ commV E, a p ∈ commV E := fun a ha p hp =>
-    G6.apply_mem_commV (fun x hx => hAE a ha x hx) hp
+    Quasithin.commV_apply_mem_of_normalizes (fun x hx => hAE a ha x hx) hp
   have hF : 3 ≤ Nat.card (Fq n) := by
     rw [GaloisField.card 2 n (by omega)]
     calc 3 ≤ 2 ^ 2 := by norm_num

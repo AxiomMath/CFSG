@@ -134,7 +134,7 @@ theorem exists_twoD_datum_pinned (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ �
         rw [thetaOrbit_latticeRealExt hG hα, thetaOrbit_latticeRealExt hG (simpleRoots_subset hwα),
           Set.image_pair, smul_comm_of_mem_closure hG hΨ hiso hmaps hw]
       F := F
-      map_torusGroup := map_subgroupOf_adjointGroup hF torusGroup_le_adjointGroup
+      map_torusGroup := map_subgroupOf_adjointGroup hF LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (map_frobTwistGL_torusGroup r e hcT)
       map_rootSubgroup := fun α hα α' h => by
         have e' : α' = δ α := toReal_injective (h.symm.trans (hθv α))
@@ -327,7 +327,7 @@ theorem exists_graphTwist_labelled
     rw [S.rhoTwist_apply] at h1
     calc S.ρ γ = u • (u⁻¹ • S.ρ γ) := by rw [smul_inv_smul]
       _ = u • γ := by rw [h1]
-  have hτ := simplyLaced_of_five_le_rank (le_trans h5 (compRank_le Ψ))
+  have hτ := simplyLaced_of_five_le_rank (le_trans h5 (Timmesfeld.LangTorus.compRank_le_rank Ψ))
   have hsl : ∀ β ∈ Ψ, iform β β = 2 := fun β hβ => by
     rw [← dotProduct_mulVec_eq_iform]
     exact rootForm_self hτ (hΨ.isRoot β hβ)
@@ -369,7 +369,7 @@ theorem exists_twoD_export_of_graph
   classical
   have hΨ : IsRootComponent (componentRoots (rootCharHom a) i) := isRootComponent_componentRoots i
   have hSC : ∀ T : Set (Fin τ.rank → ℤ), torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L :=
-    fun T => sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    fun T => sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hiso := S.iform_rhoTwist v
   have hinj := injective_of_iform _ hiso
   have hfin : (componentRoots (rootCharHom a) i).Finite :=
@@ -395,7 +395,7 @@ theorem exists_twoD_export_of_graph
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ componentRoots (rootCharHom a) i,
       (rootSubgroup τ L γ).map (frobTwistGL τ L r e (y * Q)) =
@@ -407,7 +407,7 @@ theorem exists_twoD_export_of_graph
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots (componentRoots (rootCharHom a) i), ∀ A : SL2 L,
@@ -472,7 +472,7 @@ theorem exists_twoD_export_of_graph
       exact ⟨0, γ, hγ, rfl⟩
   have hspan : (rootSpan τ L (componentRoots (rootCharHom a) i)).map φ =
       rootSpan τ L (componentRoots (rootCharHom a) i) :=
-    CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (inv_mem hzN)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hzN)
   have hRmap : (rationalComponent S.ρ S.Γ (rootCharHom a) i).map φ =
       ⁅rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ ⁅M', M'⁆,
         rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ ⁅M', M'⁆⁆ := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Quasithin.Background.B2Thompson
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -110,26 +111,6 @@ end FourGroup
 
 section Rank
 
-theorem card_mulAut_le_six {U : Type*} [Group U] [Finite U] (hU4 : Nat.card U = 4) :
-    Nat.card (MulAut U) ≤ 6 := by
-  classical
-  have : Fintype U := Fintype.ofFinite U
-  let f : MulAut U → Equiv.Perm {u : U // u ≠ 1} := fun a =>
-    Equiv.Perm.subtypePerm a.toEquiv (fun u => MulEquiv.map_ne_one_iff a)
-  have hf : Function.Injective f := by
-    intro a b hab
-    ext u
-    by_cases hu : u = 1
-    · rw [hu, map_one, map_one]
-    · have := congrArg (fun π => ((π ⟨u, hu⟩ : {u : U // u ≠ 1}) : U)) hab
-      simpa [f] using this
-  have h3 : Nat.card {u : U // u ≠ 1} = 3 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl, Fintype.card_subtype_eq,
-      ← Nat.card_eq_fintype_card, hU4]
-  calc Nat.card (MulAut U) ≤ Nat.card (Equiv.Perm {u : U // u ≠ 1}) :=
-        Nat.card_le_card_of_injective f hf
-    _ = 6 := by rw [Nat.card_perm, h3]; rfl
-
 theorem card_le_three_of_isPGroup_three {U : Type*} [Group U] [Finite U] (hU4 : Nat.card U = 4)
     {R : Subgroup (MulAut U)} (hR : IsPGroup 3 R) : Nat.card R ≤ 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -161,7 +142,7 @@ theorem relIndex_le_three_of_card_eq_four [Finite G] {U H : Subgroup G} (hU4 : N
     (hHU : H ≤ Subgroup.normalizer (U : Set G))
     (h3 : ∀ h ∈ H, ∃ k : ℕ, h ^ 3 ^ k ∈ Subgroup.centralizer (U : Set G)) :
     (H ⊓ Subgroup.centralizer (U : Set G)).relIndex H ≤ 3 := by
-  rw [← card_autOn_eq_relIndex hHU]
+  rw [← AutOn.card_autOn_eq_relIndex hHU]
   apply card_le_three_of_isPGroup_three hU4
   rintro ⟨φ, hφ⟩
   obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hφ
@@ -239,26 +220,6 @@ end Subnormal
 section Index
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem relIndex_sup_eq_relIndex {H K : Subgroup G} (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
-    H.relIndex (H ⊔ K) = H.relIndex K := by
-  have hK1 : K.relIndex (H ⊔ K) = K.relIndex H := by
-    have := Subgroup.normal_subgroupOf_of_le_normalizer hHK
-    have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHK
-    exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hHK).toEquiv.symm
-  have e1 := Subgroup.relIndex_mul_card H (H ⊔ K)
-  have e2 := Subgroup.relIndex_mul_card K (H ⊔ K)
-  have e3 := Subgroup.relIndex_mul_card H K
-  have e4 := Subgroup.relIndex_mul_card K H
-  rw [inf_eq_left.mpr (le_sup_left : H ≤ H ⊔ K)] at e1
-  rw [inf_eq_left.mpr (le_sup_right : K ≤ H ⊔ K), hK1] at e2
-  rw [inf_comm] at e4
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc H.relIndex (H ⊔ K) * Nat.card H = K.relIndex H * Nat.card K := by rw [e1, e2]
-    _ = K.relIndex H * (H.relIndex K * Nat.card ↥(H ⊓ K)) := by rw [e3]
-    _ = H.relIndex K * (K.relIndex H * Nat.card ↥(H ⊓ K)) := by ring
-    _ = H.relIndex K * Nat.card H := by rw [e4]
 
 end Index
 

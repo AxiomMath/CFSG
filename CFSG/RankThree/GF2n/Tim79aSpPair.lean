@@ -151,16 +151,6 @@ open CFSG.Open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.Transvection
 
 variable {S K : Type} [Group S] [Group K]
 
-theorem pCoreOf_normalizer_map_of_bijective_pair (Φ : S →* K) (hΦ : Function.Bijective Φ)
-    (T : Subgroup S) :
-    pCoreOf 2 (Subgroup.normalizer ((T.map Φ : Subgroup K) : Set K)) =
-      (pCoreOf 2 (Subgroup.normalizer (T : Set S))).map Φ := by
-  have h := CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (MulEquiv.ofBijective Φ hΦ)
-    (Subgroup.normalizer (T : Set S))
-  have he : (MulEquiv.ofBijective Φ hΦ).toMonoidHom = Φ := MonoidHom.ext fun _ => rfl
-  rw [he] at h
-  rw [← Subgroup.map_normalizer_eq_of_bijective T hΦ, h]
-
 theorem map_le_centralizer_map_iff_of_injective (Φ : S →* K) (hΦ : Function.Injective Φ)
     (A T : Subgroup S) :
     A.map Φ ≤ Subgroup.centralizer ((T.map Φ : Subgroup K) : Set K) ↔
@@ -182,19 +172,19 @@ theorem pairFacts_map_of_bijective (Φ : S →* K) (hΦ : Function.Bijective Φ)
     (h : PairFacts S T) : PairFacts K (T.map Φ) := by
   refine ⟨rootIrrModel_map_of_bijective Φ hΦ h.irr, fun g hgc hgne => ?_, ?_⟩
   · obtain ⟨g', rfl⟩ := hΦ.2 g
-    rw [ModelRank.conjSub_map] at hgc hgne ⊢
-    rw [pCoreOf_normalizer_map_of_bijective_pair Φ hΦ, ← Subgroup.map_inf_eq _ _ Φ hΦ.1,
+    rw [CaseH.conjSub_map] at hgc hgne ⊢
+    rw [pCoreOf_normalizer_map_of_bijective Φ hΦ, ← Subgroup.map_inf_eq _ _ Φ hΦ.1,
       h.disjoint g' ((map_le_centralizer_map_iff_of_injective Φ hΦ.1 _ T).1 hgc)
         (fun he => hgne (by rw [he])), Subgroup.map_bot]
   · obtain ⟨g, hgc, hgne, x, hx, t, ht, hxt⟩ := h.moves
     refine ⟨Φ g, ?_, ?_, Φ x, ?_, Φ t, ?_, ?_⟩
-    · rw [ModelRank.conjSub_map]
+    · rw [CaseH.conjSub_map]
       exact (map_le_centralizer_map_iff_of_injective Φ hΦ.1 _ T).2 hgc
-    · rw [ModelRank.conjSub_map]
+    · rw [CaseH.conjSub_map]
       exact fun he => hgne (Subgroup.map_injective hΦ.1 he)
-    · rw [pCoreOf_normalizer_map_of_bijective_pair Φ hΦ]
+    · rw [pCoreOf_normalizer_map_of_bijective Φ hΦ]
       exact Subgroup.mem_map_of_mem Φ hx
-    · rw [ModelRank.conjSub_map]
+    · rw [CaseH.conjSub_map]
       exact Subgroup.mem_map_of_mem Φ ht
     · rw [← map_mul, ← map_mul]
       exact fun he => hxt (hΦ.1 he)

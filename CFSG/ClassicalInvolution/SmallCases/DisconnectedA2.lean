@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.Involutions
 public import CFSG.ClassicalInvolution.SmallCases.Partition
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedControl
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,26 +22,6 @@ variable {G : Type} [Group G]
   ∀ t : G, t ≠ 1 → IsPGroup 2 (Subgroup.zpowers t) →
     ∀ A ∈ conjugateSet K, ∀ B ∈ conjugateSet K,
       A ≤ Subgroup.centralizer ({t} : Set G) → B ≤ Subgroup.centralizer ({t} : Set G) → A = B
-
-theorem isPGroup_two_zpowers_of_orderOf_two {H : Type} [Group H] {b : H}
-    (hb : orderOf b = 2) : IsPGroup 2 (Subgroup.zpowers b) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb]; norm_num)
-
-theorem mem_normalizer_of_mem_centralizer_of_normal {K : Subgroup G} {z : G}
-    (hKC : K ≤ Subgroup.centralizer ({z} : Set G))
-    (hKn : (K.subgroupOf (Subgroup.centralizer ({z} : Set G))).Normal) {s : G}
-    (hs : s ∈ Subgroup.centralizer ({z} : Set G)) : s ∈ Subgroup.normalizer (K : Set G) := by
-  have key : ∀ t ∈ Subgroup.centralizer ({z} : Set G), ∀ k ∈ K, t * k * t⁻¹ ∈ K := by
-    intro t ht k hk
-    have h := hKn.conj_mem ⟨k, hKC hk⟩ (Subgroup.mem_subgroupOf.mpr hk) ⟨t, ht⟩
-    exact Subgroup.mem_subgroupOf.mp h
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · exact key s hs k
-  · intro hk
-    have := key s⁻¹ (inv_mem hs) _ hk
-    simpa [mul_assoc] using this
 
 section ZStar
 
@@ -153,10 +134,10 @@ theorem a2_pair_of_tight (hK : UniqueInvolutionNormal K z) (hT : SingleMemberCon
     simp at hz'o
   refine ⟨hne, hz'N, ?_, hzN, ?_, ?_⟩
   · intro hKz'
-    exact hne (hT z' hz'1 (isPGroup_two_zpowers_of_orderOf_two hz'o) _ hK'2 _ hK2
+    exact hne (hT z' hz'1 (isPGroup_zpowers_of_two hz'o) _ hK'2 _ hK2
       (hK'.conj_le_centralizer g) hKz')
   · intro hKz
-    exact hne (hT z hz1 (isPGroup_two_zpowers_of_orderOf_two hzo) _ hK'2 _ hK2 hKz hKC)
+    exact hne (hT z hz1 (isPGroup_zpowers_of_two hzo) _ hK'2 _ hK2 hKz hKC)
   · intro k hk
     constructor
     · intro hkN

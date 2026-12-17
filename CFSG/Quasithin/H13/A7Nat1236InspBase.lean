@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Background.C2Defs
 public import CFSG.Quasithin.H13.A7Coordinates
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -19,23 +22,16 @@ namespace CFSG.Quasithin.H13.A7
 open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin
 open scoped Pointwise
 
-theorem nat_card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem isSimpleGroup_alt_six : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
-
 theorem card_alt_six_dvd {Y : Type*} [Group Y] [Finite Y] {f : Y →* alternatingGroup (Fin 6)}
     (hf : Function.Surjective f) : 360 ∣ Nat.card Y := by
-  rw [← nat_card_alt_six]
+  rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact Subgroup.card_dvd_of_surjective hf
 
 theorem le_ker_of_isPGroup_normal {Y : Type*} [Group Y] [Finite Y]
     {f : Y →* alternatingGroup (Fin 6)} (hf : Function.Surjective f) {N : Subgroup Y}
     (hN : N.Normal) (hN2 : IsPGroup 2 N) : N ≤ f.ker := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hs := isSimpleGroup_alt_six
+  have hs := isSimpleGroup_alt6
   rw [← Subgroup.map_eq_bot_iff]
   rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hs _ (hN.map f hf) with h | h
   · exact h
@@ -43,7 +39,7 @@ theorem le_ker_of_isPGroup_normal {Y : Type*} [Group Y] [Finite Y]
     have h2 : IsPGroup 2 (N.map f) := hN2.map f
     rw [h] at h2
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
-    rw [card_top, nat_card_alt_six] at hk
+    rw [card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hk
     have h3 : 3 ∣ 2 ^ k := by rw [← hk]; norm_num
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
@@ -60,10 +56,10 @@ theorem false_of_surj_alt_six_of_simple {S : Type*} [Group S] [Finite S] [IsSimp
         exact (MonoidHom.mem_ker).1 (h ▸ mem_top x)
       have h2 : Nat.card (alternatingGroup (Fin 6)) = 1 :=
         Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => (h1 a).trans (h1 b).symm⟩, inferInstance⟩
-      rw [nat_card_alt_six] at h2
+      rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h2
       norm_num at h2
   apply hcard
-  rw [← nat_card_alt_six]
+  rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact Nat.card_congr (Equiv.ofBijective g ⟨hinj, hg⟩)
 
 theorem false_of_surj_alt_six_of_twoKer {B S : Type*} [Group B] [Finite B] [Group S] [Finite S]
@@ -88,16 +84,13 @@ theorem false_of_surj_alt_six_of_twoKer {B S : Type*} [Group B] [Finite B] [Grou
     rfl
   exact false_of_surj_alt_six_of_simple hcard hg'
 
-theorem commutator_alt_six : commutator (alternatingGroup (Fin 6)) = ⊤ :=
-  commutator_alternatingGroup_eq_top (by rw [Nat.card_fin]; norm_num)
-
 theorem not_isPGroup_of_surj_alt_six {Y : Type*} [Group Y] {f : Y →* alternatingGroup (Fin 6)}
     (hf : Function.Surjective f) : ¬ IsPGroup 2 Y := by
   intro h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2' : IsPGroup 2 (alternatingGroup (Fin 6)) := h2.of_surjective f hf
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2'
-  rw [nat_card_alt_six] at hk
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hk
   have h3 : 3 ∣ 2 ^ k := by rw [← hk]; norm_num
   exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
@@ -151,10 +144,10 @@ theorem commutator_mem_pCore_of_mem {G : Type*} [Group G] {X : Subgroup G} {c : 
   rwa [← mul_assoc, ← mul_assoc] at h2
 
 theorem mem_pCore_of_coe_mem {G : Type*} [Group G] {X : Subgroup G} {x : ↥X}
-    (hx : (x : G) ∈ pCoreOf 2 X) : x ∈ CFSG.pCore 2 ↥X := (CFSG.mem_openPCoreOf_iff x).mp hx
+    (hx : (x : G) ∈ pCoreOf 2 X) : x ∈ CFSG.pCore 2 ↥X := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mp hx
 
 theorem coe_mem_pCoreOf {G : Type*} [Group G] {X : Subgroup G} {x : ↥X}
-    (hx : x ∈ CFSG.pCore 2 ↥X) : (x : G) ∈ pCoreOf 2 X := (CFSG.mem_openPCoreOf_iff x).mpr hx
+    (hx : x ∈ CFSG.pCore 2 ↥X) : (x : G) ∈ pCoreOf 2 X := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx
 
 theorem isSylowTwoOf_map_subgroupOf {G Q : Type*} [Group G] [Group Q] {S H : Subgroup G}
     (hS : QuasithinUnique.IsSylowTwoOf S H) (ρ : ↥H →* Q) (hρ : Function.Surjective ρ) :
@@ -206,22 +199,6 @@ theorem commutator_mem_pCoreOf_of_mem_oTwoZIn {K : Subgroup G} {z k : G} (hz : z
   exact ⟨_, h1, rfl⟩
 
 omit [Finite G] in
-theorem oTwoZIn_le_self (K : Subgroup G) : oTwoZIn K ≤ K := by
-  intro z hz
-  unfold oTwoZIn preimageModTwoCore at hz
-  obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.1 hz
-  exact y.2
-
-theorem pCoreOf_le_pCoreOf_sup {K R : Subgroup G} (hRK : R ≤ normalizer (K : Set G)) :
-    pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ R) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans le_sup_left)
-    ((sup_le le_normalizer hRK).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
-
-omit [Finite G] in
 theorem commutator_mem_of_mem_sup {P Z X : Subgroup G} (hZP : Z ≤ normalizer (P : Set G))
     (hXP : X ≤ normalizer (P : Set G)) (hZ : ∀ z ∈ Z, ∀ x ∈ X, z * x * z⁻¹ * x⁻¹ ∈ P)
     {c : G} (hc : c ∈ P ⊔ Z) {x : G} (hx : x ∈ X) : c * x * c⁻¹ * x⁻¹ ∈ P := by
@@ -258,7 +235,7 @@ theorem comm_mem_pCoreOf_of_mem_centralizer_C27 {K R V X : Subgroup G}
   set P := pCoreOf 2 (K ⊔ R) with hPdef
   have hKRN : K ⊔ R ≤ normalizer (P : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hKK : K ≤ K ⊔ R := le_sup_left
-  have hOK : pCoreOf 2 K ≤ P := pCoreOf_le_pCoreOf_sup hRK
+  have hOK : pCoreOf 2 K ≤ P := pCoreOf_le_pCoreOf_sup_of_normalizer hRK
   have hZP : oTwoZIn K ≤ normalizer (P : Set G) := fun z hz => hKRN (hKK (oTwoZIn_le_self K hz))
   have hcP : c * x * c⁻¹ * x⁻¹ ∈ P :=
     commutator_mem_of_mem_sup hZP ((hXK.trans hKK).trans hKRN)
@@ -315,7 +292,7 @@ theorem false_of_surj_alt_six_of_le_normalizer {W : Type*} [Group W] [Finite W]
     ((hS.2.1).to_le inf_le_left).comap_of_injective _ Y.subtype_injective
   have hle := le_ker_of_isPGroup_normal hf hN hN2
   have hdvd : f.ker.index ∣ ((S ⊓ Y).subgroupOf Y).index := Subgroup.index_dvd_of_le hle
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hf, card_top, nat_card_alt_six] at hdvd
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hf, card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hdvd
   have hodd := hP.2.2
   rw [hPeq] at hodd
   exact hodd (dvd_trans (by norm_num) hdvd)

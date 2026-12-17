@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -64,7 +65,7 @@ theorem coverIdLin (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Group K
       ∀ r : ℕ, r.Prime → r ≠ 2 → CFSG.Open.pRank r (⊤ : Subgroup K) =
         CFSG.Open.pRank r (⊤ : Subgroup (↥(StatedSL (l + 1) F) ⧸ Z₀)) := by
   obtain ⟨hadm, F, instF, instFin, hcardF, ⟨φ⟩⟩ :=
-    CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   rw [hQ] at hadm hcardF
   have : Group.IsPerfect K := Group.isPerfect_def.mpr hq.1
   have : Fintype F := Fintype.ofFinite F

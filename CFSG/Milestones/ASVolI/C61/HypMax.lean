@@ -2,6 +2,9 @@ module
 
 public import CFSG.Milestones.ASVolI.C61.HypSL2
 public import CFSG.Milestones.ASVolI.C61.HypSmall
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.NativeKGroup
 
 public section
 
@@ -11,11 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC CFSG.Quasithi
 open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.SectionRank
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem burnsideC56_pCoreOf_subgroupOf_self (H : Subgroup G) :
-    (pCoreOf 2 H).subgroupOf H = CFSG.pCore 2 ↥H :=
-  A4.subgroupOf_map_subtype' H (CFSG.pCore 2 ↥H)
 
 theorem burnsideC56_ker_oTwoUpper {H : Subgroup G} {Y : Type} [Group Y]
     (φ : ↥(oTwoUpper H) →* Y) (hker : φ.ker = (pCoreOf 2 H).subgroupOf (oTwoUpper H)) :
@@ -29,19 +27,19 @@ theorem burnsideC56_hypI_minParabolic {H T : Subgroup G} (_hc : CharTwo H)
   rcases hi with ⟨n, -, Y, _, φ, hφ, hker, hY⟩ | ⟨Y, _, ψ, hψ, hker, ⟨e⟩⟩ |
       ⟨Y, _, ψ, hψ, hker, ⟨e⟩⟩
   · exact burnsideC56_minParabolic_of_quot hT (oTwoUpper_le H) (le_normalizer_oTwoUpper H)
-      (burnsideC56_sup_eq hT) φ hφ (burnsideC56_ker_oTwoUpper φ hker)
+      (H13.L32A.C.oTwoUpper_sup_of_sylow hT) φ hφ (burnsideC56_ker_oTwoUpper φ hker)
       (burnsideC56_isPSL_umax hY) (burnsideC56_isPSL_card hY).2
   · have : Finite Y := Finite.of_equiv _ e.toEquiv.symm
     have hY6 : Nat.card Y = 6 := by
-      rw [Nat.card_congr e.toEquiv, burnsideC56_card_perm_three]
+      rw [Nat.card_congr e.toEquiv, card_perm_three]
     exact burnsideC56_minParabolic_of_quot hT le_rfl Subgroup.le_normalizer
-      (sup_eq_left.mpr hT.1) ψ hψ (by rw [hker, burnsideC56_pCoreOf_subgroupOf_self])
+      (sup_eq_left.mpr hT.1) ψ hψ (by rw [hker, Quasithin.subgroupOf_pCoreOf_eq])
       (burnsideC56_umax_of_card_six hY6) (by rw [hY6]; norm_num)
   · have hY72 : Nat.card Y = 72 := by
       rw [Nat.card_congr e.toEquiv]
       exact W3.card_eq
     exact burnsideC56_minParabolic_of_quot hT le_rfl Subgroup.le_normalizer
-      (sup_eq_left.mpr hT.1) ψ hψ (by rw [hker, burnsideC56_pCoreOf_subgroupOf_self])
+      (sup_eq_left.mpr hT.1) ψ hψ (by rw [hker, Quasithin.subgroupOf_pCoreOf_eq])
       (burnsideC56_umax_of_mulEquiv e burnsideC56_W3_umax) (by rw [hY72]; norm_num)
 
 theorem burnsideC56_hypI_uniqueMax {H T : Subgroup G} (_hc : CharTwo H)
@@ -50,16 +48,16 @@ theorem burnsideC56_hypI_uniqueMax {H T : Subgroup G} (_hc : CharTwo H)
   rcases hi with ⟨n, -, Y, _, φ, hφ, hker, hY⟩ | ⟨Y, _, ψ, hψ, hker, ⟨e⟩⟩ |
       ⟨Y, _, ψ, hψ, hker, ⟨e⟩⟩
   · exact burnsideC56_uniqueMax_of_quot hT (oTwoUpper_le H) (le_normalizer_oTwoUpper H)
-      (burnsideC56_sup_eq hT) φ hφ (burnsideC56_ker_oTwoUpper φ hker)
+      (H13.L32A.C.oTwoUpper_sup_of_sylow hT) φ hφ (burnsideC56_ker_oTwoUpper φ hker)
       (burnsideC56_isPSL_umax hY)
   · have : Finite Y := Finite.of_equiv _ e.toEquiv.symm
     have hY6 : Nat.card Y = 6 := by
-      rw [Nat.card_congr e.toEquiv, burnsideC56_card_perm_three]
+      rw [Nat.card_congr e.toEquiv, card_perm_three]
     exact burnsideC56_uniqueMax_of_quot hT le_rfl Subgroup.le_normalizer
-      (sup_eq_left.mpr hT.1) ψ hψ (by rw [hker, burnsideC56_pCoreOf_subgroupOf_self])
+      (sup_eq_left.mpr hT.1) ψ hψ (by rw [hker, Quasithin.subgroupOf_pCoreOf_eq])
       (burnsideC56_umax_of_card_six hY6)
   · exact burnsideC56_uniqueMax_of_quot hT le_rfl Subgroup.le_normalizer
-      (sup_eq_left.mpr hT.1) ψ hψ (by rw [hker, burnsideC56_pCoreOf_subgroupOf_self])
+      (sup_eq_left.mpr hT.1) ψ hψ (by rw [hker, Quasithin.subgroupOf_pCoreOf_eq])
       (burnsideC56_umax_of_mulEquiv e burnsideC56_W3_umax)
 
 theorem burnsideC56_sqtk_of_quot_solvable {H : Subgroup G} {Y : Type} [Group Y] [Finite Y]
@@ -75,7 +73,7 @@ theorem burnsideC56_sqtk_of_quot_solvable {H : Subgroup G} {Y : Type} [Group Y] 
   have hcard : Nat.card ψ.ker * Nat.card Y = Nat.card ↥H :=
     Subgroup.card_ker_mul_card_of_surjective (f := ψ) hψ
   refine ⟨stronglyQuasithin_of_rankLeTwo fun p hp hp2 E hE => card_le_of_cube_free hp ?_ hE,
-    isKGroupCat_of_ker ψ (isKGroupCat_of_pGroup hO) (isKGroupCat_of_solvable hYs)⟩
+    isKGroupCat_of_ker ψ (isKGroupCat_of_pGroup hO) (E2.isKGroupCat_of_solvable hYs)⟩
   rw [← hcard, hk]
   intro hd
   have hcop : Nat.Coprime (p ^ 3) (2 ^ k) :=
@@ -119,11 +117,11 @@ theorem burnsideC56_hypI_sqtk {H : Subgroup G} (_hc : CharTwo H)
   · exact burnsideC56_sqtk_of_psl φ hφ hker hY
   · have : Finite Y := Finite.of_equiv _ e.toEquiv.symm
     have hY6 : Nat.card Y = 6 := by
-      rw [Nat.card_congr e.toEquiv, burnsideC56_card_perm_three]
+      rw [Nat.card_congr e.toEquiv, card_perm_three]
     refine burnsideC56_sqtk_of_quot_solvable ψ hψ hker ?_ fun p hp hp2 =>
       burnsideC56_not_cube_dvd_of_dvd_72 (by rw [hY6]; norm_num) hp hp2
-    have := burnsideC56_perm_three_isSolvable
-    exact CFSG.GH74.GLS.IVK.Lifted.isSolvable_of_mulEquiv_lifted e
+    have := isSolvable_perm_three
+    exact isSolvable_of_mulEquiv_lifted e
   · have : Finite Y := Finite.of_equiv _ e.toEquiv.symm
     have hY72 : Nat.card Y = 72 := by
       rw [Nat.card_congr e.toEquiv]
@@ -131,6 +129,6 @@ theorem burnsideC56_hypI_sqtk {H : Subgroup G} (_hc : CharTwo H)
     refine burnsideC56_sqtk_of_quot_solvable ψ hψ hker ?_ fun p hp hp2 =>
       burnsideC56_not_cube_dvd_of_dvd_72 (by rw [hY72]) hp hp2
     have := burnsideC56_W3_isSolvable
-    exact CFSG.GH74.GLS.IVK.Lifted.isSolvable_of_mulEquiv_lifted e
+    exact isSolvable_of_mulEquiv_lifted e
 
 end CFSG.ASVolI

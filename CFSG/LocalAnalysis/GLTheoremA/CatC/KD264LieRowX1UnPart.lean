@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1UnStruct
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1UnGood
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1Parts
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,7 +49,7 @@ theorem kd264X1Concl_twistedA (n : ℕ) (q : TauCeti.PrimePower)
     have hg' : xunConj (n + 1) (by omega) (c⁻¹ * g * c) ∈ A' := by
       have heq : xunConj (n + 1) (by omega) (c⁻¹ * g * c) =
           MulAut.congr γ.symm (xunConj (n + 1) (by omega) g) := by
-        rw [mulAut_congr_eq_conj, map_mul, map_mul, map_inv, hγ]
+        rw [congr_self_eq, map_mul, map_mul, map_inv, hγ]
         rfl
       rw [heq]
       exact hg
@@ -62,7 +63,7 @@ theorem kd264X1Concl_twistedA (n : ℕ) (q : TauCeti.PrimePower)
     intro x hx
     rw [mem_map_mulAut_congr] at hx
     have hx' := hF''A'' hx
-    rw [hA''def, mem_map_mulAut_congr, mulAut_congr_congr_symm] at hx'
+    rw [hA''def, mem_map_mulAut_congr, OddStandard.SmallF3.Omega.fk_congr_congr_symm] at hx'
     exact hx'
   have hF'el : IsElemAbelian 3 (F''.map (MulAut.congr γ.symm).toMonoidHom) :=
     isElemAbelian_map_of_injective (MulAut.congr γ.symm).injective hF''el
@@ -76,7 +77,7 @@ theorem kd264X1Concl_twistedA (n : ℕ) (q : TauCeti.PrimePower)
     intro x hx
     rw [mem_map_mulAut_congr] at hx
     have hx' := hF'A' hx
-    rw [hA'def, mem_map_mulAut_congr, mulAut_congr_congr_symm] at hx'
+    rw [hA'def, mem_map_mulAut_congr, OddStandard.SmallF3.Omega.fk_congr_congr_symm] at hx'
     exact hx'
   have hFel : IsElemAbelian 3 ((F''.map (MulAut.congr γ.symm).toMonoidHom).map
       (MulAut.congr e0.symm).toMonoidHom) :=

@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Monster.B.E6.StdF4RadicalRoots
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -130,13 +131,13 @@ theorem exists_twE6Six_selection {K : Type} [Field K] [Finite K] {ℓ f : ℕ} [
     rw [hval] at hα'
     exact one_ne_zero hα'.2
   have hJx : IsA2A2Kernel (torusRootKernel (psiT g0 c x)) := by
-    rw [hψx', tw6SixZetaPow_torusRootKernel hζ]
+    rw [hψx', ExcE6Three.phi3Sel_rootKernel hζ]
     exact tw6SixZx_isA2A2Kernel hp5 hq
   have hsubx : parabolicRoots Tag.E6 tw6SixSupportA2 ⊆ torusRootKernel (psiT g0 c x) := by
-    rw [hψx', tw6SixZetaPow_torusRootKernel hζ]
+    rw [hψx', ExcE6Three.phi3Sel_rootKernel hζ]
     exact tw6SixSupportA2_subset_rootKernel_zx hp5 hq
   have hsuby : parabolicRoots Tag.E6 tw6SixSupportA2 ⊆ torusRootKernel (psiT g0 c y) := by
-    rw [hψy', tw6SixZetaPow_torusRootKernel hζ]
+    rw [hψy', ExcE6Three.phi3Sel_rootKernel hζ]
     exact tw6SixSupportA2_subset_rootKernel_zy hp5 hq
   exact ⟨x, hxA, y, hyA, hx1, hyx, hJx, tw6SixSupportA2_isA2Kernel, hsubx, hsuby, hψx',
     hψy'⟩

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneSp6Fu
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326Setup
 import CFSG.LocalAnalysis.UniquenessCase.UC1K326Wreath
 import CFSG.LocalAnalysis.UniquenessCase.UC1K327Core
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -122,19 +123,9 @@ private theorem sgnAct_cube_of_pow {σ : Equiv.Perm (Fin 3)} {ε : Fin 3 → ZMo
   have hk' : Function.IsPeriodicPt (sgnAct σ ε) (3 ^ k) u := hk u
   exact (h12.gcd hk').trans_dvd (gcd_twelve_pow_three_dvd k)
 
-private theorem eq_sum_basis (u : Fin 3 → ZMod 3) :
-    u = (u 0).val • (![1, 0, 0] : Fin 3 → ZMod 3) + (u 1).val • (![0, 1, 0] : Fin 3 → ZMod 3) +
-      (u 2).val • (![0, 0, 1] : Fin 3 → ZMod 3) := by
-  revert u
-  decide +kernel
-
 namespace SignedLift
 
 variable {h : Case811Sylow c} (s : SignedLift h)
-
-theorem pt_injective : Function.Injective s.pt := fun u v huv => by
-  have h1 : s.ptHom (Multiplicative.ofAdd u) = s.ptHom (Multiplicative.ofAdd v) := huv
-  exact Multiplicative.ofAdd.injective (s.ptHom_injective h1)
 
 theorem exists_perm_of_mem_normalizer {g : ↥c.L}
     (hg : (g : G) ∈ Subgroup.normalizer (h.A : Set G)) :

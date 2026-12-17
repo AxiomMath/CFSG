@@ -25,7 +25,7 @@ theorem modelDiag_of_good_cover {R : Type} [Group R] (hAL : GGAbelianLift) (D : 
       ∃ (T : Subgroup L') (w : Fin 6 → L'), Body ψ.ker A Φ T w := by
   classical
   have : Finite R := Finite.of_surjective ψ hψ
-  have hZ : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hD.center
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hD.center
   have hAle : A ≤ U63TB.presZ (U63TB.twoSub ψ.ker hker) := fun a ha =>
     U63TB.mem_presZ_of_ker hker fun z hz =>
       U63TB.preserves_ker (I := Set.univ) ⟨ρ a, Set.mem_univ _, fun l => hρ a l⟩ hz
@@ -39,7 +39,7 @@ theorem modelDiag_of_good_cover {R : Type} [Group R] (hAL : GGAbelianLift) (D : 
       (Nat.Coprime.pow_right k hodd.coprime_two_right).dvd_of_dvd_mul_left hk
     rcases (Nat.dvd_prime Nat.prime_three).1 h3 with h | h
     exacts [Or.inl h, Or.inr h]
-  have hZb := BstarDesc.ker_eq_center hψb hkerb hD.center
+  have hZb := ComponentClassification.RankTwoL3Four.ker_eq_center hψb hkerb hD.center
   let ρb := BstarDesc.descAut hψb hZb
   have hρb : ∀ a l, ρb a (U63TB.psi1 hker l) = U63TB.psi1 hker (a l) := fun a l =>
     BstarDesc.descAut_apply hψb hZb a l

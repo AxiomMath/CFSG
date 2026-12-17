@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82A10Main
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
 
 public section
 
@@ -67,25 +68,25 @@ theorem exists_sigmaTwo_embedding {H : Type} [Group H] [Finite H] {p f : ℕ} (h
   have hA := alternating_le_range _ e φ hφe
   have hσ : orderOf (φ ι) = 2 := by rw [orderOf_injective φ hinj, hι]
   obtain ⟨hct, hsupp, hm1⟩ := cycleType_of_orderOf_two hσ
-  have hm5 : (φ ι).support.card / 2 ≤ 5 := by
-    have := (φ ι).support.card_le_univ
+  have hm5 : (φ ι).supportFinset.card / 2 ≤ 5 := by
+    have := (φ ι).supportFinset.card_le_univ
     rw [Fintype.card_fin] at this
     omega
   have hX := card_sec8 hJt
   obtain ⟨rfl, rfl, hm2⟩ := arith_sec8 hp hp2 hf hm1 hm5 (hX ▸ card_quot_dvd φ hinj hι J₁ hJC)
   have h360 : Nat.card (J₁ ⧸ pPrimeCore 2 J₁) = 360 := by rw [hX]; decide
   have hJN := map_eq_altOn φ hinj hA ι J₁ hJC hJ (by omega)
-  have hT : 2 ≤ ((φ ι).support)ᶜ.card := by
+  have hT : 2 ≤ ((φ ι).supportFinset)ᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
-  have hJcard : Nat.card J₁ = (10 - (φ ι).support.card).factorial / 2 := by
+  have hJcard : Nat.card J₁ = (10 - (φ ι).supportFinset.card).factorial / 2 := by
     rw [← Subgroup.card_map_of_injective hinj, hJN, card_altOn _ hT, Finset.card_compl,
       Fintype.card_fin]
   have hJO := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 J₁)
   have hOcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 J₁)) := pPrimeCore_coprime_card
-  have hm : (φ ι).support.card = 4 := by
+  have hm : (φ ι).supportFinset.card = 4 := by
     by_contra hne
-    have h2 : (φ ι).support.card = 2 := by omega
+    have h2 : (φ ι).supportFinset.card = 2 := by omega
     rw [hJcard, h2, h360] at hJO
     have h56 : Nat.card (pPrimeCore 2 J₁) = 56 := by
       norm_num [Nat.factorial] at hJO

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.UnitaryFlag.HyperbolicWeyl
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryFourFieldTwoCover
 public import CFSG.LocalAnalysis.ComponentInitial.MatrixExtensionHermitian
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -16,11 +18,6 @@ variable {F : Type} [Field F]
 section FieldFacts
 
 variable (h : UnitaryFieldData 2 1 F)
-
-include h in
-theorem card_eq_four : Nat.card F = 4 := by
-  rw [h.card]
-  norm_num
 
 theorem map_bar (A : Matrix (Fin 3) (Fin 3) F) : A.map h.bar = A.map (· ^ 2) := by
   ext i j
@@ -146,7 +143,7 @@ include h in
 theorem hconj_hermQ (u : Fin 3 → F) : hconj (hermQ u) = hermQ u := by
   ext i j
   simp only [hconj_apply, hermQ, vecMulVec_apply]
-  rw [mul_pow, ← pow_mul, show 2 * 2 = 4 from rfl, four_pow_four (card_eq_four h), mul_comm]
+  rw [mul_pow, ← pow_mul, show 2 * 2 = 4 from rfl, four_pow_four (UnitarySixFieldTwoAut.natCard_eq_four h), mul_comm]
 
 theorem hermQ_smul (c : F) (u : Fin 3 → F) : hermQ (c • u) = c ^ 3 • hermQ u := by
   ext i j
@@ -155,7 +152,7 @@ theorem hermQ_smul (c : F) (u : Fin 3 → F) : hermQ (c • u) = c ^ 3 • hermQ
 
 include h in
 theorem hermQ_smul_of_ne_zero {c : F} (hc : c ≠ 0) (u : Fin 3 → F) : hermQ (c • u) = hermQ u := by
-  rw [hermQ_smul, four_pow_three (card_eq_four h) hc, one_smul]
+  rw [hermQ_smul, LinearFieldFour.pow_three_eq_one (UnitarySixFieldTwoAut.natCard_eq_four h) hc, one_smul]
 
 variable [CharP F 2]
 
@@ -215,12 +212,6 @@ theorem exists_cross_ne_zero {u : Fin 3 → F} (hu : u ≠ 0) : ∃ v, crossProd
   obtain ⟨v, hv⟩ := exists_linearIndependent_pair_of_one_lt_finrank (R := F) (M := Fin 3 → F)
     (by simp) hu
   exact ⟨v, crossProduct_ne_zero_iff_linearIndependent.mpr hv⟩
-
-theorem exists_SL_mulVec {u : Fin 3 → F} (hu : u ≠ 0) :
-    ∃ A : SpecialLinearGroup (Fin 3) F, (A : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 0 1 = u := by
-  obtain ⟨v, hv⟩ := exists_cross_ne_zero hu
-  obtain ⟨A, hA, -⟩ := exists_SL_mulVec_pair hv
-  exact ⟨A, hA⟩
 
 theorem eq_zero_or_eq_smul_of_cross_eq_zero {u v : Fin 3 → F} (huv : crossProduct u v = 0) :
     u = 0 ∨ ∃ c : F, v = c • u := by
@@ -345,16 +336,6 @@ theorem swapSet_mem_hypWeyl (T : Finset (Fin r)) : swapSet T ∈ hypWeyl r := by
   rw [mem_hypWeyl]
   intro x
   rcases x with j | j <;> by_cases hj : j ∈ T <;> simp [swapSet_inl, swapSet_inr, hj]
-
-theorem weylPerm_swapSet_inl (T : Finset (Fin r)) (i : Fin r) :
-    weylPerm (ε := ε) (swapSet T) (.inl i) = if i ∈ T then .inr (.inr i) else .inl i := by
-  rw [weylPerm_inl, swapSet_inl]
-  split_ifs <;> rfl
-
-theorem weylPerm_swapSet_inr_inr (T : Finset (Fin r)) (i : Fin r) :
-    weylPerm (ε := ε) (swapSet T) (.inr (.inr i)) = if i ∈ T then .inl i else .inr (.inr i) := by
-  rw [weylPerm_inr_inr, swapSet_inr]
-  split_ifs <;> rfl
 
 theorem weylCoeff_one (h : UnitaryFieldData p f K) (w : Equiv.Perm (Fin r ⊕ Fin r)) :
     weylCoeff (ε := ε) h 1 w = fun _ => 1 := by

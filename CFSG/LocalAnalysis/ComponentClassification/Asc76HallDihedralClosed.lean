@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76HallDihedralBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Dihedral
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D13
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -62,22 +66,6 @@ omit [Finite G] in
 theorem one : IsSq U 1 := ⟨1, U.one_mem, mul_one 1⟩
 
 end IsSq
-
-omit [Finite G] in
-theorem eq_of_mem_zpowers {s y : G} (hss : s * s = 1) (hy : y ∈ zpowers s) : y = 1 ∨ y = s := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have hs2 : s ^ (2 : ℤ) = 1 := by
-    rw [zpow_two]
-    exact hss
-  have hk := Int.emod_two_eq_zero_or_one k
-  have e : s ^ k = s ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, hs2, one_zpow, mul_one]
-  rcases hk with hk | hk
-  · left
-    rw [e, hk, zpow_zero]
-  · right
-    rw [e, hk, zpow_one]
 
 namespace Hyp
 
@@ -231,11 +219,11 @@ theorem false_of_sq_mem (h : Hyp Ω S K R U t z) {y : G} (hy : Outer Ω S U y)
           _ = y * (z * a) := by rw [← mul_assoc, hzy, mul_assoc]
     have hAM : A ≤ normalizer (M : Set G) := fun c hc => hCM (hcomm_mem c (hAy c hc))
     have hAy' : A ≤ normalizer ((zpowers y : Subgroup G) : Set G) := fun c hc =>
-      mem_normalizer_of_commute' fun w hw => by
+      sixH_mem_normalizer_of_comm fun w hw => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
         exact ((Commute.zpow_left (hAy c hc).symm k).eq)
     have hTy : T ≤ normalizer ((zpowers y : Subgroup G) : Set G) := fun c hc =>
-      mem_normalizer_of_commute' fun w hw => by
+      sixH_mem_normalizer_of_comm fun w hw => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
         exact ((Commute.zpow_left (hy'c c hc).symm k).eq)
     obtain ⟨o, ho, hAT⟩ := exists_oddCore_normalizes hT (h.twoNil M hM T hT) hTy hA2 hAM hAy'
@@ -245,7 +233,7 @@ theorem false_of_sq_mem (h : Hyp Ω S K R U t z) {y : G} (hy : Outer Ω S U y)
     have hMo : AschbacherTightEmbedding.rightConjugate M o⁻¹ = M :=
       (rightConjugate_eq_self_iff M o⁻¹).mpr (le_normalizer (inv_mem hoM))
     have hT' : IsSylowOf 2 T' M := by
-      have h1 := isSylowOf_rightConjugate hT o⁻¹
+      have h1 := RankTwoSporadic.J2End.isSylowOf_conj hT o⁻¹
       rwa [hMo] at h1
     have hV' : IsDihedralRot V' T' := hV.rightConjugate o⁻¹
     have hyV' : y ∈ V' := by
@@ -253,7 +241,7 @@ theorem false_of_sq_mem (h : Hyp Ω S K R U t z) {y : G} (hy : Outer Ω S U y)
       have h1 : o⁻¹ * y * o⁻¹⁻¹ ∈ zpowers y :=
         (mem_normalizer_iff.mp (inv_mem (mem_inf.mp ho).2) y).mp (mem_zpowers y)
       rw [inv_inv] at h1
-      rcases eq_of_mem_zpowers hyy h1 with e | e
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hyy h1 with e | e
       · exfalso
         apply hy1
         calc y = o * (o⁻¹ * y * o) * o⁻¹ := by group
@@ -496,7 +484,7 @@ theorem stronglyClosed (h : Hyp Ω S K R U t z) :
         have hbne : b ≠ b * b := fun e => hb1 (by
           have e' : b * 1 = b * b := by rw [mul_one]; exact e
           exact (mul_left_cancel e').symm)
-        have h3 := three_le_card (one_mem (zpowers b)) (mem_zpowers b)
+        have h3 := three_le_card_of_distinct (one_mem (zpowers b)) (mem_zpowers b)
           (mul_mem (mem_zpowers b) (mem_zpowers b)) (Ne.symm hb1) (Ne.symm hbb) hbne
         omega
       rw [hKg] at hbK'

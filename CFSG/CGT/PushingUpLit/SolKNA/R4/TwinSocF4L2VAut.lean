@@ -64,7 +64,7 @@ theorem l2_contra {r : ℕ} (hr : 4 ≤ r) {A : Type} [Group A] [Finite A] (T : 
   have hBB : θ b * θ b = (θ x) ^ 2 ^ (r - 2) := by rw [← map_mul, hbb, map_pow]
   obtain ⟨hXR, hBR1, hBR2⟩ := quat_pgl2 hOdd h2 hr hXo hBX hBB
   have hneg : IsSquare (-1 : K) := isSquare_neg_one_of_fieldAut hOdd hBR2 hBR1
-  have hXe := eq_inl_of_right_eq_one hXR
+  have hXe := ComponentClassification.HSDihedral.Model.eq_inl_of_right hXR
   set X₀ : PGL2 K := (θ x).left with hX₀
   set z₀ : PGL2 K := X₀ ^ 2 ^ (r - 2) with hz₀
   have hθz : θ z = SemidirectProduct.inl z₀ := by
@@ -180,7 +180,7 @@ theorem l2_contra {r : ℕ} (hr : 4 ≤ r) {A : Type} [Group A] [Finite A] (T : 
     apply Ψ'.injective
     rw [map_mul, map_mul, hΨ'a, hZ'', mul_assoc, hwZ]
   have haz : (a : A) * z = z * (a : A) := by
-    apply conjNormal_injective (T := T) hC
+    apply conjNormal_injective (N := T) hC
     rw [map_mul, map_mul]; exact hcomm
   have hmem : MulAut.conjNormal (H := T) (a : A) ∈ Hh :=
     hHcov _ ⟨a.2, Subgroup.mem_centralizer_singleton_iff.mpr haz⟩

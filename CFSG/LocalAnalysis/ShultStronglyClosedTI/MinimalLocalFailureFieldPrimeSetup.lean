@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCyclicFull
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldOrbit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +28,7 @@ theorem conj_mem_rightPairFlipFiber {H : Subgroup G} {z : G} {beta : rightCosetS
   have hbinv : rightCosetTranslate H (rightCosetMk H 1) b⁻¹ = rightCosetMk H 1 := by
     conv_lhs => rw [← hbα]
     rw [rightCosetTranslate_mul, mul_inv_cancel, rightCosetTranslate_one]
-  refine ⟨conj_mem_pointClass hs.1 b, ?_⟩
+  refine ⟨ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hs.1 b, ?_⟩
   rw [← rightCosetTranslate_mul, ← rightCosetTranslate_mul, hbinv, hs.2, hbβ]
 
 variable [Finite G]
@@ -60,7 +61,7 @@ theorem proper_pair_torus_setup
     involution_point_pair_flip_zStar_factorization h.local_datum S hzS hzcenter beta hbeta t ht
   have htorder : orderOf t = 2 :=
     order_two_of_mem_pointClass h.local_datum.distinguished_order ht.1
-  have htt : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two htorder
+  have htt : t * t = 1 := mul_self_of_orderOf_eq_two htorder
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hXset : (X : Set G) = pairInvertedSet H beta t := hset
   have hXB : X ≤ B := hXI.trans hIB
@@ -79,7 +80,7 @@ theorem proper_pair_torus_setup
       have hts : t * s ∈ (X : Set G) := by
         have hmem := X.inv_mem hst
         have heq : (s * t)⁻¹ = t * s := by rw [mul_inv_rev, htinv, (inv_eq_of_mul_eq_one_right
-          (mul_self_eq_one_of_orderOf_eq_two (order_two_of_mem_pointClass
+          (mul_self_of_orderOf_eq_two (order_two_of_mem_pointClass
             h.local_datum.distinguished_order hs.1)))]
         rwa [heq] at hmem
       refine ⟨t * s, hts, ?_⟩

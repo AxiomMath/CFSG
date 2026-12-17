@@ -2,6 +2,11 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.Basics
 public import CFSG.CGT.PushingUpLit.SolK.ModData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,7 +43,7 @@ theorem Y_normalized {m : G} (hm : m ∈ M) {y : G} (hy : y ∈ pCoreOf 2 X) :
   have hNX : N ≤ X := by
     rintro _ ⟨z, hz, rfl⟩
     exact h.normal m hm z (pCoreOf_le_self X hz)
-  have hN2 : IsPGroup 2 N := (isPGroup_pCoreOf' X).map (MulAut.conj m).toMonoidHom
+  have hN2 : IsPGroup 2 N := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X).map (MulAut.conj m).toMonoidHom
   have hNnorm : ∀ x ∈ X, ∀ z ∈ N, x * z * x⁻¹ ∈ N := by
     rintro x hx _ ⟨z, hz, rfl⟩
     have h1 : m⁻¹ * x * m ∈ X := by
@@ -56,7 +61,7 @@ theorem W_normalized {m : G} (hm : m ∈ M) {w : G} (hw : w ∈ D.W) : m * w * m
     rw [Subgroup.commutator_le]
     intro y hy x hx
     show m * ⁅y, x⁆ * m⁻¹ ∈ ⁅pCoreOf 2 X, X⁆
-    rw [conj_commutator]
+    rw [conj_comm_eq]
     exact Subgroup.commutator_mem_commutator (Y_normalized h hm hy) (h.normal m hm x hx)
   intro w hw
   exact key hw
@@ -66,7 +71,7 @@ theorem commutator_Q_X_le_Y {q x : G} (hq : q ∈ pCoreOf 2 M) (hx : x ∈ X) :
   have hqM : q ∈ M := pCoreOf_le_self M hq
   have hxM : x ∈ M := h.le hx
   have hN2 : IsPGroup 2 ↥(X ⊓ pCoreOf 2 M) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) inf_le_right
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) inf_le_right
   have hle : X ⊓ pCoreOf 2 M ≤ pCoreOf 2 X := by
     refine le_pCoreOf_of_normalized inf_le_left (fun x' hx' z hz => ?_) hN2
     exact Subgroup.mem_inf.2 ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hx' hz.1)
@@ -121,7 +126,7 @@ theorem ModData.comm_mem_W (hres : oResidualTwo ↥X = ⊤) {m : G}
     rw [h1]
     exact hn⟩
   have hq2 : IsPGroup 2 (↥(pCoreOf 2 X) ⧸ D.W.subgroupOf (pCoreOf 2 X)) :=
-    (isPGroup_pCoreOf' X).to_quotient _
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X).to_quotient _
   have hY : ∀ x' : ↥X, ⁅m, (x' : G)⁆ ∈ pCoreOf 2 X := fun x' => hmY x' x'.2
   let f : ↥X →* (↥(pCoreOf 2 X) ⧸ D.W.subgroupOf (pCoreOf 2 X)) :=
     { toFun := fun x' => QuotientGroup.mk ⟨⁅m, (x' : G)⁆, hY x'⟩
@@ -140,8 +145,8 @@ theorem ModData.comm_mem_W (hres : oResidualTwo ↥X = ⊤) {m : G}
           exact Subgroup.commutator_mem_commutator hyY a.2
         have hcalc : (⁅m, (a : G)⁆ * ⁅m, (b : G)⁆)⁻¹ * ⁅m, ((a * b : ↥X) : G)⁆ = ⁅(a : G), y⁆ := by
           have e1 : ⁅m, ((a * b : ↥X) : G)⁆ = ⁅m, (a : G)⁆ * ((a : G) * y * (a : G)⁻¹) := by
-            rw [Subgroup.coe_mul, commutator_mul_right]
-          have e2 : (a : G) * y * (a : G)⁻¹ = ⁅(a : G), y⁆ * y := conj_eq_commutator_mul _ _
+            rw [Subgroup.coe_mul, cmE_mul_right]
+          have e2 : (a : G) * y * (a : G)⁻¹ = ⁅(a : G), y⁆ * y := OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul _ _
           rw [e1, e2]
           have hc := D.W_comm_Y _ hxy _ hyY
           calc (⁅m, (a : G)⁆ * y)⁻¹ * (⁅m, (a : G)⁆ * (⁅(a : G), y⁆ * y))
@@ -198,7 +203,7 @@ theorem q_centralizes_W (hn : 2 ≤ n) {q : G} (hq : q ∈ pCoreOf 2 M) :
     refine Subtype.ext ?_
     show q * ((x : G) * (w : G) * (x : G)⁻¹) * q⁻¹ = (x : G) * (q * (w : G) * q⁻¹) * (x : G)⁻¹
     have hy : ⁅q, (x : G)⁆ ∈ pCoreOf 2 X := commutator_Q_X_le_Y h hq x.2
-    have h1 : q * (x : G) * q⁻¹ = ⁅q, (x : G)⁆ * (x : G) := conj_eq_commutator_mul q x
+    have h1 : q * (x : G) * q⁻¹ = ⁅q, (x : G)⁆ * (x : G) := OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul q x
     have h2 : q * ((x : G) * (w : G) * (x : G)⁻¹) * q⁻¹ =
         (q * (x : G) * q⁻¹) * (q * (w : G) * q⁻¹) * (q * (x : G) * q⁻¹)⁻¹ := by group
     rw [h2, h1]
@@ -240,7 +245,7 @@ theorem q_centralizes_W (hn : 2 ≤ n) {q : G} (hq : q ∈ pCoreOf 2 M) :
 
 theorem Y_le_Q : pCoreOf 2 X ≤ pCoreOf 2 M :=
   le_pCoreOf_of_normalized ((pCoreOf_le_self X).trans h.le)
-    (fun _ hm _ hy => Y_normalized h hm hy) (isPGroup_pCoreOf' X)
+    (fun _ hm _ hy => Y_normalized h hm hy) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X)
 
 section WithD
 
@@ -269,16 +274,16 @@ theorem comm_Y_eq_one (hn : 2 ≤ n) (hres : oResidualTwo ↥X = ⊤) {m : G} (h
     refine D.W.inv_mem ?_
     rw [D.W_eq]
     exact Subgroup.commutator_mem_commutator hy hx
-  have e1 : x * ⁅m, y⁆ * x⁻¹ = ⁅x * m * x⁻¹, x * y * x⁻¹⁆ := conj_commutator x m y
+  have e1 : x * ⁅m, y⁆ * x⁻¹ = ⁅x * m * x⁻¹, x * y * x⁻¹⁆ := conj_comm_eq x m y
   have e2 : x * m * x⁻¹ = m * ⁅m⁻¹, x⁆ := by simp only [commutatorElement_def]; group
   have e3 : ⁅m * ⁅m⁻¹, x⁆, x * y * x⁻¹⁆ = ⁅m, x * y * x⁻¹⁆ := by
-    rw [commutator_mul_left']
+    rw [commutatorElement_mul_left']
     have : ⁅⁅m⁻¹, x⁆, x * y * x⁻¹⁆ = 1 := commutator_eq_one_of_comm (D.W_comm_Y _ hc' _ hy')
     rw [this]
     simp
   have e4 : ⁅m, x * y * x⁻¹⁆ = ⁅m, y⁆ := by
-    rw [conj_eq_commutator_mul, commutator_mul_right]
-    have h1 : ⁅m, ⁅x, y⁆⁆ = 1 := commutator_eq_one_of_comm (comm_of_conj_eq (hmW _ hw))
+    rw [OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul, cmE_mul_right]
+    have h1 : ⁅m, ⁅x, y⁆⁆ = 1 := commutator_eq_one_of_comm (comm_of_conj' (hmW _ hw))
     rw [h1, one_mul]
     rw [D.comm hw hz, mul_inv_cancel_right]
   rw [e1, e2, e3, e4]
@@ -294,7 +299,7 @@ theorem exists_mul_mem_centralizer (hn : 2 ≤ n) (hres : oResidualTwo ↥X = �
   have hc : ∀ x y, c (x * y) = c x * coreAct (2 * n + 1) (D.ρ x) (c y) := by
     intro x y
     have h1 : ⁅m, ((x * y : ↥X) : G)⁆ = ⁅m, (x : G)⁆ * ((x : G) * ⁅m, (y : G)⁆ * (x : G)⁻¹) := by
-      rw [Subgroup.coe_mul, commutator_mul_right]
+      rw [Subgroup.coe_mul, cmE_mul_right]
     have hxW : (x : G) * ⁅m, (y : G)⁆ * (x : G)⁻¹ ∈ D.W :=
       W_normalized h (h.le x.2) (hmem y)
     have h2 : (⟨⁅m, ((x * y : ↥X) : G)⁆, hmem (x * y)⟩ : ↥D.W) =

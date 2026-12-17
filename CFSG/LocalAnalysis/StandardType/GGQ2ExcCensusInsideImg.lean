@@ -37,10 +37,6 @@ private theorem testBit_imgN (hT : Chk.tabsOK m T = true) {u : Root m}
   apply Bool.eq_iff_iff.mpr
   rw [← mem_ofMask (t := z), mem_ofMask_imgN_rtRoot hT hinv, mem_ofMask (t := rtRoot hT u z)]
 
-private theorem mem_cent_iff {c : Finset (Root m)} {w : V m} :
-    w ∈ cent m c ↔ ∀ i ∈ c, root m i w = 0 := by
-  simp only [cent, Submodule.mem_iInf, LinearMap.mem_ker]
-
 private theorem eq_zero_of_eps_mul {ε x : ZMod 3} (hε : ε = 1 ∨ ε = -1) (h : ε * x = 0) :
     x = 0 := by
   rcases hε with rfl | rfl

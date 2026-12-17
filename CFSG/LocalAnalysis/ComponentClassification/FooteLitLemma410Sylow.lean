@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma410Setup
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Small
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -54,7 +56,7 @@ theorem Foote410Config.exists_sylow
     mem_centralizer_singleton_iff.mpr (commute_of_sq_eq_one hc.hQ2 hq hc.htQ)
   have hQD : Q ≤ D := le_inf hc.hQC hQt
   have hEQD : E ⊔ Q ≤ normalizer (D : Set G) := sup_le
-    (fun e he => mem_normalizer_inf' (normalizer_le_normalizer_coreActionKernel M (hc.hEN he))
+    (fun e he => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_le_normalizer_coreActionKernel M (hc.hEN he))
       (le_normalizer (hEt he)))
     (hQD.trans le_normalizer)
   obtain ⟨T, hT, hQT, hTN⟩ := exists_isSylowOf_ge_le_normalizer hEQD hQD
@@ -62,7 +64,7 @@ theorem Foote410Config.exists_sylow
   have hKCD : K ⊓ C ≤ D := fun x hx =>
     mem_inf.mpr ⟨(mem_inf.mp hx).2, hKs (mem_inf.mp hx).1⟩
   have hDKC : D ≤ normalizer ((K ⊓ C : Subgroup G) : Set G) := fun d hd =>
-    mem_normalizer_inf' (mem_normalizer_footeK (hBN (mem_inf.mp hd).2))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_footeK (hBN (mem_inf.mp hd).2))
       (le_normalizer (mem_inf.mp hd).1)
   have hTKC := hT.inf_of_le_normalizer hKCD hDKC
   have hTC : T ≤ C := hT.le.trans inf_le_left
@@ -77,9 +79,9 @@ theorem Foote410Config.exists_sylow
     rw [hTKC.card_eq, ← hR₀KC.card_eq, hR₀.card_eq]
   have hKN : ∀ x ∈ centralizer ({t} : Set G), x ∈ normalizer (K : Set G) := fun x hx =>
     mem_normalizer_footeK (hBN hx)
-  refine ⟨T, hT, hQT, fun e he => hTN (mem_sup_left he), hRK, fun e he => ?_, fun q hq => ?_⟩
-  · exact mem_normalizer_inf' (hTN (mem_sup_left he)) (hKN e (hEt he))
-  · exact mem_normalizer_inf' (hTN (mem_sup_right hq)) (hKN q (hQt hq))
+  refine ⟨T, hT, hQT, fun e he => hTN (Subgroup.mem_sup_left he), hRK, fun e he => ?_, fun q hq => ?_⟩
+  · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTN (Subgroup.mem_sup_left he)) (hKN e (hEt he))
+  · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTN (Subgroup.mem_sup_right hq)) (hKN q (hQt hq))
 
 theorem Foote410Config.not_mem_footeK
     (h : FooteSec4 G L) (h47 : FooteThm47Statement) (hST : GSThmB.SuzukiTausskyInput)

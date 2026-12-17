@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22f
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -14,26 +17,15 @@ section Core
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22p22m_T_le_centralizer_Z (D : Data G) : D.T ≤ centralizer (D.Z : Set G) := by
-  intro t ht
-  rw [mem_centralizer_iff]
-  intro z hz
-  exact ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.1 hz).2.1 t ht).symm
-
-theorem uc22p22m_Z_le_U (D : Data G) : D.Z ≤ D.U := by
-  intro z hz
-  refine Subgroup.mem_iSup_of_mem (1 : D.M) ?_
-  exact ⟨z, hz, by simp⟩
-
 theorem uc22p22m_centralizer_U_le (D : Data G) :
     centralizer (D.U : Set G) ≤ centralizer (D.Z : Set G) :=
-  Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (uc22p22m_Z_le_U D))
+  Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (Data.Z_le_U D))
 
 theorem uc22p22m_le_L (D : Data G) {L B P : Subgroup G}
     (hL : L ∈ calLOf D.T D.M (centralizer (D.Z : Set G))) (hBL : B ≤ L)
     (hPZ : P ≤ centralizer (D.Z : Set G)) (hPB : ⁅P, B⁆ = P) : P ≤ L := by
   classical
-  have hTH : D.T ≤ centralizer (D.Z : Set G) := uc22p22m_T_le_centralizer_Z D
+  have hTH : D.T ≤ centralizer (D.Z : Set G) := uc22main1_T_le_centralizer D
   obtain ⟨⟨-, -, -, K, hK, hLK⟩, hsub⟩ := hL
   have hKL : K ∈ CFSG.Quasithin.cComp L := uc22p20e_cComp_of_calC hK
   have hKH : K ∈ CFSG.Quasithin.cComp (centralizer (D.Z : Set G)) :=
@@ -96,7 +88,7 @@ theorem uc22p22m_normalizer_le_of_parabolic {Y : Type} [Group Y] [Finite Y] {Qb 
   have hSK : CFSG.ABGLocalTools.IsSylowOf 2 Sb (Qb ⊔ Sb) := hS.of_le le_sup_right le_top
   have hS'K : CFSG.ABGLocalTools.IsSylowOf 2 S' (Qb ⊔ Sb) :=
     hS'.of_le (Subgroup.le_normalizer.trans (hN.trans le_sup_left)) le_top
-  obtain ⟨k, hkK, hk⟩ := uc22p22f_exists_conj_sylow hS'K hSK
+  obtain ⟨k, hkK, hk⟩ := S15.normalizer_inf_le_of_sylow_aux2 hS'K hSK
   have hkS : ∀ y : Y, y ∈ Sb ↔ k⁻¹ * y * k ∈ S' := by
     intro y
     rw [hk, Subgroup.mem_map]
@@ -140,7 +132,7 @@ theorem uc22p22m_le_of_parabolic {G : Type} [Group G] [Finite G] {T L Q P : Subg
   set Qb : Subgroup (Bar2 L) := (Q.subgroupOf L).map π with hQb
   have hSbS : CFSG.ABGLocalTools.IsSylowOf 2 Sb ⊤ := uc22p22m_isSylowOf_map π hπs hSx
   have hSQ : Sb ≤ normalizer (Qb : Set (Bar2 L)) := by
-    refine uc22p20e_le_normalizer_of_conj fun y hy x hx => ?_
+    refine le_normalizer_of_conj fun y hy x hx => ?_
     obtain ⟨s, hs, rfl⟩ := hy
     obtain ⟨q, hq, rfl⟩ := hx
     refine ⟨s * q * s⁻¹, ?_, by simp⟩
@@ -153,7 +145,7 @@ theorem uc22p22m_le_of_parabolic {G : Type} [Group G] [Finite G] {T L Q P : Subg
   have hNQ : normalizer (Sb : Set (Bar2 L)) ≤ Qb :=
     uc22p22m_normalizer_le_of_parabolic hSbS hSQ hSyl₁ hS₁
   have hPb : (P.subgroupOf L).map π ≤ normalizer (Sb : Set (Bar2 L)) := by
-    refine uc22p20e_le_normalizer_of_conj fun y hy x hx => ?_
+    refine le_normalizer_of_conj fun y hy x hx => ?_
     obtain ⟨a, ha, rfl⟩ := hy
     obtain ⟨s, hs, rfl⟩ := hx
     refine ⟨a * s * a⁻¹, ?_, by simp⟩

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE3L0
 public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 public import CFSG.Quasithin.Background.A3StructureDefs
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -21,13 +22,13 @@ theorem card_le_of_isElemAbelian_suzuki (hK : Nat.card K = 2 ^ (2 * a + 1))
   have := finite_suzukiGroup hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let P := Sylow.ofCard (suzukiU a K) (CFSG.RankThree.card_suzukiU_eq hK)
-  obtain ⟨Q, hAQ⟩ := (B2F.isPGroup_of_isElemAbelian hA).exists_le_sylow
+  obtain ⟨Q, hAQ⟩ := (G92.isPGroup_two_of_elem hA).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (suzukiGroup a K) P Q
   let f : K → suzukiGroup a K := fun v => g * suzukiSElt a K 0 v * g⁻¹
   have hsub : (A : Set (suzukiGroup a K)) ⊆ Set.range f := by
     intro z hz
     have hzQ : z ∈ (g • P : Sylow 2 (suzukiGroup a K)) := hg ▸ hAQ hz
-    rw [CFSG.RankThree.mem_smul_sylow_iff] at hzQ
+    rw [mem_sylow_smul_iff_inv_mul_mul_mem] at hzQ
     by_cases hz1 : g⁻¹ * z * g = 1
     · refine ⟨0, ?_⟩
       have hz' : z = 1 := by
@@ -45,20 +46,6 @@ theorem card_le_of_isElemAbelian_suzuki (hK : Nat.card K = 2 ^ (2 * a + 1))
   calc Nat.card A = Nat.card (A : Set (suzukiGroup a K)) := rfl
     _ ≤ Nat.card (Set.range f) := Nat.card_mono (Set.toFinite _) hsub
     _ ≤ Nat.card K := Finite.card_range_le f
-
-theorem suzuki_nonabelian (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ∃ x y : suzukiGroup a K, x * y ≠ y * x := by
-  by_contra hc
-  push Not at hc
-  have hcomm := (suzuki_perfect ha hK).1
-  have hbot : commutator (suzukiGroup a K) = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    exact fun x _ => Subgroup.mem_centralizer_iff.mpr fun y _ => hc y x
-  have h1 : (suzukiSElt a K 0 1 : suzukiGroup a K) = 1 := by
-    have hmem : suzukiSElt a K 0 1 ∈ commutator (suzukiGroup a K) := hcomm ▸ Subgroup.mem_top _
-    rwa [hbot, Subgroup.mem_bot] at hmem
-  rw [← suzukiSElt_zero_zero hK, suzukiSElt_inj] at h1
-  exact one_ne_zero h1.2
 
 end Suzuki
 
@@ -99,12 +86,6 @@ end OddOuter
 
 section Transport
 
-theorem isElemAbelian_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {A : Subgroup X}
-    (hA : IsElemAbelian 2 A) : IsElemAbelian 2 (A.map f) := CFSG.SectionRank.isElemAbelian_map hA _
-
-theorem isElemAbelian_subgroupOf {X : Type*} [Group X] {A : Subgroup X} (hA : IsElemAbelian 2 A)
-    (H : Subgroup X) : IsElemAbelian 2 (A.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hA H
-
 end Transport
 
 section Main
@@ -129,7 +110,7 @@ theorem nParam_le_of_isSz {T : Subgroup G} {n : ℕ} (hSz : IsSz n ↥(CFSG.gene
   have hF : CFSG.generalizedFitting G = ⊤ := by rw [← hFT, sup_eq_left.mpr hTF]
   refine nParam_le_of_card_le hs hnab hT hFT (by omega) fun A hA => ?_
   have hAF : A ≤ CFSG.generalizedFitting G := hF ▸ le_top
-  have hA' := isElemAbelian_map e.toMonoidHom (isElemAbelian_subgroupOf hA
+  have hA' := KC.FixBoundK.isElemAbelian_map e.toMonoidHom (CGT.T75I.isElemAbelian_comap_subtype hA
     (CFSG.generalizedFitting G))
   have h1 : Nat.card ↥((A.subgroupOf (CFSG.generalizedFitting G)).map e.toMonoidHom) =
       Nat.card A := by

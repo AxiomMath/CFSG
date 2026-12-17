@@ -379,7 +379,7 @@ private theorem adjust_swap_aux (hF : Nat.card F = 2) (i : Fin 2) {θ₀ : State
     intro j
     rw [show θ' = θ₀.comp (MulAut.conj (spW0 F)).toMonoidHom from rfl]
     rw [MonoidHom.comp_assoc, spW0_block j, ← MonoidHom.comp_assoc]
-  refine ⟨θ', ker_comp_mulEquiv_le_center hθ₀ (MulAut.conj (spW0 F)), ?_, fun j => ?_⟩
+  refine ⟨θ', Phan.ker_comp_mulEquiv_le_center hθ₀ (MulAut.conj (spW0 F)), ?_, fun j => ?_⟩
   · rw [hcomp i]
     apply hom_ext_sl2_two hF
     · rw [MonoidHom.comp_apply,
@@ -396,7 +396,7 @@ private theorem adjust_swap_aux (hF : Nat.card F = 2) (i : Fin 2) {θ₀ : State
       simpa using h
   · rw [hcomp j]
     exact ⟨(comp_spBlock_injective hF hθ₀ j).comp (invTransposeSL 2).injective,
-      range_comp_mulEquiv (θ₀.comp (spBlock F j)) (invTransposeSL 2)⟩
+      Phan.range_comp_mulEquiv (θ₀.comp (spBlock F j)) (invTransposeSL 2)⟩
 
 theorem exists_adjust_sp_two (hF : Nat.card F = 2) (i : Fin 2) {θ₀ : StatedSp 2 F →* X}
     (hθ₀ : θ₀.ker ≤ Subgroup.center (StatedSp 2 F)) {ρ : SL(2, F) →* X}

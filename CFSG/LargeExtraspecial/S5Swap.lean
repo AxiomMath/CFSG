@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S4Basic
 public import CFSG.LargeExtraspecial.S4Weak
 public import CFSG.LargeExtraspecial.S5Comp
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -31,10 +32,10 @@ variable {S : Setting G} {g : G} (D : SwapData S g)
 theorem t_mem_Mbar : D.t ∈ S.Mbar := S.Lbar_le_Mbar g D.mem_Lbar
 
 theorem isComponentOf_W : IsComponentOf D.W S.Mbar :=
-  isComponentOf_map_conj D.isComponentOf D.t_mem_Mbar
+  CGT.Foote82.BranchAAux.isComponentOf_conj D.isComponentOf D.t_mem_Mbar
 
 theorem commutator_eq_bot : ⁅D.Z, D.W⁆ = ⊥ :=
-  commute_of_isComponentOf_ne D.isComponentOf D.isComponentOf_W D.ne.symm
+  LocalAnalysis.UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne D.isComponentOf D.isComponentOf_W D.ne.symm
 
 theorem mul_comm_of_mem {z w : S.O} (hz : z ∈ D.Z) (hw : w ∈ D.W) : z * w = w * z :=
   mul_comm_of_isComponentOf_ne D.isComponentOf D.isComponentOf_W D.ne.symm hz hw

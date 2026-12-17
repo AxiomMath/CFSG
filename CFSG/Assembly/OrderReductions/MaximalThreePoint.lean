@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.OrderReductions.TwoPointSylow
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 
@@ -101,7 +103,7 @@ theorem maximal_pair_normalizer_flip {group : Type*} [Group group] [Finite group
       larger_prime.of_equiv (Subgroup.subgroupOfEquivOfLe larger_normalizer).symm
     have restricted_fixed : MulAction.fixedPoints (larger.subgroupOf normalizer)
         (Component group) = {first, second} := by
-      rw [← fixedPoints_map_subtype normalizer,
+      rw [← FiveTransitive.OyamaMinimalOrbitChoice.fixedPoints_map_subtype normalizer,
         Subgroup.map_subgroupOf_eq_of_le larger_normalizer]
       exact fixed_pair
     obtain ⟨flipper, first_moves, second_moves⟩ := exists_fixed_pair_orbit_flip prime

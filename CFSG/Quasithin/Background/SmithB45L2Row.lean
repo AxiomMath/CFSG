@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB45L2Herm
 public import CFSG.Quasithin.Background.SmithB42L2Alt5
 public import CFSG.Quasithin.Background.F9Tilde
 public import CFSG.Quasithin.Background.D2Misc
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

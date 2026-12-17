@@ -1,21 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF1Flags
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13.C1294
 
 open Module MulAction
-
-theorem natCard_GL_four {I : Type} [AddCommGroup I] [Module (ZMod 2) I] [Finite I]
-    (hI : finrank (ZMod 2) I = 4) : Nat.card (I ≃ₗ[ZMod 2] I) = 20160 := by
-  have hV : finrank (ZMod 2) V4 = 4 := by
-    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-  let e : V4 ≃ₗ[ZMod 2] I := LinearEquiv.ofFinrankEq V4 I (by rw [hV, hI])
-  rw [← Nat.card_congr (Equiv.ofBijective (PsiE e) (PsiE_bijective e))]
-  rw [Matrix.card_SL_field, ZMod.card]
-  decide
 
 theorem natCard_of_index_315 {G : Type} [Group G] [Finite G] {H : Subgroup G}
     (hG : Nat.card G = 20160) (hH : H.index = 315) : Nat.card H = 64 := by

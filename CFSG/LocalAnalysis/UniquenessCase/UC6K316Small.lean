@@ -14,13 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK
 
 open CFSG.Open Subgroup
 
-theorem coprime_card_of_isPGroup_two {X : Type*} [Group X] [Finite X] {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
-    {W : Subgroup X} (hW : IsPGroup 2 W) : Nat.Coprime r (Nat.card W) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hW.exists_card_eq
-  rw [hn]
-  exact Nat.Coprime.pow_right _ ((Nat.coprime_primes hr Nat.prime_two).2 hr2)
-
 theorem twoSigTriv_l28 {K : Type} [Group K] [Finite K] (d : TauCeti.ValidLieTypeIndex)
     (hd : ∃ q : TauCeti.PrimePower, q.p = 2 ∧ q.exponent = 3 ∧ d.1 = .A 1 q)
     (e : K ≃* (TauCeti.CFSGIndex.lie d).Group) : TwoSigTriv 3 K := by
@@ -61,7 +54,7 @@ theorem twoSigTriv_tits_five {K : Type} [Group K] [Finite K] (d : TauCeti.ValidL
   simp only at hd
   subst hd
   refine RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial.signalizerTrivialTits_holds K ⟨hv, ⟨e⟩⟩ S W
-    (coprime_card_of_isPGroup_two (by norm_num) (by norm_num) hW) fun g hg w hw => ?_
+    (GLTheoremB.coprime_card_of_isPGroup_two (by norm_num) (by norm_num) hW) fun g hg w hw => ?_
   exact (Subgroup.mem_normalizer_iff.1 (hnorm g hg) w).1 hw
 
 end Tits

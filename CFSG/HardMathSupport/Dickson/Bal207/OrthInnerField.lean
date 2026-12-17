@@ -47,8 +47,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.J4Words
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
@@ -61,7 +59,6 @@ import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.Certificates.Kernel.LocalCompTits.Span
 import CFSG.CharacterTheory.Semidihedral.OddFieldLift
-import CFSG.ClassicalGroups
 import CFSG.GH74.GLS.Classes
 import CFSG.GH74.Statements
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
@@ -134,11 +131,13 @@ import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import Certificates.Certificate7014
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -200,7 +199,7 @@ private theorem orthFieldDatum_plus {S : Type} [Group S] {n ℓ f p : ℕ} (hn :
     (Or.inr (Or.inl rfl)) n ℓ f hS K hK e
   obtain ⟨hD, hord⟩ := outer_order_prime hp hp2 (coordinatePlusWitnessEquiv K e) hgates β hβ hout
   have htop := (orthogonal_geometry_plus_point_family_orbit hS hK e).2.2.2.2.1 hn
-  have hE := mem_E_of_pow_eq_one_orth hp hgates (Or.inr htop)
+  have hE := LieComp.mem_E_of_pow_eq_one_orth hp hgates (Or.inr htop)
     (β := MulAut.congr (coordinatePlusWitnessEquiv K e) β) (by rw [← map_pow, hβ, map_one])
   have hdesc := orthogonal_prime_semilinear_actual_fixed_form_descent' S .POmegaPlus
     (Or.inr (Or.inl rfl)) n ℓ f p hS hp hp2 K hK e _ hE hD hord
@@ -216,7 +215,7 @@ private theorem orthFieldDatum_plus {S : Type} [Group S] {n ℓ f p : ℕ} (hn :
     (by omega : 3 ≤ n)
   exact ⟨hpf, K, inferInstance, inferInstance, _, U.val.right, SS,
     (coordinatePlusWitnessEquiv K e).trans Θ, by rw [hUr]; exact hcard,
-    congr_trans_eq_fieldAutT SS _ Θ β U hUκ g' hg'l hg'r hΘ⟩
+    LieComp.congr_trans_eq_fieldAutT SS _ Θ β U hUκ g' hg'l hg'r hΘ⟩
 
 private theorem orthFieldDatum_minus {S : Type} [Group S] {n ℓ f p : ℕ} (hn1 : 1 ≤ n)
     (hS : StatedClassicalModel S .POmegaMinus n ℓ f) (hp : p.Prime) (hp2 : p ≠ 2)
@@ -236,7 +235,7 @@ private theorem orthFieldDatum_minus {S : Type} [Group S] {n ℓ f p : ℕ} (hn1
       hn1 K hK b c hirr).2
   obtain ⟨hD, hord⟩ := outer_order_prime hp hp2 (coordinateMinusWitnessEquiv K hn1 b c e) hgates
     β hβ hout
-  have hE := mem_E_of_pow_eq_one_orth hp hgates (Or.inr htop)
+  have hE := LieComp.mem_E_of_pow_eq_one_orth hp hgates (Or.inr htop)
     (β := MulAut.congr (coordinateMinusWitnessEquiv K hn1 b c e) β)
     (by rw [← map_pow, hβ, map_one])
   have hdesc := orthogonal_prime_semilinear_actual_fixed_form_descent' S .POmegaMinus
@@ -266,7 +265,7 @@ private theorem orthFieldDatum_minus {S : Type} [Group S] {n ℓ f p : ℕ} (hn1
     b' c' hirr'
   exact ⟨hpf, K, inferInstance, inferInstance, _, b', c', hirr', U.val.right, SS,
     (coordinateMinusWitnessEquiv K hn1 b c e).trans Θ, hcard',
-    congr_trans_eq_fieldAutT SS _ Θ β U hUκ g' hg'l hg'r hΘ⟩
+    LieComp.congr_trans_eq_fieldAutT SS _ Θ β U hUκ g' hg'l hg'r hΘ⟩
 
 theorem orth_outer_dvd {S : Type} [Group S] {t : StatedLieTag} {n ℓ f p : ℕ}
     (ht : t = .POmegaPlus ∨ t = .POmegaMinus) (hn : 5 ≤ n) (hS : StatedClassicalModel S t n ℓ f)

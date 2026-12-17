@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A6S13829b
 public import CFSG.Quasithin.H13.A6S13227
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -16,49 +20,46 @@ theorem indep3_of_pl {a b c : Fin 4 → ZMod 2} (hb : pl a b ≠ 0) (hc : pl a c
     s₀ = 0 ∧ s₁ = 0 ∧ s₂ = 0 := by
   have ha : a ≠ 0 := ((pl_ne_zero_iff a b).1 hb).1
   have h2 : s₂ = 0 := by
-    rcases zmodTwo_cases s₂ with h' | h'
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₂ with h' | h'
     · exact h'
     exfalso
     rw [h', one_smul] at h
     have hc' : c = s₀ • a + s₁ • b := (eq_of_add_eq_zero_vec4 h).symm
     have : pl a c = s₁ • pl a b := by
       rw [hc', pl_add_right]
-      rcases zmodTwo_cases s₀ with h0 | h0 <;> rcases zmodTwo_cases s₁ with h1 | h1 <;>
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₀ with h0 | h0 <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₁ with h1 | h1 <;>
         simp [h0, h1, pl_self, pl_zero_right]
-    rcases zmodTwo_cases s₁ with h1 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₁ with h1 | h1
     · rw [h1, zero_smul] at this
       exact hc this
     · rw [h1, one_smul] at this
       exact hbc this.symm
   rw [h2, zero_smul, add_zero] at h
   have h1 : s₁ = 0 := by
-    rcases zmodTwo_cases s₁ with h' | h'
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₁ with h' | h'
     · exact h'
     exfalso
     rw [h', one_smul] at h
     have hb' : b = s₀ • a := (eq_of_add_eq_zero_vec4 h).symm
     apply hb
     rw [hb']
-    rcases zmodTwo_cases s₀ with h0 | h0 <;> simp [h0, pl_self, pl_zero_right]
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₀ with h0 | h0 <;> simp [h0, pl_self, pl_zero_right]
   rw [h1, zero_smul, add_zero] at h
   refine ⟨?_, h1, h2⟩
-  rcases zmodTwo_cases s₀ with h' | h'
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₀ with h' | h'
   · exact h'
   · rw [h', one_smul] at h
     exact absurd h ha
 
 theorem add_mem_of_pl_eq {a x x' : Fin 4 → ZMod 2} (ha : a ≠ 0) (h : pl a x = pl a x') :
     x + x' = 0 ∨ x + x' = a := by
-  have h1 : pl a (x + x') = 0 := by rw [pl_add_right, h, Setting4.add_self_vec6]
+  have h1 : pl a (x + x') = 0 := by rw [pl_add_right, h, w6_add_self]
   by_contra hne
   push Not at hne
   exact (pl_ne_zero_iff a (x + x')).2 ⟨ha, hne.1, Ne.symm hne.2⟩ h1
 
 @[expose] def pt3 (b c d : Fin 4 → ZMod 2) (ε : Fin 3 → ZMod 2) : Fin 4 → ZMod 2 :=
   ε 0 • b + ε 1 • c + ε 2 • d
-
-theorem zmod2_eq_of_add_eq_zero : ∀ s t : ZMod 2, s + t = 0 → s = t := by
-  decide
 
 theorem pt3_add (b c d : Fin 4 → ZMod 2) (ε ε' : Fin 3 → ZMod 2) :
     pt3 b c d ε + pt3 b c d ε' = pt3 b c d (ε + ε') := by
@@ -86,7 +87,7 @@ theorem pl_pt3_injective {a b c d : Fin 4 → ZMod 2}
   · refine key 0 ?_
     rw [zero_smul, zero_add, ← pt3_add, h1]
   · refine key 1 ?_
-    rw [one_smul, ← pt3_add, h1, add_self_vec4]
+    rw [one_smul, ← pt3_add, h1, A2_add_self]
 
 theorem false_of_classes {G : Type*} [Group G] [Finite G] {A B : Subgroup G} {n : ℕ}
     (hidx : B.relIndex A ≤ n) (x : Fin (n + 1) → G) (hx : ∀ i, x i ∈ A)
@@ -266,7 +267,7 @@ theorem relIndex_U'_le {g : G} (hgN : g ∈ Subgroup.normalizer (S.V2 : Set G))
     (conjSub g (conjClosure S.V3 S.G1) ⊓ conjClosure S.V3 S.G1) (conjSub g (conjClosure S.V3 S.G1))
   rw [inf_eq_left.2 (inf_le_left.trans le_rfl :
     conjSub g (conjClosure S.V3 S.G1) ⊓ conjClosure S.V3 S.G1 ≤ conjSub g (conjClosure S.V3 S.G1)),
-    CosetGeom.card_conjSub, hcard] at h1
+    Loc442Q.card_conjSub_eq, hcard] at h1
   have h2 : 4 ≤ Nat.card ↥(conjSub g (conjClosure S.V3 S.G1) ⊓ conjClosure S.V3 S.G1) :=
     S.card_V2 ▸ Subgroup.card_le_of_le hV2
   by_contra h
@@ -286,7 +287,7 @@ theorem not_normalizes_UH (hF : HypF98 T V L (fsuV1 T V) S.V3 S.G1) (hG1 : S.G1 
     exact hgH this.2
   · have hLT : L ⊔ T ≤ N := h ▸ inf_le_right
     have hU2 : IsPGroup 2 ↥(conjClosure S.V3 S.G1) :=
-      (isPGroup_of_isElemAbelian hF.F911_2).to_le (conjClosure_mono S.V3_le_V le_rfl)
+      (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.F911_2).to_le (conjClosure_mono S.V3_le_V le_rfl)
     have hU1 : conjClosure S.V3 S.G1 ≠ ⊥ := by
       intro h0
       have := S.V3_le_UH S.u1_mem_V3
@@ -296,7 +297,7 @@ theorem not_normalizes_UH (hF : HypF98 T V L (fsuV1 T V) S.V3 S.G1) (hG1 : S.G1 
         exact fun h' => by rcases h' with h' | h' <;> exact absurd h' (by decide))
       exact hu (this ▸ (fsuV1 T V).one_mem)
     have hloc : IsTwoLocal N := ⟨_, hU1, hU2, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hMeq := S.uniqueM.2 M' ⟨hM', hLT.trans hle⟩
     exact hG1.2.2 (hMeq ▸ hG1N.trans hle)
 
@@ -394,7 +395,7 @@ theorem exists_nonconst [IsMulCommutative ↥(conjClosure V S.G1)] (D : S.LineDa
         (mem_conjClosure hkC S.u2_mem_V3)
   have hC2g : conjSub g (Subgroup.centralizer (S.V2 : Set G)) =
       Subgroup.centralizer (S.V2 : Set G) := by
-    rw [← conjSub_centralizer, F7.conjSub_eq_of_mem_normalizer hgN]
+    rw [← conjSub_centralizer, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hgN]
   have hU'le : conjSub g (conjClosure S.V3 S.G1) ≤ V ⊔ conjClosure S.V3 S.G1 := by
     refine (conjSub_mono g hUC).trans ?_
     rw [conjSub_conjClosure_eq, hC2g]
@@ -418,7 +419,7 @@ theorem exists_nonconst [IsMulCommutative ↥(conjClosure V S.G1)] (D : S.LineDa
   have hVN : V ≤ Subgroup.normalizer (conjClosure S.V3 S.G1 : Set G) :=
     D.hF.toHypF91.V_le_H.trans (le_normalizer_conjClosure S.V3 S.G1)
   have hcVU : Nat.card ↥(V ⊔ conjClosure S.V3 S.G1) = 64 := by
-    have hp := card_sup_mul_card_inf' hVN
+    have hp := card_sup_mul_card_inf_of_normalizes hVN
     rw [D.hVU, S.card_V, S.card_V3, D.hcard] at hp
     omega
   have hidx : (conjClosure S.V3 S.G1).relIndex (V ⊔ conjClosure S.V3 S.G1) = 2 := by
@@ -427,12 +428,12 @@ theorem exists_nonconst [IsMulCommutative ↥(conjClosure V S.G1)] (D : S.LineDa
       hcVU, D.hcard] at h1
     omega
   have hidx' : (conjClosure S.V3 S.G1).relIndex (conjSub g (conjClosure S.V3 S.G1)) ≤ 2 :=
-    hidx ▸ Subgroup.relIndex_le_of_le_right hU'le (relIndex_ne_zero' _ _)
+    hidx ▸ Subgroup.relIndex_le_of_le_right hU'le (Stroth.s1_relIndex_ne_zero _ _)
   have hcard16 : 16 ≤ Nat.card ↥(conjSub g (conjClosure S.V3 S.G1) ⊓ conjClosure S.V3 S.G1) := by
     have h1 := Subgroup.relIndex_mul_card (conjClosure S.V3 S.G1)
       (conjSub g (conjClosure S.V3 S.G1))
-    rw [CosetGeom.card_conjSub, D.hcard, inf_comm] at h1
-    nlinarith [Nat.pos_of_ne_zero (relIndex_ne_zero' (conjClosure S.V3 S.G1)
+    rw [Loc442Q.card_conjSub_eq, D.hcard, inf_comm] at h1
+    nlinarith [Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero (conjClosure S.V3 S.G1)
       (conjSub g (conjClosure S.V3 S.G1)))]
   obtain ⟨x, hxI, hxp⟩ : ∃ x ∈ conjSub g (conjClosure S.V3 S.G1) ⊓ conjClosure S.V3 S.G1,
       ∃ hx : x ∈ conjClosure S.V3 S.G1, pl (S.w1 β) (S.bv β ⟨x, hx⟩) ≠ 0 := by
@@ -464,8 +465,8 @@ theorem exists_nonconst [IsMulCommutative ↥(conjClosure V S.G1)] (D : S.LineDa
       rw [e]
       exact Subgroup.mul_mem _ (hV2I (S.V1_le_V2 h1)) (S.conj_mem_U'_of_mem hgN hkC hxI.1)
   have heq : conjSub g (conjClosure S.V3 S.G1) = conjClosure S.V3 S.G1 :=
-    (Subgroup.eq_of_le_of_card_ge hUle (by rw [CosetGeom.card_conjSub])).symm
-  exact S.not_normalizes_UH D.hF D.hG1 hgL hgH (mem_normalizer_of_conjSub_eq heq)
+    (Subgroup.eq_of_le_of_card_ge hUle (by rw [Loc442Q.card_conjSub_eq])).symm
+  exact S.not_normalizes_UH D.hF D.hG1 hgL hgH (SBc13.mem_normalizer_of_conjSub_eq_self heq)
 
 @[expose] def e7 : Fin 7 → Fin 3 → ZMod 2 :=
   ![![1, 0, 0], ![0, 1, 0], ![1, 1, 0], ![0, 0, 1], ![1, 0, 1], ![0, 1, 1], ![1, 1, 1]]

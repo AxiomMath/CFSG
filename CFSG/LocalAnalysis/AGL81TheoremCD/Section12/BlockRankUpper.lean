@@ -11,6 +11,7 @@ public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27DiagGroup
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFour
 import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
 import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.U8Adj
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -73,7 +75,7 @@ theorem StdLayer3.of_central_cover [Finite G] (θ : G →* C) (hθ : Function.Su
     exact Subgroup.isPerfect_iff.mp this
   set M := L.comap θ with hM
   set N := ⁅M, M⁆ with hN
-  have hmapN : N.map θ = L := map_commutator_comap_eq θ hθ hLperf
+  have hmapN : N.map θ = L := map_commutator_comap θ hθ hLperf
   have hNM : N ≤ M := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hMC : M ≤ Subgroup.centralizer (R₀ : Set G) := by
     intro x hx
@@ -187,11 +189,11 @@ theorem hasLayer3_E6 (hadm : StatedLieAdmissible .E6 n 3 1) : HasLayer3 .E6 n :=
       have h1 := hinj _ hmem hcomm
       calc r * y = (r * y * r⁻¹ * y⁻¹) * (y * r) := by group
         _ = y * r := by rw [h1, one_mul]
-    have hsq := central_sq_of_equiv_sl2 odd_natCard_galoisField_three_one eR r hr' hrc
+    have hsq := central_sq_of_equiv_sl2 Quasithin.Ch3E213M.OLB.odd_card_gf3 eR r hr' hrc
     rw [← map_mul]
     exact (congrArg _ hsq).trans (map_one _)
-  have hstd := stdLayer3_adjoint (K := GaloisField 3 1) (ringChar_galoisField_ne_two hp2)
-    natCard_galoisField_three_one (⟨0, by decide⟩ : Fin Tag.E6.rank) hS hZ
+  have hstd := stdLayer3_adjoint (K := GaloisField 3 1) (ModelFacts.ringChar_galoisField_ne_two hp2)
+    Q3.Q3Z.natCard_galoisField_three (⟨0, by decide⟩ : Fin Tag.E6.rank) hS hZ
   exact hasLayer3_of_std3 hfin hsingle hRstdmem hR₂mem
     (StdLayer3.of_central_cover (e6Isogeny (GaloisField 3 1)) hθ hker hk3 hgR hgR₂
       (himg e (IsRoot.basis _)) (himg δ₂ hS.mem₂.1) hstd)
@@ -269,11 +271,11 @@ theorem hasLayer3_E7 (hadm : StatedLieAdmissible .E7 n 3 1) : HasLayer3 .E7 n :=
       have h1 := hinj _ hmem hcomm
       calc r * y = (r * y * r⁻¹ * y⁻¹) * (y * r) := by group
         _ = y * r := by rw [h1, one_mul]
-    have hsq := central_sq_of_equiv_sl2 odd_natCard_galoisField_three_one eR r hr' hrc
+    have hsq := central_sq_of_equiv_sl2 Quasithin.Ch3E213M.OLB.odd_card_gf3 eR r hr' hrc
     rw [← map_mul]
     exact (congrArg _ hsq).trans (map_one _)
-  have hstd := stdLayer3_adjoint (K := GaloisField 3 1) (ringChar_galoisField_ne_two hp2)
-    natCard_galoisField_three_one (⟨0, by decide⟩ : Fin Tag.E7.rank) hS hZ
+  have hstd := stdLayer3_adjoint (K := GaloisField 3 1) (ModelFacts.ringChar_galoisField_ne_two hp2)
+    Q3.Q3Z.natCard_galoisField_three (⟨0, by decide⟩ : Fin Tag.E7.rank) hS hZ
   exact hasLayer3_of_std3 hfin hsingle hRstdmem hR₂mem
     (StdLayer3.of_central_cover (e7Isogeny (GaloisField 3 1)) hθ hker hk3 hgR hgR₂
       (himg e (IsRoot.basis _)) (himg δ₂ hS.mem₂.1) hstd)

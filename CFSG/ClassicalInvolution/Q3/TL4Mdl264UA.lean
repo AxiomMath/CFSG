@@ -1,7 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1UD
-import CFSG.ClassicalInvolution.Q3.TL4Mdl264Eng
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,22 +15,6 @@ open Matrix CFSG.LieType.Multipliers.U43 CFSG.EvenSporadicStandard.M24Std.CU43
   CFSG.ComponentClassification.HarrisLit.P1.U43 CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Q3.TL4.E3S3O.U4M
 open CFSG.Assembly.LowTwoRank (StatedSU)
-
-theorem isPGroup_closure_of_comm {G : Type*} [Group G] {s : Set G}
-    (hcomm : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x) (h4 : ∀ x ∈ s, x ^ 4 = 1) :
-    IsPGroup 2 ↥(Subgroup.closure s) :=
-  CFSG.ClassicalInvolution.Q3.TL4.O264.isPGroup_closure_of_comm_gen hcomm h4
-
-theorem two_lt_card_of_three {G : Type*} [Group G] {H : Subgroup G} [Finite ↥H] {a b c : G}
-    (ha : a ∈ H) (hb : b ∈ H) (hc : c ∈ H) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    2 < Nat.card ↥H :=
-  CFSG.ClassicalInvolution.Q3.TL4.O264.two_lt_card_of_three_gen ha hb hc hab hac hbc
-
-theorem three_ne_of_sq {G : Type*} [Group G] {x : G} (hx : x * x ≠ 1) :
-    (1 : G) ≠ x * x ∧ (1 : G) ≠ x ∧ x * x ≠ x := by
-  refine ⟨fun h => hx h.symm, fun h => hx (by rw [← h, one_mul]), fun h => hx ?_⟩
-  have h1 : x = 1 := mul_left_cancel (a := x) (by rw [h, mul_one])
-  rw [h1, one_mul]
 
 @[expose] def iU : F9 := ⟨0, 1⟩
 
@@ -143,7 +129,7 @@ theorem isPGroup_P2 : IsPGroup 2 ↥P2 := by
   have h4 : ∀ x : Equiv.Perm (Fin 820), x * x = r0P → x ^ 4 = 1 := fun x hx => by
     rw [show x ^ 4 = (x * x) * (x * x) by simp only [pow_succ, pow_zero, one_mul, mul_assoc],
       hx, rel_facts.2.1]
-  refine isPGroup_closure_of_comm ?_ ?_
+  refine isPGroup_closure_of_comm_gen ?_ ?_
   · rintro x (rfl | rfl | rfl) y (rfl | rfl | rfl)
     · rfl
     · exact u0_u1
@@ -177,8 +163,6 @@ theorem u1_mem_P2 : u1P ∈ P2 :=
 theorem u2_mem_P2 : u2P ∈ P2 :=
   Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl))
 
-theorem u1_mem_K1 : u1P ∈ K1 := Subgroup.subset_closure (Set.mem_insert _ _)
-
 theorem K1_eq : K1 = conjSub s01P⁻¹ K0 := by
   rw [← conjSub_s01, ← conjSub_mul, inv_mul_cancel, conjSub_one]
 
@@ -206,7 +190,7 @@ theorem three_over_P2 (hu : IsUniqueInvolution K0 r0P) :
       (by rw [rel_facts.2.2.2.2.1]; exact rel_facts.1)
     rw [rel_facts.2.2.2.2.1] at n1 n3
     exact two_lt_card_of_three ⟨one_mem _, one_mem _⟩ ⟨hu1.mem, by
-      rw [← rel_facts.2.2.2.2.1]; exact mul_mem u1_mem_P2 u1_mem_P2⟩ ⟨u1_mem_K1, u1_mem_P2⟩
+      rw [← rel_facts.2.2.2.2.1]; exact mul_mem u1_mem_P2 u1_mem_P2⟩ ⟨E3S3O.U4M.u1_mem_K1, u1_mem_P2⟩
       n1 n2 n3
   · obtain ⟨n1, n2, n3⟩ := three_ne_of_sq (x := u2P) (by rw [u2_sq]; exact r2_ne_one)
     rw [u2_sq] at n1 n3

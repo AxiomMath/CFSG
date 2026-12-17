@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1U3A
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IG
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -69,23 +71,6 @@ theorem inner_conj (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) (ψ : PSU3F p F ≃
   obtain ⟨c, hc⟩ := isConj_iff.mp ((isConj_zcU hp2 hF hx2).trans (isConj_zcU hp2 hF hy2).symm)
   exact ⟨embU ψ c, (ψ c).2, by rw [← map_inv, ← map_mul, ← map_mul, hc]⟩
 
-omit [Fact p.Prime] in
-theorem centralizer_conj {X : Type*} [Group X] (c z : X) :
-    Subgroup.centralizer ({c * z * c⁻¹} : Set X) =
-      (Subgroup.centralizer ({z} : Set X)).map (MulAut.conj c).toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc c⁻¹ * y * c * z = c⁻¹ * (y * (c * z * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * z * c⁻¹) * y) * c := by rw [h]
-      _ = z * (c⁻¹ * y * c) := by group
-  · intro h
-    calc y * (c * z * c⁻¹) = c * ((c⁻¹ * y * c) * z) * c⁻¹ := by group
-      _ = c * (z * (c⁻¹ * y * c)) * c⁻¹ := by rw [h]
-      _ = c * z * c⁻¹ * y := by group
-
 
 variable [Finite F]
 
@@ -101,7 +86,7 @@ theorem isCoatom_centralizer [Finite G] (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hF : Na
   obtain ⟨g, hgL, hg⟩ := inner_conj hp2 hF ψ z₀ hz₀L x hxL hz₀2 hx
   have hTx : A1b.conjSub g T ≤ Subgroup.centralizer ({x} : Set G) := by
     rintro _ ⟨t, ht, rfl⟩
-    rw [← hg, centralizer_conj, Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
+    rw [← hg, Assembly.Dichotomy.centralizer_conj_eq, Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
     rw [Subgroup.mem_centralizer_singleton_iff]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [show g⁻¹ * (g * t * g⁻¹) * g = t by group]
@@ -120,7 +105,7 @@ theorem isCoatom_centralizer [Finite G] (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hF : Na
   rw [orderOf_embU] at hx
   obtain ⟨c, hc⟩ := isConj_iff.mp (isConj_zcU hp2 hF hx).symm
   have hcoat : IsCoatom (Subgroup.centralizer ({x'} : Set (PSU3F p F))) := by
-    rw [← hc, centralizer_conj, centralizer_zcU hp2 hF]
+    rw [← hc, Assembly.Dichotomy.centralizer_conj_eq, centralizer_zcU hp2 hF]
     exact ((MulEquiv.mapSubgroup (MulAut.conj c)).isCoatom_iff _).mpr
       (isCoatom_leviCU hp2 hp3 hF)
   refine ⟨fun htop => ?_, fun M hM => ?_⟩

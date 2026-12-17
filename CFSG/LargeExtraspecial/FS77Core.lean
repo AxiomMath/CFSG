@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,14 +73,6 @@ abbrev V6 := Fin 6 → ZMod 2
   | k :: ks, v => F k (tComp ks v) + wordSum F ks v
 
 namespace Core
-
-theorem zmod2_mul_self (x : ZMod 2) : x * x = x := by
-  revert x
-  decide
-
-theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
 
 end Core
 

@@ -18,7 +18,7 @@ theorem not_rankThreeUC_of_statedPSL {G : Type} [Group G] [Finite G]
     (hS : Standing G) {n f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSL n 2 f) : ¬ rankThreeUC G := by
   obtain ⟨-, K, hK, hKfin, hcard, ⟨e⟩⟩ := h
-  have : CharP K 2 := charP_two_of_card hcard
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   exact not_rankThreeUC_of_PSL hS
     (e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj n K).symm)
 
@@ -26,7 +26,7 @@ theorem not_rankThreeUC_of_statedPSp {G : Type} [Group G] [Finite G]
     (hS : Standing G) {n f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSp n 2 f) : ¬ rankThreeUC G := by
   obtain ⟨⟨-, -, hn, -⟩, K, hK, hKfin, hcard, ⟨e⟩⟩ := h
-  have : CharP K 2 := charP_two_of_card hcard
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   exact not_rankThreeUC_of_PSp hS (by omega) e
 
 theorem not_rankThreeUC_of_statedPOmegaPlus {G : Type} [Group G] [Finite G]
@@ -34,7 +34,7 @@ theorem not_rankThreeUC_of_statedPOmegaPlus {G : Type} [Group G] [Finite G]
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel G .POmegaPlus n 2 f) :
     ¬ rankThreeUC G := by
   obtain ⟨⟨-, -, hn⟩, K, hK, hKfin, hcard, ⟨e⟩⟩ := h
-  have : CharP K 2 := charP_two_of_card hcard
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   exact not_rankThreeUC_of_POmegaPlus hS hn e
 
 theorem not_rankThreeUC_of_statedPOmegaMinus {G : Type} [Group G] [Finite G]
@@ -42,7 +42,7 @@ theorem not_rankThreeUC_of_statedPOmegaMinus {G : Type} [Group G] [Finite G]
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel G .POmegaMinus n 2 f) :
     ¬ rankThreeUC G := by
   obtain ⟨⟨-, -, hn⟩, K, hK, hKfin, hcard, b, c, hirr, ⟨e⟩⟩ := h
-  have : CharP K 2 := charP_two_of_card hcard
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   exact not_rankThreeUC_of_POmegaMinus hS hn hirr e
 
 theorem not_rankThreeUC_of_statedPSU {G : Type} [Group G] [Finite G]

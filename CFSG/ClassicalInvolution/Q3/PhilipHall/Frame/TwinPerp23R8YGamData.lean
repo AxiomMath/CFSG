@@ -74,8 +74,8 @@ theorem e_decomp_W (hc : P23Cfg n Y R S t K' W u e g) :
     (hWab _ hd.huW _ hb'RW.2)
   have hbK : b ∈ tightCore R := hR₁.1 hbRW.1
   have hb'K' : b' ∈ K' := hR₁'.1 hb'RW.1
-  have hbb : b * b = t := TwinPerp.sq_eq_of_orderOf_four hz hbK hb4
-  have hb'b' : b' * b' = t := TwinPerp.sq_eq_of_orderOf_four hz' hb'K' hb'4
+  have hbb : b * b = t := U4.mul_self_eq_of_orderOf_four hz hbK hb4
+  have hb'b' : b' * b' = t := U4.mul_self_eq_of_orderOf_four hz' hb'K' hb'4
   have hztR : t ∈ R₁ := involution_mem_sylow hΩ hK hz hR₁
   have hzc : ∀ x ∈ tightCore R, t * x = x * t := fun x hx => hz.commute_of_mem hx
   obtain ⟨b₁, hb₁R, hb₁W, ob₁, hub₁⟩ : ∃ b₁ ∈ R₁, b₁ ∈ W ∧ b₁ * b₁ = t ∧ u = b₁ * b' := by

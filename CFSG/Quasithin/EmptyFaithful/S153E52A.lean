@@ -72,7 +72,7 @@ theorem isSylowTwoOf_HStar_T (cx : Ctx15350 T Mc M V₁ V₂ t) :
   have h1 : IsSylowTwoOf (tildeOf (quasithinOmegaOneCenter T) T)
       (tildeOf (quasithinOmegaOneCenter T) Mc) :=
     isSylowTwoOf_secImg cx.hF.sylow_H (Mc_le_normalizer_Z cx) hZT
-  exact Setup.isSylowTwoOf_autOn h1 tildeMc_le_normalizer
+  exact AutOn.isSylowTwoOf_autOn h1 tildeMc_le_normalizer
 
 theorem rhoU_apply_val (cx : Ctx15350 T Mc M V₁ V₂ t) (k : ↥Mc)
     (w : ↥(tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc))) :

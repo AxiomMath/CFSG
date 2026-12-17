@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec19.Step1917EqProofArith
 import CFSG.RankThree.PartTwo.Sec19.Step1917StepsOrders
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiIdent
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -62,7 +63,7 @@ theorem slOrder_ne_three_mul {π : Bool} {p f n : ℕ} (hp : p.Prime) (hf : 1 �
       rw [pow_mul, pow_mul, ← mul_assoc, h, hxdef]
       ring
     have hfn : f = n := by
-      have := Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd hodd' h'
+      have := eq_of_pow_mul_odd hodd hodd' h'
       omega
     subst hfn
     rw [← hxdef] at h

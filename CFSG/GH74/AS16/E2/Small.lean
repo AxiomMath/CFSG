@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.AS16.E2.Bender
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -191,7 +192,7 @@ theorem false_of_small {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
   have hTCcomm : ∀ c ∈ (T : Subgroup G) ⊓ centralizer (L : Set G),
       ∀ c' ∈ (T : Subgroup G) ⊓ centralizer (L : Set G), c * c' = c' * c := by
     intro c hc c' hc'
-    have := cyclic_mul_comm (X := ↥((T : Subgroup G) ⊓ centralizer (L : Set G))) ⟨c, hc⟩ ⟨c', hc'⟩
+    have := comm_of_isCyclic (X := ↥((T : Subgroup G) ⊓ centralizer (L : Set G))) ⟨c, hc⟩ ⟨c', hc'⟩
     exact congrArg Subtype.val this
   have hTCinv : ∀ c ∈ (T : Subgroup G) ⊓ centralizer (L : Set G), c ^ 2 = 1 → c = 1 ∨ c = z := by
     intro c hc hc2
@@ -257,7 +258,7 @@ theorem false_of_small {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
         (Subgroup.mem_centralizer_iff.1 hc'.2 _ hkTL.2).symm
       have e3 : Commute s' c := Subgroup.mem_centralizer_iff.1 hc.2 s' hs'.2
       have e4 : Commute c' c := congrArg Subtype.val
-        (cyclic_mul_comm (X := ↥((T : Subgroup G) ⊓ centralizer (L : Set G))) ⟨c', hc'⟩ ⟨c, hc⟩)
+        (comm_of_isCyclic (X := ↥((T : Subgroup G) ⊓ centralizer (L : Set G))) ⟨c', hc'⟩ ⟨c, hc⟩)
       exact Commute.mul_left (Commute.mul_right e1 e3) (Commute.mul_right e2 e4)
   · intro n hn w _ _ hw
     rw [hw]

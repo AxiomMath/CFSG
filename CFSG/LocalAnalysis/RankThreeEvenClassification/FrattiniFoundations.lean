@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.PrimeNormalizerStep
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_6
 
 public section
 
@@ -10,30 +12,6 @@ namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u
 
-theorem pGroup_coatom_normal {G : Type u} [Group G] [Finite G]
-    (prime : ℕ) (hprime : prime.Prime) (hpgroup : IsPGroup prime G)
-    (subgroup : Subgroup G) (hmaximal : IsCoatom subgroup) : subgroup.Normal := by
-  have : Fact prime.Prime := ⟨hprime⟩
-  have : Group.IsNilpotent G := hpgroup.isNilpotent
-  exact Subgroup.NormalizerCondition.normal_of_coatom subgroup
-    Group.normalizerCondition_of_isNilpotent hmaximal
-
-theorem pGroup_coatom_index {G : Type u} [Group G] [Finite G]
-    (prime : ℕ) (hprime : prime.Prime) (hpgroup : IsPGroup prime G)
-    (subgroup : Subgroup G) (hmaximal : IsCoatom subgroup) : subgroup.index = prime := by
-  obtain ⟨member, _, hnot, _, hindex⟩ :=
-    pGroup_exists_prime_normalizer_step prime hprime hpgroup subgroup hmaximal.1
-  have hstrict : subgroup < subgroup ⊔ Subgroup.zpowers member := by
-    apply lt_of_le_of_ne le_sup_left
-    intro heq
-    apply hnot
-    rw [heq]
-    exact (le_sup_right : Subgroup.zpowers member ≤ subgroup ⊔ Subgroup.zpowers member)
-      (Subgroup.mem_zpowers member)
-  have htop := hmaximal.2 _ hstrict
-  rw [htop, Subgroup.relIndex_top_right] at hindex
-  exact hindex
-
 theorem pGroup_coatom_quotient_commutative {G : Type u} [Group G] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) (hpgroup : IsPGroup prime G)
     (subgroup : Subgroup G) (hmaximal : IsCoatom subgroup) [subgroup.Normal] :
@@ -41,7 +19,7 @@ theorem pGroup_coatom_quotient_commutative {G : Type u} [Group G] [Finite G]
   have : Fact prime.Prime := ⟨hprime⟩
   have hcard : Nat.card (G ⧸ subgroup) = prime := by
     rw [← Subgroup.index_eq_card]
-    exact pGroup_coatom_index prime hprime hpgroup subgroup hmaximal
+    exact SignalizerFunctor.Helpers.pgroup_maximal_subgroup_index prime hprime hpgroup subgroup hmaximal
   have : IsCyclic (G ⧸ subgroup) := isCyclic_of_prime_card hcard
   infer_instance
 
@@ -56,7 +34,7 @@ theorem pGroup_pow_mem_frattini {G : Type u} [Group G] [Finite G]
   have : subgroup.Normal := pGroup_coatom_normal prime hprime hpgroup subgroup hmaximal
   have hcard : Nat.card (G ⧸ subgroup) = prime := by
     rw [← Subgroup.index_eq_card]
-    exact pGroup_coatom_index prime hprime hpgroup subgroup hmaximal
+    exact SignalizerFunctor.Helpers.pgroup_maximal_subgroup_index prime hprime hpgroup subgroup hmaximal
   have hmem : member ^ prime ∈ (QuotientGroup.mk' subgroup).ker := by
     apply MonoidHom.mem_ker.mpr
     rw [map_pow, ← hcard]
@@ -107,17 +85,5 @@ theorem pGroup_frattini_quotient_pow_eq_one {G : Type u} [Group G] [Finite G]
   apply MonoidHom.mem_ker.mp
   rw [QuotientGroup.ker_mk']
   exact pGroup_pow_mem_frattini prime hprime hpgroup member
-
-theorem frattini_generators_lift {G : Type u} [Group G] [Finite G]
-    (generators : Set G)
-    (hgenerate : Subgroup.closure ((QuotientGroup.mk' (frattini G)) '' generators) = ⊤) :
-    Subgroup.closure generators = ⊤ := by
-  have hmapped : (Subgroup.closure generators).map (QuotientGroup.mk' (frattini G)) = ⊤ := by
-    rw [MonoidHom.map_closure]
-    exact hgenerate
-  have hsup := congrArg (fun subgroup : Subgroup (G ⧸ frattini G) =>
-    subgroup.comap (QuotientGroup.mk' (frattini G))) hmapped
-  rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top] at hsup
-  exact frattini_nongenerating hsup
 
 end CFSG.RankThreeEvenClassification.Helpers

@@ -166,3 +166,19 @@ theorem IsSec.of_index_not_dvd [Finite G] [IsSimpleGroup S] [Finite S]
     exact isSec_of_injective _ hψ j hj
 
 end CFSG.RankThree.PartTwo.Sec4.Ronan148V
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Ronan148V
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4.Ronan148V (IsSec)
+open scoped commutatorElement
+
+public theorem isSec_congr_left {S S' X : Type*} [Group S] [Group S'] [Group X] (e : S ≃* S')
+    (h : IsSec S X) : IsSec S' X := by
+  obtain ⟨H, f, hf⟩ := h
+  exact ⟨H, e.toMonoidHom.comp f, e.surjective.comp hf⟩
+
+end CFSG.RankThree.PartTwo.Sec14.Ronan148V

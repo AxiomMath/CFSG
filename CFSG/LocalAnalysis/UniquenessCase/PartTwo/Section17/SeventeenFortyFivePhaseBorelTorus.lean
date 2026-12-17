@@ -21,16 +21,16 @@ theorem conjAut_mem_sup_of_isUpperTriangular {K : Type*} [Field K] {n : ℕ} {A 
   let B : TauCeti.upperTriangularGroup (Fin n) K :=
     ⟨A, TauCeti.UpperTriangularGroup.mem_iff.mpr hA⟩
   let t : Fin n → Kˣ := TauCeti.UpperTriangularGroup.diag B
-  let d : GL (Fin n) K := TauCeti.diagGL t
+  let d : GL (Fin n) K := Matrix.GeneralLinearGroup.diagonal t
   have hd_mem : d ∈ TauCeti.diagonalTorus K n :=
     TauCeti.mem_diagonalTorus_iff_exists_diagGL.mpr ⟨t, rfl⟩
   let u : GL (Fin n) K := A * d⁻¹
   have hd_inv_coe : ((d⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       Matrix.diagonal (fun i => ((t i)⁻¹ : K)) := by
-    have h : d⁻¹ = TauCeti.diagGL t⁻¹ := by
+    have h : d⁻¹ = Matrix.GeneralLinearGroup.diagonal t⁻¹ := by
       dsimp only [d]
-      exact (map_inv (TauCeti.diagGL (k := K) (ι := Fin n)) t).symm
-    rw [h, TauCeti.diagGL_coe]
+      exact (map_inv (Matrix.GeneralLinearGroup.diagonal (R := K) (n := Fin n)) t).symm
+    rw [h, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     simp
   have hd_inv_upper : ((d⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).IsUpperTriangular := by
     rw [hd_inv_coe]

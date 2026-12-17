@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F431.L33
 public import CFSG.Milestones.ASVolI.F431.BOut
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -406,7 +407,7 @@ theorem burnsideF4m_odd_index_G2_lie (hlie : burnsideF4m_LieCoreInput)
   obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF4g_chart_G2 hyp.amalgam.toHypF_4_4g
   let := fK
   have := finK
-  have : CharP K 2 := burnsideF4f_charP_of_card (by omega) hcard
+  have : CharP K 2 := burnsideB49_charP_two (by omega) hcard
   have hK3 : 3 ≤ Nat.card K := by
     rw [hcard]
     have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf

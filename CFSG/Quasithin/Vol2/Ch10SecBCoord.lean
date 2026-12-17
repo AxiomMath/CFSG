@@ -29,18 +29,6 @@ theorem conjEquiv_coe (K : Subgroup G) (g : G) (k : ↥K) :
   show (MulAut.conj g⁻¹) (k : G) = _
   simp
 
-theorem isSylowTwoOf_map_of_surjective {K : Type*} [Group K] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* K) (hρ : Function.Surjective ρ) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ⊤ := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨le_top, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ⊤ =
-      ((S.subgroupOf H).map ρ).comap (⊤ : Subgroup K).subtype := rfl
-  rw [show (((S.subgroupOf H).map ρ).subgroupOf ⊤).index = ((S.subgroupOf H).map ρ).index from
-    Subgroup.relIndex_top_right _]
-  exact fun hd => hS.2.2 (hd.trans (Subgroup.index_map_dvd _ hρ))
-
 theorem isSylowTwoOf_U3 : IsSylowTwoOf L32.U3 ⊤ := by
   have hcard : Nat.card L32.U3 = 8 := by
     rw [Nat.card_eq_fintype_card, ← L32.card_U]
@@ -59,7 +47,7 @@ theorem isSylowTwoOf_U3 : IsSylowTwoOf L32.U3 ⊤ := by
 theorem exists_equiv_map_eq_U3 {Q : Type} [Group Q] [Finite Q] (e : Q ≃* L32.Γ)
     {D : Subgroup Q} (hD : IsSylowTwoOf D ⊤) : ∃ ψ : Q ≃* L32.Γ, D.map ψ.toMonoidHom = L32.U3 := by
   have hD' : IsSylowTwoOf (D.map e.toMonoidHom) ⊤ := by
-    have h := isSylowTwoOf_map_of_surjective hD (e.toMonoidHom.comp (⊤ : Subgroup Q).subtype)
+    have h := H13.L619.isSylowTwoOf_map_surj hD (e.toMonoidHom.comp (⊤ : Subgroup Q).subtype)
       (fun y => ⟨⟨e.symm y, trivial⟩, by simp⟩)
     have heq : (D.subgroupOf ⊤).map (e.toMonoidHom.comp (⊤ : Subgroup Q).subtype) =
         D.map e.toMonoidHom := by

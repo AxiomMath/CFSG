@@ -26,13 +26,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Th.Max3.Involutions
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
 
 public section
 

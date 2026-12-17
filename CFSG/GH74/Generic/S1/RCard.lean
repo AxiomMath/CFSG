@@ -5,6 +5,7 @@ public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -16,7 +17,7 @@ open scoped MatrixGroups
 
 theorem rcard_factorization_two_succ_le {N m : ℕ} (hN : N ≠ 0) (hm0 : m ≠ 0) (hm : 2 ∣ m) :
     N.factorization 2 + 1 ≤ (N * m).factorization 2 := by
-  rw [Nat.factorization_mul hN hm0, Finsupp.add_apply]
+  rw [Nat.factorization_mul hN hm0, add_apply]
   have := Nat.Prime.factorization_pos_of_dvd Nat.prime_two hm0 hm
   omega
 
@@ -61,16 +62,6 @@ theorem rcard_exists_unitaryFieldData {F : Type} [Field F] [Finite F] {q : ℕ}
     omega
   exact ⟨p, f, ⟨hp.out, hf, by rw [hF, ← pow_mul, mul_comm]⟩, rfl⟩
 
-theorem rcard_card_statedSU {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-    {n : ℕ} (hn : 1 ≤ n) :
-    (Nat.card ↥(StatedSU n (p ^ f) K) : ℤ) = ((p ^ f : ℕ) : ℤ) ^ (n * (n - 1) / 2) *
-      ∏ i ∈ Finset.Icc 2 n, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) := by
-  have hU := (CFSG.LinearGroups.unitary_full_group_order h
-    (gramForm_isSymm h (G := (1 : Matrix (Fin n) (Fin n) K)) (by simp))
-    (gramForm_separatingLeft h (by simp)) (Module.finrank_fin_fun K) hn).2.1
-  rw [show StatedSU n (p ^ f) K = unitarySU p f K n from rfl, unitarySU_eq_gramSU h, card_gramSU]
-  exact hU
-
 theorem rcard_uni_ratio (Q : ℕ) :
     ((Q : ℤ) ^ (5 * (5 - 1) / 2) * ∏ i ∈ Finset.Icc 2 5, ((Q : ℤ) ^ i - (-1) ^ i)) =
       ((Q : ℤ) ^ (4 * (4 - 1) / 2) * ∏ i ∈ Finset.Icc 2 4, ((Q : ℤ) ^ i - (-1) ^ i)) *
@@ -92,8 +83,8 @@ theorem card2_uni {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.card F = q
   have key : Nat.card ↥(StatedSU 5 (p ^ f) F) =
       Nat.card ↥(StatedSU 4 (p ^ f) F) * ((p ^ f) ^ 4 * ((p ^ f) ^ 5 + 1)) := by
     have := rcard_uni_ratio (p ^ f)
-    rw [← rcard_card_statedSU h (n := 5) (by norm_num),
-      ← rcard_card_statedSU h (n := 4) (by norm_num)] at this
+    rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.int_card_statedSU h (n := 5) (by norm_num),
+      ← LocalAnalysis.UniquenessCase.PartOne.Section8.int_card_statedSU h (n := 4) (by norm_num)] at this
     exact_mod_cast this
   have hN : Nat.card ↥(StatedSU 4 (p ^ f) F) ≠ 0 := Nat.card_pos.ne'
   have hm0 : (p ^ f) ^ 4 * ((p ^ f) ^ 5 + 1) ≠ 0 :=

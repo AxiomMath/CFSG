@@ -1,10 +1,14 @@
 module
 
-public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemTitsCheck
 public import CFSG.Sporadic.Schreier.TitsAutD
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherKit
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenM12
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import Certificates.Certificate8117
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -53,12 +57,12 @@ theorem rep_of_mem {w : List ℤ} (hw : w ∈ sylWords) :
 
 theorem mul_mem_sylPerms {g h : Equiv.Perm (Fin 1755)} (hg : g ∈ sylPerms)
     (hh : h ∈ sylPerms) : g * h ∈ sylPerms :=
-  tits_three_check.2.1 g hg h hh
+  Certificates.certificate8117.2.1 g hg h hh
 
 theorem cube_of_mem_sylPerms {g : Equiv.Perm (Fin 1755)} (hg : g ∈ sylPerms) :
     g * g * g = 1 := by
   rw [← pow_three']
-  exact tits_three_check.2.2.1 g hg
+  exact Certificates.certificate8117.2.2.1 g hg
 
 theorem length_sylPerms : sylPerms.length = 27 := by
   rw [sylPerms, List.length_map, sylWords, List.length_map, List.length_range]
@@ -86,7 +90,7 @@ theorem length_sylPerms : sylPerms.length = 27 := by
 theorem mem_sylGrp {g : Equiv.Perm (Fin 1755)} : g ∈ sylGrp ↔ g ∈ sylPerms := Iff.rfl
 
 theorem sylPerms_nodup : sylPerms.Nodup :=
-  tits_three_check.1
+  Certificates.certificate8117.1
 
 theorem card_sylGrp : Nat.card sylGrp = 27 := by
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
@@ -99,7 +103,7 @@ theorem sylGrp_le_titsD : sylGrp ≤ titsD := by
   exact wordIn_titsT_mem_titsD w
 
 theorem exists_not_commute_sylGrp : ∃ g ∈ sylGrp, ∃ h ∈ sylGrp, g * h ≠ h * g :=
-  tits_three_check.2.2.2.1
+  Certificates.certificate8117.2.2.2.1
 
 theorem lines_of_mem_sylGrp
     {g : Equiv.Perm (Fin 1755)} (hg : g ∈ sylGrp) (hg1 : g ≠ 1) :
@@ -109,14 +113,9 @@ theorem lines_of_mem_sylGrp
   have hact : titsDLineAct ⟨wordIn 13 titsT w, sylGrp_le_titsD hg⟩ = wordIn 13 titsTStar w :=
     titsDLineAct_word w
   rw [hact]
-  exact tits_three_check.2.2.2.2.1 w hw hg1
+  exact Certificates.certificate8117.2.2.2.2.1 w hw hg1
 
 end Syl
-
-theorem factorization_card_titsD :
-    (Nat.card titsD).factorization 3 = 3 := by
-  rw [card_titsD, show (17971200 : ℕ) = 3 ^ 3 * 665600 by norm_num]
-  exact Item434AltPerm.factorization_three_pow_mul 3 (by norm_num)
 
 @[expose] noncomputable def sylD :
     Subgroup titsD :=
@@ -125,7 +124,7 @@ theorem factorization_card_titsD :
 theorem card_sylD :
     Nat.card sylD = 3 ^ (Nat.card titsD).factorization 3 := by
   rw [sylD, Nat.card_congr (Subgroup.subgroupOfEquivOfLe sylGrp_le_titsD).toEquiv, card_sylGrp,
-    factorization_card_titsD]
+    LocalAnalysis.UniquenessCase.UC6.TitsCore.factorization_three]
   norm_num
 
 @[expose] noncomputable def sylSylow :
@@ -141,10 +140,6 @@ theorem exists_conj_mem_sylGrp
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one]))
   exact ⟨g, hg⟩
 
-theorem orderOf_conj {X : Type*} [Group X] (g x : X) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using h
-
 theorem orderOf_dvd_of_fix_line
     {y : titsD} {a : Fin 2925}
     (ha : titsDLineAct y a = a) : orderOf y ∣ 6144 := by
@@ -155,7 +150,7 @@ theorem orderOf_dvd_of_fix_line
     simp
   have h := orderOf_dvd_natCard (⟨k⁻¹ * y * k, hstab⟩ : titsLineStab)
   rwa [Subgroup.orderOf_mk, card_titsLineStab, show k⁻¹ * y * k = k⁻¹ * y * k⁻¹⁻¹ by
-    rw [inv_inv], orderOf_conj] at h
+    rw [inv_inv], Monster.GMS.orderOf_conj_aux] at h
 
 theorem mul_ne_mul_of_orderOf
     {x y : titsD} (hx : orderOf x = 3) {r : ℕ} (hr : r = 5 ∨ r = 13) (hy : orderOf y = r) :
@@ -173,7 +168,7 @@ theorem mul_ne_mul_of_orderOf
   have hs1 : (s : Equiv.Perm (Fin 1755)) ≠ 1 := by
     intro h
     have h1 : s = 1 := Subtype.ext h
-    have := orderOf_conj g x
+    have := Monster.GMS.orderOf_conj_aux g x
     rw [← hs, h1, orderOf_one, hx] at this
     exact absurd this (by norm_num)
   obtain ⟨h5, h13⟩ := lines_of_mem_sylGrp hg hs1
@@ -195,7 +190,7 @@ theorem mul_ne_mul_of_orderOf
     rw [hc]
     exact ⟨fun h => f.injective h, fun h => by rw [h]⟩
   have hfr : f ^ r = 1 := by
-    rw [hf, ← map_pow, ← hy, ← orderOf_conj g y, ← hy', pow_orderOf_eq_one, map_one]
+    rw [hf, ← map_pow, ← hy, ← Monster.GMS.orderOf_conj_aux g y, ← hy', pow_orderOf_eq_one, map_one]
   have hσ : (f.subtypePerm (p := fun q => e q = q) hinv) ^ r ^ 1 = 1 := by
     rw [pow_one, Equiv.Perm.subtypePerm_pow]
     ext ⟨p, hp⟩
@@ -203,7 +198,7 @@ theorem mul_ne_mul_of_orderOf
   obtain ⟨⟨a, _⟩, hσa⟩ := Equiv.Perm.exists_fixed_point_of_prime hcard hσ
   have hfa : f a = a := congrArg Subtype.val hσa
   have hdvd := orderOf_dvd_of_fix_line hfa
-  rw [hy', orderOf_conj, hy] at hdvd
+  rw [hy', Monster.GMS.orderOf_conj_aux, hy] at hdvd
   rcases hr with rfl | rfl <;> norm_num at hdvd
 
 theorem bOne_rep :
@@ -215,29 +210,21 @@ theorem bOne_mem_titsD : bOne ∈ titsD :=
 
 theorem bOne_comm :
     bOne * titsTInv = titsTInv * bOne :=
-  tits_three_check.2.2.2.2.2.2.2.1
+  Certificates.certificate8117.2.2.2.2.2.2.2.1
 
 theorem bOne_cube :
     bOne * bOne * bOne = 1 := by
   rw [← pow_three']
-  exact tits_three_check.2.2.2.2.2.2.1
+  exact Certificates.certificate8117.2.2.2.2.2.2.1
 
 theorem bOne_ne_one :
     bOne ≠ 1 :=
-  tits_three_check.2.2.2.2.2.1
+  Certificates.certificate8117.2.2.2.2.2.1
 
 theorem eq_t_of_mem_titsN
     {n : Equiv.Perm (Fin 1755)} (hn : n ∈ titsN) (ht : n * titsTInv = titsTInv * n)
     (hb : n * bOne = bOne * n) (h2 : n * n = 1) (h1 : n ≠ 1) : n = titsTInv :=
-  (tits_three_check.2.2.2.2.2.2.2.2 n hn h2 ht hb).resolve_left h1
-
-theorem card_centralizer_eq_of_isConj {X : Type*} [Group X] {a b : X} (h : IsConj a b) :
-    Nat.card (Subgroup.centralizer ({a} : Set X)) =
-      Nat.card (Subgroup.centralizer ({b} : Set X)) := by
-  obtain ⟨g, hg⟩ := isConj_iff.1 h
-  rw [← hg, ← CFSG.Sporadic.Schreier.Tits.map_conj_centralizer g a,
-    Subgroup.card_map_of_injective
-    (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective]
+  (Certificates.certificate8117.2.2.2.2.2.2.2.2 n hn h2 ht hb).resolve_left h1
 
 theorem eq_of_commute_of_orderOf_three
     {x u v : titsD} (hx : orderOf x = 3) (hu : orderOf u = 2) (hv : orderOf v = 2)
@@ -253,7 +240,7 @@ theorem eq_of_commute_of_orderOf_three
         _ = c⁻¹ * (u * x) * c := by rw [hux]
         _ = c⁻¹ * u * c * (c⁻¹ * x * c) := by group
     have h3 := orderOf_dvd_natCard (⟨_, hmem⟩ : Subgroup.centralizer ({titsZD} : Set titsD))
-    rw [Subgroup.orderOf_mk, show c⁻¹ * x * c = c⁻¹ * x * c⁻¹⁻¹ by rw [inv_inv], orderOf_conj,
+    rw [Subgroup.orderOf_mk, show c⁻¹ * x * c = c⁻¹ * x * c⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux,
       hx, card_centralizer_titsZD] at h3
     norm_num at h3
   · obtain ⟨c, hc⟩ := isConj_iff.1 ht
@@ -285,10 +272,10 @@ theorem eq_of_commute_of_orderOf_three
     set B : titsCt := ⟨bOne, hbC⟩ with hB
     have hXo : orderOf X = 3 := by
       rw [hX, Subgroup.orderOf_mk, Subgroup.orderOf_coe, show c⁻¹ * x * c = c⁻¹ * x * c⁻¹⁻¹ by
-        rw [inv_inv], orderOf_conj, hx]
+        rw [inv_inv], Monster.GMS.orderOf_conj_aux, hx]
     have hVo : orderOf V = 2 := by
       rw [hV, Subgroup.orderOf_mk, Subgroup.orderOf_coe, show c⁻¹ * v * c = c⁻¹ * v * c⁻¹⁻¹ by
-        rw [inv_inv], orderOf_conj, hv]
+        rw [inv_inv], Monster.GMS.orderOf_conj_aux, hv]
     have hBo : orderOf B = 3 := by
       refine orderOf_eq_prime ?_ ?_
       · apply Subtype.ext
@@ -307,7 +294,7 @@ theorem eq_of_commute_of_orderOf_three
     obtain ⟨d, hd⟩ := exists_conj_mem_sylow (Sylow.ofCard _ hBcard) (x := X)
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hXo, pow_one]))
     rw [Sylow.coe_ofCard] at hd
-    have hX''o : orderOf (d * X * d⁻¹) = 3 := by rw [orderOf_conj, hXo]
+    have hX''o : orderOf (d * X * d⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux, hXo]
     have hzp : Subgroup.zpowers (d * X * d⁻¹) = Subgroup.zpowers B :=
       Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hd)
         (by rw [Nat.card_zpowers, Nat.card_zpowers, hX''o, hBo])
@@ -325,7 +312,7 @@ theorem eq_of_commute_of_orderOf_three
     have hnt : n * titsTInv = titsTInv * n :=
       Subgroup.mem_centralizer_singleton_iff.1 (d * V * d⁻¹).2.2
     have hnb : n * bOne = bOne * n := congrArg Subtype.val hV''B
-    have hV''o : orderOf (d * V * d⁻¹) = 2 := by rw [orderOf_conj, hVo]
+    have hV''o : orderOf (d * V * d⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, hVo]
     have hn2 : n * n = 1 := by
       rw [hn, ← Subgroup.coe_mul, ← pow_two, ← hV''o, pow_orderOf_eq_one, Subgroup.coe_one]
     have hn1 : n ≠ 1 := by
@@ -352,8 +339,8 @@ theorem card_centralizer_of_involution
     Nat.card (Subgroup.centralizer ({u} : Set titsD)) = 10240 ∨
       Nat.card (Subgroup.centralizer ({u} : Set titsD)) = 1536 := by
   rcases titsD_involution_conj u hu with hz | ht
-  · exact Or.inl (by rw [← card_centralizer_eq_of_isConj hz, card_centralizer_titsZD])
-  · exact Or.inr (by rw [← card_centralizer_eq_of_isConj ht, (titsD_centralizer_t).2.1])
+  · exact Or.inl (by rw [← natCard_centralizer_eq_of_isConj hz, card_centralizer_titsZD])
+  · exact Or.inr (by rw [← natCard_centralizer_eq_of_isConj ht, (titsD_centralizer_t).2.1])
 
 theorem false_of_commute_e9
     {P : Subgroup titsD} (hP9 : Nat.card P = 9) {u : titsD} (hu : orderOf u = 2)
@@ -438,7 +425,7 @@ theorem eq_bot_of_le_normalizer
   have hwv : p * v₀ * p⁻¹ * v₀ = v₀ * (p * v₀ * p⁻¹) := by
     have := Subgroup.mem_center_iff.1 v.2 ⟨_, hwY⟩
     exact congrArg Subtype.val this
-  have hw2 : orderOf (p * v₀ * p⁻¹) = 2 := by rw [orderOf_conj, hv₀2]
+  have hw2 : orderOf (p * v₀ * p⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, hv₀2]
   have heq := eq_of_commute_of_orderOf_three hb3 hw2 hv₀2 hwb hv₀b hwv
   calc p * v₀ = p * v₀ * p⁻¹ * p := by group
     _ = v₀ * p := by rw [heq]
@@ -482,7 +469,7 @@ theorem false_of_e27
     {P : Subgroup titsD} (hPe : CFSG.Assembly.IsElemAbelian 3 P) (h27 : Nat.card P = 27) :
     False := by
   obtain ⟨g, hg⟩ := Item434SmallTwoOther.exists_map_conj_of_sylow card_sylD
-    (by rw [h27, card_sylD, factorization_card_titsD]; norm_num)
+    (by rw [h27, card_sylD, LocalAnalysis.UniquenessCase.UC6.TitsCore.factorization_three]; norm_num)
   obtain ⟨x, hx, y, hy, hxy⟩ := exists_not_commute_sylGrp
   have hxD := sylGrp_le_titsD hx
   have hyD := sylGrp_le_titsD hy

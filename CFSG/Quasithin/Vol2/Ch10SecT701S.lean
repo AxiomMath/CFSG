@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F918J4
 public import CFSG.Quasithin.Background.F918K1
 public import CFSG.Quasithin.Background.F918K5
 public import CFSG.Quasithin.Vol2.Ch10SecA1011ISec
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -17,15 +19,9 @@ namespace T701S
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
-omit [Finite G] in
-theorem not_le_normalizer_of_lt (hlt : L < fsuL0 T L) :
-    ¬ T ≤ Subgroup.normalizer (L : Set G) := fun hT =>
-  hlt.ne (le_antisymm (le_conjClosure L T) (conjClosure_le fun _ hg z hz =>
-    (Subgroup.mem_normalizer_iff.mp (hT hg) z).mp hz))
-
 theorem hyp10_of (hfsu : FSU G T L I) (hlt : L < fsuL0 T L) (h3 : Concl326Three T L I) :
     Ch10.Hyp10 G T L I :=
-  ⟨hfsu, not_le_normalizer_of_lt hlt, hlt, h3⟩
+  ⟨hfsu, Ch10Reselect.not_le_normalizer_of_lt hlt, hlt, h3⟩
 
 theorem shape_of_one
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
@@ -37,7 +33,7 @@ theorem shape_of_one
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hcomm := commutator_fsuUL_eq h37 h38 hyp hUI
   have hne : ⁅fsuUL T L I, L⁆ ≠ ⊥ := by
     rw [hcomm, hUI]
@@ -47,7 +43,7 @@ theorem shape_of_one
   have hcore := qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke
   have hS : SQTKGroup ↥(autOn L (fsuUL T L I)) :=
     InternalSec.sqtkGroup_autOn hLU
-      (InternalSec.sqtkGroup_of_localSQTK hcore.1 (pCoreOf_ne_bot_of_faithful hyp.fsu.faithful))
+      (InternalSec.sqtkGroup_of_localSQTK hcore.1 (Ch11.SecE.pCoreOf_ne_bot_of_faithful hyp.fsu.faithful))
       (hCU ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
   have hs := isSimpleGroup_of_not_normal h37 h38 hyp.fsu.simple hyp.fsu.nonabelian hyp.fsu.qtke
     hyp.fsu.faithful hyp.not_normal
@@ -96,7 +92,7 @@ theorem stmt7_0_1_shape_of
   rcases hc with ⟨hUI, -⟩ | ⟨-, -, hcard, s, -, -, -, hU, -⟩ | ⟨⟨e⟩, -, -⟩
   · exact T701S.shape_of_one h37 h38 h322 h45 hF hX hyp hUI
   · exact T701S.shape_of_two h37 h38 hyp hcard hU
-  · have := Vol2Native.A312L.Seven.slThree_isSimple
+  · have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     exact Or.inr (Or.inr (nonempty_quot_equiv_of_autOn h37 h38 hyp e))
 
 end CFSG.Quasithin.Vol2.Ch10.SecA

@@ -12,12 +12,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec10L104_mem_secK0_of_odd {t z x : G}
-    (hx : x ∈ centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G))
-    (hodd : Odd (orderOf x)) : x ∈ secK0 t z := by
-  unfold secK0 oTwoRes
-  exact Subgroup.subset_closure ⟨hx, hodd⟩
-
 theorem sec10L104_swap_false [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma36)
     (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCentZ5) (hb : Asc82Basic10) {t : G}
     {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G} (hctx : Sec10Ctx G t L S z K1 K2)
@@ -47,8 +41,8 @@ theorem sec10L104_swap_false [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma
       (fun n hn a ha => hNc n hn a (Subgroup.mem_sup_left ha))
       (fun n hn a ha => hNc n hn a (Subgroup.mem_sup_right ha))
       (fun x hx hx2 => hNd x hx (Subgroup.mem_sup_right hx2)) hs2 hsz hsw
-  have hgK1 : g ∈ K1 := twoCoreIn_le_self K1 hgQ1
-  have hsgK2 : s * g * s⁻¹ ∈ K2 := twoCoreIn_le_self K2 hsgQ2
+  have hgK1 : g ∈ K1 := twoCoreIn_le K1 hgQ1
+  have hsgK2 : s * g * s⁻¹ ∈ K2 := twoCoreIn_le K2 hsgQ2
   set u1 : G := h * x1 * h⁻¹ with hu1def
   set u2 : G := h * x2 * h⁻¹ with hu2def
   have hu1order : orderOf u1 = orderOf x1 := by
@@ -78,12 +72,12 @@ theorem sec10L104_swap_false [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma
     rw [hu2def]
     exact ((hhz.mul_left hx2z).mul_left hhz.inv_left).eq
   have hu1K0 : u1 ∈ secK0 t z :=
-    sec10L104_mem_secK0_of_odd
+    sec10T_mem_secK0_of_mem_inf_of_odd
       ⟨Subgroup.mem_centralizer_singleton_iff.mpr hu1_comm_t,
         Subgroup.mem_centralizer_singleton_iff.mpr hu1_comm_z⟩
       (by rw [hu1order]; exact hx1odd)
   have hu2K0 : u2 ∈ secK0 t z :=
-    sec10L104_mem_secK0_of_odd
+    sec10T_mem_secK0_of_mem_inf_of_odd
       ⟨Subgroup.mem_centralizer_singleton_iff.mpr hu2_comm_t,
         Subgroup.mem_centralizer_singleton_iff.mpr hu2_comm_z⟩
       (by rw [hu2order]; exact hx2odd)

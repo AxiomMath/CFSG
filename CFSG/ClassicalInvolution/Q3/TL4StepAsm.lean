@@ -54,7 +54,7 @@ theorem tightCentTwinLift_at {n : ℕ} (h : PhilipHall.Frame.Thm1RTwinLiftSetEBe
     rw [h1, orderOf_one] at this
     omega
   rcases h _ hlt _ _ _ B.quot.datum B.quot.cls.1 B.quot.cls.2.1
-      (PhilipHall.Frame.oddCore_eq_bot_of_fstar B.nonab) B.quot.hyp B.aEmpty B.quot.twin with
+      (classicalInvolutionOddCore_eq_bot_of_fstar B.nonab) B.quot.hyp B.aEmpty B.quot.twin with
     h1 | h2 | h3
   · exact absurd h1 (PhilipHall.Frame.not_tightInO2_of_fstar B.nonab ht1)
   · exact absurd (PhilipHall.QuaternionBridge.tightE4_of_exLie_quotient B.two hNbot
@@ -79,7 +79,7 @@ theorem tightStep_at {n : ℕ} (htw : TightTwistAllTwin n) (h1 : TightSmallBase)
       rw [hZ, le_bot_iff,
         Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)] at h
       exact h
-    obtain ⟨hs, hnab⟩ := isSimpleGroup_of_quasisimple_of_center_eq_bot hQ hZF
+    obtain ⟨hs, hnab⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hQ hZF
     exact Or.inr (h3 hA hb Y hn R S t hd hc hE2 hQ hsmall
       (h2 hA hb Y hn hnab R S t hd hc hE2 hsmall) hZ)
   · obtain ⟨c, hcZ, hc2⟩ := exists_central_involution_of_center_ne_bot hc.2.2 hZ

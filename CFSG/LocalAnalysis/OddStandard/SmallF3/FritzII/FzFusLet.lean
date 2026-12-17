@@ -1,7 +1,7 @@
 module
 
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzFusFour
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzFusHom
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,10 +28,6 @@ theorem FzfDict.z3M_eq : π z3M = (x₁ * x₂) ^ 2 := by
   simp only [map_mul, hd.x₁_eq, hd.x₂_eq, pow_two]
 
 end
-
-private theorem x1sq_mem : x₁ ^ 2 ∈ fourGrp x₁ x₂ := subset_closure (by simp)
-
-private theorem z3_mem : (x₁ * x₂) ^ 2 ∈ fourGrp x₁ x₂ := subset_closure (by simp)
 
 private theorem x2sq_mem (h12 : x₁ * x₂ = x₂ * x₁) : x₂ ^ 2 ∈ fourGrp x₁ x₂ := by
   have : x₂ ^ 2 = (x₁ ^ 2)⁻¹ * (x₁ * x₂) ^ 2 := by

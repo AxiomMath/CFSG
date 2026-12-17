@@ -141,7 +141,7 @@ private theorem not_three_dvd_automizerIndex_of_hasNormalPComplement
   have hnot : ¬ (Q : Subgroup (Subgroup.normalizer (V : Set X))) ≤
       (Subgroup.centralizer (V : Set X)).subgroupOf (Subgroup.normalizer (V : Set X)) :=
     fun hle => Q.not_dvd_index (h3'.trans (Subgroup.index_dvd_of_le hle))
-  obtain ⟨x, hxQ, hxC⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨x, hxQ, hxC⟩ := not_le_iff_exists_mem_notMem.mp hnot
   apply hxC
   have hxodd : Odd (orderOf (x : X)) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp Q.isPGroup ⟨x, hxQ⟩
@@ -275,7 +275,7 @@ private theorem hasNormalSL2_of_layer_cover {G : Type} [Group G] (t : G) {F : Ty
       rw [Subgroup.coe_mul, Subgroup.coe_inv, ← hac, inv_mul_cancel_left]
     refine ⟨(a⁻¹ * h) * l * (a⁻¹ * h)⁻¹, ?_, ?_⟩
     · have hl' : (l : G) ∈ L₀ := hl
-      have hnorm := CFSG.ABGTheoremB.le_normalizer_map_subtype (C t) (localLayerPreimage t) hc
+      have hnorm := le_normalizer_map_subtype' (C t) (localLayerPreimage t) hc
       change (((a⁻¹ * h) * l * (a⁻¹ * h)⁻¹ : H) : G) ∈ L₀
       rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hca]
       exact (Subgroup.mem_normalizer_iff.mp hnorm _).mp hl'
@@ -374,7 +374,7 @@ theorem frontier_cover_qgroup
   have hR : CFSG.pPrimeCore 2 H ≠ ⊥ := by
     intro h
     apply hO
-    rw [oddCoreIn, QuaternionFocalFactorization.oddCore_eq_twoPrimeCore, h, Subgroup.map_bot]
+    rw [oddCoreIn, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore, h, Subgroup.map_bot]
   have hcov' : (((localLayerPreimage t).map (C t).subtype : Subgroup G) : Set G) ⊆
       (H : Set G) * (((N t).map (C t).subtype : Subgroup G) : Set G) := by
     rw [← frontierSetting_ON S fS t p f]
@@ -395,7 +395,7 @@ theorem frontier_cover_qgroup
     obtain ⟨eta, -, -, -⟩ := data.compatible_layer
     have h := hasNormalSL2_of_layer_cover t eta H hcov' (fun x => by
       obtain ⟨a, ha, c, hc, hac⟩ := hwitness x
-      exact ⟨a, by rwa [QuaternionFocalFactorization.oddCore_eq_twoPrimeCore], c, hc, hac⟩)
+      exact ⟨a, by rwa [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore], c, hc, hac⟩)
       hinter
     rwa [data.field_card] at h
 

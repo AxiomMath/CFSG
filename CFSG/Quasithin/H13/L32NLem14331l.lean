@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32NLem14331k
 public import CFSG.Quasithin.H13.A5S1327h
 public import CFSG.Quasithin.H13.L32NLem14331j
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -34,7 +36,7 @@ theorem caseI_not_caseThree (h1434 : Lemma1434One) (hL2 : A5.FactL2Three)
   have hO2n : (oTwoUpper (⊤ : Subgroup (dQ T L V l e))).Normal :=
     Subgroup.normalizer_eq_top_iff.mp (eq_top_iff.mpr (le_normalizer_oTwoUpper ⊤))
   have hK'N : oTwoUpper (⊤ : Subgroup (dQ T L V l e)) ≤ Subgroup.normalizer (K' : Set _) :=
-    hsup' ▸ A5.sup_le_normalizer_of_comm hcomm
+    hsup' ▸ sup_le_normalizer_of_commute hcomm
   have hK'le : K' ≤ oTwoUpper (⊤ : Subgroup (dQ T L V l e)) := hsup' ▸ le_sup_left
   have hK'c : K' ∈ cComp (⊤ : Subgroup (dQ T L V l e)) :=
     mem_cComp_top_of_isComponent ⟨hq, Subgroup.IsSubnormal.step K' _ hK'le hO2n.isSubnormal

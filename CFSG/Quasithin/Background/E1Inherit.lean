@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E1Defs
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG.Open CFSG.Quasithin.A1b
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_isElemAbelian {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p A) {a b : G}
-    (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hA ha hb
 
 theorem mem_tauOf_of_le {H T A : Subgroup G} (hTH : T ≤ H) {t : G} :
     t ∈ tauOf H T A ↔ t ∈ T ∧ ∀ a ∈ A, ⁅t, a⁆ ∈ pCoreOf 2 H := by
@@ -31,11 +29,11 @@ theorem le_tauOf [Finite G] {H T A : Subgroup G} (hT : IsSylowIn 2 T H) (hA : A 
   refine sup_le ?_ ?_
   · intro a ha
     refine (mem_tauOf_of_le hT.le).mpr ⟨hA ha, fun b hb => ?_⟩
-    have h := commute_of_isElemAbelian hAab ha hb
+    have h := StandardType.a8nr_comm_of_mem hAab ha hb
     rw [commutatorElement_def, h]
     simp
   · intro o ho
-    have hoT : o ∈ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT ho
+    have hoT : o ∈ T := pCoreOf_le_of_isSylowTwoOf hT ho
     refine (mem_tauOf_of_le hT.le).mpr ⟨hoT, fun b hb => ?_⟩
     have hbH : b ∈ H := hT.le (hA hb)
     have h1 := (Subgroup.mem_normalizer_iff.mp
@@ -48,7 +46,7 @@ theorem le_tauOf [Finite G] {H T A : Subgroup G} (hT : IsSylowIn 2 T H) (hA : A 
 
 theorem pCoreOf_two_le_of_isSylowIn [Finite G] {H S : Subgroup G} (hS : IsSylowIn 2 S H) :
     pCoreOf 2 H ≤ S :=
-  B6.pCoreOf_two_le_of_isSylowTwoOf hS
+  pCoreOf_le_of_isSylowTwoOf hS
 
 theorem eight_one [Finite G] {H₁ H₂ T A K : Subgroup G} {i : ℕ} (hT : IsSylowIn 2 T H₁)
     (hA : A ≤ T) (hAab : IsElemAbelian 2 A) (hH : H₂ ≤ H₁) (hτ : tauOf H₁ T A ≤ T ⊓ H₂)
@@ -158,3 +156,20 @@ theorem eight_three [Finite G] {T A Y : Subgroup G} [Y.Normal] (hT : IsSylowIn 2
 end E1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.E1
+open CFSG.Open
+variable {G : Type*} [Group G]
+
+public theorem isElemAbelian_of_map_injective {G' : Type*} [Group G'] {p : ℕ} {f : G →* G'}
+    (hf : Function.Injective f) {A : Subgroup G} (h : IsElemAbelian p (A.map f)) :
+    IsElemAbelian p A := by
+  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
+  · have := StandardType.a8nr_comm_of_mem h (Subgroup.mem_map_of_mem f x.2)
+      (Subgroup.mem_map_of_mem f y.2)
+    exact hf (by simpa [map_mul] using this)
+  · exact hf (by simpa [map_pow] using h.2 (f x) (Subgroup.mem_map_of_mem f hx))
+
+end CFSG.Quasithin.E1

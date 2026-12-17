@@ -4,6 +4,8 @@ public import CFSG.RankThree.S4Free.StellmacherOffender
 public import CFSG.Quasithin.Background.D2Fitting
 import CFSG.Quasithin.Background.B1MoreNineA
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.D2Fitting
 
 public section
 
@@ -16,7 +18,7 @@ variable {V : Type*} [CommGroup V] [Finite V]
 theorem mRel_add_rk (H K : Subgroup V) : mRel H K + rk ↥(H ⊓ K) = rk K := by
   unfold mRel rk
   simp only [Nat.padicValNat_def]
-  rw [← Nat.multiplicity_mul (relIndex_ne_zero_of_finite H K) Nat.card_pos.ne',
+  rw [← Nat.multiplicity_mul (relIndex_ne_zero_of_finite' H K) Nat.card_pos.ne',
     Subgroup.relIndex_mul_card]
 
 omit [Finite V] in
@@ -271,18 +273,7 @@ theorem two_le_mRel_or_three_dvd (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup V} {a
     norm_num
   · left
     have h3 : 2 ≤ mRel (fixV (Subgroup.zpowers a)) Y' := by omega
-    exact h3.trans (mRel_le_of_le_right (isPGroup_subgroup hV Y) hY'Y)
-
-theorem inf_centralizer_fittingOf_le {H : Subgroup (MulAut V)} (hH : Group.IsSolvable H) :
-    H ⊓ Subgroup.centralizer (fittingOf H : Set (MulAut V)) ≤ fittingOf H := by
-  have hle := CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable (G := ↥H) hH
-  rintro g ⟨hgH, hg⟩
-  have hmem : (⟨g, hgH⟩ : ↥H) ∈
-      Subgroup.centralizer (CFSG.fittingSubgroup ↥H : Set ↥H) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro f hf
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hg (f : MulAut V) ⟨f, hf, rfl⟩)
-  exact ⟨_, hle hmem, rfl⟩
+    exact h3.trans (mRel_le_of_le_right (H47W.isPGroup_two_sub hV Y) hY'Y)
 
 theorem two_mul_rk_le_rkIdx_of_isSolvable (hV : ∀ v : V, v ^ 2 = 1) {H : Subgroup (MulAut V)}
     (hsol : Group.IsSolvable H) (hO2 : CFSG.Open.pCoreOf 2 H = ⊥)
@@ -418,7 +409,7 @@ theorem two_mul_rk_le_rkIdx_of_isSolvable (hV : ∀ v : V, v ^ 2 = 1) {H : Subgr
   rcases two_le_mRel_or_three_dvd hV ha2 hay hyodd haS hyS hnt with h4 | h3
   ·
     have hfix : fixV A = fixV (Subgroup.zpowers a) ⊓ fixV B := by
-      rw [← hAeq, FixVLat.fixV_sup_eq, inf_comm]
+      rw [← hAeq, fixV_sup_eq_inf, inf_comm]
     have hsplit := codimOn_eq_add hBA (⊤ : Subgroup V)
     rw [codimOn_top, codimOn_top, inf_top_eq] at hsplit
     have hrel : mRel (fixV A) (fixV B) = mRel (fixV (Subgroup.zpowers a)) (fixV B) := by

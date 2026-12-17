@@ -102,7 +102,7 @@ theorem exists_faithIrr12
     exact f.injective (Subtype.ext (glHom_injective hab))
   refine ⟨Vec12, inferInstance, ρ₀, hsq, hcard, hinj, ?_⟩
   have hL : IsHat ↥ρ₀.range ↥CFSG.Blueprint.NativeSporadic.M22 :=
-    isHat_of_mulEquiv' (MonoidHom.ofInjective hinj) hΛ
+    H12Pf.isHat_of_mulEquiv (MonoidHom.ofInjective hinj) hΛ
   have hW : Nat.card Vec12 = 4096 := by rw [hcard]; norm_num
   exact isIrredOn_of_isIrrSec ρ₀.range (isIrrSec_of_isHat hsq hW hL)
 
@@ -117,8 +117,8 @@ theorem modIso_of_faithIrr12
   let L₂ : Subgroup (MulAut V₂) := ρ₂.range
   let ι₁ : Λ ≃* ↥L₁ := MonoidHom.ofInjective h₁.2.2.1
   let ι₂ : Λ ≃* ↥L₂ := MonoidHom.ofInjective h₂.2.2.1
-  have hL₁ : IsHat ↥L₁ ↥CFSG.Blueprint.NativeSporadic.M22 := isHat_of_mulEquiv' ι₁ hΛ
-  have hL₂ : IsHat ↥L₂ ↥CFSG.Blueprint.NativeSporadic.M22 := isHat_of_mulEquiv' ι₂ hΛ
+  have hL₁ : IsHat ↥L₁ ↥CFSG.Blueprint.NativeSporadic.M22 := H12Pf.isHat_of_mulEquiv ι₁ hΛ
+  have hL₂ : IsHat ↥L₂ ↥CFSG.Blueprint.NativeSporadic.M22 := H12Pf.isHat_of_mulEquiv ι₂ hΛ
   have hW₁ : Nat.card V₁ = 4096 := by rw [h₁.2.1]; norm_num
   have hW₂ : Nat.card V₂ = 4096 := by rw [h₂.2.1]; norm_num
   obtain ⟨ψ₁, θ₁, hθ₁⟩ := exists_model_of_isHat h₁.1 hW₁ hL₁

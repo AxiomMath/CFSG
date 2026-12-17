@@ -24,7 +24,7 @@ theorem false_of_isPerfect_of_card_fifteen {H : Type*} [Group H] [Finite H]
     rw [Sylow.card_eq_multiplicity, h15]
     have : Nat.factorization 15 5 = 1 := by
       rw [show (15 : ℕ) = 3 * 5 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_self (by norm_num),
+        add_apply, Nat.Prime.factorization_self (by norm_num),
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [this, pow_one]
   have hidx : (P : Subgroup H).index = 3 := by
@@ -167,7 +167,7 @@ theorem not_le_oTwoOddIn_of_perfect {X L : Subgroup G}
       rw [this] at hy
       exact hy
     rw [← hker, Nat.card_congr (QuotientGroup.quotientKerEquivRange ω).toEquiv]
-    exact Odd.of_dvd_nat Sec10.odd_card_oddCore
+    exact Odd.of_dvd_nat SP.Local.zstar_odd_card_oddCore
       ((Subgroup.card_dvd_of_le hrange).trans dvd_rfl)
   exact false_of_perfect_sixty_of_le_map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L))
     hNB hNn hN2 hodd hFX hFp hF60

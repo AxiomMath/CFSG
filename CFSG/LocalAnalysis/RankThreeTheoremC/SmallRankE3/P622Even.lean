@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622Basic
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S622Sylow
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem p622_odd_core (hKD : P622KFactD) (hS : Setting G) (c : P622Conf p P M x 
   have hmax : IsMaxTwoInvariantIn (zpowers x ⊔ zpowers z) H S := hH ▸ c.isMax
   have hV := CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.s622_isSylowOf_inf hprime hp2 hBp hDH
     hDn hpD hBD hmax
-  have hzD : z ∈ normalizer (D : Set G) := hBD (mem_sup_right (mem_zpowers z))
+  have hzD : z ∈ normalizer (D : Set G) := hBD (Subgroup.mem_sup_right (mem_zpowers z))
   have hzS : z ∈ normalizer (S : Set G) := c.z_le_normalizer (mem_zpowers z)
   have hzV : z ∈ normalizer ((S ⊓ D : Subgroup G) : Set G) :=
     inf_normalizer_le_normalizer_inf ⟨hzS, hzD⟩
@@ -66,7 +67,7 @@ theorem p622_odd_core (hKD : P622KFactD) (hS : Setting G) (c : P622Conf p P M x 
     (fun U hUD hU2 hU1 hUz => inf_le_inf_right D
       (c.normalizer_le_of_invariant hU2 hU1 (hUz.trans (c.centralizer_le_M hS))
         (c.B_le_normalizer_of_z (hUD.trans (hH ▸ hDH))
-          (CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.s622_zpowers_le_normalizer_of_le_centralizer
+          (zpowers_le_normalizer_of_le
             hUz))))
   have hDle : D ≤ (M ⊓ H) ⊔ rankThreePrimeCore 2 D :=
     hKD'.trans (sup_le_sup_right (inf_le_inf_left M hDH) _)

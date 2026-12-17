@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec717LayerOps
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveRep
 public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsComm
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -47,7 +48,7 @@ theorem quadModel_isom_of_act {K : Type} [Field K] {γ : G → K}
   obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
   have hyx : QuotientGroup.mk' (Q.subgroupOf M) y ∈ bar M Q (H0 M Z) := hy ▸ x.2
   have hxy : x = ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hyx⟩ := Subtype.ext hy.symm
-  have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH y).mp hyx
+  have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hQH y).mp hyx
   obtain ⟨a, haQ, rfl⟩ := M₀.π_surj u
   obtain ⟨b, hbQ, rfl⟩ := M₀.π_surj v
   have hyaQ := hQM y y.2 a haQ
@@ -78,7 +79,7 @@ theorem quadModel_act_injective {K : Type} [Field K] [Finite K] {γ : G → K}
   obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
   have hyx : QuotientGroup.mk' (Q.subgroupOf M) y ∈ bar M Q (H0 M Z) := hy ▸ x.2
   have hxy : x = ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hyx⟩ := Subtype.ext hy.symm
-  have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH y).mp hyx
+  have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hQH y).mp hyx
   have h1 : φ₀ ⟨(y : G), hyH⟩ = 1 := by
     ext e
     obtain ⟨a, haQ, rfl⟩ := M₀.π_surj e
@@ -129,7 +130,7 @@ theorem Ctx.sec717LayerData (h34 : Stroth34Statement) (h311a : Stroth311aStateme
   obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
   have hsM : s ∈ M := hZ0M hsZ0
   have hsbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q Z0 :=
-    (mk_mem_bar_iff_sec4 hQZ0 _).mpr hsZ0
+    (mk_mem_bar_iff hQZ0 _).mpr hsZ0
   have hsH : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) := hVH hsbar
   set a₀ : ↥(bar M Q (H0 M Z)) := ⟨_, hsH⟩ with ha₀
   have ha₀V : a₀ ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) := Subgroup.mem_subgroupOf.mpr hsbar
@@ -167,7 +168,7 @@ theorem Ctx.sec717LayerData (h34 : Stroth34Statement) (h311a : Stroth311aStateme
     have hkx : QuotientGroup.mk' (Q.subgroupOf M) k ∈ bar M Q (H0 M Z) := hk ▸ x.2
     have hxk : x = ⟨QuotientGroup.mk' (Q.subgroupOf M) k, hkx⟩ := Subtype.ext hk.symm
     have hkN : (k : G) ∈ hc.CN t :=
-      (mk_mem_bar_iff_sec4 hQN k).mp (hk ▸ Subgroup.mem_subgroupOf.mp hx)
+      (mk_mem_bar_iff hQN k).mp (hk ▸ Subgroup.mem_subgroupOf.mp hx)
     obtain ⟨a, haQ, rfl⟩ := M₀.π_surj e
     have haW : a ∈ Wt Q (Vt M (LB M Q B) B Z t) := by
       refine Subgroup.mem_inf.mpr ⟨haQ, Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩

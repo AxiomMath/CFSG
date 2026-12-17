@@ -165,11 +165,11 @@ theorem Setting146.isSylowTwoOf_inf {T M : Subgroup G} (S : Setting146 G T M) {K
   have hHTM : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hTH : T ≤ mcOf T := hHTM.1.1
   have hTsyl : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTH
-  exact A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) hTsyl
+  exact L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hTsyl
 
 theorem Setting146.pCoreOf_le_inf {T M : Subgroup G} (S : Setting146 G T M) {K : Subgroup G}
     (hK : K ∈ cComp (mcOf T)) : pCoreOf 2 K ≤ T ⊓ K :=
-  pCoreOf_two_le_of_isSylowTwoOf (S.isSylowTwoOf_inf hK)
+  F53Push.pCoreOf_le_of_sylow (S.isSylowTwoOf_inf hK)
 
 theorem Setting146.card_kbarImage {T M : Subgroup G} (S : Setting146 G T M) {K : Subgroup G}
     (hK : K ∈ cComp (mcOf T)) (hL : KbarIsL3Two K ∨ KbarIsA6 K) : Nat.card (kbarImage K T) = 8 := by

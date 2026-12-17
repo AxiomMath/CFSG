@@ -10,40 +10,11 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.Assembly (E6FourOutInner E6FourSylowFive E6FourCentFive E6FourMark E6FourSubcompMark
-  LargeEvenLabel standardTypeRecognitionMarking_mono standardTypeRecognitionRawDatum_mono)
-
-private theorem conj_injective_of_center_eq_bot {S : Type} [Group S]
-    (hZ : Subgroup.center S = ⊥) : Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have := congrArg (fun φ : MulAut S => φ h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-private theorem exists_lift_of_range_le {S B : Type} [Group S] [Group B]
-    (hZ : Subgroup.center S = ⊥) (α : B →* MulAut S)
-    (hle : α.range ≤ (MulAut.conj : S →* MulAut S).range) :
-    ∃ β : B →* S, ∀ b, MulAut.conj (β b) = α b := by
-  have hinj := conj_injective_of_center_eq_bot hZ
-  refine ⟨(MonoidHom.ofInjective hinj).symm.toMonoidHom.comp
-    (α.codRestrict _ fun b => hle ⟨b, rfl⟩), fun b => ?_⟩
-  change MulAut.conj ((MonoidHom.ofInjective hinj).symm (α.codRestrict _ _ b)) = α b
-  rw [MonoidHom.apply_ofInjective_symm]
-  rfl
+  LargeEvenLabel standardTypeRecognitionMarking_mono)
 
 private theorem comm_iff_conj_eq_self {G : Type*} [Group G] (g j : G) :
     j * g = g * j ↔ g * j * g⁻¹ = j := by
   rw [mul_inv_eq_iff_eq_mul, eq_comm]
-
-private theorem isComponentOf_subgroupOf_of_le {H : Type} [Group H] {J K X : Subgroup H}
-    (hKJ : K ≤ J) (hK : IsComponentOf K X) : IsComponentOf (K.subgroupOf J) (X.subgroupOf J) :=
-  ⟨fun _ hy => hK.1 hy, CFSG.Open.IsSubnormal.comap J.subtype hK.2.1,
-    (CFSG.Open.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hKJ)).2 hK.2.2⟩
 
 private theorem eq_A_five_two_of {lab : LargeEvenLabel}
     (h : lab.n = 2 ∧ ((lab.tag = .twD ∧ lab.rank = 4) ∨ (lab.tag = .A ∧ lab.rank = 5)))
@@ -68,10 +39,10 @@ private theorem labelOf_of_subcompMark {Γ : Type} [Group Γ] {K : Subgroup Γ} 
     (QuotientGroup.congr (Subgroup.center X) (Subgroup.center ↥K) e
       (Subgroup.map_center_eq e)).symm
   by_cases hne : lab = ⟨.twD, 4, 2⟩
-  · refine Or.inl ⟨hK, lab, hlab, standardTypeRecognitionRawDatum_mono ?_ hraw⟩
+  · refine Or.inl ⟨hK, lab, hlab, StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw⟩
     rintro R _ I F ⟨hs, hna, θ, -⟩
     exact ⟨hs, hna, eZ.trans θ, hne⟩
-  · refine Or.inr ⟨hK, lab, hlab, standardTypeRecognitionRawDatum_mono ?_ hraw⟩
+  · refine Or.inr ⟨hK, lab, hlab, StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw⟩
     rintro R _ I F ⟨hs, hna, θ, hP⟩
     exact ⟨hs, hna, eZ.trans θ, eq_A_five_two_of hP hne⟩
 
@@ -117,7 +88,7 @@ theorem e6FourCent5_of_facts (hT3 : E6FourOutInner) (hE1 : E6FourSylowFive)
   have hcomp : CFSG.Assembly.IsComponentOf (K.subgroupOf J)
       (Subgroup.centralizer ({β xb} : Set ↥J)) := by
     rw [hcent]
-    exact CFSG.Assembly.isComponentOf_iff_open.2 (isComponentOf_subgroupOf_of_le hKJ hK)
+    exact CFSG.Assembly.isComponentOf_iff_open.2 (StandardType.pjb_isComponentOf_subgroupOf hKJ hK)
   have hAN : β.range ≤ Subgroup.normalizer ((K.subgroupOf J : Subgroup ↥J) : Set ↥J) := by
     rintro _ ⟨b, rfl⟩
     rw [Subgroup.mem_normalizer_iff]

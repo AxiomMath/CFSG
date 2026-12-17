@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
+import CFSG.Mathlib.Algebra.Module.LinearMap.Prod
 
 public noncomputable section
 
@@ -13,16 +14,11 @@ section SemiConj
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {σ : K ≃+* K} {F : V ≃+ V}
 
-theorem symm_smul_of_semilinear (hF : ∀ (c : K) (v : V), F (c • v) = σ c • F v) (c : K)
-    (v : V) : F.symm (c • v) = σ.symm c • F.symm v := by
-  apply F.injective
-  rw [AddEquiv.apply_symm_apply, hF, RingEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
-
 @[expose] def semiConj (hF : ∀ (c : K) (v : V), F (c • v) = σ c • F v) (g : V ≃ₗ[K] V) :
     V ≃ₗ[K] V :=
   (F.symm.trans (g.toAddEquiv.trans F)).toLinearEquiv fun c v => by
     change F (g (F.symm (c • v))) = c • F (g (F.symm v))
-    rw [symm_smul_of_semilinear hF, map_smul, hF, RingEquiv.apply_symm_apply]
+    rw [semilinear_symm_smul hF, map_smul, hF, RingEquiv.apply_symm_apply]
 
 theorem semiConj_apply (hF : ∀ (c : K) (v : V), F (c • v) = σ c • F v) (g : V ≃ₗ[K] V) (v : V) :
     semiConj hF g v = F (g (F.symm v)) :=
@@ -85,7 +81,7 @@ theorem eq_one_of_mem_scalars_of_mem_orthDerived {K V : Type*} [Field K] [AddCom
     exact MonoidHom.mem_ker.mp
       ((hle.trans (Group.Abelianization.commutator_le_ker LinearEquiv.det)) hg)
   have hlin : (g : V →ₗ[K] V) = c • LinearMap.id := LinearMap.ext fun v => by
-    rw [LinearEquiv.coe_coe, hc]
+    rw [LinearEquiv.coe_toLinearMap, hc]
     rfl
   have hcd : c ^ Module.finrank K V = 1 := by
     have h := congrArg Units.val hdet

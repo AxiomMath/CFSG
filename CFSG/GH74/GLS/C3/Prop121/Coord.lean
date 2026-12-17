@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Prop121.Interfaces
 public import CFSG.GH74.GLS.C3.Layer2.LocalIso
 public import CFSG.GH74.GLS.C3.Layer2.LocalRank
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,19 +19,6 @@ open scoped commutatorElement
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_inv [Finite G] {Q : Subgroup G} {m : G} (hm : ∀ r ∈ Q, m * r * m⁻¹ ∈ Q) :
-    ∀ r ∈ Q, m⁻¹ * r * m ∈ Q := by
-  intro r hr
-  let f : Q → Q := fun s => ⟨m * s * m⁻¹, hm s s.2⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    have h1 : m * (a : G) * m⁻¹ = m * (b : G) * m⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨b, hb⟩ := Finite.injective_iff_surjective.1 hf ⟨r, hr⟩
-  have h1 : m * (b : G) * m⁻¹ = r := congrArg Subtype.val hb
-  have : m⁻¹ * r * m = b := by rw [← h1]; group
-  rw [this]; exact b.2
 
 theorem conj_le_of_two [Finite G] {Q : Subgroup G} (hQ : Nat.card Q = 4) {x z g : G}
     (hx : x ∈ Q) (hz : z ∈ Q) (hx1 : x ≠ 1) (hz1 : z ≠ 1) (hxz : x ≠ z)
@@ -64,21 +54,6 @@ theorem conj_le_of_two [Finite G] {Q : Subgroup G} (hQ : Nat.card Q = 4) {x z g 
   have : g * r * g⁻¹ ∈ Q' := ⟨r, hr, by simp [MulAut.conj_apply]⟩
   rw [← hDeq] at this
   exact this.1
-
-theorem comm_mul_comm {k₁ k₂ q₁ q₂ : G} (h12 : q₁ * k₂ = k₂ * q₁) (h21 : q₂ * k₁ = k₁ * q₂)
-    (hqq : q₁ * q₂ = q₂ * q₁) : ⁅k₁ * q₁, k₂ * q₂⁆ = ⁅k₁, k₂⁆ := by
-  have c21 : Commute q₂ k₁ := h21
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc k₁ * q₁ * (k₂ * q₂) * (q₁⁻¹ * k₁⁻¹) * (q₂⁻¹ * k₂⁻¹)
-      = k₁ * (q₁ * k₂) * q₂ * (q₁⁻¹ * k₁⁻¹) * (q₂⁻¹ * k₂⁻¹) := by group
-    _ = k₁ * (k₂ * q₁) * q₂ * (q₁⁻¹ * k₁⁻¹) * (q₂⁻¹ * k₂⁻¹) := by rw [h12]
-    _ = k₁ * k₂ * (q₁ * q₂) * (q₁⁻¹ * k₁⁻¹) * (q₂⁻¹ * k₂⁻¹) := by group
-    _ = k₁ * k₂ * ((q₁ * q₂) * q₁⁻¹) * k₁⁻¹ * (q₂⁻¹ * k₂⁻¹) := by group
-    _ = k₁ * k₂ * q₂ * k₁⁻¹ * (q₂⁻¹ * k₂⁻¹) := by
-        rw [hqq]; group
-    _ = k₁ * k₂ * (q₂ * k₁⁻¹) * (q₂⁻¹ * k₂⁻¹) := by group
-    _ = k₁ * k₂ * (k₁⁻¹ * q₂) * (q₂⁻¹ * k₂⁻¹) := by rw [c21.inv_right.eq]
-    _ = k₁ * k₂ * k₁⁻¹ * k₂⁻¹ := by group
 
 theorem commutator_eq_top_of_equiv {K : Type*} [Group K] {n : ℕ} (hn : 5 ≤ n)
     (e : K ≃* alternatingGroup (Fin n)) : commutator K = ⊤ := by
@@ -258,7 +233,7 @@ theorem card_cent_pair (ι : ↥(centralizer ({x} : Set G)) ≃* ↥(Fgrp n)) {z
 
 theorem card_cent_x (ι : ↥(centralizer ({x} : Set G)) ≃* ↥(Fgrp n)) :
     Nat.card ↥(centralizer ({x} : Set G)) = 4 * n.factorial := by
-  rw [Nat.card_congr ι.toEquiv, card_Fgrp]
+  rw [Nat.card_congr ι.toEquiv, CFSG.GH74.GLS.C3.Layer2.Model.card_Fgrp_eq]
 
 structure CoordData (n : ℕ) (x : G) (Q : Subgroup G)
     (ι : ↥(centralizer ({x} : Set G)) ≃* ↥(Fgrp n)) : Prop where
@@ -374,7 +349,7 @@ theorem transitive_of_coord [Finite G] (hC : CoordData n x Q ι) (hF : FnFacts n
     refine ⟨m, ?_, hm⟩
     have h1 := conj_normalizes hC hF (g := m⁻¹) (by rw [inv_inv, hm]; exact hq)
     intro r hr
-    have h2 := conj_mem_inv (m := m⁻¹) (Q := Q) (fun s hs => by simpa using h1 s hs) r hr
+    have h2 := conj_mem_inv (T := m⁻¹) (H := Q) (fun s hs => by simpa using h1 s hs) r hr
     simpa using h2
 
 end Pattern

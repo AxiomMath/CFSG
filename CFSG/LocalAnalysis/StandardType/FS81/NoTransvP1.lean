@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.NoTransvN1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -52,10 +53,6 @@ theorem tb_conj {b₀ d : G} (hd : d * b₀ * d⁻¹ = b₀) (x : G) :
         simp only [tb]; group
     _ = d * b₀⁻¹ * (x * b₀ * x⁻¹) * d⁻¹ := by rw [h1, h2]
     _ = d * tb b₀ x * d⁻¹ := by simp only [tb]; group
-
-theorem quot_eq_one_iff {N A : Subgroup G} [(A.subgroupOf N).Normal] (u : ↥N) :
-    (QuotientGroup.mk u : ↥N ⧸ A.subgroupOf N) = 1 ↔ (u : G) ∈ A := by
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
 
 theorem quot_commute_of_mem {N A : Subgroup G} [(A.subgroupOf N).Normal] {u v : ↥N}
     (huv : (u : G) * v * (u : G)⁻¹ * (v : G)⁻¹ ∈ A) :
@@ -119,7 +116,7 @@ theorem normal_A (h : TransvSetup b₀ K E) :
 theorem comm_E_mem_A (h : TransvSetup b₀ K E) {x : G} (hx : x ∈ transvN1 b₀ K E) {e : G}
     (he : e ∈ E) : x * e * x⁻¹ * e⁻¹ ∈ E ⊓ K := by
   rw [← h.sup] at he
-  obtain ⟨y, hy, a, ha, rfl⟩ := fs81Sp_mem_sup_of_commute (A := Subgroup.zpowers b₀) (B := E ⊓ K)
+  obtain ⟨y, hy, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_comm (A := Subgroup.zpowers b₀) (B := E ⊓ K)
     (fun y hy z hz => h.comm (h.sup ▸ Subgroup.mem_sup_left hy) hz.1) he
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   have hβA : tb b₀ x ∈ E ⊓ K := tb_mem hx
@@ -136,7 +133,7 @@ theorem conj_mul_inv_mem_A (h : TransvSetup b₀ K E) {d : G}
     (hdN : d ∈ Subgroup.normalizer (E : Set G)) (hdb : d * b₀ * d⁻¹ = b₀) {c : G} (hc : c ∈ E) :
     d * c * d⁻¹ * c⁻¹ ∈ E ⊓ K := by
   rw [← h.sup] at hc
-  obtain ⟨y, hy, a, ha, rfl⟩ := fs81Sp_mem_sup_of_commute (A := Subgroup.zpowers b₀) (B := E ⊓ K)
+  obtain ⟨y, hy, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_comm (A := Subgroup.zpowers b₀) (B := E ⊓ K)
     (fun y hy z hz => h.comm (h.sup ▸ Subgroup.mem_sup_left hy) hz.1) hc
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   have hdi : d * b₀ ^ i * d⁻¹ = b₀ ^ i := by rw [← conj_zpow, hdb]

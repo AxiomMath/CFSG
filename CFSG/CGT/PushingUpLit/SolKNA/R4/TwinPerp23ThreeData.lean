@@ -52,7 +52,7 @@ theorem hKΩ : tightCore R ∈ CoreAssembly.conjClass (tightCore R) :=
 
 theorem hK'Ω : d.K' ∈ CoreAssembly.conjClass (tightCore R) := d.hK'.1
 
-theorem hc : ∀ x ∈ d.W, ∀ y ∈ d.W, x * y = y * x := WTool.comm_of_mem_wSet d.hΩ d.hW
+theorem hc : ∀ x ∈ d.W, ∀ y ∈ d.W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet d.hΩ d.hW
 
 theorem ctx : Q3CL.Thompson.Ctx (CoreAssembly.conjClass (tightCore R)) d.W :=
   Q3CL.T8.ctxOf d.h.partIHypG d.hW

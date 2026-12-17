@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.LocalQTPermSound
 import CFSG.Certificates.Kernel.LocalQTTab2KSound
 import CFSG.Certificates.Kernel.LocalQTBaseWProved
 import CFSG.Monster.B.Co2.IsInvA
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -24,17 +25,13 @@ theorem sgetK_eq {α : Type} : ∀ (l : List α) (i : Nat) (d : α),
     rw [sgetK_eq l i d]
     rfl
 
-theorem slenK_eq {α : Type} : ∀ l : List α, CFSG.KC.LQT.Syl.lenK l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (slenK_eq l)
-
 theorem allT_iff {α : Type} (l : List α) (f : α → Bool) :
     CFSG.KC.LQT.T2.allT l f = true ↔ ∀ x ∈ l, f x = true := by
   induction l with
   | nil => simp [CFSG.KC.LQT.T2.allT]
   | cons x l ih =>
     change CFSG.KC.Ord.andB (f x) (CFSG.KC.LQT.T2.allT l f) = true ↔ _
-    rw [CFSG.KC.LQT.BW.Pf.andB_eq, Bool.and_eq_true, ih]
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, ih]
     simp
 
 theorem allLtK_iff (m : Nat) (f : Nat → Bool) : allLtK m f = true ↔ ∀ i < m, f i = true := by
@@ -124,9 +121,6 @@ private theorem el_eq (hwd : d.words = D.words.toArray) (v : Nat) :
   first
     | exact getElem!_def _ _
 
-theorem arr_get (l : List Nat) (i : Nat) : (l.toArray)[i]! = l.getD i 0 := by
-  rw [CFSG.KC.LQT.BW.Pf.arr_getN, List.toList_toArray]
-
 theorem getD_dflt {l : List Nat} {i m : Nat} (h : l.getD i m < m) :
     i < l.length ∧ l.getD i 0 = l.getD i m := by
   by_cases hi : i < l.length
@@ -153,7 +147,7 @@ theorem goodK_sound {cA cB : Nat} (hA : P.code m22gA = cA) (hB : P.code m22gB = 
     Bool.and_eq_true] at h
   obtain ⟨h0, hw0, hmain, hlen, hdist⟩ := h
   rw [Nat.blt_eq] at h0
-  rw [Nat.beq_eq, slenK_eq, hEdef, List.length_map] at hlen
+  rw [Nat.beq_eq, Eqns.lenK_eq, hEdef, List.length_map] at hlen
   have hE : ∀ v < D.nV, CFSG.KC.LQT.Syl.getK E v 0 = P.code (d.tab.el d.x v) := by
     intro v hv
     rw [sgetK_eq, hEdef, List.getD_eq_getElem?_getD, List.getElem?_map,
@@ -168,7 +162,7 @@ theorem goodK_sound {cA cB : Nat} (hA : P.code m22gA = cA) (hB : P.code m22gB = 
   rw [goodCheck]
   simp only [Bool.and_eq_true, decide_eq_true_eq, allLt_iff, hnV]
   refine ⟨⟨⟨h0, ?_⟩, fun v hv i hi => ?_⟩, fun u hu v hv => ?_⟩
-  · rw [Nat.beq_eq, slenK_eq, sgetK_eq] at hw0
+  · rw [Nat.beq_eq, Eqns.lenK_eq, sgetK_eq] at hw0
     have hne : D.words ≠ [] := by
       intro e
       rw [e] at hw0
@@ -218,19 +212,6 @@ theorem goodK_sound {cA cB : Nat} (hA : P.code m22gA = cA) (hB : P.code m22gB = 
         omega
     · simp [huv]
 
-theorem list_get (l : List Nat) (j : Nat) : l[j]! = l.getD j 0 := by
-  rw [List.getD_eq_getElem?_getD]
-  first
-    | exact getElem!_def _ _
-
-private theorem invCand_eq_foldl (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
 theorem rep_invCand {n : ℕ} {t : Array ℕ} {g : Perm (Fin n)}
     (ht : CFSG.Monster.B.Co2.Rep n t g) : CFSG.Monster.B.Co2.Rep n (invCand n t) g⁻¹ := by
   have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
@@ -258,21 +239,11 @@ theorem rep_invCand {n : ℕ} {t : Array ℕ} {g : Perm (Fin n)}
       · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
   intro x
   obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl]
+  rw [YModel.Sem.invCand_eq_foldl]
   have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
     rw [ht.apply (g⁻¹ x).2]
     simp
   rw [← e, hi _ (g⁻¹ x).2]
-
-theorem isInvA_of_rep {n : ℕ} {t r : Array ℕ} {g : Perm (Fin n)}
-    (ht : CFSG.Monster.B.Co2.Rep n t g) (hr : CFSG.Monster.B.Co2.Rep n r g⁻¹) :
-    isInvA n t r = true := by
-  rw [isInvA_iff]
-  intro i hi
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-  refine ⟨ht.lt hi, ?_⟩
-  rw [ht.apply hi, hr.apply (g ⟨i, hi⟩).2]
-  simp
 
 theorem codes_E {cA cB : Nat} (hA : P.code m22gA = cA) (hB : P.code m22gB = cB)
     (hxw : D.xw.length = 3) (hx0 : d.xw0 = D.xw.getD 0 []) (hx1 : d.xw1 = D.xw.getD 1 [])
@@ -296,9 +267,9 @@ theorem blkK_sound {cA cB : Nat} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
   have hx : ∀ i, CFSG.Monster.B.Co2.Rep 22 (d.xa i) (d.x i) := fun i => d.xa_rep i
   have hrep : ∀ {v : ℕ}, v < D.nV → CFSG.Monster.B.Co2.Rep 22 (d.elaTab[v]!) (d.tab.el d.x v) :=
     fun hv => d.rep_el hx (by rw [hnV]; exact hv)
-  rw [blkK, P.letB_eq, P.letB_eq] at h
+  rw [blkK, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
   simp only [CFSG.KC.LQT.BW.Pf.allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true,
-    Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq, slenK_eq] at h
+    Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq, Eqns.lenK_eq] at h
   obtain ⟨hl, h32, hall⟩ := h
   rw [allLtK_iff] at hall
   have hGa : CFSG.Monster.B.Co2.Rep 22 (wordArrP b.1) (wordP b.1) := rep_wordArrP b.1
@@ -306,7 +277,7 @@ theorem blkK_sound {cA cB : Nat} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
     rep_invCand hGa
   rw [blkCheck]
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, allLt_iff]
-  refine ⟨⟨⟨isInvA_of_rep hGa hGi, hl⟩, h32⟩, fun j hj => ?_⟩
+  refine ⟨⟨⟨KS.Raw.isInvA_of_rep hGa hGi, hl⟩, h32⟩, fun j hj => ?_⟩
   have hm := hall j hj
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, sgetK_eq] at hm
   obtain ⟨ha, hb, he⟩ := hm

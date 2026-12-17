@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.D2Basic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CAZ1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,16 +38,13 @@ private def s168e3_cyc_nrm (x : MulAut W) (w : W) : W :=
   s168e3_cyc_pk x 6 w * s168e3_cyc_pk x 5 w * s168e3_cyc_pk x 4 w *
     s168e3_cyc_pk x 3 w * s168e3_cyc_pk x 2 w * s168e3_cyc_pk x 1 w * s168e3_cyc_pk x 0 w
 
-private lemma s168e3_cyc_sq_of (hW : ∀ w : W, w ^ 2 = 1) : ∀ a : W, a * a = 1 :=
-  fun a => by simpa [pow_two] using hW a
-
 private lemma s168e3_cyc_mmul (hsq : ∀ a : W, a * a = 1) (a b : W) :
     a * (a * b) = b := by
   rw [← mul_assoc, hsq, one_mul]
 
 private lemma s168e3_cyc_ph1_ph2 (hW : ∀ w : W, w ^ 2 = 1) (x : MulAut W) (w : W) :
     s168e3_cyc_ph1 x (s168e3_cyc_ph2 x w) = s168e3_cyc_nrm x w := by
-  have hsq := s168e3_cyc_sq_of hW
+  have hsq := mul_self_eq_one' hW
   simp only [s168e3_cyc_ph1, s168e3_cyc_ph2, MonoidHom.mul_apply, MonoidHom.id_apply,
     map_mul, s168e3_cyc_pk_pow, s168e3_cyc_nrm]
   norm_num
@@ -53,7 +52,7 @@ private lemma s168e3_cyc_ph1_ph2 (hW : ∀ w : W, w ^ 2 = 1) (x : MulAut W) (w :
 
 private lemma s168e3_cyc_ph2_ph1 (hW : ∀ w : W, w ^ 2 = 1) (x : MulAut W) (w : W) :
     s168e3_cyc_ph2 x (s168e3_cyc_ph1 x w) = s168e3_cyc_nrm x w := by
-  have hsq := s168e3_cyc_sq_of hW
+  have hsq := mul_self_eq_one' hW
   simp only [s168e3_cyc_ph1, s168e3_cyc_ph2, MonoidHom.mul_apply, MonoidHom.id_apply,
     map_mul, s168e3_cyc_pk_pow, s168e3_cyc_nrm]
   norm_num
@@ -62,7 +61,7 @@ private lemma s168e3_cyc_ph2_ph1 (hW : ∀ w : W, w ^ 2 = 1) (x : MulAut W) (w :
 private lemma s168e3_cyc_ph_sum (hW : ∀ w : W, w ^ 2 = 1) (x : MulAut W) (w : W) :
     s168e3_cyc_ph2 x w * s168e3_cyc_pk x 1 (s168e3_cyc_ph2 x w) *
       s168e3_cyc_pk x 1 (s168e3_cyc_ph1 x w) = w := by
-  have hsq := s168e3_cyc_sq_of hW
+  have hsq := mul_self_eq_one' hW
   simp only [s168e3_cyc_ph1, s168e3_cyc_ph2, MonoidHom.mul_apply, MonoidHom.id_apply,
     map_mul, s168e3_cyc_pk_pow]
   norm_num
@@ -229,10 +228,6 @@ private lemma s168e3_cyc_div_eight_mod_seven {n : ℕ} (hdvd : n ∣ 8) (hmod : 
   have hle : n ≤ 8 := Nat.le_of_dvd (by norm_num) hdvd
   have hpos : 0 < n := Nat.pos_of_dvd_of_pos hdvd (by norm_num)
   omega
-
-private lemma s168e3_cyc_card_map (t : MulAut W) (H : Subgroup W) :
-    Nat.card ↥(H.map t.toMonoidHom) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (f := t.toMonoidHom) (fun _ _ h => t.injective h)
 
 theorem s168e3_cyc7_blocks [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 2 ^ 6)
     {x t : MulAut W} (hx7 : x ^ 7 = 1) (hfpf : ∀ w : W, x w = w → w = 1)

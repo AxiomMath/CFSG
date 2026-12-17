@@ -23,6 +23,7 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -107,7 +108,7 @@ theorem FNI_abelian_normal_hall_full_exponent_cycle
         ∀ z ∈ Z, z ≠ 1 → CFSG.FeitThompson.Prep03.cent1
           (sigmaCore M) z = ⊥ := by
     rintro ⟨Z, hZP, hZcyc, hZnorm, hZexp, hZfree⟩
-    exact ⟨Z, hZP, hZcyc, le_normalizer_of_normal_subgroupOf (hZP.trans hPU) hZnorm, hZexp, hZfree⟩
+    exact ⟨Z, hZP, hZcyc, le_normalizer_of_subgroupOf_normal (hZP.trans hPU) hZnorm, hZexp, hZfree⟩
   by_cases hcen : P ≤ CFSG.FeitThompson.Prep03.cent U (U : Set G)
   ·
     exact key (exists_cyclic_normal_exponent_eq hp
@@ -129,9 +130,9 @@ theorem FNI_abelian_normal_hall_full_exponent_cycle
       FNI_abelian_normal_hall_noncentral_action_split h₁ h₂ h₃ h₄ h₅ h₇ h₈ h₉ G hG p M A E K U P
         hsetup hK hKE hUE hEUK hPsyl hPab hAP hPU hcen
     exact key (exists_cyclic_normal_exponent_eq_of_sup_eq hp hodd hPU hPab hPp h3 hNS hreg
-      (normal_subgroupOf_of_le_normalizer hPU hUN) hsup hdisj hP₀nt hP₁nt
-      (normal_subgroupOf_of_le_normalizer (hP₀P.trans Subgroup.le_normalizer) hN₀)
-      (normal_subgroupOf_of_le_normalizer (hP₁P.trans Subgroup.le_normalizer) hN₁))
+      (resX_normal hPU hUN) hsup hdisj hP₀nt hP₁nt
+      (resX_normal (hP₀P.trans Subgroup.le_normalizer) hN₀)
+      (resX_normal (hP₁P.trans Subgroup.le_normalizer) hN₁))
 
 end
 

@@ -29,7 +29,7 @@ theorem babyQ_comm_mem {e f : Sbp} (he : e ∈ Qs) (hf : f ∈ Qs) :
     exact mem_zpowers xs
 
 theorem babyQ_sq_mem {e : Sbp} (he : e ∈ Qs) : e * e ∈ zpowers xs := by
-  rcases sq_mem he with h | h
+  rcases CTIB.mul_self_mem he with h | h
   · rw [h]
     exact one_mem _
   · rw [h]
@@ -88,7 +88,7 @@ theorem babyQ_exists_elem_of_cent {t : Sbp} (hx : xs * t = t * xs)
   refine ⟨A.map Qs.subtype, ?_, ?_, k, hk, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩
     exact Subgroup.mem_subgroupOf.1 (hAN ha)
-  · refine isElementaryAbelian_of_sq_eq_one _ ?_ ?_
+  · refine GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq _ ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       have := hA.toIsMulCommutative.is_comm.comm (⟨a, ha⟩ : A) ⟨b, hb⟩
       exact congrArg (fun z : A => ((z : ↥Qs) : Sbp)) this

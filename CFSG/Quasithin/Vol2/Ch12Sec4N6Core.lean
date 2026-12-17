@@ -33,7 +33,7 @@ theorem Q_eq_of_comm (hcomm : ⁅pCoreOf 2 (L ⊔ T), L⁆ = V)
   classical
   obtain ⟨D⟩ := c.nat.toL3Coord
   have h16 : Nat.card ↥V = 16 := by rw [c.card16]; norm_num
-  have hcommGr := commV_autOn_eq_top c.f.normalizes c.f.commutator
+  have hcommGr := Vol2.Ch11.SecB.BK4.commV_autOn_top c.f.normalizes c.f.commutator
   have hind := Vol2.Ch10.SecD.isIndecompModule_of D hcommGr h16
   have hW : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using c.f.sq w w.2)
   refine le_antisymm ?_ (sup_le c.V_le_Q c.CTL_le_Q)
@@ -42,7 +42,7 @@ theorem Q_eq_of_comm (hcomm : ⁅pCoreOf 2 (L ⊔ T), L⁆ = V)
   have hqV : q ∈ Subgroup.centralizer (V : Set G) :=
     (c.Q ▸ hq : q ∈ T ⊓ Subgroup.centralizer (V : Set G)).2
   have hconj : ∀ (l : G) (hl : l ∈ Subgroup.normalizer (V : Set G)) (u : ↥V),
-      ((conjAct V ⟨l, hl⟩ u : ↥V) : G) = l * u * l⁻¹ := fun l hl u => conjAct_coe V ⟨l, hl⟩ u
+      ((conjAct V ⟨l, hl⟩ u : ↥V) : G) = l * u * l⁻¹ := fun l hl u => AutOn.coe_conjAct_apply V ⟨l, hl⟩ u
   have hwd : ∀ l ∈ L, ∀ l' ∈ L, ∀ (hl : l ∈ Subgroup.normalizer (V : Set G))
       (hl' : l' ∈ Subgroup.normalizer (V : Set G)), conjAct V ⟨l, hl⟩ = conjAct V ⟨l', hl'⟩ →
       l * q * l⁻¹ * q⁻¹ = l' * q * l'⁻¹ * q⁻¹ := by

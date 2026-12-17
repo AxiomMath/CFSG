@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBHBComm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,18 +22,7 @@ theorem map_inf_eq_of_ker_le {A B : Type*} [Group A] [Group B] (f : A →* B) {P
     simpa using this
   exact ⟨q, ⟨hqP, hq⟩, hqp⟩
 
-theorem inf_subgroupOf' {Γ : Type*} [Group Γ] (A B C : Subgroup Γ) :
-    (A ⊓ B).subgroupOf C = A.subgroupOf C ⊓ B.subgroupOf C := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
-
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_of_isUniqueMaxOver {H T X Y : Subgroup G} (hU : IsUniqueMaxOver H T X)
-    (hTY : T ≤ Y) (hYH : Y < H) : Y ≤ X := by
-  obtain ⟨N, hN, hYN⟩ := exists_isMaxSubgroupIn hYH
-  rw [← (isUniqueMaxOver_iff.mp hU).2.2 N hN (hTY.trans hYN)]
-  exact hYN
 
 theorem solvRad_le_of_isUniqueMaxOver {H T X : Subgroup G} (hU : IsUniqueMaxOver H T X)
     (hT2 : IsPGroup 2 T) (hns : ¬ Group.IsSolvable ↥H) : solvRad H ≤ X := by
@@ -49,10 +40,10 @@ theorem solvRad_le_of_isUniqueMaxOver {H T X : Subgroup G} (hU : IsUniqueMaxOver
     have : Group.IsSolvable ↥T := by
       have := hT2.isNilpotent
       infer_instance
-    have h := A3.isSolvable_sup_of_le_normalizer (M := solvRad H) (N := T) hTn
+    have h := B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer (M := solvRad H) (N := T) hTn
     rw [heq] at h
     exact h
-  · exact le_sup_left.trans (le_of_isUniqueMaxOver hU le_sup_right hlt)
+  · exact le_sup_left.trans (Ch10.SecF.C10E4.le_of_isUniqueMaxOver' hU le_sup_right hlt)
 
 theorem solvRad_le_kerIn {H T X : Subgroup G} (hU : IsUniqueMaxOver H T X)
     (hT2 : IsPGroup 2 T) (hns : ¬ Group.IsSolvable ↥H) : solvRad H ≤ kerIn X H := by
@@ -91,7 +82,7 @@ theorem isPGroup_commutator_case_one {H T X K : Subgroup G} (hU : IsUniqueMaxOve
     intro s hs
     have h1 : cjSub s K ∈ cComp H := by
       have := cComp_map_mulEquiv (MulAut.conj s) hKc
-      rwa [map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer (hTH hs))] at this
+      rwa [map_conj_eq_self (Subgroup.le_normalizer (hTH hs))] at this
     have h3 := map_mem_cComp_top π (QuotientGroup.mk'_surjective _)
       (by rw [hker]; exact A3.solvableRadical_isSolvable) (subgroupOf_mem_cComp h1)
     exact isComponent_of_mem_cComp_top (A3.solvableRadical_quotient_eq_bot ↥H) h3
@@ -101,7 +92,7 @@ theorem isPGroup_commutator_case_one {H T X K : Subgroup G} (hU : IsUniqueMaxOve
     intro s
     rw [hAbar]
     dsimp only
-    rw [inf_subgroupOf', map_inf_eq_of_ker_le π hkerX]
+    rw [inf_subgroupOf, map_inf_eq_of_ker_le π hkerX]
   set 𝒜 : Set (Subgroup (↥H ⧸ CFSG.solvableRadical ↥H)) := {A | ∃ s ∈ T, A = Abar s} with h𝒜
   have hcomm : ∀ A ∈ 𝒜, ∀ B ∈ 𝒜, A = B ∨ ⁅A, B⁆ = ⊥ := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨s', hs', rfl⟩
@@ -118,7 +109,7 @@ theorem isPGroup_commutator_case_one {H T X K : Subgroup G} (hU : IsUniqueMaxOve
     have he : X ⊓ cjSub s K = cjSub s (X ⊓ K) := by
       unfold cjSub
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj s).injective,
-        map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer hsX)]
+        map_conj_eq_self (Subgroup.le_normalizer hsX)]
     have h1 : IsPGroup 2 ↥⁅X ⊓ cjSub s K, X ⊓ cjSub s K⁆ := by
       rw [he, cjSub, ← Subgroup.map_commutator]
       exact hXK.map _

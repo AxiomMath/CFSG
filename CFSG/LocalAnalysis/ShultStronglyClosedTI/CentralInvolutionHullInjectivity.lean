@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralLiftStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public noncomputable section
 
@@ -32,7 +33,7 @@ theorem central_involution_restriction_ker_eq_bot_of_odd_center (L : Subgroup G)
     (x : Subgroup.center G) (horder : orderOf (x : G) = 2)
     (hodd : Odd (Nat.card (Subgroup.center L))) :
     ((QuotientGroup.mk' (centralLiftKernel x)).subgroupMap L).ker = ⊥ := by
-  rw [central_lift_subgroup_map_kernel, QuotientGroup.ker_mk',
+  rw [subgroupMap_kernel_eq, QuotientGroup.ker_mk',
     Subgroup.subgroupOf_eq_bot]
   exact disjoint_iff.mpr (by
     rw [inf_comm]

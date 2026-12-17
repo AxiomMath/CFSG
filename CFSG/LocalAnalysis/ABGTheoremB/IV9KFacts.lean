@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ABGTheoremB.CoverEmbedding
 import CFSG.LinearAlgebra.LinearGroups.Perfect
 import CFSG.GroupTheory.ABGLocalTools.Criteria
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect_2
 
 public noncomputable section
 
@@ -18,26 +21,6 @@ universe u
 section Generic
 
 variable {G : Type u} [Group G]
-
-private theorem exists_fixed_mem_coset' [Finite G] {D H : Subgroup G} (hD : IsPGroup 2 D)
-    (hH : Odd (Nat.card H)) {v : G}
-    (hinv : ∀ d ∈ D, ∀ l ∈ H, v⁻¹ * (d * (v * l) * d⁻¹) ∈ H) :
-    ∃ l ∈ H, ∀ d ∈ D, d * (v * l) * d⁻¹ = v * l := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let act : MulAction D H :=
-    { smul := fun d l => ⟨v⁻¹ * ((d : G) * (v * l) * (d : G)⁻¹), hinv d d.2 l l.2⟩
-      one_smul := fun l => Subtype.ext (by
-        change v⁻¹ * ((1 : G) * (v * l) * (1 : G)⁻¹) = l
-        group)
-      mul_smul := fun d₁ d₂ l => Subtype.ext (by
-        change v⁻¹ * (((d₁ : G) * d₂) * (v * l) * ((d₁ : G) * d₂)⁻¹) =
-          v⁻¹ * ((d₁ : G) * (v * (v⁻¹ * ((d₂ : G) * (v * l) * (d₂ : G)⁻¹))) * (d₁ : G)⁻¹)
-        group) }
-  obtain ⟨l, hl⟩ := hD.nonempty_fixed_point_of_prime_not_dvd_card H hH.not_two_dvd_nat
-  refine ⟨l, l.2, fun d hd => ?_⟩
-  have h : v⁻¹ * (d * (v * l) * d⁻¹) = l := congrArg Subtype.val (hl ⟨d, hd⟩)
-  calc d * (v * l) * d⁻¹ = v * (v⁻¹ * (d * (v * l) * d⁻¹)) := by group
-    _ = v * l := by rw [h]
 
 private def abKernel (W : Subgroup G) : Subgroup G where
   carrier := {d | d ∈ Subgroup.normalizer (W : Set G) ∧ ∀ w ∈ W, d * w * d⁻¹ * w⁻¹ ∈ ⁅W, W⁆}
@@ -155,39 +138,6 @@ private theorem sl2_isPerfect (hF : 4 ≤ Nat.card F) :
     (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hF)
   exact ⟨u, hu⟩
 
-private theorem sl2_normal_le_center_or_eq_top (hF : 4 ≤ Nat.card F)
-    (M : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) [M.Normal] :
-    M ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) ∨ M = ⊤ := by
-  have hs : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hF
-  let π := QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))
-  have : (M.map π).Normal := Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  rcases hs.eq_bot_or_eq_top_of_normal (M.map π) with h | h
-  · left
-    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-    exact h
-  · right
-    have hsup : M ⊔ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊤ := by
-      have := congrArg (Subgroup.comap π) h
-      rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top] at this
-    have := sl2_isPerfect hF
-    have hcomm : commutator (Matrix.SpecialLinearGroup (Fin 2) F) ≤ M := by
-      rw [← QuotientGroup.ker_mk' M, ← Subgroup.map_eq_bot_iff, commutator_def,
-        Subgroup.map_commutator, ← hsup, Subgroup.map_sup, (Subgroup.map_eq_bot_iff M).mpr
-          (QuotientGroup.ker_mk' M).ge, bot_sup_eq, ← Subgroup.map_commutator,
-        Subgroup.map_eq_bot_iff]
-      have hZ : ⁅Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F),
-          Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)⁆ = ⊥ := by
-        rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-        intro z hz
-        rw [Subgroup.mem_centralizer_iff]
-        intro w _
-        exact Subgroup.mem_center_iff.mp hz w
-      rw [hZ]
-      exact bot_le
-    rw [Group.IsPerfect.commutator_eq_top] at hcomm
-    exact top_le_iff.mp hcomm
-
 variable {B : Type*} [Group B] {L : Subgroup B}
 
 private theorem commutator_eq_of_mulEquiv_sl2 (hF : 4 ≤ Nat.card F)
@@ -203,7 +153,7 @@ private theorem le_centerOf_or_eq_of_mulEquiv_sl2 (hF : 4 ≤ Nat.card F)
     (hLM : L ≤ Subgroup.normalizer (M : Set B)) : M ≤ centerOf L ∨ M = L := by
   have hMn : (M.subgroupOf L).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hML).mpr hLM
   have : ((M.subgroupOf L).map e.toMonoidHom).Normal := hMn.map _ e.surjective
-  rcases sl2_normal_le_center_or_eq_top hF ((M.subgroupOf L).map e.toMonoidHom) with h | h
+  rcases GH74.GLS.IVK.Proofs2.Lemma31g.sl2_normal hF ((M.subgroupOf L).map e.toMonoidHom) with h | h
   · left
     intro m hm
     refine Subgroup.mem_inf.mpr ⟨hML hm, ?_⟩
@@ -658,24 +608,6 @@ private theorem mk_mem_solvableRadical [Finite G] {K : Subgroup G} {k : K}
   obtain ⟨s, hs, hsk⟩ := hk
   exact ⟨s, hs, by rw [Subtype.ext hsk]⟩
 
-private theorem exists_two_part {H : Type*} [Group H] [Finite H] (k : H) :
-    ∃ m t : ℕ, Odd m ∧ (k ^ m) ^ 2 ^ t = 1 := by
-  obtain ⟨t, m, hm, hk⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos k).ne'
-  exact ⟨m, t, hm, by rw [← pow_mul, mul_comm, ← hk, pow_orderOf_eq_one]⟩
-
-private theorem odd_orderOf_of_mem_oddCore {H : Type*} [Group H] [Finite H] {o : H}
-    (ho : o ∈ CFSG.oddCore H) : Odd (orderOf o) := by
-  have h : orderOf o ∣ Nat.card (CFSG.oddCore H) := by
-    rw [← Subgroup.orderOf_mk o ho]
-    exact orderOf_dvd_natCard _
-  exact (odd_card_oddCore H).of_dvd_nat h
-
-private theorem eq_one_of_mem_oddCore {H : Type*} [Group H] [Finite H] {o : H}
-    (ho : o ∈ CFSG.oddCore H) {t : ℕ} (hot : o ^ 2 ^ t = 1) : o = 1 := by
-  have hcop : Nat.Coprime (orderOf o) (2 ^ t) :=
-    Nat.Coprime.pow_right t (Nat.coprime_two_right.mpr (odd_orderOf_of_mem_oddCore ho))
-  exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd (orderOf_dvd_of_pow_eq_one hot))
-
 private theorem mem_centralizer_of_sq_eq_one {W : Subgroup G} {x y : G}
     (hx : x ∈ Subgroup.centralizer (W : Set G)) (hyW : y ∈ Subgroup.normalizer (W : Set G))
     (hy : y ^ 2 = 1) (ho : Odd (orderOf (x⁻¹ * y))) :
@@ -794,7 +726,7 @@ theorem IV9_h_II417 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.NStruc
     have hk := hJcomm (e'.symm M)
     rw [hcommK] at hk
     obtain ⟨k, hk, hkM⟩ := hk
-    obtain ⟨m, t, hm, hkt⟩ := exists_two_part k
+    obtain ⟨m, t, hm, hkt⟩ := exists_odd_pow_pow_two_pow_eq_one k
     have hgM : QuotientGroup.mk' (CFSG.oddCore ↥K) (k ^ m) =
         ((e'.symm M ^ m : J) : ↥K ⧸ CFSG.oddCore ↥K) := by
       rw [map_pow, hkM, Subgroup.coe_pow]
@@ -805,7 +737,7 @@ theorem IV9_h_II417 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.NStruc
       apply e'.injective
       rw [map_pow, hMm, hex]
     have h4 : (k ^ m) ^ 4 = 1 := by
-      apply eq_one_of_mem_oddCore (t := t)
+      apply ComponentClassification.UnbalancedCatalog.EvenCatalog.eq_one_of_mem_oddCore_of_two_pow (t := t)
       · rw [← QuotientGroup.eq_one_iff (N := CFSG.oddCore ↥K), ← QuotientGroup.mk'_apply,
           map_pow, hgM, show 4 = 2 * 2 by rfl, pow_mul, ← Subgroup.coe_pow, hsq]
         change (QuotientGroup.mk' (CFSG.oddCore ↥K) ⟨σ.x, hxK⟩) ^ 2 = 1
@@ -826,7 +758,7 @@ theorem IV9_h_II417 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.NStruc
     · rw [← Subgroup.coe_pow, hkt, Subgroup.coe_one]
     · apply mem_centralizer_of_sq_eq_one hxW (hKW ((k ^ m) ^ 2).2)
       · rw [← Subgroup.coe_pow, ← pow_mul, show 2 * 2 = 4 by rfl, h4, Subgroup.coe_one]
-      · have := odd_orderOf_of_mem_oddCore hxo
+      · have := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hxo
         rwa [← Subgroup.orderOf_coe, Subgroup.coe_mul, Subgroup.coe_inv] at this
   have hnotS' : ∀ (g : K) (z : J), e' z ^ 2 = CFSG.Semidihedral.OddFieldSL2.minusIdentity F →
       QuotientGroup.mk' (CFSG.oddCore ↥K) g = (z : ↥K ⧸ CFSG.oddCore ↥K) →
@@ -849,7 +781,7 @@ theorem IV9_h_II417 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.NStruc
     rw [map_pow, MulEquiv.apply_symm_apply]
     exact pow_sq_eq_minusIdentity
       (CFSG.Semidihedral.OddFieldSL2.secondGenerator_square F a₀ b₀ hab₀) hm₂
-  · obtain ⟨m, t, hm, hgt⟩ := exists_two_part (g₁ * g₂)
+  · obtain ⟨m, t, hm, hgt⟩ := exists_odd_pow_pow_two_pow_eq_one (g₁ * g₂)
     have hgk : (((g₁ * g₂) ^ m : K) : G) ∈ abKernel W := by
       rw [Subgroup.coe_pow]
       exact Subgroup.pow_mem _ h m

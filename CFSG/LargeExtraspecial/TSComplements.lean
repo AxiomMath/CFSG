@@ -43,7 +43,7 @@ private noncomputable def graph {U B : Submodule (ZMod 2) E} (f : B →ₗ[ZMod 
 
 private theorem mem_graph {U B : Submodule (ZMod 2) E} (f : B →ₗ[ZMod 2] U) {x : E} :
     x ∈ graph f ↔ ∃ b : B, (b : E) + (f b : E) = x := by
-  simp [graph, LinearMap.mem_range]
+  simp [graph]
 
 private theorem isCompl_graph {U B : Submodule (ZMod 2) E} (hUB : IsCompl U B)
     (f : B →ₗ[ZMod 2] U) : IsCompl U (graph f) := by

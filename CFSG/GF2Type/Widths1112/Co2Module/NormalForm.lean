@@ -91,14 +91,10 @@ theorem theta_eq_one (v0 : Module.Basis (Fin 2) (ZMod 2) (LinearMap.range (piE �
     exact (hfix _ (v0 a).2).symm.trans (hθ a)
   refine Matrix.ext fun i j => ?_
   have hj := congrArg (fun w : LinearMap.range (piE ρ ι) => v0.repr w i) (key j)
-  simp only [Module.Basis.repr_self, map_sum, map_smul, _root_.Finsupp.finsetSum_apply,
-    Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hj
+  simp only [Module.Basis.repr_self, map_sum, map_smul, sum_apply,
+    smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true] at hj
   rw [Matrix.one_apply, ← hj]
-  by_cases h : i = j
-  · simp [h]
-  · have h' : j ≠ i := fun h' => h h'.symm
-    simp [h, h']
 
 theorem isUnit_Qfin {S : Matrix (Fin 2) (Fin 2) (ZMod 2)} (hS : IsUnit S) : IsUnit (Qfin S) := by
   have hQ : Qmat S = Matrix.fromBlocks S 0 0 1 := by
@@ -278,7 +274,7 @@ private theorem intertwine_of_toMatrix_eq {ι₀ : Type*} [Fintype ι₀] [Decid
       simp only [LinearMap.toMatrix_apply, Module.Basis.sum_repr]
     have e2 : g' (b' i) = ∑ j, LinearMap.toMatrix b' b' g' j i • b' j := by
       simp only [LinearMap.toMatrix_apply, Module.Basis.sum_repr]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hf i, e2, e1, map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_smul, hf j, h]

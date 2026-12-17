@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.Th.S.BigS
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.ZMod.Defs
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -28,13 +32,12 @@ theorem pkMat_inj {A B : ℕ} (hA : InLayout A) (hB : InLayout B) (h : pkMat A =
     rw [pkMat_apply, pkMat_apply] at this
     have e : 256 * (b / 256) + b % 256 = b := by omega
     simp only [e] at this
-    cases ha : A.testBit b <;> cases hb' : B.testBit b <;> simp_all <;>
-      exact absurd this (by decide)
+    cases ha : A.testBit b <;> cases hb' : B.testBit b <;> simp_all
   · rw [Bool.eq_false_iff.2 (fun hh => hb (hA b hh)), Bool.eq_false_iff.2 (fun hh => hb (hB b hh))]
 
-private theorem rep_succ_eq (x s n : ℕ) : rep x s (n + 1) = rep x s n ||| x <<< (s * n) := rfl
+public theorem rep_succ_eq (x s n : ℕ) : rep x s (n + 1) = rep x s n ||| x <<< (s * n) := rfl
 
-private theorem testBit_rep_one (s : ℕ) :
+public theorem testBit_rep_one (s : ℕ) :
     ∀ m k, (rep 1 s m).testBit k = true ↔ ∃ i < m, k = s * i
   | 0, k => by simp [rep]
   | m + 1, k => by
@@ -140,28 +143,6 @@ private theorem rowmT_bits (s : ℕ) {row : ℕ} (hrow : row < 2 ^ 256) (p : ℕ
       cases h : Nat.beq (n &&& s) 0 <;>
         simp [Nat.testBit_or, rowmT_bits s hrow p n, testBit_shl_row hrow, e, e']
 
-private theorem beq_and_two_pow (j k : ℕ) :
-    Nat.beq (j &&& Nat.shiftLeft (nat_lit 1) k) 0 = !j.testBit k := by
-  change Nat.beq (j &&& 1 <<< k) 0 = _
-  cases h : j.testBit k
-  · have e : j &&& 1 <<< k = 0 := by
-      apply Nat.eq_of_testBit_eq
-      intro i
-      rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow, Nat.zero_testBit]
-      by_cases e : k = i
-      · subst e
-        simp [h]
-      · simp [e]
-    rw [e]
-    rfl
-  · have e : (j &&& 1 <<< k).testBit k = true := by
-      rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow_self, h]
-      rfl
-    cases hb : Nat.beq (j &&& 1 <<< k) 0
-    · rfl
-    · rw [Nat.eq_of_beq_eq_true hb, Nat.zero_testBit] at e
-      exact absurd e Bool.false_ne_true
-
 private theorem colmT_lt (s : ℕ) : colmT s (nat_lit 256) < 2 ^ 256 :=
   Nat.lt_pow_two_of_testBit _ (fun j hj => by
     rw [colmT_bits]
@@ -170,7 +151,7 @@ private theorem colmT_lt (s : ℕ) : colmT s (nat_lit 256) < 2 ^ 256 :=
 
 private theorem tmask_dec (k p : ℕ) : (tmask k).testBit p =
     decide (p / 256 < 256 ∧ p / 256 / 2 ^ k % 2 = 0 ∧ p % 256 / 2 ^ k % 2 = 1) := by
-  rw [tmask_eq_rowm, rowmT_bits _ (colmT_lt _), colmT_bits, beq_and_two_pow, beq_and_two_pow,
+  rw [tmask_eq_rowm, rowmT_bits _ (colmT_lt _), colmT_bits, J4Q.beq_and_two_pow, J4Q.beq_and_two_pow,
     Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq]
   have hc : p % 256 < 256 := Nat.mod_lt _ (by omega)
   rcases Nat.mod_two_eq_zero_or_one (p / 256 / 2 ^ k) with h | h <;> simp [h, hc]
@@ -315,21 +296,7 @@ theorem trB_bit (x p : ℕ) :
     lvl_bit (k := 6) (s := 64) (by omega) rfl, lvl_bit (k := 7) (s := 128) (by omega) rfl,
     piK_all]
 
-private theorem add_eq_or_of_land_eq_zero (a b : ℕ) (h : a &&& b = 0) : a + b = a ||| b := by
-  by_cases ha : a = 0
-  · subst ha
-    simp
-  · have hlt : a / 2 < a := Nat.div_lt_self (Nat.pos_of_ne_zero ha) (by omega)
-    have h' : a / 2 &&& b / 2 = 0 := by rw [← Nat.and_div_two, h]
-    have ih := add_eq_or_of_land_eq_zero (a / 2) (b / 2) h'
-    have h1 : (a ||| b) / 2 = a / 2 ||| b / 2 := Nat.or_div_two
-    have h2 := @Nat.or_mod_two_eq_one a b
-    have h3 : ¬ ((a &&& b) % 2 = 1) := by rw [h]; decide
-    rw [Nat.and_mod_two_eq_one] at h3
-    omega
-termination_by a
-
-private theorem testBit_mul_pred {u : ℕ} (hu : ∀ q, u.testBit q = true → q % 256 = 0) :
+public theorem testBit_mul_pred {u : ℕ} (hu : ∀ q, u.testBit q = true → q % 256 = 0) :
     ∀ n, n ≤ 256 → ∀ p, (u * (2 ^ n - 1)).testBit p =
       (decide (p % 256 < n) && u.testBit (256 * (p / 256)))
   | 0, _, p => by simp
@@ -368,7 +335,7 @@ private theorem testBit_mul_pred {u : ℕ} (hu : ∀ q, u.testBit q = true → q
         rw [e]
         exact ⟨by omega, h2⟩
 
-private theorem testBit_mul_rep {v : ℕ} (hv : v < 2 ^ 256) :
+public theorem testBit_mul_rep {v : ℕ} (hv : v < 2 ^ 256) :
     ∀ n p, (v * rep 1 256 n).testBit p = (decide (p / 256 < n) && v.testBit (p % 256))
   | 0, p => by simp [rep]
   | n + 1, p => by
@@ -587,9 +554,6 @@ private theorem pkMat_powB_rep (ONE M e nb : ℕ) (h1 : pkMat ONE = 1) (he : e <
     pkMat (powB (rep 1 256 248) (2 ^ 248 - 1) ONE M e nb) = pkMat M ^ e := by
   rw [powB_eq_powBn, pkMat_powBn ONE M e nb h1 he nb le_rfl, Nat.sub_self, Nat.shiftRight_zero]
 
-private theorem andB_split {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 private noncomputable def upperN (n : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => ℕ) (nat_lit 0)
     (fun i acc => Nat.lor acc (Nat.shiftLeft
@@ -668,8 +632,7 @@ theorem pkVec_inj {v w : ℕ} (hv : v < 2 ^ 248) (hw : w < 2 ^ 248) (h : pkVec v
   by_cases hb : b < 248
   · have := congrFun h ⟨b, hb⟩
     rw [pkVec_apply, pkVec_apply] at this
-    cases ha : v.testBit b <;> cases hb' : w.testBit b <;> simp_all <;>
-      exact absurd this (by decide)
+    cases ha : v.testBit b <;> cases hb' : w.testBit b <;> simp_all
   · have h1 : 2 ^ 248 ≤ 2 ^ b := Nat.pow_le_pow_right (by omega) (by omega)
     rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hv h1),
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hw h1)]
@@ -699,19 +662,6 @@ private theorem vecB_eq_vecBn (rm v M : ℕ) : vecB rm v M = vecBn rm v M 248 :=
 private theorem vecBn_succ (rm v M n : ℕ) : vecBn rm v M (n + 1) =
     vecBn rm v M n ^^^ (((v >>> n) &&& 1) * ((M >>> (n * 256)) &&& rm)) := rfl
 
-private theorem testBit_vecTerm (v M n j : ℕ) :
-    (((v >>> n) &&& 1) * ((M >>> (n * 256)) &&& (2 ^ 248 - 1))).testBit j =
-      (v.testBit n && (M.testBit (256 * n + j) && decide (j < 248))) := by
-  have h1 : (v >>> n) &&& 1 = if v.testBit n then 1 else 0 := by
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-    rcases Nat.mod_two_eq_zero_or_one (v / 2 ^ n) with h | h <;> simp [h]
-  rw [h1]
-  cases hb : v.testBit n
-  · simp
-  · simp only [ite_true, Nat.one_mul, Bool.true_and]
-    rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Nat.mul_comm n 256,
-      Nat.add_comm (256 * n)]
-
 private theorem testBit_vecBn (v M j : ℕ) : ∀ n, n ≤ 248 →
     (vecBn (2 ^ 248 - 1) v M n).testBit j = (decide (j < 248) &&
       xsB (fun k => v.testBit k && M.testBit (256 * k + j)) n)
@@ -728,7 +678,7 @@ private theorem vecB_lt_rep (v M : ℕ) : vecB (2 ^ 248 - 1) v M < 2 ^ 248 := by
   have : ¬ j < 248 := by omega
   simp [this]
 
-private theorem pkVec_vecB_rep (v M : ℕ) :
+public theorem pkVec_vecB_rep (v M : ℕ) :
     pkVec (vecB (2 ^ 248 - 1) v M) = Matrix.vecMul (pkVec v) (pkMat M) := by
   funext j
   rw [pkVec_apply, vecB_eq_vecBn, testBit_vecBn v M j 248 le_rfl]
@@ -742,9 +692,6 @@ private theorem pkVec_vecB_rep (v M : ℕ) :
   cases v.testBit k.val <;> cases M.testBit (256 * k.val + j.val) <;> simp
 
 @[expose] def wordLetter (A B Bi x : ℕ) : ℕ := if x = 0 then A else if x = 1 then B else Bi
-
-private theorem beq_eq_decide (x k : ℕ) : Nat.beq x k = decide (x = k) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
 
 theorem wordAB_zero (c rm ONE A B Bi w : ℕ) : wordAB c rm ONE A B Bi w 0 = ONE := rfl
 
@@ -762,7 +709,7 @@ theorem wordAB_succ (c rm ONE A B Bi w n : ℕ) :
   · by_cases h1 : x = 1
     · subst h1
       rfl
-    · rw [ite_eq_right h0, ite_eq_right h1, beq_eq_decide, beq_eq_decide, decide_eq_false h0,
+    · rw [ite_eq_right h0, ite_eq_right h1, cen_beq, cen_beq, decide_eq_false h0,
         decide_eq_false h1]
 
 theorem consts_spec {c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up dg ONE : ℕ}
@@ -901,3 +848,26 @@ end Consts
 end CFSG.KC.Th.Spec
 
 end
+
+namespace CFSG.KC.ThU
+open CFSG.KC.Th
+open CFSG.KC.Th.BigS
+
+public theorem marked_iff (m r : ℕ) : marked m r = true ↔ m.testBit r = true := by
+  have e : marked m r = Nat.blt 0 (m &&& 2 ^ r) := by
+    change Nat.blt 0 (m &&& 1 <<< r) = _
+    rw [Nat.one_shiftLeft]
+  rw [e, Nat.and_two_pow]
+  cases m.testBit r <;> simp
+
+end CFSG.KC.ThU
+
+namespace CFSG.KC.Th.Spec.FwdSlp
+open CFSG.KC.Th
+open CFSG.KC.Th.BigS
+
+public theorem regBelow_spec {a r : ℕ} (h : regBelow a r = true) : 0 < a ∧ a < r := by
+  obtain ⟨h1, h2⟩ := andB_split h
+  exact ⟨by simpa using h1, by simpa using h2⟩
+
+end CFSG.KC.Th.Spec.FwdSlp

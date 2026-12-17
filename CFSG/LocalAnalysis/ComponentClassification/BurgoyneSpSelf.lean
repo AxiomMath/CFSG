@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpCent
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLUnitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBLinearBranches
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentationOdd
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -14,8 +15,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Sym
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (statedSp_ext mem_statedSp_iff)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (eigenPlus eigenMinus invSMulOp
-  similitudeCentralizer exists_bilin_split_equiv eigen_ne_bot isCompl_ker_sub_one_ker_add_one
-  invSMulOp_mul_self bilin_eq_zero_swap)
+  similitudeCentralizer exists_bilin_split_equiv eigen_ne_bot invSMulOp_mul_self bilin_eq_zero_swap)
 open CFSG.ComponentClassification.TBLit CFSG.ComponentClassification.Burgoyne.PSL
 open CFSG.ComponentClassification.Burgoyne.Proj
 open scoped commutatorElement MatrixGroups
@@ -76,11 +76,6 @@ theorem linA_mul_self {A : gsp r K} {d : K}
 theorem form_mulVec (M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) (v w : Fin r ⊕ Fin r → K) :
     pairedSympForm K r (M *ᵥ v) (M *ᵥ w) = v ⬝ᵥ ((Mᵀ * formJ r K * M) *ᵥ w) := by
   rw [CatalogueBSymplecticB.pairedSympForm_mulVec_eq_toBilin', Matrix.toBilin'_apply']
-
-theorem form_similitude {M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {μ : K}
-    (hM : Mᵀ * formJ r K * M = μ • formJ r K) (v w : Fin r ⊕ Fin r → K) :
-    pairedSympForm K r (M *ᵥ v) (M *ᵥ w) = μ * pairedSympForm K r v w := by
-  rw [form_mulVec, hM, smul_mulVec, dotProduct_smul, smul_eq_mul, pairedSympForm_eq]
 
 theorem transpose_mul_formJ {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {d : K} (hd : d ≠ 0)
     (hJ : Aᵀ * formJ r K * A = d • formJ r K) (hAA : A * A = d • 1) :
@@ -211,7 +206,7 @@ theorem eigen_of_transvSp_mem [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
   have hfix : ∀ g ∈ Q, (conjAut r K D * fieldAut r K τ) (proj r K g) = proj r K g :=
     fun g hg => commute_oddCoreIn_of_normal hinj hB (conjSp r K A).toMonoidHom (conjAut_proj A)
       hQF hQn hqim hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple hQq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQq
   have key : ∀ v ∈ W, v ≠ 0 → τ = 1 ∧ ∃ μ : K,
       ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v = μ • v := by
     intro v hv hv0
@@ -252,7 +247,7 @@ theorem multiplier_eq_sq_of_smul {D : gsp r K} [NeZero r] {W : Submodule K (Fin 
     push Not at h
     exact hx0 (congrArg Subtype.val (hnd.1 ⟨x, hx⟩ h))
   rw [LinearMap.domRestrict₁₂_apply] at hy
-  have h := form_similitude (multiplier_spec D) x y
+  have h := SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplier_spec D) x y
   rw [ha x hx, ha y y.2, map_smul, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul]
     at h
   have : ((multiplier r K D : K) - a ^ 2) * pairedSympForm K r x y = 0 := by
@@ -285,7 +280,7 @@ theorem splitSelf_conclude [Finite K] (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   have hAns' : ∀ c : K, ((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
       Module.End K (Fin r ⊕ Fin r → K)) ≠ c • 1 :=
@@ -298,7 +293,7 @@ theorem splitSelf_conclude [Finite K] (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
   obtain ⟨b, hb⟩ := exists_smul_of_eigen hMe
   have hab : a ^ 2 = b ^ 2 := by
     rw [← multiplier_eq_sq_of_smul hPne hndP ha, ← multiplier_eq_sq_of_smul hMne hndM hb]
-  have hc := isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA')
+  have hc := isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA')
   set Dm := ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hDm
   have hDx : ∀ x : Fin r ⊕ Fin r → K, ∃ x₁ ∈ VPl A l, ∃ x₂ ∈ VMl A l, x = x₁ + x₂ ∧
       Dm *ᵥ x = a • x₁ + b • x₂ ∧ M *ᵥ x = l • x₁ + (-l) • x₂ := by
@@ -336,7 +331,7 @@ theorem splitSelf_conclude [Finite K] (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
       apply Matrix.toLin'.injective
       refine LinearMap.ext fun x => ?_
       obtain ⟨x₁, -, x₂, -, rfl, hD, -⟩ := hDx x
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hD, hab', smul_mulVec, one_mulVec, smul_add]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hD, hab', smul_mulVec, one_mulVec, smul_add]
     rw [conjAut_eq_one_iff (by omega)]
     refine ⟨Units.mk0 a ha0, Units.ext ?_⟩
     rw [GeneralLinearGroup.coe_scalar]
@@ -347,7 +342,7 @@ theorem splitSelf_conclude [Finite K] (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
       apply Matrix.toLin'.injective
       refine LinearMap.ext fun x => ?_
       obtain ⟨x₁, -, x₂, -, -, hD, hMx'⟩ := hDx x
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hD, smul_mulVec, hMx', smul_add, smul_smul,
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hD, smul_mulVec, hMx', smul_add, smul_smul,
         smul_smul, hab']
       congr 2
       · field_simp
@@ -388,7 +383,7 @@ theorem splitSelf_oddCoreIn_eq_bot [Finite K] (hK : ringChar K ≠ 2) (hr : 2 �
   have : Fact p.Prime := ⟨CharP.char_is_prime K p⟩
   have : NeZero r := ⟨by omega⟩
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   set M := ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hM
   have hd0 : l ^ 2 ≠ 0 := pow_ne_zero 2 hl0
   have hJA : Mᵀ * formJ r K = formJ r K * M := transpose_mul_formJ hd0 hJ hAA
@@ -400,7 +395,7 @@ theorem splitSelf_oddCoreIn_eq_bot [Finite K] (hK : ringChar K ≠ 2) (hr : 2 �
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   have hAns' : ∀ c : K, ((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
       Module.End K (Fin r ⊕ Fin r → K)) ≠ c • 1 :=

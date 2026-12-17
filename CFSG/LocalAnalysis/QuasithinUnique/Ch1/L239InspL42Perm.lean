@@ -71,12 +71,6 @@ theorem pn_one : pn (1 : Perm (Fin 8)) = pone := by
 theorem pn_swap : ∀ a b : Fin 8, pn (swap a b) = pswap a.val b.val := by
   decide
 
-theorem card_subtype_mem {l : List Nat} (h : l.Nodup) : Nat.card {a // a ∈ l} = l.length := by
-  classical
-  have e : {a // a ∈ l} ≃ ↥l.toFinset :=
-    Equiv.subtypeEquivRight fun a => by simp
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup h]
-
 @[expose] def gen (i : Nat) : Perm (Fin 8) :=
   if h : i < 7 then swap ⟨i, by omega⟩ ⟨i + 1, by omega⟩ else 1
 
@@ -201,8 +195,6 @@ theorem perm8_factor (σ : Perm (Fin 8)) :
   simp only [mul_inv_rev, swap_inv, mul_assoc]
   rfl
 
-theorem pn_swap_lit (a : Fin 8) (b : Fin 8) : pn (swap a b) = pswap a.val b.val := pn_swap a b
-
 @[expose] def enumS8e (f : Nat → Bool) : Bool :=
   (List.range' 0 8).all fun j0 => (List.range' 1 7).all fun j1 => (List.range' 2 6).all fun j2 =>
   (List.range' 3 5).all fun j3 => (List.range' 4 4).all fun j4 => (List.range' 5 3).all fun j5 =>
@@ -238,7 +230,7 @@ theorem enum_complete_even {f : Nat → Bool} (h : enumS8e f = true) {σ : Perm 
     have hev := (neg_one_pow_eq_one_iff_even (by decide)).mp hσ
     exact Nat.even_iff.mp hev
   simp only [hpar, bne_self_eq_false, Bool.false_or] at key
-  simp only [pn_mul, pn_swap_lit]
+  simp only [pn_mul, CFSG.QuasithinUnique.Vol2Native.L239.L42Insp.pn_swap]
   exact key
 
 end CFSG.QuasithinUnique.Vol2Native.L239.L42Insp

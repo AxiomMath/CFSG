@@ -4,6 +4,8 @@ public import Certificates.Kernel.RouteP.Text.PlanesX
 public import Certificates.Kernel.RouteP.Text.Layout
 public import Mathlib.Tactic.ReduceModChar
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Mathlib.Tactic.ReduceModChar
 
 public section
 
@@ -41,25 +43,6 @@ theorem planeSep_get : (planeSep ()).size = 21 ∧ ∀ t < 21, (planeSep ())[t]!
   obtain ⟨h1, h2⟩ := h 16 (by decide)
   rw [pgLens_eq, ite_eq_right (by decide)] at h1 h2
   exact ⟨h1, h2⟩
-
-theorem allIn_iff' {lo hi : Nat} {p : Nat → Bool} :
-    allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true :=
-  CFSG.Sporadic.Th.allIn_eq_true
-
-theorem anyIn_iff {lo hi : Nat} {p : Nat → Bool} :
-    anyIn lo hi p = true ↔ ∃ i, lo ≤ i ∧ i < hi ∧ p i = true := by
-  unfold anyIn
-  rw [Bool.not_eq_true', Bool.eq_false_iff, Ne, allIn_iff']
-  constructor
-  · intro h
-    by_contra hc
-    exact h fun i h1 h2 => by simpa using fun hp => hc ⟨i, h1, h2, hp⟩
-  · rintro ⟨i, h1, h2, hp⟩ h
-    have := h i h1 h2
-    simp [hp] at this
-
-theorem ball_range {n : Nat} {p : Nat → Bool} (h : (List.range n).all p = true) :
-    ∀ i < n, p i = true := fun i hi => List.all_eq_true.1 h i (List.mem_range.2 hi)
 
 theorem memRow_iff {r : Array Nat} {p : Nat} : memRow r p = true ↔ ∃ b < 24, r[b]! = p := by
   unfold memRow
@@ -149,20 +132,20 @@ theorem pgTreeK_true : pgTreeK = true := by decide +kernel
 
 theorem px_rows (i : Nat) (hi : i < 891) :
     (∀ j < 24, PXE i j < 920808) ∧ ∀ j < 23, PXE i j < PXE i (j + 1) := by
-  have h := ball_range pxRowsK_true i hi
+  have h := CFSG.all_range pxRowsK_true i hi
   rw [Bool.and_eq_true] at h
-  exact ⟨fun j hj => by simpa using ball_range h.1 j hj, fun j hj => by simpa using ball_range h.2 j hj⟩
+  exact ⟨fun j hj => by simpa using CFSG.all_range h.1 j hj, fun j hj => by simpa using CFSG.all_range h.2 j hj⟩
 
 theorem px_get {i j : Nat} (hi : i < 891) (hj : j < 24) : ((planeXData ())[i]!)[j]! = PXE i j :=
   (planeXData_get.2 i hi).2 j hj
 
 theorem rowsOK_true : rowsOK (planeXData ()) = true := by
   unfold rowsOK
-  rw [Bool.and_eq_true, beq_iff_eq, allIn_iff']
+  rw [Bool.and_eq_true, beq_iff_eq, CFSG.KS.PK.mth_allIn_iff]
   refine ⟨planeXData_get.1, fun i _ hi => ?_⟩
   obtain ⟨hlt, hmono⟩ := px_rows i hi
   unfold rowOK
-  simp only [Bool.and_eq_true, beq_iff_eq, allIn_iff', decide_eq_true_eq]
+  simp only [Bool.and_eq_true, beq_iff_eq, CFSG.KS.PK.mth_allIn_iff, decide_eq_true_eq]
   refine ⟨⟨(planeXData_get.2 i hi).1, fun j _ hj => ?_⟩, fun j _ hj => ?_⟩
   · rw [px_get hi hj]
     exact hlt j hj
@@ -171,10 +154,10 @@ theorem rowsOK_true : rowsOK (planeXData ()) = true := by
 
 theorem baseOK_true : baseOK (planeXData ()) = true := by
   unfold baseOK
-  rw [allIn_iff']
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro j _ hj
   rw [anyIn_iff]
-  obtain ⟨i, hi, h⟩ := List.any_eq_true.1 (ball_range pxBaseK_true j hj)
+  obtain ⟨i, hi, h⟩ := List.any_eq_true.1 (CFSG.all_range pxBaseK_true j hj)
   refine ⟨i, Nat.zero_le _, List.mem_range.1 hi, ?_⟩
   rw [px_get (by decide) hj]
   exact h
@@ -207,13 +190,13 @@ theorem row_eq_of_mem {L M : List Nat} (hL : L.Pairwise (· < ·)) (hM : M.Pairw
 theorem distinctOK_true : distinctOK (planeXData ()) = true := by
   unfold distinctOK
   simp only [planeCount]
-  rw [allIn_iff']
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro i _ hi
-  rw [allIn_iff']
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro j _ hj
   rw [anyIn_iff]
   by_contra hc
-  have hne := ball_range (ball_range pxDistinctK_true i hi) j hj
+  have hne := CFSG.all_range (CFSG.all_range pxDistinctK_true i hi) j hj
   simp only [bne_iff_ne, ne_eq] at hne
   apply hne
   apply row_eq_of_mem (pxRow_pairwise i hi) (pxRow_pairwise j (by omega)) (by simp [pxRow])
@@ -230,14 +213,14 @@ theorem distinctOK_true : distinctOK (planeXData ()) = true := by
 theorem sepOK_true : sepOK (planeXData ()) (planeSep ()) = true := by
   obtain ⟨hs, hg⟩ := planeSep_get
   unfold sepOK
-  rw [Bool.and_eq_true, beq_iff_eq, allIn_iff']
+  rw [Bool.and_eq_true, beq_iff_eq, CFSG.KS.PK.mth_allIn_iff]
   refine ⟨hs, fun t _ ht => ?_⟩
-  have h := ball_range pxSepK_true t ht
+  have h := CFSG.all_range pxSepK_true t ht
   rw [Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
-  rw [hg t ht, Bool.and_eq_true, allIn_iff']
+  rw [hg t ht, Bool.and_eq_true, CFSG.KS.PK.mth_allIn_iff]
   refine ⟨h1, fun i _ hi => ?_⟩
-  have h3 := ball_range h2 i hi
+  have h3 := CFSG.all_range h2 i hi
   have hlt : PGE 16 t < 891 := by simpa using h1
   have e : memRow (planeXData ())[PGE 16 t]! planeArr[i]! =
       (List.range 24).any fun b => PXE (PGE 16 t) b == planeArr[i]! := by
@@ -259,9 +242,9 @@ theorem planeTreeOK_true : planeTreeOK (planeTabs ()) (planePar ()) (planeLab ()
   unfold pgTreeK at ht
   rw [Bool.and_eq_true] at ht
   unfold planeTreeOK
-  simp only [planeCount, planeGenCount, Bool.and_eq_true, beq_iff_eq, allIn_iff', decide_eq_true_eq]
+  simp only [planeCount, planeGenCount, Bool.and_eq_true, beq_iff_eq, CFSG.KS.PK.mth_allIn_iff, decide_eq_true_eq]
   refine ⟨⟨hps, hls⟩, fun k hk1 hk => ?_⟩
-  have h := ball_range ht.1 k hk
+  have h := CFSG.all_range ht.1 k hk
   simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq] at h
   rcases h with h | ⟨⟨h1, h2⟩, h3⟩
   · omega
@@ -279,7 +262,7 @@ theorem pg_lt {s i : Nat} (hs : s < 14) (hi : i < 891) : PGE s i < 891 := by
   have ht := pgTreeK_true
   unfold pgTreeK at ht
   rw [Bool.and_eq_true] at ht
-  simpa using ball_range (ball_range ht.2 s hs) i hi
+  simpa using CFSG.all_range (CFSG.all_range ht.2 s hs) i hi
 
 theorem maskActK_lt : ∀ (k s m i : Nat), s + k ≤ 11 → i < 891 → maskActK k s m i < 891
   | 0, _, _, _, _, hi => hi
@@ -311,7 +294,7 @@ theorem fixMasks_eq : fixMasks (planeTabs ()) = fixMasksExpected := by
   apply List.filter_congr
   intro m _
   apply Bool.eq_iff_iff.mpr
-  rw [allIn_iff', List.all_eq_true]
+  rw [CFSG.KS.PK.mth_allIn_iff, List.all_eq_true]
   constructor
   · intro h i hi
     have hi' := List.mem_range.1 hi

@@ -27,9 +27,6 @@ private theorem exc_natCast_ne_zero_alg {K : Type} [Field K] [CharP K 2] {p : �
   intro h
   exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h).symm
 
-private theorem exc_not_dvd_two_pow {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 2 ^ e := fun h =>
-  hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-
 
 theorem exc_jbar_rational {p : ℕ} (hp : p.Prime) {X J : Subgroup Ω} {x : Ω}
     (hX : CFSG.Open.IsQuasisimple ↥X) (hnt : Nontrivial (PSimple p X)) (hxp : x ^ p = 1)
@@ -49,7 +46,7 @@ theorem exc_jbar_rational {p : ℕ} (hp : p.Prime) {X J : Subgroup Ω} {x : Ω}
   have hJX : J ≤ X := hJ.1.trans inf_le_left
   have hJPc : GLAPComponent p (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup φx)
       (K155X.l154JImage p X J θ) := K155X.l154_JImage_glaPComponent hp hxp hxN hJ θ φx hindx
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime
     SL hp hpL hsmall hTa hap ha1
   have hPIL : CFSG.HardMathSupport.Solomon.Coordinator.PerfectInLayer φx :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfectInLayer_of_langSetup_of_prime

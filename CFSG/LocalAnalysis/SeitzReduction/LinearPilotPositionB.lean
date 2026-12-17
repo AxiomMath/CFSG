@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionBRank
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionBLevi
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteB
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootSL2Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -23,19 +25,6 @@ theorem InvPlacement.elt_eq_one_of_eq_zero {n k : ℕ} {K : Type*} [Field K] (P 
     apply Subtype.ext
     rw [InvPlacement.coe_mat, h0, add_zero, Matrix.SpecialLinearGroup.coe_one]
   rw [InvPlacement.elt, h, map_one]
-
-theorem map_le_centralizer_map {A G : Type*} [Group A] [Group G] (f : A →* G) {H Z : Subgroup A}
-    (h : H ≤ centralizer (Z : Set A)) :
-    H.map f ≤ centralizer ((Z.map f : Subgroup G) : Set G) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [mem_centralizer_iff]
-  rintro _ ⟨z, hz, rfl⟩
-  rw [← map_mul, ← map_mul, mem_centralizer_iff.1 (h hx) z hz]
-
-theorem disjoint_map_of_injective {A G : Type*} [Group A] [Group G] {f : A →* G}
-    (hf : Function.Injective f) {H K : Subgroup A} (h : Disjoint H K) :
-    Disjoint (H.map f) (K.map f) := by
-  rw [disjoint_iff, ← map_inf_eq _ _ _ hf, disjoint_iff.1 h, Subgroup.map_bot]
 
 theorem card_blockSL_eq {n : ℕ} {K : Type*} [Field K] {I : Finset (Fin n)} (hI : I.card < n) :
     Nat.card (blockSL (K := K) I) = Nat.card (Matrix.SpecialLinearGroup (Fin I.card) K) := by
@@ -166,7 +155,7 @@ theorem sup_map_blockSL_eq (hq : 4 ≤ Nat.card K) (hφ : Function.Injective φ)
   have hQZ : (P.radicalP K).map φ ≤ centralizer
       ((⁅(P.radicalP K).map φ, (P.radicalP K).map φ⁆ : Subgroup G) : Set G) := by
     rw [← Subgroup.map_commutator]
-    exact map_le_centralizer_map φ P.radicalP_le_centralizer_commutator
+    exact map_le_centralizer_map_of_le φ P.radicalP_le_centralizer_commutator
   have hS : (blockSL (K := K) P.free).map φ =
       perfectCore ((P.leviOneP K ⊔ blockSL (K := K) P.free).map φ ⊓
         centralizer ((⁅(P.radicalP K).map φ, (P.radicalP K).map φ⁆ : Subgroup G) : Set G)) := by
@@ -429,7 +418,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul (hset : StandardSetting G 
     obtain ⟨-, hΛP, -, -, -⟩ := P.centralizer_inv_perfectCore hq (P.card_free ▸ hJ2)
     refine mem_map_of_mem φ ?_
     rw [hΛP]
-    exact mem_sup_left P.elt_mem_radicalP
+    exact Subgroup.mem_sup_left P.elt_mem_radicalP
   have hy₁L' : y₁ ∈ CFSG.conjugate L g₁ := by
     rw [hΛeq] at hy₁Λ
     exact ((perfectCore_le _).trans inf_le_left) hy₁Λ

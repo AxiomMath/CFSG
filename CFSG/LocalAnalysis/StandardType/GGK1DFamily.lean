@@ -18,6 +18,12 @@ public import CFSG.CGT.Timmesfeld75.Sec5One
 public import CFSG.CGT.Timmesfeld75.SimpleCase
 public import CFSG.CGT.Timmesfeld75.SolvableCentral
 public import CFSG.CGT.Timmesfeld75.StrongClosureCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -29,73 +35,6 @@ open CFSG.RankThree.PartOne.KCOrthogonal (OddOrderIsometry reciprocalPolynomial 
   IsOrbitRepresentatives)
 open CFSG.ClassicalGroups.Orthogonal (toLinEquiv)
 open CFSG.RankThree.Classical (IsReciprocalTransversal)
-
-private lemma ggK1Df_lin_apply {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
-    (x : GL ι K) (v : ι → K) : ggK1DLin x v = (x : Matrix ι ι K) *ᵥ v := by
-  rw [ggK1DLin, LinearMap.GeneralLinearGroup.coe_toLinearEquiv,
-    Matrix.GeneralLinearGroup.coe_toLin, Matrix.coe_mulVecLin]
-
-private lemma ggK1Df_lin_mul {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
-    (a b : GL ι K) : ggK1DLin (a * b) = ggK1DLin a * ggK1DLin b := by
-  ext v
-  rw [mul_apply_eq_comp, ggK1Df_lin_apply, ggK1Df_lin_apply, ggK1Df_lin_apply,
-    Units.val_mul, Matrix.mulVec_mulVec]
-
-private lemma ggK1Df_lin_pow {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
-    (x : GL ι K) (n : ℕ) : ggK1DLin (x ^ n) = (ggK1DLin x) ^ n := by
-  induction n with
-  | zero => ext v; rw [pow_zero, pow_zero, ggK1Df_lin_apply]; simp
-  | succ n ih => rw [pow_succ, pow_succ, ggK1Df_lin_mul, ih]
-
-private lemma ggK1Df_cast_ne_zero {p nf : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = 2 ^ nf) : (p : K) ≠ 0 := by
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
-  intro hp0
-  have h2dvd : 2 ∣ p := (CharP.cast_eq_zero_iff K 2 p).mp hp0
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2dvd).symm
-
-theorem ggK1Df_omegaLift_plus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hp2 : p ≠ 2) (_hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf)
-    {x : ↥(LargeEvenOmega (LargeEvenQPlus K r))} (hx : x ^ p = 1) :
-    OddOrderIsometry (CFSG.StandardType.TableBOrth.qPlusForm K r) p
-      (ggK1DLin (x : GL (Fin r ⊕ Fin r) K)) := by
-  have hxp : (x : GL (Fin r ⊕ Fin r) K) ^ p = 1 := by
-    simpa using congrArg (fun y : ↥(LargeEvenOmega (LargeEvenQPlus K r)) =>
-      (y : GL (Fin r ⊕ Fin r) K)) hx
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-    intro v
-    rw [ggK1Df_lin_apply, TableBOrth.coe_qPlusForm]
-    exact TableBOrth.isometry_of_mem_orthGroup (TableBOrth.omega_le_orth _ x.2) v
-  · rw [← ggK1Df_lin_pow, hxp]
-    ext v; rw [ggK1Df_lin_apply]; simp
-  · exact ggK1Df_cast_ne_zero hp hp2 hK
-  · intro v hv
-    exact (TableBOrth.nondegenerate_qPlusForm (K := K) r).1 v (fun w => by
-      rw [QuadraticMap.polarBilin_apply_apply]
-      exact hv w)
-
-theorem ggK1Df_omegaLift_minus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hp2 : p ≠ 2) (_hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf) {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
-    {x : ↥(LargeEvenOmega (LargeEvenQMinus (r - 1) b c))} (hx : x ^ p = 1) :
-    OddOrderIsometry (CFSG.StandardType.TableBOrth.qMinusForm K (r - 1) b c) p
-      (ggK1DLin (x : GL (LargeEvenMinusIdx (r - 1)) K)) := by
-  have hxp : (x : GL (LargeEvenMinusIdx (r - 1)) K) ^ p = 1 := by
-    simpa using congrArg (fun y : ↥(LargeEvenOmega (LargeEvenQMinus (r - 1) b c)) =>
-      (y : GL (LargeEvenMinusIdx (r - 1)) K)) hx
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-    intro v
-    rw [ggK1Df_lin_apply, TableBOrth.coe_qMinusForm]
-    exact TableBOrth.isometry_of_mem_orthGroup (TableBOrth.omega_le_orth _ x.2) v
-  · rw [← ggK1Df_lin_pow, hxp]
-    ext v; rw [ggK1Df_lin_apply]; simp
-  · exact ggK1Df_cast_ne_zero hp hp2 hK
-  · intro v hv
-    exact (TableBOrth.nondegenerate_qMinusForm (K := K) (r - 1) hirr).1 v (fun w => by
-      rw [QuadraticMap.polarBilin_apply_apply]
-      exact hv w)
 
 noncomputable def ggK1Df_mapSub {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
     {Q : (ι → K) → K} (hscal : (LargeEvenScalars ι K).subgroupOf (LargeEvenOmega Q) = ⊥)
@@ -137,24 +76,6 @@ private lemma ggK1Df_map_iSupIndep {D R : Type*} [Group D] [Group R] (φ : D ≃
     iSupIndep (fun q => (S q).map φ.toMonoidHom) :=
   iSupIndep.map_orderIso (MulEquiv.mapSubgroup φ) hS
 
-private lemma ggK1Df_map_centralizer {D R : Type*} [Group D] [Group R] (φ : D ≃* R)
-    (d : D) : (Subgroup.centralizer ({d} : Set D)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ d} : Set R) := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨y, hy, heq⟩ := Subgroup.mem_map.mp hx
-    rw [← heq]
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    change φ.toMonoidHom y * φ.toMonoidHom d = φ.toMonoidHom d * φ.toMonoidHom y
-    simpa only [map_mul] using congrArg φ.toMonoidHom hy
-  · intro hx
-    refine Subgroup.mem_map.mpr ⟨φ.symm x, ?_, φ.apply_symm_apply x⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    have hh := congrArg φ.symm hx
-    show φ.symm x * d = d * φ.symm x
-    simpa only [map_mul, MulEquiv.symm_apply_apply] using hh
-
 private lemma ggK1Df_map_tame {D R : Type*} [Group D] [Group R] (φ : D ≃* R)
     {S : Subgroup D}
     (h : CFSG.IsQuasisimple ↥⁅S, S⁆ ∨ Group.IsSolvable ↥S) :
@@ -172,7 +93,7 @@ private lemma ggK1Df_map_tame {D R : Type*} [Group D] [Group R] (φ : D ≃* R)
 private lemma ggK1Df_toLinEquiv_eq {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (x : GL ι K) : toLinEquiv ι K x = ggK1DLin x := by
   ext v
-  rw [CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, ggK1Df_lin_apply]
+  rw [CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, ggK1Dw_lin_apply]
 
 private lemma ggK1Df_iSup_subgroupOf {G : Type*} [Group G] {κ : Type*} {H : Subgroup G}
     (S : κ → Subgroup G) (hS : ∀ q, S q ≤ H) :
@@ -228,13 +149,6 @@ private lemma ggK1Df_iSupIndep_subgroupOf {G : Type*} [Group G] {κ : Type*} {H 
   simp only [h2]
   have := hind i
   rwa [disjoint_iff] at this
-
-private lemma ggK1Df_commutator_subgroupOf {G : Type*} [Group G] {H S : Subgroup G}
-    (hS : S ≤ H) :
-    ⁅S.subgroupOf H, S.subgroupOf H⁆ = (⁅S, S⁆).subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hS,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le hS hS)]
 
 private theorem ggK1Df_transport {p nf : ℕ} {K : Type} [Field K] {ι : Type} [Fintype ι]
     [DecidableEq ι] {Q : (ι → K) → K} {Qf : QuadraticForm K (ι → K)} (hQ : Q = ⇑Qf)
@@ -303,7 +217,7 @@ private theorem ggK1Df_transport {p nf : ℕ} {K : Type} [Field K] {ι : Type} [
     · left
       have hiso : ↥⁅S q, S q⁆ ≃* ↥⁅P.sub q.1 q.2, P.sub q.1 q.2⁆ := by
         change ↥⁅(P.sub q.1 q.2).subgroupOf D, (P.sub q.1 q.2).subgroupOf D⁆ ≃* _
-        rw [ggK1Df_commutator_subgroupOf (hsubD q)]
+        rw [FeitThompson.commutator_subgroupOf_eq (hsubD q)]
         exact Subgroup.subgroupOfEquivOfLe (Subgroup.commutator_le_of_le (hsubD q) (hsubD q))
       exact CFSG.LocalCores.isQuasisimple_of_mulEquiv hiso.symm hq
     · right
@@ -320,7 +234,7 @@ private theorem ggK1Df_transport {p nf : ℕ} {K : Type} [Field K] {ι : Type} [
       rw [ggK1Df_iSup_subgroupOf (fun q : Σ i, Fin (P.blk i).length => P.sub q.1 q.2) hsubD,
         P.hjoin]
     rw [hjoinS, ggK1Df_subgroupOf_centralizer hDle hxD,
-      ggK1Df_map_centralizer φ ⟨ggK1DLin (x : GL ι K), hxD⟩, hxφ]
+      map_centralizer_singleton_eq φ ⟨ggK1DLin (x : GL ι K), hxD⟩, hxφ]
   · apply ggK1Df_map_iSupIndep
     exact hindepS
   · intro q
@@ -342,90 +256,6 @@ private lemma ggK1Df_tail_plumbing {K V : Type*} [Field K] [AddCommGroup V] [Mod
   · exact Multiset.map_congr rfl
       (fun t ht => by simpa [Function.comp_apply] using hk ⟨t, Finset.mem_val.mp ht⟩)
   · rw [← Multiset.map_map, ← hmult, Multiset.map_coe]
-
-private theorem ggK1Df_dvd_cyclotomic {K : Type} [Field K] {p : ℕ} (hp : p.Prime) {c : K[X]}
-    (hc : Irreducible c) (hcm : c.Monic) (hcd : c ∣ X ^ p - 1) (hc1 : c ≠ X - 1) :
-    c ∣ cyclotomic p K := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [← cyclotomic_prime_mul_X_sub_one K p] at hcd
-  rcases hc.prime.dvd_or_dvd hcd with h1 | h1
-  · exact h1
-  · exfalso
-    have heq : c = X - 1 :=
-      (eq_of_monic_of_associated hcm (monic_X_sub_C 1)
-        (hc.associated_of_dvd (irreducible_X_sub_C 1) h1)).trans (by rw [C_1])
-    exact hc1 heq
-
-private theorem ggK1Df_ordQ_eq_one {K : Type} [Field K] [Finite K] {p nf : ℕ} (_hp : p.Prime)
-    (h1 : p ∣ 2 ^ nf - 1) (hK : Nat.card K = 2 ^ nf) : OrdPNS.ordQ K p = 1 := by
-  have hle : 1 ≤ 2 ^ nf := Nat.one_le_two_pow
-  have hcast : ((Nat.card K : ℕ) : ZMod p) = 1 := by
-    rw [hK]
-    have hz : ((2 ^ nf - 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ p).mpr h1
-    rw [Nat.cast_sub hle, Nat.cast_one] at hz
-    exact sub_eq_zero.mp hz
-  rw [OrdPNS.ordQ_def, hcast, orderOf_one]
-
-private theorem ggK1Df_natDegree_eq_one {K : Type} [Field K] [Finite K] {p nf : ℕ} (hp : p.Prime)
-    (hpK : (p : K) ≠ 0) (h1 : p ∣ 2 ^ nf - 1) (hK : Nat.card K = 2 ^ nf) {h : K[X]}
-    (hirr : Irreducible h) (hgd : h ∣ cyclotomic p K) : h.natDegree = 1 := by
-  rw [OrdPNS.natDegree_eq_ordQ hp hpK hirr hgd, ggK1Df_ordQ_eq_one hp h1 hK]
-
-private theorem ggK1Df_not_selfDual_of_degree_one {K : Type} [Field K] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2)
-    {h : K[X]} [Fact (Irreducible h)] (hmon : h.Monic) (hdeg : h.natDegree = 1)
-    (hord : orderOf (AdjoinRoot.root h) = p) : reciprocalPolynomial h ≠ h := by
-  intro hself
-  set rho := AdjoinRoot.root h with hrho
-  have hrhop : rho ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one rho
-  have hrho0 : rho ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow hp.ne_zero] at hrhop
-    exact zero_ne_one hrhop
-  have hrhoinv : rho ^ (p - 1) = rho⁻¹ := by
-    have hmul : rho ^ (p - 1) * rho = 1 := by
-      rw [← pow_succ, Nat.sub_add_cancel hp.one_le, hrhop]
-    exact eq_inv_of_mul_eq_one_left hmul
-  have hrhoroot : aeval rho h = 0 := by
-    rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
-  have hstar : aeval rho⁻¹ (reciprocalPolynomial h) = 0 := by
-    have hrhoinv0 : rho⁻¹ ≠ 0 := inv_ne_zero hrho0
-    have := CFSG.RankThree.PartOne.KCOrthogonal.aeval_reciprocalPolynomial_of_unit
-      (Units.mk0 (rho⁻¹) hrhoinv0) h
-    rw [Units.val_mk0, Units.val_inv_eq_inv_val, Units.val_mk0, inv_inv] at this
-    rw [this, hrhoroot, mul_zero, smul_zero]
-  have hrhoinvh : aeval rho⁻¹ h = 0 := by
-    have := hstar
-    rwa [hself] at this
-  have hc1 : h.coeff 1 = 1 := by
-    have hlead : h.coeff h.natDegree = 1 := hmon.leadingCoeff
-    rwa [hdeg] at hlead
-  have hXc : h = X + C (h.coeff 0) := by
-    conv_lhs => rw [eq_X_add_C_of_natDegree_le_one (le_of_eq hdeg)]
-    rw [hc1, C_1, one_mul]
-  have hdecomp : aeval rho h = rho + algebraMap K (AdjoinRoot h) (h.coeff 0) := by
-    calc aeval rho h = aeval rho (X + C (h.coeff 0)) :=
-          congrArg (fun p : K[X] => aeval rho p) hXc
-      _ = rho + algebraMap K (AdjoinRoot h) (h.coeff 0) := by simp
-  have hdecomp' : aeval rho⁻¹ h = rho⁻¹ + algebraMap K (AdjoinRoot h) (h.coeff 0) := by
-    calc aeval rho⁻¹ h = aeval rho⁻¹ (X + C (h.coeff 0)) :=
-          congrArg (fun p : K[X] => aeval rho⁻¹ p) hXc
-      _ = rho⁻¹ + algebraMap K (AdjoinRoot h) (h.coeff 0) := by simp
-  have hval : rho = - algebraMap K (AdjoinRoot h) (h.coeff 0) := by
-    have h1 : rho + algebraMap K (AdjoinRoot h) (h.coeff 0) = 0 := by
-      rw [← hdecomp]; exact hrhoroot
-    exact eq_neg_of_add_eq_zero_left h1
-  have hvalinv : rho⁻¹ = - algebraMap K (AdjoinRoot h) (h.coeff 0) := by
-    have h1 : rho⁻¹ + algebraMap K (AdjoinRoot h) (h.coeff 0) = 0 := by
-      rw [← hdecomp']; exact hrhoinvh
-    exact eq_neg_of_add_eq_zero_left h1
-  have hrhoeq : rho = rho⁻¹ := hval.trans hvalinv.symm
-  have hsq : rho ^ 2 = 1 := by
-    have hmul : rho * rho⁻¹ = 1 := mul_inv_cancel₀ hrho0
-    rw [← hrhoeq] at hmul
-    simpa [sq] using hmul
-  have hpdvd : p ∣ 2 := by rw [← hord]; exact orderOf_dvd_of_pow_eq_one hsq
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpdvd)
 
 private lemma ggK1Df_iSupIndep_elim {κ κ' : Type*} {R : Type*} [Group R]
     (AP : κ → Subgroup R) (Φ : κ' → Option κ)
@@ -611,7 +441,7 @@ private theorem ggK1Df_sl_dict {p nf : ℕ} {K : Type} [Field K] [Finite K]
   have hdvd1 : h ∣ X ^ p - 1 := hxO.dvd_X_pow_sub_one hpf
   have hdvd2 : h ∣ cyclotomic p K := ggK1Df_dvd_cyclotomic hp hirr hmon hdvd1 hne1
   have hdeg : h.natDegree = 1 :=
-    ggK1Df_natDegree_eq_one hp (ggK1Df_cast_ne_zero hp hp2 hK) h1 hK hirr hdvd2
+    ggK1Dm_natDegree_eq_one hp (ggK1Db_cast_ne_zero hp hp2 hK) h1 hK hirr hdvd2
   have hEcard : Fintype.card E = Fintype.card K := by
     rw [hcard, hdeg, pow_one, Fintype.card_eq_nat_card]
   have eEK : E ≃+* K := FiniteField.ringEquivOfCardEq hEcard
@@ -696,31 +526,9 @@ private lemma ggK1Df_ggMultV0_two {nf : ℕ} (eps : Bool) :
       else [(⟨⟨.A, 1, 2 * nf⟩, true⟩ : GGKacOrbit)] := by
   cases eps <;> simp [ggMultV0]
 
-private lemma ggK1Df_commutator_eq_of_isQuasisimple {G : Type*} [Group G] {S : Subgroup G}
-    (h : CFSG.IsQuasisimple ↥S) : (⁅S, S⁆ : Subgroup G) = S :=
-  Subgroup.isPerfect_iff.mp h.1
-
 private lemma ggK1Df_isQuasisimple_commutator {G : Type*} [Group G] {S : Subgroup G}
     (h : CFSG.IsQuasisimple ↥S) : CFSG.IsQuasisimple ↥⁅S, S⁆ :=
-  (ggK1Df_commutator_eq_of_isQuasisimple h).symm ▸ h
-
-private lemma ggK1Df_solvable_not_quasi {G : Type*} [Group G] {S : Subgroup G}
-    (h : Group.IsSolvable ↥S) : ¬ CFSG.IsQuasisimple ↥⁅S, S⁆ := by
-  have := h
-  intro hq
-  have hle : ⁅S, S⁆ ≤ S := Subgroup.commutator_le_self S
-  have : Group.IsSolvable ↥⁅S, S⁆ :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
-      (Subgroup.inclusion_injective hle)
-  have : Group.IsPerfect ↥⁅S, S⁆ := hq.1
-  have : Nontrivial ↥⁅S, S⁆ := CFSG.LocalCores.isQuasisimple_nontrivial hq
-  exact Group.IsPerfect.not_isSolvable ↥⁅S, S⁆ inferInstance
-
-private lemma ggK1Df_not_quasi_bot {G : Type*} [Group G] :
-    ¬ CFSG.IsQuasisimple ↥(⊥ : Subgroup G) := by
-  intro hq
-  obtain ⟨a, b, hab⟩ := CFSG.LocalCores.isQuasisimple_nontrivial hq
-  exact hab (Subsingleton.elim a b)
+  (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self h).symm ▸ h
 
 private theorem ggK1Df_quasi_dict {nf : ℕ} {K : Type} [Field K] {G : Type} [Group G]
     {S : Subgroup G} {o : GGKacOrbit}
@@ -728,7 +536,7 @@ private theorem ggK1Df_quasi_dict {nf : ℕ} {K : Type} [Field K] {G : Type} [Gr
     (hm : ggK1DCo_OrbitModel nf K o ↥S) :
     (CFSG.IsQuasisimple ↥⁅S, S⁆ ↔ o.qs = true) ∧
       (CFSG.IsQuasisimple ↥⁅S, S⁆ → ggK1DCo_OrbitModel nf K o ↥⁅S, S⁆) := by
-  have heq := ggK1Df_commutator_eq_of_isQuasisimple hq
+  have heq := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
   refine ⟨?_, ?_⟩
   · rw [heq]; exact ⟨fun _ => hqs, fun _ => hq⟩
   · intro _; rw [heq]; exact hm
@@ -898,13 +706,6 @@ private lemma ggK1Df_gl_zero_commutative {E : Type} [Field E] :
     IsMulCommutative (Matrix.GeneralLinearGroup (Fin 0) E) :=
   isMulCommutative_iff.mpr (fun a b => Units.ext (by ext i j; exact isEmptyElim i))
 
-private lemma ggK1Df_gl_small_commutative {E : Type} [Field E] {m : ℕ} (hm : m ≤ 1) :
-    IsMulCommutative (Matrix.GeneralLinearGroup (Fin m) E) := by
-  rcases m with _ | _ | k
-  · exact ggK1Df_gl_zero_commutative
-  · exact ggK1Df_gl_one_commutative
-  · omega
-
 private theorem ggK1Df_om_dummy_dict {p nf : ℕ} {K : Type} [Field K] [Finite K]
     {ι : Type} [Fintype ι] [DecidableEq ι]
     {Q : (ι → K) → K} {Qf : QuadraticForm K (ι → K)} {x : ↥(LargeEvenOmega Q)}
@@ -929,7 +730,7 @@ private theorem ggK1Df_om_dummy_dict {p nf : ℕ} {K : Type} [Field K] [Finite K
   have hbot : ⁅P.sub i j, P.sub i j⁆ = ⊥ := Subgroup.commutator_self_eq_bot_iff.mpr inferInstance
   refine ⟨?_, ?_⟩
   · rw [hget]; rfl
-  · rw [hbot]; exact ggK1Df_not_quasi_bot
+  · rw [hbot]; exact LocalAnalysis.GLTheoremA.S2019.not_isQuasisimple_bot'
 
 private theorem ggK1Df_sl_dummy_dict {p nf : ℕ} {K : Type} [Field K] [Finite K]
     {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -951,7 +752,7 @@ private theorem ggK1Df_sl_dummy_dict {p nf : ℕ} {K : Type} [Field K] [Finite K
   obtain ⟨E, hEfield, _hEfin, _h, _hh, _hne, _hcard, _hmult, ⟨he⟩⟩ := P.paired_model i m hkind
   let : Field E := hEfield
   have : IsMulCommutative (Matrix.GeneralLinearGroup (Fin m) E) :=
-    ggK1Df_gl_small_commutative hm
+    fepome_isMulCommutative_gl_of_le_one hm
   have : IsMulCommutative ↥(P.A i) :=
     isMulCommutative_iff.mpr
       (fun a b => he.injective (by rw [map_mul, map_mul]; exact mul_comm' (he a) (he b)))
@@ -959,7 +760,7 @@ private theorem ggK1Df_sl_dummy_dict {p nf : ℕ} {K : Type} [Field K] [Finite K
   have hbot : ⁅P.sub i j, P.sub i j⁆ = ⊥ := Subgroup.commutator_self_eq_bot_iff.mpr inferInstance
   refine ⟨?_, ?_⟩
   · rw [hget]; rfl
-  · rw [hbot]; exact ggK1Df_not_quasi_bot
+  · rw [hbot]; exact LocalAnalysis.GLTheoremA.S2019.not_isQuasisimple_bot'
 
 private theorem ggK1Df_su_dummy_dict {p nf : ℕ} {K : Type} [Field K] [Finite K]
     (hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf)
@@ -1077,7 +878,7 @@ private theorem ggK1Df_su_two_dict {p nf : ℕ} {K : Type} [Field K] [Finite K]
       rw [Nat.card_eq_fintype_card, hE'card, hK]
     have hcardE'' : Nat.card E' = 2 ^ (2 * nf) := by
       rw [hcardE', ← pow_mul, mul_comm]
-    have : CharP E' 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hcardE''
+    have : CharP E' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcardE''
     let : Fintype ↥(CFSG.LieType.Steinberg.fixedSubfield E' 2 nf) := Fintype.ofFinite _
     have hcardfix : Nat.card (CFSG.LieType.Steinberg.fixedSubfield E' 2 nf) = 2 ^ nf :=
       CFSG.LieType.Steinberg.card_fixedSubfield hcardE'
@@ -1160,19 +961,6 @@ private theorem ggK1Df_dict_transport {G R : Type} [Group G] [Group R]
         have hc' : φ ⟨a, ha⟩ * φ ⟨t, ht⟩ = φ ⟨t, ht⟩ * φ ⟨a, ha⟩ := Subtype.ext hc
         have := congrArg φ.symm hc'
         simpa [map_mul] using this
-
-private theorem ggK1Df_witness_subgroup {G H : Type} [Group G] [Group H] {A : Subgroup G}
-    (φ : ↥A ≃* H) {p : ℕ} (h : ∃ t a : H, t ^ p = 1 ∧ a * t ≠ t * a) :
-    ∃ t ∈ A, t ^ p = 1 ∧ ∃ a ∈ A, a * t ≠ t * a := by
-  obtain ⟨t, a, ht, hne⟩ := h
-  refine ⟨(φ.symm t : G), (φ.symm t).2, ?_, (φ.symm a : G), (φ.symm a).2, ?_⟩
-  · rw [← Subgroup.coe_pow, ← map_pow φ.symm t p, ht, map_one, Subgroup.coe_one]
-  · intro hc
-    apply hne
-    have hc' : (φ.symm a) * (φ.symm t) = (φ.symm t) * (φ.symm a) :=
-      Subtype.ext (by simpa [Subgroup.coe_mul] using hc)
-    have := congrArg φ hc'
-    simpa [map_mul] using this
 
 private theorem ggK1Df_sl2_witness {K : Type} [Field K] :
     ∃ t a : Matrix.SpecialLinearGroup (Fin 2) K, t ^ 3 = 1 ∧ a * t ≠ t * a := by
@@ -1610,10 +1398,10 @@ private theorem ggK1Df_dict_om {p nf : ℕ} {K : Type} [Field K] [Finite K]
             exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 3)).mp this
         obtain ⟨he⟩ := (P.fixed_model i true 2 hkind).2.2.2.1 rfl rfl j
         subst hp3
-        exact ggK1Df_witness_subgroup he (ggK1Df_sl2_witness (K := K))
+        exact ggK1Bv_witness_subgroup he (ggK1Df_sl2_witness (K := K))
     · rcases eq_or_lt_of_le (show 3 ≤ m from hm3) with hm3' | hm4
       · subst hm3'
-        have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+        have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
         obtain ⟨hiff, hmodel⟩ := ggK1Df_om_three_dict (hnf := hnf) (hK := hK) P i eps 3 hkind rfl j
         refine ggK1Df_dict_of_iff_model hiff hmodel ?_
         intro hqs _
@@ -1874,7 +1662,7 @@ theorem ggK1Df_family_of_orthBlocks {p nf d r : ℕ} {K : Type} [Field K] [Finit
     Nonempty (ggK1DCo_Family p nf d tw r m K Q x) := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨P⟩ := hob
   obtain ⟨AP, hcommP, hjoinP, hindepP, htameP, hisoP⟩ := ggK1Df_transport hQ hscal P
   obtain ⟨Rep, e, hRep, hkind⟩ := P.rep
@@ -2050,10 +1838,10 @@ theorem ggK1Df_family_of_orthBlocks {p nf d r : ℕ} {K : Type} [Field K] [Finit
       have hdvd2 : (e i : K[X]) ∣ cyclotomic p K :=
         ggK1Df_dvd_cyclotomic hp hirr hmon hdvd1 hne
       have hdeg : (e i : K[X]).natDegree = 1 :=
-        ggK1Df_natDegree_eq_one hp (ggK1Df_cast_ne_zero hp hp2 hK) h1 hK hirr hdvd2
+        ggK1Dm_natDegree_eq_one hp (ggK1Db_cast_ne_zero hp hp2 hK) h1 hK hirr hdvd2
       have hord : orderOf (AdjoinRoot.root (e i : K[X])) = p := P.nontrivial (e i) heipf hne
       have : Fact (Irreducible (e i : K[X])) := ⟨hirr⟩
-      exact ggK1Df_not_selfDual_of_degree_one hp hp2 hmon hdeg hord
+      exact ggK1CMu_not_selfDual_of_degree_one hp hp2 hmon hdeg hord
     have hΦ_cover : ∀ a : Σ i : P.ι, Fin (P.blk i).length, ∃ q, Φ q = some a := by
       rintro ⟨i, j⟩
       by_cases hXi : (e i : K[X]) = X - 1
@@ -2184,8 +1972,8 @@ theorem ggK1Df_family_of_orthBlocks {p nf d r : ℕ} {K : Type} [Field K] [Finit
             cases hh
           have hWbot : W = ⊥ :=
             CFSG.RankThree.Classical.primaryComponent_eq_bot_of_not_mem
-              CFSG.RankThree.Classical.irreducible_X_sub_one
-                  CFSG.RankThree.Classical.monic_X_sub_one hX1
+              irreducible_X_sub_one
+                  monic_X_sub_one hX1
           have hm0 : m.headD 0 = 0 := by
             rw [hm.head_eq]
             change Module.finrank K W / 2 = 0
@@ -2198,7 +1986,7 @@ theorem ggK1Df_family_of_orthBlocks {p nf d r : ℕ} {K : Type} [Field K] [Finit
             ggK1Df_get_dummy hblk j
           refine Or.inr ⟨?_, ?_, ?_⟩
           · rw [hget]; rfl
-          · rw [hA, Subgroup.commutator_bot_left]; exact ggK1Df_not_quasi_bot
+          · rw [hA, Subgroup.commutator_bot_left]; exact LocalAnalysis.GLTheoremA.S2019.not_isQuasisimple_bot'
           · intro ho; exact absurd hget ho
         | some hd =>
           have ha : Φ ⟨Sum.inr u, j⟩ = some
@@ -2437,8 +2225,8 @@ theorem ggK1Df_family_of_orthBlocks {p nf d r : ℕ} {K : Type} [Field K] [Finit
             cases hh
           have hWbot : W = ⊥ :=
             CFSG.RankThree.Classical.primaryComponent_eq_bot_of_not_mem
-              CFSG.RankThree.Classical.irreducible_X_sub_one
-              CFSG.RankThree.Classical.monic_X_sub_one hX1
+              irreducible_X_sub_one
+              monic_X_sub_one hX1
           have hm0 : m.headD 0 = 0 := by
             rw [hm.head_eq]
             change Module.finrank K W / 2 = 0
@@ -2451,7 +2239,7 @@ theorem ggK1Df_family_of_orthBlocks {p nf d r : ℕ} {K : Type} [Field K] [Finit
             ggK1Df_get_dummy hblk j
           refine Or.inr ⟨?_, ?_, ?_⟩
           · rw [hget]; rfl
-          · rw [hA, Subgroup.commutator_bot_left]; exact ggK1Df_not_quasi_bot
+          · rw [hA, Subgroup.commutator_bot_left]; exact LocalAnalysis.GLTheoremA.S2019.not_isQuasisimple_bot'
           · intro ho; exact absurd hget ho
         | some hd =>
           have ha : Φ ⟨Sum.inr u, j⟩ = some
@@ -2492,11 +2280,11 @@ theorem ggK1DCo_family_of_orthBlocks_plus {p nf d r : ℕ} {K : Type} [Field K] 
     (hob : Nonempty (OrthPrimaryBlocks K (CFSG.StandardType.TableBOrth.qPlusForm K r) nf p
       (ggK1DLin (x : GL (Fin r ⊕ Fin r) K)))) :
     Nonempty (ggK1DCo_Family p nf d false r m K (LargeEvenQPlus K r) x) := by
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact ggK1Df_family_of_orthBlocks hp hp2 hdvd hnf hK hd false
     (Q := LargeEvenQPlus K r) (Qf := CFSG.StandardType.TableBOrth.qPlusForm K r)
     (by rw [CFSG.StandardType.TableBOrth.coe_qPlusForm])
-    hm hx (ggK1Df_omegaLift_plus hp hp2 hnf hK hx) (by
+    hm hx (ggK1Dw_omegaLift_plus hp hp2 hnf hK hx) (by
       by_cases hr : 1 ≤ r
       · exact TableBOrth.scalars_subgroupOf_omegaPlus_eq_bot (K := K) hr
       · have hr0 : r = 0 := by omega
@@ -2521,12 +2309,12 @@ theorem ggK1DCo_family_of_orthBlocks_minus {p nf d r : ℕ} {K : Type} [Field K]
       (CFSG.StandardType.TableBOrth.qMinusForm K (r - 1) b c) nf p
       (ggK1DLin (x : GL (LargeEvenMinusIdx (r - 1)) K)))) :
     Nonempty (ggK1DCo_Family p nf d true r m K (LargeEvenQMinus (r - 1) b c) x) := by
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact ggK1Df_family_of_orthBlocks hp hp2 hdvd hnf hK hd true
     (Q := LargeEvenQMinus (r - 1) b c)
     (Qf := CFSG.StandardType.TableBOrth.qMinusForm K (r - 1) b c)
     (by rw [CFSG.StandardType.TableBOrth.coe_qMinusForm])
-    hm hx (ggK1Df_omegaLift_minus hp hp2 hnf hK hirr hx)
+    hm hx (ggK1Dw_omegaLift_minus hp hp2 hnf hK hirr hx)
     (TableBOrth.scalars_subgroupOf_omegaMinus_eq_bot (K := K) (m := r - 1) b c)
     (by
       have hm' : GGK1DMultOf p nf (ggMultOrd p nf) r K

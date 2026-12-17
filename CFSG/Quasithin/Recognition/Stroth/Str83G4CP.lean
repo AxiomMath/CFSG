@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4S1Vertex
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523Rank
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Basic2
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -32,7 +34,7 @@ theorem str83G4_isSzU3Quot_sup_left
 omit [Finite G] in
 theorem str83G4_conjugate_q2_eq {L1 L2 S : Subgroup G} (d : Str83G4Data L1 L2 S) :
     CFSG.conjugate (Q2 L1 L2 S) d.w = Q2 L1 L2 S := by
-  apply CFSG.conjugate_eq_self_of_mem_normalizer
+  apply SteinbergBS.conjugate_of_mem_normalizer
   have hwP2 : d.w ∈ P2 L1 L2 S :=
     (sup_le le_sup_left ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right)) d.hwH2
   exact (le_normalizer_pCoreOf 2 (P2 L1 L2 S)) hwP2
@@ -41,8 +43,8 @@ private theorem conjugate_q1_twice
     {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a)
     (d : Str83G4Data L1 L2 S) :
     CFSG.conjugate (CFSG.conjugate (Q1 L1 L2 S) d.w) d.w = Q1 L1 L2 S := by
-  rw [CFSG.conjugate_conjugate]
-  apply CFSG.conjugate_eq_self_of_mem_normalizer
+  rw [A7.conjugate_conjugate_eq_conjugate_mul]
+  apply SteinbergBS.conjugate_of_mem_normalizer
   have hQ2S : Q2 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hfr.1)
   have hw2Q2 : d.w * d.w ∈ Q2 L1 L2 S := str83G4_w_mul_self_mem_q2 hfr d
@@ -594,7 +596,7 @@ theorem str83G4_chiefSeries_x_eq_one
     have hcommZero : ⁅X, oTwoUpper H⁆ = ⊥ :=
       (F112W.isChiefSeriesFrom_zero_iff hXH hXQ1H hnormal).mp (hc0 ▸ hser)
     have hcommZero' : ⁅X, twoResidual H⁆ = ⊥ := by
-      rw [F6.twoResidual_eq_oTwoUpper]
+      rw [H13.twoResidual_eq_oTwoUpper_bridge]
       exact hcommZero
     obtain ⟨L, N, hstep, hZ1L, hnotcent⟩ := str83G4_exists_chiefStep hfr
     apply hnotcent

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightRadicalMeet
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -41,7 +46,7 @@ omit [Finite G] [FiniteDimensional (ZMod 2) V] in
 theorem pt₁_eq_ptGr_mul {w : 𝔼} (hw : ptQuad e w = 0) :
     pt₁ hzC hz hb φ he ((w, 0), 0) = ptGr hzC hz hb φ he w * ptGr hzC hz hb φ he 0 := by
   rw [ptGr, ptGr, ← map_mul, ← ofAdd_add, grV, grV, hw, QuadraticMap.map_zero, Prod.mk_add_mk,
-    Prod.mk_add_mk, add_zero, add_zero, add_self_eq_zero_zmod_two]
+    Prod.mk_add_mk, add_zero, add_zero, f2_add_self]
 
 theorem ptLin_fix_of_comm (m : 𝒩₁) {w : 𝔼} (hw : ptQuad e w = 0)
     (hcomm : (m : G) * pt₁ hzC hz hb φ he ((w, 0), 0) = pt₁ hzC hz hb φ he ((w, 0), 0) * m) :
@@ -63,7 +68,7 @@ theorem ptLin_fix_of_comm (m : 𝒩₁) {w : 𝔼} (hw : ptQuad e w = 0)
     (pt₁_injective hzC hinf hz hb φ he h1)
   simp only [grV, Prod.fst_add] at h3
   rw [hρ, ptLin_spec hzC hsup hinf hz hb hnd hV φ he halt m w, add_assoc,
-    add_self_eq_zero_zmod_two, add_zero] at h3
+    f2_add_self, add_zero] at h3
   exact h3
 
 abbrev triple (s : bilinIsometryGroup (b.restrict 𝔼)) : ZMod 2 × ZMod 2 × ZMod 2 :=
@@ -132,7 +137,7 @@ theorem card_range_ptLinA : Nat.card (ptLinA hzC hsup hinf hz hb hnd hV φ he ha
 theorem exists_radA_triple (t : ZMod 2 × ZMod 2 × ZMod 2) :
     ∃ a : 𝒜, triple he (ptLinA hzC hsup hinf hz hb hnd hV φ he halt a) = t := by
   have hcomm : ∀ x ∈ 𝒜, ∀ y ∈ 𝒜, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_isElementaryAbelian (pullSub_radical hb hnd hV φ
+    Sporadic.LySchreier.ea_comm (pullSub_radical hb hnd hV φ
       (isTotallyIsotropic_lagrangianOf he) finrank_lagrangianOf).1 hx hy
   have hfix : ∀ a : 𝒜, sE (ptLinA hzC hsup hinf hz hb hnd hV φ he halt a) (ptE₂ he) = ptE₂ he ∧
       sE (ptLinA hzC hsup hinf hz hb hnd hV φ he halt a) (ptE₃ he) = ptE₃ he := fun a =>
@@ -161,7 +166,7 @@ theorem exists_radA_inv_mul_mem_ptD₁ {c : G} (hcD : c ∈ 𝒟) (hcN : c ∈ �
     (triple he (λ₁ ⟨c, hcN⟩))
   have hfixa := ptLin_fix_of_centralizes hzC hsup hinf hz hb hnd hV φ he halt
     ⟨a, (mem_inf.1 (radA_le_stab hzC hb hnd φ he a.2)).1⟩ fun x hx =>
-      mul_comm_of_isElementaryAbelian (pullSub_radical hb hnd hV φ
+      Sporadic.LySchreier.ea_comm (pullSub_radical hb hnd hV φ
         (isTotallyIsotropic_lagrangianOf he) finrank_lagrangianOf).1 a.2 hx
   have heq : λ₁ ⟨a, (mem_inf.1 (radA_le_stab hzC hb hnd φ he a.2)).1⟩ = λ₁ ⟨c, hcN⟩ :=
     eq_of_fix hb he hfixa.1 hfixa.2 hfix.1 hfix.2 (congrArg Prod.fst ha)
@@ -202,7 +207,7 @@ theorem comm_mul_of_mem_D₂ {d d' : G} (hd : d ∈ 𝒟) (hd' : d' ∈ 𝒟) :
   have hx'A : x' ∈ 𝒜 := radI_le_radA hzC hinf hz φ he
     (comm_mem_radI hzC hsup hinf hz hb hnd hV φ he halt hd')
   have hc := mul_comm_of_mem_D₂_radA hzC hsup hinf hz hb hnd hV φ he halt hd' hxA
-  have hab := mul_comm_of_isElementaryAbelian (pullSub_radical hb hnd hV φ
+  have hab := Sporadic.LySchreier.ea_comm (pullSub_radical hb hnd hV φ
     (isTotallyIsotropic_lagrangianOf he) finrank_lagrangianOf).1 hxA hx'A
   have h1 : d⁻¹ * z * d = z * x := by rw [hx]; group
   calc z⁻¹ * (d * d')⁻¹ * z * (d * d') = z⁻¹ * (d'⁻¹ * (d⁻¹ * z * d) * d') := by group
@@ -239,7 +244,7 @@ theorem inf_ptD₁_le {C₁ C₂ : Subgroup G} (hC₁N : ∀ g ∈ 𝒩₁, ∀ 
     C₂ ⊓ 𝒟₁ ≤ C₁ := by
   intro x hx
   by_contra hxC
-  have hzN : z ∈ 𝒩₁ := le_normalizer (mem_sup_right (mem_zpowers z))
+  have hzN : z ∈ 𝒩₁ := le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
   have hF : ∀ f ∈ C₂ ⊓ 𝒟₁, f ∈ C₁ → z⁻¹ * f⁻¹ * z * f = 1 := by
     intro f hf hfC
     have hcomm : x⁻¹ * f⁻¹ * x * f = 1 := by
@@ -257,7 +262,7 @@ theorem inf_ptD₁_le {C₁ C₂ : Subgroup G} (hC₁N : ∀ g ∈ 𝒩₁, ∀ 
     have hy' : y ∈ (𝒟₁ : Set G) := hy
     rw [← hC₁z] at hy'
     obtain ⟨t, ht, c, hc, rfl⟩ := hy'
-    rcases eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
     · exact absurd (show (1 : G) * c ∈ C₁ by rw [one_mul]; exact hc) hyC
     · exact ⟨c, hc, rfl⟩
   have hprod : ∀ y ∈ 𝒟₁, y ∉ C₁ → ∀ y' ∈ 𝒟₁, y' ∉ C₁ → y * y' ∈ C₁ := by
@@ -372,7 +377,7 @@ theorem kSubgroup_structure {C₁ C₂ : Subgroup G} (hC₁D : C₁ ≤ 𝒟₁)
       card_J₀ hzC hinf hz hb φ he] at h1
     rw [← h1]
   have hKe : IsElementaryAbelian 2 (C₁ ⊓ C₂ : Subgroup G) := by
-    refine isElementaryAbelian_of_forall (fun x hx y hy => hC₂ab x hx.2 y hy.2) fun k hk => ?_
+    refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => hC₂ab x hx.2 y hy.2) fun k hk => ?_
     have h1 : k * k ∈ zpowers 𝐛₁ := by
       rw [← hC₁sq, ← sq]
       exact Subgroup.subset_closure ⟨k, hk.1, rfl⟩

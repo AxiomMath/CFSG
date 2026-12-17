@@ -40,7 +40,7 @@ theorem coprime20b (hSch : GHSchreier) : Coprime20b := by
   have hZN : ∀ w ∈ Z, ∀ n ∈ pPrimeCoreOf 2 (J0 z g), w * n * w⁻¹ ∈ pPrimeCoreOf 2 (J0 z g) :=
     fun w hw n hn => conj_mem_pPrimeCoreOf_of_normal hJn (hZH hw) hn
   have hzNn : ∀ n ∈ pPrimeCoreOf 2 (J0 z g), z * n * z⁻¹ ∈ pPrimeCoreOf 2 (J0 z g) :=
-    fun n hn => pPrimeCoreOf_conj_mem hzJ hn
+    fun n hn => Bender.Thm2.L915.pPrimeCoreOf_conj hzJ hn
   have hNZ_le_C : ∀ x ∈ normalizer (Z : Set G), x ∈ Cen z := hZnorm
   have hC_le_NZ : ∀ c ∈ Cen z, c ∈ normalizer (Z : Set G) := by
     intro c hc
@@ -81,7 +81,7 @@ theorem coprime20b (hSch : GHSchreier) : Coprime20b := by
         _ = z * (z * (n * z * n⁻¹)) * (n * z * n⁻¹) := by rw [← hc]
         _ = (z * z) * (n * (z * z) * n⁻¹) := by group
         _ = 1 := by rw [hzz]; group
-    have hodd := L20.odd_orderOf_of_mem_pPrimeCoreOf hu
+    have hodd := LU.Local.odd_orderOf_pPrimeCoreOf hu
     have hdvd : orderOf (z * (n * z * n⁻¹)) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq)
     have hord : orderOf (z * (n * z * n⁻¹)) = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
@@ -140,7 +140,7 @@ theorem coprime20b (hSch : GHSchreier) : Coprime20b := by
     · have hzF : z ∈ F20 z ⊓ Ag z g := by
         have : z ∈ F0 z g := by rw [h]; trivial
         exact this
-      exact absurd (hz2 ▸ L20.odd_orderOf_of_mem_pPrimeCoreOf (F20_le_OddCore z hzF.1)) (by decide)
+      exact absurd (hz2 ▸ LU.Local.odd_orderOf_pPrimeCoreOf (F20_le_OddCore z hzF.1)) (by decide)
   have hPropSH : HasPropS ↥(H0 z g) := hasPropS_of_kgh hctx.std.kgh hSch hHtop
   have hPropS : HasPropS ↥(pPrimeCore 2 ↥K) :=
     HasPropS.of_isSectionOf (I414.IsSectionOf.trans (I414.IsSectionOf.subgroup (pPrimeCore 2 ↥K))

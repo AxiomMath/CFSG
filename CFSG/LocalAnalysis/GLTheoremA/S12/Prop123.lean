@@ -41,7 +41,7 @@ theorem prop123 (h : Cfg12 G m p B x L D K) (hin : Inputs123 G p) :
     by_contra hemp
     rw [Set.not_nonempty_iff_eq_empty] at hemp
     subst hemp
-    have h1 : K ≤ Ky p K x' := le_closureIn_self K _
+    have h1 : K ≤ Ky p K x' := T173S.le_closureIn_self K _
     rw [← hC2] at h1
     simp at h1
     exact hKne h1

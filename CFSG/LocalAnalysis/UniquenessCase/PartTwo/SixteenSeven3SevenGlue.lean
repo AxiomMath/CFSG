@@ -45,7 +45,7 @@ theorem s16c167_sevenCfg_of_case168_4 (D : Data G) {V L : Subgroup G} (hV : IsEl
     ∃ Z : Subgroup (Vtil ⊥ V hV), SevenCfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) Z := by
   have h151 : Hyp151 D ⊥ V L := hc.setting.hyp151
   have hWsq : ∀ x : Vtil ⊥ V hV, x * x = 1 := fun x => by
-    have := s15_Infra_vtil_sq_eq_one ⊥ V hV x
+    have := s15_LP_vtil_sq_eq_one ⊥ V hV x
     rwa [pow_two] at this
   obtain ⟨hLab, hsym, -⟩ := h4
   obtain ⟨Z, hZ, -, hsup, hncard, hperm⟩ := hsym

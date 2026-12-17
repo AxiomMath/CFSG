@@ -24,31 +24,12 @@ theorem dispRank_mul_le (s t : M ≃ₗ[ZMod 2] M) : dispRank (s * t) ≤ dispRa
     rintro _ ⟨v, rfl⟩
     have e : ((s * t).toLinearMap - 1) v = (s.toLinearMap - 1) (t v) +
         (t.toLinearMap - 1) v := by
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, mul_apply_eq_comp,
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp,
         one_apply_eq_self]
       abel
     rw [e]
     exact Submodule.add_mem_sup ⟨_, rfl⟩ ⟨_, rfl⟩
   exact (Submodule.finrank_mono hle).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)
-
-omit [Module.Finite (ZMod 2) M] in
-theorem dispRank_conj (u s : M ≃ₗ[ZMod 2] M) : dispRank (u * s * u⁻¹) = dispRank s := by
-  unfold dispRank
-  have hu : ∀ x, u (u⁻¹ x) = x := fun x => u.apply_symm_apply x
-  have hu' : ∀ x, u⁻¹ (u x) = x := fun x => u.symm_apply_apply x
-  have e : LinearMap.range ((u * s * u⁻¹).toLinearMap - 1) =
-      (LinearMap.range (s.toLinearMap - 1)).map u.toLinearMap := by
-    ext v
-    constructor
-    · rintro ⟨w, rfl⟩
-      refine ⟨s (u⁻¹ w) - u⁻¹ w, ⟨u⁻¹ w, rfl⟩, ?_⟩
-      change u (s (u⁻¹ w) - u⁻¹ w) = u (s (u⁻¹ w)) - w
-      rw [map_sub, hu]
-    · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
-      refine ⟨u w, ?_⟩
-      change u (s (u⁻¹ (u w))) - u w = u (s w - w)
-      rw [hu', map_sub]
-  rw [e, LinearEquiv.finrank_map_eq]
 
 omit [Module.Finite (ZMod 2) M] in
 theorem dispRank_inv_of_mul_self {s : M ≃ₗ[ZMod 2] M} (hs : s * s = 1) :

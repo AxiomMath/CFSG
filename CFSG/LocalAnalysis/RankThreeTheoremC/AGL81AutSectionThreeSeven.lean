@@ -213,7 +213,7 @@ theorem exists_z_of_character_kernels {N Hx Hy : Subgroup K} (hN8 : N.index = 8)
     intro h
     have h1 : (Hx ⊓ Hy).index = 8 := by rw [h, hN8]
     omega
-  obtain ⟨z, hzZ, hzN⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hNZ (Ne.symm hZne))
+  obtain ⟨z, hzZ, hzN⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hNZ (Ne.symm hZne))
   exact ⟨z, hzN, (hHx z).mp hzZ.1, (hHy z).mp hzZ.2⟩
 
 omit [Finite K] in

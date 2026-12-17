@@ -162,7 +162,7 @@ theorem not_le_K_of_mem_pairConjOf (h : Hyp65 n M V₀ V g) {A : Subgroup G}
   · have hKx : conjSubgroup (KOf M V g) x⁻¹ = KOf M V g :=
       conjSubgroup_eq_iff_mem_normalizer.2 (h.L_le_normalizer_K ((LOf V g).inv_mem hxL))
     have hVK : V ≤ KOf M V g := by
-      have hmono := conjSubgroup_mono hAK x⁻¹
+      have hmono := nineThree_conj_mono hAK x⁻¹
       rw [hx, conjSubgroup_conjSubgroup_inv, hKx] at hmono
       exact hmono
     have hVeq : V = UOf M V g := by
@@ -172,7 +172,7 @@ theorem not_le_K_of_mem_pairConjOf (h : Hyp65 n M V₀ V g) {A : Subgroup G}
   · have hKx : conjSubgroup (KOf M V g) x⁻¹ = KOf M V g :=
       conjSubgroup_eq_iff_mem_normalizer.2 (h.L_le_normalizer_K ((LOf V g).inv_mem hxL))
     have hVgK : conjSubgroup V g ≤ KOf M V g := by
-      have hmono := conjSubgroup_mono hAK x⁻¹
+      have hmono := nineThree_conj_mono hAK x⁻¹
       rw [hx, conjSubgroup_conjSubgroup_inv, hKx] at hmono
       exact hmono
     have hVeq : conjSubgroup V g = BOf M V g := by
@@ -183,7 +183,7 @@ theorem not_le_K_of_mem_pairConjOf (h : Hyp65 n M V₀ V g) {A : Subgroup G}
 theorem eq_of_imgK_eq (h : Hyp65 n M V₀ V g) {A A' : Subgroup G} (hA : A ∈ pairConjOf V g)
     (hA' : A' ∈ pairConjOf V g) (he : imgK M V g A = imgK M V g A') : A = A' := by
   have hnotle : ¬ A ≤ KOf M V g := not_le_K_of_mem_pairConjOf h hA
-  rw [IsConcreteLE.not_le_iff_exists] at hnotle
+  rw [not_le_iff_exists_mem_notMem] at hnotle
   obtain ⟨a, haA, haK⟩ := hnotle
   have haL : a ∈ LOf V g := le_LOf_of_mem_pairConjOf hA haA
   let y : ↥(LOf V g) := ⟨a, haL⟩
@@ -283,7 +283,7 @@ theorem mem_M_of_image_mem_normalizer (h : Hyp65 n M V₀ V g) {l : ↥(LOf V g)
   have h1 : CFSG.CGT.Timmesfeld75.conjSubgroup
       (QuotientGroup.mk' ((KOf M V g).subgroupOf (LOf V g)) l) (imgK M V g V) =
       imgK M V g V :=
-    CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.2 hl
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.2 hl
   rw [imgK_conj M V g l V] at h1
   have heq : conjSubgroup V (l : G)⁻¹ = V :=
     eq_of_imgK_eq h ⟨(l : G)⁻¹, (LOf V g).inv_mem l.2, Or.inl rfl⟩

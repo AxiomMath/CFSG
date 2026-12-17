@@ -287,3 +287,12 @@ open CFSG.Quasithin.H.Mathieu CFSG.Monster.Code CFSG.QuasithinUnique.Setup.X1
   dz.all fun ax => ax == idArr || ax == z0Arr || modOKx ax dz
 
 end CFSG.ASVolI.K43Data
+
+end
+
+namespace CFSG.KS.ASVolI
+open CFSG.ASVolI.K43Data
+
+public theorem k78_octPts_lt : ∀ i ∈ octPts, i < 24 := by decide
+
+end CFSG.KS.ASVolI

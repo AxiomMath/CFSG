@@ -146,7 +146,7 @@ theorem d4_frame_movesAbelianTwo_outer (hp2 : p ≠ 2) (hf : 1 ≤ f) (hK : Nat.
   · rw [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_mul, map_inv, hψδ]
     refine monomial_conj_mem_torus_d4 hnM ?_
     obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy
-    rw [ha, d4Minus_h90_conj]
+    rw [ha, LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t]
     exact rootDiagUnit_mem_torusGroup _
   · rw [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_mul, map_inv, hψδ, hy,
       diagramMap_conj_d4Sign c hρ]

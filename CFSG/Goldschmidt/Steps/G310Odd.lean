@@ -3,6 +3,9 @@ module
 public import CFSG.Goldschmidt.BasicG
 public import CFSG.Goldschmidt.Steps.G310TransQuot
 import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,31 +14,6 @@ namespace CFSG.Goldschmidt.G310
 open CFSG.Open
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_oddCoreOf (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((oddCoreOf H : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨o, ho, rfl⟩
-    exact ⟨⟨h, hh⟩ * o * ⟨h, hh⟩⁻¹, (goldschmidtOddCore_normal H).conj_mem o ho ⟨h, hh⟩, rfl⟩
-  · rintro ⟨o, ho, hoy⟩
-    have hoy : (o : G) = h * y * h⁻¹ := hoy
-    have hyH : y ∈ H := by
-      have e : y = h⁻¹ * (o : G) * h := by rw [hoy]; group
-      rw [e]
-      exact H.mul_mem (H.mul_mem (H.inv_mem hh) o.2) hh
-    refine ⟨⟨y, hyH⟩, ?_, rfl⟩
-    have := (goldschmidtOddCore_normal H).conj_mem o ho ⟨h, hh⟩⁻¹
-    have e : (⟨h, hh⟩ : H)⁻¹ * o * (⟨h, hh⟩⁻¹)⁻¹ = ⟨y, hyH⟩ := by
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
-      rw [hoy]
-      group
-    rwa [e] at this
-
-theorem oddCoreOf_le (H : Subgroup G) : oddCoreOf H ≤ H := Subgroup.map_subtype_le _
 
 theorem le_oddCoreOf_of_normalizer {K X : Subgroup G} (hKX : K ≤ X)
     (hXK : X ≤ Subgroup.normalizer (K : Set G)) (hK : ¬ 2 ∣ Nat.card K) : K ≤ oddCoreOf X := by
@@ -52,7 +30,7 @@ variable [Finite G]
 theorem not_two_dvd_card_oddCoreOf (H : Subgroup G) : ¬ 2 ∣ Nat.card (oddCoreOf H) := by
   rw [oddCoreOf, Subgroup.card_map_of_injective H.subtype_injective]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [goldschmidtOddCore_eq_pPrimeCore]
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp CFSG.pPrimeCore_coprime_card
 
 theorem not_two_dvd_card_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P K : Subgroup G}
@@ -71,17 +49,6 @@ theorem not_two_dvd_card_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P K : Sub
     (Subgroup.subgroupOf_sup hPK hKY).symm
   rw [e, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hsupY).toEquiv] at h
   exact h
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {H K : Subgroup G} (hH : H ≤ Subgroup.normalizer (K : Set G))
-    {x : G} (hx : x ∈ H ⊔ K) : ∃ y ∈ H, ∃ z ∈ K, y * z = x := by
-  set L := H ⊔ K with hL
-  have : (K.subgroupOf L).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  have hx' : (⟨x, hx⟩ : L) ∈ H.subgroupOf L ⊔ K.subgroupOf L := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    exact Subgroup.mem_top _
-  obtain ⟨y, hy, z, hz, hyz⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
-  exact ⟨y, hy, z, hz, congrArg Subtype.val hyz⟩
 
 theorem exists_mem_centralizer_of_coset {A P K : Subgroup G} (hA : IsPGroup 2 A)
     (hAP : A ≤ Subgroup.normalizer (P : Set G)) (hAK : A ≤ Subgroup.normalizer (K : Set G))
@@ -149,19 +116,19 @@ theorem sup_oddCoreOf_inf_centralizer_le {H A P : Subgroup G} (hAH : A ≤ H) (h
       oddCoreOf (H ⊓ Subgroup.centralizer (A : Set G)) := by
   obtain ⟨hPH, hPp, hAP, hPC⟩ := hP
   set O := oddCoreOf H with hO
-  have hPO : P ≤ Subgroup.normalizer (O : Set G) := hPH.trans (le_normalizer_oddCoreOf H)
-  have hAO : A ≤ Subgroup.normalizer (O : Set G) := hAH.trans (le_normalizer_oddCoreOf H)
+  have hPO : P ≤ Subgroup.normalizer (O : Set G) := hPH.trans (Completion.le_normalizer_oddCoreOf H)
+  have hAO : A ≤ Subgroup.normalizer (O : Set G) := hAH.trans (Completion.le_normalizer_oddCoreOf H)
   have hOodd := not_two_dvd_card_oddCoreOf H
   have hPOodd : ¬ 2 ∣ Nat.card (P ⊓ O : Subgroup G) := fun h =>
     hOodd (h.trans (Subgroup.card_dvd_of_le inf_le_right))
   have hOC : O ⊓ Subgroup.centralizer (A : Set G) ≤
       oddCoreOf (H ⊓ Subgroup.centralizer (A : Set G)) := by
     refine le_oddCoreOf_of_normalizer (inf_le_inf_right _ (oddCoreOf_le H)) ?_ ?_
-    · exact le_normalizer_inf (inf_le_left.trans (le_normalizer_oddCoreOf H))
+    · exact le_normalizer_inf_of_le (inf_le_left.trans (Completion.le_normalizer_oddCoreOf H))
         (inf_le_right.trans (Subgroup.le_normalizer))
     · exact fun h => hOodd (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   rintro m ⟨hmM, hmC⟩
-  obtain ⟨x₀, hx₀, o, ho, hx₀o⟩ := exists_mul_of_mem_sup hPO hmM
+  obtain ⟨x₀, hx₀, o, ho, hx₀o⟩ := gmh_exists_mul_of_mem_sup hPO hmM
   have hx₀m : x₀⁻¹ * m ∈ O := by rw [← hx₀o]; simpa using ho
   obtain ⟨x, hx, hxm⟩ := exists_mem_centralizer_of_coset hA hAP hAO hPOodd hmC hx₀ hx₀m
   have hxm' : x⁻¹ * m ∈ O ⊓ Subgroup.centralizer (A : Set G) :=
@@ -178,11 +145,11 @@ theorem fusionIsSylowIn_of_maximal_sigN {H A P : Subgroup G} (hAH : A ≤ H) (hA
   obtain ⟨hPH, hPp, hAP, hPC⟩ := hP.prop
   set O := oddCoreOf H with hO
   set M := P ⊔ O with hMdef
-  have hPO : P ≤ Subgroup.normalizer (O : Set G) := hPH.trans (le_normalizer_oddCoreOf H)
-  have hAO : A ≤ Subgroup.normalizer (O : Set G) := hAH.trans (le_normalizer_oddCoreOf H)
+  have hPO : P ≤ Subgroup.normalizer (O : Set G) := hPH.trans (Completion.le_normalizer_oddCoreOf H)
+  have hAO : A ≤ Subgroup.normalizer (O : Set G) := hAH.trans (Completion.le_normalizer_oddCoreOf H)
   have hModd : ¬ 2 ∣ Nat.card M :=
     not_two_dvd_card_sup hp hp2 hPp hPO (not_two_dvd_card_oddCoreOf H)
-  have hAM : A ≤ Subgroup.normalizer (M : Set G) := le_normalizer_sup hAP hAO
+  have hAM : A ≤ Subgroup.normalizer (M : Set G) := le_normalizer_sup' hAP hAO
   obtain ⟨S, hS, hPS, hAS⟩ := exists_invariant_sylow_containing Nat.prime_two hp hA hModd hAM
     le_sup_left hPp hAP
   have hMH : M ≤ H := sup_le hPH (oddCoreOf_le H)
@@ -201,7 +168,7 @@ theorem fusionIsSylowIn_of_maximal_sigN {H A P : Subgroup G} (hAH : A ≤ H) (hA
   have hidx : ¬ p ∣ ((T : Subgroup M).subgroupOf (O.subgroupOf M)).index := by
     intro hdvd
     exact T.not_dvd_index (dvd_trans hdvd
-      (CFSG.QuasiDihedralFusion.relIndex_dvd_index_of_normal_right (T : Subgroup M)
+      (relIndex_dvd_index_of_normal_right (T : Subgroup M)
         (O.subgroupOf M)))
   let T' : Sylow p (O.subgroupOf M) := hp'.toSylow hidx
   have hT' : (T' : Subgroup (O.subgroupOf M)) = (T : Subgroup M).subgroupOf (O.subgroupOf M) :=

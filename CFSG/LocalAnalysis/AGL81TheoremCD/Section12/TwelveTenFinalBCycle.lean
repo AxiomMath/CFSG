@@ -11,6 +11,7 @@ public import CFSG.GroupTheory.ConjTransport
 public import CFSG.HardMathSupport.RichardWeiss.Proving.ConjugateGenerator
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveTenNine
 public import CFSG.Quasithin.EmptyFaithful.SzN17Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,7 +46,7 @@ private theorem centerIn_not_le_of_normalizer {M E D : Subgroup G} {x : G}
   have hne : (CFSG.centerIn D).map (MulAut.conj x).toMonoidHom ≠ CFSG.centerIn D :=
     map_conj_ne_of_gamma_normalizer hZE (one_le_pRank_centerIn_of_isThreeOnePlusTwo hD) hΓ hxM
   exact hne ((Subgroup.mem_normalizer_iff_map_conj_eq).mp
-    (normalizer_le_normalizer_centerIn D hx))
+    (EvenBN.U5.Data.normalizer_le_normalizer_centerIn D hx))
 
 private theorem le_baseIn_of_isThreeOnePlusTwo {Q E D : Subgroup G} (e : ↥Q ≃* W3)
     (hEQ : E ≤ Q) (hE : IsElemAbelian 3 E) (hEcard : Nat.card E = 9)
@@ -285,9 +286,9 @@ private theorem map_conj_cycle_or_inverse {b : G} (hb3 : b ^ 3 = 1)
   · obtain ⟨h21, h32⟩ := map_conj_eq_second_of_eq_third hb3 hne h13 hfix2 hfix3
       (hmem L₂ (by simp)) (hmem L₃ (by simp))
     refine Or.inr ⟨?_, ?_, ?_⟩
-    · rw [← h21, CFSG.GroupTheory.map_conj_map_conj_inv]
-    · rw [← h32, CFSG.GroupTheory.map_conj_map_conj_inv]
-    · rw [← h13, CFSG.GroupTheory.map_conj_map_conj_inv]
+    · rw [← h21, map_conj_inv_map_conj_eq]
+    · rw [← h32, map_conj_inv_map_conj_eq]
+    · rw [← h13, map_conj_inv_map_conj_eq]
 
 omit [Finite G] in
 private theorem exists_generator_of_sup {Q E D : Subgroup G} {x : G}

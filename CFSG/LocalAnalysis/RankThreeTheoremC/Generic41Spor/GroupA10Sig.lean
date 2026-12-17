@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupBridge
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivialAlt
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,44 +31,14 @@ theorem a10_of_cycleType {σ : Equiv.Perm (Fin 10)} (h : σ.cycleType = {5, 5}) 
   · intro x hx
     have hsum := Equiv.Perm.sum_cycleType σ
     rw [h] at hsum
-    have hcard : σ.support.card = Fintype.card (Fin 10) := by
+    have hcard : σ.supportFinset.card = Fintype.card (Fin 10) := by
       rw [Fintype.card_fin, ← hsum]
       simp
-    have huniv := Finset.eq_univ_of_card σ.support hcard
-    have hxs : x ∈ σ.support := by
+    have huniv := Finset.eq_univ_of_card σ.supportFinset hcard
+    have hxs : x ∈ σ.supportFinset := by
       rw [huniv]
       exact Finset.mem_univ x
-    exact (Equiv.Perm.mem_support.mp hxs) hx
-
-theorem a10_sq_eq_one_of_closure_comm {G : Type*} [Group G] {S : Set G}
-    (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hs : ∀ x ∈ S, x ^ 2 = 1) :
-    ∀ g ∈ Subgroup.closure S, g ^ 2 = 1 := by
-  have h1 : ∀ g ∈ Subgroup.closure S, ∀ s ∈ S, s * g = g * s := by
-    intro g hg s hs'
-    have : Subgroup.closure S ≤ Subgroup.centralizer {s} := by
-      rw [Subgroup.closure_le]
-      intro x hx y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact hc y hs' x hx
-    exact this hg s rfl
-  have h2 : ∀ g ∈ Subgroup.closure S, ∀ h ∈ Subgroup.closure S, h * g = g * h := by
-    intro g hg h hh
-    have : Subgroup.closure S ≤ Subgroup.centralizer {g} := by
-      rw [Subgroup.closure_le]
-      intro x hx y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact (h1 y hg x hx).symm
-    exact (this hh g rfl).symm
-  intro g hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact hs x hx
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := h2 y hy x hx
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hxs) hx
 
 theorem a10_pow_fixed {σ : Equiv.Perm (Fin 10)} (h5 : σ ^ 5 = 1) (hfix : ∀ x, σ x ≠ x)
     {x : Fin 10} {m : ℕ} (hm : (σ ^ m) x = x) : 5 ∣ m := by

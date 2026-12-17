@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.KleinFourBlocks.SectionColumns
 public import CFSG.CharacterTheory.Semidihedral.Principal.DefectKleinFourExactOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -11,33 +13,6 @@ namespace CFSG.KleinFourBlocks
 
 open CFSG.Semidihedral.Principal CFSG.Semidihedral.Principal.KleinFourColumns
   CFSG.Semidihedral.Principal.KleinFourOrder CFSG.TwoRankLowerBound.Helpers CFSG.LyonsUnitaryFour
-
-theorem mem_closure_pair_of_commuting_involutions {K : Type*} [Group K] {z s : K} (hz : z * z = 1)
-    (hs : s * s = 1) (hzs : z * s = s * z) {x : K}
-    (hx : x ∈ Subgroup.closure ({z, s} : Set K)) :
-    x = 1 ∨ x = z ∨ x = s ∨ x = z * s := by
-  have hz1 : ∀ y, z * (z * y) = y := fun y => by rw [← mul_assoc, hz, one_mul]
-  have hs1 : ∀ y, s * (s * y) = y := fun y => by rw [← mul_assoc, hs, one_mul]
-  have hszs : s * (z * s) = z := by rw [hzs, hs1]
-  have hzsz : z * s * z = s := by rw [mul_assoc, ← hzs, hz1]
-  have hzss : z * s * s = z := by rw [mul_assoc, hs, mul_one]
-  have hzszs : z * s * (z * s) = 1 := by rw [mul_assoc, hszs, hz]
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-      simp [hz1, hszs, hzsz, hzss, hzszs, hz, hs, hzs.symm]
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl
-    · simp
-    · exact Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hz))
-    · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hs)))
-    · right; right; right
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hz, inv_eq_of_mul_eq_one_right hs, hzs]
 
 theorem eq_or_isConj_of_subgroupSubconjugate_klein {K : Type*} [Group K] {z s a : K}
     (hz : z * z = 1) (hs : s * s = 1) (hzc : ∀ g : K, g * z = z * g) (hzs : IsConj s (z * s))
@@ -53,7 +28,7 @@ theorem eq_or_isConj_of_subgroupSubconjugate_klein {K : Type*} [Group K] {z s a 
     intro x hx
     rw [← hx, MulAut.conj_apply]
     group
-  rcases mem_closure_pair_of_commuting_involutions hz hs (hzc s).symm hmem with h | h | h | h
+  rcases closure_pair_subset hz hs (hzc s).symm hmem with h | h | h | h
   · exact absurd h hne
   · left
     rw [hback _ h, hzc c⁻¹, mul_assoc, inv_mul_cancel, mul_one]

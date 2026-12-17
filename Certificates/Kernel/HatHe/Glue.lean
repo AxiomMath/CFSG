@@ -15,12 +15,9 @@ open CFSG.Monster.B.Co2 CFSG.Sporadic.HeldB CFSG.KS.SporSch
 open CFSG.Quasithin.H13.Ch4
 open CertificateChecks.KernelSporSch.HeB14
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem with9_eq (F : Nat → Nat) (f : (Nat → Nat) → Bool) :
     with9 F f = f (sel9 (F 0) (F 1) (F 2) (F 3) (F 4) (F 5) (F 6) (F 7) (F 8)) := by
-  simp only [with9, strictB_eq]
+  simp only [with9, CFSG.KS.PF.strictB_eqP]
 
 theorem sel9_eq (F : Nat → Nat) {j : Nat} (hj : j < 9) :
     sel9 (F 0) (F 1) (F 2) (F 3) (F 4) (F 5) (F 6) (F 7) (F 8) j = F j := by

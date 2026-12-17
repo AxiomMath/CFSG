@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KE6.Phi3Solvable
 public import CFSG.RankThree.PartOne.KE.CoreInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,8 +16,7 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.ComponentClassification.OuterAutomorphisms
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.PartOne.KE (twistedTorus mem_twistedTorus adjEmb adjEmb_apply adjEmb_injective
-  adjEmb_mem twistedFixedPoints mem_twistedFixedPoints aut_mul_conj_mul_inv fixes_of_commute_conj
-  conj_injective_of_center_eq_bot
+  adjEmb_mem twistedFixedPoints mem_twistedFixedPoints fixes_of_commute_conj
   ordinary_E_descended_root_SL2_pointwise_automorphisms_field_free)
 open CFSG.RankThree.Classical2 (torusRootKernel)
 open scoped Matrix MatrixGroups Pointwise commutatorElement
@@ -30,7 +32,7 @@ theorem core_fixes_normal_quasisimple {C : Type*} [Group C] [Finite C] {p : ℕ}
     ∀ d ∈ P, η d = d := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set Int : C →* MulAut C := MulAut.conj with hInt
   set D : Subgroup C := Subgroup.centralizer ({x} : Set C) with hD
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
@@ -91,7 +93,7 @@ theorem core_fixes_normal_quasisimple {C : Type*} [Group C] [Finite C] {p : ℕ}
   have hD'norm : D'.Normal := ⟨fun n hn g => by
     obtain ⟨d, hd, hdn⟩ := hn
     refine ⟨(g : MulAut C) d, hmD g g.2 d hd, ?_⟩
-    have h1 := aut_mul_conj_mul_inv (g : MulAut C) d
+    have h1 := Fischer.mul_conj_mul_inv (g : MulAut C) d
     have hdn' : Int d = (n : MulAut C) := hdn
     change Int ((g : MulAut C) d) = (g : MulAut C) * (n : MulAut C) * (g : MulAut C)⁻¹
     rw [← hdn']
@@ -128,12 +130,8 @@ theorem core_fixes_normal_quasisimple {C : Type*} [Group C] [Finite C] {p : ℕ}
   have h2 : (MulAut.conj d : MulAut C) * η = η * (MulAut.conj d : MulAut C) :=
     congrArg Subtype.val h1
   apply hinj
-  rw [← aut_mul_conj_mul_inv, ← h2, mul_assoc, mul_inv_cancel, mul_one]
+  rw [← Fischer.mul_conj_mul_inv, ← h2, mul_assoc, mul_inv_cancel, mul_one]
 
-
-theorem phi3_conjGL_one {M : Type*} [Field M] (Z : SL2 M) :
-    CFSG.RankThree.Chevalley.conjGL (1 : GL (Fin 2) M) Z = Z :=
-  Subtype.ext (by simp [CFSG.RankThree.Chevalley.conjGL])
 
 theorem phi3_perx_core (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime]
     [CharP K ℓ] (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -263,7 +261,7 @@ theorem phi3_perx_core (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.P
             (Matrix.SpecialLinearGroup.map (algebraMap K L) Y)) * h''⁻¹ → η' u = u := by
       intro η' hη'Z u Y hu
       obtain ⟨y, hyP, hy⟩ := hKey Y
-      rw [phi3_conjGL_one, ← hy] at hu
+      rw [KE.conjGL_one, ← hy] at hu
       have hu' : adjEmb Tag.E6 K L u = adjEmb Tag.E6 K L (y : adjointGroup Tag.E6 K) := by
         rw [adjEmb_apply, hu]
       rw [adjEmb_injective hu']
@@ -274,7 +272,7 @@ theorem phi3_perx_core (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.P
         (adjointGroup Tag.E6 K).map (baseChangeGL (algebraMap K L)) := by
       intro Y
       obtain ⟨y, -, hy⟩ := hKey Y
-      rw [phi3_conjGL_one, ← hy]
+      rw [KE.conjGL_one, ← hy]
       exact ⟨((y : adjointGroup Tag.E6 K) : ModGL Tag.E6 K), (y : adjointGroup Tag.E6 K).2, rfl⟩
     exact (ordinary_E_descended_root_SL2_pointwise_automorphisms_field_free Tag.E6
       (Or.inl rfl) K L m 1 h'' hU Z hZ).1 η hηZ g a σ ε hexpr

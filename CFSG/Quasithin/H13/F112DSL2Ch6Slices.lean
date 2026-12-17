@@ -9,6 +9,9 @@ public import CFSG.Quasithin.Background.F1VertexCore
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19F
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lin2Excl
 public import CFSG.Quasithin.Vol2.Ch6Sp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -37,7 +40,7 @@ theorem rootFourLift_of_dsA_slices (hDSA : DSAL2Statement) (hG24 : G24LongRootSp
       exact hT'.sylow.2⟩
   have hS : IsSylowTwoOf T' (bigB L A T') := F7.isSylowTwoOf_mono_right hT'G le_sup_right le_top
   have hyp := hyp111_spCh6 hR hS
-  have hqt : IsQuasithinSub (L ⊔ A ⊔ spCh6 L A T') := isQuasithinSub_of_qtke' h.qtke _
+  have hqt : IsQuasithinSub (L ⊔ A ⊔ spCh6 L A T') := isQuasithinSub_of_qtke h.qtke _
   have hnorm := spCh6_normal_left hR hS
   obtain ⟨L1', L2', hsw, -, hlist, -⟩ :=
     hDSA G L A (spCh6 L A T') hyp hqt (Or.inl hnorm) h.not_isSolvable_L hAns
@@ -87,7 +90,7 @@ theorem rootFourLift_of_dsA_slices (hDSA : DSAL2Statement) (hG24 : G24LongRootSp
     · exact hnb ⟨e ▸ hb2, f, e ▸ ht2⟩
     · exact hnb ⟨e ▸ hb1, f, e ▸ ht1⟩
   ·
-    have hf2 : f = 2 := eq_two_of_isL2Quot_sixty (by omega) hq1 hc1
+    have hf2 : f = 2 := F112L24G2.eq_two_of_isL2Quot_card_sixty (by omega) hq1 hc1
     subst hf2
     rcases hsw with ⟨e1, e2⟩ | ⟨e1, e2⟩
     · rw [e1, e2] at hAm
@@ -104,19 +107,19 @@ theorem rootFourLift_of_dsA_slices (hDSA : DSAL2Statement) (hG24 : G24LongRootSp
       exact hlift E hE hEe (by rw [hE4]; norm_num) hEO
   ·
     exfalso
-    have := eq_two_of_isL2Quot_sixty (by omega) hq1 hc1
+    have := F112L24G2.eq_two_of_isL2Quot_card_sixty (by omega) hq1 hc1
     omega
   ·
     exfalso
-    have := eq_two_of_isL2Quot_sixty (by omega) hq2 hc2
+    have := F112L24G2.eq_two_of_isL2Quot_card_sixty (by omega) hq2 hc2
     omega
   ·
     exfalso
-    have := eq_two_of_isL2Quot_sixty (by omega) hq2 hc2
+    have := F112L24G2.eq_two_of_isL2Quot_card_sixty (by omega) hq2 hc2
     omega
   ·
     exfalso
-    have := eq_two_of_isL2Quot_sixty (by omega) hq2 hc2
+    have := F112L24G2.eq_two_of_isL2Quot_card_sixty (by omega) hq2 hc2
     omega
 
 theorem res619S5_core_slices (h432 : Stmt4_3_2)
@@ -154,12 +157,12 @@ theorem res619S5_core_slices (h432 : Stmt4_3_2)
   have hAH : L619.threePart P ≤ P ⊔ T' := hAP.trans le_sup_left
   have hkerψ : IsPGroup 2 ψ.ker :=
     L619.isPGroup_ker_sup ψP hT'.sylow.1 hT'P hψPs hkerP ψ (fun _ => rfl)
-  have h120 : Nat.card (Equiv.Perm (Fin 5)) = 120 := L619.card_perm_five
+  have h120 : Nat.card (Equiv.Perm (Fin 5)) = 120 := card_perm_five
   have hA3 : L619.ThreeComp (ch619I T L V) (L619.threePart P) :=
     L619.threeComp_of ψP hAI hIP hψPs hkerP
       (fun N hN hNn => L619.threePartTop_simple_of_perm5 (MulEquiv.refl _) hN hNn)
       (by rw [h120]; decide) (by rw [h120]; decide)
-  have hwit := L619.exists_commutator_not_mem ψP hψPs L619.center_perm5
+  have hwit := L619.exists_commutator_not_mem ψP hψPs center_perm_five
     (by rw [h120]; decide) hO
   have hP3 : ∀ x ∈ P, ∀ k : ℕ, x ^ 3 ^ k = 1 → x ∈ L619.threePart P :=
     fun x hx k hk => L619.mem_threePart hx hk
@@ -202,7 +205,7 @@ theorem res619S5_core_slices (h432 : Stmt4_3_2)
     refine sup_le (hPA.trans (sup_le hAM ?_)) hT'.T_le
     exact (inf_le_left.trans inf_le_left).trans hT'.T_le
   have hZ2 : IsPGroup 2 (ch6ZS T L V) :=
-    (B2F.isPGroup_of_isElemAbelian h6.toHyp611.isElemAbelian).to_le h6.ZS_le
+    (G92.isPGroup_two_of_elem h6.toHyp611.isElemAbelian).to_le h6.ZS_le
   have hT'syl : IsSylowTwoOf T' ⊤ :=
     ⟨le_top, hT'.sylow.1, by
       rw [show (T'.subgroupOf ⊤).index = T'.index from Subgroup.relIndex_top_right T']
@@ -223,7 +226,7 @@ theorem res619S5_core_slices (h432 : Stmt4_3_2)
     with hψA
   have hψAP : ∀ a : ↥(L619.threePart P), ψA a = ψP ⟨a, hAP a.2⟩ := fun _ => rfl
   have hrangeA : ψA.range = alternatingGroup (Fin 5) := by
-    rw [← L619.threePartTop_perm5]
+    rw [← CFSG.Quasithin.H13.L619.threePartTop_five]
     apply le_antisymm
     · rintro _ ⟨a, rfl⟩
       rw [hψAP]
@@ -295,7 +298,7 @@ theorem res619S5_core_slices (h432 : Stmt4_3_2)
     intro hs
     have : Group.IsSolvable ↥ψA.range :=
       Group.isSolvable_of_surjective (MonoidHom.rangeRestrict_surjective ψA)
-    exact not_isSolvable_alt5_ch6
+    exact not_isSolvable_alternatingGroup_five
       (Group.isSolvable_of_surjective (f := hrA.toMonoidHom) hrA.surjective)
   have hBA : borelOf (L619.threePart P) T' ≤ M := by
     have hYN : borelOf (L619.threePart P) T' ⊔ T' ≤
@@ -372,7 +375,7 @@ theorem res619S5_core_slices (h432 : Stmt4_3_2)
     intro a haA ha1
     have h1 : (⟨a, haA⟩ : ↥(L619.threePart P)) ∈ ψA.ker := ha1
     rw [hkerA] at h1
-    exact (F1.mem_pCore_iff_coe _).mp h1
+    exact (A38c8.mem_pCore_iff_coe' _).mp h1
   exact rootFourLift_of_dsA_slices hDSA hG24 h6 hT' hR hAH ψ hψA_le hker' hA60 hAns hnb
 
 theorem res619S5_of_slices (h432 : Stmt4_3_2)
@@ -395,7 +398,7 @@ theorem res619S5_of_slices (h432 : Stmt4_3_2)
   rw [hK0] at eK
   have hcardK : Nat.card (L619.img0 hW (ch6ZS T L V)
       (conjClosure (conjSub y V) (ch619I T L V ⊔ T'))) = 120 := by
-    rw [Nat.card_congr eK.toEquiv, L619.card_perm_five]
+    rw [Nat.card_congr eK.toEquiv, card_perm_five]
   have hPN' := c.conjClosure_E_le_normWZX hY
   have hφs := L619.actOn_surjective hW (ch6ZS T L V) _ hPN'
   have hkerφψ : (L619.actOn hW (ch6ZS T L V) _ hPN'
@@ -427,7 +430,7 @@ theorem res619S5_of_slices (h432 : Stmt4_3_2)
     have hc : Nat.card (ψ.comp (Subgroup.inclusion le_sup_left)).range = 120 := by
       rw [← Nat.card_congr e2.toEquiv, ← hkerφψ, Nat.card_congr e1.toEquiv, hcardK]
     have htop : (ψ.comp (Subgroup.inclusion le_sup_left)).range = ⊤ :=
-      Subgroup.eq_top_of_card_eq _ (by rw [hc, L619.card_perm_five])
+      Subgroup.eq_top_of_card_eq _ (by rw [hc, card_perm_five])
     exact MonoidHom.range_eq_top.mp htop
   have hO : ∀ x (hx : x ∈ conjClosure (conjSub y V) (ch619I T L V ⊔ T')),
       x ∈ pCoreOf 2 (ch619I T L V) → ψ ⟨x, Subgroup.mem_sup_left hx⟩ = 1 := by
@@ -489,14 +492,14 @@ theorem false_of_s3_ch615_slices (h432 : Stmt4_3_2) (hDSB : CFSG.Quasithin.F112R
       by_contra hne
       have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (L ⊔ P₁ ⊔ S) : Set G)) :=
         ⟨_, hne, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, rfl⟩
-      obtain ⟨K, hK, hle⟩ := exists_maxTwoLocal_ge hloc
+      obtain ⟨K, hK, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
       have hG0 : L ⊔ P₁ ⊔ S ≤ K :=
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _).trans hle
       have hKM : K = M := (h432 G T M L h.simple h.nonabelian h.qtke h.sylow h.maxTwoLocal h.T_le
         h.maximal h.faithful h.L_le h.normal ⟨n, h.two_le, h.lie⟩).1 K hK
           (le_sup_left.trans (le_sup_left.trans hG0))
       exact hP₁M (hKM ▸ (le_sup_right.trans (le_sup_left.trans hG0)))
-  have hqt : IsQuasithinSub (L ⊔ P₁ ⊔ S) := isQuasithinSub_of_qtke' h.qtke _
+  have hqt : IsQuasithinSub (L ⊔ P₁ ⊔ S) := isQuasithinSub_of_qtke h.qtke _
   have hnorm : (S.subgroupOf (S ⊔ borelOf L S)).Normal ∨
       (S.subgroupOf (S ⊔ borelOf P₁ S)).Normal := by
     right
@@ -632,7 +635,7 @@ theorem false_of_s3_parabolic_slices (h432 : Stmt4_3_2) (hDSB : CFSG.Quasithin.F
     (hP₁M : ¬ P₁ ≤ M) (hsyl : IsSylowTwoOf (T ⊓ P₁) P₁)
     (hS3 : Nonempty (oTwoQuot ↥P₁ ≃* Equiv.Perm (Fin 3))) : False := by
   have hyp := h.hyp111_of_s3_parabolic h432 hD hP₁ZS hTP hDP hP₁M hsyl hS3
-  have hqt : IsQuasithinSub (L ⊔ P₁ ⊔ T) := isQuasithinSub_of_qtke' h.qtke _
+  have hqt : IsQuasithinSub (L ⊔ P₁ ⊔ T) := isQuasithinSub_of_qtke h.qtke _
   have hnorm : (T.subgroupOf (T ⊔ borelOf L T)).Normal ∨
       (T.subgroupOf (T ⊔ borelOf P₁ T)).Normal := by
     right

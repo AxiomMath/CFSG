@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Statements.TauThirteenTypeIStatements
 public import CFSG.FeitThompson.Statements.TypeIIIIVExclusionStatements
 public import CFSG.FeitThompson.Statements.SignalizerTypeStatements
 import CFSG.FeitThompson.OddOrder.TypeIIntersectionInSupportingKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -38,7 +39,7 @@ theorem inf_centralizer_hallCoreIn_eq_bot_of_notMem
   have hCH : ∀ e ∈ E, e ≠ 1 → hallCoreIn T ⊓ centralizer ({e} : Set G) = ⊥ := by
     intro e he he1
     have h := hfree e he he1
-    rwa [centralizerIn, centralizer_coe_zpowers] at h
+    rwa [centralizerIn, centralizer_zpowers_om] at h
   exact inf_centralizer_singleton_eq_bot_of_mem_of_notMem hmul hdisj hCH hyT hyH
 
 theorem FTS_all_type_I_core_centralizer_control

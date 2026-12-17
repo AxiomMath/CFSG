@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step218Mat
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step218Odd
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2LocalQ
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step215
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -200,7 +201,7 @@ theorem mem_of_mem_centralizerMod
       rw [hj, Nat.prime_two.factorization_pow, Finsupp.single_eq_same])
   have hP := IsPGroup.to_sup_of_normal_left' hsyl.isPGroup hgp (zpowers_le.mpr hg.1)
   have heq := hsyl.eq_of_le le_sup_left (sup_le hsyl.le (zpowers_le.mpr hg)) hP
-  exact heq ▸ (mem_sup_right (mem_zpowers g))
+  exact heq ▸ (Subgroup.mem_sup_right (mem_zpowers g))
 
 end Mats
 
@@ -275,7 +276,7 @@ theorem exists_qsetting (h21 : Step21) (h24 : Step24) (h26 : Step26) (h212 : Ste
   have hQHT : sec2H E F ⊔ sec2T E T₀ ≤ normalizer (hD.Q : Set G) :=
     C.le_normalizer_Qt hS hHS ht hTH
   have hQeq : hD.Q = Q := hQ.unique _ (C.isQ8Cube_Qt hS hHS hx ht hzZ hz1 hz) (hD.Q_le hST htT)
-    (hQHT (mem_sup_left hyH))
+    (hQHT (Subgroup.mem_sup_left hyH))
   exact ⟨C, t, z', hD, hQeq, htT, hTH⟩
 
 theorem mem_normalizer_of_mem_normalizer_sec2S
@@ -522,7 +523,7 @@ theorem mem_normalizer_of_mem_normalizer_sec2S
       have hy' : w⁻¹ * y * w ∈ sec2H E F := by
         have := (mem_normalizer_iff.mp (inv_mem hwH) y).mp hyH
         simpa using this
-      exact hQ.HT_le (mem_sup_left hy')
+      exact hQ.HT_le (Subgroup.mem_sup_left hy')
     have hTH' : ∀ τ ∈ Q.map (MulAut.conj w).toMonoidHom, τ ∈ sec2H E F ∨ t * τ ∈ sec2H E F := by
       rintro _ ⟨q, hq, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -539,7 +540,7 @@ theorem mem_normalizer_of_mem_normalizer_sec2S
         exact mul_mem (hSH he₂S) h1
     have heq := QSetting.eq_Q C hD hTH' hyH hd.uy.2.2.2.2 hB le_rfl hyB
     rw [hQeq] at heq
-    exact AS76b.mem_normalizer_of_map_conj_eq heq
+    exact mem_normalizer_of_map_conj_eq_self heq
   · exfalso
     have h1 := hdk (mul_mem (mul_mem (inv_mem hx.normS) ht.normS) hx.normS) hk₁ h
     rw [hdz] at h1

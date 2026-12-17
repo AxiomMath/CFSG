@@ -29,12 +29,6 @@ private theorem s16c11_fr_tcode4_eq_ofDigits (i : Fin 8) (n : ℕ) :
     s16c11_fr_tcode4 i n = Nat.ofDigits 256 s16c11_fr_tcodes4 / 256 ^ (i.1 * 256 + n) % 256 :=
   getD_eq_ofDigits_div_pow_mod (by norm_num) s16c11_fr_tcodes4_lt _
 
-private theorem s16c11_fr_ofNat_xor (m a b : ℕ) :
-    s16c11_fr_ofNat m (a ^^^ b) = s16c11_fr_ofNat m a + s16c11_fr_ofNat m b := by
-  funext c
-  simp only [s16c11_fr_ofNat, Pi.add_apply, Nat.testBit_xor]
-  cases a.testBit (s16c11_fr_bit m c) <;> cases b.testBit (s16c11_fr_bit m c) <;> decide
-
 private theorem s16c11_fr_mulVec_ofNat4_of_basis
     (M : Matrix (S16C11FrIdx 4) (S16C11FrIdx 4) (ZMod 2)) (T : ℕ → ℕ)
     (h : T 0 = 0 ∧
@@ -197,12 +191,6 @@ theorem s16c11_fr_mat_iso4 : ∀ i : Fin 8, ∀ v : S16C11FrVec 4,
         s16c11_fr_tcode_Q4 i ⟨_, hlt⟩
     _ = S16C11FrQ 4 v := by rw [hv]
 
-theorem s16c11_fr_codeTriple_lt4 : ∀ k : Fin 1071,
-    (s16c11_fr_codeTriple4 k).1 < 256 ∧
-      (s16c11_fr_codeTriple4 k).2.1 < 256 ∧
-      (s16c11_fr_codeTriple4 k).2.2 < 256 :=
-  s16c11_fr_codeTriple4_lt4
-
 theorem s16c11_fr_image_decode4 (i : Fin 8) (t : ℕ × ℕ × ℕ) (h1 : t.1 < 256)
     (h2 : t.2.1 < 256) (h3 : t.2.2 < 256) :
     (s16c11_fr_decode 4 t).image (fun x => Matrix.of (s16c11_fr_mat4 i) *ᵥ x) =
@@ -267,7 +255,7 @@ theorem s16c11_fr_step4 : ∀ k : Fin 1071,
           (fun x => Matrix.of (s16c11_fr_mat4 (s16c11_fr_genIdx4 k)) *ᵥ x) =
         s16c11_fr_line4 k) := by
   intro k
-  obtain ⟨h1, h2, h3⟩ := s16c11_fr_codeTriple_lt4 (s16c11_fr_par4 k)
+  obtain ⟨h1, h2, h3⟩ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c11_fr_codeTriple4_lt4 (s16c11_fr_par4 k)
   rcases s16c11_fr_stepNat4 k with h | ⟨hp, himg⟩
   · left
     rw [s16c11_fr_line4, s16c11_fr_line4, h]

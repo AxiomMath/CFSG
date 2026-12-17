@@ -18,10 +18,6 @@ open CFSG.RankThree.Chevalley (baseChangeGL_rootSL2_of_field)
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem map_entrywise_rootSpan (σ : K ≃+* K) (S : Set (Fin τ.rank → ℤ)) :
-    (rootSpan τ K S).map (Units.map (entrywiseHom σ.toRingHom)) = rootSpan τ K S :=
-  map_rootSpan_of_forall fun α _ => map_entrywise_rootSubgroup σ α
-
 theorem map_perpJ_entrywiseAdjointAut (σ : K ≃+* K) :
     ((rootSpan τ K (perpRoots τ)).subgroupOf (adjointGroup τ K)).map
         (entrywiseAdjointAut τ σ).toMonoidHom =
@@ -47,7 +43,7 @@ theorem baseChangeGL_rootDiagUnit_mulSingle_neg_one {L : Type} [Field L] (f : K 
     (j : Fin τ.rank) :
     baseChangeGL f (rootDiagUnit τ (Pi.mulSingle j (-1 : Kˣ))) =
       rootDiagUnit τ (Pi.mulSingle j (-1 : Lˣ)) := by
-  rw [baseChangeGL_rootDiagUnit]
+  rw [F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext i
   by_cases h : i = j
@@ -145,7 +141,7 @@ theorem glaPLayer_perpJ_inf_fix_ne_bot [Finite K] (hτ : τ = .F4 ∨ τ = .E6 �
     · exact isQuasisimple_perpLevi_E7 hK02
     · exact isQuasisimple_perpLevi_E8 hK02
   have hq : CFSG.Open.IsQuasisimple ↥M' :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv eM.symm hq0
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eM.symm hq0
   have : Finite K₀ := Subtype.finite
   have hodd : Odd p := hp.odd_of_ne_two hp2
   obtain ⟨A₀, hA₀⟩ := exists_orderOf_eq_sl2 hp hpK0

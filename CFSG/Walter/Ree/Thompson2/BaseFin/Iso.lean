@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Ree.Thompson2.BaseFin.HatCheck
 public import CFSG.Walter.Ree.Thompson2.BaseFin.Pres
 public import CFSG.Walter.Ree.Thompson2.BaseRel.Iso
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,7 +17,7 @@ theorem card_presHat : Finite PresHat ∧ Nat.card PresHat ≤ 1512 := by
     (wi := HatData.wi) (fs := HatData.fs) (ft := HatData.ft) (fo := HatData.fo)
     (refs := HatData.refs) (pl := HatData.pl) (ffi := HatData.ffi)
     (live := HatData.live) relsHat HatData.words (fun _ hw => mk_mem_relSet hw)
-    (by decide +kernel) HatData.live_zero (by norm_num) HatData.facts_all HatData.cover_all
+    (by decide +kernel) HatData.live_zero (by norm_num) HatData.facts_all CFSG.Walter.Ree.T2.BaseFin.HatData.cover_0
   rw [HatData.liveCount_eq] at h
   exact h
 
@@ -151,10 +152,6 @@ structure HatRels (J' c' T' u' : H) : Prop where
   u_t : u' * T' = T' * u'
   u_c : u' * c' * u' = c'⁻¹
   u_j : (u' * J') ^ 3 = 1
-
-theorem mul_sq_eq_one {a b : H} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : a * b = b * a) :
-    (a * b) ^ 2 = 1 := by
-  rw [(Commute.mul_pow hab 2), ha, hb, one_mul]
 
 theorem HatRels.ev {J' c' T' u' : H} (h : HatRels J' c' T' u') :
     ∀ w ∈ relsHat, CFSG.Walter.J1Recog.ev ![J', c', T', u'] w = 1 := by

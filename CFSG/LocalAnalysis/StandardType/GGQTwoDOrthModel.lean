@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDL1InvFixO
 import CFSG.LocalAnalysis.StandardType.GGOrthFramePairs
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.StandardType.QTwo
 
 open CFSG.Open CFSG.LieType.ChevTwo
 open CFSG.RankThree.Classical2 (orthDerived)
-
-private theorem pmom_eq_zero_or_one {K : Type} [Field K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  obtain ⟨y, _, hyu⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  have hy1 : y = 1 := (hyu 1 one_ne_zero).symm
-  by_cases hx : x = 0
-  · exact Or.inl hx
-  · exact Or.inr (by rw [hyu x hx, hy1])
 
 theorem qtwoDL1OrthModel_holds : QTwoDL1OrthModel := by
   intro G _ _ p Bs X Φ hF h5 hZ
@@ -53,10 +46,10 @@ theorem qtwoDL1OrthModel_holds : QTwoDL1OrthModel := by
     · simp only [Fintype.card_sum, Fintype.card_fin, hn]
       omega
   · have hbc : b = 1 ∧ c = 1 := by
-      have hc1 : c = 1 := (pmom_eq_zero_or_one hF c).resolve_left fun h0 =>
+      have hc1 : c = 1 := (eq_zero_or_eq_one_of_card hF c).resolve_left fun h0 =>
         hirr 0 (by rw [h0]; ring)
       refine ⟨?_, hc1⟩
-      exact (pmom_eq_zero_or_one hF b).resolve_left fun h0 => by
+      exact (eq_zero_or_eq_one_of_card hF b).resolve_left fun h0 => by
         apply hirr 1
         rw [h0, hc1, one_pow, zero_mul, add_zero, CharTwo.add_self_eq_zero]
     obtain ⟨rfl, rfl⟩ := hbc

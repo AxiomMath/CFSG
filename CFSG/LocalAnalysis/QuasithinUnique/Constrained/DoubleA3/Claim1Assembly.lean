@@ -6,8 +6,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma33
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31Fstar
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.BlockRank1
 import Mathlib.Tactic.Group
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.PSL2Table.Halves
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
@@ -44,7 +42,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -57,14 +54,12 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -85,7 +80,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.Defs
 public import Certificates.Certificate10
 public import Certificates.Certificate11
@@ -101,8 +95,7 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -328,7 +321,7 @@ theorem A3A3K.false_of_good_involution
   have hNloc : IsTwoLocal (normalizer ((blockU2 L s : Subgroup G) : Set G)) :=
     ⟨blockU2 L s, hU₂1, hU₂2, rfl⟩
   have hKN : K ≤ normalizer ((blockU2 L s : Subgroup G) : Set G) := by
-    apply C5.le_normalizer_of_commute
+    apply shift_le_normalizer_of_comm
     intro κ hκ u hu
     exact hAC u (hU₂A hu) κ hκ
   obtain ⟨c, hcL, hc, hcN, -, -⟩ := hK.isA4s.exists_c

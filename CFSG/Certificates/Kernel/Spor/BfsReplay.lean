@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.CFSGNative.PSL3Four.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -44,18 +46,9 @@ theorem forIn_range'_done {β : Type} (n s : Nat) (init : β) (f : Nat → β �
       rw [hb]
       simpa using hQ
 
-theorem forIn_range'_yield {β : Type} (n s : Nat) (init : β) (f : Nat → β → Id (ForInStep β))
-    (P : Nat → β → Prop)
-    (h : ∀ j < n, ∀ b, P j b → ∃ b', f (s + j) b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P n (Id.run (forIn (List.range' s n) init f)) :=
-  forIn_range'_done n s init f P (P n) (fun j hj b hb => Or.inl (h j hj b hb)) (fun _ hb => hb) h0
-
 theorem push_lt {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat} (h : i < a.size) :
     (a.push x)[i]! = a[i]! := by
   rw [getElem!_pos (a.push x) i (by simp; omega), Array.getElem_push_lt h, getElem!_pos a i h]
-
-theorem push_eq {α : Type} [Inhabited α] {a : Array α} {x : α} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
 
 abbrev St := Array Tab × Array Nat × Array Nat × Std.HashMap Tab Nat
 
@@ -343,11 +336,6 @@ theorem indexOf_spec {A : Array Tab} (hinj : ∀ a < A.size, ∀ b < A.size, A[a
   · rw [Nat.zero_add, Std.HashMap.getD_insert, ite_eq_right (by simpa using hx j (by omega))]
     exact hP.2 x fun i hi => hx i (by omega)
 
-theorem allBelow_iff {m : Nat} {f : Nat → Bool} : allBelow m f = true ↔ ∀ i < m, f i = true := by
-  unfold allBelow
-  rw [List.all_eq_true]
-  simp
-
 theorem bfs_replay {step : Nat → Tab → Tab} {k : Nat} {root : Tab} {cnt cap : Nat}
     {T : Nat → Tab} {par lab : Nat → Nat} {pos : Nat → Nat → Nat}
     (R : Replay step k root cnt T par lab pos) (hcap : cnt ≤ cap) :
@@ -429,3 +417,25 @@ theorem enumBFS_replay {n : Nat} {gens : Array Tab} {cnt cap : Nat} {T : Nat →
 end CFSG.KS.BfsReplay
 
 end
+
+namespace CFSG.KD.LQT.TA
+open CFSG.PSL3Four.Native
+set_option maxRecDepth 400000
+
+public theorem allBelow_of {m : Nat} {f : Nat → Bool} (h : ∀ i < m, f i = true) : allBelow m f = true := by
+  unfold allBelow
+  rw [List.all_eq_true]
+  intro i hi
+  exact h i (List.mem_range.1 hi)
+
+end CFSG.KD.LQT.TA
+
+namespace CFSG.KC.SuzI301Lin
+open CFSG.PSL3Four.Native
+
+public theorem comp_get {n : Nat} {p q : Tab} {x : Nat} (hx : x < n) : (comp n p q)[x]! = p[q[x]!]! := by
+  unfold comp
+  rw [getElem!_pos _ x (by simpa using hx)]
+  simp
+
+end CFSG.KC.SuzI301Lin

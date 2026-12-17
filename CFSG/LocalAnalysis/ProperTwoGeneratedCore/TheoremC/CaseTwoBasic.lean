@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseTwoHull
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseTwoComponent
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.Config
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem caseTwo_mem_twoCore : u ∈ CFSG.Open.pCore 2 X := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
     rw [((hc.commute_center g).zpow_right k).eq, mul_inv_cancel_right]
     exact hn⟩
-  exact le_twoCore hnorm (isPGroup_zpowers_of_orderOf_eq_two hc.order) (Subgroup.mem_zpowers u)
+  exact Quasithin.Stellmacher.PU.L3YC.le_pCore_two' hnorm (isPGroup_zpowers_of_two hc.order) (Subgroup.mem_zpowers u)
 
 theorem caseTwo_twoCore_le : CFSG.Open.pCore 2 X ≤ Y := by
   obtain ⟨P, hPY, -, -, -⟩ := hc.sylow

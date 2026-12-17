@@ -285,7 +285,7 @@ theorem four_dvd_card_automizer (c : GGQ2S08RoSix Bs L x) (w : Fin 6) :
       exact hqconj ⟨b, hb⟩
     have hcard : Nat.card ↥(Bs.map (MulAut.conj (q : G)).toMonoidHom) = Nat.card ↥Bs :=
       Subgroup.card_map_of_injective (MulAut.conj (q : G)).injective
-    exact mem_normalizer_iff_map_conj.mpr (Subgroup.eq_of_le_of_card_ge hmap hcard.ge)
+    exact sz32b_mem_normalizer_iff_map.mpr (Subgroup.eq_of_le_of_card_ge hmap hcard.ge)
   have hrelq : ∀ b : Bs, ∃ μ : c.Kˣ, ∀ k,
       c.diag ⟨(q : G) * b * (q : G)⁻¹, hqconj b⟩ k = μ * c.diag b (τ.symm k) := by
     intro b

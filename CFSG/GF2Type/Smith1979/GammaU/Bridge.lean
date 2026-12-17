@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979.GammaU.Model
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -10,18 +12,9 @@ namespace CFSG.GF2Type.Smith1979.GammaU
 
 open Module QuadraticMap
 
-theorem zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
-
-theorem zmod2_mul_self : ∀ a : ZMod 2, a * a = a := by decide
-
-theorem zmod2_eq_zero_or_eq_one : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
 section General
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem vec_add_self (w : V) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 @[expose] def famMap (θ : V →ₗ[ZMod 2] V) (b : ℕ → V) : V12 →ₗ[ZMod 2] V where
   toFun x := ∑ i : Fin 6, (x (lo i) • b i + x (hi i) • θ (b i))
@@ -35,9 +28,6 @@ theorem famMap_apply (θ : V →ₗ[ZMod 2] V) (b : ℕ → V) (x : V12) :
     famMap θ b x = ∑ i : Fin 6, (x (lo i) • b i + x (hi i) • θ (b i)) := rfl
 
 variable (q : QuadraticForm (ZMod 2) V)
-
-theorem polar_self_eq_zero (v : V) : polar q v v = 0 := by
-  rw [QuadraticMap.polar_self q v, two_nsmul, zmod2_add_self]
 
 theorem polar_sum_left {ι : Type*} (s : Finset ι) (w : ι → V) (y : V) :
     polar q (∑ i ∈ s, w i) y = ∑ i ∈ s, polar q (w i) y := by
@@ -75,13 +65,13 @@ theorem theta_theta (hθ3 : ∀ v, θ (θ (θ v)) = v) (hfix : ∀ v, θ v = v �
   have h := hfix (θ (θ v) + θ v + v) (by rw [map_add θ, map_add θ, hθ3]; abel)
   calc θ (θ v) = θ (θ v) + θ v + v + (θ v + v) := by
         rw [show θ (θ v) + θ v + v + (θ v + v) = θ (θ v) + ((θ v + θ v) + (v + v)) by abel,
-          vec_add_self, vec_add_self, add_zero, add_zero]
+          f2_add_self, f2_add_self, add_zero, add_zero]
     _ = θ v + v := by rw [h, zero_add]
 
 theorem q_eq_polar_theta (hθ3 : ∀ v, θ (θ (θ v)) = v) (hfix : ∀ v, θ v = v → v = 0) (v : V) :
     q v = polar q (θ v) v := by
   have h1 : q (θ (θ v)) = q v := by rw [hθq, hθq]
-  rw [theta_theta hθ3 hfix, QuadraticMap.map_add (⇑q) (θ v) v, hθq, zmod2_add_self,
+  rw [theta_theta hθ3 hfix, QuadraticMap.map_add (⇑q) (θ v) v, hθq, two_add_self,
     zero_add] at h1
   exact h1.symm
 
@@ -100,7 +90,7 @@ theorem IsFam.polar_theta_self {k : ℕ} {b : ℕ → V} (hb : IsFam q θ k b) {
 theorem IsFam.polar_comb_b {k : ℕ} {b : ℕ → V} (hb : IsFam q θ k b) (α β : Fin k → ZMod 2)
     (j : Fin k) : polar q (∑ i, (α i • b i + β i • θ (b i))) (b j) = β j := by
   rw [polar_sum_left, Finset.sum_eq_single j]
-  · rw [polar_add_left, polar_smul_left, polar_smul_left, polar_self_eq_zero,
+  · rw [polar_add_left, polar_smul_left, polar_smul_left, polar_self_zmod,
       hb.polar_theta_self hθq hθ3 hfix j.isLt, smul_eq_mul, smul_eq_mul, mul_zero, mul_one,
       zero_add]
   · intro i _ hij
@@ -114,7 +104,7 @@ theorem IsFam.polar_comb_theta_b {k : ℕ} {b : ℕ → V} (hb : IsFam q θ k b)
     (α β : Fin k → ZMod 2) (j : Fin k) :
     polar q (∑ i, (α i • b i + β i • θ (b i))) (θ (b j)) = α j := by
   rw [polar_sum_left, Finset.sum_eq_single j]
-  · rw [polar_add_left, polar_smul_left, polar_smul_left, polar_self_eq_zero, polar_comm,
+  · rw [polar_add_left, polar_smul_left, polar_smul_left, polar_self_zmod, polar_comm,
       hb.polar_theta_self hθq hθ3 hfix j.isLt, smul_eq_mul, smul_eq_mul, mul_zero, mul_one,
       add_zero]
   · intro i _ hij
@@ -149,7 +139,7 @@ theorem exists_next (hq : q.polarBilin.Nondegenerate) [FiniteDimensional (ZMod 2
   by_contra hne
   push Not at hne
   have hzero : ∀ w ∈ LinearMap.ker π, q w = 0 := fun w hw =>
-    (zmod2_eq_zero_or_eq_one (q w)).resolve_right (hne w hw)
+    (zmod2_cases (q w)).resolve_right (hne w hw)
   have hbot : LinearMap.ker π ≠ ⊥ := fun h => by
     rw [h, finrank_bot] at hdim
     exact lt_irrefl 0 hdim

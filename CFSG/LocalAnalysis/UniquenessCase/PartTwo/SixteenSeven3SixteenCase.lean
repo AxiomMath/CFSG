@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenResults2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SixteenOrd
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.ClassicalInvolution.Q3.Q3TLTShapeAb
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
@@ -18,6 +17,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFactPiece
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclCard
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public section
 
@@ -37,7 +37,7 @@ theorem s16c167_card_Mbar_le_of_case168_8 (D : Data G) {V₀ V : Subgroup G}
   have : Finite ↥Mb := Subtype.finite
   have hnorm : F₀.Normal := CFSG.ClassicalInvolution.Q3.genFittingFStar_isNormal
   have hself : centralizer (F₀ : Set ↥Mb) ≤ F₀ :=
-    CFSG.Open.Thm.generalized_fitting_self_centralizing ↥Mb
+    Adapters.generalized_fitting_self_centralizing ↥Mb
   obtain ⟨e'⟩ := h8.1
   let e₀ : ↥F₀ ≃* Multiplicative (Fin 2 → ZMod 3) :=
     (Subgroup.equivMapOfInjective F₀ Mb.subtype Mb.subtype_injective).trans e'
@@ -58,7 +58,7 @@ theorem s16c167_case_ln_four (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAb
   rcases h with h | ⟨p, hp, h⟩ | h | h | h | ⟨p, hp, h⟩ | h
   · obtain ⟨h1, ⟨L₀, hI, hS⟩, h3⟩ := h
     rcases hS with hS | hS | hS | hS
-    · have := s16c167_card_isAlt_six hS.2.1
+    · have := s16t3_card_of_isAlt_six hS.2.1
       omega
     · have := s16c167_card_isAlt_seven hS.2.1
       omega
@@ -66,9 +66,9 @@ theorem s16c167_case_ln_four (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAb
     · have := s16c167_card_isOmegaMinus_six hS.2.1
       omega
   · rcases hp with rfl | rfl
-    · have h3 := s16c167_card_isElemAbelianOfRank h.1
+    · have h3 := s1614e3_card_ieor h.1
       omega
-    · have h3 := s16c167_card_isElemAbelianOfRank h.1
+    · have h3 := s1614e3_card_ieor h.1
       omega
   · have h3 := h.1.2.1
     omega

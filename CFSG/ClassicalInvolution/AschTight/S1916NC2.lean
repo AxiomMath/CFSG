@@ -99,7 +99,7 @@ theorem not_case2_of (hSC : C19_14SCTmp p f) (hB3 : GoldschmidtB3Tmp) :
       exact Subtype.ext (by simpa using this)⟩
     obtain ⟨c, -, hc⟩ := exists_conj_le_of_sylow_le S le_top le_top hE2
     have h4 := S1911.card_le_four_of_le_inf_sup hDT (hc.trans hSRV) (isElemAbelian_conjSub hE c)
-    rw [AscL62.natCard_conjSub, hEk] at h4
+    rw [NDB.NDBG.card_conjSub, hEk] at h4
     by_contra hk
     have : 2 ^ 3 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega

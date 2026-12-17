@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2A2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +33,7 @@ theorem le_of_alt_le_im (P : A5Pi L') {K : Subgroup G} (hKL : K ≤ L')
     rw [this, map_mul, map_inv, hαeq, inv_mul_cancel]
   rw [P.hαk] at hw
   have hwQ : y⁻¹ * l ∈ pCoreOf 2 L' :=
-    (C56.mem_blockQ_iff (⟨y⁻¹ * l, L'.mul_mem (L'.inv_mem hyL) hl⟩ : ↥L')).2 hw
+    (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff (⟨y⁻¹ * l, L'.mul_mem (L'.inv_mem hyL) hl⟩ : ↥L')).2 hw
   have : l = y * (y⁻¹ * l) := by group
   rw [this]
   exact K.mul_mem hy (hQ hwQ)
@@ -182,7 +184,7 @@ theorem phi_comp {P₂ : A5Pi (cj t L)} (hI : P₂.im (s2I S L) = Estd) {f : G}
     rw [hfud] at this
     rw [← this]
     group
-  have := (Lin2.unique_decomp c.U₂_inf_D₀ hsu hu hsd hd e).1
+  have := (eq_of_mul_eq_mul c.U₂_inf_D₀ hsu hu hsd hd e).1
   calc s * u = (s * u * s⁻¹) * s := by group
     _ = u * s := by rw [this]
 
@@ -191,7 +193,7 @@ theorem X_le_cent (hE : P₂.im (baum S) = Estd) (hI : P₂.im (s2I S L) = Estd)
   have h := c.data
   intro y hy
   have hyJ : y ∈ L ⊔ cj t L := h.join ▸ hy.2
-  obtain ⟨ℓ, hℓ, z, hz, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer h.L₂_le_normalizer).1 hyJ
+  obtain ⟨ℓ, hℓ, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' h.L₂_le_normalizer).1 hyJ
   have hzY : z ∈ h.Y₂ := ⟨hz, ℓ, hℓ, hy⟩
   have hz4 := c.fix4_Y₂ hE z hzY
   refine Subgroup.mem_centralizer_iff.2 fun f hf => ?_

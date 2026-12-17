@@ -8,13 +8,6 @@ public section
 
 namespace CFSG.Assembly.Dichotomy
 
-theorem oddCore_eq_pPrimeCore (X : Type*) [Group X] :
-    Assembly.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold Assembly.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
 theorem component_free_oddCore_balance (G : Type) [Group G] [Finite G]
     (hcomp : ¬ IsComponentType G) (t u : G)
     (ht : orderOf t = 2) (hu : orderOf u = 2) (htu : Commute t u) :
@@ -68,3 +61,13 @@ theorem component_free_oddCore_balance (G : Type) [Group G] [Finite G]
   exact hbalance.1.trans hbalance.2
 
 end CFSG.Assembly.Dichotomy
+
+end
+
+namespace CFSG.Assembly.Dichotomy.CentralizerContainment
+
+public theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (oddCore X)) := by
+  rw [oddCore_eq_pPrimeCore]
+  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
+
+end CFSG.Assembly.Dichotomy.CentralizerContainment

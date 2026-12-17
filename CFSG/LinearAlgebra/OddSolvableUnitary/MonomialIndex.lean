@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -24,12 +26,6 @@ theorem coe_s01GL_eq_permMatrix [CharP K 2] :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [coe_s01GL, s01Mat, permMatrix_apply, Equiv.swap_apply_def, CharTwo.neg_eq]
-
-theorem s01GL_conj_cycGL : (s01GL : GL (Fin 3) K) * cycGL * s01GL⁻¹ = cycGL⁻¹ := by
-  apply Units.ext
-  rw [s01GL_inv, Units.val_mul, Units.val_mul, coe_s01GL, coe_cycGL, coe_cycGL_inv]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [s01Mat, cycMat, Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem s01GL_ne_one : (s01GL : GL (Fin 3) K) ≠ 1 := by
   intro h
@@ -133,8 +129,8 @@ theorem s01GL_conj_mem_monomialX {x : GL (Fin 3) K} (hx : x ∈ monomialX M) :
       (s01GL * d * s01GL⁻¹) * (s01GL * cycGL * s01GL⁻¹) ^ j := by
     rw [conj_pow]; group
   rw [e, s01GL_conj_cycGL]
-  exact mul_mem (mem_sup_left (s01GL_conj_mem_torus3 M hd))
-    (mem_sup_right (pow_mem (inv_mem (mem_zpowers _)) j))
+  exact mul_mem (Subgroup.mem_sup_left (s01GL_conj_mem_torus3 M hd))
+    (Subgroup.mem_sup_right (pow_mem (inv_mem (mem_zpowers _)) j))
 
 theorem s01GL_mem_normalizer_monomialX :
     (s01GL : GL (Fin 3) K) ∈ normalizer (monomialX M : Set (GL (Fin 3) K)) := by
@@ -182,7 +178,7 @@ theorem commutator_monomialX_eq (hM : Odd (Nat.card M)) :
     intro a ha
     obtain ⟨b, hb⟩ := exists_sq_eq_of_odd hM ⟨a, ha⟩
     have hbT : diagHom 3 ![(b : Kˣ), (b : Kˣ)⁻¹, 1] ∈ monomialX M := by
-      refine mem_sup_left ((mem_torus3 M).2 ⟨_, fun i => ?_, by simp, rfl⟩)
+      refine Subgroup.mem_sup_left ((mem_torus3 M).2 ⟨_, fun i => ?_, by simp, rfl⟩)
       fin_cases i
       · exact b.2
       · exact M.inv_mem b.2
@@ -197,7 +193,7 @@ theorem commutator_monomialX_eq (hM : Odd (Nat.card M)) :
     · simp [← hb']
     · rfl
   have hs : (cycGL : GL (Fin 3) K) ∈ C := by
-    have h := hcomm (cycGL ^ 2) (mem_sup_right (pow_mem (mem_zpowers _) 2))
+    have h := hcomm (cycGL ^ 2) (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) 2))
     rwa [commutatorElement_cycGL_sq_s01GL] at h
   have hA23 : ∀ a ∈ M, diagHom 3 ![1, a, a⁻¹] ∈ C := by
     intro a ha
@@ -262,40 +258,6 @@ section Counting
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem card_map_mul_card_ker [Finite G] (φ : G →* G') {K : Subgroup G} (hK : φ.ker ≤ K) :
-    Nat.card (K.map φ) * Nat.card φ.ker = Nat.card K := by
-  let ψ := φ.comp K.subtype
-  have hrange : ψ.range = K.map φ := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : ψ.ker = φ.ker.subgroupOf K := by
-    ext x
-    simp [ψ, Subgroup.mem_subgroupOf]
-  rw [← hrange, ← Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv,
-    ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv, ← hker,
-    ← Subgroup.card_eq_card_quotient_mul_card_subgroup]
-
-theorem ncard_conj_mul_card_inf_centralizer (P : Subgroup G) [Finite P] (g : G) :
-    {y | ∃ x ∈ P, x * g * x⁻¹ = y}.ncard * Nat.card (P ⊓ centralizer {g} : Subgroup G) =
-      Nat.card P := by
-  let _ : MulAction P G :=
-    MulAction.compHom G ((ConjAct.toConjAct : G ≃* ConjAct G).toMonoidHom.comp P.subtype)
-  have hsmul : ∀ (x : P) (y : G), x • y = (x : G) * y * (x : G)⁻¹ := fun x y =>
-    ConjAct.toConjAct_smul (x : G) y
-  have horb : MulAction.orbit P g = {y | ∃ x ∈ P, x * g * x⁻¹ = y} := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x, x.2, (hsmul x g).symm⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, hsmul _ g⟩
-  have hstab : MulAction.stabilizer P g = (centralizer {g}).subgroupOf P := by
-    ext x
-    rw [MulAction.mem_stabilizer_iff, hsmul, mem_subgroupOf, mem_centralizer_singleton_iff,
-      commute_iff_eq, mul_inv_eq_iff_eq_mul]
-  have h := (MulAction.stabilizer P g).index_mul_card
-  rw [MulAction.index_stabilizer, horb, hstab, ← inf_subgroupOf_left,
-    Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv] at h
-  exact h
-
 theorem commutator_subgroupOf_eq {S X : Subgroup G} {t : G} (hXS : X ≤ S) (htS : t ∈ S)
     (h : ⁅X, zpowers t⁆ = X) :
     ⁅X.subgroupOf S, zpowers (⟨t, htS⟩ : S)⁆ = X.subgroupOf S := by
@@ -358,7 +320,7 @@ abbrev transpositionSU : unitarySU 2 f K 3 :=
   ⟨s01GL, s01GL_mem_unitarySU hK⟩
 
 theorem homologySU_le_monomialSU : (homologySU : Subgroup (unitarySU 2 f K 3)) ≤ monomialSU :=
-  fun _ hx => mem_sup_left (homologyTorus_le_torus3 _ hx)
+  fun _ hx => Subgroup.mem_sup_left (homologyTorus_le_torus3 _ hx)
 
 theorem unitaryScalars_le_homologySU : unitaryScalars hK 3 ≤ homologySU :=
   fun _ hz => coe_mem_homologyTorus_of_mem_unitaryScalars hK hz
@@ -440,7 +402,7 @@ theorem ncard_conj_map_transpositionSU [Finite K] :
       3 * (2 ^ f + 1) := by
   have : Finite (monomialSU.map ψ : Subgroup G') :=
     Finite.of_surjective _ (ψ.subgroupMap_surjective monomialSU)
-  have h := ncard_conj_mul_card_inf_centralizer (monomialSU.map ψ) (ψ (transpositionSU hK))
+  have h := ncard_uClass_mul_card (monomialSU.map ψ) (ψ (transpositionSU hK))
   rw [inf_centralizer_map_monomialSU hK ψ hψ] at h
   have h1 := card_map_monomialSU hK ψ hψ
   have h2 := card_map_homologySU hK ψ hψ

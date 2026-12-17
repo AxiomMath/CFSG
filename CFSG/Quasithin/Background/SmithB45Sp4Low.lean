@@ -168,14 +168,14 @@ omit [CharP F 2] in
 theorem unipotent_tri {g : StatedSp 2 F} (hg : g ∈ unipotent 2 F) (k l : Fin 4) (hkl : k < l) :
     spM g (ordU k) (ordU l) = 0 := by
   obtain ⟨C, hC, t, rfl⟩ := mem_unipotent_iff.1 hg
-  rw [spM, coe_tau_mul_lam]
+  rw [spM, Sp4Inf.coe_tau_mul_lam']
   fin_cases k <;> fin_cases l <;> simp_all [ordU, unitri]
 
 omit [CharP F 2] in
 theorem unipotent_diag {g : StatedSp 2 F} (hg : g ∈ unipotent 2 F) (k : Fin 4) :
     spM g (ordU k) (ordU k) = 1 := by
   obtain ⟨C, hC, t, rfl⟩ := mem_unipotent_iff.1 hg
-  rw [spM, coe_tau_mul_lam]
+  rw [spM, Sp4Inf.coe_tau_mul_lam']
   fin_cases k <;> simp [ordU, unitri]
 
 omit [CharP F 2] in
@@ -366,10 +366,6 @@ end Radical
 section RadicalFix
 
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem eq_of_add_eq_zero' {x y : F} (h : x + y = 0) : x = y := by
-  have := eq_neg_of_add_eq_zero_left h
-  rw [this, CharTwo.neg_eq]
 
 theorem scalar_core {a : ℕ} {l m n x θ c₀ c₁ b₀ b₁ : F} (hl : l ≠ 0) (hm : m ≠ 0) (hn : n ≠ 0)
     (hx : x ≠ 0) (hθ : θ ^ 2 ^ a ≠ θ)

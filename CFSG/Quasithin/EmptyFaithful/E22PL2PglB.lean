@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E22PL2PglA
 import CFSG.Dihedral.PerfectDihedralFourgroupAction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -40,16 +41,11 @@ theorem e22pl2pgl_surjective_of_le {G : Type*} [Group G] {J V : Subgroup G} (hVJ
   simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.congr_apply] at h1
   simpa [e] using h1
 
-theorem e22pl2pgl_isKleinFour_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [IsKleinFour Y]
-    (e : X ≃* Y) : IsKleinFour X :=
-  ⟨by rw [Nat.card_congr e.toEquiv]; exact IsKleinFour.card_four,
-    by rw [Monoid.exponent_eq_of_mulEquiv e]; exact IsKleinFour.exponent_two⟩
-
 theorem e22pl2pgl_normalizer_surjective_q {K : Type} [Field K] [Finite K]
     (hodd : IsOddPrimePower (Nat.card K)) (hq8 : Nat.card K % 8 = 1 ∨ Nat.card K % 8 = 7)
     (hq7 : 7 ≤ Nat.card K) {V : Subgroup (PGL2 K)} (hVJ : V ≤ pslRange K)
     (hV : IsKleinFour ↥V) : Function.Surjective V.normalizerMonoidHom := by
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   have hcard : 3 < Nat.card K := by omega
   refine e22pl2pgl_surjective_of_le hVJ ?_
   have hV'' : IsKleinFour ↥(V.subgroupOf (pslRange K)) :=

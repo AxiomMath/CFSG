@@ -68,19 +68,5 @@ theorem card_closure_pair_eq_sq [Finite G] {p : ℕ} [hp : Fact p.Prime] {a b : 
     exact hbz (heq ▸ hbK)
   rw [hk, le_antisymm hk2 hk1]
 
-theorem factorization_pow_mul {p : ℕ} (hp : p.Prime) (k m : ℕ) (hm : ¬ p ∣ m) :
-    (p ^ k * m).factorization p = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero k hp.ne_zero) hm0, Finsupp.add_apply,
-    hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
-    add_zero]
-
-theorem orderOf_inv_mul_mul (g x : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  simpa [MulAut.conj_apply] using (MulAut.conj g⁻¹).orderOf_eq x
-
-theorem eq_one_of_inv_mul_mul_eq_one {g x : G} (h : g⁻¹ * x * g = 1) : x = 1 := by
-  calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    _ = 1 := by rw [h]; group
-
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair

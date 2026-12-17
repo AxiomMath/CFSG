@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Bg.Pu5.L299MAbs
 public import CFSG.GH74.GLS.Bg.Pu5.L299Abs2
 public import CFSG.GH74.GLS.Bg.Pu5.L299FC1
 public import CFSG.GH74.GLS.Bg.Pu5.L299Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -93,15 +95,15 @@ theorem l299m_caseIIb (h44 : II4_44) (hquat : II4_4_quat) (h293 : L293) (h296 : 
   have hQ'W : S' ⊓ cSec K' ≤ W := fun x hx => ⟨hx.2, hC'.sylow.le hx.1⟩
   have hQ'syl : IsSylowOf 2 (S' ⊓ cSec K') W :=
     (isSylowOf_inf_cSec hC' hcard' hK').of_le hQ'W inf_le_left
-  obtain ⟨T, hT, hvT⟩ := exists_isSylowOf_ge' (K := W ⊔ zpowers v) (X := zpowers v) (le_sup_right)
-    (isPGroup_zpowers_of_pow_eq_one hv2)
+  obtain ⟨T, hT, hvT⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' (N := W ⊔ zpowers v) (T := zpowers v) (le_sup_right)
+    (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hv2)
   have hWN : W ⊔ zpowers v ≤ normalizer (W : Set G) :=
     sup_le (fun x hx => Subgroup.le_normalizer hx) (zpowers_le.2 hvW)
   have hQstar : IsSylowOf 2 (T ⊓ W) W := hT.inf_of_le_normalizer le_sup_left hWN
   have hvTmem : v ∈ T := hvT (Subgroup.mem_zpowers v)
   have hvQstar : v ∈ normalizer ((T ⊓ W : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hvTmem, hvW⟩
-  obtain ⟨e2⟩ := exists_mulEquiv_of_isSylowOf_two hQstar hQ'syl
+  obtain ⟨e2⟩ := C3.Layer1.P34Real.exists_equiv_of_isSylowOf hQstar hQ'syl
   let e : ↥(T ⊓ W) ≃* ↥(S ⊓ cSec K) := e2.trans e1.symm
   have hQnc : ¬ IsCyclic ↥(T ⊓ W) := fun h => hnc (e.isCyclic.1 h)
   have hQnm : ¬ IsNonabelianMaximalClassTwoGroup ↥(T ⊓ W) := fun h =>
@@ -124,7 +126,7 @@ theorem l299m_caseIIb (h44 : II4_44) (hquat : II4_4_quat) (h293 : L293) (h296 : 
   have hmemD : ∀ u ∈ U, u ∈ centralizer ({t, z} : Set G) ⊓ cSec K' := fun u hu =>
     mem_centralizer_pair_inf (z := t) (t := z) (Subgroup.mem_centralizer_singleton_iff.1 (hUW hu).2)
       (hzU u hu) (hUW hu).1
-  have hcomm : (a' : G) * b = b * a' := comm_of_exp_two hUexp a'.2 hbU
+  have hcomm : (a' : G) * b = b * a' := four_comm hUexp a'.2 hbU
   exact hba (eq_of_commuting_involutions h296 hC' hK' (hmemD a' a'.2) (hmemD b hbU) ha2 hb2 hcomm).symm
 
 end CFSG.GH74.GLS.Bg.Pu5

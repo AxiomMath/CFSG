@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.SteinbergBTResidualAbelianIndexTwo
 public import CFSG.Quasithin.SteinbergBMCenterlessComponentNormal
 public import CFSG.Quasithin.SteinbergBSSmallRankEscape
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -68,9 +70,9 @@ theorem two_le_pRank_of_exponent_of_card {Y : Type*} [Group Y] [Finite Y] {p : �
   have hE : CFSG.IsElementaryAbelian p (zpowers c ⊔ zpowers y : Subgroup Y) :=
     CFSG.IsElementaryAbelian.sup_of_le_centralizer hcent
   have hEcard : Nat.card (zpowers c ⊔ zpowers y : Subgroup Y) = p ^ 2 := by
-    rw [SteinbergBM.card_sup_of_commute hcent hdisj, Nat.card_zpowers, Nat.card_zpowers, hcord,
+    rw [CFSG.card_sup_of_commute hcent hdisj, Nat.card_zpowers, Nat.card_zpowers, hcord,
       hyord, sq]
-  exact SteinbergBS.le_pRank_of_card hp.one_lt hE hEcard
+  exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt hE hEcard
 
 theorem irreducible_two_prime_residual_image_rank_dichotomy {A : Type*} [Group A] [Finite A]
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (Q X : Subgroup A) [Q.Normal] [X.Normal]
@@ -102,7 +104,7 @@ theorem irreducible_two_prime_residual_image_rank_dichotomy {A : Type*} [Group A
     have hle : Nb ⊔ Φ' ≤ (Nb ⊔ Φ').comap (MulAut.conj (π a)).toMonoidHom := by
       refine sup_le ?_ ?_
       · rintro _ ⟨n, hn, rfl⟩
-        refine mem_sup_left ⟨a * n * a⁻¹, hNn.conj_mem n hn a, ?_⟩
+        refine Subgroup.mem_sup_left ⟨a * n * a⁻¹, hNn.conj_mem n hn a, ?_⟩
         simp [hπ, MulAut.conj_apply]
       · rintro _ ⟨w, hw, rfl⟩
         have hchar := (characteristic_iff_map_eq.1 (inferInstance : (frattini Xb).Characteristic))
@@ -110,7 +112,7 @@ theorem irreducible_two_prime_residual_image_rank_dichotomy {A : Type*} [Group A
         have hw' : MulAut.conjNormal (π a) w ∈ frattini Xb := by
           rw [← hchar]
           exact ⟨w, hw, rfl⟩
-        refine mem_sup_right ⟨MulAut.conjNormal (π a) w, hw', ?_⟩
+        refine Subgroup.mem_sup_right ⟨MulAut.conjNormal (π a) w, hw', ?_⟩
         simp [MulAut.conjNormal_apply, MulAut.conj_apply]
     exact hle hk
   have key : X.map ρ = ⊥ ∨ (2 ≤ CFSG.pRank p (X.map ρ) ∧ 2 ≤ CFSG.pRank p B) := by
@@ -141,7 +143,7 @@ theorem irreducible_two_prime_residual_image_rank_dichotomy {A : Type*} [Group A
       have hPcard : Nat.card P' = p ^ m := by
         rw [hP', card_map_of_injective X.subtype_injective, P.card_eq_multiplicity, hXcard, ha2,
           hm, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ hp.ne_zero),
-          Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hp2', hp.factorization_pow,
+          add_apply, Nat.factorization_eq_zero_of_not_dvd hp2', hp.factorization_pow,
           Finsupp.single_eq_same, zero_add]
       have hPQ : P' ⊓ Q = ⊥ := disjoint_iff.1 (disjoint_of_coprime_natCard (by
         rw [hPcard, ha2]

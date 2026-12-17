@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4C2Check
 public import Certificates.Data.Kernel.W4C2K
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -21,19 +23,13 @@ theorem pk_lt (R : Array Nat) : pk R < 65536 := by
   have := rc_lt R 0; have := rc_lt R 1; have := rc_lt R 2; have := rc_lt R 3
   unfold pk; omega
 
-theorem xor_mod16 (a b : Nat) : (a ^^^ b) % 16 = a % 16 ^^^ b % 16 :=
-  Nat.xor_mod_two_pow (n := 4)
-
-theorem xor_lt16 {a b : Nat} (ha : a < 16) (hb : b < 16) : a ^^^ b < 16 :=
-  Nat.xor_lt_two_pow (n := 4) ha hb
-
 theorem vm_lt (m v : Nat) : vm m v < 16 := by
   have h : ∀ a b : Nat, b < 2 → a % 16 * b < 16 := by
     intro a b hb
     have := Nat.mod_lt a (show 16 > 0 by omega)
     rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl <;> simp at this ⊢ <;> exact this
   unfold vm
-  exact xor_lt16 (xor_lt16 (xor_lt16 (h _ _ (Nat.mod_lt _ (by omega)))
+  exact xor_lt_sixteen (xor_lt_sixteen (xor_lt_sixteen (h _ _ (Nat.mod_lt _ (by omega)))
     (h _ _ (Nat.mod_lt _ (by omega)))) (h _ _ (Nat.mod_lt _ (by omega))))
     (h _ _ (Nat.mod_lt _ (by omega)))
 
@@ -230,14 +226,6 @@ theorem cd_rowsOf {n : Nat} (hn : n < 65536) (s : Bool) :
     cd ⟨rowsOf n, dualRows (rowsOf n), s⟩ = mk n (dualK n) s := by
   unfold cd; simp only; rw [pk_dualRows, pk_rowsOf hn]
 
-theorem flatMap_congr' {α β : Type} {l : List α} {f g : α → List β} (h : ∀ a ∈ l, f a = g a) :
-    l.flatMap f = l.flatMap g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.flatMap_cons]
-    rw [h a (by simp), ih (fun b hb => h b (by simp [hb]))]
-
 @[expose] def hpair (n : Nat) : List Nat := [false, true].map (mk n (dualK n))
 
 theorem rowsOf_eq (n : Nat) : #[n % 16, n / 16 % 16, n / 256 % 16, n / 4096] = rowsOf n := rfl
@@ -253,7 +241,7 @@ theorem Hlist_map : (Hlist ()).map cd = ((List.range 65536).filter injK).flatMap
     rw [List.mem_range] at hn
     simp only [Function.comp, rowsOf_eq, injRows_eq, pk_rowsOf hn]
   rw [hf]
-  apply flatMap_congr'
+  apply flatMap_congr_mem
   intro n hn
   rw [List.mem_filter, List.mem_range] at hn
   simp only [hpair, List.map_cons, List.map_nil, rowsOf_eq, cd_rowsOf hn.1]
@@ -311,7 +299,7 @@ theorem filter_chunks {p : Nat → Bool} {GL : List (List Nat)}
     (h : ∀ i < 16, (List.range' (4096 * i) 4096).filter p = GL.getD i []) :
     (List.range 65536).filter p = (List.range 16).flatMap fun i => GL.getD i [] := by
   rw [show 65536 = 4096 * 16 from rfl, range_chunks, List.filter_flatMap]
-  apply flatMap_congr'
+  apply flatMap_congr_mem
   intro i hi
   exact h i (List.mem_range.mp hi)
 

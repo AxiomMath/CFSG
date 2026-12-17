@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.KForm.Mod.OddOmega
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.KForm.Mod.OddOrder8
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClShapes
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
+import CFSG.Shared.Adapters.ClassicalCatalogReverse
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

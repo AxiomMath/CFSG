@@ -31,7 +31,7 @@ theorem smul_eq_of_ker_iso {q y : Fin m → K} (F : Frame2 e q y) {v : Fin m →
   obtain ⟨b₀, hb₀, hvb₀⟩ := hvnot
   have hkv : herm frob (k • v) (k • v) = 0 := by rw [herm_smul_smul, hvv]
   have hkvv : herm frob (k • v) v = 0 := by
-    have : k • v = d + v := by rw [hd, add_assoc, vec_add_self, add_zero]
+    have : k • v = d + v := by rw [hd, add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero]
     rw [this, herm_add_left, hdperp v hv, hvv, add_zero]
   have hNkv : invN e (k • v) = 0 := by rw [hkN, hv]
   have hU1 := mk_comm_mem S.normal hk (tvU_comm_of_ker hvv hv)
@@ -104,7 +104,7 @@ theorem smul_eq_of_ker_aniso {q y : Fin m → K} (F : Frame2 e q y) {v : Fin m �
     have hdd : herm frob d d = 0 := hdperp d hNd
     have hL : ∀ u, invN e u = 0 → herm frob v u = 0 → herm frob u u = 0 := by
       intro u hu hvu
-      rcases herm_self_eq_zero_or_one' u with h | h
+      rcases Fischer.Classification.Unitary.herm_self_eq_zero_or_one u with h | h
       · exact h
       · exfalso
         have huv : herm frob u v = 0 := herm_eq_zero_comm frob frob_frob hvu
@@ -132,13 +132,13 @@ theorem smul_eq_of_ker_aniso {q y : Fin m → K} (F : Frame2 e q y) {v : Fin m �
       rw [hb', herm_add_right, herm_smul_right, hrv, mul_zero, add_zero] at h1
       exact h1
     have hkv : k • v = v + d := by
-      rw [hd, add_comm (k • v) v, ← add_assoc, vec_add_self, zero_add]
+      rw [hd, add_comm (k • v) v, ← add_assoc, Fischer.Classification.O2Mod.vadd_self, zero_add]
     have hsq : k ^ 2 = tvU d := by
       refine ext_smul _ fun x => ?_
       set sx := k • x + x with hsx
       have hkx : k • x = x + sx := by
-        rw [hsx, add_comm (k • x) x, ← add_assoc, vec_add_self, zero_add]
-      have hsx0 : invN e sx = 0 := by rw [hsx, invN_add, hkN, vec_add_self]
+        rw [hsx, add_comm (k • x) x, ← add_assoc, Fischer.Classification.O2Mod.vadd_self, zero_add]
+      have hsx0 : invN e sx = 0 := by rw [hsx, invN_add, hkN, Fischer.Classification.O2Mod.vadd_self]
       clear_value sx
       set r := sx + herm frob v sx • v with hr
       have hr0 : invN e r = 0 := by rw [hr, invN_add, invN_smul, hv, hsx0, smul_zero, add_zero]
@@ -171,7 +171,7 @@ theorem smul_eq_of_ker_aniso {q y : Fin m → K} (F : Frame2 e q y) {v : Fin m �
 
 theorem smul_eq_of_ker {q y : Fin m → K} (F : Frame2 e q y) {v : Fin m → K}
     (hv : invN e v = 0) : k • v = v := by
-  rcases herm_self_eq_zero_or_one' v with h | h
+  rcases Fischer.Classification.Unitary.herm_self_eq_zero_or_one v with h | h
   · exact smul_eq_of_ker_iso S hk hke hkN F hv h
   · exact smul_eq_of_ker_aniso S hk hke hkN F hv h
 

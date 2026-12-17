@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 open Section3
 
 variable {G : Type} [Group G] {a z : G}
-
-private theorem mul_self_eq_one_of_orderOf_eq_two {g : G} (h : orderOf g = 2) : g * g = 1 := by
-  have hh := pow_orderOf_eq_one g
-  rw [h] at hh
-  simpa [pow_two] using hh
 
 private theorem dihedral_au_cube (a x : G) (ha2 : a * a = 1) (hx2 : x * x = 1) :
     a * (a * x) ^ 3 = (a * x)⁻¹ * x * (a * x) := by
@@ -76,11 +73,11 @@ private theorem dihedral_xu_cube (a x : G) (ha2 : a * a = 1) (hx2 : x * x = 1)
 
 theorem cp_pow_mem_Gxy {a x : G} (ha : orderOf a = 2) (hx : orderOf x = 2) {k : ℕ}
     (hk : orderOf ((a * x) ^ k) = 2) : (a * x) ^ k ∈ Gxy a x := by
-  have ha2 : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two ha
-  have hx2 : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx
+  have ha2 : a * a = 1 := CFSG.mul_self_eq_one_of_orderOf_eq_two ha
+  have hx2 : x * x = 1 := CFSG.mul_self_eq_one_of_orderOf_eq_two hx
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
-  have hk2 : (a * x) ^ k * (a * x) ^ k = 1 := mul_self_eq_one_of_orderOf_eq_two hk
+  have hk2 : (a * x) ^ k * (a * x) ^ k = 1 := CFSG.mul_self_eq_one_of_orderOf_eq_two hk
   have hki : ((a * x) ^ k)⁻¹ = (a * x) ^ k := inv_eq_of_mul_eq_one_right hk2
   have ha_u : a * (a * x) * a⁻¹ = (a * x)⁻¹ := by
     rw [mul_inv_rev, hxi, hai]
@@ -135,13 +132,13 @@ theorem cp_orb6A_cube_mem (h : F5Std a z) {x : G} (hx : x ∈ orb6A a a) :
     (a * x) ^ 3 ∈ orb2A a a ∩ orb2A a x := by
   simp only [orb6A, Set.mem_ofPred_eq] at hx
   obtain ⟨hax, ho, hb6⟩ := hx
-  have ha2 : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two h.typ.orderOf_a
+  have ha2 : a * a = 1 := CFSG.mul_self_eq_one_of_orderOf_eq_two h.typ.orderOf_a
   have hx2 : x * x = 1 :=
-    mul_self_eq_one_of_orderOf_eq_two (h.orderOf_eq_two (Or.inl hax))
+    CFSG.mul_self_eq_one_of_orderOf_eq_two (h.orderOf_eq_two (Or.inl hax))
   have ho3 : orderOf ((a * x) ^ 3) = 2 := by
     rw [orderOf_pow_of_dvd (x := a * x) (n := 3) (by norm_num) (by rw [ho]; norm_num), ho]
   have hb : (a * x) ^ 3 = ((a * x) ^ 3)⁻¹ :=
-    (inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_orderOf_eq_two ho3)).symm
+    (inv_eq_of_mul_eq_one_right (CFSG.mul_self_eq_one_of_orderOf_eq_two ho3)).symm
   have hab := dihedral_au_cube a x ha2 hx2
   have hxb := dihedral_xu_cube a x ha2 hx2 hb
   refine ⟨?_, ?_⟩
@@ -156,12 +153,12 @@ theorem cp_orb6A_cube_mul_mem (h : F5Std a z) {x : G} (hx : x ∈ orb6A a a) :
   have hbA := cp_orb6A_cube_mem h hx
   simp only [orb6A, Set.mem_ofPred_eq] at hx
   obtain ⟨hax, ho, hb6⟩ := hx
-  have ha2 : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two h.typ.orderOf_a
+  have ha2 : a * a = 1 := CFSG.mul_self_eq_one_of_orderOf_eq_two h.typ.orderOf_a
   have hx2 : x * x = 1 :=
-    mul_self_eq_one_of_orderOf_eq_two (h.orderOf_eq_two (Or.inl hax))
+    CFSG.mul_self_eq_one_of_orderOf_eq_two (h.orderOf_eq_two (Or.inl hax))
   have ho3 : orderOf ((a * x) ^ 3) = 2 := by
     rw [orderOf_pow_of_dvd (x := a * x) (n := 3) (by norm_num) (by rw [ho]; norm_num), ho]
-  have hb2 : (a * x) ^ 3 * (a * x) ^ 3 = 1 := mul_self_eq_one_of_orderOf_eq_two ho3
+  have hb2 : (a * x) ^ 3 * (a * x) ^ 3 = 1 := CFSG.mul_self_eq_one_of_orderOf_eq_two ho3
   have hb : (a * x) ^ 3 = ((a * x) ^ 3)⁻¹ :=
     (inv_eq_of_mul_eq_one_right hb2).symm
   have hbG : (a * x) ^ 3 ∈ Gxy a x :=

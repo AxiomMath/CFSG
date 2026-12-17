@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootF
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -8,8 +11,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (card_sup_mul_card_inf_eq mem_normalizer_inf
-  mem_normalizer_sup)
 open scoped commutatorElement
 
 section Generic
@@ -58,14 +59,6 @@ section Generic2
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_of_mem_sup_of_le_normalizer' {N H : Subgroup G}
-    (hHN : H ≤ normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ H) :
-    ∃ n ∈ N, ∃ k ∈ H, x = n * k := by
-  have : x ∈ ((N ⊔ H : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left N H hHN] at this
-  obtain ⟨n, hn, k, hk, rfl⟩ := Set.mem_mul.1 this
-  exact ⟨n, hn, k, hk, rfl⟩
-
 end Generic2
 
 namespace Setting
@@ -79,7 +72,7 @@ theorem E_comm_A2 (hS : Setting h L η t Q T) {e a : G} (he : e ∈ miyamotoEG h
   hS.E_comm_PG he (hS.A2G_le_PG ha)
 
 theorem t_mem_M (hS : Setting h L η t Q T) : t ∈ miyamotoM0 Q :=
-  hS.B2_le_M (mem_sup_left (mem_zpowers t))
+  hS.B2_le_M (Subgroup.mem_sup_left (mem_zpowers t))
 
 theorem A2_le_M (hS : Setting h L η t Q T) : miyamotoA2G h L η ≤ miyamotoM0 Q :=
   le_sup_right.trans hS.B2_le_M
@@ -98,7 +91,7 @@ theorem t_mem_normalizer_E (hS : Setting h L η t Q T) :
 theorem t_not_mem_EA2 (hS : Setting h L η t Q T) :
     t ∉ miyamotoEG h L η Q ⊔ miyamotoA2G h L η := by
   intro ht
-  obtain ⟨e, he, a, ha, hea⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨e, he, a, ha, hea⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun e he a ha => hS.E_comm_A2 he ha) ht
   have hat : a * t = t * a :=
     mem_centralizer_singleton_iff.1 (hS.PG_le_C (hS.A2G_le_PG ha))
@@ -119,21 +112,21 @@ theorem mem_EA2_or_of_mem_M (hS : Setting h L η t Q T) {m : G} (hm : m ∈ miya
   rw [← hS.sec3_3.2.2.1] at hm
   have hB2E : miyamotoB2 h L η t ≤ normalizer (miyamotoEG h L η Q : Set G) :=
     hS.B2_le_M.trans (hS.M_le_H.trans hS.H_le_normalizer_E)
-  obtain ⟨e, he, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hB2E hm
+  obtain ⟨e, he, b, hb, rfl⟩ := exists_mul_of_sup hB2E hm
   obtain ⟨u, hu, a, ha, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (hS.zpowers_comm_of_le_L (miyamotoPull_le h L η _)) hb
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (hS.zpowers_comm_of_le_L (miyamotoPull_le h L η _)) hb
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hu
   rcases hS.zpow_t_eq k with h1 | h1
   · left
     rw [h1, one_mul]
-    exact mul_mem (mem_sup_left he) (mem_sup_right ha)
+    exact mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right ha)
   · right
     rw [h1]
     have hte : t⁻¹ * e * t ∈ miyamotoEG h L η Q := by
       have := (mem_normalizer_iff.1 (inv_mem hS.t_mem_normalizer_E) e).1 he
       rwa [inv_inv] at this
     rw [show t⁻¹ * (e * (t * a)) = (t⁻¹ * e * t) * a by group]
-    exact mul_mem (mem_sup_left hte) (mem_sup_right ha)
+    exact mul_mem (Subgroup.mem_sup_left hte) (Subgroup.mem_sup_right ha)
 
 theorem conj_t_mem_EA2 (hS : Setting h L η t Q T) {g : G}
     (hgM : g ∈ normalizer (miyamotoM0 Q : Set G))
@@ -146,7 +139,7 @@ theorem conj_t_mem_EA2 (hS : Setting h L η t Q T) {g : G}
 theorem H_le_normalizer_EA2 (hS : Setting h L η t Q T) :
     normalizer (CFSG.centerIn Q : Set G) ≤
       normalizer ((miyamotoEG h L η Q ⊔ miyamotoA2G h L η : Subgroup G) : Set G) :=
-  fun _ hg => mem_normalizer_sup (hS.H_le_normalizer_E hg) (hS.H_le_normalizer_A2 hg)
+  fun _ hg => BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.H_le_normalizer_E hg) (hS.H_le_normalizer_A2 hg)
 
 theorem H_le_normalizers (hS : Setting h L η t Q T) {g : G}
     (hg : g ∈ normalizer (CFSG.centerIn Q : Set G)) :
@@ -241,7 +234,7 @@ theorem F_le_C0 (hS : Setting h L η t Q T) :
       rw [show x * m * x⁻¹ = (x * t * x⁻¹) * (x * (t⁻¹ * m) * x⁻¹) by group, hxt]
       exact mul_mem (mul_mem (hS.A2_le_M (hS.Z2_le_A2 hδ)) hS.t_mem_M)
         (hS.EA2_le_M ((mem_normalizer_iff.1 hxA _).1 h1))
-  · obtain ⟨e, he, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  · obtain ⟨e, he, a, ha, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun e he a ha => hS.E_comm_A2 he ha) hw
     have h1 := hS.commutator_F_A2_mem_E hx ha
     have h2 := hS.conj_mem_E_of_mem_F1 hxF he
@@ -316,7 +309,7 @@ theorem C0_surj (hS : Setting h L η t Q T) :
       w⁻¹ * (t⁻¹ * (g * t * g⁻¹)) ∈ miyamotoEG h L η Q := by
   have : CharP K 2 := h.charP
   intro w hw
-  obtain ⟨e, he, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨e, he, a, ha, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun e he a ha => hS.E_comm_A2 he ha) hw
   obtain ⟨z, hz, u, hu, rfl⟩ := exists_mul_of_mem_miyamotoPull h L η
     ((miyamotoZ2_le_A1 h).trans ((miyamotoA1_le_P h).trans (miyamotoUnipotent_le_SU h false false)))
@@ -328,7 +321,7 @@ theorem C0_surj (hS : Setting h L η t Q T) :
       (t⁻¹ * (gz * t * gz⁻¹)) * (gz * (t⁻¹ * (gu * t * gu⁻¹)) * gz⁻¹) := by group
   rw [e1, hgzz, hguu]
   have huEA : u ∈ miyamotoEG h L η Q ⊔ miyamotoA2G h L η :=
-    mem_sup_right (hS.rootA_le_A2G hu)
+    Subgroup.mem_sup_right (hS.rootA_le_A2G hu)
   set c := gz * u * gz⁻¹ * u⁻¹ with hc
   have hcE : c ∈ miyamotoEG h L η Q := hgz.2.2.2 u huEA
   have hzP := hS.A1G_le_PG (hS.Z2_le_A1 hz)
@@ -355,7 +348,7 @@ theorem ET_le_H (hS : Setting h L η t Q T) :
 
 theorem T_le_normalizer_E (hS : Setting h L η t Q T) :
     T ≤ normalizer (miyamotoEG h L η Q : Set G) := fun _ hx =>
-  hS.H_le_normalizer_E (hS.ET_le_H (mem_sup_right hx))
+  hS.H_le_normalizer_E (hS.ET_le_H (Subgroup.mem_sup_right hx))
 
 theorem card_ET (hS : Setting h L η t Q T) :
     Nat.card (miyamotoEG h L η Q ⊔ T : Subgroup G) = 2 ^ f * Nat.card T := by
@@ -365,7 +358,7 @@ theorem card_ET (hS : Setting h L η t Q T) :
       ((miyamotoPull_mono h L η (miyamotoZ_le_P h)).trans (hS.P_le_Q.trans hS.Q_le_T)))
     have het : e * t = t * e := mem_centralizer_singleton_iff.1 (hS.T_le (mem_inf.1 he).2)
     rw [mul_assoc e⁻¹, ← het, inv_mul_cancel_left, hS.t_mul_t]
-  have key := card_sup_mul_card_inf_eq hS.T_le_normalizer_E
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hS.T_le_normalizer_E
   rw [hinf, hS.card_E, hS.card_ZP] at key
   have : Nat.card (miyamotoEG h L η Q ⊔ T : Subgroup G) * 2 ^ f = 2 ^ f * Nat.card T * 2 ^ f := by
     rw [key]; ring
@@ -382,7 +375,7 @@ theorem card_T1 (hS : Setting h L η t Q T) :
     exact ⟨hS.F1_le_D1 hxF, hS.T_le hxT⟩
   have hTF : T ≤ normalizer (miyamotoF1G h L η t : Set G) :=
     hS.T_le_normalizer_B1.trans hS.normalizer_B1_le_normalizer_F1
-  have key := card_sup_mul_card_inf_eq hTF
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTF
   rw [hinf, hS.card_F1, card_miyamotoA1G] at key
   have : Nat.card (miyamotoF1G h L η t ⊔ T : Subgroup G) * (2 ^ f) ^ 4 =
       (2 ^ f) ^ 4 * Nat.card T * (2 ^ f) ^ 4 := by rw [key]; ring
@@ -414,7 +407,7 @@ theorem exists_two_subgroup_card_gt_T1 (hS : Setting h L η t Q T) :
         _ = g * t * g⁻¹ * t := by group
     rw [e1]
     exact hS.ZP_le_E h1
-  have key := card_sup_mul_card_inf_eq hETN
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hETN
   rw [hcard] at key
   have hrel := Subgroup.relIndex_mul_card (C₀ ⊓ ET) K₀
   rw [inf_of_le_left hinfK] at hrel

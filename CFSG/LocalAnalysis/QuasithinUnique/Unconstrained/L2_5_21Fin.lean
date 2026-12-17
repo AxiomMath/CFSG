@@ -27,12 +27,12 @@ theorem card_autOn_S_a6 (h : OutSetting K H S)
     (hM : Nonempty (↥(autOn H K) ≃* ↥A6Models.m10) ∨ Nonempty (↥(autOn H K) ≃* ↥A6Models.pgl29)) :
     Nat.card ↥(autOn S K) = 16 := by
   rw [(isSylowTwoOf_autOn h).card_eq]
-  exact twoPart_eq_pow (k := 4) (b := 45) (by norm_num) (by norm_num [card_autOn_H_a6 hM])
+  exact H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 4) (m := 45) (by norm_num) (by norm_num [card_autOn_H_a6 hM])
 
 theorem card_inf_a6 (h : OutSetting K H S) (e6 : ↥K ≃* alternatingGroup (Fin 6)) :
     Nat.card ↥(S ⊓ K) = 8 := by
   rw [(isSylowTwoOf_inf h).card_eq]
-  exact twoPart_eq_pow (k := 3) (b := 45) (by norm_num) (by norm_num [card_K_of_a6 e6])
+  exact H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 3) (m := 45) (by norm_num) (by norm_num [card_K_of_a6 e6])
 
 theorem hasDS_a6 (h : OutSetting K H S)
     (hM : Nonempty (↥(autOn H K) ≃* ↥A6Models.m10) ∨ Nonempty (↥(autOn H K) ≃* ↥A6Models.pgl29)) :

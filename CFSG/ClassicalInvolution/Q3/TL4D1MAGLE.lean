@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGLD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -8,16 +9,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4
 
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Generic Matrix
 open scoped commutatorElement
-
-theorem conj_mem_commutator_self {G : Type} [Group G] {H : Subgroup G} {g x : G} (hg : g ∈ H)
-    (hx : x ∈ ⁅H, H⁆) : g * x * g⁻¹ ∈ ⁅H, H⁆ := by
-  have h1 : conjSub g ⁅H, H⁆ = ⁅H, H⁆ := by
-    unfold conjSub
-    rw [Subgroup.map_commutator]
-    have : H.map (MulAut.conj g).toMonoidHom = H := conjSub_eq_self_of_mem hg
-    rw [this]
-  have := conj_mem_conjSub (n := g) hx
-  rwa [h1] at this
 
 theorem perm_matrix_facts : det3 !![0, 0, 1; 0, 1, 0; 1, 0, 0] = 1 ∧
     det3 !![0, 1, 0; 1, 0, 0; 0, 0, 1] = 1 ∧
@@ -47,7 +38,7 @@ theorem agl32_perfect : ⁅agl32, agl32⁆ = agl32 := by
   have hle : ⁅agl32, agl32⁆ ≤ agl32 := Subgroup.commutator_le.mpr fun a ha b hb => by
     rw [commutatorElement_def]
     exact agl32.mul_mem (agl32.mul_mem (agl32.mul_mem ha hb) (agl32.inv_mem ha)) (agl32.inv_mem hb)
-  refine agl32_normal_not_two hle (fun g hg x hx => conj_mem_commutator_self hg hx) ?_
+  refine agl32_normal_not_two hle (fun g hg x hx => mul_mul_inv_mem_commutator_of_mem hg hx) ?_
   intro h2
   obtain ⟨d1, d2, i1, i2, c3, c1⟩ := perm_matrix_facts
   set P := slOf _ d1

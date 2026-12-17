@@ -19,29 +19,10 @@ section Orth
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
 omit [Finite K] in
-theorem reflAut_eq_self_iff (hnd : Q.polarBilin.Nondegenerate) {w : Fin d → K} (hw : Q w = 1)
-    (hw0 : Q w ≠ 0) (γ : matrixDerived Q) : reflAut Q w hw0 γ = γ ↔ γ.val *ᵥ w = w := by
-  have hγO : γ.val ∈ matrixIsometries Q := matrixDerived_le_isometries Q γ.2
-  rw [← comm_reflMat_iff hnd hγO hw hw0]
-  constructor
-  · intro h
-    have h1 := congrArg Subtype.val h
-    rw [reflAut_apply_val] at h1
-    calc γ.val * reflMat Q w hw0 = (reflMat Q w hw0 * γ.val * (reflMat Q w hw0)⁻¹) *
-          reflMat Q w hw0 := by rw [h1]
-      _ = reflMat Q w hw0 * γ.val := by group
-  · intro h
-    refine Subtype.ext ?_
-    rw [reflAut_apply_val]
-    calc reflMat Q w hw0 * γ.val * (reflMat Q w hw0)⁻¹ =
-          γ.val * reflMat Q w hw0 * (reflMat Q w hw0)⁻¹ := by rw [← h]
-      _ = γ.val := by group
-
-omit [Finite K] in
 theorem reflAut_fix_of_fix (hnd : Q.polarBilin.Nondegenerate) {w : Fin d → K} (hw : Q w = 1)
     (hw0 : Q w ≠ 0) {s : GL (Fin d) K} (hs : s ∈ matrixDerived Q) (hsw : s.val *ᵥ w = w) :
     reflAut Q w hw0 ⟨s, hs⟩ = ⟨s, hs⟩ :=
-  (reflAut_eq_self_iff hnd hw hw0 ⟨s, hs⟩).2 hsw
+  (StandardType.AutOm.reflAut_apply_eq_iff hnd hw hw0 ⟨s, hs⟩).2 hsw
 
 omit [Finite K] [CharP K 2] in
 theorem map_subtype_normalized (R : Subgroup (matrixDerived Q)) {s : GL (Fin d) K}
@@ -62,7 +43,7 @@ theorem eq_bot_of_fixed_normal_two (hnd : Q.polarBilin.Nondegenerate)
     (hRnorm : ∀ s : matrixDerived Q, reflAut Q w hw0 s = s → ∀ r ∈ R, s * r * s⁻¹ ∈ R)
     (hR2 : IsPGroup 2 R) : R = ⊥ := by
   have hfixw : ∀ r ∈ R, (r : GL (Fin d) K).val *ᵥ w = w := fun r hr =>
-    (reflAut_eq_self_iff hnd hw hw0 r).1 (hRfix r hr)
+    (StandardType.AutOm.reflAut_apply_eq_iff hnd hw hw0 r).1 (hRfix r hr)
   have hnorm : ∀ s ∈ matrixDerived Q, s.val *ᵥ w = w →
       ∀ r ∈ R.map (matrixDerived Q).subtype, s * r * s⁻¹ ∈ R.map (matrixDerived Q).subtype :=
     fun s hs hsw => map_subtype_normalized R hs
@@ -107,7 +88,7 @@ theorem kf1513_of_model (hcfg : Config1514 p I H T A₀) (hTI : ¬ T ≤ I) {f :
       Qm 4 (le_refl 4) b c ((g : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) *ᵥ v) =
         Qm 4 (le_refl 4) b c v := by
     rintro _ ⟨i, -, rfl⟩ v
-    exact map_mulVec_of_mem (matrixDerived_le_isometries _ (Ψ i).2) v
+    exact UnbalancedCatalog.map_mulVec_of_mem (matrixDerived_le_isometries _ (Ψ i).2) v
   obtain ⟨w, hwQ, hwfix⟩ := exists_fixed_norm_one hcfg.five_le b c hirr
     (by rw [hfc]; exact hpq) A hAp hAQ
   have hw0 : Qm 4 (le_refl 4) b c w ≠ 0 := by rw [hwQ]; exact one_ne_zero
@@ -122,7 +103,7 @@ theorem kf1513_of_model (hcfg : Config1514 p I H T A₀) (hTI : ¬ T ≤ I) {f :
     have hγA : ((Ψ ⟨a, hcfg.A_le ha⟩ : matrixDerived (Qm 4 (le_refl 4) b c)) :
         GL (Fin (2 * 4)) K) ∈ A :=
       ⟨⟨a, hcfg.A_le ha⟩, Subgroup.mem_subgroupOf.2 ha, rfl⟩
-    exact (reflAut_eq_self_iff hnd hwQ hw0 _).2 (hwfix _ hγA)
+    exact (StandardType.AutOm.reflAut_apply_eq_iff hnd hwQ hw0 _).2 (hwfix _ hγA)
 
 end Model
 
@@ -150,7 +131,7 @@ theorem kf1513_holds : KF1513 := by
   have h14 : (1 : ℕ) ≤ 4 := by norm_num
   have hreg := regular_coordinateQuadMinus 4 K b' c' (le_refl 4) hirr'
   have hQ : ∃ v, coordinateQuadMinus 4 K h14 b' c' v ≠ 0 :=
-    exists_ne_zero_of_polar_nondegenerate (by norm_num) _ hreg.1
+    cM1_exists_Q_ne_zero (by norm_num) _ hreg.1
   let Ψ : I ≃* matrixDerived (Qm 4 (le_refl 4) b' c') :=
     (coordinateMinusWitnessEquiv K h14 b' c' e₀).trans (derivedProjEquiv _ hQ).symm
   exact kf1513_of_model hcfg hTI hcard b' c' hirr' hpf Ψ

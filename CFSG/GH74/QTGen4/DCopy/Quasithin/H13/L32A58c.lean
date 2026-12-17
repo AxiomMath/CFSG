@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A58c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A53b
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -83,11 +85,11 @@ theorem structure_of_mem_cComp_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf 
   · exfalso
     have h1 : Nat.card ↥S ≤ Nat.card (↥I ⧸ CFSG.pPrimeCore 3 ↥I) :=
       Subgroup.card_le_card_group S
-    rw [Nat.card_congr eS3.toEquiv, gold_card_perm_fin_three,
+    rw [Nat.card_congr eS3.toEquiv, card_perm_three,
       ← Nat.card_congr eK.toEquiv] at h1
     rcases hiso with h5 | h3
     · obtain ⟨e⟩ := h5
-      rw [Nat.card_congr e.toEquiv, G58.card_alt5] at h1
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at h1
       norm_num at h1
     · obtain ⟨e⟩ := h3
       rw [G58.card_of_gl32 e] at h1
@@ -99,7 +101,7 @@ theorem structure_of_mem_cComp_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf 
     (MulEquiv.refl (↥I ⧸ CFSG.pPrimeCore 3 ↥I))
 
   have hSc : CFSG.IsComponent S := by
-    refine ⟨isQuasisimple_of_isSimpleGroup' hsS hncS, ?_⟩
+    refine ⟨S126T2.isQuasisimple_of_simple_nc hsS hncS, ?_⟩
     exact isSubnormal_of_open_top
       (subnormal_of_mem_cComp ((Gold14610.imgMod3_bijOn I hs).mapsTo hK))
 

@@ -18,12 +18,13 @@ public import Mathlib.Tactic.NormNum.Ordinal
 public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.StandardType
 
-private lemma ggQ2s08_lin_aux : ∀ k : ℕ, 6 * (k + 10) ≤ 3 ^ (k + 9) := by
+public lemma ggQ2s08_lin_aux : ∀ k : ℕ, 6 * (k + 10) ≤ 3 ^ (k + 9) := by
   intro k
   induction k with
   | zero => norm_num
@@ -33,18 +34,11 @@ private lemma ggQ2s08_lin_aux : ∀ k : ℕ, 6 * (k + 10) ≤ 3 ^ (k + 9) := by
     rw [h1, h2, pow_succ]
     nlinarith [ih]
 
-private lemma ggQ2s08_lin (m : ℕ) (hm : 9 ≤ m) : 6 * (m + 1) ≤ 3 ^ m := by
+public lemma ggQ2s08_lin (m : ℕ) (hm : 9 ≤ m) : 6 * (m + 1) ≤ 3 ^ m := by
   have h := ggQ2s08_lin_aux (m - 9)
   have h1 : m - 9 + 10 = m + 1 := by omega
   have h2 : m - 9 + 9 = m := by omega
   rwa [h1, h2] at h
-
-private lemma ggQ2s08_tri (m : ℕ) : m + m * (m - 1) / 2 = (m + 1) * m / 2 := by
-  have h1 : m * (m - 1) / 2 = m.choose 2 := (Nat.choose_two_right m).symm
-  have h2 : (m + 1) * m / 2 = (m + 1).choose 2 := by
-    rw [Nat.choose_two_right (m + 1)]
-    simp
-  rw [h1, h2, Nat.choose_succ_succ m 1, Nat.choose_one_right m]
 
 theorem ggQ2s08_count_irr {N : ℕ} (hN : 10 ≤ N) :
     8 * (3 ^ N * (4 * (2 ^ (N - 1) * (N - 1).factorial))) < 3 ^ (N * (N - 1) / 2) := by

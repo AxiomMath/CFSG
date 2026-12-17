@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsSep
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeNormalForm
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -52,7 +53,7 @@ theorem stdPinnedLargeRee_stable : (stdPinnedLargeRee a K).Stable := by
       CFSG.LocalAnalysis.ComponentInitial.ringAut_mul_comm K σ τ]
   refine ⟨⟨fun d hd α => ?_⟩, ?_, ?_, ?_⟩
   · obtain ⟨y, rfl⟩ := hd
-    exact ⟨α y, (mul_mulAutConj_mul_inv α y).symm⟩
+    exact ⟨α y, (Fischer.mul_conj_mul_inv α y).symm⟩
   · rintro α _ ⟨τ, rfl⟩ h1
     obtain ⟨g, σ, rfl⟩ := hdec α
     refine ⟨F4.reeGammaFieldAutHom K a τ, ⟨τ, rfl⟩, h1, MulAut.conj g, ⟨g, rfl⟩, ?_⟩
@@ -72,7 +73,7 @@ theorem stdPinnedLargeRee_separated : (stdPinnedLargeRee a K).Separated := by
   obtain ⟨-, hfaith⟩ := largeRee_automorphism_normal_form ha hK
   refine PinnedAut.Separated.of_graph_eq_empty _ rfl ?_ ?_
   · rintro φ - _ ⟨g, rfl⟩
-    exact ⟨φ g, (mul_mulAutConj_mul_inv φ g).symm⟩
+    exact ⟨φ g, (Fischer.mul_conj_mul_inv φ g).symm⟩
   · rintro _ ⟨σ, rfl⟩ hmem
     rw [reeGammaFieldAutHom_apply] at hmem ⊢
     rw [hfaith σ hmem, ← reeGammaFieldAutHom_apply, map_one]
@@ -86,7 +87,7 @@ theorem largeRee_order_three_inFieldCoset {α : MulAut (F4.reeGamma K a)} (hα :
   set I := (MulAut.conj : F4.reeGamma K a →* MulAut (F4.reeGamma K a)).range with hI
   have hIn : I.Normal := ⟨fun d hd γ => by
     obtain ⟨y, rfl⟩ := hd
-    exact ⟨γ y, (mul_mulAutConj_mul_inv γ y).symm⟩⟩
+    exact ⟨γ y, (Fischer.mul_conj_mul_inv γ y).symm⟩⟩
   have hxI : MulAut.conj x ∈ I := ⟨x, rfl⟩
   have hβ1 : β ≠ 1 := by
     rintro rfl

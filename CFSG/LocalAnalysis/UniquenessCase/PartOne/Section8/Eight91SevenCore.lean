@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xKAutL34Outer
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xKAutL34Cent
 import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.ONAut
 import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.KF148ONA7.SevenCent
+import CFSG.Shared.Sporadic.ONOddCore.OuterEmbeds
 
 public section
 
@@ -29,7 +30,7 @@ private theorem sevenCore_exists_orderOf_three {Y : Type} [Group Y] [Finite Y]
     have h1 := Subgroup.card_le_of_le hle
     rw [hcard, hZ3] at h1
     norm_num at h1
-  obtain ⟨r, hrR, hrZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨r, hrR, hrZ⟩ := not_le_iff_exists_mem_notMem.mp hnle
   refine ⟨QuotientGroup.mk' (center Y) r, Subgroup.mem_map_of_mem _ hrR, ?_⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3 : (⟨r, hrR⟩ : R) ^ 3 = 1 := by
@@ -80,7 +81,7 @@ theorem r891SevenCore_holds :
     obtain ⟨ePv⟩ := CFSG.EvenSporadicStandard.Solomon78.on_equiv_Pv hON
     have hout : Nat.card (Outer (Y ⧸ center Y)) ∣ 4 := by
       rw [Nat.card_congr (equivalence ePv).toEquiv]
-      exact CFSG.EvenSporadicStandard.Solomon78.card_outer_Pv_dvd_four
+      exact Sporadic.SteinbergBI.card_outer_Pv_dvd_four
     obtain ⟨g, rfl⟩ := sevenCore_exists_conj hout (by norm_num) h7
     obtain ⟨hgx, h7g⟩ := sevenCore_conj_facts h7 (hφ x hxR)
     have hh7 : orderOf (g ^ (orderOf g / 7)) = 7 :=

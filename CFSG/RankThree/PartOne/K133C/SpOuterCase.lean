@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.K133C.SpModel
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartOne.K133C.Transport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,12 +22,12 @@ set_option linter.unusedSectionVars false
 variable {r : ℕ} {K : Type} [Field K] [CharP K 2]
 
 @[expose] def trvSp (w : Fin r ⊕ Fin r → K) (a : K) : StatedSp r K :=
-  ⟨trvGL (formJ r K) formJ_alt w a,
-    mem_statedSp_iff_isoGrp.2 (trvGL_mem_isoGrp _ formJ_alt formJ_transpose_two w a)⟩
+  ⟨trvGL (formJ r K) PartTwo.KFacts.dotProduct_formJ_mulVec_self w a,
+    mem_statedSp_iff_isoGrp.2 (trvGL_mem_isoGrp _ PartTwo.KFacts.dotProduct_formJ_mulVec_self formJ_transpose_two w a)⟩
 
 theorem trvSp_inj {w : Fin r ⊕ Fin r → K} (hw : w ≠ 0) {a b : K} (h : trvSp w a = trvSp w b) :
     a = b :=
-  trvGL_inj (formJ r K) formJ_alt formJ_nondeg hw (congrArg Subtype.val h)
+  trvGL_inj (formJ r K) PartTwo.KFacts.dotProduct_formJ_mulVec_self formJ_nondeg hw (congrArg Subtype.val h)
 
 theorem fieldSp_trvSp {w : Fin r ⊕ Fin r → K} {τ : K ≃+* K} (hτ : vmap τ w = w) (a : K) :
     fieldSp r K τ (trvSp w a) = trvSp w (τ a) := by
@@ -36,22 +40,22 @@ theorem fieldSp_trvSp {w : Fin r ⊕ Fin r → K} {τ : K ≃+* K} (hτ : vmap �
   rw [h1, trvM_map _ τ (formJ_map τ) w a, hτ]
 
 @[expose] def trvSubT (w : Fin r ⊕ Fin r → K) : Subgroup (StatedProj (StatedSp r K)) :=
-  ((trvSub (formJ r K) formJ_alt w).comap (StatedSp r K).subtype).map (proj r K)
+  ((trvSub (formJ r K) PartTwo.KFacts.dotProduct_formJ_mulVec_self w).comap (StatedSp r K).subtype).map (proj r K)
 
 theorem mem_trvSubT {w : Fin r ⊕ Fin r → K} {s : StatedProj (StatedSp r K)} :
     s ∈ trvSubT w ↔ ∃ a : K, proj r K (trvSp w a) = s := by
   constructor
   · rintro ⟨g, hg, rfl⟩
-    obtain ⟨a, ha⟩ := (mem_trvSub (formJ r K) formJ_alt).1 hg
+    obtain ⟨a, ha⟩ := (mem_trvSub (formJ r K) PartTwo.KFacts.dotProduct_formJ_mulVec_self).1 hg
     exact ⟨a, by rw [show trvSp w a = g from Subtype.ext ha]⟩
   · rintro ⟨a, rfl⟩
-    exact ⟨trvSp w a, trvGL_mem_trvSub _ formJ_alt w a, rfl⟩
+    exact ⟨trvSp w a, trvGL_mem_trvSub _ PartTwo.KFacts.dotProduct_formJ_mulVec_self w a, rfl⟩
 
 theorem isPGroup_trvSubT (w : Fin r ⊕ Fin r → K) : IsPGroup 2 (trvSubT w) := by
-  refine IsPGroup.map (H := (trvSub (formJ r K) formJ_alt w).comap (StatedSp r K).subtype) ?_ (proj r K)
+  refine IsPGroup.map (H := (trvSub (formJ r K) PartTwo.KFacts.dotProduct_formJ_mulVec_self w).comap (StatedSp r K).subtype) ?_ (proj r K)
   intro g
   have h2 : ((g : StatedSp r K) : GL (Fin r ⊕ Fin r) K) * ((g : StatedSp r K) : GL (Fin r ⊕ Fin r) K) = 1 :=
-    trvSub_sq _ formJ_alt g.2
+    trvSub_sq _ PartTwo.KFacts.dotProduct_formJ_mulVec_self g.2
   refine ⟨1, Subtype.ext (Subtype.ext ?_)⟩
   simp only [Subgroup.coe_pow, Subgroup.coe_one, pow_one]
   rw [pow_two]
@@ -72,7 +76,7 @@ theorem centralizes_trvSubT {w : Fin r ⊕ Fin r → K} {g₀ : StatedSp r K}
   congr 1
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
-  have := conj_trvGL (formJ r K) formJ_alt (h := (g₀ : GL (Fin r ⊕ Fin r) K))
+  have := conj_trvGL (formJ r K) PartTwo.KFacts.dotProduct_formJ_mulVec_self (h := (g₀ : GL (Fin r ⊕ Fin r) K))
     (mem_statedSp_iff_isoGrp.1 g₀.2) w a
   rw [hg₀] at this
   exact this
@@ -102,7 +106,7 @@ theorem goodAction_sp_outer [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     have hcomm : f * MulAut.conj t = MulAut.conj t * f :=
       congrArg Subtype.val (hE.is_comm.comm ⟨f, hf⟩ ⟨MulAut.conj t, hPĒ hct⟩)
     have h1 : MulAut.conj (f t) = MulAut.conj t := by
-      rw [conj_map_aut, hcomm, mul_inv_cancel_right]
+      rw [conj_apply_eq, hcomm, mul_inv_cancel_right]
     exact conj_injective_of_center_bot hZ h1
   let ψ : StatedSp r K ≃* StatedProj (StatedSp r K) :=
     MulEquiv.ofBijective (proj r K) ⟨hinj, proj_surjective⟩

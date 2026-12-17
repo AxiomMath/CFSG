@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14620D
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Shared.Quasithin.EmptyFaithful.S14117Star
 
 public section
 
@@ -40,19 +43,6 @@ private theorem sl_center_trivial_of_card_two {n : ℕ} (hn : 3 ≤ n) :
     obtain ⟨a, b, hab⟩ := CFSG.QuasithinUnique.Vol2Native.A312L.sl_nonabelian_of_card_two hK hn
     have ha : a ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) := h ▸ trivial
     exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
-private theorem trivial_centre_of_mulEquiv' {Y : Type*} [Group Y] {L : Subgroup Y} {M : Type*} [Group M]
-    (e : ↥L ≃* M) (hM : ∀ x : M, (∀ y, y * x = x * y) → x = 1) :
-    ∀ x ∈ L, (∀ y ∈ L, y * x = x * y) → x = 1 := by
-  intro x hx hc
-  have h1 : e ⟨x, hx⟩ = 1 := by
-    refine hM _ fun y => ?_
-    have hy := hc (e.symm y : ↥L) (e.symm y).2
-    have h2 : (e.symm y) * (⟨x, hx⟩ : ↥L) = (⟨x, hx⟩ : ↥L) * (e.symm y) := Subtype.ext hy
-    have h3 := congrArg e h2
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h3
-  have : (⟨x, hx⟩ : ↥L) = 1 := e.injective (by rw [h1, map_one])
-  exact congrArg Subtype.val this
 
 section Lift
 
@@ -106,7 +96,7 @@ theorem centralizer_imageOTwoQuot_trivial {K T : Subgroup G} (hsyl : IsSylowTwoO
     obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective g
     have := mk_mem_normalizer_imageOTwoQuot_of_mem z.2 (hXK z.2)
     exact (Subgroup.mem_normalizer_iff.mp this u).mp hu
-  have hTh2 : IsPGroup 2 ↥Th := isPGroup_imageOTwoQuot' hsyl.2.1
+  have hTh2 : IsPGroup 2 ↥Th := isPGroup_imageOTwoQuot hsyl.2.1
   set C : Subgroup (OTwoQuot X) := Subgroup.centralizer (Kh : Set (OTwoQuot X)) with hCdef
   have hmemC : ∀ c, c ∈ C ↔ ∀ k ∈ Kh, k * c = c * k := fun c => Subgroup.mem_centralizer_iff
   have hCn : C.Normal := by
@@ -192,11 +182,11 @@ theorem input14620L45_of_core (hcore : L45Core) : Input14620L45 := by
   have hKz : ∀ x ∈ Kh, (∀ y ∈ Kh, y * x = x * y) → x = 1 := by
     rcases hPSL with h | h
     · obtain ⟨e⟩ := nonempty_mulEquiv_sl_of_isPSL h
-      exact trivial_centre_of_mulEquiv' e (sl_center_trivial_of_card_two (by norm_num))
+      exact trivial_centre_of_mulEquiv e (sl_center_trivial_of_card_two (by norm_num))
     · obtain ⟨e⟩ := nonempty_mulEquiv_sl_of_isPSL h
-      exact trivial_centre_of_mulEquiv' e (sl_center_trivial_of_card_two (by norm_num))
+      exact trivial_centre_of_mulEquiv e (sl_center_trivial_of_card_two (by norm_num))
   have hC := centralizer_imageOTwoQuot_trivial hsyl hTK hKz
-  have hTh2 : IsPGroup 2 ↥Th := isPGroup_imageOTwoQuot' hsyl.2.1
+  have hTh2 : IsPGroup 2 ↥Th := isPGroup_imageOTwoQuot hsyl.2.1
   obtain ⟨P', hPK, hTN, hPs, hPr⟩ := hcore (OTwoQuot X) Kh Th hKhN hPSL hC hTh2
   set P : Subgroup G := preimageOTwoQuot X P' ⊓ K with hPdef
   have hPX : P ≤ X := inf_le_right.trans hKX
@@ -210,7 +200,7 @@ theorem input14620L45_of_core (hcore : L45Core) : Input14620L45 := by
       have := hTh2.isNilpotent
       infer_instance
     have hY : Group.IsSolvable ↥(P' ⊔ Th) :=
-      isSolvable_sup_of_le_normalizer_of_isSolvable hTN hPs hThs
+      plumb_isSolvable_sup_of_le_normalizer hTN hPs hThs
     have hsolv : Group.IsSolvable ↥(preimageOTwoQuot X (P' ⊔ Th)) := isSolvable_preimageOTwoQuot hY
     have hle : P ⊔ T ≤ preimageOTwoQuot X (P' ⊔ Th) := by
       refine sup_le ?_ ?_

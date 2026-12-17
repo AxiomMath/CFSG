@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_1.GL42SevenL
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_1.GL42SevenAlt8
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBISp6EvenSymplecticCore
 import CFSG.Sporadic.Schreier.RuElemAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,7 +38,7 @@ theorem kGL42Seven_holds : KGL42Seven := by
     have h5 : 5 ∣ Nat.card M := dvd_trans (by norm_num) h15
     have h35 : 35 ∣ Nat.card M :=
       Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 5 7) h5 h7
-    obtain ⟨φU⟩ := CFSG.Sporadic.RuSchreier.ru_nonempty_mulEquiv_of_elementary (p := 2)
+    obtain ⟨φU⟩ := nonempty_mulEquiv_of_elementary (p := 2)
       (W := U) mul_comm hU2 (n := 4) (by rw [hU16]; norm_num)
     let e : MulAut U ≃* GL (Fin 4) (ZMod 2) :=
       (MulAut.congr φU).trans (CFSG.Sporadic.RuSchreier.ruMulAutEquivGL 4)

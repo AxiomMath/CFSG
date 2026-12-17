@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Representations.IntegerVectorSquaredLengthThree
 import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -68,18 +69,6 @@ theorem eq_of_support_inter_eq_singleton {u v : ι → ℤ} {a : ι}
   have hc : c ∈ Function.support u ∩ Function.support v := ⟨hu, hv⟩
   rw [h] at hc
   exact hc
-
-theorem injective_six {a b c d e f : ι}
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hae : a ≠ e) (haf : a ≠ f)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hbe : b ≠ e) (hbf : b ≠ f)
-    (hcd : c ≠ d) (hce : c ≠ e) (hcf : c ≠ f)
-    (hde : d ≠ e) (hdf : d ≠ f) (hef : e ≠ f) :
-    Function.Injective ![a, b, c, d, e, f] := by
-  rw [← List.nodup_ofFn]
-  simp only [List.ofFn_succ, List.ofFn_zero, Matrix.cons_val_zero, Matrix.cons_val_succ,
-    List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil, or_false, not_or,
-    and_true, not_false_eq_true]
-  exact ⟨⟨hab, hac, had, hae, haf⟩, ⟨hbc, hbd, hbe, hbf⟩, ⟨hcd, hce, hcf⟩, ⟨hde, hdf⟩, hef⟩
 
 end Support
 

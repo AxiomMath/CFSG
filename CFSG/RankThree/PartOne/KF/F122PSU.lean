@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11c.Sec66PSU
 public import CFSG.RankThree.PartOne.KF.F122Sp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

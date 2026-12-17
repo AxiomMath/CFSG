@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.HeisLikeSL3
 public import CFSG.LocalAnalysis.EvenBN.Common.TwoElementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -10,17 +13,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Common
 open Subgroup CFSG.Blueprint
 open CFSG.LocalAnalysis.ComponentInitial.LinearCover (HeisenbergRoots)
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_of_card)
-
-theorem sup_eq_of_inf_eq_bot_of_card_le {G : Type*} [Group G] [Finite G] {E C S : Subgroup G}
-    (hES : E ≤ S) (hCS : C ≤ S) (hinf : E ⊓ C = ⊥)
-    (hcard : Nat.card S ≤ Nat.card E * Nat.card C) : E ⊔ C = S := by
-  refine Subgroup.eq_of_le_of_card_ge (sup_le hES hCS) (hcard.trans ?_)
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective (fun p : E × C => (⟨(p.1 : G) * p.2,
-    mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ : (E ⊔ C : Subgroup G))) ?_
-  rintro ⟨e, c⟩ ⟨e', c'⟩ h
-  obtain ⟨h1, h2⟩ := eq_and_eq_of_mul_eq_mul hinf e.2 e'.2 c.2 c'.2 (congrArg Subtype.val h)
-  exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
 
 section Roots
 
@@ -235,7 +227,7 @@ theorem exists_complement_of_isSylowOf_sup {W : Type} [Group W] [Finite W] {Kc K
       have h2 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute Kc Kc' hKcc).1
       rw [hKcinf, card_bot, mul_one] at h2
       rw [h1, hV.card_eq, hAsyl.card_eq, hBsyl.card_eq, h2,
-        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add]
     have hBN : V ≤ normalizer (B : Set W) := by
       rw [hVAB]
       exact sup_le (fun a ha => mem_normalizer_fintype fun b hb => by
@@ -285,7 +277,7 @@ theorem exists_complement_of_isSylowOf_sup {W : Type} [Group W] [Finite W] {Kc K
             ← hPQ s hsP q'⁻¹ (inv_mem hq')]
           group
         rw [e1, e2] at hc
-        exact (eq_and_eq_of_mul_eq_mul hinfPQ (mul_mem hsP hsP') (mul_mem hsP' hsP)
+        exact (eq_of_mul_eq_mul hinfPQ (mul_mem hsP hsP') (mul_mem hsP' hsP)
           (mul_mem (inv_mem hq) (inv_mem hq')) (mul_mem (inv_mem hq') (inv_mem hq)) hc).1
     obtain ⟨hE₁e, hE₁c⟩ := hproj hAB hinfAB (hEV.trans hBN)
     obtain ⟨hE₂e, hE₂c⟩ := hproj hBA hinfBA (hEV.trans hAN)
@@ -305,13 +297,13 @@ theorem exists_complement_of_isSylowOf_sup {W : Type} [Group W] [Finite W] {Kc K
           exact hy) _ hzC
       have h1 : c₁ ∈ A ⊓ (E ⊔ B) := Subgroup.mem_inf.2 ⟨hC₁A hc₁, by
         rw [show c₁ = c₁ * c₂ * c₂⁻¹ by group]
-        exact mul_mem (mem_sup_left hzE) (mem_sup_right (inv_mem (hC₂B hc₂)))⟩
+        exact mul_mem (Subgroup.mem_sup_left hzE) (Subgroup.mem_sup_right (inv_mem (hC₂B hc₂)))⟩
       have hc₁1 : c₁ = 1 := by
         have := Subgroup.mem_inf.2 ⟨h1, hc₁⟩
         rwa [hinf₁, mem_bot] at this
       subst hc₁1
       rw [one_mul] at hzE ⊢
-      have h2 : c₂ ∈ B ⊓ (E ⊔ A) := Subgroup.mem_inf.2 ⟨hC₂B hc₂, mem_sup_left hzE⟩
+      have h2 : c₂ ∈ B ⊓ (E ⊔ A) := Subgroup.mem_inf.2 ⟨hC₂B hc₂, Subgroup.mem_sup_left hzE⟩
       have := Subgroup.mem_inf.2 ⟨h2, hc₂⟩
       rwa [hinf₂] at this
     · have h1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute C₁ C₂ hC₁₂).1
@@ -340,7 +332,7 @@ theorem exists_complement_of_isSylowOf_of_map_eq {Y : Type} [Group Y] [Finite Y]
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hπx
       exact hπx
     obtain ⟨k, hk⟩ := hV.isPGroup ⟨x, hx⟩
-    exact TrialityD4.eq_one_of_mem_oddCore_of_pow_D4 hxO (k := k) (by
+    exact ComponentClassification.UnbalancedCatalog.EvenCatalog.eq_one_of_mem_oddCore_of_two_pow hxO (t := k) (by
       have := congrArg Subtype.val hk
       simpa using this)
   have hVsyl : IsSylowOf 2 (V.map π) (Kc ⊔ Kc') := by
@@ -353,9 +345,9 @@ theorem exists_complement_of_isSylowOf_of_map_eq {Y : Type} [Group Y] [Finite Y]
       have e : Nat.card (O.subgroupOf B) = Nat.card (O ⊓ B : Subgroup Y) := by
         rw [← subgroupOf_map_subtype, card_map_of_injective B.subtype_injective]
       rw [e]
-      exact Odd.of_dvd_nat (CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore Y)
+      exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y)
         (card_dvd_of_le inf_le_left)
-    rw [← hk, TrialityD4.factorization_two_mul_of_odd_D4 hodd Nat.card_pos.ne']
+    rw [← hk, factorization_two_mul_of_odd_D4 hodd Nat.card_pos.ne']
   have hEcard' : Nat.card (E.map π) = Nat.card E := TrialityD4.card_map_of_injOn_D4 π hinj hEV
   obtain ⟨C', hC'V, hinf', hcard'⟩ := exists_complement_of_isSylowOf_sup hg hcase hVsyl
     (map_mono hEV)

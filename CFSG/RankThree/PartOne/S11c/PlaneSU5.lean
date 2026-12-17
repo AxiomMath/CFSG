@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.SuFive
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
 
 public section
 
@@ -218,13 +220,6 @@ theorem coe_conjHom5 (h : UnitaryFieldData 2 f K) (P : unit5 h) (g : gamma5 h) :
 theorem inducedAutHom_apply {H : Type} [Group H] {L : Subgroup H} {Γ : Type} [Group Γ]
     (ψ : Γ ≃* L) (x : H) (hx : x ∈ Subgroup.normalizer (L : Set H)) :
     inducedAutHom ψ ⟨x, hx⟩ = inducedAut ψ x hx := rfl
-
-theorem det_scalar5 (κ : Kˣ) :
-    Matrix.GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 5) κ) = κ ^ 5 := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_scalar,
-    Matrix.scalar_apply, det_diagonal]
-  simp
 
 end Diag
 

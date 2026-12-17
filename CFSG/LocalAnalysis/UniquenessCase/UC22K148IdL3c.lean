@@ -118,7 +118,7 @@ theorem le_of_offender_of_finrank_le_six [FiniteDimensional (ZMod 2) E] [IsSimpl
   rw [← hKdef] at hK3 hfaithK hcompl
   have hKinv : ∀ y ∈ 𝓛, ∀ x ∈ K, y x ∈ K := by
     intro y hy x hx
-    rw [hKdef, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rw [hKdef, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero] at hx ⊢
     rw [CFSG.ASVolI.burnsideB49x_gl_apply_comm (hc₁c y hy), hx]
   have hrange : ∀ t : ↥T, cHom hcen hT t = 1 ∨ cHom hcen hT t = c₁ := fun t =>

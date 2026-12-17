@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCKPRank1
 public import CFSG.LocalAnalysis.UniquenessCase.UCKPOut
 public import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -138,7 +139,7 @@ theorem exists_lift_normalized {L B₁ : Subgroup G} (hB₁N : B₁ ≤ normaliz
     have key : ∀ b ∈ B₁, ∀ y ∈ Y, b * y * b⁻¹ ∈ Y := by
       rintro b hb _ ⟨y', hy', rfl⟩
       have hbN := hB₁N hb
-      have h1 := rhoL_mk_coe L ⟨b, hbN⟩ y'
+      have h1 := actN_mk_coe L ⟨b, hbN⟩ y'
       simp only at h1
       rw [Subgroup.coe_subtype, ← h1, hmemY]
       exact hSb b hbN hb _ hy'
@@ -182,7 +183,7 @@ theorem exists_lift_normalized {L B₁ : Subgroup G} (hB₁N : B₁ ≤ normaliz
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
       exact (hmemY x).1 (hSY hx)
-    rw [card_map_of_disjoint_ker π SL hSLdisj, hSLdef,
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π SL hSLdisj, hSLdef,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSL).toEquiv, hSdef,
       Subgroup.card_map_of_injective Y.subtype_injective, T.card_eq_multiplicity]
     obtain ⟨a, ha⟩ := Sb.isPGroup.exists_card_eq
@@ -238,7 +239,7 @@ theorem exists_omega_normalized (hgr : CFSG.Open.GriessAllModelsStatement) {L : 
     (isElemAbelian_of_disjoint_ker π E' hE'disj (by rw [hE'map]; exact hEbel)).map L.subtype
   have hEcard : Nat.card E = q ^ 2 := by
     rw [hEdef, Subgroup.card_map_of_injective L.subtype_injective,
-      ← card_map_of_disjoint_ker π E' hE'disj, hE'map, hEbcard]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π E' hE'disj, hE'map, hEbcard]
   have hΩ : ∀ s ∈ S, s ^ q = 1 → s ∈ E := by
     intro s hs hsq
     have hsL : s ∈ L := hSL hs
@@ -284,7 +285,7 @@ theorem keyLemma4 (hgr : CFSG.Open.GriessAllModelsStatement) {M L : Subgroup G} 
   have hj3 : 3 ≤ j := by
     rw [hj] at hB₁card
     exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hB₁card
-  have hrk := le_pRank' hp (le_inf (hB₁B.trans hBM) (hB₁S.trans hNE)) (hBel.mono hB₁B) hj
+  have hrk := GLTheoremA.S11.y10xE_le_pRank hp (le_inf (hB₁B.trans hBM) (hB₁S.trans hNE)) (hBel.mono hB₁B) hj
   exact ⟨S, E, hSL, hSq, hSmax, hES, hEel, hEcard, by omega, Sb, Sb.isPGroup, Sb.not_dvd_index,
     hSmap⟩
 

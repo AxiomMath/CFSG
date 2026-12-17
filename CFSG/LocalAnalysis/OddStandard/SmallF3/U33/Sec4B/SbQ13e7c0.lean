@@ -12,13 +12,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
 
-private lemma q13e_y_sq (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    x₁ ^ 2 * x₁ ^ 2 = 1 := by
-  have h4 : x₁ ^ 4 = 1 := by
-    have := pow_orderOf_eq_one x₁
-    rwa [(q13a_x₁_facts h).2.2.1] at this
-  rw [← pow_add, show (2 : ℕ) + 2 = 4 from rfl, h4]
-
 private lemma q13e_u_sq_aux (h : Q13Om t L S x₁ x₂ lam rho tau om)
     (hD : Q13D t x₁ x₂ lam rho tau om) {x : G} (hxL : x ∈ q13L t tau x₁ x₂ rho om)
     (hxtau : x * tau * x⁻¹ = x ^ 2 * tau) (hx2V : x ^ 2 ∈ fourGrp x₁ x₂) :
@@ -80,7 +73,7 @@ theorem q13e_AN_cover (h : Q13Om t L S x₁ x₂ lam rho tau om) (hD : Q13D t x�
       rw [(hcomm₁.inv_right).mul_pow 2, inv_pow, h₁, h1, mul_inv_cancel])
   · refine Or.inr (Or.inr (Or.inr ?_))
     have hprod2 : (u₁ * u₂) ^ 2 = (x₁ * x₂) ^ 2 := by
-      rw [hcomm₁₂.mul_pow 2, h₁, h₂, q13e_x₂_sq h, ← mul_assoc, q13e_y_sq h, one_mul]
+      rw [hcomm₁₂.mul_pow 2, h₁, h₂, q13e_x₂_sq h, ← mul_assoc, e0a_y_sq h, one_mul]
     have hdP : a * (u₁ * u₂)⁻¹ ∈ q13P t tau x₁ x₂ rho om :=
       (q13P t tau x₁ x₂ rho om).mul_mem haP
         ((q13P t tau x₁ x₂ rho om).inv_mem ((q13P t tau x₁ x₂ rho om).mul_mem hu₁ hu₂))

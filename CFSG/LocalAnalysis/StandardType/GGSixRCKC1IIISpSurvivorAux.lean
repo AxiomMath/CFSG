@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIISpSiegel
 public import CFSG.LocalAnalysis.StandardType.GGSixRCK1416Spin
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSpDefs
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -143,7 +144,7 @@ theorem spAltMap_eq_of_span_eq {a b x y : SpMod m} {s : SpG m} (hs : SpSiegel x 
       rw [spAltMap_natRep hs, h0, add_zero]
     exact hs1 (natRep_injective (StatedSp m (GaloisField 2 1)) (by simpa using hnat))
   have hc1 : c = 1 := by
-    rcases rck1416_gf2_eq_zero_or_one c with h | h
+    rcases gf2_eq_zero_or_one c with h | h
     · exact absurd h hcne
     · exact h
   rw [hc, hc1, one_smul]
@@ -162,7 +163,7 @@ theorem spSiegel_li_pair (x y : SpMod m) (hx : x ≠ 0) (hy : y ≠ 0) (hxy : x 
     LinearIndependent (GaloisField 2 1) ![x, y] := by
   rw [LinearIndependent.pair_iff' hx]
   intro a ha
-  rcases rck1416_gf2_eq_zero_or_one a with rfl | rfl
+  rcases gf2_eq_zero_or_one a with rfl | rfl
   · rw [zero_smul] at ha
     exact hy ha.symm
   · rw [one_smul] at ha

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmESev1
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEQuotCentConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem MinCex.centralizer_le_H' (h4 : E18_4C r) (c : MinCex r Ω K S R W H)
     (hRA : R ⊔ R' ≤ Subgroup.centralizer (A : Set G))
     (hX : Subgroup.centralizer (A : Set G) ≠ ⊤) : Subgroup.centralizer (A : Set G) ≤ H := by
   obtain ⟨w, hw1, hw2, rfl⟩ := hAcyc
-  rw [centralizer_zpowers_eq_singleton] at hRA hX ⊢
+  rw [centralizer_zpowers'] at hRA hX ⊢
   have hRS := c.stand.hR.2.2
   exact h4 G Ω K S R W H c K' hK' hne R' hR' hR'K' (S.isPGroup.to_le (sup_le hRS hR'S)) w hw1 hw2
     hRA hX
@@ -41,7 +42,7 @@ theorem MinCex.part1_core (h : E18_6 r) (h4 : E18_4C r)
     (htS : t ∈ (S : Subgroup G))
     (hCS : ∀ x ∈ (S : Subgroup G), t * x = x * t → x ∈ conjSub g (S : Subgroup G)) : False := by
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := TwinThmEW.etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have c₁ := c.conj g
   obtain ⟨K', hK'tw, hne, R', hR', hR'K', hR'S⟩ := c.stand.twin
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
@@ -65,7 +66,7 @@ theorem MinCex.part1 (h : E18_6 r) (h4 : E18_4C r)
     (haH : Subgroup.centralizer ({a} : Set G) ≤ H) (hgt : g * a * g⁻¹ ∈ H) :
     ∃ h' ∈ H, h' * a * h'⁻¹ = g * a * g⁻¹ := by
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := TwinThmEW.etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   exact E187C.part1_of (c.sylow_le hA)
     (fun ha2 haH hgH hat htS hCS => c.part1_core h h4 hz hzW hP ha2 haH hgH hat htS hCS) ha2 ha1
     haH hgt
@@ -112,7 +113,7 @@ theorem commutes_inf_S' (hΩ : HypOmegaGen Ω)
     (hR₁ : R₁ ∈ RSet Ω) (hR₁M : R₁ ≤ M₁) (hR₁S : R₁ ≤ (S : Subgroup G)) (hR₂ : R₂ ∈ RSet Ω)
     (hR₂M : R₂ ≤ M₂) (hR₂S : R₂ ≤ (S : Subgroup G)) :
     Commutes (M₁ ⊓ (S : Subgroup G)) (M₂ ⊓ (S : Subgroup G)) := by
-  rw [inf_S_eq_of_mem_RSet' hΩ hM₁ hR₁ hR₁M hR₁S, inf_S_eq_of_mem_RSet' hΩ hM₂ hR₂ hR₂M hR₂S]
+  rw [TwinThmE.inf_S_eq_of_mem_RSet hΩ hM₁ hR₁ hR₁M hR₁S, TwinThmE.inf_S_eq_of_mem_RSet hΩ hM₂ hR₂ hR₂M hR₂S]
   have hR₂2 : IsPGroup 2 R₁ := by
     obtain ⟨J, -, -, h2, -⟩ := mem_RSet_iff.mp hR₁
     exact h2

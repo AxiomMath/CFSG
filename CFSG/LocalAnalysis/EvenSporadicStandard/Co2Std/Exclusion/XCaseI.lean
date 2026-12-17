@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.XCaseIDiag
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.LocalCores
 
 variable {V : Type*} [Group V] {X : Type*} [Group X] {ρ : X →* MulAut V} {Q : Subgroup X}
   {V₁ V₂ : Subgroup V} {z : X} {Q₁ : Subgroup (MulAut ↥V₁)} {t₁ : ↥V₁}
-
-private lemma map_map_conj (K : Subgroup X) (x y : X) :
-    (K.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      K.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext k
-  simp [mul_assoc]
 
 private lemma map_conj_apply_apply {x k : X} {v : V} :
     ρ (x * k * x⁻¹) (ρ x v) = ρ x (ρ k v) := by
@@ -285,7 +278,7 @@ private lemma index_normalizer_eq_two [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁
     obtain ⟨h1, h2⟩ := map_conj_eq_map_conj_z_of_not_normalizes h hK hKz hbK
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change K.map (MulAut.conj (b * z)).toMonoidHom = K
-    rw [← map_map_conj K z b]
+    rw [← Subgroup.map_conj_map_conj K z b]
     exact h2
 
 theorem XHyp.concl_of_map_conj_ne [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ t₁) {K : Subgroup X}

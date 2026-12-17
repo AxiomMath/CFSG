@@ -21,6 +21,8 @@ public meta import CFSG.Sporadic.HeldB.HeBlocks
 public meta import CFSG.Sporadic.HeldB.OuterArithCheck
 public meta import Certificates.Data.CFSGNative.HeldB.Tests
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
+import Certificates.Kernel.SporSch.HeT.CntGlue
+import Certificates.Kernel.SporSch.HeT.Facts2118
 
 public noncomputable section
 
@@ -30,7 +32,7 @@ open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certifi
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative CFSG.Sporadic.HeldB.Native
 
 theorem heAutU_zero : heAutU 0 = 0 :=
-  Fin.ext ((rep_heU 0).symm.trans heUArr_fix0)
+  Fin.ext ((rep_heU 0).symm.trans CertificateChecks.KernelSporSch.HeF18.u_fix0)
 
 theorem fixCard_heAutU :
     fixCard heAutU = 98 :=
@@ -86,13 +88,6 @@ theorem exists_fix_of_mem_heAutGroup
   exists_fix_of_sign (by norm_num) h2
     (Equiv.Perm.mem_alternatingGroup.1 (heAutGroup_le_alternating hx))
 
-theorem heBlock12_fix0
-    {t1 t2 : Array ℕ} (h1 : t1 ∈ heBlock1) (h2 : t2 ∈ heBlock2) :
-    t1[0]! = 0 ∧ t2[0]! = 0 := by
-  have h := heBlocks_fix0
-  rw [Bool.and_eq_true, Array.all_eq_true', Array.all_eq_true'] at h
-  exact ⟨beq_iff_eq.1 (h.1 t1 h1), beq_iff_eq.1 (h.2 t2 h2)⟩
-
 theorem card_heP_centralizer_heAutU :
     Nat.card (heP ⊓ Subgroup.centralizer {heAutU} : Subgroup (Equiv.Perm (Fin 8330))) =
       15120 := by
@@ -100,23 +95,12 @@ theorem card_heP_centralizer_heAutU :
   refine (card_heP_eq_count_filter (f := commB heUArr heBase) (g := commB heUArr heBase)
     (fun x => heAutU * x = x * heAutU) _ (by norm_num)
     (fun w x hw hx => commB_iff heP_baseFaithful rep_heU hw heBase_lt (heAutU_comm_mem hx))
-    fun t0 _ t1 h1 t2 h2 => commB_prune heUArr_fix0 (heBlock12_fix0 h1 h2).1
-      (heBlock12_fix0 h1 h2).2).trans heOuterCent_count
-
-theorem card_heP_twist0 :
-    Nat.card {x : heP // (heAutU * x) ^ 2 = 1 ∧ (x : Equiv.Perm (Fin 8330)) 0 = 0} = 3136 :=
-  (card_heP_eq_count_filter (f := twistInvB heUArr heBase)
-    (g := fun w => twistInvB heUArr heBase w && (evR w 0 == 0))
-    (fun x => (heAutU * x) ^ 2 = 1 ∧ x 0 = 0) _ (by norm_num)
-    (fun w x hw hx => by
-      rw [Bool.and_eq_true, twistInvB_iff heP_baseFaithful rep_heU hw heBase_lt
-        (heAutU_twist_sq_mem hx), evR_zero_iff hw])
-    fun t0 _ t1 h1 t2 h2 => zero_prune _ (heBlock12_fix0 h1 h2).1
-      (heBlock12_fix0 h1 h2).2).trans heOuterInv0_count
+    fun t0 _ t1 h1 t2 h2 => commB_prune CertificateChecks.KernelSporSch.HeF18.u_fix0 (CertificateChecks.KernelSporSch.HeCn.heBlock12_fix0' h1 h2).1
+      (CertificateChecks.KernelSporSch.HeCn.heBlock12_fix0' h1 h2).2).trans heOuterCent_count
 
 theorem ncard_heOuterInvs_zero :
     {x | x ∈ heOuterInvs ∧ x 0 = 0}.ncard = 3136 := by
-  rw [← card_heP_twist0, ← Nat.card_coe_set_eq]
+  rw [← CertificateChecks.KernelSporSch.HeF18.cardW, ← Nat.card_coe_set_eq]
   symm
   refine Nat.card_congr {
     toFun := fun x => ⟨heAutU * (x.1 : Equiv.Perm (Fin 8330)),

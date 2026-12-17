@@ -2,6 +2,10 @@ module
 
 public import CFSG.Open.LocalVocabulary
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -46,29 +50,6 @@ private theorem rankTwo_reorder {M : Type*} [Monoid M] {a b c a' b' c' : M}
     _ = a * a' * b * (c * b') * c' := by simp only [mul_assoc]
     _ = a * a' * b * (b' * c) * c' := by rw [hcb]
     _ = a * a' * (b * b') * (c * c') := by simp only [mul_assoc]
-
-private theorem rankTwo_decomp {G : Type*} [Group G] {T C : Subgroup G}
-    (hTC : ∀ t ∈ T, ∀ c ∈ C, t * c = c * t) {g : G} (hg : g ∈ T ⊔ C) :
-    ∃ t ∈ T, ∃ c ∈ C, t * c = g := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ t ∈ T, ∃ c ∈ C, t * c = g}
-      mul_mem' := by
-        rintro _ _ ⟨t₁, ht₁, c₁, hc₁, rfl⟩ ⟨t₂, ht₂, c₂, hc₂, rfl⟩
-        refine ⟨t₁ * t₂, T.mul_mem ht₁ ht₂, c₁ * c₂, C.mul_mem hc₁ hc₂, ?_⟩
-        calc t₁ * t₂ * (c₁ * c₂) = t₁ * (t₂ * c₁) * c₂ := by simp only [mul_assoc]
-          _ = t₁ * (c₁ * t₂) * c₂ := by rw [hTC t₂ ht₂ c₁ hc₁]
-          _ = t₁ * c₁ * (t₂ * c₂) := by simp only [mul_assoc]
-      one_mem' := ⟨1, T.one_mem, 1, C.one_mem, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨t, ht, c, hc, rfl⟩
-        refine ⟨t⁻¹, T.inv_mem ht, c⁻¹, C.inv_mem hc, ?_⟩
-        rw [mul_inv_rev]
-        exact hTC t⁻¹ (T.inv_mem ht) c⁻¹ (C.inv_mem hc) }
-  have hle : T ⊔ C ≤ S :=
-    sup_le (fun t ht => ⟨t, ht, 1, C.one_mem, mul_one t⟩)
-      (fun c hc => ⟨1, T.one_mem, c, hc, one_mul c⟩)
-  obtain ⟨t, ht, c, hc, h⟩ := hle hg
-  exact ⟨t, ht, c, hc, h⟩
 
 private theorem rankTwo_quot_comm {p : ℕ} [hp : Fact p.Prime] {Q : Type*} [Group Q] [Finite Q]
     {j : ℕ} (hQ : Nat.card Q = p ^ j) (hj : j ≤ 2) (a b : Q) : a * b = b * a := by
@@ -177,10 +158,6 @@ private theorem rankTwo_prod {G : Type*} [Group G] {T C : Subgroup G}
   calc t * c * (t' * c') = t * (c * t') * c' := by simp only [mul_assoc]
     _ = t * (t' * c) * c' := by rw [← hTC t' ht' c hc]
     _ = t * t' * (c * c') := by simp only [mul_assoc]
-
-private theorem rankTwo_C_comm {G : Type*} [Group G] {C : Subgroup G} (hCcyc : IsCyclic C)
-    {c d : G} (hc : c ∈ C) (hd : d ∈ C) : c * d = d * c :=
-  congrArg Subtype.val (mul_comm' (⟨c, hc⟩ : C) ⟨d, hd⟩)
 
 private theorem rankTwo_F_mul {p : ℕ} [hp : Fact p.Prime] {G : Type*} [Group G] {x s z : G}
     (hxp : x ^ p = 1) (hsp : s ^ p = 1) (hzp : z ^ p = 1)
@@ -318,13 +295,13 @@ theorem rank_two_abelian {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {G : Type*} [
     push Not at hne
     exact hnot ⟨⟨fun a b => Subtype.ext (hne a.1 a.2 b.1 b.2)⟩⟩
   obtain ⟨a, ha, b, hb, hab⟩ := hex
-  obtain ⟨t₁, ht₁, c₁, hc₁, h₁⟩ := rankTwo_decomp hTC (hRS ha)
-  obtain ⟨t₂, ht₂, c₂, hc₂, h₂⟩ := rankTwo_decomp hTC (hRS hb)
+  obtain ⟨t₁, ht₁, c₁, hc₁, h₁⟩ := mem_sup_of_comm hTC (hRS ha)
+  obtain ⟨t₂, ht₂, c₂, hc₂, h₂⟩ := mem_sup_of_comm hTC (hRS hb)
   subst h₁ h₂
   have hnc : t₁ * t₂ ≠ t₂ * t₁ := by
     intro h
     apply hab
-    rw [rankTwo_prod hTC ht₂ hc₁, rankTwo_prod hTC ht₁ hc₂, rankTwo_C_comm hCcyc hc₂ hc₁, h]
+    rw [rankTwo_prod hTC ht₂ hc₁, rankTwo_prod hTC ht₁ hc₂, cyc_comm hCcyc hc₂ hc₁, h]
   have hw : c₁ * c₂ ∈ C := C.mul_mem hc₁ hc₂
   have hzT : (t₁ * t₂)⁻¹ * (t₂ * t₁) ∈ T :=
     T.mul_mem (T.inv_mem (T.mul_mem ht₁ ht₂)) (T.mul_mem ht₂ ht₁)
@@ -334,7 +311,7 @@ theorem rank_two_abelian {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {G : Type*} [
   have hid : (t₁ * c₁ * (t₂ * c₂))⁻¹ * (t₂ * c₂ * (t₁ * c₁)) = (t₁ * t₂)⁻¹ * (t₂ * t₁) := by
     have e1 : t₁ * c₁ * (t₂ * c₂) = t₁ * t₂ * (c₁ * c₂) := rankTwo_prod hTC ht₂ hc₁
     have e2 : t₂ * c₂ * (t₁ * c₁) = t₂ * t₁ * (c₁ * c₂) := by
-      rw [rankTwo_prod hTC ht₁ hc₂, rankTwo_C_comm hCcyc hc₂ hc₁]
+      rw [rankTwo_prod hTC ht₁ hc₂, cyc_comm hCcyc hc₂ hc₁]
     have hzw : (t₁ * t₂)⁻¹ * (t₂ * t₁) * (c₁ * c₂) = (c₁ * c₂) * ((t₁ * t₂)⁻¹ * (t₂ * t₁)) :=
       hTC _ hzT _ hw
     rw [e1, e2, mul_inv_rev (t₁ * t₂) (c₁ * c₂)]

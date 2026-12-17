@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec13.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
 
 public section
 
@@ -13,7 +17,7 @@ variable {G G' : Type*} [Group G] [Group G']
 @[expose] noncomputable def centralizerEquiv (φ : G ≃* G') (a : G) :
     Subgroup.centralizer ({a} : Set G) ≃* Subgroup.centralizer ({φ a} : Set G') :=
   ((Subgroup.centralizer ({a} : Set G)).equivMapOfInjective φ.toMonoidHom φ.injective).trans
-    (MulEquiv.subgroupCongr (map_centralizer_singleton φ a))
+    (MulEquiv.subgroupCongr (Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ a))
 
 theorem coe_centralizerEquiv_apply (φ : G ≃* G') (a : G) (x : Subgroup.centralizer ({a} : Set G)) :
     ((centralizerEquiv φ a x : Subgroup.centralizer ({φ a} : Set G')) : G') = φ x :=
@@ -65,11 +69,6 @@ theorem starConditionAt_map_iff [Finite G] (φ : G ≃* G') (A : Subgroup G) (a 
     Subgroup.map_le_map_iff_of_injective (f := (centralQuotEquiv φ a).toMonoidHom)
       (centralQuotEquiv φ a).injective]
 
-theorem map_symm_map (φ : G ≃* G') (K : Subgroup G) :
-    (K.map φ.toMonoidHom).map φ.symm.toMonoidHom = K := by
-  rw [Subgroup.map_map, show φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id G from
-    MonoidHom.ext φ.symm_apply_apply, Subgroup.map_id]
-
 theorem map_mem_omegaA [Finite G] (φ : G ≃* G') {A F : Subgroup G} (hF : F ∈ omegaA A) :
     F.map φ.toMonoidHom ∈ omegaA (A.map φ.toMonoidHom) := by
   obtain ⟨hFA, hF3, a, rfl, ha⟩ := hF
@@ -82,28 +81,17 @@ theorem mem_omegaA_map_iff [Finite G] (φ : G ≃* G') {A F : Subgroup G} :
   refine ⟨fun h => ?_, map_mem_omegaA φ⟩
   have : Finite G' := Finite.of_equiv G φ.toEquiv
   have h' := map_mem_omegaA φ.symm h
-  rwa [map_symm_map, map_symm_map] at h'
+  rwa [map_symm_map_mulEquiv, map_symm_map_mulEquiv] at h'
 
 theorem mem_omegaA_map_conj_iff [Finite G] (g : G) {A F : Subgroup G} :
     F.map (MulAut.conj g).toMonoidHom ∈ omegaA (A.map (MulAut.conj g).toMonoidHom) ↔
       F ∈ omegaA A :=
   mem_omegaA_map_iff (MulAut.conj g)
 
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) : A.map (MulAut.conj g).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    simpa [mul_assoc] using this
-
 theorem map_conj_mem_omegaA_iff [Finite G] {A F : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (A : Set G)) :
     F.map (MulAut.conj g).toMonoidHom ∈ omegaA A ↔ F ∈ omegaA A := by
-  conv_lhs => rw [← map_conj_eq_of_mem_normalizer hg]
+  conv_lhs => rw [← map_conj_eq_of_mem_normalizer' hg]
   exact mem_omegaA_map_conj_iff g
 
 theorem image_sectionCentralizer (φ : G ≃* G') (A X Y : Subgroup G) :
@@ -155,7 +143,7 @@ theorem congr_thetaQuotMulAut [Finite G] [Finite G'] (φ : G ≃* G') (L : Subgr
     congr 1
     apply Subtype.ext
     change φ ((L.normalizerMonoidHom ⟨h, hN⟩ x : L) : G) = φ h * φ (x : G) * (φ h)⁻¹
-    rw [Sec4.normalizerMonoidHom_apply_coe, map_mul, map_mul, map_inv]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, map_mul, map_mul, map_inv]
 
 theorem map_autThetaQuot [Finite G] [Finite G'] (φ : G ≃* G') (H L : Subgroup G) :
     (Sec4.autThetaQuot H L).map (MulAut.congr (thetaQuotEquiv φ L)).toMonoidHom =
@@ -171,28 +159,6 @@ theorem map_autThetaQuot [Finite G] [Finite G'] (φ : G ≃* G') (H L : Subgroup
     obtain ⟨h', hN', ⟨h, hH, rfl⟩, rfl⟩ := Sec4.mem_autThetaQuot_iff.mp hσ
     have hN := (map_mem_normalizer_iff φ).mp hN'
     exact ⟨_, Sec4.mem_autThetaQuot_iff.mpr ⟨h, hN, hH, rfl⟩, congr_thetaQuotMulAut φ L hN hN'⟩
-
-theorem thetaAlpha_subgroupOf_map_ne_bot_iff {M M' : Type*} [Group M] [Group M'] [Finite M]
-    (Ψ : M ≃* M') (X Y : Subgroup M) :
-    thetaAlpha 3 ((X.map Ψ.toMonoidHom).subgroupOf (Y.map Ψ.toMonoidHom)) ≠ ⊥ ↔
-      thetaAlpha 3 (X.subgroupOf Y) ≠ ⊥ := by
-  have : Finite M' := Finite.of_equiv M Ψ.toEquiv
-  let ρ := Y.equivMapOfInjective Ψ.toMonoidHom Ψ.injective
-  have hρ : (X.subgroupOf Y).map ρ.toMonoidHom =
-      (X.map Ψ.toMonoidHom).subgroupOf (Y.map Ψ.toMonoidHom) := by
-    ext z
-    rw [Subgroup.mem_subgroupOf]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y, Subgroup.mem_subgroupOf.mp hy, rfl⟩
-    · intro hz
-      obtain ⟨y, rfl⟩ := ρ.surjective z
-      refine ⟨y, Subgroup.mem_subgroupOf.mpr ?_, rfl⟩
-      obtain ⟨x, hx, hxy⟩ := hz
-      have : x = y := Ψ.injective hxy
-      exact this ▸ hx
-  rw [← hρ, ← thetaAlpha_map_equiv Nat.prime_three, Ne, Ne,
-    Subgroup.map_eq_bot_iff_of_injective _ ρ.injective]
 
 theorem map_mem_lA [Finite G] [Finite G'] (φ : G ≃* G') {A L : Subgroup G} {c : G}
     (hL : L ∈ lA A c) : L.map φ.toMonoidHom ∈ lA (A.map φ.toMonoidHom) (φ c) := by
@@ -221,7 +187,7 @@ theorem mem_lA_map_iff [Finite G] [Finite G'] (φ : G ≃* G') {A L : Subgroup G
     L.map φ.toMonoidHom ∈ lA (A.map φ.toMonoidHom) (φ c) ↔ L ∈ lA A c := by
   refine ⟨fun h => ?_, map_mem_lA φ⟩
   have h' := map_mem_lA φ.symm h
-  rwa [map_symm_map, map_symm_map, MulEquiv.symm_apply_apply] at h'
+  rwa [map_symm_map_mulEquiv, map_symm_map_mulEquiv, MulEquiv.symm_apply_apply] at h'
 
 theorem mem_lA_map_conj_iff [Finite G] (g : G) {A L : Subgroup G} {c : G} :
     L.map (MulAut.conj g).toMonoidHom ∈ lA (A.map (MulAut.conj g).toMonoidHom) (g * c * g⁻¹) ↔
@@ -231,7 +197,7 @@ theorem mem_lA_map_conj_iff [Finite G] (g : G) {A L : Subgroup G} {c : G} :
 theorem map_conj_mem_lA_iff [Finite G] {A L : Subgroup G} {c g : G}
     (hg : g ∈ Subgroup.normalizer (A : Set G)) :
     L.map (MulAut.conj g).toMonoidHom ∈ lA A (g * c * g⁻¹) ↔ L ∈ lA A c := by
-  conv_lhs => rw [← map_conj_eq_of_mem_normalizer hg]
+  conv_lhs => rw [← map_conj_eq_of_mem_normalizer' hg]
   exact mem_lA_map_conj_iff g
 
 theorem map_mem_partTwoT [Finite G] [Finite G'] (φ : G ≃* G') {E : Subgroup G}
@@ -249,13 +215,13 @@ theorem map_mem_partTwoT_iff [Finite G] [Finite G'] (φ : G ≃* G') {E : Subgro
     E.map φ.toMonoidHom ∈ partTwoT G' ↔ E ∈ partTwoT G := by
   refine ⟨fun h => ?_, map_mem_partTwoT φ⟩
   have h' := map_mem_partTwoT φ.symm h
-  rwa [map_symm_map] at h'
+  rwa [map_symm_map_mulEquiv] at h'
 
 theorem map_mem_partTwoE_iff (φ : G ≃* G') {E : Subgroup G} :
     E.map φ.toMonoidHom ∈ partTwoE G' ↔ E ∈ partTwoE G := by
   refine ⟨fun h => ?_, map_mem_partTwoE φ⟩
   have h' := map_mem_partTwoE φ.symm h
-  rwa [map_symm_map] at h'
+  rwa [map_symm_map_mulEquiv] at h'
 
 theorem HypS.of_map [Finite G] [Finite G'] (φ : G ≃* G') {A : Subgroup G}
     (h : HypS (A.map φ.toMonoidHom)) : HypS A := by
@@ -268,7 +234,7 @@ theorem HypS.of_map [Finite G] [Finite G'] (φ : G ≃* G') {A : Subgroup G}
 theorem hypS_map_iff [Finite G] [Finite G'] (φ : G ≃* G') {A : Subgroup G} :
     HypS (A.map φ.toMonoidHom) ↔ HypS A := by
   refine ⟨HypS.of_map φ, fun h => HypS.of_map φ.symm ?_⟩
-  rwa [map_symm_map]
+  rwa [map_symm_map_mulEquiv]
 
 theorem hypS_map_conj_iff [Finite G] (g : G) {A : Subgroup G} :
     HypS (A.map (MulAut.conj g).toMonoidHom) ↔ HypS A :=
@@ -282,12 +248,12 @@ theorem collectionIn_partTwoT_centralizer_map_eq_empty_iff [Finite G] [Finite G'
   constructor
   · rintro h E ⟨hE, hEC⟩
     refine h (E.map φ.toMonoidHom) ⟨map_mem_partTwoT φ hE, ?_⟩
-    rw [← map_centralizer_singleton]
+    rw [← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
     exact Subgroup.map_mono hEC
   · rintro h E ⟨hE, hEC⟩
     refine h (E.map φ.symm.toMonoidHom) ⟨map_mem_partTwoT φ.symm hE, ?_⟩
     have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hEC
-    rwa [map_centralizer_singleton, MulEquiv.symm_apply_apply] at this
+    rwa [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, MulEquiv.symm_apply_apply] at this
 
 theorem HypT.of_map [Finite G] [Finite G'] (φ : G ≃* G') {A : Subgroup G}
     (h : HypT (A.map φ.toMonoidHom)) : HypT A := by
@@ -300,7 +266,7 @@ theorem HypT.of_map [Finite G] [Finite G'] (φ : G ≃* G') {A : Subgroup G}
 theorem hypT_map_iff [Finite G] [Finite G'] (φ : G ≃* G') {A : Subgroup G} :
     HypT (A.map φ.toMonoidHom) ↔ HypT A := by
   refine ⟨HypT.of_map φ, fun h => HypT.of_map φ.symm ?_⟩
-  rwa [map_symm_map]
+  rwa [map_symm_map_mulEquiv]
 
 theorem hypT_map_conj_iff [Finite G] (g : G) {A : Subgroup G} :
     HypT (A.map (MulAut.conj g).toMonoidHom) ↔ HypT A :=

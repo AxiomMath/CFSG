@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152He16B
 public import CFSG.Quasithin.EmptyFaithful.S152He16C
 public import CFSG.Quasithin.EmptyFaithful.S152He9N
 public import CFSG.Quasithin.Vol2.Ch1Chief
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem nonQuasi_commutator_le (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G
   have hFodd : ∀ x ∈ CFSG.fittingSubgroup ↥(modO2Image G₀ Lc), Odd (orderOf x) := by
     intro x hx
     have hx' : x ∈ CFSG.oddCore ↥(modO2Image G₀ Lc) := hFO ▸ hx
-    exact Odd.of_dvd_nat (A312.odd_card_oddCore _) (Subgroup.orderOf_dvd_natCard _ hx')
+    exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _) (Subgroup.orderOf_dvd_natCard _ hx')
   have h3F : ¬ 3 ∣ Nat.card (CFSG.fittingSubgroup ↥(modO2Image G₀ Lc)) := by
     rcases hcase with ⟨p, hp, hp3, -, hF, -⟩ | ⟨-, -, -, hprime⟩
     · rw [card_isElemAbelianOfRank hF]
@@ -61,7 +62,7 @@ theorem nonQuasi_commutator_le (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G
   have hF₁N : G₀ ≤ Subgroup.normalizer (preimageModTwoCore G₀ (fMap G₀ Lc) : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hF₁G).1 hF₁n
   have hcharF : CharTwo (oTwoFIn G₀) :=
-    CFSG.Quasithin.CT.CharTwo.of_normal hchar C2Six.oTwoFIn_le C2Six.normal_oTwoFIn_subgroupOf
+    CharTwo.of_normal hchar C2Six.oTwoFIn_le C2Six.normal_oTwoFIn_subgroupOf
   have hFM : preimageModTwoCore G₀ (fMap G₀ Lc) ≤ M₁ := by
     refine le_of_threePrime h129 hyp hcharF hF₁le hF₁n fun x hx hxF => ?_
     obtain ⟨hx', hmem⟩ := mem_preimageModTwoCore.mp hxF

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroCoordDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRootRefl
 public import CFSG.Sporadic.Bridge.ONSurj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,7 +85,7 @@ private lemma cartanB_last_zmod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {m : �
     (2 : ZMod p)⁻¹ * ((CartanMatrix.B m i last : ℤ) : ZMod p) =
       (if i = last then (1 : ZMod p) else 0) -
         (if i.val + 1 = last.val then 1 else 0) := by
-  have htwo : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hc : (2 : ZMod p)⁻¹ * 2 = 1 := inv_mul_cancel₀ htwo
   have hcneg : (2 : ZMod p)⁻¹ * (-2) = -1 := by
     rw [mul_neg, hc]
@@ -170,7 +171,7 @@ theorem ggCZ_coordsB (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs) {m : ℕ} (hm
   have he_last : (2 : ZMod p) • e last = h last := by
     have hc2 : (2 : ZMod p) * c = 1 := by
       simp only [c]
-      exact mul_inv_cancel₀ (zmod_two_ne_zero hp2)
+      exact mul_inv_cancel₀ (two_ne_zero_of_ne_two hp2)
     simp only [e, hIci_last, Finset.sum_singleton]
     rw [smul_sub, smul_smul, hc2, one_smul, two_smul]
     abel
@@ -208,7 +209,7 @@ theorem ggCZ_coordsB (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs) {m : ℕ} (hm
             simpa [map_smul, smul_eq_mul, hP] using h
           calc α i (e last)
               = c * ((2 : ZMod p) * α i (e last)) := by
-                  rw [← mul_assoc, inv_mul_cancel₀ (zmod_two_ne_zero hp2), one_mul]
+                  rw [← mul_assoc, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2), one_mul]
             _ = c * ((CartanMatrix.B m i last : ℤ) : ZMod p) := by rw [h2e]
         rw [hbase]
         exact cartanB_last_zmod hp2 rfl i
@@ -379,13 +380,13 @@ theorem ggCZ_coordsF4 (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs) {A : Subgrou
   let φ : Fin 4 → Module.Dual (ZMod p) V := ![p0, p1, p2, p3]
   have hc2 : (2 : ZMod p) * c = 1 := by
     simp only [c]
-    exact mul_inv_cancel₀ (zmod_two_ne_zero hp2)
+    exact mul_inv_cancel₀ (two_ne_zero_of_ne_two hp2)
   have hdual : GGCZDual e φ := by
     intro i j
     fin_cases i <;> fin_cases j <;>
       simp [e, φ, e0, e1, e2, e3, p0, p1, p2, p3, c, CartanMatrix.F₄,
         map_add, map_smul, hP] <;>
-      field_simp [zmod_two_ne_zero hp2] <;>
+      field_simp [two_ne_zero_of_ne_two hp2] <;>
       ring
   have he12 : e 1 - e 2 = h 0 := by
     simp [e, e1, e2, e3]

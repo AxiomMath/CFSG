@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.CloseOdd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.CloseU43
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.CloseA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.CloseB
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -105,7 +106,7 @@ theorem closing_core
     (hKX : CFSG.SectionRank.IsKGroupCat X) (d : ThreeLocalData X) : False := by
   obtain ⟨K, hKn, hOK, hcm, hKK⟩ := Close.exists_kernel d
   let kd : Close.KernelData d := ⟨K, hKn, hOK, hcm, hKK⟩
-  have hdisj := hGH1 (X ⧸ CFSG.oddCore X) (hKX.quotient _) (Close.oddCore_quotient_eq_bot X) _
+  have hdisj := hGH1 (X ⧸ CFSG.oddCore X) (hKX.quotient _) (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot X) _
     (Close.orderOf_mk_oddCore_eq_two d.t_ord) d.t_noncentral d.cen_iso
   have hN : (fStar (X ⧸ CFSG.oddCore X)).Normal :=
     CFSG.ComponentClassification.GeneralizedFitting.normal _
@@ -124,11 +125,5 @@ theorem closing_core
         x = 1 := fun x hx => hP.eq_one_of_central (hcen x hx) hx
     exact Close.false_of_prod d kd hM10 hN hP hC
       fun g hg => Close.mem_of_odd_orderOf_prod hP hC hg
-
-theorem closing_abstract
-    (hGH1 : GHLemma53_1) (hOut : OutU43TwoGroup)
-    (hM10 : Nat.card M10 = 720) {X : Type} [Group X] [Finite X]
-    (hKX : CFSG.SectionRank.IsKGroupCat X) (d : ThreeLocalData X) : False :=
-  closing_core hGH1 hOut hM10 hKX d
 
 end CFSG.EvenSporadicStandard.RuStd.S2

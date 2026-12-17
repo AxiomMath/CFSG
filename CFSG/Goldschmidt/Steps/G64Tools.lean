@@ -12,6 +12,16 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.Adapters.Involutions
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Walter.Bender1970.S3.CoreExchangeRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,12 +32,6 @@ open CFSG.Walter
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_eq_card_mul_index {A B : Subgroup G} (hBA : B ≤ A) :
-    Nat.card A = Nat.card B * (B.subgroupOf A).index := by
-  rw [← (B.subgroupOf A).card_mul_index,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBA).toEquiv]
 
 theorem le_iSup_hyperplane {A D : Subgroup G} (hA : CFSG.Open.IsElemAbelian 2 A) (hA1 : A ≠ ⊥)
     (hAD : A ≤ Subgroup.normalizer (D : Set G)) (hDodd : Odd (Nat.card D)) :
@@ -93,7 +97,7 @@ theorem le_of_card_le_of_isCyclic {Z X Y : Subgroup G} {p : ℕ} (hp : p.Prime)
   have hKY : K.map Y.subtype ≤ Y := Subgroup.map_subtype_le K
   have hKcard : Nat.card (K.map Y.subtype) = Nat.card X := by
     rw [Subgroup.card_map_of_injective Y.subtype_injective, hK, hi]
-  rw [← G53.eq_of_le_isCyclic_of_card_eq hZ (hKY.trans hYZ) hXZ hKcard]
+  rw [← eq_of_card_eq_of_le_cyclic hZ (hKY.trans hYZ) hXZ hKcard]
   exact hKY
 
 theorem exists_noncyclic_centralizer {A D : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -107,7 +111,7 @@ theorem exists_noncyclic_centralizer {A D : Subgroup G} {p : ℕ} (hp : p.Prime)
   have hDodd : Odd (Nat.card D) := G62.odd_card_of_isPGroup hp hp2 hDp
   set 𝓗 : Set (Subgroup G) := {B | B ≤ A ∧ (B.subgroupOf A).index = 2} with h𝓗def
   have hcyc1 : ∀ B ∈ 𝓗, IsCyclic (D ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) :=
-    fun B hB => hcon B hB.1 (by rw [card_eq_card_mul_index hB.1, hB.2]; omega)
+    fun B hB => hcon B hB.1 (by rw [card_eq_mul_index hB.1, hB.2]; omega)
   have hcyc2 : ∀ B₁ ∈ 𝓗, ∀ B₂ ∈ 𝓗,
       IsCyclic (D ⊓ Subgroup.centralizer ((B₁ ⊓ B₂ : Subgroup G) : Set G) : Subgroup G) := by
     intro B₁ hB₁ B₂ hB₂
@@ -118,7 +122,7 @@ theorem exists_noncyclic_centralizer {A D : Subgroup G} {p : ℕ} (hp : p.Prime)
     have hidx : ((B₁ ⊓ B₂).subgroupOf A).index ≤ 4 := by
       rw [heq]
       exact Subgroup.index_inf_le.trans (by rw [hB₁.2, hB₂.2])
-    rw [card_eq_card_mul_index (inf_le_left.trans hB₁.1)]
+    rw [card_eq_mul_index (inf_le_left.trans hB₁.1)]
     rw [mul_comm]
     exact Nat.mul_le_mul_right _ hidx
   have hgen := le_iSup_hyperplane hA hA1 hAD hDodd
@@ -132,7 +136,7 @@ theorem exists_noncyclic_centralizer {A D : Subgroup G} {p : ℕ} (hp : p.Prime)
         (inf_le_inf_left _ (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_left)))
         (inf_le_inf_left _ (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_right)))
         (hmax B hB)
-    exact hD (G63.isCyclic_of_le (hcyc1 B₀ hB₀)
+    exact hD (isCyclic_of_le' (hcyc1 B₀ hB₀)
       (hgen.trans (iSup₂_le fun B hBA => iSup_le fun hi => hle B ⟨hBA, hi⟩)))
   · have hD1 : D = ⊥ := le_bot_iff.mp (hgen.trans
       (iSup₂_le fun B hBA => iSup_le fun hi => absurd ⟨B, hBA, hi⟩ h𝓗))
@@ -198,7 +202,7 @@ theorem exists_conj_eq_of_card_eight {A : Subgroup G} (hA : CFSG.Open.IsElemAbel
       have hm' : (m : G) * π * (m : G)⁻¹ = π := by
         have := congrArg Subtype.val (hfix ⟨m, hm⟩)
         rwa [hsmul] at this
-      refine mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rw [hZ, MonoidHom.map_zpowers]
       refine Subgroup.zpowers_le.mpr ?_
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hm']
@@ -250,7 +254,7 @@ theorem exists_conj_eq_of_card_eight {A : Subgroup G} (hA : CFSG.Open.IsElemAbel
       have hVA : V ≤ A := sup_le (Subgroup.zpowers_le.mpr u.2) (Subgroup.zpowers_le.mpr v.2)
       have hNV : N ≤ Subgroup.normalizer (V : Set G) := by
         intro m hm
-        refine mem_normalizer_of_map_conj_le ?_
+        refine mem_normalizer_of_map_le ?_
         rw [hV, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
         refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
         · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← hsmul ⟨m, hm⟩ u]
@@ -271,15 +275,15 @@ theorem exists_conj_eq_of_card_eight {A : Subgroup G} (hA : CFSG.Open.IsElemAbel
         have hdisj : Disjoint (Subgroup.zpowers (u : G)) (Subgroup.zpowers (v : G)) := by
           rw [Subgroup.disjoint_def]
           intro g hgu hgv
-          rcases eq_one_or_eq_of_mem_zpowers hu2 hgu with h1 | h1
+          rcases ProperTwoGeneratedCore.involution_zpowers_elements hu2 hgu with h1 | h1
           · exact h1
-          · rcases eq_one_or_eq_of_mem_zpowers hv2 hgv with h2 | h2
+          · rcases ProperTwoGeneratedCore.involution_zpowers_elements hv2 hgv with h2 | h2
             · exact h2
             · exact absurd (Subtype.ext (h1.symm.trans h2)) huv
         have hcomm : Subgroup.zpowers (u : G) ≤
             Subgroup.normalizer (Subgroup.zpowers (v : G) : Set G) := by
           refine Subgroup.zpowers_le.mpr ((Subgroup.centralizer_le_normalizer _) ?_)
-          rw [centralizer_zpowers_eq', Subgroup.mem_centralizer_singleton_iff]
+          rw [centralizer_zpowers_om, Subgroup.mem_centralizer_singleton_iff]
           exact congrArg Subtype.val (mul_comm u v)
         have hcardV : Nat.card V = 4 := by
           rw [hV, sup_comm, card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hcomm hdisj.symm,
@@ -369,7 +373,7 @@ theorem le_centralizer_oddCoreOf {H : Subgroup G} {a : G} (haH : a ∈ H) (ha2 :
   have h7 : ⁅O, Subgroup.zpowers a⁆ = ⊥ := le_bot_iff.mp (h5 ▸ h6)
   have h8 : O ≤ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp h7
-  rwa [centralizer_zpowers_eq'] at h8
+  rwa [centralizer_zpowers_om] at h8
 
 variable {S : Sylow 2 G} {A : Subgroup G}
 
@@ -378,7 +382,7 @@ theorem eq_centralizer (hG : GoldSetting G S A) {a : G} (ha : a ∈ A) (ha1 : a 
     (hCH : Subgroup.centralizer ({a} : Set G) ≤ H) (haF : a ∈ generalizedFittingSubgroupOf H)
     (hAF : ∀ b ∈ A, b ∈ generalizedFittingSubgroupOf H → b = 1 ∨ b = a) :
     H = Subgroup.centralizer ({a} : Set G) := by
-  obtain ⟨-, -, T, hTSyl, hAT, hcl, -⟩ := G62.isSStarIn_of_le hG hH hAH
+  obtain ⟨-, -, T, hTSyl, hAT, hcl, -⟩ := G73.isSStarIn hG hH hAH
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ha2 : a * a = 1 := by rw [← pow_two]; exact hG.elem.2 a ha
   have haord : orderOf a = 2 := orderOf_eq_prime (hG.elem.2 a ha) ha1
@@ -435,13 +439,13 @@ theorem eq_centralizer (hG : GoldSetting G S A) {a : G} (ha : a ∈ A) (ha1 : a 
     ⟨Subgroup.map_subtype_le _, fun _ hh _ hy => Balance.conj_mem_oddCoreOf hh hy⟩
   have hFOn : IsNormalIn (CFSG.fittingSubgroupOf (oddCoreOf H)) H := by
     refine G63.isNormalIn_of_le_normalizer ((fittingSubgroupOf_isNormalIn _).1.trans hOn.1)
-      fun h hh => G53.mem_normalizer_fittingSubgroupOf (le_normalizer_of_isNormalIn hOn hh)
+      fun h hh => G53.mem_normalizer_fittingSubgroupOf (GorensteinWalter.le_normalizer_of_isNormalIn_local hOn hh)
   have hFOodd : Odd (Nat.card (CFSG.fittingSubgroupOf (oddCoreOf H))) :=
     Odd.of_dvd_nat (Balance.odd_card_oddCoreOf H)
       (Subgroup.card_dvd_of_le (fittingSubgroupOf_isNormalIn _).1)
   have hO : oddCoreOf H ≤ Subgroup.centralizer ({a} : Set G) :=
     le_centralizer_oddCoreOf haH ha2 (le_centralizer_of_forall hcq hFOn
-      (CFSG.fittingSubgroupOf_isNilpotent _) hFOodd)
+      (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _) hFOodd)
   refine le_antisymm (fun h hh => ?_) hCH
   obtain ⟨c, hc, k, hk, hck⟩ := hfact ⟨h, hh⟩
   have hc' : (c : G) * a = a * c := by
@@ -463,7 +467,7 @@ theorem fstarZero_conjBy (H : Subgroup G) (g : G) :
       (Subgroup.centralizer (X : Set G)).conjBy g := by
     intro X
     show _ = Subgroup.map _ _
-    rw [map_centralizer_mulEquiv]
+    rw [map_centralizer_set]
     rfl
   have hF : CFSG.fittingSubgroupOf (H.conjBy g) =
       (CFSG.fittingSubgroupOf H).map (MulAut.conj g).toMonoidHom :=

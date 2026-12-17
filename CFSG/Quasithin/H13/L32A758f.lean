@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A758e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,11 +29,11 @@ theorem mem_V2 (C : Ctx753 T L V K) (hMod : StmtL32NModule) {V₂ : Subgroup G}
   obtain ⟨hVe, -, -, hV1, -⟩ := hMod G T L V C.hyp.hyp C.hyp.fsu
   obtain ⟨hV₁V₂, hV₂V, -, hV₂4⟩ := hV₂
   by_cases hvV1 : v ∈ fsuV1 T V
-  · rcases M755.eq_one_or_eq_of_card_two C.card_V1 hz1 hzne hvV1 with h | h
+  · rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 hz1 hzne hvV1 with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
   · have hwv := inv_mul_mem_of_two hV₁V₂ (by rw [hV1, hV₂4]) hw₀ hv hw₀1 hvV1
-    rcases M755.eq_one_or_eq_of_card_two C.card_V1 hz1 hzne hwv with h | h
+    rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 hz1 hzne hwv with h | h
     · right; right; left
       rw [inv_mul_eq_one] at h
       exact h.symm
@@ -143,7 +144,7 @@ theorem false_of_data
     (hV₂ : A6.IsV2 T V V₂) (h13314 : A6.Stmt13_3_14) (h1222 : Stmt12_2_2)
     {γ γ' : F8.Geom T L (hz T V)} {g k : ↥((L ⊔ T) ⊔ hz T V)}
     (N : Not1471 T L V (hz T V) γ γ' g k) : False := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   obtain ⟨-, -, -, k₁, -, N₁, hA0₁⟩ := C.exists_A0' E hG h13322 hMod hVL hV₂ h13314 h1222 N
   obtain ⟨δ, δ', k₂, h₀, y, N₂, hyU, hyU₂, -, -, hyV1, hyV1₂⟩ :=
@@ -154,9 +155,9 @@ theorem false_of_data
   set x₃ := (h₀' : G) * k₂ with hx₃
   obtain ⟨y', hy'⟩ : ∃ y' : G, y' = y * l₂⁻¹ := ⟨_, rfl⟩
   have hHU : conjSub l₂⁻¹ (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ (inv_mem hl₂H))
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ (inv_mem hl₂H))
   have hHV1 : conjSub l₂⁻¹ (fsuV1 T V) = fsuV1 T V :=
-    conjSub_eq_self_iff.mpr (C.hF98.H_normalizes_V₁ (inv_mem hl₂H))
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (C.hF98.H_normalizes_V₁ (inv_mem hl₂H))
   have hyx : y' * x₃ = y * ((h₀ : G) * k₂) := by rw [hy', hx₃, hh₀']; group
   have hR1 : conjSub y' (conjClosure V (hz T V)) = conjSub x (conjClosure V (hz T V)) := by
     rw [hy', conjSub_mul, hHU, hyU]
@@ -198,7 +199,7 @@ theorem false_of_data
     by_contra ht1
     apply hV1α
     intro v hv
-    rcases M755.eq_one_or_eq_of_card_two C.card_V1 ht ht1 hv with rfl | rfl
+    rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 ht ht1 hv with rfl | rfl
     · exact one_mem _
     · exact htα
   have hff : f₁ = f₂ := by
@@ -275,7 +276,7 @@ theorem false_of_data
           by_contra hne
           apply hV1α₃
           intro v hv
-          rcases M755.eq_one_or_eq_of_card_two C.card_V1 h1 hne hv with rfl | rfl
+          rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 h1 hne hv with rfl | rfl
           · exact one_mem _
           · exact hconjα ha
         have := congrArg (fun t => y' * t * y'⁻¹) h3

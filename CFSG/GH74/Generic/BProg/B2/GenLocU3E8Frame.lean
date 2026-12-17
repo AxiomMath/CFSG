@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3E8Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -72,29 +74,11 @@ theorem exists_perm_of_ne (k₁ k₃ : Fin 3) (h : k₁ ≠ k₃) :
   decide
 
 omit [Fact p.Prime] [Finite F] [CharP F p] in
-theorem mul_diag_apply {A B : Matrix (Fin 3) (Fin 3) F} (hA : A.IsDiag) (u : Fin 3) :
-    (A * B) u u = A u u * B u u := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single u]
-  · intro k _ hk
-    rw [hA hk.symm, zero_mul]
-  · simp
-
-omit [Fact p.Prime] [Finite F] [CharP F p] in
-theorem gl_diag_comm {A B : GL (Fin 3) F} (hA : ((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).IsDiag)
-    (hB : ((B : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).IsDiag) : A * B = B * A := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul]
-  refine diag_comm_of hA fun i j => ?_
-  by_cases hij : i = j
-  · rw [hij, mul_comm]
-  · rw [hB hij, mul_zero, zero_mul]
-
-omit [Fact p.Prime] [Finite F] [CharP F p] in
 theorem oddAt_of_A0 (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) {J : Type} [Group J]
     {θ : ↥(unitarySU p f F 3) →* J} (hθ : IsCover h θ) {A : Type} [Group A] (α : A →* MulAut J)
     (hsq : ∀ a : A, a * a = 1) {a : A} {Δ : GL (Fin 3) F} (hl : IsLift θ Δ 1 (α a)) (hD : DU h Δ)
     (hne : α a ≠ 1) : ∃ k, OddAt (fun u => (Δ : Matrix (Fin 3) (Fin 3) F) u u) k := by
-  have h2 : (2 : F) ≠ 0 := GenLocU3Desc.two_ne_zero' h hp2
+  have h2 : (2 : F) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hker : θ.ker ≤ Subgroup.center ↥(unitarySU p f F 3) := by
     rw [hθ.ker]; exact unitaryScalars_le_center h 3
   have hPerf : Group.IsPerfect ↥(unitarySU p f F 3) :=

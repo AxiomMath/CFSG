@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPCz
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOdd
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReducedBAux
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -54,7 +55,7 @@ theorem D1CzReduced.exists_omega (hc : D1CzReduced p M z T Pbar K) (hL2 : KFactC
     obtain ⟨n, hn⟩ := Pbar.isPGroup ⟨g, hg⟩
     have hgn : g ^ p ^ n = 1 := by simpa using congrArg Subtype.val hn
     exact (commute_of_mem_normalizer_zpowers_of_pow_prime_pow hp htp
-      (mem_normalizer_zpowers_of_mem_zpowers hgt) hgn).symm
+      (mem_normalizer_zpowers_of_mem hgt) hgn).symm
   ·
     obtain ⟨TK, hTK⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Pbar hKn.isSubnormal
     have hfix : ∀ x ∈ (TK : Subgroup K), MulAut.conjNormal (H := K) g x = x := by

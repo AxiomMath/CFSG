@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofAutQ8
 import CFSG.RankThree.PartTwo.Sec18.Item186a
 import CFSG.GroupTheory.WielandtProductBasic
 public import CFSG.RankThree.PartTwo.Sec20.OneBasics
+import CFSG.GH74.GLS.Stage2.Bender.Thm1.Prop67
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -15,16 +18,6 @@ open CFSG.RankThree.PartTwo.Late
 open CFSG.Assembly.RankThreeEven (projSL)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem centralizer_le_normalizer_zpowers (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  intro x hx
-  apply CFSG.GroupTheory.WielandtProduct.mem_normalizer_of_forall_conj_mem
-  intro z hz
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [(Commute.zpow_right (show Commute x c from Subgroup.mem_centralizer_singleton_iff.mp hx)
-    i).eq, mul_inv_cancel_right]
-  exact Subgroup.zpow_mem_zpowers c i
 
 theorem le_centralizer_of_sec18H {A M H : Subgroup G} {c : G} (hH : Sec18.Sec18H G A M H c) :
     A ≤ Subgroup.centralizer ({c} : Set G) := by
@@ -37,7 +30,7 @@ theorem le_centralizer_of_sec18H {A M H : Subgroup G} {c : G} (hH : Sec18.Sec18H
 theorem centralizer_le_normalizer_lc (h1842 : Sec18.Item184_2) {A M H : Subgroup G} {c : G}
     (hH : Sec18.Sec18H G A M H c) :
     Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Sec18.lc H c : Set G) :=
-  (centralizer_le_normalizer_zpowers c).trans (Sec18.normalizer_zpowers_le_normalizer_lc h1842 hH)
+  (Sec10.Sec10XSteps.centralizer_le_normalizer_zpowers c).trans (Sec18.normalizer_zpowers_le_normalizer_lc h1842 hH)
 
 theorem inf_le_lc {A M H : Subgroup G} {c : G} (hH : Sec18.Sec18H G A M H c) :
     A ⊓ inSubgroup perfectResidual H ≤ Sec18.lc H c :=
@@ -88,7 +81,7 @@ theorem card_map_inf_lc
   have hBLc : B ≤ Lc := inf_le_lc hH
   have hB3 : IsPGroup 3 (B.subgroupOf Lc) :=
     (Sec18.SylowFusion.isSylowOf_lc h1812 h1841 hH).isPGroup.comap_subtype
-  have h1 := Sec20.card_eq_card_map_mul_inf_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥Lc))
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥Lc))
     (B.subgroupOf Lc)
   rw [QuotientGroup.ker_mk', Sec20.card_inf_eq_one_of_isPGroup hB3 CFSG.pCore_isPGroup, mul_one,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBLc).toEquiv,
@@ -117,7 +110,7 @@ theorem normalizer_map_le_map_inf_lc (h1842 : Sec18.Item184_2) {A M H : Subgroup
       exact ⟨b.2, hAM hb.1⟩
     · intro b hb
       rw [Subgroup.mem_subgroupOf]
-      exact ⟨b.2, hO2 ((Sec18.mem_pCore_iff_mem_pCoreOf b).mp hb)⟩
+      exact ⟨b.2, hO2 ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf b).mp hb)⟩
   refine ⟨y * m, ((Lc ⊓ M).subgroupOf Lc).mul_mem (hle hy) ?_, rfl⟩
   rw [Subgroup.mem_subgroupOf]
   exact ⟨m.2, hNB hm⟩
@@ -136,7 +129,7 @@ theorem map_inf_lc_ne_top (h1842 : Sec18.Item184_2) {A M H : Subgroup G} {c : G}
     rw [hφ, QuotientGroup.ker_mk']
     intro x hx
     rw [hY', Subgroup.mem_subgroupOf]
-    exact ⟨x.2, hO2 ((Sec18.mem_pCore_iff_mem_pCoreOf x).mp hx)⟩
+    exact ⟨x.2, hO2 ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf x).mp hx)⟩
   intro htop
   have hLcM : Lc ≤ M := by
     intro x hxL
@@ -191,7 +184,7 @@ theorem isSylowOf_inf_lc (h1842 : Sec18.Item184_2) {A M H T : Subgroup G} {c : G
   refine hT.inf_of_le_normalizer ?_ ?_
   · exact le_inf inf_le_right (inf_le_left.trans (Sec18.SylowFusion.lc_le_centralizer H c))
   · intro g hg
-    exact Sec20.mem_normalizer_inf_of_mem (centralizer_le_normalizer_lc h1842 hH hg.2)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (centralizer_le_normalizer_lc h1842 hH hg.2)
       (Subgroup.le_normalizer hg.1)
 
 section Certified
@@ -229,7 +222,7 @@ theorem card_map_sylow_eq_eight (h1812 : Sec18.Item181_2) (h1841 : Sec18.Item184
   rw [hsylQ.card_eq, h72]
   have : (72 : ℕ).factorization 2 = 3 := by
     rw [show (72 : ℕ) = 2 ^ 3 * 9 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [this]
   norm_num
@@ -261,7 +254,7 @@ theorem mem_normalizer_of_rho_eq_one {K B : Subgroup G} (hBK : B ≤ K)
     {y : Subgroup.normalizer (K : Set G)} (hy : rho K y = 1) :
     (y : G) ∈ Subgroup.normalizer ((B ⊔ CFSG.Open.pCoreOf 2 K : Subgroup G) : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply Sec20.mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨b, hb, rfl⟩
@@ -269,7 +262,7 @@ theorem mem_normalizer_of_rho_eq_one {K B : Subgroup G} (hBK : B ≤ K)
     have h1 := rho_apply_mk K y ⟨b, hbK⟩
     rw [hy, MulAut.one_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq] at h1
-    have h2 := (Sec18.mem_pCore_iff_mem_pCoreOf _).mp h1
+    have h2 := (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp h1
     change (y : G) * b * (y : G)⁻¹ ∈ B ⊔ CFSG.Open.pCoreOf 2 K
     have h3 : (y : G) * b * (y : G)⁻¹ = b * ((b : G)⁻¹ * ((y : G) * b * (y : G)⁻¹)) := by group
     rw [h3]

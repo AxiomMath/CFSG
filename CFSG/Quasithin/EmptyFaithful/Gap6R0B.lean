@@ -104,7 +104,7 @@ theorem pCoreOf_two_autSub_eq_bot [Finite V] (hsyl : Tb ∈ sylow2Of X)
     have := hW g⁻¹ (X.inv_mem hg) (g u) hu
     simpa using this
   have hTsyl : IsSylowTwoOf (autSub Tb W) (autSub X W) := autSub_mem_sylow2Of hsyl hXW
-  have hQT : pCoreOf 2 (autSub X W) ≤ autSub Tb W := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hQT : pCoreOf 2 (autSub X W) ≤ autSub Tb W := F53Push.pCoreOf_le_of_sylow hTsyl
   rw [eq_bot_iff]
   intro q hq
   rw [Subgroup.mem_bot]

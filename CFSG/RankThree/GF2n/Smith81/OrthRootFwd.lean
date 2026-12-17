@@ -166,7 +166,7 @@ theorem qU_eq_zero_of_img_eq (hcB : Ctx M Q Z B) (hno : NoA2 Q Z (LB M Q B))
       by_contra h
       exact hu₀ ((smul_eq_zero.mp (congrArg Prod.snd h0)).resolve_left h)
     exact hc₀ (funext fun i => by fin_cases i <;> simp [hc0, hc1])
-  exact qU_eq_zero_of_pure hcB hcB hno (le_Lgen_self M (LB M Q B)) hD hF hAct hn hb hb1 hc₀ hu₀
+  exact qU_eq_zero_of_pure hcB hcB hno (le_Lgen_aux M (LB M Q B)) hD hF hAct hn hb hb1 hc₀ hu₀
     hpb
 
 theorem orthFrame_of_tensor (hcB : Ctx M Q Z B)

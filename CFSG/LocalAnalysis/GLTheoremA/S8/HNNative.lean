@@ -14,6 +14,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofNarrow
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofTools
 public import Certificates.Certificate8007
 public import Certificates.Certificate8008
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -34,7 +36,7 @@ theorem orderOf_tri012A : orderOf tri012A = 3 := by
 theorem quasisimple_of_equiv_simple {S A : Type} [Group S] [Group A] [Finite A] [IsSimpleGroup S]
     (e : A ≃* S) (h : ¬ (Nat.card A).Prime) : CFSG.Open.IsQuasisimple A := by
   have : IsSimpleGroup A := e.isSimpleGroup_congr.2 inferInstance
-  exact isQuasisimple_of_simple_nonab (exists_noncomm_of_simple h)
+  exact UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card h)
 
 theorem hn_of_embedding {Y : Type} [Group Y] [Finite Y] (φ : alternatingGroup (Fin 12) →* Y)
     (hφ : Function.Injective φ)
@@ -90,7 +92,7 @@ theorem hn_of_iso {Y Q : Type} [Group Y] [Finite Y] [Group Q] (e : Y ≃* Q)
       UniqComp (Subgroup.centralizer ({yb} : Set Y) ⊓ Subgroup.normalizer (Tb : Set Y)) A8 ∧
       Nonempty (A8 ≃* alternatingGroup (Fin 8)) := by
   refine hn_of_embedding (e.symm.toMonoidHom.comp ι) (e.symm.injective.comp hι) ?_
-  rw [MonoidHom.comp_apply, hs, MulEquiv.coe_toMonoidHom, centralizer_map_equiv e.symm, hCs,
+  rw [MonoidHom.comp_apply, hs, MulEquiv.coe_toMonoidHom, centralizer_map e.symm, hCs,
     Subgroup.map_map]
 
 

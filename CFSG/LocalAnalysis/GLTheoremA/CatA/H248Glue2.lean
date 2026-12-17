@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H248Glue1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,16 +15,6 @@ open scoped commutatorElement
 instance centerCommGroup (E : Type) [Group E] : CommGroup (Subgroup.center E) :=
   { (inferInstance : Group (Subgroup.center E)) with
     mul_comm := fun a b => Subtype.ext (Subgroup.mem_center_iff.mp b.2 a.1) }
-
-theorem eq_one_of_hom_to_comm {E A : Type} [Group E] [CommGroup A] (hperf : commutator E = ⊤)
-    (f : E →* A) (x : E) : f x = 1 := by
-  have hker : commutator E ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)
-  have hx : x ∈ commutator E := by rw [hperf]; exact Subgroup.mem_top x
-  exact (MonoidHom.mem_ker).mp (hker hx)
 
 theorem center_eq_comap_of_perfect {E F : Type} [Group E] [Group F] (φ : E →* F)
     (hφ : Function.Surjective φ) (hperf : commutator E = ⊤)
@@ -59,7 +52,7 @@ theorem center_eq_comap_of_perfect {E F : Type} [Group E] [Group F] (φ : E →*
             _ = (x * a * x⁻¹ * a⁻¹) * (x * b * x⁻¹ * b⁻¹) := by rw [hcomm]; group }
     have hall : ∀ e : E, ⁅x, e⁆ = 1 := by
       intro e
-      have h2 : ψ e = 1 := eq_one_of_hom_to_comm hperf ψ e
+      have h2 : ψ e = 1 := nk_hom_comm_trivial hperf ψ e
       exact congrArg Subtype.val h2
     exact Subgroup.mem_center_iff.mpr (fun g => (commutatorElement_eq_one_iff_mul_comm.mp (hall g)).symm)
 
@@ -74,21 +67,13 @@ theorem map_center_le {E : Type} [Group E] (α : E ≃* E) :
   simp only [MulEquiv.coe_toMonoidHom]
   rw [← map_mul, ← map_mul, hz']
 
-theorem map_center_eq {E : Type} [Group E] (α : E ≃* E) :
-    Subgroup.map α.toMonoidHom (Subgroup.center E) = Subgroup.center E := by
-  apply le_antisymm (map_center_le α)
-  intro y hy
-  have h1 : α.symm y ∈ Subgroup.center E :=
-    map_center_le α.symm (Subgroup.mem_map_of_mem _ hy)
-  exact ⟨α.symm y, h1, by simp⟩
-
 def centerQuotAut {E : Type} [Group E] (α : E ≃* E) :
     (E ⧸ Subgroup.center E) ≃* (E ⧸ Subgroup.center E) :=
-  QuotientGroup.congr (Subgroup.center E) (Subgroup.center E) α (map_center_eq α)
+  QuotientGroup.congr (Subgroup.center E) (Subgroup.center E) α (RankThree.PartOne.KCOrthogonalDescent.map_center_equiv α)
 
 theorem centerQuotAut_mk {E : Type} [Group E] (α : E ≃* E) (x : E) :
     centerQuotAut α (QuotientGroup.mk x) = QuotientGroup.mk (α x) :=
-  QuotientGroup.congr_mk _ _ α (map_center_eq α) x
+  QuotientGroup.congr_mk _ _ α (RankThree.PartOne.KCOrthogonalDescent.map_center_equiv α) x
 
 def centerQuotAutHom (E : Type) [Group E] : MulAut E →* MulAut (E ⧸ Subgroup.center E) where
   toFun α := centerQuotAut α
@@ -135,7 +120,7 @@ theorem centerQuotAutHom_injective (E : Type) [Group E] (hperf : commutator E = 
           _ = (z⁻¹ * (y⁻¹ * α y) * z) * (z⁻¹ * α z) := by group
           _ = (y⁻¹ * α y) * (z⁻¹ * α z) := by rw [key] }
   ext y
-  have h3 : g y = 1 := eq_one_of_hom_to_comm hperf g y
+  have h3 : g y = 1 := nk_hom_comm_trivial hperf g y
   have h4 : y⁻¹ * α y = 1 := congrArg Subtype.val h3
   have h5 : α y = y := by
     have := congrArg (fun t => y * t) h4

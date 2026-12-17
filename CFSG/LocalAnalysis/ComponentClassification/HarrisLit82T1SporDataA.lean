@@ -14,6 +14,9 @@ public import CFSG.Walter.Models
 public import CFSG.RankThree.PartTwo.Census.Sporadic.J3
 public import CFSG.Sporadic.SmallOddCore.HSLocal
 public import CFSG.Sporadic.SmallOddCore.HeLocal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -48,7 +51,7 @@ theorem selfCent_not_mem_of_simple {S : Type*} [Group S] {t : S} (ht : orderOf t
     {B : Subgroup ↥(centralizer ({t} : Set S))} (hs : IsSimpleGroup ↥B)
     (hna : ∃ a b : ↥B, a * b ≠ b * a) : selfCent t ∉ B := by
   intro htB
-  have hZ : center ↥B = ⊥ := CatLeaf.center_eq_bot_of_simple hna
+  have hZ : center ↥B = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hc : (⟨selfCent t, htB⟩ : ↥B) ∈ center ↥B := by
     rw [mem_center_iff]
     intro g
@@ -59,25 +62,6 @@ theorem selfCent_not_mem_of_simple {S : Type*} [Group S] {t : S} (ht : orderOf t
   have h1 : t = 1 := congrArg (fun x : ↥B => ((x : ↥(centralizer ({t} : Set S))) : S)) hc
   rw [h1, orderOf_one] at ht
   exact absurd ht (by norm_num)
-
-theorem isComponentOf_map {S : Type*} [Group S] {t : S}
-    {B : Subgroup ↥(centralizer ({t} : Set S))} (hB : IsComponent B) :
-    Assembly.IsComponentOf (B.map (centralizer ({t} : Set S)).subtype)
-      (centralizer ({t} : Set S)) := by
-  rw [LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
-    (map_subtype_le B)]
-  have h : (B.map (centralizer ({t} : Set S)).subtype).subgroupOf (centralizer ({t} : Set S)) =
-      B := Subgroup.comap_map_eq_self_of_injective (centralizer ({t} : Set S)).subtype_injective B
-  rw [h]
-  exact hB
-
-theorem card_quotient_center_map {S : Type*} [Group S] {t : S}
-    (B : Subgroup ↥(centralizer ({t} : Set S))) :
-    Nat.card (↥(B.map (centralizer ({t} : Set S)).subtype) ⧸
-      center ↥(B.map (centralizer ({t} : Set S)).subtype)) = Nat.card (↥B ⧸ center ↥B) :=
-  (Nat.card_congr (QuotientGroup.congr _ _
-    (B.equivMapOfInjective _ (centralizer ({t} : Set S)).subtype_injective)
-    (Subgroup.map_center_eq _)).toEquiv).symm
 
 theorem sporT1Data_M12
     : SporT1Data .M12 where
@@ -178,7 +162,7 @@ theorem sporT1Data_He
   oddCore := fun S _ _ _ _ e t ht => by
     let ψ : S ≃* Sporadic.HeldB.heP := e.trans Sporadic.HeldB.heEquivP
     rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
-    exact Sporadic.HeldB.oddCore_eq_bot_of_mulEquiv
+    exact EvenSporadicStandard.Induction.oddCore_eq_bot_of_equiv
       ((RestrictedStd.Spor.centralizerEquiv ψ t).trans
         (RestrictedStd.Spor.centralizerSubtypeEquiv _ (ψ t)))
       (Sporadic.HeldB.heP_centralizerIn_oddCore (ψ t).2
@@ -186,7 +170,7 @@ theorem sporT1Data_He
   comps := fun S _ _ _ _ e t ht B hB _ => by
     have h := Sporadic.SmallOddCore.cti_he_involution_local_components_simple_quotient_order
       ⟨e⟩ ht (isComponentOf_map hB)
-    rw [card_quotient_center_map] at h
+    rw [card_quotient_center_map_centralizer] at h
     rw [h]
     exact fun hi => not_oddLieOrder_L34 hi.oddLieOrder
 

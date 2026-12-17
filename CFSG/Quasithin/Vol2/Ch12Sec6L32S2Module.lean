@@ -32,7 +32,7 @@ theorem leafModule_of_inputs
   have hKH : K ≤ H := le_of_mem_cComp h.K_cComp
   have hTH : T ≤ H := h.T_le_H
   have hq := isQuasisimple_KQ h
-  have hcQZ := A5.card_of_isPSL34 hPSL
+  have hcQZ := Ch1Four.card_of_isPSL_three_four hPSL
   have hcQ : Nat.card (KQ K) = 20160 * Nat.card (Subgroup.center (KQ K)) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center (KQ K)), hcQZ]
   obtain ⟨I, hV₁I, hIU, W, hW, hirrU⟩ := exists_isIrrPlusTildeU h
@@ -78,7 +78,7 @@ theorem leafModule_of_inputs
       Nat.card ↥(autIH F.V1 I H K) = 60480 := by
     have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center ↥(autIH F.V1 I H K))
-    rw [A5.card_of_isPSL34 hL'34] at hc
+    rw [Ch1Four.card_of_isPSL_three_four hL'34] at hc
     rcases (Nat.dvd_prime Nat.prime_three).mp hdZ3 with h1 | h1
     · exfalso
       have hb : Subgroup.center ↥(autIH F.V1 I H K) = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
@@ -239,7 +239,7 @@ theorem leafModule_of_inputs
       simp [MulAut.mul_apply]
     have hcZ : Nat.card (Subgroup.center ↥Lk) = 3 := by
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥Lk)
-      rw [hcL, A5.card_of_isPSL34 hL'34] at h1
+      rw [hcL, Ch1Four.card_of_isPSL_three_four hL'34] at h1
       omega
     have hzZ : (⟨z, hzL⟩ : ↥Lk) ∈ Subgroup.center ↥Lk := by
       rw [Subgroup.mem_center_iff]

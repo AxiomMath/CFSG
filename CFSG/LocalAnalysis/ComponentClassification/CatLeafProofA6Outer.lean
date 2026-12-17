@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofA6Core
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddTriality
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
 public import CFSG.Walter.Ree.Model.Fusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -79,8 +80,8 @@ theorem oddReeA6Form_holds
   have hCmap : (Γ ⊓ Subgroup.centralizer {(t₀ : ModGL ReeTag.G2.tag K)}).map
       (MulAut.conj g).toMonoidHom = C := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
-      LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgΓ),
-      LocalAnalysis.ComponentInitial.map_centralizer_singleton, MulAut.conj_apply, hgt]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hgΓ),
+      map_centralizer_singleton_apply, MulAut.conj_apply, hgt]
     rfl
   have hfixmap : (fixedSubgroup (MulAut.conj t₀)).map Γ.subtype =
       Γ ⊓ Subgroup.centralizer {(t₀ : ModGL ReeTag.G2.tag K)} := by
@@ -173,7 +174,7 @@ theorem oddTrialityOuterA6Form_holds
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβo : β ∉ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∉ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨-, hex, ⟨Θ, hΘ, -, hker, hinv⟩, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Pattern
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,41 +16,6 @@ open Subgroup CFSG
 open scoped Pointwise
 
 section Aux
-
-theorem nonempty_centralizer_equiv_of_isConj' {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nonempty (↥(centralizer ({a} : Set G)) ≃* ↥(centralizer ({b} : Set G))) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have key : ∀ g : G, g ∈ centralizer ({a} : Set G) → c * g * c⁻¹ ∈ centralizer ({b} : Set G) := by
-    intro g hg
-    rw [mem_centralizer_singleton_iff] at hg ⊢
-    rw [← hc]
-    calc c * g * c⁻¹ * (c * a * c⁻¹) = c * (g * a) * c⁻¹ := by group
-      _ = c * (a * g) * c⁻¹ := by rw [hg]
-      _ = c * a * c⁻¹ * (c * g * c⁻¹) := by group
-  have key' : ∀ g : G, g ∈ centralizer ({b} : Set G) → c⁻¹ * g * c ∈ centralizer ({a} : Set G) := by
-    intro g hg
-    rw [mem_centralizer_singleton_iff] at hg ⊢
-    have hg' : g * (c * a * c⁻¹) = (c * a * c⁻¹) * g := by rw [hc]; exact hg
-    calc c⁻¹ * g * c * a = c⁻¹ * (g * (c * a * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * a * c⁻¹) * g) * c := by rw [hg']
-      _ = a * (c⁻¹ * g * c) := by group
-  exact ⟨{
-    toFun := fun g => ⟨c * (g : G) * c⁻¹, key g g.2⟩
-    invFun := fun g => ⟨c⁻¹ * (g : G) * c, key' g g.2⟩
-    left_inv := fun g => Subtype.ext (by
-      show c⁻¹ * (c * (g : G) * c⁻¹) * c = (g : G)
-      group)
-    right_inv := fun g => Subtype.ext (by
-      show c * (c⁻¹ * (g : G) * c) * c⁻¹ = (g : G)
-      group)
-    map_mul' := fun g h => Subtype.ext (by
-      show c * ((g : G) * (h : G)) * c⁻¹ = c * (g : G) * c⁻¹ * (c * (h : G) * c⁻¹)
-      group) }⟩
-
-theorem card_centralizer_eq_of_isConj' {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card ↥(centralizer ({a} : Set G)) = Nat.card ↥(centralizer ({b} : Set G)) := by
-  obtain ⟨e⟩ := nonempty_centralizer_equiv_of_isConj' h
-  exact Nat.card_congr e.toEquiv
 
 theorem eq_of_le_perm {P : Type*} [Finite P] (π : P → P) (hπ : Function.Surjective π) (a : P → ℕ)
     (h : ∀ c, a c ≤ a (π c)) : ∀ c, a (π c) = a c := by
@@ -56,34 +27,11 @@ theorem eq_of_le_perm {P : Type*} [Finite P] (π : P → P) (hπ : Function.Surj
   intro c
   exact (this c (Finset.mem_univ c)).symm
 
-theorem orderOf_conj_eq' {G : Type*} [Group G] (c g : G) : orderOf (c * g * c⁻¹) = orderOf g := by
-  have := orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective g
-  simpa [MulAut.conj_apply] using this
-
-theorem isPGroup_zpowers_of_orderOf_two' {G : Type*} [Group G] {g : G} (hg : orderOf g = 2) :
-    IsPGroup 2 (zpowers g) := by
-  refine IsPGroup.of_card (n := 1) ?_
-  rw [Nat.card_zpowers, hg, pow_one]
-
 end Aux
 
 section Main
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_conj_mem_sylow' (P : Sylow 2 G) {g : G} (hg : IsPGroup 2 (zpowers g)) :
-    ∃ c : G, c * g * c⁻¹ ∈ (P : Subgroup G) := by
-  obtain ⟨Q, hQ⟩ := hg.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G Q P
-  refine ⟨c, ?_⟩
-  have h1 : g ∈ (Q : Subgroup G) := hQ (mem_zpowers g)
-  have h3 : ((c • Q : Sylow 2 G) : Subgroup G) = MulAut.conj c • (Q : Subgroup G) :=
-    Sylow.coe_subgroup_smul
-  have h4 : c * g * c⁻¹ ∈ ((c • Q : Sylow 2 G) : Subgroup G) := by
-    rw [h3, Subgroup.mem_smul_pointwise_iff_exists]
-    exact ⟨g, h1, by simp [MulAut.conj_apply]⟩
-  rw [hc] at h4
-  exact h4
 
 theorem sylow_of_map (H : Subgroup G) (S : Sylow 2 G) (S' : Sylow 2 ↥H)
     (φ : ↥(S : Subgroup G) ≃* ↥(S' : Subgroup ↥H)) :
@@ -130,9 +78,9 @@ theorem samePattern_key (H : Subgroup G) (h : SameCentralizerOfInvolutionPattern
   have hrange : ∀ u : Inv, ∃ v : Inv, f u = e v := by
     intro u
     have hord : orderOf (ψ u.1) = 2 := by rw [hψord]; exact u.2
-    obtain ⟨c, hc⟩ := exists_conj_mem_sylow' S (isPGroup_zpowers_of_orderOf_two' hord)
+    obtain ⟨c, hc⟩ := exists_conj_mem_sylow' S (isPGroup_zpowers_of_orderOf_two hord)
     refine ⟨⟨⟨c * ψ u.1 * c⁻¹, hc⟩, ?_⟩, ?_⟩
-    · rw [Subgroup.orderOf_mk, orderOf_conj_eq']; exact hord
+    · rw [Subgroup.orderOf_mk, Monster.GMS.orderOf_conj_aux]; exact hord
     · exact ConjClasses.mk_eq_mk_iff_isConj.2 (isConj_iff.2 ⟨c, rfl⟩)
   let P : Type := {c : ConjClasses G // ∃ u : Inv, e u = c}
   have hPfin : Finite P := inferInstance
@@ -148,9 +96,9 @@ theorem samePattern_key (H : Subgroup G) (h : SameCentralizerOfInvolutionPattern
     obtain ⟨v, hv⟩ := c'.2
     have hord : orderOf ((v.1 : ↥(S : Subgroup G)) : G) = 2 := by
       rw [Subgroup.orderOf_coe]; exact v.2
-    obtain ⟨c, hc⟩ := exists_conj_mem_sylow' S2 (isPGroup_zpowers_of_orderOf_two' hord)
+    obtain ⟨c, hc⟩ := exists_conj_mem_sylow' S2 (isPGroup_zpowers_of_orderOf_two hord)
     obtain ⟨u, hu⟩ := hψS2 _ hc
-    have huord : orderOf u = 2 := by rw [← hψord, hu, orderOf_conj_eq']; exact hord
+    have huord : orderOf u = 2 := by rw [← hψord, hu, Monster.GMS.orderOf_conj_aux]; exact hord
     refine ⟨⟨e ⟨u, huord⟩, ⟨⟨u, huord⟩, rfl⟩⟩, ?_⟩
     apply Subtype.ext
     rw [hπspec _ ⟨u, huord⟩ rfl]
@@ -168,7 +116,7 @@ theorem samePattern_key (H : Subgroup G) (h : SameCentralizerOfInvolutionPattern
     Nat.card ↥(centralizer ({Classical.choose (ConjClasses.exists_rep c)} : Set G))
   have haCl : ∀ g : G, aCl (ConjClasses.mk g) = Nat.card ↥(centralizer ({g} : Set G)) := by
     intro g
-    apply card_centralizer_eq_of_isConj'
+    apply natCard_centralizer_eq_of_isConj
     exact ConjClasses.mk_eq_mk_iff_isConj.1
       (Classical.choose_spec (ConjClasses.exists_rep (ConjClasses.mk g)))
   let ι : ∀ u : Inv, ↥(centralizer ({((φ u.1 : ↥(S' : Subgroup ↥H)) : ↥H)} : Set ↥H)) →
@@ -221,13 +169,13 @@ theorem samePattern_key (H : Subgroup G) (h : SameCentralizerOfInvolutionPattern
     intro t ht hord
     let t' : ↥H := ⟨t, ht⟩
     have ht'ord : orderOf t' = 2 := by rw [Subgroup.orderOf_mk]; exact hord
-    obtain ⟨h1, hh1⟩ := exists_conj_mem_sylow' S' (isPGroup_zpowers_of_orderOf_two' ht'ord)
+    obtain ⟨h1, hh1⟩ := exists_conj_mem_sylow' S' (isPGroup_zpowers_of_orderOf_two ht'ord)
     have hg : ((h1 * t' * h1⁻¹ : ↥H) : G) ∈ (S2 : Subgroup G) := by
       rw [hS2]; exact ⟨_, hh1, rfl⟩
     obtain ⟨u, hu⟩ := hψS2 _ hg
     have hgeq : ((h1 * t' * h1⁻¹ : ↥H) : G) = (h1 : G) * t * (h1 : G)⁻¹ := rfl
     have huord : orderOf u = 2 := by
-      rw [← hψord, hu, hgeq, orderOf_conj_eq']; exact hord
+      rw [← hψord, hu, hgeq, Monster.GMS.orderOf_conj_aux]; exact hord
     exact ⟨h1, ⟨u, huord⟩, by rw [hu, hgeq]⟩
   refine ⟨?_, ?_⟩
   · intro t ht hord y hy
@@ -303,7 +251,7 @@ theorem eq_top_or_isStronglyEmbedded_of_samePattern (heven : Even (Nat.card G)) 
     rw [← hy1]; group
   have hsH : g * (t' : G) * g⁻¹ ∈ H := by rw [hy']; exact hyH
   have hso : orderOf (g * (t' : G) * g⁻¹) = 2 := by
-    rw [orderOf_conj_eq']; exact hto
+    rw [Monster.GMS.orderOf_conj_aux]; exact hto
   have hconj : IsConj (t' : G) (g * (t' : G) * g⁻¹) := isConj_iff.2 ⟨g, rfl⟩
   obtain ⟨k, hk, hkt⟩ := hFii _ _ htH hsH hto hso hconj
   have hcomm : (g⁻¹ * k) * (t' : G) = (t' : G) * (g⁻¹ * k) := by

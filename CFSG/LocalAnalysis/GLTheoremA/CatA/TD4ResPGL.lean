@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2LinRes
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.GenNormality
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCent
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjKer
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -154,7 +155,7 @@ private theorem not_type123_three_of_commuting_involution [CharP F 2]
     intro hbot
     apply hN0
     have hker : ∀ v : Fin 3 → F, N *ᵥ v = 0 → v = 0 :=
-      Matrix.ker_toLin'_eq_bot_iff.mp (show LinearMap.ker (Matrix.toLin' N) = ⊥ from hbot)
+      Matrix.ker_mulVecLin_eq_bot_iff.mp (show LinearMap.ker N.mulVecLin = ⊥ from hbot)
     ext i j
     have hzero := hker (N *ᵥ (Pi.single j 1 : Fin 3 → F)) (by
       calc N *ᵥ (N *ᵥ (Pi.single j 1 : Fin 3 → F)) =
@@ -169,7 +170,7 @@ private theorem not_type123_three_of_commuting_involution [CharP F 2]
     have hv : (Pi.single j 1 : Fin 3 → F) ∈ W := by
       rw [htop]
       exact Submodule.mem_top
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hv
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
     simpa [Matrix.mulVec_single] using congrFun hv i
   have hNX : N * (X : Matrix (Fin 3) (Fin 3) F) =
       (X : Matrix (Fin 3) (Fin 3) F) * N := by
@@ -181,7 +182,7 @@ private theorem not_type123_three_of_commuting_involution [CharP F 2]
     rw [sub_mul, mul_sub, mul_one, one_mul, hXUm]
   have hinv : ∀ v ∈ W, (X : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ W := by
     intro v hv
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hv ⊢
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv ⊢
     calc N *ᵥ ((X : Matrix (Fin 3) (Fin 3) F) *ᵥ v) =
         (N * (X : Matrix (Fin 3) (Fin 3) F)) *ᵥ v := by rw [Matrix.mulVec_mulVec]
       _ = ((X : Matrix (Fin 3) (Fin 3) F) * N) *ᵥ v := by rw [hNX]
@@ -302,7 +303,7 @@ private theorem exists_block_form_of_mem_glPi_inf_centralizer_diagE
   have hcomm' : (q : Matrix (Fin 3) (Fin 3) F) * diagonal d =
       diagonal d * (q : Matrix (Fin 3) (Fin 3) F) := by simpa [d] using hcomm
   have hz := fun i j (hij : d i ≠ d j) =>
-    entry_eq_zero_of_commute_diagonal (i := i) (j := j) hcomm' hij
+    CFSG.RankThree.PartTwo.Sec4.entry_eq_zero_of_commute_diagonal (i := i) (j := j) hcomm' hij
   have hq01 := hz 0 1 (by simp [d, he1'])
   have hq02 := hz 0 2 (by simp [d, he1'])
   have hq10 := hz 1 0 (by simp [d, he1'.symm])
@@ -688,7 +689,7 @@ private theorem layer_ne_bot_of_type_two (hF : PiField π 2 f F) (hq : ModThree 
   let e : ↥B ≃* ↥L :=
     (MonoidHom.ofInjective hφBinj).trans (MulEquiv.subgroupCongr hrange)
   have hLq : CFSG.Open.IsQuasisimple ↥L :=
-    CFSG.LocalAnalysis.GLTheoremA.KD1426Common.isQuasisimple_of_mulEquiv e
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e
       (CFSG.LocalAnalysis.GLTheoremA.KD1426Lie.blockSL2_quasisimple hF hq hq2)
   have h3B : 3 ∣ Nat.card ↥B :=
     CFSG.LocalAnalysis.GLTheoremA.KD1426Lie.three_dvd_card_blockSL2 hF hq he3 he1
@@ -761,7 +762,7 @@ theorem pglThreeInvGood_holds : PGLThreeInvGood := by
     have hf : 1 ≤ n := by omega
     have hF : PiField true 2 n F :=
       ⟨Nat.prime_two, hf, by simpa [piCard] using hcard⟩
-    have hq : ModThree true (2 ^ n) := CFSG.two_pow_mod_three_of_even hneven
+    have hq : ModThree true (2 ^ n) := two_pow_mod_three_even hneven
     have hq4 : 4 ≤ 2 ^ n := by
       have h : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
       norm_num at h
@@ -771,7 +772,7 @@ theorem pglThreeInvGood_holds : PGLThreeInvGood := by
     have hf : 1 ≤ n := by omega
     have hF : PiField false 2 n F :=
       ⟨Nat.prime_two, hf, by simpa [piCard] using hcard⟩
-    have hq : ModThree false (2 ^ n) := CFSG.two_pow_mod_three_of_odd hnodd
+    have hq : ModThree false (2 ^ n) := T123C.two_pow_mod_three hnodd
     have hq4 : 4 ≤ 2 ^ n := by
       have h : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
       norm_num at h

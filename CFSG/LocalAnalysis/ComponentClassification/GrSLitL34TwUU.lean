@@ -35,14 +35,6 @@ private theorem odd_card_ker_uu {M : Subgroup G} {ρ : ↥M →* WrE}
   rw [hk]
   exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
 
-omit [Finite G] in
-private theorem mem_imgT_iff_uu {M T : Subgroup G} {ρ : ↥M →* WrE} {z : WrE} :
-    z ∈ imgT T M ρ ↔ ∃ m : ↥M, (m : G) ∈ T ∧ ρ m = z := by
-  unfold imgT
-  rw [Subgroup.mem_map]
-  exact ⟨fun ⟨m, hm, e⟩ => ⟨m, mem_subgroupOf.mp hm, e⟩,
-    fun ⟨m, hm, e⟩ => ⟨m, mem_subgroupOf.mpr hm, e⟩⟩
-
 private theorem pow_eq_one_of_rho_uu {M T : Subgroup G} (hT : IsSylowTwoIn T M) {ρ : ↥M →* WrE}
     (hker : ∀ m : ↥M, ρ m = 1 ↔ (m : G) ∈ oddIn M) {m : ↥M} (hm : (m : G) ∈ T) {n : ℕ}
     (hn : ρ m ^ n = 1) : m ^ n = 1 := by
@@ -61,20 +53,6 @@ private theorem orderOf_rho_uu {M T : Subgroup G} (hT : IsSylowTwoIn T M) {ρ : 
   rw [Subgroup.orderOf_coe]
   exact orderOf_eq_orderOf_iff.mpr fun n =>
     ⟨fun hn => pow_eq_one_of_rho_uu hT hker hm hn, fun hn => by rw [← map_pow, hn, map_one]⟩
-
-omit [Finite G] in
-private theorem conjugate_le_uu {M K : Subgroup G} {t : G} (hK : K ≤ M) (ht : t ∈ M) :
-    conjugate K t ≤ M := by
-  rintro _ ⟨k, hk, rfl⟩
-  have h1 : t⁻¹ * k * t ∈ M := M.mul_mem (M.mul_mem (M.inv_mem ht) (hK hk)) ht
-  simpa using h1
-
-private theorem mem_ssS_uu {x : WrE} : x ∈ ssS ↔ x.e = false ∧ x.a ∈ S ∧ x.b ∈ S := Iff.rfl
-
-private theorem conj_noswap_uu (c₁ c₂ p q : Equiv.Perm (Fin 42)) :
-    (⟨c₁, c₂, false⟩ : WrE) * ⟨p, q, false⟩ * (⟨c₁, c₂, false⟩ : WrE)⁻¹ =
-      ⟨c₁ * p * c₁⁻¹, c₂ * q * c₂⁻¹, false⟩ := by
-  simp [WrE.mul_def, WrE.inv_def, mul_assoc]
 
 private theorem sq_noswap_uu {x : WrE} (he : x.e = false) (h : x * x = 1) :
     x.a * x.a = 1 ∧ x.b * x.b = 1 := by
@@ -188,7 +166,7 @@ theorem exists_uu_commuting (h : TwHyp G a x J S' W K T t)
     obtain ⟨c, hcS, hcσ⟩ := uni_conj hσ₂ hσ
     obtain ⟨m, -, hm⟩ := hρ.Kt_surj c hcS
     have hρu : ρ (m * (v * v) * m⁻¹) = ⟨σ₁, σ, false⟩ := by
-      rw [map_mul, map_mul, map_inv, hm, hρy₀, conj_noswap_uu]
+      rw [map_mul, map_mul, map_inv, hm, hρy₀, conj_noswap_trn]
       simp [hcσ]
     refine exists_uu_lift_uu ρ hker haa (u := m * (v * v) * m⁻¹) ?_ ?_
     · refine ⟨by rw [hρu], ?_, by rw [hρu]; exact hσ₁, by rw [hρu]; exact hσ⟩
@@ -200,7 +178,7 @@ theorem exists_uu_commuting (h : TwHyp G a x J S' W K T t)
     obtain ⟨c, hcS, hcσ⟩ := uni_conj hσ₁ hσ
     obtain ⟨m, -, hm⟩ := hρ.K_surj c hcS
     have hρu : ρ (m * (v * v) * m⁻¹) = ⟨σ, σ₂, false⟩ := by
-      rw [map_mul, map_mul, map_inv, hm, hρy₀, conj_noswap_uu]
+      rw [map_mul, map_mul, map_inv, hm, hρy₀, conj_noswap_trn]
       simp [hcσ]
     refine exists_uu_lift_uu ρ hker haa (u := m * (v * v) * m⁻¹) ?_ ?_
     · refine ⟨by rw [hρu], ?_, by rw [hρu]; exact hσ, by rw [hρu]; exact hσ₂⟩
@@ -226,11 +204,11 @@ theorem uu_fusion (h : TwHyp G a x J S' W K T t)
   have hQ : K ⊔ conjugate K t ≤ (ssS.comap ρ).map (normalizer (W : Set G)).subtype := by
     refine sup_le (fun z hz => ?_) (fun z hz => ?_)
     · have hzM : z ∈ normalizer (W : Set G) := h.hKM hz
-      refine ⟨⟨z, hzM⟩, Subgroup.mem_comap.mpr (mem_ssS_uu.mpr ?_), rfl⟩
+      refine ⟨⟨z, hzM⟩, Subgroup.mem_comap.mpr (mem_ssS.mpr ?_), rfl⟩
       obtain ⟨he, hb, ha⟩ := hρ.K_img ⟨z, hzM⟩ hz
       exact ⟨he, ha, by rw [hb]; exact S.one_mem⟩
     · have hzM : z ∈ normalizer (W : Set G) := conjugate_le_uu h.hKM (hTM h.htT) hz
-      refine ⟨⟨z, hzM⟩, Subgroup.mem_comap.mpr (mem_ssS_uu.mpr ?_), rfl⟩
+      refine ⟨⟨z, hzM⟩, Subgroup.mem_comap.mpr (mem_ssS.mpr ?_), rfl⟩
       obtain ⟨he, ha, hb⟩ := hρ.Kt_img ⟨z, hzM⟩ hz
       exact ⟨he, by rw [ha]; exact S.one_mem, hb⟩
   obtain ⟨m, hmss, hm⟩ := hQ hww
@@ -262,7 +240,7 @@ theorem uu_fusion (h : TwHyp G a x J S' W K T t)
     have := congrArg (fun z => g * z * g⁻¹) h4
     simpa [mul_assoc] using this
   have hρm2 : ρ m * ρ m = 1 := by rw [← map_mul, hm2, map_one]
-  obtain ⟨he, ha, hb⟩ := mem_ssS_uu.mp (Subgroup.mem_comap.mp hmss)
+  obtain ⟨he, ha, hb⟩ := mem_ssS.mp (Subgroup.mem_comap.mp hmss)
   refine ⟨(k : G) * g, m, hm2, ?_, ?_⟩
   · by_cases ha1 : (ρ m).a = 1
     · exact Or.inl ⟨he, hρm2, Or.inl ⟨ha1, fun hb1 => hρm1 (WrE.ext ha1 hb1 he), hb⟩⟩

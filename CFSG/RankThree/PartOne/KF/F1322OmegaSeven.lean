@@ -73,3 +73,21 @@ theorem nonempty_omegaGL_equiv_GL_three_two
   exact ⟨e.trans e7.symm⟩
 
 end CFSG.RankThree.PartOne.KF1322
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec20
+open Matrix
+open Subgroup
+open CFSG.RankThree.SubgroupLists
+open scoped MatrixGroups
+
+public theorem p_dvd_card_omegaGL {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
+    {M : Matrix (Fin 3) (Fin 3) (ZMod p)} (hMt : Mᵀ = M) (hdet : M.det ≠ 0) :
+    p ∣ Nat.card (omegaGL M) := by
+  obtain ⟨e⟩ := CFSG.RankThree.PartOne.KF1322.nonempty_omegaGL_equiv_psl2 hp5 hMt hdet
+  obtain ⟨u, -, hu, hu1, -⟩ := exists_psl2_generators (F := ZMod p) (Nat.card_zmod p)
+  have h := orderOf_dvd_natCard u
+  rwa [orderOf_eq_prime hu hu1, ← Nat.card_congr e.toEquiv] at h
+
+end CFSG.RankThree.PartTwo.Sec20

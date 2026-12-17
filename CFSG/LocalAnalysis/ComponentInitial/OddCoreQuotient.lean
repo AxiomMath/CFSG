@@ -17,14 +17,6 @@ theorem pPrimeCore_le_of_isPGroup_quotient [Finite G] {p : ℕ} [Fact p.Prime]
   rw [← Subgroup.orderOf_mk d hd]
   exact (pPrimeCore_coprime_card (p := p) (G := G)).coprime_dvd_right (orderOf_dvd_natCard _)
 
-theorem le_pPrimeCore {p : ℕ} {N : Subgroup G} (hN : N.Normal)
-    (hcop : Nat.Coprime p (Nat.card N)) : N ≤ pPrimeCore p G :=
-  le_sSup ⟨hN, hcop⟩
-
-theorem le_pCore {p : ℕ} {N : Subgroup G} (hN : N.Normal) (hp : IsPGroup p N) :
-    N ≤ pCore p G :=
-  le_sSup ⟨hN, hp⟩
-
 theorem pPrimeCore_normal_intersection [Finite G] (p : ℕ) [Fact p.Prime] {N : Subgroup G}
     (hN : N.Normal) : (pPrimeCore p N).map N.subtype = N ⊓ pPrimeCore p G := by
   have := CFSG.LocalCores.prime_set_core_normal_intersection {q : Nat.Primes | q.val ≠ p} hN
@@ -278,13 +270,13 @@ theorem central_quotient_normal_two_index_odd_core_correspondence {B C : Type*} 
       obtain ⟨z, hz, hzx⟩ := hy
       rw [← e.injective hzx]
       exact hz
-  have hkerP : β.ker ≤ pCore 2 (B ⧸ R) := le_pCore β.normal_ker hβ2
+  have hkerP : β.ker ≤ pCore 2 (B ⧸ R) := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup β.normal_ker hβ2
   have hQ : (pCore 2 (I ⧸ D.subgroupOf I)).comap β ≤ pCore 2 (B ⧸ R) :=
-    le_pCore ((pCore_normal (p := 2)).comap β)
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup ((pCore_normal (p := 2)).comap β)
       (IsPGroup.comap_of_ker_isPGroup pCore_isPGroup β hβ2)
   have hPmap : (pCore 2 (B ⧸ R)).map β = pCore 2 (I ⧸ D.subgroupOf I) := by
     apply le_antisymm
-    · exact le_pCore ((pCore_normal (p := 2)).map β hβsurj) (pCore_isPGroup.map β)
+    · exact Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup ((pCore_normal (p := 2)).map β hβsurj) (pCore_isPGroup.map β)
     · calc pCore 2 (I ⧸ D.subgroupOf I)
           = ((pCore 2 (I ⧸ D.subgroupOf I)).comap β).map β :=
             (Subgroup.map_comap_eq_self_of_surjective hβsurj _).symm

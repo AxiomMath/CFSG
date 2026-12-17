@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Blueprint.FischerDefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -550,13 +553,9 @@ def centralizerQuotientEquiv (φ : X ≃* Y) (d : X) :
         Subgroup.center (Subgroup.centralizer ({φ d} : Set Y)) :=
   quotientCenterCongr (centralizerEquiv φ d)
 
-theorem map_commutator_mulEquiv {A B : Type*} [Group A] [Group B] (ψ : A ≃* B) :
-    (_root_.commutator A).map (ψ : A →* B) = _root_.commutator B := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator, Subgroup.map_equiv_top]
-
 theorem commutator_eq_top_congr {A B : Type*} [Group A] [Group B] (ψ : A ≃* B) :
     _root_.commutator A = ⊤ ↔ _root_.commutator B = ⊤ := by
-  rw [← map_commutator_mulEquiv ψ]
+  rw [← map_commutator_equiv ψ]
   constructor
   · intro h
     rw [h, Subgroup.map_equiv_top]
@@ -564,10 +563,6 @@ theorem commutator_eq_top_congr {A B : Type*} [Group A] [Group B] (ψ : A ≃* B
     have := congrArg (Subgroup.map (ψ.symm : B →* A)) h
     rwa [Subgroup.map_map, Subgroup.map_equiv_top, show (ψ.symm : B →* A).comp (ψ : A →* B) =
       MonoidHom.id A from MonoidHom.ext fun a => ψ.symm_apply_apply a, Subgroup.map_id] at this
-
-theorem card_center_congr {A B : Type*} [Group A] [Group B] (ψ : A ≃* B) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center B) :=
-  Nat.card_congr (Subgroup.centerCongr ψ).toEquiv
 
 theorem map_subtype_center_centralizer (φ : X ≃* Y) (d : X) :
     (Subgroup.center (Subgroup.centralizer ({φ d} : Set Y))).map
@@ -654,3 +649,57 @@ theorem localStructure_map {k : Fin 3} {D : Set (Carrier k)} (h : LocalStructure
 end LocalStructure
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.Fischer.Classification
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+variable {X : Type} [Group X] {E : Set X}
+
+public theorem mul_eq_of_mem_localGroup {d g : X} (hg : g ∈ LocalGroup E d) : g * d = d * g :=
+  commute_of_mem_localGroup (fun _ hf => hf.2.2) hg
+
+end CFSG.Fischer.Classification
+
+namespace CFSG.Fischer.Classification.O2Twin
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+variable {H : Type} [Group H] {F : Set H}
+
+public theorem exists_not_commute_of_mem (hP : Pair H F) (hZ : Subgroup.center H = ⊥) {x : H}
+    (hx : x ∈ F) : ∃ b ∈ F, x * b ≠ b * x := by
+  by_contra! h
+  have hc : x ∈ Subgroup.center H := (Pair.mem_center_iff hP).2 fun e he => (h e he).symm
+  rw [hZ, Subgroup.mem_bot] at hc
+  exact Pair.ne_one hP hx hc
+
+end CFSG.Fischer.Classification.O2Twin
+
+namespace CFSG.Fischer.Classification
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+variable {X : Type} [Group X] {E : Set X}
+
+public theorem _root_.CFSG.Fischer.Pair.conj_mul_left (hP : Pair X E) {p a : X} (hp : p ∈ E) (ha : a ∈ E)
+    (hap : a * p ≠ p * a) : p * a * p * (p * a)⁻¹ = a := by
+  rw [mul_inv_rev, Pair.inv_eq hP ha, Pair.inv_eq hP hp]
+  calc p * a * p * (a * p) = p * (a * p * a) * p := by simp only [mul_assoc]
+    _ = p * (p * a * p) * p := by rw [Pair.mul_mul_eq hP ha hp hap]
+    _ = p * p * a * (p * p) := by simp only [mul_assoc]
+    _ = a := by rw [Pair.mul_self hP hp, one_mul, mul_one]
+
+end CFSG.Fischer.Classification
+
+namespace CFSG.Fischer.Classification.Recognition.R3
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+open CFSG.Fischer.Classification
+open scoped commutatorElement
+variable {X : Type} [Group X] {E : Set X}
+
+public theorem localGroup_le_centralizer (d : X) :
+    LocalGroup E d ≤ Subgroup.centralizer ({d} : Set X) := fun _ hx =>
+  Subgroup.mem_centralizer_singleton_iff.2 (mul_eq_of_mem_localGroup hx)
+
+end CFSG.Fischer.Classification.Recognition.R3

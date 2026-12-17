@@ -7,9 +7,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Sylow
 public import CFSG.ClassicalInvolution.SmallCases.NobqJ3Inputs
 public import Certificates.Certificate9303
 public import Certificates.Certificate9309
-public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.J3Check
 public meta import CFSG.ClassicalInvolution.SmallCases.NobqArr
-public import Certificates.Certificate3169
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.CentralizerOrbit
 public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.J3CheckInputs
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Normalizer
@@ -17,6 +15,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Sporadic.SetOrbitTools
 public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutTables
 public meta import Certificates.Data.CFSGNative.SporadicSchreier.MathieuOddCore
 public meta import Mathlib
+public meta import Certificates.Certificate9309
 
 public section
 
@@ -25,10 +24,6 @@ namespace CFSG.ClassicalInvolution.Nobq
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.RuSchreier CFSG.Sporadic.Schreier.Co3.Native CFSG.ClassicalInvolution.J3Data
   CFSG.ComponentClassification.J2Cover CFSG.ClassicalInvolution.J3Proof
-
-theorem sylow_cqAll :
-    all3 20520 sLevels (cqTestA 20520 abArr[0]! kWit) = true := by
-  exact Certificates.certificate9303
 
 theorem sChain_le_kChain :
     sChain.originalSubgroup ≤ kChain.originalSubgroup := by
@@ -52,7 +47,7 @@ theorem sylow_witness :
   refine chain_forall_of_all3 (ofArrays_chainArrays sChain_ok) (by norm_num) sChain_ok
     (by show 3 ≤ 3; exact le_rfl) (fun i hi hi' => by
       have : i < 3 := hi'
-      omega) ?_ sylow_cqAll
+      omega) ?_ Certificates.certificate9303
   intro t g ht hp hgg
   exact cqTestA_sound rep_pa ht hws hp hgg
 

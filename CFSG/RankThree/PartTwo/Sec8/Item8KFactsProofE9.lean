@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofDefs
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofOuter
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,30 +32,6 @@ theorem exists_mem_center_orderOf_three {X : Type*} [Group X] [Finite X] (Q : Sy
   · intro y hy
     have := Subgroup.mem_center_iff.mp w.2 ⟨y, hy⟩
     exact (congrArg Subtype.val this).symm
-
-theorem isPGroup_of_pow_three {X : Type*} [Group X] {E : Subgroup X}
-    (h : ∀ x ∈ E, x ^ 3 = 1) : IsPGroup 3 E := fun x =>
-  ⟨1, by rw [pow_one]; exact Subtype.ext (by simpa using h x x.2)⟩
-
-theorem mem_zpowers_of_mem_zpowers {X : Type*} [Group X] {x z : X} (hx3 : x ^ 3 = 1)
-    (hz : z ∈ Subgroup.zpowers x) (hz1 : z ≠ 1) : x ∈ Subgroup.zpowers z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have h3 : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx3
-  have hk : x ^ k = x ^ (k % 3) := by
-    have hx3o : orderOf x = 3 := orderOf_eq_prime hx3 (by rintro rfl; exact hz1 (by simp))
-    rw [← zpow_mod_orderOf, hx3o]
-    rfl
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hr with hr | hr | hr
-  · exact absurd (by rw [hk, hr, zpow_zero]) hz1
-  · rw [hk, hr, zpow_one]
-    exact Subgroup.mem_zpowers x
-  · refine Subgroup.mem_zpowers_iff.mpr ⟨2, ?_⟩
-    rw [hk, hr, ← zpow_mul]
-    have : x ^ ((2 : ℤ) * 2) = x ^ (3 : ℤ) * x := by
-      rw [← zpow_add_one]
-      norm_num
-    rw [this, h3, one_mul]
 
 theorem pow_three_of_mem_closure_pair {X : Type*} [Group X] {u v : X} (hu3 : u ^ 3 = 1)
     (hv3 : v ^ 3 = 1) (huv : u * v = v * u) :
@@ -96,12 +75,12 @@ theorem e9Closed_of_commuting {X : Type*} [Group X] [Finite X] {u v : X} (hu1 : 
   intro x hx3 hx1
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨P, hEP⟩ :=
-    (isPGroup_of_pow_three (pow_three_of_mem_closure_pair hu3 hv3 huv)).exists_le_sylow
+    (isPGroup_of_pow (pow_three_of_mem_closure_pair hu3 hv3 huv)).exists_le_sylow
   have hxp : ∀ y ∈ Subgroup.zpowers x, y ^ 3 = 1 := by
     intro y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx3, one_zpow]
-  obtain ⟨Q, hxQ⟩ := (isPGroup_of_pow_three hxp).exists_le_sylow
+  obtain ⟨Q, hxQ⟩ := (isPGroup_of_pow hxp).exists_le_sylow
   have hxQ' : x ∈ (Q : Subgroup X) := hxQ (Subgroup.mem_zpowers x)
   have hQnt : Nontrivial Q := ⟨⟨⟨x, hxQ'⟩, 1, fun h => hx1 (congrArg Subtype.val h)⟩⟩
   obtain ⟨z, -, hz3, hzc⟩ := exists_mem_center_orderOf_three Q hQnt
@@ -111,7 +90,7 @@ theorem e9Closed_of_commuting {X : Type*} [Group X] [Finite X] {u v : X} (hu1 : 
       intro h
       rw [h, orderOf_one] at hz3
       omega
-    have hxz := mem_zpowers_of_mem_zpowers hx3 hzx hz1
+    have hxz := mem_zpowers_of_mem_zpowers_of_ne_one hx3 hzx hz1
     have hxc : ∀ y ∈ (Q : Subgroup X), x * y = y * x := by
       intro y hy
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxz
@@ -132,7 +111,7 @@ theorem e9Closed_of_commuting {X : Type*} [Group X] [Finite X] {u v : X} (hu1 : 
           apply hu1
           have := congrArg (fun w => g⁻¹ * w * g) h
           simpa [mul_assoc] using this
-        have hxu := mem_zpowers_of_mem_zpowers hx3 hux hu1'
+        have hxu := mem_zpowers_of_mem_zpowers_of_ne_one hx3 hux hu1'
         obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hvx
         obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hxu
         refine Subgroup.mem_zpowers_iff.mpr ⟨j * k, ?_⟩
@@ -190,11 +169,6 @@ theorem e9Pair_of_map_eq {A B C : Type*} [Group A] [Group B] [Group C] (ψ : A �
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, hΦ ?_⟩
     rw [map_zpow, ← hu, ← map_zpow, hk, hv]
 
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 end Item8KFactsProof
 
 open Item8KFactsProof
@@ -212,7 +186,7 @@ theorem finite_and_exists_pair_of_isoPGUThree {n : ℕ} (hn : Odd n) {X : Type} 
       v ∉ Subgroup.zpowers u := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
   have hPi : Sec4.PiField false 2 n K := ⟨Nat.prime_two, hn.pos, by rw [hK]; rfl⟩
-  have hq : Sec4.ModThree false (2 ^ n) := two_pow_mod_three_of_odd hn
+  have hq : Sec4.ModThree false (2 ^ n) := two_pow_mod_three_odd hn
   obtain ⟨D, hD, h9⟩ := Sec13.exists_elemAbelian_nine_projImage_slPi hPi hq
   have hU := hPi.unitary
   have hle : projImage (Sec4.slPi false 3 (2 ^ n) K) ≤

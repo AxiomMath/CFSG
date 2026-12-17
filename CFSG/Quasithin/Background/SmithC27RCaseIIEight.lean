@@ -3,46 +3,13 @@ module
 public import CFSG.Quasithin.Background.SmithC27RCaseIICover8
 public import CFSG.Quasithin.Background.SmithC27RCaseIIStd8
 public import CFSG.Quasithin.Background.SmithC27RCaseIITrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.Quasithin.SmithC27
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin Equiv Equiv.Perm
-
-theorem mem_normalizer_of_forall_conj_mem {Γ : Type*} [Group Γ] [Finite Γ] {Z : Subgroup Γ}
-    {s : Γ} (h : ∀ z ∈ Z, s * z * s⁻¹ ∈ Z) : s ∈ Subgroup.normalizer (Z : Set Γ) := by
-  have hle : Z.map (MulAut.conj s).toMonoidHom ≤ Z := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact h z hz
-  have heq : Z.map (MulAut.conj s).toMonoidHom = Z := Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (f := (MulAut.conj s).toMonoidHom)
-      (MulAut.conj s).injective).symm.le
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨h g, fun hg => ?_⟩
-  rw [← heq] at hg
-  obtain ⟨g', hg', e⟩ := hg
-  have e' : s * g' * s⁻¹ = s * g * s⁻¹ := e
-  rwa [← mul_left_cancel (mul_right_cancel e')]
-
-theorem sylow_eq_of_le_of_isPGroup {Γ : Type*} [Group Γ] [Finite Γ] {S X Y : Subgroup Γ}
-    (hS : IsSylowTwoOf S Y) (hSX : S ≤ X) (hXY : X ≤ Y) (hX : IsPGroup 2 X) : X = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have e := Subgroup.relIndex_mul_relIndex S X Y hSX hXY
-  obtain ⟨k, hk⟩ := hX.index (S.subgroupOf X)
-  have hk' : S.relIndex X = 2 ^ k := hk
-  have hodd : ¬ 2 ∣ S.relIndex Y := hS.2.2
-  have hk0 : k = 0 := by
-    by_contra hk0
-    apply hodd
-    rw [← e, hk']
-    exact Dvd.dvd.mul_right (dvd_pow_self 2 hk0) _
-  rw [hk0, pow_zero] at hk'
-  exact le_antisymm (Subgroup.relIndex_eq_one.1 hk') hSX
-
-theorem isPGroup_P8 : IsPGroup 2 Claim2526.P8 :=
-  IsPGroup.of_card (n := 7) (by rw [Claim2526.card_P8]; norm_num)
 
 variable {G : Type} [Group G] [Finite G] {H R M K : Subgroup G}
 
@@ -165,10 +132,10 @@ theorem false_of_d8v4 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hVR : V ≤ R)
   have hZC : ∀ z ∈ omegaOneCenterOf R, ∀ r ∈ R, r * z * r⁻¹ = z := by
     intro z hz r hr
     have hzC : z ∈ Subgroup.centralizer (R : Set G) :=
-      A4.centerOf_le_centralizer R (A4.omegaOneCenterOf_le_centerOf R hz)
+      A4.centerOf_le_centralizer R (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le R hz)
     rw [Subgroup.mem_centralizer_iff.1 hzC r hr, mul_inv_cancel_right]
   have hsZ : s ∈ Subgroup.normalizer (omegaOneCenterOf R : Set G) := by
-    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     have hzV : z ∈ V := hZV hz
     have hu : ∀ σ ∈ d8v4, C.actI σ (IntMod.mk C.hV ⟨z, hzV⟩) = IntMod.mk C.hV ⟨z, hzV⟩ :=
       hfix2 _ fun r hr => hZC z hz r hr
@@ -182,13 +149,13 @@ theorem false_of_d8v4 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hVR : V ≤ R)
       _ = s * z * s⁻¹ * r := by rw [h1' r hr]
   have hZne : omegaOneCenterOf R ≠ ⊥ :=
     CFSG.QuasithinUnique.Setup.omegaOneCenterOf_ne_bot h.isPGroup h.R_ne_bot
-  have hsM : s ∈ M := h.hyp.cgs (inf_normalizer_le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZne
+  have hsM : s ∈ M := h.hyp.cgs (L246.C123.le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZne
     (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf R) ⟨h.K_le hsK, hsZ⟩)
   have hsX : s ∈ K ⊔ R := Subgroup.mem_sup_left hsK
   have hLX : conjClosure R (M ⊓ (K ⊔ R)) ≤ K ⊔ R := conjClosure_le fun m hm r hr =>
     (K ⊔ R).mul_mem ((K ⊔ R).mul_mem hm.2 (Subgroup.mem_sup_right hr)) ((K ⊔ R).inv_mem hm.2)
   have hRL : R ≤ conjClosure R (M ⊓ (K ⊔ R)) := le_conjClosure R _
-  have hSyl := CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn h.isSylowTwoOf_conjClosure
+  have hSyl := AutOn.isSylowTwoOf_autOn h.isSylowTwoOf_conjClosure
     (hLX.trans hs.le_normalizer_V)
   have hSylBar : IsSylowTwoOf (C.bar R) (C.bar (conjClosure R (M ⊓ (K ⊔ R)))) :=
     (isSylowTwoOf_trS_iff C.ι (autOn_mono' hRL) (autOn_mono' hLX)).1 hSyl
@@ -205,7 +172,7 @@ theorem false_of_d8v4 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hVR : V ≤ R)
   have hQ : d8v4 ⊔ d8v4.map (MulAut.conj s0).toMonoidHom ≤
       C.bar (conjClosure R (M ⊓ (K ⊔ R))) := sup_le hSylBar.1 hconj
   have hQ2 : IsPGroup 2 ↥(d8v4 ⊔ d8v4.map (MulAut.conj s0).toMonoidHom) :=
-    isPGroup_P8.to_le (sup_le d8v4_le_P8 map_s0_d8v4_le_P8)
+    CFSG.QuasithinUnique.Claim2526.isPGroup_P8.to_le (sup_le d8v4_le_P8 map_s0_d8v4_le_P8)
   have heq := sylow_eq_of_le_of_isPGroup hSylBar le_sup_left hQ hQ2
   exact not_map_s0_d8v4_le (le_sup_right.trans heq.le)
 

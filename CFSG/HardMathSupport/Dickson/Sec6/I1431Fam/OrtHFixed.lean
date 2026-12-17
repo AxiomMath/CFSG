@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHBlocks
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OrthBlocks
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOrthogonalAbelianization
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalRegularCoverage
 
 public section
 
@@ -12,8 +13,6 @@ open Polynomial Module CFSG CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance.
   CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.KCOrthogonal
   CFSG.RankThree.Classical2 CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.OrthogonalInvolutions
-open CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks
-  (isSolvable_orthogonalGroup_of_smallFixedException)
 open scoped commutatorElement
 
 theorem t6orth_factorOK_of_solvable (q : ℕ) {G : Type} [Group G] {F : Subgroup G}
@@ -204,7 +203,7 @@ theorem t6orth_factorOK_fixed (hx : OddOrderIsometry Q p x) (q : ℕ) :
   have hd3 : 3 ≤ finrank K (fixedSpace x) := by omega
   by_cases hS : SmallFixedException R
   · refine t6orth_factorOK_of_solvable q ?_
-    have := isSolvable_orthogonalGroup_of_smallFixedException R hRn hd3 hS
+    have := Solomon.Coordinator.LieSemisimple.isSolvable_orthogonalGroup_of_smallFixedException R hRn hd3 hS
     exact Group.isSolvable_of_isSolvable_injective (f := (fixedBlockEquiv hx).toMonoidHom)
       (fixedBlockEquiv hx).injective
   · have hcov := (orthogonal_regular_space_coverage R hRn hd3).2 hS

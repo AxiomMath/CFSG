@@ -129,7 +129,7 @@ theorem linearIndependent_vecD : LinearIndependent K vecD := by
     (fun j j' h => rootD_injective (by simpa using h))
   convert h using 1
   funext j
-  simp [vecD, rootVec_eq_single (isRoot_rootD j)]
+  simp [vecD, Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootD j)]
 
 @[expose] def basisD : Module.Basis (Fin 8) K moduleD :=
   (Module.Basis.span linearIndependent_vecD).map (LinearEquiv.ofEq _ _ moduleD_eq_span.symm)
@@ -374,9 +374,9 @@ theorem phiD_xOp
         (Fin 4 ⊕ Fin 4 → K) →ₗ[K] _) ∘ₗ phiD.toLinearMap := by
     refine basisD.ext fun j => ?_
     have hR := LinearMap.congr_fun (rootElt_simpleRoot k c) (Pi.single (natD j) 1)
-    rw [LinearEquiv.coe_coe] at hR
+    rw [LinearEquiv.coe_toLinearMap] at hR
     rw [LinearMap.comp_apply, LinearMap.comp_apply, basisD_apply, LinearMap.restrict_apply,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, phiD_vecD, hR,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, phiD_vecD, hR,
       orthElementaryMap_single_K (center_param_ne k).1]
     have hx : (⟨xOp Tag.E6 K (jD k) c (vecD j), xOp_mem_moduleD k c _ (vecD_mem j)⟩ : moduleD) =
         ⟨vecD j + c • rootVec Tag.E6 K (rootD j + Pi.single (jD k) 1),
@@ -396,9 +396,9 @@ theorem phiD_yOp
         (Fin 4 ⊕ Fin 4 → K) →ₗ[K] _) ∘ₗ phiD.toLinearMap := by
     refine basisD.ext fun j => ?_
     have hR := LinearMap.congr_fun (rootElt_neg_simpleRoot k c) (Pi.single (natD j) 1)
-    rw [LinearEquiv.coe_coe] at hR
+    rw [LinearEquiv.coe_toLinearMap] at hR
     rw [LinearMap.comp_apply, LinearMap.comp_apply, basisD_apply, LinearMap.restrict_apply,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, phiD_vecD, hR,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, phiD_vecD, hR,
       orthElementaryMap_single_K (center_param_ne k).2]
     have hy : (⟨yOp Tag.E6 K (jD k) c (vecD j), yOp_mem_moduleD k c _ (vecD_mem j)⟩ : moduleD) =
         ⟨vecD j + c • rootVec Tag.E6 K (rootD j - Pi.single (jD k) 1),
@@ -457,7 +457,18 @@ theorem phiD_diagramMap {v : RootModule Tag.E6 K} (hv : v ∈ moduleD) :
         ⟨vecD j', vecD_mem j'⟩ :=
       Subtype.ext (show diagE6 (vecD j) = vecD j' by rw [diagramMap_vecD, ← hj'])
     refine (congrArg phiD this).trans ?_
-    rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, phiD_vecD, phiD_vecD, swapE4F4_single, hnat]
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, phiD_vecD, phiD_vecD, swapE4F4_single, hnat]
   exact congrArg (fun F : moduleD →ₗ[K] (Fin 4 ⊕ Fin 4 → K) => F ⟨v, hv⟩) key
+
+end CFSG.LieType.Chevalley.C2E6Std
+
+end
+
+namespace CFSG.LieType.Chevalley.C2E6Std
+
+public theorem jD_mem_setD (k : Fin 4) : jD k ∈ setD := by
+  fin_cases k
+  exacts [Or.inl rfl, Or.inr (Or.inr (Or.inl rfl)), Or.inr (Or.inl rfl),
+    Or.inr (Or.inr (Or.inr rfl))]
 
 end CFSG.LieType.Chevalley.C2E6Std

@@ -54,7 +54,7 @@ theorem spUFixConclusion_of_psuRootSetup {L : Type} [Group L] [Finite L] {m n : 
   let : Finite F := hFin
   have : CharP F 2 := CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := n) hF
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ : Subgroup.center L = ⊥ := center_eq_bot_of_isPSUGp hm hL
+  have hZ : Subgroup.center L = ⊥ := wc85ex_center_eq_bot_of_isPSUGp hm hL
   let φ :=
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)).trans e
   have hφ : ∀ r : L, φ.toMonoidHom r = e (QuotientGroup.mk r) := fun _ => rfl

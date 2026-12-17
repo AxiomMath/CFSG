@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBExcTriEvenNe
 public import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4Cent
 public import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4Arith
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -94,7 +95,7 @@ theorem exists_noncomm_pGroup_centralizing_outer {K : Type} [Field K] [Finite K]
       show 2 ^ f * (2 ^ f * 2 ^ f) = (2 ^ f) ^ 3 by ring, ← hK, Nat.card_eq_fintype_card,
       FiniteField.pow_card]
   have hσ3 : σ ^ 3 = 1 := RingEquiv.ext fun c => h3 c
-  have hq : 2 ^ f % 3 = 1 := two_pow_mod_three hfeven
+  have hq : 2 ^ f % 3 = 1 := two_pow_mod_three_even hfeven
   have hkcard : Nat.card (trialityFixedField K σ.toRingHom) = 2 ^ f :=
     card_trialityFixedField Nat.prime_two hf hK σ hσ
   obtain ⟨P', hcard, hcen⟩ := exists_sylow_center (K := K) (σ := σ) (n := f) (by omega) hfeven hK
@@ -110,11 +111,11 @@ theorem exists_noncomm_pGroup_centralizing_outer {K : Type} [Field K] [Finite K]
       have hp : ((z, (1 : (trialityFixedField K σ.toRingHom)ˣ)) ^ n :
           Kˣ × (trialityFixedField K σ.toRingHom)ˣ) = (z ^ n, 1) := Prod.ext rfl (one_pow n)
       rw [← map_pow, hp]
-    rw [trialityTorusHom_one_right, trialityTorusHom_one_right] at h1
+    rw [UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst, UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst] at h1
     rw [hy₀]
     exact h1
   have hy₀3 : y₀ ^ 3 = 1 := by
-    rw [← hTy₀, hz3, ← trialityTorusHom_one_right (σ := σ)]
+    rw [← hTy₀, hz3, ← UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst (σ := σ)]
     exact map_one _
   obtain ⟨-, ⟨eT, heT⟩, -, -, -⟩ := triality_all_characteristic_faithful_torus_coordinates K σ hσ3
   have hH1card : Nat.card (graphFixedRootTorus TwistTag.D4 K σ.toRingHom) =
@@ -211,7 +212,7 @@ theorem oddPCoreInClosure_triality_three_even_aux {K : Type} [Field K] [Finite K
       show 2 ^ f * (2 ^ f * 2 ^ f) = (2 ^ f) ^ 3 by ring, ← hK, Nat.card_eq_fintype_card,
       FiniteField.pow_card]
   have hσ3 : σ ^ 3 = 1 := RingEquiv.ext fun c => h3 c
-  have hq : 2 ^ f % 3 = 1 := two_pow_mod_three hfeven
+  have hq : 2 ^ f % 3 = 1 := two_pow_mod_three_even hfeven
   have hpq : 3 ∣ 2 ^ f - 1 := by omega
   obtain ⟨-, ⟨eT, heT⟩, -, -, hMa, -⟩ := triality_all_characteristic_faithful_torus_coordinates K σ
     hσ3

@@ -22,7 +22,6 @@ public import CFSG.GH74.E2.KTables
 public import CFSG.GH74.E2.NoM12
 public import CFSG.GH74.E2.Ext2
 public import CFSG.GH74.E2.Tools
-public import CFSG.GH74.E2.SDExtCert
 public import CFSG.GH74.E2.SD16Cert
 public meta import Mathlib
 public meta import CFSG.CharacterTheory.Semidihedral.Model
@@ -73,12 +72,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Lifted.Outer14
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.SP.Consistency
 public import CFSG.GH74.GLS.SP.Generic
 public import CFSG.GH74.GLS.SP.Local.SPLUniqInv
@@ -99,7 +96,6 @@ public import CFSG.LieType.Chevalley.C2E6StandardFixedData
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.CLSEvenE6AllInvolutionFourGroup
 public import CFSG.LieType.Chevalley.CLSEvenTrialityFourGroup
-public import CFSG.LieType.Chevalley.CLSOddTwistedE6AllInvolutionFourGroup
 public import CFSG.LieType.Chevalley.EvenF4OuterInvolutionsCanonical
 public import CFSG.LieType.Chevalley.EvenTrialityOuterInvolutions
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
@@ -114,7 +110,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1NoSLTwo
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModels
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
@@ -157,12 +152,9 @@ public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Sporadic.SmallOddCore.Co3Aut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
-public import Certificates.Certificate2111
 public import Certificates.Certificate2117
 public import Certificates.Certificate2329
-public import Certificates.Certificate2329Base
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -175,6 +167,12 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+public import CFSG.Sporadic.HeldB.CertPBridgeCheckInputs
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.GH74.E2.SDExtCertDataInputs
+public meta import CFSG.GH74.E2.SDExtCertDataInputs
+public import CFSG.LieType.Chevalley.CLSOddE6AllInvolutionFourGroup
 
 public section
 

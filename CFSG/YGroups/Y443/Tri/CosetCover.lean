@@ -4,46 +4,24 @@ public import CFSG.Monster.Tri.CosetCover
 public import CFSG.YGroups.Y443.Native.Surjective
 public import CFSG.YGroups.Y443.Tri.Parabolic2
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
 public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6006
 public import Certificates.Certificate6007
-public import Certificates.Certificate6009
-public import Certificates.Certificate6010
-public import Certificates.Certificate6011
-public import Certificates.Certificate6012
-public import Certificates.Certificate6013
-public import Certificates.Certificate6014
-public import Certificates.Certificate6015
-public import Certificates.Certificate6016
-public import Certificates.Certificate6017
-public import Certificates.Certificate6018
 public import Certificates.Certificate10093
 public import Certificates.Certificate10098
 public import Certificates.Certificate10103
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10115
-public import Certificates.Certificate10116
-public import Certificates.Certificate10117
-public import Certificates.Certificate10118
-public import Certificates.Certificate10119
-public import Certificates.Certificate10123
-public import Certificates.Certificate10127
 public import Certificates.Certificate16018
 public import Certificates.Certificate16026
 public import CFSG.Monster.AxisCount.BabyCoverSpec
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Th.F2Spec
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,8 +62,8 @@ theorem Hbar_conj_eq_Cgen
     ((y443H.map fM).map Gmat.subtype).map (MulAut.conj (wordLin omegaWord)).toMonoidHom = Cgen := by
   have hcard : Nat.card (((y443H.map fM).map Gmat.subtype).map
       (MulAut.conj (wordLin omegaWord)).toMonoidHom) = Nat.card (y443H.map fM) := by
-    rw [natCard_map_conj, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  have hG : Finite Gmat := finite_Gmat
+    rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
+  have hG : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hfin : Finite Cgen :=
     Finite.of_injective (Subgroup.inclusion Cgen_le_Gmat) (Subgroup.inclusion_injective _)
   exact Subgroup.eq_of_le_of_card_ge Hbar_conj_le_Cgen
@@ -230,8 +208,8 @@ theorem y443S_conj_mem_R
     rw [hmap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← fM_S_conj' hcx,
       map_mul, map_mul]
     simp only [mul_assoc]
-    rw [mul_mul_cancel_of_mul_self hSS (fM y443Y * fM y443S),
-      mul_mul_cancel_of_mul_self hSS (fM r * fM y443S), hry'.left_comm]
+    rw [iii_e_mul_e hSS (fM y443Y * fM y443S),
+      iii_e_mul_e hSS (fM r * fM y443S), hry'.left_comm]
   have h3 : fM (y443S * r * y443S) ∈ y443H.map fM ⊓ y443H'.map fM :=
     ⟨h2, Subgroup.mem_map_of_mem fM h1⟩
   rw [hRH] at h3

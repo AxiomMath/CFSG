@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TCCp
 public import CFSG.ClassicalInvolution.Q3.Q3TCP1
 public import CFSG.ClassicalInvolution.Q3.Q3URTwB
 public import CFSG.ClassicalInvolution.Q3.Q3URTwC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,7 +62,7 @@ theorem UChain2.nonempty (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G
     obtain ⟨zN, hzN⟩ := hΩ.classical N hN
     obtain ⟨R, i, hRi, hNR, -⟩ := c.exists_rootData hNz hNK hzN
     refine le_of_locImg_le3 hΩ hex hP1 hO3 hNz (N := nd.j 0 ⊔ nd.j 1) ?_
-    rw [hNR, locImg_sup3 (le_centralizingLayer hj₀z) (le_centralizingLayer hj₁z),
+    rw [hNR, RouteD.locImg_sup (le_centralizingLayer hj₀z) (le_centralizingLayer hj₁z),
       nd.img 0 (by omega), nd.img 1 (by omega), ← Subgroup.map_sup, LcU_node_sup_eq_top3]
     exact Subgroup.map_mono le_top
   have hnorm : conjSub (nd.w 0) (nd.j 1) = nd.j 1 :=
@@ -102,7 +103,7 @@ theorem UChain2.nonempty (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G
     refine ⟨hK, fun k hk => ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have c₁ : Commute k z :=
-      Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hR.cls.subnormal hk)
+      Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le hR.cls.subnormal hk)
     have c₂ : Commute k (nd.w 0) := hKj₀ k hk (nd.w 0) hw₀.mem
     exact c₁.mul_right c₂
   have hMx : nd.j 0 ∈ centralizingMembers (conjClass3 K) {z * nd.w 0} := by
@@ -112,7 +113,7 @@ theorem UChain2.nonempty (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G
       Subgroup.mem_centralizer_singleton_iff.mp
         (le_centralizer_of_commutes3 hKj₀.symm hR.cls.mem hk)
     have c₂ : Commute k (nd.w 0) :=
-      Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hw₀.subnormal hk)
+      Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le hw₀.subnormal hk)
     exact c₁.mul_right c₂
   have hβx : β ∈ centralizingMembers (conjClass3 K) {z * nd.w 0} := ⟨hβ.1, hlay β hβ hβJ⟩
   have hxc := not_subset_center_of_commuting_involutions3 hnab hR.cls.orderOf_eq_two
@@ -127,7 +128,7 @@ theorem UChain2.nonempty (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G
     have h₁ : β ≤ Subgroup.centralizer ({nd.w 0} : Set G) :=
       le_centralizer_of_commutes3 hc hw₀.mem
     have h₂ : β ≤ Subgroup.centralizer ({z * nd.w 0} : Set G) := hβx.2
-    have h₃ := le_centralizer_of_mul_right3 h₁ h₂
+    have h₃ := le_centralizer_of_mul_right h₁ h₂
     exact hnKβ (hD1 β ⟨hβ.1, h₃⟩ hKβne.symm)
   have htwin := twin_condition_x3 hD1all hK hj₀z.1 hR.cls hw₀ hKj₀ rfl
   have hs := chainSign_images3 hΩ hex hR.ih hxc hP1x hO3x hR.cls hv hw₀ hKx hβx hMx rfl hzw₀
@@ -151,7 +152,7 @@ theorem UChain2.nonempty (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G
     obtain ⟨zN, hzN⟩ := hΩ.classical N hN
     obtain ⟨R'', i'', hRi'', hNR, -⟩ := c'.exists_rootData hNw hNJ hzN
     refine le_of_locImg_le3 hΩ hex c'.hP1 c'.hO3 hNw (N := β ⊔ K) ?_
-    rw [hNR, locImg_sup3 (le_centralizingLayer hβ) (le_centralizingLayer hKw₁), hβR, hKR,
+    rw [hNR, RouteD.locImg_sup (le_centralizingLayer hβ) (le_centralizingLayer hKw₁), hβR, hKR,
       ← Subgroup.map_sup, sup_comm, hsup]
     exact Subgroup.map_mono le_top
   have hlay' := centralizes_layer3 hnab hΩ hconn hsingle' hj₁z.1 hw₁
@@ -169,7 +170,7 @@ theorem UChain2.nonempty (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G
     refine ⟨hj₁z.1, fun k hk => ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have c₁ : Commute k (nd.w 1) :=
-      Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hw₁.subnormal hk)
+      Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le hw₁.subnormal hk)
     have c₂ : Commute k v :=
       Subgroup.mem_centralizer_singleton_iff.mp
         (le_centralizer_of_commutes3 hβw₁ hv.mem hk)
@@ -181,7 +182,7 @@ theorem UChain2.nonempty (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G
       Subgroup.mem_centralizer_singleton_iff.mp
         (le_centralizer_of_commutes3 hβw₁.symm hw₁.mem hk)
     have c₂ : Commute k v :=
-      Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hv.subnormal hk)
+      Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le hv.subnormal hk)
     exact c₁.mul_right c₂
   have hj₀x' : nd.j 0 ∈ centralizingMembers (conjClass3 K) {nd.w 1 * v} :=
     ⟨hj₀z.1, hlay' (nd.j 0) hj₀z hj₀K⟩

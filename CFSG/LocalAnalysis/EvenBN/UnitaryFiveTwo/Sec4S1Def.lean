@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4YNorm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -134,7 +136,7 @@ theorem Y_le_C₀ (h : d.Hyp) : d.Y ≤ d.C₀ := Y_le_D₀.trans h.D₀_le_C₀
 
 theorem t_mem_C₀ (h : d.Hyp) : d.t ∈ d.C₀ := by
   rw [h.sec4_6.1]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem t_not_mem_D₀ (h : d.Hyp) : d.t ∉ d.D₀ := h.sec4_6.2.1
 
@@ -186,10 +188,10 @@ theorem conj_mem_Y_of_mem_XC₀ (h : d.Hyp) {n : G} (hn : n ∈ d.XC₀) {y : G}
     rw [show n * y * n⁻¹ * (n * y * n⁻¹) = n * (y * y) * n⁻¹ by group, h.Y_sq hy, mul_one,
       mul_inv_cancel]
   have hEcomm : ∀ e ∈ E, ∀ e' ∈ E, e * e' = e' * e := fun e he e' he' =>
-    comm_of_mul_self_of_mul_self (hEsq e he) (hEsq e' he') (hEsq _ (mul_mem he he'))
+    comm_of_sq_eq_one (hEsq e he) (hEsq e' he') (hEsq _ (mul_mem he he'))
   have hED : E ≤ d.D₀ := by
     by_contra hnot
-    obtain ⟨e, heE, heD⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+    obtain ⟨e, heE, heD⟩ := not_le_iff_exists_mem_notMem.1 hnot
     have het : e * d.t ∈ d.D₀ := ((h.mem_C₀_iff).1 (hEC heE)).resolve_left heD
     have hEF : d.D₀ ⊓ E ≤ d.F := by
       intro x hx

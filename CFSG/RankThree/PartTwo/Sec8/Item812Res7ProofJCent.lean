@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec11.Item113
 import CFSG.RankThree.PartTwo.Sec15.Item153ClaimsTools
 import CFSG.RankThree.PartTwo.Late.Transitivity
 import CFSG.RankThree.GroupTheory.SteinbergCEQuotientKernelMonotonicity
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -47,7 +48,7 @@ def trivModSub (W M : Subgroup G) (hWM : W ≤ Subgroup.normalizer (M : Set G)) 
 theorem normalizer_le_normalizer_theta (J : Subgroup G) :
     Subgroup.normalizer (J : Set G) ≤
       Subgroup.normalizer (((aschbacherSolvableCore 3 ↥J).map J.subtype : Subgroup G) : Set G) :=
-  fun _ hg => mem_normalizer_of_conj_mem fun _ ht =>
+  fun _ hg => mem_normalizer_of_forall_conj_mem fun _ ht =>
     CFSG.RankThree.GroupTheory.conj_mem_inSubgroup_aschbacherSolvableCore hg ht
 
 theorem isSolvable_theta (J : Subgroup G) :
@@ -56,11 +57,6 @@ theorem isSolvable_theta (J : Subgroup G) :
   exact Group.isSolvable_of_surjective (f := (Subgroup.equivMapOfInjective
     (aschbacherSolvableCore 3 ↥J) J.subtype J.subtype_injective).toMonoidHom)
     (MulEquiv.surjective _)
-
-theorem not_three_dvd_card_theta (J : Subgroup G) :
-    ¬ 3 ∣ Nat.card ((aschbacherSolvableCore 3 ↥J).map J.subtype : Subgroup G) := by
-  rw [Subgroup.card_map_of_injective J.subtype_injective]
-  exact (solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three).2.2.1
 
 theorem false_of_trivial_quot (h3 : CFSG.Assembly.RankThreeEven.localRank 3 G ≤ 3)
     {J F : Subgroup G} (hF : CFSG.Assembly.IsElemAbelian 3 F) (hF27 : Nat.card F = 27)
@@ -76,7 +72,7 @@ theorem false_of_trivial_quot (h3 : CFSG.Assembly.RankThreeEven.localRank 3 G �
   set π := QuotientGroup.mk' θJ with hπ
   set N : Subgroup G := θJ.map J.subtype with hN
   set D : Subgroup G := (T.comap π).map J.subtype with hD
-  have hN3 : ¬ 3 ∣ Nat.card N := not_three_dvd_card_theta J
+  have hN3 : ¬ 3 ∣ Nat.card N := Sec16.Proof1617.not_three_dvd_card_thetaG J
   have hFN : F ≤ Subgroup.normalizer (N : Set G) := hFJ.trans (normalizer_le_normalizer_theta J)
   have hyN : (y₀ : G) ∈ Subgroup.normalizer (N : Set G) :=
     normalizer_le_normalizer_theta J (Subgroup.le_normalizer y₀.2)
@@ -149,7 +145,7 @@ theorem false_of_trivial_quot (h3 : CFSG.Assembly.RankThreeEven.localRank 3 G �
     exact Dvd.dvd.mul_left hT2' _
   have hFD : F ≤ Subgroup.normalizer (D : Set G) := by
     intro f hf
-    refine mem_normalizer_of_conj_mem fun _ hd => ?_
+    refine mem_normalizer_of_forall_conj_mem fun _ hd => ?_
     obtain ⟨d₀, hd₀, rfl⟩ := hd
     have h1 : f * (d₀ : G) * f⁻¹ * (d₀ : G)⁻¹ ∈ D := hND (hFtriv f hf d₀ d₀.2)
     have h2 : (d₀ : G) ∈ D := ⟨d₀, hd₀, rfl⟩
@@ -158,7 +154,7 @@ theorem false_of_trivial_quot (h3 : CFSG.Assembly.RankThreeEven.localRank 3 G �
     rw [e]
     exact D.mul_mem h1 h2
   have hyD : (y₀ : G) ∈ Subgroup.normalizer (D : Set G) := by
-    refine mem_normalizer_of_conj_mem fun _ hd => ?_
+    refine mem_normalizer_of_forall_conj_mem fun _ hd => ?_
     obtain ⟨d₀, hd₀, rfl⟩ := hd
     refine ⟨y₀ * d₀ * y₀⁻¹, ?_, by simp⟩
     change π (y₀ * d₀ * y₀⁻¹) ∈ T
@@ -181,7 +177,7 @@ theorem mem_normalizer_sec8I {L : Subgroup G} {a d : G}
     d ∈ Subgroup.normalizer (sec8I L a : Set G) := by
   unfold sec8I
   split_ifs
-  · refine mem_normalizer_of_conj_mem fun p hp => ?_
+  · refine mem_normalizer_of_forall_conj_mem fun p hp => ?_
     have hle : Subgroup.closure {y | y ∈ L ⊓ Subgroup.centralizer ({a} : Set G) ∧
           ∃ k : ℕ, y ^ 2 ^ k = 1} ≤
         (Subgroup.closure {y | y ∈ L ⊓ Subgroup.centralizer ({a} : Set G) ∧
@@ -252,9 +248,9 @@ theorem kF89JCentA_of (h45 : Sec4.Item4_5) (h84 : Pair84A) (hJ : KF89JTwoLocal)
   have hAHn : A ≤ Subgroup.normalizer (Subgroup.centralizer ({a} : Set G) : Set G) :=
     hAH.trans Subgroup.le_normalizer
   have hAJ : A ≤ Subgroup.normalizer (sec8J X a : Set G) := fun u hu =>
-    Item812Res2.mem_normalizer_inSubgroup_perfectResidual (Late.le_normalizer_inf hAX hAHn hu)
+    Item812Res2.mem_normalizer_inSubgroup_perfectResidual (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX hAHn hu)
   have hAI : A ≤ Subgroup.normalizer (sec8I L a : Set G) := fun u hu =>
-    mem_normalizer_sec8I (Late.le_normalizer_inf hAL hAHn hu)
+    mem_normalizer_sec8I (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAL hAHn hu)
   have hXb : X ≤ Subgroup.centralizer ({b} : Set G) := by
     obtain ⟨X', -, hX'⟩ := h.pairRel.2.2.1
     rw [← hX']
@@ -270,7 +266,7 @@ theorem kF89JCentA_of (h45 : Sec4.Item4_5) (h84 : Pair84A) (hJ : KF89JTwoLocal)
     fun g hg => normalizer_le_normalizer_theta (Subgroup.centralizer ({a} : Set G))
       (Subgroup.le_normalizer hg)
   have hΘs : Group.IsSolvable ΘH := isSolvable_theta (Subgroup.centralizer ({a} : Set G))
-  have hΘ3 : ¬ 3 ∣ Nat.card ΘH := not_three_dvd_card_theta (Subgroup.centralizer ({a} : Set G))
+  have hΘ3 : ¬ 3 ∣ Nat.card ΘH := Sec16.Proof1617.not_three_dvd_card_thetaG (Subgroup.centralizer ({a} : Set G))
   have hba : b ∉ Subgroup.zpowers a := by
     intro hbk
     have hab : a ∈ Subgroup.zpowers b := by

@@ -4,6 +4,7 @@ module
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -61,7 +62,7 @@ theorem false_of_three_commuting (hY : CFSG.Open.pRank 3 (⊤ : Subgroup Y) ≤ 
       Subgroup Y) = 3 ^ 3 := by
     rw [hc₃, hc₂, hc₁, Subgroup.card_bot]
     norm_num
-  have h3 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Y) := le_pRank Nat.prime_three le_top hE₃ hcard
+  have h3 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Y) := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three le_top hE₃ hcard
   omega
 
 end Rank

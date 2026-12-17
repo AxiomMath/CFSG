@@ -17,26 +17,6 @@ variable (h : UnitaryFieldData 2 1 F)
 
 include h
 
-theorem bar_eq_sq (c : F) : h.bar c = c ^ 2 := by
-  rw [h.bar_apply, pow_one]
-
-theorem natCard_eq_four : Nat.card F = 4 := by
-  rw [h.card]
-  norm_num
-
-theorem pow_three_eq_one {c : F} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have := h.finite
-  have := Fintype.ofFinite F
-  have hcard : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card, natCard_eq_four h]
-  have := FiniteField.pow_card_sub_one_eq_one c hc
-  rwa [hcard] at this
-
-theorem units_pow_three_eq_one (c : Fˣ) : c ^ 3 = 1 :=
-  Units.ext (by rw [Units.val_pow_eq_pow_val, pow_three_eq_one h c.ne_zero, Units.val_one])
-
-theorem norm_eq_one {c : F} (hc : c ≠ 0) : h.norm c = 1 := by
-  rw [UnitaryFieldData.norm, bar_eq_sq h, ← pow_succ', pow_three_eq_one h hc]
-
 theorem two_eq_zero : (2 : F) = 0 := by
   have := h.charP
   exact CharTwo.two_eq_zero
@@ -57,7 +37,7 @@ theorem sq_eq_self_iff {c : F} : c ^ 2 = c ↔ c = 0 ∨ c = 1 := by
 theorem mem_bot_iff_sq_eq_self {c : F} : c ∈ (⊥ : Subfield F) ↔ c ^ 2 = c := by
   constructor
   · intro hc
-    rw [← bar_eq_sq h]
+    rw [← UnitaryFourCover.bar_apply_two h]
     exact ringHom_apply_of_mem_bot h.bar hc
   · intro hc
     rcases sq_eq_self_iff.mp hc with rfl | rfl
@@ -75,7 +55,7 @@ variable (h : UnitaryFieldData 2 1 F)
   RingEquiv.ofBijective h.bar ⟨h.bar.injective, fun c => ⟨h.bar c, h.bar_bar c⟩⟩
 
 theorem barEquiv_apply (c : F) : barEquiv h c = c ^ 2 :=
-  bar_eq_sq h c
+  UnitaryFourCover.bar_apply_two h c
 
 theorem barEquiv_eq_bar (c : F) : barEquiv h c = h.bar c :=
   rfl
@@ -161,14 +141,14 @@ theorem sixProj_surjective : Function.Surjective (sixProj h) :=
 theorem scalar_mem_sixU (c : Fˣ) :
     Matrix.GeneralLinearGroup.scalar (Fin 6) c ∈ sixU h := by
   rw [mem_primeFormUnitary, GeneralLinearGroup.coe_scalar, scalar_barTranspose_mul_mul,
-    norm_eq_one h c.ne_zero, one_smul]
+    GLTheoremA.HDescUniRes.u6cNorm h c.ne_zero, one_smul]
 
 theorem scalar_mem_sixS (c : Fˣ) :
     Matrix.GeneralLinearGroup.scalar (Fin 6) c ∈ sixS h := by
   refine ⟨scalar_mem_sixU h c, ?_⟩
   rw [GeneralLinearGroup.coe_scalar, scalar_apply, det_diagonal, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin]
-  have h3 := pow_three_eq_one h c.ne_zero
+  have h3 := GLTheoremA.HDescUniRes.u6cPow3 h c.ne_zero
   rw [show (6 : ℕ) = 3 * 2 from rfl, pow_mul, h3, one_pow]
 
 theorem mem_sixScalars_iff (z : sixS h) :
@@ -178,8 +158,8 @@ theorem mem_sixScalars_iff (z : sixS h) :
   · rintro ⟨c, -, -, hz⟩
     exact ⟨c, hz⟩
   · rintro ⟨c, hz⟩
-    refine ⟨c, norm_eq_one h c.ne_zero, ?_, hz⟩
-    rw [show (6 : ℕ) = 3 * 2 from rfl, pow_mul, units_pow_three_eq_one h, one_pow]
+    refine ⟨c, GLTheoremA.HDescUniRes.u6cNorm h c.ne_zero, ?_, hz⟩
+    rw [show (6 : ℕ) = 3 * 2 from rfl, pow_mul, HardMathSupport.Foote.E27.Uni.unit_cube h, one_pow]
 
 theorem sixProj_eq_iff {g g' : sixS h} :
     sixProj h g = sixProj h g' ↔ ∃ c : Fˣ,
@@ -277,11 +257,11 @@ theorem map_bar_eq_self_iff (M : Matrix (Fin 6) (Fin 6) F) :
     M.map h.bar = M ↔ ∀ i j, M i j ∈ (⊥ : Subfield F) := by
   constructor
   · intro hM i j
-    rw [mem_bot_iff_sq_eq_self h, ← bar_eq_sq h]
+    rw [mem_bot_iff_sq_eq_self h, ← UnitaryFourCover.bar_apply_two h]
     exact congrFun (congrFun hM i) j
   · intro hM
     ext i j
-    rw [map_apply, bar_eq_sq h]
+    rw [map_apply, UnitaryFourCover.bar_apply_two h]
     exact (mem_bot_iff_sq_eq_self h).mp (hM i j)
 
 theorem glAut_barEquiv_eq_self_iff (g : GL (Fin 6) F) :

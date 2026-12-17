@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -91,8 +94,8 @@ theorem mem_sup_of_commute_Xb (hCE : CentralExtInput.{u}) {k₁ : S.M} (hk₁ : 
               _ = (S.ρ k₁)⁻¹ * (S.ρ k₁ * x) := by rw [h1]
               _ = x := by group
           rw [this]
-  obtain ⟨e, he, u, hu, he'⟩ := exists_mul_of_mem_sup_of_commute (A := S.Lbar g ⊓ Xb)
-    (B := Yb) (fun a ha b hb => D.dec.comm a ha.2 b hb) (D.Lbar_le_sup hCE hl)
+  obtain ⟨e, he, u, hu, he'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := S.Lbar g ⊓ Xb)
+    (R := Yb) (fun a ha b hb => D.dec.comm a ha.2 b hb) (D.Lbar_le_sup hCE hl)
   have heZ : e ∈ centralizer (Rbar S g t : Set S.O) ⊓ S.Lbar g := by
     refine ⟨mem_centralizer_iff.mpr fun r hr => ?_, he.1⟩
     obtain ⟨x, hx, v, hv, rfl⟩ := D.dec.exists_mul hr
@@ -141,7 +144,7 @@ theorem card_zpowers_sup_Yb_le (hCE : CentralExtInput.{u}) :
         exact mul_left_cancel this
       rw [← h2]
       exact hu
-  have h1 := card_sup_mul_card_inf hN
+  have h1 := card_sup_mul_card_inf_of_normalizes hN
   rw [Nat.card_zpowers, X.orderOf_t, D.dec.card_Yb] at h1
   have hpos : 0 < Nat.card (zpowers t ⊓ Yb : Subgroup S.O) := Nat.card_pos
   nlinarith

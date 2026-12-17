@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf44Block
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseIINbrSP
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf4Edge
 public import CFSG.ClassicalInvolution.Q3.TL4SepTwoD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -84,7 +87,7 @@ theorem mem_RSet {L : Subgroup Y} (hL : L ∈ Φ) : L ∈ RSet Φ :=
   TC.mem_RSet_of_isPGroup hL (h.isPGroup L hL)
 
 theorem oddCoreOf_eq_bot {L : Subgroup Y} (hL : L ∈ Φ) : oddCoreOf L = ⊥ :=
-  TL4.oddCoreOf_eq_bot_of_isPGroup (h.isPGroup L hL)
+  TL4.E3S3O.oddCoreOf_eq_bot_of_two (h.isPGroup L hL)
 
 theorem isSylow2In_self {L : Subgroup Y} (hL : L ∈ Φ) : IsSylow2In L L :=
   ⟨le_rfl, h.isPGroup L hL, fun _ hV _ hLV => le_antisymm hV hLV⟩
@@ -114,25 +117,12 @@ theorem mem_omegaNbr_of_commutes {K J : Subgroup Y} (hJ : J ∈ Φ) (hJK : J ≠
 
 end QFam
 
-omit [Finite Y] in
-theorem commutes_symm {A B : Subgroup Y} (h : Commutes A B) : Commutes B A :=
-  fun x hx y hy => (h y hy x hx).symm
-
 theorem mem_omegaOfSet_of_mem_omegaNbr (hΦ : HypOmegaGen Φ) {K L : Subgroup Y} {z : Y}
     (hz : IsUniqueInvolution K z) (hL : L ∈ omegaNbr Φ K) (hLt : L ∉ twinSet Φ K) :
     L ∈ omegaOfSet Φ (twinSet Φ K) := by
   refine ⟨hL.1, fun N hN => ?_⟩
   exact TwinExitPf4.omegaNbr_of_twin hΦ hN.1 hz (isUniqueInvolution_of_mem_twinSet hz hN) hL
     (fun e => hLt (e ▸ hN))
-
-omit [Finite Y] in
-theorem eq_one_of_pow_two_pow {X : Subgroup Y} (hX : Odd (Nat.card X)) {x : Y} (hx : x ∈ X)
-    {k : ℕ} (hk : x ^ (2 ^ k) = 1) : x = 1 := by
-  have hodd : Odd (orderOf x) := hX.of_dvd_nat (Subgroup.orderOf_dvd_natCard X hx)
-  have hdvd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop hdvd)
 
 namespace QFam
 
@@ -150,7 +140,7 @@ theorem le_centralizer_inv_of_odd {M X : Subgroup Y} (hM : M ∈ Φ) {w : Y}
     have hcQ : w * x * w⁻¹ * x⁻¹ ∈ Q := by
       have := Q.mul_mem hwQ (h.normal.conj_mem w⁻¹ (Q.inv_mem hwQ) x)
       rwa [show w * (x * w⁻¹ * x⁻¹) = w * x * w⁻¹ * x⁻¹ by group] at this
-    exact TC.eq_one_of_mem_odd_of_mem_isPGroup hX h.two hcX hcQ
+    exact eq_one_of_mem_odd_of_mem_isPGroup hX h.two hcX hcQ
   calc w * x = (w * x * w⁻¹ * x⁻¹) * (x * w) := by group
     _ = x * w := by rw [hc, one_mul]
 
@@ -180,7 +170,7 @@ theorem le_centralizer_of_odd {M X : Subgroup Y} (hM : M ∈ Φ) (hX : Odd (Nat.
           rw [← hMx]
           exact conj_mem_conjSub hm
         exact M.mul_mem hxm (M.inv_mem hm)
-      exact TC.eq_one_of_mem_odd_of_mem_isPGroup hX hM2 hdX hdM
+      exact eq_one_of_mem_odd_of_mem_isPGroup hX hM2 hdX hdM
     ·
       have hMxΦ : conjSub x M ∈ Φ := hΦ.conjInvariant x M hM
       obtain ⟨hle, hcomm⟩ := hΦ.omega4 M hM (conjSub x M) hMxΦ (Ne.symm hMx)
@@ -207,7 +197,7 @@ theorem le_centralizer_of_odd {M X : Subgroup Y} (hM : M ∈ Φ) (hX : Odd (Nat.
         exact orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard M hm)
       have hd8 : (x * m * x⁻¹ * m⁻¹) ^ (2 ^ 3) = 1 := by
         rw [hcm.mul_pow, conj_pow, inv_pow, hm8, inv_one, mul_one, mul_one, mul_inv_cancel]
-      exact eq_one_of_pow_two_pow hX hdX hd8
+      exact eq_one_of_mem_odd_of_pow hX hdX hd8
   calc x * m = (x * m * x⁻¹ * m⁻¹) * (m * x) := by group
     _ = m * x := by rw [hd, one_mul]
 
@@ -235,7 +225,7 @@ theorem commutes_of_le_of_not_mem_aStar (hb : Thm3A.Thm3RBelowG (Nat.card Y))
     have h1 : ((m * l * m⁻¹ * l⁻¹) * l) ^ (2 ^ 3) = 1 := by
       rw [e, conj_pow, hl8, mul_one, mul_inv_cancel]
     rwa [hnl.mul_pow, hl8, mul_one] at h1
-  have hn1 := eq_one_of_pow_two_pow hN hn hn8
+  have hn1 := eq_one_of_mem_odd_of_pow hN hn hn8
   calc l * m = (m * l * m⁻¹ * l⁻¹)⁻¹ * (m * l) := by group
     _ = m * l := by rw [hn1, inv_one, one_mul]
 

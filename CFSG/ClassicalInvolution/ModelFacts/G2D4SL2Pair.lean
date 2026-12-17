@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Class
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -125,7 +126,7 @@ theorem glConjSL_of_scalar {g : GL (Fin 2) F} {c : F}
   have h1 : (g : Matrix (Fin 2) (Fin 2) F) * (C : Matrix (Fin 2) (Fin 2) F) =
       (C : Matrix (Fin 2) (Fin 2) F) * (g : Matrix (Fin 2) (Fin 2) F) := by
     rw [hg, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
-  rw [h1, Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one]
+  rw [h1, Matrix.mul_assoc, mul_glInv, Matrix.mul_one]
 
 theorem diag_mul_scalar (s : Fˣ) (A : SL2 F) (c : F)
     (h : ((diagGL s * Matrix.SpecialLinearGroup.toGL A : GL (Fin 2) F) :

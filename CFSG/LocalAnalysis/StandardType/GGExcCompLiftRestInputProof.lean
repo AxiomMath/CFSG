@@ -52,23 +52,13 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2022
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
-public import Certificates.Certificate13720
 
 import CFSG.LocalAnalysis.StandardType.GGExcLangPairAt
 import CFSG.LocalAnalysis.StandardType.GGLangRatCompC
@@ -111,10 +101,8 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -163,11 +151,10 @@ import CFSG.Quasithin.Vol2.Ch11SecSI3
 import CFSG.Quasithin.Vol2.Ch11SecSObl
 import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
 import Certificates.Kernel.J4Count.Prim
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.PrimeChar
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -183,19 +170,6 @@ private theorem langAsm_charP_two_of_langSetup
   have hcast : ((2 ^ f : ℕ) : L) = 0 := by rw [← hq]; exact S.hqpow.2
   rw [Nat.cast_pow] at hcast
   exact (pow_eq_zero_iff hf.ne').mp hcast
-
-private theorem langAsm_not_isSolvable_of_isQuasisimple {Q : Type} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  intro hs
-  have := hs
-  obtain ⟨-, hsimple, a, b, hab⟩ := hQ
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr inferInstance) a b)
-
-private theorem langAsm_isSolvable_of_le {G : Type} [Group G] {H K : Subgroup G}
-    (hle : H ≤ K) (hK : Group.IsSolvable ↥K) : Group.IsSolvable ↥H := by
-  have := hK
-  exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
-    (Subgroup.inclusion_injective hle)
 
 private theorem langAsm_mem_normalizer_of_conj_mem {G : Type} [Group G] {X : Subgroup G}
     {g : G} [Finite ↥X] (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
@@ -218,20 +192,6 @@ private theorem langAsm_mem_normalizer_of_conj_mem {G : Type} [Group G] {X : Sub
   have hyx : (y : G) = x := mul_left_cancel (mul_right_cancel hthis)
   rw [← hyx]
   exact y.2
-
-private theorem langAsm_ggCompFieldAt_congr {G H : Type} [Group G] [Group H]
-    {X : Subgroup G} {Y : Subgroup H} {Q : ℕ}
-    (h : GGCompFieldAt Q X) (θ : ↥X ≃* ↥Y) : GGCompFieldAt Q Y := by
-  obtain ⟨lab, hlab, hchar, hdeg, h1, h2, h3, hhas, R, instR, hR, ⟨φ⟩⟩ := h
-  let : Group R := instR
-  have hq : (↥X ⧸ Subgroup.center ↥X) ≃* (↥Y ⧸ Subgroup.center ↥Y) :=
-    QuotientGroup.congr _ _ θ (Subgroup.map_center_eq θ)
-  have hhas' : GGHasLabel lab (↥Y ⧸ Subgroup.center ↥Y) := by
-    unfold GGHasLabel at hhas ⊢
-    refine largeEvenRawDatum_mono ?_ hhas
-    rintro R' _ I F ⟨ψ⟩
-    exact ⟨hq.symm.trans ψ⟩
-  exact ⟨lab, hlab, hchar, hdeg, h1, h2, h3, hhas', R, instR, hR, ⟨hq.symm.trans φ⟩⟩
 
 private theorem langAsm_langPairAt
     {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Type} [Field K] [Finite K] {p : ℕ}
@@ -365,13 +325,13 @@ theorem ggExcCompLiftRestInput_of_model
     have hsmall : τ = .G2 → 5 ≤ p ∨ 4 ≤ S.D.q := by
       intro h
       rcases hτ with rfl | rfl <;> cases h
-    have htame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime
+    have htame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime
       S hp hpL hsmall hb'_tor hb'p hb'ne j
     have hqs_j : CFSG.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom b') j) := by
       rcases htame with h | h
       · exact h
-      · exact absurd (langAsm_isSolvable_of_le hle_ij h)
-          (langAsm_not_isSolvable_of_isQuasisimple hqs_i)
+      · exact absurd (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le hle_ij h)
+          (GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hqs_i)
     set mj : ℕ := componentOrbitLength S.ρ (componentRoots (rootCharHom b') j) with hmj
     have hdiv' : mj ∣ mi := by rw [hmj, hmi]; exact hdiv
     have hfield_j : GGCompFieldAt (S.D.q ^ mj)
@@ -404,7 +364,7 @@ theorem ggExcCompLiftRestInput_of_model
       (Subgroup.equivMapOfInjective X' ι hιinj).trans (MulEquiv.subgroupCongr hX'_map)
     have hQX' : GGCompFieldAt (Nat.card K ^ mj) X' := by
       have hfield_j' : GGCompFieldAt (S.D.q ^ mj) X' :=
-        langAsm_ggCompFieldAt_congr hfield_j θ.symm
+        NTPlane.rcf_ggCompFieldAt_congr hfield_j θ.symm
       rwa [hq] at hfield_j'
     have hXX' : X ≤ X' := by
       intro x hx

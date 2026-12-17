@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 import CFSG.LocalAnalysis.WeakClosure81.SevenNineOrthThree
 import CFSG.LocalAnalysis.WeakClosure81.SevenNineOrthTransport
 import CFSG.GroupTheory.CardMapInfKer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -27,14 +28,6 @@ private theorem le_of_map_le (φ : X →* X') {Y A A' : Subgroup X} (hY : Y ⊓ 
       rw [MonoidHom.mem_ker, map_mul, map_inv, hba, inv_mul_cancel]⟩
   rw [hY, Subgroup.mem_bot, inv_mul_eq_one] at hmem
   exact hmem ▸ hb
-
-private theorem commutator_le_of_le_normalizer {Y S : Subgroup X}
-    (h : S ≤ Subgroup.normalizer (Y : Set X)) : ⁅Y, S⁆ ≤ Y := by
-  rw [Subgroup.commutator_le]
-  intro y hy s hs
-  have h1 : s * y⁻¹ * s⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp (h hs) y⁻¹).mp (Y.inv_mem hy)
-  rw [commutatorElement_def, show y * s * y⁻¹ * s⁻¹ = y * (s * y⁻¹ * s⁻¹) by group]
-  exact Y.mul_mem hy h1
 
 theorem SevenNineConfig.map {L S Y Z : Subgroup X} {p : ℕ} (h : SevenNineConfig L S p Y Z)
     (φ : X →* X') (hY : Y ⊓ φ.ker = ⊥) (hS : S ⊓ φ.ker = ⊥) :
@@ -110,7 +103,7 @@ theorem SevenNineConfig.map {L S Y Z : Subgroup X} {p : ℕ} (h : SevenNineConfi
       exact hne (le_antisymm (le_of_map_le φ hY hgY hZY heq.le)
         (le_of_map_le φ hY hZY hgY heq.ge))
     · rw [← hBmap, map_conjSubgroup_hom, ← Subgroup.map_commutator]
-      exact fun hle => hnle (le_of_map_le φ hY (commutator_le_of_le_normalizer h.s_le) hgY hle)
+      exact fun hle => hnle (le_of_map_le φ hY (commutator_le_left_of_le_normalizer h.s_le) hgY hle)
 
 theorem SevenNineConfig.inf_centralizer_eq_bot {L S Y Z : Subgroup X} {p : ℕ}
     (h : SevenNineConfig L S p Y Z) [Finite Y] : S ⊓ Subgroup.centralizer (Y : Set X) = ⊥ := by
@@ -134,20 +127,13 @@ section Quot
 
 variable {f : LinearMap.BilinForm (ZMod 3) (Fin 6 → ZMod 3)}
 
-private theorem orthReflSet_three_eq_reflSet {m : ℕ}
-    (f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)) :
-    orthReflSet 3 m f = CFSG.Fischer.Classification.F3.reflSet f := by
-  ext g
-  simp only [orthReflSet, CFSG.Fischer.Classification.F3.reflSet, fischerTransvections,
-    Set.mem_ofPred_eq, show (-2 : ZMod 3) = 1 by decide]
-
 theorem coe_eq_of_mem_center_orthRefl_three (hf : ∀ x y, f x y = f y x)
     (hnd : ∀ x, (∀ y, f x y = 0) → x = 0) {z : ↥(Subgroup.closure (orthReflSet 3 6 f))}
     (hz : z ∈ Subgroup.center ↥(Subgroup.closure (orthReflSet 3 6 f))) :
     (z : GL (Fin 6) (ZMod 3)) = 1 ∨ (z : GL (Fin 6) (ZMod 3)) = -1 := by
   have hR : Subgroup.closure (orthReflSet 3 6 f) =
       CFSG.Fischer.Classification.F3.reflGroup f := by
-    rw [orthReflSet_three_eq_reflSet]
+    rw [OddTranspositions.PartFour.orthReflSet_three_eq]
   have hz' : (⟨z, by rw [← hR]; exact z.2⟩ : ↥(CFSG.Fischer.Classification.F3.reflGroup f)) ∈
       Subgroup.center ↥(CFSG.Fischer.Classification.F3.reflGroup f) := by
     rw [Subgroup.mem_center_iff] at hz ⊢

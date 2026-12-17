@@ -44,7 +44,7 @@ theorem normalizer_le_normalizer_CZ :
 
 theorem isSylowOf_Ct_CZ : IsSylowOf 2 ((D.S : Subgroup G) ⊓ D.CZ) D.CZ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ((isSylowOf_top D.S).of_le D.S_le_normalizer_Zset le_top).inf_of_le_normalizer
+  exact ((CGT.Higman76.isSylowOf_coe_sylow D.S).of_le D.S_le_normalizer_Zset le_top).inf_of_le_normalizer
     D.CZ_le_normalizer D.normalizer_le_normalizer_CZ
 
 omit [Finite G] in

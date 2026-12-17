@@ -224,7 +224,7 @@ theorem pCoreOf_K_eq (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V)) 
     (le_inf (c.sup_zU_le_P hyp) ((sup_le c.ctx.V_U inf_le_left).trans hUR))
   have hPRn : P ≤ Subgroup.normalizer (R : Set G) := hPK.trans hKR
   have hcPR : Nat.card ↥(P ⊔ R) * 16 = 64 * Nat.card R := by
-    have h := L32NSet14.card_sup_mul_card_inf hPRn
+    have h := L32A.TJ1.card_sup_mul_card_inf hPRn
     rwa [hPR, c.card_sup_zU, hPcard] at h
   have hcK : Nat.card K = Nat.card R * 60 := by rw [c.card_K, hKQ]
   have hUK : fsuU T V ≤ K := c.U_le_K
@@ -348,7 +348,7 @@ theorem isSylowTwoOf_PU (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V
     (le_inf (c.sup_zU_le_P hyp) (sup_le c.ctx.V_U inf_le_left))
   have hPUn : pCoreOf 2 L ≤ Subgroup.normalizer (fsuU T V : Set G) :=
     c.P_le_H.trans (l32nH_le_normalizer_fsuU T V)
-  have hc := L32NSet14.card_sup_mul_card_inf hPUn
+  have hc := L32A.TJ1.card_sup_mul_card_inf hPUn
   rw [hPU, c.card_sup_zU, hPcard, c.card_U] at hc
   have hcard : Nat.card ↥(pCoreOf 2 L ⊔ fsuU T V) = 2 ^ 8 := by omega
   have hle : pCoreOf 2 L ⊔ fsuU T V ≤ K := sup_le hPK hUK

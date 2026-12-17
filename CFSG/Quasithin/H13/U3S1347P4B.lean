@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQS13410H
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.H13.U3S132210A
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,14 +36,14 @@ theorem s134_comm_R2_mem (S : A6.Setting134 G T L V) {r y : G}
   have h2 : r * y * r⁻¹ * y⁻¹ ∈ pCoreOf 2 (L₂ ⊔ T) := by
     have h3 : y * r⁻¹ * y⁻¹ ∈ pCoreOf 2 (L₂ ⊔ T) :=
       (mem_normalizer_iff.mp (LieType.BorelTits.le_normalizer_pCoreOf 2 (L₂ ⊔ T)
-        (mem_sup_left hy)) _).mp (inv_mem hr)
+        (Subgroup.mem_sup_left hy)) _).mp (inv_mem hr)
     have : r * y * r⁻¹ * y⁻¹ = r * (y * r⁻¹ * y⁻¹) := by group
     rw [this]
     exact mul_mem hr h3
   have hle : L₂ ⊓ pCoreOf 2 (L₂ ⊔ T) ≤ pCoreOf 2 L₂ :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
       (fun l hl => inf_normalizer_le_normalizer_inf ⟨le_normalizer hl,
-        LieType.BorelTits.le_normalizer_pCoreOf 2 (L₂ ⊔ T) (mem_sup_left hl)⟩)
+        LieType.BorelTits.le_normalizer_pCoreOf 2 (L₂ ⊔ T) (Subgroup.mem_sup_left hl)⟩)
       ((LieType.BorelTits.pCoreOf_isPGroup 2 (L₂ ⊔ T)).to_le inf_le_right)
   exact hle (mem_inf.2 ⟨h1, h2⟩)
 
@@ -74,9 +75,9 @@ theorem s134_relIndex_R2_le (S : A6.Setting134 G T L V) (hB : H13.IsA6Block L) {
   have hUQ : blockU L ≤ Q := le_normalizer_iff_commutator_le_left.mp hLQn
   have hxQ : x ∈ normalizer (Q : Set G) := hLQn hxL
   have hxU : x ∈ normalizer (blockU L : Set G) :=
-    mem_normalizer_commutator (hLQn hxL) (le_normalizer hxL)
+    mem_normalizer_commutator_of_mem (hLQn hxL) (le_normalizer hxL)
   have hQU : Q ≤ normalizer (blockU L : Set G) := fun q hq =>
-    mem_normalizer_commutator (le_normalizer hq)
+    mem_normalizer_commutator_of_mem (le_normalizer hq)
       (le_normalizer (LieType.BorelTits.pCoreOf_le 2 L hq))
   have hZU : blockZ L ≤ blockU L := inf_le_left
   have hZC : blockZ L ≤ C ⊓ blockU L := by
@@ -107,7 +108,7 @@ theorem s134_relIndex_R2_le (S : A6.Setting134 G T L V) (hB : H13.IsA6Block L) {
   have hRLQ : R ⊓ L ≤ normalizer (Q : Set G) := inf_le_right.trans hLQn
   have hxRL : x ∈ normalizer ((R ⊓ L : Subgroup G) : Set G) :=
     inf_normalizer_le_normalizer_inf ⟨LieType.BorelTits.le_normalizer_pCoreOf 2 (L₂ ⊔ T)
-      (mem_sup_left hx), le_normalizer hxL⟩
+      (Subgroup.mem_sup_left hx), le_normalizer hxL⟩
   have h8 : Q.relIndex (R ⊓ L) ≤ 8 := by
     have h1 := relIndex_mul_relIndex Q (R ⊓ L) L hQRL inf_le_right
     have hdvd : Q.relIndex (R ⊓ L) ∣ Q.relIndex L := Dvd.intro _ h1

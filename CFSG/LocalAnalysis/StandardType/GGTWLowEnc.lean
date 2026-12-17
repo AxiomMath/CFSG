@@ -3,6 +3,7 @@ module
 public import Certificates.Data.TwoDepSmallLow
 public import CFSG.LocalAnalysis.StandardType.GGTWNatSolve
 public import CFSG.LocalAnalysis.StandardType.GGTWNatWord
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -16,18 +17,6 @@ private lemma l05nLN_cast_neg_mod {p k : ℕ} (_hp : 3 ≤ p) (hk : k < p) :
     (((p - k % p) % p : ℕ) : ZMod p) = -((k : ℕ) : ZMod p) := by
   rw [Nat.mod_eq_of_lt hk]
   exact l05nND_cast_neg p k (le_of_lt hk)
-
-private lemma l05nLN_nat_eq_of_cast {p : ℕ} {x y : ℕ} (hx : x < p) (hy : y < p)
-    (h : (x : ZMod p) = (y : ZMod p)) : x = y := by
-  have hv := congrArg ZMod.val h
-  rwa [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at hv
-
-private lemma l05nLN_dot_cast {p N : ℕ} [Fact p.Prime] {a b : List ℕ}
-    (ha : a.length = N - 1) (hb : b.length = N - 1) :
-    ((ggDepANDot p a b : ℕ) : ZMod p) =
-      ggTWdot (ggTWNToZ p N a) (ggTWNToZ p N b) := by
-  have h := ggDepANDot_cast (p := p) (N := N - 1) a b ha hb
-  simpa only [ggTWNToZ, ggTWdot] using h
 
 theorem ggTWLEnc1 {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (_hN : 5 ≤ N) (pos : GGTWPos)
     (c0 : Fin (N - 1)) (mi ni : ℕ) (hmi : mi = 1 ∨ mi = 2) (hni : ni = 1 ∨ ni = 2)
@@ -80,7 +69,7 @@ theorem ggTWLEnc1 {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (_hN : 5 ≤ N) (pos
     ggTWNSolA_complete (p := p) (N := N) pos
       (fun x => if x = c0.val then (p - mi % p) % p else 0) αa hvA
   have hd : ggDepANDot p la lh = 2 % p := by
-    refine l05nLN_nat_eq_of_cast (p := p) (x := ggDepANDot p la lh) (y := 2 % p) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la lh) (j' := 2 % p) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · rw [l05nLN_dot_cast (p := p) (N := N) (a := la) (b := lh) hla_len hlh_len,
@@ -114,18 +103,6 @@ private lemma l05nLN_cast_neg_one {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p) :
   have h := l05nND_cast_neg p 1 (by omega : 1 ≤ p)
   rw [Nat.mod_eq_of_lt hlt] at h
   simpa using h
-
-private lemma l05nLN_form_apply {p N : ℕ} (f v : GGTWE p N) : ggTWform f v = ggTWdot f v := by
-  simp [ggTWform, ggTWdot, ggDepAform, ggDepAdot]
-
-private lemma l05nLN_dot_add {p N : ℕ} (a v w : GGTWE p N) :
-    ggTWdot a (v + w) = ggTWdot a v + ggTWdot a w := by
-  rw [← l05nLN_form_apply a (v + w), map_add, l05nLN_form_apply a v, l05nLN_form_apply a w]
-
-private lemma l05nLN_dot_smul {p N : ℕ} (a : GGTWE p N) (k : ZMod p) (v : GGTWE p N) :
-    ggTWdot a (k • v) = k * ggTWdot a v := by
-  rw [← l05nLN_form_apply a (k • v), map_smul, l05nLN_form_apply a v]
-  simp
 
 private lemma l05nLN_h1s_cast {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p) {N : ℕ}
     (c c0 : Fin (N - 1)) :
@@ -168,30 +145,6 @@ private lemma l05nLN_nb_lt {p : ℕ} [Fact p.Prime] (c2 : Option ℕ) :
   cases c2 with
   | none => exact Nat.mod_lt _ (Fact.out : p.Prime).pos
   | some c => exact Nat.pos_of_ne_zero (Fact.out : p.Prime).ne_zero
-
-private lemma l05nLN_det_of_kernel {p : ℕ} [Fact p.Prime]
-    (a1x a1z a2x a2z lam mu : ZMod p) (hlm : lam ≠ 0 ∨ mu ≠ 0)
-    (h1 : lam * a1x + mu * a1z = 0) (h2 : lam * a2x + mu * a2z = 0) :
-    a1x * a2z = a1z * a2x := by
-  have hD1 : lam * (a1x * a2z - a1z * a2x) = 0 := by
-    have h : a2z * (lam * a1x + mu * a1z) - a1z * (lam * a2x + mu * a2z) = 0 := by
-      rw [h1, h2, mul_zero, mul_zero, sub_zero]
-    have heq : lam * (a1x * a2z - a1z * a2x) =
-        a2z * (lam * a1x + mu * a1z) - a1z * (lam * a2x + mu * a2z) := by
-      ring
-    rw [heq, h]
-  have hD2 : mu * (a1x * a2z - a1z * a2x) = 0 := by
-    have h : a1x * (lam * a2x + mu * a2z) - a2x * (lam * a1x + mu * a1z) = 0 := by
-      rw [h2, h1, mul_zero, mul_zero, sub_zero]
-    have heq : mu * (a1x * a2z - a1z * a2x) =
-        a1x * (lam * a2x + mu * a2z) - a2x * (lam * a1x + mu * a1z) := by
-      ring
-    rw [heq, h]
-  have hD : a1x * a2z - a1z * a2x = 0 := by
-    rcases hlm with hl | hm
-    · exact (mul_eq_zero.mp hD1).resolve_left hl
-    · exact (mul_eq_zero.mp hD2).resolve_left hm
-  exact sub_eq_zero.mp hD
 
 theorem ggTWLEnc2 {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (_hN : 5 ≤ N) (pos : GGTWPos)
     (c : Fin (N - 1)) (c₂ : Option (Fin (N - 1))) (ha1 αa1 ha2 αa2 : GGTWE p N)
@@ -251,7 +204,7 @@ theorem ggTWLEnc2 {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (_hN : 5 ≤ N) (pos
     ggTWNSolA_complete (p := p) (N := N) pos
       (ggTWNTgt2 p (c₂.map Fin.val)) αa2 hvA2
   have hd1 : ggDepANDot p la1 lh1 = 2 % p := by
-    refine l05nLN_nat_eq_of_cast (p := p) (x := ggDepANDot p la1 lh1) (y := 2 % p) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la1 lh1) (j' := 2 % p) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · rw [l05nLN_dot_cast (p := p) (N := N) (a := la1) (b := lh1) hla1_len hlh1_len,
@@ -259,7 +212,7 @@ theorem ggTWLEnc2 {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (_hN : 5 ≤ N) (pos
       rw [Nat.mod_eq_of_lt (by omega : 2 < p)]
       exact hP.2.2.2.1
   have hd3 : ggDepANDot p la2 lh2 = 2 % p := by
-    refine l05nLN_nat_eq_of_cast (p := p) (x := ggDepANDot p la2 lh2) (y := 2 % p) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la2 lh2) (j' := 2 % p) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · rw [l05nLN_dot_cast (p := p) (N := N) (a := la2) (b := lh2) hla2_len hlh2_len,
@@ -268,8 +221,8 @@ theorem ggTWLEnc2 {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (_hN : 5 ≤ N) (pos
       exact hP.2.2.2.2
   have hd2 : ggDepANDot p la1 lh2 =
       (match c₂.map Fin.val with | none => (p - 1) % p | some _ => 0) := by
-    refine l05nLN_nat_eq_of_cast (p := p) (x := ggDepANDot p la1 lh2)
-      (y := (match c₂.map Fin.val with | none => (p - 1) % p | some _ => 0)) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la1 lh2)
+      (j' := (match c₂.map Fin.val with | none => (p - 1) % p | some _ => 0)) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact l05nLN_nb_lt (c₂.map Fin.val)
     · rw [l05nLN_dot_cast (p := p) (N := N) (a := la1) (b := lh2) hla1_len hlh2_len,
@@ -277,8 +230,8 @@ theorem ggTWLEnc2 {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (_hN : 5 ≤ N) (pos
       rw [hP.2.1, l05nLN_nb_eq hp c₂]
   have hd4 : ggDepANDot p la2 lh1 =
       (match c₂.map Fin.val with | none => (p - 1) % p | some _ => 0) := by
-    refine l05nLN_nat_eq_of_cast (p := p) (x := ggDepANDot p la2 lh1)
-      (y := (match c₂.map Fin.val with | none => (p - 1) % p | some _ => 0)) ?_ ?_ ?_
+    refine twNat_eq (m := p) (j := ggDepANDot p la2 lh1)
+      (j' := (match c₂.map Fin.val with | none => (p - 1) % p | some _ => 0)) ?_ ?_ ?_
     · simp only [ggDepANDot]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
     · exact l05nLN_nb_lt (c₂.map Fin.val)
     · rw [l05nLN_dot_cast (p := p) (N := N) (a := la2) (b := lh1) hla2_len hlh1_len,
@@ -324,7 +277,7 @@ theorem ggTWLEnc2 {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (_hN : 5 ≤ N) (pos
     exact h
   have hdet_zmod : ggTWdot αa1 (ggTWx p N) * ggTWdot αa2 (ggTWz p N pos) =
       ggTWdot αa1 (ggTWz p N pos) * ggTWdot αa2 (ggTWx p N) :=
-    l05nLN_det_of_kernel (ggTWdot αa1 (ggTWx p N)) (ggTWdot αa1 (ggTWz p N pos))
+    l05nEE_det_of_kernel (ggTWdot αa1 (ggTWx p N)) (ggTWdot αa1 (ggTWz p N pos))
       (ggTWdot αa2 (ggTWx p N)) (ggTWdot αa2 (ggTWz p N pos)) lam mu hlm h1' h2'
   have hdet_nat : (ggDepANDot p la1 (ggTWNX N) *
         ggDepANDot p la2 (ggTWNZ p N (ggTWPosNat pos))) % p =

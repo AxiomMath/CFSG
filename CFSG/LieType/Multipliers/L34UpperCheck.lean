@@ -19,11 +19,6 @@ namespace CFSG.LieType.Multipliers.L34Upper
 
 open CFSG.Fischer CFSG.CosetTable CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34
 
-theorem relations_check :
-    ∀ u ∈ extraWs,
-      PresentedGroup.mk {r : FreeGroup (Fin 2) | r ∈ hopfWs.map FreeGroup.mk} (FreeGroup.mk u) = 1 :=
-  Certificates.certificate3007.1
-
 theorem dMat_mul : dMat.mul dInvMat = Mat3.one ∧ dInvMat.mul dMat = Mat3.one := ⟨rfl, rfl⟩
 
 theorem words_check :

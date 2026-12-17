@@ -94,10 +94,6 @@ end Exact
     ∀ G : Subgroup X, G ≤ N → core N ≤ G → L ≤ G →
       (∀ u ∈ L, u * u = 1 → ∀ x ∈ N, x ∈ centralizer ({u * t} : Set X) → x ∈ G) → G = N
 
-theorem card_alt_nine : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem not_dvd_alt_three_six_hundred (m : ℕ) (hm : Odd m) (h7 : 7 ≤ m) (h9 : m ≤ 9) :
     ¬ 3600 ∣ Nat.card (alternatingGroup (Fin m)) := by
   have : m = 7 ∨ m = 9 := by obtain ⟨k, hk⟩ := hm; omega

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Statements
 import CFSG.RankThree.GF2n.Tim78Normal
 public import CFSG.RankThree.GF2n.Stroth80.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,12 +16,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {M Q Z : Subgroup G}
 
 omit [Finite G] in
-private theorem Z_le_Q (H : StrothHyp M Q Z) : Z ≤ Q := by
-  rw [H.hZ]
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
-private theorem Z_ne_bot (H : StrothHyp M Q Z) : Z ≠ ⊥ := by
+public theorem Z_ne_bot (H : StrothHyp M Q Z) : Z ≠ ⊥ := by
   intro h
   have := H.q4
   rw [h, Subgroup.card_bot] at this
@@ -28,12 +25,12 @@ private theorem Z_ne_bot (H : StrothHyp M Q Z) : Z ≠ ⊥ := by
 omit [Finite G] in
 private theorem Q_ne_bot (H : StrothHyp M Q Z) : Q ≠ ⊥ := by
   intro h
-  have hZQ := Z_le_Q H
+  have hZQ := Smith81.cqt_Z_le_Q H
   rw [h, le_bot_iff] at hZQ
   exact Z_ne_bot H hZQ
 
 omit [Finite G] in
-private theorem isPGroup_Q (H : StrothHyp M Q Z) : IsPGroup 2 Q := by
+public theorem isPGroup_Q (H : StrothHyp M Q Z) : IsPGroup 2 Q := by
   rw [H.hQ]
   exact (inSubgroup_pCore_two M).1
 
@@ -89,7 +86,7 @@ private theorem Z_le_commutator (H : StrothHyp M Q Z) : Z ≤ ⁅Q, Q⁆ := by
 omit [Finite G] in
 private theorem centralizes_Z (H : StrothHyp M Q Z) {x : G} (hxZ : ∀ y ∈ Q, ⁅x, y⁆ ∈ Z) :
     ∀ z ∈ Z, x * z = z * x := by
-  have hZQ : Z ≤ Q := Z_le_Q H
+  have hZQ : Z ≤ Q := Smith81.cqt_Z_le_Q H
   have L1 : ∀ u ∈ Z, ∀ a ∈ Q, ∀ k ∈ Q, ⁅u * a, k⁆ = ⁅a, k⁆ := by
     intro u hu a ha k hk
     have hw : a * k * a⁻¹ ∈ Q := mul_mem (mul_mem ha hk) (inv_mem ha)
@@ -147,21 +144,21 @@ theorem StrothHyp.Q_normal (H : StrothHyp M Q Z) :
 omit [Finite G] in
 theorem StrothHyp.Z_normal (H : StrothHyp M Q Z) :
     Z ≤ Q ∧ M ≤ Subgroup.normalizer (Z : Set G) :=
-  ⟨Z_le_Q H, H.maxAb.prop.2.1⟩
+  ⟨Smith81.cqt_Z_le_Q H, H.maxAb.prop.2.1⟩
 
 omit [Finite G] in
 theorem StrothHyp.normalizer_Z (H : StrothHyp M Q Z) :
     Subgroup.normalizer (Z : Set G) = M ∧ Subgroup.normalizer (Q : Set G) = M :=
-  ⟨normalizer_eq_of_max H.maxLocal H.Z_normal.2 (Z_ne_bot H) ((isPGroup_Q H).to_le (Z_le_Q H)),
+  ⟨normalizer_eq_of_max H.maxLocal H.Z_normal.2 (Z_ne_bot H) ((isPGroup_Q H).to_le (Smith81.cqt_Z_le_Q H)),
     normalizer_eq_of_max H.maxLocal H.Q_normal.2 (Q_ne_bot H) (isPGroup_Q H)⟩
 
 theorem StrothHyp.centralizer_Q (H : StrothHyp M Q Z) :
     Subgroup.centralizer (Q : Set G) = Z := by
   apply le_antisymm
   · have hCN : Subgroup.centralizer (Q : Set G) ≤ Subgroup.normalizer (Z : Set G) := by
-      apply le_normalizer_of_comm
+      apply shift_le_normalizer_of_comm
       intro x hx y hy
-      exact (Subgroup.mem_centralizer_iff.mp hx y (Z_le_Q H hy)).symm
+      exact (Subgroup.mem_centralizer_iff.mp hx y (Smith81.cqt_Z_le_Q H hy)).symm
     have hCM : Subgroup.centralizer (Q : Set G) ≤ M := hCN.trans (le_of_eq H.normalizer_Z.1)
     have hfit : M ⊓ Subgroup.centralizer (Q : Set G) ≤ Q := by
       rw [H.hQ]
@@ -261,3 +258,22 @@ theorem StrothHyp.special (H : StrothHyp M Q Z) :
   exact ⟨h1, h3, H.hZ.symm⟩
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.E5Tr
+open CFSG
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.RankThree.GF2n.Smith81.Insp.Q_le_H0_of_strothHyp [Finite G] {M Q Z : Subgroup G} (Hs : StrothHyp M Q Z) : Q ≤ H0 M Z := by
+  intro x hx
+  refine ⟨Hs.Q_normal.1 hx, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
+  have hzC : z ∈ Subgroup.centralizer (Q : Set G) := by
+    rw [Hs.centralizer_Q]
+    exact hz
+  exact ((Subgroup.mem_centralizer_iff.mp hzC) x hx).symm
+
+end CFSG.RankThree.GF2n.Smith81.E5Tr

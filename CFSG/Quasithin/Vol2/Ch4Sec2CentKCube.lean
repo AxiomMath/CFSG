@@ -72,18 +72,6 @@ private theorem eq_one_of_pow_three_eq_scalar_card_four {F : Type} [Field F] [Fi
     (not_isRoot_X_pow_three_sub_C_of_card_four hF hr0 hne)
   exact hne (hdetr.symm.trans hdet)
 
-theorem pow_three_eq_one_of_mem_center {F : Type} [Field F] {z : ↥(StatedSL 3 F)}
-    (hz : z ∈ Subgroup.center ↥(StatedSL 3 F)) : z ^ 3 = 1 := by
-  obtain ⟨r, hr, hscalar⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp
-    (symm_mem_center_three hz)
-  have hr3 : r ^ 3 = 1 := by simpa using hr
-  have hB3 : (specialLinearGroupEquivStatedSL 3 F).symm z ^ 3 = 1 := by
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_pow, ← hscalar, ← map_pow, hr3, map_one]
-    rfl
-  have h := congrArg (specialLinearGroupEquivStatedSL 3 F) hB3
-  rwa [map_pow, MulEquiv.apply_symm_apply, map_one] at h
-
 theorem pow_three_eq_one_of_pow_three_mem_center {F : Type} [Field F] [Fintype F]
     (hF : Fintype.card F = 4) {g : ↥(StatedSL 3 F)}
     (hg : g ^ 3 ∈ Subgroup.center ↥(StatedSL 3 F)) : g ^ 3 = 1 := by

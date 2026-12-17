@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.OrbitCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TabXSix
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TabXGroup
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -11,9 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
 open Subgroup CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.Section3
 
 variable {G : Type} [Group G]
-
-private theorem isConj_conj_right (g b x : G) : IsConj b (g * x * g⁻¹) ↔ IsConj b x :=
-  ⟨fun h => h.trans (isConj_iff.2 ⟨g, rfl⟩).symm, fun h => h.trans (isConj_iff.2 ⟨g, rfl⟩)⟩
 
 private theorem HIsA_conj_arg (a z b x g : G) : HIsA a z b (g * x * g⁻¹) ↔ HIsA a z b x := by
   unfold HIsA
@@ -49,20 +47,6 @@ theorem tabXSet_conj_mem {a z b z₁ k c : G} (ha : a ∈ Subgroup.center G) (hk
       (Gx z).mul_mem ((Gx z).mul_mem hk h2) ((Gx z).inv_mem hk), ?_⟩
     rw [← conj_mul_az ha hk c]
     exact (HIsB_conj_arg z z₁ _ k).2 h3
-
-private theorem not_HIsA_HIsB {a z b z₁ x : G}
-    (hnc : ∀ i j : Fin 5, i ≠ j →
-      ¬ IsConj (![a, z, a * z, b, z₁] i) (![a, z, a * z, b, z₁] j))
-    (hA : HIsA a z b x) (hB : HIsB z z₁ x) : False := by
-  unfold HIsA at hA
-  unfold HIsB at hB
-  rcases hA with h | h | h <;> rcases hB with h' | h'
-  · exact (hnc 0 1 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 0 4 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 2 1 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 2 4 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 3 1 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 3 4 (by decide)) (by simpa using h.trans h'.symm)
 
 theorem tabXSet_disjoint {a z b z₁ : G}
     (hnc : ∀ i j : Fin 5, i ≠ j →

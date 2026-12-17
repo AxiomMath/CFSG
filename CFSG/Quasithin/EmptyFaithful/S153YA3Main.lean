@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153YA3Cfg
 public import CFSG.Quasithin.EmptyFaithful.S153YA5Main
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem iSup_fin_two' (K : Fin 2 → Subgroup G) : (⨆ i, K i) = K 0 ⊔ K 1 :=
-  le_antisymm (iSup_le fun i => by fin_cases i <;> simp) (sup_le (le_iSup K 0) (le_iSup K 1))
 
 theorem blockProduct_two_data {I S : Subgroup G} {K : Fin 2 → Subgroup G}
     (hbp : IsBlockProduct I S 2 K) (h3 : ∀ i, IsAltType (K i) 3) :
@@ -40,7 +37,7 @@ theorem blockProduct_two_data {I S : Subgroup G} {K : Fin 2 → Subgroup G}
     have h1 : ⁅a, b⁆ ∈ ⁅K 0, K 1⁆ := Subgroup.commutator_mem_commutator ha hb
     rw [h01, Subgroup.mem_bot] at h1
     exact commutatorElement_eq_one_iff_mul_comm.1 h1
-  · rw [← iSup_fin_two']
+  · rw [← CFSG.iSup_fin_two_eq]
     exact hbp.2.2.2.2.1
   · intro s hs
     obtain ⟨j, hj⟩ := hbp.2.2.2.2.2.2 s hs 0

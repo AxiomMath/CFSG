@@ -11,15 +11,12 @@ open CFSG.KC.Ord CFSG.KS.Ord Matrix
 
 variable {p d w S T L H CM RM ONE LV HV nb : Nat}
 
-private theorem andT_fb {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 theorem fixed_sound' (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : nb = d * S)
     {RB : Nat → Nat} {nreg v r : Nat} (hr : validM p nb L H (RB r) = true)
     (h : CFSG.KC.Fam.fixedOK RB (vecR p w S d T LV HV RM) (validM p S LV HV) nreg v r = true) :
     ordVec p d w v ᵥ* ordMat p d w S (RB r) = ordVec p d w v := by
-  obtain ⟨-, h⟩ := andT_fb h
-  obtain ⟨hv, h⟩ := andT_fb h
+  obtain ⟨-, h⟩ := Ord.andB_true h
+  obtain ⟨hv, h⟩ := Ord.andB_true h
   have hvc := validV_canon hc hv
   have hRc : Canon p d w (RB r) := by
     subst hnb

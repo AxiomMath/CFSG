@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1432G2Type
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeB3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeM3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.RankThree.PartOne.N143.O7
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -40,7 +47,7 @@ theorem noCardComp_suzM_g2
     · refine noCardComp_of_centralizer_eq (b := ⟨fuseXA, fuseXA_mem⟩)
         (I1431Z.centralizer_sub_eq suzM ?_) ?_
       · rw [hy]
-        exact CFSG.Quasithin.Kleidman.centralizer_pow_eq fuseXA_pow he
+        exact centralizer_pow_eq_of_pow_three fuseXA_pow he
       · obtain ⟨hq, hcen, ⟨eT⟩⟩ := aSub_quasisimple
         set k' : ↥suzM := ⟨fuseXA, fuseXA_mem⟩ with hk'
         have hmap : (Subgroup.centralizer ({k'} : Set ↥suzM)).map suzM.subtype = aSub := by
@@ -64,15 +71,15 @@ theorem noCardComp_suzM_g2
       refine noCardComp_of_pConstrained ?_
       refine pConstrainedShape_of_map_injective suzM.subtype suzM.subtype_injective ?_
       rw [map_centralizer_subtype', hy,
-        CFSG.Quasithin.Kleidman.centralizer_pow_eq (c := fuseXB) xBPerm_pow he]
+        centralizer_pow_eq_of_pow_three (c := fuseXB) xBPerm_pow he]
       show CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PConstrainedShape 3
         (centralizer {xBPerm} ⊓ suzM)
       exact pConstrainedShape_of_normal_pgroup hle (normal_subgroupOf_of_conj hnorm)
         (IsPGroup.of_card (n := 6) (by rw [hcard]; norm_num)) hcent
     · obtain ⟨hC, hCcard⟩ := Cy_eq
       refine noCardComp_of_not_dvd ?_
-      rw [I1431Z.card_centralizer_sub, hy,
-        CFSG.Quasithin.Kleidman.centralizer_pow_eq yPerm_pow he, ← hC, hCcard]
+      rw [card_centralizer_sub, hy,
+        centralizer_pow_eq_of_pow_three yPerm_pow he, ← hC, hCcard]
       norm_num
   have h' := noCardComp_conj hY H
   have hk' : H * y * H⁻¹ = k := by
@@ -90,7 +97,7 @@ theorem cardRow_suz_g2
   have : IsSimpleGroup ↥suzM :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Suz.isSimpleGroup_Suz e.symm
   exact cardRow_of_model (s := .Suz) (Q := ↥suzM) hOut (e.symm.trans (hbr .Suz).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     noCardComp_suzM_g2
 
 end Suz
@@ -110,7 +117,7 @@ theorem cardRow_shape_g2
       Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
     have : IsSimpleGroup (NativeSporadic.Carrier .Fi22) := CFSG.Sporadic.Fi22.isSimpleGroup_Fi22
     refine cardRow_of_centShapeRk (s := .Fi22) hOut (hbr .Fi22).some
-      (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
       fi22CentShapeRk_native ?_
     intro T _ hT hcT
     obtain ⟨e⟩ := hT
@@ -122,13 +129,13 @@ theorem cardRow_shape_g2
       Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
     have : IsSimpleGroup (NativeSporadic.Carrier .Fi23) := CFSG.Sporadic.Fi23.isSimpleGroup_Fi23
     refine cardRow_of_centShapeRk (s := .Fi23) hOut (hbr .Fi23).some
-      (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
       fi23CentShapeRk_native ?_
     intro T _ hT hcT
     obtain ⟨e⟩ := hT
-    rw [Nat.card_congr e.toEquiv, CFSG.HardMathSupport.Dickson.I271.tabFi23_card_om] at hcT
+    rw [Nat.card_congr e.toEquiv, AGLEmbedding.KFactProofs.ThreeWeak.O73.card_om] at hcT
     norm_num at hcT
-  · obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := CFSG.HardMathSupport.Dickson.I271.TabCo1.co1_model_five hbr
+  · obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := HardMathSupport.Timmesfeld.SporadicBalance.Co1S.co1_model hbr
     have hC := CFSG.HardMathSupport.Dickson.I271.TabCo1.tabCo1_centShapeRk_three_good
       (Good := fun T _ => Nat.card T ≠ 4245696)
       (fun T T' _ _ e h hc => h ((Nat.card_congr e.toEquiv).trans hc))
@@ -139,7 +146,7 @@ theorem cardRow_shape_g2
         norm_num at hc)
       (by
         show Nat.card ↥(alternatingGroup (Fin 9)) ≠ 4245696
-        rw [CFSG.HardMathSupport.Dickson.I271.TabCo1.card_alt_nine]
+        rw [card_alt9]
         norm_num)
       (fun _ _ hc _ => by
         show _ ≠ 4245696
@@ -160,7 +167,7 @@ theorem i1432SporG2S_holds
     : ClsRed.I1432SporG2S := by
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOrd := CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
   intro S _ _ s e β hβ3 hβ1 J hJ hT
   obtain ⟨e'⟩ := e

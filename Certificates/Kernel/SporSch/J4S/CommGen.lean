@@ -62,7 +62,7 @@ theorem g5 : gens1[5]! = wordCols J4SW.w6 := by
 
 theorem cv {j g v : Nat} {w : List Int} (hg : gens1[g]! = wordCols w) (h : cvK w j v = true) :
     commVec (j, g) = v := by
-  rw [commVec, hg, wordCols_eq', app_eq]
+  rw [commVec, hg, wordCols_eq', SporSch.C11.app_eq']
   exact Nat.eq_of_beq_eq_true h
 
 theorem vecs_eq : commPicks.map commVec = V := by

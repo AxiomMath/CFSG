@@ -8,6 +8,8 @@ import CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F429.aC4Gen
 public import CFSG.Milestones.ASVolI.F429.aC7Gen
 public import CFSG.Milestones.ASVolI.F429.aOddGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,7 +59,7 @@ theorem burnsideF429a_U4_normalizer_le_parP :
   intro g hg
   obtain ⟨u, hu, t, ht, rfl⟩ := normalizer_eq_mul h (by norm_num) (by norm_num) hg
   have hB : hypBorel h 2 0 ≤ parP h := by
-    rw [← burnsideF4gU4Inv_parP_inf_parP2]
+    rw [← Quasithin.H13.Sec53F.Unit.parP_inf_parP2]
     exact inf_le_left
   exact hB ((hypBorel h 2 0).mul_mem (hypUnitriangular_le_hypBorel h hu)
     (hypTorus_le_hypBorel h ht))
@@ -66,7 +68,7 @@ theorem burnsideF429a_U4_normalizer_le_borel :
     Subgroup.normalizer (hypUnitriangular h 2 0 : Set (hypSU h 2 0)) ≤ parP h ⊓ parP2 h := by
   intro g hg
   obtain ⟨u, hu, t, ht, rfl⟩ := normalizer_eq_mul h (by norm_num) (by norm_num) hg
-  rw [burnsideF4gU4Inv_parP_inf_parP2]
+  rw [Quasithin.H13.Sec53F.Unit.parP_inf_parP2]
   exact (hypBorel h 2 0).mul_mem (hypUnitriangular_le_hypBorel h hu) (hypTorus_le_hypBorel h ht)
 
 @[expose] noncomputable def burnsideF429a_U4_dSL (c : Kˣ) : Matrix.SpecialLinearGroup (Fin 2) K :=
@@ -162,7 +164,7 @@ theorem burnsideF429a_U4_frob_mul_inv_mem_radQ {ℓ : hypSU h 2 0} (hℓ : ℓ �
   have hℓ' := parH_le_radQ_sup h (burnsideF429a_U4_oPPrime_le_parH h hℓ)
   have hN : (levHom h).range ≤ Subgroup.normalizer (radQ h : Set (hypSU h 2 0)) :=
     (levHom_le_parP h).trans (parP_le_normalizer_radQ h)
-  obtain ⟨s, hs, l, ⟨A, rfl⟩, rfl⟩ := exists_mul_eq_of_mem_sup_of_le_normalizer hN hℓ'
+  obtain ⟨s, hs, l, ⟨A, rfl⟩, rfl⟩ := sixK_mem_sup_factor hN hℓ'
   have hf : frobElt h (s * levHom h A) = frobElt h s * levHom h A := by
     rw [← frob_apply, map_mul, frob_apply, frob_apply, frobElt_levHom]
   rw [hf]
@@ -283,8 +285,8 @@ theorem burnsideF429a_U4_nf {E : Type} [Group E] [Finite E] {Gp M₁ M₂ : Subg
   set φ : hypSU h 2 0 →* E := Gp.subtype.comp Φ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Φ.injective
   have hB : (M₁ ⊓ M₂).subgroupOf Gp = (parP h ⊓ parP2 h).map Φ.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF429_inf_eq_map Φ hB
+    rw [inf_subgroupOf', hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF4m_inf_eq_map Φ hB
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = (hypUnitriangular h 2 0).map φ := by
     rw [hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, burnsideF4gU4Inv_pCore_borel]
   have hrX : e ∈ Subgroup.normalizer ((Gp ⊓ (M₁ ⊓ M₂) : Subgroup E) : Set E) := by
@@ -338,8 +340,8 @@ theorem burnsideF429a_U4_sylow_of_model {E : Type} [Group E] [Finite E] {Gp M₁
   set φ : hypSU h 2 0 →* E := Gp.subtype.comp Φ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Φ.injective
   have hB : (M₁ ⊓ M₂).subgroupOf Gp = (parP h ⊓ parP2 h).map Φ.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF429_inf_eq_map Φ hB
+    rw [inf_subgroupOf', hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF4m_inf_eq_map Φ hB
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = (hypUnitriangular h 2 0).map φ := by
     rw [hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, burnsideF4gU4Inv_pCore_borel]
   have htop : (⊤ : Subgroup (hypSU h 2 0)).map φ = Gp := by
@@ -351,7 +353,7 @@ theorem burnsideF429a_U4_sylow_of_model {E : Type} [Group E] [Finite E] {Gp M₁
       exact ⟨Φ.symm ⟨x, hx⟩, Subgroup.mem_top _, by simp [hφdef]⟩
   rw [hS, ← htop]
   exact burnsideF429_isSylowOf_map φ hφ
-    (u4_sylow h : ChF.IsSylowOf 2 (hypUnitriangular h 2 0) ⊤)
+    (H13.U4Par.isSylowTwoOf_hypUnitriangular h : ChF.IsSylowOf 2 (hypUnitriangular h 2 0) ⊤)
 
 theorem burnsideF429a_key2_U4_of_model {E : Type} [Group E] [Finite E] {Gp M₁ M₂ : Subgroup E}
     [Gp.Normal] (hc : Subgroup.centralizer (Gp : Set E) = ⊥)
@@ -365,10 +367,10 @@ theorem burnsideF429a_key2_U4_of_model {E : Type} [Group E] [Finite E] {Gp M₁ 
   set φ : hypSU h 2 0 →* E := Gp.subtype.comp Φ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Φ.injective
   have hφx : ∀ x, φ x = ((Φ x : ↥Gp) : E) := fun x => rfl
-  have hG₂ : Gp ⊓ M₂ = (parP2 h).map φ := burnsideF429_inf_eq_map Φ hP₂
+  have hG₂ : Gp ⊓ M₂ = (parP2 h).map φ := burnsideF4m_inf_eq_map Φ hP₂
   have hB : (M₁ ⊓ M₂).subgroupOf Gp = (parP h ⊓ parP2 h).map Φ.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF429_inf_eq_map Φ hB
+    rw [inf_subgroupOf', hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF4m_inf_eq_map Φ hB
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = (hypUnitriangular h 2 0).map φ := by
     rw [hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, burnsideF4gU4Inv_pCore_borel]
   have hL₂ : oPPrime 2 (Gp ⊓ M₂) = (oPPrime 2 (parP2 h)).map φ := by

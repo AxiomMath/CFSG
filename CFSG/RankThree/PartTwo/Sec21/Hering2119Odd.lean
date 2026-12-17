@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119Sub
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67L3Glue
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -204,7 +206,7 @@ theorem odd_aut_diag [Finite F] {m : ℕ} (hm : Odd m) {τ : Fˣ} (hτ1 : τ ≠
   simp only [Units.val_one] at e₂ e₃
   have hτ1' : (τ : F) ≠ 1 := fun h => hτ1 (Units.ext h)
   have hσ1 : σ (τ : F) ≠ 1 := fun h => hτ1' (σ.injective (by rw [h, map_one]))
-  have hdet : (B : Matrix (Fin 3) (Fin 3) F).det ≠ 0 := det_ne_zero_gl B
+  have hdet : (B : Matrix (Fin 3) (Fin 3) F).det ≠ 0 := det_ne_zero_GL B
   exact ⟨B, σ, rfl, (diag_of_intertwine₂ hτ1' hσ1 hdet e₂ e₃).2⟩
 
 
@@ -264,18 +266,11 @@ theorem pow_apply_proj_diagSL {B : GL (Fin 3) F}
     simp only [coe_diagSL, e]
 
 
-theorem exists_isPrimitiveRoot [Finite F] {p : ℕ} (hp : p.Prime) (hpF : p ∣ Nat.card F - 1) :
-    ∃ ζ : F, IsPrimitiveRoot ζ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hdvd : p ∣ Nat.card Fˣ := by rwa [Nat.card_units]
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  exact ⟨(x : F), IsPrimitiveRoot.coe_units_iff.mpr (hx ▸ IsPrimitiveRoot.orderOf x)⟩
-
 theorem aut_fixes_torus [Finite F] {p : ℕ} (hp : p.Prime) (hpF : p ∣ Nat.card F - 1)
     {B : GL (Fin 3) F} (hB : ∀ i j, i ≠ j → (B : Matrix (Fin 3) (Fin 3) F) i j = 0)
     {σ : F ≃+* F} (hβ : (conjAut 3 F B * fieldAut 3 F σ) ^ p = 1) {z : projectiveSL 3 F}
     (hz : z ∈ torSub p F) : (conjAut 3 F B * fieldAut 3 F σ) z = z := by
-  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot hp hpF
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd hp hpF
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have h0 : ζ * ζ⁻¹ * 1 = 1 := by field_simp
   obtain ⟨h', hk⟩ := pow_apply_proj_diagSL hB σ ζ ζ⁻¹ 1 h0 p
@@ -299,7 +294,7 @@ theorem exists_diagUnits_of_isDiag {B : GL (Fin 3) F}
     · subst hij
       fin_cases i <;> simp
     · rw [hB i j hij, diagonal_apply_ne _ hij]
-  have hdet := det_ne_zero_gl B
+  have hdet := det_ne_zero_GL B
   rw [hd, det_diagonal, Fin.prod_univ_three] at hdet
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons] at hdet

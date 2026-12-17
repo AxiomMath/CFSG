@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -10,24 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_mem {g : G} {S : Subgroup G}
-    (h1 : ∀ x ∈ S, g * x * g⁻¹ ∈ S) (h2 : ∀ x ∈ S, g⁻¹ * x * g ∈ S) :
-    g ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
-
-theorem commutator_le_left_of_le_normalizer {A B : Subgroup G}
-    (hAN : B ≤ normalizer (A : Set G)) : ⁅A, B⁆ ≤ A := by
-  rw [commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  have h1 : b * a⁻¹ * b⁻¹ ∈ A := (mem_normalizer_iff.mp (hAN hb) _).mp (inv_mem ha)
-  have h2 : a * (b * a⁻¹ * b⁻¹) ∈ A := mul_mem ha h1
-  rwa [← mul_assoc, ← mul_assoc] at h2
 
 theorem commutator_ne_of_isNilpotent {A B : Subgroup G} (hB : Group.IsNilpotent ↥B)
     (hAB : A ≤ B) (hA : A ≠ ⊥) : ⁅A, B⁆ ≠ A := by
@@ -62,7 +47,7 @@ theorem exists_index_two_normalized {A B : Subgroup G} (hB : IsPGroup 2 B) (hAB 
         exact (mem_normalizer_iff.mp (hAN hg) x).mp hx
       · rintro _ ⟨x, hx, rfl⟩
         exact mul_mem (mul_mem hg hx) (inv_mem hg)
-    refine mem_normalizer_of_conj_mem (fun x hx => hcj a (hAB ha) ⟨x, hx, rfl⟩) fun x hx => ?_
+    refine normalizer_of_both (fun x hx => hcj a (hAB ha) ⟨x, hx, rfl⟩) fun x hx => ?_
     have h1 := hcj a⁻¹ (inv_mem (hAB ha)) ⟨x, hx, rfl⟩
     simpa using h1
   set NA := N.subgroupOf A with hNAdef
@@ -110,7 +95,7 @@ theorem exists_index_two_normalized {A B : Subgroup G} (hB : IsPGroup 2 B) (hAB 
     change g * (a : G) * g⁻¹ ∈ _
     rw [h1]
     exact ⟨_, mul_mem (inv_mem hcA₁) ha, rfl⟩
-  exact mem_normalizer_of_conj_mem (key g hg) (by
+  exact normalizer_of_both (key g hg) (by
     intro x hx
     have := key g⁻¹ (inv_mem hg) x hx
     rwa [inv_inv] at this)

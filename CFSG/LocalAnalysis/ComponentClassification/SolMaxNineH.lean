@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36X
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36ZA
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,8 +21,8 @@ theorem pow_five_of_pow_five_pow {π : Perm (Fin 9)} {k : ℕ} (h : π ^ 5 ^ k =
   obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow (by norm_num : Nat.Prime 5)).mp h1
   have h2 : 2 ≤ 5 ^ j := Equiv.Perm.two_le_of_mem_cycleType hc
   have h3 : 5 ^ j ≤ 9 := by
-    have h4 := Equiv.Perm.le_card_support_of_mem_cycleType hc
-    have h5 := Finset.card_le_univ π.support
+    have h4 := Equiv.Perm.le_card_supportFinset_of_mem_cycleType hc
+    have h5 := Finset.card_le_univ π.supportFinset
     rw [Fintype.card_fin] at h5
     omega
   have hj1 : j ≠ 0 := by
@@ -50,20 +52,20 @@ theorem exists_common_fixed_of_odd {α : Type*} [Fintype α] [DecidableEq α] {S
     apply Subtype.ext
     show v₁ (v₁ (x : α)) = x
     rw [← Perm.mul_apply, h₁, Perm.one_apply]
-  have hmod := Equiv.Perm.card_compl_support_modEq hw₁
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hw₁
   set F₁ : Finset α := S.filter (fun x => v₁ x = x) with hF₁def
-  have hF₁card : F₁.card = w₁.supportᶜ.card := by
+  have hF₁card : F₁.card = w₁.supportFinsetᶜ.card := by
     rw [hF₁def]
     refine Finset.card_bij (fun x hx => ⟨x, (Finset.mem_filter.mp hx).1⟩) (fun x hx => ?_)
       (fun x _ y _ h => congrArg Subtype.val h) (fun y hy => ⟨(y : α), ?_, rfl⟩)
-    · rw [Finset.mem_compl, Perm.mem_support, not_not]
+    · rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
       exact Subtype.ext (Finset.mem_filter.mp hx).2
-    · rw [Finset.mem_compl, Perm.mem_support, not_not] at hy
+    · rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not] at hy
       exact Finset.mem_filter.mpr ⟨y.2, congrArg Subtype.val hy⟩
   have hF₁odd : Odd F₁.card := by
     rw [hF₁card]
     have h1 : Fintype.card {x // x ∈ S} = S.card := Fintype.card_coe S
-    have h2 : w₁.supportᶜ.card % 2 = Fintype.card {x // x ∈ S} % 2 := hmod
+    have h2 : w₁.supportFinsetᶜ.card % 2 = Fintype.card {x // x ∈ S} % 2 := hmod
     rw [Nat.odd_iff] at hS ⊢
     omega
   have hF₂ : ∀ x, v₂ x ∈ F₁ ↔ x ∈ F₁ := by
@@ -86,33 +88,12 @@ theorem exists_common_fixed_of_odd {α : Type*} [Fintype α] [DecidableEq α] {S
   have hodd : Odd (Nat.card {x // x ∈ F₁}) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe]
     exact hF₁odd
-  obtain ⟨⟨p, hp⟩, hpfix⟩ := exists_apply_eq_of_odd_card hodd w₂ hw₂
+  obtain ⟨⟨p, hp⟩, hpfix⟩ := exists_fixed_of_odd hodd w₂ hw₂
   rw [hF₁def, Finset.mem_filter] at hp
   obtain ⟨hpS, hp1⟩ := hp
   exact ⟨p, hpS, hp1, congrArg Subtype.val hpfix⟩
 
 variable {X : Type} [Group X]
-
-theorem map_conj_centralizer (Q : Subgroup X) (x : X) :
-    (centralizer (Q : Set X)).map (MulAut.conj x).toMonoidHom =
-      centralizer ((Q.map (MulAut.conj x).toMonoidHom : Subgroup X) : Set X) := by
-  ext y
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨q, hq, rfl⟩
-    have h1 := mem_centralizer_iff.mp hw q hq
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc x * q * x⁻¹ * (x * w * x⁻¹) = x * (q * w) * x⁻¹ := by group
-      _ = x * (w * q) * x⁻¹ := by rw [h1]
-      _ = x * w * x⁻¹ * (x * q * x⁻¹) := by group
-  · intro hy
-    refine ⟨x⁻¹ * y * x, mem_centralizer_iff.mpr fun q hq => ?_, by
-      simp [MulAut.conj_apply, mul_assoc]⟩
-    have h1 := mem_centralizer_iff.mp hy (x * q * x⁻¹) ⟨q, hq, rfl⟩
-    calc q * (x⁻¹ * y * x) = x⁻¹ * ((x * q * x⁻¹) * y) * x := by group
-      _ = x⁻¹ * (y * (x * q * x⁻¹)) * x := by rw [h1]
-      _ = x⁻¹ * y * x * q := by group
 
 namespace Sig36
 
@@ -142,12 +123,12 @@ theorem exists_coreSection_of_conj (h33 : Sol78.BalanceLemmaInput) (h35 : Signal
   set T := Q.map (MulAut.conj g⁻¹).toMonoidHom with hTdef
   set K := L.map (MulAut.conj g⁻¹).toMonoidHom with hKdef
   have hCT : (centralizer (Q : Set X)).map (MulAut.conj g⁻¹).toMonoidHom =
-      centralizer (T : Set X) := map_conj_centralizer Q g⁻¹
+      centralizer (T : Set X) := shapeConj_map_centralizer Q g⁻¹
   have hKT : K ≤ centralizer (T : Set X) := by
     rw [← hCT]
     exact map_mono hLC
   have hKpc : IsPComponent 2 (K.subgroupOf (centralizer (T : Set X))) := by
-    have h1 := isPComponent_map_conj hLC hpc g⁻¹
+    have h1 := isPComponent_subgroupOf_map_conj hLC hpc g⁻¹
     rwa [hCT] at h1
   let φ : ↥L ≃* ↥K :=
     L.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective

@@ -28,3 +28,18 @@ structure FzR10ABasis (P : Subgroup G) (a b : G) : Prop where
   inj : ∀ n m, n < 64 → m < 64 → fzrAElt a b n = fzrAElt a b m → n = m
 
 end CFSG.OddStandard.SmallF3.FritzII
+
+end
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+variable {G : Type} [Group G] {P : Subgroup G} {a : G} {b : G}
+
+public theorem fzr_a_elt_eq_iff (hB : FzR10ABasis P a b) {n m : ℕ} (hn : n < 64) (hm : m < 64) :
+    fzrAElt a b n = fzrAElt a b m ↔ n = m := by
+  constructor
+  · intro h
+    exact hB.inj n m hn hm h
+  · intro h
+    rw [h]
+
+end CFSG.OddStandard.SmallF3.FritzII

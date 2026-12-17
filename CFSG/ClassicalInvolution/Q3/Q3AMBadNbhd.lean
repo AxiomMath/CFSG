@@ -67,16 +67,11 @@ theorem conj_mem_nbrLayer {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod Ω)
     rw [← Subgroup.map_le_iff_le_comap]
     obtain ⟨⟨N, hN, rfl⟩, -⟩ := hL
     have h := exactCore3_conjSub g a N
-    rw [conj_eq_of_mem_centralizer_singleton hg] at h
+    rw [t_conj_of_mem_C hg] at h
     show conjSub g (exactCore3 a N) ≤ _
     rw [← h]
     exact exactCore3_le_nbrLayer (conjSub_mem_omegaNbr_of_conjSub_eq hΩ (hCM g hg) hN)
   exact hle (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩)
-
-theorem conj_mem_oddCoreOf_of_mem_self {Y : Subgroup G} {y o : G} (hy : y ∈ Y)
-    (ho : o ∈ oddCoreOf Y) : y * o * y⁻¹ ∈ oddCoreOf Y :=
-  conj_mem_oddCoreOf_of_mem_normalizer (fun _ hx => Y.mul_mem (Y.mul_mem hy hx) (Y.inv_mem hy))
-    (fun _ hx => Y.mul_mem (Y.mul_mem (Y.inv_mem hy) hx) hy) ho
 
 theorem mem_of_conjSub_eq {M : Subgroup G} {g : G} (h : conjSub g M = M) {x : G} (hx : x ∈ M) :
     g * x * g⁻¹ ∈ M := by
@@ -172,7 +167,7 @@ theorem commutator_centM_mem_oddCoreOf_layer [IsSimpleGroup G] {K : Subgroup G} 
       ((exactCore3 a N).subgroupOf Y)) = 24) {c x : G}
     (hc : c ∈ M ⊓ Subgroup.centralizer ({b} : Set G)) (hx : x ∈ exactCore3 a N) :
     ⁅c, x⁆ ∈ oddCoreOf Y := by
-  have hMa : M ≤ Subgroup.centralizer ({a} : Set G) := isSubnormal_le he.invM.subnormal
+  have hMa : M ≤ Subgroup.centralizer ({a} : Set G) := IsSubnormal.le he.invM.subnormal
   have haM : a ∈ M ⊓ Subgroup.centralizer ({b} : Set G) := by
     obtain ⟨R, R', hp⟩ := he.exists_sylowPair
     refine ⟨he.uniqueM.mem, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
@@ -224,7 +219,7 @@ theorem commutator_mem_oddCoreOf_nbrLayer [IsSimpleGroup G] {Ω : Set (Subgroup 
   have hnab : ∃ x y : G, x * y ≠ y * x := h.nonabelian
   have hMc : IsClassicalMember3 M a :=
     Q3T8.Asc77.isClassicalMember3_of_uniqueInvolution hstd.stand.modU hM ha
-  have hMa : M ≤ Subgroup.centralizer ({a} : Set G) := isSubnormal_le hMc.subnormal
+  have hMa : M ≤ Subgroup.centralizer ({a} : Set G) := IsSubnormal.le hMc.subnormal
   have hCM : ∀ g ∈ Subgroup.centralizer ({a} : Set G), conjSub g M = M := fun g hg =>
     mem_normalizer_iff_conjSub_eq.mp
       (T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hM (hnt M hM) ha hg)
@@ -241,7 +236,7 @@ theorem commutator_mem_oddCoreOf_nbrLayer [IsSimpleGroup G] {Ω : Set (Subgroup 
           simp only [commutatorElement_def]
           group
         rw [e]
-        exact (oddCoreOf _).mul_mem hy1 (conj_mem_oddCoreOf_of_mem_self hy hy1')
+        exact (oddCoreOf _).mul_mem hy1 (conj_mem_oddCoreOf_of_mem_tri hy hy1')
       one_mem' := ⟨(nbrLayer Ω M a).one_mem, by
         have e : ⁅g, (1 : G)⁆ = 1 := by simp [commutatorElement_def]
         rw [e]
@@ -253,7 +248,7 @@ theorem commutator_mem_oddCoreOf_nbrLayer [IsSimpleGroup G] {Ω : Set (Subgroup 
           simp only [commutatorElement_def]
           group
         rw [e]
-        exact conj_mem_oddCoreOf_of_mem_self ((nbrLayer Ω M a).inv_mem hy)
+        exact conj_mem_oddCoreOf_of_mem_tri ((nbrLayer Ω M a).inv_mem hy)
           ((oddCoreOf _).inv_mem hy1) }
   have hYP : nbrLayer Ω M a ≤ P := by
     refine iSup₂_le fun L hL x hx => ?_
@@ -343,3 +338,29 @@ theorem exists_layer_at_vertex [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : 
 end Nbhd
 
 end CFSG.ClassicalInvolution.Q3.Q3AM
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.LY4
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Q3.Q3AM (nbrLayer exactCore3_le_nbrLayer nbrLayer_le_centralizer conj_mem_nbrLayer)
+open scoped commutatorElement
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {J : Subgroup G} {S : Sylow 2 G} {R : Subgroup G} {T : Subgroup G} {W : Subgroup G} {z : G} {t : G}
+
+public theorem centralizer_le_normalizer_layer (hs : Std8 Ω K J S R T W z t) {M : Subgroup G} {a : G}
+    (hM : M ∈ Ω) (ha : IsUniqueInvolution M a) :
+    Subgroup.centralizer ({a} : Set G) ≤
+      Subgroup.normalizer ((nbrLayer Ω M a : Subgroup G) : Set G) := by
+  have hΩ : HypOmegaMod Ω := hs.stand.hyp
+  have hCM := Q3AM.layerCentralizer_conjSub_eq hs hM ha
+  intro g hg
+  rw [Subgroup.mem_normalizer_iff]
+  intro y
+  refine ⟨fun hy => conj_mem_nbrLayer hΩ hCM hg hy, fun hy => ?_⟩
+  have := conj_mem_nbrLayer hΩ hCM (Subgroup.inv_mem _ hg) hy
+  simpa [mul_assoc] using this
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.LY4

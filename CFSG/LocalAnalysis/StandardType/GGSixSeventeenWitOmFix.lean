@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmFrame
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSpNsComp
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGOmFix
 public import CFSG.LieType.SeitzGeneration.OrthEvenSingular
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -212,7 +213,7 @@ theorem Frame.oddOrderIsometry (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) 
     (s : Multiplicative (Fin r → ZMod p)) : OddOrderIsometry Q p (F.ι s) := by
   refine ⟨orthDerived_le_orthogonalGroup (hAΩ (F.mem s)), F.pow_p s, ?_,
     fun v hv => hQ.1 v fun w => by simpa using hv w⟩
-  rw [CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+  rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
   exact one_ne_zero
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in

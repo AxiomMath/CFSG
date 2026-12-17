@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenAk
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4ModelX
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenStruct
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -21,7 +22,7 @@ theorem s16c4_lemX
   have hBV : BOf D.M V g ≤ conjSubgroup V g := inf_le_left
   have hNV : NOf D.M V g ≤ V := inf_le_left.trans inf_le_left
   have hBel : IsElemAbelian 2 (BOf D.M V g) :=
-    B2F.isElemAbelian_mono hBV (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hBV (E3.isElemAbelian_conjSubgroup hV g)
   have hE2 : IsElemAbelian2 (barSub V₀ V hV (BOf D.M V g)) := isElemAbelian2_barSub hV hBel
   have hEN : barSub V₀ V hV (BOf D.M V g) ≤
       normalizer (lBar V₀ V hV L : Set (MulAut (Vtil V₀ V hV))) :=

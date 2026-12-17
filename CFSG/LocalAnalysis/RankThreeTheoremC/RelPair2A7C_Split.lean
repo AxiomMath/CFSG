@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123CentralZeroAbs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

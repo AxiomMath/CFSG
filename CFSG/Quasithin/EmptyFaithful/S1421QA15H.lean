@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {T M H K1 L M₁ : Subgroup G}
 theorem Core3Ctx.pCoreOf_g0_le_rOf (c : Core3Ctx T M H K1 L M₁) :
     pCoreOf 2 (g0Of T M H K1) ≤ rOf T M K1 :=
   le_pCoreOf_of_le_normalizer 2
-    ((pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_g0 c.inM c.sylow)).trans le_sup_right)
+    ((F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_g0 c.inM c.sylow)).trans le_sup_right)
     ((yOfL22_sup_sOf_le_g0Of T M H K1).trans (le_normalizer_pCoreOf 2 _))
     (pCoreOf_isPGroup 2 _)
 
@@ -27,7 +27,7 @@ theorem yOfL22_sup_sOf_le_normalizer_rOf (T M K1 : Subgroup G) :
 theorem Core3Ctx.T_le_normalizer_rOf (c : Core3Ctx T M H K1 L M₁) :
     T ≤ Subgroup.normalizer (rOf T M K1 : Set G) :=
   F7.le_normalizer_pCoreOf_of_le_normalizer
-    (F1.le_normalizer_sup (T_le_normalizer_y c.st.hyp) (T_le_normalizer_sOf c.st c.lt.ne))
+    (A1a.le_normalizer_sup (T_le_normalizer_y c.st.hyp) (T_le_normalizer_sOf c.st c.lt.ne))
 
 theorem Core3Ctx.yOfL22_sup_T_le_normalizer_rOf (c : Core3Ctx T M H K1 L M₁) :
     yOfL22 T M ⊔ T ≤ Subgroup.normalizer (rOf T M K1 : Set G) :=
@@ -45,7 +45,7 @@ theorem isTwoRadicalIn_g0_rOf (c : Core3Ctx T M H K1 L M₁) :
   · set N : Subgroup G := g0Of T M H K1 ⊓ Subgroup.normalizer (rOf T M K1 : Set G) with hN
     have hSN : sOf T K1 ≤ N := le_inf le_sup_right (le_sup_right.trans hXN)
     have hQS : pCoreOf 2 N ≤ sOf T K1 :=
-      pCoreOf_two_le_of_isSylowTwoOf
+      F53Push.pCoreOf_le_of_sylow
         (A4.isSylowTwoOf_mono (isSylowTwoOf_g0 c.inM c.sylow) hSN inf_le_left)
     exact le_pCoreOf_of_le_normalizer 2 (hQS.trans le_sup_right)
       ((le_inf (yOfL22_sup_sOf_le_g0Of T M H K1) hXN).trans (le_normalizer_pCoreOf 2 N))

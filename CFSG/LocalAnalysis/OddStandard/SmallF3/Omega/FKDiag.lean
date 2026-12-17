@@ -24,7 +24,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearF
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.RankThree.PartOne.CTP.SeitzLinear
 public import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
 public import CFSG.RankThree.PartOne.KC.LinearDegreeFive
@@ -43,12 +42,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -58,6 +54,18 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -119,7 +127,7 @@ theorem fk_diag_longRoot (κ : MulAut (spinGroup (quadPlus 4 (GaloisField 3 1)))
       (fr (GaloisField 3 1)).longRoot hij s t
         (.ofAdd ((d (idx i s) : GaloisField 3 1) * d (idx j t) / μ * c)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_of_charP (p := 3) (by norm_num)
+  have h2 : (2 : 𝔽₃) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (p := 3) (by norm_num)
   have hact : spinAction (quadPlus 4 𝔽₃) (κ ((fr 𝔽₃).longRoot hij s t (.ofAdd c))) =
       spinAction (quadPlus 4 𝔽₃) ((fr 𝔽₃).longRoot hij s t
         (.ofAdd ((d (idx i s) : 𝔽₃) * d (idx j t) / μ * c))) := by
@@ -184,7 +192,7 @@ theorem fk_diag_fix_z (κ : MulAut (spinGroup (quadPlus 4 (GaloisField 3 1))))
       κ (z2 (GaloisField 3 1)) = z2 (GaloisField 3 1) ∧
       κ (z3 (GaloisField 3 1)) = z3 (GaloisField 3 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_of_charP (p := 3) (by norm_num)
+  have h2 : (2 : 𝔽₃) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (p := 3) (by norm_num)
   have hfix : ∀ {i j : Fin 4} (hij : i ≠ j) (s t : Bool),
       κ ((fr 𝔽₃).longSL2 hij s t (-1)) = (fr 𝔽₃).longSL2 hij s t (-1) := by
     intro i j hij s t

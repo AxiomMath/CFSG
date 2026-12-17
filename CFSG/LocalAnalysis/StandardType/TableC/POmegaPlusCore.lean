@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.StandardType.TableC.POmegaNoFieldExt
 public import CFSG.LocalAnalysis.StandardType.TableC.POmegaMarking
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.StepA2
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.CompPOmegaPlus
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -48,165 +52,6 @@ theorem ggSixTCKnown_POmegaPlus_of_dstar
   · exact OmNonsplit.not_ggNbrClauseFiveMarking_of_omModel hF hM hpos.prime hpos.ne_two hq1 hq2
       hinn (hpos.nbr d hd hdx K hK hJK (hKJ hdx)).2
 
-private lemma o5a_spinMatrix_injective (F : Type) [Field F] [CharP F 2] (n : ℕ) :
-    Function.Injective (Spin.spinMatrix (Spin.quadPlus n F)) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  exact Spin.ker_spinMatrix_quadPlus_eq_bot (CharP.cast_eq_zero F 2)
-
-private lemma o5a_odd_orderOf_of_pow_prime {G : Type} [Group G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {s : G} (hs : s ^ p = 1) : Odd (orderOf s) := by
-  have hdvd : orderOf s ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hs
-  rcases Nat.Prime.eq_one_or_self_of_dvd hp (orderOf s) hdvd with h1 | hp'
-  · rw [h1]
-    exact odd_one
-  · rw [hp']
-    exact hp.odd_of_ne_two hp2
-
-private lemma o5b_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ {a b : Matrix ι ι F}, a ∈ Algebra.adjoin F (Units.val '' S) →
-      b ∈ Algebra.adjoin F (Units.val '' S) → a * b = b * a := by
-  have hcommS : (Units.val '' S : Set (Matrix ι ι F)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    show (s : Matrix ι ι F) * (s' : Matrix ι ι F) = (s' : Matrix ι ι F) * (s : Matrix ι ι F)
-    rw [← Units.val_mul, ← Units.val_mul]
-    exact congrArg Units.val (hS s hs s' hs').eq
-  have : IsMulCommutative (Algebra.adjoin F (Units.val '' S)) :=
-    Algebra.isMulCommutative_adjoin F hcommS
-  open scoped IsMulCommutative in
-  let : CommSemiring (Algebra.adjoin F (Units.val '' S)) := inferInstance
-  intro a b ha hb
-  have h := mul_comm (⟨a, ha⟩ : Algebra.adjoin F (Units.val '' S))
-    (⟨b, hb⟩ : Algebra.adjoin F (Units.val '' S))
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
-
-private lemma o5b_prime_ne_zero {F : Type} [Field F] [CharP F 2] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : (p : F) ≠ 0 := by
-  intro hzero
-  have h2dvd : 2 ∣ p := (CharP.cast_eq_zero_iff F 2 p).mp hzero
-  exact hp2 ((hp.dvd_iff_eq (by norm_num : 2 ≠ 1)).mp h2dvd)
-
-private lemma o5b_rank_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {G M : Matrix ι ι F} (hG : IsUnit G.det) :
-    Matrix.rank (formAdj (RingHom.id F) G M) = Matrix.rank M := by
-  have h1 : Matrix.rank (G⁻¹ * Matrix.transpose M * G) =
-      Matrix.rank (G⁻¹ * Matrix.transpose M) :=
-    Matrix.rank_mul_eq_left_of_isUnit_det G (G⁻¹ * Matrix.transpose M) hG
-  have h2 : Matrix.rank (G⁻¹ * Matrix.transpose M) = Matrix.rank (Matrix.transpose M) :=
-    Matrix.rank_mul_eq_right_of_isUnit_det G⁻¹ (Matrix.transpose M)
-      (Matrix.isUnit_nonsing_inv_det G hG)
-  have hmap : M.map (RingHom.id F) = M := Matrix.map_id M
-  rw [formAdj, hmap, h1, h2, Matrix.rank_transpose]
-
-private lemma o5b_rank_add_idem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {e f : Matrix ι ι F} (he : IsIdempotentElem e) (hf : IsIdempotentElem f)
-    (hef : e * f = 0) (hfe : f * e = 0) :
-    Matrix.rank (e + f) = Matrix.rank e + Matrix.rank f := by
-  have hee : e * e = e := he.eq
-  have hff : f * f = f := hf.eq
-  have hsup : LinearMap.range ((e + f).mulVecLin) =
-      LinearMap.range e.mulVecLin ⊔ LinearMap.range f.mulVecLin := by
-    apply le_antisymm
-    · rintro w ⟨v, hv⟩
-      rw [Matrix.mulVecLin_apply, Matrix.add_mulVec] at hv
-      rw [← hv]
-      exact Submodule.add_mem _
-        (Submodule.mem_sup_left (LinearMap.mem_range.mpr ⟨v, Matrix.mulVecLin_apply e v⟩))
-        (Submodule.mem_sup_right (LinearMap.mem_range.mpr ⟨v, Matrix.mulVecLin_apply f v⟩))
-    · refine sup_le ?_ ?_
-      · rintro w ⟨v, hv⟩
-        refine LinearMap.mem_range.mpr ⟨e.mulVec v, ?_⟩
-        rw [Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.mulVec_mulVec,
-          Matrix.mulVec_mulVec, hee, hfe, Matrix.zero_mulVec, add_zero]
-        rw [Matrix.mulVecLin_apply] at hv
-        exact hv
-      · rintro w ⟨v, hv⟩
-        refine LinearMap.mem_range.mpr ⟨f.mulVec v, ?_⟩
-        rw [Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.mulVec_mulVec,
-          Matrix.mulVec_mulVec, hff, hef, Matrix.zero_mulVec, zero_add]
-        rw [Matrix.mulVecLin_apply] at hv
-        exact hv
-  have hker : LinearMap.range f.mulVecLin ≤ LinearMap.ker e.mulVecLin := by
-    rintro w ⟨v, hv⟩
-    rw [← hv, LinearMap.mem_ker]
-    simp only [Matrix.mulVecLin_apply]
-    rw [Matrix.mulVec_mulVec, hef]
-    simp
-  have h_inf : LinearMap.range e.mulVecLin ⊓ LinearMap.range f.mulVecLin = ⊥ := by
-    apply le_antisymm _ bot_le
-    rintro w ⟨hwe, hwf⟩
-    rw [Submodule.mem_bot]
-    have hw0 : e.mulVec w = 0 := by
-      have h := hker hwf
-      simpa [LinearMap.mem_ker, Matrix.mulVecLin_apply] using h
-    obtain ⟨v, hv⟩ := hwe
-    have hweq : w = e.mulVec w := by
-      rw [← hv]
-      simp only [Matrix.mulVecLin_apply]
-      rw [Matrix.mulVec_mulVec, hee]
-    rw [hweq]
-    exact hw0
-  have hfin := Submodule.finrank_sup_add_finrank_inf_eq
-    (LinearMap.range e.mulVecLin) (LinearMap.range f.mulVecLin)
-  rw [h_inf, finrank_bot, add_zero] at hfin
-  change Module.finrank F (LinearMap.range ((e + f).mulVecLin)) =
-    Module.finrank F (LinearMap.range e.mulVecLin) +
-      Module.finrank F (LinearMap.range f.mulVecLin)
-  rw [hsup]
-  exact hfin
-
-private lemma o5c_fixIdem_mem_adjoin {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} {s : GL ι F} (hs : s ∈ S) {p : ℕ} :
-    fixIdem p s ∈ Algebra.adjoin F (Units.val '' S) := by
-  unfold fixIdem
-  refine Subalgebra.smul_mem _ ?_ _
-  refine Subalgebra.sum_mem _ ?_
-  intro i _
-  have hsA : (s : Matrix ι ι F) ∈ Algebra.adjoin F (Units.val '' S) :=
-    Algebra.subset_adjoin (show (s : Matrix ι ι F) ∈ Units.val '' S from ⟨s, hs, rfl⟩)
-  exact Subalgebra.pow_mem _ hsA i
-
-private lemma o5c_centralizer_comap_eq {U X : Type} [Group U] [Group X]
-    {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-    (j : U →* GL ι F) (hj : Function.Injective j)
-    (ψ : U →* X) (hψ : Function.Injective ψ)
-    (s : U) (b : X) (hL : IsGLLift j ψ (j s) b) :
-    Subgroup.comap ψ (Subgroup.centralizer ({b} : Set X)) =
-      Subgroup.centralizer ({s} : Set U) := by
-  ext u
-  rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    obtain ⟨u', hu'j, hu'psi⟩ := hL u
-    have hconj : b⁻¹ * ψ u * b = ψ u := by
-      calc b⁻¹ * ψ u * b = b⁻¹ * (ψ u * b) := by group
-        _ = b⁻¹ * (b * ψ u) := by rw [h]
-        _ = ψ u := by group
-    have hpsi : ψ u' = ψ u := by rw [← hu'psi, hconj]
-    have hu' : u' = u := hψ hpsi
-    have hju : j s * j u * (j s)⁻¹ = j u := by rw [← hu'j, hu']
-    have h2 : j s * j u = j u * j s := by
-      calc j s * j u = j s * j u * (j s)⁻¹ * j s := by group
-        _ = j u * j s := by rw [hju]
-    apply hj
-    simp only [map_mul]
-    exact h2.symm
-  · intro h
-    obtain ⟨u', hu'j, hu'psi⟩ := hL u
-    have hju : j u' = j u := by
-      rw [hu'j]
-      have h' : j u * j s = j s * j u := by simpa only [map_mul] using congrArg j h
-      rw [← h', mul_assoc, mul_inv_cancel, mul_one]
-    have hu' : u' = u := hj hju
-    have hconj : b⁻¹ * ψ u * b = ψ u := by simpa [hu'] using hu'psi
-    calc ψ u * b = b * (b⁻¹ * ψ u * b) := by group
-      _ = b * ψ u := by rw [hconj]
-
-private lemma o5c_assembly_quasisimple_of_cfsg {G : Type} [Group G]
-    (h : CFSG.IsQuasisimple G) : CFSG.Assembly.IsQuasisimple G :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
 theorem ggSixTCDstarPOmegaPlus_of_leaves
     (hL1 : GGSixTCLiftPOmegaPlus) (hL2 : GGSixTCBlockDegPOmegaPlus)
     (hA : GGSixTCCaseAPOmegaPlus) :
@@ -223,10 +68,10 @@ theorem ggSixTCDstarPOmegaPlus_of_leaves
   have hQnd : (QuadraticMap.polarBilin Q).Nondegenerate :=
     Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 f)
   have hGu : IsUnit G.det := polarGram_isUnit_det Q hQnd
-  have hGt : Matrix.transpose G = G := polarGram_transpose Q
+  have hGt : Matrix.transpose G = G := nbrpom_polar_matrix_transpose_eq Q
   have hj : Function.Injective j := by
     simpa only [j, ggOmSpinPlus, ggOmQuadPlus] using
-      o5a_spinMatrix_injective (GaloisField 2 f) (k + 3)
+      ClassicalPosition.sAOp_spinMatrix_injective (GaloisField 2 f) (k + 3)
   have hrange : (Spin.spinAction Q).range = orthDerived Q := by
     simpa only [Q, ggOmQuadPlus, orthDerived] using
       Spin.range_spinAction_quadPlus_eq_commutator (n := k + 3) (K := GaloisField 2 f) (by omega)
@@ -388,7 +233,7 @@ theorem ggSixTCDstarPOmegaPlus_of_leaves
         exact hcomm.eq.trans h2
       rw [heStar]
   have hε₀ε : fixIdem p (j (ℓ d) : GL (ggOmIdxPlus k) (GaloisField 2 f)) * ε = ε := by
-    have hc : (p : GaloisField 2 f) ≠ 0 := o5b_prime_ne_zero hpos.prime hpos.ne_two
+    have hc : (p : GaloisField 2 f) ≠ 0 := natCast_ne_zero_of_odd hpos.prime hpos.ne_two
     have hpow : ∀ i : ℕ,
         (((j (ℓ d) : GL (ggOmIdxPlus k) (GaloisField 2 f))) :
           Matrix (ggOmIdxPlus k) (ggOmIdxPlus k) (GaloisField 2 f)) ^ i * ε = ε := by
@@ -414,7 +259,7 @@ theorem ggSixTCDstarPOmegaPlus_of_leaves
       intro s hs
       simpa [Matrix.map_id] using hSiso s hs
     have hε₀e : fixIdem p (j (ℓ d) : GL (ggOmIdxPlus k) (GaloisField 2 f)) * e = e := by
-      have hc : (p : GaloisField 2 f) ≠ 0 := o5b_prime_ne_zero hpos.prime hpos.ne_two
+      have hc : (p : GaloisField 2 f) ≠ 0 := natCast_ne_zero_of_odd hpos.prime hpos.ne_two
       have hdfix' : ((j (ℓ d) : GL (ggOmIdxPlus k) (GaloisField 2 f)) :
           Matrix (ggOmIdxPlus k) (ggOmIdxPlus k) (GaloisField 2 f)) * e = e := hdfix
       have hpow : ∀ i : ℕ,
@@ -492,7 +337,7 @@ theorem ggSixTCDstarPOmegaPlus_of_leaves
           Matrix.rank e + Matrix.rank (formAdj (RingHom.id (GaloisField 2 f)) G e) :=
         o5b_rank_add_idem he.2.1 heStar_prim.2.1 hprod (by rw [← hcomm_e]; exact hprod)
       have hrank_adj : Matrix.rank (formAdj (RingHom.id (GaloisField 2 f)) G e) =
-          Matrix.rank e := o5b_rank_formAdj (G := G) (M := e) hGu
+          Matrix.rank e := NbrLeaf.rank_formAdj (G := G) (M := e) hGu
       calc 8 ≤ 4 * c := by omega
         _ = 2 * (2 * c) := by ring
         _ ≤ 2 * Matrix.rank e := Nat.mul_le_mul_left 2 hrk
@@ -510,7 +355,7 @@ theorem ggSixTCDstarPOmegaPlus_of_leaves
   have hJ'le : J' ≤ trivBlockOrth Q p (ℓ d) := by
     have hs_mem : j (ℓ d) ∈ S := Set.mem_range_self d
     have hεε₀ : ε * fixIdem p (j (ℓ d) : GL (ggOmIdxPlus k) (GaloisField 2 f)) = ε := by
-      rw [o5b_adjoin_comm hScomm hε.1 (o5c_fixIdem_mem_adjoin (p := p) hs_mem)]
+      rw [o5b_adjoin_comm hScomm hε.1 (g_fixIdem_mem_adjoin (p := p) hs_mem)]
       exact hε₀ε
     have h1mε0 : (1 - ε) *
         (1 - fixIdem p (j (ℓ d) : GL (ggOmIdxPlus k) (GaloisField 2 f))) =
@@ -556,7 +401,7 @@ theorem ggSixTCDstarPOmegaPlus_of_leaves
     have hm4 : 4 ≤ m := by omega
     have hdim : finrank (GaloisField 2 f) W = 2 * m := by omega
     have hT := CFSG.RankThree.PartOne.exists_threeSingular_of_dim R hRnd hm4 hdim
-    exact o5c_assembly_quasisimple_of_cfsg
+    exact g_assembly_quasisimple_of_cfsg
       (CFSG.IsQuasisimple.of_mulEquiv eqv
         (CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_orthDerived hRnd hT))
   have hK'comp : IsComponentOf (trivBlockOrth Q p (ℓ d))
@@ -573,7 +418,7 @@ theorem ggSixTCDstarPOmegaPlus_of_leaves
       (IsSubnormal.refl (Subgroup.centralizer ({ℓ d} : Set ↥(spinGroup Q)))), hQtb⟩
   have hmap : (Subgroup.centralizer ({ℓ d} : Set ↥(spinGroup Q))).map ψ =
       G₀ ⊓ Subgroup.centralizer ({((d : ↥D) : X)} : Set X) := by
-    rw [← o5c_centralizer_comap_eq j hj ψ hψ (ℓ d) ((d : ↥D) : X) (hℓ d)]
+    rw [← g_centralizer_comap_eq j hj ψ hψ (ℓ d) ((d : ↥D) : X) (hℓ d)]
     exact (Subgroup.map_comap_eq ψ
       (Subgroup.centralizer ({((d : ↥D) : X)} : Set X))).trans
       (by rw [hpos.range_eq])
@@ -665,7 +510,7 @@ theorem ggSixTCDstarPOmegaPlus_of_leaves
       exact Subgroup.map_mono hJ'le
     have hJq : CFSG.Assembly.IsQuasisimple ↥J := hpos.J_comp.2.2
     rw [hcentN] at hKcomp
-    exact CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_of_le hJq hKcomp
+    exact LieKnownR2.ExcPos.strictNbr_component_eq hJq hKcomp
       hpos.L_comp hJK hpos.J_le_L
   · intro _ hKJ
     exact not_fieldExtCase_of_mulEquiv_orthDerived hcF hRnd hRdim

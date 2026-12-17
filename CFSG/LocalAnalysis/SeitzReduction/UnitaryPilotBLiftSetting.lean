@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBLift
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotPositionB
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionBLevi
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -61,16 +64,6 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private theorem range_subtype_comp_symm' {C : Type*} [Group C] (e : L ≃* C) :
-    (L.subtype.comp e.symm.toMonoidHom).range = L := by
-  ext g
-  constructor
-  · rintro ⟨c, rfl⟩
-    exact (e.symm c).2
-  · intro hg
-    exact ⟨e ⟨g, hg⟩, by simp⟩
-
 theorem exists_fused_le_map_rootSU2_of_seitzSetting (hset : SeitzSetting G L)
     (e : L ≃* unitaryPSU h n) (hn : 6 ≤ n) {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) {a b : Fin n} (hab : a ≠ b)
@@ -98,7 +91,7 @@ theorem exists_fused_le_map_rootSU2_of_seitzSetting (hset : SeitzSetting G L)
     exists_conj_eq_mul_stdTransvection h hset e hn ht hKt hij
   set φ : unitaryPSU h n →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
-  have hφr : φ.range = L := range_subtype_comp_symm' e
+  have hφr : φ.range = L := EPilot.range_subtype_comp_mulEquiv_symm e
   have hmap : ∀ H : Subgroup (unitaryPSU h n),
       (H.map e.symm.toMonoidHom).map L.subtype = H.map φ := fun H => by rw [Subgroup.map_map]
   rw [hmap] at hXJ ⊢
@@ -111,7 +104,7 @@ theorem exists_fused_le_map_rootSU2_of_seitzSetting (hset : SeitzSetting G L)
     rw [← hyφ, orderOf_injective φ hφ]
     exact orderOf_eq_prime (by rw [sq]; exact hz2) (stdTransvection_ne_one h hij)
   have hw' : y⁻¹ * t ∈ centralizer (CFSG.conjugate L g : Set G) :=
-    EPilot.inv_mul_mem_centralizer_of_conj_eq hact
+    StandardType.FF81.o2c_mem_centralizer_of_conj hact
   have hΛeq := EPilot.perfectCore_inf_centralizer_eq_of_inv_mul_mem hset.standardSetting hOut
     htC ht (Or.inr hg) hw'
   set e' : CFSG.conjugate L g ≃* unitaryPSU h n := (conjugateMulEquiv L g).symm.trans e
@@ -125,7 +118,7 @@ theorem exists_fused_le_map_rootSU2_of_seitzSetting (hset : SeitzSetting G L)
       (MulAut.conj c'⁻¹).injective
   have hφ'r : φ'.range = CFSG.conjugate L g := by
     rw [hφ'def, MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulAut.conj c'⁻¹).surjective,
-      ← MonoidHom.range_eq_map, range_subtype_comp_symm']
+      ← MonoidHom.range_eq_map, EPilot.range_subtype_comp_mulEquiv_symm]
   have hconj : (MulAut.conj c'⁻¹) (stdTransvection h hij) = e' ⟨y, hyL'⟩ := by
     rw [← hc', MulAut.conj_apply, inv_inv]
     group

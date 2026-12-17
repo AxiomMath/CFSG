@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA11Transport
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT
 public import CFSG.Quasithin.Vol2.Ch11SecSQuot
 public import CFSG.Quasithin.Vol2.Ch11SecSSetup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,37 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 SecA
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem perfect_sup {A B : Subgroup G} (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) :
-    ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  refine le_antisymm ?_ (sup_le ?_ ?_)
-  · rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [commutatorElement_def]
-    exact (A ⊔ B).mul_mem ((A ⊔ B).mul_mem ((A ⊔ B).mul_mem ha hb) ((A ⊔ B).inv_mem ha))
-      ((A ⊔ B).inv_mem hb)
-  · calc A = ⁅A, A⁆ := hA.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc B = ⁅B, B⁆ := hB.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
-
-omit [Finite G] in
-theorem le_normalizer_sup' {S A B : Subgroup G} (hA : S ≤ Subgroup.normalizer (A : Set G))
-    (hB : S ≤ Subgroup.normalizer (B : Set G)) :
-    S ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := fun s hs => by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hs),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hs)]
-
-omit [Finite G] in
-theorem exists_ne_one_of_card_three {H : Subgroup G} (h : Nat.card ↥H = 3) :
-    ∃ x ∈ H, x ≠ 1 := by
-  have hne : H ≠ ⊥ := fun hb => by
-    rw [hb, Subgroup.card_bot] at h
-    omega
-  obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  exact ⟨x, hx, fun h1 => hx1 (Subtype.ext h1)⟩
-
 theorem modO2Image_inf_ne_bot_of_mem {Y X : Subgroup G} {C : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y)}
     (hXY : X ≤ Y) (hX : Odd (Nat.card ↥X)) {x : G} (hx : x ∈ X) (hx1 : x ≠ 1)
     (hC : QuotientGroup.mk' (CFSG.pCore 2 ↥Y) ⟨x, hXY hx⟩ ∈ C) : modO2Image Y X ⊓ C ≠ ⊥ := by
@@ -55,9 +25,9 @@ theorem modO2Image_inf_ne_bot_of_mem {Y X : Subgroup G} {C : Subgroup (↥Y ⧸ 
     ⟨⟨⟨x, hXY hx⟩, hx, rfl⟩, hC⟩
   rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hm
   have hxO : x ∈ pCoreOf 2 Y := by
-    rw [pCoreOf_two_eq_map]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨_, hm, rfl⟩
-  have hbot' := inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y) hX
+  have hbot' := inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y) hX
   have : x ∈ pCoreOf 2 Y ⊓ X := ⟨hxO, hx⟩
   rw [hbot', Subgroup.mem_bot] at this
   exact hx1 this

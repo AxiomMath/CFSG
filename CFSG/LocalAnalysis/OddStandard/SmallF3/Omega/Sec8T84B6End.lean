@@ -55,7 +55,7 @@ theorem false_of_S6 (F : Sec8T84Base) (hE : Sec8E G t L S z g B E) (hMod : Sec8T
     (hH0 : Nonempty (↥(autIn (centralizer ({t} : Set G)) B) ≃* Equiv.Perm (Fin 6))) : False := by
   have hctx := hE.ctx
   have hLt : L ≤ centralizer ({t} : Set G) := hctx.toSec3SettingLB.component.le
-  have hle : autIn L B ≤ autIn (centralizer ({t} : Set G)) B := autIn_mono hLt
+  have hle : autIn L B ≤ autIn (centralizer ({t} : Set G)) B := autIn_mono_left hLt
   have hH1 : Nonempty (↥(autIn L B) ≃* alternatingGroup (Fin 6)) := (A3.aut_B_of F hctx).1
   have c1 : Nat.card ↥(autIn L B) = 360 := by
     obtain ⟨ψ⟩ := hH1

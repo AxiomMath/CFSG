@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLatPlanes
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -576,40 +577,6 @@ private lemma gamInd3_mem : gamInd3 ∈ corootSpanE6 :=
   gamInd_mem_corootSpan gamInd3 ![0, 0, 0, 0, 2, 1]
     (by intro i; fin_cases i <;> decide)
 
-private lemma not_prime_dvd_one (p : ℕ) (hp : p.Prime) : ¬ (p : ℤ) ∣ 1 := by
-  intro h
-  exact hp.not_dvd_one (Int.natCast_dvd_natCast.mp (by simpa using h))
-
-private lemma not_prime_dvd_two (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) : ¬ (p : ℤ) ∣ 2 := by
-  intro h
-  have h' : p ∣ 2 := Int.natCast_dvd_natCast.mp (by simpa using h)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h' with h1 | h1
-  · exact hp.ne_one h1
-  · exact hp2 h1
-
-private lemma not_prime_dvd_three (p : ℕ) (hp : p.Prime) (hp3 : p ≠ 3) : ¬ (p : ℤ) ∣ 3 := by
-  intro h
-  have h' : p ∣ 3 := Int.natCast_dvd_natCast.mp (by simpa using h)
-  rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp h' with h1 | h1
-  · exact hp.ne_one h1
-  · exact hp3 h1
-
-private lemma det_ggU_F4 (f : ℕ) : (ggU .F4 6 f).D.cartan.det = 1 := by
-  change (Tag.cartan .F4).det = 1
-  exact det_cartan_F4
-
-private lemma det_ggU_E6 (f : ℕ) : (ggU .E6 6 f).D.cartan.det = 3 := by
-  change (Tag.cartan .E6).det = 3
-  exact det_cartan_E6
-
-private lemma det_ggU_E7 (f : ℕ) : (ggU .E7 6 f).D.cartan.det = 2 := by
-  change (Tag.cartan .E7).det = 2
-  exact det_cartan_E7
-
-private lemma det_ggU_E8 (f : ℕ) : (ggU .E8 6 f).D.cartan.det = 1 := by
-  change (Tag.cartan .E8).det = 1
-  exact det_cartan_E8
-
 private lemma latGram_smul_nat {n : ℕ} (k : ℕ) (A : Matrix (Fin n) (Fin n) ℤ)
     (α β : Fin n → ℤ) :
     latGram ((k : ℤ) • A) α β = (k : ℤ) * latGram A α β := by
@@ -799,7 +766,7 @@ private lemma latLinked_mem_right {S : Matrix (Fin 6) (Fin 6) ℤ} {Φ : Set (Fi
   have hle : (fun a b : Fin 6 → ℤ => a ∈ Φ ∧ b ∈ Φ ∧ latGram S a b ≠ 0) ≤
       (fun a b => (a ∈ Φ → b ∈ Φ) ∧ (b ∈ Φ → a ∈ Φ)) :=
     fun a b ⟨ha, hb, _⟩ => ⟨fun _ => hb, fun _ => ha⟩
-  exact ((Relation.EqvGen.eqvGen_le hle) α β h).1 hα
+  exact ((Relation.eqvGen_le hle) α β h).1 hα
 
 private lemma not_latSolv_of_ncard (q2 : Prop) (O : Set (Fin 6 → ℤ)) (h : 7 ≤ O.ncard) :
     ¬ LatSolv q2 (1 : Equiv.Perm (Fin 6)) O := by
@@ -1078,8 +1045,8 @@ private lemma latAdmPlane_E6_datum (f : ℕ)
     refine latAdmPlane_of_latPlane _ hdiv S hS π hπ hplane p hp hp2 q2 ?_
     intro i
     apply latCorootSpan_eq_top _ p hp
-    rw [det_ggU_E6 f]
-    exact not_prime_dvd_three p hp hp3
+    rw [fsp_det_E6 f]
+    exact fsp_not_dvd_three p hp hp3
 
 theorem ggLatAdmPlaneExc_holds : GGLatAdmPlaneExc := by
   intro τ f hτ S π hS hπ p hp hp2 q2
@@ -1089,8 +1056,8 @@ theorem ggLatAdmPlaneExc_holds : GGLatAdmPlaneExc := by
     refine latAdmPlane_of_latPlane _ hdiv S hS π hπ hplane p hp hp2 q2 ?_
     intro i
     apply latCorootSpan_eq_top _ p hp
-    rw [det_ggU_F4 f]
-    exact not_prime_dvd_one p hp
+    rw [fsp_det_F4 f]
+    exact fsp_not_dvd_one p hp
   · exact latAdmPlane_E6_datum f S hS π hπ p hp hp2 q2
   · have hdiv : (ggU .E7 6 f).D.divisible = ∅ := ggU_divisible_E7 6 f
     have hplane : LatPlane (ggU .E7 6 f).D π :=
@@ -1098,16 +1065,16 @@ theorem ggLatAdmPlaneExc_holds : GGLatAdmPlaneExc := by
     refine latAdmPlane_of_latPlane _ hdiv S hS π hπ hplane p hp hp2 q2 ?_
     intro i
     apply latCorootSpan_eq_top _ p hp
-    rw [det_ggU_E7 f]
-    exact not_prime_dvd_two p hp hp2
+    rw [fsp_det_E7 f]
+    exact fsp_not_dvd_two p hp hp2
   · have hdiv : (ggU .E8 6 f).D.divisible = ∅ := ggU_divisible_E8 6 f
     have hplane : LatPlane (ggU .E8 6 f).D π :=
       latPlane_exc .E8 f (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) π hπ
     refine latAdmPlane_of_latPlane _ hdiv S hS π hπ hplane p hp hp2 q2 ?_
     intro i
     apply latCorootSpan_eq_top _ p hp
-    rw [det_ggU_E8 f]
-    exact not_prime_dvd_one p hp
+    rw [fsp_det_E8 f]
+    exact fsp_not_dvd_one p hp
   · exact latAdmPlane_E6_datum f S hS π hπ p hp hp2 q2
 
 end Exceptional

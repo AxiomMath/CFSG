@@ -5,6 +5,8 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -15,16 +17,6 @@ open Equiv Equiv.Perm Subgroup
 section Count
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-theorem cycleType_eq_replicate_of_mul_self {σ : Perm α} (hσ : σ * σ = 1) :
-    σ.cycleType = Multiset.replicate σ.cycleType.card 2 := by
-  rw [Multiset.eq_replicate_card]
-  intro m hm
-  have h1 : m ∣ orderOf σ := Equiv.Perm.dvd_of_mem_cycleType hm
-  have h2 : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hσ)
-  have h3 : 2 ≤ m := Equiv.Perm.two_le_of_mem_cycleType hm
-  have h4 : m ∣ 2 := h1.trans h2
-  exact (Nat.le_of_dvd (by norm_num) h4).antisymm h3
 
 theorem natCard_centralizer_involution {σ : Perm α} (hσ : σ * σ = 1) :
     Nat.card (centralizer ({σ} : Set (Perm α))) =
@@ -127,7 +119,7 @@ theorem isSwap_of_natCard_centralizer {σ : Perm α} (hN : 7 ≤ Fintype.card α
     σ.IsSwap := by
   rw [natCard_centralizer_involution hσ] at hc
   set k := σ.cycleType.card with hk
-  have hsupp : σ.support.card = 2 * k := by
+  have hsupp : σ.supportFinset.card = 2 * k := by
     have := Equiv.Perm.sum_cycleType σ
     rw [cycleType_eq_replicate_of_mul_self hσ] at this
     simpa [Multiset.sum_replicate, mul_comm] using this.symm
@@ -165,26 +157,6 @@ theorem isSwap_of_natCard_centralizer {σ : Perm α} (hN : 7 ≤ Fintype.card α
     · have := cen_lt_two_mul_factorial h9 hge hkN
       omega
 
-theorem natCard_centralizer_map {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (x : X) :
-    Nat.card (centralizer ({φ x} : Set Y)) = Nat.card (centralizer ({x} : Set X)) := by
-  have h : centralizer ({φ x} : Set Y) = (centralizer ({x} : Set X)).map φ.toMonoidHom := by
-    ext y
-    rw [mem_centralizer_singleton_iff, Subgroup.mem_map]
-    constructor
-    · intro hy
-      refine ⟨φ.symm y, ?_, by simp⟩
-      rw [mem_centralizer_singleton_iff]
-      apply φ.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hy
-    · rintro ⟨w, hw, rfl⟩
-      rw [mem_centralizer_singleton_iff] at hw
-      show φ w * φ x = φ x * φ w
-      rw [← map_mul, ← map_mul, hw]
-  rw [h]
-  exact Nat.card_congr ((centralizer ({x} : Set X)).equivMapOfInjective φ.toMonoidHom
-    φ.injective).symm.toEquiv
-
 theorem isSwap_map_of_mulEquiv {β : Type*} [Fintype β] [DecidableEq β]
     (φ : Perm α ≃* Perm β) (hcard : Fintype.card α = Fintype.card β) (hN : 7 ≤ Fintype.card α)
     {τ : Perm α} (hτ : τ.IsSwap) : (φ τ).IsSwap := by
@@ -199,7 +171,7 @@ theorem isSwap_map_of_mulEquiv {β : Type*} [Fintype β] [DecidableEq β]
     simp only [Multiset.card_singleton, mul_one, pow_one, Nat.factorial_one]
     ring
   apply isSwap_of_natCard_centralizer (hcard ▸ hN) hφ2
-  rw [natCard_centralizer_map φ τ, hcτ, hcard]
+  rw [card_centralizer_equiv φ τ, hcτ, hcard]
 
 end Swap
 

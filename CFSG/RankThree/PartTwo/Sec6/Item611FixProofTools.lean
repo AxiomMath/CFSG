@@ -35,7 +35,7 @@ theorem exists_elemAbelian_le_of_quot {L : Subgroup G}
   have hker3 : ¬ 3 ∣ Nat.card π.ker := by
     rw [hπ, QuotientGroup.ker_mk']
     exact (solvable_prime_complement_core_characterization (H := L) Nat.prime_three).2.2.1
-  have hP3 : IsPGroup 3 P := Sec5.isPGroup_of_isElemAbelian hP
+  have hP3 : IsPGroup 3 P := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hP
   obtain ⟨E', hE'map, hE'dis⟩ := CFSG.RankThree.PartOne.CTP.SeitzToral.exists_lift_of_coprime_ker
     π (QuotientGroup.mk'_surjective _) hker3 P hP3
   have hinf : E' ⊓ π.ker = ⊥ := disjoint_iff.mp hE'dis
@@ -106,7 +106,7 @@ theorem Res611Fix.exists_elemAbelian_le (h45 : Sec4.Item4_5) (h41 : Sec4.Item4_1
     exact ⟨A, hAL, hAe, by omega⟩
   ·
     have hle := card_le_three_mul_card_inf hAe hcA hc1 hdec
-    exact ⟨A ⊓ L, inf_le_right, isElemAbelian_of_le hAe inf_le_left, by omega⟩
+    exact ⟨A ⊓ L, inf_le_right, HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAe inf_le_left, by omega⟩
   ·
     obtain ⟨P, hP, hP81⟩ := ks611G2CoverE81_holds _ hZ3 hM
     obtain ⟨B, hBL, hB, hBcard⟩ := Res611Fix.exists_elemAbelian_le_of_quot hP

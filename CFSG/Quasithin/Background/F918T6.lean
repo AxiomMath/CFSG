@@ -45,3 +45,25 @@ theorem mem_unitri5 {g : ↥(StatedSL 5 (ZMod 2))} :
           ∀ g ∈ E, dmat g * (B : Matrix (Fin 5) (Fin 5) (ZMod 2)) * (dmat g)ᵀ = B})
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open scoped Matrix
+open CFSG.Open
+open CFSG.Quasithin.B5.Ln (mat dmat)
+
+public theorem mat_diag_of_mem_unitri5 {g : ↥(StatedSL 5 (ZMod 2))} (hg : g ∈ unitri5) (i : Fin 5) :
+    mat g i i = 1 := by
+  have hT : (mat g).IsUpperTriangular := fun i j hji => hg i j hji
+  have hdet : (mat g).det ≠ 0 := by
+    intro h0
+    have := congrArg Matrix.det (B5.Ln.mat_mul_inv g)
+    rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
+    exact zero_ne_one this
+  rw [Matrix.det_of_isUpperTriangular hT] at hdet
+  have hi : mat g i i ≠ 0 := Finset.prod_ne_zero_iff.1 hdet i (Finset.mem_univ i)
+  have h01 : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
+  exact h01 _ hi
+
+end CFSG.Quasithin

@@ -5,6 +5,8 @@ import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -93,7 +95,7 @@ theorem twinFrameHyp51zCore : TwinFrameHyp51zCore p f := by
   have hz2 : IsPGroup 2 (Subgroup.zpowers z) := isPGroup_zpowers_of_sq_eq_one hzK.sq
   have hnonab : ∃ x y : G, x * y ≠ y * x := exists_noncomm_of_isClassicalMember hcK
   have hnc : ¬ ({z} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hnonab hzK.ne_one
+    not_subset_center_of_ne_one hnonab hzK.ne_one
   have hKtq : K ∈ tqMembers Ω z :=
     ⟨hKΩ, trivialOnQuot_of_isUniqueInvolution hp hq hΩ hKΩ hzK⟩
   have hK'tq : K' ∈ tqMembers Ω z :=
@@ -159,7 +161,7 @@ theorem twinFrameHyp51zCore : TwinFrameHyp51zCore p f := by
             (⟨t, htC⟩ * ⟨z, hzC⟩) = 1 :=
           Subtype.ext (by
             show t * z * (t * z) = 1
-            exact mul_involution_of_commute hd.ht.sq hzK.sq hzt.symm)
+            exact mul_self_of_commute hd.ht.sq hzK.sq hzt.symm)
         have hone : oddQuotMk z (⟨t, htC⟩ * ⟨z, hzC⟩) = 1 := by
           have hzz : (⟨z, hzC⟩ * ⟨z, hzC⟩ : ↥(Subgroup.centralizer ({z} : Set G))) = 1 :=
             Subtype.ext hzK.sq
@@ -179,8 +181,8 @@ theorem twinFrameHyp51zCore : TwinFrameHyp51zCore p f := by
     · exact hbad K hKtq hcK hKj
     rcases SecComp.le_range_or_commute hs' Dsys j (hmem K' hK'tq) with hK'j | hK'c
     · exact hbad K' hK'tq hcK' hK'j
-    have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hcK.subnormal
-    have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hcK'.subnormal
+    have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hcK.subnormal
+    have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hcK'.subnormal
     have hKeq : exactCore z K = K := exactCore_eq_self hcK.perfect hKz
     have hK'eq : exactCore z K' = K' := exactCore_eq_self hcK'.perfect hK'z
     have hubar : oddQuotMk z ⟨u, huC⟩ ∈ modOdd z (exactCore z K) ⊔ modOdd z (exactCore z K') := by

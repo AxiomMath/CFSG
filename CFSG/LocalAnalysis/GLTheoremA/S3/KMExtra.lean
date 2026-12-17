@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KMBasic
 public import CFSG.LargeExtraspecial.AS35IExtra
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -147,7 +149,7 @@ theorem exists_maxAbelian (h : Extra S z) :
         exact (le_sup_right : zpowers y ≤ P ⊔ zpowers y) (mem_zpowers y)
       have hQP' : Q P' := by
         refine ⟨sup_le hPS (zpowers_le.2 hyS), (le_sup_left : P ≤ P ⊔ zpowers y) hzP, ?_⟩
-        exact comm_sup_of_commuting hPc (comm_zpowers y)
+        exact comm_sup_of_commuting hPc (szh1c_syl_zpowers_comm y)
           (fun x hx y' hy' => by
             obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hy'
             exact (Commute.zpow_right (mem_centralizer_iff.1 hyC x hx) i :
@@ -179,7 +181,7 @@ theorem card_S_of_rank (h : Extra S z)
     have hsc' : s ≠ 1 ∧ s ≠ z := by
       push Not at hsc
       exact hsc
-    have := eq_of_card_le_two (V := S) (by omega) hs h.zS hsc'.1 h.z1
+    have := eq_of_card_le_two (K := S) (by omega) hs h.zS hsc'.1 h.z1
     exact hsc'.2 this
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := (h.two.to_le hPS).exists_card_eq
@@ -229,7 +231,7 @@ theorem exists_inner (h : Extra S z) {t : G}
     have := ((hmemK x).1 (hKS' hx)).2
     simp only [inv_one, mul_one]
     exact this.symm
-  obtain ⟨s₁, hs₁, hs₁K⟩ := IsConcreteLE.not_le_iff_exists.1 hKS'
+  obtain ⟨s₁, hs₁, hs₁K⟩ := not_le_iff_exists_mem_notMem.1 hKS'
   have hcos : ∀ s ∈ S, s ∉ K → ∀ s' ∈ S, s' ∉ K → s⁻¹ * s' ∈ K := by
     intro s hs hsK s' hs' hs'K
     refine (hmemK _).2 ⟨S.mul_mem (S.inv_mem hs) hs', ?_⟩

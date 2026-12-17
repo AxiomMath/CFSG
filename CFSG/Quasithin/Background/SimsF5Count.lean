@@ -19,7 +19,7 @@ theorem cnt_isIdempotent {w : GL6} (hww : w * w = 1) :
     IsIdempotentElem (Matrix.mulVecLin (mat(w) - 1)) := by
   refine LinearMap.ext fun v => ?_
   change (mat(w) - 1) *ᵥ ((mat(w) - 1) *ᵥ v) = (mat(w) - 1) *ᵥ v
-  simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.mulVec_sub, inv_mulVec_mulVec hww]
+  simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.mulVec_sub, mulVec_mulVec_of_sq hww]
   funext i
   simp only [Pi.sub_apply]
   exact (by decide : ∀ a b : ZMod 3, a - b - (b - a) = b - a) _ _
@@ -28,7 +28,7 @@ theorem cnt_trace_eq_finrank {w : GL6} (hww : w * w = 1) :
     Matrix.trace mat(w) = (Module.finrank (ZMod 3) (commSp w) : ZMod 3) := by
   have h1 := (LinearMap.IsIdempotentElem.isProj_range _ (cnt_isIdempotent hww)).trace
   have h2 : LinearMap.trace (ZMod 3) (Fin 6 → ZMod 3) (Matrix.mulVecLin (mat(w) - 1)) =
-      Matrix.trace (mat(w) - 1) := Matrix.trace_toLin'_eq _
+      Matrix.trace (mat(w) - 1) := Matrix.trace_mulVecLin_eq _
   rw [h2] at h1
   rw [Matrix.trace_sub, Matrix.trace_one] at h1
   have h6 : ((Fintype.card (Fin 6) : ℕ) : ZMod 3) = 0 := by decide

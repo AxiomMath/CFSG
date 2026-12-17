@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.Assembly.Subnormal
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,29 +21,15 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem isSubnormal_trans_normal {A B C : Subgroup G} (hAB : IsSubnormal A B) (hBC : B ≤ C)
-    (hn : (B.subgroupOf C).Normal) : IsSubnormal A C :=
-  hAB.trans (.step hBC hn (.refl C))
-
-theorem map_conj_eq_self {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    X.map (MulAut.conj x).toMonoidHom = X := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact X.mul_mem (X.mul_mem hx hz) (X.inv_mem hx)
-  · intro hy
-    refine ⟨x⁻¹ * y * x, X.mul_mem (X.mul_mem (X.inv_mem hx) hy) hx, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem largeEvenLayer_conj_mem {X : Subgroup G} {x : G} (hx : x ∈ X) {k : G}
     (hk : k ∈ LargeEvenLayer X) : x * k * x⁻¹ ∈ LargeEvenLayer X := by
   have hle : (LargeEvenLayer X).map (MulAut.conj x).toMonoidHom ≤ LargeEvenLayer X := by
     rw [Subgroup.map_le_iff_le_comap]
     refine sSup_le fun K hK => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    have h := isComponentOf_map_of_injective (MulAut.conj x).toMonoidHom
+    have h := E6ThreeModel.isComponentOf_map_of_injective (MulAut.conj x).toMonoidHom
       (MulAut.conj x).injective hK
-    rw [map_conj_eq_self hx] at h
+    rw [map_conj_self_of_mem hx] at h
     exact le_sSup h
   exact hle ⟨k, hk, rfl⟩
 
@@ -93,10 +80,6 @@ theorem eq_conj_of_induces (hker : ψ.ker ≤ Subgroup.center L') (hperf : commu
       rw [h u, map_mul, map_mul, map_inv])
   exact key l
 
-theorem isQuasisimple_iff (X : Type*) [Group X] :
-    Assembly.IsQuasisimple X ↔ CFSG.IsQuasisimple X :=
-  CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native X
-
 theorem layer_centralizer_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
     {t' : L'}
     (hcomp : IsComponentOf (LargeEvenLayer (Subgroup.centralizer ({ψ t'} : Set R)))
@@ -111,7 +94,7 @@ theorem layer_centralizer_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤
   set C := Subgroup.centralizer ({t'} : Set L') with hC
   set Y := Kb.comap ψ with hY
   set K := ⁅Y, Y⁆ with hK
-  have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp hcomp.2.2
+  have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hKbperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
   have hKq : CFSG.IsQuasisimple K :=
     CFSG.RankThree.PartOne.S15K.isQuasisimple_commutator_comap hψ hker hKbq
@@ -141,7 +124,7 @@ theorem layer_centralizer_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤
       exact Subgroup.commutator_mono hYc hYc
     exact hle ⟨k, hk, rfl⟩
   have hKcomp : IsComponentOf K C := by
-    refine ⟨hKC, IsSubnormal.step hKC ?_ (IsSubnormal.refl C), (isQuasisimple_iff _).mpr hKq⟩
+    refine ⟨hKC, IsSubnormal.step hKC ?_ (IsSubnormal.refl C), (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hKq⟩
     rw [Subgroup.normal_subgroupOf_iff hKC]
     intro k c hk hc
     exact hCK c hc k hk
@@ -173,10 +156,10 @@ theorem layer_centralizer_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤
       _ = t' * (g * c * g⁻¹) := by group
   have hle_all : ∀ K' : Subgroup L', IsComponentOf K' C → K' ≤ K := by
     intro K' hK'
-    have hK'q : CFSG.IsQuasisimple K' := (isQuasisimple_iff _).mp hK'.2.2
-    have hsub : IsSubnormal K' Chat := isSubnormal_trans_normal hK'.2.1 hCChat hCn
+    have hK'q : CFSG.IsQuasisimple K' := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK'.2.2
+    have hsub : IsSubnormal K' Chat := QuasithinUnique.Id2519.assemblySubnormal_of_normal hK'.2.1 hCChat hCn
     have hsubR : IsSubnormal (K'.map ψ) Ct := by
-      have := isSubnormal_map_hom ψ hsub
+      have := IsSubnormal.map ψ hsub
       rwa [hChat, Subgroup.map_comap_eq_self_of_surjective hψ] at this
     have hrange : (ψ.comp K'.subtype).range = K'.map ψ := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -190,7 +173,7 @@ theorem layer_centralizer_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤
       rw [hrange] at h
       exact h
     have hcompR : IsComponentOf (K'.map ψ) Ct := by
-      refine ⟨?_, hsubR, (isQuasisimple_iff _).mpr hqR⟩
+      refine ⟨?_, hsubR, (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hqR⟩
       rintro _ ⟨k, hk, rfl⟩
       show ψ k ∈ Ct
       exact hCChat (hK'.1 hk)
@@ -280,7 +263,7 @@ theorem ggEndNode_of_elt {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     obtain ⟨s', hs'⟩ := hψ (χ ⟨a', ha'⟩)
     have hinn' := hinner ⟨a', ha'⟩ s' hs'
     set Kb := LargeEvenLayer (Subgroup.centralizer ({ψ t'} : Set R)) with hKb
-    have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp hcomp.2.2
+    have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
     have hKbperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
     have hmapK := CFSG.RankThree.PartOne.S15K.map_commutator_comap hψ hKbperf
     have hcent' := hcent (χ ⟨a', ha'⟩) ⟨⟨a', ha'⟩, rfl⟩

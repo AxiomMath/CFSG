@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMc
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8UAB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R37B
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3TIDA
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -25,11 +26,11 @@ theorem s16h_e3_v1_card_ge_eight (D : Data G) {V L : Subgroup G} (h : Setting16 
   set Z : Subgroup G := wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G) with hZdef
   have hcardZ : Nat.card ↥Z =
       Nat.card ↥(commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) := by
-    rw [hZdef, s16h_wSub_inf_centralizer_eq_preTil D h]
+    rw [hZdef, s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h]
     rw [card_preTil (V₀ := ⊥) (V := V) hV bot_le, Subgroup.card_bot, one_mul]
   have hpow : Nat.card ↥(commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) =
       2 ^ rk ↥(commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) :=
-    CFSG.Quasithin.card_eq_two_pow (s15_Infra_vtil_sq_eq_one ⊥ V hV) _
+    CFSG.Quasithin.card_eq_two_pow (s15_LP_vtil_sq_eq_one ⊥ V hV) _
   have hZge : 4 ≤ Nat.card ↥Z := by
     rw [hcardZ, hpow]
     have hrk : 2 ≤ rk ↥(commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) := by

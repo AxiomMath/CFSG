@@ -64,17 +64,17 @@ theorem not_mem_semilinearAutGroup_of_lieModel_PSp (hm : 3 ≤ m) {e : ℕ} (he 
     have h1 := CatLeafProof.innerDiagonalAction_mem_inner_of_sq he hF A
       (by rwa [CatalogueBLinearSemilinear.semilinearAction_one_field] at hβ2)
     rw [← CatalogueBLinearSemilinear.semilinearAction_one_field, ← hβ] at h1
-    exact hαo ((FixedFourGroup.congr_mem_inner_iff _ _).1 h1)
+    exact hαo ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv _ _).1 h1)
   · have hP := LinearPilot.psl_field_pComponents (by omega) he hF A σ hσ hβ2
     let Ψ : fixedSubgroup (LinearFlag.conjAut m F A * LinearFlag.fieldAut m F σ) ≃*
         fixedSubgroup (CatalogueBLinearSemilinear.semilinearAction m F A σ) :=
       (fixedSubgroupCongrEquiv (CatalogueBLinearHigherB.nativeEquiv m F) _).trans
         (MulEquiv.subgroupCongr (congrArg fixedSubgroup hβ))
     have hfix' : LieModel (fixedSubgroup (CatalogueBLinearSemilinear.semilinearAction m F A σ))
-        .PSp n 2 f := LieType.CurtisTits.lieModel_of_mulEquiv Ψ hfix
+        .PSp n 2 f := LieModel.of_mulEquiv Ψ hfix
     obtain ⟨hadm', hm', -⟩ := hP ⊤ (isPComponent_top_of_lieModel_PSp hfix')
     exact false_of_lieModel_ne_PSp (sp2mEvenTypeDetClassical n) hfix' (Or.inl (by decide))
-      (by decide) hadm' (LieType.CurtisTits.lieModel_of_mulEquiv Subgroup.topEquiv hm')
+      (by decide) hadm' (LieModel.of_mulEquiv Subgroup.topEquiv hm')
 
 end GraphCoordinate
 

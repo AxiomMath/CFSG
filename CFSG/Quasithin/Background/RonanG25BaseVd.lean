@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanG25BaseCore
 public import CFSG.Quasithin.Background.RonanG25Mod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -87,21 +89,6 @@ theorem annCoord_act {ρ : Γ →* SL(3, F)} (hρ : L1Rep ρ) (x : Γ) {f : Fin 
   fin_cases i <;>
     simp [annCoord_apply, actVd_apply, ablk, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
       Fin.sum_univ_two, hf]
-
-omit [Finite F] [CharP F 2] in
-theorem ablk_dualHom_blk (N : SL(2, F)) :
-    ablk (dualHom F 3 (CFSG.Quasithin.SL3Model.blk N)) =
-      ((N⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)ᵀ := by
-  rw [dualHom_apply, ← map_inv CFSG.Quasithin.SL3Model.blk N]
-  generalize (N⁻¹ : SL(2, F)) = P
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ablk, slT_coe, blk_coe]
-
-omit [Finite F] [CharP F 2] in
-theorem dualHom_two_inv_transpose (M : SL(2, F)) :
-    (((dualHom F 2 M)⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)ᵀ =
-      (M : Matrix (Fin 2) (Fin 2) F) := by
-  rw [dualHom_apply, ← slT_inv, inv_inv, slT_coe, Matrix.transpose_transpose]
 
 omit [Finite F] in
 theorem invT_mulVec (M : SL(2, F)) (v : Fin 2 → F) :
@@ -234,7 +221,7 @@ theorem Vd_ann {ρ : Γ →* SL(3, F)} (hρ : L1Rep ρ) :
         exact Subgroup.mem_top _
       obtain ⟨x, hx⟩ := hρ.blk (dualHom F 2 M) hN
       refine ⟨x, ?_⟩
-      rw [vdBeta_coe ρ hρ x, hx, ablk_dualHom_blk, dualHom_two_inv_transpose]
+      rw [vdBeta_coe ρ hρ x, hx, ablk_dualHom_blk, dualHom_inv_coe]
 
 theorem Vd_quot {ρ : Γ →* SL(3, F)} (hρ : L1Rep ρ) :
     ModStep (actVd ρ) (annSub F) ⊤ ∧ (Nat.card F = 2 → ModCentral (actVd ρ) (annSub F) ⊤) ∧
@@ -279,7 +266,7 @@ theorem Vd_quot {ρ : Γ →* SL(3, F)} (hρ : L1Rep ρ) :
   ·
     refine ⟨fun x e _ => ?_, Nat.card F, ?_, vd_card_top_eq⟩
     · have hD1 : (dualHom F 3 (ρ x)).1 0 0 = 1 :=
-        (eq_zero_or_one_of_card_two h2 ((dualHom F 3 (ρ x)).1 0 0)).resolve_left fun h0 => by
+        (eq_zero_or_eq_one_of_natCard_two h2 ((dualHom F 3 (ρ x)).1 0 0)).resolve_left fun h0 => by
           have hm := (dual_entries (hρ.stab x)).2.2.2
           rw [h0, zero_mul] at hm
           exact zero_ne_one hm

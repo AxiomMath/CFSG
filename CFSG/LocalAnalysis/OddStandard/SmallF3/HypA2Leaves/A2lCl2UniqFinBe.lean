@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2UniqDiv
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -8,20 +9,10 @@ namespace CFSG.OddStandard.SmallF3.HypA2Leaves
 
 open CFSG.Open CFSG.ComponentClassification.CatLeaf CFSG.ComponentClassification.CatLeafProof
 
-private theorem cl24_psu_odd_det {N E n' : ℕ} (hn' : 0 < n')
-    (h : N * (2 * n') = (n' * (n' - 1) / 2) * E) : 4 * N = (n' - 1) * E := by
-  have h2 : 2 * (N * (2 * n')) = n' * (n' - 1) * E := by
-    rw [h, ← mul_assoc, cl24_tri]
-  have hEq : n' * (4 * N) = n' * ((n' - 1) * E) := by
-    calc n' * (4 * N) = 2 * (N * (2 * n')) := by ring
-      _ = n' * (n' - 1) * E := h2
-      _ = n' * ((n' - 1) * E) := by rw [mul_assoc]
-  exact Nat.eq_of_mul_eq_mul_left hn' hEq
-
 private theorem cl24_psu_even_det {N E n' : ℕ} (hn' : 2 ≤ n')
     (h : N * (2 * (n' - 1)) = (n' * (n' - 1) / 2) * E) : 4 * N = n' * E := by
   have h2 : 2 * (N * (2 * (n' - 1))) = n' * (n' - 1) * E := by
-    rw [h, ← mul_assoc, cl24_tri]
+    rw [h, ← mul_assoc, two_mul_choose]
   have hEq : (n' - 1) * (4 * N) = (n' - 1) * (n' * E) := by
     calc (n' - 1) * (4 * N) = 2 * (N * (2 * (n' - 1))) := by ring
       _ = n' * (n' - 1) * E := h2
@@ -80,7 +71,7 @@ theorem cl24_finPSU_exc {τ : StatedLieTag} {n n' j d : ℕ}
       have hNE := cl24_cross_NE hj hd hN hE
       first
         | have hdet := cl24_psu_even_det (by omega) hNE
-        | have hdet := cl24_psu_odd_det (by omega) hNE
+        | have hdet := cl24_PSU_rel_odd (by omega) hNE
       have hdigit := cl24_size_of_digit hX
       have hDle := cl24_D_le_four hadm (by decide) (by decide)
       have hD'le := Nat.le_of_dvd (by omega) (cl24_D_PSU_dvd n' (3 ^ d))

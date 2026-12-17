@@ -1,9 +1,12 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Gen
-public import Certificates.Certificate12643
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4ThreeClass
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS219.Tools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.C12643.Check
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS155.J2E4Data
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS155.J2E4Data
 
 public section
 
@@ -20,7 +23,7 @@ theorem ks155_parts : eltsOK () = true ∧
     enumsOK (c5a ()) (c5c ()) (c7 ()) (cE ()) (cD ()) (cS5 ()) = true ∧
     bruteOK (c5a ()) (c5c ()) (c7 ()) (cE ()) = true ∧ linesOK (cS5 ()) = true ∧
     dOK (cE ()) (cD ()) = true := by
-  have h := Certificates.certificate12643
+  have h := CertificateChecks.KernelC12643.ks155OK_K
   unfold ks155OK at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -176,12 +179,6 @@ theorem e2_sq : e2J * e2J = 1 := by
   rw [← pow_two]
   exact eq_of_rep (rep_pow rep_e2 2) rep_one
     elts_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem ne_of_eqA_false {t u : Array ℕ} {g h : GJ} (ht : Rep 315 t g.1) (hu : Rep 315 u h.1)
-    (he : eqA 315 t u = false) : g ≠ h := fun hgh => by
-  have := (eqA_iff ht hu).2 (congrArg Subtype.val hgh)
-  rw [he] at this
-  exact Bool.false_ne_true this
 
 theorem e1_ne_one : e1J ≠ 1 :=
   ne_of_eqA_false rep_e1 rep_one elts_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -391,7 +388,7 @@ theorem line_conj {j : ℕ} (hj : j < 6) :
 theorem exists_conj_case {g : GJ} (hg : orderOf g = 5) :
     ∃ k : GJ, ∃ c < 2, ∃ e : ℕ, 0 < e ∧ e < 5 ∧ g = k * caseJ c ^ e * k⁻¹ := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨h, hh⟩ := NormalizerAction.exists_conj_mem_of_orderOf_prime 5 2 S5 card_S5
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime 5 2 S5 card_S5
     (by rw [card_GJ]; norm_num) hg
   have hne : h⁻¹ * g * h ≠ 1 := by
     intro h1
@@ -441,7 +438,7 @@ theorem card_centralizer_le_of_orderOf_seven {g : GJ} (hg : orderOf g = 7) :
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have ho7 : orderOf x7J = 7 := orderOf_eq_prime x7_pow x7_ne_one
   have hQ : Nat.card (zpowers x7J) = 7 ^ 1 := by rw [Nat.card_zpowers, ho7, pow_one]
-  obtain ⟨h, hh⟩ := NormalizerAction.exists_conj_mem_of_orderOf_prime 7 1 (zpowers x7J) hQ
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime 7 1 (zpowers x7J) hQ
     (by rw [card_GJ]; norm_num) hg
   obtain ⟨n, hn⟩ := mem_zpowers_iff.1 hh
   set y := h⁻¹ * g * h with hydef

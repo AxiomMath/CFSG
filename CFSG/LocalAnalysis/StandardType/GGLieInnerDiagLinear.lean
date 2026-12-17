@@ -42,25 +42,12 @@ theorem not_ggOutsideInndiag_of_linearOn {R : Type} [Group R] {J : Subgroup R} {
   have hl' : α l = l' := Subtype.ext ((hα l).trans hll'.symm)
   rw [hψeq l, hl']
 
-private theorem ltlin_fixSubgroup_conj_map_symm {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (x : G') : (fixSubgroup (MulAut.conj x)).map e.symm.toMonoidHom =
-      fixSubgroup (MulAut.conj (e.symm x)) := by
-  ext g
-  rw [Subgroup.mem_map_equiv, mem_fixSubgroup, mem_fixSubgroup, MulAut.conj_apply,
-    MulAut.conj_apply, MulEquiv.symm_symm]
-  constructor
-  · intro h
-    apply e.injective
-    simpa only [map_mul, map_inv, MulEquiv.apply_symm_apply] using h
-  · intro h
-    simpa only [map_mul, map_inv, MulEquiv.apply_symm_apply] using congrArg e h
-
 theorem ggInnerDiagOnComps_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
     (h : GGInnerDiagOnComps G) : GGInnerDiagOnComps G' := by
   intro x y hx3 hx1 hy3 hxy J hJ hstab
   set J₀ : Subgroup G := J.map e.symm.toMonoidHom with hJ₀def
   have hJ₀ : CFSG.Open.IsComponentOf J₀ (fixSubgroup (MulAut.conj (e.symm x))) := by
-    rw [← ltlin_fixSubgroup_conj_map_symm e x]
+    rw [← fixSubgroup_conj_map_symm e x]
     exact ⟨Subgroup.map_mono hJ.1, hJ.2.1.map _,
       CFSG.Open.IsQuasisimple.of_mulEquiv
         (J.equivMapOfInjective _ e.symm.injective).symm hJ.2.2⟩

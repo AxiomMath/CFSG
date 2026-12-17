@@ -22,7 +22,7 @@ theorem false_of_component {X : Type} [Group X] [Finite X] {C E : Subgroup X}
   have hcent : E ≤ Subgroup.centralizer (pCoreOf 2 C : Set X) :=
     le_centralizer_of_isSubnormal_of_isQuasisimple hE (pCoreOf_le 2 C)
       (le_normalizer_pCoreOf 2 C) (pCoreOf_isPGroup 2 C) hq
-  have hEC : E ≤ C := isSubnormal_le hE
+  have hEC : E ≤ C := Open.IsSubnormal.le hE
   have hEQ : E ≤ pCoreOf 2 C := fun x hx => hC ⟨hEC hx, hcent hx⟩
   have hE2 : IsPGroup 2 E := (pCoreOf_isPGroup 2 C).to_le hEQ
   have hq2 : IsPGroup 2 (E ⧸ CFSG.Open.classicalInvolutionOddCore E) := hE2.to_quotient _
@@ -62,25 +62,6 @@ theorem twin_of_lift {K X : Type} [Group K] [Group X] (ψ : K →* X) {R : Subgr
   have h := (hcomm b hb a ha).eq
   simp only [map_mul, map_inv] at h
   exact h.symm
-
-theorem ker_eq_center_of_simple {K X : Type} [Group K] [Group X] [IsSimpleGroup X]
-    (hna : ∃ a b : X, a * b ≠ b * a) (ψ : K →* X) (hψ : Function.Surjective ψ)
-    (hker : ψ.ker ≤ Subgroup.center K) : ψ.ker = Subgroup.center K := by
-  refine le_antisymm hker fun z hz => ?_
-  have hcen : ψ z ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨k, rfl⟩ := hψ g
-    rw [← map_mul, ← map_mul]
-    exact congrArg ψ (Subgroup.mem_center_iff.mp hz k)
-  have hbot : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-  rw [hbot, Subgroup.mem_bot] at hcen
-  exact hcen
 
 
 @[expose] def Kill3At (τ : StatedLieTag) (n : ℕ) : Prop :=

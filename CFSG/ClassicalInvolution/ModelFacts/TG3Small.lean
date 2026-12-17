@@ -12,6 +12,7 @@ public import CFSG.ClassicalInvolution.Uniform.U3Thm8
 public import CFSG.ClassicalInvolution.Uniform.U5Alpha
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
+import CFSG.Shared.ClassicalInvolution.Asc77.AscIH8Bridge
 
 public section
 
@@ -37,7 +38,7 @@ theorem small_twin_reduction (ψ : G →* X) (hker : ψ.ker ≤ Subgroup.center 
     ∃ w ∈ A, w ≠ 1 ∧ w ≠ z ∧ ∃ r₁ ∈ R₁, ∃ r₂ ∈ R₂, ψ (r₁ * r₂) = w ∧
       r₁ * r₁ = sl2Inv e₁ ∧ r₂ * r₂ = sl2Inv e₂ := by
   classical
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨w, hwA, hw1, hwz⟩ := exists_mem_ne_of_card_four (z := z) hA
   have hcommψ : Commutes (R₁.map ψ) (R₂.map ψ) := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
@@ -45,8 +46,8 @@ theorem small_twin_reduction (ψ : G →* X) (hker : ψ.ker ≤ Subgroup.center 
   obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commutes hcommψ (hAle hwA)
   obtain ⟨r₁, hr₁, rfl⟩ := ha
   obtain ⟨r₂, hr₂, rfl⟩ := hb
-  obtain ⟨u₁, -⟩ := uniqueInvolution_map3 ψ e₁ h24₁
-  obtain ⟨u₂, -⟩ := uniqueInvolution_map3 ψ e₂ h24₂
+  obtain ⟨u₁, -⟩ := Uniform.uniqueInvolution_map ψ e₁ h24₁
+  obtain ⟨u₂, -⟩ := Uniform.uniqueInvolution_map ψ e₂ h24₂
   have hψ₁ : ψ (sl2Inv e₁) = z := u₁.eq hz₁
   have hψ₂ : ψ (sl2Inv e₂) = z := u₂.eq hz₂
   have hw2 : w * w = 1 := hA.2 w hwA
@@ -144,7 +145,7 @@ theorem compGen3Twin_small_of_gen (𝓕 : Set (Subgroup G))
   obtain ⟨w, hwA, hw1, hwz, r₁, hr₁, r₂, hr₂, hψw, hr₁sq, hr₂sq⟩ :=
     small_twin_reduction ψ hker e₁ e₂ hcommG hnc₁ hnc₂ h24₁ h24₂ hz₁ hz₂ hA hAle
   have htop := hgen R₁ hR₁ R₂ hR₂ e₁ e₂ hRne hcen r₁ hr₁ r₂ hr₂ hr₁sq hr₂sq
-  obtain ⟨u₁, -⟩ := uniqueInvolution_map3 ψ e₁ h24₁
+  obtain ⟨u₁, -⟩ := Uniform.uniqueInvolution_map ψ e₁ h24₁
   have hψ₁ : ψ (sl2Inv e₁) = z := u₁.eq hz₁
   have hmapC : ∀ g : G, (Subgroup.centralizer ({g} : Set G)).map ψ ≤
       Subgroup.centralizer ({ψ g} : Set X) ⊓ ψ.range := by

@@ -106,3 +106,27 @@ theorem mem_pureNegDirs {β : Fin Tag.E8.rank → ℤ} :
 end Mem
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem mRoots_ne_sRoots1 {β : Fin Tag.E8.rank → ℤ} (h : β ∈ mRoots) : β ∉ sRoots1 := by
+  intro hs
+  have h1 := (Finset.mem_filter.1 h).2.2
+  have h2 := (Finset.mem_filter.1 hs).2.2
+  exact h1 h2
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem isRoot_theta : IsRoot Tag.E8 theta := mem_rootFinset.1 theta_mem
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8

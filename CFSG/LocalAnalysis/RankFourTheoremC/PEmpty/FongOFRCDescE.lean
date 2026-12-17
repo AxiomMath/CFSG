@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLieExc
 import CFSG.HardMathSupport.Lang.E6Descent.OuterDescentE
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedE6Adjoint
 
 public section
 
@@ -54,7 +56,7 @@ theorem pRank_adjoint_le_fixed_entrywise_anychar_E {p : ℕ} (hp1 : 1 < p) (τ :
       CFSG.Open.pRank p (⊤ : Subgroup ↥J) :=
     (CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp1 eJ).symm
   have h2 : CFSG.Open.pRank p J = CFSG.Open.pRank p (⊤ : Subgroup ↥J) :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.open_pRank_eq_pRank_top J
+    SectionRank.pRank_eq_pRank_top_subgroup J
   have h3 := CFSG.SectionRank.pRank_mono (p := p) hp1 hJC
   omega
 
@@ -79,7 +81,7 @@ theorem descent_fixed_adjoint_E {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ =
     have h2 := pRank_fixed_le_of_intertwine hp.one_lt ψ (α ^ r) (entrywiseAdjointAut τ T)
       (intertwine_of_conj hψ)
     have h3 : fixedSubgroup (α ^ r) ≤ fixedSubgroup α := by
-      have := fixedSubgroup_le_pow (α ^ r) j
+      have := fixedSubgroup_le_pow' (α ^ r) j
       rwa [hαβ] at this
     have h4 := CFSG.SectionRank.pRank_mono (p := p) hp.one_lt h3
     exact h1.trans (h2.trans h4)

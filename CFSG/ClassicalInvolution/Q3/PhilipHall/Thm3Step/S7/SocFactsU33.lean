@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.TwoInputs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowU3Model
 public import CFSG.GH74.GLS.Prop27.LocBal
 public import Certificates.Certificate517102
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -21,7 +22,7 @@ theorem check_parts :
     refCheck (elemsT QSA) u33Refs = true ∧ sigmaCheck sa0 u33Refs = true ∧
       inQP sa0 = false ∧ (q8Span u33Q0i u33Q0j).all inQP = true ∧
       (q8Span u33Q1i u33Q1j).all inQP = false := by
-  have h := Certificates.certificate517102
+  have h := CertificateChecks.Batch517102.u33_soc_517102_0
   simp only [u33SocCheck, Bool.and_eq_true, Bool.not_eq_true'] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
@@ -81,7 +82,7 @@ theorem u33Q8Classes_proved :
   obtain ⟨M, hMP, hMA⟩ := U33.autModel e
   have hPA : M.P ≤ M.A := by
     rw [hMP, hMA]
-    exact S5.QP_le_QA
+    exact GH74.AS16.E2.u33_le
   set θ := GH74.GLS.Prop27.embedFromModel N M with hθdef
   have hθ : Function.Injective θ := GH74.GLS.Prop27.embedFromModel_injective N M hC
   have hθA : ∀ x, θ x ∈ U33.QA.originalSubgroup := fun x =>
@@ -109,15 +110,15 @@ theorem u33Q8Classes_proved :
   obtain ⟨l₂, hl₂, R₂, hR₂, h₂'⟩ := SocQ8.exists_conj_ref_of_embed θ hθ hθA hθP hconj h₂
   have hR12 : R₁ ≠ R₂ := by
     rintro rfl
-    exact hne (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₁ hR₁) (SocQ8.card_eq_eight h₁)
-      (SocQ8.card_eq_eight h₂) hl₁ hl₂ h₁' h₂')
+    exact hne (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₁ hR₁) (card_of_quat h₁)
+      (card_of_quat h₂) hl₁ hl₂ h₁' h₂')
   refine ⟨?_, fun T hT => ?_⟩
   ·
     have hout : ∃ T : Subgroup G, ∃ l : G, Nat.card T = 8 ∧
         ∀ t ∈ T, θ (l⁻¹ * t * l) ∈ q8Span u33Q1i u33Q1j := by
-      rcases SocQ8.eq_or_eq_of_pair (hpair R₁ hR₁) (hpair R₂ hR₂) (Or.inr rfl) hR12 with h | h
-      · exact ⟨T₁, l₁, SocQ8.card_eq_eight h₁, h ▸ h₁'⟩
-      · exact ⟨T₂, l₂, SocQ8.card_eq_eight h₂, h ▸ h₂'⟩
+      rcases eq_or_eq_of_pair (hpair R₁ hR₁) (hpair R₂ hR₂) (Or.inr rfl) hR12 with h | h
+      · exact ⟨T₁, l₁, card_of_quat h₁, h ▸ h₁'⟩
+      · exact ⟨T₂, l₂, card_of_quat h₂, h ▸ h₂'⟩
     obtain ⟨T, l, hT8, hTl⟩ := hout
     obtain ⟨r, hr, hrP⟩ := exists_outer
     obtain ⟨t, ht, htr⟩ := SocQ8.exists_mem_of_ref θ hθ (by simp [q8Span]) hT8 hTl hr
@@ -139,10 +140,10 @@ theorem u33Q8Classes_proved :
     have h4 : N.index ≤ 2 := by omega
     omega
   · obtain ⟨l, hl, R, hR, h'⟩ := SocQ8.exists_conj_ref_of_embed θ hθ hθA hθP hconj hT
-    rcases SocQ8.eq_or_eq_of_pair (hpair R₁ hR₁) (hpair R₂ hR₂) (hpair R hR) hR12 with h | h
-    · exact Or.inl (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₁ hR₁) (SocQ8.card_eq_eight h₁)
-        (SocQ8.card_eq_eight hT) hl₁ hl h₁' (h ▸ h'))
-    · exact Or.inr (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₂ hR₂) (SocQ8.card_eq_eight h₂)
-        (SocQ8.card_eq_eight hT) hl₂ hl h₂' (h ▸ h'))
+    rcases eq_or_eq_of_pair (hpair R₁ hR₁) (hpair R₂ hR₂) (hpair R hR) hR12 with h | h
+    · exact Or.inl (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₁ hR₁) (card_of_quat h₁)
+        (card_of_quat hT) hl₁ hl h₁' (h ▸ h'))
+    · exact Or.inr (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₂ hR₂) (card_of_quat h₂)
+        (card_of_quat hT) hl₂ hl h₂' (h ▸ h'))
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Ident

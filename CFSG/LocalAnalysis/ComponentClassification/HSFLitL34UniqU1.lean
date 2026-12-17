@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvL2
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Tools59
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -118,8 +119,8 @@ theorem card_inf_component
       (mem_zpowers t)))
   have hRN : R ≤ normalizer (P : Set G) := sup_le le_normalizer (zpowers_le.mpr (hPt
     (mem_zpowers t)))
-  obtain ⟨x, hxP, hx2, hxR⟩ := FooteLit.exists_involution_inf_center hR2 le_sup_left hRN hP1
-  have hxt : x * t = t * x := (hxR t (mem_sup_right (mem_zpowers t))).symm
+  obtain ⟨x, hxP, hx2, hxR⟩ := exists_involution_center hR2 le_sup_left hRN hP1
+  have hxt : x * t = t * x := (hxR t (Subgroup.mem_sup_right (mem_zpowers t))).symm
   have hxC : x ∈ K ⊓ centralizer ({t} : Set G) :=
     mem_inf.mpr ⟨hP.1 hxP, mem_centralizer_singleton_iff.mpr hxt⟩
   have hge : 2 ≤ Nat.card ↥(S ⊓ K) := by

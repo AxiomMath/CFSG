@@ -194,7 +194,7 @@ theorem thm5IH_g2_oddCoreTrivial {e : ℕ} (hp2 : p ≠ 2) (hadm : StatedLieAdmi
   obtain ⟨a₀, ha₀⟩ : ∃ a : Fin Tag.G2.rank → Fˣ, a = ![-1, 1] := ⟨_, rfl⟩
   obtain ⟨hsign, hne, hker, -, -, -⟩ := g2_toral_data_a1 (F := F) hodd ha₀
   have hdmem : rootDiagUnit Tag.G2 a₀ ∈ adjointGroup Tag.G2 F :=
-    thm5IH_torusGroup_le_adjointGroup F a₀ (g2_rootDiagUnit_mem_torusGroup _)
+    thm5IH_torusGroup_le_adjointGroup F a₀ (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _)
   set u₀ : ↥(adjointGroup Tag.G2 F) := ⟨_, hdmem⟩ with hu₀
   have hnegA : g2ChartA F (-1) = rootDiagUnit Tag.G2 a₀ :=
     rootChart_neg_one hodd hsign hne (γ := g2vec 0 1) (by rw [hker]; simp)

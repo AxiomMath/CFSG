@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2Position
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem not_normal_neighbour_2E6_nonsplit_two (hset : SeitzSetting G L)
   have hAC := (centralizer_nonsplit_twistedE6 hf hk hK hσ hAJ hA hcyc).2.2.2
   have hXL : modelToG e A ≤ L := map_subtype_le _
   have htX : t ∈ centralizer (modelToG e A : Set G) := centralizer_le hXL htC
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hXodd : Odd (Nat.card (modelToG e A)) := by
     change Odd (Nat.card (((A.subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
       e.symm.toMonoidHom).map L.subtype))

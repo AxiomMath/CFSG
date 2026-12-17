@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsMisc7e
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagLift
 public import CFSG.RankThree.CentralCover.SteinbergBNChevalleySplitTorus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -22,21 +23,21 @@ theorem coord_eq_zero_of_commute_diag {M g : ModGL τ K} (χ : Label τ → K)
     intro v
     induction v using Finsupp.induction_linear with
     | zero => simp
-    | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply, mul_add]
+    | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply, mul_add]
     | single c r =>
       have hs : Finsupp.single c r = r • Finsupp.single c (1 : K) := by
         rw [Finsupp.smul_single, smul_eq_mul, mul_one]
-      rw [hs, map_smul, hg, smul_smul, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul,
+      rw [hs, map_smul, hg, smul_smul, smul_apply, smul_apply, smul_eq_mul,
         smul_eq_mul]
       by_cases hca : c = a
       · subst hca
         rw [Finsupp.single_eq_same]
         ring
-      · rw [Finsupp.single_apply, ite_eq_right hca, mul_zero, mul_zero, mul_zero]
+      · rw [Finsupp.single_apply, ite_eq_right (Ne.symm hca), mul_zero, mul_zero, mul_zero]
   have h1 := congrArg (fun f : ModGL τ K => (f : Module.End K (RootModule τ K))
     (Finsupp.single b 1) a) hMg
   simp only [Units.val_mul, mul_apply_eq_comp] at h1
-  rw [hg, map_smul, Finsupp.smul_apply, smul_eq_mul, hdiag] at h1
+  rw [hg, map_smul, smul_apply, smul_eq_mul, hdiag] at h1
   have h2 : (χ a - χ b) * (M : Module.End K (RootModule τ K)) (Finsupp.single b 1) a = 0 := by
     rw [sub_mul, h1, sub_self]
   rcases mul_eq_zero.1 h2 with h | h
@@ -71,9 +72,9 @@ theorem SupportedBy.mul {r s : Label τ → Label τ → Prop} {A B : Module.End
     (hA : SupportedBy r A) (hB : SupportedBy s B) :
     SupportedBy (fun a b => ∃ x, r a x ∧ s x b) (A * B) := fun a b hab => by
   rw [mul_apply_eq_comp, ← Finsupp.sum_single (B (Finsupp.single b 1)), Finsupp.sum,
-    map_sum, Finsupp.finsetSum_apply] at hab
+    map_sum, sum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
-  rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
+  rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul] at hc'
   exact ⟨c, hA a c (right_ne_zero_of_mul hc'), hB c b (Finsupp.mem_support_iff.mp hc)⟩
 
 theorem SupportedBy.mono {r s : Label τ → Label τ → Prop} {A : Module.End K (RootModule τ K)}
@@ -109,7 +110,7 @@ theorem isSupp_one : IsSupp (1 : WeylGroup τ) (1 : Module.End K (RootModule τ 
   rw [one_apply_eq_self, Finsupp.single_apply] at hab
   have hba : b = a := by
     by_contra h
-    exact hab (ite_eq_right h)
+    exact hab (ite_eq_right (Ne.symm h))
   subst hba
   rcases b with j | β
   · rfl
@@ -123,11 +124,11 @@ theorem IsSupp.of_mapsRootLines {w : WeylGroup τ} {g : ModGL τ K}
   rcases b with j | ⟨β, hβ⟩
   · exact hh j a hab
   · obtain ⟨c, hc⟩ := hg β hβ
-    rw [← rootVec_eq_single_of_isRoot hβ, hc,
-      rootVec_eq_single_of_isRoot (CFSG.LieType.Chevalley.IsRoot.smul hβ w),
-      Finsupp.smul_apply, Finsupp.single_apply] at hab
+    rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, hc,
+      Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (CFSG.LieType.Chevalley.IsRoot.smul hβ w),
+      smul_apply, Finsupp.single_apply] at hab
     by_contra h
-    exact hab (by rw [ite_eq_right (Ne.symm h), smul_zero])
+    exact hab (by rw [ite_eq_right (show ¬ a = _ from h), smul_zero])
 
 theorem isSupp_weylElt (i : Fin τ.rank)
     (t : Kˣ) : IsSupp (simple τ i) (weylElt τ K i t : Module.End K (RootModule τ K)) := by
@@ -135,7 +136,7 @@ theorem isSupp_weylElt (i : Fin τ.rank)
   · refine ⟨((-1) ^ stringDown τ i β : Kˣ) * t ^ (-∑ j, τ.cartan i j * β j), ?_⟩
     rw [weylElt_rootVec i t hβ, simple_smul, Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg,
       Units.val_one]
-  · rw [weylElt_hVec, hVec, hVec, Finsupp.sub_apply, Finsupp.smul_apply,
+  · rw [weylElt_hVec, hVec, hVec, sub_apply, smul_apply,
       Finsupp.single_apply, Finsupp.single_apply] at hab
     by_contra h
     rcases a with k | γ
@@ -226,9 +227,6 @@ theorem raisesPos_wtPos_of_isUpperTriangular
       · exact h.ge
     · exact absurd (hA a b h) hab
 
-theorem height_single' (i : Fin τ.rank) : height (Pi.single i (1 : ℤ)) = 1 := by
-  simp [height, Pi.single_apply]
-
 @[expose] def IsRL (A : Module.End K (RootModule τ K)) : Prop := IsSupp (1 : WeylGroup τ) A
 
 theorem IsRL.isGraded {A : Module.End K (RootModule τ K)} (hA : IsRL A) : IsGraded A := by
@@ -262,12 +260,12 @@ theorem mem_borelGroup_of_isGraded {c : ModGL τ K} (hcC : c ∈ adjointGroup τ
     have hcoord : (n : Module.End K (RootModule τ K))
         (Finsupp.single (Sum.inr ⟨Pi.single i 1, isRoot_single τ i⟩) 1)
         (Sum.inr ⟨w • Pi.single i 1, hroot⟩) ≠ 0 := by
-      rw [← rootVec_eq_single_of_isRoot (isRoot_single τ i), hn, hu,
-        rootVec_eq_single_of_isRoot hroot, Finsupp.smul_apply, Finsupp.single_eq_same,
+      rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), hn, hu,
+        Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hroot, smul_apply, Finsupp.single_eq_same,
         smul_eq_mul, mul_one]
       exact u.ne_zero
     have h1 := weight_le_of_wtPos_le (by simpa using hnR _ _ hcoord)
-    simp only [Label.weight, height_single'] at h1
+    simp only [Label.weight, CFSG.LieType.Chevalley.height_single] at h1
     omega
   rw [hn, hw1, canonicalRep_one, mul_one]
   exact mul_mem hb hb'
@@ -296,20 +294,6 @@ end Graded
 section Separation
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem prod_zpow_eq_zpow_sum' {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι) (x : G)
-    (f : ι → ℤ) : ∏ i ∈ s, x ^ f i = x ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
-theorem rootChar_cartan_row (ω : Kˣ) (j : Fin τ.rank) (α : Fin τ.rank → ℤ) :
-    rootChar (fun k => ω ^ τ.cartan j k) α = ω ^ (∑ k, τ.cartan j k * α k) := by
-  unfold rootChar
-  rw [← prod_zpow_eq_zpow_sum']
-  refine Finset.prod_congr rfl fun k _ => ?_
-  rw [← zpow_mul]
 
 theorem isRL_of_commute {ι : Type*} {M : ModGL τ K}
     (D : ι → Fin τ.rank → Kˣ)
@@ -353,7 +337,7 @@ theorem sep_of_mod_three {ω : Kˣ} (hω : orderOf ω = 3)
   push Not at h
   refine hαβ (hsep α β hα hβ fun j => ?_)
   have h1 := h j
-  rw [rootChar_cartan_row, rootChar_cartan_row, zpow_eq_zpow_iff_modEq, hω] at h1
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.rootChar_cartan_zpow, HardMathSupport.Foote.Coordinator.SplitFrame.rootChar_cartan_zpow, zpow_eq_zpow_iff_modEq, hω] at h1
   exact h1
 
 theorem ne_of_mod_three {ω : Kˣ} (hω : orderOf ω = 3) {α : Fin τ.rank → ℤ}
@@ -361,7 +345,7 @@ theorem ne_of_mod_three {ω : Kˣ} (hω : orderOf ω = 3) {α : Fin τ.rank → 
     ∃ j, rootChar (fun k => ω ^ τ.cartan j k) α ≠ 1 := by
   obtain ⟨j, hj⟩ := hne
   refine ⟨j, fun h => hj ?_⟩
-  rw [rootChar_cartan_row, ← zpow_zero ω, zpow_eq_zpow_iff_modEq, hω] at h
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.rootChar_cartan_zpow, ← zpow_zero ω, zpow_eq_zpow_iff_modEq, hω] at h
   exact h
 
 end Separation
@@ -457,7 +441,7 @@ theorem SignedLines.pow {g : ModGL τ K} {w : WeylGroup τ} (h : SignedLines g w
 
 theorem sq_eq_one_of_signedLines {g : ModGL τ K} (h : SignedLines g 1)
     (hh : ∀ j, (g : Module.End K (RootModule τ K)) (hVec τ K j) = hVec τ K j) : g ^ 2 = 1 := by
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun α hα => ?_)
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun α hα => ?_)
   · rw [pow_two, Units.val_mul, mul_apply_eq_comp, hh, hh, Units.val_one, one_apply_eq_self]
   · rw [pow_two, Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self]
     rcases h α hα with e | e <;> rw [one_smul] at e <;> simp [e]
@@ -504,7 +488,7 @@ theorem rootChar_smul_eq_of_commute {τ : Tag} {K : Type} [Field K]
   rw [hcβ, map_smul, rootDiag_rootVec v hwβ, rootDiag_rootVec v hβ, map_smul, hcβ, smul_smul,
     smul_smul] at h
   have h2 := congrArg (fun x : RootModule τ K => x (Sum.inr ⟨w • β, hwβ⟩)) h
-  simp only [rootVec_eq_single_of_isRoot hwβ, Finsupp.smul_apply, Finsupp.single_eq_same,
+  simp only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hwβ, smul_apply, Finsupp.single_eq_same,
     smul_eq_mul, mul_one] at h2
   have hc0 : ((c : Kˣ) : K) ≠ 0 := c.ne_zero
   apply Units.val_injective
@@ -650,19 +634,14 @@ theorem e6_cartanChar_eq (μ a b : Kˣ) :
 theorem isRL_rootDiagUnit {τ : Tag} {K : Type} [Field K] (u : Fin τ.rank → Kˣ) :
     IsRL (rootDiagUnit τ u : Module.End K (RootModule τ K)) := by
   intro a b hab
-  rw [rootDiagUnit_apply_single, Finsupp.smul_apply, Finsupp.single_apply] at hab
+  rw [rootDiagUnit_apply_single, smul_apply, Finsupp.single_apply] at hab
   have hba : b = a := by
     by_contra h
-    exact hab (by rw [ite_eq_right h, smul_zero])
+    exact hab (by rw [ite_eq_right (Ne.symm h), smul_zero])
   subst hba
   rcases b with j | β
   · rfl
   · simp only [wRel, one_smul]
-
-theorem rootChar_single' {τ : Tag} {K : Type} [Field K] (v : Fin τ.rank → Kˣ) (k : Fin τ.rank) :
-    rootChar v (Pi.single k 1) = v k := by
-  have := rootChar_nsmul_single v k 1
-  rwa [one_smul, pow_one] at this
 
 end E6
 
@@ -686,10 +665,6 @@ theorem conjInto_gE6 {K : Type} [Field K] (ω : Kˣ) (hω : ω ^ 3 = 1) :
     ConjInto (gE6 K) (torus3 (τ := Tag.E6) ω hω) :=
   (((conjInto_weylElement ω hω 0).mul (conjInto_weylElement ω hω 2)).mul
     (conjInto_weylElement ω hω 4)).mul (conjInto_weylElement ω hω 5)
-
-theorem rootChar_neg' {τ : Tag} {K : Type} [Field K] (v : Fin τ.rank → Kˣ) (x : Fin τ.rank → ℤ) :
-    rootChar v (-x) = (rootChar v x)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
 
 theorem e6InndiagSylowThree_holds : InputsMisc7e.E6InndiagSylowThree := by
   intro K _ _ h3 S α hα _ hfix
@@ -761,16 +736,16 @@ theorem e6InndiagSylowThree_holds : InputsMisc7e.E6InndiagSylowThree := by
     rw [← hĝv]
     exact hcomm m (Subgroup.mem_sup_right (Subgroup.mem_zpowers m))
   have inv : ∀ k, rootChar v (wE6 • (Pi.single k 1 : Fin Tag.E6.rank → ℤ)) = v k := fun k => by
-    rw [rootChar_smul_eq_of_commute mapsRootLines_mE6 hvm (isRoot_single _ k), rootChar_single']
+    rw [rootChar_smul_eq_of_commute mapsRootLines_mE6 hvm (isRoot_single _ k), RankThree.PartOne.KE.CTTorus.rootChar_single]
   have e0 := inv 0
-  rw [wE6_smul_e0, rootChar_single'] at e0
+  rw [wE6_smul_e0, RankThree.PartOne.KE.CTTorus.rootChar_single] at e0
   have e2 := inv 2
-  rw [wE6_smul_e2, rootChar_sub, rootChar_neg', rootChar_single', rootChar_single'] at e2
+  rw [wE6_smul_e2, rootChar_sub, ClassicalInvolution.G2D4Models.rootChar_neg_inv, RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single] at e2
   have e4 := inv 4
-  rw [wE6_smul_e4, rootChar_single'] at e4
+  rw [wE6_smul_e4, RankThree.PartOne.KE.CTTorus.rootChar_single] at e4
   have e3 := inv 3
-  rw [wE6_smul_e3, rootChar_add, rootChar_add, rootChar_add, rootChar_single', rootChar_single',
-    rootChar_single', rootChar_single'] at e3
+  rw [wE6_smul_e3, rootChar_add, rootChar_add, rootChar_add, RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single,
+    RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single] at e3
   set μ := v 0 with hμ
   have hμ3 : μ ^ 3 = 1 := by
     rw [e0] at e2

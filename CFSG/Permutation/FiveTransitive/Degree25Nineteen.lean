@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree25SmallSupport
 public import CFSG.Permutation.FiveTransitive.FourFixedPrimeCycle
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -33,7 +34,7 @@ private theorem centralizer_card_eq_nineteen_of_not_alternating
       norm_num
     · rw [hcard, hgorder]
       norm_num
-  have hgsupport : g.support.card = 19 := by
+  have hgsupport : g.supportFinset.card = 19 := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -98,11 +99,11 @@ private theorem centralizer_card_eq_nineteen_of_not_alternating
     have hsuppSubset :=
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hgcycle hcomm hcoprime
-    have hsuppCard : w.support.card ≤ 6 := by
+    have hsuppCard : w.supportFinset.card ≤ 6 := by
       calc
-        w.support.card ≤ g.supportᶜ.card :=
+        w.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hsuppSubset
-        _ = Fintype.card X - g.support.card := by
+        _ = Fintype.card X - g.supportFinset.card := by
           rw [Finset.card_compl]
         _ = 6 := by
           rw [hcard, hgsupport]
@@ -113,7 +114,7 @@ private theorem centralizer_card_eq_nineteen_of_not_alternating
     exact hnotAlt
       (alternatingGroup_le_of_nontrivial_support_le_seven
         X P hcard h5 (v : P).prop hwNe (by
-          change w.support.card ≤ 7
+          change w.supportFinset.card ≤ 7
           omega))
   have hnotTwo : ¬2 ∣ Nat.card C :=
     himpossible (q := 2) (by norm_num) (by norm_num)
@@ -156,7 +157,7 @@ private theorem card_fixedBy_five_eq_seven_hundred_twenty_of_order_nineteen
       norm_num
     · rw [hcard, hgorder]
       norm_num
-  have hgsupport : g.support.card = 19 := by
+  have hgsupport : g.supportFinset.card = 19 := by
     rw [← hgcycle.orderOf, hgorder]
   obtain ⟨q, hq⟩ :=
     isConj_iff.mp
@@ -168,14 +169,14 @@ private theorem card_fixedBy_five_eq_seven_hundred_twenty_of_order_nineteen
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = 19 := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = 19 := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = 19 := hgsupport
   have hfixedX :
       Fintype.card

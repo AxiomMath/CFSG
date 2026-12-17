@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.C3PglK
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 

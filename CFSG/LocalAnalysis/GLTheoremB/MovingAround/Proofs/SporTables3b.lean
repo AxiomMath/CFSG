@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SporTables3
 import CFSG.HardMathSupport.Dickson.BMRows.M11Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -84,7 +87,7 @@ theorem orderA_ok {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow q) (h : orderA n q
   have hq2 := hq.two_le
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hGd : Nat.gcd (n + 1) (q - 1) ∣ q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) :=
-    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one q)).trans
+    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans
       (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) hmem)) _
   have hmul : Nat.gcd (n + 1) (q - 1) * orderA n q =
       q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) := Nat.mul_div_cancel' hGd
@@ -124,7 +127,7 @@ theorem orderTwistedA_ok {n q : ℕ} (hn : 2 ≤ n) (hq : IsPrimePow q)
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hfac : q + 1 ∣ (fun i => if Even i then q ^ i - 1 else q ^ i + 1) 2 := by
     show q + 1 ∣ (if Even 2 then q ^ 2 - 1 else q ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one q (by omega)
+    simpa using l154_dvd_sq_sub_one q (by omega)
   have hGd : Nat.gcd (n + 1) (q + 1) ∣ q ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hfac).trans
@@ -260,7 +263,7 @@ theorem orderE6_dvd {q : ℕ} (hq : IsPrimePow q) : ¬ orderE6 q ∣ nM := by
   have hGd : Nat.gcd 3 (q - 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 3 (q - 1) * orderE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) *
       (q ^ 6 - 1) * (q ^ 5 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -279,7 +282,7 @@ theorem orderTwistedE6_dvd {q : ℕ} (hq : IsPrimePow q) : ¬ orderTwistedE6 q �
   have hGd : Nat.gcd 3 (q + 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 + 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (add_one_dvd_sq_sub_one q (by omega))) _) _
+      (l154_dvd_sq_sub_one q (by omega))) _) _
   have hmul : Nat.gcd 3 (q + 1) * orderTwistedE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) *
       (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -298,7 +301,7 @@ theorem orderE7_dvd {q : ℕ} (hq : IsPrimePow q) : ¬ orderE7 q ∣ nM := by
   have hGd : Nat.gcd 2 (q - 1) ∣ q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) *
       (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 2 (q - 1) * orderE7 q = q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) *
       (q ^ 12 - 1) * (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -426,7 +429,7 @@ theorem not_isChevSimple_of_dvd_nM (hb : CFSG.HardMathSupport.Solomon.Coordinato
       | alternating n hn5 =>
         exfalso
         have hcn : Nat.card T = n.factorial / 2 :=
-          (Nat.card_congr e.toEquiv).trans (Claims1116c.card_alt n (by omega))
+          (Nat.card_congr e.toEquiv).trans (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
         simp only [ambiguousChev] at hi
         rw [hcn] at h11
         rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> revert h11 <;> decide
@@ -475,7 +478,7 @@ open CFSG.AGLEmbedding.Norton.MON5_7 (gw) in
 open CFSG.AGLEmbedding.Norton.Gen11 (gen11W0) in
 open CFSG.Monster.Generated (Gmat) in
 theorem mElevenNoL223_of_no23 (h : MElevenNo23) : MElevenNoL223 := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   intro I hI h6
   apply h
   have hmul := Inputs1419b.mul_card_pSimple_dvd (by norm_num)
@@ -492,7 +495,7 @@ open CFSG.AGLEmbedding.Norton.MON5_7 (gw) in
 open CFSG.AGLEmbedding.Norton.Gen11 (gen11W0) in
 open CFSG.Monster.Generated (Gmat) in
 theorem mElevenDown_of_noL223 (h : MElevenNoL223) : SporTables2.MElevenDown := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hx := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.orderOf_x11
   have h2 := CFSG.HardMathSupport.Dickson.BMRows.M11.not_two_pow_seven_dvd_card_centralizer_x11
   have hG : Nat.card Gmat = 11 * (2 ^ 46 * OrderDvdM.oddM) := by
@@ -500,7 +503,7 @@ theorem mElevenDown_of_noL223 (h : MElevenNoL223) : SporTables2.MElevenDown := b
     norm_num [CFSG.Open.monsterOrder, OrderDvdM.oddM]
   intro I hI
   refine Claims1116c.downTypeOK_of_not_chev fun q hq hq2 hq11 => ?_
-  have h11 := Claims1116d.prime_dvd_card_pSimple (by norm_num : Nat.Prime 11) hI
+  have h11 := Inputs2711c.dvd_card_pSimple (by norm_num : Nat.Prime 11) hI
   have hmul := Inputs1419b.mul_card_pSimple_dvd (by norm_num) hx hI
   have hCG : Nat.card ↥(Subgroup.centralizer ({gw gen11W0} : Set Gmat)) ∣ Nat.card Gmat :=
     Subgroup.card_subgroup_dvd_card _
@@ -527,7 +530,7 @@ open CFSG.Monster.Generated (Gmat)
 theorem mElevenNoL223_of_shapeRkAt {Good Rk : ∀ (T : Type) [Group T], Prop}
     (h : CFSG.HardMathSupport.Dickson.I271.ShapeRkAt 11 Good Rk (gw gen11W0))
     (hG : ∀ (T : Type) [Group T], Good T → Nat.card T ≠ 6072) : MElevenNoL223 := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   intro I hI
   rcases h with hc | ⟨J, -, hu, hg, -⟩
   · exact (CFSG.HardMathSupport.Dickson.I271.no_glaPComponent_of_pConstrainedShape (by norm_num) hc

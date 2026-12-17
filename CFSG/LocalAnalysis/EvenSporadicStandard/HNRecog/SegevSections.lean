@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Segev
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Local
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,11 +59,6 @@ theorem gammaConj_apply (a : G) (g : G) (x : ConjVert a) : gammaConj a g x = g �
     ext x
     simp [RelIso.mul_apply]
 
-theorem map_commutator_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    (commutator A).map e.toMonoidHom = commutator B := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
-
 theorem segevUniqueness_of_sections (h3 : SegevSection3) (h4 : SegevSection4)
     (h5 : SegevSection5) : SegevUniqueness := by
   intro G G' _ _ _ _ _ _ a z a' z' ha ha'
@@ -73,7 +69,7 @@ theorem segevUniqueness_of_sections (h3 : SegevSection3) (h4 : SegevSection4)
   obtain ⟨hinj', hrange'⟩ := h5 G' a' z' ha' hL'
   have hmap : (commutator (Gamma a ≃g Gamma a)).map (isoConj θ).toMonoidHom =
       commutator (Gamma a' ≃g Gamma a') :=
-    map_commutator_mulEquiv (isoConj θ)
+    commutator_map_equiv (isoConj θ)
   exact ⟨((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).trans
     (((Subgroup.equivMapOfInjective _ (isoConj θ).toMonoidHom (isoConj θ).injective).trans
       (MulEquiv.subgroupCongr (hmap.trans hrange'.symm))).trans

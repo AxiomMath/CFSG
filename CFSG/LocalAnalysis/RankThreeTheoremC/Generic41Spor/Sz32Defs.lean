@@ -186,3 +186,101 @@ theorem Sz32Struct.pres_P {P : Sylow 5 G} {x : G} {J : Subgroup G} {a c y : G}
 end GLevel
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {x : G} {J : Subgroup G} {a : G} {c : G} {y : G}
+
+public theorem szj_Z_eq (hP : Sz32Struct P x J a c y) :
+    Subgroup.zpowers (a ^ 5) ⊔ Subgroup.zpowers x = sz32Z a c := by
+  rw [hP.facts.x_eq]
+  rfl
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+variable {Y : Type} [Group Y] [Finite Y] {Pb : Subgroup Y} {a : Y} {c : Y} {y : Y}
+
+public theorem szh1d_isSylowOf (hY : Sz32Case2Data Pb a c y) : CFSG.ABGLocalTools.IsSylowOf 5 Pb ⊤ := by
+  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+  rw [CFSG.ABGLocalTools.isSylowOf_iff]
+  obtain ⟨S, hS⟩ := hY.sylow
+  subst hS
+  refine ⟨le_top, S.isPGroup, ?_⟩
+  rw [Subgroup.relIndex_top_right]
+  exact S.not_dvd_index
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+open Subgroup
+open scoped commutatorElement
+variable {X : Type*} [Group X] {Q : Subgroup X} {a : X} {c : X} {y : X} {x : X}
+
+public theorem szj_Z_le_Q (hQ : Sz32QFacts Q a c y x) : sz32Z a c ≤ Q :=
+  (le_sup_left : sz32Z a c ≤ sz32Om a c y).trans hQ.Om_le
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+open Subgroup
+variable {X : Type*} [Group X]
+
+public theorem szd_card_zpowers_x {Q : Subgroup X} {a c y x : X} (hQ : Sz32QFacts Q a c y x) :
+    Nat.card (Subgroup.zpowers x) = 5 := by
+  rw [hQ.x_eq, Nat.card_zpowers,
+    orderOf_pow_of_dvd (by norm_num) (by rw [hQ.ord_c]; norm_num), hQ.ord_c]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+open Subgroup
+variable {X : Type*} [Group X]
+
+public theorem szd_x_mem_Z {Q : Subgroup X} {a c y x : X} (hQ : Sz32QFacts Q a c y x) :
+    x ∈ sz32Z a c := by
+  have h : x ∈ Subgroup.zpowers (c ^ 5) := hQ.x_eq ▸ Subgroup.mem_zpowers x
+  exact (le_sup_right : Subgroup.zpowers (c ^ 5) ≤ sz32Z a c) h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+variable {Y : Type} [Group Y] [Finite Y] {Pb : Subgroup Y} {a : Y} {c : Y} {y : Y}
+
+public theorem szh1_Q0_le (hY : Sz32Case2Data Pb a c y) : sz32Q0 a c ≤ Pb :=
+  sup_le (Subgroup.zpowers_le.mpr hY.pres.a_mem) (Subgroup.zpowers_le.mpr hY.pres.c_mem)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+variable {Y : Type} [Group Y] [Finite Y] {Pb : Subgroup Y} {a : Y} {c : Y} {y : Y}
+
+public theorem szh1_pow_pElement (hY : Sz32Case2Data Pb a c y) {g : Y} (hg : g ∈ Pb) :
+    ∃ k : ℕ, g ^ (5 ^ k) = 1 := by
+  obtain ⟨S, hS⟩ := hY.sylow
+  obtain ⟨k, hk⟩ := S.isPGroup ⟨g, by rw [hS]; exact hg⟩
+  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+open Subgroup
+open scoped commutatorElement
+variable {X : Type*} [Group X] {Q : Subgroup X} {a : X} {c : X} {y : X} {x : X}
+
+public theorem szj_pow5_mul (hQ : Sz32QFacts Q a c y x) {f g : X} (hf : f ∈ Q) (hg : g ∈ Q) :
+    (f * g) ^ 5 = f ^ 5 * g ^ 5 := by
+  have htmem : ⁅g, f⁆ ∈ sz32Z a c := hQ.comm_eq ▸ Subgroup.commutator_mem_commutator hg hf
+  have htQ : ⁅g, f⁆ ∈ Q := szj_Z_le_Q hQ htmem
+  have hcen : ∀ q ∈ Q, q * ⁅g, f⁆ = ⁅g, f⁆ * q := fun q hq => (hQ.center _ htQ).2 htmem q hq
+  have htf : Commute ⁅g, f⁆ f := (hcen f hf).symm
+  have htg : Commute ⁅g, f⁆ g := (hcen g hg).symm
+  have h : g * f = ⁅g, f⁆ * (f * g) := by simp [commutatorElement_def, mul_assoc]
+  have ht5 : ⁅g, f⁆ ^ 5 = 1 := hQ.Z_elem.2 _ htmem
+  rw [szj_mul_pow_aux htf htg h 5, show Nat.choose 5 2 = 5 * 2 from by decide, pow_mul, ht5]
+  simp
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor

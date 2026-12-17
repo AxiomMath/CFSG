@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwoE
 public import CFSG.LieType.Chevalley.EvenF4OuterInvolutionsCanonical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -160,7 +162,7 @@ theorem innerOneBalanceThree_F4_two (hK : Nat.card K = 2) :
       (canonicalRep_conj_rootDiagUnit_sq CrossChar.f4Neg_smul ha3) c hc
   have hfus : ∀ s ∈ W, s ^ 3 = 1 → ∃ u ∈ W, ∃ x : Fin Tag.F4.rank → ZMod 3,
       u * s * u⁻¹ = dV ω x := fun s hs hs3 =>
-    exists_conj_dV_twModel (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    exists_conj_dV_twModel (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
       (monomialToralAt_three_of_block a2BlockToral_F4) CrossChar.f4Neg_smul hLang hω hs hs3
   have hcert : Native.hypOK Tag.F4 = true := Certificates.certificate13666.1
   refine innerOneBalanceThree_of_model mulAut_conj_injective_adjointGroup e le_rfl

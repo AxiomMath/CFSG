@@ -33,15 +33,12 @@ end Embedding
 
 section Transport
 
-theorem O2Of_le_self {G : Type} [Group G] (X : Subgroup G) : O2Of X ≤ X :=
-  Subgroup.map_subtype_le _
-
 theorem f_mem_O2Of {G H : Type} [Group G] [Group H] (X : Subgroup G) (E : Subgroup H)
     (f : ↥X →* H) (hrange : ∀ x, f x ∈ E) {x : ↥X} (hx : x ∈ oResidual 2 ↥X) : f x ∈ O2Of E := by
   unfold oResidual at hx
   induction hx using Subgroup.closure_induction with
   | mem y hy =>
-    refine mem_O2Of_of_coprime (hrange y) ?_
+    refine Final.L26.mem_O2Of_of_odd (hrange y) ?_
     have h1 : orderOf (f y) ∣ orderOf y := orderOf_map_dvd f y
     exact Nat.Coprime.coprime_dvd_left h1 hy
   | one => rw [map_one]; exact (O2Of E).one_mem
@@ -72,7 +69,7 @@ theorem cyclic_or_dihedral_of_odd_ker {G H : Type} [Group G] [Finite G] [Group H
     (hrange : ∀ x, f x ∈ E) (hE : ∀ S : Sylow 2 ↥(O2Of E), IsCyclic ↥S ∨ IsDihedral ↥S)
     (P : Sylow 2 ↥(O2Of X)) : IsCyclic ↥P ∨ IsDihedral ↥P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let π : ↥(O2Of X) →* ↥X := Subgroup.inclusion (O2Of_le_self X)
+  let π : ↥(O2Of X) →* ↥X := Subgroup.inclusion (P27.O2Of_le X)
   have hπ : Function.Injective π := Subgroup.inclusion_injective _
   have hmem : ∀ x : ↥(O2Of X), f (π x) ∈ O2Of E := by
     intro x

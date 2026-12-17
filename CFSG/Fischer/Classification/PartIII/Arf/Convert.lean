@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.PartIII.Arf.Witt
 public import CFSG.Fischer.Classification.PartIII.Arf.Gamma
 public import CFSG.Fischer.Classification.PartIII.Symp.MinusSix
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_mulEquiv_formMinusFive_of_minusSix {H : Type} [Group H] {F : Set 
   have hsymm : ∀ x y, B x y = B y x := fun x y => by
     rw [polarBilin_apply_apply, polarBilin_apply_apply, polar_comm]
   have halt : ∀ x, B x x = 0 := fun x => by
-    rw [polarBilin_apply_apply, polar_self_zmod2]
+    rw [polarBilin_apply_apply, polar_self_zmod]
   have hN : {v | Q v = 1}.ncard = 36 := by
     have h2 := two_mul_ncard_quadratic Q hnd (m := 3) (by simp)
     norm_num at h2 hQ

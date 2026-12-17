@@ -22,10 +22,6 @@ theorem r1613g_not_nontrivial_quot_center {Q : Type*} [Group Q] (hc : ∀ a b : 
   rw [QuotientGroup.eq]
   exact Subgroup.mem_center_iff.2 fun g => hc _ _
 
-theorem r1613g_not_isQuasisimple_of_comm {Q : Type*} [Group Q] (hc : ∀ a b : Q, a * b = b * a) :
-    ¬ CFSG.Open.IsQuasisimple Q := fun h =>
-  r1613g_not_nontrivial_quot_center hc h.2.toNontrivial
-
 theorem r1613g_not_isPOnePlusTwo_of_comm {Q : Type*} [Group Q] (hc : ∀ a b : Q, a * b = b * a)
     (h : IsPOnePlusTwo 3 Q) : False := by
   have := h.1
@@ -73,29 +69,29 @@ theorem r1613g_case153_3_summary (D : Data G) {V₀ V L : Subgroup G} {hV : IsEl
       exact ⟨hcyc3.2, by rw [h1] at hc2; omega⟩
     · exact absurd (hc1.symm.trans hcyc5.2) (r1613g_pow_three_ne (Or.inl rfl))
     · exact (r1613g_not_isPOnePlusTwo_of_comm hXcomm hP).elim
-    · have h9 := s16c167_card_isElemAbelianOfRank hE
+    · have h9 := s1614e3_card_ieor hE
       have h1 : c = 2 := h3pow (by rw [← hc1, h9])
       omega
     · exact absurd (hc1.symm.trans hcyc7.2) (r1613g_pow_three_ne (Or.inr rfl))
     · rcases hpm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · have h9 := s16c167_card_isElemAbelianOfRank hE
+      · have h9 := s1614e3_card_ieor hE
         have h1 : c = r := h3pow (by rw [← hc1, h9])
         omega
-      · have h9 := s16c167_card_isElemAbelianOfRank hE
+      · have h9 := s1614e3_card_ieor hE
         have h7 : 7 ∣ 3 ^ c := by
           rw [← hc1, h9]
           exact dvd_pow_self 7 (by omega)
         have := Nat.Prime.dvd_of_dvd_pow (by norm_num) h7
         omega
-    · have h9 := s16c167_card_isElemAbelianOfRank hE
+    · have h9 := s1614e3_card_ieor hE
       have h1 : c = 2 := h3pow (by rw [← hc1, h9])
       omega
   · have hle : K' ≤ lBar V₀ V hV L := le_sup_left.trans hLK.ge
-    refine (r1613g_not_isQuasisimple_of_comm (fun a b => ?_) hK'.2.2).elim
+    refine (Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm (fun a b => ?_) hK'.2.2).elim
     have h2 := congrArg Subtype.val (hXcomm ⟨(a : MulAut (Vtil V₀ V hV)), hle a.2⟩
       ⟨(b : MulAut (Vtil V₀ V hV)), hle b.2⟩)
     exact Subtype.ext h2
-  · exact (r1613g_not_isQuasisimple_of_comm hXcomm hcomp.2.2).elim
-  · exact (r1613g_not_isQuasisimple_of_comm hXcomm hcomp.2.2).elim
+  · exact (Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hXcomm hcomp.2.2).elim
+  · exact (Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hXcomm hcomp.2.2).elim
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

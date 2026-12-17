@@ -9,6 +9,8 @@ import CFSG.HardMathSupport.Foote.E27.Q2OrthMinus
 import CFSG.HardMathSupport.Foote.E27.Q2OrthModel
 import CFSG.HardMathSupport.Foote.E27.TableMat
 import Certificates.Data.E27Q2O
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +37,7 @@ theorem false_of_tableB_matConj_of_not_dvd {ι : Type} [Fintype ι] [DecidableEq
       obtain ⟨φ, _, hφa⟩ := hAI a ha
       exact ⟨φ, hφa⟩)
   rw [hcardA] at hdvd
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hAeb)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAeb)
   have hk6 : 6 ≤ k :=
     (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp (by rw [← hk]; exact hcard)
   exact hGL ((pow_dvd_pow 3 hk6).trans (hk ▸ hdvd))
@@ -220,7 +222,7 @@ theorem native_orth_equiv_of_innerDiagOnLabel
           (fun b hb => ggLAut_mem_of_induces K θ hBsN hind hb) (by rw [hrk])
           (le_trans (by norm_num : 3 ^ 3 ≤ 3 ^ 6) hA6)
       have hZ : Subgroup.center (OrthRest.RPlus K0 rank) = ⊥ :=
-        @TableBUE.center_eq_bot_of_simple (OrthRest.RPlus K0 rank) _ hsimple hnab
+        @GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (OrthRest.RPlus K0 rank) _ hsimple hnab
       have hAle := card_le_of_tableB_rPlus hKcard2 (m := rank) (r := n - 1)
         (by omega : 1 ≤ rank) hZ hTB
       have hnr : n - 1 ≤ rank :=
@@ -283,7 +285,7 @@ theorem native_orth_equiv_of_innerDiagOnLabel
             (fun b hb => ggLAut_mem_of_induces K θ hBsN hind hb) (by rw [hrk])
             (le_trans (by norm_num : 3 ^ 3 ≤ 3 ^ 6) hA6)
         have hZ : Subgroup.center (OrthRest.RMinus K0 (rank - 1) b c) = ⊥ :=
-          @TableBUE.center_eq_bot_of_simple (OrthRest.RMinus K0 (rank - 1) b c) _ hsimple hnab
+          @GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (OrthRest.RMinus K0 (rank - 1) b c) _ hsimple hnab
         have hAle := card_le_of_tableB_rMinus hKcard2 (m := rank - 1) (r := n - 1)
           hirr hZ hTB
         have hAle' : Nat.card (ggGamma K hN).range ≤ 3 ^ rank := by

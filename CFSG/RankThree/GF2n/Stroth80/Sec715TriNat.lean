@@ -16,6 +16,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec310Main
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatStmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaPoints
 public import CFSG.RankThree.GF2n.Stroth80.SpHomTrivial
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -284,9 +285,6 @@ theorem natRep_plusVec_mem_wtSpace [Finite K] [CharP K 2] (k : Fin 4) (r : Bool)
   intro t
   rw [natRep_h_plusVec, wtChar_natW]
 
-private theorem neg_vec_eq_self [CharP K 2] {ι : Type*} (v : ι → K) : -v = v :=
-  funext fun i => CharTwo.neg_eq (v i)
-
 theorem natRep_X8_plusVec [CharP K 2] {i j : Fin 4} (hij : i ≠ j) (s t : Bool) (c : K)
     (k : Fin 4) (r : Bool) :
     natRep K (X8 (fromStd (lv i j s t)) c) (plusVec 4 K k r) =
@@ -300,7 +298,7 @@ theorem natRep_X8_plusVec [CharP K 2] {i j : Fin 4} (hij : i ≠ j) (s t : Bool)
       add_zero]
   · by_cases h2 : k = i ∧ r = !s
     · simp only [ite_eq_right h1, ite_eq_left h2, map_zero, map_smul, reindexVectorEquiv_symm_pvec,
-        neg_vec_eq_self, add_zero]
+        c2slomqns_neg_eq, add_zero]
     · simp only [ite_eq_right h1, ite_eq_right h2, map_zero, neg_zero, add_zero]
 
 end Action

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.McLASSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -158,7 +159,7 @@ theorem le_card_closure_of_mulTree (hn : n < 2 ^ 32) {cg : Array Table}
     rw [tablePerm_eq hrep]
     exact hrep
   have hnodup := nodup_of_hkeysDistinct (forall₂_tablePerm hCrep) hdist
-  have := length_le_card_of_nodup hnodup fun x hx => by
+  have := card_ge_of_nodup hnodup fun x hx => by
     obtain ⟨k, hk, rfl⟩ := mem_map_tablePerm hCrep hx
     obtain ⟨c, hc, hrep⟩ := hCK k hk
     rw [tablePerm_eq hrep]

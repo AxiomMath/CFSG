@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S11d.PSUModel
 public import CFSG.RankThree.PartOne.S11d.PerfectCentral
 public import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -15,7 +16,6 @@ open Matrix Subgroup CFSG CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.RankThree.PartOne.OddIso
 open CFSG.Blueprint (LieModel)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 variable {F n p : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 F K)
 
@@ -312,7 +312,7 @@ theorem Dsub_outer : ∀ e ∈ Dsub h S, ¬ ∀ g ∈ Dsub h S, fieldAut h σ g 
   rintro _ ⟨e₀, he₀, rfl⟩ hcon
   have hH : ∀ b ∈ Bq h S, primeFormFieldSU h (isPrimeFormGram_idGram (K := K) (n := n)) σ b =
       e₀ * b * e₀⁻¹ := by
-    have := hom_eq_of_div_central (Bq_perfect h S)
+    have := hom_eq_of_perfect (Bq_perfect h S)
       ((primeFormFieldSU h (isPrimeFormGram_idGram (K := K) (n := n)) σ).toMonoidHom.comp
         (Bq h S).subtype) ((MulAut.conj e₀).toMonoidHom.comp (Bq h S).subtype) (fun q => ?_)
     · intro b hb

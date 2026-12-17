@@ -318,7 +318,7 @@ theorem ri_le_centralizer {W : Subgroup G} (hWV : W ≤ V)
   intro r hr
   rw [Subgroup.mem_centralizer_iff]
   intro w hw
-  have h := hfix _ (mem_autOn_iff_exists.mpr ⟨r, hRV hr, hr, rfl⟩) ⟨w, hWV hw⟩ hw
+  have h := hfix _ (FLc.mem_autOn_iff.mpr ⟨r, hRV hr, hr, rfl⟩) ⟨w, hWV hw⟩ hw
   have h2 : r * w * r⁻¹ = w := congrArg Subtype.val h
   calc w * r = r * w * r⁻¹ * r := by rw [h2]
     _ = r * w := by group

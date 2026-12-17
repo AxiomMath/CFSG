@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C1PackBasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 
 public section
 
@@ -13,16 +14,6 @@ variable {G : Type} [Group G] [Finite G]
 
 @[expose] noncomputable def barImage (H B : Subgroup G) : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H) :=
   (B.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))
-
-omit [Finite G] in
-theorem coe_mem_pCoreOf_iff (H : Subgroup G) (x : ↥H) :
-    (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [← this]
-  · intro hx
-    exact ⟨x, hx, rfl⟩
 
 @[expose] noncomputable def barHom {H B : Subgroup G} (hBH : B ≤ H) :
     ↥B →* ↥H ⧸ CFSG.pCore 2 ↥H :=
@@ -47,8 +38,8 @@ theorem ker_barHom {H B : Subgroup G} (hB : IsBlock2 H B) :
     (barHom hB.2.1).ker = CFSG.pCore 2 ↥B := by
   ext x
   have hBH : B ≤ H := hB.2.1
-  rw [MonoidHom.mem_ker, barHom_apply, QuotientGroup.eq_one_iff, ← coe_mem_pCoreOf_iff,
-    ← coe_mem_pCoreOf_iff]
+  rw [MonoidHom.mem_ker, barHom_apply, QuotientGroup.eq_one_iff, ← H13.U3.GC137.mem_pCoreOf_iff_gc,
+    ← H13.U3.GC137.mem_pCoreOf_iff_gc]
   have hq := blockQ_eq_inf_pCoreOf hB
   constructor
   · intro h
@@ -95,7 +86,7 @@ theorem le_sup_pCoreOf_of_barImage_le {H B₁ B₂ : Subgroup G} (hB₁ : B₁ �
   have hq : y⁻¹ * (⟨b, hB₁ hb⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := by
     rw [← QuotientGroup.eq]
     exact hyb
-  have hq' : (y : G)⁻¹ * b ∈ pCoreOf 2 H := (coe_mem_pCoreOf_iff H _).mpr hq
+  have hq' : (y : G)⁻¹ * b ∈ pCoreOf 2 H := (H13.U3.GC137.mem_pCoreOf_iff_gc H _).mpr hq
   have : b = (y : G) * ((y : G)⁻¹ * b) := by group
   rw [this]
   exact Subgroup.mul_mem_sup hy' hq'
@@ -112,7 +103,7 @@ theorem commutator_mem_pCoreOf_of_barImage {H B₁ B₂ : Subgroup G} (hB₁ : B
   have hc := Subgroup.commutator_mem_commutator hxm hym
   rw [h, Subgroup.mem_bot, ← map_commutatorElement, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff] at hc
-  have := (coe_mem_pCoreOf_iff H _).mpr hc
+  have := (H13.U3.GC137.mem_pCoreOf_iff_gc H _).mpr hc
   simpa [commutatorElement_def] using this
 
 theorem false_of_le_of_commutator_eq_bot {Γ : Type*} [Group Γ] {K U : Subgroup Γ}

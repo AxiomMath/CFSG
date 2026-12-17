@@ -27,7 +27,7 @@ private theorem s208k_isSolvable_of_eq {T : Sylow 2 X} {J : Subgroup X}
     (h : J = normalizer ((T : Subgroup X) : Set X) ∨ J = ⊤) (hJ : J ≠ ⊤) :
     Group.IsSolvable ↥J := by
   rcases h with rfl | rfl
-  · exact CFSG.ComponentClassification.AS76b.isSolvable_normalizer_sylow_two T
+  · exact ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow T
   · exact absurd rfl hJ
 
 theorem s208k_solvable_overgroups_of_isL2 {m : ℕ} (hX : IsL2 X m) (T : Sylow 2 X)
@@ -71,7 +71,7 @@ theorem s208k_solvable_overgroups_of_isSU3 {m : ℕ} (hX : IsSU3 X m) (T : Sylow
       (CFSG.Blueprint.LieModel.statedClassicalModel hX.2 (by decide)) _ _ hle with h | h
   · have : Group.IsSolvable ↥(J.map (QuotientGroup.mk' (center X))) := by
       rw [h]
-      exact CFSG.ComponentClassification.AS76b.isSolvable_normalizer_sylow_two _
+      exact ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow _
     have : Group.IsSolvable ↥(QuotientGroup.mk' (center X)).ker := by
       rw [hker]
       exact Group.isSolvable_of_comm fun a b => Subtype.ext ((mem_center_iff.mp b.2) a)

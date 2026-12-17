@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0f2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG.OddStandard.SmallF3.HarrisU33.L34
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-
-omit [Finite G] in
-theorem conj_mem_closure {S : Set G} {g : G} (h : ∀ s ∈ S, g * s * g⁻¹ ∈ closure S) :
-    ∀ k ∈ closure S, g * k * g⁻¹ ∈ closure S := by
-  intro k hk
-  induction hk using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul x y _ _ ihx ihy =>
-      rw [show g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) by group]
-      exact mul_mem ihx ihy
-  | inv x _ ih =>
-      rw [show g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ by group]
-      exact inv_mem ih
 
 section Base
 
@@ -69,7 +56,7 @@ theorem t_comm_base {k : G} (hk : k ∈ baseGrp x₁ x₂) : t * k * t⁻¹ = k 
   rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem tau_norm_base {k : G} (hk : k ∈ baseGrp x₁ x₂) : tau * k * tau⁻¹ ∈ baseGrp x₁ x₂ := by
-  refine conj_mem_closure (S := ({x₁, x₂} : Set G)) ?_ k hk
+  refine fh7_closure_conj (S := ({x₁, x₂} : Set G)) ?_ k hk
   rintro s (rfl | rfl)
   · rw [hc.tau_x₁]; exact inv_mem (subset_closure (by simp))
   · rw [hc.tau_x₂]; exact inv_mem (subset_closure (by simp))
@@ -81,7 +68,7 @@ theorem lam_norm_base {k : G} (hk : k ∈ baseGrp x₁ x₂) : lam * k * lam⁻�
     calc lam * x₂ * lam⁻¹ = lam * (lam * x₁ * lam⁻¹) * lam⁻¹ := by rw [h]
       _ = (lam * lam) * x₁ * (lam⁻¹ * lam⁻¹) := by group
       _ = x₁ := by rw [lam_mul_self hc, hlam, lam_mul_self hc]; group
-  refine conj_mem_closure (S := ({x₁, x₂} : Set G)) ?_ k hk
+  refine fh7_closure_conj (S := ({x₁, x₂} : Set G)) ?_ k hk
   rintro s (rfl | rfl)
   · rw [hc.wreath.conj_x₁]; exact subset_closure (by simp)
   · rw [h₂]; exact subset_closure (by simp)

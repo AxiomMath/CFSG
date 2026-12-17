@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerFrame
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Purity
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.RegularSolvable
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,26 +36,6 @@ theorem seitzHyperGamma_conj_le_hyperClosure (E₀ : Subgroup G) :
   · have h1 : (MulAut.conj f) k = k := hk (MulAut.conj f) hf.2
     rw [MulAut.conj_apply] at h1
     exact mul_inv_eq_iff_eq_mul.mp h1
-
-theorem conj_injective_of_center (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro y
-  have h := congrArg (fun φ : MulAut G => φ y) (MonoidHom.mem_ker.1 hx)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  rw [mul_inv_eq_iff_eq_mul] at h
-  exact h.symm
-
-theorem map_conj_map_conj_inv' (E : Subgroup G) (g : G) :
-    (E.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = E := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id E
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    MonoidHom.id_apply]
-  group
 
 theorem hyperGen_of_two_closingFrames {E₀ P : Subgroup G} {e e' : G}
     (hgen : P ≤ Subgroup.closure {e, e'})
@@ -152,7 +135,7 @@ theorem toralRootGroup_le_frameActSub {ω : Kˣ} (hω : orderOf ω = 3)
   rw [toralRootGroup_mulSingle_one hω]
   refine sup_le ?_ (xs_le_frameActSub hA hB hc hSA hSB)
   intro g hg
-  obtain ⟨b, rfl⟩ := CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup hg
+  obtain ⟨b, rfl⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup hg
   exact ⟨E6Three.rootDiagUnit_mem_frameActSub hA b, E6Three.rootDiagUnit_mem_frameActSub hB b⟩
 
 theorem xs_le_centralizer_zSplit {ω : Kˣ} (hω : orderOf ω = 3) :
@@ -173,7 +156,7 @@ theorem xs_le_hyperClosure [Finite K] (hK : Nat.card K % 3 = 1) (h4 : Nat.card K
   have hrB : ψB.range = X2 K := by rw [hB.range, hSB]
   have hXS : XS K ≤ adjointGroup Tag.F4 K := rootSpan_le_adjointGroup K _
   have hZ : Subgroup.center (adjointGroup Tag.F4 K) = ⊥ := center_adjointGroup_eq_bot
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_injective_of_center_bot hZ
   set E : Subgroup (MulAut (adjointGroup Tag.F4 K)) := E₀.map MulAut.conj with hEdef
   have hEa : IsElemAbelian 3 E :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3 hE₀ _
@@ -284,7 +267,7 @@ theorem frame_conj_le_hyperClosure [Finite K] (hK : Nat.card K % 3 = 1) (h4 : Na
   refine h1.trans ?_
   have h2 := map_hyperClosure_le (p := 3) (⊤ : Subgroup (adjointGroup Tag.F4 K))
     (E₀.map (MulAut.conj g).toMonoidHom) g⁻¹
-  rwa [map_conj_map_conj_inv'] at h2
+  rwa [conj_conj_inv] at h2
 
 end SplitFrame
 

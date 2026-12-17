@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35LLocal
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -15,37 +16,6 @@ open Matrix CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary
 open CFSG.Blueprint.Fischer (K)
 
 variable {k : ℕ}
-
-theorem K_cases (c : K) : c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω * ω := by
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  have hω2 : ω * ω = ω + 1 := by rw [← frob_omega, frob_apply, sq]
-  have h2 : (2 : K) = 0 := two_eq_zero
-  have h3 : c ^ 3 = 1 := by
-    have h := frob_mul_self hc
-    rw [frob_apply] at h
-    linear_combination h
-  have e : (c - 1) * ((c - ω) * (c - ω * ω)) = 0 := by
-    have e2 : c * c + c + 1 = (c - ω) * (c - ω * ω) := by
-      linear_combination (c - ω - 1) * hω2 + (c + c * ω - ω) * h2
-    rw [← e2]
-    linear_combination h3
-  rcases mul_eq_zero.1 e with h | h
-  · exact Or.inr (Or.inl (sub_eq_zero.1 h))
-  rcases mul_eq_zero.1 h with h | h
-  · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.1 h)))
-  · exact Or.inr (Or.inr (Or.inr (sub_eq_zero.1 h)))
-
-theorem pow_three_K {c : K} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have h := frob_mul_self hc
-  rw [frob_apply] at h
-  linear_combination h
-
-theorem eq_one_of_pow_two_pow_K {c : K} (hc : c ≠ 0) {j : ℕ} (hj : c ^ 2 ^ j = 1) : c = 1 := by
-  have h1 : orderOf c ∣ Nat.gcd (2 ^ j) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hj) (orderOf_dvd_of_pow_eq_one (pow_three_K hc))
-  have h2 : Nat.gcd (2 ^ j) 3 = 1 := Nat.Coprime.pow_left _ (by norm_num)
-  rwa [h2, Nat.dvd_one, orderOf_eq_one_iff] at h1
 
 theorem exists_smul_eq_of_perp_two {y z : Fin 2 → K} (hy0 : y ≠ 0) (hy : herm frob y y = 0)
     (hzy : herm frob z y = 0) : ∃ c : K, z = c • y := by

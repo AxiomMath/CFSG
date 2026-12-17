@@ -46,9 +46,9 @@ theorem k2At_of_row_III_of_twistedE6_label
     exists_twistedE6_model_of_row_III hp hp2 hBab hdB hB1K hrank hKq hlab hoddK hJcomp hrow hJK
   have hK4 : Nat.card SUF = 4 := rckSU_suF_card.trans (by norm_num)
   have hdim :=
-    twE6MatFixDim_eq_36_or_28_of_row_III hK4 rckSUc_sigma_apply hh3 hh1 hJcomp' hrow'
+    twE6MatFixDim_eq_36_or_28_of_row_III hK4 RCKK1IIISU.su_sigma_apply hh3 hh1 hJcomp' hrow'
   obtain ⟨c, hc, hdN, hcomp⟩ :=
-    exists_conj_component_su6Levi_of_dim hK4 rckSUc_sigma_apply hh3 hh1 hJcomp' hdim
+    exists_conj_component_su6Levi_of_dim hK4 RCKK1IIISU.su_sigma_apply hh3 hh1 hJcomp' hdim
   obtain ⟨ι, hι⟩ : ∃ ι : ↥(twistedE6RootGroup SUF SUσ) →* ModGL TwistTag.E6.tag SUF,
       ι = (MulAut.conj c).toMonoidHom.comp (twistedE6RootGroup SUF SUσ).subtype := ⟨_, rfl⟩
   have hιinj : Function.Injective ι := by

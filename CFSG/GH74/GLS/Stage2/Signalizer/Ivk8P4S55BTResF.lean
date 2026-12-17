@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL2Out
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Core
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1All
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTLinkZ
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -19,7 +20,7 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 
 theorem isSolvable_L2_of_card_three {F : Type} [Field F] [Finite F] (h3 : Nat.card F = 3) :
     Group.IsSolvable (IVK.L2 F) := by
-  have := CFSG.GH74.GLS.IVK.GHInv.isSolvable_sl2_of_card_three h3
+  have := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three h3
   have : Group.IsSolvable (GorensteinWalter.PSL2 F) :=
     Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
   exact Group.isSolvable_of_surjective (f := (IVK.L2.equivPSL F).symm.toMonoidHom)

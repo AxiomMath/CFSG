@@ -126,21 +126,10 @@ private lemma mem_comap_iota2_iff (B : Subgroup A5WrTwo) [B.Normal]
       rw [iota1_apply, iota2_apply]
       exact A5WrTwo.swap_mul_baseEmb_mul_inv a 1] at hconj
 
-theorem L210_card_a5WrTwo : Nat.card A5WrTwo = 7200 := by
-  have : Finite (Multiplicative (ZMod 2)) := inferInstance
-  rw [RegularWreathProduct.card]
-  have h5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]
-    norm_num
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  rw [h5, h2]
-  norm_num
-
 theorem L210_card_base : Nat.card (commutator A5WrTwo) = 3600 := by
   have h := Subgroup.card_mul_index (H := commutator A5WrTwo)
   rw [A5WrTwo.index_commutator] at h
-  have hw : Nat.card A5WrTwo = 7200 := L210_card_a5WrTwo
+  have hw : Nat.card A5WrTwo = 7200 := Section3.card_A5WrTwo_eq
   omega
 
 theorem L210_base_le_of_normal {B : Subgroup A5WrTwo} [B.Normal] (hB : B ≠ ⊥) :

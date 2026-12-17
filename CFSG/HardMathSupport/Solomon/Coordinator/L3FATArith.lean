@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Arith
 public import Mathlib.Tactic.Basify
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -64,11 +65,11 @@ theorem order_psl3_inj {p ℓ a b : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (ha :
     omega
   have hg1c : Nat.Coprime p (Nat.gcd 3 (p ^ a - 1)) :=
     coprime_of_not_dvd hp fun hh =>
-      not_dvd_sub_one hp (by omega) (dvd_pow_self p (by omega))
+      burnsideI2BN_not_dvd_sub_one hp (by omega) (dvd_pow_self p (by omega))
         (hh.trans (Nat.gcd_dvd_right 3 _))
   have hg2c : Nat.Coprime ℓ (Nat.gcd 3 (ℓ ^ b - 1)) :=
     coprime_of_not_dvd hℓ fun hh =>
-      not_dvd_sub_one hℓ (by omega) (dvd_pow_self ℓ (by omega))
+      burnsideI2BN_not_dvd_sub_one hℓ (by omega) (dvd_pow_self ℓ (by omega))
         (hh.trans (Nat.gcd_dvd_right 3 _))
   by_cases hpl : p = ℓ
   · subst hpl

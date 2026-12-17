@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1620Tb
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622s
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622u
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622y
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -66,7 +67,7 @@ theorem lemma13622C_of_F4
     have hcard : Nat.card (↥(S.plus K) ⧸ Subgroup.center ↥(S.plus K)) = 6048 := by
       rw [Nat.card_congr (quotCenterEquivOfEqBot
         (SBc11.center_eq_bot_of_list (Or.inr (Or.inr hU)))).toEquiv]
-      exact SBc11.card_of_isPSU_three_three hU
+      exact Vol2.Ch11.SecA.card_of_isPSU_three hU
     have hq := hqs 6048 (Or.inr (Or.inr rfl)) hcard
     have hLvK := S.Lv_le_of_rankTwo_F4 h1222 h517 hF318 h36 h37 h38 hKF hF hK hYz hT hq
       (Or.inr (Or.inl h2))

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreStar
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreTransport
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Q8Plus
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeLow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,51 +17,6 @@ open CFSG.Blueprint
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-theorem sq_sq_eq_one_of_q8_lifts {G : Type} [Group G] {p q r : G}
-    (hp : ∀ y, p * y = y * p) (hpp : p * p = 1)
-    (hb : r * r = q * q ∨ r * r = p * (q * q))
-    (hc : r * q = q⁻¹ * r ∨ r * q = p * (q⁻¹ * r)) : (q * q) * (q * q) = 1 := by
-  obtain ⟨z1, hz1, hqr⟩ : ∃ z1 : G, (∀ y, z1 * y = y * z1) ∧ q * q = (r * r) * z1 := by
-    rcases hb with h | h
-    · exact ⟨1, fun y => by simp, by rw [mul_one, h]⟩
-    · refine ⟨p, hp, ?_⟩
-      calc q * q = (p * p) * (q * q) := by rw [hpp, one_mul]
-        _ = p * (p * (q * q)) := mul_assoc _ _ _
-        _ = p * ((q * q) * p) := by rw [hp (q * q)]
-        _ = (p * (q * q)) * p := (mul_assoc _ _ _).symm
-        _ = (r * r) * p := by rw [h]
-  obtain ⟨z2, hz2, hz2sq, hrq⟩ :
-      ∃ z2 : G, (∀ y, z2 * y = y * z2) ∧ z2 * z2 = 1 ∧ r * q * r⁻¹ = q⁻¹ * z2 := by
-    rcases hc with h | h
-    · exact ⟨1, fun y => by simp, mul_one 1, by rw [h]; group⟩
-    · refine ⟨p, hp, hpp, ?_⟩
-      calc r * q * r⁻¹ = p * (q⁻¹ * r) * r⁻¹ := by rw [h]
-        _ = p * q⁻¹ := by group
-        _ = q⁻¹ * p := hp q⁻¹
-  have hconj : r * (q * q) * r⁻¹ = q * q := by
-    calc r * (q * q) * r⁻¹
-        = r * ((r * r) * z1) * r⁻¹ := by rw [← hqr]
-      _ = (r * (r * r) * r⁻¹) * (r * z1 * r⁻¹) := by group
-      _ = r * r * z1 := by
-            rw [show r * (r * r) * r⁻¹ = r * r from by group,
-                show r * z1 * r⁻¹ = z1 from by rw [← hz1 r]; group]
-      _ = q * q := hqr.symm
-  have hconj2 : r * (q * q) * r⁻¹ = (q * q)⁻¹ * (z2 * z2) := by
-    have hsq : r * (q * q) * r⁻¹ = (q⁻¹ * z2) * (q⁻¹ * z2) := by
-      calc r * (q * q) * r⁻¹
-          = (r * q * r⁻¹) * (r * q * r⁻¹) := by group
-        _ = (q⁻¹ * z2) * (q⁻¹ * z2) := by rw [hrq]
-    rw [hsq]
-    calc (q⁻¹ * z2) * (q⁻¹ * z2)
-        = q⁻¹ * (z2 * q⁻¹) * z2 := by group
-      _ = q⁻¹ * (q⁻¹ * z2) * z2 := by rw [hz2 q⁻¹]
-      _ = (q * q)⁻¹ * (z2 * z2) := by group
-  have hseq : q * q = (q * q)⁻¹ := by
-    have h := hconj.symm.trans hconj2
-    rw [hz2sq, mul_one] at h
-    exact h
-  exact (mul_eq_one_iff_eq_inv).mpr hseq
 
 theorem oddCore_centralizer_quaternion_omegaProj (hQ : Q.Nondegenerate)
     (f : QuaternionGroup 2 →* omegaProj hQ) :

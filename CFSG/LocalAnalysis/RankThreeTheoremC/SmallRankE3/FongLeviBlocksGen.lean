@@ -229,7 +229,7 @@ theorem leviSurj_of_blocks_gen {X : Type} [Group X] [Finite X] {P : Subgroup X} 
   have hL : IsSimpleGroup (↥(S j₀) ⧸ Subgroup.center ↥(S j₀)) := by
     obtain ⟨-, h⟩ := hqs
     exact h
-  have hLn := CFSG.AGLEmbedding.LeviBlock.exists_noncomm_centerQuotient hqs
+  have hLn := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hqs
   have hpL : p ∣ Nat.card (↥(S j₀) ⧸ Subgroup.center ↥(S j₀)) := by
     have h1 : orderOf (⟨u₀, hu₀S⟩ : ↥(S j₀)) = p := by rw [Subgroup.orderOf_mk, hu₀ord]
     have h2 : p ∣ Nat.card ↥(S j₀) := by

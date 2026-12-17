@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UC22DataExt
 public import CFSG.LocalAnalysis.RankThreeUC.StronglyEmbedded
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Spor.PackFld
 public import CFSG.Sporadic.J4.Action
 public import CFSG.Sporadic.J4.QT2LocCntGen
 public import Certificates.Kernel.J4Q.Mat
+import CFSG.Init.Prelude
 
 @[expose] public section
 
@@ -15,10 +16,6 @@ open CFSG.KC.Loop CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KD.J4M4F CFSG.KD.J4NP7850 CFSG.Sp
   CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT2 CertificateChecks.KernelJ4Q CFSG.KS.PackFld
 
 noncomputable def rowN (x : Nat) : Row := toRow (ofN x).toVec
-
-theorem bit_mul (x k : Nat) : (x >>> k) &&& 1 = if x.testBit k then 1 else 0 := by
-  rw [Nat.and_one_is_mod, Nat.testBit, Nat.one_and_eq_mod_two]
-  rcases Nat.mod_two_eq_zero_or_one (x >>> k) with h | h <;> rw [h] <;> rfl
 
 theorem xsum_xor (f g : Nat → Nat) : ∀ n, xsum (fun k => f k ^^^ g k) n = xsum f n ^^^ xsum g n
   | 0 => by
@@ -35,24 +32,16 @@ theorem xsum_lt7850 {f : Nat → Nat} {m : Nat} : ∀ {n : Nat}, (∀ k < n, f k
     rw [xsum_succ]
     exact Nat.xor_lt_two_pow (xsum_lt7850 fun k hk => h k (by omega)) (h n (by omega))
 
-theorem strictN_eq7850 (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem getN_eq7850 (d : Nat) : ∀ (l : List Nat) (i : Nat), getN d l i = l.getD i d
   | [], _ => rfl
   | _ :: _, 0 => rfl
   | _ :: l, i + 1 => getN_eq7850 d l i
-
-theorem rm_eq7850 : rm = 2 ^ 112 - 1 := (consts_c hK).2
 
 theorem testBit_rowJ7850 (M r j : Nat) :
     (rowJ rm M r).testBit j = (M.testBit (r * 128 + j) && decide (j < 112)) := by
   rw [rm_eq7850]
   change ((M >>> (r * 128)) &&& (2 ^ 112 - 1)).testBit j = _
   rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
-
-theorem rowJ_lt7850 (M r : Nat) : rowJ rm M r < 2 ^ 112 := by
-  rw [rm_eq7850]
-  exact Nat.and_lt_two_pow _ (by omega)
 
 theorem and_rm7850 {y : Nat} (hy : y < 2 ^ 112) : y &&& rm = y := by
   rw [rm_eq7850]
@@ -68,21 +57,21 @@ theorem vecJ_xor (a b M : Nat) : vecJ rm (a ^^^ b) M = vecJ rm a M ^^^ vecJ rm b
   rw [vecJ_eq, vecJ_eq, vecJ_eq, ← xsum_xor]
   apply xsum_congr
   intro k _
-  rw [bit_mul, bit_mul, bit_mul, Nat.testBit_xor]
+  rw [CFSG.KC.CTIBq.Aux.shr_and_one, CFSG.KC.CTIBq.Aux.shr_and_one, CFSG.KC.CTIBq.Aux.shr_and_one, Nat.testBit_xor]
   cases a.testBit k <;> cases b.testBit k <;> simp
 
 theorem vecJ_zero (M : Nat) : vecJ rm 0 M = 0 := by
   rw [vecJ_eq]
   apply xsum_zero
   intro k _
-  rw [bit_mul, Nat.zero_testBit]
+  rw [CFSG.KC.CTIBq.Aux.shr_and_one, Nat.zero_testBit]
   simp
 
 theorem vecJ_xorM (x A B : Nat) : vecJ rm x (A ^^^ B) = vecJ rm x A ^^^ vecJ rm x B := by
   rw [vecJ_eq, vecJ_eq, vecJ_eq, ← xsum_xor]
   apply xsum_congr
   intro k _
-  rw [rowJ_xor7850, bit_mul]
+  rw [rowJ_xor7850, CFSG.KC.CTIBq.Aux.shr_and_one]
   split <;> simp
 
 theorem vecJ_xsum (b : Nat) (f : Nat → Nat) : ∀ n, vecJ rm (xsum f n) b = xsum (fun i => vecJ rm (f i) b) n
@@ -129,23 +118,6 @@ theorem bsum7850_mul (h : Nat → Nat) (v : Nat) :
   | n + 1 => by
     rw [bsum7850_succ, bsum7850_succ, Nat.add_mul, bsum7850_mul h v n, Nat.mul_right_comm]
 
-theorem fld_eq7850 {w X Y : Nat} {g : Nat → Nat} (hw : 0 < w) (hX : Fld w X g)
-    (hY : Fld w Y g) : X = Y := by
-  apply Nat.eq_of_testBit_eq
-  intro p
-  have hd := Nat.div_add_mod p w
-  rw [← hd, hX _ _ (Nat.mod_lt _ hw), hY _ _ (Nat.mod_lt _ hw)]
-
-theorem fld_xor7850 {w A B : Nat} {g h : Nat → Nat} (hA : Fld w A g) (hB : Fld w B h) :
-    Fld w (A ^^^ B) (fun i => g i ^^^ h i) := by
-  intro i k hk
-  rw [Nat.testBit_xor, hA i k hk, hB i k hk, Nat.testBit_xor]
-
-theorem fld_and7850 {w A B : Nat} {g h : Nat → Nat} (hA : Fld w A g) (hB : Fld w B h) :
-    Fld w (A &&& B) (fun i => g i &&& h i) := by
-  intro i k hk
-  rw [Nat.testBit_and, hA i k hk, hB i k hk, Nat.testBit_and]
-
 theorem fld_xsum7850 {P : Nat → Nat} {G : Nat → Nat → Nat} : ∀ {n : Nat},
     (∀ k < n, Fld 128 (P k) (G k)) → Fld 128 (xsum P n) (fun i => xsum (fun k => G k i) n)
   | 0, _ => fld_congr (fld_zero 128) (fun _ => rfl)
@@ -169,7 +141,7 @@ theorem mrec7850 (a b : Nat) : ∀ n, Nat.rec (motive := fun _ => Nat) (nat_lit 
 
 theorem mulJ_eq7850 (a b : Nat) : mulJ c rm a b = xsum (step7850 a b) 112 := by
   unfold mulJ
-  rw [strictN_eq7850, strictN_eq7850]
+  rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
   exact mrec7850 a b 112
 
 theorem fld_step7850 (a b : Nat) {k : Nat} (_hk : k < 112) :
@@ -195,7 +167,7 @@ theorem fld_step7850 (a b : Nat) {k : Nat} (_hk : k < 112) :
     (fld_bsum7850 (h := fun i : Nat => if a.testBit (128 * i + k) then 1 else 0)
       (fun i => by split <;> omega) 112).1
   have hy : (b >>> (k * 128)) &&& rm = rowJ rm b k := rfl
-  have hyl := rowJ_lt7850 b k
+  have hyl := KernelSporSch.J4Form.rowJ_lt b k
   have hxb : ∀ i : Nat, (if a.testBit (128 * i + k) then 1 else 0) * rm < 2 ^ 128 := by
     intro i
     rw [rm_eq7850]
@@ -237,7 +209,7 @@ theorem rowJ_mulJ7850 (a b : Nat) {i : Nat} (hi : i < 112) :
     rw [vecJ_eq]
     apply xsum_congr
     intro k hk
-    rw [bit_mul, testBit_rowJ7850, Nat.mul_comm i 128]
+    rw [CFSG.KC.CTIBq.Aux.shr_and_one, testBit_rowJ7850, Nat.mul_comm i 128]
     simp only [hk, decide_true, Bool.and_true]
     cases a.testBit (128 * i + k) <;> simp
   rw [hR]
@@ -251,7 +223,7 @@ theorem rowJ_mulJ7850 (a b : Nat) {i : Nat} (hi : i < 112) :
     have hl : xsum (fun k => if a.testBit (128 * i + k) then rowJ rm b k else 0) 112 < 2 ^ 112 :=
       xsum_lt7850 fun k _ => by
         split
-        · exact rowJ_lt7850 b k
+        · exact KernelSporSch.J4Form.rowJ_lt b k
         · exact Nat.two_pow_pos 112
     exact (Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hl (Nat.pow_le_pow_right (by omega)
       (by omega)))).symm
@@ -260,14 +232,14 @@ theorem vecJ_mulJ_any (x a b : Nat) : vecJ rm x (mulJ c rm a b) = vecJ rm (vecJ 
   rw [vecJ_eq rm x a, vecJ_xsum, vecJ_eq rm x (mulJ c rm a b)]
   apply xsum_congr
   intro i hi
-  rw [rowJ_mulJ7850 a b hi, bit_mul]
+  rw [rowJ_mulJ7850 a b hi, CFSG.KC.CTIBq.Aux.shr_and_one]
   split
   · rw [Nat.one_mul, Nat.one_mul]
   · rw [Nat.zero_mul, Nat.zero_mul, vecJ_zero]
 
 theorem vecJ_one7850 {v : Nat} (hv : v < 2 ^ 112) : vecJ rm v one = v := by
   obtain ⟨hw, he⟩ := id_enc hK
-  rw [← he, ← ofN_eq hv, ← v2N_frApply hK hw (wf_ofN hv), frApply_idRows4204 (wf_ofN hv)]
+  rw [← he, ← ofN_eq hv, ← v2N_frApply hK hw (wf_ofN hv), CFSG.KC.J4Q.frIdB (wf_ofN hv)]
 
 theorem qrow_bit7850 (M : Nat) {k j : Nat} (hj : j < 112) : ∀ P : List Nat, k ∉ P →
     (List.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -303,13 +275,9 @@ theorem vecJ_q7850 {P : List Nat} {Q : Nat} (hq : qK rm P Q = true) {v : Nat}
   apply xsum_zero
   intro k _
   by_cases hk : k ∈ P
-  · rw [bit_mul, hP k hk]
+  · rw [CFSG.KC.CTIBq.Aux.shr_and_one, hP k hk]
     simp
   · rw [rowJ_q7850 hq hk, Nat.mul_zero]
-
-theorem rec_succ7850 (Q : Nat) (F : Nat → Nat → Nat) (n : Nat) :
-    Nat.rec (motive := fun _ => Nat) Q F (n + 1) = F n (Nat.rec (motive := fun _ => Nat) Q F n) :=
-  rfl
 
 theorem rank_loop7850{FM R : List Nat} {Q v : Nat} (hv : v < 2 ^ 112)
     (hfix : ∀ j < 10, vecJ rm v (FM.getD j one) = v) : ∀ n ≤ 10,
@@ -317,8 +285,8 @@ theorem rank_loop7850{FM R : List Nat} {Q v : Nat} (hv : v < 2 ^ 112)
       mulJ c rm (getN one FM j ^^^ one) (getN 0 R j)) n) = vecJ rm v Q
   | 0, _ => rfl
   | n + 1, hn => by
-    refine Eq.trans (congrArg (vecJ rm v) (rec_succ7850 _ _ n)) ?_
-    rw [strictN_eq7850]
+    refine Eq.trans (congrArg (vecJ rm v) (CFSG.lkg_rec _ _ n)) ?_
+    rw [CFSG.KS.Ord.strictN_eqO]
     rw [vecJ_xorM, rank_loop7850 hv hfix n (by omega), vecJ_mulJ_any, vecJ_xorM,
       getN_eq7850 one FM n, hfix n (by omega), vecJ_one7850 hv, Nat.xor_self, vecJ_zero,
       Nat.xor_zero]

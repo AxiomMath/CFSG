@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.EmptyFaithful.SBc13J1Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,14 +37,6 @@ theorem mem_cComp_of_isComponentOf {K M : Subgroup G} (hK : IsComponentOf K M) :
       refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
       exact congrArg Subtype.val (hxc ⟨y, hlt.le hy⟩)
 
-theorem mem_map_conj_iff {a x : G} {K : Subgroup G} :
-    x ∈ K.map (MulAut.conj a).toMonoidHom ↔ a⁻¹ * x * a ∈ K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨a⁻¹ * x * a, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 variable [Finite G]
 
 theorem commutator_eq_bot_of_isSolvable {M K B : Subgroup G} (hK : IsComponentOf K M)
@@ -56,7 +50,7 @@ theorem commutator_eq_bot_of_isSolvable {M K B : Subgroup G} (hK : IsComponentOf
     rw [Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp hnorm
   have hDn : (⁅K, B⁆.subgroupOf K).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (A3.le_normalizer_commutator_left K B)
+    Subgroup.normal_subgroupOf_of_le_normalizer (Subgroup.normalizer_commutator_ge_left K B)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hDn with htop | hcen
   · exfalso
     have hKD : K ≤ ⁅K, B⁆ := Subgroup.subgroupOf_eq_top.mp htop
@@ -96,17 +90,17 @@ theorem component_case_of_group {M L A B₀ K X : Subgroup G} (hAM : A ≤ M)
     fun h => hX ▸ iSup₂_le h
   have hKX : K ≤ X := by
     intro k hk
-    exact hKle 1 A.one_mem (mem_map_conj_iff.mpr (by simpa using hk))
+    exact hKle 1 A.one_mem (mem_conj.mpr (by simpa using hk))
   have hB₀M : B₀ ≤ M := hB₀A.trans hAM
   have hXM : X ≤ M := by
     refine hXle fun a ha x hx => ?_
-    have hx' : a⁻¹ * x * a ∈ K := mem_map_conj_iff.mp hx
+    have hx' : a⁻¹ * x * a ∈ K := mem_conj.mp hx
     have := M.mul_mem (M.mul_mem (hAM ha) (hK.1 hx')) (M.inv_mem (hAM ha))
     simpa [mul_assoc] using this
   have hXL : X ≤ Subgroup.centralizer (L : Set G) := by
     refine hXle fun a ha x hx => ?_
     refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-    have hx' : a⁻¹ * x * a ∈ K := mem_map_conj_iff.mp hx
+    have hx' : a⁻¹ * x * a ∈ K := mem_conj.mp hx
     have hz' : a⁻¹ * z * a ∈ L := hAL a ha z hz
     have hcomm := hKL _ hx' _ hz'
     calc z * x = a * ((a⁻¹ * z * a) * (a⁻¹ * x * a)) * a⁻¹ := by group
@@ -116,8 +110,8 @@ theorem component_case_of_group {M L A B₀ K X : Subgroup G} (hAM : A ≤ M)
     intro a ha
     have hle : X ≤ X.comap (MulAut.conj a).toMonoidHom := by
       refine hXle fun b hb x hx => ?_
-      have hx' : b⁻¹ * x * b ∈ K := mem_map_conj_iff.mp hx
-      refine hKle (a * b) (A.mul_mem ha hb) (mem_map_conj_iff.mpr ?_)
+      have hx' : b⁻¹ * x * b ∈ K := mem_conj.mp hx
+      refine hKle (a * b) (A.mul_mem ha hb) (mem_conj.mpr ?_)
       simpa [mul_assoc] using hx'
     intro x hx
     exact hle hx

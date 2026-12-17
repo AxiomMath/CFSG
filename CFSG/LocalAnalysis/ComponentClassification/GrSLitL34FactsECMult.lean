@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
+import CFSG.Blueprint.LieModelAPI
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.ComponentClassification.GrSLit.L34Facts.EvenCover
 
 open CFSG Subgroup CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier
 open CFSG.LieType.Steinberg.CentralExt
-
-theorem card_center_dvd_hopf {G : Type} [Group G] [Finite G] (hq : IsQuasisimple G) :
-    Nat.card (center G) ∣ Nat.card (CFSG.Open.griessHopfMultiplier (G ⧸ center G)) := by
-  have : Group.IsPerfect G := hq.1
-  have : Group.IsPerfect (G ⧸ center G) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (center G))
-      (QuotientGroup.mk'_surjective _)
-  obtain ⟨-, h, -, -, -, -, e, -⟩ :=
-    RankThree.PerfectCover.perfect_central_kernel_quotient_of_hopf_multiplier
-      (S := G ⧸ center G) (QuotientGroup.mk' (center G)) (QuotientGroup.mk'_surjective _)
-      (by rw [QuotientGroup.ker_mk'])
-  rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv]
-  have hk : Nat.card (center G) = Nat.card (QuotientGroup.mk' (center G)).ker := by
-    rw [QuotientGroup.ker_mk']
-  rw [hk, ← Nat.card_congr e.toEquiv]
-  exact Subgroup.card_quotient_dvd_card _
 
 @[expose] def tableOrder (t : StatedLieTag) (n p f : ℕ) : ℕ :=
   (genericOrders t n p f).1 * (genericOrders t n p f).2 *
@@ -34,7 +19,7 @@ theorem card_center_dvd_tableOrder {G : Type} [Group G] [Finite G] (hq : IsQuasi
     {t : StatedLieTag} {n p f : ℕ} (hrow : GriessAll.GriessRow (G ⧸ center G) t n p f) :
     Nat.card (center G) ∣ tableOrder t n p f := by
   obtain ⟨-, ⟨e⟩⟩ := hrow
-  have h := card_center_dvd_hopf hq
+  have h := OddStandard.SmallF3.Omega.l34g_card_center_dvd_hopf hq
   have hm : ∀ k : ℕ, Nat.card (Multiplicative (ZMod k)) = k := fun k =>
     (Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod k) ≃ ZMod k)).trans
       (Nat.card_zmod k)
@@ -46,14 +31,14 @@ theorem griessRow_of_classical (hGA : TBLit.GriessMultipliersAllModels) {X : Typ
     {t : StatedLieTag} {n p f : ℕ} (hL : Blueprint.LieModel X t n p f)
     (ht : t ∈ Blueprint.classicalTags) : GriessAll.GriessRow X t n p f :=
   hGA X t n p f
-    (GriessNative.models_lieModel_of_classical (GriessNative.classical_of_lieModel hL ht))
+    (Quasithin.B69K.OddCovers.lieModel_of_stated (Blueprint.LieModel.statedClassicalModel hL ht))
 
 theorem griessRow_of_exceptional_two
     {X : Type} [Group X] {t : StatedLieTag} {n f : ℕ} (hL : Blueprint.LieModel X t n 2 f)
     (ht : t ∉ Blueprint.classicalTags)
     (hne : ¬ ((t = .G2 ∧ f = 2) ∨ (t = .F4 ∧ f = 1) ∨ (t = .twistedE6 ∧ f = 1))) :
     GriessAll.GriessRow X t n 2 f := by
-  have hadm := GriessNative.admissible_of_lieModel hL
+  have hadm := Blueprint.LieModel.admissible hL
   cases t
   · exact absurd (by decide) ht
   · exact absurd (by decide) ht
@@ -92,12 +77,12 @@ theorem griessRow_of_exceptional_two
       (show 3 ≤ 2 ^ f from le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf2))
   · obtain ⟨rfl, h⟩ := GriessNative.chevalley_of_lieModel hL (by decide)
     exact GriessNative.trialityD4_row h
-  · obtain ⟨rfl, -⟩ := GriessNative.suzuki_of_lieModel hL
+  · obtain ⟨rfl, -⟩ := Blueprint.LieModel.suzukiModel hL
     exact GriessNative.twistedB2_row hL
   · exact absurd hadm.2.2.2.1 (by norm_num)
-  · obtain ⟨rfl, -⟩ := GriessNative.reeTits_of_lieModel hL (by decide)
+  · obtain ⟨rfl, -⟩ := Blueprint.LieModel.reeTitsModel hL (by decide)
     exact GriessNative.twistedF4_row hL
-  · obtain ⟨rfl, -⟩ := GriessNative.reeTits_of_lieModel hL (by decide)
+  · obtain ⟨rfl, -⟩ := Blueprint.LieModel.reeTitsModel hL (by decide)
     exact GriessNative.tits_row hL
 
 theorem not_two_dvd_generic {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t n 2 f) :
@@ -162,7 +147,7 @@ theorem twelve_of_even_center
     (hGA : TBLit.GriessMultipliersAllModels) {G : Type} [Group G] [Finite G] (hq : IsQuasisimple G)
     {t : StatedLieTag} {n f : ℕ} (hL : Blueprint.LieModel (G ⧸ center G) t n 2 f)
     (h2 : 2 ∣ Nat.card (center G)) : IsTwelve t n f := by
-  have hadm := GriessNative.admissible_of_lieModel hL
+  have hadm := Blueprint.LieModel.admissible hL
   by_cases hcl : t ∈ Blueprint.classicalTags
   · exact twelve_of_two_dvd hadm
       (h2.trans (card_center_dvd_tableOrder hq (griessRow_of_classical hGA hL hcl)))

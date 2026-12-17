@@ -1,9 +1,10 @@
 module
 
 public import CFSG.Monster.B.Intertwiner.ArithSpec
-public import Certificates.Certificate3108
 public import Certificates.Data.CFSGNative.MonsterB.Max2Pinned
 public import CFSG.Sporadic.HS.SmallF2Spec
+import Certificates.Kernel.BabyMonster.Pair.Pinned
+public import CFSG.Monster.B.Dyadic.PinnedK
 
 public section
 
@@ -66,7 +67,7 @@ theorem pinned_facts :
     cMat * cMat = 1 ∧ cMat ≠ 1 ∧ dMat ^ 48 = 1 ∧ dMat ^ 24 ≠ 1 ∧ dMat ^ 16 ≠ 1 ∧
     dMat ^ 24 * cMat = cMat * dMat ^ 24 ∧ IsUnit Tmat ∧ genA₂ * genA₂ * genA₂ = 1 ∧
     (dMat ^ 24 * (genA₂ * genA₂ * dMat ^ 24 * genA₂)) ^ 5 = 1 :=
-  Certificates.certificate3108
+  CertificateChecks.KernelBM.Pair.factPinned
 
 end CFSG.Monster.B
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.G117Lt1
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Quasithin.Background.G93ApplyRestrict
 
 public section
 
@@ -16,19 +19,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-theorem field_eq_zero_or_one_of_card_two {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 2)
-    (y : F) : y = 0 ∨ y = 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  by_contra h
-  push Not at h
-  have h3 : ({0, 1, y} : Finset F).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [h.1.symm, zero_ne_one]),
-      Finset.card_pair (Ne.symm h.2)]
-  have := Finset.card_le_univ ({0, 1, y} : Finset F)
-  rw [← Nat.card_eq_fintype_card, hF] at this
-  omega
 
 section Faithful
 
@@ -74,7 +64,7 @@ theorem eq_one_of_fixes_irr (hE11 : E11Stmt) {I : Submodule (ZMod 2) V}
       rw [e4] at e3
       obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff _ _ _ _ _).1 e3
       have ha1 : a = 1 := by
-        rcases field_eq_zero_or_one_of_card_two hF2 (a : D.F) with h0 | h1
+        rcases eq_zero_or_eq_one_of_natCard_two hF2 (a : D.F) with h0 | h1
         · exact absurd h0 a.ne_zero
         · exact Units.ext h1
       rw [ha1, one_smul] at ha

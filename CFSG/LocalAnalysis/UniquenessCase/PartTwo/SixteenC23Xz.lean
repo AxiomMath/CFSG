@@ -117,7 +117,7 @@ theorem c23_exists_X_cover (D : Data G) {V : Subgroup G} (hV : IsElemAbelian 2 V
       simp
     have hn : (((x * s)⁻¹ * ⟨j, hjs⟩ : ↥(stabTil ⊥ V)) : G) ∈
         (K₁ ⊔ K₂) ⊓ centralizer (V : Set G) := by
-      refine Subgroup.mem_inf.2 ⟨?_, (s16c7_actTil_eq_one_iff_mem_centralizer V hV _).1 hker⟩
+      refine Subgroup.mem_inf.2 ⟨?_, (TwelveTwentyThree.actTil_bot_eq_one_iff V hV _).1 hker⟩
       show ((x : G) * (s : G))⁻¹ * j ∈ K₁ ⊔ K₂
       exact (K₁ ⊔ K₂).mul_mem ((K₁ ⊔ K₂).inv_mem ((K₁ ⊔ K₂).mul_mem hxL hsL)) hj
     refine ⟨x, hxX, (s : G) * (((x * s)⁻¹ * ⟨j, hjs⟩ : ↥(stabTil ⊥ V)) : G),

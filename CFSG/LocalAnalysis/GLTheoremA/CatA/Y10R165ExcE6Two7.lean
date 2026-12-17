@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcE6Two5
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -131,18 +132,6 @@ private theorem exists_mem_blockSL_orderOf_eq_prime {a b : Fin 6} (hab : a ≠ b
   obtain ⟨x, hxord⟩ := exists_prime_orderOf_dvd_card' (G := X) p hpX
   exact ⟨x, hXle x.2, (Subgroup.orderOf_coe x).trans hxord⟩
 
-private theorem centralizer_sup_eq_inf_centralizer {G : Type*} [Group G] (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext z
-  constructor
-  · intro hz
-    exact ⟨fun a ha => hz a (Or.inl ha), fun b hb => hz b (Or.inr hb)⟩
-  · rintro ⟨hA, hB⟩ x (hx | hx)
-    · exact hA x hx
-    · exact hB x hx
-
 private theorem isElemAbelian_zpowers_sup_three {x₁ x₂ x₃ : LinearFlag.projectiveSL 6 K} {p : ℕ}
     (h₁ : x₁ ∈ blockSL (K := K) I01) (h₂ : x₂ ∈ blockSL (K := K) I23)
     (h₃ : x₃ ∈ blockSL (K := K) I45)
@@ -197,7 +186,7 @@ private theorem isElemAbelian_zpowers_sup_three {x₁ x₂ x₃ : LinearFlag.pro
   have hcent3 : Subgroup.zpowers x₃ ≤ Subgroup.centralizer
       (((Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂) : Subgroup (LinearFlag.projectiveSL 6 K)) :
         Set (LinearFlag.projectiveSL 6 K)) := by
-    rw [centralizer_sup_eq_inf_centralizer]
+    rw [centralizer_sup_eq_inf]
     refine le_inf ?_ ?_
     · intro b hb
       rw [Subgroup.mem_centralizer_iff]
@@ -219,11 +208,11 @@ private theorem isElemAbelian_zpowers_sup_three {x₁ x₂ x₃ : LinearFlag.pro
       (disjoint_iff.mpr hinf3), hcard12, hcard3]
     ring
   have hH1ea : IsElemAbelian p (Subgroup.zpowers x₁) :=
-    isElemAbelian_zpowers (by rw [← ho₁]; exact pow_orderOf_eq_one x₁)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← ho₁]; exact pow_orderOf_eq_one x₁)
   have hH2ea : IsElemAbelian p (Subgroup.zpowers x₂) :=
-    isElemAbelian_zpowers (by rw [← ho₂]; exact pow_orderOf_eq_one x₂)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← ho₂]; exact pow_orderOf_eq_one x₂)
   have hH3ea : IsElemAbelian p (Subgroup.zpowers x₃) :=
-    isElemAbelian_zpowers (by rw [← ho₃]; exact pow_orderOf_eq_one x₃)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← ho₃]; exact pow_orderOf_eq_one x₃)
   have hH12ea : IsElemAbelian p (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂) :=
     IsElemAbelian.sup_of_commute hH1ea hH2ea hcomm12
   have hcomm123 : ∀ a ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂,

@@ -13,25 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {ℓ f n p : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
 
-include h in
-theorem exists_isPrimitiveRoot (hp : p.Prime) (hpq : p ∣ ℓ ^ f + 1) :
-    ∃ ζ : K, IsPrimitiveRoot ζ p := by
-  have hfin := h.finite
-  have hdvd : p ∣ Nat.card Kˣ := by
-    rw [Nat.card_units, h.card]
-    have h2 : ℓ ^ (2 * f) = ℓ ^ f * ℓ ^ f := by rw [two_mul, pow_add]
-    have h3 : ℓ ^ f * ℓ ^ f - 1 = (ℓ ^ f + 1) * (ℓ ^ f - 1) := by
-      have := Nat.mul_self_sub_mul_self_eq (ℓ ^ f) 1
-      simpa using this
-    rw [h2, h3]
-    exact Dvd.dvd.mul_right hpq _
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  have hzp : IsPrimitiveRoot z p := by
-    have := IsPrimitiveRoot.orderOf z
-    rwa [hz] at this
-  exact ⟨(z : K), IsPrimitiveRoot.coe_units_iff.mpr hzp⟩
-
 theorem exists_unitary_conj_diag (hp : p.Prime) (hpq : p ∣ ℓ ^ f + 1)
     (G : Subgroup (primeFormUnitary h (idGram K n)))
     (hcomm : ∀ x ∈ G, ∀ y ∈ G, x * y = y * x) (hpow : ∀ x ∈ G, x ^ p = 1) :

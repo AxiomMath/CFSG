@@ -11,46 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecU1.U3
 
 open scoped MatrixGroups
 
-theorem eq_one_or_neg_one_of_mul_self {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
-    {S : Matrix (Fin 2) (Fin 2) K} (hS : S * S = 1) (hdet : S.det = 1) : S = 1 ∨ S = -1 := by
-  have e00 := congrFun (congrFun hS 0) 0
-  have e01 := congrFun (congrFun hS 0) 1
-  have e10 := congrFun (congrFun hS 1) 0
-  have e11 := congrFun (congrFun hS 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  rw [Matrix.det_fin_two] at hdet
-  by_cases had : S 0 0 + S 1 1 = 0
-  · exfalso
-    apply h2
-    linear_combination S 0 0 * had - e00 - hdet
-  · have hb : S 0 1 = 0 := by
-      have : S 0 1 * (S 0 0 + S 1 1) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right had
-    have hc : S 1 0 = 0 := by
-      have : S 1 0 * (S 0 0 + S 1 1) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right had
-    have hda : S 1 1 = S 0 0 := by
-      linear_combination S 0 0 * hdet - S 1 1 * e00 + S 0 0 * S 1 0 * hb + S 1 1 * S 1 0 * hb
-    have ha : (S 0 0 - 1) * (S 0 0 + 1) = 0 := by
-      linear_combination e00 - S 1 0 * hb
-    have hS1 : S = Matrix.scalar (Fin 2) (S 0 0) := by
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, hda, Matrix.scalar_apply]
-    rcases mul_eq_zero.mp ha with h | h
-    · left
-      rw [hS1, show S 0 0 = 1 by linear_combination h, map_one]
-    · right
-      rw [hS1, show S 0 0 = -1 by linear_combination h, map_neg, map_one]
-
-theorem sl2_eq_one_or_neg_one {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {g : SL(2, K)}
-    (hg : g * g = 1) : g = 1 ∨ g = -1 := by
-  have hS : (g : Matrix (Fin 2) (Fin 2) K) * g = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, hg, Matrix.SpecialLinearGroup.coe_one]
-  rcases eq_one_or_neg_one_of_mul_self h2 hS g.2 with h | h
-  · exact Or.inl (Subtype.ext (by rw [h, Matrix.SpecialLinearGroup.coe_one]))
-  · exact Or.inr (Subtype.ext (by
-      rw [h, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]))
-
 variable {G : Type} [Group G]
 
 theorem mul_mem_centralizer_of_pair {L Y : Subgroup G} {y : G} (hYL : Y ≤ L)

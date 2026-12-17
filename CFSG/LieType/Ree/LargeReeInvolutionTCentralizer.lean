@@ -77,9 +77,9 @@ theorem canonicalRep_conj_sylowL
   have e : ∀ A X Y : ModGL F4.tag K, A * (X * Y) * A⁻¹ = (A * X * A⁻¹) * (A * Y * A⁻¹) :=
     fun A X Y => by group
   simp only [sylowL, sylowX]
-  rw [e, canonicalRep_mul_pinnedX_mul_inv_of_two h2 _
+  rw [e, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _
       (sylowRoot_pos (r := 41) (by norm_num) (by norm_num)).1,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 _
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _
       (sylowRoot_pos (r := 45) (by norm_num) (by norm_num)).1,
     fixedOrbitElement_zero_smul_41, fixedOrbitElement_zero_smul_45]
 
@@ -320,7 +320,7 @@ theorem complement_zero_inf_rankOneGroupOne
     (Subgroup.mem_inf.1 (reeFixedOrbitComplementUnipotent_le _ hxV)).1
   have hXU : ∀ c : K, xUnit F4.tag K largeReeI1 c * xUnit F4.tag K largeReeI4 (c ^ 2 ^ a) ∈
       posUnipotent F4.tag K := fun c =>
-    mul_mem (xUnit_mem_posUnipotent _ _) (xUnit_mem_posUnipotent _ _)
+    mul_mem (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ _) (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ _)
   have hXB : ∀ c : K, xUnit F4.tag K largeReeI1 c * xUnit F4.tag K largeReeI4 (c ^ 2 ^ a) ∈
       borelGroup F4.tag K := fun c => Subgroup.mem_sup_right (hXU c)
   have hHT : ∀ u : Kˣ, torusElt F4.tag K largeReeI1 u *
@@ -422,7 +422,7 @@ theorem reeGamma_inf_centralizer_tOne_eq
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     F4.reeGamma K a ⊓ Subgroup.centralizer {sylowL a K 1} = centralizerT K a := by
   refine le_antisymm (fun g hg => ?_)
-    (le_inf (sup_le tKernel_le_reeGamma (rankOneGroupOne_le_reeGamma hK))
+    (le_inf (sup_le tKernel_le_reeGamma (RankThree.PartOne.SEITZ7.rankOneGroupOne_le_reeGamma' hK))
       centralizerT_le_centralizer)
   obtain ⟨t, ht, s, hs, rfl⟩ :=
     exists_mul_of_mem_reeLocalParabolic_zero hK (reeGamma_inf_centralizer_tOne_le hK hg)

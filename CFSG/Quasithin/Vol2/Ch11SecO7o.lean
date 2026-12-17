@@ -54,7 +54,7 @@ theorem ne_of_artin {A u c q : ℕ} (hA : 3 ≤ A) (hu : Odd u) (hlt : 4 * u < (
   rw [hT] at hlt hqA h
   have hcq : q * (q ^ 2 - 1) ≤ c * (q * (q ^ 2 - 1)) := Nat.le_mul_of_pos_left _ hc.pos
   have h2 : (2 * T - 1) * ((2 * T - 1) ^ 2 - 1) ≤ q * (q ^ 2 - 1) :=
-    cube_sub_le (by omega) (by omega)
+    ComponentClassification.UnbalancingLocal.cubeSub_le_cubeSub (by omega) (by omega)
   have e : (2 * T - 1) * ((2 * T - 1) ^ 2 - 1) = 4 * T * ((2 * T - 1) * (T - 1)) := by
     zify [show 1 ≤ 2 * T by omega, show 1 ≤ T by omega,
       Nat.one_le_pow 2 (2 * T - 1) (by omega)]

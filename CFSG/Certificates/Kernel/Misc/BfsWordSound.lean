@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.GetElem
 
 public section
 
@@ -32,15 +34,6 @@ namespace CFSG.KS.Bfs
 @[expose] def walkT (adj : Array (Array ℕ)) : List ℕ → ℕ → ℕ
   | [], x => x
   | k :: w, x => (adj[k]!)[walkT adj w x]!
-
-theorem forIn_yield {α β : Type} (l : List α) (init : β) (f : α → β → Id (ForInStep β))
-    (g : β → α → β) (h : ∀ a b, f a b = ForInStep.yield (g b a)) :
-    forIn l init f = (l.foldl g init : β) := by
-  induction l generalizing init with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.forIn_cons, h]
-    exact ih _
 
 @[expose] def inner (n : ℕ) (adj : Array (Array ℕ)) (x : ℕ) (st : Array ℕ × Array ℕ × Array ℕ)
     (k : ℕ) : Array ℕ × Array ℕ × Array ℕ :=
@@ -89,12 +82,6 @@ theorem mem_iff_get (q : Array ℕ) (y : ℕ) : y ∈ q.toList ↔ ∃ t < q.siz
 theorem get_mem (q : Array ℕ) {t : ℕ} (ht : t < q.size) : q[t]! ∈ q.toList :=
   (mem_iff_get q _).2 ⟨t, ht, rfl⟩
 
-theorem push_lt (q : Array ℕ) (y : ℕ) {t : ℕ} (ht : t < q.size) : (q.push y)[t]! = q[t]! := by
-  rw [getElem!_pos (q.push y) t (by simp; omega), getElem!_pos q t ht, Array.getElem_push_lt ht]
-
-theorem push_eq (q : Array ℕ) (y : ℕ) : (q.push y)[q.size]! = y := by
-  rw [getElem!_pos (q.push y) q.size (by simp), Array.getElem_push_eq]
-
 structure Inv (n m s : ℕ) (adj : Array (Array ℕ)) (par gl q : Array ℕ) : Prop where
   psz : par.size = n
   gsz : gl.size = n
@@ -142,7 +129,7 @@ theorem inner_step {n m s : ℕ} {adj : Array (Array ℕ)} (hadj : ∀ k < m, �
       rcases hz with hz | rfl
       · exact qlt z hz
       · exact yn
-    · rw [push_lt q y qpos, q0]
+    · rw [get_push q y qpos, q0]
     · simp
     · intro z hz
       rw [Array.toList_push, List.mem_append, List.mem_singleton]
@@ -158,12 +145,12 @@ theorem inner_step {n m s : ℕ} {adj : Array (Array ℕ)} (hadj : ∀ k < m, �
       · obtain ⟨t', ht't, e1, e2, e3⟩ := tree t ht' tpos
         have zq := get_mem q ht'
         have hne := qne _ zq
-        rw [push_lt q y ht', Array.getElem!_set!_ne _ _ _ _ hne, Array.getElem!_set!_ne _ _ _ _ hne]
-        exact ⟨t', ht't, by rw [push_lt q y (by omega), e1], e2, e3⟩
-      · rw [push_eq, Array.getElem!_set!_self _ _ _ (by rw [psz]; exact yn),
+        rw [get_push q y ht', Array.getElem!_set!_ne _ _ _ _ hne, Array.getElem!_set!_ne _ _ _ _ hne]
+        exact ⟨t', ht't, by rw [get_push q y (by omega), e1], e2, e3⟩
+      · rw [KC.Co2R3.Snd.getPushEq, Array.getElem!_set!_self _ _ _ (by rw [psz]; exact yn),
           Array.getElem!_set!_self _ _ _ (by rw [gsz]; exact yn)]
         refine ⟨h, by omega, ?_, hk, rfl⟩
-        rw [push_lt q y (by omega), pre h hh]
+        rw [get_push q y (by omega), pre h hh]
     · rw [Array.toList_push, List.nodup_append]
       refine ⟨nodup, by simp, fun a ha b hb e => ynq ?_⟩
       rw [List.mem_singleton] at hb
@@ -173,7 +160,7 @@ theorem inner_step {n m s : ℕ} {adj : Array (Array ℕ)} (hadj : ∀ k < m, �
     · rw [Array.size_push]
       omega
     · intro t ht
-      rw [push_lt q y (by omega), pre t ht]
+      rw [get_push q y (by omega), pre t ht]
     · intro k' hk'
       rw [Array.toList_push, List.mem_append, List.mem_singleton]
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk' with hk'' | rfl

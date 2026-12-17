@@ -20,26 +20,6 @@ private theorem strongOf_cons (n : Nat) (S : Array (Array Nat)) (wd : List Int)
       CFSG.YGroups.ModelNative.strongOf n (S.push (wordA n S (rawInvs n S) wd)) ws.toArray := by
   simp [CFSG.YGroups.ModelNative.strongOf, rawInvs, Array.map_push]
 
-private theorem lenW_eq : ∀ D : List (List Int), CFSG.KS.Mathieu.lenW D = D.length
-  | [] => rfl
-  | _ :: D => congrArg Nat.succ (lenW_eq D)
-
-private theorem wordA_size (n : Nat) (S Sinv : Array (Array Nat)) (wd : List Int) :
-    (wordA n S Sinv wd).size = n := by
-  cases wd <;> simp [wordA, idA, compA]
-
-private theorem unpack_size (n w P : Nat) : (unpack n w P).size = n := by
-  simp [unpack]
-
-private theorem arr_eq_of_rep {n : Nat} {t u : Array Nat} {g : Equiv.Perm (Fin n)}
-    (ht : t.size = n) (hu : u.size = n) (hgt : CFSG.Monster.B.Co2.Rep n t g)
-    (hgu : CFSG.Monster.B.Co2.Rep n u g) : t = u := by
-  apply Array.ext
-  · rw [ht, hu]
-  · intro i h1 h2
-    have hi : i < n := by rwa [ht] at h1
-    rw [← getElem!_pos t i h1, ← getElem!_pos u i h2, hgt.apply hi, hgu.apply hi]
-
 theorem strongOf_bind {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {O : Array (Array Nat)}
     {D : List (List Int)} (hO : O.size = kO ∧ ∀ j < kO, O[j]! = unpack n w (PS j))
     (hh : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
@@ -58,7 +38,7 @@ theorem strongOf_bind {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {O : Array 
   have hlen' : D.length + kO = kS := by
     have := Nat.eq_of_beq_eq_true hlen
     have e : Nat.add (CFSG.KS.Mathieu.lenW D) kO = CFSG.KS.Mathieu.lenW D + kO := rfl
-    rwa [e, lenW_eq] at this
+    rwa [e, KC.O8.lenW_eq'] at this
   have hrep : ∀ h < kS, CFSG.Monster.B.Co2.Rep n (unpack n w (PS h))
       (CFSG.Monster.B.Co2.permOfArr n (unpack n w (PS h))) ∧
       CFSG.Monster.B.Co2.Rep n (unpack n w (PSI h))
@@ -109,7 +89,7 @@ theorem strongOf_bind {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {O : Array 
               (CFSG.Monster.B.Co2.toLetters k wd)) := by
           rw [he]
           exact Orb.rep_unpack hP
-        exact arr_eq_of_rep (wordA_size _ _ _ _) (unpack_size _ _ _) hrW hrP
+        exact Monster.B.Mathieu.eq_of_rep_of_size (SporSch.size_wordA _ _ _ _) (SporSch.RuOrbKS.unpack_sizeR _ _ _) hrW hrP
       rw [strongOf_cons]
       refine ih _ (by simp; omega) (by simp; omega) (fun h hh => ?_) (fun i hi => ?_)
       · simp only [Array.size_push] at hh

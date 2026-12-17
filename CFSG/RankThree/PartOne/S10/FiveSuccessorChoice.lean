@@ -7,6 +7,7 @@ import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.RankThree.PartOne.S10.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,15 +57,15 @@ theorem exists_five_actor_with_bad_local_residual {G : Type} [Group G] [Finite G
     (commutator_le_theta_of_thetaQuotientCentralizer 5 hAL)
   refine ⟨e, heE, he1, fun hec => hnot ?_, hnot⟩
   have hordc : orderOf c = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcA hc1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   have hordE : orderOf e = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp (hEA heE) he1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp (hEA heE) he1
   have hzp : Subgroup.zpowers e = Subgroup.zpowers c :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hec)
       (by rw [Nat.card_zpowers, Nat.card_zpowers, hordc, hordE])
   have hcent : Subgroup.centralizer ({e} : Set G) = Subgroup.centralizer ({c} : Set G) := by
-    rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers e,
-      SteinbergBY.centralizer_singleton_eq_centralizer_zpowers c, hzp]
+    rw [centralizer_singleton_eq_centralizer_zpowers e,
+      centralizer_singleton_eq_centralizer_zpowers c, hzp]
   have hLe : L ∈ thetaComponentsAt 5 e := by
     have h : thetaComponentsAt 5 e = thetaComponentsAt 5 c := by
       unfold thetaComponentsAt

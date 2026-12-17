@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KE.SuzukiPlane
 public import CFSG.RankThree.PartOne.KE.SuzukiDescentSp
 public import CFSG.RankThree.PartOne.KE.LangDescent
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,34 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial (finite_field_automorphism_fixed_field_
 
 abbrev fixField {K : Type} [Field K] (σ : K ≃+* K) : Subfield K :=
   RingHom.eqLocusField σ.toRingHom (RingHom.id K)
-
-theorem mem_range_algebraMap_of_pow_card_eq {k L : Type} [Field k] [Finite k] [Field L]
-    [Algebra k L] {c : L} (hc : c ^ Nat.card k = c) : c ∈ Set.range (algebraMap k L) := by
-  classical
-  have : Fintype k := Fintype.ofFinite k
-  rw [Nat.card_eq_fintype_card] at hc
-  have hq1 : 1 < Fintype.card k := Fintype.one_lt_card
-  have hP0 : (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L) ≠ 0 :=
-    Polynomial.X_pow_sub_X_ne_zero (R := L) hq1
-  have hroot : ∀ x : L, x ^ Fintype.card k = x →
-      x ∈ (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset :=
-    fun x hx => by
-      rw [Multiset.mem_toFinset, Polynomial.mem_roots hP0, Polynomial.IsRoot.def,
-        Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, hx, sub_self]
-  have hS : Finset.univ.image (algebraMap k L) ⊆
-      (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset :=
-    fun x hx => by
-      obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hx
-      exact hroot _ (by rw [← map_pow, FiniteField.pow_card])
-  have hcard : (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset.card ≤
-      (Finset.univ.image (algebraMap k L)).card := by
-    rw [Finset.card_image_of_injective _ (algebraMap k L).injective, Finset.card_univ]
-    exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans
-      (Polynomial.natDegree_X_pow_sub_X (R := L) hq1).le)
-  have hc' := hroot c hc
-  rw [← Finset.eq_of_subset_of_card_le hS hcard] at hc'
-  obtain ⟨a, -, ha⟩ := Finset.mem_image.1 hc'
-  exact ⟨a, ha⟩
 
 @[expose] def SuzukiLangStep : Prop :=
   ∀ (L : Type) [Field L] [IsAlgClosed L] [CharP L 2] (b : ℕ),
@@ -299,10 +273,10 @@ theorem suzuki_prime_field_coset_descent_of_lang (hLang : SuzukiLangStep) :
     rw [hm] at hh
     obtain ⟨h1, h2⟩ := fixed_of_S0_pow hS₀ (a := a) (m := m) (by linarith [hab]) hh
     have hf : ∀ x : L, x ^ 2 ^ (2 * a + 1) = x → x ∈ Set.range ι := fun x hx =>
-      mem_range_algebraMap_of_pow_card_eq (k := K) (by rw [hK]; exact hx)
+      LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq (k := K) (by rw [hK]; exact hx)
     obtain ⟨g, hg⟩ := mem_range_szEmbed hK ι hf h1 h2
     exact ⟨g, hg⟩
-  obtain ⟨u, hu⟩ := exists_inner_conj_eq_of_lang (suzuki_center_eq_bot ha hK) τh (by omega)
+  obtain ⟨u, hu⟩ := exists_inner_conj_eq_of_lang (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK) τh (by omega)
     hτhp S₀ hLangS (szEmbed hK ι) (szEmbed_injective hK ι) heF₀ hmem x' hβ₂p
   have hrr : (MulAut.conj x * σh) ^ (r * r') = MulAut.conj x * σh := by
     have hσrr : σ ^ (r * r') = σ ^ 1 := by rw [pow_mul, hr, hr', pow_one]

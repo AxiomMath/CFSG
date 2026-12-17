@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSpPerf
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -109,7 +110,7 @@ theorem exists_pairA2 (hQ : Q.polarBilin.Nondegenerate) {N : Matrix ι ι K} (hN
       zero_smul, sub_zero]
   have hTa₂ : (((sqZeroGL (polMat Q w w) hww)⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ a₂ = b₂ := by
     rw [hTinv, sub_mulVec, one_mulVec, polMat_mulVec, hw, map_add, hB0, hab22, zero_add,
-      one_smul, sub_add_cancel_left, neg_eq_iff_add_eq_zero, add_self_vec]
+      one_smul, sub_add_cancel_left, neg_eq_iff_add_eq_zero, pd_add_self]
   refine ⟨sqZeroGL (polMat Q w w) hww, cTwoX Q b₂ a₁, polMat Q a₁ a₁, y, hTB, ?_, ?_, ?_,
     fun s t c h => ?_, fun s t hs ht => ?_, fun s t => ?_⟩
   · rw [hNcX, cTwoX, Matrix.mul_add, Matrix.add_mul, conj_polMat_of_polar hTB,
@@ -165,7 +166,7 @@ theorem symplecticPairA2 : SymplecticPairA2 := by
   intro G _ _ A D hD _ hZ _ p hp
   cases D with
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hpM, hM2, hr, -, h0⟩ := hp
     have hMsp : M ∈ StatedSp n K := hpM.2.1
     have hMsq : M ^ 2 = 1 := by rw [← hM2]; exact pow_orderOf_eq_one M
@@ -268,7 +269,7 @@ theorem symplecticPairA2 : SymplecticPairA2 := by
           (W : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)) hX2
         simp only [pow_two, Units.val_mul, Units.val_one, hXv] at h1
         rw [Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one, add_assoc,
-          add_eq_left, ← add_assoc, matrix_add_self, zero_add] at h1
+          add_eq_left, ← add_assoc, matrix_add_self_wedge, zero_add] at h1
         exact h1
       have hX1 : X ≠ 1 := fun h => hY0 (by
         have h1 := congrArg (fun W : GL (Fin n ⊕ Fin n) K =>

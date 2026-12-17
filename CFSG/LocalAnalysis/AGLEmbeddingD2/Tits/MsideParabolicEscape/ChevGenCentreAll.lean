@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGe
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeCatalog
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -18,25 +20,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbeddingD2.GN
 section Generic
 
 variable {W : Type} [Group W] [Finite W] {S₀ : Subgroup W}
-
-omit [Finite W] in
-theorem psSet_of_family {L : Subgroup W} {m : ℕ} {Q : Subgroup W → Prop}
-    {P : Fin m → Subgroup W}
-    (hmin : ∀ i, CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsMinOverBorel L S₀ (P i))
-    (hgen : L = ⨆ i, pElementSubgroup 2 (P i)) (hQ : ∀ i, Q (P i)) :
-    ∃ Ps : Set (Subgroup W), (∀ P ∈ Ps, IsMinOverBorel L S₀ P) ∧
-      L = ⨆ P ∈ Ps, pElementSubgroup 2 P ∧ ∀ P ∈ Ps, Q P := by
-  refine ⟨Set.range P, ?_, ?_, ?_⟩
-  · rintro _ ⟨i, rfl⟩
-    exact hmin i
-  · rw [hgen]
-    refine le_antisymm (iSup_le fun i => ?_) (iSup₂_le fun Q hQ => ?_)
-    · exact le_iSup₂ (f := fun (Q : Subgroup W) (_ : Q ∈ Set.range P) => pElementSubgroup 2 Q)
-        (P i) ⟨i, rfl⟩
-    · obtain ⟨i, rfl⟩ := hQ
-      exact le_iSup (fun i => pElementSubgroup 2 (P i)) i
-  · rintro _ ⟨i, rfl⟩
-    exact hQ i
 
 omit [Finite W] in
 theorem centre_of_three_of_noFive {L : Subgroup W} {Ps : Set (Subgroup W)}
@@ -77,7 +60,7 @@ theorem kFactChevGenCentre_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) 
         change q.p = 2 at hd
         have : Fact q.p.Prime := ⟨q.prime_p⟩
         have : CharP (GaloisField q.p q.exponent) 2 := CharP.congr q.p hd
-        have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+        have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
         rw [hd] at hmod
         have hK : Nat.card (GaloisField q.p q.exponent) = 2 ^ q.exponent := by
           rw [GaloisField.card q.p q.exponent q.exponent_pos.ne', hd]
@@ -89,7 +72,7 @@ theorem kFactChevGenCentre_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) 
             rw [hK]
             exact (centre_dvd_psl hGA hL (MulEquiv.refl _) ⟨hmod.1, Or.inl hmod⟩ hp hp5 hpZ).trans
               (CFSG.AGLEmbedding.ParabPrime.sub_one_dvd_and_add_one_dvd _ Nat.one_le_two_pow).1))
-        exact psSet_of_family hmin hgen hcen
+        exact LocalAnalysis.RankThreeUC.S15.K517ChevGenQ.psSet_of_nodes hmin hgen hcen
       | twistedA r q =>
         change q.p = 2 at hd
         have hmod := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
@@ -105,7 +88,7 @@ theorem kFactChevGenCentre_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) 
           (fun i => hasInvolThree_su hcard i)
           (fun i p hp hp5 hpZ => oddNode_su hcard hn i hp (by omega)
             (centre_dvd_psu hGA hL (MulEquiv.refl _) ⟨hmod'.1, Or.inl hmod'⟩ hp hp5 hpZ))
-        exact psSet_of_family hmin hgen hcen
+        exact LocalAnalysis.RankThreeUC.S15.K517ChevGenQ.psSet_of_nodes hmin hgen hcen
       | B r q =>
         exfalso
         change q.p = 2 at hd
@@ -165,8 +148,8 @@ theorem kFactChevGenCentre_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) 
       · obtain ⟨dd, hv⟩ := d
         simp only at hdq
         subst hdq
-        obtain ⟨hp7, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-        have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+        obtain ⟨hp7, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+        have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
         rw [hp7, hf] at h
         have := Nat.le_of_dvd (by norm_num)
           (hp5Z.trans (CFSG.AGLEmbedding.ParabPrime.card_center_dvd_two_of_psl_seven hGA hL h))
@@ -174,7 +157,7 @@ theorem kFactChevGenCentre_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) 
       · obtain ⟨dd, hv⟩ := d
         simp only at hdq
         subst hdq
-        obtain ⟨hp3, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+        obtain ⟨hp3, hf⟩ := primePower_eq_of_card Nat.prime_three hq
         have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
         rw [hp3, hf] at h
         have := Nat.le_of_dvd (by norm_num)

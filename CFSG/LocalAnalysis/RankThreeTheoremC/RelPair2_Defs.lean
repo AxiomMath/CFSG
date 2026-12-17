@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.InvariantTwoWithin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -167,7 +168,7 @@ theorem IsRelPairCandidate.exists_pair {p : ℕ} {M D R T H : Subgroup G}
       (inf_le_left.trans hTM)
   obtain ⟨V, hV, hmax⟩ := exists_invariantTwoMaximalWithin_containing D (H ⊓ M)
     (relPairBase R T) hbaseM (hT.to_inf_left)
-    (common_normalizer_le_normalizer_inf D T _ hDT (hDS.trans le_normalizer))
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le D T _ hDT (hDS.trans le_normalizer))
   exact ⟨V, hH, hmax, hV⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

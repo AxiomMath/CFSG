@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.F9Comp
 public import CFSG.Quasithin.EmptyFaithful.S1565L6
 public import CFSG.Quasithin.EmptyFaithful.S146xB2Excl
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockBorel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -115,7 +117,7 @@ theorem not_surv1a_L2_of_pRank {G : Type} [Group G] [Finite G] {H K M : Subgroup
       · show QuotientGroup.mk' _ (⟨t, htH⟩ * kH * (⟨t, htH⟩ : H)⁻¹) = tbar * _ * tbar⁻¹
         rw [map_mul, map_mul, map_inv]
   have hBA : A ≠ A.map c := fun h => hinj (hB.trans h.symm)
-  have hAsimp : IsSimpleGroup ↥A := CFSG.Quasithin.isSimpleGroup_of_psl2_or_sz (Or.inl hL)
+  have hAsimp : IsSimpleGroup ↥A := E2.isSimpleGroup_of_psl_or_sz (Or.inl hL)
   have hcen : Subgroup.center ↥A = ⊥ := CFSG.Quasithin.GoldMLA.center_eq_bot_of_isPSL hL
   have hAnc : ¬ IsMulCommutative ↥A := by
     intro hc
@@ -233,13 +235,13 @@ theorem not_surv1a_L2_of_pRank {G : Type} [Group G] [Finite G] {H K M : Subgroup
       rw [map_pow, hE₀.2 _ hpE]
     exact (QuotientGroup.eq_one_iff _).mp h1
   have hcard_P : Nat.card P = 9 * Nat.card Y := by
-    rw [hPdef, card_comap_mk' Y E₀, hE₀9]
+    rw [hPdef, card_comap_quot Y E₀, hE₀9]
   obtain ⟨F, -, hF, hF9⟩ := exists_elemAb9_of_two_kernel P Y hJ2 hYP hcomm_P hcube_P hcard_P
   have hFH : F.map H.subtype ≤ H := by
     intro x hx
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
-  have hF' : IsElemAbelian 3 (F.map H.subtype) := isElemAbelian_map 3 H.subtype hF
+  have hF' : IsElemAbelian 3 (F.map H.subtype) := QuasithinUnique.Id2519.isElemAbelian_map_hom 3 H.subtype hF
   have hF'9 : Nat.card (F.map H.subtype) = 9 := by
     rw [Subgroup.card_map_of_injective H.subtype_injective, hF9]
   have h2 := two_le_pRank_three_of_elemAb9 hFH hF' hF'9

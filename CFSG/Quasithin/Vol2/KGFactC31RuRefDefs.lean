@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31RuGens
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -54,19 +55,10 @@ theorem refSub_le_of_forall {k : ℕ} {v : Fin k → Equiv.Perm (Fin 4060)}
   rintro _ ⟨i, rfl⟩
   exact h i
 
-theorem mem_normalizer_of_conj_le {G : Type*} [Group G] [Finite G] {H : Subgroup G} {x : G}
-    (h : ∀ u ∈ H, x * u * x⁻¹ ∈ H) : x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : H.map (MulAut.conj x).toMonoidHom ≤ H := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact h u hu
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-
 theorem mem_normalizer_of_forall {k : ℕ} {v : Fin k → Equiv.Perm (Fin 4060)}
     {x : Equiv.Perm (Fin 4060)}
     (h : ∀ i, x * v i * x⁻¹ ∈ refSub v) : x ∈ Subgroup.normalizer (refSub v : Set _) := by
-  refine mem_normalizer_of_conj_le fun u hu => ?_
+  refine CFSG.mem_normalizer_of_forall fun u hu => ?_
   have hle : refSub v ≤ (refSub v).comap (MulAut.conj x).toMonoidHom := by
     rw [refSub, Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩

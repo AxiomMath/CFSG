@@ -20,6 +20,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic5
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic6
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic8
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic9
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 @[expose] public section
 
@@ -28,7 +31,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF81.Am6
 open Subgroup CFSG.SeitzReduction.F4Pilot CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg
 open CFSG.RankThree.PartTwo.Sec21.FF79 CFSG.RankThree.PartTwo.Sec21.FF79.L41
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
-open CFSG.RankThree.PartTwo.Sec21.FF81.F4 (card_model_sp6)
 
 section G
 
@@ -49,7 +51,7 @@ theorem closure_le_nor_A₁ (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) {t₁
   · exact Subgroup.le_normalizer (Subgroup.subset_closure (by simp))
   · rw [Set.mem_singleton_iff] at hy
     subst hy
-    refine mem_nor_of_forall fun z hz => ?_
+    refine StandardType.GGFF.mem_nor_of_conj_mem fun z hz => ?_
     have hle : Subgroup.closure ({b, b₁, b₂ * b₃} : Set G) ≤
         (Subgroup.closure ({b, b₁, b₂ * b₃} : Set G)).comap (MulAut.conj y).toMonoidHom := by
       rw [Subgroup.closure_le]
@@ -97,13 +99,9 @@ local instance am6NeZeroRankM : NeZero Tag.F4.rank := ⟨by decide⟩
 
 local notation "𝔽₂" => GaloisField 2 1
 
-theorem card_gf2 : Nat.card (GaloisField 2 1) = 2 := by
-  have := GaloisField.card 2 1 (by norm_num)
-  simpa using this
-
 theorem card_Lv_single (j : Fin (Tag.rank .F4)) : Nat.card ↥(Lv 𝔽₂ {j}) = 6 := by
   rw [Lv_eq_rootSL2]
-  exact card_rootSL2 card_gf2 (isRoot_single _ j)
+  exact card_rootSL2 card_galoisField_two_one (isRoot_single _ j)
 
 theorem pimg_mono {G : Type} [Group G] (θP : ↥(B3Levi 𝔽₂) →* G)
     {A A' : Subgroup ↥(adjointGroup .F4 𝔽₂)} (h : A ≤ A') : pimg 𝔽₂ θP A ≤ pimg 𝔽₂ θP A' :=
@@ -141,7 +139,7 @@ theorem card_pimg {G : Type} [Group G] (θP : ↥(B3Levi 𝔽₂) →* G)
 noncomputable def zeta2 : GaloisField 2 1 ≃+* ZMod 2 :=
   letI : Fintype (GaloisField 2 1) := Fintype.ofFinite _
   (ZMod.ringEquivOfPrime (GaloisField 2 1) Nat.prime_two
-    (by rw [← Nat.card_eq_fintype_card]; exact card_gf2)).symm
+    (by rw [← Nat.card_eq_fintype_card]; exact card_galoisField_two_one)).symm
 
 theorem Lv_zero_le_zero_one : Lv 𝔽₂ {0} ≤ Lv 𝔽₂ {0, 1} :=
   CFSG.LieType.CurtisTits.levi_mono _ (Finset.singleton_subset_iff.2 (by simp))
@@ -169,8 +167,8 @@ theorem ff81_6_amalgam'_of (hA : A2Piece (GaloisField 2 1)) (hL : LSide) :
     rw [← hK4]
     exact pimg_mono θP Lv_zero_le_zero_one
   have hRmodel : IsLnq 3 2 1 (pimg 𝔽₂ θP (Lv 𝔽₂ {0, 1})) :=
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
-      (pimgEquiv θP hθinj Lv_zero_one_le_P) (statedClassicalModel_Lv_zero_one card_gf2)
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv
+      (pimgEquiv θP hθinj Lv_zero_one_le_P) (statedClassicalModel_Lv_zero_one card_galoisField_two_one)
   have hX := h59 _ hRL hRmodel hK4R
   have hXM := cenS_le_M h5 hM7 hK4R
   have hK0X := K0_le_cenS h5 hRL
@@ -264,8 +262,8 @@ theorem ff81_6_amalgam'_of (hA : A2Piece (GaloisField 2 1)) (hL : LSide) :
   have hxβ3 : orderOf xβ = 3 := by rw [← orderOf_injective ψ hψinj xβ, hψxβ, hβord]
   have hCenβ : Cen (β' b₂ b₃) ≤ ψ.range := by
     have h1 : Nat.card ↥(Cen (ψ xβ)) ≤ Nat.card ↥(Cen xβ) := by
-      rw [hψxβ, card_cen_beta h5 hM7, card_model_sp6 hMmodel]
-      refine card_cen_ge_of_mem_rootSL2 card_gf2 (isRoot_single _ 0) ?_ hxβ3
+      rw [hψxβ, card_cen_beta h5 hM7, card_of_model_sp6 hMmodel]
+      refine card_cen_ge_of_mem_rootSL2 card_galoisField_two_one (isRoot_single _ 0) ?_ hxβ3
       rw [← Lv_eq_rootSL2]
       exact hxβLv
     have := cen_le_range_of_card ψ hψinj xβ h1
@@ -284,7 +282,7 @@ theorem ff81_6_amalgam'_of (hA : A2Piece (GaloisField 2 1)) (hL : LSide) :
         (Subgroup.subset_closure (by simp))).symm
     have hcs := card_cen_of_decomp hMmodel hMs₀ hM7.2.2.1 hS₀ hS₁ hsup hinf hc
     have h1 : Nat.card ↥(Cen (ψ xs)) ≤ Nat.card ↥(Cen xs) := by
-      rw [hψxs, hcs, card_cen_involution_of_mem_Lv zeta2 card_gf2 hxsLv hxs2]
+      rw [hψxs, hcs, card_cen_involution_of_mem_Lv zeta2 card_galoisField_two_one hxsLv hxs2]
     have := cen_le_range_of_card ψ hψinj xs h1
     rwa [hψxs] at this
   have hCent₀ : Cen t₀ ≤ ψ.range := by
@@ -313,8 +311,8 @@ theorem ff81_6_amalgam'_of (hA : A2Piece (GaloisField 2 1)) (hL : LSide) :
       rw [this, h5.ht₀]
     have h1 : Nat.card ↥(Cen (ψ xt)) ≤ Nat.card ↥(Cen xt) := by
       rw [hψxt, show Nat.card ↥(Cen (g * t₀ * g⁻¹)) = Nat.card ↥(Cen t₀) from
-        card_cen_equiv (MulAut.conj g) t₀, hcardt₀,
-        card_cen_involution_of_mem_Lv zeta2 card_gf2 hxtLv hxt2]
+        card_centralizer_equiv (MulAut.conj g) t₀, hcardt₀,
+        card_cen_involution_of_mem_Lv zeta2 card_galoisField_two_one hxtLv hxt2]
     have h2 := cen_le_range_of_card ψ hψinj xt h1
     rw [hψxt] at h2
     have hgY : g ∈ ψ.range := hMY (hXM hgX)

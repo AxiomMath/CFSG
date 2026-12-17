@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.Hyp
 import CFSG.RankThree.PartOne.S10.PreferredSetupExistence
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.RankThree.PartOne
 
 open CFSG CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.RankThree CFSG.RankThree.LocalRank
   CFSG.RankThree.GroupTheory
-
-theorem center_eq_bot_of_simple_nonabelian {G : Type} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have : a ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
 
 theorem exists_maximal_elementary_abelian_centralizer {G : Type} [Group G] [Finite G] (p : ℕ)
     (A : Subgroup G) (hA : IsElementaryAbelian p A) :
@@ -90,7 +82,7 @@ theorem vanishingRecognition_of_sections (h11 : Sec11One) (h1214 : Sec12to14Clai
   obtain ⟨E, hE1, hE2, hE3⟩ :=
     exists_maximal_elementary_abelian_centralizer p A hS.2.2.2.2.2.2.1
   have h12 : Sec12Hyp G p A c L E := ⟨hS, hcA, hc1, ⟨⟨hL0, hL1⟩, hLc⟩, hE1, hE2, hE3⟩
-  exact iModel_of_outcome (center_eq_bot_of_simple_nonabelian hnonab) (h15 G p A c L E h12
+  exact iModel_of_outcome (center_eq_bot_of_nonabelian hnonab) (h15 G p A c L E h12
     (h1214 G p A c L E h12)) (h1214 G p A c L E h12)
 
 end CFSG.RankThree.PartOne

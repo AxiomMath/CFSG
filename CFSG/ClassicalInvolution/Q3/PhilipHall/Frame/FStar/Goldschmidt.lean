@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3S8Zstar
 public import CFSG.Goldschmidt.Steps.G310Comp
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FStar
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Q3
 open scoped commutatorElement
-
-theorem goldschmidtSimpleType_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L) : goldschmidtSimpleType L' := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
-    ⟨p, f, hp, hodd, hf0, h5, hmod, ⟨e'⟩⟩ | ⟨m, hm, hcard⟩ | he'
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf0, h5, hmod, ⟨e.symm.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨m, hm, by rw [← Nat.card_congr e.toEquiv, hcard]⟩))))
-  · obtain ⟨e'⟩ := he'
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans e'⟩))))
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -38,7 +26,7 @@ theorem goldschmidt_fstar [IsSimpleGroup (genFittingFStar G)]
   set M : Subgroup G := Subgroup.normalClosure (A : Set G) with hM
   set F : Subgroup G := genFittingFStar G with hFdef
   have hMn : M.Normal := Subgroup.normalClosure_normal
-  have hFn : F.Normal := genFittingFStar_normal G
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have hAM : A ≤ M := Subgroup.le_normalClosure
   obtain ⟨a₀, ha₀A, ha₀1⟩ : ∃ a ∈ A, a ≠ 1 := (Subgroup.bot_or_exists_ne_one A).resolve_left hA1
   have hFA : F ≤ M := genFittingFStar_le_of_normal hnab hMn (hAM ha₀A) ha₀1
@@ -130,6 +118,6 @@ theorem goldschmidt_fstar [IsSimpleGroup (genFittingFStar G)]
       exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
   let e2 : (↥K ⧸ Subgroup.center ↥K) ≃* ↥F :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e
-  exact goldschmidtSimpleType_of_mulEquiv e2 (hc K hcomp)
+  exact Goldschmidt.goldschmidtSimpleType_congr e2 (hc K hcomp)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FStar

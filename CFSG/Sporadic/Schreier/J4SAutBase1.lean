@@ -2,7 +2,6 @@
 module
 
 public import CFSG.GroupTheory.FrattiniQuotient
-public import CFSG.Sporadic.Schreier.J4SAutBase
 
 public import CFSG.Sporadic.Schreier.J4SProfileNodeBase1
 public import CFSG.Sporadic.Schreier.J4SNative
@@ -14,6 +13,8 @@ public meta import CFSG.Sporadic.Schreier.J4SProfile
 public import CFSG.Sporadic.Schreier.J4SSylowData
 public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.J4.Local
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.SporSch.J4S.ProfMath
 
 @[expose] public noncomputable section
 
@@ -107,10 +108,10 @@ theorem thetaOf_eq_self
       AddMonoidHom.toMultiplicative.symm (thetaOf hf hker σ) (c • v) =
         c • AddMonoidHom.toMultiplicative.symm (thetaOf hf hker σ) v := by
     intro c v
-    rcases zmod_two_cases c with rfl | rfl
+    rcases CFSG.zmod2_cases c with rfl | rfl
     · rw [zero_smul, zero_smul, map_zero]
     · rw [one_smul, one_smul]
-  obtain ⟨c, hc⟩ := basis_five_span (Multiplicative.toAdd a)
+  obtain ⟨c, hc⟩ := CertificateChecks.KernelSporSch.J4ProfMath.span (Multiplicative.toAdd a)
   have h : AddMonoidHom.toMultiplicative.symm (thetaOf hf hker σ) (Multiplicative.toAdd a) =
       Multiplicative.toAdd a := by
     rw [← hc, map_sum]

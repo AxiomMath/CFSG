@@ -39,7 +39,7 @@ theorem le_pCoreOf_of_solvable {B N : Subgroup G} {K : Type} [Field K] [Finite K
       ext y
       simp [hφ]
     rw [hker] at hx'
-    rw [pCoreOf_two_eq_map]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨⟨x, hNB hx⟩, hx', rfl⟩
   · exfalso
     rw [htop] at hs'
@@ -48,7 +48,7 @@ theorem le_pCoreOf_of_solvable {B N : Subgroup G} {K : Type} [Field K] [Finite K
         (f := (Subgroup.topEquiv (G := Matrix.SpecialLinearGroup (Fin 2) K)).toMonoidHom)
         (Subgroup.topEquiv (G := Matrix.SpecialLinearGroup (Fin 2) K)).surjective
     have hcomm := (IsSimpleGroup.comm_iff_isSolvable).mpr hsl
-    obtain ⟨-, -, a, b, hab⟩ := isQuasisimple_SL2 (exists_finset_card_four hn hK)
+    obtain ⟨-, -, a, b, hab⟩ := isQuasisimple_SL2 (NQCat.exists_finset_card_four_of_card hn hK)
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
     apply hab

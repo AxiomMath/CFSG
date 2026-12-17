@@ -9,6 +9,11 @@ import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.Blueprint.Catalog
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Open.RankThreeDefs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -29,16 +34,10 @@ theorem k335_card_dvd {G : Type} [Group G] {L : Subgroup G} (hL : LieModel ↥L 
     20160 ∣ Nat.card G :=
   k335_card_L hL ▸ Subgroup.card_subgroup_dvd_card L
 
-private theorem k335syl_factorization_20160 : (20160).factorization 3 = 2 := by
-  have h : 20160 = 3 ^ 2 * 2240 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
-private theorem k335syl_card_sylow_eq_nine {G : Type} [Group G] [Finite G] {L P : Subgroup G}
+public theorem k335syl_card_sylow_eq_nine {G : Type} [Group G] [Finite G] {L P : Subgroup G}
     (hL : LieModel ↥L .PSL 3 2 2) (hP : CFSG.ABGLocalTools.IsSylowOf 3 P L) :
     Nat.card P = 9 := by
-  rw [hP.card_eq, k335_card_L hL, k335syl_factorization_20160]
+  rw [hP.card_eq, k335_card_L hL, factorization_20160_three]
   norm_num
 
 private theorem k335syl_exists_eNine {X : Type} [Group X]
@@ -57,13 +56,6 @@ private theorem k335syl_exists_eNine {X : Type} [Group X]
   · rintro _ ⟨a, ha, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_pow, CFSG.RankThree.PartTwo.KFacts.L34.pow_three_of_mem_eZero hk ha, map_one]
-
-private theorem k335syl_isMulCommutative_of_mulEquiv {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (hA : IsMulCommutative A) : IsMulCommutative B :=
-  IsMulCommutative.of_comm fun b₁ b₂ => by
-    calc b₁ * b₂ = e (e.symm b₁ * e.symm b₂) := by simp
-      _ = e (e.symm b₂ * e.symm b₁) := by rw [hA.is_comm.comm]
-      _ = b₂ * b₁ := by simp
 
 private theorem k335syl_pow_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B]
     (e : A ≃* B) (hA : ∀ a : A, a ^ p = 1) (b : B) : b ^ p = 1 := by
@@ -87,7 +79,7 @@ theorem k335_sylowL {G : Type} [Group G] [Finite G] {L P : Subgroup G}
   have hEel : CFSG.Open.IsElemAbelian 3 E :=
     ⟨isMulCommutative_iff_of_setLike.mpr hEcomm, hEpow⟩
   have hLfac : (Nat.card ↥L).factorization 3 = 2 := by
-    rw [k335_card_L hL, k335syl_factorization_20160]
+    rw [k335_card_L hL, factorization_20160_three]
   have hcardE : Nat.card E = 3 ^ (Nat.card ↥L).factorization 3 := by
     rw [hEcard, hLfac]
     norm_num
@@ -97,26 +89,13 @@ theorem k335_sylowL {G : Type} [Group G] [Finite G] {L P : Subgroup G}
   let SP : Sylow 3 ↥L := Sylow.ofCard (P.subgroupOf L) hcardP
   have hiso : E ≃* (P.subgroupOf L) := Sylow.equiv SE SP
   have hsubC : IsMulCommutative (P.subgroupOf L) :=
-    k335syl_isMulCommutative_of_mulEquiv hiso hEel.1
+    WeakClosure81.fourFive_isMulCommutative_of_mulEquiv hiso hEel.1
   have hsubP : ∀ y : P.subgroupOf L, y ^ 3 = 1 :=
     k335syl_pow_of_mulEquiv hiso fun a : E => Subtype.ext (by simpa using hEel.2 a.1 a.2)
   refine ⟨?_, k335syl_card_sylow_eq_nine hL hP⟩
   exact (k335syl_isElemAbelian_iff_type P).mpr
-    ⟨k335syl_isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hP.le) hsubC,
+    ⟨WeakClosure81.fourFive_isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hP.le) hsubC,
      k335syl_pow_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hP.le) hsubP⟩
-
-private theorem k335bas_factorization_20160 : (20160).factorization 3 = 2 := by
-  have h : 20160 = 3 ^ 2 * 2240 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
-private theorem k335bas_card_sylow_eq_nine {G : Type} [Group G] [Finite G] {L P : Subgroup G}
-    (hL : LieModel ↥L .PSL 3 2 2) (hP : CFSG.ABGLocalTools.IsSylowOf 3 P L) :
-    Nat.card P = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  rw [hP.card_eq, k335_card_L hL, k335bas_factorization_20160]
-  norm_num
 
 private theorem k335bas_subgroupOf_eq_bot_or_top {G : Type} [Group G] {L N : Subgroup G}
     (hL : LieModel ↥L .PSL 3 2 2) (hN : N.Normal) :
@@ -130,7 +109,7 @@ theorem k335_le_of_normal {G : Type} [Group G] [Finite G] {L P : Subgroup G}
     (hN : N.Normal) (hPN : P ≤ N) : L ≤ N := by
   have hPne : P ≠ ⊥ := by
     intro hbot
-    have h9 := k335bas_card_sylow_eq_nine hL hP
+    have h9 := k335syl_card_sylow_eq_nine hL hP
     rw [hbot, Subgroup.card_bot] at h9
     omega
   rcases k335bas_subgroupOf_eq_bot_or_top hL hN with h | h
@@ -153,21 +132,6 @@ theorem k335_inf_normal {G : Type} [Group G] [Finite G] {L P : Subgroup G}
   · right
     exact hP.le.trans ((Subgroup.subgroupOf_eq_top (H := N) (K := L)).mp h)
 
-private theorem k335exs_isSylowOf_top {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (S : Sylow p G) : CFSG.ABGLocalTools.IsSylowOf p (S : Subgroup G) ⊤ :=
-  CFSG.ABGLocalTools.isSylowOf_iff.mpr
-    ⟨le_top, S.isPGroup, by rw [Subgroup.relIndex_top_right]; exact S.not_dvd_index⟩
-
-private theorem k335exs_mem_normalizer_of_conj_mem {G : Type} [Group G] [Finite G]
-    {V : Subgroup G} {b : G} (h : ∀ v ∈ V, b * v * b⁻¹ ∈ V) :
-    b ∈ Subgroup.normalizer (V : Set G) := by
-  have hle : V.map (MulAut.conj b).toMonoidHom ≤ V := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-    (Subgroup.eq_of_le_of_card_ge hle
-      (Subgroup.card_map_of_injective (MulAut.conj b).injective).ge)
-
 theorem k335_exists_sylow {G : Type} [Group G] [Finite G] {P : Subgroup G} (hP : IsPGroup 3 P)
     (hcl : ∀ a ∈ P, ∀ g : G, g⁻¹ * a * g ∈ Subgroup.normalizer (P : Set G) → g⁻¹ * a * g ∈ P) :
     ∃ S : Subgroup G, CFSG.ABGLocalTools.IsSylowOf 3 S ⊤ ∧ P ≤ S ∧
@@ -187,7 +151,7 @@ theorem k335_exists_sylow {G : Type} [Group G] [Finite G] {P : Subgroup G} (hP :
     intro htop
     exact hnot (le_trans (Subgroup.subgroupOf_eq_top.mp htop) hTN)
   have hTsub_lt : T.subgroupOf S < ⊤ := lt_top_iff_ne_top.mpr hTsub_ne_top
-  obtain ⟨s, hsN, hsT⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp (hnc _ hTsub_lt)).2
+  obtain ⟨s, hsN, hsT⟩ := (lt_iff_le_and_exists_mem_notMem.mp (hnc _ hTsub_lt)).2
   have key : ∀ t ∈ T, (s : G) * t * (s : G)⁻¹ ∈ T := by
     intro t ht
     have htS : t ∈ S := hTS ht
@@ -196,44 +160,16 @@ theorem k335_exists_sylow {G : Type} [Group G] [Finite G] {P : Subgroup G} (hP :
   have hconj : ∀ a ∈ P, (s : G)⁻¹ * a * (s : G) ∈ P := by
     intro a ha
     have hsNrm : (s : G) ∈ Subgroup.normalizer (T : Set G) :=
-      k335exs_mem_normalizer_of_conj_mem (V := T) (b := (s : G)) key
+      OddStandard.HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (W := T) (g := (s : G)) key
     have hsInvNrm : (s : G)⁻¹ ∈ Subgroup.normalizer (T : Set G) :=
       (Subgroup.normalizer (T : Set G)).inv_mem hsNrm
     have hmem := (Subgroup.mem_normalizer_iff.mp hsInvNrm a).mp (hPT ha)
     exact hcl a ha (s : G) (hTN (by simpa using hmem))
   have hsNormP : (s : G) ∈ Subgroup.normalizer (P : Set G) := by
-    have h := k335exs_mem_normalizer_of_conj_mem (V := P) (b := (s : G)⁻¹)
+    have h := OddStandard.HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (W := P) (g := (s : G)⁻¹)
       fun v hv => by simpa using hconj v hv
     simpa using (Subgroup.normalizer (P : Set G)).inv_mem h
   exact hsT (show (s : G) ∈ T from ⟨s.2, hsNormP⟩)
-
-private theorem k335exs_isElemAbelian_zpowers {G : Type} [Group G] {t : G} (ht : t ^ 3 = 1) :
-    CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers t) := by
-  rw [Subgroup.zpowers_eq_closure]
-  refine CFSG.Open.IsElemAbelian.closure_of_commute ?_ ?_
-  · intro a ha b hb
-    rw [Set.mem_singleton_iff] at ha hb
-    rw [ha, hb]
-  · intro a ha
-    rw [Set.mem_singleton_iff] at ha
-    rw [ha]
-    exact ht
-
-private theorem k335exs_disjoint_zpowers {G : Type} [Group G] {P : Subgroup G} {t : G}
-    (ht : t ^ 3 = 1) (htP : t ∉ P) : Disjoint P (Subgroup.zpowers t) := by
-  have ht1 : t ≠ 1 := fun h => htP (h ▸ P.one_mem)
-  have hord : orderOf t = 3 := orderOf_eq_prime ht ht1
-  have hcardz : Nat.card (Subgroup.zpowers t) = 3 := by rw [Nat.card_zpowers, hord]
-  rw [Subgroup.disjoint_def]
-  intro x hxP hxt
-  rcases Subgroup.eq_bot_or_eq_top_of_prime_card
-    (H := (P ⊓ Subgroup.zpowers t).subgroupOf (Subgroup.zpowers t))
-    (hp := ⟨by rw [hcardz]; exact Nat.prime_three⟩) with h | h
-  · have hdisj : Disjoint (P ⊓ Subgroup.zpowers t) (Subgroup.zpowers t) :=
-      Subgroup.subgroupOf_eq_bot.mp h
-    exact Subgroup.disjoint_def.mp hdisj ⟨hxP, hxt⟩ hxt
-  · have hle : Subgroup.zpowers t ≤ P ⊓ Subgroup.zpowers t := Subgroup.subgroupOf_eq_top.mp h
-    exact (htP ((Subgroup.mem_inf.mp (hle (Subgroup.mem_zpowers t))).1)).elim
 
 theorem k335_three_le_pRank {G : Type} [Group G] [Finite G] {P : Subgroup G}
     (hP : CFSG.Open.IsElemAbelian 3 P) (hcard : Nat.card P = 9) {t : G} (ht : t ^ 3 = 1)
@@ -241,8 +177,8 @@ theorem k335_three_le_pRank {G : Type} [Group G] [Finite G] {P : Subgroup G}
   have ht1 : t ≠ 1 := fun h => htP (h ▸ P.one_mem)
   have hcardz : Nat.card (Subgroup.zpowers t) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ht ht1]
-  have hz : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers t) := k335exs_isElemAbelian_zpowers ht
-  have hdisj : Disjoint P (Subgroup.zpowers t) := k335exs_disjoint_zpowers ht htP
+  have hz : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers t) := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers ht
+  have hdisj : Disjoint P (Subgroup.zpowers t) := disjoint_zpowers_of_not_mem ht htP
   have hnorm : Subgroup.zpowers t ≤ Subgroup.normalizer (P : Set G) := by
     rw [Subgroup.zpowers_le]
     exact Subgroup.centralizer_le_normalizer (P : Set G)
@@ -279,10 +215,6 @@ theorem k335_exists_mem_center {G : Type} [Group G] [Finite G] {P S : Subgroup G
   · intro y hy
     have hcomm := (Subgroup.mem_center_iff.mp x.2.2) ⟨y, hy⟩
     exact congrArg (fun z : ↥S => (z : G)) hcomm.symm
-
-private theorem k335bas_not_isMulCommutative_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ¬ IsMulCommutative G := fun hc =>
-  h ((@Group.is_simple_iff_prime_card G _ hc).1 inferInstance)
 
 private theorem k335bas_commutator_eq_top {G : Type} [Group G] {L : Subgroup G}
     (hL : LieModel ↥L .PSL 3 2 2) : commutator ↥L = ⊤ := by

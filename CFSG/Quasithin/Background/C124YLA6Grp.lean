@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C124YLA6Perm
 public import CFSG.Quasithin.Background.C124L2MP
 public import CFSG.Quasithin.Background.DicksonPerfectSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option maxRecDepth 100000
 
@@ -104,8 +105,8 @@ theorem sl2_equiv_alt_five {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4)
   have hchar : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (by norm_num) hF4
-  have hsimple : IsSimpleGroup SL(2, F) := CFSG.Quasithin.C126.Nat.isSimpleGroup_sl2 (by omega)
-  have hcard : Nat.card SL(2, F) = 60 := CFSG.Quasithin.C124.L2.card_sl2_four hF
+  have hsimple : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo (by omega)
+  have hcard : Nat.card SL(2, F) = 60 := card_sl2_four hF
   exact CFSG.Quasithin.Dickson.nonempty_mulEquiv_alt_five_of_simple hcard
 
 theorem Yg_equiv_sl2 : ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 4 ∧

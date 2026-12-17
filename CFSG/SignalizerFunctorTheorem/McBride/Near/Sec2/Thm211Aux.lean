@@ -3,6 +3,10 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 
 public section
 
@@ -17,55 +21,9 @@ universe u
 
 variable {Γ : Type u} [Group Γ]
 
-theorem admits_iff {Q X : Subgroup Γ} :
-    Admits Q X ↔ ∀ q ∈ Q, ∀ x ∈ X, q * x * q⁻¹ ∈ X :=
-  Subgroup.le_normalizer_iff
-
-theorem isSolvable_of_le {P Q : Subgroup Γ} (h : P ≤ Q) (hQ : Group.IsSolvable Q) :
-    Group.IsSolvable P :=
-  Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h)
-
-theorem normalizer_le_normalizer_centralizer (F : Subgroup Γ) :
-    Subgroup.normalizer (F : Set Γ) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (F : Set Γ) : Subgroup Γ) : Set Γ) := by
-  have key : ∀ {g : Γ}, g ∈ Subgroup.normalizer (F : Set Γ) → ∀ {x : Γ},
-      x ∈ Subgroup.centralizer (F : Set Γ) → g * x * g⁻¹ ∈ Subgroup.centralizer (F : Set Γ) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro f hf
-    have hf' : g⁻¹ * f * g ∈ F := (Subgroup.mem_normalizer_iff''.mp hg f).mp hf
-    have h1 := Subgroup.mem_centralizer_iff.mp hx _ hf'
-    calc f * (g * x * g⁻¹) = g * ((g⁻¹ * f * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * f * g)) * g⁻¹ := by rw [h1]
-      _ = (g * x * g⁻¹) * f := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => key hg hx, fun hx => by simpa [mul_assoc] using key (inv_mem hg) hx⟩
-
-theorem normalizer_le_normalizer_map_subtype {Y : Subgroup Γ} (P : Subgroup ↥Y)
-    [P.Characteristic] :
-    Subgroup.normalizer (Y : Set Γ) ≤
-      Subgroup.normalizer ((P.map Y.subtype : Subgroup Γ) : Set Γ) := by
-  have key : ∀ {g : Γ}, g ∈ Subgroup.normalizer (Y : Set Γ) → ∀ {x : Γ},
-      x ∈ P.map Y.subtype → g * x * g⁻¹ ∈ P.map Y.subtype := by
-    intro g hg x hx
-    let φ : MulAut ↥Y := Y.normalizerMonoidHom ⟨g, hg⟩
-    have hφ : ∀ t : Y, ((φ t : Y) : Γ) = g * t * g⁻¹ := fun t =>
-      Subgroup.normalizerMonoidHom_apply_apply_coe Y ⟨g, hg⟩ t
-    have hchar : P.map φ.toMonoidHom = P := Subgroup.characteristic_iff_map_eq.mp inferInstance φ
-    obtain ⟨t, ht, rfl⟩ := hx
-    refine ⟨φ t, ?_, (hφ t).symm ▸ rfl⟩
-    rw [← hchar]
-    exact ⟨t, ht, rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => key hg hx, fun hx => by simpa [mul_assoc] using key (inv_mem hg) hx⟩
-
 theorem normalizer_le_normalizer_fitting (Y : Subgroup Γ) :
     Subgroup.normalizer (Y : Set Γ) ≤ Subgroup.normalizer (CFSG.fittingSubgroupOf Y : Set Γ) :=
-  normalizer_le_normalizer_map_subtype (CFSG.fittingSubgroup ↥Y)
+  Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.fittingSubgroup ↥Y)
 
 theorem inf_normalizer_le_normalizer_norIn_cenIn (K F : Subgroup Γ) :
     Subgroup.normalizer (K : Set Γ) ⊓ Subgroup.normalizer (F : Set Γ) ≤
@@ -73,17 +31,11 @@ theorem inf_normalizer_le_normalizer_norIn_cenIn (K F : Subgroup Γ) :
         Set Γ) := by
   rintro g ⟨hK, hF⟩
   have h1 : g ∈ Subgroup.normalizer ((cenIn K (F : Set Γ) : Subgroup Γ) : Set Γ) :=
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hK, normalizer_le_normalizer_centralizer F hF⟩
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hK, normalizer_le_centralizer_normalizer F hF⟩
   have h2 : g ∈ Subgroup.normalizer
       ((Subgroup.normalizer ((cenIn K (F : Set Γ) : Subgroup Γ) : Set Γ) : Subgroup Γ) : Set Γ) :=
     Subgroup.le_normalizer h1
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hK, h2⟩
-
-theorem mem_normalizer_of_forall {H : Subgroup Γ} {g : Γ} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
 
 theorem mem_scalSet_iff {X A D S : Subgroup Γ} :
     S ∈ scalSet X A D ↔ S ≤ X ∧ Admits ((X ⊓ D) ⊔ A) S ∧ Group.IsSolvable S :=
@@ -148,7 +100,7 @@ theorem mem_normalizer_scalJoin {X A D : Subgroup Γ} {g : Γ}
       refine iSup_le fun hS => ?_
       exact le_scalJoin (map_conj_mem_scalSet hgX hgE hS)
     exact this ⟨x, hx, by simp [MulAut.conj_apply]⟩
-  exact mem_normalizer_of_forall (key hgX hgE)
+  exact mem_normalizer_of_both (key hgX hgE)
     (fun x hx => by simpa using key (inv_mem hgX) (inv_mem hgE) x hx)
 
 theorem le_normalizer_inf_of_le_centralizer {X A D : Subgroup Γ}
@@ -160,7 +112,7 @@ theorem le_normalizer_inf_of_le_centralizer {X A D : Subgroup Γ}
     rw [mul_inv_eq_iff_eq_mul]
     exact this
   intro a ha
-  exact mem_normalizer_of_forall (fun x hx => by rw [key ha x hx]; exact hx)
+  exact mem_normalizer_of_both (fun x hx => by rw [key ha x hx]; exact hx)
     (fun x hx => by
       have h1 := key (inv_mem ha) x hx
       rw [inv_inv] at h1
@@ -183,20 +135,13 @@ theorem inf_le_scalJoin {X A D : Subgroup Γ} (hD : D ≤ Subgroup.centralizer (
   le_scalJoin ⟨inf_le_left, sup_le Subgroup.le_normalizer
     (le_normalizer_inf_of_le_centralizer hD), hs⟩
 
-theorem nearPSolvable_of_le {p : ℕ} {G J : Subgroup Γ} (hJG : J ≤ G)
-    (h : signalizerNearPSolvable p ↥G) : signalizerNearPSolvable p ↥J := by
-  obtain ⟨hcop, hsec⟩ := signalizerNearPSolvable_iff.1 h
-  refine signalizerNearPSolvable_iff.2
-    ⟨hcop.coprime_dvd_right (Subgroup.card_dvd_of_le hJG), fun S _ _ hS hnc => ?_⟩
-  exact hsec S (isSectionOf_of_le hJG hS) hnc
-
 theorem nearAsolvAction_of_le {p : ℕ} {A G : Subgroup Γ} (h : NearAsolvAction p A G)
     {J : Subgroup Γ} (hJG : J ≤ G) (hAJ : Admits A J) : NearAsolvAction p A J where
   prime := h.prime
   odd := h.odd
   elemAbelian := h.elemAbelian
   admits := hAJ
-  nearPSolvable := nearPSolvable_of_le hJG h.nearPSolvable
+  nearPSolvable := signalizerNearPSolvable_of_le hJG h.nearPSolvable
   solvable_cen := isSolvable_of_le (inf_le_inf_right _ hJG) h.solvable_cen
 
 theorem nearAsolvAction_qimg {p : ℕ} {A G : Subgroup Γ} (h : NearAsolvAction p A G)
@@ -211,7 +156,7 @@ theorem nearAsolvAction_qimg {p : ℕ} {A G : Subgroup Γ} (h : NearAsolvAction 
     refine signalizerNearPSolvable_iff.2 ⟨?_, fun S _ _ hS hnc => ?_⟩
     · have h1 : Nat.card (AChief.qimg R G) ∣ Nat.card (G.subgroupOf (AChief.nrm R)) :=
         Subgroup.card_map_dvd _ _
-      rw [AChief.card_subgroupOf hG] at h1
+      rw [natCard_subgroupOf_eq_natCard_of_le hG] at h1
       exact hcop.coprime_dvd_right h1
     · exact hsec S ((isSectionOf_of_isSectionOf_map (AChief.qmap R)
         (G.subgroupOf (AChief.nrm R)) hS).trans
@@ -292,23 +237,6 @@ theorem isSolvable_sup_inf {X D K : Subgroup Γ} (hDX : D ≤ Subgroup.normalize
     rwa [SolQuot.qimg_sup Subgroup.le_normalizer hDX, SolQuot.qimg_self, bot_sup_eq] at this
   exact isSolvable_of_le h1 (Group.isSolvable_of_surjective (SolQuot.qres_surjective hDX))
 
-theorem normalizer_le_normalizer_kOf [Finite Γ] (N : Subgroup Γ) :
-    Subgroup.normalizer (N : Set Γ) ≤ Subgroup.normalizer (kOf N : Set Γ) :=
-  normalizer_le_normalizer_map_subtype (Nonsolvable.oStar ↥N)
-
-theorem centralizer_bot : Subgroup.centralizer ((⊥ : Subgroup Γ) : Set Γ) = ⊤ :=
-  Subgroup.centralizer_eq_top_iff_subset.mpr fun x hx => by
-    rw [SetLike.mem_coe, Subgroup.mem_bot] at hx
-    rw [hx]
-    exact Subgroup.one_mem _
-
-theorem kOf_ne_bot [Finite Γ] {N : Subgroup Γ} (hsol : sol N = ⊥) (hN : N ≠ ⊥) : kOf N ≠ ⊥ := by
-  intro hK
-  apply hN
-  have := centralizer_kOf_eq_bot hsol
-  rw [hK, centralizer_bot, inf_top_eq] at this
-  exact this
-
 theorem mOf_ne_bot
     [Finite Γ] {p : ℕ} {A K : Subgroup Γ} (h : SemisimpleAction p A K) :
     mOf A K ≠ ⊥ := by
@@ -332,7 +260,7 @@ theorem le_normalizer_mOf {A K Q : Subgroup Γ} (hQK : Q ≤ Subgroup.normalizer
   intro q hq
   have h1 : q ∈ Subgroup.normalizer ((cenIn K (A : Set Γ) : Subgroup Γ) : Set Γ) :=
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hQK hq, normalizer_le_normalizer_centralizer A (hQA hq)⟩
+      ⟨hQK hq, normalizer_le_centralizer_normalizer A (hQA hq)⟩
   exact inf_normalizer_le_normalizer_norIn_cenIn K _
     ⟨hQK hq, normalizer_le_normalizer_fitting _ h1⟩
 
@@ -351,11 +279,6 @@ theorem exists_mem_of_qmap_eq {R : Subgroup Γ} {x y : ↥(AChief.nrm R)}
   refine ⟨(x : Γ)⁻¹ * y, Subgroup.mem_subgroupOf.mp h1, ?_⟩
   group
 
-theorem card_lt_of_ne [Finite Γ] {H G : Subgroup Γ} (hHG : H ≤ G) (hne : H ≠ G) :
-    Nat.card H < Nat.card G :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le hHG) fun heq =>
-    hne (Subgroup.eq_of_le_of_card_ge hHG heq.ge)
-
 theorem card_qimg_lt [Finite Γ] {R G : Subgroup Γ} (hRG : R ≤ G) (hG : G ≤ AChief.nrm R)
     (hR : R ≠ ⊥) : Nat.card (AChief.qimg R G) < Nat.card G := by
   have h1 := AChief.card_qimg_mul_card hRG hG
@@ -370,3 +293,18 @@ theorem isSolvable_sup {X D : Subgroup Γ} (hDX : D ≤ Subgroup.normalizer (X :
   rwa [inf_top_eq] at this
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm211
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm33a
+universe u
+variable {Γ : Type u} [Group Γ] [Finite Γ] {p : ℕ} {A : Subgroup Γ}
+
+public theorem semisimpleAction_kOf {X : Subgroup Γ} (h : NearAsolvAction p A X) (hsol : sol X = ⊥)
+    (hX : X ≠ ⊥) : SemisimpleAction p A (kOf X) :=
+  { Thm211.nearAsolvAction_of_le h (kOf_le X)
+      (h.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf X)) with
+    semisimple := isSemisimple_kOf hsol
+    ne_bot := Lemma213.kOf_ne_bot hsol hX }
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm33a

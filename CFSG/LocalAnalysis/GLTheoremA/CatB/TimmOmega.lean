@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S12DWSetting
 public import CFSG.LargeExtraspecial.S45QOmegaMinus
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TimmQuot
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -56,7 +57,7 @@ theorem isSimpleGroup_oPrimeRes_of_alt3 {Mb : Type} [Group Mb] [Finite Mb] {w : 
       (isSimpleGroup_oPrimeRes_perm_prod (Ω := ⊤) hΩtop h5 fun _ _ => Subgroup.mem_top _)
   ·
     let eO : ↥(timmesfeldIsometries q) ≃* ↥(TauCeti.QuadraticMap.orthogonalGroup q) :=
-      MulEquiv.subgroupCongr (CFSG.LargeExtraspecial.s12_timmesfeldIsometries_eq q)
+      MulEquiv.subgroupCongr (LargeExtraspecial.S7.timmesfeldIsometries_eq q)
     let e2 : (Equiv.Perm (Fin 3) × ↥(timmesfeldIsometries q)) ≃*
         (Equiv.Perm (Fin 3) × ↥(TauCeti.QuadraticMap.orthogonalGroup q)) :=
       MulEquiv.prodCongr (MulEquiv.refl _) eO

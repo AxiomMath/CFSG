@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Mat8PSound
 import Certificates.Kernel.H13.ElemsO3
 import Certificates.Kernel.H13.Pow
 import CFSG.Certificates.Kernel.MatNKSound
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem s7KB_split : s7KB = (kbHead && CFSG.Quasithin.H13.S7Cert.s7E.all kbX) :=
 
 theorem isChain_mergeSort_eq (l : List ℕ) :
     (l.mergeSort).IsChain (· < ·) = (nodupP l = true) :=
-  propext ((isChain_mergeSort_iff l).trans (nodupP_iff l).symm)
+  propext ((CFSG.isChain_mergeSort_iff l).trans (nodupP_iff l).symm)
 
 macro "q1447_tac" : tactic => `(tactic| (
   simp only [CFSG.Quasithin.H13.Q1447Cert.s7InvB, CFSG.Quasithin.H13.Q1447Cert.g5InvB,

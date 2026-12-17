@@ -20,10 +20,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominato
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorOrbit
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.OddTranspositions.O4PairTenWidth
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -181,7 +179,7 @@ theorem exists_sylow_pResidualOf {H : Subgroup G} (T : Sylow 2 H) :
   let e : CFSG.Quasithin.pResidual 2 H ≃* CFSG.Quasithin.pResidualOf 2 H :=
     (CFSG.Quasithin.pResidual 2 H).equivMapOfInjective H.subtype H.subtype_injective
   obtain ⟨R, hR⟩ :=
-    CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal T (CFSG.Quasithin.pResidual 2 H)
+    exists_sylow_inf_normal T (CFSG.Quasithin.pResidual 2 H)
   have hcomp : (CFSG.Quasithin.pResidualOf 2 H).subtype.comp e.toMonoidHom =
       H.subtype.comp (CFSG.Quasithin.pResidual 2 H).subtype := by
     ext a
@@ -606,5 +604,28 @@ theorem solvable_or_projective_seven [IsElementaryAbelian 2 U] (h3 : Conclusion9
   · exact Or.inr ⟨h8, nonempty_range_mulEquiv_psl b hb hPSL⟩
 
 end DeltaSetup
+
+end CFSG.OddTranspositions.PartThree.Nine
+
+end
+
+namespace CFSG.OddTranspositions.PartThree.Nine
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.Bridge
+open CFSG.Timmesfeld.Bridge.Asc72
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {D : Set G}
+
+public theorem exists_mem_inf_of_mem_sylow_map {hC : HypothesisC D} {T : Sylow 2 (Halpha D hC.alpha)}
+    (h3 : Conclusion9_3 D hC) {t : G}
+    (htT : t ∈ (T : Subgroup (Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype) :
+    ∃ r ∈ (T : Subgroup (Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype ⊓
+      CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha), t = r ∨ t = hC.d * r := by
+  have hu2 : hC.d * hC.d = 1 := hC.setup.oddT.mul_self_eq_one hC.hd
+  have huT := d_mem_sylow_map hC h3 T
+  rcases mem_or_mul_mem_of_conclusion9_3 hC h3 (Subgroup.map_subtype_le _ htT) with htL | htL
+  · exact ⟨t, ⟨htT, htL⟩, Or.inl rfl⟩
+  · refine ⟨hC.d * t, ⟨Subgroup.mul_mem _ huT htT, htL⟩, Or.inr ?_⟩
+    rw [← mul_assoc, hu2, one_mul]
 
 end CFSG.OddTranspositions.PartThree.Nine

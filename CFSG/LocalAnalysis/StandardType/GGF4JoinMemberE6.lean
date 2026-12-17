@@ -29,6 +29,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePresTags
 import CFSG.LieType.Steinberg.CentralExt.MinusculeCenter
 import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExc
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -128,7 +129,7 @@ theorem shape_of_guarded {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7) {p₀ : ℕ} (
     largeEvenRawDatum_mono (fun _ _ _ _ h => by obtain ⟨-, -, θ, -⟩ := h; exact ⟨θ⟩) hraw
   obtain ⟨m, -, hΛ, -, hhas, -⟩ :=
     LangComponentLabel.exists_componentLabel_rationalComponent hτ3 S hp hp2 hT hap i hq
-  have hi := ggLabelRigidInput_holds c _ _ hc hΛ hhasc (ggHasLabel_of_mulEquiv e.symm hhas)
+  have hi := ggLabelRigidInput_holds c _ _ hc hΛ hhasc (ggTP_hasLabel_of_mulEquiv e.symm hhas)
   have hne : (componentRoots (rootCharHom a) i).Nonempty := by
     obtain ⟨b, hb⟩ := Quotient.exists_rep i
     exact ⟨b.1, b.2, hb⟩
@@ -213,10 +214,10 @@ theorem _root_.CFSG.StandardType.SelectedRoot.SelectedSL2Model.mul_self_eq_one_o
   rw [← model.upper_eq] at hz
   obtain ⟨A, hA, rfl⟩ := Subgroup.mem_map.1 hz
   obtain ⟨t, rfl⟩ := mem_sl2UpperUniSub_iff.1 hA
-  rw [← map_mul, sl2Upper_mul_sl2Upper, CharTwo.add_self_eq_zero]
+  rw [← map_mul, RankOneXfer.sl2Upper_mul_aux, CharTwo.add_self_eq_zero]
   convert map_one model.phi
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_sl2Upper]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
 
 theorem _root_.CFSG.StandardType.SelectedRoot.SelectedSL2Model.mul_self_eq_one_of_mem_neg
     {K k : Type*} [Group K] [Field k] [CharP k 2] {D : UniversalRootDatum K}
@@ -229,7 +230,7 @@ theorem _root_.CFSG.StandardType.SelectedRoot.SelectedSL2Model.mul_self_eq_one_o
   convert map_one model.phi
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_sl2Lower, CharTwo.add_self_eq_zero]
+    simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, CharTwo.add_self_eq_zero]
 
 theorem _root_.CFSG.StandardType.SelectedRoot.SelectedSL2Model.range_eq_sup
     {K k : Type*} [Group K] [Field k] {D : UniversalRootDatum K} {γ : Fin D.rank → ℤ}
@@ -251,16 +252,16 @@ theorem exists_model_lower_of_rankOneModel {K k : Type} [Group K] [Field k]
     · rintro ⟨a, ha, rfl⟩
       obtain ⟨c, rfl⟩ := mem_sl2UpperUniSub_iff.mp ha
       rw [hupper c]
-      exact ((hE.param (Pi.single i 1) (single_mem_roots i)).1 _).mpr ⟨c, rfl⟩
+      exact ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 _).mpr ⟨c, rfl⟩
     · intro hz
-      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
       exact ⟨sl2Upper c, mem_sl2UpperUniSub_iff.mpr ⟨c, rfl⟩, (hupper c).trans hc⟩
   have hscalar : ∀ h ∈ ggTorus D, ∃ c : k, ∀ t : k,
       h * phi (sl2Upper t) * h⁻¹ = phi (sl2Upper (c * t)) := by
     intro h hh
     obtain ⟨c, hc⟩ := hlin h hh i
     exact ⟨c, fun t => by simpa only [hupper] using hc t⟩
-  refine ⟨SelectedSL2Model.ofRootMap D (Pi.single i 1) (single_mem_roots i) phi hinj hup
+  refine ⟨SelectedSL2Model.ofRootMap D (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) phi hinj hup
     (fun a => map_sl2Diag_mem_ggTorus hE i phi hupper hlower a) hscalar, ?_⟩
   change Set.range (fun t : k => phi (sl2Lower t)) = _
   ext z
@@ -268,9 +269,9 @@ theorem exists_model_lower_of_rankOneModel {K k : Type} [Group K] [Field k]
   · rintro ⟨t, rfl⟩
     show phi (sl2Lower t) ∈ D.rootGroup (-Pi.single i 1)
     rw [hlower t]
-    exact ((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 _).mpr ⟨t, rfl⟩
+    exact ((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mpr ⟨t, rfl⟩
   · intro hz
-    obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 z).mp hz
+    obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 z).mp hz
     exact ⟨c, (hlower c).trans hc⟩
 
 end Models
@@ -330,7 +331,7 @@ theorem exists_memberModel {τ : Tag} (hτ : τ = .E6) {p₀ : ℕ} {S : LangSet
         (fun i j => by
           rw [show (Spin.plusDatum (m + 4) (GaloisField 2 f) hn3).cartan =
             Spin.cartanD (m + 4) from rfl, Spin.cartanD_eq]
-          exact (CartanMatrix.D_isSymm (m + 4)).apply j i)
+          exact ((CartanMatrix.D_isSymm (m + 4)).submatrix Fin.rev).apply j i)
         rfl model.root_mem
     exact ⟨.POmegaPlus, m + 4, rfl, hadm, (show 2 ≤ m + 4 by omega), _, model.root_mem, hlong,
       model, model.range_eq_sup hlow, hlow⟩
@@ -374,7 +375,7 @@ theorem odd_card_center_of_E6 {X : Type} [Group X] {G₀ : Subgroup X} {f : ℕ}
     rw [MonoidHom.mem_ker] at hu ⊢
     exact congrArg Subtype.val hu)
   have hmap : Subgroup.center ↥G₀ = (Subgroup.center (ggU .E6 0 f).K).map ψ' := by
-    rw [← CFSG.Quasithin.SmithC27.comap_center_eq_of_perfect ψ' hsurj hker',
+    rw [← comap_center_eq_center ψ' hsurj hker',
       Subgroup.map_comap_eq_self_of_surjective hsurj]
   have h3 : Nat.card (Subgroup.center (ggU .E6 0 f).K) ∣ 3 := by
     change Nat.card (Subgroup.center

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B19Block
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.CGT.Foote81L6.Normalizer
 open CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V]
-
-private theorem odd_card_zpowers_of_pow_three {x : MulAut V} (hx3 : x ^ 3 = 1) :
-    Odd (Nat.card (Subgroup.zpowers x)) := by
-  rw [Nat.card_zpowers]
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hx3) with h | h <;>
-    rw [h] <;> decide
 
 theorem commV_zpowers_inf_eq [Finite V] (hV : ∀ v : V, v * v = 1) {x : MulAut V}
     (hx3 : x ^ 3 = 1) : commV (Subgroup.zpowers x) ⊓ fixV (Subgroup.zpowers x) = ⊥ := by
@@ -34,15 +29,6 @@ theorem commV_zpowers_sup_eq [Finite V] (hV : ∀ v : V, v * v = 1) {x : MulAut 
   rw [top_inf_eq, ← commV_eq_commSub] at hsup
   rw [sup_comm]
   exact hsup
-
-theorem apply_mem_commV_zpowers {x : MulAut V} {v : V}
-    (hv : v ∈ commV (Subgroup.zpowers x)) : x v ∈ commV (Subgroup.zpowers x) := by
-  rw [commV_eq_commSub] at hv ⊢
-  refine B1.commSub_smul_mem (M := ⊤) (M' := ⊤) x (fun z hz => ?_)
-    (fun _ _ => Subgroup.mem_top _) v hv
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [show x * x ^ n * x⁻¹ = x ^ n by group]
-  exact Subgroup.zpow_mem_zpowers x n
 
 theorem mem_commV_zpowers [Finite V] (hV : ∀ v : V, v * v = 1) {x : MulAut V}
     (hx3 : x ^ 3 = 1) (hcard : Nat.card (commV (Subgroup.zpowers x)) = 4) {w : V}
@@ -74,8 +60,8 @@ theorem mem_commV_zpowers [Finite V] (hV : ∀ v : V, v * v = 1) {x : MulAut V}
     rcases hv with rfl | rfl | rfl | rfl
     · exact (commV _).one_mem
     · exact hw
-    · exact apply_mem_commV_zpowers hw
-    · exact apply_mem_commV_zpowers (apply_mem_commV_zpowers hw)
+    · exact PushingUpLit.BHS.apply_mem_commV_zpowers hw
+    · exact PushingUpLit.BHS.apply_mem_commV_zpowers (PushingUpLit.BHS.apply_mem_commV_zpowers hw)
   have hnc : ({1, w, x w, x (x w)} : Set V).ncard = 4 := by
     rw [Set.ncard_insert_of_notMem, Set.ncard_insert_of_notMem, Set.ncard_pair hxxw'.symm]
     · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]

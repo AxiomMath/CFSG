@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.FinalCore2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,7 +34,7 @@ theorem pow_eq_one_of_irred {p : ℕ} [hp : Fact p.Prime] {X C : Subgroup G}
   have hΩX : Ω ≤ X := fun g hg => hg.1
   have hCΩ : C ≤ Subgroup.normalizer (Ω : Set G) := by
     intro c hc
-    apply mem_normalizer_of_conj_mem
+    apply od_mem_normalizer_of_conj_subset
     rintro g ⟨hg, hg'⟩
     exact ⟨(Subgroup.mem_normalizer_iff.mp (hC hc) g).mp hg,
       by rw [conj_pow, hg', mul_one, mul_inv_cancel]⟩
@@ -54,18 +59,6 @@ theorem pow_eq_one_of_irred {p : ℕ} [hp : Fact p.Prime] {X C : Subgroup G}
   · intro g hg
     have : g ∈ Ω := h ▸ hg
     exact this.2
-
-omit [Finite G] in
-theorem mem_centralizer_sup {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.centralizer (A : Set G)) (hB : g ∈ Subgroup.centralizer (B : Set G)) :
-    g ∈ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hle : A ⊔ B ≤ Subgroup.centralizer ({g} : Set G) := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hA a ha)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hB b hb)
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hh))
 
 theorem R0_le_centralizer_Ps0 (Δ : Data σ r) :
     R Δ 0 ≤ Subgroup.centralizer (σ.Ps r 0 : Set G) :=
@@ -195,13 +188,13 @@ theorem Ps_inf_Qs1 : σ.Ps r 0 ⊓ Δ.Qs 1 = ⊥ := by
   rw [eq_bot_iff]
   intro g hg
   exact eq_one_of_conj_eq_inv_of_commute
-    (odd_orderOf_of_mem (odd_card_of_isPGroup Δ.prime Δ.ne_two (isPGroup_Ps 0)) hg.1)
+    (odd_orderOf_of_odd_card (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two (isPGroup_Ps 0)) hg.1)
     (Rs_inverted Δ h.valid (i := 1) (j := 0) (by decide) (Qs_le_Rs Δ 1 hg.2))
     (Subgroup.mem_centralizer_singleton_iff.mp (Δ.P_centralized 0 hg.1)).symm
 
 theorem x₃_inverts_Qs1_sup_Ps {g : G} (hg : g ∈ Δ.Qs 1 ⊔ σ.Ps r 0) :
     σ.xs 2 * g * (σ.xs 2)⁻¹ = g⁻¹ := by
-  obtain ⟨q, hq, p, hp, rfl⟩ := (mem_sup_iff_of_le_normalizer h.Qs1_le_normalizer_Ps).mp hg
+  obtain ⟨q, hq, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer h.Qs1_le_normalizer_Ps).mp hg
   have h1 := Rs_inverted Δ h.valid (i := 1) (j := 2) (by decide) (Qs_le_Rs Δ 1 hq)
   have h2 := Δ.P_inverted 0 2 (by decide) p hp
   have hcomm : q * p = p * q :=
@@ -215,13 +208,13 @@ theorem Qs1_sup_Ps_inf_Q2 : (Δ.Qs 1 ⊔ σ.Ps r 0) ⊓ Δ.Q 2 = ⊥ := by
   rw [eq_bot_iff]
   intro g hg
   exact eq_one_of_conj_eq_inv_of_commute
-    (odd_orderOf_of_mem (odd_card_of_isPGroup Δ.prime Δ.ne_two (Δ.Q_pgroup 2).1) hg.2)
+    (odd_orderOf_of_odd_card (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two (Δ.Q_pgroup 2).1) hg.2)
     (h.x₃_inverts_Qs1_sup_Ps hg.1)
     (Subgroup.mem_centralizer_singleton_iff.mp (Q_le_Ns Δ h.valid 2 hg.2)).symm
 
 theorem card_Qs1_sup_Ps : Nat.card (Δ.Qs 1 ⊔ σ.Ps r 0 : Subgroup G) =
     σ.q * Nat.card (σ.Ps r 0) := by
-  rw [card_sup_of_inf_eq_bot h.Qs1_le_normalizer_Ps (by rw [inf_comm]; exact h.Ps_inf_Qs1),
+  rw [card_sup_mul h.Qs1_le_normalizer_Ps (by rw [inf_comm]; exact h.Ps_inf_Qs1),
     card_Qs Δ h.deltaEps]
 
 theorem Y_eq : V ⊓ oddCoreIn (Kp σ r) = Δ.Q 2 ⊔ (Δ.Qs 1 ⊔ σ.Ps r 0) := by
@@ -240,7 +233,7 @@ theorem Y_eq : V ⊓ oddCoreIn (Kp σ r) = Δ.Q 2 ⊔ (Δ.Qs 1 ⊔ σ.Ps r 0) :=
       simpa using this
     have hq₂n : q₂⁻¹ ∈ Subgroup.normalizer
         ((Δ.Qs 1 ⊔ σ.Ps r 0 : Subgroup G) : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply od_mem_normalizer_of_conj_subset
       intro b hb
       have hbY : b ∈ V ⊓ oddCoreIn (Kp σ r) := sup_le h.Qs1_le_Y h.Ps_le_Y hb
       have hc := h.commutator_mem ((V ⊓ oddCoreIn (Kp σ r)).inv_mem (h.Q2_le_Y hq₂)) hbY
@@ -256,14 +249,14 @@ theorem card_Y : Nat.card (V ⊓ oddCoreIn (Kp σ r) : Subgroup G) =
     σ.q ^ 2 * Nat.card (σ.Ps r 0) := by
   have hn : Δ.Q 2 ≤ Subgroup.normalizer ((Δ.Qs 1 ⊔ σ.Ps r 0 : Subgroup G) : Set G) := by
     intro u hu
-    apply mem_normalizer_of_conj_mem
+    apply od_mem_normalizer_of_conj_subset
     intro b hb
     have hbY : b ∈ V ⊓ oddCoreIn (Kp σ r) := sup_le h.Qs1_le_Y h.Ps_le_Y hb
     have hc := h.commutator_mem (h.Q2_le_Y hu) hbY
     have e : u * b * u⁻¹ = (u * b * u⁻¹ * b⁻¹) * b := by group
     rw [e]
     exact (Δ.Qs 1 ⊔ σ.Ps r 0).mul_mem ((le_sup_right : σ.Ps r 0 ≤ Δ.Qs 1 ⊔ σ.Ps r 0) hc) hb
-  rw [h.Y_eq, card_sup_of_inf_eq_bot hn (by rw [inf_comm]; exact h.Qs1_sup_Ps_inf_Q2),
+  rw [h.Y_eq, card_sup_mul hn (by rw [inf_comm]; exact h.Qs1_sup_Ps_inf_Q2),
     h.card_Qs1_sup_Ps, card_Q Δ h.deltaEps, pow_two, mul_assoc]
 
 theorem J_faithful : ∀ j ∈ Δ.J, (∀ y ∈ V ⊓ oddCoreIn (Kp σ r),
@@ -300,7 +293,7 @@ theorem J_faithful : ∀ j ∈ Δ.J, (∀ y ∈ V ⊓ oddCoreIn (Kp σ r),
   have hK₀J : K₀ ≤ Δ.J := fun j hj => hj.1
   have hJK₀ : Δ.J ≤ Subgroup.normalizer (K₀ : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply od_mem_normalizer_of_conj_subset
     rintro j ⟨hj, hj'⟩
     refine ⟨Δ.J.mul_mem (Δ.J.mul_mem hg hj) (Δ.J.inv_mem hg), fun y hy => ?_⟩
     have hy' : g⁻¹ * y * g ∈ Y := by
@@ -328,7 +321,7 @@ theorem J_faithful : ∀ j ∈ Δ.J, (∀ y ∈ V ⊓ oddCoreIn (Kp σ r),
     apply hu1
     apply Subtype.ext
     exact mem_of_sq_mem (X := ⊥)
-      (odd_orderOf_of_mem (odd_card_of_isPGroup Δ.prime Δ.ne_two (Δ.Q_pgroup 2).1) u.2)
+      (odd_orderOf_of_odd_card (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two (Δ.Q_pgroup 2).1) u.2)
       (by rw [h2]; exact Subgroup.one_mem _)
   rcases normal_eq_or_le hσ Δ (J_inf_ON Δ hδq) hK₀J hJK₀ with hK | hK
   · exact absurd (hK ▸ x_mem_J hσ Δ (J_inf_ON Δ hδq)) hxK
@@ -362,17 +355,17 @@ theorem Vstar_le_centralizer_Ps0 :
   match i with
   | 0 =>
     intro u hu
-    have : u ∈ comp σ V 0 := comp_mono h.Vstar_le_V 0 hu
+    have : u ∈ comp σ V 0 := Conjugacy.comp_mono h.Vstar_le_V 0 hu
     rw [h.comp_V_zero] at this
     exact R0_le_centralizer_Ps0 Δ this
   | 1 =>
     intro u hu
-    have : u ∈ comp σ V 1 := comp_mono h.Vstar_le_V 1 hu
+    have : u ∈ comp σ V 1 := Conjugacy.comp_mono h.Vstar_le_V 1 hu
     rw [h.comp_V_one] at this
     exact h.Qs1_le_centralizer_Ps0 this
   | 2 =>
     intro u hu
-    have : u ∈ comp σ V 2 := comp_mono h.Vstar_le_V 2 hu
+    have : u ∈ comp σ V 2 := Conjugacy.comp_mono h.Vstar_le_V 2 hu
     rw [h.comp_V_two] at this
     exact h.Q2_le_centralizer_Ps0 this
 
@@ -408,19 +401,19 @@ theorem Zv_eq : pCoreIn r (V ⊔ σ.C) ⊓ Subgroup.centralizer (pCoreIn r (V �
       have := h.Vstar_inf_C.le h₀
       exact this
     have hv₁ : v₁ ∈ R Δ 0 := by
-      have := comp_mono h.Vstar_le_V 0 h₁
+      have := Conjugacy.comp_mono h.Vstar_le_V 0 h₁
       rw [h.comp_V_zero] at this
       exact this
     have hv₂ : v₂ ∈ Δ.Qs 1 := by
-      have := comp_mono h.Vstar_le_V 1 h₂
+      have := Conjugacy.comp_mono h.Vstar_le_V 1 h₂
       rw [h.comp_V_one] at this
       exact this
     have hv₃ : v₃ ∈ Δ.Q 2 := by
-      have := comp_mono h.Vstar_le_V 2 h₃
+      have := Conjugacy.comp_mono h.Vstar_le_V 2 h₃
       rw [h.comp_V_two] at this
       exact this
-    obtain ⟨q₀, hq₀, p₀, hp₀, hv₁e⟩ := (mem_sup_iff_of_le_normalizer
-      ((Q_le_Ns Δ hσ 0).trans (le_normalizer_pCoreIn r _))).mp hv₁
+    obtain ⟨q₀, hq₀, p₀, hp₀, hv₁e⟩ := (mem_sup_iff_mul_of_le_normalizer
+      ((Q_le_Ns Δ hσ 0).trans (Conjugacy.le_normalizer_pCoreIn r _))).mp hv₁
     set y' := p₀ * v₂ * v₃ with hy'
     have hy'Y : y' ∈ Y := Y.mul_mem (Y.mul_mem (h.Ps_le_Y hp₀) (h.Qs1_le_Y hv₂)) (h.Q2_le_Y hv₃)
     have hve : v₀ * v₁ * v₂ * v₃ = q₀ * y' := by rw [hv₀, ← hv₁e, hy']; group

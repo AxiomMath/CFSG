@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W19SixSix
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,17 +16,9 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem mem_normalizer_inf {x : G} {P Q : Subgroup G} (hP : x ∈ normalizer (P : Set G))
-    (hQ : x ∈ normalizer (Q : Set G)) : x ∈ normalizer ((P ⊓ Q : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.1 hP y,
-    Subgroup.mem_normalizer_iff.1 hQ y]
-
 private theorem mem_normalizer_sup {x : G} {P Q : Subgroup G} (hP : x ∈ normalizer (P : Set G))
     (hQ : x ∈ normalizer (Q : Set G)) : x ∈ normalizer ((P ⊔ Q : Subgroup G) : Set G) := by
-  apply E1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   have hle : P ⊔ Q ≤ (P ⊔ Q).comap (MulAut.conj x).toMonoidHom := by
     refine sup_le (fun z hz => ?_) (fun z hz => ?_)
@@ -34,15 +28,6 @@ private theorem mem_normalizer_sup {x : G} {P Q : Subgroup G} (hP : x ∈ normal
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 hQ z).1 hz)
   have := hle hy
   rwa [Subgroup.mem_comap] at this
-
-theorem pCoreOf_inf_le_pCoreOf {J K : Subgroup G} (hKJ : K ≤ J) :
-    pCoreOf 2 J ⊓ K ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J).to_le inf_le_left)
-  intro k hk
-  exact mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 J (hKJ hk))
-    (Subgroup.le_normalizer hk)
 
 section K0
 
@@ -94,12 +79,12 @@ theorem pCoreOf_le_pCoreOf_J193 (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X
 theorem not_A_le_pCoreOf_J193 (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K) :
     ¬ conjSubgroup V g ≤ pCoreOf 2 (J193 D X (conjSubgroup V g) K) := fun h =>
   hc.not_A_le_pCoreOf c
-    ((le_inf h (hc.A_le_K c)).trans (pCoreOf_inf_le_pCoreOf hc.K_le_J193))
+    ((le_inf h (hc.A_le_K c)).trans (H13.L32A.C.pCoreOf_inf_le_of_le hc.K_le_J193))
 
 theorem inf_pCoreOf_J193_le (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K) :
     conjSubgroup V g ⊓ pCoreOf 2 (J193 D X (conjSubgroup V g) K) ≤
       conjSubgroup V g ⊓ pCoreOf 2 K := fun _x hx =>
-  Subgroup.mem_inf.2 ⟨hx.1, pCoreOf_inf_le_pCoreOf hc.K_le_J193 ⟨hx.2, hc.A_le_K c hx.1⟩⟩
+  Subgroup.mem_inf.2 ⟨hx.1, H13.L32A.C.pCoreOf_inf_le_of_le hc.K_le_J193 ⟨hx.2, hc.A_le_K c hx.1⟩⟩
 
 theorem pCoreOf_K0193_le (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K) :
     pCoreOf 2 (K0193 D X (conjSubgroup V g) K) ≤ pCoreOf 2 K := by
@@ -118,7 +103,7 @@ theorem K0193_inf_pCoreOf_le (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g 
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le inf_le_right)
   intro k hk
   have hkK : k ∈ K := hc.K0193_le_K c hk
-  exact mem_normalizer_inf (le_normalizer_K0193 hc.le_H hkK)
+  exact mem_normalizer_inf_of (le_normalizer_K0193 hc.le_H hkK)
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hkK)
 
 theorem inf_pCoreOf_le_pCoreOf_K0193 (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K) :
@@ -160,7 +145,7 @@ theorem A_le_normalizer_sup (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K
   intro a ha
   refine mem_normalizer_sup ?_ (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 J (hAJ ha))
   rw [← hded]
-  exact mem_normalizer_inf (hN1 ha) (Subgroup.le_normalizer (hAJ ha))
+  exact mem_normalizer_inf_of (hN1 ha) (Subgroup.le_normalizer (hAJ ha))
 
 theorem p_le_card_inf_J193 (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K) :
     p ≤ Nat.card ↥(X ⊓ J193 D X (conjSubgroup V g) K) := by

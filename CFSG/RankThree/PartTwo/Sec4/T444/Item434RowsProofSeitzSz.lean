@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.BridgeSuzuki
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.SteinbergR3ESuzukiFieldSplitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,25 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Item434RowsProof
 open CFSG CFSG.Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central_left {X : Type*} [Group X] {z x y : X}
-    (hz : z ∈ Subgroup.center X) : ⁅z * x, y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  have h := Subgroup.mem_center_iff.mp hz (x * y * x⁻¹)
-  calc z * x * y * (x⁻¹ * z⁻¹) * y⁻¹ = z * (x * y * x⁻¹) * z⁻¹ * y⁻¹ := by group
-    _ = (x * y * x⁻¹) * z * z⁻¹ * y⁻¹ := by rw [← h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {X : Type*} [Group X] {z x y : X}
-    (hz : z ∈ Subgroup.center X) : ⁅x, z * y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  have h1 := Subgroup.mem_center_iff.mp hz x
-  have h2 := Subgroup.mem_center_iff.mp hz (x * y * x⁻¹ * y⁻¹)
-  calc x * (z * y) * x⁻¹ * (y⁻¹ * z⁻¹) = (x * z) * y * x⁻¹ * y⁻¹ * z⁻¹ := by group
-    _ = z * x * y * x⁻¹ * y⁻¹ * z⁻¹ := by rw [h1]
-    _ = z * (x * y * x⁻¹ * y⁻¹) * z⁻¹ := by group
-    _ = (x * y * x⁻¹ * y⁻¹) * z * z⁻¹ := by rw [← h2]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 theorem center_eq_bot_of_coprime_quotient {X : Type} [Group X] [Finite X]
     (hq : IsQuasisimple X) (hZ3 : IsPGroup 3 (Subgroup.center X))
@@ -55,7 +37,7 @@ theorem center_eq_bot_of_coprime_quotient {X : Type} [Group X] [Finite X]
     intro x _ y _
     obtain ⟨z₁, hz₁, h₁, hh₁, rfl⟩ := hzh x
     obtain ⟨z₂, hz₂, h₂, hh₂, rfl⟩ := hzh y
-    rw [commutatorElement_mul_central_left hz₁, commutatorElement_mul_central_right hz₂,
+    rw [comm_central_mul_left hz₁, ClassicalInvolution.ModelFacts.OddCover.comm_mul_central_left hz₂,
       commutatorElement_def]
     exact H.mul_mem (H.mul_mem (H.mul_mem hh₁ hh₂) (H.inv_mem hh₁)) (H.inv_mem hh₂)
   have hHtop : H = ⊤ := by

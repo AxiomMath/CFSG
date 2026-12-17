@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QThLift
 public import CFSG.LargeExtraspecial.AS35QIxBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_conj_of_lift (S : Setting G) {W x : G} (hWM : W ∈ S.M) (hxM : x
       AS35QTh.cl_conj2_Zh hWM hq, hcl, zeta_cube hfpf]
     have h := hfpf w
     calc w = S.rhoL hWM (S.rhoL hWM w) + S.rhoL hWM w + w + w := by rw [h, zero_add]
-      _ = _ := by rw [add_assoc _ w w, AS35QTh.add_self_V, add_zero, add_comm]
+      _ = _ := by rw [add_assoc _ w w, f2_add_self, add_zero, add_comm]
   rcases (S.cl_eq_cl_iff huQ hwQ).mp hc with h | h
   · refine ⟨q, hq, ?_⟩
     calc q * W * q⁻¹ = W * (W⁻¹ * q * W * q⁻¹) := by group

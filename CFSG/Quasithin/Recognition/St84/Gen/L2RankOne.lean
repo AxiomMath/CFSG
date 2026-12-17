@@ -9,7 +9,6 @@ import CFSG.Quasithin.EmptyFaithful.SzN6Borel
 import CFSG.Walter.PSL2Facts.Even
 import Mathlib.Tactic.Group
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.Quasithin.Background.A3ComponentsCore
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.Quasithin.Background.F2Equiv
@@ -33,7 +32,6 @@ import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -59,11 +57,9 @@ import CFSG.Quasithin.Vol2.Ch1Local
 import CFSG.Quasithin.Vol2.KGNatCoord
 import CFSG.Sporadic.Schreier.J4SSylow
 import CFSG.Walter.Defs
-import Certificates.Certificate8026Base
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -81,7 +77,7 @@ private theorem commutator_mem_utri_of_mem_borel {F : Type} [Field F] [Finite F]
   have hUB : utri F ≤ B := utri_le_borel
   have hTB : torus F ≤ B := torus_le_borel
   have : Subgroup.Normal ((utri F).subgroupOf B) :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (hLE := borel_le_normalizer_utri)
+    Subgroup.normal_subgroupOf_of_le_normalizer (hLE := E1.RootLift.borel_le_normalizer_utri)
   have hsup : (utri F).subgroupOf B ⊔ (torus F).subgroupOf B = ⊤ := by
     rw [← Subgroup.subgroupOf_sup hUB hTB]
     change (utri F ⊔ torus F).subgroupOf (borel F) = ⊤
@@ -114,11 +110,11 @@ private theorem isRankOneSylow_sl2 {F : Type} [Field F] [Finite F] [CharP F 2] :
   · intro x hx y hy
     have hx' : g⁻¹ * x * g ∈ Subgroup.normalizer (utri F : Set (SL(2, F))) := by
       rw [← hg] at hx
-      exact (mem_normalizer_conjSubgroup (T := utri F) (g := g) (x := x)).mp hx
+      exact (CGT.T75JM.mem_normalizer_conj (T := utri F) (s := g) (x := x)).mp hx
     have hy' : g⁻¹ * y * g ∈ Subgroup.normalizer (utri F : Set (SL(2, F))) := by
       rw [← hg] at hy
-      exact (mem_normalizer_conjSubgroup (T := utri F) (g := g) (x := y)).mp hy
-    rw [normalizer_utri_eq_borel] at hx' hy'
+      exact (CGT.T75JM.mem_normalizer_conj (T := utri F) (s := g) (x := y)).mp hy
+    rw [CGT.Timmesfeld75.normalizer_utri] at hx' hy'
     have hcomm := commutator_mem_utri_of_mem_borel hx' hy'
     rw [← hg]
     refine (CFSG.CGT.Timmesfeld75.mem_conjSubgroup (g := g) (T := utri F)).mpr ?_

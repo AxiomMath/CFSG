@@ -4,6 +4,7 @@ public import CFSG.Monster.GMS.Extraspecial
 public import CFSG.Monster.GMS.Facts.Co1Module
 public import CFSG.Monster.GMS.TwoCentral
 public import CFSG.Sporadic.Co1
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -28,20 +29,6 @@ private theorem exists_of (v : Additive (Group.Abelianization P)) :
   change Additive.ofMul (QuotientGroup.mk q : Group.Abelianization P) = v
   rw [hq]
   rfl
-
-private theorem mulAut_apply_eq_of_mem_center {Q : Type*} [Group Q]
-    (hcard : Nat.card (Subgroup.center Q) = 2) (ψ : MulAut Q) {a : Q}
-    (ha : a ∈ Subgroup.center Q) : ψ a = a := by
-  have hψa : ψ a ∈ Subgroup.center Q := Subgroup.mem_center_iff.mpr fun r => by
-    obtain ⟨s, rfl⟩ := ψ.surjective r
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp ha s]
-  by_cases h1 : a = 1
-  · rw [h1, map_one]
-  · have hne : (⟨ψ a, hψa⟩ : Subgroup.center Q) ≠ 1 := fun h => h1 (ψ.injective
-      ((congrArg Subtype.val h).trans (map_one ψ).symm))
-    have hne' : (⟨a, ha⟩ : Subgroup.center Q) ≠ 1 := fun h => h1 (congrArg Subtype.val h)
-    obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.center Q)).1 hcard
-    exact congrArg Subtype.val ((hy _ hne).trans (hy _ hne').symm)
 
 theorem exists_vec_of_extraspecial
     (h13 : Co1ModuleUniqueness) [Finite H]

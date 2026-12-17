@@ -146,7 +146,7 @@ theorem smallCfour_outer_subgroup_generators
     (Q : Subgroup (ResidualRing 1)ˣ) (hle : Q ≤ smallCfourSylow)
     (hpgroup : IsPGroup 2 Q) (houter : ¬ Q ≤ smallCfourEvenSubgroup) :
     pGeneratorRank 2 Q ≤ 3 ∧ (pGeneratorRank 2 Q = 3 → smallCfourEvenUnit smallCfourUpper ∈ Q) := by
-  obtain ⟨u, hu, houtside⟩ := IsConcreteLE.not_le_iff_exists.mp houter
+  obtain ⟨u, hu, houtside⟩ := not_le_iff_exists_mem_notMem.mp houter
   let outer : Q := ⟨u, hu⟩
   let W := binaryHomRange (smallCfourEvenLeadingHom Q)
   let D := W.map smallCfourShearDifference
@@ -171,7 +171,7 @@ theorem smallCfour_sylow_eq_of_contains_even_and_outer
     (H : Subgroup (ResidualRing 1)ˣ) (hle : H ≤ smallCfourSylow)
     (heven : smallCfourEvenSubgroup ≤ H) (houter : ¬ H ≤ smallCfourEvenSubgroup) :
     H = smallCfourSylow := by
-  obtain ⟨u, hu, houtside⟩ := IsConcreteLE.not_le_iff_exists.mp houter
+  obtain ⟨u, hu, houtside⟩ := not_le_iff_exists_mem_notMem.mp houter
   have hresidueU : Units.map smallCfourBinaryHom.toMonoidHom u = smallCfourBinaryShear := by
     apply Units.ext
     rcases (smallCfourSylow_mem u).mp (hle hu) with h | h
@@ -195,7 +195,7 @@ theorem smallCfourEvenLeadingHom_stable
     ∀ x ∈ binaryHomRange (smallCfourEvenLeadingHom H),
       smallCfourBinaryShear.val * x * smallCfourBinaryShear.val ∈
         binaryHomRange (smallCfourEvenLeadingHom H) := by
-  obtain ⟨u, hu, houtside⟩ := IsConcreteLE.not_le_iff_exists.mp houter
+  obtain ⟨u, hu, houtside⟩ := not_le_iff_exists_mem_notMem.mp houter
   let outer : H := ⟨u, hu⟩
   intro x hx
   obtain ⟨v, hv⟩ := (binaryHomRange_mem _ _).mp hx

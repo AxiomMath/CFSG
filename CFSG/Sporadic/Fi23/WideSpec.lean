@@ -3,6 +3,9 @@ module
 public import Certificates.Data.CFSGNative.Fi23.Wide
 public import Certificates.Data.CFSGNative.F3.Sep
 public import CFSG.F3.ConjSpec
+import CFSG.Init.Data.UInt.BasicAux
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -12,9 +15,6 @@ open CFSG.F3.Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 
 @[expose] def limb (x0 x1 x2 x3 : UInt64) (l : ℕ) : UInt64 :=
   if l = 0 then x0 else if l = 1 then x1 else if l = 2 then x2 else if l = 3 then x3 else 0
-
-theorem testBit_toNat_ge (x : UInt64) {i : ℕ} (hi : 64 ≤ i) : x.toNat.testBit i = false :=
-  Nat.testBit_eq_false_of_lt (lt_of_lt_of_le x.toNat_lt (Nat.pow_le_pow_right (by norm_num) hi))
 
 theorem testBit_join (x0 x1 x2 x3 : UInt64) (j : ℕ) :
     (join x0 x1 x2 x3).testBit j = (limb x0 x1 x2 x3 (j / 64)).toNat.testBit (j % 64) := by
@@ -124,12 +124,6 @@ theorem W.toV_inj {a b : W} (h : a.toV = b.toV) : a = b := by
   cases a; cases b
   simp_all
 
-theorem uint64_ne_zero (y : UInt64) : (y != 0) = (y.toNat != 0) := by
-  by_cases h : y = 0
-  · subst h; rfl
-  · have : y.toNat ≠ 0 := fun e => h (UInt64.toNat_inj.1 (by rw [e]; rfl))
-    rw [bne_iff_ne.2 h, bne_iff_ne.2 this]
-
 theorem uint64_bit (x : UInt64) (j : ℕ) :
     ((x >>> (j &&& 63).toUInt64) &&& 1 != 0) = x.toNat.testBit (j % 64) := by
   have hj : j &&& 63 = j % 64 := by
@@ -140,20 +134,17 @@ theorem uint64_bit (x : UInt64) (j : ℕ) :
   have h1 : ((x >>> (j &&& 63).toUInt64) &&& 1).toNat = x.toNat >>> (j % 64) &&& 1 := by
     rw [UInt64.toNat_and, UInt64.toNat_shiftRight, hs, UInt64.toNat_one]
   unfold Nat.testBit
-  rw [Nat.land_comm 1, ← h1, uint64_ne_zero]
-
-theorem shiftRight_six (j : ℕ) : j >>> 6 = j / 64 := by
-  rw [Nat.shiftRight_eq_div_pow]
+  rw [Nat.land_comm 1, ← h1, KS.Fi22LH.bne_toNat]
 
 theorem W.limbP_eq (a : W) (l : ℕ) : a.limbP l = limb a.p0 a.p1 a.p2 a.p3 l := rfl
 
 theorem W.limbM_eq (a : W) (l : ℕ) : a.limbM l = limb a.m0 a.m1 a.m2 a.m3 l := rfl
 
 theorem W.bitP_eq (a : W) (j : ℕ) : a.bitP j = a.toV.p.testBit j := by
-  rw [W.bitP, uint64_bit, W.toV, testBit_join, shiftRight_six, W.limbP_eq]
+  rw [W.bitP, uint64_bit, W.toV, testBit_join, KC.FzUT.shr6, W.limbP_eq]
 
 theorem W.bitM_eq (a : W) (j : ℕ) : a.bitM j = a.toV.m.testBit j := by
-  rw [W.bitM, uint64_bit, W.toV, testBit_join, shiftRight_six, W.limbM_eq]
+  rw [W.bitM, uint64_bit, W.toV, testBit_join, KC.FzUT.shr6, W.limbM_eq]
 
 theorem toVM_getElem! (X : Array W) (j : ℕ) : (toVM X)[j]! = X[j]!.toV := by
   unfold toVM
@@ -410,10 +401,10 @@ theorem conjOrbitOKW_facts {d : ℕ} (hd : 192 ≤ d) (hd' : d < 256) {R A Ai B 
   have hwf : ∀ k < O.keys.size, RowsWF (toVM O.keys[k]!) := fun k hk' =>
     RowsWF.of_canonM (canonM_of_canonW hd hd' (hk k hk').1)
   have hinvo' : ∀ k < O.keys.size, ap O.alpha (ap O.alpha k) = k := fun k hk' => by
-    have := (allIn_eq_true.1 hinvo) k (Nat.zero_le _) hk'
+    have := (KS.PK.mth_allIn_iff.1 hinvo) k (Nat.zero_le _) hk'
     simpa using this
   have hord3' : ∀ k < O.keys.size, ap O.beta (ap O.beta (ap O.beta k)) = k := fun k hk' => by
-    have := (allIn_eq_true.1 hord3) k (Nat.zero_le _) hk'
+    have := (KS.PK.mth_allIn_iff.1 hord3) k (Nat.zero_le _) hk'
     simpa using this
   have hdirA : ∀ k < O.keys.size, ¬ ap O.alpha k < k →
       toMatW d O.keys[ap O.alpha k]! = toMatW d A * toMatW d O.keys[k]! * toMatW d Ai := by

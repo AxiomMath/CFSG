@@ -30,7 +30,7 @@ theorem formFb_eq {z : ℕ} {G GT : List ℕ}
     (hGT : ∀ k < 10, packM 16 (btr 16 16 (formGen z k)) = getLD 0 GT k) (v : ℕ) :
     formFb z v = formFbK G GT v := by
   rw [formFb, packN_eq_proved]
-  refine orN_congr fun k hk => ?_
+  refine CFSG.KC.CTIBq.Aux.orN_congr fun k hk => ?_
   congr 1
   rcases (by omega : k = 0 ∨ k = 1 ∨ 2 ≤ k) with rfl | rfl | h2
   · rw [formBlock, ite_eq_left_of_eq_true _ _ (eq_true rfl), packM_bxor_proved, packM_btr_proved,

@@ -395,7 +395,7 @@ theorem unitaryPointIdentification : UnitaryPointIdentification := by
       _ = p⁻¹ * tP w * p := by rw [hpz]
   have hMmap : M = (centralizer ({tP w} : Set ↥(timmesfeldPSU (w + 2)))).map
       (MulAut.conj p⁻¹).toMonoidHom := by
-    rw [hMz, hzconj, CFSG.centralizer_singleton_map, MulAut.conj_apply, inv_inv]
+    rw [hMz, hzconj, map_centralizer_singleton_eq, MulAut.conj_apply, inv_inv]
   exact ⟨(MulEquiv.subgroupCongr hMmap).trans
     (MulEquiv.subgroupMap (MulAut.conj p⁻¹) _).symm⟩
 

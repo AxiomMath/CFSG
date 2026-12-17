@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421B2Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2412f
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Cfg
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -86,7 +87,7 @@ theorem commutator_T_le_R (hn : n = 2) : ⁅T, T⁆ ≤ thompsonJ S := by
     exact (Subgroup.index_dvd_card _).trans h2
   have h2 : (thompsonJ S).relIndex T = (thompsonJ S).relIndex S * 2 := by
     rw [← E.idxTS hcfg]
-    exact (Subgroup.relIndex_mul_relIndex _ _ _ (thompsonJ_le_self S) hcfg.S_le_T).symm
+    exact (Subgroup.relIndex_mul_relIndex _ _ _ (Setup.Campbell.thompsonJ_le_self' S) hcfg.S_le_T).symm
   refine commutator_le_of_relIndex_dvd_four (E.TnR hcfg) ?_
   rw [h2]
   have := Nat.mul_dvd_mul h1 (dvd_refl 2)

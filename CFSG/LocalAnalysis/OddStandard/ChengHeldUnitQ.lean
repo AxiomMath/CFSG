@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.ChengHeldUnitSylow
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Fuse
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Open
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldUnitBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,13 +47,6 @@ theorem Chart4.alpha_eq_zero_of_isConj
   rw [hder] at hπ
   exact c.shape_pi_not_mem_zpowers (zpowers_le.2 (pow_mem (mem_zpowers c.t) 2) hπ)
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_eq_one {u : G} {n : ℕ} (hu : u ^ (2 ^ n) = 1) :
-    IsPGroup 2 (zpowers u) := by
-  have hdvd : orderOf u ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hu
-  obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, ha])
-
 theorem Chart4.exists_pow_four_eq_q (_c : Chart4 d α) (h : Hyp G A) {x : G} (hx : x ∈ d.Q)
     (hx4 : x ^ 4 ≠ 1) : ∃ u ∈ d.Q, u ^ 4 = d.q := by
   have hQp : IsPGroup 2 d.Q := d.X_sylow.isPGroup.to_inf_left
@@ -82,7 +77,7 @@ theorem Chart4.exists_pow_four_eq_q (_c : Chart4 d α) (h : Hyp G A) {x : G} (hx
     have : k - (k - 1) = 1 := by omega
     rw [this]
   rw [hpow]
-  exact eq_of_orderOf_two_of_isCyclic (d.Q_isCyclic h) (pow_mem hx _) (d.q_mem_Q h) hord d.q_ord
+  exact sec64_unique_inv (d.Q_isCyclic h) (pow_mem hx _) (d.q_mem_Q h) hord d.q_ord
 
 theorem Chart4.Q_le_zpowers_t_of_isConj
     (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A)
@@ -90,7 +85,7 @@ theorem Chart4.Q_le_zpowers_t_of_isConj
     (hc : Nat.card ↥(d.X ⊓ A ⊓ centralizer (A : Set G)) = 4) (hk : c.kinds = {Kind.unitary})
     (hfus : IsConj d.q c.pi) : d.Q ≤ zpowers c.t := by
   by_contra hnle
-  obtain ⟨x, hxQ, hxt⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨x, hxQ, hxt⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hx4 : x ^ 4 ≠ 1 := fun h4 => hxt (c.mem_zpowers_t_of_pow_four h hxQ h4)
   obtain ⟨u, huQ, hu4⟩ := c.exists_pow_four_eq_q h hxQ hx4
   obtain ⟨g, hg, hW, -⟩ := c.fuse_in_normalizer hα h hP hQ hS2 hc hfus
@@ -110,7 +105,7 @@ theorem Chart4.Q_le_zpowers_t_of_isConj
     simp only [inv_inv] at this
     rw [this, hu4, hg]
   have hu'2 : IsPGroup 2 (zpowers (g⁻¹ * u * g)) := by
-    refine isPGroup_zpowers_of_pow_eq_one (n := 3) ?_
+    refine ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 3) ?_
     have h8 : (g⁻¹ * u * g) ^ (2 ^ 3) = ((g⁻¹ * u * g) ^ 4) ^ 2 := by
       rw [← pow_mul]
       norm_num

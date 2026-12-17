@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch11SecU1Out3
 public import CFSG.Quasithin.Vol2.Ch11SecU1Sig1
 public import CFSG.Quasithin.Vol2.Ch11SecU1Sig2
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -116,7 +118,7 @@ theorem sigmaFacts_inr_gen {q₀ : ℕ} (hq₀ : IsOddPrimePower q₀)
       rw [incl_apply, SemidirectProduct.right_inl, SemidirectProduct.right_inr] at h1
       exact hσ1 h1.symm
   refine ⟨ι.range, le_inf hL₀L hL₀C, e.symm.isSimpleGroup, ?_, hN, hCL⟩
-  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_perfect (X := PSL2 K₀)
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isPerfect (X := PSL2 K₀)
   exact ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul, h]))⟩
 
 theorem sigmaPGammaL2_gen {K : Type} [Field K] [Finite K] {q₀ : ℕ}
@@ -127,7 +129,7 @@ theorem sigmaPGammaL2_gen {K : Type} [Field K] [Finite K] {q₀ : ℕ}
     obtain ⟨p, a, hp, hpodd, ha, hq₀p⟩ := hq₀
     exact ⟨p, 2 * a, hp, hpodd, by omega, by rw [hK, hq₀p]; ring⟩
   have : (pGammaL2PSLRange K).Normal := pGammaL2PSLRange_normal K hodd (by rw [hK]; nlinarith)
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd v hv hvr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd v hv hvr
   have hσ : orderOf v.right = 2 := by
     have h2 : v ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [hv])
     have h3 : v.right ^ 2 = 1 := by

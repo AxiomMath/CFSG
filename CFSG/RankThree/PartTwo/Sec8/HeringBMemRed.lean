@@ -12,6 +12,12 @@ import CFSG.RankThree.PartOne.N143.SectionGroup
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.KFacts.K72LStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.CGT.Timmesfeld75.CentralQuotient
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -32,7 +38,7 @@ theorem mem_normalizer_imageModTheta {Y H : Subgroup G} {s : Y}
       Subgroup.normalizer ((imageModTheta Y H : Subgroup (Y ⧸ aschbacherSolvableCore 3 Y)) :
         Set (Y ⧸ aschbacherSolvableCore 3 Y)) :=
   Subgroup.le_normalizer_map (QuotientGroup.mk' (aschbacherSolvableCore 3 Y))
-    ⟨s, Item812Res12.mem_normalizer_subgroupOf hs, rfl⟩
+    ⟨s, uc22pwex_mem_normalizer_subgroupOf hs, rfl⟩
 
 end Norm
 
@@ -238,10 +244,10 @@ theorem dataV (h45 : Sec4.Item4_5) (h : Sec8Final G A c L a b X Y n)
     exact Subgroup.subset_closure ⟨hQC hq, k, by simpa using congrArg Subtype.val hk⟩
   have hQY : Q ≤ Y := hQI.trans (le_sup_left.trans h.le_Y)
   have hAH : A ≤ Subgroup.centralizer ({a} : Set G) :=
-    Item87Proof.le_centralizer_of_isElemAbelian hAab haA
+    LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hAab haA
   have hAfix : ∀ Z ∈ thetaComponentsAt 3 a, A ≤ Subgroup.normalizer (Z : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsIn_of_item4_5 h45
-      (hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG h.a_ne_one)) hAH hAab
+      (hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG h.a_ne_one)) hAH hAab
       ⟨4, by norm_num, by rw [h.card_eq]; norm_num⟩
   have hθ3 : ¬ 3 ∣ Nat.card ((aschbacherSolvableCore 3 Y).map Y.subtype) := by
     rw [Subgroup.card_map_of_injective Y.subtype_injective]
@@ -364,17 +370,6 @@ section Lifts
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a b : G}
   {X Y : Subgroup G} {n : ℕ}
 
-theorem mem_normalizer_zpowers_of_commute {g b : G} (h : g * b = b * g) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
-  Subgroup.mem_normalizer_fintype fun x hx => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have : g * b ^ k * g⁻¹ = b ^ k := by
-      have h1 : g * b ^ k = b ^ k * g := (Commute.zpow_right (show Commute g b from h) k).eq
-      rw [h1]
-      group
-    rw [this]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) k
-
 theorem mem_normalizer_of_centralizes_u (h : Sec8Final G A c L a b X Y n) {yb zb : G}
     (hyb : yb ∈ A ⊓ Y) (hzb : zb ∈ Subgroup.zpowers a) (hbe : zb * yb = b)
     {s : Y ⧸ aschbacherSolvableCore 3 Y}
@@ -389,13 +384,13 @@ theorem mem_normalizer_of_centralizes_u (h : Sec8Final G A c L a b X Y n) {yb zb
   classical
   have hAab := h.mem_partTwoF.1
   have hEab : CFSG.Assembly.IsElemAbelian 3 (A ⊓ Y : Subgroup G) :=
-    Item812Res4.isElemAbelian_of_le hAab inf_le_left
+    HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab inf_le_left
   have hEp : IsPGroup 3 ((A ⊓ Y : Subgroup G).subgroupOf Y) :=
-    (Item812Res4.isPGroup_of_isElemAbelian hEab).comap_subtype
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEab).comap_subtype
   obtain ⟨t, htN, hts⟩ := exists_lift_of_mem_normalizer
-    (Item812Res4.not_dvd_card_core Y) hEp hs
+    (KFacts.not_three_dvd_card_aschbacherSolvableCore Y) hEp hs
   have htE : (t : G) ∈ Subgroup.normalizer ((A ⊓ Y : Subgroup G) : Set G) :=
-    Item812Res12.mem_normalizer_of_subgroupOf inf_le_right htN
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf inf_le_right htN
   have hta : (t : G) * a = a * t := Subgroup.mem_centralizer_singleton_iff.mp
     (le_centralizer_of_mem_thetaComponentsAt_three h.mem_thetaComponentsAt_Y t.2)
   have htz : (t : G) * zb = zb * t := by
@@ -419,12 +414,12 @@ theorem mem_normalizer_of_centralizes_u (h : Sec8Final G A c L a b X Y n) {yb zb
     exact (Commute.mul_right (show Commute (t : G) zb from htz)
       (show Commute (t : G) yb from htyb)).eq
   have htX : (t : G) ∈ Subgroup.normalizer (X : Set G) :=
-    fin812XNormal G A c L a b X Y n h (mem_normalizer_zpowers_of_commute htb)
+    fin812XNormal G A c L a b X Y n h (mem_normalizer_zpowers_of_central htb)
   have htA : (t : G) ∈ Subgroup.normalizer (A : Set G) := by
     have := mem_normalizer_zpowers_sup htE hta
     rwa [Item812Res6.zpowers_sup_inf_eq h] at this
   have htB := mem_normalizer_sec8B htA htX
-  have htBE := mem_normalizer_inf htB htE
+  have htBE := mem_normalizer_inf_C htB htE
   rw [← hts]
   exact mem_normalizer_imageModTheta htBE
 
@@ -444,11 +439,11 @@ theorem mem_normalizer_of_centralizes_v (h45 : Sec4.Item4_5) (h : Sec8Final G A 
   have hG := h.toTheoremFourHyp
   have hAab := h.mem_partTwoF.1
   have hEab : CFSG.Assembly.IsElemAbelian 3 (A ⊓ Y : Subgroup G) :=
-    Item812Res4.isElemAbelian_of_le hAab inf_le_left
+    HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab inf_le_left
   have hEp : IsPGroup 3 ((A ⊓ Y : Subgroup G).subgroupOf Y) :=
-    (Item812Res4.isPGroup_of_isElemAbelian hEab).comap_subtype
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEab).comap_subtype
   obtain ⟨t₀, ht₀N, ht₀s⟩ := exists_lift_of_mem_normalizer
-    (Item812Res4.not_dvd_card_core Y) hEp hg
+    (KFacts.not_three_dvd_card_aschbacherSolvableCore Y) hEp hg
   obtain ⟨k, hk⟩ := hg3
   obtain ⟨p, ⟨e, hpe⟩, hpφ, u, hpu⟩ := exists_three_pow_lift
     (QuotientGroup.mk' (aschbacherSolvableCore 3 Y)) (x := t₀) (k := k)
@@ -456,7 +451,7 @@ theorem mem_normalizer_of_centralizes_v (h45 : Sec4.Item4_5) (h : Sec8Final G A 
   have htN : p ∈ Subgroup.normalizer (((A ⊓ Y : Subgroup G).subgroupOf Y : Subgroup Y) : Set Y) :=
     hpu ▸ Subgroup.pow_mem _ ht₀N u
   have htE : (p : G) ∈ Subgroup.normalizer ((A ⊓ Y : Subgroup G) : Set G) :=
-    Item812Res12.mem_normalizer_of_subgroupOf inf_le_right htN
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf inf_le_right htN
   have hpa : (p : G) * a = a * p := Subgroup.mem_centralizer_singleton_iff.mp
     (le_centralizer_of_mem_thetaComponentsAt_three h.mem_thetaComponentsAt_Y p.2)
   have hpz : (p : G) * zc = zc * p := by
@@ -500,7 +495,7 @@ theorem mem_normalizer_of_centralizes_v (h45 : Sec4.Item4_5) (h : Sec8Final G A 
   have htB : (p : G) ∈ Subgroup.normalizer ((sec8B A X : Subgroup G) : Set G) := by
     rw [h.item811 c L h.pairRel]
     exact mem_normalizer_sec8B htA hpL
-  have htBE := mem_normalizer_inf htB htE
+  have htBE := mem_normalizer_inf_C htB htE
   have hpg : QuotientGroup.mk' (aschbacherSolvableCore 3 Y) p = g := by rw [hpφ, ht₀s]
   rw [← hpg]
   exact mem_normalizer_imageModTheta htBE
@@ -518,9 +513,9 @@ theorem fin812BMemYU_of_k (h45 : Sec4.Item4_5) (h84 : Pair84A) (hC : KF812U3Cent
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 Y) with hπ
   have hAab := h.mem_partTwoF.1
   have hEabG : CFSG.Assembly.IsElemAbelian 3 (A ⊓ Y : Subgroup G) :=
-    Item812Res4.isElemAbelian_of_le hAab inf_le_left
+    HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab inf_le_left
   have hEab : CFSG.Assembly.IsElemAbelian 3 (imageModTheta Y (A ⊓ Y)) :=
-    Item812Res11.isElemAbelian_map' (Item812Res4.isElemAbelian_subgroupOf Y hEabG) _
+    CGT.Timmesfeld75.isElemAbelian_map_of_hom (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_subgroupOf Y hEabG) _
   have hE27 : Nat.card (imageModTheta Y (A ⊓ Y)) = 27 := by
     rw [Item812Res11.card_imageModTheta_of_pow inf_le_right (fun x hx => hAab.2 x hx.1),
       Item812Res8.card_inf_Y h]

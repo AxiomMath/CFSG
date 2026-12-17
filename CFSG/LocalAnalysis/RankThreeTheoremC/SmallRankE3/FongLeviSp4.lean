@@ -140,7 +140,7 @@ theorem b2_false {A : Type} [Group A] [Finite A] {K K₀ B : Subgroup A} {z : A}
   obtain ⟨e⟩ := e
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = 2 ^ q.exponent := by
     rw [CFSG.Models.card_fixedField_of (TauCeti.LieTypeIndex.characteristic_B 2 q)
       (TauCeti.LieTypeIndex.fieldExponent_B 2 q), hq2]

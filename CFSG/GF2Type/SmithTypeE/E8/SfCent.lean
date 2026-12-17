@@ -95,7 +95,7 @@ theorem weylElt_mem_centThetaGL_iff (i : Fin (Tag.rank .E7)) :
     weylElt .E7 (ZMod 2) i 1 ∈ centThetaGL ↔ i ≠ e7n1 := by
   have hn : nC .E7 (ZMod 2) i = nWC .E7 (ZMod 2) (simple .E7 i) :=
     Subtype.ext (canonicalRep_simple (coxeterSystem .E7) (ZMod 2) i).symm
-  have hconj := nWC_mul_xtheta_mul_inv (simple .E7 i)
+  have hconj := F.nWC_mul_xtheta_mul_inv (simple .E7 i)
   rw [← hn, simple_smul] at hconj
   rw [mem_centThetaGL]
   constructor

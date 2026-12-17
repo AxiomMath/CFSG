@@ -398,8 +398,6 @@ theorem suppLt_labVec3_labE (t : ℕ) : SuppLt 7 (labVec3 d (labE t)) := by
   rcases labE_cases t with h | h | h | h <;> rw [h] <;>
     exact suppLt_labVec3 (by decide) (by decide) (by decide)
 
-theorem labBounded_labE' (hd : 7 ≤ d) (t : ℕ) : LabBounded d (labE t) := labBounded_labE hd t
-
 theorem labVec3_eq_three_single {i₀ i₁ i₂ : Fin d} {a b c : ℤ}
     (h0 : a = ((i₀ : ℕ) : ℤ) + 1) (h1 : b = ((i₁ : ℕ) : ℤ) + 1) (h2 : c = ((i₂ : ℕ) : ℤ) + 1) :
     labVec3 d (a, b, c) = Pi.single i₀ 1 + Pi.single i₁ 1 + Pi.single i₂ 1 := by
@@ -517,7 +515,7 @@ theorem no_defect_extension_of_normalized (hd : 10 ≤ d) {t : ℕ}
   have hbdA : LabBounded d labA := labBounded_labA' (by omega)
   have hbdB : LabBounded d labB := labBounded_labB' (by omega)
   have hbdC : LabBounded d labC := labBounded_labC' (by omega)
-  have hbdE : LabBounded d (labE t) := labBounded_labE' h7 t
+  have hbdE : LabBounded d (labE t) := CFSG.FeitThompson.labBounded_labE h7 t
   have hmem : (t, U, V, W) ∈ defectTable := by
     refine defectTriple_mem_defectTable ht hU hV hW
       ⟨?_, ?_, ?_, ?_⟩ ⟨?_, ?_, ?_, ?_, ?_⟩ ⟨?_, ?_, ?_, ?_, ?_, ?_⟩

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614Wreath
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankCase
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,7 +80,7 @@ theorem le_of_three_dvd_relIndex (hS : Setting G) (hU0 : FullCoreLocal G) (hD2 :
     have := Nat.le_of_dvd Nat.card_pos hQc
     rw [← h, hBc] at this
     omega
-  have hBN := pGroup_proper_subgroup_lt_internal_normalizer 3 Nat.prime_three Q B hQ3 hBQ'
+  have hBN := pgroup_normalizer_strict_growth 3 Nat.prime_three Q B hQ3 hBQ'
   exact le_of_twentySeven_le_card hS hU0 hD2 hsit hsolv e hH (inf_le_left.trans hQH)
     (inf_le_right.trans (normalizer_plane_le hS hU0 hsit hx hz)) (hQ3.to_le inf_le_left)
     (reduce614_twentySeven_le_card (hQ3.to_le inf_le_left) hBN hBc)

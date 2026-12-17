@@ -29,7 +29,7 @@ variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2
 theorem TightLargeHyp.card_core (hL : TightLargeHyp n Y R S t) (hO : TightOddCent t) :
     Nat.card ↥(tightCore R) = 8 := by
   have h2R : IsPGroup 2 R := hL.datum.isPGroup_of_oddCent hO
-  rw [tightCore_eq_self_of_isPGroup h2R]
+  rw [TA3.tightCore_eq_of_pGroup h2R]
   have htop : (S : Subgroup R) = ⊤ :=
     le_antisymm le_top (S.maximal_isPGroup.le_of_ge (h2R.to_subgroup ⊤) le_top)
   have e : Nat.card ↥(S : Subgroup R) = Nat.card (QuaternionGroup 2) :=

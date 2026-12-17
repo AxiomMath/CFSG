@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Standard
 import CFSG.GroupTheory.OddOverlap
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

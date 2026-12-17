@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Psi
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Two
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -15,17 +18,6 @@ section
 
 variable {A : Type} [Group A]
 
-theorem conj_mem_centralizer {J : Subgroup A} {x w : A} (hx : x ∈ normalizer (J : Set A))
-    (hw : w ∈ centralizer (J : Set A)) : x * w * x⁻¹ ∈ centralizer (J : Set A) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro j hj
-  have hj' : x⁻¹ * j * x⁻¹⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (inv_mem hx) j).mp hj
-  have h1 := Subgroup.mem_centralizer_iff.mp hw _ hj'
-  simp only [inv_inv] at h1
-  calc j * (x * w * x⁻¹) = x * ((x⁻¹ * j * x) * w) * x⁻¹ := by group
-    _ = x * (w * (x⁻¹ * j * x)) * x⁻¹ := by rw [h1]
-    _ = (x * w * x⁻¹) * j := by group
-
 theorem centralizes_of_comm_central [Finite A] {J : Subgroup A} (hJ : IsComponent J) {g : A}
     (hg : g ∈ normalizer (J : Set A)) (h : ∀ j ∈ J, ⁅g, j⁆ ∈ centralizer (J : Set A)) :
     g ∈ centralizer (J : Set A) := by
@@ -38,14 +30,14 @@ theorem centralizes_of_comm_central [Finite A] {J : Subgroup A} (hJ : IsComponen
         have e : ⁅x * y, j⁆ = (x * ⁅y, j⁆ * x⁻¹) * ⁅x, j⁆ := by
           simp only [commutatorElement_def]; group
         rw [e]
-        exact mul_mem (conj_mem_centralizer hx (hy' j hj)) (hx' j hj)
+        exact mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hx (hy' j hj)) (hx' j hj)
       inv_mem' := by
         rintro x ⟨hx, hx'⟩
         refine ⟨inv_mem hx, fun j hj => ?_⟩
         have e : ⁅x⁻¹, j⁆ = x⁻¹ * (⁅x, j⁆)⁻¹ * x⁻¹⁻¹ := by
           simp only [commutatorElement_def]; group
         rw [e]
-        exact conj_mem_centralizer (inv_mem hx) (inv_mem (hx' j hj)) }
+        exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem hx) (inv_mem (hx' j hj)) }
   have hgS : g ∈ S := ⟨hg, h⟩
   have hzS : zpowers g ≤ S := Subgroup.zpowers_le.mpr hgS
   have hperf : ⁅J, J⁆ = J := Subgroup.isPerfect_iff.mp hJ.1.1
@@ -145,7 +137,7 @@ theorem SubData.mem_sup_centralizer_of_B {c : E4Ctx G z A a p X} (d : SubData c 
   have hcomm : ∀ b ∈ secJ a X J, ∀ b' ∈
       centralizer ((secJ a X J : Subgroup (secB a X J)) : Set (secB a X J)), b * b' = b' * b :=
     fun b hb b' hb' => Subgroup.mem_centralizer_iff.mp hb' b hb
-  obtain ⟨k, hk, c', hc', hkc⟩ := exists_mul_of_mem_sup hcomm h
+  obtain ⟨k, hk, c', hc', hkc⟩ := mem_sup_of_comm hcomm h
   obtain ⟨j, hj, rfl⟩ := mem_secJ_iff.mp hk
   obtain ⟨y, hyY, rfl⟩ := secMk_surjective c'
   have hjY : j ∈ secY a X J := J_le_secY a X J hj

@@ -4,6 +4,7 @@ public import CFSG.RankThree.OddKernel.CompositionFactors
 public import CFSG.RankThree.OddKernel.ThreeDimCentralCover
 public import CFSG.RankThree.OddKernel.FixedPlaneKernel
 public import CFSG.RankThree.CentralExtension.MinimalCoverFrattini
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

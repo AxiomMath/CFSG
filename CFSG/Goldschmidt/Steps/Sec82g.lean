@@ -55,7 +55,7 @@ theorem false_of_ctx (h31 : S_G31) (h35 : S_G35) (hE : componentLayerOf H = ⊥)
     · rw [hr2, hO2]
       exact bot_le
     · have hsC := mem_centralizer_of_noIndexTwo (fun Y hY => c.hset.noIndexTwo Y hY)
-        (hcyc _ hr hr2) (hNM.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in M r.1.1)))
+        (hcyc _ hr hr2) (hNM.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M r.1.1)))
         hsN hk'
       intro x hx
       exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hsC x hx)
@@ -86,7 +86,7 @@ theorem false_of_ctx (h31 : S_G31) (h35 : S_G35) (hE : componentLayerOf H = ⊥)
       rw [hFs] at hx
       exact Subgroup.mem_centralizer_singleton_iff.mp (sup_le hyF hyL hx)
     have hyFs : y ∈ generalizedFittingSubgroupOf M :=
-      Walter.inf_centralizer_generalizedFitting_le M ⟨hy.1, hyC⟩
+      Walter.Bender35.inf_centralizer_le_generalizedFitting M ⟨hy.1, hyC⟩
     have hly : l * y ∈ L ⊔ CFSG.fittingSubgroupOf M := by
       rw [sup_comm, ← hFs]
       exact Subgroup.mul_mem _ (hFs ▸ Subgroup.mem_sup_right hl) hyFs

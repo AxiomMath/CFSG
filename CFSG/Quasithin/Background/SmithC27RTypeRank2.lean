@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SmithC27RTypeAlt
 public import CFSG.Quasithin.Background.SmithC27RTypeDefs
 public import CFSG.Quasithin.Background.SmithB42G2Id
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,17 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 noncomputable def quotCenterEquivSelf {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
     X ⧸ Subgroup.center X ≃* X :=
   (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-
-theorem center_quasithinG2_eq_bot' {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 2 ≤ m)
-    (hF : Nat.card F = 2 ^ m) : Subgroup.center ↥(quasithinG2 F) = ⊥ := by
-  have : CharP F 2 := B42G2Id.charP_two_of_card hF
-  obtain ⟨c, hc0, hc1⟩ := B42G2Id.exists_ne_zero_ne_one_of_three_le (K := F)
-    (hF ▸ B42G2Id.three_le_two_pow hm)
-  let e₀ : ↥(quasithinG2 F) ≃* ↥(CFSG.Quasithin.Explicit.cayleyGroup F) :=
-    MulEquiv.subgroupCongr G11.P3G2.quasithinG2_eq_cayleyGroup
-  have h1 := map_center_of_mulEquiv e₀
-  rw [A318Excl.center_cayleyGroup_eq_bot hc0 hc1] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e₀.injective).1 h1
 
 theorem isPSL_statedSL_three {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 1 ≤ n)
     (hF : Fintype.card F = 2 ^ n) :
@@ -64,10 +55,10 @@ theorem isG2_quasithinG2 {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 2 ≤ 
     (hF : Fintype.card F = 2 ^ n) :
     IsG2 2 n (↥(quasithinG2 F) ⧸ Subgroup.center ↥(quasithinG2 F)) := by
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
-  have : CharP F 2 := B42G2Id.charP_two_of_card hF'
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
   obtain ⟨e⟩ := B42G2Id.nonempty_quasithinG2_mulEquiv_adjointQuotient hF' hn
   exact ⟨⟨Nat.prime_two, by omega, rfl, B42G2Id.three_le_two_pow hn⟩, F, inferInstance,
-    inferInstance, hF', ⟨(quotCenterEquivSelf (center_quasithinG2_eq_bot' hn hF')).trans e⟩⟩
+    inferInstance, hF', ⟨(quotCenterEquivSelf (H13.Ch4.FFG2.center_quasithinG2_eq_bot hn hF')).trans e⟩⟩
 
 theorem ResidueRankTwo.isRankTwoLie2Derived {G : Type} [Group G] [Finite G]
     {R K V : Subgroup G} (hs : StarHyp R K V) (ht : ResidueRankTwo K V) :
@@ -82,9 +73,27 @@ theorem ResidueRankTwo.isRankTwoLie2Derived {G : Type} [Group G] [Finite G]
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨n,
       IsG2.of_mulEquiv (e₀.trans (quotCenterCongr e)).symm (isG2_quasithinG2 hn hF)⟩)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (IsAlt.of_mulEquiv (e₀.trans (quotCenterCongr e)).symm isAlt_alternatingGroup_six)))))
+      (isAlt_congr (e₀.trans (quotCenterCongr e)).symm isAlt_alternatingGroup_six)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e₀.trans e⟩))))
 
 end G2
 
 end CFSG.Quasithin.SmithC27
+
+end
+
+namespace CFSG.Quasithin.H13.L1232S2
+
+public theorem isPSL_statedProj_of_card_four {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
+    IsPSL 3 2 2 (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 3 F)) := by
+  let := Fintype.ofFinite F
+  have hF' : Fintype.card F = 2 ^ 2 := by
+    rw [← Nat.card_eq_fintype_card, hF]
+    norm_num
+  have h1 := SmithC27.isPSL_statedSL_three (F := F) (n := 2) (by norm_num) hF'
+  exact IsPSL.of_mulEquiv
+    ((SmithC27.quotCenterCongr
+        (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm).trans
+      (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F)) h1
+
+end CFSG.Quasithin.H13.L1232S2

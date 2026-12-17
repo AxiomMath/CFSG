@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911C8b
 public import CFSG.ClassicalInvolution.AschTight.Hall196Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem c19_8_of : C19_8Tmp p f := by
     (((S : Subgroup G) ⊓ K : Subgroup G) : Set G) with hZ
   have hZA : Z ≤ A := by
     rintro w ⟨hwW, hwC⟩
-    refine ⟨hd.hWS hwW, mem_centralizer_sup_of hwC ?_⟩
+    refine ⟨hd.hWS hwW, mem_centralizer_sup hwC ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy

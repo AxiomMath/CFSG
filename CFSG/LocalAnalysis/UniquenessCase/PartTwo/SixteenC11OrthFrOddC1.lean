@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11OrthFrOddC
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11OrthFrOddC1Pack
 import CFSG.Mathlib.Decide.Nodup
+import CFSG.Mathlib.Data.Finset.Insert
 
 public section
 
@@ -54,30 +55,6 @@ theorem s16c11_fr_codeTriple4_lt4 : ∀ k : Fin 1071,
     (S16Pack.codeTriple4_mem s16c11_fr_trips4_length k)
   exact ⟨by omega, by omega, h3⟩
 
-private theorem s16c11_fr_sorted_triple_eq {a b c a' b' c' : ℕ}
-    (h1 : a < b) (h2 : b < c) (h1' : a' < b') (h2' : b' < c')
-    (h : ({a, b, c} : Finset ℕ) = {a', b', c'}) : a = a' ∧ b = b' ∧ c = c' := by
-  have key : ∀ x ∈ ({a, b, c} : Finset ℕ), x = a ∨ x = b ∨ x = c := by
-    intro x hx
-    simpa using hx
-  have key' : ∀ x ∈ ({a', b', c'} : Finset ℕ), x = a' ∨ x = b' ∨ x = c' := by
-    intro x hx
-    simpa using hx
-  have haa : a = a' := by
-    have h1 : a ≤ a' := by
-      rcases key a' (by rw [h]; simp) with rfl | rfl | rfl <;> omega
-    have h2 : a' ≤ a := by
-      rcases key' a (by rw [← h]; simp) with rfl | rfl | rfl <;> omega
-    omega
-  have hbb : b = b' := by
-    rcases key b' (by rw [h]; simp) with hba | hbb | hbc
-    · omega
-    · omega
-    · exfalso
-      rcases key c' (by rw [h]; simp) with hca | hcb | hcc <;> omega
-  refine ⟨haa, hbb, ?_⟩
-  rcases key c' (by rw [h]; simp) with hca | hcb | hcc <;> omega
-
 private theorem s16c11_fr_decode_nat_image (t : ℕ × ℕ × ℕ) (h1 : t.1 < 256) (h2 : t.2.1 < 256)
     (h3 : t.2.2 < 256) :
     (s16c11_fr_decode 4 t).image (s16c11_fr_nat 4) = {t.1, t.2.1, t.2.2} := by
@@ -99,7 +76,7 @@ theorem s16c11_fr_decode_inj4 :
   have himg := congrArg (fun F => F.image (s16c11_fr_nat 4)) h
   rw [s16c11_fr_decode_nat_image _ hk1 hk2 hk3,
     s16c11_fr_decode_nat_image _ hk1' hk2' hk3'] at himg
-  obtain ⟨e1, e2, e3⟩ := s16c11_fr_sorted_triple_eq hs1 hs2 hs1' hs2' himg
+  obtain ⟨e1, e2, e3⟩ := sorted_triple_unique hs1 hs2 hs1' hs2' himg
   exact Prod.ext e1 (Prod.ext e2 e3)
 
 theorem s16c11_fr_tableSet_card4 : s16c11_fr_tableSet4.card = 1071 := by

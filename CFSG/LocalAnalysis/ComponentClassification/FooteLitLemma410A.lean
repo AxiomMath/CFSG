@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma410Inner
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47Gen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -30,10 +33,10 @@ theorem footeAct_mem_range_of_mem_sup {M : Subgroup G}
   have h1 : x = ⟨m, hmN⟩ * ⟨c, hcN⟩ := Subtype.ext hmc.symm
   rw [h1, map_mul, footeAct_eq_one_of_mem_coreActionKernel ε (x := ⟨c, hcN⟩) hc, mul_one]
   refine ⟨ε ((⟨m, hm⟩ : ↥M) : M ⧸ pPrimeCore 2 M), ?_⟩
-  rw [footeAct, MonoidHom.comp_apply, oddBarConj_eq_conj' (⟨m, hm⟩ : ↥M) hmN]
+  rw [footeAct, MonoidHom.comp_apply, CatFactsSmall.oddBarConj_of_mem (⟨m, hm⟩ : ↥M) hmN]
   show MulAut.conj (ε ((⟨m, hm⟩ : ↥M) : M ⧸ pPrimeCore 2 M)) =
     MulAut.congr ε (MulAut.conj ((⟨m, hm⟩ : ↥M) : M ⧸ pPrimeCore 2 M))
-  rw [MulAut.congr_conj]
+  rw [congr_conj_eq]
 
 theorem perm7_card_le_eight_of_comm {T : Subgroup (Equiv.Perm (Fin 7))} (hTp : IsPGroup 2 T)
     (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) : Nat.card T ≤ 8 := by
@@ -67,7 +70,7 @@ theorem perm7_card_le_eight_of_comm {T : Subgroup (Equiv.Perm (Fin 7))} (hTp : I
   have hmem : ∀ z ∈ H, g * (z : Equiv.Perm (Fin 7)) * g⁻¹ ∈ T := by
     intro z hz
     have h1 : g * (z : Equiv.Perm (Fin 7)) * g⁻¹ ∈ (P : Subgroup (Equiv.Perm (Fin 7))) := by
-      rw [← hg, AutL2Facts.mem_smul_sylow_iff_conj,
+      rw [← hg, mem_sylow_smul_iff,
         show g⁻¹ * (g * (z : Equiv.Perm (Fin 7)) * g⁻¹) * g = (z : Equiv.Perm (Fin 7)) by group]
       exact hQ ⟨z, hz, rfl⟩
     exact h1
@@ -158,7 +161,7 @@ theorem card_le_eight_of_isMulCommutative
       rintro _ ⟨x, hx, rfl⟩
       have hx2 : x * x = 1 := Subtype.ext (by
         rw [Subgroup.coe_mul, OneMemClass.coe_one, ← sq]
-        exact sq_eq_one_of_isKleinFour hE₀ hx)
+        exact kleinFour_sq hE₀ hx)
       rw [← map_mul, hx2, map_one]
     have hUr : ∀ u ∈ U, u.right = 1 := by
       rintro _ ⟨x, hx, rfl⟩

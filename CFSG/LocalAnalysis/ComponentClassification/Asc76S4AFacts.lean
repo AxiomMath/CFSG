@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S4ABasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +40,7 @@ theorem bar_eq_of_same (H : Sec4Hyp Ω) (hS : IsSylowOf 2 S ⊤) {K T₁ T₂ : 
   simp only [coe_mul, coe_inv]
   have e : r'⁻¹ * (s : G) = r'⁻¹ * o * r'⁻¹⁻¹ := by rw [hseq]; group
   rw [e]
-  exact conj_mem_centralizer (inv_mem (hT₁W hr')) hoC
+  exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem (hT₁W hr')) hoC
 
 omit [Finite G] in
 theorem mk_commute_of_commutator_mem {W : Subgroup G} {x y : normalizer (W : Set G)}
@@ -50,7 +52,7 @@ theorem mk_commute_of_commutator_mem {W : Subgroup G} {x y : normalizer (W : Set
     simp only [coe_mul, coe_inv]
     group
   rw [e]
-  exact conj_mem_centralizer (inv_mem (x * y).2) (inv_mem h)
+  exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem (x * y).2) (inv_mem h)
 
 theorem bar_commute_of_sylow (H : Sec4Hyp Ω) (hS : IsSylowOf 2 S ⊤) {K J T₁ T₂ : Subgroup G}
     (hK : K ∈ Ω) (hJ : J ∈ Ω) (hKJ : K ≠ J) (h₁ : IsSylowOf 2 T₁ K) (h₂ : IsSylowOf 2 T₂ J)
@@ -79,7 +81,7 @@ theorem commute_z_of_sylow (hΩ : Assumption41 Ω) (hS : IsSylowOf 2 S ⊤)
   have hcW : x * z₂ * x⁻¹ * z₂⁻¹ ∈ sec4W Ω S :=
     mul_mem ((mem_normalizer_iff.mp (hT₁W hx) z₂).mp hzW) (inv_mem hzW)
   have hbot : (K ⊓ J) ⊓ sec4W Ω S = ⊥ :=
-    eq_bot_of_isPGroup_of_odd ((sec4W_isPGroup hS).to_le inf_le_right)
+    eq_bot_of_two_group_odd ((sec4W_isPGroup hS).to_le inf_le_right)
       ((hΩ.inter K hK J hJ hKJ).of_dvd_nat (card_dvd_of_le inf_le_left))
   have h1 : x * z₂ * x⁻¹ * z₂⁻¹ = 1 := by
     have := mem_inf.mpr ⟨hc, hcW⟩

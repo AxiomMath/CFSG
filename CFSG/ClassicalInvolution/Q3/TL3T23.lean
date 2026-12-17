@@ -23,6 +23,7 @@ public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
 public import CFSG.ClassicalInvolution.Uniform.U3IH8
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.J4.QTOutChar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -106,7 +107,7 @@ theorem eq_of_mem_sup_center {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) 
   have hKt : ∀ k ∈ K, k * t = t * k := by
     intro k hk
     have ht' : t = zK * (c ^ 2 ^ m)⁻¹ := by rw [hzt]; group
-    have hc1 : k * zK = zK * k := isUniqueInvolution_comm hzK hk
+    have hc1 : k * zK = zK * k := Sec13.comm_uniqueInvolution hzK hk
     have hc2 : k * (c ^ 2 ^ m)⁻¹ = (c ^ 2 ^ m)⁻¹ * k :=
       Subgroup.mem_center_iff.mp (hZc (Z.inv_mem hcm)) k
     calc k * t = k * zK * (c ^ 2 ^ m)⁻¹ := by rw [ht', mul_assoc]
@@ -115,7 +116,7 @@ theorem eq_of_mem_sup_center {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) 
       _ = t * k := by rw [ht', mul_assoc]
   have hJz : ∀ x ∈ J, x * zK = zK * x := by
     intro x hx
-    have hc1 : x * t = t * x := isUniqueInvolution_comm ht hx
+    have hc1 : x * t = t * x := Sec13.comm_uniqueInvolution ht hx
     have hc2 : x * c ^ 2 ^ m = c ^ 2 ^ m * x := Subgroup.mem_center_iff.mp (hZc hcm) x
     calc x * zK = x * t * c ^ 2 ^ m := by rw [hzt, mul_assoc]
       _ = t * (x * c ^ 2 ^ m) := by rw [hc1, mul_assoc]
@@ -237,29 +238,6 @@ end Rigid
 section Quot
 
 local notation "πc" => QuotientGroup.mk' (Subgroup.center G)
-
-omit [Finite G] in
-theorem isPGroup_center_of_oddCore [Finite G] (hO : classicalInvolutionOddCore G = ⊥) :
-    IsPGroup 2 ↥(Subgroup.center G) := by
-  rw [IsPGroup.iff_orderOf]
-  intro x
-  obtain ⟨a, m, hm, hom⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  set y : G := (x : G) ^ 2 ^ a with hy
-  have hyc : y ∈ Subgroup.center G := (Subgroup.center G).pow_mem x.2 _
-  have hyo : orderOf y = m := by
-    rw [hy, orderOf_pow' _ (pow_ne_zero _ (by norm_num)), Subgroup.orderOf_coe, hom,
-      Nat.gcd_comm, Nat.gcd_mul_right_right]
-    exact Nat.mul_div_cancel_left m (by positivity)
-  have hN : (Subgroup.zpowers y).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    rw [Subgroup.mem_center_iff.mp (Subgroup.zpowers_le.mpr hyc hn) g]
-    simpa using hn
-  have hle : Subgroup.zpowers y ≤ classicalInvolutionOddCore G :=
-    le_sSup ⟨hN, by rw [Nat.card_zpowers, hyo]; exact hm⟩
-  rw [hO, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
-  rw [hle, orderOf_one] at hyo
-  refine ⟨a, ?_⟩
-  rw [hom, ← hyo, mul_one]
 
 omit [Finite G] in
 theorem orderOf_mk_eq {Z L : Subgroup G} [Z.Normal] (hZL : Z ⊓ L = ⊥) {u : G} (hu : u ∈ L) :
@@ -394,7 +372,7 @@ theorem thmDHyp_quot (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.center G 
   · rintro _ ⟨K, hK, rfl⟩ _ ⟨L, hL, rfl⟩
     obtain ⟨g, hg⟩ := hD.trans K hK L hL
     exact ⟨πc g, by rw [← TwistQ.conjSub_map, hg]⟩
-  · exact TwistQ.oddFree le_rfl (isPGroup_center_of_oddCore hD.odd) hD.odd
+  · exact TwistQ.oddFree le_rfl (Generic.isPGroup_center_of_corefree hD.odd) hD.odd
   · rintro _ ⟨L, hL, rfl⟩ ū hū
     obtain ⟨⟨u, hu⟩, -⟩ := hD.hyp.omega1 L hL
     have hū' := isUniqueInvolution_map_mk_of_odd (hodd L hL) hu
@@ -402,13 +380,6 @@ theorem thmDHyp_quot (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.center G 
     obtain ⟨Q, hQn, hQ2, huQ⟩ := hD.inO2 L hL u hu
     exact ⟨Q.map πc, hQn.map _ hsurj,
       hQ2.map _, ⟨u, huQ, rfl⟩⟩
-
-omit [Finite G] in
-theorem card_map_mk_eq {Z M : Subgroup G} [Z.Normal] (hM : Z ⊓ M = ⊥) :
-    Nat.card ↥(M.map (QuotientGroup.mk' Z)) = Nat.card M := by
-  have hinj := TwistQ.subgroupMap_injective (N := Z)
-    (show M ⊓ Z = ⊥ by rw [inf_comm]; exact hM)
-  exact (Nat.card_eq_of_bijective _ ⟨hinj, (QuotientGroup.mk' Z).subgroupMap_surjective M⟩).symm
 
 omit [Finite G] in
 theorem le_member_of_mem_USet (hD : ThmDHyp r Ω) {U : Subgroup G} (hU : U ∈ USet Ω) :
@@ -431,7 +402,7 @@ theorem map_mem_USet_quot (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.cent
     (hZK L hL).le)
   have h1 := Subgroup.relIndex_mul_card (U.map πc)
     (L.map πc)
-  rw [inf_eq_left.mpr (Subgroup.map_mono hUL), card_map_mk_eq hUZ, card_map_mk_eq (hZK L hL)]
+  rw [inf_eq_left.mpr (Subgroup.map_mono hUL), card_map_eq_of_inf_eq_bot hUZ, card_map_eq_of_inf_eq_bot (hZK L hL)]
     at h1
   have h3 := Subgroup.relIndex_mul_card U L
   rw [inf_eq_left.mpr hUL, hidx] at h3
@@ -474,8 +445,8 @@ theorem exists_lift_USet_quot (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.
     have hUZ : Subgroup.center G ⊓ Subgroup.zpowers u = ⊥ :=
       eq_bot_iff.mpr ((inf_le_inf_left _ hUL).trans (hZK L hL).le)
     have h1 := Subgroup.relIndex_mul_card V R'
-    rw [inf_eq_left.mpr hVR', hidx, ← hR'eq, card_map_mk_eq (hZK L₂ hL₂), hD.card L₂ hL₂,
-      ← hmap, card_map_mk_eq hUZ] at h1
+    rw [inf_eq_left.mpr hVR', hidx, ← hR'eq, card_map_eq_of_inf_eq_bot (hZK L₂ hL₂), hD.card L₂ hL₂,
+      ← hmap, card_map_eq_of_inf_eq_bot hUZ] at h1
     have h3 := Subgroup.relIndex_mul_card (Subgroup.zpowers u) L
     rw [inf_eq_left.mpr hUL, hD.card L hL] at h3
     have hpos : 0 < Nat.card ↥(Subgroup.zpowers u) := Nat.card_pos
@@ -500,7 +471,7 @@ theorem map_mem_etaG_quot (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.cent
   have hsurj := QuotientGroup.mk'_surjective (Subgroup.center G)
   have hΩ' := (thmDHyp_quot hD hZK).hyp
   obtain ⟨S, ⟨hηsub, hηd, hηmax⟩, hinv⟩ := hη
-  have hZS : Subgroup.center G ≤ S := (isPGroup_center_of_oddCore hD.odd).le_sylow_of_normal S
+  have hZS : Subgroup.center G ≤ S := (Generic.isPGroup_center_of_corefree hD.odd).le_sylow_of_normal S
   have hinj : ∀ {U U' : Subgroup G}, U ∈ USet Ω → U' ∈ USet Ω →
       U.map πc =
         U'.map πc → U = U' :=
@@ -741,7 +712,7 @@ theorem subsingleton_of_center [Finite G] (hD : ThmDHyp r Ω) {K : Subgroup G} (
       · rw [h]; exact Subgroup.one_mem _
       · rw [h]; exact Subgroup.le_normalizer hz.mem
     · exact hD.hyp.omega5 K hK L hL (Ne.symm hLK) z hz v hv hc
-        ((hD.two L hL).to_le (Subgroup.zpowers_le.mpr hv)) (isUniqueInvolution_comm (hinv L hL) hv)
+        ((hD.two L hL).to_le (Subgroup.zpowers_le.mpr hv)) (Sec13.comm_uniqueInvolution (hinv L hL) hv)
   have htop : (⊤ : Subgroup G) ≤ Subgroup.normalizer (K : Set G) := by
     rw [← hD.gen]
     exact pSpan_le hLN

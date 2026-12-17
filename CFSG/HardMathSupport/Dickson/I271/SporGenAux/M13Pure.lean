@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.M13Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -29,10 +31,6 @@ namespace PureData
 @[expose] def H (d c : G) : Subgroup G :=
   Subgroup.closure (centSet (Subgroup.closure ({d, c} : Set G)))
 
-theorem hdA (d c : G) : d ∈ Subgroup.closure ({d, c} : Set G) := Subgroup.subset_closure (by simp)
-
-theorem hcA (d c : G) : c ∈ Subgroup.closure ({d, c} : Set G) := Subgroup.subset_closure (by simp)
-
 variable {g d c x₁ x₂ y₁ y₂ y₄ : G} (D : PureData g d c x₁ x₂ y₁ y₂ y₄)
 
 include D
@@ -60,19 +58,19 @@ theorem actY4i : Act d c y₄⁻¹ 5 11 0 12 :=
 theorem fixer {n : G} {p q r s : ℕ} (h : Act d c n p q r s) (j k : ℕ)
     (hj : (p * j + r * k) % 13 = j % 13) (hk : (q * j + s * k) % 13 = k % 13)
     (hne : ¬ (j % 13 = 0 ∧ k % 13 = 0)) : n ∈ H d c :=
-  Subgroup.subset_closure (Act.mem_centSet D.plane (hdA d c) (hcA d c) h j k hj hk hne)
+  Subgroup.subset_closure (Act.mem_centSet D.plane (mem_closure_pair_left d c) (mem_closure_pair_right d c) h j k hj hk hne)
 
 theorem g_mem : g ∈ H d c :=
-  Subgroup.subset_closure ⟨c, hcA d c, D.hc1, by rw [← mul_inv_eq_iff_eq_mul]; exact D.gc⟩
+  Subgroup.subset_closure ⟨c, mem_closure_pair_right d c, D.hc1, by rw [← mul_inv_eq_iff_eq_mul]; exact D.gc⟩
 
 theorem x2_mem : x₂ ∈ H d c :=
-  Subgroup.subset_closure ⟨c, hcA d c, D.hc1, by rw [← mul_inv_eq_iff_eq_mul]; exact D.x2c⟩
+  Subgroup.subset_closure ⟨c, mem_closure_pair_right d c, D.hc1, by rw [← mul_inv_eq_iff_eq_mul]; exact D.x2c⟩
 
 theorem c_mem : c ∈ H d c :=
-  Subgroup.subset_closure ⟨c, hcA d c, D.hc1, rfl⟩
+  Subgroup.subset_closure ⟨c, mem_closure_pair_right d c, D.hc1, rfl⟩
 
 theorem d_mem : d ∈ H d c :=
-  Subgroup.subset_closure ⟨c, hcA d c, D.hc1, D.plane.comm.eq⟩
+  Subgroup.subset_closure ⟨c, mem_closure_pair_right d c, D.hc1, D.plane.comm.eq⟩
 
 theorem y1_mem : y₁ ∈ H d c := by
   have h1 : y₄ * y₄ ∈ H d c :=
@@ -114,7 +112,7 @@ theorem x1_mem : x₁ ∈ H d c := by
   have hz := Act.mul D.plane (Act.mul D.plane (Act.mul D.plane D.actGi D.actY2i) D.actY4)
     (Act.mul D.plane (Act.mul D.plane (Act.mul D.plane D.actY2 D.actG) D.actY2i) D.actY4i)
   have h3 : (g⁻¹ * y₂⁻¹ * y₄ * (y₂ * g * y₂⁻¹ * y₄⁻¹))⁻¹ * x₁ ∈ H d c :=
-    Subgroup.subset_closure (Act.inv_mul_mem_centSet D.plane (hcA d c) D.hc1 (r := 0) (s := 6)
+    Subgroup.subset_closure (Act.inv_mul_mem_centSet D.plane (mem_closure_pair_right d c) D.hc1 (r := 0) (s := 6)
       (by rw [D.x1c]; simp) hz (by decide) (by decide))
   have e : x₁ = (g⁻¹ * y₂⁻¹ * y₄ * (y₂ * g * y₂⁻¹ * y₄⁻¹)) *
       ((g⁻¹ * y₂⁻¹ * y₄ * (y₂ * g * y₂⁻¹ * y₄⁻¹))⁻¹ * x₁) := by group

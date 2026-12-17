@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct4
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct5
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.GLS.Stage1.Thm2.Recip.Statements
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,9 +27,9 @@ theorem m4 (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) :
     M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K₁ K₂ := m4_of_std hII h.std.std
 
 theorem z_sq (h : Cfg7 G z S K₁ K₂ t u q) : z * z = 1 :=
-  mul_self_eq_one_of_orderOf_eq_two h.std.std.orderOf_z
+  mul_self_of_orderOf_eq_two h.std.std.orderOf_z
 
-theorem z_ne (h : Cfg7 G z S K₁ K₂ t u q) : z ≠ 1 := ne_one_of_orderOf_eq_two h.std.std.orderOf_z
+theorem z_ne (h : Cfg7 G z S K₁ K₂ t u q) : z ≠ 1 := fendel_ne_one h.std.std.orderOf_z
 
 theorem z_mem_S (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) : z ∈ S :=
   (h.m4 hII).z_mem_S
@@ -41,11 +45,6 @@ theorem S_pgroup (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) : IsPGr
 
 theorem S_le_C (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) :
     S ≤ centralizer ({z} : Set G) := (h.m4 hII).S_syl.1
-
-omit [Finite G] in
-theorem mem_cSec {K : Subgroup G} {x : G} :
-    x ∈ cSec K ↔ x ∈ normalizer (K : Set G) ∧ x ∈ normalizer (pPrimeCoreOf 2 K : Set G) ∧
-      ∀ k ∈ K, ⁅k, x⁆ ∈ pPrimeCoreOf 2 K := Iff.rfl
 
 theorem P_comm (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) :
     ∀ a ∈ Pof S K₁, ∀ b ∈ Pof S K₂, a * b = b * a :=
@@ -108,7 +107,7 @@ theorem Q_comm_P {K : Subgroup G} (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K�
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hp.1 hq.1) (inv_mem hp.1)) (inv_mem hq.1)
   have h3 : ⁅p, q⁆ ∈ S ⊓ pPrimeCoreOf 2 K := ⟨h2, h1⟩
-  rw [M.inf_eq_bot_of_pgroup_odd hM.S_pgroup (hM.core K hK).odd, Subgroup.mem_bot,
+  rw [RankThree.OddKernel.inf_eq_bot_of_odd hM.S_pgroup (hM.core K hK).odd, Subgroup.mem_bot,
     commutatorElement_def] at h3
   have h4 : p * q = q * p := by
     have h5 : p * q * p⁻¹ * q⁻¹ = 1 := h3
@@ -146,9 +145,6 @@ theorem Q₁_le_S1 (_h : Cfg7 G z S K₁ K₂ t u q) : Qof S K₁ ≤ S1 S K₁ 
 
 theorem Q₂_le_S1 (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) : Qof S K₂ ≤ S1 S K₁ :=
   fun _ hx => ⟨hx.1, (h.norm_iff hII hx.1).2 (mem_cSec.1 hx.2).1⟩
-
-omit [Finite G] in
-theorem S1_le_S : S1 S K₁ ≤ S := inf_le_left
 
 theorem S1_norm₂ (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) {x : G} (hx : x ∈ S1 S K₁) :
     x ∈ normalizer (K₂ : Set G) := (h.norm_iff hII hx.1).1 hx.2

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1RowAltCore
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PullBackSpin
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public noncomputable section
 
@@ -45,7 +46,7 @@ theorem isSubnormal_map_tilde {t : X} (htt : t * t = 1) {J : Subgroup X}
     change π c ∈ centralizer ({π t} : Set _)
     rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc']
   have hCρ : C.map ρ = centralizer {ρ t} :=
-    UnbalancedLayer.map_centralizer_eq (odd_card_pPrimeCore_two X) htt
+    UnbalancedLayer.map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card X) htt
   have hC0n : ((C.map π).subgroupOf Ct).Normal := by
     rw [normal_subgroupOf_iff hC0]
     rintro _ b ⟨c, hc, rfl⟩ hb
@@ -92,7 +93,7 @@ theorem isSubnormal_map_tilde {t : X} (htt : t * t = 1) {J : Subgroup X}
   have hγn : γ.range.Normal := by rw [hγr]; exact hC0n
   have hJle : J.map π ≤ Ct := (map_mono hJt).trans hC0
   refine ⟨hJle, ?_⟩
-  have h1 := isSubnormal_map_of_range_normal γ hγn hJs
+  have h1 := isSubnormal_map_of_normal_range γ hγn hJs
   convert h1 using 1
   ext ⟨y, hy⟩
   constructor
@@ -110,12 +111,12 @@ theorem isSubnormal_map_bar {t : X} (htt : t * t = 1) {J : Subgroup X}
   let γ : ↥C →* X ⧸ pPrimeCore 2 X := ρ.comp C.subtype
   have hγr : γ.range = ⊤ := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype,
-      UnbalancedLayer.map_centralizer_eq (odd_card_pPrimeCore_two X) htt,
+      UnbalancedLayer.map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card X) htt,
       Subgroup.centralizer_eq_top_iff_subset]
     rintro _ rfl
     exact hc
   have hγn : γ.range.Normal := by rw [hγr]; infer_instance
-  have h1 := isSubnormal_map_of_range_normal γ hγn hJs
+  have h1 := isSubnormal_map_of_normal_range γ hγn hJs
   convert h1 using 1
   ext y
   constructor
@@ -136,7 +137,7 @@ theorem not_two_dvd_card_ker_bar (J : Subgroup X) :
     rw [← Subgroup.card_map_of_injective J.subtype_injective]
     exact Subgroup.card_dvd_of_le hle
   intro h2
-  exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two X))
+  exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card X))
     (even_iff_two_dvd.mpr (h2.trans hc))
 
 end Image
@@ -184,13 +185,13 @@ theorem jointKer_commute_of_isTwoQuasisimple (hinj : Function.Injective ε)
   have hodd : Odd (orderOf ⁅w, x⁆) := by
     have h1 : orderOf ⁅w, x⁆ = orderOf ⁅w', x'⁆ := Subgroup.orderOf_coe ⁅w', x'⁆
     rw [h1, ← Subgroup.orderOf_mk _ hcO]
-    exact (odd_card_pPrimeCore_two ↥L).of_dvd_nat (orderOf_dvd_natCard _)
+    exact (OddStandard.ThmC.O2.A8.oc_odd_card ↥L).of_dvd_nat (orderOf_dvd_natCard _)
   have hcN : ⁅w, x⁆ ∈ jointKer ε t := by
     rw [commutatorElement_def, mul_assoc, mul_assoc]
     refine mul_mem hwN ?_
     rw [← mul_assoc]
     exact jointKer_normal.conj_mem _ (inv_mem hwN) x
-  exact eq_one_of_odd_of_mul_self hodd (jointKer_mul_self hinj ht2 hcN)
+  exact Quasithin.E6.eq_one_of_sq_of_odd hodd (jointKer_mul_self hinj ht2 hcN)
 
 end Joint
 

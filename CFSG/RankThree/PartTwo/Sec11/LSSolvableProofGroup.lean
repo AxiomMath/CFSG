@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.TwoStarProofComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,24 +53,9 @@ section Commutators
 
 variable {Y : Type*} [Group Y]
 
-theorem conj_pow_eq_of_central {x y : Y} (hc : x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center Y)
-    (n : ℕ) : x ^ n * y * (x ^ n)⁻¹ = (x * y * x⁻¹ * y⁻¹) ^ n * y := by
-  set c := x * y * x⁻¹ * y⁻¹ with hcdef
-  have hxy : x * y * x⁻¹ = c * y := by rw [hcdef]; group
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hcn : c ^ n ∈ Subgroup.center Y := Subgroup.pow_mem _ hc n
-    calc x ^ (n + 1) * y * (x ^ (n + 1))⁻¹ = x * (x ^ n * y * (x ^ n)⁻¹) * x⁻¹ := by group
-      _ = x * (c ^ n * y) * x⁻¹ := by rw [ih]
-      _ = c ^ n * (x * y * x⁻¹) := by
-          rw [← mul_assoc x, Subgroup.mem_center_iff.mp hcn x]
-          group
-      _ = c ^ (n + 1) * y := by rw [hxy]; group
-
 theorem commutator_pow_eq_one {x y : Y} (hc : x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center Y) {n : ℕ}
     (hxn : x ^ n ∈ Subgroup.center Y) : (x * y * x⁻¹ * y⁻¹) ^ n = 1 := by
-  have h := conj_pow_eq_of_central hc n
+  have h := pow_conj_eq_of_central hc n
   have h1 : x ^ n * y * (x ^ n)⁻¹ = y := by
     rw [← Subgroup.mem_center_iff.mp hxn y, mul_assoc, mul_inv_cancel, mul_one]
   rw [h1] at h

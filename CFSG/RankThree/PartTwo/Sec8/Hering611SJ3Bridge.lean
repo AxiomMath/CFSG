@@ -10,7 +10,6 @@ import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.RankThree.PartTwo.Sec4.Item47Native
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Schreier.TitsOther
 
 public section
@@ -39,16 +38,12 @@ theorem card_le_27_of_isElemAbelian
   calc 3 ^ k ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) (hkr.trans hrank.le)
     _ = 27 := by norm_num
 
-private theorem center_eq_bot_of_certificate3169 {M : Type}
+public theorem center_eq_bot_of_certificate3169 {M : Type}
     [Group M] (e : M ≃* Blueprint.NativeSporadic.J3) : Subgroup.center M = ⊥ := by
   have : IsSimpleGroup M := @MulEquiv.isSimpleGroup M _ _ _ CFSG.Sporadic.J3.isSimpleGroup_J3 e
-  refine CFSG.RankThree.PartTwo.Sec4.center_eq_bot_of_isSimpleGroup_of_not_prime ?_
+  refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
   rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.J3.card_J3]
   norm_num
-
-theorem center_eq_bot_of_mulEquiv_J3 {M : Type} [Group M]
-    (e : M ≃* Blueprint.NativeSporadic.J3) : Subgroup.center M = ⊥ :=
-  center_eq_bot_of_certificate3169 e
 
 
 theorem exists_conj_of_pow_three_J3 {M : Type} [Group M] (e : M ≃* Blueprint.NativeSporadic.J3)

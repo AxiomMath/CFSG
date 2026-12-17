@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneHat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,26 +17,18 @@ namespace HatU
 
 variable {G : Type} [Group G] {U : Subgroup G} (D : HatModelU U)
 
-theorem π_one : D.π 1 = 0 := by
-  have := D.π_mul 1 U.one_mem 1 U.one_mem
-  simpa using this
-
 theorem π_eq_zero_iff {a : G} (ha : a ∈ U) : D.π a = 0 ↔ a ∈ centerOf U := by
-  rw [← π_one D, D.π_eq_iff a ha 1 U.one_mem]
+  rw [← HatModelU.π_one D, D.π_eq_iff a ha 1 U.one_mem]
   simp
 
 theorem π_inv {a : G} (ha : a ∈ U) : D.π a⁻¹ = -D.π a := by
   have h := D.π_mul a ha a⁻¹ (U.inv_mem ha)
-  rw [mul_inv_cancel, π_one] at h
+  rw [mul_inv_cancel, HatModelU.π_one] at h
   exact (neg_eq_of_add_eq_zero_right h.symm).symm
 
 theorem B_isAlt (v : D.V) : D.B v v = 0 := by
   obtain ⟨u, hu, rfl⟩ := D.π_surj v
   exact (D.B_spec u hu u hu).mpr (by group)
-
-theorem zmod_two_eq_of_iff {a b : ZMod 2} (h : a = 0 ↔ b = 0) : a = b := by
-  revert a b
-  decide
 
 theorem B_symm (v w : D.V) : D.B v w = D.B w v := by
   obtain ⟨a, ha, rfl⟩ := D.π_surj v
@@ -68,13 +62,13 @@ theorem B_nondegenerate (v : D.V) (hv : ∀ w, D.B v w = 0) : v = 0 := by
   add_mem' := by
     rintro _ _ ⟨a, haA, haU, rfl⟩ ⟨b, hbA, hbU, rfl⟩
     exact ⟨a * b, A.mul_mem haA hbA, U.mul_mem haU hbU, D.π_mul a haU b hbU⟩
-  zero_mem' := ⟨1, A.one_mem, U.one_mem, π_one D⟩
+  zero_mem' := ⟨1, A.one_mem, U.one_mem, HatModelU.π_one D⟩
   smul_mem' := by
     intro c v hv
     have hc : c = 0 ∨ c = 1 := by revert c; decide
     rcases hc with rfl | rfl
     · rw [zero_smul]
-      exact ⟨1, A.one_mem, U.one_mem, π_one D⟩
+      exact ⟨1, A.one_mem, U.one_mem, HatModelU.π_one D⟩
     · rw [one_smul]
       exact hv
 
@@ -97,10 +91,6 @@ theorem hat_mono {A A' : Subgroup G} (hAA' : A ≤ A') : D.hat A ≤ D.hat A' :=
   obtain ⟨a, ha, haU, hv⟩ := (mem_hat D).1 hv
   exact (mem_hat D).2 ⟨a, hAA' ha, haU, hv⟩
 
-theorem conj_mem {x u : G} (hx : x ∈ Subgroup.normalizer (U : Set G)) (hu : u ∈ U) :
-    x * u * x⁻¹ ∈ U :=
-  (Subgroup.mem_normalizer_iff.mp hx u).mp hu
-
 theorem B_rho (x : Subgroup.normalizer (U : Set G)) (v w : D.V) :
     D.B (D.ρ x v) (D.ρ x w) = D.B v w := by
   obtain ⟨a, ha, rfl⟩ := D.π_surj v
@@ -110,7 +100,7 @@ theorem B_rho (x : Subgroup.normalizer (U : Set G)) (v w : D.V) :
       ((x : G) * a * (x : G)⁻¹)⁻¹ * ((x : G) * b * (x : G)⁻¹)⁻¹ =
         (x : G) * (a * b * a⁻¹ * b⁻¹) * (x : G)⁻¹ := by group
   apply zmod_two_eq_of_iff
-  rw [D.B_spec _ (conj_mem x.2 ha) _ (conj_mem x.2 hb), D.B_spec a ha b hb, hcomm]
+  rw [D.B_spec _ (conj_mem_of_mem_normalizer' x.2 ha) _ (conj_mem_of_mem_normalizer' x.2 hb), D.B_spec a ha b hb, hcomm]
   constructor
   · intro he
     have : (x : G)⁻¹ * ((x : G) * (a * b * a⁻¹ * b⁻¹) * (x : G)⁻¹) * x =
@@ -126,7 +116,7 @@ theorem rho_eq_one_iff (x : Subgroup.normalizer (U : Set G)) :
   constructor
   · intro h1 u hu
     have h2 : D.ρ x (D.π u) = D.π u := by rw [h1]; rfl
-    rw [D.ρ_π x u hu, D.π_eq_iff _ (conj_mem x.2 hu) _ hu] at h2
+    rw [D.ρ_π x u hu, D.π_eq_iff _ (conj_mem_of_mem_normalizer' x.2 hu) _ hu] at h2
     have h3 := (centerOf U).inv_mem h2
     have hz : u⁻¹ * ((x : G) * u * (x : G)⁻¹) ∈ centerOf U := by
       have e : (((x : G) * u * (x : G)⁻¹)⁻¹ * u)⁻¹ = u⁻¹ * ((x : G) * u * (x : G)⁻¹) := by group
@@ -143,7 +133,7 @@ theorem rho_eq_one_iff (x : Subgroup.normalizer (U : Set G)) :
     ext v
     obtain ⟨u, hu, rfl⟩ := D.π_surj v
     show D.ρ x (D.π u) = D.π u
-    rw [D.ρ_π x u hu, D.π_eq_iff _ (conj_mem x.2 hu) _ hu]
+    rw [D.ρ_π x u hu, D.π_eq_iff _ (conj_mem_of_mem_normalizer' x.2 hu) _ hu]
     have hd' := (centerOf U).inv_mem (hall u hu)
     have hcomm := Subgroup.mem_centralizer_iff.mp hd'.2 u⁻¹ (U.inv_mem hu)
     have e : ((x : G) * u * (x : G)⁻¹)⁻¹ * u = ((x : G) * u * (x : G)⁻¹ * u⁻¹)⁻¹ := by
@@ -156,7 +146,7 @@ theorem rho_eq_one_iff (x : Subgroup.normalizer (U : Set G)) :
 
 theorem rho_sub_π {x : G} (hxN : x ∈ Subgroup.normalizer (U : Set G)) {u : G} (hu : u ∈ U) :
     D.ρ ⟨x, hxN⟩ (D.π u) - D.π u = D.π (x * u * x⁻¹ * u⁻¹) := by
-  have h1 : x * u * x⁻¹ * u⁻¹ ∈ U := U.mul_mem (conj_mem hxN hu) (U.inv_mem hu)
+  have h1 : x * u * x⁻¹ * u⁻¹ ∈ U := U.mul_mem (conj_mem_of_mem_normalizer' hxN hu) (U.inv_mem hu)
   have h2 := D.π_mul _ h1 u hu
   have e : x * u * x⁻¹ * u⁻¹ * u = x * u * x⁻¹ := by group
   rw [e] at h2

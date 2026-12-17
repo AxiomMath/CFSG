@@ -30,7 +30,7 @@ theorem concl441_smul_of (g : (puAmalgam h.le).Universal) {α γ : Vtx (puAmalga
   rw [zm_smul, qv_smul, dloc_smul h, ← Subgroup.map_commutator,
     Subgroup.map_le_map_iff_of_injective hinj] at hH
   obtain ⟨h1, h2⟩ := hc hH
-  rw [zm_smul, qv_smul, qv_smul, dloc_smul h, stab_smul, ← conjCl_map_conj,
+  rw [zm_smul, qv_smul, qv_smul, dloc_smul h, PU.stab_smul, ← conjCl_map_conj,
     ← Subgroup.map_inf_eq _ _ _ hinj, ← Subgroup.map_commutator,
     Subgroup.map_le_map_iff_of_injective hinj, zm_smul]
   refine ⟨h1, ?_⟩
@@ -52,7 +52,7 @@ theorem stab_le_normalizer_dloc (μ : Vtx (puAmalgam h.le)) :
 
 theorem stab_le_normalizer_uloc (μ : Vtx (puAmalgam h.le)) :
     stab _ μ ≤ Subgroup.normalizer (Uloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-  stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+  stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
 
 theorem commutator_conjCl_inf_le_dloc {α γ : Vtx (puAmalgam h.le)}
     (hc : Concl441 h.le L α γ) (hZ : ZM _ α ≤ stab _ γ) :

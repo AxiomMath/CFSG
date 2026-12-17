@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3BX
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3BDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bOLieB
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public noncomputable section
 
@@ -153,11 +154,11 @@ theorem harris82Lemma58bThreeRowAt_POmegaOdd_one (hGA : TBLit.GriessMultipliersA
   have hX : IsQuasisimple X := hKc.2.2.2
   have hO : pPrimeCore 2 X = ⊥ := CFSG.GH74.pPrimeCore_quotient_pPrimeCore_eq_bot _ 2
   have hmX : Blueprint.LieModel (X ⧸ center X) .POmegaOdd n 3 1 :=
-    GSThmB.OddQuot.lieModel_of_equiv eZ hm
+    Blueprint.LieModel.of_mulEquiv eZ hm
   set c : X := QuotientGroup.mk' (pPrimeCore 2 ↥K) ⟨z₁, hz₁K⟩ with hcdef
   set t : X := QuotientGroup.mk' (pPrimeCore 2 ↥K) ⟨z₂, hz₂K⟩ with htdef
-  have hc2 : orderOf c = 2 := P58b.orderOf_mk_eq_two (by rw [Subgroup.orderOf_mk]; exact hz₁)
-  have ht2 : orderOf t = 2 := P58b.orderOf_mk_eq_two (by rw [Subgroup.orderOf_mk]; exact hz₂)
+  have hc2 : orderOf c = 2 := OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (by rw [Subgroup.orderOf_mk]; exact hz₁)
+  have ht2 : orderOf t = 2 := OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (by rw [Subgroup.orderOf_mk]; exact hz₂)
   have hcZ : c ∈ center X := by
     rw [mem_center_iff]
     intro g
@@ -172,7 +173,7 @@ theorem harris82Lemma58bThreeRowAt_POmegaOdd_one (hGA : TBLit.GriessMultipliersA
   have hcQ₁ : c ∈ ((L₁ ⊓ K).subgroupOf K).map (QuotientGroup.mk' (pPrimeCore 2 ↥K)) :=
     ⟨⟨z₁, hz₁K⟩, mem_subgroupOf.mpr ⟨hz₁L, hz₁K⟩, rfl⟩
   have hn3 : 3 ≤ n := by
-    obtain ⟨-, -, h⟩ := P58b.admissible_of_lieModel hm
+    obtain ⟨-, -, h⟩ := Blueprint.LieModel.admissible hm
     exact h.1
   refine ⟨⟨n, hcov⟩, ?_, ?_⟩
   ·
@@ -183,7 +184,7 @@ theorem harris82Lemma58bThreeRowAt_POmegaOdd_one (hGA : TBLit.GriessMultipliersA
     have hle : K ⊓ centralizer {z₂} ≤ centralizer {z₁} ⊓ centralizer {z₂} :=
       inf_le_inf_right _ hKc.1
     have hJ : IsTwoComponentIn L₂ (K ⊓ centralizer {z₂}) :=
-      ⟨le_inf hL₂K (hL₂'.1.trans inf_le_right), F3L57.isSubnormal_subgroupOf_of_le hle hL₂'.2.1,
+      ⟨le_inf hL₂K (hL₂'.1.trans inf_le_right), isSubnormal_subgroupOf_mono hle hL₂'.2.1,
         hL₂'.2.2⟩
     have hz₂z₂ : (⟨z₂, hz₂K⟩ : ↥K) * ⟨z₂, hz₂K⟩ = 1 := by
       have h := pow_orderOf_eq_one (⟨z₂, hz₂K⟩ : ↥K)

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH5Pair
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH5Lift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -77,7 +79,7 @@ theorem Hyp89.cover (hf : Hyp89 p ρ K a) {y : ↥K ⧸ center ↥K}
   obtain ⟨hMq, ⟨eM'⟩⟩ := quasisimple_map_subtype K M0 hM0q
   set M : Subgroup Γ := M0.map K.subtype with hM
   have hyhM : yh ∈ normalizer (M0 : Set ↥K) := hM0n yh (by rw [hyh]; exact hyN)
-  have hyhM' : (yh : Γ) ∈ normalizer (M : Set Γ) := mem_normalizer_map_br K.subtype hyhM
+  have hyhM' : (yh : Γ) ∈ normalizer (M : Set Γ) := map_mem_normalizer K.subtype hyhM
   have hcM : c ∈ normalizer (M : Set Γ) := by
     refine Subgroup.centralizer_le_normalizer (M : Set Γ) ?_
     rw [Subgroup.mem_centralizer_iff]
@@ -152,7 +154,7 @@ theorem stepH5_of (hE1 : CrossE1) (hE2 : CrossE2) (hO : OrdPInnerTypes) (hC : Co
     have h1 := hf.orderOf_bAutN
     rw [hy] at h1
     rwa [orderOf_injective (MulAut.conj : (↥K ⧸ center ↥K) →* MulAut (↥K ⧸ center ↥K))
-      (conj_inj_of_centerless hcen) y] at h1
+      (conj_injective_of hcen) y] at h1
   have hinv : ∀ E : Subgroup (↥K ⧸ center ↥K), IsPGroup r ↥E →
       (∀ x ∈ E, y * x * y⁻¹ ∈ E) → E = ⊥ := by
     intro E hE hE'
@@ -162,7 +164,7 @@ theorem stepH5_of (hE1 : CrossE1) (hE2 : CrossE2) (hO : OrdPInnerTypes) (hC : Co
   obtain ⟨L, hLtop, hLq, hLodd, hLn, hLc⟩ :=
     hC.cases hrpr hr2 hf.prime hp5 hrp hT y g hyord hinv hg
   obtain ⟨M, hfM, hcard, ⟨eM⟩⟩ := hf.cover hy hLq hLtop hLn hLc
-  have hodd' : OddChev r (↥M ⧸ center ↥M) := OddChev.of_mulEquiv eM.symm hLodd
+  have hodd' : OddChev r (↥M ⧸ center ↥M) := OddStandard.GH71.S55.C5.oddChev_congr eM.symm hLodd
   rcases hIH p Γ V ρ M a hfM hcard r hodd' with h | ⟨h3, -⟩
   · exact hrp h
   · omega

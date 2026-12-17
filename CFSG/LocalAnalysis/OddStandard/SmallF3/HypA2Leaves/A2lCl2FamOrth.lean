@@ -48,7 +48,7 @@ theorem cl24_orthogonal_component_oddLieCentralQuotient {p : ℕ} (hp : p.Prime)
       · exact ⟨r, Or.inl ⟨by omega, by omega⟩⟩
     obtain ⟨hq, τ', n', hadm, hlie⟩ := orthogonal_derived_lieModel hp hp2 he hk Q₀ hQ₀ hdim
     have hMeq := eq_commutator_of_isComponent hq hM
-    exact ⟨τ', n', e, hRel e (Or.inl rfl), hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+    exact ⟨τ', n', e, hRel e (Or.inl rfl), hadm, Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ (MulEquiv.subgroupCongr hMeq.symm)
         (Subgroup.map_center_eq _)) hlie⟩
   ·

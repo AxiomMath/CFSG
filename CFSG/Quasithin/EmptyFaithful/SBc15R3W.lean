@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc15WDefs
 public import CFSG.Quasithin.Background.GoldschmidtS146PWreath
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -27,7 +28,7 @@ theorem perfect_le_base {g : Q} (hall : ∀ y : Q, y = 1 ∨ y = g) (D' : Subgro
   have : Group.IsPerfect N := Subgroup.isPerfect_iff.mpr hN
   have : Group.IsSolvable Q := Group.isSolvable_of_comm (comm_of_two_point hall)
   have hR : ∀ x ∈ N, x.right = 1 := by
-    have h := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
+    have h := hom_eq_one
       ((RegularWreathProduct.rightHom : D ≀ᵣ Q →* Q).comp N.subtype)
     intro x hx
     exact DFunLike.congr_fun h ⟨x, hx⟩
@@ -38,7 +39,7 @@ theorem perfect_le_base {g : Q} (hall : ∀ y : Q, y = 1 ∨ y = g) (D' : Subgro
         intro a b
         have ha := hR (a : D ≀ᵣ Q) a.2
         rw [Subgroup.coe_mul, left_mul_of_right_eq_one ha, map_mul])
-    have h := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one φ
+    have h := hom_eq_one φ
     have := DFunLike.congr_fun h ⟨x, hx⟩
     exact (QuotientGroup.eq_one_iff _).mp this
   exact fun x hx => ⟨hR x hx, hL x hx⟩
@@ -168,16 +169,13 @@ section Wreath
 
 variable {D : Type} [Group D]
 
-theorem mem_wrPerf {D' : Subgroup D} {x : D ≀ᵣ Multiplicative (ZMod 2)} :
-    x ∈ wrPerf D' ↔ x.right = 1 ∧ ∀ i, x.left i ∈ D' := Iff.rfl
-
 theorem eq_wrPerf_of_normal_perfect (D' : Subgroup D) [D'.Normal] [IsSimpleGroup D']
     (hnc : ∃ a b : D', a * b ≠ b * a) [Group.IsSolvable (D ⧸ D')]
     {N : Subgroup (D ≀ᵣ Multiplicative (ZMod 2))} [N.Normal] (hN : ⁅N, N⁆ = N) (hne : N ≠ ⊥) :
     N = wrPerf D' :=
   Subgroup.ext fun w =>
     (mem_iff_of_normal_perfect (g := Multiplicative.ofAdd (1 : ZMod 2)) (by decide) (by decide)
-      D' hnc hN hne w).trans mem_wrPerf.symm
+      D' hnc hN hne w).trans F5.mem_wrPerf.symm
 
 end Wreath
 

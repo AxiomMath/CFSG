@@ -13,6 +13,7 @@ public import CFSG.GroupTheory.E3Params
 public import CFSG.GroupTheory.PRankCommutingPerfect
 public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.Quasithin.Background.E3MParamAttained
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -134,7 +135,7 @@ theorem nineteen_seven_exists_involution (D : Data G) {V₀ V : Subgroup G} {p :
   · exfalso
     unfold E3.mParam at hmP
     rw [ite_eq_right hev] at hmP
-    have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+    have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
     have hpV : IsPGroup 2 (Vtil V₀ V hV) := CFSG.Quasithin.isPGroup_two_of_sq_eq_one hsq
     have h8 : Nat.card (Vtil V₀ V hV) ≤ 8 := by
       obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := Vtil V₀ V hV)).mp hpV
@@ -165,12 +166,12 @@ theorem nineteen_seven_two_le_pRank_sup (D : Data G) {V₀ V : Subgroup G} {p : 
   have hLKleM : L ⊔ K ≤ D.M := sup_le h.hyp.hL.1.1.le h.hK.1.le
   have hcomm1 : ⁅L, K⁆ ≤ CFSG.Open.pCoreOf 2 D.M :=
     (calC_commutator_le_of_ne h.hyp.hL.1 h.hK h.hne.symm).trans
-      (inf_le_left.trans (uc22p22r_pCoreOf_le_of_isSubnormal h.hyp.hL.1.1))
+      (inf_le_left.trans (H13.A5.pCoreOf_two_le_of_subnormal h.hyp.hL.1.1))
   have hcomm2 : ⁅L, K⁆ ≤ L ⊔ K :=
     (calC_commutator_le_of_ne h.hyp.hL.1 h.hK h.hne.symm).trans
       (inf_le_left.trans ((CFSG.ClassicalGroups.PCoreSection.pCoreOf_le 2 L).trans le_sup_left))
   have hN : CFSG.Open.pCoreOf 2 D.M ⊓ (L ⊔ K) ≤ CFSG.Open.pCoreOf 2 (L ⊔ K) := by
-    refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf inf_le_right (fun x hx y hy => ?_)
+    refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal inf_le_right (fun x hx y hy => ?_)
       ((CFSG.ClassicalGroups.PCoreSection.isPGroup_pCoreOf 2 D.M).to_le inf_le_left)
     exact ⟨CFSG.ClassicalGroups.PCoreSection.conj_mem_pCoreOf (hLKleM hx) hy.1,
       (L ⊔ K).mul_mem ((L ⊔ K).mul_mem hx hy.2) ((L ⊔ K).inv_mem hx)⟩

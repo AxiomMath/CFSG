@@ -57,10 +57,6 @@ private theorem exists_simple_centralizer_of_equiv {F V : Type} [Field F] [Finit
   · rw [Nat.card_congr φ.toEquiv]
     exact hA'3
 
-private theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem SG.exists_simple_centralizer_omPlus {K : Type} [Field K] [Finite K] {n m : ℕ}
     (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (hm : 1 ≤ m) {X : Subgroup (OrthRest.RPlus K m)}
     (hX : IsElemAbelian 3 X) (hcard : Nat.card X = 3 ^ 3) {d : OrthRest.RPlus K m}

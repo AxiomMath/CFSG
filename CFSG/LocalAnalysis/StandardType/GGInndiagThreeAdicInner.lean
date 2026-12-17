@@ -6,6 +6,7 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import CFSG.GroupTheory.PCore.SubgroupCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -107,13 +108,6 @@ theorem ggInnerOn_conj_of_mem_sup_centralizer {J : Subgroup G} {y : G}
 
 end Group
 
-private theorem center_eq_bot_threeAdic {R : Type} [Group R] (hR : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  rcases hR.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    exact absurd (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a) hab
-
 theorem not_ggOutsideInndiag_of_threeAdic {R : Type} [Group R] [Finite R] {I : Set (MulAut R)}
     (hI : I ⊆ LargeEvenInnSet R) (hR : IsSimpleGroup R) (hna : ∃ a b : R, a * b ≠ b * a)
     {s t : MulAut R} (hs3 : s ^ 3 = 1) (hs1 : s ≠ 1) (ht3 : t ^ 3 = 1) (hst : s * t = t * s)
@@ -123,7 +117,7 @@ theorem not_ggOutsideInndiag_of_threeAdic {R : Type} [Group R] [Finite R] {I : S
       padicValNat 3 (Nat.card (↥J₁ ⧸ Subgroup.center ↥J₁)) + 1) :
     ¬ GGOutsideInndiag J₁ t := by
   intro hout
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot (center_eq_bot_threeAdic hR hna)
+  have hinj := conj_injective_of_center_bot (center_eq_bot_of_simple' hR hna)
   obtain ⟨x, rfl⟩ := hI hsI
   obtain ⟨y, rfl⟩ := hI htI
   have hx : x ∈ Subgroup.centralizer (J₁ : Set R) := Subgroup.mem_centralizer_iff.2 fun l hl => by

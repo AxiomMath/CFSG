@@ -3,15 +3,14 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.D4TwoSylow
 public import Certificates.Certificate29700
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Certificates.Kernel.D4SylSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 open CFSG.Quasithin CFSG.Open
 
 namespace CFSG.AGLEmbedding.D4Two
-
-theorem plane_check : d4PlaneCheck = true :=
-  Certificates.certificate29700
 
 theorem plane_check_spec (h : d4PlaneCheck = true) :
     planeCoverCheck d4PlaneCerts sylowElems = true ∧
@@ -24,7 +23,7 @@ theorem sylowElemAt_mem (i : ℕ) : sylowElemAt i ∈ sylowElems := by
   · rw [List.getD_eq_getElem _ _ hi]
     exact List.getElem_mem hi
   · rw [List.getD_eq_default _ _ (by omega)]
-    exact oneArr_mem_bfsElems _ _ _
+    exact KC.D4SylK.oneArr_mem_bfsElems' _ _ _
 
 theorem exists_elem_of_mem_sylowElems {x : Array GF8} (hx : x ∈ sylowElems) :
     ∃ g : trialityGroup8, ((g : GL (Fin 8) GF8) : Matrix (Fin 8) (Fin 8) GF8) = toMat x := by
@@ -46,25 +45,6 @@ theorem mul_comm_of_commutes {a b : Array GF8} (h : commutes a b = true) {g k : 
   rw [beq_iff_eq] at h
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, hg, hk, ← toMat_mulArr, ← toMat_mulArr, h]
-
-private theorem ofNat'_toNat (a : GF8) : GF8.ofNat' a.toNat = a := by
-  obtain ⟨⟨v, hv⟩⟩ := a
-  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt hv]
-
-private theorem exists_letter_of_mem_gens {M : Matrix (Fin 8) (Fin 8) GF8}
-    (hM : M ∈ trialityGens8) : ∃ j < 18, M = letterMat j := by
-  rcases hM with ⟨a, s, rfl⟩ | ⟨s, rfl⟩
-  · have ha : a.toNat < 8 := a.val.isLt
-    cases s
-    · refine ⟨8 + a.toNat, by omega, ?_⟩
-      have h1 : ¬ (8 + a.toNat < 8) := by omega
-      have h2 : 8 + a.toNat < 16 := by omega
-      rw [letterMat, ite_eq_right h1, ite_eq_left h2, Nat.add_sub_cancel_left, ofNat'_toNat]
-    · refine ⟨a.toNat, by omega, ?_⟩
-      rw [letterMat, ite_eq_left ha, ofNat'_toNat]
-  · cases s
-    · exact ⟨17, by norm_num, by simp [letterMat]⟩
-    · exact ⟨16, by norm_num, by simp [letterMat]⟩
 
 private theorem cover_spec (h : planeCoverCheck d4PlaneCerts sylowElems = true) {x y : Array GF8}
     (hx : x ∈ sylowElems) (hy : y ∈ sylowElems) (hx3 : cube1 x = true) (hy3 : cube1 y = true)
@@ -127,7 +107,7 @@ theorem exists_plane_le
     refine Subgroup.mem_zpowers_iff.mpr ⟨(i : ℕ), ?_⟩
     rw [zpow_natCast]
     exact Subtype.ext (by rw [Subgroup.coe_pow]; exact hGL)
-  obtain ⟨c, hc, hcover⟩ := cover_spec (plane_check_spec plane_check).1 ha1 ha2 hc1 hc2 hcm
+  obtain ⟨c, hc, hcover⟩ := cover_spec (plane_check_spec Certificates.certificate29700).1 ha1 ha2 hc1 hc2 hcm
     ha1ne ha2ne
   refine ⟨c, hc, fun g p hp hgp => ?_⟩
   have hps := hcover p hp
@@ -142,21 +122,6 @@ theorem exists_plane_le
     simp
   rw [this]
   exact mul_mem (pow_mem hx1E _) (pow_mem hx2E _)
-
-private theorem exists_mem_of_mem_closure {G : Type*} [Group G] {K : Subgroup G} (H : Subgroup K)
-    {S : Set G} (hS : ∀ A ∈ S, ∃ hA : A ∈ K, (⟨A, hA⟩ : K) ∈ H) :
-    ∀ g ∈ Subgroup.closure S, ∃ hg : g ∈ K, (⟨g, hg⟩ : K) ∈ H := by
-  intro g hg
-  induction hg using Subgroup.closure_induction with
-  | mem A hA => exact hS A hA
-  | one => exact ⟨one_mem _, one_mem _⟩
-  | mul x y hx hy ihx ihy =>
-    obtain ⟨hx', hxH⟩ := ihx
-    obtain ⟨hy', hyH⟩ := ihy
-    exact ⟨mul_mem hx' hy', mul_mem hxH hyH⟩
-  | inv x hx ih =>
-    obtain ⟨hx', hxH⟩ := ih
-    exact ⟨inv_mem hx', inv_mem hxH⟩
 
 theorem closure_centralizers_of_plane (c : D4PlaneCert) (hp : c.poolOK = true)
     (ht : c.targetOK = true) (E : Subgroup trialityGroup8)
@@ -233,10 +198,6 @@ theorem closure_centralizers_of_plane (c : D4PlaneCert) (hp : c.poolOK = true)
   subst this
   exact ⟨letterGL_mem j, hletter j hj⟩
 
-private theorem isElemAbelian_map {p : ℕ} {H K : Type*} [Group H] [Group K] {E : Subgroup H}
-    (hE : IsElemAbelian p E) (f : H →* K) : IsElemAbelian p (E.map f) := by
-  exact CFSG.Open.IsElemAbelian.map hE f
-
 private theorem closure_centralizers_of_map {G : Type*} [Group G] (e : G ≃* G) (E : Subgroup G)
     (h : Subgroup.closure {k : G | ∃ x ∈ E.map e.toMonoidHom, x ≠ 1 ∧ k * x = x * k} = ⊤) :
     Subgroup.closure {k : G | ∃ x ∈ E, x ≠ 1 ∧ k * x = x * k} = ⊤ := by
@@ -270,7 +231,7 @@ theorem exists_conj_le_sylow
     rw [hG]
     have h : (211341312 : ℕ) = 3 ^ 4 * 2609152 := by norm_num
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hS : Nat.card (sylowGroup.subgroupOf trialityGroup8) =
@@ -298,8 +259,8 @@ theorem closure_centralizers_trialityGroup8
   have hcard' : Nat.card (E.map (MulAut.conj g).toMonoidHom) = 3 ^ 2 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact hcard
-  obtain ⟨c, hc, hplane⟩ := exists_plane_le _ hg (isElemAbelian_map hE _) hcard'
-  obtain ⟨hp, ht⟩ := (plane_check_spec plane_check).2 c hc
+  obtain ⟨c, hc, hplane⟩ := exists_plane_le _ hg (LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.isElemAbelian_map hE _) hcard'
+  obtain ⟨hp, ht⟩ := (plane_check_spec Certificates.certificate29700).2 c hc
   exact closure_centralizers_of_map (MulAut.conj g) E
     (closure_centralizers_of_plane c hp ht _ hplane)
 

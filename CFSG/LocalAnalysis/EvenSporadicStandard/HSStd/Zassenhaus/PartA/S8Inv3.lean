@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Inv2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,7 +49,7 @@ theorem inv_KD (k : ↥(Cen a.ub)) (hf : ∀ y ∈ K, (k⁻¹ * (tG hb a.toPA6.t
     obtain ⟨n, hn⟩ := hfF0
     have hub2 := PA5.ub_sq a.toPA6.toPA5
     have hn' : a.ub ^ n = (f : G) := hn
-    rcases zpow_sq_one hub2 n with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hub2 n with h | h
     · exact Subtype.ext (by rw [← hn', h]; rfl)
     · exfalso
       apply hnc

@@ -40,18 +40,6 @@ theorem le_oTwoCent {x : G} {P : Subgroup G} (hPC : P ≤ centralizer ({x} : Set
   intro y hy
   exact ⟨⟨y, hPC hy⟩, hle (by rwa [mem_subgroupOf]), rfl⟩
 
-theorem eq_one_of_mem_of_odd [Finite G] {N P : Subgroup G} (hN : Odd (Nat.card N))
-    (hP : IsPGroup 2 P) {y : G} (hyN : y ∈ N) (hyP : y ∈ P) : y = 1 := by
-  have h1 : orderOf y ∣ Nat.card N := by
-    simpa using orderOf_dvd_natCard (⟨y, hyN⟩ : N)
-  obtain ⟨k, hk⟩ := hP ⟨y, hyP⟩
-  have h2 : orderOf y ∣ 2 ^ k := by
-    have := orderOf_dvd_of_pow_eq_one hk
-    simpa using this
-  have hcop : Nat.Coprime (Nat.card N) (2 ^ k) := (Nat.coprime_two_right.mpr hN).pow_right k
-  have h3 : orderOf y ∣ 1 := hcop ▸ Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
 namespace Setting
 
 variable (S : Setting G)

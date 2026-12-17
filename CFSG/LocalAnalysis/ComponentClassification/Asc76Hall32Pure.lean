@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Exit
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -43,7 +44,7 @@ theorem conj (h : Setup S T z) (k : G) :
     have htop : rightConjugate (⊤ : Subgroup G) k = ⊤ := by
       rw [rightConjugate_eq_self_iff, normalizer_eq_top_iff.mpr inferInstance]
       exact mem_top k
-    have h1 := isSylowOf_rightConjugate h.sylow k
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj h.sylow k
     rwa [htop] at h1
   le := fun x hx => by
     rw [mem_rightConjugate_iff] at hx ⊢
@@ -200,7 +201,7 @@ theorem exists_partner (h : Setup S T z) {n : G} (hvS : n⁻¹ * z * n ∈ S)
     exact (mem_centralizer_iff.mp hzC x hx).symm
   have hS2 : IsPGroup 2 S := IsPGroup.of_card (isSylowOf_iff_card.mp h.sylow).2
   have hSH : IsSylowOf 2 S H := isSylowOf_of_le h.le_centralizer le_top h.sylow
-  obtain ⟨Q, hQ, hTQ⟩ := exists_isSylowOf_le hTkH (isPGroup_rightConjugate (hS2.to_le h.le) k)
+  obtain ⟨Q, hQ, hTQ⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hTkH (AschbacherTheorem3.isPGroup_rightConjugate (hS2.to_le h.le) k)
   obtain ⟨c, hc, hQc⟩ := exists_conj_of_isSylowOf hSH hQ
   have hTc : rightConjugate T (k * c⁻¹) = T := by
     refine h.wc _ fun x hx => ?_

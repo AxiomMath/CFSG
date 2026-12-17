@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootStd
 public import CFSG.LieType.Chevalley.ParabolicRadicalLeviRoots
 public import CFSG.LieType.Chevalley.GraphFixedParabolicRootFactors
+import CFSG.Shared.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootStd
 
 public noncomputable section
 
@@ -41,13 +42,6 @@ private theorem isRoot_genVec (a : Fin TwistTag.E6.foldedTag.rank)
   induction genWord a with
   | nil => exact IsRoot.basis i
   | cons b l ih => exact key _ ih
-
-private theorem one_notMem_orbitUnion_J0 :
-    (1 : Fin TwistTag.E6.tag.rank) ∉ TwistTag.E6.orbitUnion J0 := by
-  rw [TwistTag.mem_orbitUnion]
-  rintro ⟨a, ha, hi⟩
-  have ha' : a ≠ a2 := ha
-  exact ha' (((TwistTag.mem_orbit_iff TwistTag.E6).1 hi).symm.trans (by decide))
 
 private theorem genVec_mem_parabolicRadicalRoots {a : Fin TwistTag.E6.foldedTag.rank}
     {i : Fin TwistTag.E6.tag.rank} (hi : i ∈ TwistTag.E6.orbit a) :

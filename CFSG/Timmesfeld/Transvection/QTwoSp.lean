@@ -9,6 +9,7 @@ public import CFSG.ClassicalGroups.Symplectic.Model
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.HardMathSupport.RichardWeiss.Proving.WCLocalBridge
 public import CFSG.LieType.Universal.SymplecticExtras
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -42,9 +43,6 @@ theorem glSympRingEquiv_apply {K F : Type*} [Field K] [Field F] (n : ℕ) (e : K
   rw [TauCeti.GLSymplectic.coe_map]
   rfl
 
-theorem galoisField_two_one_cases (c : GaloisField 2 1) : c = 0 ∨ c = 1 :=
-  CFSG.HardMathSupport.RichardWeiss.Proving.galoisField_two_one_eq_zero_or_one c
-
 abbrev tvMat {K : Type*} [Field K] {n : ℕ} (i : Fin n) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K :=
   1 + Matrix.single (Sum.inl i) (Sum.inr i) 1
 
@@ -76,7 +74,7 @@ theorem spConclusion {H : Type} [Group H] {Δ : Set (Subgroup H)} {D : Set H}
     apply le_antisymm
     · intro x hx
       obtain ⟨c, rfl⟩ := (Symplectic.SpExtras.mem_rootGroup_iff hr).1 hx
-      rcases galoisField_two_one_cases c with rfl | rfl
+      rcases gf2_eq_zero_or_one c with rfl | rfl
       · rw [Symplectic.SpExtras.elt_zero]
         exact one_mem _
       · exact Subgroup.mem_zpowers _

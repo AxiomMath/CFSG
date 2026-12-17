@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P86Abs
 public import CFSG.GH74.E2.TermBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,22 +18,6 @@ open scoped commutatorElement
 variable {X : Type} [Group X] [Finite X]
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem exists_noncomm_of_quasisimple {K : Subgroup X} (hK : CFSG.IsQuasisimple ↥K) :
-    ∃ a ∈ K, ∃ b ∈ K, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hKperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hK.1
-  have hKcomm : ⁅K, K⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro k1 hk1
-    rw [mem_centralizer_iff]
-    intro k2 hk2
-    exact hcon k2 hk2 k1 hk1
-  have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hK
-  have hbot : K = ⊥ := by rw [← hKperf]; exact hKcomm
-  exact (Subgroup.nontrivial_iff_ne_bot K).1 this hbot
 
 theorem comp_le_or_le {D K P S : Subgroup X} (hKq : CFSG.IsQuasisimple ↥K) (hK : IsCompIn D K)
     (hPD : P ≤ D) (hSD : S ≤ D)
@@ -61,7 +50,7 @@ theorem comp_le_or_le {D K P S : Subgroup X} (hKq : CFSG.IsQuasisimple ↥K) (hK
   rcases key S hSD h2 with hS | hS
   · exact Or.inr hS
   exfalso
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_quasisimple hKq
+  obtain ⟨a, ha, b, hb, hab⟩ := StandardType.StdSubRestThree.exists_ne_comm_of_isQuasisimple hKq
   apply hab
   have hle : P ⊔ S ≤ centralizer (K : Set X) := by
     refine sup_le ?_ ?_
@@ -108,7 +97,7 @@ theorem fitting_eq_bot (hcore : pPrimeCore 2 X = ⊥)
   have hFn : (fittingSubgroup X).Normal := inferInstance
   have hFp : IsPGroup 2 ↥(fittingSubgroup X) :=
     CFSG.isPGroup_of_nilpotent_normal (fittingSubgroup X) hFn inferInstance hcore
-  obtain ⟨b, hbF, hb2⟩ := Th2.exists_involution_mem hFp hne
+  obtain ⟨b, hbF, hb2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hFp hne
   have hcomm : ⁅fittingSubgroup X, CFSG.layer X⁆ = ⊥ := CFSG.LocalCores.fitting_layer_commute
   refine hno b hb2 fun l hl => ?_
   have h1 := Subgroup.commutator_mem_commutator hbF hl
@@ -137,56 +126,12 @@ theorem layer_center_trivial (hF : fittingSubgroup X = ⊥) :
   rw [hle, Subgroup.mem_bot] at hzmem
   exact hzmem
 
-omit [Finite X] in
-theorem mem_sup_of_commute {A B : Subgroup X} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {e : X}
-    (he : e ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, e = a * b := by
-  let T : Subgroup X :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have h1 := h a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← h1]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h1 := h a ha b hb
-        have h2 : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := (Commute.inv_inv (h1 : Commute a b)).eq
-        rw [mul_inv_rev, h2] }
-  have hle : A ⊔ B ≤ T :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩) (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle he
-
-omit [Finite X] in
-theorem le_normalizer_sup {D A B : Subgroup X} (hA : D ≤ normalizer (A : Set X))
-    (hB : D ≤ normalizer (B : Set X)) : D ≤ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [Subgroup.le_normalizer_iff] at hA hB ⊢
-  intro d hd n hn
-  have hmap : (A ⊔ B).map (MulAut.conj d).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup]
-    exact sup_le_sup (by rintro _ ⟨a, ha, rfl⟩; exact hA d hd a ha)
-      (by rintro _ ⟨b, hb, rfl⟩; exact hB d hd b hb)
-  exact hmap ⟨n, hn, rfl⟩
-
 theorem comp_comm {M M' : Subgroup X} (hM : CFSG.IsComponent M) (hM' : CFSG.IsComponent M')
     (hne : M' ≠ M) : ∀ m' ∈ M', ∀ m ∈ M, m' * m = m * m' := by
   have h := (CFSG.LocalCores.distinct_components_commute hM' hM).resolve_left hne
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h
   intro m' hm' m hm
   exact (mem_centralizer_iff.1 (h hm') m hm).symm
-
-theorem layer_le_normalizer {M : Subgroup X} (hM : CFSG.IsComponent M) :
-    CFSG.layer X ≤ normalizer (M : Set X) := by
-  refine sSup_le fun M' hM' => ?_
-  by_cases h : M' = M
-  · rw [h]; exact Subgroup.le_normalizer
-  · rw [Subgroup.le_normalizer_iff]
-    intro m' hm' k hk
-    rw [comp_comm hM hM' h m' hm' k hk, mul_inv_cancel_right]
-    exact hk
 
 theorem comp_le_centralizer_sup {Λ Λ' M : Subgroup X} (hΛ : CFSG.IsComponent Λ)
     (hΛ' : CFSG.IsComponent Λ') (hM : CFSG.IsComponent M) (h1 : M ≠ Λ) (h2 : M ≠ Λ') :
@@ -249,7 +194,7 @@ theorem le_orbit_prod {x : X} (hx2 : orderOf x = 2) {K : Subgroup X}
   have hNE : Λ ⊔ Λ' ≤ CFSG.layer X :=
     sup_le (CFSG.LocalCores.component_le_layer hΛ) (CFSG.LocalCores.component_le_layer hΛ')
   have hEN : CFSG.layer X ≤ normalizer ((Λ ⊔ Λ' : Subgroup X) : Set X) :=
-    le_normalizer_sup (layer_le_normalizer hΛ) (layer_le_normalizer hΛ')
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Uniqueness.SU.K.R4.layer_le_normalizer_component hΛ) (Uniqueness.SU.K.R4.layer_le_normalizer_component hΛ')
   have hEN' := Subgroup.le_normalizer_iff.1 hEN
   have hcommN : ∀ M : Subgroup X, CFSG.IsComponent M → M ≠ Λ → M ≠ Λ' →
       M ≤ centralizer ((Λ ⊔ Λ' : Subgroup X) : Set X) := fun M hM h1 h2 =>
@@ -288,7 +233,7 @@ theorem le_orbit_prod {x : X} (hx2 : orderOf x = 2) {K : Subgroup X}
   have hKPS : K ≤ (N ⊓ centralizer ({x} : Set X)) ⊔ (R ⊓ centralizer ({x} : Set X)) := by
     intro k hk
     have hkE : k ∈ CFSG.layer X := hKE hk
-    obtain ⟨n, hn, r, hr, hkeq⟩ := mem_sup_of_commute hRN (hER hkE)
+    obtain ⟨n, hn, r, hr, hkeq⟩ := exists_mul_of_mem_sup_of_comm hRN (hER hkE)
     have hkx : x * k * x⁻¹ = k := by
       have h1 : k * x = x * k := mem_centralizer_singleton_iff.1 (hKc.1 hk)
       rw [← h1]
@@ -311,7 +256,7 @@ theorem le_orbit_prod {x : X} (hx2 : orderOf x = 2) {K : Subgroup X}
       generalize n⁻¹ * (x * n * x⁻¹) = z at hzN hzR ⊢
       apply hZ _ (hNE hzN)
       intro e he
-      obtain ⟨n', hn', r', hr', rfl⟩ := mem_sup_of_commute hRN (hER he)
+      obtain ⟨n', hn', r', hr', rfl⟩ := exists_mul_of_mem_sup_of_comm hRN (hER he)
       have h1 : z * n' = n' * z := (hRN n' hn' _ hzR).symm
       have h2 : z * r' = r' * z := hRN _ hzN r' hr'
       calc z * (n' * r') = (z * n') * r' := (mul_assoc _ _ _).symm
@@ -375,25 +320,6 @@ theorem le_orbit_prod {x : X} (hx2 : orderOf x = 2) {K : Subgroup X}
     exact hne (hRN l (Subgroup.mem_sup_left hl) k (Subgroup.mem_inf.1 (h hk)).1).symm
 
 omit [Finite X] in
-theorem conj_map_mul (T : Subgroup X) (g h : X) :
-    T.map (MulAut.conj (g * h)).toMonoidHom =
-      (T.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite X] in
-theorem conj_map_one (T : Subgroup X) : T.map (MulAut.conj (1 : X)).toMonoidHom = T := by
-  ext y
-  simp
-
-omit [Finite X] in
-theorem conj_map_cancel (T : Subgroup X) (g : X) :
-    (T.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = T := by
-  rw [← conj_map_mul, inv_mul_cancel, conj_map_one]
-
-omit [Finite X] in
 theorem not_mem_commutator_of_swap {x : X} {Λ : Subgroup X} (hΛ : CFSG.IsComponent Λ)
     (hne : Λ.map (MulAut.conj x).toMonoidHom ≠ Λ)
     (hcomps : ∀ M : Subgroup X, CFSG.IsComponent M →
@@ -423,7 +349,7 @@ theorem not_mem_commutator_of_swap {x : X} {Λ : Subgroup X} (hΛ : CFSG.IsCompo
       have h2 : (Λ.map (MulAut.conj x).toMonoidHom).map (MulAut.conj g).toMonoidHom =
           Λ.map (MulAut.conj g).toMonoidHom := by rw [h1, e_g]
       have h3 := congrArg (fun T => T.map (MulAut.conj g⁻¹).toMonoidHom) h2
-      simpa only [conj_map_cancel] using h3
+      simpa only [StandardType.ggQ2s08t1c_map_conj_map_conj_inv] using h3
   have hinv : ∀ g : X, g ∉ H → g⁻¹ ∉ H := fun g hg h => hg (by simpa using H.inv_mem h)
   intro hx
   apply hxH
@@ -482,7 +408,7 @@ theorem socle_or_swap (hcore : pPrimeCore 2 X = ⊥) {x : X} (hx2 : orderOf x = 
   obtain ⟨Λ, hΛ, hKΛ⟩ : ∃ Λ : Subgroup X, CFSG.IsComponent Λ ∧ ∃ k ∈ K, ∃ l ∈ Λ, k * l ≠ l * k := by
     by_contra hcon
     push Not at hcon
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_quasisimple hKq
+    obtain ⟨a, ha, b, hb, hab⟩ := StandardType.StdSubRestThree.exists_ne_comm_of_isQuasisimple hKq
     apply hab
     have hle : CFSG.layer X ≤ centralizer ({a} : Set X) := by
       refine sSup_le fun M hM l hl => ?_
@@ -498,7 +424,7 @@ theorem socle_or_swap (hcore : pPrimeCore 2 X = ⊥) {x : X} (hx2 : orderOf x = 
   have hNE : Λ ⊔ Λ' ≤ CFSG.layer X :=
     sup_le (CFSG.LocalCores.component_le_layer hΛ) (CFSG.LocalCores.component_le_layer hΛ')
   have hEN : CFSG.layer X ≤ normalizer ((Λ ⊔ Λ' : Subgroup X) : Set X) :=
-    le_normalizer_sup (layer_le_normalizer hΛ) (layer_le_normalizer hΛ')
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Uniqueness.SU.K.R4.layer_le_normalizer_component hΛ) (Uniqueness.SU.K.R4.layer_le_normalizer_component hΛ')
   have hEnormal : (CFSG.layer X).Normal := by
     have : (CFSG.layer X).Characteristic := CFSG.LocalCores.layer_characteristic
     infer_instance
@@ -523,7 +449,7 @@ theorem socle_or_swap (hcore : pPrimeCore 2 X = ⊥) {x : X} (hx2 : orderOf x = 
     obtain ⟨h1, h2⟩ := hcon
     have hMN : M ≤ Λ ⊔ Λ' := hNeq ▸ component_le_of_no_involution hJ hno hM
     have hMC := comp_le_centralizer_sup hΛ hΛ' hM h1 h2
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_quasisimple hM.1
+    obtain ⟨a, ha, b, hb, hab⟩ := StandardType.StdSubRestThree.exists_ne_comm_of_isQuasisimple hM.1
     apply hab
     exact (mem_centralizer_iff.1 (hMC ha) b (hMN hb)).symm
 

@@ -3,6 +3,9 @@ module
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710XA1
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.LocalAnalysis.GLTheoremB.BaseCase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,78 +17,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 section Aux
-
-omit [Finite G] in
-private theorem le_normalizer_of_forall_mem {B Y : Subgroup G}
-    (h : ∀ b ∈ B, ∀ y ∈ Y, b * y * b⁻¹ ∈ Y) : B ≤ Subgroup.normalizer (Y : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h b hb y hy, fun hy => ?_⟩
-  have := h b⁻¹ (B.inv_mem hb) _ hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-private theorem conj_mem_centModSubgroup {p : ℕ} {J : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (J : Set G)) (hc : c ∈ centModSubgroup p J) :
-    g * c * g⁻¹ ∈ centModSubgroup p J := by
-  obtain ⟨hcN, hcJ⟩ := hc
-  refine ⟨?_, fun l hl => ?_⟩
-  · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hcN) (Subgroup.inv_mem _ hg)
-  · have hl' : g⁻¹ * l * g ∈ J := by
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) l).1 hl
-      simpa using this
-    have h1 := hcJ _ hl'
-    have h2 : g * ⁅g⁻¹ * l * g, c⁆ * g⁻¹ ∈ GLAPPrimeCoreOf p J :=
-      (Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_glaPPrimeCoreOf p J hg) _).1 h1
-    have h3 : ⁅l, g * c * g⁻¹⁆ = g * ⁅g⁻¹ * l * g, c⁆ * g⁻¹ := by
-      simp only [commutatorElement_def]; group
-    rw [h3]; exact h2
-
-omit [Finite G] in
-private theorem normalizer_le_normalizer_centModSubgroup (p : ℕ) (J : Subgroup G) :
-    Subgroup.normalizer (J : Set G) ≤ Subgroup.normalizer (centModSubgroup p J : Set G) :=
-  le_normalizer_of_forall_mem fun _ hb _ hc => conj_mem_centModSubgroup hb hc
-
-omit [Finite G] in
-private theorem glaPPrimeCoreOf_le_centModSubgroup (p : ℕ) (J : Subgroup G) :
-    GLAPPrimeCoreOf p J ≤ centModSubgroup p J := by
-  intro o ho
-  have hoJ : o ∈ J := Subgroup.map_subtype_le _ ho
-  refine ⟨Subgroup.le_normalizer hoJ, fun l hl => ?_⟩
-  have h1 : l * o * l⁻¹ ∈ GLAPPrimeCoreOf p J :=
-    (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf p J hl) o).1 ho
-  rw [commutatorElement_def]
-  exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ ho)
-
-omit [Finite G] in
-private theorem exists_centMod_mul_of_inducesInnerMod {p : ℕ} {J : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (J : Set G)) (h : InducesInnerMod p J g) :
-    ∃ c ∈ centModSubgroup p J, ∃ l ∈ J, g = c * l := by
-  obtain ⟨l, hl, hy⟩ := h
-  refine ⟨g * l⁻¹, ⟨?_, fun x hx => ?_⟩, l, hl, by group⟩
-  · exact Subgroup.mul_mem _ hg (Subgroup.inv_mem _ (Subgroup.le_normalizer hl))
-  · have h1 := hy x⁻¹ (J.inv_mem hx)
-    have h2 : g * ((l⁻¹ * x⁻¹ * l)⁻¹ * (g⁻¹ * x⁻¹ * g)) * g⁻¹ ∈ GLAPPrimeCoreOf p J :=
-      (Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_glaPPrimeCoreOf p J hg) _).1 h1
-    have h3 : ⁅x, g * l⁻¹⁆ = (g * ((l⁻¹ * x⁻¹ * l)⁻¹ * (g⁻¹ * x⁻¹ * g)) * g⁻¹)⁻¹ := by
-      simp only [commutatorElement_def]; group
-    rw [h3]; exact Subgroup.inv_mem _ h2
-
-omit [Finite G] in
-private theorem exists_pow_mul_eq {C : Subgroup G} {s c : G}
-    (hs : s ∈ Subgroup.normalizer (C : Set G)) (hc : c ∈ C) (n : ℕ) :
-    ∃ c' ∈ C, (s * c) ^ n = s ^ n * c' := by
-  induction n with
-  | zero => exact ⟨1, C.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨c', hc', h⟩ := ih
-    have h1 : s⁻¹ * c' * s ∈ C := by
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hs) c').1 hc'
-      simpa using this
-    refine ⟨(s⁻¹ * c' * s) * c, C.mul_mem h1 hc, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
 
 private theorem exists_relIndex_eq_two_pow {J S C : Subgroup G} (hS2 : IsPGroup 2 S)
     (hSC : S ≤ Subgroup.normalizer (C : Set G)) (hJC : J ≤ Subgroup.normalizer (C : Set G)) :
@@ -109,7 +40,7 @@ private theorem exists_relIndex_eq_two_pow {J S C : Subgroup G} (hS2 : IsPGroup 
       have hsk : s ^ (2 ^ k) = 1 := by
         have := congrArg Subtype.val hk
         simpa using this
-      obtain ⟨c', hc', hpow⟩ := exists_pow_mul_eq (hSC hs) hc (2 ^ k)
+      obtain ⟨c', hc', hpow⟩ := exists_pow_mul_eq_pow_mul (hSC hs) hc (2 ^ k)
       have hyk : (y : G) ^ (2 ^ k) = c' := by rw [← hsc, hpow, hsk, one_mul]
       have hyJ : (y : G) ^ (2 ^ k) ∈ J := J.pow_mem y.2.1 (2 ^ k)
       refine ⟨k, ?_⟩
@@ -139,7 +70,7 @@ private theorem le_normalizer_sup_of_le_sup {O Z R Y : Subgroup G} (hRY : R ≤ 
     (hYO : Y ≤ Subgroup.normalizer (O : Set G)) (hcomm : ∀ z ∈ Z, ∀ r ∈ R, ⁅z, r⁆ ∈ O)
     (hY : Y ≤ R ⊔ Z) : Y ≤ Subgroup.normalizer ((O ⊔ R : Subgroup G) : Set G) := by
   refine hY.trans (sup_le (le_sup_right.trans Subgroup.le_normalizer) ?_)
-  refine le_normalizer_of_forall_mem fun z hz x hx => ?_
+  refine le_normalizer_of_conj fun z hz x hx => ?_
   have hRO : R ≤ Subgroup.normalizer (O : Set G) := hRY.trans hYO
   have hx' : x ∈ (O : Set G) * (R : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left O R hRO]; exact hx
@@ -150,17 +81,6 @@ private theorem le_normalizer_sup_of_le_sup {O Z R Y : Subgroup G} (hRY : R ≤ 
   rw [h2]
   exact (O ⊔ R).mul_mem (Subgroup.mem_sup_left h1)
     ((O ⊔ R).mul_mem (Subgroup.mem_sup_left (hcomm z hz r hr)) (Subgroup.mem_sup_right hr))
-
-omit [Finite G] in
-private theorem le_glaPPrimeCoreOf_of_normalized {p : ℕ} {A N : Subgroup G} (hNA : N ≤ A)
-    (hn : A ≤ Subgroup.normalizer (N : Set G)) (hc : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p A := by
-  have hnorm : (N.subgroupOf A).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNA).2 hn
-  have hcard : Nat.card (N.subgroupOf A) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNA).toEquiv
-  have h1 : N.subgroupOf A ≤ GLAPPrimeCore p ↥A := le_sSup ⟨hnorm, hcard ▸ hc⟩
-  have h2 := Subgroup.map_mono (f := A.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hNA] at h2
 
 private theorem exists_sylow_two_relIndex (Y : Subgroup G) :
     ∃ R : Subgroup G, R ≤ Y ∧ IsPGroup 2 R ∧ ¬ 2 ∣ R.relIndex Y := by
@@ -277,7 +197,7 @@ theorem exists_twoSubgroup_of_inducesInnerMod {p : ℕ} (hp : p.Prime) (hp2 : p 
       Subgroup.inf_normalizer_le_normalizer_sup S _ ⟨hBS hb, hBC hb⟩⟩
   obtain ⟨k, hk⟩ := exists_relIndex_eq_two_pow hS2 hSC hJC
   obtain ⟨Q, hQY, hQ2, hBQ, hYQZ⟩ := exists_invariant_twoSubgroup_sup_eq hp hp2 hB hBY
-    (le_inf hOJ (glaPPrimeCoreOf_le_centModSubgroup p J)) hZY
+    (le_inf hOJ (L62.glaPPrimeCoreOf_le_centModSubgroup p J)) hZY
     (hYJ.trans (le_normalizer_glaPPrimeCoreOf p J)) (not_dvd_card_glaPPrimeCoreOf hp J)
     (fun z hz y hy => by
       rw [← commutatorElement_inv]

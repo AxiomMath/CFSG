@@ -36,7 +36,7 @@ theorem wordK_drop_step (n w idn : Nat) (S SI : Nat → Nat) (l : List Int) (a b
     exact (List.take_append_drop b (l.drop a)).symm
   rw [show wordK n w (mask w) idn S SI (l.drop a) =
       wordK n w (mask w) idn S SI ((l.drop a).take b ++ l.drop (a + b)) from congrArg _ e,
-    wordK_append, h, wordK_eq_C]
+    CertificateChecks.KernelSpor.CF24.wordK_append, h, wordK_eq_C]
   exact Nat.eq_of_beq_eq_true p
 
 theorem wordEqK_of_drop0 (n w idn : Nat) (S SI : Nat → Nat) (kS : Nat) (l : List Int) (r : Nat)

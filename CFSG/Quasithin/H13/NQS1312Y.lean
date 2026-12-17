@@ -5,6 +5,16 @@ public import CFSG.Quasithin.EmptyFaithful.SBc17SL2Syl
 public import CFSG.Quasithin.EmptyFaithful.SBc17SL2Coc
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.H13.NQS1312W
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Quasithin.Vol2.KGFactC31Red
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -68,60 +78,7 @@ theorem center_sl2_eq_bot [CharP F 2] : Subgroup.center (SL2 F) = ⊥ := by
 
 end SL2
 
-theorem three_pow_mod_eight (k : ℕ) : 3 ^ k % 8 = 1 ∨ 3 ^ k % 8 = 3 := by
-  induction k with
-  | zero => left; rfl
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> simp
-
-theorem exists_prime_dvd_two_pow_sub_one {n : ℕ} (hn : 3 ≤ n) :
-    ∃ r : ℕ, r.Prime ∧ r ∣ 2 ^ n - 1 ∧ r ≠ 2 ∧ r ≠ 3 := by
-  have hN8 : (2 ^ n - 1) % 8 = 7 := by
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-    have h8 : 2 ^ (m + 3) = 8 * 2 ^ m := by rw [pow_add]; ring
-    have hpos : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-    omega
-  obtain ⟨v, m, hm3, hNm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n := 2 ^ n - 1)
-    (by omega) 3 (by norm_num)
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hNm
-    have := three_pow_mod_eight v
-    omega
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hNm
-    omega
-  refine ⟨m.minFac, Nat.minFac_prime hm1, ?_, ?_, ?_⟩
-  · rw [hNm]
-    exact Dvd.dvd.mul_left (Nat.minFac_dvd m) _
-  · intro h2
-    have h2m : 2 ∣ m := h2 ▸ Nat.minFac_dvd m
-    have : 2 ∣ 2 ^ n - 1 := hNm ▸ Dvd.dvd.mul_left h2m _
-    omega
-  · intro h3
-    exact hm3 (h3 ▸ Nat.minFac_dvd m)
-
-theorem charP_two_of_card_line {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 1 ≤ n)
-    (hcard : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  have h2 : ringChar F = 2 := by
-    rw [FiniteField.even_card_iff_char_two, hcard]
-    simp [Nat.pow_mod, Nat.pos_iff_ne_zero.mp hn]
-  rw [← h2]
-  exact ringChar.charP F
-
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem coe_mem_pCoreOf_iff_line (H : Subgroup G) (x : ↥H) :
-    (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [← this]
-  · intro hx
-    exact ⟨x, hx, rfl⟩
 
 theorem mem_of_isSylowTwoOf_of_mem_normalizer {P X : Subgroup G}
     (hP : IsSylowTwoOf P X) {y : G} (hyX : y ∈ X) (hyP : y ∈ normalizer (P : Set G))
@@ -129,8 +86,8 @@ theorem mem_of_isSylowTwoOf_of_mem_normalizer {P X : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsup : IsPGroup 2 (zpowers y ⊔ P : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hy2 hP.2.1 (zpowers_le.2 hyP)
-  have h := eq_of_isSylowTwoOf_le hP le_sup_right (sup_le (zpowers_le.2 hyX) hP.1) hsup
-  exact h ▸ mem_sup_left (mem_zpowers y)
+  have h := KGC31.eq_of_isSylowTwoOf_le hP le_sup_right (sup_le (zpowers_le.2 hyX) hP.1) hsup
+  exact h ▸ Subgroup.mem_sup_left (mem_zpowers y)
 
 omit [Finite G] in
 theorem tElt_pow {F : Type} [Field F] (a : Fˣ) (k : ℕ) :
@@ -151,7 +108,7 @@ theorem isSylowTwoOf_autOn {K S V : Subgroup G} (hKV : K ≤ normalizer (V : Set
   set π : ↥K →* MulAut ↥V := (conjAct V).comp (Subgroup.inclusion hKV) with hπ
   have hrange : π.range = autOn K V := by
     ext φ
-    rw [SBc17.mem_autOn_iff]
+    rw [FLc.mem_autOn_iff]
     constructor
     · rintro ⟨⟨k, hk⟩, rfl⟩
       exact ⟨k, hKV hk, hk, rfl⟩
@@ -166,7 +123,7 @@ theorem isSylowTwoOf_autOn {K S V : Subgroup G} (hKV : K ≤ normalizer (V : Set
     exact ⟨k, rfl⟩
   have hmap : (S.subgroupOf K).map π' = (autOn S V).subgroupOf (autOn K V) := by
     ext ⟨φ, hφ⟩
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_map, SBc17.mem_autOn_iff]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_map, FLc.mem_autOn_iff]
     constructor
     · rintro ⟨⟨k, hk⟩, hkS, hkφ⟩
       refine ⟨k, hKV hk, Subgroup.mem_subgroupOf.1 hkS, ?_⟩
@@ -175,15 +132,15 @@ theorem isSylowTwoOf_autOn {K S V : Subgroup G} (hKV : K ≤ normalizer (V : Set
     · rintro ⟨k, hkN, hkS, rfl⟩
       exact ⟨⟨k, hSK hkS⟩, Subgroup.mem_subgroupOf.2 hkS, rfl⟩
   refine ⟨fun φ hφ => ?_, ?_, ?_⟩
-  · obtain ⟨k, hkN, hkS, rfl⟩ := SBc17.mem_autOn_iff.1 hφ
-    exact SBc17.mem_autOn_iff.2 ⟨k, hkN, hSK hkS, rfl⟩
+  · obtain ⟨k, hkN, hkS, rfl⟩ := FLc.mem_autOn_iff.1 hφ
+    exact FLc.mem_autOn_iff.2 ⟨k, hkN, hSK hkS, rfl⟩
   · have h2 : IsPGroup 2 (S.subgroupOf K) := hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSK).symm
     have h3 := h2.map π'
     rw [hmap] at h3
     exact h3.of_equiv (Subgroup.subgroupOfEquivOfLe (by
       intro φ hφ
-      obtain ⟨k, hkN, hkS, rfl⟩ := SBc17.mem_autOn_iff.1 hφ
-      exact SBc17.mem_autOn_iff.2 ⟨k, hkN, hSK hkS, rfl⟩))
+      obtain ⟨k, hkN, hkS, rfl⟩ := FLc.mem_autOn_iff.1 hφ
+      exact FLc.mem_autOn_iff.2 ⟨k, hkN, hSK hkS, rfl⟩))
   · intro h2
     apply hS.2.2
     rw [← hmap] at h2
@@ -216,7 +173,7 @@ theorem false_of_c27L2_line
   obtain ⟨-, ⟨n, hn, F, _, _, hcard, α, hα, hker, β, -, hβker, hβ⟩, -, ⟨Sst, hSst, hBor⟩⟩ := h
   have hQp : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hQC : Q ≤ centralizer (V : Set G) := hTC ▸ inf_le_right
-  have hKV : K ≤ normalizer (VK : Set G) := SBc17.le_normalizer_V K Q
+  have hKV : K ≤ normalizer (VK : Set G) := Sec77.le_normalizer_omegaOneCenterOf_sup K Q
   have hKH : K ≤ lineH Φ := le_of_mem_cComp hK
   have hchar : CharP F 2 := charP_two_of_card_line (by omega) hcard
   have hF2 : (1 : F) + 1 = 0 := one_add_one_eq_zero_of_card_line (by omega) hcard
@@ -239,13 +196,13 @@ theorem false_of_c27L2_line
       (SBc17.inf_centralizer_le_oTwoZIn hC1 ⟨hyK, hyC⟩) hyK
     have h2 : (⟨y, hyK⟩ : ↥K) ∈ α.ker := h1
     rw [hker] at h2
-    exact (coe_mem_pCoreOf_iff_line K ⟨y, hyK⟩).2 h2
+    exact (GC137.mem_pCoreOf_iff_gc K ⟨y, hyK⟩).2 h2
   have hO2p : IsPGroup 2 (pCoreOf 2 K) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K
   obtain ⟨S, hS, hQS, -, hSM, hSQ, hidx⟩ := exists_sylow_lineH h1332 hH hF hΦN
   have hSK : IsSylowTwoOf (S ⊓ K) K :=
-    C2Push.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hK) hS
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hS
   have hSMh : S ⊓ K ≤ Mh ⊓ K := fun s hs => ⟨⟨hS.1 hs.1, hSM hs.1⟩, hs.2⟩
-  have hO2S : pCoreOf 2 K ≤ S ⊓ K := B6.pCoreOf_two_le_of_isSylowTwoOf hSK
+  have hO2S : pCoreOf 2 K ≤ S ⊓ K := pCoreOf_le_of_isSylowTwoOf hSK
   have hHu : lineH Φ ≤ centralizer ({ptOf Φ (vecOf 15)} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (Set.mem_insert _ _))
   have hMhV : Mh ≤ normalizer (V : Set G) := fun y hy =>
@@ -281,7 +238,7 @@ theorem false_of_c27L2_line
   have hstarS : ∀ s (hs : s ∈ S ⊓ K), conjAct VK ⟨s, hKV hs.2⟩ ∈ Sst := by
     intro s hs
     have hsA : conjAct VK ⟨s, hKV hs.2⟩ ∈ autOn (Mh ⊓ K) VK :=
-      SBc17.mem_autOn_iff.2 ⟨s, hKV hs.2, hSMh hs, rfl⟩
+      FLc.mem_autOn_iff.2 ⟨s, hKV hs.2, hSMh hs, rfl⟩
     rw [hBor] at hsA
     obtain ⟨a, ha⟩ := hS.2.1 ⟨s, hs.1⟩
     have ha' : s ^ 2 ^ a = 1 := congrArg Subtype.val ha
@@ -298,7 +255,7 @@ theorem false_of_c27L2_line
     exact mem_of_isSylowTwoOf_of_mem_normalizer hSst hsA.1 hsA.2 h2
   have hSR : S ⊓ K ≤ R := fun s hs => hmemR s (hSMh hs) (hstarS s hs)
   have hk₁A : conjAct VK ⟨k₁, hKV hk₁K⟩ ∈ autOn (Mh ⊓ K) VK :=
-    SBc17.mem_autOn_iff.2 ⟨k₁, hKV hk₁K, hk₁M, rfl⟩
+    FLc.mem_autOn_iff.2 ⟨k₁, hKV hk₁K, hk₁M, rfl⟩
   rw [hBor] at hk₁A
   have hkR : ∀ r ∈ R, k₁ * r * k₁⁻¹ ∈ R := by
     intro r hr
@@ -423,38 +380,38 @@ theorem false_of_c27L2_line
     have hk : (⟨s', hs'K⟩ : ↥K)⁻¹ * ⟨(y : G) * s * (y : G)⁻¹, hysK⟩ ∈ α.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hs'α, inv_mul_cancel]
     rw [hker] at hk
-    have hk' := hO2S ((coe_mem_pCoreOf_iff_line K _).2 hk)
+    have hk' := hO2S ((GC137.mem_pCoreOf_iff_gc K _).2 hk)
     have e2 : (y : G) * s * (y : G)⁻¹ = s' * (s'⁻¹ * ((y : G) * s * (y : G)⁻¹)) := by group
     rw [e2]
     exact (S ⊓ K).mul_mem (Subgroup.mem_subgroupOf.1 hs') hk'
   have hSst : Sst = autOn (S ⊓ K) VK :=
-    eq_of_isSylowTwoOf_le (isSylowTwoOf_autOn hKV hSK) (fun φ hφ => by
-      obtain ⟨s, hsN, hs, rfl⟩ := SBc17.mem_autOn_iff.1 hφ
+    KGC31.eq_of_isSylowTwoOf_le (isSylowTwoOf_autOn hKV hSK) (fun φ hφ => by
+      obtain ⟨s, hsN, hs, rfl⟩ := FLc.mem_autOn_iff.1 hφ
       exact hstarS s hs) hSst.1 hSst.2.1
   have hyA : conjAct VK ⟨y, hKV y.2⟩ ∈ autOn (Mh ⊓ K) VK := by
     rw [hBor]
-    refine ⟨SBc17.mem_autOn_iff.2 ⟨y, hKV y.2, y.2, rfl⟩, mem_normalizer_iff.2 fun φ => ?_⟩
+    refine ⟨FLc.mem_autOn_iff.2 ⟨y, hKV y.2, y.2, rfl⟩, mem_normalizer_iff.2 fun φ => ?_⟩
     rw [hSst]
     constructor
     · intro hφ
-      obtain ⟨s, hsN, hs, rfl⟩ := SBc17.mem_autOn_iff.1 hφ
+      obtain ⟨s, hsN, hs, rfl⟩ := FLc.mem_autOn_iff.1 hφ
       have hys : (y : G) * s * (y : G)⁻¹ ∈ S ⊓ K := (mem_normalizer_iff.1 hyN s).1 hs
-      refine SBc17.mem_autOn_iff.2 ⟨_, hKV hys.2, hys, ?_⟩
+      refine FLc.mem_autOn_iff.2 ⟨_, hKV hys.2, hys, ?_⟩
       have e : (⟨(y : G) * s * (y : G)⁻¹, hKV hys.2⟩ : normalizer (VK : Set G)) =
           ⟨y, hKV y.2⟩ * ⟨s, hsN⟩ * ⟨y, hKV y.2⟩⁻¹ := rfl
       rw [e, map_mul, map_mul, map_inv]
     · intro hφ
-      obtain ⟨s, hsN, hs, hsφ⟩ := SBc17.mem_autOn_iff.1 hφ
+      obtain ⟨s, hsN, hs, hsφ⟩ := FLc.mem_autOn_iff.1 hφ
       have hys : (y : G)⁻¹ * s * (y : G) ∈ S ⊓ K := by
         have := (mem_normalizer_iff.1 hyN ((y : G)⁻¹ * s * (y : G))).2
         apply this
         simpa [mul_assoc] using hs
-      refine SBc17.mem_autOn_iff.2 ⟨_, hKV hys.2, hys, ?_⟩
+      refine FLc.mem_autOn_iff.2 ⟨_, hKV hys.2, hys, ?_⟩
       have e : (⟨(y : G)⁻¹ * s * (y : G), hKV hys.2⟩ : normalizer (VK : Set G)) =
           ⟨y, hKV y.2⟩⁻¹ * ⟨s, hsN⟩ * ⟨y, hKV y.2⟩ := rfl
       rw [e, map_mul, map_mul, map_inv, hsφ]
       group
-  obtain ⟨m, hmN, hmM, hmy⟩ := SBc17.mem_autOn_iff.1 hyA
+  obtain ⟨m, hmN, hmM, hmy⟩ := FLc.mem_autOn_iff.1 hyA
   have hyM : (y : G) ∈ Mh ⊓ K := by
     have hmy' : conjAct VK ⟨m⁻¹ * y, hKV (K.mul_mem (K.inv_mem hmM.2) y.2)⟩ = 1 := by
       have e : (⟨m⁻¹ * y, hKV (K.mul_mem (K.inv_mem hmM.2) y.2)⟩ : normalizer (VK : Set G)) =
@@ -474,7 +431,7 @@ theorem false_of_c27L2_line
   have hyr : ((y : G) ^ r) ∈ pCoreOf 2 K := by
     have hk : y ^ r ∈ α.ker := by rw [MonoidHom.mem_ker, map_pow, hαyr]
     rw [hker] at hk
-    exact (coe_mem_pCoreOf_iff_line K _).2 hk
+    exact (GC137.mem_pCoreOf_iff_gc K _).2 hk
   obtain ⟨j, hj⟩ := hO2p ⟨_, hyr⟩
   have hj' : ((y : G) ^ r) ^ 2 ^ j = 1 := congrArg Subtype.val hj
   set d : G := (y : G) ^ 2 ^ j with hd

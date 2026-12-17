@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.CommutatorSectionFaithfu
 public import CFSG.Quasithin.Background.D2Transport
 public import CFSG.Quasithin.Background.HFL3Alpha
 public import CFSG.Quasithin.Background.F918Z4bDef
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -154,7 +155,7 @@ theorem l34_section_mQuot_core
   have hirr' := hirr
   rw [irrSet, Set.mem_ofPred_eq] at hirr'
   obtain ⟨hcommU, hIirr⟩ := hirr'
-  have hHU : H ≤ stabSub U := CFSG.Quasithin.le_stabSub_of_forall_mem hIirr.2.1
+  have hHU : H ≤ stabSub U := RonanD34.leStab_of_inv hIirr.2.1
   have hne : ¬ H ≤ centSub U := by
     intro hHc
     have hUfix : U ≤ fixV H := fun u hu h hh => hHc hh u hu
@@ -164,7 +165,7 @@ theorem l34_section_mQuot_core
     rw [hbot] at hlt
     simp only [bot_inf_eq] at hlt
     exact absurd hlt (lt_irrefl _)
-  have hsimpleH : IsSimpleGroup ↥H := CFSG.Quasithin.H13.E54.isSimpleGroup_of_lieModel hH
+  have hsimpleH : IsSimpleGroup ↥H := OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four hH
   have hqH : CFSG.Open.IsQuasisimple ↥H := isQuasisimple_open_of_isLn hH
   have hfaith : H ⊓ centSub U = ⊥ := inf_centSub_eq_bot_of_isSimpleGroup hsimpleH hHU hne
   let HU : Subgroup (MulAut U) := autSub H U
@@ -175,7 +176,7 @@ theorem l34_section_mQuot_core
     rwa [commV_eq_commSub] at h
   let tU : MulAut U := resHom U ⟨t, htUmem⟩
   have hWU : ∀ u : U, u ^ 2 = 1 := fun u => Subtype.ext (by simpa using hW (u : W))
-  have hcommHU : commSub (⊤ : Subgroup U) HU = ⊤ := commSub_top_autSub_eq_top hHU hcommU
+  have hcommHU : commSub (⊤ : Subgroup U) HU = ⊤ := s15_T7_commSub_autSub_top hHU hcommU
   have hdimHU : E3.mQuot (⊤ : Subgroup U) (fixV HU) = 9 := by
     have hrel := Subgroup.relIndex_map_map_of_injective (fixV HU) (⊤ : Subgroup U)
       U.subtype_injective
@@ -391,7 +392,7 @@ theorem l34_section_mQuot_core
       unfold rk
       rw [hcard]
     have hrk_tQ : rk ↥(commSub (⊤ : Subgroup Q) (Subgroup.zpowers tQ)) ≤ 3 := by
-      have hcard := CFSG.Quasithin.B1More.card_map_mul_card_inf_ker
+      have hcard := S143.card_map_mul_card_inf_ker_of_hom
         (commSub (⊤ : Subgroup U) (Subgroup.zpowers tU)) q
       rw [hA_map] at hcard
       have hsplit : rk ↥(commSub (⊤ : Subgroup Q) (Subgroup.zpowers tQ)) +
@@ -553,7 +554,7 @@ theorem mem_centralizer_of_l34_section_mQuot_eq_zero
       (commSub (⊤ : Subgroup W) H ⊓ fixV H) = 0) :
     t ∈ Subgroup.centralizer (H : Set (MulAut W)) :=
   mem_centralizer_of_commSub_sup_fixV_mQuot_eq_zero hW
-    (CFSG.Quasithin.H13.E54.isSimpleGroup_of_lieModel hH)
+    (OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four hH)
     (isQuasisimple_open_of_isLn hH) hirr htN hzero
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -11,20 +11,20 @@ namespace FiveTransitive.InvolutionFourPattern
 open Equiv MulAction
 
 theorem exists_two_swaps {X : Type*} [Fintype X] [DecidableEq X]
-    (s : Perm X) (hs : orderOf s = 2) (hm : 4 ≤ s.support.card) :
+    (s : Perm X) (hs : orderOf s = 2) (hm : 4 ≤ s.supportFinset.card) :
     ∃ e : Fin 4 ↪ X, s (e 0) = e 1 ∧ s (e 1) = e 0 ∧
       s (e 2) = e 3 ∧ s (e 3) = e 2 := by
   have hss (x : X) : s (s x) = x := by
     have hpow := pow_orderOf_eq_one s
     rw [hs, pow_two] at hpow
     exact DFunLike.congr_fun hpow x
-  obtain ⟨a, ha⟩ := Finset.card_pos.mp (show 0 < s.support.card by omega)
+  obtain ⟨a, ha⟩ := Finset.card_pos.mp (show 0 < s.supportFinset.card by omega)
   let b := s a
-  have hab : a ≠ b := (Perm.mem_support.mp ha).symm
-  obtain ⟨c, hc, hca, hcb⟩ : ∃ c ∈ s.support, c ≠ a ∧ c ≠ b := by
+  have hab : a ≠ b := (Perm.mem_supportFinset_iff.mp ha).symm
+  obtain ⟨c, hc, hca, hcb⟩ : ∃ c ∈ s.supportFinset, c ≠ a ∧ c ≠ b := by
     by_contra h
     push Not at h
-    have hsub : s.support ⊆ {a, b} := by
+    have hsub : s.supportFinset ⊆ {a, b} := by
       intro x hx
       by_cases he : x = a
       · simp [he]
@@ -33,7 +33,7 @@ theorem exists_two_swaps {X : Type*} [Fintype X] [DecidableEq X]
     have : ({a, b} : Finset X).card = 2 := by simp [hab]
     omega
   let d := s c
-  have hcd : c ≠ d := (Perm.mem_support.mp hc).symm
+  have hcd : c ≠ d := (Perm.mem_supportFinset_iff.mp hc).symm
   have hda : d ≠ a := by
     intro he
     have he' := congrArg s he

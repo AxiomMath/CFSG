@@ -4,6 +4,7 @@ public import Certificates.Kernel.PermCent.U43QuatRelG
 public import Certificates.Kernel.PermCent.U43QuatCfg
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1U0
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1U0
+import CFSG.Mathlib.Algebra.Group.Basic
 
 set_option maxRecDepth 400000
 
@@ -63,14 +64,11 @@ theorem conjSub_eq_of_mem {n : ℕ} {g a b : Equiv.Perm (Fin n)}
     (ha : g * a * g⁻¹ ∈ closure ({a, b} : Set (Equiv.Perm (Fin n))))
     (hb : g * b * g⁻¹ ∈ closure ({a, b} : Set (Equiv.Perm (Fin n)))) :
     conjSub g (closure ({a, b} : Set (Equiv.Perm (Fin n)))) = closure {a, b} := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [CFSG.ClassicalInvolution.Q3.TL4.Vtx.natCard_conjSub])
+  refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [CFSG.ClassicalInvolution.NDB.NDBG.card_conjSub])
   rw [conjSub_pair, closure_le]
   rintro _ (rfl | rfl)
   · exact ha
   · exact hb
-
-theorem conj_eq {G : Type*} [Group G] {g a b : G} (h : g * a = b * g) : g * a * g⁻¹ = b :=
-  mul_inv_eq_of_eq_mul h
 
 theorem rel_gam_v0 :
     qE 8 * qE 2 = qE 2 * qE 0 * qE 8 ∧ qE 9 * qE 2 = qE 2 * qE 9 ∧
@@ -173,7 +171,7 @@ theorem mem_K0E {x : Equiv.Perm (Fin 820)} (hx : x ∈ L0E) : x ∈ K0E :=
 
 theorem conjSub_K0E {g a b : Equiv.Perm (Fin 820)} (ha : g * qE 1 = a * g) (hb : g * qE 2 = b * g)
     (ha' : a ∈ L0E) (hb' : b ∈ L0E) : conjSub g K0E = K0E :=
-  conjSub_eq_of_mem (by rw [conj_eq ha]; exact mem_K0E ha') (by rw [conj_eq hb]; exact mem_K0E hb')
+  conjSub_eq_of_mem (by rw [CFSG.conj_eq_of_mul_eq ha]; exact mem_K0E ha') (by rw [CFSG.conj_eq_of_mul_eq hb]; exact mem_K0E hb')
 
 open Certificates in
 open CFSG.ClassicalInvolution.Q3.TL4.E3S3O.U4M CFSG.ClassicalInvolution.Generic in
@@ -206,9 +204,9 @@ theorem facts55121 : (r0P ∈ P ∧ u0P ∈ P ∧ v0P ∈ P ∧ u1P ∈ P ∧ v1
       y0_eq]
     refine ⟨n1, p1, u0_sq, hK0, u1_sq, hK1, p5, p6, n2, p7, p12, ?_, ?_, p13, fun c hc => ?_,
       p14, p15, ?_, n3⟩
-    · rw [K1E, conjSub_pair, conj_eq p8, conj_eq p9]
+    · rw [K1E, conjSub_pair, CFSG.conj_eq_of_mul_eq p8, CFSG.conj_eq_of_mul_eq p9]
       rfl
-    · rw [K0E, conjSub_pair, conj_eq p10, conj_eq p11]
+    · rw [K0E, conjSub_pair, CFSG.conj_eq_of_mul_eq p10, CFSG.conj_eq_of_mul_eq p11]
       rfl
     · obtain ⟨j, hj, rfl⟩ := mem_gamP.1 hc
       have hu := rel_gam j hj

@@ -18,6 +18,7 @@ import CFSG.LieType.SeitzGeneration.OuterLinearCat
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneFieldRoot
 import CFSG.Models.Transport
 import CFSG.Sporadic.Schreier.Fi22Schreier
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -54,7 +55,7 @@ private theorem one_le_of_faithful {G : Type} [Group G] [Finite G] {p N n : ℕ}
   have hind : LargeEvenInduces θ (conjRel d) (1 : MulAut (LargeEvenProj (StatedSL 0 K))) := by
     rwa [hproj] at hDind
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hperf : Group.IsPerfect ↥L := ⟨hS.qs.1⟩
   have hcent : d ∈ Subgroup.centralizer (L : Set G) :=
     centralizes_of_conjRel_center hdN
@@ -72,9 +73,9 @@ theorem linBlockInnDiagStated_holds :
   have hdp : d ^ p = 1 := hS.elem.2 d hS.d_mem
   have hbp : b ^ p = 1 := hS.elem.2 b hS.b_mem
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   let : Fintype K := Fintype.ofFinite K
   have hchar : CharP K 2 :=
     charP_of_card_eq_prime_pow (p := 2) (f := n) (by
@@ -157,7 +158,7 @@ theorem linBlockInnDiagStated_holds :
       · exact h' h2f
   have hLM : CFSG.Blueprint.LieModel (PSimple p J) .PSL d₁ 2 (f : ℕ) :=
     CFSG.Models.LieModel.toBlueprint (by simp [CFSG.Blueprint.classicalTags])
-      (CFSG.Models.lieModel_of_statedClassicalModel
+      (Quasithin.B69K.OddCovers.lieModel_of_stated
         ⟨hadm, D₁, inferInstance, inferInstance, hcardD₁, ⟨e₀⟩⟩)
   exact innDiagOn_of_lieModel hS.b_norm hq hLM
     (by rintro ⟨h, -⟩; exact StatedLieTag.noConfusion h) (by decide) hmem_ind

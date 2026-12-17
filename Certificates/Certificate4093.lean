@@ -22,7 +22,6 @@ import CFSG.Monster.Code.Weights
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -36,7 +35,6 @@ import CFSG.Quasithin.Background.A3Structure38Part3
 import CFSG.Quasithin.Background.B1MoreElevenE
 import CFSG.Quasithin.Background.B1MoreNineG
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8

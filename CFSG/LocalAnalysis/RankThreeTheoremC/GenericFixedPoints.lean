@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerTwoGroups
 import CFSG.LocalAnalysis.RankThreeTheoremC.LayerNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -21,16 +23,9 @@ theorem pCoreOf_two_inf_centralizer_eq_bot (hS : Setting G) (hD1 : TheoremD1 G)
   obtain ⟨hPM, -⟩ := sylow_le_of_isCoreMaxLocal hS hp hM
   refine eq_bot_of_isPGroup_two_of_le_normalizer_of_isGenericPoint hS hD1 hU0 hp hM hx h5 hm e
     inf_le_right (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_inf_left ?_
-  refine le_normalizer_inf ((inf_le_left.trans inf_le_left).trans
+  refine le_normalizer_inf_of ((inf_le_left.trans inf_le_left).trans
     (hPM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))) ?_
   exact inf_le_right.trans ((rankThreeLayer_le _).trans Subgroup.le_normalizer)
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge_of_isPGroup {p : ℕ} [Fact p.Prime] {K Q : Subgroup G} (hQK : Q ≤ K)
-    (hQ : IsPGroup p Q) : ∃ S : Subgroup G, IsSylowOf p S K ∧ Q ≤ S := by
-  obtain ⟨T, hT⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(T : Subgroup K).map K.subtype, ⟨T, rfl⟩, fun y hy => ?_⟩
-  exact ⟨⟨y, hQK hy⟩, hT hy, rfl⟩
 
 theorem mem_zpowers_of_isCyclic_of_orderOf_eq {p : ℕ} [Fact p.Prime] {A : Subgroup G}
     [IsCyclic A] {x v : G} (hxA : x ∈ A) (hvA : v ∈ A) (hx : orderOf x = p) (hv1 : v ≠ 1)
@@ -94,9 +89,9 @@ theorem fixedPointFree_of_isPGroup (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : F
     refine ⟨k, Subtype.ext ?_⟩
     change (v ^ i) ^ (p ^ k) = 1
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-  obtain ⟨A, hA, hxA⟩ := exists_isSylowOf_ge_of_isPGroup (p := p) (K := Z) (Q := zpowers x)
+  obtain ⟨A, hA, hxA⟩ := UniquenessCase.PartTwo.sylowOf_ge (p := p) (K := Z) (Q := zpowers x)
     (zpowers_le.mpr hxZ) hxP
-  obtain ⟨B, hB, hvB⟩ := exists_isSylowOf_ge_of_isPGroup (p := p) (K := Z) (Q := zpowers v)
+  obtain ⟨B, hB, hvB⟩ := UniquenessCase.PartTwo.sylowOf_ge (p := p) (K := Z) (Q := zpowers v)
     (zpowers_le.mpr hvZ) hvP
   obtain ⟨z, hzZ, hz⟩ := hA.exists_mem_conj hB
   have hv'A : z⁻¹ * v * z ∈ A := (hz v).mp (hvB (mem_zpowers v))

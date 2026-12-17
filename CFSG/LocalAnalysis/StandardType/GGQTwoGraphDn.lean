@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoGammaXGraphLinDefs
 import CFSG.LocalAnalysis.StandardType.GGWAutModelNorm
 import CFSG.LocalAnalysis.StandardType.GGQTwoDWeyl
 import CFSG.LocalAnalysis.StandardType.GGQTwoDCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,41 +17,17 @@ open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma ggQ2gd_D_zero_one {n : ℕ} (hn : 4 ≤ n) {a0 b0 : Fin n}
-    (ha0 : (a0 : ℕ) = 0) (hb0 : (b0 : ℕ) = 1) : CartanMatrix.D n a0 b0 ≠ 0 := by
-  rw [CartanMatrix.D]
-  simp only [Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
-private lemma ggQ2gd_D_zero_other {n : ℕ} (hn : 4 ≤ n) {a0 c : Fin n}
-    (ha0 : (a0 : ℕ) = 0) (hc0 : (c : ℕ) ≠ 0) (hc1 : (c : ℕ) ≠ 1) :
-    CartanMatrix.D n a0 c = 0 := by
-  rw [CartanMatrix.D]
-  simp only [Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
-private lemma ggQ2gd_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
-private lemma ggQ2gd_linConj_symm_apply {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
-    [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']
-    (τ : V ≃ₗ[ZMod p] V') (g : V ≃ₗ[ZMod p] V) :
-    ggLinConj τ.symm (ggLinConj τ g) = g := by
-  ext v
-  simp [ggLinConj_apply]
-
 private lemma ggQ2gd_conj_bcRefl {n : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     (τ : U ≃ₗ[ZMod 3] GGBCV n) (z : GGBCV n) (hz : z ⬝ᵥ z ≠ 0)
     (h : ((ggBCDot z).comp τ.toLinearMap) (τ.symm z) = 2) :
     ggLinConj τ.symm (ggBCRefl z hz) = Module.reflection h := by
   have hzz : z ⬝ᵥ z = 2 := by
-    simpa [LinearMap.comp_apply, ggQ2_DW_dot_apply] using h
+    simpa [LinearMap.comp_apply, CFSG.StandardType.ggQ2x_ggBCDot_apply] using h
   ext v
-  rw [ggLinConj_apply, ggQ2_DW_bc_apply', Module.reflection_apply]
+  rw [ggQ2xT_apply, CFSG.StandardType.ggQ2x_ggBCRefl_apply, Module.reflection_apply]
   change τ.symm (τ v + (z ⬝ᵥ (τ v) * (z ⬝ᵥ z)) • z) =
     v - (ggBCDot z) (τ v) • τ.symm z
-  rw [map_add, map_smul, LinearEquiv.symm_apply_apply, hzz, ggQ2_DW_dot_apply]
+  rw [map_add, map_smul, LinearEquiv.symm_apply_apply, hzz, CFSG.StandardType.ggQ2x_ggBCDot_apply]
   have h2 : ∀ x : ZMod 3, x * 2 = -x := by decide
   rw [h2, neg_smul, sub_eq_add_neg]
 
@@ -55,7 +35,7 @@ private theorem ggQ2gd_model {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
     [Module (ZMod 3) U] (h : Fin n → U) (hli : LinearIndependent (ZMod 3) h)
     (hsp : Submodule.span (ZMod 3) (Set.range h) = ⊤)
     (α : Fin n → Module.Dual (ZMod 3) U)
-    (hα : ∀ i j, α i (h j) = ((CartanMatrix.D n i j : ℤ) : ZMod 3)) :
+    (hα : ∀ i j, α i (h j) = (((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3)) :
     ∃ τ : U ≃ₗ[ZMod 3] GGBCV n,
       (∀ i, τ (h i) = ggDSimple 3 n i) ∧
       (∀ i v, α i v = ∑ j, ggDSimple 3 n i j * τ v j) ∧
@@ -70,7 +50,7 @@ private theorem ggQ2gd_model {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
   let D' : GGQ2Lin 3 :=
     { ι := Fin n
       coxeter := ggCoxeterMatrixD n
-      cartan := CartanMatrix.D n
+      cartan := (CartanMatrix.D n).submatrix Fin.rev Fin.rev
       V := U
       coroot := h
       root := α
@@ -85,7 +65,7 @@ private theorem ggQ2gd_model {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
         · intro hh
           have := congrArg Fin.val hh
           simp at this
-        · exact ggQ2gd_D_zero_one (n := n) (by omega) rfl rfl
+        · exact ggBCDE_D_zero_one (n := n) (by omega) rfl rfl
         · intro y hy
           obtain ⟨hyne, hyC⟩ := hy
           have hyval : (y : ℕ) = 0 ∨ (y : ℕ) = 1 := by
@@ -94,12 +74,12 @@ private theorem ggQ2gd_model {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
             · by_cases h1 : (y : ℕ) = 1
               · exact Or.inr h1
               · exfalso
-                exact hyC (ggQ2gd_D_zero_other (n := n) (by omega) rfl h0 h1)
+                exact hyC (ggBCDE_D_zero_other (n := n) (by omega) rfl h0 h1)
           rcases hyval with h0 | h1
           · exact (hyne (Fin.ext h0)).elim
           · exact Fin.ext h1
       isWeyl := Or.inl ⟨n, Equiv.refl _, by omega,
-        Or.inr (Or.inr ⟨by omega, (ggQ2gd_reindex_refl (ggCoxeterMatrixD n)).symm⟩)⟩
+        Or.inr (Or.inr ⟨by omega, (ggBCDE_reindex_refl (ggCoxeterMatrixD n)).symm⟩)⟩
       isCartan := ggIntCartan_D n
       pairing := fun i j => by simpa using hα i j }
   have hbas : D'.Basis := by
@@ -121,7 +101,7 @@ private theorem ggQ2gd_model {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
     rw [hWclos, hgen]
     rfl
   have hB : D'.coxeter = (ggCoxeterMatrixD n).reindex (Equiv.refl (Fin n)) :=
-    (ggQ2gd_reindex_refl (ggCoxeterMatrixD n)).symm
+    (ggBCDE_reindex_refl (ggCoxeterMatrixD n)).symm
   obtain ⟨τ, hτ, hroot⟩ :=
     ggQ2_D_coordinates (p := 3) (by decide) D' hbas (by omega) (Equiv.refl (Fin n)) hB
   have hmapWc : (D'.weyl).map (ggLinConj τ).toMonoidHom = ggQ2_DW_Wc 3 n (by omega) :=
@@ -141,19 +121,9 @@ private lemma ggQ2gd_root_refl_mem {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommG
   obtain ⟨u, hu, hueq⟩ := Subgroup.mem_map.mp hmem
   change ggLinConj τ u = ggBCRefl z hz0 at hueq
   rw [show ggLinConj τ.symm (ggBCRefl z hz0) = u by
-    rw [← hueq, ggQ2gd_linConj_symm_apply]]
+    rw [← hueq, ggQ2xT_symm_apply]]
   exact hu
 
-
-private lemma ggQ2gd_single_dot {n : ℕ} (a : Fin n) (y : GGBCV n) :
-    (Pi.single a (1 : ZMod 3) : GGBCV n) ⬝ᵥ y = y a := by
-  rw [dotProduct, Finset.sum_eq_single a]
-  · simp
-  · intro b _ hb
-    rw [Pi.single_eq_of_ne hb]
-    simp
-  · intro ha
-    exact absurd (Finset.mem_univ a) ha
 
 private lemma ggQ2gd_lt {n : ℕ} (i : Fin (n - 1)) : (i : ℕ) < n :=
   lt_of_lt_of_le i.isLt (Nat.sub_le n 1)
@@ -209,7 +179,7 @@ private lemma ggQ2gd_z_dot_delta {n : ℕ} (δ : GGBCV n)
   have h1 : δ ⟨(i : ℕ), ggQ2gd_lt i⟩ ≠ 0 := hδ _
   have h2 : δ ⟨(i : ℕ) + 1, ggQ2gd_succ_lt i⟩ ≠ 0 := hδ _
   have hsq2 : δ ⟨(i : ℕ) + 1, ggQ2gd_succ_lt i⟩ * δ ⟨(i : ℕ) + 1, ggQ2gd_succ_lt i⟩ = 1 :=
-    ggQ2_DW_sq _ h2
+    zmod3_sq_eq_one _ h2
   rw [show δ ⟨(i : ℕ), ggQ2gd_lt i⟩ - (δ ⟨(i : ℕ), ggQ2gd_lt i⟩ * δ ⟨(i : ℕ) + 1, ggQ2gd_succ_lt i⟩) *
       δ ⟨(i : ℕ) + 1, ggQ2gd_succ_lt i⟩ =
       δ ⟨(i : ℕ), ggQ2gd_lt i⟩ * (1 - δ ⟨(i : ℕ) + 1, ggQ2gd_succ_lt i⟩ *
@@ -248,7 +218,7 @@ private lemma ggQ2gd_z_wt {n : ℕ} (δ : GGBCV n) (hδ : ∀ k, δ k ≠ 0)
 
 private lemma ggQ2gd_z_dot_self {n : ℕ} (δ : GGBCV n)
     (hδ : ∀ k, δ k ≠ 0) (i : Fin (n - 1)) : ggQ2gd_z δ i ⬝ᵥ ggQ2gd_z δ i = 2 := by
-  rw [ggQ2_DW_A_dot_self_eq_wt, ggQ2gd_z_wt δ hδ i]
+  rw [CFSG.StandardType.ggQ2x_dot_self_eq_wt, ggQ2gd_z_wt δ hδ i]
   rfl
 
 private lemma ggQ2gd_z_dot_succ {n : ℕ} (δ : GGBCV n) (i : Fin (n - 1))
@@ -288,7 +258,7 @@ private lemma ggQ2gd_z_kernel {n : ℕ} (hn : 3 ≤ n) (δ : GGBCV n)
     | zero =>
         intro ht
         have hsq : δ (⟨0, by omega⟩ : Fin n) * δ (⟨0, by omega⟩ : Fin n) = 1 :=
-          ggQ2_DW_sq _ (hδ _)
+          zmod3_sq_eq_one _ (hδ _)
         rw [show δ ⟨0, by omega⟩ * x ⟨0, by omega⟩ * δ ⟨0, ht⟩ =
           x ⟨0, by omega⟩ * (δ ⟨0, by omega⟩ * δ ⟨0, by omega⟩) by ring, hsq, mul_one]
     | succ t ih =>
@@ -307,7 +277,7 @@ private lemma ggQ2gd_z_kernel {n : ℕ} (hn : 3 ≤ n) (δ : GGBCV n)
               (δ ⟨t, ggQ2gd_lt ⟨t, hlt⟩⟩ * δ ⟨t, ggQ2gd_lt ⟨t, hlt⟩⟩) *
                 (δ ⟨t + 1, ggQ2gd_succ_lt ⟨t, hlt⟩⟩ *
                   δ ⟨t + 1, ggQ2gd_succ_lt ⟨t, hlt⟩⟩) by ring,
-            ggQ2_DW_sq _ (hδ _), ggQ2_DW_sq _ (hδ _), one_mul]
+            zmod3_sq_eq_one _ (hδ _), zmod3_sq_eq_one _ (hδ _), one_mul]
         have hrec' : x ⟨t + 1, ht⟩ =
             δ ⟨t, ggQ2gd_lt ⟨t, hlt⟩⟩ * δ ⟨t + 1, ggQ2gd_succ_lt ⟨t, hlt⟩⟩ *
               x ⟨t, ht'⟩ := by
@@ -323,7 +293,7 @@ private lemma ggQ2gd_z_kernel {n : ℕ} (hn : 3 ≤ n) (δ : GGBCV n)
                   x ⟨t, ht'⟩ := by rfl
         rw [hrec', ihv]
         have hsq : δ ⟨t, ggQ2gd_lt ⟨t, hlt⟩⟩ * δ ⟨t, ggQ2gd_lt ⟨t, hlt⟩⟩ = 1 :=
-          ggQ2_DW_sq _ (hδ _)
+          zmod3_sq_eq_one _ (hδ _)
         rw [show δ ⟨t, ggQ2gd_lt ⟨t, hlt⟩⟩ * δ ⟨t + 1, ggQ2gd_succ_lt ⟨t, hlt⟩⟩ *
             (δ ⟨0, by omega⟩ * x ⟨0, by omega⟩ * δ ⟨t, ht'⟩) =
             (δ ⟨0, by omega⟩ * x ⟨0, by omega⟩) *
@@ -435,7 +405,7 @@ private theorem ggQ2gd_caseA {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
   have hfc : ∀ i, f i (c i) = 2 := by
     intro i
     change ggBCDot (ggQ2gd_z δ i) (τ (τ.symm (ggQ2gd_z δ i))) = 2
-    rw [LinearEquiv.apply_symm_apply, ggQ2_DW_dot_apply]
+    rw [LinearEquiv.apply_symm_apply, CFSG.StandardType.ggQ2x_ggBCDot_apply]
     exact ggQ2gd_z_dot_self δ hδ i
   have hzmem : ∀ i, ggQ2gd_z δ i ∈ ggDRoots n := by
     intro i
@@ -451,7 +421,7 @@ private theorem ggQ2gd_caseA {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
   have hfd : ∀ i, f i d = 0 := by
     intro i
     change ggBCDot (ggQ2gd_z δ i) (τ d) = 0
-    rw [hδeq, ggQ2_DW_dot_apply]
+    rw [hδeq, CFSG.StandardType.ggQ2x_ggBCDot_apply]
     exact ggQ2gd_z_dot_delta δ hδ i
   have hconn : ∀ S : Set (Fin (n - 1)), S.Nonempty →
       (∀ i j, (f i (c j) ≠ 0 ∨ f j (c i) ≠ 0) → (i ∈ S ↔ j ∈ S)) → S = Set.univ := by
@@ -461,7 +431,7 @@ private theorem ggQ2gd_caseA {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
     have hadj : f ⟨t, by omega⟩ (c ⟨t + 1, ht⟩) ≠ 0 := by
       change ggBCDot (ggQ2gd_z δ ⟨t, by omega⟩)
         (τ (τ.symm (ggQ2gd_z δ ⟨t + 1, ht⟩))) ≠ 0
-      rw [LinearEquiv.apply_symm_apply, ggQ2_DW_dot_apply,
+      rw [LinearEquiv.apply_symm_apply, CFSG.StandardType.ggQ2x_ggBCDot_apply,
         ggQ2gd_z_dot_succ δ ⟨t, by omega⟩ ht]
       exact neg_ne_zero.mpr (mul_ne_zero (hδ _) (hδ _))
     exact hclosed _ _ (Or.inl hadj)
@@ -471,7 +441,7 @@ private theorem ggQ2gd_caseA {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
       intro i
       have hi := hu i
       change ggBCDot (ggQ2gd_z δ i) (τ u) = 0 at hi
-      rwa [ggQ2_DW_dot_apply] at hi
+      rwa [CFSG.StandardType.ggQ2x_ggBCDot_apply] at hi
     obtain ⟨lam, hlam⟩ :=
       Submodule.mem_span_singleton.mp (ggQ2gd_z_kernel (by omega : 3 ≤ n) δ hδ hx)
     rw [Submodule.mem_span_singleton]
@@ -521,7 +491,7 @@ private theorem ggQ2gd_caseA {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
     Submodule.eq_of_le_of_finrank_eq hker_le (by rw [hfinAz, hfinKer])
   have hφδ : φ δ = (n : ZMod 3) := by
     rw [hφdef, ggQ2_DW_dotLin_apply]
-    have hone : ∀ j : Fin n, δ j * δ j = (1 : ZMod 3) := fun j => ggQ2_DW_sq _ (hδ j)
+    have hone : ∀ j : Fin n, δ j * δ j = (1 : ZMod 3) := fun j => zmod3_sq_eq_one _ (hδ j)
     simp only [hone]
     simp
   have hτδ : (τ.symm : GGBCV n ≃ₗ[ZMod 3] U).toLinearMap δ = d := by
@@ -599,7 +569,7 @@ private noncomputable def ggQ2gd_negCoord {n : ℕ} (a : Fin n) : GGBCV n ≃ₗ
 
 private lemma ggQ2gd_negCoord_apply {n : ℕ} (a : Fin n) (v : GGBCV n) (k : Fin n) :
     ggQ2gd_negCoord a v k = if k = a then -v k else v k := by
-  rw [ggQ2gd_negCoord, ggQ2_DW_bc_apply']
+  rw [ggQ2gd_negCoord, CFSG.StandardType.ggQ2x_ggBCRefl_apply]
   have hcv : (Pi.single a (1 : ZMod 3) : GGBCV n) ⬝ᵥ v = v a := ggQ2gd_single_dot a v
   have hcc : (Pi.single a (1 : ZMod 3) : GGBCV n) ⬝ᵥ
       (Pi.single a (1 : ZMod 3) : GGBCV n) = 1 := by
@@ -658,7 +628,7 @@ private lemma ggQ2gd_pair_flip_eq {n : ℕ} (hn : 1 ≤ n) (i : Fin n)
         (by rw [ggQ2_DW_sub_norm i (ggQ2gd_last n hn) hi]; decide) := by
   ext v k
   rw [mul_apply_eq_comp, mul_apply_eq_comp,
-    ggQ2_DW_bc_apply', ggQ2_DW_bc_apply', ggQ2gd_negCoord_apply, ggQ2gd_negCoord_apply]
+    CFSG.StandardType.ggQ2x_ggBCRefl_apply, CFSG.StandardType.ggQ2x_ggBCRefl_apply, ggQ2gd_negCoord_apply, ggQ2gd_negCoord_apply]
   have hdadd : ((Pi.single i (1 : ZMod 3) : GGBCV n) + Pi.single (ggQ2gd_last n hn) 1) ⬝ᵥ
       ((Pi.single i (1 : ZMod 3) : GGBCV n) + Pi.single (ggQ2gd_last n hn) 1) = 2 :=
     ggQ2_DW_add_norm i (ggQ2gd_last n hn) hi
@@ -725,7 +695,7 @@ private lemma ggQ2gd_tau_s {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U]
         GGBCV n ≃ₗ[ZMod 3] GGBCV n).toLinearMap ∘ₗ (τ : U →ₗ[ZMod 3] GGBCV n) := by
     apply LinearMap.ext_on_range hsp
     intro j
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hsfork j, hτ, hτ]
     exact (ggQ2gd_negLast_simple (by omega : 2 ≤ n) j).symm
   exact congrArg (fun f => f v) hcomp
@@ -746,7 +716,7 @@ private theorem ggQ2gd_caseB {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
     [Module (ZMod 3) U] {h : Fin n → U} {α : Fin n → Module.Dual (ZMod 3) U}
     (hli : LinearIndependent (ZMod 3) h)
     (hsp : Submodule.span (ZMod 3) (Set.range h) = ⊤)
-    (hα : ∀ i j, α i (h j) = ((CartanMatrix.D n i j : ℤ) : ZMod 3))
+    (hα : ∀ i j, α i (h j) = (((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3))
     (τ : U ≃ₗ[ZMod 3] GGBCV n) (hτ : ∀ i, τ (h i) = ggDSimple 3 n i)
     (hmap : (ggQ2WeylOf h α).map (ggLinConj τ).toMonoidHom = ggQ2_DW_Wc 3 n (by omega))
     (d : U) (δ : GGBCV n) (hδeq : τ d = δ)
@@ -787,7 +757,7 @@ private theorem ggQ2gd_caseB {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
         decide
       have hsub_root : ((Pi.single i (1 : ZMod 3) : GGBCV n) -
           Pi.single (ggQ2gd_last n (by omega : 1 ≤ n)) 1) ∈ ggDRoots n :=
-        ggQ2_DW_Wt_sub_single i (ggQ2gd_last n (by omega : 1 ≤ n)) hi'
+        ggQ2x_wt_sub_single i (ggQ2gd_last n (by omega : 1 ≤ n)) hi'
       have hadd_root : ((Pi.single i (1 : ZMod 3) : GGBCV n) +
           Pi.single (ggQ2gd_last n (by omega : 1 ≤ n)) 1) ∈ ggDRoots n :=
         ggQ2_DW_Wt_add_single i (ggQ2gd_last n (by omega : 1 ≤ n)) hi'
@@ -808,7 +778,7 @@ private theorem ggQ2gd_caseB {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
         exact (ggQ2WeylOf h α).mul_mem hA hB
       apply τ.injective
       have hτu : τ (ggLinConj τ.symm (A * B) d) = ggQ2gd_negLast (by omega : 1 ≤ n) δ := by
-        rw [ggLinConj_apply]
+        rw [ggQ2xT_apply]
         change τ (τ.symm ((A * B) (τ d))) = ggQ2gd_negLast (by omega : 1 ≤ n) δ
         rw [LinearEquiv.apply_symm_apply, mul_apply_eq_comp, hδeq]
         exact ggQ2gd_pair_flip_apply (by omega : 1 ≤ n) i hil δ hzi
@@ -844,7 +814,8 @@ private theorem ggQ2gd_caseB {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
     simp
 
 
-theorem ggQ2GraphAbsCore_D {n : ℕ} (hn : 5 ≤ n) : GGQ2GraphAbsCore n (CartanMatrix.D n) := by
+theorem ggQ2GraphAbsCore_D {n : ℕ} (hn : 5 ≤ n) :
+    GGQ2GraphAbsCore n ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) := by
   classical
   intro U instACG instMod h hli hsp α hα d hd
   have hfinU : Module.finrank (ZMod 3) U = n := by

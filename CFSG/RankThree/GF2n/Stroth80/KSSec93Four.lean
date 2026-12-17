@@ -78,7 +78,7 @@ theorem conj_le_inter (h34 : Stroth34Statement) :
 
 theorem inconsistent (h34 : Stroth34Statement) : False := by
   have hle := Subgroup.card_le_of_le (H.conj_le_inter h34)
-  rw [card_conjSubgroup, H.hs.card_V] at hle
+  rw [natCard_conjSubgroup, H.hs.card_V] at hle
   have hI := step91Inter_of h34 G M Q Z B hc n t H.hs r H.hr _ _ rfl rfl
   have hq : 4 ≤ Nat.card Z := hc.hyp.q4
   have h53 : Nat.card Z ^ 3 < Nat.card Z ^ 5 := Nat.pow_lt_pow_right (by omega) (by norm_num)

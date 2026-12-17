@@ -92,7 +92,7 @@ theorem a6_numerics (h215 : Lemma215Stmt) (h26 : Lemma26Input) (hc : Sec6Ctx T T
   have hThatAb : IsElemAbelian 2 That := hhyp.1.1
   have hThat2 : 2 < Nat.card That := hhyp.2.1
   have hThat4 : Nat.card That = 4 := by
-    have hp : IsPGroup 2 That := isPGroup_two_of_isElemAbelian hThatAb
+    have hp : IsPGroup 2 That := Quasithin.G92.isPGroup_two_of_elem hThatAb
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hp
     have hf : Function.Injective
@@ -102,7 +102,7 @@ theorem a6_numerics (h215 : Lemma215Stmt) (h26 : Lemma26Input) (hc : Sec6Ctx T T
       exact e.injective.comp (h1.comp Subtype.val_injective)
     have hrank := le_pRank_of_injective Nat.one_lt_two
       (fun a b => Subtype.ext (elemAbelian_mul_comm hThatAb a.2 b.2))
-      (fun a => by rw [pow_two]; exact Subtype.ext (elemAbelian_mul_self hThatAb a.2))
+      (fun a => by rw [pow_two]; exact Subtype.ext (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hThatAb a.2))
       hk _ hf (H := ⊤) le_top
     have hk2 : k ≤ 2 := by
       have := twoRank_alternatingGroup_six_le_two

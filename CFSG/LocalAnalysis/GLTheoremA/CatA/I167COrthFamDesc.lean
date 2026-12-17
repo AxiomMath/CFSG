@@ -142,7 +142,7 @@ private theorem i167COrth_descent_fixed_finrank_aux1 {F : Type} [Field F] {d : â
   rw [hfs]
   have hrn := LinearMap.finrank_range_add_finrank_ker ((A.val - 1).mulVecLin)
   have hrank : (A.val - 1).rank = Module.finrank F (LinearMap.range (A.val - 1).mulVecLin) :=
-    rfl
+    (Matrix.finrank_range_mulVecLin _).symm
   rw [Module.finrank_fin_fun] at hrn
   omega
 
@@ -197,9 +197,8 @@ private theorem i167COrth_descent_fixed_trivial_aux1 {k : Type} [Field k] {d : â
     rw [hÏ†, LinearMap.comp_apply]
     rw [LinearEquiv.coe_toLinearMap, LinearMap.quotKerEquivRange_symm_apply_image,
       Submodule.mkQ_apply, Submodule.liftQ_apply]
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_apply',
-    Matrix.toLin'_apply']
+  apply Matrix.mulVecLin_injective
+  rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']
   exact hcomp
 
 omit [Finite K] [CharP K 2] in

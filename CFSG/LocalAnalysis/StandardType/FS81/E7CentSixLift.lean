@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.FS81.E7CentPieces
 public import CFSG.ClassicalInvolution.Models.Transfer.Basic
 public import CFSG.GroupTheory.CoprimeCosetFixed
 public import CFSG.Quasithin.Recognition.HSTypeModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -13,21 +16,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stei
 open CFSG.SeitzReduction CFSG.SeitzReduction.EPilot CFSG.SeitzReduction.E7Pilot
 open CFSG.QuasithinUnique
 open scoped Pointwise commutatorElement
-
-private theorem fs81SixLift_notMem_of_order_three {G : Type} [Group G] {N : Subgroup G}
-    (hN2 : IsPGroup 2 N) {x : G} (hx : orderOf x = 3) : x ∉ N := by
-  intro hxN
-  have hne : (⟨x, hxN⟩ : ↥N) ≠ 1 := by
-    intro h
-    have h1 : orderOf x = 1 := by
-      calc orderOf x = orderOf (⟨x, hxN⟩ : ↥N) :=
-        Subgroup.orderOf_coe (⟨x, hxN⟩ : ↥N)
-        _ = 1 := by rw [h, orderOf_one]
-    rw [hx] at h1
-    norm_num at h1
-  have h2 : 2 ∣ orderOf (⟨x, hxN⟩ : ↥N) := hN2.dvd_orderOf hne
-  rw [← Subgroup.orderOf_coe (⟨x, hxN⟩ : ↥N), hx] at h2
-  norm_num at h2
 
 private theorem fs81SixLift_orderOf_mk_of_order_three {G : Type} [Group G] [Finite G]
     {C N : Subgroup G} [hN' : (N.subgroupOf C).Normal]
@@ -45,7 +33,7 @@ private theorem fs81SixLift_orderOf_mk_of_order_three {G : Type} [Group G] [Fini
       orderOf_eq_one_iff.mp h1
     have hxN : x ∈ N :=
       Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp hcls)
-    exact fs81SixLift_notMem_of_order_three hN2 hx hxN
+    exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two hN2 hx hxN
   rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp hdvd with h | h
   · exact absurd h hne
   · exact h
@@ -68,7 +56,7 @@ private theorem fs81SixLift_notMem_of_inverts {G : Type} [Group G] [Finite G]
     have hz : b ^ (-2 : ℤ) = (b ^ 2)⁻¹ := by simp [zpow_neg]
     rw [hz, orderOf_inv, orderOf_pow, hb]
     norm_num
-  exact fs81SixLift_notMem_of_order_three hN2 hord hb2N
+  exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two hN2 hord hb2N
 
 private theorem fs81SixLift_orderOf_mk_invol {G : Type} [Group G] [Finite G]
     {C M N : Subgroup G} [hN' : (N.subgroupOf C).Normal]
@@ -154,18 +142,6 @@ private theorem fs81SixLift_mem_map_sup {G : Type} [Group G] {C N K : Subgroup G
   rw [h1, one_mul]
   exact h2
 
-private theorem fs81SixLift_zpowers_subgroupOf {G : Type} [Group G] {C : Subgroup G} {t : G}
-    (htC : t ∈ C) :
-    (Subgroup.zpowers t).subgroupOf C = Subgroup.zpowers (⟨t, htC⟩ : ↥C) := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
-    Subgroup.mem_closure_singleton, Subgroup.mem_closure_singleton]
-  constructor
-  · rintro ⟨n, hn⟩
-    exact ⟨n, Subtype.ext (by simpa using hn)⟩
-  · rintro ⟨n, hn⟩
-    exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-
 private theorem fs81SixLift_closure_subgroupOf {G : Type} [Group G] {C : Subgroup G} {b k : G}
     (hbC : b ∈ C) (hkC : k ∈ C) :
     (Subgroup.closure ({b, k} : Set G)).subgroupOf C =
@@ -215,7 +191,7 @@ private theorem fs81SixLift_P_inf_N {G : Type} [Group G]
   have hPsimp : IsSimpleGroup ↥P := by
     obtain ⟨e⟩ := hP
     exact (MulEquiv.isSimpleGroup_congr e).mpr
-      CFSG.Quasithin.HSType.isSimpleGroup_SL_three_two
+      ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hPnN : P ≤ Subgroup.normalizer (P ⊓ N : Set G) := by
     have h1 : P ≤ Subgroup.normalizer (N : Set G) := hPC.trans hCN
     have h2 : P ≤ Subgroup.normalizer (P : Set G) := Subgroup.le_normalizer
@@ -241,7 +217,7 @@ private theorem fs81SixLift_P_inf_N {G : Type} [Group G]
         rw [htop]
         exact Subgroup.mem_top _
       exact (Subgroup.mem_subgroupOf.mp hx').2
-    exact fs81SixLift_notMem_of_order_three hN2 hb₁ (hPNle hb₁P)
+    exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two hN2 hb₁ (hPNle hb₁P)
 
 private theorem fs81SixLift_centralizer_zpowers {G : Type} [Group G] [Finite G]
     {C M N : Subgroup G} [hN' : (N.subgroupOf C).Normal]
@@ -264,7 +240,7 @@ private theorem fs81SixLift_centralizer_zpowers {G : Type} [Group G] [Finite G]
       hbC hmM hb hcb le_sup_left hcommN
   have hK : Subgroup.zpowers b ≤ C := Subgroup.zpowers_le.mpr hbC
   have h1 := fs81SixLift_mem_map_sup (K := Subgroup.zpowers b) (hNM.trans hMC) hK hmC hsup
-  rwa [fs81SixLift_zpowers_subgroupOf hbC, MonoidHom.map_zpowers] at h1
+  rwa [main_subgroupOf_zpowers hbC, MonoidHom.map_zpowers] at h1
 
 private theorem fs81SixLift_centralizer_closure {G : Type} [Group G] [Finite G]
     {C M N P : Subgroup G} [hN' : (N.subgroupOf C).Normal]

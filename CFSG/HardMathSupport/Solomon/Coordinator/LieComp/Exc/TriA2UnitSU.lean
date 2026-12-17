@@ -77,7 +77,7 @@ theorem stdUnitary_equiv_fin {ℓ f ν : ℕ} (hℓ : ℓ.Prime) {L : Type} [Fie
         rw [hmap, slMap_invTransposeSL, ← MonoidHom.comp_apply invTransposeSL, ← stdUnitary, hstd]
       have h3 := congrArg (fun Y : SL(ν, L) => (Y : Matrix (Fin ν) (Fin ν) L) i j) h2
       simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
-        Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ] at h3
+        Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ] at h3
       rw [← pow_mul, ← sq] at h3
       exact h3
     · rintro ⟨-, -, hu'⟩

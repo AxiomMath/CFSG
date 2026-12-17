@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6UKern
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Lift
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4UKern
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -132,7 +134,7 @@ theorem kerConcl_Dfull [Finite K] (h : UnitaryFieldData p f K)
     exact Subtype.ext (Fdiag_scalar_one (Subgroup.mem_subgroupOf.mp hx) hc)
   have hcard : Nat.card (((Fdiag K).subgroupOf (gramSU h (hypJ : Matrix (Fin 6) (Fin 6) K))).map
       (piJ h)) = 9 := by
-    rw [card_map_eq_of_injOn (piJ h) _ hinj]
+    rw [card_map_injOn (piJ h) _ hinj]
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFle).toEquiv]
     exact Fdiag_card K hζ
   have hζμ : ζu ∈ mu3U K := by
@@ -196,8 +198,8 @@ theorem kerConcl_Dfull [Finite K] (h : UnitaryFieldData p f K)
   refine ⟨((Fdiag K).subgroupOf (gramSU h (hypJ : Matrix (Fin 6) (Fin 6) K))).map (piJ h), hFE,
     hcard, ((piJ h).comp (PsiJ h)).range, hHC, ?_, ?_, ?_⟩
   · exact CFSG.Open.IsSubnormal.step hHC hNorm (CFSG.Open.IsSubnormal.refl _)
-  · exact isQuasisimple_equiv eq (isQuasisimple_SL2_field K hK4)
-  · rw [← card_quotient_center_equiv eq]
+  · exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eq (isQuasisimple_SL2_field K hK4)
+  · rw [← card_quot_center_congr eq]
     exact three_dvd_card_PSL2 hζ
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

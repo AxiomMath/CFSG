@@ -120,7 +120,7 @@ theorem stroth123Fpf_holds : Stroth123FixedPointFreeStatement := by
       ∀ l ∈ LB M Q B, g * l * g⁻¹ ∈ LB M Q B := by
     intro g hgM hgB l hl
     have h1 := hc.LB_conj hgM
-    rw [conjSubgroup_eq_self_iff.mpr hgB] at h1
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgB] at h1
     have h2 : g * l * g⁻¹ ∈ conjSubgroup g (LB M Q B) :=
       mem_conjSubgroup.mpr (by
         have e : g⁻¹ * (g * l * g⁻¹) * g = l := by group

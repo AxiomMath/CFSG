@@ -5,6 +5,13 @@ public import CFSG.Sporadic.Schreier.RuIso
 public import CFSG.Quasithin.Vol2.KGFactC31RuBigZ
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefK
 public import CFSG.Sporadic.Schreier.RuPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Misc.RuBigZ.Glue
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -29,7 +36,7 @@ theorem normalizer32_le :
   set H := ruP ⊓ Subgroup.normalizer (u32 : Set (Equiv.Perm (Fin 4060))) with hH
   intro g hg
   by_contra hgC
-  have hCH : ruC ≤ H := le_inf ruC_le ruC_le_normalizer32
+  have hCH : ruC ≤ H := le_inf ruC_le CertificateChecks.KernelMisc.RuBigZ.ruC_le_norm32K
   have hgz : g * ruZ * g⁻¹ ≠ ruZ := by
     intro he
     apply hgC
@@ -63,7 +70,7 @@ theorem normalizer32_le :
   have hdvd := dvd_card_of_conj_eq H ruZ hT
   rw [ncard_u32_diff] at hdvd
   have h2 := hdvd.trans (Subgroup.card_dvd_of_le (inf_le_left : H ≤ ruP))
-  rw [card_ruP'] at h2
+  rw [Sporadic.RuSchreier.card_ruP] at h2
   exact absurd h2 (by norm_num)
 
 theorem ncard_u16_diff : ((u16 : Set (Equiv.Perm (Fin 4060))) \ {1}).ncard = 15 := by
@@ -78,7 +85,7 @@ theorem not_dvd_card_normalizer16 :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((N₀ ⊓ Subgroup.centralizer {ruZ}).subgroupOf N₀)
-  rw [card_subgroupOf_of_le inf_le_left] at h1
+  rw [natCard_subgroupOf inf_le_left] at h1
   have hq := card_quot_le_of_conj_mem N₀ ruZ (T := (u16 : Set (Equiv.Perm (Fin 4060))) \ {1})
     (Set.toFinite _) fun g hg => ⟨(Subgroup.mem_normalizer_iff.mp hg.2 ruZ).mp ruZ_mem_u16,
       fun h1 => ruZ_ne_one (by
@@ -107,7 +114,7 @@ theorem ruC_le_normalizerJ :
     ruC ≤ Subgroup.normalizer (ruJ : Set (Equiv.Perm (Fin 4060))) := by
   have hN := (Subgroup.normal_subgroupOf_iff ruJ_leC).1 ruJ_normal
   intro c hc
-  exact mem_normalizer_of_conj_le fun j hj => hN j c hj hc
+  exact CFSG.mem_normalizer_of_forall fun j hj => hN j c hj hc
 
 end Facts
 
@@ -155,10 +162,10 @@ theorem false_u32_core {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G�
   have hNV : Subgroup.normalizer (V : Set A) ≤ Subgroup.normalizer (M₀ : Set A) := by
     refine le_trans ?_ hNRM
     rw [hR]
-    exact normalizer_le_normalizer_centralizer V
+    exact normalizer_le_normalizer_CE V
   have hCV : img e ruC ≤ Subgroup.normalizer (V : Set A) := by
     rw [le_iff_img_le e ruC_le, pb_normalizer, hVeq]
-    exact le_inf ruC_le ruC_le_normalizer32
+    exact le_inf ruC_le CertificateChecks.KernelMisc.RuBigZ.ruC_le_norm32K
   have hM₀C : M₀' ≤ ruC := fun m hm => normalizer32_le ⟨pb_le e M₀ hm, hVeq ▸ hM₀N hm⟩
   have hcN : cQ ∈ Subgroup.normalizer (M₀' : Set (Equiv.Perm (Fin 4060))) := by
     have h1 : img e ruC ≤ Subgroup.normalizer (M₀ : Set A) := hCV.trans hNV
@@ -172,8 +179,8 @@ theorem false_u32_core {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G�
     exact M₀'.mul_mem hxM h1
   have hcommJ : x32 * cQ * x32⁻¹ * cQ⁻¹ ∈ ruJ := by
     have h1 : x32 * cQ * x32⁻¹ ∈ ruJ :=
-      (Subgroup.mem_normalizer_iff.mp (ruC_le_normalizerJ x32_memC) cQ).mp cQ_memJ
-    exact ruJ.mul_mem h1 (ruJ.inv_mem cQ_memJ)
+      (Subgroup.mem_normalizer_iff.mp (ruC_le_normalizerJ x32_memC) cQ).mp CertificateChecks.KernelMisc.RuBigZ.cQ_memJK
+    exact ruJ.mul_mem h1 (ruJ.inv_mem CertificateChecks.KernelMisc.RuBigZ.cQ_memJK)
   have hJ2 : IsPGroup 2 ↥(img e ruJ) := by
     rw [img]
     exact (isPGroup_ruJ.of_equiv (Subgroup.subgroupOfEquivOfLe (ruJ_leC.trans ruC_le)).symm).map _
@@ -182,13 +189,13 @@ theorem false_u32_core {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G�
     exact le_inf (pb_le e M₀) (hM₀C.trans ruC_le_normalizerJ)
   have hJO : M₀ ⊓ img e ruJ ≤ pCoreOf 2 M₀ :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun m hm => mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀J hm))
+      (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀J hm))
       (hJ2.to_le inf_le_right)
   have hmem : e ⟨_, pb_le e M₀ hcommM⟩ ∈ M₀ ⊓ img e ruJ :=
     ⟨(apply_mem_iff_mem_pb e).mpr hcommM, (apply_mem_img e).mpr hcommJ⟩
   have hC := hRC (hOR (hJO hmem))
   rw [apply_mem_iff_mem_pb e, pb_centralizer, hVeq] at hC
-  exact commut_not_mem hC.2
+  exact CertificateChecks.KernelMisc.RuBigZ.commut_not_centK hC.2
 
 theorem false_u32 {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ ≃* A)
     (hUV : img e u32 ≤ V) {y : G₀} (hyM : e y ∈ M₀)
@@ -200,7 +207,7 @@ theorem false_u32 {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ ≃
     (by rw [card_ruC]; norm_num) hyC hy hy1 hyM
   have hnN : ((n⁻¹ : G₀) : Equiv.Perm (Fin 4060)) ∈
       Subgroup.normalizer (u32 : Set (Equiv.Perm (Fin 4060))) :=
-    ruC_le_normalizer32 (by simpa using ruC.inv_mem hnC)
+    CertificateChecks.KernelMisc.RuBigZ.ruC_le_norm32K (by simpa using ruC.inv_mem hnC)
   have e1 : u32.map (MulAut.conj ((n⁻¹ : G₀) : Equiv.Perm (Fin 4060))).toMonoidHom = u32 :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hnN
   exact false_u32_core h (conjE e n⁻¹) (by rw [img_conjE, e1]; exact hUV) hxM
@@ -247,7 +254,7 @@ theorem false_u16_core {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G�
     have hg : g16 ∈ Subgroup.normalizer
         ((ruP ⊓ Subgroup.centralizer (u16 : Set (Equiv.Perm (Fin 4060))) : Subgroup _) :
           Set (Equiv.Perm (Fin 4060))) :=
-      mem_normalizer_of_conj_le fun c hc => ⟨ruP.mul_mem (ruP.mul_mem (wG_mem _) hc.1)
+      CFSG.mem_normalizer_of_forall fun c hc => ⟨ruP.mul_mem (ruP.mul_mem (wG_mem _) hc.1)
         (ruP.inv_mem (wG_mem _)), conj_g16_centralizer16 hc.1 hc.2⟩
     have hgR : e ⟨g16, wG_mem _⟩ ∈ Subgroup.normalizer (R : Set A) := by
       rw [hR, ← img_pb e (Subgroup.centralizer (V : Set A)), normalizer_img e (pb_le e _),
@@ -257,7 +264,7 @@ theorem false_u16_core {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G�
     rw [← map_inv, ← map_mul, ← map_mul] at h1
     have h2 := hM₀N ((apply_mem_iff_mem_pb e).mp h1)
     rw [hVe] at h2
-    exact conj_x16_not_mem_normalizer (by simpa using h2)
+    exact CertificateChecks.KernelMisc.RuBigZ.conj_x16_not_normK (by simpa using h2)
   ·
     have hVeq : V' = uV32p := by
       have hd := Subgroup.card_dvd_of_le hVp
@@ -318,7 +325,7 @@ theorem false_u16 {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ ≃
     (hyN : (y : Equiv.Perm (Fin 4060)) ∈ Subgroup.normalizer (u16 : Set (Equiv.Perm (Fin 4060))))
     (hy : ∃ k : ℕ, y ^ 5 ^ k = 1) (hy1 : y ≠ 1) : False := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨n, hnN, hxM⟩ := exists_conj_std e inf_le_left ⟨wG_mem _, x16_mem_normalizer⟩
+  obtain ⟨n, hnN, hxM⟩ := exists_conj_std e inf_le_left ⟨wG_mem _, CertificateChecks.KernelMisc.RuBigZ.x16_mem_normK⟩
     orderOf_x16 not_dvd_card_normalizer16 ⟨y.2, hyN⟩ hy hy1 hyM
   have hnN' : ((n⁻¹ : G₀) : Equiv.Perm (Fin 4060)) ∈
       Subgroup.normalizer (u16 : Set (Equiv.Perm (Fin 4060))) := by

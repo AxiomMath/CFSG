@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN4YC
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_3
 
 public section
 
@@ -76,7 +77,7 @@ theorem szN4_UInYL (h113 : StageLemma14113) (kS : Lin2Setup) (kL : Lin2YLLabel) 
     exact (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hLI)).trans
       c.facts.sylow.pCoreOf_le
   have hUN : blockU L ≤ Subgroup.normalizer (YL153 Yp L : Set G) := fun u hu =>
-    hSYL (hOS (S153F.blockU_le_pCoreOf hu))
+    hSYL (hOS (szN4_blockU_le_pCoreOf hu))
   have hYLL : YL153 Yp L ≤ L := (oTwoUpper_le _).trans inf_le_right
   obtain ⟨x, hxY, hxo, hx1⟩ : ∃ x ∈ YL153 Yp L, Odd (orderOf x) ∧ x ≠ 1 := by
     by_contra hno
@@ -104,7 +105,7 @@ theorem szN4_closing (h113 : StageLemma14113) (h37 : A37ForSQTK)
   have hU : blockU L ≤ pCoreOf 2 (YL153 Yp L) :=
     le_pCoreOf_of_le_normalizer 2 hUY
       (fun g hg => S153F.mem_normalizer_blockU (Subgroup.le_normalizer (hYLL hg)))
-      ((pCoreOf_isPGroup 2 L).to_le S153F.blockU_le_pCoreOf)
+      ((pCoreOf_isPGroup 2 L).to_le szN4_blockU_le_pCoreOf)
   have hTS : T ≤ Subgroup.normalizer (Sgp153 T V₁ : Set G) :=
     hh.hyp.T_le_normalizer_Sgp153 hh.decomp
   have hidx : (Sgp153 T V₁).relIndex T = 2 := hh.decomp.relIndex_nS hh.hyp

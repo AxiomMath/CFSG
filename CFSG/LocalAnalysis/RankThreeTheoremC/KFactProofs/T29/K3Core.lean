@@ -17,14 +17,11 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeDecomp
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.J4Words
 public import CFSG.RankThree.PartTwo.KFacts.K72OutL2
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.StronglyEmbedded
 public import CFSG.StronglyEmbedded.BenderNormalSeries
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
@@ -35,8 +32,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import CFSG.Walter.ReeOrder.JT.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -104,7 +101,7 @@ theorem pRank_centralizer_eq_two_of_sylow {X : Type} [Group X] [Finite X] {S : S
       have hVle : zpowers z ⊔ zpowers x ≤ centralizer ({x} : Set X) := sup_le hAC hxC
       have hk : 3 ^ 2 ≤ Nat.card ↥(zpowers z ⊔ zpowers x) := by
         rw [hA9]; norm_num
-      exact le_pRank_of_isElemAbelian_card Nat.prime_three hVle hVprop hk
+      exact RankFourTheoremC.le_pRank_of_isElemAbelian Nat.prime_three hVle hVprop hk
   omega
 
 end K3
@@ -279,7 +276,7 @@ theorem k3_eq_bot_of_coprime {K : Type} [Group K] [Finite K] (hK : CFSG.Open.IsQ
     (hZ : IsPGroup 3 ↥(center K)) (h3 : 3 ∣ Nat.card K)
     (N : Subgroup K) [N.Normal] (hcop : Nat.Coprime 3 (Nat.card N)) : N = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hK N with hle | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK N with hle | htop
   · obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hZ
     have hdvd : Nat.card N ∣ 3 ^ k := by
       rw [← hk]
@@ -354,7 +351,7 @@ theorem k3_three_le_pRank_of_wreath {X : Type} [Group X] [Finite X] (S : Sylow 3
   have hcard : Nat.card (B.map f) = 27 := by
     rw [Subgroup.card_map_of_injective hf]
     exact CFSG.LocalAnalysis.RankThreeTheoremC.wreath_card_ker
-  refine le_pRank_of_isElemAbelian_card Nat.prime_three ?_ hel (k := 3) ?_
+  refine RankFourTheoremC.le_pRank_of_isElemAbelian Nat.prime_three ?_ hel (k := 3) ?_
   · rintro _ ⟨b, -, rfl⟩
     exact (e.symm b).2
   · rw [hcard]

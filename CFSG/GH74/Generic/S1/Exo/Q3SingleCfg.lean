@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S1.Exo.Q3HReduce
 public import CFSG.GH74.Generic.S1.Exo.NbSmall
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -9,7 +11,6 @@ namespace CFSG.GH74.Generic.S1.Exo
 
 open CFSG CFSG.GH74 CFSG.GH74.GLS Subgroup CFSG.GH74.Filter.ClassicalOdd CFSG.GH74.L5U5
   CFSG.Assembly.LowTwoRank
-open CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices (quaternion_center)
 
 structure Q3Cfg (N : Type) [Group N] [Finite N] (c y : N) (ψA ψB : Q8 →* N) : Prop where
   quasi : IsQuasisimple N
@@ -27,17 +28,6 @@ structure Q3Cfg (N : Type) [Group N] [Finite N] (c y : N) (ψA ψB : Q8 →* N) 
   comm : ∀ a b, ψA a * ψB b = ψB b * ψA a
   y_nc : y ∉ center N
 
-theorem noCentral_of_equiv {N X : Type} [Group N] [Group X] (e : N ≃* X) (hX : NoCentral X) :
-    NoCentral N := by
-  intro ψ hψ hz
-  apply hX (e.toMonoidHom.comp ψ) (e.injective.comp hψ)
-  show e (ψ (QuaternionGroup.a 2, 1)) ∈ center X
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 := Subgroup.mem_center_iff.1 hz (e.symm g)
-  have h2 := congrArg e h1
-  simpa using h2
-
 namespace Q3Cfg
 
 variable {N : Type} [Group N] [Finite N] {c y : N} {ψA ψB : Q8 →* N}
@@ -45,9 +35,9 @@ variable {N : Type} [Group N] [Finite N] {c y : N} {ψA ψB : Q8 →* N}
 
 include cfg
 
-theorem c_sq : c * c = 1 := by rw [← cfg.zA, ← map_mul, q8_z_sq, map_one]
+theorem c_sq : c * c = 1 := by rw [← cfg.zA, ← map_mul, q8_a2_sq, map_one]
 
-theorem y_sq : y * y = 1 := by rw [← cfg.zB, ← map_mul, q8_z_sq, map_one]
+theorem y_sq : y * y = 1 := by rw [← cfg.zB, ← map_mul, q8_a2_sq, map_one]
 
 theorem inter {u : N} (hA : u ∈ ψA.range) (hB : u ∈ ψB.range) : u = 1 := by
   obtain ⟨g₁, rfl⟩ := hA
@@ -57,7 +47,7 @@ theorem inter {u : N} (hA : u ∈ ψA.range) (hB : u ∈ ψB.range) : u = 1 := b
     apply cfg.injA
     rw [map_mul, map_mul, ← hg]
     exact (cfg.comm m g₂).symm
-  rcases quaternion_center g₁ h1 with e1 | e1
+  rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g₁ h1 with e1 | e1
   · rw [e1, map_one]
   · exfalso
     have h2 : ∀ m, g₂ * m = m * g₂ := by
@@ -65,7 +55,7 @@ theorem inter {u : N} (hA : u ∈ ψA.range) (hB : u ∈ ψB.range) : u = 1 := b
       apply cfg.injB
       rw [map_mul, map_mul, hg]
       exact cfg.comm g₁ m
-    rcases quaternion_center g₂ h2 with e2 | e2
+    rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g₂ h2 with e2 | e2
     · have : ψA g₁ = 1 := by rw [← hg, e2, map_one]
       rw [e1, cfg.zA] at this
       exact cfg.c_ne_one this
@@ -94,10 +84,10 @@ theorem center_le : ∀ z ∈ center N, z = 1 ∨ z = c := by
     exact (Subgroup.mem_center_iff.1 ht (φ a))
   intro t ht
   obtain ⟨g, hg, hgc⟩ := q8q8_commuting_two_subgroup_le' cfg.gen4 φ hker (center N) cfg.hZ hcomm t ht
-  have h1 := quaternion_center g.1 (fun x => by
+  have h1 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.1 (fun x => by
     have := congrArg Prod.fst (hgc (x, 1))
     simpa using this)
-  have h2 := quaternion_center g.2 (fun x => by
+  have h2 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.2 (fun x => by
     have := congrArg Prod.snd (hgc (1, x))
     simpa using this)
   have hg' : ψA g.1 * ψB g.2 = t := hg
@@ -127,7 +117,7 @@ theorem psiB_center {g : Q8} (hg : ψB g ∈ center N) : g = 1 := by
       apply cfg.injB
       rw [map_mul, map_mul]
       exact (Subgroup.mem_center_iff.1 hg (ψB m)).symm
-    rcases quaternion_center g h1 with e | e
+    rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g h1 with e | e
     · rw [e, map_one] at h
       exact cfg.c_ne_one h.symm
     · rw [e, cfg.zB] at h
@@ -221,12 +211,12 @@ theorem false_of_exponent (h : Monoid.exponent ↥(center N) = 4) : False := by
 
 theorem false_of_sl4 (h : IsSL4Model N) : False := by
   rcases h with ⟨F, _, _, hF, ⟨e⟩⟩ | ⟨q, F, _, _, hF, hq, ⟨e⟩⟩
-  · exact cfg.not_noCentral (noCentral_of_equiv e (noCentral_statedSL4 hF))
-  · exact cfg.not_noCentral (noCentral_of_equiv e (noCentral_statedSU4 hF hq))
+  · exact cfg.not_noCentral (NoCentral.of_mulEquiv e (noCentral_statedSL4 hF))
+  · exact cfg.not_noCentral (NoCentral.of_mulEquiv e (noCentral_statedSU4 hF hq))
 
 theorem false_of_sp {F : Type} [Field F] [Finite F] (hF : Odd (Nat.card F))
     (e : N ≃* ↥(StatedSp 2 F)) : False :=
-  cfg.not_noCentral (noCentral_of_equiv e (noCentral_statedSp2 hF))
+  cfg.not_noCentral (NoCentral.of_mulEquiv e (noCentral_statedSp2 hF))
 
 end Q3Cfg
 

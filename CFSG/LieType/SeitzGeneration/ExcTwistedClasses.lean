@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcAnisotropicClasses
 public import CFSG.LieType.SeitzGeneration.ExcTorusCatTw
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,11 +34,6 @@ theorem seitzExcAnisotropicForAt_geFive_of_counts {c : PrimePower → LieTypeInd
         ⟨hin, hF, ⟨hp5, q, rfl, hX, rfl⟩, hr, hn⟩
   · exact absurd hr (h3 q hv p hp (by omega) hpq hge)
 
-theorem degCountTw_eq_two {e : ℕ} (h : degCountTw e = 2) : e = 3 ∨ e = 4 := by
-  have h60 := le_sixty_of_degCountTw_pos (e := e) (by omega)
-  have key : ∀ e ≤ 60, degCountTw e = 2 → e = 3 ∨ e = 4 := by decide
-  exact key e h60 h
-
 section Proved
 
 
@@ -45,7 +41,7 @@ theorem conj_injective_cat_twistedE6 (q : PrimePower) (hv : (LieTypeIndex.twiste
     Function.Injective
       (MulAut.conj : Cat ⟨.twistedE6 q, hv⟩ →* MulAut (Cat ⟨.twistedE6 q, hv⟩)) := by
   obtain ⟨K, _, σ, -, -, ⟨e⟩⟩ := exists_catEquiv_twistedE6 q hv
-  exact conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot
+  exact conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot
     (exceptional_fixed_center_trivial TwistTag.E6 K σ))
 
 end Proved
@@ -72,7 +68,7 @@ theorem seitzExcAnisotropicTwistedE6_geFive_of_classes (h3 : SeitzExcAnisotropic
       LieTypeIndex.characteristic_twistedE6 conj_injective_cat_twistedE6
       (fun q hv p hp hpq h => rankLE1_cat_twistedE6 q hv hp hpq h)
       (fun q hv p hp hp3 hpq h => not_rankLE2_cat_twistedE6 q hv hp hp3 hpq h)
-      (fun _ h => degCountTw_eq_two h)
+      (fun _ h => LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCountTw_eq_two' h)
       (fun e he => by
         rcases he with rfl | rfl
         exacts [h3, h4]))

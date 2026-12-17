@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,31 +53,10 @@ private theorem conj_mem_of_mem_right (P X : Subgroup Γ) {g q : Γ} (hg : g ∈
   exact mul_mem (inv_mem (commutator_mem_commutator ha hg))
     (commutator_mem_commutator ha (X.mul_mem hg hx))
 
-private theorem le_normalizer_of_conj_mem {H K : Subgroup Γ}
-    (h : ∀ g ∈ K, ∀ q ∈ H, g * q * g⁻¹ ∈ H) : K ≤ normalizer (H : Set Γ) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro q
-  refine ⟨h g hg q, fun hq => ?_⟩
-  have h' := h g⁻¹ (K.inv_mem hg) _ hq
-  have e : g⁻¹ * (g * q * g⁻¹) * g⁻¹⁻¹ = q := by group
-  rwa [e] at h'
-
 theorem commutator_normalized (P X : Subgroup Γ) : P ⊔ X ≤ normalizer (⁅P, X⁆ : Subgroup Γ) :=
   sup_le
-    (le_normalizer_of_conj_mem fun _ hg _ hq => conj_mem_of_mem_left P X hg hq)
-    (le_normalizer_of_conj_mem fun _ hg _ hq => conj_mem_of_mem_right P X hg hq)
-
-private theorem commutator_le_of_le_normalizer {P X : Subgroup Γ}
-    (hXP : X ≤ normalizer (P : Set Γ)) : ⁅P, X⁆ ≤ P := by
-  rw [commutator_le]
-  intro a ha x hx
-  have h1 : x * a⁻¹ * x⁻¹ ∈ P := ((mem_normalizer_iff.1 (hXP hx)) a⁻¹).1 (P.inv_mem ha)
-  have e : ⁅a, x⁆ = a * (x * a⁻¹ * x⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact P.mul_mem ha h1
+    (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun _ hg _ hq => conj_mem_of_mem_left P X hg hq)
+    (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun _ hg _ hq => conj_mem_of_mem_right P X hg hq)
 
 private theorem exists_centralized_mem_rightCoset [Finite Γ] {p r : ℕ} [Fact p.Prime]
     [Fact r.Prime] (hpr : p ≠ r) {Y X : Subgroup Γ} {q : Γ} (hY : IsPGroup p Y)
@@ -111,7 +94,7 @@ theorem coprime_decomp_mem [Finite Γ] {p r : ℕ} [Fact p.Prime] [Fact r.Prime]
     {P X : Subgroup Γ} (hP : IsPGroup p P) (hX : IsPGroup r X)
     (hXP : X ≤ normalizer (P : Set Γ)) {q : Γ} (hq : q ∈ P) :
     ∃ c ∈ ⁅P, X⁆, ∃ k ∈ P ⊓ centralizer (X : Set Γ), q = c * k := by
-  have hYP : ⁅P, X⁆ ≤ P := commutator_le_of_le_normalizer hXP
+  have hYP : ⁅P, X⁆ ≤ P := comm_le_of_le_normalizer hXP
   have hY : IsPGroup p (⁅P, X⁆ : Subgroup Γ) := hP.to_le hYP
   obtain ⟨k, hk, hfix⟩ := exists_centralized_mem_rightCoset hpr hY hX
     (fun x hx y hy => conj_mem_of_mem_right P X hx hy)

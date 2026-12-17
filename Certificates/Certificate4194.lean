@@ -19,7 +19,7 @@ import all CFSG.Quasithin.Background.E2TwoProofSporJ2
 import all CFSG.Quasithin.Background.HSporLatMathieu
 import all CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M23Inputs
 import CFSG.Certificates.Kernel.Common.Harness
-public import Certificates.Certificate4170
+public import Certificates.Kernel.A312M23.Final
 
 set_option maxRecDepth 100000
 
@@ -34,10 +34,6 @@ private theorem j2Sg_eq : CFSG.KD.J2Dc.j2SgK = CFSG.Quasithin.E2P.SporB.j2Sg := 
 private theorem m12Sg_eq : CFSG.KD.M12Dc.m12Sg = CFSG.Quasithin.H.MathieuLat.m12Sg := rfl
 
 private theorem m22Sg_eq : CFSG.KD.M22Dc.m22Sg = CFSG.Quasithin.H.MathieuLat.m22Sg := rfl
-
-private theorem m23_mw_eq : CFSG.KD.M23Dc.J.mw.toArray = CFSG.Quasithin.A312M23.m23MwLit := by
-  apply eq_of_beq
-  quickRfl
 
 private theorem j2_facts :
     j2FactsK := by
@@ -70,10 +66,10 @@ private theorem m23_check : m23CheckK := by
   refine Idx3Wit.ok_of_eq (D := CFSG.KD.M23Dc.m23LatK) rfl ?_ (fun j _ => ?_)
     CFSG.KD.M23Dc.m23K_check
   · change CFSG.KD.M23Dc.J.mw.toArray.size = _
-    rw [m23_mw_eq]
+    rw [CFSG.KD.A312M23.mw_eq]
     rfl
   · change (CFSG.KD.M23Dc.J.mw.toArray.map _)[j]! = (CFSG.Quasithin.A312M23.m23MwLit.map _)[j]!
-    rw [m23_mw_eq, CFSG.KC.SLDc.wordTabA_eq_L]
+    rw [CFSG.KD.A312M23.mw_eq, CFSG.KC.SLDc.wordTabA_eq_L]
 
 theorem certificate4194 : CFSG.Quasithin.S151S9T.ThreeDFacts :=
   { j2 := j2_threeD j2_facts

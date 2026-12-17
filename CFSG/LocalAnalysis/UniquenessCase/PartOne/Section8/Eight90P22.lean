@@ -13,6 +13,11 @@ public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight56Spine
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CatalogueThreePrime
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight.Shape
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -21,77 +26,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase
 open CFSG.ABGLocalTools (IsSylowOf)
-
-private theorem r890p22_two_le_pRank_centralizer {G : Type} [Group G] [Finite G] {D : Data G}
-    {L : Subgroup G}
-    (hNL : D.M ≤ Subgroup.normalizer (L : Set G))
-    (hJ2 : IsSpor (Bar2 L) .J2)
-    (F : Subgroup G) (hFC : F ≤ PartTwo.S17.centSection D.M L (CFSG.Open.pCoreOf 2 L))
-    (hF5 : IsPGroup 5 ↥F) :
-    2 ≤ CFSG.Open.pRank 5 (L ⊓ Subgroup.centralizer (F : Set G)) := by
-  classical
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let CL : Subgroup G := L ⊓ Subgroup.centralizer (F : Set G)
-  have hCLle : CL ≤ L := inf_le_left
-  let K : Subgroup ↥L := CL.subgroupOf L
-  let B : Subgroup ↥L := CFSG.pCore 2 ↥L
-  let π : ↥L →* Bar2 L := QuotientGroup.mk' B
-  have hKmap : K.map π = ⊤ := by
-    simpa [CL, K, B, π] using
-      PartTwo.S17.centralizer_map_bar2_eq_top (D := D) (L := L) hNL F hFC hF5
-  have hsurj : Function.Surjective (π.comp K.subtype) := by
-    intro y
-    have hy : y ∈ K.map π := by rw [hKmap]; exact Subgroup.mem_top y
-    obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp hy
-    exact ⟨⟨x, hx⟩, hxy⟩
-  let φ : ↥K →* Bar2 L := π.comp K.subtype
-  let N : Subgroup ↥K := B.subgroupOf K
-  have hNker : φ.ker = N := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    change π x.1 = 1 ↔ (x.1 : ↥L) ∈ B
-    exact QuotientGroup.eq_one_iff (x.1 : ↥L)
-  have hN2 : IsPGroup 2 ↥N := by
-    let f : ↥N →* ↥B :=
-      { toFun := fun x => ⟨x.1.1, Subgroup.mem_subgroupOf.mp x.2⟩
-        map_one' := Subtype.ext rfl
-        map_mul' := fun x y => Subtype.ext rfl }
-    exact (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).of_injective f
-      (fun x y h => Subtype.ext (Subtype.ext (congrArg (fun z : ↥B => (z : ↥L)) h)))
-  have hNcop : ¬ 5 ∣ Nat.card ↥N := by
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hN2
-    rw [hk]
-    intro hd
-    exact (by norm_num : ¬ (5 : ℕ) ∣ 2)
-      (Nat.Prime.dvd_of_dvd_pow Nat.prime_five hd)
-  have hquot : CFSG.Open.pRank 5 (⊤ : Subgroup (↥K ⧸ N)) =
-      CFSG.Open.pRank 5 (⊤ : Subgroup ↥K) :=
-    CFSG.SectionRank.pRank_quotient_eq N hNcop
-  have hbar : CFSG.Open.pRank 5 (⊤ : Subgroup (↥K ⧸ N)) =
-      CFSG.Open.pRank 5 (⊤ : Subgroup (Bar2 L)) := by
-    let eQ : (↥K ⧸ N) ≃* Bar2 L :=
-      (QuotientGroup.quotientMulEquivOfEq hNker.symm).trans
-        (QuotientGroup.quotientKerEquivOfSurjective φ hsurj)
-    exact CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 5) (by norm_num) eQ
-  have hK : CFSG.Open.pRank 5 (⊤ : Subgroup ↥K) =
-      CFSG.Open.pRank 5 (⊤ : Subgroup ↥CL) := by
-    exact CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 5) (by norm_num)
-      (Subgroup.subgroupOfEquivOfLe hCLle)
-  have h2bar : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup (Bar2 L)) := by
-    rw [pRank_five_eq_two_of_isSpor_J2 hJ2]
-  have hCLtop : CFSG.Open.pRank 5 CL =
-      CFSG.Open.pRank 5 (⊤ : Subgroup ↥CL) :=
-    CFSG.SectionRank.pRank_eq_pRank_top_subgroup CL
-  have hchain : CFSG.Open.pRank 5 CL =
-      CFSG.Open.pRank 5 (⊤ : Subgroup (Bar2 L)) := by
-    calc CFSG.Open.pRank 5 CL
-        = CFSG.Open.pRank 5 (⊤ : Subgroup ↥CL) := hCLtop
-      _ = CFSG.Open.pRank 5 (⊤ : Subgroup ↥K) := hK.symm
-      _ = CFSG.Open.pRank 5 (⊤ : Subgroup (↥K ⧸ N)) := hquot.symm
-      _ = CFSG.Open.pRank 5 (⊤ : Subgroup (Bar2 L)) := hbar
-  rw [hchain]
-  exact h2bar
 
 theorem r890p22_pRank_five_cent_le_one {G : Type} [Group G] [Finite G] {D : Data G}
     {L P : Subgroup G}
@@ -112,7 +46,7 @@ theorem r890p22_pRank_five_cent_le_one {G : Type} [Group G] [Finite G] {D : Data
       (PartTwo.S17.centSection D.M L (pCoreOf 2 L))
   have hF5 : IsPGroup 5 ↥F := hFel.isPGroup
   have h2CL : 2 ≤ CFSG.Open.pRank 5 (L ⊓ Subgroup.centralizer (F : Set G)) :=
-    r890p22_two_le_pRank_centralizer (D := D) (L := L) hNL hJ2 F hFC hF5
+    PartTwo.S17.two_le_pRank_centralizer (D := D) (L := L) hNL hJ2 F hFC hF5
   obtain ⟨E, hECL, hEel, hEcard⟩ :=
     CFSG.PreuniquenessRankFour.Helpers.pRank_attained 5 Nat.prime_five
       (L ⊓ Subgroup.centralizer (F : Set G))
@@ -215,7 +149,7 @@ theorem r890p22_three_not_dvd_cent {G : Type} [Group G] [Finite G] {D : Data G}
     (hNC : D.M ≤ Subgroup.normalizer (F08.CentOverO2 D.M L : Set G)) :
     ¬ 3 ∣ Nat.card ↥(F08.CentOverO2 D.M L) := by
   set C := F08.CentOverO2 D.M L with hCdef
-  have hCM : C ≤ D.M := fun x hx => (PartTwo.mem_centOverO2_iff.mp hx).1
+  have hCM : C ≤ D.M := fun x hx => (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hCP : C ⊓ P = ⊥ := by
     have h1 : C ⊓ P ≤ CFSG.Open.pCoreOf 2 L := by
       calc C ⊓ P ≤ C ⊓ L := inf_le_inf le_rfl hPL
@@ -278,7 +212,7 @@ theorem r890p22_setup {G : Type} [Group G] [Finite G] {M C : Subgroup G} (hCM : 
         ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup Dp]
       exact CFSG.SectionRank.pRank_mono hp.one_lt hK
     refine ⟨(hKM.of_le (hDpC.trans hCM)).quotient _, Group.isPerfect_def.mp inferInstance, ?_,
-      CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' 2,
+      Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2,
       fun hd => h3 (hd.trans ((Subgroup.card_quotient_dvd_card _).trans
         (Subgroup.card_dvd_of_le hDpC))),
       (hrank 5 Nat.prime_five (by norm_num) C hDpC).trans h5,
@@ -328,7 +262,7 @@ theorem r890p22_unique_sz_component (hCat : PartTwo.Inputs1719.K_CatalogueThreeP
   have h2 : CFSG.pCore 2 Q = ⊥ := by
     have : Group.IsNilpotent (CFSG.pCore 2 Q) := CFSG.pCore_isNilpotent
     rw [eq_bot_iff, ← hrad]
-    exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical CFSG.pCore_normal
+    exact Timmesfeld.Bridge.le_solvableRadical' CFSG.pCore_normal
       inferInstance
   have hcomp : ∀ J : Subgroup Q, IsComponentOf J ⊤ → ∃ n : ℕ, IsSz ↥J n := by
     intro J hJ
@@ -341,7 +275,7 @@ theorem r890p22_unique_sz_component (hCat : PartTwo.Inputs1719.K_CatalogueThreeP
       exact h3 (hdvd.trans (Subgroup.card_subgroup_dvd_card J))
     obtain ⟨n, hn⟩ := hCat ↥J (hK.subgroup J) hJ.2.2 h3J
     have hbot : CFSG.pCore 2 ↥J = ⊥ := by
-      have hle := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := 2) hJsn
+      have hle := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2) hJsn
       rw [h2, le_bot_iff] at hle
       exact (Subgroup.map_eq_bot_iff_of_injective (CFSG.pCore 2 ↥J) J.subtype_injective).1 hle
     exact ⟨n, CFSG.Blueprint.LieModel.of_mulEquiv
@@ -369,9 +303,9 @@ theorem r890p22_unique_sz_component (hCat : PartTwo.Inputs1719.K_CatalogueThreeP
     obtain ⟨x₂, hx₂, ho₂, hc₂⟩ := hfacts J₂ h₂
     have c12 : J₁ ≤ Subgroup.centralizer (J₂ : Set Q) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-        (CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne h₁ h₂ hne)
+        (PartTwo.s15_semiBot_commute_of_isComponentOf_ne h₁ h₂ hne)
     obtain ⟨hE1, hc1⟩ := CFSG.Quasithin.C2Eleven.elemAbelian_step Nat.prime_five
-      (CFSG.SectionRank.isElemAbelian_bot 5) (L := ⊥) le_rfl bot_le hx₁ ho₁ hc₁
+      (isElemAbelian_bot_aux 5) (L := ⊥) le_rfl bot_le hx₁ ho₁ hc₁
     have hE1K : (⊥ : Subgroup Q) ⊔ Subgroup.zpowers x₁ ≤ J₁ :=
       sup_le bot_le (Subgroup.zpowers_le.mpr hx₁)
     obtain ⟨hE2, hc2⟩ := CFSG.Quasithin.C2Eleven.elemAbelian_step Nat.prime_five hE1 hE1K c12
@@ -450,7 +384,7 @@ theorem r890p22_three_dvd_of_K318 {S : Type} [Group S] [Finite S]
     have h1 : Nat.gcd 2 (q - 1) ∣ q ^ (2 * 1) - 1 :=
       (Nat.gcd_dvd_right 2 (q - 1)).trans (by simpa using Nat.sub_one_dvd_pow_sub_one q 2)
     have h3 : 3 ∣ q ^ (2 * 2) * ((q ^ (2 * 1) - 1) * (q ^ (2 * 2) - 1)) := by
-      refine (CFSG.Quasithin.F134.three_dvd_mul_sq_sub_one q).trans ⟨q ^ 3 * (q ^ (2 * 2) - 1), ?_⟩
+      refine (three_dvd_mul_sq_sub_one q).trans ⟨q ^ 3 * (q ^ (2 * 2) - 1), ?_⟩
       norm_num
       ring
     exact CFSG.Quasithin.F134.dvd_div_of_dvd_of_coprime
@@ -497,7 +431,7 @@ theorem r890p22_sz_cover {H : Type} [Group H] [Finite H] (hperf : commutator H =
       rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
       exact this.symm
   have hKtop : Subgroup.centralizer ((CFSG.solvableRadical H : Subgroup H) : Set H) = ⊤ :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.eq_top_of_isSubnormal_of_sup_eq_top
+    eq_top_of_isSubnormal_of_sup_eq_top
       (Subgroup.Normal.isSubnormal inferInstance) inferInstance hXs hsup
   have hXc : CFSG.solvableRadical H ≤ Subgroup.center H := by
     intro x hx

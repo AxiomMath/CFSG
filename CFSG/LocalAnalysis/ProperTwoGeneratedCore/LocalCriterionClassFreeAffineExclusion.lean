@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionClassFreeAffineKernel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionClassFreeAffinePairs
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPrimePairs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -65,7 +66,7 @@ theorem maximal_prime_pointwise_kernel_normalizer_class_free
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K P R
   have hmap : ((P : Subgroup K).map K.subtype).map
       (MulAut.conj (k : G)).toMonoidHom = W := by
-    rw [← sylow_ambient_image_smul, hk]
+    rw [← sylow_subtype_smul_image, hk]
     exact hR
   have hnorm := normalizer_map_automorphism_mem _ s hsP (MulAut.conj (k : G))
   rw [hmap] at hnorm

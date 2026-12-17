@@ -31,7 +31,7 @@ theorem factorization_two_card_statedSp [Finite K] {f : ℕ} (hK : Nat.card K = 
         omega)) hq m
   have hne : ∏ i ∈ Finset.Icc 1 m, (Nat.card K ^ (2 * i) - 1) ≠ 0 := fun h => hodd (h ▸ dvd_zero 2)
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp,
-    Nat.factorization_mul (pow_ne_zero _ (by omega)) hne, Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero _ (by omega)) hne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, hK, ← pow_mul,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
 
@@ -41,7 +41,7 @@ theorem spACentralizerTwoPartInput_holds : SpACentralizerTwoPartInput := by
   rw [card_centralizer_spARep hjn, card_spARadical hjn, card_range_spALeviHom hjn,
     Nat.factorization_mul (pow_ne_zero _ (by omega)) (mul_ne_zero Nat.card_pos.ne'
       Nat.card_pos.ne'), Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Finsupp.add_apply, Finsupp.add_apply, factorization_two_card_statedSp hKc,
+    add_apply, add_apply, factorization_two_card_statedSp hKc,
     factorization_two_card_statedSp hKc, hKc, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, spAExp]
   obtain ⟨d, rfl⟩ : ∃ d, n = 2 * j + d := ⟨n - 2 * j, by omega⟩

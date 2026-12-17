@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecBRootLiftSL2
 public import CFSG.Quasithin.Vol2.Ch11SecBTCIso
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Shared.FeitThompson.OddOrderTheorem_12
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG.Open CFSG.Quasithin A1b
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSolvable_kerIn_of_minParabolic {H T M : Subgroup G} (hmin : MinParabolic H T M) :
-    Group.IsSolvable ↥(kerIn M H) := by
-  have h1 := hmin.subgroupOf.isSolvable_kerIn
-  rw [B6.kerIn_subgroupOf_top] at h1
-  have hle : kerIn M H ≤ H := hmin.kerIn_le_H
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := (Subgroup.subgroupOfEquivOfLe hle).symm.toMonoidHom)
-    (Subgroup.subgroupOfEquivOfLe hle).symm.injective
 
 theorem star_facts {H T M K A : Subgroup G} {F : Type} [Field F] [Finite F] [CharP F 2]
     (h4 : 4 ≤ Nat.card F) (hmin : MinParabolic H T M) (hKc : K ∈ cComp H)
@@ -52,7 +44,7 @@ theorem star_facts {H T M K A : Subgroup G} {F : Type} [Field F] [Finite F] [Cha
         rw [hφk, QuotientGroup.mk'_apply, OneMemClass.coe_one, QuotientGroup.eq_one_iff,
           Subgroup.mem_subgroupOf] at h2
         exact h2
-      have := isSolvable_kerIn_of_minParabolic hmin
+      have := AGLEmbeddingD2.Tits.GN516.isSolvable_kerIn hmin
       exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKJ)
         (Subgroup.inclusion_injective hKJ)
   have hφi : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hker

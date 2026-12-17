@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426Parts
 public import CFSG.GroupTheory.CentralizerSup
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bTools
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -48,8 +49,8 @@ private theorem sup_zpowers_facts {B A : Subgroup Y} {b : Y} (hB : IsElemAbelian
   have hcomm : ∀ x ∈ A, x * b = b * x := fun x hx =>
     congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hAB hx⟩ ⟨b, hb⟩)
   refine ⟨sup_le hAB (Subgroup.zpowers_le.2 hb),
-    KD1426Common.isElemAbelian_of_le (sup_le hAB (Subgroup.zpowers_le.2 hb)) hB, ?_⟩
-  rw [CFSG.HardMathSupport.Solomon.LocalBalance.card_sup_zpowers_of_pow_three_eq_one
+    MovingAround.l119_isElemAbelian_of_le (sup_le hAB (Subgroup.zpowers_le.2 hb)) hB, ?_⟩
+  rw [card_sup_zpowers_three
     (hB.2 b hb) hbA hcomm, hAcard]
   norm_num
 
@@ -67,7 +68,7 @@ theorem kd1426Lie_of_facts (hF : L3AutFourFacts) (hL : L3AutFieldFacts) : KD1426
   have hBN : B ≤ Subgroup.normalizer (K : Set Y) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr hKn]
     exact le_top
-  have hCel : IsElemAbelian 3 C := KD1426Common.isElemAbelian_of_le inf_le_left hB
+  have hCel : IsElemAbelian 3 C := MovingAround.l119_isElemAbelian_of_le inf_le_left hB
   have hCcard9 : Nat.card ↥C ≤ 9 := card_inf_centralizer_le_nine hq hcore hB hH
   have hCne : C ≠ ⊥ := hC
   have hC3 : IsPGroup 3 C := hCel.isPGroup
@@ -99,12 +100,12 @@ theorem kd1426Lie_of_facts (hF : L3AutFourFacts) (hL : L3AutFieldFacts) : KD1426
     set A : Subgroup Y := C ⊔ Subgroup.zpowers b with hAdef
     set J : Subgroup Y := GLAPLayer 3 (K ⊓ Subgroup.centralizer ({(b : Y)} : Set Y)) with hJdef
     have hAB : A ≤ B := sup_le inf_le_left (Subgroup.zpowers_le.2 hbB)
-    have hAel : IsElemAbelian 3 A := KD1426Common.isElemAbelian_of_le hAB hB
+    have hAel : IsElemAbelian 3 A := MovingAround.l119_isElemAbelian_of_le hAB hB
     have hAcard : Nat.card ↥A = 9 := by
       have hbC : b ∉ C := fun hx => hbnot ((inf_le_right : C ≤ Subgroup.centralizer (K : Set Y)) hx)
       have hcomm : ∀ x ∈ C, x * b = b * x := fun x hx =>
         congrArg Subtype.val (hB.1.is_comm.comm ⟨x, (inf_le_left : C ≤ B) hx⟩ ⟨b, hbB⟩)
-      rw [hAdef, CFSG.HardMathSupport.Solomon.LocalBalance.card_sup_zpowers_of_pow_three_eq_one
+      rw [hAdef, card_sup_zpowers_three
         (hB.2 b hbB) hbC hcomm, hCcard3]
     have hcentA : Subgroup.centralizer (A : Set Y) =
         Subgroup.centralizer (C : Set Y) ⊓ Subgroup.centralizer ({(b : Y)} : Set Y) := by
@@ -243,12 +244,12 @@ theorem kd1426Lie_of_facts (hF : L3AutFourFacts) (hL : L3AutFieldFacts) : KD1426
       · intro x hx
         exact Subgroup.mem_inf.2 ⟨hAB hx, (hcentBJ x (hAB hx)).2 hx⟩
     have hJel : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (J : Set Y)) :=
-      KD1426Common.isElemAbelian_of_le inf_le_left hB
+      MovingAround.l119_isElemAbelian_of_le inf_le_left hB
     have hlayJ : ∀ b' ∈ B, b' ∉ Subgroup.centralizer (J : Set Y) →
         GLAPLayer 3 (J ⊓ Subgroup.centralizer ({(b' : Y)} : Set Y)) = ⊥ := by
       intro b' hb' hb'not
       by_contra hne
-      obtain ⟨J₁, hJ₁⟩ := exists_glaPComponent_of_layer_ne_bot hne
+      obtain ⟨J₁, hJ₁⟩ := MovingAround.Inputs2711.exists_glaPComponent_of_ne_bot hne
       have hb'A : b' ∉ A := fun hx => hb'not ((hcentBJ b' hb').2 hx)
       set E : Subgroup Y := A ⊔ Subgroup.zpowers b' with hEdef
       obtain ⟨hEB, hEel, hEcard⟩ := sup_zpowers_facts hB hAB hb' hb'A hAcard

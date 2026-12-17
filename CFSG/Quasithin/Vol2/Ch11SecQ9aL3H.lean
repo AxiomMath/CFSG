@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3G
+import CFSG.Mathlib.RingTheory.Polynomial.DegreeLT
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -85,7 +88,7 @@ theorem pow_three_mem_S0P (hF : Nat.card F = 4) {g : GL (Fin 3) F}
       mul_apply_self_of_isUpperTriangular (hg.mul hg) hg,
       mul_apply_self_of_isUpperTriangular hg hg]
     have h3 : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-    have hu := pow_card_eq_one' (x := Units.mk0 _ (diag_ne_zero hg i))
+    have hu := pow_card_eq_one' (x := Units.mk0 _ (apply_self_ne_zero hg i))
     rw [h3] at hu
     have := congrArg Units.val hu
     simp only [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one] at this
@@ -117,8 +120,8 @@ theorem exists_mem_sc_zero [CharP F 2] (hF : Nat.card F = 4) {E : Subgroup (PGL3
   have hN := hE heE
   have hg := isUpperTriangular_of_mem_normalizer hN
   rw [ratioP_mk] at hr
-  have h11 := diag_ne_zero hg 1
-  have h22 := diag_ne_zero hg 2
+  have h11 := apply_self_ne_zero hg 1
+  have h22 := apply_self_ne_zero hg 2
   have e12 : (g : Matrix (Fin 3) (Fin 3) F) 1 1 = (g : Matrix (Fin 3) (Fin 3) F) 2 2 := by
     field_simp at hr
     exact hr
@@ -134,7 +137,7 @@ theorem exists_mem_sc_zero [CharP F 2] (hF : Nat.card F = 4) {E : Subgroup (PGL3
   simp [pow_three', Matrix.mul_apply, Fin.sum_univ_three, g10, g20, g21,
     GeneralLinearGroup.coe_scalar, ← e12] at e
   have g12 : (g : Matrix (Fin 3) (Fin 3) F) 1 2 = 0 := by
-    have h3 := three_eq_one (F := F)
+    have h3 := three_eq_one_of_charTwo (K := F)
     have hX : (g : Matrix (Fin 3) (Fin 3) F) 1 1 ^ 2 * (g : Matrix (Fin 3) (Fin 3) F) 1 2 = 0 := by
       linear_combination -e - ((g : Matrix (Fin 3) (Fin 3) F) 1 1 ^ 2 *
         (g : Matrix (Fin 3) (Fin 3) F) 1 2) * h3
@@ -143,7 +146,7 @@ theorem exists_mem_sc_zero [CharP F 2] (hF : Nat.card F = 4) {E : Subgroup (PGL3
   apply he1
   have hmem : ProjGenLinGroup.mk g ∈
       E ⊓ sectionCentralizer (Ptheta F 0) (pCoreOf 2 (Ptheta F 0)) := by
-    refine ⟨heE, mk_mem_sectionCentralizer hF 0 hN (diag_ne_zero hg 0) h11 ?_ ?_⟩
+    refine ⟨heE, mk_mem_sectionCentralizer hF 0 hN (apply_self_ne_zero hg 0) h11 ?_ ?_⟩
     · intro w hw
       rw [mem_flagSpace] at hw
       have w1 := hw 1 (by simp)
@@ -168,8 +171,8 @@ theorem exists_mem_sc_one [CharP F 2] (hF : Nat.card F = 4) {E : Subgroup (PGL3 
   have hN := hE heE
   have hg := isUpperTriangular_of_mem_normalizer hN
   rw [ratioP_mk] at hr
-  have h00 := diag_ne_zero hg 0
-  have h11 := diag_ne_zero hg 1
+  have h00 := apply_self_ne_zero hg 0
+  have h11 := apply_self_ne_zero hg 1
   have e01 : (g : Matrix (Fin 3) (Fin 3) F) 0 0 = (g : Matrix (Fin 3) (Fin 3) F) 1 1 := by
     field_simp at hr
     exact hr
@@ -185,7 +188,7 @@ theorem exists_mem_sc_one [CharP F 2] (hF : Nat.card F = 4) {E : Subgroup (PGL3 
   simp [pow_three', Matrix.mul_apply, Fin.sum_univ_three, g10, g20, g21,
     GeneralLinearGroup.coe_scalar, ← e01] at e
   have g01 : (g : Matrix (Fin 3) (Fin 3) F) 0 1 = 0 := by
-    have h3 := three_eq_one (F := F)
+    have h3 := three_eq_one_of_charTwo (K := F)
     have hX : (g : Matrix (Fin 3) (Fin 3) F) 0 0 ^ 2 * (g : Matrix (Fin 3) (Fin 3) F) 0 1 = 0 := by
       linear_combination -e - ((g : Matrix (Fin 3) (Fin 3) F) 0 0 ^ 2 *
         (g : Matrix (Fin 3) (Fin 3) F) 0 1) * h3
@@ -194,7 +197,7 @@ theorem exists_mem_sc_one [CharP F 2] (hF : Nat.card F = 4) {E : Subgroup (PGL3 
   apply he1
   have hmem : ProjGenLinGroup.mk g ∈
       E ⊓ sectionCentralizer (Ptheta F 1) (pCoreOf 2 (Ptheta F 1)) := by
-    refine ⟨heE, mk_mem_sectionCentralizer hF 1 hN h00 (diag_ne_zero hg 2) ?_ ?_⟩
+    refine ⟨heE, mk_mem_sectionCentralizer hF 1 hN h00 (apply_self_ne_zero hg 2) ?_ ?_⟩
     · intro w hw
       rw [mem_flagSpace] at hw
       have w2 := hw 2 (by simp)

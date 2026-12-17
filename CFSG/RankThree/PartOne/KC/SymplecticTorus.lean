@@ -56,7 +56,7 @@ instance spScalarKernel_normal : (spScalarKernel r K).Normal where
 
 theorem mem_spScalarKernel_iff_conjAut [Finite K] (hr : 1 ≤ r) {A : gsp r K} :
     conjAut r K A = 1 ↔ A ∈ spScalarKernel r K := by
-  rw [conjAut_eq_one_iff hr, mem_spScalarKernel]
+  rw [ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff hr, mem_spScalarKernel]
 
 theorem spScalarKernel_eq_ker [Finite K] (hr : 1 ≤ r) :
     spScalarKernel r K = (conjAut r K).ker :=

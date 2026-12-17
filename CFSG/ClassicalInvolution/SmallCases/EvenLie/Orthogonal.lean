@@ -81,6 +81,7 @@ theorem exists_two_radical_of_two_le_rank
   set W := LinearMap.range N with hWdef
   have hWrank : 2 ≤ finrank K W := by
     rw [hWdef, hNM]
+    rw [Matrix.finrank_range_mulVecLin]
     exact hrank
   have hWiso : ∀ x ∈ W, ∀ y ∈ W, polar Q x y = 0 := by
     rintro _ ⟨u, rfl⟩ _ ⟨v, rfl⟩

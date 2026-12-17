@@ -85,7 +85,7 @@ theorem not_isStronglyPEmbedded_of_glbCore_eq_top {K : Type} [Group K] [Finite K
   have hPi : ¬ p ∣ P.index := by simpa [Subgroup.relIndex_top_right] using hP.2.2
   refine hY.1 (eq_top_iff.2 ?_)
   rw [← hΓ (hP.2.1.toSylow hPi)]
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall fun Q hQP hQ => ?_
+  refine UniqueFourCatalog.glbCore_le_of fun Q hQP hQ => ?_
   have hQP' : Q ≤ P := hQP
   obtain ⟨E, hEQ, -, hEc⟩ := CFSG.SectionRank.exists_pRank (Fact.out : p.Prime).one_lt Q
   have hpQ : p ∣ Nat.card Q := by
@@ -102,7 +102,7 @@ theorem dvd_card_of_glbCore_eq_top {K : Type} [Group K] [Finite K] [Nontrivial K
     {T : Subgroup K} (hΓ : GLBCore p 1 T = ⊤) : p ∣ Nat.card K := by
   by_contra hp
   have hle : GLBCore p 1 T ≤ ⊥ := by
-    refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall fun Q _ hQ => ?_
+    refine UniqueFourCatalog.glbCore_le_of fun Q _ hQ => ?_
     exfalso
     obtain ⟨E, -, -, hEc⟩ := CFSG.SectionRank.exists_pRank (Fact.out : p.Prime).one_lt Q
     refine hp (Dvd.dvd.trans ?_ (Subgroup.card_subgroup_dvd_card E))

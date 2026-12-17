@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowLift
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +60,7 @@ theorem a6_prop34_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
     have hyx : g * x * g⁻¹ ∈ zpowers x := by
       rw [hyeq, hk1, one_mul]
       exact hv
-    exact p34_zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hyx hyLO.2.1
+    exact zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hyx hyLO.2.1
   by_cases hv1 : v = 1
   ·
     right
@@ -76,12 +77,12 @@ theorem a6_prop34_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
   have hkx : k * x = x * k := hK₀x k hk x (mem_zpowers x)
   have hyD : g * x * g⁻¹ ∈ zpowers k ⊔ zpowers x := by
     rw [hyeq]
-    exact Subgroup.mul_mem _ (mem_sup_left (mem_zpowers k)) (mem_sup_right hv)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (mem_zpowers k)) (Subgroup.mem_sup_right hv)
   have hyk : g * x * g⁻¹ ∉ zpowers k := fun h => by
     have hv' : v ∈ zpowers k := by
       rw [hyeq] at h
       simpa using Subgroup.mul_mem _ (Subgroup.inv_mem _ (mem_zpowers k)) h
-    have hcx : zpowers v = zpowers x := p34_zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hv hv1
+    have hcx : zpowers v = zpowers x := zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hv hv1
     have hxv : x ∈ zpowers v := by
       rw [hcx]
       exact mem_zpowers x
@@ -90,7 +91,7 @@ theorem a6_prop34_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
     have hk' : k ∈ zpowers x := by
       rw [hyeq] at h
       simpa using Subgroup.mul_mem _ h (Subgroup.inv_mem _ hv)
-    have hcx : zpowers k = zpowers x := p34_zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hk' hk1
+    have hcx : zpowers k = zpowers x := zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hk' hk1
     have hxk' : x ∈ zpowers k := by
       rw [hcx]
       exact mem_zpowers x

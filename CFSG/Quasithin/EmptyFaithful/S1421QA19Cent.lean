@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKDA6
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtHSRuLocRu
 public import CFSG.LargeExtraspecial.S63CD4AData
 public import CFSG.LargeExtraspecial.S63CD4Iso
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -15,27 +17,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 namespace QA19
-
-theorem card_centralizer_mulEquiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (t : X) :
-    Nat.card (Subgroup.centralizer ({t} : Set X)) =
-      Nat.card (Subgroup.centralizer ({φ t} : Set Y)) := by
-  refine Nat.card_congr
-    { toFun := fun x =>
-        ⟨φ x, Subgroup.mem_centralizer_singleton_iff.mpr
-          ((Subgroup.mem_centralizer_singleton_iff.mp x.2).map φ)⟩
-      invFun := fun y => ⟨φ.symm y, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        apply φ.injective
-        rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-        exact Subgroup.mem_centralizer_singleton_iff.mp y.2)⟩
-      left_inv := fun x => Subtype.ext (by simp)
-      right_inv := fun y => Subtype.ext (by simp) }
-
-theorem card_centralizer_conj {Y : Type*} [Group Y] (c a : Y) :
-    Nat.card (Subgroup.centralizer ({c * a * c⁻¹} : Set Y)) =
-      Nat.card (Subgroup.centralizer ({a} : Set Y)) := by
-  have := card_centralizer_mulEquiv (MulAut.conj c) a
-  rw [MulAut.conj_apply] at this
-  exact this.symm
 
 @[expose] def centA (N : ℕ) : ℕ :=
   if N = 604800 then 1920 else if N = 44352000 then 7680 else
@@ -63,7 +44,7 @@ theorem centData_j2
     exact CFSG.Sporadic.J2.card_J2
   refine ⟨hN, fun t ht h => ?_⟩
   have h2 := two_pow_dvd_card_centralizer (e := 7) (m := 4725) (by rw [hN]; norm_num) h
-  have hc := card_centralizer_mulEquiv (e.trans ComponentClassification.J2Cover.nativeEquivP) t
+  have hc := card_centralizer_congr (e.trans ComponentClassification.J2Cover.nativeEquivP) t
   have ho : orderOf ((e.trans ComponentClassification.J2Cover.nativeEquivP) t) = 2 := by
     rw [MulEquiv.orderOf_eq, ht]
   have h3 := QuasithinUnique.Id2519.Tab.card_centralizer_involution_P ho
@@ -125,7 +106,7 @@ theorem card_centralizer_d4z_eq :
     Nat.card (Subgroup.centralizer ({d4z} : Set trialityGroup8)) = 258048 := by
   classical
   have : Finite trialityGroup8 :=
-    Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelD4.card8078]; norm_num)
   refine le_antisymm card_centralizer_d4z_le ?_
   let f : d4Q × d4L → trialityGroup8 := fun p => (p.1 : trialityGroup8) * p.2
   have hf : Function.Injective f := by
@@ -161,18 +142,18 @@ theorem centData_d4
   have h2 := two_pow_dvd_card_centralizer (e := 12) (m := 51597) (by rw [hN]; norm_num) hP
   have hL : LieModel X .trialityD4 0 2 1 := Or.inr (Or.inl ⟨rfl, by decide, h⟩)
   obtain ⟨φ⟩ := nonempty_equiv_trialityGroup8 X hL
-  have hc := card_centralizer_mulEquiv φ t
+  have hc := card_centralizer_congr φ t
   have ho : orderOf (φ t) = 2 := by rw [MulEquiv.orderOf_eq, ht]
   obtain ⟨c, hcl⟩ := exists_conj_of_orderOf_eq_two ho
   rw [hc]
   rw [hc] at h2
   rcases hcl with hcl | hcl
-  · rw [hcl, card_centralizer_conj, card_centralizer_d4z_eq]
+  · rw [hcl, CFSG.natCard_centralizer_conj, card_centralizer_d4z_eq]
     simp [centA]
   · exfalso
-    rw [hcl, card_centralizer_conj] at h2
+    rw [hcl, CFSG.natCard_centralizer_conj] at h2
     have hfin : Finite trialityGroup8 :=
-      Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
+      Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelD4.card8078]; norm_num)
     have h3 : 2 ^ 12 ≤ Nat.card (Subgroup.centralizer ({d4t} : Set trialityGroup8)) :=
       Nat.le_of_dvd Nat.card_pos h2
     have h4 := card_centralizer_d4t_le

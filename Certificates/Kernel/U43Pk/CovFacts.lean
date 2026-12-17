@@ -94,8 +94,6 @@ theorem squares_get {A : Array (Array ℕ)} {i : ℕ} (hi : i < A.size) :
   unfold squares
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos A i hi]
 
-theorem squares_size (A : Array (Array ℕ)) : (squares A).size = A.size := by simp [squares]
-
 theorem OI_lt {a : ℕ} (ha : a < 384) : OI a < 1024 := by
   have h : OI a ∈ (List.range 1024).filter o8D := by
     rw [o8L]
@@ -120,18 +118,18 @@ theorem coverOK_true : coverOK u43Data = true := by
   have hsq2 : ∀ i < 1024, (squares (squares pts))[i]! =
       dec (mulK (mulK (T i) (T i)) (mulK (T i) (T i))) := fun i hi => by
     have d := mulK_dig (digT hi) (digT hi)
-    rw [squares_get (by rw [squares_size]; omega), hsq i hi, mulRaw_dec d d]
+    rw [squares_get (by rw [CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43.size_squares]; omega), hsq i hi, mulRaw_dec d d]
   have hsq3 : ∀ i < 1024, (squares (squares (squares pts)))[i]! =
       dec (mulK (mulK (mulK (T i) (T i)) (mulK (T i) (T i)))
         (mulK (mulK (T i) (T i)) (mulK (T i) (T i)))) := fun i hi => by
     have d := mulK_dig (digT hi) (digT hi)
     have d2 := mulK_dig d d
-    rw [squares_get (by rw [squares_size, squares_size]; omega), hsq2 i hi, mulRaw_dec d2 d2]
+    rw [squares_get (by rw [CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43.size_squares, CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43.size_squares]; omega), hsq2 i hi, mulRaw_dec d2 d2]
   have ho8 : orderEight (squares (squares pts)) (squares (squares (squares pts))) =
       (List.range 384).map OI := by
     rw [← o8L]
     unfold orderEight
-    rw [squares_size, squares_size, hsz]
+    rw [CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43.size_squares, CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43.size_squares, hsz]
     apply List.filter_congr
     intro i hi
     have hi' := List.mem_range.1 hi
@@ -182,17 +180,17 @@ theorem coverOK_true : coverOK u43Data = true := by
   have hc := conjAll k hk
   unfold conjC at hc
   simp only [CFSG.KC.Pack.strictB_eq] at hc
-  obtain ⟨h1, hc⟩ := bAnd_spec hc
-  obtain ⟨h2, hc⟩ := bAnd_spec hc
-  obtain ⟨h3, hc⟩ := bAnd_spec hc
-  obtain ⟨h4, hc⟩ := bAnd_spec hc
+  obtain ⟨h1, hc⟩ := CFSG.KS.SporSch.Pf.band_t hc
+  obtain ⟨h2, hc⟩ := CFSG.KS.SporSch.Pf.band_t hc
+  obtain ⟨h3, hc⟩ := CFSG.KS.SporSch.Pf.band_t hc
+  obtain ⟨h4, hc⟩ := CFSG.KS.SporSch.Pf.band_t hc
   have hr : TR k < 48 := Eq.mp Nat.blt_eq h1
   have hs : TS k < 1024 := Eq.mp Nat.blt_eq h2
   have hi : GI k < 1024 := Eq.mp Nat.blt_eq h3
   have hj : GJ k < 1024 := Eq.mp Nat.blt_eq h4
   have hrd := CFSG.KC.Pack.allBlk_spec repDig (TR k) hr
   rw [Nat.add_eq, Nat.zero_add] at hrd
-  obtain ⟨hdx, hdt⟩ := bAnd_spec hrd
+  obtain ⟨hdx, hdt⟩ := CFSG.KS.SporSch.Pf.band_t hrd
   obtain ⟨e1, e2⟩ := conjK_spec (digT hs) (digT hi) (digT hj) (digK_spec hdx) (digK_spec hdt) hc
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨⟨⟨by rw [hreps.1]; exact hr, by rw [hsz]; exact hs⟩, ?_⟩, ?_⟩

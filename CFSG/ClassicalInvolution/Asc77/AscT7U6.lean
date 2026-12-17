@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Out
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -113,7 +114,7 @@ theorem coord_of_isFAut (hR : IsQuatSub R) (hz : IsUniqueInvolution R z)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp ha2
   have hjy : (a * a) * y * (a * a)⁻¹ = y := by
     rw [← hk]
-    have hyz : Commute y z := AscL62.uniqueInvolution_comm hz c.hb
+    have hyz : Commute y z := Q3.Sec13.comm_uniqueInvolution hz c.hb
     have hcomm : y * z ^ k = z ^ k * y := (hyz.zpow_right k).eq
     calc z ^ k * y * (z ^ k)⁻¹ = (y * z ^ k) * (z ^ k)⁻¹ := by rw [hcomm]
       _ = y := by group
@@ -121,7 +122,7 @@ theorem coord_of_isFAut (hR : IsQuatSub R) (hz : IsUniqueInvolution R z)
     calc (a * a) * y * (a * a)⁻¹ = a * (a * y * a⁻¹) * a⁻¹ := by group
       _ = a * (y * x ^ j) * a⁻¹ := by rw [hjb]
       _ = (a * y * a⁻¹) * (a * x ^ j * a⁻¹) := by group
-      _ = (y * x ^ j) * x ^ (i * j) := by rw [hjb, T7F2.Out.conj_zpow_a hia j]
+      _ = (y * x ^ j) * x ^ (i * j) := by rw [hjb, conj_zpow_a hia j]
       _ = y * x ^ (j + i * j) := by rw [mul_assoc, ← zpow_add]
   have hx1 : x ^ (j + i * j) = 1 := by
     have : y * x ^ (j + i * j) = y * 1 := by rw [mul_one, ← hjy2, hjy]

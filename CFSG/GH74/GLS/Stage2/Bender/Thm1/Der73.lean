@@ -18,16 +18,13 @@ section L73
 
 variable {G : Type} [Group G]
 
-theorem isCoatom_conjugate {M : Subgroup G} (hM : IsCoatom M) (g : G) : IsCoatom (conjugate M g) :=
-  (OrderIso.isCoatom_iff (MulEquiv.mapSubgroup (MulAut.conj g⁻¹)) M).2 hM
-
 theorem le_normalizer_conjugate {H K : Subgroup G} (h : H ≤ normalizer (K : Set G)) (g : G) :
     conjugate H g ≤ normalizer ((conjugate K g : Subgroup G) : Set G) := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
   rw [mem_normalizer_iff]
   intro y
-  rw [mem_conjugate_iff, mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have h1 := (mem_normalizer_iff.mp (h hx) (g * y * g⁻¹))
   have h2 : g * (x * y * x⁻¹) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ := by group
   rw [h2]
@@ -54,9 +51,9 @@ theorem lemma7_3_of (hB14 : Bender14) (h1123 : IG_11_23) : Lemma7_3 := by
     hsum.trans (iSup₂_le fun v hv => inf_le_right.trans (hCv v hv.1 hv.2))
   have hFN : Fm M ≤ conjugate M g⁻¹ := by
     intro x hx
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have h1 : g⁻¹ * x * g ∈ conjugate (Fm M) g := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
       rw [this]
       exact hx
@@ -72,7 +69,7 @@ theorem lemma7_3_of (hB14 : Bender14) (h1123 : IG_11_23) : Lemma7_3 := by
     have hodd' : Odd (Nat.card ↥(generalizedFitting ↥M)) := by
       rw [← card_Fs, hC.Fs_eq hC.mem]
       exact hodd
-    rw [Em_def, layer_eq_bot_of_odd hodd', Subgroup.map_bot]
+    rw [Final.Thm4.Em_eq, layer_eq_bot_of_odd hodd', Subgroup.map_bot]
   have hres := (hB14 G hC.ctx.std.kps M (conjugate M g⁻¹) hC.coatom (isCoatom_conjugate hC.coatom g⁻¹) hLinks hnp).2
     g⁻¹ rfl hEm
   exact (Subgroup.inv_mem_iff M).mp hres

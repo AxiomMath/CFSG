@@ -2,26 +2,13 @@ module
 
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.FamilyReduction
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 open CFSG.LieType.SeitzGeneration CFSG.Blueprint CFSG.Blueprint.Chevalley
 
 namespace CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport
-
-theorem centerless_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center A = ⊥) : Subgroup.center B = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_center_iff] at hx
-  have : e.symm x ∈ Subgroup.center A := by
-    rw [Subgroup.mem_center_iff]
-    intro a
-    apply e.injective
-    simpa using hx (e a)
-  rw [h, Subgroup.mem_bot] at this
-  rw [Subgroup.mem_bot]
-  simpa using congrArg e this
 
 theorem g2ThreeCatBasic_of_native
     (hB : ∀ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.G2 q).Valid)
@@ -44,6 +31,6 @@ theorem g2ThreeCatBasic_of_native
     exact Finite.of_equiv _ e.toEquiv
   · have e' : AdjointQuotient .G2 K ≃* ↥(adjointGroup .G2 K) :=
       (QuotientGroup.quotientMulEquivOfEq (hcen K)).trans QuotientGroup.quotientBot
-    exact centerless_of_mulEquiv (e'.symm.trans e) (hcen K)
+    exact center_eq_bot_congr (e'.symm.trans e) (hcen K)
 
 end CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport

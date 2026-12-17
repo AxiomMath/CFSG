@@ -32,8 +32,8 @@ theorem inf_solvableRadical_eq_inf_pCore (h : E1.IsTwoClosed (CFSG.solvableRadic
   obtain ⟨P, hP, hPn⟩ := h
   have hPnorm : P.Normal := E1.normal_of_isSylowIn_of_normal hP hPn
   have hO2R : CFSG.Open.pCore 2 Q ≤ CFSG.solvableRadical Q :=
-    A3.le_solvableRadical inferInstance
-      (E1.isSolvable_of_isPGroup_two (CFSG.LieType.BorelTits.pCore_isPGroup 2))
+    Timmesfeld.Bridge.le_solvableRadical' inferInstance
+      (H13.S126T2.isSolvable_of_isPGroup (CFSG.LieType.BorelTits.pCore_isPGroup 2))
   refine le_antisymm ?_ (inf_le_inf_right _ hO2R)
   refine le_inf ?_ inf_le_right
   have h1 : CFSG.solvableRadical Q ⊓ B ≤ P :=
@@ -68,7 +68,7 @@ theorem card_le_of_isE {j : ℕ} {H S A K : Subgroup G} (hS : IsSylowIn 2 S H) (
     exact Nat.mul_le_mul_right _ hcard
   · rw [card_barRad_eq_relIndex] at hcard
     have hB2 : IsPGroup 2 (A.subgroupOf K) :=
-      (B2F.isPGroup_of_isElemAbelian hA).of_equiv (Subgroup.subgroupOfEquivOfLe hAK).symm
+      (G92.isPGroup_two_of_elem hA).of_equiv (Subgroup.subgroupOfEquivOfLe hAK).symm
     have h3 := Subgroup.relIndex_mul_card (H := CFSG.solvableRadical ↥K) (K := A.subgroupOf K)
     rw [inf_solvableRadical_eq_inf_pCore hE.1 hB2, hinf, hBA] at h3
     rw [← h3]

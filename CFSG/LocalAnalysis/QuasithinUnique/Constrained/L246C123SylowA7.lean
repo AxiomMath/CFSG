@@ -177,7 +177,7 @@ end Explicit
 theorem factorization_eq_one {p n k : ℕ} (hp : p.Prime) (h : n = p * k) (hk : ¬ p ∣ k)
     (hk0 : k ≠ 0) : n.factorization p = 1 := by
   have hp0 : p ≠ 0 := hp.ne_zero
-  rw [h, Nat.factorization_mul hp0 hk0, Finsupp.add_apply, hp.factorization_self,
+  rw [h, Nat.factorization_mul hp0 hk0, add_apply, hp.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd hk]
 
 theorem sylow_arith {p M : ℕ} [hp : Fact p.Prime] (H : Subgroup A7)

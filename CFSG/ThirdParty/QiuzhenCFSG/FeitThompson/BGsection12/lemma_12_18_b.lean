@@ -47,7 +47,7 @@ public theorem CFSG.lemma_12_18_b
       exact hQle
     exact hM.1 (top_le_iff.mp htop_le_M)
   have hnormQproper : Subgroup.normalizer (Q : Set G) ≠ ⊤ :=
-    section12_normalizer_ne_top_of_ne_bot_ne_top (G := G) hQne hQproper
+    CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10 (G := G) hQne hQproper
   have hq_dvd_Q : q.val ∣ Nat.card Q := by
     rcases hQq.card_eq_or_dvd with hcard | hdiv
     · exact False.elim (hQne ((Subgroup.card_eq_one (H := Q)).1 hcard))
@@ -103,9 +103,9 @@ public theorem CFSG.lemma_12_18_b
     have hPp : IsPGroup p.val P :=
       section12_primeOrderSubgroupsIn_isPGroup (G := G) hP
     have hPπ : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) P :=
-      section8_isPiSubgroup_singleton_of_isPGroup hPp
+      CFSG.isPiSubgroup_singleton_of_isPGroup hPp
     have hQπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Q :=
-      section8_isPiSubgroup_singleton_of_isPGroup hQq
+      CFSG.isPiSubgroup_singleton_of_isPGroup hQq
     have hdis_pq : Disjoint ({p} : Set Nat.Primes) ({q} : Set Nat.Primes) := by
       rw [Set.disjoint_left]
       intro r hrp hrq
@@ -113,7 +113,7 @@ public theorem CFSG.lemma_12_18_b
       have hrq_eq : r = q := by simpa using hrq
       exact hq_ne_p (hrq_eq.symm.trans hrp_eq)
     have hcop : Nat.Coprime (Nat.card P) (Nat.card Q) :=
-      section12_coprime_card_of_isPiSubgroup_disjoint_primes_current
+      CFSG.section10_coprime_card_of_isPiSubgroup_disjoint_primes
         (G := G) hPπ hQπ hdis_pq
     let : Subgroup.Normalizes P Q := ⟨hPinv⟩
     have hfixed_eq :
@@ -164,17 +164,17 @@ public theorem CFSG.lemma_12_18_b
       (hDleM : D ≤ M) (hDleNorm : D ≤ Subgroup.normalizer (Q : Set G)) :
       False := by
     have hnorm_le_M : Subgroup.normalizer (Q : Set G) ≤ M :=
-      section12_le_unique_maximal_of_le
+      CFSG.section9_c92_le_unique_maximal_of_le
         (G := G) (Y := D) (X := Subgroup.normalizer (Q : Set G)) (M := M)
         hDleNorm hnormQproper
-        (section12_unique_overgroups_eq_of_contains_maximal_local
+        (CFSG.section9_unique_overgroups_eq_of_contains_maximal
           (G := G) (H := D) (M := M) hDunique hM hDleM)
     have hnorm_unique :
         Subgroup.normalizer (Q : Set G) ∈ section9UniqueSubgroups G :=
       section9_unique_of_le hDleNorm hnormQproper hDunique
     have hsingle :
         section9MaximalSubgroupsContaining (Subgroup.normalizer (Q : Set G)) = {M} :=
-      section12_unique_overgroups_eq_of_contains_maximal_local
+      CFSG.section9_unique_overgroups_eq_of_contains_maximal
         (G := G) (H := Subgroup.normalizer (Q : Set G)) (M := M)
         hnorm_unique hM hnorm_le_M
     exact hnotUnique hsingle
@@ -183,7 +183,7 @@ public theorem CFSG.lemma_12_18_b
     have hQrank_three : 3 ≤ groupRank Q := by
       have hprimeRankM : 3 ≤ primeRank q.val M := Nat.succ_le_of_lt hqα.2
       have hSQrank : 3 ≤ groupRank (SQ : Subgroup M) :=
-        hprimeRankM.trans (section10_primeRank_le_groupRank_sylow (G := M) SQ)
+        hprimeRankM.trans (CFSG.section10_primeRank_le_groupRank_sylow_pre (G := M) SQ)
       let eSQ : (SQ : Subgroup M) ≃* Q :=
         (Subgroup.equivMapOfInjective
           (f := M.subtype) (SQ : Subgroup M) M.subtype_injective).trans

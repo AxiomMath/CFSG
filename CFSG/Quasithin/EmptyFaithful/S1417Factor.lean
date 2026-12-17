@@ -23,10 +23,6 @@ theorem conjAut_inv_eq {g : MulAut W} {A B : Subgroup (MulAut W)} (h : B1.conjAu
   ext x
   simp [B1.mem_conjAut, mul_assoc]
 
-theorem conjAut_injective {g : MulAut W} {A B : Subgroup (MulAut W)}
-    (h : B1.conjAut g A = B1.conjAut g B) : A = B :=
-  le_antisymm (B1.conjAut_le_iff.mp h.le) (B1.conjAut_le_iff.mp h.ge)
-
 theorem iSup_pair {α : Type*} [CompleteLattice α] (f : Subgroup (MulAut W) → α)
     (L₁ L₂ : Subgroup (MulAut W)) :
     (⨆ L ∈ ({L₁, L₂} : Finset (Subgroup (MulAut W))), f L) = f L₁ ⊔ f L₂ := by
@@ -67,7 +63,7 @@ theorem BlockSystem.perm_pair {L₁ L₂ : Subgroup (MulAut W)} (hS : BlockSyste
       (B1.conjAut g L₁ = L₂ ∧ B1.conjAut g L₂ = L₁) := by
   have h1 := (hS.perm g hg L₁ (by simp)).1
   have h2 := (hS.perm g hg L₂ (by simp)).1
-  have hne' : B1.conjAut g L₁ ≠ B1.conjAut g L₂ := fun h => hne (conjAut_injective h)
+  have hne' : B1.conjAut g L₁ ≠ B1.conjAut g L₂ := fun h => hne (H13.A6.A6Tv.conjAut_inj h)
   rcases Finset.mem_insert.mp h1 with h1 | h1 <;> rcases Finset.mem_insert.mp h2 with h2 | h2
   · exact absurd (h1.trans h2.symm) hne'
   · exact Or.inl ⟨h1, Finset.mem_singleton.mp h2⟩
@@ -83,7 +79,7 @@ theorem BlockSystem.exists_mem_apply_eq (hS : BlockSystem X Y I) (hcard : I.card
     have hmap := (hS.perm g hg L₁ hL₁).2
     rw [hfix L₁ hL₁] at hmap
     obtain ⟨l, hl, hlg⟩ := exists_apply_eq_of_stab (hS.nat L₁ hL₁)
-      (fun l hl u hu => commV_stable L₁ hl hu) (mem_stabSub_of_map_eq hmap)
+      (fun l hl u hu => commV_stable L₁ hl hu) (LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq hmap)
     refine ⟨l, hS.le_Y hL₁ hl, fun u hu => ?_⟩
     rw [iSup_single] at hu
     exact (hlg u hu).symm
@@ -99,7 +95,7 @@ theorem BlockSystem.exists_mem_apply_eq (hS : BlockSystem X Y I) (hcard : I.card
     rw [hfix L₁ hL₁] at hmap₁
     rw [hfix L₂ hL₂] at hmap₂
     obtain ⟨y, hy, hgy⟩ := exists_mem_sup_apply_eq (hS.nat L₁ hL₁) (hS.nat L₂ hL₂) hc hinf
-      (mem_stabSub_of_map_eq hmap₁) (mem_stabSub_of_map_eq hmap₂)
+      (LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq hmap₁) (LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq hmap₂)
     refine ⟨y, ?_, fun u hu => ?_⟩
     · rw [hS.Y_eq, iSup_pair]
       exact hy
@@ -143,7 +139,7 @@ theorem BlockSystem.exists_factor [Finite W] (hS : BlockSystem X Y I) (hYX : Y �
           · exact absurd h hgf
           · exact h
         refine ⟨τ, hτ, fun L hL => ?_⟩
-        rw [conjAut_mul]
+        rw [H13.A6.A6Tv.conjAut_mul']
         rcases Finset.mem_insert.mp hL with rfl | hL
         · rw [conjAut_inv_eq hτs.2, hgs.2]
         · rw [Finset.mem_singleton.mp hL, conjAut_inv_eq hτs.1, hgs.1]

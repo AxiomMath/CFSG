@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG
 
 section Abstract
-
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] (M T : Subgroup G)
-    (hMT : ∀ g ∈ M, ∀ t ∈ T, g * t * g⁻¹ ∈ T) : M ≤ Subgroup.normalizer (T : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hMT g hg x hx, fun hx => ?_⟩
-  have := hMT g⁻¹ (M.inv_mem hg) _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at this
 
 variable {H : Type} [Group H] [Finite H]
 
@@ -47,7 +38,7 @@ theorem ap_pxq_elem (β : MulAut H) (hβ : β ^ 3 = 1) (k : H) (hk2 : orderOf k 
     intro g x
     rw [← map_inv]
     exact (SemidirectProduct.inl_aut g x).symm
-  have key := @le_normalizer_of_conj_mem S _
+  have key := @le_normalizer_of_forward S _
   let X : Subgroup S := (pCore 3 H).map SemidirectProduct.inl
   let Q : Subgroup S := (Subgroup.zpowers k).map SemidirectProduct.inl
   let Pp : Subgroup S := (SemidirectProduct.inr : P0 →* S).range
@@ -67,7 +58,7 @@ theorem ap_pxq_elem (β : MulAut H) (hβ : β ^ 3 = 1) (k : H) (hk2 : orderOf k 
       have : (β⁻¹) k = k := by
         rw [MulAut.inv_apply]; exact (MulEquiv.symm_apply_eq β).mpr hkfix.symm
       rw [this, ih]
-  have hTh := CFSG.SignalizerFunctorTheorem.MinimalAction.thompson_semidirect_centralizer
+  have hTh := SignalizerFunctorTheorem.MinimalAction.thompson_main
     (Nat.prime_three) (by norm_num) (P := Pp) (Q := Q) (X := X)
     (hP0.of_surjective (SemidirectProduct.inr : P0 →* S).rangeRestrict
       (SemidirectProduct.inr : P0 →* S).rangeRestrict_surjective) hQcop ?_

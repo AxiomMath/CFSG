@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs123b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop126b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -97,18 +99,18 @@ theorem eq_of_gen {p : ℕ} (hp : p.Prime) {L M : Subgroup Y} {𝓛 : Set (Subgr
       rcases CFSG.HardMathSupport.Solomon.Coordinator.i183_le_or_commutator_eq_bot hp hR
           (hDM X hX) with h | h
       · exact absurd h (hno X hX)
-      · refine (CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_le_iff (hDM X hX)).1 ?_
+      · refine (Prop95Parts.barX_le_iff (hDM X hX)).1 ?_
         rw [Subgroup.commutator_comm] at h
         exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 h
     have hRS : R ≤ S := hRDD.trans (iSup₂_le hDS)
     have hRc : barX p M R ≤ Subgroup.centralizer ((barX p M R : Subgroup (↥M ⧸ GLAPPrimeCore p ↥M)) :
         Set (↥M ⧸ GLAPPrimeCore p ↥M)) :=
-      (CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_le_iff hR.1).2 hRS
+      (Prop95Parts.barX_le_iff hR.1).2 hRS
     obtain ⟨r, hr, t, ht, hrt⟩ := Input183.exists_noncomm_of_isComponentOf hR.2.2.1
     exact hrt ((Subgroup.mem_centralizer_iff.1 (hRc ht)) r hr)
   obtain ⟨X₀, hX₀, hRX⟩ := hex
   obtain ⟨ψ, hψr⟩ := hψ X₀ hX₀
-  have hsn : IsSubnormal R (D X₀) := isSubnormal_of_le_of_le hR.2.1 hRX (hDM X₀ hX₀)
+  have hsn : IsSubnormal R (D X₀) := Quasithin.A3.subnormal_of_le_of_le hR.2.1 hRX (hDM X₀ hX₀)
   have hker : ψ.ker ≠ ⊤ := by
     intro htop
     apply hRne
@@ -125,8 +127,8 @@ theorem eq_of_gen {p : ℕ} (hp : p.Prime) {L M : Subgroup Y} {𝓛 : Set (Subgr
     have h1 := CFSG.ComponentClassification.Quasisimple.central_quotient (hXq X₀ hX₀) ψ.ker hkc
     have e : (↥X₀ ⧸ ψ.ker) ≃* ↥(D X₀) :=
       (QuotientGroup.quotientKerEquivRange ψ).trans (MulEquiv.subgroupCongr hψr)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e h1
-  rcases CFSG.HardMathSupport.Solomon.Coordinator.i183v_eq_or_le_center hsn hq with h | h
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e h1
+  rcases HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_eq_or_le_center hsn hq with h | h
   · exact ⟨X₀, hX₀, h⟩
   · exfalso
     apply hRne
@@ -156,13 +158,13 @@ theorem eq_comp_of_centralizes {p : ℕ} (hp : p.Prime) {𝓛 : Set (Subgroup Y)
   have hbp : b ^ p = 1 := hb ▸ pow_orderOf_eq_one b
   have hcomm : ∀ X ∈ 𝓛, ∀ X' ∈ 𝓛, X ≠ X' → ∀ x ∈ X, ∀ y ∈ X', x * y = y * x :=
     fun X hX X' hX' hne x hx y hy =>
-      Prop95Parts.Input18.comp_comm (hcomp X hX) (hcomp X' hX') hne hx hy
+      RankFourTheoremC.PEmpty.P64Asm.component_commute (hcomp X hX) (hcomp X' hX') hne hx hy
   have hcompL : ∀ X ∈ 𝓛, IsComponentOf X L := fun X hX => l119_isComponentOf_sSup hcomp hcomm hX
   have hmem : ∀ X ∈ 𝓛, ∀ j : ℕ, Input183.orbA b X j ∈ 𝓛 := fun X hX j =>
     Input183.orbA_mem_family hL hcompL hcomm hbN hX j
   have hXL : ∀ X ∈ 𝓛, X ≤ L := fun X hX => le_sSup hX
   have hbX : ∀ X ∈ 𝓛, b ∈ Subgroup.normalizer (X : Set Y) := fun X hX =>
-    Input183.normalizer_of_commute fun s hs =>
+    normalizer_of_commute fun s hs =>
       ((Subgroup.mem_centralizer_iff.1 hbC) s (hXL X hX hs)).symm
   have horb : ∀ X ∈ 𝓛, ∀ j : ℕ, Input183.orbA b X j = X := by
     intro X hX j
@@ -208,7 +210,7 @@ theorem eq_diag_of_moves {p : ℕ} (hp : p.Prime) {𝓛 : Set (Subgroup Y)} {b :
   have hbp : b ^ p = 1 := hb ▸ pow_orderOf_eq_one b
   have hcomm : ∀ X ∈ 𝓛, ∀ X' ∈ 𝓛, X ≠ X' → ∀ x ∈ X, ∀ y ∈ X', x * y = y * x :=
     fun X hX X' hX' hne x hx y hy =>
-      Prop95Parts.Input18.comp_comm (hcomp X hX) (hcomp X' hX') hne hx hy
+      RankFourTheoremC.PEmpty.P64Asm.component_commute (hcomp X hX) (hcomp X' hX') hne hx hy
   have hcompL : ∀ X ∈ 𝓛, IsComponentOf X L := fun X hX => l119_isComponentOf_sSup hcomp hcomm hX
   have hmem : ∀ X ∈ 𝓛, ∀ j : ℕ, Input183.orbA b X j ∈ 𝓛 := fun X hX j =>
     Input183.orbA_mem_family hL hcompL hcomm hbN hX j
@@ -308,7 +310,7 @@ theorem ker_toImg_le {p : ℕ} (hp : p.Prime) {C J : Subgroup G} (hJC : J ≤ C)
       ↥(GLAPPrimeCore p ↥C))
     rw [hord] at hdiv
     exact (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card hdiv
-  exact CFSG.le_pPrimeCore_of_normal_coprime inferInstance hcop
+  exact ComponentInitial.le_pPrimeCore inferInstance hcop
 
 theorem not_dvd_card_ker_toImg {p : ℕ} (hp : p.Prime) {C J : Subgroup G} (hJC : J ≤ C) :
     ¬ p ∣ Nat.card (toImg p hJC).ker := by
@@ -436,7 +438,7 @@ theorem final {p : ℕ} (hp : p.Prime) {C K B J : Subgroup G} {b : G} (hK : GLAP
       have h := glaPComponent_gLBConj hJ x
       rwa [hYx] at h
     have hbar : barX p C (GLBConj x J) = barX p C J := by
-      rw [barX_gLBConj_eq p hxC J]
+      rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hxC J]
       exact gLBConj_eq_of_mem_normalizer hxJ1
     have hxJ : x ∈ Subgroup.normalizer (J : Set G) :=
       mem_normalizer_iff_gLBConj_eq.2 (eq_of_barX_eq hp inf_le_left hJx hJ hbar)
@@ -538,16 +540,16 @@ theorem input18_3_eqv_main (G : Type) [Group G] [Finite G] (p : ℕ) (hp : p.Pri
     rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer (hBC hy))] at h
   have hLbar : barX p C (⨆ y ∈ B, GLBConj y K) ≤ sSup (Prop126b.Fam p C K (B.subgroupOf C)) := by
     have hSC : (⨆ y ∈ B, GLBConj y K) ≤ C := iSup₂_le hconjC
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_le_iff hSC]
+    rw [Prop95Parts.barX_le_iff hSC]
     refine iSup₂_le fun y hy => ?_
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_le_iff (hconjC y hy),
-      barX_gLBConj_eq p (hBC hy) K]
+    rw [← Prop95Parts.barX_le_iff (hconjC y hy),
+      HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p (hBC hy) K]
     exact le_sSup ⟨⟨y, hBC hy⟩, Subgroup.mem_subgroupOf.2 hy, rfl⟩
   have hJ0 : GLAPComponent p (⊤ ⊓ Subgroup.centralizer
       ({QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨b, hbC⟩} : Set (↥C ⧸ GLAPPrimeCore p ↥C)))
       (barX p C J) := by
     have h := Prop126b.glaPComponent_barX_inf_centralizer hp hbC (le_refl C)
-      (Subgroup.le_normalizer hbC) (l119_isPGroup_zpowers hbp) hJ
+      (Subgroup.le_normalizer hbC) (ggIsPGroup_zpowers hbp) hJ
     rwa [barX_self] at h
   have hJ₁ : GLAPComponent p (sSup (Prop126b.Fam p C K (B.subgroupOf C)) ⊓ Subgroup.centralizer
       ({QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨b, hbC⟩} : Set (↥C ⧸ GLAPPrimeCore p ↥C)))

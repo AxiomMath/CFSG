@@ -36,7 +36,7 @@ theorem isPStable_of_quadratic_quotients (hOp : pCore p H ≠ ⊥)
     rw [hKdef, subgroupOf, comap_map_eq_self_of_injective N.subtype_injective]
   have hKn : N ≤ normalizer (K : Set H) := by
     rw [hKdef]
-    exact le_normalizer_map_subtype N ρN.ker
+    exact le_normalizer_map_subtype' N ρN.ker
   have hNO : N ⊓ pPrimeCore p H ≤ K := by
     rintro x ⟨hxN, hxO⟩
     have hxC := normalizer_inf_pPrimeCore_le_centralizer hP ⟨hxN, hxO⟩
@@ -77,7 +77,7 @@ theorem isPStable_of_quadratic_quotients (hOp : pCore p H ≠ ⊥)
   have : FiniteDimensional (ZMod p) (Additive (W₁ ⧸ W₂.subgroupOf W₁)) :=
     Module.Finite.of_finite
   have : Nontrivial (Additive (W₁ ⧸ W₂.subgroupOf W₁)) := by
-    obtain ⟨w, hw₁, hw₂⟩ := IsConcreteLE.exists_of_lt hchief.1
+    obtain ⟨w, hw₁, hw₂⟩ := exists_mem_notMem_of_lt hchief.1
     refine ⟨⟨Additive.ofMul ((⟨w, hw₁⟩ : W₁) : W₁ ⧸ W₂.subgroupOf W₁), 0, fun h => hw₂ ?_⟩⟩
     have h1 : ((⟨w, hw₁⟩ : W₁) : W₁ ⧸ W₂.subgroupOf W₁) = 1 := congrArg Additive.toMul h
     exact mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h1)

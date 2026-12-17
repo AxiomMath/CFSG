@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S4AEA
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,11 +15,6 @@ variable {F : Type} [Field F]
 
 @[expose] def IsCocycle3 (f : SL3 F → (Fin 3 → F)) : Prop :=
   ∀ g h : SL3 F, f (g * h) = f g + ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ f h
-
-private theorem SL3_ext {g g' : SL3 F}
-    (h : ∀ v : Fin 3 → F, ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
-      ((g' : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) : g = g' :=
-  Subtype.ext (Matrix.ext_of_mulVec_single fun _ => h _)
 
 namespace IsCocycle3
 
@@ -130,7 +127,7 @@ private theorem dg_mulVec (d : Fin 3 → F) (hd : d 0 * d 1 * d 2 = 1) (v : Fin 
 
 private theorem dg_comm {d d' : Fin 3 → F} (hd : d 0 * d 1 * d 2 = 1)
     (hd' : d' 0 * d' 1 * d' 2 = 1) : dg d hd * dg d' hd' = dg d' hd' * dg d hd := by
-  apply SL3_ext
+  apply M16.sl3_ext
   intro v
   simp only [coe_mul_SL3, ← mulVec_mulVec, dg_mulVec]
   funext k
@@ -139,7 +136,7 @@ private theorem dg_comm {d d' : Fin 3 → F} (hd : d 0 * d 1 * d 2 = 1)
 private theorem rootElt_mul_dg {d : Fin 3 → F} (hd : d 0 * d 1 * d 2 = 1) {i j : Fin 3}
     (hij : i ≠ j) (hdij : d i = d j) (c : F) :
     rootElt i j c * dg d hd = dg d hd * rootElt i j c := by
-  apply SL3_ext
+  apply M16.sl3_ext
   intro v
   simp only [coe_mul_SL3, ← mulVec_mulVec, dg_mulVec, rootElt_mulVec hij]
   funext k
@@ -205,25 +202,10 @@ theorem exists_coboundary_of_sq_ne_one {l : F} (hl0 : l ≠ 0) (hl : l ^ 2 ≠ 1
   have hg : g ∈ zeroSet hf' := htop ▸ Subgroup.mem_top g
   exact sub_eq_zero.mp hg
 
-private theorem exists_ne_zero_ne_one [Finite F] (hq : 2 < Nat.card F) :
-    ∃ l : F, l ≠ 0 ∧ l ≠ 1 := by
-  by_contra! h
-  have hs : Function.Surjective fun b : Bool => if b then (1 : F) else 0 := by
-    intro l
-    by_cases hl : l = 0
-    · exact ⟨false, by simp [hl]⟩
-    · exact ⟨true, by simp [h l hl]⟩
-  have := Nat.card_le_card_of_surjective _ hs
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
-  omega
-
-private theorem sq_ne_one_of_ne_one [CharP F 2] {l : F} (hl : l ≠ 1) : l ^ 2 ≠ 1 :=
-  fun h => hl (CharTwo.sq_inj.mp (h.trans (one_pow 2).symm))
-
 theorem exists_coboundary_of_four_le [Finite F] [CharP F 2] (hq : 4 ≤ Nat.card F)
     {f : SL3 F → (Fin 3 → F)} (hf : IsCocycle3 f) :
     ∃ n : Fin 3 → F, ∀ g : SL3 F, f g = ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ n - n := by
-  obtain ⟨l, hl0, hl1⟩ := exists_ne_zero_ne_one (F := F) (by omega)
+  obtain ⟨l, hl0, hl1⟩ := exists_ne_zero_ne_one' (E := F) (by omega)
   exact exists_coboundary_of_sq_ne_one hl0 (sq_ne_one_of_ne_one hl1) hf
 
 theorem exists_coboundary_of_apply_rootElt02 (h01 : ∀ c : F, c = 0 ∨ c = 1)

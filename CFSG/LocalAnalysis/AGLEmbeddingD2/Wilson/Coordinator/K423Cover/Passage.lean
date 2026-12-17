@@ -5,8 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofHelpers
 public import CFSG.RankThree.PartTwo.Sec4.Item422Proof
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Cover423.Defs
 public import CFSG.RankThree.PartTwo.Sec5.Tools
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.PerfectAut
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -47,7 +49,7 @@ theorem zQuot_conj (k : K) : zQuot K (MulAut.conj k) = MulAut.conj (k : K ⧸ ce
 theorem zQuot_injective (hK : Group.IsPerfect K) : Function.Injective (zQuot K) := by
   rw [injective_iff_map_eq_one]
   intro σ hσ
-  refine Proving.eq_one_of_isPerfect_of_mul_inv_mem_center hK σ fun k => ?_
+  refine eq_one_of_mod_center hK σ fun k => ?_
   have h := congrArg (fun τ : MulAut (K ⧸ center K) => τ (k : K ⧸ center K)) hσ
   simp only [zQuot_mk, MulAut.one_apply] at h
   rw [QuotientGroup.eq] at h
@@ -62,15 +64,6 @@ theorem zQuot_injective (hK : Group.IsPerfect K) : Function.Injective (zQuot K) 
   rw [heq]
   exact hz
 
-theorem center_quot_eq_bot (hs : IsSimpleGroup (K ⧸ center K))
-    (hnc : ∃ a b : K ⧸ center K, a * b ≠ b * a) : center (K ⧸ center K) = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (K ⧸ center K)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hb : b ∈ center (K ⧸ center K) := h ▸ mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
-
 end ZQuot
 
 theorem isElemAbelian_of_map {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
@@ -79,7 +72,7 @@ theorem isElemAbelian_of_map {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
   refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
   · change f ((a : G) * b) = f ((b : G) * a)
     rw [map_mul, map_mul]
-    exact Res423Two.comm_of_isElemAbelian h _ ⟨a, a.2, rfl⟩ _ ⟨b, b.2, rfl⟩
+    exact HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B h _ ⟨a, a.2, rfl⟩ _ ⟨b, b.2, rfl⟩
   · rw [map_pow, map_one]
     exact h.2 (f x) ⟨x, hx, rfl⟩
 
@@ -88,20 +81,11 @@ section AutIn
 variable {H : Type} [Group H] [Finite H] {L : Subgroup H} [L.Normal] {A : Subgroup H} {c : H}
 
 omit [Finite H] in
-theorem le_normalizer_of_normal' (B : Subgroup H) : B ≤ normalizer (L : Set H) := by
-  intro b _
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => ‹L.Normal›.conj_mem x hx b, fun hx => ?_⟩
-  have := ‹L.Normal›.conj_mem _ hx b⁻¹
-  simpa [mul_assoc] using this
-
-omit [Finite H] in
 theorem autIn_facts (hA : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Nat.card A = 27)
     (hc3 : orderOf c = 3) (hAc : A ⊓ centralizer (L : Set H) = zpowers c) :
     CFSG.Assembly.IsElemAbelian 3 (autIn A L) ∧ Nat.card (autIn A L) = 9 := by
   refine ⟨Item422Proof.isElemAbelian_autIn hA, ?_⟩
-  have h := Item422Proof.card_autIn_mul_card_inf (le_normalizer_of_normal' (L := L) A)
+  have h := Sec21.Item2119End3Proof.card_autIn_mul_card_inf (le_normalizer_of_normal' (L := L) A)
   rw [hAc, Nat.card_zpowers, hc3, hA27] at h
   omega
 
@@ -121,7 +105,7 @@ theorem false_of_alphaNine (hLq : IsQuasisimple L) (hA : CFSG.Assembly.IsElemAbe
   set D : Subgroup (L ⧸ center L) := (B.comap (MulAut.conj : L →* MulAut L)).map π with hD
   have hZ : center (L ⧸ center L) = ⊥ := center_quot_eq_bot hLq.2.1 hLq.2.2
   have hci : Function.Injective (MulAut.conj : (L ⧸ center L) →* MulAut (L ⧸ center L)) :=
-    Res423Two.conj_injective_of_center hZ
+    conj_inj_of_center_bot hZ
   have hcomp : (MulAut.conj : (L ⧸ center L) →* MulAut (L ⧸ center L)).comp π =
       ρ.comp (MulAut.conj : L →* MulAut L) := by
     refine MonoidHom.ext fun l => ?_
@@ -134,9 +118,9 @@ theorem false_of_alphaNine (hLq : IsQuasisimple L) (hA : CFSG.Assembly.IsElemAbe
   have hDel : CFSG.Assembly.IsElemAbelian 3 D := by
     refine isElemAbelian_of_map hci ?_
     rw [hDB]
-    exact Res423Two.isElemAbelian_map' ρ hBel
+    exact LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ρ hBel
   have hα0 : Res423Two.AlphaVanishes (L ⧸ center L) D := by
-    refine Res423Two.alphaVanishes_of_mulEquiv e (hS _ (Res423Two.isElemAbelian_map' _ hDel) ?_)
+    refine Res423Two.alphaVanishes_of_mulEquiv e (hS _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hDel) ?_)
     rw [Subgroup.card_map_of_injective e.injective, hD9]
   have hY' : (MulAut.conj : (L ⧸ center L) →* MulAut (L ⧸ center L)).range ≤ Y.map ρ := by
     rintro _ ⟨x, rfl⟩

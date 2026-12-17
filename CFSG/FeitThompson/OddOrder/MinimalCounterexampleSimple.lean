@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Foundations.AbelianSolvable
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Foundations.SolvableExtensionNormalQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem nontrivial_of_not_isSolvable (hns : ¬ Group.IsSolvable G) : Nontrivial 
 
 theorem not_isMulCommutative_of_not_isSolvable (hns : ¬ Group.IsSolvable G) :
     ¬ IsMulCommutative G :=
-  fun _h => hns (isSolvable_of_isMulCommutative (G := G))
+  fun _h => hns (Group.instIsSolvableOfIsMulCommutative (G := G))
 
 variable [Finite G] (hodd : Odd (Nat.card G)) (hns : ¬ Group.IsSolvable G)
   (hmin : ∀ (H : Type u) [Group H] [Finite H], Odd (Nat.card H) → Nat.card H < Nat.card G →
@@ -45,7 +46,7 @@ theorem isSimpleGroup_of_not_isSolvable_of_minimal : IsSimpleGroup G := by
   have : Group.IsSolvable (G ⧸ N) :=
     hmin (G ⧸ N) (odd_natCard_quotient N hodd)
       (natCard_quotient_lt_natCard_of_bot_lt N (bot_lt_iff_ne_bot.2 hbot))
-  exact hns (isSolvable_of_normal_of_quotient N)
+  exact hns (Group.isSolvable_of_subgroup_quotient N)
 
 include hodd hns hmin in
 theorem isSimpleGroup_and_not_isMulCommutative_and_forall_isSolvable :

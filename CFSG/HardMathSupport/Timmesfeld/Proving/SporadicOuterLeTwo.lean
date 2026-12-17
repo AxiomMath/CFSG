@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuterAux
 public import CFSG.Milestones.FAM_M_simplicity
 public import CFSG.Sporadic.Bridge.Catalogue
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -13,7 +14,7 @@ theorem sporadicOuterLeTwo_holds
     : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo := by
   intro S _ _ _ _ name he
   obtain ⟨e⟩ := he
-  obtain ⟨e'⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group name
+  obtain ⟨e'⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group name
   have hcard : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) =
       Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
         (CFSG.Blueprint.NativeSporadic.Carrier name)) :=

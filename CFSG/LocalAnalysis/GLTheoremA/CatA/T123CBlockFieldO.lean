@@ -32,9 +32,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.CGT.Timmesfeld75.Derivations
 import CFSG.CGT.Timmesfeld75.Main
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighClassical
@@ -58,6 +56,9 @@ import CFSG.RankThree.PartOne.S11d.PSLDescent
 import CFSG.RankThree.PartOne.SEITZ2.Common
 import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
 import CFSG.RankThree.PartTwo.Sec4.E27.FixStandard
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -87,7 +88,7 @@ private theorem dvd_prod_of_dvd_add_one {n q p : ℕ} (hn : 2 ≤ n) (hdvd : p �
   have h1 : q ^ (2 * 1) - 1 ∣ ∏ i ∈ Finset.Icc 1 (n - 1), (q ^ (2 * i) - 1) :=
     Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) (Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩)
   rw [mul_one] at h1
-  exact (hdvd.trans (EvenSmallLie.CatalogOrders.add_one_dvd_sq_sub_one q)).trans h1
+  exact (hdvd.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q)).trans h1
 
 theorem dvd_ordD_of_dvd_add_one {n q p : ℕ} (hn : 2 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
     (hdvd : p ∣ q + 1) : p ∣ ordD n q :=
@@ -119,25 +120,6 @@ section Simple
 
 variable {p : ℕ} {T : Type} [Group T]
 
-private theorem center_eq_bot_of_simple_nonabelian {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a) hab
-
-private theorem isQuasisimple_of_simple_nonabelian' {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple_nonabelian hnab)).trans
-    QuotientGroup.quotientBot).isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact absurd (commutatorElement_eq_one_iff_mul_comm.mp h1) hab
-  · exact h
-
 @[expose] def FixSimple (p : ℕ) {T : Type} [Group T] (α : MulAut T) : Prop :=
   ∃ (X : Type) (_ : Group X), IsSimpleGroup X ∧ (∃ a b : X, a * b ≠ b * a) ∧ p ∣ Nat.card X ∧
     Nonempty (↥(fixSub α) ≃* X) ∧
@@ -152,8 +134,8 @@ theorem FixSimple.fieldBlock {α : MulAut T} (h : FixSimple p α) :
   have : IsSimpleGroup ↥(fixSub α) := e.isSimpleGroup
   have hnab : ∃ x y : ↥(fixSub α), x * y ≠ y * x :=
     ⟨e.symm a, e.symm b, fun h' => hab (by simpa using congrArg e h')⟩
-  have hZ := center_eq_bot_of_simple_nonabelian hnab
-  refine ⟨fixSub α, ⟨le_rfl, IsSubnormal.refl _, isQuasisimple_of_simple_nonabelian' hnab⟩, ?_,
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
+  refine ⟨fixSub α, ⟨le_rfl, IsSubnormal.refl _, HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab⟩, ?_,
     fun P hP _ => hP, hfix⟩
   rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
     QuotientGroup.quotientBot).toEquiv, Nat.card_congr e.toEquiv]

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpWr
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpWrRank
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinAbs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinSyl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem SylowAt.conj {x y n : X} (hn : n * x * n⁻¹ = y) (h : SylowAt y) : Syl
   have h1 : (MulAut.conj n⁻¹) y = x := by
     rw [← hn]
     simp [mul_assoc]
-  have h2 := K421TransProof.centralizer_map_singleton (MulAut.conj n⁻¹) y
+  have h2 := lmap_centralizer (MulAut.conj n⁻¹) y
   rw [h1] at h2
   rw [← h2]
   exact Subgroup.map_mono hP
@@ -52,7 +53,7 @@ theorem sylowShape_of_sylow_le_centralizer {x : X} (hcen : ∀ P : Sylow 3 X,
   obtain ⟨R, hR⟩ := h
   set N : Subgroup X := Subgroup.normalizer ((Subgroup.zpowers x : Subgroup X) : Set X) with hN
   have hCN : Subgroup.centralizer ({x} : Set X) ≤ N := by
-    rw [← centralizer_zpowers_eq]
+    rw [← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   have hRN : (R : Subgroup X) ≤ N := hR.trans hCN
   have hNpos : Nat.card N ≠ 0 := Nat.card_pos.ne'

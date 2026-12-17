@@ -6,16 +6,13 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3FrameConj
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3FrameK
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Gl2K
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5RowA5
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem s16h_e3_finite_mulAut (W : Type) [Group W] [Finite W] : Finite (MulAut W) :=
-  Finite.of_injective (fun _f : MulAut W => (_f : W → W))
-    (fun _f _g h => MulEquiv.ext (congrFun h))
 
 private theorem s16h_e3_a5_isQuasisimple {X : Type} [Group X] (h : IsAlt X 5) :
     CFSG.Open.IsQuasisimple X := by
@@ -38,20 +35,6 @@ private theorem s16h_e3_a5_isQuasisimple {X : Type} [Group X] (h : IsAlt X 5) :
   refine ⟨hP.commutator_eq_top, ?_⟩
   exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
 
-private theorem s16h_e3_center_eq_bot_of_isAlt5 {X : Type} [Group X] (h : IsAlt X 5) :
-    Subgroup.center X = ⊥ := by
-  obtain ⟨e⟩ := h
-  rw [eq_bot_iff]
-  intro x hx
-  have hxe : e x ∈ Subgroup.center (alternatingGroup (Fin 5)) := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  rw [alternatingGroup.center_eq_bot (by norm_num)] at hxe
-  exact Subgroup.mem_bot.mpr
-    (e.injective ((Subgroup.mem_bot.mp hxe).trans (map_one e).symm))
-
 theorem s16h_e3_a5_two_center {W : Type} [CommGroup W] [Finite W]
     {X L L' T : Subgroup (MulAut W)} {U U' : Subgroup W} (F : s16h_E3Frame X L L' T U U')
     (hL : IsAlt ↥L 5)
@@ -66,7 +49,7 @@ theorem s16h_e3_a5_two_center {W : Type} [CommGroup W] [Finite W]
       ∀ k ∈ X, (∀ a ∈ L ⊔ L', k * a = a * k) →
         k ∈ Z ∨ (k ^ 2 = 1 ∧ ∀ z ∈ Z, k * z * k⁻¹ = z⁻¹) := by
   classical
-  have : Finite (MulAut W) := s16h_e3_finite_mulAut W
+  have : Finite (MulAut W) := quotFiniteMulAut W
   obtain ⟨w, hwU, -, hbadw⟩ := hbad
   obtain ⟨t, -, hLt, -⟩ := F.swap
   have h60 : Nat.card ↥L = 60 := by
@@ -80,7 +63,7 @@ theorem s16h_e3_a5_two_center {W : Type} [CommGroup W] [Finite W]
   have hcen : ∀ a ∈ L, (∀ b ∈ L, a * b = b * a) → a = 1 := fun a ha hc => by
     have hmem : (⟨a, ha⟩ : ↥L) ∈ Subgroup.center ↥L :=
       Subgroup.mem_center_iff.mpr fun b => Subtype.ext (hc b b.2).symm
-    rw [s16h_e3_center_eq_bot_of_isAlt5 hL] at hmem
+    rw [InS3.UC49.centerless_range49_center_eq_bot hL] at hmem
     exact congrArg Subtype.val (Subgroup.mem_bot.mp hmem)
   have hpL : 3 ∣ Nat.card ↥L := by rw [h60]; norm_num
   have hAut : ¬ 3 ^ 2 ∣ Nat.card (MulAut ↥L) := fun h9 =>

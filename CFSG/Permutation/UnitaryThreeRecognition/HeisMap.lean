@@ -2,6 +2,8 @@ module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.HeisField
 public import CFSG.Permutation.UnitaryThreeRecognition.HeisForm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -67,7 +69,7 @@ theorem bracket_eq_zero_left {z : S.V} (hz : z ∈ S.Zs) (v : S.V) : Baer.bracke
 omit [Finite G] in
 theorem bracket_eq_zero_right (u : S.V) {z : S.V} (hz : z ∈ S.Zs) : Baer.bracket u z = 0 := by
   rw [Baer.bracket_apply,
-    commutatorElement_eq_one_of_mem_center_right (S.mem_center_of_mem_Zs hz)]
+    StandardType.commutatorElement_center_right (S.mem_center_of_mem_Zs hz)]
   rfl
 
 theorem bracket_proj (u v : S.V) :

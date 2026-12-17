@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.EvenSelLeaves
 public import CFSG.GH74.GLS.C3.Layer1.BkIvk73PU4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,10 +17,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_eq_sixty {K : Type} [Group K] (e : K ≃* alternatingGroup (Fin 5)) : Nat.card K = 60 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
-  norm_num [Nat.factorial]
 
 omit [Finite G] in
 theorem sq_eq_one_of_le {K P : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 2 ↥P)
@@ -52,14 +50,14 @@ omit [Finite G] in
 theorem exists_mem_normalizer_not_mem {S T : Subgroup G} [Finite S] (hS : IsPGroup 2 ↥S) (hTS : T < S) :
     ∃ a ∈ S, a ∈ normalizer (T : Set G) ∧ a ∉ T := by
   have : Group.IsNilpotent ↥S := hS.isNilpotent
-  obtain ⟨s, hsS, hsT⟩ := IsConcreteLE.exists_of_lt hTS
+  obtain ⟨s, hsS, hsT⟩ := exists_mem_notMem_of_lt hTS
   have hlt : T.subgroupOf S < ⊤ := by
     refine lt_top_iff_ne_top.2 fun h => hsT ?_
     have : (⟨s, hsS⟩ : ↥S) ∈ T.subgroupOf S := h ▸ Subgroup.mem_top _
     exact this
   have hnc : NormalizerCondition ↥S := Group.normalizerCondition_of_isNilpotent
   have hlt' := hnc _ hlt
-  obtain ⟨a, haN, haT⟩ := IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨a, haN, haT⟩ := exists_mem_notMem_of_lt hlt'
   refine ⟨a, a.2, ?_, fun h => haT h⟩
   have hsub : a ∈ (normalizer (T : Set G)).subgroupOf S := by
     rw [Subgroup.subgroupOf_normalizer_eq hTS.le]
@@ -96,7 +94,7 @@ theorem exists_elementaryAbelian_four_le {H : Type} [Group H] [Finite H] (hrank 
     omega
   have hne : S.Nonempty := by
     by_contra h
-    rw [Set.not_nonempty_iff_eq_empty.1 h, csSup_empty] at hpos
+    rw [Set.not_nonempty_iff_eq_empty.1 h, sSup_empty] at hpos
     exact absurd hpos (lt_irrefl 0)
   have hbdd : BddAbove S := by
     by_contra h
@@ -114,7 +112,7 @@ theorem pf_eq_five {K : Type} [Group K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   have h := card_of_lieModel_PSL (by norm_num : (2 : ℕ) ≠ 0) hL
   rw [hcard, show (2 : ℕ) - 1 = 1 from rfl] at h
   obtain ⟨k, hk⟩ := hodd
-  rw [hk, C3.Layer1.PumpClass.ordA_one_odd] at h
+  rw [hk, ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd] at h
   have hk2 : k ≤ 2 := by
     by_contra hk3
     have : 2 * 3 * (3 + 1) * (2 * 3 + 1) ≤ 2 * k * (k + 1) * (2 * k + 1) := by gcongr <;> omega
@@ -132,11 +130,11 @@ theorem b_even_five_of_PU4 (hPU4 : B_cor_PU4) : B_even_five := by
   intro G _ _ hG _ _ x K T Q hs _ ⟨e⟩ hTR hTS p f hp hp2 hL
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : HasL2Model ↥K Odd :=
-    C3.Layer1.Back.hasL2Model_mono (fun q hq => C3.Layer1.Back.isFM9_odd hq) hs.isL2
+    C3.Layer1.Back.hasL2Model_mono (fun q hq => CFSG.GH74.GLS.isFM9_odd hq) hs.isL2
   have hstd : IsStandardSubgroup K :=
     hPU4 G hG.kproper x K hs.terminal.1 hs.twoTerminal.1.2.2
       (two_le_pRank_of_hasL2Model_odd hodd) hs.terminal
-  have hK60 : Nat.card ↥K = 60 := card_eq_sixty e
+  have hK60 : Nat.card ↥K = 60 := lka_card_of_alt5 e
   have hpf : p ^ f = 5 := pf_eq_five hp hp2 hL hK60
   have hT2 : IsPGroup 2 ↥T := hs.sylowT.isPGroup
   have hTC : T ≤ centralizer ({x} : Set G) := hs.sylowT.le
@@ -151,7 +149,7 @@ theorem b_even_five_of_PU4 (hPU4 : B_cor_PU4) : B_even_five := by
   have hcomm : ∀ u ∈ T ⊓ K, ∀ q ∈ Q, u * q = q * u := fun u hu q hq =>
     Subgroup.mem_centralizer_iff.1 (hQC hq) u (hPK hu)
   have hTle : Nat.card ↥T ≤ Nat.card ↥(T ⊓ K) * Nat.card ↥Q := by
-    have := Bk.card_sup_le_of_commute hcomm
+    have := OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm hcomm
     rwa [← hTR] at this
   obtain ⟨A, hA, hA4⟩ := exists_elementaryAbelian_four_le hs.rankQ
   have hQ4 : 4 ≤ Nat.card ↥Q := hA4.trans (Subgroup.card_le_card_group A)
@@ -164,7 +162,7 @@ theorem b_even_five_of_PU4 (hPU4 : B_cor_PU4) : B_even_five := by
     have hsup : IsPGroup 2 ↥(T ⊔ zpowers a) := hT2.to_sup_of_normal_left' hpa (zpowers_le.2 haN)
     have hle : T ⊔ zpowers a ≤ normalizer (K : Set G) := sup_le hTN (zpowers_le.2 haK)
     have heq := hs.sylowTM.eq_of_le le_sup_left hle hsup
-    exact haT (heq ▸ mem_sup_right (mem_zpowers a))
+    exact haT (heq ▸ Subgroup.mem_sup_right (mem_zpowers a))
   have hanot : a⁻¹ ∉ normalizer ((centralizer (K : Set G) : Subgroup G) : Set G) := by
     rw [hstd.2.2.2.1]
     intro h
@@ -190,7 +188,7 @@ theorem b_even_five_of_PU4 (hPU4 : B_cor_PU4) : B_even_five := by
     exact Subgroup.card_eq_one.1 h1
   have hQ₂T : Q₂ ≤ T := by
     calc Q₂ ≤ T.map (MulAut.conj a).toMonoidHom := Subgroup.map_mono hQT
-      _ = T := Bk.PU4.map_conj_eq_of_mem_normalizer haN
+      _ = T := map_conj_eq_self haN
   have hcard₂ : Nat.card ↥Q₂ = Nat.card ↥Q :=
     Subgroup.card_map_of_injective (MulAut.conj a).injective
   have hinj : Function.Injective (fun u : ↥Q × ↥Q₂ =>
@@ -245,7 +243,7 @@ theorem b_even_five_of_PU4 (hPU4 : B_cor_PU4) : B_even_five := by
     rw [mul_inv_rev, hui, hvi] at hwi
     exact hwi.symm
   have hPel : IsElementaryAbelian 2 ↥(T ⊓ K) :=
-    C3.Layer1.Back.isElementaryAbelian_of_forall hPcomm hPsq
+    Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hPcomm hPsq
   have hTel : IsElementaryAbelian 2 ↥T := by
     have := Bk.isElementaryAbelian_sup_of_commute hPel hQel hcomm
     rwa [← hTR] at this
@@ -255,7 +253,7 @@ theorem b_even_five_of_PU4 (hPU4 : B_cor_PU4) : B_even_five := by
       IsElementaryAbelian.subgroupOf hTC
     have hcardE : Nat.card ↥(T.subgroupOf (centralizer ({x} : Set G))) = 2 ^ 4 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTC).toEquiv, hTcard]
-    exact CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian one_lt_two hE hcardE
+    exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card one_lt_two hE hcardE
   ·
     obtain ⟨R, hR⟩ := hs.sylowTM.exists_sylow_eq_subgroupOf
     refine ⟨R, ?_, ?_⟩

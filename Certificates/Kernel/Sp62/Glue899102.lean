@@ -104,10 +104,6 @@ theorem swap12 : wordH [1] * zH 0 * (wordH [1])⁻¹ = zH 0 ∧
     conj_eq (mat6_zH 1) (mat6_zH 2) (zc_ok 1) (zc_ok 2) [1] (by decide +kernel),
     conj_eq (mat6_zH 2) (mat6_zH 1) (zc_ok 2) (zc_ok 1) [1] (by decide +kernel)⟩
 
-theorem mat6_z01 : mat6 (zH 0 * zH 1) = dec6 (vecCode 1 1 0) := by
-  have h := mat6_pow_mul 1 1 0
-  rwa [pow_one, pow_one, pow_zero, mul_one] at h
-
 theorem mat6_z012 : mat6 (zH 0 * zH 1 * zH 2) = dec6 (vecCode 1 1 1) := by
   have h := mat6_pow_mul 1 1 1
   rwa [pow_one, pow_one, pow_one] at h
@@ -115,7 +111,7 @@ theorem mat6_z012 : mat6 (zH 0 * zH 1 * zH 2) = dec6 (vecCode 1 1 1) := by
 theorem wt2 : ∀ a < 3, ∀ b < 3, ∀ c < 3, ([a, b, c].filter (· != 0)).length = 2 →
     ∃ g : H6, zH 0 ^ a * zH 1 ^ b * zH 2 ^ c = g * (zH 0 * zH 1) * g⁻¹ := by
   intro a ha b hb c hc h
-  refine ⟨wordH (wd2 a b c), (conj_eq mat6_z01 (mat6_pow_mul a b c) (canon6_vecCode _ _ _)
+  refine ⟨wordH (wd2 a b c), (conj_eq RankThree.PartTwo.Sec21.FF81.Am6.LSide.mat6_u (mat6_pow_mul a b c) (canon6_vecCode _ _ _)
     (canon6_vecCode _ _ _) _ ?_).symm⟩
   rw [(vecCode_pk zc_ok 1 1 0).2, (vecCode_pk zc_ok a b c).2]
   exact wt2_num a ha b hb c hc h
@@ -127,12 +123,6 @@ theorem wt3 : ∀ a < 3, ∀ b < 3, ∀ c < 3, ([a, b, c].filter (· != 0)).leng
     (canon6_vecCode _ _ _) _ ?_).symm⟩
   rw [(vecCode_pk zc_ok 1 1 1).2, (vecCode_pk zc_ok a b c).2]
   exact wt3_num a ha b hb c hc h
-
-theorem aElt_zero : aElt 0 = zH 0 := by
-  simp only [aElt, aVec, vecElt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
-    pow_zero, mul_one, mul_one]
 
 theorem mem_baseA_of_commute {x : H6} (hc : ∀ i, x * zH i = zH i * x) : x ∈ baseA zH := by
   have hmem : x ∈ centSub 0 := by

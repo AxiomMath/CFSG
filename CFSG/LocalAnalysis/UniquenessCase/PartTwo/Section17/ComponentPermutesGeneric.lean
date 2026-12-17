@@ -290,7 +290,7 @@ theorem kyForm_twoQuotient {H : Type} [Group H] [Finite H] {K S : Subgroup H}
     CFSG.GroupTheory.twoQuotientC_normal hSK
   obtain ⟨eK⟩ := CFSG.GroupTheory.twoQuotientK_nonempty_equiv_K hZ hS hSK
   refine ⟨CFSG.GroupTheory.twoQuotientKY_normal hSK, ?_, ?_, ?_, ?_, ?_⟩
-  · exact CFSG.Goldschmidt.G37.open_isQuasisimple_of_mulEquiv eK.symm hKq
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm hKq
   · rw [Nat.card_congr (Subgroup.centerCongr eK).toEquiv]
     exact hZ
   · exact CFSG.GroupTheory.twoQuotient_centralizer_eq_center hZ hS hSK hSyl

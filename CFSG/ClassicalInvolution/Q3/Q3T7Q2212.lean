@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Psu
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2211
 public import CFSG.ClassicalInvolution.Asc77.AscC22P16
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,7 +58,7 @@ theorem exists_layer_emb
   set C : Subgroup G := Subgroup.centralizer ({u} : Set G) with hC
   have hYC : Y ≤ C := Q3T8.Asc77.ExactLayer.exactLayer_le_centralizer Ω u
   have hOnorm : ∀ g ∈ C, g ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := fun g hg =>
-    T7L.mem_normalizer_oddCoreOf
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_iff_conjSub_eq.mpr (Q3T8.Asc77.ExactLayer.conjSub_exactLayer hΩ.conjInvariant
           hg))
   let N₁ : Subgroup ↥C := (oddCoreOf Y).subgroupOf C
@@ -186,7 +187,7 @@ theorem eq_exactImg_of_twin
   classical
   have hΩ : Q3T7M.HM Ω := h.stand.modU
   have hcpg : IsPGroup 2 (Subgroup.zpowers (u₁ * u₂)) :=
-    Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one h.sq_12
+    isPGroup_two_zpowers_of_sq h.sq_12
   obtain ⟨R, R', R₃, j₁, j₂, hR, hR', hR₃, hu₁R, hu₂R, hu₃R, c12, c13, c23, hj₁, hj₂, e₁, e₂,
     s₁, s₂⟩ := Q3T8.Asc77.S16.exists_invert h
   have d : InvData z u₁ u₂ j₁ j₂ R R' R₃ :=
@@ -199,7 +200,7 @@ theorem eq_exactImg_of_twin
   set N₀ : Subgroup ↥Y := classicalInvolutionOddCore ↥Y with hN₀
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥Y
   have hwc : w ∈ Q3T8.Asc77.ExactLayer.exactCore (u₁ * u₂) J :=
-      (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hJ hw).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hJ hw).mem
   have hwY : w ∈ Y := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hJ hwc
   have hB' := Q3T8.Asc77.T7H.exactImg_isUnique hΩ hcpg hJ hw hwY
   have heq : Q3T8.Asc77.T7H.toBar Ω (u₁ * u₂) w hwY = Q3T8.Asc77.T7H.toBar Ω (u₁ * u₂) z hzY :=
@@ -293,11 +294,11 @@ theorem z_mem_layer
     z ∈ Q3T8.Asc77.ExactLayer.exactLayer Ω (u₁ * u₂) := by
   have hΩ : Q3T7M.HM Ω := h.stand.modU
   have hcpg : IsPGroup 2 (Subgroup.zpowers (u₁ * u₂)) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one h.sq_12
+      isPGroup_two_zpowers_of_sq h.sq_12
   have hK₃Ω : K₃ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω (u₁ * u₂) :=
     Q3T8.Asc77.S22.mem_tqMembers_of_twin h h.hK₃ h.hK₃K h.hK₃K'
   have hzc₃ : z ∈ Q3T8.Asc77.ExactLayer.exactCore (u₁ * u₂) K₃ :=
-    (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hK₃Ω h.hzK₃).mem
+    (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hK₃Ω h.hzK₃).mem
   exact Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK₃Ω hzc₃
 
 theorem layer_hall (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
@@ -318,14 +319,14 @@ theorem layer_hall (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11No
       _ = u₂ * (u₁ * u₂) := by group
   have hu2 : (u₁ * u₂) * (u₁ * u₂) = 1 := h.sq_12
   have hcpg : IsPGroup 2 (Subgroup.zpowers (u₁ * u₂)) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+      isPGroup_two_zpowers_of_sq hu2
   have hnc : ¬ ({u₁ * u₂} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
     obtain ⟨x, -, y, -, hxy⟩ :=
       (hΩ.isQuatSub_of_mem_RSet (mem_RSet_of_isSylow2In h.stand.mem hV)).exists_not_commute
     have hucen : u₁ * u₂ ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-    exact hu1 (T7B.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hucen g'))
+    exact hu1 (T7A.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hucen g'))
   obtain ⟨hS, hlt⟩ := Q3T8.Asc77.S22.layer_section hΩ h.stand.aEmpty hu2 hnc
   have hK₃Ω : K₃ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω (u₁ * u₂) :=
       Q3T8.Asc77.S22.mem_tqMembers_of_twin h h.hK₃ h.hK₃K h.hK₃K'
@@ -476,7 +477,7 @@ theorem layer_gen_psu (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.P
     Q3T8.Asc77.ExactLayer.exactLayer Ω c ≤ (L' ⊔ K ⊔ L) ⊔ oddCoreOf
         (Q3T8.Asc77.ExactLayer.exactLayer Ω c) := by
   classical
-  have hcpg := Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
+  have hcpg := isPGroup_two_zpowers_of_sq hc2
   set E := Q3T8.Asc77.ExactLayer.exactLayer Ω c with hE
   set N₀ := classicalInvolutionOddCore ↥E with hN₀
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥E
@@ -485,10 +486,10 @@ theorem layer_gen_psu (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.P
   have hΦ : Q3T7M.HM (oddQuotientFamily (Q3T8.Asc77.ExactLayer.exactPair Ω c)) :=
     Q3T8.Asc77.oddQuotHyp ↥E (Q3T8.Asc77.ExactLayer.exactPair Ω c) hΛ N₀ hN₀odd
   have hzK : z ∈ Q3T8.Asc77.ExactLayer.exactCore c K :=
-      (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hK hz).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hK hz).mem
   have hzE : z ∈ E := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK hzK
   have htL₀ : t ∈ Q3T8.Asc77.ExactLayer.exactCore c L :=
-      (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hL htL).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hL htL).mem
   have htE : t ∈ E := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hL htL₀
   have hbE : b ∈ E := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK hb
   have hb'E : b' ∈ E := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK' hb'
@@ -663,17 +664,6 @@ section Proved
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K K' K₃ K₄ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem mem_tqMembers_of_twin (hs : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) {M : Subgroup G}
-    (hM : M ∈ twinSet Ω K) (hMK : M ≠ K) (hMK' : M ≠ K') : M ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω
-        (u₁ * u₂) := by
-  have hΩ : Q3T7M.HM Ω := hs.stand.modU
-  have hzM : IsUniqueInvolution M z := isUniqueInvolution_of_mem_twinSet hs.hz hM
-  have h1 : u₁ ∈ trivialOnQuot M :=
-    Q3T8.Asc77.T7J.twin_le_trivialOnQuot hΩ hs.stand.mem hM.1 (Ne.symm hMK) hs.hz hzM hs.hu₁.1
-  have h2 : u₂ ∈ trivialOnQuot M :=
-    Q3T8.Asc77.T7J.twin_le_trivialOnQuot hΩ hs.hK'.1 hM.1 (Ne.symm hMK') hs.hzK' hzM hs.hu₂.1
-  exact ⟨hM.1, Subgroup.mul_mem _ h1 h2⟩
-
 end Proved
 end C22P
 end Asc77
@@ -705,7 +695,7 @@ theorem zStar_of_hall
   classical
   have hΩ : Q3T7M.HM Ω := h.stand.modU
   have hcpg : IsPGroup 2 (Subgroup.zpowers (u₁ * u₂)) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one h.sq_12
+      isPGroup_two_zpowers_of_sq h.sq_12
   have hK₃Ω : K₃ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω (u₁ * u₂) :=
       Q3T8.Asc77.S22.mem_tqMembers_of_twin h h.hK₃ h.hK₃K h.hK₃K'
   have hzY : z ∈ Q3T8.Asc77.ExactLayer.exactLayer Ω (u₁ * u₂) := Q3T8.Asc77.S16.z_mem_layer h
@@ -715,7 +705,7 @@ theorem zStar_of_hall
   set C : Subgroup G := Subgroup.centralizer ({u} : Set G) with hC
   have hYC : Y ≤ C := Q3T8.Asc77.ExactLayer.exactLayer_le_centralizer Ω u
   have hOnorm : ∀ g ∈ C, g ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := fun g hg =>
-    T7L.mem_normalizer_oddCoreOf
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_iff_conjSub_eq.mpr (Q3T8.Asc77.ExactLayer.conjSub_exactLayer hΩ.conjInvariant
           hg))
   have hzK₃ : IsUniqueInvolution K₃ z := h.hzK₃
@@ -729,7 +719,7 @@ theorem zStar_of_hall
         Q3T8.Asc77.ExactLayer.conjSub_mem_tqMembers hΩ.conjInvariant hg hK₃Ω
     have hzg : IsUniqueInvolution (conjSub g K₃) (g * z * g⁻¹) := hzK₃.conj g
     have hzgc : g * z * g⁻¹ ∈ Q3T8.Asc77.ExactLayer.exactCore u (conjSub g K₃) :=
-      (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hgK₃ hzg).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hgK₃ hzg).mem
     have hzgY : g * z * g⁻¹ ∈ Y := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hgK₃ hzgc
     have hB := hall _ (Q3T8.Asc77.T7H.exactImg_mem hgK₃)
     have hB' := Q3T8.Asc77.T7H.exactImg_isUnique hΩ hcpg hgK₃ hzg hzgY

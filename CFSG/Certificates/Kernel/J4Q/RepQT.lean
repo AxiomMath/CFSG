@@ -7,17 +7,18 @@ import all Init.Data.String.Legacy
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
 import Batteries.Data.String.Lemmas
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.String.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.String.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import Std.Data.String.ToNat
 
 public section
 
 namespace CFSG.KC.J4Q
 
 open CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.KC.Loop
-
-theorem nbeq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem letOf_spec (ch : Char) :
     (if ch = 'a' then some (1 : Int) else if ch = 'b' then some 2 else if ch = 'c' then some 3
@@ -57,7 +58,7 @@ theorem letOf_spec (ch : Char) :
   have h6 : ch ≠ 'C' := fun h => hC ((key _).1 h)
   have hl : isLet ch.toNat = false := by
     unfold isLet
-    rw [nbeq_false ha, nbeq_false hb, nbeq_false hc, nbeq_false hA, nbeq_false hB, nbeq_false hC]
+    rw [SlpM.chk_beq_false ha, SlpM.chk_beq_false hb, SlpM.chk_beq_false hc, SlpM.chk_beq_false hA, SlpM.chk_beq_false hB, SlpM.chk_beq_false hC]
     rfl
   rw [hl]
   simp [h1, h2, h3, h4, h5, h6]
@@ -77,9 +78,6 @@ theorem lettersOfString_ofList (cs : List Char) :
 section Split
 
 open String
-
-private theorem sp_get0 : Pos.Raw.get " " 0 = ' ' := rfl
-private theorem sp_next0 : Pos.Raw.next " " 0 = ⟨1⟩ := rfl
 
 private theorem splitOnAux_sp (l m r : List Char) (acc : List String) :
     String.splitOnAux (String.ofList (l ++ m ++ r)) " " ⟨utf8Len l⟩ ⟨utf8Len l + utf8Len m⟩ 0 acc =
@@ -125,63 +123,48 @@ private theorem splitOn_sp (cs : List Char) :
 
 end Split
 
-private theorem forIn_yield {L : List Char}
-    {f : Char → Option Bool × Bool → Id (ForInStep (Option Bool × Bool))}
-    (hf : ∀ c ∈ L, ∀ s, f c s = pure (.yield (none, true))) :
-    ∀ s, forIn L s f = pure (if L = [] then s else (none, true)) := by
-  induction L with
-  | nil => intro s; rfl
-  | cons c L ih =>
-    intro s
-    rw [List.forIn_cons, hf c List.mem_cons_self s]
-    change forIn L (none, true) f = _
-    rw [ih (fun c hc s => hf c (List.mem_cons_of_mem _ hc) s)]
-    simp
-
-private theorem digit_ne {c : Char} (h : c.isDigit = true) : c ≠ '_' := by
-  rintro rfl
-  exact absurd h (by decide)
-
 private theorem isNat_digits (ds : List Char) (hd : ∀ c ∈ ds, c.isDigit = true) :
-    (String.ofList ds).toSlice.isNat = !ds.isEmpty := by
-  unfold String.Slice.isNat
-  simp only [String.Slice.forIn_eq_forIn_toList, String.copy_toSlice, String.toList_ofList]
-  rw [forIn_yield]
-  · cases ds <;> rfl
-  · intro c hc s
-    simp [digit_ne (hd c hc), hd c hc]
+    (String.ofList ds).isNat = !ds.isEmpty := by
+  cases ds with
+  | nil =>
+    cases h : (String.ofList []).isNat
+    · rfl
+    · exact absurd (String.isNat_iff.mp h).1 (by simp)
+  | cons c L =>
+    simpa using String.isNat_of_isDigit (s := String.ofList (c :: L)) (by simp) (by simpa using hd)
 
 private theorem foldl_digits : ∀ (L : List Char) (acc : Nat), (∀ c ∈ L, c.isDigit = true) →
     L.foldl (fun n c => if c = '_' then n else n * 10 + (c.toNat - '0'.toNat)) acc =
       L.foldl (fun n c => n * 10 + (c.toNat - 48)) acc
   | [], _, _ => rfl
   | c :: L, acc, h => by
-    rw [List.foldl_cons, List.foldl_cons, ite_eq_right (digit_ne (h c List.mem_cons_self))]
+    rw [List.foldl_cons, List.foldl_cons, ite_eq_right (ne_underscore (h c List.mem_cons_self))]
     exact foldl_digits L _ fun c hc => h c (List.mem_cons_of_mem _ hc)
 
 private theorem digVal (ds : List Char) (hd : ∀ c ∈ ds, c.isDigit = true) :
     (String.ofList ds).toNat?.getD 0 = ds.foldl (fun n c => n * 10 + (c.toNat - 48)) 0 := by
-  unfold String.toNat? String.Slice.toNat?
-  rw [isNat_digits ds hd]
   cases ds with
-  | nil => rfl
+  | nil =>
+    have h : (String.ofList []).isNat = false := by
+      cases h : (String.ofList []).isNat
+      · rfl
+      · exact absurd (String.isNat_iff.mp h).1 (by simp)
+    simp [String.toNat?_eq_none h]
   | cons c L =>
-    simp only [List.isEmpty_cons, Bool.not_false, ↓reduceIte, Option.getD_some,
-      String.Slice.foldl_eq_foldl_toList, String.copy_toSlice, String.toList_ofList]
-    exact foldl_digits (c :: L) 0 hd
-
-private theorem andB_eq_and (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
+    have h : (String.ofList (c :: L)).isNat = true := by
+      simpa using isNat_digits (c :: L) hd
+    rw [String.toNat?_eq_some_ofDigitChars h]
+    simp only [String.toList_ofList, Option.getD_some]
+    rw [List.filter_eq_self.mpr (fun x hx => by simpa using ne_underscore (hd x hx)),
+      Nat.ofDigitChars_eq_foldl]
+    simp [Nat.mul_comm 10]
 
 private theorem isDig_eq (c : Char) : isDig c.toNat = c.isDigit := by
   unfold isDig Char.isDigit
   apply Bool.eq_iff_iff.mpr
-  simp only [andB_eq_and, Bool.and_eq_true, Nat.ble_eq, decide_eq_true_eq, ge_iff_le,
+  simp only [andB_eq, Bool.and_eq_true, Nat.ble_eq, decide_eq_true_eq, ge_iff_le,
     UInt32.le_iff_toNat_le]
   rfl
-
-private theorem ofList_isEmpty (p : List Char) : (String.ofList p).isEmpty = p.isEmpty := by
-  cases p <;> simp [String.isEmpty_iff]
 
 private noncomputable def nOf (cur : List Char) : Nat :=
   (cur.takeWhile Char.isDigit).foldl (fun n c => n * 10 + (c.toNat - 48)) 0
@@ -200,7 +183,7 @@ private theorem lettersK_append (L : List Char) (ch : Char) :
     rw [ih]
     cases isLet c.toNat <;> rfl
 
-private theorem revOnto_nil {α : Type} : ∀ (l acc : List α), revOnto l acc = l.reverse ++ acc
+public theorem revOnto_nil {α : Type} : ∀ (l acc : List α), revOnto l acc = l.reverse ++ acc
   | [], _ => rfl
   | x :: l, acc => by
     change revOnto l (x :: acc) = _
@@ -263,7 +246,7 @@ private theorem ptsGo_eq : ∀ (cs cur : List Char),
       rw [hk]
       change Bool.rec (motive := fun _ => List (Nat × List Int)) _ _
         (andB (cur.all Char.isDigit) (isDig ch.toNat)) = _
-      rw [isDig_eq, andB_eq_and]
+      rw [isDig_eq, andB_eq]
       have hne : (!(cur ++ [ch]).isEmpty) = true := by simp
       rw [hne]
       by_cases hd : cur.all Char.isDigit = true
@@ -358,7 +341,7 @@ private theorem idxGo_eq : ∀ (cs cur : List Char),
     cases cur with
     | nil => rfl
     | cons c L =>
-      have hm : Nat.beq (min (c :: L).length 2) 0 = false := nbeq_false (by rw [List.length_cons]; omega)
+      have hm : Nat.beq (min (c :: L).length 2) 0 = false := SlpM.chk_beq_false (by rw [List.length_cons]; omega)
       change Bool.rec (motive := fun _ => List (List Nat))
         [Bool.rec (motive := fun _ => List Nat)
           (revOnto ((c :: L).map fun ch => ch.toNat - 97).reverse []) [] ((c :: L) == ['_'])] []
@@ -392,7 +375,7 @@ private theorem idxGo_eq : ∀ (cs cur : List Char),
       | nil => rfl
       | cons c L =>
         have hm : Nat.beq (min (c :: L).length 2) 0 = false :=
-          nbeq_false (by rw [List.length_cons]; omega)
+          SlpM.chk_beq_false (by rw [List.length_cons]; omega)
         rw [hm]
         by_cases h : c :: L = ['_']
         · rw [h]
@@ -417,7 +400,7 @@ private theorem idxGo_eq : ∀ (cs cur : List Char),
         cases cur with
         | nil => rfl
         | cons c L =>
-          rw [nbeq_false (by rw [List.length_cons]; omega)]
+          rw [SlpM.chk_beq_false (by rw [List.length_cons]; omega)]
           change _ = 2
           rw [List.length_append, List.length_cons, List.length_singleton]
           omega
@@ -437,7 +420,7 @@ private theorem idxGo_eq : ∀ (cs cur : List Char),
             have : ch = '_' := Char.ext (UInt32.toNat_inj.mp (by simpa using h))
             rw [this]
         | cons c L =>
-          rw [nbeq_false (by rw [List.length_cons]; omega)]
+          rw [SlpM.chk_beq_false (by rw [List.length_cons]; omega)]
           change _ = false
           simp
       rw [h1, h2, List.map_append, List.reverse_append]
@@ -487,13 +470,6 @@ theorem invWord_eq (w : List Int) : invWord w = negRev w := by
   rw [negRev, negRevOnto_eq, List.append_nil]
   rfl
 
-theorem revOnto_eq {α : Type} : ∀ (l acc : List α), revOnto l acc = l.reverse ++ acc
-  | [], acc => rfl
-  | x :: l, acc => by
-    change revOnto l (x :: acc) = _
-    rw [revOnto_eq l, List.reverse_cons, List.append_assoc]
-    rfl
-
 theorem strictL_eq {α : Type} (y : Nat) (k : Nat → List α) : strictL y k = k y := by
   cases y <;> rfl
 
@@ -505,7 +481,7 @@ theorem smapRev_eq (f : Nat → Nat) : ∀ (l acc : List Nat), smapRev f l acc =
     rfl
 
 theorem smapK_eq (f : Nat → Nat) (l : List Nat) : smapK f l = l.map f := by
-  rw [smapK, revOnto_eq, smapRev_eq, List.append_nil, List.append_nil, List.reverse_reverse]
+  rw [smapK, revOnto_nil, smapRev_eq, List.append_nil, List.append_nil, List.reverse_reverse]
 
 theorem rangeK_eq (n : Nat) : rangeK n = List.range n := by
   have h : ∀ n acc, Nat.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)
@@ -672,7 +648,7 @@ theorem enc_selRows {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
       rw [enc_mulRows hK h hjM.1, hjM.2] at this
       refine ⟨this.1, ?_⟩
       rw [this.2]
-      exact (strictN_eq _ _).symm
+      exact (KS.Ord.strictN_eqO _ _).symm
     · simp only [hb, Bool.false_eq_true, ↓reduceIte]
       exact enc_selRows hK T m P hP' acc h
 
@@ -695,24 +671,7 @@ theorem gens_append {M1 M2 : Array (Array V2)} {l1 l2 : List Nat} (hs : M1.size 
     simp only [hk', ↓reduceIte, hs]
     exact h2 _
 
-private theorem blt_bit (m j : Nat) :
-    Nat.blt (nat_lit 0) (Nat.land m (Nat.shiftLeft (nat_lit 1) j)) = m.testBit j := by
-  change Nat.blt 0 (m &&& 1 <<< j) = _
-  have e : m &&& 1 <<< j = if m.testBit j then 2 ^ j else 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    by_cases e : j = i
-    · subst e
-      cases h : m.testBit j <;> simp [Nat.testBit_two_pow_self]
-    · cases h : m.testBit j <;> simp [e, Nat.testBit_two_pow_of_ne e]
-  rw [e]
-  cases m.testBit j
-  · rfl
-  · simp only [↓reduceIte]
-    exact Nat.blt_eq.mpr (Nat.two_pow_pos j)
-
-private theorem etaFrom_cons (c rm M : Nat) (L : List Nat) (m j acc : Nat) :
+public theorem etaFrom_cons (c rm M : Nat) (L : List Nat) (m j acc : Nat) :
     etaFrom c rm (M :: L) m j acc = Bool.rec (motive := fun _ => Nat) (etaFrom c rm L m (j + 1) acc)
       (strictN (mulJ c rm acc M) (etaFrom c rm L m (j + 1)))
       (Nat.blt (nat_lit 0) (Nat.land m (Nat.shiftLeft (nat_lit 1) j))) := rfl
@@ -736,14 +695,14 @@ private theorem eta_gen {c rm pad t0 t1 t2 t3 t4 t5 t6 : Nat}
       have := hT (i + 1) (by simp; omega)
       rw [show j + (i + 1) = j + 1 + i by omega] at this
       exact this
-    rw [List.length_cons, List.range'_succ, List.foldl_cons, etaFrom_cons, blt_bit]
+    rw [List.length_cons, List.range'_succ, List.foldl_cons, etaFrom_cons, CFSG.blt_bit]
     by_cases hb : m.testBit j
     · simp only [hb, ↓reduceIte]
       have ih := eta_gen hK T m L (j + 1) _ (wf_mulRows h h0.1) hT'
       rw [enc_mulRows hK h h0.1, h0.2] at ih
       refine ⟨ih.1, ?_⟩
       rw [ih.2]
-      exact (strictN_eq _ _).symm
+      exact (KS.Ord.strictN_eqO _ _).symm
     · simp only [hb, Bool.false_eq_true, ↓reduceIte]
       exact eta_gen hK T m L (j + 1) acc h hT'
 
@@ -758,58 +717,6 @@ theorem enc_etaRows {c rm pad t0 t1 t2 t3 t4 t5 t6 : Nat}
   unfold etaRows etaK
   rw [List.range_eq_range']
   exact h
-
-private theorem lt64' (x : UInt64) : x.toNat < 2 ^ 64 := x.toNat_lt
-
-private theorem v2N_testBit' (v : V2) (k : Nat) :
-    (v2N v).testBit k = if k < 64 then v.lo.toNat.testBit k else v.hi.toNat.testBit (k - 64) := by
-  change (v.lo.toNat ||| (v.hi.toNat <<< 64)).testBit k = _
-  rw [Nat.testBit_or, Nat.testBit_shiftLeft]
-  by_cases hk : k < 64
-  · have h1 : ¬ k ≥ 64 := by omega
-    simp [hk, h1]
-  · have h1 : k ≥ 64 := by omega
-    have h2 : v.lo.toNat.testBit k = false :=
-      Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt64' v.lo) (Nat.pow_le_pow_right (by omega) h1))
-    simp [hk, h1, h2]
-
-private theorem testBit_V2' (a : V2) {j : Nat} (hj : j < 128) :
-    a.testBit j = (v2N a).testBit j := by
-  have hm : (UInt64.ofNat (j % 64)).toNat = j % 64 := by
-    rw [UInt64.toNat_ofNat']
-    exact Nat.mod_eq_of_lt (by omega)
-  have key : ∀ w : UInt64,
-      (((w >>> UInt64.ofNat (j % 64)) &&& 1) == 1) = w.toNat.testBit (j % 64) := by
-    intro w
-    have e : ((w >>> UInt64.ofNat (j % 64)) &&& 1).toNat = w.toNat / 2 ^ (j % 64) % 2 := by
-      rw [UInt64.toNat_and, UInt64.toNat_shiftRight, hm, Nat.mod_eq_of_lt (by omega : j % 64 < 64),
-        UInt64.toNat_one, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-    apply Bool.eq_iff_iff.mpr
-    rw [beq_iff_eq, ← UInt64.toNat_inj, e, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff,
-      UInt64.toNat_one]
-  unfold V2.testBit V2.word
-  rw [v2N_testBit']
-  by_cases h : j < 64
-  · have h0 : j / 64 = 0 := Nat.div_eq_of_lt h
-    rw [ite_eq_left h0, ite_eq_left h, key, Nat.mod_eq_of_lt h]
-  · have h0 : ¬ j / 64 = 0 := by omega
-    have hj' : j % 64 = j - 64 := by omega
-    rw [ite_eq_right h0, ite_eq_right h, key, hj']
-
-private theorem wf_bit' {v : V2} (hv : v.wf = true) {k : Nat} (hk : 112 ≤ k) :
-    (v2N v).testBit k = false := by
-  have hhi : v.hi.toNat < 2 ^ 48 := by
-    unfold V2.wf at hv
-    rw [beq_iff_eq, ← UInt64.toNat_inj, UInt64.toNat_shiftRight, UInt64.toNat_zero] at hv
-    have e : (48 : UInt64).toNat % 64 = 48 := rfl
-    rw [e, Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff] at hv
-    rcases hv with hv | hv
-    · exact absurd hv (Nat.pos_iff_ne_zero.mp (Nat.two_pow_pos 48))
-    · exact hv
-  rw [v2N_testBit']
-  have h1 : ¬ k < 64 := by omega
-  rw [ite_eq_right h1]
-  exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hhi (Nat.pow_le_pow_right (by omega) (by omega)))
 
 theorem differs_eq {a b : V2} (_ha : a.wf = true) (_hb : b.wf = true) :
     differs a b = neN (v2N a) (v2N b) := by
@@ -838,7 +745,7 @@ theorem differs_eq {a b : V2} (_ha : a.wf = true) (_hb : b.wf = true) :
       apply V2.toNat_injective
       simpa only [hrepr] using h
     unfold neN
-    rw [hd, nbeq_false hp]
+    rw [hd, SlpM.chk_beq_false hp]
     rfl
 
 end CFSG.KC.J4Q

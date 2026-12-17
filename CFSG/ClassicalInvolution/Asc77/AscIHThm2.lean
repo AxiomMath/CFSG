@@ -103,11 +103,6 @@ theorem commutes_range_of_normal_pGroup {M G : Type*} [Group M] [Group G] [Finit
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3
   exact (Subgroup.mem_centralizer_iff.mp (hle ha) b hb).symm
 
-theorem isFundTag_modelFacts {t : CFSG.Assembly.LowTwoRank.StatedLieTag}
-    (h : CFSG.ClassicalInvolution.Generic.IsFundTag t) :
-    CFSG.ClassicalInvolution.ModelFacts.IsFundTag t := by
-  cases t <;> trivial
-
 theorem thm2Below_of_citBelow {n : ℕ} (hn : CITBelowU p f n) : Thm2Below p f n := by
   intro _ _ G _ _ hG Ω hΩ hO hgen K hK _ z hz hN
   obtain ⟨N, hNn, hN2, hzN⟩ := hN

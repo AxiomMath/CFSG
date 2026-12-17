@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep11B
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep11Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -49,10 +52,10 @@ theorem DIEnv.conj_DIV1 (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2_2
     intro d hd v hv
     have hdZ : d ∈ zU128 V V₁ := E.hIZ (Subgroup.mem_inf.1 hd).1
     have hvZ : v ∈ zU128 V V₁ := V₁_le_zU h1222 h12213 E.hs hv
-    exact (mem_centerOf_iff'.1 hvZ).2 d (zU_le_u128 hdZ)
-  obtain ⟨d, hd, v, hv, rfl⟩ := mem_sup_decomp hdc z hz
+    exact (AGLEmbedding.mem_centerOf_iff_commute.1 hvZ).2 d (zU_le_u128 hdZ)
+  obtain ⟨d, hd, v, hv, rfl⟩ := keyRR_mem_sup_of_comm hdc z hz
   obtain ⟨hkK, hkN, hρ⟩ := mem_k0Sub.1 hk
-  have hvv : k * v * k⁻¹ = v := conj_fix_V1 (card_V₁ E.hs) (E.hK₁H hkK) hv
+  have hvv : k * v * k⁻¹ = v := conj_eq_of_card_two (card_V₁ E.hs) (E.hK₁H hkK) hv
   have e : k * (d * v) * k⁻¹ = (k * d * k⁻¹) * (k * v * k⁻¹) := by group
   rw [e, hvv]
   have hNk := E.K0_normalizes_DI h1222 h12213 h1289 h12810 h12813 F2 F3 hpt hkK hkN hρ
@@ -139,8 +142,8 @@ theorem DIEnv.leaf_ccF_DI (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2
     intro d hd v hv
     have hdZ : d ∈ zU128 V V₁ := E.hIZ (Subgroup.mem_inf.1 hd).1
     have hvZ : v ∈ zU128 V V₁ := V₁_le_zU h1222 h12213 E.hs hv
-    exact (mem_centerOf_iff'.1 hvZ).2 d (zU_le_u128 hdZ)
-  obtain ⟨d, hd, v, hv, hdv⟩ := mem_sup_decomp hdc _ hcDI
+    exact (AGLEmbedding.mem_centerOf_iff_commute.1 hvZ).2 d (zU_le_u128 hdZ)
+  obtain ⟨d, hd, v, hv, hdv⟩ := keyRR_mem_sup_of_comm hdc _ hcDI
   have hvI : v ∈ E.I := by
     have e : v = d⁻¹ * ccF E.a h := by
       rw [hdv]
@@ -169,15 +172,15 @@ theorem DIEnv.V2_conj (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2_2)
   have hdc : ∀ v ∈ V₂, ∀ d ∈ E.I ⊓ wcSub T L V V₁, v * d = d * v := by
     intro v hv d hd
     have hdZ : d ∈ zU128 V V₁ := E.hIZ (Subgroup.mem_inf.1 hd).1
-    exact (mem_centerOf_iff'.1 hdZ).2 v (hVU v hv)
+    exact (AGLEmbedding.mem_centerOf_iff_commute.1 hdZ).2 v (hVU v hv)
   have hA : ∀ v ∈ V₂, h * v * h⁻¹ ∈ V₂ ⊔ (E.I ⊓ wcSub T L V V₁) := by
     intro v hv
     by_cases hv1 : v ∈ V₁
-    · rw [conj_fix_V1 (card_V₁ E.hs) (E.hK₁H hkK) hv1]
+    · rw [conj_eq_of_card_two (card_V₁ E.hs) (E.hK₁H hkK) hv1]
       exact Subgroup.mem_sup_left hv
     · have hz : v * E.a⁻¹ ∈ V₁ := V2_coset E hv hv1
       have e1 : h * (v * E.a⁻¹) * h⁻¹ = v * E.a⁻¹ :=
-        conj_fix_V1 (card_V₁ E.hs) (E.hK₁H hkK) hz
+        conj_eq_of_card_two (card_V₁ E.hs) (E.hK₁H hkK) hz
       have e2 : h * E.a * h⁻¹ = ccF E.a h * E.a := by
         unfold ccF
         group
@@ -186,7 +189,7 @@ theorem DIEnv.V2_conj (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2_2)
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left (E.hs.le hz))
         (Subgroup.mem_sup_right hcDI)) (Subgroup.mem_sup_left E.haV₂)
   intro x hx
-  obtain ⟨v, hv, d, hd, rfl⟩ := mem_sup_decomp hdc x hx
+  obtain ⟨v, hv, d, hd, rfl⟩ := keyRR_mem_sup_of_comm hdc x hx
   have e : h * (v * d) * h⁻¹ = (h * v * h⁻¹) * (h * d * h⁻¹) := by group
   rw [e]
   have hNk := E.K0_normalizes_DI h1222 h12213 h1289 h12810 h12813 F2 F3 hpt hkK hkN hρ

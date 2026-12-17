@@ -4,6 +4,7 @@ public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -47,7 +48,7 @@ theorem le_center_of_generalizedFitting_le_center [Group.IsPerfect Y] {X : Subgr
     MonoidHom.mk' (fun y => ⟨x * y * x⁻¹ * y⁻¹, hcentral y⟩) (by
       intro y₁ y₂
       exact Subtype.ext (hmul y₁ y₂))
-  have hf : f = 1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one f
+  have hf : f = 1 := hom_eq_one f
   rw [Subgroup.mem_center_iff]
   intro y
   have hfy : f y = 1 := by rw [hf]; rfl

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -21,9 +22,9 @@ variable {F : Type} [Field F]
 
 @[expose] def wm : SL2 F := ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩
 
-private theorem coe_xm (t : F) : (xm t : Matrix (Fin 2) (Fin 2) F) = !![1, t; 0, 1] := rfl
+public theorem coe_xm (t : F) : (xm t : Matrix (Fin 2) (Fin 2) F) = !![1, t; 0, 1] := rfl
 
-private theorem coe_dm (c : Fˣ) :
+public theorem coe_dm (c : Fˣ) :
     (dm c : Matrix (Fin 2) (Fin 2) F) = !![(c : F), 0; 0, ((c⁻¹ : Fˣ) : F)] := rfl
 
 private theorem coe_wm : ((wm : SL2 F) : Matrix (Fin 2) (Fin 2) F) = !![0, 1; -1, 0] := rfl
@@ -225,14 +226,14 @@ private theorem xm_zero : xm (0 : F) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_xm]
 
-private theorem dm_one : dm (1 : Fˣ) = (1 : SL2 F) := by
+public theorem dm_one : dm (1 : Fˣ) = (1 : SL2 F) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_dm]
 
 private theorem xm_inv (t : F) : (xm t)⁻¹ = xm (-t) := by
   rw [inv_eq_iff_mul_eq_one, xm_mul, add_neg_cancel, xm_zero]
 
-private theorem xm_mul_dm_apply00 (t : F) (a : Fˣ) :
+public theorem xm_mul_dm_apply00 (t : F) (a : Fˣ) :
     ((xm t * dm a : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 0 = a := by
   simp [coe_xm, coe_dm, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
 
@@ -241,11 +242,6 @@ private theorem commutator_xm {g : SL2 F} (hg : g ∈ Tplus F) (s : F) :
   calc xm s * g * (xm s)⁻¹ * g⁻¹ = xm s * (g * xm (-s) * g⁻¹) := by rw [xm_inv]; group
     _ = xm s * xm ((g 0 0) ^ 2 * (-s)) := by rw [conj_xm_of_mem_Tplus hg]
     _ = xm (s * (1 - (g 0 0) ^ 2)) := by rw [xm_mul]; congr 1; ring
-
-private theorem eq_one_of_sq_eq_one [CharP F 2] {x : F} (hx : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h : (x - 1) ^ 2 = 0 := by linear_combination hx + (1 - x) * h2
-  exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h)
 
 private theorem one_sub_sq_ne_zero [CharP F 2] {a : Fˣ} (ha : a ≠ 1) : 1 - (a : F) ^ 2 ≠ 0 :=
   fun h => ha (Units.ext (eq_one_of_sq_eq_one (sub_eq_zero.1 h).symm))
@@ -446,3 +442,18 @@ theorem cocycle_eq_zero [CharP F 2] (ζ : SL2 F → (Fin 2 → F))
 end Lemmas
 
 end CFSG.Quasithin.SBc5SL2
+
+end
+
+namespace CFSG.Quasithin.H13.A6.L2Aut
+open CFSG.Quasithin
+open scoped Pointwise
+open CFSG.Quasithin.SBc5SL2
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.Quasithin.SBc5.xm_injective : Function.Injective (xm : F → SL2 F) := by
+  intro s t h
+  have := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
+  simpa [CFSG.Quasithin.SBc5SL2.coe_xm] using this
+
+end CFSG.Quasithin.H13.A6.L2Aut

@@ -13,17 +13,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.FischerOddCore
 open CFSG.Sporadic.Fi24I301 CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi24C
 open CFSG.KS.Raw.Orb (PRep)
 
-theorem prep_of_rep {n w P : Nat} {g : Equiv.Perm (Fin n)} (h : Rep n (unpack n w P) g) :
-    PRep n w P g := fun x => by
-  rw [← CFSG.KS.Raw.Orb.unpack_get x.isLt]
-  exact h x
-
-theorem prep_gen {n w P PI : Nat} (h : permOK n w (mask w) (n * w) P PI = true) :
-    PRep n w P (permOfArr n (unpack n w P)) ∧ PRep n w PI (permOfArr n (unpack n w P))⁻¹ := by
-  have hi := (invEqK_sound (n := n) (w := w) (p := P) (r := PI) h).2
-  obtain ⟨h1, h2⟩ := rep_permOfArr hi
-  exact ⟨prep_of_rep h1, prep_of_rep h2⟩
-
 theorem fi24Sa_eq : fi24Sa = permOfArr 504 (unpack 504 9 (Fi24KC.S 0)) := by
   rw [fi24Sa, kS, ofFn_get (by norm_num)]
 
@@ -48,25 +37,25 @@ theorem prep_kLet {z : ℤ} (hz : okLet z) :
     PRep 504 9 (letP Fi24KC.S Fi24KC.SI z) (kLet z) := by
   rcases hz with rfl | rfl | rfl | rfl
   · rw [show kLet 1 = fi24Sa by simp [kLet], fi24Sa_eq]
-    exact (prep_gen (permK' (by norm_num : 0 < 12))).1
+    exact (Suz27216.suzPrep_permOK (permK' (by norm_num : 0 < 12))).1
   · rw [show kLet (-1) = fi24Sa⁻¹ by simp [kLet], fi24Sa_eq]
-    exact (prep_gen (permK' (by norm_num : 0 < 12))).2
+    exact (Suz27216.suzPrep_permOK (permK' (by norm_num : 0 < 12))).2
   · rw [show kLet 2 = fi24Sb by simp [kLet], fi24Sb_eq]
-    exact (prep_gen (permK' (by norm_num : 1 < 12))).1
+    exact (Suz27216.suzPrep_permOK (permK' (by norm_num : 1 < 12))).1
   · rw [show kLet (-2) = fi24Sb⁻¹ by simp [kLet], fi24Sb_eq]
-    exact (prep_gen (permK' (by norm_num : 1 < 12))).2
+    exact (Suz27216.suzPrep_permOK (permK' (by norm_num : 1 < 12))).2
 
 theorem prep_pLet {z : ℤ} (hz : okLet z) :
     PRep 378 9 (letP Fi24PC.S Fi24PC.SI z) (pLet z) := by
   rcases hz with rfl | rfl | rfl | rfl
   · rw [show pLet 1 = fi24Pa by simp [pLet], fi24Pa_eq]
-    exact (prep_gen (permP' (by norm_num : 0 < 10))).1
+    exact (Suz27216.suzPrep_permOK (permP' (by norm_num : 0 < 10))).1
   · rw [show pLet (-1) = fi24Pa⁻¹ by simp [pLet], fi24Pa_eq]
-    exact (prep_gen (permP' (by norm_num : 0 < 10))).2
+    exact (Suz27216.suzPrep_permOK (permP' (by norm_num : 0 < 10))).2
   · rw [show pLet 2 = fi24Pb by simp [pLet], fi24Pb_eq]
-    exact (prep_gen (permP' (by norm_num : 1 < 10))).1
+    exact (Suz27216.suzPrep_permOK (permP' (by norm_num : 1 < 10))).1
   · rw [show pLet (-2) = fi24Pb⁻¹ by simp [pLet], fi24Pb_eq]
-    exact (prep_gen (permP' (by norm_num : 1 < 10))).2
+    exact (Suz27216.suzPrep_permOK (permP' (by norm_num : 1 < 10))).2
 
 theorem okLet_of {wd : List ℤ} (h : wd.all (fun z => z = 1 ∨ z = -1 ∨ z = 2 ∨ z = -2) = true) :
     ∀ z ∈ wd, okLet z := fun z hz => by

@@ -151,7 +151,7 @@ theorem stdPair_bridge_minus {s : ℕ} (hs : 3 ≤ s) (hp2 : p ≠ 2)
     simp [Fin.ext_iff]
     omega
   set w := Fr.longWeyl hij false true with hw
-  have hW2 := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW
+  have hW2 := StandardType.ggLinearBlockPair_map_conj hW
     (x * w * x⁻¹)
   rw [map_conj_conj_conj, map_conj_conj_conj] at hW2
   have h1 : (rootSL2 Fr (s + 1) (s + 2) (by omega) (by omega) (by omega) true false).map

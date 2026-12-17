@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyTwE6
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwistedLineFix
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwSmallThree
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyRhoHex
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -47,7 +48,7 @@ theorem iform_rho_six (S : LangSetup Tag.D4 L p) (hρ : RhoIs S triD4SixMat)
   have hsl : SimplyLacedTag Tag.D4 := Or.inl rfl
   have h1 := S.frob.iform_eq γ (S.ρ γ)
   rw [six_rel S hρ hγ, iform_sub_right,
-    iform_self_eq_two_of_simplyLaced hsl ((S.frob.isRoot_iff γ).2 hγ),
+    Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hsl ((S.frob.isRoot_iff γ).2 hγ),
     iform_comm (S.ρ γ) γ] at h1
   omega
 
@@ -69,7 +70,7 @@ theorem hexGroupInGamma_D4 (S : LangSetup Tag.D4 L p) (hρ : RhoIs S triD4SixMat
   intro γ hγ
   have hργ : IsRoot Tag.D4 (S.ρ γ) := (S.frob.isRoot_iff γ).2 hγ
   have hform : iform γ (-S.ρ γ) = -1 := by
-    rw [iform_neg_right_tri, iform_rho_six S hρ hγ]
+    rw [Timmesfeld.CrossChar.iform_neg_snd, iform_rho_six S hρ hγ]
   obtain ⟨ρ', σ, hfr, hinj, h01, h12, -⟩ :=
     exists_d4_signedFrame (L := L) hγ (IsRoot.neg hργ) hform
   exact twistedLine_hexGroup_le_of_frame S hAlg hq3 (fun δ hδ => six_rel S hρ hδ) hγ hfr hinj

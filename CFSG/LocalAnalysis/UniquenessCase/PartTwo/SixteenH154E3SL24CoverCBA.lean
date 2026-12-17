@@ -15,49 +15,6 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W]
 
-theorem s16h_sl24_commSub_stab {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
-
-theorem s16h_sl24_le_stabSub_Z {L : Subgroup (MulAut W)} :
-    normalizer (L : Set (MulAut W)) ≤ stabSub (commSub ⊤ L ⊓ fixV L) := by
-  intro x hx
-  have hxnorm : ∀ l ∈ L, x * l * x⁻¹ ∈ L := fun l hl =>
-    (Subgroup.mem_normalizer_iff.mp hx l).mp hl
-  have hxinvnorm : ∀ l ∈ L, x⁻¹ * l * (x⁻¹)⁻¹ ∈ L := fun l hl =>
-    (Subgroup.mem_normalizer_iff.mp ((normalizer (L : Set (MulAut W))).inv_mem hx) l).mp hl
-  have hxZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x u ∈ commSub ⊤ L ⊓ fixV L := by
-    intro u hu
-    rw [Subgroup.mem_inf] at hu ⊢
-    refine ⟨commSub_top_stable151b hxnorm u hu.1, ?_⟩
-    intro l hl
-    calc l (x u) = x ((x⁻¹ * l * x) u) := by simp [MulAut.mul_apply]
-      _ = x u := by rw [mem_fixV.mp hu.2 (x⁻¹ * l * x) (by simpa using hxinvnorm l hl)]
-  have hxinvZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x⁻¹ u ∈ commSub ⊤ L ⊓ fixV L := by
-    intro u hu
-    rw [Subgroup.mem_inf] at hu ⊢
-    refine ⟨commSub_top_stable151b hxinvnorm u hu.1, ?_⟩
-    intro l hl
-    calc l (x⁻¹ u) = x⁻¹ ((x * l * x⁻¹) u) := by simp [MulAut.mul_apply]
-      _ = x⁻¹ u := by rw [mem_fixV.mp hu.2 (x * l * x⁻¹) (hxnorm l hl)]
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by have := hxinvZ (x u) hu; simpa using this, hxZ u⟩
-
 theorem s16h_sl24_triv_of_triv_quot [Finite W] {L : Subgroup (MulAut W)}
     {K : Type} [Field K] [Finite K]
     {π : ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K) →* ↥L}
@@ -89,7 +46,7 @@ theorem s16h_sl24_triv_of_triv_quot [Finite W] {L : Subgroup (MulAut W)}
     intro hbot
     have hUbot : commSub ⊤ L = ⊥ := by
       rw [hbot]
-      exact commSub_eq_bot_iff.mpr (by rw [B1.fixV_bot])
+      exact commSub_eq_bot_iff.mpr (by rw [S146zU.UF0.fixV_bot])
     exact (Subgroup.nontrivial_iff_ne_bot (commSub ⊤ L)).mp hUnt hUbot
   have : Nontrivial ↥L := (Subgroup.nontrivial_iff_ne_bot L).mpr hLne
   have hkerne : π.ker ≠ ⊤ := by
@@ -102,7 +59,7 @@ theorem s16h_sl24_triv_of_triv_quot [Finite W] {L : Subgroup (MulAut W)}
     have hx1 : π γ = 1 := MonoidHom.mem_ker.mp hmem
     simpa using hγ.symm.trans hx1
   have hkerle : π.ker ≤ Subgroup.center ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K) :=
-    CFSG.Quasithin.MS93.le_center_of_isQuasisimple hQSL hkerne
+    RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQSL hkerne
   have hQL : CFSG.IsQuasisimple ↥L :=
     CFSG.LocalCores.isQuasisimple_of_surjective hQSL π hπs hkerle
   have hQL' : CFSG.Open.IsQuasisimple ↥L :=

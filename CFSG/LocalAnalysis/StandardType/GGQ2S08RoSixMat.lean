@@ -9,12 +9,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 open CFSG.SectionRank.OddCover (diagHom coe_diagHom)
 
-private lemma ggQ2s08r6_mat_diag_apply {F : Type} [Field F] {n : ℕ} (d : Fin n → Fˣ)
-    (i j : Fin n) :
-    ((diagHom n d : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) i j =
-      if i = j then (d i : F) else 0 := by
-  rw [coe_diagHom, Matrix.diagonal_apply]
-
 private lemma ggQ2s08r6_mat_inv_mul_self {F : Type} [Field F] (v : GL (Fin 6) F) :
     ((v⁻¹ : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) * (v : Matrix (Fin 6) (Fin 6) F) = 1 := by
   have h := congrArg (fun g : GL (Fin 6) F => (g : Matrix (Fin 6) (Fin 6) F)) (inv_mul_cancel v)
@@ -180,15 +174,15 @@ theorem ggQ2s08r6_diag_conj_mem_stab {F : Type} [Field F] [Finite F] {w : Fin 6}
   intro i
   rw [huv, hDin, Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_mul]
   rw [Matrix.mul_apply, Finset.sum_eq_single w (fun j _ hjw => by
-    rw [ggQ2s08r6_mat_diag_apply t⁻¹ j w, ite_eq_right hjw, mul_zero])
+    rw [ggQ2s08rN_mat_diag_apply t⁻¹ j w, ite_eq_right hjw, mul_zero])
     (fun h => absurd (Finset.mem_univ w) h)]
   rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hki => by
-    rw [ggQ2s08r6_mat_diag_apply t i k, ite_eq_right (Ne.symm hki), zero_mul])
+    rw [ggQ2s08rN_mat_diag_apply t i k, ite_eq_right (Ne.symm hki), zero_mul])
     (fun h => absurd (Finset.mem_univ i) h)]
-  rw [ggQ2s08r6_mat_diag_apply t i i, ite_eq_left rfl, hu' i]
+  rw [ggQ2s08rN_mat_diag_apply t i i, ite_eq_left rfl, hu' i]
   by_cases hi : i = w
   · rw [hi]
-    rw [ite_eq_left rfl, mul_one, ggQ2s08r6_mat_diag_apply t⁻¹ w w, ite_eq_left rfl]
+    rw [ite_eq_left rfl, mul_one, ggQ2s08rN_mat_diag_apply t⁻¹ w w, ite_eq_left rfl]
     simp
   · rw [ite_eq_right hi, mul_zero, zero_mul]
 

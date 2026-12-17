@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.U3S1348I
 public import CFSG.Quasithin.H13.U3S1349B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -108,8 +111,8 @@ theorem s134_relIndex_HM {H I M : Subgroup G} (hIH : I ≤ H)
     obtain ⟨i, hi, him⟩ := hdec h hh
     have e : h = i * (i⁻¹ * h) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hi) (mem_sup_right him)
-  have h1 := relIndex_sup_eq (K := I) (T := H ⊓ M) (inf_le_left.trans hHI)
+    exact mul_mem (Subgroup.mem_sup_left hi) (Subgroup.mem_sup_right him)
+  have h1 := burnsideF429_relIndex_sup (L := I) (T := H ⊓ M) (inf_le_left.trans hHI)
   rw [hsup] at h1
   rw [h1]
   have e : I ⊓ (H ⊓ M) = I ⊓ M := by
@@ -143,9 +146,9 @@ theorem s134_two_three (h139 : A6.Stmt13_3_9) (S : A6.Setting134 G T L V)
     have hodd : Odd (orderOf x) := by
       have := Nat.Coprime.coprime_dvd_right (show 2 ∣ 6 by norm_num) hx.2
       exact Nat.coprime_two_right.1 this
-    exact mem_oTwoRes_of_odd (subset_closure hx) hodd (pow_orderOf_eq_one x)
+    exact A6.mem_oTwoRes_of_odd (subset_closure hx) hodd (pow_orderOf_eq_one x)
   have hHY : H ≤ normalizer (Y : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun h hh y hy => ?_
+    refine CFSG.le_normalizer_of_conj fun h hh y hy => ?_
     induction hy using closure_induction with
     | mem x hx =>
       refine subset_closure ⟨mul_mem (mul_mem hh hx.1) (inv_mem hh), ?_⟩
@@ -277,7 +280,7 @@ theorem s134_HM_eq (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8
   have ht' : (t : G) ∈ T := mem_subgroupOf.1 ht
   have e : x = (t : G) * ((t : G)⁻¹ * x) := by group
   rw [e]
-  exact mul_mem (mem_sup_right ht') (mem_sup_left h1)
+  exact mul_mem (Subgroup.mem_sup_right ht') (Subgroup.mem_sup_left h1)
 
 theorem s134_relIndex_L1T (S : A6.Setting134 G T L V)
     (he : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6))) :
@@ -290,7 +293,7 @@ theorem s134_relIndex_L1T (S : A6.Setting134 G T L V)
   have hKP : ∀ x : ↥(normalizer (V : Set G)), (x : G) ∈ L₁ → S.frame.ρ x ∈ A6.P1sub :=
     fun x hx => inP1_of_pres45 _ (s134_pres45 S x (hL1N hx))
   have hOT : pCoreOf 2 L ≤ T :=
-    (A6.pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+    (pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
   have hCK : L₁ ⊓ centralizer (V : Set G) ≤ T := fun x hx => by
     have hxO : x ∈ pCoreOf 2 L := by
       rw [s134_pCoreOf_L_eq S he]
@@ -309,7 +312,7 @@ theorem s134_T_ne_r1 (S : A6.Setting134 G T L V)
     c012_props.2.2
   have hyR : y ∈ normalizer (r1Of T L V : Set G) := by
     rw [← (s134Plus_L1 S he).pCoreOf_eq_r1Of]
-    exact le_normalizer_pCoreOf 2 _ (mem_sup_left hyL1)
+    exact le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hyL1)
   obtain ⟨hD, hA, hnot⟩ := c012_conj_not_mem
   obtain ⟨t, htT, htσ⟩ := S.frame.DA_T _ hD hA
   have hyt : y * (t : G) * y⁻¹ ∈ T := by
@@ -328,6 +331,6 @@ theorem s134_relIndex_TH (S : A6.Setting134 G T L V)
   have hTX : T ≤ H ⊓ normalizer (L : Set G) := hHM ▸ le_sup_right
   have h1 := relIndex_mul_relIndex T (H ⊓ normalizer (L : Set G)) H hTX inf_le_left
   rw [hHM3] at h1
-  rw [← h1, hHM, relIndex_sup_eq (s134_T_le_normalizer_L1 S), s134_relIndex_L1T S he]
+  rw [← h1, hHM, burnsideF429_relIndex_sup (s134_T_le_normalizer_L1 S), s134_relIndex_L1T S he]
 
 end CFSG.Quasithin.H13.U3

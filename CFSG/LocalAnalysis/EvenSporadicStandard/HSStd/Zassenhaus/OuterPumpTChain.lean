@@ -26,7 +26,7 @@ theorem l4Type_of_ltF [Finite G] (ctx : PumpCtx G) (hT : KGPumpTableT) {K L : Su
     ∃ i : ℕ, 1 ≤ i ∧ LieModel (↥L ⧸ center ↥L) .PSL 4 2 (2 ^ i) := by
   obtain ⟨i, hi, hL⟩ := hp
   rcases ltF_stepT ctx hT h with ⟨⟨e⟩⟩ | ⟨-, -, -, -, -, -, h6⟩
-  · exact ⟨i, hi, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hL⟩
+  · exact ⟨i, hi, LieModel.of_mulEquiv e hL⟩
   · exact ⟨i + 1, by omega, h6 i hi hL⟩
 
 theorem l4Type_of_reflTransGen [Finite G] (ctx : PumpCtx G) (hT : KGPumpTableT)

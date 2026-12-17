@@ -8,14 +8,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Wales154
 
 open Equiv Equiv.Perm Subgroup
 
-private theorem card_centralizer_of_orderOf_eq_five {x : Perm (Fin 7)} (hx : orderOf x = 5) :
-    Nat.card (centralizer ({x} : Set (Perm (Fin 7)))) = 10 := by
-  have hcyc : x.IsCycle := isCycle_of_prime_order' (by rw [hx]; norm_num)
-    (by rw [hx, Fintype.card_fin]; norm_num)
-  have hsupp : x.support.card = 5 := by rw [← hcyc.orderOf, hx]
-  rw [nat_card_centralizer, hcyc.cycleType, hsupp]
-  simp [Fintype.card_fin]
-
 private noncomputable def orb (P : Subgroup (Perm (Fin 10))) (i : Fin 10) :
     Finset (Fin 10) := by
   classical
@@ -133,13 +125,13 @@ private theorem exists_pair_invariant {P : Subgroup (Perm (Fin 10))} (hP : IsPGr
   classical
   have hcyc : y.IsCycle := isCycle_of_prime_order' (by rw [hy]; norm_num)
     (by rw [hy, Fintype.card_fin]; norm_num)
-  have hsupp : y.support.card = 7 := by rw [← hcyc.orderOf, hy]
-  by_cases h1 : ∃ j ∈ y.support, j ∈ fixd P
+  have hsupp : y.supportFinset.card = 7 := by rw [← hcyc.orderOf, hy]
+  by_cases h1 : ∃ j ∈ y.supportFinset, j ∈ fixd P
   ·
     obtain ⟨j, hj, hjF⟩ := h1
-    have hYF : y.support ⊆ fixd P := by
+    have hYF : y.supportFinset ⊆ fixd P := by
       intro k hk
-      obtain ⟨n, rfl⟩ := hcyc.exists_pow_eq (mem_support.mp hj) (mem_support.mp hk)
+      obtain ⟨n, rfl⟩ := hcyc.exists_pow_eq (mem_supportFinset_iff.mp hj) (mem_supportFinset_iff.mp hk)
       exact (apply_mem_fixd_iff (pow_mem hyN n)).mpr hjF
     refine ⟨(fixd P)ᶜ, ?_, fun g hg x hx => ?_⟩
     · have hle := Finset.card_le_card (Finset.compl_subset_compl.mpr hYF)
@@ -152,10 +144,10 @@ private theorem exists_pair_invariant {P : Subgroup (Perm (Fin 10))} (hP : IsPGr
     · rw [Finset.mem_compl] at hx ⊢
       exact fun h => hx ((apply_mem_fixd_iff hg).mp h)
   push Not at h1
-  by_cases h2 : ∃ j ∈ y.support, ∃ k ∈ y.support, j ≠ k ∧ k ∈ orb P j
+  by_cases h2 : ∃ j ∈ y.supportFinset, ∃ k ∈ y.supportFinset, j ≠ k ∧ k ∈ orb P j
   ·
     obtain ⟨j, hj, k, hk, hjk, hkj⟩ := h2
-    obtain ⟨d, hd⟩ := hcyc.exists_pow_eq (mem_support.mp hj) (mem_support.mp hk)
+    obtain ⟨d, hd⟩ := hcyc.exists_pow_eq (mem_supportFinset_iff.mp hj) (mem_supportFinset_iff.mp hk)
     have hz1 : y ^ d ≠ 1 := by
       intro h
       apply hjk
@@ -169,8 +161,8 @@ private theorem exists_pair_invariant {P : Subgroup (Perm (Fin 10))} (hP : IsPGr
       · exact h'
     have hzc : (y ^ d).IsCycle := isCycle_of_prime_order' (by rw [hz7]; norm_num)
       (by rw [hz7, Fintype.card_fin]; norm_num)
-    have hzsupp : (y ^ d).support = y.support :=
-      Finset.eq_of_subset_of_card_le (support_pow_le y d)
+    have hzsupp : (y ^ d).supportFinset = y.supportFinset :=
+      Finset.eq_of_subset_of_card_le (supportFinset_pow_subset y d)
         (by rw [hsupp, ← hzc.orderOf, hz7])
     have hzN : y ^ d ∈ normalizer (P : Set (Perm (Fin 10))) := pow_mem hyN d
     have hclosed : ∀ x ∈ orb P j, (y ^ d) x ∈ orb P j := by
@@ -184,11 +176,11 @@ private theorem exists_pair_invariant {P : Subgroup (Perm (Fin 10))} (hP : IsPGr
       | succ n ih =>
         rw [pow_succ', Perm.mul_apply]
         exact hclosed _ ih
-    have hYO : y.support ⊆ orb P j := by
+    have hYO : y.supportFinset ⊆ orb P j := by
       intro l hl
       rw [← hzsupp] at hl
-      have hj' : j ∈ (y ^ d).support := hzsupp ▸ hj
-      obtain ⟨n, hn⟩ := hzc.exists_pow_eq (mem_support.mp hj') (mem_support.mp hl)
+      have hj' : j ∈ (y ^ d).supportFinset := hzsupp ▸ hj
+      obtain ⟨n, hn⟩ := hzc.exists_pow_eq (mem_supportFinset_iff.mp hj') (mem_supportFinset_iff.mp hl)
       rw [← hn]
       exact hclosed' n
     have h8 : (orb P j).card = 8 := by
@@ -225,14 +217,14 @@ private theorem exists_pair_invariant {P : Subgroup (Perm (Fin 10))} (hP : IsPGr
   ·
     exfalso
     push Not at h2
-    have hdisj : (y.support : Set (Fin 10)).PairwiseDisjoint (orb P) := by
+    have hdisj : (y.supportFinset : Set (Fin 10)).PairwiseDisjoint (orb P) := by
       intro j hj k hk hjk
       rw [Function.onFun, Finset.disjoint_left]
       intro x hxj hxk
       apply h2 j (Finset.mem_coe.mp hj) k (Finset.mem_coe.mp hk) hjk
       rw [← orb_eq_of_mem hxj, orb_eq_of_mem hxk]
       exact self_mem_orb P k
-    have h2le : ∀ j ∈ y.support, 2 ≤ (orb P j).card := by
+    have h2le : ∀ j ∈ y.supportFinset, 2 ≤ (orb P j).card := by
       intro j hj
       have hjF := h1 j hj
       rw [mem_fixd] at hjF
@@ -243,10 +235,10 @@ private theorem exists_pair_invariant {P : Subgroup (Perm (Fin 10))} (hP : IsPGr
         exact ⟨self_mem_orb P j, mem_orb.mpr ⟨p, hp, rfl⟩⟩
       have h := Finset.card_le_card hsub
       rwa [Finset.card_pair (Ne.symm hpj)] at h
-    have hsum : 14 ≤ ∑ j ∈ y.support, (orb P j).card := by
-      calc 14 = ∑ _j ∈ y.support, 2 := by rw [Finset.sum_const, hsupp]; rfl
+    have hsum : 14 ≤ ∑ j ∈ y.supportFinset, (orb P j).card := by
+      calc 14 = ∑ _j ∈ y.supportFinset, 2 := by rw [Finset.sum_const, hsupp]; rfl
         _ ≤ _ := Finset.sum_le_sum h2le
-    have hle := Finset.card_le_univ (y.support.biUnion (orb P))
+    have hle := Finset.card_le_univ (y.supportFinset.biUnion (orb P))
     rw [Finset.card_biUnion hdisj, Fintype.card_fin] at hle
     omega
 

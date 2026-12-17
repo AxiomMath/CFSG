@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,64 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma elemAbelian_comm {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have := hE.1
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : E) ⟨b, hb⟩)
-
-omit [Finite G] in
-private lemma mul_self_eq_one_of_mem {E : Subgroup G} (hE : IsElemAbelian 2 E) {a : G}
-    (ha : a ∈ E) : a * a = 1 := by
-  have h := hE.2 a ha
-  rwa [pow_two] at h
-
-omit [Finite G] in
-private lemma mul_comm_of_sq_eq_one {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  have hinv : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  calc a * b = (a * b)⁻¹ := hinv.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha', hb']
-
-omit [Finite G] in
-private lemma card_setMul_mul_card_inf (A B : Subgroup G) :
-    Nat.card ↥((A : Set G) * (B : Set G)) * Nat.card ↥(A ⊓ B) =
-      Nat.card ↥A * Nat.card ↥B := by
-  have h1 := Subgroup.card_mul_eq_card_subgroup_mul_card_quotient B (A : Set G)
-  have himg : Nat.card ↥((A : Set G).image ((↑) : G → G ⧸ B)) = B.relIndex A := by
-    have horb : MulAction.orbit ↥A ((1 : G) : G ⧸ B) =
-        (A : Set G).image ((↑) : G → G ⧸ B) := by
-      ext y
-      constructor
-      · rintro ⟨a, rfl⟩
-        exact ⟨(a : G), a.2, by simp [Subgroup.smul_def]⟩
-      · rintro ⟨a, ha, rfl⟩
-        exact ⟨⟨a, ha⟩, by simp [Subgroup.smul_def]⟩
-    have hstab : MulAction.stabilizer ↥A ((1 : G) : G ⧸ B) = B.subgroupOf A := by
-      ext a
-      rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf]
-      have : (a • ((1 : G) : G ⧸ B)) = ((a : G) : G ⧸ B) := by
-        simp [Subgroup.smul_def]
-      rw [this, QuotientGroup.eq]
-      constructor
-      · intro h
-        simpa using B.inv_mem h
-      · intro h
-        simpa using B.inv_mem h
-    have := MulAction.index_stabilizer ↥A ((1 : G) : G ⧸ B)
-    rw [hstab] at this
-    rw [← horb, Nat.card_coe_set_eq, ← this]
-    rfl
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  rw [inf_comm B A] at h2
-  rw [h1, himg]
-  calc Nat.card ↥B * B.relIndex A * Nat.card ↥(A ⊓ B)
-      = Nat.card ↥B * (B.relIndex A * Nat.card ↥(A ⊓ B)) := by ring
-    _ = Nat.card ↥A * Nat.card ↥B := by rw [h2]; ring
 
 omit [Finite G] in
 private lemma centEl_eq_of_mem {S A B : Subgroup G} (hBS : B ≤ S)
@@ -82,7 +25,7 @@ private lemma centEl_eq_of_mem {S A B : Subgroup G} (hBS : B ≤ S)
     obtain ⟨a, haA, b', hb'B, rfl⟩ := hSAB s hsS
     have hcomm : a * b = b * a := by
       have h1 : a * b' * b = b * (a * b') := h
-      have hb'b : b' * b = b * b' := elemAbelian_comm hB hb'B hbB
+      have hb'b : b' * b = b * b' := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB hb'B hbB
       have h2 : (a * b) * b' = (b * a) * b' := by
         calc (a * b) * b' = a * (b * b') := by rw [mul_assoc]
           _ = a * (b' * b) := by rw [hb'b]
@@ -94,7 +37,7 @@ private lemma centEl_eq_of_mem {S A B : Subgroup G} (hBS : B ≤ S)
     · exact B.mul_mem haB hb'B
     · exact absurd ((hcent a haA haB b (hBS hbB)).mp hcomm.symm) hbA
   · intro hsB
-    exact elemAbelian_comm hB hsB hbB
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB hsB hbB
 
 omit [Finite G] in
 private lemma prod_rev {S A B : Subgroup G}
@@ -115,7 +58,7 @@ private lemma not_le_of_nonabelian {S P Q : Subgroup G} (_hPS : P ≤ S) (_hQS :
     intro s hs
     obtain ⟨p, hp, q, hq, rfl⟩ := hS_PQ s hs
     exact Q.mul_mem (hPQ hp) hq
-  exact hxy (elemAbelian_comm hQ (hSle hxS) (hSle hyS))
+  exact hxy (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQ (hSle hxS) (hSle hyS))
 
 omit [Finite G] in
 private lemma inf_le_cen {S A B : Subgroup G} (hAS : A ≤ S) (_hBS : B ≤ S)
@@ -127,8 +70,8 @@ private lemma inf_le_cen {S A B : Subgroup G} (hAS : A ≤ S) (_hBS : B ≤ S)
   rw [Subgroup.mem_centralizer_iff]
   intro s hs
   obtain ⟨a, haA, b, hbB, rfl⟩ := hSAB s hs
-  have hga : g * a = a * g := elemAbelian_comm hA hgA haA
-  have hgb : g * b = b * g := elemAbelian_comm hB hgB hbB
+  have hga : g * a = a * g := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hgA haA
+  have hgb : g * b = b * g := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB hgB hbB
   calc (a * b) * g = a * (b * g) := by rw [mul_assoc]
     _ = a * (g * b) := by rw [hgb]
     _ = (a * g) * b := by rw [← mul_assoc]
@@ -165,10 +108,10 @@ private lemma le_or_le_of_elemAbelian {S A B : Subgroup G} (_hAS : A ≤ S) (hBS
     intro e heE
     have heS : e ∈ S := hES heE
     obtain ⟨a, haA, b, hbB, rfl⟩ := hSAB e heS
-    have he2 : (a * b) * (a * b) = 1 := mul_self_eq_one_of_mem hE heE
-    have ha2 : a * a = 1 := mul_self_eq_one_of_mem hA haA
-    have hb2 : b * b = 1 := mul_self_eq_one_of_mem hB hbB
-    have hcomm : a * b = b * a := mul_comm_of_sq_eq_one ha2 hb2 he2
+    have he2 : (a * b) * (a * b) = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hE heE
+    have ha2 : a * a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA haA
+    have hb2 : b * b = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hbB
+    have hcomm : a * b = b * a := comm_of_mul_self_eq_one ha2 hb2 he2
     by_cases haB : a ∈ B
     · exact Or.inr (B.mul_mem haB hbB)
     · exact Or.inl (A.mul_mem haA ((hcent a haA haB b (hBS hbB)).mp hcomm.symm))
@@ -246,8 +189,8 @@ private lemma centEl_card_le_of {S P Q : Subgroup G} (hPS : P ≤ S) (_hQS : Q �
         exact hxS
       obtain ⟨p, hpP, q, hqQ, hxeq⟩ := Set.mem_mul.mp hxPQ
       rw [← hxeq]
-      have hgp : g * p = p * g := elemAbelian_comm hP hgP hpP
-      have hgq : g * q = q * g := elemAbelian_comm hQ hgQ hqQ
+      have hgp : g * p = p * g := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hP hgP hpP
+      have hgq : g * q = q * g := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQ hgQ hqQ
       calc g * (p * q) = (g * p) * q := by rw [mul_assoc]
         _ = (p * g) * q := by rw [hgp]
         _ = p * (g * q) := by rw [← mul_assoc]

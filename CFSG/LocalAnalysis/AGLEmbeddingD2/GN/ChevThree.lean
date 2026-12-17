@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.GNQuotient
 import CFSG.LieType.SeitzGeneration.ExcPlanePair
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -105,7 +106,7 @@ theorem gnCentre_of_cover (hG : KFactChevGenCentre) (hX : GNSetting X T)
     have hzp : z ^ p = 1 := by rw [← hzo]; exact pow_orderOf_eq_one z
     have hyp : y ^ p = 1 := by rw [← hyo]; exact pow_orderOf_eq_one y
     have hE := CFSG.LieType.SeitzGeneration.isElemAbelian_closure_pair (p := p) hcomm hzp hyp
-    have hcard := CFSG.LieType.SeitzGeneration.card_closure_pair_sq hp hcomm hzo hyo hind
+    have hcard := card_closure_pair_sq hp hcomm hzo hyo hind
     have hEA : Subgroup.closure ({z, y} : Set (X ⧸ gnC T)) ≤ A := by
       rw [Subgroup.closure_le]
       rintro w (rfl | rfl)

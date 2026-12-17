@@ -14,11 +14,6 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-omit [Finite Γ] in
-theorem conjSub_sup' (g : Γ) (A B : Subgroup Γ) :
-    conjSub g (A ⊔ B) = conjSub g A ⊔ conjSub g B :=
-  Subgroup.map_sup _ _ _
-
 theorem commutator_mem_centralizer_opResidual {G T E P V W X : Subgroup Γ} (hG : CharTwo G)
     (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E) (hVQ : V ≤ pCoreOf 2 G)
     (hGV : G ≤ Subgroup.normalizer (V : Set Γ)) (hne : ⁅E, V⁆ ≠ ⊥) (hTP : IsSylowOf 2 T P)
@@ -90,7 +85,7 @@ theorem commutator_mem_centralizer_opResidual {G T E P V W X : Subgroup Γ} (hG 
   have hTn : T ≤ Subgroup.normalizer (C' : Set Γ) := by
     have key : ∀ t ∈ T, conjSub t C' ≤ C' := by
       intro t ht
-      rw [hC', conjSub_sup', conjSub_iSup]
+      rw [hC', RonanE111.wr_conjSub_sup, conjSub_iSup]
       refine sup_le ?_ (iSup_le fun s => ?_)
       · rw [conjSub_eq_of_mem_normalizer (le_normalizer_opResidual' P (hTP' ht))]
         exact le_sup_left
@@ -98,7 +93,7 @@ theorem commutator_mem_centralizer_opResidual {G T E P V W X : Subgroup Γ} (hG 
         exact le_sup_of_le_right
           (le_iSup (fun s : ↥T => conjSub (s : Γ) E) ⟨t * s, T.mul_mem ht s.2⟩)
     intro t ht
-    exact BHS.mem_normalizer_of_conjSub_le (key t ht) (key t⁻¹ (T.inv_mem ht))
+    exact FourTwoTools.mem_normalizer_of_conjSub_le (key t ht) (key t⁻¹ (T.inv_mem ht))
   have hGC' : G ≤ T ⊔ C' := by
     refine hPE.trans (sup_le ?_ (hEC'.trans le_sup_right))
     refine (le_sup_opResidual hTP).trans (sup_le le_sup_left ?_)

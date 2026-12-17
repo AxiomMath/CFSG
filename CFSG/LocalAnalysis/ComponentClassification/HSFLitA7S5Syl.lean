@@ -37,9 +37,9 @@ theorem card_normalizer (I : S.Inst) :
 theorem factorization_normalizer (I : S.Inst) :
     (Nat.card (normalizer (I.E : Set X))).factorization 2 = 7 := by
   have hpos : Nat.card (centralizer (I.E : Set X)) ≠ 0 := Nat.card_pos.ne'
-  rw [H.card_normalizer I, mul_comm, Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply,
+  rw [H.card_normalizer I, mul_comm, Nat.factorization_mul hpos (by norm_num), add_apply,
     I.factorization_centralizer, show (24 : ℕ) = 2 ^ 3 * 3 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp [Nat.factorization_eq_zero_of_not_dvd]
 

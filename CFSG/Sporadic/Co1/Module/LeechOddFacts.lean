@@ -6,6 +6,12 @@ public import CFSG.Sporadic.Co1.Module.OddCent
 public import CFSG.Monster.GMS.Leech.Linear
 import all CFSG.Sporadic.Co1.Module.OddGroup
 import all CFSG.Sporadic.Co1.Module.OddFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.Co1M.C10071Y
+import Certificates.Kernel.Co1M.C10071Z
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,12 +44,12 @@ theorem noTwo_facts :
     ∀ v : Vec24, rho3 • v = v → sRep 1 • v = v →
     v ∉ MulAction.orbit Jmat v₂ := by
   intro v h1 h2 hv
-  obtain ⟨x, hx, rfl⟩ := exists_toVecD v
+  obtain ⟨x, hx, rfl⟩ := KC.Co1Orb.toVecD_surj24 v
   have hmem : x ∈ vecsOne := by
     unfold vecsOne
     rw [mem_vecs_iff]
     exact ⟨hx, (smul_reg_iff 27 _).1 h1, (smul_reg_iff _ _).1 h2⟩
-  have h := noTwoOK_true
+  have h := CertificateChecks.KernelCo1M.c71_noTwo
   simp only [noTwoOK, List.all_eq_true, Bool.not_eq_true'] at h
   have h2' := h x hmem
   have h3 := (isT2_iff x hx).2 hv
@@ -75,7 +81,7 @@ theorem disj_facts :
 
     ∀ y ∈ Hst, y ∈ Subgroup.centralizer ({rho3} : Set NativeSporadic.Co1) →
     y ∈ Subgroup.centralizer ({sRep 1} : Set NativeSporadic.Co1) → ¬ IsConj rho3 y :=
-  disj_facts_lit zOneLit_true (card_Zst 1)
+  disj_facts_lit CertificateChecks.KernelCo1M.c71_zOne (card_Zst 1)
 
 theorem isT4'_iff
     (x : ℕ) (hx : x < 2 ^ 24) :
@@ -83,36 +89,25 @@ theorem isT4'_iff
   rw [isT4']
   exact type4N_iff x hx
 
-theorem mem_vecsTwo_iff (x : ℕ) :
-    x ∈ vecsTwo ↔ x < 2 ^ 24 ∧ rho3 • toVecD 24 x = toVecD 24 x ∧
-      sRep 2 • toVecD 24 x = toVecD 24 x := by
-  unfold vecsTwo
-  rw [mem_vecs_iff]
-  constructor
-  · rintro ⟨hx, h1, h2⟩
-    exact ⟨hx, (smul_reg_iff 27 _).2 h1, (smul_reg_iff _ _).2 h2⟩
-  · rintro ⟨hx, h1, h2⟩
-    exact ⟨hx, (smul_reg_iff 27 _).1 h1, (smul_reg_iff _ _).1 h2⟩
-
 theorem cover_facts :
     ∀ u : Vec24, rho3 • u = u → sRep 2 • u = u →
     u ∈ MulAction.orbit Jmat v₂ →
     ∃ ω : Vec24, rho3 • ω = ω ∧ sRep 2 • ω = ω ∧ ω ∈ MulAction.orbit Jmat v₄ ∧
       u + ω ∈ MulAction.orbit Jmat v₂ := by
   intro u h1 h2 hu
-  obtain ⟨x, hx, rfl⟩ := exists_toVecD u
+  obtain ⟨x, hx, rfl⟩ := KC.Co1Orb.toVecD_surj24 u
   have hw : x ∈ w2List := by
     unfold w2List
     rw [List.mem_filter]
-    exact ⟨(mem_vecsTwo_iff x).2 ⟨hx, h1, h2⟩, (isT2_iff x hx).2 hu⟩
-  have h := coverOK_true
+    exact ⟨(CFSG.Sporadic.Co1.Module.Odd.mem_vecsTwo_lit x).2 ⟨hx, h1, h2⟩, (isT2_iff x hx).2 hu⟩
+  have h := CertificateChecks.KernelCo1M.c71_cover
   simp only [coverOK, List.all_eq_true, List.any_eq_true] at h
   obtain ⟨y, hy, hxy⟩ := h x hw
   have hy' : y ∈ vecsTwo ∧ isT4' y = true := by
     unfold f4List at hy
     rw [List.mem_filter] at hy
     exact hy
-  obtain ⟨hy24, hy1, hy2⟩ := (mem_vecsTwo_iff y).1 hy'.1
+  obtain ⟨hy24, hy1, hy2⟩ := (CFSG.Sporadic.Co1.Module.Odd.mem_vecsTwo_lit y).1 hy'.1
   refine ⟨toVecD 24 y, hy1, hy2, (isT4'_iff y hy24).1 hy'.2, ?_⟩
   rw [← toVecD_xor]
   exact (isT2_iff _ (Nat.xor_lt_two_pow hx hy24)).1 hxy
@@ -132,7 +127,7 @@ theorem triple_facts :
     ∃ u₁ u₂ : Vec24, rho3 • u₁ = u₁ ∧ sRep 2 • u₁ = u₁ ∧
     rho3 • u₂ = u₂ ∧ sRep 2 • u₂ = u₂ ∧ u₁ ∈ MulAction.orbit Jmat v₂ ∧
     u₂ ∈ MulAction.orbit Jmat v₂ ∧ u₁ + u₂ ∈ MulAction.orbit Jmat v₄ := by
-  have h := tripleOK_true
+  have h := CertificateChecks.KernelCo1M.c71_triple
   unfold tripleOK at h
   simp only [List.any_eq_true] at h
   obtain ⟨x, hx, y, hy, hxy⟩ := h
@@ -142,8 +137,8 @@ theorem triple_facts :
     exact List.mem_filter.1 hx
   obtain ⟨hx1, hx2⟩ := hw x hx
   obtain ⟨hy1, hy2⟩ := hw y hy
-  obtain ⟨hx24, hxa, hxb⟩ := (mem_vecsTwo_iff x).1 hx1
-  obtain ⟨hy24, hya, hyb⟩ := (mem_vecsTwo_iff y).1 hy1
+  obtain ⟨hx24, hxa, hxb⟩ := (CFSG.Sporadic.Co1.Module.Odd.mem_vecsTwo_lit x).1 hx1
+  obtain ⟨hy24, hya, hyb⟩ := (CFSG.Sporadic.Co1.Module.Odd.mem_vecsTwo_lit y).1 hy1
   refine ⟨toVecD 24 x, toVecD 24 y, hxa, hxb, hya, hyb, (isT2_iff x hx24).1 hx2,
     (isT2_iff y hy24).1 hy2, ?_⟩
   rw [← toVecD_xor]
@@ -155,7 +150,7 @@ theorem outer_facts :
     Subgroup.centralizer ({sRep 2} : Set NativeSporadic.Co1), IsConj rho3 y →
     ∃ u v : Vec24, rho3 • v = v ∧ sRep 2 • v = v ∧ v ∈ MulAction.orbit Jmat v₄ ∧
       y • u + u = v :=
-  outer_facts_lit zTwoLit_true.1 outerLit_true (card_Zst 2)
+  outer_facts_lit zTwoLit_true.1 CertificateChecks.KernelCo1M.c71_outer (card_Zst 2)
 
 theorem co1Orbit_zero_eq : co1Orbit 0 = MulAction.orbit Jmat v₂ := by
   rw [← range_co1Act v₂]
@@ -199,20 +194,6 @@ theorem fix4_trans
         _ = sRep k := by group
     exact mul_inv_eq_iff_eq_mul.1 this
   · rw [mul_smul, MulAction.mem_stabilizer_iff.1 hn]
-
-theorem exists_fixedPoint_of_involutive {α : Type*} [Finite α] (f : α → α)
-    (hf : Function.Involutive f) (hodd : Odd (Nat.card α)) : ∃ a, f a = a := by
-  have : Fintype α := Fintype.ofFinite α
-  have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnd : ¬ 2 ∣ Fintype.card α := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hodd)
-  have hσ : (hf.toPerm f) ^ 2 ^ 1 = 1 := by
-    ext a
-    show f (f a) = a
-    exact hf a
-  obtain ⟨a, ha⟩ := Equiv.Perm.exists_fixed_point_of_prime hnd hσ
-  exact ⟨a, ha⟩
 
 @[expose] def fixed4 (k : Fin 3) : Set Vec24 :=
   {ω | ω ∈ MulAction.orbit NativeSporadic.Co1 omega0 ∧ rho3 • ω = ω ∧ sRep k • ω = ω}
@@ -293,7 +274,7 @@ theorem exists_conj_base
   obtain ⟨g₁, hg₁, hg₁s⟩ := (oddPf_rho3 card_cent_rho3).2.2.1 k (sRep k) (x₀⁻¹ * s * x₀)
     (sRep_conj k) hconj' hcf0 hcf' htype ht'
   refine ⟨x₀ * g₁, ?_, ?_⟩
-  · have := conj_eq_of_mem_centralizer (G := NativeSporadic.Co1) hg₁
+  · have := conj_iota_eq (G := NativeSporadic.Co1) hg₁
     calc x₀ * g₁ * rho3 * (x₀ * g₁)⁻¹ = x₀ * (g₁ * rho3 * g₁⁻¹) * x₀⁻¹ := by group
       _ = r := by rw [this, hx₀]
   · calc x₀ * g₁ * sRep k * (x₀ * g₁)⁻¹ = x₀ * (g₁ * sRep k * g₁⁻¹) * x₀⁻¹ := by group
@@ -327,27 +308,15 @@ theorem isConj_rho3_of_twoA
     {y : NativeSporadic.Co1} (hy : IsCo1TwoA y) : IsConj rho3 y :=
   CFSG.Monster.GMS.co1InvolutionFacts.2.2 rho3 y isCo1TwoA_rho3.1 hy.1 isCo1TwoA_rho3.2 hy.2
 
-theorem mem_fix_pair_iff (g r s : NativeSporadic.Co1) (v : Vec24) :
-    v ∈ co1Fix (g * r * g⁻¹) ∩ co1Fix (g * s * g⁻¹) ↔
-      g⁻¹ • v ∈ co1Fix r ∩ co1Fix s := by
-  show ((g * r * g⁻¹) • v = v ∧ (g * s * g⁻¹) • v = v) ↔
-    (r • g⁻¹ • v = g⁻¹ • v ∧ s • g⁻¹ • v = g⁻¹ • v)
-  rw [mem_fix_conj_iff, mem_fix_conj_iff]
-
 theorem threeC_no_two
     {r s : NativeSporadic.Co1} (h : OddPairHyp r s) (ht : Co1OddType r s 1) :
     ∀ v ∈ co1Fix r ∩ co1Fix s, v ∉ co1Orbit 0 := by
   obtain ⟨g, rfl, rfl⟩ := exists_conj_base h.twoA h.conj h.ne h.four ht
   intro v hv hv0
-  have hv' := (mem_fix_pair_iff g rho3 (sRep 1) v).1 hv
+  have hv' := (mem_W_conj_iff' g rho3 (sRep 1) v).1 hv
   refine noTwo_facts (g⁻¹ • v) hv'.1 hv'.2 ?_
   rw [← co1Orbit_zero_eq]
   exact CFSG.Monster.GMS.Leech.co1Act_mem_co1Orbit hv0 g⁻¹
-
-theorem mul_self_of_orderOf_two {M : Type*} [Monoid M] {y : M} (h : orderOf y = 2) :
-    y * y = 1 := by
-  have := pow_orderOf_eq_one y
-  rwa [h, pow_two] at this
 
 theorem threeC_no_twoA_base
     {y : NativeSporadic.Co1}
@@ -371,7 +340,7 @@ theorem threeC_no_twoA
     (mem_centralizer_conj_iff g rho3 y).1 (Subgroup.mem_inf.1 hy).1
   have hys : g⁻¹ * y * g ∈ Subgroup.centralizer ({sRep 1} : Set NativeSporadic.Co1) :=
     (mem_centralizer_conj_iff g (sRep 1) y).1 (Subgroup.mem_inf.1 hy).2
-  have hyy : y * y = 1 := mul_self_of_orderOf_two (M := NativeSporadic.Co1) hy2A.1
+  have hyy : y * y = 1 := sq_of_order_two (M := NativeSporadic.Co1) hy2A.1
   have hyy' : (g⁻¹ * y * g) * (g⁻¹ * y * g) = 1 := by
     have e : (g⁻¹ * y * g) * (g⁻¹ * y * g) = g⁻¹ * (y * y) * g := by group
     rw [e, hyy]
@@ -480,11 +449,6 @@ theorem fiveA_outer_base
   have e : z⁻¹ * (z * y * z⁻¹) = y * z⁻¹ := by group
   rw [← h4, smul_add_vec, ← mul_smul (z⁻¹) (z * y * z⁻¹) u, e, mul_smul]
 
-theorem fiveA_triple_base :
-    ∃ u₁ u₂ : Vec24, rho3 • u₁ = u₁ ∧ sRep 2 • u₁ = u₁ ∧
-    rho3 • u₂ = u₂ ∧ sRep 2 • u₂ = u₂ ∧ u₁ ∈ MulAction.orbit Jmat v₂ ∧
-    u₂ ∈ MulAction.orbit Jmat v₂ ∧ u₁ + u₂ ∈ MulAction.orbit Jmat v₄ := triple_facts
-
 theorem smul_mem_co1Orbit_zero (g : NativeSporadic.Co1) (v : Vec24) :
     g • v ∈ co1Orbit 0 ↔ v ∈ co1Orbit 0 := by
   rw [co1Orbit_zero_eq]
@@ -509,8 +473,8 @@ theorem fiveA_trans
         CFSG.Monster.GMS.co1Act z u = u' := by
   obtain ⟨g, rfl, rfl⟩ := exists_conj_base h.twoA h.conj h.ne h.four ht
   intro u hu u' hu' hu0 hu0'
-  have hv := (mem_fix_pair_iff g rho3 (sRep 2) u).1 hu
-  have hv' := (mem_fix_pair_iff g rho3 (sRep 2) u').1 hu'
+  have hv := (mem_W_conj_iff' g rho3 (sRep 2) u).1 hu
+  have hv' := (mem_W_conj_iff' g rho3 (sRep 2) u').1 hu'
   have ho : g⁻¹ • u ∈ MulAction.orbit Jmat v₂ := by
     rw [← co1Orbit_zero_eq]
     exact (smul_mem_co1Orbit_zero g⁻¹ u).2 hu0
@@ -539,7 +503,7 @@ theorem fiveA_outer
     (mem_centralizer_conj_iff g rho3 y).1 (Subgroup.mem_inf.1 hy).1
   have hys : g⁻¹ * y * g ∈ Subgroup.centralizer ({sRep 2} : Set NativeSporadic.Co1) :=
     (mem_centralizer_conj_iff g (sRep 2) y).1 (Subgroup.mem_inf.1 hy).2
-  have hyy : y * y = 1 := mul_self_of_orderOf_two (M := NativeSporadic.Co1) hy2A.1
+  have hyy : y * y = 1 := sq_of_order_two (M := NativeSporadic.Co1) hy2A.1
   have hyy' : (g⁻¹ * y * g) * (g⁻¹ * y * g) = 1 := by
     have e : (g⁻¹ * y * g) * (g⁻¹ * y * g) = g⁻¹ * (y * y) * g := by group
     rw [e, hyy]
@@ -548,7 +512,7 @@ theorem fiveA_outer
   obtain ⟨u, v, h1, h2, h3, h4⟩ := fiveA_outer_base (Subgroup.mem_inf.2 ⟨hyρ, hys⟩) hyy'
     ((isConj_rho3_of_twoA hy2A).trans hc1)
   refine ⟨g • u, g • v, ?_, ?_, ?_⟩
-  · rw [mem_fix_pair_iff, inv_smul_smul]
+  · rw [mem_W_conj_iff', inv_smul_smul]
     exact ⟨h1, h2⟩
   · rw [co1Orbit_two_eq]
     exact (smul_mem_orbit_Jmat g v₄ v).2 h3
@@ -562,11 +526,11 @@ theorem fiveA_triple
       u₁ + u₂ ∈ co1Fix r ∩ co1Fix s ∧ u₁ ∈ co1Orbit 0 ∧ u₂ ∈ co1Orbit 0 ∧
       u₁ + u₂ ∈ co1Orbit 2 := by
   obtain ⟨g, rfl, rfl⟩ := exists_conj_base h.twoA h.conj h.ne h.four ht
-  obtain ⟨u₁, u₂, h1, h2, h3, h4, h5, h6, h7⟩ := fiveA_triple_base
+  obtain ⟨u₁, u₂, h1, h2, h3, h4, h5, h6, h7⟩ := CFSG.Sporadic.Co1.Module.Odd.triple_facts
   have hs : ∀ {v : Vec24}, rho3 • v = v → sRep 2 • v = v →
       g • v ∈ co1Fix (g * rho3 * g⁻¹) ∩ co1Fix (g * sRep 2 * g⁻¹) := by
     intro v hv1 hv2
-    rw [mem_fix_pair_iff, inv_smul_smul]
+    rw [mem_W_conj_iff', inv_smul_smul]
     exact ⟨hv1, hv2⟩
   refine ⟨g • u₁, g • u₂, hs h1 h2, hs h3 h4, ?_, ?_, ?_, ?_⟩
   · rw [← smul_add_vec]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,20 +66,20 @@ omit [Finite Y] in
 theorem TightActs3.map_equiv (h : TightActs3 R t) : TightActs3 (R.map e.toMonoidHom) (e t) := by
   obtain ⟨x, k, hxC, hx3, r, hr, hxr⟩ := h
   refine ⟨e x, k, ?_, by rw [← map_pow, hx3, map_one], e r, Subgroup.mem_map_of_mem _ hr, ?_⟩
-  · rw [← map_centralizer_singleton e t]
+  · rw [← lmap_centralizer e t]
     exact Subgroup.mem_map_of_mem _ hxC
   · rw [oddCoreImg_map_equiv e, ← map_commutatorElement]
-    exact fun hmem => hxr ((mem_map_equiv_iff e).mp hmem)
+    exact fun hmem => hxr ((lmap_mem_iff e).mp hmem)
 
 omit [Finite Y] in
 theorem GoodThreeElement.of_map_equiv (h : GoodThreeElement (R.map e.toMonoidHom) (e t)) :
     GoodThreeElement R t := by
   obtain ⟨x', k, hxC, hx3, ⟨r', hr', hxr⟩, hD⟩ := h
   obtain ⟨x, rfl⟩ := e.surjective x'
-  have hC := map_centralizer_singleton e t
+  have hC := lmap_centralizer e t
   refine ⟨x, k, ?_, ?_, ?_, ?_⟩
   · rw [← hC] at hxC
-    exact (mem_map_equiv_iff e).mp hxC
+    exact (lmap_mem_iff e).mp hxC
   · apply e.injective
     rw [map_pow, hx3, map_one]
   · obtain ⟨r, hr, rfl⟩ := hr'
@@ -95,7 +97,7 @@ theorem GoodThreeElement.of_map_equiv (h : GoodThreeElement (R.map e.toMonoidHom
       rw [map_commutatorElement] at this
       exact this)
     rw [← hC, oddCoreImg_map_equiv e, ← map_commutatorElement] at h1
-    exact (mem_map_equiv_iff e).mp h1
+    exact (lmap_mem_iff e).mp h1
 
 theorem TightEx.of_map_equiv {S' : Sylow 2 ↥(R.map e.toMonoidHom)}
     (h : TightEx Y' (R.map e.toMonoidHom) S' (e t)) : TightEx Y R S t := by

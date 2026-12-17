@@ -16,41 +16,6 @@ open CFSG.RankThree.Chevalley CFSG.RankThree.Classical CFSG.RankThree.PartOne.KE
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.HardMathSupport.Timmesfeld.Torality
 
-private theorem ggKGEc_ggKGExcY_injective
-    {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
-    {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E) :
-    Function.Injective (ggKGExcY F) := by
-  intro x y hxy
-  have h : baseChangeGL (algebraMap K (AlgebraicClosure K)) (x : ModGL τ K) =
-      baseChangeGL (algebraMap K (AlgebraicClosure K)) (y : ModGL τ K) := by
-    have h' := hxy
-    rw [ggKGExcY_apply, ggKGExcY_apply] at h'
-    exact mul_left_cancel (mul_right_cancel h')
-  exact Subtype.ext (baseChangeGL_injective (algebraMap K (AlgebraicClosure K)) h)
-
-private theorem ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
-    {τ : Tag} {L : Type} [Field L] {g : ModGL τ L} (hg : g ∈ torusGroup τ L) :
-    ∃ b : Fin τ.rank → Lˣ, rootDiagUnit τ b = g := by
-  refine Subgroup.closure_induction (p := fun g _ => ∃ b : Fin τ.rank → Lˣ, rootDiagUnit τ b = g)
-    ?_ ?_ ?_ ?_ hg
-  · rintro x ⟨⟨i, u⟩, rfl⟩
-    exact ⟨fun j => u ^ τ.cartan i j, (torusElt_eq_rootDiagUnit i u).symm⟩
-  · exact ⟨1, rootDiagUnit_one⟩
-  · rintro x y _ _ ⟨b, rfl⟩ ⟨c, rfl⟩
-    exact ⟨b * c, by rw [rootDiagUnit_mul]⟩
-  · rintro x _ ⟨b, rfl⟩
-    exact ⟨b⁻¹, map_inv (rootDiagUnitHom τ L) b⟩
-
-private theorem ggKGEc_rootChar_pow
-    {τ : Tag} {L : Type} [Field L] (b : Fin τ.rank → Lˣ) (n : ℕ) (v : Fin τ.rank → ℤ) :
-    rootChar (b ^ n) v = (rootChar b v) ^ n := by
-  simp only [rootChar, Pi.pow_apply]
-  rw [← Finset.prod_pow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← zpow_natCast (b i) n, ← zpow_natCast (b i ^ (v i)) n, ← zpow_mul, ← zpow_mul]
-  congr 1
-  ring
-
 private theorem ggKGEc_SL2_mem_map_of_fixed
     {K : Type} [Field K] [Finite K] {L : Type} [Field L] [Algebra K L]
     (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card K)
@@ -100,13 +65,13 @@ private theorem ggKGEc_mem_Lhat_of_fixed
   refine ⟨rootSL2 τ K γ M₀, ⟨M₀, rfl⟩, ?_⟩
   rw [baseChangeGL_rootSL2_of_field, hM₀]
 
-private theorem ggKGEc_weylTuple_rootReflection
+public theorem ggKGEc_weylTuple_rootReflection
     {τ : Tag} {L : Type} [Field L] {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
     {b : Fin τ.rank → Lˣ} (hχ : rootChar b γ = 1) :
     weylTuple (rootReflection γ) b = b := by
   funext i
   rw [weylTuple, inv_eq_of_mul_eq_one_right (rootReflection_mul_self hγ),
-    rootReflection_smul hγ (Pi.single i 1), rootChar_sub, rootChar_zsmul, hχ, one_zpow,
+    rootReflection_smul hγ (Pi.single i 1), rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hχ, one_zpow,
     inv_one, mul_one]
   simpa using rootChar_nsmul_single b i 1
 
@@ -154,42 +119,7 @@ private theorem ggKGEc_hyp_coord_surj
     exact mul_inv_eq_iff_eq_mul.mp hconj
   exact ⟨e, hmem, heq'⟩
 
-private theorem ggKGEc_rootSpan_pair
-    {τ : Tag} {L : Type} [Field L] {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
-    rootRankOneGroup τ L γ = rootSpan τ L ({γ, -γ} : Set (Fin τ.rank → ℤ)) := by
-  have hpair : rootSpan τ L ({γ, -γ} : Set (Fin τ.rank → ℤ)) =
-      rootSubgroup τ L γ ⊔ rootSubgroup τ L (-γ) := by
-    apply le_antisymm
-    · rw [rootSpan]
-      refine iSup_le fun α => iSup_le fun hα => ?_
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hα
-      rcases hα with rfl | rfl
-      · exact le_sup_left
-      · exact le_sup_right
-    · refine sup_le ?_ ?_
-      · exact le_iSup_of_le γ (le_iSup_of_le (by simp) le_rfl)
-      · exact le_iSup_of_le (-γ) (le_iSup_of_le (by simp) le_rfl)
-  rw [rootRankOneGroup, range_rootSL2_of_isRoot hγ, hpair]
-
-private theorem ggKGEc_torusGroup_le_normalizer
-    {τ : Tag} {L : Type} [Field L] {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
-    torusGroup τ L ≤ Subgroup.normalizer
-      ((rootRankOneGroup τ L γ : Subgroup (ModGL τ L)) : Set (ModGL τ L)) := by
-  rw [ggKGEc_rootSpan_pair hγ]
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, u⟩, rfl⟩
-  change torusElt τ L i u ∈ Subgroup.normalizer
-    ((rootSpan τ L ({γ, -γ} : Set (Fin τ.rank → ℤ)) : Subgroup (ModGL τ L)) : Set (ModGL τ L))
-  rw [torusElt_eq_rootDiagUnit]
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
-  refine map_rootSpan_of_forall ?_
-  intro α hα
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hα
-  rcases hα with rfl | rfl
-  · exact map_conj_rootDiagUnit_rootSubgroup _ hγ
-  · exact map_conj_rootDiagUnit_rootSubgroup _ (IsRoot.neg hγ)
-
-private theorem ggKGEc_canonicalRep_mem_normalizer
+public theorem ggKGEc_canonicalRep_mem_normalizer
     {τ : Tag} {L : Type} [Field L] {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
     {w : WeylGroup τ} (hw : w = 1 ∨ w = rootReflection γ) :
     canonicalRep (coxeterSystem τ) L w ∈ Subgroup.normalizer
@@ -197,7 +127,7 @@ private theorem ggKGEc_canonicalRep_mem_normalizer
   rcases hw with rfl | hw
   · rw [canonicalRep_one]
     exact Subgroup.one_mem _
-  · rw [hw, ggKGEc_rootSpan_pair hγ]
+  · rw [hw, HardMathSupport.Timmesfeld.LangTorus.rootRankOneGroup_eq_rootSpan_pair hγ]
     have hS : (fun α : Fin τ.rank → ℤ => rootReflection γ • α) ''
         ({γ, -γ} : Set (Fin τ.rank → ℤ)) = ({γ, -γ} : Set (Fin τ.rank → ℤ)) := by
       ext α
@@ -272,11 +202,11 @@ theorem ggKGExcJ_le_centralizer
       _ = rootChar b ((rootReflection γ)⁻¹ • γ) := rootChar_weylTuple (rootReflection γ) b γ
       _ = rootChar b (rootReflection γ • γ) := by rw [hinv]
       _ = rootChar b (-γ) := by rw [rootReflection_smul_self hγ]
-      _ = (rootChar b γ)⁻¹ := rootChar_neg' b γ
+      _ = (rootChar b γ)⁻¹ := ClassicalInvolution.G2D4Models.rootChar_neg_inv b γ
   have hχ2 : rootChar b γ * rootChar b γ = 1 :=
     (eq_inv_iff_mul_eq_one).1 hχinv
   have hχpow : (rootChar b γ) ^ p = 1 := by
-    rw [← ggKGEc_rootChar_pow b p γ, hbp]
+    rw [← LieType.Chevalley.rootChar_pow b p γ, hbp]
     simp [rootChar]
   have hχ : rootChar b γ = 1 := by
     have h2 : orderOf (rootChar b γ) ∣ 2 :=
@@ -307,7 +237,7 @@ theorem ggKGExcJ_le_centralizer
       simpa [mul_assoc] using this
     rw [← hb]
     exact h1
-  exact ggKGEc_ggKGExcY_injective F (by rw [map_mul, map_mul, hYcomm])
+  exact ggKGEj_Y_injective F (by rw [map_mul, map_mul, hYcomm])
 
 private def ggKGEc_Sγ (K : Type) [Field K] (p : ℕ) (τ : Tag) (γ : Fin τ.rank → ℤ) : Type :=
   {b : Fin τ.rank → (AlgebraicClosure K)ˣ // (∀ i, b i ^ p = 1) ∧ rootChar b γ = 1}
@@ -388,8 +318,8 @@ theorem ggKGExcJ_subnormal
       ((rootRankOneGroup τ (AlgebraicClosure K) γ : Subgroup (ModGL τ (AlgebraicClosure K))) :
         Set (ModGL τ (AlgebraicClosure K))) := by
     rw [familyGroup, hfker] at hm
-    refine (sup_le (ggKGEc_torusGroup_le_normalizer hγ) ?_) hm
-    rw [← ggKGEc_rootSpan_pair hγ]
+    refine (sup_le (RankThree.PartOne.KE.torusGroup_le_normalizer_rootRankOneGroup hγ) ?_) hm
+    rw [← HardMathSupport.Timmesfeld.LangTorus.rootRankOneGroup_eq_rootSpan_pair hγ]
     exact Subgroup.le_normalizer
   have hnorm : ggKGExcY F c ∈ Subgroup.normalizer
       ((rootRankOneGroup τ (AlgebraicClosure K) γ : Subgroup (ModGL τ (AlgebraicClosure K))) :
@@ -429,7 +359,7 @@ theorem ggKGExcJ_layer
   have haE : a ∈ E := (Subgroup.mem_inf.1 ha).1
   have hap : a ^ p = 1 := ((F.mem_iff a).1 haE).1
   have hJperf : ⁅ggKGExcJ F γ, ggKGExcJ F γ⁆ = ggKGExcJ F γ :=
-    LayerFacts.ggCommutator_eq_of_isQuasisimple (ggKGExcJ_quasisimple hτ F hw hγ hq)
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (ggKGExcJ_quasisimple hτ F hw hγ hq)
   have hJle : ggKGExcJ F γ ≤ Subgroup.centralizer ({a} : Set (adjointGroup τ K)) :=
     (ggKGExcJ_le_centralizer hp hp3 F hγ).trans
       (Subgroup.centralizer_le (by rintro x rfl; exact ha))

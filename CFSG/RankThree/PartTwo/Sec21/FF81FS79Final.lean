@@ -75,7 +75,7 @@ theorem FS79Hyp.eq_oddCore_mul_nor (h : FS79Hyp b t b₁ b₂ J) (hb : b ∈ CFS
     rw [conjBy, Subgroup.card_map_of_injective (MulAut.conj g).injective, Nat.card_zpowers,
       h.ord_b]
     simp
-  obtain ⟨k, hkO, hk⟩ := L14.exists_conj_le_sylowOf hsyl hconj hp
+  obtain ⟨k, hkO, hk⟩ := FF79.exists_conj_le_sylowOf hsyl hconj hp
   refine ⟨k⁻¹, O.inv_mem hkO, k * g, ?_, by group⟩
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
   have hx' : g * x * g⁻¹ ∈ conjBy g (Subgroup.zpowers b) := ⟨x, hx, rfl⟩
@@ -93,7 +93,7 @@ theorem FS79Hyp.exists_normal_three_complement (h : FS79Hyp b t b₁ b₂ J)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set O : Subgroup H := CFSG.oddCore H with hO
   have hOn : O.Normal := CFSG.oddCore_normal H
-  have hOodd : Odd (Nat.card O) := odd_card_oddCore' H
+  have hOodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
   have hsyl := h.isSylowOf_zpowers_oddCore hb
   have hbO : Subgroup.zpowers b ≤ O := Subgroup.zpowers_le.mpr hb
   set A : Subgroup ↥O := (Subgroup.zpowers b).subgroupOf O with hA

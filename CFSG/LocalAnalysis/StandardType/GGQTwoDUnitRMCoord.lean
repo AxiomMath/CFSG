@@ -69,7 +69,7 @@ theorem qtwoUnitCoords_rmBaseCoord {Bs : Subgroup G} {x : G} {L : Subgroup G}
     exact h
   · obtain ⟨σ, hσ⟩ := ε.surjective ⟨a, ha⟩
     have hmem : dPerm m σ ∈ dEvenStab m (fun _ => 1) :=
-      show dPerm m σ ∈ dEven m ∧ _ from ⟨dPerm_mem_dEven m σ, qtwoDB32_dPerm_const σ 1⟩
+      show dPerm m σ ∈ dEven m ∧ _ from ⟨dPerm_mem_dEven m σ, qtwoDRMStab_dPerm_const σ 1⟩
     refine ⟨dPerm m σ, hmem, fun s => ?_⟩
     have h := hc.perm σ s
     rw [hσ] at h

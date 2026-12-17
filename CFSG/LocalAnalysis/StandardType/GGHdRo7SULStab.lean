@@ -15,16 +15,6 @@ open CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma hdRo7SULStabAux_normalizes
-    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K)
-    (hnc : ∃ S : Subgroup G, S ≤ L ∧ IsPGroup p S ∧ ¬ IsCyclic S)
-    (hx : x ∈ Bs) {ψ : MulAut ↥Bs} (hψ : ψ ∈ ggAutomizer ⊤ Bs)
-    (hψx : ψ ⟨x, hx⟩ = ⟨x, hx⟩) :
-    ∀ φ ∈ ggAutomizer L Bs, ψ * φ * ψ⁻¹ ∈ ggAutomizer L Bs :=
-  hdRo7CLStab_normalizes hH hnc hx hψ hψx
-
 lemma hdRo7SULStabAux_main
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G}
@@ -40,7 +30,7 @@ lemma hdRo7SULStabAux_main
   obtain ⟨ψ, hψ, rfl⟩ := Subgroup.mem_map.mp ha
   have hψx : ψ ⟨x, hx⟩ = ⟨x, hx⟩ :=
     (ggLin_fix_iff (p := p) ι ψ (⟨x, hx⟩ : ↥Bs)).mpr (by rw [hx0]; exact hfix)
-  have hnorm := hdRo7SULStabAux_normalizes hH hnc hx hψ hψx
+  have hnorm := HdRo7C.hdRo7CLStab_normalizes hH hnc hx hψ hψx
   obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp ((hAL s).mpr hs)
   have hconj : ggLin (p := p) ι ψ * ggLin (p := p) ι φ * (ggLin (p := p) ι ψ)⁻¹ =
       ggLin (p := p) ι (ψ * φ * ψ⁻¹) := by

@@ -127,35 +127,13 @@ theorem W1V_map_conj {V : Subgroup G} {g : G} (hg : g ∈ centralizer (V : Set G
 
 theorem mem_normalizer_W1V {V U : Subgroup G} {g : G} (hg : g ∈ centralizer (V : Set G))
     (hgU : g ∈ normalizer (U : Set G)) : g ∈ normalizer ((W1V V U : Subgroup G) : Set G) :=
-  mem_normalizer_of_map_conj_eq (by rw [W1V_map_conj hg, map_conj_eq_of_mem_normalizer hgU])
+  Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (by rw [W1V_map_conj hg, map_conj_eq_of_mem_normalizer hgU])
 
 theorem le_normalizer_W1V {V E : Subgroup G} (hEV : E ≤ centralizer (V : Set G)) :
     E ≤ normalizer ((W1V V E : Subgroup G) : Set G) := fun _x hx =>
   mem_normalizer_W1V (hEV hx) (Subgroup.le_normalizer hx)
 
 variable [Finite G]
-
-theorem exists_fourSub_of_le_card {B : Subgroup G} (hB : Open.IsElemAbelian 2 B)
-    (h4 : 4 ≤ Nat.card B) :
-    ∃ H : Subgroup G, H ≤ B ∧ Open.IsElemAbelian 2 H ∧ Nat.card H = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 B := isPGroup_two_of_sq (CoreAux.isElemAbelian_iff.mp hB).2
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
-  have hk2 : 2 ≤ k := by
-    by_contra hlt
-    have hle : Nat.card B ≤ 2 := by
-      rw [hk]
-      calc 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
-        _ = 2 := by norm_num
-    omega
-  have hdvd : 2 ^ 2 ∣ Nat.card B := by
-    rw [hk]
-    exact Nat.pow_dvd_pow 2 hk2
-  obtain ⟨V, hV⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥B) 2 hdvd
-  refine ⟨V.map B.subtype, (Subgroup.map_subtype_le V), ?_, ?_⟩
-  · exact CoreAux.isElemAbelian_mono (Subgroup.map_subtype_le V) hB
-  · rw [Subgroup.card_map_of_injective B.subtype_injective, hV]
-    norm_num
 
 theorem exists_fixed_mem_coset_of_isPGroup {O V : Subgroup G} (hodd : Odd (Nat.card O))
     (hV : IsPGroup 2 V) (hVO : V ≤ normalizer (O : Set G)) {y : G}
@@ -326,7 +304,7 @@ private theorem W1V_eq_of_le (h : Sec5Data X n z (zpowers z) S) {A₁ A₂ V E U
   refine le_antisymm (W1V_mono hUE) ?_
   obtain ⟨hodd, hcen⟩ := thetaV_complete h hT.hA₁ hT.hA₂ hT.h12 hT.hV hT.hV4 hT.hVA hE hE8 hEA hEV
   have hUN : U ≤ normalizer ((W1V V E : Subgroup X) : Set X) := hUE.trans (le_normalizer_W1V hEV)
-  have hgen := CoreAux.le_iSup_inf_cen_of_four (CoreAux.isElemAbelian_mono hUE hE) hU4.ge hUN hodd
+  have hgen := CoreAux.le_iSup_inf_cen_of_four (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hUE hE) hU4.ge hUN hodd
   refine hgen.trans (iSup₂_le fun a ha => iSup_le fun ha1 => ?_)
   exact (hcen a (hUE ha) ha1).trans (theta_le_W1V ha ha1)
 
@@ -336,7 +314,7 @@ private theorem W1V_eq_of_adj (h : Sec5Data X n z (zpowers z) S) {A₁ A₂ V P 
     (hadj : AhatData.RankThreeAdj P E E') : W1V V E = W1V V E' := by
   obtain ⟨hE, hE', h4⟩ := hadj
   obtain ⟨U₀, hU₀, -, hU₀4⟩ := exists_fourSub_of_le_card
-    (CoreAux.isElemAbelian_mono (inf_le_left : E ⊓ E' ≤ E) hE.2.1) h4
+    (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono (inf_le_left : E ⊓ E' ≤ E) hE.2.1) h4
   have h1 := W1V_eq_of_le h hT hE.2.1 hE.2.2 (hE.1.trans hP.1) (hE.1.trans hPV)
     (hU₀.trans inf_le_left) hU₀4
   have h2 := W1V_eq_of_le h hT hE'.2.1 hE'.2.2 (hE'.1.trans hP.1) (hE'.1.trans hPV)
@@ -428,9 +406,9 @@ theorem fourInE8_of_invol {P : Subgroup X} {z₀ : X} (hzP : z₀ ∈ P) (hz2 : 
       have h2 := Subgroup.card_le_of_le hle
       rw [Nat.card_zpowers, hoz] at h2
       omega
-    obtain ⟨b, hbU, hbz⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨b, hbU, hbz⟩ := not_le_iff_exists_mem_notMem.1 hnle
     have hb1 : b ≠ 1 := fun e => hbz (by rw [e]; exact Subgroup.one_mem _)
-    have hbb : b * b = 1 := mul_self_eq_one_of_isElemAbelian hUab hbU
+    have hbb : b * b = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hUab hbU
     have hb2 : orderOf b = 2 := orderOf_eq_prime (by rw [← pow_two] at hbb; exact hbb) hb1
     have hbne : z₀ ≠ b := fun e => hbz (by rw [← e]; exact Subgroup.mem_zpowers z₀)
     obtain ⟨E, hEP, hEab, hE8, hbE⟩ := h b (hUP hbU) hb2
@@ -484,7 +462,7 @@ theorem W1V_props (h : Sec5Data X n z (zpowers z) S) {A₁ A₂ V P : Subgroup X
 
 private theorem V_le_normalizer_A₁ {A₁ A₂ V : Subgroup X} (hT : TwoCompData X n z A₁ A₂ V) :
     V ≤ normalizer (A₁ : Set X) := fun _v hv =>
-  Sec5Two.K0_le_normalizer_comp hT.hA₁ (Sec5Two.comp_le_K0 hT.hA₂ (hT.hVA hv))
+  Sec5Two.K0_le_normalizer_comp hT.hA₁ (sca_le_K0 hT.hA₂ (hT.hVA hv))
 
 private theorem le_normalizer_W1V_of_vertex (h : Sec5Data X n z (zpowers z) S)
     {A₁ A₂ V P : Subgroup X} (hT : TwoCompData X n z A₁ A₂ V) (hP : IsSylowTwoIn A₁ P)
@@ -496,7 +474,7 @@ private theorem le_normalizer_W1V_of_vertex (h : Sec5Data X n z (zpowers z) S)
   have hgen := le_iSup_inf_centralizer_of_hyperplane hE.2.1 (by omega) hEY hodd
   refine hgen.trans (iSup_le fun B => iSup_le fun hBE => iSup_le fun hBcard => ?_)
   intro x hx
-  have hBab : Open.IsElemAbelian 2 B := CoreAux.isElemAbelian_mono hBE hE.2.1
+  have hBab : Open.IsElemAbelian 2 B := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hBE hE.2.1
   have hB4 : 4 ≤ Nat.card B := by omega
   obtain ⟨H₀, hH₀B, -, hH₀4⟩ := exists_fourSub_of_le_card hBab hB4
   have hxH : x ∈ normalizer (H₀ : Set X) :=
@@ -519,7 +497,7 @@ private theorem oddCoreOf_cen_le_normalizer (h : Sec5Data X n z (zpowers z) S)
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 (hPV hbP) v hv)
   have hVJ : V ≤ normalizer ((oddCoreOf (centralizer ({b} : Set X)) : Subgroup X) : Set X) :=
     fun v hv => le_normalizer_oddCoreOf (cen b) (hVb hv)
-  have hV2 : ∀ v ∈ V, v ^ 2 = 1 := (CoreAux.isElemAbelian_iff.mp hT.hV).2
+  have hV2 : ∀ v ∈ V, v ^ 2 = 1 := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hT.hV).2
   have hfact := coprime_normalized_commutator_factorization 2 Nat.prime_two V
     (oddCoreOf (centralizer ({b} : Set X))) (isPGroup_two_of_sq hV2) hVJ
     (Nat.coprime_two_left.mpr (odd_card_oddCoreOf _))
@@ -528,10 +506,10 @@ private theorem oddCoreOf_cen_le_normalizer (h : Sec5Data X n z (zpowers z) S)
     (le_sup_left : ⁅oddCoreOf (cen b), V⁆ ≤ theta V b).trans
       ((theta_le_W1V_of_invol h hT hzV hP hPV hR hEb hbP hb2).trans Subgroup.le_normalizer)
   have hEbb : Eb ≤ centralizer ({b} : Set X) := fun x hx =>
-    mem_centralizer_singleton_iff.2 ((CoreAux.isElemAbelian_iff.mp hEb.2.1).1 x hx b hbEb)
+    mem_centralizer_singleton_iff.2 ((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEb.2.1).1 x hx b hbEb)
   have hEbY : Eb ≤ normalizer ((oddCoreOf (centralizer ({b} : Set X)) ⊓
       centralizer (V : Set X) : Subgroup X) : Set X) := fun x hx =>
-    mem_normalizer_inf (le_normalizer_oddCoreOf (cen b) (hEbb hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreOf (cen b) (hEbb hx))
       (Subgroup.le_normalizer ((hEb.1.trans hPV) hx))
   have hYodd : Odd (Nat.card ↥(oddCoreOf (centralizer ({b} : Set X)) ⊓
       centralizer (V : Set X))) :=
@@ -551,7 +529,7 @@ private theorem oddCoreOf_A₁_le_normalizer (h : Sec5Data X n z (zpowers z) S)
   have hVN : V ≤ normalizer (A₁ : Set X) := V_le_normalizer_A₁ hT
   have hVJ : V ≤ normalizer ((oddCoreOf A₁ : Subgroup X) : Set X) := fun v hv =>
     mem_normalizer_oddCoreOf_of_mem_normalizer (hVN hv)
-  have hV2 : ∀ v ∈ V, v ^ 2 = 1 := (CoreAux.isElemAbelian_iff.mp hT.hV).2
+  have hV2 : ∀ v ∈ V, v ^ 2 = 1 := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hT.hV).2
   have hfact := coprime_normalized_commutator_factorization 2 Nat.prime_two V (oddCoreOf A₁)
     (isPGroup_two_of_sq hV2) hVJ (Nat.coprime_two_left.mpr (odd_card_oddCoreOf _))
   have hJz : oddCoreOf A₁ ≤ oddCoreOf (centralizer ({z} : Set X)) :=
@@ -564,7 +542,7 @@ private theorem oddCoreOf_A₁_le_normalizer (h : Sec5Data X n z (zpowers z) S)
   have hEJ : E ≤ normalizer ((oddCoreOf A₁ : Subgroup X) : Set X) := fun x hx =>
     mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer (hP.1 (hE.1 hx)))
   have hEY : E ≤ normalizer ((oddCoreOf A₁ ⊓ centralizer (V : Set X) : Subgroup X) : Set X) :=
-    fun x hx => mem_normalizer_inf (hEJ hx) (Subgroup.le_normalizer ((hE.1.trans hPV) hx))
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hEJ hx) (Subgroup.le_normalizer ((hE.1.trans hPV) hx))
   have hYodd : Odd (Nat.card ↥(oddCoreOf A₁ ⊓ centralizer (V : Set X))) :=
     (odd_card_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hY := le_normalizer_W1V_of_vertex h hT hP hPV hE hEY hYodd inf_le_right
@@ -577,14 +555,14 @@ private theorem exists_decomp_of_normalizer {A₁ A₂ V P Q : Subgroup X}
     ∃ m : X, m ∈ A₁ ∧ m ∈ centralizer (V : Set X) ∧ m ∈ normalizer (Q : Set X) ∧
       ∃ o ∈ oddCoreOf A₁, g = m * o := by
   have hVN : V ≤ normalizer (A₁ : Set X) := V_le_normalizer_A₁ hT
-  have hV2 : ∀ v ∈ V, v ^ 2 = 1 := (CoreAux.isElemAbelian_iff.mp hT.hV).2
+  have hV2 : ∀ v ∈ V, v ^ 2 = 1 := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hT.hV).2
   have hVQ : V ≤ normalizer (Q : Set X) := fun v hv => by
     refine centralizer_le_normalizer Q ?_
     rw [mem_centralizer_iff]
     intro q hq
     exact (mem_centralizer_iff.1 (hPV (hQP hq)) v hv).symm
   have hVR : V ≤ normalizer ((oddCoreOf A₁ ⊓ normalizer (Q : Set X) : Subgroup X) : Set X) :=
-    fun v hv => mem_normalizer_inf (mem_normalizer_oddCoreOf_of_mem_normalizer (hVN hv))
+    fun v hv => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCoreOf_of_mem_normalizer (hVN hv))
       (Subgroup.le_normalizer (hVQ hv))
   have hRodd : Odd (Nat.card ↥(oddCoreOf A₁ ⊓ normalizer (Q : Set X))) :=
     (odd_card_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
@@ -605,12 +583,6 @@ private theorem exists_decomp_of_normalizer {A₁ A₂ V P Q : Subgroup X}
   obtain ⟨p, hp, hgp⟩ := exists_fixed_mem_coset_of_isPGroup hRodd (isPGroup_two_of_sq hV2) hVR hy
   exact ⟨g * p, A₁.mul_mem hgA (oddCoreOf_le A₁ hp.1), hgp, Subgroup.mul_mem _ hg hp.2, p⁻¹,
     (oddCoreOf A₁).inv_mem hp.1, by group⟩
-
-omit [Finite X] in
-private theorem isElemAbelian_subgroupOf {K U : Subgroup X} (hU : Open.IsElemAbelian 2 U) :
-    Open.IsElemAbelian 2 (U.subgroupOf K) := by
-  rw [CoreAux.isElemAbelian_iff] at hU ⊢
-  refine ⟨fun x hx y hy => Subtype.ext (hU.1 x hx y hy), fun x hx => Subtype.ext (hU.2 x hx)⟩
 
 private theorem mem_normalizer_of_mem_gamma (h : Sec5Data X n z (zpowers z) S)
     {A₁ A₂ V P : Subgroup X} (hT : TwoCompData X n z A₁ A₂ V) (hzV : z ∈ V)
@@ -651,7 +623,7 @@ private theorem mem_normalizer_of_mem_gamma (h : Sec5Data X n z (zpowers z) S)
     have hW₁ := W1V_eq_of_fourSub_vertex h hT hP hPV hR hE H₁
     have hW₂ := W1V_eq_of_fourSub_vertex h hT hP hPV hR hE H₂
     have hmW : m ∈ normalizer ((W1V V E : Subgroup X) : Set X) := by
-      apply mem_normalizer_of_map_conj_eq
+      apply Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq
       calc (W1V V E).map (MulAut.conj m).toMonoidHom
           = (W1V V H₁.1).map (MulAut.conj m).toMonoidHom := by rw [hW₁]
         _ = W1V V (H₁.1.map (MulAut.conj m).toMonoidHom) := W1V_map_conj hmC _
@@ -702,8 +674,8 @@ theorem oddCore_le_normalizer_W1V (h : Sec5Data X n z (zpowers z) S) {A₁ A₂ 
   rw [hUE']
   have hPΓ : P.subgroupOf A₁ ≤ Open.properTwoGenCoreGamma (P.subgroupOf A₁) 2 := by
     have hrank : 2 ≤ Open.pRank 2 (P.subgroupOf A₁) := by
-      refine CFSG.ComponentClassification.HarrisLit.T1.S74.L38.le_pRank_of_le
-        (E := U.1.subgroupOf A₁) (Subgroup.comap_mono U.2.1) (isElemAbelian_subgroupOf U.2.2.1)
+      refine SmallF3.Omega.ffOutFFRankAutRed_le_pRank
+        (E := U.1.subgroupOf A₁) (Subgroup.comap_mono U.2.1) (RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf U.2.2.1)
         (k := 2) ?_
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (U.2.1.trans hP.1)).toEquiv, U.2.2.2]
       norm_num

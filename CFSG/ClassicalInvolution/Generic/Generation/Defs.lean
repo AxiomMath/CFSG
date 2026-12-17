@@ -124,3 +124,18 @@ theorem normalizer_le_normalizer_centSpan (A : Subgroup G) :
   rw [conjSub_centSpan hΩ, conjSub_eq_of_mem_normalizer hn]
 
 end CFSG.ClassicalInvolution.Generic
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.T3CII
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G]
+
+public theorem late_conjSub_infE (n : G) (A B : Subgroup G) :
+    conjSub n (A ⊓ B) = conjSub n A ⊓ conjSub n B :=
+  Subgroup.map_inf_eq A B (MulAut.conj n).toMonoidHom (MulAut.conj n).injective
+
+end CFSG.ClassicalInvolution.Asc77.T3CII

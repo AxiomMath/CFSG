@@ -87,9 +87,9 @@ theorem alt_data (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut V)}
         A = (Subgroup.zpowers (Equiv.swap i j)).map ((L ⊔ A).subtype.comp π') := by
   subst hU
   subst hJ
-  have hLW : L ≤ stabSub W := B1.le_stabSub_of_invariant (mem_irrPlus_top_iff.1 hW).1
+  have hLW : L ≤ stabSub W := le_stabSub_of_forall (mem_irrPlus_top_iff.1 hW).1
   have hAW : A ≤ stabSub W :=
-    B1.le_stabSub_of_invariant (a_stab_irr hV hA hL.2.2 hLA hW)
+    le_stabSub_of_forall (a_stab_irr hV hA hL.2.2 hLA hW)
   have hZW : L ⊔ A ≤ stabSub W := sup_le hLW hAW
   have hZU : L ⊔ A ≤ stabSub ⊥ := sup_le hLU hAU
   have hfaith : (L ⊔ A) ⊓ centSec W ⊥ = ⊥ := by

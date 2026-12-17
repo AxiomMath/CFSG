@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DAct
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -17,7 +19,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_of_normalizes_sylow {p : ℕ} [hp : Fact p.Prime] {R P M : Subgroup G} (hRM : R ≤ M)
     (hRc : Nat.card R = p ^ (Nat.card M).factorization p) (hRp : IsPGroup p ↥R)
     (hP : IsPGroup p ↥P) (hPM : P ≤ M) (hPR : P ≤ Subgroup.normalizer (R : Set G)) : P ≤ R := by
-  have hcard := card_sup_mul_card_inf hPR
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPR
   have hsup : IsPGroup p ↥(R ⊔ P) := by
     obtain ⟨a, ha⟩ := exists_card_eq_pow hRp
     obtain ⟨b, hb⟩ := exists_card_eq_pow hP
@@ -84,10 +86,10 @@ theorem conj_mem_cq {Ka : Subgroup G} {y c : G} (hy : y ∈ Subgroup.normalizer 
   have hcN : c ∈ Subgroup.normalizer (Ka : Set G) := hc.1
   have hyc : y * c * y⁻¹ ∈ Subgroup.normalizer (Ka : Set G) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hy hcN) (Subgroup.inv_mem _ hy)
-  rw [Lemma513Ns.mem_centralizerQuot_iff_barAut' 3 (⟨y * c * y⁻¹, hyc⟩ :
+  rw [LocalBalance.mem_centralizerQuot_iff_barAut 3 (⟨y * c * y⁻¹, hyc⟩ :
     ↥(Subgroup.normalizer (Ka : Set G)))]
   have h1 : barAut 3 Ka ⟨c, hcN⟩ = 1 :=
-    (Lemma513Ns.mem_centralizerQuot_iff_barAut' 3 (⟨c, hcN⟩ :
+    (LocalBalance.mem_centralizerQuot_iff_barAut 3 (⟨c, hcN⟩ :
       ↥(Subgroup.normalizer (Ka : Set G)))).1 hc
   have : (⟨y * c * y⁻¹, hyc⟩ : ↥(Subgroup.normalizer (Ka : Set G))) =
       ⟨y, hy⟩ * ⟨c, hcN⟩ * ⟨y, hy⟩⁻¹ := rfl
@@ -106,7 +108,7 @@ theorem final_contra (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514) 
   have hBp : IsPGroup 3 ↥B := isPGroup_of_isElemAbelian e.X.Bel
   set X := Subgroup.centralizer ({x} : Set G) with hX
   have hBX : B ≤ X := fun c hc => by
-    rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact ea_comm e.X.Bel hc hxB
+    rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel hc hxB
   have hKst : bClosure B K ≤ Subgroup.normalizer (K : Set G) :=
     bClosure_le_normalizer e.X.Bel hBX hK hy hyN h3
   have hK₀st : K₀ ≤ bClosure B K := hk.le.trans inf_le_left
@@ -142,10 +144,10 @@ theorem final_contra (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514) 
       intro u hu
       refine Subgroup.mem_centralizer_iff.2 fun z hz => ?_
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-      exact (Commute.zpow_left (show Commute x u from ea_comm e.X.Bel hxB hu.1) i).eq
+      exact (Commute.zpow_left (show Commute x u from LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel hxB hu.1) i).eq
     have h : Nat.card ↥D * Nat.card ↥(⊥ : Subgroup G) =
         Nat.card ↥(Subgroup.zpowers x) * Nat.card ↥(B ⊓ K₀) := by
-      have := card_sup_mul_card_inf hN
+      have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
       rwa [hinfx] at this
     rw [Subgroup.card_bot, cx] at h
     omega
@@ -159,8 +161,8 @@ theorem final_contra (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514) 
     have hN : D ≤ Subgroup.normalizer (A : Set G) := by
       refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
       intro u hu
-      exact Subgroup.mem_centralizer_iff.2 fun a ha => (ea_comm e.X.Bel (e.X.AB ha) (hDM hu).1)
-    have h := card_sup_mul_card_inf hN
+      exact Subgroup.mem_centralizer_iff.2 fun a ha => (LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel (e.X.AB ha) (hDM hu).1)
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [h0, Subgroup.card_bot, e.X.Ac] at h
     have h2 : Nat.card ↥(A ⊔ D) ≤ 27 := hMc ▸ Subgroup.card_le_of_le (sup_le hAM hDM)
     omega
@@ -176,7 +178,7 @@ theorem final_contra (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514) 
       le_of_normalizes_sylow (p := 3) hR.R_le hR.R_card hR.R_p hBp.to_inf_left inf_le_right
         (inf_le_left.trans hR.R_inv)
     exact hle ⟨haB, hDst haD⟩
-  have hay : a * y = y * a := ea_comm e.X.Bel haB hy
+  have hay : a * y = y * a := LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel haB hy
   have haW : a ∉ Zc R := by
     intro haZ
     have hz := hWfix a haZ hay.symm
@@ -237,7 +239,7 @@ theorem final_contra (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514) 
     have hnZ : (t0 : G) ∈ Zc R := hS'Z' _ hnS fun s hs => (hnc s hs).symm
     have hφt : barAut 3 Ka ⟨(t0 : G), hS'N hnS⟩ = 1 := ht0
     have hncq : (t0 : G) ∈ LocalBalance.centralizerQuot Ka (GLAPPrimeCoreOf 3 Ka) :=
-      (Lemma513Ns.mem_centralizerQuot_iff_barAut' 3 (⟨(t0 : G), hS'N hnS⟩ :
+      (LocalBalance.mem_centralizerQuot_iff_barAut 3 (⟨(t0 : G), hS'N hnS⟩ :
         ↥(Subgroup.normalizer (Ka : Set G)))).2 hφt
     set D' : Subgroup G := Zc R ⊓ LocalBalance.centralizerQuot Ka (GLAPPrimeCoreOf 3 Ka) with hD'
     have hD'ne : D' ≠ ⊥ := by

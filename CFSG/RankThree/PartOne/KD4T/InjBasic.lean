@@ -39,8 +39,8 @@ theorem not_precedes_of_apply_eq_borel
   intro hp
   obtain ⟨c, hc⟩ := hn β hβ
   have h0 := (triangular_borel_structure.{0, 0} τ K).2.2.2.2.2.2.2.2.2.1 b hb _ _ hp
-  rw [← rootVec_eq_single_of_isRoot hβ, ← h, hc, rootVec_eq_single_of_isRoot (IsRoot.smul hβ w),
-    Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
+  rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, ← h, hc, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (IsRoot.smul hβ w),
+    smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
   exact c.ne_zero h0
 
 end Order

@@ -77,7 +77,7 @@ private theorem exists_mem_conj_comm_eq (h1 : W16One G) (h5 : W16Five G) (h15 : 
   have hT : conjSubgroup V₀ g ≤ F11.CTilde M V₀ V :=
     h.conj_V₀_le_cTilde h1 h5 h15 hS hg hgM
   have hcomm : ∀ x ∈ conjSubgroup V₀ g, x * v * x⁻¹ * v⁻¹ ∈ V₀ := fun x hx =>
-    (FourteenTwo.mem_cTilde_iff_comm.1 (hT hx)).2.2 v hv
+    (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (hT hx)).2.2 v hv
   let φ : ↥(conjSubgroup V₀ g) → ↥V₀ := fun x => ⟨x * v * x⁻¹ * v⁻¹, hcomm x x.2⟩
   have hφinj : Function.Injective φ := by
     intro x y hxy
@@ -110,7 +110,7 @@ private theorem exists_mem_conj_comm_eq (h1 : W16One G) (h5 : W16Five G) (h15 : 
         Subgroup.mem_inf.2 ⟨hv, Subgroup.mem_centralizer_singleton_iff.2 hzv'.symm⟩
       rw [hcen] at hvmem
       exact hvU hvmem
-  have hcard : Nat.card ↥(conjSubgroup V₀ g) = Nat.card ↥V₀ := E3.card_conjSubgroup V₀ g
+  have hcard : Nat.card ↥(conjSubgroup V₀ g) = Nat.card ↥V₀ := S153E.card_conjSubgroup153 V₀ g
   have hbij : Function.Bijective φ := hφinj.bijective_of_nat_card_le (le_of_eq hcard.symm)
   obtain ⟨x, hx⟩ := hbij.2 ⟨w, hw⟩
   exact ⟨x, x.2, by
@@ -126,7 +126,7 @@ theorem exists_mem_M_conj_eq_mul (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fift
     have hboth : u ∈ U ⊓ V₀ := ⟨hu, hmem⟩
     rw [h.inf_eq_bot, Subgroup.mem_bot] at hboth
     exact hu1 hboth
-  obtain ⟨g, hg, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 h.not_le
+  obtain ⟨g, hg, hgM⟩ := not_le_iff_exists_mem_notMem.1 h.not_le
   obtain ⟨m, hmM, hmv⟩ := exists_conj_not_mem_sup h152 h huV huV₀
   have hmN : m ∈ normalizer (V : Set G) := by
     rw [h.hyp.h6.normalizer_eq]
@@ -135,7 +135,7 @@ theorem exists_mem_M_conj_eq_mul (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fift
   have hw' : m * w * m⁻¹ ∈ V₀ :=
     (Subgroup.mem_normalizer_iff.1 (h.hyp.h6.le_normalizer₀ hmM) w).1 hw
   obtain ⟨x, hxT, hxeq⟩ := exists_mem_conj_comm_eq h1 h5 h15 hS h hg hgM hvV hmv hw'
-  have hxM : x ∈ M := cTilde_le_M M V₀ V (h.conj_V₀_le_cTilde h1 h5 h15 hS hg hgM hxT)
+  have hxM : x ∈ M := UniquenessCase.PartTwo.c8_cTilde_le M V₀ V (h.conj_V₀_le_cTilde h1 h5 h15 hS hg hgM hxT)
   refine ⟨m⁻¹ * x * m, M.mul_mem (M.mul_mem (M.inv_mem hmM) hxM) hmM, ?_⟩
   have hxv : x * (m * u * m⁻¹) * x⁻¹ = (m * w * m⁻¹) * (m * u * m⁻¹) := by
     have hh := hxeq
@@ -149,7 +149,7 @@ theorem exists_mem_M_conj_eq_mul (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fift
       have e1 : m⁻¹ * (m * w * m⁻¹) * m = w := by group
       have e2 : m⁻¹ * (m * u * m⁻¹) * m = u := by group
       rw [e1, e2]
-    _ = u * w := B2F.isElemAbelian_comm h.hyp.h6.elemAbelian (h.hyp.h6.le hw) huV
+    _ = u * w := RankThreeTheoremC.parity_comm h.hyp.h6.elemAbelian (h.hyp.h6.le hw) huV
 
 theorem not_centralizer_le_of_mem_sup (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G)
     (hS : Std15 G) (h152 : Thm152 G) (h : Cex16 M V₀ V U S) {x : G} (hx : x ∈ U ⊔ V₀)
@@ -161,7 +161,7 @@ theorem not_centralizer_le_of_mem_sup (h1 : W16One G) (h5 : W16Five G) (h15 : W1
     rw [← huw, hu1, one_mul]
     exact hw
   obtain ⟨c, hcM, hc⟩ := h.exists_mem_M_conj_eq_mul h1 h5 h15 hS h152 hu hu1 hw
-  obtain ⟨y, hy, hyM⟩ := IsConcreteLE.not_le_iff_exists.1 h.not_le
+  obtain ⟨y, hy, hyM⟩ := not_le_iff_exists_mem_notMem.1 h.not_le
   intro hle
   have hcx : c * u * c⁻¹ = x := hc.trans huw
   have hcyc : c * y * c⁻¹ ∈ centralizer ({x} : Set G) := by

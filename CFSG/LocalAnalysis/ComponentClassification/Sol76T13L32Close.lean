@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L32Third
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -134,8 +138,8 @@ theorem sup_oddCoreIn_eq_of_moves_only {X M Y : Subgroup G} (hM : IsTwoComponent
       rw [mem_subgroupOf]
       exact ⟨y, rfl⟩
     rw [show m = ⟨ρ y, hρM y⟩ * ((⟨ρ y, hρM y⟩ : ↥Mb)⁻¹ * m) by group]
-    exact mul_mem (mem_sup_left hyM) (mem_sup_right hz)
-  have htop := Sol76.eq_top_of_sup_center_eq_top' hMc.1.1.commutator_eq_top hsup
+    exact mul_mem (Subgroup.mem_sup_left hyM) (Subgroup.mem_sup_right hz)
+  have htop := eq_top_of_sup_center hMc.1.1.commutator_eq_top hsup
   have hMY : Mb ≤ ρ.range := fun m hm => by
     have h1 : (⟨m, hm⟩ : ↥Mb) ∈ ρ.range.subgroupOf Mb := by rw [htop]; trivial
     exact mem_subgroupOf.mp h1
@@ -157,7 +161,7 @@ theorem conjClosure_le_of_moves_only {X M Y : Subgroup G} (hM : IsTwoComponentIn
   have heq := sup_oddCoreIn_eq_of_moves_only hM hYX hY hYq hm ht hother
   have hLX : twoLayerIn X ≤ X := map_subtype_le _
   have hYX' : Y ≤ X := hYX.trans hLX
-  have hXO : X ≤ normalizer (oddCoreIn X : Set G) := le_normalizer_map_subtype' (pPrimeCore 2 ↥X)
+  have hXO : X ≤ normalizer (oddCoreIn X : Set G) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥X)
   have hLN : twoLayerIn X ≤ normalizer ((M ⊔ oddCoreIn X : Subgroup G) : Set G) := by
     intro l hl
     rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
@@ -170,12 +174,12 @@ theorem conjClosure_le_of_moves_only {X M Y : Subgroup G} (hM : IsTwoComponentIn
   have hz1 : z ∈ oddCoreIn X ⊔ Y := by
     have h3 := h1 hz
     rwa [← heq, sup_comm] at h3
-  obtain ⟨o, ho, y, hy, rfl⟩ := exists_mul_of_mem_sup_normalizer (fun y hy => hXO (hYX' hy)) hz1
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (fun y hy => hXO (hYX' hy)) hz1
   have hoL : o ∈ twoLayerIn X := by
     have h3 : o = o * y * y⁻¹ := by group
     rw [h3]
     exact mul_mem (h2 hz) (inv_mem (hYX hy))
-  exact mul_mem (mem_sup_left (oddCoreIn_inf_le hLX (mem_inf.mpr ⟨ho, hoL⟩))) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left (oddCoreIn_inf_le hLX (mem_inf.mpr ⟨ho, hoL⟩))) (Subgroup.mem_sup_right hy)
 
 theorem conjClosure_le_of_pumpSet_eq {N K' : Subgroup G} (hK' : K' ∈ kStarComponents N) {b : G}
     (hbQ : b ∈ coreActionKernel K') (hb2 : orderOf b = 2) {M : Subgroup G}
@@ -205,7 +209,7 @@ theorem conjClosure_le_of_pumpSet_eq {N K' : Subgroup G} (hK' : K' ∈ kStarComp
       exact GSThmB.B5a.le_coreActionKernel_of_ne hJ.1 hJ'.1.1 hJ.2 hJ'.1.2
         fun h => hJs (h ▸ hJ'.2)
   exact conjClosure_le_of_moves_only hMp.1.1 (h212.trans (solomonKStarOf_le_twoLayerIn _))
-    (UnbalancedCorr.commutator_eq_of_isPComponent hY2.1 hY2.2)
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hY2.1 hY2.2)
     (isQuasisimple_quotient_of_isPComponent hY2.1 hY2.2) hMp.2 ht hother
 
 theorem lemma32InputFor_of_twoPart {𝒜 : Thm13Ambient} (hq : QuasisimpleTwoPartInput)

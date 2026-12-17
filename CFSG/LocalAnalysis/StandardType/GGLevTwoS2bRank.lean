@@ -110,22 +110,4 @@ theorem levTwoS2b_sigma_spec {p : ℕ} (n : ℕ) (c : Fin n → ZMod p) {c₀ : 
     · exact absurd h' h
     · rw [h', Int.cast_neg, Int.cast_one, neg_one_mul]
 
-theorem levTwoS2b_intCast_eq_zero_of_abs_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {m : ℤ}
-    (hm : m = -2 ∨ m = 0 ∨ m = 2) (h : (m : ZMod p) = 0) : m = 0 := by
-  rcases hm with rfl | rfl | rfl
-  · exfalso
-    have hdvd_int : (p : ℤ) ∣ -2 := (ZMod.intCast_zmod_eq_zero_iff_dvd (-2) p).mp h
-    have hdvd_int2 : (p : ℤ) ∣ 2 := dvd_neg.mp hdvd_int
-    have hdvd : p ∣ 2 := by exact_mod_cast hdvd_int2
-    have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-    have hge : 2 ≤ p := (Fact.out : p.Prime).two_le
-    omega
-  · rfl
-  · exfalso
-    have hdvd_int : (p : ℤ) ∣ 2 := (ZMod.intCast_zmod_eq_zero_iff_dvd 2 p).mp h
-    have hdvd : p ∣ 2 := by exact_mod_cast hdvd_int
-    have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-    have hge : 2 ≤ p := (Fact.out : p.Prime).two_le
-    omega
-
 end CFSG.StandardType.LevTwo

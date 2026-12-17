@@ -62,7 +62,7 @@ theorem stdUnitary_eq_self_iff {ℓ f : ℕ} (σ : L ≃+* L) (hσ : ∀ c, σ c
       rw [hmap, slMap_invTransposeSL, ← MonoidHom.comp_apply invTransposeSL, ← stdUnitary, hstd]
     have h3 := congrArg (fun Y : SL(ν, L) => (Y : Matrix (Fin ν) (Fin ν) L) i j) h2
     simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
-      RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ] at h3
+      RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ] at h3
     rw [← pow_mul, ← sq] at h3
     exact h3
   · rintro ⟨-, -, hu'⟩
@@ -164,7 +164,7 @@ theorem unitary_pin_std {ν : ℕ} {ψ : SL(ν, L) →* ModGL τ L} (F : ModGL �
     rw [hkey a b hab t, ← map_mul, ← map_inv, ← map_mul, hB a b hab, stdUnitary_transvection]
     congr 2
     have h0 : (β a b : L) ≠ 0 := Units.ne_zero _
-    simp only [Units.val_inv_eq_inv_val, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    simp only [Units.val_inv_eq_inv_val, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     field_simp
   have := DFunLike.congr_fun h X
   simpa [MulAut.conj_apply] using this

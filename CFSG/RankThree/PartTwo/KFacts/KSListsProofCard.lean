@@ -72,7 +72,7 @@ end Carriers
 noncomputable def projSLEquiv (n : ℕ) (K : Type) [Field K] :
     StatedProj (StatedSL n K) ≃* projSL n K :=
   (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-    (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSL n K))
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL n K))
 
 theorem card_projSL_two_mul (K : Type) [Field K] [Finite K] :
     Nat.card (projSL 2 K) * Nat.gcd 2 (Nat.card K - 1) = Nat.card K * (Nat.card K ^ 2 - 1) := by
@@ -111,7 +111,7 @@ theorem card_projSU_four_mul (p f : ℕ) [Fact p.Prime] (hf : 1 ≤ f) :
   have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU hp hf hK (n := 4)
     (by norm_num)
   rw [Nat.card_congr ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-    (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU 4 p f))).toEquiv]
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 p f))).toEquiv]
     at h
   have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
   have hq2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ hq
@@ -149,7 +149,7 @@ theorem card_projSp_two_mul (K : Type) [Field K] [Finite K] (h2 : (2 : K) ≠ 0)
   have h := CFSG.ClassicalInvolution.card_statedProj_statedSp_of_two_ne_zero h2 (n := 2)
     (by norm_num)
   rw [Nat.card_congr ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-    (MulEquiv.subgroupCongr (CFSG.RankThree.PartOne.projImage_statedSp_eq_projSp 2 K))).toEquiv]
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSp 2 K))).toEquiv]
     at h
   rw [h, show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide, Finset.prod_pair (by norm_num)]
   norm_num

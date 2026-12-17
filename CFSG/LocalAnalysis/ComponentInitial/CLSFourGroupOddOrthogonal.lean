@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.InvolutionFixedFourGroupTransp
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalInvolutionRepresentation
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -40,7 +41,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 theorem signEquiv_apply_basis (c : Basis ι K V) (S : Finset ι) (i : ι) :
     signEquiv c S (c i) = (if i ∈ S then -1 else 1 : K) • c i := by
-  rw [← LinearEquiv.coe_coe, coe_signEquiv, Matrix.toLin_self, Finset.sum_eq_single i]
+  rw [← LinearEquiv.coe_toLinearMap, coe_signEquiv, Matrix.toLin_self, Finset.sum_eq_single i]
   · simp [signDiag_apply]
   · intro j _ hji
     simp [signDiag_apply, hji]
@@ -335,7 +336,7 @@ theorem exists_fixed_four_group_coordinate {K : Type} [Field K] [Finite K]
       · exact exists_four_linear_coordinate hK hd Q hQ g hg1 c hc (hlin hg1)
       · exact exists_four_semilinear_coordinate hK hd Q hQ g hg2 hg1 c hc
     refine exists_four_group_le_fixedSubgroup_of_congr β⁻¹ α ?_ hab hcard
-    rw [congr_eq_conj, inv_inv, hβ]
+    rw [mulAut_congr_eq, inv_inv, hβ]
     exact hV
 
 theorem odd_orthogonal_all_involution_fixed_four_group (L : Type) [Group L] {t : StatedLieTag}

@@ -143,7 +143,7 @@ theorem ordP_psu (h : UnitaryFieldData r f K) (hr2 : r ≠ 2) (hn : n = 3 ∨ n 
       rw [← hαeq] at this
       exact this
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      unitary_prime_descent_char h hn3 hq hp (by omega) a' ha' φ hσa hφord
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq hp (by omega) a' ha' φ hσa hφord
     have hαh : α = uConjAut h hn1 M * uFieldAut h hn1 φ * (uConjAut h hn1 M)⁻¹ := by
       have h1 : a' = primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) M *
           primeFormFieldHom h isPrimeFormGram_one φ *

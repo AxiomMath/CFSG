@@ -9,6 +9,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentClassification.Helpers
 
 public section
 
@@ -70,37 +72,13 @@ section Components
 
 variable {G : Type} [Group G]
 
-theorem isComponentOf_subgroupOf {K C : Subgroup G} (hK : IsComponentOf K C) :
-    IsComponentOf (K.subgroupOf C) ⊤ :=
-  ⟨le_top, CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
-    (CFSG.AGLEmbedding.NoXBlock.isSubnormal_subgroupOf_of_open hK.2.1),
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
-      (Subgroup.subgroupOfEquivOfLe hK.1) hK.2.2⟩
-
-theorem isComponentOf_map_subtype {C : Subgroup G} {K : Subgroup C} (hK : IsComponentOf K ⊤) :
-    IsComponentOf (K.map C.subtype) C := by
-  refine ⟨Subgroup.map_subtype_le K, ?_, ?_⟩
-  · have h := CFSG.ComponentClassification.Components.chain_map C.subtype hK.2.1
-    rwa [Subgroup.map_top, Subgroup.range_subtype] at h
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
-      (K.equivMapOfInjective C.subtype C.subtype_injective).symm hK.2.2
-
-theorem isQuasisimple_iff_cfsg (Q : Type*) [Group Q] :
-    CFSG.Open.IsQuasisimple Q ↔ CFSG.IsQuasisimple Q := by
-  constructor
-  · intro h
-    exact ⟨Group.isPerfect_def.mpr h.1, h.2,
-      CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q h⟩
-  · rintro ⟨h1, h2, -⟩
-    exact ⟨h1.commutator_eq_top, h2⟩
-
 theorem map_eq_bot_or_isComponentOf {H Q : Type*} [Group H] [Group Q] (f : H →* Q)
     (hf : Function.Surjective f) {K : Subgroup H} (hK : IsComponentOf K ⊤) :
     K.map f = ⊥ ∨ IsComponentOf (K.map f) ⊤ := by
   by_cases h : K.map f = ⊥
   · exact Or.inl h
   refine Or.inr ⟨le_top, ?_, ?_⟩
-  · have := CFSG.ComponentClassification.Components.chain_map f hK.2.1
+  · have := GLTheoremA.I142N.isSubnormal_map f hK.2.1
     rwa [Subgroup.map_top_of_surjective f hf] at this
   · let φ : K →* K.map f := (f.comp K.subtype).codRestrict (K.map f)
       fun k => Subgroup.mem_map_of_mem f k.2
@@ -133,11 +111,6 @@ theorem normal_subgroupOf_map_subtype (J : Subgroup C) [J.Normal] :
   rw [h]
   infer_instance
 
-theorem le_normalizer_map_subtype (J : Subgroup C) [J.Normal] :
-    C ≤ normalizer ((J.map C.subtype : Subgroup G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le J)).mp
-    (normal_subgroupOf_map_subtype J)
-
 theorem commutator_map_subtype (J : Subgroup C) (hJ : ⁅J, J⁆ = J) :
     ⁅J.map C.subtype, J.map C.subtype⁆ = J.map C.subtype := by
   rw [← Subgroup.map_commutator, hJ]
@@ -161,7 +134,7 @@ theorem rankThreePrimeCore_map_subtype [Finite G] (J : Subgroup C) [J.Normal] :
       rw [Subgroup.card_map_of_injective C.subtype_injective]
       exact (primeComplementCore_coprime p).of_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
     refine le_glbPrimeCore (Subgroup.map_mono inf_le_left) ?_ hcop
-    exact hJC.trans (le_normalizer_map_subtype (J ⊓ primeComplementCore (G := C) p))
+    exact hJC.trans (RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (J ⊓ primeComplementCore (G := C) p))
 
 
 section Lattice
@@ -289,7 +262,7 @@ theorem le_map_perfectCore_of_isComponentOf (hodd : Odd (Nat.card (primeCompleme
       C.subtype := by
   set O : Subgroup C := primeComplementCore (G := C) p with hO
   set π : C →* C ⧸ O := QuotientGroup.mk' O with hπ
-  have hKC := isComponentOf_subgroupOf hK
+  have hKC := RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hK
   have hK' : K = (K.subgroupOf C).map C.subtype :=
     (Subgroup.map_subgroupOf_eq_of_le hK.1).symm
   have hperf : ⁅K.subgroupOf C, K.subgroupOf C⁆ = K.subgroupOf C :=
@@ -314,5 +287,31 @@ end Lattice
 
 
 end LiftToG
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open Subgroup
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_normalizer_perfectCore (N : Subgroup G) :
+    N ≤ normalizer (perfectCore N : Set G) := by
+  have key : ∀ g ∈ N, perfectCore N ≤ (perfectCore N).comap (MulAut.conj g).toMonoidHom := by
+    intro g hg
+    rw [← Subgroup.map_le_iff_le_comap]
+    refine le_perfectCore ?_ ?_
+    · rintro _ ⟨k, hk, rfl⟩
+      exact N.mul_mem (N.mul_mem hg (perfectCore_le N hk)) (N.inv_mem hg)
+    · rw [← Subgroup.map_commutator, commutator_perfectCore]
+  intro n hn
+  rw [mem_normalizer_iff]
+  intro h
+  refine ⟨fun hh => key n hn hh, fun hh => ?_⟩
+  have h1 := key n⁻¹ (N.inv_mem hn) hh
+  simpa [mul_assoc] using h1
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

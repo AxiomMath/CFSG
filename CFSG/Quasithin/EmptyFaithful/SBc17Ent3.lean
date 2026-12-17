@@ -30,14 +30,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -62,9 +59,12 @@ public import CFSG.Quasithin.EmptyFaithful.T1515Der3
 public import CFSG.Quasithin.SteinbergOuterPrimeControl
 public import CFSG.Sporadic.Schreier.J4SThree
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate8026Base
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_14
 
 public section
 
@@ -74,23 +74,11 @@ open CFSG.Open CFSG.QuasithinUnique
 
 namespace SBc17
 
-theorem nonempty_mulEquiv_PSU3_of_isPSU {X : Type} [Group X] (h : IsPSU 3 3 1 X) :
-    Nonempty (X ≃* CFSG.Open.PSU3 3 1) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have := Fintype.ofFinite K
-  have := Fintype.ofFinite (GaloisField 3 (2 * 1))
-  have hc : Fintype.card K = Fintype.card (GaloisField 3 (2 * 1)) := by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,
-      CFSG.Timmesfeld.Final.GF9.card]
-  obtain ⟨e'⟩ := CFSG.Timmesfeld.Final.nonempty_statedProj_statedSU_equiv_PSU3
-  exact ⟨e.trans ((CFSG.Fischer.Classification.Recognition.statedProjSUEquiv
-    (FiniteField.ringEquivOfCardEq hc) 3 (3 ^ 1)).trans e')⟩
-
 theorem factOut5U33 :
     FactOut5U33 := by
   intro X _ h
   obtain ⟨e⟩ := nonempty_mulEquiv_PSU3_of_isPSU h
-  have hcard := SBc11.card_of_isPSU_three_three h
+  have hcard := Vol2.Ch11.SecA.card_of_isPSU_three h
   have hfin : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hA : Nat.card (MulAut X) ≤ 4 * Nat.card X := by
     rw [Nat.card_congr (MulAut.congr e).toEquiv, hcard]

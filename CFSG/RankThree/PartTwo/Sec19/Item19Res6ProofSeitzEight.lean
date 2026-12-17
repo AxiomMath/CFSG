@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofSeitz
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryMat
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaithField
 public import CFSG.RankThree.PartTwo.Sec19.SeitzScopeProofTransport
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -83,7 +84,7 @@ theorem exists_unitary_twisted_basis (h : UnitaryFieldData p f K) (hQ : p ^ f % 
     have := hD3 0
     rw [h0] at this
     norm_num at this
-  have hcp : IsPrimitiveRoot c⁻¹ 3 := (Item19Res5Proof.isPrimitiveRoot_of_pow_three hc3 hc1).inv
+  have hcp : IsPrimitiveRoot c⁻¹ 3 := (isPrimitiveRoot_of_pow_three hc3 hc1).inv
   have hDform : ∀ i : Fin 3, D i = c⁻¹ ^ (i : ℕ) * D 0 := by
     intro i
     fin_cases i

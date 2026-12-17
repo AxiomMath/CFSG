@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.Coordinator.PlaneCover
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

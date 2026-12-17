@@ -27,6 +27,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Pieces
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U64Types
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -181,7 +184,7 @@ theorem l154s_kline_of_lin {r : ℕ} {K : Type} [Field K] {D : Subgroup (StatedS
     have e : spEnd t = Matrix.toLin' (((t : StatedSp r K) : GL (Fin r ⊕ Fin r) K) :
         Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) := rfl
     have := congrArg LinearMap.toMatrix' (e.symm.trans htc)
-    rw [LinearMap.toMatrix'_toLin', map_add, map_smul, LinearMap.toMatrix'_one] at this
+    rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, map_add, map_smul, LinearMap.toMatrix'_one] at this
     exact this
 
 theorem l154s_kline_spTransvection {r : ℕ} {K : Type} [Field K] {D : Subgroup (StatedSp r K)}
@@ -367,7 +370,7 @@ theorem l154s_fixed_block {r : ℕ} {K : Type} [Field K] [Finite K] {n p : ℕ}
     CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm
       (CFSG.RankThree.PartOne.KCSpIsotypic.isQuasisimple_sesqUnitaryGroup_of_alt hBalt hnd
         hdim (Or.inl hK4))
-  refine ⟨CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect hQS.1, hQS, ?_, ?_⟩
+  refine ⟨RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hQS.1, hQS, ?_, ?_⟩
   ·
     obtain ⟨u, hu, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hnt
     have hxu : spEnd x u = u := by
@@ -400,23 +403,6 @@ theorem l154s_toLin'_transvec_apply {E : Type} {W : Type*} [Field E] [AddCommGro
     rw [Function.update_of_ne hk, Pi.zero_apply, zero_smul]
   · intro h
     exact absurd (Finset.mem_univ i) h
-
-theorem l154s_conj_mem_commutator {G : Type*} [Group G] {A : Subgroup G} {a g : G} (ha : a ∈ A)
-    (hg : g ∈ ⁅A, A⁆) : a * g * a⁻¹ ∈ ⁅A, A⁆ := by
-  have hmap : A.map (MulAut.conj a).toMonoidHom = A := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact A.mul_mem (A.mul_mem ha hz) (A.inv_mem ha)
-    · intro hy
-      refine ⟨a⁻¹ * y * a, A.mul_mem (A.mul_mem (A.inv_mem ha) hy) ha, ?_⟩
-      simp [MulAut.conj_apply, mul_assoc]
-  have h1 : (⁅A, A⁆).map (MulAut.conj a).toMonoidHom = ⁅A, A⁆ := by
-    rw [Subgroup.map_commutator, hmap]
-  have h2 : (MulAut.conj a).toMonoidHom g ∈ (⁅A, A⁆).map (MulAut.conj a).toMonoidHom :=
-    Subgroup.mem_map_of_mem _ hg
-  rw [h1] at h2
-  exact h2
 
 theorem l154s_not_isQuasisimple_commutator {G : Type*} [Group G] {A : Subgroup G}
     (hab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : ¬ CFSG.IsQuasisimple ↥⁅A, A⁆ := by
@@ -466,7 +452,7 @@ theorem l154s_paired_block {r n p : ℕ} {K : Type} [Field K] [Finite K] (_hK : 
     exact congrArg Subtype.val h2
   have hperf : Group.IsPerfect (blockGLDet (spEnd x) (h : K[X])).ker :=
     (CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_ker_det hm
-      (Or.inr (CFSG.RankThree.PartOne.KCSpIsotypic.exists_finset_card_four_of_card hE4))).1
+      (Or.inr (exists_finset_card_four_of_le hE4))).1
   have hD : kerImage A φ (blockGLDet (spEnd x) (h : K[X])) = ⁅A, A⁆ :=
     kerImage_eq_commutator A φ _ hperf
   set m' := Module.finrank E W - 1 with hm'
@@ -521,7 +507,7 @@ theorem l154s_paired_block {r n p : ℕ} {K : Type} [Field K] [Finite K] (_hK : 
   have hNV : ∀ v : W, NV v = ((NW v : W) : Fin r ⊕ Fin r → K) := fun v => rfl
   have hNN : ∀ v : W, NW (NW v) = 0 := by
     intro v
-    rw [hNW, hNW, map_smul, Finsupp.smul_apply, Module.Basis.repr_self,
+    rw [hNW, hNW, map_smul, smul_apply, Module.Basis.repr_self,
       Finsupp.single_eq_of_ne h01.symm, smul_zero, zero_smul]
   have hcomm : ∀ g : ↥A, Commute (spEnd (g : StatedSp r K)) (spEnd x) := by
     intro g
@@ -600,13 +586,8 @@ theorem l154s_paired_block {r n p : ℕ} {K : Type} [Field K] [Finite K] (_hK : 
     show 1 ≤ m' by omega, fun _ => hk2⟩, by simp, by simp, ?_⟩
   refine ⟨E, inferInstance, inferInstance, hEcard, hsimp _ (largeEvenSLGroup_eq_statedSL _), ?_⟩
   exact l154s_marking_of_hom A ⁅A, A⁆ (Subgroup.commutator_le_self A)
-    (fun a ha g hg => l154s_conj_mem_commutator ha hg) _ ε hεinj hεD hεH Set.univ
+    (fun a ha g hg => conj_mem_commutator_self ha hg) _ ε hεinj hεD hεH Set.univ
     (fun P _ => ⟨φ.symm (T P), 1, by simp [ε]⟩)
-
-theorem l154s_eq_one_of_sq_eq_one {E : Type*} [Field E] (h2 : (2 : E) = 0) {a : E}
-    (ha : a * a = 1) : a = 1 := by
-  have h1 : (a - 1) * (a - 1) = 0 := by linear_combination ha + (1 - a) * h2
-  exact sub_eq_zero.1 (mul_self_eq_zero.1 h1)
 
 theorem l154s_unitary_transvection {E : Type*} [Field E] {W : Type*} [AddCommGroup W]
     [Module E W] [FiniteDimensional E W] {σ : E →+* E} {Hf : W →ₛₗ[σ] W →ₗ[E] E}
@@ -630,7 +611,7 @@ theorem l154s_unitary_transvection {E : Type*} [Field E] {W : Type*} [AddCommGro
     linear_combination (a * (Hf u w * Hf v u)) * h2
   · have h1 := congrArg LinearMap.det hinv
     rw [map_mul, map_one] at h1
-    exact l154s_eq_one_of_sq_eq_one h2 h1
+    exact eq_one_of_mul_self_eq_one_char_two h2 h1
 
 theorem l154s_guSet_decomp {E : Type} [Field E] {f' : ℕ} (hE : UnitaryFieldData 2 f' E) {k : ℕ}
     {P : GL (Fin k) E} (hP : P ∈ LargeEvenGUSet (Fin k) E (2 ^ f')) :
@@ -923,7 +904,7 @@ theorem l154s_selfDual_block {r n p : ℕ} {K : Type} [Field K] [Finite K] (_hK 
     refine ⟨AdjoinRoot (h : K[X]), inferInstance, inferInstance, hE.card_eq_sq, hsimpSU, ?_⟩
     exact l154s_su_marking hE (e.reindex (finCongr hmm)) he' A ⁅A, A⁆
       (Subgroup.commutator_le_self A)
-      (fun a ha g hg => l154s_conj_mem_commutator ha hg) φ hmemD
+      (fun a ha g hg => conj_mem_commutator_self ha hg) φ hmemD
 
 theorem l154s_proj_injective {r : ℕ} {K : Type} [Field K] (h2 : (2 : K) = 0) :
     Function.Injective (proj r K) := by

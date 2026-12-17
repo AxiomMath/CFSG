@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourE
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Assembly
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightTorus
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -18,26 +21,10 @@ open scoped MatrixGroups Pointwise commutatorElement
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem le_normalizer_of_map_le {A K : Subgroup X}
-    (h : ∀ x ∈ A, K.map (MulAut.conj x).toMonoidHom ≤ K) :
-    A ≤ Subgroup.normalizer (K : Set X) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply le_antisymm (h x hx)
-  have h2 := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) (h x⁻¹ (A.inv_mem hx))
-  rw [Subgroup.map_map] at h2
-  have hid : (MulAut.conj x).toMonoidHom.comp (MulAut.conj x⁻¹).toMonoidHom =
-      MonoidHom.id X := by
-    ext y
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [hid, Subgroup.map_id] at h2
-  exact h2
-
-omit [Finite X] in
 theorem sup_le_normalizer_commutator {G T : Subgroup X} (hF : Frame G T) :
     G ⊔ T ≤ Subgroup.normalizer ((⁅T, G⁆ : Subgroup X) : Set X) := by
-  refine sup_le (le_normalizer_of_map_le fun x hx => ?_)
-    (CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer T T G
+  refine sup_le (StandardType.le_normalizer_of_map_conj_le fun x hx => ?_)
+    (normalizes_commutator_pair T T G
       Subgroup.le_normalizer hF.le_normalizer)
   rw [Subgroup.map_le_iff_le_comap, Subgroup.commutator_le]
   intro t ht c hc
@@ -95,7 +82,7 @@ theorem sup_le_normalizer_conjugateClosure {G T : Subgroup X} (hF : Frame G T) :
   have hL := sup_le_normalizer_commutator hF
   have hLmap : ∀ x ∈ G ⊔ T, (⁅T, G⁆ : Subgroup X).map (MulAut.conj x).toMonoidHom = ⁅T, G⁆ :=
     fun x hx => Subgroup.mem_normalizer_iff_map_conj_eq.mp (hL hx)
-  refine sup_le (le_normalizer_of_map_le fun x hx => ?_) (le_normalizer_of_map_le fun x hx => ?_)
+  refine sup_le (StandardType.le_normalizer_of_map_conj_le fun x hx => ?_) (StandardType.le_normalizer_of_map_conj_le fun x hx => ?_)
   · rw [Subgroup.map_sup, hLmap x (Subgroup.mem_sup_left hx)]
     refine sup_le ?_ le_sup_right
     rintro _ ⟨t, ht, rfl⟩
@@ -109,26 +96,6 @@ theorem sup_le_normalizer_conjugateClosure {G T : Subgroup X} (hF : Frame G T) :
   · have hT : T.map (MulAut.conj x).toMonoidHom = T :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hx)
     rw [Subgroup.map_sup, hLmap x (Subgroup.mem_sup_right hx), hT]
-
-theorem le_of_isSylowOf_of_normal {E S K : Subgroup X} (hS : IsSylowOf 2 S K) (hE : IsPGroup 2 E)
-    (hEK : E ≤ K) (hN : K ≤ Subgroup.normalizer (E : Set X)) : E ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsup : IsPGroup 2 (S ⊔ E : Subgroup X) :=
-    IsPGroup.to_sup_of_normal_right' hS.isPGroup hE (hS.le.trans hN)
-  have heq := hS.eq_of_le le_sup_left (sup_le hS.le hEK) hsup
-  exact le_sup_right.trans heq.le
-
-omit [Finite X] in
-theorem mem_sup_iff_of_le_centralizer {E L : Subgroup X}
-    (hEC : E ≤ Subgroup.centralizer (L : Set X)) {x : X} (hx : x ∈ E ⊔ L) :
-    ∃ e ∈ E, ∃ ℓ ∈ L, x = e * ℓ ∧ e * ℓ = ℓ * e := by
-  have hEN : E ≤ Subgroup.normalizer (L : Set X) :=
-    hEC.trans (Subgroup.centralizer_le_normalizer _)
-  have hx' : x ∈ (E : Set X) * (L : Set X) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right E L hEN]
-    exact hx
-  obtain ⟨e, he, ℓ, hℓ, rfl⟩ := Set.mem_mul.mp hx'
-  exact ⟨e, he, ℓ, hℓ, rfl, (Subgroup.mem_centralizer_iff.mp (hEC he) ℓ hℓ).symm⟩
 
 theorem bender_case {G T S Q H : Subgroup X} {g : X} {n : ℕ} (h : SylowFrame G T S)
     (h43 : Hyp43 G T Q H) (h45 : Hyp45 G T S Q H g) (hHS : H ⊓ S = T ⊔ rightConjugate T g)
@@ -433,7 +400,7 @@ theorem bender_case {G T S Q H : Subgroup X} {g : X} {n : ℕ} (h : SylowFrame G
     · rw [← rightConjugate_eq_of_mem (Subgroup.mem_sup_left (G.inv_mem hx) : x⁻¹ ∈ G ⊔ T)]
       exact rightConjugate_le_rightConjugate hSGT _
     · have h1 := rightConjugate_le_rightConjugate hSN x⁻¹
-      rw [rightConjugate_normalizer, rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
+      rw [AS81.rightConjugate_normalizer, rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
         at h1
       exact h1
   have hcardS : Nat.card S ≤ Nat.card M := by
@@ -485,7 +452,7 @@ theorem bender_case {G T S Q H : Subgroup X} {g : X} {n : ℕ} (h : SylowFrame G
         exact Subgroup.mul_mem _ h1 h2
   have hO2 : pCoreOf 2 (G ⊔ T) = E := by
     apply le_antisymm
-    · have hO2S : pCoreOf 2 (G ⊔ T) ≤ S := pCoreOf_le_of_isSylowOf h.sylow
+    · have hO2S : pCoreOf 2 (G ⊔ T) ≤ S := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf h.sylow
       exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hO2S.trans hSK)
         (hKGT.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 (G ⊔ T)))
         (LieType.BorelTits.pCoreOf_isPGroup 2 (G ⊔ T))

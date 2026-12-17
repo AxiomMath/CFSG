@@ -97,38 +97,6 @@ public theorem CFSG.section10_isElementaryAbelian_sup_of_le_centralizer
         simpa [inv_pow] using congrArg Inv.inv hypow) hxcl
 
 omit [IsMinCE G] in
-public theorem CFSG.section10_groupRank_at_least_two_of_generatorRank_subgroup
-    {q : ℕ} (hq : Nat.Prime q) {A K : Subgroup G}
-    (hAK : A ≤ K) (hAp : IsPGroup q A) (hAcomm : IsMulCommutative A)
-    (hAgen : 2 ≤ generatorRank A) :
-    2 ≤ groupRank K := by
-  let A' : Subgroup K := A.subgroupOf K
-  have hA'p : IsPGroup q A' := by
-    exact hAp.of_equiv (Subgroup.subgroupOfEquivOfLe (H := A) (K := K) hAK).symm
-  have hA'comm : IsMulCommutative A' := by
-    let : IsMulCommutative A := hAcomm
-    exact Subgroup.subgroupOf_isMulCommutative (H := A) (K := K)
-  have hgen_eq : generatorRank A' = generatorRank A := by
-    rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
-    exact Group.rank_congr (Subgroup.subgroupOfEquivOfLe (H := A) (K := K) hAK)
-  have hqrankK : 2 ≤ primeRank q K := by
-    rw [primeRank]
-    refine le_csSup ?_ ?_
-    · refine ⟨Nat.card K, ?_⟩
-      intro n hn
-      rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
-      exact hnB.trans <|
-        (section10_generatorRank_le_natCard_pre B).trans (Subgroup.card_le_card_group B)
-    · exact ⟨A', hA'p, hA'comm, by simpa [hgen_eq] using hAgen⟩
-  rw [groupRank]
-  refine le_csSup ?_ ?_
-  · refine ⟨Nat.card K, ?_⟩
-    intro n hn
-    rcases hn with ⟨r, _hr, hnr⟩
-    exact hnr.trans (section10_primeRank_le_natCard_pre (q := r) K)
-  · exact ⟨q, hq, hqrankK⟩
-
-omit [IsMinCE G] in
 public theorem CFSG.section10_rankTwoMaximal_subgroupPrimeSet_eq_singleton
     {p : Nat.Primes} {A : Subgroup G}
     (hA : A ∈ section10RankTwoMaximalElementaryAbelianSubgroups p G) :
@@ -202,7 +170,7 @@ public theorem CFSG.section10_rankTwoMaximal_hypothesis7_1
       have hxSup : x ∈ A ⊔ C := Subgroup.mem_sup_right hxC
       rw [hAeqSup]
       exact hxSup
-  exact proposition_7_5 (G := G) (p := p.val) hpG hAp
+  exact CFSG.proposition_7_5_core (G := G) (p := p.val) hpG hAp
     (Or.inl ⟨hAeq, fun X hX => theorem_10_6 (G := G) (H := X) (p := p) hX⟩)
 
 omit [Finite G] [IsMinCE G] in
@@ -239,7 +207,7 @@ public theorem CFSG.section10_mem_section7HStarFamily_top_conjBy
       R.conjBy g⁻¹ ∈ section7HFamily (⊤ : Subgroup G) A π := by
     have htmp :=
       section10_mem_section7HFamily_top_conjBy (G := G) (g := g⁻¹) hR
-    simpa [section10_conjBy_inv] using htmp
+    simpa [Subgroup.conjBy_inv] using htmp
   have hQ_le_back : Q ≤ R.conjBy g⁻¹ := by
     intro x hx
     have hxR : g * x * g⁻¹ ∈ R := by
@@ -248,7 +216,7 @@ public theorem CFSG.section10_mem_section7HStarFamily_top_conjBy
   have hEq_back : R.conjBy g⁻¹ = Q := hQ.2 _ hQ_le_back hR_back
   calc
     R = (R.conjBy g⁻¹).conjBy g := by
-      exact (section10_conjBy_inv' R g).symm
+      exact (Subgroup.conjBy_inv' R g).symm
     _ = Q.conjBy g := by simp [hEq_back]
 
 omit [Finite G] [IsMinCE G] in
@@ -263,9 +231,3 @@ public theorem CFSG.section10_sylow_smul_coe_eq_conjBy
   · intro hx
     rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
     simpa [Subgroup.conjBy] using hx
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_section7K_le_centralizer (A : Subgroup G) :
-    section7K A ≤ Subgroup.centralizer (A : Set G) := by
-  intro x hx
-  exact piCoreIn_le _ _ (by simpa [section7K] using hx)

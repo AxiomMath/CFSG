@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.GH74Tab.Transport
 public import Certificates.Data.Kernel.GH74Tab.WB
 public import Certificates.Data.Kernel.GH74Tab.Adm
 public import CFSG.GH74.GLS.C3.Layer2.L4ModelGen
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -22,10 +24,6 @@ theorem testBit_g6 (T k b : Nat) : (g6 T k).testBit b = (decide (b < 6) && T.tes
   have e : g6 T k = (T >>> (6 * k)) % 2 ^ 6 := rfl
   rw [e, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
 
-theorem testBit_lt64 {v b : Nat} (hv : v < 64) (hb : 6 ≤ b) : v.testBit b = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hv (Nat.pow_le_pow_right (by decide) hb :
-    2 ^ 6 ≤ 2 ^ b))
-
 theorem g6_or (x y k : Nat) : g6 (x ||| y) k = g6 x k ||| g6 y k := by
   apply Nat.eq_of_testBit_eq
   intro b
@@ -41,13 +39,13 @@ theorem g6_shl {v : Nat} (hv : v < 64) (i j : Nat) :
     simp only [ite_true]
     by_cases hb : b < 6
     · simp [hb]
-    · have := testBit_lt64 hv (b := b) (by omega)
+    · have := testBit_lt_64 hv (b := b) (by omega)
       simp [hb, this]
   · simp only [hji, ite_false, Nat.zero_testBit]
     by_cases hb : b < 6
     · by_cases hle : 6 * i ≤ 6 * j + b
       · have : 6 ≤ 6 * j + b - 6 * i := by omega
-        simp [testBit_lt64 hv this]
+        simp [testBit_lt_64 hv this]
       · simp [hle]
     · simp [hb]
 
@@ -418,7 +416,7 @@ theorem agree_reachK (A : Nat) : ∀ (f : Nat) {S : Vector Bool 64} {m : Nat}, A
       rw [hS, Function.iterate_fixed hS]
       simp [hfix, h]
     · have e : (stepK D A m == m) = false := by simpa using hfix
-      rw [e, Bool.cond_false]
+      simp only [e, Bool.cond_false]
       exact ih h1
 
 theorem agree_reach (A : Nat) (s : Fin 64) :

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossOrthBase
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangG2EvenData
 public import CFSG.RankThree.PartOne.SEITZ11.G2SevenConsumer
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_langFrame_G2_even (hmax : MaxSL2SL2G2) (X : Type) [Field X] [Fini
     ∃ (K₂ : Type) (_ : Field K₂) (_ : Finite K₂) (Γ E : Subgroup (ModGL Tag.G2 K₂)),
       IsLangFrame Tag.G2 K₂ p Γ E ∧ Nonempty (adjointGroup Tag.G2 X ≃* Γ) := by
   classical
-  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := exists_quadratic_ext (K := X)
+  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := qext_data (K := X)
   have : Finite (ModGL Tag.G2 K₂) := finite_modGL
   obtain ⟨P, g, hgdef, ⟨S₀, hS₀⟩, hTcomm, ⟨E, hEmem, hEle, hEcard⟩, hρ, hcent⟩ :=
     even_lang_setup hp (by omega) hpq hdeg σ hσ
@@ -42,7 +43,7 @@ theorem innerPlaneBalance_adjointG2_qplus_even (hmax : MaxSL2SL2G2) (X : Type) [
     [Finite X] [CharP X 2] [IsSimpleGroup (adjointGroup Tag.G2 X)] {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card X + 1) : InnerPlaneBalance p (adjointGroup Tag.G2 X) := by
   obtain ⟨K₂, hF₂, hfin₂, Γ, E, hF, ⟨ε⟩⟩ := exists_langFrame_G2_even hmax X hp hp5 hpq
-  have hinj := conj_injective_of_mulEquiv ε
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv ε
     (mulAut_conj_injective_adjointGroup (τ := Tag.G2) (K := X))
   exact InnerPlaneBalance.of_mulEquiv ε (innerPlaneBalance_of_langFrame hp hF hinj)
 

@@ -35,7 +35,7 @@ theorem ne_bot_seven (c : Cfg145 M X₁ X₂ P) : P ≠ ⊥ := by
       c.strong.2.1
   have hcard := c.isSylowOf_seven.card_eq
   rw [hbot, Subgroup.card_bot] at hcard
-  exact (one_lt_pow' (by norm_num : 1 < 7) hpos.ne').ne' hcard.symm
+  exact (one_lt_pow (by norm_num : 1 < 7) hpos.ne').ne' hcard.symm
 
 theorem normalizer_seven_le (c : Cfg145 M X₁ X₂ P) : normalizer (P : Set K) ≤ M := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩

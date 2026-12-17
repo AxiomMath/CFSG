@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.FundNoncentralBridge
 public import CFSG.ClassicalInvolution.RouteD.NonClassicalLocal
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2Frame
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2Inputs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_lieSystemData_branch {K : Subgroup G} {z : G} (hb : Branch p f K 
     (hx : x ≠ 1) :
     Nonempty (LieSystemData p f (RouteD.locQuot (conjClass K) x)
       (RouteD.locFamily (conjClass K) x)) := by
-  have hZ := center_eq_bot hb.nonabelian
+  have hZ := center_eq_bot_of_nonabelian hb.nonabelian
   refine RouteD.NonClassical.exists_lieSystemData
     (localLieSystems_of_citBelowU (inClass_conjugates hb.member) hb.below) ?_
   intro h
@@ -47,7 +48,7 @@ theorem frame_member_centralizes {K : Subgroup G} {z : G} (hb : Branch p f K z)
     (hw : IsUniqueInvolution N w) :
     IsClassicalMember p f N w ∧ N ∈ centralizingMembers (conjClass K) {w} := by
   have hcl := isClassicalMember_of_isUniqueInvolution hb.member (Fr.subset hN) hw
-  exact ⟨hcl, Fr.subset hN, le_centralizer hcl⟩
+  exact ⟨hcl, Fr.subset hN, RouteD.le_centralizer_of_isClassicalMember hcl⟩
 
 theorem commutes_of_same_involution {K : Subgroup G} {z : G} (hb : Branch p f K z)
     (hex : ExactMembers (conjClass K)) (Fr : RankFrame F (conjClass K) A S)
@@ -75,47 +76,6 @@ theorem not_le_centralizer_of_not_commutes {K : Subgroup G} {z : G} (hb : Branch
   · exact hnc h
   · exact hne h.symm
 
-
-omit [Finite G] [IsSimpleGroup G] in
-theorem closure_pair_mem {a b x : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    (hx : x ∈ Subgroup.closure ({a, b} : Set G)) : x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have hba : b * a = a * b := hab.symm
-  have haab : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have hbab : b * (a * b) = a := by rw [← mul_assoc, hba, mul_assoc, hb, mul_one]
-  have habb : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-  have haba : a * b * a = b := by rw [mul_assoc, hba, ← mul_assoc, ha, one_mul]
-  have habab : a * b * (a * b) = 1 := by rw [mul_assoc, hbab, ha]
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | hy
-    · exact Or.inr (Or.inl rfl)
-    · rw [Set.mem_singleton_iff.mp hy]; exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul y y' _ _ hy hy' =>
-    rcases hy with h | h | h | h <;> rcases hy' with h' | h' | h' | h' <;> rw [h, h']
-    · simp
-    · simp
-    · simp
-    · simp
-    · simp
-    · simp [ha]
-    · simp
-    · simpa using Or.inr (Or.inr (Or.inl haab))
-    · simp
-    · exact Or.inr (Or.inr (Or.inr hba))
-    · simp [hb]
-    · exact Or.inr (Or.inl hbab)
-    · simp
-    · exact Or.inr (Or.inr (Or.inl haba))
-    · exact Or.inr (Or.inl habb)
-    · exact Or.inl habab
-  | inv y _ hy =>
-    rcases hy with h | h | h | h <;> rw [h]
-    · simp
-    · exact Or.inr (Or.inl (inv_eq_of_mul_eq_one_right ha))
-    · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hb)))
-    · rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-      exact Or.inr (Or.inr (Or.inr hba))
 
 end Frame
 
@@ -155,12 +115,6 @@ end FrameCount
 section Connected
 
 variable {F : Type} [Field F] {A : Subgroup G} {S : Set (Subgroup G)}
-
-omit [Finite G] [IsSimpleGroup G] in
-theorem mul_comm_of_isUniqueInvolution {K : Subgroup G} {w : G} (hw : IsUniqueInvolution K w)
-    {k : G} (hk : k ∈ K) : k * w = w * k := by
-  have h := hw.conj_eq (n := k) (conjSub_eq_self_of_mem hk)
-  exact (mul_inv_eq_iff_eq_mul.mp h)
 
 theorem not_commutes_of_commutes_pair {K : Subgroup G} {z : G} (hb : Branch p f K z)
     (hex : ExactMembers (conjClass K)) (Fr : RankFrame F (conjClass K) A S)
@@ -222,7 +176,7 @@ theorem not_commutes_of_commutes_pair {K : Subgroup G} {z : G} (hb : Branch p f 
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 := hc₁ zM (hzM.mem) k hk
     rw [h] at h1
-    have h2 : k * z₁ = z₁ * k := mul_comm_of_isUniqueInvolution hz₁ hk
+    have h2 : k * z₁ = z₁ * k := Q3.Sec13.comm_uniqueInvolution hz₁ hk
     have h3 : z₁ * (z₂ * k) = z₁ * (k * z₂) := by
       calc z₁ * (z₂ * k) = z₁ * z₂ * k := by rw [mul_assoc]
         _ = k * (z₁ * z₂) := h1

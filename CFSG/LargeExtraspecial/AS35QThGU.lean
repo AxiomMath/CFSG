@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.SUThreeOrder
 public import CFSG.LargeExtraspecial.AS35QThCoordA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,8 +55,8 @@ theorem eq_zero_of_tr2 {c : K} (h1 : tr2 c = 0) (h2 : tr2 (ω * c) = 0) : c = 0 
   · rw [tr2_frob_omega] at h1; exact absurd h1 (by decide)
 
 theorem eq_of_tr2 {c d : K} (h1 : tr2 c = tr2 d) (h2 : tr2 (ω * c) = tr2 (ω * d)) : c = d := by
-  have e : c + d = 0 := eq_zero_of_tr2 (by rw [tr2_add, h1, zmod2_add_self])
-    (by rw [mul_add, tr2_add, h2, zmod2_add_self])
+  have e : c + d = 0 := eq_zero_of_tr2 (by rw [tr2_add, h1, two_add_self])
+    (by rw [mul_add, tr2_add, h2, two_add_self])
   rw [← neg_K d]
   exact eq_neg_of_add_eq_zero_left e
 

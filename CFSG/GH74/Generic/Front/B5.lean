@@ -2,21 +2,15 @@ module
 
 public import CFSG.GH74.Generic.Front.Transfer
 public import CFSG.GH74.Generic.Lifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.GH74.Generic
 
 open CFSG CFSG.GH74 CFSG.GH74.L5U5 CFSG.GH74.Filter.ClassicalOdd Subgroup
-
-theorem eq_one_or_self_of_mem_zpowers {H : Type*} [Group H] {z a : H} (h : z * z = 1)
-    (ha : a ∈ Subgroup.zpowers z) : a = 1 ∨ a = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, h, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, h, one_zpow, one_mul, zpow_one]
 
 theorem exists_lift_twoSubgroup_contains {C : Type*} [Group C] [Finite C] (N : Subgroup C)
     [N.Normal] (Pb : Subgroup (C ⧸ N)) (hP : IsPGroup 2 Pb) (R : Subgroup C) (hR : IsPGroup 2 R)
@@ -83,7 +77,7 @@ theorem noNoncentralInvolutionConj_of_data (hgen : Gen4 G) {x : G} (hx : orderOf
     have hmem : U ∈ pPrimeCore 2 ↥(centralizer ({x} : Set G)) :=
       (QuotientGroup.eq_one_iff U).1 h
     have hP : IsPGroup 2 (zpowers U) :=
-      isPGroup_zpowers_of_pow_two_pow_eq_one (n := 1) (by simpa [pow_two] using hU2)
+      GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hU2)
     have h1 := eq_one_of_isPGroup_of_mem_pPrimeCore hP (Subgroup.mem_zpowers U) hmem
     exact hu1 (by rw [hU] at h1; exact congrArg Subtype.val h1)
   have hnc : (⟨barOf hu, hbK⟩ : ↥K) ∉ Subgroup.center ↥K := by
@@ -93,7 +87,7 @@ theorem noNoncentralInvolutionConj_of_data (hgen : Gen4 G) {x : G} (hx : orderOf
       intro k hk
       exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hcen ⟨k, hk⟩)
     rw [hcentK] at hcent
-    rcases eq_one_or_self_of_mem_zpowers (xbar_mul_self hx) hcent with h | h
+    rcases mem_zpowers_involution (xbar_mul_self hx) hcent with h | h
     · exact hbar1 h
     · exact hbne h
   obtain ⟨k, hk⟩ := D.oneClass ⟨barOf hu, hbK⟩ (Subtype.ext hbar2)
@@ -123,7 +117,7 @@ theorem noNoncentralInvolutionConj_of_data (hgen : Gen4 G) {x : G} (hx : orderOf
   have hAP : IsPGroup 2 Φ.range := isPGroup_range_q8q8 Φ
   have hy₀ : proj x U₁ ∈ Φ.range := ⟨(QuaternionGroup.a 2, 1), hproj₁.symm⟩
   have hRP : IsPGroup 2 ↥(zpowers U₁) :=
-    isPGroup_zpowers_of_pow_two_pow_eq_one (n := 1) (by simpa [pow_two] using hU₁2)
+    GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hU₁2)
   have hRle : zpowers U₁ ≤
       Φ.range.comap (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({x} : Set G)))) := by
     rw [Subgroup.zpowers_le]

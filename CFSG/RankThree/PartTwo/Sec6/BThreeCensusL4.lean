@@ -13,6 +13,9 @@ import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -51,7 +54,8 @@ theorem finrank_range_eigenProj_le_map (τ : K →+* K) (hτ : Function.Surjecti
     rintro _ ⟨w, rfl⟩
     refine ⟨fun i => τ (w i), ?_⟩
     funext i
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← eigenProj_map τ hg c]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      ← eigenProj_map τ hg c]
     exact (RingHom.map_mulVec τ (eigenProj g c) w i).symm
   let j : E →+ E' :=
     { toFun := fun v => ⟨fun i => τ ((v : n → K) i), hmem v v.2⟩
@@ -149,7 +153,7 @@ theorem eq_bot_of_commute_of_card_mod_three {F : Type} [Field F]
         LinearMap.ker (Matrix.toLin' (eigenProj g' 1)) := by
       intro c hc hc0 v hv
       have h1 := mulVec_eq_of_mem_range_eigenProj hg'3 hc hv
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       have h2 : g' ^ 2 *ᵥ v = (c ^ 2) ^ 2 • v := by
         rw [sq g', ← Matrix.mulVec_mulVec, h1, Matrix.mulVec_smul, h1, smul_smul, ← sq]
       have hc4 : (c ^ 2) ^ 2 = c := by
@@ -205,18 +209,6 @@ theorem pow_eq_one_of_mem_scalars {k : Type} [Field k] {m : ℕ}
     rw [hz, ← map_pow, ← Units.val_pow_eq_pow_val, hc, Units.val_one, map_one]
   exact Subtype.ext h
 
-theorem exists_pow_three_eq_of_not_three_dvd {F : Type} [Field F] [Finite F]
-    (h3 : ¬ 3 ∣ Nat.card F - 1) (d : Fˣ) : ∃ ν : Fˣ, ν ^ 3 = d := by
-  have hinj : Function.Injective (fun ν : Fˣ => ν ^ 3) := by
-    intro a b hab
-    have h1 : (a * b⁻¹) ^ 3 = 1 := by
-      rw [mul_pow, inv_pow]
-      exact mul_inv_eq_one.mpr hab
-    have h2 : ((a * b⁻¹ : Fˣ) : F) = 1 :=
-      Sec4.eq_one_of_pow_three_eq_one h3 (by rw [← Units.val_pow_eq_pow_val, h1, Units.val_one])
-    exact mul_inv_eq_one.mp (Units.ext h2)
-  exact Finite.injective_iff_surjective.mp hinj d
-
 theorem threePrimeB3_projectiveSL_four_prime {F : Type} [Field F]
     [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p] (hF : Nat.card F = p) (hp : p % 3 = 2) :
     ThreePrimeB3 (projectiveSL 4 F) := by
@@ -231,7 +223,7 @@ theorem threePrimeB3_projectiveSL_four_prime {F : Type} [Field F]
   obtain ⟨A, rfl⟩ := hD
   obtain ⟨-, d, hd⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one (by norm_num) (A ^ 3) 1
     (by rw [map_one, mul_one, map_pow, hβ])
-  obtain ⟨ν, hν⟩ := exists_pow_three_eq_of_not_three_dvd (F := F) (by rw [hF]; omega) d
+  obtain ⟨ν, hν⟩ := exists_pow_three_eq_of_not_dvd (K := F) (by rw [hF]; omega) d
   set B : GL (Fin 4) F := Matrix.GeneralLinearGroup.scalar (Fin 4) ν⁻¹ * A with hB
   have hBA : conjAut 4 F B = conjAut 4 F A := by rw [hB, map_mul, conjAut_scalar, one_mul]
   have hcomm : Commute (Matrix.GeneralLinearGroup.scalar (Fin 4) ν⁻¹) A := by
@@ -268,7 +260,7 @@ theorem threePrimeB3_projectiveSL_four_prime {F : Type} [Field F]
       rw [← Subgroup.coe_pow, h1, Subgroup.coe_one]
     have hpe : proj 4 F e ∈ Y := hDmap ▸ ⟨e, e.2, rfl⟩
     have hpe1 : proj 4 F e = 1 :=
-      eq_one_of_pow_three_of_not_three_dvd hY3 hpe (by rw [← map_pow, he3, map_one])
+      eq_one_of_pow_three_eq_one_of_mem hY3 hpe (by rw [← map_pow, he3, map_one])
     rw [proj_eq_one_iff] at hpe1
     have he4 := pow_eq_one_of_mem_scalars hpe1
     have he1 : (e : SpecialLinearGroup (Fin 4) F) = 1 := by

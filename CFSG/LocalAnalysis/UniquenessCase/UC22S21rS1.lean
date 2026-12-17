@@ -91,7 +91,7 @@ theorem uc22s21rs1_hinf_commutator_le (D : Data G) (st : Standing22 D) (hr77 : F
   have hsp := UC6S846.sp_of_mem_sig st.sigmaStd hns hpσ
   have hrk : 3 < CFSG.Open.pRank p D.M :=
     lt_of_lt_of_le (by norm_num) (st.dataExt.four_le h4 p hpσ)
-  have hTM : IsSylowIn 2 D.T D.M := uc22p22ta_isSylowIn D D.sylowM.le
+  have hTM : IsSylowIn 2 D.T D.M := PartTwo.TwelveShort.isSylowIn_of_le D D.sylowM.le
   have hTX : barImage D.M D.T ≤ normalizer (X : Set (Bar2 D.M)) := by
     rw [Subgroup.normalizer_eq_top]
     exact le_top
@@ -130,8 +130,8 @@ theorem uc22s21rs1_hinf_commutator_le (D : Data G) (st : Standing22 D) (hr77 : F
   have hn₂ : barImage D.M D.T ≤ normalizer ((sSup 𝓢₂ : Subgroup (Bar2 D.M)) : Set (Bar2 D.M)) :=
     uc22s21rs1_le_normalizer_sSup _ _ fun R hR => (hpieces R hR.1).2.1.2.2.1
   have hS : IsPGroup 2 ↥(barImage D.M D.T) :=
-    isPGroup_map (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M))
-      (uc22s21rd_isSylowIn_subgroupOf hTM).isPGroup
+    isPGroup_map_L3B2b (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M))
+      (Quasithin.RonanE111.e2_sylow_subgroupOf_top hTM).isPGroup
   have hSi : ¬ 2 ∣ (barImage D.M D.T).index := fun h =>
     hTM.not_dvd_relIndex (h.trans (Subgroup.index_map_dvd _ (QuotientGroup.mk'_surjective _)))
   have hfin := uc22s21rm_commutator_mem_frattini hq hq2 hXexp hXnc hS hSi hc₁ hc₂ hX₁ hX₂ hX12

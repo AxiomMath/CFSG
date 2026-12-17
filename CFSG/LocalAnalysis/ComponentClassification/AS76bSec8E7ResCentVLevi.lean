@@ -12,20 +12,6 @@ open CFSG.SeitzReduction CFSG.SeitzReduction.E7Pilot
 
 variable {K : Type} [Field K]
 
-private theorem parabolicLevi_vNodes_le_sup :
-    parabolicLevi .E7 K vNodes ≤
-      rootSpan .E7 K (parabolicRoots .E7 vNodes) ⊔ torusGroup .E7 K := by
-  refine sup_le le_sup_right ((Subgroup.closure_le _).2 ?_)
-  rintro _ ⟨j, hj, c, rfl | rfl⟩
-  · rw [SetLike.mem_coe, ← pinnedX_single]
-    refine mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots .E7 vNodes)
-      ⟨isRoot_single .E7 j, fun i hi => ?_⟩ c)
-    exact Pi.single_eq_of_ne (by rintro rfl; exact hi hj) _
-  · rw [SetLike.mem_coe, ← pinnedX_neg_single]
-    refine mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots .E7 vNodes)
-      ⟨isRoot_neg_single .E7 j, fun i hi => ?_⟩ c)
-    rw [Pi.neg_apply, Pi.single_eq_of_ne (by rintro rfl; exact hi hj), neg_zero]
-
 section Certs
 
 

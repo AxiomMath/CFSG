@@ -14,7 +14,6 @@ public import CFSG.GroupTheory.ElementaryAbelianBasis
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
 public import Certificates.Certificate5007
 
 public section
@@ -111,7 +110,7 @@ theorem swap_dichotomy {H : Type*} [Group H] (α : H ≃* H) {J N : Subgroup H}
               _ = (j' * n') * j₀ := (mul_assoc _ _ _).symm
           obtain ⟨z₁, hz₁, n₁, hn₁, rfl⟩ := hdec d₁ hd₁
           obtain ⟨z₂, hz₂, n₂, hn₂, rfl⟩ := hdec d₂ hd₂
-          rw [commutatorElement_central_mul_left hz₁, commutatorElement_central_mul_right hz₂,
+          rw [CFSG.GH74.Generic.BProg.B3.S3Fusion.commutatorElement_central_mul_left hz₁, CFSG.GH74.Generic.BProg.B3.S3Fusion.commutatorElement_central_mul_right hz₂,
             commutatorElement_def]
           exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
     intro a ha
@@ -295,7 +294,7 @@ theorem key_core (f : Θ →* X) (Q : Subgroup Θ) [hQ : Q.Normal] (hker : f.ker
           refine Subgroup.commutator_le.mpr fun d₁ hd₁ d₂ hd₂ => ?_
           obtain ⟨z₁, hz₁, n₁, hn₁, rfl⟩ := hdec d₁ hd₁
           obtain ⟨z₂, hz₂, n₂, hn₂, rfl⟩ := hdec d₂ hd₂
-          rw [commutatorElement_central_mul_left hz₁, commutatorElement_central_mul_right hz₂,
+          rw [CFSG.GH74.Generic.BProg.B3.S3Fusion.commutatorElement_central_mul_left hz₁, CFSG.GH74.Generic.BProg.B3.S3Fusion.commutatorElement_central_mul_right hz₂,
             commutatorElement_def]
           exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
     have hxN : (xθ : Θ ⧸ Q) ∈ N := by

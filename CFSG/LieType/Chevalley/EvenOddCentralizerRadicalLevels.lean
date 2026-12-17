@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -146,7 +147,7 @@ theorem borelGroup_le_normalizer
 theorem weylElt_mem_normalizer
     {J : Set (Fin τ.rank)} {j : Fin τ.rank} (hj : j ∈ J) {d : ℤ} (hd : 1 ≤ d) :
     weylElt τ K j 1 ∈ Subgroup.normalizer (levelRadical τ K J d : Set (ModGL τ K)) := by
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [levelRadical,
     map_conj_weylElt_rootSpan K j 1 (S := levelRoots τ J d) fun _ hα => hα.1,
     image_reflect_levelRoots hj hd]

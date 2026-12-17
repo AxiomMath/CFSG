@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.SteinbergBKMinimalCoprimeClassTwo
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -59,13 +60,9 @@ section Conj
 
 variable {Γ : Type*} [Group Γ]
 
-theorem conj_mem_of_mem_normalizer {Q : Subgroup Γ} {u : Γ}
-    (hu : u ∈ normalizer (Q : Set Γ)) {g : Γ} (hg : g ∈ Q) : u * g * u⁻¹ ∈ Q :=
-  (mem_normalizer_iff.1 hu g).1 hg
-
 @[expose, instance_reducible] def conjZpowers (Q : Subgroup Γ) (x : Γ)
     (hx : x ∈ normalizer (Q : Set Γ)) : MulDistribMulAction (zpowers x) Q where
-  smul u g := ⟨u * g * (u : Γ)⁻¹, conj_mem_of_mem_normalizer (zpowers_le.2 hx u.2) g.2⟩
+  smul u g := ⟨u * g * (u : Γ)⁻¹, conj_mem_of_norm (zpowers_le.2 hx u.2) g.2⟩
   one_smul g := Subtype.ext (by
     change ((1 : zpowers x) : Γ) * g * ((1 : zpowers x) : Γ)⁻¹ = g
     simp)

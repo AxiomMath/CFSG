@@ -114,7 +114,7 @@ theorem squarefree_minpoly_toLinU_of_pow_scalar {u : primeFormUnitary h (idGram 
       Matrix (Fin n) (Fin n) K) = _
     rw [hc, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
     ext v i
-    simp [Matrix.toLin'_apply, Matrix.mulVec_diagonal]
+    simp [Matrix.toLin'_apply', Matrix.mulVec_diagonal]
   simp [h1, Algebra.algebraMap_eq_smul_one]
 
 variable {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -166,15 +166,6 @@ end Primary
 section Main
 
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-
-theorem conj_mem_inSubgroup_core_of_mem {G : Type*} [Group G] (q : ℕ) (C : Subgroup G) {g s : G}
-    (hg : g ∈ C)
-    (hs : s ∈ CFSG.inSubgroup (CFSG.RankThree.LocalRank.aschbacherSolvableCore q) C) :
-    g * s * g⁻¹ ∈ CFSG.inSubgroup (CFSG.RankThree.LocalRank.aschbacherSolvableCore q) C := by
-  obtain ⟨s', hs', rfl⟩ := hs
-  refine ⟨⟨g, hg⟩ * s' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  exact (inferInstance : (CFSG.RankThree.LocalRank.aschbacherSolvableCore q C).Normal).conj_mem
-    s' hs' ⟨g, hg⟩
 
 theorem eq_one_of_sq_eq_one_mem_core_inf_D (h5 : 5 ∣ 2 ^ f + 1)
     (B : Subgroup (MulAut (primeFormP h ((1 : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K))))
@@ -311,7 +302,7 @@ theorem even_unitary_five_matrix_actor_local_core_linear_part_odd {f : ℕ} {K :
     have haCB : a ∈ B ⊓ Subgroup.centralizer ({t} : Set (MulAut (primeFormP h (idGram K 5)))) :=
       hA ha
     refine ⟨?_, commutator_mem_primeFormD hn hq3 s a⟩
-    have h1 := KCEvenUnitaryFive.conj_mem_inSubgroup_core_of_mem 5 _ haCB (inv_mem hs)
+    have h1 := KCSpComm.conj_mem_inSubgroup_core 5 _ haCB (inv_mem hs)
     have h3 : ⁅s, a⁆ = s * (a * s⁻¹ * a⁻¹) := by
       simp only [commutatorElement_def]
       group

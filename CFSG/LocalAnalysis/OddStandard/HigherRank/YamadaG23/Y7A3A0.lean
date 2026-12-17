@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Set5
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4GCentA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,16 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma y7a_mem_zpowers_eq_one_or_self {z v : G} (hz2 : z ^ 2 = 1)
-    (hv : v ∈ zpowers z) : v = 1 ∨ v = z := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  have h2 : z ^ (2 : ℤ) = 1 := by simpa using hz2
-  rw [zpow_eq_zpow_emod m h2]
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
-
 theorem y7a_exists_a0 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {x : G}
     (hc : ∀ a ∈ c.s.fr.A, ⁅a, x⁆ ∈ zpowers c.s.fr.z) :
     ∃ a₀ ∈ c.s.fr.A, a₀⁻¹ * x ∈ centralizer (c.s.fr.A : Set G) := by
@@ -33,7 +24,7 @@ theorem y7a_exists_a0 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {x : G}
     have hxgz : ⁅x, g⁆ ∈ zpowers c.s.fr.z := by
       have hmem := Subgroup.inv_mem _ (hc g hgA)
       rwa [commutatorElement_inv] at hmem
-    exact y7a_mem_zpowers_eq_one_or_self cfg.rel.z_sq hxgz
+    exact eq_one_or_eq_of_mem_zpowers_of_sq cfg.rel.z_sq hxgz
   have hz_cent : ∀ a ∈ (closure {c.s.fr.a₁, c.s.fr.b₁, c.s.fr.a₂, c.s.fr.b₂} : Subgroup G),
       a * c.s.fr.z = c.s.fr.z * a := y6q8_z_central cfg.rel
   have hza₁ : ⁅c.s.fr.z, c.s.fr.a₁⁆ = 1 :=

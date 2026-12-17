@@ -14,18 +14,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
 
-private theorem s16k_stableUnder_iSup_of_map_mem {W : Type*} [CommGroup W]
-    {Y : Subgroup (MulAut W)} {S : Set (Subgroup W)}
-    (hS : ∀ I ∈ S, ∀ y ∈ Y, I.map y.toMonoidHom ∈ S) :
-    StableUnder Y (⨆ I ∈ S, I) := by
-  intro y hy u hu
-  have hle : (⨆ I ∈ S, I).map y.toMonoidHom ≤ ⨆ I ∈ S, I := by
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun I => ?_
-    rw [Subgroup.map_iSup]
-    exact iSup_le fun hI => le_iSup₂_of_le (I.map y.toMonoidHom) (hS I hI y hy) le_rfl
-  exact hle (Subgroup.mem_map.mpr ⟨u, hu, rfl⟩)
-
 private theorem s16k_sSupIndep_map_orderIso {α β : Type*} [CompleteLattice α]
     [CompleteLattice β] (f : α ≃o β) (s : Set α) : sSupIndep (f '' s) ↔ sSupIndep s := by
   constructor
@@ -106,7 +94,7 @@ theorem s16k_z3_frame (h : S16kBase D V₀ V L hV) (hZ : IsCyclicOrd ↥(lBar V�
       Subgroup.mem_sSup_of_mem (S := {K : Subgroup ↥Mb | K.Normal ∧ IsPGroup 3 K})
         (s := (barSub V₀ V hV A).subgroupOf Mb)
         ⟨hAbar_normal, hAbar_pg⟩ hmem
-    exact (CFSG.mem_openPCoreOf_iff ⟨x, hxM⟩).2 hcore
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hxM⟩).2 hcore
   have hcore : ∀ i, E i ≤ pCoreOf 3 Mb := fun i => (hE_le_A i).trans hAbar_le_core
   have hmap_line : ∀ i, (U i).map e.toMonoidHom = s16kLine i := by
     intro i
@@ -290,18 +278,18 @@ theorem s16k_z3_frame (h : S16kBase D V₀ V L hV) (hZ : IsCyclicOrd ↥(lBar V�
         have hVS_eq : (⨆ j ∈ S, U j) = ⨆ I ∈ U '' S, I := by
           rw [iSup_image]
         rw [hVS_eq]
-        refine s16k_stableUnder_iSup_of_map_mem ?_
+        refine WeakClosure81.stableUnder_iSup_of_map_mem ?_
         rintro I ⟨j, hjS, rfl⟩ y hy
         obtain ⟨j', hj'S, hj'⟩ := hS_inv j hjS y hy
         refine ⟨j', hj'S, ?_⟩
-        have hc := CFSG.Quasithin.Asc81c.commSub_map_conj (E j) y
+        have hc := s15_Infra_commSub_top_map_conj (E j) y
         rw [hj'] at hc
         exact hc
       have hStabT : StableUnder Mb (⨆ j ∈ Sᶜ, U j) := by
         have hVT_eq : (⨆ j ∈ Sᶜ, U j) = ⨆ I ∈ U '' Sᶜ, I := by
           rw [iSup_image]
         rw [hVT_eq]
-        refine s16k_stableUnder_iSup_of_map_mem ?_
+        refine WeakClosure81.stableUnder_iSup_of_map_mem ?_
         rintro I ⟨j, hjT, rfl⟩ y hy
         obtain ⟨j', hj'⟩ := hperm y hy j
         have hj'T : j' ∉ S := by
@@ -319,7 +307,7 @@ theorem s16k_z3_frame (h : S16kBase D V₀ V L hV) (hZ : IsCyclicOrd ↥(lBar V�
               Subgroup.map_id] at h1
           exact hjT (hinj hEjj'' ▸ hj''S)
         refine ⟨j', hj'T, ?_⟩
-        have hc := CFSG.Quasithin.Asc81c.commSub_map_conj (E j) y
+        have hc := s15_Infra_commSub_top_map_conj (E j) y
         rw [hj'] at hc
         exact hc
       have hsupVS : (⨆ j ∈ S, U j) ⊔ (⨆ j ∈ Sᶜ, U j) = ⊤ := by

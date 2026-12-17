@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -116,7 +117,7 @@ theorem perfectJoinHub_of_classicalIndex {X : Type} [Group X] [Finite X]
   cases d with
   | A r q =>
     change q.p = 2 at hd
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hd] at h
     rcases exponent_eq_one_or_two_le (P := fun c => ¬ p ∣ c - 1) hd ht with hf | ⟨hf, hpM⟩
     · rw [hf] at h

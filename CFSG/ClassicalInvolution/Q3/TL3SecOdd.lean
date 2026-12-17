@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3TwistQuot
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -97,15 +98,6 @@ theorem centralizer_mk_eq (hNodd : Odd (Nat.card ↥N)) {t : Y} (ht : t * t = 1)
 
 variable {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
-omit [N.Normal] in
-theorem inf_eq_bot_of_two {P : Subgroup Y} (hP : IsPGroup 2 ↥P) (hNodd : Odd (Nat.card ↥N)) :
-    P ⊓ N = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  exact eq_one_of_isPGroup_of_mem_odd hNodd hx.2
-    (hP.to_le (Subgroup.zpowers_le.mpr hx.1))
-
 noncomputable def sylowEquiv (hd : TightDatum R S t) (hNodd : Odd (Nat.card ↥N)) :
     ↥(S : Subgroup R) ≃* ↥((TwistQ.sylowMap N S : Sylow 2 _) :
       Subgroup ↥(R.map (QuotientGroup.mk' N))) :=
@@ -117,7 +109,7 @@ noncomputable def sylowEquiv (hd : TightDatum R S t) (hNodd : Odd (Nat.card ↥N
           (congrArg Subtype.val hab)
         exact this
       have hS2 : IsPGroup 2 ↥((S : Subgroup R).map R.subtype) := hd.sylow_core.2.1
-      have hSN := inf_eq_bot_of_two hS2 hNodd
+      have hSN := ComponentClassification.AS81.inf_eq_bot_of_isPGroup hS2 hNodd
       have ha : ((a : R) : Y) ∈ (S : Subgroup R).map R.subtype := ⟨a, a.2, rfl⟩
       have hb : ((b : R) : Y) ∈ (S : Subgroup R).map R.subtype := ⟨b, b.2, rfl⟩
       have := TwistQ.mk_inj hSN ha hb h
@@ -137,7 +129,7 @@ theorem datum (hd : TightDatum R S t) (hNodd : Odd (Nat.card ↥N)) :
     have hZ : IsPGroup 2 ↥(Subgroup.zpowers t) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hd.order, pow_one])
     have := Subgroup.mem_inf.mpr ⟨Subgroup.mem_zpowers t, h⟩
-    rw [inf_eq_bot_of_two hZ hNodd, Subgroup.mem_bot] at this
+    rw [ComponentClassification.AS81.inf_eq_bot_of_isPGroup hZ hNodd, Subgroup.mem_bot] at this
     exact hd.isUniqueInvolution_core.ne_one this
   refine ⟨?_, ?_, ?_, hcent, ?_, ?_⟩
   · obtain ⟨r, hr, ⟨e⟩⟩ := hd.quat
@@ -177,7 +169,7 @@ theorem cls (hd : TightDatum R S t) (hgen : TightSelfGen R)
     CFSG.ComponentClassification.OddCore.odd_card Y
   obtain ⟨e⟩ := hq8
   refine ⟨⟨(sylowEquiv hd hNodd).symm.trans e⟩, ?_,
-    CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot⟩
+    SeitzReduction.F4Pilot.oddCore_quotient_eq_bot⟩
   have hgen' : (⨆ g : Y, conjSub g (tightCore R)) = ⊤ := hgen
   show (⨆ g : Y ⧸ classicalInvolutionOddCore Y,
       conjSub g (tightCore (R.map (QuotientGroup.mk' (classicalInvolutionOddCore Y))))) = ⊤

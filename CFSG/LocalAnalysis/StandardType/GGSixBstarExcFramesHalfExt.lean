@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfField
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesSplit
 public import Mathlib.FieldTheory.Finite.Extension
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem exists_weylFrame_half_of_ext {τ : Tag}
     isElemAbelian_map_frame _ (isElemAbelian_comap_frame χ hχ hBs)
   have hEc : Nat.card ((Bs.comap χ).map (adjBaseChange (τ := τ) ι)) = Nat.card Bs := by
     rw [Subgroup.card_map_of_injective (adjBaseChange_injective ι),
-      card_comap_of_le_range χ hχ hBsR]
+      ktw_card_comap χ hχ hBsR]
   have hT : ∃ c : adjointGroup τ L, ((Bs.comap χ).map (adjBaseChange ι)).map
       (MulAut.conj c).toMonoidHom = TableBExc.torusPow τ L p := by
     rcases hτ with rfl | hτ'

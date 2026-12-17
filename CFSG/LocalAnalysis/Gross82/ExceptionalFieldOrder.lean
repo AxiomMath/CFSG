@@ -2,15 +2,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 import CFSG.RankThree.PartTwo.Sec11.Item116R2ZNum
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.Gross82.ExceptionalFieldOrder
 
 open CFSG.ComponentClassification.CatLeaf
-
-private theorem minus_ne_zero {s d : ℕ} (hs : 2 ≤ s) (hd : d ≠ 0) : s ^ d - 1 ≠ 0 :=
-  Nat.sub_ne_zero_of_lt (Nat.one_lt_pow hd (by omega))
 
 private theorem minus_cube_mono {s d : ℕ} (hs : 2 ≤ s) (hd : d ≠ 0) :
     padicValNat 3 (s ^ d - 1) ≤ padicValNat 3 ((s ^ 3) ^ d - 1) := by
@@ -20,7 +18,7 @@ private theorem minus_cube_mono {s d : ℕ} (hs : 2 ≤ s) (hd : d ≠ 0) :
     have h := Nat.sub_dvd_pow_sub_pow (s ^ d) 1 3
     simpa only [one_pow, ← pow_mul, Nat.mul_comm d 3] using h
   simp only [Nat.padicValNat_def]
-  exact (multiplicity_dvd_iff_le (p := 3) (minus_ne_zero hs3 hd)).mp
+  exact (multiplicity_dvd_iff_le (p := 3) (pow_sub_one_ne_zero' hs3 hd)).mp
     ((pow_multiplicity_dvd 3 (s ^ d - 1)).trans hdiv)
 
 private theorem plus_cube_mono (s d : ℕ) :
@@ -52,7 +50,7 @@ private theorem e6_numerator_val {s n : ℕ} (hs : 2 ≤ s) :
       padicValNat 3 (s ^ 6 - 1) + padicValNat 3 (s ^ 5 - 1) +
       padicValNat 3 (s ^ 2 - 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hminus : ∀ d, d ≠ 0 → s ^ d - 1 ≠ 0 := fun d hd => minus_ne_zero hs hd
+  have hminus : ∀ d, d ≠ 0 → s ^ d - 1 ≠ 0 := fun d hd => pow_sub_one_ne_zero' hs hd
   have hs0 : s ≠ 0 := by omega
   have hp36 : s ^ 36 ≠ 0 := pow_ne_zero _ hs0
   have h12 : s ^ 12 - 1 ≠ 0 := hminus 12 (by decide)
@@ -78,7 +76,7 @@ private theorem twisted_e6_numerator_val {s n : ℕ} (hs : 2 ≤ s) :
       padicValNat 3 (s ^ 6 - 1) + padicValNat 3 (s ^ 5 + 1) +
       padicValNat 3 (s ^ 2 - 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hminus : ∀ d, d ≠ 0 → s ^ d - 1 ≠ 0 := fun d hd => minus_ne_zero hs hd
+  have hminus : ∀ d, d ≠ 0 → s ^ d - 1 ≠ 0 := fun d hd => pow_sub_one_ne_zero' hs hd
   have hs0 : s ≠ 0 := by omega
   have hp36 : s ^ 36 ≠ 0 := pow_ne_zero _ hs0
   have h12 : s ^ 12 - 1 ≠ 0 := hminus 12 (by decide)

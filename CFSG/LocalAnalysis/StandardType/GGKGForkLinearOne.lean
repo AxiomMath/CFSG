@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearRow
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenTypeA
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofRefl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -34,10 +38,10 @@ private theorem ggKGOn_permAut_injective {d p : ℕ} {K : Type} [Field K] [Finit
     simpa using h
   obtain ⟨ζ, hζ⟩ := TypeA.exists_isPrimitiveRoot hp hpK
   have hζ1 : ζ ≠ 1 := hζ.ne_one hp.one_lt
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   refine inv_eq_one.mp (perm_eq_one_of_pairVec hd hζ1 hζinv (σ := σ.symm) fun k l _ => ?_)
-  obtain ⟨m₀, hm₀k, hm₀l⟩ := exists_ne_of_two (by omega : 3 ≤ d) k l
+  obtain ⟨m₀, hm₀k, hm₀l⟩ := exists_ne_ne (by omega : 3 ≤ d) k l
   set v : Fin d → K := ggPairVec k l ζ with hv
   have hvm₀ : v m₀ = 1 := by
     rw [hv, ggPairVec_apply, ite_eq_right hm₀k, ite_eq_right hm₀l, mul_one]
@@ -324,7 +328,7 @@ theorem ggKGSL_reflection {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
   rw [← hσ, hσij, permAut_apply]
   exact hggaux i j
 
-private theorem ggKGOn_coordBlockSL_mono {d : ℕ} {K : Type} [Field K] {J J' : Finset (Fin d)}
+public theorem ggKGOn_coordBlockSL_mono {d : ℕ} {K : Type} [Field K] {J J' : Finset (Fin d)}
     (h : J ⊆ J') :
     CFSG.RankThree.CALinearPlane.coordBlockSL K J ≤
       CFSG.RankThree.CALinearPlane.coordBlockSL K J' := by
@@ -368,8 +372,8 @@ theorem ggKGSL_layer {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2] (hd
   · obtain ⟨D, ⟨t, hD⟩, hDp, haD⟩ := (hM a).mp ha
     have hconjPP : MulAut.conj (φ (permSL (Equiv.swap i j))) *
         MulAut.conj (φ (permSL (Equiv.swap i j))) = 1 := by
-      rw [← map_mul, ← map_mul, ← NbrInnerWeylA.permSL_mul, Equiv.swap_mul_self,
-        NbrInnerWeylA.permSL_one, map_one, map_one]
+      rw [← map_mul, ← map_mul, ← LinIrred.permSL_mul, Equiv.swap_mul_self,
+        LinIrred.permSL_one, map_one, map_one]
     have hcomm : MulAut.conj (φ (permSL (Equiv.swap i j))) * MulAut.conj (φ D) =
         MulAut.conj (φ D) * MulAut.conj (φ (permSL (Equiv.swap i j))) := by
       have hfix' : MulAut.conj (φ (permSL (Equiv.swap i j))) * a *
@@ -450,19 +454,6 @@ theorem ggTorusRootSL2_psl_small {d p : ℕ} {K : Type} [Field K] [Finite K] (hp
   have := (Nat.pow_le_pow_iff_right hp.one_lt).mp (h3.trans hle)
   omega
 
-theorem ggKGOn_torusRootSL2_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R']
-    (e : R ≃* R') {I : Set (MulAut R)} {I' : Set (MulAut R')}
-    (hI : ∀ φ ∈ I, MulAut.congr e φ ∈ I') (h : GGTorusRootSL2 p r R' I') :
-    GGTorusRootSL2 p r R I := by
-  intro L' _ _ ψ A hA
-  obtain ⟨hψ, hker, hperf, hAe, hAI, hr, h3, hsc⟩ := hA
-  refine h L' (e.toMonoidHom.comp ψ) A ⟨e.surjective.comp hψ, ?_, hperf, hAe, ?_, hr, h3, hsc⟩
-  · intro l hl
-    exact hker (by simpa [MonoidHom.mem_ker] using hl)
-  · intro a ha
-    obtain ⟨φ, hφ, hφa⟩ := hAI a ha
-    exact ⟨MulAut.congr e φ, hI φ hφ, fun l => by simp [MulAut.congr_apply, hφa]⟩
-
 theorem recipeLinear_rootSL2 {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
     (hN : ∃ m, N = 2 ^ m) (hd : 2 ≤ d) (hpd : ¬ p ∣ d) {Q : LargeEvenRawCont}
     (h : LargeEvenRecipeLinear d N Q) :
@@ -479,7 +470,7 @@ theorem recipeLinear_rootSL2 {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -491,15 +482,15 @@ theorem recipeLinear_rootSL2 {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
   rcases (show d ≤ 3 ∨ 4 ≤ d by omega) with hd3 | hd4
-  · exact ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL hd)),
-      ggKGOn_torusRootSL2_of_mulEquiv (recipeEquiv d K) hI
+      ggTorusRootSL2_of_mulEquiv (recipeEquiv d K) hI
         (ggTorusRootSL2_psl_small hp hpK (by omega) hd3 hpd')⟩
   · have hsec : SLHasSections d K :=
       slHasSections_of_card (by omega) (by omega) (by omega) (by omega)
-    exact ⟨d - 1, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+    exact ⟨d - 1, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_coprime hp hpK hd hpd' hsec),
-      ggKGOn_torusRootSL2_of_mulEquiv (recipeEquiv d K) hI
+      ggTorusRootSL2_of_mulEquiv (recipeEquiv d K) hI
         (ggTorusRootSL2_psl_coprime hp hp2 hpK hd4 hpd' hsec h4)⟩
 
 end TypeA
@@ -517,7 +508,7 @@ theorem ggKGOneOn_typeA : GGKGOneOn fun p lab => GGTypeALabel p lab := by
     subst h hl3
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
-    have hp2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hn hpn
+    have hp2 := ne_two_of_dvd_two_pow_sub_one hn hpn
     refine TypeA.recipeLinear_rootSL2 hp hpn ⟨n, rfl⟩ (by norm_num) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
@@ -526,7 +517,7 @@ theorem ggKGOneOn_typeA : GGKGOneOn fun p lab => GGTypeALabel p lab := by
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
     have hpn' : p ∣ 2 ^ (2 * n) - 1 := by rw [mul_comm, pow_mul]; exact hpn
-    have hp2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
+    have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
     refine TypeA.recipeLinear_rootSL2 hp hpn ⟨2 * n, by rw [mul_comm, pow_mul]⟩ le_rfl
       (fun h2 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)) hQ
 

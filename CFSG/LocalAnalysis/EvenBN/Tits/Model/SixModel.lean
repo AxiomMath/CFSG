@@ -23,10 +23,6 @@ theorem parrottV_eleven_mem_hatE : parrottV 11 ∈ hatE := by
   apply parrottU_eight_le_hatE
   exact subset_closure ⟨11, ⟨by norm_num, by norm_num⟩, rfl⟩
 
-theorem titsZ_sq : titsZ * titsZ = 1 := by
-  rw [← parrottV_twelve]
-  exact parrott_squares.2.2.2.2 12 (by norm_num) (by norm_num) (by decide)
-
 theorem parrottV_seven_comm_z : parrottV 7 * titsZ = titsZ * parrottV 7 := by
   rw [← parrottV_twelve]
   exact (parrottV_twelve_comm (by norm_num) (by norm_num)).symm
@@ -36,7 +32,7 @@ theorem parrottV_seven_conj_eight :
   have hc := parrottV_comm (r := (8, 7, [12])) (by decide)
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hc
   rw [parrottV_twelve] at hc
-  have hzi : titsZ⁻¹ = titsZ := inv_eq_of_mul_eq_one_right titsZ_sq
+  have hzi : titsZ⁻¹ = titsZ := inv_eq_of_mul_eq_one_right CFSG.Sporadic.Schreier.Tits.titsZ_mul_self
   have h1 : parrottV 7 * parrottV 8 = parrottV 8 * parrottV 7 * titsZ⁻¹ := by
     rw [hc, mul_assoc, mul_assoc, mul_inv_cancel, mul_one]
   have h2 : parrottV 7 * titsZ⁻¹ = titsZ⁻¹ * parrottV 7 := by
@@ -108,7 +104,7 @@ theorem parrottV_eleven_mem_parrottF : parrottV 11 ∈ parrottF :=
 theorem parrottV_eleven_not_mem_zpowers : parrottV 11 ∉ zpowers titsZ := by
   intro h
   obtain ⟨h1, -, h3, -⟩ := parrottV_ne
-  rw [mem_zpowers_of_orderOf_two orderOf_titsZ] at h
+  rw [Subgroup.mem_zpowers_iff_of_orderOf_eq_two orderOf_titsZ] at h
   rcases h with h | h
   · exact h1 h
   · exact h3 (h.trans parrottV_twelve.symm)

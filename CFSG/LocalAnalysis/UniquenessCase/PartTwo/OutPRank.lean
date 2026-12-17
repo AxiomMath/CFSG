@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.SteinbergCBFTFactorization
 public import CFSG.GroupTheory.PGroup.CardCoprime
 public import CFSG.HardMathSupport.Lang.Triality.SylowInnerExt
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -25,7 +26,7 @@ theorem centOverO2_eq_ker_map {X M : Subgroup G} (hMN : M ≤ normalizer (X : Se
   ext x
   constructor
   · intro hx
-    obtain ⟨hxM, hxc⟩ := mem_centOverO2_iff.mp hx
+    obtain ⟨hxM, hxc⟩ := Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx
     refine Subgroup.mem_map.2 ⟨⟨x, hxM⟩, ?_, rfl⟩
     rw [MonoidHom.mem_ker]
     ext z
@@ -34,7 +35,7 @@ theorem centOverO2_eq_ker_map {X M : Subgroup G} (hMN : M ≤ normalizer (X : Se
     exact (rhoL_fix_iff X ⟨x, hMN hxM⟩ y).2 (hxc (y : G) y.2)
   · rintro hx
     obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.1 hx
-    rw [mem_centOverO2_iff]
+    rw [Inputs1719.UC410.mem_centOverO2_iff_uc410]
     refine ⟨m.2, ?_⟩
     intro l hl
     rw [MonoidHom.mem_ker] at hm
@@ -96,10 +97,10 @@ theorem dvd_card_centOverO2_of_pRank_lt {X M : Subgroup G}
       rw [disjoint_iff]
       exact hbot
     have hAcard : Nat.card (A₀M.map ρ) = p ^ Open.pRank p M := by
-      rw [UC6S846.card_map_of_disjoint_ker ρ A₀M hdisj, hA₀Mcard]
+      rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint ρ A₀M hdisj, hA₀Mcard]
     have hAel : IsElemAbelian p (A₀M.map ρ) := hA₀Mel.map ρ
     have hconj : Function.Injective (MulAut.conj : Bar2 X →* MulAut (Bar2 X)) :=
-      CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hZ
+      conj_injective_of_center_bot hZ
     let A' : Subgroup (Bar2 X) := (A₀M.map ρ).comap (MulAut.conj : Bar2 X →* MulAut (Bar2 X))
     have hA'el : IsElemAbelian p A' :=
       CFSG.LieType.SeitzGeneration.isElemAbelian_comap_conj hconj hAel
@@ -143,12 +144,12 @@ theorem exists_isPGroup_le_centralizer_centOverO2 {X M R : Subgroup G}
     dvd_card_centOverO2_of_pRank_lt hMN hZ hOut hp hOp hrank
   have hMZ : M ≤ normalizer (Z : Set G) := by
     rw [hZdef, centOverO2_eq_ker_map hMN]
-    exact CFSG.GroupTheory.FT63ChII.le_normalizer_map_subtype
+    exact burnsideA315y_le_normalizer_map
       (R := M) ((rhoL X).comp (Subgroup.inclusion hMN)).ker
   have hRM : R ≤ M := hRX.trans hXM
   have hRZ : R ≤ normalizer (Z : Set G) := hRM.trans hMZ
   have hRO : R ≤ normalizer (pCoreOf 2 X : Set G) :=
-    hRX.trans (le_normalizer.trans (normalizer_le_normalizer_pCoreOf X))
+    hRX.trans (le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf X))
   have hRN : R ≤ normalizer ((Z ⊓ pCoreOf 2 X : Subgroup G) : Set G) :=
     (le_inf hRZ hRO).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hcomm : ⁅Z, R⁆ ≤ Z ⊓ pCoreOf 2 X := by
@@ -159,7 +160,7 @@ theorem exists_isPGroup_le_centralizer_centOverO2 {X M R : Subgroup G}
     · have h1 : r * z⁻¹ * r⁻¹ ∈ Z :=
         (Subgroup.mem_normalizer_iff.mp (hRZ hr') z⁻¹).mp (Z.inv_mem hz)
       simpa [mul_assoc] using Z.mul_mem hz h1
-    · exact (mem_centOverO2_iff.mp hz).2 r (hRX hr')
+    · exact (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hz).2 r (hRX hr')
   have hO2r : ¬ r ∣ Nat.card (pCoreOf 2 X) :=
     CFSG.GroupTheory.not_dvd_card_of_isPGroup (isPGroup_pCoreOf X) hr hr2
   have hO2p : ¬ p ∣ Nat.card (pCoreOf 2 X) :=
@@ -187,3 +188,61 @@ theorem exists_isPGroup_le_centralizer_centOverO2 {X M R : Subgroup G}
     omega
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_prime_order_centOverO2_inf_centralizer
+    {M L E : Subgroup G} (hLM : L ≤ M) (hML : M ≤ normalizer (L : Set G))
+    {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hEL : E ≤ L) (hEr : IsPGroup r E)
+    (hCp : p ∣ Nat.card (F08.CentOverO2 M L)) :
+    ∃ z ∈ F08.CentOverO2 M L, orderOf z = p ∧ z ∈ centralizer (E : Set G) := by
+  classical
+  let C := F08.CentOverO2 M L
+  have hMC : M ≤ normalizer (C : Set G) := by
+    rw [show C = F08.CentOverO2 M L from rfl, centOverO2_eq_ker_map hML]
+    exact burnsideA315y_le_normalizer_map
+      (R := M) ((rhoL L).comp (Subgroup.inclusion hML)).ker
+  have hO2C : pCoreOf 2 L ≤ C := by
+    intro x hx
+    refine Inputs1719.UC410.mem_centOverO2_iff_uc410.mpr
+      ⟨hLM ((CFSG.LieType.BorelTits.pCoreOf_le 2 L) hx), ?_⟩
+    intro l hl
+    have hNl : l ∈ normalizer (pCoreOf 2 L : Set G) :=
+      (le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)) hl
+    have hconj : l * x⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
+      (Subgroup.mem_normalizer_iff.mp hNl x⁻¹).mp ((pCoreOf 2 L).inv_mem hx)
+    simpa only [mul_assoc] using (pCoreOf 2 L).mul_mem hx hconj
+  have hEC : E ≤ normalizer (C : Set G) := hEL.trans (hLM.trans hMC)
+  have hEO : E ≤ normalizer (pCoreOf 2 L : Set G) :=
+    hEL.trans (le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L))
+  have hcomm : ⁅C, E⁆ ≤ pCoreOf 2 L := by
+    rw [Subgroup.commutator_le]
+    intro c hc e he
+    rw [commutatorElement_def]
+    exact (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hc).2 e (hEL he)
+  have hOr : ¬ r ∣ Nat.card (pCoreOf 2 L) :=
+    CFSG.GroupTheory.not_dvd_card_of_isPGroup (isPGroup_pCoreOf L) hr hr2
+  have hOp : ¬ p ∣ Nat.card (pCoreOf 2 L) :=
+    CFSG.GroupTheory.not_dvd_card_of_isPGroup (isPGroup_pCoreOf L) hp hp2
+  have : Fact r.Prime := ⟨hr⟩
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨P, hP, hPC⟩ :=
+    CFSG.GroupTheory.exists_isSylowOf_le_centralizer_of_commutator_le
+      (p := r) (q := p) (X := C) (N := pCoreOf 2 L) (R := E)
+      hO2C hEC hEO hEr hOr hcomm hOp
+  have hPp : p ∣ Nat.card P := by
+    rw [hP.card_eq]
+    exact dvd_pow_self p
+      (hp.factorization_pos_of_dvd Nat.card_pos.ne' hCp).ne'
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := P) p hPp
+  exact ⟨z, hP.le z.2, (Subgroup.orderOf_coe z).trans hz, hPC z.2⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

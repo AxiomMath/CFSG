@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec15.Liebeck158TypeC
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -136,7 +137,7 @@ theorem exists_cartan_of_card_nine {L P' : Subgroup G} {c : G} (hcL : c ∉ L) (
     rw [hg]
     exact P₀.one_mem
   have hE'27 : Nat.card E' = 27 := by
-    have h1 := Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf ρ E'
+    have h1 := card_map_mul_card_ker_subgroupOf ρ E'
     rw [hE'map, hP₀9] at h1
     have h2 : Nat.card (ρ.ker.subgroupOf E') = 3 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkerE').toEquiv, hker3]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8SplDef
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -105,7 +106,7 @@ theorem s8_ext_data {G : Type} [Group G] {V : Subgroup G} (hcomm : ∀ a b : ↥
     have hrange : (g : Γ) ∈ ι.range := by rwa [← hker]
     obtain ⟨a, ha⟩ := MonoidHom.mem_range.mp hrange
     have ha' : a ∈ V1 ⊔ V2 := by rw [hsup]; exact Subgroup.mem_top a
-    obtain ⟨a1, ha1, a2, ha2, haeq⟩ := s8_mem_sup_of_commute (fun x _ y _ => hcomm x y) ha'
+    obtain ⟨a1, ha1, a2, ha2, haeq⟩ := exists_mul_of_mem_sup_of_comm (fun x _ y _ => hcomm x y) ha'
     have hg : g = (⟨ι a1, hιmem a1⟩ : ↥(Z.comap ρ)) * ⟨ι a2, hιmem a2⟩ := by
       apply Subtype.ext
       show (g : Γ) = ι a1 * ι a2

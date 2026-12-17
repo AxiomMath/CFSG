@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.SteinbergMGmatUnconditional
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 
@@ -18,7 +19,7 @@ theorem catalogM_mulAut_mem_inner
   intro S _ _ _ ⟨θ⟩ α
   obtain ⟨g, hg⟩ := inner_of_equiv
     (MulEquiv.ofBijective _ (catalog_fM_comp_mulEquiv_bijective θ))
-    gmat_automorphisms_inner_unconditional α
+    RankThree.PartOne.SPOR.allInner_Gmat α
   exact ⟨g, hg.symm⟩
 
 end CFSG.ComponentClassification.BMCase

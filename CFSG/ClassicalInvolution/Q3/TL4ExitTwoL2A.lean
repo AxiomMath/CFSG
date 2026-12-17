@@ -5,6 +5,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -36,7 +38,7 @@ theorem pgl2_comm_of_sq_eq (h2 : (2 : K) ≠ 0) {c y : PGL(2, K)} (hc2 : c ^ 2 �
   set B : Matrix (Fin 2) (Fin 2) K := (Y : Matrix (Fin 2) (Fin 2) K) with hBdef
   have hrel : (u : K) • (B * B) = A * A := by
     have := congrArg Units.val hu
-    rw [Units.val_mul, MF163.scalar_val, Matrix.mul_smul, Matrix.mul_one, sq, sq,
+    rw [Units.val_mul, coe_scalar_eq_smul_one, Matrix.mul_smul, Matrix.mul_one, sq, sq,
       Units.val_mul, Units.val_mul] at this
     exact this
   have htA := MF163.trace_ne_zero hA2
@@ -124,7 +126,7 @@ theorem exists_toPGL_eq (hsq : IsSquare (2 : K)) {c : PGL(2, K)} (hc2 : c ^ 2 �
   refine ⟨QuotientGroup.mk S, ?_⟩
   rw [Matrix.ProjectiveSpecialLinearGroup.toPGL_mk, mk_eq_mk_iff]
   refine ⟨Units.mk0 d hd0, Units.ext ?_⟩
-  rw [Units.val_mul, MF163.scalar_val, Matrix.mul_smul, Matrix.mul_one]
+  rw [Units.val_mul, coe_scalar_eq_smul_one, Matrix.mul_smul, Matrix.mul_one]
   show d • (d⁻¹ • (C : Matrix (Fin 2) (Fin 2) K)) = C
   rw [smul_smul, mul_inv_cancel₀ hd0, one_smul]
 
@@ -161,7 +163,7 @@ theorem exists_right_eq_one (hK : IsOddPrimePower (Nat.card F))
   by_cases h2 : (ρ (QuaternionGroup.xa 0)).right = 1
   · exact ⟨QuaternionGroup.xa 0, by decide, h2⟩
   refine ⟨QuaternionGroup.a 1 * QuaternionGroup.xa 0, by decide, ?_⟩
-  have he := MF163.eq_of_mul_self_eq_one (hr2 _ (by decide)) (hr2 _ (by decide)) h1 h2
+  have he := eq_of_mul_self_eq_one_of_isCyclic (hr2 _ (by decide)) (hr2 _ (by decide)) h1 h2
   rw [map_mul, SemidirectProduct.mul_right, he, ← SemidirectProduct.mul_right, ← map_mul,
     ← sq, show (QuaternionGroup.xa 0 : QuaternionGroup 2) ^ 2 = QuaternionGroup.a 2 by decide,
     MF163.right_a_two hK]

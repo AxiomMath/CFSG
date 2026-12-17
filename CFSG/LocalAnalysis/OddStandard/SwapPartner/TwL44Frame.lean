@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.FrameD
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -26,27 +27,6 @@ private theorem tw_swap01_comm_τ₀ (f : Perm (Fin 10) →* G) :
   simp only [← map_mul]
   congr 1
   decide
-
-private theorem tw_liftS8_apply_castLE (ρ : Perm (Fin 8)) (j : Fin 8) :
-    liftS8 ρ (Fin.castLE (by norm_num : 8 ≤ 10) j) =
-      Fin.castLE (by norm_num : 8 ≤ 10) (ρ j) := by
-  show ρ.viaEmbedding (Fin.castLEEmb (by norm_num : 8 ≤ 10))
-      (Fin.castLE (by norm_num : 8 ≤ 10) j) =
-    Fin.castLE (by norm_num : 8 ≤ 10) (ρ j)
-  exact Equiv.Perm.viaEmbedding_apply ρ (Fin.castLEEmb (by norm_num : 8 ≤ 10)) j
-
-private theorem tw_liftS8_apply_castLE_self {ρ : Perm (Fin 8)} {j : Fin 8} (hj : ρ j = j) :
-    liftS8 ρ (Fin.castLE (by norm_num : 8 ≤ 10) j) =
-      Fin.castLE (by norm_num : 8 ≤ 10) j := by
-  rw [tw_liftS8_apply_castLE, hj]
-
-private theorem tw_liftS8_apply_zero {ρ : Perm (Fin 8)} (h0 : ρ 0 = 0) :
-    liftS8 ρ (0 : Fin 10) = 0 :=
-  tw_liftS8_apply_castLE_self (ρ := ρ) (j := (0 : Fin 8)) h0
-
-private theorem tw_liftS8_apply_one {ρ : Perm (Fin 8)} (h1 : ρ 1 = 1) :
-    liftS8 ρ (1 : Fin 10) = 1 :=
-  tw_liftS8_apply_castLE_self (ρ := ρ) (j := (1 : Fin 8)) h1
 
 private def tw_c1 : Perm (Fin 8) := swap 2 3 * swap 3 4
 
@@ -76,16 +56,16 @@ private theorem tw_liftS8_c4 : liftS8 tw_c4 = swap 4 6 * swap 6 7 := by
   simp only [map_mul, liftS8_swap]
   decide
 
-private theorem tw_support_c1 : (liftS8 tw_c1).support = ({2, 3, 4} : Finset (Fin 10)) := by
+private theorem tw_support_c1 : (liftS8 tw_c1).supportFinset = ({2, 3, 4} : Finset (Fin 10)) := by
   rw [tw_liftS8_c1]; decide
 
-private theorem tw_support_c2 : (liftS8 tw_c2).support = ({2, 5, 6} : Finset (Fin 10)) := by
+private theorem tw_support_c2 : (liftS8 tw_c2).supportFinset = ({2, 5, 6} : Finset (Fin 10)) := by
   rw [tw_liftS8_c2]; decide
 
-private theorem tw_support_c3 : (liftS8 tw_c3).support = ({3, 5, 7} : Finset (Fin 10)) := by
+private theorem tw_support_c3 : (liftS8 tw_c3).supportFinset = ({3, 5, 7} : Finset (Fin 10)) := by
   rw [tw_liftS8_c3]; decide
 
-private theorem tw_support_c4 : (liftS8 tw_c4).support = ({4, 6, 7} : Finset (Fin 10)) := by
+private theorem tw_support_c4 : (liftS8 tw_c4).supportFinset = ({4, 6, 7} : Finset (Fin 10)) := by
   rw [tw_liftS8_c4]; decide
 
 private theorem tw_c1_even : tw_c1 ∈ alternatingGroup (Fin 8) := by
@@ -118,37 +98,28 @@ private theorem tw_c4_zero : tw_c4 0 = 0 := by rw [tw_c4]; decide
 private theorem tw_c4_one : tw_c4 1 = 1 := by rw [tw_c4]; decide
 
 private theorem tw_inter_c12 :
-    (liftS8 tw_c1).support ∩ (liftS8 tw_c2).support = ({2} : Finset (Fin 10)) := by
+    (liftS8 tw_c1).supportFinset ∩ (liftS8 tw_c2).supportFinset = ({2} : Finset (Fin 10)) := by
   rw [tw_support_c1, tw_support_c2]; decide
 
 private theorem tw_inter_c13 :
-    (liftS8 tw_c1).support ∩ (liftS8 tw_c3).support = ({3} : Finset (Fin 10)) := by
+    (liftS8 tw_c1).supportFinset ∩ (liftS8 tw_c3).supportFinset = ({3} : Finset (Fin 10)) := by
   rw [tw_support_c1, tw_support_c3]; decide
 
 private theorem tw_inter_c14 :
-    (liftS8 tw_c1).support ∩ (liftS8 tw_c4).support = ({4} : Finset (Fin 10)) := by
+    (liftS8 tw_c1).supportFinset ∩ (liftS8 tw_c4).supportFinset = ({4} : Finset (Fin 10)) := by
   rw [tw_support_c1, tw_support_c4]; decide
 
 private theorem tw_inter_c23 :
-    (liftS8 tw_c2).support ∩ (liftS8 tw_c3).support = ({5} : Finset (Fin 10)) := by
+    (liftS8 tw_c2).supportFinset ∩ (liftS8 tw_c3).supportFinset = ({5} : Finset (Fin 10)) := by
   rw [tw_support_c2, tw_support_c3]; decide
 
 private theorem tw_inter_c24 :
-    (liftS8 tw_c2).support ∩ (liftS8 tw_c4).support = ({6} : Finset (Fin 10)) := by
+    (liftS8 tw_c2).supportFinset ∩ (liftS8 tw_c4).supportFinset = ({6} : Finset (Fin 10)) := by
   rw [tw_support_c2, tw_support_c4]; decide
 
 private theorem tw_inter_c34 :
-    (liftS8 tw_c3).support ∩ (liftS8 tw_c4).support = ({7} : Finset (Fin 10)) := by
+    (liftS8 tw_c3).supportFinset ∩ (liftS8 tw_c4).supportFinset = ({7} : Finset (Fin 10)) := by
   rw [tw_support_c3, tw_support_c4]; decide
-
-private theorem tw_fix_of_mem_support_inter {σ c c' : Perm (Fin 10)} {a : Fin 10}
-    (h : σ * c = c * σ) (h' : σ * c' = c' * σ) (ha : a ∈ c.support) (ha' : a ∈ c'.support)
-    (hint : c.support ∩ c'.support = {a}) : σ a = a := by
-  have h1 : σ a ∈ c.support := (Equiv.Perm.mem_support_iff_of_commute h a).2 ha
-  have h2 : σ a ∈ c'.support := (Equiv.Perm.mem_support_iff_of_commute h' a).2 ha'
-  have hm : σ a ∈ c.support ∩ c'.support := Finset.mem_inter.2 ⟨h1, h2⟩
-  rw [hint] at hm
-  simpa using hm
 
 theorem seven_dvd_card_pair_d_x₂ (hC : CentData z ι) (hx : IsConj z (ι τ₀))
     (hP2 : ¬ IsConj z (z * ι τ₀)) (hp : pairOrder (ι τ₀) (ι (swap 0 1)) = N10 2) :
@@ -196,8 +167,8 @@ theorem eq_one_of_pow_seven_of_commute (hC : CentData z ι) (hx : IsConj z (ι �
         rw [sign_liftS8]
         exact Equiv.Perm.mem_alternatingGroup.1 hρ
       have hagree : ιd (liftS8 ρ) = ι (liftS8 ρ) := by
-        have hfix0 : liftS8 ρ (0 : Fin 10) = 0 := tw_liftS8_apply_zero hρ0
-        have hfix1 : liftS8 ρ (1 : Fin 10) = 1 := tw_liftS8_apply_one hρ1
+        have hfix0 : liftS8 ρ (0 : Fin 10) = 0 := UFrame.u_liftS8_apply_zero hρ0
+        have hfix1 : liftS8 ρ (1 : Fin 10) = 1 := UFrame.u_liftS8_apply_one hρ1
         have h := h2 hp (liftS8 ρ) hfix0 hfix1
         rw [hsgn] at h
         simpa using h
@@ -211,22 +182,22 @@ theorem eq_one_of_pow_seven_of_commute (hC : CentData z ι) (hx : IsConj z (ι �
     have hk3 := key tw_c3 tw_c3_even tw_c3_zero tw_c3_one
     have hk4 := key tw_c4 tw_c4_even tw_c4_zero tw_c4_one
     have hfix2 : σ 2 = 2 :=
-      tw_fix_of_mem_support_inter (a := (2 : Fin 10)) hk1 hk2
+      eq_of_commute_two (a := (2 : Fin 10)) hk1 hk2
         (by rw [tw_support_c1]; decide) (by rw [tw_support_c2]; decide) tw_inter_c12
     have hfix3 : σ 3 = 3 :=
-      tw_fix_of_mem_support_inter (a := (3 : Fin 10)) hk1 hk3
+      eq_of_commute_two (a := (3 : Fin 10)) hk1 hk3
         (by rw [tw_support_c1]; decide) (by rw [tw_support_c3]; decide) tw_inter_c13
     have hfix4 : σ 4 = 4 :=
-      tw_fix_of_mem_support_inter (a := (4 : Fin 10)) hk1 hk4
+      eq_of_commute_two (a := (4 : Fin 10)) hk1 hk4
         (by rw [tw_support_c1]; decide) (by rw [tw_support_c4]; decide) tw_inter_c14
     have hfix5 : σ 5 = 5 :=
-      tw_fix_of_mem_support_inter (a := (5 : Fin 10)) hk2 hk3
+      eq_of_commute_two (a := (5 : Fin 10)) hk2 hk3
         (by rw [tw_support_c2]; decide) (by rw [tw_support_c3]; decide) tw_inter_c23
     have hfix6 : σ 6 = 6 :=
-      tw_fix_of_mem_support_inter (a := (6 : Fin 10)) hk2 hk4
+      eq_of_commute_two (a := (6 : Fin 10)) hk2 hk4
         (by rw [tw_support_c2]; decide) (by rw [tw_support_c4]; decide) tw_inter_c24
     have hfix7 : σ 7 = 7 :=
-      tw_fix_of_mem_support_inter (a := (7 : Fin 10)) hk3 hk4
+      eq_of_commute_two (a := (7 : Fin 10)) hk3 hk4
         (by rw [tw_support_c3]; decide) (by rw [tw_support_c4]; decide) tw_inter_c34
     have hfix : ∀ a : Fin 10, a ∈ ({2, 3, 4, 5, 6, 7} : Finset (Fin 10)) → σ a = a := by
       intro a ha
@@ -243,13 +214,13 @@ theorem eq_one_of_pow_seven_of_commute (hC : CentData z ι) (hx : IsConj z (ι �
       · exact absurd ha (by decide)
     have hcompl : ({0, 1, 8, 9} : Finset (Fin 10))ᶜ =
         ({2, 3, 4, 5, 6, 7} : Finset (Fin 10)) := by decide
-    have hsupp : σ.support ⊆ ({0, 1, 8, 9} : Finset (Fin 10)) := by
+    have hsupp : σ.supportFinset ⊆ ({0, 1, 8, 9} : Finset (Fin 10)) := by
       intro x hx
-      rw [Equiv.Perm.mem_support] at hx
+      rw [Equiv.Perm.mem_supportFinset_iff] at hx
       by_contra hx'
       exact hx (hfix x (by rw [← hcompl]; exact Finset.mem_compl.2 hx'))
-    have hcard : σ.support.card ≤ 4 := by
-      calc σ.support.card ≤ ({0, 1, 8, 9} : Finset (Fin 10)).card := Finset.card_le_card hsupp
+    have hcard : σ.supportFinset.card ≤ 4 := by
+      calc σ.supportFinset.card ≤ ({0, 1, 8, 9} : Finset (Fin 10)).card := Finset.card_le_card hsupp
         _ = 4 := by decide
     have hσ7 : σ ^ 7 = 1 := by
       have hι7 : ιd (σ ^ 7) = 1 := by
@@ -264,7 +235,7 @@ theorem eq_one_of_pow_seven_of_commute (hC : CentData z ι) (hx : IsConj z (ι �
       have hndvd : n ∣ orderOf σ := Equiv.Perm.dvd_of_mem_cycleType hn
       have h7dvd : orderOf σ ∣ 7 := orderOf_dvd_of_pow_eq_one hσ7
       have hn7 : n ∣ 7 := hndvd.trans h7dvd
-      have hnle : n ≤ σ.support.card := Equiv.Perm.le_card_support_of_mem_cycleType hn
+      have hnle : n ≤ σ.supportFinset.card := Equiv.Perm.le_card_supportFinset_of_mem_cycleType hn
       rcases Nat.prime_seven.eq_one_or_self_of_dvd n hn7 with h | h
       · omega
       · omega

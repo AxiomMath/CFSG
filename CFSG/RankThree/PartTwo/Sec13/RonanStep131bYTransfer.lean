@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bPlan
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec10.Sec10XProofThirteen
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.KGroup
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
+import CFSG.Shared.RankThree.PartTwo.Sec13.AlphaMonotone
 
 public section
 
@@ -61,31 +63,6 @@ theorem mem_lA_map_subtype {G : Type} [Group G] [Finite G] {F : Subgroup G} {b :
   exact ⟨hLc, hAN, hsc, thetaAlpha_ne_bot_of_le (autThetaQuot_mono hFC L)
     (autThetaQuot_mono hCH L) hNorm hαC⟩
 
-theorem maximal_subgroupOf_of_le {G : Type} [Group G] {A C : Subgroup G}
-    (hA : ∀ B : Subgroup G, CFSG.Assembly.IsElemAbelian 3 B → A ≤ B → B = A)
-    (hAe : CFSG.Assembly.IsElemAbelian 3 A) (hAC : A ≤ C) :
-    Maximal (fun B : Subgroup C => CFSG.Assembly.IsElemAbelian 3 B) (A.subgroupOf C) := by
-  have hcomm : ∀ y ∈ A, ∀ z ∈ A, y * z = z * y := fun y hy z hz =>
-    congrArg Subtype.val (hAe.1.is_comm.comm ⟨y, hy⟩ ⟨z, hz⟩)
-  refine ⟨⟨⟨⟨fun x y => Subtype.ext (Subtype.ext (hcomm _ (Subgroup.mem_subgroupOf.mp x.2) _
-      (Subgroup.mem_subgroupOf.mp y.2)))⟩⟩,
-      fun x hx => Subtype.ext (hAe.2 _ (Subgroup.mem_subgroupOf.mp hx))⟩, fun B hB hAB => ?_⟩
-  have hBe : CFSG.Assembly.IsElemAbelian 3 (B.map C.subtype) := by
-    refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-    · obtain ⟨_, x, hx, rfl⟩ := x
-      obtain ⟨_, y, hy, rfl⟩ := y
-      apply Subtype.ext
-      change (x : G) * y = y * x
-      exact congrArg Subtype.val (congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-    · rintro _ ⟨x, hx, rfl⟩
-      simpa using congrArg Subtype.val (hB.2 x hx)
-  have hAB' : A ≤ B.map C.subtype := fun a ha =>
-    ⟨⟨a, hAC ha⟩, hAB (Subgroup.mem_subgroupOf.mpr ha), rfl⟩
-  have hBA := hA _ hBe hAB'
-  intro x hx
-  have : (x : G) ∈ A := hBA ▸ ⟨x, hx, rfl⟩
-  exact Subgroup.mem_subgroupOf.mpr this
-
 theorem list463_map_subtype {G : Type} [Group G] [Finite G] (C : Subgroup G) {L' : Subgroup C}
     (h : List463 L') : List463 (L'.map C.subtype) := by
   have : (solvableRadical L').Normal := Subgroup.normal_sSup _ fun _ hN => hN.1
@@ -103,7 +80,7 @@ theorem list463_map_subtype {G : Type} [Group G] [Finite G] (C : Subgroup G) {L'
   · exact Or.inr (Or.inr (Or.inl (h.map fun g => q.trans g)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl (h.map fun g => q.trans g))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨p, f, hp, h3, h1, h2, Sec10.Sec10XProof.isoLThreePi_of_mulEquiv q h⟩))))
+      ⟨p, f, hp, h3, h1, h2, Sec14.isoLThreePi_of_mulEquiv148 q h⟩))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (h.map fun g => q.trans g)))))
 
 end CFSG.RankThree.PartTwo.Sec13.RonanStep131b

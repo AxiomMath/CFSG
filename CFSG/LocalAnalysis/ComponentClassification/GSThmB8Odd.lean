@@ -77,14 +77,6 @@ theorem sylow_of_card_map_le (hφ : ¬ 2 ∣ Nat.card φ.ker) {L P : Subgroup G�
   rw [← heq] at this
   exact this
 
-omit [Finite G₁] [Finite G₂] in
-theorem conjugate_zpowers_eq {G : Type*} [Group G] (z g : G) :
-    conjugate (zpowers z) g = zpowers (g⁻¹ * z * g) := by
-  unfold conjugate
-  rw [MonoidHom.map_zpowers]
-  congr 1
-  simp
-
 theorem exists_conjugate_eq_of_map (hφ : ¬ 2 ∣ Nat.card φ.ker) {A₁ A₂ : Subgroup G₁}
     (h1 : IsPGroup 2 A₁) (h2 : IsPGroup 2 A₂) (g : G₁)
     (h : A₂.map φ = conjugate (A₁.map φ) (φ g)) :
@@ -94,15 +86,15 @@ theorem exists_conjugate_eq_of_map (hφ : ¬ 2 ∣ Nat.card φ.ker) {A₁ A₂ :
   have hA₂L : A₂ ≤ L := le_comap_map φ A₂
   have hA₁gL : conjugate A₁ g ≤ L := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     show φ x ∈ A₂.map φ
-    rw [h, mem_conjugate_iff, ← map_inv, ← map_mul, ← map_mul]
+    rw [h, SolAltLit.mem_conjugate_iff_conj, ← map_inv, ← map_mul, ← map_mul]
     exact mem_map_of_mem φ hx
   have hLmap : L.map φ = A₂.map φ := by
     rw [hL, map_comap_eq]
     exact inf_eq_right.mpr (map_le_range φ A₂)
   have hcardg : Nat.card (conjugate A₁ g) = Nat.card A₂ := by
-    rw [card_conjugate_eq A₁ g, ← card_map_of_isPGroup hφ h1, ← card_map_of_isPGroup hφ h2, h]
+    rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc A₁ g, ← card_map_of_isPGroup hφ h1, ← card_map_of_isPGroup hφ h2, h]
     unfold conjugate
     exact (card_map_of_injective (MulAut.conj (φ g)⁻¹).injective).symm
   have hA₁g2 : IsPGroup 2 (conjugate A₁ g) := h1.map _
@@ -110,12 +102,12 @@ theorem exists_conjugate_eq_of_map (hφ : ¬ 2 ∣ Nat.card φ.ker) {A₁ A₂ :
   obtain ⟨l, hlL, hl⟩ := exists_conjugate_le_of_sylow ⟨T₂, hT₂⟩ hA₁gL hA₁g2
   have hconj : conjugate (conjugate A₁ g) l = A₂ := by
     refine eq_of_le_of_card_ge hl ?_
-    rw [card_conjugate_eq, hcardg]
-  rw [conjugate_conjugate] at hconj
+    rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hcardg]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hconj
   obtain ⟨a, haA, hal⟩ := mem_map.mp (show φ l ∈ A₂.map φ from hlL)
   refine ⟨g * l * a⁻¹, ?_, ?_⟩
   · rw [map_mul, map_mul, map_inv, ← hal, mul_inv_cancel_right]
-  · rw [← conjugate_conjugate, hconj,
+  · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hconj,
       conjugate_eq_of_mem_normalizer (inv_mem (le_normalizer haA))]
 
 theorem exists_conj_eq_of_map (hφ : ¬ 2 ∣ Nat.card φ.ker) {u v : G₁}
@@ -123,11 +115,11 @@ theorem exists_conj_eq_of_map (hφ : ¬ 2 ∣ Nat.card φ.ker) {u v : G₁}
     (h : φ v = (φ g)⁻¹ * φ u * φ g) :
     ∃ c : G₁, φ c = φ g ∧ v = c⁻¹ * u * c := by
   have hmap : (zpowers v).map φ = conjugate ((zpowers u).map φ) (φ g) := by
-    rw [MonoidHom.map_zpowers, MonoidHom.map_zpowers, h, conjugate_zpowers_eq]
+    rw [MonoidHom.map_zpowers, MonoidHom.map_zpowers, h, ASVolI.RuChoice.fx_conjugate_zpowers]
   obtain ⟨c, hc, hcv⟩ := exists_conjugate_eq_of_map hφ hu hv g hmap
   refine ⟨c, hc, ?_⟩
   have h1 : c⁻¹ * u * c ∈ zpowers v := by
-    rw [hcv, mem_conjugate_iff, show c * (c⁻¹ * u * c) * c⁻¹ = u by group]
+    rw [hcv, SolAltLit.mem_conjugate_iff_conj, show c * (c⁻¹ * u * c) * c⁻¹ = u by group]
     exact mem_zpowers u
   refine injOn_of_isPGroup hφ hv (mem_zpowers v) h1 ?_
   rw [h, map_mul, map_mul, map_inv, hc]
@@ -140,7 +132,7 @@ theorem map_normalizer_eq (hφ : ¬ 2 ∣ Nat.card φ.ker) {A : Subgroup G₁} (
   obtain ⟨c, hc, hcA⟩ := exists_conjugate_eq_of_map hφ hA hA g
     (conjugate_eq_of_mem_normalizer hg).symm
   refine ⟨c, ?_, hc⟩
-  exact mem_normalizer_of_conjugate_eq hcA.symm
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hcA.symm
 
 omit [Finite G₁] [Finite G₂] in
 theorem map_centralizer_eq (hφ : ¬ 2 ∣ Nat.card φ.ker) {A : Subgroup G₁} (hA : IsPGroup 2 A) :

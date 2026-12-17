@@ -226,7 +226,7 @@ theorem ggFixDataKX_linear_of_sub [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.
     (orderOf_eq_of_mk_matAct (by norm_num) (slMapStable 3 K) hσ).trans hord
   obtain ⟨-, hcard⟩ := card_fixedPoints_field hn hK σ
   have hk : Nat.card (fixF σ) = 2 ^ (n / 3) := by rw [card_fixF, hcard, hσord]
-  have : CharP (fixF σ) 2 := NbrInnerMore.charP_two_of_card_pow h1 hk
+  have : CharP (fixF σ) 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two h1 hk
   set e₀ := TypeA.recipeEquiv 3 (fixF σ) with he₀
   refine ⟨projectiveSL 3 (fixF σ), inferInstance, Set.range (conjAut 3 (fixF σ)),
     conjAut 3 (fixF σ) '' {B | IsReg (B : Matrix (Fin 3) (Fin 3) (fixF σ))},

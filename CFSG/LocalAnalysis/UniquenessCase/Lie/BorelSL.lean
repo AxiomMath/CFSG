@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Cover
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Shared
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20v
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -14,15 +16,6 @@ open Subgroup Matrix
 section Torus
 
 variable {k : Type} [Field k] [Finite k]
-
-theorem uc22pwlie_exists_zeta {p : ℕ} (hp : p.Prime) (hpk : p ∣ Nat.card k - 1) :
-    ∃ ζ : kˣ, orderOf ζ = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hcard : Nat.card kˣ = Nat.card k - 1 := by
-    rw [Nat.card_units]
-  rw [← hcard] at hpk
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' p hpk
-  exact ⟨ζ, hζ⟩
 
 end Torus
 
@@ -196,7 +189,7 @@ theorem uc22pwlie_borelWit_of_cover {m : ℕ} (hm : 2 ≤ m) {k : Type} [Field k
     (hαc : α.ker ≤ Subgroup.center (SpecialLinearGroup (Fin m) k)) : uc22p20oBorelWit X p (m - 2) := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨ζ, hζ⟩ := uc22pwlie_exists_zeta hp hpk
+  obtain ⟨ζ, hζ⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hp hpk
   have hcard : Nat.card (Subgroup.zpowers ζ) = p := by rw [Nat.card_zpowers, hζ]
   have hμ : ∀ x : Subgroup.zpowers ζ, x ^ p = 1 := fun x => by
     have h : orderOf x ∣ Nat.card (Subgroup.zpowers ζ) := orderOf_dvd_natCard x
@@ -224,7 +217,7 @@ theorem uc22pwlie_borelWit_of_lieModel {K : Type} [Group K] [Finite K] (hq : CFS
     {m n : ℕ} (hm : 3 ≤ m) (hn : 2 < n) (h : LieModel (K ⧸ Subgroup.center K) .PSL m 2 n) {p : ℕ}
     (hp : p.Prime) (hpn : p ∣ 2 ^ n - 1) : uc22p20oBorelWit K p (m - 2) := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
-  have : CharP F 2 := uc22pwlie_charP_two (n := n) hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n) hF
   obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
   have hk : 5 ≤ Nat.card F := by
     rw [hF]

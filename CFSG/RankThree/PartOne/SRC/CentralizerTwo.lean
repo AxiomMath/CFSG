@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SRC.ProductCover
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,7 +41,7 @@ theorem rankFourCover_of_two_SL2_gen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {F
       apply hι₂
       rw [map_mul, map_mul, hmul']
       exact ((show Commute (ι₂ g) (ι₁ a) from (hcomm a g).symm).inv_right).eq
-    exact Prod.ext (sq_eq_one_of_mem_center_SL2 ha) (sq_eq_one_of_mem_center_SL2 hb)
+    exact Prod.ext (sq_eq_one_of_mem_center_SL ha) (sq_eq_one_of_mem_center_SL hb)
   · rintro ⟨a, b⟩
     show ι₁ a * ι₂ b * t = t * (ι₁ a * ι₂ b)
     calc ι₁ a * ι₂ b * t = ι₁ a * (ι₂ b * t) := by rw [mul_assoc]

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.WeakClosure
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntClassBraid
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.ThreeTransposition.Section24Central
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.Misc.Polar
 
 public section
 
@@ -143,7 +145,7 @@ theorem orderOf_t_L
 theorem ker_eq_zpowers
     (H : ToddOrbit.Hyp t L E p) : p.ker = zpowers (⟨t, H.t_mem⟩ : L) := by
   ext y
-  rw [MonoidHom.mem_ker, H.ker y, ThreeTransposition.mem_zpowers_iff_of_mul_self
+  rw [MonoidHom.mem_ker, H.ker y, mem_zpowers_iff_of_mul_self
     (Subtype.ext H.t_mul_t : (⟨t, H.t_mem⟩ : L) * ⟨t, H.t_mem⟩ = 1)]
   constructor
   · rintro (h | h)
@@ -188,7 +190,7 @@ theorem exists_transposition_class
   have hat : z * t ≠ t := fun h => by
     have e := congrArg (pe p) h
     rw [hpa, H.pe_t, j1_eq_tvP_zero] at e
-    exact tvP_ne_one 0 e
+    exact KD.Misc.Polar.tvP_ne_one' 0 e
   exact ⟨z * t, hzt, hat, hpa, conj_centralizer_iff H D hHL hzt horb, t_notMem_lclass H hat,
     fun b hb => mul_t_notMem_lclass H hzt hnc' hb, ncard_lclass H hzt hpa hnc',
     isThreeTranspositionSet_lclass H hzt hpa hnc'⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.JankoWongLemma17
 public import CFSG.Sporadic.Recognition.JankoWongMStructure
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -42,13 +43,6 @@ theorem card_le_three_mul_card_inf {K : Type*} [Group K] [Finite K] {M R : Subgr
     _ ≤ 3 * Nat.card ↥(R ⊓ M) := Nat.mul_le_mul_right _ hle
 
 end Abstract
-
-theorem factorization_three_120 : (120 : ℕ).factorization 3 = 1 := by
-  have : (120 : ℕ) = 3 ^ 1 * 40 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three]
-  have h : (40 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h]
 
 namespace Setup
 
@@ -128,7 +122,7 @@ theorem factorization_three_oddCore
   have h := c.card_Kg_eq
   have hMne : Nat.card (CFSG.oddCore ↥c.Kg) ≠ 0 := Nat.card_pos.ne'
   have h3 : (Nat.card ↥c.Kg).factorization 3 = 6 := hW.factorization_three_Kg
-  rw [h, Nat.factorization_mul (by norm_num) hMne, Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) hMne, add_apply,
     factorization_three_120] at h3
   omega
 
@@ -195,7 +189,7 @@ theorem isPGroup_three_oddCore
     obtain ⟨g, -, hgs⟩ := hs'ocl
     have hcentcard : Nat.card (centralizer ({s'} : Set G)) = 972 := by
       have hconj : IsConj c.s s' := isConj_iff.mpr ⟨g, hgs.symm⟩
-      rw [← card_centralizer_eq_of_isConj hconj]
+      rw [← KC.OrbGroup.card_centralizer_of_isConj hconj]
       exact c.lemma14.2.1
     have hyc : ((y : ↥c.Kg) : G) ∈ centralizer ({s'} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm

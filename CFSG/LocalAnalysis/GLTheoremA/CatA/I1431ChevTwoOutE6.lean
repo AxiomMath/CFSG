@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TwE6Aux.Diag
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TwE6Aux.Field
 public import CFSG.LieType.Chevalley.TwistedE6RootGroupPerfect
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Split
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -31,9 +33,9 @@ theorem exists_twE6_frobenius_powers {d : ℕ} (hd : 1 ≤ d) {K : Type} [Field 
     finite_field_automorphism_fixed_field_cardinality Nat.prime_two h2d3 hK
   refine ⟨Nat.finite_of_card_ne_zero (by rw [hcardAut]; omega),
     isCyclic_iff_exists_zpowers_eq_top.2 ⟨fr, hgen⟩, fr ^ d, fr ^ (2 * d), fr ^ (d * (3 + 1)),
-    fun c => ringAut_pow_apply_of_frobenius hfr d c,
-    fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c,
-    fun c => ringAut_pow_apply_of_frobenius hfr (d * (3 + 1)) c, ?_⟩
+    fun c => pow_apply_eq_pow_of_frobenius hfr d c,
+    fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c,
+    fun c => pow_apply_eq_pow_of_frobenius hfr (d * (3 + 1)) c, ?_⟩
   rw [← pow_mul, show d * (3 + 1) * 3 = 2 * d * 3 * 2 by ring, pow_mul, ← hord,
     pow_orderOf_eq_one, one_pow]
 
@@ -52,8 +54,8 @@ theorem fixSubgroup_fieldActor_eq_of_pow_three {K : Type} [Field K] [Finite K]
   have hεo : orderOf ε = 3 := orderOf_eq_prime hε3 hεne
   have hz : Subgroup.zpowers ε = Subgroup.zpowers η := by
     refine le_antisymm (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hη hε3
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hεo
+    · exact mem_zpowers_of_pow_eq_one (by norm_num) hη hε3
+    · exact mem_zpowers_of_pow_eq_one (by norm_num) hεo
         (by rw [← hη]; exact pow_orderOf_eq_one _)
   have h1 := MonoidHom.map_zpowers (fieldActorHom (t := TwistTag.E6) σ) ε
   have h2 := MonoidHom.map_zpowers (fieldActorHom (t := TwistTag.E6) σ) η
@@ -76,7 +78,7 @@ theorem u42Layer_entrywise_e6 {d : ℕ} (hd : 1 ≤ d) {K : Type} [Field K] [Fin
     center_adjointGroup_eq_bot
   have hX : Blueprint.LieModel ↥(adjointGroup Tag.E6 ↥(fixSubfield σ)) .E6 0 2 d :=
     Or.inr (Or.inl ⟨rfl, by decide, hM⟩)
-  exact u42Layer_entrywise σ hsimp (exists_noncomm_of_center_bot hZ) fun hT =>
+  exact u42Layer_entrywise σ hsimp (exists_ne_comm_of_center_eq_bot hZ) fun hT =>
     absurd (eq_of_catalogIs_u4two_lieModel hT hX).1 (by decide)
 
 theorem u42Layer_of_not_mem_e6Inndiag {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
@@ -187,7 +189,7 @@ theorem u42Out_e6 : U42OuterAt FamE6 := by
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     rw [hq2] at hFcard
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     by_cases hdiag : MulAut.congr θ α ∈ e6Inndiag F

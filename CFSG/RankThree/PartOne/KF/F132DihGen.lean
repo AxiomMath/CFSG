@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.F132Dih
 public import CFSG.RankThree.PartOne.KF.F132Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -131,11 +132,6 @@ theorem kfAt_of_core_refl
   have hE3 : Nat.card E = p ^ 3 := by rw [hEA]; exact h.A_card
   exact (kfAt_of_layer h hE3 h.L_le_centralizer hcL htr htL hsplit hbE hbL hb1 hbt hAK hmodel hZ).1
 
-theorem exists_dihedral_conj_parity {n : ℕ} (hn : n = 4 ∨ n = 6 ∨ n = 8) :
-    ∀ i₀ i : ZMod n, i₀.val % 2 = i.val % 2 →
-      ∃ w : DihedralGroup n, w * DihedralGroup.sr i₀ * w⁻¹ = DihedralGroup.sr i := by
-  rcases hn with rfl | rfl | rfl <;> decide +kernel
-
 variable {n : ℕ} {V : Type} [Group V] {act : DihedralGroup n →* MulAut V}
 
 theorem kfAt_dih_classes
@@ -158,7 +154,7 @@ theorem kfAt_dih_classes
   have hcL : c ∉ L := h.c_not_mem_of_generic hG
   have R : Sec12Three.Restr c L E (E ⊓ L) := h.restr_of_generic hG
   have hinjF := actF_injective_of_inj S hinj
-  have hconj := exists_dihedral_conj_parity hn
+  have hconj := exists_conj_sr_dih hn
   have hone : (1 : ZMod n).val = 1 := by rcases hn with rfl | rfl | rfl <;> rfl
   obtain ⟨t₀, ht₀L, hr₀, hw₀⟩ := exists_engine_reflection (p := p) S R hinjF 0
     (isAutReflection_actF_sr S hinjF 0 hmov0)

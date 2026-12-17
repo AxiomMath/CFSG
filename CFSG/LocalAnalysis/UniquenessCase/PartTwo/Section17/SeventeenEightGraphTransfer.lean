@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenEight
 public import CFSG.Quasithin.Vol2.Ch10SecBInner3
 public import CFSG.GroupTheory.CoprimeNormalizerSup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L33GraphOuter
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -61,14 +62,14 @@ theorem le_pCoreOf_or_le_of_normal_17_8 {D : Data G} {L K : Subgroup G} (hL : L 
     have hcQ : (l : G) * k * (l : G)⁻¹ * k⁻¹ ∈ pCoreOf 2 H := hNQ ⟨hcK, hcL⟩
     have hc1 : S18.piBar2 H (l * ⟨k, hkH⟩ * l⁻¹ * ⟨k, hkH⟩⁻¹) = 1 := by
       refine (QuotientGroup.eq_one_iff _).mpr ?_
-      exact (CFSG.mem_openPCoreOf_iff _).mp hcQ
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp hcQ
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at hc1
     have h3 := mul_inv_eq_one.mp hc1
     rw [mul_inv_eq_iff_eq_mul] at h3
     exact h3
   rw [hcent, Subgroup.mem_bot] at hkC
   have hk2 : (⟨k, hkH⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp hkC
-  exact (CFSG.mem_openPCoreOf_iff _).mpr hk2
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hk2
 
 theorem exists_three_17_8_graph (hKG : K_L33GraphOuter) {D : Data G} {L : Subgroup G}
     (hL : L ∈ calC D.M) (hL3 : IsL3Odd (Bar2 L) 3) (hTL : D.T ≤ normalizer (L : Set G))
@@ -99,7 +100,7 @@ theorem exists_three_17_8_graph (hKG : K_L33GraphOuter) {D : Data G} {L : Subgro
     intro x hx
     rw [Subgroup.mem_subgroupOf]
     have h2 : x ∈ CFSG.pCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp hx
-    exact hQT ((CFSG.mem_openPCoreOf_iff x).mpr h2)
+    exact hQT ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr h2)
   have hXb3 : IsPGroup 3 Xb := IsPGroup.of_card (n := 1) (by rw [hXbc]; norm_num)
   obtain ⟨X, hX3, hXmap, ⟨eX⟩, hXperm⟩ :=
     CFSG.GroupTheory.exists_permutes_lift (p := 3) (f := S18.piBar2 H)

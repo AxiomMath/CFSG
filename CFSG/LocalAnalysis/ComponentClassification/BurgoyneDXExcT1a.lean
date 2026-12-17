@@ -9,8 +9,8 @@ namespace CFSG.ComponentClassification.Burgoyne.DX
 
 open Module Matrix CFSG Subgroup CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.Burgoyne.O
-open CFSG.ComponentClassification.Burgoyne.C (blkL compInd_mul_self compInd_compl
-  commute_compInd_of_commute_sign matrixDerived_le_isometryGroup)
+open CFSG.ComponentClassification.Burgoyne.C (blkL compInd_compl commute_compInd_of_commute_sign
+  matrixDerived_le_isometryGroup)
 open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat compInd compInd_apply
   signMat_mul_self signMat_eq commute_compInd_iff)
 

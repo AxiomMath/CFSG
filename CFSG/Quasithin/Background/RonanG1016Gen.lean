@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.G10Basic
 public import CFSG.Quasithin.Background.G10Stmts
 public import CFSG.Quasithin.Background.G11Basic
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -42,12 +43,12 @@ theorem le_normalClosure_hat {a : GLV V} (ha : a ∈ X) {J : Submodule (ZMod 2) 
   set K := H ⊔ Subgroup.zpowers a with hK
   set T := normalClosure K (Subgroup.zpowers a) with hT
   have hLΓ : L ≤ Γ := hyp.component.1
-  have hHΓ : H ≤ Γ := normalClosure_le hLΓ
+  have hHΓ : H ≤ Γ := CGT.Foote82.BridgeG.normalClosure_le hLΓ
   have haΓ : a ∈ Γ := hyp.X_le ha
   have hKΓ : K ≤ Γ := sup_le hHΓ ((Subgroup.zpowers_le).2 haΓ)
   have hHK : H ≤ K := le_sup_left
   have haK : a ∈ K := Subgroup.mem_sup_right (Subgroup.mem_zpowers a)
-  have hTK : T ≤ K := normalClosure_le ((Subgroup.zpowers_le).2 haK)
+  have hTK : T ≤ K := CGT.Foote82.BridgeG.normalClosure_le ((Subgroup.zpowers_le).2 haK)
   have hTnorm : ∀ k ∈ K, ∀ t ∈ T, k * t * k⁻¹ ∈ T := normalClosure_normal K _
   have haT : a ∈ T :=
     Subgroup.subset_closure ⟨1, K.one_mem, a, Subgroup.mem_zpowers a, by simp⟩
@@ -108,7 +109,7 @@ theorem le_normalClosure_hat {a : GLV V} (ha : a ∈ X) {J : Submodule (ZMod 2) 
       exact Subgroup.one_mem _
   have hcomp : ∀ γ ∈ Γ, L.map (MulAut.conj γ).toMonoidHom ≤ T := by
     intro γ hγ
-    have hcompΓ := B113.isComponentOf_conj hyp.component hγ
+    have hcompΓ := CGT.Foote82.BranchAAux.isComponentOf_conj hyp.component hγ
     have hL'H : L.map (MulAut.conj γ).toMonoidHom ≤ H := by
       rintro _ ⟨l, hl, rfl⟩
       exact Subgroup.subset_closure ⟨γ, hγ, l, hl, rfl⟩

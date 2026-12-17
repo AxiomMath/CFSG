@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F6CatShapeG22
 public import CFSG.Quasithin.Recognition.CertR2aBridges
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,13 +13,6 @@ open scoped Pointwise
 open CFSG.Open CFSG.QuasithinUnique
 
 namespace F6
-
-theorem lattice_inf_eq {N : Type*} [Group N] (L : TwoLocalLattice N) : L.P₁ ⊓ L.P₂ = L.S := by
-  rcases L.lattice _ (le_inf L.S_le_P₁ L.S_le_P₂) with h | h | h | h
-  · exact h
-  · exact absurd (h.symm.le.trans inf_le_right) L.P₁_not_le_P₂
-  · exact absurd (h.symm.le.trans inf_le_left) L.P₂_not_le_P₁
-  · exact absurd (le_top.trans (h.symm.le.trans inf_le_right)) L.P₁_not_le_P₂
 
 namespace G22Shape
 
@@ -49,7 +44,7 @@ theorem exists_conj
   let φ : G2Group k ≃* G2Group k := (MulAut.conj g).symm
   have hTφ : (K₁ ⊓ K₂).map φ.toMonoidHom = (lat h2 hk2).S := by
     rw [hTmap]
-    exact map_map_symm_eq (MulAut.conj g) (lat h2 hk2).S
+    exact map_symm_map_mulEquiv (MulAut.conj g) (lat h2 hk2).S
   have hT₁ : (lat h2 hk2).S ≤ K₁.map φ.toMonoidHom := hTφ ▸ Subgroup.map_mono inf_le_left
   have hT₂ : (lat h2 hk2).S ≤ K₂.map φ.toMonoidHom := hTφ ▸ Subgroup.map_mono inf_le_right
   have hne' : K₁.map φ.toMonoidHom ≠ K₂.map φ.toMonoidHom :=
@@ -75,7 +70,7 @@ theorem g22AmalgamShapeFact_holds
   obtain ⟨hK₁, hK₂, hne, S, hS⟩ := hTL
   have hS' : IsSylowTwoOf (K₁.map ε.toMonoidHom ⊓ K₂.map ε.toMonoidHom) ⊤ := by
     rw [← Subgroup.map_inf _ _ _ ε.injective, ← hS]
-    exact isSylowTwoOf_top_map ε (isSylowTwoOf_top_of_sylow S)
+    exact H13.F431.U42.isSylowTwoOf_top_map' ε (H13.L32A.C.SkPf.isSylowTwoOf_sylow S)
   obtain ⟨φ, hφ⟩ := G22Shape.exists_conj h2 hk2 (isMaximalTwoLocal_map ε hK₁)
     (isMaximalTwoLocal_map ε hK₂) (fun h => hne (Subgroup.map_injective ε.injective h)) hS'
   have hmap : ∀ K : Subgroup W,

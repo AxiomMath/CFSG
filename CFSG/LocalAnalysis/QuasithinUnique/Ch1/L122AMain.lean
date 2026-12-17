@@ -45,7 +45,7 @@ theorem exists_twoFactor (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (hK : Local
       ext K'
       constructor
       · rintro ⟨h, hhH, rfl⟩
-        exact A38.map_conj_eq_iff.mpr (hHN hhH)
+        exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hHN hhH)
       · rintro rfl
         exact ⟨1, H.one_mem, by ext x; simp⟩
     rw [hset, Set.ncard_singleton] at hcard
@@ -57,22 +57,10 @@ theorem exists_twoFactor (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (hK : Local
       unfold conjSub
       rw [← hcl]
       intro x hx
-      rw [A38.mem_map_conj] at hx
+      rw [burnsideJ27_mem_map_conj] at hx
       have := mem_conjClosure (Subgroup.mem_top g) hx
       simpa [mul_assoc] using this
     exact A38.eq_or_eq_of_le_sup (h37 _ hQ) hLg hLb hLt' hle
-
-theorem eq_one_of_forall_commute_of_simple {K : Type*} [Group K] [IsSimpleGroup K]
-    (hnab : ∃ a b : K, a * b ≠ b * a) (a : K) (ha : ∀ b : K, a * b = b * a) : a = 1 := by
-  by_contra h1
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · have : a ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr fun b => (ha b).symm
-    rw [h, Subgroup.mem_bot] at this
-    exact h1 this
-  · obtain ⟨c, d, hcd⟩ := hnab
-    apply hcd
-    have : c ∈ Subgroup.center K := by rw [h]; exact Subgroup.mem_top c
-    exact (Subgroup.mem_center_iff.mp this d).symm
 
 theorem pElement_mem_conjClosure
     (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (hK : LocalSQTK G)
@@ -114,7 +102,7 @@ theorem pElement_mem_conjClosure
       _ = b * a := by rw [h, one_mul]
   have hz₁ : ∀ a ∈ modO2Image H L, (∀ b ∈ modO2Image H L, a * b = b * a) → a = 1 := by
     intro a ha hab
-    have := eq_one_of_forall_commute_of_simple (K := ↥(modO2Image H L)) hnab ⟨a, ha⟩
+    have := trivial_center_of_simple (G := ↥(modO2Image H L)) hnab ⟨a, ha⟩
       (fun b => Subtype.ext (hab b b.2))
     exact congrArg Subtype.val this
   have hz₂ : ∀ a ∈ conjSub t (modO2Image H L),

@@ -57,7 +57,7 @@ theorem card_pair {n w kS nb BP NS CH : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {D
     rw [getElem!_pos _ k (by omega), getElem!_pos _ k (by rw [strongArr_size]; omega),
       Array.getElem_extract]
     simp
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := n) hn
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := n) hn
     (O := (strongArr kS n w PS).extract 0 2) (S := strongArr kS n w PS)
     (W := CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 kS D) hnd (chunks := 1) (by norm_num)
     (by rw [hsz, strongArr_size]; exact hk) (fun i hi => by rw [hsz] at hi; rw [he i hi])

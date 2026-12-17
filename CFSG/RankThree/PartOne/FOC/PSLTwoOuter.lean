@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.FOC.PSLFamily
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoAutomorphism
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoEven
 import CFSG.RankThree.SteinbergR3ELinearTwoOddFieldFixed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,7 +17,7 @@ namespace CFSG.RankThree.PartOne.FOC
 open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.GorensteinWalter (PSL2)
-open CFSG.RankThree.PartOne.Sec66T (fixSub innerAut mem_innerAut_congr orderOf_congr fixSubEquiv)
+open CFSG.RankThree.PartOne.Sec66T (fixSub innerAut mem_innerAut_congr fixSubEquiv)
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open CFSG.ComponentClassification.CatalogueBLinearTwoDescent (fixedSubfield)
 open CFSG.ComponentClassification.UnbalancedGS.SubfieldCentralizer (subfieldD)

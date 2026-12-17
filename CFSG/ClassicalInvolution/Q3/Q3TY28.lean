@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.RouteD.GapsFrMinusNodes
 public import CFSG.ClassicalInvolution.RouteD.GapsFrBNodes
 public import CFSG.ClassicalInvolution.Q3.Q3TCCp
 public import CFSG.ClassicalInvolution.Q3.Q3TY1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,46 +45,6 @@ theorem modelInvComm3 (cx : TCtx3 tY nY Ω K z) {L L' : Subgroup G}
     congr 1
   rw [MonoidHom.mem_ker, map_commutatorElement]
   exact commutatorElement_eq_one_iff_mul_comm.mpr hcomm
-
-theorem conjSub_eq3 (cx : TCtx3 tY nY Ω K z) {L : Subgroup G}
-    {R : Subgroup (modelUniv tY nY 3 1 Nat.prime_three).K}
-    (hR : R ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
-    (hLR : locImg Ω z L = R.map cx.d.ψ) {w : G} (hwx : w ∈ locLayer Ω z)
-    {r : (modelUniv tY nY 3 1 Nat.prime_three).K} (hr : cx.d.ψ r = locElt Ω z w hwx)
-    (hN : conjSub w L = L) : conjSub r R = R := by
-  refine eq_of_map_eq_of_pow3 cx.d.ψ cx.d.ker_le cx.ker_cop ((cx.hY.pow3 R hR).conjSub r)
-    (cx.hY.pow3 R hR) ?_
-  have h1 := locImg_conjSub_layer (Ω := Ω) (x := z) L ⟨w, hwx⟩
-  rw [hN, hLR] at h1
-  have h2 : (conjSub r R).map cx.d.ψ =
-      (R.map cx.d.ψ).map (MulAut.conj (locMk Ω z ⟨w, hwx⟩)).toMonoidHom := by
-    show (R.map (MulAut.conj r).toMonoidHom).map cx.d.ψ = _
-    rw [Subgroup.map_map, Subgroup.map_map]
-    congr 1
-    ext y
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
-      map_inv]
-    rw [show locMk Ω z ⟨w, hwx⟩ = locElt Ω z w hwx from rfl, ← hr]
-  rw [h2, ← h1]
-
-theorem modelAdj_of_adj3 (cx : TCtx3 tY nY Ω K z) {L L' : Subgroup G}
-    (hL : L ∈ centralizingMembers Ω {z}) (hL' : L' ∈ centralizingMembers Ω {z})
-    {R R' : Subgroup (modelUniv tY nY 3 1 Nat.prime_three).K}
-    (hR : R ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
-    (hR' : R' ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
-    (hLR : locImg Ω z L = R.map cx.d.ψ) (hLR' : locImg Ω z L' = R'.map cx.d.ψ) {w w' : G}
-    (hw : IsClassicalMember3 L w) (hw' : IsClassicalMember3 L' w') (hne : L ≠ L')
-    (hnc : ¬ Commutes L L') (hc : Commute w w') (hN : conjSub w' L = L) :
-    ModelAdj (Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K) R R' := by
-  obtain ⟨r, r', hr, hr', hcen, hψr, hψr'⟩ := cx.modelInvComm3 hL hL' hR hR' hLR hLR' hw hw' hc
-  refine ⟨fun h => hne (cx.eq_of_locImg_eq hL hL' (by rw [hLR, hLR', h])), ?_, r, r', hr, hr',
-    hcen, ?_⟩
-  · intro h
-    exact hnc ((cx.commutes_iff_fund hL hL' hR hLR hLR').mpr h)
-  · intro y hy
-    have h := cx.conjSub_eq3 hR hLR (le_centralizingLayer hL' hw'.mem) hψr' hN
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
 
 end CFSG.ClassicalInvolution.Q3.Q3TC.TCtx3
 
@@ -133,7 +94,7 @@ theorem exists_leaves_td5_3 (c : TCtx3 .POmegaMinus 5 Ω K z)
   have hβx : β ∈ centralizingMembers Ω {xM} :=
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   obtain ⟨hKK, hKQ⟩ := cx.ne_and_not_le_Q₁3 hKx hβx hKne hnKβ
-  obtain ⟨hβK, hβQ⟩ := cx.ne_and_not_le_Q₁3 hβx hKx hKne.symm (fun h => hnKβ (commutes_symm h))
+  obtain ⟨hβK, hβQ⟩ := cx.ne_and_not_le_Q₁3 hβx hKx hKne.symm (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := cx.exists_fund_of_ne hKx hKK hKQ
   obtain ⟨Rβ, hRβ, hβR⟩ := cx.exists_fund_of_ne hβx hβK hβQ
   have hadj : ModelAdj (Subgroup.center (modelUniv .POmegaMinus 5 3 1 Nat.prime_three).K) RK Rβ :=
@@ -141,7 +102,7 @@ theorem exists_leaves_td5_3 (c : TCtx3 .POmegaMinus 5 Ω K z)
   obtain ⟨W', hW'⟩ := linearBlockStandardPair_locImg_of_members cx.hP1 hKx hβx hW
   rw [hKR, hβR] at hW'
   have hlinR : ∃ W, LinearBlockStandardPair (GaloisField 3 1) W RK Rβ :=
-    exists_lin_of_map3' (not_three_dvd_card_center' cx.hY.cop) cx.d.ψ cx.d.ker_le
+    Q3TC.exists_lin_of_map_pow3 (not_three_dvd_card_center cx.hY.cop) cx.d.ψ cx.d.ker_le
       (cx.hY.pow3 _ hRK) (cx.hY.pow3 _ hRβ) ⟨W', hW'⟩
   have cq := centralQuot3_minus hadm
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1)

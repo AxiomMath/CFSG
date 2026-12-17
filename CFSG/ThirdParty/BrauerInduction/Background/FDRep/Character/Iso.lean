@@ -114,7 +114,7 @@ theorem char_eq_iff_iso
         hcount_f hcount_g with ⟨eFG⟩
     exact ⟨eV ≪≫ eFG ≪≫ eW.symm⟩
   · rintro ⟨e⟩
-    exact char_eq_of_iso e
+    exact char_iso e
 
 /--
 Construct an isomorphism between two representations if their characters are equal.

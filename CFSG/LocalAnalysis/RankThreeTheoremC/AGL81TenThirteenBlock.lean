@@ -85,6 +85,6 @@ theorem blockParabolic_le_normalizer_barM_of_cfg (h984 : AGL81NineEightFour G) (
       normalizer (barM M V : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
   rw [blockParabolic_eq_of_cfg h984 hS hd L]
   rintro x ⟨m, hm, rfl⟩
-  exact mem_normalizer_barM m.2 (hN (Subgroup.mem_subgroupOf.mp hm))
+  exact TenThreeThree.mem_normalizer_barM m.2 (hN (Subgroup.mem_subgroupOf.mp hm))
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen

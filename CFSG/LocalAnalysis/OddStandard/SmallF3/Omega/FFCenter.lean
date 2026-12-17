@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModel
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87MultMilestone
 public import CFSG.ClassicalInvolution.Balance.Basic
+import CFSG.Models.Blueprint
 
 public section
 
@@ -18,7 +19,7 @@ theorem ff_card_center_dvd_two_psl (hGA : CFSG.Open.GriessAllModelsStatement) {L
     [Group L] [Finite L] (hq : CFSG.IsQuasisimple L)
     (hm : LieModel (L ⧸ center L) .PSL 4 3 1) : Nat.card (center L) ∣ 2 := by
   have hM : CFSG.Models.LieModel (L ⧸ center L) .PSL 4 3 1 :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hm
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm
   have hgen : genericOrders .PSL 4 3 1 = (2, 1) := by
     have h : genericOrders .PSL 4 3 1 = (Nat.gcd 4 (3 ^ 1 - 1), 1) := by
       unfold genericOrders; rfl
@@ -34,7 +35,7 @@ theorem ff_card_center_dvd_two_psp (hGA : CFSG.Open.GriessAllModelsStatement) {L
     [Group L] [Finite L] (hq : CFSG.IsQuasisimple L)
     (hm : LieModel (L ⧸ center L) .PSp 2 3 1) : Nat.card (center L) ∣ 2 := by
   have hM : CFSG.Models.LieModel (L ⧸ center L) .PSp 2 3 1 :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hm
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm
   have hgen : genericOrders .PSp 2 3 1 = (2, 1) := by
     have h : genericOrders .PSp 2 3 1 = (Nat.gcd 2 (3 ^ 1 - 1), 1) := by
       unfold genericOrders; rfl
@@ -45,11 +46,6 @@ theorem ff_card_center_dvd_two_psp (hGA : CFSG.Open.GriessAllModelsStatement) {L
     (by rw [hex, hgen]; norm_num)
   rw [hex, hgen] at h
   simpa using h
-
-theorem ff_odd_card_oddCore (X : Type) [Group X] [Finite X] : Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 theorem ff_center_eq_oddCore_of_simple {L : Type} [Group L] [Finite L]
     (hq : CFSG.IsQuasisimple L) (hs : IsSimpleGroup (L ⧸ oddCore L)) :
@@ -118,5 +114,29 @@ theorem ff_centerIn_eq_bot_six_plus (hGA : CFSG.Open.GriessAllModelsStatement) [
   have hc'' : c ∈ (⊥ : Subgroup ↥L) := hc ▸ hc'
   rw [mem_bot] at hc''
   simp [hc'']
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+public theorem aux_finrank_commSp_eq (_hQ : Q.Nondegenerate) {t : OGroup Q} {α : ℤˣ}
+    (hty : invType t = (3, α)) : Module.finrank (ZMod 3) (commSp t) = 3 := by
+  have h := congrArg Prod.fst hty
+  simpa only [invType, invDim] using h
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+public theorem aux_finrank_fixSp_eq (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
+    {t : OGroup Q} {α : ℤˣ} (hty : invType t = (3, α)) :
+    Module.finrank (ZMod 3) (fixSp t) = 3 := by
+  have h := finrank_fixSp_add_finrank_commSp (Q := Q) t
+  have h3 := aux_finrank_commSp_eq hQ hty
+  omega
 
 end CFSG.OddStandard.SmallF3.Omega

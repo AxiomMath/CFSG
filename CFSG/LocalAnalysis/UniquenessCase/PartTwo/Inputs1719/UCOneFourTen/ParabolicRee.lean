@@ -16,15 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.ComponentClassification
   CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
   CFSG.LieType.SeitzGeneration
 
-private lemma reeTitsModel_of_lieModel_twistedF4' {J : Type} [Group J] {n : ℕ}
-    (hm : CFSG.Blueprint.LieModel J .twistedF4 0 2 n) :
-    CFSG.Blueprint.ReeTitsModel J .twistedF4 2 n := by
-  rcases hm with ⟨ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, -, hR⟩ | ⟨-, ht, -⟩
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
-  · exact hR
-  · exact absurd ht (by decide)
-
 private lemma odd_three_le_of_lieModel_twistedF4 {J : Type} [Group J] {n : ℕ}
     (hm : CFSG.Blueprint.LieModel J .twistedF4 0 2 n) : Odd n ∧ 3 ≤ n := by
   have hadm := (reeTitsModel_of_lieModel_twistedF4' hm).1
@@ -32,21 +23,10 @@ private lemma odd_three_le_of_lieModel_twistedF4 {J : Type} [Group J] {n : ℕ}
   obtain ⟨-, -, -, -, hodd, h3⟩ := hadm
   exact ⟨hodd, h3⟩
 
-private lemma five_mod_two_pow_odd (a : ℕ) :
-    (2 ^ (2 * a + 1)) % 5 = 2 ∨ (2 ^ (2 * a + 1)) % 5 = 3 := by
-  induction a with
-  | zero => left; norm_num
-  | succ a ih =>
-    have h : 2 ^ (2 * (a + 1) + 1) = 4 * 2 ^ (2 * a + 1) := by ring
-    rw [h, Nat.mul_mod]
-    rcases ih with h2 | h3
-    · rw [h2]; norm_num
-    · rw [h3]; norm_num
-
 private lemma five_not_dvd_of_odd (a : ℕ) :
     ¬ 5 ∣ 2 ^ (2 * a + 1) ∧ ¬ 5 ∣ 2 ^ (2 * a + 1) - 1 ∧
       ¬ 5 ∣ 2 ^ (2 * a + 1) + 1 := by
-  have hq := five_mod_two_pow_odd a
+  have hq := two_pow_two_mul_add_one_mod_five a
   have hq1 : 1 ≤ 2 ^ (2 * a + 1) := Nat.one_le_two_pow
   have hq2 : 2 ≤ 2 ^ (2 * a + 1) := by
     calc 2 = 2 ^ 1 := by norm_num
@@ -165,7 +145,7 @@ theorem center_eq_bot_of_lieModel_twistedF4
   have : Subsingleton (CFSG.Open.griessHopfMultiplier (K ⧸ center K)) := hmult.2
   have hcard1 : Nat.card (CFSG.Open.griessHopfMultiplier (K ⧸ center K)) = 1 :=
     Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
-  have hdvd := CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33.natCard_center_dvd hL
+  have hdvd := ClassicalInvolution.Q3.TL4.E3S3M.natCard_center_dvd hL
     (MulEquiv.refl (K ⧸ center K))
   rw [hcard1] at hdvd
   exact Subgroup.card_eq_one.mp (Nat.dvd_one.mp hdvd)

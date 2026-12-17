@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.LayerTransport
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Bridge
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Split
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -41,7 +42,7 @@ section Layer
 theorem noL34Layer_fieldActor_two_all {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f)) :
     NoL34Layer (fieldActor (t := TwistTag.D4) σ σ) := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   rcases Nat.lt_or_ge f 2 with h | h
   · obtain rfl : f = 1 := by omega
     refine noL34Layer_of_card_dvd _ (N := 12096) ?_ (by norm_num)
@@ -87,7 +88,7 @@ theorem noL34Layer_of_equiv_projImage {p f : ℕ} {K : Type} [Field K] [Fact p.P
       have := congrArg eS h
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this)⟩
   exact noL34Layer_of_equiv_normal_simple δ e S hsol hs hnab fun hT =>
-    hL34 (IsLThreeFour.of_mulEquiv eS hT)
+    hL34 (I28_8.isLThreeFour_of_equiv eS hT)
 
 theorem eq_two_of_isLThreeFour_projImage_slPi_true {f : ℕ} {K : Type} [Field K]
     (hK : PiField true 2 f K) (hfe : Even f)
@@ -153,7 +154,7 @@ theorem noL34Layer_three_D4_outer_two {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field
     (hφ : φ ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range) :
     f = 2 ∨ NoL34Layer φ := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have hG2 : NoL34Layer (fieldActor (t := TwistTag.D4) σ σ) :=
     noL34Layer_fieldActor_two_all hf hK σ hσ
   rcases Item8KFacts2Proof.isStdGraphFieldConj_or_nonempty_autFix_equiv hf hK hσ hφ3
@@ -218,9 +219,9 @@ theorem up34C2Out_triD4 : Up34Chev2Out FamTriD4 := by
       · exact hexc
       · exact absurd hree (by decide)
       · exact absurd h (by decide)
-    obtain ⟨K, _, _, σ, hK, hσ, ⟨e'⟩⟩ := exists_graphFixed_of_chevalleyExceptional hexc
+    obtain ⟨K, _, _, σ, hK, hσ, ⟨e'⟩⟩ := Sec4.exists_mulEquiv_graphFixedRootGroup_D4 hexc
     rw [hq2] at hK hσ
-    have := finite_graphFixedRootGroup_D4 σ
+    have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
     have hβ3 : MulAut.congr e' α ^ 3 = 1 := by rw [← map_pow, ((up34Pumpup_iff α).1 hp).1, map_one]
     have hβ : MulAut.congr e' α ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
         MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2Fusion
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2LeviCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,7 +26,7 @@ theorem centralizer_repXC_zero_eq_map [CharP K 2] {σ : K →+* K} (hσσ : ∀ 
     centralizer ({repXC hσσ 0} : Set (graphFixedRootGroup TwistTag.E6 K σ)) =
       (centralizer ({stdRepC hσσ 0} : Set (graphFixedRootGroup TwistTag.E6 K σ))).map
         (MulAut.conj (relWeylC σ relWordTX)).toMonoidHom := by
-  rw [E6Pilot.map_conj_centralizer_singleton_q2, repXC_eq_conj hσσ 0]
+  rw [map_conj_cen, repXC_eq_conj hσσ 0]
   rfl
 
 theorem commutator_centralizer_repXC_zero_two [CharP K 2] (hk : Nat.card k = 2 ^ 1)
@@ -64,7 +67,7 @@ theorem decomp_centralizer_repXC_zero_two [CharP K 2] (hk : Nat.card k = 2 ^ 1)
   rw [← centralizer_repXC_zero_eq_map (apply_apply_eq hK hσ)] at h1
   rw [perfectCore_eq_self_of_perfect (commutator_centralizer_repXC_zero_two hk hK hσ)] at h1
   refine ⟨_, h1, h2, h3, h4, h5, subgroupOf_le_map_conj n fun x hx => ?_⟩
-  refine mem_inf.2 ⟨mem_map_conj_iff.1 (thetaRankOneGroup_le_map_relWordTX _ hx), ?_⟩
+  refine mem_inf.2 ⟨mem_map_conj_iff'.1 (thetaRankOneGroup_le_map_relWordTX _ hx), ?_⟩
   exact mul_mem (mul_mem (inv_mem n.2) (thetaRankOneGroup_le_C0 hf hk hK hσ hx)) n.2
 
 end Model
@@ -97,8 +100,8 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_twistedE6_two [CharP K 2]
   set φ : graphFixedRootGroup TwistTag.E6 K σ →* G := L.subtype.comp e.symm.toMonoidHom
     with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
-  have hφr : φ.range = L := F4Pilot.range_subtype_comp_symm e
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hφr : φ.range = L := range_subtype_comp_symm e
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hperf := commutator_centralizer_repXC_zero_two hk hK hσ
   have hrep2 : orderOf rep = 2 := by
     rw [← orderOf_injective (graphFixedRootGroup TwistTag.E6 K σ).subtype
@@ -144,7 +147,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_twistedE6_two [CharP K 2]
 
   set Λ := (centralizer ({rep} : Set (graphFixedRootGroup TwistTag.E6 K σ))).map φ with hΛdef
   have hΛeq : Λ = L ⊓ centralizer ({y} : Set G) := by
-    rw [hΛdef, F4Pilot.map_centralizer_singleton hφ, hφr]
+    rw [hΛdef, map_centralizer_singleton_of_injective' hφ, hφr]
   have hΛperf : ⁅Λ, Λ⁆ = Λ := by rw [hΛdef, ← map_commutator, hperf]
   have hΛt : Λ ≤ centralizer ({t} : Set G) := hΛeq ▸ inf_le_left.trans hLt
   have hΛy : Λ ≤ centralizer ({y} : Set G) := hΛeq ▸ inf_le_right
@@ -224,7 +227,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_twistedE6_two [CharP K 2]
       (centralizer ({rep} : Set (graphFixedRootGroup TwistTag.E6 K σ))).map φ' := by
     have hR : (centralizer ({rep} : Set (graphFixedRootGroup TwistTag.E6 K σ))).map φ' =
         CFSG.conjugate L g₁ ⊓ centralizer ({y} : Set G) := by
-      rw [F4Pilot.map_centralizer_singleton hφ', hφ'r, hφ'y]
+      rw [map_centralizer_singleton_of_injective' hφ', hφ'r, hφ'y]
     rw [← hΛdef, hR]
     apply le_antisymm
     · exact le_inf (hΛL'.trans inf_le_right) hΛy

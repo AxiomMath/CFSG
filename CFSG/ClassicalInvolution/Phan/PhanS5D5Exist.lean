@@ -93,7 +93,7 @@ theorem exists_efw [Finite K] {a : Vec K} (ha : IsFF M a) (b : Vec K) :
   obtain ⟨g, hg⟩ : ∃ g : Vec K, betaVec M a b = 0 ∨ bf M (betaVec M a b) g ≠ 0 := by
     by_cases h : betaVec M a b = 0
     · exact ⟨0, Or.inl h⟩
-    · have h' : ¬ ∀ y, bf M (betaVec M a b) y = 0 := fun h' => h (eq_zero_of_bf_eq_zero M h')
+    · have h' : ¬ ∀ y, bf M (betaVec M a b) y = 0 := fun h' => h (T.eq_zero_of_bf_eq_zero M h')
       obtain ⟨y, hy⟩ := not_forall.mp h'
       exact ⟨y, Or.inr hy⟩
   have hZ₁dim : 3 ≤ Module.finrank K (orthSpan M ({a, tauV M a, b, g} : Set (Vec K))) := by

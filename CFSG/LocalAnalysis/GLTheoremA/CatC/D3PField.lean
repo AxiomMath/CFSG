@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PLayer2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PSylow
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PCases
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3FTriality
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 

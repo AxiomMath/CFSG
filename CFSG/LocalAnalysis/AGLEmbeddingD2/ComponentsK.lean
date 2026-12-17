@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.SimpleQuotient
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveComponents
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectCoprimeLifts
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -69,16 +71,16 @@ theorem index_inf_normalizer_le {G : Type*} [Group G] [Finite G] (H₁ L : Subgr
     have e : (((g i)⁻¹ * g j : ↥H₁) : G) = ((g i : ↥H₁) : G)⁻¹ * ((g j : ↥H₁) : G) := rfl
     rw [e]
     change L.map (MulAut.conj (((g i : ↥H₁) : G)⁻¹ * ((g j : ↥H₁) : G))).toMonoidHom = L
-    rw [map_conj_mul_eq, ← hij', ← map_conj_mul_eq, inv_mul_cancel]
+    rw [RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, ← hij', ← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, inv_mul_cancel]
     ext x
     simp
   exact absurd (hB (B + 1) (fun j => ((g j : ↥H₁) : G)) (fun j => (g j).2) hinj) (by omega)
 
 theorem isSubnormal_of_le_of_isSubnormal {G : Type*} [Group G] {L N M : Subgroup G}
     (h : IsSubnormal L M) (hLN : L ≤ N) (hNM : N ≤ M) : IsSubnormal L N := by
-  have h1 := cfsg_isSubnormal_comap N.subtype h
+  have h1 := IsSubnormal.comap N.subtype h
   rw [show M.comap N.subtype = ⊤ from Subgroup.subgroupOf_eq_top.mpr hNM] at h1
-  have h2 := cfsg_isSubnormal_map N.subtype h1
+  have h2 := IsSubnormal.map N.subtype h1
   rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype,
     show L.comap N.subtype = L.subgroupOf N from rfl,
     Subgroup.map_subgroupOf_eq_of_le hLN] at h2
@@ -147,7 +149,7 @@ theorem inf_twoCore_H_eq (h : AGLPair p M H R) (hL : IsTwoPrimeComponent M L) (h
   refine normal_pGroup_le_pCoreOf 2 _ L inf_le_left ?_
     ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
-  exact common_normalizer_le_normalizer_inf L L _ Subgroup.le_normalizer
+  exact SignalizerFunctor.Helpers.normalizer_inf_of_le L L _ Subgroup.le_normalizer
     (hLH.trans (localGroup_le_normalizer_pCoreOf 2 H))
 
 theorem isTwoPrimeComponent_H (h : AGLPair p M H R) (hL : IsTwoPrimeComponent M L)
@@ -156,15 +158,15 @@ theorem isTwoPrimeComponent_H (h : AGLPair p M H R) (hL : IsTwoPrimeComponent M 
   have hLH : L ≤ H := hLN.trans hNH
   have hNn : ((GLBPrimeCore p H).subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr (le_normalizer_glbPrimeCore p H)
-  have hsub : IsSubnormal L H := isSubnormal_of_isSubnormal_of_normal
+  have hsub : IsSubnormal L H := StandardType.TableCRes.isSubnormal_of_normal_trans
     (isSubnormal_of_le_of_isSubnormal hL.subnormal hLN h.primeCore_le) hNH hNn
   obtain ⟨e⟩ := nonempty_mulEquiv_barM_of_inf_eq hLH hL.le (h.inf_twoCore_H_eq hL hLH)
   refine ⟨hLH, hsub, hL.perfect, le_top, ?_, ?_⟩
-  · have h1 := cfsg_isSubnormal_comap H.subtype hsub
+  · have h1 := IsSubnormal.comap H.subtype hsub
     rw [show H.comap H.subtype = ⊤ from Subgroup.subgroupOf_self H] at h1
-    have h2 := cfsg_isSubnormal_map (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) h1
+    have h2 := IsSubnormal.map (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) h1
     rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e hL.component.2.2
+  · exact Open.IsQuasisimple.of_mulEquiv e hL.component.2.2
 
 theorem isCatalogGroup_barM_center_quotient (h : AGLPair p M H R) (hLH : IsTwoPrimeComponent H L) :
     IsCatalogGroup (↥(barM H L) ⧸ Subgroup.center ↥(barM H L)) :=

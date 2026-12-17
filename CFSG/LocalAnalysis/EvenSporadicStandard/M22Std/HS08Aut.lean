@@ -31,7 +31,7 @@ theorem autHyp_pinned :
     obtain ⟨t₀, F1, -, -, W⟩ := sylowWitness_m22_s0
     refine ⟨MulAut.conj t₀, W.mem, ?_, ?_, ⟨t₀, Subgroup.mem_top _, rfl⟩, W.center⟩
     · intro h1
-      have : t₀ = 1 := hs08_conj_injective (by rw [h1, map_one])
+      have : t₀ = 1 := conj_injective_m22 (by rw [h1, map_one])
       exact W.ne this
     · rw [← map_mul, W.sq, map_one]
   card_A := catalog_M22_full_automorphism_order.1

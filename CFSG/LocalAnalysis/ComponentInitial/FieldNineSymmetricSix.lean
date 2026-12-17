@@ -17,29 +17,6 @@ section Normalizer
 
 variable {K : Type*} [Field K]
 
-theorem fieldExtension_mul_translation (σ : K ≃+* K) (b : K) :
-    fieldExtension K σ * translation K b = translation K (σ b) * fieldExtension K σ := by
-  refine Equiv.ext fun x => ?_
-  cases x with
-  | none => rfl
-  | some y =>
-    simp only [Perm.mul_apply, translation_some, fieldExtension_some, map_add]
-
-theorem fieldExtension_mul_inversion (σ : K ≃+* K) :
-    fieldExtension K σ * inversion K = inversion K * fieldExtension K σ := by
-  refine Equiv.ext fun x => ?_
-  cases x with
-  | none =>
-    simp only [Perm.mul_apply, inversion_none, fieldExtension_none, fieldExtension_some, map_zero]
-  | some y =>
-    by_cases hy : y = 0
-    · subst hy
-      simp only [Perm.mul_apply, inversion_zero, fieldExtension_none, fieldExtension_some,
-        map_zero]
-    · have hσy : σ y ≠ 0 := (map_ne_zero σ).2 hy
-      simp only [Perm.mul_apply, inversion_nonzero K y hy, inversion_nonzero K (σ y) hσy,
-        fieldExtension_some, map_neg, map_inv₀]
-
 theorem fieldExtension_mul_self {σ : K ≃+* K} (hσ : ∀ x, σ (σ x) = x) :
     fieldExtension K σ * fieldExtension K σ = 1 := by
   refine Equiv.ext fun x => ?_
@@ -54,11 +31,11 @@ theorem conj_mem_coordinateG (σ : K ≃+* K) {x : Perm (Omega K)} (hx : x ∈ c
     refine (closure_le _).2 fun y hy => ?_
     rw [SetLike.mem_coe, mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rcases hy with ⟨b, rfl⟩ | hy
-    · rw [fieldExtension_mul_translation, mul_inv_cancel_right]
+    · rw [ComponentClassification.UnbalancedGS.SubfieldCentralizer.fieldExtension_mul_translation, mul_inv_cancel_right]
       exact subset_closure (Or.inl ⟨σ b, rfl⟩)
     · rw [Set.mem_singleton_iff] at hy
       subst hy
-      rw [fieldExtension_mul_inversion, mul_inv_cancel_right]
+      rw [ComponentClassification.UnbalancedGS.SubfieldCentralizer.fieldExtension_mul_inversion, mul_inv_cancel_right]
       exact subset_closure (Or.inr rfl)
   exact hle hx
 

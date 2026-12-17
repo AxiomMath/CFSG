@@ -5,22 +5,14 @@ public import CFSG.Monster.B.Final.PairNodes
 public import CFSG.Monster.B.Dyadic.FixedLine
 public import CFSG.Monster.B.Rep4371.ExactActions
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3027
 public import CFSG.Monster.B.TwoA.Base.Flags
@@ -29,7 +21,6 @@ public import CFSG.Monster.B.TwoA.Par3.Main
 public import CFSG.Monster.B.TwoA.Par3.MainBase
 public import CFSG.Monster.B.TwoA.Sp8.GenActionHom
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Th.F2Spec
 
 public section

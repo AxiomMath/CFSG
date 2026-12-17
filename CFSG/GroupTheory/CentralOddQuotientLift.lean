@@ -52,7 +52,7 @@ theorem normalizer_eq_comap_of_isElemAbelian_map_mk_eq {Z : Subgroup H} [Z.Norma
       change (MulAut.conj x) t₀ ∈ T
       rw [hta]
       exact haT
-    · exact (card_conjSubgroup x T).ge
+    · exact (RankThree.GF2n.Stroth80.natCard_conjSubgroup x T).ge
 
 theorem weaklyClosedIn_of_map_mk_eq {Z : Subgroup H} [Z.Normal]
     (hZ : Z ≤ Subgroup.center H) (hZodd : Odd (Nat.card Z))

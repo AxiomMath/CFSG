@@ -24,8 +24,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
@@ -66,6 +64,9 @@ public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.Algebra.Ring.Parity
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
 
 public section
 
@@ -75,9 +76,6 @@ open CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.RankThree.PerfectCover Su
 open scoped MatrixGroups
 
 namespace L3Cover
-
-theorem odd_gcd_three (m : ℕ) : Odd (Nat.gcd 3 m) :=
-  Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left 3 m)
 
 theorem center_eq_bot_or_odd_of {J X : Type} [Group J] [Finite J] [Group X] (hq : IsQuasisimple J)
     (e : J ⧸ center J ≃* X) (hodd : Odd (Nat.card (hopfMultiplier X))) :
@@ -129,7 +127,7 @@ theorem l3_cover_cases
       (center J = ⊥ ∧ QShape3 J) := by
   have hdich : (∃ z : J, z ≠ 1 ∧ (∀ g : J, g * z = z * g) ∧ Odd (orderOf z)) ∨ center J = ⊥ := by
     obtain ⟨p, f, hp, hp2, h3, hL | hU⟩ := h
-    · obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel
+    · obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel
         hL (by decide)
       have : Fintype K := Fintype.ofFinite K
       have hcard : Fintype.card K = p ^ f := Fintype.card_eq_nat_card.trans hK
@@ -142,7 +140,7 @@ theorem l3_cover_cases
       rw [h4] at hoddq
       exact absurd hoddq (by decide)
     · obtain ⟨⟨hp', hf, -, hne⟩, K, _, _, hK, ⟨e⟩⟩ :=
-        CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hU (by decide)
+        LieModel.statedClassicalModel hU (by decide)
       exact L3Cover.center_eq_bot_or_odd_of hq e
         (L3Cover.odd_card_hopf_psu3 hp hK hf hne)
   rcases hdich with hz | hc
@@ -153,7 +151,7 @@ theorem l3_cover_cases
 
 theorem l3_three_cover_center {J : Type} [Group J] [Finite J] (hq : IsQuasisimple J)
     (h : LieModel (J ⧸ center J) .PSL 3 3 1) : center J = ⊥ ∧ LieModel J .PSL 3 3 1 := by
-  obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel
+  obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel
     h (by decide)
   have : Fintype K := Fintype.ofFinite K
   have hcard : Fintype.card K = 3 := (Fintype.card_eq_nat_card.trans hK).trans (by norm_num)
@@ -168,7 +166,7 @@ theorem l3_three_cover_center {J : Type} [Group J] [Finite J] (hq : IsQuasisimpl
   refine ⟨hc, ?_⟩
   have e2 : J ≃* J ⧸ center J :=
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm))
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e2.symm h
+  exact LieModel.of_mulEquiv e2.symm h
 
 theorem weakSig2NormG4_of_qShape3Cover
     (hs3 : ∀ (J : Type) [Group J] [Finite J], IsQuasisimple J → QShape3 J → WeakSig2NormG4 J)

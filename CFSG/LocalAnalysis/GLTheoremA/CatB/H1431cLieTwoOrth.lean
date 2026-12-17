@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Dickson.Bal207.D42Triality
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsL33b
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieTwoDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -18,8 +21,7 @@ open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ (IsTwoPow)
 open CFSG.HardMathSupport.Dickson.Bal207 (CompShapeOn OrthCompIdx OrthCompType
   isoInvariant_orthCompType)
 open CFSG.HardMathSupport.Dickson.Sec6.I1431 (RkY)
-open CFSG.Timmesfeld.Orders (profile_ordD profile_ordTwistedD profile_ordTwistedA
-  eq_of_two_pow_mul_odd)
+open CFSG.Timmesfeld.Orders (profile_ordD profile_ordTwistedD profile_ordTwistedA)
 open CFSG.RankThree.PartTwo.Census.Carrier.SpinD (typeDGroupEquivStatedProj_of_valid)
 
 @[expose] def D4TwoShape : Prop :=
@@ -39,18 +41,6 @@ theorem d4TwoShape_holds : D4TwoShape :=
 
 end Shape
 
-theorem lieSTwo_ordTwistedA_eq (n Q : ℕ) (hQ : 1 ≤ Q) : ordTwistedA n Q = orderTwistedA n Q := by
-  unfold ordTwistedA orderTwistedA
-  congr 2
-  refine Finset.prod_congr rfl fun i _ => ?_
-  have h1 : 1 ≤ Q ^ i := Nat.one_le_pow _ _ hQ
-  have hc : ((Q ^ i : ℕ) : ℤ) = (Q : ℤ) ^ i := Nat.cast_pow Q i
-  rcases Nat.even_or_odd i with hi | hi
-  · rw [ite_eq_left hi, hi.neg_one_pow]
-    omega
-  · rw [ite_eq_right (Nat.not_even_iff_odd.2 hi), hi.neg_one_pow]
-    omega
-
 theorem lieSTwo_lieOrderFormula_ne_of_orthCompIdx {d : TauCeti.LieTypeIndex} (hd : OrthCompIdx d) :
     lieOrderFormula d ≠ 1451520 := by
   intro h
@@ -62,7 +52,7 @@ theorem lieSTwo_lieOrderFormula_ne_of_orthCompIdx {d : TauCeti.LieTypeIndex} (hd
     change orderD s q.card = 1451520 at h
     rw [hcard] at h
     obtain ⟨r, hr, hm⟩ := (profile_ordD (n := s) (f := q.exponent) (by omega) q.exponent_pos).two
-    have hN : q.exponent * (s * (s - 1)) = 9 := eq_of_two_pow_mul_odd hr (by decide : Odd 2835)
+    have hN : q.exponent * (s * (s - 1)) = 9 := eq_of_pow_mul_odd hr (by decide : Odd 2835)
       ((hm.symm.trans h).trans (by norm_num : (1451520 : ℕ) = 2 ^ 9 * 2835))
     have h12 : 12 ≤ s * (s - 1) := Nat.mul_le_mul (show 4 ≤ s from h4) (by omega : 3 ≤ s - 1)
     have hX : 1 * 12 ≤ q.exponent * (s * (s - 1)) := Nat.mul_le_mul q.exponent_pos h12
@@ -75,7 +65,7 @@ theorem lieSTwo_lieOrderFormula_ne_of_orthCompIdx {d : TauCeti.LieTypeIndex} (hd
     rw [hcard] at h
     obtain ⟨r, hr, hm⟩ :=
       (profile_ordTwistedD (n := s) (f := q.exponent) (by omega) q.exponent_pos).two
-    have hN : q.exponent * (s * (s - 1)) = 9 := eq_of_two_pow_mul_odd hr (by decide : Odd 2835)
+    have hN : q.exponent * (s * (s - 1)) = 9 := eq_of_pow_mul_odd hr (by decide : Odd 2835)
       ((hm.symm.trans h).trans (by norm_num : (1451520 : ℕ) = 2 ^ 9 * 2835))
     have h12 : 12 ≤ s * (s - 1) := Nat.mul_le_mul (show 4 ≤ s by omega) (by omega : 3 ≤ s - 1)
     have hX : 1 * 12 ≤ q.exponent * (s * (s - 1)) := Nat.mul_le_mul q.exponent_pos h12
@@ -87,11 +77,11 @@ theorem lieSTwo_lieOrderFormula_ne_of_orthCompIdx {d : TauCeti.LieTypeIndex} (hd
       have hcard : q.card = 2 ^ q.exponent := by rw [TauCeti.PrimePower.card_def, hp]
       have hpos : 1 ≤ 2 ^ q.exponent := Nat.one_le_two_pow
       have h2 : ordTwistedA r (2 ^ q.exponent) = 1451520 := by
-        rw [lieSTwo_ordTwistedA_eq r _ hpos, ← hcard]
+        rw [S265.ordTwistedA_eq r _ hpos, ← hcard]
         exact h
       obtain ⟨m, hm, hmeq⟩ := (profile_ordTwistedA (n := r) (g := q.exponent) hr2
         q.exponent_pos).two
-      have hN : q.exponent * (r * (r + 1) / 2) = 9 := eq_of_two_pow_mul_odd hm
+      have hN : q.exponent * (r * (r + 1) / 2) = 9 := eq_of_pow_mul_odd hm
         (by decide : Odd 2835)
         ((hmeq.symm.trans h2).trans (by norm_num : (1451520 : ℕ) = 2 ^ 9 * 2835))
       have hr4 : r ≤ 3 := by
@@ -136,7 +126,7 @@ theorem lieSTwo_d4_noSp (hLO : LieOrderBridge) (hSh : D4TwoShape) {S : Type} [Gr
     norm_num
   have hM : StatedClassicalModel S .POmegaPlus 4 2 1 := by
     have : Finite (TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hK : Nat.card (TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) = 2 ^ 1 := by
       rw [TauCeti.ValidLieTypeIndex.card_fixedField]
       simp [TauCeti.ValidLieTypeIndex.fieldOrder, TauCeti.PrimePower.card_def, hq.1, hq.2]
@@ -162,7 +152,7 @@ theorem lieSTwoAt_D (hGA : CFSG.Open.GriessAllModelsStatement) (hLO : LieOrderBr
     (hSh : D4TwoShape) : LieSTwoAt fun d => ∃ n q, d = .D n q := by
   rintro Y _ _ hY - hRk ⟨d, hv⟩ ⟨n, q, rfl⟩ - hf ⟨e⟩ α - hα3 hα1
   have hq : q.card = 2 := hf
-  obtain ⟨hp2, hexp⟩ := I1431C2.cl_primePower_card_two hq
+  obtain ⟨hp2, hexp⟩ := primePower_card_two hq
   have hrange := (TauCeti.LieTypeIndex.valid_iff _).1 hv
   have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).1 hrange.1
   simp only [] at hr
@@ -176,7 +166,7 @@ theorem lieSTwoAt_twistedD (hGA : CFSG.Open.GriessAllModelsStatement) (hLO : Lie
     LieSTwoAt fun d => ∃ n q, d = .twistedD n q := by
   rintro Y _ _ hY - hRk ⟨d, hv⟩ ⟨n, q, rfl⟩ - hf ⟨e⟩ α hα hα3 hα1
   have hq : q.card = 2 := hf
-  obtain ⟨hp2, hexp⟩ := I1431C2.cl_primePower_card_two hq
+  obtain ⟨hp2, hexp⟩ := primePower_card_two hq
   have hrange := (TauCeti.LieTypeIndex.valid_iff _).1 hv
   have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).1 hrange.1
   simp only [] at hr
@@ -190,7 +180,7 @@ theorem lieSTwoAt_twistedD (hGA : CFSG.Open.GriessAllModelsStatement) (hLO : Lie
       exact I1431C2.orthm_not_three_pow_five_dvd_orderTwistedD_four_two
     have hinn := I1431C2.orthm_mem_inner_of_twistedD_four hv hp2 e hα hα3
     exact lieSTwo_of_no_pump hLO fun J hJ h4 =>
-      lieSTwo_false_of_inner (I1431C2.cl_center_eq_bot_of_simple hn) hα3 hα1 hJ h4 hinn h5
+      lieSTwo_false_of_inner (center_eq_bot_of_nonabelian hn) hα3 hα1 hJ h4 hinn h5
   · exact (I1431C2.false_of_local81_group hGA hY hRk (d := ⟨.twistedD n q, hv⟩) (fun h => h) e
       (I1431C2.local81_twistedD n q hv hp2 hexp h5)).elim
 

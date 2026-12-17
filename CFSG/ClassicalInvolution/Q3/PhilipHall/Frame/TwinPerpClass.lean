@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm7RCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExact
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmAInner
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPair
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -89,7 +90,7 @@ theorem commOdd_core (h : QuaternionBridge.Q8TwinDatum R S t) {u a b : Y} (hu : 
     (tightCore R).mul_mem ((tightCore R).mul_mem ((tightCore R).mul_mem ha hb)
       ((tightCore R).inv_mem ha)) ((tightCore R).inv_mem hb)
   have hN : tightCore R ⊓ oddCoreImg R ≤ oddCoreOf (tightCore R) :=
-    AscFusion.le_oddCoreOf_of_normal_odd inf_le_left core_le_normalizer_inf
+    S1911.le_oddCoreOf_of_le_of_odd inf_le_left core_le_normalizer_inf
       (Odd.of_dvd_nat (odd_natCard_oddCoreImg R) (Subgroup.card_dvd_of_le inf_le_right))
   exact hN ⟨hK, hcomm⟩
 

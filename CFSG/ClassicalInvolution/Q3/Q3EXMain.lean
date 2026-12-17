@@ -50,7 +50,7 @@ theorem shapePiece3_exotic_of_residuals (h3 : OddThreeFreeInput)
     {a : ℕ} {t : StatedLieTag} {n : ℕ} (hfund : IsFundTag t)
     (hadm : StatedLieAdmissible t n 3 1) (ha : 1 ≤ a) (hnt : ¬ ShapeTable3 a t n) :
     ShapePiece3 a (CompData.model t n) := by
-  have hnA1 := not_psl_two_of_admissible3 hadm
+  have hnA1 := CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm
   by_cases hG : t = .G2 ∨ t = .trialityD4
   · exact hg a t n ⟨ha, hG, hadm⟩
   · push Not at hG

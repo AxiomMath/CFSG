@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Parrott.Section3RemarksU
 public import Certificates.Certificate946017
 import CFSG.RankThree.GF2n.Parrott.A1LocalData
 import CFSG.RankThree.GF2n.Parrott.A1ModelFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -12,30 +14,6 @@ namespace CFSG.RankThree.GF2n.Parrott.Remarks
 open CFSG CFSG.Open CFSG.RankThree.GF2n.Parrott
 open CFSG.ComponentClassification.CatFactsSmall.PSp43
 open CFSG.LargeExtraspecial.Timmesfeld (IsExtraspecial2)
-
-private theorem card_eq_card_ker_inf_mul_card_map {M Q : Type*} [Group M] [Group Q]
-    (φ : M →* Q) (K : Subgroup M) :
-    Nat.card K = Nat.card ↥(φ.ker ⊓ K) * Nat.card ↥(K.map φ) := by
-  have h := Subgroup.card_map_of_injective (K := φ.ker.subgroupOf K) K.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype] at h
-  rw [h, ← MonoidHom.ker_domRestrict, ← MonoidHom.domRestrict_range,
-    Subgroup.card_ker_mul_card_range]
-
-private theorem card_le_two_of_forall_eq_one_or_eq {M : Type*} [Group M] [Finite M]
-    {X : Subgroup M} {c : M} (hc : c * c = 1) (hX : ∀ x ∈ X, x = 1 ∨ x = c) :
-    Nat.card X ≤ 2 := by
-  have hle : X ≤ Subgroup.zpowers c := fun x hx => by
-    rcases hX x hx with rfl | rfl
-    · exact one_mem _
-    · exact Subgroup.mem_zpowers _
-  calc Nat.card X ≤ Nat.card (Subgroup.zpowers c) := Subgroup.card_le_of_le hle
-    _ = orderOf c := Nat.card_zpowers c
-    _ ≤ 2 := orderOf_le_of_pow_eq_one (by norm_num) (by rw [sq]; exact hc)
-
-private theorem q8_eq_one_or_eq_a_two {q : QuaternionGroup 2} (hq : q * q = 1) :
-    q = 1 ∨ q = QuaternionGroup.a 2 := by
-  revert q
-  decide
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
@@ -212,18 +190,18 @@ private theorem s1A_mul_s2A_inv_ne_one : s1A * s2A⁻¹ ≠ 1 := by
   omega
 
 private theorem a2A_pow_four : a2A ^ 4 = 1 :=
-  Subtype.ext (by rw [SubgroupClass.coe_pow]; exact alpha2_pow_four)
+  Subtype.ext (by rw [SubgroupClass.coe_pow]; exact CertificateChecks.Parrott946.Alg.alpha2_pow_four)
 
 private theorem b2A_conj_a2A : b2A * a2A * b2A⁻¹ = a2A⁻¹ := by
   apply Subtype.ext
   show beta2 * alpha2 * beta2⁻¹ = alpha2⁻¹
   calc beta2 * alpha2 * beta2⁻¹ = alpha2⁻¹ * (alpha2 * beta2 * alpha2) * beta2⁻¹ := by group
-    _ = alpha2⁻¹ := by rw [alpha2_beta2_alpha2]; group
+    _ = alpha2⁻¹ := by rw [CertificateChecks.Parrott946.Alg.alpha2_beta2_alpha2]; group
 
 private theorem b2A_sq : b2A ^ 2 = a2A ^ 2 :=
   Subtype.ext (by
     rw [SubgroupClass.coe_pow, SubgroupClass.coe_pow, sq, sq]
-    exact beta2_sq.trans alpha2_sq.symm)
+    exact CertificateChecks.Parrott946.Alg.beta2_sq.trans CertificateChecks.Parrott946.Alg.alpha2_sq.symm)
 
 private noncomputable def q8A : QuaternionGroup 2 →* ↥QA45.originalSubgroup :=
   CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.quaternionLift a2A_pow_four
@@ -235,14 +213,14 @@ private theorem q8A_xa (k : ZMod (2 * 2)) : q8A (QuaternionGroup.xa k) = b2A * a
 
 private theorem q8A_a_two : q8A (QuaternionGroup.a 2) = tA := by
   rw [q8A_a]
-  exact Subtype.ext (by rw [SubgroupClass.coe_pow]; exact (sq alpha2).trans alpha2_sq)
+  exact Subtype.ext (by rw [SubgroupClass.coe_pow]; exact (sq alpha2).trans CertificateChecks.Parrott946.Alg.alpha2_sq)
 
 private theorem q8A_injective : Function.Injective q8A := by
   rw [← MonoidHom.ker_eq_bot_iff]
   by_contra hne
   have h := CFSG.GroupTheory.quaternion_a_two_mem_of_ne_bot hne
   rw [MonoidHom.mem_ker, q8A_a_two] at h
-  exact t_ne_one (congrArg Subtype.val h)
+  exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val h)
 
 private theorem card_range_q8A : Nat.card q8A.range = 8 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective q8A_injective).toEquiv, Nat.card_eq_fintype_card,
@@ -269,7 +247,7 @@ private theorem eq_one_or_eq_tA_of_mem_range_q8A {x : ↥QA45.originalSubgroup}
     (hx : x ∈ q8A.range) (hx2 : x ^ 2 = 1) : x = 1 ∨ x = tA := by
   obtain ⟨q, rfl⟩ := hx
   have hq : q * q = 1 := q8A_injective (by rw [map_mul, ← sq, hx2, map_one])
-  rcases q8_eq_one_or_eq_a_two hq with rfl | rfl
+  rcases q8_sq_eq_one hq with rfl | rfl
   · exact Or.inl (map_one q8A)
   · exact Or.inr q8A_a_two
 
@@ -388,7 +366,7 @@ private theorem card_le_four_of_le_preimage (φ : ↥(H z) →* ↥QA45.original
   have hsq : ∀ e ∈ E.subgroupOf (H z), e ^ 2 = 1 := fun e he =>
     Subtype.ext (by rw [SubgroupClass.coe_pow]; exact hE2 _ (Subgroup.mem_subgroupOf.mp he))
   have himage : Nat.card ↥((E.subgroupOf (H z)).map φ) ≤ 2 := by
-    refine card_le_two_of_forall_eq_one_or_eq (c := tA) (Subtype.ext t_sq) fun x hx => ?_
+    refine GH74.GLS.IVK.Proofs2.Ivk93M12.elemAb_card_le_two (σ := tA) (Subtype.ext CertificateChecks.Parrott946.Alg.t_sq) fun x hx => ?_
     obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.mp hx
     exact eq_one_or_eq_tA_of_mem_range_q8A (hmemC e he).2 (by rw [← map_pow, hsq e he, map_one])
   have hkernel : Nat.card ↥(φ.ker ⊓ E.subgroupOf (H z)) ≤ 2 := by
@@ -398,7 +376,7 @@ private theorem card_le_four_of_le_preimage (φ : ↥(H z) →* ↥QA45.original
       rw [← Subgroup.coe_mul, ← map_mul,
         show QuaternionGroup.a 2 * QuaternionGroup.a 2 = (1 : QuaternionGroup 2) by decide,
         map_one, Subgroup.coe_one]
-    refine card_le_two_of_forall_eq_one_or_eq hc₀ fun x hx => ?_
+    refine GH74.GLS.IVK.Proofs2.Ivk93M12.elemAb_card_le_two hc₀ fun x hx => ?_
     obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.mp hx
     obtain ⟨heK, heE⟩ := Subgroup.mem_inf.mp he
     rw [hker] at heK
@@ -409,7 +387,7 @@ private theorem card_le_four_of_le_preimage (φ : ↥(H z) →* ↥QA45.original
     have hw2 : (⟨(e : G), hw⟩ : ↥(CJ z (σ₁ : G))) ^ 2 = 1 :=
       Subtype.ext (by rw [SubgroupClass.coe_pow]; exact hE2 _ (Subgroup.mem_subgroupOf.mp heE))
     have hεw : ε ⟨(e : G), hw⟩ * ε ⟨(e : G), hw⟩ = 1 := by rw [← map_mul, ← sq, hw2, map_one]
-    rcases q8_eq_one_or_eq_a_two hεw with h | h
+    rcases q8_sq_eq_one hεw with h | h
     · exact Or.inl (congrArg Subtype.val ((MulEquiv.map_eq_one_iff ε).mp h))
     · exact Or.inr (congrArg Subtype.val ((MulEquiv.eq_symm_apply ε).mpr h))
   rw [hcardE, card_eq_card_ker_inf_mul_card_map φ (E.subgroupOf (H z))]

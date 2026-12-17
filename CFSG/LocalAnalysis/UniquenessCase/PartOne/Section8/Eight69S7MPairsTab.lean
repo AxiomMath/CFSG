@@ -64,7 +64,7 @@ theorem rep_wordIn {gs : Array Tab} {L : List (Equiv.Perm (Fin 275))}
     (w : List ℤ) : TabRep (wordIn gs w) (wordVal L w) := by
   have hgi : ∀ j, TabRep ((gs.map (invTab 275)).getD j (idTab 275)) (L.getD j 1)⁻¹ := by
     have h' := h
-    simp only [gensOK, invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h'
+    simp only [gensOK, invsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h'
     exact CFSG.AGLEmbedding.MaxD2.inv_rep_of_check hgs h'.1 h'.2
   unfold wordIn
   exact wordT_rep L gs (gs.map (invTab 275)) hgs hgi w

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Fi23TwistPair
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Fi23TwistFi22
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017TwistHyp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.Open CFSG.Sporadic.Fi23 CFSG.Sporadic.FischerOddCore
 section General
 
 variable {G : Type} [Group G]
-
-private theorem map_conj_inv_le {h u : G} {D : Subgroup G}
-    (hD : D ≤ Subgroup.centralizer ({h * u * h⁻¹} : Set G)) :
-    D.map (MulAut.conj h⁻¹).toMonoidHom ≤ Subgroup.centralizer ({u} : Set G) := by
-  have := map_conj_le_centralizer_singleton h⁻¹ hD
-  rwa [show h⁻¹ * (h * u * h⁻¹) * h⁻¹⁻¹ = u by group] at this
-
-private theorem card_map_conj (g : G) (D : Subgroup G) :
-    Nat.card (D.map (MulAut.conj g).toMonoidHom) = Nat.card D :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
 
 private theorem le_centralizer_of_map_inv {u t : G} {D : Subgroup G}
     (h : D.map (MulAut.conj u⁻¹).toMonoidHom ≤ Subgroup.centralizer ({t} : Set G)) :
@@ -35,9 +26,6 @@ private theorem le_centralizer_of_map_inv {u t : G} {D : Subgroup G}
   calc x * (u * t * u⁻¹) = u * (u⁻¹ * x * u * t) * u⁻¹ := by group
     _ = u * (t * (u⁻¹ * x * u)) * u⁻¹ := by rw [h1]
     _ = u * t * u⁻¹ * x := by group
-
-private theorem isPGroup_of_elem {D : Subgroup G} (hD : IsElemAbelian 3 D) : IsPGroup 3 D :=
-  fun g => ⟨1, Subtype.ext (by simpa using hD.2 g g.2)⟩
 
 private theorem le_centralizer_of_hyper [Finite G] {E D : Subgroup G} (hDE : D ≤ E)
     (hE : Nat.card E = 243) (hD : Nat.card D = 81) {a : G} (haE : a ∈ E) (haD : a ∉ D) {z : G}
@@ -70,8 +58,8 @@ private theorem le_factors
     (h : A ≤ Subgroup.centralizer ({u * (d * d1) * u⁻¹} : Set J)) :
     A ≤ Subgroup.centralizer ({u * d * u⁻¹} : Set J) ∧
       A ≤ Subgroup.centralizer ({u * d1 * u⁻¹} : Set J) := by
-  have h2 := le_centralizer_d_d1 (isElemAbelian_map' (MulAut.conj u⁻¹).toMonoidHom hA)
-    (map_conj_inv_le h)
+  have h2 := le_centralizer_d_d1 (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map (MulAut.conj u⁻¹).toMonoidHom hA)
+    (r891_centralizer_map_conj h)
   exact ⟨le_centralizer_of_map_inv (h2.trans inf_le_left),
     le_centralizer_of_map_inv (h2.trans inf_le_right)⟩
 
@@ -85,13 +73,13 @@ theorem not_twoB_pair (hB : FactB) {D : Subgroup J} (hD : IsElemAbelian 3 D)
   obtain ⟨h, hh⟩ := isConj_iff.1 hv
   have hh' : h * (d * d1) * h⁻¹ = v := hh
   subst hh'
-  have hD1 : IsElemAbelian 3 (D.map (MulAut.conj h⁻¹).toMonoidHom) := isElemAbelian_map' _ hD
+  have hD1 : IsElemAbelian 3 (D.map (MulAut.conj h⁻¹).toMonoidHom) := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hD
   obtain ⟨g, hgH, hg⟩ := exists_conj_into_of_card hQH
     (by rw [hQ, factorization_centralizer_d_d1]; norm_num)
-    (le_centralizer_d_d1 hD1 (map_conj_inv_le hDv)) (isPGroup_of_elem hD1)
+    (le_centralizer_d_d1 hD1 (r891_centralizer_map_conj hDv)) (isPGroup_of_elemAbelian3' hD1)
   set A := (D.map (MulAut.conj h⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom with hA
-  have hAe : IsElemAbelian 3 A := isElemAbelian_map' _ hD1
-  have hAc : Nat.card A = 81 := by rw [hA, card_map_conj, card_map_conj, hc]
+  have hAe : IsElemAbelian 3 A := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hD1
+  have hAc : Nat.card A = 81 := by rw [hA, Quasithin.F53.card_map_conj, Quasithin.F53.card_map_conj, hc]
   have hgd : g * d * g⁻¹ = d := by
     rw [(Subgroup.mem_centralizer_singleton_iff (G := J)).1 (Subgroup.mem_inf.1 hgH).1,
       mul_inv_cancel_right]
@@ -184,7 +172,7 @@ theorem hyper_cent
     · exact twoA_transfer h22 hE hE4 hT hET h hEz (hZT z hzZ)
     · exact twoB_transfer h22 hE hE4 hT hET h hEz (hZT z hzZ)
     · exact of_twoC z h (hZD z hzZ)
-  have hv'Z := conj_mem_centerInf_of_normalizer (hET haE) hvZ
+  have hv'Z := conj_mem_inf_centralizer_self (hET haE) hvZ
   have hcomm : v * (a * v * a⁻¹) = a * v * a⁻¹ * v :=
     ((Subgroup.mem_centralizer_iff (G := J)).1 hvZ.2 _ hv'Z.1).symm
   rcases involution_cover v (hinv v hv2).1 (hinv v hv2).2 with h | h | h

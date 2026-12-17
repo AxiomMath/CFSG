@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.XFiveLemm
 public import CFSG.GH74.GLS.LU.Local.GenCore
 public import CFSG.Holt.FoundationsFusion
 public import CFSG.CharacterTheory.Semidihedral.OddCentralizerSylowTwo
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -12,7 +16,7 @@ namespace CFSG.ComponentClassification.CatFC
 
 open Subgroup CFSG CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.EvenSporadicStandard.HSStd.Zassenhaus (aut_inv_of_fixed_point_free commute_of_aut_inv)
+open CFSG.EvenSporadicStandard.HSStd.Zassenhaus (aut_inv_of_fixed_point_free)
 
 @[expose] def NoInnerZ2 (A : Type) [Group A] : Prop :=
   ∀ (S : Type) [Group S] [Finite S] [IsSimpleGroup S], (∃ a b : S, a * b ≠ b * a) → Catalog S →
@@ -23,19 +27,6 @@ open CFSG.EvenSporadicStandard.HSStd.Zassenhaus (aut_inv_of_fixed_point_free com
   ∀ (S : Type) [Group S] [Finite S] [IsSimpleGroup S], (∃ a b : S, a * b ≠ b * a) → Catalog S →
     ∀ σ : MulAut S, orderOf σ = 2 → σ ∉ (MulAut.conj : S →* MulAut S).range →
       ¬ Nonempty (↥(fixedSubgroup σ) ≃* A)
-
-theorem eq_one_of_central_of_simple {A : Type} [Group A] [IsSimpleGroup A]
-    (hna : ∃ a b : A, a * b ≠ b * a) {u : A} (h : ∀ b : A, u * b = b * u) : u = 1 := by
-  have hu : u ∈ Subgroup.center A := Subgroup.mem_center_iff.mpr (fun g => (h g).symm)
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center A) with hc | hc
-  · rw [hc, Subgroup.mem_bot] at hu
-    exact hu
-  · exfalso
-    obtain ⟨p, q, hpq⟩ := hna
-    have hp : p ∈ Subgroup.center A := by
-      rw [hc]
-      exact Subgroup.mem_top p
-    exact hpq (Subgroup.mem_center_iff.mp hp q).symm
 
 theorem normal_prod_dichotomy {A : Type} [Group A] [IsSimpleGroup A]
     (hna : ∃ a b : A, a * b ≠ b * a) (N : Subgroup (Multiplicative (ZMod 2) × A)) [N.Normal] :
@@ -53,7 +44,7 @@ theorem normal_prod_dichotomy {A : Type} [Group A] [IsSimpleGroup A]
   · right
     rintro ⟨y, a⟩ hx
     show a = 1
-    apply eq_one_of_central_of_simple hna
+    apply eq_one_of_forall_commute_of_simple hna
     intro b
     have hg := Subgroup.Normal.conj_mem _ hx ((1 : Multiplicative (ZMod 2)), b)
     have hprod := N.mul_mem (N.inv_mem hx) hg
@@ -75,24 +66,6 @@ theorem normal_prod_dichotomy {A : Type} [Group A] [IsSimpleGroup A]
     intro a
     exact (hmem a).mp (by rw [h]; exact Subgroup.mem_top a)
 
-theorem map_subtype_centralizer_singleton {K : Type} [Group K] (S : Subgroup K) {z : K}
-    (hzS : z ∈ S) :
-    (Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S)).map S.subtype =
-      S ⊓ Subgroup.centralizer ({z} : Set K) := by
-  ext k
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    have ht' : t * (⟨z, hzS⟩ : S) = (⟨z, hzS⟩ : S) * t :=
-      Subgroup.mem_centralizer_singleton_iff.mp ht
-    refine Subgroup.mem_inf.mpr ⟨t.2, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact congrArg Subtype.val ht'
-  · intro hk
-    obtain ⟨hkS, hkC⟩ := Subgroup.mem_inf.mp hk
-    refine ⟨⟨k, hkS⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_singleton_iff.mp hkC
-
 theorem card_centralizer_involution_ne_two {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) {z : S} (hz : orderOf z = 2) :
     Nat.card (Subgroup.centralizer ({z} : Set S)) ≠ 2 := by
@@ -107,7 +80,7 @@ theorem card_centralizer_involution_ne_two {S : Type} [Group S] [Finite S] [IsSi
     apply Nat.pow_right_injective (le_refl 2)
     simpa using hP
   obtain ⟨O, -, hOi⟩ := CFSG.GH74.GLS.LU.Local.exists_index_two_of_card_two_sylow hD
-  exact CFSG.Holt.subgroup_index_ne_two_of_isSimpleGroup hna O hOi
+  exact index_ne_two_of_isSimpleGroup hna O hOi
 
 theorem not_fixedSubgroup_eq_bot {S : Type} [Group S] [Finite S]
     (hna : ∃ a b : S, a * b ≠ b * a) {σ : MulAut S} (hσ : σ * σ = 1)
@@ -159,7 +132,7 @@ theorem catNoAlmostSimpleZ2_of_noInner_noOuter {A : Type} [Group A] [Finite A] [
       exact Subgroup.mem_centralizer_singleton_iff.mp (φ.symm g).2
     simpa using congrArg φ h1
   have he2 : (φ zC).2 = 1 := by
-    apply eq_one_of_central_of_simple hA
+    apply eq_one_of_forall_commute_of_simple hA
     intro b
     simpa using (congrArg Prod.snd (hcen ((1 : Multiplicative (ZMod 2)), b))).symm
   have he1 : φ zC ≠ 1 := fun h => hzC1 (φ.injective (h.trans φ.map_one.symm))
@@ -217,7 +190,7 @@ theorem catNoAlmostSimpleZ2_of_noInner_noOuter {A : Type} [Group A] [Finite A] [
       have hCS' : Subgroup.centralizer ({z} : Set K) ≤ S := fun k hk => hCS ⟨k, hk⟩
       have hTC : (Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S)).map S.subtype =
           Subgroup.centralizer ({z} : Set K) := by
-        rw [map_subtype_centralizer_singleton S hzS, inf_eq_right.mpr hCS']
+        rw [EvenSporadicStandard.RuStd.S2.map_centralizer_subtype S hzS, inf_eq_right.mpr hCS']
       exact hin ↥S hSna hcat (⟨z, hzS⟩ : S) hzSord
         ⟨(Subgroup.equivMapOfInjective (Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S)) S.subtype
           Subtype.val_injective).trans ((MulEquiv.subgroupCongr hTC).trans φ)⟩
@@ -240,7 +213,7 @@ theorem catNoAlmostSimpleZ2_of_noInner_noOuter {A : Type} [Group A] [Finite A] [
         rw [hMz, Nat.card_zpowers, horder]
       have hTN : (Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S)).map S.subtype =
           N.map (Subgroup.centralizer ({z} : Set K)).subtype := by
-        rw [hNdef, map_subtype_centralizer_singleton S hzS, Subgroup.subgroupOf_map_subtype]
+        rw [hNdef, EvenSporadicStandard.RuStd.S2.map_centralizer_subtype S hzS, Subgroup.subgroupOf_map_subtype]
       have eT : Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S) ≃* M :=
         (Subgroup.equivMapOfInjective (Subgroup.centralizer ({(⟨z, hzS⟩ : S)} : Set S)) S.subtype
           Subtype.val_injective).trans

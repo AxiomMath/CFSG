@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.proposition_10_14_b
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -29,12 +30,12 @@ public theorem CFSG.proposition_10_14_c
   rcases hpβG with ⟨hprankG, _hnotNarrow⟩
   have hprimeRank_le : 3 ≤ primeRank p.val G := Nat.succ_le_of_lt hprankG
   have hPrank : 3 ≤ groupRank (P : Subgroup G) :=
-    hprimeRank_le.trans (section10_primeRank_le_groupRank_sylow (G := G) P)
+    hprimeRank_le.trans (CFSG.section10_primeRank_le_groupRank_sylow_pre (G := G) P)
   obtain ⟨A, hAp, _hAcomm, hAgen⟩ :=
-    section10_exists_pSubgroup_three_le_generatorRank_of_three_le_primeRank
+    CFSG.section9_c93_exists_pSubgroup_three_le_generatorRank_of_three_le_primeRank
       (R := G) hprimeRank_le
   have hpG : p.val ∣ Nat.card G :=
-    section10_prime_dvd_card_of_pSubgroup_two_le_generatorRank
+    CFSG.section9_prime_dvd_card_of_pSubgroup_two_le_generatorRank
       (p := p.val) hAp (le_trans (by decide : 2 ≤ 3) hAgen)
   have hpodd : p.val ≠ 2 := Odd.ne_two_of_dvd_nat IsMinCE.odd_order hpG
   let Q : Subgroup G := subgroupNormalizerIn (P : Subgroup G) (X : Set G)
@@ -52,18 +53,18 @@ public theorem CFSG.proposition_10_14_c
       by_contra hQnoncyc
       have : Fact (IsPGroup p.val Q) := ⟨hQp⟩
       have hQrank_ge_two : 2 ≤ groupRank Q :=
-        section10_groupRank_at_least_two_of_noncyclic_pgroup
+        CFSG.section9_c93_groupRank_at_least_two_of_noncyclic_pgroup
           (p := p.val) Q hpodd hQnoncyc
       exact hQrank (by omega)
     let XQ : Subgroup Q := X.subgroupOf Q
     have hXQchar : XQ.Characteristic := by
       let : IsCyclic Q := hQcyc
-      exact section10_characteristic_of_subgroup_of_isCyclic (K := XQ)
+      exact CFSG.section10_characteristic_of_subgroup_of_isCyclic_pre (K := XQ)
     let : XQ.Characteristic := hXQchar
     have hnormQ_le_normX :
         Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (X : Set G) := by
       have hnorm :=
-        section10_normalizer_le_normalizer_map_subtype_of_characteristic
+        CFSG.normalizer_le_normalizer_map_characteristic
           (G := G) Q XQ
       have hmap : (XQ.map Q.subtype : Subgroup G) = X := by
         simpa [XQ] using (Subgroup.map_subgroupOf_eq_of_le hX_le_Q)
@@ -72,8 +73,8 @@ public theorem CFSG.proposition_10_14_c
         subgroupNormalizerIn (P : Subgroup G) (Q : Set G) ≤ Q := by
       intro g hg
       change g ∈ subgroupNormalizerIn (P : Subgroup G) (X : Set G)
-      exact section10_mem_subgroupNormalizerIn.mpr
-        ⟨hnormQ_le_normX (section10_subgroupNormalizerIn_le_normalizer
+      exact CFSG.mem_subgroupNormalizerIn.mpr
+        ⟨hnormQ_le_normX (CFSG.subgroupNormalizerIn_le_normalizer
             (P : Subgroup G) (Q : Set G) hg),
           section10_subgroupNormalizerIn_le (P : Subgroup G) (Q : Set G) hg⟩
     let K : Subgroup P := Q.subgroupOf (P : Subgroup G)

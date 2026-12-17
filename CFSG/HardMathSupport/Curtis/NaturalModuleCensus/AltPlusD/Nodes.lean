@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltSplit.SpinMinus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.Steinberg.PartB
 
 public section
 
@@ -10,9 +12,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.AGLEmbedding
 open CFSG.AGLEmbedding.LieOut CFSG.AGLEmbedding.ParabHub CFSG.AGLEmbedding.ParabPrime
   CFSG.LieType.Universal CFSG.LieType.CurtisTits CFSG.LieType.Steinberg
   CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted CFSG.LieType.Steinberg.CentralExt
-
-theorem dvd_sq_sub_one_of_dvd_add_one {p c : ℕ} (h : p ∣ c + 1) : p ∣ c ^ 2 - 1 :=
-  h.trans ⟨c - 1, by rw [← Nat.sq_sub_sq c 1, one_pow]⟩
 
 theorem eq_five_of_dvd_two_pow_add_one {p f : ℕ} (hp57 : p = 5 ∨ p = 7) (hf : 1 ≤ f)
     (h : p ∣ 2 ^ f + 1) : p = 5 ∧ 2 ≤ f := by
@@ -58,7 +57,7 @@ theorem false_of_altPlus_pomegaMinus_of_four_le (h : CompParabE L J) (hp57 : p =
     have : CharP (ShortField b c) 2 :=
       charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
     have hkcard : Nat.card (ShortField b c) = (2 ^ f) ^ 2 := by
-      rw [SpinMinusClosed.card_shortField, hcard]
+      rw [Cooperstein.Coordinator.LieInput.card_shortField, hcard]
     have hk4 : 4 ≤ Nat.card (ShortField b c) := by
       rw [hkcard]
       have : 4 ≤ 2 ^ f := by
@@ -68,7 +67,7 @@ theorem false_of_altPlus_pomegaMinus_of_four_le (h : CompParabE L J) (hp57 : p =
         _ ≤ (2 ^ f) ^ 2 := Nat.le_self_pow two_ne_zero _
     obtain ⟨Θ, hU, hL⟩ := CFSG.Timmesfeld.RankTwo.exists_hom_of_rankOneRels (shortRels n hirr i)
     have hinj : Function.Injective Θ := by
-      refine sl2_injective_of_upper_ne_one hk4 Θ ?_
+      refine Timmesfeld.RankTwo.injective_of_sl2_charTwo hk4 Θ ?_
       rw [hU, ← (shortRels n hirr i).x_zero]
       intro h1
       exact one_ne_zero (shortRels_x_injective hirr i h1)
@@ -100,7 +99,7 @@ theorem false_of_altPlus_shortNode (h : CompParabE L J) (hp57 : p = 5 ∨ p = 7)
   have : CharP (ShortField b c) 2 :=
     charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
   have hkcard : Nat.card (ShortField b c) = (2 ^ f) ^ 2 := by
-    rw [SpinMinusClosed.card_shortField, hcard]
+    rw [Cooperstein.Coordinator.LieInput.card_shortField, hcard]
   have hk4 : 4 ≤ Nat.card (ShortField b c) := by
     rw [hkcard]
     have : 4 ≤ 2 ^ f := by
@@ -110,7 +109,7 @@ theorem false_of_altPlus_shortNode (h : CompParabE L J) (hp57 : p = 5 ∨ p = 7)
       _ ≤ (2 ^ f) ^ 2 := Nat.le_self_pow two_ne_zero _
   obtain ⟨Θ, hU, hL⟩ := CFSG.Timmesfeld.RankTwo.exists_hom_of_rankOneRels (shortRels n hirr k)
   have hinj : Function.Injective Θ := by
-    refine sl2_injective_of_upper_ne_one hk4 Θ ?_
+    refine Timmesfeld.RankTwo.injective_of_sl2_charTwo hk4 Θ ?_
     rw [hU, ← (shortRels n hirr k).x_zero]
     intro h1
     exact one_ne_zero (shortRels_x_injective hirr k h1)

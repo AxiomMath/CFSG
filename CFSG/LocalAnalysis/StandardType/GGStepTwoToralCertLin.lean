@@ -57,7 +57,8 @@ theorem finrank_ker_mulVecLin_le {m : ℕ} (M : Matrix (Fin m) (Fin n) F) {k : �
     (hk : k ≤ M.rank) : Module.finrank F (LinearMap.ker M.mulVecLin) ≤ n - k := by
   have hrank := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
   rw [Module.finrank_fin_fun] at hrank
-  have hrk : M.rank = Module.finrank F (LinearMap.range M.mulVecLin) := rfl
+  have hrk : M.rank = Module.finrank F (LinearMap.range M.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin M).symm
   omega
 
 theorem finrank_mono_gen {A B : Submodule F (Fin n → F)} (h : A ≤ B) :
@@ -241,7 +242,7 @@ theorem finrank_tcKerSub_le (hp : p.Prime) {L : List (Array ℤ)}
     · intro h r hr
       obtain ⟨j, rfl⟩ := List.get_of_mem hr
       simpa [Matrix.mulVec, dotProduct, tcFun, M] using congrFun h j
-  have hspan := Matrix.rank_eq_finrank_span_row M
+  have hspan := (Matrix.finrank_span_range_row M).symm
   have hrange : Set.range M.row = {f | ∃ g ∈ L, f = tcVec p n g} := by
     ext f
     simp only [Set.mem_range, Set.mem_ofPred_eq]

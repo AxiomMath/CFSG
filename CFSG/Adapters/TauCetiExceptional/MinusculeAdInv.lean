@@ -79,12 +79,12 @@ variable (R D)
   toFun X := Finsupp.equivFunOnFinite.symm (matCoord D R S (natMat R X))
   map_add' X Y := by
     ext l
-    simp only [map_add, Finsupp.coe_equivFunOnFinite_symm, Finsupp.coe_add, Pi.add_apply,
+    simp only [map_add, Finsupp.coe_equivFunOnFinite_symm, FunLike.coe_add, Pi.add_apply,
       matCoord_add]
   map_smul' c X := by
     ext l
     simp only [map_smul, Finsupp.coe_equivFunOnFinite_symm, matCoord_smul, RingHom.id_apply,
-      Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+      FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
 
 theorem adjInv_apply
     (S : AdjSigns τ) (X : Module.End R (Fin D.d →₀ R)) (l : Label τ) :
@@ -96,12 +96,12 @@ variable {D}
 theorem natMat_cartanOp (k : Fin τ.rank) :
     natMat R (cartanOp R D k) = Matrix.diagonal fun a : Fin D.d => ((D.wt a k : ℤ) : R) := by
   ext r s
-  rw [natMat_apply, cartanOp_single, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
+  rw [natMat_apply, cartanOp_single, smul_apply, smul_eq_mul, Finsupp.single_apply,
     Matrix.diagonal_apply]
   by_cases h : s = r
   · subst h
     simp
-  · simp [h, Ne.symm h]
+  · simp [Ne.symm h]
 
 variable (hV : D.Valid)
 include hV
@@ -205,17 +205,17 @@ theorem adjInv_adjMap
           rw [Pi.single_eq_same, mul_one, ← Int.cast_mul, S.epsZ_mul_self, Int.cast_one,
             ite_eq_left rfl]
         · rw [Pi.single_eq_of_ne' hjk, mul_zero, Int.cast_zero, mul_zero,
-            ite_eq_right fun h => hjk (Sum.inl_injective h).symm]
+            ite_eq_right fun h => hjk (Sum.inl_injective h)]
       · obtain ⟨p, hp, hp0⟩ := rootPair_spec hV hα
         have hba : p.1 ≠ p.2 := fun h => hp0 (by rw [h]; exact rootMat_self hV hpd hα p.2)
         change rootCoord D R S α _ = _
         rw [rootCoord_eq S hp, Matrix.smul_apply, Matrix.diagonal_apply_ne _ hba, smul_zero,
-          mul_zero, ite_eq_right Sum.inl_ne_inr]
-    · rw [← rootVec_eq_single R hβ, adjMap_rootVec, map_smul, natMat_rootOp]
+          mul_zero, ite_eq_right Sum.inr_ne_inl]
+    · rw [← LieType.Ree.rootVec_eq_single R hβ, adjMap_rootVec, map_smul, natMat_rootOp]
       rcases l' with j | ⟨α, hα⟩
       · simp only [matCoord, Matrix.smul_apply, Matrix.map_apply, rootMat_self hV hpd hβ,
           Int.cast_zero, smul_zero, mul_zero, Finset.sum_const_zero]
-        exact (ite_eq_right Sum.inr_ne_inl).symm
+        exact (ite_eq_right Sum.inl_ne_inr).symm
       · obtain ⟨p, hp, hp0⟩ := rootPair_spec hV hα
         change rootCoord D R S α _ = _
         rw [rootCoord_eq S hp, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul]
@@ -232,7 +232,7 @@ theorem adjInv_adjMap
             ring
           rw [this, h1, h2, mul_one, Int.cast_one]
         · rw [rootMat_eq_zero_of_ne hV hpd hα hβ hαβ hp0, Int.cast_zero, mul_zero, mul_zero,
-            ite_eq_right fun h => hαβ (congrArg Subtype.val (Sum.inr_injective h))]
+            ite_eq_right fun h => hαβ (congrArg Subtype.val (Sum.inr_injective h)).symm]
 
 theorem adjMap_injective
     (S : AdjSigns τ) : Function.Injective (adjMap R S D) :=

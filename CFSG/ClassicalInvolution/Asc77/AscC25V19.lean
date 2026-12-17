@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25V12
 public import CFSG.ClassicalInvolution.Asc77.AscC25V18
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_strong_sylow (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h9 : p ^ f ≠ 9)
   have hQc : ∀ q ∈ Q, q * b = b * q := fun q hq' =>
     Subgroup.mem_centralizer_singleton_iff.mp (hQ.1 hq').2
   have hb2g : IsPGroup 2 (Subgroup.zpowers b) := isPGroup_two_zpowers_of_sq hb2
-  have hbQ : conjSub b Q = Q := T7F2.conjSub_eq_of_centralizes hQc
+  have hbQ : conjSub b Q = Q := conjSub_eq_of_forall_commute hQc
   have hbnQ : Subgroup.zpowers b ≤ Subgroup.normalizer (Q : Set G) := by
     rw [Subgroup.zpowers_le]
     exact mem_normalizer_iff_conjSub_eq.mpr hbQ

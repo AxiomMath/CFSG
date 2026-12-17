@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big3
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigC4
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigQuatAut
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -31,7 +33,7 @@ theorem Z2SetR.hw_e0_center (hs : Z2SetR r n R S t J u R₀ T₀ P)
   have h21 : (QuaternionGroup.a (2 ^ (r - 2) : ℕ) : QuaternionGroup (2 ^ (r - 2))) ≠ 1 := by
     intro h
     rw [QuaternionGroup.one_def, QuaternionGroup.a.injEq] at h
-    exact QuatAutH.n_ne_zero h
+    exact n_ne_zero h
   refine (hs.large.datum.isUniqueInvolution_core.unique _ (hs.hR₀.1 (e₀.symm _).2)
     ?_).resolve_left ?_
   · rw [← Subgroup.coe_mul, ← map_mul, h2, map_one]
@@ -115,7 +117,7 @@ theorem Z2SetR.hw_pow (hs : Z2SetR r n R S t J u R₀ T₀ P)
     rwa [inv_inv] at h
   obtain ⟨k, hk⟩ := hs.hR₀.2.1 ⟨y, hy⟩
   have hk' : y ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨m, hm2, hm1⟩ := exists_pow_involution hk' hy1
+  obtain ⟨m, hm2, hm1⟩ := Z2W.exists_pow_involution hk' hy1
   have hyt : y ^ m = t := (hK.unique _ (Subgroup.pow_mem _ (hs.hR₀.1 hy) m) hm2).resolve_left hm1
   have hy'L : g⁻¹ * y * g ∈ conjSub g⁻¹ (tightCore R) := by
     have h := conj_mem_conjSub (hs.hR₀.1 hy) g⁻¹

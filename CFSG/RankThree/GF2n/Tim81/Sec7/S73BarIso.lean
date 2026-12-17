@@ -85,7 +85,7 @@ omit [Finite G] in
 theorem barY_le_normalizer (h : G) {K L : Subgroup G}
     (hKL : K ≤ Subgroup.normalizer (L : Set G)) :
     barY h K ≤ Subgroup.normalizer (barY h L : Set (YBar h)) :=
-  CFSG.GroupTheory.map_subgroupOf_le_normalizer
+  Quasithin.J4L4.map_le_normalizer_map
     (QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h))) hKL
 
 omit [Finite G] in
@@ -144,7 +144,7 @@ theorem disjoint_oddCore_of_isPGroup (hE : EpsIn M V h) {K : Subgroup G} (hK : I
   obtain ⟨hxK, hxO⟩ := Subgroup.mem_inf.mp hx
   have hodd : Odd (orderOf x) :=
     hE.odd_oddCore_yOf.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hxO)
-  exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_isPGroup hK hxK hodd)
+  exact Subgroup.mem_bot.mpr (Quasithin.F53Push.eq_one_of_odd_of_mem hK hxK hodd)
 
 omit [Finite G] in
 theorem card_barY_of_disjoint (hE : EpsIn M V h) {K : Subgroup G} (hK : K ≤ yOf h)
@@ -172,7 +172,7 @@ theorem pCore_yBar_eq_bot (hE : EpsIn M V h) : pCore 2 (YBar h) = ⊥ := by
   have hcbar : (QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h))) ⟨c, hcY⟩ ∈ barY h (rOf M h) :=
     hle (Subgroup.mem_top _)
   have hcR := hE.mem_rOf_of_bar_mem hcY hcbar
-  exact hcV (conjSubgroup_eq_self_iff.mpr (hE.root.le_normalizer hcR.1))
+  exact hcV (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hE.root.le_normalizer hcR.1))
 
 end EpsIn
 

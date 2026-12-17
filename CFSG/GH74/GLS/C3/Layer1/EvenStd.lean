@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.EvenSetup
 public import CFSG.GH74.GLS.C3.Layer1.Th2CaseI
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Normal
 public import CFSG.GH74.GLS.C3.Layer1.Back91
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,12 +22,12 @@ theorem two_le_pRank_of_hasL2Model_odd {K : Type} [Group K] [Finite K] (h : HasL
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := C3.Layer1.Thm1.exists_l2_model_of_hasL2Model h
   rw [Stage1.Thm2.Recip.pRank_eq_of_mulEquiv' (e.trans (IVK.L2.equivPSL F))]
   exact ComponentClassification.UnbalancedGS.RankSmallSources.two_le_pRank_psl_two
-    (C3.Layer1.Thm1.ringChar_ne_two_of_odd_card F hF.1)
+    (ringChar_ne_two_of_odd_card F hF.1)
 
 theorem b_even_std_of_PU4 (h : B_cor_PU4) : B_even_std := by
   intro G _ _ hG _ _ x K T Q hs
   have hodd : HasL2Model ↥K Odd :=
-    C3.Layer1.Back.hasL2Model_mono (fun q hq => C3.Layer1.Back.isFM9_odd hq) hs.isL2
+    C3.Layer1.Back.hasL2Model_mono (fun q hq => CFSG.GH74.GLS.isFM9_odd hq) hs.isL2
   have hstd : IsStandardSubgroup K :=
     h G hG.kproper x K hs.terminal.1 hs.twoTerminal.1.2.2 (two_le_pRank_of_hasL2Model_odd hodd)
       hs.terminal

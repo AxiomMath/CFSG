@@ -51,7 +51,7 @@ theorem exists_point (i : Inp37) (hTVS : FactTransvPointSL3) (hTVP : FactTransvP
     intro a ha
     have hga : g * a * g⁻¹ ∈ fsuV T I := mem_conjSubgroup_iff.mp ha
     have h2 := congrArg Subtype.val (DFunLike.congr_fun h1 ⟨g * a * g⁻¹, hga⟩)
-    rw [conjAct_apply_coe] at h2
+    rw [M22F.conjAct_apply_m22f] at h2
     have h2' : g * u * g⁻¹ * (g * a * g⁻¹) * (g * u * g⁻¹)⁻¹ = g * a * g⁻¹ := h2
     have h3 : u * a * u⁻¹ = a := by
       calc u * a * u⁻¹ = g⁻¹ * (g * u * g⁻¹ * (g * a * g⁻¹) * (g * u * g⁻¹)⁻¹) * g := by group
@@ -61,7 +61,7 @@ theorem exists_point (i : Inp37) (hTVS : FactTransvPointSL3) (hTVP : FactTransvP
       _ = u * a := by group
   have hcard := s.card_le_fix i.hAS i.hF i.h1102 hG2 i.h1122 i.h1134 i.h1135 i.h1136 hu hN
   obtain ⟨hc, -, -, -, hk⟩ := i.h1102 G T L I n s.hyp
-  have hS := CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn s.sylow_TL hLV
+  have hS := AutOn.isSylowTwoOf_autOn s.sylow_TL hLV
   have hV2 : ∀ w : ↥(fsuV T I), w ^ 2 = 1 := fun w =>
     Subtype.ext (by simpa using (SecA.isElemAbelian_fsuV s.hyp).2 w w.2)
   have hZ : (Subgroup.centralizer (L : Set G)).subgroupOf (fsuV T I) = ⊥ := by
@@ -89,7 +89,7 @@ theorem exists_point (i : Inp37) (hTVS : FactTransvPointSL3) (hTVP : FactTransvP
   have hzL : (z : G) ∈ L := Subgroup.mem_subgroupOf.mp hz
   have hinv : ∀ w : ↥(fsuV T I), (((conjAct (fsuV T I) z)⁻¹ w : ↥(fsuV T I)) : G) =
       (z : G)⁻¹ * w * z := fun w => by
-    rw [← map_inv, conjAct_apply_coe, Subgroup.coe_inv, inv_inv]
+    rw [← map_inv, M22F.conjAct_apply_m22f, Subgroup.coe_inv, inv_inv]
   have hTLV : T ⊓ L ≤ Subgroup.normalizer (fsuV T I : Set G) := inf_le_right.trans hLV
   refine ⟨z, hzL, fun w hw => ?_⟩
   have hiff := hpt ⟨w, hw⟩
@@ -98,12 +98,12 @@ theorem exists_point (i : Inp37) (hTVS : FactTransvPointSL3) (hTVP : FactTransvP
   constructor
   · rintro ⟨w', hw', hww⟩
     refine ⟨⟨w', hw'⟩, Subtype.ext ?_⟩
-    rw [Subgroup.coe_mul, conjAct_apply_coe, Subgroup.coe_inv]
+    rw [Subgroup.coe_mul, M22F.conjAct_apply_m22f, Subgroup.coe_inv]
     exact hww
   · rintro ⟨w', hww⟩
     refine ⟨w', w'.2, ?_⟩
     have := congrArg Subtype.val hww
-    rw [Subgroup.coe_mul, conjAct_apply_coe, Subgroup.coe_inv] at this
+    rw [Subgroup.coe_mul, M22F.conjAct_apply_m22f, Subgroup.coe_inv] at this
     exact this
 
 end Set37

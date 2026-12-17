@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofG2Minus
 public import CFSG.LieType.Chevalley.OddDiagramFrobeniusFixedDerived
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -284,18 +285,13 @@ end Cent
 
 section Holds
 
-theorem three_dvd_sq_sub_one {q : ℕ} (h : 3 ∣ q + 1) : 3 ∣ q ^ 2 - 1 := by
-  have e : q ^ 2 - 1 = (q + 1) * (q - 1) := by rw [← Nat.sq_sub_sq, one_pow]
-  rw [e]
-  exact Dvd.dvd.mul_right h _
-
 theorem g2ThreeBCentMinus_holds : G2ThreeBCentMinus := by
   intro K _ _ h3 hK4 z hzM hz3 hz1
   have hK5 : 5 ≤ Nat.card K := by omega
   obtain ⟨K₂, _, _, _, σ, hdeg, hσ⟩ := exists_quadratic_ext' K
   obtain ⟨-, -, hfix⟩ := CFSG.RankThree.QuadraticSL2.quadratic_frobenius hdeg σ hσ
   have hcard := natCard_quadratic (K := K) (K₂ := K₂) hdeg
-  have h31 : 3 ∣ Nat.card K₂ - 1 := by rw [hcard]; exact three_dvd_sq_sub_one h3
+  have h31 : 3 ∣ Nat.card K₂ - 1 := by rw [hcard]; exact dvd_sq_sub_one_of_add h3
   set ι := bcG2 K K₂
   have hιz3 : ι z ^ 3 = 1 := by rw [← map_pow, hz3, map_one]
   have hιz1 : ι z ≠ 1 := fun h => hz1 (bcG2_injective (h.trans (map_one ι).symm))
@@ -320,7 +316,7 @@ theorem g2ThreeBCentMinus_holds : G2ThreeBCentMinus := by
     have hAB : A * B = B * A := hinj (by
       rw [map_mul, map_mul, hA, hB]
       exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hb).symm)
-    have h1 := pow_card_sq_sub_one_of_commute (three_dvd_sq_sub_one h3) hA3 hA1 hAB
+    have h1 := pow_card_sq_sub_one_of_commute (dvd_sq_sub_one_of_add h3) hA3 hA1 hAB
     apply Subtype.ext
     rw [Subgroup.coe_pow, ← hB, ← map_pow, h1, map_one]
     rfl
@@ -331,7 +327,7 @@ theorem g2ShortNineCentMinus_holds : G2ShortNineCentMinus := by
   obtain ⟨K₂, _, _, _, σ, hdeg, hσ⟩ := exists_quadratic_ext' K
   obtain ⟨-, -, hfix⟩ := CFSG.RankThree.QuadraticSL2.quadratic_frobenius hdeg σ hσ
   have hcard := natCard_quadratic (K := K) (K₂ := K₂) hdeg
-  have h31 : 3 ∣ Nat.card K₂ - 1 := by rw [hcard]; exact three_dvd_sq_sub_one h3
+  have h31 : 3 ∣ Nat.card K₂ - 1 := by rw [hcard]; exact dvd_sq_sub_one_of_add h3
   set ι := bcG2 K K₂
   have hιy : ∃ k : ℕ, ι y ^ 3 ^ k = 1 := by
     obtain ⟨k, hk⟩ := hy

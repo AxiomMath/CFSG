@@ -12,24 +12,6 @@ section Generic
 
 variable {K : Type} [Group K] {G : Type} [Group G]
 
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj g) x
-  simpa [MulAut.conj_apply] using h
-
-theorem conj_comm_iff (g x r : G) :
-    x * (g * r * g⁻¹) = (g * r * g⁻¹) * x ↔ (g⁻¹ * x * g) * r = r * (g⁻¹ * x * g) := by
-  constructor
-  · intro h
-    have h1 : g⁻¹ * (x * (g * r * g⁻¹)) * g = g⁻¹ * ((g * r * g⁻¹) * x) * g := by rw [h]
-    calc g⁻¹ * x * g * r = g⁻¹ * (x * (g * r * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * r * g⁻¹) * x) * g := h1
-      _ = r * (g⁻¹ * x * g) := by group
-  · intro h
-    have h1 : g * ((g⁻¹ * x * g) * r) * g⁻¹ = g * (r * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
-    calc x * (g * r * g⁻¹) = g * ((g⁻¹ * x * g) * r) * g⁻¹ := by group
-      _ = g * (r * (g⁻¹ * x * g)) * g⁻¹ := h1
-      _ = (g * r * g⁻¹) * x := by group
-
 end Generic
 
 section Check

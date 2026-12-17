@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD31F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,9 +79,9 @@ theorem fix_of_card (h : Hyp10 G T L I) {m : ℕ}
   push Not at hcon
   have hle : fixV (Subgroup.zpowers x) ≤ cV1 T L I := by
     intro v hv
-    rw [mem_fixV_zpowers_iff] at hv
+    rw [mem_fixV_zpowers_iff_apply] at hv
     have hv' : b * (v : G) * b⁻¹ = v := by
-      rw [← A1b.conjAct_coe (fsuUL T L I) ⟨b, hbN⟩ v]
+      rw [← AutOn.coe_conjAct_apply (fsuUL T L I) ⟨b, hbN⟩ v]
       exact congrArg Subtype.val hv
     rw [Subgroup.mem_subgroupOf]
     by_contra hvL
@@ -90,7 +91,7 @@ theorem fix_of_card (h : Hyp10 G T L I) {m : ℕ}
   have h3 := Subgroup.card_le_of_le hle
   have h4 : Nat.card ↥(cV1 T L I) =
       Nat.card ↥(fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G)) := by
-    rw [cV1, card_subgroupOf_eq, inf_comm]
+    rw [cV1, natCard_subgroupOf_eq_inf, inf_comm]
   have h5 := card_eq_two_pow_mul (V := fsuUL T L I)
     ((SecA.isPGroup_fsuVM h).to_le V1_le_V) (inf_le_left :
       fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G) ≤ fsuUL T L I)

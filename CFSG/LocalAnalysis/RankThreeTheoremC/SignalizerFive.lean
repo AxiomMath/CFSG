@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.IsolatedCentral
 import CFSG.LocalAnalysis.RankThreeTheoremC.ReducedLayer
 import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +37,7 @@ theorem ExtremalObstruction.hasPrimeConstraint_centralizer_of_five_le (hS : Sett
   have hPH : (P : Subgroup G) ≤ H := fun g hg =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hzc g hg)
   have hHtop : H ≠ ⊤ := fun htop => hS.normalizer_zpowers_ne_top hz1
-    (eq_top_iff.2 (htop ▸ centralizer_singleton_le_normalizer_zpowers z))
+    (eq_top_iff.2 (htop ▸ ggCentralizer_le_normalizer_zpowers z))
   have hzH : z ∈ H := mem_centralizer_singleton_iff.mpr rfl
   obtain ⟨K, hKc, -, -, hKp, -, -⟩ :=
     CFSG.AGLEmbedding.isKProper_not_hasPrimeConstraint_catalog_component hS.kProper H hHtop p
@@ -50,7 +51,7 @@ theorem ExtremalObstruction.hasPrimeConstraint_centralizer_of_five_le (hS : Sett
     hKp.trans (Subgroup.card_dvd_of_le (le_sSup hKc))
   have hinf := inf_comap_ne_bot_of_dvd_card O (P.subtype hPH) hdvd
   set E : Subgroup G := ((rankThreeLayer (⊤ : Subgroup (H ⧸ O))).comap π).map H.subtype with hE
-  have hHE : H ≤ normalizer (E : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype H _
+  have hHE : H ≤ normalizer (E : Set G) := le_normalizer_map_subtype' H _
   have hSE : (P : Subgroup G) ⊓ E ≠ ⊥ := by
     intro hbot
     apply hinf

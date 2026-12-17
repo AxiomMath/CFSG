@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXJ
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXKB
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXKA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,19 +25,6 @@ private theorem w16g_odd_card_of_isElemAbelian_three {X : Subgroup (MulAut W)}
   exact Odd.pow (by norm_num : Odd 3)
 
 omit [Finite W] in
-private theorem w16g_map_mem_s13IsoComps' {A X : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ A) (hXA : ∀ g ∈ A, ∀ x ∈ X, g * x * g⁻¹ ∈ X) (U : ↥(s13IsoComps X)) :
-    U.1.map g.toMonoidHom ∈ s13IsoComps X :=
-  map_mem_s13IsoComps (hXA g hg) (by simpa using hXA g⁻¹ (A.inv_mem hg)) U.2
-
-omit [Finite W] in
-private theorem w16g_conj_map_conj (Q : Subgroup (MulAut W)) (g a : MulAut W) :
-    (Q.map (MulAut.conj a).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      Q.map (MulAut.conj (g * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-omit [Finite W] in
 private theorem w16g_s13SuppGraph_adj_map {A X Q : Subgroup (MulAut W)} {g : MulAut W}
     (hg : g ∈ A) (hXA : ∀ g ∈ A, ∀ x ∈ X, g * x * g⁻¹ ∈ X)
     {U U' : ↥(s13IsoComps X)} (h : (s13SuppGraph A X Q).Adj U U') :
@@ -51,93 +39,14 @@ private theorem w16g_s13SuppGraph_adj_map {A X Q : Subgroup (MulAut W)} {g : Mul
   · rcases hrel with ⟨a, ha, hsupp⟩ | ⟨a, ha, hsupp⟩
     · left
       refine ⟨g * a, A.mul_mem hg ha, ?_⟩
-      rw [← w16g_conj_map_conj Q g a,
+      rw [← map_conj_map_conj_z6 Q g a,
         w16g_s13Supp_conj (hXA g hg) (by simpa using hXA g⁻¹ (A.inv_mem hg)), hsupp,
         Set.image_pair]
     · right
       refine ⟨g * a, A.mul_mem hg ha, ?_⟩
-      rw [← w16g_conj_map_conj Q g a,
+      rw [← map_conj_map_conj_z6 Q g a,
         w16g_s13Supp_conj (hXA g hg) (by simpa using hXA g⁻¹ (A.inv_mem hg)), hsupp,
         Set.image_pair]
-
-omit [Finite W] in
-private theorem w16g_s13CompSet_image_eq {A X Q : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ A) (hXA : ∀ g ∈ A, ∀ x ∈ X, g * x * g⁻¹ ∈ X)
-    (c : (s13SuppGraph A X Q).ConnectedComponent) :
-    ∃ c' : (s13SuppGraph A X Q).ConnectedComponent,
-      s13CompSet A X Q c' =
-        (fun U : Subgroup W => U.map g.toMonoidHom) '' s13CompSet A X Q c := by
-  classical
-  let ψ : ↥(s13IsoComps X) → ↥(s13IsoComps X) := fun U =>
-    ⟨U.1.map g.toMonoidHom, w16g_map_mem_s13IsoComps' hg hXA U⟩
-  let ψ' : ↥(s13IsoComps X) → ↥(s13IsoComps X) := fun U =>
-    ⟨U.1.map g⁻¹.toMonoidHom, w16g_map_mem_s13IsoComps' (A.inv_mem hg) hXA U⟩
-  have hψψ' : ∀ U, ψ (ψ' U) = U := by
-    intro U
-    apply Subtype.ext
-    show (U.1.map g⁻¹.toMonoidHom).map g.toMonoidHom = U.1
-    rw [Subgroup.map_map,
-      show g.toMonoidHom.comp g⁻¹.toMonoidHom = MonoidHom.id W from by ext x; simp,
-      Subgroup.map_id]
-  have hψ'ψ : ∀ U, ψ' (ψ U) = U := by
-    intro U
-    apply Subtype.ext
-    show (U.1.map g.toMonoidHom).map g⁻¹.toMonoidHom = U.1
-    rw [Subgroup.map_map,
-      show g⁻¹.toMonoidHom.comp g.toMonoidHom = MonoidHom.id W from by ext x; simp,
-      Subgroup.map_id]
-  let ψHom : (s13SuppGraph A X Q) →g (s13SuppGraph A X Q) :=
-    { toFun := ψ, map_rel' := fun {U U'} h => w16g_s13SuppGraph_adj_map hg hXA h }
-  let ψ'Hom : (s13SuppGraph A X Q) →g (s13SuppGraph A X Q) :=
-    { toFun := ψ', map_rel' := fun {U U'} h => w16g_s13SuppGraph_adj_map (A.inv_mem hg) hXA h }
-  obtain ⟨v, hv⟩ := c.exists_rep
-  let c' : (s13SuppGraph A X Q).ConnectedComponent :=
-    (s13SuppGraph A X Q).connectedComponentMk (ψ v)
-  refine ⟨c', ?_⟩
-  have hsupp : ψ '' c.supp = c'.supp := by
-    ext U
-    constructor
-    · rintro ⟨V, hV, rfl⟩
-      rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at hV ⊢
-      exact SimpleGraph.ConnectedComponent.sound
-        (SimpleGraph.Reachable.map ψHom
-          (SimpleGraph.ConnectedComponent.exact (hV.trans hv.symm)))
-    · intro hU
-      rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at hU
-      refine ⟨ψ' U, ?_, hψψ' U⟩
-      rw [SimpleGraph.ConnectedComponent.mem_supp_iff]
-      have hr : (s13SuppGraph A X Q).Reachable (ψ' U) (ψ' (ψ v)) :=
-        SimpleGraph.Reachable.map ψ'Hom (SimpleGraph.ConnectedComponent.exact hU)
-      rw [hψ'ψ v] at hr
-      exact (SimpleGraph.ConnectedComponent.sound hr).trans hv
-  change Subtype.val '' c'.supp =
-    (fun U : Subgroup W => U.map g.toMonoidHom) '' (Subtype.val '' c.supp)
-  rw [← hsupp, Set.image_image, Set.image_image]
-
-omit [Finite W] in
-private theorem w16g_s13CompSet_conj_disjoint_or_eq {A X Q : Subgroup (MulAut W)}
-    (hXA : ∀ g ∈ A, ∀ x ∈ X, g * x * g⁻¹ ∈ X) {g : MulAut W} (hg : g ∈ A)
-    (c : (s13SuppGraph A X Q).ConnectedComponent) :
-    (fun U : Subgroup W => U.map g.toMonoidHom) '' s13CompSet A X Q c =
-        s13CompSet A X Q c ∨
-      Disjoint ((fun U : Subgroup W => U.map g.toMonoidHom) '' s13CompSet A X Q c)
-        (s13CompSet A X Q c) := by
-  obtain ⟨c', hc'⟩ := w16g_s13CompSet_image_eq hg hXA c
-  rw [← hc']
-  rcases eq_or_ne c' c with h | h
-  · exact Or.inl (by rw [h])
-  · refine Or.inr ?_
-    have hd : Disjoint c'.supp c.supp :=
-      SimpleGraph.pairwise_disjoint_supp_connectedComponent (s13SuppGraph A X Q) h
-    rw [Set.disjoint_left]
-    rintro U hU hU'
-    rw [show s13CompSet A X Q c' = Subtype.val '' c'.supp from rfl] at hU
-    rw [show s13CompSet A X Q c = Subtype.val '' c.supp from rfl] at hU'
-    obtain ⟨a, ha, rfl⟩ := hU
-    obtain ⟨b, hb, hbU⟩ := hU'
-    have hba : b = a := Subtype.ext hbU
-    rw [hba] at hb
-    exact Set.disjoint_left.mp hd ha hb
 
 variable {A X Q : Subgroup (MulAut W)} {t : MulAut W}
 
@@ -151,18 +60,6 @@ private noncomputable def w16g_conjOnX (h : HAb A X Q t 3) : ↥X ≃* ↥X wher
     show t * ((x : MulAut W) * (y : MulAut W)) * t⁻¹ =
       (t * (x : MulAut W) * t⁻¹) * (t * (y : MulAut W) * t⁻¹)
     group)
-
-private theorem w16g_sum_eq_pair {ι : Type*} [Fintype ι] [DecidableEq ι] (g : ι → ZMod 3)
-    {i j : ι} (hij : i ≠ j) (h : ∀ k, k ≠ i → k ≠ j → g k = 0) :
-    ∑ k, g k = g i + g j := by
-  have h1 : (∑ k, g k) = ∑ k ∈ ({i, j} : Finset ι), g k :=
-    (Finset.sum_subset (s₁ := ({i, j} : Finset ι)) (s₂ := Finset.univ)
-      (Finset.subset_univ _) (by
-        intro k _ hk
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-        push Not at hk
-        exact h k hk.1 hk.2)).symm
-  rw [h1, Finset.sum_pair hij]
 
 omit [Finite W] in
 private theorem w16g_conj_mem_s13XSupp (h : HAb A X Q t 3) {C : Set (Subgroup W)}
@@ -239,7 +136,7 @@ private theorem w16g_case_one_sign (h : HAb A X Q t 3)
       have hsupp_sub : s13Supp X Q ⊆ s13CompSet A X Q c :=
         (le_s13XSupp_iff h.hW hp3 hp32 h.hXe h.hQX).mp hQc
       have hUne : (s13Supp X Q).Nonempty := by
-        rw [Set.nonempty_iff_ne_empty]
+        rw [← Set.ne_empty_iff_nonempty]
         intro hemp
         rw [hemp] at he
         simp at he
@@ -248,7 +145,7 @@ private theorem w16g_case_one_sign (h : HAb A X Q t 3)
       have hW₀t : W₀.map t.toMonoidHom ∈ s13CompSet A X Q c := by
         have h1 : W₀.map t.toMonoidHom ∈
             s13Supp X (Q.map (MulAut.conj t).toMonoidHom) := by
-          rw [s13Supp_conj (fun x hx => h.hXA t h.htA x hx)
+          rw [w16g_s13Supp_conj (fun x hx => h.hXA t h.htA x hx)
             (by simpa using h.hXA t⁻¹ (A.inv_mem h.htA))]
           exact ⟨W₀, hW₀, rfl⟩
         rw [hQmap1] at h1
@@ -391,7 +288,7 @@ private theorem w16g_case_one_sign (h : HAb A X Q t 3)
   have hsum : m u + m u' = 0 := by
     have hsum0 : (∑ V, m V) = 0 :=
       (hfker (fun V => lam V.1 (Additive.ofMul qX))).mpr ⟨xq, fun V => rfl⟩
-    rw [w16g_sum_eq_pair m hu hzero] at hsum0
+    rw [w16g_sum_two m hu hzero] at hsum0
     exact hsum0
   have hrel : ∀ (V : ↥c.supp) (x : ↥X),
       f (π V) * lam (π V).1 (Additive.ofMul (w16g_conjOnX h x)) =
@@ -454,11 +351,6 @@ private theorem w16g_case_one_sign (h : HAb A X Q t 3)
     · have := congrArg (fun w : ↥c.supp => (w.1.1 : Subgroup W)) h2
       rw [hmap_of_pi u'] at this
       simpa [u, u'] using this
-
-private theorem w16g_dParam_three' : dParam 3 = 2 := by
-  rw [dParam]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (p := 2) (by decide) (by decide)
 
 private theorem w16g_case_one_eps_neg (h : HAb A X Q t 3)
     (c : (s13SuppGraph A X Q).ConnectedComponent) [Fintype ↥c.supp]
@@ -559,7 +451,7 @@ private theorem w16g_case_one_eps_neg (h : HAb A X Q t 3)
   have h2rk : ∀ V : ↥(s13CompSet A X Q c), 2 ≤ rk ↥(V.1 : Subgroup W) := by
     intro V
     obtain ⟨s, hs, hsrk⟩ := rk_s13IsoComps_eq h.hW hp3 hp32 h.hXe (hCsub V.2)
-    rw [w16g_dParam_three'] at hsrk
+    rw [UniquenessCase.PartTwo.s16n9b_dParam_three] at hsrk
     omega
   have hsum_eq : (∑ᶠ V ∈ s13CompSet A X Q c, rk ↥V) =
       ∑ V : ↥(s13CompSet A X Q c), rk ↥(V.1 : Subgroup W) := by
@@ -911,7 +803,7 @@ private theorem w16g_case_one_eps_one (h : HAb A X Q t 3)
     rw [hpaircost_swap, hpaircost] at hcost_swap
     have h2rk_v : 2 ≤ rk ↥v.1.1 := by
       obtain ⟨s, hs, hsrk⟩ := rk_s13IsoComps_eq h.hW hp3 hp32 h.hXe (hCsub hvc)
-      rw [w16g_dParam_three'] at hsrk
+      rw [UniquenessCase.PartTwo.s16n9b_dParam_three] at hsrk
       omega
     omega
   exact ⟨hrkU_two, fun v hvU hvU' => by
@@ -953,7 +845,7 @@ private theorem w16g_compSet_conj_self (h : HAb A X Q t 3) (_hQ3 : Nat.card ↥Q
     have hsupp_sub : s13Supp X Q ⊆ s13CompSet A X Q c :=
       (le_s13XSupp_iff h.hW hp3 hp32 h.hXe h.hQX).mp hQc
     have hUne : (s13Supp X Q).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hemp
       rw [hemp] at he
       simp at he
@@ -962,7 +854,7 @@ private theorem w16g_compSet_conj_self (h : HAb A X Q t 3) (_hQ3 : Nat.card ↥Q
     have hW₀t : W₀.map t.toMonoidHom ∈ s13CompSet A X Q c := by
       have h1 : W₀.map t.toMonoidHom ∈
           s13Supp X (Q.map (MulAut.conj t).toMonoidHom) := by
-        rw [s13Supp_conj (fun x hx => h.hXA t h.htA x hx)
+        rw [w16g_s13Supp_conj (fun x hx => h.hXA t h.htA x hx)
           (by simpa using h.hXA t⁻¹ (A.inv_mem h.htA))]
         exact ⟨W₀, hW₀, rfl⟩
       rw [hQmap1] at h1
@@ -983,7 +875,7 @@ theorem w16g_s13_three_case_one_large (h : HAb A X Q t 3)
   have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian_three h.hXe
   have h2 : ∀ a ∈ A, (s13Supp X (Q.map (MulAut.conj a).toMonoidHom)).ncard = 2 := by
     intro a ha
-    have hconj := s13Supp_conj (X := X) (L := Q) (g := a)
+    have hconj := w16g_s13Supp_conj (X := X) (L := Q) (g := a)
       (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha))
     rw [hconj, Set.ncard_image_of_injective _ (Subgroup.map_injective a.injective)]
     exact he
@@ -1013,13 +905,13 @@ theorem w16g_s13_three_case_one_large (h : HAb A X Q t 3)
   have hk_eq : k = C.ncard - 1 := by omega
   have hLcard : Nat.card ↥L = 3 ^ (C.ncard - 1) := by rw [hk, hk_eq]
   have hrank : IsElemAbelianOfRank 3 (C.ncard - 1) ↥L :=
-    w16g_isElemAbelianOfRank_of_card
+    UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card
       (fun a b : ↥L => Subtype.ext (congrArg (fun z : ↥X => (z : MulAut W))
         (h.hXe.1.is_comm.comm ⟨a.1, hLle a.2⟩ ⟨b.1, hLle b.2⟩)))
       (fun a : ↥L => Subtype.ext (by simpa using h.hXe.2 a.1 (hLle a.2)))
       hLcard
   have hcomm_eq : commSub ⊤ L = ⨆ U : ↥C, (U.1 : Subgroup W) := by
-    rw [commSub_top_eq_iSup_s13Supp h.hW (p := 3) hp3 hp32 h.hXe hLle, hLsupp]
+    rw [w16g_commSub_top_eq_iSup_s13Supp h.hW (p := 3) hp3 hp32 h.hXe hLle, hLsupp]
     exact iSup_subtype' (p := fun U => U ∈ C) (f := fun U (_ : U ∈ C) => U)
   have hindC : iSupIndep (fun U : ↥C => (U.1 : Subgroup W)) :=
     (sSupIndep_iff C).mp ((s13IsoComps_sSupIndep h.hW hodd).mono hCsub)
@@ -1061,7 +953,7 @@ theorem w16g_s13_three_case_one_large (h : HAb A X Q t 3)
     rw [hconj, hLsupp]
     exact w16g_s13CompSet_conj_disjoint_or_eq h.hXA hg c
   have hind : sSupIndep (conjSubs A (commSub ⊤ L)) :=
-    sSupIndep_conjSubs_of_s13Supp h.hW (p := 3) hp3 hp32 h.hXe h.hXA hLle hdisj
+    w16g_sSupIndep_conjSubs_of_s13Supp h.hW (p := 3) hp3 hp32 h.hXe h.hXA hLle hdisj
   obtain ⟨U, U', hUU', hsuppQ⟩ := Set.ncard_eq_two.mp he
   have : Finite (Subgroup W) :=
     Finite.of_injective (fun S : Subgroup W => (S : Set W)) SetLike.coe_injective
@@ -1101,7 +993,7 @@ theorem w16g_s13_three_case_one_large (h : HAb A X Q t 3)
       · have hset : ({V, V'.1} : Set (Subgroup W)) =
             {U.map a.toMonoidHom, U'.map a.toMonoidHom} :=
           hsupp.symm.trans (by
-            rw [s13Supp_conj (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha)),
+            rw [w16g_s13Supp_conj (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha)),
               hsuppQ, Set.image_pair])
         have hmem : V ∈ ({U.map a.toMonoidHom, U'.map a.toMonoidHom} : Set (Subgroup W)) := by
           rw [← hset]; simp
@@ -1113,7 +1005,7 @@ theorem w16g_s13_three_case_one_large (h : HAb A X Q t 3)
         have hset : ({V, V'.1} : Set (Subgroup W)) =
             {U.map a.toMonoidHom, U'.map a.toMonoidHom} :=
           hsupp.symm.trans (by
-            rw [s13Supp_conj (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha)),
+            rw [w16g_s13Supp_conj (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha)),
               hsuppQ, Set.image_pair])
         have hmem : V ∈ ({U.map a.toMonoidHom, U'.map a.toMonoidHom} : Set (Subgroup W)) := by
           rw [← hset]; simp
@@ -1255,7 +1147,7 @@ theorem w16g_s13_three_case_one_large (h : HAb A X Q t 3)
       intro a P Q' ha hPC hQC hPQ hsupp
       have hsupp' : s13Supp X (Q.map (MulAut.conj a).toMonoidHom) =
           {U.map a.toMonoidHom, U'.map a.toMonoidHom} := by
-        rw [s13Supp_conj (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha)),
+        rw [w16g_s13Supp_conj (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha)),
           hsuppQ, Set.image_pair]
       have hset : ({U.map a.toMonoidHom, U'.map a.toMonoidHom} : Set (Subgroup W)) = {P, Q'} :=
         hsupp'.symm.trans hsupp
@@ -1443,7 +1335,7 @@ theorem w16g_s13_three_case_one_large (h : HAb A X Q t 3)
     right; right; right; right; right; right
     refine ⟨?_, ?_, hinvL⟩
     · have hL9 : Nat.card ↥L = 9 := by rw [hLcard, hn3]; norm_num
-      exact w16g_isElemAbelianOfRank_of_card
+      exact UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card
         (fun a b : ↥L => Subtype.ext (congrArg (fun z : ↥X => (z : MulAut W))
           (h.hXe.1.is_comm.comm ⟨a.1, hLle a.2⟩ ⟨b.1, hLle b.2⟩)))
         (fun a : ↥L => Subtype.ext (by simpa using h.hXe.2 a.1 (hLle a.2)))
@@ -1473,7 +1365,7 @@ theorem s13_three_case_one (h : HAb A X Q t 3)
   have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian_three h.hXe
   have h2 : ∀ a ∈ A, (s13Supp X (Q.map (MulAut.conj a).toMonoidHom)).ncard = 2 := by
     intro a ha
-    have hconj := s13Supp_conj (X := X) (L := Q) (g := a)
+    have hconj := w16g_s13Supp_conj (X := X) (L := Q) (g := a)
       (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha))
     rw [hconj, Set.ncard_image_of_injective _ (Subgroup.map_injective a.injective)]
     exact he
@@ -1536,13 +1428,13 @@ theorem s13_three_case_one (h : HAb A X Q t 3)
   have hk_eq : k = C.ncard - 1 := by omega
   have hLcard : Nat.card ↥L = 3 ^ (C.ncard - 1) := by rw [hk, hk_eq]
   have hrank : IsElemAbelianOfRank 3 (C.ncard - 1) ↥L :=
-    w16g_isElemAbelianOfRank_of_card
+    UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card
       (fun a b : ↥L => Subtype.ext (congrArg (fun z : ↥X => (z : MulAut W))
         (h.hXe.1.is_comm.comm ⟨a.1, hLle a.2⟩ ⟨b.1, hLle b.2⟩)))
       (fun a : ↥L => Subtype.ext (by simpa using h.hXe.2 a.1 (hLle a.2)))
       hLcard
   have hcomm_eq : commSub ⊤ L = ⨆ U : ↥C, (U.1 : Subgroup W) := by
-    rw [commSub_top_eq_iSup_s13Supp h.hW (p := 3) hp3 hp32 h.hXe hLle, hLsupp]
+    rw [w16g_commSub_top_eq_iSup_s13Supp h.hW (p := 3) hp3 hp32 h.hXe hLle, hLsupp]
     exact iSup_subtype' (p := fun U => U ∈ C) (f := fun U (_ : U ∈ C) => U)
   have hindC : iSupIndep (fun U : ↥C => (U.1 : Subgroup W)) :=
     (sSupIndep_iff C).mp ((s13IsoComps_sSupIndep h.hW hodd).mono hCsub)
@@ -1594,7 +1486,7 @@ theorem s13_three_case_one (h : HAb A X Q t 3)
     rw [hconj, hLsupp]
     exact w16g_s13CompSet_conj_disjoint_or_eq h.hXA hg c₀
   have hind : sSupIndep (conjSubs A (commSub ⊤ L)) :=
-    sSupIndep_conjSubs_of_s13Supp h.hW (p := 3) hp3 hp32 h.hXe h.hXA hLle hdisj
+    w16g_sSupIndep_conjSubs_of_s13Supp h.hW (p := 3) hp3 hp32 h.hXe h.hXA hLle hdisj
   refine ⟨L, hLle, ?_, ?_⟩
   · by_cases hn2 : C.ncard = 2
     · refine ⟨3, hp3, hLle.trans h.hXO, hLcomm, hind, ?_⟩
@@ -1606,7 +1498,7 @@ theorem s13_three_case_one (h : HAb A X Q t 3)
           Set.eq_of_subset_of_ncard_le hCpair (by simp [hn2, Set.ncard_pair hne01])
         have hCeq : C = s13Supp X Q := by rw [← hCeq', hsuppQ]
         have hcommLQ : commSub ⊤ L = commSub ⊤ Q := by
-          rw [hcomm_eq, commSub_top_eq_iSup_s13Supp h.hW (p := 3) hp3 hp32 h.hXe h.hQX,
+          rw [hcomm_eq, w16g_commSub_top_eq_iSup_s13Supp h.hW (p := 3) hp3 hp32 h.hXe h.hQX,
             ← hCeq]
           exact (iSup_subtype' (p := fun U => U ∈ C)
             (f := fun U (_ : U ∈ C) => U)).symm

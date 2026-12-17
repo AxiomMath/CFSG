@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F48.Rest.U52Stab
 public import CFSG.Milestones.ASVolI.F48.Rest.G23Lie
 public import Certificates.Certificate7771
+import Certificates.Kernel.U52.NormGlue
 
 public section
 
@@ -49,11 +50,6 @@ end Letters
 
 section Sub
 
-
-theorem burnsideF48t_u52_σ_mem_P1' {i : ℕ} (hi : i < 3) :
-    burnsideF48t_u52σ i ∈ burnsideF48t_u52P1' := by
-  rw [burnsideF48t_u52_P1'_eq_closure]
-  exact Subgroup.subset_closure ⟨⟨i, by rw [burnsideF48t_u52_P1Arr.1]; exact hi⟩, rfl⟩
 
 theorem burnsideF48t_u52_σ_mem_P2' {i : ℕ} (hi : i = 0 ∨ i = 1 ∨ i = 3) :
     burnsideF48t_u52σ i ∈ burnsideF48t_u52P2' := by
@@ -282,7 +278,7 @@ theorem burnsideF48t_u52_restrict {i j k : ℕ} (hj : j < 2) :
 
 theorem burnsideF48t_u52_rels : ∀ r ∈ burnsideF48t_u52R1 ++ burnsideF48t_u52R2,
     burnsideF48s_ev (fun i : Fin 4 => burnsideF48t_u52σ i) r = 1 := by
-  have h := burnsideF48t_u52_mem.2.2.1
+  have h := Certificates.certificate7768.2.2.1
   simp only [burnsideF48t_u52RelOK] at h
   intro r hr
   exact burnsideF48t_ev_eq_one_of burnsideF48t_u52_recL (List.all_eq_true.1 h r hr)
@@ -307,7 +303,7 @@ theorem burnsideF48t_u52_cand {i j k : ℕ} (hi : i < 4) (hj : j < 2) (hk : k < 
       burnsideF48s_ev (fun l : Fin 4 => burnsideF48t_u52σ l) (burnsideF48t_u52KW.getD k []) *
         (burnsideF48s_ev (fun l : Fin 4 => burnsideF48t_u52σ l) (burnsideF48t_u52XW.getD i []) *
           burnsideF48s_ev (fun l : Fin 4 => burnsideF48t_u52σ l) (burnsideF48t_u52YW.getD j []))) := by
-  have h := burnsideF48t_u52_mem.2.2.2.1
+  have h := Certificates.certificate7768.2.2.2.1
   simp only [burnsideF48t_u52CandOK] at h
   have h1 := allBelowN_spec (allBelowN_spec (allBelowN_spec h hi) hj) hk
   have hrec := burnsideF48t_u52_recL
@@ -363,7 +359,7 @@ theorem burnsideF48t_u52_facts : burnsideF48t_Facts burnsideF48t_u52L burnsideF4
     obtain ⟨m, hm, he⟩ := burnsideF48t_u52_K'_cases
       (show (c : Equiv.Perm (Fin 462)) ∈ burnsideF48t_u52K' from hc)
     refine ⟨burnsideF48t_u52KW.getD m [], ?_, Subtype.ext ?_⟩
-    · rw [List.getD_eq_getElem _ _ (by rw [burnsideF48t_u52_KW_length]; exact hm)]
+    · rw [List.getD_eq_getElem _ _ (by rw [CertificateChecks.KernelU52.u52n_KW_length]; exact hm)]
       exact List.getElem_mem _
     · rw [burnsideF48t_u52_coe_ev, he]
       rfl
@@ -385,7 +381,7 @@ theorem burnsideF48t_u52_facts : burnsideF48t_Facts burnsideF48t_u52L burnsideF4
       have := hxx
       rw [burnsideF48t_u52K, Subgroup.mem_subgroupOf, Subgroup.coe_mul] at this
       exact this
-    obtain ⟨w, hw, hk⟩ := burnsideF48t_u52_xred ((burnsideF48t_u52_mem_P1 x).1 hx)
+    obtain ⟨w, hw, hk⟩ := CertificateChecks.KernelU52.u52n_xred ((burnsideF48t_u52_mem_P1 x).1 hx)
       (fun h => hx2 ((burnsideF48t_u52_mem_P2 x).2 h)) hK hxx'
     refine ⟨w, hw, ?_⟩
     show (((burnsideF48s_ev burnsideF48t_u52L w)⁻¹ * x : ↥burnsideF48t_u52X) :
@@ -404,7 +400,7 @@ theorem burnsideF48t_u52_facts : burnsideF48t_Facts burnsideF48t_u52L burnsideF4
       have := hyy
       rw [burnsideF48t_u52K, Subgroup.mem_subgroupOf, Subgroup.coe_mul] at this
       exact this
-    obtain ⟨w, hw, hk⟩ := burnsideF48t_u52_yred ((burnsideF48t_u52_mem_P2 y).1 hy)
+    obtain ⟨w, hw, hk⟩ := CertificateChecks.KernelU52.u52n_yred ((burnsideF48t_u52_mem_P2 y).1 hy)
       (fun h => hy1 ((burnsideF48t_u52_mem_P1 y).2 h)) hK hyy'
     refine ⟨w, hw, ?_⟩
     show (((burnsideF48s_ev burnsideF48t_u52L w)⁻¹ * y : ↥burnsideF48t_u52X) :
@@ -417,7 +413,7 @@ theorem burnsideF48t_u52_facts : burnsideF48t_Facts burnsideF48t_u52L burnsideF4
     obtain ⟨k, hk, hkc⟩ := List.mem_iff_getElem.1 hc
     have hi4 : i < 4 := by simpa [burnsideF48t_u52XW] using hi
     have hj2 : j < 2 := by simpa [burnsideF48t_u52YW] using hj
-    have hk9 : k < 9 := by simpa [burnsideF48t_u52_KW_length] using hk
+    have hk9 : k < 9 := by simpa [CertificateChecks.KernelU52.u52n_KW_length] using hk
     have eu : u = burnsideF48t_u52XW.getD i [] := by rw [List.getD_eq_getElem _ _ hi, hiu]
     have ev : v = burnsideF48t_u52YW.getD j [] := by rw [List.getD_eq_getElem _ _ hj, hjv]
     have ec : c = burnsideF48t_u52KW.getD k [] := by rw [List.getD_eq_getElem _ _ hk, hkc]

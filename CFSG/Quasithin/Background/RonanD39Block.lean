@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanD39Sec
 public import CFSG.Quasithin.EmptyFaithful.S153ZN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,11 +30,6 @@ theorem elem_subgroupOf {A H : Subgroup Γ} (hAc : ∀ x ∈ A, ∀ y ∈ A, x *
       ∀ x ∈ A.subgroupOf H, x ^ 2 = 1 :=
   ⟨fun x hx y hy => Subtype.ext (hAc _ hx _ hy),
     fun x hx => Subtype.ext (by simpa using hA2 _ hx)⟩
-
-theorem rk_subgroupOf_of_le {A H : Subgroup Γ} (hAH : A ≤ H) :
-    rk ↥(A.subgroupOf H) = rk ↥A := by
-  unfold rk
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv]
 
 theorem rk_map_subtype {H : Subgroup Γ} (A : Subgroup ↥H) : rk ↥(A.map H.subtype) = rk ↥A := by
   unfold rk
@@ -288,7 +285,7 @@ theorem block_step [Finite Γ] [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ T A : 
         hYK ⟨(a : Γ), hA₁K ⟨a, a.2, rfl⟩⟩ y hy
       rw [nB_range_of_eqvOn hYA₁ hφA hφinj, ← hA₁'eq, nB_subgroupOf hA₁H]
       have := nB_smul (A₁.map (MulAut.conj g⁻¹).toMonoidHom) g V
-      rw [map_conj_inv_conj] at this
+      rw [conj_inv_conj] at this
       exact this
     rw [h1, ← h2, ← hrkYb]
     exact hblk

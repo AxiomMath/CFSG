@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.TrialityD4.InvariantsSF
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalV
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,7 +31,7 @@ theorem mem_sup_zpowers_of_trivial_S_mod_F (h : Setup G L f t) (d : TrialityD4Da
     exact hcF (y : G) ⟨y, hy, rfl⟩
   obtain ⟨n, hn, hact⟩ := d.eq_conj_of_trivial_S_mod_F (α := h.act ⟨c, hcC⟩) hS hα
   obtain ⟨τ, hτ, rfl⟩ := h.exists_mul_zpowers_of_act_eq_conj d hcC hact
-  exact mul_mem (mem_sup_left ⟨n, hn, rfl⟩) (mem_sup_right hτ)
+  exact mul_mem (Subgroup.mem_sup_left ⟨n, hn, rfl⟩) (Subgroup.mem_sup_right hτ)
 
 end Setup
 

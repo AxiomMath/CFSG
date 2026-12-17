@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInOrthTransModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -55,23 +58,10 @@ theorem largeEvenInduces_trans {L : Type*} [Group L] {R R' : Type} [Group R] [Gr
   simp only [MulEquiv.trans_apply, MulAut.congr_apply, MulEquiv.symm_apply_apply]
   rw [h l l' hl]
 
-theorem mulAut_congr_conj {R R' : Type} [Group R] [Group R'] (e : R ≃* R') (r : R) :
-    MulAut.congr e (MulAut.conj r) = MulAut.conj (e r) := by
-  ext x
-  change e (r * e.symm x * r⁻¹) = e r * x * (e r)⁻¹
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply]
-
-theorem pow_eq_one_of_conj_pow_eq_one {R : Type} [Group R] (hZ : Subgroup.center R = ⊥)
-    {x : R} {p : ℕ} (h : (MulAut.conj x) ^ p = 1) : x ^ p = 1 := by
-  have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
-  apply hinj
-  rw [map_pow, h, map_one]
-
 theorem mul_comm_of_conj_commute {R : Type} [Group R] (hZ : Subgroup.center R = ⊥)
     {x y : R} (h : Commute (MulAut.conj x) (MulAut.conj y)) : x * y = y * x := by
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   apply hinj
   rw [map_mul, map_mul]
   exact h.eq
@@ -96,7 +86,7 @@ theorem orthModelMarking_plus {G : Type} [Group G] [Finite G] {p : ℕ}
   obtain ⟨r, rfl⟩ := hxmem
   refine ⟨e r, ?_⟩
   have h := largeEvenInduces_trans e hind
-  rw [mulAut_congr_conj] at h
+  rw [congr_conj'] at h
   exact h
 
 theorem orthModelMarking_minus {G : Type} [Group G] [Finite G] {p : ℕ}
@@ -118,7 +108,7 @@ theorem orthModelMarking_minus {G : Type} [Group G] [Finite G] {p : ℕ}
   obtain ⟨r, rfl⟩ := hxmem
   refine ⟨e r, ?_⟩
   have h := largeEvenInduces_trans e hind
-  rw [mulAut_congr_conj] at h
+  rw [congr_conj'] at h
   exact h
 
 theorem orthModelLifts_plus {G : Type} [Group G] [Finite G] {p : ℕ}
@@ -137,7 +127,7 @@ theorem orthModelLifts_plus {G : Type} [Group G] [Finite G] {p : ℕ}
   have hZ : Subgroup.center (ProjOrthDerived (quadPlus m K)) = ⊥ :=
     center_projOrthDerived_eq_bot hreg.1 hreg.2
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag
+    S11.le_normalizer_of_innerDiag hS.idiag
   have hdN : d ∈ Subgroup.normalizer (L : Set G) := hAN hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) := hAN hS.b_mem
   obtain ⟨x, hx⟩ := hBI d hS.d_mem
@@ -145,11 +135,11 @@ theorem orthModelLifts_plus {G : Type} [Group G] [Finite G] {p : ℕ}
   have hdp : d ^ p = 1 := hS.elem.2 d hS.d_mem
   have hbp : b ^ p = 1 := hS.elem.2 b hS.b_mem
   have hxp : x ^ p = 1 :=
-    pow_eq_one_of_conj_pow_eq_one hZ (largeEvenInduces_pow_eq_one hdN hx hdp)
+    pow_eq_one_of_conj_pow hZ (largeEvenInduces_pow_eq_one hdN hx hdp)
   have hyp : y ^ p = 1 :=
-    pow_eq_one_of_conj_pow_eq_one hZ (largeEvenInduces_pow_eq_one hbN hy hbp)
+    pow_eq_one_of_conj_pow hZ (largeEvenInduces_pow_eq_one hbN hy hbp)
   have hdb : d * b = b * d :=
-    CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hS.elem hS.d_mem hS.b_mem
+    RankThreeUC.S15.tiPair_comm hS.elem hS.d_mem hS.b_mem
   have hxy : x * y = y * x := by
     apply mul_comm_of_conj_commute hZ
     have h1 := largeEvenInduces_mul hdN hbN hdb hx hy
@@ -168,7 +158,7 @@ theorem orthModelDescent_plus {G : Type} [Group G] [Finite G] {p : ℕ}
   have : Finite (ProjOrthDerived (quadPlus m K)) :=
     finite_projOrthDerived_of_finite (quadPlus m K)
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag
+    S11.le_normalizer_of_innerDiag hS.idiag
   exact isComponentOf_map_piCenterQuot_of_conj (_p := p) θ (hAN hS.d_mem) x hx hS.comp.1
 
 theorem orthModelLifts_minus {G : Type} [Group G] [Finite G] {p : ℕ}
@@ -189,7 +179,7 @@ theorem orthModelLifts_minus {G : Type} [Group G] [Finite G] {p : ℕ}
   have hZ : Subgroup.center (ProjOrthDerived (quadMinus m K b₀ c₀)) = ⊥ :=
     center_projOrthDerived_eq_bot hreg.1 hreg.2
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag
+    S11.le_normalizer_of_innerDiag hS.idiag
   have hdN : d ∈ Subgroup.normalizer (L : Set G) := hAN hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) := hAN hS.b_mem
   obtain ⟨x, hx⟩ := hBI d hS.d_mem
@@ -197,11 +187,11 @@ theorem orthModelLifts_minus {G : Type} [Group G] [Finite G] {p : ℕ}
   have hdp : d ^ p = 1 := hS.elem.2 d hS.d_mem
   have hbp : b ^ p = 1 := hS.elem.2 b hS.b_mem
   have hxp : x ^ p = 1 :=
-    pow_eq_one_of_conj_pow_eq_one hZ (largeEvenInduces_pow_eq_one hdN hx hdp)
+    pow_eq_one_of_conj_pow hZ (largeEvenInduces_pow_eq_one hdN hx hdp)
   have hyp : y ^ p = 1 :=
-    pow_eq_one_of_conj_pow_eq_one hZ (largeEvenInduces_pow_eq_one hbN hy hbp)
+    pow_eq_one_of_conj_pow hZ (largeEvenInduces_pow_eq_one hbN hy hbp)
   have hdb : d * b = b * d :=
-    CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hS.elem hS.d_mem hS.b_mem
+    RankThreeUC.S15.tiPair_comm hS.elem hS.d_mem hS.b_mem
   have hxy : x * y = y * x := by
     apply mul_comm_of_conj_commute hZ
     have h1 := largeEvenInduces_mul hdN hbN hdb hx hy
@@ -220,7 +210,7 @@ theorem orthModelDescent_minus {G : Type} [Group G] [Finite G] {p : ℕ}
   have : Finite (ProjOrthDerived (quadMinus m K b₀ c₀)) :=
     finite_projOrthDerived_of_finite (quadMinus m K b₀ c₀)
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag
+    S11.le_normalizer_of_innerDiag hS.idiag
   exact isComponentOf_map_piCenterQuot_of_conj (_p := p) θ (hAN hS.d_mem) x hx hS.comp.1
 
 theorem orthModelData_plus {G : Type} [Group G] [Finite G] {p : ℕ}

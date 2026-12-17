@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.FoursAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.OuterPerfect
-public import Certificates.Certificate25010
+import Certificates.Kernel.EvenSporSuz.Fours25010F
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.FoursCheck
 
 public section
 
@@ -42,7 +43,7 @@ theorem rep_wordArr_outerEvalS {H : Type*} [Group H] (q : H →* Equiv.Perm (Fin
   have hAinv : ∀ j < 2, Rep 1782 ((#[b0Arr, b1Arr] : Array (Array ℕ)).map (invCand 1782))[j]!
       (q ((fun j => if j = 0 then a else c) j))⁻¹ := by
     intro j hj
-    rw [getElem!_map_of_lt (by simp; omega)]
+    rw [CertificateChecks.KernelOm2.get_map (by simp; omega)]
     interval_cases j
     · exact rep_inv_of_isInvA hqa hinv0
     · exact rep_inv_of_isInvA hqc hinv1
@@ -73,7 +74,7 @@ theorem exists_fours_witness {L : Type} [Group L] [Finite L] [Group.IsPerfect L]
           (c : Equiv.Perm (Fin 1782))⁻¹ := by
   obtain ⟨ψ, a, c, hψ, hψt, hψ0, hψ1, hr0, hr1, hinv0, hinv1⟩ :=
     exists_twisted_gens q hq ht hker hcen
-  have hcert := Certificates.certificate25010
+  have hcert := CertificateChecks.KernelSpor.S26990.check25010
   simp only [foursWitnessCheck, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at hcert
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hv, hlx⟩, hl2⟩, hc2⟩, hl3⟩, hc3⟩, hsq⟩, hne⟩, hp2⟩, hp3⟩ := hcert
   set gensL : ℕ → L := fun j => if j = 0 then a else c with hgensL

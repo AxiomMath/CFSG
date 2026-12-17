@@ -66,20 +66,6 @@ section Braid
 
 variable {ι F : Type*} [Fintype ι] [DecidableEq ι] [Field F]
 
-theorem mul_signedPerm_one_apply (X : Matrix ι ι F) (π : Equiv.Perm ι) (i k : ι) :
-    (X * signedPerm π (1 : ι → F)) i k = X i (π k) := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single (π k)
-    (fun l _ hl => by rw [signedPerm_apply, ite_eq_right hl, mul_zero]) (by simp)]
-  simp [signedPerm_apply]
-
-theorem signedPerm_one_mul_apply (X : Matrix ι ι F) (π : Equiv.Perm ι) (i k : ι) :
-    (signedPerm π (1 : ι → F) * X) i k = X (π.symm i) k := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single (π.symm i)
-    (fun l _ hl => by
-      have : i ≠ π l := fun e => hl (by rw [e, Equiv.symm_apply_apply])
-      rw [signedPerm_apply, ite_eq_right this, zero_mul]) (by simp)]
-  simp [signedPerm_apply]
-
 theorem GGIdOutside.braid_entries {X : Matrix ι ι F} {m a b : ι} (hma : m ≠ a) (hmb : m ≠ b)
     (hab : a ≠ b) (hX : GGIdOutside {a, b} X)
     (hbr : X * signedPerm (Equiv.swap m a) (1 : ι → F) * X =
@@ -253,17 +239,6 @@ theorem slFieldAut_transvection (σ : F ≃+* F) {i j : Fin m} (hij : i ≠ j) (
   simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, map_add]
   split_ifs <;> simp
 
-theorem slGraphAut_transvection {i j : Fin m} (hij : i ≠ j) (c : F) :
-    CatalogueBGraphForm.slGraphAut m F (SpecialLinearGroup.transvection hij c) =
-      SpecialLinearGroup.transvection hij.symm (-c) := by
-  have hinv : (SpecialLinearGroup.transvection hij c)⁻¹ =
-      SpecialLinearGroup.transvection hij (-c) :=
-    inv_eq_of_mul_eq_one_right (SpecialLinearGroup.transvection_mul_neg hij c)
-  apply Subtype.ext
-  rw [CatalogueBGraphForm.slGraphAut_matrix, hinv, SpecialLinearGroup.transvection_coe,
-    SpecialLinearGroup.transvection_coe, Matrix.transpose_add, Matrix.transpose_one,
-    Matrix.transpose_single]
-
 theorem slFieldAut_weylRep (σ : F ≃+* F) (k : Fin m) :
     CatalogueBHigherLinearField.slFieldAut (Fin (m + 1)) F σ (weylRep m F k) = weylRep m F k := by
   simp only [weylRep, map_mul, slFieldAut_transvection, map_one, map_neg]
@@ -290,7 +265,7 @@ theorem exists_slFieldGraph_transvection (σ : F ≃+* F) {ε : ℕ} (hε : ε �
   · exact ⟨i, j, hij, 1, Or.inl ⟨rfl, rfl⟩, by
       rw [pow_zero, mul_one, slFieldAut_transvection, map_one]⟩
   · refine ⟨j, i, hij.symm, -1, Or.inr ⟨rfl, rfl⟩, ?_⟩
-    rw [pow_one, MulAut.mul_apply, slGraphAut_transvection, slFieldAut_transvection, neg_neg,
+    rw [pow_one, MulAut.mul_apply, SeitzReduction.F4Pilot.slGraphAut_transvection, slFieldAut_transvection, neg_neg,
       map_one]
 
 theorem slFieldGraph_weylRep_of_two (h2 : (2 : F) = 0) (σ : F ≃+* F) {ε : ℕ} (hε : ε ≤ 1)

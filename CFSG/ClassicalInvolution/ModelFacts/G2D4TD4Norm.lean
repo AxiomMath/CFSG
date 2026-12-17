@@ -39,6 +39,9 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -249,7 +252,7 @@ theorem map_conj_nodeGroup {σ : K →+* K} {α₀ : Fin d4.rank → ℤ} {x : M
       (P ⊓ twistedFixedGroup TwistTag.D4 K σ) ⊔ (Q ⊓ twistedFixedGroup TwistTag.D4 K σ) := by
   have hΓ : (twistedFixedGroup TwistTag.D4 K σ).map (MulAut.conj x).toMonoidHom =
       twistedFixedGroup TwistTag.D4 K σ :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hx)
   rw [nodeGroupTD4, Subgroup.map_sup, Subgroup.map_inf_eq _ _ _ (MulAut.conj x).injective,
     Subgroup.map_inf_eq _ _ _ (MulAut.conj x).injective, hP, hQ, hΓ]
 
@@ -258,18 +261,6 @@ end Main
 section Theorem
 
 variable {K : Type} [Field K]
-
-theorem mem_normalizer_of_commute_td4 {G : Type*} [Group G] {H : Subgroup G} {x : G}
-    (h : ∀ y ∈ H, x * y = y * x) : x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : x * y * x⁻¹ = y := by rw [h y hy]; group
-    rwa [this]
-  · intro hz
-    have h1 : x * (x * y * x⁻¹) = x * y := by rw [h _ hz]; group
-    exact (mul_left_cancel h1) ▸ hz
 
 theorem nodeGroupTD4_le_rootSpan (σ : K →+* K) (α₀ : Fin d4.rank → ℤ) :
     nodeGroupTD4 σ α₀ ≤ rootSpan d4 K (td4Orb α₀ ∪ td4Orb (-α₀)) :=
@@ -309,8 +300,8 @@ theorem mem_normalizer_nodeGroup_of_centralizes (σ : K ≃+* K) (a : Fin d4.ran
       torusGroup_le_normalizer_rootSpan (fun γ hγ => isRoot_of_mem_td4Orb hα₀ hγ) hhT
     have hPn : h ∈ Subgroup.normalizer (rootSpan d4 K (td4Orb (-α₀)) : Set (ModGL d4 K)) :=
       torusGroup_le_normalizer_rootSpan (fun γ hγ => isRoot_of_mem_td4Orb hα₀' hγ) hhT
-    exact mem_normalizer_of_map_eq (map_conj_nodeGroup hhΓ (map_conj_eq_of_mem_normalizer hPp)
-      (map_conj_eq_of_mem_normalizer hPn))
+    exact mem_normalizer_of_map_conj_eq' (map_conj_nodeGroup hhΓ (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hPp)
+      (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hPn))
   have hNn : n ∈ Subgroup.normalizer (nodeGroupTD4 σ.toRingHom α₀ : Set (ModGL d4 K)) := by
     have hT := (canonical_weyl_root_transport TwistTag.D4.tag K).1 w
     have hmapP : (rootSpan d4 K (td4Orb α₀)).map (MulAut.conj n).toMonoidHom =
@@ -327,7 +318,7 @@ theorem mem_normalizer_nodeGroup_of_centralizes (σ : K ≃+* K) (a : Fin d4.ran
         exact td4Orb_eq_of_mem (neg_mem_td4Orb_neg h1)
       rw [e1] at hmapP
       rw [e2] at hmapQ
-      exact mem_normalizer_of_map_eq (map_conj_nodeGroup hnΓ hmapP hmapQ)
+      exact mem_normalizer_of_map_conj_eq' (map_conj_nodeGroup hnΓ hmapP hmapQ)
     · have e1 : td4Orb (w • α₀) = td4Orb (-α₀) := td4Orb_eq_of_mem h1
       have e2 : td4Orb (w • (-α₀)) = td4Orb α₀ := by
         rw [smul_neg]
@@ -336,7 +327,7 @@ theorem mem_normalizer_nodeGroup_of_centralizes (σ : K ≃+* K) (a : Fin d4.ran
         exact td4Orb_eq_of_mem this
       rw [e1] at hmapP
       rw [e2] at hmapQ
-      refine mem_normalizer_of_map_eq ?_
+      refine mem_normalizer_of_map_conj_eq' ?_
       rw [map_conj_nodeGroup hnΓ hmapP hmapQ, sup_comm]
       rfl
   have hΨN : rootSpan d4 K (psiTD4 a) ⊓ Γ ≤
@@ -351,7 +342,7 @@ theorem mem_normalizer_nodeGroup_of_centralizes (σ : K ≃+* K) (a : Fin d4.ran
     · rw [map_twistedRootSubgroupD4_eq σ.toRingHom hαΨ.2.1]
       refine inf_le_left.trans ?_
       intro x hx
-      refine mem_normalizer_of_commute_td4 fun y hy => ?_
+      refine mem_normalizer_of_commutes fun y hy => ?_
       have hyL := nodeGroupTD4_le_rootSpan σ.toRingHom α₀ hy
       have hmemΨ : ∀ γ ∈ td4Orb α, γ ∈ psiTD4 a := by
         intro γ hγ

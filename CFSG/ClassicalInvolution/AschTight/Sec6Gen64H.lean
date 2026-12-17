@@ -1,6 +1,11 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -49,18 +54,18 @@ theorem oddCompl_J'_le_X {N₀K N₀J : Subgroup G}
     rw [c.CJ'_eq hr hru] at h1
     exact h1.2
   have hUz : Subgroup.zpowers u ≤ Subgroup.centralizer ({z} : Set G) := fun _ hx =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (AscL62.cyclic_comm inferInstance hx c.z_mem_U)
+    Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_isCyclic inferInstance hx c.z_mem_U)
   have hUA : Subgroup.zpowers u ≤ Subgroup.normalizer (A : Set G) := fun g hg =>
-    hA.le_normalizer (mem_normalizer_inf_centralizer (c.U_le_normalizer_J' hr hru hg) (hUz hg))
+    hA.le_normalizer (mem_normalizer_inf_centralizer_singleton_of_mem (c.U_le_normalizer_J' hr hru hg) (hUz hg))
   have hVA : Subgroup.zpowers v ≤ Subgroup.normalizer (A : Set G) := fun g hg =>
-    hA.le_normalizer (mem_normalizer_inf_centralizer (c.V_le_normalizer_J' hr hru hg)
+    hA.le_normalizer (mem_normalizer_inf_centralizer_singleton_of_mem (c.V_le_normalizer_J' hr hru hg)
       (c.symm.U_le_centralizer hg))
   have hUO : Subgroup.zpowers u ≤ Subgroup.normalizer (O₀ : Set G) := fun g hg =>
-    mem_normalizer_sup (hK0.H_le_normalizer ⟨c.hUK hg, c.U_le_centralizer hg⟩)
-      (hJ0.le_normalizer (mem_normalizer_inf_centralizer (c.U_le_normalizer hg) (hUz hg)))
+    mem_normalizer_sup_of_mem (hK0.H_le_normalizer ⟨c.hUK hg, c.U_le_centralizer hg⟩)
+      (hJ0.le_normalizer (mem_normalizer_inf_centralizer_singleton_of_mem (c.U_le_normalizer hg) (hUz hg)))
   have hVO : Subgroup.zpowers v ≤ Subgroup.normalizer (O₀ : Set G) := fun g hg =>
-    mem_normalizer_sup
-      (hK0.le_normalizer (mem_normalizer_inf_centralizer (c.symm.U_le_normalizer hg)
+    mem_normalizer_sup_of_mem
+      (hK0.le_normalizer (mem_normalizer_inf_centralizer_singleton_of_mem (c.symm.U_le_normalizer hg)
         (c.V_le_centralizer_j hg)))
       (hJ0.H_le_normalizer ⟨c.hVJ hg, c.symm.U_le_centralizer hg⟩)
   have hUVA : UV ≤ Subgroup.normalizer (A : Set G) := sup_le hUA hVA
@@ -95,7 +100,7 @@ theorem oddCompl_J'_le_X {N₀K N₀J : Subgroup G}
     have h1 := hcomV a ha g₂ hg₂
     have h2 : g₁ * (a⁻¹ * (g₂ * a * g₂⁻¹)) * g₁⁻¹ ∈ N₀J :=
       (Subgroup.mem_normalizer_iff.mp
-        (hJ0.le_normalizer (mem_normalizer_inf_centralizer (c.U_le_normalizer hg₁) (hUz hg₁)))
+        (hJ0.le_normalizer (mem_normalizer_inf_centralizer_singleton_of_mem (c.U_le_normalizer hg₁) (hUz hg₁)))
         _).mp h1
     exact Subgroup.mem_sup_right h2
   intro a ha
@@ -125,7 +130,7 @@ theorem oddCompl_J'_le_X {N₀K N₀J : Subgroup G}
   have hCodd : Odd (Nat.card C) := by
     rw [hCcard]
     exact hA.odd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-  obtain ⟨c₀, hc₀C, hc₀fix⟩ := exists_mem_centralizer_of_odd c.UV_isPGroup hCstable hCodd
+  obtain ⟨c₀, hc₀C, hc₀fix⟩ := exists_fixed_mem_of_odd c.UV_isPGroup hCstable hCodd
   have hc₀A : c₀ ∈ A := by
     have := A.mul_mem ha hc₀C.1
     simpa using this
@@ -196,7 +201,7 @@ theorem conjSub_X {N₀K N₀J : Subgroup G}
     · rw [conjSub_inf, conjSub_centralizer_singleton, conjSub_eq_self_of_mem (c.hR.1 hr),
         c.conj_j_of_not_mem hr hru, c.inf_centralizer_zj]
       exact le_sup_right
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [AscL62.natCard_conjSub])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [NDB.NDBG.card_conjSub])
 
 end Cfg64
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUGraphHom
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -11,8 +13,7 @@ open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank Module
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (isSubnormal_subgroupOf_of_normalizes
-  mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (isSubnormal_subgroupOf_of_normalizes)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
@@ -87,9 +88,9 @@ theorem graph_fix_of_components (hn : 3 ≤ n)
         by simp only [map_mul, map_inv]⟩
       exact hLn _ hX' _ hl
     have hc := commute_of_mem_pPrimeCore ((map_mono hQF).trans hle) hQim hQsub
-      (even_card_of_isQuasisimple hQim) hy ⟨g, hg, rfl⟩
+      (GH74.GLS.Prop27.even_card_of_quasisimple hQim) hy ⟨g, hg, rfl⟩
     apply hinj
-    rw [← mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change _ * conjProjH (StatedSU n (p ^ f) K) g * _ = conjProjH (StatedSU n (p ^ f) K) g
     rw [hc, mul_inv_cancel_right]
   have hΩsup : (Ω.subgroupOf (iso1 h R)) = ⨆ i, (L i).subgroupOf (iso1 h R) := by

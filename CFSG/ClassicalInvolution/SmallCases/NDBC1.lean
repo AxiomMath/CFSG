@@ -61,6 +61,7 @@ public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 import CFSG.ClassicalInvolution.Balance.BootNoTripleStrong
 import CFSG.ClassicalInvolution.RouteD.G2D4Ih8
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -79,17 +80,6 @@ namespace Cover
 section Class
 
 variable {G : Type} [Group G]
-
-theorem conjClass_eq_of_mem {K L : Subgroup G} (hL : L ∈ 𝒞 K) : 𝒞 L = 𝒞 K := by
-  obtain ⟨g₀, rfl⟩ := hL
-  ext M
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g * g₀, by show conjSub (g * g₀) K = conjSub g (conjSub g₀ K); rw [conjSub_mul]⟩
-  · rintro ⟨g, rfl⟩
-    exact ⟨g * g₀⁻¹, by
-      show conjSub (g * g₀⁻¹) (conjSub g₀ K) = conjSub g K
-      rw [conjSub_mul, conjSub_inv_conjSub]⟩
 
 end Class
 
@@ -143,7 +133,7 @@ theorem exists_tq_ne {K : Subgroup G} {z : G} (hS : Setting p f K z) :
           ⟨hM, mem_trivialOnQuot_iff_actsTrivOnQuot.mpr hMa⟩
         have e := htr g M hMtq z hMz
         rwa [← e] at hNc
-  refine singleton_not_subset_center hS.nonabelian hS.member.isCentralInvolution.ne_one ?_
+  refine not_subset_center_of_ne_one hS.nonabelian hS.member.isCentralInvolution.ne_one ?_
   intro x hx
   rw [Set.mem_singleton_iff] at hx
   rw [hx, SetLike.mem_coe, Subgroup.mem_center_iff]
@@ -171,7 +161,7 @@ theorem nonempty_lieSystem (hnab : ∃ x y : G, x * y ≠ y * x) (hp2 : p ≠ 2)
   have hΩ := hypOmegaMod hnab hp2 hq hz hBelow
   exact lieSystemAt_exactFamily hΩ.conjInvariant hΩ.classical
     (isPGroup_zpowers_of_sq_eq_one hz.isCentralInvolution.sq) hBelow
-    (singleton_not_subset_center hnab hz.isCentralInvolution.ne_one)
+    (not_subset_center_of_ne_one hnab hz.isCentralInvolution.ne_one)
     ⟨K, mem_tqMembers_of_isClassicalMember (mem_conjClass_self K) hz⟩
 
 @[expose] noncomputable def toXCtx (hnab : ∃ x y : G, x * y ≠ y * x) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
@@ -209,7 +199,7 @@ theorem mem_trivialOnQuot_K (C : Asc77.XCtx p f Ω z) {N : Subgroup G}
       exact oddQuotMk_mem_modOdd C.K_cl.mem hzC
     have hnz : n = z := C.classical_of_range hN hn hRN.symm hzR
     rw [hnz] at hn
-    have hNe : exactCore z N = N := exactCore_eq_self hn.perfect (isSubnormal_le hn.subnormal)
+    have hNe : exactCore z N = N := exactCore_eq_self hn.perfect (IsSubnormal.le hn.subnormal)
     refine hNK (eq_of_modOdd_eq hn C.K_cl ?_)
     rw [← hNe, ← hRN, ← hK₀, C.exactCore_K]
   · refine mem_trivialOnQuot_of_centralizes_modOdd C.K_cl

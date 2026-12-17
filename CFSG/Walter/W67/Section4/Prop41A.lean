@@ -8,6 +8,9 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Walter.Cited.Huppert
 public import CFSG.Walter.JRFacts
 public import CFSG.Walter.ReeOrder.JT.Section2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,10 +64,10 @@ theorem eq_of_le_of_normalizer_le {ℓ : ℕ} [Fact ℓ.Prime] {P R : Subgroup G
     have : (⟨x, hx⟩ : R) ∈ P.subgroupOf R := htop ▸ Subgroup.mem_top _
     exact this
   have hnil : Group.IsNilpotent R := hR.isNilpotent
-  obtain ⟨y, hyN, hyP⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyP⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (P.subgroupOf R) hlt)
   have hyNP : (y : G) ∈ Subgroup.normalizer (P : Set G) := by
-    refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     exact (Subgroup.mem_normalizer_iff.mp hyN ⟨x, hPR hx⟩).mp hx
   have hQ := h (R ⊓ Subgroup.normalizer (P : Set G)) (hR.to_le inf_le_left)
     (le_inf hPR Subgroup.le_normalizer) inf_le_right
@@ -133,7 +136,7 @@ theorem exists_sylow_mem_normalizer_of_two {X : Type} [Group X] [Finite X] {ℓ 
     have h1 : n * j * n⁻¹ ∈ Subgroup.zpowers j :=
       (Subgroup.mem_normalizer_iff.mp hn j).mp (Subgroup.mem_zpowers j)
     have hcomm : Commute j n := by
-      rcases eq_one_or_eq_of_mem_zpowers hjo h1 with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hjo h1 with h | h
       · exfalso
         apply hj
         have := congrArg (fun z => n⁻¹ * z * n) h
@@ -162,7 +165,7 @@ theorem exists_sylow_mem_normalizer_of_two {X : Type} [Group X] [Finite X] {ℓ 
     omega
   obtain ⟨R₀⟩ : Nonempty (Sylow ℓ X) := inferInstance
   have hR₀M : (R₀ : Subgroup X) ≤ M := fun x hx => by
-    apply mem_of_index_two_of_odd hMidx
+    apply mem_of_odd_of_index_two hMidx
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp R₀.isPGroup) ⟨x, hx⟩
     rw [Subgroup.orderOf_mk] at hk
     rw [hk]
@@ -175,7 +178,7 @@ theorem exists_sylow_mem_normalizer_of_two {X : Type} [Group X] [Finite X] {ℓ 
     have : x = m⁻¹ * (m * x) := by group
     rw [this]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (M.inv_mem hm)) (Subgroup.mem_sup_right hmx)
-  have hcard := card_sup_mul_card_inf_of_le_normalizer
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (A := M) (B := Subgroup.normalizer ((R₀ : Subgroup X) : Set X))
     Subgroup.le_normalizer_of_normal
   rw [hsup, Subgroup.card_top] at hcard

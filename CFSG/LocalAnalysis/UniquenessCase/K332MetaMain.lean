@@ -49,11 +49,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1Frontier3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2AltFiveBlock3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2Families3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2HSFive3
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Cover
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Fusion
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Impure
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Kmax
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Port3CoreFree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Residue3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LeavesNarrow3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2SporDatum3
@@ -113,7 +110,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowsBridge
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432WitArr
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourThreeA
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
-public import Certificates.Certificate19800
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
 
 public section
 
@@ -139,7 +136,7 @@ theorem descend332Meta {G : Type} [Group G] [Finite G] (hK : CFSG.Open.IsKGroup 
           (S.map (QuotientGroup.mk' N))) φbar.ker := by
   intro N
   have hN : Nat.Coprime 3 (Nat.card N) := CFSG.pPrimeCore_coprime_card
-  obtain ⟨P, hPS⟩ := N588A.exists_sylow_of_isSylowOf_top hS
+  obtain ⟨P, hPS⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hS
   have hSp : IsPGroup 3 S := hPS ▸ P.isPGroup
   have hZp : IsPGroup 3 Z := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hZ3)
   have hSN : S ⊓ N = ⊥ := N588A.inf_eq_bot_of_coprime hSp hN
@@ -152,12 +149,12 @@ theorem descend332Meta {G : Type} [Group G] [Finite G] (hK : CFSG.Open.IsKGroup 
   have hconj : ∀ {s : G}, s ∈ S → CFSG.conjugate Z s = Z := fun {s} hs => by
     apply hwc s
     intro x hx
-    rw [N588A.mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have e : x = s⁻¹ * (s * x * s⁻¹) * s := by group
     rw [e]
     exact S.mul_mem (S.mul_mem (S.inv_mem hs) (hZS hx)) hs
   refine ⟨hK.quotient N, ?_, ?_, Subgroup.map_mono hZS, ?_, ?_, ?_⟩
-  · have hs := N588A.isSylowOf_top_of_sylow (P.mapSurjective (QuotientGroup.mk'_surjective N))
+  · have hs := PartOne.Section8.k335exs_isSylowOf_top (P.mapSurjective (QuotientGroup.mk'_surjective N))
     rwa [Sylow.coe_mapSurjective, hPS] at hs
   · calc CFSG.Open.pRank 3 (S.map (QuotientGroup.mk' N))
           ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (G ⧸ N)) :=
@@ -173,25 +170,25 @@ theorem descend332Meta {G : Type} [Group G] [Finite G] (hK : CFSG.Open.IsKGroup 
       intro x hx
       have hfx : QuotientGroup.mk' N x ∈ S.map (QuotientGroup.mk' N) := by
         apply hgbar
-        rw [N588A.mem_conjugate_iff, ← map_inv, ← map_mul, ← map_mul]
-        exact Subgroup.mem_map_of_mem _ (N588A.mem_conjugate_iff.mp hx)
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ← map_inv, ← map_mul, ← map_mul]
+        exact Subgroup.mem_map_of_mem _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
       have hx' : x ∈ (S.map (QuotientGroup.mk' N)).comap (QuotientGroup.mk' N) := hfx
       rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at hx'
     have hSSN : IsSylowOf 3 S (S ⊔ N) := hS.of_le le_sup_left le_top
-    obtain ⟨Q', hQ', hZgQ'⟩ := N588A.exists_isSylowOf_ge_of_le hle (hZp.map _)
+    obtain ⟨Q', hQ', hZgQ'⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hle (hZp.map _)
     obtain ⟨k, hk, hkQ'⟩ := hSSN.exists_mem_conj hQ'
     have h1 : CFSG.conjugate Z (g * k) = Z := by
       apply hwc
       intro x hx
-      rw [N588A.mem_conjugate_iff] at hx
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
       have hx' : k * x * k⁻¹ ∈ CFSG.conjugate Z g := by
-        rw [N588A.mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hx
       have hxS := (hkQ' _).mp (hZgQ' hx')
       simpa [mul_assoc] using hxS
     have h2 : CFSG.conjugate Z g = CFSG.conjugate Z k⁻¹ := by
       have e := congrArg (fun H => CFSG.conjugate H k⁻¹) h1
-      simpa only [N588A.conjugate_conjugate, mul_inv_cancel_right] using e
+      simpa only [GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel_right] using e
     have hk' : k ∈ ((S ⊔ N : Subgroup G) : Set G) := hk
     rw [Subgroup.mul_normal] at hk'
     obtain ⟨s, hs, n, hn, rfl⟩ := hk'

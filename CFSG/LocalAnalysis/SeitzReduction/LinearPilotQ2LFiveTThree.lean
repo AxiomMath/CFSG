@@ -1,27 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveTMain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial LinearFlag
-
-theorem card_centralizer_inv_mul_mul_eq {G : Type} [Group G] (x g : G) :
-    Nat.card (centralizer ({g⁻¹ * x * g} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj g).toEquiv fun y => ?_)
-  simp only [mem_centralizer_singleton_iff, MulAut.conj_apply, MulEquiv.toEquiv_eq_coe,
-    MulEquiv.coe_toEquiv]
-  constructor
-  · intro h
-    calc g * y * g⁻¹ * x = g * (y * (g⁻¹ * x * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * x * g) * y) * g⁻¹ := by rw [h]
-      _ = x * (g * y * g⁻¹) := by group
-  · intro h
-    calc y * (g⁻¹ * x * g) = g⁻¹ * ((g * y * g⁻¹) * x) * g := by group
-      _ = g⁻¹ * (x * (g * y * g⁻¹)) * g := by rw [h]
-      _ = (g⁻¹ * x * g) * y := by group
 
 @[expose] def LFiveGraphCosetThreeInput : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (L : Subgroup G), SeitzSetting G L →

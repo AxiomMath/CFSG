@@ -57,11 +57,6 @@ theorem toVec_ofFn_G2 (v : Fin Tag.G2.rank → ℤ) : toVec Tag.G2.rank (List.of
   funext i
   fin_cases i <;> rfl
 
-theorem iform_root_G2 {β : Fin Tag.G2.rank → ℤ} (hβ : IsRoot Tag.G2 β) :
-    iform β β = 2 ∨ iform β β = 6 := by
-  have h := g2_root_norms _ (isRoot_iff_mem_artifactRoots.1 hβ)
-  rwa [toVec_ofFn_G2] at h
-
 theorem split_G2 (S₁ S₂ : Set (Option (Fin Tag.G2.rank)))
     (hS : ∀ x ∈ S₁, ∀ y ∈ S₂, x ≠ y ∧ ¬ kacG2.Adj x y)
     (n₁ n₂ : Option (Fin Tag.G2.rank) → ℕ) (hn₁ : ∀ x, n₁ x ≠ 0 → x ∈ S₁)
@@ -73,12 +68,12 @@ theorem split_G2 (S₁ S₂ : Set (Option (Fin Tag.G2.rank)))
   by_contra hne
   push Not at hne
   obtain ⟨hc₁, hc₂⟩ := hne
-  have hβ := iform_root_G2 hr
+  have hβ := LieType.Steinberg.CentralExt.FieldThree.g2_iform_self hr
   rw [iform_add_left, iform_add_right, iform_add_right, h0, iform_comm c₂ c₁, h0] at hβ
   have hp₁ := iform_self_pos hc₁
   have hp₂ := iform_self_pos hc₂
-  obtain ⟨m₁, hm₁⟩ := even_iform_self c₁
-  obtain ⟨m₂, hm₂⟩ := even_iform_self c₂
+  obtain ⟨m₁, hm₁⟩ := StandardType.ExcFramesHalf.even_iform_self_local c₁
+  obtain ⟨m₂, hm₂⟩ := StandardType.ExcFramesHalf.even_iform_self_local c₂
   have h4₁ := iform_G2_ne_four c₁
   have h4₂ := iform_G2_ne_four c₂
   omega

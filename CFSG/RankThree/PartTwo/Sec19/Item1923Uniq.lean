@@ -10,6 +10,10 @@ import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
 import CFSG.RankThree.PartTwo.Sec11.Item116R1Alg
 import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 public import CFSG.RankThree.PartTwo.Sec20.OneBasics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Assembly.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -28,19 +32,10 @@ section Helpers
 
 variable {Y : Type*} [Group Y]
 
-private theorem b8_comm_of_isElemAbelian {p : ℕ} {E : Subgroup Y}
-    (hE : CFSG.Open.IsElemAbelian p E) : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-  congrArg Subtype.val (hE.1.is_comm.comm (⟨x, hx⟩ : E) ⟨y, hy⟩)
-
-private theorem b8_isElemAbelian_of_comm_pow {p : ℕ} {E : Subgroup Y}
-    (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hp : ∀ x ∈ E, x ^ p = 1) :
-    CFSG.Open.IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, fun x hx => hp x hx⟩
-
 private theorem b8_isElemAbelian_map {Y' : Type*} [Group Y'] {p : ℕ} {E : Subgroup Y}
     (f : Y →* Y') (hE : CFSG.Open.IsElemAbelian p E) :
     CFSG.Open.IsElemAbelian p (E.map f) := by
-  refine b8_isElemAbelian_of_comm_pow ?_ ?_
+  refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
   · intro x hx y hy
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hy
@@ -59,68 +54,6 @@ private theorem b8_commute_sup_of_comm {H K : Subgroup Y} {S : Set Y}
     · exact (hK x hx s hs).symm
   intro x hx s hs
   exact (Subgroup.mem_centralizer_iff.mp (hle hx) s hs).symm
-
-private theorem b8_isElemAbelian_sup_of_comm {p : ℕ} {E F : Subgroup Y}
-    (hE : CFSG.Open.IsElemAbelian p E) (hF : CFSG.Open.IsElemAbelian p F)
-    (hEF : ∀ x ∈ E, ∀ y ∈ F, x * y = y * x) : CFSG.Open.IsElemAbelian p (E ⊔ F) := by
-  have hEc := b8_comm_of_isElemAbelian hE
-  have hFc := b8_comm_of_isElemAbelian hF
-  have h1 : ∀ x ∈ E ⊔ F, ∀ s ∈ (E : Set Y), x * s = s * x :=
-    b8_commute_sup_of_comm (fun x hx s hs => hEc x hx s hs)
-      (fun x hx s hs => (hEF s hs x hx).symm)
-  have h2 : ∀ x ∈ E ⊔ F, ∀ s ∈ (F : Set Y), x * s = s * x :=
-    b8_commute_sup_of_comm (fun x hx s hs => hEF x hx s hs) (fun x hx s hs => hFc x hx s hs)
-  have hcomm : ∀ x ∈ E ⊔ F, ∀ y ∈ E ⊔ F, x * y = y * x := by
-    intro x hx y hy
-    have hle : E ⊔ F ≤ Subgroup.centralizer ({x} : Set Y) := by
-      refine sup_le (fun e he => Subgroup.mem_centralizer_iff.mpr fun s hs => ?_)
-        (fun f hf => Subgroup.mem_centralizer_iff.mpr fun s hs => ?_)
-      · rw [Set.mem_singleton_iff.mp hs]; exact h1 x hx e he
-      · rw [Set.mem_singleton_iff.mp hs]; exact h2 x hx f hf
-    exact Subgroup.mem_centralizer_iff.mp (hle hy) x (Set.mem_singleton x)
-  have hexp : ∀ x ∈ E ⊔ F, x ^ p = 1 := by
-    intro x hx0
-    have hx : x ∈ Subgroup.closure ((E : Set Y) ∪ (F : Set Y)) := by
-      rw [← Subgroup.sup_eq_closure]; exact hx0
-    clear hx0
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with hx | hx
-      · exact hE.2 x hx
-      · exact hF.2 x hx
-    | one => exact one_pow p
-    | mul x y hxm hym ihx ihy =>
-      have hxS : x ∈ E ⊔ F := by rw [Subgroup.sup_eq_closure]; exact hxm
-      have hyS : y ∈ E ⊔ F := by rw [Subgroup.sup_eq_closure]; exact hym
-      have hcm : Commute x y := hcomm x hxS y hyS
-      rw [hcm.mul_pow p, ihx, ihy, one_mul]
-    | inv x _ ihx => rw [inv_pow, ihx, inv_one]
-  exact b8_isElemAbelian_of_comm_pow hcomm hexp
-
-private theorem b8_exists_mul_of_mem_sup_of_comm {H K : Subgroup Y}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : Y} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, K.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, H.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨h1, hh1, k1, hk1, rfl⟩ := ihx
-    obtain ⟨h2, hh2, k2, hk2, rfl⟩ := ihy
-    refine ⟨h1 * h2, H.mul_mem hh1 hh2, k1 * k2, K.mul_mem hk1 hk2, ?_⟩
-    have hk : k1 * h2 = h2 * k1 := (hc h2 hh2 k1 hk1).symm
-    calc h1 * k1 * (h2 * k2) = h1 * (k1 * h2) * k2 := by group
-      _ = h1 * (h2 * k1) * k2 := by rw [hk]
-      _ = h1 * h2 * (k1 * k2) := by group
-  | inv x _ ihx =>
-    obtain ⟨h1, hh1, k1, hk1, rfl⟩ := ihx
-    refine ⟨h1⁻¹, H.inv_mem hh1, k1⁻¹, K.inv_mem hk1, ?_⟩
-    have hk : h1 * k1 = k1 * h1 := hc h1 hh1 k1 hk1
-    calc (h1 * k1)⁻¹ = (k1 * h1)⁻¹ := by rw [hk]
-      _ = h1⁻¹ * k1⁻¹ := by group
 
 private theorem b8_eq_of_card_nine_of_normal {T : Type*} [Group T] [Finite T]
     (hT : Nat.card T = 72) {E F : Subgroup T} [E.Normal] (hE : Nat.card E = 9)
@@ -209,30 +142,9 @@ private abbrev b8_piM (M : Subgroup G) : M →* (M ⧸ CFSG.pCore 2 M) :=
   QuotientGroup.mk' (CFSG.pCore 2 M)
 
 omit [Finite G] in
-private theorem b8_mem_pCore_subtype_iff {M : Subgroup G} {z : G} (hz : z ∈ M) :
-    (⟨z, hz⟩ : M) ∈ CFSG.pCore 2 M ↔ z ∈ CFSG.Open.pCoreOf 2 M := by
-  constructor
-  · intro h
-    exact Subgroup.mem_map_of_mem M.subtype h
-  · intro h
-    obtain ⟨w, hw, hwz⟩ := Subgroup.mem_map.mp h
-    have : w = ⟨z, hz⟩ := Subtype.ext hwz
-    rw [← this]
-    exact hw
-
-omit [Finite G] in
-private theorem b8_exists_pow_two_pow_eq_one {H : Subgroup G} {x : G}
-    (hx : x ∈ CFSG.Open.pCoreOf 2 H) : ∃ m : ℕ, x ^ (2 ^ m) = 1 := by
-  obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hx
-  obtain ⟨m, hm⟩ := (CFSG.pCore_isPGroup (p := 2) (G := H)) ⟨z, hz⟩
-  refine ⟨m, ?_⟩
-  have hm' := congrArg (fun w : ↥(CFSG.pCore 2 H) => ((w : ↥H) : G)) hm
-  simpa using hm'
-
-omit [Finite G] in
 private theorem b8_eq_one_of_pow_three_of_pCoreOf {H : Subgroup G} {x : G} (h3 : x ^ 3 = 1)
     (hx : x ∈ CFSG.Open.pCoreOf 2 H) : x = 1 := by
-  obtain ⟨m, hm⟩ := b8_exists_pow_two_pow_eq_one hx
+  obtain ⟨m, hm⟩ := HardMathSupport.Cooperstein.Proving.K1.pCoreOf_two_pow hx
   have hcop : Nat.gcd 3 (2 ^ m) = 1 := Nat.Coprime.pow_right m (by norm_num)
   have hg : x ^ Nat.gcd 3 (2 ^ m) = 1 := pow_gcd_eq_one.mpr ⟨h3, hm⟩
   rw [hcop, pow_one] at hg
@@ -336,14 +248,14 @@ private theorem b8_barAut_eq_one_of_mem_K' (kf6 : KF6) (h : Hyp1921 G A M N L)
   set E : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
     ((A ⊓ L).subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) with hEdef
   have hEcard : Nat.card E = 9 := by
-    have h1 := CFSG.RankThree.PartTwo.Sec20.card_eq_card_map_mul_inf_ker
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker
       (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) ((A ⊓ L).subgroupOf L)
     rw [QuotientGroup.ker_mk', CFSG.RankThree.PartTwo.Sec20.card_inf_eq_one_of_isPGroup hB3L
       CFSG.pCore_isPGroup, mul_one, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBL).toEquiv,
       hB9] at h1
     exact h1.symm
   have hEel : CFSG.Open.IsElemAbelian 3 E := by
-    refine b8_isElemAbelian_of_comm_pow ?_ ?_
+    refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
     · intro x hx y hy
       obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hx
       obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.mp hy
@@ -446,20 +358,6 @@ section Main
 
 
 omit [Finite G] in
-private theorem b8_conj_mem_pCoreOf {L : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) {r : G} (hr : r ∈ CFSG.Open.pCoreOf 2 L) :
-    g * r * g⁻¹ ∈ CFSG.Open.pCoreOf 2 L := by
-  obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hr
-  have hσ : L.normalizerMonoidHom ⟨g, hg⟩ z ∈ CFSG.pCore 2 L := by
-    have := CFSG.pCore_map_iso 2 (L.normalizerMonoidHom ⟨g, hg⟩)
-    rw [← this]
-    exact Subgroup.mem_map_of_mem _ hz
-  have hval : ((L.normalizerMonoidHom ⟨g, hg⟩ z : L) : G) = g * (z : G) * g⁻¹ := rfl
-  change g * (z : G) * g⁻¹ ∈ CFSG.Open.pCoreOf 2 L
-  rw [← hval]
-  exact Subgroup.mem_map_of_mem L.subtype hσ
-
-omit [Finite G] in
 private theorem b8_eq_one_of_central_quotient {L : Subgroup G}
     (e : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 2 2))
     {y : ↥L ⧸ CFSG.pCore 2 ↥L} (hy : ∀ z : ↥L ⧸ CFSG.pCore 2 ↥L, z * y = y * z) : y = 1 := by
@@ -485,8 +383,8 @@ private theorem b8_mem_zpowers_of_mul_mem_pCoreOf (kf6 : KF6) (h : Hyp1921 G A M
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := b8_comm_of_isElemAbelian h.isE27.1
   have hA3 : ∀ x ∈ A, x ^ 3 = 1 := fun x hx => h.isE27.1.2 x hx
   have haS : a ∈ Subgroup.zpowers c ⊔ (A ⊓ L) := by rw [← hF.eq_sup]; exact ha
-  obtain ⟨g, hg, b, hb, hab⟩ := b8_exists_mul_of_mem_sup_of_comm (H := Subgroup.zpowers c)
-    (K := A ⊓ L)
+  obtain ⟨g, hg, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := Subgroup.zpowers c)
+    (R := A ⊓ L)
       (fun g hg (b : G) (hb : b ∈ A ⊓ L) =>
         hAc g (Subgroup.zpowers_le.mpr hcA hg) b hb.1)
     haS
@@ -517,7 +415,7 @@ private theorem b8_mem_zpowers_of_mul_mem_pCoreOf (kf6 : KF6) (h : Hyp1921 G A M
         (⟨k, hNL k hkN⟩ : ↥(Subgroup.normalizer (L : Set G)))⁻¹ * ⟨a, hNL a haN⟩ :=
       Subtype.ext (by simp)
     rw [hx, map_mul, map_inv, hfix ⟨k, hNL k hkN⟩ hk, inv_one, one_mul, hψa]
-  obtain ⟨m, hm⟩ := b8_exists_pow_two_pow_eq_one ho
+  obtain ⟨m, hm⟩ := HardMathSupport.Cooperstein.Proving.K1.pCoreOf_two_pow ho
   have hpow2 : (⟨k⁻¹ * a, hNL _ hoN⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ (2 ^ m) = 1 :=
     Subtype.ext (by simpa using hm)
   have hb2 : Sec3.Sims321.barAut L ⟨b, hNL b hbN⟩ ^ (2 ^ m) = 1 := by
@@ -592,7 +490,7 @@ theorem item1923_uniqueness
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le inf_le_right
     exact b8_le_pCoreOf_two_of_subnormal hK'M hsn inf_le_left
       (fun g hg r hr => ⟨K'.mul_mem (K'.mul_mem hg hr.1) (K'.inv_mem hg),
-        b8_conj_mem_pCoreOf (hK'NL hg) hr.2⟩) hR2 ⟨hr1, hr2⟩
+        LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (hK'NL hg) hr.2⟩) hR2 ⟨hr1, hr2⟩
   have hKc : ∀ k ∈ K', c * k * c⁻¹ * k⁻¹ ∈ CFSG.Open.pCoreOf 2 M := fun k hk =>
     CFSG.RankThree.PartTwo.Sec19.Step1910Proof.commutator_mem_pCoreOf hKX hK' hKK' hcK hk
   set Ab : Subgroup (M ⧸ CFSG.pCore 2 M) := (A.subgroupOf M).map (b8_piM M) with hAb
@@ -612,8 +510,8 @@ theorem item1923_uniqueness
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hy
     have haA : (a : G) ∈ A := Subgroup.mem_subgroupOf.mp ha
     have haS : (a : G) ∈ Subgroup.zpowers c ⊔ (A ⊓ L) := by rw [← hF.eq_sup]; exact haA
-    obtain ⟨g, hg, b, hb, hab⟩ := b8_exists_mul_of_mem_sup_of_comm (H := Subgroup.zpowers c)
-      (K := A ⊓ L)
+    obtain ⟨g, hg, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := Subgroup.zpowers c)
+      (R := A ⊓ L)
         (fun g hg (b : G) (hb : b ∈ A ⊓ L) =>
           hAc g (Subgroup.zpowers_le.mpr hcA hg) b hb.1)
       haS
@@ -625,7 +523,7 @@ theorem item1923_uniqueness
     exact ((hc1.zpow_right i).mul_right hc2).eq
   have hAb_el : CFSG.Open.IsElemAbelian 3 Ab := by
     refine b8_isElemAbelian_map (b8_piM M) ?_
-    refine b8_isElemAbelian_of_comm_pow ?_ ?_
+    refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
     · intro x hx y hy
       exact Subtype.ext (hAc _ (Subgroup.mem_subgroupOf.mp hx) _ (Subgroup.mem_subgroupOf.mp hy))
     · intro x hx
@@ -634,7 +532,7 @@ theorem item1923_uniqueness
     have hA3' : IsPGroup 3 (A.subgroupOf M) :=
       (IsPGroup.of_card (p := 3) (n := 3)
         (by rw [h.isE27.2]; norm_num) : IsPGroup 3 A).comap_subtype
-    have h1 := CFSG.RankThree.PartTwo.Sec20.card_eq_card_map_mul_inf_ker (b8_piM M) (A.subgroupOf M)
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (b8_piM M) (A.subgroupOf M)
     rw [QuotientGroup.ker_mk', CFSG.RankThree.PartTwo.Sec20.card_inf_eq_one_of_isPGroup hA3'
       CFSG.pCore_isPGroup, mul_one, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv,
       h.isE27.2] at h1
@@ -656,7 +554,7 @@ theorem item1923_uniqueness
       V ≤ Subgroup.zpowers cb := by
     intro V hVX hV
     have hVA : CFSG.Open.IsElemAbelian 3 (V ⊔ Ab) :=
-      b8_isElemAbelian_sup_of_comm hV hAb_el (fun x hx y hy => hXA x (hVX hx) y hy)
+      HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hV hAb_el (fun x hx y hy => hXA x (hVX hx) y hy)
     have hcard : Nat.card ↥(V ⊔ Ab) ≤ 27 := h.card_le_of_isElemAbelian_quotient hVA
     have heq : Ab = V ⊔ Ab :=
       Subgroup.eq_of_le_of_card_ge le_sup_right (by rw [hAb_card]; exact hcard)
@@ -699,7 +597,7 @@ theorem item1923_uniqueness
     have hrkord : orderOf rk = 3 := orderOf_eq_prime hrk3 hrk1
     have hZX : Subgroup.zpowers rk ≤ Xb := Subgroup.zpowers_le.mpr hrkX
     have hZel : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers rk) := by
-      refine b8_isElemAbelian_of_comm_pow ?_ ?_
+      refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
       · intro x hx y hy
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy

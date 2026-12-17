@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryROne
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -93,7 +94,7 @@ theorem conj_mul_inv_mem_of_mem_u3R₁_of_card_sylow
     have e : x⁻¹ * y * x * y⁻¹ = y * (y⁻¹ * (x⁻¹ * y * x)) * y⁻¹ := by group
     rw [e, hA₁T _ h1 y hy, mul_inv_cancel_right]
     exact h1
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+  rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
   · rw [hz1]
     simpa using h2
   · rw [hz1]

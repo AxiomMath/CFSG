@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S1.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -17,14 +18,10 @@ theorem gramForm_comm {G : Matrix (Fin 4) (Fin 4) F} (hG : Gᵀ = G) (x y : Fin 
   unfold gramForm
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hG, dotProduct_comm]
 
-theorem mulVec_dotProduct_transpose (a : Matrix (Fin 4) (Fin 4) F) (x w : Fin 4 → F) :
-    (a *ᵥ x) ⬝ᵥ w = x ⬝ᵥ (aᵀ *ᵥ w) := by
-  rw [← Matrix.vecMul_transpose, Matrix.dotProduct_mulVec]
-
 theorem gramForm_inv {G a : Matrix (Fin 4) (Fin 4) F} (ha : aᵀ * G * a = G) (x y : Fin 4 → F) :
     gramForm G (a *ᵥ x) (a *ᵥ y) = gramForm G x y := by
   unfold gramForm
-  rw [mulVec_dotProduct_transpose, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ha]
+  rw [mk_dot_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ha]
 
 theorem gramForm_add_left {G : Matrix (Fin 4) (Fin 4) F} (x y w : Fin 4 → F) :
     gramForm G (x + y) w = gramForm G x w + gramForm G y w := by

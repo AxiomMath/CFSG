@@ -77,7 +77,7 @@ theorem e9_exists_conj_of_mem_uHi (S : Setting146 G T M) (hH : IsHTM T M H)
   have hz := (clsU_eq_iff h (conj_mem_UH hcH huU) hu'U).mp hcls
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) H) := S.lemma_14_5_15_two hH
   have hcomm : (c : G) * u * (c : G)⁻¹ * u'⁻¹ = u'⁻¹ * ((c : G) * u * (c : G)⁻¹) := by
-    have := isElemAbelian_comm hUab (conj_mem_UH hcH huU) ((conjClosure (VZ T M) H).inv_mem hu'U)
+    have := StandardType.a8nr_comm_of_mem hUab (conj_mem_UH hcH huU) ((conjClosure (VZ T M) H).inv_mem hu'U)
     exact this
   refine ⟨c, hcH, ?_⟩
   rw [hcomm]

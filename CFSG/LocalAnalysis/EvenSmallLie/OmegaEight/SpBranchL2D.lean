@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchL2Cls
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchExt
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSetting
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchKillC
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem inf_centralizer_le_of_not_mem {y : G} (hyN : y ∈ normalizer (T₁ : Se
     (T₁ ⊔ zpowers y) ⊓ centralizer ({((g * Φ.g r * g⁻¹ : T₁) : G)} : Set G) ≤ T₁ := by
   intro x hx
   obtain ⟨hxT₂, hxC⟩ := mem_inf.1 hx
-  rcases (mem_sup_zpowers_iff hyN hy2).1 hxT₂ with h | h
+  rcases (mem_sup_zpowers_of_sq_mem hyN hy2).1 hxT₂ with h | h
   · exact h
   · exfalso
     set a : T₁ := ⟨x * y⁻¹, h⟩

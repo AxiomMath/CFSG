@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ26a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -101,7 +103,7 @@ theorem exists_conj_not_mem_S {q : G} (hq : q ∈ ruQ M.T) (hqC : q ∉ M.HC) :
   let f : (ruQ M.T ⊓ ruS M.L).subgroupOf (ruQ M.T) →* Multiplicative (Fin 2 → F4) :=
     M.ψQ.comp ((ruQ M.T ⊓ ruS M.L).subgroupOf (ruQ M.T)).subtype
   have hf := Subgroup.card_ker_mul_card_range f
-  rw [card_subgroupOf_of_le inf_le_left, hcardQS] at hf
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq inf_le_left, hcardQS] at hf
   have hker : Nat.card f.ker = 2 ^ 7 := by
     rw [← M.card_HC]
     refine Nat.card_congr
@@ -230,7 +232,7 @@ theorem exists_HB_conj_z {i : G} (hiH : i ∈ ruH M.T) (hK : i ∉ M.K) (hi2 : i
   have hB1 : t1 ∈ M.HB := M.mem_HB.mpr ⟨ht1, hb1⟩
   have hB2 : t2 ∈ M.HB := M.mem_HB.mpr ⟨ht2, hb2⟩
   have hB3 : t3 ∈ M.HB := M.mem_HB.mpr ⟨ht3, hb3⟩
-  have hi' := inv_eq_self_of_sq hi2
+  have hi' := inv_self_of_sq hi2
   have hii : i * i = 1 := by rw [← pow_two]; exact hi2
   have hconjHB : ∀ x ∈ M.HB, i * x * i⁻¹ ∈ M.HB := by
     intro x hx

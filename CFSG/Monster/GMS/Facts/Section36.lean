@@ -41,3 +41,19 @@ open Classical in
         g * t * g⁻¹ ∈ ({t', t' * x', t' * y', t' * x' * y'} : Set G)
 
 end CFSG.Monster.GMS
+
+end
+
+namespace CFSG.Monster.GMS.S365
+variable {G : Type*} [Group G]
+
+open Classical in
+public theorem twoBCount_eq_ite (z₀ x y t : G) :
+    twoBCount z₀ x y t = (if IsConj z₀ t then 1 else 0) + (if IsConj z₀ (t * x) then 1 else 0) +
+      (if IsConj z₀ (t * y) then 1 else 0) + (if IsConj z₀ (t * x * y) then 1 else 0) := by
+  unfold twoBCount
+  by_cases h0 : IsConj z₀ t <;> by_cases h1 : IsConj z₀ (t * x) <;>
+    by_cases h2 : IsConj z₀ (t * y) <;> by_cases h3 : IsConj z₀ (t * x * y) <;>
+    simp [h0, h1, h2, h3, -isConj_iff]
+
+end CFSG.Monster.GMS.S365

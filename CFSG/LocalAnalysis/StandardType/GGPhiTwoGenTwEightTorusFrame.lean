@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPhiTwoGenTwEightTorus
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public noncomputable section
 
@@ -68,7 +69,7 @@ private theorem rankOneFix_leaf_eq (σ : K →+* K) :
         (Matrix.SpecialLinearGroup.map (RingHom.eqLocusField σ (RingHom.id K)).subtype (uSL c))
     have h1 : rankOneFix σ orbLeaf orbLeaf_card (CFSG.Timmesfeld.tv 0 1 c) =
         xUnit TwistTag.E6.tag K (CFSG.RankThree.E6.e6Index 3) (c : K) := (rankOneFix_leaf_tv σ c).1
-    rw [tv_zero_one_eq_uSL] at h1
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL] at h1
     rw [h1, map_uSL, rootSL2_uSL_of_charTwo (isRoot_frameRoot 0), frameRoot_zero_eq,
       pinnedX_single]
     rfl
@@ -77,7 +78,7 @@ private theorem rankOneFix_leaf_eq (σ : K →+* K) :
         (Matrix.SpecialLinearGroup.map (RingHom.eqLocusField σ (RingHom.id K)).subtype (vSL c))
     have h1 : rankOneFix σ orbLeaf orbLeaf_card (CFSG.Timmesfeld.tv 1 0 c) =
         yUnit TwistTag.E6.tag K (CFSG.RankThree.E6.e6Index 3) (c : K) := (rankOneFix_leaf_tv σ c).2
-    rw [tv_one_zero_eq_vSL] at h1
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL] at h1
     rw [h1, map_vSL, rootSL2_vSL_of_charTwo (isRoot_frameRoot 0), frameRoot_zero_eq,
       pinnedX_neg_single]
     rfl

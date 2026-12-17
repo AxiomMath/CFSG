@@ -19,10 +19,6 @@ variable {W : Type} [CommGroup W] (S : OmegaModel W)
 private theorem finite_W (S : OmegaModel W) : Finite W :=
   Finite.of_injective (S.e : W → Multiplicative (OmI → S.K)) S.e.injective
 
-private theorem finite_mulAut (S : OmegaModel W) : Finite (MulAut W) := by
-  have := finite_W S
-  exact Finite.of_injective (fun g : MulAut W => (g : W → W)) DFunLike.coe_injective
-
 theorem card_omega0 (hK : Nat.card S.K = 8) : Nat.card S.omega0 = 254016 := by
   have hSL : Nat.card (SL(2, S.K)) = 504 := by
     have h := CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two S.K
@@ -36,7 +32,7 @@ theorem card_omega0 (hK : Nat.card S.K = 8) : Nat.card S.omega0 = 254016 := by
 
 theorem omega_eq_omega0 (hK : Nat.card S.K = 8) (hΩ : Nat.card S.omega = 254016) :
     S.omega = S.omega0 := by
-  have := finite_mulAut S
+  have := finite_mulAut_theta S
   have hcard : Nat.card S.omega ≤ Nat.card S.omega0 := by
     simp [hΩ, card_omega0 S hK]
   exact (Subgroup.eq_of_le_of_card_ge (H := S.omega0) (K := S.omega) (omega0_le_omega S)

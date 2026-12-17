@@ -5,6 +5,11 @@ public import CFSG.Open.LocalVocabulary
 import CFSG.LieType.BorelTits.UnitaryForm
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.LinearAlgebra.Eigenspace.Basic
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.Tactic.NormNum.Result
 
 public section
 
@@ -31,29 +36,7 @@ private lemma eigenspace_eq_bot_of_cube_ne_one {K : Type} [Field K] {V : Type} [
   · exact absurd (sub_eq_zero.mp h) hμ
   · exact h
 
-private lemma eigenspace_disjoint_of_ne {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] (D : Module.End K V) {μ ν : K} (h : μ ≠ ν) :
-    Disjoint (D.eigenspace μ) (D.eigenspace ν) := by
-  refine disjoint_iff_inf_le.mpr ?_
-  intro x hx
-  rw [Submodule.mem_bot]
-  rw [Submodule.mem_inf] at hx
-  obtain ⟨hμ, hν⟩ := hx
-  rw [Module.End.mem_eigenspace_iff] at hμ hν
-  have : (μ - ν) • x = 0 := by rw [sub_smul, ← hμ, ← hν, sub_self]
-  rcases smul_eq_zero.mp this with h0 | h0
-  · exact absurd (sub_eq_zero.mp h0) h
-  · exact h0
-
-private lemma mod_three_eq_two_of_dvd_add_one {q : ℕ} (h : 3 ∣ q + 1) : q % 3 = 2 := by
-  obtain ⟨k, hk⟩ := h
-  omega
-
-private lemma pow_two_pow_eq_sq_of_cube {K : Type} [Field K] {μ : K} (hμ : μ ^ 3 = 1) {f : ℕ}
-    (hf : 2 ^ f % 3 = 2) : μ ^ (2 ^ f) = μ ^ 2 := by
-  obtain ⟨m, hm⟩ : ∃ m, 2 ^ f = 3 * m + 2 := ⟨2 ^ f / 3, by omega⟩
-  rw [hm, pow_add, pow_mul, hμ, one_pow, one_mul]
-
-private lemma eigenspace_orthogonal_of_unitary {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
+public lemma eigenspace_orthogonal_of_unitary {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
     (hKf : Nat.card K = (2 ^ f) ^ 2)
     {D : Module.End K (Fin n → K)}
     (hD : ∀ u v : Fin n → K,
@@ -88,15 +71,7 @@ private lemma eigenspace_orthogonal_of_unitary {K : Type} [Field K] [Finite K] [
     rw [sub_mul, one_mul, h2, sub_self]
   exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hcoef)
 
-private lemma finrank_sup_of_disjoint {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {W1 W2 : Submodule K V}
-    (h : Disjoint W1 W2) :
-    Module.finrank K ↥(W1 ⊔ W2) = Module.finrank K ↥W1 + Module.finrank K ↥W2 := by
-  have h1 := Submodule.finrank_sup_add_finrank_inf_eq W1 W2
-  have h2 : W1 ⊓ W2 = ⊥ := le_bot_iff.mp h.le_bot
-  rw [h2, finrank_bot] at h1
-  omega
-
-private lemma eigenspace_sup_disjoint_of_ne {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] (D : Module.End K V)
+public lemma eigenspace_sup_disjoint_of_ne {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] (D : Module.End K V)
     {μ ν κ : K} (hμν : μ ≠ ν) (hμκ : μ ≠ κ) (hνκ : ν ≠ κ) :
     Disjoint (D.eigenspace μ ⊔ D.eigenspace ν) (D.eigenspace κ) := by
   rw [disjoint_iff_inf_le]
@@ -134,14 +109,6 @@ private lemma eigenspace_sup_disjoint_of_ne {K : Type} [Field K] {V : Type} [Add
     · exact h
   rw [hx0, hy0, zero_add]
 
-private lemma two_eq_zero_of_char_two {K : Type} [Field K] [CharP K 2] : (2 : K) = 0 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CharP.cast_eq_zero K 2
-
-private lemma three_eq_one_of_char_two {K : Type} [Field K] [CharP K 2] : (3 : K) = 1 := by
-  have : (3 : K) = (2 : K) + 1 := by norm_num
-  rw [this, two_eq_zero_of_char_two, zero_add]
-
 private lemma matrix_eq_smul_one_of_cube_eq_one {K : Type} [Field K] [CharP K 2] (M : Matrix (Fin 3) (Fin 3) K)
     (hM3 : M ^ 3 = 1) (h11 : M 1 1 = M 0 0) (h22 : M 2 2 = M 0 0)
     (htri : ∀ i j : Fin 3, j < i → M i j = 0) (hc0 : M 0 0 ≠ 0) :
@@ -156,7 +123,7 @@ private lemma matrix_eq_smul_one_of_cube_eq_one {K : Type} [Field K] [CharP K 2]
     simp only [Matrix.mul_apply, Fin.sum_univ_three, h10, h20, h21, h11, h22, mul_zero,
       add_zero] at h
     ring_nf at h
-    rw [three_eq_one_of_char_two, mul_one] at h
+    rw [three_eq_one_of_charTwo, mul_one] at h
     exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero 2 hc0)
   have h02 : M 0 2 = 0 := by
     have h := congrFun (congrFun hM3 0) 2
@@ -165,7 +132,7 @@ private lemma matrix_eq_smul_one_of_cube_eq_one {K : Type} [Field K] [CharP K 2]
     simp only [Matrix.mul_apply, Fin.sum_univ_three, h20, h21, h22, h01, zero_mul,
       mul_zero, add_zero] at h
     ring_nf at h
-    rw [three_eq_one_of_char_two, mul_one] at h
+    rw [three_eq_one_of_charTwo, mul_one] at h
     exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero 2 hc0)
   have h12 : M 1 2 = 0 := by
     have h := congrFun (congrFun hM3 1) 2
@@ -174,7 +141,7 @@ private lemma matrix_eq_smul_one_of_cube_eq_one {K : Type} [Field K] [CharP K 2]
     simp only [Matrix.mul_apply, Fin.sum_univ_three, h10, h20, h21, h11, h22, h02, zero_mul,
       mul_zero, add_zero, zero_add] at h
     ring_nf at h
-    rw [three_eq_one_of_char_two, mul_one] at h
+    rw [three_eq_one_of_charTwo, mul_one] at h
     exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero 2 hc0)
   ext i j
   by_cases hij : i = j
@@ -212,7 +179,7 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     rw [← Units.val_pow_eq_pow_val, hAe.2 d hdA, Units.val_one]
   have hD3 : D ^ 3 = 1 := by
     dsimp only [D]
-    rw [← Matrix.toLin'_pow, hd3M, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hd3M, Matrix.mulVecLin_one]
     rfl
   have hDapply : ∀ u : Fin 5 → K, D u = (d : Matrix (Fin 5) (Fin 5) K) *ᵥ u := fun u => rfl
   let F : CFSG.LieType.BorelTits.ReflForm K (Fin 5 → K) :=
@@ -450,11 +417,11 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     { toFun := fun a => Matrix.toLin' ((a : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K)
       map_one' := by
         ext x
-        simp [Matrix.toLin'_one]
+        simp [Matrix.toLin'_apply', Matrix.mulVecLin_one]
       map_mul' := by
         intro a b
         ext x
-        simp only [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_mul, LinearMap.comp_apply,
+        simp only [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply,
           mul_apply_eq_comp] }
   have hρiso : ∀ a : A, ∀ u v : Fin 5 → K, F.β (ρ a u) (ρ a v) = F.β u v := by
     intro a u v
@@ -569,10 +536,10 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     rw [hsupEL, hperpL, hperpEα] at hsd
     omega
   have hLtE : L < E := Submodule.lt_of_le_of_finrank_lt_finrank hLE (by rw [hL1, hE2]; norm_num)
-  obtain ⟨fv, hfE, hfL⟩ := IsConcreteLE.exists_of_lt hLtE
+  obtain ⟨fv, hfE, hfL⟩ := exists_mem_notMem_of_lt hLtE
   have hEtEα : E < Eα :=
     Submodule.lt_of_le_of_finrank_lt_finrank inf_le_left (by rw [hE2, hEα3]; norm_num)
-  obtain ⟨z, hzEα, hzE⟩ := IsConcreteLE.exists_of_lt hEtEα
+  obtain ⟨z, hzEα, hzE⟩ := exists_mem_notMem_of_lt hEtEα
   let vE : Fin 3 → Eα := ![⟨e, heEα⟩, ⟨fv, hfE.1⟩, ⟨z, hzEα⟩]
   have hli : LinearIndependent K vE := by
     rw [Fintype.linearIndependent_iff]
@@ -751,7 +718,7 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
         rw [hb0]
         exact hc₀e
       have h := congrArg (fun u : Eα => b.repr u 0) hb0_scalar
-      simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same,
+      simp only [map_smul, Module.Basis.repr_self, smul_apply, Finsupp.single_eq_same,
         smul_eq_mul, mul_one] at h
       rw [← LinearMap.toMatrix_apply b b (rEα a) 0 0] at h
       exact h.symm
@@ -768,7 +735,7 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
           b.repr (rEα a (b 2)) - c₀ • b.repr (b 2) := by
         rw [map_sub, map_smul]
       have h0 := hrepr2 (rEα a (b 2) - c₀ • b 2) hy
-      rw [hrepr, Module.Basis.repr_self, Finsupp.sub_apply, Finsupp.smul_apply,
+      rw [hrepr, Module.Basis.repr_self, sub_apply, smul_apply,
         smul_eq_mul, Finsupp.single_eq_same, mul_one] at h0
       have hX : b.repr (rEα a (b 2)) 2 = Mhm a 2 2 :=
         (LinearMap.toMatrix_apply b b (rEα a) 2 2).symm
@@ -799,7 +766,7 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
         ((a : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) *ᵥ v := by
       change Matrix.toLin' ((a : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) v =
         ((a : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) *ᵥ v
-      exact Matrix.toLin'_apply _ _
+      exact Matrix.mulVecLin_apply _ _
     rw [hL] at h2
     simpa using h2
   have hd3 : d ^ 3 = 1 := by

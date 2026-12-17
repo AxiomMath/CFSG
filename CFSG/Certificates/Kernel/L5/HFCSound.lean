@@ -87,9 +87,9 @@ theorem permOfTab_tabL (p : Perm (Fin 16)) : permOfTab (tabL p) = p := by
   ext i
   rfl
 
-theorem n24L_eq : n24L = n24C.map ev := (map_cOf_ev n24L).symm
+theorem n24L_eq : n24L = n24C.map ev := (Gs03.map_ev_cOf n24L).symm
 
-theorem d8L_eq : d8L = d8C.map ev := (map_cOf_ev d8L).symm
+theorem d8L_eq : d8L = d8C.map ev := (Gs03.map_ev_cOf d8L).symm
 
 theorem n24L_getD (k : Nat) : n24L.getD k 1 = ev (n24C.getD k 1) := by
   rw [n24L_eq, ← ev_one, List.getD_map]
@@ -110,22 +110,6 @@ theorem closureL_ev (gs : List (CV 16)) (k : Nat) :
 theorem mem_closureL_ev (gs : List (CV 16)) (k : Nat) (x : CV 16) :
     tabL (ev x) ∈ closureL ((gs.map ev).map tabL) k ↔ x ∈ closureList gs k := by
   rw [closureL_ev, mem_map_tabL, mem_map_ev]
-
-theorem all_congr_mem {α : Type*} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
-theorem any_congr_mem {α : Type*} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.any p = l.any q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
 
 theorem testBit_foldl_or {α : Type*} (f : α → Nat) : ∀ (l : List α) (init e : Nat),
     (l.foldl (fun acc x => acc ||| f x) init).testBit e =
@@ -375,7 +359,7 @@ theorem stepG_testBit (n : Nat) (mul : Nat → Nat → Nat) (gs : List Nat) (M e
   rw [testBit_foldl_or (fun a => if M.testBit a then gs.foldl (fun acc' s => acc' ||| 2 ^ mul a s) 0
     else 0)]
   congr 1
-  apply any_congr_mem
+  apply List.any_congr_mem
   intro a _
   split_ifs with h
   · rw [testBit_foldl_or (fun s => 2 ^ mul a s)]

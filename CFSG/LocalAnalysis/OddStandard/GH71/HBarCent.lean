@@ -90,14 +90,14 @@ theorem inf_pPrimeCoreOf_le (h : Ctx71 G z S U u) {H : Subgroup G} (hSH : S ≤ 
   set W := pPrimeCoreOf 2 (Cen z) ⊓ H with hW
   have hzH : z ∈ H := hSH h.ctx.z_mem
   set C := centralizer ({zBar H hzH} : Set (HBar H)) with hC
-  have hWodd : Odd (Nat.card W) := odd_card_of_le inf_le_left (odd_card_pPrimeCoreOf' _)
+  have hWodd : Odd (Nat.card W) := odd_card_of_le inf_le_left (L52Two.odd_card_O _)
   have hWC : barIn H W ≤ C := by
     rintro _ ⟨w, hw, rfl⟩
     rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact (mem_centralizer_singleton_iff.mp
-      (pPrimeCoreOf_le' _ (Subgroup.mem_subgroupOf.mp hw).1))
+      (L128.pPrimeCoreOf_le _ (Subgroup.mem_subgroupOf.mp hw).1))
   have hnorm : C ≤ normalizer (barIn H W : Set (HBar H)) := by
     have h1 := centralizer_bar_le hzH h.orderOf_z
     have h2 : barIn H (centralizer ({z} : Set G)) = barIn H (H ⊓ Cen z) := by
@@ -106,7 +106,7 @@ theorem inf_pPrimeCoreOf_le (h : Ctx71 G z S U u) {H : Subgroup G} (hSH : S ≤ 
     refine h1.trans (IVK812.barIn_le_normalizer ?_)
     intro y hy
     exact inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_pPrimeCoreOf' _ hy.2, le_normalizer hy.1⟩
+      ⟨Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _ hy.2, le_normalizer hy.1⟩
   have hbodd : Odd (Nat.card (barIn H W)) := by
     have hd : (W ⊓ pPrimeCoreOf 2 H).relIndex W ∣ Nat.card W := relIndex_dvd_card _ _
     rw [IVK812.relIndex_eq_card_barIn (inf_le_right : W ≤ H)] at hd

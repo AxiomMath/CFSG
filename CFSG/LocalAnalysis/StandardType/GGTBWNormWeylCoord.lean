@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeE8
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesCore
 public import CFSG.LieType.Chevalley.LangRootArithmeticDet
 public import CFSG.LieType.Chevalley.WeylRoots
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -186,7 +187,7 @@ theorem wNormConcl_of_weyl_coordinates_E7E8 {τ : Tag} (hτ : τ = .E7 ∨ τ = 
   have hp : p.Prime := Fact.out
   rcases hτ with rfl | rfl
   · have hM : GGIsWeylMatrix CoxeterMatrix.E₇ :=
-      Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 7), (ggCoxeterMatrix_reindex_refl _).symm⟩))
+      Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 7), (ggBCDE_reindex_refl _).symm⟩))
     have hC : GGIntCartan CoxeterMatrix.E₇ (Tag.cartan .E7) := by
       rw [show Tag.cartan .E7 = CartanMatrix.E 7 from cartanE_eq 7]
       exact ggIntCartan_E₇
@@ -202,7 +203,7 @@ theorem wNormConcl_of_weyl_coordinates_E7E8 {τ : Tag} (hτ : τ = .E7 ∨ τ = 
       (fun f hf => exists_smul_of_commute_torusMulAut hp2 hM hC TableBExc.Three.cartan_symm_E7
         hdet f hf) A κ hW ι φ h α hgen hs
   · have hM : GGIsWeylMatrix CoxeterMatrix.E₈ :=
-      Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 8), (ggCoxeterMatrix_reindex_refl _).symm⟩)))
+      Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 8), (ggBCDE_reindex_refl _).symm⟩)))
     have hC : GGIntCartan CoxeterMatrix.E₈ (Tag.cartan .E8) := by
       rw [show Tag.cartan .E8 = CartanMatrix.E 8 from cartanE_eq 8]
       exact ggIntCartan_E₈

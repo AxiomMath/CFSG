@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -8,26 +11,11 @@ namespace CFSG.RankThree.PartOne.F106
 
 open CFSG.Open
 
-theorem two_mul_tri (m : ℕ) : 2 * (m * (m + 1) / 2) = m * (m + 1) :=
-  Nat.mul_div_cancel' (Nat.even_mul_succ_self m).two_dvd
-
-theorem prod_sub_one_le (Q : ℕ) (s : Finset ℕ) (g : ℕ → ℕ) :
-    ∏ i ∈ s, (Q ^ g i - 1) ≤ Q ^ (∑ i ∈ s, g i) := by
-  rw [← Finset.prod_pow_eq_pow_sum]
-  exact Finset.prod_le_prod (fun i _ => Nat.sub_le _ _)
-
 theorem two_mul_sum_Icc_two (m : ℕ) : 2 * ∑ i ∈ Finset.Icc 2 (m + 1), i = m * (m + 3) := by
   induction m with
   | zero => simp
   | succ k ih =>
     rw [Finset.sum_Icc_succ_top (by omega), mul_add, ih]
-    ring
-
-theorem two_mul_sum_Icc_one (m : ℕ) : ∑ i ∈ Finset.Icc 1 m, 2 * i = m * (m + 1) := by
-  induction m with
-  | zero => simp
-  | succ k ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), ih]
     ring
 
 theorem ordTwistedA_le (m Q : ℕ) (hQ : 2 ≤ Q) : ordTwistedA m Q ≤ Q ^ (m * (m + 2) + m) := by
@@ -84,7 +72,7 @@ theorem ordBC_le (n Q : ℕ) : ordBC n Q ≤ Q ^ (n * n + n * (n + 1)) := by
   gcongr
   calc ∏ i ∈ Finset.Icc 1 n, (Q ^ (2 * i) - 1) ≤ Q ^ (∑ i ∈ Finset.Icc 1 n, 2 * i) :=
         prod_sub_one_le Q _ (fun i => 2 * i)
-    _ = Q ^ (n * (n + 1)) := by rw [two_mul_sum_Icc_one]
+    _ = Q ^ (n * (n + 1)) := by rw [cof_sum_two_mul]
 
 theorem ordD_le (k Q : ℕ) :
     ordD (k + 1) Q ≤ Q ^ ((k + 1) * k + (k + 1) + k * (k + 1)) := by
@@ -97,7 +85,7 @@ theorem ordD_le (k Q : ℕ) :
         · exact Nat.sub_le _ _
         · calc ∏ i ∈ Finset.Icc 1 k, (Q ^ (2 * i) - 1) ≤ Q ^ (∑ i ∈ Finset.Icc 1 k, 2 * i) :=
               prod_sub_one_le Q _ (fun i => 2 * i)
-            _ = Q ^ (k * (k + 1)) := by rw [two_mul_sum_Icc_one]
+            _ = Q ^ (k * (k + 1)) := by rw [cof_sum_two_mul]
     _ = Q ^ ((k + 1) * k + (k + 1) + k * (k + 1)) := by rw [← pow_add, ← pow_add]
 
 theorem ordTwistedD_le (k Q : ℕ) (hQ : 2 ≤ Q) :
@@ -114,7 +102,7 @@ theorem ordTwistedD_le (k Q : ℕ) (hQ : 2 ≤ Q) :
         gcongr
         calc ∏ i ∈ Finset.Icc 1 k, (Q ^ (2 * i) - 1) ≤ Q ^ (∑ i ∈ Finset.Icc 1 k, 2 * i) :=
               prod_sub_one_le Q _ (fun i => 2 * i)
-            _ = Q ^ (k * (k + 1)) := by rw [two_mul_sum_Icc_one]
+            _ = Q ^ (k * (k + 1)) := by rw [cof_sum_two_mul]
     _ = Q ^ ((k + 1) * k + (k + 1 + 1) + k * (k + 1)) := by rw [← pow_add, ← pow_add]
 
 theorem ordF4_le (Q : ℕ) : ordF4 Q ≤ Q ^ 52 := by

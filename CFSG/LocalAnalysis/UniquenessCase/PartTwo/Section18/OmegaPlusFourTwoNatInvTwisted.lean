@@ -15,6 +15,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.Vol2.Ch10SecD32A
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -24,7 +25,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
-open CFSG.Quasithin.Vol2.Ch10.SecD (eq_of_mul_eq_mul_of_inf_eq_bot)
 open scoped Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
@@ -65,7 +65,7 @@ private theorem decompOfSup_spec {I J : Subgroup W} (hsup : I ⊔ J = ⊤) (v : 
 omit [Finite W] in
 private theorem decompOfSup_eq {I J : Subgroup W} (hinf : I ⊓ J = ⊥) (hsup : I ⊔ J = ⊤)
     {a : ↥I} {b : ↥J} {v : W} (h : ((a : W) * (b : W)) = v) : decompOfSup hsup v = (a, b) := by
-  have hu := eq_of_mul_eq_mul_of_inf_eq_bot hinf a.2 (decompOfSup hsup v).1.2 b.2
+  have hu := eq_of_mul_eq_of_inf_eq_bot hinf a.2 (decompOfSup hsup v).1.2 b.2
     (decompOfSup hsup v).2.2 (h.trans (decompOfSup_spec hsup v).symm)
   exact Prod.ext (Subtype.ext hu.1.symm) (Subtype.ext hu.2.symm)
 
@@ -87,7 +87,7 @@ theorem card_fixV_eq_mul_of_preserves {I J : Subgroup W} (hinf : I ⊓ J = ⊥) 
     Classical.choose_spec (hdec v)
   have hp_eq : ∀ (a : ↥I) (b : ↥J) (v : W), ((a : W) * (b : W)) = v → p v = (a, b) := by
     intro a b v h
-    have hu := eq_of_mul_eq_mul_of_inf_eq_bot hinf a.2 (p v).1.2 b.2 (p v).2.2
+    have hu := eq_of_mul_eq_of_inf_eq_bot hinf a.2 (p v).1.2 b.2 (p v).2.2
       (h.trans (hp v).symm)
     exact Prod.ext (Subtype.ext hu.1.symm) (Subtype.ext hu.2.symm)
   have hfix1 : ∀ v ∈ fixV (Subgroup.zpowers w), w ((p v).1 : W) = ((p v).1 : W) := by
@@ -95,14 +95,14 @@ theorem card_fixV_eq_mul_of_preserves {I J : Subgroup W} (hinf : I ⊓ J = ⊥) 
     have h2 : w ((p v).1 : W) * w ((p v).2 : W) =
         ((p v).1 : W) * ((p v).2 : W) := by
       rw [← map_mul, hp v, (hmem v).1 hv]
-    exact (eq_of_mul_eq_mul_of_inf_eq_bot hinf (hI _ (p v).1.2) (p v).1.2 (hJ _ (p v).2.2)
+    exact (eq_of_mul_eq_of_inf_eq_bot hinf (hI _ (p v).1.2) (p v).1.2 (hJ _ (p v).2.2)
       (p v).2.2 h2).1
   have hfix2 : ∀ v ∈ fixV (Subgroup.zpowers w), w ((p v).2 : W) = ((p v).2 : W) := by
     intro v hv
     have h2 : w ((p v).1 : W) * w ((p v).2 : W) =
         ((p v).1 : W) * ((p v).2 : W) := by
       rw [← map_mul, hp v, (hmem v).1 hv]
-    exact (eq_of_mul_eq_mul_of_inf_eq_bot hinf (hI _ (p v).1.2) (p v).1.2 (hJ _ (p v).2.2)
+    exact (eq_of_mul_eq_of_inf_eq_bot hinf (hI _ (p v).1.2) (p v).1.2 (hJ _ (p v).2.2)
       (p v).2.2 h2).2
   let F : ↥(fixV (Subgroup.zpowers w)) →
       ↥(I ⊓ fixV (Subgroup.zpowers w)) × ↥(J ⊓ fixV (Subgroup.zpowers w)) := fun v =>
@@ -177,7 +177,7 @@ theorem card_fixV_of_swap {I J : Subgroup W} (hinf : I ⊓ J = ⊥) (hsup : I �
             hkey.symm
         _ = w ((decompOfSup hsup (v : W)).2 : W) * w ((decompOfSup hsup (v : W)).1 : W) :=
             mul_comm _ _
-    have huniq := eq_of_mul_eq_mul_of_inf_eq_bot hinf (decompOfSup hsup (v : W)).1.2
+    have huniq := eq_of_mul_eq_of_inf_eq_bot hinf (decompOfSup hsup (v : W)).1.2
       (hJ (decompOfSup hsup (v : W)).2) (decompOfSup hsup (v : W)).2.2
       (hI (decompOfSup hsup (v : W)).1) hkey'
     refine Subtype.ext ?_

@@ -3,6 +3,9 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.SummaryAux6
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.SummaryAux7
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.SummaryAux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +45,7 @@ theorem Data.inf_centralizer_kOf_eq_bot
 
 theorem Data.admits_kOf (d : Data h E f) : Admits A (kOf (θ f)) :=
   (h.hyp.nearFunctor.isFunctor.normalized f d.mem d.ne_one).trans
-    (Thm211.normalizer_le_normalizer_kOf (θ f))
+    (Thm52Aux.normalizer_le_normalizer_kOf (θ f))
 
 theorem Data.cenIn_eq_bot
     (d : Data h E f) {X : Subgroup G} (hX : X ∈ assoc p A θ) :
@@ -169,7 +172,7 @@ theorem Data.kOf_le_kOf
   have hθ := h.hyp.nearFunctor
   have hsol := d.sol_eq_bot_of_le hX hKX
   have hss : IsSemisimple (kOf X) := isSemisimple_kOf hsol
-  have hAZ : Admits A (kOf X) := hX.1.trans (Thm211.normalizer_le_normalizer_kOf X)
+  have hAZ : Admits A (kOf X) := hX.1.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
   have hNK : kOf (θ f) ⊓ kOf X ≤ kOf (θ f) := inf_le_left
   have hNn : ((kOf (θ f) ⊓ kOf X).subgroupOf (kOf (θ f))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hNK]
@@ -205,7 +208,7 @@ theorem Data.kOf_le_kOf
     have hZ0 : kOf X = ⊥ := eq_bot_of_isNilpotent_of_isSemisimple hss hnil
     have hX0 : X = ⊥ := by
       have := centralizer_kOf_eq_bot hsol
-      rwa [hZ0, Thm211.centralizer_bot, inf_top_eq] at this
+      rwa [hZ0, centralizer_bot, inf_top_eq] at this
     obtain ⟨L₀, hL₀⟩ := d.lcal_nonempty
     have hL₀K : L₀ ≤ ⊥ := by
       rw [← hX0]
@@ -320,7 +323,7 @@ theorem exists_component_normalizer {Z K : Subgroup G} (hZ : IsSemisimple Z)
       exact y.2
     obtain ⟨k, hkK, hky⟩ := (hZd.mem_projIn_iff hJ).mp hy
     have hk' : (k : G) ∈ κ ⊔ R := hdp.sup_eq ▸ hkK
-    obtain ⟨m, hm, r, hr, hmr⟩ := (mem_sup_iff_of_commute hdp.commute).mp hk'
+    obtain ⟨m, hm, r, hr, hmr⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hdp.commute).mp hk'
     have hmZ : m ∈ Z := hKZ hm.1
     have hrZ : r ∈ Z := hKZ hr.1
     have hkeq : k = ⟨m, hmZ⟩ * ⟨r, hrZ⟩ := Subtype.ext hmr.symm
@@ -356,11 +359,11 @@ theorem exists_component_normalizer {Z K : Subgroup G} (hZ : IsSemisimple Z)
   have hJg : J.map (MulAut.conj g).toMonoidHom = J :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hgJ
   have hgκ : g ∈ Subgroup.normalizer (κ : Set G) := by
-    refine mem_normalizer_of_conj_mem fun y hy =>
+    refine mem_normalizer_of_forall fun y hy =>
       ⟨(Subgroup.mem_normalizer_iff.mp hgK y).mp hy.1, ?_⟩
     have := (Nonsolv.Diag.conj_mem_sSup_diff_map_iff hperm hperm').mpr hy.2
     rwa [hJg] at this
-  refine mem_normalizer_of_conj_mem fun y hy => ⟨(Subgroup.mem_normalizer_iff.mp hgK y).mp hy.1,
+  refine mem_normalizer_of_forall fun y hy => ⟨(Subgroup.mem_normalizer_iff.mp hgK y).mp hy.1,
     Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
   have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ κ :=
     (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (κ : Set G)).inv_mem hgκ) x).mp hx
@@ -406,7 +409,7 @@ theorem Data.card_sup_zpowers (d : Data h E f) {b : G} (hb : b ∈ A)
   have hnle : ¬ Subgroup.zpowers b ≤ Subgroup.zpowers f := fun hle =>
     hbf (hle (Subgroup.mem_zpowers b))
   have hd := inf_eq_bot_of_not_le hθ.prime hcb hnle
-  rw [card_sup_of_commute (fun x hx y hy => comm_of_mem_of_isMulCommutative hθ.elemAbelian.1
+  rw [RankThree.S4Free.Stell.card_sup_of_commute_of_inf_eq_bot (fun x hx y hy => szb_comm_of_isMulComm hθ.elemAbelian.1
     (Subgroup.zpowers_le.mpr d.mem hx) (Subgroup.zpowers_le.mpr hb hy)) hd, d.card_zpowers, hcb,
     sq]
 
@@ -426,7 +429,7 @@ theorem Data.exists_good_line
     have hcomm := d.kOf_inf_centralizer_comm dc hcn
     have hPle : perfRes (Z ⊓ Subgroup.centralizer ({c} : Set G)) ≤ kOf (θ c) := by
       rw [← dc.perfRes_eq]
-      exact Sec6S33.perfRes_mono (le_trans (inf_le_inf_right _ le_rfl) (hZ.2.2.1 c hc dc.ne_one))
+      exact Thm53A.perfRes_mono (le_trans (inf_le_inf_right _ le_rfl) (hZ.2.2.1 c hc dc.ne_one))
     have hKB : kOf (θ c) ⊓ Subgroup.centralizer ({f} : Set G) ≤
         perfRes (Z ⊓ Subgroup.centralizer ({c} : Set G)) := by
       rw [hcomm]
@@ -436,9 +439,9 @@ theorem Data.exists_good_line
         exact isPerfect_of_simple hsimple hnc
       exact Sec6S33.le_perfRes_of_isPerfect hperf (inf_le_inf_right _ hKZ)
     have hA : Admits A (perfRes (Z ⊓ Subgroup.centralizer ({c} : Set G))) :=
-      Sec6S33.admits_perfRes (Admits.inf hZ.1 (admits_centralizer_singleton
+      Thm53A.admits_perfRes (Admits.inf hZ.1 (admits_centralizer_singleton
         (fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
-          (comm_of_mem_of_isMulCommutative hθ.elemAbelian.1 hc ha).symm)))
+          (szb_comm_of_isMulComm hθ.elemAbelian.1 hc ha).symm)))
     rcases dc.eq_or_eq_of_plane d.mem hfn hPle hA hKB with h1 | h1
     · exact absurd (h1.trans hcomm) (hcon c hc hcn)
     · exact h1 ▸ (Sec6S33.perfRes_le _).trans inf_le_left
@@ -491,9 +494,9 @@ theorem Data.projIn_eq_of_le
       admits := hX.1
       nearPSolvable := hX.2.2.2.1
       solvable_cen := hX.2.2.2.2 }
-  have hss : SemisimpleAction p A (kOf X) := Thm34.semisimpleAction_kOf hnear hsol hX1
+  have hss : SemisimpleAction p A (kOf X) := Thm33a.semisimpleAction_kOf hnear hsol hX1
   have hZK : kOf (θ f) ≤ kOf X := d.kOf_le_kOf hX hKX
-  have hAZ : Admits A (kOf X) := hX.1.trans (Thm211.normalizer_le_normalizer_kOf X)
+  have hAZ : Admits A (kOf X) := hX.1.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
   have hZ : kOf X ∈ assoc p A θ := mem_assoc_of_le hθ.prime hX (kOf_le X) hAZ
   have hDA : Admits (cenIn (kOf X) (A : Set G) ⊔ A) (kOf (θ f)) :=
     _root_.sup_le (((cenIn_le_dsub hZ).trans (dsub_le_apply d.mem d.ne_one)).trans
@@ -532,7 +535,7 @@ theorem Data.kOf_eq_of_le
   have hsol := d.sol_eq_bot_of_le hX hKX
   have hss : IsSemisimple (kOf X) := isSemisimple_kOf hsol
   have hZK : kOf (θ f) ≤ kOf X := d.kOf_le_kOf hX hKX
-  have hAZ : Admits A (kOf X) := hX.1.trans (Thm211.normalizer_le_normalizer_kOf X)
+  have hAZ : Admits A (kOf X) := hX.1.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
   have hZ : kOf X ∈ assoc p A θ := mem_assoc_of_le hθ.prime hX (kOf_le X) hAZ
   have hproj := d.projIn_eq_of_le hX hKX
   obtain ⟨c, hc, hcn, hgood⟩ := d.exists_good_line hZ hZK

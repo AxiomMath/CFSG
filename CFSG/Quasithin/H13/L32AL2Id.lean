@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.L32AL2Ic
 public import CFSG.Quasithin.H13.L32A706c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -20,7 +24,7 @@ theorem pRank_T_and_thompsonJ_ne_bot (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) : 3 ≤ CFSG.Open.pRank 2 T ∧ thompsonJ T ≠ ⊥ := by
   obtain ⟨V₂, _, S14⟩ := D.exists_set14 h1222 h1332 h1334
   have hVe : IsElemAbelian 2 V := ⟨inferInstance, fun v hv => S14.sq_V hv⟩
-  refine ⟨le_pRank Nat.prime_two S14.VT hVe (by rw [S14.card_V]; norm_num), ?_⟩
+  refine ⟨HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two S14.VT hVe (by rw [S14.card_V]; norm_num), ?_⟩
   obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian T
   intro hb
   have hA₀J : A₀ ≤ thompsonJ T := le_iSup₂_of_le A₀ hA₀ le_rfl
@@ -34,8 +38,8 @@ theorem inf_centralizer_le_pCoreOf (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   obtain ⟨V₂, _, S14⟩ := D.exists_set14 h1222 h1332 h1334
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le S14.LV S14.TV
   exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun g hg => mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (mem_normalizer_centralizer (hLTV hg))) S14.isPGroup_cent_sup
+    (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem_normalizer (hLTV hg))) S14.isPGroup_cent_sup
 
 theorem normalizer_thompsonJ_le (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) (hJV : thompsonJ T ≤ Subgroup.centralizer (V : Set G)) :
@@ -43,7 +47,7 @@ theorem normalizer_thompsonJ_le (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   obtain ⟨hr, hJne⟩ := D.pRank_T_and_thompsonJ_ne_bot h1222 h1332 h1334
   set Q := pCoreOf 2 (L ⊔ T) with hQ
   have hQT : Q ≤ T := pCoreOf_le_of_isSylowTwoOf
-    (isSylowTwoOf_of_quasithinIsSylowTwo D.S.hyp.fsu.sylow le_sup_right)
+    (isSylowTwoOf_of_isSylowTwo D.S.hyp.fsu.sylow le_sup_right)
   have hJT : thompsonJ T ≤ T := iSup₂_le fun A hA => hA.1
   have hJQ : thompsonJ T ≤ Q :=
     le_inf (hJT.trans le_sup_right) hJV |>.trans (D.inf_centralizer_le_pCoreOf h1222 h1332 h1334)

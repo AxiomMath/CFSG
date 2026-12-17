@@ -36,7 +36,7 @@ theorem factG2LongRoot_holds : FactG2LongRoot := by
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have := finite_cayleyGroup (F := K)
   have hq : 1 < Nat.card K := Finite.one_lt_card
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   have hfinj : Function.Injective f := fun a b h =>
     mul_inv_eq_one.mp (Subgroup.mem_bot.mp ((hf.eq_iff a b).mp h))
@@ -86,7 +86,7 @@ theorem factG2LongRoot_holds : FactG2LongRoot := by
       have hTe : ∀ (a : K) (x : Ix3 → K), Te (a • x) = (σ : K →+* K) a • Te x := by
         intro a x
         show c • g2Act γ (frobQ σ (a • x)) = (σ : K →+* K) a • (c • g2Act γ (frobQ σ x))
-        rw [frobQ_smul, G2Q8.g2Act_smul, smul_comm]
+        rw [frobQ_smul, JonesParshall.g2Act_smul, smul_comm]
       have h1 := card_fix_sq_le Te (σ : K →+* K) hθ hTe
       have h3 : Nat.card φ.ker ≤ Nat.card {x : Ix3 → K // Te x = x} := by
         refine Nat.card_le_card_of_injective (fun w => ⟨f w.1, ?_⟩) ?_
@@ -110,7 +110,7 @@ theorem factG2LongRoot_holds : FactG2LongRoot := by
       obtain ⟨w, rfl⟩ := hf.surj x
       have h1 := congrArg f (show e (e w) = w by
         rw [← MulAut.mul_apply, he2, MulAut.one_apply])
-      rw [hcγ', hcγ', G2Q8.g2Act_smul, smul_smul] at h1
+      rw [hcγ', hcγ', JonesParshall.g2Act_smul, smul_smul] at h1
       rw [g2Act_mul_apply]
       conv_rhs => rw [← h1]
       rw [smul_smul, inv_mul_cancel₀ (mul_ne_zero hc hc), one_smul]

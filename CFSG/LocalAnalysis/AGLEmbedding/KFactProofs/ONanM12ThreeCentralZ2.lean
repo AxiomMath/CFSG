@@ -70,7 +70,7 @@ open CFSG.AGLEmbedding.KFactProofs.M12Z2 CFSG.Blueprint
 
 theorem step1917Z2KM12 : Step1917Z2KM12 :=
   threeCentralZ2_of_heisList (M := NativeSporadic.M12) (m := 3520) (by norm_num)
-    (by rw [CFSG.Sporadic.Schreier.m12_card]; norm_num) m12HeisA_mem m12HeisB_mem m12HeisH_mem
+    (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num) m12HeisA_mem m12HeisB_mem m12HeisH_mem
     m12Heis_pow_three.1 m12Heis_pow_three.2 m12Heis_nodup m12Heis_stable m12Heis_centre
     m12Heis_conj m12Heis_not_comm
 

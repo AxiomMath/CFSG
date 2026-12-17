@@ -180,7 +180,7 @@ theorem z_mem_Vof {z : G} {M E : Subgroup G} {p : ℕ} (hMz : M = centralizer ({
     CFSG.GH74.GLS.Stage2.Bender.Thm2.le_Op_of_normal (Subgroup.zpowers_le.2 hzM) hn hz2g
   have hzF : z ∈ Fm M := Op_le_Fm 2 Nat.prime_two M (hzOp (Subgroup.mem_zpowers z))
   refine ⟨hzF, Subgroup.mem_centralizer_iff.2 fun e he => ?_⟩
-  have heM : e ∈ M := Op_le p M (hEM he)
+  have heM : e ∈ M := Bender.Thm2.Op_le' p M (hEM he)
   exact Subgroup.mem_centralizer_singleton_iff.1 (hMz ▸ heM : e ∈ centralizer ({z} : Set G))
 
 end Main

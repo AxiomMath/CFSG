@@ -7,6 +7,10 @@ import CFSG.GH74.Generic.S3.V1InnerLib
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvStar
 public import CFSG.GH74.KGroups.L3EpsSylow
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S3.L3Class
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -40,7 +44,7 @@ theorem commutator_inner_of_g2 {J : Type} [Group J] {f : ℕ} (hf : 1 ≤ f)
     ψ.trans ((QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot)
   obtain ⟨-, H', _, hcyc, Θ, hΘ⟩ :=
     CFSG.GH74.GLS.Stage2.Bender.Thm1.g2_aut_facts Nat.prime_three (by norm_num) hf K hKcard
-  refine T4OutCore.commutator_inner_of_mulEquiv ψ' (fun a b => ?_) α β
+  refine commutator_mem_inn_of_mulEquiv ψ' (fun a b => ?_) α β
   rw [← hΘ, MonoidHom.mem_ker]
   simp only [map_mul, map_inv]
   have hc : ∀ x y : H', x * y = y * x := fun x y => by
@@ -94,7 +98,7 @@ end Linear
 theorem inner_of_involution_psl_odd {J : Type} [Group J] {n p f : ℕ} (hn : 3 ≤ n) (hodd : Odd n)
     (hL : LieModel J .PSL n p f) {a : MulAut J} (ha : a ∈ commutator (MulAut J))
     (ha2 : a ^ 2 = 1) : a ∈ (MulAut.conj : J →* MulAut J).range := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := T4OutCore.linear_model hL
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   exact T4OutCore.inner_of_involution_of_mulEquiv e
     (fun b hb hb2 => linear_involution_inner_odd hn hodd hb hb2) ha ha2
 
@@ -162,12 +166,12 @@ theorem exists_invLite_lin {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 �
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv hX
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.Generic.S3.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h5' : 5 ≤ Nat.card F := by rw [hF]; exact h5
   intro x hx2 hx1
   have hex2 : e x * e x = 1 := by rw [← map_mul, hx2, map_one]
   have hex1 : e x ≠ 1 := fun h => hx1 (e.injective (h.trans (map_one e).symm))
-  obtain ⟨g, hg⟩ := CFSG.GH74.Generic.S3.singleInv_projectiveSL h2 (e x) tInv hex2 hex1
+  obtain ⟨g, hg⟩ := B3.LocBalL3Lin.singleInv_proj h2 (e x) tInv hex2 hex1
     tInv_mul_self (tInv_ne_one h2)
   let e' : K ≃* projectiveSL 3 F := e.trans (MulAut.conj g)
   have he' : e' x = tInv := by
@@ -212,7 +216,7 @@ theorem false_of_inner_l3 {N : Type} [Group N] [Finite N] {H : Subgroup N} {t : 
     have := hs.inv
     rw [h, orderOf_one] at this
     omega
-  have hst := PumpupTableBasic.stated_of_lieModel (Or.inl rfl) hH
+  have hst := ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hH
   obtain ⟨S, hInv⟩ := exists_invLite_lin hp hp2 h5 hst (⟨t, htH⟩ : ↥H)
     (Subtype.ext ht2) (fun h => ht1 (congrArg Subtype.val h))
   exact false_of_invLite hs.comp htH (PumpupTableTwoInv.hasTwoInvolutions_of_shapeInCent hs) hInv

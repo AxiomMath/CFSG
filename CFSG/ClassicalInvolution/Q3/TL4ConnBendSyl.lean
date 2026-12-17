@@ -6,6 +6,7 @@ public import CFSG.StronglyEmbedded.BenderUnitaryBorel
 public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 public import CFSG.GH74.Bender.Suzuki
 public import CFSG.Timmesfeld.Bridge.Asc72Bender
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -93,7 +94,7 @@ theorem bigCommT_sylow_of_isBenderGroup {F : Type} [Group F] [Finite F] (hB : Is
     exact BigCommT.of_commute fun x y =>
       Subtype.ext (Timmesfeld.Bridge.Asc72.IsBenderGroup.commute_of_psl2 hn e Q x x.2 y y.2)
   · obtain ⟨-, a', ha', K, _, _, hfa, hK, ⟨e'⟩⟩ := CFSG.GH74.Bender.suzukiModel_of_mulEquiv_sz ha
-      (e.trans (MulEquiv.subgroupCongr (CFSG.GH74.Bender.szModel_eq_sz a)))
+      (e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz a)))
     have hK' : Nat.card K = 2 ^ (2 * a' + 1) := hfa ▸ hK
     have := finite_suzukiGroup hK'
     exact bigCommT_sylow_of_mulEquiv e' (suzuki_bigCommT_sylow ha' hK')

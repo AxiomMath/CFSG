@@ -42,10 +42,10 @@ theorem eq_stab_of_edge_groups (hS : Sit H M S) {γ la lb : Geo H M} (hγ : vtyp
 theorem thmBcase23 (hS : Sit H M S) (hII : CaseII H M) (hTF : ThatFacts H M)
     (hNT : NbarThat H M) : ThmBcase23 H M := by
   intro h6b γ la lb β α' hγ hla hlb hβ hβγ hα' hα'γ hsb hcase r hr hrZ hrC hTb hTa
-  have vla : vtype la = true := Std.vtype_nbr_S5 hγ hla
-  have vlb : vtype lb = true := Std.vtype_nbr_S5 hγ hlb
-  have vβ : vtype β = false := Std.vtype_nbr_S3 vla hβ
-  have vα' : vtype α' = false := Std.vtype_nbr_S3 vlb hα'
+  have vla : vtype la = true := S34.cii_vtype_true hγ hla
+  have vlb : vtype lb = true := S34.cii_vtype_true hγ hlb
+  have vβ : vtype β = false := Kleidman.F204.vtype_nbr_false vla hβ
+  have vα' : vtype α' = false := Kleidman.F204.vtype_nbr_false vlb hα'
   have hla' : la ∈ nbrs β := Std.mem_nbrs_symm.mp hβ
   have hlb' : lb ∈ nbrs α' := Std.mem_nbrs_symm.mp hα'
   have hγla : γ ∈ nbrs la := Std.mem_nbrs_symm.mp hla
@@ -55,8 +55,8 @@ theorem thmBcase23 (hS : Sit H M S) (hII : CaseII H M) (hTF : ThatFacts H M)
   have hVn : stab γ ≤ Subgroup.normalizer (Vn γ : Set G) := Std.Vn_normal γ
   let N : Subgroup G := Nst (stab γ) (Vn γ) hVn r
   have hNs : N ≤ stab γ := Nst_le
-  have hZb : Zv α' ≤ Vn γ := (Std.Zv_le_Zv_of_nbr hS vα' hlb').trans (Std.Zv_le_Vn hlb)
-  have hZa : Zv β ≤ Vn γ := (Std.Zv_le_Zv_of_nbr hS vβ hla').trans (Std.Zv_le_Vn hla)
+  have hZb : Zv α' ≤ Vn γ := (Std.Zv_le_Zv_of_nbr hS vα' hlb').trans (S34.Zv_le_Vn_nbr hlb)
+  have hZa : Zv β ≤ Vn γ := (Std.Zv_le_Zv_of_nbr hS vβ hla').trans (S34.Zv_le_Vn_nbr hla)
   have hPb : Qv lb ⊓ That2 α' lb ≤ N := fun q hq =>
     mem_Nst.mpr ⟨Std.Qv_le_stab hS hγlb hq.1, hZb (hTb q hq)⟩
   have hPa : Qv la ⊓ That2 β la ≤ N := fun q hq =>

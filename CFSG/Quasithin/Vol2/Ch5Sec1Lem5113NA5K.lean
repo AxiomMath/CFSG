@@ -160,18 +160,6 @@ section FourSide
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_thompsonJ_of_mem_normalizer {R : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (R : Set G)) :
-    g ∈ Subgroup.normalizer (thompsonJ R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  have h := B6.thompsonJ_conjSub R g
-  have hg' : R.map (MulAut.conj g).toMonoidHom = R := hg
-  change thompsonJ (R.map (MulAut.conj g).toMonoidHom) =
-    (thompsonJ R).map (MulAut.conj g).toMonoidHom at h
-  rw [hg'] at h
-  exact h.symm
-
 theorem ffJ_eq_of_four (h51 : AsB51) {T K Kh W : Subgroup G}
     {e : O2Q Kh ≃* alternatingGroup (Fin 7)} (pk : A7Pack T K Kh W e)
     (hSQ : SQTKGroup ↥(Kh ⊔ T)) (hJW : ¬ thompsonJ T ≤ Subgroup.centralizer (W : Set G))
@@ -182,7 +170,7 @@ theorem ffJ_eq_of_four (h51 : AsB51) {T K Kh W : Subgroup G}
   have hYK : Kh ⊔ T ≤ Subgroup.normalizer (Kh : Set G) := sup_le Subgroup.le_normalizer pk.T_le
   have hY2 : ∀ y ∈ Kh ⊔ T, ∃ e : ℕ, y ^ 2 ^ e ∈ Kh :=
     InternalSec.two_of_sup pk.sylow.2.1 pk.T_le
-  have hSQK : SQTKGroup ↥Kh := K8.sqtkGroup_of_le hSQ le_sup_left
+  have hSQK : SQTKGroup ↥Kh := InternalSec.sqtkGroup_mono hSQ le_sup_left
   have hKW : ¬ Kh ≤ Subgroup.centralizer (W : Set G) := fun h =>
     pk.not_le_centralizer (h.trans (Subgroup.centralizer_le fun x hx => pk.U_le hx))
   have hKhW : Kh ≤ Subgroup.normalizer (W : Set G) := le_sup_left.trans pk.red.2.1
@@ -214,7 +202,7 @@ theorem ffJ_eq_of_four (h51 : AsB51) {T K Kh W : Subgroup G}
         obtain ⟨π, hπ⟩ := hsym
         have hGk : Nat.card ↥(ffJ (autOn (Kh ⊔ T) W)) = k.factorial := by
           rw [← Nat.card_congr (Equiv.ofBijective π
-            ⟨FFC.injective_of_faithful_sec (FFC.symDn_faithful hk5) hπ, hπ.1⟩)]
+            ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful hk5) hπ, hπ.1⟩)]
           exact (Nat.card_perm (α := Fin k)).trans (by rw [Nat.card_fin])
         rw [hGk] at h2520
         have hU := G64.RealizesVia.card_eq hπ
@@ -227,9 +215,9 @@ theorem ffJ_eq_of_four (h51 : AsB51) {T K Kh W : Subgroup G}
       · obtain ⟨F, _, _, hF, π, hπ⟩ := hg2
         have hcard2 : Nat.card ↥(ffJ (autOn (Kh ⊔ T) W)) =
             Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-          have := FFC.charP_two_of_card_pow hF
+          have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
           exact (Nat.card_congr (Equiv.ofBijective π
-            ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+            ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
         rw [hcard2, card_quasithinG2_1527d hF, hF] at h2520
         norm_num at h2520
   · exfalso
@@ -290,7 +278,7 @@ theorem le_normalizer_thompsonJ_of_four (h51 : AsB51)
     have h2 : (QuotientGroup.mk t : O2Q Kh) = QuotientGroup.mk k := e.injective hq
     rw [QuotientGroup.eq] at h2
     have h3 : ((t⁻¹ * k : ↥Kh) : G) ∈ pCoreOf 2 Kh := by
-      rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore]
       exact ⟨_, h2, rfl⟩
     have htT : (t : G) ∈ T := (Subgroup.mem_subgroupOf.mp ht).1
     have e1 : Kh.subtype k = t * ((t⁻¹ * k : ↥Kh) : G) := by simp
@@ -309,7 +297,7 @@ theorem le_normalizer_thompsonJ_of_four (h51 : AsB51)
     rw [MonoidHom.mem_ker]
     ext u
     have hyO : (y : G) ∈ pCoreOf 2 Kh := by
-      rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore]
       exact ⟨y, hy, rfl⟩
     have h1 : (u : G) * y = y * u := Subgroup.mem_centralizer_iff.mp (pk.pCoreOf_le hyO) u u.2
     show (y : G) * u * (y : G)⁻¹ = u
@@ -498,7 +486,7 @@ theorem le_normalizer_thompsonJ_of_four (h51 : AsB51)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hdE hdC ⊢
     rw [hR, Subgroup.map_sup, hdE, hdC]
   intro d hd
-  rw [← B6.thompsonJ_eq_of_le hJR hRT]
+  rw [← GammaExtra.thompsonJ_eq_of_le hJR hRT]
   exact mem_normalizer_thompsonJ_of_mem_normalizer (hDR hd)
 
 end FourSide

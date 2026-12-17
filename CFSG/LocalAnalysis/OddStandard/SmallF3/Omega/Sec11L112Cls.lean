@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L112Perm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,11 +26,6 @@ theorem map_cls (h : Sec11Perm A M Alt φ) (v : Fin 6 → ZMod 2) : φ (sec11Cls
   · rfl
 
 end Sec11Perm
-
-theorem sec11_vec_eq_of_add_eq_zero {x y : Fin 6 → ZMod 2} (h : x + y = 0) : x = y := by
-  have key : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
-  funext i
-  exact key _ _ (congrFun h i)
 
 theorem sec11_cls_of_card [Finite G] {A M : Subgroup G} {Alt : Subgroup (Equiv.Perm (Fin 6))}
     {φ : (Fin 6 → ZMod 2) → G} (hm : Sec11Perm A M Alt φ)

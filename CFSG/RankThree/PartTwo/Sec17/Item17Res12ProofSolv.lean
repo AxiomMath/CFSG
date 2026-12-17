@@ -137,7 +137,7 @@ theorem two_dvd_card_perfectResidual {K : Subgroup G}
   have hKQ : K ≤ Subgroup.normalizer (Q : Set G) := fun k hk =>
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y₀ (hcen hk).1
   have hle : Q.subgroupOf K ≤ CFSG.pCore 2 ↥K := by
-    refine CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup ⟨fun n hn g => ?_⟩
+    refine Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup ⟨fun n hn g => ?_⟩
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₀).comap_subtype (K := K))
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have := (Subgroup.mem_normalizer_iff.mp (hKQ g.2) n).mp hn

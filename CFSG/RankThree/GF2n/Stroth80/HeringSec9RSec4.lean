@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9RStmt
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Line
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -193,19 +197,6 @@ theorem stab9_fix_e1 {X : Matrix.SpecialLinearGroup (Fin 2) K}
   intro i j
   fin_cases i <;> fin_cases j <;> simp [stab9U, h0, h1, h11]
 
-omit [Finite K] [CharP K 2] in
-theorem stab9_exists_mu (h4 : 4 ≤ Nat.card K) : ∃ μ : K, μ ≠ 0 ∧ μ ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hsurj : Function.Surjective (fun i : Fin 2 => if i = 0 then (0 : K) else 1) := by
-    intro y
-    by_cases hy : y = 0
-    · exact ⟨0, by simp [hy]⟩
-    · exact ⟨1, by simp [hcon y hy]⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  simp only [Nat.card_fin] at hle
-  omega
-
 theorem sl2_stab_data (h4 : 4 ≤ Nat.card K) {w₀ : Fin 2 → K} (hw₀ : w₀ ≠ 0) :
     Nat.card {A : Matrix.SpecialLinearGroup (Fin 2) K //
         (A : Matrix (Fin 2) (Fin 2) K) *ᵥ w₀ = w₀} ≤ Nat.card K ∧
@@ -308,13 +299,6 @@ theorem sl2_stab_data (h4 : 4 ≤ Nat.card K) {w₀ : Fin 2 → K} (hw₀ : w₀
         (g * stab9T μ hμ0 * g⁻¹)⁻¹) := by group
 
 omit [Finite K] [CharP K 2] in
-theorem matrix_eq_of_mulVec_eq {A B : Matrix (Fin 2) (Fin 2) K}
-    (h : ∀ w : Fin 2 → K, A *ᵥ w = B *ᵥ w) : A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
-omit [Finite K] [CharP K 2] in
 theorem ActsNat.exists_hom
     {H : Subgroup (Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K)}
     {Φ : (Fin 2 → K) →ₗ[K] Matrix (Fin 2) (Fin 2) K} (hA : ActsNat H Φ) :
@@ -330,7 +314,7 @@ theorem ActsNat.exists_hom
   have huniq : ∀ g g' : Matrix.SpecialLinearGroup (Fin 2) K,
       (∀ w, Φ ((g : Matrix (Fin 2) (Fin 2) K) *ᵥ w) = Φ ((g' : Matrix (Fin 2) (Fin 2) K) *ᵥ w)) →
       g = g' := fun g g' h =>
-    Subtype.ext (matrix_eq_of_mulVec_eq fun w => hA.inj (h w))
+    Subtype.ext (mat_ext_of_mulVec fun w => hA.inj (h w))
   refine ⟨{ toFun := ε
             map_one' := ?_
             map_mul' := ?_ }, hε, ?_⟩
@@ -410,7 +394,7 @@ theorem sec4_core {hc : Ctx M Q Z B} {X Y : Subgroup G}
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (X.inv_mem hx)) (Subgroup.mem_sup_right hl)
   have hSX : Q.relIndex S = Nat.card Z := by
-    have h1 : X.relIndex (L ⊔ X) = X.relIndex L := relIndex_sup_right_of_le_normalizer hLX
+    have h1 : X.relIndex (L ⊔ X) = X.relIndex L := Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hLX
     have hLXS : L ⊔ X = S ⊔ X := by
       refine le_antisymm (sup_le ?_ le_sup_right) (sup_le ?_ le_sup_right)
       · intro l hl
@@ -423,7 +407,7 @@ theorem sec4_core {hc : Ctx M Q Z B} {X Y : Subgroup G}
         rw [sup_comm] at h1
         exact h1
     have h2 : X.relIndex (S ⊔ X) = X.relIndex S :=
-      relIndex_sup_right_of_le_normalizer (hSY.trans hYX)
+      Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' (hSY.trans hYX)
     have h3 : X.relIndex S = Q.relIndex S := by
       unfold Subgroup.relIndex
       congr 1
@@ -612,7 +596,7 @@ theorem sec4_model (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     obtain ⟨e, -, he, -⟩ := hc.hyp.cp
     exact charP_two_of_card_eq_two_pow (hK.trans he)
   have hq4 : 4 ≤ Nat.card K := hK ▸ hc.hyp.q4
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four hq4
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq4
   have : Nonempty (Fin 2 ⊕ Fin 2) := ⟨Sum.inl 0⟩
   have h3 : 3 ≤ Module.finrank K (Fin 2 ⊕ Fin 2 → K) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]

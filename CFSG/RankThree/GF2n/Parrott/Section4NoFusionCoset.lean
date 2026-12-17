@@ -62,7 +62,7 @@ private theorem exists_sylow_normalizer_le_H_of_mem_J (h : Tim79a.ParrottHyp z)
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hj2 hx.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hj2 hx.2 with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hx.1) hjc
   have hWc : Nat.card (centerIn (J z) ⊔ Subgroup.zpowers j : Subgroup G) = 8 := by

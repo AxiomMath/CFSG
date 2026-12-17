@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3AM710Cls
 public import CFSG.ClassicalInvolution.SmallCases.A7Q3B
 public import CFSG.ClassicalInvolution.SmallCases.A7T22H51
 public import CFSG.ClassicalInvolution.SmallCases.A7T22ZStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -169,7 +170,7 @@ theorem exists_tq_of_mem_B' (h : A7T22.Hyp22G Ω K K' K₃ z u₁ u₂ u₃) {c 
 
 theorem hyp51At_vertex_z (d : A7T22.Hyp22G Ω K K' K₃ z u₁ u₂ u₃) :
     Hyp51At (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) z := by
-  have hzB : z ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := T7B.mem_closure_snd
+  have hzB : z ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := mem_closure_snd
   have hLV : K ∈ twinSet Ω K := mem_twinSet_self d.mem d.hz
   exact A7Q.Vertex.hyp51At_of_triangle d.hz.sq d.hz.ne_one (d.B_le_centralizer_of_mem hzB)
     (d.subn K hLV) (d.subn K' d.hK') (d.subn K₃ d.hK₃)
@@ -177,7 +178,7 @@ theorem hyp51At_vertex_z (d : A7T22.Hyp22G Ω K K' K₃ z u₁ u₂ u₃) :
     (d.comm_le_oddCore_centralizer d.hK' d.hK₃ d.hK₃K'.symm)
     (d.comm_le_oddCore_centralizer hLV d.hK₃ d.hK₃K.symm)
     (Subgroup.mul_mem_sup d.hu₁.1 d.hu₂.1) (Subgroup.mul_mem_sup d.hu₂.1 d.hu₃.1)
-    (Subgroup.mul_mem_sup d.hu₁.1 d.hu₃.1) T7B.mem_closure_fst T7B.mem_closure_thd
+    (Subgroup.mul_mem_sup d.hu₁.1 d.hu₃.1) mem_closure_fst mem_closure_thd
     d.mem_B_13 d.sq_12 d.sq_23 d.sq_13 d.mul_ne_one d.mul_ne_one_ne_z_23.1
     d.mul_ne_one_ne_z_13.1 d.mul_ne_z d.mul_ne_one_ne_z_23.2 d.mul_ne_one_ne_z_13.2
 
@@ -243,7 +244,7 @@ theorem hyp51B_of_fourth_twin (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwinInO2 r n)
     · exact tz
     · exact (Balance.Bootstrap.trivialOnQuot K₄).mul_mem t2 t3
   refine ⟨d.isElemAbelian_B, d.natCard_B, fun c hc hc1 => ?_⟩
-  have hzB : t ∈ Subgroup.closure ({u₁ * u₂, t, u₂ * u₃} : Set Y) := T7B.mem_closure_snd
+  have hzB : t ∈ Subgroup.closure ({u₁ * u₂, t, u₂ * u₃} : Set Y) := mem_closure_snd
   by_cases hcz : c = t
   · rw [hcz]
     exact hyp51At_vertex_z d

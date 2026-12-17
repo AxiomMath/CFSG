@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.PropA.JFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -83,7 +84,7 @@ theorem pa450010_K_of {b : Bool} {k cnt kY cntY : ℕ}
     exact (hmemY _).2 ⟨q', hq', e⟩
   refine ⟨hKeq, ?_, hYeq, hcardY, ?_⟩
   · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hJK, hKeq]
-    refine pa450010_le_normalizer ?_
+    refine CFSG.pa450010_le_normalizer ?_
     rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
     exact conjInK_spec (by norm_num) hxJ hmemJ hg hgi hgJ hKJ i hi j hj
   · obtain ⟨p, hp, q, hq, e⟩ := commToK_spec (by norm_num) hxK hxY pa450010_prepX hG3

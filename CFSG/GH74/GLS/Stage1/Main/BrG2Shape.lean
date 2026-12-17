@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylModel
 public import CFSG.GH74.GLS.IVK.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -134,38 +137,14 @@ theorem shape_card_four {U : Subgroup X} (hc : Nat.card U = 4) {p q r s : X} (hp
   have : u ∈ ({p, q, r, s} : Set X) := heq ▸ hu
   simpa using this
 
-theorem shape_mem_sup {H K : Subgroup X} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : X}
-    (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, K.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, H.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := hx
-    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := hy
-    refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-    have := hc h₂ hh₂ k₁ hk₁
-    calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-      _ = h₁ * (h₂ * k₁) * k₂ := by rw [← this]
-      _ = h₁ * h₂ * (k₁ * k₂) := by group
-  | inv x _ hx =>
-    obtain ⟨h, hh, k, hk, rfl⟩ := hx
-    refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-    have hcm : Commute h k := hc h hh k hk
-    rw [mul_inv_rev]
-    exact (Commute.inv_inv hcm).eq.symm
-
 theorem shape_data (h : ShapeConds S A a t y n) : ShapeData n a (t⁻¹ * a * t) t y := by
   obtain ⟨ha, hA, hab, hcomm, htt, hyy, hty, ht1, hy1, hty', hAty, hyA, hS⟩ := h
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
   have hsemi : SemiconjBy t⁻¹ a (t⁻¹ * a * t) := (mul_inv_cancel_right (t⁻¹ * a) t).symm
   have hb_ord : orderOf (t⁻¹ * a * t) = 2 ^ n := by rw [← hsemi.orderOf_eq, ha]
-  have ha_mem : a ∈ A := by rw [hA]; exact mem_sup_left (mem_zpowers a)
-  have hb_mem : t⁻¹ * a * t ∈ A := by rw [hA]; exact mem_sup_right (mem_zpowers _)
+  have ha_mem : a ∈ A := by rw [hA]; exact Subgroup.mem_sup_left (mem_zpowers a)
+  have hb_mem : t⁻¹ * a * t ∈ A := by rw [hA]; exact Subgroup.mem_sup_right (mem_zpowers _)
   exact
     { a_pow := by rw [← ha]; exact pow_orderOf_eq_one a
       b_pow := by rw [← hb_ord]; exact pow_orderOf_eq_one _
@@ -210,8 +189,8 @@ theorem shape_core (h : ShapeConds S A a t y n) :
       simp only [cycHom_intCast]
     · rintro ⟨i, j, rfl⟩
       rw [h.2.1]
-      exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers a) i))
-        (mem_sup_right (zpow_mem (mem_zpowers _) j))
+      exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers a) i))
+        (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) j))
   · intro x hx x' hx'
     rw [shape_A_eq h] at hx hx'
     obtain ⟨z, rfl⟩ := hx
@@ -222,8 +201,8 @@ theorem ShapeConds.le_S (h : ShapeConds S A a t y n) : A ≤ S ∧ t ∈ S ∧ y
   have hS := h.2.2.2.2.2.2.2.2.2.2.2.2
   refine ⟨?_, ?_, ?_⟩
   · rw [hS]; exact le_sup_left.trans le_sup_left
-  · rw [hS]; exact mem_sup_left (mem_sup_right (mem_zpowers t))
-  · rw [hS]; exact mem_sup_right (mem_zpowers y)
+  · rw [hS]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t))
+  · rw [hS]; exact Subgroup.mem_sup_right (mem_zpowers y)
 
 theorem ShapeConds.A_comm (h : ShapeConds S A a t y n) : ∀ x ∈ A, ∀ x' ∈ A, x * x' = x' * x :=
   (shape_core h).choose_spec.2.2.2.2
@@ -238,7 +217,7 @@ theorem ShapeConds.decomp (h : ShapeConds S A a t y n) {s : X} (hs : s ∈ S) :
   rw [hD.lift_apply]
   have hxA : hD.fN z ∈ A := by rw [shape_A_eq h]; exact ⟨z, rfl⟩
   have hw : hD.fH w ∈ zpowers t ⊔ zpowers y := by rw [← hD.fH_range]; exact ⟨w, rfl⟩
-  obtain ⟨p, hp, q, hq, hpq⟩ := shape_mem_sup (fun p hp q hq => by
+  obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_comm (fun p hp q hq => by
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hp
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hq
     exact (hD.ty.zpow_zpow i j).eq) hw
@@ -246,7 +225,7 @@ theorem ShapeConds.decomp (h : ShapeConds S A a t y n) {s : X} (hs : s ∈ S) :
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hq
   refine ⟨hD.fN z, hxA, ?_⟩
   rw [hpq]
-  rcases zpow_eq_one_or_self htt i with hk | hk <;> rcases zpow_eq_one_or_self hyy j with hl | hl
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt i with hk | hk <;> rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hyy j with hl | hl
   · left; rw [hk, hl, mul_one, mul_one]
   · right; right; left; rw [hk, hl, one_mul]
   · right; left; rw [hk, hl, mul_one]
@@ -359,7 +338,7 @@ theorem ShapeConds.central_invols (h : ShapeConds S A a t y n) (hn : 2 ≤ n) {M
   obtain ⟨hao, -, -, -, htt, hyy, -, -, hy1, -, hAty, hyA, hS⟩ := h
   have hyA' : y ∉ A := by
     intro hy
-    have : y ∈ A ⊓ (zpowers t ⊔ zpowers y) := ⟨hy, mem_sup_right (mem_zpowers y)⟩
+    have : y ∈ A ⊓ (zpowers t ⊔ zpowers y) := ⟨hy, Subgroup.mem_sup_right (mem_zpowers y)⟩
     rw [hAty] at this
     exact hy1 (mem_bot.1 this)
   have hyM : y ∈ M := hinv y hyS (orderOf_eq_prime (by rw [pow_two]; exact hyy) hy1)
@@ -483,7 +462,7 @@ theorem ShapeConds.center_le (h : ShapeConds S A a t y n) (hn : 2 ≤ n) :
       rw [← zpow_natCast]
       push_cast
       rfl
-    rcases zpow_eq_one_or_self hζζ c with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hζζ c with h1 | h1
     · exact Or.inl (by rw [hgz, h1])
     · exact Or.inr (by rw [hgz, h1])
   ·

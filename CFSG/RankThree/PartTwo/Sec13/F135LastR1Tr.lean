@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastR2
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR4Card
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofAct
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -24,7 +28,7 @@ theorem r1f_pi_surj {G : Type} [Group G] {D : Subgroup G} (v : Additive (D ⧸ f
 theorem r1f_e_eq {G : Type} [Group G] {D : Subgroup G} (n : Subgroup.normalizer (D : Set G))
     (d : D) :
     ((d * D.normalizerMonoidHom n d⁻¹ : D) : G) = ⁅(d : G), (n : G)⁆ := by
-  simp only [Subgroup.coe_mul, normalizerMonoidHom_coe, Subgroup.coe_inv, commutatorElement_def,
+  simp only [Subgroup.coe_mul, CFSG.actN_mk_coe, Subgroup.coe_inv, commutatorElement_def,
     mul_assoc]
 
 theorem r1f_e_mem {G : Type} [Group G] {D : Subgroup G} (n : Subgroup.normalizer (D : Set G))
@@ -152,7 +156,7 @@ theorem r1f_lift {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {D : S
     have hb' : (⟨t ^ k, hb⟩ : Subgroup.zpowers t) = ⟨t, Subgroup.mem_zpowers t⟩ ^ k :=
       Subtype.ext (by simp)
     rw [hb', map_zpow]
-    exact zpow_apply_eq_self_of_apply_eq_self hfixa k
+    exact zpow_apply_eq_self hfixa k
   rw [hset] at hmem
   obtain ⟨c, hc, hcx⟩ := hmem
   refine ⟨c, ?_, ?_⟩
@@ -266,7 +270,7 @@ theorem r1_cu_transfer {G : Type} [Group G] [Finite G] {L : Subgroup G} {p : ℕ
     obtain ⟨c, hc, hcfix⟩ := r1f_lift hDp hp2 htN2 _ hfix
     have hcu : Commute (u : G) (c : G) := by
       have h1 : (tN : G) * (c : G) * (tN : G)⁻¹ = (c : G) := by
-        rw [← normalizerMonoidHom_coe]
+        rw [← actN_mk_coe]
         exact congrArg Subtype.val hcfix
       exact mul_inv_eq_iff_eq_mul.1 h1
     have hcz : Commute (u : G) (z : G) := huz

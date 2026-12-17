@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec16.Item1617StepsProofCore
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail19
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -32,25 +35,6 @@ namespace Proof168Res5
 open Sec16.Proof165
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G}
-
-theorem exists_involution {P : Subgroup G} (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥) :
-    ∃ t ∈ P, t ≠ 1 ∧ t ^ 2 = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hP1 (Subgroup.eq_bot_of_card_eq P (by rw [hk, pow_zero]))
-  have h2 : 2 ∣ Nat.card P := by
-    rw [hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥P) 2 h2
-  refine ⟨x, x.2, fun h1 => ?_, ?_⟩
-  · have : x = 1 := Subtype.ext h1
-    rw [this, orderOf_one] at hx
-    omega
-  · have := pow_orderOf_eq_one x
-    rw [hx] at this
-    exact congrArg Subtype.val this
 
 omit [Finite G] in
 theorem le_of_fusionIsSylowIn {I T P : Subgroup G} (hT : CFSG.Open.fusionIsSylowIn 2 T I)
@@ -102,9 +86,9 @@ theorem eq_of_involutions (h : Empty168 G A c L) (h138 : Item138N) (h1612 : Step
       ((ρ ⟨g, hg⟩ l : ↥L) : G) = g * l * g⁻¹ := fun g hg l => rfl
   set D : Subgroup ↥L := (A ⊓ L).subgroupOf L with hD
   have hDab : CFSG.Assembly.IsElemAbelian 3 D :=
-    Proof1617.isElemAbelian_subgroupOf
-      (Sec16.Proof169.isElemAbelian_of_le hR.isElemAbelian inf_le_left) L
-  have hD9 : Nat.card D = 9 := by rw [hD, Proof1617.card_subgroupOf_of_le inf_le_right, h9]
+    Open.IsElemAbelian.subgroupOf
+      (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hR.isElemAbelian inf_le_left) L
+  have hD9 : Nat.card D = 9 := by rw [hD, natCard_subgroupOf inf_le_right, h9]
   have hfix : ∀ (t : G) (ht : t ∈ T) (d : ↥L), d ∈ D → ρ ⟨t, hTN t ht⟩ d = d := by
     intro t ht d hd
     apply Subtype.ext
@@ -207,14 +191,14 @@ theorem oneZero168_of_noE4 (h : Empty168 G A c L) (h138 : Item138N) (h1612 : Ste
   have hI₁P : I₁ ≤ Subgroup.normalizer (P₁ : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I₁
   have hP₁T : P₁ ≤ T := le_of_fusionIsSylowIn hT₁ hP₁2 hP₁I hI₁P
-  obtain ⟨t, htP, ht1, ht2⟩ := exists_involution hP₁2 hI₁.prop.1.2
+  obtain ⟨t, htP, ht1, ht2⟩ := exists_involution_of_ne_bot hP₁2 hI₁.prop.1.2
   have htT : t ∈ T := hP₁T htP
   have huniq' : ∀ s ∈ T, s ≠ 1 → s ^ 2 = 1 → ∀ s' ∈ T, s' ≠ 1 → s' ^ 2 = 1 → s = s' :=
     fun s hs hs1 hs2 s' hs' hs'1 hs'2 => huniq s hs hs1 hs2 s' hs' hs'1 hs'2
   set C := Subgroup.zpowers t with hCdef
   have hfixN : ∀ g : G, g * t * g⁻¹ = t → g ∈ Subgroup.normalizer (C : Set G) := by
     intro g hg
-    refine centralizer_singleton_le_normalizer_zpowers t ?_
+    refine ggCentralizer_le_normalizer_zpowers t ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc g * t = g * t * g⁻¹ * g := by group
       _ = t * g := by rw [hg]
@@ -239,7 +223,7 @@ theorem oneZero168_of_noE4 (h : Empty168 G A c L) (h138 : Item138N) (h1612 : Ste
     hI₁.2 hD3 (le_delta hI₁Q hI₁C)
   have hJ : I₂ ⊓ Subgroup.normalizer (T : Set G) ≤ I₁ := by
     have hAJ : A ≤ Subgroup.normalizer ((I₂ ⊓ Subgroup.normalizer (T : Set G) : Subgroup G) :
-        Set G) := le_normalizer_inf hI₂.prop.1.1.2 (hAT.trans Subgroup.le_normalizer)
+        Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hI₂.prop.1.1.2 (hAT.trans Subgroup.le_normalizer)
     exact (le_delta (mem_scriptQ_of_le hI₂Q inf_le_left hAJ) (inf_le_right.trans hNTC)).trans hDI₁
   have hT₂ : CFSG.Open.fusionIsSylowIn 2 T I₂ := by
     refine ⟨hT.1.trans hYI₂, hT2, fun P hPI hP2 hTP => ?_⟩
@@ -255,7 +239,7 @@ theorem oneZero168_of_noE4 (h : Empty168 G A c L) (h138 : Item138N) (h1612 : Ste
   have hI₂P : I₂ ≤ Subgroup.normalizer (P₂ : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I₂
   have hP₂T : P₂ ≤ T := le_of_fusionIsSylowIn hT₂ hP₂2 hP₂I hI₂P
-  obtain ⟨s, hsP, hs1, hs2⟩ := exists_involution hP₂2 hI₂.prop.1.2
+  obtain ⟨s, hsP, hs1, hs2⟩ := exists_involution_of_ne_bot hP₂2 hI₂.prop.1.2
   have hst : s = t := huniq' s (hP₂T hsP) hs1 hs2 t htT ht1 ht2
   rw [hst] at hsP
   have hI₂C : I₂ ≤ Subgroup.normalizer (C : Set G) := fun g hg =>

@@ -10,6 +10,13 @@ public import CFSG.Quasithin.Background.F6F613Basic
 public import CFSG.RankThree.PartOne.KF.ClsCenter
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem12
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -71,9 +78,6 @@ theorem isThreeCycle_c3 : c3.IsThreeCycle := by
 theorem orderOf_c3 : orderOf c3 = 3 := isThreeCycle_c3.orderOf
 
 theorem c3_mem_alt : c3 ∈ alternatingGroup (Fin 8) := isThreeCycle_c3.mem_alternatingGroup
-
-theorem orderOf_swap01 : orderOf (swap (0 : Fin 8) 1) = 2 :=
-  orderOf_eq_prime (by decide) (by decide)
 
 theorem sym3_le_closure :
     sym3 ≤ Subgroup.closure {swap (0 : Fin 8) 1, swap (1 : Fin 8) 2} := by
@@ -157,9 +161,6 @@ theorem d3_mem_alt : d3 ∈ alternatingGroup (Fin 8) := by
     sign_swap (show (2 : Fin 8) ≠ 3 by decide)]
   rfl
 
-theorem alt8_nonabelian : ∃ a b : ↥(alternatingGroup (Fin 8)), a * b ≠ b * a :=
-  ⟨⟨c3, c3_mem_alt⟩, ⟨d3, d3_mem_alt⟩, fun h => absurd (congrArg Subtype.val h) (by decide)⟩
-
 @[expose] noncomputable def toHeart : D8 →* Multiplicative (AltHeart 8) :=
   QuotientGroup.lift (natKer 8) (C124.altHeartHom 8) (by
     intro x hx
@@ -210,16 +211,6 @@ theorem toHeart_dAct (σ : Perm (Fin 8)) (d : D8) (x : ↥(CFSG.QuasithinUnique.
   have := h3 (σ⁻¹ i) (σ⁻¹ j)
   simpa [permWeight] using this
 
-theorem card_evenWeight_three : Nat.card (CFSG.QuasithinUnique.evenWeight 3) = 4 := by
-  classical
-  have h : Nat.card (CFSG.QuasithinUnique.evenWeight 3) =
-      Nat.card {x : Fin 3 → ZMod 2 // ∑ i, x i = 0} := by
-    apply Nat.card_congr
-    exact Equiv.subtypeEquivRight
-      (fun x => by simp [CFSG.QuasithinUnique.evenWeight, AddMonoidHom.mem_ker])
-  rw [h, Nat.card_eq_fintype_card, Fintype.card_subtype]
-  decide
-
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
 omit [IsMulCommutative ↥V] in
@@ -268,15 +259,6 @@ theorem inf_centralizer_eq_pCoreOf (hH : Hyp126 G T L V)
     _ = pCoreOf 2 L := by
         rw [hsub]
         rfl
-
-omit [Finite G] in
-theorem actsAs_one_of_mem_centralizer (F : Frame126 T L V) {x : G}
-    (hx : x ∈ Subgroup.centralizer (V : Set G)) : ActsAs F x 1 := by
-  intro v w hw
-  have : w = v := Subtype.ext (by
-    rw [hw, ← Subgroup.mem_centralizer_iff.1 hx v v.2]
-    group)
-  rw [this, dAct_one]
 
 omit [Finite G] [IsMulCommutative ↥V] in
 theorem five_le_card {α : Type*} [Fintype α] [DecidableEq α] {a b c d e : α}
@@ -341,7 +323,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
   have hRQ : ¬ R ≤ Q := fun h => hN (by
     rw [le_antisymm h hQR]
     exact normalizer_Qv_le_M h331 h1222 hH)
-  obtain ⟨r, hr, hrQ⟩ := IsConcreteLE.not_le_iff_exists.1 hRQ
+  obtain ⟨r, hr, hrQ⟩ := not_le_iff_exists_mem_notMem.1 hRQ
   have hrσ : ActsAs F r (swap 0 1) := by
     rcases hRact r hr with h | h
     · exact absurd (hmemQ r (hRX0 hr) h) hrQ
@@ -368,7 +350,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
   have hXN : X ≤ Subgroup.normalizer (L : Set G) := hXLT.trans hXL
   have hXNV : X ≤ Subgroup.normalizer (V : Set G) := hXLT.trans hXV
   have hQX : Q ≤ X := fun q hq =>
-    (hmemX (hQLT hq) (actsAs_one_of_mem_centralizer F (hQC hq))).2 (one_mem _)
+    (hmemX (hQLT hq) (S126L1e.actsAs_one_of_mem F (hQC hq))).2 (one_mem _)
   have hRX : R ≤ X := fun x hx => by
     rcases hRact x hx with h | h
     · exact (hmemX (hRX0 hx) h).2 (one_mem _)
@@ -407,7 +389,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
     · rw [Subgroup.zpowers_le]
       exact (S126L20c.mem_range_nu F hH hRN hRNV).2 ⟨r, hr, hrσ⟩
   have hcardR : Nat.card R = Nat.card Q * 2 := by
-    rw [S126L20c.card_eq_mul F hH hRN hRNV, hRC, hrangeR, Nat.card_zpowers, orderOf_swap01]
+    rw [S126L20c.card_eq_mul F hH hRN hRNV, hRC, hrangeR, Nat.card_zpowers, orderOf_swap_zero_one]
   have hQpos : 0 < Nat.card Q := Nat.card_pos
   have hRXrel : R.relIndex X = 3 := by
     have h := Subgroup.relIndex_mul_card R X
@@ -424,7 +406,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
     rw [hcardX, hk]
     ring
   have hXsq : IsSQTKIn X := F6.isSQTKIn_of_card_eq_two_pow_mul_three hcardX'
-  have hXsolv : Group.IsSolvable ↥X := F6.isSolvable_of_card_eq_two_pow_mul_three hcardX'
+  have hXsolv : Group.IsSolvable ↥X := zb_isSolvable_of_card hcardX'
   have hQO : Q ≤ pCoreOf 2 X := le_pCoreOf_of_le_normalizer 2 hQX (hXLT.trans hLTQ) hQ2
   have hXchar : CFSG.QuasithinUnique.CharTwo X := by
     rintro x ⟨hxX, hxC⟩
@@ -436,7 +418,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
   · exfalso
     obtain ⟨C, hCR, hC1, hCchar, hXC'⟩ := hcase
     have hNRC : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (C : Set G) :=
-      CFSG.QuasithinUnique.normalizer_le_normalizer_of_characteristic hCR hCchar
+      CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCR hCchar
     set Y := X ⊔ ((L ⊔ T) ⊓ Gv v) with hYdef
     have hYC : Y ≤ Subgroup.normalizer (C : Set G) :=
       sup_le hXC' ((le_normalizer_pCoreOf 2 ((L ⊔ T) ⊓ Gv v)).trans hNRC)
@@ -505,7 +487,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
     refine iSup_le fun C => iSup_le fun hCR => iSup_le fun hC1 => iSup_le fun hCchar => ?_
     have hRC' : R ≤ X ⊓ Subgroup.normalizer (C : Set G) := le_inf hRX
       (Subgroup.le_normalizer.trans
-        (CFSG.QuasithinUnique.normalizer_le_normalizer_of_characteristic hCR hCchar))
+        (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCR hCchar))
     have hmul := Subgroup.relIndex_mul_relIndex R (X ⊓ Subgroup.normalizer (C : Set G)) X hRC'
       inf_le_left
     rw [hRXrel] at hmul
@@ -536,7 +518,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
   have hL₁X : L₁ ≤ X := hblock.2.1
   have hL₁L : L₁ ≤ L := (C1Pack.isShort2_eq_oTwoUpper hsh).le.trans
     ((oTwoUpper_mono (hL₁X.trans hXLT)).trans
-      (oTwoUpper_le_of_pow_mem fun g hg => E1.exists_pow_mem_of_mem_sup hT2 hTL hg))
+      (oTwoUpper_le_of_pow_mem fun g hg => RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hT2 hTL hg))
   have hLeven : ∀ x ∈ L, ∀ σ : Perm (Fin 8), ActsAs F x σ → σ ∈ alternatingGroup (Fin 8) := by
     intro x hx σ hσ
     have h1 := S126L19a.actsAs_psi F hH ⟨x, hx⟩
@@ -558,7 +540,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
     obtain ⟨m, hm⟩ := h2.exists_card_eq
     rw [hm] at hdvd
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd) (by norm_num)
-  obtain ⟨x₁, hx₁, hx₁Q⟩ := IsConcreteLE.not_le_iff_exists.1 hL₁Q
+  obtain ⟨x₁, hx₁, hx₁Q⟩ := not_le_iff_exists_mem_notMem.1 hL₁Q
   have hx₁1 : νX ⟨x₁, hL₁X hx₁⟩ ≠ 1 := fun h => hx₁Q (by
     rw [hQeq]
     exact ⟨hXLT (hL₁X hx₁), (S126L20c.nu_eq_one_iff F hH hXN hXNV _).1 h⟩)
@@ -654,11 +636,11 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
   obtain ⟨hO, -, -, -, -, -⟩ := VolI.asC113c_holds G L₁ R hsylL hRNL₁ hsh 3 (Or.inl rfl) hA3
   set U := CFSG.QuasithinUnique.blockU L₁ with hUdef
   have hL₁NU : L₁ ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_commutator_of_le
+    le_normalizer_commutator_of_le_normalizer₂
       (Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 L₁))
       Subgroup.le_normalizer
   have hDNU : R ⊓ Subgroup.centralizer (L₁ : Set G) ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_commutator_of_le
+    le_normalizer_commutator_of_le_normalizer₂
       ((inf_le_left.trans hRNL₁).trans (normalizer_le_normalizer_pCoreOf 2 L₁))
       (inf_le_left.trans hRNL₁)
   have hQU : ∀ q ∈ Q, ⁅q, l₁⁆ ∈ U := by
@@ -666,7 +648,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
     have hq' : q ∈ U ⊔ (R ⊓ Subgroup.centralizer (L₁ : Set G)) := by
       rw [← hO, hXeq]
       exact hQO hq
-    obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hDNU hq'
+    obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hDNU hq'
     have hbl : l₁ * b = b * l₁ := Subgroup.mem_centralizer_iff.1 hb.2 l₁ hl₁
     have e : ⁅a * b, l₁⁆ = a * (l₁ * a⁻¹ * l₁⁻¹) := by
       rw [commutatorElement_def]
@@ -677,10 +659,10 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
     exact U.mul_mem ha ((Subgroup.mem_normalizer_iff.1 (hL₁NU hl₁) _).1 (U.inv_mem ha))
   have hU4 : Nat.card ↥U = 4 := by
     obtain ⟨-, -, -, β, hβs, hβk, -⟩ := id hA3
-    rw [VolI.blockZ_eq_bot_of_alt3 hsh hA3, Subgroup.bot_subgroupOf] at hβk
+    rw [QuasithinUnique.L246C127.Deg.blockZ_eq_bot_of_alt3 hsh hA3, Subgroup.bot_subgroupOf] at hβk
     have hβi : Function.Injective β := (MonoidHom.ker_eq_bot_iff β).1 hβk
     rw [Nat.card_congr (Equiv.ofBijective β ⟨hβi, hβs⟩)]
-    exact card_evenWeight_three
+    exact zb_card_evenWeight_three
   have hl₁N : l₁ ∈ Subgroup.normalizer (V : Set G) := hXNV hl₁X
   have hcomm : ∀ (w : ↥V) (i : Fin 8), F.β w = QuotientGroup.mk (pe i 3) →
       ∃ hc : ⁅(w : G), l₁⁆ ∈ V, F.β ⟨_, hc⟩ = QuotientGroup.mk (pe i (c3 i)) := by
@@ -827,11 +809,11 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
   have hLNN : L ≤ Subgroup.normalizer (N : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNL).1 hNn
   have hNeq : N = L := hyp.faithful.2.1 N hNL hNn fun x hx =>
-    E1.exists_pow_mem_of_mem_sup (pCoreOf_isPGroup 2 L) ((pCoreOf_le 2 L).trans hLNN)
+    RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup (pCoreOf_isPGroup 2 L) ((pCoreOf_le 2 L).trans hLNN)
       (hLN x hx)
   have hVL' : V ≤ L := by
     rw [← hVL]
-    exact Lem12.commutator_le_of_le_normalizer (hVT.trans hTL)
+    exact commutator_le_right_of_le_normalizer (hVT.trans hTL)
   have hVO : V ≤ pCoreOf 2 L := le_pCoreOf_of_le_normalizer 2 hVL' hLV (hQ2.to_le hVQ)
   have hUL : CFSG.QuasithinUnique.blockU L = V := by
     apply le_antisymm
@@ -883,7 +865,7 @@ theorem blockL12618_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_
           (hLV x.2) h2
       · intro h
         apply Subtype.ext
-        exact (S126L19a.actsAs_psi F hH x).unique (actsAs_one_of_mem_centralizer F h) (hLV x.2)
+        exact (S126L19a.actsAs_psi F hH x).unique (S126L1e.actsAs_one_of_mem F h) (hLV x.2)
     rw [h1]
     constructor
     · intro hx

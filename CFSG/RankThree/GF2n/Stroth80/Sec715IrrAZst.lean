@@ -134,7 +134,7 @@ theorem ConfigAData.exists_actsAsRoot (h34 : Stroth34Statement) (_h310chi : Stro
     exact mk_mem_bar (m * m' * m⁻¹) h1
   obtain ⟨hD2, -, -⟩ := sec713_O2NormPre_facts hc ht hZ0
   have hN2 : IsPGroup 2 ↥(hc.CN t) :=
-    hD2.to_le (sec715_CN_le_O2NormPre h34 h51 hA hZt hZcard hc hs hZ0)
+    hD2.to_le (sec713_CN_le_O2NormPre h34 h51 hA hZt hZcard hc hs hZ0)
   obtain ⟨k, hk⟩ : ∃ k : ℕ, (m : G) ^ 2 ^ k = 1 := by
     have hc' : g⁻¹ * (m : G) * g ∈ hc.CN t := mem_conjSubgroup.mp hmN'
     obtain ⟨k, hk⟩ := hN2 ⟨_, hc'⟩
@@ -170,8 +170,8 @@ theorem ConfigAData.exists_actsAsRoot (h34 : Stroth34Statement) (_h310chi : Stro
     intro h0
     have hR := bar_mono' (fun y hy => (Ctx.mem_CN.mp hy).1) hv₀N
     have hZ := (delta_eq_zero_iff hCRW hMp hS hs hZ0 hR).mp h0
-    have hZ' : g * u * g⁻¹ ∈ Z0 := (mk_mem_bar_iff_sec4 hQZ0 (gm * um * gm⁻¹)).mp hZ
-    exact hne (conjSubgroup_eq_self_iff.mpr (hTI g hgM u huZ huQ hZ'))
+    have hZ' : g * u * g⁻¹ ∈ Z0 := (mk_mem_bar_iff hQZ0 (gm * um * gm⁻¹)).mp hZ
+    exact hne (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hTI g hgM u huZ huQ hZ'))
   obtain ⟨a₀, ha₀⟩ := hl v₀ hv₀ hv₀N
   have ha₀0 : a₀ ≠ 0 := by
     rintro rfl
@@ -188,7 +188,7 @@ theorem ConfigAData.exists_actsAsRoot (h34 : Stroth34Statement) (_h310chi : Stro
         simp only [commutatorElement_def]; group] at h3
     have h4 : Commute (QuotientGroup.mk' (Q.subgroupOf M) (gm * um * gm⁻¹))
         (QuotientGroup.mk' (Q.subgroupOf M) m) :=
-      (mk_commute_iff (gm * um * gm⁻¹) m).mpr h2
+      (caseA2_commute_iff (gm * um * gm⁻¹) m).mpr h2
     rw [hv₀def]
     have h5 : (QuotientGroup.mk m : Mbar M Q) * QuotientGroup.mk (gm * um * gm⁻¹) =
         QuotientGroup.mk (gm * um * gm⁻¹) * QuotientGroup.mk m := h4.eq.symm
@@ -413,7 +413,7 @@ theorem ConfigAData.exists_card_zStar (h34 : Stroth34Statement)
           rw [show ⁅QuotientGroup.mk' (Q.subgroupOf M) zm, (QuotientGroup.mk mm : Mbar M Q)⁆ =
             QuotientGroup.mk ⁅zm, mm⁆ from
             (map_commutatorElement (QuotientGroup.mk' (Q.subgroupOf M)) zm mm).symm] at hZb
-          exact (mk_mem_bar_iff_sec4 hQZ0 ⁅zm, mm⁆).mp hZb
+          exact (mk_mem_bar_iff hQZ0 ⁅zm, mm⁆).mp hZb
         have hzCN := mem_CN_of_comm_le h34 h310chi h51 hA hZt hZcard hZc hZV hCommN hY hCent hc
           hs hp hZ0 hZN hzK ⟨k, hk⟩ hxN hzR
         exact mk_mem_bar ⟨z, hzK.1.1⟩ hzCN

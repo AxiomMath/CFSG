@@ -33,9 +33,6 @@ theorem M_zero_ne_one : M 0 ≠ 1 := by
 
 theorem thetaN_one : Model.thetaN 1 = 0 := by decide
 
-theorem toC_one : toC 1 = basisC 0 := by
-  simpa using toC_two_pow (0 : Fin 12)
-
 theorem pauliQ_one_zero : pauliQ (false, 1, 0) = XQ ⟨toC 1, 0⟩ := by
   rw [pauliQ, XQ_eq]
   congr 1

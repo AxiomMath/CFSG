@@ -16,7 +16,7 @@ theorem testBit_SM_mul {m : Nat} (hm : m < 2 ^ 64) (j t : Nat) (ht : t < 64) :
 
 theorem testBit_maskP {m : Nat} (hm : m < 2 ^ 64) (P j t : Nat) (ht : t < 64) (hj : j < 4370) :
     (Nat.land P (Nat.mul SM m)).testBit (64 * j + t) = (m.testBit t && P.testBit (64 * j + t)) := by
-  rw [nland, nmul, Nat.testBit_and, testBit_SM_mul hm j t ht, decide_eq_true hj, Bool.and_true,
+  rw [CFSG.KC.Benes.nland, CFSG.KC.Benes.nmul, Nat.testBit_and, testBit_SM_mul hm j t ht, decide_eq_true hj, Bool.and_true,
     Bool.and_comm]
 
 theorem mask_row {m : Nat} (hm : m < 2 ^ 64) {B : List Nat} (hB : wfMat B = true) (P : Nat)
@@ -45,7 +45,7 @@ theorem maskUpd_rows {B : List Nat} (hB : wfMat B = true) (P m : Nat) (hm : m < 
   have e : Nat.sub P (Nat.land P (Nat.mul SM m)) = P ^^^ Nat.land P (Nat.mul SM m) :=
     sub_land_eq P _
   rw [vrow_rowOf] at hR' ⊢
-  rw [nlor, e, Nat.testBit_or, Nat.testBit_xor, testBit_maskP hm P j.val t ht j.isLt]
+  rw [CFSG.KC.Benes.nlor, e, Nat.testBit_or, Nat.testBit_xor, testBit_maskP hm P j.val t ht j.isLt]
   by_cases hmt : m.testBit t = true
   · rw [ite_eq_left hmt] at hR' ⊢
     rw [hmt, Bool.true_and, Bool.xor_self, Bool.false_or]
@@ -70,7 +70,7 @@ theorem foldl_lor_testBit {α : Type*} (f : α → Nat) (q : Nat) : ∀ (l : Lis
   | [], acc => by simp
   | x :: l, acc => by
     rw [List.foldl_cons, foldl_lor_testBit f q l]
-    simp only [nlor, Nat.testBit_or, List.any_cons, Bool.or_assoc]
+    simp only [CFSG.KC.Benes.nlor, Nat.testBit_or, List.any_cons, Bool.or_assoc]
 
 theorem stepTerm_aux (P t : Nat) (ht : t < 64) (j : Fin 4370) : ∀ (ms : List (List Nat × Nat)),
     (∀ mv ∈ ms, wfMat mv.1 = true) → (∀ mv ∈ ms, mv.2 < 2 ^ 64) →
@@ -89,7 +89,7 @@ theorem stepTerm_aux (P t : Nat) (ht : t < 64) (j : Fin 4370) : ∀ (ms : List (
     · have hr : ∀ mv' ∈ rest, mv'.2.testBit t = false := by
         intro mv' h'
         have := congrArg (fun x => Nat.testBit x t) (hd.1 mv' h')
-        simp only [nland, Nat.testBit_and, hm, Bool.true_and, Nat.zero_testBit] at this
+        simp only [CFSG.KC.Benes.nland, Nat.testBit_and, hm, Bool.true_and, Nat.zero_testBit] at this
         exact this
       have hr2 : (rest.any fun mv => (mulS mv.1 (Nat.land P (Nat.mul SM mv.2))).testBit
           (64 * j.val + t)) = false := by
@@ -172,10 +172,10 @@ theorem start_rows {m₀ m₁ v : Nat} (h : Nat.land m₀ m₁ = 0) (h₀ : m₀
   have hdis : m₁.testBit t = true → m₀.testBit t = false := by
     intro h1
     have := congrArg (fun x => Nat.testBit x t) h
-    simp only [nland, Nat.testBit_and, h1, Bool.and_true, Nat.zero_testBit] at this
+    simp only [CFSG.KC.Benes.nland, Nat.testBit_and, h1, Bool.and_true, Nat.zero_testBit] at this
     exact this
   funext j
-  rw [vrow_rowOf, nlor, nmul, Nat.testBit_or, hz, Nat.mul_comm (spreadRow v) m₁,
+  rw [vrow_rowOf, CFSG.KC.Benes.nlor, CFSG.KC.Benes.nmul, Nat.testBit_or, hz, Nat.mul_comm (spreadRow v) m₁,
     testBit_mul_sparse h₁ j.val _ hsp t ht, testBit_spreadRow hv', Nat.mul_mod_right,
     Nat.mul_div_cancel_left _ (by norm_num : 0 < 64)]
   cases h1 : m₁.testBit t

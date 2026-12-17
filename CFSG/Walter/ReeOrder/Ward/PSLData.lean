@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Blocks.VirtualCharacterRing
+import CFSG.Mathlib.Basic.Complex.Basic
 
 public section
 
@@ -346,21 +347,6 @@ theorem eq_J'_of_orderOf_two {x : L} (hx : x ∈ D.E) (h2 : orderOf x = 2) : x =
         exact absurd h2' (by decide)
     rw [hρ1, mul_one]
 
-theorem units_sq_eq_one {u : ℂˣ} (h : u ^ 2 = 1) : u = 1 ∨ u = -1 := by
-  have h' : ((u : ℂ) - 1) * ((u : ℂ) + 1) = 0 := by
-    have : ((u ^ 2 : ℂˣ) : ℂ) = 1 := by rw [h]; rfl
-    push_cast at this
-    linear_combination this
-  rcases mul_eq_zero.mp h' with h1 | h1
-  · left
-    apply Units.ext
-    simp only [Units.val_one]
-    linear_combination h1
-  · right
-    apply Units.ext
-    simp only [Units.val_neg, Units.val_one]
-    linear_combination h1
-
 theorem χ₀_sq_apply (x : D.E) : D.χ₀ x ^ 2 = 1 := by
   rw [← MonoidHom.pow_apply, D.χ₀_sq, MonoidHom.one_apply]
 
@@ -371,7 +357,7 @@ theorem χ₀_So {ρ : L} (hρ : ρ ∈ D.So) : D.χ₀ ⟨ρ, D.So_le_E hρ⟩ 
 
 theorem χ₀_J' : D.χ₀ ⟨D.J', D.J'_mem⟩ = -1 := by
   have hsq : D.χ₀ ⟨D.J', D.J'_mem⟩ ^ 2 = 1 := D.χ₀_sq_apply _
-  rcases units_sq_eq_one hsq with h | h
+  rcases units_eq_one_or_neg_one_of_sq hsq with h | h
   · exfalso
     apply D.χ₀_ne
     ext ⟨x, hx⟩

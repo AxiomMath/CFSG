@@ -46,10 +46,6 @@ theorem exists_conj_of_SL_three_two {a b : Matrix.SpecialLinearGroup (Fin 3) (ZM
     _ = b * kb * kb⁻¹ := by rw [hkb]
     _ = b := by group
 
-theorem nonempty_equiv_SL_three_of_lieModel {X : Type} [Group X] (h : LieModel X .PSL 3 2 1) :
-    Nonempty (X ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-  CFSG.Blueprint.LieModel.nonempty_mulEquiv_SL_three_two h
-
 theorem exists_conj_of_mulEquiv_SL_three_two {X : Type*} [Group X]
     (φ : X ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) {a b : X} (ha : a * a = 1)
     (ha1 : a ≠ 1) (hb : b * b = 1) (hb1 : b ≠ 1) : ∃ k : X, k * a * k⁻¹ = b := by
@@ -81,20 +77,6 @@ theorem j2_card_centralizer {S : Type} [Group S] (e : S ≃* NativeSporadic.J2) 
   rw [hCS]
   exact QuasithinUnique.Id2519.Tab.j2_inner_centralizer_card (ι s) (θ s).2 ho
 
-theorem j2_center_eq_bot {S : Type} [Group S] (e : S ≃* NativeSporadic.J2) : center S = ⊥ := by
-  set θ : S ≃* ComponentClassification.J2Cover.P :=
-    e.trans ComponentClassification.J2Cover.nativeEquivP with hθ
-  rw [eq_bot_iff]
-  intro z hz
-  have hθz : θ z ∈ center ComponentClassification.J2Cover.P := by
-    rw [mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := θ.surjective y
-    rw [← map_mul, ← map_mul, mem_center_iff.1 hz x]
-  rw [ComponentClassification.J2Cover.center_P, mem_bot] at hθz
-  rw [mem_bot]
-  exact θ.injective (by rw [hθz, map_one])
-
 theorem j2_card_fixedSubgroup_outer {S : Type} [Group S] (e : S ≃* NativeSporadic.J2)
     {σ : MulAut S} (hσ : orderOf σ = 2) (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) :
     Nat.card (fixedSubgroup σ) = 336 := by
@@ -102,7 +84,7 @@ theorem j2_card_fixedSubgroup_outer {S : Type} [Group S] (e : S ≃* NativeSpora
   have hσ2 : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   have hc : Nat.card (fixedSubgroup σ) = Nat.card (Sporadic.Schreier.fixSub
       (ComponentClassification.RestrictedStd.Spor.transportAut θ σ)) :=
-    Nat.card_congr ((MulEquiv.subgroupCongr (fixedSubgroup_eq_fixSub' σ)).trans
+    Nat.card_congr ((MulEquiv.subgroupCongr (fixedSubgroup_eq_fixSub σ)).trans
       (ComponentClassification.RestrictedStd.Spor.fixSubTransportEquiv θ σ)).toEquiv
   have h := CFSG.QuasithinUnique.Ch1.j2_outer_fixSub_card
     (ComponentClassification.RestrictedStd.Spor.transportAut θ σ)
@@ -124,7 +106,7 @@ theorem lFiveJTwoInput_of
     (hJ : J2OuterFixedClassesInput) : LinearPilot.LFiveJTwoInput := by
   intro S _ _ hS τ hτ D hD hDm W hW16 hW2 hWτ hWD
   obtain ⟨e⟩ := hS
-  have hZS : center S = ⊥ := j2_center_eq_bot e
+  have hZS : center S = ⊥ := RankThree.PartTwo.Sec15.Proof15Res8Diag.center_eq_bot_j2 e
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := by
     rw [injective_iff_map_eq_one]
     intro g hg
@@ -153,7 +135,7 @@ theorem lFiveJTwoInput_of
       rw [← orderOf_injective _ hinj s]
       exact hτ
     have h7 : 7 ∣ Nat.card (centralizer ({s} : Set S)) := by
-      rw [← fixedSubgroup_conj_eq_centralizerOf s]
+      rw [← ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s]
       exact h7D.trans hDF
     rcases j2_card_centralizer e hs with h | h <;> rw [h] at h7 <;> norm_num at h7
   have hF : Nat.card (fixedSubgroup τ) = 336 := j2_card_fixedSubgroup_outer e hτ hout
@@ -187,7 +169,7 @@ theorem lFiveJTwoInput_of
       have h1 := orderOf_dvd_natCard (⟨y', hyz⟩ : centralizer ({z'} : Set S))
       rwa [Subgroup.orderOf_mk, hy'o] at h1
     rcases j2_card_centralizer e hz'o with h | h <;> rw [h] at h7 <;> norm_num at h7
-  obtain ⟨φ₀⟩ := nonempty_equiv_SL_three_of_lieModel hDm
+  obtain ⟨φ₀⟩ := LieModel.nonempty_mulEquiv_SL_three_two hDm
   set φ : D ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=
     ((QuotientGroup.quotientMulEquivOfEq hZD).trans QuotientGroup.quotientBot).symm.trans φ₀
   obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := hJ S ⟨e⟩ τ hτ hout W hW16 hW2 hWτ

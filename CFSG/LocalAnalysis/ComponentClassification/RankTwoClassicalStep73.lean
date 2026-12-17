@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalStep74
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalOddCenter
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -125,11 +127,6 @@ theorem exists_two_part [Finite G] (x : G) : ∃ (k r : ℕ), Odd r ∧ (x ^ r) 
   obtain ⟨k, r, hr, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
   exact ⟨k, r, hr, by rw [← pow_mul, mul_comm, ← hord, pow_orderOf_eq_one]⟩
 
-theorem isPGroup_zpowers_of_pow {y : G} {k : ℕ} (hy : y ^ 2 ^ k = 1) :
-    IsPGroup 2 ↥(zpowers y) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hy)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 end Elementary
 
 variable {G : Type} [Group G] [Finite G]
@@ -151,7 +148,7 @@ theorem false_of_mem_residual (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08L
   have h2 : (g * t * g⁻¹) ^ 2 = 1 := by
     rw [sq, show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, ← sq,
       (hc.elemT h32).2 t ht, mul_one, mul_inv_cancel]
-  have h1 := eq_one_of_mem_centralizer hZ htg htK h2
+  have h1 := RankTwoSporadic.J2End.eq_one_of_mem_of_sq_eq_one hZ htg htK h2
   apply ht1
   calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
     _ = 1 := by rw [h1]; group
@@ -288,10 +285,10 @@ theorem false_of_outer (h32 : Lemma32) (hOutOdd : Odd (Nat.card (outerAutomorphi
   have hc₂K : c ^ r' ∈ centralizer (A : Set G) := pow_mem hcK r'
   have hc₂N : zpowers (c ^ r') ≤ normalizer (T₁ : Set G) := zpowers_le.mpr (pow_mem hcN r')
   have hP : IsPGroup 2 ↥(T₁ ⊔ zpowers (c ^ r')) :=
-    IsPGroup.to_sup_of_normal_left' hT₁K.isPGroup (isPGroup_zpowers_of_pow hc₂) hc₂N
+    IsPGroup.to_sup_of_normal_left' hT₁K.isPGroup (HSFLit.Sec8.isPGroup_zpowers_of_pow hc₂) hc₂N
   have heq : T₁ ⊔ zpowers (c ^ r') = T₁ :=
     hT₁K.eq_of_le le_sup_left (sup_le hT₁K.le (zpowers_le.mpr hc₂K)) hP
-  have hc₂T : c ^ r' ∈ T₁ := heq ▸ mem_sup_right (mem_zpowers _)
+  have hc₂T : c ^ r' ∈ T₁ := heq ▸ Subgroup.mem_sup_right (mem_zpowers _)
   have hcomm : c ^ r' * v₀ = v₀ * c ^ r' :=
     congrArg Subtype.val ((hc.swap.elemR h32).1.is_comm.comm ⟨_, hc₂T⟩ ⟨v₀, hv₀⟩)
   apply hbv₀

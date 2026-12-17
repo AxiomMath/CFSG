@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2AffineCoordinates
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,13 +40,6 @@ theorem delta_add_delta_mem (a b : Ω) : delta a + delta b ∈ evenWeight Ω := 
   simp only [Pi.add_apply, Finset.sum_add_distrib, delta]
   simp [Finset.sum_pi_single']
   decide
-
-theorem zmod2_cases (z : ZMod 2) : z = 0 ∨ z = 1 := by
-  fin_cases z
-  · left; rfl
-  · right; rfl
-
-theorem zmod2_two : (2 : ZMod 2) = 0 := rfl
 
 theorem eq_sum_pairs (o : Ω) {x : Ω → ZMod 2} (hx : x ∈ evenWeight Ω) :
     x = ∑ L ∈ Finset.univ.erase o, x L • (delta L + delta o) := by
@@ -178,7 +172,7 @@ theorem evenWeight_irreducible_five {G : Type*} [Group G] [MulAction G Ω]
           delta c + delta d := by
         funext L
         show (1 + delta c L) + (1 + delta d L) = delta c L + delta d L
-        linear_combination zmod2_two
+        linear_combination zmod_two_two
       rw [heq] at this
       exact this
   intro x hx
@@ -407,11 +401,6 @@ end Natural
 section NonIso
 
 variable {k : Type*} [Field k] [Fintype k]
-
-omit [Fintype k] in
-theorem infinity_ne_zero : psl2ProjectiveInfinity k ≠ psl2ProjectiveZero k := by
-  rw [← psl2AffinePoint_zero]
-  exact (psl2AffinePoint_ne_infinity (0 : k)).symm
 
 omit [Fintype k] in
 theorem coe_dElt' (z : kˣ) : ((dElt z : SL(2, k)) : Matrix (Fin 2) (Fin 2) k) =

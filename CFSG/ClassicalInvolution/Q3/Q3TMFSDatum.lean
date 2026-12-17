@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TMFSBasic
 public import CFSG.ClassicalInvolution.Q3.Q3TLTDatum
 public import CFSG.ClassicalInvolution.Q3.Q3T6LinMember
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,23 +54,6 @@ theorem mem_sup_oddCoreIn {C Q' : Subgroup Y} (hQC : Q' ≤ C) {x : Y}
   obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
   exact ⟨a, ha, b, hb, congrArg Subtype.val hab.symm⟩
 
-theorem eq_one_of_odd_of_pow_two {O : Subgroup Y} (hO : Odd (Nat.card O)) {o : Y} (ho : o ∈ O)
-    {k : ℕ} (h : o ^ 2 ^ k = 1) : o = 1 := by
-  have h1 : orderOf o ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have h2 : orderOf o ∣ Nat.card O := by
-    have := orderOf_dvd_natCard (⟨o, ho⟩ : O)
-    rwa [Subgroup.orderOf_mk] at this
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · exfalso
-    have h3 : 2 ∣ Nat.card O := by
-      refine dvd_trans ?_ h2
-      rw [hj]
-      exact dvd_pow_self 2 (Nat.succ_ne_zero j)
-    exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h3)
-
 theorem pow_mul_mem_oddCoreIn {C : Subgroup Y} {q o : Y} (hq : q ∈ C) (ho : o ∈ oddCoreIn C)
     (n : ℕ) : ∃ o' ∈ oddCoreIn C, (q * o) ^ n = q ^ n * o' := by
   induction n with
@@ -108,7 +93,7 @@ theorem typeCNormalDatum_proved :
   refine ⟨hsimp, hnab, ?_⟩
   have hz := hS.member
   set C : Subgroup Y := Subgroup.centralizer ({z} : Set Y) with hCdef
-  have hLC : L ≤ C := isSubnormal_le hz.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hz.subnormal
   obtain ⟨hodd, -⟩ := odd_index_of_memberIndex_eq_three hS.sup hC
   set Q' : Subgroup Y := (Q : Subgroup L).map L.subtype with hQ'def
   have hQ'2 : IsPGroup 2 Q' := Q.isPGroup.map L.subtype
@@ -161,7 +146,7 @@ theorem typeCNormalDatum_proved :
       rw [this]
       exact mul_mem (inv_mem hqK) ⟨r, hr, rfl⟩
     obtain ⟨k, hk⟩ := hKY2 ⟨o, hoK⟩
-    have ho1 : o = 1 := eq_one_of_odd_of_pow_two hOodd ho (by simpa using congrArg Subtype.val hk)
+    have ho1 : o = 1 := eq_one_of_mem_odd_of_pow hOodd ho (by simpa using congrArg Subtype.val hk)
     show ι r ∈ Q'
     rw [hqo, ho1, mul_one]
     exact hq

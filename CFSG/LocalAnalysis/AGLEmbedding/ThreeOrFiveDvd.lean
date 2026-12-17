@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.IIIaResidualDefs
 import CFSG.RankThree.PartTwo.KFacts.KS14Sz
 import CFSG.LieType.Ree.SuzukiOrder
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Arith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,6 +19,6 @@ theorem kFactThreeOrFiveDvd : KFactThreeOrFiveDvd := by
   obtain ⟨f, -, a, -, K, _, _, rfl, hK, ⟨e⟩⟩ :=
     RankThree.PartTwo.KFacts.KS14.suzukiModel_of_inCatalog_of_not_three_dvd Y hnab hcat h3
   rw [Nat.card_congr e.toEquiv, LieType.Ree.suzuki_order hK]
-  exact (SignalizerFunctorTheorem.McBride.SzModel.five_dvd_sq_add_one a).mul_left _
+  exact (five_dvd_phi4 a).mul_left _
 
 end CFSG.AGLEmbedding

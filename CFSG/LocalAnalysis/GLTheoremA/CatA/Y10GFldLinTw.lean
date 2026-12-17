@@ -50,10 +50,6 @@ theorem glMap_tvGL (hd : 2 ≤ d) (τ : K ≃+* K) (b : K) : glMap τ (tvGL hd b
     split_ifs <;> simp
 
 
-theorem scalar_eq_smul_one (a : K) :
-    Matrix.scalar (Fin d) a = a • (1 : Matrix (Fin d) (Fin d) K) := by
-  rw [Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 theorem entry_mul_one_add_single (M : Matrix (Fin d) (Fin d) K) (e0 e1 : Fin d) (t : K) (i j : Fin d) :
     (M * ((1 : Matrix (Fin d) (Fin d) K) + Matrix.single e0 e1 t)) i j =
       M i j + (if j = e1 then M i e0 * t else 0) := by
@@ -87,7 +83,7 @@ theorem mu_eq_one_of_three_le {d : ℕ} (hd : 3 ≤ d) (N : GL (Fin d) K) (s b :
       rw [← h]
       group
     have h'' := congrArg (fun g : GL (Fin d) K => (g : Matrix (Fin d) (Fin d) K)) h'
-    simp only [Units.val_mul, tvGL_coe, Matrix.GeneralLinearGroup.coe_scalar, scalar_eq_smul_one,
+    simp only [Units.val_mul, tvGL_coe, Matrix.GeneralLinearGroup.coe_scalar, StandardType.lblk_scalar_eq_smul_one,
       smul_mul_assoc, one_mul] at h''
     exact h''
   have hent : ∀ i j : Fin d,
@@ -156,7 +152,7 @@ theorem mu_eq_one_of_two {d : ℕ} (hd : d = 2) (h2 : (2 : K) = 0) (N : GL (Fin 
     exact conj_mem_slGL N (tvGL_mem (show 2 ≤ 2 by omega) s)
   have hb : ((tvGL (show 2 ≤ 2 by omega) b : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 :=
     mem_slGL.1 (tvGL_mem (show 2 ≤ 2 by omega) b)
-  rw [mem_slGL, Units.val_mul, Matrix.det_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_eq_smul_one,
+  rw [mem_slGL, Units.val_mul, Matrix.det_mul, Matrix.GeneralLinearGroup.coe_scalar, StandardType.lblk_scalar_eq_smul_one,
     Matrix.det_smul, Matrix.det_one, hb] at hR
   simp only [mul_one, Fintype.card_fin] at hR
   have hμ2 : ((μ : K) - 1) ^ 2 = 0 := by linear_combination hR + (1 - (μ : K)) * h2
@@ -289,7 +285,7 @@ theorem normProd_scalar {d : ℕ} (hd : 2 ≤ d) (h2 : (2 : K) = 0) (A : GL (Fin
         Matrix (Fin 2) (Fin 2) K).det = 1 := by
       rw [← hc]
       exact mem_slGL.1 (conj_mem_slGL _ hx)
-    rw [Units.val_mul, Matrix.det_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_eq_smul_one,
+    rw [Units.val_mul, Matrix.det_mul, Matrix.GeneralLinearGroup.coe_scalar, StandardType.lblk_scalar_eq_smul_one,
       Matrix.det_smul, Matrix.det_one, mem_slGL.1 hx] at hdet
     simp only [mul_one, Fintype.card_fin] at hdet
     have hc1 : c = 1 := units_eq_one_of_sq h2 c hdet
@@ -301,7 +297,7 @@ theorem Ai_eq_smul_one_of_normProd {d : ℕ} (A : GL (Fin d) K) (σ : K ≃+* K)
     ∃ c : K, Ai σ (A : Matrix (Fin d) (Fin d) K) p = c • (1 : Matrix (Fin d) (Fin d) K) := by
   obtain ⟨c, hc⟩ := hscalar
   refine ⟨(c : K), ?_⟩
-  rw [← coe_normProd, hc, Matrix.GeneralLinearGroup.coe_scalar, scalar_eq_smul_one]
+  rw [← coe_normProd, hc, Matrix.GeneralLinearGroup.coe_scalar, StandardType.lblk_scalar_eq_smul_one]
 
 end Transvection
 

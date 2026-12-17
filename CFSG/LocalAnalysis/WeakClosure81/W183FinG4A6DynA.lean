@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183FinG4A6S6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsA6
 import CFSG.GH74.Generic.BProg.B3.S3T5L3P
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54AS
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -65,9 +68,9 @@ theorem w183finG4A6_not_acts_of_induced {Y : Type} [Group Y]
 
   have hLcard : Nat.card ↥L = 360 := by
     rw [Nat.card_congr e.toEquiv]
-    exact Unc25K1.A6Model.card_alt6
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hScard : Nat.card S = 8 := by
-    rw [hSyl.card_eq, hLcard, Unc25K1.A6Model.factorization_360]
+    rw [hSyl.card_eq, hLcard, factorization_360]
     norm_num
   have hS'card : Nat.card (S.subgroupOf L) = 8 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSL).toEquiv]
@@ -125,7 +128,7 @@ theorem w183finG4A6_not_mem_autS6_of_acts {M : Type} [Group M]
   have : (innAutOf M).Normal := innAutOf_normal M
   have hZ : ∀ z : M, (∀ x, z * x = x * z) → z = 1 := fun z hz => by
     have hz' : z ∈ Subgroup.center M := Subgroup.mem_center_iff.2 (fun g => (hz g).symm)
-    rw [w183finG4A6_center_eq_bot e] at hz'
+    rw [center_eq_bot_of_equiv_alt6 e] at hz'
     exact hz'
   let eL : ↥(innAutOf M) ≃* alternatingGroup (Fin 6) :=
     (CFSG.GH74.Generic.BProg.B3.S3T5L3.innEquiv hZ).symm.trans e

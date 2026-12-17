@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S10FourH
 public import CFSG.LargeExtraspecial.S10FourD
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -42,7 +43,7 @@ theorem two_mul_card_inf_vecStab {L : Subgroup S.O} {e w : S.Qt}
   have hcase : ∀ l ∈ L, (l : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w ∨
       (l : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w + e := by
     intro l hl
-    rcases mem_span_singleton_zmod2.mp (hw l hl) with h | h
+    rcases mem_span_singleton_iff.mp (hw l hl) with h | h
     · left; exact sub_eq_zero.mp h
     · right; rw [← h]; abel
   have h2e : e + e = 0 := ZModModule.add_self e
@@ -117,17 +118,17 @@ theorem StronglyClosedL.Lbar_le_sup (hSC : StronglyClosedL S g t) (X : Hyp10 S g
   have hcQa := mem_Qa_of_cl_mem' hzQa hcQ hcP
   have haQc := S.mem_Qa_symm hca' hcQa
   have haPc : ea ∈ S.clSub (S.QG ⊓ S.Qa ((h : G) * g)) := S.cl_mem_clSub ⟨haQ, haQc⟩ haQ
-  have ha0 : ea ≠ 0 := cl_conj_z_ne_zero S haQ X.H.conj_ne
-  have hc0 : ec ≠ 0 := cl_conj_z_ne_zero S hcQ (conj_ne_z' S h.2 X.H.conj_ne)
+  have ha0 : ea ≠ 0 := Setting.cl_conj_z_ne_zero S haQ X.H.conj_ne
+  have hc0 : ec ≠ 0 := Setting.cl_conj_z_ne_zero S hcQ (conj_ne_z' S h.2 X.H.conj_ne)
   have hac : ea ∉ (ZMod 2) ∙ ec := fun hmem => by
-    rcases mem_span_singleton_zmod2.mp hmem with h0 | h0
+    rcases mem_span_singleton_iff.mp hmem with h0 | h0
     · exact ha0 h0
     · exact hca (by rw [← h0]; exact Submodule.mem_span_singleton_self _)
   have hxL : x ∈ S.Lbar g := hxA.1
   have hxM : x ∈ S.Mbar := S.Lbar_le_Mbar g hxL
   have h2 : ec + ea + ea = ec := by rw [add_assoc, ZModModule.add_self, add_zero]
   have hxc' : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ec = ec + ea := by
-    rcases mem_span_singleton_zmod2.mp (htra x hxL ec hcP) with h0 | h0
+    rcases mem_span_singleton_iff.mp (htra x hxL ec hcP) with h0 | h0
     · exact absurd (sub_eq_zero.mp h0) hxc
     · rw [← h0]; abel
   have hxinv : ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ec = ec + ea := by
@@ -143,7 +144,7 @@ theorem StronglyClosedL.Lbar_le_sup (hSC : StronglyClosedL S g t) (X : Hyp10 S g
   have hcard : Nat.card ↥(S.Lbar g ⊓ vecStab S ec) =
       Nat.card ↥(S.Lbar ((h : G) * g) ⊓ vecStab S ea) := by omega
   have hKab : ∀ a ∈ S.Lbar g ⊓ vecStab S ec, ∀ b ∈ S.Lbar g ⊓ vecStab S ec, a * b = b * a :=
-    fun a ha b hb => Lbar_comm S haQ (Subgroup.mem_inf.mp ha).1 (Subgroup.mem_inf.mp hb).1
+    fun a ha b hb => Setting.Lbar_comm S haQ (Subgroup.mem_inf.mp ha).1 (Subgroup.mem_inf.mp hb).1
   have hZK : S.Lbar g ⊓ S.Lbar ((h : G) * g) ≤ S.Lbar g ⊓ vecStab S ec :=
     fun z hz => Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hz).1,
       hfixc z (Subgroup.mem_inf.mp hz).2⟩
@@ -193,7 +194,7 @@ theorem StronglyClosedL.Lbar_le_sup (hSC : StronglyClosedL S g t) (X : Hyp10 S g
       rw [mem_Lbar_mul_iff, map_inv, inv_inv, hx₀]
       exact h1
     have hyea : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) ea = ea + ec := by
-      rcases mem_span_singleton_zmod2.mp (htrc y hy ea haPc) with h0 | h0
+      rcases mem_span_singleton_iff.mp (htrc y hy ea haPc) with h0 | h0
       · exact absurd (sub_eq_zero.mp h0) hya
       · rw [← h0]; abel
     have hQx : ((x₀⁻¹ : S.M) : G) * ((h : G) * g) * S.z *
@@ -208,21 +209,21 @@ theorem StronglyClosedL.Lbar_le_sup (hSC : StronglyClosedL S g t) (X : Hyp10 S g
       rw [← ρ_cl_conj_z S y₀ haQ, ← ρ_cl_conj_z S (x₀⁻¹) hcQ, hy₀, hyea, map_inv, hx₀, ← hec,
         hxinv, add_comm]
     rw [← Lbar_eq_of_cl_eq S hQx hzx' hQy hcl, mem_Lbar_mul_iff, hy₀] at hzx
-    have hyz : y * z = z * y := Lbar_comm S (conj_mem_QG' S h.2 haQ) hy hz1
+    have hyz : y * z = z * y := Setting.Lbar_comm S (conj_mem_QG' S h.2 haQ) hy hz1
     rwa [show y⁻¹ * z * y = z by rw [mul_assoc, ← hyz]; group] at hzx
   have hKA := le_sup_of_comm_hom hKab hcard hZK hcomm hf hJ
   intro l hl
   by_cases hlc : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ec = ec
   · exact hKA (Subgroup.mem_inf.mpr ⟨hl, hlc⟩)
   · have hlc' : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ec = ec + ea := by
-      rcases mem_span_singleton_zmod2.mp (htra l hl ec hcP) with h0 | h0
+      rcases mem_span_singleton_iff.mp (htra l hl ec hcP) with h0 | h0
       · exact absurd (sub_eq_zero.mp h0) hlc
       · rw [← h0]; abel
     have hlx : l * x ∈ S.Lbar g ⊓ vecStab S ec := by
       refine Subgroup.mem_inf.mpr ⟨mul_mem hl hxL, ?_⟩
       rw [mem_vecStab, Subgroup.coe_mul, mul_apply_eq_comp, hxc', map_add, hlc',
         hfixa l hl, h2]
-    have := mul_mem (hKA hlx) (mem_sup_left (inv_mem hxA))
+    have := mul_mem (hKA hlx) (Subgroup.mem_sup_left (inv_mem hxA))
     rwa [mul_inv_cancel_right] at this
 
 end CFSG.LargeExtraspecial.S10

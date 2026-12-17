@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.proposition_4_8_b
+import CFSG.Mathlib.Data.Nat.Choose.Basic
 
 public section
 
@@ -64,12 +65,6 @@ theorem conj_pow_of_central {r w c : H} (hc : ∀ g : H, Commute c g) (hrw : lco
       simp only [pow_succ]; group
     rw [h1, ih, inv_mul_mul_eq_mul_lcomm, hrw, pow_succ r m, pow_succ c m, ← mul_assoc,
       mul_central (fun g => (hc g).pow_left m) (r ^ m) r, mul_assoc]
-
-theorem choose_two_succ (n : ℕ) : (n + 1).choose 2 = n + n.choose 2 := by
-  rw [show (2 : ℕ) = 1 + 1 from rfl, Nat.choose_succ_succ, Nat.choose_one_right]
-
-theorem choose_three_succ (n : ℕ) : (n + 1).choose 3 = n.choose 2 + n.choose 3 := by
-  rw [show (3 : ℕ) = 2 + 1 from rfl, Nat.choose_succ_succ]
 
 theorem lcomm_pow_left (hH : (⊤ : Subgroup H).lowerCentralSeries 3 = ⊥) (u v : H) (n : ℕ) :
     lcomm (v ^ n) u = lcomm v u ^ n * lcomm (lcomm v u) v ^ n.choose 2 := by

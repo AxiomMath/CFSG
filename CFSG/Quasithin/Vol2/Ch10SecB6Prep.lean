@@ -37,7 +37,7 @@ theorem lbar_type (h1011 : Stmt10_1_1) (hyp : Hyp10 G T L I) {Q : Type} [Group Q
   · exact Or.inr (Or.inr ⟨2 * n, by omega, F, inferInstance, inferInstance, hF, ⟨e.trans f⟩⟩)
   · exact Or.inl (Or.inr ⟨e.trans f⟩)
   · exact Or.inl (Or.inr ⟨e.trans f⟩)
-  · exact Or.inl (Or.inl ⟨n, CFSG.SectionRank.suzukiModel_of_mulEquiv e hsz⟩)
+  · exact Or.inl (Or.inl ⟨n, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e hsz⟩)
 
 theorem exists_mul_ne_mul_modO2 (hyp : Hyp10 G T L I) :
     ∃ a b : ModO2 L, a * b ≠ b * a := by

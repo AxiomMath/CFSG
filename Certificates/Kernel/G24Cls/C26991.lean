@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Misc.ArrEnumOps
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1PinCheck
 public import Certificates.Kernel.Co1B.Tri2045Base
 public import Certificates.Kernel.G24Tri.Chk27206
+import CFSG.Init.GetElem
 
 public section
 
@@ -19,12 +20,10 @@ open CFSG.KC.BfsPin (PP eqA_PP compA_PP invCand_PP idA_eq)
 
 theorem hw : szOK 1365 11 = true := by decide
 
-theorem e8_strictB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem k_parts : permB 1365 11 (LC.S 0) = true ∧ permB 1365 11 (LC.S 1) = true ∧
     e8Facts (e8W co1WordE1) (e8W co1WordE2) (e8W co1WordE3) = true := by
   have h := k26991
-  simp only [e8_strictB, bAnd_iff] at h
+  simp only [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h
   exact h
 
 theorem permB_S {h : Nat} (hh : h < 2) : permB 1365 11 (e8S h) = true := by
@@ -33,7 +32,7 @@ theorem permB_S {h : Nat} (hh : h < 2) : permB 1365 11 (e8S h) = true := by
   · exact k_parts.2.1
 
 theorem permB_SI {h : Nat} (hh : h < 2) : permB 1365 11 (e8SI h) = true :=
-  permB_pinvS hw (permB_S hh)
+  CFSG.KC.Wit3.permB_inv hw (permB_S hh)
 
 theorem strong_get {h : Nat} (hh : h < 2) : twoBStrong[h]! = unpack 1365 11 (e8S h) := by
   rw [CertificateChecks.KernelCo1B.Tri2045.strong_facts.2 h (by omega),
@@ -45,15 +44,11 @@ theorem gen_get {h : Nat} (hh : h < 2) : co1GenArr[h]! = unpack 1365 11 (e8S h) 
   · exact strong_get (h := 0) (by norm_num)
   · exact strong_get (h := 1) (by norm_num)
 
-theorem arr2_get0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := rfl
-
-theorem arr2_get1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := rfl
-
 theorem inv_get {h : Nat} (hh : h < 2) : co1GenInv[h]! = unpack 1365 11 (e8SI h) := by
   have e : co1GenInv[h]! = invCand 1365 twoBStrong[h]! := by
     rcases (by omega : h = 0 ∨ h = 1) with rfl | rfl
-    · rw [co1GenInv, arr2_get0]
-    · rw [co1GenInv, arr2_get1]
+    · rw [co1GenInv, CFSG.arr2_get0]
+    · rw [co1GenInv, CFSG.arr2_get1]
   rw [e, strong_get hh]
   exact invCand_PP (pp_of_permB hw (permB_S hh))
 

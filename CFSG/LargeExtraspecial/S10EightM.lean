@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem Hyp10.mem_clSub_symm (X : Hyp10 S g t) {k : S.M}
   have hne : (k : G) * g * S.z * ((k : G) * g)⁻¹ ≠ T.z := fun h => hk1 (by rw [h, hTz])
   have h1 : T.z ∈ T.Qa (k : G) := T.z_mem_Qa_of_mem_QG hgt hfQa hne
   have h2 : T.Qa (k : G) = S.Qa ((k : G) * g) := by
-    rw [Setting.Qa_eq_map, S4.Qa_mul S]
+    rw [Setting.Qa_eq_map, Setting.s12_Qa_mul S]
     rfl
   rw [h2] at h1
   exact S.cl_mem_clSub ⟨X.haQ, h1⟩ X.haQ
@@ -100,7 +101,7 @@ theorem isWeaklyClosed_Ebar (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g)
   have hmap : ∀ y : S.Mbar, y ∈ ((S.Lbar g ⊓ Xb).subgroupOf S.Mbar).map
       (MulAut.conj x).toMonoidHom ↔ (x : S.O)⁻¹ * y * x ∈ S.Lbar g ⊓ Xb := by
     intro y
-    rw [mem_map_conj_iff, mem_subgroupOf]
+    rw [mem_map_conj_iff', mem_subgroupOf]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   have h3 := D.timmesfeld_10_8_three hCE hP h7 x.2 (fun e he => by
     have hxe : (x : S.O) * e * (x : S.O)⁻¹ ∈ S.Mbar :=
@@ -138,7 +139,7 @@ theorem isWeaklyClosed_Ebar (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g)
     have hy' : (y : S.O) ∈ (S.Lbar g ⊓ Xb).map (MulAut.conj (x : S.O)).toMonoidHom := by
       rw [heq]
       exact hy
-    rw [mem_map_conj_iff] at hy'
+    rw [mem_map_conj_iff'] at hy'
     exact hy'
 
 theorem conj_mem_Ebar_of_commute (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g)
@@ -157,7 +158,7 @@ theorem conj_mem_Ebar_of_commute (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g)
     rw [pow_one, _root_.sq, h3]
   have hAc : ∀ a ∈ (S.Lbar g ⊓ Xb).subgroupOf S.Mbar,
       ∀ b ∈ (S.Lbar g ⊓ Xb).subgroupOf S.Mbar, a * b = b * a := fun _ ha _ hb =>
-    Subtype.ext (S4.Lbar_comm S X.haQ (mem_subgroupOf.mp ha).1 (mem_subgroupOf.mp hb).1)
+    Subtype.ext (Setting.Lbar_comm S X.haQ (mem_subgroupOf.mp ha).1 (mem_subgroupOf.mp hb).1)
   have hsc := lemma_3_12_isStronglyClosedIn hAp hAc (D.isWeaklyClosed_Ebar hCE hP h7)
   have he' : (⟨e, hEM he⟩ : S.Mbar) ∈ (S.Lbar g ⊓ Xb).subgroupOf S.Mbar := mem_subgroupOf.mpr he
   have key := hsc.2 ⟨e, hEM he⟩ he' (⟨m, hm⟩ : S.Mbar)⁻¹ (by

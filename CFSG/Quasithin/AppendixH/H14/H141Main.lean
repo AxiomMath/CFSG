@@ -4,6 +4,9 @@ public import CFSG.Quasithin.AppendixH.H14.H141Octad
 public import CFSG.Quasithin.AppendixH.H14.H141Tens
 public import CFSG.Quasithin.AppendixH.H14.H141Line
 public import CFSG.Quasithin.AppendixH.H14.H141Classify
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,15 +16,6 @@ namespace CFSG.Quasithin.AppendixH.H14
 
 open CFSG.ASVolI.ChH CFSG.Quasithin CFSG.Quasithin.H158T CFSG.Quasithin.H.Mathieu CFSG.Open
   CFSG.Monster.Code
-
-theorem pCoreOf_le_of_sylow_in {Γ M T : Subgroup S24} (hTM : T ≤ M) (hMΓ : M ≤ Γ)
-    (hT : IsSylowIn 2 T Γ) : pCoreOf 2 M ≤ T := by
-  refine pCoreOf_le_of_sylow (H := M) (P := T) hTM hT.2.1 ?_
-  intro h2
-  apply hT.2.2
-  have hdvd : T.relIndex M ∣ T.relIndex Γ :=
-    ⟨M.relIndex Γ, (Subgroup.relIndex_mul_relIndex T M Γ hTM hMΓ).symm⟩
-  exact h2.trans hdvd
 
 theorem std_conj_data
     {a b : Fin 24} {O : Finset (Fin 24)} {Tr S : Finset (Finset (Fin 24))} {B : Finset (Fin 24)}
@@ -71,13 +65,13 @@ theorem h141_part1
     refine ⟨?_, ?_⟩
     · exact isElemAbelian_of_map_conj 2 c (E := KY M24g S)
         (by rw [hKS]; exact isElemAbelian_tab64Sub tabS_ok)
-    · rw [← card_map_conj c (KY M24g S), hKS, card_tab64Sub tabS_ok]
+    · rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj c (KY M24g S), hKS, card_tab64Sub tabS_ok]
       norm_num
   have hE_T : IsE2k 6 (KY M24g Tr) := by
     refine ⟨?_, ?_⟩
     · exact isElemAbelian_of_map_conj 2 c (E := KY M24g Tr)
         (by rw [hKT]; exact isElemAbelian_tab64Sub tabT_ok)
-    · rw [← card_map_conj c (KY M24g Tr), hKT, card_tab64Sub tabT_ok]
+    · rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj c (KY M24g Tr), hKT, card_tab64Sub tabT_ok]
       norm_num
   refine ⟨hne, ?_⟩
   intro A
@@ -88,14 +82,14 @@ theorem h141_part1
       rintro a ⟨x, hx, rfl⟩
       simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hcT x (hA0 hx)
     have hE' : IsE2k 6 A' :=
-      ⟨isElemAbelian_map_conj 2 c hE.1, (card_map_conj c A).trans hE.2⟩
+      ⟨isElemAbelian_map_conj 2 c hE.1, (LocalAnalysis.GLTheoremA.H1017.card_map_conj c A).trans hE.2⟩
     rcases classify_E64 hAT' hE' with h | h
     · left
-      apply map_conj_injective c
+      apply map_conj_inj c
       rw [hKS]
       exact h
     · right
-      apply map_conj_injective c
+      apply map_conj_inj c
       rw [hKT]
       exact h
   · rintro (hA | hA)

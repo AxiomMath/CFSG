@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct5
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +39,7 @@ theorem conj_data {t g : G} (hg : g⁻¹ * z * g = t) (htC : t ∈ centralizer (
   have e1' : g⁻¹ * (z * (g * z * g⁻¹)) * g = z * t := by
     calc g⁻¹ * (z * (g * z * g⁻¹)) * g = (g⁻¹ * z * g) * (g⁻¹ * (g * z * g⁻¹) * g) := by group
       _ = t * z := by rw [e2, hg]
-      _ = z * t := centralizer_comm htC
+      _ = z * t := commute_t_of_mem_C htC
   have := mul_right_cancel (e1.trans e1'.symm)
   exact mul_left_cancel this
 
@@ -76,7 +80,7 @@ theorem comp43 (h : M43 O FA SD z S K₁ K₂) (hA : H4A O z S K₁ K₂) {K : S
   have huz : u ∉ zpowers z := by
     intro hmem
     have hz2 : orderOf z = 2 := orderOf_two_iff.2 ⟨h.z_sq, h.z_ne⟩
-    rcases (mem_zpowers_of_sq h.z_sq).1 hmem with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 hmem with h1 | h1
     · rw [h1, orderOf_one] at hu4; omega
     · rw [h1, hz2] at hu4; omega
   obtain ⟨g, hg⟩ := exists_conj_inv htz
@@ -167,14 +171,14 @@ theorem comp43 (h : M43 O FA SD z S K₁ K₂) (hA : H4A O z S K₁ K₂) {K : S
     have e : c' * (c * (k₂ * k₁)) * c'⁻¹ =
         (c' * c * c'⁻¹) * ((c' * k₂ * c'⁻¹) * (c' * k₁ * c'⁻¹)) := by group
     rw [e]
-    exact mul_mem (mem_sup_right (h.E_norm hc'C hcE))
-      (mem_sup_left (mul_mem (h.C_norm_K hc'C (mem_sup_right hk₂))
-        (h.C_norm_K hc'C (mem_sup_left hk₁))))
+    exact mul_mem (Subgroup.mem_sup_right (h.E_norm hc'C hcE))
+      (Subgroup.mem_sup_left (mul_mem (h.C_norm_K hc'C (Subgroup.mem_sup_right hk₂))
+        (h.C_norm_K hc'C (Subgroup.mem_sup_left hk₁))))
   have hR := h.R_char hwS hwKE
   have hconj : IsConj z (c' * w' * c'⁻¹) := hw'conj.trans (isConj_iff.2 ⟨c', rfl⟩)
   have hz' := hA _ hR hconj
   apply hw'ne
-  have hcz : c' * z = z * c' := centralizer_comm hc'C
+  have hcz : c' * z = z * c' := commute_t_of_mem_C hc'C
   calc w' = c'⁻¹ * (c' * w' * c'⁻¹) * c' := by group
     _ = c'⁻¹ * z * c' := by rw [hz']
     _ = z := by

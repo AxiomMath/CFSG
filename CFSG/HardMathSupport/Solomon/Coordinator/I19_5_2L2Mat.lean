@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtH11Base
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.TotallySplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -14,14 +15,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open Matrix CFSG.Quasithin.H11
 
 variable {F : Type} [Field F]
-
-theorem l2op_mul_self (M : Matrix (Fin 2) (Fin 2) F) (hdet : M.det = 1) :
-    M * M = M.trace • M - 1 := by
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two] <;>
-    first | ring1 | linear_combination (-1 : F) * hdet
 
 theorem l2op_trace_mul_inv (x y : SL(2, F)) :
     ((x * y⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).trace =
@@ -38,7 +31,7 @@ theorem l2op_trace_eq_one {x : SL(2, F)} (h3 : x ^ 3 = 1) (hx : x ≠ 1) :
     (x : Matrix (Fin 2) (Fin 2) F).trace = 1 := by
   set M : Matrix (Fin 2) (Fin 2) F := (x : Matrix (Fin 2) (Fin 2) F) with hM
   set t := M.trace with ht
-  have hsq : M * M = t • M - 1 := l2op_mul_self M x.2
+  have hsq : M * M = t • M - 1 := sq_eq M x.2
   have h3' : M * M * M = 1 := by
     have := congrArg (fun y : SL(2, F) => (y : Matrix (Fin 2) (Fin 2) F)) h3
     simpa [pow_succ, Matrix.SpecialLinearGroup.coe_mul] using this
@@ -69,7 +62,7 @@ theorem l2op_trace_eq_one {x : SL(2, F)} (h3 : x ^ 3 = 1) (hx : x ≠ 1) :
 
 theorem l2op_pow_three_of_trace {y : SL(2, F)}
     (ht : (y : Matrix (Fin 2) (Fin 2) F).trace = 1) : y ^ 3 = 1 := by
-  have hsq := l2op_mul_self (y : Matrix (Fin 2) (Fin 2) F) y.2
+  have hsq := sq_eq (y : Matrix (Fin 2) (Fin 2) F) y.2
   rw [ht, one_smul] at hsq
   apply Subtype.ext
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero

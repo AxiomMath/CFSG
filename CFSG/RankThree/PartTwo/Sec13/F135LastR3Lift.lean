@@ -149,12 +149,4 @@ theorem r3_inf_comm_map {M : Type*} [Group M] (R : Subgroup M) [R.Normal] {E Y :
   rw [h, Subgroup.mem_bot] at hyB
   rw [Subgroup.mem_bot, hyB, map_one]
 
-theorem r3_isElemAbelian_map {M N : Type*} [Group M] [Group N] (f : M →* N) {A : Subgroup M}
-    {p : ℕ} (hA : CFSG.Open.IsElemAbelian p A) : CFSG.Open.IsElemAbelian p (A.map f) := by
-  unfold CFSG.Open.IsElemAbelian at hA ⊢
-  obtain ⟨hcomm, hpow⟩ := hA
-  refine ⟨Subgroup.map_isMulCommutative A f, ?_⟩
-  rintro _ ⟨a, ha, rfl⟩
-  rw [← map_pow, hpow a ha, map_one]
-
 end CFSG.RankThree.PartTwo.Sec13.F135Last

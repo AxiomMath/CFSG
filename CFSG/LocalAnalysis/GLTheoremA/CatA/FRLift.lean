@@ -55,7 +55,7 @@ theorem fieldOn_subfield {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup 
       ∃ D : Subgroup (PSimple p L), SubfieldGrp (indAut p L g hF.1) D ∧
         (CFSG.Assembly.LargeEvenRawDatum ⟨lab.tag, lab.rank, lab.n / p⟩
             (fun R' _ _ _ => Nonempty (↥D ≃* R')) ∨ SubfieldExc p lab D) := by
-  have h := canon_marking_and_labelAll_simple' (P' := fun lab R _ I F =>
+  have h := I2015.largeEvenMarking_and_all (P' := fun lab R _ I F =>
       ¬ (lab.tag = .triD4 ∧ p = 3) → SubfieldBody p lab R I F)
     (fun lab hlab => by
       by_cases h3 : lab.tag = .triD4 ∧ p = 3
@@ -95,7 +95,7 @@ theorem centralizer_lift {p : ℕ} (hp : p.Prime) {L : Subgroup G} {b : G}
       FP.fixSub (HardMathSupport.Solomon.LocalBalance.barAut p L ⟨b⁻¹, Subgroup.inv_mem _ hb⟩) := by
   have hb' : b⁻¹ ∈ Subgroup.normalizer (L : Set G) := Subgroup.inv_mem _ hb
   have hap : IsPGroup p (Subgroup.zpowers b⁻¹) :=
-    isPGroup_zpowers_of_pow_eq_one (by rw [inv_pow, hbp, inv_one])
+    ggIsPGroup_zpowers (by rw [inv_pow, hbp, inv_one])
   have h := map_fixSubgroup_pQuotHom hp hb' hap
   rw [fixSubgroup_normalizerMonoidHom hb'] at h
   have e : Subgroup.centralizer ({b⁻¹} : Set G) = Subgroup.centralizer ({b} : Set G) := by

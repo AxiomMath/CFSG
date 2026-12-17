@@ -22,9 +22,6 @@ public section
 
 namespace CFSG.EvenSmallLie.OmegaEight.SpBranch
 
-theorem s2Basic_check : s2BasicCheck = true :=
-  Certificates.certificate3880.1
-
 theorem l2eSurv_check_0 : ∃ W, l2eSurvOK 0 W = true :=
   Certificates.certificate3880.2.1
 
@@ -54,38 +51,6 @@ theorem l2TH_check_0 : ∃ gs L, l2THOK 0 gs L = true :=
 
 theorem l2TH_check_1 : ∃ gs L, l2THOK 1 gs L = true :=
   Certificates.certificate3884.2
-
-theorem l2SurvAct_check_0 :
-    ∃ I cents recs, l2SurvActOK 0 I cents recs = true :=
-  Certificates.certificate3885
-
-theorem l2SurvAct_check_1 :
-    ∃ I cents recs, l2SurvActOK 1 I cents recs = true :=
-  Certificates.certificate3886
-
-theorem l2SurvAct_check_2 :
-    ∃ I cents recs, l2SurvActOK 2 I cents recs = true :=
-  Certificates.certificate3887
-
-theorem l2SurvAct_check_3 :
-    ∃ I cents recs, l2SurvActOK 3 I cents recs = true :=
-  Certificates.certificate3888
-
-theorem l2SurvAct_check_4 :
-    ∃ I cents recs, l2SurvActOK 4 I cents recs = true :=
-  Certificates.certificate3889
-
-theorem l2SurvAct_check_5 :
-    ∃ I cents recs, l2SurvActOK 5 I cents recs = true :=
-  Certificates.certificate3890
-
-theorem l2SurvAct_check_6 :
-    ∃ I cents recs, l2SurvActOK 6 I cents recs = true :=
-  Certificates.certificate3891
-
-theorem l2SurvAct_check_7 :
-    ∃ I cents recs, l2SurvActOK 7 I cents recs = true :=
-  Certificates.certificate3892
 
 theorem l2K_check_0 : ∃ gs L, l2KOK 0 gs L = true :=
   Certificates.certificate3893.1

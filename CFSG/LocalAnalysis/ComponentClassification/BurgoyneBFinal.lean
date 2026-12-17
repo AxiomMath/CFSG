@@ -43,7 +43,7 @@ theorem liftHom_range_eq [Finite J] (hq : IsQuasisimple (K ⧸ pPrimeCore 2 K))
       have h1 := commutator_mem_commutator hx hy
       rw [hc, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
       exact h1.symm
-    rw [centralizer_generalizedFitting_eq_bot hsimple hnab] at hNC
+    rw [GrSLit.GoldB1.centralizer_fStar_eq_bot hsimple hnab] at hNC
     obtain ⟨a, b, hab⟩ : ∃ a b : N, a * b ≠ b * a := by
       obtain ⟨a, b, hab⟩ := hq.2.2
       exact ⟨eN a, eN b, fun h => hab (eN.injective (by rw [map_mul, map_mul, h]))⟩

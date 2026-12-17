@@ -65,11 +65,6 @@ theorem halfSplit_of_markTag_PSU {p : ℕ} {lab : LargeEvenLabel} {k g : ℕ} {Z
     | (subst hk hg; simp_all [LargeEvenHalfSplit, LargeEvenSplit, LargeEvenUntwisted]; done)
     | (subst hk hg; simp_all [LargeEvenHalfSplit, LargeEvenSplit, LargeEvenUntwisted]; omega)
 
-private theorem tcDict_exp_eq {m N a r : ℕ} {Z : ℕ → Prop}
-    (h : CFSG.Timmesfeld.Orders.Profile m N Z) (hr : Odd r) (hm : m = 2 ^ a * r) : N = a := by
-  by_contra hne
-  exact h.ne_of_ne hr hne hm
-
 private theorem tcDict_charTwoOrder_ne {t : StatedLieTag} {k g : ℕ}
     (hadm : StatedLieAdmissible t k 2 g)
     (ht : t = .PSL ∨ t = .PSU ∨ t = .PSp ∨ t = .POmegaPlus ∨ t = .POmegaMinus) :
@@ -181,23 +176,6 @@ private theorem tcDict_charTwoOrder_ne {t : StatedLieTag} {k g : ℕ}
       obtain ⟨j, hj⟩ := hev
       omega
 
-private theorem tcDict_card_B2der {R : Type} [Group R]
-    (hM : MarkedModel ⟨.B2der, 0, 1⟩ R) : Nat.card R = 360 := by
-  have hm' : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hM
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm'.statedClassicalModel (by decide)
-  rw [Nat.card_congr e.toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (n := 2) (by norm_num), hK]
-  decide
-
-private theorem tcDict_card_G2der {R : Type} [Group R]
-    (hM : MarkedModel ⟨.G2der, 0, 1⟩ R) : Nat.card R = 6048 := by
-  have hm' : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hM
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm'.statedClassicalModel (by decide)
-  rw [Nat.card_congr e.toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU (n := 3) Nat.prime_three le_rfl hK
-      (by norm_num)]
-  decide
-
 private theorem tcDict_tag_of_char_ne {lab : LargeEvenLabel} (h : markChar lab ≠ 2) :
     lab.tag = .B2der ∨ lab.tag = .G2der := by
   obtain ⟨tg, r, m⟩ := lab
@@ -205,22 +183,6 @@ private theorem tcDict_tag_of_char_ne {lab : LargeEvenLabel} (h : markChar lab �
     | exact (h rfl).elim
     | exact Or.inl rfl
     | exact Or.inr rfl
-
-private theorem tcDict_label_B2der {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (h : lab.tag = .B2der) : lab = ⟨.B2der, 0, 1⟩ := by
-  obtain ⟨tg, r, m⟩ := lab
-  obtain rfl : tg = .B2der := h
-  obtain ⟨-, hr, hm⟩ : 1 ≤ m ∧ r = 0 ∧ m = 1 := hlab
-  subst hr hm
-  rfl
-
-private theorem tcDict_label_G2der {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (h : lab.tag = .G2der) : lab = ⟨.G2der, 0, 1⟩ := by
-  obtain ⟨tg, r, m⟩ := lab
-  obtain rfl : tg = .G2der := h
-  obtain ⟨-, hr, hm⟩ : 1 ≤ m ∧ r = 0 ∧ m = 1 := hlab
-  subst hr hm
-  rfl
 
 theorem markData_of_lieModel
     {R : Type} [Group R] {lab : LargeEvenLabel}

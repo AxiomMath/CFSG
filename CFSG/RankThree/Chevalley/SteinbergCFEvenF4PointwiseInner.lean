@@ -14,19 +14,6 @@ namespace CFSG.RankThree.Chevalley
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 open CFSG.LocalAnalysis.ComponentInitial
 
-theorem dualRoot_neg_F4 {α : Fin ReeTag.F4.tag.rank → ℤ} (hα : IsRoot ReeTag.F4.tag α) :
-    ReeTag.F4.dualRoot (-α) = -ReeTag.F4.dualRoot α := by
-  have h1 := ReeTag.duality_eq_dualRoot (t := .F4) (IsRoot.neg hα)
-  have h2 := ReeTag.duality_eq_dualRoot (t := .F4) hα
-  have h3 : ReeTag.F4.duality (-α) = -ReeTag.F4.duality α := by
-    unfold ReeTag.duality ReeTag.lengthParam
-    rw [ReeTag.quadForm_neg, ← smul_neg, ← map_neg]
-    congr 2
-  funext j
-  have h4 := congrFun (h1.symm.trans (h3.trans (congrArg Neg.neg h2))) j
-  simp only [Pi.neg_apply] at h4
-  exact_mod_cast h4
-
 theorem neg_mem_longRoots_F4 {α : Fin ReeTag.F4.tag.rank → ℤ} (hα : α ∈ ReeTag.F4.longRoots) :
     -α ∈ ReeTag.F4.longRoots :=
   ⟨IsRoot.neg hα.1, by rw [ReeTag.lengthParam, ReeTag.quadForm_neg]; exact hα.2⟩
@@ -102,7 +89,7 @@ theorem finiteFrobeniusAut_pow_rootSL2 {σ : M ≃+* M} (hσ : ∀ c, σ c = c ^
     ((ReeTag.F4.finiteFrobeniusAut M ^ j) ⟨rootSL2 ReeTag.F4.tag M β B,
       rootSL2_mem_adjointGroup β B⟩ : ModGL ReeTag.F4.tag M) =
         rootSL2 ReeTag.F4.tag M β (Matrix.SpecialLinearGroup.map (σ ^ j).toRingHom B) := by
-  rw [ReeTag.coe_finiteFrobeniusAut_pow hσ j, units_map_entrywiseHom_eq_baseChangeGL_self]
+  rw [ReeTag.coe_finiteFrobeniusAut_pow hσ j, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   exact @baseChangeGL_rootSL2_of_charTwo _ M _ ‹CharP M ReeTag.F4.prime› M _ _ _ hβ B
 
 theorem exists_ringEquiv_sq (M : Type) [Field M] [Finite M] [CharP M ReeTag.F4.prime] :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415E8a
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -10,14 +11,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 open CFSG Subgroup DihedralGroup
 
 variable {G : Type*} [Group G]
-
-theorem EndB.four_ne_zero_zmod {m : ℕ} (hm : 3 ≤ m) : (4 : ZMod (2 ^ m)) ≠ 0 := by
-  intro h
-  have h4 : ((4 : ℕ) : ZMod (2 ^ m)) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h4
-  have h8 : 2 ^ 3 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  have := Nat.le_of_dvd (by norm_num) h4
-  omega
 
 theorem EndB.dih_r_comm {n : ℕ} {i : ZMod n} (hi : i + i = 0) (y : DihedralGroup n) :
     r i * y = y * r i := by
@@ -59,7 +52,7 @@ theorem EndB.dih_comm_of_normal {R : Subgroup G} {m : ℕ} (hm : 3 ≤ m)
       congr 1
       exact Subtype.ext h2
     rw [he, r_mul_r, ← r_zero, r.injEq] at h4
-    exact EndB.four_ne_zero_zmod hm (by rw [← h4]; norm_num)
+    exact four_ne_zero_zmod hm (by rw [← h4]; norm_num)
 
 theorem EndB.dih_comm_of_comm_sq {R : Subgroup G} {m : ℕ} (hm : 3 ≤ m)
     (e : ↥R ≃* DihedralGroup (2 ^ m)) {x : G} (hxR : x ∈ R) (hx2 : x * x = 1)
@@ -83,7 +76,7 @@ theorem EndB.dih_comm_of_comm_sq {R : Subgroup G} {m : ℕ} (hm : 3 ≤ m)
     exact (EndB.dih_r_comm hxx (e y')).symm
   · exfalso
     rw [hex, sr_mul_r, r_mul_sr, sr.injEq] at hxd'
-    exact EndB.four_ne_zero_zmod hm (by
+    exact four_ne_zero_zmod hm (by
       have : (4 : ZMod (2 ^ m)) = (i + 2) - (i - 2) := by ring
       rw [this, hxd', sub_self])
 

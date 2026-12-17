@@ -3,10 +3,9 @@ module
 public import CFSG.Sporadic.Co1.Module.Pairs
 public import CFSG.Monster.GMS.Facts.Co1Local
 public import CFSG.Monster.GMS.S365NativeInputs
-public import Certificates.Certificate10043
 public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public import CFSG.Sporadic.Co1.Module.OddFacts
-public import Certificates.Certificate10073Base
+import Certificates.Kernel.Co1M.C10043
 
 public section
 
@@ -19,9 +18,6 @@ namespace S365
 
 @[expose] def lbl (w : ℕ) : ℕ :=
   tyLab (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 w
-
-theorem eightCheck_ok : eightCheck = true :=
-  Certificates.certificate10043
 
 theorem mem_co1Orbit_zero_of_lbl
     {w : ℕ} (hw : w < 2 ^ 24) (h : lbl w = 3) :
@@ -45,7 +41,7 @@ theorem mem_co1Orbit_two_of_lbl
 
 theorem co1EightFacts :
     Co1EightFacts := by
-  have h := eightCheck_ok
+  have h := CertificateChecks.KernelCo1M.c10043_eight
   simp only [eightCheck, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨h2, h4, h6, h1, h3, h5, h7, h28, h30, h32, h34, h40, h42, h44, h46⟩ := h
   have hx := mem_co1Orbit_zero_of_lbl (w := 2) (by norm_num) h2

@@ -50,18 +50,12 @@ theorem toLin_hyp_apply (g : GL (HypIndex r ε) K) (v : HypIndex r ε → K) :
       (HypIndex r ε → K) →ₗ[K] (HypIndex r ε → K)) v = (g : Matrix _ _ K) *ᵥ v := by
   rw [Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply]
 
-theorem toLin_mem_sesqUnitaryGroup_iff (g : GL (HypIndex r ε) K) :
-    Matrix.GeneralLinearGroup.toLin g ∈ sesqUnitaryGroup (hypForm h r ε) ↔
-      g ∈ hypUnitary h r ε := by
-  rw [mem_sesqUnitaryGroup, mem_hypUnitary, ← gramForm_isometry_iff]
-  simp only [toLin_hyp_apply]
-
 @[expose] def hypUnitaryEquiv : hypUnitary h r ε ≃* sesqUnitaryGroup (hypForm h r ε) where
   toFun g := ⟨Matrix.GeneralLinearGroup.toLin (g : GL (HypIndex r ε) K),
-    (toLin_mem_sesqUnitaryGroup_iff h _).mpr g.2⟩
+    (SignalizerFunctorTheorem.NearModels.UnitaryAut.toLin_mem_sesqUnitaryGroup_iff_mem_hypUnitary h _).mpr g.2⟩
   invFun g := ⟨Matrix.GeneralLinearGroup.toLin.symm
       (g : LinearMap.GeneralLinearGroup K (HypIndex r ε → K)),
-    (toLin_mem_sesqUnitaryGroup_iff h _).mp (by rw [MulEquiv.apply_symm_apply]; exact g.2)⟩
+    (SignalizerFunctorTheorem.NearModels.UnitaryAut.toLin_mem_sesqUnitaryGroup_iff_mem_hypUnitary h _).mp (by rw [MulEquiv.apply_symm_apply]; exact g.2)⟩
   left_inv _ := Subtype.ext (MulEquiv.symm_apply_apply _ _)
   right_inv _ := Subtype.ext (MulEquiv.apply_symm_apply _ _)
   map_mul' _ _ := Subtype.ext (map_mul _ _ _)

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.CoversAbelian
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BenderCoverCentral
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.CoversFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,13 +28,6 @@ theorem coverPairing_eq {a b : K ⧸ Subgroup.center K} {x y : K}
   unfold coverPairing
   rw [commutatorElement_eq_of_mk_eq (a := x) (b := y) (by rw [hx, QuotientGroup.out_eq'])
     (by rw [hy, QuotientGroup.out_eq'])]
-
-theorem commutatorElement_mul_right_eq {x y y' : K} (hc : ⁅x, y'⁆ ∈ Subgroup.center K) :
-    ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := by
-  have h1 : ⁅x, y * y'⁆ = ⁅x, y⁆ * (y * ⁅x, y'⁆ * y⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [h1, Subgroup.mem_center_iff.mp hc y, mul_inv_cancel_right]
 
 theorem neOneIndicator_mul_of_mem_center (hZ2 : Nat.card (Subgroup.center K) = 2) {s t : K}
     (hs : s ∈ Subgroup.center K) (ht : t ∈ Subgroup.center K) :
@@ -66,7 +62,7 @@ theorem commute_of_pairing (hZ2 : Nat.card (Subgroup.center K) = 2)
       rw [← hout b'] at hb'
       rw [coverPairing_eq (x := Quotient.out a) (y := Quotient.out b * Quotient.out b')
           (hout a) (by rw [QuotientGroup.mk_mul, hout, hout]),
-        commutatorElement_mul_right_eq (hcZ _ _ ha hb'),
+        commutatorElement_mul_right_of_mem_center (hcZ _ _ ha hb'),
         neOneIndicator_mul_of_mem_center hZ2 (hcZ _ _ ha hb) (hcZ _ _ ha hb')]
       rfl)
     (by
@@ -112,7 +108,7 @@ theorem false_of_benderCoverFacts [Finite K] (hperf : commutator K = ⊤)
   have hcard := hBF.center_card
   have : Finite {w : K ⧸ Subgroup.center K // InCenterOf (centralImage (Q : Subgroup K)) w} :=
     Nat.finite_of_card_ne_zero (by omega)
-  obtain ⟨w, hw⟩ := exists_notMem_of_card_lt
+  obtain ⟨w, hw⟩ := exists_avoid
     ({⟨1, inCenterOf_one _⟩} :
       Finset {w : K ⧸ Subgroup.center K // InCenterOf (centralImage (Q : Subgroup K)) w})
     (by rw [Finset.card_singleton]; omega)

@@ -14,16 +14,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec64_mem_conjugate {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ha
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
 theorem sec64_plain_of_chain [Finite G] (h63 : Asc82Lemma63) {t : G} {L : Subgroup G}
     (hS : Sec3SettingLB G t L) (hHyp : Asc82Hyp62 G) {X Y : Subgroup G} (hXF : InFStar X)
     (hch : WalterChain X Y) : PlainChain X Y := by
@@ -65,10 +55,10 @@ theorem sec64_mem_normalizer [Finite G] (h63 : Asc82Lemma63) {t : G} {L : Subgro
   constructor
   · intro hh
     rw [hYeq] at hh
-    exact sec64_mem_conjugate.mp hh
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hh
   · intro hh
     rw [hYeq]
-    exact sec64_mem_conjugate.mpr hh
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr hh
 
 theorem sec64_step [Finite G] (hsh : Asc82Shapes) {t : G} {L : Subgroup G}
     (hS : Sec3SettingLB G t L) {A B : Subgroup G} (h : WalterArrow A B) (hAF : InFStar A) :

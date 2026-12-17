@@ -313,3 +313,81 @@ theorem exists_lift_of_orderOf (hn : 3 ≤ n) (hq : 3 < ℓ ^ f) (hp : p.Prime)
 end Lift2
 
 end CFSG.RankThree.PartOne.KCUnitaryModel
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.QuasiHigh5
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.RankThree.PartOne.KCUnitaryModel
+variable {ℓ : ℕ} {f : ℕ} {n : ℕ} {Kf : Type} [Field Kf]
+
+public theorem scalar_mem_GU (h : UnitaryFieldData ℓ f Kf) {c : Kfˣ} (hc : h.norm (c : Kf) = 1) :
+    GeneralLinearGroup.scalar (Fin n) c ∈ primeFormUnitary h (idGram Kf n) :=
+  scalar_mem_primeFormUnitary_one h hc
+
+end CFSG.LieType.SeitzGeneration.QuasiHigh5
+
+namespace CFSG.HardMathSupport.Dickson.Bal207
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.RankThree.PartOne.KCUnitaryModel
+variable {K : Type} [Field K] (h : UnitaryFieldData 2 1 K)
+
+public theorem u62lb_finite : Finite (primeFormP h (idGram K 6)) := by
+  have := h.finite
+  have : Finite (GL (Fin 6) K) :=
+    Finite.of_injective (fun g : GL (Fin 6) K => (g : Matrix (Fin 6) (Fin 6) K))
+      Units.val_injective
+  infer_instance
+
+end CFSG.HardMathSupport.Dickson.Bal207
+
+namespace CFSG.RankThree.PartOne.KCUnitaryModel
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.RankThree.PartOne
+open scoped commutatorElement
+variable {ℓ : ℕ} {f : ℕ} {n : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K}
+
+public theorem primeFormConjHom_eq_one_iff_of_ne (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
+    (A : primeFormUnitary h (idGram K n)) :
+    primeFormConjHom h (idGram K n) A = 1 ↔ A ∈ idScalarKernel h n := by
+  have key := (unitary_prime_form_full_semilinear_realization h
+    (isPrimeFormGram_idGram (K := K) (n := n)) hn hne).2.2.1 ⟨A, 1⟩
+  rw [primeFormPsi_apply, map_one, mul_one] at key
+  rw [key]
+  constructor
+  · rintro ⟨-, c, hc, hA⟩
+    exact ⟨c, (pow_succ_eq_one_iff_norm h c).mpr hc, hA⟩
+  · rintro ⟨c, hc, hA⟩
+    exact ⟨rfl, c, (pow_succ_eq_one_iff_norm h c).mp hc, hA⟩
+
+end CFSG.RankThree.PartOne.KCUnitaryModel
+
+namespace CFSG.LieType.SeitzGeneration.OuterUnitaryWide
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.KCUnitaryModel
+variable {ℓ : ℕ} {f : ℕ} {n : ℕ} {K : Type} [Field K]
+
+public theorem conjHom_eq_one_iff (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
+    (A : primeFormUnitary h (idGram K n)) :
+    primeFormConjHom h (idGram K n) A = 1 ↔ ∃ c : Kˣ, h.norm (c : K) = 1 ∧
+      (A : GL (Fin n) K) = Matrix.GeneralLinearGroup.scalar (Fin n) c := by
+  have hC : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_one
+  have := primeFormPsi_eq_one_iff h hC hn ⟨A, RingEquiv.refl K⟩
+  rw [primeFormPsi_apply] at this
+  have h1 : primeFormFieldHom h hC (RingEquiv.refl K) = 1 := map_one _
+  rw [h1, mul_one] at this
+  simpa using this
+
+end CFSG.LieType.SeitzGeneration.OuterUnitaryWide

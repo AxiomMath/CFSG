@@ -158,41 +158,13 @@ theorem card_sup_zpowers [Finite M] (hu : u ^ 2 = 1) (hn : ∀ p ∈ P, u * p * 
 
 end IndexTwo
 
-theorem exists_conj_mem_of_card [Finite M] {R S : Subgroup M} (hSR : S ≤ R)
-    (hS : Nat.card S = 2 ^ (Nat.card R).factorization 2) {t : M} (ht : t ∈ R)
-    (ht2 : orderOf t = 2) : ∃ x ∈ R, x⁻¹ * t * x ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let S' : Sylow 2 R := Sylow.ofCard (S.subgroupOf R) (by
-    rw [← hS]
-    exact Nat.card_congr (subgroupOfEquivOfLe hSR).toEquiv)
-  have htR2 : IsPGroup 2 (zpowers (⟨t, ht⟩ : R)) := by
-    apply IsPGroup.of_card (n := 1)
-    rw [Nat.card_zpowers, Subgroup.orderOf_mk, ht2, pow_one]
-  obtain ⟨T, hT⟩ := htR2.exists_le_sylow
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq R S' T
-  refine ⟨x, x.2, ?_⟩
-  have htT : (⟨t, ht⟩ : R) ∈ (T : Subgroup R) := hT (mem_zpowers _)
-  rw [← hx, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at htT
-  obtain ⟨s, hs, hst⟩ := htT
-  have hsS : (s : M) ∈ S := by
-    have : s ∈ S.subgroupOf R := by
-      rwa [show ((S' : Subgroup R)) = S.subgroupOf R from Sylow.coe_ofCard _ _] at hs
-    exact mem_subgroupOf.mp this
-  have e : x⁻¹ * ⟨t, ht⟩ * x = s := by
-    rw [← hst, MulAut.smul_def, MulAut.conj_apply]
-    group
-  have e' := congrArg Subtype.val e
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv] at e'
-  rw [e']
-  exact hsS
-
 theorem oddCore_eq_bot_of_witnesses (K : Subgroup M) [Finite K] (xs : List M)
     (hcover : ∀ y ∈ K, (orderOf y).Prime → orderOf y ≠ 2 → ∃ x ∈ xs, ∃ c ∈ K, y = c * x * c⁻¹)
     (hwit : ∀ x ∈ xs, ∀ N : Subgroup M, N ≤ K → (∀ c ∈ K, ∀ y ∈ N, c * y * c⁻¹ ∈ N) → x ∈ N →
       ∃ z ∈ N, 2 ∣ orderOf z) :
     CFSG.oddCore ↥K = ⊥ := by
   set N₀ := CFSG.oddCore ↥K
-  have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.SmallLocal.odd_card_oddCore
+  have hN₀odd : Odd (Nat.card N₀) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   set N := N₀.map K.subtype
   have hNodd : Odd (Nat.card N) := by
     rw [Subgroup.card_map_of_injective K.subtype_injective]

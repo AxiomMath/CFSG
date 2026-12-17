@@ -87,7 +87,7 @@ theorem exists_coordB [Finite G] :
   have hPQ : ∀ x ∈ P, x ∈ centralizer (Q : Set G) → x ∈ Q := fun x hx hc =>
     hS.mem_Q_of_mem_P hx hc
   obtain ⟨Φ, hΦ, hw⟩ := exists_coord_lift_of hR hPQ hB fun x hx y hy =>
-    hC.K_conj_memB (mem_sup_left hx) hy
+    hC.K_conj_memB (Subgroup.mem_sup_left hx) hy
   have hrept : Rep Φ t (-1) := fun v => by
     rw [hC.t_invB (hΦ.mem v), neg_mulVec, one_mulVec, hΦ.neg]
   obtain ⟨hX2, hXred, hXconj⟩ := xTil_facts ε
@@ -95,7 +95,7 @@ theorem exists_coordB [Finite G] :
   set r := toMat 6 6 (CPrime.reflRows ε (n0 ε))
   have hr2 : r * r = 1 := by rw [← hXred, ← Matrix.map_mul, hX2, Matrix.map_one _ (map_zero _)
     (map_one _)]
-  have hx₀K : x₀ ∈ P ⊔ zpowers x₀ := mem_sup_right (mem_zpowers x₀)
+  have hx₀K : x₀ ∈ P ⊔ zpowers x₀ := Subgroup.mem_sup_right (mem_zpowers x₀)
   obtain ⟨Y, hYr⟩ := hΦ.exists_rep (g := x₀) fun y hy => hC.K_conj_memB hx₀K hy
   have hYred : Y.map red4 = r := hΦ.map_red4_of_rep hYr hR.ψ_inj hS.inputs.outer.act
   have hx₀N := hS.x₀_mem_normalizer_Q
@@ -133,7 +133,7 @@ theorem exists_coordB [Finite G] :
   have hZred : (X * Y).map red4 = 1 := by
     rw [Matrix.map_mul, hXred, hYred, hr2]
   obtain ⟨N, hN⟩ := eq_lift4_add (X * Y)
-  rw [hZred, lift4_one'] at hN
+  rw [hZred, lift4_one] at hN
   have hNcomm : ∀ i : Fin 6, N * genMat ε i = genMat ε i * N := by
     intro i
     have h := hcomm i i.isLt
@@ -147,10 +147,10 @@ theorem exists_coordB [Finite G] :
       rw [mulVec_mulVec, mulVec_mulVec, hNcomm]) with h0 | h1
     · left
       have : N = 0 := Matrix.ext_iff_mulVec.2 fun v => by rw [h0 v, zero_mulVec]
-      rw [hXY, hN, this, lift4_zero', smul_zero, add_zero, mul_one]
+      rw [hXY, hN, this, CFSG.EvenSmallLie.OmegaEight.Chain.lift4_zero, smul_zero, add_zero, mul_one]
     · right
       have : N = 1 := Matrix.ext_iff_mulVec.2 fun v => by rw [h1 v, one_mulVec]
-      rw [hXY, hN, this, lift4_one']
+      rw [hXY, hN, this, lift4_one]
       have : (1 : Matrix (Fin 6) (Fin 6) (ZMod 4)) + (2 : ZMod 4) • 1 = -1 := by
         ext i j
         simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.neg_apply, Matrix.one_apply,

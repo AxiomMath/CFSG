@@ -124,7 +124,7 @@ theorem lemma26SimpleConcl_of_degenerate
   have heven : Even (Nat.card K) := even_iff_two_dvd.2 (hord ▸ orderOf_dvd_natCard t)
   rcases lemma25_top hAsc hSW (hyp_normalClosure_eq_top hyp) with hZ | hB
   · exact absurd hZ (not_zStarCase_of_simple K hna heven)
-  · have hc : Subgroup.center K = ⊥ := center_eq_bot_of_simple_nonabelian K hna
+  · have hc : Subgroup.center K = ⊥ := RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian K hna
     have hBender : IsBenderGroup K :=
       isBenderGroup_of_mulEquiv
         (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)) hB

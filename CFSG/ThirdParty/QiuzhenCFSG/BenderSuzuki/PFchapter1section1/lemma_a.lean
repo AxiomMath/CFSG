@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -15,34 +16,13 @@ open PFAppendixIII
 # Peterfalvi, Part II, Chapter I, Section 1, Lemma (a)
 -/
 
-public theorem sq_surjective_of_odd_card
-    {X : Type*} [Group X] [Finite X] (hXodd : Odd (Nat.card X)) :
-    Function.Surjective (fun x : X => x ^ 2) := by
-  intro x
-  have hxord_dvd : orderOf x ∣ Nat.card X := orderOf_dvd_natCard x
-  have hxord_odd : Odd (orderOf x) := hXodd.of_dvd_nat hxord_dvd
-  have hxord_coprime : Nat.Coprime 2 (orderOf x) := by
-    simpa using hxord_odd.coprime_two_left
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (x := x) (n := 2) hxord_coprime
-  refine ⟨x ^ m, ?_⟩
-  calc
-    (x ^ m) ^ 2 = x ^ (m * 2) := by rw [pow_mul]
-    _ = x ^ (2 * m) := by rw [Nat.mul_comm]
-    _ = (x ^ 2) ^ m := by rw [pow_mul]
-    _ = x := hm
-
 private theorem sq_injective_of_odd_card
     {X : Type*} [Group X] [Finite X] (hXodd : Odd (Nat.card X)) :
     Function.Injective (fun x : X => x ^ 2) := by
   classical
   exact Finite.injective_iff_surjective.2 (sq_surjective_of_odd_card hXodd)
 
-private theorem rightConjugateElem_mul {M : Type*} [Group M] (x y t : M) :
-    rightConjugateElem (x * y) t =
-      rightConjugateElem x t * rightConjugateElem y t := by
-  simp [rightConjugateElem, mul_assoc]
-
-private theorem rightConjugateElem_inv {M : Type*} [Group M] (x t : M) :
+public theorem rightConjugateElem_inv {M : Type*} [Group M] (x t : M) :
     rightConjugateElem x⁻¹ t = (rightConjugateElem x t)⁻¹ := by
   simp [rightConjugateElem, mul_assoc]
 
@@ -55,7 +35,7 @@ private theorem rightConjugateElem_mem_of_mem_normalizer
   simpa [rightConjugateElem] using
     (Subgroup.mem_normalizer_iff.mp htinv_norm x).1 hx
 
-private theorem rightConjugateElem_eq_self_of_mem_centralizer
+public theorem rightConjugateElem_eq_self_of_mem_centralizer
     {M : Type*} [Group M] {t x : M} (ht : IsInvolution t)
     (hx : x ∈ Subgroup.centralizer ({t} : Set M)) :
     rightConjugateElem x t = x := by
@@ -373,4 +353,40 @@ public theorem lemma_a
   exact ⟨hleft, hright, hcard⟩
 
 end PFchapter1section1
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+open CFSG
+open PFAppendixIII
+open PFchapter1section1
+open scoped Pointwise IsMulCommutative
+set_option maxHeartbeats 1000000
+
+/-- The relative index of `V = C_D(t)` is the cardinality of the anti-fixed
+set. -/
+public theorem peterfalviV_index_eq_kset_card
+    {X : Type u} [Group X] [Finite X]
+    {D : Subgroup X} {t : X}
+    (ht : IsInvolution t)
+    (hDodd : Odd (Nat.card D))
+    (hDnorm : t ∈ Subgroup.normalizer (D : Set X)) :
+    ((peterfalviV D t).subgroupOf D).index =
+      Nat.card {x : X // x ∈ peterfalviKSet D t} := by
+  have hcard := (PFchapter1section1.lemma_a t D ht hDodd hDnorm).2.2
+  have hVD : peterfalviV D t ≤ D := inf_le_left
+  have hpos : 0 < Nat.card (peterfalviV D t) := Nat.card_pos
+  apply Nat.mul_left_cancel hpos
+  calc
+    Nat.card (peterfalviV D t) *
+        ((peterfalviV D t).subgroupOf D).index =
+        Nat.card D := by
+      rw [← rankThree_card_subgroupOf_eq (peterfalviV D t) D hVD]
+      exact ((peterfalviV D t).subgroupOf D).card_mul_index
+    _ = Nat.card (peterfalviV D t) *
+        Nat.card {x : X // x ∈ peterfalviKSet D t} := by
+      rw [show Nat.card {x : X // x ∈ peterfalviKSet D t} =
+          (peterfalviKSet D t).ncard by rfl]
+      simpa [peterfalviV, peterfalviKSet] using hcard
+
 end CFSG.BenderSuzuki

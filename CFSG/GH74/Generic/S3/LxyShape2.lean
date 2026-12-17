@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.S3.Rank5Inv
 public import CFSG.GH74.GLS.Stage4.SDWLayerFieldL
 public import CFSG.GH74.GLS.Stage4.SDWLayerFieldU
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutInner
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -26,7 +27,7 @@ theorem NbrData.lxy_isComponent_D (hnd : NbrData G t p f x y Iw Iv) :
   have hΛD := hnd.lxy_isPCompIn_bar.1
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hΛD).symm
     (hnd.lxy_barSub_isQuasisimple hnd.lxy_Iv_le), ?_⟩
-  exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+  exact Open.IsSubnormal.mathlib
     (isPCompIn_two_iff.mp hnd.lxy_isPCompIn_bar).2.1 Subgroup.IsSubnormal.top
 
 theorem NbrData.lxy_normalized (hgen : Gen4 (barQ ↥(centralizer ({y * x} : Set G))))
@@ -71,7 +72,7 @@ theorem NbrData.lxy_normalized (hgen : Gen4 (barQ ↥(centralizer ({y * x} : Set
     obtain ⟨φΛ, -⟩ := hnd.lxy_barSub_equiv hnd.lxy_Iv_le
     have hoddF : Odd (Nat.card F) := by
       rw [hFc]; exact (hnd.prime.1.odd_of_ne_two hnd.prime.2.1).pow
-    have hF2 : ringChar F ≠ 2 := CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hoddF
+    have hF2 : ringChar F ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hoddF
     let e0 : SL(2, F) ≃* ↥Λ := eS.trans φΛ
     let Λ' : Subgroup (barQ ↥(centralizer ({y * x} : Set G))) := Λ.map (MulAut.conj c).toMonoidHom
     let e2 : SL(2, F) ≃* ↥Λ' :=
@@ -150,11 +151,11 @@ theorem NbrData.lxy_false_of_inB2 (hB2 : B2NoncentralTable) (hnd : NbrData G t p
       intro l hl
       rw [hcenEq]
       exact Subgroup.mem_centralizer_singleton_iff.2 (hcen l hl)
-    have hsubL := CFSG.GH74.GLS.TwoThin.isSubnormal_inf_subgroupOf hsub hLC
-    rcases quasisimple_subnormal_subgroups hL.1 hsubL with htop | hcen'
+    have hsubL := isSubnormal_inf_subgroupOf hsub hLC
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hL.1 hsubL with htop | hcen'
     · rw [Subgroup.subgroupOf_eq_top] at htop
       exact hne (le_antisymm hle htop)
-    · obtain ⟨a, b, hab⟩ := S45.exists_noncomm_of_isQuasisimple hΛq
+    · obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hΛq
       apply hab
       have ha : (⟨a.1, hle a.2⟩ : ↥L) ∈ center ↥L :=
         hcen' (show _ ∈ Λ.subgroupOf L from a.2)
@@ -170,7 +171,7 @@ theorem NbrData.lxy_false_of_inB2 (hB2 : B2NoncentralTable) (hnd : NbrData G t p
     have hW : L ⊓ centralizer ({hnd.lxyY} : Set (barQ ↥(centralizer ({y * x} : Set G)))) ≤
         centralizer ({hnd.lxyS} : Set (barQ ↥(centralizer ({y * x} : Set G)))) := by
       rw [hcenEq]; exact inf_le_right
-    have hsub' := CFSG.GH74.GLS.TwoThin.isSubnormal_inf_subgroupOf hsub hW
+    have hsub' := isSubnormal_inf_subgroupOf hsub hW
     exact hB2 _ L Λ hnd.lxyY hB hle hnd.lxyY_mem hnd.lxyY_sq hnd.lxyY_ne_one hnd.lxyY_central
       ⟨l, hlL, hl⟩ ⟨F, hFf, hFfin, hoddF, h5, ⟨(eS.trans φΛ).symm⟩⟩ hsub'
 
@@ -206,10 +207,10 @@ theorem NbrData.lxy_level (hgen : Gen4 (barQ ↥(centralizer ({y * x} : Set G)))
     have := hnd.lxy_normalized hgen hxL hle c.2 hcy k hk
     exact this
   rcases hmod with hm | hm
-  · obtain ⟨hadm, F', _, _, hF', ⟨e'⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hm
+  · obtain ⟨hadm, F', _, _, hF', ⟨e'⟩⟩ := BProg.B2.T4.T4OutCore.stated_PSL hm
     have hE : CFSG.GH74.GLS.IVK.IsLnEps 3 ↥L 1 (p' ^ f') := Or.inl ⟨rfl, F', inferInstance, inferInstance, hF', ⟨e'⟩⟩
     exact CFSG.GH74.GLS.Stage4.Rest.field_eq_of_component_L3 hp' hp2' hE hnd.prime.1 hnd.prime.2.1 hK h3 hzK hz hCK
-  · obtain ⟨hadm, F', _, _, hF', ⟨e'⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hm
+  · obtain ⟨hadm, F', _, _, hF', ⟨e'⟩⟩ := BProg.B2.T4.T4OutCore.stated_PSU hm
     have hE : CFSG.GH74.GLS.IVK.IsLnEps 3 ↥L (-1) (p' ^ f') := Or.inr ⟨rfl, F', inferInstance, inferInstance, hF', ⟨e'⟩⟩
     exact CFSG.GH74.GLS.Stage4.Rest.field_eq_of_component_U3 hp' hp2' hE hnd.prime.1 hnd.prime.2.1 hK h3 hzK hz hCK
 

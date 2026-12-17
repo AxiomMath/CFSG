@@ -15,7 +15,7 @@ public import CFSG.GH74.Filter.Sporadic.Fi23
 public import CFSG.GH74.Filter.Sporadic.Fi24prime
 public import CFSG.GH74.Filter.Sporadic.HN
 public import CFSG.GH74.Filter.Sporadic.Th
-public import CFSG.GH74.Filter.Sporadic.B
+public import CFSG.GH74.Filter.Sporadic.BMax2
 
 public section
 
@@ -73,7 +73,7 @@ theorem t_sporadic_Th :
     S_sporadic .Th := sporadic_of_carrier fun _ => not_gen4_Th
 
 theorem t_sporadic_B :
-    S_sporadic .B := sporadic_of_carrier fun _ => not_gen4_B
+    S_sporadic .B := sporadic_of_carrier fun _ => CFSG.GH74.Filter.not_gen4_B_of_max2
 
 theorem t_sporadic_of_out
     : ∀ s ∈ sporadicOut, s ≠ .M → S_sporadic s := by

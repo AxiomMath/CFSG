@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizer
 public import CFSG.LieType.Chevalley.E6FieldGraphFieldPointwiseCentralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -132,7 +133,7 @@ theorem canonical_field_centralizer_of_normalForm_all [Finite K] (σ : K ≃+* K
   have hconjδ : ∀ (g : adjointGroup τ K) (φ : K ≃+* K),
       δ * (MulAut.conj g * entrywiseAdjointAut τ φ) =
         MulAut.conj (δ g) * (δ * entrywiseAdjointAut τ φ) := fun g φ => by
-    rw [← mul_assoc, mulAut_mul_conj, mul_assoc]
+    rw [← mul_assoc, aut_mul_conj, mul_assoc]
   have hcentJ : ∀ β ∈ Subgroup.centralizer {δ}, ∀ (g : adjointGroup τ K) (φ : K ≃+* K),
       (∀ h : adjointGroup τ K, (β h : ModGL τ K) = (g : ModGL τ K) *
         Units.map (entrywiseHom φ.toRingHom) (h : ModGL τ K) * (g : ModGL τ K)⁻¹) →
@@ -153,7 +154,7 @@ theorem canonical_field_centralizer_of_normalForm_all [Finite K] (σ : K ≃+* K
       Subgroup.centralizer {δ} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj,
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj,
       (hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
   refine ⟨hJC, ?_,
     ⟨(J.subgroupOf (adjointGroup τ K)).equivMapOfInjective _ hinj, fun j => rfl⟩,
@@ -182,7 +183,7 @@ theorem canonical_field_centralizer_of_normalForm_all [Finite K] (σ : K ≃+* K
         _ = (g : MulAut (adjointGroup τ K)) j := by
             rw [(hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-      exact (mulAut_mul_conj_mul_inv _ _).symm
+      exact (Fischer.mul_conj_mul_inv _ _).symm
   ·
     obtain ⟨hβδ, hβN⟩ := Subgroup.mem_inf.1 hβ
     obtain ⟨⟨g, φ⟩, hgφ, -⟩ := hNF β
@@ -196,7 +197,7 @@ theorem canonical_field_centralizer_of_normalForm_all [Finite K] (σ : K ≃+* K
       have h1 : MulAut.conj j * β = β * MulAut.conj j :=
         Subgroup.mem_centralizer_iff.1 hβN _ hn
       have h2 : MulAut.conj (β j) = MulAut.conj j := by
-        rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
       rw [← hgφ j, hinj h2]
     obtain ⟨hg1, hφk⟩ := eq_one_of_forall_fixedFieldImage_of_normalForm hNFk hgJ φ hfix
     have hφ : φ ∈ Subgroup.zpowers σ := mem_zpowers_of_fixed fun x hx => hφk x hx

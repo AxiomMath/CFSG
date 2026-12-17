@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22un
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ui
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21p
 public import CFSG.LargeExtraspecial.S5Comp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22p22u_layer_eq_rankThreeLayer_top (X : Type) [Group X] :
-    CFSG.layer X = rankThreeLayer (⊤ : Subgroup X) := by
-  rw [CFSG.layer.eq_sSup]
-  unfold rankThreeLayer
-  congr 1
-  ext L
-  exact CFSG.isComponent_iff_open L
 
 theorem uc22p22u_rankThreeLayer_le_layer {Γ : Type*} [Group Γ] (H : Subgroup Γ) :
     rankThreeLayer H ≤ (CFSG.layer ↥H).map H.subtype := by
@@ -88,10 +82,10 @@ theorem uc22p22u_r119W (D : Data G) (h118 : R118W D) : R119W D := by
   have hVc := uc22p22u_cTilde_bot D.M V
   have hO : pCoreOf 2 D.M ≤ F11.CTilde D.M ⊥ V := by
     rw [hVc]
-    exact le_inf (uc22p21c_pCoreOf_le D.M) (uc22p22u_pCore_le_cent hW)
+    exact le_inf (uc22p20b_pCoreOf_le D.M) (uc22p22u_pCore_le_cent hW)
   have hn : D.M ≤ normalizer ((F11.CTilde D.M ⊥ V : Subgroup G) : Set G) := by
     rw [hVc]
-    exact uc22p22u_normalizes_cent hW.1.1.2.2.1
+    exact normalizer_inf_centralizer hW.1.1.2.2.1
   have hNn : (barImage D.M (F11.CTilde D.M ⊥ V)).Normal := uc22p22u_barImage_normal hn
   obtain ⟨φ, hφs, hφk, hφπ⟩ := uc22p22u_exists_phi (M := D.M) (X := F11.CTilde D.M ⊥ V) hO
   have h118V := h118 V hV
@@ -104,7 +98,7 @@ theorem uc22p22u_r119W (D : Data G) (h118 : R118W D) : R119W D := by
   have hFn : ((CFSG.fittingSubgroup ↥N).map N.subtype).Normal := inferInstance
   have hEn : ((CFSG.layer ↥N).map N.subtype).Normal := inferInstance
   have hFsn : Fs.Normal := Subgroup.sup_normal _ _
-  have hCn : C.Normal := uc22p21c_normal_centralizer Fs
+  have hCn : C.Normal := normal_centralizer_of_normal Fs
   set Xb : Subgroup (F11.MBar11 D.M ⊥ V) := F11.barImage11 D.M ⊥ V X with hXb
   have hXbperf : ⁅Xb, Xb⁆ = Xb := uc22p22u_isPerfect_of_rankThreeLayer hlayer
   have hXblayer : CFSG.layer ↥Xb = ⊤ := uc22p22u_layer_eq_top_of_rankThreeLayer hlayer
@@ -157,7 +151,7 @@ theorem uc22p22u_r119W (D : Data G) (h118 : R118W D) : R119W D := by
     obtain ⟨w, hw, hwq⟩ := hWonto q hq
     exact ⟨⟨(w : G), hw⟩, Subtype.ext hwq⟩
   set Y : Subgroup G := Hinf W with hY
-  have hYW : Y ≤ W := uc22p21c_Hinf_le W
+  have hYW : Y ≤ W := uc22s209_hinf_le W
   have hYperf : ⁅Y, Y⁆ = Y := uc22p21c_Hinf_perfect W
   have hYM : Y ≤ D.M := hYW.trans hWM
   have hYX : Y ≤ X := hYW.trans hWX
@@ -170,7 +164,7 @@ theorem uc22p22u_r119W (D : Data G) (h118 : R118W D) : R119W D := by
       rwa [h1] at this
     exact h2
   have hres : (CFSG.perfectResidual ↥W).map f = ⊤ := by
-    rw [uc22p21c_map_perfectResidual f hf, hXbres]
+    rw [GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective f hf, hXbres]
   have hYbar : F11.barImage11 D.M ⊥ V Y = Xb := by
     apply le_antisymm
     · intro q hq
@@ -238,8 +232,8 @@ theorem uc22p22u_r119W (D : Data G) (h118 : R118W D) : R119W D := by
     have : ((pCoreOf 2 D.M).subgroupOf Y).Normal := by
       refine ⟨fun a ha g => ?_⟩
       have ha' : (a : G) ∈ pCoreOf 2 D.M := ha
-      exact uc22p21c_conj_mem_pCoreOf_self (hYM g.2) ha'
-    exact le_sSup ⟨inferInstance, (uc22p21c_isPGroup_pCoreOf D.M).comap_subtype⟩
+      exact Quasithin.H13.kzPCoreOfConj_kz3 (hYM g.2) ha'
+    exact le_sSup ⟨inferInstance, (Quasithin.H13.I1277.pcore_isPGroup D.M).comap_subtype⟩
   have hKY : ⁅(⊤ : Subgroup ↥Y), ψ.ker⁆ ≤ CFSG.pCore 2 ↥Y := by
     refine Subgroup.commutator_le.2 fun y _ k hk => ?_
     have hkX : ((k : ↥Y) : G) ∈ X₀ := hker k hk
@@ -259,14 +253,14 @@ theorem uc22p22u_r119W (D : Data G) (h118 : R118W D) : R119W D := by
     rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, hYperf]
   let e : ↥Y ⧸ ψ.ker ≃* ↥Xb := QuotientGroup.quotientKerEquivOfSurjective ψ hψ
   have hlayerQ : CFSG.layer (↥Y ⧸ ψ.ker) = ⊤ := by
-    have h1 := CFSG.WholeGroup.layer_map_mulEquiv e.symm
+    have h1 := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e.symm
     rw [hXblayer, Subgroup.map_top_of_surjective _ e.symm.surjective] at h1
     exact h1.symm
   have hlayerBar : CFSG.layer (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊤ :=
     uc22p22u_layer_bar_eq_top ψ.ker hYperf' hKY hlayerQ
   have hO2E : F11.O2E Y = Y := by
     unfold F11.O2E
-    rw [← uc22p22u_layer_eq_rankThreeLayer_top (↥Y ⧸ CFSG.pCore 2 ↥Y), hlayerBar, Subgroup.comap_top,
+    rw [← P22y.layer_eq_rankThreeLayer_top (↥Y ⧸ CFSG.pCore 2 ↥Y), hlayerBar, Subgroup.comap_top,
       Subgroup.map_top, Subgroup.range_subtype]
   exact ⟨Y, ⟨hYX, hYperf, hO2E, hXY, hYX₀, hYbar⟩, fun _ _ => Subgroup.commutator_bot_right Y⟩
 

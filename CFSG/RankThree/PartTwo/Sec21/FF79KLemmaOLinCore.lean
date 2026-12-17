@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.OutL5Proof
 public import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,15 +13,14 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79.LemmaOLin
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.LowTwoRank CFSG.Open
-open CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs
-  (autThreePowInner_of_not_three_dvd_outer mulAut_pow_apply_iterate)
+open CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs (autThreePowInner_of_not_three_dvd_outer)
 
 theorem three_dvd_card_outer_of_outer_order_three {S : Type} [Group S] {α : MulAut S}
     (hα : α ^ 3 = 1) (hout : ∀ c : S, α ≠ MulAut.conj c) : 3 ∣ Nat.card (Outer S) := by
   by_contra h3
   have hinn := autThreePowInner_of_not_three_dvd_outer h3
   obtain ⟨a, ha⟩ := hinn α 1 (fun x => by
-    rw [← mulAut_pow_apply_iterate, pow_one, hα]
+    rw [← mulAut_pow_apply, pow_one, hα]
     rfl)
   exact hout a (MulEquiv.ext fun x => by rw [ha x, MulAut.conj_apply])
 

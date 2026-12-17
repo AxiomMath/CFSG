@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.SteinbergBYFieldFour
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -69,9 +70,6 @@ theorem toVec_smul (c : FieldFour) (a : BV) : (a.smul c).toVec = c • a.toVec :
 
 theorem toVec_frob (a : BV) : a.frob.toVec = fun i => FieldFour.frob (a.toVec i) :=
   funext fun i => get_frob a i
-
-theorem testBit_mod (x i : ℕ) : (x % 64).testBit i = (decide (i < 6) && x.testBit i) := by
-  rw [show (64 : ℕ) = 2 ^ 6 by norm_num, Nat.testBit_mod_two_pow]
 
 theorem eqv_iff (a b : BV) : a.eqv b = true ↔ a.toVec = b.toVec := by
   simp only [eqv, Bool.and_eq_true, beq_iff_eq]

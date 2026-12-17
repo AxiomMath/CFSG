@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item233TablesL44
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG.Assembly (IsElemAbelian)
 open CFSG.Assembly.RankThreeEven (projSL)
 
 section Perfect
-
-theorem map_eq_one_of_isPerfect {P A : Type*} [Group P] [CommMonoid A]
-    (hP : Group.IsPerfect P) (f : P →* A) (x : P) : f x = 1 := by
-  have h1 : commutator P ≤ (f.toHomUnits).ker := Group.Abelianization.commutator_le_ker _
-  rw [hP.commutator_eq_top] at h1
-  have h2 := MonoidHom.mem_ker.mp (h1 (Subgroup.mem_top x))
-  simpa using congrArg Units.val h2
 
 theorem entry_eq_one_of_isPerfect {H : Type*} [Group H] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {K : Type*} [Field K] (m : H →* Matrix ι ι K) {P : Subgroup H} (hP : Group.IsPerfect P)
@@ -34,7 +28,7 @@ theorem entry_eq_one_of_isPerfect {H : Type*} [Group H] {ι : Type*} [Fintype ι
           rw [hrow g g.2 l hl, zero_mul]
         · simp }
   intro g hg
-  exact map_eq_one_of_isPerfect hP f ⟨g, hg⟩
+  exact StandardType.GGHalf.perfect_hom_eq_one hP f ⟨g, hg⟩
 
 end Perfect
 
@@ -247,7 +241,7 @@ theorem terminalRootSmallL44 {G : Type} [Group G] [Finite G] {I A B P : Subgroup
     Nat.card P ≤ 60 := by
   set e' : I ≃* M := eI.trans equivSL
   have hA'e : IsElemAbelian 3 ((A.subgroupOf I).map e'.toMonoidHom) :=
-    CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map (isElemAbelian_subgroupOf hAe I) _
+    Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAe I) _
   have hcardA : Nat.card ((A.subgroupOf I).map e'.toMonoidHom) = 3 ^ 3 := by
     rw [Subgroup.card_map_of_injective e'.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAI).toEquiv, hA27]

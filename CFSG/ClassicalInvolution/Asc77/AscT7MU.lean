@@ -60,3 +60,21 @@ theorem ActsAsM.comm {φ ψ : MulAut (PU K p f)} {M Mi N Ni : Matrix (Fin 4) (Fi
   rw [hh₁, hh₂, this]
 
 end CFSG.ClassicalInvolution.ModelFacts.Orth15.SqU4
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.SqU4
+open Matrix
+open CFSG.ClassicalInvolution.Phan
+open CFSG.ClassicalInvolution.Models
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p]
+
+public theorem actsAsM_conj_inv (g : Su K p f 4) :
+    ActsAsM (MulAut.conj (QuotientGroup.mk g : PU K p f))⁻¹ (suMat g⁻¹) (suMat g) := by
+  have h := actsAsM_conj g⁻¹
+  rwa [inv_inv, QuotientGroup.mk_inv, map_inv] at h
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.SqU4

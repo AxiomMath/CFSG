@@ -25,9 +25,9 @@ theorem isUnit_gram_weight (σ : Ω ≃+* Ω) {P G : Matrix ι ι Ω} (hP : IsUn
   have hGd : IsUnit G.det := (Matrix.isUnit_iff_isUnit_det G).mp hG
   have hPσd : IsUnit (P.map σ).det := by
     rw [← RingEquiv.coe_toRingHom σ]
-    rw [← RingHom.mapMatrix_apply (σ : Ω →+* Ω) P]
-    rw [← RingHom.map_det (σ : Ω →+* Ω) P]
-    exact IsUnit.map (σ : Ω →+* Ω) hPd
+    rw [← RingHom.mapMatrix_apply σ.toRingHom P]
+    rw [← RingHom.map_det σ.toRingHom P]
+    exact IsUnit.map σ.toRingHom hPd
   rw [Matrix.isUnit_iff_isUnit_det]
   simp only [Matrix.det_mul, Matrix.det_transpose]
   exact (hPd.mul hGd).mul hPσd

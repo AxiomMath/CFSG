@@ -101,7 +101,7 @@ theorem fullFactors_commute_of_realization
   have hrootne : rationalRoots M.setup.ρ (rootCharHom M.a) (M.repr j) ≠
       rationalRoots M.setup.ρ (rootCharHom M.a) (M.repr k) := by
     intro he
-    obtain ⟨γ, hγ⟩ := TableCRes.tc_componentRoots_nonempty (M.repr j)
+    obtain ⟨γ, hγ⟩ := LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.exists_mem_componentRoots (M.repr j)
     have hj : γ ∈ rationalRoots M.setup.ρ (rootCharHom M.a) (M.repr j) := ⟨0, γ, hγ, rfl⟩
     exact Set.disjoint_left.mp (M.orbit_distinct j k hne) hj (he ▸ hj)
   have hc := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.commute_rootSpan_rationalRoots

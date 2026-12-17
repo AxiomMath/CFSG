@@ -33,12 +33,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -53,9 +51,11 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 @[expose] public section
 
@@ -149,7 +149,7 @@ theorem f4_distinguished_L_cyclic_centralizer
   obtain ⟨d, hdD, hdCL⟩ : ∃ d : X, d ∈ D ∧ d ∉ Subgroup.centralizer (L : Set X) := by
     by_contra h
     apply h22
-    rw [_root_.IsConcreteLE.le_iff]
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem]
     intro y hy
     by_contra hyC
     exact h ⟨y, hy, hyC⟩
@@ -167,7 +167,7 @@ theorem f4_distinguished_L_cyclic_centralizer
     conv_lhs => rw [← hgen]
     rw [ggCentralizer_closure_pair, ← inf_assoc, inf_eq_left.mpr hLx]
   have hJcomp : CFSG.Assembly.IsComponentOf J (L ⊓ Subgroup.centralizer (D : Set X)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le h15
+    IsComponentOf.of_le_of_le h15
       (le_inf h21 (h15.1.trans inf_le_right))
       (inf_le_inf_right (Subgroup.centralizer (D : Set X)) h19)
   have hJcomp' : CFSG.Assembly.IsComponentOf J (L ⊓ Subgroup.centralizer ({d} : Set X)) := by

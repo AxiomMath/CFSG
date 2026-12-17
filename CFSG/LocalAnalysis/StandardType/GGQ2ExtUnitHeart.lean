@@ -179,9 +179,6 @@ theorem extCasesUnitHeart_of_chain : ExtCasesUnitHeart := by
   subst hℓ' hk'
   exact Or.inr (Or.inr (Or.inl (hc n (by omega) m₁ m₂ m₃ h12 h13 h23 vx z hcent hkcent)))
 
-theorem extCasesUnitHeart_holds : ExtCasesUnitHeart :=
-  extCasesUnitHeart_of_chain
-
 end CFSG.StandardType.GGQ2Frame
 
 end

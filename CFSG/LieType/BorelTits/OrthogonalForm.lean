@@ -83,3 +83,50 @@ theorem isIsometric_natRep_statedOmega (Φ : QuadForm K' (ι → K')) :
 end Matrix
 
 end CFSG.LieType.BorelTits
+
+end
+
+namespace CFSG.StandardType.SporadicShape
+open CFSG
+open CFSG.Open
+
+public lemma lr2oom_scalars_subgroupOf_statedOmega_eq_bot
+    {K : Type} [Field K] [CharP K 2] {ι : Type} [Fintype ι] [DecidableEq ι]
+    (Q : (ι → K) → K)
+    (hQsmul : ∀ (c : K) (v : ι → K), Q (c • v) = c ^ 2 * Q v)
+    (hv : ∃ v : ι → K, Q v ≠ 0) :
+    (StatedScalars ι K).subgroupOf (StatedOmega Q) = ⊥ := by
+  rw [Subgroup.eq_bot_iff_forall]
+  rintro x hx
+  rw [Subgroup.mem_subgroupOf] at hx
+  obtain ⟨c, hc⟩ := hx
+  obtain ⟨v, hv⟩ := hv
+  have hmem := CFSG.LieType.BorelTits.statedOmega_le_orthGroup Q x.2
+  have hpres := CFSG.LieType.BorelTits.orthGroup_preserves Q hmem v
+  rw [← hc] at hpres
+  have hscalar : Matrix.mulVec
+      (((Matrix.GeneralLinearGroup.scalar ι c : GL ι K) : Matrix ι ι K)) v = c • v := by
+    simp [Matrix.GeneralLinearGroup.coe_scalar, Units.smul_def]
+  rw [hscalar] at hpres
+  have hpresK : Q ((c : K) • v) = Q v := by simpa only [Units.smul_def] using hpres
+  have hc2 : (c : K) ^ 2 = 1 := by
+    apply mul_right_cancel₀ hv
+    have h := hQsmul (c : K) v
+    rw [hpresK] at h
+    rw [one_mul]
+    exact h.symm
+  have hc1 : c = 1 := by
+    apply Units.ext
+    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
+    have hzero : ((c : K) - 1) ^ 2 = 0 := by
+      have h : ((c : K) - 1) ^ 2 = c ^ 2 + 1 ^ 2 := by
+        rw [sub_sq]
+        linear_combination (-(c * 1)) * h2
+      rw [h, hc2, one_pow, ← two_mul, h2, zero_mul]
+    have hcK : (c : K) = 1 := sub_eq_zero.mp (sq_eq_zero_iff.mp hzero)
+    exact hcK
+  apply Subtype.ext
+  rw [← hc, hc1, map_one]
+  rfl
+
+end CFSG.StandardType.SporadicShape

@@ -114,7 +114,7 @@ theorem exists_valid_of_isConj_mem {P : Subgroup G} {t z w : G}
     have h1 := isSylowOf_conjugate hP g₀⁻¹
     have h2 : conjugate (centralizer ({t} : Set G)) g₀⁻¹ = centralizer ({x} : Set G) := by
       ext y
-      rw [mem_conjugate_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← hg₀]
+      rw [SolAltLit.mem_conjugate_iff_conj, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← hg₀]
       constructor
       · intro h3
         calc y * (g₀ * t * g₀⁻¹) = g₀ * ((g₀⁻¹ * y * g₀⁻¹⁻¹) * t) * g₀⁻¹ := by group
@@ -125,7 +125,7 @@ theorem exists_valid_of_isConj_mem {P : Subgroup G} {t z w : G}
           _ = g₀⁻¹ * (g₀ * t * g₀⁻¹ * y) * g₀ := by rw [h3]
           _ = t * (g₀⁻¹ * y * g₀⁻¹⁻¹) := by group
     rwa [h2] at h1
-  obtain ⟨k, hkx, hk⟩ := exists_conj_le_of_isSylowOf hPx hVx (hP.isPGroup.to_le hVP)
+  obtain ⟨k, hkx, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hPx hVx (hP.isPGroup.to_le hVP)
   refine ⟨g₀⁻¹ * k⁻¹, ?_⟩
   have hkxc : k * x = x * k := mem_centralizer_singleton_iff.mp hkx
   have hgt : (g₀⁻¹ * k⁻¹)⁻¹ * t * (g₀⁻¹ * k⁻¹) = x := by
@@ -134,13 +134,13 @@ theorem exists_valid_of_isConj_mem {P : Subgroup G} {t z w : G}
   have hgV : ∀ v ∈ V, (g₀⁻¹ * k⁻¹) * v * (g₀⁻¹ * k⁻¹)⁻¹ ∈ P := by
     intro v hv
     have h1 := hk v hv
-    rw [mem_conjugate_iff, inv_inv] at h1
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at h1
     convert h1 using 1
     group
   refine ⟨hgt ▸ hxP, hgt ▸ hxt, hgt ▸ hxtz, hgV z ?_, hgV t ?_, hgV w ?_⟩
-  · exact mem_sup_left (mem_sup_left (mem_sup_left (mem_zpowers z)))
-  · exact mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers t)))
-  · exact mem_sup_left (mem_sup_right (mem_zpowers w))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers z)))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t)))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers w))
 
 theorem exists_valid_of_isSimpleGroup [IsSimpleGroup G]
     (hnab : ∃ a b : G, a * b ≠ b * a) {P : Subgroup G} {t z w : G}

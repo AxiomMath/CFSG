@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.U43Rho.Glue
 public import Certificates.Kernel.U43Rho.TExp
 public import Certificates.Kernel.CU43Aut.SylGlue
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -52,7 +53,7 @@ theorem exp8_R {x : Equiv.Perm (Fin 820)} (hx : x ∈ R) (h16 : x ^ 16 = 1) : x 
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hX)
     exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hZ
-  obtain ⟨g, hg⟩ := exists_conj_sylow S Q
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_sylow S Q
   have hm := (hg X).1 (hQ (mem_zpowers X))
   have hS : ((S : Subgroup R)) = Tg.subgroupOf R := rfl
   rw [hS, mem_subgroupOf] at hm
@@ -91,7 +92,7 @@ theorem rho_norm_K (g : Equiv.Perm (Fin 820)) (hg : g ∈ P) : rhoPerm * g * rho
 theorem rhoOK_K : rhoOK = true := by
   unfold rhoOK
   simp only [Bool.and_eq_true]
-  have hρi := CFSG.KC.Misc.RuInv.P.rep_invCand rep_rhoArr
+  have hρi := CFSG.KS.Raw.rep_invCand rep_rhoArr
   refine ⟨⟨⟨CFSG.KC.Misc.RuInv.P.isInvA_invCand rep_rhoArr, ?_⟩, ?_⟩, ?_⟩
   · refine (inP_iff (rep_compA rep_rhoArr (rep_compA rep_tabA hρi))).2 ?_
     rw [← mul_assoc]

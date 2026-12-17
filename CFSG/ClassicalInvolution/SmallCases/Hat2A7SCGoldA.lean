@@ -119,7 +119,7 @@ theorem involution_eq_of_layerImg_eq (hs : Pre2A7 Ω K₀) {K : Subgroup G} (hK 
     exact (oddCoreOf (T8.layerJoin Ω z)).mul_mem h1 ((oddCoreOf (T8.layerJoin Ω z)).inv_mem hn)
   have hqH : tJ⁻¹ * tN ∈ H := H.mul_mem (H.inv_mem hJH) hNH
   have h1 : tJ⁻¹ * tN = 1 :=
-    eq_one_of_odd_of_isPGroup (odd_natCard_oddCoreOf _) hH hq hqH
+    eq_one_of_odd_of_isPGroup (Asc77.oddCoreOf_odd_natCard _) hH hq hqH
   have h2 : tJ = tN := inv_mul_eq_one.mp h1
   exact h2
 

@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,15 +23,6 @@ namespace CFSG.RankThree.PartTwo.Sec18.Item187Proof
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Late
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_sup {K U V : Subgroup G} (hU : K ≤ Subgroup.normalizer (U : Set G))
-    (hV : K ≤ Subgroup.normalizer (V : Set G)) :
-    K ≤ Subgroup.normalizer ((U ⊔ V : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    (Subgroup.mem_normalizer_iff_map_conj_eq).mp (hU hg),
-    (Subgroup.mem_normalizer_iff_map_conj_eq).mp (hV hg)]
 
 @[expose] def scriptX (A M H : Subgroup G) : Set (Subgroup G) :=
   {X | X ∈ invariantPiSubgroups ⊤ (A ⊔ CFSG.Open.pCoreOf 2 (H ⊓ M)) (piCompl 3) ∧
@@ -56,9 +48,9 @@ theorem sup_mem_scriptX (hH : Sec18H G A M H c) {Y : Subgroup G}
   set S := CFSG.Open.pCoreOf 2 (H ⊓ M) with hS
   obtain ⟨-, hY3, hYn⟩ := hY
   have hSY : S ≤ Subgroup.normalizer (Y : Set G) := le_sup_right.trans hYn
-  refine ⟨⟨le_top, fun p hp => ?_, le_normalizer_sup hYn (le_normalizer_pCoreOf hH)⟩,
+  refine ⟨⟨le_top, fun p hp => ?_, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hYn (le_normalizer_pCoreOf hH)⟩,
     le_sup_right⟩
-  have hprod := Sec6.card_sup_mul_card_inf hSY
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hSY
   rw [sup_comm] at hprod
   have hdvd : (p : ℕ) ∣ Nat.card S * Nat.card Y :=
     hprod ▸ hp.trans (Dvd.intro _ rfl)

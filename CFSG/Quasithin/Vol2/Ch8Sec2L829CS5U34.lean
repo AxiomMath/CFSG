@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5U34M
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Rk2
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5In
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutUnitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -80,7 +81,7 @@ theorem elemAbelian_le_of_isPSU_cs5 {Y : Type} [Group Y] [Finite Y] {X S : Subgr
       rw [this]
       exact hs
     rwa [hSt] at this
-  obtain ⟨T, hT⟩ := exists_sylow_of_isSylowTwoOf_top_cs5 ((isSylowTwoOf_top_iff_cs5 hSX).mpr hS)
+  obtain ⟨T, hT⟩ := QA24.exists_sylow_two_of_top ((isSylowTwoOf_top_iff_cs5 hSX).mpr hS)
   have hAut := autControlAt_top_of_isPSU_cs5 hn hX T
   rw [hT] at hAut
   have hcs : centerSub (S.subgroupOf X) = sylowCenter (S.subgroupOf X) :=
@@ -139,7 +140,7 @@ theorem five_dvd_card_centralizer_cs5 {Y : Type} [Group Y] [Finite Y] {X S : Sub
   have hSX : S ≤ X := hS.1
   obtain ⟨c, hc5, hcz, hcg⟩ := fiveCent_top_of_isPSU_cs5 hX (S.subgroupOf X)
     ((isSylowTwoOf_top_iff_cs5 hSX).mpr hS) ⟨g, hg⟩
-    (fun hc => hgN ((mem_normalizer_subgroupOf_cs5 hSX ⟨g, hg⟩).mp hc))
+    (fun hc => hgN ((kg7One_mem_normalizer_iff hSX ⟨g, hg⟩).mp hc))
   have hcomm : ∀ z ∈ centerSub S, (c : Y) * z = z * c := fun z hz => by
     have hzX : z ∈ X := hSX (centerSub_le_cs5 S hz)
     have := congrArg Subtype.val

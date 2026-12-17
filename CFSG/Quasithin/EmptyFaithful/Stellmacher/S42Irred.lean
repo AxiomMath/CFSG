@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.ZvEdgeCentralizer
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModSecOrthNatIff
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3O1Alg
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem isOrthSec_or_isNatSec_of_card_Zv_eq_two (hA : F53Amalgam H M S) {α β :
       refine Subgroup.mem_normalizer_iff.mpr fun k => ⟨fun hk => hK.2 t ht.1 k hk, fun hk => ?_⟩
       have h1 := hK.2 t⁻¹ (Subgroup.inv_mem _ ht.1) _ hk
       simpa [mul_assoc] using h1
-    have hne := F53B3.O1.inf_centralizer_ne_bot_of_normalized hTs.2.1 hKT hTK hK0
+    have hne := inf_centralizer_ne_bot_of_le hTs.2.1 hKT hTK hK0
     have hle : K ⊓ Subgroup.centralizer ((stab α ⊓ stab β : Subgroup G) : Set G) ≤ Zv β :=
       hcent ▸ inf_le_inf_right _ hKZ
     have hβK : Zv β ≤ K := by

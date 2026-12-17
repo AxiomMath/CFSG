@@ -4,6 +4,8 @@ public import CFSG.GF2Type.SmithTypeE.L6.ModConj
 public import CFSG.GF2Type.SmithTypeE.L6Ident.StabOrbit
 public import CFSG.LargeExtraspecial.S14SMGCert
 public import Certificates.Certificate38652
+import CFSG.Shared.GF2Type.SmithTypeE.LMod.Basic
+import CFSG.Shared.LargeExtraspecial.SMod20Basic
 
 public section
 
@@ -18,15 +20,6 @@ open CFSG.LargeExtraspecial.SMod20 (V decode decode_xor decode_zero eq_of_decode
   linearEquiv_ext_single)
 open CFSG.LargeExtraspecial.S14.SMG (applyCols_lt code_lt comm_eq_basis' syn_comm' syn_basis'
   gensOf_get)
-
-theorem pair0Check_holds : mfChkPair0 = true :=
-  Certificates.certificate38652.1
-
-theorem span6Check_holds : mfChkSpan = true :=
-  Certificates.certificate38652.2.1
-
-theorem int0Check_holds : mfChkInt0 = true :=
-  Certificates.certificate38652.2.2
 
 section Trans
 
@@ -81,19 +74,19 @@ theorem pair0_kind (l : Fin 1953) :
     (mfPairKind 0 l.val = 0 → RelC (tvE 0) (tvE l)) ∧
       (mfPairKind 0 l.val = 1 → RelB (tvE 0) (tvE l)) ∧
       (mfPairKind 0 l.val = 2 → RelD (tvE 0) (tvE l)) := by
-  have h := pair0Check_holds
+  have h := CertificateChecks.KernelSmithL6K.mfChkPair0_holds
   simp only [mfChkPair0, List.all_eq_true, List.mem_range] at h
   have hl := h l.val l.2
   have h0 : (0 : Nat) < 1953 := by norm_num
   refine ⟨fun hk => ?_, fun hk => ?_, fun hk => ?_⟩
   · rw [hk] at hl
-    rw [tvArr_get h0, tvArr_get l.2] at hl
+    rw [CFSG.SmithL6.K.tvArr_get h0, CFSG.SmithL6.K.tvArr_get l.2] at hl
     exact relC_of_commuteB h0 l.2 hl
   · rw [hk] at hl
-    rw [tvArr_get h0, tvArr_get l.2] at hl
+    rw [CFSG.SmithL6.K.tvArr_get h0, CFSG.SmithL6.K.tvArr_get l.2] at hl
     exact relB_of_braidB h0 l.2 hl
   · rw [hk] at hl
-    rw [tvArr_get h0, tvArr_get l.2] at hl
+    rw [CFSG.SmithL6.K.tvArr_get h0, CFSG.SmithL6.K.tvArr_get l.2] at hl
     exact relD_of_dihB h0 l.2 hl
 
 theorem pair_kind_conj (g : T6) (l : Fin 1953) :
@@ -140,7 +133,7 @@ theorem mfSpanArr_get {k : Nat} (hk : k < 1953) : mfSpanArr[k]! = spanData (tvCo
 
 theorem mfIsWt_spec {v : Nat} (h : mfIsWt v = true) : ∃ j < 1395, wt j = v := by
   simp only [mfIsWt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  exact ⟨_, h.1, by rw [← wtArr_get h.1]; exact h.2⟩
+  exact ⟨_, h.1, by rw [← CFSG.SmithL6.Kernel.wtArr_get h.1]; exact h.2⟩
 
 section Span
 
@@ -151,12 +144,12 @@ theorem span6_parts {k : Nat} (hk : k < 1953) :
       applyCols (spanData (tvCols k)).basis (spanData (tvCols k)).coef[m]! =
         (tvCols k)[m]! ^^^ 2 ^ m ∧
       applyCols (spanData (tvCols k)).syn ((tvCols k)[m]! ^^^ 2 ^ m) = 0 := by
-  have hS := span6Check_holds
+  have hS := CertificateChecks.KernelSmithL6K.mfChkSpan_holds
   simp only [mfChkSpan, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq] at hS
   obtain ⟨⟨h1, h2⟩, h3⟩ := hS k hk
   rw [mfSpanArr_get hk] at h1 h2 h3
-  rw [tvArr_get hk] at h3
+  rw [CFSG.SmithL6.K.tvArr_get hk] at h3
   refine ⟨h1, h2, fun m hm => ?_⟩
   obtain ⟨⟨h4, h5⟩, h6⟩ := h3 m hm
   rw [gensOf_get _ hm] at h5 h6
@@ -174,11 +167,11 @@ theorem int0_code {l : Nat} (hl : l < 1953) (hl0 : l ≠ 0) {c c' : Nat} (hc : c
   set d := applyCols Dk.coef c
   have hd64 : d < 2 ^ 6 := applyCols_lt (fun m hm => (hk3 m (by omega)).1) c
   have hv : applyCols (tvCols 0) c ^^^ c = applyCols Dk.basis d :=
-    comm_eq_basis' (size_tvCols 0) hck (fun m hm => (hk3 m hm).2.1) hc
+    comm_eq_basis' (CFSG.SmithL6.K.tvCols_size 0) hck (fun m hm => (hk3 m hm).2.1) hc
   have hsyn : applyCols Dl.syn (applyCols Dk.basis d) = 0 := by
     rw [← hv, h]
-    exact syn_comm' (size_tvCols l) (fun m hm => (hl3 m hm).2.2) hc'
-  have hI := int0Check_holds
+    exact syn_comm' (CFSG.SmithL6.K.tvCols_size l) (fun m hm => (hl3 m hm).2.2) hc'
+  have hI := CertificateChecks.KernelSmithL6K.mfChkInt0_holds
   simp only [mfChkInt0, List.all_eq_true, List.mem_range, Bool.or_eq_true, decide_eq_true_eq,
     bne_iff_ne, ne_eq, beq_iff_eq, Bool.and_eq_true] at hI
   rcases hI l hl with h1 | h1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallModelsBDAuxA
+import CFSG.Shared.Certificates.Data.SUSmallBase
 
 public section
 
@@ -8,17 +9,14 @@ namespace CFSG.StandardType.HdRo7SU.Small
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-lemma hdRo7SmBDAux_smDual_apply {m : ℕ} (w v : SMV m) : smDual w v = smDot w v := by
-  simp [smDual, smDot, Finset.sum_apply, smul_eq_mul]
-
 lemma hdRo7SmBDAux_smDual_add {m : ℕ} (w w' v : SMV m) :
     smDual (w + w') v = smDual w v + smDual w' v := by
-  rw [hdRo7SmBDAux_smDual_apply, hdRo7SmBDAux_smDual_apply, hdRo7SmBDAux_smDual_apply]
+  rw [hdRo7SmAAux_smDual_apply, hdRo7SmAAux_smDual_apply, hdRo7SmAAux_smDual_apply]
   simp only [smDot, Pi.add_apply, add_mul, Finset.sum_add_distrib]
 
 lemma hdRo7SmBDAux_smDual_smul {m : ℕ} (c : ZMod 3) (w v : SMV m) :
     smDual (c • w) v = c * smDual w v := by
-  simp only [hdRo7SmBDAux_smDual_apply, smDot, Pi.smul_apply, smul_eq_mul]
+  simp only [hdRo7SmAAux_smDual_apply, smDot, Pi.smul_apply, smul_eq_mul]
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
@@ -27,7 +25,7 @@ lemma hdRo7SmBDAux_smDual_smul {m : ℕ} (c : ZMod 3) (w v : SMV m) :
 lemma hdRo7SmBDAux_smDual_basis {m : ℕ}
     (b : Module.Basis (Fin m) (ZMod 3) (SMV m)) (hb : ∀ k, b k = Pi.single k (1 : ZMod 3))
     (k i : Fin m) : smDual (b k) (b i) = (if i = k then 1 else 0) := by
-  rw [hdRo7SmBDAux_smDual_apply, hb k, hb i, smDot, Finset.sum_eq_single i]
+  rw [hdRo7SmAAux_smDual_apply, hb k, hb i, smDot, Finset.sum_eq_single i]
   · by_cases h : i = k <;> simp [h]
   · intro j _ hj
     simp [Pi.single_apply, hj]

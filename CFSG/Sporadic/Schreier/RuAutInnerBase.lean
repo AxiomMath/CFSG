@@ -22,6 +22,8 @@ public import CFSG.Sporadic.Schreier.RuCheckTreeInputs
 public import CFSG.Sporadic.Schreier.RuWitArrays
 public import Certificates.Data.CFSGNative.Ru.Data
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public noncomputable section
 
@@ -31,9 +33,9 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 open CFSG.ComponentClassification
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
-abbrev ruA0' : ruP := ⟨ruA0, ruA0_mem⟩
+abbrev ruA0' : ruP := ⟨ruA0, EvenSporadicStandard.Induction.TMemRu.tmA0_mem⟩
 
-abbrev ruA1' : ruP := ⟨ruA1, ruA1_mem⟩
+abbrev ruA1' : ruP := ⟨ruA1, EvenSporadicStandard.Induction.TMemRu.tmA1_mem⟩
 
 theorem closure_ruA' : Subgroup.closure ({ruA0', ruA1'} : Set ruP) = ⊤ := by
   have h := Subgroup.closure_closure_coe_preimage
@@ -77,7 +79,7 @@ theorem eq_one_of_comm_gens
 theorem ruA1_mem_ruT :
     ruA1 ∈ ruT := by
   obtain ⟨-, -, -, -, h13, h14, h29, -⟩ := ruSeed_relations
-  exact ⟨ruA1_mem, ruA1_sq_mem, h13, h14, h29⟩
+  exact ⟨EvenSporadicStandard.Induction.TMemRu.tmA1_mem, ruA1_sq_mem, h13, h14, h29⟩
 
 theorem conj_mem_ruT {c x : Equiv.Perm (Fin 4060)} (hc : c ∈ ruP ⊓ Subgroup.centralizer {ruA0})
     (hx : x ∈ ruT) : c * x * c⁻¹ ∈ ruT := by
@@ -95,7 +97,7 @@ theorem conj_mem_ruT {c x : Equiv.Perm (Fin 4060)} (hc : c ∈ ruP ⊓ Subgroup.
     exact conj_mem_conjSet hz hcP
   · rw [key, conj_pow, h13]
     group
-  · rw [conj_pow, key, orderOf_conj', h14]
+  · rw [conj_pow, key, Monster.GMS.orderOf_conj_aux, h14]
   · have e : ruA0 * (c * x * c⁻¹) * ruA0 * (c * x * c⁻¹) ^ 2 =
         c * (ruA0 * x * ruA0 * x ^ 2) * c⁻¹ := by
       rw [key, conj_pow]

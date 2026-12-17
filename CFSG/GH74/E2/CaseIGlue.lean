@@ -49,7 +49,7 @@ theorem inner_of_aut_inner {t : G} {K : Subgroup G} (hK : IsCompCen t K)
   have hnorm : g ∈ normalizer (K : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    have h := AS16.mem_conjugate_iff' K g x
+    have h := OddStandard.SmallF3.Omega.mem_conjugate_iff K g x
     rw [hconj] at h
     exact h
   obtain ⟨φ, hφ⟩ : ∃ φ : MulAut ↥K, φ = K.normalizerMonoidHom ⟨g, hnorm⟩ := ⟨_, rfl⟩

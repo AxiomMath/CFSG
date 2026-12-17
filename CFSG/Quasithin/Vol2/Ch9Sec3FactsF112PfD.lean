@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch9Sec3FactsF112PfC
 public import CFSG.Quasithin.Background.C35InspSp4
 public import CFSG.Quasithin.H13.NQCatParabolicSp4
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -83,7 +84,7 @@ theorem xC_mem_commutator (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) (s : K) :
   have h1 : ∀ t u : K, xAB (t * u) * xC (t ^ 2 * u) ∈ ⁅pCoreOf 2 D, D⁆ := fun t u => by
     rw [← comm_xA_xB]
     exact Subgroup.commutator_mem_commutator (hAO t) (hU (xB_mem u))
-  obtain ⟨l, hl1⟩ := NQCat.exists_unit_ne_one hK4
+  obtain ⟨l, hl1⟩ := exists_unit_ne_one hK4
   have hl0 : (l : K) ≠ 0 := l.ne_zero
   have h1l : (1 : K) - l ≠ 0 := sub_ne_zero.mpr (Ne.symm hl1)
   set a := s / (1 - l) with ha
@@ -118,7 +119,7 @@ theorem xAB_mem_commutator (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) (s : K) :
   have h1 : ∀ t u : K, xAB (t * u) * xC (t ^ 2 * u) ∈ ⁅pCoreOf 2 D, D⁆ := fun t u => by
     rw [← comm_xA_xB, Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator (hU (xA_mem t)) (hBO u)
-  obtain ⟨l, hl1⟩ := NQCat.exists_unit_ne_one hK4
+  obtain ⟨l, hl1⟩ := exists_unit_ne_one hK4
   have hl0 : (l : K) ≠ 0 := l.ne_zero
   have hl1' : (l : K) - 1 ≠ 0 := sub_ne_zero.mpr hl1
   set c := s * l / (l - 1) with hc

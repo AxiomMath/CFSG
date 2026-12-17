@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899Three
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899Odd
 public import CFSG.LocalAnalysis.UniquenessCase.UC22R899C4Shape
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight99FourSz
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

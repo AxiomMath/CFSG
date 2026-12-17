@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.KGFact3312Base
 public import CFSG.GH74.KGroups.L3EpsUniInv
 public import CFSG.GH74.Generic.S3.L3Class
 public import CFSG.GH74.KGroups.L3EpsSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -37,7 +42,7 @@ theorem SL2Like.of_isSL2 {G : Type} [Group G] {p : ℕ} (hp : p.Prime) (hp5 : 5 
     CFSG.GH74.KGroups.L3Eps.isQuasisimple_sl2c (by rw [hcardF]; omega)
   have hneg : ∀ x : ↥B, x * x = 1 → x ≠ 1 → f x = -1 := by
     intro x hx hx1
-    rcases CFSG.GH74.KGroups.L3Eps.sl2c_sq_eq_one hchar (A := f x) (by rw [← map_mul, hx, map_one])
+    rcases GH74.Generic.S3.sl2_sq_eq_one hchar (A := f x) (by rw [← map_mul, hx, map_one])
       with h | h
     · exact absurd (f.injective (h.trans (map_one f).symm)) hx1
     · exact h
@@ -53,7 +58,7 @@ theorem SL2Like.of_isSL2 {G : Type} [Group G] {p : ℕ} (hp : p.Prime) (hp5 : 5 
       exact congrArg Subtype.val h
     · intro h
       have h' : f.symm (-1) = 1 := Subtype.ext h
-      apply CFSG.GH74.KGroups.L3Eps.neg_one_ne_one h2
+      apply neg_one_ne_one_sl2 h2
       have := congrArg f h'
       rwa [MulEquiv.apply_symm_apply, map_one] at this
   · intro x hx y hy hx2 hx1 hy2 hy1
@@ -68,7 +73,7 @@ theorem SL2Like.of_isSL2 {G : Type} [Group G] {p : ℕ} (hp : p.Prime) (hp5 : 5 
       rw [← map_mul, ← map_mul]
       exact congrArg f (Subtype.ext (hxc y y.2).symm)
     have hsq : f ⟨x, hx⟩ * f ⟨x, hx⟩ = 1 := by
-      rcases CFSG.GH74.KGroups.L3Eps.sl2c_center_eq hcen with h | h
+      rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hcen with h | h
       · rw [h, mul_one]
       · rw [h, neg_one_mul, neg_neg]
     have h1 : (⟨x, hx⟩ : ↥B) * ⟨x, hx⟩ = 1 := f.injective (by rw [map_mul, hsq, map_one])
@@ -184,16 +189,6 @@ theorem eq_of_isCyclic_involution {G : Type*} [Group G] [Finite G] [IsCyclic G] 
 
 end Uniq
 
-theorem two_ne_zero_of_odd_card' {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF2 : ringChar F ≠ 2 := fun h2 => by
-    have h' := (FiniteField.even_card_iff_char_two (F := F)).1 h2
-    rw [Nat.card_eq_fintype_card] at h
-    obtain ⟨k, hk⟩ := h
-    omega
-  exact Ring.two_ne_zero hF2
-
 theorem invData_psl {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {K : Type} [Group K] [Finite K]
     (hX : StatedClassicalModel K .PSL 3 p 1) :
     ∀ x : K, x * x = 1 → x ≠ 1 → ∃ S : Subgroup K, InvData (p ^ 1) K x S := by
@@ -266,20 +261,6 @@ theorem eq_of_model {t : StatedLieTag} (ht : t = .PSL ∨ t = .PSU) {p : ℕ} (h
       (a := ⟨a, ha⟩) (b := ⟨b, hb⟩) (Subtype.ext ha2) (fun h => ha1 (congrArg Subtype.val h))
       (Subtype.ext hb2) (fun h => hb1 (congrArg Subtype.val h))
     exact congrArg Subtype.val h
-
-theorem map_center_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro h z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    rw [← map_mul, ← map_mul, h w]
-  · intro h w
-    apply e.injective
-    rw [map_mul, map_mul, h (e w)]
 
 theorem eq_of_cover {Q K : Type} [Group Q] [Finite Q] [Group K] [Finite K] (π : Q →* K)
     (hπ : Function.Surjective π) (hker : π.ker = Subgroup.center Q)
@@ -358,13 +339,13 @@ theorem sl3_cover {p : ℕ} (hp : p.Prime) {Q : Type} [Group Q] (hQ : IsSL3 p Q)
       ∀ z ∈ Subgroup.center Q, z ^ 3 = 1 := by
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := hQ
   let e₁ : Q ≃* SL(3, K) := φ.trans (specialLinearGroupEquivStatedSL 3 K).symm
-  have hmap := map_center_equiv e₁
+  have hmap := center_map_mulEquiv e₁
   let e₂ : Q ⧸ Subgroup.center Q ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) K :=
     QuotientGroup.congr _ _ e₁ hmap
   refine ⟨⟨⟨hp, le_rfl, by simp⟩, K, inferInstance, inferInstance, by rw [pow_one]; exact hK,
     ⟨e₂.trans (projectiveSpecialLinearGroupEquivStatedProj 3 K)⟩⟩, fun z hz => ?_⟩
   have h1 : e₁ z ∈ Subgroup.center SL(3, K) := hmap ▸ ⟨z, hz, rfl⟩
-  have h2 := CFSG.GH74.GLS.LU.center_pow_three (e₁ z) h1
+  have h2 := center_pow_three (e₁ z) h1
   apply e₁.injective
   rw [map_pow, h2, map_one]
 
@@ -384,7 +365,7 @@ theorem su3_cover {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {Q : Type} [Group Q] (h
   have hscal := (CFSG.LinearGroups.unitary_scalar_kernel hp hK' (n := 3) (by norm_num)).2.2
   have hmap : (Subgroup.center Q).map φ.toMonoidHom =
       (StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 (p ^ 1) K) := by
-    rw [map_center_equiv φ, hZ]
+    rw [center_map_mulEquiv φ, hZ]
   let e₂ : Q ⧸ Subgroup.center Q ≃* StatedProj (StatedSU 3 (p ^ 1) K) :=
     QuotientGroup.congr _ _ φ hmap
   refine ⟨⟨⟨hp, le_rfl, le_rfl, hnq⟩, K, inferInstance, inferInstance, hK', ⟨e₂⟩⟩,

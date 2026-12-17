@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27SmallU42
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27SmallJ2
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -22,7 +23,7 @@ theorem notU42
   obtain ⟨ρ, hρ, hρA, hρP⟩ := exists_embedding_of_model o M hPA
   have census := u42CensusCheck_sound hcheck
   refine false_of_census_index_two o.loc ρ hρ M.A M.P hρA hρP ?_ ?_
-  · rw [hA, hP, card_group QA45 QA45_ok, card_group QP45 QP45_ok, QA45_valid.2, QP45_valid.2]
+  · rw [hA, hP, card_group QA45 QA45_ok, card_group QP45 QP45_ok, CertificateChecks.KernelSpor.PSp45.validA.2, QP45_valid.2]
   · intro h2 h1 h5
     have hc := census (ρ t) (by rw [← hA]; exact hρA t) h2 h1 (by rw [← hA]; exact h5)
     rw [hA, hP]

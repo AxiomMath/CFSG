@@ -86,7 +86,7 @@ theorem conjSub_eq_of_centralizes (hΩ : ConjInvariant Ω) (hz2 : IsPGroup 2 (Su
   refine eq_of_modOdd_exactCore_eq hn' hn hz2 hN'.2 hN.2 ?_
   have e1 : exactCore z (conjSub x N) = conjSub x (exactCore z N) := by
     have h := exactCore_conjSub x z N
-    rwa [Bootstrap.conj_eq_of_mem_centralizer_singleton hxC] at h
+    rwa [t_conj_of_mem_C hxC] at h
   rw [e1, Asc77.modOdd_conjSub_of_mem_centralizer hxC, Asc77.conjSub_eq_of_forall_commute]
   exact fun y hy => (hcent y hy).symm
 
@@ -144,7 +144,7 @@ theorem exists_fuzzyFrameOn_of_commute (C : Asc77.XCtx p f Ω z) {N₁ N₂ : Su
     group
   have himg : modOdd z (exactCore z (conjSub o N₂)) = modOdd z (exactCore z N₂) := by
     have h := exactCore_conjSub o z N₂
-    rw [Bootstrap.conj_eq_of_mem_centralizer_singleton hoC] at h
+    rw [t_conj_of_mem_C hoC] at h
     rw [h, Asc77.modOdd_conjSub_of_mem_oddCoreIn ho]
   have hf : 0 < f := Nat.pos_of_ne_zero (by rintro rfl; have := C.hq; simp at this)
   have hzn₁ : z ≠ n₁ := by

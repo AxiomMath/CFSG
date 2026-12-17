@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Lemma36Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,23 +13,6 @@ open Subgroup CFSG.QuasithinUnique.Id2519 CFSG.EvenSporadicStandard.Solomon78
 
 variable {H : Type} [Group H]
 
-theorem mem_conjugate_iff' {J : Subgroup H} {g x : H} :
-    x ∈ CFSG.conjugate J g ↔ g * x * g⁻¹ ∈ J := by
-  unfold CFSG.conjugate
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by group⟩
-
-theorem conjugate_conjugate' (J : Subgroup H) (a b : H) :
-    CFSG.conjugate (CFSG.conjugate J a) b = CFSG.conjugate J (a * b) := by
-  ext x
-  rw [mem_conjugate_iff', mem_conjugate_iff', mem_conjugate_iff']
-  have : a * (b * x * b⁻¹) * a⁻¹ = a * b * x * (a * b)⁻¹ := by group
-  rw [this]
-
 end CFSG.EvenSporadicStandard.Induction
 
 namespace CFSG.EvenSporadicStandard.Solomon78
@@ -34,17 +20,6 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 open Subgroup
 
 variable {H : Type} [Group H]
-
-theorem IsCompIn.not_commute {A X : Subgroup H} (hA : IsCompIn A X) :
-    ¬ ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hA.isQuasisimple.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext (h a' a'.2 b' b'.2)
 
 variable [Finite H]
 
@@ -95,10 +70,10 @@ theorem conjugate_eq_of_two_alternatives {X Kh J J' : Subgroup H} {t y : H}
   · rcases h2 with h2 | h2
     ·
       have h3 : CFSG.conjugate (CFSG.conjugate J y) t = J := by
-        rw [conjugate_conjugate', hty, ← conjugate_conjugate']
+        rw [GF2Type.CenterFour.cj_conj_conj, hty, ← GF2Type.CenterFour.cj_conj_conj]
         exact h2
       have h4 := congrArg (fun S => CFSG.conjugate S t) h3
-      simp only [conjugate_conjugate', mul_assoc, ht2, mul_one] at h4
+      simp only [GF2Type.CenterFour.cj_conj_conj, mul_assoc, ht2, mul_one] at h4
       exact h4
     · exact absurd h2.symm hne'
 
@@ -120,7 +95,7 @@ theorem false_of_three_swaps {X Kh : Subgroup H} {t u : H} (htX : t ∈ X) (huX 
   have s2 : CFSG.conjugate J (u * t) = CFSG.conjugate J t :=
     conjugate_eq_of_two_alternatives hJ htX hutX hutt ht2 hJeq hJ₂ hne₂ heq₂
   have s3 : CFSG.conjugate J (u * t) = J := by
-    rw [← conjugate_conjugate', s1, conjugate_conjugate', ht2, conjugate_one]
+    rw [← GF2Type.CenterFour.cj_conj_conj, s1, GF2Type.CenterFour.cj_conj_conj, ht2, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
   exact hJne (s3.symm.trans s2)
 
 section Dichotomy
@@ -144,7 +119,7 @@ theorem isCompIn_of_alternative_A
   set Kh : Subgroup H := ⨆ g ∈ oddLayer X, CFSG.conjugate K₀ g with hKh
   have hK₀Kh : K₀ ≤ Kh :=
     le_iSup₂_of_le (f := fun g (_ : g ∈ oddLayer X) => CFSG.conjugate K₀ g) 1 (one_mem _)
-      (by rw [conjugate_one])
+      (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one])
   have dich : ∀ x : H, x ∈ X → orderOf x = 2 → K₀ ≤ centralizer ({x} : Set H) →
       (K₀.subgroupOf (X ⊓ centralizer ({x} : Set H))).Normal →
       (IsCompIn Kh X ∧ x ∈ normalizer (Kh : Set H)) ∨
@@ -178,9 +153,9 @@ theorem isCompIn_of_alternative_A
         · exact (false_of_three_swaps htX huX hut t2 hBt hBu hBut).elim
   obtain ⟨hKhc, htn, hun⟩ := key
   have hct : CFSG.conjugate Kh t = Kh :=
-    Solomon78.mem_normalizer_iff_map_conj_eq.1 (Subgroup.inv_mem _ htn)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.inv_mem _ htn)
   have hcu : CFSG.conjugate Kh u = Kh :=
-    Solomon78.mem_normalizer_iff_map_conj_eq.1 (Subgroup.inv_mem _ hun)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.inv_mem _ hun)
   exact h12 Kh hKhc hK₀Kh hct hcu ▸ hKhc
 
 end Dichotomy

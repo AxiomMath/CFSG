@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.List880Rank
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicRankData
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.CaseM22Dispatch
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Setup
+import Certificates.Kernel.LocalQT.SR.ON
 
 public section
 
@@ -18,7 +19,7 @@ theorem k_ONanQuotThreeRank_holds :
     K_ONanQuotThreeRank := by
   intro X _ _ hX
   obtain ⟨e⟩ := hX
-  obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.ON_elementary_three_rank_four
+  obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.on_elem
   exact CFSG.HardMathSupport.Timmesfeld.Coordinator.le_pRank_of_mulEquiv (by norm_num) e.symm hE hc
 
 theorem k_M22OddCover_holds :
@@ -29,7 +30,7 @@ theorem k_M22OddCover_holds :
   · rintro ⟨f⟩
     have h1 : Nat.card (X ⧸ Subgroup.center X) = 443520 :=
       (Nat.card_congr e.toEquiv).trans
-        CFSG.HardMathSupport.Timmesfeld.Coordinator.card_nativeM22
+        RankThree.PartTwo.KFacts.KS14.card_nativeM22
     have h2 : Nat.card X = 604800 := (Nat.card_congr f.toEquiv).trans CFSG.Sporadic.J2.card_J2
     have h3 := Subgroup.card_quotient_dvd_card (Subgroup.center X)
     rw [h1, h2] at h3

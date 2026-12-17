@@ -3,6 +3,9 @@ module
 
 public import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -19,7 +22,7 @@ theorem genStepW_eq (st : Nat → Nat → Nat) (T : Nat → Nat) (ew t row k c :
         (if T (fget row k ew) = st k t then c else 0)
       else if fget row k ew = c then (if T c = st k t then c + 1 else 0) else 0 := by
   unfold genStepW
-  simp only [strictN_app, nIf_ite, Nat.beq_eq, Nat.blt_eq]
+  simp only [QMdlK.strictN_q, nIf_eq, Nat.beq_eq, Nat.blt_eq]
 
 theorem genStepW_zero (st : Nat → Nat → Nat) (T : Nat → Nat) (ew t row k : Nat) :
     genStepW st T ew t row k 0 = 0 := by
@@ -76,7 +79,7 @@ theorem pointRecW_eq (i : Nat) : ∀ r, r ≤ ng → ∀ c,
       omega
     have e2 : Nat.succ (ng - (r + 1)) = ng - r := by omega
     have s1 : pointRecW ng st T E ew i (r + 1) c = pointRecW ng st T E ew i r
-        (genStepW st T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := strictN_app _ _
+        (genStepW st T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := QMdlK.strictN_q _ _
     have s2 : pointFW st T E ew i (r + 1) (ng - (r + 1)) c = pointFW st T E ew i r
         (Nat.succ (ng - (r + 1))) (genStepW st T ew (T i) (E i) (ng - (r + 1)) c) := rfl
     rw [s1, s2, e1, e2, pointRecW_eq i r (by omega)]
@@ -87,7 +90,7 @@ theorem pointStepW_eq (i c : Nat) :
   rw [Nat.sub_self] at h
   rw [← h]
   unfold pointStepW
-  rw [strictN_app, strictN_app]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   rfl
 
 theorem pointFW_zero (i : Nat) : ∀ len lo, pointFW st T E ew i len lo 0 = 0
@@ -133,7 +136,7 @@ theorem runFW_succ (len lo c : Nat) :
     runFW ng st T E ew (len + 1) lo c =
       runFW ng st T E ew len (Nat.succ lo) (nIf(Nat.blt lo c, pointStepW ng st T E ew lo c,
         nat_lit 0)) :=
-  strictN_app _ _
+  QMdlK.strictN_q _ _
 
 theorem runFW_zero : ∀ len lo, runFW ng st T E ew len lo 0 = 0
   | 0, _ => rfl

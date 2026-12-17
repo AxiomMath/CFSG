@@ -23,37 +23,6 @@ structure NcData (G : Type) [Group G] (y z : G) (K T N : Subgroup G) (q₀ : ℕ
   hSL : HarrisLit.IsSLTwoOver q₀ ↥N
   hTypU : TypU ↥T
 
-private theorem map_subtype_centralizer_singleton {M : Type*} [Group M] (Γ : Subgroup M)
-    (z : Γ) :
-    (Subgroup.centralizer {z}).map Γ.subtype = Γ ⊓ Subgroup.centralizer {(z : M)} := by
-  ext y
-  rw [Subgroup.mem_inf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hw))⟩
-  · rintro ⟨hyΓ, hy⟩
-    exact ⟨⟨y, hyΓ⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-      (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hy)), rfl⟩
-
-private theorem isTwoComponentIn_map_of_injective {G H : Type*} [Group G] [Group H]
-    (ι : G →* H) (hι : Function.Injective ι) {J A : Subgroup G}
-    (h : HarrisLit.IsTwoComponentIn J A) :
-    HarrisLit.IsTwoComponentIn (J.map ι) (A.map ι) := by
-  refine ⟨Subgroup.map_mono h.1, ?_, HarrisLit.isTwoQuasisimple_of_mulEquiv
-    (J.equivMapOfInjective ι hι) h.2.2⟩
-  let eA : ↥A ≃* ↥(A.map ι) := A.equivMapOfInjective ι hι
-  have hmap : (J.subgroupOf A).map eA.toMonoidHom = (J.map ι).subgroupOf (A.map ι) := by
-    ext y
-    rw [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨x, hx, rfl⟩
-    · rintro ⟨x, hx, hxy⟩
-      exact ⟨⟨x, h.1 hx⟩, hx, Subtype.ext hxy⟩
-  rw [← hmap]
-  exact h.2.1.map eA.surjective
-
 theorem exists_ncData_of_noncentralDatum {G : Type} [Group G] [Finite G] {y : G}
     {K : Subgroup G} (hy : orderOf y = 2) (hK : Omega.IsComponentIn K (centralizer ({y} : Set G)))
     (h : NoncentralDatum ↥K) :
@@ -68,10 +37,10 @@ theorem exists_ncData_of_noncentralDatum {G : Type} [Group G] [Finite G] {y : G}
       (K ⊓ Subgroup.centralizer ({((z : ↥K) : G)} : Set G)) := by
     have hTA : HarrisLit.IsTwoComponentIn T (Subgroup.centralizer ({z} : Set ↥K)) :=
       (HarrisLit.isTwoComponentIn_iff hTz).mpr hTc
-    have h1 := isTwoComponentIn_map_of_injective K.subtype K.subtype_injective hTA
-    rwa [map_subtype_centralizer_singleton K z] at h1
+    have h1 := HarrisLit.L35.isTwoComponentIn_map_of_injective K.subtype K.subtype_injective hTA
+    rwa [map_subtype_centralizer K z] at h1
   have hSL' : HarrisLit.IsSLTwoOver q₀ ↥(N.map K.subtype) :=
-    isSLTwoOver_of_mulEquiv (N.equivMapOfInjective K.subtype K.subtype_injective) hSL
+    isSLTwoOver_of_iso (N.equivMapOfInjective K.subtype K.subtype_injective) hSL
   have hTypU' : TypU ↥(T.map K.subtype) :=
     coreInvariant_typU ↥T ↥(T.map K.subtype)
       ⟨QuotientGroup.congr _ _ (T.equivMapOfInjective K.subtype K.subtype_injective)

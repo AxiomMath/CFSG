@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndPhi
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -337,7 +338,7 @@ theorem deg_zpowers_mem {F : A10Frame c} {a : G} (haA : a ∈ F.A) (ha1 : a ≠ 
       F.coprime_card_ker_phiA.symm hdvd
   have hsupp := A10Perm.card_support_of_mem_atilde hx hx1
   have hdeq : F.deg (Subgroup.zpowers a) =
-      (F.phiA ⟨a, F.A_le_M haA⟩).support.card := F.deg_zpowers_eq haL
+      (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card := F.deg_zpowers_eq haL
   rw [hdeq]
   exact hsupp
 
@@ -389,12 +390,12 @@ private theorem map_le_relPPrimeCore_of_inf_centralizer {F : A10Frame c}
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have haL : a ∈ c.L := F.P_le_L (F.A_le haA)
   have hdeq : F.deg (Subgroup.zpowers a) =
-      (F.phiA ⟨a, F.A_le_M haA⟩).support.card := F.deg_zpowers_eq haL
+      (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card := F.deg_zpowers_eq haL
   have hx : F.phiA ⟨a, F.A_le_M haA⟩ ∈ A10Perm.atilde := by
     rw [← F.map_A_phiA]
     exact Subgroup.mem_map_of_mem F.phiA (Subgroup.mem_subgroupOf.mpr haA)
-  have hsupp : (F.phiA ⟨a, F.A_le_M haA⟩).support.card = 6 ∨
-      (F.phiA ⟨a, F.A_le_M haA⟩).support.card = 9 := by
+  have hsupp : (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card = 6 ∨
+      (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card = 9 := by
     rw [← hdeq]
     exact hdeg
   have hYx := map_le_centralizer_of_le_centralizer (F := F) haA hKleC
@@ -411,7 +412,7 @@ private theorem map_le_relPPrimeCore_of_inf_centralizer {F : A10Frame c}
   have hAWmap : A10Perm.atilde ≤ Subgroup.normalizer
       (((W₁.subgroupOf D.M).map F.phiA) : Set (Equiv.Perm (Fin 10))) := by
     rw [← F.map_A_phiA]
-    exact CoprimeImage.map_le_normalizer_map F.phiA hAWm
+    exact transfer_normalizer F.phiA hAWm
   have hW₁M : W₁ ≤ D.M := hW₁K.trans hKM
   have hWmcop : Nat.Coprime (Nat.card ↥(W₁.subgroupOf D.M)) 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hW₁M).toEquiv]
@@ -542,7 +543,7 @@ private theorem degree_three_core {F : A10Frame c}
   have hAWmap : A10Perm.atilde ≤ Subgroup.normalizer
       (((W.subgroupOf D.M).map F.phiA) : Set (Equiv.Perm (Fin 10))) := by
     rw [← F.map_A_phiA]
-    exact CoprimeImage.map_le_normalizer_map F.phiA hAWm
+    exact transfer_normalizer F.phiA hAWm
   have hWmcop : Nat.Coprime (Nat.card ↥(W.subgroupOf D.M)) 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWM).toEquiv]
     exact hWcop
@@ -561,14 +562,14 @@ private theorem degree_three_dichotomy {F : A10Frame c} (hF : A10Facts F)
         F.A ≤ Subgroup.normalizer (W : Set G) → Nat.Coprime (Nat.card W) 3 →
         W ≤ CFSG.Open.relPPrimeCore 3 (H ⊓ Subgroup.centralizer ({a} : Set G))) ∨
       (H ⊓ Subgroup.centralizer ({a} : Set G) ≤ D.M ∧
-        A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).support ≤
+        A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≤
           ((H ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf D.M).map F.phiA) := by
   have hXM : H ⊓ Subgroup.centralizer ({a} : Set G) ≤ D.M :=
     degree_three_le_M (H := H) hF haA ha1 hdeg
   have hAY := degree_three_atilde_le_map (F := F) (H := H) hAH haA
   have hYx := degree_three_map_le_centralizer (F := F) (H := H) haA
   have haL : a ∈ c.L := F.P_le_L (F.A_le haA)
-  have hsupp3 : (F.phiA ⟨a, F.A_le_M haA⟩).support.card = 3 := by
+  have hsupp3 : (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card = 3 := by
     rw [← F.deg_zpowers_eq haL]
     exact hdeg
   have hx : F.phiA ⟨a, F.A_le_M haA⟩ ∈ A10Perm.atilde := by
@@ -585,7 +586,7 @@ private theorem degree_three (F : A10Frame c) (hF : A10Facts F)
         F.A ≤ Subgroup.normalizer (W : Set G) → Nat.Coprime (Nat.card W) 3 →
         W ≤ CFSG.Open.relPPrimeCore 3 (H ⊓ Subgroup.centralizer ({a} : Set G))) ∨
       (F.deg (Subgroup.zpowers a) = 3 ∧ H ⊓ Subgroup.centralizer ({a} : Set G) ≤ D.M ∧
-        A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).support ≤
+        A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≤
           ((H ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf D.M).map F.phiA) := by
   rcases degree_three_dichotomy hF hAH haA ha1 hdeg with h | ⟨hXM, halt⟩
   · exact Or.inl h
@@ -600,7 +601,7 @@ theorem dichotomy_centralizer (F : A10Frame c) (hF : A10Facts F)
         F.A ≤ Subgroup.normalizer (W : Set G) → Nat.Coprime (Nat.card W) 3 →
         W ≤ CFSG.Open.relPPrimeCore 3 (H ⊓ Subgroup.centralizer ({a} : Set G))) ∨
       (F.deg (Subgroup.zpowers a) = 3 ∧ H ⊓ Subgroup.centralizer ({a} : Set G) ≤ D.M ∧
-        A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).support ≤
+        A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≤
           ((H ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf D.M).map F.phiA) := by
   rcases deg_zpowers_mem (F := F) haA ha1 with hdeg | hdeg | hdeg
   · exact degree_three F hF hAH haA ha1 hdeg

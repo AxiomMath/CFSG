@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -78,13 +80,6 @@ theorem map_pow_succ (s : k ≃+* k) (M : Matrix (Fin d) (Fin d) k) (n : ℕ) :
 theorem map_one_aut (M : Matrix (Fin d) (Fin d) k) : M.map ⇑(1 : k ≃+* k) = M := by
   rw [RingAut.coe_one, Matrix.map_id]
 
-theorem one_map (s : k ≃+* k) : (1 : Matrix (Fin d) (Fin d) k).map s = 1 :=
-  Matrix.map_one _ (map_zero s) (map_one s)
-
-theorem smul_map (s : k ≃+* k) (c : k) (M : Matrix (Fin d) (Fin d) k) :
-    (c • M).map s = s c • M.map s :=
-  Matrix.map_smul' _ c M (map_mul s)
-
 theorem iterMat_succ' (s : k ≃+* k) (B : Matrix (Fin d) (Fin d) k) (n : ℕ) :
     iterMat s B (n + 1) = iterMat s B n * B.map ⇑(s ^ n) := by
   induction n with
@@ -120,13 +115,13 @@ theorem iterMat_smul (s : k ≃+* k) (u : k) (B : Matrix (Fin d) (Fin d) k) (n :
   induction n with
   | zero => rw [iterMat_zero, iterMat_zero, normIter_zero, one_smul]
   | succ n ih =>
-    rw [iterMat_succ, iterMat_succ, ih, smul_map, normIter_succ, smul_mul_assoc, mul_smul_comm,
+    rw [iterMat_succ, iterMat_succ, ih, map_smul_ringAut, normIter_succ, smul_mul_assoc, mul_smul_comm,
       smul_smul]
 
 theorem fixed_of_iterMat_eq (s : k ≃+* k) {B : Matrix (Fin d) (Fin d) k} (hB : B ≠ 0) {r : ℕ}
     (hr : s ^ r = 1) {c : k} (hc : iterMat s B r = c • 1) : s c = c := by
   have h1 := iterMat_succ' s B r
-  rw [iterMat_succ, hc, hr, map_one_aut, smul_map, one_map, smul_mul_assoc, one_mul,
+  rw [iterMat_succ, hc, hr, map_one_aut, map_smul_ringAut, one_map, smul_mul_assoc, one_mul,
     mul_smul_comm, mul_one] at h1
   have h2 : (s c - c) • B = 0 := by rw [sub_smul, h1, sub_self]
   rcases smul_eq_zero.1 h2 with h | h

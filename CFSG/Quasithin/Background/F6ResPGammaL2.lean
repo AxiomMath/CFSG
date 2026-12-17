@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.F6ResPSigmaL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 
 public section
 
@@ -14,9 +17,6 @@ namespace F6
 namespace PGammaRes
 
 variable {p : ℕ} {K : Type} [Field K] [Finite K]
-
-theorem z2d8_pow_four : ∀ x : Multiplicative (ZMod 2) × DihedralGroup 4, x ^ 4 = 1 := by
-  decide
 
 theorem z2d8_mul_involutions : ∀ x : Multiplicative (ZMod 2) × DihedralGroup 4,
     ∃ y z : Multiplicative (ZMod 2) × DihedralGroup 4, y * y = 1 ∧ z * z = 1 ∧ x = y * z := by
@@ -33,7 +33,7 @@ theorem wreath_sq_central : ∀ a b : Multiplicative (ZMod 4) ≀ᵣ Multiplicat
 
 theorem not_dihedral_eight_equiv
     (φ : DihedralGroup 8 ≃* Multiplicative (ZMod 2) × DihedralGroup 4) : False :=
-  d16_facts.1 (φ.injective (by rw [map_pow, z2d8_pow_four, map_one]))
+  d16_facts.1 (φ.injective (by rw [map_pow, z2_dihedral_pow_four, map_one]))
 
 theorem card_pgl2_psl2 (hp : p.Prime) (hK : Nat.card K = p ^ 2) (hp8 : p % 8 = 3 ∨ p % 8 = 5) :
     ∃ N : ℕ, Odd N ∧ Nat.card (PGL2 K) = 16 * N ∧ Nat.card (PSL2 K) = 8 * N := by
@@ -53,15 +53,6 @@ theorem card_pgl2_psl2 (hp : p.Prime) (hK : Nat.card K = p ^ 2) (hp8 : p % 8 = 3
     have : (16 * k + 9) * (16 * (16 * k ^ 2 + 18 * k + 5)) =
         2 * (8 * ((16 * k + 9) * (16 * k ^ 2 + 18 * k + 5))) := by ring
     rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
-
-theorem finite_pGammaL2 : Finite (PGammaL2 K) := by
-  have : Finite (PGL2 K) := PGL2Res.finite_pgl2
-  have : Finite (K ≃+* K) :=
-    Finite.of_injective (fun e : K ≃+* K => (e : K → K)) fun e f hef => by
-      ext x
-      exact congrFun hef x
-  exact Finite.of_injective (fun x : PGammaL2 K => (x.left, x.right)) fun x y hxy =>
-    SemidirectProduct.ext (congrArg Prod.fst hxy) (congrArg Prod.snd hxy)
 
 theorem sylow_pgl2_equiv (hp : p.Prime) (hK : Nat.card K = p ^ 2) (hp8 : p % 8 = 3 ∨ p % 8 = 5)
     (S : Sylow 2 (PGL2 K)) : Nonempty (S ≃* DihedralGroup 8) := by
@@ -283,7 +274,7 @@ theorem not_sylow_wreath (hp : p.Prime) (hK : Nat.card K = p ^ 2) (hp8 : p % 8 =
     (e : P ≃* Multiplicative (ZMod 4) ≀ᵣ Multiplicative (ZMod 2)) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (PGL2 K) := PGL2Res.finite_pgl2
-  have : Finite (PGammaL2 K) := finite_pGammaL2
+  have : Finite (PGammaL2 K) := GH74.Generic.BProg.B3.S3KG.finite_pGammaL2
   obtain ⟨S₀⟩ : Nonempty (Sylow 2 (PGL2 K)) := inferInstance
   obtain ⟨e₀⟩ := sylow_pgl2_equiv hp hK hp8 S₀
   set ι : PGL2 K →* PGammaL2 K := SemidirectProduct.inl

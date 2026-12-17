@@ -122,7 +122,7 @@ theorem burnsideF45_witness_top {κ' : GLKind} {p' f' : ℕ} {E : Type} [Group E
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Gp' with h | h
   · exfalso
     have hc := hyp'.centralizer_trivial
-    rw [h, Subgroup.coe_bot, Subgroup.centralizer_singleton_one] at hc
+    rw [h, Subgroup.coe_bot, centralizer_one_eq_top] at hc
     obtain ⟨a, b, hab⟩ := hE.exists_pair_ne
     exact hab (by
       have ha : a ∈ (⊤ : Subgroup E) := Subgroup.mem_top a

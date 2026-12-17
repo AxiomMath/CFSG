@@ -38,12 +38,12 @@ theorem exists_transv_or_quad
   refine ⟨conjSub c (F8.Uγ V H (g : G)), hcR, ?_, ?_⟩
   · have h1 := congrArg (conjSub c) (S.comm_comm_UH_Vγ hF s)
     rwa [← conjSub_commutator, ← conjSub_commutator,
-      conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 H hcH), conjSub_bot] at h1
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 H hcH), conjSub_bot] at h1
   · have hY2 : IsPGroup 2 (conjSub c (F8.Uγ V H (g : G))) :=
       (pCoreOf_isPGroup 2 _).to_le hcR
     rw [HypF98.relIndex_eq_two_pow_mIdx hY2]
     have hQ : conjSub c (pCoreOf 2 H) = pCoreOf 2 H :=
-      conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hcH)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hcH)
     rw [← hQ, ← conjSub_inf, F9.mIdx_conjSub]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ mIdx (F8.Uγ V H (g : G)) (F8.Uγ V H (g : G) ⊓ pCoreOf 2 H) :=

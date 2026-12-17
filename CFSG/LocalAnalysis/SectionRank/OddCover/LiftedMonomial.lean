@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.UnitaryThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,30 +15,6 @@ open scoped commutatorElement Pointwise
 section Products
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_le_of_le_normalizer [Finite G] {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left A B h
-  let f : A × B → ↥(A ⊔ B) := fun q => ⟨q.1 * q.2,
-    Subgroup.mul_mem _ (Subgroup.mem_sup_left q.1.2) (Subgroup.mem_sup_right q.2.2)⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨g, hg⟩
-    have hg' : g ∈ ((A : Set G) * (B : Set G)) := by rw [← hset]; exact hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := hg'
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  calc Nat.card ↥(A ⊔ B) ≤ Nat.card (A × B) := Nat.card_le_card_of_surjective f hf
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
-
-theorem mem_normalizer_of_involution {A : Subgroup G} {u : G} (hu : u * u = 1)
-    (h : ∀ g ∈ A, u * g * u⁻¹ ∈ A) : u ∈ Subgroup.normalizer (A : Set G) := by
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨h g, fun hg => ?_⟩
-  have := h _ hg
-  rwa [huinv, show u * (u * g * u) * u = (u * u) * g * (u * u) by group, hu, one_mul,
-    mul_one] at this
 
 theorem card_closure_pair_le_of_commute [Finite G] {x y : G} (hxy : x * y = y * x) {e : ℕ}
     (he : 0 < e) (hx : x ^ e = 1) (hy : y ^ e = 1) :
@@ -60,7 +40,7 @@ theorem card_closure_pair_le_of_commute [Finite G] {x y : G} (hxy : x * y = y * 
   rw [hcl]
   calc Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y)
       ≤ Nat.card (Subgroup.zpowers x) * Nat.card (Subgroup.zpowers y) :=
-        card_sup_le_of_le_normalizer hn
+        card_sup_le_mul hn
     _ ≤ e * e := by
         rw [Nat.card_zpowers, Nat.card_zpowers]
         exact Nat.mul_le_mul (orderOf_le_of_pow_eq_one he hx) (orderOf_le_of_pow_eq_one he hy)
@@ -90,7 +70,7 @@ theorem card_closure_involutions_le_six [Finite G] {u v : G} (hu : u * u = 1) (h
   calc Nat.card (Subgroup.closure ({u, v} : Set G))
       ≤ Nat.card ↥(Subgroup.zpowers w ⊔ Subgroup.zpowers u) := Subgroup.card_le_of_le hle
     _ ≤ Nat.card (Subgroup.zpowers w) * Nat.card (Subgroup.zpowers u) :=
-        card_sup_le_of_le_normalizer hn
+        card_sup_le_mul hn
     _ ≤ 3 * 2 := by
         rw [Nat.card_zpowers, Nat.card_zpowers]
         exact Nat.mul_le_mul (orderOf_le_of_pow_eq_one (by norm_num) huv)
@@ -193,10 +173,10 @@ theorem exists_monomial_lift [Finite E] (hπ : Function.Surjective π)
   have hyT : y ∈ T := Subgroup.subset_closure (by simp)
   have huT : u ∈ Subgroup.normalizer (T : Set E) :=
     mem_normalizer_of_involution hu' fun g hg =>
-      conj_mem_closure_pair (by rw [hB]; exact hyT) (by rw [hB']; exact hxT) hg
+      conj_mem_closure_pair_of_conj_mem (by rw [hB]; exact hyT) (by rw [hB']; exact hxT) hg
   have hvT : v ∈ Subgroup.normalizer (T : Set E) :=
     mem_normalizer_of_involution hv' fun g hg =>
-      conj_mem_closure_pair (by rw [hG]; exact T.mul_mem hxT (T.inv_mem hyT))
+      conj_mem_closure_pair_of_conj_mem (by rw [hG]; exact T.mul_mem hxT (T.inv_mem hyT))
         (by rw [hyv]; exact T.inv_mem hyT) hg
   have hWT : W ≤ Subgroup.normalizer (T : Set E) := by
     rw [hWdef, Subgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
@@ -204,7 +184,7 @@ theorem exists_monomial_lift [Finite E] (hπ : Function.Surjective π)
   refine ⟨T ⊔ W, ?_, ?_⟩
   · rw [Subgroup.map_sup, hTdef, hWdef, MonoidHom.map_closure, MonoidHom.map_closure,
       Set.image_pair, Set.image_pair, hx, hy, hu, hv]
-  · calc Nat.card ↥(T ⊔ W) ≤ Nat.card T * Nat.card W := card_sup_le_of_le_normalizer hWT
+  · calc Nat.card ↥(T ⊔ W) ≤ Nat.card T * Nat.card W := card_sup_le_mul hWT
       _ ≤ e ^ 2 * 6 := Nat.mul_le_mul (card_closure_pair_le_of_commute hxy he hxe hye)
           (card_closure_involutions_le_six hu' hv' hI)
       _ = 6 * e ^ 2 := mul_comm _ _

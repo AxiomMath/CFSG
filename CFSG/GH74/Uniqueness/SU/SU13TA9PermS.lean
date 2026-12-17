@@ -109,13 +109,13 @@ theorem cycleType_eq_of_sq_eq_one_of_mem_AS {σ : alternatingGroup (Fin 9)} (hσ
   obtain ⟨h6, h7, h8⟩ := mem_AS_iff.mp hσ
   obtain ⟨k, hk⟩ : ∃ k, (σ : Perm (Fin 9)).cycleType = Multiset.replicate k 2 :=
     ⟨_, Perm.cycleType_of_pow_prime_eq_one h2'⟩
-  have hsupp : (σ : Perm (Fin 9)).support.card ≤ 6 := by
-    have hsub : (σ : Perm (Fin 9)).support ⊆ ({6, 7, 8} : Finset (Fin 9))ᶜ := by
+  have hsupp : (σ : Perm (Fin 9)).supportFinset.card ≤ 6 := by
+    have hsub : (σ : Perm (Fin 9)).supportFinset ⊆ ({6, 7, 8} : Finset (Fin 9))ᶜ := by
       intro x hx
       rw [Finset.mem_compl]
-      simp only [Finset.mem_insert, Finset.mem_singleton, Perm.mem_support] at hx ⊢
+      simp only [Finset.mem_insert, Finset.mem_singleton, Perm.mem_supportFinset_iff] at hx ⊢
       rintro (rfl | rfl | rfl) <;> contradiction
-    calc (σ : Perm (Fin 9)).support.card ≤ (({6, 7, 8} : Finset (Fin 9))ᶜ).card :=
+    calc (σ : Perm (Fin 9)).supportFinset.card ≤ (({6, 7, 8} : Finset (Fin 9))ᶜ).card :=
         Finset.card_le_card hsub
       _ = 6 := by decide
   have hsum := Perm.sum_cycleType (σ : Perm (Fin 9))
@@ -137,13 +137,13 @@ theorem pow_four_eq_one_of_pow_eight_of_mem_AS {σ : alternatingGroup (Fin 9)} (
     (h8 : σ ^ 8 = 1) : σ ^ 4 = 1 := by
   have h8' : (σ : Perm (Fin 9)) ^ 8 = 1 := by rw [← Subgroup.coe_pow, h8, OneMemClass.coe_one]
   obtain ⟨h6, h7, h8x⟩ := mem_AS_iff.mp hσ
-  have hsupp : (σ : Perm (Fin 9)).support.card ≤ 6 := by
-    have hsub : (σ : Perm (Fin 9)).support ⊆ ({6, 7, 8} : Finset (Fin 9))ᶜ := by
+  have hsupp : (σ : Perm (Fin 9)).supportFinset.card ≤ 6 := by
+    have hsub : (σ : Perm (Fin 9)).supportFinset ⊆ ({6, 7, 8} : Finset (Fin 9))ᶜ := by
       intro x hx
       rw [Finset.mem_compl]
-      simp only [Finset.mem_insert, Finset.mem_singleton, Perm.mem_support] at hx ⊢
+      simp only [Finset.mem_insert, Finset.mem_singleton, Perm.mem_supportFinset_iff] at hx ⊢
       rintro (rfl | rfl | rfl) <;> contradiction
-    calc (σ : Perm (Fin 9)).support.card ≤ (({6, 7, 8} : Finset (Fin 9))ᶜ).card :=
+    calc (σ : Perm (Fin 9)).supportFinset.card ≤ (({6, 7, 8} : Finset (Fin 9))ᶜ).card :=
         Finset.card_le_card hsub
       _ = 6 := by decide
   have hdvd8 : orderOf (σ : Perm (Fin 9)) ∣ 8 := orderOf_dvd_of_pow_eq_one h8'
@@ -153,7 +153,7 @@ theorem pow_four_eq_one_of_pow_eight_of_mem_AS {σ : alternatingGroup (Fin 9)} (
       have := Multiset.dvd_lcm hc
       rw [Perm.lcm_cycleType] at this
       exact this.trans hdvd8
-    have h2 : c ≤ 6 := (Perm.le_card_support_of_mem_cycleType hc).trans hsupp
+    have h2 : c ≤ 6 := (Perm.le_card_supportFinset_of_mem_cycleType hc).trans hsupp
     have h3 : 2 ≤ c := Perm.two_le_of_mem_cycleType hc
     interval_cases c <;> simp_all
   have hord : orderOf (σ : Perm (Fin 9)) ∣ 4 := by

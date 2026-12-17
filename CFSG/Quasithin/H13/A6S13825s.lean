@@ -12,7 +12,6 @@ public import CFSG.CharacterTheory.Blocks.BrauerInduction
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSpace
-public import CFSG.ClassicalGroups
 public import CFSG.Fischer.Pairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
@@ -33,7 +32,6 @@ public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -41,12 +39,9 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -61,7 +56,6 @@ public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.EmptyFaithful.S153D44
@@ -77,13 +71,15 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -182,14 +178,6 @@ theorem coprime_dvd_of_two_blocks (hn : 1 ≤ n) {C : Set ℕ} {a₁ m₁ a₂ m
   have := congrArg Subtype.val hk
   simpa using this
 
-theorem card_SL_two : Nat.card (SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  rw [card_SL_eq (by norm_num), Nat.card_zmod]
-  decide
-
-theorem card_SL_three : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [card_SL_eq (by norm_num), Nat.card_zmod]
-  decide
-
 @[expose] def minPar (n j : ℕ) : Set ℕ := {i | 1 ≤ i ∧ i < n ∧ i ≠ j}
 
 @[expose] def fullCuts (n : ℕ) : Set ℕ := {i | 1 ≤ i ∧ i < n}
@@ -241,7 +229,7 @@ theorem not_nine_dvd_minPar {j : ℕ} (hj : 1 ≤ j) (hjn : j < n) :
     by_contra hm2
     exact hno (a' + 2) ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega⟩
   have h := coprime_dvd_of_one_block (by omega) hB huniq (by norm_num) h9
-  rw [card_SL_two] at h
+  rw [FFC.card_sl2_two] at h
   norm_num at h
 
 theorem flagStabilizer_fullCuts :
@@ -515,10 +503,10 @@ theorem pbShape_of_one_block (hn : 1 ≤ n) {C C' : Set ℕ} {a a' : ℕ} (hC : 
   refine ⟨C', hle, not_isSolvable_flagStabilizer_of_big hB.1 le_rfl hB.2.1 hB.2.2.1 hB.2.2.2,
     fun h5 => ?_, fun h27 => ?_, fun R hR hRU => ?_⟩
   · have := coprime_dvd_of_one_block hn hB huniq (by norm_num) h5
-    rw [card_SL_three] at this
+    rw [E9P2.FinL3.card_sl3] at this
     norm_num at this
   · have := coprime_dvd_of_one_block hn hB huniq (by norm_num) h27
-    rw [card_SL_three] at this
+    rw [E9P2.FinL3.card_sl3] at this
     norm_num at this
   · have hRC : R ≤ flagStabilizer n (ZMod 2) C' := (le_sup_left.trans hRU.le).trans hle
     exact not_le_normalizer_of_block hn hB le_rfl hRC hR (by rw [hRU]; exact hx) hx3 hxb
@@ -534,10 +522,10 @@ theorem pbShape_of_two_blocks (hn : 1 ≤ n) {C C' : Set ℕ} {a a₂ a' : ℕ} 
   refine ⟨C', hle, not_isSolvable_flagStabilizer_of_big hB.1 le_rfl hB.2.1 hB.2.2.1 hB.2.2.2,
     fun h5 => ?_, fun h27 => ?_, fun R hR hRU => ?_⟩
   · have := coprime_dvd_of_two_blocks hn hB hB₂ huniq (by norm_num) h5
-    rw [card_SL_three, card_SL_two] at this
+    rw [E9P2.FinL3.card_sl3, FFC.card_sl2_two] at this
     norm_num at this
   · have := coprime_dvd_of_two_blocks hn hB hB₂ huniq (by norm_num) h27
-    rw [card_SL_three, card_SL_two] at this
+    rw [E9P2.FinL3.card_sl3, FFC.card_sl2_two] at this
     norm_num at this
   · have hRC : R ≤ flagStabilizer n (ZMod 2) C' := (le_sup_left.trans hRU.le).trans hle
     exact not_le_normalizer_of_block hn hB le_rfl hRC hR (by rw [hRU]; exact hx) hx3 hxb

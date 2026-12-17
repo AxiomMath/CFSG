@@ -41,7 +41,7 @@ theorem r1_inv_mem_Vsub (R : RGD2 6 H r₁ r₂ U root) {k j : ℤ} (hk : 2 ≤ 
 
 theorem exists_conj_r1_of_mem_neg (R : RGD2 6 H r₁ r₂ U root) {b : G} (hb : b ∈ root (-1)) :
     ∃ a ∈ root 1, b = r₁⁻¹ * a * r₁ := by
-  have h := (mem_iff_conj_of_conjBy (m := r₁) (A := root (-1)) (B := root 1)
+  have h := (iff_of_conjBy (m := r₁) (A := root (-1)) (B := root 1)
     (by simpa using R.act₁.2.1) b).1 hb
   exact ⟨r₁ * b * r₁⁻¹, h, by group⟩
 

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MTriv
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158Inn
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,28 +19,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G] [Finite G] {Ω : Type} [Group Ω] [Finite Ω]
-
-omit [Finite Ω] in
-private theorem t158s15_eq_one {p : ℕ} (hp : p.Prime) {H : Type} [Group H] {π : H →* Ω}
-    (hN : ¬ p ∣ Nat.card π.ker) {u : H} (hu : u ^ p = 1) (hπ : π u = 1) : u = 1 := by
-  have hker : u ∈ π.ker := hπ
-  by_contra hne
-  have hord : orderOf u = p := by
-    rcases (Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hu) with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hne
-    · exact h
-  exact hN (by rw [← hord]; exact Subgroup.orderOf_dvd_natCard π.ker hker)
-
-private theorem t158s15_dvd_of_zpow_eq_one {M : Type*} [Group M] {p : ℕ} (hp : p.Prime) {a : M}
-    (hap : a ^ p = 1) (hne : a ≠ 1) {i : ℤ} (hi : a ^ i = 1) : (p : ℤ) ∣ i := by
-  have := Fact.mk hp
-  rw [← orderOf_eq_prime hap hne]
-  exact orderOf_dvd_iff_zpow_eq_one.2 hi
-
-private theorem t158s15_zpow_eq_one {M : Type*} [Group M] {p : ℕ} {a : M} (hap : a ^ p = 1) {i : ℤ}
-    (hi : (p : ℤ) ∣ i) : a ^ i = 1 := by
-  obtain ⟨k, rfl⟩ := hi
-  rw [zpow_mul, zpow_natCast, hap, one_zpow]
 
 private theorem t158s15_chevAut_centralizes {p : ℕ} (hp : p.Prime) {X₀ L : Subgroup G}
     (hL : GLAPComponent p X₀ L) {g : G} (hg : ∀ l ∈ L, l * g = g * l)
@@ -151,10 +133,10 @@ private theorem t158s15_split (hh : T158Hyp p K B x₁ x₂ L₁ L₂) {a : X} {
   have hb2 : chevAut p L₂ ⟨x₁, hx1N2⟩ ^ i = 1 := by
     have := h2 hn2
     rwa [e2, z2, one_zpow, mul_one] at this
-  exact ⟨t158s15_zpow_eq_one hx1p
-      (t158s15_dvd_of_zpow_eq_one hp (chevAut_pow_eq_one p L₂ hx1N2 hx1p) ne2 hb2),
-    t158s15_zpow_eq_one hx2p
-      (t158s15_dvd_of_zpow_eq_one hp (chevAut_pow_eq_one p L₁ hx2N1 hx2p) ne1 hb1)⟩
+  exact ⟨zpow_eq_one_of_dvd hx1p
+      (dvd_of_zpow_eq_one hp (chevAut_pow_eq_one p L₂ hx1N2 hx1p) ne2 hb2),
+    zpow_eq_one_of_dvd hx2p
+      (dvd_of_zpow_eq_one hp (chevAut_pow_eq_one p L₁ hx2N1 hx2p) ne1 hb1)⟩
 
 theorem t158Shape15_of_fact15 (h15 : I171.I171ShapeFact15) : T158Shape15 := by
   intro X _ _ p K B x₁ x₂ L₁ L₂ hQ hh hE
@@ -165,7 +147,7 @@ theorem t158Shape15_of_fact15 (h15 : I171.I171ShapeFact15) : T158Shape15 := by
   obtain ⟨hN1, hN2⟩ := t158m_normalizer hh
   obtain ⟨hx1p, hx2p⟩ := t158m_pow hh
   have hcommAll : ∀ u ∈ Subgroup.zpowers x₁, ∀ v ∈ Subgroup.zpowers x₂, u * v = v * u := fun u hu v hv =>
-    isElemAbelian_commute hBel (Subgroup.zpowers_le.2 hx1B hu) (Subgroup.zpowers_le.2 hx2B hv)
+    RankThreeUC.S15.tiPair_comm hBel (Subgroup.zpowers_le.2 hx1B hu) (Subgroup.zpowers_le.2 hx2B hv)
   have hnorm12 : Subgroup.zpowers x₁ ≤ Subgroup.normalizer (Subgroup.zpowers x₂ : Set X) := by
     intro u hu
     apply Subgroup.centralizer_le_normalizer
@@ -180,7 +162,7 @@ theorem t158Shape15_of_fact15 (h15 : I171.I171ShapeFact15) : T158Shape15 := by
     exact hcommAll u hu v hv
   set A : Subgroup X := Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ with hAdef
   have hAB : A ≤ B := sup_le (Subgroup.zpowers_le.2 hx1B) (Subgroup.zpowers_le.2 hx2B)
-  have hAel : IsElemAbelian p A := isElemAbelian_mono hBel hAB
+  have hAel : IsElemAbelian p A := MovingAround.l1110_isElemAbelian_of_le hBel hAB
   have hx1A : x₁ ∈ A := Subgroup.mem_sup_left (Subgroup.mem_zpowers x₁)
   have hx2A : x₂ ∈ A := Subgroup.mem_sup_right (Subgroup.mem_zpowers x₂)
   have hAN : A ≤ Subgroup.normalizer (K : Set X) :=
@@ -230,7 +212,7 @@ theorem t158Shape15_of_fact15 (h15 : I171.I171ShapeFact15) : T158Shape15 := by
         rw [← heq]; exact inf_le_right
       exact this (Subgroup.mem_zpowers x₁)
   have hcardA : Nat.card A = p ^ 2 := by
-    have := card_sup_mul_card_inf_of_le_normalizer hnorm21
+    have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm21
     rw [hinfbot, Subgroup.card_bot, hz1, hz2, mul_one] at this
     rw [hAdef, this]; ring
   set H : Subgroup X := K ⊔ A with hHdef
@@ -266,7 +248,7 @@ theorem t158Shape15_of_fact15 (h15 : I171.I171ShapeFact15) : T158Shape15 := by
   have eS : PQuot p S ≃* ↥S :=
     (QuotientGroup.quotientMulEquivOfEq hSp).trans QuotientGroup.quotientBot
   have hqS : CFSG.Open.IsQuasisimple ↥S := hqPS.of_mulEquiv eS.symm
-  have hcS : IsChevSimple 2 (PSimple p S) := isChevSimple_congr (psimpleIso eK) hKc
+  have hcS : IsChevSimple 2 (PSimple p S) := I141F.isChevSimple_congr' (psimpleIso eK) hKc
   have hqS' : CFSG.IsQuasisimple ↥S :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mpr hqS)
@@ -292,13 +274,13 @@ theorem t158Shape15_of_fact15 (h15 : I171.I171ShapeFact15) : T158Shape15 := by
       intro u hu
       have hmem : ((u : ↥H) : X) ∈ A := Subgroup.mem_subgroupOf.1 u.2
       have hu' : (u : ↥H) ^ p = 1 := Subtype.ext (by simpa using hAel.2 _ hmem)
-      exact Subtype.ext (t158s15_eq_one hp hN hu' hu)
+      exact Subtype.ext (eq_one_of_pow_prime_of_mem_ker hp hN hu' hu)
     rw [hEdef, ← MonoidHom.domRestrict_range, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv, hcardA]
   have hdE : π ⟨x₁, hx1H⟩ ∈ E := Subgroup.mem_map.2 ⟨⟨x₁, hx1H⟩, Subgroup.mem_subgroupOf.2 hx1A, rfl⟩
   have hbE : π ⟨x₂, hx2H⟩ ∈ E := Subgroup.mem_map.2 ⟨⟨x₂, hx2H⟩, Subgroup.mem_subgroupOf.2 hx2A, rfl⟩
   have hd1 : π ⟨x₁, hx1H⟩ ≠ 1 := fun h =>
-    hx1 (congrArg Subtype.val (t158s15_eq_one hp hN (Subtype.ext hx1p) h))
+    hx1 (congrArg Subtype.val (eq_one_of_pow_prime_of_mem_ker hp hN (Subtype.ext hx1p) h))
   have hAN1 : A ≤ Subgroup.normalizer (L₁ : Set X) := by
     refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 (t158m_fgOn_normalizer hn21))
     apply Subgroup.centralizer_le_normalizer

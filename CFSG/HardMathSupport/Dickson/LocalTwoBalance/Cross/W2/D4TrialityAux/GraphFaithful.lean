@@ -18,13 +18,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 section GraphFaithful
 
 
-theorem graphFixedInclusion_injective (K : Type) [Field K] (σ : K ≃+* K) :
-    Function.Injective (graphFixedInclusion K σ) := by
-  intro y₁ y₂ h
-  apply Subtype.ext
-  have h' := congrArg Subtype.val h
-  exact h'
-
 theorem faithfulAt_graphOne {K : Type} [Field K] [Finite K] (hK3 : ¬ 3 ∣ Nat.card K)
     (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ)
     (hα3 : (MulAut.conj g * (exactNormalAut Tag.D4 K a 1 0 * d4Graph K 1)) ^ 3 = 1) :

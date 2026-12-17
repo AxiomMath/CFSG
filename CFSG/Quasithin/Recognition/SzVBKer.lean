@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.SzVBBenderData
 public import CFSG.Quasithin.Recognition.SzVBKerAux
 public import CFSG.Quasithin.Background.Harris.R1.Fam
 public import CFSG.Quasithin.Recognition.SzVBOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -47,7 +48,7 @@ theorem comm_mem_pCoreOf_of_mem_kerAct (hRO : RankOneListedFacts.{0}) (h : R1Set
   have : Group.IsPerfect ↥K1 := Subgroup.isPerfect_iff.mpr (perfect_of_mem_cComp h.cComp_mem)
   set Y₀ : Subgroup G := (kerAct P (conjClosure Zs L2)).map P.subtype with hY₀
   have hYconj : ∀ p ∈ P, ∀ z ∈ Y₀, p * z * p⁻¹ ∈ Y₀ := fun p hp z hz =>
-    KerAux.conj_mem_map_subtype (kerAct P (conjClosure Zs L2)) hp hz
+    glTwoSol_conj_map (kerAct P (conjClosure Zs L2)) hp hz
   have hYB : ∀ z ∈ Y₀, z ∈ K1 → z ∈ borelOf K1 S := by
     rintro z ⟨z', hz', rfl⟩ hzK
     rw [← inf_normalizer_eq_borelOf hRO h]

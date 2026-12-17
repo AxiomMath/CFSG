@@ -27,7 +27,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -70,14 +69,15 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 import CFSG.Sporadic.Bridge.Fi24Data
-import CFSG.Sporadic.Presentation.Fi24PrimeExact
-import Certificates.Certificate19800
-import Certificates.Certificate9207
 import Certificates.Certificate9591
 import Certificates.Certificate9594
 import Certificates.Certificate9595
 import Certificates.Certificate9597
 import Certificates.Certificate9602
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+import Certificates.Certificate9113
 
 public section
 
@@ -140,7 +140,7 @@ theorem bstar_eq_zpowers_sup_inf_of_native_orth (hQ : GoodQ Q₀) (hind : OmegaT
       rw [← map_pow, hb3, map_one]
     obtain ⟨k, hk⟩ := autThreePowInner_of_goodQ hQ hind e
       (K.normalizerMonoidHom ⟨b, hN hb⟩) 1 (fun x => by
-        rw [pow_one, ← CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.mulAut_pow_apply_iterate,
+        rw [pow_one, ← mulAut_pow_apply,
           hψ3, MulAut.one_apply])
     refine ⟨k, k.property, fun x hx => ?_⟩
     have h := congrArg (fun z : K => (z : G)) (hk ⟨x, hx⟩)
@@ -433,14 +433,14 @@ theorem native_orth_torus_action_data (hQ : GoodQ Q₀) (hind : OmegaTwoAutInduc
       Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_singleton_iff.mp hgc).symm
     have hgZ : g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-      apply CFSG.LocalAnalysis.ComponentInitial.mem_normalizer_of_forall_conj_mem
+      apply mem_normalizer_of_forall
       intro t ht
       have hgt : g * t = t * g :=
         (Subgroup.mem_centralizer_singleton_iff.mp ((Subgroup.zpowers_le.mpr hzg) ht)).symm
       rw [hgt, mul_assoc, mul_inv_cancel, mul_one]
       exact ht
     have hgE : g ∈ Subgroup.normalizer (T.range : Set G) := by
-      apply CFSG.LocalAnalysis.ComponentInitial.mem_normalizer_of_forall_conj_mem
+      apply mem_normalizer_of_forall
       rintro t ⟨f, rfl⟩
       exact ⟨Multiplicative.ofAdd (ChoiceTwo.moveExp π η (Multiplicative.toAdd f)),
         (hgT (Multiplicative.toAdd f)).symm⟩

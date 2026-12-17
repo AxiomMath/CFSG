@@ -185,7 +185,7 @@ theorem noType424At3_ON :
   have : Finite (NativeSporadic.Carrier .ONan) :=
     Nat.finite_of_card_ne_zero (by
       show Nat.card NativeSporadic.ON ≠ 0
-      rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+      rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   obtain ⟨φ, hφ, hker, hconj, hcard⟩ := on_cover_data
   exact noType424At3_of_conj_class _ hconj
     (not_hasType424_centralizer_of_cover φ hφ hker hcard)

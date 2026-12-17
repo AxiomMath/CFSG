@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.TwoGroupCase.TightPair
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -32,7 +35,7 @@ theorem conj_mem_oddCoreImg [Finite G] {R : Subgroup G} {g : G}
   obtain ⟨o', ho', rfl⟩ := ho
   let α : MulAut R := Subgroup.normalizerMonoidHom R ⟨g, hg⟩
   have hchar : (oddCore R).Characteristic := by
-    rw [QuaternionStructure.oddCore_eq_pPrimeCore_two]
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     infer_instance
   have hα : α o' ∈ oddCore R := by
     have := Subgroup.characteristic_iff_map_eq.mp hchar α
@@ -40,25 +43,12 @@ theorem conj_mem_oddCoreImg [Finite G] {R : Subgroup G} {g : G}
     exact ⟨o', ho', rfl⟩
   exact ⟨α o', hα, rfl⟩
 
-theorem exists_conj_of_sylow {X : Type*} [Group X] [Finite X] (P Q : Sylow 2 X) :
-    ∃ g : X, (Q : Subgroup X) = (P : Subgroup X).map (MulAut.conj g).toMonoidHom := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P Q
-  refine ⟨g, ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul]
-  ext x
-  rw [Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y, hy, by simp [MulAut.smul_def]⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y, hy, by simp [MulAut.smul_def]⟩
-
 theorem IsSylow2Of.exists_conj [Finite G] {P Q A : Subgroup G} (hP : IsSylow2Of P A)
     (hQ : IsSylow2Of Q A) : ∃ a ∈ A, Q = conjSubgroup a P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T₁, rfl⟩ := hP.exists_sylow
   obtain ⟨T₂, rfl⟩ := hQ.exists_sylow
-  obtain ⟨g, hg⟩ := exists_conj_of_sylow T₁ T₂
+  obtain ⟨g, hg⟩ := exists_map_conj_eq T₁ T₂
   refine ⟨g, g.2, ?_⟩
   rw [hg, Subgroup.map_map]
   show _ = Subgroup.map (MulAut.conj (g : G)).toMonoidHom (Subgroup.map A.subtype (T₁ : Subgroup A))
@@ -310,7 +300,7 @@ theorem inf_O_M : oddCoreImg R ⊓ Subgroup.normalizer (S : Set G) =
 theorem M_le_normalizer_D : Subgroup.normalizer (S : Set G) ≤
     Subgroup.normalizer
       ((oddCoreImg R ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun m hm o ho => ?_
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun m hm o ho => ?_
   refine ⟨d.conj_mem_O (d.M_le_C hm) ho.1, ?_⟩
   show m * o * m⁻¹ ∈ Subgroup.centralizer (S : Set G)
   rw [Subgroup.mem_centralizer_iff]
@@ -325,7 +315,7 @@ theorem M_le_normalizer_D : Subgroup.normalizer (S : Set G) ≤
 
 theorem C_le_normalizer_O : Subgroup.centralizer ({t} : Set G) ≤
     Subgroup.normalizer ((oddCoreImg R : Subgroup G) : Set G) :=
-  le_normalizer_of_conj_mem fun _ hh _ ho => d.conj_mem_O hh ho
+  HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun _ hh _ ho => d.conj_mem_O hh ho
 
 theorem normal_O_subgroupOf :
     ((oddCoreImg R).subgroupOf (Subgroup.centralizer ({t} : Set G))).Normal :=
@@ -509,7 +499,7 @@ theorem normalizer_le_C :
 
 theorem normalizer_le_normalizer_K : Subgroup.normalizer (P : Set G) ≤
     Subgroup.normalizer ((oddCoreImg R ⊓ Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_of_conj_mem fun g hg k hk => by
+  HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun g hg k hk => by
     refine ⟨d.conj_mem_O (d.normalizer_le_C hP1 hPS hg) hk.1, ?_⟩
     show g * k * g⁻¹ ∈ Subgroup.centralizer (P : Set G)
     rw [Subgroup.mem_centralizer_iff]

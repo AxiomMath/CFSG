@@ -34,16 +34,16 @@ theorem inFSq_sup_of_isSubnormal_SU3
   let Tbar : Subgroup (Bar2 (K ⊔ T)) :=
     (T.subgroupOf (K ⊔ T)).map (QuotientGroup.mk' (CFSG.pCore 2 ↥(K ⊔ T)))
   have hKbar : CFSG.IsComponent Kbar :=
-    s13_barImage_isComponent (M := K ⊔ T) (L := K) ⟨hsub, hperf, hq⟩
+    UC22.uc22p22l_barImage_isComponent (L := K ⊔ T) (K := K) ⟨hsub, hperf, hq⟩
   have hTbar : IsSylowIn 2 Tbar ⊤ := isSylowIn_barImage hsyl
   have hgen : Kbar ⊔ Tbar = ⊤ := by
-    have h := s13_barImage_sup (M := K ⊔ T) (A := K) (B := T) hKH hTH
+    have h := UC22.u4x_barImage_sup (M := K ⊔ T) (L := K) (K := T) hKH hTH
     rw [s13_barImage_self] at h
     exact h.symm
   obtain ⟨e, -⟩ := uc22p20d_bar2Equiv hKH hsub
   have hO2K : CFSG.pCore 2 ↥Kbar = ⊥ := by
     have hmap := CFSG.pCore_map_iso 2 e
-    rw [pCore_two_bar2_eq_bot, Subgroup.map_bot] at hmap
+    rw [s13_pCore_bar_eq_bot, Subgroup.map_bot] at hmap
     exact hmap.symm
   have hshapeK : IsL2 ↥Kbar n ∨ IsSz ↥Kbar n ∨ UC22.IsSU3 ↥Kbar n :=
     Or.inr (Or.inr (uc22p20p_isSU3_of_mulEquiv e hshape))
@@ -52,62 +52,13 @@ theorem inFSq_sup_of_isSubnormal_SU3
   have hsq : InFSq n (⊤ : Subgroup (Bar2 (K ⊔ T))) :=
     inFSq_sup_of_rankOne h43c k_L2SzAutRank_holds hU3 ((CFSG.isComponent_iff_open Kbar).1 hKbar)
       hO2K hTbar hgen hshapeK
-  obtain ⟨e2⟩ := nonempty_bar2_top_mulEquiv_of_pCore_eq_bot (pCore_two_bar2_eq_bot (K ⊔ T))
+  obtain ⟨e2⟩ := nonempty_bar2_top_mulEquiv_of_pCore_eq_bot (s13_pCore_bar_eq_bot (K ⊔ T))
   exact (inFSq_iff_bar2_inF_mulEquiv e2 n).1 hsq
 
 
 section Pair
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem map_conj_map_subtype_eq_map_normalizerMonoidHom (L : Subgroup (MulAut W)) (t : MulAut W)
-    (htN : t ∈ Subgroup.normalizer (L : Set (MulAut W))) (Z : Subgroup ↥L) :
-    (Z.map L.subtype).map (MulAut.conj t).toMonoidHom =
-      (Z.map (L.normalizerMonoidHom ⟨t, htN⟩).toMonoidHom).map L.subtype := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem map_normalizerMonoidHom_subgroupOf_inf_eq (T L : Subgroup (MulAut W)) (t : MulAut W)
-    (ht : t ∈ T) (htN : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    ((T ⊓ L).subgroupOf L).map (L.normalizerMonoidHom ⟨t, htN⟩).toMonoidHom =
-      (T ⊓ L).subgroupOf L := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    have hx' : (x : MulAut W) ∈ T ⊓ L := Subgroup.mem_subgroupOf.mp hx
-    have hval : ((L.normalizerMonoidHom ⟨t, htN⟩ x : ↥L) : MulAut W) =
-        t * (x : MulAut W) * t⁻¹ :=
-      Subgroup.normalizerMonoidHom_apply_apply_coe L ⟨t, htN⟩ x
-    show (L.normalizerMonoidHom ⟨t, htN⟩ x : ↥L) ∈ (T ⊓ L).subgroupOf L
-    rw [Subgroup.mem_subgroupOf, hval]
-    exact ⟨T.mul_mem (T.mul_mem ht hx'.1) (T.inv_mem ht),
-      (Subgroup.mem_normalizer_iff.mp htN (x : MulAut W)).mp x.2⟩
-  · exact (Subgroup.card_map_of_injective
-      (f := (L.normalizerMonoidHom ⟨t, htN⟩).toMonoidHom) (MulEquiv.injective _)).ge
-
-theorem map_conj_subtype_eq_of_invariant (T L : Subgroup (MulAut W)) (S : Subgroup ↥L)
-    (hSdef : S = (T ⊓ L).subgroupOf L) (Z : Subgroup ↥L)
-    (hZ : ∀ α : MulAut ↥L, S.map α.toMonoidHom = S → Z.map α.toMonoidHom = Z)
-    (t : MulAut W) (ht : t ∈ T)
-    (htN : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    (Z.map L.subtype).map (MulAut.conj t).toMonoidHom = Z.map L.subtype := by
-  rw [map_conj_map_subtype_eq_map_normalizerMonoidHom L t htN Z]
-  have h := hZ _ (by rw [hSdef]; exact map_normalizerMonoidHom_subgroupOf_inf_eq T L t ht htN)
-  rw [h]
-
-omit [Finite W] in
-theorem nonempty_bar2_subtype_map (L : Subgroup (MulAut W)) (Z : Subgroup ↥L) :
-    Nonempty (Bar2 Z ≃* Bar2 (Z.map L.subtype)) := by
-  let e : ↥Z ≃* ↥(Z.map L.subtype) := Z.equivMapOfInjective L.subtype L.subtype_injective
-  exact ⟨QuotientGroup.congr (CFSG.pCore 2 ↥Z) (CFSG.pCore 2 ↥(Z.map L.subtype)) e
-    (CFSG.pCore_map_iso 2 e)⟩
-
-omit [Finite W] in
-theorem isSylowIn_sup_of_le_of_isSylowIn {T Y : Subgroup (MulAut W)} (hsyl : IsSylowIn 2 T Y)
-    {K : Subgroup (MulAut W)} (hKY : K ≤ Y) : IsSylowIn 2 T (K ⊔ T) := by
-  refine ⟨le_sup_right, hsyl.2.1, fun h => hsyl.2.2 ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex T (K ⊔ T) Y le_sup_right (sup_le hKY hsyl.1)]
-  exact Dvd.dvd.mul_right h _
 
 theorem bParam_le_add_of_pair_inFSq (hW : ∀ w : W, w ^ 2 = 1)
     {Y L T : Subgroup (MulAut W)} (hLT : L ⊔ T = Y) (hcomp : IsComponentOf L Y)
@@ -209,7 +160,7 @@ theorem bParam_le_of_pair_of_conj_inv
         (Z.map L.subtype).map (MulAut.conj t).toMonoidHom = Z.map L.subtype) →
       InFSq m (Z.map L.subtype ⊔ T) := by
     intro Z m hperf hsh hinv
-    obtain ⟨e⟩ := nonempty_bar2_subtype_map L Z
+    obtain ⟨e⟩ := nonempty_bar2_map_subtype L Z
     refine inFSq_sup_of_isSubnormal_of_shape
       CFSG.LocalAnalysis.WeakClosure81.FourFiveLayer.w3Lem45_2Chief_holds
       (isSubnormal_sup_of_le_of_isComponentOf hcomp hsyl.1 (Subgroup.map_subtype_le Z) hinv) ?_
@@ -243,9 +194,9 @@ theorem bParam_le_of_pair_of_aut_inv
         Y₁.map α.toMonoidHom = Y₁ ∧ Y₂.map α.toMonoidHom = Y₂)
     (hc : n₁ + n₂ ≤ c) : bParam L Y ≤ c :=
   bParam_le_of_pair_of_conj_inv hW hLT hcomp hsyl hO2 hfix hgen hperf₁ hperf₂ hsh₁ hsh₂
-    (fun t ht htN => map_conj_subtype_eq_of_invariant T L _ rfl Y₁
+    (fun t ht htN => map_conj_eq_of_invariant T L _ rfl Y₁
       (fun α hα => (hinv α hα).1) t ht htN)
-    (fun t ht htN => map_conj_subtype_eq_of_invariant T L _ rfl Y₂
+    (fun t ht htN => map_conj_eq_of_invariant T L _ rfl Y₂
       (fun α hα => (hinv α hα).2) t ht htN) hc
 
 end PairShape

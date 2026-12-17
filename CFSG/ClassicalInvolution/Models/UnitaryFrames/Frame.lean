@@ -51,7 +51,7 @@ theorem LcU_mem_longRootSetU (h2 : (2 : K) ≠ 0) (hn : 2 ≤ n) (T : Pair n) :
 theorem coordSetU_eq_sigmaSet (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hn : 3 ≤ n) :
     coordSetU K p f n = sigmaSet (fixedSubfield K p f)
       (longRootSetU (K := K) (p := p) (f := f) (by omega : 2 ≤ n)) (signGroupU K p f n) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   ext L
   constructor
   · rintro ⟨T, rfl⟩
@@ -62,7 +62,7 @@ theorem coordSetU_eq_sigmaSet (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hn
 
 theorem LcU_injective (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hn : 2 ≤ n) :
     Function.Injective (LcU K p f (n := n)) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   intro T T' h
   have h1 := isLongRootSU2_LcU (p := p) (f := f) h2 hn T
   have h1' : IsLongRootSU2 K p f hn (LcU K p f T) (zEltU K p f T') := h ▸ isLongRootSU2_LcU h2 hn T'
@@ -80,7 +80,7 @@ theorem zEltU_ne_one (h2 : (2 : K) ≠ 0) (T : Pair n) : zEltU K p f T ≠ 1 :=
 
 theorem isUniqueInvolution_LcU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hn : 2 ≤ n)
     (T : Pair n) : IsUniqueInvolution (LcU K p f T) (zEltU K p f T) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hL := isLongRootSU2_LcU (p := p) (f := f) h2 hn T
   refine ⟨hL.mem, zEltU_ne_one h2 T, zEltU_mul_self T, fun y hy hy2 => ?_⟩
   by_cases h1 : y = 1
@@ -113,7 +113,7 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] 
 theorem toralFrameU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (h5 : 5 ≤ p ^ f) (hn : 4 ≤ n) :
     ToralFrame (fixedSubfield K p f) (longRootSetU (K := K) (p := p) (f := f) (by omega : 2 ≤ n))
       (signGroupU K p f n) (coordSetU K p f n) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   exact
     { odd := odd_natCard_fixedSubfield hK hp
       five := by rw [card_fixedSubfield hK]; exact h5

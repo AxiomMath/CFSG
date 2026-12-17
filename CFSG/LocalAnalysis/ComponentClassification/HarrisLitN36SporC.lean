@@ -5,6 +5,13 @@ public import CFSG.GH74.Generic.S45.LSporM12Data
 public import CFSG.GH74.Generic.S45.LSporJ2
 public import CFSG.Walter.J1Props.Aut
 public import CFSG.Walter.Models
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -73,8 +80,8 @@ theorem card_bar_lt (h : Config G p m τ K) (hO : pPrimeCore 2 ↥(fixedPoints (
   have htK : t ∉ K.map (QuotientGroup.mk' (center G)) := by
     intro htK
     obtain ⟨hB, hL⟩ := h.isComponent_bar hO
-    have := isSimpleGroup_of_lieModel_psl2 hL
-    have hZ := CatLeaf.center_eq_bot_of_simple (nonabelian_of_lieModel_psl2 hL)
+    have := LieModel.isSimpleGroup_psl_two hL
+    have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (nonabelian_of_lieModel_psl2 hL)
     have hc : (⟨⟨t, htC⟩, htK⟩ : ↥((K.map (QuotientGroup.mk' (center G))).subgroupOf
         (fixedPoints (quotAut τ)))) ∈ center _ := by
       rw [mem_center_iff]
@@ -97,36 +104,6 @@ theorem card_bar_lt (h : Config G p m τ K) (hO : pPrimeCore 2 ↥(fixedPoints (
 
 end Config
 
-theorem card_fixedPoints_congr' {Y Z : Type} [Group Y] [Group Z] (φ : Y ≃* Z) (τ : MulAut Y) :
-    Nat.card (fixedPoints τ) = Nat.card (fixedPoints (MulAut.congr φ τ)) := by
-  have hmap : (fixedPoints τ).map φ.toMonoidHom = fixedPoints (MulAut.congr φ τ) := by
-    ext z
-    rw [Subgroup.mem_map_equiv, mem_fixedPoints, mem_fixedPoints]
-    change τ (φ.symm z) = φ.symm z ↔ φ (τ (φ.symm z)) = z
-    constructor
-    · intro h
-      rw [h, MulEquiv.apply_symm_apply]
-    · intro h
-      apply φ.injective
-      rw [MulEquiv.apply_symm_apply]
-      exact h
-  rw [← hmap, Subgroup.card_map_of_injective φ.injective]
-
-theorem card_centralizer_congr' {Y Z : Type} [Group Y] [Group Z] (φ : Y ≃* Z) (t : Y) :
-    Nat.card (centralizer ({t} : Set Y)) = Nat.card (centralizer ({φ t} : Set Z)) := by
-  have hmap : (centralizer ({t} : Set Y)).map φ.toMonoidHom = centralizer ({φ t} : Set Z) := by
-    ext z
-    rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      have := congrArg φ h
-      rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-    · intro h
-      apply φ.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact h
-  rw [← hmap, Subgroup.card_map_of_injective φ.injective]
-
 open Hin in
 theorem rowFor_spor_J1 :
     RowFor fun Y _ => NativeSporadic.IsSporadic Y .J1 := by
@@ -138,14 +115,14 @@ theorem rowFor_spor_J1 :
   obtain ⟨g, hg⟩ := Walter.J1Props.J3_aut (MulAut.congr φ σ)
   have hσg : σ = MulAut.conj (φ.symm g) := by
     apply (MulAut.congr φ).injective
-    rw [hg, congr_conj, MulEquiv.apply_symm_apply]
+    rw [hg, congr_conj', MulEquiv.apply_symm_apply]
   set t := φ.symm g
-  have hZ : center (G ⧸ center G) = ⊥ := CatLeaf.center_eq_bot_of_simple h.nonabelian_bar
+  have hZ : center (G ⧸ center G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian_bar
   have ht2 : orderOf t = 2 := by
-    rw [← orderOf_injective _ (conj_injective_of_center hZ) t, ← hσg]
+    rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t, ← hσg]
     exact h.orderOf_bar
   have h120 : Nat.card (centralizer ({t} : Set (G ⧸ center G))) = 120 := by
-    rw [card_centralizer_congr' φ t]
+    rw [card_centralizer_mulEquiv_ex φ t]
     exact Walter.J1Props.card_centralizer_of_orderOf_eq_two (by rwa [MulEquiv.orderOf_eq])
   have hle : Nat.card ↥(K.map (QuotientGroup.mk' (center G))) ≤ 120 := by
     rw [← h120, centralizer_eq_fixedPoints_conj, ← hσg]
@@ -165,7 +142,7 @@ theorem rowFor_spor_M12 :
   have := h.simple_bar
   set σ := quotAut τ with hσdef
   let e : G ⧸ center G ≃* NativeSporadic.M12 := e₀
-  have hZ : center (G ⧸ center G) = ⊥ := CatLeaf.center_eq_bot_of_simple h.nonabelian_bar
+  have hZ : center (G ⧸ center G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian_bar
   have hO := h.pPrimeCore_bar_eq_bot CatalogueU.sporadicOddCoreFree_M12 e₀
   obtain ⟨q, hq7, hq16, hq⟩ := h.card_bar hO
   have hsq : σ * σ = 1 := by
@@ -174,12 +151,12 @@ theorem rowFor_spor_M12 :
   by_cases hinn : σ ∈ innAut (G ⧸ center G)
   · obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center hZ) t, ht]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t, ht]
       exact h.orderOf_bar
     have hc := GH74.Generic.S45.LAlt.m12_involution_data (e t)
       ((MulEquiv.orderOf_eq e t).trans ht2)
     have hcard : Nat.card ↥(fixedPoints σ) = 192 ∨ Nat.card ↥(fixedPoints σ) = 240 := by
-      rw [← ht, ← centralizer_eq_fixedPoints_conj, card_centralizer_congr' e t]
+      rw [← ht, ← centralizer_eq_fixedPoints_conj, card_centralizer_mulEquiv_ex e t]
       rcases hc with h1 | ⟨h1, -⟩
       · exact Or.inl h1
       · exact Or.inr h1
@@ -192,7 +169,7 @@ theorem rowFor_spor_M12 :
       rintro ⟨g, hg⟩
       apply hinn
       refine ⟨e.symm g, (MulAut.congr e).injective ?_⟩
-      rw [congr_conj]
+      rw [congr_conj']
       convert hg using 2
       exact e.apply_symm_apply g
     obtain ⟨γ, hγ⟩ := GH74.Generic.S45.LAlt.m12_outer_involution _ hsq' hout'
@@ -214,19 +191,19 @@ theorem rowFor_spor_J2 :
   intro G _ _ p m τ K h ⟨e⟩
   have := h.simple_bar
   set σ := quotAut τ with hσdef
-  have hZ : center (G ⧸ center G) = ⊥ := CatLeaf.center_eq_bot_of_simple h.nonabelian_bar
+  have hZ : center (G ⧸ center G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian_bar
   by_cases hinn : σ ∈ innAut (G ⧸ center G)
   · exfalso
     have hO := h.pPrimeCore_bar_eq_bot CatalogueU.sporadicOddCoreFree_J2 e
     obtain ⟨q, hq7, hq16, hq⟩ := h.card_bar hO
     obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center hZ) t, ht]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t, ht]
       exact h.orderOf_bar
     let φ := e.trans J2Cover.nativeEquivP
     have hc := GH74.Generic.S45.j2_involution_data (p := φ t) (by rwa [MulEquiv.orderOf_eq])
     have hcard : Nat.card ↥(fixedPoints σ) = 240 ∨ Nat.card ↥(fixedPoints σ) = 1920 := by
-      rw [← ht, ← centralizer_eq_fixedPoints_conj, card_centralizer_congr' φ t]
+      rw [← ht, ← centralizer_eq_fixedPoints_conj, card_centralizer_mulEquiv_ex φ t]
       rcases hc with ⟨h1, -⟩ | ⟨h1, -⟩
       · exact Or.inl h1
       · exact Or.inr h1

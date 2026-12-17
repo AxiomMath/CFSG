@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S14B
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S17
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem six_six_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z₀
   have hP1t := t_not_mem_P1 hd h13 hP1a
   have hU := inf_centralizer_eq_conj_F hd h11 hkt hP1t hDB hVP
   have hFP := F_le_P1 h11
-  have hgF : ∀ f ∈ d.F, g * f = f * g := fun f hf => elemAbelian_comm hP1a hgP (hFP hf)
+  have hgF : ∀ f ∈ d.F, g * f = f * g := fun f hf => RankThreeTheoremC.parity_comm hP1a hgP (hFP hf)
   have hginv : ∀ f ∈ d.F, g⁻¹ * f * g = f := fun f hf => by
     calc g⁻¹ * f * g = g⁻¹ * (f * g) := by group
       _ = g⁻¹ * (g * f) := by rw [hgF f hf]
@@ -40,7 +41,7 @@ theorem six_six_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z₀
     intro f hf
     have h1 : f * d.t = d.t * f := hd.L_comm_t (d.liftSub_le _ hf)
     have h2 : f * d.pv 7 = d.pv 7 * f :=
-      elemAbelian_comm hFB (mem_sup_left hf) (mem_sup_left pv7_mem_F)
+      RankThreeTheoremC.parity_comm hFB (Subgroup.mem_sup_left hf) (Subgroup.mem_sup_left pv7_mem_F)
     calc f * (d.t * d.pv 7) = (f * d.t) * d.pv 7 := by group
       _ = d.t * (f * d.pv 7) := by rw [h1]; group
       _ = d.t * (d.pv 7 * f) := by rw [h2]
@@ -49,15 +50,15 @@ theorem six_six_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z₀
       ((d.s56V ⊓ centralizer ({d.t * d.pv 7} : Set G) : Subgroup G) : Set G) := by
     intro f hf
     have hfM : f ∈ d.M := Q_le_M h49 hd (hd.s56_F_le_Q h49 hf)
-    exact mem_normalizer_inf (M_le_Hg h49 hd hfM) (mem_normalizer_centralizer_singleton (hFcs f hf))
+    exact mem_normalizer_inf_C (M_le_Hg h49 hd hfM) (mem_normalizer_centralizer_singleton (hFcs f hf))
   have hUF₃ : d.s56V ⊓ centralizer ({d.t * d.pv 7} : Set G) =
       (d.F.map (MulAut.conj (g⁻¹ * k)).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-    rw [hU, map_conj_map_conj', show g * (g⁻¹ * k) = k by group]
+    rw [hU, Subgroup.map_conj_map_conj, show g * (g⁻¹ * k) = k by group]
   have hFN₃ : ∀ f ∈ d.F, f ∈ normalizer
       ((d.F.map (MulAut.conj (g⁻¹ * k)).toMonoidHom : Subgroup G) : Set G) := by
     intro f hf
     have h := hFN f hf
-    rw [hUF₃, mem_normalizer_map_conj_iff, hginv f hf] at h
+    rw [hUF₃, mem_normalizer_map_conj_iff'', hginv f hf] at h
     exact h
   have hFD : Model.parrottF ≤ titsD := Model.parrottF_le_titsD
   have hED : Model.hatE ≤ titsD := Model.hatE_le_titsJ.trans titsJ_le_titsD
@@ -129,7 +130,7 @@ theorem six_six_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z₀
       exact pv7_mem_F
     exact this.1
   have hv7CMt : d.pv 7 ∈ CMt d :=
-    mem_inf.2 ⟨pv7_mem_M hd, mem_centralizer_singleton_iff.2 (hd.L_comm_t (pv_mem_L 7))⟩
+    mem_inf.2 ⟨Data.Hyp.s56_pv7_mem_M hd, mem_centralizer_singleton_iff.2 (hd.L_comm_t (pv_mem_L 7))⟩
   have hv7E : d.pv 7 ∈ d.E := by
     rw [← CMt_inf_V h49 hd]
     exact ⟨hv7CMt, hv7V⟩

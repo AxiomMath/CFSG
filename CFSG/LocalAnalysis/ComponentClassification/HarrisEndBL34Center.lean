@@ -33,7 +33,7 @@ theorem isL34Type (hL : LLayer hs π) :
   have e₀ := QuotientGroup.quotientMulEquivOfEq hL.ker.symm
   have e₂ := QuotientGroup.quotientMulEquivOfEq
     (Setting46e.fusionZStar_layer_eq_center (w ^ (orderOf w / 2) * t ^ i * z ^ j))
-  exact GSThmB.OddQuot.lieModel_of_equiv ((e₂.trans e₀).trans e₁).symm lieModel_S
+  exact Blueprint.LieModel.of_mulEquiv ((e₂.trans e₀).trans e₁).symm lieModel_S
 
 theorem zStarIn_eq :
     GrSLit.zStarIn (layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) =

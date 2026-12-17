@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS14Omega
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS14ZStar
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS14Cover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -79,7 +80,7 @@ theorem false_of_not_mem_fourGroup (hz : FourGen Q z) (h : Setting J Q B) {w : J
   have hvv : v * v = centralElt J := by
     rw [hv]
     calc r * w * r⁻¹ * (r * w * r⁻¹) = r * (w * w) * r⁻¹ := by group
-      _ = centralElt J := by rw [hw, Setting.conj_eq_of_mem_center h.centralElt_mem_center]
+      _ = centralElt J := by rw [hw, conj_of_central h.centralElt_mem_center]
   have hvz : v * z = z * v := by
     have h1 : Commute v z := by
       rw [hv]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.DceSPStep
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem words_sem {x : ℕ → G} {WD RR : ℕ → ℕ} {NR WH nW : ℕ} (hL : L
   exact chkWord_sound x (relsNorm_spec hnorm _ h1) (hrels _ h1) (fun q hq hne =>
     hall _ ((h2 q hq).resolve_right hne)) h3
 
-theorem sD_lt (S : ℕ) : sD S < 65536 := land16_lt S
+theorem sD_lt (S : ℕ) : sD S < 65536 := land_lt S
 
 section Walk
 
@@ -249,7 +251,7 @@ theorem exists_w {nxf : ℕ → ℕ}
     · exact h
     · omega
     · omega
-  refine exists_tree NF (fun i => nxf (i + 1) = nxf i + 1) (fun i => rD (rec FB sh wd i))
+  refine exists_tree_w NF (fun i => nxf (i + 1) = nxf i + 1) (fun i => rD (rec FB sh wd i))
     (fun i => rDp (rec FB sh wd i)) (fun i => uv φ HB GB x (rJ (rec FB sh wd i)))
     (fun i hi ht => ?_) (fun i hi i' hi' ht ht' e => ?_)
   · obtain ⟨-, h2, h3, -⟩ := treeOK_spec (htree i hi ht)

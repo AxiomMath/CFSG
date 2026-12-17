@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.J4.TStructSound
 public import CFSG.Certificates.Kernel.DceTwStab
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Data.List.GetD
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -42,7 +45,7 @@ theorem forStep_eq (FT PT OT : ℕ → ℕ) (ND NOM D e BM : ℕ) :
         (Bool.rec (motive := fun _ => Bool) (coverB FT PT OT ND D e) (stabB FT PT D e BM)
           (Nat.beq (Nat.land e 1) 1)))) := by
   unfold forStep
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   rfl
 
 theorem forStep_cases (FT PT OT : ℕ → ℕ) (ND NOM D e BM : ℕ) :
@@ -57,8 +60,8 @@ theorem forStep_cases (FT PT OT : ℕ → ℕ) (ND NOM D e BM : ℕ) :
         (Nat.beq (Nat.land e 1) 1)))
   · exact Or.inl rfl
   · right
-    obtain ⟨h1, h23⟩ := andB_eq_true.1 hc
-    obtain ⟨h2, h3⟩ := andB_eq_true.1 h23
+    obtain ⟨h1, h23⟩ := Certificates.J4Chain.andB_iff.1 hc
+    obtain ⟨h2, h3⟩ := Certificates.J4Chain.andB_iff.1 h23
     refine ⟨blt_eq_true.1 h1, beq_eq_true.1 h2, rfl, ?_⟩
     cases hb : Nat.beq (Nat.land e 1) 1
     · rw [hb] at h3
@@ -72,51 +75,32 @@ theorem coverB_spec {FT PT OT : ℕ → ℕ} {ND D e : ℕ} (h : coverB FT PT OT
      (fDp (FT (eG e)) = D ∧ 0 < fJ (FT (eG e)) ∧ fD (FT (eG e)) < ND ∧
        ∃ hh, chkPt (PT (eI e)) (fPi (FT (eG e))) (PT (fJ (FT (eG e)) - 1)) hh = true)) := by
   unfold coverB at h
-  rw [KRoute.letB_eq] at h
-  obtain ⟨h1, h2⟩ := andB_eq_true.1 h
+  rw [Certificates.J4Chain.letB_eq] at h
+  obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 h
   refine ⟨beq_eq_true.1 h1, ?_⟩
   cases hb : Nat.beq (Nat.land (eR e) 1) 1
   · rw [hb] at h2
-    obtain ⟨a, b⟩ := andB_eq_true.1 h2
-    obtain ⟨b, c⟩ := andB_eq_true.1 b
+    obtain ⟨a, b⟩ := Certificates.J4Chain.andB_iff.1 h2
+    obtain ⟨b, c⟩ := Certificates.J4Chain.andB_iff.1 b
     exact Or.inl ⟨beq_eq_true.1 a, beq_eq_true.1 b, blt_eq_true.1 c⟩
   · rw [hb] at h2
-    obtain ⟨a, b⟩ := andB_eq_true.1 h2
-    obtain ⟨b, c⟩ := andB_eq_true.1 b
-    obtain ⟨c, d⟩ := andB_eq_true.1 c
+    obtain ⟨a, b⟩ := Certificates.J4Chain.andB_iff.1 h2
+    obtain ⟨b, c⟩ := Certificates.J4Chain.andB_iff.1 b
+    obtain ⟨c, d⟩ := Certificates.J4Chain.andB_iff.1 c
     refine Or.inr ⟨beq_eq_true.1 a, blt_eq_true.1 b, blt_eq_true.1 c,
       Nat.land (Nat.shiftRight e 32) 7, ?_⟩
     rw [← chkPtF_eq]
     exact d
 
-theorem testBit_of_land {BM p : ℕ} (h : 0 < Nat.land BM (Nat.shiftLeft 1 p)) : BM.testBit p = true := by
-  by_contra hb
-  simp only [Bool.not_eq_true] at hb
-  have e : Nat.land BM (Nat.shiftLeft 1 p) = 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro j
-    change (BM &&& 1 <<< p).testBit j = _
-    rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow, Nat.zero_testBit]
-    by_cases hj : p = j
-    · subst hj
-      simp [hb]
-    · simp [hj]
-  omega
-
-theorem testBit_lor_shl (BM i j : ℕ) :
-    (Nat.lor BM (Nat.shiftLeft 1 i)).testBit j = (BM.testBit j || decide (i = j)) := by
-  change (BM ||| 1 <<< i).testBit j = _
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 theorem stabB_spec {FT PT : ℕ → ℕ} {D e BM : ℕ} (h : stabB FT PT D e BM = true) :
     fD (FT (eS e)) = D ∧ fDp (FT (eS e)) = D ∧ fJ (FT (eS e)) = 0 ∧ BM.testBit (eP e) = true ∧
       ∃ hh, chkPt (PT (eP e)) (fPi (FT (eS e))) (PT (eI e)) hh = true := by
   unfold stabB at h
-  rw [KRoute.letB_eq] at h
-  obtain ⟨a, h⟩ := andB_eq_true.1 h
-  obtain ⟨b, h⟩ := andB_eq_true.1 h
-  obtain ⟨c, h⟩ := andB_eq_true.1 h
-  obtain ⟨d, h⟩ := andB_eq_true.1 h
+  rw [Certificates.J4Chain.letB_eq] at h
+  obtain ⟨a, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨b, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨c, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨d, h⟩ := Certificates.J4Chain.andB_iff.1 h
   refine ⟨beq_eq_true.1 a, beq_eq_true.1 b, beq_eq_true.1 c, testBit_of_land (blt_eq_true.1 d),
     Nat.land (Nat.shiftRight e 48) 7, ?_⟩
   rw [← chkPtF_eq]
@@ -139,12 +123,12 @@ theorem forStep_inv {FT PT OT : ℕ → ℕ} {ND NOM NF D : ℕ} {P : ℕ → Pr
   rcases forStep_cases FT PT OT ND NOM D e BM with hf | ⟨hi, -, hr, hcase⟩
   · rw [hf]
     left
-    rw [testBit_lor_shl]
+    rw [KC.PcReach.testBit_lor_shift]
     simp
   · rw [hr]
     rcases hI with hI | hI
     · left
-      rw [testBit_lor_shl, hI]
+      rw [KC.PcReach.testBit_lor_shift, hI]
       rfl
     · have hPi : P (eI e) := by
         unfold fixEnt at hfx
@@ -166,7 +150,7 @@ theorem forStep_inv {FT PT OT : ℕ → ℕ} {ND NOM NF D : ℕ} {P : ℕ → Pr
           exact H.st _ _ _ hh hi hpP.1 hpP.2 hg h1 h2 h3 h4
       right
       intro j hj
-      rw [testBit_lor_shl] at hj
+      rw [KC.PcReach.testBit_lor_shift] at hj
       simp only [Bool.or_eq_true, decide_eq_true_eq] at hj
       rcases hj with hj | rfl
       · exact hI j hj
@@ -178,13 +162,13 @@ theorem forRun_succ (FT PT OT : ℕ → ℕ) (ND NOM D C m BM : ℕ) :
   change strictN C (fun C' => strictN (Nat.land C' (nat_lit 18446744073709551615)) (fun e =>
       strictN (forStep FT PT OT ND NOM D e BM)
         (fun B => forRun FT PT OT ND NOM D (Nat.shiftRight C' (nat_lit 64)) m B))) = _
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
 
 theorem fixRun_succ (NF m C : ℕ) :
     fixRun NF (m + 1) C = andB (fixEnt NF (Nat.land C 18446744073709551615)) (fixRun NF m (Nat.shiftRight C 64)) := by
   change letB C (fun C' => andB (fixEnt NF (Nat.land C' (nat_lit 18446744073709551615)))
     (fixRun NF m (Nat.shiftRight C' (nat_lit 64)))) = _
-  rw [KRoute.letB_eq]
+  rw [Certificates.J4Chain.letB_eq]
 
 theorem forRun_inv {FT PT OT : ℕ → ℕ} {ND NOM NF D : ℕ} {P : ℕ → Prop}
     (H : FHyp FT PT OT ND NOM NF D P) :
@@ -192,7 +176,7 @@ theorem forRun_inv {FT PT OT : ℕ → ℕ} {ND NOM NF D : ℕ} {P : ℕ → Pro
   | 0, _, _, hI, _ => hI
   | m + 1, C, BM, hI, hf => by
     rw [fixRun_succ] at hf
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 hf
+    obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 hf
     rw [forRun_succ]
     exact forRun_inv H m _ _ (forStep_inv H hI h1) h2
 
@@ -201,13 +185,13 @@ theorem runF_cons (k : KD) (D C : ℕ) (l : List ℕ) (x : ℕ) :
       runF k D l (forRun k.FT k.PT k.OT k.ND k.NOM D (Nat.shiftRight C 12) (Nat.land C 4095) x) := by
   change strictN (forRun k.FT k.PT k.OT k.ND k.NOM D (Nat.shiftRight C (nat_lit 12))
     (Nat.land C (nat_lit 4095)) x) (runF k D l) = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
 
 theorem runF_inv {k : KD} {D : ℕ} {P : ℕ → Prop} (H : FHyp k.FT k.PT k.OT k.ND k.NOM k.NF D P) :
     ∀ (l : List ℕ) (x : ℕ), FInv k.NOM P x → fixL k.NF l = true → FInv k.NOM P (runF k D l x)
   | [], _, hI, _ => hI
   | C :: l, x, hI, hf => by
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 hf
+    obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 hf
     rw [runF_cons]
     exact runF_inv H l _ (forRun_inv H _ _ _ hI h1) h2
 
@@ -232,7 +216,7 @@ theorem forAll_get (k : KD) : ∀ (Ls : List (List ℕ)) (D₁ : ℕ), forAll k 
   | [], _, _, i, hi => absurd hi (Nat.not_lt_zero _)
   | L :: Ls, D₁, h, i, hi => by
     rw [forAll_cons] at h
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 h
+    obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 h
     cases i with
     | zero => exact beq_eq_true.1 h1
     | succ i =>
@@ -244,7 +228,7 @@ theorem fixLs_get (NF : ℕ) : ∀ (Ls : List (List ℕ)), fixLs NF Ls = true �
     ∀ i (hi : i < Ls.length), fixL NF Ls[i] = true
   | [], _, i, hi => absurd hi (Nat.not_lt_zero _)
   | L :: Ls, h, i, hi => by
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 h
+    obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 h
     cases i with
     | zero => exact h1
     | succ i => exact fixLs_get NF Ls h2 i (by simpa using hi)
@@ -256,11 +240,11 @@ theorem chAll_get (k : KD) : ∀ (Ls : List ((ℕ → ℕ) × (ℕ × (List ℕ 
   | [], _, _, i, hi => absurd hi (Nat.not_lt_zero _)
   | ⟨E, ne, lv, bd⟩ :: Ls, D₁, h, i, hi => by
     change andB _ _ = true at h
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 h
+    obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 h
     cases i with
     | zero =>
-      obtain ⟨a, b⟩ := andB_eq_true.1 h1
-      exact ⟨beq_eq_true.1 a, blt_eq_true.1 (andB_eq_true.1 b).1⟩
+      obtain ⟨a, b⟩ := Certificates.J4Chain.andB_iff.1 h1
+      exact ⟨beq_eq_true.1 a, blt_eq_true.1 (Certificates.J4Chain.andB_iff.1 b).1⟩
     | succ i =>
       have e : D₁ + (i + 1) = Nat.succ D₁ + i := by omega
       rw [e]
@@ -271,7 +255,7 @@ theorem fixDch_get (NF : ℕ) : ∀ (Ls : List ((ℕ → ℕ) × (ℕ × (List �
   | [], _, i, hi => absurd hi (Nat.not_lt_zero _)
   | ⟨E, ne, lv, bd⟩ :: Ls, h, i, hi => by
     change andB _ _ = true at h
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 h
+    obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 h
     cases i with
     | zero => exact h1
     | succ i => exact fixDch_get NF Ls h2 i (by simpa using hi)
@@ -279,7 +263,7 @@ theorem fixDch_get (NF : ℕ) : ∀ (Ls : List ((ℕ → ℕ) × (ℕ × (List �
 theorem fixEt_spec {NF : ℕ} {ET : ℕ → ℕ} {e : ℕ} (h : fixEt NF ET e = true) (h1 : eK (ET e) = 1) :
     eA (ET e) < NF := by
   unfold fixEt at h
-  rw [KRoute.letB_eq] at h
+  rw [Certificates.J4Chain.letB_eq] at h
   have hb : Nat.beq (eK (ET e)) 1 = true := by rw [h1]; rfl
   rw [hb] at h
   exact blt_eq_true.1 h
@@ -316,54 +300,54 @@ theorem idxSum_eq {k : KD} (hl : k.DCH.length = k.ND - 1) (hnd : 0 < k.ND) :
 
 theorem j4Ok_forest {k : KD} {d : MD} {KW MW MT : List ℕ} {FLs : List (List ℕ)}
     (h : j4Ok k d KW MW MT FLs = true) : FLs.length = k.ND - 1 ∧ forAll k FLs 1 = true := by
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨hl, h⟩ := andB_eq_true.1 h
-  obtain ⟨hf, -⟩ := andB_eq_true.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hl, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hf, -⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨beq_eq_true.1 hl, hf⟩
 
 theorem kChains_dch {k : KD} (h : kChains k = true) :
     k.DCH.length = k.ND - 1 ∧ chAll k k.DCH 1 = true := by
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨hl, h⟩ := andB_eq_true.1 h
-  obtain ⟨hc, -⟩ := andB_eq_true.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hl, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hc, -⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨beq_eq_true.1 hl, hc⟩
 
 theorem kRange_cov {k : KD} (h : kRange k = true) : 0 < k.ND ∧ cov0 k.FT k.ND k.cv = true := by
-  obtain ⟨h0, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨hc, -⟩ := andB_eq_true.1 h
+  obtain ⟨h0, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hc, -⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨blt_eq_true.1 h0, hc⟩
 
 theorem j4Fix_refs {k : KD} {FLs : List (List ℕ)} (h : j4Fix k FLs = true) :
     k.cv < k.NF ∧ fixDch k.NF k.DCH = true ∧ fixLs k.NF FLs = true := by
-  obtain ⟨h0, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨h1, h2⟩ := andB_eq_true.1 h
+  obtain ⟨h0, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨blt_eq_true.1 h0, h1, h2⟩
 
 theorem cov0_spec {FT : ℕ → ℕ} {ND g : ℕ} (h : cov0 FT ND g = true) :
     fD (FT g) = 0 ∧ 0 < fJ (FT g) ∧ fDp (FT g) < ND := by
   unfold cov0 at h
-  rw [KRoute.letB_eq] at h
-  obtain ⟨a, h⟩ := andB_eq_true.1 h
-  obtain ⟨b, c⟩ := andB_eq_true.1 h
+  rw [Certificates.J4Chain.letB_eq] at h
+  obtain ⟨a, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨b, c⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨beq_eq_true.1 a, blt_eq_true.1 b, blt_eq_true.1 c⟩
 
 theorem ptOK_pt {k : KD} (o : Ok k) {i : ℕ} (hi : i < k.NOM) : ptOK (k.PT i) = true :=
-  (andB_eq_true.1 ((kPts_parts o.hP).1 i hi)).1
+  (Certificates.J4Chain.andB_iff.1 ((kPts_parts o.hP).1 i hi)).1
 
 section Group
 

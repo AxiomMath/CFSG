@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.G11Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -24,10 +25,10 @@ theorem repA6_apply (L : Subgroup (GLV V)) (e : ↥L ≃* alternatingGroup (Fin 
 
 theorem repA6_isIrreducible {L : Subgroup (GLV V)} (e : ↥L ≃* alternatingGroup (Fin 6))
     (hL : CFSG.Quasithin.G11.IsIrr L ⊤) : (repA6 L e).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   obtain ⟨-, hlt, hirr⟩ := hL
   refine ⟨?_, fun U hU => ?_⟩
-  · obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hlt
+  · obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 0, fun h => hv (h ▸ Submodule.zero_mem _)⟩⟩
   · have hinv : CFSG.Quasithin.G11.Invariant L U := fun l hl u hu => by
       have := hU (e ⟨l, hl⟩) u hu

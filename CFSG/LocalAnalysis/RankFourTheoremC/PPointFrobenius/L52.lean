@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.KeyF
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Critical
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionLift
 import CFSG.LocalAnalysis.RankThreeTheoremC.PSLTwoPElements
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.PSLTwoPElements
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -17,48 +20,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (perfectCore perfectCore_le le_perfect
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
-
-omit [Finite G] in
-private theorem le_normalizer_perfectCore (N : Subgroup G) :
-    N ≤ normalizer (perfectCore N : Set G) := by
-  have key : ∀ g ∈ N, perfectCore N ≤ (perfectCore N).comap (MulAut.conj g).toMonoidHom := by
-    intro g hg
-    rw [← Subgroup.map_le_iff_le_comap]
-    refine le_perfectCore ?_ ?_
-    · rintro _ ⟨k, hk, rfl⟩
-      exact N.mul_mem (N.mul_mem hg (perfectCore_le N hk)) (N.inv_mem hg)
-    · rw [← Subgroup.map_commutator, commutator_perfectCore]
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => key n hn hh, fun hh => ?_⟩
-  have h1 := key n⁻¹ (N.inv_mem hn) hh
-  simpa [mul_assoc] using h1
-
-private theorem isSimpleGroup_psl_gen {p n : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) (hn : 3 ≤ n) :
-    IsSimpleGroup PSL(2, GaloisField p n) := by
-  refine Matrix.ProjectiveSpecialLinearGroup.rank_two_simple ?_
-  rw [GaloisField.card p n (by omega)]
-  have h := Nat.pow_le_pow_right (by omega : p > 0) (by omega : 1 ≤ n)
-  rw [Nat.pow_one] at h
-  omega
-
-omit [Finite G] in
-private theorem commutator_eq_self_psl_gen {p n : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) (hn : 3 ≤ n)
-    {L : Subgroup G} (e : L ≃* PSL(2, GaloisField p n)) : ⁅L, L⁆ = L := by
-  have : IsSimpleGroup PSL(2, GaloisField p n) := isSimpleGroup_psl_gen hp5 hn
-  have : IsSimpleGroup L := e.isSimpleGroup
-  rw [← Subgroup.isPerfect_iff, Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-  · exfalso
-    obtain ⟨l, hl1⟩ := exists_ne (1 : L)
-    refine hl1 (Subtype.ext (eq_one_of_commute_of_mulEquiv_psl_two e l.2 fun m hm => ?_))
-    have hmem : ⁅(⟨m, hm⟩ : L), l⁆ ∈ commutator L := by
-      rw [_root_.commutator_def]
-      exact commutator_mem_commutator (mem_top _) (mem_top _)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact congrArg Subtype.val hmem
-  · exact h
 
 omit [Finite G] in
 private theorem le_centralizer_of_three_subgroups {L X J O : Subgroup G} (hLp : ⁅L, L⁆ = L)
@@ -98,9 +59,9 @@ theorem fr_L52_centralizes [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLocal p 
     rw [hUcard]
     exact dvd_pow_self p (by omega)
   have hLs : IsSimpleGroup (layerOf x) := by
-    have : IsSimpleGroup PSL(2, GaloisField p n) := isSimpleGroup_psl_gen hp5 hn3
+    have : IsSimpleGroup PSL(2, GaloisField p n) := isSimpleGroup_psl_pt hp5 hn3
     exact e.isSimpleGroup
-  have hLp : ⁅layerOf x, layerOf x⁆ = layerOf x := commutator_eq_self_psl_gen hp5 hn3 e
+  have hLp : ⁅layerOf x, layerOf x⁆ = layerOf x := commutator_eq_self_psl_pt hp5 hn3 e
   have hXL : X ⊓ layerOf x = ⊥ := by
     have hnX : (X.subgroupOf (layerOf x)).Normal := ⟨fun y hy g => by
       rw [mem_subgroupOf] at hy ⊢
@@ -112,7 +73,7 @@ theorem fr_L52_centralizes [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLocal p 
   have hLJ : layerOf x ≤ J := le_perfectCore le_sup_left hLp
   have hJH : J ≤ layerOf x ⊔ X := perfectCore_le _
   have hJJ : ⁅J, J⁆ = J := commutator_perfectCore _
-  have hXJ : X ≤ normalizer (J : Set G) := le_sup_right.trans (le_normalizer_perfectCore _)
+  have hXJ : X ≤ normalizer (J : Set G) := le_sup_right.trans (RankThreeTheoremC.le_normalizer_perfectCore _)
   have hJX : J ≤ normalizer (X : Set G) := hJH.trans (sup_le hLX le_normalizer)
   set O : Subgroup G := J ⊓ X
   have hOX : O ≤ X := inf_le_right

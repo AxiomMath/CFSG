@@ -43,11 +43,11 @@ theorem statedScalars_le_subspaceKernel :
   rw [statedDerivedSubspaceAction_apply, ← hc]
   apply le_antisymm
   · rintro v ⟨w, hw, rfl⟩
-    rw [LinearEquiv.coe_coe, scalar_linear_apply]
+    rw [LinearEquiv.coe_toLinearMap, scalar_linear_apply]
     exact W.smul_mem _ hw
   · intro w hw
     refine ⟨(↑(c⁻¹) : K) • w, W.smul_mem _ hw, ?_⟩
-    rw [LinearEquiv.coe_coe, scalar_linear_apply, smul_smul]
+    rw [LinearEquiv.coe_toLinearMap, scalar_linear_apply, smul_smul]
     simp
 
 @[expose] def statedProjectiveSubspaceAction :

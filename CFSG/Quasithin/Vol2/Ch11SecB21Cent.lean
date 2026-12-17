@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAViLevi
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -61,12 +62,12 @@ theorem le_normalizer_inf_centralizer (h1102 : Stmt11_0_2) (hyp : Hyp11 G T L I 
     inf_le_inf_left _ (Subgroup.centralizer_le hVU)
   have hY2 : IsPGroup 2 ↥Y := (isPGroup_sup_inf_centralizer h1102 hyp).to_le hYV
   have hYn : L ⊔ T ≤ Subgroup.normalizer (Y : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hLTU)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hLTU)
   have hYO : Y ≤ pCoreOf 2 (L ⊔ T) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hYn hY2
   have hTS : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) :=
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow le_sup_right
-  have hYT : Y ≤ T := hYO.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hTS)
+  have hYT : Y ≤ T := hYO.trans (pCoreOf_le_of_isSylowTwoOf hTS)
   have hYeq : T ⊓ Subgroup.centralizer (U : Set G) = Y :=
     le_antisymm (inf_le_inf_right _ le_sup_right) (le_inf hYT inf_le_right)
   rw [hYeq]

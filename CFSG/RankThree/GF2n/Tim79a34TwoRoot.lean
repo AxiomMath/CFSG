@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34TwoCfg
 public import CFSG.Sporadic.ThSchreier.Row
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,7 +49,7 @@ theorem psi_not_mem_V (cfg : GCfg M V Q P H Φ ψ a T) {y : Fin 2 ⊕ Fin 2 → 
   obtain ⟨haK, haG1⟩ := aG_mem_VW cfg
   have hA2 : Nat.card ↥(V ⊓ wOf V H) = 2 := cfg.hyp.module.trans cfg.hyp.q_two
   have hmem : ψG y ∈ V ⊓ wOf V H := Subgroup.mem_inf.mpr ⟨h, psi_mem_W y⟩
-  rcases l12_two_elt hA2 haK haG1 _ hmem with h1 | h1
+  rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hA2 haK haG1 _ hmem with h1 | h1
   · exact hy0 (psi_injective (h1.trans psi_zero.symm))
   · exact hya (psi_injective h1)
 
@@ -110,7 +111,7 @@ theorem comm_sq_eq_one (L : Lem) (cfg : GCfg M V Q P H Φ ψ a T) {F : Subgroup 
     rw [commutatorElement_def, hsc]
     simp only [mul_inv_rev]
   have hsq : c * c ∈ V ⊓ wOf V H := mul_self_mem_VW L.h11b cfg hcP
-  rcases l12_two_elt hA2 haK haG1 _ hsq with h1 | h1
+  rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hA2 haK haG1 _ hsq with h1 | h1
   · exact h1
   · exfalso
     have hbot : V ⊓ conjSubgroup x V = ⊥ := by
@@ -122,7 +123,7 @@ theorem comm_sq_eq_one (L : Lem) (cfg : GCfg M V Q P H Φ ψ a T) {F : Subgroup 
     have hV1 : ψG a ∈ conjSubgroup x V := by
       have h2 : ⁅s, c⁆ = ψG a := by
         rw [hcc, h1]
-        have hai : (ψG a)⁻¹ = ψG a := inv_eq_of_mul_eq_one_right (elemAbelian_mul_self
+        have hai : (ψG a)⁻¹ = ψG a := inv_eq_of_mul_eq_one_right (Sporadic.Co2Heavy.mul_self_of_isElemAbelian
           hc.elemAb (Subgroup.mem_inf.mp haK).1)
         exact hai
       rw [← h2]
@@ -145,7 +146,7 @@ theorem root_pair (L : Lem) (cfg : GCfg M V Q P H Φ ψ a T) {t0 t1 : G}
   have hZ := cfg.centre
   obtain ⟨haK, haG1⟩ := aG_mem_VW cfg
   have haV : ψG a ∈ V := (Subgroup.mem_inf.mp haK).1
-  have hVsq : ∀ z ∈ V, z * z = 1 := fun z hz => elemAbelian_mul_self hc.elemAb hz
+  have hVsq : ∀ z ∈ V, z * z = 1 := fun z hz => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.elemAb hz
   have hWab : ∀ z ∈ wOf V H, ∀ w ∈ wOf V H, z * w = w * z := fun z hz w hw =>
     elemAbelian_mul_comm hc.wOf_isElemAbelian hz hw
   have h12 := L.h12 G M V Q P H cfg.hyp hZ Φ ψ cfg.nat a T cfg.ne cfg.trans cfg.point

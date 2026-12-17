@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2NegDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -168,40 +171,10 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem t2NegConj_apply (c y : G) : (MulAut.conj c).toMonoidHom y = c * y * c⁻¹ := rfl
-
-theorem t2NegConj_mem_map_iff (H : Subgroup G) (c x : G) :
-    x ∈ H.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have e : c⁻¹ * ((MulAut.conj c).toMonoidHom y) * c = y := by
-      rw [t2NegConj_apply]
-      group
-    rw [e]
-    exact hy
-  · intro hx
-    refine ⟨c⁻¹ * x * c, hx, ?_⟩
-    rw [t2NegConj_apply]
-    group
-
-theorem t2NegConj_injective (c : G) : Function.Injective (MulAut.conj c).toMonoidHom :=
-  fun a b hab => by
-    rw [t2NegConj_apply, t2NegConj_apply] at hab
-    simpa using hab
-
 theorem t2NegConj_map_inf (H K : Subgroup G) (c : G) (hK : ∀ x, c⁻¹ * x * c ∈ K ↔ x ∈ K) :
     H.map (MulAut.conj c).toMonoidHom ⊓ K = (H ⊓ K).map (MulAut.conj c).toMonoidHom := by
   ext x
-  rw [Subgroup.mem_inf, t2NegConj_mem_map_iff, t2NegConj_mem_map_iff, Subgroup.mem_inf, hK x]
-
-theorem t2NegConj_mem_sup {K₁ K₂ : Subgroup G} {g : G}
-    (h₁ : ∀ x ∈ K₁, g * x * g⁻¹ ∈ K₁) (h₂ : ∀ x ∈ K₂, g * x * g⁻¹ ∈ K₂) :
-    ∀ x ∈ K₁ ⊔ K₂, g * x * g⁻¹ ∈ K₁ ⊔ K₂ := by
-  have h : K₁ ⊔ K₂ ≤ (K₁ ⊔ K₂).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun x hx => Subgroup.mem_comap.2 (Subgroup.mem_sup_left (h₁ x hx)))
-      (fun x hx => Subgroup.mem_comap.2 (Subgroup.mem_sup_right (h₂ x hx)))
-  intro x hx
-  exact h hx
+  rw [Subgroup.mem_inf, gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj, Subgroup.mem_inf, hK x]
 
 end Conj
 
@@ -234,12 +207,12 @@ theorem Ch6NegCfg.conj {G : Type} [Group G] {C₁ : Subgroup G} {q : ℕ} {z u :
     · intro hx
       have := h.C_norm₂ c⁻¹ hci x hx
       rwa [inv_inv] at this
-  have hinj : Function.Injective (MulAut.conj c).toMonoidHom := t2NegConj_injective c
+  have hinj : Function.Injective (MulAut.conj c).toMonoidHom := fc_conj_injective c
   have hI₁ := t2NegConj_map_inf H K₁ c hK₁
   have hI₂ := t2NegConj_map_inf H K₂ c hK₂
   have hsup' : ∀ x ∈ K₁ ⊔ K₂, c⁻¹ * x * c ∈ K₁ ⊔ K₂ := by
     intro x hx
-    have := t2NegConj_mem_sup (K₁ := K₁) (K₂ := K₂) (g := c⁻¹) (h.C_norm₁ c⁻¹ hci)
+    have := keyRR_fwd (X := K₁) (X' := K₂) (f := c⁻¹) (h.C_norm₁ c⁻¹ hci)
       (h.C_norm₂ c⁻¹ hci) x hx
     rwa [inv_inv] at this
   refine
@@ -303,20 +276,20 @@ theorem Ch6NegCfg.conj {G : Type} [Group G] {C₁ : Subgroup G} {q : ℕ} {z u :
       _ = (c * u * c⁻¹) * z := by rw [hczc]
   ·
     intro x hx y hy
-    rw [t2NegConj_mem_map_iff] at hx hy
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hx hy
     have hxy := h.H_comm _ hx _ hy
     calc x * y = c * ((c⁻¹ * x * c) * (c⁻¹ * y * c)) * c⁻¹ := by group
       _ = c * ((c⁻¹ * y * c) * (c⁻¹ * x * c)) * c⁻¹ := by rw [hxy]
       _ = y * x := by group
   ·
-    rw [t2NegConj_mem_map_iff, hczi]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, hczi]
     exact h.z_mem_H
   ·
-    rw [t2NegConj_mem_map_iff, show c⁻¹ * (c * u * c⁻¹) * c = u by group]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, show c⁻¹ * (c * u * c⁻¹) * c = u by group]
     exact h.u_mem_H
   ·
     intro x hx
-    rw [t2NegConj_mem_map_iff] at hx
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hx
     have h1 : c * (c⁻¹ * x * c) * c⁻¹ ∈ C₁ := mul_mem (mul_mem hc (h.H_le_C hx)) hci
     rwa [show c * (c⁻¹ * x * c) * c⁻¹ = x by group] at h1
   ·
@@ -324,12 +297,12 @@ theorem Ch6NegCfg.conj {G : Type} [Group G] {C₁ : Subgroup G} {q : ℕ} {z u :
     apply h.H_not_le_K
     intro a ha
     have h1 : c * a * c⁻¹ ∈ H.map (MulAut.conj c).toMonoidHom :=
-      (t2NegConj_mem_map_iff H c _).2 (by rw [show c⁻¹ * (c * a * c⁻¹) * c = a by group]; exact ha)
+      (gamma_le_of_le_lift_aux_mem_map_conj H c _).2 (by rw [show c⁻¹ * (c * a * c⁻¹) * c = a by group]; exact ha)
     have h2 := hsup' _ (hle h1)
     rwa [show c⁻¹ * (c * a * c⁻¹) * c = a by group] at h2
   ·
     intro x hx
-    rw [t2NegConj_mem_map_iff, h.H₁_iff _ ((hK₁ x).2 hx)]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, h.H₁_iff _ ((hK₁ x).2 hx)]
     constructor
     · intro e
       calc x * (c * u * c⁻¹) = c * ((c⁻¹ * x * c) * u) * c⁻¹ := by group
@@ -341,7 +314,7 @@ theorem Ch6NegCfg.conj {G : Type} [Group G] {C₁ : Subgroup G} {q : ℕ} {z u :
         _ = u * (c⁻¹ * x * c) := by group
   ·
     intro x hx
-    rw [t2NegConj_mem_map_iff, h.H₂_iff _ ((hK₂ x).2 hx)]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, h.H₂_iff _ ((hK₂ x).2 hx)]
     constructor
     · intro e
       calc x * (c * u * c⁻¹) = c * ((c⁻¹ * x * c) * u) * c⁻¹ := by group
@@ -371,19 +344,19 @@ theorem Ch6NegCfg.conj {G : Type} [Group G] {C₁ : Subgroup G} {q : ℕ} {z u :
       _ = (c * u * c⁻¹) * z := by rw [hczc]
   ·
     intro x hx
-    rw [t2NegConj_mem_map_iff] at hx ⊢
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hx ⊢
     have h1 := h.w₁_normH _ hx
     rwa [show w₁ * (c⁻¹ * x * c) * w₁⁻¹ =
       c⁻¹ * (c * w₁ * c⁻¹ * x * (c * w₁ * c⁻¹)⁻¹) * c by group] at h1
   ·
     intro x hx
-    rw [t2NegConj_mem_map_iff] at hx ⊢
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hx ⊢
     have h1 := h.w₂_normH _ hx
     rwa [show w₂ * (c⁻¹ * x * c) * w₂⁻¹ =
       c⁻¹ * (c * w₂ * c⁻¹ * x * (c * w₂ * c⁻¹)⁻¹) * c by group] at h1
   ·
     intro x hx
-    rw [t2NegConj_mem_map_iff] at hx
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hx
     have h1 := h.w₀_inv _ hx
     calc c * w₁ * c⁻¹ * (c * w₂ * c⁻¹) * x * (c * w₁ * c⁻¹ * (c * w₂ * c⁻¹))⁻¹
         = c * ((w₁ * w₂) * (c⁻¹ * x * c) * (w₁ * w₂)⁻¹) * c⁻¹ := by group
@@ -391,7 +364,7 @@ theorem Ch6NegCfg.conj {G : Type} [Group G] {C₁ : Subgroup G} {q : ℕ} {z u :
       _ = x⁻¹ := by group
   ·
     intro hmem
-    rw [t2NegConj_mem_map_iff] at hmem
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hmem
     apply h.w₀_not_mem
     rwa [show c⁻¹ * (c * w₁ * c⁻¹ * (c * w₂ * c⁻¹)) * c = w₁ * w₂ by group] at hmem
   ·
@@ -411,8 +384,8 @@ theorem Ch6NegCfg.conj {G : Type} [Group G] {C₁ : Subgroup G} {q : ℕ} {z u :
     exact h.H_idx
   ·
     intro y hy hyy d hd hdy
-    rw [Subgroup.mem_inf, t2NegConj_mem_map_iff] at hy
-    rw [t2NegConj_mem_map_iff]
+    rw [Subgroup.mem_inf, gamma_le_of_le_lift_aux_mem_map_conj] at hy
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     refine h.H₁_cent (c⁻¹ * y * c) (Subgroup.mem_inf.2 ⟨hy.1, (hK₁ y).2 hy.2⟩) ?_ (c⁻¹ * d * c)
       ((hK₁ d).2 hd) ?_
     · intro h1
@@ -424,8 +397,8 @@ theorem Ch6NegCfg.conj {G : Type} [Group G] {C₁ : Subgroup G} {q : ℕ} {z u :
         _ = c⁻¹ * y * c * (c⁻¹ * d * c) := by group
   ·
     intro y hy hyy d hd hdy
-    rw [Subgroup.mem_inf, t2NegConj_mem_map_iff] at hy
-    rw [t2NegConj_mem_map_iff]
+    rw [Subgroup.mem_inf, gamma_le_of_le_lift_aux_mem_map_conj] at hy
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     refine h.H₂_cent (c⁻¹ * y * c) (Subgroup.mem_inf.2 ⟨hy.1, (hK₂ y).2 hy.2⟩) ?_ (c⁻¹ * d * c)
       ((hK₂ d).2 hd) ?_
     · intro h1

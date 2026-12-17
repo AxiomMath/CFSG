@@ -3,19 +3,14 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructTwoLocalCount
 public import CFSG.Timmesfeld.Bridge.RootStructWTIModule
 public import CFSG.Timmesfeld.Bridge.RootStructR2Assembly
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.Timmesfeld.Bridge
 
 open CFSG.Timmesfeld
-
-theorem two_mul_add_two_lt_two_pow {m : ℕ} (hm : 4 ≤ m) : 2 * m + 2 < 2 ^ m := by
-  induction m, hm using Nat.le_induction with
-  | base => norm_num
-  | succ m hm ih =>
-    rw [pow_succ]
-    omega
 
 namespace TwoLocalSetting
 
@@ -77,7 +72,7 @@ theorem card_mul_card_centralizer_le {a : G} (ha : a ∈ D) (A : Subgroup G)
     hyx (Subgroup.mem_centralizer_iff.1 h.2 x hxA).symm
   have h2 : 2 * Nat.card ↥(M ⊓ Subgroup.centralizer (A : Set G)) ≤
       Nat.card ↥(M ⊓ Subgroup.centralizer (A₀ : Set G)) :=
-    two_mul_card_le_of_lt hle fun h => hyC' (h ▸ hyC)
+    two_mul_card_le_of_le_of_ne hle fun h => hyC' (h ▸ hyC)
   have h3 : Nat.card ↥(A₀ ⊓ Subgroup.centralizer (M : Set G)) ≤
       Nat.card ↥(A ⊓ Subgroup.centralizer (M : Set G)) :=
     Subgroup.card_le_of_le (inf_le_inf_right _ hA₀A)
@@ -196,7 +191,7 @@ theorem TwoLocalSetting.exists_ncard_rootLines {G : Type} [Group G] {D : Set G}
       _ = 2 ^ (2 * n + 2) * (ν * ν) := by ring
   have hpow : 2 ^ (2 ^ n) ≤ 2 ^ (2 * n + 2) := Nat.le_of_mul_le_mul_right key (by positivity)
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hpow
-  have := two_mul_add_two_lt_two_pow (show 4 ≤ n by omega)
+  have := two_pow_gt_four (show 4 ≤ n by omega)
   omega
 
 end CFSG.Timmesfeld.Bridge

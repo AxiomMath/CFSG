@@ -5,6 +5,7 @@ public import CFSG.GF2Type.Smith1979.CharTwoLift
 public import CFSG.LargeExtraspecial.S4Three
 public import CFSG.LargeExtraspecial.S3bConj
 public import Certificates.Certificate89403
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -91,7 +92,7 @@ theorem linOfRows_mem {W : Set V12} (h0 : (0 : V12) ∈ W) (hadd : ∀ x ∈ W, 
     linOfRows vs c ∈ W := by
   rw [linOfRows_apply]
   refine Finset.sum_induction _ (· ∈ W) (fun a b ha hb => hadd a ha b hb) h0 fun j _ => ?_
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (c j) with h | h
+  rcases zmod2_cases (c j) with h | h
   · rw [h, zero_smul]
     exact h0
   · rw [h, one_smul]
@@ -225,15 +226,6 @@ theorem card_Lbar_le (S : Setting G) {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
   refine hle _ (Lbar_le_stab S haQ) (fun s hs p hp => Lbar_conj_mem S haQ ha1 hne hs hp) ?_
   have := S.isElementaryAbelian_Lbar haQ
   exact CFSG.IsElementaryAbelian.isPGroup 2 _
-
-omit [Finite G] in
-theorem mem_Qa_iff_conj (S : Setting G) (k x : G) : x ∈ S.Qa k ↔ k⁻¹ * x * k ∈ S.QG := by
-  rw [Setting.Qa_eq_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨k⁻¹ * x * k, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem cl_commutator (S : Setting G) {a : G} (ha : a ∈ S.QG) (b : S.M) :
     S.cl (a * b * a⁻¹ * (b : G)⁻¹) =
@@ -569,10 +561,10 @@ theorem sup_eq_Zinf :
   · intro x hx
     obtain ⟨hxQ, hxZ⟩ := (D.mem_Zinf_iff hOut hTw hg₁ hs₀).mp hx
     have hc1 : ⁅D.rep 3, (D.c : G)⁆ ∈ zpowers z ⊔ ⁅zpowers (D.rep 3), zpowers (D.c : G)⁆ :=
-      mem_sup_right (commutator_mem_commutator (mem_zpowers _) (mem_zpowers _))
+      Subgroup.mem_sup_right (commutator_mem_commutator (mem_zpowers _) (mem_zpowers _))
     have hc2 : ⁅D.rep 3, ((D.c⁻¹ : h.setting.M) : G)⁆ ∈
         zpowers z ⊔ ⁅zpowers (D.rep 3), zpowers (D.c : G)⁆ :=
-      mem_sup_right (commutator_mem_commutator (mem_zpowers _)
+      Subgroup.mem_sup_right (commutator_mem_commutator (mem_zpowers _)
         (by rw [Subgroup.coe_inv]; exact inv_mem (mem_zpowers _)))
     have hcl : ∀ b : h.setting.M, D.ψV (h.setting.cl ⁅D.rep 3, (b : G)⁆) =
         vecOf 3 + D.Φo (h.setting.ρ b) (vecOf 3) := fun b => by
@@ -599,7 +591,7 @@ theorem sup_eq_Zinf :
           change (D.Φ _).symm _ = _
           rw [LinearEquiv.symm_apply_eq, hθ, h3]
         rw [hinv, ← vecOf_theta0N (by norm_num), ← vecOf_theta0N (by decide), ← vecOf_xor]; rfl
-      exact D.mem_of_classes (mem_sup_left (mem_zpowers z)) hc1 hc2 (hQ D.c) (hQ D.c⁻¹) e1 e2
+      exact D.mem_of_classes (Subgroup.mem_sup_left (mem_zpowers z)) hc1 hc2 (hQ D.c) (hQ D.c⁻¹) e1 e2
         (by decide) hxQ hxZ
     · have e1 : D.ψV (h.setting.cl ⁅D.rep 3, (D.c : G)⁆) = vecOf 192 := by
         rw [hcl, hθ1, hθ, ← vecOf_theta0N (by norm_num), ← vecOf_theta0N (by decide),
@@ -611,7 +603,7 @@ theorem sup_eq_Zinf :
           change (D.Φ _).symm _ = _
           rw [LinearEquiv.symm_apply_eq, hθ, h3]
         rw [hinv, ← vecOf_theta0N (by norm_num), ← vecOf_xor]; rfl
-      exact D.mem_of_classes (mem_sup_left (mem_zpowers z)) hc1 hc2 (hQ D.c) (hQ D.c⁻¹) e1 e2
+      exact D.mem_of_classes (Subgroup.mem_sup_left (mem_zpowers z)) hc1 hc2 (hQ D.c) (hQ D.c⁻¹) e1 e2
         (by decide) hxQ hxZ
 
 end Z

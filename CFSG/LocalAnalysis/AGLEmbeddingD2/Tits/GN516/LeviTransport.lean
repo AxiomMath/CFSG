@@ -65,7 +65,7 @@ theorem leviAlt_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (h 
     exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom) e.symm.injective
   · right
     have hmap : (CFSG.pCore 2 A).map e.toMonoidHom = CFSG.pCore 2 B := CFSG.pCore_map_iso 2 e
-    exact isQuasisimple_of_mulEquiv_open (QuotientGroup.congr _ _ e hmap) hq
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (QuotientGroup.congr _ _ e hmap) hq
 
 theorem pElementSubgroup_map_injective {S S' : Type*} [Group S] [Group S'] (f : S →* S')
     (hf : Function.Injective f) (P : Subgroup S) :

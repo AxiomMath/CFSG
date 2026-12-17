@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGraphField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGraphFour
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotEndFieldMain
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

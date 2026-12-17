@@ -89,3 +89,45 @@ theorem eq_xorBits {n : ℕ} {F : ℕ → ℕ}
   rw [← key n le_rfl, xorBits_two_pow_of_lt hv]
 
 end CFSG.EvenSmallLie.OmegaEight.SpBranch
+
+end
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.KC.Misc
+open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits xorBits_succ xorBits_zero)
+
+public theorem xorBits_two_pow_singleP {n j : ℕ} (f : ℕ → ℕ) (hj : j < n) :
+    xorBits n f (2 ^ j) = f j := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    rw [xorBits_succ, Nat.testBit_two_pow]
+    by_cases hjn : j = n
+    · subst hjn
+      have h0 : xorBits j f (2 ^ j) = 0 := by
+        have key : ∀ m, m ≤ j → xorBits m f (2 ^ j) = 0 := by
+          intro m hm
+          induction m with
+          | zero => rfl
+          | succ m ihm =>
+            rw [xorBits_succ, ihm (by omega), Nat.testBit_two_pow]
+            simp [show j ≠ m by omega]
+        exact key j le_rfl
+      simp [h0]
+    · rw [ih (by omega)]
+      simp [hjn]
+
+end CFSG.KC.Misc.Oq
+
+namespace CFSG.KC.Misc.Oq
+open CFSG.KC.Misc
+open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits xorBits_succ xorBits_lt)
+
+public theorem _root_.CFSG.KC.Misc.Sp6.Snd.xorBits_congr_f {n : ℕ} {f g : ℕ → ℕ} (h : ∀ j, j < n → f j = g j) (v : ℕ) :
+    xorBits n f v = xorBits n g v := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [xorBits_succ, xorBits_succ, ih (fun j hj => h j (by omega)), h n (by omega)]
+
+end CFSG.KC.Misc.Oq

@@ -145,7 +145,7 @@ theorem w183Pgl_two_naturals_disjoint (ρ : Q →* MulAut V) {L : Subgroup Q} {I
       apply Matrix.toLin'.injective
       apply LinearMap.ext
       intro v
-      simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
       exact hcomm l v
     have hgl : s * e₁ l = e₂ l * s := Units.ext hmat
     rw [hgl]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidComm
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUSetup
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -439,7 +440,7 @@ theorem exists_one_add_of_mk_commute [Finite K] {R : Matrix (Fin (2 * 1 + ε)) (
   set b := β / μ with hb_def
   have hb : h.bar b = b := by
     rw [hb_def, map_div₀, div_eq_div_iff hσμ0 hμ0]
-    have := eq_of_add_eq_zero_two hlin2
+    have := eq_of_add_eq_zero_char_two hlin2
     linear_combination -this
   obtain ⟨N, hN⟩ := exists_one_add_mem h huu hb
   refine ⟨b, hb, N, hN, ?_⟩

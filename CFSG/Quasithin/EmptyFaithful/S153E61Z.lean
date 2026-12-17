@@ -31,7 +31,7 @@ theorem lemma_61two (cx : Ctx15350 T Mc M V₁ V₂ t) (hD : S153E61.Data61 cx)
   have hx1 : x ≠ 1 := by
     rintro rfl
     simp at hord
-  have hfuse := fuse_V cx hN8.z_gen hN8.v_gen hN8.v_ne
+  have hfuse := S153E61C.fuse_V_of_gens cx hN8.z_gen hN8.v_gen hN8.v_ne
   have hU : ∀ u ∈ UH153 T M V₁ Mc, u * u = 1 → u ≠ 1 →
       (∃ g', g' * z * g'⁻¹ = u) ∨ (∃ g', g' * v * g'⁻¹ = u) := by
     intro u hu hu2 hu1
@@ -62,7 +62,7 @@ theorem lemma_61two (cx : Ctx15350 T Mc M V₁ V₂ t) (hD : S153E61.Data61 cx)
       have : k * x * k⁻¹ * (k * x * k⁻¹) = k * (x * x) * k⁻¹ := by group
       rw [this, hx2]
       group
-    obtain ⟨γ, -, hγU⟩ := inv_P_conj_U_of cx hD c (Pi_elemAbelian cx c) (inv_P_mem_Pi cx c) (a * u) hxP hx'2
+    obtain ⟨γ, -, hγU⟩ := inv_P_conj_U_of cx hD c (Pi_elemAbelian cx c) (S153E61C.inv_P_mem_Pi_of_chain cx c) (a * u) hxP hx'2
     have hu'2 : (γ * (a * u) * γ⁻¹) * (γ * (a * u) * γ⁻¹) = 1 := by
       have : γ * (a * u) * γ⁻¹ * (γ * (a * u) * γ⁻¹) = γ * ((a * u) * (a * u)) * γ⁻¹ := by group
       rw [this, hx'2]

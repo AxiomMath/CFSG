@@ -56,7 +56,7 @@ theorem fixV_autOn_thompsonJ_le (hV : IsElemAbelian 2 V) (hVT : V ≤ T)
   have hxw : (w : Γ) * (x : Γ) = (x : Γ) * (w : Γ) :=
     Subgroup.mem_centralizer_iff.mp hxB.2 w hwΩ
   apply Subtype.ext
-  rw [conjAct_apply']
+  rw [AutOn.coe_conjAct_apply]
   calc (x : Γ) * (w : Γ) * (x : Γ)⁻¹ = ((w : Γ) * x) * (x : Γ)⁻¹ := by rw [hxw]
     _ = w := by group
 

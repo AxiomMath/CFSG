@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionB
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionTransport
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCores
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -66,22 +69,6 @@ theorem centralizer_pinnedX_highRoot_inf_eq_e8PosXSpan :
     exact (mem_e8PosX_of_isRoot hr).1 hpos
   · exact (mem_e8PosX_of_isRoot hα.1).2 hα.2
 
-theorem map_conj_centralizer_singleton {G : Type*} [Group G] (n x : G) :
-    (centralizer ({x} : Set G)).map (MulAut.conj n).toMonoidHom =
-      centralizer ({n * x * n⁻¹} : Set G) := by
-  ext g
-  rw [mem_map_equiv, MulAut.conj_symm_apply, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * (n * x * n⁻¹) = n * (n⁻¹ * g * n * x) * n⁻¹ := by group
-      _ = n * (x * (n⁻¹ * g * n)) * n⁻¹ := by rw [h]
-      _ = n * x * n⁻¹ * g := by group
-  · intro h
-    calc n⁻¹ * g * n * x = n⁻¹ * (g * (n * x * n⁻¹)) * n := by group
-      _ = n⁻¹ * (n * x * n⁻¹ * g) * n := by rw [h]
-      _ = x * (n⁻¹ * g * n) := by group
-
 theorem commutator_centralizer_pinnedElt_highRoot_E8 [Finite K] [CharP K 2]
     (hq : 4 ≤ Nat.card K) :
     ⁅centralizer ({EPilot.pinnedElt .E8 (highRoot .E8) (1 : K)} : Set (adjointGroup .E8 K)),
@@ -95,7 +82,7 @@ theorem commutator_centralizer_pinnedElt_highRoot_E8 [Finite K] [CharP K 2]
     exact congrArg (fun H => H.subgroupOf (adjointGroup .E8 K))
       centralizer_pinnedX_highRoot_inf_eq_e8PosXSpan
   rw [h]
-  exact CFSG.SeitzReduction.commutator_subgroupOf_eq_self hsub (commutator_e8PosXSpan hq)
+  exact commutator_subgroupOf_self hsub (commutator_e8PosXSpan hq)
 
 variable (K) in
 @[expose] noncomputable def posJE8 : Subgroup (adjointGroup .E8 K) :=
@@ -146,7 +133,7 @@ theorem commutator_centralizer_repXE8 [Finite K] [CharP K 2] (hq : 4 ≤ Nat.car
         centralizer ({repXE8 K} : Set (adjointGroup .E8 K))⁆ =
       centralizer ({repXE8 K} : Set (adjointGroup .E8 K)) := by
   obtain ⟨n, hn⟩ := exists_conj_pinnedElt_highRoot_eq_repXE8 (K := K)
-  rw [← hn, ← map_conj_centralizer_singleton, ← map_commutator,
+  rw [← hn, ← map_conj_cen, ← map_commutator,
     commutator_centralizer_pinnedElt_highRoot_E8 hq]
 
 theorem exists_xLeviE8_eq_map :
@@ -155,7 +142,7 @@ theorem exists_xLeviE8_eq_map :
   refine ⟨⟨canonicalRep (coxeterSystem .E8) K w, canonicalRep_mem_adjointGroup _ K w⟩, ?_⟩
   rw [xLeviE8, EPilot.rootPerpLevi, ← hw,
     ← EPilot.map_conj_rootSpan_perpRoots (Or.inr (Or.inr rfl)) w, e7Levi,
-    CFSG.LieType.Chevalley.map_conj_subgroupOf (EPilot.rootSpan_le_adjointGroup' _)]
+    Timmesfeld.Bridge.map_conj_subgroupOf_eq (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)]
 
 theorem isSimpleGroup_xLeviE8 [Finite K] [CharP K 2] : IsSimpleGroup (xLeviE8 K) := by
   obtain ⟨c, hc⟩ := exists_xLeviE8_eq_map (K := K)
@@ -189,7 +176,7 @@ theorem nonempty_centralizer_map_conj_posJE8_mulEquiv [Finite K] [CharP K 2]
   have hcen : centralizer (((posJE8 K).map (MulAut.conj c).toMonoidHom :
       Subgroup (adjointGroup .E8 K)) : Set (adjointGroup .E8 K)) =
         (e7Levi K).map (MulAut.conj c).toMonoidHom := by
-    rw [← F4Pilot.map_centralizer_mulEquiv (MulAut.conj c) (posJE8 K), posJE8,
+    rw [← map_centralizer_tri (MulAut.conj c) (posJE8 K), posJE8,
       EPilot.centralizer_highRootSL2_subgroupOf (Or.inr (Or.inr rfl)) hq]
     rfl
   exact ⟨(MulEquiv.subgroupCongr hcen).trans
@@ -219,8 +206,8 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E8 {G : Type} [Group G] [F
   have hτ : Tag.E8 = .E6 ∨ Tag.E8 = .E7 ∨ Tag.E8 = .E8 := Or.inr (Or.inr rfl)
   set φ : adjointGroup .E8 K →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
-  have hφr : φ.range = L := F4Pilot.range_subtype_comp_symm e
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hφr : φ.range = L := range_subtype_comp_symm e
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hperf : ⁅centralizer ({repXE8 K} : Set (adjointGroup .E8 K)),
       centralizer ({repXE8 K} : Set (adjointGroup .E8 K))⁆ =
         centralizer ({repXE8 K} : Set (adjointGroup .E8 K)) := commutator_centralizer_repXE8 hq
@@ -265,7 +252,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E8 {G : Type} [Group G] [F
       _ = t * y := by rw [hy]
   set Λ := (centralizer ({repXE8 K} : Set (adjointGroup .E8 K))).map φ with hΛdef
   have hΛeq : Λ = L ⊓ centralizer ({y} : Set G) := by
-    rw [hΛdef, F4Pilot.map_centralizer_singleton hφ, hφr]
+    rw [hΛdef, map_centralizer_singleton_of_injective' hφ, hφr]
   have hΛperf : ⁅Λ, Λ⁆ = Λ := by rw [hΛdef, ← map_commutator, hperf]
   have hΛt : Λ ≤ centralizer ({t} : Set G) := hΛeq ▸ inf_le_left.trans hLt
   have hΛy : Λ ≤ centralizer ({y} : Set G) := hΛeq ▸ inf_le_right
@@ -345,7 +332,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E8 {G : Type} [Group G] [F
       (centralizer ({repXE8 K} : Set (adjointGroup .E8 K))).map φ' := by
     have hR : (centralizer ({repXE8 K} : Set (adjointGroup .E8 K))).map φ' =
         CFSG.conjugate L g₁ ⊓ centralizer ({y} : Set G) := by
-      rw [F4Pilot.map_centralizer_singleton hφ', hφ'r, hφ'y]
+      rw [map_centralizer_singleton_of_injective' hφ', hφ'r, hφ'y]
     rw [← hΛdef, hR]
     apply le_antisymm
     · exact le_inf (hΛL'.trans inf_le_right) hΛy

@@ -116,7 +116,7 @@ theorem exists_point_LB (h34 : Stroth34Statement) (hRoot : Stroth310RootStatemen
     show φ₈ (f r) = 1 ↔ _
     rw [hφk]
     show f₀ r ∈ bar M Q (hc.CN t) ↔ _
-    rw [hf₀, mk_mem_bar_iff_sec4 hQN]
+    rw [hf₀, mk_mem_bar_iff hQN]
   obtain ⟨ψ, hψ⟩ := exists_sectionIso hS t e
   have hπV : ∀ v : ↥(Vt M (LB M Q B) B Z t), M₀.π v ∈ hc.VtSub hS.model t := fun v =>
     (hc.mem_VtSub hS.model t).mpr (M₀.pi_mem_img v.2 (hVQ v.2))
@@ -166,6 +166,6 @@ theorem finrank_LB_le_two {u : Fin 4 ⊕ Fin 4 → K} (hu0 : u ≠ 0) (hQu : qua
     fun x hx => ?_
   obtain ⟨c, hc⟩ := hmove x hx
   refine ⟨c, ?_⟩
-  rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, hc]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, hc]
 
 end CFSG.RankThree.GF2n.Stroth80.S715K

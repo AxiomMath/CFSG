@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch11StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch11SecOE1E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 namespace CFSG.Quasithin.Vol2.Ch11
@@ -23,7 +26,7 @@ theorem tmpL6_3_2_2_six_of_F4 (hC58 : TheoremC58) (h317 : AS317Sylow) (h331 : St
     { inM := ⟨hU.1.1, le_sup_right.trans hU.1.2⟩
       nonempty := ((h331 G T hfsu.simple hfsu.nonabelian hfsu.qtke hfsu.sylow).2 L
         hfsu.maximal hfsu.quasisimple).2.2.1
-      perfect := eq_oTwoUpper_of_perfect (perfect_conjClosure hperf)
+      perfect := eq_oTwoUpper_of_perfect (A3.conjClosure_perfect hperf)
       le_M := le_normalizer
       normal := le_rfl
       unique := hU
@@ -35,13 +38,13 @@ theorem tmpL6_3_2_2_six_of_F4 (hC58 : TheoremC58) (h317 : AS317Sylow) (h331 : St
     refine ⟨?_, ⟨hred.2.2.1.1, hFF⟩⟩
     have hL₀L : fsuL0 T L ≤ normalizer (L : Set G) := conjClosure_le fun t ht l hl =>
       LocDbl.le_normalizer_of_mem_cComp hLc
-        (LocDbl.map_conj_mem_cComp hLc (le_normalizer (mem_sup_right ht))) ⟨l, hl, rfl⟩
+        (LocDbl.map_conj_mem_cComp hLc (le_normalizer (Subgroup.mem_sup_right ht))) ⟨l, hl, rfl⟩
     have hL₀n : ((fsuL0 T L).subgroupOf (fsuL0 T L ⊔ T)).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le le_normalizer (le_normalizer_conjClosure L T))
     have hOT : pCoreOf 2 (fsuL0 T L) ≤ T :=
       (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 _ _ le_sup_left
-        hL₀n).trans (pCoreOf_two_le_of_isSylowTwoOf
+        hL₀n).trans (F53Push.pCoreOf_le_of_sylow
           (isSylowTwoOf_of_quasithinIsSylowTwo hfsu.sylow le_sup_right))
     exact OE1.eq_commutator_thompsonJ hperf hfsu.quasisimple hT2 hL₀L hOT
       (by rw [hOC]; exact hJ)
@@ -53,13 +56,13 @@ theorem tmpL6_3_2_2_six_of_F4 (hC58 : TheoremC58) (h317 : AS317Sylow) (h331 : St
     have hYne : fsuV T I ⊓ centralizer (fsuL0 T L : Set G) ≠ ⊥ := by
       intro h
       apply hne
-      rw [(h4 G T L I hfsu).2, h, OE1.conjClosure_bot]
+      rw [(h4 G T L I hfsu).2, h, T325.conjClosure_bot]
     have hTY : T ≤ normalizer
         ((fsuV T I ⊓ centralizer (fsuL0 T L : Set G) : Subgroup G) : Set G) :=
-      OE1.le_normalizer_inf (le_normalizer_conjClosure I T)
-        ((le_normalizer_conjClosure L T).trans (OE1.normalizer_le_normalizer_centralizer _))
+      le_normalizer_inf' (le_normalizer_conjClosure I T)
+        ((le_normalizer_conjClosure L T).trans (normalizer_le_normalizer_CE _))
     obtain ⟨z, hzY, hz1, hzT⟩ :=
-      OE1.exists_ne_one_mem_centralizer hT2 (inf_le_left.trans hVT) hTY hYne
+      exists_ne_one_mem_centralizer hT2 (inf_le_left.trans hVT) hTY hYne
     have hle : fsuL0 T L ⊔ T ≤ centralizer ({z} : Set G) := sup_le
       (fun l hl => Subgroup.mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hzY.2 l hl))
       (fun t ht => Subgroup.mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hzT t ht))

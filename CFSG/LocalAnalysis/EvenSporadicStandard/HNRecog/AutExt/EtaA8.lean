@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.Tau
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.A8Outer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Decomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,36 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 open Section3
 
 variable {G : Type} [Group G] {a z : G}
-
-private theorem mem_closure_pair_iff {p q x : G} (hp : p * p = 1) (hq : q * q = 1)
-    (hpq : p * q = q * p) :
-    x ∈ Subgroup.closure ({p, q} : Set G) ↔ x = 1 ∨ x = p ∨ x = q ∨ x = p * q := by
-  have hp' : ∀ y, p * (p * y) = y := fun y => by rw [← mul_assoc, hp, one_mul]
-  have hqp : ∀ y, q * (p * y) = p * (q * y) := fun y => by rw [← mul_assoc, ← hpq, mul_assoc]
-  have hpi : p⁻¹ = p := inv_eq_of_mul_eq_one_right hp
-  have hqi : q⁻¹ = q := inv_eq_of_mul_eq_one_right hq
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, hp, hq, hp', hqp, hpq.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hpi, hqi, mul_inv_rev, hpq.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · have hp_mem : p ∈ Subgroup.closure ({p, q} : Set G) := Subgroup.subset_closure (by simp)
-      have hq_mem : q ∈ Subgroup.closure ({p, q} : Set G) := Subgroup.subset_closure (by simp)
-      exact Subgroup.mul_mem (Subgroup.closure ({p, q} : Set G)) hp_mem hq_mem
 
 theorem decomp_2A_of_base (h : F5Base a z) {b : G} (hb : b ∈ orb2A a a) :
     ∀ x ∈ Gxy a b, ∃ y ∈ derivedOf (Gxy a b), x = y ∨ x = a * y ∨ x = b * y ∨ x = a * b * y := by
@@ -70,7 +41,7 @@ theorem decomp_2A_of_base (h : F5Base a z) {b : G} (hb : b ∈ orb2A a a) :
   intro x hx
   obtain ⟨u, hu, s, hs, hxu⟩ := exists_mul_eq_of_isShapeTwoTwoTimesA8
     (h.loc.fusion3.self.shape_2A b hb) ha2 hb2 hab ha1 hb1 hne x hx
-  rcases (mem_closure_pair_iff haa hbb hab).mp hu with rfl | rfl | rfl | rfl
+  rcases (m11_mem_closure_pair_iff haa hbb hab).mp hu with rfl | rfl | rfl | rfl
   · exact ⟨s, hs, Or.inl (by rw [hxu, one_mul])⟩
   · exact ⟨s, hs, Or.inr (Or.inl hxu)⟩
   · exact ⟨s, hs, Or.inr (Or.inr (Or.inl hxu))⟩

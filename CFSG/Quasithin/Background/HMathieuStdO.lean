@@ -107,7 +107,7 @@ theorem cocode22_stdO (h : MathieuCocode22 L ⊤ ⊥) :
       ∀ (v : V) (j : Fin 24), j ≠ 0 → j ≠ 1 → e v = cocode22Coords.κ (pairVec 0 j) →
         IsCocodeO2 L v := by
   obtain ⟨x, y, hxy, hr⟩ := h
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x y hxy
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' x y hxy
   obtain ⟨hn, hC⟩ := preserves_iff_of_mem hτ
   have hτ0' : τ⁻¹ x = 0 := by rw [← hτ0]; simp
   have hτ1' : τ⁻¹ y = 1 := by rw [← hτ1]; simp
@@ -166,7 +166,7 @@ theorem cocode23_stdO (h : MathieuCocode23 L ⊤ ⊥) :
       ∀ (v : V) (j : Fin 24), j ≠ 0 → e v = cocodeCoords.κ (pairVec 0 j) →
         IsCocodeO2 L v := by
   obtain ⟨x, hx⟩ := h
-  obtain ⟨τ, hτ, hτ0, -⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x (x + 1) (by
+  obtain ⟨τ, hτ, hτ0, -⟩ := Monster.Schur.autPerm_maps_two' x (x + 1) (by
     intro h
     have := congrArg Fin.val h
     simp [Fin.val_add] at this

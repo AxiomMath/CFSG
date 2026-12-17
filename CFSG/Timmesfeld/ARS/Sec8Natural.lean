@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec8Levi
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +62,7 @@ theorem exists_opposite_of_mem_lambdaStar (h : Hyp G R) {A A₀ C F : Subgroup G
       isPGroup_sup_of_special_special hR hiso hA₀.1 hFR hCR hFψ.2 hFC hC.2.2.2
     have hno : ¬ Opposite A₀ F₁ := Sec3.not_opposite_of_isPGroup_sup hR hA₀.1 hF₁R
       (hP.to_le (sup_le (le_sup_left.trans le_sup_left)
-        (QD.commutator_le_of_le (le_sup_right.trans le_sup_left) le_sup_right)))
+        (commutator_le_of_le1424 (le_sup_right.trans le_sup_left) le_sup_right)))
     rcases hR.rel A₀ hA₀.1 F₁ hF₁R (fun e => hnc (e ▸ hR.commuting_self hA₀.1)) with hc | ho | hs
     · exact absurd hc hnc
     · exact absurd ho hno
@@ -197,7 +199,7 @@ theorem exists_opposite_of_mem_lambdaStar (h : Hyp G R) {A A₀ C F : Subgroup G
     set W := ⁅C, D⁆ with hW
     have hWR : W ∈ R := hs.1
     have hWnorm : W ≤ Subgroup.normalizer ((F ⊔ F₁ : Subgroup G) : Set G) :=
-      (QD.commutator_le_of_le le_sup_left le_sup_right).trans (sup_le hCnorm hDnorm)
+      (commutator_le_of_le1424 le_sup_left le_sup_right).trans (sup_le hCnorm hDnorm)
     have huniq : ∀ {X P : Subgroup G}, P ∈ R → P ≤ F ⊔ F₁ → Commuting P X →
         ¬ Commuting (F ⊔ F₁) X → ∀ w ∈ W, (∀ x ∈ X, Commute w x) → conjSub P w = P := by
       intro X P hP hPle hPX hLX w hw hwX

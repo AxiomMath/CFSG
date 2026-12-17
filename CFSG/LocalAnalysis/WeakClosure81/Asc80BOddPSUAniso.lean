@@ -801,7 +801,7 @@ theorem seitzFourUAniso_holds : SeitzFourUAniso := by
   have hstab : ∀ W : Submodule K (Fin (m + 1) → K), (∀ w ∈ W, a • w ∈ W) →
       (∀ w ∈ W, b • w ∈ W) → ∀ g : SUid σ (m + 1), π g ∈ E → ∀ w ∈ W, g • w ∈ W := by
     intro W hWa hWb g hg
-    rcases SpSeitz.mem_four hE h4 he₁E he₂E hg he₁1 he₂1 he₁₂ with h | h | h | h
+    rcases PSpOuter.mem_four' hE h4 he₁E he₂E hg he₁1 he₂1 he₁₂ with h | h | h | h
     · exact hstab1 W 1 (fun w hw => by rw [one_smul]; exact hw) g (by rw [h, map_one])
     · exact hstab1 W a hWa g (by rw [h, ha])
     · exact hstab1 W b hWb g (by rw [h, hb])

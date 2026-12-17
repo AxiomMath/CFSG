@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.GFR3K
 public import CFSG.Certificates.Kernel.FiveLocKSound
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR3Kit
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_21
 
 public section
 
@@ -12,13 +14,6 @@ namespace CFSG.KC.GFR3K
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Misc.ArrEnum CFSG.KC.B3S3K CFSG.KC.FiveLocK
 open CFSG.Monster.B.Co2.Native CFSG.RankThree.Native CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Monster.B.Co2 (allLt_iff)
-
-theorem card_filter_range (N : ℕ) (p : ℕ → Bool) :
-    ((Finset.range N).filter fun j => p j = true).card = ((List.range N).filter p).length := by
-  have e : ((Finset.range N).filter fun j => p j = true) = ((List.range N).filter p).toFinset := by
-    ext x
-    simp
-  rw [e, List.toFinset_card_of_nodup (List.nodup_range.filter _)]
 
 theorem commPK_eq {n w : ℕ} (hn : n < 2 ^ 32) (h1 : 1 < n) (p q : ℕ) :
     commPK n w p q = FiveLocK.commK n w p q := by
@@ -51,7 +46,7 @@ theorem commCount_eq {pts : Array (Array ℕ)} {N : ℕ} {T : ℕ → ℕ} (hs :
     {x : ℕ} (hx : permB n w x = true) :
     gfr3CommCount n pts (unpack n w x) = gfr3CntK n w N T x := by
   unfold gfr3CommCount gfr3CntK
-  rw [hs, card_filter_range, CFSG.KC.BfsPin.sumN_count]
+  rw [hs, card_filter_range, O8.OrthPf.sumN_ind]
   congr 1
   apply List.filter_congr
   intro j hj

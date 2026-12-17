@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H14.H142StdDefs
 public import CFSG.Quasithin.AppendixH.Common.Sextet
 public import CFSG.Quasithin.Background.H158TNF
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -60,10 +61,6 @@ theorem tets_check : ∀ X ∈ Finset.powersetCard 4 o2F,
   intro X hX h
   exact tets_check_sub ⟨X, hX⟩ h
 
-theorem arr_getElem!_eq' (a : Array ℕ) (i : ℕ) : a[i]! = a.toList.getD i 0 := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
-  cases a[i]? <;> rfl
-
 theorem coe_phi24 (p : T24s2.Elem) :
     ((phi24 p : ↥AutPerm) : S24) = T24s2.perm p := rfl
 
@@ -84,7 +81,7 @@ theorem gen_perm_exists' (j : ℕ) (hj : j ∈ [0, 1, 2, 3]) :
     unfold PT.arr
     rw [getElem!_pos _ k hk]
     exact hgk
-  rw [PT.perm_val, harr, arr_getElem!_eq', hgl]
+  rw [PT.perm_val, harr, get!_nat, hgl]
   rfl
 
 theorem gens_choice' :
@@ -288,9 +285,9 @@ theorem exists_std141
       exact T24s2.perm_injective (mul_left_cancel (mul_right_cancel h1))
     have hcardT : Nat.card ↥T₀ = 2 ^ 10 := by
       rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show T₀ ≤ AutPerm from hT.1)).toEquiv,
-        card_sylow_two hT, factor_AutPerm]
+        card_sylow_two hT, Monster.B.TwoA.Census.factorization_card_AutPerm]
     have hcardE : Nat.card T24s2.Elem = 2 ^ 10 := by
-      rw [card_T24s2, factor_AutPerm]
+      rw [card_T24s2, Monster.B.TwoA.Census.factorization_card_AutPerm]
     have hbij := hf_inj.bijective_of_nat_card_le
       (le_of_eq (by rw [hcardT, hcardE]))
     intro t ht

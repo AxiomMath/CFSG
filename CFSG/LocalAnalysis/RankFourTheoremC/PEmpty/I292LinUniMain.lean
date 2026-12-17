@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.LocalAnalysis.GLTheoremB.Input20_1Proof
 import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292LinUniDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,50 +21,6 @@ open CFSG.LocalAnalysis.GLTheoremB (IsSCp centralizes_pCore_of_isSCp input20_1_p
 namespace I292
 
 variable {Y : Type} [Group Y]
-
-theorem conj_mem_omegaOneTwo {T L : Subgroup Y} [L.Normal] {g : Y}
-    (hg : g ∈ normalizer (T : Set Y)) {h : Y} (hh : h ∈ omegaOneTwo T L) :
-    g * h * g⁻¹ ∈ omegaOneTwo T L := by
-  have hsub : (omegaOneTwo T L).map (MulAut.conj g).toMonoidHom ≤ omegaOneTwo T L := by
-    unfold omegaOneTwo
-    rw [MonoidHom.map_closure]
-    refine Subgroup.closure_mono ?_
-    rintro _ ⟨s, ⟨hsTL, hs2⟩, rfl⟩
-    refine ⟨?_, ?_⟩
-    · refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.1 hg s).1 (Subgroup.mem_inf.1 hsTL).1
-      · exact ‹L.Normal›.conj_mem s (Subgroup.mem_inf.1 hsTL).2 g
-    · show ((MulAut.conj g).toMonoidHom s) ^ 2 = 1
-      rw [← map_pow, hs2, map_one]
-  exact hsub ⟨h, hh, rfl⟩
-
-theorem mem_normalizer_omegaOneTwo {T L : Subgroup Y} [L.Normal] {g : Y}
-    (hg : g ∈ normalizer (T : Set Y)) : g ∈ normalizer (omegaOneTwo T L : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => conj_mem_omegaOneTwo hg hh, fun hh => ?_⟩
-  have := conj_mem_omegaOneTwo (Subgroup.inv_mem _ hg) hh
-  simpa [mul_assoc] using this
-
-theorem le_normalizer_map_subtype {N : Subgroup Y} (O : Subgroup ↥N) [O.Normal] :
-    N ≤ normalizer ((O.map N.subtype : Subgroup Y) : Set Y) := by
-  have key : ∀ n : ↥N, ∀ y ∈ O.map N.subtype, (n : Y) * y * (n : Y)⁻¹ ∈ O.map N.subtype := by
-    rintro n _ ⟨o, ho, rfl⟩
-    exact ⟨n * o * n⁻¹, ‹O.Normal›.conj_mem o ho n, by simp⟩
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key ⟨n, hn⟩ y, fun hy => ?_⟩
-  have := key ⟨n, hn⟩⁻¹ _ hy
-  simpa [mul_assoc] using this
-
-theorem mem_map_conj_iff' {T : Subgroup Y} {c y : Y} :
-    y ∈ T.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * y * c ∈ T := by
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ht
-  · intro h
-    exact ⟨c⁻¹ * y * c, h, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem exists_conj_normalizes [Finite Y] {p : ℕ} (hp : p.Prime) {K T Q : Subgroup Y}
     (hK : ¬ p ∣ Nat.card K) (hT : fusionIsSylowIn 2 T K) (hQp : IsPGroup p Q)
@@ -79,7 +36,7 @@ theorem exists_conj_normalizes [Finite Y] {p : ℕ} (hp : p.Prime) {K T Q : Subg
   refine ⟨c, (Subgroup.mem_inf.1 hcK).1, fun q hq => ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro t
-  have hmem : ∀ y, y ∈ S ↔ c⁻¹ * y * c ∈ T := fun y => by rw [hc]; exact mem_map_conj_iff'
+  have hmem : ∀ y, y ∈ S ↔ c⁻¹ * y * c ∈ T := fun y => by rw [hc]; exact mem_conj_map
   have h1 := Subgroup.mem_normalizer_iff.1 (hQS hq) (c * t * c⁻¹)
   rw [hmem, hmem] at h1
   have e1 : c⁻¹ * (c * t * c⁻¹) * c = t := by group
@@ -107,7 +64,7 @@ theorem isSCp_plane [Finite Y] {p : ℕ} [Fact p.Prime] {P : Subgroup Y} {x z : 
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).1
       (CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hcfg.z_pow)
   have hBe : IsElemAbelian p (zpowers x ⊔ zpowers z) :=
-    K62B.isElemAbelian_sup hXe hZe
+    GLTheoremB.MovingAround.Inputs2711e.isElemAbelian_sup_of_forall_commute hXe hZe
       (fun a ha b hb => hcfg.zpowers_central hb (zpowers_le.2 hcfg.x_mem ha))
   refine ⟨le_top, hBe, fun E _ hE hBE => ?_⟩
   refine le_antisymm (fun y hy => ?_) hBE
@@ -129,7 +86,7 @@ theorem kd292LinUni_of_kdata (h0 : KD291LinUniZero) (hM : KD291LinUniModel)
   have hp : p.Prime := hY.prime
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by have := hY.five_le; omega
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   set B : Subgroup Y := zpowers x ⊔ zpowers z with hBdef
   have hSC : IsSCp p ⊤ B := I292.isSCp_plane hYD
   have hBp : IsPGroup p B := IsPGroup.of_card (n := 2) hYD.plane_card
@@ -161,7 +118,7 @@ theorem kd292LinUni_of_kdata (h0 : KD291LinUniZero) (hM : KD291LinUniModel)
     have hTN : T ≤ N := fun t ht => I292.mem_normalizer_omegaOneTwo (Subgroup.le_normalizer ht)
     have hBN : B ≤ N := fun b hb => I292.mem_normalizer_omegaOneTwo (hBT hb)
     have hlayer : GLAPLayer p (⊤ : Subgroup ↥N) = ⊥ :=
-      CFSG.LocalAnalysis.RankFourTheoremC.glaPLayer_top_eq_bot_of_subgroup hp N hlay
+      GLTheoremB.MovingAround.Lemma1114.top_layer_eq_bot hp N hlay
     have hSC' : IsSCp p ⊤ (B.subgroupOf N) := isSCp_subgroupOf hSC hBN
     have key := GL83.I_20_1_proved ↥N p hp hp2 hlayer (B.subgroupOf N) hSC'.2.1
       (fun E hE hBE => hSC'.2.2 E le_top hE hBE)

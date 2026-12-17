@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.T2K.SixB
 public import CFSG.CGT.PushingUpLit.T2KR.Star
 public import CFSG.CGT.Timmesfeld75.WeaklyClosed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {L M T : Subgroup G} {n : ℕ} {D : Sub
 theorem mem_of_conjSubgroup_le (hs : Sec6 G L M T n) {h : G}
     (hle : conjSubgroup h (QOf L M) ≤ M) : h ∈ M := by
   have hQ2 : IsPGroup 2 (conjSubgroup h (QOf L M)) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_map_conj hs.Q_abelian h)
+    Quasithin.G92.isPGroup_two_of_elem (ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hs.Q_abelian h)
   obtain ⟨k, hkM, hk⟩ := exists_conj_le_of_isPGroup hs.sec4.sylow hQ2 hle
   have h1 : conjSubgroup (k * h) (QOf L M) ≤ T := by
     rw [← conjSubgroup_conjSubgroup]
@@ -25,7 +26,7 @@ theorem mem_of_conjSubgroup_le (hs : Sec6 G L M T n) {h : G}
   have h2 := hs.Q_wc (k * h) h1
   have h3 : k * h ∈ M := by
     rw [← hs.N_Q]
-    exact mem_normalizer_of_map_conj_eq h2
+    exact mem_normalizer_of_map_conj_eq_self h2
   have : h = k⁻¹ * (k * h) := by group
   rw [this]
   exact M.mul_mem (M.inv_mem hkM) h3
@@ -44,7 +45,7 @@ theorem corBHyp_star (hs : Sit64 G L M T n D g) : CorBHyp (star D (QOf L M)) := 
     by_cases hM : (h : G) ∈ M
     · right
       have : conjSubgroup (h : G) (QOf L M) = QOf L M :=
-        map_conj_eq_of_mem_normalizer (by rw [hs.sec6.N_Q]; exact hM)
+        map_conj_eq_self (by rw [hs.sec6.N_Q]; exact hM)
       rw [this, inf_idem]
     · left
       have := hs.ti (h : G) h.2 hM
@@ -91,7 +92,7 @@ theorem corBHyp_star (hs : Sit64 G L M T n D g) : CorBHyp (star D (QOf L M)) := 
         exact hN
       have hhM := mem_of_conjSubgroup_le hs.sec6 hy
       have : conjSubgroup (h : G) (QOf L M) = QOf L M :=
-        map_conj_eq_of_mem_normalizer (by rw [hs.sec6.N_Q]; exact hhM)
+        map_conj_eq_self (by rw [hs.sec6.N_Q]; exact hhM)
       rw [this]
     · intro heq x hx y hy
       rw [heq] at hy

@@ -26,18 +26,6 @@ theorem wit_orth_small {p : ℕ} (_hp : p.Prime) (_hp2 : p ≠ 2) {U : Type} [Ad
     · exact ⟨hp3, Or.inl h4, Q, hQ, hA⟩
     · exact ⟨hp3, Or.inr h5, Q, hQ, hA⟩
 
-theorem wit_orth_cr {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type} [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
-    (hp5 : 5 ≤ p) (hd : 4 ≤ Module.finrank (ZMod p) U)
-    (Q : QuadraticForm (ZMod p) U) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : ∀ g : U ≃ₗ[ZMod p] U, g ∈ A ↔ IsIsom p Q g) :
-    ∀ r ∈ A, IsRefl p r → WitCR p A r := by
-  exact owCr_wit_orth_cr hp hp2 hp5 hd Q hQ hA
-
-theorem wit_orth_l51 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type} [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
-    (hp3 : p = 3) (hd : 6 ≤ Module.finrank (ZMod p) U)
-    (Q : QuadraticForm (ZMod p) U) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : ∀ g : U ≃ₗ[ZMod p] U, g ∈ A ↔ IsIsom p Q g) :
-    ∀ r ∈ A, IsRefl p r → WitL51 p A r := by
-  exact owL5_wit_orth_l51 hp hp2 hp3 hd Q hQ hA
-
 end CFSG.StandardType.ZS
 
 end

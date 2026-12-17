@@ -3,6 +3,10 @@ module
 public import Certificates.Kernel.E6TwD4T2.Glue
 public import Certificates.Kernel.E6TwD4T2.Rows
 import Certificates.Kernel.E6TwD4T2.Checks
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 set_option maxRecDepth 100000
 
@@ -91,19 +95,16 @@ theorem brs_eq : (twD4T2Sig ()).map (fun b => (b, twD4T2Row (twD4T2Vecs ()) b)) 
   simp only [List.all_eq_true] at hr
   exact brs_aux sig rows hs.1.1 hs.2 hr
 
-theorem arr_getD {α : Type} (l : List α) (k : ℕ) (d : α) : l.toArray.getD k d = l.getD k d := by
-  simp only [Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getD_eq_getElem?_getD]
-
 theorem ztab_getD {S : List ℕ} {k : ℕ} (hk : k < 3 ^ Tag.E6.rank) :
     (twD4T2ZTab S).getD k [] = (List.range S.length).filter fun i =>
       decide (triPairing (vec3OfIndex (τ := .E6) k) (e6Certificate.root (S.getD i 0)) = 0) := by
   unfold twD4T2ZTab
-  rw [arr_getD, getD_range_map' _ _ hk]
+  rw [CFSG.getD_toArray, CFSG.getD_map_range _ _ hk]
 
 theorem gtab_getD {ts : List (List ℕ)} {k : ℕ} (hk : k < 3 ^ Tag.E6.rank) :
     (twD4T2GTab ts).getD k false = ts.any (twD4T2Fixes (vec3OfIndex (τ := .E6) k)) := by
   unfold twD4T2GTab
-  rw [arr_getD, getD_range_map' _ _ hk]
+  rw [CFSG.getD_toArray, CFSG.getD_map_range _ _ hk]
 
 theorem idx3_spec (v : Fin Tag.E6.rank → ZMod 3) :
     twIdx3 v < 3 ^ Tag.E6.rank ∧ vec3OfIndex (τ := .E6) (twIdx3 v) = v := by
@@ -136,7 +137,7 @@ theorem line_ok {k₁ k₂ : ℕ} (a b : ZMod 3) {t : List ℕ} (ht : t ∈ wts)
   simp only [List.all_eq_true, List.mem_range, decide_eq_true_eq] at hlt72
   rw [fixes_iff _ (hlt72 t ht)]
   intro w hw
-  rw [← nat_zmod3 (dot3_lt _ _), dot3_vec, hv, ← h w hw, dot3_vec, dot3_vec]
+  rw [← CFSG.KC.FrameE78.cast_eq_zero_iff (dot3_lt _ _), dot3_vec, hv, ← h w hw, dot3_vec, dot3_vec]
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
     Finset.mul_sum, mul_assoc]
 

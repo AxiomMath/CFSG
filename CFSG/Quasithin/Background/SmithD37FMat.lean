@@ -62,11 +62,11 @@ theorem coordLin_apply (x : ⨂[F] i, V i) (a : Fin (kk 0)) (c : Fin (kk 1)) :
       ((piFinTwoEquiv fun i => Fin (kk i)).symm (a, c)) := by
   induction x using PiTensorProduct.induction_on with
   | smul_tprod r m =>
-    simp only [map_smul, coordLin_tprod, Matrix.smul_apply, Finsupp.smul_apply,
+    simp only [map_smul, coordLin_tprod, Matrix.smul_apply, smul_apply,
       Basis.piTensorProduct_repr_tprod_apply, Fin.prod_univ_two, Matrix.vecMulVec_apply]
     rfl
   | add x y hx hy =>
-    simp only [map_add, Matrix.add_apply, Finsupp.add_apply, hx, hy]
+    simp only [map_add, Matrix.add_apply, add_apply, hx, hy]
 
 theorem coordLin_bijective : Function.Bijective (coordLin b) := by
   set B := Basis.piTensorProduct b

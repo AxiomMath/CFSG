@@ -24,7 +24,7 @@ theorem even_ker_lie_two_cases
   obtain ⟨-, ⟨e⟩⟩ := Milestones.cl_lit_griess_schur_multipliers_all_native_models Y t n 2 f hm
   have hdvd := CFSG.GH74.Generic.card_ker_dvd_hopfMultiplier hperf π hπ hker
   rw [← Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess Y).toEquiv,
-    Nat.card_congr e.toEquiv, SectionRank.QTK.CoverB.card_generic_exceptional, hk2] at hdvd
+    Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', hk2] at hdvd
   apply CFSG.ComponentClassification.GS82PumpInputs.even_exceptionalOrders_two
   rw [even_iff_two_dvd]
   exact Nat.Coprime.dvd_of_dvd_mul_left

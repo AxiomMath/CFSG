@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveA5
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -11,21 +19,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 open CFSG.ComponentClassification.AS76b CFSG.ComponentClassification.Asc75Lemma31
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {y : G} (hH : y ∈ normalizer (H : Set G))
-    (hK : y ∈ normalizer (K : Set G)) : y ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [← rightConjugate_eq_self_iff] at hH hK ⊢
-  change (H ⊔ K).map _ = _
-  rw [Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) hH hK
-
-omit [Finite G] in
-theorem mem_normalizer_inf {H K : Subgroup G} {y : G} (hH : y ∈ normalizer (H : Set G))
-    (hK : y ∈ normalizer (K : Set G)) : y ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hH hK ⊢
-  intro h
-  rw [mem_inf, mem_inf, hH h, hK h]
 
 omit [Finite G] in
 noncomputable def conjEquiv (A : Subgroup G) (x : G) : ↥(rightConjugate A x) ≃* ↥A :=
@@ -52,7 +45,7 @@ theorem exists_sec3 (hcfg : Section3Config) {A R : Subgroup G} (hA : Hyp31 A)
   refine ⟨g * c⁻¹, fun h => hg ?_, rightConjugate T c⁻¹, ?_, ?_, ?_⟩
   · simpa using mul_mem h (inv_mem hcN)
   · rw [← rightConjugate_mul]
-    exact AschbacherTheorem3.isSylowOf_rightConjugate hT c⁻¹
+    exact RankTwoSporadic.J2End.isSylowOf_conj hT c⁻¹
   · exact Lemma36.rightConjugate_le hTN (le_normalizer hcN)
   · have hTR' : T ≤ centralizer (R₁ : Set G) := by
       rw [commutator_eq_bot_iff_le_centralizer] at hTR
@@ -75,7 +68,7 @@ theorem card_sec3V (h32 : Lemma32) (h332 : Lemma33Two) {A R T : Subgroup G} {g :
   have hRTV : R ⊔ T ≤ sec3V R T := le_sec3V_of ⟨xT, hTx⟩
   have hTcard : Nat.card T = Nat.card R := by rw [hTx, rightConjugate_card]
   have hsupRT : Nat.card (R ⊔ T : Subgroup G) = Nat.card R * Nat.card R := by
-    rw [card_sup_eq_mul (hTR.trans (centralizer_le_normalizer _)) hRT, hTcard]
+    rw [inv_card_sup (hTR.trans (centralizer_le_normalizer _)) hRT, hTcard]
   have hVp : IsPGroup 2 ↥(sec3V R T) := fun v => ⟨1, Subtype.ext (by simpa using hVe.2 v v.2)⟩
   have hW4 : Nat.card (sec3V R T ⊓ A : Subgroup G) ∣ 4 := by
     have hWp : IsPGroup 2 ↥((sec3V R T ⊓ A).subgroupOf A) :=
@@ -90,7 +83,7 @@ theorem card_sec3V (h32 : Lemma32) (h332 : Lemma33Two) {A R T : Subgroup G} {g :
   have hsupRW : Nat.card (sec3V R T) =
       Nat.card R * Nat.card (sec3V R T ⊓ A : Subgroup G) := by
     conv_lhs => rw [hVR]
-    exact card_sup_eq_mul hWR hRW
+    exact inv_card_sup hWR hRW
   have hle := Subgroup.card_le_of_le hRTV
   rw [hsupRT, hsupRW] at hle
   have hWle : Nat.card (sec3V R T ⊓ A : Subgroup G) ≤ 4 := Nat.le_of_dvd (by norm_num) hW4
@@ -136,7 +129,7 @@ theorem sup_inf_eq (h332 : Lemma33Two) {A R T : Subgroup G} (hA : Hyp31 A)
     rw [← centralizer_rightConjugate]
     exact centralizer_le_normalizer _
   have hVle : sec3V R T ≤ rightConjugate R x ⊔ rightConjugate A x :=
-    le_sup_of_isSylowOf hKxA (AschbacherTheorem3.isSylowOf_rightConjugate hR x) hx hVp hVAK
+    le_sup_of_isSylowOf hKxA (RankTwoSporadic.J2End.isSylowOf_conj hR x) hx hVp hVAK
   exact (eq_sup_inf_of_le_sup hx (hRxC.trans (centralizer_le_normalizer _)) hVle).symm
 
 theorem star36 (h332 : Lemma33Two) {A R T : Subgroup G} (hA : Hyp31 A) (eA : ↥A ≃* A5)
@@ -156,7 +149,7 @@ theorem star36 (h332 : Lemma33Two) {A R T : Subgroup G} (hA : Hyp31 A) (eA : ↥
     rw [eq_bot_iff, ← inf_centralizer_eq_bot eAx]
     exact fun v hv => mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp hv).2).2, hRxC (mem_inf.mp hv).1⟩
   have hP4 : Nat.card P = 4 := by
-    have h := card_sup_eq_mul hPN hinf
+    have h := inv_card_sup hPN hinf
     rw [hsup, hV, rightConjugate_card, hR4] at h
     omega
   obtain ⟨y, hyA, hyP, hy3, htr, hnorm⟩ := exists_klein_three eAx inf_le_right hP4
@@ -164,7 +157,7 @@ theorem star36 (h332 : Lemma33Two) {A R T : Subgroup G} (hA : Hyp31 A) (eA : ↥
     centralizer_le_normalizer _ (le_centralizer_iff.mp hRxC hyA)
   have hyV : y ∈ normalizer (V : Set G) := by
     rw [← hsup]
-    exact mem_normalizer_sup hyR hyP
+    exact mem_normalizer_sup_of_mem hyR hyP
   have hPC : P ≤ centralizer (V : Set G) :=
     inf_le_left.trans (le_centralizer_self_of_isElemAbelian hVe)
   refine ⟨y, mem_inf.mpr ⟨hyA, hyV⟩, by rw [hy3]; decide, htr, fun z hz => ?_⟩
@@ -174,7 +167,7 @@ theorem star36 (h332 : Lemma33Two) {A R T : Subgroup G} (hA : Hyp31 A) (eA : ↥
     rwa [inv_inv] at h
   have hwV : z⁻¹ * y * z ∈ normalizer (V : Set G) := mul_mem (mul_mem (inv_mem hzV) hyV) hzV
   have hwP : z⁻¹ * y * z ∈ normalizer (P : Set G) :=
-    mem_normalizer_inf hwV (le_normalizer hwA)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hwV (le_normalizer hwA)
   have h := hnorm _ hwA hwP
   rw [sup_comm] at h
   exact (sup_le_sup_left hPC _) h
@@ -238,7 +231,7 @@ theorem case310Local_of (h32 : Lemma32) (h332 : Lemma33Two) {A R T : Subgroup G}
     by_contra hv1
     obtain ⟨hv0, hvK⟩ := mem_inf.mp hv
     have hvV : v ∈ R ⊔ T := (inf_le_left : (R ⊔ T) ⊓ A ≤ R ⊔ T) hv0
-    have hKte := tightlyEmbedded_rightConjugate (tightlyEmbedded_centralizer hA.standard) x
+    have hKte := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard) x
     have hWp : IsPGroup 2 ↥((R ⊔ T) ⊓ rightConjugate (centralizer (A : Set G)) x) :=
       hVp.to_le inf_le_left
     have hW1 : (R ⊔ T) ⊓ rightConjugate (centralizer (A : Set G)) x ≠ ⊥ := fun h =>
@@ -254,10 +247,10 @@ theorem case310Local_of (h32 : Lemma32) (h332 : Lemma33Two) {A R T : Subgroup G}
     have eAx : ↥(rightConjugate A x) ≃* A5 := (conjEquiv A x).trans eA
     have hle := card_le_of_le_normalizer eAx hVN hVe
     rw [hRT16, centralizer_rightConjugate] at hle
-    obtain ⟨S, hS, hWS⟩ := exists_isSylowOf_le
+    obtain ⟨S, hS, hWS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge
       (inf_le_right : (R ⊔ T) ⊓ rightConjugate (centralizer (A : Set G)) x ≤ _) hWp
     obtain ⟨h, -, hSh⟩ :=
-      Lemma22.exists_conj_eq_of_isSylowOf (AschbacherTheorem3.isSylowOf_rightConjugate hR x) hS
+      Lemma22.exists_conj_eq_of_isSylowOf (RankTwoSporadic.J2End.isSylowOf_conj hR x) hS
     have hS' : S = rightConjugate R (x * h⁻¹) := by
       rw [hSh, ← rightConjugate_mul]
       change (rightConjugate R x).map (MulAut.conj h).toMonoidHom =

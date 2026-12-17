@@ -33,16 +33,6 @@ private theorem iterA_congr {f g : Array ℕ} (h : ∀ y < 64, f[y]! = g[y]!)
 private theorem iterA_succ (f : Array ℕ) (n x : ℕ) :
     iterA f (n + 1) x = f[iterA f n x]! := rfl
 
-private theorem iterA_one (f : Array ℕ) (x : ℕ) : iterA f 1 x = f[x]! := rfl
-
-private theorem iterA_two (f : Array ℕ) (x : ℕ) : iterA f 2 x = f[f[x]!]! := rfl
-
-private theorem iterA_three (f : Array ℕ) (x : ℕ) :
-    iterA f 3 x = f[f[f[x]!]!]! := rfl
-
-private theorem iterA_four (f : Array ℕ) (x : ℕ) :
-    iterA f 4 x = f[f[f[f[x]!]!]!]! := rfl
-
 theorem fzb_faithful {G : Type} [Group G] {P : Subgroup G} (C : FzbCoding P) {q s : G}
     (hq : FzbNorm P q) (hs : FzbNorm P s) (hq4 : q ^ 4 = 1)
     (hs2 : ∃ j : ℕ, s ^ 2 = q ^ j) (hsq : s * q * s⁻¹ = q ∨ s * q * s⁻¹ = q⁻¹)

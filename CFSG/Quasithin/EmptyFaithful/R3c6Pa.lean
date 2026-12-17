@@ -40,7 +40,7 @@ theorem sylow_and_cyclic_of_hom [Finite X] {Q₀ : Subgroup X} (hQ2 : IsPGroup 2
       intro x hx
       have : (⟨x, hx⟩ : ↥S') ∈ Q' := h ▸ Subgroup.mem_top _
       exact this
-    obtain ⟨x, hxN, hxQ⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent Q' hlt)
+    obtain ⟨x, hxN, hxQ⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent Q' hlt)
     have hQ0 : Q₀ = Q'.map S'.subtype := (Subgroup.map_subgroupOf_eq_of_le hS).symm
     have hxN' : (x : X) ∈ Subgroup.normalizer (Q₀ : Set X) := by
       rw [hQ0]
@@ -260,20 +260,6 @@ theorem cyclic_of_sylow_conj [Finite X] {S₀ : Sylow 2 X}
   have hc := h₀ R' hR'N hR'3
   exact isCyclic_of_injective hequiv.toMonoidHom hequiv.injective
 
-theorem mem_normalizer_map_equiv {Y : Type} [Group Y] (e : X ≃* Y) (H : Subgroup X) (g : X) :
-    e g ∈ Subgroup.normalizer ((H.map e.toMonoidHom : Subgroup Y) : Set Y) ↔
-      g ∈ Subgroup.normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    have h1 := h (e x)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv] at h1
-    simpa using h1
-  · intro h y
-    have h1 := h (e.symm y)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-    simpa using h1
-
 theorem BorelComp.of_mulEquiv {Y : Type} [Group Y] (e : X ≃* Y) {Q : Subgroup X}
     (h : BorelComp Y (Q.map e.toMonoidHom)) : BorelComp X Q := by
   refine ⟨?_, ?_, ?_⟩
@@ -285,13 +271,13 @@ theorem BorelComp.of_mulEquiv {Y : Type} [Group Y] (e : X ≃* Y) {Q : Subgroup 
       exact h0
     have h1 := h.strong (U.map e.toMonoidHom) (Subgroup.map_mono hUQ) hU'
     have h2 : e g ∈ Subgroup.normalizer ((U.map e.toMonoidHom : Subgroup Y) : Set Y) :=
-      (mem_normalizer_map_equiv e U g).2 hg
-    exact (mem_normalizer_map_equiv e Q g).1 (h1 h2)
+      (QA25.mem_normalizer_map_equiv e U g).2 hg
+    exact (QA25.mem_normalizer_map_equiv e Q g).1 (h1 h2)
   · intro R hR hR3
     set R' : Subgroup Y := R.map e.toMonoidHom with hR'
     have hR'N : R' ≤ Subgroup.normalizer ((Q.map e.toMonoidHom : Subgroup Y) : Set Y) := by
       rintro _ ⟨r, hr, rfl⟩
-      exact (mem_normalizer_map_equiv e Q r).2 (hR hr)
+      exact (QA25.mem_normalizer_map_equiv e Q r).2 (hR hr)
     have hequiv : R ≃* R' := Subgroup.equivMapOfInjective R e.toMonoidHom e.injective
     have hR'3 : IsPGroup 3 ↥R' := hR3.of_equiv hequiv
     have hc := h.cyclic R' hR'N hR'3

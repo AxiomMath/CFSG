@@ -114,3 +114,88 @@ structure Hyp (G : Type*) [Group G] (R : Set (Subgroup G)) : Prop where
   twoCore : ∀ N : Subgroup G, N.Normal → IsPGroup 2 N → N = ⊥
 
 end CFSG.Timmesfeld.ARS
+
+end
+
+namespace CFSG.LargeExtraspecial.A2Mod.FrF
+open CFSG.Timmesfeld.ARS
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem commuting_zpowers {a b : G} (h : Commute a b) :
+    Commuting (Subgroup.zpowers a) (Subgroup.zpowers b) := by
+  intro x hx y hy
+  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
+  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
+  exact h.zpow_zpow m n
+
+end CFSG.LargeExtraspecial.A2Mod.FrF
+
+namespace CFSG.RankThree.PartOne.D4RC
+open scoped commutatorElement
+open CFSG.Timmesfeld.ARS
+set_option linter.unusedSectionVars false
+variable {G : Type*} [Group G]
+
+public theorem rcc_conjSub_sup (H K : Subgroup G) (g : G) :
+    conjSub (H ⊔ K) g = conjSub H g ⊔ conjSub K g :=
+  Subgroup.map_sup _ _ _
+
+end CFSG.RankThree.PartOne.D4RC
+
+namespace CFSG.RankThree.PartOne.D4RC
+open CFSG.Timmesfeld.ARS
+variable {K : Type*} [Group K]
+
+public theorem rcs_commuting_subgroupOf {Γ A B : Subgroup K} (hA : A ≤ Γ) (hB : B ≤ Γ) :
+    Commuting (A.subgroupOf Γ) (B.subgroupOf Γ) ↔ Commuting A B := by
+  constructor
+  · intro h a ha b hb
+    exact congrArg Subtype.val (h ⟨a, hA ha⟩ ha ⟨b, hB hb⟩ hb)
+  · intro h a ha b hb
+    exact Subtype.ext (h a ha b hb)
+
+end CFSG.RankThree.PartOne.D4RC
+
+namespace CFSG.LargeExtraspecial.A2Mod.FrF.F4Frame
+open CFSG.Timmesfeld.ARS
+variable {G : Type} [Group G]
+
+omit [Group G] in
+public theorem _root_.CFSG.CGT.PushingUpLit.A78.card_conjSub_eq {K : Type} [Group K] (H : Subgroup K) (g : K) :
+    Nat.card (conjSub H g) = Nat.card H :=
+  Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.LargeExtraspecial.A2Mod.FrF.F4Frame
+
+namespace CFSG.Timmesfeld.ARS.CaseMSU
+
+public theorem _root_.CFSG.RankThree.PartOne.D4RC.rcm_commuting_map {K H : Type*} [Group K] [Group H] (Φ : K →* H) {X Y : Subgroup K}
+    (h : Commuting X Y) : Commuting (X.map Φ) (Y.map Φ) := by
+  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
+  exact (h x hx y hy).map Φ
+
+end CFSG.Timmesfeld.ARS.CaseMSU
+
+namespace CFSG.Timmesfeld.ARS.CaseH
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem conjSub_injective (g : G) : Function.Injective fun B : Subgroup G => conjSub B g :=
+  Subgroup.map_injective (MulAut.conj g).injective
+
+end CFSG.Timmesfeld.ARS.CaseH
+
+namespace CFSG.Timmesfeld.ARS.CaseH
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem conjSub_map {H : Type*} [Group H] (ψ : H →* G) (X : Subgroup H) (g : H) :
+    conjSub (X.map ψ) (ψ g) = (conjSub X g).map ψ := by
+  change Subgroup.map _ (Subgroup.map _ _) = Subgroup.map _ (Subgroup.map _ _)
+  rw [Subgroup.map_map, Subgroup.map_map]
+  congr 1
+  ext x
+  simp [MulAut.conj_apply]
+
+end CFSG.Timmesfeld.ARS.CaseH

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.Classical.SpecialLinearSteinberg
 public import CFSG.GroupTheory.GLnTwoSplitting.Cohomology
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,16 +33,11 @@ theorem xg_mul_self (s : Sym) : xg s * xg s = 1 :=
 theorem xg_inv (s : Sym) : (xg s)⁻¹ = xg s :=
   inv_eq_of_mul_eq_one_right (xg_mul_self s)
 
-theorem zmod_two_eq_one_of_isUnit {x : ZMod 2} (h : IsUnit x) : x = 1 := by
-  fin_cases x
-  · exact absurd h not_isUnit_zero
-  · rfl
-
 theorem toGL_surjective :
     Function.Surjective (Matrix.SpecialLinearGroup.toGL (n := Fin 5) (R := ZMod 2)) := by
   intro g
   have hdet : (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = 1 :=
-    zmod_two_eq_one_of_isUnit (Matrix.isUnits_det_units g)
+    eq_one_of_isUnit_zmod_two (Matrix.isUnits_det_units g)
   refine ⟨⟨(g : Matrix (Fin 5) (Fin 5) (ZMod 2)), hdet⟩, ?_⟩
   exact Matrix.GeneralLinearGroup.ext fun i j => rfl
 
@@ -106,7 +102,7 @@ abbrev V := Fin 5 → ZMod 2
 
 theorem ρV_apply (g : G) (v : V) : ρV g v = (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) *ᵥ v := by
   change Matrix.toLin' (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) v = _
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 abbrev Ω := {f : Fin 5 → ZMod 2 // f ≠ 0}
 
@@ -193,8 +189,6 @@ theorem xg_of_not {s : Sym} (h : ¬ (s.1 ≠ s.2.1 ∧ s.2.2 = 1)) : xg s = 1 :=
     rw [symMat, ite_eq_right hij, hc, Matrix.transvection_zero]
 
 @[expose] def symIdx (i j : Fin 5) : ℕ := i.1 * 4 + (if j.1 < i.1 then j.1 else j.1 - 1)
-
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem eq_one_of_smul (g : G) (h : ∀ j : Fin 31, g • j = j) : g = 1 := by
   have hrow : ∀ b : Fin 5, ((g⁻¹ : G) : Matrix (Fin 5) (Fin 5) (ZMod 2)) b = Pi.single b 1 := by

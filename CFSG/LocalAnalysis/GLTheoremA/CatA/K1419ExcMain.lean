@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcRed
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcLabel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcPlumbFam
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -39,7 +40,7 @@ theorem mem_innAutDerived_of_exc {S : Type} [Group S] [Finite S] (hs : IsSimpleG
     {β : MulAut S} (hinn : CFSG.LocalAnalysis.GLTheoremA.Y10GField.InnDiagKind S labK β) :
     β ∈ innAutDerived S := by
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm hs hnab
+    sd_center_eq_bot_of_simple hs hnab
   have hK : HasLabel S (· = labK) :=
     CFSG.StandardType.Canonical.largeEvenMarking_mono (fun _ _ _ _ _ _ h => h.1) hinn
   obtain ⟨hnd, hne⟩ := not_derived_not_excl_of_excGLATag

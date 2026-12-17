@@ -5,6 +5,9 @@ import CFSG.Walter.Bender1970.S2.AutEven
 import CFSG.Walter.Bender1970.S2.AutJR
 import CFSG.Walter.Bender1970.S2.AutOdd
 import CFSG.Adapters.GeneralizedFitting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -12,18 +15,6 @@ namespace CFSG.Walter
 
 open CFSG.GorensteinWalter
 open scoped Pointwise commutatorElement
-
-theorem pow_conj_eq_mul_pow {G : Type*} [Group G] {w x c : G} (h : w * x * w⁻¹ = x * c)
-    (hc : w * c = c * w) (j : ℕ) : w ^ j * x * (w ^ j)⁻¹ = x * c ^ j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have hc' : w * c ^ j * w⁻¹ = c ^ j := by
-      rw [(Commute.pow_right hc j).eq, mul_inv_cancel_right]
-    calc w ^ (j + 1) * x * (w ^ (j + 1))⁻¹ = w * (w ^ j * x * (w ^ j)⁻¹) * w⁻¹ := by group
-      _ = w * (x * c ^ j) * w⁻¹ := by rw [ih]
-      _ = (w * x * w⁻¹) * (w * c ^ j * w⁻¹) := by group
-      _ = x * c ^ (j + 1) := by rw [h, hc', mul_assoc, ← pow_succ']
 
 section CoreFree
 
@@ -43,7 +34,7 @@ theorem inf_centralizer_sylow_le_centralizer_component
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hL.2.2.2.2
   have : IsSimpleGroup L :=
     ((QuotientGroup.quotientMulEquivOfEq hZL).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-  have h2L : 2 ∣ Nat.card L := IsQuasisimple.two_dvd_card hL.2.2
+  have h2L : 2 ∣ Nat.card L := GorensteinWalter.quasisimple_even_card hL.2.2
   obtain ⟨ℓ, ⟨hℓT, hℓL⟩, hℓ⟩ := exists_inner_mem_sylow_inf hab T hL htT
   set ℓ' : L := ⟨ℓ, hℓL⟩ with hℓ'
   have htℓ : ∀ x : L, (x : Y) ∈ Subgroup.centralizer ({t} : Set Y) ↔
@@ -84,7 +75,7 @@ theorem inf_centralizer_sylow_le_centralizer_component
         _ = ℓ * ℓ * y := by group
     rw [hZL, Subgroup.mem_bot] at hc
     exact hc
-  obtain ⟨SL, hSL⟩ := exists_sylow_map_eq_inf_of_isSubnormal T (isSubnormal_of_isComponentOf hL)
+  obtain ⟨SL, hSL⟩ := exists_sylow_map_eq_inf_of_isSubnormal T (GorensteinWalter.isSubnormal_of_isComponentOf_top_local hL)
   have hmemSL : ∀ x : L, x ∈ (SL : Subgroup L) ↔ (x : Y) ∈ (T : Subgroup Y) := by
     intro x
     constructor
@@ -238,7 +229,7 @@ theorem inf_centralizer_sylow_le_centralizer_component
     have hconj : w' * x * w'⁻¹ = x * c := by
       rw [hc]
       group
-    have h1 := pow_conj_eq_mul_pow hconj hcw (orderOf w')
+    have h1 := iter_conj hconj hcw (orderOf w')
     rw [pow_orderOf_eq_one, one_mul, inv_one, mul_one, left_eq_mul] at h1
     have h2 : orderOf c ∣ orderOf w' := orderOf_dvd_of_pow_eq_one h1
     rw [hw'r] at h2
@@ -319,7 +310,7 @@ theorem bender1970_2_5_inf_centralizer_le
   obtain ⟨hUodd, hUt, hCU⟩ := oddFitting_centralizer_properties t
   have hUnil : Group.IsNilpotent U := by
     set C := Subgroup.centralizer ({t} : Set X)
-    have hFC : Group.IsNilpotent (CFSG.fittingSubgroupOf C) := CFSG.fittingSubgroupOf_isNilpotent C
+    have hFC : Group.IsNilpotent (CFSG.fittingSubgroupOf C) := OddStandard.HigherRank.YamadaG23.litFit_nilpotent C
     have hUF : U ≤ CFSG.fittingSubgroupOf C := Subgroup.map_subtype_le _
     have : Group.IsNilpotent (U.subgroupOf (CFSG.fittingSubgroupOf C)) := inferInstance
     exact Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hUF)
@@ -359,7 +350,7 @@ theorem bender1970_2_5_inf_centralizer_le
     rw [MonoidHom.map_zpowers] at hC
     have hC1 : Subgroup.centralizer ({q t} : Set (X ⧸ O)) =
         (Subgroup.centralizer ({t} : Set X)).map q := by
-      rw [← centralizer_zpowers_eq', ← centralizer_zpowers_eq']
+      rw [← centralizer_zpowers_om, ← centralizer_zpowers_om]
       exact hC
     rw [hC1]
     exact (Subgroup.map_mono hCU).trans (Subgroup.le_normalizer_map q)

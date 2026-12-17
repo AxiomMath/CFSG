@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenTenP
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1SigCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,80 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16e_d3_isElemAbelian {X : Type*} [Group X] {p n : ℕ} {E : Subgroup X}
-    (hE : IsElemAbelianOfRank p n ↥E) : IsElemAbelian p E := by
-  obtain ⟨e⟩ := hE
-  refine ⟨IsMulCommutative.of_comm fun a b => ?_, fun a ha => ?_⟩
-  · have h1 : e a * e b = e b * e a := mul_comm _ _
-    rw [← map_mul, ← map_mul] at h1
-    exact e.injective h1
-  · have h1 : e (⟨a, ha⟩ ^ p) = 1 := by
-      rw [map_pow]
-      apply Multiplicative.toAdd.injective
-      rw [toAdd_pow, toAdd_one]
-      funext i
-      simp
-    have h2 := e.injective (h1.trans (map_one e).symm)
-    exact congrArg Subtype.val h2
-
-private theorem s16e_d3_isElemAbelian_map {A B : Type*} [Group A] [Group B] {p : ℕ}
-    {N : Subgroup A} (hN : IsElemAbelian p N) (e : A ≃* B) :
-    IsElemAbelian p (N.map e.toMonoidHom) := by
-  constructor
-  · refine IsMulCommutative.of_comm fun x y => ?_
-    obtain ⟨a, ha, hax⟩ := x.2
-    obtain ⟨b, hb, hby⟩ := y.2
-    apply Subtype.ext
-    show (x : B) * y = y * x
-    rw [← hax, ← hby, ← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hN.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  · rintro x ⟨a, ha, hax⟩
-    rw [← hax, ← map_pow, hN.2 a ha, map_one]
-
-private theorem s16e_d3_isElemAbelian_comap {A B : Type*} [Group A] [Group B] {p : ℕ}
-    {K : Subgroup B} (hK : IsElemAbelian p K) (f : A →* B) (hf : Function.Injective f) :
-    IsElemAbelian p (K.comap f) := by
-  constructor
-  · refine IsMulCommutative.of_comm fun x y => Subtype.ext ?_
-    apply hf
-    show f ((x : A) * (y : A)) = f ((y : A) * (x : A))
-    rw [map_mul, map_mul]
-    exact congrArg Subtype.val (hK.1.is_comm.comm ⟨f x, x.2⟩ ⟨f y, y.2⟩)
-  · intro x hx
-    apply hf
-    show f ((x : A) ^ p) = f 1
-    rw [map_pow, map_one]
-    exact hK.2 (f x) hx
-
-private theorem s16e_d3_card_subgroupOf_of_le {A : Type*} [Group A] {E U : Subgroup A}
-    (hU : U ≤ E) : Nat.card ↥(U.subgroupOf E) = Nat.card U := by
-  rw [← Subgroup.card_subtype E (U.subgroupOf E), Subgroup.map_subgroupOf_eq_of_le hU]
-
-private theorem s16e_d3_subgroupOf_commutator_self {X : Type*} [Group X] (H : Subgroup X) :
-    (⁅H, H⁆).subgroupOf H = ⁅(⊤ : Subgroup ↥H), ⊤⁆ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, ← Subgroup.map_subtype_commutator H, ← _root_.commutator_def,
-    Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := Subtype.ext hyx
-    rwa [hyx'] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-private theorem s16e_d3_normal_subgroupOf {W : Type} [CommGroup W]
-    {A L : Subgroup (MulAut W)} (h : ∀ g ∈ A, L.map (MulAut.conj g).toMonoidHom = L) :
-    (L.subgroupOf A).Normal := by
-  constructor
-  intro n hn g
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have hg := h g g.2
-  have hmem : (MulAut.conj (g : MulAut W)).toMonoidHom (n : MulAut W) ∈
-      L.map (MulAut.conj (g : MulAut W)).toMonoidHom := Subgroup.mem_map_of_mem _ hn
-  rw [hg] at hmem
-  simpa [MulAut.conj_apply] using hmem
 
 theorem s16e_d3_exists_xbar (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V)
     (hset : Setting16 D V₀ V L) (hconc : Conc4_136 D V₀ V hV L)
@@ -109,17 +37,17 @@ theorem s16e_d3_exists_xbar (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbe
   let Xbar : Subgroup (F11.MBar11 D.M V₀ V) :=
     ((lBar V₀ V hV L).subgroupOf (Mbar D.M V₀ V hV)).map Φ.symm.toMonoidHom
   have hNsub : ((lBar V₀ V hV L).subgroupOf (Mbar D.M V₀ V hV)).Normal :=
-    s16e_d3_normal_subgroupOf hLn
+    s16e_core_normal_subgroupOf hLn
   have hXnorm : Xbar.Normal := hNsub.map Φ.symm.toMonoidHom Φ.symm.surjective
   have hXcard : Nat.card Xbar = p ^ r := by
     rw [show Xbar = _ from rfl, Subgroup.card_map_of_injective Φ.symm.injective,
-      s16e_d3_card_subgroupOf_of_le hLA, A38.card_eq_of_isElemAbelianOfRank hpp hE]
-  have hel : IsElemAbelian p (lBar V₀ V hV L) := s16e_d3_isElemAbelian hE
+      card_subgroupOf_of_le hLA, A38.card_eq_of_isElemAbelianOfRank hpp hE]
+  have hel : IsElemAbelian p (lBar V₀ V hV L) := s16e_core_isElemAbelian hE
   have hel' : IsElemAbelian p ((lBar V₀ V hV L).subgroupOf (Mbar D.M V₀ V hV)) :=
-    s16e_d3_isElemAbelian_comap hel (Mbar D.M V₀ V hV).subtype (Subgroup.subtype_injective _)
+    s16e_core_isElemAbelian_comap hel (Mbar D.M V₀ V hV).subtype (Subgroup.subtype_injective _)
   have hXel : IsElemAbelian p Xbar := by
     rw [show Xbar = _ from rfl]
-    exact s16e_d3_isElemAbelian_map hel' Φ.symm
+    exact s16e_core_isElemAbelian_map hel' Φ.symm
   have hmapc : (⁅(⊤ : Subgroup (F11.MBar11 D.M V₀ V)),
       (⊤ : Subgroup (F11.MBar11 D.M V₀ V))⁆).map Φ.toMonoidHom =
       ⁅(⊤ : Subgroup ↥(Mbar D.M V₀ V hV)), (⊤ : Subgroup ↥(Mbar D.M V₀ V hV))⁆ := by
@@ -133,7 +61,7 @@ theorem s16e_d3_exists_xbar (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbe
         ⁅(⊤ : Subgroup ↥(Mbar D.M V₀ V hV)), (⊤ : Subgroup ↥(Mbar D.M V₀ V hV))⁆ := by
       rw [show Xbar = _ from rfl, Subgroup.map_map]
       have hcomp : Φ.toMonoidHom.comp Φ.symm.toMonoidHom = MonoidHom.id _ := by ext; simp
-      rw [hcomp, Subgroup.map_id, ← s16e_d3_subgroupOf_commutator_self (Mbar D.M V₀ V hV)]
+      rw [hcomp, Subgroup.map_id, ← s16e_core_subgroupOf_commutator_self (Mbar D.M V₀ V hV)]
       exact fun z hz => hLcomm (Subgroup.mem_subgroupOf.mp hz)
     intro x hx
     have hxmap : Φ x ∈ Xbar.map Φ.toMonoidHom := ⟨x, hx, rfl⟩
@@ -143,43 +71,6 @@ theorem s16e_d3_exists_xbar (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbe
     obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hxcomm
     rwa [Φ.injective hyx] at hy
   exact ⟨Xbar, hXnorm, hXel, hXcard, hXc⟩
-
-private theorem s16e_d3_pRank_bot {p : ℕ} (hp : 1 < p) :
-    CFSG.Open.pRank p (⊥ : Subgroup G) = 0 := by
-  apply Nat.eq_zero_of_le_zero
-  refine CFSG.SectionRank.pRank_le hp ?_
-  intro E hE _
-  have hE' : E = ⊥ := le_bot_iff.1 hE
-  simp [hE']
-
-private theorem s16e_d3_rankThreeGamma_le (D : Data G) (hSg : UC6S846.SigmaStd D)
-    (h1219 : D.sig = D.sig1) (h77 : F07.R77Eq D) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {Y : Subgroup G} (hYM : Y ≤ D.M) (hYp : IsPGroup p Y) (hYnc : ¬ IsCyclic Y)
-    (hYexp : ∀ x ∈ Y, x ^ p = 1) (hYcl : ⁅⁅Y, Y⁆, Y⁆ = ⊥)
-    (hrk : ∀ q ∈ D.sig, CFSG.Open.pRank q (D.M ⊓ normalizer (Y : Set G)) =
-      CFSG.Open.pRank q D.M) :
-    rankThreeGamma 1 p Y ≤ D.M := by
-  by_cases hpσ : p ∈ D.sig
-  · have : Fact p.Prime := ⟨hp⟩
-    have hsp : CFSG.RankThree.PartOne.IsStronglyPEmbedded p D.M :=
-      hSg.sig1_sp p (h1219 ▸ hpσ)
-    unfold rankThreeGamma
-    refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall fun Q hQY hQ1 => ?_
-    have hQne : Q ≠ ⊥ := by
-      intro hb
-      rw [hb, s16e_d3_pRank_bot hp.one_lt] at hQ1
-      omega
-    exact CFSG.RankThree.PartOne.IsStronglyPEmbedded.normalizer_le hsp hQne (hYp.to_le hQY)
-      (hQY.trans hYM)
-  · obtain ⟨q, hq⟩ := hSg.nonempty
-    have hsp : CFSG.RankThree.PartOne.IsStronglyPEmbedded q D.M :=
-      hSg.sig1_sp q (h1219 ▸ hq)
-    obtain ⟨hqpr, hq2⟩ := D.sig_prime q hq
-    have h2 : 2 < CFSG.Open.pRank q (D.M ⊓ normalizer (Y : Set G)) := by
-      rw [hrk q hq]
-      exact lt_of_lt_of_le (by norm_num) (hSg.three_le q hq)
-    refine h77 (le_of_eq h1219) q hq hq2 hsp p hp hp2 hpσ Y hYM hYp hYnc hYexp hYcl h2 ?_
-    exact (hrk q hq).symm
 
 theorem s16e_d3_inP11 (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.sig1)
     (h1110 : R1110Core D) (h77 : F07.R77Eq D) {V₀ V : Subgroup G} (h11 : F11.Hyp11 D V₀ V)
@@ -223,7 +114,7 @@ theorem s16e_d3_inP11 (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D
       rw [hb, Subgroup.commutator_bot_left]
     · exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 (hle.trans inf_le_right)
   have hΓ : rankThreeGamma 1 p Y ≤ D.M :=
-    s16e_d3_rankThreeGamma_le D hSg h1219 h77 hp hp2 hYM hYp hYnc hexp hYcl
+    s11_TenP_rankThreeGamma_le D hSg h1219 h77 hp hp2 hYM hYp hYnc hexp hYcl
       (fun q hq => s11_TenP_pRank_inf_normalizer hp hp2 hP hXn' (D.sig_prime q hq).1
         (D.sig_prime q hq).2)
   refine ⟨p, hp, hp2, hYM, hYp, hexp, hYnc, ?_, hΓ, Or.inr ?_⟩

@@ -468,7 +468,7 @@ theorem even_triality_positive_orbit_parametrization
   have hB := bijOn_prod_graphFixed (t := TwistTag.D4) (K := K) (σ := τ) σ.surjective
     (S := {α | IsRoot TwistTag.D4.tag α ∧ 0 < height α}) (fun _ h => h)
     (fun α hα => ⟨hα.1.permLattice TwistTag.D4.cartan_perm, by
-      rw [height_permLattice]
+      rw [ToralSign.height_permLattice]
       exact hα.2⟩)
     (fun α hα β hβ a b ha hb hr => ⟨hr, by
       have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha

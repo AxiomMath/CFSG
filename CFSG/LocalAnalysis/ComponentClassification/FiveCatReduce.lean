@@ -157,26 +157,6 @@ theorem exists_fixedComponent_bijOn {A : Type} [Group A] [Finite A] (c : MulAut 
   ((T.subgroupOf M).map (QuotientGroup.mk' (pPrimeCore 2 ↥M))).map
     (QuotientGroup.mk' (center (↥M ⧸ pPrimeCore 2 ↥M)))
 
-private theorem fixedSubgroup_conj_eq {H : Type} [Group H] (M : Subgroup H) {x : H}
-    (hxN : x ∈ normalizer (M : Set H)) :
-    fixedSubgroup (M.normalizerMonoidHom ⟨x, hxN⟩) =
-      (M ⊓ centralizer ({x} : Set H)).subgroupOf M := by
-  ext a
-  rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
-    mem_centralizer_singleton_iff]
-  constructor
-  · intro ha
-    have h1 := congrArg Subtype.val ha
-    change x * (a : H) * x⁻¹ = (a : H) at h1
-    refine ⟨a.2, ?_⟩
-    calc (a : H) * x = x * a * x⁻¹ * x := by rw [h1]
-      _ = x * a := by group
-  · rintro ⟨-, ha⟩
-    apply Subtype.ext
-    change x * (a : H) * x⁻¹ = (a : H)
-    calc x * (a : H) * x⁻¹ = a * x * x⁻¹ := by rw [ha]
-      _ = a := by group
-
 theorem exists_fixedComponent_correspondence {H : Type} [Group H] [Finite H] {M : Subgroup H}
     (hM : IsPComponent 2 M) {x : H} (hx : orderOf x = 2) (hxN : x ∈ normalizer (M : Set H)) :
     ∃ σ : MulAut ((↥M ⧸ pPrimeCore 2 ↥M) ⧸ center (↥M ⧸ pPrimeCore 2 ↥M)),
@@ -321,19 +301,6 @@ theorem comparison_ambient {H : Type} [Group H] [Finite H] {M : Subgroup H}
   have h5 := subgroupOf_inj.mp h4
   rwa [inf_of_le_left hUC', inf_of_le_left hTC'] at h5
 
-theorem fusionZStar_eq_pPrimeCore_of_alt_five {L : Type*} [Group L]
-    (φ : L ⧸ pPrimeCore 2 L ≃* alternatingGroup (Fin 5)) :
-    Open.fusionZStar L = pPrimeCore 2 L := by
-  rw [Sol78.fusionZStar_eq_iff, eq_bot_iff]
-  intro q hq
-  have h1 : φ q ∈ center (alternatingGroup (Fin 5)) := by
-    rw [mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := φ.surjective g
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hq y]
-  rw [alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; omega), mem_bot] at h1
-  exact φ.injective (by rw [h1, map_one])
-
 theorem layer_facts {H : Type} [Group H] [Finite H] {M : Subgroup H} (hM : IsPComponent 2 M)
     {x : H} (hx : orderOf x = 2) (hxN : x ∈ normalizer (M : Set H))
     {σ : MulAut ((↥M ⧸ pPrimeCore 2 ↥M) ⧸ center (↥M ⧸ pPrimeCore 2 ↥M))}
@@ -359,7 +326,7 @@ theorem layer_facts {H : Type} [Group H] [Finite H] {M : Subgroup H} (hM : IsPCo
   have hPne : imageInSimple M T ≠ ⊤ := hPF₀.2.2.2
   have hPFC : ProperFixedComponent σ (imageInSimple M T) := ⟨hσ2, hPF, hPc, hPne⟩
   set P := imageInSimple M T with hPdef
-  have hZT : Open.fusionZStar T = pPrimeCore 2 T := fusionZStar_eq_pPrimeCore_of_alt_five eT
+  have hZT : Open.fusionZStar T = pPrimeCore 2 T := fusionZStar_eq_pPrimeCore_of_five eT
   let eTZ : ↥T ⧸ Open.fusionZStar ↥T ≃* alternatingGroup (Fin 5) :=
     (QuotientGroup.quotientMulEquivOfEq hZT).trans eT
   let eP : ↥P ⧸ Open.fusionZStar ↥P ≃* alternatingGroup (Fin 5) := eP₀.symm.trans eTZ
@@ -377,7 +344,7 @@ theorem layer_facts {H : Type} [Group H] [Finite H] {M : Subgroup H} (hM : IsPCo
   have hT'q : IsQuasisimple (↥T' ⧸ pPrimeCore 2 ↥T') :=
     LocalCores.isQuasisimple_of_mulEquiv (Sol78.coreQuotCongr eTT).symm hTq
   have hZT' : Open.fusionZStar ↥T' = pPrimeCore 2 ↥T' :=
-    fusionZStar_eq_pPrimeCore_of_alt_five ((Sol78.coreQuotCongr eTT).trans eT)
+    fusionZStar_eq_pPrimeCore_of_five ((Sol78.coreQuotCongr eTT).trans eT)
   have hZ' : ∀ t : ↥T', t ∈ Open.fusionZStar ↥T' →
       ∃ o : ↥T', o ∈ pPrimeCore 2 ↥T' ∧ ((o⁻¹ * t : ↥T') : ↥M) ∈ Open.fusionZStar ↥M :=
     fun t ht => ⟨t, hZT' ▸ ht, by rw [inv_mul_cancel]; exact (Open.fusionZStar ↥M).one_mem⟩

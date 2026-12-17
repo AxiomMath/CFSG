@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.DWCaseIIHLines
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -31,7 +35,7 @@ theorem ne_zero_of_apply_eq_one (hω : ω.IsAlt) {u v : V} (huv : ω u v = 1) :
     exact zero_ne_one huv
   · rw [h, map_zero] at huv
     exact zero_ne_one huv
-  · rw [vec_eq_of_add_eq_zero h, hω.self_eq_zero] at huv
+  · rw [eq_of_add_eq_zero_V h, hω.self_eq_zero] at huv
     exact zero_ne_one huv
 
 namespace TvData
@@ -44,11 +48,11 @@ theorem smul_one_eq {u v : V} (huv : ω u v = 1) :
       sw ω (u + v) (tv ω u (e v)) + sw ω v (tv ω u (tv ω v (e u))) + sw ω (u + v) (e (u + v)) := by
   obtain ⟨hu0, hv0, huv0⟩ := ne_zero_of_apply_eq_one hω huv
   have htuv : tv ω u v = u + v := by
-    rw [tv_apply, bilin_comm_of_isAlt hω, huv, one_smul, add_comm]
+    rw [tv_apply, alt_comm hω, huv, one_smul, add_comm]
   have htvu : tv ω v u = u + v := by rw [tv_apply, huv, one_smul]
   have htu : tv ω u (u + v) = v := by
     rw [tv_apply, map_add, LinearMap.add_apply, hω.self_eq_zero, zero_add,
-      bilin_comm_of_isAlt hω, huv, one_smul]
+      alt_comm hω, huv, one_smul]
     abel_two
   ext x
   have key := hd.rel3 u v huv x
@@ -63,8 +67,8 @@ theorem alpha_add_eq (h6 : 6 ≤ finrank (ZMod 2) V) {u v : V} (huv : ω u v = 1
     α (u + v) = α v := by
   by_contra hne
   have h1 : α (u + v) + α v = 1 := by
-    rcases zmod_two_eq_zero_or_one (α (u + v) + α v) with h | h
-    · exact absurd (zmod_two_eq_of_add_eq_zero h) hne
+    rcases A2Mod.zmodTwo_eq_zero_or_one (α (u + v) + α v) with h | h
+    · exact absurd (zmod2_eq_of_add_eq_zero h) hne
     · exact h
   have key := hd.smul_one_eq hω huv
   rw [h1, one_smul] at key
@@ -95,7 +99,7 @@ theorem alpha_add_eq (h6 : 6 ≤ finrank (ZMod 2) V) {u v : V} (huv : ω u v = 1
 
 theorem alpha_eq_of_apply_eq_one (h6 : 6 ≤ finrank (ZMod 2) V) {u v : V} (huv : ω u v = 1) :
     α u = α v := by
-  have hvu : ω v u = 1 := by rw [bilin_comm_of_isAlt hω, huv]
+  have hvu : ω v u = 1 := by rw [alt_comm hω, huv]
   have h1 := hd.alpha_add_eq hω h6 huv
   have h2 := hd.alpha_add_eq hω h6 hvu
   rw [add_comm] at h2
@@ -106,14 +110,14 @@ variable [FiniteDimensional (ZMod 2) V]
 theorem alpha_eq (hnd : ω.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 2) V) {u v : V} (hu : u ≠ 0)
     (hv : v ≠ 0) : α u = α v := by
   obtain ⟨w, huw, hvw⟩ := alternating_common_nonorthogonal_vector hω hnd hu hv
-  rw [hd.alpha_eq_of_apply_eq_one hω h6 (zmod_two_eq_one_of_ne_zero huw),
-    hd.alpha_eq_of_apply_eq_one hω h6 (zmod_two_eq_one_of_ne_zero hvw)]
+  rw [hd.alpha_eq_of_apply_eq_one hω h6 (zmod_two_eq_one huw),
+    hd.alpha_eq_of_apply_eq_one hω h6 (zmod_two_eq_one hvw)]
 
 theorem add_add_mem_span (hnd : ω.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 2) V) {u v : V}
     (huv : ω u v = 1) : e u + e v + e (u + v) + (ω (e v) u + ω (e u) u + ω (e u) v) • u ∈
       span (ZMod 2) {u + v} := by
   obtain ⟨-, -, huv0⟩ := ne_zero_of_apply_eq_one hω huv
-  have hvu : ω v u = 1 := by rw [bilin_comm_of_isAlt hω, huv]
+  have hvu : ω v u = 1 := by rw [alt_comm hω, huv]
   have key := hd.smul_one_eq hω huv
   rw [hd.alpha_add_eq hω h6 huv, CharTwo.add_self_eq_zero, zero_smul] at key
   refine mem_span_of_sw_eq_zero hω hnd huv0 ?_
@@ -124,20 +128,20 @@ theorem add_add_mem_span (hnd : ω.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 2) V
 
 theorem q_add_eq (hnd : ω.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 2) V) {u v : V}
     (huv : ω u v = 1) : ω (u + v) (e (u + v)) = ω v (e v) := by
-  have hvu : ω v u = 1 := by rw [bilin_comm_of_isAlt hω, huv]
+  have hvu : ω v u = 1 := by rw [alt_comm hω, huv]
   obtain ⟨c, hc⟩ := mem_span_singleton.mp (hd.add_add_mem_span hω hnd h6 huv)
   have h1 : e (u + v) = c • (u + v) + e u + e v + (ω (e v) u + ω (e u) u + ω (e u) v) • u := by
     rw [hc]
     zmod_two_module
   rw [h1]
   simp only [map_add, map_smul, LinearMap.add_apply, smul_eq_mul, hω.self_eq_zero, huv, hvu,
-    bilin_comm_of_isAlt hω (e v) u, bilin_comm_of_isAlt hω (e u) u, bilin_comm_of_isAlt hω (e u) v]
+    alt_comm hω (e v) u, alt_comm hω (e u) u, alt_comm hω (e u) v]
   ring_nf
   reduce_mod_char
 
 theorem q_eq_of_apply_eq_one (hnd : ω.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 2) V) {u v : V}
     (huv : ω u v = 1) : ω u (e u) = ω v (e v) := by
-  have hvu : ω v u = 1 := by rw [bilin_comm_of_isAlt hω, huv]
+  have hvu : ω v u = 1 := by rw [alt_comm hω, huv]
   have h1 := hd.q_add_eq hω hnd h6 huv
   have h2 := hd.q_add_eq hω hnd h6 hvu
   rw [add_comm] at h2
@@ -146,7 +150,7 @@ theorem q_eq_of_apply_eq_one (hnd : ω.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem q_add_of_apply_eq_zero {x y : V} (hxy : ω x y = 0) :
     ω (x + y) (e (x + y)) = ω x (e x) + ω y (e y) := by
-  have hyx : ω y x = 0 := by rw [bilin_comm_of_isAlt hω, hxy]
+  have hyx : ω y x = 0 := by rw [alt_comm hω, hxy]
   have hx : ω x (x + y) = 0 := by rw [map_add, hω.self_eq_zero, hxy, add_zero]
   have hy : ω y (x + y) = 0 := by rw [map_add, hω.self_eq_zero, hyx, zero_add]
   rw [map_add, LinearMap.add_apply, hd.symm x _ hx, hd.symm y _ hy]
@@ -161,8 +165,8 @@ theorem q_eq_zero (hnd : ω.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 2) V) (v : 
   have hQ : ∀ u, u ≠ 0 → ω u (e u) = ω v (e v) := by
     intro u hu
     obtain ⟨w, huw, hvw⟩ := alternating_common_nonorthogonal_vector hω hnd hu hv
-    rw [hd.q_eq_of_apply_eq_one hω hnd h6 (zmod_two_eq_one_of_ne_zero huw),
-      hd.q_eq_of_apply_eq_one hω hnd h6 (zmod_two_eq_one_of_ne_zero hvw)]
+    rw [hd.q_eq_of_apply_eq_one hω hnd h6 (zmod_two_eq_one huw),
+      hd.q_eq_of_apply_eq_one hω hnd h6 (zmod_two_eq_one hvw)]
   have hlt : finrank (ZMod 2) (span (ZMod 2) {v}) <
       finrank (ZMod 2) (ω.orthogonal (span (ZMod 2) {v})) := by
     rw [LinearMap.BilinForm.finrank_orthogonal hnd]
@@ -172,7 +176,7 @@ theorem q_eq_zero (hnd : ω.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 2) V) (v : 
   have hvy : ω v y = 0 := LinearMap.BilinForm.mem_orthogonal_iff.mp hy v (mem_span_singleton_self v)
   have hy0 : y ≠ 0 := fun h => hyv (h ▸ zero_mem _)
   have hvy0 : v + y ≠ 0 := fun h => hyv (by
-    rw [← vec_eq_of_add_eq_zero h]
+    rw [← eq_of_add_eq_zero_V h]
     exact mem_span_singleton_self v)
   have h1 := hd.q_add_of_apply_eq_zero hω hvy
   rw [hQ _ hvy0, hQ _ hy0] at h1
@@ -195,7 +199,7 @@ theorem add_mem_span (hnd : ω.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 2) V) (u
       reduce_mod_char
     rw [hx1] at h2
     exact one_ne_zero h2
-  · have huv1 : ω u v = 1 := zmod_two_eq_one_of_ne_zero huv
+  · have huv1 : ω u v = 1 := zmod_two_eq_one huv
     obtain ⟨c, hc⟩ := mem_span_singleton.mp (hd.add_add_mem_span hω hnd h6 huv1)
     have h1 : e (u + v) + e u + e v =
         c • (u + v) + (ω (e v) u + ω (e u) u + ω (e u) v) • u := by

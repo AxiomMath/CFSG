@@ -2,17 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorSuzukiFamilyOrderIdentity
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
 namespace CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator
 
 open CFSG.BenderSuzuki.MatrixGroups
-
-theorem suzuki_twist_order_square (m : ℕ) :
-    (2 ^ (m + 1)) ^ 2 = 2 * 2 ^ (2 * m + 1) := by
-  rw [← pow_mul, show (m + 1) * 2 = (2 * m + 1) + 1 by omega, pow_succ]
-  ring
 
 theorem full_degree_sum_product_order_roots (q R s r : ℕ)
     (hRsq : R ^ 2 = 2 * q) (hRq : R ≤ q)

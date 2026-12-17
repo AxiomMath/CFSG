@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLCaseA
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLConfig
 public import CFSG.LocalAnalysis.ComponentInitial.LinearIsometry
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,8 +26,8 @@ variable {G : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V)}
 
 theorem apply_eq_apply (hno : NoDihedralPair G) {φ ψ : Dual (ZMod 2) V} {a b : V} (ha : a ≠ 0)
     (hb : b ≠ 0) (hφ : φ ≠ 0) (hψ : ψ ≠ 0) (hφa : InG G φ a) (hψb : InG G ψ b) : φ b = ψ a := by
-  rcases zmod2_eq_zero_or_one (φ b) with h1 | h1 <;>
-    rcases zmod2_eq_zero_or_one (ψ a) with h2 | h2
+  rcases zmod2_cases (φ b) with h1 | h1 <;>
+    rcases zmod2_cases (ψ a) with h2 | h2
   · rw [h1, h2]
   · exact (hno ψ φ b a hb hφ hψb hφa h2 h1).elim
   · exact (hno φ ψ a b ha hψ hφa hψb h1 h2).elim
@@ -106,7 +107,7 @@ theorem exists_symplectic_form [FiniteDimensional (ZMod 2) V] (hgen : GenByTrans
     | zero => simp
     | add x y _ _ hx hy =>
       simp only [map_add, LinearMap.add_apply, hx, hy, zero_add, add_zero, hcomm y x]
-      exact zmod2_scalar_add_self _
+      exact two_add_self _
     | smul c x _ hx => simp only [map_smul, LinearMap.smul_apply, hx, smul_zero]
   have hF4 : ∀ (ψ : Dual (ZMod 2) V) (a : V), a ≠ 0 → ψ ≠ 0 → InG G ψ a → ψ = F a := by
     intro ψ a ha hψ hψa
@@ -218,7 +219,7 @@ theorem exists_preConfig [FiniteDimensional (ZMod 2) V] (hgen : GenByTransvectio
     refine ⟨fun h0 => ?_, f u + f v, fun h0 => ?_, h⟩
     · have huv' : u = v := by
         have := congrArg (· + v) h0
-        simpa [add_assoc, zmod2_add_self] using this
+        simpa [add_assoc, f2_add_self] using this
       rw [huv', halt] at huv
       exact zero_ne_one huv
     · have := LinearMap.congr_fun h0 u
@@ -232,12 +233,12 @@ theorem exists_preConfig [FiniteDimensional (ZMod 2) V] (hgen : GenByTransvectio
       isGInvariant_of_forall hF4 hgen fun d hd w hw hdw => by
         obtain ⟨p, hp, hdp⟩ : ∃ p ∈ ℓ, f d p = 1 := by
           by_contra hno'
-          have := hvanish ℓ d (fun p hp => (zmod2_eq_zero_or_one _).resolve_right
+          have := hvanish ℓ d (fun p hp => (zmod2_cases _).resolve_right
             fun h => hno' ⟨p, hp, h⟩) w hw
           rw [this] at hdw
           exact zero_ne_one hdw
         have hpd := hcl' d hd p hp hdp
-        rw [show d = (p + d) + p by rw [add_comm p d, add_assoc, zmod2_add_self, add_zero]]
+        rw [show d = (p + d) + p by rw [add_comm p d, add_assoc, f2_add_self, add_zero]]
         exact add_mem (subset_span hpd) (subset_span hp)
     have htop : span (ZMod 2) ℓ = ⊤ := by
       refine (hirr _ hinv).resolve_left fun h => ?_
@@ -249,11 +250,11 @@ theorem exists_preConfig [FiniteDimensional (ZMod 2) V] (hgen : GenByTransvectio
     obtain ⟨p, hp, hdp⟩ : ∃ p ∈ ℓ, f d p = 1 := by
       by_contra hno'
       refine hd.1 (hnd d fun v => ?_)
-      exact hvanish ℓ d (fun p hp => (zmod2_eq_zero_or_one _).resolve_right
+      exact hvanish ℓ d (fun p hp => (zmod2_cases _).resolve_right
         fun h => hno' ⟨p, hp, h⟩) v (htop ▸ mem_top)
     have hpd := hcl' d hd p hp hdp
     have hpdp := hcl' p (hℓD hp) (p + d) hpd (by
       rw [map_add, halt, zero_add, hcomm, hdp])
-    rwa [add_comm p d, add_assoc, zmod2_add_self, add_zero] at hpdp
+    rwa [add_comm p d, add_assoc, f2_add_self, add_zero] at hpdp
 
 end CFSG.ComponentClassification.OutcomeLocal

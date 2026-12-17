@@ -288,7 +288,7 @@ theorem kernelRoots_eq_componentRoots_of_E7_e6
         rw [hPsi]
         exact ⟨alpha, halpha, rfl⟩
       have hz : iform beta (v • alpha) = 0 :=
-        iform_eq_zero_of_mem_componentRoots hji hbj hai
+        LieType.Chevalley.iform_eq_zero_of_ne_class hji hbj hai
       calc iform (v⁻¹ • beta) alpha
           = iform (v • (v⁻¹ • beta)) (v • alpha) := (iform_smul v _ _).symm
         _ = 0 := by simpa only [smul_inv_smul] using hz

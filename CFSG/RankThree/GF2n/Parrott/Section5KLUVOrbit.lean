@@ -354,14 +354,6 @@ private theorem card_eq_card_inf_mul_card_range_kl (E : Subgroup G) (hE : E ≤ 
   rw [hker] at h
   exact h.symm
 
-private theorem card_centralizer_s1s2inv_kl :
-    Nat.card (Subgroup.centralizer ({(⟨sigma1, sigma1_mem_A⟩ : A45) * s2A⁻¹} : Set A45)) =
-      108 := by
-  have hm : sigma1 * sigma2⁻¹ ∈ QA45.originalSubgroup :=
-    QA45.originalSubgroup.mul_mem sigma1_mem_A (QA45.originalSubgroup.inv_mem sigma2_mem_A)
-  exact (card_centralizer_QA45_eq_filter (sigma1 * sigma2⁻¹) hm).trans
-    Certificates.certificate946005.centralizer_sigma1sigma2inv
-
 private theorem card_le_four_of_isPGroup_le_centralizer_kl (T : Subgroup A45)
     (hT : IsPGroup 2 T)
     (hle : T ≤ Subgroup.centralizer ({(⟨sigma1, sigma1_mem_A⟩ : A45) * s2A⁻¹} : Set A45)) :
@@ -372,7 +364,7 @@ private theorem card_le_four_of_isPGroup_le_centralizer_kl (T : Subgroup A45)
       have h2 := Subgroup.card_subgroup_dvd_card
         (T.subgroupOf (Subgroup.centralizer ({(⟨sigma1, sigma1_mem_A⟩ : A45) * s2A⁻¹} : Set A45)))
       rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at h2
-    rwa [card_centralizer_s1s2inv_kl] at h1
+    rwa [card_centralizer_s1s2inv] at h1
   obtain ⟨n, hn⟩ := IsPGroup.exists_card_eq (p := 2) hT
   rw [hn] at hdvd ⊢
   have h3 : ¬ (3 ≤ n) := by

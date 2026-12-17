@@ -4,6 +4,8 @@ public import CFSG.RankThree.Literature.FSmithForm
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -34,7 +36,7 @@ theorem le_N : D.Q₁ ≤ D.N := le_normalizer
 theorem QN_normal : D.QN.Normal := normal_in_normalizer
 
 theorem QN_extraspecial : IsExtraspecialPGroup 2 D.QN :=
-  CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     (subgroupOfEquivOfLe D.le_N).symm D.extraspecial
 
 instance instModuleQt : Module (ZMod 2) (Additive (Group.Abelianization D.QN)) :=
@@ -388,7 +390,7 @@ theorem exists_mem_of_ρ_eq_one {g : D.N} (hg : D.ρ g = 1) :
       polar_extraspecialQuadForm_apply] at h
     have h' : ind ⁅c, x⁆ = ind (conjAut hQn g x * x⁻¹) := h
     by_contra hne
-    have hc1 := commutatorElement_mem_center hQ c x
+    have hc1 := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ c x
     by_cases ha : conjAut hQn g x * x⁻¹ = 1
     · rw [ha, ind_one, ind_eq_zero_iff] at h'
       exact hne (ha.trans h'.symm)

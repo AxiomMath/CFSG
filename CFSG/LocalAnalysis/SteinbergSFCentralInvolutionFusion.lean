@@ -5,6 +5,16 @@ public import CFSG.LocalAnalysis.SteinbergCCSymplecticFourCenterFusion
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionKernel
 public import CFSG.Adapters.Involutions
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -18,50 +28,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_commute {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
-    H ≤ normalizer (K : Set G) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rwa [hc x hx y hy, mul_inv_cancel_right]
-  · intro hy
-    have h1 := hc x hx _ hy
-    have h2 : x * y * x⁻¹ = y := mul_left_cancel (a := x) (by rw [h1]; group)
-    rwa [h2] at hy
-
-theorem mem_sup_of_commute {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {g : G} :
-    g ∈ H ⊔ K ↔ ∃ x ∈ H, ∃ y ∈ K, x * y = g := by
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right H K (le_normalizer_of_commute hc),
-    Set.mem_mul]
-  simp only [SetLike.mem_coe]
-
-theorem card_sup_of_commute [Finite G] {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x)
-    (hHK : H ⊓ K = ⊥) : Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
-  let f : H × K →* G := H.subtype.noncommCoprod K.subtype (fun x y => hc x x.2 y y.2)
-  have hf : ∀ (x : H) (y : K), f (x, y) = (x : G) * y := fun x y =>
-    MonoidHom.noncommCoprod_apply _ _ _ _
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨x, y⟩ h
-    rw [hf] at h
-    have hx : (x : G) = (y : G)⁻¹ := eq_inv_of_mul_eq_one_left h
-    have hxK : (x : G) ∈ H ⊓ K := ⟨x.2, by rw [hx]; exact K.inv_mem y.2⟩
-    rw [hHK, mem_bot] at hxK
-    have hy : (y : G) = 1 := by rw [hxK, one_mul] at h; exact h
-    exact Prod.ext (Subtype.ext hxK) (Subtype.ext hy)
-  have hrange : f.range = H ⊔ K := by
-    ext g
-    rw [mem_sup_of_commute hc]
-    constructor
-    · rintro ⟨⟨x, y⟩, rfl⟩
-      exact ⟨x, x.2, y, y.2, (hf x y).symm⟩
-    · rintro ⟨x, hx, y, hy, rfl⟩
-      exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), hf _ _⟩
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem rank_le_rank_ker_add_rank_range {A B : Type*} [Group A] [Finite A] [Group B]
     [Finite B] (f : A →* B) : Group.rank A ≤ Group.rank f.ker + Group.rank f.range := by
@@ -91,8 +57,8 @@ theorem two_mul_card_le_two_pow_rank_sup [Finite G] {E : Subgroup G} {y : G}
     exact (hcY' x hx k).eq
   have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨x, hx, z, hz, rfl⟩ := (mem_sup_of_commute hcY).mp ha
-    obtain ⟨x', hx', z', hz', rfl⟩ := (mem_sup_of_commute hcY).mp hb
+    obtain ⟨x, hx, z, hz, rfl⟩ := (mem_sup_iff_of_comm hcY).mp ha
+    obtain ⟨x', hx', z', hz', rfl⟩ := (mem_sup_iff_of_comm hcY).mp hb
     obtain ⟨k, rfl⟩ := hz
     obtain ⟨k', rfl⟩ := hz'
     have h1 : Commute x x' := hEc x hx x' hx'
@@ -107,7 +73,7 @@ theorem two_mul_card_le_two_pow_rank_sup [Finite G] {E : Subgroup G} {y : G}
     intro q
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective q
     rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, hN, mem_subgroupOf]
-    obtain ⟨x, hx, z, hz, hxz⟩ := (mem_sup_of_commute hcY).mp b.2
+    obtain ⟨x, hx, z, hz, hxz⟩ := (mem_sup_iff_of_comm hcY).mp b.2
     obtain ⟨k, rfl⟩ := hz
     refine ⟨k, ?_⟩
     simp only [coe_mul, ← hxz]
@@ -118,9 +84,9 @@ theorem two_mul_card_le_two_pow_rank_sup [Finite G] {E : Subgroup G} {y : G}
     Group.rank_le_of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
   have hcardQ := two_pow_rank_eq_card_of_sq hsq
   have hBcard : Nat.card B = Nat.card E * orderOf y := by
-    rw [hB, card_sup_of_commute hcY hEY, Nat.card_zpowers]
+    rw [hB, Quasithin.H13.S126L26.card_sup_of_comm hcY hEY, Nat.card_zpowers]
   have hNcard : Nat.card N * 2 = orderOf y := by
-    have hle : zpowers (y ^ 2) ≤ B := zpowers_le.mpr (mem_sup_right (pow_mem (mem_zpowers y) 2))
+    have hle : zpowers (y ^ 2) ≤ B := zpowers_le.mpr (Subgroup.mem_sup_right (pow_mem (mem_zpowers y) 2))
     rw [hN, Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv, Nat.card_zpowers,
       orderOf_pow_of_dvd two_ne_zero hy, Nat.div_mul_cancel hy]
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
@@ -219,14 +185,6 @@ theorem card_pull (φ : L ≃* X) (S : Subgroup X) : Nat.card (pull φ S) = Nat.
 theorem pull_bot (φ : L ≃* X) : pull φ (⊥ : Subgroup X) = ⊥ := by
   rw [pull, comap_equiv_eq_map_symm', Subgroup.map_bot, Subgroup.map_bot]
 
-theorem mem_center_map_iff {H : Subgroup G} {x : G} :
-    x ∈ (center H).map H.subtype ↔ x ∈ H ∧ ∀ y ∈ H, y * x = x * y := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, fun y hy => congrArg Subtype.val (mem_center_iff.mp hz ⟨y, hy⟩)⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, mem_center_iff.mpr fun y => Subtype.ext (h y y.2), rfl⟩
-
 end Pull
 
 section Model
@@ -245,7 +203,7 @@ theorem center_pull_antiUnipotent {G : Type*} [Group G] {L : Subgroup G} (φ : L
     (center (pull φ (antiUnipotent K))).map (pull φ (antiUnipotent K)).subtype =
       pull φ (antiUnipotentCenter K) := by
   ext x
-  rw [mem_center_map_iff, mem_pull, mem_pull]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype, mem_pull, mem_pull]
   constructor
   · rintro ⟨⟨hxL, hxU⟩, h⟩
     refine ⟨hxL, (mem_antiUnipotentCenter_iff_central _).mpr ⟨hxU, fun u hu => ?_⟩⟩
@@ -291,18 +249,6 @@ theorem subAct_inv_mul (φ : L ≃* X) {H : Subgroup G} (h : H ≤ normalizer (L
 
 end SubAct
 
-theorem eq_of_orderOf_eq_two_of_isCyclic {Y : Type*} [Group Y] [Finite Y] [IsCyclic Y]
-    {x y : Y} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  have := Fintype.ofFinite Y
-  have hd : 2 ∣ Fintype.card Y := hx ▸ orderOf_dvd_card
-  have h := IsCyclic.card_orderOf_eq_totient hd
-  rw [Nat.totient_two] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  have hxa : x ∈ ({a} : Finset Y) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  have hya : y ∈ ({a} : Finset Y) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  rw [Finset.mem_singleton] at hxa hya
-  rw [hxa, hya]
-
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain CFSG.QuasithinUnique.Setup.X7b
 
 theorem eq_one_of_mem_centralizer {G : Type*} [Group G] {L : Subgroup G} {K : Type} [Field K]
@@ -315,19 +261,6 @@ theorem eq_one_of_mem_centralizer {G : Type*} [Group G] {L : Subgroup G} {K : Ty
     exact Subtype.ext (mem_centralizer_iff.mp hxC _ (φ.symm a).2).symm
   have := congrArg Subtype.val (φ.map_eq_one_iff.mp h)
   exact this
-
-theorem conj_mem_centralizer_of_mem_normalizer {G : Type*} [Group G] {L : Subgroup G} {h x : G}
-    (hh : h ∈ normalizer (L : Set G)) (hx : x ∈ centralizer (L : Set G)) :
-    h * x * h⁻¹ ∈ centralizer (L : Set G) := by
-  rw [mem_centralizer_iff] at hx ⊢
-  intro l hl
-  have hl' : h⁻¹ * l * h ∈ L := by
-    have := (mem_normalizer_iff.mp (inv_mem hh) l).mp hl
-    simpa using this
-  have hc := hx _ hl'
-  calc l * (h * x * h⁻¹) = h * ((h⁻¹ * l * h) * x) * h⁻¹ := by group
-    _ = h * (x * (h⁻¹ * l * h)) * h⁻¹ := by rw [hc]
-    _ = h * x * h⁻¹ * l := by group
 
 structure Setup {G : Type} [Group G] (L : Subgroup G) (K : Type) [Field K] (n : ℕ)
     (φ : L ≃* antiSp K) (TG : Subgroup G) (t : G) : Prop where
@@ -389,7 +322,7 @@ theorem eq_t_of_mem_T [Finite G] (hS : Setup L K n φ TG t) {x : G} (hx : x ∈ 
     (h2 : orderOf x = 2) :
     x = t := by
   have := hS.T_cyclic
-  exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic (x := (⟨x, hx⟩ : TG))
+  exact congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic (x := (⟨x, hx⟩ : TG))
     (y := ⟨t, hS.t_mem⟩) (by rwa [orderOf_mk]) (by rw [orderOf_mk]; exact hS.order_t))
 
 theorem comm_P_T [CharP K 2] (hS : Setup L K n φ TG t) {x y : G} (hx : x ∈ pull φ (antiUnipotent K))
@@ -399,7 +332,7 @@ theorem comm_P_T [CharP K 2] (hS : Setup L K n φ TG t) {x y : G} (hx : x ∈ pu
 theorem mem_Q [CharP K 2] (hS : Setup L K n φ TG t) {x : G} :
     x ∈ pull φ (antiUnipotent K) ⊔ TG ↔
       ∃ p ∈ pull φ (antiUnipotent K), ∃ c ∈ TG, p * c = x :=
-  mem_sup_of_commute fun _ hp _ hc => hS.comm_P_T hp hc
+  mem_sup_iff_of_comm fun _ hp _ hc => hS.comm_P_T hp hc
 
 theorem Q_le_C [CharP K 2] (hS : Setup L K n φ TG t) :
     pull φ (antiUnipotent K) ⊔ TG ≤ centralizer ({t} : Set G) :=
@@ -414,7 +347,7 @@ theorem PG_two [Finite K] [CharP K 2] (hS : Setup L K n φ TG t) :
 theorem Q_two [Finite K] [CharP K 2] (hS : Setup L K n φ TG t) :
     IsPGroup 2 (pull φ (antiUnipotent K) ⊔ TG : Subgroup G) :=
   hS.PG_two.to_sup_of_normal_right' hS.T_two
-    (le_normalizer_of_commute fun _ hp _ hc => hS.comm_P_T hp hc)
+    (shift_le_normalizer_of_comm fun _ hp _ hc => hS.comm_P_T hp hc)
 
 theorem image_two (hS : Setup L K n φ TG t) {R : Subgroup G}
     (hRC : R ≤ centralizer ({t} : Set G)) (hR : IsPGroup 2 R) :
@@ -427,7 +360,7 @@ theorem inner_le_image [CharP K 2] (hS : Setup L K n φ TG t) {R : Subgroup G}
       (R.subgroupOf (centralizer ({t} : Set G))).map (subAct φ hS.cent_le) := by
   rintro _ ⟨u, hu, rfl⟩
   have hl : ((φ.symm u : L) : G) ∈ pull φ (antiUnipotent K) := symm_mem_pull.mpr hu
-  refine ⟨⟨_, hRC (hQR (mem_sup_left hl))⟩, mem_subgroupOf.mpr (hQR (mem_sup_left hl)), ?_⟩
+  refine ⟨⟨_, hRC (hQR (Subgroup.mem_sup_left hl))⟩, mem_subgroupOf.mpr (hQR (Subgroup.mem_sup_left hl)), ?_⟩
   rw [subAct_of_eq φ hS.cent_le (l := φ.symm u) rfl, MulEquiv.apply_symm_apply]
 
 theorem mem_Q_of_act [CharP K 2] (hS : Setup L K n φ TG t) (x : centralizer ({t} : Set G))
@@ -440,7 +373,7 @@ theorem mem_Q_of_act [CharP K 2] (hS : Setup L K n φ TG t) (x : centralizer ({t
     hS.mem_T h0 (mul_mem (inv_mem (hS.L_le (φ.symm u).2)) x.2)
   have h2 : (x : G) = ((φ.symm u : L) : G) * (((φ.symm u : L) : G)⁻¹ * x) := by group
   rw [h2]
-  exact mul_mem (mem_sup_left (symm_mem_pull.mpr hu)) (mem_sup_right h1)
+  exact mul_mem (Subgroup.mem_sup_left (symm_mem_pull.mpr hu)) (Subgroup.mem_sup_right h1)
 
 theorem rank_bound [Finite G] [Finite K] [CharP K 2]
     (hS : Setup L K n φ TG t) {R : Subgroup G} (hRC : R ≤ centralizer ({t} : Set G))
@@ -505,8 +438,8 @@ theorem rank_radical_mul [Finite G] [Finite K] [CharP K 2]
     exact congrArg Subtype.val h
   have hcomm : IsMulCommutative (pull φ A ⊔ TG : Subgroup G) := by
     refine isMulCommutative_iff_of_setLike.mpr fun a ha b hb => ?_
-    obtain ⟨x, hx, z, hz, rfl⟩ := (mem_sup_of_commute hc).mp ha
-    obtain ⟨x', hx', z', hz', rfl⟩ := (mem_sup_of_commute hc).mp hb
+    obtain ⟨x, hx, z, hz, rfl⟩ := (mem_sup_iff_of_comm hc).mp ha
+    obtain ⟨x', hx', z', hz', rfl⟩ := (mem_sup_iff_of_comm hc).mp hb
     exact (Commute.mul_left (Commute.mul_right (hAc' x hx x' hx') (hc x hx z' hz'))
       (Commute.mul_right (hc x' hx' z hz).symm (hS.comm_T hz hz'))).eq
   have hle : pull φ A ⊔ TG ≤ pull φ (antiUnipotent K) ⊔ TG := sup_le_sup_right (pull_mono φ hAU) _
@@ -592,7 +525,7 @@ theorem exists_conj_mem_C [Finite G] [Finite K] [CharP K 2] (hS : Setup L K n φ
   set RG := (R : Subgroup C).map C.subtype with hRG
   have hRGC : RG ≤ C := map_subtype_le _
   have htRG : t ∈ RG :=
-    ⟨⟨t, hS.T_le_C hS.t_mem⟩, hQR (mem_subgroupOf.mpr (mem_sup_right hS.t_mem)), rfl⟩
+    ⟨⟨t, hS.T_le_C hS.t_mem⟩, hQR (mem_subgroupOf.mpr (Subgroup.mem_sup_right hS.t_mem)), rfl⟩
   obtain ⟨S, hRS⟩ := (R.isPGroup.map C.subtype).exists_le_sylow
   have hleR : R ≤ (S : Subgroup G).subgroupOf C :=
     fun x hx => mem_subgroupOf.mpr (hRS ⟨x, hx, rfl⟩)
@@ -608,7 +541,7 @@ theorem exists_conj_mem_C [Finite G] [Finite K] [CharP K 2] (hS : Setup L K n φ
       have : (⟨x, hx⟩ : (S : Subgroup G)) ∈ RG.subgroupOf S := htop ▸ mem_top _
       exact this
     have := S.isPGroup.isNilpotent
-    obtain ⟨m, hm, hmR⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨m, hm, hmR⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent _ hlt)
     have h1 : (m : G)⁻¹ * t * m ∈ RG := by
       have := (mem_normalizer_iff.mp (inv_mem hm) ⟨t, hRS htRG⟩).mp (mem_subgroupOf.mpr htRG)
@@ -640,8 +573,8 @@ theorem exists_conj_mem_C [Finite G] [Finite K] [CharP K 2] (hS : Setup L K n φ
 theorem commutator_mem_L [Finite G] (hS : Setup L K n φ TG t) {x y : G} (hx : x ∈ L ⊔ TG)
     (hy : y ∈ L ⊔ TG) : ⁅x, y⁆ ∈ L := by
   have hc : ∀ a ∈ L, ∀ b ∈ TG, a * b = b * a := fun a ha b hb => hS.comm_L_T ha hb
-  obtain ⟨l, hl, a, ha, rfl⟩ := (mem_sup_of_commute hc).mp hx
-  obtain ⟨l', hl', a', ha', rfl⟩ := (mem_sup_of_commute hc).mp hy
+  obtain ⟨l, hl, a, ha, rfl⟩ := (mem_sup_iff_of_comm hc).mp hx
+  obtain ⟨l', hl', a', ha', rfl⟩ := (mem_sup_iff_of_comm hc).mp hy
   have hal' : Commute a l' := (hc l' hl' a ha).symm
   have haa' : Commute a a' := hS.comm_T ha ha'
   have ha'l : a' * l⁻¹ = l⁻¹ * a' := (hc _ (inv_mem hl) a' ha').symm
@@ -682,7 +615,7 @@ theorem derivedSeries_two_le [Finite G] [Finite K] [CharP K 2]
     have e : ((⁅a, b⁆ : C) : G) =
         ((φ.symm c : L) : G) * (((φ.symm c : L) : G)⁻¹ * ((⁅a, b⁆ : C) : G)) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (φ.symm c).2) (mem_sup_right hT)
+    exact mul_mem (Subgroup.mem_sup_left (φ.symm c).2) (Subgroup.mem_sup_right hT)
   have h2 : Subgroup.derivedSeries C 2 ≤ L.subgroupOf C := by
     rw [Subgroup.derivedSeries_succ, commutator_le]
     intro a ha b hb
@@ -847,7 +780,7 @@ theorem ZP_le_PG [CharP K 2] :
 
 theorem comm_P_ZP [CharP K 2] {p z : G} (hp : p ∈ pull φ (antiUnipotent K))
     (hz : z ∈ pull φ (antiUnipotentCenter K)) : p * z = z * p := by
-  rw [← center_pull_antiUnipotent φ, mem_center_map_iff] at hz
+  rw [← center_pull_antiUnipotent φ, Quasithin.SteinbergBQ.mem_map_center_subtype] at hz
   exact hz.2 p hp
 
 theorem ZP_mul_self [CharP K 2] {z : G} (hz : z ∈ pull φ (antiUnipotentCenter K)) :
@@ -861,8 +794,8 @@ theorem mul_mem_ZQ [CharP K 2] (hS : Setup L K n φ TG t) [Finite G] {z c : G}
     (hz : z ∈ pull φ (antiUnipotentCenter K)) (hc : c ∈ TG) :
     z * c ∈ (center ↥(pull φ (antiUnipotent K) ⊔ TG)).map
       (pull φ (antiUnipotent K) ⊔ TG).subtype := by
-  rw [mem_center_map_iff]
-  refine ⟨mul_mem (mem_sup_left (ZP_le_PG hz)) (mem_sup_right hc), fun y hy => ?_⟩
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
+  refine ⟨mul_mem (Subgroup.mem_sup_left (ZP_le_PG hz)) (Subgroup.mem_sup_right hc), fun y hy => ?_⟩
   obtain ⟨p, hp, d, hd, rfl⟩ := hS.mem_Q.mp hy
   have h1 : Commute p z := comm_P_ZP hp hz
   have h2 : Commute p c := hS.comm_P_T hp hc
@@ -874,13 +807,13 @@ theorem exists_of_mem_ZQ [CharP K 2] (hS : Setup L K n φ TG t) {x : G}
     (hx : x ∈ (center ↥(pull φ (antiUnipotent K) ⊔ TG)).map
       (pull φ (antiUnipotent K) ⊔ TG).subtype) :
     ∃ z ∈ pull φ (antiUnipotentCenter K), ∃ c ∈ TG, z * c = x := by
-  rw [mem_center_map_iff] at hx
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype] at hx
   obtain ⟨hxQ, hxc⟩ := hx
   obtain ⟨p, hp, c, hc, rfl⟩ := hS.mem_Q.mp hxQ
   refine ⟨p, ?_, c, hc, rfl⟩
-  rw [← center_pull_antiUnipotent φ, mem_center_map_iff]
+  rw [← center_pull_antiUnipotent φ, Quasithin.SteinbergBQ.mem_map_center_subtype]
   refine ⟨hp, fun y hy => ?_⟩
-  have h1 := hxc y (mem_sup_left hy)
+  have h1 := hxc y (Subgroup.mem_sup_left hy)
   have h2 : y * c = c * y := hS.comm_P_T hy hc
   have h3 : y * p * c = p * y * c := by
     calc y * p * c = y * (p * c) := mul_assoc _ _ _
@@ -888,17 +821,6 @@ theorem exists_of_mem_ZQ [CharP K 2] (hS : Setup L K n φ TG t) {x : G}
       _ = p * (c * y) := mul_assoc _ _ _
       _ = p * y * c := by rw [← h2, mul_assoc]
   exact mul_right_cancel h3
-
-theorem conj_mem_center {Q : Subgroup G} {g : G} (hg : g ∈ normalizer (Q : Set G)) {x : G}
-    (hx : x ∈ (center Q).map Q.subtype) : g * x * g⁻¹ ∈ (center Q).map Q.subtype := by
-  rw [mem_center_map_iff] at hx ⊢
-  refine ⟨(mem_normalizer_iff.mp hg x).mp hx.1, fun y hy => ?_⟩
-  have hy' : g⁻¹ * y * g ∈ Q :=
-    (mem_normalizer_iff.mp hg _).mpr (by simpa [mul_assoc] using hy)
-  have h := hx.2 _ hy'
-  calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-    _ = g * x * g⁻¹ * y := by group
 
 theorem exists_conj_mem_ZQ [Finite G] [Finite K] [CharP K 2]
     (hS : Setup L K n φ TG t) (hO : CFSG.oddCore G = ⊥) (hLn : ¬ L.Normal) :
@@ -978,37 +900,6 @@ theorem exists_abelian_generators [Finite G] [Finite K] [CharP K 2]
   refine ⟨_, _, hB1c, hB2c, hB1r, hB2r, ?_⟩
   rw [← sup_sup_distrib_right, ← pull_sup, ← antiUnipotent_eq_radA1_sup_radA2]
 
-theorem exists_conj_le_sylow [Finite G] {H : Subgroup G} (R : Sylow 2 H) {X : Subgroup G}
-    (hXH : X ≤ H) (hX : IsPGroup 2 X) :
-    ∃ c ∈ H, ∀ y ∈ X, c⁻¹ * y * c ∈ (R : Subgroup H).map H.subtype := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨R', hR'⟩ := (hX.of_equiv (subgroupOfEquivOfLe hXH).symm).exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H R' R
-  refine ⟨((c⁻¹ : H) : G), (c⁻¹ : H).2, fun y hy => ?_⟩
-  have hmem : MulAut.conj c • (⟨y, hXH hy⟩ : H) ∈ ((c • R' : Sylow 2 H) : Subgroup H) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ (hR' (mem_subgroupOf.mpr hy))
-  rw [hc] at hmem
-  refine ⟨_, hmem, ?_⟩
-  simp [MulAut.smul_def, MulAut.conj_apply]
-
-theorem mem_normalizer_of_conj_le [Finite G] {Q : Subgroup G} {g : G}
-    (h : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) : g ∈ normalizer (Q : Set G) := by
-  have hle : Q.map (MulAut.conj g).toMonoidHom ≤ Q := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact h q hq
-  have heq : Q.map (MulAut.conj g).toMonoidHom = Q := eq_of_le_of_card_ge hle
-    (by rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro q
-  refine ⟨h q, fun hq => ?_⟩
-  rw [← heq] at hq
-  obtain ⟨q', hq', hqq⟩ := hq
-  have : q' = q := by
-    have h1 : g * q' * g⁻¹ = g * q * g⁻¹ := hqq
-    simpa using h1
-  rwa [← this]
-
 theorem mem_conj_normalizer [Finite G] [Finite K] [CharP K 2]
     (hS : Setup L K n φ TG t) {h₀ : G}
     (hsZ : h₀⁻¹ * t * h₀ ∈ (center ↥(pull φ (antiUnipotent K) ⊔ TG)).map
@@ -1033,13 +924,13 @@ theorem mem_conj_normalizer [Finite G] [Finite K] [CharP K 2]
       _ = h₀ * (s * r) * h₀⁻¹ := by rw [hr']
       _ = t * (h₀ * r * h₀⁻¹) := by rw [hs]; group
   have hX2 : IsPGroup 2 X := (hRG2.to_le inf_le_left).map _
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_sylow R hXC hX2
+  obtain ⟨c, hcC, hc⟩ := OddStandard.SmallF3.Omega.exists_conj_le_sylow_of_isPGroup R hXC hX2
   set g₁ := h₀⁻¹ * c with hg₁
   have hQ1 : ∀ q ∈ Q, g₁⁻¹ * q * g₁ ∈ RG := by
     intro q hq
     have hqs : q ∈ centralizer ({s} : Set G) := by
       rw [mem_centralizer_singleton_iff]
-      exact ((mem_center_map_iff.mp hsZ).2 q hq)
+      exact ((Quasithin.SteinbergBQ.mem_map_center_subtype.mp hsZ).2 q hq)
     have h1 := hc (h₀ * q * h₀⁻¹) ⟨q, ⟨hQRG hq, hqs⟩, rfl⟩
     have e : g₁⁻¹ * q * g₁ = c⁻¹ * (h₀ * q * h₀⁻¹) * c := by rw [hg₁]; group
     rw [e]
@@ -1065,7 +956,7 @@ theorem mem_conj_normalizer [Finite G] [Finite K] [CharP K 2]
   have hQQ : Q ≤ Q.comap (MulAut.conj g₁⁻¹).toMonoidHom := by
     have h := sup_le (key _ hBQ1 hB1c hB1r) (key _ hBQ2 hB2c hB2r)
     rwa [hB] at h
-  have hm : g₁⁻¹ ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_le fun q hq => by
+  have hm : g₁⁻¹ ∈ normalizer (Q : Set G) := mem_normalizer_of_forall_conj_mem fun q hq => by
     have := hQQ hq
     simpa using this
   refine ⟨g₁⁻¹, hm, ?_⟩
@@ -1099,7 +990,7 @@ theorem T_eq_zpowers [Finite G] [Finite K] [CharP K 2]
     obtain ⟨m, hm, hgm⟩ := hS.mem_conj_normalizer hsZ
     have hyZ := hS.mul_mem_ZQ (one_mem _) hyT
     rw [one_mul] at hyZ
-    have hy' := conj_mem_center (inv_mem hm) hyZ
+    have hy' := conj_mem_center_map (inv_mem hm) hyZ
     rw [inv_inv] at hy'
     obtain ⟨z, hz, c, hc, hzc⟩ := hS.exists_of_mem_ZQ hy'
     have hzc' : z * c = c * z := (hS.comm_P_T (ZP_le_PG hz) hc)
@@ -1171,7 +1062,7 @@ theorem sq_set_eq [Finite G] [CharP K 2] (hS : Setup L K n φ TG t) (hT : TG = z
     calc p * p = p * p * (t ^ j * t ^ j) := by rw [hcc, mul_one]
       _ = p * t ^ j * (p * t ^ j) := (Commute.mul_mul_mul_comm hpt.symm p (t ^ j)).symm
   · rintro ⟨_, ⟨h, hh, rfl⟩, rfl⟩
-    refine ⟨((φ.symm h : L) : G), mem_sup_left (symm_mem_pull.mpr hh), ?_⟩
+    refine ⟨((φ.symm h : L) : G), Subgroup.mem_sup_left (symm_mem_pull.mpr hh), ?_⟩
     simp
 
 theorem closure_sq_eq [Finite G] [Finite K] [CharP K 2] (hS : Setup L K n φ TG t)
@@ -1183,18 +1074,6 @@ theorem closure_sq_eq [Finite G] [Finite K] [CharP K 2] (hS : Setup L K n φ TG 
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hS.two_le
   rw [hS.sq_set_eq hT, ← MonoidHom.map_closure, ← pull_eq_map, closure_squares_eq hK2]
-
-theorem conj_mem_closure_sq {Q : Subgroup G} {m : G} (hm : m ∈ normalizer (Q : Set G)) {x : G}
-    (hx : x ∈ closure {x : G | ∃ y ∈ Q, x = y * y}) :
-    m * x * m⁻¹ ∈ closure {x : G | ∃ y ∈ Q, x = y * y} := by
-  have h1 : m * x * m⁻¹ ∈ (closure {x : G | ∃ y ∈ Q, x = y * y}).map
-      (MulAut.conj m).toMonoidHom := ⟨x, hx, rfl⟩
-  rw [MonoidHom.map_closure] at h1
-  refine closure_mono ?_ h1
-  rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-  refine ⟨m * y * m⁻¹, (mem_normalizer_iff.mp hm y).mp hy, ?_⟩
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
 
 theorem conj_not_mem_L [Finite G] [Finite K] [CharP K 2]
     (hS : Setup L K n φ TG t) (hO : CFSG.oddCore G = ⊥) (hLn : ¬ L.Normal) (g : G) :
@@ -1211,7 +1090,7 @@ theorem conj_not_mem_L [Finite G] [Finite K] [CharP K 2]
   obtain ⟨m, hm, hgm⟩ := hS.mem_conj_normalizer hZQ
   have hT := hS.T_eq_zpowers hO hLn
   rw [← hS.closure_sq_eq hT] at hyZ
-  have h1 := conj_mem_closure_sq hm hyZ
+  have h1 := GH74.GLS.Stage2.Signalizer.Odd87.sq_closure_conj hm hyZ
   rw [hgm, show m * (m⁻¹ * t * m) * m⁻¹ = t by group, hS.closure_sq_eq hT] at h1
   exact hS.t_not_mem_L (pull_le φ _ h1)
 
@@ -1237,8 +1116,8 @@ theorem normalizer_center_eq [Finite G] [Finite K] [CharP K 2]
     intro g hg
     rw [mem_normalizer_iff]
     intro x
-    refine ⟨conj_mem_center hg, fun hx => ?_⟩
-    have := conj_mem_center (inv_mem hg) hx
+    refine ⟨conj_mem_center_map hg, fun hx => ?_⟩
+    have := conj_mem_center_map (inv_mem hg) hx
     rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
   apply le_antisymm
   · intro g₂ hg₂
@@ -1257,7 +1136,7 @@ theorem normalizer_center_eq [Finite G] [Finite K] [CharP K 2]
         have hz' : c⁻¹ * z * c ∈ ZQ := by
           have := (mem_normalizer_iff.mp (inv_mem hcN) z).mp hzZ
           simpa using this
-        have h1 := (mem_center_map_iff.mp hz').2 (p * a) hq
+        have h1 := (Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz').2 (p * a) hq
         have h2 : c * (p * a) * c⁻¹ * z = z * (c * (p * a) * c⁻¹) := by
           calc c * (p * a) * c⁻¹ * z = c * ((p * a) * (c⁻¹ * z * c)) * c⁻¹ := by group
             _ = c * ((c⁻¹ * z * c) * (p * a)) * c⁻¹ := by rw [h1]
@@ -1274,7 +1153,7 @@ theorem normalizer_center_eq [Finite G] [Finite K] [CharP K 2]
       have hpP := mem_PG_of_commute (φ := φ) hl hcomm
       have e : c * (p * a) * c⁻¹ = (c * p * c⁻¹) * (c * a * c⁻¹) := by group
       rw [e]
-      exact mul_mem (mem_sup_left hpP) (mem_sup_right ha')
+      exact mul_mem (Subgroup.mem_sup_left hpP) (Subgroup.mem_sup_right ha')
     have htZ : t ∈ ZQ := by
       have := hS.mul_mem_ZQ (one_mem _) hS.t_mem
       rwa [one_mul] at this
@@ -1289,24 +1168,13 @@ theorem normalizer_center_eq [Finite G] [Finite K] [CharP K 2]
         _ = t * (g₂ * m⁻¹) := by group
     have hcN : g₂ * m⁻¹ ∈ normalizer (ZQ : Set G) := mul_mem hg₂ (hNle _ (inv_mem hm))
     have hcQ : g₂ * m⁻¹ ∈ normalizer (Q : Set G) :=
-      mem_normalizer_of_conj_le (hCN _ hcC hcN)
+      mem_normalizer_of_forall_conj_mem (hCN _ hcC hcN)
     have e : g₂ = g₂ * m⁻¹ * m := by group
     rw [e]
     exact mul_mem hcQ hm
   · exact hNle
 
 end Setup
-theorem charP_two_of_card {K : Type} [Field K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
-  have := Fintype.ofFinite K
-  obtain ⟨q, hq⟩ := FiniteField.card K (ringChar K)
-  rw [Nat.card_eq_fintype_card, hq.2] at hK
-  have hdvd : ringChar K ∣ 2 ^ n := hK ▸ dvd_pow_self _ q.ne_zero
-  have h2 : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hq.1 Nat.prime_two).1 (hq.1.dvd_of_dvd_pow hdvd)
-  rw [← h2]
-  exact ringChar.charP K
 
 theorem exists_equiv_pull_eq {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type}
     [Field K] [Finite K] [CharP K 2] (φ : L ≃* antiSp K) (P : Sylow 2 L) :
@@ -1373,7 +1241,7 @@ theorem fusion [Finite G] [Finite K] [CharP K 2]
     constructor
     · rintro ⟨g, hg, rfl⟩
       refine ⟨⟨g, rfl⟩, ?_⟩
-      have := conj_mem_center (inv_mem hg) htZ
+      have := conj_mem_center_map (inv_mem hg) htZ
       rwa [inv_inv] at this
     · rintro ⟨⟨g, rfl⟩, hx⟩
       obtain ⟨m, hm, hgm⟩ := hS.mem_conj_normalizer hx
@@ -1430,7 +1298,7 @@ variable {K : Type} [Field K]
 variable (K) in
 @[expose] def axisOne [CharP K 2] : Subgroup (antiSp K) where
   carrier := {g | ∃ b : K, g = uElt 0 b 0 0}
-  one_mem' := ⟨0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   mul_mem' := by
     rintro _ _ ⟨b, rfl⟩ ⟨b', rfl⟩
     exact ⟨b + b', by rw [uElt_mul]; congr 1 <;> ring⟩
@@ -1441,7 +1309,7 @@ variable (K) in
 variable (K) in
 @[expose] def axisTwo [CharP K 2] : Subgroup (antiSp K) where
   carrier := {g | ∃ c : K, g = uElt 0 0 c 0}
-  one_mem' := ⟨0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   mul_mem' := by
     rintro _ _ ⟨c, rfl⟩ ⟨c', rfl⟩
     exact ⟨c + c', by rw [uElt_mul]; congr 1 <;> ring⟩
@@ -1553,7 +1421,7 @@ theorem antiUnipotentCenter_eq_axis [CharP K 2] :
     have e : uElt (0 : K) b c 0 = uElt 0 b 0 0 * uElt 0 0 c 0 := by
       rw [uElt_mul]; congr 1 <;> ring
     rw [e]
-    exact mul_mem (mem_sup_left ⟨b, rfl⟩) (mem_sup_right ⟨c, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨b, rfl⟩) (Subgroup.mem_sup_right ⟨c, rfl⟩)
   · rintro _ ⟨b, rfl⟩
     exact ⟨b, 0, rfl⟩
   · rintro _ ⟨c, rfl⟩
@@ -1561,7 +1429,7 @@ theorem antiUnipotentCenter_eq_axis [CharP K 2] :
   · rw [eq_bot_iff]
     rintro _ ⟨⟨b, rfl⟩, ⟨c, h⟩⟩
     obtain ⟨-, hb, -, -⟩ := uElt_inj h
-    rw [hb, uElt_zero_eq_one]
+    rw [hb, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     exact one_mem _
 
 theorem card_axis [CharP K 2] : Nat.card (axisOne K) = Nat.card K ∧
@@ -1645,10 +1513,6 @@ theorem swap (h : OrbitHyp t U₁ U₂ W D M) : OrbitHyp t U₂ U₁ W D M where
   big₁ := h.big₂
   big₂ := h.big₁
 
-theorem conj_ne_one {x m : G} (hx : x ≠ 1) : m⁻¹ * x * m ≠ 1 := fun h' => hx (by
-  calc x = m * (m⁻¹ * x * m) * m⁻¹ := by group
-    _ = 1 := by rw [h']; group)
-
 theorem conj_mem_orbit {x : G} (hx : x ∈ {x : G | ∃ m ∈ M, x = m⁻¹ * t * m}) {m : G}
     (hm : m ∈ M) : m⁻¹ * x * m ∈ {x : G | ∃ m ∈ M, x = m⁻¹ * t * m} := by
   obtain ⟨a, ha, rfl⟩ := hx
@@ -1687,8 +1551,8 @@ theorem orbit_A (h : OrbitHyp t U₁ U₂ W D M) {x₀ y₀ : G} (hx₀ : x₀ �
   obtain ⟨m, hm, hm₀⟩ := hO
   obtain ⟨y₁, hy₁, hy₁1, hy₁0⟩ := h.big₂ y₀ hy₀
   have hw : t * (m * (x₀ * y₁) * m⁻¹) ∈ {x : G | ∃ m ∈ M, x = m⁻¹ * t * m} := by
-    have hx' : m * x₀ * m⁻¹ ≠ 1 := by simpa using conj_ne_one (m := m⁻¹) hx₀1
-    have hy' : m * y₁ * m⁻¹ ≠ 1 := by simpa using conj_ne_one (m := m⁻¹) hy₁1
+    have hx' : m * x₀ * m⁻¹ ≠ 1 := by simpa using ShultStronglyClosedTI.PairInvolutionFixedField.conj_ne_one (w := m⁻¹) hx₀1
+    have hy' : m * y₁ * m⁻¹ ≠ 1 := by simpa using ShultStronglyClosedTI.PairInvolutionFixedField.conj_ne_one (w := m⁻¹) hy₁1
     rcases h.M_U m⁻¹ (inv_mem hm) with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · have hxU : m * x₀ * m⁻¹ ∈ U₁ := by simpa using h1 x₀ hx₀
       have hyU : m * y₁ * m⁻¹ ∈ U₂ := by simpa using h2 y₁ hy₁
@@ -1729,13 +1593,13 @@ theorem orbit_B (h : OrbitHyp t U₁ U₂ W D M)
       calc m⁻¹ * (t * y₁) * m = (m⁻¹ * t * m) * (m⁻¹ * y₁ * m) := by group
         _ = t * (x₁ * (m⁻¹ * y₁ * m)) := by rw [← hm₁]; group
     rw [e] at h3
-    exact hB x₁ hx₁ _ (h2 y₁ hy₁) hx₁1 (conj_ne_one hy₁1) h3
+    exact hB x₁ hx₁ _ (h2 y₁ hy₁) hx₁1 (ShultStronglyClosedTI.PairInvolutionFixedField.conj_ne_one hy₁1) h3
   · have h3 := conj_mem_orbit ⟨m, hm, hm₁⟩ hm
     have e : m⁻¹ * (t * x₁) * m = t * (x₁ * (m⁻¹ * x₁ * m)) := by
       calc m⁻¹ * (t * x₁) * m = (m⁻¹ * t * m) * (m⁻¹ * x₁ * m) := by group
         _ = t * (x₁ * (m⁻¹ * x₁ * m)) := by rw [← hm₁]; group
     rw [e] at h3
-    exact hB x₁ hx₁ _ (h1 x₁ hx₁) hx₁1 (conj_ne_one hx₁1) h3
+    exact hB x₁ hx₁ _ (h1 x₁ hx₁) hx₁1 (ShultStronglyClosedTI.PairInvolutionFixedField.conj_ne_one hx₁1) h3
 
 theorem orbit_shapes (h : OrbitHyp t U₁ U₂ W D M) (hMC : ∃ m ∈ M, m⁻¹ * t * m ≠ t) :
     {x : G | ∃ m ∈ M, x = m⁻¹ * t * m} = {x | ∃ u ∈ U₁, x = t * u} ∨
@@ -1743,7 +1607,7 @@ theorem orbit_shapes (h : OrbitHyp t U₁ U₂ W D M) (hMC : ∃ m ∈ M, m⁻¹
       {x : G | ∃ m ∈ M, x = m⁻¹ * t * m} = {x | ∃ w ∈ W, x = t * w} := by
   have hc : ∀ x ∈ U₁, ∀ y ∈ U₂, x * y = y * x := fun x hx y hy => h.comm₁₂ hx hy
   have hdec : ∀ w ∈ W, ∃ x ∈ U₁, ∃ y ∈ U₂, x * y = w := fun w hw =>
-    (mem_sup_of_commute hc).mp (h.W_eq ▸ hw)
+    (mem_sup_iff_of_comm hc).mp (h.W_eq ▸ hw)
   have hOW : ∀ x ∈ {x : G | ∃ m ∈ M, x = m⁻¹ * t * m}, ∃ w ∈ W, x = t * w := by
     rintro _ ⟨m, hm, rfl⟩
     exact ⟨_, h.M_t m hm, by group⟩
@@ -1880,7 +1744,7 @@ theorem conj_mem_axis [Finite G] [Finite K] [CharP K 2]
     (fun h => pull_mono φ axisOne_le_center h) (fun h => pull_mono φ axisTwo_le_center h)
   have hgx : g⁻¹ * x * g ∈ pull φ (antiUnipotentCenter K) := by
     rw [← hS.closure_sq_eq hT] at hxZ ⊢
-    have := conj_mem_closure_sq (inv_mem hg) hxZ
+    have := GH74.GLS.Stage2.Signalizer.Odd87.sq_closure_conj (inv_mem hg) hxZ
     rwa [inv_inv] at this
   rw [hS.mem_axis_iff_not_sq hT hgx]
   rcases (hS.mem_axis_iff_not_sq hT hxZ).mp hx with h1 | h1
@@ -1956,7 +1820,7 @@ theorem diagTorus_le_normalizer [CharP K 2] [Finite G] (hS : Setup L K n φ TG t
     pull φ (diagTorus K) ≤ normalizer ((pull φ (antiUnipotent K) ⊔ TG : Subgroup G) : Set G) := by
   intro d hd
   obtain ⟨δ, hδ, rfl⟩ := eq_symm_of_mem_pull hd
-  refine mem_normalizer_of_conj_le fun q hq => ?_
+  refine mem_normalizer_of_forall_conj_mem fun q hq => ?_
   obtain ⟨p, hp, c, hc, rfl⟩ := hS.mem_Q.mp hq
   obtain ⟨u, hu, rfl⟩ := eq_symm_of_mem_pull hp
   have hconj : δ * u * δ⁻¹ ∈ antiUnipotent K := by
@@ -1973,7 +1837,7 @@ theorem diagTorus_le_normalizer [CharP K 2] [Finite G] (hS : Setup L K n φ TG t
             (hS.comm_L_T (inv_mem (φ.symm δ).2) hc).symm]
       _ = _ := by group
   rw [e]
-  exact mul_mem (mem_sup_left (symm_mem_pull.mpr hconj)) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left (symm_mem_pull.mpr hconj)) (Subgroup.mem_sup_right hc)
 
 theorem orbitHyp [Finite G] [Finite K] [CharP K 2]
     (hS : Setup L K n φ TG t) (hO : CFSG.oddCore G = ⊥) (hLn : ¬ L.Normal) {M : Subgroup G}
@@ -2007,7 +1871,7 @@ theorem orbitHyp [Finite G] [Finite K] [CharP K 2]
       big₁ := ?_
       big₂ := ?_ }
   ·
-    have h1 := conj_mem_center (inv_mem (hMN hm)) htZ
+    have h1 := conj_mem_center_map (inv_mem (hMN hm)) htZ
     rw [inv_inv] at h1
     obtain ⟨z, hz, c, hc, hzc⟩ := hS.exists_of_mem_ZQ h1
     have hc1 : c ≠ 1 := by
@@ -2036,16 +1900,16 @@ theorem orbitHyp [Finite G] [Finite K] [CharP K 2]
     intro x hx y hy hx1 hy1
     obtain ⟨_, ⟨b, rfl⟩, rfl⟩ := eq_symm_of_mem_pull hx
     obtain ⟨_, ⟨b', rfl⟩, rfl⟩ := eq_symm_of_mem_pull hy
-    have hb : b ≠ 0 := fun h => hne1 hx1 (by rw [h, uElt_zero_eq_one])
-    have hb' : b' ≠ 0 := fun h => hne1 hy1 (by rw [h, uElt_zero_eq_one])
+    have hb : b ≠ 0 := fun h => hne1 hx1 (by rw [h, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one])
+    have hb' : b' ≠ 0 := fun h => hne1 hy1 (by rw [h, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one])
     obtain ⟨δ, hδ, hδc⟩ := exists_diagTorus_conj_axisOne hb hb'
     exact ⟨_, symm_mem_pull.mpr hδ, symm_conj hδc⟩
   ·
     intro x hx y hy hx1 hy1
     obtain ⟨_, ⟨c, rfl⟩, rfl⟩ := eq_symm_of_mem_pull hx
     obtain ⟨_, ⟨c', rfl⟩, rfl⟩ := eq_symm_of_mem_pull hy
-    have hc : c ≠ 0 := fun h => hne1 hx1 (by rw [h, uElt_zero_eq_one])
-    have hc' : c' ≠ 0 := fun h => hne1 hy1 (by rw [h, uElt_zero_eq_one])
+    have hc : c ≠ 0 := fun h => hne1 hx1 (by rw [h, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one])
+    have hc' : c' ≠ 0 := fun h => hne1 hy1 (by rw [h, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one])
     obtain ⟨δ, hδ, hδc⟩ := exists_diagTorus_conj (b := 0) (b' := 0) hc hc' (Or.inl ⟨rfl, rfl⟩)
     exact ⟨_, symm_mem_pull.mpr hδ, symm_conj hδc⟩
   ·
@@ -2054,10 +1918,10 @@ theorem orbitHyp [Finite G] [Finite K] [CharP K 2]
     obtain ⟨_, ⟨c, rfl⟩, rfl⟩ := eq_symm_of_mem_pull hy
     obtain ⟨_, ⟨b', rfl⟩, rfl⟩ := eq_symm_of_mem_pull hx'
     obtain ⟨_, ⟨c', rfl⟩, rfl⟩ := eq_symm_of_mem_pull hy'
-    have hb : b ≠ 0 := fun h => hne1 hx1 (by rw [h, uElt_zero_eq_one])
-    have hc : c ≠ 0 := fun h => hne1 hy1 (by rw [h, uElt_zero_eq_one])
-    have hb' : b' ≠ 0 := fun h => hne1 hx'1 (by rw [h, uElt_zero_eq_one])
-    have hc' : c' ≠ 0 := fun h => hne1 hy'1 (by rw [h, uElt_zero_eq_one])
+    have hb : b ≠ 0 := fun h => hne1 hx1 (by rw [h, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one])
+    have hc : c ≠ 0 := fun h => hne1 hy1 (by rw [h, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one])
+    have hb' : b' ≠ 0 := fun h => hne1 hx'1 (by rw [h, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one])
+    have hc' : c' ≠ 0 := fun h => hne1 hy'1 (by rw [h, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one])
     have hprod : ∀ b c : K, uElt 0 b 0 0 * uElt 0 0 c 0 = uElt 0 b c 0 := fun b c => by
       rw [uElt_mul]; congr 1 <;> ring
     obtain ⟨δ, hδ, hδc⟩ := exists_diagTorus_conj hc hc' (Or.inr ⟨hb, hb'⟩)
@@ -2071,7 +1935,7 @@ theorem orbitHyp [Finite G] [Finite K] [CharP K 2]
     obtain ⟨b₁, hb₁, hbb₁⟩ := exists_ne_zero_ne hK2 b
     refine ⟨_, symm_mem_pull.mpr ⟨b₁, rfl⟩, fun h => hb₁ ?_, fun h => hbb₁ ?_⟩
     · have h' : uElt (0 : K) b₁ 0 0 = uElt 0 0 0 0 := by
-        rw [uElt_zero_eq_one]
+        rw [EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
         simpa using h
       exact (uElt_inj h').2.1
     · have h' : uElt (0 : K) b₁ 0 0 = uElt 0 b 0 0 := by
@@ -2084,7 +1948,7 @@ theorem orbitHyp [Finite G] [Finite K] [CharP K 2]
     obtain ⟨c₁, hc₁, hcc₁⟩ := exists_ne_zero_ne hK2 c
     refine ⟨_, symm_mem_pull.mpr ⟨c₁, rfl⟩, fun h => hc₁ ?_, fun h => hcc₁ ?_⟩
     · have h' : uElt (0 : K) 0 c₁ 0 = uElt 0 0 0 0 := by
-        rw [uElt_zero_eq_one]
+        rw [EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
         simpa using h
       exact (uElt_inj h').2.2.1
     · have h' : uElt (0 : K) 0 c₁ 0 = uElt 0 0 c 0 := by simpa using h
@@ -2164,7 +2028,7 @@ theorem standard_symplectic_four_central_involution_fusion
       (Q = zpowers (t : G) ⊔ PG ∧ zpowers (t : G) ⊓ PG = ⊥ ∧ ∀ p ∈ PG, (t : G) * p = p * t) ∧
       closure {x : G | ∃ y ∈ Q, x = y * y} = (center PG).map PG.subtype := by
   intro TG PG Q
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨φ', hφ'⟩ := exists_equiv_pull_eq φ P
   have hS : Setup L K n φ' TG t := setup_of_standard hL hn hK φ' T hT htT ht hcore
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hS.fusion hO hLn
@@ -2219,3 +2083,18 @@ theorem standard_symplectic_four_normalizer_fusion_orbits
   exact h4 _ h2 le_rfl h5
 
 end CFSG.LocalAnalysis.SymplecticFourStandard
+
+end
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.FullCenterWeyl
+open GomiFusion
+open scoped Matrix Pointwise
+variable {K : Type} [Field K] [CharP K 2] [Finite K]
+
+omit [CharP K 2] [Finite K] in
+public theorem diagMat_eq (r s : K) :
+    diagMat r s = !![r⁻¹, 0, 0, 0; 0, s⁻¹, 0, 0; 0, 0, s, 0; 0, 0, 0, r] := by
+  ext a b
+  fin_cases a <;> fin_cases b <;> simp [diagMat]
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.FullCenterWeyl

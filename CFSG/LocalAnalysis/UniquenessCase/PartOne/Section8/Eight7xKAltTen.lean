@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,13 +13,9 @@ open MulAction
 private def moved (X : Subgroup (alternatingGroup (Fin 10))) : Set (Fin 10) :=
   {w | ∃ x : ↥X, x • w ≠ w}
 
-private theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 private theorem card_of_mulEquiv_alt5 {X : Subgroup (alternatingGroup (Fin 10))}
     (hX : Nonempty (↥X ≃* alternatingGroup (Fin 5))) : Nat.card ↥X = 60 :=
-  (Nat.card_congr hX.some.toEquiv).trans card_alt_five
+  (Nat.card_congr hX.some.toEquiv).trans card_alternatingGroup_fin_five
 
 private lemma smul_apply (X : Subgroup (alternatingGroup (Fin 10))) (x : ↥X) (w : Fin 10) :
     x • w = x.1.1 w := by

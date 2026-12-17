@@ -5,6 +5,8 @@ public import CFSG.GroupTheory.PCoreSurjective
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartTwo.Sec14.Item143DescProofA6
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -177,13 +179,6 @@ private theorem finite_of_isTripleCover {T : Type*} [Group T]
   have : Finite (T ⧸ Subgroup.center T) := hQfin
   exact Finite.of_subgroup_quotient (Subgroup.center T)
 
-private theorem isPerfect_inSubgroup_perfectResidual {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G) :
-    Group.IsPerfect ↥(CFSG.inSubgroup CFSG.perfectResidual H) := by
-  have h := (CFSG.perfect_residual_characterization (G := H)).2.2.1
-  have : Group.IsPerfect (CFSG.perfectResidual H) := h
-  exact Group.IsPerfect.map H.subtype
-
 private def restrictMap {Γ T : Type*} [Group Γ] [Group T] (π : Γ →* T)
     (H : Subgroup Γ) : ↥H →* ↥(H.map π) :=
   (π.comp H.subtype).codRestrict _ (fun x => Subgroup.mem_map_of_mem π x.2)
@@ -208,13 +203,6 @@ private theorem restrictMap_ker {Γ T : Type*} [Group Γ] [Group T]
     apply Subtype.ext
     have hx' : (x : Γ) ∈ H ⊓ π.ker := hx
     exact MonoidHom.mem_ker.mp hx'.2
-
-private theorem perfectResidual_surjects_to_perfect_image {G Image : Type*} [Group G]
-    [Finite G] [Group Image] [Group.IsPerfect Image] (f : G →* Image)
-    (hf : Function.Surjective f) : (CFSG.perfectResidual G).map f = ⊤ := by
-  have h := finite_perfectResidual_surjects_to_perfect_image f hf
-  rwa [show CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual G =
-    CFSG.perfectResidual G from rfl] at h
 
 private theorem map_inSubgroup_perfectResidual_eq_of_perfect_map
     {Γ T : Type*} [Group Γ] [Finite Γ] [Group T] [Finite T]
@@ -516,7 +504,7 @@ private theorem exists_iOne_I0 {Γ T : Type*} [Group Γ] [Finite Γ] [Group T]
   have hI₀mapC : I₀.map π = C.map π :=
     map_inSubgroup_perfectResidual_eq_of_perfect_map π hCperf
   have hI₀map : I₀.map π = I.map π := hI₀mapC.trans hCmap
-  have hI₀perf : Group.IsPerfect ↥I₀ := isPerfect_inSubgroup_perfectResidual C
+  have hI₀perf : Group.IsPerfect ↥I₀ := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual C
   have hI₀leC : I₀ ≤ C := Subgroup.map_subtype_le _
   have hI₀leI : I₀ ≤ I := hI₀leC.trans inf_le_left
   have hI₀CU : I₀ ≤ Subgroup.centralizer (U : Set Γ) := hI₀leC.trans inf_le_right
@@ -561,7 +549,7 @@ private theorem exists_iOne_from_I0 {Γ T : Type*} [Group Γ] [Finite Γ] [Group
   have hI₁mapC : I₁.map π = C₁.map π :=
     map_inSubgroup_perfectResidual_eq_of_perfect_map π hC₁perf
   have hI₁map : I₁.map π = I.map π := hI₁mapC.trans (hC₁map.trans hI₀map)
-  have hI₁perf : Group.IsPerfect ↥I₁ := isPerfect_inSubgroup_perfectResidual C₁
+  have hI₁perf : Group.IsPerfect ↥I₁ := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual C₁
   have hI₁leC₁ : I₁ ≤ C₁ := Subgroup.map_subtype_le _
   have hI₁leI₀ : I₁ ≤ I₀ := hI₁leC₁.trans inf_le_left
   have hI₁leI : I₁ ≤ I := hI₁leI₀.trans hI₀leI
@@ -577,7 +565,7 @@ private theorem exists_iOne_from_I0 {Γ T : Type*} [Group Γ] [Finite Γ] [Group
     exact ⟨eI.symm.trans e5⟩
   exact ⟨I₁, hI₁leI, hI₁perf, hI₁Cd, hI₁CU, hI₁N2, hI₁iso⟩
 
-private theorem exists_iOne_core {Γ T : Type*} [Group Γ] [Finite Γ] [Group T]
+public theorem exists_iOne_core {Γ T : Type*} [Group Γ] [Finite Γ] [Group T]
     (π : Γ →* T) (hT : Sec4.IsTripleCover T (alternatingGroup (Fin 6)))
     (hkerS : Group.IsSolvable π.ker)
     {d : Γ} (hd3 : d ^ 3 = 1) (hdZ : π d ∈ Subgroup.center T)
@@ -599,19 +587,5 @@ private theorem exists_iOne_core {Γ T : Type*} [Group Γ] [Finite Γ] [Group T]
     exists_iOne_I0 π hT hkerS hIA5 hdI hp hp2 hUp hUD hUI hdU
   exact exists_iOne_from_I0 π hd3 hdZ hker_eq hIA5 hperfI
     hI₀leI hI₀perf hI₀CU hdI₀ hI₀map hI₀N2
-
-theorem exists_iOne {Γ T : Type*} [Group Γ] [Finite Γ] [Group T] (π : Γ →* T)
-    (hT : Sec4.IsTripleCover T (alternatingGroup (Fin 6)))
-    (hkerS : Group.IsSolvable π.ker)
-    {d : Γ} (hd3 : d ^ 3 = 1) (hdZ : π d ∈ Subgroup.center T)
-    {I : Subgroup Γ} (hIA5 : Nonempty (↥I ⧸ CFSG.pCore 2 ↥I ≃* alternatingGroup (Fin 5)))
-    (hdI : d ∈ Subgroup.normalizer (I : Set Γ))
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Subgroup Γ} (hUp : IsPGroup p U)
-    (hUD : U ≤ π.ker) (hUI : U ≤ Subgroup.normalizer (I : Set Γ))
-    (hdU : d ∈ Subgroup.normalizer (U : Set Γ)) :
-    ∃ I₁ : Subgroup Γ, I₁ ≤ I ∧ Group.IsPerfect ↥I₁ ∧
-      I₁ ≤ Subgroup.centralizer ({d} : Set Γ) ∧ I₁ ≤ Subgroup.centralizer (U : Set Γ) ∧
-      IsPGroup 2 ↥(I₁ ⊓ π.ker) ∧ Nonempty (↥(I₁.map π) ≃* alternatingGroup (Fin 5)) :=
-  exists_iOne_core π hT hkerS hd3 hdZ hIA5 hdI hp hp2 hUp hUD hUI hdU
 
 end CFSG.RankThree.PartTwo.Sec16.Kcd166

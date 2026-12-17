@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKAutRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSimpleComponentRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveLeU42O8U42
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Model
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -33,7 +34,7 @@ theorem case153_1_of_omega_minus_six_natural
   classical
   have hU4 : IsU4 ↥(lBar V₀ V hV L) 1 := isU4_of_isOmegaMinus_six hOm
   have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) :=
-    CFSG.Quasithin.H13.F431.U42.isSimpleGroup_of_lieModel_PSU_four_two hU4
+    EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four hU4
   have hrank : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(lBar V₀ V hV L)) := by
     obtain ⟨F, hF, hFcard⟩ :=
       CFSG.LocalAnalysis.RankThreeTheoremC.TwelveLe.U42O8.UFourTwo.exists_isElemAbelian_card_27

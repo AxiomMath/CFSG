@@ -274,3 +274,19 @@ theorem central_Schreier_lift {X : Type*} {r : ℕ} (p : Fin r → Equiv.Perm X)
     exact hi ((QuotientGroup.eq_one_iff _).1 hmem)
 
 end CFSG.Sporadic.SchreierLemmas
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+variable {Y : Type} [Group Y] [Finite Y]
+
+omit [Finite Y] in
+public theorem mem_centralizer_of_conj_eq {g a : Y} (h : g⁻¹ * a * g = a) :
+    g⁻¹ ∈ Subgroup.centralizer ({a} : Set Y) := by
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  calc g⁻¹ * a = g⁻¹ * a * g * g⁻¹ := by group
+    _ = a * g⁻¹ := by rw [h]
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W

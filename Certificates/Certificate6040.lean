@@ -52,7 +52,7 @@ theorem certificate6040 : (∀ i : Fin 81, pmat (ra i) = pmat i * aMat)
     ∧ (∃ T P E s : ℕ, (∀ t : Fin 6, ∀ x : Fin 243,
         CFSG.KC.WeylE6.f8 T (256 * t.val + x.val) = encV (Matrix.vecMul (decV x) (refl t))) ∧
       CFSG.KC.WeylE6.wOK T P E 51840 s = true) :=
-  ⟨P5.pmat_ra, P5.pmat_rb, P5.pmat_inj, P5.pmat_zero, P5.walk_pw, P5.tb_eq, P5.tb_inv,
+  ⟨P5.pmat_ra, P5.pmat_rb, P5.pmat_inj, P5.pmat_zero, P5.walk_pw, CertificateChecks.MonsterExist.P5.tb_walk, P5.tb_inv,
     P5.latticeClosedB_true, P5.lattice_zero, P5.lattice_length, P5.elemCheckB_true,
     P5.latticeNodup, P5.wsT_indep, P5.ws1_indep, P5.cert27CheckB_true, P5.refl_apply,
     P5.card_rootVecs, P5.rk_cases, P5.card_rkFibre_30, P5.card_rkFibre_18, P5.card_rkFibre_24,

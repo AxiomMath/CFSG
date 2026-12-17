@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCaseIOuter
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,11 +37,6 @@ theorem y0_mul_self_ne_one : (y0 : Perm (Fin 5)) * y0 ≠ 1 := by decide +kernel
 
 theorem y0_sq_mul_self_ne_one : (y0 : Perm (Fin 5)) * y0 * ((y0 : Perm (Fin 5)) * y0) ≠ 1 := by
   decide +kernel
-
-theorem isPGroup_zpowers_of_pow {M : Type*} [Group M] {g : M} {k : ℕ} (hk : g ^ 2 ^ k = 1) :
-    IsPGroup 2 (zpowers g) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
 namespace CaseICoords
 
@@ -133,7 +131,7 @@ theorem sq_mem_centralizer : u ^ 2 ∈ centralizer (A : Set G) := by
 omit [Finite G] in
 theorem isPGroup_zpowers : IsPGroup 2 (zpowers u) := by
   obtain ⟨k, hk⟩ := hu.two_elt
-  exact isPGroup_zpowers_of_pow hk
+  exact GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk
 
 theorem sq_mem_R : u ^ 2 ∈ R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -146,7 +144,7 @@ theorem sq_mem_R : u ^ 2 ∈ R := by
     sup_le c.pair.sylowR.le (zpowers_le.mpr hu.sq_mem_centralizer)
   have h := c.pair.sylowR.eq_of_le le_sup_left hQK hQ
   rw [← h]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem exists_not_commute : ∃ r ∈ R, u * r ≠ r * u := by
   by_contra hno
@@ -158,7 +156,7 @@ theorem exists_not_commute : ∃ r ∈ R, u * r ≠ r * u := by
         ⟨c.x, le_normalizer c.x_mem⟩ * ⟨u, hu.mem_NA⟩ := rfl
     rw [this, map_mul, autPerm_of_mem c.ψA.symm c.x_mem, (hu.act _), c.symm_x, x0_mul_swap34]
   have hmT : m ∈ normalizer (T : Set G) := by
-    refine RankTwoAlt.mem_normalizer_of_conj_le fun t ht => ?_
+    refine mem_normalizer_of_forall fun t ht => ?_
     have htA := c.pair.T_le ht
     have h1 := autPerm_spec c.ψA.symm ⟨m, hmA⟩ t htA
     rw [hσm] at h1
@@ -250,7 +248,7 @@ theorem card_sup : Nat.card (R ⊔ zpowers u : Subgroup G) = 8 := by
       · rw [show f a = autPerm c.ψA.symm ⟨a, hPN a.2⟩ from rfl, h]
         exact mem_zpowers _
     · rw [zpowers_le]
-      exact ⟨⟨u, mem_sup_right (mem_zpowers u)⟩, (hu.act _)⟩
+      exact ⟨⟨u, Subgroup.mem_sup_right (mem_zpowers u)⟩, (hu.act _)⟩
   have h2 : Nat.card f.range = 2 := by
     rw [hrange, Nat.card_zpowers]
     exact orderOf_eq_prime (by decide) (by decide)
@@ -274,7 +272,7 @@ theorem isSylowOf_sup : IsSylowOf 2 (R ⊔ zpowers u) c.H := by
   set Ra := R.map (MulAut.conj a).toMonoidHom with hRa
   have hRaP : Ra ≤ P := by
     rintro _ ⟨r, hr, rfl⟩
-    exact (mem_normalizer_iff.mp haN r).mp (mem_sup_left hr)
+    exact (mem_normalizer_iff.mp haN r).mp (Subgroup.mem_sup_left hr)
   have hP8 := hu.card_sup
   have hR4 := c.pair.card_R
   have hRa4 : Nat.card Ra = 4 := by
@@ -328,20 +326,20 @@ theorem isSylowOf_sup : IsSylowOf 2 (R ⊔ zpowers u) c.H := by
     exact (mem_normalizer_iff.mp haK r).mp (c.pair.sylowR.le hr)
   have hRaR : Ra ≤ R := hu.sup_inf_eq ▸ le_inf hRaP hRaK
   have haR : a ∈ normalizer (R : Set G) :=
-    RankTwoAlt.mem_normalizer_of_conj_le fun r hr => hRaR ⟨r, hr, rfl⟩
+    mem_normalizer_of_forall fun r hr => hRaR ⟨r, hr, rfl⟩
   have haH : a ∈ c.H := hS.le haS
   obtain ⟨k, hk⟩ := hS.isPGroup ⟨a, haS⟩
   have hak : a ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hSK : S ⊓ centralizer (A : Set G) = R :=
     c.pair.sylowR.eq_of_le (le_inf (le_sup_left.trans hPS) c.pair.sylowR.le) inf_le_right
       (hS.isPGroup.to_le inf_le_left)
-  have huS : u ∈ S := hPS (mem_sup_right (mem_zpowers u))
+  have huS : u ∈ S := hPS (Subgroup.mem_sup_right (mem_zpowers u))
   rcases c.autPerm_cases haH haA hak with h | h
   · apply haP
     have h1 : a ∈ S ⊓ centralizer (A : Set G) :=
       mem_inf.mpr ⟨haS, (autPerm_eq_one_iff _ _).mp h⟩
     rw [hSK] at h1
-    exact mem_sup_left h1
+    exact Subgroup.mem_sup_left h1
   · apply haP
     have h1 : u⁻¹ * a ∈ centralizer (A : Set G) := by
       apply (autPerm_eq_one_iff c.ψA.symm ⟨u⁻¹ * a, mul_mem (inv_mem hu.mem_NA) haA⟩).mp
@@ -353,7 +351,7 @@ theorem isSylowOf_sup : IsSylowOf 2 (R ⊔ zpowers u) c.H := by
     rw [hSK] at h2
     have : a = u * (u⁻¹ * a) := by group
     rw [this]
-    exact mul_mem (mem_sup_right (mem_zpowers u)) (mem_sup_left h2)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers u)) (Subgroup.mem_sup_left h2)
 
 theorem nonempty_sup_equiv_of {ρ r : G} (hρP : ρ ∈ R ⊔ zpowers u)
     (hρN : ρ ∈ normalizer (A : Set G)) (hact : autPerm c.ψA.symm ⟨ρ, hρN⟩ = swap 3 4)
@@ -380,7 +378,7 @@ theorem nonempty_sup_equiv_of {ρ r : G} (hρP : ρ ∈ R ⊔ zpowers u)
     (c.mul_self_of_mem_R hr) hinv'
   rw [Nat.card_zpowers, hρ4] at e
   have hle : zpowers ρ ⊔ zpowers r ≤ R ⊔ zpowers u :=
-    sup_le (zpowers_le.mpr hρP) (zpowers_le.mpr (mem_sup_left hr))
+    sup_le (zpowers_le.mpr hρP) (zpowers_le.mpr (Subgroup.mem_sup_left hr))
   have heq : zpowers ρ ⊔ zpowers r = R ⊔ zpowers u := by
     refine eq_of_le_of_card_ge hle ?_
     rw [hu.card_sup, Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
@@ -400,7 +398,7 @@ theorem nonempty_sup_equiv : Nonempty ((R ⊔ zpowers u : Subgroup G) ≃* Dihed
     calc u * r = u * r * u⁻¹ * u := by group
       _ = r * u := by rw [h'])
   have hu2R := hu.sq_mem_R
-  have huP : u ∈ R ⊔ zpowers u := mem_sup_right (mem_zpowers u)
+  have huP : u ∈ R ⊔ zpowers u := Subgroup.mem_sup_right (mem_zpowers u)
   by_cases hu2 : u * u = 1
   ·
     have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
@@ -420,7 +418,7 @@ theorem nonempty_sup_equiv : Nonempty ((R ⊔ zpowers u : Subgroup G) ≃* Dihed
       exact c.mul_self_of_mem_R (mul_mem hr'R hr)
     have hρo : orderOf (u * r) = 4 :=
       orderOf_eq_prime_pow (p := 2) (n := 1) (by rwa [pow_one]) hρ4
-    refine hu.nonempty_sup_equiv_of (mul_mem huP (mem_sup_left hr)) hρN hact hρo hr hr1 ?_ ?_
+    refine hu.nonempty_sup_equiv_of (mul_mem huP (Subgroup.mem_sup_left hr)) hρN hact hρo hr hr1 ?_ ?_
     · rw [hρ2]
       intro h
       have h' : r' = 1 := by

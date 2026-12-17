@@ -31,8 +31,8 @@ theorem commutator_conjSubgroup_le {M V₀ V X : Subgroup G} {g m : G}
   rw [← conjSubgroup_mul_eq_of_mem_normalizer hmV g,
     ← conjSubgroup_mul_eq_of_mem_normalizer hmV₀ g]
   calc ⁅conjSubgroup V (m * g), conjSubgroup X (m * g)⁆
-      = conjSubgroup ⁅V, X⁆ (m * g) := (conjSubgroup_commutator V X (m * g)).symm
-    _ ≤ conjSubgroup V₀ (m * g) := conjSubgroup_mono hXV₀ (m * g)
+      = conjSubgroup ⁅V, X⁆ (m * g) := (conjSubgroup_commutator' V X (m * g)).symm
+    _ ≤ conjSubgroup V₀ (m * g) := nineThree_conj_mono hXV₀ (m * g)
 
 theorem card_eq_two_of_le_of_rk_le_one {D A : Subgroup G} (hD : IsPGroup 2 D)
     (hDA : D ≤ A) (hne : D ≠ ⊥) (hA : rk ↥A ≤ 1) : Nat.card D = 2 := by
@@ -405,13 +405,13 @@ theorem fourteen_eleven {M V₀ V X R : Subgroup G} {g : G}
     rw [hbot, Subgroup.mem_bot] at h1
     exact (commutatorElement_eq_one_iff_mul_comm.1 h1).symm
   have hDcard : Nat.card ↥⁅R, Y⁆ = 2 :=
-    card_eq_two_of_le_of_rk_le_one ((B2F.isPGroup_of_isElemAbelian hV).to_le hDV) hDinf hDne
+    card_eq_two_of_le_of_rk_le_one ((G92.isPGroup_two_of_elem hV).to_le hDV) hDinf hDne
       hrkV₀
   have hcard : Nat.card ↥⁅V, X⁆ = 2 := by
     have hconj : conjSubgroup ⁅V, X⁆ (m * g) = ⁅R, Y⁆ := by
-      rw [conjSubgroup_commutator, hVmg]
+      rw [conjSubgroup_commutator', hVmg]
       exact hcomm
-    rw [← E3.card_conjSubgroup ⁅V, X⁆ (m * g), hconj, hDcard]
+    rw [← S153E.card_conjSubgroup153 ⁅V, X⁆ (m * g), hconj, hDcard]
   refine ⟨hcard, ?_⟩
   intro hg2
   have hDne' : ∃ d, d ∈ ⁅R, Y⁆ ∧ d ≠ 1 := by

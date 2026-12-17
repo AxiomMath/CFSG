@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35CSmith
 public import CFSG.LargeExtraspecial.DWSm77Aut
 public import CFSG.LargeExtraspecial.DWSm77Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,8 +43,8 @@ theorem trivialInter_conjBy
       _ = h * S.z * h⁻¹ := by rw [h']
   have h3 : h⁻¹ * t * h ∈ S.QG := (DW.Sm77.mem_conjBy_QG_iff S).mp htQ
   have h4 : h⁻¹ * t * h ∈ S.Qa (h⁻¹ * g * h) := by
-    rw [S.Qa_conjBy, S.Qa_eq_map, DW.Sm77.mem_map_conj] at hta
-    rw [S.Qa_eq_map, DW.Sm77.mem_map_conj]
+    rw [S.Qa_conjBy, S.Qa_eq_map, CGT.Foote81L6.TStruct.mem_map_conj] at hta
+    rw [S.Qa_eq_map, CGT.Foote81L6.TStruct.mem_map_conj]
     have e2 : (h⁻¹ * g * h)⁻¹ * (h⁻¹ * t * h) * (h⁻¹ * g * h) = (g * h)⁻¹ * t * (g * h) := by
       group
     rw [e2]
@@ -70,14 +71,14 @@ theorem commute_z_of_trivialInter
     have hne' : (c : G) * S.z * (c : G)⁻¹ ≠ S.z := fun h => hne (Subtype.ext h)
     have hcj : (c : G) * j = j * c := mem_centralizer_singleton_iff.mp c.2
     exact hj1 (H c j (S.mem_M_iff.mpr hc') hne' hjQ (S.mem_Qa_of_commute hjQ hcj))
-  obtain ⟨N, -, hNodd, hN⟩ := S10.exists_odd_normal_of_isolated zX hz1 hz2 hiso
+  obtain ⟨N, -, hNodd, hN⟩ := RankThree.PartOne.FIS.WidthOne.exists_odd_normal zX hz1 hz2 hiso
   have hfX : f ∈ centralizer ({j} : Set G) := mem_centralizer_singleton_iff.mpr hfj
   have hmem : f * S.z * f⁻¹ * S.z⁻¹ ∈ N.map (centralizer ({j} : Set G)).subtype :=
     ⟨⟨f, hfX⟩ * zX * ⟨f, hfX⟩⁻¹ * zX⁻¹, hN ⟨f, hfX⟩, rfl⟩
   have hodd : Odd (Nat.card (N.map (centralizer ({j} : Set G)).subtype)) := by
     rw [card_map_of_injective (centralizer ({j} : Set G)).subtype_injective]
     exact hNodd
-  have h1 := eq_one_of_mem_of_odd hodd hP hmem hfP
+  have h1 := ggEq_one_of_mem_odd_of_mem_two hodd hP hmem hfP
   calc f * S.z = f * S.z * f⁻¹ * S.z⁻¹ * (S.z * f) := by group
     _ = S.z * f := by rw [h1, one_mul]
 

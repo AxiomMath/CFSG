@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -23,47 +25,6 @@ structure Pair (X T M V : Subgroup G) (g : G) : Prop where
   closed : IsSylowTwoOf (pCoreOf 2 (kerIn M X)) (kerIn M X)
   mem : g ∈ X
   gen : X = V ⊔ conjSub g V
-
-theorem exists_two_part_odd_part [Finite G] (c : G) :
-    ∃ a b : G, c = b * a ∧ a ∈ Subgroup.zpowers c ∧ b ∈ Subgroup.zpowers c ∧
-      (∃ k : ℕ, a ^ 2 ^ k = 1) ∧ Odd (orderOf b) := by
-  obtain ⟨s, t, ht, hm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-  have hcop : Nat.Coprime (2 ^ s) t := (Nat.coprime_two_left.2 ht).pow_left s
-  obtain ⟨e, he0, he1⟩ := Nat.chineseRemainder hcop 0 1
-  obtain ⟨u, hu⟩ := (Nat.modEq_zero_iff_dvd).1 he0
-  obtain ⟨w, hw⟩ := Nat.modEq_iff_dvd.1 he1
-  refine ⟨c ^ ((1 : ℤ) - e), c ^ e, ?_, Subgroup.zpow_mem _ (Subgroup.mem_zpowers c) _,
-    Subgroup.pow_mem _ (Subgroup.mem_zpowers c) e, ⟨s, ?_⟩, ?_⟩
-  · rw [← zpow_natCast, ← zpow_add]
-    simp
-  · have hexp : ((1 : ℤ) - e) * ((2 ^ s : ℕ) : ℤ) = (orderOf c : ℤ) * w := by
-      have h : (1 : ℤ) - e = t * w := by exact_mod_cast hw
-      rw [h, hm]
-      push_cast
-      ring
-    rw [← zpow_natCast, ← zpow_mul, hexp, zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow]
-  · have h1 : (c ^ e) ^ t = 1 := by
-      rw [← pow_mul, hu, show 2 ^ s * u * t = orderOf c * u by rw [hm]; ring, pow_mul,
-        pow_orderOf_eq_one, one_pow]
-    exact Odd.of_dvd_nat ht (orderOf_dvd_of_pow_eq_one h1)
-
-theorem mem_of_two_pow_of_odd_pow {N : Subgroup G} {y : G} {k n : ℕ} (hy : y ^ 2 ^ k = 1)
-    (hn : Odd n) (hyn : y ^ n ∈ N) : y ∈ N := by
-  have hcop : Nat.Coprime (orderOf y) n :=
-    Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hy)
-      (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hn))
-  exact B6.mem_of_pow_mem_of_coprime hyn hcop
-
-theorem eq_one_of_two_pow_of_odd {y : G} {k : ℕ} (hy : y ^ 2 ^ k = 1) (hodd : Odd (orderOf y)) :
-    y = 1 := by
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hy
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rw [hi] at hodd
-  rcases i with _ | i
-  · exact orderOf_eq_one_iff.mp (by simpa using hi)
-  · exfalso
-    rw [pow_succ] at hodd
-    exact Nat.not_even_iff_odd.mpr hodd (even_two.mul_left _)
 
 namespace Pair
 
@@ -109,16 +70,11 @@ section Finite
 variable [Finite G]
 
 theorem pCoreOf_le_T (h : Pair X T M V g) : pCoreOf 2 X ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf h.sylow
+  pCoreOf_le_of_isSylowTwoOf h.sylow
 
 theorem pCoreOf_le_normalizer (h : Pair X T M V g) :
     pCoreOf 2 X ≤ Subgroup.normalizer (V : Set G) :=
   h.pCoreOf_le_T.trans h.normal_T
-
-omit [Finite G] in
-theorem conj_mem_pCoreOf {x q : G} (hx : x ∈ X) (hq : q ∈ pCoreOf 2 X) :
-    x * q * x⁻¹ ∈ pCoreOf 2 X :=
-  (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X hx) q).mp hq
 
 omit [Finite G] in
 theorem conjSub_pCoreOf (h : Pair X T M V g) : conjSub g (pCoreOf 2 X) = pCoreOf 2 X :=
@@ -128,10 +84,10 @@ theorem pCoreOf_le_normalizer_conj (h : Pair X T M V g) :
     pCoreOf 2 X ≤ Subgroup.normalizer (conjSub g V : Set G) := by
   intro q hq
   have hq' : g⁻¹ * q * g ∈ pCoreOf 2 X := by
-    have := conj_mem_pCoreOf (X.inv_mem h.mem) hq
+    have := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (X.inv_mem h.mem) hq
     simpa using this
   have hqN := h.pCoreOf_le_normalizer hq'
-  refine mem_normalizer_of_forall_mem (fun x hx => ?_) (fun x hx => ?_)
+  refine r5e_mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
   · rw [mem_conjSub] at hx ⊢
     have := (Subgroup.mem_normalizer_iff.mp hqN _).mp hx
     simpa [mul_assoc] using this
@@ -167,7 +123,7 @@ theorem le_pCoreOf_of_le_kerIn (h : Pair X T M V g) {S : Subgroup G} (hS : IsPGr
 theorem kerIn_inf_eq (h : Pair X T M V g) : kerIn M X ⊓ V = V ⊓ pCoreOf 2 X := by
   apply le_antisymm
   · exact le_inf inf_le_right (h.le_pCoreOf_of_le_kerIn
-      ((B6.isPGroup_of_isElemAbelian h.elem).to_le inf_le_right) inf_le_left)
+      ((G92.isPGroup_two_of_elem h.elem).to_le inf_le_right) inf_le_left)
   · exact le_inf (inf_le_right.trans h.pCoreOf_le_kerIn) inf_le_left
 
 theorem conjSub_kerIn_inf_eq (h : Pair X T M V g) :
@@ -181,7 +137,7 @@ omit [Finite G] in
 theorem le_normalizer_Z (h : Pair X T M V g) :
     X ≤ Subgroup.normalizer ((V ⊓ conjSub g V : Subgroup G) : Set G) := by
   intro x hx
-  refine mem_normalizer_of_forall_mem (fun z hz => ?_) (fun z hz => ?_)
+  refine r5e_mem_normalizer_of_conj (fun z hz => ?_) (fun z hz => ?_)
   · rw [← h.mem_center hz hx]
     simpa using hz
   · rw [← h.mem_center hz (X.inv_mem hx)]
@@ -190,7 +146,7 @@ theorem le_normalizer_Z (h : Pair X T M V g) :
 omit [Finite G] in
 theorem inf_conj_le_pCoreOf (h : Pair X T M V g) : V ⊓ conjSub g V ≤ pCoreOf 2 X :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans h.V_le)
-    h.le_normalizer_Z ((B6.isPGroup_of_isElemAbelian h.elem).to_le inf_le_left)
+    h.le_normalizer_Z ((G92.isPGroup_two_of_elem h.elem).to_le inf_le_left)
 
 theorem inf_conj_le_kerIn_inf (h : Pair X T M V g) : V ⊓ conjSub g V ≤ kerIn M X ⊓ V := by
   rw [h.kerIn_inf_eq]
@@ -214,7 +170,7 @@ theorem commutator_mem_B (h : Pair X T M V g) {v q : G} (hv : v ∈ V) (hq : q �
       (Subgroup.mem_normalizer_iff.mp (h.pCoreOf_le_normalizer hq) _).mp (V.inv_mem hv)
     have := V.mul_mem hv h1
     simpa [mul_assoc] using this
-  · have h1 : v * q * v⁻¹ ∈ pCoreOf 2 X := conj_mem_pCoreOf (h.V_le hv) hq
+  · have h1 : v * q * v⁻¹ ∈ pCoreOf 2 X := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (h.V_le hv) hq
     exact (pCoreOf 2 X).mul_mem h1 ((pCoreOf 2 X).inv_mem hq)
 
 theorem commutator_mem_A (h : Pair X T M V g) {w q : G} (hw : w ∈ conjSub g V)
@@ -226,7 +182,7 @@ theorem commutator_mem_A (h : Pair X T M V g) {w q : G} (hw : w ∈ conjSub g V)
         ((conjSub g V).inv_mem hw)
     have := (conjSub g V).mul_mem hw h1
     simpa [mul_assoc] using this
-  · have h1 : w * q * w⁻¹ ∈ pCoreOf 2 X := conj_mem_pCoreOf (h.conj_le hw) hq
+  · have h1 : w * q * w⁻¹ ∈ pCoreOf 2 X := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (h.conj_le hw) hq
     exact (pCoreOf 2 X).mul_mem h1 ((pCoreOf 2 X).inv_mem hq)
 
 theorem B_le_pCoreOf (h : Pair X T M V g) : kerIn M X ⊓ V ≤ pCoreOf 2 X := by
@@ -248,7 +204,7 @@ theorem le_normalizer_P (h : Pair X T M V g) :
   have key : ∀ x ∈ V ⊔ conjSub g V, ∀ p ∈ P, x * p * x⁻¹ ∈ P := by
     have hgen : ∀ x ∈ V ⊔ conjSub g V, x ∈ Subgroup.normalizer (P : Set G) := by
       refine fun x hx => (sup_le (fun v hv => ?_) (fun w hw => ?_) : V ⊔ conjSub g V ≤ _) hx
-      · refine mem_normalizer_of_forall_mem (fun p hp => ?_) (fun p hp => ?_)
+      · refine r5e_mem_normalizer_of_conj (fun p hp => ?_) (fun p hp => ?_)
         · have h1 := h.commutator_mem_B hv (h.P_le_pCoreOf hp)
           have : v * p * v⁻¹ = (v * p * v⁻¹ * p⁻¹) * p := by group
           rw [this]
@@ -257,7 +213,7 @@ theorem le_normalizer_P (h : Pair X T M V g) :
           have : v⁻¹ * p * v = (v⁻¹ * p * v⁻¹⁻¹ * p⁻¹) * p := by group
           rw [this]
           exact P.mul_mem (Subgroup.mem_sup_left h1) hp
-      · refine mem_normalizer_of_forall_mem (fun p hp => ?_) (fun p hp => ?_)
+      · refine r5e_mem_normalizer_of_conj (fun p hp => ?_) (fun p hp => ?_)
         · have h1 := h.commutator_mem_A hw (h.P_le_pCoreOf hp)
           have : w * p * w⁻¹ = (w * p * w⁻¹ * p⁻¹) * p := by group
           rw [this]
@@ -270,7 +226,7 @@ theorem le_normalizer_P (h : Pair X T M V g) :
     exact (Subgroup.mem_normalizer_iff.mp (hgen x hx) p).mp hp
   intro x hx
   rw [h.gen] at hx
-  refine mem_normalizer_of_forall_mem (fun p hp => key x hx p hp) (fun p hp => ?_)
+  refine r5e_mem_normalizer_of_conj (fun p hp => key x hx p hp) (fun p hp => ?_)
   have := key x⁻¹ ((V ⊔ conjSub g V).inv_mem hx) p hp
   simpa using this
 

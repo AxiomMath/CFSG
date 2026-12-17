@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop1116
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -13,21 +14,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
 
 namespace AltFacts2
 
-theorem isPiGroup_of_mulEquiv {p : ℕ} {L L' : Type*} [Group L] [Group L'] (φ : L ≃* L')
-    (h : IsPiGroup p L) : IsPiGroup p L' := by
-  obtain ⟨hq, hO, hcase⟩ := h
-  let ψ : (L ⧸ Subgroup.center L) ≃* (L' ⧸ Subgroup.center L') :=
-    QuotientGroup.congr _ _ φ (Subgroup.map_center_eq φ)
-  refine ⟨CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv φ hq, ?_, ?_⟩
-  · rw [← glaPPrimeCore_map_iso p φ, hO, Subgroup.map_bot]
-  · rcases hcase with ⟨k, ⟨f⟩⟩ | ⟨n, ε, hn, hΩ, hfp⟩ | ⟨hp3, ⟨f⟩⟩
-    · exact Or.inl ⟨k, ⟨ψ.symm.trans f⟩⟩
-    · refine Or.inr (Or.inl ⟨n, ε, hn, ?_, hfp⟩)
-      cases ε with
-      | true => obtain ⟨f⟩ := hΩ; exact ⟨ψ.symm.trans f⟩
-      | false => obtain ⟨f⟩ := hΩ; exact ⟨ψ.symm.trans f⟩
-    · exact Or.inr (Or.inr ⟨hp3, ⟨ψ.symm.trans f⟩⟩)
-
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
@@ -38,7 +24,7 @@ theorem piLayer_le {p : ℕ} (H : Subgroup G) : piLayer p H ≤ H :=
 
 omit [Finite G] in
 theorem Ke_le (p : ℕ) (K : Subgroup G) (e : G) : Prop1116.Ke p K e ≤ K :=
-  sup_le ((gLAPPrimeCoreOf_le p _).trans inf_le_left) ((piLayer_le _).trans inf_le_left)
+  sup_le ((ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p _).trans inf_le_left) ((piLayer_le _).trans inf_le_left)
 
 omit [Finite G] in
 theorem core_le_Ke (p : ℕ) (K : Subgroup G) (e : G) :
@@ -53,36 +39,7 @@ theorem le_Ke_of_component {p : ℕ} {K J : Subgroup G} {e : G}
 
 end Generic
 
-theorem isPGroup_center_of_core_eq_bot {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y] [Finite Y]
-    (hO : GLAPPrimeCore p Y = ⊥) : IsPGroup p ↥(Subgroup.center Y) := by
-  intro z
-  have hn : orderOf (z : Y) ≠ 0 := (orderOf_pos _).ne'
-  obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn p hp.ne_one
-  refine ⟨a, ?_⟩
-  have hz' : (z : Y) ^ p ^ a ∈ Subgroup.center Y := Subgroup.pow_mem _ z.2 _
-  have hord : orderOf ((z : Y) ^ p ^ a) = b := by
-    rw [orderOf_pow_of_dvd (pow_ne_zero a hp.ne_zero) ⟨b, hab⟩, hab,
-      Nat.mul_div_cancel_left _ (pow_pos hp.pos a)]
-  have : (Subgroup.zpowers ((z : Y) ^ p ^ a)).Normal :=
-    Subgroup.normal_of_le_center (by rw [Subgroup.zpowers_le]; exact hz')
-  have hcop : Nat.Coprime p (Nat.card (Subgroup.zpowers ((z : Y) ^ p ^ a))) := by
-    rw [Nat.card_zpowers, hord]
-    exact (Nat.Prime.coprime_iff_not_dvd hp).2 hb
-  have hle := CFSG.le_pPrimeCore_of_normal_coprime inferInstance hcop
-  have h1 : (z : Y) ^ p ^ a = 1 := by
-    have h2 : (z : Y) ^ p ^ a ∈ GLAPPrimeCore p Y := hle (Subgroup.mem_zpowers _)
-    rw [hO] at h2
-    exact h2
-  apply Subtype.ext
-  exact h1
-
 section TwoLift
-
-theorem isPGroup_zpowers_two {T : Type*} [Group T] {a : T} (ha : ∃ k : ℕ, a ^ 2 ^ k = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers a) := by
-  obtain ⟨k, hk⟩ := ha
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hm])
 
 theorem mul_two_of_isNilpotent {T : Type*} [Group T] [Finite T] [Group.IsNilpotent T] {a b : T}
     (ha : ∃ k : ℕ, a ^ 2 ^ k = 1) (hb : ∃ k : ℕ, b ^ 2 ^ k = 1) :
@@ -266,7 +223,7 @@ theorem comap_le_pPrimeCore {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p �
           exact hpq ((Nat.prime_dvd_prime_iff_eq hq hp).1 hqp).symm
     have h4 : ρ (x : Cg) = 1 := orderOf_eq_one_iff.1 h3
     exact hker (x : Cg) h4 (by rw [hzord])
-  exact CFSG.le_pPrimeCore_of_normal_coprime hN hcop
+  exact ComponentInitial.le_pPrimeCore hN hcop
 
 end CoreLift
 
@@ -349,19 +306,19 @@ theorem exists_piComponent_of_barX_eq_top {p : ℕ} (hp : p.Prime) {K C : Subgro
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective _ (barXHom_surjective p hCK))
   have hq₁ : CFSG.Open.IsQuasisimple ↥(barX p K C) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₀.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₀.symm hq
   have hQq : CFSG.Open.IsQuasisimple (barOf p C) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₁.symm hq₁
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₁.symm hq₁
   have hcomp : IsComponentOf (⊤ : Subgroup (barOf p C)) ⊤ :=
     ⟨le_rfl, IsSubnormal.refl _,
-      CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         (Subgroup.topEquiv : ↥(⊤ : Subgroup (barOf p C)) ≃* _).symm hQq⟩
   obtain ⟨J, hJ, hJtop⟩ := exists_glaPComponent_barX_eq (p := p) C hcomp
   refine ⟨J, hJ, hJtop, ?_⟩
   let φ : barOf p J ≃* barOf p K :=
     (barXEquiv hp hJ.2.1).trans ((MulEquiv.subgroupCongr hJtop).trans
       (Subgroup.topEquiv.trans (e₁.trans e₀)))
-  exact isPiGroup_of_mulEquiv φ.symm hπ
+  exact IsPiGroup.of_mulEquiv φ.symm hπ
 
 theorem cover_of_barX_eq_top {p : ℕ} (hp : p.Prime) {K : Subgroup G} {e : G}
     (hCtop : barX p K (K ⊓ Subgroup.centralizer ({e} : Set G)) = ⊤)
@@ -417,7 +374,7 @@ theorem inputA7Gen_holds : Prop1116.InputA7Gen := by
   suffices hcov : ∀ k ∈ K, ∃ h ∈ H, h⁻¹ * k ∈ GLAPPrimeCoreOf 3 K from
     ((barX_eq_iff_cov hp hK.2.1 hHK).2 hcov).ge
   obtain ⟨e7⟩ := hA7
-  have hnt7 : Nontrivial (alternatingGroup (Fin 7)) := S7.isSimple_Alt7.toNontrivial
+  have hnt7 : Nontrivial (alternatingGroup (Fin 7)) := alt7_simple.toNontrivial
   have hntQ : Nontrivial (barOf 3 K ⧸ Subgroup.center (barOf 3 K)) :=
     e7.symm.injective.nontrivial
   have hntK : Nontrivial (barOf 3 K) :=
@@ -427,7 +384,7 @@ theorem inputA7Gen_holds : Prop1116.InputA7Gen := by
     CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥K) (p := 3)
   have hPi : IsPiGroup 3 (barOf 3 K) := ⟨hq, hO, Or.inr (Or.inr ⟨rfl, ⟨e7⟩⟩)⟩
   have hperf : commutator (barOf 3 K) = ⊤ := hq.1
-  have hZ3 : IsPGroup 3 ↥(Subgroup.center (barOf 3 K)) := isPGroup_center_of_core_eq_bot hp hO
+  have hZ3 : IsPGroup 3 ↥(Subgroup.center (barOf 3 K)) := HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO
   have hB3 : IsPGroup 3 ↥B := fun g => ⟨1, Subtype.ext (by simpa using hBel.2 g g.2)⟩
   let ψ : ↥B →* MulAut (barOf 3 K ⧸ Subgroup.center (barOf 3 K)) :=
     (quotientCenterAut' (barOf 3 K)).comp ((barAut 3 K).comp (Subgroup.inclusion hBn))

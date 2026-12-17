@@ -1,7 +1,11 @@
 module
 
 public import Mathlib.Data.Fintype.Perm
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.SetTheory.Cardinal.Finite
 
 public section
@@ -34,13 +38,6 @@ theorem card_transpositions_commuting (τ : Equiv.Perm (Fin 5)) (hτ : τ.IsSwap
     Nat.card {σ : Equiv.Perm (Fin 5) // σ.IsSwap ∧ σ ≠ τ ∧ Commute σ τ} = 3 := by
   rw [Nat.card_eq_fintype_card]
   exact fintype_card_commuting_transpositions τ hτ
-
-theorem reflTransGen_symm {α : Type*} {r : α → α → Prop}
-    (hsymm : ∀ a b, r a b → r b a) {a b : α} (h : Relation.ReflTransGen r a b) :
-    Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact Relation.ReflTransGen.head (hsymm _ _ hbc) ih
 
 def nc (σ τ : Equiv.Perm (Fin 5)) : Prop :=
   σ.IsSwap ∧ τ.IsSwap ∧ σ ≠ τ ∧ ¬ Commute σ τ

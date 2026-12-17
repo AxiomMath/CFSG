@@ -8,7 +8,6 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.GroupTheory.SteinbergCBFTCores
 public import CFSG.Holt.Centralizer
 public import CFSG.LieType.SeitzGeneration.OrthExLift
@@ -19,11 +18,7 @@ public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -61,8 +56,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionComponen
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
 public import CFSG.Milestones.AT_alternating_automorphism_permutation
-public import CFSG.Permutation.AlternatingAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
@@ -84,12 +77,17 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.StronglyEmbedded.BenderNormalSeries
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -178,27 +176,12 @@ theorem two_pow_dvd_of_mul {N a b n v : ℕ} (hN : N = a * b) (ha : a ≠ 0) (hb
   have hb2 : n - v ≤ b.factorization 2 := by omega
   exact (Nat.pow_dvd_pow 2 hb2).trans (Nat.ordProj_dvd b 2)
 
-theorem factorization_two_pow_mul_odd {m o : ℕ} (ho : ¬ 2 ∣ o) :
-    (2 ^ m * o).factorization 2 = m := by
-  have ho0 : o ≠ 0 := by rintro rfl; exact ho (dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) ho0, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one,
-    Nat.factorization_eq_zero_of_not_dvd ho, add_zero]
-
 variable (hF : Nat.card F = (2 ^ f) ^ 2)
 include hF
 
 omit [CharP F 2] in
-theorem one_le_f : 1 ≤ f := by
-  have h := two_le_q (p := 2) hF
-  by_contra hf
-  have : f = 0 := by omega
-  subst this
-  simp at h
-
-omit [CharP F 2] in
 theorem two_le_f (hq3 : 2 ^ f % 3 = 1) : 2 ≤ f := by
-  have h := one_le_f hF
+  have h := StandardType.ClassicalPosition.fePSU_f_pos hF
   by_contra hf
   have : f = 1 := by omega
   subst this
@@ -206,7 +189,7 @@ theorem two_le_f (hq3 : 2 ^ f % 3 = 1) : 2 ≤ f := by
 
 omit [CharP F 2] in
 theorem odd_index_factor : ¬ 2 ∣ ((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1) := by
-  have hf := one_le_f hF
+  have hf := StandardType.ClassicalPosition.fePSU_f_pos hF
   have he : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
   have h1 : ¬ 2 ∣ (2 ^ f) ^ 2 - 1 := by
     have : 2 ∣ (2 ^ f) ^ 2 := he.trans (dvd_pow_self _ (by norm_num))
@@ -318,7 +301,7 @@ theorem odd_or_sixteen_dvd_index (hq3 : 2 ^ f % 3 = 1) {ω : Fˣ} (hω : orderOf
     rw [sSU_conj_tSU, hω', map_inv]
   have hZW : ∀ μ ∈ rootsOfUnity (2 ^ f + 1) F, tSU hF μ ∈ W := by
     intro μ _
-    refine hNW (mem_normalizer_zpowers_of_commute ?_)
+    refine hNW (BenderSuzuki.PFchapter1section1.proposition_6_b_mem_normalizer_zpowers_of_commute ?_)
     show tSU hF μ * tSU hF ω = tSU hF ω * tSU hF μ
     rw [← map_mul, ← map_mul, mul_comm]
   have hconj : ∀ y : 𝔾, (MulAut.conj 𝔤₀⁻¹).toMonoidHom y = 𝔤₀⁻¹ * y * 𝔤₀ := by
@@ -388,7 +371,7 @@ theorem odd_or_sixteen_dvd_index (hq3 : 2 ^ f % 3 = 1) {ω : Fˣ} (hω : orderOf
     have hdvd := two_pow_dvd_of_mul (N := Nat.card 𝔾) (a := Nat.card W') (b := W'.index)
       (n := 3 * f) (v := f)
       W'.card_mul_index.symm Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite
-      (by rw [card_SU_even hF]; exact factorization_two_pow_mul_odd (odd_index_factor hF))
+      (by rw [card_SU_even hF]; exact factorization_two_pow_mul_of_not_dvd (odd_index_factor hF))
       hv (by omega)
     exact (Nat.pow_dvd_pow 2 (by omega : 4 ≤ 3 * f - f)).trans hdvd
 

@@ -21,7 +21,7 @@ theorem row1_transport_mb {V : Type} [CommGroup V] [Finite V]
       (perfectCore (H ⊓ stabSub (fixV X))).map (congrHom e) = P2 := by
   obtain ⟨e₀, he₀⟩ := exists_equiv_w9 h
   have hV : ∀ v : V, v ^ 2 = 1 := sq_eq_one_of_equiv e₀
-  have hXc : Nat.card ↥X = 2 ^ 4 := hX ▸ card_eq_of_isElemAbelian2 hXe
+  have hXc : Nat.card ↥X = 2 ^ 4 := hX ▸ B1.card_elemAbelian hXe
   have hfXc : Nat.card ↥(fixV X) = 2 ^ 4 := hfX ▸ card_eq_two_pow hV (fixV X)
   have hX'N := map_le_normalizer_congrHom e₀ hXN
   rw [he₀] at hX'N
@@ -55,13 +55,6 @@ theorem sBPrime_map_row1_mb {V : Type} [CommGroup V] [Finite V] {H X : Subgroup 
     ((fixV_map_congrHom e X).symm.trans (congrArg fixV hX)).trans fixV_QW9
   rw [Subgroup.map_sup, Subgroup.map_sup, h1, h2, h3]
 
-theorem mQuot_top_map_mb {V W : Type} [CommGroup V] [CommGroup W] (e : V ≃* W)
-    (B : Subgroup V) : mQuot ⊤ (B.map e.toMonoidHom) = mQuot ⊤ B := by
-  unfold mQuot
-  have h := Subgroup.relIndex_map_map_of_injective (f := e.toMonoidHom) B ⊤ e.injective
-  rw [Subgroup.map_top_of_surjective _ e.surjective] at h
-  rw [h]
-
 theorem mb0_row1_mb : ∀ (V : Type) [CommGroup V] [Finite V]
     (H X : Subgroup (MulAut V)), X ≤ Subgroup.normalizer (H : Set (MulAut V)) →
     IsElemAbelian2 X → (BinaryNineTensor H ⊤ ⊥ 1 ∧ rk ↥X = 4 ∧ rk ↥(fixV X) = 4) →
@@ -69,7 +62,7 @@ theorem mb0_row1_mb : ∀ (V : Type) [CommGroup V] [Finite V]
   intro V _ _ H X hXN hXe hrow
   obtain ⟨e, hH, hX, hP⟩ := row1_transport_mb hXN hXe hrow.1 hrow.2.1 hrow.2.2
   calc mQuot ⊤ (s828BPrime H X) = mQuot ⊤ ((s828BPrime H X).map e.toMonoidHom) :=
-        (mQuot_top_map_mb e _).symm
+        (Mat.mQuot_top_map e _).symm
     _ = mQuot ⊤ BStd_mb := congrArg (mQuot ⊤) (sBPrime_map_row1_mb e hX hP)
     _ = 1 := mbMB0_std_mb
 

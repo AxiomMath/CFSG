@@ -1,22 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGenMain
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.AutL2Facts
 
 open CFSG GorensteinWalter Subgroup
-
-theorem isKleinFour_of_card_four_sq {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
 
 theorem thirteen_le_of_e8 {S : Type} [Group S] [Finite S] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hf : 1 ≤ f) (h9 : p ^ f ≠ 9) (hL : Blueprint.LieModel S .PSL 2 p f)

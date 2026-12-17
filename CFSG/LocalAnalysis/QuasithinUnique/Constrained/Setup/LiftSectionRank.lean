@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalSplitAbelia
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerPlaneAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,29 +16,13 @@ open CFSG.QuasithinUnique.Setup.Layer
 
 section Generic
 
-theorem natCard_comap_of_surjective {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (hf : Function.Surjective f) (N : Subgroup H) :
-    Nat.card ↥(N.comap f) = Nat.card ↥f.ker * Nat.card ↥N := by
-  have : Finite H := Finite.of_surjective f hf
-  have h1 := (N.comap f).card_mul_index
-  have h2 := N.card_mul_index
-  have h3 : (N.comap f).index = N.index := Subgroup.index_comap_of_surjective N hf
-  have h4 : Nat.card G = Nat.card H * Nat.card f.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker]
-    congr 1
-    exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  rw [h3] at h1
-  have h5 : Nat.card ↥(N.comap f) * N.index = Nat.card ↥f.ker * Nat.card ↥N * N.index := by
-    rw [h1, h4, ← h2]; ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) h5
-
 theorem isPGroup_comap_of_surjective {p : ℕ} [Fact p.Prime] {G H : Type*} [Group G] [Group H]
     [Finite G] (f : G →* H) (hf : Function.Surjective f) {N : Subgroup H}
     (hker : IsPGroup p ↥f.ker) (hN : IsPGroup p ↥N) : IsPGroup p ↥(N.comap f) := by
   have : Finite H := Finite.of_surjective f hf
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hker
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.1 hN
-  exact IsPGroup.iff_card.2 ⟨a + b, by rw [natCard_comap_of_surjective f hf, ha, hb, pow_add]⟩
+  exact IsPGroup.iff_card.2 ⟨a + b, by rw [card_comap_of_surjective f hf, ha, hb, pow_add]⟩
 
 theorem not_dvd_natCard_of_exponent_dvd {p : ℕ} [hp : Fact p.Prime] {Q : Type*} [Group Q]
     [Finite Q] (hexp : Monoid.exponent Q ∣ p - 1) : ¬ p ∣ Nat.card Q := by
@@ -58,7 +45,7 @@ theorem pPrimeCore_quotient_eq_bot {p : ℕ} [hp : Fact p.Prime] {G : Type*} [Gr
   have hM : (N.comap π).Normal := hN.comap π
   have hMcop : Nat.Coprime p (Nat.card ↥(N.comap π)) := by
     have hker : π.ker = CFSG.pPrimeCore p G := QuotientGroup.ker_mk' _
-    rw [natCard_comap_of_surjective π hπ, hker]
+    rw [card_comap_of_surjective π hπ, hker]
     exact Nat.Coprime.mul_right CFSG.pPrimeCore_coprime_card hcop
   have hle : N.comap π ≤ CFSG.pPrimeCore p G := by
     unfold CFSG.pPrimeCore
@@ -186,7 +173,7 @@ theorem rank_bound_core (θ : Y →* S) (hθ : Function.Surjective θ) (hkerθ :
     intro X hX
     let X' : Subgroup Y := X.map R.subtype
     have hXX' : ↥X ≃* ↥X' := X.equivMapOfInjective R.subtype R.subtype_injective
-    have hX' : CFSG.IsElementaryAbelian p X' := isElementaryAbelian_of_equiv hXX'.symm hX
+    have hX' : CFSG.IsElementaryAbelian p X' := Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm hXX'.symm hX
     have hXp : IsPGroup p ↥X := CFSG.IsElementaryAbelian.isPGroup p ↥X
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hXp
     have hk' : Nat.card X' = p ^ k := by rw [← Nat.card_congr hXX'.toEquiv, hk]
@@ -204,7 +191,7 @@ theorem rank_bound_core (θ : Y →* S) (hθ : Function.Surjective θ) (hkerθ :
     rintro _ ⟨x, -, rfl⟩
     exact ⟨eC.symm x, rfl⟩
   have hQ₀f : CFSG.IsElementaryAbelian q (Q₀.map f) :=
-    isElementaryAbelian_of_equiv (Q₀.equivMapOfInjective f hf).symm hQ₀
+    Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (Q₀.equivMapOfInjective f hf).symm hQ₀
   have hfinal := hrank q hq hqp (Q₀.map f) hfle hQ₀f
   rwa [Subgroup.card_map_of_injective hf] at hfinal
 
@@ -244,7 +231,7 @@ theorem sectionRankBound (Y₀ : Subgroup G) (θ : ↥Y₀ →* S) (hθ : Functi
       intro s _
       obtain ⟨z, rfl⟩ := hθY s
       have hz : z ∈ K ⊔ M := by rw [sup_comm, hsup]; trivial
-      obtain ⟨k, hk, m, hm, rfl⟩ := mem_sup_mul (A := M) (L := K)
+      obtain ⟨k, hk, m, hm, rfl⟩ := exists_mul_of_sup (H := M) (N := K)
         (by rw [Subgroup.normalizer_eq_top_iff.2 hKn]; exact le_top) hz
       refine ⟨m, hm, ?_⟩
       rw [map_mul, show θY k = 1 from hk, one_mul]
@@ -378,7 +365,7 @@ theorem sym_three_pow_section_forces_three_rank (s : ℕ) (Y₀ : Subgroup G)
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
         funext fun i => Int.units_sq (g i) }
   have hTop : CFSG.IsElementaryAbelian 2 (⊤ : Subgroup (Fin s → ℤˣ)) :=
-    isElementaryAbelian_of_equiv Subgroup.topEquiv hT
+    Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm Subgroup.topEquiv hT
   have key := sectionRankBound (p := 3) Y₀ f hf π hπ hQc hexp hN hC 2 Nat.prime_two
     (by norm_num) ⊤ hTop
   have hcard : Nat.card (⊤ : Subgroup (Fin s → ℤˣ)) = 2 ^ s := by

@@ -60,8 +60,8 @@ theorem false_of_comp_model_G2D4 {c : CompData} {X : Type} [Group X] (hom : c.G 
     ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three hfund hadm
   have hq : CFSG.Open.IsQuasisimple (CompData.model t n).G :=
     ModelFacts.isQuasisimple_modelUniv t n 3 1 Nat.prime_three hfund hadm
-  exact false_of_central_component hom hker hcen (isSimpleGroup_of_center_eq_bot hq hcen)
-    (exists_noncomm_of_isQuasisimple hq) heven hz1 hzc hF
+  exact false_of_central_component hom hker hcen (HardMathSupport.Dickson.Sec6.isSimpleGroup_of_quasisimple_of_center_bot_lin hq hcen)
+    (LocalAnalysis.UniquenessCase.UC22.uc22p20g_nonab_of_quasisimple hq) heven hz1 hzc hF
 
 end Exclusion
 

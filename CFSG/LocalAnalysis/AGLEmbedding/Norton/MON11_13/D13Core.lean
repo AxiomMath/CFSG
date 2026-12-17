@@ -2,15 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.GenD13.Gen
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.D13Abstract
-public import Certificates.Certificate125552
-public import Certificates.Certificate125553
-public import Certificates.Certificate125554
-public import Certificates.Certificate125555
-public import Certificates.Certificate125556
-public import Certificates.Certificate125557
-public import Certificates.Certificate125558
-public import Certificates.Certificate125559
-public import Certificates.Certificate125561
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.KDenseP.Norton
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.D13CheckDefs
+public import CFSG.YGroups.DCE.MaximalB
+public import CFSG.YGroups.Y443.Native.CosetData
+public import CFSG.YGroups.Y443.Native.Image
 
 public section
 
@@ -22,41 +19,6 @@ namespace CFSG.AGLEmbedding.Norton.MON11_13
 open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Generated CFSG.YGroups.Y443
   CFSG.YGroups.Y443Native CFSG.AGLEmbedding.Norton CFSG.AGLEmbedding.Norton.MON5_7
   CFSG.AGLEmbedding.Norton.GenD13
-
-private theorem gw_powL (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
-  Subtype.ext (by simpa using wordLin_powL k w)
-
-private theorem gw_eq_of_agreeC
-    {w₁ w₂ : List Native.Gen}
-    (h : agreeC (Native.mkCtx ()) (aV ()) (bV ()) (wV ()) w₁ w₂ = true) : gw w₁ = gw w₂ :=
-  agree_sound (by rwa [agreeC_eq] at h)
-
-theorem d13_order_check : d13OrderCheck () = true :=
-  Certificates.certificate125552
-
-theorem d13_comm_check : d13CommCheck () = true :=
-  Certificates.certificate125553
-
-theorem d13_x1x_check : d13X1xCheck () = true :=
-  Certificates.certificate125554
-
-theorem d13_x1y_check : d13X1yCheck () = true :=
-  Certificates.certificate125555
-
-theorem d13_x2x_check : d13X2xCheck () = true :=
-  Certificates.certificate125556
-
-theorem d13_x2y_check : d13X2yCheck () = true :=
-  Certificates.certificate125557
-
-theorem d13_anorm1_check : d13ANorm1Check () = true :=
-  Certificates.certificate125558
-
-theorem d13_anorm2_check : d13ANorm2Check () = true :=
-  Certificates.certificate125559
-
-theorem d13_anorm4_check : d13ANorm4Check () = true :=
-  Certificates.certificate125561
 
 theorem d13_gw_facts :
     gw genD13W0 ^ 13 = 1 ∧ gw genD13W2 ^ 13 = 1 ∧ gw genD13W1 ^ 13 = 1 ∧
@@ -78,15 +40,15 @@ theorem d13_gw_facts :
     gw genD13W6 * gw genD13W2 = gw genD13W1 ^ 1 * gw genD13W6 ∧
     gw genD13W7 * gw genD13W1 = gw genD13W1 ^ 12 * gw genD13W7 ∧
     gw genD13W7 * gw genD13W2 = gw genD13W2 ^ 8 * (gw genD13W1 ^ 10 * gw genD13W7) := by
-  have hO := d13_order_check
-  have hC := d13_comm_check
-  have hX1x := d13_x1x_check
-  have hX1y := d13_x1y_check
-  have hX2x := d13_x2x_check
-  have hX2y := d13_x2y_check
-  have hN1 := d13_anorm1_check
-  have hN2 := d13_anorm2_check
-  have hN4 := d13_anorm4_check
+  have hO := CertificateChecks.KernelKDenseP.Norton.c125552
+  have hC := CertificateChecks.KernelKDenseP.Norton.c125553
+  have hX1x := CertificateChecks.KernelKDenseP.Norton.c125554
+  have hX1y := CertificateChecks.KernelKDenseP.Norton.c125555
+  have hX2x := CertificateChecks.KernelKDenseP.Norton.c125556
+  have hX2y := CertificateChecks.KernelKDenseP.Norton.c125557
+  have hN1 := CertificateChecks.KernelKDenseP.Norton.c125558
+  have hN2 := CertificateChecks.KernelKDenseP.Norton.c125559
+  have hN4 := CertificateChecks.KernelKDenseP.Norton.c125561
   simp only [d13OrderCheck, Bool.and_eq_true, and_assoc] at hO
   simp only [d13CommCheck, Bool.and_eq_true, and_assoc] at hC
   simp only [d13ANorm1Check, Bool.and_eq_true] at hN1

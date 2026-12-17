@@ -28,18 +28,18 @@ theorem mem_Z_of_comm {x : G} (hx : x ∈ D.T₁) (hc : ∀ w ∈ D.T₁, x * w 
   have hwZ : w ∈ zpowers D.b₀ ⊔ zpowers D.b₁ := by
     rcases D.eq_of_comm_B₀B₁ hw hcw with h | h | h | h <;> rw [h]
     · exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
-  exact mul_mem (mem_sup_left hα) (mem_sup_right hwZ)
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
+  exact mul_mem (Subgroup.mem_sup_left hα) (Subgroup.mem_sup_right hwZ)
 
 theorem nonempty_T₁_equiv {m : ℕ} (D : FooteCore G T m n) : Nonempty (↥D.T₁ ≃* X m n n) := by
   obtain ⟨eA⟩ := D.A_iso
   obtain ⟨e₀⟩ := D.B₀_iso
   obtain ⟨e₁⟩ := D.B₁_iso
   have hmem : ∀ (a : ↥D.A) (x : ↥D.B₀) (y : ↥D.B₁), (a : G) * ((x : G) * y) ∈ D.T₁ :=
-    fun a x y => mul_mem (mem_sup_left a.2) (mem_sup_right (mul_mem (mem_sup_left x.2)
-      (mem_sup_right y.2)))
+    fun a x y => mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_left x.2)
+      (Subgroup.mem_sup_right y.2)))
   let f : ↥D.A × ↥D.B₀ × ↥D.B₁ →* ↥D.T₁ :=
     { toFun := fun p => ⟨(p.1 : G) * ((p.2.1 : G) * p.2.2), hmem p.1 p.2.1 p.2.2⟩
       map_one' := Subtype.ext (by simp)
@@ -49,7 +49,7 @@ theorem nonempty_T₁_equiv {m : ℕ} (D : FooteCore G T m n) : Nonempty (↥D.T
         show (a : G) * a' * ((x : G) * x' * ((y : G) * y')) =
           ((a : G) * ((x : G) * y)) * ((a' : G) * ((x' : G) * y'))
         have h1 : (a' : G) * ((x : G) * y) = ((x : G) * y) * a' :=
-          D.A_comm_B _ a'.2 _ (D.B₀B₁_le_B (mul_mem (mem_sup_left x.2) (mem_sup_right y.2)))
+          D.A_comm_B _ a'.2 _ (D.B₀B₁_le_B (mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right y.2)))
         have h2 : (x' : G) * y = y * x' := D.B₀_comm_B₁ _ x'.2 _ y.2
         calc (a : G) * a' * ((x : G) * x' * ((y : G) * y'))
             = a * a' * x * ((x' : G) * y) * y' := by group
@@ -61,7 +61,7 @@ theorem nonempty_T₁_equiv {m : ℕ} (D : FooteCore G T m n) : Nonempty (↥D.T
     rw [injective_iff_map_eq_one]
     rintro ⟨a, x, y⟩ h
     have h' : (a : G) * ((x : G) * y) = 1 := congrArg Subtype.val h
-    have hxyB : (x : G) * y ∈ D.B := D.B₀B₁_le_B (mul_mem (mem_sup_left x.2) (mem_sup_right y.2))
+    have hxyB : (x : G) * y ∈ D.B := D.B₀B₁_le_B (mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right y.2))
     have ha : (a : G) = 1 := by
       have : (a : G) ∈ D.A ⊓ D.B := mem_inf.2 ⟨a.2, by
         rw [eq_inv_of_mul_eq_one_left h']; exact inv_mem hxyB⟩

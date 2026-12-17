@@ -15,21 +15,6 @@ open CFSG.ASVolI.ChH (IsTrio IsSextet M24g S24)
 namespace M24G
 
 
-theorem exists_smul_fix_trio_sextet {l U U' : Finset (Finset (Fin 24))} (hl : IsTrio l)
-    (hU : IsSextet U) (hU' : IsSextet U') (hlU : TrioIn l U) (hlU' : TrioIn l U') :
-    ∃ g ∈ M24g, g • l = l ∧ g • U = U' := by
-  obtain ⟨a, ha, haU⟩ := sextet_transitive hU
-  obtain ⟨b, hb, hbU⟩ := sextet_transitive hU'
-  set g := b⁻¹ * a with hg
-  have hgm : g ∈ M24g := mul_mem (inv_mem hb) ha
-  have hgU : g • U = U' := by rw [hg, mul_smul, haU, ← hbU, inv_smul_smul]
-  have hgl : TrioIn (g • l) U' := by
-    rw [← hgU]
-    exact (trioIn_smul_iff g).2 hlU
-  obtain ⟨k, hk, hkU, hkl⟩ := kappa_orbit hU' ((isTrio_smul_iff hgm).2 hl) hl
-    (i := 0) hgl hlU'
-  refine ⟨k * g, mul_mem hk hgm, by rw [mul_smul, hkl], by rw [mul_smul, hgU, hkU]⟩
-
 end M24G
 
 namespace Loc49

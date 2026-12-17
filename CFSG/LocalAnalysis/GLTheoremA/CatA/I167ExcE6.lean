@@ -23,6 +23,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.I167ExcFieldGen
 import CFSG.LieType.SeitzGeneration.HeisTorusU87Arith
 import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I133Small
 import CFSG.Sporadic.Co2Smith.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -149,7 +150,7 @@ private theorem e6_fieldRel_aux8 {p n k : ℕ} {X J : Subgroup Ω} {x : Ω}
     (eE : PSimple p X ≃* (TauCeti.CFSGIndex.lie ⟨.E6 q, hvE⟩).Group) :
     ∃ labJ : GLALabel, Y10F.HasLabel ↥(chevTransfer p X J) (· = labJ) ∧
       (canonLabel labJ).n = k := by
-  have hap : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hxp
+  have hap : IsPGroup p (Subgroup.zpowers x) := ggIsPGroup_zpowers hxp
   have hJ' : GLAPComponent p
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (chevAut p X ⟨x, hxN⟩))
       (chevTransfer p X J) :=
@@ -187,7 +188,7 @@ theorem e6_fieldRel {p : ℕ} {B X D J : Subgroup Ω} {x : Ω} (H : ExcHyp p B X
       have hyN : x ∈ Subgroup.normalizer (X : Set Ω) := H.hxN
       have hne : chevAut p X ⟨x, hyN⟩ ≠ 1 := fun h1 =>
         exc3_not_centMod H ((I141F.chevAut_eq_one_iff_of_quasisimple hq hyN).1 h1)
-      have hap : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one H.hxp
+      have hap : IsPGroup p (Subgroup.zpowers x) := ggIsPGroup_zpowers H.hxp
       have hJx : GLAPComponent p (X ⊓ cx x) J := glaPComponent_inf_cx_of_eq_sup H.hDx H.hJ
       obtain ⟨labK, -, hinK⟩ :=
         CFSG.LocalAnalysis.GLTheoremA.I141F.innDiagKind_chevAut hyN hq H.hinn
@@ -213,19 +214,6 @@ theorem e6_fieldRel {p : ℕ} {B X D J : Subgroup Ω} {x : Ω} (H : ExcHyp p B X
       rw [hKn, hJn] at hdvd
       exact ⟨.lie ⟨.E6 q, hvE⟩, ⟨hq2, hdvd⟩, ⟨eE⟩⟩
     | _ => exact absurd hiE (by simp [ExcE6Idx, onLie])
-
-private theorem e6_four_of_halfSplit_aux1 (k : ℕ) : ¬ 7 ∣ 2 ^ k + 1 := by
-  intro h
-  have hz : ((2 : ZMod 7) ^ k + 1 = 0) := by
-    have h1 : ((2 ^ k + 1 : ℕ) : ZMod 7) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 h
-    push_cast at h1
-    exact h1
-  have hpow : (2 : ZMod 7) ^ k = (2 : ZMod 7) ^ (k % 3) := by
-    conv_lhs => rw [← Nat.div_add_mod k 3]
-    rw [pow_add, pow_mul, show (2 : ZMod 7) ^ 3 = 1 by decide, one_pow, one_mul]
-  rw [hpow] at hz
-  have hk3 : k % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  interval_cases k % 3 <;> exact absurd hz (by decide)
 
 private theorem e6_four_of_halfSplit_aux2 {p e k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3)
     (he : e ∣ k) (hpk : p ∣ 2 ^ k + 1) {c : Prop}
@@ -258,7 +246,7 @@ private theorem e6_four_of_halfSplit_aux2 {p e k : ℕ} (hp : p.Prime) (hp2 : p 
   · exact absurd h (by simp)
   · obtain ⟨-, -, hp7⟩ := h
     subst hp7
-    exact absurd hpk (e6_four_of_halfSplit_aux1 k)
+    exact absurd hpk (not_seven_dvd_two_pow_add_one k)
 
 private theorem e6_four_of_halfSplit_aux3 {k : ℕ} {S : Type} [Group S]
     (h : catalogIs S (ExcE6OverIdx k)) :
@@ -307,7 +295,7 @@ private theorem e6_four_of_halfSplit_aux5 {X : Type} [Group X] {e : ℕ}
     have h360 := CFSG.StandardType.ggMarkedModel_card_b2der rfl hM
     rw [h360] at hcard
     exact CFSG.StandardType.ClNonsplit.evenLieOrder_ne_three_sixty_of_admissible
-      (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL) hcard.symm
+      (Blueprint.LieModel.admissible hL) hcard.symm
   · subst t
     have h6048 : Nat.card X = 6048 := by
       dsimp only [CFSG.StandardType.MarkedModel, CFSG.StandardType.markTag,
@@ -322,7 +310,7 @@ private theorem e6_four_of_halfSplit_aux5 {X : Type} [Group X] {e : ℕ}
       · exact absurd hn (by norm_num)
     rw [h6048] at hcard
     exact e6_four_of_halfSplit_aux4
-      (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL).2.1 hcard.symm
+      (Blueprint.LieModel.admissible hL).2.1 hcard.symm
 
 omit [Finite Ω] in
 private theorem e6_four_of_halfSplit_aux6 {e : ℕ} {X : Subgroup Ω} {lab : GLALabel}
@@ -337,7 +325,7 @@ private theorem e6_four_of_halfSplit_aux6 {e : ℕ} {X : Subgroup Ω} {lab : GLA
     CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel hH
   have hchar := e6_four_of_halfSplit_aux5 hL hlam hM
   obtain ⟨ht, hn⟩ := CFSG.StandardType.NbrInnerMore.eq_of_markedModel_E6
-    (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL).2.1 hL hlam hchar hM
+    (Blueprint.LieModel.admissible hL).2.1 hL hlam hchar hM
   dsimp only at ht hn
   subst t
   have hr : r = 0 := by
@@ -370,30 +358,6 @@ theorem e6_four_of_halfSplit {p : ℕ} {B X D J : Subgroup Ω} {x : Ω} (H : Exc
   · rw [he2] at hlab
     exact hlab
 
-private theorem e6_four_sylow_data_aux1 {S : Type} [Group S]
-    (hZ : Subgroup.center S = ⊥) : Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have := congrArg (fun φ : MulAut S => φ h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-private theorem e6_four_sylow_data_aux2 {S B : Type} [Group S] [Group B]
-    (hZ : Subgroup.center S = ⊥) (α : B →* MulAut S)
-    (hle : α.range ≤ (MulAut.conj : S →* MulAut S).range) :
-    ∃ β : B →* S, ∀ b, MulAut.conj (β b) = α b := by
-  have hinj := e6_four_sylow_data_aux1 hZ
-  refine ⟨(MonoidHom.ofInjective hinj).symm.toMonoidHom.comp
-    (α.codRestrict _ fun b => hle ⟨b, rfl⟩), fun b => ?_⟩
-  change MulAut.conj ((MonoidHom.ofInjective hinj).symm (α.codRestrict _ _ b)) = α b
-  rw [MonoidHom.apply_ofInjective_symm]
-  rfl
-
 omit [Finite Ω] in
 private theorem e6_four_sylow_data_auxmark {X : Subgroup Ω} (hL : LabelOf X ⟨.E6, 0, 2⟩) :
     CFSG.Assembly.E6FourMark ↥X := by
@@ -414,7 +378,7 @@ private theorem e6_four_sylow_data_aux3 {B X : Subgroup Ω}
   have hα : ∀ (b : B) (j : ↥X),
       (((α b) j : ↥X) : Ω) = (b : Ω) * (j : Ω) * (b : Ω)⁻¹ := fun _ _ => rfl
   have hb5 : ∀ b : B, b ^ 5 = 1 := fun b => Subtype.ext (by simpa using hB.2 b b.2)
-  obtain ⟨β, hβ⟩ := e6_four_sylow_data_aux2 hZ α (by
+  obtain ⟨β, hβ⟩ := exists_lift_of_range_le hZ α (by
     rintro _ ⟨b, rfl⟩
     exact (CFSG.Assembly.e6FourOutInner_holds ↥X hmark hZ).1 (α b)
       (by rw [← map_pow, hb5, map_one]))
@@ -679,17 +643,6 @@ private theorem e6_four_sylow_data_auxCa {B X : Subgroup Ω} {a : Ω} (haX : a �
     exact (hca.zpow_left n).eq
   exact hcs.trans (Subgroup.centralizer_le_normalizer (Subgroup.zpowers a : Set Ω))
 
-omit [Finite Ω] in
-private theorem e6_four_sylow_data_auxDecomp {C A : Subgroup Ω}
-    (hCa : C ≤ Subgroup.normalizer (A : Set Ω)) {z : Ω} (hz : z ∈ C ⊔ A) :
-    ∃ c ∈ C, ∃ t ∈ A, z = c * t := by
-  have hz' : z ∈ (C : Set Ω) * (A : Set Ω) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right C A hCa]
-    exact hz
-  rw [Set.mem_mul] at hz'
-  obtain ⟨c, hc, t, ht, hct⟩ := hz'
-  exact ⟨c, hc, t, ht, hct.symm⟩
-
 private theorem e6_four_sylow_data_aux12a {B X D J : Subgroup Ω} {x : Ω}
     (H : ExcHyp 5 B X D J x) (hZ : Subgroup.center ↥X = ⊥) (hL : LabelOf X ⟨.E6, 0, 2⟩) :
     ∃ a : Ω, a ∈ B ⊓ X ∧ a ∉ cs X ∧ D = (B ⊓ cs X) ⊔ Subgroup.zpowers a := by
@@ -730,7 +683,7 @@ private theorem e6_four_sylow_data_aux12b {B X D : Subgroup Ω} {a : Ω}
   rw [hDsup]
   apply le_antisymm
   · intro z hz
-    obtain ⟨c, hc, t, ht, hzt⟩ := e6_four_sylow_data_auxDecomp hCa hz.2
+    obtain ⟨c, hc, t, ht, hzt⟩ := mem_sup_decomp hCa hz.2
     have htX : t ∈ X := Subgroup.zpowers_le.2 haX ht
     have hcX : c ∈ X := by
       have : c = z * t⁻¹ := by rw [hzt]; group
@@ -777,7 +730,7 @@ private theorem e6_four_sylow_data_aux12d {B X D : Subgroup Ω} {a : Ω}
     change y ∈ Subgroup.centralizer (D : Set Ω)
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    obtain ⟨c, hc, t, ht, hzt⟩ := e6_four_sylow_data_auxDecomp hCa (hDsup ▸ hz)
+    obtain ⟨c, hc, t, ht, hzt⟩ := mem_sup_decomp hCa (hDsup ▸ hz)
     have hyc : c * y = y * c := (Subgroup.mem_centralizer_iff.1 hc.2 y hy.1).symm
     have hya : Commute y a :=
       (Subgroup.mem_centralizer_iff.1 hy.2 a (Set.mem_singleton_iff.mp rfl)).symm
@@ -967,7 +920,7 @@ private lemma e6_four_normalizes_aux6 {p : ℕ} {B X D J : Subgroup Ω} {x : Ω}
     have heq : GLBConj g (barX p Y J) = barX p Y J :=
       (mem_normalizer_iff_gLBConj_eq (g := g) (H := barX p Y J)).1 hmem
     have hne := CFSG.HardMathSupport.Solomon.Coordinator.barX_gLBConj_ne haJY hbY hbN
-    rw [CFSG.HardMathSupport.Timmesfeld.Balance.Alt.barX_gLBConj p hbY J] at hne
+    rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hbY J] at hne
     exact hne heq
   have hg1 : g ≠ 1 := fun h => hbN' (h ▸ Subgroup.one_mem _)
   have hgord5 : orderOf g = 5 := by
@@ -1031,7 +984,7 @@ private theorem e6_four_subcomp_aux1 {S : Type} [Group S]
   obtain ⟨φ⟩ := CFSG.ClassicalModels.nonempty_ringEquiv_validIndex_fixedField ⟨.twistedD 4 q, hv⟩ K (by
     simp [ValidLieTypeIndex.fieldOrder, q, hK])
   have _ : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD 4 q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := 4) (by norm_num)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := CFSG.Adapters.RankTwoModelTransports.statedProjCongr

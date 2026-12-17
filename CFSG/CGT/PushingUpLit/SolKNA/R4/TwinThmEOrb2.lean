@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEOrb1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,12 +20,6 @@ namespace ThmE
 section Orb2
 
 variable {G : Type} [Group G]
-
-theorem orb4_inv_conj_conj {d : G} (hd : d * d = 1) (a : G) :
-    d * (d * a * d⁻¹) * d⁻¹ = a := by
-  have : d * (d * a * d⁻¹) * d⁻¹ = (d * d) * a * (d * d)⁻¹ := by group
-  rw [this, hd]
-  group
 
 theorem orbit4_core' [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     {K₀ R₀ H S S₁ A : Subgroup G} {t d₁ d₂ : G} (hK₀ : K₀ ∈ Ω) (ht : IsUniqueInvolution K₀ t)
@@ -138,7 +133,7 @@ theorem orbit4_core' [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     have e1 : d₂ * (x * y₂⁻¹) * d₂⁻¹ = y₂ * x⁻¹ := by
       calc d₂ * (x * y₂⁻¹) * d₂⁻¹ = (d₂ * x * d₂⁻¹) * (d₂ * y₂⁻¹ * d₂⁻¹) := by group
         _ = y₂ * (d₂ * y₂ * d₂⁻¹)⁻¹ := by rw [← hy₂]; group
-        _ = y₂ * x⁻¹ := by rw [hy₂, orb4_inv_conj_conj g₂.sq]
+        _ = y₂ * x⁻¹ := by rw [hy₂, conj_conj_eq_of_mul_self g₂.sq]
     have e2 : y₂ * x⁻¹ = x * y₂⁻¹ := by
       have : (x * y₂⁻¹)⁻¹ = y₂ * x⁻¹ := by group
       rw [← this, hci]

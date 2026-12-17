@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Mod
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma5Act
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.Weights
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.Strings
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 set_option linter.unusedSectionVars false
 
@@ -19,18 +20,6 @@ section StringWts
 
 variable {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2]
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {V : Type} [AddCommGroup V] [Module k V]
-
-theorem exists_sq_unit (u : Kˣ) : ∃ z : Kˣ, z ^ 2 = u := by
-  have hinj : Function.Injective (fun z : Kˣ => z ^ 2) := by
-    intro a b h
-    have h1 : (a : K) ^ 2 = (b : K) ^ 2 := by
-      have := congrArg Units.val h
-      simpa using this
-    have h2 : frobenius K 2 (a : K) = frobenius K 2 (b : K) := by
-      simpa [frobenius_def] using h1
-    exact Units.ext ((frobenius_inj K 2) h2)
-  obtain ⟨z, hz⟩ := Finite.injective_iff_surjective.1 hinj u
-  exact ⟨z, hz⟩
 
 theorem dC_conj_xC (i j : Fin τ.rank) (t : Kˣ) (c : K) :
     dC τ K i t * xC τ K j c * (dC τ K i t)⁻¹ = xC τ K j (((t ^ τ.cartan i j : Kˣ) : K) * c) :=

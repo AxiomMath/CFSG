@@ -15,7 +15,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Abstract
@@ -28,6 +27,11 @@ import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Decomp
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.BorelTorus
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.Torus
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,11 +63,6 @@ theorem szh2_normal_pgroup_image {p : ℕ} [Fact p.Prime] {Γ Λ : Type*} [Group
 section MJ
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem szh2_isPGroup_zpowers {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y] {g : Y}
-    {k : ℕ} (hg : g ^ (p ^ k) = 1) : IsPGroup p (Subgroup.zpowers g) := by
-  obtain ⟨m, -, hm'⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hg)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hm'])
 
 theorem szh2_pElement_MJ {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} {p : ℕ} {P : Sylow p G} {M : Subgroup G}
     {x : G} {J : Subgroup G} (hS : Setting G) (hD1 : TheoremD1 G) (hc : PointConfig Typ G p P M x J)
@@ -112,7 +111,7 @@ theorem szh2_pElement_MJ {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} {p : ℕ
       rw [← map_pow]
       have : (⟨g, hgJ⟩ : J) ^ (p ^ k) = 1 := Subtype.ext (by simpa using hk)
       rw [this, map_one]
-    have hzp : IsPGroup p (Subgroup.zpowers (ψ ⟨g, hgJ⟩)) := szh2_isPGroup_zpowers hp hpe
+    have hzp : IsPGroup p (Subgroup.zpowers (ψ ⟨g, hgJ⟩)) := FeitThompson.isPGroup_zpowers_of_pow_eq_one hp hpe
     have hmem : ψ ⟨g, hgJ⟩ ∈ (Tsyl' : Subgroup Q) := by
       have h1 : ψ ⟨g, hgJ⟩ ∈ Subgroup.zpowers (ψ ⟨g, hgJ⟩) ⊓
           Subgroup.normalizer ((Tsyl' : Subgroup Q) : Set Q) := ⟨Subgroup.mem_zpowers _, hψg⟩
@@ -136,13 +135,6 @@ end MJ
 section NJ
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {M : Subgroup G} {x : G} {J : Subgroup G}
-
-omit [Finite G] in
-theorem szh2_mem_normalizer_sup {A B : Subgroup G} {n : G}
-    (hA : n ∈ Subgroup.normalizer (A : Set G)) (hB : n ∈ Subgroup.normalizer (B : Set G)) :
-    n ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem szh2_NJ_le_M (hS : Setting G) (hU0 : FullCoreLocal G) (hc : PointConfig IsSz32Type G 5 P M x J)
     {a c y : G} (hP : Sz32Struct P x J a c y) :
@@ -171,7 +163,7 @@ theorem szh2_NJ_le_M (hS : Setting G) (hU0 : FullCoreLocal G) (hc : PointConfig 
     have hxx : n * x * n⁻¹ = x := by rw [hnC]; group
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
     simp [MulAut.conj_apply, hxx]
-  have hnR := szh2_mem_normalizer_sup hn hnx
+  have hnR := mem_normalizer_sup_of_mem hn hnx
   exact normalizer_le_of_le_of_two_le_pRank hS hU0 hc.sigma hc.core
     (P.isPGroup.to_le hRP) (hRP.trans hPM) h2 hnR
 
@@ -181,12 +173,6 @@ end NJ
 section Pelt
 
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial (SignalizerTrivialOn)
-
-theorem szh2_pow_apply_eq {Q : Type*} [Group Q] (h : MulAut Q) {s : Q} (hs : h s = s) (n : ℕ) :
-    (h ^ n) s = s := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hs, ih]
 
 theorem szh2_pelt {p : ℕ} [Fact p.Prime] {Q : Type} [Group Q] [Finite Q] (hsig : SignalizerTrivialOn p Q)
     (S : Sylow p Q) (h : MulAut Q) (hh : ∀ s ∈ (S : Subgroup Q), h s = s) :
@@ -327,7 +313,7 @@ theorem szh2_comm (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G) (
   have hsig : CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial.SignalizerTrivialOn 5 Q :=
     (CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.typeSigTrivOn_of_X hc.prime hiso
       (fun X _ _ K h => hSz.sigTriv X K h)) Q hQ hZ
-  obtain ⟨ρ, hρ⟩ := sps_exists_action (p := 5) hCN ψ hψ hker
+  obtain ⟨ρ, hρ⟩ := spw_exists_rho (p := 5) hCN ψ hψ hker
   have hker1 : ∀ (e : G) (heC : e ∈ C), ρ ⟨e, heC⟩ = 1 → e ∈ u3K0 5 x J := by
     intro e heC hmem
     refine ⟨heC, hCN heC, fun j hj => ?_⟩

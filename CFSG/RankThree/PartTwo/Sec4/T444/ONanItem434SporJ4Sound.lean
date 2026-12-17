@@ -4,7 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.ONanItem434SporJ4Defs
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGen
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.DerSound
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
-public import CFSG.Permutation.AlternatingAutomorphism
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 

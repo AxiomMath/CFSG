@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.EmptyFaithful.S153LComp
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -17,7 +19,7 @@ variable {Γ : Type} [Group Γ]
 
 theorem qs_perfect_ne_bot {N : Subgroup Γ} [Finite Γ] (hq : CFSG.IsQuasisimple ↥N) :
     ⁅N, N⁆ = N ∧ N ≠ ⊥ :=
-  ⟨S153L.comp_perfect_of_isQuasisimple hq, SBc3.ne_bot_of_isQuasisimple hq⟩
+  ⟨LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq, S152V.ne_bot_of_quasisimple hq⟩
 
 theorem not_le_centralizer_self_of_qs [Finite Γ] {N : Subgroup Γ} (hq : CFSG.IsQuasisimple ↥N) :
     ¬ N ≤ Subgroup.centralizer (N : Set Γ) := by
@@ -74,7 +76,7 @@ theorem isComponentOf_of_qs_normal {N J : Subgroup Γ} (hNJ : N ≤ J)
     (hNn : ∀ x ∈ J, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hq : CFSG.IsQuasisimple ↥N) :
     IsComponentOf N J :=
   ⟨hNJ, IsSubnormal.step hNJ ((Subgroup.normal_subgroupOf_iff hNJ).2 fun h k hh hk =>
-    hNn k hk h hh) (IsSubnormal.refl J), B1Red.isQuasisimple_to_open hq⟩
+    hNn k hk h hh) (IsSubnormal.refl J), LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
 
 end General
 
@@ -116,8 +118,8 @@ noncomputable def statedSLEquivSL (n : ℕ) (K : Type) [Field K] :
 theorem sl2_four_of_alt5 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 5)) :
     ∃ (n : ℕ) (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ n ∧
       Nonempty (X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)) := by
-  obtain ⟨e₀⟩ := sl2_four_equiv_alt5 (GaloisField 2 2) card_gf4 card_sl2_gf4
-  exact ⟨2, GaloisField 2 2, inferInstance, inferInstance, by rw [card_gf4]; norm_num,
+  obtain ⟨e₀⟩ := sl2_four_equiv_alt5 (GaloisField 2 2) card_galoisField_two_two card_sl2_gf4
+  exact ⟨2, GaloisField 2 2, inferInstance, inferInstance, by rw [card_galoisField_two_two]; norm_num,
     ⟨(e.trans e₀.symm).trans (statedSLEquivSL 2 (GaloisField 2 2)).symm⟩⟩
 
 theorem list_of_le_perm_five {N Gi : Subgroup (MulAut V)} (e : ↥Gi ≃* Equiv.Perm (Fin 5))

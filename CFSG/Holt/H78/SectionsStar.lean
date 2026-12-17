@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Holt.H78.SectionsBlocks
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +23,7 @@ theorem IsHoltTriple.isStarGroup [Finite G] [Finite Ω] {z : G} {α : Ω}
   refine ⟨CFSG.Holt.odd_card h.orderOf_eq_two hlong, h3, fun ω S hS hSω _ => ?_⟩
   obtain ⟨d, hd, hSd, hdω⟩ := exists_isConj_le_centralizer_of_le_stabilizer h.orderOf_eq_two
     hlong h.exists_sylow hS hSω
-  refine ⟨d, ⟨⟨(orderOf_eq_of_isConj hd).symm.trans h.orderOf_eq_two, ω, (hdω ω).mpr rfl,
+  refine ⟨d, ⟨⟨(EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hd).symm.trans h.orderOf_eq_two, ω, (hdω ω).mpr rfl,
     fun ω' h' => (hdω ω').mp h'⟩, (hdω ω).mpr rfl⟩,
     Subgroup.mem_centralizer_iff.mpr fun s hs => Subgroup.mem_centralizer_singleton_iff.mp
       (hSd hs)⟩
@@ -58,22 +60,17 @@ end E4
 
 section Kernel
 
-theorem smul_eq_of_mem_normalCore {K : Subgroup G} {x : G} (hx : x ∈ K.normalCore)
-    (c : G ⧸ K) : x • c = c := by
-  rw [Subgroup.normalCore_eq_ker, MonoidHom.mem_ker] at hx
-  exact congrArg (fun π : Equiv.Perm (G ⧸ K) => π c) hx
-
 variable [Finite G] [Finite Ω] {α : Ω} {K : Subgroup G}
 
 theorem smul_eq_of_mem_normalCore_of_mem_fixingSubgroup (hG : IsStarGroup G Ω)
     (hK : stabilizer G α ≤ K) {x : G} (hx2 : orderOf x = 2) (hxN : x ∈ K.normalCore)
     (hxB : x ∈ fixingSubgroup G (orbit K α)) (ω : Ω) : x • ω = ω := by
   have := hG.isPretransitive
-  have hS : IsPGroup 2 (Subgroup.zpowers x) := isPGroup_zpowers_of_orderOf_eq_two hx2
+  have hS : IsPGroup 2 (Subgroup.zpowers x) := isPGroup_zpowers_of_orderOf_two hx2
   obtain ⟨β, hβ, hβω⟩ := exists_mem_fixSet_blockCoset_eq hG.odd_card hK hS
     (c := blockCoset α K ω) fun r hr =>
       Subgroup.zpowers_le.mpr (show x ∈ stabilizer G (blockCoset α K ω) from
-        smul_eq_of_mem_normalCore hxN _) hr
+        normalCore_smul_eq hxN _) hr
   have hαS : α ∈ fixSet Ω (Subgroup.zpowers x) := by
     rw [fixSet_zpowers]
     exact (mem_fixingSubgroup_iff G).mp hxB α (mem_orbit_self α)
@@ -116,7 +113,7 @@ theorem fixingSubgroup_inf_kernel_le_pPrimeCore [FaithfulSMul G Ω] (hG : IsStar
       N.mul_mem (N.mul_mem n.2 hmN) (N.inv_mem n.2)⟩
     have hnb : (n : G)⁻¹ • b ∈ orbit K α := by
       rw [← blockCoset_eq_one_iff hK, blockCoset_smul hK,
-        smul_eq_of_mem_normalCore (N.inv_mem n.2), blockCoset_eq_one_iff hK]
+        normalCore_smul_eq (N.inv_mem n.2), blockCoset_eq_one_iff hK]
       exact hb
     have h := (mem_fixingSubgroup_iff G).mp hmB _ hnb
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_smul]

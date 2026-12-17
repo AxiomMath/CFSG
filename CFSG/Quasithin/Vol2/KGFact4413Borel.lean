@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFact4413Lie
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLiftLie
 public import CFSG.Quasithin.H13.KGFact22TorusFacts
 public import CFSG.Quasithin.Background.E6TorusCover
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,7 +21,7 @@ theorem minParabolic_of_cComp {G : Type} [Group G] [Finite G] {H S MH K : Subgro
   refine ⟨hS, fun hN => ?_, hU⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hMmax, -, huniq⟩ := isUniqueMaxOver_iff.mp hU
-  obtain ⟨g, hgH, hgM⟩ := IsConcreteLE.exists_of_lt hMmax.1
+  obtain ⟨g, hgH, hgM⟩ := exists_mem_notMem_of_lt hMmax.1
   have hHg : H ≤ Subgroup.zpowers g ⊔ S := by
     by_contra hne
     have hlt : Subgroup.zpowers g ⊔ S < H :=
@@ -80,8 +81,8 @@ theorem e22BorelFactsLie_holds : E22BorelFactsLie := by
   have hXR : X ≤ Subgroup.normalizer (R : Set G) := inf_le_left.trans hMR
   have hC₀R : C₀ ≤ Subgroup.normalizer (R : Set G) := hC₀M.trans hMR
   have hodd : Odd (R.relIndex X) := by
-    have h1 : R.relIndex (X ⊔ R) = R.relIndex X := A4.relIndex_sup_eq_of_le_normalizer' hXR
-    have h2 : R.relIndex (C₀ ⊔ R) = R.relIndex C₀ := A4.relIndex_sup_eq_of_le_normalizer' hC₀R
+    have h1 : R.relIndex (X ⊔ R) = R.relIndex X := relIndex_sup_of_le_normalizer_ctl hXR
+    have h2 : R.relIndex (C₀ ⊔ R) = R.relIndex C₀ := relIndex_sup_of_le_normalizer_ctl hC₀R
     have h3 : R.relIndex (X ⊔ R) ∣ R.relIndex (C₀ ⊔ R) :=
       Dvd.intro _ (Subgroup.relIndex_mul_relIndex R (X ⊔ R) (C₀ ⊔ R) le_sup_right
         (sup_le hX le_sup_right))

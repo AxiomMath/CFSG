@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParP
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParPstd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -32,17 +35,11 @@ variable [(D₁.subgroupOf (nOne D₁ K₁ D₂)).Normal]
     (Y : Subgroup G) : Subgroup (↥(nOne D₁ K₁ D₂) ⧸ D₁.subgroupOf (nOne D₁ K₁ D₂)) :=
   (Y.subgroupOf (nOne D₁ K₁ D₂)).map (mkG D₁ K₁ D₂)
 
-theorem mkG_eq_iff' (n n' : nOne D₁ K₁ D₂) :
-    mkG D₁ K₁ D₂ n = mkG D₁ K₁ D₂ n' ↔ (n : G)⁻¹ * n' ∈ D₁ := by
-  rw [mkG, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simp
-
 theorem mkG_mem_barG_iff {Y : Subgroup G} (hDY : D₁ ≤ Y) (n : nOne D₁ K₁ D₂) :
     mkG D₁ K₁ D₂ n ∈ barG D₁ K₁ D₂ Y ↔ (n : G) ∈ Y := by
   constructor
   · rintro ⟨y, hy, hyn⟩
-    rw [mkG_eq_iff'] at hyn
+    rw [Y13Hyp.mkG_eq_iff] at hyn
     have : (n : G) = y * ((y : G)⁻¹ * n) := by group
     rw [this]
     exact mul_mem hy (hDY hyn)
@@ -56,7 +53,7 @@ theorem card_eq_mul_card_barG {Y : Subgroup G} (hDY : D₁ ≤ Y) (hYN : Y ≤ n
   have hker : f.ker = D₁.subgroupOf Y := by
     ext y
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.comp_apply, ← map_one (mkG D₁ K₁ D₂),
-      mkG_eq_iff']
+      Y13Hyp.mkG_eq_iff]
     simp
   have hrange : f.range = barG D₁ K₁ D₂ Y := by
     ext x
@@ -67,7 +64,7 @@ theorem card_eq_mul_card_barG {Y : Subgroup G} (hDY : D₁ ≤ Y) (hYN : Y ≤ n
       exact ⟨⟨n, hn⟩, rfl⟩
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
     Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, hrange, hker,
-    card_subgroupOf_of_le hDY, mul_comm]
+    GH74.GLS.TwoThin.card_subgroupOf_eq hDY, mul_comm]
 
 theorem barG_inf_conjR {P : Subgroup G} (hDP : D₁ ≤ P)
     (hN : nOne D₁ K₁ D₂ ≤ normalizer (D₁ : Set G)) {w : G} (hw : w ∈ nOne D₁ K₁ D₂) :
@@ -106,10 +103,6 @@ theorem map_inf_conjR_inj {G G' : Type*} [Group G] [Group G'] (f : G →* G')
     (hf : Function.Injective f) (X : Subgroup G) (g : G) :
     (X ⊓ conjR X g).map f = X.map f ⊓ conjR (X.map f) (f g) := by
   rw [Subgroup.map_inf_eq _ _ f hf, map_conjR']
-
-theorem card_prod' {G G' : Type*} [Group G] [Group G'] (H : Subgroup G) (K : Subgroup G') :
-    Nat.card (H.prod K) = Nat.card H * Nat.card K := by
-  rw [Nat.card_congr (Subgroup.prodEquiv H K).toEquiv, Nat.card_prod]
 
 theorem card_le_of_isPGroup {G : Type*} [Group G] [Finite G] {X : Subgroup G} (hX : IsPGroup 2 X)
     {m : ℕ} (hm : ¬ 2 ∣ m) (hG : Nat.card G = 2 ^ 6 * m) : Nat.card X ≤ 2 ^ 6 := by
@@ -190,7 +183,7 @@ theorem card_inf_conjR_unitary (hF : Nat.card F = 4) (ψ : SU42b × SU42b ≃* �
   have hQUU : Q = U.prod U := by
     refine Subgroup.eq_of_le_of_card_ge (fun q hq => ?_) ?_
     · exact ⟨hfst ▸ Subgroup.mem_map.mpr ⟨q, hq, rfl⟩, hsnd ▸ Subgroup.mem_map.mpr ⟨q, hq, rfl⟩⟩
-    · rw [card_prod', hU, hQ]; norm_num
+    · rw [card_subgroup_prod, hU, hQ]; norm_num
   have hconj : Q ⊓ conjR Q (β A, β A) = (U ⊓ conjR U (β A)).prod (U ⊓ conjR U (β A)) := by
     rw [hQUU]
     ext ⟨x, y⟩
@@ -201,31 +194,13 @@ theorem card_inf_conjR_unitary (hF : Nat.card F = 4) (ψ : SU42b × SU42b ≃* �
   have h1 : Nat.card (Pb ⊓ conjR Pb (χb A) : Subgroup Γ) =
       Nat.card (Q ⊓ conjR Q (β A, β A) : Subgroup _) := by
     rw [← card_map_inj ψi hψi, map_inf_conjR_inj ψi hψi, hdiag]
-  rw [h1, hconj, card_prod', hUA, card_map_inj _ hβ, card_pSig_inf, sq]
+  rw [h1, hconj, card_subgroup_prod, hUA, card_map_inj _ hβ, card_pSig_inf, sq]
 
 end Unitary
 
 section Linear
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {F : Type} [Field F] [Finite F] [CharP F 2]
-
-omit [Finite F] in
-theorem center_SL4_eq_bot : center SL(4, F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Fintype.card_fin] at hr
-  have h1 : (r + 1) ^ 2 ^ 2 = r ^ 2 ^ 2 + 1 := by
-    rw [add_pow_char_pow, one_pow]
-  have h2 : (r + 1) ^ 2 ^ 2 = 0 := by
-    rw [h1, show (2 : ℕ) ^ 2 = 4 by norm_num, hr, CharTwo.add_self_eq_zero]
-  have hr1 : r = 1 := by
-    have := (pow_eq_zero_iff (n := 2 ^ 2) (by norm_num)).mp h2
-    rwa [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at this
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
 @[expose] def autOf (τ : Γ →* Γ) (hττ : ∀ g, τ (τ g) = g) : MulAut Γ where
   toFun := τ
@@ -258,7 +233,7 @@ theorem card_inf_conjR_linear (hL44 : L44Input) (hF : Nat.card F = 4) (ψ : SL(4
     obtain ⟨a, rfl⟩ := hψ.2 g
     have ha : a ∈ center SL(4, F) := Subgroup.mem_center_iff.mpr fun b => hψ.1 (by
       rw [map_mul, map_mul, hg])
-    rw [center_SL4_eq_bot, Subgroup.mem_bot] at ha
+    rw [RankThree.PartOne.K159.Klein.center_sl4_eq_bot, Subgroup.mem_bot] at ha
     rw [ha, map_one]
   set c := (MulAut.conj : Γ →* MulAut Γ)
   have hc : Function.Injective c := by
@@ -329,20 +304,6 @@ theorem card_inf_conjR_linear (hL44 : L44Input) (hF : Nat.card F = 4) (ψ : SL(4
 
 end Linear
 
-theorem sY_mem_msigma' (F : Type) [Field F] [Finite F] [CharP F 2] :
-    sY F 0 * sY F 2 ∈ msigma F ∧ sY F 1 ∈ msigma F := by
-  refine ⟨?_, ?_⟩
-  · change YamadaEnd.sigmaSL F (sY F 0 * sY F 2) = sY F 0 * sY F 2
-    rw [map_mul, sigmaSL_sY_zero, sigmaSL_sY_two]
-    exact (CFSG.ClassicalInvolution.WeakCT.blockSL2_comm 3 0 2 (by decide) _ _).symm
-  · exact sigmaSL_sY_one F
-
-theorem factorization_two_mul {k m : ℕ} (hm : ¬ 2 ∣ m) : (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 section Main
 
 variable {G : Type} [Group G] {t : G} {D₁ V₁ A₁ K₁ D₂ : Subgroup G} {θ : K₁ ≃* SU42b}
@@ -382,7 +343,7 @@ theorem Y13Hyp.card_inf_conjR_w [Finite G] (h : Y13Hyp t D₁ V₁ A₁ K₁ D�
     exact Nat.eq_of_mul_eq_mul_left (by positivity) h2
   have hPσ : ∀ A ∈ pSig F, χb A ∈ Pb := fun A hA =>
     (mkG_mem_barG_iff hD₁P _).mpr (hSP (hχS A (Subgroup.mem_subgroupOf.mp hA)))
-  obtain ⟨hu, hv⟩ := sY_mem_msigma' F
+  obtain ⟨hu, hv⟩ := YamadaEnd.sY_mem_msigma F
   set A₂ : msigma F := ⟨_, hu⟩
   set A₃ : msigma F := ⟨_, hv⟩
   have hw₂N : w₂ ∈ nOne D₁ K₁ D₂ := hw₂ A₂ rfl ▸ CFSG.EvenSmallLie.UnitarySix.YamadaPar.Y13Hyp.K₁_le_nOne (χ A₂).2
@@ -405,7 +366,7 @@ theorem Y13Hyp.card_inf_conjR_w [Finite G] (h : Y13Hyp t D₁ V₁ A₁ K₁ D�
     have hΓ : Nat.card (↥(nOne D₁ K₁ D₂) ⧸ D₁.subgroupOf (nOne D₁ K₁ D₂)) = 2 ^ 12 * 240975 := by
       rw [← Nat.card_congr ψ.toEquiv, card_SL4]; norm_num
     have hPS : IsSylowOf 2 Pb ⊤ := isSylowOf_of_card le_top (by
-      rw [hPb, Subgroup.card_top, hΓ, factorization_two_mul (by norm_num)])
+      rw [hPb, Subgroup.card_top, hΓ, factorization_two_pow_mul_of_not_dvd (by norm_num)])
     rw [card_inf_conjR_linear hL44 hF ψF hψF (tauG h) h.r3_ττ χb hχb hfixχ hPS hPσ A₂,
       card_inf_conjR_linear hL44 hF ψF hψF (tauG h) h.r3_ττ χb hχb hfixχ hPS hPσ A₃,
       card_pstd_inf_u₀, card_pstd_inf_v₀, hF]

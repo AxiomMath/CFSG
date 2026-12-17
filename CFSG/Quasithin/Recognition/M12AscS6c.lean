@@ -58,6 +58,5 @@ theorem TA_cox : (∀ i : Fin 5, TA i * TA i = 1) ∧
 theorem tA3_mul_tA5 : tA3 * tA5 = pa := by decide +kernel
 theorem tA5_eq : swap 0 1 * pcp = tA5 := by decide +kernel
 theorem tA3_eq : pa * (swap 0 1 * pcp) = tA3 := by decide +kernel
-theorem pcp_eq : pcp = swap 3 4 * pa * swap 3 4 := by decide +kernel
 
 end CFSG.Quasithin

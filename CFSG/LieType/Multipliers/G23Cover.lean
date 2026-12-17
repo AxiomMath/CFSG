@@ -3,7 +3,8 @@ module
 public import CFSG.LieType.Multipliers.G23Bridge
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
-public import Certificates.Certificate12043
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Misc.G23Facts
 
 public section
 
@@ -13,10 +14,10 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Sporadic.He.Native CFSG.CosetT
   CFSG.RankThree.PerfectCover CFSG.LieType.Steinberg.CentralExt
 
 theorem coverCheck_eq_true : coverCheck = true :=
-  Certificates.certificate12043.1
+  KD.Misc.G23.facts.1
 
 theorem relSixCheck_eq_true : relSixCheck = true :=
-  Certificates.certificate12043.2
+  KD.Misc.G23.facts.2
 
 theorem cover_facts :
     toMat 2 54 coverA * toMat 2 54 coverA = 1 ∧ toMat 2 54 coverB * toMat 2 54 coverBInv = 1 ∧
@@ -97,14 +98,9 @@ section Multiplier
 
 variable {K : Type} [Field K]
 
-theorem nonempty_ringEquiv_zmod_three (hK : Nat.card K = 3) : Nonempty (K ≃+* ZMod 3) := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (by rw [← Nat.card_eq_fintype_card, hK, ZMod.card])⟩
-
 theorem three_dvd_card_griessHopfMultiplier (hK : Nat.card K = 3) :
     3 ∣ Nat.card (griessHopfMultiplier (adjointGroup .G2 K)) := by
-  obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_three hK
+  obtain ⟨σ⟩ := kl_nonempty_ringEquiv hK
   have hP := isPresentation σ hK
   have hw : ∀ i, FreeGroup.mk (commWords (pairs i)) ∈ commutator (FreeGroup (Fin 2)) :=
     fun i => mk_commWords_mem_commutator _
@@ -118,7 +114,7 @@ theorem three_dvd_card_griessHopfMultiplier (hK : Nat.card K = 3) :
 theorem exists_orderOf_eq_three (hK : Nat.card K = 3) :
     Finite (griessHopfMultiplier (adjointGroup .G2 K)) ∧
       ∃ z : griessHopfMultiplier (adjointGroup .G2 K), orderOf z = 3 := by
-  obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_three hK
+  obtain ⟨σ⟩ := kl_nonempty_ringEquiv hK
   have hperf := isPerfect_of_isPresentation (isPresentation σ hK)
     (fun i => mk_commWords_mem_commutator _) (lift_gens_commWords σ)
   have : Finite (adjointGroup .G2 K) :=

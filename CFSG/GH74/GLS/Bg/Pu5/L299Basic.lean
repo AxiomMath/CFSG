@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Bg.Pu5.L299T
 public import CFSG.GH74.E2.TermLeaves
 public import CFSG.GH74.GLS.Bg.Pu5.L294
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,16 +15,16 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Assembly.LowTwoRank CFSG.GH74.GL
 
 variable {G : Type} [Group G] [Finite G] {z t : G} {S : Subgroup G}
 
-theorem Cfg.z_mul_self (hC : Cfg G z t S) : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hC.hz
+theorem Cfg.z_mul_self (hC : Cfg G z t S) : z * z = 1 := mul_self_of_orderOf_eq_two hC.hz
 
-theorem Cfg.t_mul_self (hC : Cfg G z t S) : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hC.t_orderOf
+theorem Cfg.t_mul_self (hC : Cfg G z t S) : t * t = 1 := mul_self_of_orderOf_eq_two hC.t_orderOf
 
 theorem Cfg.t_ne_z (hC : Cfg G z t S) : t ≠ z := fun h => hC.tZ (h ▸ hC.z_mem_zStar)
 
 theorem Cfg.z_mem_cSec (h44 : II4_44) (hquat : II4_4_quat) (hC : Cfg G z t S) {K : Subgroup G}
     (hK : IsRigidRankOneComp z K) : z ∈ cSec K :=
   mem_cSec_of_mem_zStar h44 hquat hC.simple hC.gen4 hC.z_mem_zStar
-    (exists_two_pow_eq_one_of_orderOf hC.hz) hK
+    (two_power_of_orderOf hC.hz) hK
 
 theorem Cfg.z_mem_Q (h44 : II4_44) (hquat : II4_4_quat) (hC : Cfg G z t S) {K : Subgroup G}
     (hK : IsRigidRankOneComp z K) : z ∈ S ⊓ cSec K :=

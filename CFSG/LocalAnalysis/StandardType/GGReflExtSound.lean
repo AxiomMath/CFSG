@@ -144,9 +144,9 @@ theorem refl_datum (hp2 : P0.p ≠ 2) {s : P0.V ≃ₗ[ZMod P0.p] P0.V} (hs : GG
       ∀ w, s w = w - P0.dot (P0.vec c.f) w • P0.vec c.h := by
   obtain ⟨h', β, hh', hβ, hsf⟩ := ggFLW_isRefl_form hp2 (t := s) hs
   have key : β = pww2_dotLM P0 (fun i => β (Pi.single i 1)) := by
-    apply pww2_lin_ext_unit P0
+    apply TwoNodeSmall.pff_lin_ext_unit P0
     intro j
-    rw [Pt.vec_unit, dotLM_apply, pww2_dot_single]
+    rw [Pt.vec_unit, dotLM_apply, PosBK.OKS.dot_single]
   have hdot : ∀ w, β w = P0.dot (fun i => β (Pi.single i 1)) w := fun w =>
     (congrArg (fun φ : Module.Dual (ZMod P0.p) P0.V => φ w) key).trans
       (dotLM_apply P0 (fun i => β (Pi.single i 1)) w)

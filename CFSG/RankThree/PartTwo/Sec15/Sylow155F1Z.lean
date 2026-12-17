@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Wales147Free
 import CFSG.RankThree.PartTwo.Sec17.F17LeafCore
 import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 import CFSG.GroupTheory.OddOrderPGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem mem_centralizer_of_mem_scriptQZero {A : Subgroup G} {LB : Subgroup G →
         invariantPiSubgroups (Subgroup.centralizer ({b} : Set G)) (A ⊔ Q) (piCompl 3) :=
       ⟨inf_le_right, (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr fun h3 =>
           hV3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left)),
-        Late.le_normalizer_inf (sup_le hAV hQV)
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (sup_le hAV hQV)
           (sup_le (hAb.trans Subgroup.le_normalizer) (hQb.trans Subgroup.le_normalizer))⟩
     have hQS := h1444 b hbA hb1 Q ⟨hQ, hQb⟩ _ hSmem
     have hQSV : ⁅Q, V ⊓ Subgroup.centralizer ({b} : Set G)⁆ ≤ V := by
@@ -86,7 +87,7 @@ theorem le_centralizer_of_le_centralizer_delta {A : Subgroup G} {LB : Subgroup G
     exact congrArg Subtype.val (hA.1.1.is_comm.comm ⟨e, hE.1 he⟩ ⟨a, ha⟩)
   set SE := S ⊓ Subgroup.centralizer (E : Set G) with hSEdef
   have hASE : A ≤ Subgroup.normalizer (SE : Set G) :=
-    Late.le_normalizer_inf hAS (hAE.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS (hAE.trans Subgroup.le_normalizer)
   have hSE3 : ¬ 3 ∣ Nat.card SE := fun h3 => hS3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hQSE : ⁅SE, A⁆ ≤ SE := by
     rw [Subgroup.commutator_le]
@@ -95,7 +96,7 @@ theorem le_centralizer_of_le_centralizer_delta {A : Subgroup G} {LB : Subgroup G
     rw [commutatorElement_def]
     simpa [mul_assoc] using mul_mem hs has
   have hAQ : A ≤ Subgroup.normalizer ((⁅SE, A⁆ : Subgroup G) : Set G) :=
-    Sec17.F17Leaf.le_normalizer_commutator hASE
+    burnsideB610_le_normalizer_commutator hASE
   have hQ0 : ⁅SE, A⁆ ∈ scriptQZero A LB :=
     ⟨mem_scriptQ_of_le hH (hQSE.trans (inf_le_left.trans hSH)) hAQ,
       (Sec17.F17Leaf.commutator_commutator_eq hA3 hSE3 hASE).symm⟩
@@ -142,12 +143,12 @@ theorem isPGroup_inf_centralizer_delta {A : Subgroup G} {LB : Subgroup G → Sub
       calc z * x = a⁻¹ * ((a * z * a⁻¹) * (a * x * a⁻¹)) * a := by group
         _ = a⁻¹ * ((a * x * a⁻¹) * (a * z * a⁻¹)) * a := by rw [h]
         _ = x * z := by group
-  have hAC : A ≤ Subgroup.normalizer (C : Set G) := Late.le_normalizer_inf hH.1.2.2 hACZ
+  have hAC : A ≤ Subgroup.normalizer (C : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hH.1.2.2 hACZ
   rw [IsPGroup.iff_card]
   refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {q} hq hqC => ?_⟩
   by_contra hq2
   have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨T, hT⟩ := Sec4.exists_sylow_le_normalizer hA3 hC3 hAC q
+  obtain ⟨T, hT⟩ := Res8Hess.exists_invariant_sylow hA3 hC3 hAC q
   set T' : Subgroup G := (T : Subgroup C).map C.subtype with hT'
   have hT'C : T' ≤ C := Subgroup.map_subtype_le _
   have hT'bot : T' ≠ ⊥ := by

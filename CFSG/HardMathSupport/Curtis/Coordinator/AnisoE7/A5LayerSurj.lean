@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.LieType.SeitzGeneration.Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

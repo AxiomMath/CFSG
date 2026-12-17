@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TSetup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

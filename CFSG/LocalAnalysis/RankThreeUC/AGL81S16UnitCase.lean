@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16Facts
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16Q
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem LocalSetting.centralizer_le_of_good {p : ℕ} {M V : Subgroup G} (_hp : 
   have hX1 : zpowers v ≠ ⊥ := fun hbot => hv1 (zpowers_eq_bot.mp hbot)
   have h2 : 2 ≤ CFSG.Open.pRank p (M ⊓ normalizer ((zpowers v : Subgroup G) : Set G)) := by
     rw [hnorm]; exact h
-  exact hnorm ▸ hS.u2 _ hX1 (isPGroup_two_zpowers_of_sq_eq_one hv2) h2
+  exact hnorm ▸ hS.u2 _ hX1 (frattini_isPGroup_zpowers hv2) h2
 
 theorem LocalSetting.hr_of_facts {p n : ℕ} {M L V : Subgroup G} {sing : G → Prop}
     (hp : p.Prime) (hS : LocalSetting p M V) (hF : U4LocalFacts p n M L V sing) :

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergCETwoCoreAlpha
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,20 +12,6 @@ namespace CFSG.RankThree.GroupTheory.SteinbergBY
 open CFSG CFSG.RankThree.GroupTheory
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem map_centralizer_singleton_mulEquiv (f : G ≃* H) (b : G) :
-    (Subgroup.centralizer ({b} : Set G)).map f.toMonoidHom =
-      Subgroup.centralizer ({f b} : Set H) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg f h
-    simpa [Commute, SemiconjBy] using this
-  · intro h
-    apply f.injective
-    simpa [Commute, SemiconjBy] using h
 
 theorem map_inSubgroup_pCore_of_injective (p : ℕ) (f : G →* H) (hf : Function.Injective f)
     (K : Subgroup G) :
@@ -36,28 +25,10 @@ theorem map_inSubgroup_pCore (p : ℕ) (f : G ≃* H) (K : Subgroup G) :
       inSubgroup (pCore p) (K.map f.toMonoidHom) :=
   map_inSubgroup_pCore_of_injective p f.toMonoidHom f.injective K
 
-theorem map_conj_eq_of_mem_normalizer {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) : K.map (MulAut.conj g).toMonoidHom = K := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  exact (Subgroup.mem_normalizer_iff''.mp hg x).symm
-
-theorem mem_normalizer_of_map_conj_eq {K : Subgroup G} {g : G}
-    (hg : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← hg]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← hg, Subgroup.mem_map_equiv, MulAut.conj_symm_apply] at hx
-    simpa [mul_assoc] using hx
-
 theorem map_inSubgroup_pCore_centralizer (p : ℕ) (f : G ≃* H) (b : G) :
     (inSubgroup (pCore p) (Subgroup.centralizer ({b} : Set G))).map f.toMonoidHom =
       inSubgroup (pCore p) (Subgroup.centralizer ({f b} : Set H)) := by
-  rw [map_inSubgroup_pCore, map_centralizer_singleton_mulEquiv]
+  rw [map_inSubgroup_pCore, map_centralizer_singleton_eq]
 
 theorem map_twoCoreX (f : G ≃* H) (B : Subgroup G) :
     (twoCoreX B).map f.toMonoidHom = twoCoreX (B.map f.toMonoidHom) := by
@@ -104,9 +75,68 @@ theorem alpha_isomorphism_transport (f : G ≃* H) (B : Subgroup G) :
   have hconj : ∀ g : G, conjugate (twoCoreAlpha B) g = twoCoreAlpha (conjugate B g) :=
     fun g => map_twoCoreAlpha (MulAut.conj g⁻¹) B
   refine ⟨map_twoCoreX f B, map_twoCoreJ f B, map_twoCoreAlpha f B, hconj, fun g hg => ?_⟩
-  have hB : B.map (MulAut.conj g⁻¹).toMonoidHom = B := map_conj_eq_of_mem_normalizer (inv_mem hg)
+  have hB : B.map (MulAut.conj g⁻¹).toMonoidHom = B := map_conj_eq_of_mem_normalizer' (inv_mem hg)
   have hA : (twoCoreAlpha B).map (MulAut.conj g⁻¹).toMonoidHom = twoCoreAlpha B := by
     rw [map_twoCoreAlpha, hB]
-  simpa using inv_mem (mem_normalizer_of_map_conj_eq hA)
+  simpa using inv_mem (mem_normalizer_of_map_conj_eq' hA)
 
 end CFSG.RankThree.GroupTheory.SteinbergBY
+
+end
+
+namespace CFSG.RankThree.PartOne
+open Subgroup
+open CFSG
+open scoped commutatorElement
+
+public theorem eq_top_of_isSubnormal_perfect_of_quasisimple {Q : Type*} [Group Q]
+    (hQ : CFSG.IsQuasisimple Q) {N : Subgroup Q} (hN : N.IsSubnormal)
+    (hNp : Group.IsPerfect N) (hN1 : N ≠ ⊥) : N = ⊤ := by
+  obtain ⟨hperf, hsimple, -⟩ := hQ
+  have h1 : (N.map (QuotientGroup.mk' (Subgroup.center Q))).IsSubnormal :=
+    hN.map (QuotientGroup.mk'_surjective _)
+  rcases h1.eq_bot_or_top_of_isSimpleGroup hsimple with hbot | htop
+  · exfalso
+    have hle : N ≤ Subgroup.center Q := by
+      rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
+    apply hN1
+    have hcomm : ⁅N, N⁆ = ⊥ := by
+      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
+      intro n hn m hm
+      exact (Subgroup.mem_center_iff.mp (hle hn) m)
+    rw [← Subgroup.isPerfect_iff.mp hNp, hcomm]
+  · have hsup : N ⊔ Subgroup.center Q = ⊤ := by
+      have h2 := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
+      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at h2
+      exact h2.symm
+    have hle : commutator Q ≤ N := by
+      rw [_root_.commutator_def, Subgroup.commutator_le]
+      intro x _ y _
+      have hx : x ∈ N ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top x
+      have hy : y ∈ N ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top y
+      obtain ⟨n, hn, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
+      obtain ⟨n', hn', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
+      have e : ⁅n * z, n' * z'⁆ = ⁅n, n'⁆ := by
+        rw [Subgroup.mem_center_iff.mp hz n, Subgroup.mem_center_iff.mp hz' n']
+        exact commutatorElement_mul_central' hz hz' n n'
+      rw [e, commutatorElement_def]
+      exact N.mul_mem (N.mul_mem (N.mul_mem hn hn') (N.inv_mem hn)) (N.inv_mem hn')
+    rw [hperf.commutator_eq_top] at hle
+    exact top_le_iff.mp hle
+
+end CFSG.RankThree.PartOne
+
+namespace CFSG.RankThree.PartOne.Sec9B
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem normalizer_zpowers_le_normalizer_centralizer (b : G) :
+    Subgroup.normalizer (Subgroup.zpowers b : Set G) ≤
+      Subgroup.normalizer (Subgroup.centralizer ({b} : Set G) : Set G) := by
+  intro g hg
+  rw [centralizer_singleton_eq_centralizer_zpowers]
+  exact mem_normalizer_centralizer_of_mem hg
+
+end CFSG.RankThree.PartOne.Sec9B

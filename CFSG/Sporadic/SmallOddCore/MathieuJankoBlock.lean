@@ -9,6 +9,7 @@ public import CFSG.Sporadic.J1
 public import CFSG.Sporadic.J3
 public import CFSG.Sporadic.Schreier.M23Base
 public import CFSG.Sporadic.Schreier.M24Base
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,10 +46,6 @@ theorem not_prime_sq_dvd {m B : ℕ} (hm : 0 < m) (hB : m < (B + 1) ^ 2)
 
 variable {G : Type*} [Group G]
 
-theorem nonempty_centerQuotient_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (A ⧸ center A ≃* B ⧸ center B) :=
-  ⟨QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)⟩
-
 theorem isQuasisimple_subgroupOf {J L : Subgroup G} (hq : CFSG.Assembly.IsQuasisimple J)
     (hJL : J ≤ L) : CFSG.Assembly.IsQuasisimple (J.subgroupOf L) := by
   rw [AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
@@ -76,7 +73,7 @@ theorem three_le_ncard_prime_sq_dvd [Finite G] {J : Subgroup G}
     (MulAut.conj g).injective).trans (MulEquiv.subgroupCongr hKg.symm)
   exact commuting_isotypic_quasisimple_factors_three_repeated_primes
     (isQuasisimple_subgroupOf hq hJL) (isQuasisimple_subgroupOf hKq hKL) hJK'
-    (nonempty_centerQuotient_equiv (((subgroupOfEquivOfLe hJL).trans eJK).trans
+    (nonempty_center_quot_mulEquiv (((subgroupOfEquivOfLe hJL).trans eJK).trans
       (subgroupOfEquivOfLe hKL).symm)) le_rfl
 
 theorem not_nonempty_equiv_of_card [Finite G] {J : Subgroup G}
@@ -107,15 +104,15 @@ theorem commuting_block_mathieu_j1_j3_overgroup_exclusion
   have h7315 := not_prime_sq_dvd (m := 7315) (B := 85) (by norm_num) (by norm_num) (by decide)
   have h1615 := not_prime_sq_dvd (m := 1615) (B := 40) (by norm_num) (by norm_num) (by decide)
   refine ⟨not_nonempty_equiv_of_card hq hΔ hML (X := NativeSporadic.M11) (a := 4) (b := 2)
-      (CFSG.Sporadic.Schreier.m11_card.trans (by norm_num)) h55,
+      (CFSG.Sporadic.Mathieu.card_M11.trans (by norm_num)) h55,
     not_nonempty_equiv_of_card hq hΔ hML (X := NativeSporadic.M12) (a := 6) (b := 3)
-      (CFSG.Sporadic.Schreier.m12_card.trans (by norm_num)) h55,
+      (CFSG.Sporadic.Mathieu.card_M12.trans (by norm_num)) h55,
     not_nonempty_equiv_of_card hq hΔ hML (X := NativeSporadic.M22) (a := 7) (b := 2)
-      (CFSG.Sporadic.Schreier.m22_card.trans (by norm_num)) h385,
+      (CFSG.Sporadic.Mathieu.card_M22.trans (by norm_num)) h385,
     not_nonempty_equiv_of_card hq hΔ hML (X := NativeSporadic.M23) (a := 7) (b := 2)
       (CFSG.Sporadic.Schreier.m23_card.trans (by norm_num)) h8855,
     not_nonempty_equiv_of_card hq hΔ hML (X := NativeSporadic.M24) (a := 10) (b := 3)
-      (CFSG.Sporadic.Schreier.m24_card.trans (by norm_num)) h8855,
+      (CFSG.Sporadic.Mathieu.card_M24.trans (by norm_num)) h8855,
     not_nonempty_equiv_of_card hq hΔ hML (X := NativeSporadic.J1) (a := 3) (b := 1)
       (CFSG.Sporadic.J1.card_J1.trans (by norm_num)) h7315,
     not_nonempty_equiv_of_card hq hΔ hML (X := NativeSporadic.J3) (a := 7) (b := 5)

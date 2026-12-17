@@ -55,12 +55,12 @@ namespace FlipFrame
 
 variable {c d : FlipFrame σ n}
 
-private theorem isFlipflopSub_of_isFlipflopPt {p : Submodule K (Fin n ⊕ Fin n → K)}
+public theorem isFlipflopSub_of_isFlipflopPt {p : Submodule K (Fin n ⊕ Fin n → K)}
     (hp : IsFlipflopPt σ p) : IsFlipflopSub σ p := by
   change IsFlipflopSub σ p ∧ Module.finrank K p = 1 at hp
   exact hp.1
 
-private theorem finrank_eq_one_of_isFlipflopPt {p : Submodule K (Fin n ⊕ Fin n → K)}
+public theorem finrank_eq_one_of_isFlipflopPt {p : Submodule K (Fin n ⊕ Fin n → K)}
     (hp : IsFlipflopPt σ p) : Module.finrank K p = 1 := by
   change IsFlipflopSub σ p ∧ Module.finrank K p = 1 at hp
   exact hp.2
@@ -138,7 +138,7 @@ private theorem spanAt_le_polarRight {c : FlipFrame σ n} {S : Finset (Fin n)}
   rw [spanAt]
   exact Finset.sup_le fun i hi => fun y hy => hw i hi y hy
 
-private theorem flipHerm_self_ne_zero_of_mem_point {p : Submodule K (Fin n ⊕ Fin n → K)}
+public theorem flipHerm_self_ne_zero_of_mem_point {p : Submodule K (Fin n ⊕ Fin n → K)}
     (hp : IsFlipflopPt σ p) {v : Fin n ⊕ Fin n → K} (hv : v ∈ p) (hv0 : v ≠ 0) :
     flipHerm σ v v ≠ 0 := by
   intro hvv

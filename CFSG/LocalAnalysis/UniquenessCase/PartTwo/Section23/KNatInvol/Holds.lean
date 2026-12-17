@@ -98,7 +98,7 @@ private theorem holds_of_natSUn {W : Type} [CommGroup W] [Finite W]
   let : Field K := hField
   let : Finite K := hFinite
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (hK.trans (pow_mul 2 a 2).symm)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans (pow_mul 2 a 2).symm)
   have hK' : Nat.card K = 2 ^ (2 * a) := by rw [hK, ← pow_mul, mul_comm]
   exact NatInvol.le_rkIdx_of_realizes hR
     (NatInvol.semilinearNormalizer_of_addCommutantScalar

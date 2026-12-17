@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneThirteen3a
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneThirteenZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +38,7 @@ theorem exists_three_elt_lOne {T L V : Subgroup G} {n : ℕ} (h : Hyp1281One G T
     intro x y hx hy hxV₁ hxy hmem'
     obtain ⟨p, hp, q, hq, hpq⟩ := Submodule.mem_sup.1 hmem'
     obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hq
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [zero_smul, add_zero] at hpq
       exact hxV₁ (by have := (hmem p).1 hp; rwa [hpq] at this)
     · rw [one_smul] at hpq
@@ -164,7 +167,7 @@ theorem thirteen_four_three (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h37 : A
   have hCM : Subgroup.centralizer (zU128 V V₁ : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     intro c hc
     apply hNJ
-    exact mem_normalizer_of_conj_mem_of_finite fun w hw => by
+    exact mem_normalizer_of_forall_conj_mem fun w hw => by
       rw [← Subgroup.mem_centralizer_iff.1 hc w (hJZ hw), mul_inv_cancel_right]
       exact hw
   set H := Subgroup.normalizer (V₁ : Set G) with hHdef
@@ -176,16 +179,16 @@ theorem thirteen_four_three (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h37 : A
     H.mul_mem (H.mul_mem hh (hL₁H hl)) (H.inv_mem hh)
   have hHJJ : H ≤ Subgroup.normalizer (JJ : Set G) := le_normalizer_conjClosure _ _
   have hJJC : JJ ≤ Subgroup.centralizer (zU128 V V₁ : Set G) := conjClosure_le fun h hh l hl =>
-    (Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer'' _ (hNZ hh)) l).1
+    (Subgroup.mem_normalizer_iff.1 (normalizer_le_centralizer_normalizer _ (hNZ hh)) l).1
       (hL₁C hl)
   have hV₁2 : Nat.card V₁ = 2 := by simpa using hs.v1.2.1
   have hJJV : JJ ≤ Subgroup.normalizer (V : Set G) := by
     intro j hj
     rcases hyp.hyp.ti_of_1222 h1222 (hCM (hJJC hj)) with h | h
-    · exact SteinbergBS.mem_normalizer_of_conjugate_eq h
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h
     · exfalso
       have hle1 : V₁ ≤ V ⊓ CFSG.conjugate V j := le_inf hs.v1.1 fun x hx => by
-        rw [SteinbergBS.mem_conjugate_iff]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         exact hs.v1.1 ((Subgroup.mem_normalizer_iff.1 (hJJH hj) x).1 hx)
       rw [h, le_bot_iff] at hle1
       rw [hle1, Subgroup.card_bot] at hV₁2
@@ -193,7 +196,7 @@ theorem thirteen_four_three (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h37 : A
   have hJJVh : ∀ h ∈ H, JJ ≤ Subgroup.normalizer
       ((V.map (MulAut.conj h).toMonoidHom : Subgroup G) : Set G) := by
     intro h hh j hj
-    refine mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨v, hv, rfl⟩ := hx
     have hj' : h⁻¹ * j * h⁻¹⁻¹ ∈ JJ :=
       (Subgroup.mem_normalizer_iff.1 (hHJJ (H.inv_mem hh)) j).1 hj
@@ -207,12 +210,12 @@ theorem thirteen_four_three (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h37 : A
     have h1 := hs.v2.2.1
     rw [← h, hV₁2] at h1
     norm_num at h1
-  obtain ⟨u, huV₂, huV₁⟩ := IsConcreteLE.exists_of_lt hV₁V₂
+  obtain ⟨u, huV₂, huV₁⟩ := exists_mem_notMem_of_lt hV₁V₂
   have hV₂V : V₂ < V := lt_of_le_of_ne hs.v2.1 fun h => by
     have h1 := hs.v2.2.1
     rw [h, hcard, hn] at h1
     norm_num at h1
-  obtain ⟨u', hu'V, hu'V₂⟩ := IsConcreteLE.exists_of_lt hV₂V
+  obtain ⟨u', hu'V, hu'V₂⟩ := exists_mem_notMem_of_lt hV₂V
   have huV : u ∈ V := hs.v2.1 huV₂
   have huu : u * u'⁻¹ ∉ V₁ := fun h1 => hu'V₂ (by
     have h2 := V₂.mul_mem (V₂.inv_mem (hs.le h1)) huV₂
@@ -289,7 +292,7 @@ theorem thirteen_four_three (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h37 : A
     intro x hx
     rw [← hUeq] at hx
     exact S.sq_mem hx
-  obtain ⟨z, hzZ, hzV₁⟩ := IsConcreteLE.exists_of_lt hZ
+  obtain ⟨z, hzZ, hzV₁⟩ := exists_mem_notMem_of_lt hZ
   apply hzV₁
   refine L128N.mem_of_fixed_of_norm {x | ∃ h ∈ H, ∃ v ∈ V, h * v * h⁻¹ = x} rfl
     (hs.v1.1.trans (le_conjClosure V H)) hUN hUc hUs

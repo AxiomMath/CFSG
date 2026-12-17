@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.QTwoMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -26,10 +31,10 @@ theorem yamadaP_inf_centralizer (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
     group
   have hxN : x ∈ normalizer ((yamadaF₄ d t ⊔ zpowers t : Subgroup G) : Set G) :=
     h.mem_normalizer_sup_zpowers_D3 (h.t_mem_normalizer_yamadaF₄ d hlay) hxF
-      (by rw [hxt]; exact mem_sup_right (mem_zpowers t))
+      (by rw [hxt]; exact Subgroup.mem_sup_right (mem_zpowers t))
   have hxR₄ : x ∈ yamadaR₄ d t := by
     rw [← hker]
-    exact mem_inf.2 ⟨mem_sup_left hxP, hxN⟩
+    exact mem_inf.2 ⟨Subgroup.mem_sup_left hxP, hxN⟩
   have hxS : x ∈ d.S.map L.subtype ⊔ zpowers t :=
     h.yamadaR₄_inf_centralizer_le d hlay ⟨hxR₄, hxC⟩
   rcases (h.mem_sup_zpowers_iff_of_normalizer (h.t_mem_normalizer_map d.S)).1 hxS with h1 | h1
@@ -45,17 +50,17 @@ theorem ncs_le_normalizer_yamadaP (h : Setup G L f t) (d : TrialityD4Data L (2 ^
   have hE' := h.commutator_yamadaP_sup_zpowers d hlay
   have hcQ : c ∈ normalizer ((yamadaP d t ⊔ zpowers t : Subgroup G) : Set G) := by
     rw [h.yamadaP_sup_zpowers d hlay]
-    exact Common.mem_normalizer_sup (h.centralizer_inf_normalizer_S_le_normalizer_yamadaR₅ d hc)
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (h.centralizer_inf_normalizer_S_le_normalizer_yamadaR₅ d hc)
       (h.centralizer_inf_normalizer_S_le_normalizer_yamadaR₆ d hlay hc)
   have hcS₄ : c ∈ normalizer (yamadaS₄ d t : Set G) := by
-    have := Setup.normalizer_le_normalizer_commutator_C8 (yamadaP d t ⊔ zpowers t) hcQ
+    have := normalizer_le_normalizer_commutator (yamadaP d t ⊔ zpowers t) hcQ
     rwa [hE'] at this
   have hcN := h.normalizer_yamadaS₄_le d hlay (h.commutator_mem_yamadaY₂_of_mem_yamadaM₄ d hlay)
     (fun _ hx _ hy => h.commutator_mem_yamadaW₃_of_mem_yamadaF₄ d hlay hx hy)
     (h.yamadaS₄_eq_yamadaF₄_sup_S d hlay) hcS₄
   obtain ⟨⟨⟨hcV₁, -⟩, -⟩, -⟩ := hcN
   rw [h.yamadaP_eq_inf_centralizer_LS d hlay]
-  exact Common.mem_normalizer_inf hcQ (Setup.mem_normalizer_centralizer_C8 hcV₁)
+  exact mem_normalizer_inf_of_mem hcQ (mem_normalizer_centralizer_of hcV₁)
 
 theorem yamadaP_le_closure_involutions (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hlay : h.LayerHyp d) : yamadaP d t ≤ closure {x : G | x ∈ yamadaP d t ∧ x * x = 1} := by
@@ -92,7 +97,7 @@ theorem yamadaP_le_closure_involutions (h : Setup G L f t) (d : TrialityD4Data L
   have hdec : ∀ z ∈ yamadaF₄ d t, ∃ w ∈ yamadaW₃ d t,
       ∃ y ∈ (yamadaW₃ d t).map (MulAut.conj u).toMonoidHom, y ∈ yamadaF₄ d t ∧ z = w * y := by
     intro z hz
-    have hzD₅ : z ∈ yamadaD₅ d t := Setup.yamadaF₄_le_yamadaD₅_PA d hz
+    have hzD₅ : z ∈ yamadaD₅ d t := Setup.F₄_le_D₅ d hz
     rw [hD₅, ← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left _ _
       (fun y hy => hD₅N (hWu hy)), Set.mem_mul] at hzD₅
     obtain ⟨w, hw, y, hy, rfl⟩ := hzD₅
@@ -129,7 +134,7 @@ theorem fieldTwo_abelian_cyclic (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
     (hXL : X ⊓ (L ⊔ zpowers t) = zpowers t) :
     IsMulCommutative X ∧ ∃ x ∈ X, X = zpowers t ⊔ zpowers x := by
   classical
-  have := mulAutConj_range_normal (G := L)
+  have := mulAut_conj_range_normal (K := L)
   have : IsCyclic (MulAut L ⧸ (MulAut.conj : L →* MulAut L).range) :=
     d.isCyclic_quotient_range_conj
   set ε : X →* MulAut L ⧸ (MulAut.conj : L →* MulAut L).range :=
@@ -145,7 +150,7 @@ theorem fieldTwo_abelian_cyclic (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
       have : (x : G) ∈ X ⊓ (L ⊔ zpowers t) := ⟨x.2, hx⟩
       rwa [hXL] at this
     · intro hx
-      exact mem_sup_right hx
+      exact Subgroup.mem_sup_right hx
   have hkerc : ε.ker ≤ center X := by
     intro x hx
     rw [mem_center_iff]
@@ -171,7 +176,7 @@ theorem fieldTwo_abelian_cyclic (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
   have e : z = (x₀ : G) ^ k * ((x₀ ^ (-k) * ⟨z, hz⟩ : X) : G) := by
     simp [zpow_neg]
   rw [e]
-  exact mul_mem (mem_sup_right (zpow_mem (mem_zpowers _) k)) (mem_sup_left hz2)
+  exact mul_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) k)) (Subgroup.mem_sup_left hz2)
 
 theorem exists_fieldTwoSubgroup (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     ∃ X : Subgroup G,
@@ -241,7 +246,7 @@ theorem exists_fieldTwoSubgroup (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
     have hn : (g : G)⁻¹ * c ∈ Nφ := (hmem ⟨_, hc'⟩).2 (by rw [hact]; exact npow_mem_zpowers _ k)
     have : c = (g : G) * ((g : G)⁻¹ * c) := by group
     rw [this]
-    exact mul_mem (mem_sup_left g.2) (mem_sup_right hn)
+    exact mul_mem (Subgroup.mem_sup_left g.2) (Subgroup.mem_sup_right hn)
   have hz2 : IsPGroup 2 (zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [h.card_zpowers_t, pow_one])
   obtain ⟨B₀, hB₀⟩ := (hz2.comap_subtype (K := Nφ)).exists_le_sylow
@@ -253,7 +258,7 @@ theorem exists_fieldTwoSubgroup (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
   have hXt : t ∈ X := htX (mem_zpowers t)
   have hLnorm : Nφ ≤ normalizer (L : Set G) := hNC.trans h.centralizer_le_normalizer
   have hcardC : Nat.card C = Nat.card L * Nat.card Nφ := by
-    have h1 := card_sup_mul_card_inf_eq_D4 hLnorm
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hLnorm
     rw [hLN, Subgroup.card_bot, mul_one, le_antisymm (sup_le h.L_le_centralizer hNC) hCLN] at h1
     exact h1
   set S' : Subgroup G := d.S.map L.subtype with hS'
@@ -263,7 +268,7 @@ theorem exists_fieldTwoSubgroup (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
     have : x ∈ L ⊓ Nφ := ⟨map_subtype_le _ hx.2, hXN hx.1⟩
     rwa [hLN] at this
   have hcardXS : Nat.card (S' ⊔ X : Subgroup G) = Nat.card S' * Nat.card X := by
-    have h1 := card_sup_mul_card_inf_eq_D4 hXnorm
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hXnorm
     rw [inf_comm, hXS', Subgroup.card_bot, mul_one] at h1
     exact h1
   obtain ⟨P, hP⟩ := d.exists_sylow_eq_S
@@ -274,10 +279,10 @@ theorem exists_fieldTwoSubgroup (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
   have hSyl : IsSylowOf 2 (X ⊔ S') C := by
     refine isSylowOf_of_card (sup_le (hXN.trans hNC) (h.S_le_centralizer d)) ?_
     rw [sup_comm, hcardXS, hS'card, hX.card_eq, hcardC,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add,
       mul_comm]
   refine ⟨X, hXN.trans hNS, hXt, ?_, hX.isPGroup, hSyl, fun x hx => hpow x (hXN hx)⟩
-  refine le_antisymm (fun x hx => ?_) (le_inf htX (zpowers_le.2 (mem_sup_right (mem_zpowers t))))
+  refine le_antisymm (fun x hx => ?_) (le_inf htX (zpowers_le.2 (Subgroup.mem_sup_right (mem_zpowers t))))
   obtain ⟨hxX, hxLt⟩ := hx
   have hxC : x ∈ C := hNC (hXN hxX)
   have h1 : h.act ⟨x, hxC⟩ ∈ (MulAut.conj : L →* MulAut L).range := by
@@ -333,10 +338,10 @@ theorem exists_complement_of_sylow (h : Setup G L f t) (d : TrialityD4Data L (2 
       rwa [mul_inv_cancel_right] at this
     have h1 := ha a₀ ⟨ha₀B, ha₀⟩
     have h2 : a₀ ∈ (X ⊔ yamadaP d t).map (MulAut.conj a).toMonoidHom := by
-      rw [mem_map_conj_iff_D4]
+      rw [mem_map_conj_iff']
       exact sup_le_sup_left hSP X h1
     rw [Subgroup.map_sup, Setup.map_conj_eq_self_D4 haP] at h2
-    exact mul_mem (sup_comm X' (yamadaP d t) ▸ h2) (mem_sup_left hp₀)
+    exact mul_mem (sup_comm X' (yamadaP d t) ▸ h2) (Subgroup.mem_sup_left hp₀)
   have hX'2 : IsPGroup 2 X' :=
     hX2.of_equiv (X.equivMapOfInjective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective)
   obtain ⟨-, hP2, -⟩ := h.yamada_5_32_of_layerHyp d hlay

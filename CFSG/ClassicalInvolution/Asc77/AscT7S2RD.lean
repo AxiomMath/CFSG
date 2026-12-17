@@ -12,6 +12,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7S2RB
 public import CFSG.ClassicalInvolution.RouteD.G2D4G2NonToralFive
 public import CFSG.ClassicalInvolution.RouteD.G2D4T3Free
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 
 public section
@@ -91,7 +92,7 @@ theorem Hyp21.zt_of_not_sectionConnected (h : Hyp21 p f Ω K K' z u J t W)
   have hcc : u * u = 1 := hd.hu2
   have hc2 : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_zpowers_of_sq_eq_one hcc
   have hnonab : ∃ x y : G, x * y ≠ y * x := exists_noncomm_of_isClassicalMember hcK
-  have hnc : ¬ ({u} : Set G) ⊆ Subgroup.center G := Balance.not_subset_center_of_ne_one hnonab hc1
+  have hnc : ¬ ({u} : Set G) ⊆ Subgroup.center G := not_subset_center_of_ne_one hnonab hc1
   obtain ⟨J', hJ'tw, hJ'ne⟩ := hs.exists_twin_J
   have hJΩ : J ∈ Ω := hd.hJ.1
   have hJ'Ω : J' ∈ Ω := hJ'tw.1
@@ -157,7 +158,7 @@ theorem Hyp21.zt_of_not_sectionConnected (h : Hyp21 p f Ω K K' z u J t W)
     Lemma52Proof.le_centralizer_of_mem hBab huB hzB
   obtain ⟨RK, RK', hRK, hRK', hcommK, hRKt, hRK't, x, hx, y, hy, hx2, hy2, hxy⟩ :=
     hs.exists_sylow_frame
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hcK.subnormal
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := Open.IsSubnormal.le hcK.subnormal
   have hxz : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp (hKz (hRK.1 hx))
   have hxt : x * t = t * x := hRKt x hx
   have hxy_c : x * y = y * x := hcommK x hx y hy

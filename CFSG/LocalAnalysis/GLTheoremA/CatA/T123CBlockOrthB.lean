@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CBlockOrthA
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CBlockLinB
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedRestrict
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -45,7 +46,7 @@ theorem toLin'_orthToSL (Q : QuadraticForm K (Fin n → K)) (g : ↥(orthDerived
     Matrix.toLin' ((orthToSL Q g : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       (g.1 : (Fin n → K) →ₗ[K] (Fin n → K)) := by
   change Matrix.toLin' (LinearMap.toMatrix' _) = _
-  exact Matrix.toLin'_toMatrix' _
+  exact LinearMap.mulVecLin_toMatrix' _
 
 theorem orthToSL_injective (Q : QuadraticForm K (Fin n → K)) :
     Function.Injective (orthToSL Q) := by

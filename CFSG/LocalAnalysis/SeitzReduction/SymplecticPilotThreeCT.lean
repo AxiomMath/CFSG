@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCTRoot
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeField
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -121,9 +123,9 @@ theorem exists_injective_of_amalgam_three (Φ₀ : spBlock F ({0}ᶜ : Finset (F
     exact hcomm A B
   set ρ := F4Pilot.supLift commute_simpleRootSL2_zero_two_three
     simpleRootSL2_zero_inf_two_three fA gB hfg with hρ
-  have hρA : ∀ a : simpleRootSL2 F (0 : Fin 3), ρ ⟨a, mem_sup_left a.2⟩ = fA a :=
+  have hρA : ∀ a : simpleRootSL2 F (0 : Fin 3), ρ ⟨a, Subgroup.mem_sup_left a.2⟩ = fA a :=
     F4Pilot.supLift_apply_left _ _ hfg
-  have hρB : ∀ b : simpleRootSL2 F (2 : Fin 3), ρ ⟨b, mem_sup_right b.2⟩ = gB b :=
+  have hρB : ∀ b : simpleRootSL2 F (2 : Fin 3), ρ ⟨b, Subgroup.mem_sup_right b.2⟩ = gB b :=
     F4Pilot.supLift_apply_right _ _ hfg
   obtain ⟨φ, hφ02, hφS, hφ0⟩ : ∃ φ : ∀ J : {J : Finset (Fin 3) // J.card ≤ 2},
       (rootDatum 3 F).leviAmalgam J →* G,
@@ -239,8 +241,8 @@ theorem exists_injective_of_amalgam_three (Φ₀ : spBlock F ({0}ᶜ : Finset (F
       (congrArg Subtype.val h2).trans (map_one _).symm
     have h4 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 1)
       (simpleRootHom_injective 1 h3)
-    simp [CFSG.LieType.Steinberg.coe_sl2Upper] at h4
-  obtain ⟨g, hg1, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+    simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at h4
+  obtain ⟨g, hg1, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   have hadm : StatedLieAdmissible .PSp 3 2 g :=
     ⟨Nat.prime_two, hg1, by omega, fun h => by
       have := congrArg Prod.fst h
@@ -251,7 +253,7 @@ theorem exists_injective_of_amalgam_three (Φ₀ : spBlock F ({0}ᶜ : Finset (F
   obtain ⟨ψ₀, hψ₀, -, hker, -⟩ := hrec G₀ φ' hcomp' hgen' hnt
   have hinj₀ : Function.Injective ψ₀ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (center_statedSp_eq_bot 3).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot 3).le
   set ψ : StatedSp 3 F →* G := G₀.subtype.comp ψ₀ with hψdef
   have hψφ : ∀ J (x : (rootDatum 3 F).leviAmalgam J), ψ x = φ J x :=
     fun J x => congrArg Subtype.val (hψ₀ J x)

@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwKlein
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwCodesB
-public import Certificates.Certificate33201
+import Certificates.Kernel.L34Tw.Final
 
 public section
 
@@ -31,10 +31,6 @@ theorem four_le_orderOf {h : WrE} (he : h.e = true) (h13 : h * h ≠ 1) : 4 ≤ 
   have hne2 : orderOf h ≠ 2 := fun h2 => h13 (by rw [← pow_two, ← h2]; exact hpow)
   omega
 
-theorem sq_g5 : g₅ * g₅ = 1 := PSL3Four.g₅_mul_g₅
-
-theorem sq_g6 : g₆ * g₆ = 1 := PSL3Four.g₆_mul_g₆
-
 theorem sq_conj (a b : Equiv.Perm (Fin 42)) (ha : a * a = 1) (hb : b * b = 1) :
     (a * b * a) * (a * b * a) = 1 := by
   calc (a * b * a) * (a * b * a) = a * b * (a * a) * b * a := by group
@@ -49,10 +45,6 @@ theorem pow_four_swap (x y : Equiv.Perm (Fin 42)) (h₁ : (y * x) * (y * x) = 1)
   rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two, swap_sq, mk_mul_mk, h₁, h₂]
   rfl
 
-private theorem g5_mem : g₅ ∈ RA := g₅_mem_RA
-
-private theorem g6_mem : g₆ ∈ RA := g₆_mem_RA
-
 private theorem g56_mem : g₅ * g₆ ∈ RA := RA.mul_mem g₅_mem_RA g₆_mem_RA
 
 private theorem pair_aux : ∀ c₁ c₂ : Fin 4, (cosXor c₁ c₂ = 1 ∨ cosXor c₁ c₂ = 2) →
@@ -63,44 +55,44 @@ private theorem pair_aux : ∀ c₁ c₂ : Fin 4, (cosXor c₁ c₂ = 1 ∨ cosX
 
 theorem exists_order_four (c₁ c₂ : Fin 4) (hδ : cosXor c₁ c₂ = 1 ∨ cosXor c₁ c₂ = 2) :
     ∃ p : WrE, p ∈ Pw ∧ cc p = (c₁, c₂, true) ∧ p ^ 4 = 1 := by
-  have e5 : g₅ * (g₅ * g₆) = g₆ := by rw [← mul_assoc, sq_g5, one_mul]
+  have e5 : g₅ * (g₅ * g₆) = g₆ := by rw [← mul_assoc, CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅, one_mul]
   have e6 : g₆ * (g₅ * g₆) = g₆ * g₅ * g₆ := by rw [mul_assoc]
-  have e5' : g₅ * g₆ * g₆ = g₅ := by rw [mul_assoc, sq_g6, mul_one]
+  have e5' : g₅ * g₆ * g₆ = g₅ := by rw [mul_assoc, CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆, mul_one]
   have c1 : cosRA 1 = 0 := cosRA_one
   rcases pair_aux c₁ c₂ hδ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
     ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact ⟨⟨1, g₅, true⟩, ⟨RA.one_mem, g5_mem⟩, by
+  · exact ⟨⟨1, g₅, true⟩, ⟨RA.one_mem, g₅_mem_RA⟩, by
       show (cosRA 1, cosRA g₅, true) = _
       rw [cosRA_one, cosRA_g5],
-      pow_four_swap _ _ (by rw [mul_one, sq_g5]) (by rw [one_mul, sq_g5])⟩
-  · exact ⟨⟨1, g₆, true⟩, ⟨RA.one_mem, g6_mem⟩, by
+      pow_four_swap _ _ (by rw [mul_one, CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅]) (by rw [one_mul, CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅])⟩
+  · exact ⟨⟨1, g₆, true⟩, ⟨RA.one_mem, g₆_mem_RA⟩, by
       show (cosRA 1, cosRA g₆, true) = _
       rw [cosRA_one, cosRA_g6],
-      pow_four_swap _ _ (by rw [mul_one, sq_g6]) (by rw [one_mul, sq_g6])⟩
-  · exact ⟨⟨g₅, 1, true⟩, ⟨g5_mem, RA.one_mem⟩, by
+      pow_four_swap _ _ (by rw [mul_one, CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆]) (by rw [one_mul, CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆])⟩
+  · exact ⟨⟨g₅, 1, true⟩, ⟨g₅_mem_RA, RA.one_mem⟩, by
       show (cosRA g₅, cosRA 1, true) = _
       rw [cosRA_one, cosRA_g5],
-      pow_four_swap _ _ (by rw [one_mul, sq_g5]) (by rw [mul_one, sq_g5])⟩
-  · exact ⟨⟨g₅, g₅ * g₆, true⟩, ⟨g5_mem, g56_mem⟩, by
+      pow_four_swap _ _ (by rw [one_mul, CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅]) (by rw [mul_one, CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅])⟩
+  · exact ⟨⟨g₅, g₅ * g₆, true⟩, ⟨g₅_mem_RA, g56_mem⟩, by
       show (cosRA g₅, cosRA (g₅ * g₆), true) = _
       rw [cosRA_g56, cosRA_g5],
-      pow_four_swap _ _ (sq_conj g₅ g₆ sq_g5 sq_g6) (by rw [e5, sq_g6])⟩
-  · exact ⟨⟨g₆, 1, true⟩, ⟨g6_mem, RA.one_mem⟩, by
+      pow_four_swap _ _ (sq_conj g₅ g₆ CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅ CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆) (by rw [e5, CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆])⟩
+  · exact ⟨⟨g₆, 1, true⟩, ⟨g₆_mem_RA, RA.one_mem⟩, by
       show (cosRA g₆, cosRA 1, true) = _
       rw [cosRA_one, cosRA_g6],
-      pow_four_swap _ _ (by rw [one_mul, sq_g6]) (by rw [mul_one, sq_g6])⟩
-  · exact ⟨⟨g₆, g₅ * g₆, true⟩, ⟨g6_mem, g56_mem⟩, by
+      pow_four_swap _ _ (by rw [one_mul, CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆]) (by rw [mul_one, CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆])⟩
+  · exact ⟨⟨g₆, g₅ * g₆, true⟩, ⟨g₆_mem_RA, g56_mem⟩, by
       show (cosRA g₆, cosRA (g₅ * g₆), true) = _
       rw [cosRA_g56, cosRA_g6],
-      pow_four_swap _ _ (by rw [e5', sq_g5]) (by rw [e6]; exact sq_conj g₆ g₅ sq_g6 sq_g5)⟩
-  · exact ⟨⟨g₅ * g₆, g₅, true⟩, ⟨g56_mem, g5_mem⟩, by
+      pow_four_swap _ _ (by rw [e5', CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅]) (by rw [e6]; exact sq_conj g₆ g₅ CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆ CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅)⟩
+  · exact ⟨⟨g₅ * g₆, g₅, true⟩, ⟨g56_mem, g₅_mem_RA⟩, by
       show (cosRA (g₅ * g₆), cosRA g₅, true) = _
       rw [cosRA_g56, cosRA_g5],
-      pow_four_swap _ _ (by rw [e5, sq_g6]) (sq_conj g₅ g₆ sq_g5 sq_g6)⟩
-  · exact ⟨⟨g₅ * g₆, g₆, true⟩, ⟨g56_mem, g6_mem⟩, by
+      pow_four_swap _ _ (by rw [e5, CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆]) (sq_conj g₅ g₆ CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅ CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆)⟩
+  · exact ⟨⟨g₅ * g₆, g₆, true⟩, ⟨g56_mem, g₆_mem_RA⟩, by
       show (cosRA (g₅ * g₆), cosRA g₆, true) = _
       rw [cosRA_g56, cosRA_g6],
-      pow_four_swap _ _ (by rw [e6]; exact sq_conj g₆ g₅ sq_g6 sq_g5) (by rw [e5', sq_g5])⟩
+      pow_four_swap _ _ (by rw [e6]; exact sq_conj g₆ g₅ CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆ CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅) (by rw [e5', CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅])⟩
 
 
 theorem klein_of_inv {s : Equiv.Perm (Fin 42)} (hs : s ∈ RA) (hs2 : s * s = 1)
@@ -108,7 +100,7 @@ theorem klein_of_inv {s : Equiv.Perm (Fin 42)} (hs : s ∈ RA) (hs2 : s * s = 1)
     ∃ e₁ e₂ : Equiv.Perm (Fin 42), e₁ ∈ L34Facts.T0 ∧ e₂ ∈ L34Facts.T0 ∧ e₁ * e₁ = 1 ∧
       e₂ * e₂ = 1 ∧ e₁ ≠ 1 ∧ e₂ ≠ 1 ∧ e₂ ≠ e₁ ∧ e₁ * e₂ = e₂ * e₁ ∧ e₁ * s = s * e₁ ∧
         e₂ * s = s * e₂ :=
-  Certificates.certificate33201 s hs hs2 hc
+  CertificateChecks.KernelLC.L34Tw.facts33201 s hs hs2 hc
 
 theorem no_delta_one_two {X : Subgroup WrE} (hXP : X ≤ Pw) (hN : N0w ≤ X) (hX : GoodX X)
     {x : WrE} (hx : x ∈ X) (hxe : x.e = true)

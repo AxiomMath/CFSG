@@ -211,8 +211,6 @@ theorem centralizer_eq_subOf {t : Array ℕ} {z : GJ} (hz : Rep 315 t z.1)
     rw [mem_centralizer_singleton_iff]
     exact (commute_of_commA (rep_gElt _ _ k hk) hz (hgen k hk)).eq
 
-theorem keyPts_lt : ∀ p ∈ keyPts, p < 315 := by decide
-
 section Base
 
 variable (hc : j2StdCheck = true)

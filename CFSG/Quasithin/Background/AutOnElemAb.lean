@@ -27,3 +27,16 @@ theorem isElemAbelian2_autOn {A W : Subgroup G} [IsMulCommutative ↥W] (hA : Is
     rw [this, map_one]
 
 end CFSG.Quasithin.AutOn
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecC
+open CFSG.Open
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.H13.isElemAbelian2_autOn' {A W : Subgroup G} [IsMulCommutative ↥W] (hA : IsElemAbelian 2 A) :
+    IsElemAbelian2 (autOn A W) :=
+  CFSG.Quasithin.AutOn.isElemAbelian2_autOn hA
+
+end CFSG.Quasithin.Vol2.Ch10.SecC

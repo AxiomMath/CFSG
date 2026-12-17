@@ -70,7 +70,7 @@ theorem not_Sp4 (kB : SolvOvergroupsInBorel) (c : P4Ctx T Mc M H B₀ I X)
     kB G X (sOf152 T Mc M B₀ ⊓ X) _ (Or.inr hSp) f.sylow le_sup_right (Y_le_X f) f.solv_Y
   have hCV := inf_centralizer_V_le_pCoreOf c (center_quot_eq_bot_of_isSp4Quot hSp)
   have hΛ : IsSylowTwoOf (autOn (sOf152 T Mc M B₀ ⊓ X) (P4V M I X)) (autOn X (P4V M I X)) :=
-    Setup.isSylowTwoOf_autOn f.sylow hXN
+    AutOn.isSylowTwoOf_autOn f.sylow hXN
   have hAM : autOn (sOf152 T Mc M B₀ ⊓ X) (P4V M I X) ≤ autOn (MX M I X) (P4V M I X) :=
     autOn_le_autOn _ (A_le_MX c)
   have hnorm := GoldMLB.normalizer_le_of_isParabolic2 hpar hΛ hAM
@@ -79,12 +79,12 @@ theorem not_Sp4 (kB : SolvOvergroupsInBorel) (c : P4Ctx T Mc M H B₀ I X)
   have hkN : k ∈ Subgroup.normalizer (P4V M I X : Set G) := hXN hkX
   have hkA := hYA (Subgroup.mem_sup_left hk)
   have hκX : conjAct (P4V M I X) ⟨k, hkN⟩ ∈ autOn X (P4V M I X) :=
-    mem_autOn_iff'.2 ⟨⟨k, hkN⟩, hkX, rfl⟩
-  obtain ⟨m, hmM, hm⟩ := mem_autOn_iff'.1
+    Vol2.Ch10.SecA.mem_autOn_iff'.2 ⟨⟨k, hkN⟩, hkX, rfl⟩
+  obtain ⟨m, hmM, hm⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.1
     (hnorm ⟨hκX, conjAct_mem_normalizer_autOn ⟨k, hkN⟩ hkA⟩)
   have h1 : conjAct (P4V M I X) (m⁻¹ * ⟨k, hkN⟩) = 1 := by
     rw [map_mul, map_inv, hm, inv_mul_cancel]
-  have h2 := (conjAct_eq_one_iff' _ _).1 h1
+  have h2 := (H13.U3.GC137.conjAct_eq_one_iff_gc _ _).1 h1
   have h3 : (m : G)⁻¹ * k ∈ pCoreOf 2 X :=
     hCV ⟨X.mul_mem (X.inv_mem (hmM.2)) hkX, by simpa using h2⟩
   have h4 : (m : G) * ((m : G)⁻¹ * k) ∈ MX M I X :=

@@ -6,6 +6,8 @@ public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.Quasithin.H13.L32A768a
 public import CFSG.Quasithin.H13.L32A768b
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -34,15 +36,6 @@ theorem alt5_two_involutions : ∃ a b : alternatingGroup (Fin 5), a ^ 2 = 1 ∧
   ⟨⟨Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
     ⟨Equiv.swap 0 2 * Equiv.swap 1 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩, by decide⟩
 
-theorem inf_pCoreOf_le_of_le {X B : Subgroup G} (hXB : X ≤ B) :
-    X ⊓ pCoreOf 2 B ≤ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 B).to_le inf_le_right)
-  intro x hx
-  exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx,
-    CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 B (hXB hx)⟩
-
 theorem not_pCoreOf_le_of_sl2 {G₀ I K : Subgroup G} (hKI : K ≤ I) (hIG : I ≤ G₀)
     (e : ↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5)) {p : ℕ} [Fact p.Prime]
     (hp2 : (2 : ZMod p) ≠ 0)
@@ -64,14 +57,14 @@ theorem not_pCoreOf_le_of_sl2 {G₀ I K : Subgroup G} (hKI : K ≤ I) (hIG : I �
       · intro h
         exact Subtype.ext h
     rw [h1]
-    exact (QuotientGroup.eq_one_iff _).trans C2Six.mem_pCore_two_iff
+    exact (QuotientGroup.eq_one_iff _).trans KGFFZ.mem_pCore_iff'
   let π : ↥K →* alternatingGroup (Fin 5) := e.toMonoidHom.comp (QuotientGroup.mk' _)
   have hπs : Function.Surjective π := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hπ1 : ∀ k : ↥K, π k = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
     intro k
     show e (QuotientGroup.mk k) = 1 ↔ _
     rw [MulEquiv.map_eq_one_iff]
-    exact (QuotientGroup.eq_one_iff _).trans C2Six.mem_pCore_two_iff
+    exact (QuotientGroup.eq_one_iff _).trans KGFFZ.mem_pCore_iff'
   have hinv : ∀ k : ↥K, π k ^ 2 = 1 → π k ≠ 1 → (ψ (κ k)) ^ 2 = 1 ∧ ψ (κ k) ≠ 1 := by
     intro k h2 h1
     have hk2 : κ (k ^ 2) = 1 := by
@@ -80,7 +73,7 @@ theorem not_pCoreOf_le_of_sl2 {G₀ I K : Subgroup G} (hKI : K ≤ I) (hIG : I �
     have hκne : κ k ≠ 1 := by
       intro h
       have hk : (k : G) ∈ pCoreOf 2 K :=
-        inf_pCoreOf_le_of_le hKG ⟨k.2, (hκ1 k).mp h⟩
+        U3.inf_pCoreOf_le_pCoreOf_of_le hKG ⟨k.2, (hκ1 k).mp h⟩
       exact h1 ((hπ1 k).mpr hk)
     refine ⟨by rw [← map_pow, ← map_pow, hk2, map_one], fun hψ1 => ?_⟩
     have hodd := hψ _ hψ1
@@ -94,8 +87,8 @@ theorem not_pCoreOf_le_of_sl2 {G₀ I K : Subgroup G} (hKI : K ≤ I) (hIG : I �
   obtain ⟨h₁, n₁⟩ := hinv k₁ ha2 ha1
   obtain ⟨h₂, n₂⟩ := hinv k₂ hb2 hb1
   obtain ⟨-, n₁₂⟩ := hinv (k₁ * k₂⁻¹) (by rwa [map_mul, map_inv]) (by rwa [map_mul, map_inv])
-  have e₁ := LinearGroups.SL2_coe_eq_neg_one_of_sq hp2 _ h₁ n₁
-  have e₂ := LinearGroups.SL2_coe_eq_neg_one_of_sq hp2 _ h₂ n₂
+  have e₁ := SL2_coe_eq_neg_one_of_sq hp2 _ h₁ n₁
+  have e₂ := SL2_coe_eq_neg_one_of_sq hp2 _ h₂ n₂
   apply n₁₂
   rw [map_mul, map_inv, map_mul, map_inv, mul_inv_eq_one]
   exact Subtype.ext (e₁.trans e₂.symm)
@@ -106,18 +99,11 @@ theorem nonempty_quot_kz_alt5 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 
     Nonempty (↥(kz T V) ⧸ CFSG.pCore 2 ↥(kz T V) ≃* alternatingGroup (Fin 5)) := by
   obtain ⟨-, π, -, hπs, hπk, -⟩ := isL24Section_u0 h hMod h63
   have := isSimpleGroup_sl24
-  obtain ⟨e⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty card_sl24
+  obtain ⟨e⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty CFSG.Quasithin.H13.L32A.card_SL_two_F4
   have hk : π.ker = CFSG.pCore 2 ↥(kz T V) := by
-    rw [hπk, pCoreOf_subgroupOf_self]
+    rw [hπk, subgroupOf_pCoreOf_eq]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hk.symm).trans
     ((QuotientGroup.quotientKerEquivOfSurjective π hπs).trans e)⟩
-
-theorem two_ne_zero_zmod {p : ℕ} (hp2 : 2 < p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at this
-  have := Nat.le_of_dvd (by norm_num) this
-  omega
 
 theorem lemma14_7_68_quasi_of (hMod : StmtL32NModule) (h63 : Thm14_7_63) (h36 : A36ForSQTK)
     (h34 : Lemma14_7_68_case34) : Lemma14_7_68_quasi := by
@@ -140,7 +126,7 @@ theorem lemma14_7_68_quasi_of (hMod : StmtL32NModule) (h63 : Thm14_7_63) (h36 : 
   · refine (h34 G T L V h u hu hu1 hTu hS I hI hIn hKI hne (Or.inl h3) ?_).elim
     obtain ⟨p, hp, hp3, -, ⟨eF⟩, ⟨-, ψ, -, hψk, -⟩⟩ := h3
     have : Fact p.Prime := ⟨hp⟩
-    refine not_pCoreOf_le_of_sl2 hKI hIG eK (two_ne_zero_zmod (by omega)) ψ fun x hx => ?_
+    refine not_pCoreOf_le_of_sl2 hKI hIG eK (tch_E_two_ne_zero (by omega)) ψ fun x hx => ?_
     have hxF : x ∈ CFSG.fittingSubgroup ↥(modO2Image Gu I) := by
       rw [← hψk]
       exact hx
@@ -156,7 +142,7 @@ theorem lemma14_7_68_quasi_of (hMod : StmtL32NModule) (h63 : Thm14_7_63) (h36 : 
     have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
     let ψ : ↥(modO2Image Gu I) →* Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) :=
       eS.toMonoidHom.comp (QuotientGroup.mk' _)
-    refine not_pCoreOf_le_of_sl2 hKI hIG eK (two_ne_zero_zmod (by norm_num)) ψ
+    refine not_pCoreOf_le_of_sl2 hKI hIG eK (tch_E_two_ne_zero (by norm_num)) ψ
       fun x hx => ?_
     have hxF : x ∈ CFSG.fittingSubgroup ↥(modO2Image Gu I) := by
       have h1 : QuotientGroup.mk' (CFSG.fittingSubgroup ↥(modO2Image Gu I)) x = 1 := by

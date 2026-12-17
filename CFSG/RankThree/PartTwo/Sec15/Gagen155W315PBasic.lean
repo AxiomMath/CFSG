@@ -98,7 +98,7 @@ theorem inf_pPrimeCoreOf_facts {W M : Subgroup G} (hWM : W ≤ M) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine ⟨?_, ?_, Subgroup.inf_subgroupOf_left (pPrimeCoreOf 3 M) W⟩
   · refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr ?_
-    exact Subgroup.le_normalizer_inf (A := W) (H := W) (K := pPrimeCoreOf 3 M)
+    exact section13_le_normalizer_inf (A := W) (H := W) (K := pPrimeCoreOf 3 M)
       Subgroup.le_normalizer (hWM.trans (Sec14.le_normalizer_pPrimeCoreOf 3 M))
   · have h3O : ¬ 3 ∣ Nat.card ↥(pPrimeCoreOf 3 M) :=
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp

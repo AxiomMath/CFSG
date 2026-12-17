@@ -251,10 +251,6 @@ theorem map_mem_commSpace_map (ρ : G →* LGL 2 V) {T : Subgroup G} {W : Submod
       rw [map_smul]
       exact Submodule.smul_mem _ c ha
 
-theorem card_submodule_eq_two_pow_finrank (W : Submodule (ZMod 2) V) :
-    Nat.card W = 2 ^ Module.finrank (ZMod 2) W := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := W), Nat.card_zmod]
-
 end Algebra
 
 end CFSG.LocalAnalysis.WeakClosure81

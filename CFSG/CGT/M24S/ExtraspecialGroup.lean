@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.M24S.ExtraspecialCoord
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -86,10 +88,6 @@ theorem subgroupOf_E :
 
 theorem normal_E : (c.E.subgroupOf (H ⊓ Subgroup.centralizer ({z} : Set G))).Normal :=
   c.subgroupOf_E ▸ c.σ.normal_ker
-
-theorem card_vec (n : ℕ) : Nat.card (Multiplicative (Fin n → ZMod 2)) = 2 ^ n := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
 
 include c in
 theorem card_T : Nat.card T = 16 := by

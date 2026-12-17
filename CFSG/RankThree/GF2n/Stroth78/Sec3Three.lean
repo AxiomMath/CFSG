@@ -37,7 +37,7 @@ theorem rhoLin_apply_eq_self_of_perfect (S : Setting z E F) {Y : Subgroup (Hbar 
     have hcomm : rhoLin S (g : Hbar z) * rhoLin S x = rhoLin S x * rhoLin S (g : Hbar z) := by
       have h := congrArg (rhoLin S) (hYx (g : Hbar z) g.2)
       simpa [rhoLin_mul] using h
-    exact CFSG.LargeExtraspecial.AS35QCo.apply_mem_commSpace hcomm hw
+    exact LargeExtraspecial.DW.apply_mem_commSpace_of_commute hcomm hw
   have hall := CFSG.LinearAlgebra.apply_eq_self_of_isPerfect
     (W := commSpace (rhoLin S x)) hW ((rhoGL S).comp Y.subtype) hst
   intro y hy v hv

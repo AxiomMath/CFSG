@@ -11,7 +11,7 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 
 theorem goldschmidtEscape : GoldschmidtEscape := by
   intro G _ _ T V hT hVT hV hwc hnsc
-  obtain ⟨P, hP⟩ := exists_sylow_eq_of_isSylowOf_top hT
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hT
   subst hP
   obtain ⟨U, hUV, h, h1, h2, h3⟩ :=
     GoldschmidtFour.goldschmidt_theorem_four_holds G P V hVT hV hwc hnsc

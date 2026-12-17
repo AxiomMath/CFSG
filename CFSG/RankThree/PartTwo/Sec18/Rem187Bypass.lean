@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Rem187
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLUsed
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -150,7 +151,7 @@ theorem exists_mem_scriptH_pCoreOf_ne_bot {A M : Subgroup G} (h : Sec18Std G A M
       (hLH₀.trans le_sup_left)
   have hNY : N ≤ H₀ ⊔ R := Subgroup.map_subtype_le _
   have hYN : H₀ ⊔ R ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_inSubgroup_perfectResidual _
+    Sec6.le_normalizer_residual _
   have hNR : N ≤ Subgroup.normalizer (R : Set G) :=
     hNY.trans (sup_le hH₀R Subgroup.le_normalizer)
   have hNR1 : N ⊓ R ≤ ⊥ := by
@@ -215,10 +216,10 @@ theorem pCoreOf_perfectResidual_le_of_le (h1841 : Item184_1)
   have hkeq : φ.ker = CFSG.pCore 2 L₁ := Subgroup.eq_of_le_of_card_ge hker hge
   intro x hx
   have hxL : x ∈ L₁ := CFSG.LieType.BorelTits.pCoreOf_le 2 L₁ hx
-  have hy : (⟨x, hxL⟩ : L₁) ∈ φ.ker := hkeq ▸ (mem_pCore_iff_mem_pCoreOf _).mpr hx
+  have hy : (⟨x, hxL⟩ : L₁) ∈ φ.ker := hkeq ▸ (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mpr hx
   have hy1 : QuotientGroup.mk' (CFSG.pCore 2 K) (Subgroup.inclusion hL₁K ⟨x, hxL⟩) = 1 := hy
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hy1
-  exact (mem_pCore_iff_mem_pCoreOf _).mp hy1
+  exact (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp hy1
 
 theorem exists_mem_scriptHStar_pCoreOf_ne_bot (h1841 : Item184_1)
     {A M : Subgroup G} (h : Sec18Std G A M) {H₀ : Subgroup G} (hH₀ : H₀ ∈ scriptH A M)
@@ -244,7 +245,7 @@ theorem rank3II_rem_18_7_of_item184 (h1841 : Item184_1) (hQ : Rem187Q) : Rem187 
     have hle : CFSG.Open.pCoreOf 2 (inSubgroup perfectResidual H) ≤ CFSG.Open.pCoreOf 2 H :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (Subgroup.map_subtype_le _))
-        ((le_normalizer_inSubgroup_perfectResidual H).trans
+        ((Sec6.le_normalizer_residual H).trans
           (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     exact fun hbot => hH2 (le_bot_iff.mp (hbot ▸ hle))

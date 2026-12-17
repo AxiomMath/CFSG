@@ -15,37 +15,15 @@ open CFSG.CGT.Timmesfeld75
 
 variable {G : Type} [Group G]
 
-private theorem sec414_conj_le {T V : Subgroup G} (hTV : T ≤ V) {u : G} (hu : u ∈ V) :
+public theorem sec414_conj_le {T V : Subgroup G} (hTV : T ≤ V) {u : G} (hu : u ∈ V) :
     conjSubgroup u T ≤ V := by
   intro y hy
   have h := V.mul_mem (V.mul_mem hu (hTV (mem_conjSubgroup.1 hy))) (V.inv_mem hu)
   simpa [mul_assoc] using h
 
-private theorem sec414_conj_conj (g h : G) (T : Subgroup G) :
-    conjSubgroup g (conjSubgroup h T) = conjSubgroup (g * h) T := by
-  ext x
-  simp only [mem_conjSubgroup]
-  rw [show (g * h)⁻¹ * x * (g * h) = h⁻¹ * (g⁻¹ * x * g) * h by group]
-
-private theorem sec414_conj_sup (g : G) (S T : Subgroup G) :
-    conjSubgroup g (S ⊔ T) = conjSubgroup g S ⊔ conjSubgroup g T :=
-  Subgroup.map_sup S T _
-
-private theorem sec414_card_conj (g : G) (T : Subgroup G) :
-    Nat.card (conjSubgroup g T) = Nat.card T :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-private theorem sec414_conj_one (T : Subgroup G) : conjSubgroup 1 T = T := by
-  ext x
-  simp [mem_conjSubgroup]
-
-private theorem sec414_conj_inv_conj (g : G) (T : Subgroup G) :
-    conjSubgroup g (conjSubgroup g⁻¹ T) = T := by
-  rw [sec414_conj_conj, mul_inv_cancel, sec414_conj_one]
-
 private theorem sec414_conj_sup_inv (g : G) (A : Subgroup G) :
     conjSubgroup g (A ⊔ conjSubgroup g⁻¹ A) = A ⊔ conjSubgroup g A := by
-  rw [sec414_conj_sup, sec414_conj_inv_conj, sup_comm]
+  rw [conjSubgroup_sup_t77, sec414_conj_inv_conj, sup_comm]
 
 variable [Finite G]
 
@@ -54,7 +32,7 @@ theorem sec414_inO2_conj {V : Subgroup G} {x : G} (g : G) (h : Sec414InO2 V x) :
   obtain ⟨P, hPV, hP2, hPn, hxP⟩ := h
   refine ⟨conjSubgroup g P, Subgroup.map_mono hPV, ?_, ?_, ?_⟩
   · obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hP2
-    exact (IsPGroup.iff_card).2 ⟨n, by rw [sec414_card_conj, hn]⟩
+    exact (IsPGroup.iff_card).2 ⟨n, by rw [Stroth80.endgC_card, hn]⟩
   · intro v hv p hp
     rw [mem_conjSubgroup] at hv hp ⊢
     have h := hPn _ hv _ hp

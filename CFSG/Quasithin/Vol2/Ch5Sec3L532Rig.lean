@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF48RigSwapMain
 public import CFSG.Quasithin.EmptyFaithful.S1421QA18Rig
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +36,7 @@ variable {D : Type} [Group D]
     (((MulAut.conj : D →* MulAut D).comp P.subtype).codRestrict
       ((MulAut.conj : D →* MulAut D).range ⊓ autStab P) fun p =>
         ⟨⟨(p : D), rfl⟩, S1421QA18.conj_mem_autStab_iff.mpr (Subgroup.le_normalizer p.2)⟩)
-    ⟨fun p q h => Subtype.ext (F48Rig.conj_injective_of_center hZ (congrArg Subtype.val h)),
+    ⟨fun p q h => Subtype.ext (conj_inj_of_center_bot hZ (congrArg Subtype.val h)),
       fun ⟨φ, ⟨d, hd⟩, hφ⟩ => by
         subst hd
         have hdP : d ∈ P := hP ▸ S1421QA18.conj_mem_autStab_iff.mp hφ
@@ -64,7 +65,7 @@ theorem amalgamRigid_of_f48 {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m f : �
   classical
   have hfin : Finite D := (hm D hD).1
   have hZ : Subgroup.center D = ⊥ := (hm D hD).2
-  have : Finite (MulAut D) := finite_mulAut_of_finite
+  have : Finite (MulAut D) := ggIE_finite_mulAut
   have hN1 : Subgroup.normalizer (P₁ : Set D) = P₁ :=
     S1421QA18.normalizer_eq_of_isMaximalTwoLocal (S1421QA18.yamPair_left hY)
   have hN2 : Subgroup.normalizer (P₂ : Set D) = P₂ :=
@@ -75,7 +76,7 @@ theorem amalgamRigid_of_f48 {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m f : �
   have hinnK : (MulAut.conj : D →* MulAut D).range ≤ A.K := hgen D hD A
   let κ : D ≃* ↥A.K := MulEquiv.ofBijective
     ((MulAut.conj : D →* MulAut D).codRestrict A.K fun d => hinnK ⟨d, rfl⟩)
-    ⟨fun a b h => F48Rig.conj_injective_of_center hZ (congrArg Subtype.val h), fun k => by
+    ⟨fun a b h => conj_inj_of_center_bot hZ (congrArg Subtype.val h), fun k => by
       obtain ⟨d, hd⟩ := hKinn k.2
       exact ⟨d, Subtype.ext hd⟩⟩
   have hsup : P₁ ⊔ P₂ = ⊤ := by
@@ -89,7 +90,7 @@ theorem amalgamRigid_of_f48 {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m f : �
     rw [eq_top_iff]
     intro d _
     obtain ⟨p, hp, hpd⟩ := hK (hinnK ⟨d, rfl⟩)
-    rwa [F48Rig.conj_injective_of_center hZ hpd] at hp
+    rwa [conj_inj_of_center_bot hZ hpd] at hp
   refine ⟨hsup, fun a₁ a₂ hagr => ?_⟩
   let b₁ : MulAut ↥A.N1 := innAut hZ hN1 a₁
   let b₂ : MulAut ↥A.N2 := innAut hZ hN2 a₂
@@ -157,7 +158,7 @@ theorem amalgamRigid_of_f48 {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m f : �
     have v2 : ((β2 ⟨MulAut.conj d₂, hx₂⟩ : ↥A.K) : MulAut D) =
         MulAut.conj ((a₂ ⟨d₂, hd₂⟩ : ↥P₂) : D) := hβ2 ⟨d₂, hd₂⟩
     have hq : ((a₂ ⟨d₂, hd₂⟩ : ↥P₂) : D) = ((a₁ ⟨d₁, hd₁⟩ : ↥P₁) : D) := by
-      apply F48Rig.conj_injective_of_center hZ
+      apply conj_inj_of_center_bot hZ
       rw [← v1, ← v2]
       exact congrArg Subtype.val hn₂
     have hq2 : ((a₁ ⟨d₁, hd₁⟩ : ↥P₁) : D) ∈ P₂ := hq ▸ (a₂ ⟨d₂, hd₂⟩).2

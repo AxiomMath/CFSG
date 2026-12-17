@@ -1,8 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlDataRoot
-public import CFSG.Sporadic.Co2Smith.GlDataRootCheck
 public import CFSG.Sporadic.Co2Smith.GlDataElts
+import Certificates.Kernel.Co2Smith.Root
 
 public section
 
@@ -15,13 +15,9 @@ attribute [local irreducible] Matrix.instHMulOfFintypeOfMulOfAddCommMonoid
 theorem glRoot_parts :
     Native.glRootParOK = true ∧ Native.glRootCommOK = true ∧ Native.glChartOK = true ∧
       Native.glUOK = true ∧ Native.glFrameOK = true := by
-  have h := glRoot_check
+  have h := CertificateChecks.KernelCo2Smith.root_ok
   simp only [Native.glRootOK, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
-
-theorem eq_of_val_rows {u v : K} {X Y : Array ℕ} (hu : u.val.val = rowsMatrix 22 X)
-    (hv : v.val.val = rowsMatrix 22 Y) (h : X = Y) : u = v :=
-  eq_of_rows hu hv h
 
 theorem xRootK_mul {r s t : ℕ}
     (hr : r < 12) (hs : s ∈ [1, 2, 3]) (ht : t ∈ [1, 2, 3]) :
@@ -29,7 +25,7 @@ theorem xRootK_mul {r s t : ℕ}
   have h := glRoot_parts.1
   simp only [Native.glRootParOK, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     beq_iff_eq] at h
-  refine eq_of_val_rows ?_ (xRootK_val _ _) ((h r hr t ht).1.1 s hs)
+  refine eq_of_rows ?_ (xRootK_val _ _) ((h r hr t ht).1.1 s hs)
   rw [val_val_mul, xRootK_val, xRootK_val, rowsMatrix_mulRows]
 
 theorem xRootK_α3 {r t : ℕ}
@@ -38,7 +34,7 @@ theorem xRootK_α3 {r t : ℕ}
   have h := glRoot_parts.1
   simp only [Native.glRootParOK, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     beq_iff_eq] at h
-  refine eq_of_val_rows ?_ (xRootK_val _ _) (h r hr t ht).1.2
+  refine eq_of_rows ?_ (xRootK_val _ _) (h r hr t ht).1.2
   rw [val_val_mul, val_val_mul, val_val_mul, α3K_val, xRootK_val, rowsMatrix_mulRows,
     rowsMatrix_mulRows, rowsMatrix_mulRows]
 
@@ -61,7 +57,7 @@ theorem xRootK_comm_long
 
 theorem frameConjK_conj {k : ℕ}
     (hk : k < 6) : frameConjK k * xLongK k = z0 * frameConjK k :=
-  eq_of_val_rows (by rw [val_val_mul, frameConjK_val, xLongK_val, rowsMatrix_mulRows])
+  eq_of_rows (by rw [val_val_mul, frameConjK_val, xLongK_val, rowsMatrix_mulRows])
     (by rw [val_val_mul, z0_val', frameConjK_val, rowsMatrix_mulRows]) (glChart_spec.2 k hk)
 
 theorem glFrame_spec :

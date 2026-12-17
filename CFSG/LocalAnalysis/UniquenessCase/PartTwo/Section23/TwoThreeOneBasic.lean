@@ -4,6 +4,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ThreeCaseB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.Context
 import CFSG.Quasithin.Background.E4Solv
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -16,18 +19,6 @@ variable {G : Type} [Group G] [Finite G]
 variable {D : Data G} {Ch : Choice2011 G}
 
 namespace S231
-
-theorem inf_Z_ne_bot (c : Ctx23L D Ch) {V : Subgroup G}
-    (hVeq : V = conjClosure c.N (V ⊓ D.Z)) (hVne : V ≠ ⊥) : V ⊓ D.Z ≠ ⊥ := by
-  intro hVZ
-  refine hVne ?_
-  have hN : c.N ≤ normalizer ((⊥ : Subgroup G) : Set G) := by
-    rw [Subgroup.normalizer_eq_top]; exact le_top
-  have hle : conjClosure c.N (V ⊓ D.Z) ≤ (⊥ : Subgroup G) := by
-    rw [hVZ]
-    exact uc22p22v_conjClosure_le hN le_rfl
-  rw [hVeq]
-  exact le_bot_iff.mp hle
 
 theorem N_le_normalizer_V (c : Ctx23L D Ch) {V : Subgroup G}
     (hVeq : V = conjClosure c.N (V ⊓ D.Z)) : c.N ≤ normalizer (V : Set G) := by
@@ -69,7 +60,7 @@ theorem normalizer_V_eq (c : Ctx23L D Ch) {V : Subgroup G} (hVle : V ≤ c.V)
 theorem centralizer_le_M (c : Ctx23L D Ch) {V X : Subgroup G}
     (hVeq : V = conjClosure c.N (V ⊓ D.Z)) (hVne : V ≠ ⊥) (hX : V ⊓ D.Z ≤ X) :
     centralizer (X : Set G) ≤ D.M := by
-  obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (inf_Z_ne_bot c hVeq hVne)
+  obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (Ctx23L.inf_Z_ne_bot_of_eq_conjClosure c hVeq hVne)
   have hu1' : (u : G) ≠ 1 := fun h => hu1 (Subtype.ext h)
   refine (Subgroup.centralizer_le ?_).trans
     (Ctx23.centralizer_le_M c.toCtx23 (Data.Z_le_U D u.2.2) hu1')
@@ -94,14 +85,14 @@ theorem T_not_le_centralizer_W (c : Ctx23L D Ch) {V : Subgroup G} (hVle : V ≤ 
   have hWleT : conjClosure c.L0 (V ⊓ D.Z) ≤ D.T := hWleV.trans (V_le_T c hVle)
   have hWleZ : conjClosure c.L0 (V ⊓ D.Z) ≤ D.Z := by
     intro w hw
-    exact CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mpr
+    exact CGT.PushingUp.mem_omegaOneCenterIn_iff.mpr
       ⟨hWleT hw, fun k hk => (Subgroup.mem_centralizer_iff.mp (hT hk) w hw).symm, hW.2 w hw⟩
   have hWleU : conjClosure c.L0 (V ⊓ D.Z) ≤ D.U := hWleZ.trans (Data.Z_le_U D)
   have hWne : conjClosure c.L0 (V ⊓ D.Z) ≠ ⊥ := by
     intro hbot
-    have h := uc22p22v_le_conjClosure c.L0 (V ⊓ D.Z)
+    have h := InS3.Campbell340.le_conjClosure_self c.L0 (V ⊓ D.Z)
     rw [hbot] at h
-    exact (inf_Z_ne_bot c hVeq hVne) (le_bot_iff.mp h)
+    exact (Ctx23L.inf_Z_ne_bot_of_eq_conjClosure c hVeq hVne) (le_bot_iff.mp h)
   apply Ctx23L.L0_not_le_M c
   intro l hl
   refine Ctx23.mem_M_of_ne_bot c.toCtx23 ?_
@@ -133,7 +124,7 @@ theorem one_le_aBar (c : Ctx23L D Ch) {V : Subgroup G} (hVle : V ≤ c.V)
     E3.isPGroup_autI hW hTNW D.sylowM.isPGroup
   have hautne : autI hW D.T ≠ ⊥ := fun h =>
     T_not_le_centralizer_W c hVle hVeq hVne hW ((autI_eq_bot_iff hW hTNW).1 h)
-  obtain ⟨τ, hτmem, hτo⟩ := E3.exists_orderOf_two_of_isPGroup hpg hautne
+  obtain ⟨τ, hτmem, hτo⟩ := ABGTheoremB.exists_orderOf_eq_two hpg hautne
   have hτ2 : τ ^ 2 = 1 := by
     have h := pow_orderOf_eq_one τ
     rwa [hτo] at h
@@ -146,7 +137,7 @@ theorem one_le_aBar (c : Ctx23L D Ch) {V : Subgroup G} (hVle : V ≤ c.V)
     (Subgroup.zpowers_le.mpr hτmem).trans (autI_mono hW le_sup_right)
   have hA_mem : Subgroup.zpowers τ ∈ E3.aSet 1 (autI hW (c.L0 ⊔ D.T)) := by
     rw [E3.aSet_one]
-    exact ⟨hA_le, hA_ne, E3.isElemAbelian2_zpowers hτ2⟩
+    exact ⟨hA_le, hA_ne, StabLat.isElemAbelian2_zpowers hτ2⟩
   have h1 : 1 ≤ E3.aParam (autI hW (c.L0 ⊔ D.T)) :=
     E3.le_aParam_of_mem_aSet one_pos hA_mem
   rwa [aParam_autI_eq_aBar hW (c.L0 ⊔ D.T)] at h1

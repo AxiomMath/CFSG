@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.Sec46Sp4qLocal
 public import CFSG.Quasithin.Recognition.St84.Sec46Cases
+import CFSG.Shared.Open.LocalVocabulary
 
 
 public section
@@ -22,7 +23,7 @@ theorem CaseB.card_S (B : X.CaseB) : Nat.card X.S = 2 ^ (2 * X.n 0 + 2 * X.n 1) 
   have H := B.hyp
   have hpGT : pCoreOf 2 X.GT = ⊥ := by
     have h := inf_eq_bot_of_odd_of_isPGroup (A := X.GT) (B := pCoreOf 2 X.GT) H.odd_GT
-      (pCoreOf_isPGroup' X.GT)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup X.GT)
     have hle : pCoreOf 2 X.GT ≤ X.GT ⊓ pCoreOf 2 X.GT :=
       le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 X.GT) le_rfl
     rw [h] at hle
@@ -46,7 +47,7 @@ theorem CaseB.inf_bot (B : X.CaseB) : X.Q (-1) ⊓ X.Q 0 ⊓ X.Q 1 ⊓ X.Q 2 = �
   have H := B.hyp
   set U := X.Q (-1) ⊓ X.Q 0 ⊓ X.Q 1 ⊓ X.Q 2 with hU
   have hU2 : IsPGroup 2 ↥U :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le (inf_le_left.trans (inf_le_left.trans inf_le_right))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (inf_le_left.trans (inf_le_left.trans inf_le_right))
   have harc : X.arcStab (-2) 3 = X.GT := by
     have h := H.longReg.2 (-2) 5 (by norm_num)
     norm_num at h

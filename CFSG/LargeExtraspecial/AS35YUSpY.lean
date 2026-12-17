@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YUSpF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_polar_eq_one_YU {y : V} (hy : y ∈ F.Y P h.inU) (hy0 : y ≠ 0) 
   by_contra hcon
   push Not at hcon
   exact hy0 (h.eq_zero_of_polar_eq_zero hy fun y' hy' =>
-    (zmod2_cases_YU _).resolve_right (hcon y' hy'))
+    (zmod2_cases _).resolve_right (hcon y' hy'))
 
 theorem q_eq_one_of_mem_Y_YU (hPU : ∀ p ∈ P, ∀ u ∈ U, p u ∈ U) (haU : F.a ∈ U)
     (hbU : F.b ∈ U) (hcU : F.c ∈ U) (hc'U : F.c' ∈ U) {r : V} (hr : q r = 1) (hrU' : r ∈ U)
@@ -75,7 +76,7 @@ theorem q_eq_one_of_mem_Y_YU (hPU : ∀ p ∈ P, ∀ u ∈ U, p u ∈ U) (haU : 
     (hnorm : ∀ v ∈ U, v ∈ F.Xp → ∀ hv : q v = 1, ∀ p ∈ P,
       (refl1 q v hv * refl1 q r hr) * p * (refl1 q v hv * refl1 q r hr)⁻¹ ∈ P)
     {y : V} (hy : y ∈ F.Y P h.inU) (hy0 : y ≠ 0) : q y = 1 := by
-  refine (zmod2_cases_YU (q y)).resolve_left fun h0 => ?_
+  refine (zmod2_cases (q y)).resolve_left fun h0 => ?_
   have hrX : r ∈ F.Xp := mem_Xp_of_perp_YU hrU haU hbU hcU hc'U
   have hyU := h.mem_of_mem_Y_YU hPU haU hbU hcU hy
   obtain ⟨y', hy', hyy'⟩ := h.exists_polar_eq_one_YU hy hy0
@@ -123,7 +124,7 @@ theorem false_of_odd_YU [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
     by_contra hcon
     push Not at hcon
     have h2 := finrank_le_two_of_anisotropic (U := U ⊓ O) fun u hu hu0 =>
-      (zmod2_cases_YU (q u)).resolve_left (hcon u hu hu0)
+      (zmod2_cases (q u)).resolve_left (hcon u hu hu0)
     omega
   obtain ⟨hwU, hwO⟩ := Submodule.mem_inf.mp hwT
   rw [hO_def, OrthoF2.mem_orthogonal_iff_polar] at hwO

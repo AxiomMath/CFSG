@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.AS35QTS.ConjSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -142,9 +143,6 @@ theorem bitN_zero {r j : Nat} (h : Nat.beq (bitN r j) 0 = true) : r.testBit j = 
   rw [← bitN_testBit, Nat.eq_of_beq_eq_true h]
   rfl
 
-theorem or'_eq (a b : Bool) : _root_.Bool.or a b = (a || b) := by
-  cases a <;> cases b <;> rfl
-
 theorem incB_nodup {N : Nat} {L : List Nat} (h : incB N L = true) : L.Nodup :=
   List.Pairwise.imp (fun h => Nat.ne_of_lt h) (incB_go L 0 h).2
 
@@ -173,7 +171,7 @@ theorem line_perm {IL S INV LN CM : List Nat} (hs : slOK G S = true)
   have hdl := dl_eq hg hG hs hi
   have hrec := lineRec_spec _ S LN CM 0 (by
     unfold lineOK at h
-    simpa only [frc_eqL, lanesK_eq, bindP_eq] using h)
+    simpa only [F4M3B.frc_eq, lanesK_eq, bindP_eq] using h)
   intro k hk
   obtain ⟨hkc, hb⟩ := hrec k hk
   simp only [Bool.and_eq_true, take5_eq] at hb
@@ -189,7 +187,7 @@ theorem line_perm {IL S INV LN CM : List Nat} (hs : slOK G S = true)
     rw [Bool.and_eq_true] at hj
     have haD := of_decide_eq_true ((Dmask_tb S _).symm.trans (bitN_one hj.1))
     have hc := beq_one_tb hj.2
-    rw [commP_dc one_tb0 (lane1 hg hG (hSb _ (List.getElem_mem hk)))
+    rw [commP_dc Nat.testBit_one_zero (lane1 hg hG (hSb _ (List.getElem_mem hk)))
       (lane1 hg hG (hD _ haD))] at hc
     unfold lineIn
     rw [List.mem_filter, hdl]
@@ -244,7 +242,7 @@ theorem lineOK_spec {IL S INV LN CM : List Nat} (hs : slOK G S = true)
   have hdl := dl_eq hg hG hs hi
   have hrec := lineRec_spec _ S LN CM 0 (by
     unfold lineOK at h
-    simpa only [frc_eqL, lanesK_eq, bindP_eq] using h)
+    simpa only [F4M3B.frc_eq, lanesK_eq, bindP_eq] using h)
   have hline : ∀ k (hk : k < S.length), ∃ ℓ : List Nat, (lineIn dlC (dcG G S[k])).Perm
       (ℓ.map (dcG G)) ∧ (∀ a ∈ ℓ, a < 82944) ∧ ℓ.length = 5 ∧
       allI ℓ (fun _ a => allI ℓ fun _ b =>
@@ -271,7 +269,7 @@ theorem lineOK_spec {IL S INV LN CM : List Nat} (hs : slOK G S = true)
     obtain ⟨_, hx'⟩ := allI_mem h5 x hx
     obtain ⟨_, hy'⟩ := allI_mem hx' y hy
     have hc := beq_one_tb hy'
-    rw [commP_dc one_tb0 (lane1 hg hG (hℓ x hx)) (lane1 hg hG (hℓ y hy)), beq_iff_eq] at hc
+    rw [commP_dc Nat.testBit_one_zero (lane1 hg hG (hℓ x hx)) (lane1 hg hG (hℓ y hy)), beq_iff_eq] at hc
     exact hc
   · rw [sl_eq hg hG hs]
     intro t ht t' ht' hcomm s hs'
@@ -377,7 +375,7 @@ theorem cm_spec {S LN CM : List Nat} (hs : slOK G S = true) (hS : S.length = 36)
   have hSb := incS hs
   have hrec := lineRec_spec _ S LN CM 0 (by
     unfold lineOK at h
-    simpa only [frc_eqL, lanesK_eq, bindP_eq] using h)
+    simpa only [F4M3B.frc_eq, lanesK_eq, bindP_eq] using h)
   intro i hi
   obtain ⟨hic, hb⟩ := hrec i hi
   simp only [Bool.and_eq_true] at hb

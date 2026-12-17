@@ -49,7 +49,7 @@ theorem factorization_two_card_le_of_le_centralizer {X : Type*} [Group X] [Finit
     exact (mul_ne_zero hNEne htind_ne) hkey
   have hfac := congrArg (fun n : ℕ => n.factorization 2) hkey
   rw [Nat.factorization_mul hNEne htind_ne, Nat.factorization_mul hEne hs_ne] at hfac
-  simp only [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hTidx, add_zero] at hfac
+  simp only [add_apply, Nat.factorization_eq_zero_of_not_dvd hTidx, add_zero] at hfac
   have hvle : (Nat.card ↥E).factorization 2 ≤
       (Nat.card (E.subgroupOf T)).factorization 2 := by
     rw [hfac]
@@ -96,7 +96,7 @@ theorem not_two_dvd_index_of_normalizer_le_centralizer {G : Type*} [Group G] [Fi
       intro h
       exact hTPeq (le_antisymm hTP (Subgroup.subgroupOf_eq_top.mp h))
     obtain ⟨y, hyN, hyT⟩ :=
-      _root_.IsConcreteLE.exists_of_lt (hNC (T.subgroupOf (P : Subgroup G)) hproper)
+      _root_.exists_mem_notMem_of_lt (hNC (T.subgroupOf (P : Subgroup G)) hproper)
     have hyN' : (y : G) ∈ normalizer (T : Set G) := by
       have hEq := Subgroup.subgroupOf_normalizer_eq hTP
       rw [← hEq] at hyN

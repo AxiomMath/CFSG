@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PrimeComplementCore
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 section Elem
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_three_of_isElemAbelian_three {E : Subgroup G} (h : IsElemAbelian 3 E) :
-    IsPGroup 3 E := CFSG.Open.IsElemAbelian.isPGroup h
-
-theorem isElemAbelian_three_closure_of_pairwise {S : Set G} (hS : S.Pairwise Commute)
-    (h3 : ∀ s ∈ S, s ^ 3 = 1) : IsElemAbelian 3 (Subgroup.closure S) :=
-  ⟨Subgroup.isMulCommutative_closure hS, fun _ hx =>
-    CFSG.AGLEmbedding.ParabHub.pow_eq_one_of_mem_closure hS h3 hx⟩
 
 theorem isElemAbelian_of_conj {E U : Subgroup G} (h : IsElemAbelian 3 E) (g : G)
     (hU : ∀ u ∈ U, g⁻¹ * u * g ∈ E) : IsElemAbelian 3 U := by
@@ -52,7 +45,7 @@ theorem isElemAbelian_of_le_of_card_dvd [Finite G] {J E : Subgroup G} (hEJ : E �
   set E' : Subgroup J := E.subgroupOf J with hE'
   have hcardE' : Nat.card E' = Nat.card E :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEJ).toEquiv
-  have hE3 : IsPGroup 3 E := isPGroup_three_of_isElemAbelian_three hE
+  have hE3 : IsPGroup 3 E := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hE
   obtain ⟨b, hb⟩ := hE3.exists_card_eq
   have hJpos : Nat.card J ≠ 0 := Nat.card_pos.ne'
   have hEJdvd : Nat.card E ∣ Nat.card J := hcardE' ▸ Subgroup.card_subgroup_dvd_card E'
@@ -116,19 +109,6 @@ theorem conj_eq_self_of_card_two {X : Subgroup G} (hX : Nat.card X = 2) {g : G}
       calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
         _ = 1 := by rw [h]; group
     · exact h
-
-theorem eq_one_of_sq_eq_one_of_cube_eq_one {z : G} (h2 : z ^ 2 = 1) (h3 : z ^ 3 = 1) : z = 1 :=
-  calc z = z ^ 3 * (z ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h2, h3]; group
-
-theorem mem_normalizer_closure_of_forall_conj_mem [Finite G] {S : Set G} {g : G}
-    (hg : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  have hle : (Subgroup.closure S).map (MulAut.conj g).toMonoidHom ≤ Subgroup.closure S := by
-    rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨s, hs, rfl⟩
-    exact hg s hs
-  exact Subgroup.mem_normalizer_fintype fun z hz => hle ⟨z, hz, rfl⟩
 
 end Two
 
@@ -250,3 +230,32 @@ theorem ThreeDichotomy.clauses {J : Subgroup W} (h : ThreeDichotomy J) : ThreeSy
 end Dichotomy
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs
+open CFSG.Open
+open CFSG.AGLEmbedding
+variable {W : Type*} {W₁ : Type*} [Group W] [Group W₁] {ρ : W →* W₁}
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.PLElem.isElemAbelian_of_map_three (hcop : Nat.Coprime 3 (Nat.card ρ.ker)) {J : Subgroup W}
+    (hE : ∀ U : Subgroup W₁, U ≤ J.map ρ → IsPGroup 3 U → IsElemAbelian 3 U) :
+    ∀ U : Subgroup W, U ≤ J → IsPGroup 3 U → IsElemAbelian 3 U := by
+  have hk1 : ∀ x : W, ρ x = 1 → ∀ e : ℕ, x ^ 3 ^ e = 1 → x = 1 := fun x hx e he =>
+    eq_one_of_mem_of_coprime_three hcop hx he
+  intro U hUJ hU
+  have hU1 := hE (U.map ρ) (Subgroup.map_mono hUJ) (hU.map ρ)
+  have hinj : ∀ x ∈ U, ρ x = 1 → x = 1 := fun x hx h1 => by
+    obtain ⟨e, he⟩ := hU ⟨x, hx⟩
+    exact hk1 x h1 e (by simpa using congrArg Subtype.val he)
+  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
+  · have hc := hU1.1.is_comm.comm ⟨ρ x, x, x.2, rfl⟩ ⟨ρ y, y, y.2, rfl⟩
+    have hc' : ρ ((x : W) * (y : W) * ((y : W) * (x : W))⁻¹) = 1 := by
+      have := congrArg Subtype.val hc
+      simp only [Subgroup.coe_mul] at this
+      rw [map_mul, map_inv, map_mul, map_mul, this, mul_inv_cancel]
+    have := hinj _ (mul_mem (mul_mem x.2 y.2) (inv_mem (mul_mem y.2 x.2))) hc'
+    simpa using mul_inv_eq_one.1 this
+  · exact hinj _ (pow_mem hx 3) (by rw [map_pow]; exact hU1.2 _ ⟨x, hx, rfl⟩)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs

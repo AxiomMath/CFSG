@@ -40,7 +40,7 @@ theorem zHat_shape55 (hd : IsSp4Data M T L k F a) {α' : Vtx (puAmalgam h.le)}
   have hZst : ZM (puAmalgam h.le) α' ≤ stab (puAmalgam h.le) (baseA _) :=
     zm_le_stab_of_isCritical _ h.hyp20 hb0 hc
   have hZ2 : IsPGroup 2 (ZM (puAmalgam h.le) α') :=
-    (isPGroup_qv _ h.hyp20 (not_isMVtx_baseB _)).to_le (zm_le_qv_baseB h hc hβ)
+    (isPGroup_qv _ h.hyp20 (PU.not_isMVtx_baseB _)).to_le (zm_le_qv_baseB h hc hβ)
   have hZT : vIm h.le a (ZM _ α') ≤ imSp a T := by
     have := vIm_mono' (a := a) h (zm_le_qv_baseB h hc hβ)
     rwa [puAmalgam.qv_baseB, vIm_imM h] at this
@@ -74,7 +74,7 @@ theorem s55_of (h51 : S51) (h32 : S32) (hq55 : S5Q2.Q2Cent55) (hsp : Sp4Case55) 
   intro G _ _ M T L h hmin hb k F _ _ a hd α' hc hβ δ hβδ hhyp
   have := hd.charP
   have hyp := h.hyp20
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   rcases sp4_54M h51 hd h hmin hb with ⟨A₀, l, hA, hl, hTl, hA₀l, hA₀c, hJ⟩ | ⟨p, hp, hTp, hJT⟩
@@ -161,7 +161,7 @@ theorem s55_of (h51 : S51) (h32 : S32) (hq55 : S5Q2.Q2Cent55) (hsp : Sp4Case55) 
       stab _ (baseA (puAmalgam h.le)) := by
     have e := S38E.stab_baseA_eq h
     have e2 := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) e
-    rw [Subgroup.map_sup, ← qv_smul, ← puTrans_smul h.le hLn, hgα, ← stab_smul, hgα] at e2
+    rw [Subgroup.map_sup, ← qv_smul, ← puTrans_smul h.le hLn, hgα, ← PU.stab_smul, hgα] at e2
     exact e2.symm
   refine ⟨g, hgst, 1, one_mem _, ?_⟩
   rcases hcase with hc1 | ⟨htop, hcardD, hint⟩

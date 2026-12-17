@@ -6,6 +6,9 @@ public import Certificates.Certificate10032
 public meta import CFSG.Monster.GMS.Griess13.DataPacked
 public meta import Mathlib
 public import Certificates.Kernel.SporSch.Co2M.ThirdBound
+import Certificates.Kernel.Griess13.Checks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -16,14 +19,6 @@ open scoped Matrix commutatorElement
 section Generic
 
 variable {M : Type} [Group M]
-
-theorem getD_one_mem {H : Subgroup M} {gens : List M} (h : ∀ x ∈ gens, x ∈ H) (i : ℕ) :
-    gens.getD i 1 ∈ H := by
-  by_cases hi : i < gens.length
-  · rw [List.getD_eq_getElem _ _ hi]
-    exact h _ (List.getElem_mem hi)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact one_mem H
 
 theorem evalWord_mem {H : Subgroup M} {gens : List M} (h : ∀ x ∈ gens, x ∈ H) (w : List ℤ) :
     evalWord gens w ∈ H := by
@@ -110,11 +105,6 @@ theorem conj_iotaOf (hc : ∀ i j, ε i * ε j = ε j * ε i) (h3 : ∀ i, ε i 
 
 end Generic
 
-private theorem forall_fin_of_all {n : ℕ} {p : Fin n → Bool} (h : (List.finRange n).all p = true)
-    (i : Fin n) : p i = true := by
-  have := List.all_eq_true.1 h i (List.mem_finRange i)
-  exact this
-
 theorem wN_mem (s : String) : wN s ∈ N := by
   refine @evalWord_mem G _ N _ (fun x hx => ?_) _
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -152,30 +142,18 @@ theorem wM_mem (s : String) : wM s ∈ P := by
   · exact m_mem_P 0
   · exact m_mem_P 1
 
-private theorem commCheck_true :
-    commCheck = true :=
-  Certificates.certificate10032.1
-
-private theorem cubeCheck_true :
-    cubeCheck = true :=
-  Certificates.certificate10032.2.1
-
 theorem e_comm
     (i j : Fin 6) : e i * e j = e j * e i :=
   ((is_prE i).mul (is_prE j)).eq_of ((is_prE j).mul (is_prE i))
-    (forall_fin_of_all (forall_fin_of_all commCheck_true i) j)
+    (forall_fin_of_all (forall_fin_of_all CertificateChecks.KernelG13.commCheck_true i) j)
 
 theorem e_pow_three
     (i : Fin 6) : e i ^ 3 = 1 :=
-  ((is_prE i).pow 3).eq_of PR.Is.one (forall_fin_of_all cubeCheck_true i)
-
-private theorem iota_ne_one_aux :
-    ∀ v : Fin 6 → ZMod 3, v ≠ 0 → PR.eq (prIota v) PR.one = false :=
-  Certificates.certificate10032.2.2.1
+  ((is_prE i).pow 3).eq_of PR.Is.one (forall_fin_of_all CertificateChecks.KernelG13.cubeCheck_true i)
 
 theorem iota_ne_one
     {v : Fin 6 → ZMod 3} (hv : v ≠ 0) : iota v ≠ 1 :=
-  (is_prIota v).ne_of PR.Is.one (iota_ne_one_aux v hv)
+  (is_prIota v).ne_of PR.Is.one (CertificateChecks.KernelG13.iota_ne_one v hv)
 
 theorem iota_add
     (v w : Fin 6 → ZMod 3) : iota (v + w) = iota v * iota w := by
@@ -237,34 +215,26 @@ theorem is_prNs (s : Fin 2) : PR.Is (prNs s) (nGen s) := by
   · exact is_prN1
   · exact is_prN2
 
-private theorem nConjCheck_true :
-    nConjCheck = true :=
-  Certificates.certificate10032.2.2.2.1
-
 theorem conj_e_n
     (s : Fin 2) (i : Fin 6) : nGen s * e i * (nGen s)⁻¹ = iota (actN s i) :=
   ((is_prNs s).conj (is_prE i)).eq_of (is_prIota _)
-    (forall_fin_of_all (forall_fin_of_all nConjCheck_true s) i)
+    (forall_fin_of_all (forall_fin_of_all CertificateChecks.KernelG13.nConjCheck_true s) i)
 
 theorem conj_iota_n
     (s : Fin 2) (v : Fin 6 → ZMod 3) :
     nGen s * iota v * (nGen s)⁻¹ = iota (v ᵥ* actN s) :=
   conjMat_of_rows (conj_e_n s) v
 
-private theorem tauCheck_true :
-    tauCheck = true :=
-  Certificates.certificate10032.2.2.2.2.1
-
 theorem tau_sq : tau * tau = 1 :=
   (is_prTau.mul is_prTau).eq_of PR.Is.one (by
-    have := tauCheck_true
+    have := CertificateChecks.KernelG13.tauCheck_true
     simp only [tauCheck, Bool.and_eq_true] at this
     exact this.1)
 
 theorem tau_conj_e
     (i : Fin 6) : tau * e i * tau⁻¹ = e i ^ 2 :=
   (is_prTau.conj (is_prE i)).eq_of ((is_prE i).pow 2) (by
-    have := tauCheck_true
+    have := CertificateChecks.KernelG13.tauCheck_true
     simp only [tauCheck, Bool.and_eq_true] at this
     have h := forall_fin_of_all this.2 i
     simp only [Bool.and_eq_true] at h
@@ -274,7 +244,7 @@ theorem conjMat_tau :
     ConjMat tau scal2 := by
   refine conjMat_of_rows fun i => ?_
   refine (is_prTau.conj (is_prE i)).eq_of (is_prIota _) ?_
-  have := tauCheck_true
+  have := CertificateChecks.KernelG13.tauCheck_true
   simp only [tauCheck, Bool.and_eq_true] at this
   have h := forall_fin_of_all this.2 i
   simp only [Bool.and_eq_true] at h
@@ -338,13 +308,9 @@ theorem S_mem_commutator : ∀ x ∈ S, x ∈ ⁅P, P⁆ := by
   · exact cConj_mem_commutator (mul_mem h0 h1)
   · exact cConj_mem_commutator (mul_mem h1 h0)
 
-private theorem mSCheck_true :
-    mSCheck = true :=
-  Certificates.certificate10032.2.2.2.2.2.1
-
 theorem m_eq_S
     (i : Fin 2) : m i = evalWord S (mInS.getD i.val []) :=
-  (is_prM i).eq_of (is_wordPR forall₂_S _) (forall_fin_of_all mSCheck_true i)
+  (is_prM i).eq_of (is_wordPR forall₂_S _) (forall_fin_of_all CertificateChecks.KernelG13.mSCheck_true i)
 
 private theorem m_mem_commutator
     (i : Fin 2) : m i ∈ ⁅P, P⁆ := by
@@ -368,22 +334,15 @@ theorem commutator_P :
   rw [commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
 
-private theorem mConjCheck_true :
-    mConjCheck = true :=
-  Certificates.certificate10032.2.2.2.2.2.2.1
-
 theorem conj_e_m
     (i : Fin 2) (j : Fin 6) : m i * e j * (m i)⁻¹ = iota (actP i j) :=
   ((is_prM i).conj (is_prE j)).eq_of (is_prIota _)
-    (forall_fin_of_all (forall_fin_of_all mConjCheck_true i) j)
+    (forall_fin_of_all (forall_fin_of_all CertificateChecks.KernelG13.mConjCheck_true i) j)
 
 theorem conj_iota_m
     (i : Fin 2) (v : Fin 6 → ZMod 3) :
     m i * iota v * (m i)⁻¹ = iota (v ᵥ* actP i) :=
   conjMat_of_rows (conj_e_m i) v
-
-theorem actP_w1 : ∀ i : Fin 2, actP i *ᵥ w1 = w1 :=
-  Certificates.certificate10032.2.2.2.2.2.2.2.1
 
 private theorem w1_dotProduct_vecMul {A : Matrix (Fin 6) (Fin 6) (ZMod 3)} (h : A *ᵥ w1 = w1)
     (v : Fin 6 → ZMod 3) : w1 ⬝ᵥ (v ᵥ* A) = w1 ⬝ᵥ v := by
@@ -425,7 +384,7 @@ private theorem Pres.inv
 
 private theorem pres_m
     (i : Fin 2) : Pres (m i) := fun v =>
-  ⟨v ᵥ* actP i, conj_iota_m i v, w1_dotProduct_vecMul (actP_w1 i) v⟩
+  ⟨v ᵥ* actP i, conj_iota_m i v, w1_dotProduct_vecMul (CertificateChecks.KernelG13.actP_w1 i) v⟩
 
 private theorem pres_of_mem_closure
     {p : G}
@@ -446,32 +405,21 @@ theorem P_conj_iota
     ∃ u, p * iota v * p⁻¹ = iota u ∧ w1 ⬝ᵥ u = w1 ⬝ᵥ v :=
   pres_of_mem_closure hp v
 
-private theorem rConjCheck_true :
-    rConjCheck = true :=
-  Certificates.certificate10032.2.2.2.2.2.2.2.2.1
-
 theorem conj_e_r
     (k : Fin 12) (j : Fin 6) : r k * e j * (r k)⁻¹ = iota (actR k j) :=
   ((is_prR k).conj (is_prE j)).eq_of (is_prIota _)
-    (forall_fin_of_all (forall_fin_of_all rConjCheck_true k) j)
+    (forall_fin_of_all (forall_fin_of_all CertificateChecks.KernelG13.rConjCheck_true k) j)
 
 theorem conj_iota_r
     (k : Fin 12) (v : Fin 6 → ZMod 3) :
     r k * iota v * (r k)⁻¹ = iota (v ᵥ* actR k) :=
   conjMat_of_rows (conj_e_r k) v
 
-theorem actR_repw :
-    ∀ k : Fin 12, ∃ c : ZMod 3, c ≠ 0 ∧ actR k *ᵥ repw k = c • w1 :=
-  Certificates.certificate10032.2.2.2.2.2.2.2.2.2.1
-
 theorem hyp_r (k : Fin 12) (v : Fin 6 → ZMod 3) :
     repw k ⬝ᵥ (v ᵥ* actR k) = 0 ↔ w1 ⬝ᵥ v = 0 := by
-  obtain ⟨c, hc, h⟩ := actR_repw k
+  obtain ⟨c, hc, h⟩ := CertificateChecks.KernelG13.actR_repw k
   rw [hyp_conj, h, dotProduct_comm, dotProduct_smul, smul_eq_mul, dotProduct_comm, mul_eq_zero]
   simp [hc]
-
-theorem repw_zero : repw 0 = w1 :=
-  Certificates.certificate10032.2.2.2.2.2.2.2.2.2.2.1
 
 theorem r_zero : r 0 = 1 := by
   show wN (repStr 0) = 1
@@ -479,26 +427,15 @@ theorem r_zero : r 0 = 1 := by
   rw [this]
   rfl
 
-theorem w1_dotProduct_v0 : w1 ⬝ᵥ v0 = 1 :=
-  Certificates.certificate10032.2.2.2.2.2.2.2.2.2.2.2.1
-
-private theorem decCheck_true :
-    decCheck = true :=
-  Certificates.certificate10032.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem dec_spec
     (s : Fin 2) (k : Fin 12) (j : Fin 2) :
     nGen s * r k * e0 ^ j.val =
       r (decSigma s k j) * iota (decU s k j) * tau ^ decEps s k j * decP s k j :=
   (((is_prNs s).mul (is_prR k)).mul (is_prE0.pow _)).eq_of
     ((((is_prR _).mul (is_prIota _)).mul (is_prTau.pow _)).mul (is_prWM _))
-    (forall_fin_of_all (forall_fin_of_all (forall_fin_of_all decCheck_true s) k) j)
+    (forall_fin_of_all (forall_fin_of_all (forall_fin_of_all CertificateChecks.KernelG13.decCheck_true s) k) j)
 
 theorem decP_mem
     (s : Fin 2) (k : Fin 12) (j : Fin 2) : decP s k j ∈ P := wM_mem _
-
-theorem decEps_le_one :
-    ∀ (s : Fin 2) (k : Fin 12) (j : Fin 2), decEps s k j ≤ 1 :=
-  Certificates.certificate10032.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 end CFSG.Monster.GMS.Griess13.Co1Data

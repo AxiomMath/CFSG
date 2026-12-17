@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicOddCoreBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Tight
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public noncomputable section
 
@@ -10,17 +13,6 @@ namespace CFSG.ComponentClassification.Sol78.F514
 open CFSG Subgroup CFSG.ABGLocalTools CFSG.Open CFSG.ComponentClassification.RankTwoSporadic
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem eq_one_of_mem_odd_of_pow {N : Subgroup Y} (hN : Odd (Nat.card N)) {x : Y} (hx : x ∈ N)
-    {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  have hodd := Odd.of_dvd_nat hN (Subgroup.orderOf_dvd_natCard N hx)
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · rw [hj] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero j⟩))
 
 theorem false_of_mem_pCore {T R : Subgroup Y} {z d h u : Y} (hd2 : d * d = 1)
     (hdc : ∀ x : Y, x * d = d * x) (hT : IsSylowOf 2 T ⊤)
@@ -31,7 +23,7 @@ theorem false_of_mem_pCore {T R : Subgroup Y} {z d h u : Y} (hd2 : d * d = 1)
       CFSG.Open.pCore 2 (Y ⧸ standardComponentOddCore Y)) (hu2 : u * u ≠ 1) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := standardComponentOddCore Y with hO
-  have hOodd : Odd (Nat.card O) := odd_card_standardComponentOddCore
+  have hOodd : Odd (Nat.card O) := GMS78.odd_card_standardComponentOddCore'
   set π := QuotientGroup.mk' O with hπ
   set P := CFSG.Open.pCore 2 (Y ⧸ O) with hP
   have hPn : P.Normal := LieType.BorelTits.pCore_normal 2

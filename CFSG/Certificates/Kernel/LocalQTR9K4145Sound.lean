@@ -3,18 +3,13 @@ module
 public import CFSG.Certificates.Kernel.LocalQTR9CodeSound
 public import CFSG.Certificates.Kernel.LocalQTSmallSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15Words
+import CFSG.Init.Core
 
 public section
 
 namespace CFSG.KC.LQT.R
 
 open CFSG.QuasithinUnique.Unc25K1 CFSG.KC.Ord
-
-theorem rr_mul (x y : S3) : rr (x * y) = rmul (rr x) (rr y) := by
-  simp [rr, rmul, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_three]
-
-theorem rr_one : rr 1 = rone := by
-  simp [rr, rone]
 
 theorem rr_inj {x y : S3} (h : rr x = rr y) : x = y := by
   simp only [rr, R9.mk.injEq] at h
@@ -44,9 +39,6 @@ theorem evBK_rr (a b : S3) (w : List Bool) :
 theorem card_S3k : Fintype.card S3 = 5616 := by
   rw [← Nat.card_eq_fintype_card, Matrix.card_SL_field]
   simp [Fin.prod_univ_three, ZMod.card]
-
-theorem iffB_iff' {a b : Bool} : S.iffB a b = true ↔ (a = true ↔ b = true) := by
-  cases a <;> cases b <;> simp [S.iffB, notB]
 
 theorem anyW_iff (l : List (List Bool)) (f : List Bool → Bool) :
     anyW l f = true ↔ ∃ x ∈ l, f x = true := by
@@ -109,11 +101,11 @@ theorem s4145k (L : List R9) (hL : ∀ r, r ∈ L ↔ rdet r = 1) (u0 a b : S3) 
   subst hu ha hb ht
   have hr : ∀ r ∈ L, sl4145 (codeR (rr u0)) ((Tl.map rr).map codeR) wu (codeR r) = true :=
     fun r h => allSLc_sound hs r ((hL r).1 h)
-  simp only [sl4145, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hr
-  simp only [iffB_iff', P.impB_iff, P.anyL_iff, P.orB_iff, P.beq_iff, S.memL_iff,
+  simp only [sl4145, CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hr
+  simp only [M.GrpP.iffB_iff', P.impB_iff, P.anyL_iff, P.orB_iff, beq_eq_true, S.memL_iff,
     mulK_codeR, oneK_eq, codeR_eq_iff, invoK_codeR, commK_codeR, allL_mapR, mem_mapR,
     P.andB_iff] at hr
-  simp only [c4145, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hk
+  simp only [c4145, CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hk
   obtain ⟨k1, k2, -, k4, k5, k6, k7, k8, k9, k10, k11⟩ := hk
   have hc := cnt_eq (codeR ∘ rr) (fun p q => S.allBs [notB (Nat.beq p oneK),
     notB (Nat.beq q oneK), notB (Nat.beq (pwK (mulK p q) 2) oneK),
@@ -121,15 +113,15 @@ theorem s4145k (L : List R9) (hL : ∀ r, r ∈ L ↔ rdet r = 1) (u0 a b : S3) 
     (fun x y => decide (x ≠ 1 ∧ y ≠ 1 ∧ (x * y) ^ 2 ≠ 1 ∧ (x * y) ^ 4 = 1)) Tl Tl
     (fun x _ y _ => by
       rw [Bool.eq_iff_iff, decide_eq_true_iff]
-      simp only [Function.comp, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true, P.notB_iff,
-        P.beq_iff, oneK_eq, mulK_codeR, ← rr_mul, pwK_codeR, ← rr_pow, ← rr_one, codeR_eq_iff,
+      simp only [Function.comp, CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true, P.notB_iff,
+        beq_eq_true, oneK_eq, mulK_codeR, ← rr_mul, pwK_codeR, ← rr_pow, ← rr_one, codeR_eq_iff,
         rr_eq_iff])
   rw [List.map_map] at k11
   have hcnt := hc.symm.trans_le (Nat.le_of_ble_eq_true k11)
-  simp only [P.notB_iff, P.beq_iff, oneK_eq, mulK_codeR, ← rr_mul, pwK_codeR, ← rr_pow,
+  simp only [P.notB_iff, beq_eq_true, oneK_eq, mulK_codeR, ← rr_mul, pwK_codeR, ← rr_pow,
     ← rr_one, codeR_eq_iff, rr_eq_iff, evBK_rr] at k1 k2 k6 k7 k8 k9 k10
-  simp only [P.allL_iff, P.andB_iff, P.beq_iff] at k4
-  simp only [allL_mapR, anyW_iff, P.beq_iff, evBK_rr, codeR_eq_iff, List.forall_mem_map,
+  simp only [P.allL_iff, P.andB_iff, beq_eq_true] at k4
+  simp only [allL_mapR, anyW_iff, beq_eq_true, evBK_rr, codeR_eq_iff, List.forall_mem_map,
     rr_eq_iff] at k5
   refine ⟨k1, by rw [sq]; exact k2, card_S3k, fun r h => ⟨(hr r h).1, (hr r h).2.1,
     (hr r h).2.2.1⟩, ?_, k5, k6, ⟨k7, k8, k9, k10⟩, hcnt⟩

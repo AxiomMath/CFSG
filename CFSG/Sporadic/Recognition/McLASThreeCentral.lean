@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.McLASClasses
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -14,13 +15,6 @@ open Subgroup Pointwise CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.S
   Nat.card H = p ∧ ∃ T : Subgroup G, Nat.card T = p ^ (Nat.card G).factorization p ∧
     H ≤ T ∧ H ≤ centralizer (T : Set G)
 
-theorem map_conj_ofSylow {G : Type*} [Group G] {p : ℕ} (g : G) (S : Sylow p G) :
-    ((g • S : Sylow p G) : Subgroup G) = (S : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  simp only [Sylow.coe_subgroup_smul]
-  rw [Subgroup.mem_smul_pointwise_iff_exists]
-  simp [Subgroup.mem_map]
-
 theorem pCentral_exists_conj {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (T₀ : Subgroup G) (hT₀ : Nat.card T₀ = p ^ (Nat.card G).factorization p)
     (hZ : Nat.card ↥(T₀ ⊓ centralizer (T₀ : Set G)) = p) :
@@ -31,7 +25,7 @@ theorem pCentral_exists_conj {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.
   let S : Sylow p G := Sylow.ofCard T hT
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S₀ S
   have hS : (T : Subgroup G) = T₀.map (MulAut.conj g).toMonoidHom := by
-    have := map_conj_ofSylow g S₀
+    have := Glauberman.sylow_smul_subgroup_eq_map_conj g S₀
     rw [hg] at this
     exact this
   refine ⟨g, ?_⟩
@@ -229,7 +223,7 @@ theorem mcl_threeCentral_transitive
   obtain ⟨T₀, hT₀P, hcard, hZ, -⟩ := sylowThreeOK_spec h
   have hfac : (Nat.card CFSG.Blueprint.NativeSporadic.McL).factorization 3 = 6 := by
     rw [CFSG.Sporadic.McL.card_McL, show (898128000 : ℕ) = 3 ^ 6 * 1232000 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 3), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨T', hT'card, hT'Z⟩ := @exists_subgroup_of_equiv 275 CFSG.Blueprint.NativeSporadic.McL

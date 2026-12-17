@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpOddChar
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGLS3
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddB
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -12,11 +14,6 @@ namespace CFSG.ComponentClassification.GS82PumpInputs.P8
 
 open CFSG Subgroup
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem card_of_psp43 {X : Type} [Group X] (h : Blueprint.LieModel X .PSp 2 3 1) :
-    Nat.card X = 25920 := by
-  rw [GH74.card_of_lieModel_PSp (by norm_num) (by norm_num) h]
-  decide
 
 theorem factorial_div_two_ne (m : ℕ) : m.factorial / 2 ≠ 25920 := by
   rcases Nat.lt_or_ge m 9 with h | h
@@ -60,7 +57,7 @@ theorem isSimpleChevalleyOver_three_of_fixed
     obtain ⟨hcomp, ⟨eK⟩⟩ := hPFC.fusionZStar_equiv_of_quasisimple hq
     have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hσσ) hσ1
     have hp3 : p = 3 := by
-      rcases GrSLit.gls3OddLieAutComponentsInput_holds _ τ m p f hp hp2 hadm hmS σ hσ2 _ hcomp
+      rcases SeitzReduction.gls3OddLieAutComponentsInput _ τ m p f hp hp2 hadm hmS σ hσ2 _ hcomp
         with ⟨τ', n', f', -, hm'⟩ | ⟨hp3, -, -, -⟩
       · exact (oddLieCharUnique_holds _ .PSp 2 3 1 τ' n' p f' (by norm_num) hp2
           (Blueprint.LieModel.of_mulEquiv eK hPL) hm').symm
@@ -74,7 +71,7 @@ theorem isSimpleChevalleyOver_three_of_fixed
       CatLeaf.isAltType_of_properFixedComponent_alternating (by omega) (by omega) h'
     have : Nontrivial Ω := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
     have h1 := Nat.card_congr (e.trans eA).toEquiv
-    rw [card_of_psp43 hPL, nat_card_alternatingGroup] at h1
+    rw [OddStandard.SmallF3.card_lieModel_PSp_2_3 hPL, nat_card_alternatingGroup] at h1
     exact factorial_div_two_ne _ h1.symm
   ·
     exfalso

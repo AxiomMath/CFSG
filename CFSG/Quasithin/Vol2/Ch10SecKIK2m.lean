@@ -56,31 +56,6 @@ variable {X : Type} [Group X]
 theorem card_L225 (h : IsPSL 2 5 2 X) : Nat.card X = 7800 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_twenty_five h
 
-theorem card_L249 (h : IsPSL 2 7 2 X) : Nat.card X = 58800 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_forty_nine h
-
-theorem card_L35 (h : IsPSL 3 5 1 X) : Nat.card X = 372000 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_five h
-
-theorem card_L37 (h : IsPSL 3 7 1 X) : Nat.card X = 1876896 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_seven h
-
-theorem card_U35 (h : IsPSU 3 5 1 X) : Nat.card X = 126000 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_five h
-
-theorem card_U37 (h : IsPSU 3 7 1 X) : Nat.card X = 5663616 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_seven h
-
-theorem card_SL35 (h : IsSL3 5 X) : Nat.card X = 372000 := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK]
-  norm_num
-
-theorem card_SL37 (h : IsSL3 7 X) : Nat.card X = 5630688 := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK]
-  norm_num
-
 theorem card_SU3 {p : ℕ} (hp : p.Prime) (h : IsSU3 p X) :
     Nat.card X = p ^ 3 * (p ^ 2 - 1) * (p ^ 3 + 1) := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h

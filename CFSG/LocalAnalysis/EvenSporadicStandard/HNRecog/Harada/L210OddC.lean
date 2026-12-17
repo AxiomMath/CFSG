@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210QDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210OddA
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210OddB
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 

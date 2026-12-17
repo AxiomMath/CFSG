@@ -18,40 +18,6 @@ open Matrix
 
 variable {k : ℕ} {K : Type} [Field K]
 
-private lemma slMat_eq_symm_G11 (g : ↥(StatedSL k K)) :
-    slMat g =
-      (((specialLinearGroupEquivStatedSL k K).symm g :
-          Matrix.SpecialLinearGroup (Fin k) K) : Matrix (Fin k) (Fin k) K) := by
-  conv_lhs => rw [← MulEquiv.apply_symm_apply (specialLinearGroupEquivStatedSL k K) g]
-  exact specialLinearGroupEquivStatedSL_coe k K _
-
-private lemma map_flagSpace_eq_iff_G11 {M : Matrix (Fin k) (Fin k) K} (hM : IsUnit M) (c : ℕ) :
-    (LinearFlag.flagSpace k K c).map M.mulVecLin = LinearFlag.flagSpace k K c ↔
-      ∀ i j : Fin k, c ≤ (i : ℕ) → (j : ℕ) < c → M i j = 0 := by
-  constructor
-  · intro h i j hic hjc
-    have he : (Pi.single j (1 : K) : Fin k → K) ∈ LinearFlag.flagSpace k K c := by
-      rw [LinearFlag.mem_flagSpace]
-      intro m hm
-      rw [Pi.single_eq_of_ne (by rintro rfl; omega : m ≠ j)]
-    have hmem : M *ᵥ (Pi.single j (1 : K) : Fin k → K) ∈ LinearFlag.flagSpace k K c := by
-      rw [← h]
-      exact Submodule.mem_map_of_mem he
-    have hz := (LinearFlag.mem_flagSpace.mp hmem) i hic
-    rwa [Matrix.mulVec_single_one, Matrix.col_apply] at hz
-  · intro h
-    refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
-    · rintro x ⟨v, hv, rfl⟩
-      rw [LinearFlag.mem_flagSpace]
-      intro i hi
-      rw [Matrix.mulVecLin_apply, Matrix.mulVec_apply_eq_sum]
-      exact Finset.sum_eq_zero fun j _ => by
-        by_cases hjc : (j : ℕ) < c
-        · rw [h i j hi hjc, zero_mul]
-        · rw [LinearFlag.mem_flagSpace.mp hv j (not_lt.mp hjc), mul_zero]
-    · exact (Submodule.equivMapOfInjective M.mulVecLin
-        (Matrix.mulVec_injective_iff_isUnit.mpr hM) (LinearFlag.flagSpace k K c)).finrank_eq.symm
-
 private lemma mem_slQZero_iff_G11 [NeZero k] {g : ↥(StatedSL k K)} :
     g ∈ slQZero k K ↔ ∀ i : Fin k, i ≠ 0 → slMat g i 0 = 0 := by
   unfold slQZero
@@ -85,19 +51,19 @@ private lemma mem_map_flagStabilizer_one_G11 [NeZero k] {g : ↥(StatedSL k K)} 
   · intro h i hi
     have hmem : (specialLinearGroupEquivStatedSL k K).symm g ∈
         LinearFlag.stabilizer (LinearFlag.flagSpace k K 1) := h 1 (by simp)
-    have h2 := (map_flagSpace_eq_iff_G11 (K := K) hu 1).mp (by
+    have h2 := (map_flagSpace_eq_iff_B01 (K := K) hu 1).mp (by
       rwa [LinearFlag.mem_stabilizer] at hmem)
     have hpos : 1 ≤ (i : ℕ) := by
-      have := (Fin.pos_iff_ne_zero' i).mpr hi
+      have := Fin.pos_iff_ne_zero.mpr hi
       omega
     have hthis := h2 i 0 hpos (by simp)
-    rw [slMat_eq_symm_G11 g]
+    rw [slMat_eq_symm_B01 g]
     exact hthis
   · intro h i hi
     rw [Set.mem_singleton_iff] at hi
     subst hi
     rw [LinearFlag.mem_stabilizer]
-    refine (map_flagSpace_eq_iff_G11 (K := K) hu 1).mpr fun a b h1 hb => ?_
+    refine (map_flagSpace_eq_iff_B01 (K := K) hu 1).mpr fun a b h1 hb => ?_
     have ha : a ≠ 0 := by
       rintro rfl
       simp at h1
@@ -107,7 +73,7 @@ private lemma mem_map_flagStabilizer_one_G11 [NeZero k] {g : ↥(StatedSL k K)} 
       omega
     subst hb'
     have := h a ha
-    rwa [slMat_eq_symm_G11 g] at this
+    rwa [slMat_eq_symm_B01 g] at this
 
 private lemma flagStabilizer_anti_G11 {I J : Set ℕ} (h : I ⊆ J) :
     LinearFlag.flagStabilizer k K J ≤ LinearFlag.flagStabilizer k K I := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstarOddFrame
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -297,7 +299,7 @@ theorem frame_of_singular {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact ⟨⟨e, hET e.2⟩, LinearEquiv.ext fun u => rfl⟩
     obtain ⟨t₀, ht₀, t₀', ht₀', s₀, hs₀, τ, hFD⟩ := ih a' (by omega) (fixedSpace g) (by omega)
       (Q.comp (fixedSpace g).subtype)
-      (nondeg_comp (fixedSpace_nondeg hQ hpK (hQT g hgT) (hpow g hgT)))
+      (LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' (fixedSpace_nondeg hQ hpK (hQT g hgT) (hpow g hgT)))
       (resHom T (fixedSpace g) (hTiso.fix_inv hgT)).range (resHom E (fixedSpace g) hEU).range hEUT
       hTU.comm hTU.pow (by rintro _ ⟨t, rfl⟩ v; exact hQT t t.2 v) hTUcard hEUcard Y'' hY''0
       (by rintro _ ⟨e, rfl⟩ z hz; exact hY'inv e e.2 z hz) (fun z hz => hYsing z (hY'Y hz))

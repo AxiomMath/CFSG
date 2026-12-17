@@ -43,49 +43,21 @@ public import Certificates.Certificate110
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2022
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
-public import Certificates.Certificate2218
-public import Certificates.Certificate2219
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate2272
-public import Certificates.Certificate2274
-public import Certificates.Certificate2284
-public import Certificates.Certificate2285
-public import Certificates.Certificate2288
 public import Certificates.Certificate3120
-public import Certificates.Certificate3170
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate8129
 public import Certificates.Certificate9125
-public import Certificates.Certificate9126
-public import Certificates.Certificate9216
 public import Certificates.Certificate9530
-public import Certificates.Certificate19760
-public import Certificates.Certificate19761
 public import Certificates.Certificate19762
-public import Certificates.Certificate19763
 public import Certificates.Certificate19764
-public import Certificates.Certificate19765
-public import Certificates.Certificate19766
-public import Certificates.Certificate19768
 
 import CFSG.RankThree.PartOne.CTP.OutEmbed
 import CFSG.HardMathSupport.Malle.Proving.ReeF4SolvableY0
@@ -118,14 +90,12 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.Certificates.WordSubgroupRel
-public import CFSG.Foundations
 public import CFSG.LieType.Chevalley.RootCommutatorData
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -146,12 +116,9 @@ public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartOne.S8.Statements
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Bridge.McLSurj
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import Certificates.Certificate2022Base
 import CFSG.GH74.KGroups.L34Aut
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoConfig
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
@@ -161,10 +128,26 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.EscapeMaxTools
 import CFSG.LocalAnalysis.AGLEmbeddingD2.L34TwoCoreBound
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.NormalizerChain
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.Permutable
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.F6CatRecogOut
-import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34OuterDefs
+public import Certificates.Data.L34OuterData
+public import Certificates.Data.M11ThreeLocal
+public import Certificates.Data.McLFiveLocalR
+public import Certificates.Data.TitsFiveLocal
+public import CFSG.Sporadic.Schreier.PairMcLPairs
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+public import CFSG.Sporadic.SmallOddCore.CountSplit
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Sporadic.SmallOddCore.McL
+public import CFSG.Sporadic.SmallOddCore.McLWords
+public meta import CFSG.Sporadic.SmallOddCore.McLWords
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -176,49 +159,17 @@ open Subgroup CFSG.ABGLocalTools CFSG.ComponentClassification.OuterAutomorphisms
 
 variable {A : Type} [Group A] [Finite A]
 
-omit [Finite A] in
-theorem isPGroup_zpowers {p : ℕ} [Fact p.Prime] {c : A} {n : ℕ} (hc : c ^ (p ^ n) = 1) :
-    IsPGroup p (zpowers c) := by
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).1 (orderOf_dvd_of_pow_eq_one hc)
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
-omit [Finite A] in
-theorem le_normalizer_zpowers {S : Subgroup A} {c : A} (hc : c ∈ centralizer (S : Set A)) :
-    S ≤ normalizer (zpowers c : Set A) := by
-  intro s hs
-  refine centralizer_le_normalizer _ (mem_centralizer_iff.2 fun h hh => ?_)
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hh
-  exact (Commute.zpow_left (show Commute c s from (mem_centralizer_iff.1 hc s hs).symm) k).eq
-
-omit [Finite A] in
-theorem sup_comm_of_comm {S T : Subgroup A} (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (hT : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x) (hST : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x) :
-    ∀ x ∈ S ⊔ T, ∀ y ∈ S ⊔ T, x * y = y * x := by
-  have h1 : ∀ x ∈ S, S ⊔ T ≤ centralizer ({x} : Set A) := fun x hx =>
-    sup_le (fun y hy => mem_centralizer_singleton_iff.2 (hS y hy x hx))
-      (fun y hy => mem_centralizer_singleton_iff.2 (hST x hx y hy).symm)
-  have h2 : ∀ x ∈ T, S ⊔ T ≤ centralizer ({x} : Set A) := fun x hx =>
-    sup_le (fun y hy => mem_centralizer_singleton_iff.2 (hST y hy x hx))
-      (fun y hy => mem_centralizer_singleton_iff.2 (hT y hy x hx))
-  have h3 : S ⊔ T ≤ centralizer ((S ⊔ T : Subgroup A) : Set A) := by
-    refine sup_le (fun x hx => mem_centralizer_iff.2 fun y hy => ?_)
-      (fun x hx => mem_centralizer_iff.2 fun y hy => ?_)
-    · exact mem_centralizer_singleton_iff.1 (h1 x hx hy)
-    · exact mem_centralizer_singleton_iff.1 (h2 x hx hy)
-  intro x hx y hy
-  exact (mem_centralizer_iff.1 (h3 hx) y hy).symm
-
 theorem mem_of_not_dvd_quotient {p : ℕ} [Fact p.Prime] {K S : Subgroup A} [K.Normal]
     (hS : IsSylowOf p S K) (hq : ¬ p ∣ Nat.card (A ⧸ K)) {c : A}
     (hc : c ∈ centralizer (S : Set A)) {n : ℕ} (hn : c ^ (p ^ n) = 1) : c ∈ S := by
   have hE : IsPGroup p (zpowers c) := isPGroup_zpowers hn
   have hcK : zpowers c ≤ K :=
     CFSG.RankThree.PartOne.CTP.le_of_isPGroup_of_not_dvd_card_quotient hE hq
-  have hSN : S ≤ normalizer (zpowers c : Set A) := le_normalizer_zpowers hc
+  have hSN : S ≤ normalizer (zpowers c : Set A) := le_normalizer_zpowers_of_le_centralizer hc
   have hQ : IsPGroup p (S ⊔ zpowers c : Subgroup A) := hS.isPGroup.to_sup_of_normal_right' hE hSN
   have hEq : S ⊔ zpowers c = S := hS.eq_of_le le_sup_left (sup_le hS.le hcK) hQ
   rw [← hEq]
-  exact mem_sup_right (mem_zpowers c)
+  exact Subgroup.mem_sup_right (mem_zpowers c)
 
 theorem exists_sylow_of_not_dvd_quotient {p : ℕ} [Fact p.Prime] {K S : Subgroup A}
     (hS : IsSylowOf p S K) (hq : ¬ p ∣ Nat.card (A ⧸ K)) :
@@ -228,7 +179,7 @@ theorem exists_sylow_of_not_dvd_quotient {p : ℕ} [Fact p.Prime] {K S : Subgrou
   have h2 : Nat.card A = Nat.card K * K.index := K.card_mul_index.symm
   have h3 : (Nat.card A).factorization p = (Nat.card K).factorization p := by
     rw [h2, Nat.factorization_mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hq', add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hq', add_zero]
   rw [h3]
   exact hS.card_eq
 
@@ -294,7 +245,7 @@ theorem solvable_of_aut {L : Type*} [Group L] {K S : Subgroup A} [K.Normal]
       ((MulAut.conjNormal : A →* MulAut ↥K).comp (normalizer (S : Set A)).subtype)
   have hρ : Function.Injective ρ :=
     (MulAut.congr e).injective.comp
-      ((CFSG.RankThree.PartOne.CTP.conjNormal_injective_of_centralizer K hC).comp
+      ((conjNormal_injective_of_centralizer K hC).comp
         (normalizer (S : Set A)).subtype_injective)
   have hstab : ∀ α ∈ ρ.range, U.map (α : L ≃* L).toMonoidHom = U := by
     rintro _ ⟨n, rfl⟩
@@ -434,7 +385,7 @@ theorem l28_both {K S : Subgroup A} [K.Normal] (hC : centralizer (K : Set A) = �
   have h3 : K.index ∣ 3 := by
     have h1 : Nat.card A ∣ Nat.card (MulAut ↥K) :=
       Subgroup.card_dvd_of_injective _
-        (CFSG.RankThree.PartOne.CTP.conjNormal_injective_of_centralizer K hC)
+        (conjNormal_injective_of_centralizer K hC)
     rw [card_mulAut_of_isCaseTwoGroup_three hK] at h1
     obtain ⟨ε⟩ := KFactProofs.L28Local.nonempty_equiv_G8 hK
     have h504 : Nat.card ↥K = 504 :=
@@ -501,7 +452,7 @@ theorem l34_index_dvd_twelve {K : Subgroup A} [K.Normal] (hC : centralizer (K : 
     exact CFSG.RankThree.PartTwo.KFacts.L34.card_mulAut hFld
   have hXdvd : Nat.card A ∣ 12 * 20160 := by
     have := Subgroup.card_dvd_of_injective _
-      (CFSG.RankThree.PartOne.CTP.conjNormal_injective_of_centralizer K hC)
+      (conjNormal_injective_of_centralizer K hC)
     rwa [hAut] at this
   have h1 : K.index * 20160 = Nat.card A := by
     rw [← hKcard, mul_comm]
@@ -536,9 +487,9 @@ theorem l34_cent
     exact congrArg (fun z : K => (z : A)) this
   set E : Subgroup A := S ⊔ zpowers c with hE
   have hEp : IsPGroup 3 E :=
-    hS.isPGroup.to_sup_of_normal_right' (isPGroup_zpowers hn) (le_normalizer_zpowers hc)
+    hS.isPGroup.to_sup_of_normal_right' (isPGroup_zpowers hn) (le_normalizer_zpowers_of_le_centralizer hc)
   have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
-    refine sup_comm_of_comm hScomm (fun x hx y hy => ?_) (fun x hx y hy => ?_)
+    refine comm_sup_of hScomm (fun x hx y hy => ?_) (fun x hx y hy => ?_)
     · obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hx
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hy
       exact (Commute.zpow_zpow_self c i j).eq
@@ -673,8 +624,8 @@ theorem a10_centralizer_le {K : Type} [Group K] [Finite K] (hK : IsA10Type 5 K) 
   have hn21 : ¬ A₁ ≤ A₂ := fun h => hne (Subgroup.eq_of_le_of_card_ge h (by rw [h5₁, h5₂]))
   have hn12 : ¬ A₂ ≤ A₁ := fun h =>
     hne (Subgroup.eq_of_le_of_card_ge h (by rw [h5₁, h5₂])).symm
-  obtain ⟨a, ha₁, ha₂⟩ := IsConcreteLE.not_le_iff_exists.1 hn21
-  obtain ⟨b, hb₂, hb₁⟩ := IsConcreteLE.not_le_iff_exists.1 hn12
+  obtain ⟨a, ha₁, ha₂⟩ := not_le_iff_exists_mem_notMem.1 hn21
+  obtain ⟨b, hb₂, hb₁⟩ := not_le_iff_exists_mem_notMem.1 hn12
   have hsQ : a * b ∈ (Q : Subgroup K) := Q.mul_mem (hA₁ ha₁) (hA₂ hb₂)
   have hs1 : a * b ∉ A₁ := fun h => hb₁ (by simpa using A₁.mul_mem (A₁.inv_mem ha₁) h)
   have hs2 : a * b ∉ A₂ := fun h => ha₂ (by simpa using A₂.mul_mem h (A₂.inv_mem hb₂))

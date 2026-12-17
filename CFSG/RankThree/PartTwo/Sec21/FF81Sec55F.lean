@@ -2,7 +2,6 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81Sec55C
 import CFSG.Quasithin.H13.AS91Sec8Prod
-import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Grow
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec36Z
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
@@ -13,6 +12,9 @@ import CFSG.LocalAnalysis.ComponentClassification.GSLitType
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Basic
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8L4
 import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -79,7 +81,7 @@ theorem mul_mem_of_card {W M : Subgroup G} (hMW : M ≤ W) (hW : Nat.card W = 8)
 theorem exists_mul_of_card {D P Q : Subgroup G} (hP : P ≤ D) (hQ : Q ≤ D)
     (h : Nat.card P * Nat.card Q = Nat.card D * Nat.card ↥(P ⊓ Q)) :
     ∀ d ∈ D, ∃ p ∈ P, ∃ q ∈ Q, d = p * q := by
-  have hc := CFSG.Quasithin.H13.AS91.card_mul_set_mul_card_inf P Q
+  have hc := card_mul_set_mul_card_inf P Q
   rw [h] at hc
   have hcard : Nat.card ((P : Set G) * (Q : Set G)) = Nat.card D :=
     Nat.eq_of_mul_eq_mul_right Nat.card_pos hc
@@ -101,7 +103,7 @@ theorem le_nor_of_norm {D P Q : Subgroup G} {z : G} (hD : IsPGroup 2 D) (hPD : P
     (hzP : z ∈ Nor P) (hzQ : z ∈ Nor Q) (hfix : ∀ x ∈ Q, z * x * z⁻¹ = x → x ∈ P) :
     Q ≤ Nor P := by
   obtain ⟨g, hgD, hgP, hgN⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm6.Sec13.exists_mem_normalizer_not_mem hD (lt_of_le_of_ne hPD hPne)
+    LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt hD (lt_of_le_of_ne hPD hPne)
   obtain ⟨p, hp, q, hq, rfl⟩ := hPQ g hgD
   have hqN : q ∈ Nor P := by
     have := (Nor P).mul_mem ((Nor P).inv_mem (Subgroup.le_normalizer hp)) hgN
@@ -297,7 +299,7 @@ theorem FF81Sec5.W₂_le_cenS_W₃ (hW2 : IsElemAb 2 3 (h5.W 2)) (hW1 : Nat.card
   have hab3 : ∀ x ∈ h5.W 3, ∀ y ∈ h5.W 3, x * y = y * x := by
     rw [← h5.conjBy_W hgH hg (r := 2) (w := [2]) (by decide)]
     intro x hx y hy
-    have := hab2 _ (mem_conjBy_iff.mp hx) _ (mem_conjBy_iff.mp hy)
+    have := hab2 _ (StandardType.GGFF.mem_conjBy.mp hx) _ (StandardType.GGFF.mem_conjBy.mp hy)
     exact comm_of_conj_comm _ _ _ this
   have hbN2 := h5.A₁_le_nor_W 2 hbA
   have hbN3 := h5.A₁_le_nor_W 3 hbA

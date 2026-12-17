@@ -111,7 +111,7 @@ theorem sporadicPlanesCentralize_of_data_abel {A : Type} [Group A] (hPR : P ≤ 
   let θ : T ≃* P := eT.trans e
   rcases hS T hs hnab ⟨eT⟩ p hpl.prime hpl.three_lt with hpS | hpAut
   · obtain ⟨k, hk, hb⟩ := hbound p hpS
-    have hcenter : Subgroup.center T = ⊥ := center_eq_bot_of_simple hnab
+    have hcenter : Subgroup.center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
     have hk' : (p = 5 ∧ k < 16) ∨ (p = 7 ∧ k < 8) ∨ (p = 11 ∧ k < 1024) := by
       rcases hk with h5 | h7
       · exact Or.inl h5

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.MonsterB.BfsReplaySound
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -31,8 +33,8 @@ theorem gF_core {i k : ℕ} {pts : Array α} {par lab row : Array ℕ} {idx : St
       rw [e, hc.idx_get j hj] at heq
       nomatch heq
     have hget : ∀ j < pts.size, (pts.push (act k pts[i]!))[j]! = pts[j]! :=
-      fun j hj => push_get_lt _ _ hj
-    have hlast : (pts.push (act k pts[i]!))[pts.size]! = act k pts[i]! := push_get_size _ _
+      fun j hj => get!_push_lt _ _ hj
+    have hlast : (pts.push (act k pts[i]!))[pts.size]! = act k pts[i]! := get!_push_eq _ _
     have hsz : (pts.push (act k pts[i]!)).size = pts.size + 1 := Array.size_push _
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · omega
@@ -67,10 +69,10 @@ theorem gF_core {i k : ℕ} {pts : Array α} {par lab row : Array ℕ} {idx : St
       rw [hsz] at hj
       rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
       · obtain ⟨hp, hl, e⟩ := hc.tree j h0 hj
-        rw [hget j hj, push_get_lt _ _ (by rw [hc.par_size]; exact hj),
-          push_get_lt _ _ (by rw [hc.lab_size]; exact hj), hget _ (by omega)]
+        rw [hget j hj, get!_push_lt _ _ (by rw [hc.par_size]; exact hj),
+          get!_push_lt _ _ (by rw [hc.lab_size]; exact hj), hget _ (by omega)]
         exact ⟨hp, hl, e⟩
-      · rw [← hc.par_size, push_get_size, hc.par_size, ← hc.lab_size, push_get_size,
+      · rw [← hc.par_size, get!_push_eq, hc.par_size, ← hc.lab_size, get!_push_eq,
           hc.lab_size, hlast, hget i hi]
         exact ⟨hi, hk, rfl⟩
 
@@ -128,8 +130,8 @@ theorem gF_trunc (hkeyL : ∀ a < L.size, ∀ b < L.size, key L[a]! = key L[b]! 
         refine ⟨Array.size_push _, by rw [Array.size_push]; omega, fun j hj => ?_⟩
         rw [Array.size_push] at hj
         rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-        · rw [push_get_lt _ _ hj, hp.2 j hj]
-        · rw [push_get_size, hy, he]
+        · rw [get!_push_lt _ _ hj, hp.2 j hj]
+        · rw [get!_push_eq, hy, he]
       · nomatch h
 
 theorem gFold_trunc (hkeyL : ∀ a < L.size, ∀ b < L.size, key L[a]! = key L[b]! → a = b)

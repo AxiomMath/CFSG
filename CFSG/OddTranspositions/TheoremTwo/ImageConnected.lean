@@ -46,11 +46,6 @@ section Subpair
 variable {K : Subgroup G} {Λ : Set K}
 
 omit [Finite G] in
-theorem commute_coe_iff_of_subgroup {x y : K} : Commute (x : G) (y : G) ↔ Commute x y :=
-  ⟨fun h => Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul]; exact h.eq),
-    fun h => h.map K.subtype⟩
-
-omit [Finite G] in
 theorem localSecond_of_coe_mem (hΛ : ∀ x ∈ Λ, (x : G) ∈ D) (hL : LocalSecond D) :
     LocalSecond Λ := by
   intro d hd x y t hx hy ht htri

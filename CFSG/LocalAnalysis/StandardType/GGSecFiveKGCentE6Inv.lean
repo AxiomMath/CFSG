@@ -10,14 +10,6 @@ namespace CFSG.StandardType.KGCentE6
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint Matrix
 
-theorem cartan_symmetric_E6 (i j : Fin Tag.E6.rank) :
-    Tag.cartan Tag.E6 i j = Tag.cartan Tag.E6 j i := by
-  fin_cases i <;> fin_cases j <;> rfl
-
-theorem cartan_diag_E6 (i : Fin Tag.E6.rank) : Tag.cartan Tag.E6 i i = 2 := by
-  revert i
-  decide
-
 theorem iform_eq_E6 (x y : Fin Tag.E6.rank → ℤ) :
     iform x y = x ⬝ᵥ (Tag.cartan Tag.E6 *ᵥ y) := by
   simp only [iform, Tag.symmetrizedCartan, Tag.symmetrizer, Matrix.one_mul, dotProduct, mulVec,
@@ -27,7 +19,7 @@ theorem dotProduct_cartan_single (x : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.r
     x ⬝ᵥ (Tag.cartan Tag.E6 *ᵥ Pi.single i 1) = (Tag.cartan Tag.E6 *ᵥ x) i := by
   simp only [dotProduct, mulVec, Pi.single_apply, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  exact Finset.sum_congr rfl fun k _ => by rw [cartan_symmetric_E6, mul_comm]
+  exact Finset.sum_congr rfl fun k _ => by rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm, mul_comm]
 
 theorem reflect_eq_E6 (i : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → ℤ) :
     reflect Tag.E6 i v = v - (Tag.cartan Tag.E6 *ᵥ v) i • Pi.single i 1 :=
@@ -40,7 +32,7 @@ theorem iform_reflect_E6 (i : Fin Tag.E6.rank) (x y : Fin Tag.E6.rank → ℤ) :
     simp [single_dotProduct]
   have h2 : (Pi.single i 1 : Fin Tag.E6.rank → ℤ) ⬝ᵥ (Tag.cartan Tag.E6 *ᵥ Pi.single i 1) = 2 := by
     rw [dotProduct_cartan_single]
-    simp [mulVec, dotProduct, Pi.single_apply, cartan_diag_E6]
+    simp [mulVec, dotProduct, Pi.single_apply, RCKRP.rckIo_cartan_diag_E6]
   simp only [reflect_eq_E6, iform_eq_E6, mulVec_sub, mulVec_smul, sub_dotProduct, dotProduct_sub,
     smul_dotProduct, dotProduct_smul, dotProduct_cartan_single, h1, h2, smul_eq_mul]
   ring

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.HighestRoot.CentChevalleyCenter
 public import CFSG.RankThree.PartOne.Q1327T.Item7D4W
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -38,10 +39,6 @@ end Defs
 
 section Mono
 
-
-theorem canonicalRep_mem_monomialSubgroup (w : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K w ∈ monomialSubgroup τ K :=
-  Subgroup.mem_sup_right (canonicalRep_mem_closure _ K w)
 
 theorem componentCorootTorus_le_componentCorootBorel :
     componentCorootTorus K χ i ≤ componentCorootBorel K χ i :=
@@ -87,7 +84,7 @@ theorem exists_mul_canonicalRep_eq {w : WeylGroup τ} {γ : Fin τ.rank → ℤ}
     (hx : x ∈ rootSpan τ K {γ}) :
     ∃ u ∈ componentUnipotent K χ i, x * canonicalRep (coxeterSystem τ) K w =
       canonicalRep (coxeterSystem τ) K w * u := by
-  have h := conj_mem_rootSpan_of_mapsRootLines (inv_mem (canonicalRep_mem_monomialSubgroup w))
+  have h := conj_mem_rootSpan_of_mapsRootLines (inv_mem (HardMathSupport.Timmesfeld.Torality.canonicalRep_mem_monomialSubgroup' w))
     (mapsRootLines_canonicalRep w).inv (S := {γ}) (by rintro _ rfl; exact hγ) hx
   rw [Set.image_singleton, inv_inv] at h
   exact ⟨_, rootSpan_mono (Set.singleton_subset_iff.2 hpos) h, by group⟩
@@ -287,7 +284,7 @@ theorem componentTorus_le_componentCorootTorus :
     have hx' : x ∈ rootSpan τ K {α} := by
       rw [rootSpan, iSup_singleton]
       exact hx
-    have h := conj_mem_rootSpan_of_mapsRootLines (inv_mem (canonicalRep_mem_monomialSubgroup u))
+    have h := conj_mem_rootSpan_of_mapsRootLines (inv_mem (HardMathSupport.Timmesfeld.Torality.canonicalRep_mem_monomialSubgroup' u))
       (mapsRootLines_canonicalRep u).inv (S := {α}) (by rintro _ rfl; exact hΨ.isRoot _ hα) hx'
     rw [Set.image_singleton, inv_inv, e, inv_smul_smul] at h
     have hb : (canonicalRep (coxeterSystem τ) K u)⁻¹ * x * canonicalRep (coxeterSystem τ) K u ∈
@@ -336,19 +333,6 @@ theorem coe_mem_componentCorootTorus_of_mem_center {z : componentRootSpan K χ i
 
 end CharTwo
 
-theorem prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (s : Finset ι) (f : ι → ℤ) (a : G) :
-    ∏ x ∈ s, a ^ f x = a ^ ∑ x ∈ s, f x := by
-  classical
-  refine Finset.induction_on s (by simp) ?_
-  intro x s hx ih
-  rw [Finset.prod_insert hx, Finset.sum_insert hx, ih, zpow_add]
-
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {u : Kˣ} (hu : u * u = 1) : u = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h1 : (u : K) * u = 1 := by rw [← Units.val_mul, hu, Units.val_one]
-  have h3 : ((u : K) - 1) ^ 2 = 0 := by linear_combination h1 + (1 - (u : K)) * h2
-  exact Units.ext (by simpa [sub_eq_zero] using h3)
-
 section Norm
 
 
@@ -390,18 +374,6 @@ theorem torusTuple_corootElt (w : WeylGroup τ) (k : Fin τ.rank) (t : Kˣ)
   rw [corootPair_smul_single]
   exact (canonicalRep_conj_torusElt_conj_pinnedX w k t (isRoot_single τ j) 1).trans
     (by rw [mul_one])
-
-theorem corootPair_neg_root {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) (v : Fin τ.rank → ℤ) :
-    corootPair (-δ) v = -corootPair δ v := by
-  have h1 := corootPair_mul hδ v
-  have h2 := corootPair_mul (IsRoot.neg hδ) v
-  have hn : iform (-δ) v = -iform δ v := by
-    simp only [iform, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
-  have hnn : iform (-δ) (-δ) = iform δ δ := by
-    simp only [iform, Pi.neg_apply, neg_mul, mul_neg, neg_neg]
-  apply mul_right_cancel₀ (iform_self_pos_of_isRoot hδ).ne'
-  rw [neg_mul, h1, ← hnn, h2, hn]
-  ring
 
 theorem sum_corootPair_eq_zero [Fintype (componentWeylGroup (componentRoots χ i))]
     {γ : Fin τ.rank → ℤ} (hγ : γ ∈ componentRoots χ i) (v : Fin τ.rank → ℤ) :
@@ -572,7 +544,7 @@ theorem center_eq_bot_of_neg_mem [CharP K 2] {w : WeylGroup τ}
     have hl := congrFun hzF l
     change torusTuple z' l * torusTupleHom (c z') l = 1 at hl
     rw [hfix] at hl
-    exact eq_one_of_mul_self_eq_one hl
+    exact unit_sq_eq_one hl
   apply Subtype.ext
   rw [← hzc, ← rootDiagUnit_torusTuple z', ha, rootDiagUnit_one]
   rfl

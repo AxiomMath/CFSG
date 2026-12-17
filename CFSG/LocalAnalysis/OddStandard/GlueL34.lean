@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionTypeCatalog
 import CFSG.Adapters.LieModelSmallOrders
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.OddStandard.Children
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,23 +24,15 @@ theorem ne_top (hS : StandardSetting G L) : L ≠ ⊤ := by
   have heven : Even (Nat.card (centralizer (L : Set G))) := hS.standard.2.1
   intro htop
   rw [htop, Subgroup.coe_top, Subgroup.centralizer_univ,
-    ComponentClassification.StandardRecognition.center_eq_bot_of_isSimpleGroup hS.nonab,
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hS.nonab,
     Subgroup.card_bot] at heven
   exact Nat.not_even_one heven
-
-theorem ne_bot (hS : StandardSetting G L) : L ≠ ⊥ := by
-  rintro rfl
-  have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
-    hS.standard.1.2
-  have hsub : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
-    Quotient.instSubsingletonQuotient _
-  exact @not_nontrivial _ hsub hs.toNontrivial
 
 theorem not_normal (hS : StandardSetting G L) : ¬ L.Normal := by
   have := hS.simple
   intro hN
   have := hN
-  exact (IsSimpleGroup.eq_bot_or_eq_top_of_normal L).elim (ne_bot hS) (ne_top hS)
+  exact (IsSimpleGroup.eq_bot_or_eq_top_of_normal L).elim (StandardSetting.ne_bot hS) (ne_top hS)
 
 theorem oddCore_eq_bot (hS : StandardSetting G L) : standardComponentOddCore G = ⊥ := by
   have := hS.simple
@@ -55,7 +50,7 @@ theorem normalClosure_eq_top (hS : StandardSetting G L) :
     Subgroup.normalClosure (L : Set G) = ⊤ := by
   have := hS.simple
   refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.normalClosure (L : Set G))).resolve_left fun hbot => ne_bot hS (le_bot_iff.1 ?_)
+    (Subgroup.normalClosure (L : Set G))).resolve_left fun hbot => StandardSetting.ne_bot hS (le_bot_iff.1 ?_)
   rw [← hbot]
   exact Subgroup.le_normalClosure
 
@@ -66,23 +61,9 @@ theorem rankTwoHyp (hS : StandardSetting G L)
 
 end Preamble
 
-theorem isSporadic_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {s : TauCeti.SporadicName} (h : IsSporadic Y s) : IsSporadic X s :=
-  Nonempty.map (e.trans ·) h
-
-theorem card_quotient_center_dvd {G : Type} [Group G] [Finite G] (L : Subgroup G) :
-    Nat.card (L ⧸ center L) ∣ Nat.card G := by
-  have h1 : Nat.card (L ⧸ center L) ∣ Nat.card L :=
-    ⟨Nat.card (center L), Subgroup.card_eq_card_quotient_mul_card_subgroup (center L)⟩
-  exact h1.trans (Subgroup.card_subgroup_dvd_card L)
-
 theorem statedClassicalModel_of_lieModel_psl34 {X : Type} [Group X]
     (h : LieModel X .PSL 3 2 2) :
     CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 2 :=
   CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
-theorem card_eq_of_lieModel_psl34 {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) :
-    Nat.card X = 20160 :=
-  CFSG.Blueprint.LieModel.card_psl_three_four h
 
 end CFSG.OddStandard.GlueL34

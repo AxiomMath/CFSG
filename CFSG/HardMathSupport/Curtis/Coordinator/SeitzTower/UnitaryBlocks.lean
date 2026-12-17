@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ThreeIndepBlock
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_4
 
 public section
 
@@ -10,25 +12,6 @@ open Matrix CFSG.LieType.SeitzGeneration CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.Open
 
 section Numerics
-
-private theorem neg_pow_eq_one_iff_sub {R : Type*} [CommRing R] (x : R) (N : ℕ) :
-    (-x) ^ N = 1 ↔ x ^ N - (-1) ^ N = 0 := by
-  have hs : ((-1 : R) ^ N) * ((-1 : R) ^ N) = 1 := by
-    rw [← mul_pow, neg_mul_neg, one_mul, one_pow]
-  have h1 : (-x) ^ N = (-1) ^ N * x ^ N := by rw [neg_eq_neg_one_mul, mul_pow]
-  rw [h1, sub_eq_zero]
-  constructor
-  · intro h
-    linear_combination ((-1 : R) ^ N) * h - (x ^ N) * hs
-  · intro h
-    rw [h]
-    exact hs
-
-private theorem neg_pow_eq_one_iff_dvd_sub (p N ℓ f : ℕ) [Fact p.Prime] :
-    (-((ℓ : ZMod p) ^ f)) ^ N = 1 ↔ (p : ℤ) ∣ ((ℓ ^ f : ℕ) : ℤ) ^ N - (-1) ^ N := by
-  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  push_cast
-  exact neg_pow_eq_one_iff_sub _ N
 
 end Numerics
 

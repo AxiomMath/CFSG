@@ -28,7 +28,7 @@ theorem pre_le_of_le_qv_baseB {W : Subgroup (puAmalgam h.le).Universal}
   obtain ⟨m, hmW, rfl⟩ := (S33.mem_pre_iff' h.le).mp hx
   have hm := hWT hmW
   rw [puAmalgam.qv_baseB] at hm
-  exact (S33.ofA_mem_imM_iff h.le m).mp hm
+  exact (S512N.ofA_mem_imM_iff h.le m).mp hm
 
 theorem characteristic_pre {W : Subgroup (puAmalgam h.le).Universal}
     (hWn : stab (puAmalgam h.le) (baseB _) ≤ Subgroup.normalizer (W : Set _)) :
@@ -58,12 +58,12 @@ theorem qv_le_centralizer_of_le_uloc_sup_dloc (hmin : PUMin M T L) (hU : IsSL3U 
   have hW₀T := pre_le_of_le_qv_baseB h hWT
   have hW₀c := characteristic_pre h hWn
   have hUD : Uloc h.le L (baseA _) ⊔ Dloc h.le L (baseA _) ≤ imM h.le (Uq M T L ⊔ Dq M L) := by
-    rw [Uloc, Dloc, puTrans_baseA h.le (S4A.Uq_normal h), puTrans_baseA h.le (S4A.Dq_normal h)]
+    rw [Uloc, Dloc, puTrans_baseA h.le (S36.Uq_normal h), puTrans_baseA h.le (S4A.Dq_normal h)]
     exact sup_le (imM_mono h.le le_sup_left) (imM_mono h.le le_sup_right)
   have hW₀UD : S33.pre h.le W ≤ Uq M T L ⊔ Dq M L := by
     intro x hx
     obtain ⟨m, hmW, rfl⟩ := (S33.mem_pre_iff' h.le).mp hx
-    exact (S33.ofA_mem_imM_iff h.le m).mp (hUD (hW hmW))
+    exact (S512N.ofA_mem_imM_iff h.le m).mp (hUD (hW hmW))
   have hUZ : Uq M T L ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
     rw [← h.Uq_inf_Zq, inf_comm]
     exact hU.2.1

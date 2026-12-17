@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL410FusKX
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,7 +33,7 @@ theorem fz410x_fz410_fusk_normalizes_of_le {G : Type} [Group G] [Finite G] {Z : 
       Subgroup.mem_map_of_mem _ hz
     have hz' : z ∈ Z.map (MulAut.conj k⁻¹).toMonoidHom := by
       rwa [show (MulAut.conj k⁻¹).toMonoidHom (k * z * k⁻¹) = z by
-        rw [fz410x_fz410_fusk_conj_apply]; group] at hmem
+        rw [conj_inv_toMonoidHom_apply]; group] at hmem
     rwa [hZkay_eq_Z] at hz'
   · intro hz
     have hmem : (MulAut.conj k).toMonoidHom z ∈ Z.map (MulAut.conj k).toMonoidHom :=

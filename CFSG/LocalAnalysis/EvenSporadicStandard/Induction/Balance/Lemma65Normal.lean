@@ -69,7 +69,7 @@ theorem eq_E_of_inf_eq {N : Subgroup Γ} [hN : N.Normal] (hEN : E ≤ N) (h : N 
   · refine le_antisymm (fun x hx => ?_) hEN
     have hxC : x ∈ centralizer ({e} : Set Γ) := by
       rw [← hsup]
-      exact mem_sup_left hx
+      exact Subgroup.mem_sup_left hx
     rw [← hNC]
     exact ⟨hx, hxC⟩
   have htop := hS.eq_top_of_centralizer_le hle hsup

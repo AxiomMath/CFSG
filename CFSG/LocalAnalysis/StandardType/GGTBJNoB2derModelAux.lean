@@ -125,7 +125,7 @@ theorem ggB2der_model_aux {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x
   let : Field K := hKf
   let : Finite K := hKfin
   have hCharP : CharP K 2 :=
-    CFSG.RankThree.PartOne.charP_two_of_card_eq_pow (f := 1) (by simpa using hKcard)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hKcard)
   have hNeZero : NeZero lab.rank := ⟨by omega⟩
   let ψ : ↥L →* LargeEvenProj (LargeEvenSpGroup K lab.rank) := θ.toMonoidHom.comp q
   have hsurj : Function.Surjective ψ :=

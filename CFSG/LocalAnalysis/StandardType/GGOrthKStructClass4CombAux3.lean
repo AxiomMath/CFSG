@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOrthKStructClass4CombAux2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -39,11 +40,6 @@ theorem okCl_idx_card : Nat.card okCl_Idx = 6 := by
 theorem okCl_coordPerm_swap_injective :
     ∀ p q : okCl_Idx, coordPerm 4 3 (Equiv.swap p.1.1 p.1.2) =
       coordPerm 4 3 (Equiv.swap q.1.1 q.1.2) → p = q := by
-  decide +kernel
-
-theorem okCl_exists_conj_swap :
-    ∀ (i j i' j' : Fin 4), i ≠ j → i' ≠ j' →
-      ∃ σ : Equiv.Perm (Fin 4), σ * Equiv.swap i j * σ⁻¹ = Equiv.swap i' j' := by
   decide +kernel
 
 theorem okCl_classify_coordPerm :

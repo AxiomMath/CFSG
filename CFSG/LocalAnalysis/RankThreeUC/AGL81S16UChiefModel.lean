@@ -237,14 +237,6 @@ theorem fix_Q1_subset (hσ : IsUnitaryInvolution σ) (h2 : (2 : F) = 0) {w : Fin
   rw [hyd]
   exact Submodule.smul_mem _ d (Submodule.mem_span_singleton_self w)
 
-theorem le_of_isPGroup_of_le_normalizer' {G : Type*} [Group G] [Finite G] {T M N : Subgroup G}
-    (hT : IsSylowOf 2 T M) (hNM : N ≤ M) (hMN : M ≤ Subgroup.normalizer (N : Set G))
-    (hN : IsPGroup 2 ↥N) : N ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsup := hT.isPGroup.to_sup_of_normal_right' hN (hT.le.trans hMN)
-  have h := hT.eq_of_le le_sup_left (sup_le hT.le hNM) hsup
-  exact (le_sup_right : N ≤ T ⊔ N).trans h.le
-
 theorem chief_model (hσ : IsUnitaryInvolution σ) (h2 : (2 : F) = 0) {n p : ℕ}
     (hS : SUid σ 4 = StatedSU 4 (2 ^ n) F) (hF : Nat.card F = (2 ^ n) ^ 2) (hn : 1 ≤ n)
     (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) {E : Subgroup (SUid σ 4)} (hE : IsSylowOf 2 E ⊤) :
@@ -279,7 +271,7 @@ theorem chief_model (hσ : IsUnitaryInvolution σ) (h2 : (2 : F) = 0) {n p : ℕ
     show (q : SUid σ 4) ^ (2 ^ 2) = 1
     rw [h4]
     exact Q1_pow_four h2 q.2)⟩
-  have hQE : Q1 w hw ≤ E := le_of_isPGroup_of_le_normalizer' hE' hQst hnorm hQ2
+  have hQE : Q1 w hw ≤ E := pgroup_le_sylow_of_normal hE' hQst hnorm hQ2
   obtain ⟨Ep, hEpS, hEpa, hEpc, hEpfix⟩ := exists_stab_elemAbelian_ne_zero hp hpq hF hw0
   have hnt : Nontrivial ↥Ep := by
     have : 1 < Nat.card ↥Ep := by rw [hEpc, pow_one]; exact hp.one_lt

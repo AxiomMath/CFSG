@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaTorus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14SpARadicalComm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerSymplecticOrth
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem mem_symplecticQTorus {q : ℕ} {g : StatedSp ℓ F} :
   · rintro ⟨t, -, rfl⟩
     exact ⟨fun i => (t i : Fˣ), fun i => by
       have h := congrArg Subtype.val
-        (CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.rootsOfUnity_pow_eq_one'
+        (rootsOfUnity_pow_eq_one
           (t i))
       simpa using h, rfl⟩
   · rintro ⟨t, ht, rfl⟩
@@ -46,7 +47,7 @@ theorem isElemAbelian_symplecticQTorus {q : ℕ} (_hq : q.Prime) :
     funext i
     exact Subtype.ext (by
       have h := congrArg Subtype.val
-        (CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.rootsOfUnity_pow_eq_one'
+        (rootsOfUnity_pow_eq_one
           (x i))
       simpa using h)
   have h := CFSG.SectionRank.isElemAbelian_map htop
@@ -133,9 +134,9 @@ private theorem leviEmbedGL_conj_mem_spSiegel (A : GL (Fin m) F) {e : StatedSp m
 omit [Finite F] [CharP F 2] in
 private theorem diagGL_mul_mul_transpose_apply (t : Fin m → Fˣ) (C : Matrix (Fin m) (Fin m) F)
     (i j : Fin m) :
-    ((TauCeti.diagGL t : Matrix (Fin m) (Fin m) F) * C *
-      (TauCeti.diagGL t : Matrix (Fin m) (Fin m) F)ᵀ) i j = (t i : F) * C i j * (t j : F) := by
-  rw [TauCeti.diagGL_coe]
+    ((Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin m) (Fin m) F) * C *
+      (Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin m) (Fin m) F)ᵀ) i j = (t i : F) * C i j * (t j : F) := by
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   exact diagonal_mul_mul_transpose_apply (fun i => (t i : F)) C i j
 
 omit [Finite F] [CharP F 2] in
@@ -214,12 +215,12 @@ theorem symplecticQTorus_le_normalizer_spSiegel (q : ℕ) :
   rw [diagSp_apply]
   refine Subgroup.mem_normalizer_iff.2 fun x => ⟨?_, ?_⟩
   · intro hx
-    simpa using leviEmbedGL_conj_mem_spSiegel (TauCeti.diagGL t) hx
+    simpa using leviEmbedGL_conj_mem_spSiegel (Matrix.GeneralLinearGroup.diagonal t) hx
   · intro hx
-    have hx' : leviEmbedGL F m (TauCeti.diagGL t) * x *
-        (leviEmbedGL F m (TauCeti.diagGL t))⁻¹ ∈ spSiegel m F := by
+    have hx' : leviEmbedGL F m (Matrix.GeneralLinearGroup.diagonal t) * x *
+        (leviEmbedGL F m (Matrix.GeneralLinearGroup.diagonal t))⁻¹ ∈ spSiegel m F := by
       simpa [diagSp_apply] using hx
-    have h := leviEmbedGL_conj_mem_spSiegel (A := (TauCeti.diagGL t)⁻¹) hx'
+    have h := leviEmbedGL_conj_mem_spSiegel (A := (Matrix.GeneralLinearGroup.diagonal t)⁻¹) hx'
     simpa [map_inv, mul_assoc] using h
 
 omit [Finite F] [CharP F 2] in
@@ -356,7 +357,7 @@ private theorem diagSp_conj_mem_complSpSiegel {t : Fin (m + 1) → Fˣ} (h0 : t 
       (congrArg (diagSp F (m + 1)) hins)
   obtain ⟨s, hs, rfl⟩ := (mem_complSpSiegel (F := F) (m := m)).1 hx
   have hlev := leviEmbedGL_conj_mem_spSiegel (F := F) (m := m)
-    (TauCeti.diagGL (fun i : Fin m => t (Fin.succAbove (0 : Fin (m + 1)) i))) hs
+    (Matrix.GeneralLinearGroup.diagonal (fun i : Fin m => t (Fin.succAbove (0 : Fin (m + 1)) i))) hs
   have hlev' : diagSp F m (fun i : Fin m => t (Fin.succAbove (0 : Fin (m + 1)) i)) * s *
       (diagSp F m (fun i : Fin m => t (Fin.succAbove (0 : Fin (m + 1)) i)))⁻¹ ∈
         spSiegel m F := by

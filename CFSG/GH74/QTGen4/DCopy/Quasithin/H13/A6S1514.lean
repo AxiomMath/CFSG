@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1514
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1357
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -58,7 +60,7 @@ theorem lemma13_5_14_two_F4
     obtain ⟨h4, h5, hs⟩ := S.rho_L1 (g := ⟨u, hUN u hu⟩) (hle hu)
     refine mem_K4L _ h4 h5 hs ?_
     obtain ⟨k, hk⟩ := S.h13.sylow.1 ⟨u, hT hu⟩
-    refine pow_four_of_pow_two_pow (k := k) ?_
+    refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
     rw [← map_pow]
     have : (⟨u, hUN u hu⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)

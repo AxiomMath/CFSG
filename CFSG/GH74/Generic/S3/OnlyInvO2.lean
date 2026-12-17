@@ -61,7 +61,7 @@ theorem two_le_pRank_of_two_involutions {P : Type*} [Group P] [Finite P] {a b : 
     have hle2 : 2 ^ m ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) this
     rw [hm] at h2 hne2
     omega
-  exact hm2.trans (le_pRank_of_card' one_lt_two _ hE hm)
+  exact hm2.trans (RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two _ hE hm)
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K : Subgroup (CentralizerBar x)}
 

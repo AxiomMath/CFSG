@@ -149,3 +149,18 @@ namespace Certificates.KernelTower
     outC n mul GS PT AI na (r3IM t R1 R2 R3 r3) (Nat.shiftRight (r3L R3 r3) 25)
 
 end Certificates.KernelTower
+
+end
+
+namespace Certificates.KernelTower
+
+public theorem ch36408_sqK_succ (mul : Nat → Nat → Nat) (x k : Nat) :
+    sqK mul x (k + 1) = sqK mul (mul x x) k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change mul (sqK mul x (k + 1)) (sqK mul x (k + 1)) =
+      mul (sqK mul (mul x x) k) (sqK mul (mul x x) k)
+    rw [ih]
+
+end Certificates.KernelTower

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitTwoEig
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupFacts
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.AschbacherComponentTypeTheorem5MilestoneDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -148,7 +150,7 @@ theorem fourGroup_exists_three {U : Subgroup G} (hU : IsFourGroup U) :
 omit [Finite G] in
 theorem isFourGroup_conjugate {U : Subgroup G} (hU : IsFourGroup U) (g : G) :
     IsFourGroup (conjugate U g) :=
-  ⟨SectionRank.isElemAbelian_map hU.1 _, by rw [card_conjugate, hU.2]⟩
+  ⟨SectionRank.isElemAbelian_map hU.1 _, by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hU.2]⟩
 
 omit [Finite G] in
 theorem isFourGroup_subgroupOf {U H : Subgroup G} (hUH : U ≤ H) (hU : IsFourGroup U) :
@@ -184,55 +186,11 @@ theorem two_le_pRank_of_fourGroup {V X : Subgroup G} (hVX : V ≤ X) (hV : IsFou
     2 ≤ Open.pRank 2 X :=
   SectionRank.le_pRank (by norm_num) hVX hV.1 (by rw [hV.2]; norm_num)
 
-theorem one_le_pRank_of_involution {X : Subgroup G} {t : G} (ht : t ∈ X) (ht2 : orderOf t = 2) :
-    1 ≤ Open.pRank 2 X := by
-  have htt : t * t = 1 := by rw [← pow_two, ← ht2]; exact pow_orderOf_eq_one t
-  have hcases : ∀ x ∈ Subgroup.zpowers t, x = 1 ∨ x = t := fun x hx =>
-    CFSG.ComponentClassification.AschbacherComponentAction.cyclic_involution_cases t htt hx
-  refine SectionRank.le_pRank (E := Subgroup.zpowers t) (by norm_num)
-    (Subgroup.zpowers_le.2 ht) ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩ ?_
-  · apply Subtype.ext
-    change (a : G) * b = b * a
-    rcases hcases a a.2 with ha | ha <;> rcases hcases b b.2 with hb | hb <;> simp [ha, hb]
-  · rcases hcases x hx with rfl | rfl
-    · exact one_pow 2
-    · rw [pow_two]; exact htt
-  · rw [Nat.card_zpowers, ht2]
-    norm_num
-
 end FourGroup
 
 section Algebra
 
 variable {G : Type} [Group G]
-
-theorem mul_comm_of_commutator_eq_bot {H N : Subgroup G} (h : ⁅H, N⁆ = ⊥) {x y : G} (hx : x ∈ H)
-    (hy : y ∈ N) : x * y = y * x :=
-  (Subgroup.mem_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h hx) y hy).symm
-
-theorem commutator_eq_bot_of_forall_comm {H N : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ N, x * y = y * x) : ⁅H, N⁆ = ⊥ :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.2 fun x hx =>
-    Subgroup.mem_centralizer_iff.2 fun y hy => (h x hx y hy).symm
-
-theorem mem_sup_iff_of_comm {H N : Subgroup G} (h : ⁅H, N⁆ = ⊥) {x : G} :
-    x ∈ H ⊔ N ↔ ∃ a ∈ H, ∃ b ∈ N, a * b = x := by
-  have hle : H ≤ Subgroup.normalizer (N : Set G) :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h).trans
-      (Subgroup.centralizer_le_normalizer _)
-  have hco := Subgroup.coe_mul_of_left_le_normalizer_right H N hle
-  constructor
-  · intro hx
-    have hx' : x ∈ (↑(H ⊔ N) : Set G) := hx
-    rw [hco] at hx'
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    exact ⟨a, ha, b, hb, rfl⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-theorem commutator_self_le (M : Subgroup G) : ⁅M, M⁆ ≤ M :=
-  Subgroup.commutator_le.2 fun _ hx _ hy =>
-    M.mul_mem (M.mul_mem (M.mul_mem hx hy) (M.inv_mem hx)) (M.inv_mem hy)
 
 theorem semisimple_of_clique [Finite G] (S : Set (Subgroup G)) (hne : S.Nonempty)
     (hq : ∀ B ∈ S, QS B) (hc : ∀ B ∈ S, ∀ B' ∈ S, B ≠ B' → ⁅B, B'⁆ = ⊥) :
@@ -245,7 +203,7 @@ theorem semisimple_of_clique [Finite G] (S : Set (Subgroup G)) (hne : S.Nonempty
   · intro l
     exact ⟨le_iSup₂_of_le _ (e.symm l).2 le_rfl, hq _ (e.symm l).2⟩
   · intro l m hlm x hx y hy
-    exact mul_comm_of_commutator_eq_bot
+    exact comm_of_commutator_eq_bot
       (hc _ (e.symm l).2 _ (e.symm m).2 (fun h => hlm (e.symm.injective (Subtype.ext h)))) hx hy
   · apply le_antisymm
     · exact iSup_le fun l => le_iSup₂_of_le _ (e.symm l).2 le_rfl
@@ -282,7 +240,7 @@ theorem centralizes_of_perfect {P Z : Subgroup G} (hP : Group.IsPerfect P)
         rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
         exact Subtype.ext (hZ _ (ht x hx) _ (ht y hy))
       have h2 : t⁻¹ * ⁅x, y⁆⁻¹ * t * ⁅x, y⁆ = 1 := congrArg Subtype.val h1
-      rw [mem_centralizer_single]
+      rw [sixK_mem_cent_iff]
       have h3 : (⁅x, y⁆ * t)⁻¹ * (t * ⁅x, y⁆) = 1 := by
         calc (⁅x, y⁆ * t)⁻¹ * (t * ⁅x, y⁆) = t⁻¹ * ⁅x, y⁆⁻¹ * t * ⁅x, y⁆ := by group
           _ = 1 := h2
@@ -332,17 +290,6 @@ theorem rightComponent_eq_conjugate (L : Subgroup G) (g : G) : rightComponent L 
   rfl
 
 omit [Finite G] in
-theorem map_subtype_conjugate {H : Subgroup G} (L : Subgroup H) (a : H) :
-    (conjugate L a).map H.subtype = conjugate (L.map H.subtype) (a : G) := by
-  have hcomp : H.subtype.comp (MulAut.conj a⁻¹).toMonoidHom =
-      (MulAut.conj (a : G)⁻¹).toMonoidHom.comp H.subtype := by
-    ext x
-    rfl
-  change (L.map (MulAut.conj a⁻¹).toMonoidHom).map H.subtype =
-    (L.map H.subtype).map (MulAut.conj (a : G)⁻¹).toMonoidHom
-  rw [Subgroup.map_map, Subgroup.map_map, hcomp]
-
-omit [Finite G] in
 theorem isComponentOf_subgroupOf {L H : Subgroup G} (h : IsCompIn L H) :
     IsComponentOf (L.subgroupOf H) ⊤ :=
   (OrdinaryComponentTransport.subgroupOf_iff L H h.1).2 ⟨h.2.1, h.2.2⟩
@@ -367,7 +314,7 @@ theorem lemma_2_7_two_amb {H : Subgroup G} {t : G} (htH : t ∈ H) (ht : orderOf
   have hCeq : Subgroup.centralizer ({a} : Set H) =
       (H ⊓ Subgroup.centralizer ({t} : Set G)).subgroupOf H := by
     ext x
-    rw [mem_centralizer_single, Subgroup.mem_subgroupOf, Subgroup.mem_inf, mem_centralizer_single]
+    rw [sixK_mem_cent_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf, sixK_mem_cent_iff]
     constructor
     · intro h
       exact ⟨x.2, congrArg Subtype.val h⟩
@@ -381,7 +328,7 @@ theorem lemma_2_7_two_amb {H : Subgroup G} {t : G} (htH : t ∈ H) (ht : orderOf
     let φ : ↥(Subgroup.centralizer ({a} : Set H)) →*
         ↥(H ⊓ Subgroup.centralizer ({t} : Set G)) :=
       { toFun := fun x => ⟨(x.1 : G), x.1.2,
-          mem_centralizer_single.2 (congrArg Subtype.val (mem_centralizer_single.1 x.2))⟩
+          sixK_mem_cent_iff.2 (congrArg Subtype.val (sixK_mem_cent_iff.1 x.2))⟩
         map_one' := rfl
         map_mul' := fun _ _ => rfl }
     have h1 := hK.2.1.comap φ
@@ -390,7 +337,7 @@ theorem lemma_2_7_two_amb {H : Subgroup G} {t : G} (htH : t ∈ H) (ht : orderOf
       Subgroup.ext fun x => Iff.rfl
     rwa [heq] at h1
   have hKqs : QS (K.subgroupOf H) :=
-    Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hKH) hK.2.2
+    Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKH) hK.2.2
   have hK' : IsComponentOf ((K.subgroupOf H).subgroupOf (Subgroup.centralizer ({a} : Set H))) ⊤ :=
     (OrdinaryComponentTransport.subgroupOf_iff _ _ hKC).2 ⟨hKsub, hKqs⟩
   have key := lemma_2_7_two_at a ha (K.subgroupOf H) (L.subgroupOf H)
@@ -410,7 +357,7 @@ theorem lemma_2_7_two_amb {H : Subgroup G} {t : G} (htH : t ∈ H) (ht : orderOf
       exact hcon
     · have hle : K.subgroupOf H ≤ ⁅L.subgroupOf H, Subgroup.zpowers a⁆ := by
         rw [h3']
-        exact (Subgroup.commutator_mono inf_le_left inf_le_left).trans (commutator_self_le _)
+        exact (Subgroup.commutator_mono inf_le_left inf_le_left).trans (sd_commutator_self_le _)
       have := Subgroup.map_mono (f := H.subtype) hle
       rwa [hmapK, Subgroup.map_commutator, hmapL, MonoidHom.map_zpowers] at this
   · right; left
@@ -420,7 +367,7 @@ theorem lemma_2_7_two_amb {H : Subgroup G} {t : G} (htH : t ∈ H) (ht : orderOf
 theorem lemma_2_8_amb {H U : Subgroup G} (hUH : U ≤ H) (hU : IsFourGroup U) {L : Subgroup G}
     (hL : IsCompIn L H) {u : G} (hu : u ∈ U) (hmoved : conjugate L u ≠ L) {M : Subgroup G}
     (hM : ∀ w ∈ U, w ≠ 1 → Subgroup.centralizer ({w} : Set G) ≤ M) : L ≤ M := by
-  have hu1 : u ≠ 1 := fun h => hmoved (h ▸ conjugate_one L)
+  have hu1 : u ≠ 1 := fun h => hmoved (h ▸ OddStandard.SmallF3.Omega.sec5b517_conjugate_one L)
   have hLH : L ≤ H := hL.1
   set U' : Subgroup H := U.subgroupOf H with hU'def
   have hU' : IsFourGroup U' := isFourGroup_subgroupOf hUH hU
@@ -445,7 +392,7 @@ theorem lemma_2_8_amb {H U : Subgroup G} (hUH : U ≤ H) (hU : IsFourGroup U) {L
     have hwU : ((w : H) : G) ∈ U := w.2
     have hw1 : ((w : H) : G) ≠ 1 := fun h => hw (Subtype.ext h)
     apply hM _ hwU hw1
-    exact mem_centralizer_single.2 (congrArg Subtype.val (mem_centralizer_single.1 hx))
+    exact sixK_mem_cent_iff.2 (congrArg Subtype.val (sixK_mem_cent_iff.1 hx))
   intro l hl
   exact hsup (h28 (show (⟨l, hLH hl⟩ : H) ∈ L.subgroupOf H from hl))
 

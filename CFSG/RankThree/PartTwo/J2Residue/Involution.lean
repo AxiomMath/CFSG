@@ -7,6 +7,8 @@ import CFSG.Holt.H78.Sec4LemmaD
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 import CFSG.ClassicalInvolution.AschTight.CSM
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -472,7 +474,7 @@ theorem exists_involution {L LB : Subgroup G} {d : G} (hJ : J2Config L d LB)
     have hC_norm : LB ≤ Subgroup.normalizer
         ((Subgroup.centralizer (CFSG.Open.pCoreOf 2 LB : Set G)) : Set G) :=
       le_trans hU_norm
-        (CFSG.ClassicalInvolution.Disconnected.AschTight.normalizer_le_normalizer_centralizer_self
+        (normalizer_le_normalizer_centralizer_self
           (K := CFSG.Open.pCoreOf 2 LB))
     intro h hh
     exact Subgroup.inf_normalizer_le_normalizer_inf

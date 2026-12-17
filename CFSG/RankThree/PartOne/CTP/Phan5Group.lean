@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.InputsCT
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -65,26 +66,6 @@ end Cyclic
 section Torus
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_centralizer_sup {A A' : Subgroup G} {x : G}
-    (h : x ∈ Subgroup.centralizer (A : Set G)) (h' : x ∈ Subgroup.centralizer (A' : Set G)) :
-    x ∈ Subgroup.centralizer ((A ⊔ A' : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  have hle : A ⊔ A' ≤ Subgroup.centralizer {x} := by
-    refine sup_le (fun u hu => ?_) (fun u hu => ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]
-      exact (Subgroup.mem_centralizer_iff.mp h u hu).symm
-    · rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]
-      exact (Subgroup.mem_centralizer_iff.mp h' u hu).symm
-  intro u hu
-  exact (Subgroup.mem_centralizer_iff.mp (hle hu) x (Set.mem_singleton x)).symm
 
 theorem eq_one_of_torus_centralizes {B : Subgroup G} {M : Fin 4 → Subgroup G}
     (hBcard : Nat.card B = 5 ^ 3) (htor : CTTorusCondition 5 B M)

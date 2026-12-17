@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Setup
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4311SL3
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4311Coord
 public import CFSG.Quasithin.Vol2.Ch4Sec3L439Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -435,20 +438,20 @@ variable {T M L I H K : Subgroup G} {n : ℕ} {t : G}
 theorem T_le_normalizer_v432 [Finite G] (sk : Setting432K G T M L n I H K t) :
     T ≤ Subgroup.normalizer (v432 T M L : Set G) := by
   intro x hx
-  apply mem_normalizer_of_map_conj_le
-  rw [v432, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+  apply mem_normalizer_of_map_le
+  rw [v432, Subgroup.map_commutator, map_conj_eq_self
     (A4.normalizer_le_normalizer_omegaOneCenterOf _
       ((le_sup_right.trans (sk.base.hyp421.sup_le_normalizer_Rp sk.base.hyp.normal)) hx)),
-    map_conj_eq_of_mem_normalizer (sk.base.hyp.normal (sk.base.hyp.T_le hx))]
+    map_conj_eq_self (sk.base.hyp.normal (sk.base.hyp.T_le hx))]
 
 theorem L_le_normalizer_v432 [Finite G] (sk : Setting432K G T M L n I H K t) :
     L ≤ Subgroup.normalizer (v432 T M L : Set G) := by
   intro x hx
-  apply mem_normalizer_of_map_conj_le
-  rw [v432, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+  apply mem_normalizer_of_map_le
+  rw [v432, Subgroup.map_commutator, map_conj_eq_self
     (A4.normalizer_le_normalizer_omegaOneCenterOf _
       ((le_sup_left.trans (sk.base.hyp421.sup_le_normalizer_Rp sk.base.hyp.normal)) hx)),
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)]
+    map_conj_eq_self (Subgroup.le_normalizer hx)]
 
 theorem commutator_v432_ne_bot [Finite G] (sk : Setting432K G T M L n I H K t)
     (hV : v432 T M L ≠ ⊥) : ⁅v432 T M L, L⁆ ≠ ⊥ := by
@@ -468,11 +471,11 @@ theorem not_S_inf_L_le_pCoreOf [Finite G] (sk : Setting432K G T M L n I H K t) :
   have hsyl := sk.base.isSylowTwoOf_S_inf_L
   have hcard : Nat.card (ModO2 L) = 2 ^ n * (4 ^ n - 1) :=
     F420.card_of_statedPSL_two_two
-      (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) sk.base.hyp.lie)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) sk.base.hyp.lie)
   have hsub : (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
     ext x
     rw [Subgroup.mem_subgroupOf]
-    exact mem_pCoreOf_iff' x
+    exact RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x
   have hidx : ((pCoreOf 2 L).subgroupOf L).index = 2 ^ n * (4 ^ n - 1) := by
     rw [hsub, Subgroup.index]
     exact hcard

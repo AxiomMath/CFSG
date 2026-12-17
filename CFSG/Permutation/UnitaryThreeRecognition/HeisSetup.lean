@@ -4,6 +4,7 @@ public import CFSG.Permutation.UnitaryThreeRecognition.HeisBaer
 public import CFSG.Permutation.UnitaryThreeRecognition.HeisLinear
 public import CFSG.Permutation.UnitaryThreeRecognition.HeisNumber
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

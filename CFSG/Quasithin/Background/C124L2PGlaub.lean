@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.C124L2PBasic
 public import CFSG.Quasithin.Background.E2Three
 public import CFSG.Quasithin.Background.C124L2PMP
 public import CFSG.Quasithin.Background.C1GNA7Base
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -13,7 +17,7 @@ namespace CFSG.Quasithin.C124.L2P
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.B6 CFSG.LieType.BorelTits
   CFSG.Quasithin.C126.A5 E2
-open CFSG.Quasithin.C124.L2 (R₂ card_sl2_four)
+open CFSG.Quasithin.C124.L2 (R₂)
 open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
@@ -29,7 +33,7 @@ theorem twoResidual_P₁ : twoResidual (Y ⊔ R₂ X R Y) = Y := by
     sup_le Subgroup.le_normalizer s.R₂_le_normalizer
   refine le_antisymm (twoResidual_le_of_isTwoQuotient le_sup_left hn
     (isTwoQuotient_of_sup_eq s.R₂_pGroup hn (sup_comm _ _))) ?_
-  have := twoResidual_mono (le_sup_left : Y ≤ Y ⊔ R₂ X R Y)
+  have := ASVolI.burnsideJ2b_twoResidual_mono (le_sup_left : Y ≤ Y ⊔ R₂ X R Y)
   rwa [s.Y_res] at this
 
 theorem not_Y_le_normalizer_R₂ (hYS : ¬ Y ≤ Subgroup.normalizer (baum R : Set G)) :
@@ -90,12 +94,12 @@ theorem Y_inf_C_le_S (hE23 : E2.E23Statement) (hYS : ¬ Y ≤ Subgroup.normalize
       ⟨Subgroup.le_normalizer hy, B6.le_normalizer_centralizer s.hYN hy⟩
   have hn : Y ≤ Subgroup.normalizer
       ((⁅Y ⊓ Subgroup.centralizer (V : Set G), Y⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' hn1 Subgroup.le_normalizer
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hn1 Subgroup.le_normalizer
   have hle : ⁅Y ⊓ Subgroup.centralizer (V : Set G), Y⁆ ≤ Y :=
     Subgroup.commutator_le.2 fun a ha b hb =>
       Y.mul_mem (Y.mul_mem (Y.mul_mem ha.1 hb) (Y.inv_mem ha.1)) (Y.inv_mem hb)
   have h1 := le_pCoreOf_of_le_normalizer 2 hle hn ((pCoreOf_isPGroup 2 X).to_le s.Y_C)
-  exact fun x hx => (B6.pCoreOf_two_le_of_isSylowTwoOf (s.sylow_S_inf_Y hE23 hYS) (h1 hx)).1
+  exact fun x hx => (pCoreOf_le_of_isSylowTwoOf (s.sylow_S_inf_Y hE23 hYS) (h1 hx)).1
 
 theorem minParabolic_P₃ (hE23 : E2.E23Statement)
     (hYS : ¬ Y ≤ Subgroup.normalizer (baum R : Set G)) :

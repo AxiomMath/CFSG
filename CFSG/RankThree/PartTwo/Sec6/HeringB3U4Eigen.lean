@@ -20,7 +20,7 @@ theorem finrank_range_toLin'_le_map (τ : K →+* K) (hτ : Function.Surjective 
     rintro _ ⟨w, rfl⟩
     refine ⟨fun i => τ (w i), ?_⟩
     funext i
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact (RingHom.map_mulVec τ M w i).symm
   let j : E →+ E' :=
     { toFun := fun v => ⟨fun i => τ ((v : n → K) i), hmem v v.2⟩
@@ -59,7 +59,10 @@ theorem finrank_range_toLin'_map_eq (τ : K ≃+* K) (M : Matrix n n K) :
 theorem finrank_range_toLin'_transpose (M : Matrix n n K) :
     Module.finrank K (LinearMap.range (Matrix.toLin' Mᵀ)) =
       Module.finrank K (LinearMap.range (Matrix.toLin' M)) := by
-  exact Matrix.rank_transpose M
+  have h1 := Matrix.rank_eq_finrank_range_toLin Mᵀ (Pi.basisFun K n) (Pi.basisFun K n)
+  have h2 := Matrix.rank_eq_finrank_range_toLin M (Pi.basisFun K n) (Pi.basisFun K n)
+  have h3 := Matrix.rank_transpose M
+  exact h1.symm.trans (h3.trans h2)
 
 theorem eigenProj_map_transpose (τ : K →+* K) {ω : K} (hτω : τ ω = ω) {b : Matrix n n K}
     (hbt : (b.map τ)ᵀ = b ^ 2) (hb3 : b ^ 3 = 1) (hω : ω ^ 2 + ω + 1 = 0) :
@@ -132,7 +135,7 @@ theorem finrank_eigenProj_le_two_of_swap (hn : Fintype.card n ≤ 4) (h3K : (3 :
         LinearMap.ker (Matrix.toLin' (eigenProj g 1)) := by
       intro c hc hc0 v hv
       have h1 := mulVec_eq_of_mem_range_eigenProj hg3 hc hv
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       have h2 : g ^ 2 *ᵥ v = (c ^ 2) ^ 2 • v := by
         rw [sq g, ← Matrix.mulVec_mulVec, h1, Matrix.mulVec_smul, h1, smul_smul, ← sq]
       have hc4 : (c ^ 2) ^ 2 = c := by

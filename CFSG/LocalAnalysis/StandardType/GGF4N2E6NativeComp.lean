@@ -15,7 +15,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Gene
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.Q3.Q3TWWMinus
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4TorusFrame
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4All
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
@@ -31,19 +30,15 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidField
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.CTP.SU4EvenBridge
@@ -51,27 +46,16 @@ public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import Certificates.Certificate10050
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -97,6 +81,19 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate8117
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -123,9 +120,9 @@ theorem lang_isComponentOf_unique (S : LangSetup Tag.E6 L 5) {b : Fin Tag.E6.ran
   have hℓp : ringChar L ≠ 5 :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one Nat.prime_five hb h1
   have hpL : ((5 : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne
+    famComp_natCast_ne_zero_of_ringChar_ne
       Nat.prime_five hℓp
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime
     S Nat.prime_five hpL (fun h => by cases h) hT hb h1
   have hq : CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom b) c) := by
     refine (hTame c).resolve_right fun hs => ?_

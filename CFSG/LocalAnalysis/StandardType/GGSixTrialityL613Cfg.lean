@@ -31,7 +31,7 @@ theorem isComponentOf_comap {Γ : Type} [Group Γ] {ι : Γ →* G} (hinj : Func
     (hq : CFSG.Assembly.IsQuasisimple J) (hJι : J ≤ ι.range) :
     CFSG.Assembly.IsComponentOf (J.comap ι) (H.comap ι) := by
   refine ⟨Subgroup.comap_mono hJH,
-    CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_comap ι hsub, ?_⟩
+    IsSubnormal.comap ι hsub, ?_⟩
   rw [CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (comapEquiv hinj hJι).symm hq
 
@@ -127,7 +127,7 @@ theorem ggSixTrialityDClassThreeInput_of_omegaFour (hOF : GGOmegaFourFactorInput
     have h := isSubnormal_inf_right hLcomp.2.1 (Subgroup.centralizer (D : Set G))
     rwa [inf_eq_right.mpr hCDx] at h
   have hJsub : IsSubnormal J (Subgroup.centralizer (D : Set G)) :=
-    CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_trans hJcomp.2.1 hLsub
+    IsSubnormal.trans hJcomp.2.1 hLsub
   have hLG₀ : L ≤ ggG0 3 B x L D J := le_sup_left
   have hJι : J ≤ ι.range := by
     rw [hrange]

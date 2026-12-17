@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LinearAlgebra.DesarguesianPlanes.JordanDerivation
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -25,13 +26,6 @@ abbrev oSp4 (n : ℕ) : ℕ := (2 ^ (2 * n) - 1) * (2 ^ (4 * n) - 1)
 
 abbrev oG2 (n : ℕ) : ℕ := (2 ^ (6 * n) - 1) * (2 ^ (2 * n) - 1)
 
-theorem two_pow_two_mul_sub_one (a : ℕ) : 2 ^ (2 * a) - 1 = (2 ^ a - 1) * (2 ^ a + 1) := by
-  have h1 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
-  rw [pow_mul', sq]
-  zify [h1, Nat.one_le_two_pow (n := 2 * a), show 1 ≤ 2 ^ a * 2 ^ a from Nat.one_le_iff_ne_zero.mpr
-    (by positivity)]
-  ring
-
 theorem two_pow_sub_one_pos {a : ℕ} (ha : 1 ≤ a) : 0 < 2 ^ a - 1 := by
   have : 2 ≤ 2 ^ a := by
     calc 2 = 2 ^ 1 := by norm_num
@@ -50,19 +44,19 @@ theorem not_mul_dvd_mul_of_lt {x y z : ℕ} (hx : 0 < x) (hz : 0 < z) (hzy : z <
   omega
 
 theorem not_dvd_oSL2_oSL3 {n : ℕ} (hn : 1 ≤ n) : ¬ oSL2 (3 * n) ∣ oSL3 n := by
-  rw [oSL2, oSL3, two_pow_two_mul_sub_one]
+  rw [oSL2, oSL3, two_pow_double_sub_one]
   refine not_mul_dvd_mul_of_lt (two_pow_sub_one_pos (by omega)) (two_pow_sub_one_pos (by omega)) ?_
   have := Nat.pow_le_pow_right (n := 2) (by norm_num) (show 2 * n ≤ 3 * n by omega)
   exact Nat.lt_of_le_of_lt (Nat.sub_le _ _) (Nat.lt_succ_of_le this)
 
 theorem not_dvd_oSL2_oSp4 {n : ℕ} (hn : 1 ≤ n) : ¬ oSL2 (4 * n) ∣ oSp4 n := by
-  rw [oSL2, oSp4, two_pow_two_mul_sub_one, mul_comm (2 ^ (2 * n) - 1)]
+  rw [oSL2, oSp4, two_pow_double_sub_one, mul_comm (2 ^ (2 * n) - 1)]
   refine not_mul_dvd_mul_of_lt (two_pow_sub_one_pos (by omega)) (two_pow_sub_one_pos (by omega)) ?_
   have := Nat.pow_le_pow_right (n := 2) (by norm_num) (show 2 * n ≤ 4 * n by omega)
   exact Nat.lt_of_le_of_lt (Nat.sub_le _ _) (Nat.lt_succ_of_le this)
 
 theorem not_dvd_oSL2_oG2 {n : ℕ} (hn : 1 ≤ n) : ¬ oSL2 (6 * n) ∣ oG2 n := by
-  rw [oSL2, oG2, two_pow_two_mul_sub_one]
+  rw [oSL2, oG2, two_pow_double_sub_one]
   refine not_mul_dvd_mul_of_lt (two_pow_sub_one_pos (by omega)) (two_pow_sub_one_pos (by omega)) ?_
   have := Nat.pow_le_pow_right (n := 2) (by norm_num) (show 2 * n ≤ 6 * n by omega)
   exact Nat.lt_of_le_of_lt (Nat.sub_le _ _) (Nat.lt_succ_of_le this)
@@ -110,7 +104,7 @@ theorem not_dvd_oG2_oSp4 {k : ℕ} (hk : 1 ≤ k) : ¬ oG2 (2 * k) ∣ oSp4 (3 *
 
 theorem oSL3_two_mul (m : ℕ) : oSL3 (2 * m) = (2 ^ (2 * m) + 1) * oG2 m := by
   rw [oSL3, oG2, show 3 * (2 * m) = 6 * m by ring, show 2 * (2 * m) = 2 * (2 * m) by ring,
-    two_pow_two_mul_sub_one (2 * m)]
+    two_pow_double_sub_one (2 * m)]
   ring
 
 end CFSG.Quasithin.Vol2.Ch11.SecA

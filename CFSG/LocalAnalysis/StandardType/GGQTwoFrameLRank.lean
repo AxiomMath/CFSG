@@ -59,7 +59,7 @@ theorem qTwoFrontRank_innerDiagOnLab_six {B Bs L D J : Subgroup G} {x : G}
         rw [ggLAut_apply L e g l]
         have hL' : L.normalizerMonoidHom g l = l' := by
           apply Subtype.ext
-          rw [normalizerMonoidHom_coe]
+          rw [nmh_coe]
           simpa [g] using hll.symm
         rw [hL']
 

@@ -129,7 +129,7 @@ theorem oddLie_graph_psl {n : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ}
           SpecialLinearGroup.toGL_injective))
       (oddLieCentralQuotient_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h2.1).symm hO')
   exact oddLieCentralQuotient_of_mulEquiv (L.equivMapOfInjective eF.toMonoidHom eF.injective)
-    (oddLieCentralQuotient_of_centerQuotient_equiv eLM hMo)
+    (OddInner.oddLieCentralQuotient_of_centerQuotient_equiv eLM hMo)
 
 theorem oddPSLGraphInput_of_orthogonalComponents
     (hO : ∀ p : ℕ, p.Prime → p ≠ 2 → OddInner.OrthogonalComponentsLie p) :

@@ -125,7 +125,7 @@ theorem R_eq_closure_of_mem (h : Sec11Data G A c L a R Y d x s r g)
     rintro y (rfl | rfl | rfl)
     · exact hcT
     · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.zpowers_le.mpr hxT (d_mem_zpowers_x h)
+    · exact Subgroup.zpowers_le.mpr hxT (Item1115Proof.d_mem_zpowers_x h)
   apply le_antisymm
   · rw [R_eq_closure h hsc hrs, Subgroup.closure_le]
     rintro y (rfl | rfl | rfl)
@@ -147,7 +147,7 @@ theorem conj_g_x_cube (h117 : Item117) (h118 : Item118) (h119 : Item119)
     (nine_dvd_orderOf_x h)
   by_cases hx9 : orderOf x = 9
   · have hx3d : x ^ 3 ∈ Subgroup.zpowers d :=
-      mem_zpowers_of_pow_three_eq_one (d_mem_zpowers_x h) (orderOf_d h)
+      mem_zpowers_of_pow_three_eq_one (Item1115Proof.d_mem_zpowers_x h) (orderOf_d h)
         (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 3)
         (by rw [← pow_mul, show 3 * 3 = orderOf x by omega, pow_orderOf_eq_one])
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hx3d
@@ -190,7 +190,7 @@ theorem rank3II_11_17 (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117) (h1
     apply hNA G A c L a R Y d x s r g h hsc hrs
     have e1 : g * x * g⁻¹ = e * x := by rw [he_def]; group
     rw [e1]
-    exact Subgroup.mul_mem _ (Subgroup.zpowers_le.mpr (d_mem_zpowers_x h) hed)
+    exact Subgroup.mul_mem _ (Subgroup.zpowers_le.mpr (Item1115Proof.d_mem_zpowers_x h) hed)
       (Subgroup.mem_zpowers x)
   have hecd : e ∉ Subgroup.closure ({c, d} : Set G) := by
     intro hecd

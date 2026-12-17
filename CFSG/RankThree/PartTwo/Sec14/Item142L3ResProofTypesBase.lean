@@ -59,12 +59,12 @@ theorem k_le_normalizer : k142 A (lB A) c ≤ Subgroup.normalizer (L : Set G) :=
 
 theorem theta_le : inSubgroup (aschbacherSolvableCore 3) L ≤ pPrimeCoreOf 3 (k142 A (lB A) c) := by
   have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   refine le_pPrimeCoreOf ((Subgroup.map_subtype_le _).trans d.l_le)
     (d.k_le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) ?_
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) ?_
   rw [inSubgroup, Subgroup.card_map_of_injective L.subtype_injective]
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3
 

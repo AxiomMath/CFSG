@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 public section
 
@@ -105,7 +107,7 @@ theorem swap_zero_one_apply_ne (j : Fin 2) : Equiv.swap (0 : Fin 2) 1 j ≠ j :=
   fin_cases j <;> simp
 
 theorem cycleType_eq_replicate_of_involution {α : Type*} [Fintype α] [DecidableEq α]
-    {σ : Perm α} (h2 : σ * σ = 1) (hk : σ.support.card = 2 * k) :
+    {σ : Perm α} (h2 : σ * σ = 1) (hk : σ.supportFinset.card = 2 * k) :
     σ.cycleType = Multiset.replicate k 2 := by
   have hpow : σ ^ 2 = 1 := by rw [pow_two, h2]
   have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
@@ -139,10 +141,10 @@ theorem stdInv_ne_self_iff (x : Fin n) :
     rw [stdInv_apply_pair] at heq
     exact swap_zero_one_apply_ne j (congrArg Prod.snd ((pairEmb n k h).injective heq))
 
-theorem card_support_stdInv : (stdInv n k h).support.card = 2 * k := by
-  have h1 : (stdInv n k h).support = Finset.univ.map (pairEmb n k h) := by
+theorem card_support_stdInv : (stdInv n k h).supportFinset.card = 2 * k := by
+  have h1 : (stdInv n k h).supportFinset = Finset.univ.map (pairEmb n k h) := by
     ext x
-    rw [Equiv.Perm.mem_support, stdInv_ne_self_iff, Finset.mem_map]
+    rw [Equiv.Perm.mem_supportFinset_iff, stdInv_ne_self_iff, Finset.mem_map]
     constructor
     · rintro ⟨p, hp⟩
       exact ⟨p, Finset.mem_univ _, hp⟩
@@ -190,7 +192,7 @@ theorem stdInv_apply_eq_self_iff (x : Fin n) :
     stdInv n k h x = x ↔ x ∉ Set.range (pairEmb n k h) := by
   rw [← stdInv_ne_self_iff, not_not]
 
-theorem exists_conj_stdInv {σ : Perm (Fin n)} (hσ : σ * σ = 1) (hk : σ.support.card = 2 * k) :
+theorem exists_conj_stdInv {σ : Perm (Fin n)} (hσ : σ * σ = 1) (hk : σ.supportFinset.card = 2 * k) :
     ∃ g : Perm (Fin n), g * σ * g⁻¹ = stdInv n k h := by
   have hc : σ.cycleType = (stdInv n k h).cycleType := by
     rw [stdInv_cycleType, cycleType_eq_replicate_of_involution hσ hk]
@@ -302,19 +304,10 @@ theorem map_alternatingGroup_eq_altFix :
     rw [Equiv.Perm.viaEmbedding, Perm.sign_extendDomain] at this
     rw [this, hsign]
 
-theorem perfect_hom_eq_one {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    [Group.IsSolvable H] (f : G →* H) (x : G) : f x = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hsub : Subsingleton f.range := by
-    by_contra hns
-    have : Nontrivial f.range := not_subsingleton_iff_nontrivial.mp hns
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  exact congrArg Subtype.val (Subsingleton.elim (⟨f x, x, rfl⟩ : f.range) 1)
-
 theorem sign_eq_one_of_perfect {α : Type*} [Fintype α] [DecidableEq α] {P : Subgroup (Perm α)}
     (hP : ⁅P, P⁆ = P) {g : Perm α} (hg : g ∈ P) : sign g = 1 := by
   have : Group.IsPerfect P := Subgroup.isPerfect_iff.mpr hP
-  exact perfect_hom_eq_one (sign.comp P.subtype) ⟨g, hg⟩
+  exact eq_one_of_perfect_of_isSolvable (sign.comp P.subtype) ⟨g, hg⟩
 
 theorem perfect_fix_of_small {α : Type*} [Fintype α] [DecidableEq α] {P : Subgroup (Perm α)}
     (hP : ⁅P, P⁆ = P) (s : Finset α) (hs : s.card ≤ 4)
@@ -327,7 +320,7 @@ theorem perfect_fix_of_small {α : Type*} [Fintype α] [DecidableEq α] {P : Sub
     MonoidHom.mk' (fun g => (g : Perm α).subtypePerm (hmem g g.2)) fun a b => by
       ext; rfl
   have : Group.IsSolvable (Perm s) := Equiv.Perm.isSolvable (by simpa using hs)
-  have h1 := perfect_hom_eq_one ρ ⟨g, hg⟩
+  have h1 := eq_one_of_perfect_of_isSolvable ρ ⟨g, hg⟩
   have h2 := congrArg (fun f : Perm s => (f ⟨x, hx⟩ : α)) h1
   simpa [ρ] using h2
 
@@ -410,14 +403,14 @@ theorem perfect_le_altFix_of_small (hk : k ≤ 2) {P : Subgroup (Perm (Fin n))} 
     (hσ : ∀ g ∈ P, g * stdInv n k h = stdInv n k h * g) : P ≤ altFix n k h := by
   intro g hg
   refine ⟨fun x hx => ?_, sign_eq_one_of_perfect hP hg⟩
-  have hxs : x ∈ (stdInv n k h).support := by
-    rw [Perm.mem_support]
+  have hxs : x ∈ (stdInv n k h).supportFinset := by
+    rw [Perm.mem_supportFinset_iff]
     exact fun h' => ((stdInv_apply_eq_self_iff x).1 h') hx
-  refine perfect_fix_of_small hP (stdInv n k h).support ?_ ?_ hg hxs
+  refine perfect_fix_of_small hP (stdInv n k h).supportFinset ?_ ?_ hg hxs
   · rw [card_support_stdInv]
     omega
   · intro g' hg' y hy
-    exact (Perm.mem_support_iff_of_commute (hσ g' hg') y).2 hy
+    exact (Perm.mem_supportFinset_iff_of_commute (hσ g' hg') y).2 hy
 
 section InvSwap
 

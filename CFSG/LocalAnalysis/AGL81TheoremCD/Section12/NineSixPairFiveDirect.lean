@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N5GammaGroup
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Two
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CSevenTwoOneHolds
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CZComm
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -241,23 +242,6 @@ theorem false_of_inner_direct_of_prime {X : Type} [Group X] [Finite X] {p : ℕ}
   · exact false_of_le_sup hp hrank hc hdirect hcase hE hEcard hfaithI hL2
   · exact false_of_not_le_sup hp hrank hc hdirect hpI hE hEI hinner hcase hL2
 
-private lemma inf_eq_bot_of_ne_of_center_eq_bot {X : Type} [Group X] [Finite X]
-    {C C' : Subgroup X} (hC : CFSG.IsComponent C) (hC' : CFSG.IsComponent C') (hCC' : C ≠ C')
-    (hZ : Subgroup.center ↥C = ⊥) : C ⊓ C' = ⊥ := by
-  have hbot : ⁅C, C'⁆ = ⊥ :=
-    (CFSG.LocalCores.distinct_components_commute hC hC').resolve_left hCC'
-  have hcentC : C' ≤ Subgroup.centralizer (C : Set X) :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-      (by rwa [Subgroup.commutator_comm] at hbot)
-  rw [eq_bot_iff]
-  rintro x ⟨hxC, hxC'⟩
-  have hx : (⟨x, hxC⟩ : ↥C) ∈ Subgroup.center ↥C := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hcentC hxC') (g : X) g.2)
-  rw [hZ, Subgroup.mem_bot] at hx
-  simpa using congrArg Subtype.val hx
-
 private lemma exists_conj_of_inner_action {X : Type} [Group X] [Finite X] {p : ℕ}
     (hp : p.Prime) {C E : Subgroup X} (hE : CFSG.Open.IsElemAbelian p E)
     (hEC : E ≤ Subgroup.normalizer (C : Set X)) (hZ : Subgroup.center ↥C = ⊥)
@@ -312,7 +296,7 @@ theorem false_of_pair_of_not_dvd_card_outer {X : Type} [Group X] [Finite X] {p :
     (hfaithC' : ∀ e ∈ E, e ≠ 1 → ¬ C' ≤ Subgroup.centralizer ({e} : Set X))
     (hout : ¬ p ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥C)) :
     False := by
-  have hdisj : C ⊓ C' = ⊥ := inf_eq_bot_of_ne_of_center_eq_bot hC hC' hCC' hZ
+  have hdisj : C ⊓ C' = ⊥ := GH74.GLS.Th2.Obs.inf_components_eq_bot_of_ne hC hC' hCC' hZ
   have hinner := exists_conj_of_inner_action hp hE hEC hZ hout
   have hZ' : ∀ k ∈ C, (∀ l ∈ C, k * l = l * k) → k = 1 := by
     intro k hk hkl

@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.FaithfulAlt
 public import CFSG.CGT.PushingUpLit.BHS5.SymGlue
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteenThree
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,9 +29,9 @@ theorem exists_slNatData_autSub {F : Type} [Field F] [Finite F] [CharP F 2]
   classical
   have hEst : E ≤ stabSub W := by
     rw [← hWE]
-    exact Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub E)
+    exact Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hEq : CFSG.Open.IsQuasisimple ↥E :=
-    isQuasisimple_of_mulEquiv' θ.symm (isQuasisimple_special_linear_two h4)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv θ.symm (isQuasisimple_special_linear_two h4)
   have hperf : ⁅E, E⁆ = E := by
     have htop : (⊤ : Subgroup ↥E).map E.subtype = E := by
       rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -162,8 +164,8 @@ theorem sl_fix_baum {k : ℕ} (hk : 2 ≤ k) {E : Subgroup (MulAut V)}
   have hXA : ∀ A ∈ 𝒜, A ≤ X := fun A hA => hXdef ▸ le_iSup₂ (f := fun A (_ : A ∈ 𝒜) => A) A hA
   obtain ⟨-, θ, β, hβs, hβk, hβe⟩ := hnat
   have hEst : E ≤ stabSub (commV E) :=
-    Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub E)
-  have hXst : X ≤ stabSub (commV E) := hXN.trans (normalizer_commV_le_stabSub E)
+    Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
+  have hXst : X ≤ stabSub (commV E) := hXN.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   obtain ⟨D⟩ := exists_slNatData_autSub (exists_finset_card_four_galoisField hk) rfl θ β hβs hβk
     hβe
   generalize commV E = W at *
@@ -186,7 +188,7 @@ theorem sl_fix_baum {k : ℕ} (hk : 2 ≤ k) {E : Subgroup (MulAut V)}
     exact ⟨h1, h2, h3, h4⟩
   have hQ : IsPGroup 2 ↥(autSub X W) := isPGroup_autSub hX2
   have hQN : autSub X W ≤ Subgroup.normalizer (autSub E W : Set (MulAut ↥W)) :=
-    autSub_le_normalizer hXN
+    LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer hXN
   obtain ⟨U₀, hU₀E, hU₀card, hUeq, hnfix, hfixed⟩ := sl_family D hF hQ hQN hne' h𝒜W
   have hJU : autSub X W = U₀ := by
     refine le_antisymm ?_ ?_
@@ -200,14 +202,14 @@ theorem sl_fix_baum {k : ℕ} (hk : 2 ≤ k) {E : Subgroup (MulAut V)}
       rw [← hUeq _ ⟨A, hA, hAc, rfl⟩]
       exact autSub_mono (hXA A hA) W
   refine ⟨?_, fun Q hQ2 hQNE hXQ hfix => ?_, hJU.le.trans hU₀E⟩
-  · obtain ⟨w, hwU, hwE⟩ := IsConcreteLE.not_le_iff_exists.mp hnfix
+  · obtain ⟨w, hwU, hwE⟩ := not_le_iff_exists_mem_notMem.mp hnfix
     refine ⟨(w : V), w.2, fun h => hwE ?_, ?_⟩
     · exact (fixV_autSub_iff hEst w).mpr h
     · rw [← hJU] at hwU
       exact (fixV_autSub_iff hXst w).mp hwU
   · have hQ2' : IsPGroup 2 ↥(autSub Q W) := isPGroup_autSub hQ2
     have hQN' : autSub Q W ≤ Subgroup.normalizer (autSub E W : Set (MulAut ↥W)) :=
-      autSub_le_normalizer hQNE
+      LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer hQNE
     have hfix' : fixV U₀ ≤ fixV (autSub Q W) := by
       intro u hu
       rw [← hJU] at hu
@@ -234,9 +236,9 @@ theorem exists_altNatData_autSub {n : ℕ} (h5 : 5 ≤ n) {E : Subgroup (MulAut 
   have h3 : 3 ≤ n := by omega
   have hEst : E ≤ stabSub W := by
     rw [← hWE]
-    exact Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub E)
+    exact Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hEq : CFSG.Open.IsQuasisimple ↥E :=
-    isQuasisimple_of_mulEquiv' θ.symm (isQuasisimple_alternatingGroup h5)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv θ.symm (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup h5)
   have hperf : ⁅E, E⁆ = E := by
     have htop : (⊤ : Subgroup ↥E).map E.subtype = E := by
       rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -396,7 +398,7 @@ theorem sym_fix (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} {E : Subgroup (MulAut V)} 
     {X : Subgroup (MulAut V)} (hX2 : IsPGroup 2 ↥X)
     (hXN : X ≤ Subgroup.normalizer (E : Set (MulAut V))) :
     ∃ w ∈ commV E, w ∉ fixV E ∧ w ∈ fixV X := by
-  have hXst : X ≤ stabSub (commV E) := hXN.trans (normalizer_commV_le_stabSub E)
+  have hXst : X ≤ stabSub (commV E) := hXN.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hW2 : IsPGroup 2 ↥(commV E) :=
     isPGroup_two_of_sq_eq_one (fun w => Subtype.ext (by simpa [sq] using hV w))
   obtain ⟨w, hw, hw1, hwX⟩ := exists_ne_one_mem_fixV hX2 hW2 (commV_ne_bot_of_symDat D) hXst
@@ -414,7 +416,7 @@ theorem three_baum (hV : ∀ v : V, v ^ 2 = 1) {E : Subgroup (MulAut V)} (D : Sy
   have hW' : ∀ w : ↥(commV E), w ^ 2 = 1 := fun w => Subtype.ext (by simpa [sq] using hV w)
   have hcard : Nat.card ↥(commV E) = 4 := by
     rw [Nat.card_congr (Equiv.ofBijective D.β ⟨D.injective_β, D.surj⟩)]
-    exact card_coreMod_three'
+    exact LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three
   have hrk : rk ↥(commV E) = 2 := by
     have h := card_eq_two_pow_rk hW'
     rw [hcard] at h
@@ -468,7 +470,7 @@ theorem alt_baum (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} (h5 : 5 ≤ m) {E : Subgr
   obtain ⟨D'⟩ := exists_altNatData_autSub h5 rfl θ' β' hβs hβk hβe
   rw [← D.commV_altOf] at hne ⊢
   have hXst : X ≤ stabSub (commV (altOf D.θ)) := (hXN.trans hE'N).trans
-    (normalizer_commV_le_stabSub (altOf D.θ))
+    (Quasithin.d321p_normalizer_le_stabSub_commV (altOf D.θ))
   generalize commV (altOf D.θ) = W at *
   have hAst : ∀ A ∈ 𝒜, A ≤ stabSub W := fun A hA => (hXA A hA).trans hXst
   have hW2 : ∀ w : ↥W, w ^ 2 = 1 := fun w => Subtype.ext (by simpa [sq] using hV w)
@@ -487,7 +489,7 @@ theorem alt_baum (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} (h5 : 5 ≤ m) {E : Subgr
     exact ⟨h1, h2, h3, h4⟩
   have hQ : IsPGroup 2 ↥(autSub X W) := isPGroup_autSub hX2
   have hQN : autSub X W ≤ Subgroup.normalizer (autSub (altOf D.θ) W : Set (MulAut ↥W)) :=
-    autSub_le_normalizer (hXN.trans hE'N)
+    LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer (hXN.trans hE'N)
   obtain ⟨-, -, -, -, -, hfixed⟩ := alt_family hW2 D.odd h5 D' hQ hQN hne' h𝒜W
   have hJU : autSub X W = ⨆ B ∈ 𝒜W, B := by
     refine le_antisymm ?_ (iSup₂_le fun B hB => ?_)
@@ -501,7 +503,7 @@ theorem alt_baum (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} (h5 : 5 ≤ m) {E : Subgr
       exact autSub_mono (hXA A hA) W
   have hQ2' : IsPGroup 2 ↥(autSub Q W) := isPGroup_autSub hQ2
   have hQN' : autSub Q W ≤ Subgroup.normalizer (autSub (altOf D.θ) W : Set (MulAut ↥W)) :=
-    autSub_le_normalizer (hQNE.trans hE'N)
+    LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer (hQNE.trans hE'N)
   have hfix' : fixV (⨆ B ∈ 𝒜W, B) ≤ fixV (autSub Q W) := by
     intro u hu
     rw [← hJU] at hu

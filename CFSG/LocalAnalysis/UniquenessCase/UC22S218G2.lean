@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevG2Rank
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankArith
 import CFSG.RankThree.PartOne.AUTSL.FieldExt
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P218c
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,7 +34,7 @@ theorem uc22s218_g2_fieldAut_pow {σ : MulAut ↥(adjointGroup Tag.G2 K)}
     (hσ : σ ∈ (fieldAut K).range) :
     ∃ j : ℕ, ∀ h ∈ torusSub Tag.G2 K, σ h = h ^ 2 ^ j := by
   obtain ⟨σ₀, rfl⟩ := hσ
-  obtain ⟨j, hj⟩ := CFSG.RankThree.PartOne.AUTSL.exists_ringEquiv_eq_pow_two σ₀
+  obtain ⟨j, hj⟩ := Quasithin.RonanF13.ringEquiv_eq_frobenius σ₀
   refine ⟨j, fun h hh => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hh
   obtain ⟨s, t, hst⟩ := exists_tz_of_mem_torusGroup hh
@@ -112,7 +114,7 @@ theorem uc22s218_g2_model_index :
         (Nat.card K ^ 6 - 1) * (Nat.card K ^ 2 - 1) := by
   set U := posUnipotentSub Tag.G2 K with hUdef
   have hU : Nat.card U = Nat.card K ^ 6 := by
-    rw [hUdef, CFSG.LieType.Chevalley.card_subgroupOf_of_le
+    rw [hUdef, natCard_subgroupOf_eq_natCard_of_le
       CFSG.LieType.Chevalley.posUnipotent_le_adjointGroup,
       CFSG.LieType.Chevalley.card_posUnipotent,
       CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2]
@@ -126,7 +128,7 @@ theorem uc22s218_g2_model_index :
       (Nat.card K - 1) ^ 2 * Nat.card K ^ 6 := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (U.subgroupOf (normalizer (U : Set ↥(adjointGroup Tag.G2 K))))
-    rw [CFSG.LieType.Chevalley.card_subgroupOf_of_le Subgroup.le_normalizer, hU] at h
+    rw [natCard_subgroupOf_eq_natCard_of_le Subgroup.le_normalizer, hU] at h
     rw [h]
     exact congrArg (· * Nat.card K ^ 6) hq
   have hC : Nat.card ↥(adjointGroup Tag.G2 K) = ordG2 (Nat.card K) :=
@@ -169,21 +171,6 @@ theorem uc22s218_g2_not_dvd_index {q r idx : ℕ} (hq : 2 ≤ q) (hr : r.Prime) 
   have h12 : r ∣ 12 := (Nat.dvd_add_left (dvd_mul_of_dvd_left hrq _)).1 hdvd
   have hle : r ≤ 12 := Nat.le_of_dvd (by norm_num) h12
   interval_cases r <;> first | omega | exact absurd hr (by norm_num)
-
-theorem uc22s218_g2_not_three_dvd {s : ℕ} (hs : Odd s) : ¬ 3 ∣ 2 ^ s - 1 := by
-  obtain ⟨k, rfl⟩ := hs
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  have h3 : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [h2]
-    omega
-  generalize 2 ^ (2 * k + 1) = X at h3 ⊢
-  omega
 
 section Rank
 
@@ -266,7 +253,7 @@ theorem uc22s218_g2_not_dvd_card_sylow {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     rfl
   rw [hnorm]
   have hr2 : r ≠ 2 := uc22p218c_ne_two_of_dvd hs.pos hrs
-  have hr3 : r ≠ 3 := fun h => uc22s218_g2_not_three_dvd hs (h ▸ hrs)
+  have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hs (h ▸ hrs)
   have hrq : r ∣ Nat.card K - 1 := by
     rw [hK]
     exact hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn)

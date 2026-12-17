@@ -132,7 +132,7 @@ section Levi
 
 theorem isPerfect_GL_three_zmod_two : Group.IsPerfect (GL (Fin 3) (ZMod 2)) := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   exact Group.IsPerfect.ofSurjective bijective_toGL_three_zmod_two.2
 
 @[expose] def rangeLeviSpEquiv :

@@ -38,9 +38,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
-public import CFSG.Sporadic.M23.M23Group
 public meta import Certificates.Certificate113
 public import Certificates.Certificate113
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 public section
 
@@ -49,11 +49,6 @@ namespace CFSG.QuasithinUnique.Unc25G2
 namespace M2x
 
 open CFSG.Sporadic.Mathieu CFSG.Blueprint
-
-set_option synthInstance.maxSize 32768 in
-set_option synthInstance.maxHeartbeats 400000 in
-theorem check23 : Check 23 d23 :=
-  Certificates.certificate4047
 
 abbrev m23gA : Equiv.Perm (Fin 23) :=
   List.formPerm [0, 1] * List.formPerm [2, 3] * List.formPerm [6, 7] * List.formPerm [8, 9] *
@@ -73,13 +68,9 @@ theorem m23gB_mem : m23gB ∈ NativeSporadic.M23 := by
   rw [m23_eq]
   exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
-theorem card_native_M23 : Nat.card NativeSporadic.M23 = 10200960 := by
-  rw [nativeM23_eq, Nat.card_eq_fintype_card]
-  exact CFSG.M23.M23Group.card_M23
-
 theorem twoE_M23 : TwoE NativeSporadic.M23 :=
   twoE_of_check NativeSporadic.M23 (a := m23gA) (b := m23gB) m23gA_mem m23gB_mem d23 (by decide)
-    (by decide) card_native_M23 check23
+    (by decide) Sporadic.Schreier.m23_card Certificates.certificate4047
 
 end M2x
 

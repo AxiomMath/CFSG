@@ -14,6 +14,7 @@ import CFSG.FeitThompson.OddOrder.NontrivialPSubgroupProper
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -124,7 +125,7 @@ theorem FTS_supported_plane_sylow_normalizer
     rw [hπA]; exact (isPiSubgroup_singleton_iff hp _).2 hSp
   have hsnS : (A.subgroupOf (S : Subgroup G)).IsSubnormal :=
     have : Group.IsNilpotent (S : Subgroup G) := hSp.isNilpotent
-    isSubnormal_of_finite_of_isNilpotent _
+    isSubnormal_of_isNilpotent _
   have hsubset := (isConstrainedTransitive_of_isSubnormal hodd hsimple hna hsolv
     (bot_lt_iff_ne_bot.2 hA0) hAtop hcon hq hqπ hAS hStop hSπ hsnS hconj).1
   obtain ⟨Q₀, hQ₀⟩ := maximalNormalizedPSubgroups_nonempty (S : Subgroup G) q
@@ -146,7 +147,7 @@ theorem FTS_supported_plane_sylow_normalizer
     rw [hπA]; exact (isPiSubgroup_singleton_iff hp _).2 hPp
   have hsnP : (A.subgroupOf P).IsSubnormal :=
     have : Group.IsNilpotent P := hPp.isNilpotent
-    isSubnormal_of_finite_of_isNilpotent _
+    isSubnormal_of_isNilpotent _
   obtain ⟨hfact, -, hcomm⟩ := normalizer_factorization_and_inf_commutator_le hodd hsimple hna
     hsolv (bot_lt_iff_ne_bot.2 hA0) hAtop hcon hq hqπ hAP hPtop hPπ hsnP hconj hQP
   have hPN : P ≤ ⁅normalizer (P : Set G), normalizer (P : Set G)⁆ := by

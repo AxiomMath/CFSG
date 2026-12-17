@@ -144,17 +144,13 @@ theorem eq_zero_of_omega_eq_zero {v : Vec} (h : ∀ u, omega v u = 0) : v = 0 :=
     rw [omega_coord, Fintype.sum_eq_single k (fun j hj => by simp [hj])] at h1
     simpa using h1
 
-theorem omega_eq_sum (u v : Vec) :
-    omega u v = ∑ k : Fin 4, (u (.inl k) * v (.inr k) + u (.inr k) * v (.inl k)) :=
-  omega_coord u v
-
 theorem Q0_eq_sum (v : Vec) : Q0 v = ∑ k : Fin 4, v (.inl k) * v (.inr k) := by
   simp only [Q0, StatedQuadPlus]
 
 theorem Q0_add (u v : Vec) : Q0 (u + v) = Q0 u + Q0 v + omega u v := by
   have hR : Q0 u + Q0 v + omega u v =
       ∑ k : Fin 4, (u (.inl k) + v (.inl k)) * (u (.inr k) + v (.inr k)) := by
-    rw [Q0_eq_sum, Q0_eq_sum, omega_eq_sum]
+    rw [Q0_eq_sum, Q0_eq_sum, CFSG.StandardType.SpEight.omega_coord]
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro k _
@@ -277,5 +273,15 @@ theorem tvM_mul_self (w : Vec) : tvM w * tvM w = 1 := by
 
 @[expose] def tvGL (w : Vec) : GL Idx (ZMod 2) :=
   ⟨tvM w, tvM w, tvM_mul_self w, tvM_mul_self w⟩
+
+end CFSG.StandardType.SpEight
+
+end
+
+namespace CFSG.StandardType.SpEight
+open Matrix
+
+public theorem omega_smulVec_right (c : ZMod 2) (x y : Vec) : omega x (c • y) = c * omega x y := by
+  simp only [omega, mulVec_smul, dotProduct_smul, smul_eq_mul]
 
 end CFSG.StandardType.SpEight

@@ -48,7 +48,7 @@ theorem tW_nil (G : Nat → Nat) (x : Nat) : tW G [] x = x := rfl
 theorem tW_cons (G : Nat → Nat) (k : Nat) (u : List Nat) (x : Nat) :
     tW G (k :: u) x = tA G k (tW G u x) := by
   have e : tW G (k :: u) x = strictN (tW G u x) (tA G k) := rfl
-  rw [e, strictN_eq]
+  rw [e, KS.QMdlK.strictN_q]
 
 theorem idK_spec {G : Nat → Nat} {u : List Nat} (h : idK G u = true) : ∀ b < 6, tW G u b = b :=
   fun b hb => Nat.eq_of_beq_eq_true (allN_iff.1 h b hb)

@@ -6,6 +6,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormali
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.GNQuotient
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.CharTwoOver
 import CFSG.Adapters.GeneralizedFittingTop
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.GeneralizedFittingTop
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -63,13 +66,6 @@ section Components
 
 variable {Y : Type*} [Group Y] [Finite Y]
 
-omit [Finite Y] in
-private theorem isComponentOf_conjSub {L : Subgroup Y} (hL : Open.IsComponentOf L ⊤) (t : Y) :
-    Open.IsComponentOf (B6.conjSub t L) ⊤ :=
-  (CFSG.Adapters.isComponentOf_top_iff _).2
-    (CFSG.GorensteinWalter.fstar_isComponentOf_conjugateSubgroup_of_mem
-      ((CFSG.Adapters.isComponentOf_top_iff L).1 hL) t (Subgroup.mem_top t))
-
 private theorem conjSub_le_centralizer_of_notMem_normalizer {L : Subgroup Y}
     (hL : Open.IsComponentOf L ⊤) {t : Y} (ht : t ∉ Subgroup.normalizer (L : Set Y)) :
     B6.conjSub t L ≤ Subgroup.centralizer (L : Set Y) := by
@@ -77,7 +73,7 @@ private theorem conjSub_le_centralizer_of_notMem_normalizer {L : Subgroup Y}
     ht (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
     (CFSG.GorensteinWalter.component_commute_of_ne
-      ((CFSG.Adapters.isComponentOf_top_iff _).1 (isComponentOf_conjSub hL t))
+      ((CFSG.Adapters.isComponentOf_top_iff _).1 (Tits.GN516.isComponentOf_conjSub hL t))
       ((CFSG.Adapters.isComponentOf_top_iff L).1 hL) hne)
 
 private theorem conjClosure_le_sup_centralizer {L T W : Subgroup Y} (hL : Open.IsComponentOf L ⊤)
@@ -96,7 +92,7 @@ private theorem le_of_le_sup_centralizer {L W S K : Subgroup Y} (hWL : W ≤ L)
     (hKL : K ≤ Subgroup.normalizer (L : Set Y))
     (hW : W ≤ K ⊔ Subgroup.centralizer (L : Set Y)) : W ≤ K := by
   have hKC : K ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) :=
-    hKL.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup L)
+    hKL.trans (normalizer_le_centralizer_normalizer L)
   have key : ∀ x : Y, x ∈ W → (∃ k : ℕ, orderOf x = 2 ^ k) → x ∈ K := by
     rintro x hxW ⟨k, hk⟩
     have hxp : IsPGroup 2 (Subgroup.zpowers x) :=
@@ -140,8 +136,8 @@ private theorem commute_of_conjSub_ne {L : Subgroup Y} (hL : Open.IsComponentOf 
     (hy : y ∈ B6.conjSub t L) : x * y = y * x :=
   (Subgroup.mem_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
     (CFSG.GorensteinWalter.component_commute_of_ne
-      ((CFSG.Adapters.isComponentOf_top_iff _).1 (isComponentOf_conjSub hL s))
-      ((CFSG.Adapters.isComponentOf_top_iff _).1 (isComponentOf_conjSub hL t)) h) hx) y hy).symm
+      ((CFSG.Adapters.isComponentOf_top_iff _).1 (Tits.GN516.isComponentOf_conjSub hL s))
+      ((CFSG.Adapters.isComponentOf_top_iff _).1 (Tits.GN516.isComponentOf_conjSub hL t)) h) hx) y hy).symm
 
 end Components
 
@@ -155,7 +151,7 @@ private theorem isSylowTwoOf_sup_of_commute {A B SA SB : Subgroup Y}
     (hB : IsSylowTwoOf SB B) : IsSylowTwoOf (SA ⊔ SB) (A ⊔ B) := by
   let φ : ↥A × ↥B →* Y := A.subtype.noncommCoprod B.subtype fun a b => hAB a.1 a.2 b.1 b.2
   have hSAB : SA ≤ Subgroup.normalizer (SB : Set Y) := fun a ha =>
-    B6.mem_normalizer_of_forall_mem
+    r5e_mem_normalizer_of_conj
       (fun b hb => by rw [hAB a (hA.1 ha) b (hB.1 hb), mul_inv_cancel_right]; exact hb)
       (fun b hb => by
         rw [hAB a⁻¹ (A.inv_mem (hA.1 ha)) b (hB.1 hb), inv_mul_cancel_right]; exact hb)
@@ -319,7 +315,7 @@ theorem exists_minParabolic_conjClosure_sup {L T W : Subgroup Y} (hL : Open.IsCo
   have hmemE : ∀ x, x ∈ E ↔ ∀ t ∈ T, t⁻¹ * x * t ∈ M ⊔ C := fun x => by
     simp only [hE, Subgroup.mem_iInf, B6.mem_conjSub]
   have hTE : T ≤ Subgroup.normalizer (E : Set Y) := fun s hs =>
-    B6.mem_normalizer_of_forall_mem
+    r5e_mem_normalizer_of_conj
       (fun x hx => (hmemE _).2 fun t ht => by
         have := (hmemE x).1 hx (s⁻¹ * t) (T.mul_mem (T.inv_mem hs) ht)
         simpa [mul_assoc] using this)
@@ -397,7 +393,7 @@ theorem exists_minParabolic_conjClosure_sup {L T W : Subgroup Y} (hL : Open.IsCo
           ((Subgroup.normalizer (L : Set Y)).mul_mem (hWLN hw) hr.2)
           ((Subgroup.normalizer (L : Set Y)).inv_mem (hWLN hw))⟩
     refine hM.not_normal (sup_le (fun w hw => ?_) Subgroup.le_normalizer)
-    exact B6.mem_normalizer_of_forall_mem (fun r hr => hwR w hw r hr)
+    exact r5e_mem_normalizer_of_conj (fun r hr => hwR w hw r hr)
       (fun r hr => by simpa using hwR w⁻¹ (W.inv_mem hw) r hr)
   · refine isUniqueMaxOver_iff.mpr ⟨⟨hlt, fun K hK1 hK2 => ?_⟩, le_sup_right, fun N hN hTN => ?_⟩
     · by_contra hne
@@ -434,7 +430,7 @@ theorem normalizer_le_normalizer_pElementSubgroup (p : ℕ) (A : Subgroup Y) :
     | mul x y _ _ hx hy => simpa [mul_assoc] using Subgroup.mul_mem _ hx hy
     | inv x _ hx => simpa [mul_assoc] using Subgroup.inv_mem _ hx
   intro g hg
-  exact B6.mem_normalizer_of_forall_mem (key g hg)
+  exact r5e_mem_normalizer_of_conj (key g hg)
     fun x hx => by simpa using key g⁻¹ (Subgroup.inv_mem _ hg) x hx
 
 end PElement
@@ -510,7 +506,7 @@ theorem exists_minParabolic_of_gnSetting (hK : KFactChevMinParabolic) (hX : GNSe
     (B6.isSylowTwoOf_mono hX.sylow hTH le_top) (by rw [hHmap]; exact hM')
   refine ⟨H₁, M₁, hTH₁, hmap.trans hHmap, hmin, ?_⟩
   exact Tits.GN516.charTwo_of_pCoreOf_le hX
-    ((B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow).trans hTH₁)
+    ((Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow).trans hTH₁)
 
 end Packaging
 

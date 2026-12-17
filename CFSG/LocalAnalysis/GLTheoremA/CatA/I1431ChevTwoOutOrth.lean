@@ -54,7 +54,7 @@ theorem u42Layer_fieldAutT {G : Prop} (S : SubfieldSetup k Q₀ Q σ p)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := IsPGroup.isNilpotent hquot
   exact u42Layer_of_fixed_normal_simple _ _ _ hfix (subfieldDerivedImage_le k S.hext)
-    inferInstance hJs hJnab fun hT => hG (catalogIs_of_mulEquiv e.symm hT)
+    inferInstance hJs hJnab fun hT => hG (ys03_catalogIs_of_mulEquiv e.symm hT)
 
 end Field
 

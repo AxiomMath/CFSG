@@ -58,12 +58,6 @@ section Bstar
 
 variable {G : Type} [Group G] {F : Type} [Field F] {n p : ℕ}
 
-theorem pow_apply_eq {D : Type} [AddCommGroup D] [Module F D] {c : D →ₗ[F] D} {cE : D ≃ₗ[F] D}
-    (hcE : ∀ x, cE x = c x) (m : ℕ) (x : D) : (cE ^ m) x = (c ^ m) x := by
-  induction m generalizing x with
-  | zero => simp
-  | succ m ih => rw [pow_apply_succ, ih, hcE, pow_succ', mul_apply_eq_comp]
-
 theorem exists_coord_of_block [NeZero p] (hp : p.Prime) {D : Type} [AddCommGroup D] [Module F D]
     [FiniteDimensional F D] [Nontrivial D] {c : D →ₗ[F] D} {cE : D ≃ₗ[F] D}
     (hcE : ∀ x, cE x = c x) (hcp : cE ^ p = 1) (hD : SpNS.SpBlockExists F p D c)
@@ -117,7 +111,7 @@ theorem exists_coord_of_block [NeZero p] (hp : p.Prime) {D : Type} [AddCommGroup
     htr spForm_isAlt spForm_nondegenerate S hSc hSp hSB hS1
   have hfixE : ∀ x, cE x = x → x = 0 := fun x h => hfix x (by rw [← hcE]; exact h)
   have hcpc : c ^ p = 1 := LinearMap.ext fun x => by
-    rw [← pow_apply_eq hcE, hcp]
+    rw [← OmMv.powE_apply hcE, hcp]
     rfl
   set ι := nsCoord ψ hcp hdec hωc with hι
   have hBsι : Bs ≤ ι.range := by
@@ -133,7 +127,7 @@ theorem exists_coord_of_block [NeZero p] (hp : p.Prime) {D : Type} [AddCommGroup
     rw [coe_torHomD, coe_spIso, SpNS.frameUnit_apply, torD_apply, hk]
     congr 2
     funext i
-    rw [pow_apply_eq hcE, ZMod.val_natCast, ← pow_eq_pow_mod _ hcpc]
+    rw [OmMv.powE_apply hcE, ZMod.val_natCast, ← pow_eq_pow_mod _ hcpc]
   have hrange : ι.range = Bs := by
     refine le_antisymm ?_ hBsι
     rintro _ ⟨a, rfl⟩
@@ -281,7 +275,7 @@ theorem ggSpNsCoordInput_of_frame (hcomp : GGSpNsFrameCompInput)
   intro G _ _ F _ _ _ n p _ hp2 hns ψ hψ Bs hmem hBs h4 hSC
   classical
   have hpp : p.Prime := Fact.out
-  have hpF : (p : F) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hpp hp2
+  have hpF : (p : F) ≠ 0 := natCast_ne_zero_of_odd hpp hp2
   have hne : ∃ b ∈ Bs, b ≠ 1 := by
     by_contra h
     push Not at h

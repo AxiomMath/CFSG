@@ -10,6 +10,10 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
 public import CFSG.Monster.Code.Weights
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -20,42 +24,12 @@ open CFSG.ComponentClassification.RankTwoStandard CFSG.ComponentClassification.R
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 open scoped commutatorElement
 
-theorem carrier_j2_not_comm :
-    ¬ ∀ a b : NativeSporadic.Carrier .J2, a * b = b * a := by
-  intro hc
-  have hs : IsSimpleGroup (NativeSporadic.Carrier .J2) := CFSG.Sporadic.J2.fam_j2_simplicity.2.2
-  have hf : Finite (NativeSporadic.Carrier .J2) := CFSG.Sporadic.J2.fam_j2_simplicity.1
-  let _ : CommGroup (NativeSporadic.Carrier .J2) :=
-    { (inferInstance : Group (NativeSporadic.Carrier .J2)) with mul_comm := hc }
-  have hp := IsSimpleGroup.prime_card (α := NativeSporadic.Carrier .J2)
-  have hcard : Nat.card (NativeSporadic.Carrier .J2) = 604800 := CFSG.Sporadic.J2.card_J2
-  rw [hcard] at hp
-  norm_num at hp
-
-theorem isPerfect_carrier_j2 :
-    Group.IsPerfect (NativeSporadic.Carrier .J2) := by
-  have hs : IsSimpleGroup (NativeSporadic.Carrier .J2) := CFSG.Sporadic.J2.fam_j2_simplicity.2.2
-  rw [Group.isPerfect_def]
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator (NativeSporadic.Carrier .J2)) with h | h
-  · exfalso
-    apply carrier_j2_not_comm
-    intro a b
-    have h1 : ⁅a, b⁆ ∈ commutator (NativeSporadic.Carrier .J2) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at h1
-    exact commutatorElement_eq_one_iff_mul_comm.1 h1
-  · exact h
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem center_eq_bot_of_a5 {L : Type} [Group L] [Finite L] (hq : CFSG.Open.IsQuasisimple L)
     (hZ : Odd (Nat.card (center L))) (hA5 : Nonempty (L ⧸ center L ≃* alternatingGroup (Fin 5))) :
     center L = ⊥ ∧ Nat.card L = 60 := by
   obtain ⟨e⟩ := hA5
   have hcard : Nat.card (L ⧸ center L) = 60 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have : Group.IsPerfect L := (Group.isPerfect_def).2 hq.1
   have hbot : center L = ⊥ := by
     refine CFSG.RankThree.PartTwo.KFacts.KS14.eq_bot_of_isPerfect_of_sylow_comm le_rfl ?_
@@ -137,26 +111,13 @@ end Action
     ∃ c ∈ ⁅centralizer ({y} : Set X₀), centralizer ({y} : Set X₀)⁆, ∃ v ∈ V,
       c * v * c⁻¹ ∉ centralizer (Λ : Set X₀)
 
-theorem centralizer_singleton_map_equiv {X₀ X₁ : Type*} [Group X₀] [Group X₁] (e : X₀ ≃* X₁)
-    (y : X₀) : (centralizer ({y} : Set X₀)).map e.toMonoidHom = centralizer ({e y} : Set X₁) := by
-  ext x
-  obtain ⟨x, rfl⟩ := e.surjective x
-  rw [mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
-  constructor
-  · intro h
-    rw [← map_mul, ← map_mul, h]
-  · intro h
-    apply e.injective
-    rw [map_mul, map_mul, h]
-
 theorem stdIn_of_equiv {X₀ X₁ : Type} [Group X₀] [Group X₁] (h : StdIn X₁) (e : X₀ ≃* X₁) :
     StdIn X₀ := by
   intro y V Λ hy hV2 hV4 hVy hyΛ hΛ hVΛ
   have hcV : Nat.card (V.map e.toMonoidHom) = Nat.card V := card_map_of_injective e.injective
   have hcΛ : Nat.card (Λ.map e.toMonoidHom) = Nat.card Λ := card_map_of_injective e.injective
-  have hC := centralizer_singleton_map_equiv e y
-  have hCΛ := centralizer_map_equiv e Λ
+  have hC := map_centralizer_singleton_eq e y
+  have hCΛ := centralizer_map_mulEquiv_toMonoidHom e Λ
   obtain ⟨c, hc, v', hv', hcv⟩ := h (e y) (V.map e.toMonoidHom) (Λ.map e.toMonoidHom)
     (by rw [MulEquiv.orderOf_eq, hy]) (hV2.map _)
     (by rw [hcV]; exact hV4) (by rw [← hC]; exact map_mono hVy) ⟨y, hyΛ, rfl⟩
@@ -314,10 +275,6 @@ theorem commutator_lift {M : Subgroup Q} (hH : RankTwoHyp Q M) {x : Q} (hxM : x 
   exact ⟨c', hCx hc', rfl⟩
 
 omit [Finite Q] in
-theorem isPGroup_of_isElemAbelian {R : Subgroup Q} (hR : IsElemAbelian 2 R) : IsPGroup 2 R :=
-  CFSG.Open.IsElemAbelian.isPGroup hR
-
-omit [Finite Q] in
 theorem card_map_mk'_mul (E : Subgroup Q) :
     Nat.card (E.map π) * Nat.card ↥(E ⊓ O) = Nat.card E := by
   set f := (QuotientGroup.mk' O).subgroupMap E
@@ -380,7 +337,7 @@ theorem exists_conj_not_mem_centralizer
     rw [Subgroup.orderOf_mk, hx5] at h
     simpa using h
   have hRX := map_le_rankTwoX hH hJ2 hR hRM hZM hxM hx5
-  have hR2 := isPGroup_of_isElemAbelian hR
+  have hR2 := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hR
   have hstd := stdIn_of_isSporadic hJ hJ2
   set y : ↥X := ⟨π x, hx'X⟩ with hy
   set V := (R.map π).subgroupOf X with hV
@@ -446,7 +403,7 @@ theorem le_normalClosure_of_elem
     rw [← map_normalClosure_mk'] at hrX
     have h1 : r ∈ ((normalClosure (M : Set Q)).map π).comap π := mem_comap.mpr hrX
     rwa [comap_map_eq, QuotientGroup.ker_mk'] at h1
-  exact mem_of_mem_sup odd_card_standardComponentOddCore
+  exact mem_of_mem_sup GMS78.odd_card_standardComponentOddCore'
     (oddCore_le_centralizer_normalClosure hH) hrBO (k := 1) (by rw [pow_one]; exact hR.2 r hr)
 
 theorem mem_oddCore_of_central {M : Subgroup Q} (hH : RankTwoHyp Q M) {z : Q}

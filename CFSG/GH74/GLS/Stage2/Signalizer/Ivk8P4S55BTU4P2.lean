@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTU4P
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -125,7 +126,7 @@ theorem false_of_pointU (h2 : (2 : K) ≠ 0) {G : Subgroup (GL (Fin 2 ⊕ Fin 2)
     have hM : (x : MB K) * (x : MB K) = 1 := by rw [← Units.val_mul]; exact hc
     have hmid2 := hmul x (hGG hx) x (hGG hx)
     rw [hc, midB_one] at hmid2
-    rcases eq_one_or_neg_one_of_sq h2 hmid2.symm (hdet x hx) with h | h
+    rcases eq_one_or_neg_of_sq h2 hmid2.symm (hdet x hx) with h | h
     · exfalso
       apply hne
       obtain ⟨r1, r2, r3⟩ := row_e0U (c := 1) (by rw [one_smul]; exact hfix) (hGu x (hGG hx))

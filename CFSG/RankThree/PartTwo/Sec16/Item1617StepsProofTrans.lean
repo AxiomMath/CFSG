@@ -44,9 +44,9 @@ theorem step1618Trans_of (h1616 : Step1616) (h138 : Item138N) (hCard : KS1618Car
     rw [hmemLg] at h1
     simpa [mul_assoc] using h1
   have hDGab : CFSG.Assembly.IsElemAbelian 3 DG :=
-    Proof169.isElemAbelian_of_le h.isElemAbelian inf_le_left
+    LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian inf_le_left
   have hD'ab : CFSG.Assembly.IsElemAbelian 3 D' :=
-    Proof1617.isElemAbelian_map' (MulAut.conj g⁻¹).toMonoidHom hDGab
+    HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map (MulAut.conj g⁻¹).toMonoidHom hDGab
   have hD'9 : Nat.card D' = 9 := by
     rw [hD', Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, h9g]
   have hy' : g⁻¹ * y * g ∈ D' := by

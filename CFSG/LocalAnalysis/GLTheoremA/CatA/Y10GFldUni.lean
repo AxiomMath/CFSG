@@ -11,6 +11,7 @@ public import CFSG.Assembly.GL83StatedBridge
 public import CFSG.Assembly.OpenBridges
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLInner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -23,7 +24,7 @@ open CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni CFSG.LocalAnalysis.GLTheoremA.Y10G
 open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.LocalBalance
 open CFSG.LocalAnalysis.GLTheoremA.Y10GInnLinFld
 open CFSG.ClassicalGroups.Unitary CFSG.StandardType
-open CFSG.LieType.SemisimpleCentralizers.Held (heldSU heldGU mem_heldGU hct_isSolvable_of_natCard_eq)
+open CFSG.LieType.SemisimpleCentralizers.Held (heldSU heldGU mem_heldGU)
 open CFSG.HardMathSupport.Foote.ModuleExclusions (Ai)
 
 theorem fldUni_of_sigmaPow_rig (hSig : UniSigmaPowOne) (hRig : GGLabelRigidInput) : FldUni := by
@@ -112,7 +113,7 @@ theorem fldUni_of_sigmaPow_rig (hSig : UniSigmaPowOne) (hRig : GGLabelRigidInput
       rw [hc, hj1]
       norm_num
     have hsolSU : Group.IsSolvable ↥(StatedSU 3 (2 ^ j) (fixField σ)) :=
-      hct_isSolvable_of_natCard_eq Nat.prime_two Nat.prime_three (by norm_num) hcardSU
+      SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hcardSU
     have := hsolSU
     have : Group.IsSolvable (StatedProj (StatedSU 3 (2 ^ j) (fixField σ))) := inferInstance
     have hsolY : Group.IsSolvable ↥Y :=

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -263,3 +265,21 @@ theorem eq_bot_of_F06_le_normalizer {X : Subgroup (MulAut (alternatingGroup (Fin
   exact eq_one_of_fix_F06 hfix h3
 
 end CFSG.RankThree.PartTwo.Sec4.Item434AltPerm
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434Alt
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Equiv
+open Equiv.Perm
+open Subgroup
+open Item434AltPerm
+
+public theorem factorization_alternating_six :
+    (Nat.card (alternatingGroup (Fin 6))).factorization 3 = 2 := by
+  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six,
+    show (360 : ℕ) = 3 ^ 2 * 40 by norm_num, factorization_three_pow_mul 2 (by norm_num)]
+
+end CFSG.RankThree.PartTwo.Sec4.Item434Alt

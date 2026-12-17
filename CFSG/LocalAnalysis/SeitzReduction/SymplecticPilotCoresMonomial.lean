@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCores
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRoots
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -357,7 +359,7 @@ theorem exists_neighbourCore_eq_map_conj (k l : Fin n) :
 theorem exists_pieceCore_short_eq_map_conj {j l : Fin n} (hj : j.val + 1 < n)
     (hl : l.val + 1 < n) :
     ∃ w ∈ L, pieceCore e {l} = (pieceCore e {j}).map (MulAut.conj w).toMonoidHom := by
-  obtain ⟨π, hπj, hπj'⟩ := LinearPilot.exists_perm_apply_eq_apply_eq (ne_succ' hj) (ne_succ' hl)
+  obtain ⟨π, hπj, hπj'⟩ := exists_perm_pair (ne_succ' hj) (ne_succ' hl)
   refine ⟨((e.symm (permSp K π) : L) : G), (e.symm (permSp K π)).2, ?_⟩
   rw [pieceCore_eq_torusCore, pieceCore_eq_torusCore, leviTorusParam_singleton_of_lt hj,
     leviTorusParam_singleton_of_lt hl, ← torusCore_map_permParam, map_permParam_pairTorusParam,

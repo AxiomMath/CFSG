@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.UnitaryFixed
 public import CFSG.GH74.Uniqueness.Section132W
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -106,7 +108,7 @@ theorem A6.lemma133
       · exact mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hg2 y hy)
     have hx : x ∈ centralizer ({g} : Set X) := hle (by rw [hsup]; exact mem_top x)
     exact mem_centralizer_singleton_iff.mp hx
-  have hodd := A2.odd_card_center_of_benderSub hBA
+  have hodd := Cor166.benderSub_odd_card_center hBA
   rcases hBA.bender.centralizer_unitary α hα2 hout σ hcomm hσfix with h1 | h1
   · left
     refine htriv b hbL ?_
@@ -126,7 +128,7 @@ theorem A6.lemma133
         _ = (b * y) * u := by group
         _ = y * b * u := by rw [hbL y hy]
         _ = y * (b * u) := by group) hcen
-    have huu : u * u = 1 := sec126_involution_mul_self hu2
+    have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
     calc b = b * u * u := by rw [mul_assoc, huu, mul_one]
       _ = u := by rw [hbu', one_mul]
 

@@ -8,6 +8,7 @@ import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 import CFSG.RankThree.PerfectCover.HopfCentralCoversOdd
 import CFSG.RankThree.PerfectCover.HopfCentralCoversLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,7 +70,7 @@ theorem hopf_central_cover_consequences (X : Type) [Group X] :
     obtain ⟨α, hα, _⟩ := exists_lift_of_odd_index hL.1 hL'.1
       q hq hk.le q' hq' hk'.le htwo m hm hcardM
     have hcards : Nat.card L = Nat.card L' := by
-      rw [card_eq_card_mul_card_ker q hq, card_eq_card_mul_card_ker q' hq',
+      rw [card_eq_mul_card_ker q hq, card_eq_mul_card_ker q' hq',
         hk, hk', hc, hc']
     exact ⟨MulEquiv.ofBijective α ((Nat.bijective_iff_surjective_and_card α).mpr ⟨hα, hcards⟩)⟩
 

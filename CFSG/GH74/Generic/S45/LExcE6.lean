@@ -49,7 +49,7 @@ theorem graph_noSmallQ8 {f : ℕ} (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f) {P t 
       rw [h, orderOf_one] at hord
       exact absurd hord (by decide)
     have hsq : (e ⟨t, htJ⟩) ^ 2 = 1 := by rw [← hord]; exact pow_orderOf_eq_one _
-    rw [← fixedSubgroup_conj] at hL''
+    rw [← AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hL''
     exact not_isComponentOf_fixedSubgroup_conj (RootWeightDatum.ordinary Tag.F4) hne hsq L'' hL''
 
 

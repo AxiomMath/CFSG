@@ -132,9 +132,9 @@ theorem iIbCz0_of_data {A R T V₀ P : Subgroup G} {g : G} {t z₀ a σ c₁ : G
       intro x hx
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rcases hx with rfl | rfl | rfl
-      · exact mem_sup_left hzV
-      · exact mem_sup_left hvV
-      · exact mul_mem (mem_sup_right (mem_zpowers c₁)) (mem_sup_left hvV)
+      · exact Subgroup.mem_sup_left hzV
+      · exact Subgroup.mem_sup_left hvV
+      · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers c₁)) (Subgroup.mem_sup_left hvV)
     · refine sup_le ?_ (zpowers_le.mpr ?_)
       · intro y hy
         rcases hV₀ y hy with rfl | rfl | rfl | rfl
@@ -183,9 +183,9 @@ theorem iIbCz0_of_data {A R T V₀ P : Subgroup G} {g : G} {t z₀ a σ c₁ : G
   · intro x hx hxz
     have hN := h5N ⟨hx, mem_centralizer_singleton_iff.mpr hxz⟩
     rw [hE]
-    have hvE : f IIbSyl.vv ∈ V₀ ⊔ zpowers c₁ := mem_sup_left hvV
+    have hvE : f IIbSyl.vv ∈ V₀ ⊔ zpowers c₁ := Subgroup.mem_sup_left hvV
     have hcE : c₁ * f IIbSyl.vv ∈ V₀ ⊔ zpowers c₁ :=
-      mul_mem (mem_sup_right (mem_zpowers c₁)) hvE
+      mul_mem (Subgroup.mem_sup_right (mem_zpowers c₁)) hvE
     exact ⟨(mem_normalizer_iff.mp hN _).mp hvE, (mem_normalizer_iff.mp hN _).mp hcE⟩
   · intro x hx hxz hxv hxc
     rw [hE]

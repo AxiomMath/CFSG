@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S4FiveW
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,16 +65,16 @@ theorem beta_isAlt : (beta H H11 ht ht1 hVQ).IsAlt := by
   obtain ⟨x', hx'⟩ := exists_t_sub_eq H H11 ht ht1 hVQ x
   rw [beta_apply H H11 ht ht1 hVQ x x hx']
   have hq : S.q (x : S.Qt) = 0 := q_eq_zero_of_mem_Vt H ht1 x.2
-  rw [← hx', OrthoF2.vec_sub, map_add_eq, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup t.2,
-    OrthoF2.zmod2_add_self, zero_add] at hq
-  rw [← hx', OrthoF2.vec_sub, polar_add_left, polar_self_eq_zero, add_zero]
+  rw [← hx', e_sub, map_add_eq, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup t.2,
+    Quasithin.G11.g12_add_self, zero_add] at hq
+  rw [← hx', e_sub, polar_add_left, polar_self_eq_zero, add_zero]
   exact hq
 
 theorem beta_symm (x y : Vt S g t) : beta H H11 ht ht1 hVQ x y = beta H H11 ht ht1 hVQ y x := by
   have h := beta_isAlt H H11 ht ht1 hVQ (x + y)
   simp only [map_add, LinearMap.add_apply] at h
   rw [beta_isAlt H H11 ht ht1 hVQ x, beta_isAlt H H11 ht ht1 hVQ y, zero_add, add_zero] at h
-  exact (OrthoF2.zmod2_eq_of_add_eq_zero h).symm
+  exact (zmod2_eq_of_add_eq_zero h).symm
 
 theorem beta_nondegenerate : (beta H H11 ht ht1 hVQ).Nondegenerate := by
   have hleft : ∀ x : Vt S g t, (∀ y, beta H H11 ht ht1 hVQ x y = 0) → x = 0 := by
@@ -98,10 +100,10 @@ theorem beta_apply_resV (r : Rbar S g t) (x y : Vt S g t) :
     TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (r : S.O).2]
 
 theorem RmodN_le_isometryGroup :
-    RmodN S g t ≤ LinearMap.BilinForm.isometryGroup (beta H H11 ht ht1 hVQ) := by
+    RmodN S g t ≤ LinearMap.isometryGroup (beta H H11 ht ht1 hVQ) := by
   rw [← range_resV H.conj_mem t]
   rintro _ ⟨r, rfl⟩
-  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.mem_isometryGroup_iff]
   exact beta_apply_resV H H11 ht ht1 hVQ r
 
 theorem even_finrank_Vt : Even (finrank (ZMod 2) (Vt S g t)) :=
@@ -110,7 +112,7 @@ theorem even_finrank_Vt : Even (finrank (ZMod 2) (Vt S g t)) :=
 
 omit H H11 hVQ in
 theorem exists_of_mem_Lbar_ne_one : ∃ α : S.M, (α : G) ∈ S.La g ∧ (α : G) ∉ S.QG ∧ S.ρ α = t := by
-  obtain ⟨y, hy, rfl⟩ := (mem_Lbar S).mp ht
+  obtain ⟨y, hy, rfl⟩ := (Setting.mem_Lbar_iff S).mp ht
   exact ⟨y, L0_le_La S g hy, fun h => ht1 ((S.ρ_eq_one_iff y).mpr h), rfl⟩
 
 theorem four_le_finrank_Vt (hNo : NoA2 S g) : 4 ≤ finrank (ZMod 2) (Vt S g t) := by

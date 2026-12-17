@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThree
-public import Certificates.Certificate12617
+import Certificates.Kernel.Tc.HeFacts
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.HeTcData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.HeTcData
 
 public section
 
@@ -22,22 +24,20 @@ theorem heTc_parts :
     enumOK 8330 heSylA heBase (heTcCY ()) = true ∧ (heTcCY ()).pts.size = 27 ∧
     allLt (heTcCY ()).pts.size
       (fun k => eqA 8330 (powArr 8330 (heTcCY ()).pts[k]! 3) (idA 8330)) = true := by
-  have h := Certificates.certificate12617
+  have h := CertificateChecks.KernelTc.He.heTc_ok
   simp only [heTcOK, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   exact h
-
-theorem heBase_lt : ∀ p ∈ heBase, p < 8330 := by decide
 
 @[expose] noncomputable def heTcQ : Subgroup (Perm (Fin 8330)) := closure (permsA 8330 heTcD.gQ)
 
 theorem heTc_spec :
     permOfArr 8330 heThreeBA ∈ heTcQ ∧ CFSG.IsQuasisimple ↥heTcQ ∧
       CFSG.RankThree.PartTwo.Sec4.IsTripleCover ↥heTcQ (alternatingGroup (Fin 7)) :=
-  tcOK_spec heBase_lt (by norm_num) heTc_parts.1
+  tcOK_spec Sporadic.HeldB.heBase_lt (by norm_num) heTc_parts.1
 
 theorem card_heTcQ : Nat.card heTcQ = 7560 := by
   have h := (tcOK_parts heTc_parts.1).1
-  rw [heTcQ, (enumOK_spec heBase_lt h).2.1, (tcOK_parts heTc_parts.1).2.1]
+  rw [heTcQ, (enumOK_spec Sporadic.HeldB.heBase_lt h).2.1, (tcOK_parts heTc_parts.1).2.1]
   decide
 
 @[expose] noncomputable def heSylS : Subgroup (Perm (Fin 8330)) := closure (permsA 8330 heSylA)
@@ -45,12 +45,12 @@ theorem card_heTcQ : Nat.card heTcQ = 7560 := by
 theorem heSyl_exp {q : Perm (Fin 8330)} (hq : q ∈ heSylS) :
     q ^ 3 = 1 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hSe, -, hpow⟩ := heTc_parts
-  obtain ⟨k, hk, hkg⟩ := enumOK_exists_rep heBase_lt hSe hq
+  obtain ⟨k, hk, hkg⟩ := enumOK_exists_rep Sporadic.HeldB.heBase_lt hSe hq
   exact (eqA_iff (rep_powArr hkg 3) rep_idA).1 (allLt_spec hpow hk)
 
 theorem card_heSylS : Nat.card heSylS = 27 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hSe, hsz, -⟩ := heTc_parts
-  rw [heSylS, (enumOK_spec heBase_lt hSe).2.1, hsz]
+  rw [heSylS, (enumOK_spec Sporadic.HeldB.heBase_lt hSe).2.1, hsz]
 
 section Centralizer
 

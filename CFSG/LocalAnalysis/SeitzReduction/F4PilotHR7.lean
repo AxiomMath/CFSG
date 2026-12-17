@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotAutD
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
 import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.RankThree.PartOne.KF.LayerGen
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -138,29 +140,12 @@ theorem inf_centralizer_map_symm (e : L ≃* C) (A : Subgroup C) :
     simp only [MulEquiv.coe_toMonoidHom, coe_subtype]
     rw [← coe_mul, ← coe_mul, ← map_mul, ← map_mul, h]
 
-omit [Group C] in
-theorem le_centralizer_self_of_isCyclic {Y : Subgroup G} (hY : IsCyclic Y) :
-    Y ≤ centralizer (Y : Set G) := by
-  intro a ha
-  rw [mem_centralizer_iff]
-  intro b hb
-  let := IsCyclic.commGroup (α := Y)
-  exact congrArg Subtype.val (mul_comm (⟨b, hb⟩ : Y) ⟨a, ha⟩)
-
 theorem map_le_centralizer_map (φ : C →* G) {Y D : Subgroup C}
     (h : Y ≤ centralizer (D : Set C)) : Y.map φ ≤ centralizer (D.map φ : Set G) := by
   rintro _ ⟨y, hy, rfl⟩
   rw [mem_centralizer_iff]
   rintro _ ⟨d, hd, rfl⟩
   rw [← map_mul, ← map_mul, mem_centralizer_iff.1 (h hy) d hd]
-
-omit [Group C] in
-theorem inSubgroup_layer_eq_self {D : Subgroup G} (hD : CFSG.IsQuasisimple D) :
-    inSubgroup layer D = D := by
-  have htop : layer D = ⊤ := by
-    refine eq_top_iff.2 (CFSG.LocalCores.component_le_layer ⟨?_, IsSubnormal.top⟩)
-    exact CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hD
-  rw [inSubgroup, htop, ← MonoidHom.range_eq_map, range_subtype]
 
 omit [Group C] in
 theorem inSubgroup_layer_sup_eq {Y D : Subgroup G}
@@ -232,7 +217,7 @@ private theorem c3PerpRoots_eq_c3LeviRoots : c3PerpRoots = c3LeviRoots := by
   ext γ
   rw [mem_c3PerpRoots_iff, mem_c3LeviRoots]
 
-private theorem mem_C3Levi_iff_mem_c3PerpLevi {x : adjointGroup .F4 K} :
+public theorem mem_C3Levi_iff_mem_c3PerpLevi {x : adjointGroup .F4 K} :
     x ∈ C3Levi K ↔ (x : ModGL .F4 K) ∈ c3PerpLevi K := by
   rw [mem_C3Levi_iff, c3PerpLevi, c3PerpRoots_eq_c3LeviRoots]
 
@@ -335,8 +320,8 @@ theorem neighbour_standard [Finite G] (hL : standardComponentIsStandard L) {t : 
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := one_le_of_natCard_eq_two_pow hKc
   have hDq : CFSG.Open.IsQuasisimple D := hDe ▸ isQuasisimple_open_map_C3Levi e
   exact standard_inheritance_of_forall_fix_eq_one hL htC ht hK htX hD hDq
@@ -394,8 +379,8 @@ theorem neighbour_standard_of_centralizer_eq_sup [Finite G] (hL : standardCompon
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   refine neighbour_standard hL htC ht hK hKc e htX hYD hYodd ?_ hDe ?_
   · rw [hX, map_subgroupOf_map_symm, hA]
   · rw [hX, inSubgroup_layer_inf_centralizer_map_symm e hA hYD hYc isQuasisimple_C3Levi, hDe]

@@ -204,7 +204,7 @@ theorem psl_LUGood {n : ℕ} {K : Type} [Field K] [Finite K] (hn : 3 ≤ n) {p :
     have h1 := card_le_mul_card_inf_inner_of_le hn hp D hD hle
     rw [hinn, Subgroup.card_bot, hc] at h1
     nlinarith [hp.two_le]
-  obtain ⟨x, hxD, hxL⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨x, hxD, hxL⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hx1 : x ≠ 1 := fun h => hxL (by rw [h]; exact one_mem _)
   have hxp : x ^ p = 1 := hD.2 x hxD
   have hord : orderOf x = p := orderOf_eq_prime hxp hx1

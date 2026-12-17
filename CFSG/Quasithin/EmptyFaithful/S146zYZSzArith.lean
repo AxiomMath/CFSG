@@ -2,24 +2,15 @@ module
 
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin.S146zY.SzNoFive
 
-theorem two_pow_odd_mod_five (a : ℕ) :
-    2 ^ (2 * a + 1) % 5 = 2 ∨ 2 ^ (2 * a + 1) % 5 = 3 := by
-  induction a with
-  | zero => norm_num
-  | succ n ih =>
-    have h : 2 ^ (2 * (n + 1) + 1) = 2 ^ (2 * n + 1) * 4 := by ring
-    rw [h]
-    generalize 2 ^ (2 * n + 1) = x at ih ⊢
-    omega
-
 theorem not_five_dvd_sq_mul_pred (a : ℕ) :
     ¬ 5 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) := by
-  have h := two_pow_odd_mod_five a
+  have h := two_pow_two_mul_add_one_mod_five a
   generalize 2 ^ (2 * a + 1) = q at h ⊢
   intro hd
   rcases (Nat.Prime.dvd_mul Nat.prime_five).1 hd with h1 | h1

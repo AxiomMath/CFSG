@@ -41,7 +41,7 @@ theorem ff_of_altBlock6
   have hFF := FFa.isFFModule_autOn_of_altBlock hblk c.V_le_blockU c.LH_le_normalizer_V
     c.hypC28.V_ne hVZ
   refine ⟨this, B1Red.isFFModule_mono ?_ hFF⟩
-  exact T4213N.autOn_le_of_acts c.sup_le_normalizer_V fun a ha =>
+  exact Vol2.Ch10.SecC.autOn_le_of_acts c.sup_le_normalizer_V fun a ha =>
     ⟨a, (((perfectCore_le _).trans inf_le_left).trans le_sup_left) ha, fun _ _ => rfl⟩
 
 end Conf4212

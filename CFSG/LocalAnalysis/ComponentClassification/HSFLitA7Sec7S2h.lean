@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7S2g
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -68,11 +72,11 @@ theorem S₂_le_normalizer_Q₂₀ : C.S₂ ≤ normalizer (C.Q₂₀ : Set X) :
 theorem t_mem_S₂ : S.t ∈ C.S₂ := C.Q₁_le_S₂ C.t_mem_Q₁
 
 theorem t_not_mem_Q₂₀ : S.t ∉ C.Q₂₀ := fun h => C.ne_one_k (by
-  have h1 := C.Q₂₀_F h (mem_sup_right (mem_zpowers C.v'))
+  have h1 := C.Q₂₀_F h (Subgroup.mem_sup_right (mem_zpowers C.v'))
   rw [C.t_v'] at h1
   simpa using h1)
 
-theorem t_y : S.t * C.F.yF * S.t⁻¹ = C.F.yF := conj_eq_of_comm (C.t_comm_E0 C.y_mem_E0)
+theorem t_y : S.t * C.F.yF * S.t⁻¹ = C.F.yF := conj_of_comm (C.t_comm_E0 C.y_mem_E0)
 
 theorem card_S₂_eq : Nat.card C.S₂ = 4 * Nat.card C.Q₂₀ := by
   have hQt : C.Q₂₀ ⊔ zpowers S.t ≤ C.S₂ := sup_le inf_le_left (zpowers_le.mpr C.t_mem_S₂)
@@ -81,20 +85,20 @@ theorem card_S₂_eq : Nat.card C.S₂ = 4 * Nat.card C.Q₂₀ := by
   have hfixy : ∀ x ∈ C.Q₂₀ ⊔ zpowers S.t, x * C.F.yF * x⁻¹ = C.F.yF := by
     intro x hx
     rcases mem_or_of_mem_sup_zpowers (C.S₂_le_normalizer_Q₂₀ C.t_mem_S₂) ht2 hx with h | h
-    · exact C.Q₂₀_F h (mem_sup_left C.y_mem_E0)
+    · exact C.Q₂₀_F h (Subgroup.mem_sup_left C.y_mem_E0)
     · rw [show x = x * S.t⁻¹ * S.t by group, show x * S.t⁻¹ * S.t * C.F.yF * (x * S.t⁻¹ * S.t)⁻¹ =
         (x * S.t⁻¹) * (S.t * C.F.yF * S.t⁻¹) * (x * S.t⁻¹)⁻¹ by group, C.t_y,
-        C.Q₂₀_F h (mem_sup_left C.y_mem_E0)]
+        C.Q₂₀_F h (Subgroup.mem_sup_left C.y_mem_E0)]
   have hu2 : C.D₁.u ^ 2 ∈ C.Q₂₀ ⊔ zpowers S.t := by
     rw [pow_two, C.u_mul_u]; exact one_mem _
   have huN : C.D₁.u ∈ normalizer ((C.Q₂₀ ⊔ zpowers S.t : Subgroup X) : Set X) := by
     refine mem_normalizer_of_map_le ?_
     rw [map_le_iff_le_comap]
-    refine sup_le (fun x hx => mem_sup_left (C.conj_Q₂₀ C.u_mem_S₂ hx)) (zpowers_le.mpr ?_)
+    refine sup_le (fun x hx => Subgroup.mem_sup_left (C.conj_Q₂₀ C.u_mem_S₂ hx)) (zpowers_le.mpr ?_)
     rw [mem_comap]
     show C.D₁.u * S.t * C.D₁.u⁻¹ ∈ C.Q₂₀ ⊔ zpowers S.t
-    rw [conj_eq_of_comm (C.u_comm_B t_mem_B)]
-    exact mem_sup_right (mem_zpowers _)
+    rw [conj_of_comm (C.u_comm_B t_mem_B)]
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have huQ : C.D₁.u ∉ C.Q₂₀ ⊔ zpowers S.t := fun h => by
     have h1 := hfixy _ h
     rw [C.u_y] at h1
@@ -109,7 +113,7 @@ theorem card_S₂_eq : Nat.card C.S₂ = 4 * Nat.card C.Q₂₀ := by
       · refine ⟨s * C.D₁.u⁻¹, mul_mem hs (inv_mem C.u_mem_S₂), ?_, Or.inr (by group)⟩
         have e : C.D₁.u⁻¹ * C.F.yF * C.D₁.u⁻¹⁻¹ = S.z * C.F.yF := by rw [C.u_inv]; exact C.u_y
         rw [show s * C.D₁.u⁻¹ * C.F.yF * (s * C.D₁.u⁻¹)⁻¹ =
-          s * (C.D₁.u⁻¹ * C.F.yF * C.D₁.u⁻¹⁻¹) * s⁻¹ by group, e, conj_mul_eq,
+          s * (C.D₁.u⁻¹ * C.F.yF * C.D₁.u⁻¹⁻¹) * s⁻¹ by group, e, conj_mul_eq_mul_conj,
           C.S₂_z hs, h, ← mul_assoc, zz S, one_mul]
     obtain ⟨s'', hs'', hsv⟩ : ∃ s'' ∈ C.Q₂₀, s' = s'' ∨ s' = s'' * S.t := by
       rcases C.S₂_v' hs' with h | h
@@ -121,11 +125,11 @@ theorem card_S₂_eq : Nat.card C.S₂ = 4 * Nat.card C.Q₂₀ := by
             C.t_y, hy']
         · rw [show s' * S.t⁻¹ * C.v' * (s' * S.t⁻¹)⁻¹ = s' * (S.t⁻¹ * C.v' * S.t) * s'⁻¹ by group,
             t_inv S, show S.t * C.v' * S.t = S.t * C.v' * S.t⁻¹ by rw [t_inv S], C.t_v',
-            conj_mul_eq, C.S₂_k hs', h, ← mul_assoc, C.kk, one_mul]
-    have hs''Q : s'' ∈ C.Q₂₀ ⊔ zpowers S.t ⊔ zpowers C.D₁.u := mem_sup_left (mem_sup_left hs'')
+            conj_mul_eq_mul_conj, C.S₂_k hs', h, ← mul_assoc, C.kk, one_mul]
+    have hs''Q : s'' ∈ C.Q₂₀ ⊔ zpowers S.t ⊔ zpowers C.D₁.u := Subgroup.mem_sup_left (Subgroup.mem_sup_left hs'')
     have ht : S.t ∈ C.Q₂₀ ⊔ zpowers S.t ⊔ zpowers C.D₁.u :=
-      mem_sup_left (mem_sup_right (mem_zpowers _))
-    have hu : C.D₁.u ∈ C.Q₂₀ ⊔ zpowers S.t ⊔ zpowers C.D₁.u := mem_sup_right (mem_zpowers _)
+      Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+    have hu : C.D₁.u ∈ C.Q₂₀ ⊔ zpowers S.t ⊔ zpowers C.D₁.u := Subgroup.mem_sup_right (mem_zpowers _)
     rcases hsu with rfl | rfl <;> rcases hsv with rfl | rfl
     · exact hs''Q
     · exact mul_mem hs''Q ht
@@ -216,7 +220,7 @@ theorem not_conjTo_of_mem_Q₂₀ {j : X} (hj : j ∈ C.Q₂₀) : ¬ ConjTo S.t
     have hAj : A ≤ centralizer ({j} : Set X) := by
       intro a ha
       rw [mem_centralizer_singleton_iff]
-      exact hel.comm a ha j (mem_sup_right (mem_zpowers j))
+      exact hel.comm a ha j (Subgroup.mem_sup_right (mem_zpowers j))
     have hcardA : Nat.card A = 32 := by
       rw [hA, card_sup_zpowers_eq hjN hj2F hjF, C.card_Fv]
     exact not_conjTo_of_elem hel hAj (by rw [hcardA]) hc
@@ -225,7 +229,7 @@ theorem inv_cases_q {q a : X} (hqN : q ∈ normalizer (C.D₁.Q₁ : Set X)) (hq
     q * f * q⁻¹ = f) (hq2 : q ^ 2 ∈ C.E₀) {g : X} (hg : g ∈ C.D₁.Q₁)
     (hc : C.Cong (q * g * q⁻¹) (C.v' * g)) (ha : a ∈ C.D₁.Q₁) (hj : (q * a) ^ 2 = 1) :
     a * C.v' = C.v' * a := by
-  have hqE : ∀ e ∈ C.E₀, q * e * q⁻¹ = e := fun e he => hqF e (mem_sup_left he)
+  have hqE : ∀ e ∈ C.E₀, q * e * q⁻¹ = e := fun e he => hqF e (Subgroup.mem_sup_left he)
   have hcong : C.Cong (q * a * q⁻¹) a := by
     refine C.cong_def.mpr ?_
     have e1 : q * a * q⁻¹ * a⁻¹ = (q ^ 2)⁻¹ * (a ^ 2)⁻¹ := by
@@ -295,7 +299,7 @@ theorem inv_cases_Q₂ {j : X} (hj : j ∈ C.S₂) (hy : j * C.F.yF * j⁻¹ = C
     rw [show w * a * C.D₁.u * C.F.yF * (w * a * C.D₁.u)⁻¹ =
       w * (a * (C.D₁.u * C.F.yF * C.D₁.u⁻¹) * a⁻¹) * w⁻¹ by group, C.u_y,
       C.conj_eq_of_mem_Q₁ ha (mul_mem C.z_mem_E0 C.y_mem_E0),
-      C.W_F hw (mem_sup_left (mul_mem C.z_mem_E0 C.y_mem_E0))] at hy
+      C.W_F hw (Subgroup.mem_sup_left (mul_mem C.z_mem_E0 C.y_mem_E0))] at hy
     exact S.z_ne_one (by simpa using hy)
 
 theorem Q₁_le_of_conjTo {H : Subgroup X} (hH : ∀ c ∈ C.D₁.Q₁, ConjTo S.t c → c ∈ H) :

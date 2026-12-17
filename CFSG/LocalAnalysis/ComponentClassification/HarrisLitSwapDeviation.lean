@@ -18,14 +18,6 @@ private theorem conj_conj_eq_conj_conj {c t x : G} (hct : c * t = t * c) :
     MulAut.conj t (MulAut.conj c x) = MulAut.conj c (MulAut.conj t x) := by
   rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← map_mul, ← map_mul, hct]
 
-private theorem map_conj_map_conj_eq_self {t : G} (ht : t ^ 2 = 1) (K : Subgroup G) :
-    (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have hcomp : (MulAut.conj t).toMonoidHom.comp (MulAut.conj t).toMonoidHom =
-      MonoidHom.id G :=
-    MonoidHom.ext fun x => conj_conj_of_sq_eq_one ht x
-  rw [hcomp, Subgroup.map_id]
-
 private theorem range_swapDiag_le_sup (K : Subgroup G) (t : G)
     (hc : K ≤ centralizer ((K.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G)) :
     (swapDiag K t hc).range ≤ K ⊔ K.map (MulAut.conj t).toMonoidHom := by
@@ -122,7 +114,7 @@ theorem mul_mem_centralizer_of_map_conj_eq_map {P : Subgroup G} {t c : G} (ht : 
   have hmap : P.map (MulAut.conj (t * c)).toMonoidHom = P := by
     rw [map_mul]
     change P.map ((MulAut.conj t).toMonoidHom.comp (MulAut.conj c).toMonoidHom) = P
-    rw [← Subgroup.map_map, hcP, map_conj_map_conj_eq_self ht P]
+    rw [← Subgroup.map_map, hcP, map_conj_map_conj_of_sq_eq_one ht P]
   have hct' : (t * c) * t = t * (t * c) := by
     rw [mul_assoc, hct]
   have hcK' : t * c ∈ centralizer ((swapDiag P t hc).range : Set G) := by
@@ -231,13 +223,13 @@ theorem eq_or_eq_map_of_range_swapDiag_eq [Finite G] {X P Q : Subgroup G} {t : G
     intro hEq
     apply hcon.2
     have h := congrArg (fun H : Subgroup G => H.map (MulAut.conj t).toMonoidHom) hEq
-    rwa [map_conj_map_conj_eq_self ht Q] at h
+    rwa [map_conj_map_conj_of_sq_eq_one ht Q] at h
   have hQt_ne_Pt : Q.map (MulAut.conj t).toMonoidHom ≠
       P.map (MulAut.conj t).toMonoidHom := by
     intro hEq
     apply hcon.1
     have h := congrArg (fun H : Subgroup G => H.map (MulAut.conj t).toMonoidHom) hEq
-    rwa [map_conj_map_conj_eq_self ht Q, map_conj_map_conj_eq_self ht P] at h
+    rwa [map_conj_map_conj_of_sq_eq_one ht Q, map_conj_map_conj_of_sq_eq_one ht P] at h
   have hPQ : P ≤ centralizer (Q : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp
       (CFSG.CGT.PushingUpLit.CGT6.Nine7.commute_of_isCompIn_ne hP hQ (Ne.symm hcon.1))

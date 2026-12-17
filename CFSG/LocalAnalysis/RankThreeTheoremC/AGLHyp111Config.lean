@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Oracles
 public import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.CharacterTheory.Semidihedral.PrimeOrderCyclicConfinementLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.RankThreeCoreUniqueness.Helpers
 open CFSG.PreuniquenessRankFour.Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem {X : Type*} [Group X] [Finite X] {S : Subgroup X} {g : X}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    simpa using h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem fusionIsSylowIn_map_conj {X : Type*} [Group X] {q : ℕ} {S W : Subgroup X} {k : X}
     (hk : k ∈ Subgroup.normalizer (W : Set X)) (hS : fusionIsSylowIn q S W) :
@@ -112,13 +105,13 @@ theorem cover_normalizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H Q R : Subgr
       (primeComplementCore_coprime p)
   have hQ'R' : Q' ≤ Subgroup.normalizer (R' : Set H) := by
     intro q hq
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     show ((q * x * q⁻¹ : H) : G) ∈ R
     push_cast
     exact (Subgroup.mem_normalizer_iff.mp (hQR hq) x).mp hx
   have hQ'W : Q' ≤ Subgroup.normalizer (W : Set H) := by
     intro q hq
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     have hw' : w ∈ ((R' ⊔ O : Subgroup H) : Set H) := hw
     rw [Subgroup.mul_normal R' O] at hw'
     obtain ⟨r, hr, o, ho, rfl⟩ := hw'
@@ -142,7 +135,7 @@ theorem cover_normalizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H Q R : Subgr
   intro kb hkb
   obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective O kb
   have hkW : k ∈ Subgroup.normalizer (W : Set H) := by
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     have hwC : π w ∈ Subgroup.centralizer (K : Set _) := hWC hw
     have hcomm : π k * π w = π w * π k := (Subgroup.mem_centralizer_iff.mp hwC (π k) hkb)
     have hker : (k * w * k⁻¹) * w⁻¹ ∈ O := by
@@ -164,7 +157,7 @@ theorem cover_normalizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H Q R : Subgr
   obtain ⟨o, ho, r, hr, hgor⟩ := hg'
   set h := o⁻¹ * k with hh
   have hhR : ((h : H) : G) ∈ Subgroup.normalizer (R : Set G) := by
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hxH : x ∈ H := hRH hx
     have hx' : (⟨x, hxH⟩ : H) ∈ R' := hx
     have hmem : k * ⟨x, hxH⟩ * k⁻¹ ∈ R'.map (MulAut.conj (g : H)).toMonoidHom := by
@@ -228,7 +221,7 @@ theorem star_of_pair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M H Q R : Subgrou
     intro htop
     exact hSR (le_antisymm (Subgroup.subgroupOf_eq_top.mp htop) hRS)
   have : Group.IsNilpotent S := hS2.isNilpotent
-  obtain ⟨x, hxN, hxR⟩ := _root_.IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxR⟩ := _root_.exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (R.subgroupOf S) (lt_top_iff_ne_top.mpr hlt))
   have hmapR : (R.subgroupOf S).map S.subtype = R := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hRS]
@@ -315,7 +308,7 @@ theorem eq_of_factor {M H₁ H₂ U : Subgroup G} (hM : IsTwoLocal M) (hH₁ : G
     exact ⟨u, hu, by simp⟩
   have hDV : H₁ ⊔ H₂ ≤ Subgroup.normalizer (V : Set G) := by
     intro e he
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     refine Subgroup.iSup_induction (fun d : (H₁ ⊔ H₂ : Subgroup G) =>
       U.map (MulAut.conj (d : G)).toMonoidHom) (C := fun x => e * x * e⁻¹ ∈ V) hx ?_ ?_ ?_
     · intro d x hx

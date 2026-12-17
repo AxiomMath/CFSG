@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.Sporadic.HeldB.AllFixed
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.ClassicalInvolution.SubnormalClosure
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -29,7 +31,7 @@ theorem pPrimeCore_le_center_of_catalog (hU : CatalogueU.CatalogAlmostSimpleUnba
   classical
   obtain ⟨a, ha, hJa⟩ := hJ
   set S := Open.genFittingFStar G with hSdef
-  have : S.Normal := ClassicalInvolution.genFittingFStar_normal G
+  have : S.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have : IsSimpleGroup ↥S := hS
   have hC : centralizer (S : Set G) = ⊥ :=
     CatalogueRelativeB.simple_self_centralizing_centralizer_eq_bot S hnab
@@ -37,7 +39,7 @@ theorem pPrimeCore_le_center_of_catalog (hU : CatalogueU.CatalogAlmostSimpleUnba
   by_cases hO : CFSG.oddCore ↥(centralizer ({a} : Set G)) = ⊥
   ·
     have hO' : pPrimeCore 2 ↥(centralizer ({a} : Set G)) = ⊥ := by
-      rw [← oddCore_eq_pPrimeCore_two]
+      rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact hO
     have h1 := pPrimeCore_eq_bot_of_isSubnormal hO' hJa.2.1
     have h2 := pPrimeCore_map_iso 2 (subgroupOfEquivOfLe hJa.1)
@@ -78,13 +80,13 @@ theorem pPrimeCore_le_center_of_catalog (hU : CatalogueU.CatalogAlmostSimpleUnba
         θ _ (hP2 ha))
   ·
     set H : Subgroup G := S ⊔ zpowers a with hH
-    have haH : a ∈ H := mem_sup_right (mem_zpowers a)
+    have haH : a ∈ H := Subgroup.mem_sup_right (mem_zpowers a)
     have hSH : S ≤ H := le_sup_left
     have : (S.subgroupOf H).Normal := Subgroup.normal_subgroupOf
     let eSH : ↥(S.subgroupOf H) ≃* ↥S := subgroupOfEquivOfLe hSH
     have : IsSimpleGroup ↥(S.subgroupOf H) := eSH.isSimpleGroup
     have hmH : Blueprint.LieModel ↥(S.subgroupOf H) .PSL 3 2 2 :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eSH.symm hm
+      Blueprint.LieModel.of_mulEquiv eSH.symm hm
     have hidx : (S.subgroupOf H).index ≤ 2 := by
       have h1 : (S.subgroupOf H).index = S.relIndex (zpowers a) :=
         Subgroup.relIndex_sup_left (zpowers a) S

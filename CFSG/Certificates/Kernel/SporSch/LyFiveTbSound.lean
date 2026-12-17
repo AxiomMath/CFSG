@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.SporSch.LyFiveTb
 public import CFSG.RankThree.Native.LyFiveImagesInputs
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import Certificates.Kernel.SporSch.Ly.BS18009
 
 public section
 
@@ -121,10 +123,6 @@ theorem red_mul4K_key {m y : Nat} (T k : Nat) (h : key48 T k = mul4K m y) : Red 
 
 theorem red_id4K : ∀ t < 16, dig8 id4K t < 5 := by decide
 
-theorem andOf {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact absurd h Bool.false_ne_true
-
 theorem fold_push {α : Type} (f : Nat → Array α → α) :
     ∀ n, (Nat.fold n (fun k _ acc => acc.push (f k acc)) #[]).size = n
   | 0 => by rw [Nat.fold_zero]; rfl
@@ -143,11 +141,6 @@ theorem fold_push_get {α : Type} [Inhabited α] (f : Nat → Array α → α) :
       exact fold_push_get f n k h
     · rw [getElem!_pos _ k (by rw [Array.size_push]; omega)]
       simp [Array.getElem_push, hs]
-
-theorem unpack_get {n w P i : Nat} (hi : i < n) :
-    (CFSG.KS.Raw.unpack n w P)[i]! = pg w (mask w) P i := by
-  unfold CFSG.KS.Raw.unpack
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem tbArr_eq {G0 G1 PAR GEN KS : Nat} (hA : fiveArr4 lyFiveAbar = dec G0)
     (hB : fiveArr4 lyFiveBbar = dec G1) (hI : fiveArr4 1 = dec id4K)
@@ -173,11 +166,11 @@ theorem tbArr_eq {G0 G1 PAR GEN KS : Nat} (hA : fiveArr4 lyFiveAbar = dec G0)
     · have hb : Nat.beq k 0 = false := Bool.eq_false_iff.mpr fun e => h0 (Nat.eq_of_beq_eq_true e)
       rw [hb] at h
       simp only at h
-      obtain ⟨h1, h2⟩ := andOf h
-      obtain ⟨h2, h3⟩ := andOf h2
+      obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+      obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
       have hpk := Nat.blt_eq.mp h1
-      have ep : lyFiveParArr[k]! = pg 12 (mask 12) PAR k := by rw [hP, unpack_get hk']
-      have eg : lyFiveGenArr[k]! = pg 12 (mask 12) GEN k := by rw [hG, unpack_get hk']
+      have ep : lyFiveParArr[k]! = pg 12 (mask 12) PAR k := by rw [hP, SporSch.unpack_getT hk']
+      have eg : lyFiveGenArr[k]! = pg 12 (mask 12) GEN k := by rw [hG, SporSch.unpack_getT hk']
       have es : ∀ acc, lyFiveTbStep k acc = fiveMul4 (fiveArr4 (if lyFiveGenArr[k]! = 1 then
           lyFiveBbar else lyFiveAbar)) acc[lyFiveParArr[k]!]! := fun acc => by
         unfold lyFiveTbStep
@@ -204,8 +197,8 @@ theorem red_key {G0 G1 PAR GEN KS : Nat} (htb : tbOK G0 G1 PAR GEN KS = true) {k
   · have hb : Nat.beq k 0 = false := Bool.eq_false_iff.mpr fun e => h0 (Nat.eq_of_beq_eq_true e)
     rw [hb] at h
     simp only at h
-    obtain ⟨-, h2⟩ := andOf h
-    obtain ⟨-, h3⟩ := andOf h2
+    obtain ⟨-, h2⟩ := SporSch.Pf.band_t h
+    obtain ⟨-, h3⟩ := SporSch.Pf.band_t h2
     exact red_mul4K_key KS k (Nat.eq_of_beq_eq_true h3)
 
 theorem key_injOn {SK RHO KS : Nat} (hs : sortOK SK RHO KS = true) :
@@ -216,7 +209,7 @@ theorem key_injOn {SK RHO KS : Nat} (hs : sortOK SK RHO KS = true) :
     intro i hi
     have h := hat i (by omega)
     unfold sortAt at h
-    obtain ⟨h1, -⟩ := andOf h
+    obtain ⟨h1, -⟩ := SporSch.Pf.band_t h
     have hb : Nat.blt (Nat.succ i) 2880 = true := Nat.blt_eq.mpr hi
     rw [hb] at h1
     exact Nat.blt_eq.mp h1
@@ -240,8 +233,8 @@ theorem key_injOn {SK RHO KS : Nat} (hs : sortOK SK RHO KS = true) :
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hv
     have h := hat i (Finset.mem_range.1 hi)
     unfold sortAt at h
-    obtain ⟨-, h2⟩ := andOf h
-    obtain ⟨h2, h3⟩ := andOf h2
+    obtain ⟨-, h2⟩ := SporSch.Pf.band_t h
+    obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
     exact Finset.mem_image.2 ⟨_, Finset.mem_range.2 (Nat.blt_eq.mp h2), Nat.eq_of_beq_eq_true h3⟩
   have hc1 := Finset.card_image_of_injOn hSinj
   have hc2 := Finset.card_le_card hsub

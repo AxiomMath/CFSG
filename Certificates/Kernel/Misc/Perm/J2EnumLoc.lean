@@ -56,7 +56,7 @@ theorem rNVL {k : ℕ} (hk : k < 720) : R cNVL.pts[k]! (lget NVP k) :=
 theorem inCa {t : Array ℕ} {p : ℕ} (ht : R t p) : inCert cCa t = memK 36 (lget CaP) p := by
   unfold inCert
   rw [any_congr_of_mem memCCa, ht.1]
-  exact any_eqA_unpack hw (certL_bound 36 2 CaP CaE CaR CaL).1
+  exact CFSG.KC.Misc.ArrEnum.any_eqA_unpack' hw (certL_bound 36 2 CaP CaE CaR CaL).1
     (certL_bound 36 2 CaP CaE CaR CaL).2.1 (fun i hi => (rCaL hi).2) ht.2
 
 theorem hO3 : o3Sets.size = 3 ∧ ∀ i < 3, o3Sets[i]! = unpack 1 9 (O3 i) :=

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCol
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFlip
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFull
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

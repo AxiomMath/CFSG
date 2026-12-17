@@ -307,3 +307,22 @@ theorem UFrame.exists_subgroup_normalizer (E : Subgroup (GL (Fin 4) F.K)) (hE : 
 end Transfer
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.UFrame
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {V₀ : Subgroup G} {V : Subgroup G} {hV : IsElemAbelian 2 V} {L : Subgroup G} (F : UFrame V₀ V hV L)
+
+omit [Finite G] in
+public theorem card_addSub (S : Subgroup (Vtil V₀ V hV)) : Nat.card (F.addSub S) = Nat.card S := by
+  refine Nat.card_congr ?_
+  exact
+    { toFun := fun x => ⟨F.ofVec x, (F.vec_mem_addSub S (F.ofVec x)).1 (by simp)⟩
+      invFun := fun w => ⟨F.vec w, (F.vec_mem_addSub S w).2 w.2⟩
+      left_inv := fun x => Subtype.ext (F.vec_ofVec x)
+      right_inv := fun w => Subtype.ext (F.ofVec_vec w) }
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.UFrame

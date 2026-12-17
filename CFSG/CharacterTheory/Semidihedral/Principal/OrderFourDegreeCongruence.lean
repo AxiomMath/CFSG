@@ -113,12 +113,12 @@ theorem trace_det_of_isInternal {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hb : ∀ x, g (b x) = c x.1 • b x := fun x => hg x.1 _ (hN.collectedBasis_mem _ x)
   have hmat : LinearMap.toMatrix b b g = Matrix.diagonal (fun x => c x.1) := by
     ext x y
-    rw [LinearMap.toMatrix_apply, hb, map_smul, b.repr_self, Finsupp.smul_apply,
+    rw [LinearMap.toMatrix_apply, hb, map_smul, b.repr_self, smul_apply,
       Finsupp.single_apply, Matrix.diagonal_apply]
     by_cases hxy : x = y
     · subst hxy
       simp
-    · simp [hxy, Ne.symm hxy]
+    · simp [hxy]
   constructor
   · rw [LinearMap.trace_eq_matrix_trace ℂ b, hmat, Matrix.trace_diagonal, Fintype.sum_sigma]
     simp [Finset.sum_const, Finset.card_univ]

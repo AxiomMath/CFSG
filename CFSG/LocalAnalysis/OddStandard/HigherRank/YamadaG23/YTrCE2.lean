@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
 public import CFSG.Quasithin.Background.G119Group
+import CFSG.Shared.Adapters.SpecialLinearPerfect
 
 public section
 

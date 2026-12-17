@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeSub
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,27 +73,6 @@ theorem TwoPTwo.commutator_mem_pCoreOf (h : TwoPTwo K S X p) {Y : Subgroup G} (h
   obtain ⟨n, hn⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₀ ⟨⁅y, r⁆, h1⟩
   exact h.mem_pCoreOf_of_mem_sup (hLXR h3) (n := n) (by simpa using congrArg Subtype.val hn)
 
-private theorem nineThree_inf_center_ne_bot {T U : Subgroup G} (hT : IsPGroup 2 T)
-    (hUT : U ≤ T) (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem nineThree_witness (h9 : Hyp9 V T)
     (h1 : ¬ normalizer (E3.wClos V 1 T : Set G) ≤ normalizer (V : Set G)) :
     ∃ b ∈ E3.cClos V 1 T, b ≠ 1 ∧
@@ -100,11 +80,11 @@ theorem nineThree_witness (h9 : Hyp9 V T)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hVnorm : (V.subgroupOf (normalizer (V : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).2 le_rfl
-  have hVp : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h9.hyp7.1
+  have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem h9.hyp7.1
   have hVT : V ≤ T := h9.sylow.le_of_normal Subgroup.le_normalizer hVnorm hVp
   have hVW : V ≤ E3.wClos V 1 T := E3.le_wClos_of_mQuot_le_self h9.hyp7.1 hVT le_rfl
     (k := 1) (by rw [E3.mQuot_self]; norm_num) (by have := h9.rk_gt; omega)
-  obtain ⟨h, hhN, hhM⟩ := IsConcreteLE.not_le_iff_exists.1 h1
+  obtain ⟨h, hhN, hhM⟩ := not_le_iff_exists_mem_notMem.1 h1
   have hW1h : conjSubgroup (E3.wClos V 1 T) h = E3.wClos V 1 T :=
     (conjSubgroup_eq_iff_mem_normalizer).2 hhN
   have hVhW1 : conjSubgroup V h ≤ E3.wClos V 1 T := by
@@ -122,7 +102,7 @@ theorem nineThree_witness (h9 : Hyp9 V T)
     rw [hVbot, Subgroup.card_bot] at h2
     omega
   have hb0ne : V ⊓ (E3.wClos V 1 T ⊓ centralizer (E3.wClos V 1 T : Set G)) ≠ ⊥ :=
-    nineThree_inf_center_ne_bot hW1two hVW hW1norm hVne
+    inf_center_ne_bot' hW1two hVW hW1norm hVne
   obtain ⟨⟨b₀, hb₀mem⟩, hb₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hb0ne
   have hb₀V : b₀ ∈ V := (Subgroup.mem_inf.1 hb₀mem).1
   have hb₀C : b₀ ∈ centralizer (E3.wClos V 1 T : Set G) := (Subgroup.mem_inf.1 hb₀mem).2.2

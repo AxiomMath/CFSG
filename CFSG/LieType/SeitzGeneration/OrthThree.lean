@@ -4,6 +4,9 @@ public import CFSG.LieType.SeitzGeneration.OrthSingular
 public import CFSG.LieType.SeitzGeneration.OrthPaired
 public import CFSG.RankThree.CentralCover.SteinbergBNOrthogonalRepeatedSummands
 public import CFSG.LieType.SeitzGeneration.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -421,7 +424,7 @@ theorem finrank_three_lines_le (hp : p.Prime) (hK : KernelLineData Q p E)
   have hfree : ∀ (L : Subgroup E), Nat.card L = p → a ∉ L → ∀ v ∈ lineSpace L, x v = v → v = 0 :=
     fun L hL haL v hv hfix => eq_zero_of_fixed_of_not_mem hp hK hL ha haL hv hfix
   have hstab : ∀ (L : Subgroup E), ∀ v ∈ lineSpace L, x v ∈ lineSpace L :=
-    fun L v hv => lineSpace_stable hK.comm L a hv
+    fun L v hv => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L a hv
   have hdisj : Disjoint C (lineSpace L₁ ⊔ lineSpace L₂ ⊔ lineSpace L₃) := by
     rw [Submodule.disjoint_def]
     intro v hvC hvU
@@ -568,13 +571,13 @@ theorem false_of_rankLE2_three (hQ : (polarBilin Q).Nondegenerate)
       (∀ t ∈ lineSpace L, polar Q u t = 0) → u = 0 := fun L hL => regular_lineSpace hK hL
   have hM2 : 2 ≤ finrank K (lineSpace M) :=
     two_le_finrank_of_fixedPointFree (T := (((n : E) : orthDerived Q) : V ≃ₗ[K] V))
-      (fun s hs => lineSpace_stable hK.comm M n hs) (hreg' M hM) hVM
+      (fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm M n hs) (hreg' M hM) hVM
       (orthDerived_le_orthogonalGroup Q ((n : E) : orthDerived Q).2) (p := 3) (by decide)
       (hpow3 n) (fun v hv hfix =>
         eq_zero_of_fixed_of_not_mem hp hK hM hn1' hnM hv hfix)
   have hN2 : 2 ≤ finrank K (lineSpace N) :=
     two_le_finrank_of_fixedPointFree (T := (((m : E) : orthDerived Q) : V ≃ₗ[K] V))
-      (fun s hs => lineSpace_stable hK.comm N m hs) (hreg' N hN) hVN
+      (fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm N m hs) (hreg' N hN) hVN
       (orthDerived_le_orthogonalGroup Q ((m : E) : orthDerived Q).2) (p := 3) (by decide)
       (hpow3 m) (fun v hv hfix =>
         eq_zero_of_fixed_of_not_mem hp hK hN hm1' hmN hv hfix)

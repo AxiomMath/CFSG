@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseIOneDefs
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RestTorus
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

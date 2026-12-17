@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.BabyMonster.RegTabTwin
-public import CFSG.Certificates.Kernel.BabyMonster.Three.All
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check2
 public import Certificates.Data.CFSGNative.MonsterB.Primes

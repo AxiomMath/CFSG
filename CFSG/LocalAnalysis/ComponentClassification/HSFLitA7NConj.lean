@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NTri
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -229,7 +231,7 @@ theorem no_conj_one (hε : D.ε = 0) (hs4 : R.s4 = 0) :
             _ = I.ki := by group
   have hC₁ : ∀ x ∈ D.C₁, ∀ y ∈ D.C₁, x * y = y * x := by
     intro x hx y hy
-    refine comm_of_mem_closure (fun a ha b hb => ?_) hx hy
+    refine closure_comm (fun a ha b hb => ?_) hx hy
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
     · rfl
@@ -243,7 +245,7 @@ theorem no_conj_one (hε : D.ε = 0) (hs4 : R.s4 = 0) :
       a * b = b * a := by
     intro a ha b hb
     rw [hcl] at ha hb
-    refine comm_of_mem_closure (fun x hx y hy => ?_) ha hb
+    refine closure_comm (fun x hx y hy => ?_) ha hb
     rcases hx with hx | hx <;> rcases hy with hy | hy
     · exact hQ x hx y hy
     · exact (D.C₁_comm R y hy x hx).symm
@@ -257,11 +259,11 @@ theorem no_conj_one (hε : D.ε = 0) (hs4 : R.s4 = 0) :
       intro g hg
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
       rcases hg with rfl | rfl
-      · exact mem_sup_left (I.E0_le_Q0 _ _ (subset_closure (by simp)))
-      · exact mem_sup_right (mem_zpowers _)
-    · exact sup_le le_sup_left (zpowers_le.mpr (mem_sup_right hc₁C))
+      · exact Subgroup.mem_sup_left (I.E0_le_Q0 _ _ (subset_closure (by simp)))
+      · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact sup_le le_sup_left (zpowers_le.mpr (Subgroup.mem_sup_right hc₁C))
   have hN : D.c₁ ∈ normalizer (S.Q0 I.yi I.ki D.w₁ D.w₂ : Set X) :=
-    mem_normalizer_of_conj_mem fun q hq => by
+    mem_normalizer_of_forall fun q hq => by
       rw [D.C₁_comm R _ hc₁C q hq, mul_inv_cancel_right]; exact hq
   have hc2 : D.c₁ ^ 2 ∈ S.Q0 I.yi I.ki D.w₁ D.w₂ :=
     (zpowers_le.mpr (I.E0_le_Q0 _ _ (subset_closure (by simp)))) D.c₁_sq_mem

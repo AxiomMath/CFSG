@@ -63,23 +63,11 @@ theorem srProp_of_sylow {Λ : Type*} [Group Λ] [Finite Λ] {T : Subgroup Λ} (h
     _ = y * ((y⁻¹ * w * y) * (y⁻¹ * x * y)) * y⁻¹ := by rw [hc]
     _ = w * x := by group
 
-theorem exists_orderOf_five_alternating_six :
-    ∃ c : alternatingGroup (Fin 6), orderOf c = 5 := by
-  have hnd : ([0, 1, 2, 3, 4] : List (Fin 6)).Nodup := by decide
-  have hcyc := List.isCycle_formPerm hnd (by decide)
-  have hsupp := List.support_formPerm_of_nodup _ hnd (by decide)
-  have hmem : ([0, 1, 2, 3, 4] : List (Fin 6)).formPerm ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup, hcyc.sign, hsupp]
-    decide
-  refine ⟨⟨_, hmem⟩, ?_⟩
-  rw [Subgroup.orderOf_mk, hcyc.orderOf, hsupp]
-  decide
-
 theorem exists_orderOf_five_alternating_seven :
     ∃ c : alternatingGroup (Fin 7), orderOf c = 5 := by
   have hnd : ([0, 1, 2, 3, 4] : List (Fin 7)).Nodup := by decide
   have hcyc := List.isCycle_formPerm hnd (by decide)
-  have hsupp := List.support_formPerm_of_nodup _ hnd (by decide)
+  have hsupp := List.supportFinset_formPerm_of_nodup _ hnd (by decide)
   have hmem : ([0, 1, 2, 3, 4] : List (Fin 7)).formPerm ∈ alternatingGroup (Fin 7) := by
     rw [Equiv.Perm.mem_alternatingGroup, hcyc.sign, hsupp]
     decide
@@ -109,7 +97,7 @@ theorem exists_orderOf_23_M23 : ∃ x : Carrier .M23, orderOf x = 23 := by
   refine ⟨(⟨m23Cycle.formPerm, hmem⟩ : ↥M23), ?_⟩
   have h : orderOf (⟨m23Cycle.formPerm, hmem⟩ : ↥M23) = 23 := by
     rw [Subgroup.orderOf_mk, (List.isCycle_formPerm (by decide) (by decide)).orderOf,
-      List.support_formPerm_of_nodup _ (by decide) (by decide)]
+      List.supportFinset_formPerm_of_nodup _ (by decide) (by decide)]
     decide
   exact h
 
@@ -136,7 +124,7 @@ theorem exists_orderOf_23_M24 : ∃ x : Carrier .M24, orderOf x = 23 := by
   refine ⟨(⟨m24Cycle.formPerm, hmem⟩ : ↥M24), ?_⟩
   have h : orderOf (⟨m24Cycle.formPerm, hmem⟩ : ↥M24) = 23 := by
     rw [Subgroup.orderOf_mk, (List.isCycle_formPerm (by decide) (by decide)).orderOf,
-      List.support_formPerm_of_nodup _ (by decide) (by decide)]
+      List.supportFinset_formPerm_of_nodup _ (by decide) (by decide)]
     decide
   exact h
 

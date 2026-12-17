@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Foote.E27.LocalBound
 public import CFSG.HardMathSupport.Foote.E27.PermCent
 public import CFSG.Quasithin.H13.KG14726COrd
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem e27AltSlice_of_bound
     Nat.card_congr (MulAut.congr e).toEquiv
   by_cases h6 : n = 6
   · subst h6
-    have h1 := CFSG.Quasithin.H13.KG14726.card_mulAut_alternatingGroup_six_dvd
+    have h1 := LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact.card_mulAut_alt_six_dvd
     rw [hcard] at hD
     have := dvd_trans (dvd_trans (by norm_num : 243 ∣ 3 ^ 5) hD) h1
     omega

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamVBBall
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RCoinc
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RInj
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3VBase
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -37,7 +38,7 @@ theorem mul_inv_mem_ballStab_one {x y : CosetGeom (A ⊔ B) A B}
       rw [stab_smul, stab_γ₁ (le_sup_right : B ≤ A ⊔ B)]
     rw [hA, hB] at ha hb
     rw [ballStab_smul, h.ballStab_one_γ₀_eq, mem_conjSub] at haQ hbQ ⊢
-    have h1 := GoldAmL3.mul_inv_mem_of_relIndex_eq_two h.gold.vertex_left.relIndex_pCoreOf_T
+    have h1 := mul_inv_mem_of_relIndex_eq_two h.gold.vertex_left.relIndex_pCoreOf_T
       ⟨mem_conjSub.mp ha.1, mem_conjSub.mp ha.2⟩ ⟨mem_conjSub.mp hb.1, mem_conjSub.mp hb.2⟩
       haQ hbQ
     have e : (g : D)⁻¹ * (a * b⁻¹) * g = ((g : D)⁻¹ * a * g) * ((g : D)⁻¹ * b * g)⁻¹ := by group
@@ -51,7 +52,7 @@ theorem mul_inv_mem_ballStab_one {x y : CosetGeom (A ⊔ B) A B}
       rw [stab_smul, stab_γ₁ (le_sup_right : B ≤ A ⊔ B)]
     rw [hA, hB] at ha hb
     rw [ballStab_smul, h.ballStab_one_γ₁_eq, mem_conjSub] at haQ hbQ ⊢
-    have h1 := GoldAmL3.mul_inv_mem_of_relIndex_eq_two h.gold.vertex_right.relIndex_pCoreOf_T
+    have h1 := mul_inv_mem_of_relIndex_eq_two h.gold.vertex_right.relIndex_pCoreOf_T
       ⟨mem_conjSub.mp ha.2, mem_conjSub.mp ha.1⟩ ⟨mem_conjSub.mp hb.2, mem_conjSub.mp hb.1⟩
       haQ hbQ
     have e : (g : D)⁻¹ * (a * b⁻¹) * g = ((g : D)⁻¹ * a * g) * ((g : D)⁻¹ * b * g)⁻¹ := by group
@@ -159,7 +160,7 @@ theorem exists_u (h : GoldHyp3 A B z V) :
   have hp := c.geo
   have hb := c.critDist_eq
   have hbt : vtype (p (m + 1)) = true := c.vtype_odd le_rfl c.even.add_one
-  obtain ⟨x₀, hx₀V, hx₀Q⟩ := IsConcreteLE.not_le_iff_exists.1 (c.crit' h)
+  obtain ⟨x₀, hx₀V, hx₀Q⟩ := not_le_iff_exists_mem_notMem.1 (c.crit' h)
   have hx₀b : x₀ ∈ stab (p (m + 1)) :=
     h.Vv_le_stab_A hb c.vtype_zero (by rw [hp 0 (m + 1) (Nat.zero_le _) le_rfl]; omega) hx₀V
   obtain ⟨u, hu, hnc⟩ : ∃ u ∈ Vv V (p (m + 1)), x₀ * u * x₀⁻¹ * u⁻¹ ∉ Zv z (p (m + 1)) := by

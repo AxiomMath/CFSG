@@ -100,7 +100,7 @@ theorem finrank_commSpace_le_four_of_fixW (X : Hyp10 S g t) (F : Frame X)
     rw [X.h4, ← hP, inf_comm P (Vt S g t)] at h2
     omega
   have hperp : LinearMap.BilinForm.orthogonal S.q.polarBilin (Wt S g t ⊔ P ⊔ Pc) = D := by
-    rw [orthogonal_sup_eq, orthogonal_sup_eq, orthogonal_Wt, hP, hPc,
+    rw [ClassicalGroups.Orthogonal.FramedPlanes.orthogonal_sup_eq_inf, ClassicalGroups.Orthogonal.FramedPlanes.orthogonal_sup_eq_inf, orthogonal_Wt, hP, hPc,
       orthogonal_clSub_Qa' X.H X.C, orthogonal_clSub_Qa' (X.H.mul k) (X.C.mul k)]
   have h3 := LinearMap.BilinForm.finrank_orthogonal S.q_nondegenerate (Wt S g t ⊔ P ⊔ Pc)
   rw [hperp] at h3

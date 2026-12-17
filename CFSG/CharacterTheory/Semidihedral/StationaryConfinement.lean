@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementPrime
 public import CFSG.CharacterTheory.Semidihedral.EscapingCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem stationary_confinement_of_escaping_centralizer
     hcentral hnc p f hp hpodd hf hq.le hmodel hcov
   have hJnorm : ∀ w ∈ Na, (localCentralizingLayer t).map (C t).subtype ≤
       Subgroup.normalizer (Subgroup.zpowers w : Set G) := fun w hw j hj =>
-    mem_normalizer_zpowers_of_commute (layer_commute_odd_core t _ hJN hj hw)
+    normalizer_zpowers_of_commute (layer_commute_odd_core t _ hJN hj hw)
   have hTI : ∀ g : G, g ∉ C t → Na ⊓ Na.map (MulAut.conj g).toMonoidHom = ⊥ := by
     intro g hg
     rw [eq_bot_iff]
@@ -92,8 +93,8 @@ theorem stationary_confinement_of_escaping_centralizer
     have hVA : Subgroup.closure ({t, e t} : Set G) ≤ A := by
       rw [Subgroup.closure_le]
       rintro x (rfl | rfl)
-      · exact mem_normalizer_zpowers_of_commute htv
-      · exact mem_normalizer_zpowers_of_commute hetv
+      · exact normalizer_zpowers_of_commute htv
+      · exact normalizer_zpowers_of_commute hetv
     obtain ⟨hsimple', hnonab', hcentral', hnc', -, -, -, -, hmodel'⟩ :=
       OrderedPairLocalTransport.original_layer_hypotheses_transport e t hnonab hcentral hnc
         p f hp hpodd hf hq.le hmodel

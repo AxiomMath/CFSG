@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S12Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,7 +39,7 @@ theorem s12_relCore_spec {X : Type*} [Group X] [Finite X] (p : ℕ) [Fact p.Prim
   have hne : F.Nonempty := ⟨⊥, hbot⟩
   have hdir : DirectedOn (· ≤ ·) F := by
     rintro Q₁ ⟨h1H, h1N, h1p⟩ Q₂ ⟨h2H, h2N, h2p⟩
-    exact ⟨Q₁ ⊔ Q₂, ⟨sup_le h1H h2H, s12_le_normalizer_sup h1N h2N,
+    exact ⟨Q₁ ⊔ Q₂, ⟨sup_le h1H h2H, le_normalizer_sup' h1N h2N,
       IsPGroup.to_sup_of_normal_right' h1p h2p (le_trans h1H h2N)⟩, le_sup_left, le_sup_right⟩
   have hmem : ∀ x, x ∈ s12RelCore p H ↔ ∃ Q ∈ F, x ∈ Q := fun x =>
     Subgroup.mem_sSup_of_directedOn hne hdir
@@ -60,7 +62,7 @@ theorem s12_relCore_spec {X : Type*} [Group X] [Finite X] (p : ℕ) [Fact p.Prim
           simpa using this
         rw [mem_normalizer_iff]
         intro y
-        rw [s12_mem_map_conj_iff, s12_mem_map_conj_iff]
+        rw [mem_map_conj_iff', mem_map_conj_iff']
         have e : k⁻¹ * (h * y * h⁻¹) * k =
             (k⁻¹ * h * k) * (k⁻¹ * y * k) * (k⁻¹ * h * k)⁻¹ := by group
         rw [e]
@@ -79,8 +81,6 @@ variable {G : Type u} [Group G] [Finite G] (S : Setting G)
   S.O3Xbar12 g ⊓ centralizer (S.O3Xbar12 g : Set S.O)
 
 variable {S}
-
-instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 theorem O3Xbar12_spec (g : G) :
     IsPGroup 3 (S.O3Xbar12 g) ∧ S.O3Xbar12 g ≤ S.Xbar12 g ∧

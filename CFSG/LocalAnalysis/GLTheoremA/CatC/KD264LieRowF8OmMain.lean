@@ -218,8 +218,8 @@ theorem kerOm_rational {K : Type} [Field K] [Finite K] {k : Subfield K} (hk : Na
     have hmaxE : ∀ E' : Subgroup (matrixProjectiveDerived (coordinateQuadMinus 4 k hn1 b c)),
         IsElemAbelian 3 E' → CFSG.Open.pRank 3 E' ≤ CFSG.Open.pRank 3 E := by
       intro E' hE'
-      obtain ⟨j, hj⟩ := om_exists_card_eq_pow hp hE
-      have h1 : CFSG.Open.pRank 3 E = j := om_pRank_eq_of_card hp hE hj
+      obtain ⟨j, hj⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
+      have h1 : CFSG.Open.pRank 3 E = j := HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hE hj
       have h2 : CFSG.Open.pRank 3 (⊤ : Subgroup (matrixProjectiveDerived
           (coordinateQuadMinus 4 k hn1 b c))) ≤ j := by
         by_contra hlt
@@ -239,7 +239,7 @@ theorem kerOm_model {S : Type} [Group S] [Finite S] (hM : StatedClassicalModel S
   have hn1 : 1 ≤ 4 := by norm_num
   have hAab : IsElemAbelian 3 A := hA.1
   have hnot : ¬ A ≤ innAutDerived S := hA.2.2.2.2.2
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hb3 : b ^ 3 = 1 := hAab.2 b hbA
   have hb1 : b ≠ 1 := fun h => hbout (h ▸ one_mem _)
   have hbo : IsOuterOfOrder 3 b := by

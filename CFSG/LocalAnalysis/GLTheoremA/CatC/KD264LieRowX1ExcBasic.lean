@@ -17,39 +17,6 @@ section Theta
 
 variable {Ω : Type} [Field Ω]
 
-theorem theta_zero' (ζ : Ωˣ) : DiagTorus.theta ζ 0 = 1 := by
-  simp [DiagTorus.theta]
-
-theorem theta_add' {ζ : Ωˣ} (hζ : ζ ^ 3 = 1) (a b : ZMod 3) :
-    DiagTorus.theta ζ (a + b) = DiagTorus.theta ζ a * DiagTorus.theta ζ b := by
-  unfold DiagTorus.theta
-  rw [ZMod.val_add, ← pow_add]
-  exact (pow_eq_pow_mod _ hζ).symm
-
-theorem theta_zpow' {ζ : Ωˣ} (hζ : ζ ^ 3 = 1) (a : ZMod 3) (n : ℤ) :
-    DiagTorus.theta ζ a ^ n = DiagTorus.theta ζ ((n : ZMod 3) * a) := by
-  let θ : Multiplicative (ZMod 3) →* Ωˣ :=
-    { toFun := fun a => DiagTorus.theta ζ (Multiplicative.toAdd a)
-      map_one' := theta_zero' ζ
-      map_mul' := fun _ _ => theta_add' hζ _ _ }
-  have h := map_zpow θ (Multiplicative.ofAdd a) n
-  rw [← ofAdd_zsmul, zsmul_eq_mul] at h
-  exact h.symm
-
-theorem theta_sum' {ζ : Ωˣ} (hζ : ζ ^ 3 = 1) {ι : Type*} (s : Finset ι) (f : ι → ZMod 3) :
-    DiagTorus.theta ζ (∑ i ∈ s, f i) = ∏ i ∈ s, DiagTorus.theta ζ (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [theta_zero']
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, theta_add' hζ, ih]
-
-theorem theta_injective' {ζ : Ωˣ} (hζ : orderOf ζ = 3) :
-    Function.Injective (DiagTorus.theta ζ) := by
-  intro a b h
-  unfold DiagTorus.theta at h
-  rw [pow_inj_mod, hζ, Nat.mod_eq_of_lt (ZMod.val_lt a), Nat.mod_eq_of_lt (ZMod.val_lt b)] at h
-  exact ZMod.val_injective 3 h
-
 end Theta
 
 section Character
@@ -66,13 +33,13 @@ theorem rootChar_thetaTupleG {ζ : Ωˣ} (hζ : ζ ^ 3 = 1) (u : Fin τ.rank →
     (x : Fin τ.rank → ℤ) :
     rootChar (thetaTupleG τ ζ u) x = DiagTorus.theta ζ (dotT u x) := by
   unfold rootChar dotT thetaTupleG
-  rw [theta_sum' hζ]
-  exact Finset.prod_congr rfl fun i _ => theta_zpow' hζ _ _
+  rw [DiagTorus.theta_sum hζ]
+  exact Finset.prod_congr rfl fun i _ => DiagTorus.theta_zpow hζ _ _
 
 theorem rootChar_thetaTupleG_eq_one_iff {ζ : Ωˣ} (hζ : ζ ^ 3 = 1) (hζ' : orderOf ζ = 3)
     (u : Fin τ.rank → ZMod 3) (γ : Fin τ.rank → ℤ) :
     rootChar (thetaTupleG τ ζ u) γ = 1 ↔ dotT u γ = 0 := by
-  rw [rootChar_thetaTupleG hζ, ← theta_zero' ζ, (theta_injective' hζ').eq_iff]
+  rw [rootChar_thetaTupleG hζ, ← DiagTorus.theta_zero ζ, (DiagTorus.theta_injective hζ').eq_iff]
 
 theorem thetaTupleG_pow_three {ζ : Ωˣ} (hζ : ζ ^ 3 = 1) (u : Fin τ.rank → ZMod 3)
     (i : Fin τ.rank) : thetaTupleG τ ζ u i ^ 3 = 1 := by

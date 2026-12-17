@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofD4
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofTransport
 public import CFSG.RankThree.PartTwo.Sec4.Item47CoreClosed
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -104,7 +105,7 @@ theorem exists_conj_mul_sigma (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 3)
     MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range with hI
   have hIn : I.Normal := ⟨fun d hd β => by
     obtain ⟨y, rfl⟩ := hd
-    exact ⟨β y, (mul_mulAutConj_mul_inv β y).symm⟩⟩
+    exact ⟨β y, (Fischer.mul_conj_mul_inv β y).symm⟩⟩
   have hgI : MulAut.conj g ∈ I := ⟨g, rfl⟩
   have hδ1 : δ ≠ 1 := by
     rintro rfl
@@ -150,14 +151,14 @@ theorem conj_normal_form {X : Type*} [Group X] {ρ β : MulAut X} {y : X} (hy : 
     rw [← MulAut.inv_apply, hyi]
   have hcomm : ∀ (γ : MulAut X) (z : X), γ z = z → γ * MulAut.conj z = MulAut.conj z * γ := by
     intro γ z hz
-    have h := mul_mulAutConj_mul_inv γ z
+    have h := Fischer.mul_conj_mul_inv γ z
     rw [hz] at h
     calc γ * MulAut.conj z = γ * MulAut.conj z * γ⁻¹ * γ := by group
       _ = MulAut.conj z * γ := by rw [h]
   refine ⟨⟨?_, hfix1⟩, ⟨?_, hfix2⟩⟩
-  · rw [hcomm _ _ hfix1, ← mul_mulAutConj_mul_inv β y]
+  · rw [hcomm _ _ hfix1, ← Fischer.mul_conj_mul_inv β y]
     group
-  · rw [← mul_mulAutConj_mul_inv β y⁻¹, map_inv]
+  · rw [← Fischer.mul_conj_mul_inv β y⁻¹, map_inv]
     group
 
 theorem autFix_inv {X : Type*} [Group X] (α : MulAut X) : Sec4.autFix α⁻¹ = Sec4.autFix α := by
@@ -197,7 +198,7 @@ theorem lang_cases (hL : KF82D4LangCoset) (hn : 1 ≤ n) (hK : Nat.card K = (2 ^
   · obtain ⟨β, y, hy, hy3, hβ⟩ := hL n K σ hK hσ g (hg ▸ hα3)
     exact hfin β y hy hy3 (Or.inl (hg.trans hβ))
   · have hinv : α⁻¹ = MulAut.conj (fieldActor σ σ g⁻¹) * fieldActor σ σ := by
-      rw [hg, mul_inv_rev, inv_inv, ← mul_mulAutConj_mul_inv (fieldActor σ σ) g⁻¹, map_inv]
+      rw [hg, mul_inv_rev, inv_inv, ← Fischer.mul_conj_mul_inv (fieldActor σ σ) g⁻¹, map_inv]
       group
     have h3 : (MulAut.conj (fieldActor σ σ g⁻¹) * fieldActor σ σ) ^ 3 = 1 := by
       rw [← hinv, inv_pow, hα3, inv_one]

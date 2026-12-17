@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFTorusA
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFSeries
 public import Mathlib.RingTheory.Artinian.Instances
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -32,13 +33,6 @@ private theorem polyAct_X_pow_TB (θ : MulAut V) (n : ℕ) (x : V) :
   unfold polyAct
   rw [map_pow, Polynomial.aeval_X]
   exact congrArg Additive.toMul (linOf_pow_apply_TB θ n x)
-
-omit [Finite V] [IsF2Space V] in
-private theorem pow_apply_mem_TB {θ : MulAut V} {M : Subgroup V} (hθ : ∀ x ∈ M, θ x ∈ M)
-    (n : ℕ) {x : V} (hx : x ∈ M) : (θ ^ n) x ∈ M := by
-  induction n with
-  | zero => simpa only [pow_zero, MulAut.one_apply] using hx
-  | succ n ih => rw [pow_succ', MulAut.mul_apply]; exact hθ _ ih
 
 omit [Finite V] in
 theorem polyAct_add (θ : MulAut V) (p q : Polynomial (ZMod 2)) (x : V) :
@@ -101,7 +95,7 @@ theorem polyAct_mem {θ : MulAut V} {M : Subgroup V} (hθ : ∀ x ∈ M, θ x �
       rw [Polynomial.monomial_zero_right, h0]
       exact M.one_mem
     · rw [← Polynomial.X_pow_eq_monomial, polyAct_X_pow_TB]
-      exact pow_apply_mem_TB hθ n hx
+      exact sxidiv_pow_mem hθ n hx
 
 omit [Finite V] in
 private theorem exists_annihilator_gen (θ : MulAut V) (x : V) :
@@ -182,12 +176,6 @@ private theorem Y_mono {D : Subgroup (MulAut V)} (U : Subgroup V) {i j : ℕ} (h
   have hmono : Monotone (socleSeries D) := monotone_nat_of_le_succ (socleSeries_le_succ D)
   intro w hw
   exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hw).1, hmono h (Subgroup.mem_inf.mp hw).2⟩
-
-omit [IsF2Space V] in
-private theorem EE_apply_TB {c : ℕ} {Θi : Fin c → Subgroup (MulAut V)} (x : V) :
-    EE Θi x = ∏ i, avgMap (Θi i) x := by
-  unfold EE
-  exact MonoidHom.finsetProd_apply _ _ _
 
 omit [IsF2Space V] in
 private theorem avgMap_comm_of_comm {Θ' : Subgroup (MulAut V)} {θ : MulAut V}
@@ -332,7 +320,7 @@ theorem layerQ {L D Θ : Subgroup (MulAut V)} {U : Subgroup V} {c : ℕ}
   have hDΘ : ∀ d ∈ D, ∀ θ ∈ Θ, d * θ = θ * d := fun d hd θ hθ => hDL d hd θ (hΘL hθ)
   have hEEd : ∀ d ∈ D, ∀ y : V, EE Θi (d y) = d (EE Θi y) := by
     intro d hd y
-    rw [EE_apply_TB, EE_apply_TB, map_prod]
+    rw [EE_apply_eq_prod, EE_apply_eq_prod, map_prod]
     exact Finset.prod_congr rfl fun i _ =>
       avgMap_comm_of_comm (Θ' := Θi i) (θ := d)
         (fun g hg => hDL d hd g (hΘL (hT.Θi_le i hg))) y

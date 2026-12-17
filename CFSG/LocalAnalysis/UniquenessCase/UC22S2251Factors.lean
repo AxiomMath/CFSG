@@ -10,6 +10,8 @@ import CFSG.RankThree.PartOne.S12.Sec1212Aut
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrigRank
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -75,7 +77,7 @@ theorem normalizes_factors_of_pGroup {X : Type} [Group X] [Finite X] {m : ℕ}
     apply hNb
     have h := hpow (p ^ e) j
     simpa only [hgpow, hmapOne, Equiv.Perm.one_apply] using h.symm
-  have hτp : IsPGroup p (zpowers τ) := P2251f.isPGroup_zpowers_of_pow hτpow
+  have hτp : IsPGroup p (zpowers τ) := RankThreeTheoremC.RankOneCent.OutFacts.isPGroup_zpowers hτpow
   have hτ1 : τ = 1 := by
     by_contra hne
     have hpd : p ∣ orderOf τ := by
@@ -87,7 +89,7 @@ theorem normalizes_factors_of_pGroup {X : Type} [Group X] [Finite X] {m : ℕ}
         using orderOf_dvd_natCard τ
     exact (Nat.not_le.2 hmp) ((hp.dvd_factorial).1 (hpd.trans hcard))
   intro j
-  apply CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   have h := hτ j
   rw [hτ1, Equiv.Perm.one_apply] at h
@@ -185,7 +187,7 @@ theorem not_sq_dvd_card_mulAut_bad {X : Type} [Group X] [Finite X]
     rw [Nat.card_congr (MulAut.congr e).toEquiv,
       ← Nat.card_congr (MulEquiv.ofBijective (MulAut.conj : Equiv.Perm (Fin 5) →*
         MulAut (Equiv.Perm (Fin 5))) CFSG.Monster.B.TwoA.sym5_conj_bijective).toEquiv]
-    have hcard : Nat.card (Equiv.Perm (Fin 5)) = 120 := P2251f.card_perm_fin_five
+    have hcard : Nat.card (Equiv.Perm (Fin 5)) = 120 := card_perm_five
     rw [hcard]
     intro h
     have hp10 : p ≤ 10 := by

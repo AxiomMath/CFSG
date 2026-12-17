@@ -8,6 +8,9 @@ import CFSG.RankThree.PartOne.AUTSL.FieldExt
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvBasic
 import CFSG.RankThree.CentralLiftU.UnitaryTorus
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P218c
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,33 +24,6 @@ open CFSG.Quasithin.H13.Sec53F.Unit (borelAutDiag_u5 borelBase_u5 hypSU_ext' hyp
 open CFSG.RankThree.CentralLiftU (tcoord coe_tcoord_of_diag hypSU_eq_of_diag)
 
 set_option linter.unusedSectionVars false
-
-private theorem u5_five_not_dvd {s : ℕ} (hs : Odd s) : ¬ 5 ∣ 2 ^ s - 1 := by
-  obtain ⟨k, rfl⟩ := hs
-  have h4 : ∀ k : ℕ, 4 ^ k % 5 = 1 ∨ 4 ^ k % 5 = 4 := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ]; omega
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h2]
-  have := h4 k
-  generalize 4 ^ k = X at this ⊢
-  omega
-
-private theorem u5_pow_add_one_dvd (n : ℕ) : 2 ^ n + 1 ∣ 2 ^ (2 * n) - 1 := by
-  have hfac : 2 ^ (2 * n) - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
-    have h : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    have e : 2 ^ (2 * n) = (2 ^ n) ^ 2 := by rw [← pow_mul, mul_comm]
-    rw [e]
-    generalize 2 ^ n = x at h ⊢
-    have h3 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ h
-    zify [h, h3]
-    ring
-  exact Dvd.intro_left _ hfac.symm
 
 private theorem u5_div_le_two {e : ℕ} (he : e ≠ 1) : 5 / e ≤ 2 := by
   rcases Nat.lt_or_ge e 2 with h | h
@@ -64,16 +40,6 @@ private theorem u5_orderOf_eq_two {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp
     rw [Nat.cast_sub hq, Nat.cast_one, sub_eq_zero] at h
     exact h
   rw [hq1, orderOf_neg_one, ZMod.ringChar_zmod_n, ite_eq_right hp2]
-
-private theorem u5_orderOf_ne_one {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q + 1) :
-    orderOf (-(q : ZMod p)) ≠ 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [Ne, orderOf_eq_one_iff, neg_eq_iff_add_eq_zero]
-  intro h
-  apply hpq
-  rw [← ZMod.natCast_eq_zero_iff]
-  push_cast
-  exact h
 
 private theorem u5_not_dvd_cofactor {r X : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hX : 1 ≤ X)
     (hrX : r ∣ X - 1) : ¬ r ∣ X ^ 10 * (X ^ 3 + 1) * (X ^ 2 + 1) * (X ^ 5 + 1) := by
@@ -106,7 +72,7 @@ private theorem u5_fieldAut_pow (τ : K ≃+* K) :
     ∃ j : ℕ, ∀ t ∈ hypTorus h 2 1, fieldAut h τ t = t ^ 2 ^ j := by
   have := h.finite
   have := h.charP
-  obtain ⟨j, hj⟩ := CFSG.RankThree.PartOne.AUTSL.exists_ringEquiv_eq_pow_two τ
+  obtain ⟨j, hj⟩ := Quasithin.RonanF13.ringEquiv_eq_frobenius τ
   refine ⟨j, fun t ht => ?_⟩
   obtain ⟨a, d, -, -, hm⟩ := ht
   apply hypSU_ext'
@@ -123,14 +89,6 @@ private theorem u5_coord_eq {t : ↥(hypTorus h 2 1)} {a : Fin 2 → Kˣ} {d : F
       Matrix (HypIndex 2 1) (HypIndex 2 1) K) = diagonal (torusEntries h a d)) :
     u5_coord h t = (a 0, a 1) :=
   Prod.ext (Units.ext (coe_tcoord_of_diag h 0 hm)) (Units.ext (coe_tcoord_of_diag h 1 hm))
-
-private theorem u5_torus_d {a : Fin 2 → Kˣ} {d : Fin 1 → Kˣ} (hp : torusRatio h a d = 1)
-    (k : Fin 1) : (d k : K) = (∏ i, (a i : K) / h.bar (a i))⁻¹ := by
-  rw [torusRatio] at hp
-  have := eq_inv_of_mul_eq_one_right hp
-  rw [Fin.prod_univ_one] at this
-  rw [Fin.fin_one_eq_zero k]
-  exact this
 
 private theorem u5_coord_injective : Function.Injective (u5_coord h) := by
   intro t t' htt'
@@ -174,7 +132,7 @@ private theorem u5_coord_surjective : Function.Surjective (u5_coord h) := by
 private noncomputable def u5_torusEquiv : ↥(hypTorus h 2 1) ≃* Kˣ × Kˣ :=
   MulEquiv.ofBijective (u5_coord h) ⟨u5_coord_injective h, u5_coord_surjective h⟩
 
-private theorem u5_card_torus : Nat.card ↥(hypTorus h 2 1) = (2 ^ (2 * n) - 1) ^ 2 := by
+public theorem u5_card_torus : Nat.card ↥(hypTorus h 2 1) = (2 ^ (2 * n) - 1) ^ 2 := by
   have := h.finite
   rw [Nat.card_congr (u5_torusEquiv h).toEquiv, Nat.card_prod, Nat.card_units, h.card, sq]
 
@@ -251,7 +209,7 @@ theorem uc22s218_u5_fieldBorelDiagData_model :
     have hc : Nat.Coprime (orderOf (g : ↥(hypSU h 2 1))) (Nat.gcd 5 (2 ^ n + 1)) := by
       rw [Subgroup.orderOf_coe, hg]
       exact Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 5 _)
-        ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 (u5_five_not_dvd hs)).symm
+        ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 (five_not_dvd_two_pow_sub_one hs)).symm
     refine ⟨hypProj h 2 1 g, ⟨g, g.2, rfl⟩, ?_⟩
     rw [u5_orderOf_proj h hc, Subgroup.orderOf_coe, hg]
 
@@ -433,7 +391,7 @@ theorem uc22s218_u5_pRank_le_two {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hY :
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp1 : ¬ p ∣ 2 ^ n + 1) :
     CFSG.Open.pRank p (⊤ : Subgroup Y) ≤ 2 := by
   rw [uc22s218_u5_pRank_eq_div hY hp hp2 hp1]
-  exact u5_div_le_two (u5_orderOf_ne_one hp (by exact_mod_cast hp1))
+  exact u5_div_le_two (uc22s218_u4_orderOf_ne_one hp (by exact_mod_cast hp1))
 
 theorem uc22s218_u5_pRank_eq_two {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hY : IsU5 Y n)
     {s r : ℕ} (hs : Odd s) (hsn : s ∣ n) (hr : r.Prime) (hrs : r ∣ 2 ^ s - 1) :
@@ -457,7 +415,7 @@ theorem uc22s218_u5_not_dvd_card_sylow {Y : Type} [Group Y] [Finite Y] {n : ℕ}
   have : Finite (hypPSU h 2 1) := finite_hypPSU_five h
   rw [← CFSG.ComponentClassification.AschbacherToolkit.Bender.card_sylow_eq_of_mulEquiv e 2]
   exact uc22s218_u5_model_not_dvd_card_sylow h hr (uc22p218c_ne_two_of_dvd hs.pos hrs)
-    (fun h5 => u5_five_not_dvd hs (h5 ▸ hrs)) (hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn))
+    (fun h5 => five_not_dvd_two_pow_sub_one hs (h5 ▸ hrs)) (hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn))
 
 theorem torusFacts218_U5 {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     (hY : IsU5 Y n) :
@@ -466,12 +424,12 @@ theorem torusFacts218_U5 {Y : Type} [Group Y] [Finite Y] {n : ℕ}
   torusFacts218_of_fieldBorelDiag (E := 2 ^ (2 * n) - 1) (uc22s218_u5_fieldBorelDiag hY)
     (fun hs hsn _ hrs =>
       ⟨hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 (Dvd.dvd.mul_left hsn 2)),
-        fun h5 => u5_five_not_dvd hs (h5.1 ▸ hrs)⟩)
+        fun h5 => five_not_dvd_two_pow_sub_one hs (h5.1 ▸ hrs)⟩)
     (fun _ _ hout => hout) (uc22s218_u5_torus hY)
     (fun hs hsn hr hrs => uc22s218_u5_pRank_eq_two hY hs hsn hr hrs)
     (fun hs hsn hr hrs => uc22s218_u5_not_dvd_card_sylow hY hs hsn hr hrs)
     (fun hp hp2 hout =>
-      uc22s218_u5_pRank_le_two hY hp hp2 (fun hd => hout (hd.trans (u5_pow_add_one_dvd n))))
+      uc22s218_u5_pRank_le_two hY hp hp2 (fun hd => hout (hd.trans (two_pow_add_one_dvd_two_pow_two_mul_sub_one n))))
 
 end Rank
 

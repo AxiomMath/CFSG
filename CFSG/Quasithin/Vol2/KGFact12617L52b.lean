@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFact12617L52a
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -147,24 +148,6 @@ variable {F : Type} [Field F]
 
 local notation "SLF" => Assembly.LowTwoRank.StatedSL 5 F
 local notation "ρ" => natRep (Assembly.LowTwoRank.StatedSL 5 F)
-
-theorem ringEquiv_apply_eq [Finite F] (hF : Nat.card F = 2) (σ : F ≃+* F) (c : F) : σ c = c := by
-  classical
-  have := Fintype.ofFinite F
-  have h01 : ∀ d : F, d = 0 ∨ d = 1 := by
-    intro d
-    by_contra h
-    push Not at h
-    have h3 : ({0, 1, d} : Finset F).card = 3 := by
-      rw [Finset.card_insert_of_notMem, Finset.card_pair h.2.symm]
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨zero_ne_one, fun h' => h.1 h'.symm⟩
-    have := Finset.card_le_univ ({0, 1, d} : Finset F)
-    rw [h3, ← Nat.card_eq_fintype_card, hF] at this
-    omega
-  rcases h01 c with rfl | rfl
-  · exact map_zero σ
-  · exact map_one σ
 
 theorem mem_statedSL [Finite F] (hF : Nat.card F = 2) (A : GL (Fin 5) F) :
     A ∈ Assembly.LowTwoRank.StatedSL 5 F := by

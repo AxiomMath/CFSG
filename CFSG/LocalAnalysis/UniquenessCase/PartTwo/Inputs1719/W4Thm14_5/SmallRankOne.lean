@@ -15,6 +15,9 @@ import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallRows
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -36,7 +39,7 @@ theorem o2Trivial_of_isIrrOn [Finite I] (hI : ∀ w : I, w ^ 2 = 1) {L : Subgrou
   intro P hPL hPn hP2
   obtain ⟨hlt, -, -, hJ⟩ := hirr
   have : Nontrivial I := by
-    obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 1, fun h => hv (h ▸ Subgroup.one_mem _)⟩⟩
   have hconj := (Subgroup.normal_subgroupOf_iff hPL).mp hPn
   have hst : StableUnder L (fixV P) := by
@@ -111,33 +114,10 @@ theorem nParam_eq_of_isSz {G : Type} [Group G] [Finite G]
   · exact absurd hSL3 (not_isSL3_of_isSz he')
   · exact absurd he' (not_isSz_of_isSp4 hSp4)
 
-theorem isSU3_of_mulEquiv {A B : Type} [Group A] [Group B] (φ : A ≃* B) {e : ℕ} (h : IsSU3 A e) :
-    IsSU3 B e :=
-  ⟨CFSG.Open.IsQuasisimple.of_mulEquiv φ.symm h.1,
-    LieModel.of_mulEquiv (QuotientGroup.congr _ _ φ (Subgroup.map_center_eq φ)) h.2⟩
-
-theorem center_eq_bot_of_isQuasisimple {A : Type} [Group A] [IsSimpleGroup A]
-    (hq : CFSG.Open.IsQuasisimple A) : center A = ⊥ := by
-  rcases (inferInstance : (center A).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have := hq.2.toNontrivial
-    have : Subsingleton (A ⧸ center A) := by
-      rw [h]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact not_nontrivial (A ⧸ center A) ‹_›
-
-theorem isSU3_of_isU3 {A : Type} [Group A] {e : ℕ} (hq : CFSG.Open.IsQuasisimple A)
-    (h : IsU3 A e) : IsSU3 A e := by
-  have := uc22p22r_lieModel_isSimple_classical (Or.inr (Or.inl rfl)) h
-  have hZ := center_eq_bot_of_isQuasisimple hq
-  exact ⟨hq, LieModel.of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm h⟩
-
 theorem nParam_eq_of_isSU3 {G : Type} [Group G] [Finite G] {L : Subgroup G} {e n : ℕ}
     (hO : CFSG.pCore 2 ↥L = ⊥) (he : IsSU3 ↥L e) (hn : NParam L n) : n = e := by
   let φ := bar2EquivOfPCore hO
-  have he' : IsSU3 (Bar2 L) e := isSU3_of_mulEquiv φ.symm he
+  have he' : IsSU3 (Bar2 L) e := UC22.uc22p20p_isSU3_of_mulEquiv φ.symm he
   have hcU : ∀ {A : Type} [Group A] {a : ℕ}, IsU3 A a → Nat.card A = ordTwistedA 2 (2 ^ a) :=
     fun h => by simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h.card_eq_lieOrd (by norm_num)
   have h3 : 3 ∣ Nat.card (Bar2 L) := by
@@ -148,7 +128,7 @@ theorem nParam_eq_of_isSU3 {G : Type} [Group G] [Finite G] {L : Subgroup G} {e n
   rcases nParamSingle_of_nParam_of_isQuasisimple hn he'.1 with hSz | hL2 | hSU3 | hSL3 | hSp4
   · exact absurd h3 (CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hSz)
   · have := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL2
-    have hZ := center_eq_bot_of_isQuasisimple he'.1
+    have hZ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple he'.1
     have hU : IsU3 (Bar2 L) e := LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) he'.2
     exact absurd hL2 (not_isL2_of_isU3 hU)
@@ -201,7 +181,7 @@ theorem k14_5SmallFor_su3 :
     (V := I) fun v => by rw [← pow_two]; exact hI v
   have hS' : IsSU3 ↥(UC22.Ext.lgConj (L.subgroupOf X)) n := by
     rw [lgConj_subgroupOf_eq hLn]
-    exact isSU3_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLX).symm hS
+    exact UC22.uc22p20p_isSU3_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLX).symm hS
   have h147 := UC22.K147SpU.k147SpU_su3 (subRep θ X) (subRep_injective θ X)
     (subRep_isIrreducible θ hLX hirr) (isComponentOf_subgroupOf hLX hLn hq) hS'
   rw [mGV_subRep] at h147
@@ -209,6 +189,6 @@ theorem k14_5SmallFor_su3 :
 
 theorem k14_5SmallFor_u3 :
     K14_5SmallFor fun L _ e => IsU3 L e :=
-  K14_5SmallFor.mono (fun _ _ _ hq h => isSU3_of_isU3 hq h) k14_5SmallFor_su3
+  K14_5SmallFor.mono (fun _ _ _ hq h => UC22.uc22p22d_isSU3_of_isU3 hq h) k14_5SmallFor_su3
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5

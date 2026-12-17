@@ -76,7 +76,7 @@ theorem sec7Asub_iff (hc : Ctx M Q Z B) (hS : IsTensorSetup hc n M₀ ρ b₀) {
       A₁ A₂) {x : G} (hx : x ∈ Q) :
     M₀.π x ∈ sec7Asub hc hS t ↔ x ∈ A₁ := by
   obtain ⟨-, hA1P, -, -, -, -, -, -, hfix1, -⟩ := hdec
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hmem : ∀ y ∈ Q, M₀.π y ∈ hc.VtSub hS.model t ↔ y ∈ Vt M (LB M Q B) B Z t :=
     fun y hy => Tim79.QuadModel.mem_img_iff M₀ hZV hy
   constructor
@@ -86,12 +86,12 @@ theorem sec7Asub_iff (hc : Ctx M Q Z B) (hS : IsTensorSetup hc n M₀ ρ b₀) {
     refine (hfix1 x hxW).mpr fun l hl' => ?_
     have h1 := hl l hl'
     rw [sec7Op_sub_comm hc hS (hc.LB_le_H0 hl') hx] at h1
-    exact (hmem _ (sec7_comm_mem_Q hc (hc.LB_le_M hl') hx)).mp h1
+    exact (hmem _ (Ctx.comm_mem_Q_left hc (hc.LB_le_M hl') hx)).mp h1
   · intro hxA
     have hxW : x ∈ Wt Q (Vt M (LB M Q B) B Z t) := hA1P hxA
     refine ⟨(sec7_mem_Wt_iff_perp hc hS ψ hW hx).mp hxW, fun l hl' => ?_⟩
     rw [sec7Op_sub_comm hc hS (hc.LB_le_H0 hl') hx]
-    exact (hmem _ (sec7_comm_mem_Q hc (hc.LB_le_M hl') hx)).mpr
+    exact (hmem _ (Ctx.comm_mem_Q_left hc (hc.LB_le_M hl') hx)).mpr
       ((hfix1 x hxW).mp hxA l hl')
 
 theorem sec7Asub_lagr (hc : Ctx M Q Z B) (hS : IsTensorSetup hc n M₀ ρ b₀) {t : G}

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylow
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_le_four_of_isElemAb2_pgl2 {K : Type} [Field K] [Finite K]
     rw [← map_mul]
     have : b * b = 1 := Subtype.ext (by simpa [sq] using hB.2 b.1 hb)
     simp [this]
-  have h1 := CFSG.QuasithinUnique.Setup.Family.dihedral_elemAbelian_card_le_four E hE2
+  have h1 := card_le_four_of_dihedral E hE2
   have h2 : Nat.card E = Nat.card B :=
     calc Nat.card E = Nat.card (B.subgroupOf (Q : Subgroup _)) :=
           (Nat.card_congr (Subgroup.equivMapOfInjective _ ψ.toMonoidHom ψ.injective).toEquiv).symm
@@ -45,7 +47,7 @@ theorem autRankLe_psl2_of_card_prime {K : Type} [Field K] [Finite K] {p : ℕ} (
     exact (Nat.card_eq_one_iff_unique.mp h).1
   have hrange : E ≤ (pglAction K).range := fun α _ =>
     mem_range_pglAction_of_autFieldPart_eq_one (Subsingleton.elim _ _)
-  have hinj : Function.Injective (pglAction K) := pglAction_injective_of_finite K
+  have hinj : Function.Injective (pglAction K) := RankThree.PartTwo.Sec4.Item434CharThree.pglAction_injective K
   have hel : IsElemAb2 (E.comap (pglAction K)) := hE.comap _ hinj
   have : Finite (PGL2 K) :=
     Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective

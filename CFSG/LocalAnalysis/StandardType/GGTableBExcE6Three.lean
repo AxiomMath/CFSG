@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -92,10 +94,10 @@ theorem cartan_sum_eq_zero_of_chevTorus_eq_one {p : ℕ} [NeZero p] {ζ : Kˣ} (
     exact Subtype.ext this
   have h := torusCoordHom_apply_rootVec_single (R := K) (chevTorusExp τ ζ hζ a) j
   rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
-    rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h
+    Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ j)] at h
   have h' := congrArg (fun v : RootModule τ K =>
     v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
   have h1 : ∏ i, chevTorusExp τ ζ hζ a i ^ τ.cartan i j = 1 := Units.ext (by
     rw [Units.val_one, ← h'])
   have h2 : zmodPowHom ζ hζ (.ofAdd (∑ i, (τ.cartan i j : ZMod p) * Multiplicative.toAdd a i))
@@ -127,7 +129,7 @@ theorem card_e6ThreeW : Nat.card e6ThreeW = 3 ^ 5 := by
     intro x _
     refine ⟨.ofAdd (Pi.single 0 (Multiplicative.toAdd x)), ?_⟩
     simp [e6ThreeEval]
-  rw [hsurj, Subgroup.card_top, card_multiplicative_fin_zmod, Nat.card_eq_fintype_card,
+  rw [hsurj, Subgroup.card_top, SectionRank.OddCover.card_multiplicative_zmod, Nat.card_eq_fintype_card,
     Fintype.card_multiplicative, ZMod.card] at h1
   change 3 * Nat.card e6ThreeW = 3 ^ 6 at h1
   omega

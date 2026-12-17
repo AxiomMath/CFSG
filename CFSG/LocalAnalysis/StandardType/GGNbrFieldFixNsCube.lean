@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticTorus
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylPlusLiftSL2
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,16 +14,6 @@ open CFSG.Assembly
 namespace TableBSymp
 
 variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
-
-private theorem cube_pow_card_eq_one_zmod {p : ℕ} (f : Fin 3 → Multiplicative (ZMod p)) :
-    f ^ p = 1 := by
-  funext i
-  rw [Pi.pow_apply, Pi.one_apply, ← ofAdd_toAdd (f i), ← ofAdd_nsmul, nsmul_eq_mul,
-    ZMod.natCast_self, zero_mul, ofAdd_zero]
-
-private theorem map_conj {G H : Type*} [Group G] [Group H] (f : G →* H) (x y : G) :
-    f x * f y * (f x)⁻¹ = f (x * y * x⁻¹) := by
-  simp only [map_mul, map_inv]
 
 theorem exists_matrixTorus_of_sl2Cube [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card K + 1) {H : Subgroup (GL ι K)}
@@ -77,7 +69,7 @@ theorem exists_matrixTorus_of_sl2Cube [Finite K] [CharP K 2] {p : ℕ} (hp : p.P
     rw [largeEvenScalars_def] at hsc
     obtain ⟨c, hc⟩ := hsc
     have hτpow : (τ f) ^ p = 1 := by
-      rw [← map_pow, cube_pow_card_eq_one_zmod, map_one]
+      rw [← map_pow, pow_prime_eq_one, map_one]
     have hcpow : c ^ p = 1 := by
       have hmat : Matrix.GeneralLinearGroup.scalar ι (c ^ p) = 1 := by
         rw [map_pow, hc, hτpow]

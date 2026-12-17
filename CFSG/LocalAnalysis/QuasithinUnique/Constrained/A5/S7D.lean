@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S7C
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraConfining
 public import Certificates.Certificate17027
 public import Certificates.Certificate5952
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,26 +19,6 @@ section Generic
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_mem_normalizer_not_mem_of_lt' {P K : Subgroup G} (hP : IsPGroup 2 P) (hKP : K < P) :
-    ∃ y ∈ P, y ∈ Subgroup.normalizer (K : Set G) ∧ y ∉ K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let KP : Subgroup P := K.subgroupOf P
-  have hne : KP ≠ ⊤ := by
-    intro htop
-    obtain ⟨z, hzP, hzK⟩ := IsConcreteLE.exists_of_lt hKP
-    have : (⟨z, hzP⟩ : P) ∈ KP := by rw [htop]; trivial
-    exact hzK (Subgroup.mem_subgroupOf.mp this)
-  have hlt : KP < ⊤ := lt_top_iff_ne_top.2 hne
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
-  have hlt' : KP < Subgroup.normalizer (KP : Set P) := hnc KP hlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt'
-  refine ⟨x, x.2, ?_, fun h => hxnot (Subgroup.mem_subgroupOf.mpr h)⟩
-  have hxsub : x ∈ (Subgroup.normalizer (K : Set G)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq (show K ≤ P from hKP.le)]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
-
 omit [Finite G] in
 theorem pCore_ne_bot_of_central {X : Subgroup G} {u : G} (huX : u ∈ X) (hu1 : u ≠ 1)
     (hu2 : u * u = 1) (hXC : X ≤ Subgroup.centralizer ({u} : Set G)) : pCoreOf 2 X ≠ ⊥ := by
@@ -45,7 +28,7 @@ theorem pCore_ne_bot_of_central {X : Subgroup G} {u : G} (huX : u ∈ X) (hu1 : 
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_eq_prime ((pow_two u).trans hu2) hu1
   have hle : Subgroup.zpowers u ≤ pCoreOf 2 X := by
-    refine le_pCoreOf_of_normalizes (Subgroup.zpowers_le.mpr huX) ?_ hz2
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' (Subgroup.zpowers_le.mpr huX) ?_ hz2
     intro g hg
     have hc : u * g = g * u := Subgroup.mem_centralizer_iff.mp (hXC hg) u rfl
     rw [Subgroup.mem_normalizer_iff]
@@ -236,10 +219,10 @@ theorem Gu_gamma2
       have : C.iV g1w = C.iV 0 := by
         rw [C.iV_zero]
         exact Subtype.ext h
-      exact g1_ne_zero (congrArg Subtype.val (C.iV_inj X.hTC this))) C.u0_mul_self inf_le_right
+      exact CertificateChecks.Batch17037.g1_ne_zero'_19 (congrArg Subtype.val (C.iV_inj X.hTC this))) C.u0_mul_self inf_le_right
   have hU2 : IsPGroup 2 ↥(blockU L) := hcs.sylow.isPGroup.to_le (blockU_le_S hcs C.hj)
   have hUcore : blockU L ≤ pCoreOf 2 Hu := by
-    refine le_pCoreOf_of_normalizes hUHu (fun h hh => ?_) hU2
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' hUHu (fun h hh => ?_) hU2
     exact C1.mem_normalizer_blockU (C56.H_le_normalizer hcs C.hj hh.1)
   have hchar : CharTwo Hu := by
     rintro g ⟨hgHu, hgC⟩
@@ -262,7 +245,7 @@ theorem Gu_gamma2
       have : C.iV g1w = C.iV 0 := by
         rw [C.iV_zero]
         exact Subtype.ext h
-      exact g1_ne_zero (congrArg Subtype.val (C.iV_inj X.hTC this))) C.u0_mul_self le_rfl
+      exact CertificateChecks.Batch17037.g1_ne_zero'_19 (congrArg Subtype.val (C.iV_inj X.hTC this))) C.u0_mul_self le_rfl
   have hΓ : IsGamma M (centralizerElem C.u0) :=
     ⟨hpc, baum S, Hu, ⟨hconf, hRHu, hpcHu, hchar, hHuM⟩, inf_le_right⟩
   have hT : Nat.card T = 2 * Nat.card S := by rw [X.card_T, X.card_S]

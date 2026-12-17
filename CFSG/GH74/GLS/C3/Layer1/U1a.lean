@@ -19,7 +19,7 @@ theorem one_le_pRank_zpowers [Finite G] {y : G} (hy : orderOf y = 2) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let g : ↥(zpowers y) := ⟨y, mem_zpowers y⟩
   have hg : orderOf g = 2 := by rw [Subgroup.orderOf_mk]; exact hy
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two (zpowers g)
+  exact RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two (zpowers g)
     ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 (zpowers g)).2
       (CFSG.ProperTwoGeneratedCore.involution_zpowers_elementary g hg))
     (k := 1) (by rw [Nat.card_zpowers, hg, pow_one])
@@ -89,17 +89,9 @@ theorem centralizer_le_of_gammaK [Finite G] (hQ : IsSylowOf 2 Q (CMK M L))
   · intro q hq hq2
     exact (centralizer_le_gammaK hq hq2).trans hpre
 
-theorem mem_normalizer_of_norm (hLnorm : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L) {m : G} (hm : m ∈ M) :
-    m ∈ normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hLnorm m hm h, fun hh => ?_⟩
-  have := hLnorm m⁻¹ (M.inv_mem hm) _ hh
-  simpa [mul_assoc] using this
-
 theorem mem_normalizer_pPrimeCoreOf (hLnorm : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L) {m : G}
     (hm : m ∈ M) : m ∈ normalizer (pPrimeCoreOf 2 L : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pPrimeCore 2 ↥L)
+  Holt.General.NoRelevant.normalizer_le_normalizer_map (pPrimeCore 2 ↥L)
     (mem_normalizer_of_norm hLnorm hm)
 
 theorem pPrimeCoreOf_norm (hLnorm : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L) {m : G} (hm : m ∈ M)
@@ -131,8 +123,8 @@ theorem Setup.ofConcrete [Finite G] (hM : M ≠ ⊤) (hLM : L ≤ M)
     exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr hbar) a b)
   L_le := hLM
   L_norm := hLnorm
-  N_le := TwoThin.pPrimeCoreOf_le L
-  N_odd := TwoThin.card_pPrimeCoreOf_odd L
+  N_le := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L
+  N_odd := Stage2.Signalizer.L52Two.odd_card_O L
   N_norm := fun m hm n hn => pPrimeCoreOf_norm hLnorm hm hn
   N_max := by
     intro N' hN'L hN'norm hN'odd
@@ -143,7 +135,7 @@ theorem Setup.ofConcrete [Finite G] (hM : M ≠ ⊤) (hLM : L ≤ M)
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hN'L).toEquiv]
       exact Nat.coprime_two_left.2 hN'odd
     have hle : N'.subgroupOf L ≤ pPrimeCore 2 ↥L :=
-      CFSG.GroupTheory.le_pPrimeCore_of_normal hN'n hcop
+      LocalAnalysis.ComponentInitial.le_pPrimeCore hN'n hcop
     rw [← Subgroup.map_subgroupOf_eq_of_le hN'L]
     exact Subgroup.map_mono hle
   W_le := inf_le_left
@@ -219,7 +211,7 @@ theorem Setup.ofConcrete [Finite G] (hM : M ≠ ⊤) (hLM : L ≤ M)
         exact hab (Subgroup.mem_center_iff.mp ha b).symm
     rw [hcb, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcenter
     have hvN : v ∈ pPrimeCoreOf 2 L := ⟨⟨v, hvL⟩, hcenter, rfl⟩
-    have hodd := TwoThin.card_pPrimeCoreOf_odd L
+    have hodd := Stage2.Signalizer.L52Two.odd_card_O L
     have hdvd : orderOf (⟨v, hvN⟩ : ↥(pPrimeCoreOf 2 L)) ∣ Nat.card ↥(pPrimeCoreOf 2 L) :=
       orderOf_dvd_natCard _
     rw [Subgroup.orderOf_mk, hv2] at hdvd

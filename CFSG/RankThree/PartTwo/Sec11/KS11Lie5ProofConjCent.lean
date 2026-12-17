@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofConjTup
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.KGD.D4A2Frame
 public import CFSG.LieType.AlgebraicGroups.E6GraphCentralizerLangCurves
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,10 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.RankThree.E6 CFSG.LieType.AlgebraicGroups CFSG.RankThree.PartOne.KE
   CFSG.RankThree.PartOne.KF4 CFSG.RankThree.PartOne.KGD
 open scoped MatrixGroups
-
-theorem pow_three_of_orderOf {G : Type*} [Monoid G] {ζ : G} (hζ : orderOf ζ = 3) : ζ ^ 3 = 1 := by
-  rw [← hζ]
-  exact pow_orderOf_eq_one ζ
 
 theorem chainRoot_gA : ∀ i j : Fin 3,
     ∑ k : Fin TwistTag.D4.tag.rank, (((chainRoot d4ChainA2 i j : Fin Tag.D4.rank → ℤ) k : ℤ) :
@@ -84,10 +81,6 @@ theorem torusGroup_le_centralizer (a : Fin TwistTag.D4.tag.rank → Lˣ) :
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact (rootDiagUnit_mul_comm_of_mem_torusGroup a hh).symm
 
-theorem torusGroup_le_adjointGroup_D4 :
-    torusGroup TwistTag.D4.tag L ≤ adjointGroup TwistTag.D4.tag L :=
-  (Subgroup.closure_le _).2 (by rintro _ ⟨⟨i, t⟩, rfl⟩; exact torusElt_mem_adjointGroup i t)
-
 theorem graphCentralizer_gA (hζ : orderOf ζ = 3) :
     graphCentralizer TwistTag.D4.tag L (rootDiagUnit TwistTag.D4.tag (tup ζ gA)) =
       torusGroup TwistTag.D4.tag L ⊔ rootSpan TwistTag.D4.tag L sigmaA := by
@@ -95,7 +88,7 @@ theorem graphCentralizer_gA (hζ : orderOf ζ = 3) :
   · exact toralCentralizer_le_sup_rootSpan_of_stab (stab_subset_closure_A hζ)
       (fun α hα => isRoot_of_mem_sigmaA hα) (fun α hα => neg_mem_sigmaA hα)
       (rootCharKernel_tup_gA_subset hζ)
-  · refine sup_le (le_inf torusGroup_le_adjointGroup_D4 (torusGroup_le_centralizer _))
+  · refine sup_le (le_inf Chevalley.torusGroup_le_adjointGroup_triality (torusGroup_le_centralizer _))
       (le_inf (rootSpan_le_adjointGroup _ _) ?_)
     exact iSup₂_le fun α hα => rootSubgroup_le_centralizer (isRoot_of_mem_sigmaA hα)
       (rootChar_gA_of_mem_sigmaA (pow_three_of_orderOf hζ) hα)
@@ -107,7 +100,7 @@ theorem graphCentralizer_gB (hζ : orderOf ζ = 3) :
   · exact toralCentralizer_le_sup_rootSpan_of_stab (stab_subset_closure_B hζ)
       (fun α hα => isRoot_of_mem_sigmaB hα) (fun α hα => neg_mem_sigmaB hα)
       (rootCharKernel_tup_gB_subset hζ)
-  · refine sup_le (le_inf torusGroup_le_adjointGroup_D4 (torusGroup_le_centralizer _))
+  · refine sup_le (le_inf Chevalley.torusGroup_le_adjointGroup_triality (torusGroup_le_centralizer _))
       (le_inf (rootSpan_le_adjointGroup _ _) ?_)
     exact iSup₂_le fun α hα => rootSubgroup_le_centralizer (isRoot_of_mem_sigmaB hα)
       (rootChar_gB_of_mem_sigmaB (pow_three_of_orderOf hζ) hα)

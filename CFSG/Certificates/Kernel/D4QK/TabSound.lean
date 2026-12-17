@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.D4QK.TwinSound
 public import CFSG.Certificates.Kernel.SporSch.Co1BfsSound
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 
 public section
 
@@ -23,28 +24,17 @@ theorem pin_parts (h : gtPinK GM ng cap N P PAR LAB W S = true) :
       (∀ a < N, ∀ b < N, P a = P b → a = b) ∧
       ∀ h < N, ∀ l < ng, W (h * ng + l) < N ∧ P (W (h * ng + l)) = mulWK (P h) (GM l) := by
   unfold gtPinK at h
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨hb, hc⟩ := h
   unfold bfsK at hb
-  simp only [bAnd_eq', Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hb
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hb
   obtain ⟨hN, hP0, -, -, hd, -⟩ := hb
   obtain ⟨hP, hinj⟩ := bfsDistK_sound hd
   refine ⟨hN, hP0, hP, hinj, fun i hi l hl => ?_⟩
   unfold gtClosK at hc
-  have := allN_iff'.1 (allN_iff'.1 hc i hi) l hl
-  rw [strictB_eq', bAnd_eq', Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
+  have := CFSG.KS.SporSch.M24.MatL.allN_iff.1 (CFSG.KS.SporSch.M24.MatL.allN_iff.1 hc i hi) l hl
+  rw [C690.gcSB, C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
   exact this
-
-theorem allIn_iff {lo hi : Nat} {p : Nat → Bool} :
-    CFSG.Sporadic.Th.Native.allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true := by
-  unfold CFSG.Sporadic.Th.Native.allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hlo hhi
-    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
-    simpa [Nat.add_sub_cancel' hlo] using this
-  · rintro h ⟨k, hk⟩ _
-    exact h (lo + k) (by omega) (by omega)
 
 theorem pin_tree (h : gtPinK GM ng cap N P PAR LAB W S = true) :
     ∀ c, 0 < c → c < N → PAR c < c ∧ LAB c < ng ∧
@@ -54,7 +44,7 @@ theorem pin_tree (h : gtPinK GM ng cap N P PAR LAB W S = true) :
   simp only [Bool.and_eq_true] at hT
   obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hpts⟩, -⟩, -⟩ := hT
   have hsz : (bfsTree N P PAR LAB).pts.size = N := by simp [bfsTree]
-  rw [allIn_iff, hsz] at hpts
+  rw [KS.PK.mth_allIn_iff, hsz] at hpts
   intro c hc0 hcN
   have hp := hpts c (Nat.zero_le _) hcN
   unfold gtPointOK at hp
@@ -91,7 +81,7 @@ theorem plK_sound : ∀ (pl : List (ℕ × ℕ)) (c : ℕ), plK PAR LAB N pl c =
     change Bool.rec (motive := fun _ => Bool) false
       (Bool.rec (motive := fun _ => Bool) false (plK PAR LAB N pl (c + 1)) (Nat.beq e.2 (LAB c)))
       (Nat.beq e.1 (PAR c)) = true at h
-    rw [bAnd_eq', bAnd_eq', Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3⟩ := h
     obtain ⟨hc, ih⟩ := plK_sound pl (c + 1) h3
     refine ⟨by omega, ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.USaturate
 public import CFSG.ClassicalInvolution.Generic.CoreAssemblyBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +75,7 @@ variable {t : MemberType} {Y : Type} [Group Y] {K : Subgroup Y} {z : Y}
 theorem satU_conj (t : MemberType) (K : Subgroup Y) (z g : Y) :
     satU t (conjSub g K) (g * z * g⁻¹) = conjSub g (satU t K z) := by
   by_cases hs : t.IsSolvableType
-  · rw [satU_of_isSolvableType hs, satU_of_isSolvableType hs, ← map_conj_centralizer_singleton g z,
+  · rw [satU_of_isSolvableType hs, satU_of_isSolvableType hs, ← map_conj_cen g z,
       show (Subgroup.centralizer ({z} : Set Y)).map (MulAut.conj g).toMonoidHom =
         conjSub g (Subgroup.centralizer ({z} : Set Y)) from rfl, oddCoreIn_conjSub]
     exact (Subgroup.map_sup _ _ _).symm
@@ -92,3 +93,18 @@ theorem mem_conjClass_satU_iff {J : Subgroup Y} :
 end Conj
 
 end CFSG.ClassicalInvolution.Uniform
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3DB
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Uniform
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem satU_three_eq_of_oddCentralizerFree {K : Subgroup G} {z : G}
+    (h : Balance.oddCoreIn (Subgroup.centralizer ({z} : Set G)) = ⊥) :
+    satU (.sl2 3 1) K z = K := by
+  rw [satU_of_isSolvableType (MemberType.isSolvableType_sl2.mpr (by norm_num)), h, sup_bot_eq]
+
+end CFSG.ClassicalInvolution.Q3.Q3DB

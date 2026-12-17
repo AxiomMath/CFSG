@@ -24,12 +24,12 @@ theorem exists_odd_conj {W R T L J₁ : Subgroup G} {u v r a : G}
     have e1 : conjSub r (L ⊓ W) = conjSub a (J₁ ⊓ W) := by
       rw [conjSub_inf, conjSub_inf, hconj, mem_normalizer_iff_conjSub_eq.mp hrN,
         mem_normalizer_iff_conjSub_eq.mp haW]
-    rw [hLW, hJ₁W, ← hv, ← hu, AscL62.conjSub_zpowers_eq, AscL62.conjSub_zpowers_eq, hrv] at e1
+    rw [hLW, hJ₁W, ← hv, ← hu, ExactLayer.conjSub_zpowers, ExactLayer.conjSub_zpowers, hrv] at e1
     exact e1
   have hmem : a * u * a⁻¹ ∈ Subgroup.zpowers (v * u) := hzp ▸ Subgroup.mem_zpowers _
   obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hmem
   have hovu : orderOf (v * u) = orderOf u := by
-    rw [← Nat.card_zpowers, hzp, ← AscL62.conjSub_zpowers_eq, natCard_conjSub, Nat.card_zpowers]
+    rw [← Nat.card_zpowers, hzp, ← ExactLayer.conjSub_zpowers, natCard_conjSub, Nat.card_zpowers]
   exact ⟨i, odd_of_zpowers_eq hzp (by rw [hovu]; exact h2u) hi, hi.symm⟩
 
 theorem exists_conj_eq_mul (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
@@ -90,7 +90,7 @@ theorem exists_conj_eq_mul (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod 
     change (bar haW * bar htN)⁻¹ * bar hrN * (bar haW * bar htN) * (bar hrN)⁻¹ = 1
     rw [hbt]
     exact s3_cent hx hy h3 rfl hα
-  obtain ⟨j, x₁, hx₁, hjx⟩ := exists_zpow_mul hW2 (isPGroup_of_mem_RSet hR.1) hR.2 hu hh1 hh2
+  obtain ⟨j, x₁, hx₁, hjx⟩ := exists_zpow_mul hW2 (isPGroup_of_mem_rSet hR.1) hR.2 hu hh1 hh2
   exact ⟨j, x₁, hx₁, by rw [← hjx]; group⟩
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7

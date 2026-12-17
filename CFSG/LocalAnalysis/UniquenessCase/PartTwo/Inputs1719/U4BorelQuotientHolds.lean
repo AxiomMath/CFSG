@@ -11,7 +11,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open CFSG.Open
 open CFSG.Blueprint (LieModel)
 open CFSG.GroupTheory
-open CFSG.QuasithinUnique (IsSylowTwoOf isSylowTwoOf_top_of_sylow)
+open CFSG.QuasithinUnique (IsSylowTwoOf)
 open Subgroup (normalizerQuotient)
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F11 (Omega1p)
@@ -29,7 +29,7 @@ private theorem kt7_u4_case (hU : K_U4CartanRank) {Y : Type} [Group Y] [Finite Y
   have hq : 2 < 2 ^ n := by
     calc 2 = 2 ^ 1 := (pow_one 2).symm
       _ < 2 ^ n := Nat.pow_lt_pow_right (by norm_num) (by omega)
-  have hS : IsSylowTwoOf (S : Subgroup Y) ⊤ := isSylowTwoOf_top_of_sylow S
+  have hS : IsSylowTwoOf (S : Subgroup Y) ⊤ := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hcomm : IsMulCommutative (normalizerQuotient (S : Subgroup Y)) :=
     isMulCommutative_normalizerQuotient_u4 hq hY (S : Subgroup Y) hS
   have hdvd : 3 ∣ 2 ^ n - 1 := by
@@ -252,7 +252,7 @@ private theorem u5_case {Y : Type} [Group Y] [Finite Y] (hY : IsU5 Y 2) (S : Syl
     let D := Unit.borelAutDiag_u5 h
     obtain ⟨eC⟩ := normalizerQuotient_equiv_of_complement D.H_le D.U_inf_H D.B_eq
     obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf e'
-      (Unit.u5_sylow h) (isSylowTwoOf_top_of_sylow S)
+      (Unit.u5_sylow h) (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S)
     let e : normalizerQuotient (S : Subgroup Y) ≃* (hypTorus h 2 1).map (hypProj h 2 1) :=
       eN.symm.trans eC
     have hcomm : IsMulCommutative (normalizerQuotient (S : Subgroup Y)) := by

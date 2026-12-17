@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA12Cop
 public import CFSG.Quasithin.Vol2.Ch11SecAViLevi
 public import CFSG.Quasithin.Vol2.Ch1Inputs
 public import CFSG.Quasithin.Vol2.Ch1Xi
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -105,7 +106,7 @@ theorem false_of_isPGroup_commutator (hN : NatFacts) (h1102 : Stmt11_0_2)
   have h16 : 16 ≤ 2 ^ (2 * n) :=
     calc 16 = 2 ^ 4 := by norm_num
       _ ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hodd : Odd (2 ^ (2 * n) - 1) := odd_two_pow_sub_one (by omega)
+  have hodd : Odd (2 ^ (2 * n) - 1) := odd_two_pow_sub_one' (by omega)
   rcases j with _ | j
   · rw [pow_zero] at hj
     omega

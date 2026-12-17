@@ -22,7 +22,6 @@ public import Certificates.Certificate1020
 public import Certificates.Certificate1022
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
@@ -101,9 +100,6 @@ theorem fusGens_match_fusionData :
 @[expose] noncomputable def fusElt (j : ℕ) : Gvis :=
   ⟨(fusGen j).toLin, Native.Gen.toLin_mem_Gvis _ (fusGen_ne_tau j)⟩
 
-theorem fusGen_valid : ∀ j < 11, (fusGen j).validB = true :=
-  Certificates.certificate6021.2.1
-
 theorem foldl_mem_orbit {G X : Type*} [Group G] [MulAction G X] {H : Subgroup G} {m : ℕ}
     {act : ℕ → ℕ → ℕ} {gens : ℕ → G} {dec : ℕ → X} (hgens : ∀ k < m, gens k ∈ H)
     (hact : ∀ k < m, ∀ a, dec (act k a) = gens k • dec a) (w : List ℕ)
@@ -145,7 +141,7 @@ theorem fusElt_conj_classRep
     (h : ∃ w : List ℕ, w.all (· < 24) = true ∧
       walkEnc w (classEnc t) = fusF (fusGen j) (fusShift j) (classEnc k)) :
     fusElt j * classRep k * (fusElt j)⁻¹ ∈ qmatClass (classRep t) := by
-  have h1 := conj_cosetElt_one (fusGen j) (fusShift j) (fusGen_valid j hj) (fusGen_ne_tau j)
+  have h1 := conj_cosetElt_one (fusGen j) (fusShift j) (CertificateChecks.Batch6021.fusGen_valid j hj) (fusGen_ne_tau j)
     (fusGens_comm j hj) (classEnc k)
   have h2 := cosetElt_mem_qmatClass_of_walk h
   have e : fusElt j * classRep k * (fusElt j)⁻¹ =
@@ -168,21 +164,12 @@ theorem fusGens_fix_zero_four
   have h := fusGens_fix_zero_four_check j hj
   exact ⟨fusElt_conj_classRep hj h.1, fusElt_conj_classRep hj h.2⟩
 
-theorem fusTargets_check :
-    ∀ j < 11, ∀ k < 137, fusTarget j k < 137 ∧
-      ∃ w : List ℕ, w.all (· < 24) = true ∧
-        walkEnc w (classEnc (fusTarget j k)) = fusF (fusGen j) (fusShift j) (classEnc k) :=
-  Certificates.certificate6021.2.2.2.1
-
 theorem fusElt_conj_classRep_recorded
     (j k : ℕ) (hj : j < 11) (hk : k < 137) :
     fusTarget j k < 137 ∧
       fusElt j * classRep k * (fusElt j)⁻¹ ∈ qmatClass (classRep (fusTarget j k)) := by
-  have h := fusTargets_check j hj k hk
+  have h := CertificateChecks.Batch6021.tgt_all j hj k hk
   exact ⟨h.1, fusElt_conj_classRep hj h.2⟩
-
-theorem fusTreeOK_eq : fusTreeOK = true :=
-  Certificates.certificate6021.2.2.2.2.1
 
 theorem exists_conj_of_mem_qmatClass {f x : Gvis} (hx : x ∈ qmatClass f) :
     ∃ u ∈ rhoQ.subgroupOf Gvis, u * x * u⁻¹ = f := by
@@ -199,7 +186,7 @@ theorem fusion_to_seventeen_aux :
     by_cases h17 : k = 17
     · subst h17
       exact ⟨1, by simpa using mem_qmatClass_self (classRep 17)⟩
-    · have hok := List.all_eq_true.1 fusTreeOK_eq k (List.mem_range.2 hk)
+    · have hok := List.all_eq_true.1 CertificateChecks.Batch6021.fusTreeOK_eq k (List.mem_range.2 hk)
       simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne,
         ne_eq, h0, h4, h17, false_or, or_false] at hok
       obtain ⟨⟨⟨⟨⟨hj, ht⟩, ht0⟩, ht4⟩, hlt⟩, htgt⟩ := hok
@@ -241,7 +228,7 @@ theorem qOfEnc_196668 : qOfEnc 196668 = qP 0 60 48 :=
 
 theorem cosetElt_zero :
     ((cosetElt 1 0 : Gvis) : SpaceB ≃ₗ[ℚ] SpaceB) = cosetRep 1 := by
-  rw [coe_cosetElt, qOfEnc_zero, rhoEquiv_one', mul_one]
+  rw [coe_cosetElt, qOfEnc_zero, Short.rhoEquiv_one, mul_one]
 
 theorem cosetElt_sixtythree :
     ((cosetElt 1 63 : Gvis) : SpaceB ≃ₗ[ℚ] SpaceB) =
@@ -290,7 +277,7 @@ theorem visible_involution_coset_one_fusion :
       fusElt j * classRep 4 * (fusElt j)⁻¹ ∈ qmatClass (classRep 4)) ∧
     (∀ j < 11, ∀ k < 137, fusTarget j k < 137 ∧
       fusElt j * classRep k * (fusElt j)⁻¹ ∈ qmatClass (classRep (fusTarget j k))) := by
-  refine ⟨?_, fun j hj n => conj_cosetElt_one (fusGen j) (fusShift j) (fusGen_valid j hj)
+  refine ⟨?_, fun j hj n => conj_cosetElt_one (fusGen j) (fusShift j) (CertificateChecks.Batch6021.fusGen_valid j hj)
     (fusGen_ne_tau j) (fusGens_comm j hj) n, fusion_to_seventeen, fusGens_fix_zero_four,
     fun j hj k hk => fusElt_conj_classRep_recorded j k hj hk⟩
   intro f hf

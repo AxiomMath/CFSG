@@ -13,12 +13,7 @@ open CFSG CFSG.Assembly TableB
 
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.StandardType.LineU
 
-private theorem finite_largeEvenProj_PSU {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    [Finite K] (H : Subgroup (GL ι K)) : Finite (LargeEvenProj H) := by
-  have : Finite H := Subtype.finite
-  exact Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-
-private theorem div_add_two_le_sub_two {d p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hd : 5 ≤ d)
+public theorem div_add_two_le_sub_two {d p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hd : 5 ≤ d)
     (hpd : p ∣ d) : d / p + 2 ≤ d - 2 := by
   obtain ⟨k, rfl⟩ := hpd
   have hp3 : 3 ≤ p := by
@@ -49,7 +44,7 @@ theorem exists_diagModel_PSU
     (hr : p ^ (d - 2) ≤ Nat.card Eb) :
     ∃ φ : ↥(unitarySU 2 n K d) →* LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)),
       UnitTB.Model φ ∧ ∀ a ∈ Eb, ∃ t : Fin d → K, ActsDiagU φ a t := by
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   by_cases h61 : (d, n) = (6, 1)
   · have hdn : d = 6 ∧ n = 1 := by simpa [Prod.mk.injEq] using h61
     obtain ⟨rfl, rfl⟩ := hdn
@@ -58,7 +53,7 @@ theorem exists_diagModel_PSU
       exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3
     subst hp3
     have : Finite (LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1))) :=
-      finite_largeEvenProj_PSU (LargeEvenSUGroup (Fin 6) K (2 ^ 1))
+      SCFourCover.finite_largeEvenProj_plainOrd (LargeEvenSUGroup (Fin 6) K (2 ^ 1))
     let ψ : LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)) →*
         LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)) := MonoidHom.id _
     have hψ : Function.Surjective ψ := fun x => ⟨x, rfl⟩
@@ -74,7 +69,7 @@ theorem exists_diagModel_PSU
       rw [hkerbot, Subgroup.card_bot]; decide
     exact USixTwo.exists_diagModel_odd hK hψ hker hperf hodd hA hAI hcard
   · have : Finite (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))) :=
-      finite_largeEvenProj_PSU (LargeEvenSUGroup (Fin d) K (2 ^ n))
+      SCFourCover.finite_largeEvenProj_plainOrd (LargeEvenSUGroup (Fin d) K (2 ^ n))
     let ψ : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)) →*
         LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)) := MonoidHom.id _
     have hψ : Function.Surjective ψ := fun x => ⟨x, rfl⟩

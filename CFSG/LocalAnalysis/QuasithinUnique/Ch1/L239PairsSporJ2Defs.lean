@@ -9,11 +9,11 @@ public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutData
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHash
 public meta import CFSG.Sporadic.Schreier.Enumeration
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
-public import Certificates.Certificate10019
 public import CFSG.Sporadic.J2
 public import CFSG.Sporadic.Th.F2Spec
 public meta import Mathlib.Data.Nat.Digits.Lemmas
 public meta import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -79,7 +79,7 @@ theorem permBc_mem : permBc ∈ PC := Subgroup.subset_closure (Set.mem_insert_of
 @[expose] def pbC : XJ := ⟨permBc, permBc_mem⟩
 
 theorem closure_paC_pbC : Subgroup.closure ({paC, pbC} : Set XJ) = ⊤ :=
-  CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl permAc_mem permBc_mem
+  closure_pair_top rfl permAc_mem permBc_mem
 
 @[expose] def enc (x : XJ) : ℕ := encPerm x.1
 

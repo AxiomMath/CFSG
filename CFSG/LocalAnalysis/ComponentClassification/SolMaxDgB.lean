@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDgA
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveO
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveR
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,18 +25,18 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
     {θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin 9)}
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin 9)} (hρJ : IsPermAction θ ρJ)
     {c e₀ : X} (he₀ : e₀ ∈ J) (hc : orderOf c = 2) (htc : t * c = c * t)
-    (hs4 : (coreImage θ he₀).support.card = 4) {Jc : Subgroup X}
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) {Jc : Subgroup X}
     (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hJcpc : IsPComponent 2
       (Jc.subgroupOf (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))))
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc)
-    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ)
+      (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc)
+    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = coreImage θ hx)
     {M : Subgroup X} (hMC : M ≤ centralizer ({c} : Set X))
     (hMpc : IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X)))) (hJcM : Jc ≤ M)
     (htM : t ∈ normalizer (M : Set X)) (θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 7))
@@ -41,8 +44,8 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
     (hao : orderOf a = 2) (haJc : a ∈ Jc)
     {β : X} (hβo : orderOf β = 2) (hβc : β * c = c * β) (hβa : β * a = a * β)
     (hβt : β * t = t * β)
-    (hβJ : β ∈ normalizer (J : Set X)) (hβ2 : (ρJ ⟨β, hβJ⟩).support.card = 2)
-    (hβD : (ρJ ⟨β, hβJ⟩).support ⊆ (coreImage θ he₀).support)
+    (hβJ : β ∈ normalizer (J : Set X)) (hβ2 : (ρJ ⟨β, hβJ⟩).supportFinset.card = 2)
+    (hβD : (ρJ ⟨β, hβJ⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset)
     (hβK : β ∈ UnbalancedLayer.coreActionKernel M) {M' : Subgroup X}
     (hM'Y : M' ≤ centralizer ({β} : Set X))
     (hM'pc : IsPComponent 2 (M'.subgroupOf (centralizer ({β} : Set X))))
@@ -73,12 +76,12 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M _ hMC).mp hMpc).2.2
   have hMsub : (M.subgroupOf (centralizer ({c} : Set X))).IsSubnormal := hMpc.choose_spec.2.1
   have hE : zpowers β ≤ UnbalancedLayer.coreActionKernel M := zpowers_le.mpr hβK
-  have hE2 : IsPGroup 2 (zpowers β) := isPGroup_zpowers_of_mul_self hβ2'
+  have hE2 : IsPGroup 2 (zpowers β) := isPGroup_two_zpowers_of_mul_self hβ2'
   have hβCc : β ∈ centralizer ({c} : Set X) := mem_centralizer_singleton_iff.mpr hβc
   have hβCt : β ∈ centralizer ({t} : Set X) := mem_centralizer_singleton_iff.mpr hβt
   have hEX : zpowers β ≤ centralizer ({c} : Set X) := zpowers_le.mpr hβCc
   have hCE : centralizer ((zpowers β : Subgroup X) : Set X) = centralizer ({β} : Set X) :=
-    centralizer_zpowers_eq' β
+    centralizer_zpowers' β
   set L := GSLit.fixedLayer M (zpowers β) with hLdef
   have hLpc := GSLit.fixedLayer_isPComponent hMC hMsub hEX hE hE2 hMq
   rw [hCE, inf_comm] at hLpc
@@ -89,7 +92,7 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
     mem_inf.2 ⟨(mem_inf.1 (hle hz)).2, hMC (hLM hz)⟩
   obtain ⟨hsup, -⟩ := GSLit.fixedLayer_sup_pPrimeCore hMq hE hE2
   obtain ⟨θL, -⟩ := exists_coreQuot_of_sup hLM hsup θM
-  have hLperf : ⁅L, L⁆ = L := UnbalancedCorr.commutator_eq_of_isPComponent hLY hLpc
+  have hLperf : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLY hLpc
   have hLq : Nontrivial (↥L ⧸ pPrimeCore 2 ↥L) := nontrivial_coreQuot_of_seven θL
   have hcl := GSLit.fixedLayer_eq_closure hMq hE hE2
   obtain ⟨-, hβKc⟩ := mem_coreActionKernel_of_support_subset hρJ he₀ hJcJ hres hinv hsubP χ hχ
@@ -110,9 +113,9 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
   have hKJc : K ≤ Jc := hKle.trans inf_le_left
   have hKY : K ≤ (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X)) ⊓
       centralizer ({β} : Set X) := fun z hz => mem_inf.2 ⟨hJcC (hKJc hz), (mem_inf.1 (hKle hz)).2⟩
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hKY hKpc
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKY hKpc
   obtain ⟨hKsup, -⟩ := GSLit.fixedLayer_sup_pPrimeCore hJcq hEJc hE2
-  have hcard5 : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)) = 5 := by
+  have hcard5 : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) = 5 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
   let eJc : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup (Fin 5) :=
     χ.trans (Fintype.equivFinOfCardEq hcard5).altCongrHom
@@ -140,12 +143,12 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
     have h1 := hxs hv
     rw [Finset.mem_compl] at h1 ⊢
     exact fun h2 => h1 (hβD h2)
-  have hcard7 : Fintype.card ↥((ρJ ⟨β, hβJ⟩).supportᶜ : Finset (Fin 9)) = 7 := by
+  have hcard7 : Fintype.card ↥((ρJ ⟨β, hβJ⟩).supportFinsetᶜ : Finset (Fin 9)) = 7 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hβ2]
   let eJb : ↥Jb ⧸ pPrimeCore 2 ↥Jb ≃* alternatingGroup (Fin 7) :=
     χb.trans (Fintype.equivFinOfCardEq hcard7).altCongrHom
   have hK : SectionRank.IsKGroupCat ↥(centralizer ({β} : Set X)) :=
-    UnbalancedCorr.isKGroupCat_of_ne_top hKP (centralizer_ne_top_of_ne_one hnab hβ1)
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP (centralizer_ne_top hnab hβ1)
   have htβ : t ∈ centralizer ({β} : Set X) := mem_centralizer_singleton_iff.mpr hβt.symm
   have hcβ : c ∈ centralizer ({β} : Set X) := mem_centralizer_singleton_iff.mpr hβc.symm
   have hJbY : Jb ≤ centralizer ({β} : Set X) ⊓ centralizer ({t} : Set X) := fun z hz =>
@@ -163,7 +166,7 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
   have hback : ∀ H : Subgroup X, K₁.map (MulAut.conj t).toMonoidHom = H →
       K₁ = H.map (MulAut.conj t).toMonoidHom := fun H h => by
     have h1 := congrArg (fun H' : Subgroup X => H'.map (MulAut.conj t).toMonoidHom) h
-    simp only [map_conj_map_conj_of_mul_self ht2] at h1
+    simp only [map_conj_conj_of_sq ht2] at h1
     exact h1
   have htL : t ∈ normalizer (L : Set X) := mem_normalizer_fixedLayer hMq hE hE2 htM hβt.symm
   have hLt : L.map (MulAut.conj t).toMonoidHom = L := mem_normalizer_iff_map_conj_eq.mp htL
@@ -184,13 +187,13 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
     · exact absurd h htM'
     · exact h
     · apply hcinj
-      rw [h, map_conj_map_conj_of_mul_self hc2]
+      rw [h, map_conj_conj_of_sq hc2]
     · exfalso
       apply htM'
       apply hcinj
       exact h
   have hM'ct : (M'.map (MulAut.conj c).toMonoidHom).map (MulAut.conj t).toMonoidHom = M' := by
-    rw [map_conj_comm htc.symm, hM'tc, map_conj_map_conj_of_mul_self hc2]
+    rw [map_conj_comm htc.symm, hM'tc, map_conj_conj_of_sq hc2]
   have hJbD : Jb ≤ M' ⊔ M'.map (MulAut.conj c).toMonoidHom := by
     have h1 := hJbK₁
     rcases hP0 with h | h | h | h
@@ -203,8 +206,8 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
   have hρJa : ρJ ⟨a, le_normalizer haJ⟩ = coreImage θ haJ :=
     hρJ.apply_of_mem (by norm_num) ⟨a, haJ⟩
   obtain ⟨haJ', haF⟩ := hsubP a haJc
-  have haF' : (coreImage θ haJ).support ⊆ (coreImage θ he₀).supportᶜ := haF
-  have ha5 : 5 ≤ 9 - (ρJ ⟨a, le_normalizer haJ⟩).support.card := by
+  have haF' : (coreImage θ haJ).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ := haF
+  have ha5 : 5 ≤ 9 - (ρJ ⟨a, le_normalizer haJ⟩).supportFinset.card := by
     rw [hρJa]
     have h1 := Finset.card_le_card haF'
     rw [Finset.card_compl, Fintype.card_fin, hs4] at h1
@@ -236,7 +239,7 @@ theorem false_of_diag_of_centralized (hbal : Sol78.BalanceTwoComponentInput)
   obtain ⟨hDN, -, -, -⟩ := GSThmB.B5a.pComponent_sup_facts hM'Y hM'cY hM'pc hM'cpc
   have hJbN : Jb ≤ normalizer (M' : Set X) := hJbD.trans hDN
   have hLN : L ≤ normalizer (M' : Set X) := hLM'.trans hDN
-  have hJbperf : ⁅Jb, Jb⁆ = Jb := UnbalancedCorr.commutator_eq_of_isPComponent hJbC' hJbpc
+  have hJbperf : ⁅Jb, Jb⁆ = Jb := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJbC' hJbpc
   have hJbq : Nontrivial (↥Jb ⧸ pPrimeCore 2 ↥Jb) := nontrivial_coreQuot_of_seven eJb
   have hneJb := exists_ne_one_of_diag htβ hM'Y hM'pc hρ' (by rw [hM'tc]; exact hJbD)
     (hJbJ'.trans hJC) hJbperf hJbq hJbN

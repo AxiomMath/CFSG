@@ -24,7 +24,7 @@ theorem stroth54Statement_of_hcomm (h34 : Stroth34Statement) (hRoot : Stroth310R
     Stroth54Statement :=
   stroth54Statement_of_contra h34 hRoot h51 hcomm
     (fun _G _ _ _M _Q _Z _B hc _n _t _m hs hm hV hN =>
-      stroth54FC_hNW_of h34 hRoot h51 hc hs hm hV hN)
+      sec54D_hNW h34 hRoot h51 hc hs hm hV hN)
 
 
 theorem stroth54Statement_holds : Stroth54Statement :=

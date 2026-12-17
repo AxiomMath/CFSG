@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148InnerCentATorus
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148InnerMain
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourDescent
 public import CFSG.RankThree.Chevalley.SteinbergBNF4Block
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,12 +23,8 @@ open scoped Matrix Pointwise
 
 theorem twoPart_mul_odd {m n : ℕ} (hm : m ≠ 0) (hn : ¬ 2 ∣ n) : twoPart (m * n) = twoPart m := by
   unfold twoPart
-  rw [Nat.factorization_mul hm (fun h => hn (by rw [h]; exact dvd_zero 2)), Finsupp.add_apply,
+  rw [Nat.factorization_mul hm (fun h => hn (by rw [h]; exact dvd_zero 2)), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hn, add_zero]
-
-theorem twoPart_two_pow (k : ℕ) : twoPart (2 ^ k) = 2 ^ k := by
-  unfold twoPart
-  rw [Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
 
 theorem natCard_le_twoPart_of_le_of_isPGroup {G : Type*} [Group G] [Finite G] {U R : Subgroup G}
     (hUR : U ≤ R) (hU : IsPGroup 2 U) : Nat.card U ≤ twoPart (Nat.card R) := by
@@ -37,15 +35,6 @@ theorem natCard_le_twoPart_of_le_of_isPGroup {G : Type*} [Group G] [Finite G] {U
   calc Nat.card U = 2 ^ k := hk
     _ ≤ 2 ^ (Nat.card R).factorization 2 := Nat.pow_le_pow_right (by norm_num) hle
     _ = twoPart (Nat.card R) := rfl
-
-theorem d4A2Qv_le_adjointGroup {L : Type} [Field L]
-    (v : WeylGroup Tag.D4) :
-    CFSG.RankThree.Chevalley.d4A2Qv L v ≤ adjointGroup Tag.D4 L := by
-  intro u hu
-  rw [CFSG.RankThree.Chevalley.d4A2Qv, Subgroup.mem_map] at hu
-  obtain ⟨s, hs, rfl⟩ := hu
-  have hn := canonicalRep_mem_adjointGroup (coxeterSystem Tag.D4) L v
-  exact mul_mem (mul_mem hn (subsystemGroup_le_adjointGroup_of_any _ hs)) (inv_mem hn)
 
 section Certs
 

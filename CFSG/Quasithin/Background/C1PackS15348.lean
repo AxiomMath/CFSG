@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Quasithin.EmptyFaithful.S153Cases
 public import CFSG.Quasithin.Background.F8G2
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 
 public section
 
@@ -98,31 +101,6 @@ theorem mem_inf_of_odd_mem_centralizerMod (h11 : StageLemma14111) (h : Hyp153 G 
   have hxM : x ∈ M := r46.normalizer_ZS ((Subgroup.centralizer_le_normalizer _) hZS)
   exact ⟨hxM, mem_centralizer_of_odd_of_mem_inf h ⟨hHMc hx.1, hxM⟩ hodd⟩
 
-omit [Finite G] in
-theorem exists_pow_mem_of_mem_sup_two {X P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPX : P ≤ Subgroup.normalizer (X : Set G)) {x : G} (hx : x ∈ X ⊔ P) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ X := by
-  have hx' : x ∈ ((X ⊔ P : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left X P hPX] at hx'
-  obtain ⟨y, hy, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨j, hj⟩ := hP ⟨b, hb⟩
-  have hj' : b ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hPX hb) (2 ^ j)
-  exact ⟨j, by rw [hpow, hj', mul_one]; exact hy'⟩
-
-omit [Finite G] in
-theorem oTwoUpper_idem' (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx.1 hx.2) hx.2
-
-theorem exists_odd_orderOf_pow' (y : G) : ∃ k : ℕ, Odd (orderOf (y ^ 2 ^ k)) := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  refine ⟨k, ?_⟩
-  have h2k : (2 ^ k : ℕ) ≠ 0 := by positivity
-  rw [orderOf_pow' _ h2k, hkm, Nat.gcd_mul_right_left, Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm
-
 theorem pCoreOf_ne_bot_of_normal {H X : Subgroup G} (hF : CharTwo H) (hXH : X ≤ H)
     (hXn : H ≤ Subgroup.normalizer (X : Set G)) (hX1 : X ≠ ⊥) (hX2 : oTwoUpper X = X) :
     pCoreOf 2 X ≠ ⊥ := by
@@ -173,7 +151,7 @@ theorem ker_le_pCoreOf (h11 : StageLemma14111) (h113 : StageLemma14113) (h : Hyp
   have hKH : K ≤ H := coreIn_le_left _ _
   have hKn : H ≤ Subgroup.normalizer (K : Set G) := le_normalizer_coreIn _ _
   set X := oTwoUpper K with hX
-  have hXid : oTwoUpper X = X := oTwoUpper_idem' K
+  have hXid : oTwoUpper X = X := S15221.oTwoUpper_idem_eq K
   have hXK : X ≤ K := oTwoUpper_le K
   have hXH : X ≤ H := hXK.trans hKH
   have hXn : H ≤ Subgroup.normalizer (X : Set G) :=
@@ -186,7 +164,7 @@ theorem ker_le_pCoreOf (h11 : StageLemma14111) (h113 : StageLemma14113) (h : Hyp
   have hPXn : pCoreOf 2 M ≤ Subgroup.normalizer (X : Set G) := hPH.trans hXn
   have hOA : oTwoUpper (X ⊔ pCoreOf 2 M) = X := by
     refine le_antisymm
-      (oTwoUpper_le_of_pow_mem fun a ha => exists_pow_mem_of_mem_sup_two hP2 hPXn ha) ?_
+      (oTwoUpper_le_of_pow_mem fun a ha => exists_two_pow_mem_of_mem_sup hP2 hPXn ha) ?_
     calc X = oTwoUpper X := hXid.symm
       _ ≤ oTwoUpper (X ⊔ pCoreOf 2 M) := oTwoUpper_mono le_sup_left
   have hcoe := Subgroup.coe_mul_of_right_le_normalizer_left X (pCoreOf 2 M) hPXn
@@ -228,7 +206,7 @@ theorem ker_le_pCoreOf (h11 : StageLemma14111) (h113 : StageLemma14113) (h : Hyp
     have hO2 : pCoreOf 2 X ≠ ⊥ := pCoreOf_ne_bot_of_normal hFH hXH hXn hne hXid
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 X : Set G)) :=
       ⟨pCoreOf 2 X, hO2, pCoreOf_isPGroup 2 X, rfl⟩
-    obtain ⟨M₀, hM₀, hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M₀, hM₀, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hYT : Y153 Mc M ⊔ T ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
       hYTX.trans (normalizer_le_normalizer_pCoreOf 2 X)
     have hM₀M : M₀ = M := (h.lemma_15_3_7_unique h113).2 M₀ ⟨hM₀, hYT.trans hle⟩
@@ -237,7 +215,7 @@ theorem ker_le_pCoreOf (h11 : StageLemma14111) (h113 : StageLemma14113) (h : Hyp
     exact (hXn.trans (normalizer_le_normalizer_pCoreOf 2 X)).trans hle
   have hK2 : IsPGroup 2 K := by
     intro x
-    obtain ⟨k, hk⟩ := exists_odd_orderOf_pow' (x : G)
+    obtain ⟨k, hk⟩ := exists_odd_pow (x : G)
     have hxk : (x : G) ^ 2 ^ k ∈ X := Subgroup.subset_closure ⟨K.pow_mem x.2 _, hk⟩
     rw [hX1, Subgroup.mem_bot] at hxk
     exact ⟨k, Subtype.ext (by simpa using hxk)⟩
@@ -256,7 +234,7 @@ theorem T_le_normalizer_ZS (h : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ t)
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mp hnorm
   intro t ht
   exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨h.le_normalizer (h.T_le ht), B2F.le_normalizer_centralizer hSn ht⟩
+    ⟨h.le_normalizer (h.T_le ht), B6.le_normalizer_centralizer hSn ht⟩
 
 theorem Z_le_ZS (h : Hyp153 G T Mc M) :
     quasithinOmegaOneCenter T ≤ ZS153 T M V₁ := by
@@ -294,8 +272,8 @@ theorem hypF91_of_153 (h11 : StageLemma14111) (h113 : StageLemma14113)
       normalizes_L := h.T_le.trans (le_normalizer_Y153 Mc M)
       oTwoRes_eq := by
         rw [oTwoRes_eq_oTwoUpper]
-        exact oTwoUpper_idem' _
-      charTwo_L := CT.CharTwo.of_normal (charTwo_M h) hYM
+        exact S15221.oTwoUpper_idem_eq _
+      charTwo_L := CharTwo.of_normal (charTwo_M h) hYM
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hYM).mpr (le_normalizer_Y153 Mc M))
       reduced := ?_
       cT := (h.lemma_15_3_7_pCore h113).symm
@@ -346,7 +324,7 @@ theorem hypF91_of_153 (h11 : StageLemma14111) (h113 : StageLemma14113)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 ((Y153 Mc M ⊔ T) ⊔ H) : Set G)) :=
       ⟨pCoreOf 2 ((Y153 Mc M ⊔ T) ⊔ H), hne, pCoreOf_isPGroup 2 _, rfl⟩
-    obtain ⟨M₀, hM₀, hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M₀, hM₀, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hYT₀ : Y153 Mc M ⊔ T ≤ M₀ :=
       (le_sup_left.trans (le_normalizer_pCoreOf 2 ((Y153 Mc M ⊔ T) ⊔ H))).trans hle
     have hM₀M : M₀ = M := (h.lemma_15_3_7_unique h113).2 M₀ ⟨hM₀, hYT₀⟩

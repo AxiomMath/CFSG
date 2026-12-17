@@ -156,9 +156,6 @@ theorem ggSecFiveBPermUniOmInput_of_recognition (hMp : GGInnerDiagMpInput)
   rw [← hΨr]
   exact exists_ggU_POmega_of_injective_normOmega (by omega) hΨ
 
-theorem ggSecFiveBPermUniOmInput_of_mp (hMp : GGInnerDiagMpInput) : GGSecFiveBPermUniOmInput :=
-  ggSecFiveBPermUniOmInput_of_recognition hMp
-
 theorem ggSecFiveBPermUniQTwoOmInput_of_mp (hMp : GGInnerDiagMpInput) :
     GGSecFiveBPermUniQTwoOmInput := by
   intro G _ _ p B Bs x L D J 𝒦 hR _ n _ _ h5 eta _ hAfull _ _ _ hz K i0 hcell

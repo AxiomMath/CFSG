@@ -29,15 +29,6 @@ theorem glue_twoRank {G : Type} [Group G] [Finite G] {U : Subgroup G} (hU : IsEl
     omega
   exact hk2.trans (CFSG.TwoRankLowerBound.Helpers.le_twoRank_of_elementary G U hU k hk)
 
-theorem glue_nonabelian {G : Type} [Group G] {K : Subgroup G} (hK : IsComponentOf K ⊤) :
-    ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨-, -, -, hs⟩ := hK
-  by_contra h
-  push Not at h
-  obtain ⟨x, hx⟩ := exists_ne (1 : K ⧸ Subgroup.center K)
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  exact hx ((QuotientGroup.eq_one_iff g).mpr (Subgroup.mem_center_iff.mpr fun y => h y g))
-
 theorem glue_quasisimple {G : Type} [Group G] (h : IsComponentOf (⊤ : Subgroup G) ⊤) :
     CFSG.Open.IsQuasisimple G := by
   obtain ⟨-, -, hc, hs⟩ := h

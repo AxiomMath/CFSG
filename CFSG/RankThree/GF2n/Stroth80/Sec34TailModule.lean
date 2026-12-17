@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec34Inputs
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -11,13 +12,6 @@ open Module
 section General
 
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-
-theorem polar_apply_apply_of_isometry (Bf : LinearMap.BilinForm K E) (Qf : E → K)
-    (hQadd : ∀ e f : E, Qf (e + f) = Qf e + Qf f + Bf e f)
-    (h : E ≃ₗ[K] E) (hh : ∀ e, Qf (h e) = Qf e) (e f : E) : Bf (h e) (h f) = Bf e f := by
-  have h1 := hQadd (h e) (h f)
-  rw [← map_add, hh, hh, hh, hQadd] at h1
-  exact (add_left_cancel h1).symm
 
 theorem exists_minimal_invariant_submodule [FiniteDimensional K E] (L : Subgroup (E ≃ₗ[K] E))
     (W : Submodule K E) (hW : W ≠ ⊥) (hWL : ∀ ℓ ∈ L, ∀ w ∈ W, ℓ w ∈ W) :
@@ -58,7 +52,7 @@ theorem stroth34_false_of_fixed_vector [CharP K 2] (Bf : LinearMap.BilinForm K E
     (hsing : ∀ v : E, (∀ t ∈ Λ, t v = v) → Qf v = 0 → ∃ s : K, v = s • b)
     (e₀ : E) (he₀ : e₀ ≠ 0) (he₀L : ∀ ℓ ∈ L, ℓ e₀ = e₀) : False := by
   have hBL : ∀ ℓ ∈ L, ∀ e f : E, Bf (ℓ e) (ℓ f) = Bf e f := fun ℓ hℓ =>
-    polar_apply_apply_of_isometry Bf Qf hQadd ℓ (hHQ ℓ (hLH hℓ))
+    bf_map_map Bf Qf hQadd ℓ (hHQ ℓ (hLH hℓ))
   have key : ∀ e, (∀ ℓ ∈ L, ℓ e = e) → Bf e b = 0 → e = 0 := by
     intro e he heb
     have hle : Submodule.span K (Set.range fun ℓ : L => (ℓ : E ≃ₗ[K] E) b) ≤
@@ -227,7 +221,7 @@ theorem stroth34_module_false (hSL2 : SL2ModuleDimStatement) {k : ℕ} (hk : 2 �
     (hsing : ∀ v : E, (∀ t ∈ Λ, t v = v) → Qf v = 0 → ∃ s : GaloisField 2 k, v = s • b) :
     False := by
   obtain ⟨e₀, he₀, he₀L⟩ := exists_fixed_vector_of_sl2 hSL2 hk E hdim Bf halt hnd L
-    (fun ℓ hℓ => polar_apply_apply_of_isometry Bf Qf hQadd ℓ (hHQ ℓ (hLH hℓ))) hLiso
+    (fun ℓ hℓ => bf_map_map Bf Qf hQadd ℓ (hHQ ℓ (hLH hℓ))) hLiso
   exact stroth34_false_of_fixed_vector Bf Qf hQsmul hQadd halt hnd H hHQ hHchar L hLH hLn b hbs
     hspan Λ hΛH hΛb hsing e₀ he₀ he₀L
 

@@ -23,7 +23,7 @@ theorem Lgen_le_iff (hH : ∀ m ∈ M, conjSubgroup m H = H) :
     Lgen M L ≤ H ↔ L ≤ H := by
   constructor
   · intro h
-    exact (le_Lgen_self M L).trans h
+    exact (Smith81.le_Lgen_aux M L).trans h
   · intro h
     rw [Lgen]
     refine iSup_le fun m => iSup_le fun hm => ?_

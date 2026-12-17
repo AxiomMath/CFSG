@@ -13,7 +13,6 @@ public import CFSG.Monster.B.TwoA.Census.XiFusionInputs
 public import Certificates.Certificate3020
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 
@@ -65,41 +64,14 @@ theorem decode_wordArr (w : List ℕ) : decode (wordArr w) = xiWordPerm w := by
     rw [wordArr, decode_amul (wordArr_perm w) (letterArr_perm a), ih, decode_letterArr]
     simp [xiWordPerm]
 
-theorem xiEdge_arr_check : ∀ e ∈ xiEdges,
-    mulArr (xiArrA e) (xiArrM e) = mulArr (xiArrM e) (xiArrR e) :=
-  Certificates.certificate3020.1
-
 theorem xiEdge_matrix_check {e : XiEdge} (he : e ∈ xiEdges) :
     (dsgn (monoSign.getD e.source 0) * pmatA (seedA (monoSeed.getD e.source 0))) *
       (dsgn e.conjSign * Pmat (xiWordPerm e.word) * gXi) =
     (dsgn e.conjSign * Pmat (xiWordPerm e.word) * gXi) *
       (dsgn e.afterSign * pmatA e.afterPerm) := by
-  have := congrArg toMat (xiEdge_arr_check e he)
+  have := congrArg toMat (CertificateChecks.KernelXiFusion.arr_check e he)
   rw [← decode_wordArr, Pmat_decode (wordArr_perm _)]
   simpa only [xiArrA, xiArrM, xiArrR, toMat_mulArr, toMat_ofMat] using this
-
-theorem xiEdge_code_check :
-    ∀ e ∈ xiEdges, bvec 24 e.conjSign ∈ C ∧ bvec 24 e.afterSign ∈ C :=
-  Certificates.certificate3020.2.1
-
-theorem xiEdge_aut_check :
-    ∀ e ∈ xiEdges, AutArr e.afterPerm ∧ AutArr e.normalizer :=
-  Certificates.certificate3020.2.2.1
-
-theorem xiEdge_seed_check : ∀ e ∈ xiEdges, e.target < 7 ∧
-    amul (amul e.normalizer e.afterPerm) (ainv e.normalizer) =
-      seedA (monoSeed.getD e.target 0) :=
-  Certificates.certificate3020.2.2.2.1
-
-theorem xiEdge_spec_check : ∀ e ∈ xiEdges,
-    bvec 24 (permI e.afterPerm e.afterSign) = bvec 24 e.afterSign ∘ arrFun (ainv e.afterPerm) ∧
-    bvec 24 (permI e.normalizer (permI e.afterPerm e.afterSign)) =
-      bvec 24 (permI e.afterPerm e.afterSign) ∘ arrFun (ainv e.normalizer) :=
-  Certificates.certificate3020.2.2.2.2.1
-
-theorem xiEdge_target_mem : ∀ e ∈ xiEdges,
-    canI (permI e.normalizer (permI e.afterPerm e.afterSign)) ∈ (monoCert e.target).pts.toList :=
-  Certificates.certificate3020.2.2.2.2.2
 
 theorem xiEdges_eq : xiEdges.map (fun e => (e.source, e.target)) = [(1, 3), (2, 5), (2, 4)] := by
   rfl
@@ -152,11 +124,11 @@ theorem mat_monoAO_eq
 
 theorem afterPerm_mem {e : XiEdge} (he : e ∈ xiEdges) : decode
     e.afterPerm ∈ AutPerm :=
-  mem_AutPerm_of_arr (xiEdges_perm e he).1 (xiEdge_aut_check e he).1
+  mem_AutPerm_of_arr (xiEdges_perm e he).1 (CertificateChecks.KernelXiFusion.aut_check e he).1
 
 theorem normalizer_mem {e : XiEdge} (he : e ∈ xiEdges) : decode
     e.normalizer ∈ AutPerm :=
-  mem_AutPerm_of_arr (xiEdges_perm e he).2 (xiEdge_aut_check e he).2
+  mem_AutPerm_of_arr (xiEdges_perm e he).2 (CertificateChecks.KernelXiFusion.aut_check e he).2
 
 theorem xiConjO_conj
     {e : XiEdge} (he : e ∈ xiEdges) :
@@ -164,8 +136,8 @@ theorem xiConjO_conj
   have hm : monoAO e.source * xiConjO e = xiConjO e * xiAfterO e := by
     apply mat_injective
     simp only [mat_mul, xiConjO, xiAfterO]
-    rw [mat_codeO (xiEdge_code_check e he).1, mat_permO (xiWordPerm_mem _),
-      mat_codeO (xiEdge_code_check e he).2, mat_permO (afterPerm_mem he), mat_monoAO_eq,
+    rw [mat_codeO (CertificateChecks.KernelXiFusion.code_check e he).1, mat_permO (xiWordPerm_mem _),
+      mat_codeO (CertificateChecks.KernelXiFusion.code_check e he).2, mat_permO (afterPerm_mem he), mat_monoAO_eq,
       Pmat_decode (xiEdges_perm e he).1]
     exact xiEdge_matrix_check he
   rw [mul_assoc, hm, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -183,13 +155,13 @@ theorem monoHom_mem_OLvis (y : MonoSD)
 theorem xiEdge_fusion
     {e : XiEdge} (he : e ∈ xiEdges) :
     ∃ w ∈ OLvis, w * monoN e.source * w⁻¹ = monoN e.target := by
-  obtain ⟨ht7, hseed⟩ := xiEdge_seed_check e he
-  obtain ⟨hsp1, hsp2⟩ := xiEdge_spec_check e he
+  obtain ⟨ht7, hseed⟩ := CertificateChecks.KernelXiFusion.seed_check e he
+  obtain ⟨hsp1, hsp2⟩ := CertificateChecks.KernelXiFusion.spec_check e he
   have hpq := (xiEdges_perm e he).1
   have hpc := (xiEdges_perm e he).2
   set q : AutPerm := ⟨decode e.afterPerm, afterPerm_mem he⟩
   set c : AutPerm := ⟨decode e.normalizer, normalizer_mem he⟩
-  have hsC := (xiEdge_code_check e he).2
+  have hsC := (CertificateChecks.KernelXiFusion.code_check e he).2
   have h1C := mem_C_permI hpq (afterPerm_mem he) hsC hsp1
   have h2C := mem_C_permI hpc (normalizer_mem he) h1C hsp2
   have hR : modTwoUnit (xiAfterO e) =
@@ -209,7 +181,7 @@ theorem xiEdge_fusion
       fibPt (monoSeed.getD e.target 0)
         (canI (permI e.normalizer (permI e.afterPerm e.afterSign))) := by
     rw [inr_conj, hcq, fibPt, codeCls_canI h2C, codeCls_permQ (p := c) hpc rfl h1C hsp2]
-  obtain ⟨g, hg, hgt⟩ := (mem_conjOrbit_iff ht7).2 ⟨_, xiEdge_target_mem e he, rfl⟩
+  obtain ⟨g, hg, hgt⟩ := (mem_conjOrbit_iff ht7).2 ⟨_, CertificateChecks.KernelXiFusion.target_mem e he, rfl⟩
   have hfinal : monoHom g * monoN e.target * (monoHom g)⁻¹ =
       monoHom (SemidirectProduct.inr c) * (modTwoUnit (xiConjO e) * monoN e.source *
         (modTwoUnit (xiConjO e))⁻¹) * (monoHom (SemidirectProduct.inr c))⁻¹ := by

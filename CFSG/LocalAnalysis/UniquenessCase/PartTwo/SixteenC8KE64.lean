@@ -12,22 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
-private theorem c8_e64_card_elem {p n : ℕ} {X : Type} [Group X]
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
-    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem c8_e64_rank_comm_pow {p n : ℕ} {X : Type} [Group X]
-    (h : IsElemAbelianOfRank p n X) :
-    (∀ a b : X, a * b = b * a) ∧ ∀ a : X, a ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
-  · rw [map_mul, map_mul, mul_comm]
-  · rw [map_pow, map_one]
-    ext i
-    simp
-
 theorem c8_e64_le_of_no_three {P : Type} [Group P] [Finite P] {N M : Subgroup P} [N.Normal]
     (hL : IsL3 (P ⧸ N) 1) (hM : M.Normal) (h3 : ∀ x ∈ M, ¬ 3 ∣ orderOf x) : M ≤ N := by
   obtain ⟨hsimp, hcardL⟩ :=
@@ -54,7 +38,7 @@ theorem c8_e64_card {P : Type} [Group P] [Finite P] {N : Subgroup P} [N.Normal]
     (hN : IsElemAbelianOfRank 2 6 ↥N) (hL : IsL3 (P ⧸ N) 1) : Nat.card P = 10752 := by
   obtain ⟨-, hcardL⟩ :=
     CFSG.Quasithin.H13.U3.GC137.SQ.simple_card_of_lieModel_psl_three_two hL
-  have hcardN : Nat.card ↥N = 2 ^ 6 := c8_e64_card_elem hN
+  have hcardN : Nat.card ↥N = 2 ^ 6 := s16t_a_card hN
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hcardL, hcardN]
   norm_num
 
@@ -99,7 +83,7 @@ theorem c8_e64_eq_top {P : Type} [Group P] [Finite P] {N : Subgroup P} [N.Normal
         rw [map_mul, map_inv, hrπ, inv_mul_cancel]
       rwa [← MonoidHom.mem_ker, QuotientGroup.ker_mk'] at h1
     · rw [mul_inv_cancel_left]
-  have hcommN : ∀ a b : ↥N, a * b = b * a := (c8_e64_rank_comm_pow hN).1
+  have hcommN : ∀ a b : ↥N, a * b = b * a := (s16t_a_rank_comm_pow hN).1
   have hcomm : ∀ a b : P, ⁅a, b⁆ ∈ R := by
     intro a b
     obtain ⟨r, hr, n, ha⟩ := hsplit a

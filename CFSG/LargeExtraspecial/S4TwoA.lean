@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.Defs
 public import CFSG.LargeExtraspecial.OrthoF2Fixed
 public import CFSG.LargeExtraspecial.S4Basic
 public import CFSG.LargeExtraspecial.S4Weak
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem two_mul_width_le_card_Lbar (H : Hyp4 S g) : 2 * S.width ≤ Nat.card (S.
       exact hv _ ⟨x, hx, rfl⟩
     · rintro hv _ ⟨x, hx, rfl⟩
       exact hv x hx
-  rw [hfix, H.fixSub_eq, finrank_span_singleton (cl_conj_z_ne_zero S H.conj_mem H.conj_ne),
+  rw [hfix, H.fixSub_eq, finrank_span_singleton (Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne),
     S.finrank_Qt_eq_two_mul_width, mul_one] at h1
   rw [hr]
   exact h1
@@ -67,13 +68,13 @@ theorem isWC_Lbar (H : Hyp4 S g) (C : Cons311 S g)
   refine ⟨⟨?_, fun x _ => ?_⟩, fun t ht ht1 => ⟨?_, fun x hx => ?_⟩⟩
   ·
     refine ⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩
-    exact Lbar_comm S H.conj_mem (mem_subgroupOf.mp a.2) (mem_subgroupOf.mp b.2)
+    exact Setting.Lbar_comm S H.conj_mem (mem_subgroupOf.mp a.2) (mem_subgroupOf.mp b.2)
   · exact Subtype.ext (by
       rw [SubgroupClass.coe_pow, pow_two]
       exact mul_self_of_mem_Lbar S H.conj_mem (mem_subgroupOf.mp ‹_›))
   · intro y hy
     rw [mem_centralizer_singleton_iff]
-    exact Subtype.ext (Lbar_comm S H.conj_mem (mem_subgroupOf.mp hy) (mem_subgroupOf.mp ht))
+    exact Subtype.ext (Setting.Lbar_comm S H.conj_mem (mem_subgroupOf.mp hy) (mem_subgroupOf.mp ht))
   ·
     obtain ⟨h, hh⟩ := hLbar x
     have hnorm : S.Lbar ((h : G) * g) ≤ normalizer (S.Lbar g : Set S.O) := by
@@ -96,7 +97,7 @@ theorem isWC_Lbar (H : Hyp4 S g) (C : Cons311 S g)
         rw [hbot, mem_bot] at this
         exact Subtype.ext this
       · rw [Lbar_mul S k, hk] at heq
-        exact mem_normalizer_of_map_conj_eq heq
+        exact mem_normalizer_of_map_conj_eq' heq
     have := C.weaklyClosed (h : G) h.2 hnorm
     apply Subgroup.map_injective S.Mbar.subtype_injective
     rw [hconj x, hh, this]

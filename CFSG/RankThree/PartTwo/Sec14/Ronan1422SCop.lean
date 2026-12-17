@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.CoprimeConjugators
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -91,7 +92,7 @@ theorem exists_conj_of_invariant_sylow_two {G : Type} [Group G] [Finite G]
     coprime_pgroup_invariant_sylows_conjugate 3 2 hA hY3 S T
       (by rw [hS]; exact hPinv) (by rw [hT]; exact hQinv)
   have hTeq : (P.subgroupOf Y).map (MulAut.conj e).toMonoidHom = Q.subgroupOf Y := by
-    rw [← hS, ← hT, ← sylow_smul_subgroup_eq_map 2 S e, hsmul]
+    rw [← hS, ← hT, ← sylow_smul_subgroup_eq 2 S e, hsmul]
   have hcent : (e : G) ∈ Subgroup.centralizer (A : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro h hh

@@ -23,9 +23,6 @@ private noncomputable def w16g_dot {X : Subgroup (MulAut W)}
     (lam : s13IsoComps X → Additive ↥X →+ ZMod 3) (u v : ↥X) : ZMod 3 :=
   ∑ᶠ U : ↥(s13IsoComps X), lam U (Additive.ofMul u) * lam U (Additive.ofMul v)
 
-private theorem w16g_finite_subgroups : Finite (Subgroup W) :=
-  Finite.of_injective (fun S : Subgroup W => (S : Set W)) SetLike.coe_injective
-
 private theorem w16g_dot_add_left {X : Subgroup (MulAut W)}
     (lam : s13IsoComps X → Additive ↥X →+ ZMod 3) (u v w : ↥X) :
     w16g_dot lam (u * v) w = w16g_dot lam u w + w16g_dot lam v w := by
@@ -88,35 +85,12 @@ private theorem w16g_dot_conj (h : HAb A X Q t 3)
           (lam U (Additive.ofMul u) * lam U (Additive.ofMul v)) := by ring
     _ = lam U (Additive.ofMul u) * lam U (Additive.ofMul v) := by rw [hc, one_mul]
 
-omit [Finite W] in
-private theorem w16g_mem_supp_zpowers_iff {X : Subgroup (MulAut W)}
-    {lam : s13IsoComps X → Additive ↥X →+ ZMod 3} (hl : IsCoord X 3 lam) (x : ↥X)
-    (U : s13IsoComps X) :
-    (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers (x : MulAut W)) ↔
-      lam U (Additive.ofMul x) ≠ 0 := by
-  simp only [s13Supp, Set.mem_ofPred_eq, U.2, true_and]
-  exact (coord_ne_zero_iff hl x U).symm
-
-omit [Finite W] in
-private theorem w16g_commSub_zpowers_eq_bot_iff {U : Subgroup W} {z : MulAut W} :
-    commSub U (Subgroup.zpowers z) = ⊥ ↔ z ∈ centSub U := by
-  rw [commSub_eq_bot_iff]
-  constructor
-  · intro h
-    rw [mem_centSub]
-    intro u hu
-    exact (mem_fixV.mp (h hu)) z (Subgroup.mem_zpowers z)
-  · intro h u hu
-    rw [mem_fixV]
-    intro w hw
-    exact mem_centSub.mp (Subgroup.zpowers_le.mpr h hw) u hu
-
 private theorem w16g_supp_zpowers_inv_le (h : HAb A X Q t 3)
     (he : (s13Supp X Q).ncard = 3) {y : ↥X}
     (hyinv : t * (y : MulAut W) * t⁻¹ = (y : MulAut W)⁻¹) :
     s13Supp X (Subgroup.zpowers (y : MulAut W)) ⊆ s13Supp X Q := by
   classical
-  have : Finite (Subgroup W) := w16g_finite_subgroups
+  have : Finite (Subgroup W) := finite_subgroup_of_finite
   have hcost : rk ↥(commSub (commSub ⊤ Q) (Subgroup.zpowers t)) = 3 := by
     have h1 := (cost_commSub_Q h).1
     have h2 := w16g_three_rk_eq_six h he
@@ -188,7 +162,7 @@ private theorem w16g_three_dot_eq_zero_of_inv (h : HAb A X Q t 3)
     ∀ q : ↥X, (q : MulAut W) ∈ Q → q ≠ 1 → ∀ y : ↥X,
       t * (y : MulAut W) * t⁻¹ = (y : MulAut W)⁻¹ → w16g_dot lam q y = 0 := by
   classical
-  have : Finite (Subgroup W) := w16g_finite_subgroups
+  have : Finite (Subgroup W) := finite_subgroup_of_finite
   have : Fintype ↥(s13IsoComps X) := Fintype.ofFinite _
   intro q hqQ hq1 y hyinv
   by_contra hdot
@@ -231,17 +205,17 @@ private theorem w16g_three_dot_eq_zero_of_inv (h : HAb A X Q t 3)
         s13Supp X (Subgroup.zpowers (q : MulAut W)) := by
       rw [hzpeq]
       exact (eu.symm i).2
-    exact (w16g_mem_supp_zpowers_iff hl q ((eu.symm i).1)).mp hmem
+    exact (w16g_mem_supp_zpow_coord hl q ((eu.symm i).1)).mp hmem
   have hF : ∀ U : ↥(s13IsoComps X), U ∉ E →
       lam U (Additive.ofMul q) * lam U (Additive.ofMul y) = 0 := by
     intro U hU
     have hUne : (U : Subgroup W) ∉ s13Supp X Q := hU
     have hq0 : lam U (Additive.ofMul q) = 0 := by
       by_contra hne
-      exact hUne (hzpeq ▸ (w16g_mem_supp_zpowers_iff hl q U).mpr hne)
+      exact hUne (hzpeq ▸ (w16g_mem_supp_zpow_coord hl q U).mpr hne)
     have hy0 : lam U (Additive.ofMul y) = 0 := by
       by_contra hne
-      exact hUne (hy_e ((w16g_mem_supp_zpowers_iff hl y U).mpr hne))
+      exact hUne (hy_e ((w16g_mem_supp_zpow_coord hl y U).mpr hne))
     rw [hq0, hy0, mul_zero]
   have hsum_eq : (∑ U : ↥(s13IsoComps X),
       lam U (Additive.ofMul q) * lam U (Additive.ofMul y)) =
@@ -289,24 +263,24 @@ private theorem w16g_three_dot_eq_zero_of_inv (h : HAb A X Q t 3)
     · intro hU
       have hUX : U ∈ s13IsoComps X := hU.1
       have hzU : lam ⟨U, hUX⟩ (Additive.ofMul z) ≠ 0 :=
-        (w16g_mem_supp_zpowers_iff hl z ⟨U, hUX⟩).mp hU
+        (w16g_mem_supp_zpow_coord hl z ⟨U, hUX⟩).mp hU
       have hUe : U ∈ s13Supp X Q := by
         by_contra hUne
         apply hzU
         rw [hzcoord ⟨U, hUX⟩]
         have hq0 : lam ⟨U, hUX⟩ (Additive.ofMul q) = 0 := by
           by_contra hne'
-          exact hUne (hzpeq ▸ (w16g_mem_supp_zpowers_iff hl q ⟨U, hUX⟩).mpr hne')
+          exact hUne (hzpeq ▸ (w16g_mem_supp_zpow_coord hl q ⟨U, hUX⟩).mpr hne')
         have hy0 : lam ⟨U, hUX⟩ (Additive.ofMul y) = 0 := by
           by_contra hne'
-          exact hUne (hy_e ((w16g_mem_supp_zpowers_iff hl y ⟨U, hUX⟩).mpr hne'))
+          exact hUne (hy_e ((w16g_mem_supp_zpow_coord hl y ⟨U, hUX⟩).mpr hne'))
         rw [hq0, hy0, mul_zero, mul_zero, add_zero]
       have hEU : (⟨⟨U, hUX⟩, hUe⟩ : ↥E) = eu.symm i :=
         (hE_iff ⟨⟨U, hUX⟩, hUe⟩).mp hzU
       exact congrArg (fun V : ↥E => (V.1 : Subgroup W)) hEU
     · intro hU
       rw [hU]
-      exact (w16g_mem_supp_zpowers_iff hl z (eu.symm i).1).mpr
+      exact (w16g_mem_supp_zpow_coord hl z (eu.symm i).1).mpr
         ((hE_iff (eu.symm i)).mpr rfl)
   have hz1 : (z : MulAut W) ≠ 1 := by
     intro hz1
@@ -314,7 +288,7 @@ private theorem w16g_three_dot_eq_zero_of_inv (h : HAb A X Q t 3)
         s13Supp X (Subgroup.zpowers (z : MulAut W)) := by
       rw [hsupp_z]; exact Set.mem_singleton _
     have hne' : lam ((eu.symm i).1) (Additive.ofMul z) ≠ 0 :=
-      (w16g_mem_supp_zpowers_iff hl z (eu.symm i).1).mp hmem
+      (w16g_mem_supp_zpow_coord hl z (eu.symm i).1).mp hmem
     apply hne'
     rw [show z = 1 from Subtype.ext hz1]
     simp [ofMul_one]
@@ -327,7 +301,7 @@ theorem w16g_three_orth_core (h : HAb A X Q t 3)
     ∀ q : ↥X, (q : MulAut W) ∈ Q → ∀ x : ↥X,
       ∑ᶠ U : ↥(s13IsoComps X), lam U (Additive.ofMul q) * lam U (Additive.ofMul x) = 0 := by
   classical
-  have : Finite (Subgroup W) := w16g_finite_subgroups
+  have : Finite (Subgroup W) := finite_subgroup_of_finite
   intro q hqQ x
   by_cases hq1 : q = 1
   · subst hq1

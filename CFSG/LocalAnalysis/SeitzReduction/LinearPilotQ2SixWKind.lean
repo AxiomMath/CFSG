@@ -8,6 +8,12 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterPSL
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWZero
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,24 +21,10 @@ namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup CFSG.Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-open CFSG.ComponentClassification.M12Cover.CyclicKernel (exists_mul_of_mem_sup_of_commute)
 
 section Swap
 
 variable {Y : Type} [Group Y]
-
-theorem map_conj_mul_eq (H : Subgroup Y) (g h : Y) :
-    H.map (MulAut.conj (g * h)).toMonoidHom =
-      (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.coe_comp, Function.comp_apply]
-  group
-
-theorem mem_normalizer_iff_map_conj {H : Subgroup Y} {g : Y} :
-    g ∈ normalizer (H : Set Y) ↔ H.map (MulAut.conj g).toMonoidHom = H :=
-  mem_normalizer_iff_map_conj_eq
 
 variable [Finite Y]
 
@@ -69,16 +61,16 @@ theorem map_conj_swap_of_mem_normalizer {Kc : Subgroup Y} {s : Y}
     {g : Y} (hg : g ∈ normalizer (Kc : Set Y)) :
     (Kc.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom =
       Kc.map (MulAut.conj s).toMonoidHom := by
-  rw [← map_conj_mul_eq]
+  rw [← conj_map_mul]
   rcases hor (g * s) with h | h
   · exfalso
     apply hKt
     have hg' : Kc.map (MulAut.conj g⁻¹).toMonoidHom = Kc :=
-      mem_normalizer_iff_map_conj.1 (inv_mem hg)
+      sz32b_mem_normalizer_iff_map.1 (inv_mem hg)
     calc Kc.map (MulAut.conj s).toMonoidHom = Kc.map (MulAut.conj (g⁻¹ * (g * s))).toMonoidHom := by
           rw [inv_mul_cancel_left]
       _ = (Kc.map (MulAut.conj (g * s)).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom :=
-          map_conj_mul_eq _ _ _
+          conj_map_mul _ _ _
       _ = Kc := by rw [h, hg']
   · exact h
 
@@ -90,8 +82,8 @@ theorem map_conj_swap_of_not_mem_normalizer {Kc : Subgroup Y} {s : Y}
     {g : Y} (hg : g ∉ normalizer (Kc : Set Y)) :
     (Kc.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom = Kc := by
   have hKg : Kc.map (MulAut.conj g).toMonoidHom = Kc.map (MulAut.conj s).toMonoidHom :=
-    (hor g).resolve_left fun h => hg (mem_normalizer_iff_map_conj.2 h)
-  rw [← map_conj_mul_eq]
+    (hor g).resolve_left fun h => hg (sz32b_mem_normalizer_iff_map.2 h)
+  rw [← conj_map_mul]
   rcases hor (g * s) with h | h
   · exact h
   · exfalso
@@ -99,9 +91,9 @@ theorem map_conj_swap_of_not_mem_normalizer {Kc : Subgroup Y} {s : Y}
     calc Kc.map (MulAut.conj s).toMonoidHom = Kc.map (MulAut.conj (g⁻¹ * (g * s))).toMonoidHom := by
           rw [inv_mul_cancel_left]
       _ = (Kc.map (MulAut.conj (g * s)).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom :=
-          map_conj_mul_eq _ _ _
+          conj_map_mul _ _ _
       _ = (Kc.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom := by rw [h, hKg]
-      _ = Kc.map (MulAut.conj (g⁻¹ * g)).toMonoidHom := (map_conj_mul_eq _ _ _).symm
+      _ = Kc.map (MulAut.conj (g⁻¹ * g)).toMonoidHom := (conj_map_mul _ _ _).symm
       _ = Kc := by rw [inv_mul_cancel, map_one]; exact Subgroup.map_id Kc
 
 omit [Finite Y] in
@@ -111,12 +103,12 @@ theorem mul_mem_normalizer_iff_of_swap {Kc : Subgroup Y} {s : Y}
       Kc.map (MulAut.conj y).toMonoidHom = Kc.map (MulAut.conj s).toMonoidHom) (g h : Y) :
     g * h ∈ normalizer (Kc : Set Y) ↔
       (g ∈ normalizer (Kc : Set Y) ↔ h ∈ normalizer (Kc : Set Y)) := by
-  rw [mem_normalizer_iff_map_conj, map_conj_mul_eq]
+  rw [sz32b_mem_normalizer_iff_map, conj_map_mul]
   by_cases hh : h ∈ normalizer (Kc : Set Y)
-  · rw [mem_normalizer_iff_map_conj.1 hh, ← mem_normalizer_iff_map_conj]
+  · rw [sz32b_mem_normalizer_iff_map.1 hh, ← sz32b_mem_normalizer_iff_map]
     exact ⟨fun h1 => ⟨fun _ => hh, fun _ => h1⟩, fun h1 => h1.2 hh⟩
   · have hKh : Kc.map (MulAut.conj h).toMonoidHom = Kc.map (MulAut.conj s).toMonoidHom :=
-      (hor h).resolve_left fun h' => hh (mem_normalizer_iff_map_conj.2 h')
+      (hor h).resolve_left fun h' => hh (sz32b_mem_normalizer_iff_map.2 h')
     rw [hKh]
     by_cases hg : g ∈ normalizer (Kc : Set Y)
     · rw [map_conj_swap_of_mem_normalizer hKt hor hg]
@@ -149,7 +141,7 @@ theorem le_normalizer_of_perfect_of_swap {Kc : Subgroup Y} {s : Y}
     rw [commutatorElement_def]
     exact commutatorElement_mem_normalizer_of_swap hKt hor g h
   exact ⟨h1, fun p hp =>
-    mem_normalizer_iff_map_conj.2 (map_conj_swap_of_mem_normalizer hKt hor (h1 hp))⟩
+    sz32b_mem_normalizer_iff_map.2 (map_conj_swap_of_mem_normalizer hKt hor (h1 hp))⟩
 
 omit [Finite Y] in
 theorem sup_map_conj_eq_of_swap {Kc : Subgroup Y} {s : Y}
@@ -160,9 +152,9 @@ theorem sup_map_conj_eq_of_swap {Kc : Subgroup Y} {s : Y}
       Kc ⊔ Kc.map (MulAut.conj s).toMonoidHom := by
   rw [Subgroup.map_sup]
   by_cases hg : g ∈ normalizer (Kc : Set Y)
-  · rw [mem_normalizer_iff_map_conj.1 hg, map_conj_swap_of_mem_normalizer hKt hor hg]
+  · rw [sz32b_mem_normalizer_iff_map.1 hg, map_conj_swap_of_mem_normalizer hKt hor hg]
   · rw [map_conj_swap_of_not_mem_normalizer hKt hor hg,
-      (hor g).resolve_left fun h => hg (mem_normalizer_iff_map_conj.2 h), sup_comm]
+      (hor g).resolve_left fun h => hg (sz32b_mem_normalizer_iff_map.2 h), sup_comm]
 
 theorem centralizer_sup_eq_bot_of_swap (hO : pPrimeCore 2 Y = ⊥) {Kc D : Subgroup Y}
     {s : Y} (hs : orderOf s = 2) (hsD : s ∈ centralizer (D : Set Y))
@@ -179,7 +171,7 @@ theorem centralizer_sup_eq_bot_of_swap (hO : pPrimeCore 2 Y = ⊥) {Kc D : Subgr
     rw [← h]
     exact ⟨m, hm, rfl⟩⟩
   have hsN : s ∈ normalizer (M : Set Y) :=
-    mem_normalizer_iff_map_conj.2 (sup_map_conj_eq_of_swap hKt hor s)
+    sz32b_mem_normalizer_iff_map.2 (sup_map_conj_eq_of_swap hKt hor s)
   have hsC : s ∉ centralizer (M : Set Y) := by
     intro hsC
     apply hKt
@@ -220,9 +212,9 @@ theorem perfect_le_sup_of_swap (hO : pPrimeCore 2 Y = ⊥) {Kc D : Subgroup Y}
     exact commutator_eq_bot_iff_le_centralizer.1 hcomm
   have hKcK' : Kc ≤ centralizer (K' : Set Y) := commutator_eq_bot_iff_le_centralizer.1 hcomm
   intro p hp
-  obtain ⟨k, hk, c, hc, hkc⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨k, hk, c, hc, hkc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun l hl c hc => mem_centralizer_iff.1 hc l hl) (h1 hp)
-  obtain ⟨k', hk', c', hc', hkc'⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨k', hk', c', hc', hkc'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun l hl c hc => mem_centralizer_iff.1 hc l hl) (h2 hp)
   have hkk : k * k' = k' * k := (mem_centralizer_iff.1 (hKcK' hk) k' hk').symm
   set z : Y := k'⁻¹ * c with hz
@@ -246,10 +238,10 @@ theorem perfect_le_sup_of_swap (hO : pPrimeCore 2 Y = ⊥) {Kc D : Subgroup Y}
     have hle : Kc ⊔ K' ≤ centralizer ((zpowers z : Subgroup Y) : Set Y) := by
       refine sup_le ?_ ?_
       · intro x hx
-        rw [centralizer_zpowers_eq, mem_centralizer_singleton_iff]
+        rw [centralizer_zpowers_om, mem_centralizer_singleton_iff]
         exact (mem_centralizer_iff.1 hzK) x hx
       · intro x hx
-        rw [centralizer_zpowers_eq, mem_centralizer_singleton_iff]
+        rw [centralizer_zpowers_om, mem_centralizer_singleton_iff]
         exact (mem_centralizer_iff.1 hzK') x hx
     exact (le_centralizer_iff.1 hle) (mem_zpowers z)
   rw [hCbot, Subgroup.mem_bot] at hzC
@@ -272,7 +264,7 @@ theorem false_of_lieModel_quotient_of_le_sup {Kc K' P : Subgroup Y}
     (hA' : CFSG.ComponentClassification.CatLeaf.IsAltType K') (hPM : P ≤ Kc ⊔ K')
     {N : Subgroup P} [N.Normal] (hL : LieModel (P ⧸ N) .PSL 3 2 2)
     (hcard : Nat.card (P ⧸ N) = Nat.card Kc) (hcard' : Nat.card (P ⧸ N) = Nat.card K') : False := by
-  have hS : IsSimpleGroup (P ⧸ N) := isSimpleGroup_of_lieModel_PSL hL
+  have hS : IsSimpleGroup (P ⧸ N) := OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hL
   have hnotAlt : ¬ CFSG.ComponentClassification.CatLeaf.IsAltType (P ⧸ N) := fun h =>
     CFSG.ComponentClassification.CatLeaf.not_isL34Type_of_isAltType h hL
   have hKK' : Kc ≤ centralizer (K' : Set Y) := commutator_eq_bot_iff_le_centralizer.1 hcomm
@@ -280,7 +272,7 @@ theorem false_of_lieModel_quotient_of_le_sup {Kc K' P : Subgroup Y}
     rw [commutator_comm] at hcomm
     exact commutator_eq_bot_iff_le_centralizer.1 hcomm
   have hdec : ∀ p ∈ Kc ⊔ K', ∃ k ∈ Kc, ∃ k' ∈ K', p = k * k' := fun p hp =>
-    exists_mul_of_mem_sup_of_commute (fun k hk k' hk' => mem_centralizer_iff.1 (hK'K hk') k hk) hp
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k hk k' hk' => mem_centralizer_iff.1 (hK'K hk') k hk) hp
   have hPN : P ≤ normalizer (Kc : Set Y) :=
     hPM.trans (sup_le le_normalizer (hK'K.trans (centralizer_le_normalizer _)))
   have hPN' : P ≤ normalizer (K' : Set Y) :=
@@ -404,10 +396,6 @@ theorem false_of_lieModel_quotient_of_le_sup {Kc K' P : Subgroup Y}
       (MulEquiv.ofBijective _ hbij).symm.trans (Subgroup.subgroupOfEquivOfLe hKP)
     exact hnotAlt (CFSG.ComponentClassification.CatLeaf.IsAltType.of_mulEquiv e hA)
 
-theorem card_of_lieModel_PSL_three_four {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) :
-    Nat.card X = 20160 :=
-  CFSG.Blueprint.LieModel.card_psl_three_four h
-
 theorem false_of_lieModel_quotient_of_range_le_sup {Q : Type}
     [Group Q] [Finite Q] {Kc K' : Subgroup Y} (hcomm : ⁅Kc, K'⁆ = ⊥) (hZ' : center K' = ⊥)
     (hA : CFSG.ComponentClassification.CatLeaf.IsAltType Kc)
@@ -415,8 +403,8 @@ theorem false_of_lieModel_quotient_of_range_le_sup {Q : Type}
     (hψ : ψ.range ≤ Kc ⊔ K') (hodd : Odd (Nat.card ψ.ker)) {N : Subgroup Q} [N.Normal]
     (hL : LieModel (Q ⧸ N) .PSL 3 2 2) (hcard : Nat.card (Q ⧸ N) = Nat.card Kc)
     (hcard' : Nat.card (Q ⧸ N) = Nat.card K') : False := by
-  have hS : IsSimpleGroup (Q ⧸ N) := isSimpleGroup_of_lieModel_PSL hL
-  have hS20160 := card_of_lieModel_PSL_three_four hL
+  have hS : IsSimpleGroup (Q ⧸ N) := OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hL
+  have hS20160 := LieModel.card_psl_three_four hL
   have hkerN : ψ.ker ≤ N := by
     have hMn : (ψ.ker.map (QuotientGroup.mk' N)).Normal :=
       (MonoidHom.normal_ker ψ).map _ (QuotientGroup.mk'_surjective N)
@@ -443,7 +431,7 @@ theorem false_of_lieModel_quotient_of_range_le_sup {Q : Type}
   have e : Q ⧸ N ≃* P ⧸ N' :=
     (QuotientGroup.quotientMulEquivOfEq hcompker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective _ hcompS)
-  have hL' : LieModel (P ⧸ N') .PSL 3 2 2 := LieType.CurtisTits.lieModel_of_mulEquiv e hL
+  have hL' : LieModel (P ⧸ N') .PSL 3 2 2 := LieModel.of_mulEquiv e hL
   have hcardE : Nat.card (P ⧸ N') = Nat.card (Q ⧸ N) := (Nat.card_congr e.toEquiv).symm
   exact false_of_lieModel_quotient_of_le_sup hcomm hZ' hA hA' hψ hL' (hcardE.trans hcard)
     (hcardE.trans hcard')

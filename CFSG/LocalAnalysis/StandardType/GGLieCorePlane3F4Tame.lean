@@ -17,16 +17,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.StandardType.TableCRes
 open CFSG.Open (StatedLieTag)
 
-private theorem l10lF4_exc_rank {τ : Tag} (ρ : Equiv.Perm (Fin τ.rank → ℤ))
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {i : KernelComponent χ} (hk : twistKindM ρ χ i = .exc) :
-    compRank (componentRoots χ i) = 6 ∨ compRank (componentRoots χ i) = 4 := by
-  unfold twistKindM at hk
-  split_ifs at hk with h1 h2
-  rcases h2 with ⟨hr, -⟩ | ⟨hr, -⟩
-  · exact Or.inl hr
-  · exact Or.inr hr
-
 theorem ggLieF4Plane_tame
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {D : LangDatum Tag.F4 L}
     {ρ : Equiv.Perm (Fin Tag.F4.rank → ℤ)} {a₁ a₂ : Fin Tag.F4.rank → Lˣ}
@@ -45,8 +35,8 @@ theorem ggLieF4Plane_tame
   have hap : ∀ u : Fin 2, ∀ j, (![a₁, a₂] : Fin 2 → Fin Tag.F4.rank → Lˣ) u j ^ 3 = 1 := by
     intro u
     fin_cases u
-    · exact pow_eq_one_of_rootDiagUnit_pow (a := a₁) (by simpa using h.pow₁)
-    · exact pow_eq_one_of_rootDiagUnit_pow (a := a₂) (by simpa using h.pow₂)
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₁) (by simpa using h.pow₁)
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₂) (by simpa using h.pow₂)
   have h1 : ∃ u : Fin 2, rootDiagUnit Tag.F4
       ((![a₁, a₂] : Fin 2 → Fin Tag.F4.rank → Lˣ) u) ≠ 1 := by
     by_contra hc
@@ -89,7 +79,7 @@ theorem ggLieF4Plane_tame
     unfold GGLieF4PlaneShape at hshape
     rcases hshape with ⟨hr, -⟩ | ⟨hr, -⟩ | ⟨hr, -⟩ <;> omega
   | exc =>
-    rcases l10lF4_exc_rank S.ρ hk with hr | hr
+    rcases TableCRes.l10lH5_exc_rank S.ρ hk with hr | hr
     · unfold GGLieF4PlaneShape at hshape
       rcases hshape with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;> omega
     · unfold GGLieF4PlaneShape at hshape
@@ -110,8 +100,8 @@ theorem ggLieCentIIPlane3_F4 :
   have hap : ∀ u : Fin 2, ∀ j, (![a₁, a₂] : Fin 2 → Fin Tag.F4.rank → Lˣ) u j ^ 3 = 1 := by
     intro u
     fin_cases u
-    · exact pow_eq_one_of_rootDiagUnit_pow (a := a₁) (by simpa using hp₁)
-    · exact pow_eq_one_of_rootDiagUnit_pow (a := a₂) (by simpa using hp₂)
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₁) (by simpa using hp₁)
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₂) (by simpa using hp₂)
   have h1 : ∃ u : Fin 2, rootDiagUnit Tag.F4
       ((![a₁, a₂] : Fin 2 → Fin Tag.F4.rank → Lˣ) u) ≠ 1 := by
     by_contra h

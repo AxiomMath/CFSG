@@ -2,25 +2,13 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofU3Lin
 
 open scoped Matrix
-
-theorem cube_root_cases {F : Type} [Field F] {μ ν : F} (hμ3 : μ ^ 3 = 1) (hμ1 : μ ≠ 1)
-    (hν3 : ν ^ 3 = 1) : ν = 1 ∨ ν = μ ∨ ν = μ ^ 2 := by
-  have hs : μ ^ 2 + μ + 1 = 0 := by
-    have h : (μ - 1) * (μ ^ 2 + μ + 1) = 0 := by linear_combination hμ3
-    exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hμ1)
-  have h : (ν - 1) * ((ν - μ) * (ν - μ ^ 2)) = 0 := by
-    linear_combination hν3 + (-ν ^ 2 + ν) * hs + (ν - 1) * hμ3
-  rcases mul_eq_zero.1 h with h1 | h1
-  · exact Or.inl (sub_eq_zero.1 h1)
-  · rcases mul_eq_zero.1 h1 with h2 | h2
-    · exact Or.inr (Or.inl (sub_eq_zero.1 h2))
-    · exact Or.inr (Or.inr (sub_eq_zero.1 h2))
 
 theorem exists_power_rot {Ω : Type} [Field Ω] {μ l : Ω} (hμ3 : μ ^ 3 = 1)
     (hl : l = μ ∨ l = μ ^ 2) (G : Matrix.GeneralLinearGroup (Fin 3) Ω)
@@ -85,7 +73,7 @@ theorem central_mem_powers {Ω : Type} [Field Ω] {R : Type} [Group R] {U : Subg
     apply scalar_pow_three_eq_one
     rw [← hν]
     exact hpow
-  rcases cube_root_cases hμ3 hμ1 hν3 with h | h | h
+  rcases eq_of_cube_eq_one hμ3 hμ1 hν3 with h | h | h
   · refine Or.inl ?_
     apply eq_of_mat_eq e
     rw [hν, h]
@@ -112,7 +100,7 @@ theorem exists_conj_of_rot {Ω : Type} [Field Ω] {R : Type} [Group R] {U : Subg
     ∃ h : R, h * c * h⁻¹ = c * d ∧ h * d * h⁻¹ = d := by
   obtain ⟨G, hGU, l, hl3, hl1, hGX⟩ := hrot
   have hl : l = μ ∨ l = μ ^ 2 := by
-    rcases cube_root_cases hμ3 hμ1 hl3 with h | h | h
+    rcases eq_of_cube_eq_one hμ3 hμ1 hl3 with h | h | h
     · exact absurd h hl1
     · exact Or.inl h
     · exact Or.inr h

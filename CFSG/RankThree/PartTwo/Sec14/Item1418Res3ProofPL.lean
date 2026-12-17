@@ -6,6 +6,14 @@ import CFSG.GroupTheory.ThompsonAxB
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.Coprime.ThompsonElementaryComplement
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,59 +23,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {K : Type*} [Group K]
-
-theorem isPGroup_zpowers_three {c : K} (hc3 : c ^ 3 = 1) : IsPGroup 3 (zpowers c) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.mp g.2
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc3, one_zpow]
-
-theorem isPGroup_three_of_exp {P : Subgroup K} (hexp : ∀ x ∈ P, x ^ 3 = 1) : IsPGroup 3 P := by
-  intro g
-  exact ⟨1, Subtype.ext (by simpa using hexp g g.2)⟩
-
-theorem not_three_dvd_of_two [Finite K] {R : Subgroup K} (hR : IsPGroup 2 R) :
-    ¬ 3 ∣ Nat.card R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hR.exists_card_eq
-  rw [hk]
-  intro h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h)
-  omega
-
-theorem not_two_dvd_of_three [Finite K] {P : Subgroup K} (hP : IsPGroup 3 P) :
-    ¬ 2 ∣ Nat.card P := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  rw [hk]
-  intro h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two Nat.prime_three).mp
-    (Nat.prime_two.dvd_of_dvd_pow h)
-  omega
-
-theorem mem_normalizer_of_conj_mem [Finite K] {H : Subgroup K} {g : K}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set K) := by
-  have hpow : ∀ n : ℕ, ∀ x ∈ H, g ^ n * x * (g ^ n)⁻¹ ∈ H := by
-    intro n
-    induction n with
-    | zero => intro x hx; simpa using hx
-    | succ n ih =>
-      intro x hx
-      have := h _ (ih x hx)
-      rw [pow_succ', mul_inv_rev]
-      convert this using 1
-      group
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hn := hpow (orderOf g - 1) _ hx
-  have hg : g ^ (orderOf g - 1) * g = 1 := by
-    rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos g), pow_orderOf_eq_one]
-  have hginv : g ^ (orderOf g - 1) = g⁻¹ := eq_inv_of_mul_eq_one_left hg
-  rw [hginv] at hn
-  simpa [mul_assoc] using hn
 
 omit [Group K] in
 theorem eq_one_of_pow_three_of_sq {M : Type*} [Group M] {x : M} (h3 : x ^ 3 = 1)
@@ -84,7 +39,7 @@ theorem centralizer_le_of_thompson [Finite K] {P Q : Subgroup K} {c : K} (hP : I
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set B := zpowers c with hBdef
   have hBP : B ≤ normalizer (P : Set K) := zpowers_le.mpr hcP
-  have hB3 : IsPGroup 3 B := isPGroup_zpowers_three hc3
+  have hB3 : IsPGroup 3 B := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc3
   let α : Q →* MulAut P := P.normalizerMonoidHom.comp (Subgroup.inclusion hQP)
   let β : B →* MulAut P := P.normalizerMonoidHom.comp (Subgroup.inclusion hBP)
   have hα : ∀ (a : Q) (x : P), ((α a x : P) : K) = (a : K) * x * (a : K)⁻¹ := fun _ _ => rfl
@@ -166,52 +121,23 @@ theorem commutator_zpowers_le_of_conj [Finite K] {M K₁ : Subgroup K} {c : K}
   convert h2 using 1
   group
 
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup K} {g : K} (hg : g ∈ normalizer (H : Set K)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    simpa [mul_assoc] using this
-
-theorem mem_normalizer_commutator [Finite K] {H₁ H₂ : Subgroup K} {g : K}
-    (h₁ : g ∈ normalizer (H₁ : Set K)) (h₂ : g ∈ normalizer (H₂ : Set K)) :
-    g ∈ normalizer ((⁅H₁, H₂⁆ : Subgroup K) : Set K) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
-  have hmap : (⁅H₁, H₂⁆ : Subgroup K).map (MulAut.conj g).toMonoidHom = ⁅H₁, H₂⁆ := by
-    rw [map_commutator, map_conj_eq_of_mem_normalizer h₁, map_conj_eq_of_mem_normalizer h₂]
-  rw [← hmap]
-  exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-
 theorem le_normalizer_commutator [Finite K] {H₁ H₂ M : Subgroup K}
     (h₁ : M ≤ normalizer (H₁ : Set K)) (h₂ : M ≤ normalizer (H₂ : Set K)) :
     M ≤ normalizer ((⁅H₁, H₂⁆ : Subgroup K) : Set K) :=
-  fun _ hg => mem_normalizer_commutator (h₁ hg) (h₂ hg)
-
-theorem mem_normalizer_sup [Finite K] {H₁ H₂ : Subgroup K} {g : K}
-    (h₁ : g ∈ normalizer (H₁ : Set K)) (h₂ : g ∈ normalizer (H₂ : Set K)) :
-    g ∈ normalizer ((H₁ ⊔ H₂ : Subgroup K) : Set K) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
-  have hmap : (H₁ ⊔ H₂).map (MulAut.conj g).toMonoidHom = H₁ ⊔ H₂ := by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer h₁, map_conj_eq_of_mem_normalizer h₂]
-  rw [← hmap]
-  exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
+  fun _ hg => EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator (h₁ hg) (h₂ hg)
 
 theorem dichotomy [Finite K] {R K₁ : Subgroup K} {c : K} (hc3 : c ^ 3 = 1) (hR : IsPGroup 2 R)
     (hmin : ∀ R' : Subgroup K, R' ≤ R → R' ≠ R → c ∈ normalizer (R' : Set K) →
       ⁅R', zpowers c⁆ = R' → R' ≤ K₁)
     (hCc : R ⊓ centralizer ({c} : Set K) ≤ K₁) {M : Subgroup K} (hK₁M : K₁ ≤ M) (hMR : M ≤ R)
     (hcM : c ∈ normalizer (M : Set K)) : M = K₁ ∨ M = R := by
-  have hZ3 : IsPGroup 3 (zpowers c) := isPGroup_zpowers_three hc3
+  have hZ3 : IsPGroup 3 (zpowers c) := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc3
   have hZM : zpowers c ≤ normalizer (M : Set K) := zpowers_le.mpr hcM
   have hM3 : ¬ 3 ∣ Nat.card M :=
-    fun h => not_three_dvd_of_two hR (h.trans (Subgroup.card_dvd_of_le hMR))
+    fun h => not_three_dvd_of_isPGroup_two hR (h.trans (Subgroup.card_dvd_of_le hMR))
   have hM'M : ⁅M, zpowers c⁆ ≤ M := le_normalizer_iff_commutator_le_left.mp hZM
   have hcM' : c ∈ normalizer ((⁅M, zpowers c⁆ : Subgroup K) : Set K) :=
-    mem_normalizer_commutator hcM (le_normalizer (mem_zpowers c))
+    EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator hcM (le_normalizer (mem_zpowers c))
   have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3
     Nat.prime_three (zpowers c) M hZ3 hM3 hZM
   by_cases hM'R : ⁅M, zpowers c⁆ = R
@@ -315,7 +241,7 @@ theorem exists_four_group [Finite K] {R K₁ : Subgroup K} {c : K} (hc3 : c ^ 3 
   have hK₁S : K₁ ≤ S := fun k hk =>
     ⟨hK₁R hk, mul_mem ((mem_normalizer_iff.mp hcK₁ k).mp hk) (inv_mem hk)⟩
   have hcS : c ∈ normalizer (S : Set K) := by
-    refine mem_normalizer_of_conj_mem fun m hm => ⟨hconjR m hm.1, ?_⟩
+    refine mem_normalizer_of_forall fun m hm => ⟨hconjR m hm.1, ?_⟩
     have h1 : c * (c * m * c⁻¹ * m⁻¹) * c⁻¹ ∈ K₁ := (mem_normalizer_iff.mp hcK₁ _).mp hm.2
     have e : c * (c * m * c⁻¹) * c⁻¹ * (c * m * c⁻¹)⁻¹ = c * (c * m * c⁻¹ * m⁻¹) * c⁻¹ := by
       group
@@ -354,8 +280,8 @@ theorem exists_four_group [Finite K] {R K₁ : Subgroup K} {c : K} (hc3 : c ^ 3 
   have hcM₀ : c ∈ normalizer
       ((closure ({t, c * t * c⁻¹, c * (c * t * c⁻¹) * c⁻¹} : Set K) ⊔ K₁ : Subgroup K) :
         Set K) := by
-    refine mem_normalizer_sup ?_ hcK₁
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine conj_sup_mem ?_ hcK₁
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hmap : (closure ({t, c * t * c⁻¹, c * (c * t * c⁻¹) * c⁻¹} : Set K)).map
         (MulAut.conj c).toMonoidHom ≤ closure {t, c * t * c⁻¹, c * (c * t * c⁻¹) * c⁻¹} := by
       rw [MonoidHom.map_closure]
@@ -372,7 +298,7 @@ theorem exists_four_group [Finite K] {R K₁ : Subgroup K} {c : K} (hc3 : c ^ 3 
   · exfalso
     apply htK
     rw [← h]
-    exact mem_sup_left (subset_closure (by simp))
+    exact Subgroup.mem_sup_left (subset_closure (by simp))
   · exact ⟨t, htR, ht2, htc, hN, h.symm⟩
 
 def Ev (Z : Subgroup K) (t y : K) : Bool → Prop
@@ -472,13 +398,6 @@ theorem commutatorElement_mul_right_of_comm {x y z : K} (hx : z * x = x * z)
           _ = z * (x * y * x⁻¹ * y⁻¹) * z⁻¹ := by group
     _ = ⁅x, y⁆ := by rw [h]; group
 
-theorem commutatorElement_inv_right_of_comm {x y : K} (h : ⁅x, y⁆ * y = y * ⁅x, y⁆) :
-    ⁅x, y⁻¹⁆ = ⁅x, y⁆⁻¹ := by
-  have h' : ⁅x, y⁆⁻¹ * y = y * ⁅x, y⁆⁻¹ := (show Commute ⁅x, y⁆ y from h).inv_left.eq
-  calc ⁅x, y⁻¹⁆ = y⁻¹ * (⁅x, y⁆⁻¹ * y) := by
-        rw [commutatorElement_def, commutatorElement_def]; group
-    _ = ⁅x, y⁆⁻¹ := by rw [h']; group
-
 theorem commute_of_ev {P Z : Subgroup K} {t a b : K} (hexp : ∀ x ∈ P, x ^ 3 = 1)
     (hZ : Z ≤ centralizer (P : Set K)) (hZP : Z ≤ P) (haP : a ∈ P) (hbP : b ∈ P)
     (hcen : ∀ x ∈ P, ∀ y ∈ P, ⁅x, y⁆ ∈ centralizer (P : Set K))
@@ -507,7 +426,7 @@ theorem commute_of_ev {P Z : Subgroup K} {t a b : K} (hexp : ∀ x ∈ P, x ^ 3 
     have h2 : ⁅a, z₂ * b⁻¹⁆ = ⁅a, b⁻¹⁆ :=
       commutatorElement_mul_right_of_comm (hcomm _ hb' _ haP) (hcomm _ hb' _ hwinvP)
     have h3 : ⁅a, b⁻¹⁆ = ⁅a, b⁆⁻¹ :=
-      commutatorElement_inv_right_of_comm (mem_centralizer_iff.mp (hcen a haP b hbP) b hbP).symm
+      comm_inv_right (mem_centralizer_iff.mp (hcen a haP b hbP) b hbP).symm
     have h4 : t * ⁅a, b⁆ * t⁻¹ = ⁅t * a * t⁻¹, t * b * t⁻¹⁆ := by
       rw [commutatorElement_def, commutatorElement_def]; group
     have h5 : ⁅a, b⁆ = ⁅a, b⁆⁻¹ :=
@@ -545,40 +464,16 @@ theorem sup_le_centralizer_self {P Z : Subgroup K} {S : Set K} (hSP : S ⊆ P)
       exact (mem_centralizer_iff.mp (hZ hz) a (hSP ha)).symm
   exact (mem_centralizer_singleton_iff.mp (hle hm))
 
-theorem mem_normalizer_center [Finite K] {P : Subgroup K} {g : K}
-    (hg : g ∈ normalizer (P : Set K)) :
-    g ∈ normalizer ((P ⊓ centralizer (P : Set K) : Subgroup K) : Set K) := by
-  refine mem_normalizer_of_conj_mem fun z hz =>
-    Subgroup.mem_inf.mpr ⟨(mem_normalizer_iff.mp hg z).mp hz.1, ?_⟩
-  rw [mem_centralizer_iff]
-  intro p hp
-  have hp' : g⁻¹ * p * g ∈ P := by
-    have := (mem_normalizer_iff.mp (inv_mem hg) p).mp hp
-    simpa using this
-  have h := mem_centralizer_iff.mp hz.2 _ hp'
-  calc p * (g * z * g⁻¹) = g * ((g⁻¹ * p * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * p * g)) * g⁻¹ := by rw [h]
-    _ = g * z * g⁻¹ * p := by group
-
 theorem mem_normalizer_closure_sup [Finite K] {S : Set K} {Z : Subgroup K} {g : K}
     (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ closure S ⊔ Z) (hgZ : g ∈ normalizer (Z : Set K)) :
     g ∈ normalizer ((closure S ⊔ Z : Subgroup K) : Set K) := by
-  refine mem_normalizer_of_conj_mem fun m hm => ?_
+  refine mem_normalizer_of_forall fun m hm => ?_
   have hmap : (closure S ⊔ Z).map (MulAut.conj g).toMonoidHom ≤ closure S ⊔ Z := by
-    rw [Subgroup.map_sup, MonoidHom.map_closure, map_conj_eq_of_mem_normalizer hgZ]
+    rw [Subgroup.map_sup, MonoidHom.map_closure, map_conj_eq_of_mem_normalizer' hgZ]
     refine sup_le ((closure_le _).mpr ?_) le_sup_right
     rintro _ ⟨y, hy, rfl⟩
     exact hS y hy
   exact hmap ⟨m, hm, by simp [MulAut.conj_apply]⟩
-
-theorem mem_of_mul_self_mem {Z : Subgroup K} {x : K} (h3 : x ^ 3 = 1) (h : x * x ∈ Z) :
-    x ∈ Z := by
-  have e : x = (x * x) * (x * x) := by
-    calc x = x ^ 3 * x := by rw [h3, one_mul]
-      _ = x * x * x * x := by rw [pow_three']
-      _ = (x * x) * (x * x) := by simp only [mul_assoc]
-  rw [e]
-  exact mul_mem h h
 
 theorem false_of_nonabelian [Finite K] {P R K₁ : Subgroup K} {c t : K} (hc3 : c ^ 3 = 1)
     (hexp : ∀ x ∈ P, x ^ 3 = 1) (hRP : R ≤ normalizer (P : Set K))
@@ -607,8 +502,8 @@ theorem false_of_nonabelian [Finite K] {P R K₁ : Subgroup K} {c t : K} (hc3 : 
     have : c * t₃ * c⁻¹ = (c * c * c) * t * (c * c * c)⁻¹ := by
       simp only [ht₃def, ht₂def]; group
     rw [this, hccc]; group
-  have hRZ : ∀ r ∈ R, r ∈ normalizer (Z : Set K) := fun r hr => mem_normalizer_center (hRP hr)
-  have hcZ : c ∈ normalizer (Z : Set K) := mem_normalizer_center hcP
+  have hRZ : ∀ r ∈ R, r ∈ normalizer (Z : Set K) := fun r hr => mem_normalizer_inf_centralizer (hRP hr)
+  have hcZ : c ∈ normalizer (Z : Set K) := mem_normalizer_inf_centralizer hcP
   have hK₁act : ∀ k ∈ K₁, ∀ x ∈ P, k * x * k⁻¹ = x := fun k hk x hx => by
     have h := mem_centralizer_iff.mp (hK₁P hk) x hx
     rw [← h]; group
@@ -713,7 +608,7 @@ theorem false_of_nonabelian [Finite K] {P R K₁ : Subgroup K} {c t : K} (hc3 : 
           · exact ⟨htR, hcon⟩
           · exact ⟨ht₂R, hcon₂⟩
           · exact ⟨ht₃R, hcon₃⟩
-        · rw [hRgen]; exact mem_sup_right hk
+        · rw [hRgen]; exact Subgroup.mem_sup_right hk
         · have h := hK₁act k hk y⁻¹ (inv_mem hy)
           have e : ⁅y, k⁆ = y * (k * y⁻¹ * k⁻¹) := by rw [commutatorElement_def]; group
           rw [e, h, mul_inv_cancel]
@@ -785,7 +680,7 @@ theorem false_of_nonabelian [Finite K] {P R K₁ : Subgroup K} {c t : K} (hc3 : 
       have e : a * a = (w * a⁻¹)⁻¹ * (w * a) := by group
       rw [e]
       exact mul_mem (inv_mem hv) hu
-    have haZ : a ∈ Z := mem_of_mul_self_mem (hexp a haP) haa
+    have haZ : a ∈ Z := Quasithin.S153D.mem_of_sq_mem (hexp a haP) haa
     apply hyZ
     have h := (mem_normalizer_iff.mp (hRZ _ (inv_mem ht₂R)) a).mp haZ
     have e : t₂⁻¹ * a * t₂⁻¹⁻¹ = w := by
@@ -830,7 +725,7 @@ theorem false_of_nonabelian [Finite K] {P R K₁ : Subgroup K} {c t : K} (hc3 : 
     · exact hx₂P
     · exact hx₃P
   have hMP : M ≤ P := sup_le ((closure_le _).mpr hSP) hZP
-  have hgen : ∀ y ∈ ({x, x₂, x₃} : Set K), y ∈ M := fun y hy => mem_sup_left (subset_closure hy)
+  have hgen : ∀ y ∈ ({x, x₂, x₃} : Set K), y ∈ M := fun y hy => Subgroup.mem_sup_left (subset_closure hy)
   have hnormT : ∀ g ∈ R, ∀ sx s₂ s₃ : Bool, Ev Z g x sx → Ev Z g x₂ s₂ → Ev Z g x₃ s₃ →
       g ∈ normalizer (M : Set K) := by
     intro g hg sx s₂ s₃ h1 h2 h3'
@@ -850,7 +745,7 @@ theorem false_of_nonabelian [Finite K] {P R K₁ : Subgroup K} {c t : K} (hc3 : 
         · exact hnormT _ htR _ _ _ hxt hx₂t hx₃t
         · exact hnormT _ ht₂R _ _ _ hxt₂ hx₂t₂ hx₃t₂
         · exact hnormT _ ht₃R _ _ _ hxt₃ hx₂t₃ hx₃t₃
-      · refine mem_normalizer_of_conj_mem fun m hm => ?_
+      · refine mem_normalizer_of_forall fun m hm => ?_
         rw [hK₁act k hk m (hMP hm)]
         exact hm
     rw [hRgen]
@@ -869,7 +764,7 @@ theorem false_of_nonabelian [Finite K] {P R K₁ : Subgroup K} {c t : K} (hc3 : 
       commutator_eq_bot_iff_le_centralizer.mp h (hgen x (by simp))
     have htx : t * x = x * t := mem_centralizer_iff.mp hxR t htR
     apply hxZ
-    refine mem_of_mul_self_mem (hexp x hxP) ?_
+    refine Quasithin.S153D.mem_of_sq_mem (hexp x hxP) ?_
     have h' : t * x * t⁻¹ * x ∈ Z := hxt
     rwa [htx, mul_inv_cancel_right] at h'
   have hMeq : M = P := by
@@ -896,7 +791,7 @@ theorem false_of_nonabelian [Finite K] {P R K₁ : Subgroup K} {c t : K} (hc3 : 
 theorem mem_normalizer_centralizer [Finite K] {P : Subgroup K} {g : K}
     (hg : g ∈ normalizer (P : Set K)) :
     g ∈ normalizer ((centralizer (P : Set K) : Subgroup K) : Set K) := by
-  refine mem_normalizer_of_conj_mem fun z hz => ?_
+  refine mem_normalizer_of_forall fun z hz => ?_
   rw [mem_centralizer_iff]
   intro p hp
   have hp' : g⁻¹ * p * g ∈ P := by
@@ -906,12 +801,6 @@ theorem mem_normalizer_centralizer [Finite K] {P : Subgroup K} {g : K}
   calc p * (g * z * g⁻¹) = g * ((g⁻¹ * p * g) * z) * g⁻¹ := by group
     _ = g * (z * (g⁻¹ * p * g)) * g⁻¹ := by rw [h]
     _ = g * z * g⁻¹ * p := by group
-
-theorem mem_normalizer_inf [Finite K] {H₁ H₂ : Subgroup K} {g : K}
-    (h₁ : g ∈ normalizer (H₁ : Set K)) (h₂ : g ∈ normalizer (H₂ : Set K)) :
-    g ∈ normalizer ((H₁ ⊓ H₂ : Subgroup K) : Set K) :=
-  mem_normalizer_of_conj_mem fun x hx => Subgroup.mem_inf.mpr
-    ⟨(mem_normalizer_iff.mp h₁ x).mp hx.1, (mem_normalizer_iff.mp h₂ x).mp hx.2⟩
 
 theorem commutator_ne_self [Finite K] {P : Subgroup K} (hP : IsPGroup 3 P) (hP1 : P ≠ ⊥) :
     ⁅P, P⁆ ≠ P := by
@@ -938,7 +827,7 @@ theorem false_of_abelian [Finite K] {P R : Subgroup K} {c : K} (hc3 : c ^ 3 = 1)
     (hPR : ⁅P, R⁆ = P) (hP1 : P ≠ ⊥) (hab : P ≤ centralizer (P : Set K)) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP3 : IsPGroup 3 P := isPGroup_three_of_exp hexp
+  have hP3 : IsPGroup 3 P := isPGroup_of_pow hexp
   have hcop : (Nat.card R).Coprime (Nat.card P) := by
     obtain ⟨a, ha⟩ := hR.exists_card_eq
     obtain ⟨b, hb⟩ := hP3.exists_card_eq
@@ -964,7 +853,7 @@ theorem false_of_abelian [Finite K] {P R : Subgroup K} {c : K} (hc3 : c ^ 3 = 1)
     show φ g 1 = 1
     exact map_one _
   obtain ⟨b, hb, hb1⟩ :=
-    (isPGroup_zpowers_three hc3).exists_fixed_point_of_prime_dvd_card_of_fixed_point P hdvd h1
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc3).exists_fixed_point_of_prime_dvd_card_of_fixed_point P hdvd h1
   have hcb : c * (b : K) * c⁻¹ = b := by
     have h := congrArg Subtype.val (hb ⟨c, mem_zpowers c⟩)
     change ((φ ⟨c, mem_zpowers c⟩ b : P) : K) = b at h
@@ -996,7 +885,7 @@ theorem commutator_eq_bot_of_fix [Finite K] {c : K} (hc3 : c ^ 3 = 1) (R P : Sub
   | _ m ihP =>
   intro P hPm hexp hR hRP hcP hcR hgen hfix
   by_contra hne
-  have hP3 : IsPGroup 3 P := isPGroup_three_of_exp hexp
+  have hP3 : IsPGroup 3 P := isPGroup_of_pow hexp
   have hP2 : ¬ 2 ∣ Nat.card P := not_two_dvd_of_three hP3
   have hminR : ∀ R' : Subgroup K, R' ≤ R → R' ≠ R → c ∈ normalizer (R' : Set K) →
       ⁅R', zpowers c⁆ = R' → R' ≤ R ⊓ centralizer (P : Set K) := by
@@ -1020,16 +909,16 @@ theorem commutator_eq_bot_of_fix [Finite K] {c : K} (hc3 : c ^ 3 = 1) (R P : Sub
     apply hne
     rw [← hidem]
     exact hminP _ hPRle hneP (le_normalizer_commutator hRP le_normalizer)
-      (mem_normalizer_commutator hcP hcR)
+      (EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator hcP hcR)
   have hP1 : P ≠ ⊥ := by
     intro h
     apply hne
     rw [h, Subgroup.commutator_bot_left]
   have hK₁R : R ⊓ centralizer (P : Set K) ≤ R := inf_le_left
   have hRK₁ : R ≤ normalizer ((R ⊓ centralizer (P : Set K) : Subgroup K) : Set K) :=
-    fun r hr => mem_normalizer_inf (le_normalizer hr) (mem_normalizer_centralizer (hRP hr))
+    fun r hr => LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (le_normalizer hr) (mem_normalizer_centralizer (hRP hr))
   have hcK₁ : c ∈ normalizer ((R ⊓ centralizer (P : Set K) : Subgroup K) : Set K) :=
-    mem_normalizer_inf hcR (mem_normalizer_centralizer hcP)
+    LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hcR (mem_normalizer_centralizer hcP)
   have hne₁ : R ⊓ centralizer (P : Set K) ≠ R := by
     intro h
     apply hne
@@ -1037,7 +926,7 @@ theorem commutator_eq_bot_of_fix [Finite K] {c : K} (hc3 : c ^ 3 = 1) (R P : Sub
     exact h ▸ inf_le_right
   have hCc : R ⊓ centralizer ({c} : Set K) ≤ R ⊓ centralizer (P : Set K) := by
     have h := centralizer_le_of_thompson (Q := R ⊓ centralizer ({c} : Set K)) hP3
-      (fun h3 => not_three_dvd_of_two hR (h3.trans (Subgroup.card_dvd_of_le inf_le_left)))
+      (fun h3 => not_three_dvd_of_isPGroup_two hR (h3.trans (Subgroup.card_dvd_of_le inf_le_left)))
       hc3 (inf_le_left.trans hRP) hcP
       (fun q hq => mem_centralizer_singleton_iff.mp hq.2)
       (fun x hx hxc q hq => (hfix x hx hxc q hq.1).symm)
@@ -1058,7 +947,7 @@ theorem commutator_eq_bot_of_fix [Finite K] {c : K} (hc3 : c ^ 3 = 1) (R P : Sub
     have hP'P : ⁅P, P⁆ ≤ P := le_normalizer_iff_commutator_le_left.mp le_normalizer
     have hP'R : ⁅P, P⁆ ≤ centralizer (R : Set K) := by
       have h := hminP _ hP'P (commutator_ne_self hP3 hP1) (le_normalizer_commutator hRP hRP)
-        (mem_normalizer_commutator hcP hcP)
+        (EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator hcP hcP)
       exact commutator_eq_bot_iff_le_centralizer.mp h
     have hP'Z : ⁅P, P⁆ ≤ centralizer (P : Set K) := by
       have h3 : ⁅⁅P, R⁆, ⁅P, P⁆⁆ = ⊥ := by

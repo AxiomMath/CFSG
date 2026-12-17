@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarFix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarFano
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarIdx
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -45,7 +46,7 @@ theorem s16t3_gl3_index_two {R : Subgroup (Matrix.GeneralLinearGroup (Fin 3) (ZM
     {S : Subgroup ↥R}
     (hprop : ∀ x y z : ↥R, x⁻¹ * y ∈ S ∨ x⁻¹ * z ∈ S ∨ y⁻¹ * z ∈ S) :
     S = ⊤ := by
-  have : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) := s16t3_gl3_isSimpleGroup
+  have : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   rcases s16t3_index_eq_two_of_thirds S hprop with htop | hidx
   · exact htop
   · exfalso
@@ -77,7 +78,7 @@ theorem s16t3_structure_of_seven (h : ThreeNat A L T) (h7 : Nat.card ↥(irrSet 
       (Nat.card ↥(s1t3KBar A L) = 7 ∨ Nat.card ↥(s1t3KBar A L) = 21 ∨
         (Nat.card ↥(s1t3KBar A L) = 168 ∧ IsSimpleGroup ↥(s1t3KBar A L))) := by
   classical
-  have : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) := s16t3_gl3_isSimpleGroup
+  have : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   obtain ⟨r, hr1, hrtrans⟩ := h.exists_fano_rep h7
   let K : Subgroup (MulAut W) := s1t3KBar A L
   have hKA : K ≤ A := inf_le_left

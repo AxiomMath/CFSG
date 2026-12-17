@@ -87,7 +87,7 @@ theorem mem_span_of_comm {k : ℕ} (Z : Fin k → 𝕄) (hr : 23 ≤ (psiMat Z).
     have h := LinearMap.finrank_range_add_finrank_ker (psiMat Z).mulVecLin
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_prod, Fintype.card_fin] at h
     have : (psiMat Z).rank = Module.finrank (ZMod 2) (LinearMap.range (psiMat Z).mulVecLin) :=
-      rfl
+      (Matrix.finrank_range_mulVecLin _).symm
     omega
   have hinj : Function.Injective vecM := fun X Y h => Matrix.ext fun i j => congrFun h (i, j)
   have hv1 : vecM 1 ≠ 0 := fun h => by
@@ -262,7 +262,8 @@ theorem finrank_fix24_le {a : G5} {A : 𝕄} (hA : (a : 𝕄) = A) (ha : a * a =
   have h := LinearMap.finrank_range_add_finrank_ker (mat24 A - 1).mulVecLin
   rw [Module.finrank_fin_fun] at h
   have : (mat24 A - 1).rank =
-      Module.finrank (ZMod 2) (LinearMap.range (mat24 A - 1).mulVecLin) := rfl
+      Module.finrank (ZMod 2) (LinearMap.range (mat24 A - 1).mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin _).symm
   rw [e]
   omega
 

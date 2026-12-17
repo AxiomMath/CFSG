@@ -7,15 +7,13 @@ public meta import CFSG.GH74.QTGen4.Recog.G23.HSL
 public meta import Mathlib.GroupTheory.Nilpotent
 public meta import Mathlib.Data.ZMod.Defs
 public meta import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
 namespace CFSG.GH74.QTGen4.Recog.G23
 
 variable {X : Type*} [Group X]
-
-theorem hl_lift_nil (ρ : Fin 6 → X) : FreeGroup.lift ρ (FreeGroup.mk []) = 1 := by
-  rw [← FreeGroup.one_eq_mk, map_one]
 
 theorem hl_lift_letter (ρ : Fin 6 → X) (i : Fin 6) (b : Bool) :
     FreeGroup.lift ρ (FreeGroup.mk [(i, b)]) = if b then ρ i else (ρ i)⁻¹ := by
@@ -57,7 +55,7 @@ theorem satisfiesWords_g23WordsH_of_relations (e : Fin 6 → X)
   simp only [g23WordsH, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl
-  all_goals simp only [hl_lift_cons, hl_lift_nil, mul_one, Bool.false_eq_true, ite_true,
+  all_goals simp only [hl_lift_cons, lift_mk_nil, mul_one, Bool.false_eq_true, ite_true,
     ite_false]
   · simpa only [mul_assoc] using hA
   · simpa only [mul_assoc] using hB

@@ -18,7 +18,7 @@ theorem forall₂_sel {α β : Type*} {R : α → β → Prop} {a : α} {b : β}
     ∀ gi : List ℕ, (∀ j ∈ gi, j < Xs.length) →
       List.Forall₂ R (gi.map (xs.getD · a)) (gi.map (Xs.getD · b))
   | [], _ => .nil
-  | j :: gi, hj => .cons (forall₂_getD h j (by rw [forall₂_length h]; exact hj j List.mem_cons_self))
+  | j :: gi, hj => .cons (forall₂_getD h j (by rw [List.Forall₂.length_eq h]; exact hj j List.mem_cons_self))
       (forall₂_sel h gi fun j' hj' => hj j' (List.mem_cons_of_mem _ hj'))
 
 theorem forall₂_of_beq {xs : List J} {Ys : List ℕ} (h : List.Forall₂ PK xs Ys) :

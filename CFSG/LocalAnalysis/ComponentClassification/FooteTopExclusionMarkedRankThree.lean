@@ -26,9 +26,6 @@ private theorem standardComponentOddCore_eq_bot (hO : pPrimeCore 2 B = ⊥) :
   ext N
   simp [Nat.coprime_two_left]
 
-private theorem open_pRank_eq (H : Subgroup B) : Open.pRank 2 H = CFSG.pRank 2 ↥H := by
-  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup, ← CFSG.SectionRank.pRank_eq_open_pRank_top]
-
 theorem isComponent_of_rankThree (h5 : GSThmB.AschbacherTheorem5Input)
     (hK : AschbacherKnownGroup.AschbacherKnownGroupFacts)
     (hAS : ∀ (X : Type) [Group X] [Finite X] (A : Subgroup X),
@@ -64,7 +61,7 @@ theorem isComponent_of_rankThree (h5 : GSThmB.AschbacherTheorem5Input)
   by_contra hsub
   have hN : ¬ A.Normal := fun hN => hsub hN.isSubnormal
   have h3' : 3 ≤ Open.pRank 2 (centralizer (A : Set B)) := by
-    rw [open_pRank_eq]
+    rw [GH74.GLS.Th2.Obs.open_pRank_eq_pRank]
     exact h3
   rcases FooteMarked.normal_or_alternating_of_standard hAS hO hstd (le_trans (by norm_num) h3) e
       hL with hN' | ⟨n, hn5, hn7, ⟨eA⟩⟩
@@ -90,7 +87,7 @@ theorem footeMarkedRankThreeAbsorption_of_relativeIdentity (hId : FooteMarkedRel
     FooteMarkedRankThreeAbsorption := by
   intro G _ _ t L 𝓢 hset H hH a A ha hAa hA hM ⟨e⟩ hZ h3
   exact isComponent_of_rankThree h5 hK hAS hAlt
-    (HSFLit.HS7.kProper_quotient_catalog (HSFLit.HS7.kProper_subgroup_catalog hset.2.1.1.1 H) _)
+    (GSThmB.OddQuot.kProper_quotient (HSFLit.HS7.kProper_subgroup_catalog hset.2.1.1.1 H) _)
     (pPrimeCore_quotient_eq_bot Nat.prime_two)
     (fun a' b K _ hAa' hA' hCorr => hId G t L 𝓢 hset H hH a' A hAa' hA' hM b K hCorr)
     ha hAa hA hset.2.1.1.2.2.2.2.1 e hZ h3

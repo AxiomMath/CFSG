@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec4.Ronan148VLinFpf
 import CFSG.RankThree.PartTwo.Sec4.Ronan148VElation
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148VFieldTopA
 import CFSG.RankThree.PartTwo.Sec4.Ronan148VLinB
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,7 +33,7 @@ theorem exists_twist_of_model {X : Type} [Group X] [Finite X] {J K E : Subgroup 
       ¬ ⁅V, Subgroup.zpowers σ ⊔ E⁆ ≤ K := by
   set α := J.normalizerMonoidHom ⟨σ, hσN⟩ with hα
   have hαapp : ∀ x : ↥J, ((α x : ↥J) : X) = σ * x * σ⁻¹ := fun x =>
-    Sec4.normalizerMonoidHom_apply_coe hσN x
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hσN x
   set A' : Subgroup X := (A.comap ψ.toMonoidHom).map J.subtype with hA'
   have hmem : ∀ x : ↥J, (x : X) ∈ A' ↔ ψ x ∈ A := by
     intro x
@@ -111,7 +114,7 @@ theorem exists_twist_of_odd_linear {X : Type} [Group X] [Finite X] {J K E R : Su
   have hF : Nat.card F = 2 ^ (3 * n) := GaloisField.card 2 (3 * n) (by omega)
   set α := J.normalizerMonoidHom ⟨σ, hσN⟩ with hα
   have hαapp : ∀ x : ↥J, ((α x : ↥J) : X) = σ * x * σ⁻¹ := fun x =>
-    Sec4.normalizerMonoidHom_apply_coe hσN x
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hσN x
   have hzσ : z * σ = σ * z := Subgroup.mem_centralizer_singleton_iff.mp (hEC hz)
   have hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hEc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -167,10 +170,10 @@ theorem exists_twist_of_odd_linear {X : Type} [Group X] [Finite X] {J K E R : Su
   have hτ0 : τ ≠ 0 := by
     rintro rfl
     norm_num at hτ
-  have hρ3 := Sec4.Ronan148V.apply_apply_apply_of_orderOf_eq_three hρ
+  have hρ3 := sigma_cube hρ
   have hρτ : ρ τ = τ := by
     have h3 : (ρ τ) ^ 3 = 1 := by rw [← map_pow, hτ, map_one]
-    rcases Sec4.eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 h3 with h | h | h
+    rcases Sec4.cube_root_cases hτ hτ1 h3 with h | h | h
     · exfalso
       apply hτ1
       apply ρ.injective
@@ -308,7 +311,7 @@ theorem exists_twist_of_odd_linear {X : Type} [Group X] [Finite X] {J K E R : Su
       conjAut 3 F h₀ * conjAut 3 F M = conjAut 3 F M * conjAut 3 F h₀ := by
     intro y M hyσ hyM hMρ
     have hθy : conjAut 3 F h₀ (fieldAut 3 F ρ (χ₁ y)) = χ₁ y := by rw [← hθ, hαfix y hyσ]
-    have h1 := Sec4.Ronan148V.mul_conj_eq_conj_mul (conjAut 3 F h₀ * fieldAut 3 F ρ) (χ₁ y)
+    have h1 := aut_mul_conj (conjAut 3 F h₀ * fieldAut 3 F ρ) (χ₁ y)
     rw [MulAut.mul_apply, hθy, hyM] at h1
     have hfM := Sec4.Ronan148V.fieldAut_mul_conjAut_of_map_eq ρ hMρ
     have h2 : conjAut 3 F h₀ * conjAut 3 F M * fieldAut 3 F ρ =
@@ -364,7 +367,7 @@ theorem exists_twist_of_odd_linear {X : Type} [Group X] [Finite X] {J K E R : Su
     obtain ⟨e', he'⟩ := proj_surjective 3 F (χ₁ ⟨e, hEJ he⟩)
     have hconj : MulAut.conj (χ₁ ⟨e, hEJ he⟩) =
         conjAut 3 F (Matrix.SpecialLinearGroup.toGL e') := by
-      rw [← he', Sec4.Ronan148V.conjAut_toGL]
+      rw [← he', LocalAnalysis.UniquenessCase.UC22.L3Lin.conjAut_toGL_eq]
     have hc : ∀ y : ↥J, (y : X) ∈ E → MulAut.conj (χ₁ ⟨e, hEJ he⟩) * MulAut.conj (χ₁ y) =
         MulAut.conj (χ₁ y) * MulAut.conj (χ₁ ⟨e, hEJ he⟩) := by
       intro y hy

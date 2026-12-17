@@ -15,6 +15,9 @@ import CFSG.RankThree.PartOne.LIT.RankPSL3
 import CFSG.RankThree.PartOne.LIT.RankMatrix
 public import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 public import CFSG.RankThree.PartTwo.Sec19.Step1914E
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -113,7 +116,7 @@ theorem step1919End_of_parabolic_wide3
   have h9 := rank3II_19_14E_of h1914 KFacts.ks18M12 G A c L E M hctx hLM
   have hFE : E ⊓ L ≤ E := inf_le_left
   have hFgam : Subgroup.normalizer ((E ⊓ L : Subgroup G) : Set G) ≤ M := by
-    have hFab : CFSG.Assembly.IsElemAbelian 3 (E ⊓ L) := Late.isElemAbelian_of_le hE.1 hFE
+    have hFab : CFSG.Assembly.IsElemAbelian 3 (E ⊓ L) := Sec5.isElemAbelian_of_le hE.1 hFE
     exact (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian hFab h9.ge)).trans
       hctx.mem_scriptM.2
   set Y := Subgroup.normalizer ((E ⊓ L : Subgroup G) : Set G) ⊓
@@ -147,7 +150,7 @@ theorem step1919End_of_parabolic_wide3
   rcases hlist with ⟨n, hn, h | h | h | hG⟩ | h | h | h | h | h | h | h | h | ⟨b, b', hbb, h⟩ | h
   ·
     obtain ⟨e⟩ := h
-    have h2 := pRank_three_SL_le (F := GaloisField 2 n) three_ne_zero_of_charTwo
+    have h2 := pRank_three_SL_le (F := GaloisField 2 n) three_ne_zero_char_two
     rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e] at h2
     omega
   ·
@@ -344,13 +347,13 @@ theorem step1910_of_wide3
         inf_pCoreOf_le hJM ⟨J.mul_mem (J.mul_mem (J.mul_mem g.2 hcJ) (J.inv_mem g.2))
           (J.inv_mem hcJ), h1⟩
       have h3 : (g * ⟨c, hcJ⟩ * g⁻¹ * (⟨c, hcJ⟩ : J)⁻¹ : J) ∈ CFSG.pCore 2 J := by
-        rw [Step1911EndProof.mem_pCore_iff]
+        rw [Quasithin.szN4_mem_pCore_iff]
         exact h2
       have h4 : ((g * ⟨c, hcJ⟩ * g⁻¹ * (⟨c, hcJ⟩ : J)⁻¹ : J) : J ⧸ CFSG.pCore 2 J) = 1 :=
         (QuotientGroup.eq_one_iff _).mpr h3
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
         QuotientGroup.mk_inv] at h4
-      exact Step1910O2Proof.mul_comm_of_commutator_eq_one h4
+      exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h4
     have hc1 := mk_ne_one_of_orderOf (J := J) (c := ⟨c, hcJ⟩) hco
     have hparJ : IsProperParabolic (starIm J H) := by
       rcases hpar with ⟨-, h⟩ | ⟨⟨e⟩, -⟩
@@ -423,13 +426,13 @@ theorem step1910_of_wide3
         ext g
         simp [MulAut.conj_apply, mul_assoc]
       rw [← h1, h]
-      exact Late.map_conj_eq_of_mem_normalizer (hAK (Subgroup.inv_mem _ ha))
+      exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hAK (Subgroup.inv_mem _ ha))
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective xb
     have hx3 : (x : G) ^ 3 ∈ Q := by
       have h1 : x ^ 3 ∈ CFSG.pCore 2 J := by
         rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
         exact hxb3
-      rw [Step1911EndProof.mem_pCore_iff] at h1
+      rw [Quasithin.szN4_mem_pCore_iff] at h1
       exact Sec18.pCoreOf_le_pCoreOf_of_mem_oTwoComponentsIn hJM (by simpa using h1)
     obtain ⟨g, hg⟩ : ∃ g : J, (x : J ⧸ CFSG.pCore 2 J) * g ≠ g * x := by
       by_contra hall
@@ -443,13 +446,13 @@ theorem step1910_of_wide3
       intro h
       apply hg
       have h2 : (x * g * x⁻¹ * g⁻¹ : J) ∈ CFSG.pCore 2 J := by
-        rw [Step1911EndProof.mem_pCore_iff]
+        rw [Quasithin.szN4_mem_pCore_iff]
         exact inf_pCoreOf_le hJM ⟨(x * g * x⁻¹ * g⁻¹ : J).2, h⟩
       have h3 : ((x * g * x⁻¹ * g⁻¹ : J) : J ⧸ CFSG.pCore 2 J) = 1 :=
         (QuotientGroup.eq_one_iff _).mpr h2
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
         QuotientGroup.mk_inv] at h3
-      exact Step1910O2Proof.mul_comm_of_commutator_eq_one h3
+      exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h3
     have haQ : a ∈ Subgroup.normalizer (Q : Set G) :=
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M (hAM ha)
     have hx₂ : a * x * a⁻¹ ∈ J₂ := ⟨x, x.2, rfl⟩

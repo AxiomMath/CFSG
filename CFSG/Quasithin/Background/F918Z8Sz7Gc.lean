@@ -17,7 +17,7 @@ omit [Finite Y] in
 theorem chief_quarter_stable {W : Subgroup Y} {P Ξ : Subgroup (MulAut Y)}
     (hΞ : ∀ ξ ∈ Ξ, ∀ x ∈ P, ξ * x = x * ξ) (hΞW : Ξ ≤ stabSub W) :
     Ξ ≤ stabSub (W ⊓ fixV P) := by
-  refine le_stabSub_of_forall_mem fun ξ hξ w hw => ⟨(hΞW hξ w).2 hw.1, fun p hp => ?_⟩
+  refine RonanD34.leStab_of_inv fun ξ hξ w hw => ⟨(hΞW hξ w).2 hw.1, fun p hp => ?_⟩
   have h1 : p (ξ w) = ξ (p w) := by
     have := hΞ ξ hξ p hp
     calc p (ξ w) = (p * ξ) w := rfl

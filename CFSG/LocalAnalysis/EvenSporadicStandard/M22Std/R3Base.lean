@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3Lift2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -59,7 +60,7 @@ theorem false_of_base (hcr : CentRank z)
       rw [this]
       exact Subgroup.zpow_mem_zpowers c k⟩
     have hNp : IsPGroup 2 (zpowers c) :=
-      IsPGroup.of_card (n := 1) (by rw [card_zpowers_invol hc2 hc1]; norm_num)
+      IsPGroup.of_card (n := 1) (by rw [card_zpowers_of_involution hc2 hc1]; norm_num)
     have hcQ : c ∈ (Qs : Subgroup ↥C) :=
       IsPGroup.le_sylow_of_normal hNp Qs (Subgroup.mem_zpowers c)
     set Pb : Subgroup (Xbar L1) := (Qs : Subgroup ↥C).map C.subtype with hPb

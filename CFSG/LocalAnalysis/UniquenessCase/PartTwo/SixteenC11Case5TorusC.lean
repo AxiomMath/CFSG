@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5TorusB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -64,14 +65,6 @@ omit [Finite K] [CharP K 2] in
 theorem s16c11_case5_scalar_comm (u : Kˣ) (A : GL (Fin 2) K) :
     A * Matrix.GeneralLinearGroup.scalar (Fin 2) u =
       Matrix.GeneralLinearGroup.scalar (Fin 2) u * A := by
-  ext i j
-  simp [Matrix.GeneralLinearGroup.scalar, Matrix.scalar, Matrix.mul_apply, Matrix.diagonal_apply]
-  fin_cases i <;> fin_cases j <;> simp <;> ring
-
-omit [Finite K] [CharP K 2] in
-theorem s16c11_case5_matrix_scalar_comm (u : Kˣ) (X : Matrix (Fin 2) (Fin 2) K) :
-    X * (Matrix.GeneralLinearGroup.scalar (Fin 2) u : Matrix (Fin 2) (Fin 2) K) =
-      (Matrix.GeneralLinearGroup.scalar (Fin 2) u : Matrix (Fin 2) (Fin 2) K) * X := by
   ext i j
   simp [Matrix.GeneralLinearGroup.scalar, Matrix.scalar, Matrix.mul_apply, Matrix.diagonal_apply]
   fin_cases i <;> fin_cases j <;> simp <;> ring
@@ -177,12 +170,6 @@ theorem s16c11_case5_frM_eq_one {x : MulAut (VM K)}
     exact map_zero τ
   · have := hτc (Units.mk0 x hx0)
     simpa using this
-
-omit [Finite K] [CharP K 2] in
-theorem s16c11_case5_frM_one : frM (1 : K ≃+* K) = 1 := by
-  ext X
-  apply Multiplicative.ofAdd.injective
-  simp [frM]
 
 omit [CharP K 2] in
 omit [Finite K] in
@@ -338,7 +325,7 @@ theorem s16c11_case5_N1_le (h4 : 4 ≤ Nat.card K) :
   obtain ⟨A, B, τ, hAB⟩ := exists_eq_of_mem_normalizer (K := K) h4 hxN
   obtain hτ := s16c11_case5_frM_eq_one hxC hAB
   subst hτ
-  rw [s16c11_case5_frM_one] at hAB
+  rw [H.Om4.frM_one] at hAB
   rcases hAB with h | h
   · rw [h, mul_one]
     exact Subgroup.mem_sup_left (s16c11_case5_mem_lrRange.mpr ⟨A, B, rfl⟩)

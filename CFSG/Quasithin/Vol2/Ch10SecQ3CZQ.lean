@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZP
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -42,7 +45,7 @@ theorem not_L₁_le : ¬ L₁ ≤ Subgroup.normalizer (sOne T b : Set G) := by
   intro h
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 d.hS₁L₁.1 h d.hS₁L₁.2.1
   have heq : pCoreOf 2 L₁ = sOne T b :=
-    le_antisymm (B6.pCoreOf_two_le_of_isSylowTwoOf d.hS₁L₁) hle
+    le_antisymm (pCoreOf_le_of_isSylowTwoOf d.hS₁L₁) hle
   have h2 := two_dvd_relIndex_pCoreOf d.hL₁blk.2.1 (by have := c.h1.1; omega)
   rw [heq] at h2
   exact d.hS₁L₁.2.2 h2
@@ -55,7 +58,7 @@ theorem isSylowTwoOf_T1 :
   refine ⟨d.T1_le_M₁, hT1_2, fun P hPM hP2 hTP => ?_⟩
   by_contra hPT
   have hlt : T1 T L < P := lt_of_le_of_ne hTP (fun h => hPT (h ▸ le_rfl))
-  obtain ⟨s, hsP, hsN, hsT⟩ := A4.exists_mem_normalizer_not_mem hP2 hlt
+  obtain ⟨s, hsP, hsN, hsT⟩ := exists_mem_normalizer_ssub_twoGroup hP2 hlt
   have hbaum : baum T = baum (T1 T L) := baum_eq_of_le (c.baum_le_T1 d.h1012) inf_le_left
   have hsS : s ∈ Subgroup.normalizer (baum T : Set G) := by
     rw [hbaum]
@@ -92,7 +95,7 @@ theorem isSylowTwoOf_T1 :
       (sup_le d.T1_le_normalizer_L₂ (Subgroup.zpowers_le.mpr hsL))
   ·
     have hY := eq_or_eq_of_conj c.h37 c.h38 c.hyp d.ht d.htn d.L₂_mem_pair hsM
-    have hL1 := d.eq_L₁_of_ne hY (fun h => hsL (A38.map_conj_eq_iff.mp h))
+    have hL1 := d.eq_L₁_of_ne hY (fun h => hsL (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h))
     apply d.not_L₁_le
     rw [← hL1]
     rintro _ ⟨x, hx, rfl⟩

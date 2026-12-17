@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Card
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_conj_eq_of_mem (h : GoldHyp A B) (hn : IsNaturalAt A (A ⊓ B) z 
   have hne : ∀ w ∈ A, w ∉ A ⊓ B → w * z * w⁻¹ ≠ z := by
     intro w hwA hwT e
     exact hwT (inf_normalizer_zpowers_le h hn
-      ⟨hwA, mem_normalizer_zpowers_of_mul_comm (mul_eq_of_conj_eq e)⟩)
+      ⟨hwA, normalizer_zpowers_of_commute (CFSG.commute_of_conj_eq e)⟩)
   have e1 : x * z * x⁻¹ ≠ z := hne x hxA hxT
   have e2 : x * x * z * (x * x)⁻¹ ≠ z := hne (x * x) hxxA hx2T
   have e12 : x * z * x⁻¹ ≠ x * x * z * (x * x)⁻¹ := by

@@ -1,9 +1,14 @@
 module
 
-public import Certificates.Certificate2202
 public import CFSG.Sporadic.Schreier.M22Check
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.Sporadic.Schreier.ImagePairs
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
 
 public section
 
@@ -37,8 +42,8 @@ theorem counts : (ordW 22 [toTable m22gA, toTable m22gB, toTable m22gB] 5 = true
        (fun x y => pairTest 22 11 6 2 4 x y && ordW 22 [x, y, y] 5) = 887040) := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, -, hord⟩ := Certificates.certificate2202.1
-  obtain ⟨hoa, hob, hws, htot⟩ := Certificates.certificate2202.2.2
+  obtain ⟨hok, -, hord⟩ := KernelSporSch.M22OC.facts.1
+  obtain ⟨hoa, hob, hws, htot⟩ := KernelSporSch.M22OC.facts.2.2
   have hH : m22Certificate.originalSubgroup = Subgroup.closure {g | g ∈ [m22gA, m22gB]} := by
     rw [m22Certificate]
     exact certificate_originalSubgroup _ _ _ _ _

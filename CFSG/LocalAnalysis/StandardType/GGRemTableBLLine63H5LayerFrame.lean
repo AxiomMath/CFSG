@@ -36,7 +36,7 @@ theorem not_isComponentOf_layer_ggFix_conj (σ a : MulAut R)
   apply h
   have hf : Function.Injective (σ⁻¹ : MulAut R).toMonoidHom := (σ⁻¹ : MulAut R).injective
   rw [← map_ggFix_conj σ a, largeEvenLayer_map_of_injective _ hf]
-  exact isComponentOf_map_of_injective _ hf hc
+  exact E6ThreeModel.isComponentOf_map_of_injective _ hf hc
 
 end Abstract
 

@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {b : G} {J B : Subgroup G}
 
 theorem nor_of_sup {B B₁ B₂ : Subgroup G} (hsup : B₁ ⊔ B₂ = B) {k : G}
     (h1 : ∀ y ∈ B₁, k * y * k⁻¹ ∈ B₁) (h2 : ∀ y ∈ B₂, k * y * k⁻¹ ∈ B₂) : k ∈ Nor B := by
-  apply mem_nor_of_forall
+  apply StandardType.GGFF.mem_nor_of_conj_mem
   intro y hy
   rw [← hsup] at hy ⊢
   have hle : (B₁ ⊔ B₂).map (MulAut.conj k).toMonoidHom ≤ B₁ ⊔ B₂ := by
@@ -33,7 +33,7 @@ include hD
 
 omit [Finite G] hD in
 theorem conj_b_of_mem_cen {j : G} (hj : j ∈ Cen b) : j * b * j⁻¹ = b := by
-  have := mem_cen_iff'.mp hj
+  have := mem_cen_iff.mp hj
   calc j * b * j⁻¹ = b * j * j⁻¹ := by rw [this]
     _ = b := by group
 
@@ -51,11 +51,11 @@ theorem nor_B_of_J {j : G} (hj : j ∈ J) (hjn : j ∈ Nor (B ⊓ J)) : j ∈ No
   hD.nor_B (Or.inl (CFSG.RankThree.PartTwo.Sec21.FF79.L13b.Data.conj_b_of_mem_cen (hD.hJC hj))) fun _y hy => conj_mem_of_nor hjn hy
 
 theorem nor_J {k : G} (hk : k * b * k⁻¹ = b ∨ k * b * k⁻¹ = b⁻¹) : k ∈ Nor J :=
-  mem_nor_of_forall (hD.hnormJ k hk)
+  StandardType.GGFF.mem_nor_of_conj_mem (hD.hnormJ k hk)
 
 theorem nor_B0 {k : G} (hk : k * b * k⁻¹ = b ∨ k * b * k⁻¹ = b⁻¹) (hkB : k ∈ Nor B) :
     k ∈ Nor (B ⊓ J) :=
-  mem_nor_of_forall fun y hy => ⟨conj_mem_of_nor hkB hy.1, hD.hnormJ k hk y hy.2⟩
+  StandardType.GGFF.mem_nor_of_conj_mem fun y hy => ⟨conj_mem_of_nor hkB hy.1, hD.hnormJ k hk y hy.2⟩
 
 omit [Finite G] in
 theorem conj_eq_on_B {n₁ n₂ : G} (hb₁ : n₁ * b * n₁⁻¹ = b) (hb₂ : n₂ * b * n₂⁻¹ = b)

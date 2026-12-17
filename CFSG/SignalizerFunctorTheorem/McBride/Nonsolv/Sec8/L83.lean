@@ -61,14 +61,14 @@ theorem lemma_8_3
     · exact (mem_lcal_iff.mp hR).2.2.1
     · intro x hx
       exact hNB (sup_le_sup_right hDle _
-        (hFst (L83.le_inSubgroup_generalizedFitting_of_mem_lcal hR hx)))
+        (hFst (L82.le_inSubgroup_generalizedFitting_of_mem_lcal hR hx)))
     · intro x hx
-      have hxL : x ∈ smear Q₀ F := L83.commutator_self_le _ hx
+      have hxL : x ∈ smear Q₀ F := Subgroup.commutator_le_self _ hx
       exact L83.le_normalizer_of_mem_lcal_E h hB.toTypeBCore hR
         (hHEB (hΩB.isDirectProduct.le hL hxL))
     · exact Subgroup.commutator_mono le_sup_left le_sup_left
     · have hnot := L83.not_commutator_le_centralizer h hB.toTypeBCore hF hFE hQ₀ hR hRL
-      rw [IsConcreteLE.not_le_iff_exists] at hnot
+      rw [not_le_iff_exists_mem_notMem] at hnot
       obtain ⟨x, hx, hxn⟩ := hnot
       rw [Subgroup.mem_centralizer_iff] at hxn
       push Not at hxn

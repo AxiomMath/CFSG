@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 import CFSG.LocalAnalysis.UniquenessCase.UC22R8100BFrat
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899Sp
 import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +42,7 @@ theorem of_pair [Finite G] {z₀ z₁ : G} (h₀ : orderOf z₀ = r) (h₁ : ord
   refine ⟨(CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian r _).1 hE, fun i => ?_,
     fun a ha => ?_, fun x hx => ?_⟩
   · fin_cases i
-    exacts [mem_sup_left (mem_zpowers z₀), mem_sup_right (mem_zpowers z₁)]
+    exacts [Subgroup.mem_sup_left (mem_zpowers z₀), Subgroup.mem_sup_right (mem_zpowers z₁)]
   · have ha' : z₀ ^ (a 0).val * z₁ ^ (a 1).val = 1 := ha
     have ha1 : a 1 = 0 := by
       by_contra h

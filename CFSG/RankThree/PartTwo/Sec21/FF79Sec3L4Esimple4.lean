@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Esimple3
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Esimple2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -69,7 +71,7 @@ theorem e34_K_le_of_le_sup (hd : FF79APData β Z K z₀) {E : Subgroup H} [E.Nor
 
 theorem e34_K_le_layer (hd : FF79APData β Z K z₀) : K ≤ layer H := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := e34_layer_normal (H := H)
+  have := ClassicalInvolution.Asc77.AscThmA.normal_layer (X := H)
   by_contra hKE
   obtain ⟨e⟩ := hd.K_a5
   obtain ⟨x, hxK, hx3, -⟩ := e34_a5_data e
@@ -104,7 +106,7 @@ theorem e34_K_le_layer (hd : FF79APData β Z K z₀) : K ≤ layer H := by
     (e34_pGroup_zpowers (p := 3) (k := 1) (by simpa using hg3))
   have hy0Q : k * (g : H) * k⁻¹ ∈ (Q : Subgroup H) := hk _ (Subgroup.mem_zpowers _)
   have hy0E : k * (g : H) * k⁻¹ ∈ layer H := by
-    have := (e34_layer_normal (H := H)).conj_mem _ hgE k
+    have := (ClassicalInvolution.Asc77.AscThmA.normal_layer (X := H)).conj_mem _ hgE k
     exact this
   have hy01 : k * (g : H) * k⁻¹ ≠ 1 := by
     intro h

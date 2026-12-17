@@ -43,7 +43,7 @@ theorem exists_benderType_of_sz {G : Type} [Group G] {s : ℕ}
 
 theorem exists_benderType_of_psu3 {G : Type} [Group G] {s : ℕ} (hs : 2 ≤ s)
     (hG : StatedClassicalModel G .PSU 3 2 s) : ∃ n i e, BenderType G n i e := by
-  obtain ⟨e⟩ := exists_psu3_of_statedClassicalModel hs hG
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hs hG
   exact isBenderGroup_iff_exists_benderType.mp (.isPSU3 s hs (e.trans (MulEquiv.subgroupCongr
     (show CFSG.Open.PSU3 2 s = CFSG.Theory.Comparator.PSU3Model s from rfl))))
 

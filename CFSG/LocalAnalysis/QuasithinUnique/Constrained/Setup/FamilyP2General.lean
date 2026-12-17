@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2Offender
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3Pgl
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -32,10 +33,6 @@ theorem mem_pglS_iff {x : PGL2 (ZMod p)} : x ∈ pglS (ZMod p) ↔ ∃ s : proje
   · rintro ⟨s, rfl⟩
     exact ⟨p2Equiv (ZMod p) s, rfl⟩
 
-theorem isElementaryAbelian_two_of {G : Type*} [Group G] {B : Subgroup G}
-    (hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) (hB2 : ∀ a ∈ B, a * a = 1) :
-    CFSG.IsElementaryAbelian 2 B := CFSG.IsElementaryAbelian.two_of_forall_mul_self hBc hB2
-
 theorem pgl2_general_offender_actor
     (hp5 : 5 ≤ p) {E : Type*} [AddCommGroup E]
     [Module (ZMod 2) E] [Module.Finite (ZMod 2) E] [Nontrivial E]
@@ -49,7 +46,7 @@ theorem pgl2_general_offender_actor
   have hp2 : p ≠ 2 := by omega
   have hK : ringChar (ZMod p) ≠ 2 := by rwa [ZMod.ringChar_zmod_n]
   obtain ⟨-, hidx, -, -, hpair⟩ := projective_involution_pairing (ZMod p) hK
-  have : CFSG.IsElementaryAbelian 2 B := isElementaryAbelian_two_of hBc hB2
+  have : CFSG.IsElementaryAbelian 2 B := IsElementaryAbelian.two_of_forall_mul_self hBc hB2
   have h4 : Nat.card B ≤ 4 := card_le_four_of_elementaryAbelian hK B
   set ρ₀ := ρ.comp (p2ToPGL p) with hρ₀
   have hdisp : ∀ s : projectiveSL 2 (ZMod p), disp ρ₀ s = disp ρ (p2ToPGL p s) := fun s => rfl

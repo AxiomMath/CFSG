@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Nat
 public import CFSG.Quasithin.EmptyFaithful.S1417Rank
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Hom
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -100,9 +101,6 @@ end Abstract
 
 section Matrices
 
-theorem mem_statedSL_two {n : ℕ} (g : GL (Fin n) (ZMod 2)) : g ∈ StatedSL n (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two g
-
 theorem exists_e9_GL {n : ℕ} (hn : n = 4 ∨ n = 5) :
     ∃ y z i : GL (Fin n) (ZMod 2), y * z = z * y ∧ y ^ 3 = 1 ∧ z ^ 3 = 1 ∧ y ≠ 1 ∧ z ≠ 1 ∧
       i ^ 2 = 1 ∧ i ≠ 1 ∧ i * z = z * i ∧ i * y * i⁻¹ = y⁻¹ := by
@@ -148,7 +146,7 @@ theorem exists_e9_of_equiv {n : ℕ} (hn : n = 4 ∨ n = 5) {G : Type*} [Group G
       i ^ 2 = 1 ∧ i ≠ 1 ∧ i * z = z * i ∧ i * y * i⁻¹ = y⁻¹ := by
   obtain ⟨y, z, i, h⟩ := exists_e9_GL hn
   let f : GL (Fin n) (ZMod 2) →* G := L.subtype.comp (eL.toMonoidHom.comp
-    ((MonoidHom.id _).codRestrict (StatedSL n (ZMod 2)) mem_statedSL_two))
+    ((MonoidHom.id _).codRestrict (StatedSL n (ZMod 2)) Open.StatedAPI.mem_statedSL_zmod_two))
   have hf : Function.Injective f := by
     intro a b hab
     have h2 := eL.injective (L.subtype_injective hab)
@@ -262,14 +260,14 @@ theorem d391_eq_one_of_pow_three (hD : D3Std M L T L V) {n : ℕ} (hn : n = 4 �
     exact fun g hg => hle hg
   have hAn : ∀ a ∈ A, ∀ g ∈ P, a * g * a⁻¹ ∈ P := by
     intro a ha g hg
-    rcases S1417.eq_or_of_mem_zpowers_two hi2 hi1 ha with h | h
+    rcases eq_or_of_mem_zpowers_two hi2 hi1 ha with h | h
     · rw [h]
       simpa using hg
     · rw [h]
       exact hconj g hg
   have hfaith : ∀ a ∈ A, (∀ g ∈ P, a * g = g * a) → a = 1 := by
     intro a ha hc
-    rcases S1417.eq_or_of_mem_zpowers_two hi2 hi1 ha with h | h
+    rcases eq_or_of_mem_zpowers_two hi2 hi1 ha with h | h
     · exact h
     · exfalso
       have h1 : i * y = y * i := by
@@ -288,7 +286,7 @@ theorem d391_eq_one_of_pow_three (hD : D3Std M L T L V) {n : ℕ} (hn : n = 4 �
     · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact (Commute.zpow_zpow_self i k l).eq
-    · rcases S1417.eq_or_of_mem_zpowers_two hi2 hi1 ha with h | h
+    · rcases eq_or_of_mem_zpowers_two hi2 hi1 ha with h | h
       · rw [h, one_pow]
       · rw [h]
         exact hi2

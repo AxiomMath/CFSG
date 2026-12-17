@@ -47,7 +47,7 @@ theorem exists_invariant_two_ext
   have hAHn : A ≤ Subgroup.normalizer (Subgroup.centralizer ({a} : Set G) : Set G) :=
     hAH.trans Subgroup.le_normalizer
   have hAJ : A ≤ Subgroup.normalizer (sec8J X a : Set G) := fun u hu =>
-    Item812Res2.mem_normalizer_inSubgroup_perfectResidual (Late.le_normalizer_inf hAX hAHn hu)
+    Item812Res2.mem_normalizer_inSubgroup_perfectResidual (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX hAHn hu)
   have hk := h84 G A c L a b X n h
   have haN : a ∈ Subgroup.normalizer (X : Set G) := by
     rcases hk with h' | h'
@@ -64,9 +64,9 @@ theorem exists_invariant_two_ext
   have hm1 : 1 ≤ m := hem.2.2.1
   have htype := hT G X a m hm1 (Item87Proof.isGammaType_of_isGammaIndex hem) h.not_unitary ha3 hk
     h.gTwoPartner
-  have hJX : sec8J X a ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hJX : sec8J X a ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJa : sec8J X a ≤ Subgroup.centralizer ({a} : Set G) :=
-    (Item87Proof.residual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have himg : imageModTheta X (sec8J X a) =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) X) :=
     KFacts.imageModTheta_perfectResidual_centralizer_eq haN ⟨1, by rwa [pow_one]⟩
@@ -82,7 +82,7 @@ theorem exists_invariant_two_ext
     (show 2 ∣ 4 by norm_num).trans (Sec4.Res419Two.four_dvd_card htype')
   have hba : Commute b a := hAc b hbA a haA
   have hC₀ := Sec5.isElemAbelian_sup_zpowers (p := 3)
-    (CFSG.Goldschmidt.G55.isElemAbelian_zpowers hb3) habs
+    (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hb3) habs
     ha3 (fun s hs => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
       exact (hba.zpow_left k).eq)

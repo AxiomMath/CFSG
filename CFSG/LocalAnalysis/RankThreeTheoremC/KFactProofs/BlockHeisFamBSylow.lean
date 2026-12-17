@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisHomC
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.SigmaDich
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 
@@ -59,17 +60,5 @@ theorem heisB_sylowShape_of_mulEquiv {p : ℕ} [Fact p.Prime] {G H M : Type*} [G
     [Group M] [Finite H] (φ : G ≃* H) (hH : ∀ P : Sylow p H, Nonempty (↥P ≃* M)) :
     ∀ S : Sylow p G, Nonempty (↥S ≃* M) :=
   sylowShape_of_injective φ.toMonoidHom φ.injective (by rw [Nat.card_congr φ.toEquiv]) hH
-
-theorem heisB_one_le_padicValNat {p q : ℕ} [hp : Fact p.Prime] (hq : 1 < q) (hpq : ¬ p ∣ q) :
-    1 ≤ padicValNat p (q ^ orderOf (q : ZMod p) - 1) := by
-  have hq0 : (q : ZMod p) ≠ 0 := fun h => hpq ((ZMod.natCast_eq_zero_iff q p).1 h)
-  have hepos : 0 < orderOf (q : ZMod p) := by
-    rw [orderOf_pos_iff, isOfFinOrder_iff_pow_eq_one]
-    exact ⟨p - 1, Nat.sub_pos_of_lt hp.out.one_lt, ZMod.pow_card_sub_one_eq_one hq0⟩
-  have h1 : 1 < q ^ orderOf (q : ZMod p) := Nat.one_lt_pow hepos.ne' hq
-  rw [Nat.padicValNat_def]
-  refine one_le_multiplicity_of_dvd (by omega) ?_
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub h1.le, Nat.cast_pow, pow_orderOf_eq_one,
-    Nat.cast_one, sub_self]
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs

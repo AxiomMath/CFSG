@@ -378,7 +378,7 @@ theorem exists_le_coreOf_of_fix {r : ℕ} {D : Fin r → Type} [∀ i, Field (D 
       (g : Matrix (Fin (d j)) (Fin (d j)) (D j))) h3
     simpa [coe_coordHom] using h4
   obtain ⟨M₀, hM₀, hM₀1⟩ : ∃ M ∈ S, M ≠ 1 := by
-    obtain ⟨a, a', haa⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hSq
+    obtain ⟨a, a', haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hSq
     by_contra hall
     push Not at hall
     apply haa
@@ -414,7 +414,7 @@ theorem exists_le_coreOf_of_fix {r : ℕ} {D : Fin r → Type} [∀ i, Field (D 
   have hΓperf : ⁅Γ, Γ⁆ = Γ := by
     apply Subgroup.map_injective hΦu
     rw [Subgroup.map_commutator, hΓmap]
-    exact LayerFacts.ggCommutator_eq_of_isQuasisimple hSq
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hSq
   have hΓorb : Γ ≤ orbitGroup π hτ j₀ := by
     intro γ hγΓ
     obtain ⟨γ', hγ'U, hγ'⟩ := hγ _ hγΓ

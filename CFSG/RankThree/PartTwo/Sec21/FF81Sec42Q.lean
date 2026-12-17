@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 import CFSG.RankThree.PartTwo.Sec21.FF81HoltHyp4
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
 
 public section
 
@@ -24,7 +25,7 @@ theorem cx_central (x : G) (c : ↥(Cen x)) : c * cx x = cx x * c :=
   Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp c.2)
 
 instance (x : G) : (Subgroup.zpowers (cx x)).Normal :=
-  zpowers_normal_of_central (cx x) (cx_central x)
+  Quasithin.H13.normal_zpowers_of_central (cx x) (cx_central x)
 
 abbrev Q (x : G) : Type := ↥(Cen x) ⧸ Subgroup.zpowers (cx x)
 
@@ -96,17 +97,6 @@ theorem mem_cen_of_commute {X : Type} [Group X] {g y : X} (h : g * y = y * g) : 
   Subgroup.mem_centralizer_singleton_iff.mpr h
 
 omit [Finite G] in
-theorem closure_pair_inv (a c : G) :
-    Subgroup.closure ({a, c⁻¹} : Set G) = Subgroup.closure {a, c} := by
-  refine le_antisymm ((Subgroup.closure_le _).mpr ?_) ((Subgroup.closure_le _).mpr ?_)
-  · rintro y (hy | hy) <;> rw [hy]
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.inv_mem _ (Subgroup.subset_closure (by simp))
-  · rintro y (hy | hy) <;> rw [hy]
-    · exact Subgroup.subset_closure (by simp)
-    · rw [← inv_inv c]; exact Subgroup.inv_mem _ (Subgroup.subset_closure (by simp))
-
-omit [Finite G] in
 theorem conjBy_closure_pair (g a c : G) :
     conjBy g (Subgroup.closure ({a, c} : Set G)) =
       Subgroup.closure {g * a * g⁻¹, g * c * g⁻¹} := by
@@ -117,13 +107,13 @@ theorem conjBy_closure_pair (g a c : G) :
 
 theorem nor_conjBy (g : G) (E : Subgroup G) : Nor (conjBy g E) = conjBy g (Nor E) := by
   ext y
-  rw [mem_conjBy_iff]
+  rw [StandardType.GGFF.mem_conjBy]
   constructor
   · intro h
     refine Subgroup.mem_normalizer_fintype fun r hr => ?_
     have : g * r * g⁻¹ ∈ conjBy g E := ⟨r, hr, rfl⟩
     have h2 := (Subgroup.mem_normalizer_iff.mp h _).mp this
-    rw [mem_conjBy_iff] at h2
+    rw [StandardType.GGFF.mem_conjBy] at h2
     rw [SetLike.mem_coe]
     convert h2 using 1; group
   · intro h
@@ -134,13 +124,13 @@ theorem conc_conj {x : G} {E : Subgroup G} (h : Conc x E) (g : G) :
   have hC : Cen (g * x * g⁻¹) = conjBy g (Cen x) := cen_conj g x
   have hO : Opp 3 (Cen (g * x * g⁻¹)) = conjBy g (Opp 3 (Cen x)) := by
     rw [hC, conjBy_opp]
-  refine ⟨by rw [hO, card_conjBy]; exact h.1, ?_⟩
+  refine ⟨by rw [hO, L41.card_conjBy]; exact h.1, ?_⟩
   ext z
   constructor
   · rintro ⟨o, ho, n, hn, rfl⟩
     exact (Cen _).mul_mem (opp_le _ ho) hn.1
   · intro hz
-    rw [SetLike.mem_coe, hC, mem_conjBy_iff, ← SetLike.mem_coe, ← h.2] at hz
+    rw [SetLike.mem_coe, hC, StandardType.GGFF.mem_conjBy, ← SetLike.mem_coe, ← h.2] at hz
     obtain ⟨o, ho, n, hn, hon⟩ := hz
     refine ⟨g * o * g⁻¹, ?_, g * n * g⁻¹, ⟨?_, ?_⟩, ?_⟩
     · rw [hO]; exact ⟨o, ho, rfl⟩
@@ -268,16 +258,9 @@ theorem img_closure {x : G} {S : Set G} (hS : S ⊆ Cen x) :
     exact qq_mem_img (Subgroup.subset_closure hg) (hS hg)
 
 omit [Finite G] in
-theorem card_subgroupOf_dvd (K H : Subgroup G) : Nat.card (K.subgroupOf H) ∣ Nat.card K := by
-  have h1 : Nat.card ((K.subgroupOf H).map H.subtype) = Nat.card (K.subgroupOf H) :=
-    Subgroup.card_map_of_injective H.subtype_injective
-  rw [← h1, Subgroup.subgroupOf_map_subtype]
-  exact Subgroup.card_dvd_of_le inf_le_left
-
-omit [Finite G] in
 theorem coprime_card_img {x : G} {K : Subgroup G} (h : Nat.Coprime 3 (Nat.card K)) :
     Nat.Coprime 3 (Nat.card (img x K)) :=
-  Nat.Coprime.coprime_dvd_right ((Subgroup.card_map_dvd _ _).trans (card_subgroupOf_dvd _ _)) h
+  Nat.Coprime.coprime_dvd_right ((Subgroup.card_map_dvd _ _).trans (Sec4.Item41Narrow.card_subgroupOf_dvd _ _)) h
 
 omit [Finite G] in
 theorem img_equiv {x : G} {K : Subgroup G} (hK : K ≤ Cen x)
@@ -298,9 +281,6 @@ theorem img_equiv {x : G} {K : Subgroup G} (hK : K ≤ Cen x)
     · rintro ⟨g, hgK, hg, rfl⟩
       exact ⟨⟨g, hgK⟩, (qq_eq hg).symm⟩
   exact ⟨(MulEquiv.subgroupCongr hr.symm).trans (MonoidHom.ofInjective hf).symm⟩
-
-theorem orderOf_conj' {X : Type} [Group X] (g k : X) : orderOf (g * k * g⁻¹) = orderOf k :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective k
 
 theorem lift_opp {x : G} (hx3 : x ^ 3 = 1) (R : Subgroup (Q x))
     (hR : Nat.Coprime 3 (Nat.card R)) :

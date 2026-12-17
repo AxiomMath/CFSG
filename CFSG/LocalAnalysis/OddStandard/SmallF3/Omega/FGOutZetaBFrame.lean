@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGOutZetaBDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5FrameType
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +29,7 @@ private theorem zetaBFrame_polar_eq (fr : NFrame Q (Fin 6) 1) (x y : V) :
   have key : ∀ i : Fin 6, (fr.b.repr (x + y)) i ^ 2 - (fr.b.repr x) i ^ 2 -
       (fr.b.repr y) i ^ 2 = 2 * ((fr.b.repr x) i * (fr.b.repr y) i) := by
     intro i
-    rw [map_add, Finsupp.add_apply]
+    rw [map_add, add_apply]
     ring
   have h1 : (∑ i, (fr.b.repr (x + y)) i ^ 2) - (∑ i, (fr.b.repr x) i ^ 2) =
       ∑ i, ((fr.b.repr (x + y)) i ^ 2 - (fr.b.repr x) i ^ 2) :=
@@ -103,12 +104,6 @@ private theorem zetaBFrame_mul_transpose (fr : NFrame Q (Fin 6) 1) (g : OGroup Q
   exact (Matrix.mem_orthogonalGroup_iff (n := Fin 6) (R := ZMod 3)).mp
     ((Matrix.mem_orthogonalGroup_iff' (n := Fin 6) (R := ZMod 3)).mpr hMtM)
 
-private theorem zetaBFrame_inv_eq_self_all : ∀ q : ZMod 3, q ≠ 0 → q⁻¹ = q := by
-  decide +kernel
-
-private theorem zetaBFrame_inv_eq_self (q : ZMod 3) (hq : q ≠ 0) : q⁻¹ = q :=
-  zetaBFrame_inv_eq_self_all q hq
-
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem zetaBFrame_reflection_toMatrix (fr : NFrame Q (Fin 6) 1) {v : Fin 6 → ZMod 3}
     {vv : V} (hvv : fr.b.repr vv = v) [Invertible (Q vv)] :
@@ -128,7 +123,7 @@ private theorem zetaBFrame_reflection_toMatrix (fr : NFrame Q (Fin 6) 1) {v : Fi
     V ≃ₗ[ZMod 3] V) (fr.b j)) i = zRefl v i j
   have hpolar : QuadraticMap.polar Q vv (fr.b j) = 2 * v j := by
     rw [zetaBFrame_polar_eq fr vv (fr.b j), hvv, Module.Basis.repr_self,
-      Finsupp.single_eq_pi_single, dotProduct_single]
+      Finsupp.coe_single, dotProduct_single]
     ring
   have hrefl : ((TauCeti.QuadraticMap.reflectionOrthogonal Q vv : OGroup Q) : V ≃ₗ[ZMod 3] V)
       (fr.b j) = fr.b j - ((2 * v j) * (v ⬝ᵥ v)⁻¹) • vv := by
@@ -141,7 +136,7 @@ private theorem zetaBFrame_reflection_toMatrix (fr : NFrame Q (Fin 6) 1) {v : Fi
   rw [← Module.Basis.equivFun_apply, hrefl, map_sub, map_smul, Pi.sub_apply, Pi.smul_apply,
     Module.Basis.equivFun_self, hvv']
   rw [zRefl, Matrix.sub_apply, Matrix.one_apply, Matrix.smul_apply, Matrix.vecMulVec_apply]
-  rw [zetaBFrame_inv_eq_self (v ⬝ᵥ v) hqne]
+  rw [m7_inv_self (v ⬝ᵥ v) hqne]
   by_cases h : i = j
   · rw [ite_eq_left h.symm, ite_eq_left h]
     simp only [smul_eq_mul]

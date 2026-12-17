@@ -26,24 +26,6 @@ theorem conj_mem_zpowers_of {s q : G} {X : Subgroup G} (hq : s * q * s⁻¹ ∈ 
     Subgroup.zpowers_le.2 hq
   exact hle hz
 
-theorem comm_sup {X Y : Subgroup G} (hX : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a)
-    (hY : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a) (hXY : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a) :
-    ∀ a ∈ X ⊔ Y, ∀ b ∈ X ⊔ Y, a * b = b * a := by
-  have key : X ⊔ Y ≤ Subgroup.centralizer ((X ⊔ Y : Subgroup G) : Set G) := by
-    refine sup_le (fun a ha => ?_) (fun a ha => ?_)
-    · have hle : X ⊔ Y ≤ Subgroup.centralizer {a} := sup_le
-        (fun b hb => Subgroup.mem_centralizer_singleton_iff.2 (hX b hb a ha))
-        (fun b hb => Subgroup.mem_centralizer_singleton_iff.2 (hXY a ha b hb).symm)
-      exact Subgroup.mem_centralizer_iff.2 fun b hb =>
-        Subgroup.mem_centralizer_singleton_iff.1 (hle hb)
-    · have hle : X ⊔ Y ≤ Subgroup.centralizer {a} := sup_le
-        (fun b hb => Subgroup.mem_centralizer_singleton_iff.2 (hXY b hb a ha))
-        (fun b hb => Subgroup.mem_centralizer_singleton_iff.2 (hY b hb a ha))
-      exact Subgroup.mem_centralizer_iff.2 fun b hb =>
-        Subgroup.mem_centralizer_singleton_iff.1 (hle hb)
-  intro a ha b hb
-  exact (Subgroup.mem_centralizer_iff.1 (key hb) a ha)
-
 theorem mem_normalizer_of_conj_mem [Finite G] {g : G} {X : Subgroup G}
     (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ Subgroup.normalizer (X : Set G) := by
   have hle : X.map (MulAut.conj g).toMonoidHom ≤ X := Subgroup.map_le_iff_le_comap.2 h

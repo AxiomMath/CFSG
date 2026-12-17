@@ -11,7 +11,6 @@ public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 public import CFSG.CGT.Timmesfeld75.Derivations
 public import CFSG.CGT.Timmesfeld75.JLemmaQuot
 public import CFSG.CGT.Timmesfeld75.Sec3Basic
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
@@ -75,7 +74,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918D5
@@ -177,16 +175,12 @@ local notation "Γ₂" F => ModGL TwistTag.E6.tag F
   Pi.mulSingle (0 : Fin TwistTag.E6.tag.rank) ω *
     Pi.mulSingle (5 : Fin TwistTag.E6.tag.rank) ω⁻¹
 
-private theorem two_pow_mod_three {n : ℕ} (h3 : 3 ∣ 2 ^ n + 1) : 2 ^ n % 3 = 2 := by
-  have h := Nat.mod_eq_zero_of_dvd h3
-  omega
-
 private theorem sigma_eq_sq_of_pow_three {F : Type} [Field F] {n : ℕ}
     (h3 : 3 ∣ 2 ^ n + 1) (σ : F ≃+* F) (hσ : ∀ c, σ c = c ^ 2 ^ n) {ω : Fˣ}
     (hω3 : ω ^ 3 = 1) : Units.map σ.toMonoidHom ω = ω ^ 2 := by
   obtain ⟨k, hk⟩ : ∃ k, 2 ^ n = 3 * k + 2 := by
     have hdiv := Nat.mod_add_div (2 ^ n) 3
-    rw [two_pow_mod_three h3] at hdiv
+    rw [mod_three_of_dvd_two_pow_add_one h3] at hdiv
     exact ⟨2 ^ n / 3, by omega⟩
   have hω3' : (ω : F) ^ 3 = 1 := by simpa using congrArg Units.val hω3
   apply Units.ext

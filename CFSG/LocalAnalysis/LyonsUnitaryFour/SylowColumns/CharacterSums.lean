@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.SylowColumns.Restriction
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public section
 
@@ -104,7 +105,7 @@ theorem UnitaryFourSylowShape.irreducibleCharacters_eq (h : UnitaryFourSylowShap
       · exact Or.inr (Or.inl ⟨hθ, hd, h1⟩)
       · exact Or.inr (Or.inr ⟨hθ, hd⟩)
   · rintro (rfl | ⟨hθ, -⟩ | ⟨hθ, -⟩)
-    · exact one_mem_blocksIrr A
+    · exact DirectProduct.one_mem_blocksIrr A
     · exact hθ
     · exact hθ
 
@@ -135,7 +136,7 @@ theorem sum_irreducibleCharacters_degree_mul (x : A) :
     (fun label _ => ?_) (fun a _ b _ hab => basis.distinct hab) (fun θ hθ => ?_)
     (fun label _ => rfl)
   · rw [mem_irreducibleCharacters]
-    exact basis_character_mem_blocksIrr basis label
+    exact Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis label
   · rw [mem_irreducibleCharacters, blocksIrr_eq_range_basis basis] at hθ
     obtain ⟨label, rfl⟩ := hθ
     exact ⟨label, Finset.mem_univ _, rfl⟩
@@ -155,7 +156,7 @@ theorem UnitaryFourSylowShape.card_nonprincipalLinearCharacters (h : UnitaryFour
       · exact Or.inl hθ1
       · exact Or.inr ⟨hθ, h1, hθ1⟩
     · rintro (rfl | ⟨hθ, h1, -⟩)
-      · exact ⟨one_mem_blocksIrr A, rfl⟩
+      · exact ⟨DirectProduct.one_mem_blocksIrr A, rfl⟩
       · exact ⟨hθ, h1⟩
   rw [hset, Set.ncard_coe_finset, Finset.card_insert_of_notMem] at hlin16
   · omega

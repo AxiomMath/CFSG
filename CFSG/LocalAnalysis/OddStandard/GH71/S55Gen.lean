@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,22 +43,5 @@ theorem normalizesPSub_of_conj {ℓ : ℕ} {α : MulAut Y} (γ : MulAut Y)
 theorem fixesInvolution_of_conj {α : MulAut Y} (γ : MulAut Y)
     (h : FixesInvolution (γ * α * γ⁻¹)) : FixesInvolution α :=
   fixesInvolution_of_congr γ h
-
-theorem orderOf_congr (e : Y ≃* Γ) (α : MulAut Y) : orderOf (MulAut.congr e α) = orderOf α :=
-  MulEquiv.orderOf_eq (MulAut.congr e) α
-
-theorem congr_conj_eq (e : Y ≃* Γ) (g : Y) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  change e (g * e.symm x * g⁻¹) = e g * x * (e g)⁻¹
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply]
-
-theorem congr_not_mem_range_conj (e : Y ≃* Γ) {α : MulAut Y}
-    (h : α ∉ (MulAut.conj : Y →* MulAut Y).range) :
-    MulAut.congr e α ∉ (MulAut.conj : Γ →* MulAut Γ).range := by
-  rintro ⟨g, hg⟩
-  refine h ⟨e.symm g, (MulAut.congr e).injective ?_⟩
-  rw [congr_conj_eq, e.apply_symm_apply]
-  exact hg
 
 end CFSG.OddStandard.GH71.S55

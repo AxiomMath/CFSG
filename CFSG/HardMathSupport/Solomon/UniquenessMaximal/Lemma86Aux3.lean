@@ -90,7 +90,7 @@ theorem map_liftB {B : Subgroup G} (hBN : B ≤ N) {F' : Subgroup (MulAut P.V)}
 omit [Finite G] in
 theorem liftB_isElemAbelian {p : ℕ} {B : Subgroup G} (hBN : B ≤ N) (hBel : IsElemAbelian p B)
     (F' : Subgroup (MulAut P.V)) : IsElemAbelian p (P.liftB hBN F') :=
-  isElemAbelian_mono hBel (P.liftB_le hBN F')
+  LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hBel (P.liftB_le hBN F')
 
 theorem exists_mem_normalizer_mul {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hQ2 : IsPGroup 2 Q)
     {E : Subgroup G} (hEN : E ≤ N) (hE : IsPGroup p E) {n : N}

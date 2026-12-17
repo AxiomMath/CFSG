@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.WeirSylow.GL
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -114,7 +115,7 @@ theorem exists_injective_isom_statedSp (S : FormSpace K K) (hS : IsSymplecticSpa
     (Pi.basisFun K (Fin n ⊕ Fin n))
   have hmem : ∀ g : (stdSympSpace K n).isom, M g.1 ∈ StatedSp n K := fun g => by
     rw [← CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.map_isometryGroup_eq_statedSp]
-    exact Subgroup.mem_map_of_mem _ (LinearMap.BilinForm.mem_isometryGroup_iff.2 g.2)
+    exact Subgroup.mem_map_of_mem _ (LinearMap.mem_isometryGroup_iff.2 g.2)
   let ψ₀ : (stdSympSpace K n).isom →* StatedSp n K :=
     { toFun := fun g => ⟨M g.1, hmem g⟩
       map_one' := Subtype.ext (map_one M)
@@ -229,11 +230,6 @@ section Frobenius
 
 variable {K : Type} [Field K] [Fintype K] {L : Type} [Field L] [Algebra K L] [Finite L]
 
-theorem pow_natCard_eq (x : L) : x ^ Nat.card L = x := by
-  have := Fintype.ofFinite L
-  rw [Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card x
-
 theorem natCard_eq_pow_finrank : Nat.card L = Fintype.card K ^ finrank K L := by
   have := Fintype.ofFinite L
   rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := K)]
@@ -246,7 +242,7 @@ theorem frob_pow_frob_pow {f : ℕ} (hf : finrank K L = 2 * f) (x : L) :
     (FiniteField.frobeniusAlgEquivOfAlgebraic K L ^ f)
       ((FiniteField.frobeniusAlgEquivOfAlgebraic K L ^ f) x) = x := by
   rw [frob_pow_apply, frob_pow_apply, ← pow_mul, ← pow_add, ← two_mul, ← hf,
-    ← natCard_eq_pow_finrank, pow_natCard_eq]
+    ← natCard_eq_pow_finrank, pow_natCard]
 
 theorem exists_pow_ne_self {f : ℕ} (hf : 0 < f) (hfL : f < finrank K L) :
     ∃ x : L, x ^ Fintype.card K ^ f ≠ x := by

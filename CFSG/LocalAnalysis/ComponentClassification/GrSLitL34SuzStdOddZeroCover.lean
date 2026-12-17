@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Cz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.L34Fixed
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -77,7 +78,7 @@ private theorem l34Odd_sylowSetup {Q : Subgroup G} (hQ : IsQuasisimple ↥Q)
     exact (congrArg Subtype.val (mem_centralizer_singleton_iff.mp (hTC ht))).symm
   exact ⟨T, H₁, heH1, hH1T, hTC, hH1elem, hH1card16, heTT, hmapT⟩
 
-private theorem l34Odd_memCommutator {Q : Subgroup G} (hQ : IsQuasisimple ↥Q)
+public theorem l34Odd_memCommutator {Q : Subgroup G} (hQ : IsQuasisimple ↥Q)
     (hQodd : Odd (Nat.card (center ↥Q))) (hQL : IsL34Type (↥Q ⧸ center ↥Q)) {e : G}
     (heQ : e ∈ Q) (he : orderOf e = 2) :
     e ∈ ⁅Q ⊓ centralizer ({e} : Set G), Q ⊓ centralizer ({e} : Set G)⁆ := by
@@ -103,12 +104,6 @@ theorem exists_involution_mem_of_l34Odd {Q : Subgroup G} (hQ : IsQuasisimple ↥
   obtain ⟨e, he⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.mp heven)
   exact ⟨(e : G), e.2, by rw [Subgroup.orderOf_coe, he]⟩
 
-theorem mem_commutator_inf_centralizer_of_l34Odd {Q : Subgroup G} (hQ : IsQuasisimple ↥Q)
-    (hQodd : Odd (Nat.card (center ↥Q))) (hQL : IsL34Type (↥Q ⧸ center ↥Q)) {e : G}
-    (heQ : e ∈ Q) (he : orderOf e = 2) :
-    e ∈ ⁅Q ⊓ centralizer ({e} : Set G), Q ⊓ centralizer ({e} : Set G)⁆ :=
-  l34Odd_memCommutator hQ hQodd hQL heQ he
-
 theorem exists_elemAbelian_sixteen_of_l34Odd {Q : Subgroup G} (hQ : IsQuasisimple ↥Q)
     (hQodd : Odd (Nat.card (center ↥Q))) (hQL : IsL34Type (↥Q ⧸ center ↥Q)) {e : G}
     (heQ : e ∈ Q) (he : orderOf e = 2) :
@@ -133,7 +128,7 @@ theorem three_le_pRank_of_l34Odd {Q : Subgroup G} (hQ : IsQuasisimple ↥Q)
     · intro x hx
       exact hEelem.mul_self_eq_one hx
   have hE16 : 8 ≤ Nat.card E := by rw [hEcard]; norm_num
-  exact (hE2.three_le_pRank hE16).trans (GrS5.pRank_le_of_le (hEQ.trans inf_le_left))
+  exact (hE2.three_le_pRank hE16).trans (GH74.GLS.C3.Layer1.Back.pRank_mono' (hEQ.trans inf_le_left))
 
 omit [Finite G] in
 private theorem l34Odd_existsConjAut {Q : Subgroup G} {b : G} (hb : orderOf b = 2)

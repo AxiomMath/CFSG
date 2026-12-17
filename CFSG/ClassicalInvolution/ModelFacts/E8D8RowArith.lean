@@ -50,24 +50,24 @@ theorem frameOdd_eq (hqdef : q = p ^ f) (j : ℕ) :
 
 theorem framePlus_coprime (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ q) (hq1 : 1 ≤ q) (j : ℕ) :
     ¬ p ∣ (q ^ (j + 1 + 1) - 1) * (q ^ (j + 1) + 1) * ((q ^ (j + 1) - 1) * (q ^ j + 1)) :=
-  not_dvd_mul hp
-    (not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
+  Nat.Prime.not_dvd_mul hp
+    (Nat.Prime.not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
       (pow_add_one_coprime hp hp2 hpq _))
-    (not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
+    (Nat.Prime.not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
       (pow_add_one_coprime hp hp2 hpq _))
 
 theorem frameMinus_coprime (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ q) (hq1 : 1 ≤ q) (j : ℕ) :
     ¬ p ∣ (q ^ (j + 1 + 1 + 1) + 1) * (q ^ (j + 1 + 1) - 1) *
       ((q ^ (j + 1 + 1) + 1) * (q ^ (j + 1) - 1)) :=
-  not_dvd_mul hp
-    (not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
+  Nat.Prime.not_dvd_mul hp
+    (Nat.Prime.not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
       (pow_sub_one_coprime hp hpq hq1 (by omega)))
-    (not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
+    (Nat.Prime.not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
       (pow_sub_one_coprime hp hpq hq1 (by omega)))
 
 theorem frameOdd_coprime (hp : p.Prime) (hpq : p ∣ q) (hq1 : 1 ≤ q) (j : ℕ) :
     ¬ p ∣ (q ^ (2 * (j + 1 + 1)) - 1) * (q ^ (2 * (j + 1)) - 1) :=
-  not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
+  Nat.Prime.not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
     (pow_sub_one_coprime hp hpq hq1 (by omega))
 
 end Valuation
